@@ -28,8 +28,10 @@ material is being developed by mckoen in two pull requests:
   from the image/preimage calculus along epimorphisms: `f(f⁻¹(Y')) = Y'`,
   `f⁻¹(f(X')) = X' ⊔ Ker f`, and `f(f⁻¹(Y')) = Y' ⊓ Im f` for arbitrary `f`. The section
   `Ported from mathlib#41769` below is a port of that pull request with the upstream names,
-  statements and proofs, on top of the ports of mathlib#42757 and mathlib#42759 in
-  `Stacks.CategoryTheory.Subobject.{MonoOver, Basic, Lattice, Limits}` and of the `Abelian/Basic`
+  statements and proofs, on top of the `Subobject` API of mathlib#42757 and mathlib#42759 —
+  upstream now, since our rc4 pin includes both pull requests and the port copies in
+  `StacksCore.CategoryTheory.Subobject.{MonoOver, Basic, Lattice, Limits}` were deleted as their
+  headers planned — and of the `Abelian/Basic`
   part of #41769 in `StacksCore.CategoryTheory.Abelian.Basic`. It is used for the strict morphisms
   of filtered objects of Stacks §12.19 (`StacksCore.CategoryTheory.Filtration.Strict`).
 * mathlib#41424 (`feat(CategoryTheory/Abelian): subobjects in an abelian category form a
@@ -52,9 +54,10 @@ back to a subobject of `B` containing `A`, and `A ⋖ B` leaves it no room.
 ### What to do once the pull requests land
 
 * Delete the section `Ported from mathlib#41769`; every name in it then resolves to the
-  mathlib declaration. Do the same for the port sections of #42757 and #42759 in
-  `Stacks.CategoryTheory.Subobject.{MonoOver, Basic, Lattice, Limits}` and for the
+  mathlib declaration. Do the same for the
   `Ported from mathlib#41769` section of `StacksCore.CategoryTheory.Abelian.Basic`.
+  (Already done for #42757 and #42759: the pin includes them, and their port copies in
+  `StacksCore.CategoryTheory.Subobject.{MonoOver, Basic, Lattice, Limits}` were deleted.)
 * Delete the section `Ported from mathlib#41424` below and `Abelian.abelianRegular` in
   `StacksCore.CategoryTheory.Abelian.Basic` (together with its import of
   `Mathlib.CategoryTheory.RegularCategory.Basic` if nothing else needs it); both names then
