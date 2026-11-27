@@ -12,7 +12,6 @@ The section `Own lemmas` at the end computes `Subobject.exists f` and `Subobject
 `⊤`, on the image of `f` and on the kernel of `f`, characterises the identity
 `(m ∘ e)(X') = Im(m ∘ e) ⊓ Z'` for a strong epi–mono composite (`exists_comp_eq_inf_iff`), and
 records how `Subobject.exists` of an isomorphism interacts with images and intersections.
-records how `Subobject.exists` of an isomorphism interacts with images and intersections.
 
 ## Relation to mathlib
 
