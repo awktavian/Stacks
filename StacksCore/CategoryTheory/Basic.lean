@@ -31,7 +31,7 @@ to its endomorphism monoid, which for groupoids is a group by `CategoryTheory.En
 instance CategoryTheory.SingleObj.isEquivalence_functor {C : Type*} [Category* C]
     [Subsingleton C] {X : C} {M : Type*} [Monoid M] (f : M ≃* End X) :
     (functor f.toMonoidHom).IsEquivalence where
-  full := ⟨f.surjective⟩
+  full := ⟨fun b ↦ f.surjective b⟩
   faithful := ⟨fun h ↦ f.injective h⟩
   essSurj := ⟨fun _ ↦ ⟨star M, ⟨eqToIso <| Subsingleton.elim _ _⟩⟩⟩
 

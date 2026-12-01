@@ -5,6 +5,7 @@ public import Mathlib.LinearAlgebra.Basis.VectorSpace
 public import Mathlib.RingTheory.Morita.Matrix
 public import Mathlib.RingTheory.SimpleModule.WedderburnArtin
 public import StacksCore.LinearAlgebra.Dimension.Finite
+public import Mathlib.CategoryTheory.Limits.Preserves.Basic
 public import StacksCore.RingTheory.SimpleRing.DivisionRing
 
 /-!
