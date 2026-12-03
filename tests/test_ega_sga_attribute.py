@@ -16,6 +16,22 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "StacksCore/Tactic/EgaSgaAttribute.lean"
 
+
+def _runner_temp_base(env: dict[str, str] | None = None) -> Path | None:
+    """Return an existing per-job temp root when ``RUNNER_TEMP`` is set.
+
+    Shared Studio runners export ``TMPDIR`` onto a single shared directory;
+    routing this test's temporary directory under ``RUNNER_TEMP`` (and binding
+    child ``TMPDIR`` to the private subdir) isolates artifacts per job.
+    """
+    source = os.environ if env is None else env
+    raw = source.get("RUNNER_TEMP", "").strip()
+    if not raw:
+        return None
+    base = Path(raw)
+    base.mkdir(parents=True, exist_ok=True)
+    return base
+
 #: Wall-clock budget, in seconds, for EACH pinned-compiler leg of this check
 #: (module compile, import fixture, probe).  Measured on this lane 2026-11-20:
 #: the whole three-leg test runs in 25.4 s on the estate's Lean host when the
@@ -124,13 +140,18 @@ class ReferenceRegistrationTest(unittest.TestCase):
         elan_home = Path(os.environ.get("ELAN_HOME", Path.home() / ".elan"))
         compiler = elan_home / "toolchains" / pin.replace("/", "--").replace(":", "---") / "bin/lean"
         self.assertTrue(compiler.is_file(), f"Pinned compiler unavailable: {compiler}")
-        with tempfile.TemporaryDirectory(prefix="stacks-reference-test-") as directory:
+        temp_base = _runner_temp_base()
+        with tempfile.TemporaryDirectory(
+            prefix="stacks-reference-test-",
+            dir=str(temp_base) if temp_base is not None else None,
+        ) as directory:
             temporary = Path(directory)
             module = temporary / "ReferenceUnderTest.lean"
             source_bytes = SOURCE.read_bytes()
             module.write_bytes(source_bytes)
             env = dict(os.environ)
             env["LEAN_PATH"] = str(temporary)
+            env["TMPDIR"] = str(temporary)
             build = subprocess.run(
                 [str(compiler), "-o", "ReferenceUnderTest.olean", module.name],
                 cwd=temporary, env=env, capture_output=True, text=True, timeout=LEAN_TIMEOUT_S,
@@ -159,6 +180,22 @@ class ReferenceRegistrationTest(unittest.TestCase):
                 f"compile_rc={build.returncode} probe_rc={result.returncode} "
                 f"temporary_bytes={artifact_bytes}\n{output}", end="",
             )
+
+    def test_runner_temp_base_isolates_when_set(self):
+        with tempfile.TemporaryDirectory(prefix="stacks-runner-temp-") as root:
+            nested = Path(root) / "isolated-job-tmp"
+            resolved = _runner_temp_base({"RUNNER_TEMP": str(nested)})
+            self.assertEqual(resolved, nested)
+            self.assertTrue(nested.is_dir())
+            with tempfile.TemporaryDirectory(
+                prefix="stacks-reference-test-",
+                dir=str(resolved),
+            ) as work:
+                self.assertEqual(Path(work).parent, nested)
+
+    def test_runner_temp_base_none_when_unset_or_blank(self):
+        self.assertIsNone(_runner_temp_base({}))
+        self.assertIsNone(_runner_temp_base({"RUNNER_TEMP": "   "}))
 
 
 if __name__ == "__main__":

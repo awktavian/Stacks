@@ -9,6 +9,7 @@ public import Mathlib.FieldTheory.Finite.Basic
 public import Mathlib.FieldTheory.Finite.GaloisField
 public import Mathlib.FieldTheory.Perfect
 public import StacksCore.Tactic.StacksAttribute
+import StacksCore.Tactic.EgaSgaAttribute
 
 /-!
 # The absolute and geometric Frobenius of a scheme
@@ -236,7 +237,7 @@ lemma absoluteFrobenius_pow_appTop_apply (X : Scheme.{u}) (p : ℕ) [Fact p.Prim
   induction n with
   | zero => simp
   | succ n ih =>
-    rw [pow_succ, End.mul_def, Scheme.Hom.comp_appTop, CommRingCat.comp_apply, ih,
+    rw [pow_succ, End.mul_asHom, Scheme.Hom.comp_appTop, CommRingCat.comp_apply, ih,
       show (absoluteFrobenius X p hX).appTop (g ^ p ^ n) = (g ^ p ^ n) ^ p from
         absoluteFrobenius_app_apply X p hX ⊤ _, ← pow_mul, ← pow_succ]
 
