@@ -1,5 +1,6 @@
 module
 
+import Mathlib.RingTheory.SimpleRing.Congr
 public import StacksCore.Data.Matrix.Composition
 public import StacksCore.RingTheory.Finiteness.Basic
 public import StacksCore.RingTheory.Morita.End

@@ -1,5 +1,6 @@
 module
 
+import Mathlib.Analysis.Complex.IsIntegral
 public import Mathlib.Analysis.Complex.Polynomial.Basic
 public import Mathlib.FieldTheory.Galois.Infinite
 public import Mathlib.FieldTheory.RatFunc.AsPolynomial

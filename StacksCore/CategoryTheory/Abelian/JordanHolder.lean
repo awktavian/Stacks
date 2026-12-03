@@ -1,5 +1,6 @@
 module
 
+import Mathlib.Order.OrderIsoNat
 public import StacksCore.CategoryTheory.Abelian.Subobject
 public import StacksCore.CategoryTheory.Subobject.NoetherianObject
 

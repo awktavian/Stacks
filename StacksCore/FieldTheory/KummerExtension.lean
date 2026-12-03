@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.FieldTheory.KummerExtension
+import Mathlib.RingTheory.Norm.Basic
 import Mathlib.Tactic.Continuity.Init
 import StacksCore.Algebra.Polynomial.Expand
 import StacksCore.FieldTheory.IntermediateField.Adjoin.Basic

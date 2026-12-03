@@ -17,10 +17,10 @@ with `α`, `f` and `g`. Stacks 011R: for an exact couple, `d = g ∘ f : E → E
 `α'` induced by `α`, `f'` induced by `f` and `g' = g ∘ α⁻¹` is again an exact couple.
 
 * `ExactCouple C` is the structure of 011Q (1), with the three zero conditions as autoParam
-  fields and the three exactness conditions as `ShortComplex.Exact` fields. The endomorphism is
-  typed as `α : End A`, so that `α ^ n` is Mathlib's monoid power on `End A` and the `n`-fold
-  composite `α ∘ ⋯ ∘ α` of the spectral sequence of an exact couple (011S, 011T) needs no
-  separate definition (`pow_succ_eq`, `pow_succ_eq'`, `pow_zero_eq` translate it to `≫`).
+  fields and the three exactness conditions as `ShortComplex.Exact` fields. The `n`-fold
+  composite `α ∘ ⋯ ∘ α` of the spectral sequence of an exact couple (011S, 011T) is
+  `ExactCouple.αPow n := (End.of X.α ^ n).asHom` via Mathlib's monoid power on `End A`
+  (`pow_succ_eq`, `pow_succ_eq'`, `pow_zero_eq` translate it to `≫`).
   `ExactCouple.Hom` is 011Q (2), and the `Category` instance is the evident one.
 * `ExactCouple.d` is Stacks' `d = g ∘ f`, which in Lean's composition order is `X.f ≫ X.g`
   (`d_def`); `d_comp_d` carries the tag. `ExactCouple.dComplex` is the short complex
@@ -56,16 +56,15 @@ open Limits Category Preadditive
 variable {C : Type*} [Category* C] [Abelian C]
 
 /-- An exact couple `(A, E, α, f, g)` in an abelian category: `Ker α = Im f`, `Ker f = Im g`
-and `Ker g = Im α`. The endomorphism is typed as `α : End A` so that `α ^ n` is the `n`-fold
-composite of `α`. -/
+and `Ker g = Im α`. -/
 @[stacks 011Q "(1) exact couple: `Ker α = Im f`, `Ker f = Im g`, `Ker g = Im α`"]
 structure ExactCouple (C : Type*) [Category* C] [Abelian C] where
   /-- The object `A` of the exact couple. -/
   A : C
   /-- The object `E` of the exact couple. -/
   E : C
-  /-- The endomorphism `α : A → A`, as an element of the monoid `End A`. -/
-  α : End A
+  /-- The endomorphism `α : A → A`. -/
+  α : A ⟶ A
   /-- The morphism `f : E → A`. -/
   f : E ⟶ A
   /-- The morphism `g : A → E`. -/
@@ -120,17 +119,20 @@ lemma hom_ext {X Y : ExactCouple C} {φ ψ : X ⟶ Y} (hA : φ.tA = ψ.tA) (hE :
 
 variable (X : ExactCouple C)
 
+/-- The `n`-fold composite `α ∘ ⋯ ∘ α : A ⟶ A`, defined via the monoid power on `End A`. -/
+def αPow (n : ℕ) : X.A ⟶ X.A := (End.of X.α ^ n).asHom
+
 /-- `α^{n+1} = α ≫ α^n`: the monoid power on `End A` as a composition. -/
-lemma pow_succ_eq (n : ℕ) : X.α ^ (n + 1) = X.α ≫ (X.α ^ n) := by
-  rw [pow_succ, End.mul_def]
+lemma pow_succ_eq (n : ℕ) : X.αPow (n + 1) = X.α ≫ X.αPow n := by
+  rw [αPow, pow_succ, End.mul_asHom, αPow]
 
 /-- `α^{n+1} = α^n ≫ α`: the monoid power on `End A` as a composition. -/
-lemma pow_succ_eq' (n : ℕ) : X.α ^ (n + 1) = (X.α ^ n) ≫ X.α := by
-  rw [pow_succ', End.mul_def]
+lemma pow_succ_eq' (n : ℕ) : X.αPow (n + 1) = X.αPow n ≫ X.α := by
+  rw [αPow, pow_succ', End.mul_asHom, αPow]
 
 /-- `α^0 = 𝟙 A`. -/
-lemma pow_zero_eq : X.α ^ 0 = 𝟙 X.A := by
-  rw [pow_zero, End.one_def]
+lemma pow_zero_eq : X.αPow 0 = 𝟙 X.A := by
+  rw [αPow, pow_zero, End.one_asHom]
 
 /-- The differential `d = g ∘ f : E ⟶ E` of an exact couple (in Lean's order, `f ≫ g`). -/
 def d : X.E ⟶ X.E := X.f ≫ X.g
@@ -405,12 +407,12 @@ noncomputable abbrev derived : ExactCouple C where
 
 /-- `Im(α^{n+1}) ⊆ Im(α^n)`, as subobjects of `A`. -/
 lemma imageSubobject_pow_succ_le (n : ℕ) :
-    imageSubobject (X.α ^ (n + 1)) ≤ imageSubobject (X.α ^ n) := by
+    imageSubobject (X.αPow (n + 1)) ≤ imageSubobject (X.αPow n) := by
   rw [pow_succ_eq]; exact imageSubobject_comp_le _ _
 
 /-- `Ker(α^n) ⊆ Ker(α^{n+1})`, as subobjects of `A`. -/
 lemma kernelSubobject_pow_le_succ (n : ℕ) :
-    kernelSubobject (X.α ^ n) ≤ kernelSubobject (X.α ^ (n + 1)) := by
+    kernelSubobject (X.αPow n) ≤ kernelSubobject (X.αPow (n + 1)) := by
   rw [pow_succ_eq']; exact kernelSubobject_comp_le _ _
 
 /-! ### Functoriality of the derived couple -/
