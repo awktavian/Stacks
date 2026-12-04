@@ -1,0 +1,31 @@
+name: z8-integration
+
+# Z8 (kagami-prover) Boolean contract/sample/batch/replay/memo leg.
+# Python-only: exercises scripts/z8_integration.py (offline Boolean dialect,
+# byte-compatible k kagami.reactor-z8-replay/1 digests) without lake.
+# The Lean proof gate is untouched; this leg is an additional pre-kernel
+# filter over the repo's axiom-corpus claims and never claims kernel proof.
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  z8:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Z8 warden
+        run: |
+          python -m pip install -q pytest
+          python -m pytest scripts/test_z8_integration.py -q
+      - name: Z8 receipt
+        run: |
+          python scripts/z8_integration.py --emit-receipt z8-receipt.json
+          cat z8-receipt.json
