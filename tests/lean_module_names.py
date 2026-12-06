@@ -62,6 +62,36 @@ this spelling, so it stays visible -- the red-never-invisible law is
 served, not traded); only "does it resolve" moved to being
 component-structural, exactly as the pinned parser resolves.
 
+STACKS-H19 closes the direct sibling of that class, which was
+INVISIBLE rather than merely mis-flagged: a quoted component whose
+content holds WHITESPACE -- ``import «Stacks Core».Foo``, ``import
+«StacksCore Foo».Bar`` -- de-quotes to a name containing a space, the
+dotted-prefix match in `is_own_module` fails on that space, and both
+suites' resolve legs therefore SKIPPED the name as an external package
+import. It is red in every build all the same: the parser folds the
+quoted component into ONE literal path element, space included (probed
+on the pinned v4.35.0 binary: ``import «Init Data»`` rc=1 ``unknown
+module prefix 'Init Data'`` / ``No directory 'Init Data' or file
+'Init Data.olean' in the search path entries``; ``import
+«Init Data».List`` rc=1 identically; ``import Init.«Data List»`` rc=1
+``object file '.../Init/Data List.olean' of module Init.«Data List»
+does not exist``; ``import «Init».Data.List`` rc=0), and no package's
+module tree has a whitespace-holding component (measured: ``git
+ls-files | grep -cE '[[:space:]]'`` = 0 in the repo at this pin). Such
+a name can name no external package either -- and its own-root intent
+shows through once non-identifier characters are dropped (``Stacks
+Core`` -> ``StacksCore``, ``StacksCore Foo`` -> ``StacksCoreFoo``, an
+own root as prefix) -- so `name_contains_whitespace` now feeds BOTH
+resolve surfaces: `never_resolves_as_spelled` flags the name
+unresolvable, and `is_own_module` admits ANY whitespace-containing
+extracted name into the own set instead of letting the legs skip it.
+Reporting and extraction stay untouched (the de-quoted name keeps the
+space, still pinned by each suite's boundary leg); a whitespace-free
+name sharing the own-root letters (``StacksCoreFoo``) is a legal
+external name and stays out, and NUL -- H16's multiline glue,
+deliberately not a whitespace character -- keeps its own head-test
+route.
+
 The blanker (comments, strings, chars, guillemet token-gluing) is
 shared too -- both suites carried byte-identical copies since H15,
 and the toolchain side's old claim that the root stripper "keeps
@@ -357,18 +387,80 @@ def quoted_component_has_dot(source):
     return False
 
 
+# The whitespace class a module name cannot hold. Deliberately the
+# SAME class the name grammar's plain run excludes (``_COMPONENT``'s
+# ``[^.\s»«]+``), so the two readings coincide: whitespace enters a
+# captured name only from inside a ``«…»`` component. NUL is NOT
+# matched -- ``\s`` excludes it and H16's multiline glue is a separate
+# class with its own route through `is_own_module`.
+_WHITESPACE_RE = re.compile(r"\s")
+
+
+def name_contains_whitespace(name):
+    """Whether a de-quoted extracted name contains whitespace.
+
+    STACKS-H19, the sibling of `quoted_component_has_dot`. A legal
+    module name contains no whitespace: the pinned binary resolves a
+    reference component-by-component into a path and takes a quoted
+    component's content verbatim, so ``«Init Data»`` is ONE component
+    looked up as the literal path element ``Init Data`` and fails
+    whatever follows it (probed on the pinned v4.35.0 binary: ``import
+    Init`` rc=0; ``import «Init Data»`` rc=1 ``unknown module prefix
+    'Init Data'`` / ``No directory 'Init Data' or file 'Init Data.olean'
+    in the search path entries``; ``import «Init Data».List`` rc=1 the
+    same -- the ``.List`` continuation does not rescue the literal
+    ``Init Data`` element; ``import Init.«Data List»`` rc=1 ``object
+    file '.../Init/Data List.olean' of module Init.«Data List» does not
+    exist``; ``import «Init».Data.List`` rc=0). No package can name a
+    module with a space in a component -- this repo tracks none: ``git
+    ls-files | grep -cE '[[:space:]]'`` = 0 at this pin -- so the
+    predicate is a NAME-level fact (it needs no source spelling, and
+    the own filter below only ever sees the name), while remaining
+    equivalent to "some quoted component of the source held
+    whitespace" because a plain run stops at whitespace and
+    `dequote_module_name` removes only guillemets.
+
+    Two consequences, both pinned in each suite's
+    ``test_space_glued_own_root_names_never_resolve``: `is_own_module`
+    admits such a name (``«Stacks Core»`` / ``«StacksCore Foo»`` squash
+    onto the own roots ``StacksCore`` / ``StacksCore*`` once
+    non-identifier characters are dropped, and no external package
+    could carry the name either), and `never_resolves_as_spelled`
+    flags it -- so a space-glued name is visible-and-red in the resolve
+    legs instead of skipped as an external import. ``StacksCoreFoo``
+    (no whitespace, a legal external name) stays external."""
+    return _WHITESPACE_RE.search(name) is not None
+
+
+def never_resolves_as_spelled(name, source):
+    """Whether this spelling can resolve to nothing, own or external.
+
+    The conjunction the resolve legs consume: dots inside a quoted
+    component (STACKS-H18, `quoted_component_has_dot`) and whitespace
+    anywhere in the de-quoted name (STACKS-H19,
+    `name_contains_whitespace`) each fold a piece of the name into a
+    literal path element -- ``Init.Data.List``, ``Init Data`` -- that
+    exists in no search path. ``import_name_entries_from_blanked``
+    reports the negation as ``resolvable``; the suites still fail the
+    name against the tracked set too, so a plain dangling name stays
+    caught by the path test alone."""
+    return quoted_component_has_dot(source) or name_contains_whitespace(name)
+
+
 def import_name_entries_from_blanked(blanked, public_only=False):
     """``(name, resolvable)`` pairs for already-blanked text.
 
     ``name`` is exactly what `import_names_from_blanked` reports
-    (the de-quoted dotted name); ``resolvable`` is False only when
-    the captured source had dots inside a quoted component -- see
-    `quoted_component_has_dot`. This is the resolve-side surface of
-    STACKS-H18; the name surface is unchanged."""
-    return [
-        (dequote_module_name(source), not quoted_component_has_dot(source))
-        for source in import_name_sources_from_blanked(blanked, public_only)
-    ]
+    (the de-quoted dotted name); ``resolvable`` is False when the
+    spelling can name no module at all -- dots inside a quoted
+    component (STACKS-H18) or whitespace in the name (STACKS-H19) --
+    see `never_resolves_as_spelled`. This is the resolve-side surface
+    of STACKS-H18/H19; the name surface is unchanged."""
+    entries = []
+    for source in import_name_sources_from_blanked(blanked, public_only):
+        name = dequote_module_name(source)
+        entries.append((name, not never_resolves_as_spelled(name, source)))
+    return entries
 
 
 def import_name_entries_from_text(text, public_only=False):
@@ -401,7 +493,34 @@ def is_own_module(name):
     ownness is decided by the head before the first NUL as well. A
     NUL-containing name matches no tracked module either way, so the
     resolve leg fails it; an external NUL name (`Init\x00.Foo`)
-    stays out of the own set."""
+    stays out of the own set.
+
+    STACKS-H19 (space-glued names): a name containing whitespace
+    CANNOT name an external package either, so it is admitted to the
+    own set instead of being skipped. The measured class is the direct
+    sibling of H18's dotted one: `import «Stacks Core».Foo` de-quotes
+    to `Stacks Core.Foo` and `import «StacksCore Foo».Bar` to
+    `StacksCore Foo.Bar` -- the dotted-prefix match below fails on the
+    space, so pre-H19 both were filtered out as external and the
+    whole-tree resolve leg never saw them, although both are red in
+    every build (`«Stacks Core»` names a literal `Stacks Core` path
+    element the repo has no directory for, and no package's module tree
+    has one: `git ls-files | grep -cE '[[:space:]]'` = 0 here; probed --
+    `import «Init Data»` rc=1, `import Init.«Data List»` rc=1, `import
+    «Init».Data.List` rc=0). Drop the non-identifier characters and
+    both first components spell an own root or its extension
+    (`Stacks Core` -> `StacksCore`, `StacksCore Foo` -> `StacksCoreFoo`),
+    which is the intent the spelling betrays; and since a legal module
+    name contains no whitespace at all, the rule is applied to ANY
+    whitespace-containing extracted name -- own-and-flagged, never
+    skipped. This does not widen the prefix-sharing residue H15/H17
+    pinned: a name WITHOUT whitespace keeps the dotted-prefix test, so
+    `StacksCoreFoo` and `Mathlib.…` stay external, and a name with
+    whitespace matches no tracked path (`test_all_own_imports_resolve`
+    is green over all 62,977 HEAD `.lean` blobs at this pin, i.e. no
+    real file carries one)."""
+    if name_contains_whitespace(name):
+        return True
     if (
         name in ("Stacks", "StacksCore", "StacksFrontier")
         or name.startswith(("Stacks.", "StacksCore.", "StacksFrontier."))

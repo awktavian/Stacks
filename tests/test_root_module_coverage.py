@@ -114,6 +114,22 @@ the keyword boundary also admits the no-space spellings the old
 against the pinned binary).
 `test_quoted_module_name_boundary_extracts_lean_names` pins the
 unified extraction here.
+
+The resolve surface is component-structural, in the shared helper (the
+H15 string-model residue): STACKS-H18 flags a name whose source quoted
+a component containing dots -- `«StacksCore.Foo»` is ONE literal path
+element and the pinned binary always fails it, so it is reported and
+flagged rather than read as a resolving root import. STACKS-H19 closes
+the direct sibling: a name holding whitespace (`import «Stacks
+Core».Foo`, `import «StacksCore Foo».Bar`) is folded into the literal
+element `Stacks Core` / `StacksCore Foo` the same way and exists in no
+package's module tree, yet pre-H19 the dotted-prefix own match failed
+on the space, so the resolve leg SKIPPED these as external imports --
+visible nowhere and red in every build. Both classes are pinned in
+`test_quoted_component_dots_never_resolve` and
+`test_space_glued_own_root_names_never_resolve`, and the whole-tree
+scan in `test_toolchain_pin` agrees by construction (shared helper,
+pinned by `test_quoted_name_extraction_agrees_between_scans`).
 """
 
 import subprocess
@@ -197,10 +213,18 @@ def root_import_entries_from_text(text):
     the pinned v4.35.0 binary folds such a component into ONE literal
     path element and always fails it (`import «Init.Data.List»`
     reports "unknown module prefix 'Init.Data.List'" although
-    `Init/Data/List` exists, rc=1 vs rc=0 unquoted). The root resolve
-    leg below fails a flagged name even when it matches a tracked
-    module, so a root re-exported only through such a spelling can
-    never pass green here and fail in a build."""
+    `Init/Data/List` exists, rc=1 vs rc=0 unquoted). STACKS-H19 widens
+    the flag to a name holding whitespace: `«Stacks Core»` is folded
+    into the literal path element `Stacks Core` the same way, and no
+    package's module tree contains a space (probed: `import
+    «Init Data»` rc=1, `import Init.«Data List»` rc=1 "object file
+    '.../Init/Data List.olean' ... does not exist"), so such a name can
+    resolve nowhere either -- and `is_own_module` now brings it into
+    the own set instead of letting the resolve leg skip it as an
+    external import. The root resolve leg below fails a flagged name
+    even when it matches a tracked module, so a root re-exported only
+    through such a spelling can never pass green here and fail in a
+    build."""
     return _lmn.import_name_entries_from_blanked(_strip_lean_comments(text))
 
 
@@ -553,7 +577,11 @@ class RootCoverageTest(unittest.TestCase):
             'import «StacksCore.Foo': [("StacksCore.Foo", False)],
             "import «StacksCore.\nFoo»": [("StacksCore.\x00Foo", False)],
             "public import StacksCore.Foo": [("StacksCore.Foo", True)],
-            "import «Stacks Core».Foo": [("Stacks Core.Foo", True)],
+            # STACKS-H19 moves this one: `Stacks Core` is a literal
+            # path element no package can hold, so the name is own and
+            # never resolvable -- see
+            # `test_space_glued_own_root_names_never_resolve`.
+            "import «Stacks Core».Foo": [("Stacks Core.Foo", False)],
         }
         for snippet, expected in samples.items():
             entries = root_import_entries_from_text(snippet)
@@ -583,6 +611,121 @@ class RootCoverageTest(unittest.TestCase):
         self.assertEqual(unresolved(f"import {name}"), [])
         self.assertEqual(unresolved(f"import «{name}»"), [name])
         self.assertEqual(unresolved(f"public import «{name}»"), [name])
+
+    def test_space_glued_own_root_names_never_resolve(self):
+        """A quoted component holding whitespace is reported, is own,
+        and never resolves (STACKS-H19, the sibling of H18's dotted
+        class).
+
+        Ground truth, probed against the pinned v4.35.0 binary on this
+        seat (commit eb6cafb7290e, no builds): `import Init` rc=0;
+        `import «Init Data»` rc=1 "unknown module prefix 'Init Data'"
+        / "No directory 'Init Data' or file 'Init Data.olean' in the
+        search path entries"; `import «Init Data».List` rc=1 the same
+        (the `.List` continuation does not rescue the literal
+        `Init Data` element); `import Init.«Data List»` rc=1 "object
+        file '.../Init/Data List.olean' of module Init.«Data List»
+        does not exist"; `import «Init».Data.List` rc=0. A legal module
+        name contains no whitespace, so a name that holds any is
+        looked up as a literal path element no search path has -- red
+        in every build, whatever root it intended.
+
+        Pre-fix this leg measured `is_own_module('Stacks Core.Foo') =
+        False` (the dotted-prefix match fails on the space) and the
+        resolve simulation returned `[]` for both `import «Stacks
+        Core».Foo` and `import «StacksCore Foo».Bar` -- the scans
+        SKIPPED them as external imports, so a root carrying one passed
+        here and failed only in a build. Both names squash onto an own
+        root once non-identifier characters are dropped (`Stacks Core`
+        -> `StacksCore`, `StacksCore Foo` -> `StacksCoreFoo`, which
+        begins with the own root `StacksCore`), and no package's module
+        tree can hold a whitespace-holding component at all (measured
+        at this pin: `git ls-files | grep -cE '[[:space:]]'` = 0), so
+        ANY whitespace-containing extracted name now enters the own set
+        and is flagged unresolved rather than skipped.
+
+        Reporting is unchanged (H15's de-quoted name, space and all --
+        the boundary leg above still pins the extracted
+        `Stacks Core.Foo`), the whitespace-free prefix-sharing names
+        stay external (`StacksCoreFoo`, pinned below and by
+        `test_bare_stacks_root_imports_are_own_and_resolve`), and NUL
+        is NOT whitespace, so H16's multiline-glue class keeps its own
+        head-test route and its H18 dot flag."""
+        samples = {
+            "import «Stacks Core».Foo": [("Stacks Core.Foo", False)],
+            "import «StacksCore Foo».Bar": [("StacksCore Foo.Bar", False)],
+            "public import «Stacks Core».Foo": [("Stacks Core.Foo", False)],
+            "import all «Stacks Core».Foo": [("Stacks Core.Foo", False)],
+            # whitespace anywhere in the name is the class, not only in
+            # the component that squashes onto a root
+            "import StacksCore.«Foo Bar»": [("StacksCore.Foo Bar", False)],
+            "import «Stacks\tCore»": [("Stacks\tCore", False)],
+            # an external-LOOKING whitespace name cannot name a
+            # package module either -- it is flagged, not skipped
+            "import «Init Data».List": [("Init Data.List", False)],
+            # H16's NUL forms: not whitespace, so the flag they carry
+            # is H18's dot rule, and the one without a dot stays
+            # resolvable-flagged-False-by-path only
+            "import «StacksCore.\nFoo»": [("StacksCore.\x00Foo", False)],
+            "import StacksCore.«Foo\nBar»": [("StacksCore.Foo\x00Bar", True)],
+            # unchanged spellings
+            "import «StacksCore».Foo": [("StacksCore.Foo", True)],
+            "import StacksCore.Foo": [("StacksCore.Foo", True)],
+            "import «StacksCoreFoo»": [("StacksCoreFoo", True)],
+            # H18's dotted-external class is untouched by H19: no
+            # whitespace, so it stays a legal external name shape
+            "import «Mathlib.AlgebraicGeometry.Noetherian»": [
+                ("Mathlib.AlgebraicGeometry.Noetherian", False)
+            ],
+        }
+        for snippet, expected in samples.items():
+            entries = root_import_entries_from_text(snippet)
+            self.assertEqual(
+                entries, expected,
+                f"root scan misflagged a space-glued name: {snippet!r}",
+            )
+        for name in ("Stacks Core.Foo", "StacksCore Foo.Bar",
+                     "Init Data.List", "StacksCore.Foo Bar"):
+            self.assertTrue(
+                is_own_module(name),
+                f"space-glued name skipped as external: {name!r}",
+            )
+        # the squash evidence, and the residue that must stay external
+        self.assertEqual("Stacks Core".replace(" ", ""), "StacksCore")
+        self.assertEqual("StacksCore Foo".replace(" ", ""), "StacksCoreFoo")
+        self.assertFalse(is_own_module("StacksCoreFoo"))
+        self.assertFalse(is_own_module("Mathlib.Data.List"))
+        # Resolve simulation against the real tracked set, in the shape
+        # `test_quoted_component_dots_never_resolve` pins: the
+        # space-glued spelling of an EXISTING dotted module is caught
+        # where the plain spelling is clean.
+        dotted = sorted(m for m in self.modules if "." in m)
+        self.assertTrue(dotted, "no dotted tracked module to probe")
+        name = dotted[0]
+
+        def unresolved(snippet):
+            return [
+                n
+                for n, resolvable in root_import_entries_from_text(snippet)
+                if is_own_module(n) and (not resolvable or n not in self.modules)
+            ]
+
+        self.assertEqual(unresolved(f"import {name}"), [])
+        spaced = name.replace(".", " ", 1)
+        self.assertEqual(
+            unresolved(f"import «{spaced}»"), [spaced],
+            f"space-glued spelling of tracked {name} passed green",
+        )
+        self.assertEqual(
+            unresolved("import «Stacks Core».Foo"), ["Stacks Core.Foo"]
+        )
+        self.assertEqual(
+            unresolved("public import «StacksCore Foo».Bar"),
+            ["StacksCore Foo.Bar"],
+        )
+        # the whitespace-free tracked module set is unaffected: a plain
+        # spelling of every tracked module still resolves
+        self.assertEqual(unresolved(f"public import {name}"), [])
 
     def test_multiline_guillemet_identifiers_are_not_coverage(self):
         """A multiline quoted identifier's continuation lines are
@@ -692,9 +835,11 @@ class RootCoverageTest(unittest.TestCase):
             "importall StacksCore.Foo": [],
             "importfoo StacksCore.Foo": [],
             # A quoted component may hold spaces (content is raw to
-            # the first `»`); the name keeps them (not an own module,
-            # exactly as the compiler sees a literal `Stacks Core`
-            # directory it cannot find).
+            # the first `»`); the name keeps them. STACKS-H19: such a
+            # name is now OWN and flagged never-resolvable (a literal
+            # `Stacks Core` path element exists in no package), which
+            # is a resolve-leg decision, not an extraction one -- the
+            # extracted name reported here is unchanged from H15/H17.
             "import «Stacks Core».Foo": ["Stacks Core.Foo"],
             # The H16 NUL glue survives the new grammar: a multiline
             # quoted name stays one captured token.
@@ -784,7 +929,10 @@ class RootCoverageTest(unittest.TestCase):
         dots inside a component (`public import «StacksCore.Foo»`)
         names no buildable module however the tracked paths are
         arranged, so it fails here instead of passing green and
-        failing only in a full build."""
+        failing only in a full build. STACKS-H19 extends the same flag
+        to a name holding whitespace (`import «Stacks Core».Foo`): the
+        pinned parser folds it into a literal `Stacks Core` path
+        element, which no search path has."""
         for root_file in (MAIN_ROOT,) + TIER_ROOTS:
             text = (ROOT / root_file).read_text(encoding="utf-8", errors="replace")
             for name, resolvable in root_import_entries_from_text(text):
@@ -792,10 +940,12 @@ class RootCoverageTest(unittest.TestCase):
                     continue  # external package (Mathlib, batteries, ...)
                 if not resolvable:
                     self.fail(
-                        f"{root_file} imports {name!r} spelled with dots "
-                        "inside a quoted component -- the pinned parser "
-                        "treats it as ONE literal path element and never "
-                        "resolves it"
+                        f"{root_file} imports {name!r} spelled so that it "
+                        "can never resolve -- dots inside a quoted "
+                        "component (one literal path element, dot "
+                        "included) or whitespace in the name (a literal "
+                        "element no package's module tree holds) -- the "
+                        "pinned parser fails this spelling in every build"
                     )
                 self.assertIn(
                     name, self.modules,
