@@ -40,6 +40,14 @@ orphans above. `test_commented_out_reexports_are_not_coverage` pins
 that a block-commented (including nested) or line-commented re-export
 is not coverage, while a real import carrying a trailing comment, or
 with a comment between its tokens, still is.
+
+The own-module filter must also name the bare `Stacks` root module
+(and any future `Stacks.*` module), not only the two tiers: a root
+importing `Stacks` / a dangling `Stacks.DoesNotExist` was skipped
+as if external and passed green. `is_own_module` owns that
+definition and `test_bare_stacks_root_imports_are_own_and_resolve`
+pins it, including that an external name sharing the prefix
+letters (`StacksCoreFoo`) stays out of the own set.
 """
 
 import re
@@ -153,6 +161,25 @@ def root_import_names(root_file):
     return root_import_names_from_text(text)
 
 
+def is_own_module(name):
+    """Whether an imported module name belongs to this repo.
+
+    The three own roots are `Stacks` (the main root,
+    `Stacks.lean`), `StacksCore` and `StacksFrontier`, plus any
+    module under them (`Stacks.*`, `StacksCore.*`,
+    `StacksFrontier.*`). The bare `Stacks` root was missing from
+    this test's own-module filter before, so a root file importing
+    `Stacks` (or a dangling `Stacks.DoesNotExist`) was skipped as
+    if it were an external package (Mathlib, batteries, ...) and
+    passed green. The dotted-prefix form (not a bare string
+    prefix) keeps an external name sharing the letters
+    (`StacksCoreFoo`) out of the own set."""
+    return (
+        name in ("Stacks", "StacksCore", "StacksFrontier")
+        or name.startswith(("Stacks.", "StacksCore.", "StacksFrontier."))
+    )
+
+
 class RootCoverageTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -235,14 +262,44 @@ class RootCoverageTest(unittest.TestCase):
         a dangling name fails `lake build` of that root."""
         for root_file in (MAIN_ROOT,) + TIER_ROOTS:
             for name in root_import_names(root_file):
-                if not (name == "StacksCore" or name == "StacksFrontier"
-                        or name.startswith("StacksCore.")
-                        or name.startswith("StacksFrontier.")):
+                if not is_own_module(name):
                     continue  # external package (Mathlib, batteries, ...)
                 self.assertIn(
                     name, self.modules,
                     f"{root_file} imports {name}, which has no tracked .lean file",
                 )
+
+    def test_bare_stacks_root_imports_are_own_and_resolve(self):
+        """The bare `Stacks` root module counts as own, so a root
+        importing it (or a dangling `Stacks.DoesNotExist`) is
+        resolved against the tracked module set instead of being
+        skipped as external. The pre-fix filter named only
+        `StacksCore`/`StacksFrontier`, so such an import in
+        `Stacks.lean` or a tier root passed this suite green and
+        failed only in a full build -- the same invisibility class
+        as the commented-out re-exports above. External names
+        sharing the prefix letters (`StacksCoreFoo`) and other
+        packages (`Mathlib.…`) stay out of the own set."""
+        for name in ("Stacks", "Stacks.DoesNotExist", "StacksCore",
+                     "StacksCore.Foo", "StacksFrontier",
+                     "StacksFrontier.Bar"):
+            self.assertTrue(is_own_module(name), name)
+        for name in ("Mathlib.AlgebraicGeometry.Noetherian",
+                     "Batteries.Data.List", "StacksCoreFoo",
+                     "StacksFrontierFoo.Bar", "StacksFoo.Bar"):
+            self.assertFalse(is_own_module(name), name)
+        # The root scan must also extract the bare-`Stacks` lines
+        # (plain, `all`, and wrapped) so the resolve leg above ever
+        # sees them.
+        snippets = {
+            "public import Stacks": ["Stacks"],
+            "import all Stacks": ["Stacks"],
+            "public import\n  Stacks.DoesNotExist": ["Stacks.DoesNotExist"],
+        }
+        for snippet, expected in snippets.items():
+            self.assertEqual(
+                root_import_names_from_text(snippet), expected, snippet
+            )
 
     def test_no_duplicate_reexports(self):
         """Each tier root lists each of its modules exactly once."""

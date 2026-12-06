@@ -51,6 +51,15 @@ never emitted them) and to the root-coverage scan's line pattern.
 grep leg now emits bare `…import (all)?` lines with `-A1` and the
 patterns accept whitespace (including newlines) between tokens.
 
+The same holds for the bare `Stacks` root module: the scan's
+alternation named only `StacksCore`/`StacksFrontier`, so
+`import Stacks` / `import Stacks.DoesNotExist` were invisible to it
+(a dangling bare-`Stacks` name passed green and failed only in a
+full build). `test_bare_stacks_own_imports_are_scanned` pins the
+bare root in the plain, `all`, `public`/`private`/`meta` and
+wrapped forms, that tier names still capture in full, and that a
+longer external name sharing the prefix is not captured as own.
+
 Why this exists, part 3 (build-configuration pins): the legs above pin
 manifest *revs* literally, but the rest of the build configuration could
 still drift while every always-run leg passed green. The toolchain
@@ -261,9 +270,18 @@ PINNED_LAKEFILE = {
 # lines, with `-A1` supplying the wrapped name line (grep prints the
 # match and its context contiguously, separated from other matches only
 # by `--` lines that this anchored pattern never starts a match on).
+# The alternation also names the bare `Stacks` root module (and any
+# future `Stacks.*` module) as an own module, after the two tier
+# roots: `import Stacks` / `import Stacks.DoesNotExist` were
+# invisible to this scan before, so a dangling bare-`Stacks` name
+# passed green. The trailing `(?!\w)` is a name boundary: without
+# it, `import StacksCoreFoo` (an external name sharing the prefix)
+# was captured truncated as the own module `StacksCore`.
 OWN_IMPORT_LINE = re.compile(
     r"^[ \t]*(?:(?:public|private)\s+)?(?:meta\s+)?"
-    r"import\s+(?:all\s+)?(StacksCore(?:\.\S+)?|StacksFrontier(?:\.\S+)?)",
+    r"import\s+(?:all\s+)?"
+    r"(StacksCore(?:\.\S+)?|StacksFrontier(?:\.\S+)?|Stacks(?:\.\S+)?)"
+    r"(?!\w)",
     re.MULTILINE,
 )
 # Generous cap: the scan is measured at ~50 s; this only bounds a hung git.
@@ -440,12 +458,12 @@ class OwnImportResolutionTest(unittest.TestCase):
             capture_output=True, text=True, check=True,
         ).stdout.splitlines()
         modules = {f[:-5].replace("/", ".") for f in listing if f}
-        modules.update(("StacksCore", "StacksFrontier"))
+        modules.update(("Stacks", "StacksCore", "StacksFrontier"))
         grep = subprocess.run(
             [
                 "git", "-C", str(ROOT), "grep", "-h", "-E", "-A1",
                 r"^[[:space:]]*(public |private )?(meta )?import (all )?"
-                r"(StacksCore|StacksFrontier)([.]|$)"
+                r"(StacksCore|StacksFrontier|Stacks)([.]|$)"
                 r"|^[[:space:]]*(public |private )?(meta )?import( all)?[[:space:]]*$",
                 "HEAD", "--", "*.lean",
             ],
@@ -531,6 +549,68 @@ class OwnImportResolutionTest(unittest.TestCase):
                 continue
             self.assertIn(
                 expected, matches, f"scan pattern missed wrapped import: {snippet!r}"
+            )
+
+    def test_bare_stacks_own_imports_are_scanned(self):
+        """The bare `Stacks` root module (and any future `Stacks.*`
+        module) is an own module: `import Stacks` and
+        `import Stacks.DoesNotExist` must be extracted by the scan's
+        line pattern, in the plain, `all`, `public`/`private`/`meta`
+        and wrapped forms. The pre-fix pattern named only
+        `StacksCore`/`StacksFrontier`, so a dangling
+        `import Stacks.DoesNotExist` passed this suite green and
+        failed only in a full build -- the same invisibility class
+        as the `import all` and wrapped forms above. Full tier names
+        must still capture in full (never truncated to `Stacks`),
+        and a longer external name sharing the prefix
+        (`StacksCoreFoo`) must not be captured as an own module at
+        all: the pattern requires a name boundary after the root."""
+        samples = {
+            "import Stacks": "Stacks",
+            "public import Stacks": "Stacks",
+            "private import Stacks": "Stacks",
+            "import all Stacks": "Stacks",
+            "public import all Stacks": "Stacks",
+            "public meta import Stacks": "Stacks",
+            "import Stacks.DoesNotExist": "Stacks.DoesNotExist",
+            "public import Stacks.DoesNotExist": "Stacks.DoesNotExist",
+            "import all Stacks.DoesNotExist": "Stacks.DoesNotExist",
+            "public import\n  Stacks": "Stacks",
+            "import all\n  Stacks.Wrapped": "Stacks.Wrapped",
+            "public import all\n  Stacks.DoesNotExist": (
+                "Stacks.DoesNotExist"
+            ),
+            # Tier names capture in full, never truncated to `Stacks`.
+            "import StacksCore.Foo": "StacksCore.Foo",
+            "import StacksFrontier.Bar": "StacksFrontier.Bar",
+            "public import StacksCore": "StacksCore",
+        }
+        for snippet, expected in samples.items():
+            matches = [
+                match.group(1)
+                for match in OWN_IMPORT_LINE.finditer("\n" + snippet + "\n")
+            ]
+            self.assertIn(
+                expected, matches,
+                f"scan pattern missed bare Stacks import: {snippet!r}",
+            )
+            self.assertNotIn(
+                "Stacks", matches if expected != "Stacks" else [],
+                f"scan pattern truncated a tier name to `Stacks`: {snippet!r}",
+            )
+        for snippet in (
+            "import StacksCoreFoo",
+            "import StacksFrontierFoo.Bar",
+            "import StacksFoo.Bar",
+            "import Mathlib.AlgebraicGeometry.Noetherian",
+        ):
+            matches = [
+                match.group(1)
+                for match in OWN_IMPORT_LINE.finditer("\n" + snippet + "\n")
+            ]
+            self.assertEqual(
+                matches, [],
+                f"scan pattern captured a non-own import as own: {snippet!r}",
             )
 
 
