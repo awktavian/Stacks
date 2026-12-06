@@ -187,6 +187,23 @@ def root_import_names_from_text(text):
     return _lmn.import_names_from_blanked(_strip_lean_comments(text))
 
 
+def root_import_entries_from_text(text):
+    """Import names in `text` as `(name, resolvable)` pairs.
+
+    STACKS-H18 component-structural resolve leg: the name is exactly
+    what `root_import_names_from_text` reports (H15's de-quote
+    decision kept for reporting), but a name whose SOURCE spelled a
+    component as `«...»` containing dots is flagged not resolvable --
+    the pinned v4.35.0 binary folds such a component into ONE literal
+    path element and always fails it (`import «Init.Data.List»`
+    reports "unknown module prefix 'Init.Data.List'" although
+    `Init/Data/List` exists, rc=1 vs rc=0 unquoted). The root resolve
+    leg below fails a flagged name even when it matches a tracked
+    module, so a root re-exported only through such a spelling can
+    never pass green here and fail in a build."""
+    return _lmn.import_name_entries_from_blanked(_strip_lean_comments(text))
+
+
 def root_import_names(root_file):
     text = (ROOT / root_file).read_text(encoding="utf-8", errors="replace")
     return root_import_names_from_text(text)
@@ -508,6 +525,65 @@ class RootCoverageTest(unittest.TestCase):
             self.assertTrue(is_own_module(name), name)
         self.assertFalse(is_own_module("StacksCoreFoo"))
 
+    def test_quoted_component_dots_never_resolve(self):
+        """A dotted name quoted as ONE component is reported but never
+        resolvable (STACKS-H18, closing the H15 string-model residue).
+
+        Ground truth re-probed against the pinned v4.35.0 binary on
+        this seat: `import Init.Data.List` rc=0 (dots join
+        components), `import «Init.Data.List»` rc=1 "unknown module
+        prefix 'Init.Data.List'" and `import Init.«Data.List»` rc=1
+        ".../Init/Data.List.olean ... does not exist" -- a quoted
+        component is ONE literal path element even when the dotted
+        path exists. H15's de-quote decision is kept for reporting:
+        `root_import_names_from_text` still names `StacksCore.Foo`
+        for `import «StacksCore.Foo»` (the boundary leg above is
+        unchanged); only the resolve flag moves, so the quoted
+        spelling can no longer read as a resolving root import (or
+        re-export) when a tracked `StacksCore/Foo.lean` happens to
+        exist."""
+        samples = {
+            "import «StacksCore.Foo»": [("StacksCore.Foo", False)],
+            "public import «StacksCore.Foo»": [("StacksCore.Foo", False)],
+            "import «StacksCore».Foo": [("StacksCore.Foo", True)],
+            "import StacksCore.«Foo»": [("StacksCore.Foo", True)],
+            "import StacksCore.«Foo.Bar»": [("StacksCore.Foo.Bar", False)],
+            "import «StacksCore.Foo».Bar": [("StacksCore.Foo.Bar", False)],
+            "import «StacksCore».«Foo».Bar": [("StacksCore.Foo.Bar", True)],
+            'import «StacksCore.Foo': [("StacksCore.Foo", False)],
+            "import «StacksCore.\nFoo»": [("StacksCore.\x00Foo", False)],
+            "public import StacksCore.Foo": [("StacksCore.Foo", True)],
+            "import «Stacks Core».Foo": [("Stacks Core.Foo", True)],
+        }
+        for snippet, expected in samples.items():
+            entries = root_import_entries_from_text(snippet)
+            self.assertEqual(
+                entries, expected,
+                f"root scan misflagged quoted-component dots: {snippet!r}",
+            )
+        # Reporting keeps H15's de-quoted name; only resolvability moves.
+        self.assertEqual(
+            root_import_names_from_text("import «StacksCore.Foo»"),
+            ["StacksCore.Foo"],
+        )
+        # Against the real tracked set: the quoted spelling of an
+        # EXISTING module fails the resolve test the plain spelling
+        # passes -- the exact false-green this closes.
+        dotted = sorted(m for m in self.modules if "." in m)
+        self.assertTrue(dotted, "no dotted tracked module to probe")
+        name = dotted[0]
+
+        def unresolved(snippet):
+            return [
+                n
+                for n, resolvable in root_import_entries_from_text(snippet)
+                if is_own_module(n) and (not resolvable or n not in self.modules)
+            ]
+
+        self.assertEqual(unresolved(f"import {name}"), [])
+        self.assertEqual(unresolved(f"import «{name}»"), [name])
+        self.assertEqual(unresolved(f"public import «{name}»"), [name])
+
     def test_multiline_guillemet_identifiers_are_not_coverage(self):
         """A multiline quoted identifier's continuation lines are
         identifier content, not re-exports, and must not count as
@@ -703,11 +779,24 @@ class RootCoverageTest(unittest.TestCase):
 
     def test_own_module_root_imports_resolve(self):
         """Every own-module import in a tier root names a tracked file;
-        a dangling name fails `lake build` of that root."""
+        a dangling name fails `lake build` of that root. STACKS-H18:
+        the check is component-structural too -- a name quoted with
+        dots inside a component (`public import «StacksCore.Foo»`)
+        names no buildable module however the tracked paths are
+        arranged, so it fails here instead of passing green and
+        failing only in a full build."""
         for root_file in (MAIN_ROOT,) + TIER_ROOTS:
-            for name in root_import_names(root_file):
+            text = (ROOT / root_file).read_text(encoding="utf-8", errors="replace")
+            for name, resolvable in root_import_entries_from_text(text):
                 if not is_own_module(name):
                     continue  # external package (Mathlib, batteries, ...)
+                if not resolvable:
+                    self.fail(
+                        f"{root_file} imports {name!r} spelled with dots "
+                        "inside a quoted component -- the pinned parser "
+                        "treats it as ONE literal path element and never "
+                        "resolves it"
+                    )
                 self.assertIn(
                     name, self.modules,
                     f"{root_file} imports {name}, which has no tracked .lean file",

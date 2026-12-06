@@ -47,16 +47,20 @@ from the consumed source text yields exactly the dot-joined name the
 parser built (a quoted component's content is taken verbatim, dots
 inside included), so ``«StacksCore».Foo``, ``StacksCore.«Foo»`` and
 ``«StacksCore».«Foo».Bar`` all extract their semantic dotted name
-(H15's model, kept). One known residue of that string model, kept
-deliberately as landed in H15: a quoted component whose CONTENT
-holds dots -- ``«StacksCore.Foo»`` -- extracts as if it named the
-hierarchical module ``StacksCore.Foo``, while the compiler treats
-it as one literal path component and fails (probed: ``import
-«Init.Data.List»`` reports ``unknown module prefix
-'Init.Data.List'`` even though ``Init/Data/List`` exists). Such a
-spelling is red in any build, the scan never makes it invisible,
-and both scans now name it identically; making the resolve leg
-component-structural would reverse H15's landed de-quote decision.
+(H15's model, kept). The one residue of that string model -- a
+quoted component whose CONTENT holds dots, ``«StacksCore.Foo»``,
+which the compiler treats as ONE literal path component and fails
+(probed: ``import «Init.Data.List»`` reports ``unknown module prefix
+'Init.Data.List'`` even though ``Init/Data/List`` exists) -- was
+kept deliberately through H17 for reporting and is CLOSED on the
+resolve side by STACKS-H18: `quoted_component_has_dot` flags such a
+spelling never-resolvable, the suites' resolve legs consume
+`import_name_entries_from_blanked` instead of raw names, and the
+cross-scan agreement corpus compares the flags too. The de-quoted
+name is still what the scans SAY an import names (a build is red on
+this spelling, so it stays visible -- the red-never-invisible law is
+served, not traded); only "does it resolve" moved to being
+component-structural, exactly as the pinned parser resolves.
 
 The blanker (comments, strings, chars, guillemet token-gluing) is
 shared too -- both suites carried byte-identical copies since H15,
@@ -283,14 +287,93 @@ def import_names_from_blanked(blanked, public_only=False):
     or on-disk text once and reuse the blanked form), so this is the
     pure extraction step: capture the source spelling of each module
     name, then recover the semantic dotted name with
-    `dequote_module_name`."""
-    pattern = PUBLIC_IMPORT_RE if public_only else IMPORT_RE
-    return [dequote_module_name(name) for name in pattern.findall(blanked)]
+    `dequote_module_name`. Resolve-leg callers that must also know
+    whether a name CAN resolve use `import_name_entries_from_blanked`
+    instead of filtering names here."""
+    return [
+        dequote_module_name(name)
+        for name in import_name_sources_from_blanked(blanked, public_only)
+    ]
 
 
 def import_names_from_text(text, public_only=False):
     """Import names in `text`, comments/strings blanked first."""
     return import_names_from_blanked(
+        blank_lean_comments_and_strings(text), public_only=public_only
+    )
+
+
+def import_name_sources_from_blanked(blanked, public_only=False):
+    """Raw source spellings of the import names in blanked text.
+
+    The capture is what the parser consumed, guillemets and all --
+    the de-quoted name alone cannot say whether a dot joined two
+    components or sat INSIDE one quoted component, and the resolve
+    flag depends on that difference."""
+    pattern = PUBLIC_IMPORT_RE if public_only else IMPORT_RE
+    return pattern.findall(blanked)
+
+
+def quoted_component_has_dot(source):
+    """Whether a QUOTED component of the source spelling contains a dot.
+
+    STACKS-H18, the component-structural resolve predicate. The
+    pinned binary resolves a module reference component-by-component
+    into a path; a quoted component's content is verbatim, so
+    ``«Init.Data.List»`` is ONE component named ``Init.Data.List``
+    and is looked up as the literal path element
+    ``Init.Data.List.olean`` -- it fails even though ``Init/Data/List``
+    exists (probed on the pinned v4.35.0 binary: ``import
+    Init.Data.List`` rc=0; ``import «Init.Data.List»`` rc=1 ``unknown
+    module prefix 'Init.Data.List'`` / ``No directory 'Init.Data.List'
+    or file 'Init.Data.List.olean' in the search path entries``;
+    ``import Init.«Data.List»`` rc=1 ``...Init/Data.List.olean ...
+    does not exist``). The de-quoted NAME is therefore not enough to
+    decide resolvability: ``StacksCore.Foo`` resolves spelled plain
+    and never resolves spelled ``«StacksCore.Foo»``. Dots that join
+    components (outside any ``«»``) are not flagged, so H15's
+    de-quote decision survives: ``«StacksCore».«Foo».Bar`` stays
+    resolvable. An unterminated ``«`` (invalid Lean, red in any
+    build) is treated as quoted to end of capture -- flagged, so it
+    is visible-and-red here rather than resolving-then-failing in a
+    build; a NUL (H16 multiline glue) inside the quotes is flagged
+    through the same dot check, and already matched no module.
+
+    Reporting is NOT this predicate's job: the suites' extracted
+    names stay the de-quoted dotted names (each suite's boundary leg
+    pins them); only the resolve legs consume this flag, so the
+    never-resolvable spelling can never read as a resolving own
+    import (root resolve leg) or as a resolved own-module reference
+    (whole-tree leg) when a matching path happens to exist."""
+    i = source.find("«")
+    while i != -1:
+        end = source.find("»", i + 1)
+        content = source[i + 1:end] if end != -1 else source[i + 1:]
+        if "." in content:
+            return True
+        if end == -1:
+            break
+        i = source.find("«", end + 1)
+    return False
+
+
+def import_name_entries_from_blanked(blanked, public_only=False):
+    """``(name, resolvable)`` pairs for already-blanked text.
+
+    ``name`` is exactly what `import_names_from_blanked` reports
+    (the de-quoted dotted name); ``resolvable`` is False only when
+    the captured source had dots inside a quoted component -- see
+    `quoted_component_has_dot`. This is the resolve-side surface of
+    STACKS-H18; the name surface is unchanged."""
+    return [
+        (dequote_module_name(source), not quoted_component_has_dot(source))
+        for source in import_name_sources_from_blanked(blanked, public_only)
+    ]
+
+
+def import_name_entries_from_text(text, public_only=False):
+    """``(name, resolvable)`` pairs in `text`, blanking first."""
+    return import_name_entries_from_blanked(
         blank_lean_comments_and_strings(text), public_only=public_only
     )
 

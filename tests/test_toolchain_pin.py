@@ -418,6 +418,28 @@ def own_import_names_from_text(text):
     ]
 
 
+def own_import_entries_from_text(text):
+    """Own-module imports in `text` as `(name, resolvable)` pairs.
+
+    STACKS-H18 component-structural resolve leg: the de-quoted NAME
+    is exactly what `own_import_names_from_text` reports (H15's
+    de-quote decision is kept), but a name whose SOURCE spelled a
+    component as `«...»` with dots inside it is flagged not
+    resolvable -- the pinned binary treats that quoted component as
+    ONE literal path element, so `import «Init.Data.List»` fails
+    "unknown module prefix 'Init.Data.List'" even though
+    `Init/Data/List` exists (measured: rc=0 unquoted, rc=1 quoted).
+    The whole-tree resolve leg below counts such a name as unresolved
+    whether or not a matching tracked path exists."""
+    return [
+        (name, resolvable)
+        for name, resolvable in _lmn.import_name_entries_from_blanked(
+            _blank_lean_comments_and_strings(text)
+        )
+        if _lmn.is_own_module(name)
+    ]
+
+
 def _manifest_packages():
     manifest = json.loads((ROOT / "lake-manifest.json").read_text())
     return {p["name"]: p for p in manifest["packages"]}
@@ -683,8 +705,12 @@ class OwnImportResolutionTest(unittest.TestCase):
                 text = data.decode("utf-8", errors="replace")
                 if '"""' in text:
                     triple_quote_files.append(path)
-                for name in own_import_names_from_text(text):
-                    if name not in modules:
+                for name, resolvable in own_import_entries_from_text(text):
+                    # STACKS-H18: a never-resolvable spelling (dots
+                    # inside a quoted component) counts as unresolved
+                    # even when the de-quoted name matches a tracked
+                    # path -- the build would fail on it anyway.
+                    if not resolvable or name not in modules:
                         unresolved.add(name)
         finally:
             if proc.stdin is not None:
@@ -1150,6 +1176,8 @@ class OwnImportResolutionTest(unittest.TestCase):
         "import «StacksCore».FooBar",
         "import «StacksCore.Foo»",
         "import StacksCore.«Foo»",
+        "import StacksCore.«Foo.Bar»",
+        'import «StacksCore.Foo',
         "import «StacksCore».Foo",
         "public import «StacksCore.Foo»",
         "import all «Stacks.DoesNotExist»",
@@ -1215,6 +1243,80 @@ class OwnImportResolutionTest(unittest.TestCase):
                 f"own-import scan misnamed quoted module name: {snippet!r}",
             )
 
+    def test_quoted_component_dots_never_resolve(self):
+        """H15's string-model residue closed (STACKS-H18): a dotted
+        name whose SOURCE quoted the component is reported identically
+        but flagged never-resolvable, and the whole-tree resolve leg
+        counts it as unresolved even when the de-quoted name matches a
+        tracked file.
+
+        Ground truth, re-probed against the pinned v4.35.0 binary on
+        this seat: `import Init.Data.List` compiles CLEAN (rc=0 -- the
+        dots are name joiners), `import «Init.Data.List»` fails with
+        "unknown module prefix 'Init.Data.List'" (rc=1 -- ONE literal
+        path element, although `Init/Data/List` exists), and
+        `import Init.«Data.List»` fails with
+        ".../Init/Data.List.olean ... does not exist" (rc=1 -- the
+        component `Data.List` is looked up literally, dot included).
+        Reporting keeps H15's de-quote decision: the scan still NAMES
+        `StacksCore.Foo` for `import «StacksCore.Foo»` (see the
+        boundary leg above, unchanged); only the resolve flag moves."""
+        samples = {
+            "import «StacksCore.Foo»": [("StacksCore.Foo", False)],
+            "import «StacksCore».Foo": [("StacksCore.Foo", True)],
+            "import StacksCore.«Foo»": [("StacksCore.Foo", True)],
+            "import StacksCore.«Foo.Bar»": [("StacksCore.Foo.Bar", False)],
+            "import «StacksCore.Foo».Bar": [("StacksCore.Foo.Bar", False)],
+            "import «StacksCore».«Foo».Bar": [("StacksCore.Foo.Bar", True)],
+            "public import «StacksCore.Foo»": [("StacksCore.Foo", False)],
+            # The H16 NUL forms already matched no tracked module;
+            # the dots inside the quote now additionally mark them
+            # never-resolvable (both are red, neither invisible).
+            "import «StacksCore.\nFoo»": [("StacksCore.\x00Foo", False)],
+            # Unterminated quoted component (invalid Lean, red in any
+            # build): captured so it stays visible, flagged so it is
+            # never counted as resolvable.
+            'import «StacksCore.Foo': [("StacksCore.Foo", False)],
+            # Reporting is unchanged -- the name is still what the
+            # import names, only resolution moves.
+            "import StacksCore.Foo": [("StacksCore.Foo", True)],
+            # External names are filtered out before resolution.
+            "import «Mathlib.AlgebraicGeometry.Noetherian»": [],
+            "import Mathlib.Data.List": [],
+        }
+        for snippet, expected in samples.items():
+            entries = own_import_entries_from_text(snippet)
+            self.assertEqual(
+                entries, expected,
+                f"own-import scan misflagged quoted-component dots: {snippet!r}",
+            )
+        # Against the real tracked set: a quoted spelling of an
+        # EXISTING module passes the old path test and must now be
+        # caught -- this is the exact false-green the residue left.
+        listing = subprocess.run(
+            ["git", "-C", str(ROOT), "ls-tree", "-r", "-z", "HEAD"],
+            capture_output=True, text=True, check=True,
+            timeout=SCAN_TIMEOUT_S,
+        ).stdout
+        modules = set()
+        for entry in listing.split("\0"):
+            if not entry:
+                continue
+            path = entry.partition("\t")[2]
+            if path.endswith(".lean"):
+                modules.add(path[:-5].replace("/", "."))
+        modules.update(("Stacks", "StacksCore", "StacksFrontier"))
+        dotted = sorted(m for m in modules if "." in m)
+        self.assertTrue(dotted, "no dotted tracked module to probe")
+        name = dotted[0]
+        self.assertIn(name, modules)
+        plain = [n for n, r in own_import_entries_from_text(f"import {name}")
+                 if not r or n not in modules]
+        quoted = [n for n, r in own_import_entries_from_text(f"import «{name}»")
+                  if not r or n not in modules]
+        self.assertEqual(plain, [], f"plain spelling of tracked {name} flagged unresolved")
+        self.assertEqual(quoted, [name], f"quoted spelling of tracked {name} passed resolvable")
+
     def test_quoted_name_extraction_agrees_between_scans(self):
         """The two suites extract the SAME own-module names from every
         spelling in the corpus -- H16's named next target.
@@ -1230,7 +1332,10 @@ class OwnImportResolutionTest(unittest.TestCase):
         `lean_module_names.py`, and this leg pins the invariant
         directly: for every corpus spelling, the root scan's names
         filtered through `is_own_module` equal this scan's own
-        imports."""
+        imports. STACKS-H18 extends the invariant to the resolve
+        flag: the (name, resolvable) entries agree too, so neither
+        scan can call a `«X.Y»`-style name resolvable while the
+        other calls it dangling."""
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         import test_root_module_coverage as root_suite
         for snippet in self.H17_CORPUS:
@@ -1242,6 +1347,16 @@ class OwnImportResolutionTest(unittest.TestCase):
             self.assertEqual(
                 from_root, from_this_scan,
                 f"root scan and own-import scan disagree on: {snippet!r}",
+            )
+            entries_root = [
+                (name, resolvable)
+                for name, resolvable in root_suite.root_import_entries_from_text(snippet)
+                if root_suite.is_own_module(name)
+            ]
+            entries_this_scan = own_import_entries_from_text(snippet)
+            self.assertEqual(
+                entries_root, entries_this_scan,
+                f"root scan and own-import scan disagree on resolvability of: {snippet!r}",
             )
 
 
