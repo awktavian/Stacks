@@ -94,14 +94,37 @@ visibility. `test_nonpublic_root_imports_are_not_reexport_coverage`
 pins it, including that a wrapped public re-export (module name on
 the next line) and a comment between `public` and `import` still
 count, while `public meta import` (meta-only) does not.
+
+STACKS-H17 (this lane): the bare `(\\S+)` name captures above cannot
+express the quoted-root boundary -- `(\\S+)` swallows a trailing `»`
+plus anything glued after it, and `_dequote_module_name` then masks
+the difference, so this scan and the whole-tree scan in
+`test_toolchain_pin` extracted different names for the same real
+spelling (measured on the pinned v4.35.0 binary, whose header import
+parser is `Lean/Elab/ParseImportsFast.lean` `moduleIdent`: a quoted
+component `«...»` runs to the first `»`, a plain component stops at
+a dot, whitespace or a guillemet, and only a `.` continues the name
+after a `»` -- so `«StacksCore.Foo»X` names `StacksCore.Foo`, not
+`StacksCore.FooX`, and `StacksCore.«Foo»Bar` names
+`StacksCore.Foo`). The name grammar now lives in ONE shared helper,
+`lean_module_names.py` in this directory, which both suites import;
+the keyword boundary also admits the no-space spellings the old
+`import\\s+` / `all\\s+` patterns made invisible to both scans
+(`import«X»`, `import all«X»`, `public import«X»` -- verified CLEAN
+against the pinned binary).
+`test_quoted_module_name_boundary_extracts_lean_names` pins the
+unified extraction here.
 """
 
-import re
 import subprocess
+import sys
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import lean_module_names as _lmn
 
 # Optional `all` after `import`: Lean's module-system `import all <Module>`
 # form (1,657 own-module lines at the current pin, none yet in the roots).
@@ -111,10 +134,14 @@ ROOT = Path(__file__).resolve().parents[1]
 # long module names onto the next line (`public import\n  StacksFrontier.…`,
 # 1,822 such lines in tracked non-root files at the current pin, every one
 # an own module), so the module name need not sit on the `import` line.
-IMPORT = re.compile(
-    r"^[ \t]*(?:(?:public|private)\s+)?(?:meta\s+)?import\s+(?:all\s+)?(\S+)",
-    re.MULTILINE,
-)
+# STACKS-H17: both patterns below come from the shared `lean_module_names`
+# grammar -- a quoted component's `»` closes the module name unless a `.`
+# continues it, and the keyword boundary admits the no-space forms
+# `import«X»` / `import all«X»` (real imports in the pinned v4.35.0 binary,
+# `Lean/Elab/ParseImportsFast.lean` `moduleIdent`/`keywordCore`) that the
+# pre-fix `import\s+` made invisible here and to the whole-tree scan in
+# `test_toolchain_pin`.
+IMPORT = _lmn.IMPORT_RE
 
 # Re-export coverage is the subset of imports with `public` visibility:
 # the module-system rule is that only `public import` (including
@@ -127,10 +154,8 @@ IMPORT = re.compile(
 # comment between `public` and `import` (blanked to spaces) still
 # match. The pattern deliberately has no `meta` alternative:
 # `public meta import` must not match as public coverage.
-PUBLIC_IMPORT = re.compile(
-    r"^[ \t]*public\s+import\s+(?:all\s+)?(\S+)",
-    re.MULTILINE,
-)
+PUBLIC_IMPORT = _lmn.PUBLIC_IMPORT_RE
+
 
 TIER_ROOTS = ("StacksCore.lean", "StacksFrontier.lean")
 MAIN_ROOT = "Stacks.lean"
@@ -144,146 +169,22 @@ def tracked_lean_files():
     return [f for f in listing if f]
 
 
-_STRING_RE = re.compile(r'"(?:\\.|[^"\\])*"', re.DOTALL)
-# Lean char-literal escapes (`quotedCharCoreFn` in the pinned toolchain,
-# `Lean/Parser/Basic.lean`): a single quotable escape, a hex escape
-# `\xHH` (exactly two hex digits), or a unicode escape `\uHHHH` (exactly
-# four). The alternation tries the multi-character forms first and keeps
-# a single-character `\\.` fallback, so the pattern accepts every valid
-# Lean char literal (e.g. `'\x41'`, `'A'`, `'♥'`).
-_CHAR_RE = re.compile(r"'(?:\\(?:x[0-9a-fA-F]{2}|u[0-9a-fA-F]{4}|.)|[^'\\])'")
-_SPECIAL_RE = re.compile(r'"|/-|--|«|' + "'")
-_NESTED_RE = re.compile(r"/-|-/")
-
-
-def _blackout(segment):
-    """Replace every char of `segment` with a space, preserving newlines."""
-    return "".join("\n" if ch == "\n" else " " for ch in segment)
-
-
-def _strip_lean_comments(text):
-    """Blank out Lean comments and string/char contents.
-
-    Every character of a `--` line comment, a (nested) `/- -/` block
-    comment (including `/--` doc comments), a double-quoted string,
-    or a char literal is replaced with a space, preserving newlines
-    and offsets, so the line-anchored import pattern sees the same
-    line structure. This mirrors the whole-tree scan in
-    `test_toolchain_pin`: an import line inside a string literal is
-    not a re-export, and a comment opener inside a string must not
-    start a comment. The previous per-character stripper kept string
-    contents (so a string-contained `public import …` counted as
-    coverage) and had no char-literal state, so a `'"'` char literal
-    flipped it into STRING state for the rest of the file and a
-    block-commented re-export after it counted as coverage. A `'`
-    is only treated as a char-literal opener when the preceding
-    character is not an identifier character, so an identifier prime
-    (`foo'`) is not mistaken for one. A `«...»` quoted identifier
-    is consumed as one verbatim token (to the first `»`), so
-    specials inside it are identifier content; a MULTILINE one has
-    its newlines replaced with NUL so identifier content cannot
-    begin a new logical line (see `test_multiline_guillemet_
-    identifiers_are_not_coverage`). Root files are pure
-    import lists today; this exists so that commenting a re-export
-    out, or quoting one inside a string, can never again read as
-    coverage.
-    """
-    out = []
-    i, n = 0, len(text)
-    while i < n:
-        match = _SPECIAL_RE.search(text, i)
-        if match is None:
-            out.append(text[i:])
-            break
-        out.append(text[i:match.start()])
-        token = match.group(0)
-        start = match.start()
-        if token == '"':
-            string = _STRING_RE.match(text, start)
-            if string is None:
-                out.append(" ")
-                i = start + 1
-            else:
-                out.append(_blackout(string.group(0)))
-                i = string.end()
-        elif token == "'":
-            prev = text[start - 1] if start > 0 else ""
-            char = _CHAR_RE.match(text, start) if not (
-                prev.isalnum() or prev in "_'"
-            ) else None
-            if char is None:
-                out.append("'")
-                i = start + 1
-            else:
-                out.append(_blackout(char.group(0)))
-                i = char.end()
-        elif token == "«":
-            # A quoted identifier `«...»` is one identifier token
-            # running to the first `»` (guillemets do not nest in
-            # the pinned toolchain), so any `"`, `/-`, `--` or `'`
-            # inside it is identifier content, not a
-            # string/comment/char opener. A single-line identifier
-            # is emitted verbatim (guillemet-quoted module names
-            # depend on verbatim capture); a MULTILINE one has its
-            # newlines replaced with NUL, gluing it onto one
-            # logical line: verbatim passthrough let an
-            # import-shaped continuation line inside a multiline
-            # identifier count as a re-export (false coverage),
-            # while blanking the content would hide a valid
-            # multiline quoted module name (`import «StacksCore.\n
-            # Foo»` is valid Lean naming a module). NUL keeps the
-            # name captured by the `(\S+)` patterns above, and a
-            # de-quoted name containing NUL names no tracked
-            # module (`is_own_module` still sees the dotted root
-            # prefix, so the resolve leg fails it) -- red, never
-            # silently green. An unterminated `«` (invalid Lean,
-            # so absent from tracked files) falls back to a
-            # one-character advance, like an unterminated string.
-            end = text.find("»", start + 1)
-            if end == -1:
-                out.append("«")
-                i = start + 1
-            else:
-                out.append(text[start:end + 1].replace("\n", "\x00"))
-                i = end + 1
-        elif token == "--":
-            end = text.find("\n", start)
-            if end == -1:
-                end = n
-            out.append(_blackout(text[start:end]))
-            i = end
-        else:  # `/-` block comment, nesting depth tracked
-            depth = 1
-            j = start + 2
-            while depth > 0:
-                inner = _NESTED_RE.search(text, j)
-                if inner is None:
-                    j = n
-                    break
-                depth += 1 if inner.group(0) == "/-" else -1
-                j = inner.end()
-            out.append(_blackout(text[start:j]))
-            i = j
-    return "".join(out)
-
-
-def _dequote_module_name(name):
-    """Strip guillemet quoting from a module name.
-
-    A module name is a dotted ident; each component may be spelled
-    as a quoted identifier `«...»`, and the whole name may be one
-    quoted identifier. A module name cannot contain a bare
-    guillemet, so removing every `«`/`»` recovers the semantic
-    name (`«StacksCore».Foo` and `StacksCore.«Foo»` both name
-    `StacksCore.Foo`)."""
-    return name.replace("«", "").replace("»", "")
+# STACKS-H17: the comment/string/char blanker, `_dequote_module_name`,
+# the import patterns above, and `is_own_module` moved to
+# `lean_module_names.py` -- the ONE shared grammar both suites import
+# (the blanker and the de-quoter had been byte-identical copies here
+# and in `test_toolchain_pin` since H15, and the name patterns had
+# drifted into two different quoted-root boundaries; see the helper
+# module docstring for the pinned-parser model and every lexer-state
+# decision). Aliased so the legs below keep exercising the exact
+# surface they always did.
+_blackout = _lmn._blackout
+_strip_lean_comments = _lmn.blank_lean_comments_and_strings
+_dequote_module_name = _lmn.dequote_module_name
 
 
 def root_import_names_from_text(text):
-    return [
-        _dequote_module_name(name)
-        for name in IMPORT.findall(_strip_lean_comments(text))
-    ]
+    return _lmn.import_names_from_blanked(_strip_lean_comments(text))
 
 
 def root_import_names(root_file):
@@ -298,10 +199,9 @@ def root_reexport_names_from_text(text):
     root does not propagate to downstream importers of the root, so
     it must not count as re-export coverage (see `PUBLIC_IMPORT`).
     """
-    return [
-        _dequote_module_name(name)
-        for name in PUBLIC_IMPORT.findall(_strip_lean_comments(text))
-    ]
+    return _lmn.import_names_from_blanked(
+        _strip_lean_comments(text), public_only=True
+    )
 
 
 def root_reexport_names(root_file):
@@ -309,23 +209,12 @@ def root_reexport_names(root_file):
     return root_reexport_names_from_text(text)
 
 
-def is_own_module(name):
-    """Whether an imported module name belongs to this repo.
-
-    The three own roots are `Stacks` (the main root,
-    `Stacks.lean`), `StacksCore` and `StacksFrontier`, plus any
-    module under them (`Stacks.*`, `StacksCore.*`,
-    `StacksFrontier.*`). The bare `Stacks` root was missing from
-    this test's own-module filter before, so a root file importing
-    `Stacks` (or a dangling `Stacks.DoesNotExist`) was skipped as
-    if it were an external package (Mathlib, batteries, ...) and
-    passed green. The dotted-prefix form (not a bare string
-    prefix) keeps an external name sharing the letters
-    (`StacksCoreFoo`) out of the own set."""
-    return (
-        name in ("Stacks", "StacksCore", "StacksFrontier")
-        or name.startswith(("Stacks.", "StacksCore.", "StacksFrontier."))
-    )
+# The own-module definition (bare `Stacks` root included; the dotted-
+# prefix form keeps `StacksCoreFoo` external) moved to
+# `lean_module_names.is_own_module` in STACKS-H17 so the whole-tree
+# scan filters on exactly this predicate instead of a regex
+# approximation of it; the rationale is documented there.
+is_own_module = _lmn.is_own_module
 
 
 class RootCoverageTest(unittest.TestCase):
@@ -669,6 +558,84 @@ class RootCoverageTest(unittest.TestCase):
             self.assertEqual(
                 reexports, expected_public,
                 f"root scan miscounted multiline guillemet re-export: {snippet!r}",
+            )
+
+    def test_quoted_module_name_boundary_extracts_lean_names(self):
+        """A quoted component's `»` closes the module name unless a
+        `.` continues it: the extraction names what the pinned
+        toolchain's header parser (`Lean/Elab/ParseImportsFast.lean`,
+        `moduleIdent`) consumes, and the no-space keyword forms are
+        scanned.
+
+        STACKS-H17. The pre-fix root patterns captured `(\\S+)` after
+        `import`, swallowing a trailing `»` and anything glued after
+        it, then `_dequote_module_name` removed the guillemets and
+        masked the difference -- so `public import «StacksCore.Foo»X`
+        extracted `StacksCore.FooX` and `import StacksCore.«Foo»Bar`
+        extracted `StacksCore.FooBar`, names Lean never imports,
+        while the whole-tree scan in `test_toolchain_pin` extracted
+        `StacksCore.Foo` for both (measured DIFF, and against the
+        pinned binary: a quoted identifier runs to the first `»`, a
+        plain run stops at a guillemet, and only `.` continues after
+        `»` -- `import Init.«Data»List` reports `unexpected
+        identifier`, the name consumed is `Init.Data`). The keyword
+        boundary had the opposite residue: `import\\s+` / `all\\s+`
+        made `import«X»` and `import all«X»` invisible to both
+        scans although the pinned binary accepts them (`import«Init»`
+        and `import«Init».Data` compile CLEAN -- `keywordCore`
+        matches the keyword then skips whitespace with no boundary
+        check), and `importall X` / `importfoo` are single
+        identifier tokens (unknown command) -- so the boundary class
+        is pinned both ways here. Extraction now comes from the
+        shared `lean_module_names` grammar both suites import."""
+        samples = {
+            # `»` closes the name; glued text after it is not part of
+            # it (pinned-pre-fix DIFF: extracted FooX/FooBar).
+            "public import «StacksCore.Foo»X": (
+                ["StacksCore.Foo"], ["StacksCore.Foo"]),
+            "import StacksCore.«Foo»Bar": (["StacksCore.Foo"], []),
+            # A `.` after `»` continues the name (pinned-pre-fix the
+            # toolchain scan under-captured; the root scan already
+            # agreed -- both now agree on the full name).
+            "public import «StacksCore.Foo».Bar": (
+                ["StacksCore.Foo.Bar"], ["StacksCore.Foo.Bar"]),
+            "import «StacksCore».«Foo».Bar": ["StacksCore.Foo.Bar"],
+            # A plain component stops at a guillemet (identifier
+            # token boundary), and a trailing dot is not a component
+            # (isIdCont requires an identifier start after it).
+            "import StacksCore«X»": ["StacksCore"],
+            "import StacksCore.Foo.": ["StacksCore.Foo"],
+            # No-space keyword forms are real imports (verified CLEAN
+            # against the pinned binary) -- pre-fix invisible.
+            "import«StacksCore.Missing»": ["StacksCore.Missing"],
+            "public import«StacksCore.Foo»": (
+                ["StacksCore.Foo"], ["StacksCore.Foo"]),
+            "import all«StacksCore.Missing»": ["StacksCore.Missing"],
+            # ... while a glued keyword is a single identifier token
+            # (unknown command), so it must extract nothing.
+            "importall StacksCore.Foo": [],
+            "importfoo StacksCore.Foo": [],
+            # A quoted component may hold spaces (content is raw to
+            # the first `»`); the name keeps them (not an own module,
+            # exactly as the compiler sees a literal `Stacks Core`
+            # directory it cannot find).
+            "import «Stacks Core».Foo": ["Stacks Core.Foo"],
+            # The H16 NUL glue survives the new grammar: a multiline
+            # quoted name stays one captured token.
+            "import «StacksCore.\nFoo»": ["StacksCore.\x00Foo"],
+        }
+        for snippet, expected in samples.items():
+            names = root_import_names_from_text(snippet)
+            self.assertEqual(
+                names,
+                expected if isinstance(expected, list) else expected[0],
+                f"root scan misnamed quoted module name: {snippet!r}",
+            )
+            reexports = root_reexport_names_from_text(snippet)
+            self.assertEqual(
+                reexports,
+                expected[1] if isinstance(expected, tuple) else [],
+                f"root scan miscounted quoted re-export: {snippet!r}",
             )
 
     def test_nonpublic_root_imports_are_not_reexport_coverage(self):
