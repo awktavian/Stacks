@@ -21,6 +21,13 @@ only loops the tier directories, so a root-level `Ideal.lean` (landed by
 `lean_lib` root -- never built, never checked -- while this suite passed
 green. `test_no_tracked_module_outside_tiers_and_roots` closes that hole:
 every tracked `.lean` is one of the three roots or under a tier directory.
+
+The import pattern must also follow the wrapped form -- module name on
+the line after `import` (1,822 `public import` / `import all` / `import`
+lines in tracked non-root files at the current pin, every one an own
+`StacksFrontier.…` module) -- so a wrapped re-export or dangling wrapped
+name in a root file is seen by this suite rather than only by a build.
+`test_import_pattern_covers_wrapped_and_all_forms` pins that form.
 """
 
 import re
@@ -34,8 +41,12 @@ ROOT = Path(__file__).resolve().parents[1]
 # form (1,657 own-module lines at the current pin, none yet in the roots).
 # Without it, a module re-exported by a root via `import all` would be
 # reported as not re-exported.
+# Whitespace between tokens is `\s+`, not `[ \t]+`: the formatter wraps
+# long module names onto the next line (`public import\n  StacksFrontier.…`,
+# 1,822 such lines in tracked non-root files at the current pin, every one
+# an own module), so the module name need not sit on the `import` line.
 IMPORT = re.compile(
-    r"^[ \t]*(?:(?:public|private)[ \t]+)?(?:meta[ \t]+)?import[ \t]+(?:all[ \t]+)?(\S+)",
+    r"^[ \t]*(?:(?:public|private)\s+)?(?:meta\s+)?import\s+(?:all\s+)?(\S+)",
     re.MULTILINE,
 )
 
@@ -61,6 +72,32 @@ class RootCoverageTest(unittest.TestCase):
     def setUpClass(cls):
         cls.files = tracked_lean_files()
         cls.modules = {f[:-5].replace("/", "."): f for f in cls.files}
+
+    def test_import_pattern_covers_wrapped_and_all_forms(self):
+        """The root scan must extract the wrapped form -- module name on
+        the line after `import` (`public import\\n  StacksFrontier.…`,
+        the formatter's wrapping for long names, 1,822 lines in tracked
+        non-root files at the current pin) -- as well as `import all`,
+        `public meta import` and the plain single-line form. A wrapped
+        re-export line in a root file that this pattern missed would
+        report its module as not re-exported (false red) or, for a
+        dangling wrapped name, pass green and fail only in a build."""
+        samples = {
+            "public import StacksCore.Foo": "StacksCore.Foo",
+            "import StacksFrontier.Bar": "StacksFrontier.Bar",
+            "import all StacksFrontier.Bar": "StacksFrontier.Bar",
+            "public import all StacksFrontier.Bar": "StacksFrontier.Bar",
+            "public meta import StacksFrontier.Bar": "StacksFrontier.Bar",
+            "public import\n  StacksFrontier.Wrapped": "StacksFrontier.Wrapped",
+            "import all\n  StacksCore.Wrapped": "StacksCore.Wrapped",
+            "public import all\n  StacksFrontier.Wrapped": "StacksFrontier.Wrapped",
+            "import\n  StacksFrontier.Wrapped": "StacksFrontier.Wrapped",
+        }
+        for snippet, expected in samples.items():
+            names = IMPORT.findall("\n" + snippet + "\n")
+            self.assertIn(
+                expected, names, f"root scan pattern missed import: {snippet!r}"
+            )
 
     def test_main_root_reexports_both_tiers(self):
         """`import Stacks` must pull in both tier roots; otherwise the

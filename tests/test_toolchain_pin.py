@@ -35,6 +35,17 @@ pattern required the module name immediately after `import` -- missed
 every one of them, so a dangling `import all StacksFrontier.…` name
 passed this suite green and failed only in a full build.
 `test_import_all_own_imports_are_scanned` pins that form.
+
+The same holds for the wrapped form, the formatter's layout for long
+names: the module name on the line after `import` (`public import`
+then two-space-indented `StacksFrontier.…`). 1,822 such lines at the
+current pin, every one an own-module import, were invisible to both
+this scan (single-line `git grep` + same-line pattern, so the grep
+never emitted them) and to the root-coverage scan's line pattern.
+`test_multiline_own_imports_are_scanned` and
+`test_import_pattern_covers_wrapped_and_all_forms` pin that form; the
+grep leg now emits bare `…import (all)?` lines with `-A1` and the
+patterns accept whitespace (including newlines) between tokens.
 """
 
 import json
@@ -48,9 +59,17 @@ ROOT = Path(__file__).resolve().parents[1]
 MATHLIB_REV_IN_LAKEFILE = re.compile(
     r'name\s*=\s*"mathlib".*?rev\s*=\s*"([0-9a-f]{40})"', re.DOTALL
 )
+# Whitespace between tokens is `\s+`, not `[ \t]+`: the formatter wraps
+# long module names onto the next line (`public import\n  StacksFrontier.…`;
+# 1,822 such lines at the current pin, every one an own-module import).
+# A same-line-only pattern silently skipped every one of them. The
+# `git grep` leg below must therefore also emit bare `…import (all)?`
+# lines, with `-A1` supplying the wrapped name line (grep prints the
+# match and its context contiguously, separated from other matches only
+# by `--` lines that this anchored pattern never starts a match on).
 OWN_IMPORT_LINE = re.compile(
-    r"^[ \t]*(?:(?:public|private)[ \t]+)?(?:meta[ \t]+)?"
-    r"import[ \t]+(?:all[ \t]+)?(StacksCore(?:\.\S+)?|StacksFrontier(?:\.\S+)?)",
+    r"^[ \t]*(?:(?:public|private)\s+)?(?:meta\s+)?"
+    r"import\s+(?:all\s+)?(StacksCore(?:\.\S+)?|StacksFrontier(?:\.\S+)?)",
     re.MULTILINE,
 )
 # Generous cap: the scan is measured at ~50 s; this only bounds a hung git.
@@ -140,9 +159,10 @@ class OwnImportResolutionTest(unittest.TestCase):
         modules.update(("StacksCore", "StacksFrontier"))
         grep = subprocess.run(
             [
-                "git", "-C", str(ROOT), "grep", "-h", "-E",
+                "git", "-C", str(ROOT), "grep", "-h", "-E", "-A1",
                 r"^[[:space:]]*(public |private )?(meta )?import (all )?"
-                r"(StacksCore|StacksFrontier)([.]|$)",
+                r"(StacksCore|StacksFrontier)([.]|$)"
+                r"|^[[:space:]]*(public |private )?(meta )?import( all)?[[:space:]]*$",
                 "HEAD", "--", "*.lean",
             ],
             capture_output=True, text=True, check=True, timeout=GREP_TIMEOUT_S,
@@ -188,6 +208,46 @@ class OwnImportResolutionTest(unittest.TestCase):
             match = OWN_IMPORT_LINE.search("\n" + line + "\n")
             self.assertIsNotNone(match, f"scan pattern missed import line: {line}")
             self.assertEqual(match.group(1), expected, line)
+
+    def test_multiline_own_imports_are_scanned(self):
+        """The wrapped form -- module name on the line after `import`,
+        used by 1,822 `public import` / `import all` / `import` lines in
+        tracked files at the current pin (every one an own
+        `StacksFrontier.…` module; the formatter wraps long names) --
+        must be extracted by the scan's line pattern. The pre-fix
+        pattern required the module name on the same line as `import`,
+        so a dangling wrapped name passed this suite green and failed
+        only in a full build."""
+        samples = {
+            "public import\n  StacksFrontier.DoesNotExist": "StacksFrontier.DoesNotExist",
+            "public import\n  StacksFrontier.Algebra.Category.ModuleCat."
+            "Sheaf.DifferentialGradedChaoticRestrictionQuasiCoherent": (
+                "StacksFrontier.Algebra.Category.ModuleCat."
+                "Sheaf.DifferentialGradedChaoticRestrictionQuasiCoherent"
+            ),
+            "import all\n  StacksCore.AlsoMissing": "StacksCore.AlsoMissing",
+            "public import all\n  StacksFrontier.AlsoMissing": (
+                "StacksFrontier.AlsoMissing"
+            ),
+            "import\n  StacksFrontier.AlsoMissing": "StacksFrontier.AlsoMissing",
+            "public meta import\n  StacksFrontier.AlsoMissing": (
+                "StacksFrontier.AlsoMissing"
+            ),
+            "public import\n  Mathlib.AlgebraicGeometry.Noetherian": None,
+        }
+        for snippet, expected in samples.items():
+            matches = [
+                match.group(1)
+                for match in OWN_IMPORT_LINE.finditer("\n" + snippet + "\n")
+            ]
+            if expected is None:
+                self.assertNotIn(
+                    "Mathlib.AlgebraicGeometry.Noetherian", matches, snippet
+                )
+                continue
+            self.assertIn(
+                expected, matches, f"scan pattern missed wrapped import: {snippet!r}"
+            )
 
 
 if __name__ == "__main__":
