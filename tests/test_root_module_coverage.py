@@ -70,7 +70,15 @@ module name may itself be spelled with guillemets
 valid Lean); the pre-fix scan captured the raw quoted token, which
 `is_own_module` skipped as external, so a dangling quoted name
 passed green -- `test_guillemet_quoted_module_names_are_own_and_
-resolve` pins the de-quoted extraction here too.
+resolve` pins the de-quoted extraction here too. A multiline
+`«...»` identifier is still one token: verbatim passthrough let an
+import-shaped continuation line inside one count as coverage (a
+false pass -- the worst direction for this suite), so a multiline
+identifier is emitted with newlines replaced by NUL, gluing its
+content onto one logical line while leaving a valid multiline
+quoted module name captured (its NUL name resolves to no tracked
+module). `test_multiline_guillemet_identifiers_are_not_coverage`
+pins that.
 
 Re-export coverage must also require the `public` visibility:
 in Lean's module system a plain `import X` (and `meta import X`)
@@ -172,7 +180,10 @@ def _strip_lean_comments(text):
     character is not an identifier character, so an identifier prime
     (`foo'`) is not mistaken for one. A `«...»` quoted identifier
     is consumed as one verbatim token (to the first `»`), so
-    specials inside it are identifier content. Root files are pure
+    specials inside it are identifier content; a MULTILINE one has
+    its newlines replaced with NUL so identifier content cannot
+    begin a new logical line (see `test_multiline_guillemet_
+    identifiers_are_not_coverage`). Root files are pure
     import lists today; this exists so that commenting a re-export
     out, or quoting one inside a string, can never again read as
     coverage.
@@ -211,8 +222,21 @@ def _strip_lean_comments(text):
             # running to the first `»` (guillemets do not nest in
             # the pinned toolchain), so any `"`, `/-`, `--` or `'`
             # inside it is identifier content, not a
-            # string/comment/char opener. Emit it verbatim, like
-            # any other code. An unterminated `«` (invalid Lean,
+            # string/comment/char opener. A single-line identifier
+            # is emitted verbatim (guillemet-quoted module names
+            # depend on verbatim capture); a MULTILINE one has its
+            # newlines replaced with NUL, gluing it onto one
+            # logical line: verbatim passthrough let an
+            # import-shaped continuation line inside a multiline
+            # identifier count as a re-export (false coverage),
+            # while blanking the content would hide a valid
+            # multiline quoted module name (`import «StacksCore.\n
+            # Foo»` is valid Lean naming a module). NUL keeps the
+            # name captured by the `(\S+)` patterns above, and a
+            # de-quoted name containing NUL names no tracked
+            # module (`is_own_module` still sees the dotted root
+            # prefix, so the resolve leg fails it) -- red, never
+            # silently green. An unterminated `«` (invalid Lean,
             # so absent from tracked files) falls back to a
             # one-character advance, like an unterminated string.
             end = text.find("»", start + 1)
@@ -220,7 +244,7 @@ def _strip_lean_comments(text):
                 out.append("«")
                 i = start + 1
             else:
-                out.append(text[start:end + 1])
+                out.append(text[start:end + 1].replace("\n", "\x00"))
                 i = end + 1
         elif token == "--":
             end = text.find("\n", start)
@@ -493,7 +517,6 @@ class RootCoverageTest(unittest.TestCase):
             "def «a'b» : Nat := 1\n",
             'def «a b» : Nat := 1\n',
             'def «» : Nat := 1\n',
-            'def «a\nb» : Nat := 1\n',
             'def «a«b» : Nat := 1\n',
             'def foo«bar» : Nat := 1\n',
         )
@@ -502,6 +525,15 @@ class RootCoverageTest(unittest.TestCase):
                 _strip_lean_comments(snippet), snippet,
                 f"guillemet identifier not passed through verbatim: {snippet!r}",
             )
+        # A multiline identifier is one token too -- its content is
+        # glued onto one logical line (newlines -> NUL) so no
+        # line-anchored pattern can fire inside it, per
+        # `test_multiline_guillemet_identifiers_are_not_coverage`.
+        self.assertEqual(
+            _strip_lean_comments('def «a\nb» : Nat := 1\n'),
+            'def «a\x00b» : Nat := 1\n',
+            "multiline guillemet identifier not glued to one line",
+        )
         samples = {
             # The `"` inside the identifier must not pair with the
             # next real string opener, so the string-contained
@@ -586,6 +618,58 @@ class RootCoverageTest(unittest.TestCase):
         for name in ("StacksCore.Foo", "StacksFrontier.Bar"):
             self.assertTrue(is_own_module(name), name)
         self.assertFalse(is_own_module("StacksCoreFoo"))
+
+    def test_multiline_guillemet_identifiers_are_not_coverage(self):
+        """A multiline quoted identifier's continuation lines are
+        identifier content, not re-exports, and must not count as
+        coverage.
+
+        A quoted identifier may span lines in the pinned toolchain
+        (verified against the pinned `lean` binary: `def «x\\npublic
+        import StacksCore.B\\n» : Nat := 1` compiles clean), so
+        verbatim passthrough let an import-like continuation line
+        inside an identifier count as a root re-export -- a false
+        pass of the coverage leg, the worst direction for this
+        suite (it claims a module is re-exported that no import
+        line names). Blanking the whole identifier instead would
+        hide a multiline guillemet-quoted module name (valid Lean:
+        `import «StacksCore.\\nFoo»` names a module, it does not
+        fail to parse), weakening the resolve leg. The stripper
+        therefore emits a multiline identifier with newlines
+        replaced by NUL: the content stays on one logical line so
+        no line anchor fires inside it, and a multiline module
+        name remains one captured token whose de-quoted name
+        contains NUL and matches no tracked module."""
+        samples = {
+            # Import-like continuation line inside a multiline
+            # identifier: not coverage, not even an import.
+            "def «x\npublic import StacksCore.B\n» : Nat := 1\n"
+            "public import StacksCore.A": (["StacksCore.A"],
+                                           ["StacksCore.A"]),
+            # Indented continuation line: same.
+            "def «x\n  public import StacksCore.B\n» : Nat := 1\n"
+            "public import StacksCore.A": (["StacksCore.A"],
+                                           ["StacksCore.A"]),
+            # A multiline identifier does not hide the re-export
+            # after it.
+            "def «a\nb» : Nat := 1\npublic import StacksCore.A": (
+                ["StacksCore.A"], ["StacksCore.A"]),
+            # A multiline module name stays one captured token
+            # (NUL for the newline), resolving to no tracked
+            # module -- red, never silently green.
+            "import «StacksCore.\nFoo»": (["StacksCore.\x00Foo"], []),
+        }
+        for snippet, (expected, expected_public) in samples.items():
+            names = root_import_names_from_text(snippet)
+            self.assertEqual(
+                names, expected,
+                f"root scan miscounted multiline guillemet: {snippet!r}",
+            )
+            reexports = root_reexport_names_from_text(snippet)
+            self.assertEqual(
+                reexports, expected_public,
+                f"root scan miscounted multiline guillemet re-export: {snippet!r}",
+            )
 
     def test_nonpublic_root_imports_are_not_reexport_coverage(self):
         """A plain, meta, or `public meta` root import is not a re-export.

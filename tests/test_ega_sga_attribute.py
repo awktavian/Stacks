@@ -3,6 +3,14 @@
 Run: python3 -m unittest discover -s tests -v
 No Lake build or dependency download: only temporary compiler artifacts.
 A missing pinned compiler is an error, never a skipped/pass result.
+
+The module under test is read from HEAD git objects, not the working
+tree (like the whole-tree own-import scan in `test_toolchain_pin`):
+in a sparse checkout the tracked file may be absent from disk while
+present at HEAD, and a working-tree read then reports a red suite for
+an environment artifact -- a false red trains authors to ignore this
+leg. A file not tracked at HEAD is still a hard error (git shows a
+non-zero status), so the guard cannot silently skip.
 """
 
 import hashlib
@@ -14,7 +22,19 @@ import unittest
 
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / "StacksCore/Tactic/EgaSgaAttribute.lean"
+SOURCE_HEAD_PATH = "StacksCore/Tactic/EgaSgaAttribute.lean"
+
+
+def _source_bytes() -> bytes:
+    """The tracked module's HEAD blob bytes (sparse-safe, like the
+    whole-tree own-import scan in `test_toolchain_pin`): a sparse
+    checkout may lack the working-tree file while the module is
+    tracked, and an untracked module must fail, not skip."""
+    proc = subprocess.run(
+        ["git", "-C", str(ROOT), "show", f"HEAD:{SOURCE_HEAD_PATH}"],
+        capture_output=True, check=True, timeout=60,
+    )
+    return proc.stdout
 
 
 def _runner_temp_base(env: dict[str, str] | None = None) -> Path | None:
@@ -147,7 +167,7 @@ class ReferenceRegistrationTest(unittest.TestCase):
         ) as directory:
             temporary = Path(directory)
             module = temporary / "ReferenceUnderTest.lean"
-            source_bytes = SOURCE.read_bytes()
+            source_bytes = _source_bytes()
             module.write_bytes(source_bytes)
             env = dict(os.environ)
             env["LEAN_PATH"] = str(temporary)
@@ -173,7 +193,7 @@ class ReferenceRegistrationTest(unittest.TestCase):
             self.assertIn("already carries this reference; skipping duplicate.", output)
             self.assertIn("REGRESSION_OK:", output)
             self.assertEqual(output.count("LOOKUP_BENCH"), 12)
-            self.assertEqual(SOURCE.read_bytes(), source_bytes, "Source changed during the check")
+            self.assertEqual(_source_bytes(), source_bytes, "Source changed at HEAD during the check")
             artifact_bytes = sum(p.stat().st_size for p in temporary.rglob("*") if p.is_file())
             print(
                 f"source_sha256={hashlib.sha256(source_bytes).hexdigest()} "

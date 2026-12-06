@@ -147,7 +147,17 @@ with guillemets -- `«StacksCore.Foo»`, `«StacksCore».Foo` or
 the pre-fix line pattern required the root letters right after
 `import`, so such a name was invisible to the scan;
 `test_guillemet_quoted_module_names_are_scanned` pins the
-de-quoted extraction in both scans.
+de-quoted extraction in both scans. A multiline `«...»` identifier
+is still one token, so its continuation lines are content, not
+code: verbatim passthrough let a column-0 `public import
+StacksCore.X` line inside one count as a real own import (valid
+Lean: a `def «x` / `public import StacksCore.B` / `» : Nat := 1`
+triple compiles). Blanking the content instead would hide
+multiline quoted module names (also valid Lean), so a multiline
+identifier is emitted with newlines replaced by NUL -- content
+cannot start a line, the name is still captured, and a NUL name
+resolves against no tracked module.
+`test_multiline_guillemet_identifiers_are_not_imports` pins that.
 """
 
 import json
@@ -343,7 +353,7 @@ OWN_IMPORT_LINE = re.compile(
     # excludes `»` (its quoting closer) rather than all whitespace
     # only, and `_dequote_module_name` recovers the semantic name.
     r"(?:«)?"
-    r"((?:StacksCore|StacksFrontier|Stacks)(?:»)?(?:\.[^\s»]+)?)"
+    r"((?:StacksCore|StacksFrontier|Stacks)(?:»)?(?:\.[^\s»]+|\x00[^\s»]*)?)"
     r"(?:»)?(?!\w)",
     re.MULTILINE,
 )
@@ -387,8 +397,11 @@ def _blank_lean_comments_and_strings(text):
     suite. A `'` is only treated as a char-literal opener when the
     preceding character is not an identifier character, so an
     identifier prime (`foo'`) is not mistaken for one. A `«...»`
-    quoted identifier is consumed as one verbatim token (to the
-    first `»`), so specials inside it are identifier content.
+    quoted identifier is consumed as one verbatim identifier token
+    (to the first `»`), so specials inside it are identifier
+    content; a MULTILINE one has its newlines replaced with NUL so
+    identifier content cannot begin a new logical line (see
+    `test_multiline_guillemet_identifiers_are_not_imports`).
     """
     out = []
     i, n = 0, len(text)
@@ -424,16 +437,34 @@ def _blank_lean_comments_and_strings(text):
             # running to the first `»` (guillemets do not nest in
             # the pinned toolchain), so any `"`, `/-`, `--` or `'`
             # inside it is identifier content, not a
-            # string/comment/char opener. Emit it verbatim, like
-            # any other code. An unterminated `«` (invalid Lean,
-            # so absent from tracked files) falls back to a
+            # string/comment/char opener. A single-line identifier
+            # is emitted verbatim (guillemet-quoted module names
+            # depend on verbatim capture); a MULTILINE one has its
+            # newlines replaced with NUL, gluing it onto one
+            # logical line. Verbatim passthrough of a multiline
+            # identifier let an import-shaped continuation line
+            # inside it (e.g. `«x\npublic import StacksCore.B\n»`,
+            # valid Lean naming one identifier) match the
+            # line-anchored import pattern and count as a real
+            # own import. Blanking the content instead is not
+            # safe: a module name may itself be a multiline quoted
+            # identifier (`import «StacksCore.\nFoo»` is valid
+            # Lean naming a module, verified against the pinned
+            # binary), and blanking would make such a dangling
+            # name invisible. NUL keeps the whole name captured as
+            # one token: the content can no longer start a line,
+            # and a name containing NUL matches no tracked module
+            # (tracked names come from file paths; no tracked
+            # `.lean` file contains a NUL byte), so the resolve
+            # leg still fails it. An unterminated `«` (invalid
+            # Lean, so absent from tracked files) falls back to a
             # one-character advance, like an unterminated string.
             end = text.find("»", start + 1)
             if end == -1:
                 out.append("«")
                 i = start + 1
             else:
-                out.append(text[start:end + 1])
+                out.append(text[start:end + 1].replace("\n", "\x00"))
                 i = end + 1
         elif token == "--":
             end = text.find("\n", start)
@@ -718,16 +749,17 @@ class OwnImportResolutionTest(unittest.TestCase):
             meta, _, path = entry.partition("\t")
             if not path.endswith(".lean"):
                 continue
-            blobs.append(meta.split()[-1])
+            blobs.append((meta.split()[-1], path))
             modules.add(path[:-5].replace("/", "."))
         modules.update(("Stacks", "StacksCore", "StacksFrontier"))
         unresolved = set()
+        triple_quote_files = []
         proc = subprocess.Popen(
             ["git", "-C", str(ROOT), "cat-file", "--batch"],
             stdin=subprocess.PIPE, stdout=subprocess.PIPE,
         )
         try:
-            for sha in blobs:
+            for sha, path in blobs:
                 assert proc.stdin is not None and proc.stdout is not None
                 proc.stdin.write((sha + "\n").encode())
                 proc.stdin.flush()
@@ -740,6 +772,8 @@ class OwnImportResolutionTest(unittest.TestCase):
                 data = proc.stdout.read(size)
                 proc.stdout.read(1)  # trailing LF after the blob
                 text = data.decode("utf-8", errors="replace")
+                if '"""' in text:
+                    triple_quote_files.append(path)
                 for name in own_import_names_from_text(text):
                     if name not in modules:
                         unresolved.add(name)
@@ -753,6 +787,25 @@ class OwnImportResolutionTest(unittest.TestCase):
             unresolved, set(),
             f"own-module imports with no tracked file: {sorted(unresolved)[:20]}"
             + (f" (+{len(unresolved) - 20} more)" if len(unresolved) > 20 else ""),
+        )
+        # Drift leg: `"""` is not a string form in the pinned
+        # toolchain -- measured 2026-12-06 against the pinned `lean`
+        # binary: `def s := """hello"""` fails with "unexpected
+        # token; expected command", so three adjacent quotes are
+        # empty-string + string + empty-string pairs, which the
+        # blanker's quote-pair scan already consumes with no state
+        # leak onto later lines. The blanker therefore needs no
+        # `"""` lexer state. If a future toolchain introduces
+        # triple-quoted strings (or a vendored file uses them), a
+        # lone quote inside one would let the pair-scan leak
+        # identifier content onto import-anchored lines, so this
+        # leg fails and forces the lexer decision in the same
+        # commit -- the pin is the friction.
+        self.assertEqual(
+            triple_quote_files, [],
+            "tracked .lean files contain `\"\"\"`; the pinned toolchain "
+            "rejects triple-quoted strings, so verify the blanker's "
+            f"quote-pair state before allowing these: {triple_quote_files[:10]}",
         )
 
     def test_import_all_own_imports_are_scanned(self):
@@ -959,7 +1012,6 @@ class OwnImportResolutionTest(unittest.TestCase):
             "def «a'b» : Nat := 1\n",
             'def «a b» : Nat := 1\n',
             'def «» : Nat := 1\n',
-            'def «a\nb» : Nat := 1\n',
             'def «a«b» : Nat := 1\n',
             'def foo«bar» : Nat := 1\n',
         )
@@ -968,6 +1020,15 @@ class OwnImportResolutionTest(unittest.TestCase):
                 _blank_lean_comments_and_strings(snippet), snippet,
                 f"guillemet identifier not passed through verbatim: {snippet!r}",
             )
+        # A multiline identifier is one token too -- its content is
+        # glued onto one logical line (newlines -> NUL) so no
+        # line-anchored pattern can fire inside it, per
+        # `test_multiline_guillemet_identifiers_are_not_imports`.
+        self.assertEqual(
+            _blank_lean_comments_and_strings('def «a\nb» : Nat := 1\n'),
+            'def «a\x00b» : Nat := 1\n',
+            "multiline guillemet identifier not glued to one line",
+        )
         samples = {
             # The `"` inside the identifier must not pair with the
             # next real string opener, so the string-contained
@@ -1042,6 +1103,61 @@ class OwnImportResolutionTest(unittest.TestCase):
                 f"own-import scan miscounted guillemet module name: {snippet!r}",
             )
 
+    def test_multiline_guillemet_identifiers_are_not_imports(self):
+        """A multiline quoted identifier's continuation lines are
+        identifier content, not imports, and must not be extracted.
+
+        In the pinned toolchain a quoted identifier may span lines
+        (verified against the pinned `lean` binary: `def «x\\npublic
+        import StacksCore.B\\n» : Nat := 1` compiles clean -- one
+        identifier whose content happens to read like an import).
+        The pre-fix blanker emitted the identifier verbatim, so the
+        continuation line `public import StacksCore.B` (at column 0,
+        or indented -- the pattern allows leading whitespace) matched
+        the line-anchored import pattern and counted as a real own
+        import, inflating the count and false-redding on a name Lean
+        never imports. Blanking the whole identifier is not an
+        option either: guillemet-quoted module names
+        (`import «StacksCore.Foo»`, pinned above) depend on verbatim
+        capture, and a module name may itself span lines in valid
+        Lean (`import «StacksCore.\\nFoo»` reports `unknown module
+        prefix 'StacksCore.\\nFoo'`, not a parse error) -- blanking
+        would make such a name invisible and weaken the gate. The
+        blanker therefore emits a multiline identifier with its
+        newlines replaced by NUL (a non-whitespace, non-word char),
+        so the content stays on one logical line (no line anchor
+        can fire inside it) while a multiline module name is still
+        captured as one token whose de-quoted name contains NUL and
+        therefore resolves against no tracked module -- red, as
+        before, never green."""
+        samples = {
+            # The import-like continuation line at column 0 inside
+            # a multiline identifier: must NOT be extracted.
+            "def «x\npublic import StacksCore.B\n» : Nat := 1\n"
+            "public import StacksCore.A": ["StacksCore.A"],
+            # An indented continuation line counts for the same
+            # reason (the pattern allows leading whitespace).
+            "def «x\n  public import StacksCore.B\n» : Nat := 1\n"
+            "public import StacksCore.A": ["StacksCore.A"],
+            # A multiline identifier does not hide the import
+            # after it.
+            "def «a\nb» : Nat := 1\npublic import StacksCore.A": (
+                ["StacksCore.A"]
+            ),
+            # A multiline module name is still captured (as one
+            # token with a NUL where the newline was), so it stays
+            # red against the tracked module set instead of going
+            # invisible.
+            "import «StacksCore.\nFoo»": ["StacksCore.\x00Foo"],
+            "import «StacksCore\n.Foo»": ["StacksCore\x00.Foo"],
+            "import StacksCore.«Foo\nBar»": ["StacksCore.Foo\x00Bar"],
+        }
+        for snippet, expected in samples.items():
+            names = own_import_names_from_text(snippet)
+            self.assertEqual(
+                names, expected,
+                f"own-import scan miscounted multiline guillemet: {snippet!r}",
+            )
     def test_bare_stacks_own_imports_are_scanned(self):
         """The bare `Stacks` root module (and any future `Stacks.*`
         module) is an own module: `import Stacks` and
