@@ -269,6 +269,7 @@ public import StacksCore.GroupTheory.MonoidLocalization.Away
 public import StacksCore.GroupTheory.MonoidLocalization.Basic
 public import StacksCore.GroupTheory.SpecificGroups.Cyclic
 public import StacksCore.GroupTheory.SpecificGroups.Cyclic.Basic
+public import StacksCore.Ideal
 public import StacksCore.LinearAlgebra.BilinearMap
 public import StacksCore.LinearAlgebra.Complex.FiniteDimensional
 public import StacksCore.LinearAlgebra.Dimension.Finite

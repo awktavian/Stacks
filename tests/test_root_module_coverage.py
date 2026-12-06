@@ -13,6 +13,14 @@ but not re-exported by its tier root is invisible to every downstream
 compiler adjudication -- it is never built, never axiom-checked, and its
 proof status reads UNKNOWN forever. A root import that names no tracked file
 breaks `lake build` outright. Both cases were unguarded before this test.
+
+The same invisibility applies to a tracked `.lean` file that lives outside
+both tiers and the three roots: `test_every_tracked_tier_module_is_reexported`
+only loops the tier directories, so a root-level `Ideal.lean` (landed by
+4926d5931, FOAM-AX2612-04152) sat in the tree with no importer and no
+`lean_lib` root -- never built, never checked -- while this suite passed
+green. `test_no_tracked_module_outside_tiers_and_roots` closes that hole:
+every tracked `.lean` is one of the three roots or under a tier directory.
 """
 
 import re
@@ -83,6 +91,24 @@ class RootCoverageTest(unittest.TestCase):
             for name in names:
                 self.assertNotIn(name, seen, f"{root_file} re-exports {name} twice")
                 seen.add(name)
+
+    def test_no_tracked_module_outside_tiers_and_roots(self):
+        """Every tracked `.lean` file is a root file or lives under a tier
+        directory; a stray out-of-tier file (e.g. the root-level
+        `Ideal.lean` landed by 4926d5931) belongs to no `lean_lib` root,
+        so `lake build` never compiles it and no other leg here sees it."""
+        roots = {MAIN_ROOT, *TIER_ROOTS}
+        stray = [
+            path for path in sorted(self.modules.values())
+            if path not in roots
+            and not path.startswith("StacksCore/")
+            and not path.startswith("StacksFrontier/")
+        ]
+        self.assertEqual(
+            stray, [],
+            "tracked .lean files outside the tier directories and the three "
+            f"root files (invisible to lake build): {stray}",
+        )
 
     def test_every_tracked_tier_module_is_reexported(self):
         """Every tracked module under a tier directory is re-exported by

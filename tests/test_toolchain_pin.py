@@ -170,6 +170,11 @@ class OwnImportResolutionTest(unittest.TestCase):
             ),
             "import StacksFrontier.DoesNotExist": "StacksFrontier.DoesNotExist",
             "public import StacksCore.AlsoMissing": "StacksCore.AlsoMissing",
+            # The formerly root-level `Ideal.lean` (4926d5931), moved into
+            # the StacksCore tier by the out-of-tier orphan guard in
+            # test_root_module_coverage: its re-export line must scan as
+            # an own-module import.
+            "public import StacksCore.Ideal": "StacksCore.Ideal",
         }
         for line, expected in samples.items():
             match = OWN_IMPORT_LINE.search("\n" + line + "\n")
