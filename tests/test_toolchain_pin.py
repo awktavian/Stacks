@@ -99,6 +99,28 @@ reverted to rc4 with `Cli` inputRev reverted to match; mathlib `url`
 repointed at a fork; `StacksFrontier` dropped from `defaultTargets`
 and `autoImplicit` flipped to true) where the pre-existing legs all
 passed, and green on the real tree.
+
+Why this exists, part 4 (lakefile shadowing): the legs above pin
+`lakefile.toml`'s *contents*, but Lake does not always read that file.
+In the pinned toolchain's Lake source, `resolveConfigFile`
+(`Lake/Load/Package.lean`) resolves an extensionless package config by
+trying `lakefile.lean` *first* and only falling back to
+`lakefile.toml`; when both are present it merely `logInfo`s
+("both present; using lakefile.lean") and uses the `.lean` file.
+Adding a single tracked `lakefile.lean` therefore shadows the entire
+pinned TOML -- `defaultTargets`, the `[[lean_lib]]` roots, the
+`leanOptions` gates, and the direct Mathlib `require` all come from
+the shadowing file -- while every leg above still passes green,
+because they all read `lakefile.toml` by name. The root-coverage
+suite is equally blind: it hardcodes the root *filenames*, so a
+shadow lakefile that drops a tier from the build is invisible to it
+too. This is the same invisibility class as the out-of-tier orphan
+modules: a tracked file that decides what gets built while no guard
+reads it. `test_no_shadowing_lakefile_lean` pins the absence of any
+root `lakefile.lean` (tracked or on disk, case-insensitively, since
+a case-insensitive checkout would resolve `Lakefile.lean` at the
+same path Lake probes), so an intentional switch to a Lean lakefile
+must update this leg in the same commit, like every other pin here.
 """
 
 import json
@@ -493,6 +515,57 @@ class PinConsistencyTest(unittest.TestCase):
             parsed, PINNED_LAKEFILE,
             "lakefile.toml != pinned structure (an intentional lakefile "
             "change updates PINNED_LAKEFILE in the same commit)",
+        )
+
+    def test_no_shadowing_lakefile_lean(self):
+        """No root `lakefile.lean` may exist, tracked or on disk.
+
+        Lake's `resolveConfigFile` (`Lake/Load/Package.lean` in the
+        pinned toolchain) resolves an extensionless package config by
+        trying `lakefile.lean` first and only falling back to
+        `lakefile.toml`; when both are present it only `logInfo`s
+        "both present; using lakefile.lean" and uses the `.lean`
+        file. A single added `lakefile.lean` therefore shadows the
+        whole pinned TOML -- `defaultTargets`, the `[[lean_lib]]`
+        roots, the `leanOptions` gates, and the direct Mathlib
+        `require` all come from the shadowing file -- while
+        `test_lakefile_structure_is_pinned_literally` and
+        `test_lakefile_mathlib_rev_matches_manifest` still pass,
+        because they read `lakefile.toml` by name, and the
+        root-coverage suite still passes, because it hardcodes the
+        root filenames rather than the file that builds them. The
+        match is case-insensitive: on a case-insensitive checkout
+        `Lakefile.lean` resolves at the same path Lake probes, and
+        `git ls-files` pathspecs are case-sensitive, so a
+        case-only variant would dodge an exact-name check. An
+        intentional switch to a Lean lakefile updates this leg in
+        the same commit, like every other pin in this file."""
+        tracked = subprocess.run(
+            ["git", "-C", str(ROOT), "ls-files", "-z"],
+            capture_output=True, text=True, check=True,
+        ).stdout.split("\0")
+        shadow_tracked = [
+            path for path in tracked
+            if "/" not in path and path.lower() == "lakefile.lean"
+        ]
+        self.assertEqual(
+            shadow_tracked, [],
+            "tracked root lakefile.lean shadows the pinned "
+            f"lakefile.toml in Lake's config resolution: {shadow_tracked}",
+        )
+        on_disk = [
+            entry.name for entry in ROOT.iterdir()
+            if entry.name.lower() == "lakefile.lean"
+        ]
+        self.assertEqual(
+            on_disk, [],
+            "on-disk root lakefile.lean shadows the pinned "
+            f"lakefile.toml in Lake's config resolution: {on_disk}",
+        )
+        self.assertTrue(
+            (ROOT / "lakefile.toml").is_file(),
+            "the pinned lakefile.toml is missing; Lake would fall "
+            "back to searching for a supported config extension",
         )
 
     def test_cli_input_rev_matches_toolchain(self):
