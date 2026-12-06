@@ -5,7 +5,7 @@ No Lake build, no compiler, no dependency download: three root files
 (`lean-toolchain`, `lakefile.toml`, `lake-manifest.json`), optionally the
 fetched Mathlib checkout under `.lake/packages/mathlib` (gitignored and
 regenerable, so its crosscheck legs run only when present), and one
-`git grep` scan of tracked `.lean` contents.
+whole-file scan of tracked `.lean` contents read from HEAD git objects.
 
 Why this exists, part 1 (pin consistency): the Tri-foam pin
 (b52197b6 / c8329496f) moved `lean-toolchain` v4.35.0-rc4 -> v4.35.0 and
@@ -27,8 +27,8 @@ guards the three root files only. A dangling own-module import in any
 of the other tracked `.lean` files (320,860 own imports at the current
 pin) is invisible to the offline suite and surfaces only in a full
 build. This scan resolves every own-module import in tracked files
-against the tracked module set. Measured ~50 s on this lane
-(2026-12-06, `git grep -h ... HEAD -- '*.lean'` over 62,975 files);
+against the tracked module set. Measured tens of seconds
+(`git cat-file --batch` over HEAD blobs of ~63k files);
 sparse-safe because it reads git objects, not the working tree.
 
 The scan must also cover the `import all <Module>` form (Lean's
@@ -48,8 +48,19 @@ this scan (single-line `git grep` + same-line pattern, so the grep
 never emitted them) and to the root-coverage scan's line pattern.
 `test_multiline_own_imports_are_scanned` and
 `test_import_pattern_covers_wrapped_and_all_forms` pin that form; the
-grep leg now emits bare `…import (all)?` lines with `-A1` and the
-patterns accept whitespace (including newlines) between tokens.
+pattern accepts whitespace (including newlines) between tokens.
+
+The same holds for comments and strings: the former `git grep`
+fragment scan could not strip Lean comments before extracting
+imports, because grep fragments carry no comment/string context --
+a block-commented or string-contained `import StacksCore.…` line
+counted as a real own import (inflating the count and false-redding
+on a commented-out dangling name), while a real import with a
+comment between its tokens was invisible to the anchored grep
+pattern. The scan now reads whole files and blanks `--` line
+comments, nested `/- -/` block/doc comments, string contents, and
+char literals (preserving newlines) before extracting.
+`test_commented_and_string_own_imports_are_not_scanned` pins that.
 
 The same holds for the bare `Stacks` root module: the scan's
 alternation named only `StacksCore`/`StacksFrontier`, so
@@ -265,11 +276,7 @@ PINNED_LAKEFILE = {
 # Whitespace between tokens is `\s+`, not `[ \t]+`: the formatter wraps
 # long module names onto the next line (`public import\n  StacksFrontier.…`;
 # 1,822 such lines at the current pin, every one an own-module import).
-# A same-line-only pattern silently skipped every one of them. The
-# `git grep` leg below must therefore also emit bare `…import (all)?`
-# lines, with `-A1` supplying the wrapped name line (grep prints the
-# match and its context contiguously, separated from other matches only
-# by `--` lines that this anchored pattern never starts a match on).
+# A same-line-only pattern silently skipped every one of them.
 # The alternation also names the bare `Stacks` root module (and any
 # future `Stacks.*` module) as an own module, after the two tier
 # roots: `import Stacks` / `import Stacks.DoesNotExist` were
@@ -284,8 +291,94 @@ OWN_IMPORT_LINE = re.compile(
     r"(?!\w)",
     re.MULTILINE,
 )
-# Generous cap: the scan is measured at ~50 s; this only bounds a hung git.
-GREP_TIMEOUT_S = 600
+# Generous cap: the whole-file scan over ~63k tracked files is measured
+# in tens of seconds; this only bounds a hung git.
+SCAN_TIMEOUT_S = 600
+GREP_TIMEOUT_S = SCAN_TIMEOUT_S  # historical name; the scan no longer greps
+
+_STRING_RE = re.compile(r'"(?:\\.|[^"\\])*"', re.DOTALL)
+_CHAR_RE = re.compile(r"'(?:\\.|[^'\\])'")
+_SPECIAL_RE = re.compile(r'"|/-|--|' + "'")
+_NESTED_RE = re.compile(r"/-|-/")
+
+
+def _blackout(segment):
+    """Replace every char of `segment` with a space, preserving newlines."""
+    return "".join("\n" if ch == "\n" else " " for ch in segment)
+
+
+def _blank_lean_comments_and_strings(text):
+    """Blank out Lean comments and string/char contents.
+
+    Every character of a `--` line comment, a (nested) `/- -/` block
+    comment (including `/--` doc comments), a double-quoted string, or
+    a char literal is replaced with a space, preserving newlines and
+    offsets. Unlike the root-coverage stripper (which keeps string
+    contents so a comment opener inside a string is not mistaken for a
+    comment), this scan blanks strings too, because its only consumer
+    is import extraction: an `import …` line inside a string literal
+    is not an import and must not count.
+
+    Token jumping (regex search for the next special, rather than a
+    per-character loop) keeps the whole-tree scan affordable: at
+    63k files / ~1 GB of Lean source a char loop would dominate the
+    suite. A `'` is only treated as a char-literal opener when the
+    preceding character is not an identifier character, so an
+    identifier prime (`foo'`) is not mistaken for one.
+    """
+    out = []
+    i, n = 0, len(text)
+    while i < n:
+        match = _SPECIAL_RE.search(text, i)
+        if match is None:
+            out.append(text[i:])
+            break
+        out.append(text[i:match.start()])
+        token = match.group(0)
+        start = match.start()
+        if token == '"':
+            string = _STRING_RE.match(text, start)
+            if string is None:
+                out.append(" ")
+                i = start + 1
+            else:
+                out.append(_blackout(string.group(0)))
+                i = string.end()
+        elif token == "'":
+            prev = text[start - 1] if start > 0 else ""
+            char = _CHAR_RE.match(text, start) if not (
+                prev.isalnum() or prev in "_'"
+            ) else None
+            if char is None:
+                out.append("'")
+                i = start + 1
+            else:
+                out.append(_blackout(char.group(0)))
+                i = char.end()
+        elif token == "--":
+            end = text.find("\n", start)
+            if end == -1:
+                end = n
+            out.append(_blackout(text[start:end]))
+            i = end
+        else:  # `/-` block comment, nesting depth tracked
+            depth = 1
+            j = start + 2
+            while depth > 0:
+                inner = _NESTED_RE.search(text, j)
+                if inner is None:
+                    j = n
+                    break
+                depth += 1 if inner.group(0) == "/-" else -1
+                j = inner.end()
+            out.append(_blackout(text[start:j]))
+            i = j
+    return "".join(out)
+
+
+def own_import_names_from_text(text):
+    """Own-module import names in `text`, comments/strings blanked."""
+    return OWN_IMPORT_LINE.findall(_blank_lean_comments_and_strings(text))
 
 
 def _manifest_packages():
@@ -452,28 +545,62 @@ class OwnImportResolutionTest(unittest.TestCase):
     def test_all_own_imports_resolve(self):
         """Every own-module import in every tracked `.lean` file names
         a tracked module; a dangling name fails only in a full build
-        without this scan."""
+        without this scan. Whole files are read from HEAD blob objects
+        (sparse-safe, like the former `git grep HEAD` leg) and
+        comments/strings are blanked before extraction, so neither a
+        commented-out nor a string-contained dangling name is counted,
+        and a real import separated from its module name by a comment
+        is not skipped. The former grep-fragment scan could do
+        neither: its fragments carry no comment/string context, so
+        stripping them was unsound, and its anchored pattern missed
+        comment-between-token forms entirely."""
         listing = subprocess.run(
-            ["git", "-C", str(ROOT), "ls-files", "--", "*.lean"],
+            ["git", "-C", str(ROOT), "ls-tree", "-r", "-z", "HEAD"],
             capture_output=True, text=True, check=True,
-        ).stdout.splitlines()
-        modules = {f[:-5].replace("/", ".") for f in listing if f}
-        modules.update(("Stacks", "StacksCore", "StacksFrontier"))
-        grep = subprocess.run(
-            [
-                "git", "-C", str(ROOT), "grep", "-h", "-E", "-A1",
-                r"^[[:space:]]*(public |private )?(meta )?import (all )?"
-                r"(StacksCore|StacksFrontier|Stacks)([.]|$)"
-                r"|^[[:space:]]*(public |private )?(meta )?import( all)?[[:space:]]*$",
-                "HEAD", "--", "*.lean",
-            ],
-            capture_output=True, text=True, check=True, timeout=GREP_TIMEOUT_S,
+            timeout=SCAN_TIMEOUT_S,
         ).stdout
+        # Entries are `<mode> blob <sha>\t<path>`; keep the `.lean`
+        # blobs. (`git ls-tree` takes no `*.lean` pathspec that
+        # matches nested paths, so filter here.)
+        blobs = []
+        modules = set()
+        for entry in listing.split("\0"):
+            if not entry:
+                continue
+            meta, _, path = entry.partition("\t")
+            if not path.endswith(".lean"):
+                continue
+            blobs.append(meta.split()[-1])
+            modules.add(path[:-5].replace("/", "."))
+        modules.update(("Stacks", "StacksCore", "StacksFrontier"))
         unresolved = set()
-        for match in OWN_IMPORT_LINE.finditer(grep):
-            name = match.group(1)
-            if name not in modules:
-                unresolved.add(name)
+        proc = subprocess.Popen(
+            ["git", "-C", str(ROOT), "cat-file", "--batch"],
+            stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+        )
+        try:
+            for sha in blobs:
+                assert proc.stdin is not None and proc.stdout is not None
+                proc.stdin.write((sha + "\n").encode())
+                proc.stdin.flush()
+                header = proc.stdout.readline().decode().split()
+                self.assertGreaterEqual(
+                    len(header), 3,
+                    f"git cat-file --batch gave no blob for {sha}: {header}",
+                )
+                size = int(header[2])
+                data = proc.stdout.read(size)
+                proc.stdout.read(1)  # trailing LF after the blob
+                text = data.decode("utf-8", errors="replace")
+                for name in own_import_names_from_text(text):
+                    if name not in modules:
+                        unresolved.add(name)
+        finally:
+            if proc.stdin is not None:
+                proc.stdin.close()
+            if proc.stdout is not None:
+                proc.stdout.close()
+            proc.wait(timeout=SCAN_TIMEOUT_S)
         self.assertEqual(
             unresolved, set(),
             f"own-module imports with no tracked file: {sorted(unresolved)[:20]}"
@@ -549,6 +676,64 @@ class OwnImportResolutionTest(unittest.TestCase):
                 continue
             self.assertIn(
                 expected, matches, f"scan pattern missed wrapped import: {snippet!r}"
+            )
+
+    def test_commented_and_string_own_imports_are_not_scanned(self):
+        """A dangling own-module name inside a Lean comment or a string
+        literal must not count as an import, and a real import must
+        still count when its tokens are separated by a comment or its
+        line carries a trailing comment. Before the comment-stripping
+        scan, the `git grep` fragment scan counted a block-commented
+        (or string-contained) `import StacksCore.DoesNotExist` line as
+        a real own import -- a false red that trains authors to ignore
+        this leg, and a count inflated by imports Lean never parses --
+        while a real import with a comment between `import` and its
+        module name (or a trailing `--` comment on a wrapped import)
+        was invisible to the grep fragment pattern entirely, so a
+        dangling name there passed green and failed only in a build.
+        The scan therefore reads whole files (via `git cat-file`) and
+        blanks comments and string/char contents before extracting."""
+        samples = {
+            # Block-commented dangling import: must NOT be extracted.
+            "public import StacksCore.A\n/-\npublic import StacksCore.B\n-/\n"
+            "public import StacksCore.C": ["StacksCore.A", "StacksCore.C"],
+            # Nested block comment (Lean block comments nest).
+            "/- outer /- inner -/ public import StacksCore.B -/\n"
+            "public import StacksCore.C": ["StacksCore.C"],
+            # Doc comment is a block comment.
+            "/-- public import StacksCore.B -/\npublic import StacksCore.C": (
+                ["StacksCore.C"]
+            ),
+            # Line-commented dangling import: must NOT be extracted.
+            "-- public import StacksCore.B\npublic import StacksCore.C": (
+                ["StacksCore.C"]
+            ),
+            # Import line inside a (multiline) string literal: not real.
+            'def s := "hello\npublic import StacksCore.B\n"\n'
+            "public import StacksCore.C": ["StacksCore.C"],
+            # A real import carrying trailing comments still counts.
+            "public import StacksCore.A -- see note\n"
+            "public import StacksCore.C /- note -/": (
+                ["StacksCore.A", "StacksCore.C"]
+            ),
+            # A comment between tokens does not hide a real import.
+            "public /- note -/ import StacksCore.A": ["StacksCore.A"],
+            "public import /- note -/ StacksCore.A": ["StacksCore.A"],
+            "public import -- note\n  StacksCore.A": ["StacksCore.A"],
+            # A comment opener inside a string is not a comment, so
+            # the real import after it still counts.
+            'def s := "-- not a comment /- neither"\n'
+            "public import StacksCore.A": ["StacksCore.A"],
+            # A quote inside a comment does not open a string.
+            '/- a " quote -/\npublic import StacksCore.A': ["StacksCore.A"],
+            # A char literal containing a quote does not open a string.
+            "def c := '\"'\npublic import StacksCore.A": ["StacksCore.A"],
+        }
+        for snippet, expected in samples.items():
+            names = own_import_names_from_text(snippet)
+            self.assertEqual(
+                names, expected,
+                f"own-import scan miscounted commented/string import: {snippet!r}",
             )
 
     def test_bare_stacks_own_imports_are_scanned(self):
