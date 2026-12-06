@@ -32,7 +32,14 @@ name in a root file is seen by this suite rather than only by a build.
 The scan must also strip Lean comments before extracting imports:
 `--` line comments and nested `/- -/` block comments are blanked
 (preserving line structure), because the raw-line pattern counted a
-re-export line inside a block comment as coverage. Commenting a
+re-export line inside a block comment as coverage. String and char
+contents are blanked for the same reason (mirroring the whole-tree
+scan in `test_toolchain_pin`): the earlier stripper kept string
+contents, so a re-export line inside a multiline string counted as
+coverage, and it had no char-literal state, so a `'"'` char literal
+flipped it into a string state that counted a block-commented
+re-export after it as coverage. `test_string_and_char_literal_
+imports_are_not_coverage` pins both. Commenting a
 re-export out -- the natural way to temporarily disable a broken
 module -- therefore passed this suite green while `lake build` never
 compiled the module, the same invisibility class as the out-of-tier
@@ -82,73 +89,85 @@ def tracked_lean_files():
     return [f for f in listing if f]
 
 
-def _strip_lean_comments(text):
-    """Blank out Lean comments (preserving newlines and offsets).
+_STRING_RE = re.compile(r'"(?:\\.|[^"\\])*"', re.DOTALL)
+_CHAR_RE = re.compile(r"'(?:\\.|[^'\\])'")
+_SPECIAL_RE = re.compile(r'"|/-|--|' + "'")
+_NESTED_RE = re.compile(r"/-|-/")
 
-    Handles `--` line comments and nested `/- -/` block comments
-    (including `/--` doc comments, which start with `/-`), and keeps
-    double-quoted string contents intact so a comment opener inside a
-    string is not mistaken for a comment. Comment characters are
-    replaced with spaces so the line-anchored import pattern sees the
-    same line structure. Root files are pure import lists today; this
-    exists so that commenting a re-export out can never again read as
-    coverage to the scan.
+
+def _blackout(segment):
+    """Replace every char of `segment` with a space, preserving newlines."""
+    return "".join("\n" if ch == "\n" else " " for ch in segment)
+
+
+def _strip_lean_comments(text):
+    """Blank out Lean comments and string/char contents.
+
+    Every character of a `--` line comment, a (nested) `/- -/` block
+    comment (including `/--` doc comments), a double-quoted string,
+    or a char literal is replaced with a space, preserving newlines
+    and offsets, so the line-anchored import pattern sees the same
+    line structure. This mirrors the whole-tree scan in
+    `test_toolchain_pin`: an import line inside a string literal is
+    not a re-export, and a comment opener inside a string must not
+    start a comment. The previous per-character stripper kept string
+    contents (so a string-contained `public import …` counted as
+    coverage) and had no char-literal state, so a `'"'` char literal
+    flipped it into STRING state for the rest of the file and a
+    block-commented re-export after it counted as coverage. A `'`
+    is only treated as a char-literal opener when the preceding
+    character is not an identifier character, so an identifier prime
+    (`foo'`) is not mistaken for one. Root files are pure import
+    lists today; this exists so that commenting a re-export out, or
+    quoting one inside a string, can never again read as coverage.
     """
     out = []
     i, n = 0, len(text)
-    NORMAL, LINE, BLOCK, STRING = range(4)
-    state = NORMAL
-    depth = 0
     while i < n:
-        ch = text[i]
-        nxt = text[i + 1] if i + 1 < n else ""
-        if state == NORMAL:
-            if ch == '"' :
-                state = STRING
-                out.append(ch)
-                i += 1
-            elif ch == "-" and nxt == "-":
-                state = LINE
-                out.append("  ")
-                i += 2
-            elif ch == "/" and nxt == "-":
-                state = BLOCK
-                depth = 1
-                out.append("  ")
-                i += 2
-            else:
-                out.append(ch)
-                i += 1
-        elif state == LINE:
-            if ch == "\n":
-                state = NORMAL
-                out.append(ch)
-            else:
+        match = _SPECIAL_RE.search(text, i)
+        if match is None:
+            out.append(text[i:])
+            break
+        out.append(text[i:match.start()])
+        token = match.group(0)
+        start = match.start()
+        if token == '"':
+            string = _STRING_RE.match(text, start)
+            if string is None:
                 out.append(" ")
-            i += 1
-        elif state == BLOCK:
-            if ch == "/" and nxt == "-":
-                depth += 1
-                out.append("  ")
-                i += 2
-            elif ch == "-" and nxt == "/":
-                depth -= 1
-                out.append("  ")
-                i += 2
-                if depth == 0:
-                    state = NORMAL
+                i = start + 1
             else:
-                out.append("\n" if ch == "\n" else " ")
-                i += 1
-        else:  # STRING
-            out.append(ch)
-            if ch == "\\" and i + 1 < n:
-                out.append(text[i + 1])
-                i += 2
+                out.append(_blackout(string.group(0)))
+                i = string.end()
+        elif token == "'":
+            prev = text[start - 1] if start > 0 else ""
+            char = _CHAR_RE.match(text, start) if not (
+                prev.isalnum() or prev in "_'"
+            ) else None
+            if char is None:
+                out.append("'")
+                i = start + 1
             else:
-                if ch == '"':
-                    state = NORMAL
-                i += 1
+                out.append(_blackout(char.group(0)))
+                i = char.end()
+        elif token == "--":
+            end = text.find("\n", start)
+            if end == -1:
+                end = n
+            out.append(_blackout(text[start:end]))
+            i = end
+        else:  # `/-` block comment, nesting depth tracked
+            depth = 1
+            j = start + 2
+            while depth > 0:
+                inner = _NESTED_RE.search(text, j)
+                if inner is None:
+                    j = n
+                    break
+                depth += 1 if inner.group(0) == "/-" else -1
+                j = inner.end()
+            out.append(_blackout(text[start:j]))
+            i = j
     return "".join(out)
 
 
@@ -248,6 +267,55 @@ class RootCoverageTest(unittest.TestCase):
             self.assertEqual(
                 names, expected,
                 f"root scan miscounted commented import: {snippet!r}",
+            )
+
+    def test_string_and_char_literal_imports_are_not_coverage(self):
+        """A re-export line inside a Lean string literal must not count
+        as coverage, and a char literal must not flip the comment
+        stripper into a string state that then counts a commented-out
+        re-export as coverage. The pre-fix stripper kept string
+        contents (so a multiline string containing
+        `public import StacksCore.B` read as a real re-export) and had
+        no char-literal handling at all, so a `'"'` char literal put
+        it in STRING state for the rest of the file and a
+        block-commented re-export after it counted as coverage --
+        both false passes of exactly the commented-out class above.
+        The stripper now blanks `--` line comments, nested `/- -/`
+        block/doc comments, string contents, and char literals
+        (mirroring the whole-tree scan in `test_toolchain_pin`), so an
+        import line inside a string, and a commented import after a
+        char literal, are not extracted, while a real import after a
+        string holding a comment opener, after a char literal, or
+        after an identifier prime (`foo'`, not a char opener) still
+        is."""
+        samples = {
+            # Char literal holding a double quote, then a
+            # block-commented re-export: must NOT be extracted.
+            "def c := '\"'\n/-\npublic import StacksCore.B\n-/\n"
+            "public import StacksCore.A": ["StacksCore.A"],
+            # Import line inside a multiline string literal: not
+            # a real re-export, must NOT be extracted.
+            'def s := "hello\npublic import StacksCore.B\n"\n'
+            "public import StacksCore.A": ["StacksCore.A"],
+            # Escaped-quote char literal, then a line-commented
+            # re-export: must NOT be extracted.
+            "def c := '\\''\n-- public import StacksCore.B\n"
+            "public import StacksCore.A": ["StacksCore.A"],
+            # Comment opener inside a string is not a comment, so
+            # the real import after it still counts.
+            'def s := "-- not a comment /- neither"\n'
+            "public import StacksCore.A": ["StacksCore.A"],
+            # A char literal alone does not hide a real import.
+            "def c := '\"'\npublic import StacksCore.A": ["StacksCore.A"],
+            # An identifier prime is not a char-literal opener.
+            "def foo' := 1\n/-\npublic import StacksCore.B\n-/\n"
+            "public import StacksCore.A": ["StacksCore.A"],
+        }
+        for snippet, expected in samples.items():
+            names = root_import_names_from_text(snippet)
+            self.assertEqual(
+                names, expected,
+                f"root scan miscounted string/char import: {snippet!r}",
             )
 
     def test_main_root_reexports_both_tiers(self):
