@@ -50,11 +50,41 @@ never emitted them) and to the root-coverage scan's line pattern.
 `test_import_pattern_covers_wrapped_and_all_forms` pin that form; the
 grep leg now emits bare `…import (all)?` lines with `-A1` and the
 patterns accept whitespace (including newlines) between tokens.
+
+Why this exists, part 3 (build-configuration pins): the legs above pin
+manifest *revs* literally, but the rest of the build configuration could
+still drift while every always-run leg passed green. The toolchain
+string itself was never pinned absolutely -- `test_cli_input_rev_matches_toolchain`
+only checks the manifest `Cli` inputRev against whatever `lean-toolchain`
+says, so a coordinated toolchain bump (say, back to `v4.35.0-rc4`, with
+the `Cli` inputRev reverted to match) passed every always-run leg; the
+only leg naming the toolchain absolutely was the Mathlib-checkout
+crosscheck, which skips without `.lake/packages/mathlib`. Likewise the
+manifest legs pinned each package's rev but not its `url`/`scope`/
+`inputRev`, so repointing a package at a fork (same rev, different
+upstream) or moving its requested branch passed green. And nothing at
+all read `lakefile.toml` beyond the Mathlib rev regex: dropping
+`StacksFrontier` from `defaultTargets`, retargeting a `[[lean_lib]]`
+root (or deleting a tier library), flipping `autoImplicit` to true, or
+adding a second direct `[[require]]` made whole tiers invisible to the
+default build while the root-coverage suite -- which hardcodes the
+root *filenames* rather than the lakefile that builds them -- passed
+green. `test_toolchain_is_pinned_literally`,
+`test_manifest_package_identity_is_pinned_literally` and
+`test_lakefile_structure_is_pinned_literally` pin those three legs
+literally, always-run, so an intentional bump or lakefile refactor
+updates the pinned tables in the same commit; the friction is the pin.
+Each leg was demonstrated red on mutated copies in /tmp (toolchain
+reverted to rc4 with `Cli` inputRev reverted to match; mathlib `url`
+repointed at a fork; `StacksFrontier` dropped from `defaultTargets`
+and `autoImplicit` flipped to true) where the pre-existing legs all
+passed, and green on the real tree.
 """
 
 import json
 import re
 import subprocess
+import tomllib
 import unittest
 from pathlib import Path
 
@@ -80,6 +110,148 @@ PINNED_MANIFEST_REVS = {
     "mathlib": "56a005855ea17e0b0958f73ec801ae140b0a1679",
     "plausible": "dfa4f38190d07c37e315953e08b90fe2d95b3c24",
     "proofwidgets": "df72b022e558978a1c50264cfc4d7fec86fa8e04",
+}
+# The toolchain, pinned absolutely (not just relative to the manifest
+# `Cli` inputRev): a coordinated bump of `lean-toolchain` and that
+# inputRev passed every always-run leg before this. An intentional
+# toolchain bump updates this line in the same commit.
+PINNED_TOOLCHAIN = "leanprover/lean4:v4.35.0"
+# The manifest's top-level fields at the current pin.
+PINNED_MANIFEST_TOP_LEVEL = {
+    "version": "1.2.0",
+    "packagesDir": ".lake/packages",
+    "name": "Stacks",
+    "lakeDir": ".lake",
+    "fixedToolchain": False,
+}
+# Each manifest package's identity beyond its rev (see
+# `PINNED_MANIFEST_REVS`): upstream `url`, `scope`, requested branch
+# (`inputRev`), package `type`, and which lakefile the package ships.
+# A fork repoint (`url`) at the same rev, or a branch move
+# (`inputRev`), passed every rev leg before this. Pinned literally;
+# an intentional dependency bump updates this table in the same
+# commit as the manifest.
+PINNED_MANIFEST_IDENTITY = {
+    "Cli": {
+        "url": "https://github.com/leanprover/lean4-cli",
+        "scope": "leanprover",
+        "type": "git",
+        "inputRev": "v4.35.0",
+        "manifestFile": "lake-manifest.json",
+        "configFile": "lakefile.toml",
+        "subDir": None,
+    },
+    "LeanSearchClient": {
+        "url": "https://github.com/leanprover-community/LeanSearchClient",
+        "scope": "leanprover-community",
+        "type": "git",
+        "inputRev": "main",
+        "manifestFile": "lake-manifest.json",
+        "configFile": "lakefile.toml",
+        "subDir": None,
+    },
+    "Qq": {
+        "url": "https://github.com/leanprover-community/quote4",
+        "scope": "leanprover-community",
+        "type": "git",
+        "inputRev": "master",
+        "manifestFile": "lake-manifest.json",
+        "configFile": "lakefile.toml",
+        "subDir": None,
+    },
+    "aesop": {
+        "url": "https://github.com/leanprover-community/aesop",
+        "scope": "leanprover-community",
+        "type": "git",
+        "inputRev": "master",
+        "manifestFile": "lake-manifest.json",
+        "configFile": "lakefile.toml",
+        "subDir": None,
+    },
+    "batteries": {
+        "url": "https://github.com/leanprover-community/batteries",
+        "scope": "leanprover-community",
+        "type": "git",
+        "inputRev": "main",
+        "manifestFile": "lake-manifest.json",
+        "configFile": "lakefile.toml",
+        "subDir": None,
+    },
+    "importGraph": {
+        "url": "https://github.com/leanprover-community/import-graph",
+        "scope": "leanprover-community",
+        "type": "git",
+        "inputRev": "main",
+        "manifestFile": "lake-manifest.json",
+        "configFile": "lakefile.toml",
+        "subDir": None,
+    },
+    "mathlib": {
+        "url": "https://github.com/leanprover-community/mathlib4",
+        "scope": "leanprover-community",
+        "type": "git",
+        "inputRev": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+        "manifestFile": "lake-manifest.json",
+        "configFile": "lakefile.lean",
+        "subDir": None,
+    },
+    "plausible": {
+        "url": "https://github.com/leanprover-community/plausible",
+        "scope": "leanprover-community",
+        "type": "git",
+        "inputRev": "main",
+        "manifestFile": "lake-manifest.json",
+        "configFile": "lakefile.toml",
+        "subDir": None,
+    },
+    "proofwidgets": {
+        "url": "https://github.com/leanprover-community/ProofWidgets4",
+        "scope": "leanprover-community",
+        "type": "git",
+        "inputRev": "main",
+        "manifestFile": "lake-manifest.json",
+        "configFile": "lakefile.lean",
+        "subDir": None,
+    },
+}
+# The full parsed `lakefile.toml` at the current pin. Nothing read this
+# file beyond the Mathlib rev regex before this, so dropping a tier
+# from `defaultTargets`, retargeting or deleting a `[[lean_lib]]`
+# root, flipping a `leanOptions` gate (e.g. `autoImplicit`), or adding
+# a second direct `[[require]]` passed every leg while making modules
+# invisible to the default build. Compared as a parsed structure, so
+# comments and formatting changes do not fail it; semantic changes do.
+PINNED_LAKEFILE = {
+    "name": "Stacks",
+    "version": "0.1.0",
+    "defaultTargets": ["StacksCore", "StacksFrontier", "Stacks"],
+    "lintDriver": "batteries/runLinter",
+    "leanOptions": {
+        "pp": {"unicode": {"fun": True}},
+        "autoImplicit": False,
+        "relaxedAutoImplicit": False,
+        "maxSynthPendingDepth": 3,
+        "weak": {
+            "linter": {
+                "flexible": True,
+                "mathlibStandardSet": True,
+                "style": {"header": False},
+                "overlappingInstances": False,
+            }
+        },
+    },
+    "require": [
+        {
+            "name": "mathlib",
+            "scope": "leanprover-community",
+            "rev": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+        }
+    ],
+    "lean_lib": [
+        {"name": "StacksCore", "roots": ["StacksCore"]},
+        {"name": "StacksFrontier", "roots": ["StacksFrontier"]},
+        {"name": "Stacks", "roots": ["Stacks"]},
+    ],
 }
 # Whitespace between tokens is `\s+`, not `[ \t]+`: the formatter wraps
 # long module names onto the next line (`public import\n  StacksFrontier.…`;
@@ -147,6 +319,70 @@ class PinConsistencyTest(unittest.TestCase):
                 f"lake-manifest.json {name} inherited flag != pinned flag "
                 "(only mathlib is a direct lakefile requirement)",
             )
+
+    def test_toolchain_is_pinned_literally(self):
+        """`lean-toolchain` names the pinned toolchain absolutely, not
+        just relative to the manifest `Cli` inputRev (which
+        `test_cli_input_rev_matches_toolchain` crosschecks). Without
+        this leg, a coordinated bump of both files -- e.g. a revert to
+        `v4.35.0-rc4` with the `Cli` inputRev reverted to match --
+        passed every always-run leg offline; only the Mathlib-checkout
+        crosscheck below named the toolchain absolutely, and it skips
+        without `.lake/packages/mathlib`."""
+        self.assertEqual(
+            (ROOT / "lean-toolchain").read_text().strip(),
+            PINNED_TOOLCHAIN,
+            "lean-toolchain != pinned toolchain (an intentional toolchain "
+            "bump updates PINNED_TOOLCHAIN in the same commit)",
+        )
+
+    def test_manifest_package_identity_is_pinned_literally(self):
+        """Every `lake-manifest.json` package's identity -- `url`,
+        `scope`, `inputRev`, `type`, `manifestFile`, `configFile`,
+        `subDir` -- matches the literal pinned table, and the
+        manifest's top-level fields match. The rev table
+        (`test_manifest_revs_match_pinned_table`) pins *which commit*
+        but not *which upstream*: repointing `mathlib` (or any
+        inherited package) at a fork at the same rev, or moving a
+        package's requested branch, passed every rev leg and surfaced
+        only at fetch/build time."""
+        manifest = json.loads((ROOT / "lake-manifest.json").read_text())
+        for key, expected in sorted(PINNED_MANIFEST_TOP_LEVEL.items()):
+            self.assertEqual(
+                manifest.get(key), expected,
+                f"lake-manifest.json top-level {key} != pinned value",
+            )
+        packages = _manifest_packages()
+        self.assertEqual(
+            set(packages), set(PINNED_MANIFEST_IDENTITY),
+            "lake-manifest.json package set != pinned set",
+        )
+        for name, identity in sorted(PINNED_MANIFEST_IDENTITY.items()):
+            package = packages[name]
+            for field, expected in sorted(identity.items()):
+                self.assertEqual(
+                    package.get(field), expected,
+                    f"lake-manifest.json {name} {field} != pinned value",
+                )
+
+    def test_lakefile_structure_is_pinned_literally(self):
+        """The parsed `lakefile.toml` equals the pinned structure:
+        `name`, `version`, `defaultTargets`, `lintDriver`,
+        `leanOptions`, the direct `require` list, and every
+        `[[lean_lib]]` name/roots. Before this leg, only the Mathlib
+        rev was read from this file, so dropping `StacksFrontier`
+        from `defaultTargets`, retargeting or deleting a tier
+        `[[lean_lib]]` (making its modules invisible to the default
+        build), flipping `autoImplicit` on, or adding a second direct
+        requirement passed every always-run leg -- the root-coverage
+        suite hardcodes the root filenames, not the lakefile that
+        builds them."""
+        parsed = tomllib.loads((ROOT / "lakefile.toml").read_text())
+        self.assertEqual(
+            parsed, PINNED_LAKEFILE,
+            "lakefile.toml != pinned structure (an intentional lakefile "
+            "change updates PINNED_LAKEFILE in the same commit)",
+        )
 
     def test_cli_input_rev_matches_toolchain(self):
         """Mathlib's manifest pins `Cli` by toolchain tag (inputRev
