@@ -28,6 +28,18 @@ lines in tracked non-root files at the current pin, every one an own
 `StacksFrontier.…` module) -- so a wrapped re-export or dangling wrapped
 name in a root file is seen by this suite rather than only by a build.
 `test_import_pattern_covers_wrapped_and_all_forms` pins that form.
+
+The scan must also strip Lean comments before extracting imports:
+`--` line comments and nested `/- -/` block comments are blanked
+(preserving line structure), because the raw-line pattern counted a
+re-export line inside a block comment as coverage. Commenting a
+re-export out -- the natural way to temporarily disable a broken
+module -- therefore passed this suite green while `lake build` never
+compiled the module, the same invisibility class as the out-of-tier
+orphans above. `test_commented_out_reexports_are_not_coverage` pins
+that a block-commented (including nested) or line-commented re-export
+is not coverage, while a real import carrying a trailing comment, or
+with a comment between its tokens, still is.
 """
 
 import re
@@ -62,9 +74,83 @@ def tracked_lean_files():
     return [f for f in listing if f]
 
 
+def _strip_lean_comments(text):
+    """Blank out Lean comments (preserving newlines and offsets).
+
+    Handles `--` line comments and nested `/- -/` block comments
+    (including `/--` doc comments, which start with `/-`), and keeps
+    double-quoted string contents intact so a comment opener inside a
+    string is not mistaken for a comment. Comment characters are
+    replaced with spaces so the line-anchored import pattern sees the
+    same line structure. Root files are pure import lists today; this
+    exists so that commenting a re-export out can never again read as
+    coverage to the scan.
+    """
+    out = []
+    i, n = 0, len(text)
+    NORMAL, LINE, BLOCK, STRING = range(4)
+    state = NORMAL
+    depth = 0
+    while i < n:
+        ch = text[i]
+        nxt = text[i + 1] if i + 1 < n else ""
+        if state == NORMAL:
+            if ch == '"' :
+                state = STRING
+                out.append(ch)
+                i += 1
+            elif ch == "-" and nxt == "-":
+                state = LINE
+                out.append("  ")
+                i += 2
+            elif ch == "/" and nxt == "-":
+                state = BLOCK
+                depth = 1
+                out.append("  ")
+                i += 2
+            else:
+                out.append(ch)
+                i += 1
+        elif state == LINE:
+            if ch == "\n":
+                state = NORMAL
+                out.append(ch)
+            else:
+                out.append(" ")
+            i += 1
+        elif state == BLOCK:
+            if ch == "/" and nxt == "-":
+                depth += 1
+                out.append("  ")
+                i += 2
+            elif ch == "-" and nxt == "/":
+                depth -= 1
+                out.append("  ")
+                i += 2
+                if depth == 0:
+                    state = NORMAL
+            else:
+                out.append("\n" if ch == "\n" else " ")
+                i += 1
+        else:  # STRING
+            out.append(ch)
+            if ch == "\\" and i + 1 < n:
+                out.append(text[i + 1])
+                i += 2
+            else:
+                if ch == '"':
+                    state = NORMAL
+                i += 1
+    return "".join(out)
+
+
+def root_import_names_from_text(text):
+    return IMPORT.findall(_strip_lean_comments(text))
+
+
 def root_import_names(root_file):
     text = (ROOT / root_file).read_text(encoding="utf-8", errors="replace")
-    return IMPORT.findall(text)
+    return root_import_names_from_text(text)
 
 
 class RootCoverageTest(unittest.TestCase):
@@ -97,6 +183,44 @@ class RootCoverageTest(unittest.TestCase):
             names = IMPORT.findall("\n" + snippet + "\n")
             self.assertIn(
                 expected, names, f"root scan pattern missed import: {snippet!r}"
+            )
+
+    def test_commented_out_reexports_are_not_coverage(self):
+        """A re-export line inside a Lean comment must not count as
+        coverage: `root_import_names` strips `--` line comments and
+        (nested) `/- -/` block comments before extracting imports, so
+        commenting a re-export out -- the natural way to temporarily
+        disable a broken module -- drops it from the covered set and
+        fails `test_every_tracked_tier_module_is_reexported` instead
+        of passing green while `lake build` never compiles it. Before
+        this, the raw-line pattern counted a block-commented
+        `public import StacksCore.B` as a re-export (false pass)."""
+        samples = {
+            # Block-commented re-export: must NOT be extracted.
+            "public import StacksCore.A\n/-\npublic import StacksCore.B\n-/\n"
+            "public import StacksCore.C": (
+                ["StacksCore.A", "StacksCore.C"]
+            ),
+            # Nested block comment (Lean block comments nest).
+            "/- outer /- inner -/ public import StacksCore.B -/\n"
+            "public import StacksCore.C": ["StacksCore.C"],
+            # Line-commented re-export: must NOT be extracted.
+            "-- public import StacksCore.B\npublic import StacksCore.C": (
+                ["StacksCore.C"]
+            ),
+            # A real import carrying a trailing comment still counts.
+            "public import StacksCore.A -- see note\n"
+            "public import StacksCore.C /- note -/": (
+                ["StacksCore.A", "StacksCore.C"]
+            ),
+            # A comment between tokens does not hide a real import.
+            "public /- note -/ import StacksCore.A": ["StacksCore.A"],
+        }
+        for snippet, expected in samples.items():
+            names = root_import_names_from_text(snippet)
+            self.assertEqual(
+                names, expected,
+                f"root scan miscounted commented import: {snippet!r}",
             )
 
     def test_main_root_reexports_both_tiers(self):
