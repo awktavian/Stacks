@@ -175,6 +175,14 @@ class OwnImportResolutionTest(unittest.TestCase):
             # test_root_module_coverage: its re-export line must scan as
             # an own-module import.
             "public import StacksCore.Ideal": "StacksCore.Ideal",
+            # The formerly root-level `AlgebraicGeometry.lean` (781ee8dbe,
+            # FOAM-AX2611-17210), moved into the StacksCore tier by the
+            # out-of-tier orphan guard in test_root_module_coverage (the
+            # same invisibility class as `Ideal.lean`): its re-export line
+            # must scan as an own-module import.
+            "public import StacksCore.AlgebraicGeometry": (
+                "StacksCore.AlgebraicGeometry"
+            ),
         }
         for line, expected in samples.items():
             match = OWN_IMPORT_LINE.search("\n" + line + "\n")

@@ -97,6 +97,7 @@ public import StacksCore.Algebra.Split.CentralSimple
 public import StacksCore.Algebra.Split.DivisionRing
 public import StacksCore.Algebra.Split.Embedding
 public import StacksCore.Algebra.Split.Finrank
+public import StacksCore.AlgebraicGeometry
 public import StacksCore.Analysis.Complex.Polynomial.Basic
 public import StacksCore.CategoryTheory.Abelian.Basic
 public import StacksCore.CategoryTheory.Abelian.CommSq
