@@ -22,8 +22,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
+# Optional `all` after `import`: Lean's module-system `import all <Module>`
+# form (1,657 own-module lines at the current pin, none yet in the roots).
+# Without it, a module re-exported by a root via `import all` would be
+# reported as not re-exported.
 IMPORT = re.compile(
-    r"^[ \t]*(?:(?:public|private)[ \t]+)?(?:meta[ \t]+)?import[ \t]+(\S+)",
+    r"^[ \t]*(?:(?:public|private)[ \t]+)?(?:meta[ \t]+)?import[ \t]+(?:all[ \t]+)?(\S+)",
     re.MULTILINE,
 )
 

@@ -20,12 +20,21 @@ checkout is present.
 
 Why this exists, part 2 (own imports): `test_root_module_coverage`
 guards the three root files only. A dangling own-module import in any
-of the other tracked `.lean` files (319k own imports at the current
+of the other tracked `.lean` files (320,860 own imports at the current
 pin) is invisible to the offline suite and surfaces only in a full
 build. This scan resolves every own-module import in tracked files
 against the tracked module set. Measured ~50 s on this lane
 (2026-12-06, `git grep -h ... HEAD -- '*.lean'` over 62,975 files);
 sparse-safe because it reads git objects, not the working tree.
+
+The scan must also cover the `import all <Module>` form (Lean's
+module-system import-all modifier, `Lean.Elab.ParseImportsFast`:
+`public? meta? import all? Module`): 1,657 own-module lines at the
+current pin use it, and an earlier revision of this scan -- whose
+pattern required the module name immediately after `import` -- missed
+every one of them, so a dangling `import all StacksFrontier.…` name
+passed this suite green and failed only in a full build.
+`test_import_all_own_imports_are_scanned` pins that form.
 """
 
 import json
@@ -41,7 +50,7 @@ MATHLIB_REV_IN_LAKEFILE = re.compile(
 )
 OWN_IMPORT_LINE = re.compile(
     r"^[ \t]*(?:(?:public|private)[ \t]+)?(?:meta[ \t]+)?"
-    r"import[ \t]+(StacksCore(?:\.\S+)?|StacksFrontier(?:\.\S+)?)",
+    r"import[ \t]+(?:all[ \t]+)?(StacksCore(?:\.\S+)?|StacksFrontier(?:\.\S+)?)",
     re.MULTILINE,
 )
 # Generous cap: the scan is measured at ~50 s; this only bounds a hung git.
@@ -132,7 +141,7 @@ class OwnImportResolutionTest(unittest.TestCase):
         grep = subprocess.run(
             [
                 "git", "-C", str(ROOT), "grep", "-h", "-E",
-                r"^[[:space:]]*(public |private )?(meta )?import "
+                r"^[[:space:]]*(public |private )?(meta )?import (all )?"
                 r"(StacksCore|StacksFrontier)([.]|$)",
                 "HEAD", "--", "*.lean",
             ],
@@ -148,6 +157,24 @@ class OwnImportResolutionTest(unittest.TestCase):
             f"own-module imports with no tracked file: {sorted(unresolved)[:20]}"
             + (f" (+{len(unresolved) - 20} more)" if len(unresolved) > 20 else ""),
         )
+
+    def test_import_all_own_imports_are_scanned(self):
+        """The `import all <OwnModule>` form must be extracted by the
+        scan's line pattern; the pre-fix pattern required the module
+        name immediately after `import` and silently skipped all
+        1,657 such lines (a dangling name among them passed green)."""
+        samples = {
+            "import all StacksFrontier.DoesNotExist": "StacksFrontier.DoesNotExist",
+            "import all StacksFrontier.Algebra.Category.Grp.DirectSumCoproduct": (
+                "StacksFrontier.Algebra.Category.Grp.DirectSumCoproduct"
+            ),
+            "import StacksFrontier.DoesNotExist": "StacksFrontier.DoesNotExist",
+            "public import StacksCore.AlsoMissing": "StacksCore.AlsoMissing",
+        }
+        for line, expected in samples.items():
+            match = OWN_IMPORT_LINE.search("\n" + line + "\n")
+            self.assertIsNotNone(match, f"scan pattern missed import line: {line}")
+            self.assertEqual(match.group(1), expected, line)
 
 
 if __name__ == "__main__":
