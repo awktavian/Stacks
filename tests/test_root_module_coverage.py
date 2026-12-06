@@ -121,7 +121,13 @@ def tracked_lean_files():
 
 
 _STRING_RE = re.compile(r'"(?:\\.|[^"\\])*"', re.DOTALL)
-_CHAR_RE = re.compile(r"'(?:\\.|[^'\\])'")
+# Lean char-literal escapes (`quotedCharCoreFn` in the pinned toolchain,
+# `Lean/Parser/Basic.lean`): a single quotable escape, a hex escape
+# `\xHH` (exactly two hex digits), or a unicode escape `\uHHHH` (exactly
+# four). The alternation tries the multi-character forms first and keeps
+# a single-character `\\.` fallback, so the pattern accepts every valid
+# Lean char literal (e.g. `'\x41'`, `'A'`, `'♥'`).
+_CHAR_RE = re.compile(r"'(?:\\(?:x[0-9a-fA-F]{2}|u[0-9a-fA-F]{4}|.)|[^'\\])'")
 _SPECIAL_RE = re.compile(r'"|/-|--|' + "'")
 _NESTED_RE = re.compile(r"/-|-/")
 
@@ -362,6 +368,47 @@ class RootCoverageTest(unittest.TestCase):
             self.assertEqual(
                 names, expected,
                 f"root scan miscounted string/char import: {snippet!r}",
+            )
+
+    def test_char_literal_hex_and_unicode_escapes_are_not_coverage(self):
+        """Char literals with multi-character escapes are blanked.
+
+        Lean's char-literal grammar (`quotedCharCoreFn` in the pinned
+        toolchain, `Lean/Parser/Basic.lean`) allows a single quotable
+        escape, a hex escape `\\xHH` (exactly two hex digits), or a
+        unicode escape `\\uHHHH` (exactly four hex digits). The pre-fix
+        char pattern `'(?:\\\\.|[^'\\\\])'` only allowed a one-character
+        escape, so `'\x41'`, `'\u0041'` and `'\u2665'` (all valid Lean,
+        verified against the pinned `lean` binary) were not recognised
+        as char literals: the stripper left their text in place and
+        their quotes were treated as identifier primes, leaving
+        trailing quote state for the rest of the file. The pattern now
+        accepts the full escape grammar (with a single-character
+        fallback for robustness), so such a char is blanked like any
+        other and cannot flip the stripper into a string state that
+        counts a commented-out re-export as coverage."""
+        for char_lit in ("'\\x41'", "'\\u0041'", "'\\u2665'", "'\\x22'", "'\\x27'"):
+            blanked = _strip_lean_comments(f"def c := {char_lit}\n")
+            self.assertEqual(
+                blanked,
+                "def c := " + " " * len(char_lit) + "\n",
+                f"char literal not blanked: {char_lit!r} -> {blanked!r}",
+            )
+        samples = {
+            # A real import after a hex/unicode-escape char still counts.
+            "def c := '\\x41'\npublic import StacksCore.A": ["StacksCore.A"],
+            "def c := '\\u2665'\npublic import StacksCore.A": ["StacksCore.A"],
+            # A block-commented import after such a char does not count.
+            "def c := '\\x41'\n/-\npublic import StacksCore.B\n-/\n"
+            "public import StacksCore.A": ["StacksCore.A"],
+            "def c := '\\u0041'\n-- public import StacksCore.B\n"
+            "public import StacksCore.A": ["StacksCore.A"],
+        }
+        for snippet, expected in samples.items():
+            names = root_import_names_from_text(snippet)
+            self.assertEqual(
+                names, expected,
+                f"root scan miscounted hex/unicode char import: {snippet!r}",
             )
 
     def test_nonpublic_root_imports_are_not_reexport_coverage(self):

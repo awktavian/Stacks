@@ -121,6 +121,16 @@ root `lakefile.lean` (tracked or on disk, case-insensitively, since
 a case-insensitive checkout would resolve `Lakefile.lean` at the
 same path Lake probes), so an intentional switch to a Lean lakefile
 must update this leg in the same commit, like every other pin here.
+
+The char-literal pattern must also follow Lean's full escape grammar
+(`quotedCharCoreFn` in the pinned toolchain): a single quotable escape,
+a hex escape (`\\xHH`, exactly two hex digits), or a unicode escape
+(`\\uHHHH`, exactly four). The earlier pattern only allowed a
+one-character escape, so `'\x41'` and `'A'` were not recognised as
+char literals at all and their quotes were treated as identifier
+primes, leaving trailing quote state for the rest of the file.
+`test_char_literal_hex_and_unicode_escapes_are_blanked` pins the full
+grammar in both blankers (here and in `test_root_module_coverage`).
 """
 
 import json
@@ -319,7 +329,13 @@ SCAN_TIMEOUT_S = 600
 GREP_TIMEOUT_S = SCAN_TIMEOUT_S  # historical name; the scan no longer greps
 
 _STRING_RE = re.compile(r'"(?:\\.|[^"\\])*"', re.DOTALL)
-_CHAR_RE = re.compile(r"'(?:\\.|[^'\\])'")
+# Lean char-literal escapes (`quotedCharCoreFn` in the pinned toolchain,
+# `Lean/Parser/Basic.lean`): a single quotable escape, a hex escape
+# `\xHH` (exactly two hex digits), or a unicode escape `\uHHHH` (exactly
+# four). The alternation tries the multi-character forms first and keeps
+# a single-character `\\.` fallback, so the pattern accepts every valid
+# Lean char literal (e.g. `'\x41'`, `'A'`, `'♥'`).
+_CHAR_RE = re.compile(r"'(?:\\(?:x[0-9a-fA-F]{2}|u[0-9a-fA-F]{4}|.)|[^'\\])'")
 _SPECIAL_RE = re.compile(r'"|/-|--|' + "'")
 _NESTED_RE = re.compile(r"/-|-/")
 
@@ -807,6 +823,50 @@ class OwnImportResolutionTest(unittest.TestCase):
             self.assertEqual(
                 names, expected,
                 f"own-import scan miscounted commented/string import: {snippet!r}",
+            )
+
+    def test_char_literal_hex_and_unicode_escapes_are_blanked(self):
+        """Char literals with multi-character escapes are blanked.
+
+        Lean's char-literal grammar (`quotedCharCoreFn` in the pinned
+        toolchain, `Lean/Parser/Basic.lean`) allows a single quotable
+        escape (`\\\\`, `\\"`, `\\'`, `\\r`, `\\n`, `\\t`), a hex escape
+        `\\xHH` (exactly two hex digits), or a unicode escape
+        `\\uHHHH` (exactly four hex digits). The pre-fix char pattern
+        `'(?:\\\\.|[^'\\\\])'` only allowed a one-character escape, so
+        `'\x41'`, `'\u0041'` and `'\u2665'` (all valid Lean, verified
+        against the pinned `lean` binary) were not recognised as char
+        literals at all: the blanker left their text in place and their
+        quotes were treated as identifier primes. That violates the
+        blanker's contract (every char literal blanked) and leaves
+        trailing quote state for the rest of the file, so a later quote
+        can be misread. The pattern now accepts the full escape grammar
+        (with a single-character fallback for robustness), and a
+        multi-character-escape char is blanked like any other."""
+        for char_lit in ("'\\x41'", "'\\u0041'", "'\\u2665'", "'\\x22'", "'\\x27'"):
+            blanked = _blank_lean_comments_and_strings(
+                f"def c := {char_lit}\n"
+            )
+            self.assertEqual(
+                blanked,
+                "def c := " + " " * len(char_lit) + "\n",
+                f"char literal not blanked: {char_lit!r} -> {blanked!r}",
+            )
+        samples = {
+            # A real import after a hex/unicode-escape char still counts.
+            "def c := '\\x41'\npublic import StacksCore.A": ["StacksCore.A"],
+            "def c := '\\u2665'\npublic import StacksCore.A": ["StacksCore.A"],
+            # A block-commented import after such a char does not count.
+            "def c := '\\x41'\n/-\npublic import StacksCore.B\n-/\n"
+            "public import StacksCore.A": ["StacksCore.A"],
+            "def c := '\\u0041'\n-- public import StacksCore.B\n"
+            "public import StacksCore.A": ["StacksCore.A"],
+        }
+        for snippet, expected in samples.items():
+            names = own_import_names_from_text(snippet)
+            self.assertEqual(
+                names, expected,
+                f"own-import scan miscounted hex/unicode char import: {snippet!r}",
             )
 
     def test_bare_stacks_own_imports_are_scanned(self):
