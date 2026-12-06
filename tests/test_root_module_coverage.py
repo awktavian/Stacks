@@ -55,6 +55,21 @@ as if external and passed green. `is_own_module` owns that
 definition and `test_bare_stacks_root_imports_are_own_and_resolve`
 pins it, including that an external name sharing the prefix
 letters (`StacksCoreFoo`) stays out of the own set.
+
+Re-export coverage must also require the `public` visibility:
+in Lean's module system a plain `import X` (and `meta import X`)
+makes `X` available only to the importing file (or only in meta
+context), not to downstream importers of the root. A tier root that
+plain-imports a tracked module therefore builds that module as a
+transitive dependency of the root, but does not re-export it -- a
+downstream importer of the root never sees it. `root_reexport_names`
+owns that definition (`public import` only, including the
+`public import all` form); `root_import_names` still extracts every
+import form so the resolve leg below fails a dangling name of any
+visibility. `test_nonpublic_root_imports_are_not_reexport_coverage`
+pins it, including that a wrapped public re-export (module name on
+the next line) and a comment between `public` and `import` still
+count, while `public meta import` (meta-only) does not.
 """
 
 import re
@@ -74,6 +89,22 @@ ROOT = Path(__file__).resolve().parents[1]
 # an own module), so the module name need not sit on the `import` line.
 IMPORT = re.compile(
     r"^[ \t]*(?:(?:public|private)\s+)?(?:meta\s+)?import\s+(?:all\s+)?(\S+)",
+    re.MULTILINE,
+)
+
+# Re-export coverage is the subset of imports with `public` visibility:
+# the module-system rule is that only `public import` (including
+# `public import all`) propagates to downstream importers of the file.
+# A plain `import`, a `meta import` (meta-context only), and
+# `public meta import` (public but meta-only, so not a normal
+# re-export) do not re-export. Whitespace between tokens is `\s+`
+# (including newlines), mirroring `IMPORT`, so the wrapped form
+# (`public import` then the module name on the next line) and a
+# comment between `public` and `import` (blanked to spaces) still
+# match. The pattern deliberately has no `meta` alternative:
+# `public meta import` must not match as public coverage.
+PUBLIC_IMPORT = re.compile(
+    r"^[ \t]*public\s+import\s+(?:all\s+)?(\S+)",
     re.MULTILINE,
 )
 
@@ -178,6 +209,21 @@ def root_import_names_from_text(text):
 def root_import_names(root_file):
     text = (ROOT / root_file).read_text(encoding="utf-8", errors="replace")
     return root_import_names_from_text(text)
+
+
+def root_reexport_names_from_text(text):
+    """Public re-exports in `text`: only `public import` (incl. `all`).
+
+    This is the coverage set: a plain, private or meta import in a
+    root does not propagate to downstream importers of the root, so
+    it must not count as re-export coverage (see `PUBLIC_IMPORT`).
+    """
+    return PUBLIC_IMPORT.findall(_strip_lean_comments(text))
+
+
+def root_reexport_names(root_file):
+    text = (ROOT / root_file).read_text(encoding="utf-8", errors="replace")
+    return root_reexport_names_from_text(text)
 
 
 def is_own_module(name):
@@ -318,10 +364,66 @@ class RootCoverageTest(unittest.TestCase):
                 f"root scan miscounted string/char import: {snippet!r}",
             )
 
+    def test_nonpublic_root_imports_are_not_reexport_coverage(self):
+        """A plain, meta, or `public meta` root import is not a re-export.
+
+        In Lean's module system only `public import` (including
+        `public import all`) propagates to downstream importers of the
+        file; a plain `import X` makes `X` available only to the
+        importing file, and a (public) `meta import` only in meta
+        context. The pre-fix root scan extracted every visibility as
+        coverage via `root_import_names`, so a tier root that
+        demoted a re-export `public import X` to `import X` (or
+        `meta import X`) passed `test_every_tracked_tier_module_is_
+        reexported` green while downstream importers of the root
+        never saw `X` -- the same invisibility class as the
+        commented-out re-exports above. `root_import_names` still
+        extracts every form so the resolve leg fails a dangling
+        non-public name, but coverage now uses
+        `root_reexport_names` (public only). Wrapped public
+        re-exports and a comment between `public` and `import`
+        still count, as does `public import all`."""
+        # Non-public visibilities: not re-export coverage.
+        non_public = {
+            "import StacksCore.A": [],
+            "import all StacksCore.A": [],
+            "meta import StacksCore.A": [],
+            "public meta import StacksCore.A": [],
+            "public meta import all StacksCore.A": [],
+            # A `public` inside a comment does not make a plain
+            # import public.
+            "/- public -/ import StacksCore.A": [],
+        }
+        for snippet, expected in non_public.items():
+            names = root_reexport_names_from_text(snippet)
+            self.assertEqual(
+                names, expected,
+                f"non-public import counted as coverage: {snippet!r}",
+            )
+            # ... but the resolve extraction still sees the name.
+            resolved = root_import_names_from_text(snippet)
+            self.assertIn("StacksCore.A", resolved, snippet)
+        # Public visibilities: re-export coverage.
+        public = {
+            "public import StacksCore.A": ["StacksCore.A"],
+            "public import all StacksCore.A": ["StacksCore.A"],
+            "public import\n  StacksCore.A": ["StacksCore.A"],
+            "public import all\n  StacksCore.A": ["StacksCore.A"],
+            "public /- note -/ import StacksCore.A": ["StacksCore.A"],
+            "public import /- note -/ StacksCore.A": ["StacksCore.A"],
+            "public import -- note\n  StacksCore.A": ["StacksCore.A"],
+        }
+        for snippet, expected in public.items():
+            names = root_reexport_names_from_text(snippet)
+            self.assertEqual(
+                names, expected,
+                f"public re-export not counted as coverage: {snippet!r}",
+            )
+
     def test_main_root_reexports_both_tiers(self):
         """`import Stacks` must pull in both tier roots; otherwise the
         consumer-facing entry module hides a whole tier."""
-        names = set(root_import_names(MAIN_ROOT))
+        names = set(root_reexport_names(MAIN_ROOT))
         for tier in ("StacksCore", "StacksFrontier"):
             self.assertIn(tier, names, f"{MAIN_ROOT} does not import the {tier} root")
 
@@ -372,7 +474,7 @@ class RootCoverageTest(unittest.TestCase):
     def test_no_duplicate_reexports(self):
         """Each tier root lists each of its modules exactly once."""
         for root_file in TIER_ROOTS:
-            names = root_import_names(root_file)
+            names = root_reexport_names(root_file)
             seen = set()
             for name in names:
                 self.assertNotIn(name, seen, f"{root_file} re-exports {name} twice")
@@ -399,7 +501,7 @@ class RootCoverageTest(unittest.TestCase):
     def test_every_tracked_tier_module_is_reexported(self):
         """Every tracked module under a tier directory is re-exported by
         that tier's root; an unlisted module is never compiled."""
-        listed = {root_file: set(root_import_names(root_file)) for root_file in TIER_ROOTS}
+        listed = {root_file: set(root_reexport_names(root_file)) for root_file in TIER_ROOTS}
         for module, path in sorted(self.modules.items()):
             for tier in ("StacksCore", "StacksFrontier"):
                 if not path.startswith(tier + "/"):
