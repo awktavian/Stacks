@@ -16,7 +16,11 @@ manifest, manifest without lakefile, or an inherited dep pinned off
 Mathlib's manifest -- breaks `lake build` obscurely and is currently
 caught by nothing faster than a full build. These tests pin the
 in-repo legs always, and the Mathlib-manifest legs whenever the
-checkout is present.
+checkout is present. The manifest's own rev table (`PINNED_MANIFEST_REVS`,
+9 packages) is pinned literally and checked always, so an inherited-rev
+drift or a new/dropped manifest package fails offline even with no
+checkout -- the checkout legs then only crosscheck that this table still
+agrees with Mathlib's own manifest.
 
 Why this exists, part 2 (own imports): `test_root_module_coverage`
 guards the three root files only. A dangling own-module import in any
@@ -59,6 +63,24 @@ ROOT = Path(__file__).resolve().parents[1]
 MATHLIB_REV_IN_LAKEFILE = re.compile(
     r'name\s*=\s*"mathlib".*?rev\s*=\s*"([0-9a-f]{40})"', re.DOTALL
 )
+# The full `lake-manifest.json` rev table at the current pin, pinned
+# literally so the check runs with no Mathlib checkout present (the
+# checkout crosslegs below skip without `.lake/packages/mathlib`, and a
+# manifest-only rev bump -- say, `batteries` alone -- passed every
+# always-run leg here and surfaced only at fetch/build time). An
+# intentional dependency bump updates this table in the same commit as
+# the manifest; that friction is the pin.
+PINNED_MANIFEST_REVS = {
+    "Cli": "c24fe6078c630e89b489bffe59b3e20ac30d12c8",
+    "LeanSearchClient": "d6b4c7be5be75ec4917c873ac50c756dc1436372",
+    "Qq": "dce0ad79c486cb1fb504af04f953c3466b0c6db8",
+    "aesop": "4a174c490d8707121c4a9290800489f105d85e07",
+    "batteries": "66e469188fe07963e5cf666c7d4433f45b8131c5",
+    "importGraph": "a41f0e9a4dea23188ea9cc1c41ac9f8bbafe0b93",
+    "mathlib": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+    "plausible": "dfa4f38190d07c37e315953e08b90fe2d95b3c24",
+    "proofwidgets": "df72b022e558978a1c50264cfc4d7fec86fa8e04",
+}
 # Whitespace between tokens is `\s+`, not `[ \t]+`: the formatter wraps
 # long module names onto the next line (`public import\n  StacksFrontier.…`;
 # 1,822 such lines at the current pin, every one an own-module import).
@@ -99,6 +121,32 @@ class PinConsistencyTest(unittest.TestCase):
             match.group(1), packages["mathlib"]["rev"],
             "lakefile.toml mathlib rev != lake-manifest.json mathlib rev",
         )
+
+    def test_manifest_revs_match_pinned_table(self):
+        """Every `lake-manifest.json` package rev matches the literal
+        pinned table, the package set is exactly the pinned set, and
+        `mathlib` is the only direct (non-inherited) package -- the one
+        `lakefile.toml` requires. A manifest-only rev bump, a new or
+        dropped package, or a new direct requirement passes the
+        checkout legs' skip and fails here, offline, before any fetch
+        or build."""
+        packages = _manifest_packages()
+        self.assertEqual(
+            set(packages), set(PINNED_MANIFEST_REVS),
+            "lake-manifest.json package set != pinned set "
+            f"(extra: {sorted(set(packages) - set(PINNED_MANIFEST_REVS))}, "
+            f"missing: {sorted(set(PINNED_MANIFEST_REVS) - set(packages))})",
+        )
+        for name, rev in sorted(PINNED_MANIFEST_REVS.items()):
+            self.assertEqual(
+                packages[name]["rev"], rev,
+                f"lake-manifest.json {name} rev != pinned rev",
+            )
+            self.assertEqual(
+                bool(packages[name].get("inherited")), name != "mathlib",
+                f"lake-manifest.json {name} inherited flag != pinned flag "
+                "(only mathlib is a direct lakefile requirement)",
+            )
 
     def test_cli_input_rev_matches_toolchain(self):
         """Mathlib's manifest pins `Cli` by toolchain tag (inputRev
