@@ -56,6 +56,22 @@ definition and `test_bare_stacks_root_imports_are_own_and_resolve`
 pins it, including that an external name sharing the prefix
 letters (`StacksCoreFoo`) stays out of the own set.
 
+The stripper must also lex a quoted identifier `«...»` as one
+identifier token running to the first `»` (guillemets do not nest;
+verified against the pinned lean binary), not as comment/string
+content: pre-fix, a `"` inside `«a"b»` paired with the next real
+string opener (counting a string-contained re-export as coverage)
+and a `/-` inside `«a/-b»` opened a phantom block comment (hiding
+a real re-export), mirroring the whole-tree scan in
+`test_toolchain_pin`. `test_guillemet_quoted_identifiers_are_not_
+coverage` pins the identifier as one verbatim token here too. A
+module name may itself be spelled with guillemets
+(`«StacksCore.Foo»`, `«StacksCore».Foo`, `StacksCore.«Foo»`, all
+valid Lean); the pre-fix scan captured the raw quoted token, which
+`is_own_module` skipped as external, so a dangling quoted name
+passed green -- `test_guillemet_quoted_module_names_are_own_and_
+resolve` pins the de-quoted extraction here too.
+
 Re-export coverage must also require the `public` visibility:
 in Lean's module system a plain `import X` (and `meta import X`)
 makes `X` available only to the importing file (or only in meta
@@ -128,7 +144,7 @@ _STRING_RE = re.compile(r'"(?:\\.|[^"\\])*"', re.DOTALL)
 # a single-character `\\.` fallback, so the pattern accepts every valid
 # Lean char literal (e.g. `'\x41'`, `'A'`, `'♥'`).
 _CHAR_RE = re.compile(r"'(?:\\(?:x[0-9a-fA-F]{2}|u[0-9a-fA-F]{4}|.)|[^'\\])'")
-_SPECIAL_RE = re.compile(r'"|/-|--|' + "'")
+_SPECIAL_RE = re.compile(r'"|/-|--|«|' + "'")
 _NESTED_RE = re.compile(r"/-|-/")
 
 
@@ -154,9 +170,12 @@ def _strip_lean_comments(text):
     block-commented re-export after it counted as coverage. A `'`
     is only treated as a char-literal opener when the preceding
     character is not an identifier character, so an identifier prime
-    (`foo'`) is not mistaken for one. Root files are pure import
-    lists today; this exists so that commenting a re-export out, or
-    quoting one inside a string, can never again read as coverage.
+    (`foo'`) is not mistaken for one. A `«...»` quoted identifier
+    is consumed as one verbatim token (to the first `»`), so
+    specials inside it are identifier content. Root files are pure
+    import lists today; this exists so that commenting a re-export
+    out, or quoting one inside a string, can never again read as
+    coverage.
     """
     out = []
     i, n = 0, len(text)
@@ -187,6 +206,22 @@ def _strip_lean_comments(text):
             else:
                 out.append(_blackout(char.group(0)))
                 i = char.end()
+        elif token == "«":
+            # A quoted identifier `«...»` is one identifier token
+            # running to the first `»` (guillemets do not nest in
+            # the pinned toolchain), so any `"`, `/-`, `--` or `'`
+            # inside it is identifier content, not a
+            # string/comment/char opener. Emit it verbatim, like
+            # any other code. An unterminated `«` (invalid Lean,
+            # so absent from tracked files) falls back to a
+            # one-character advance, like an unterminated string.
+            end = text.find("»", start + 1)
+            if end == -1:
+                out.append("«")
+                i = start + 1
+            else:
+                out.append(text[start:end + 1])
+                i = end + 1
         elif token == "--":
             end = text.find("\n", start)
             if end == -1:
@@ -208,8 +243,23 @@ def _strip_lean_comments(text):
     return "".join(out)
 
 
+def _dequote_module_name(name):
+    """Strip guillemet quoting from a module name.
+
+    A module name is a dotted ident; each component may be spelled
+    as a quoted identifier `«...»`, and the whole name may be one
+    quoted identifier. A module name cannot contain a bare
+    guillemet, so removing every `«`/`»` recovers the semantic
+    name (`«StacksCore».Foo` and `StacksCore.«Foo»` both name
+    `StacksCore.Foo`)."""
+    return name.replace("«", "").replace("»", "")
+
+
 def root_import_names_from_text(text):
-    return IMPORT.findall(_strip_lean_comments(text))
+    return [
+        _dequote_module_name(name)
+        for name in IMPORT.findall(_strip_lean_comments(text))
+    ]
 
 
 def root_import_names(root_file):
@@ -224,7 +274,10 @@ def root_reexport_names_from_text(text):
     root does not propagate to downstream importers of the root, so
     it must not count as re-export coverage (see `PUBLIC_IMPORT`).
     """
-    return PUBLIC_IMPORT.findall(_strip_lean_comments(text))
+    return [
+        _dequote_module_name(name)
+        for name in PUBLIC_IMPORT.findall(_strip_lean_comments(text))
+    ]
 
 
 def root_reexport_names(root_file):
@@ -410,6 +463,129 @@ class RootCoverageTest(unittest.TestCase):
                 names, expected,
                 f"root scan miscounted hex/unicode char import: {snippet!r}",
             )
+
+    def test_guillemet_quoted_identifiers_are_not_coverage(self):
+        """A quoted identifier `«...»` is one identifier token, not
+        comment/string content, and passes through the stripper
+        verbatim (mirroring the whole-tree scan in
+        `test_toolchain_pin`).
+
+        A guillemet identifier lexes as one token running to the
+        first `»` in the pinned toolchain (verified against the
+        pinned `lean` binary, including `«a"b»`, `«a/-b»` and a
+        multiline identifier). The pre-fix stripper had no guillemet
+        state, so a `"` inside `«a"b»` opened a string that paired
+        with the next real string opener (counting a string-contained
+        `public import StacksCore.B` as re-export coverage), and a
+        `/-` inside `«a/-b»` opened a phantom block comment that
+        blanked a real re-export on the next line (dropping it from
+        coverage) -- one false pass and one false miss out of the
+        same missing lexer state, both in the commented-out class
+        above. The stripper now consumes `«...»` as one identifier
+        token (to the first `»`, inclusive) and emits it verbatim,
+        like any other code; an unterminated `«` (invalid Lean)
+        falls back to a one-character advance, like an unterminated
+        string."""
+        passthrough = (
+            'def «a"b» : Nat := 1\n',
+            'def «a/-b» : Nat := 1\n',
+            'def «a--b» : Nat := 1\n',
+            "def «a'b» : Nat := 1\n",
+            'def «a b» : Nat := 1\n',
+            'def «» : Nat := 1\n',
+            'def «a\nb» : Nat := 1\n',
+            'def «a«b» : Nat := 1\n',
+            'def foo«bar» : Nat := 1\n',
+        )
+        for snippet in passthrough:
+            self.assertEqual(
+                _strip_lean_comments(snippet), snippet,
+                f"guillemet identifier not passed through verbatim: {snippet!r}",
+            )
+        samples = {
+            # The `"` inside the identifier must not pair with the
+            # next real string opener, so the string-contained
+            # import B is not coverage.
+            'def «a"b» : Nat := 1\ndef s := "\npublic import StacksCore.B\n"\n'
+            "public import StacksCore.A": ["StacksCore.A"],
+            # The `/-` inside the identifier must not open a block
+            # comment, so the real re-export after it still counts.
+            "def «a/-b» : Nat := 1\npublic import StacksCore.A": (
+                ["StacksCore.A"]
+            ),
+            # The `--` inside the identifier must not blank the rest
+            # of its line (nor hide the re-export after it).
+            "def «a--b» : Nat := 1\npublic import StacksCore.A": (
+                ["StacksCore.A"]
+            ),
+            # A multiline identifier does not hide the re-export
+            # after it, and a real string after it is still blanked.
+            'def «a\nb» : Nat := 1\ndef s := "public import StacksCore.B"\n'
+            "public import StacksCore.A": ["StacksCore.A"],
+            # A real block comment after a guillemet identifier is
+            # still a comment.
+            "def «a/-b» : Nat := 1\n/-\npublic import StacksCore.B\n-/\n"
+            "public import StacksCore.A": ["StacksCore.A"],
+            # Unterminated guillemet (invalid Lean): one-char
+            # fallback keeps the rest of the file scannable.
+            "def «abc\npublic import StacksCore.A": ["StacksCore.A"],
+        }
+        for snippet, expected in samples.items():
+            names = root_import_names_from_text(snippet)
+            self.assertEqual(
+                names, expected,
+                f"root scan miscounted guillemet identifier import: {snippet!r}",
+            )
+            reexports = root_reexport_names_from_text(snippet)
+            self.assertEqual(
+                reexports, expected,
+                f"root scan miscounted guillemet identifier re-export: {snippet!r}",
+            )
+
+    def test_guillemet_quoted_module_names_are_own_and_resolve(self):
+        """A module name spelled with guillemets in a root file names
+        the module it quotes: it is own, it resolves, and (when
+        `public`) it re-exports.
+
+        `import «StacksCore.Foo»`, `import «StacksCore».Foo` and
+        `import StacksCore.«Foo»` are all valid Lean (verified
+        against the pinned `lean` binary). The pre-fix scan captured
+        the raw token `«StacksCore.Foo»`, which `is_own_module`
+        skipped as external, so a dangling guillemet-quoted name in
+        a root passed the resolve leg green and failed only in a
+        build -- and a public guillemet-quoted re-export never
+        matched the tracked module name in the coverage leg. The
+        extracted names are now de-quoted (a module name cannot
+        contain a bare guillemet) before own/resolution/coverage
+        checks."""
+        resolve_samples = {
+            "import «StacksCore.Foo»": ["StacksCore.Foo"],
+            "import «StacksCore».Foo": ["StacksCore.Foo"],
+            "import StacksCore.«Foo»": ["StacksCore.Foo"],
+            "import all «Stacks.DoesNotExist»": ["Stacks.DoesNotExist"],
+            "public import «StacksFrontier.Bar»": ["StacksFrontier.Bar"],
+            "public import\n  «StacksCore.Wrapped»": ["StacksCore.Wrapped"],
+            # A longer external name sharing the prefix, even
+            # quoted, is not own.
+            "import «StacksCoreFoo»": ["StacksCoreFoo"],
+        }
+        for snippet, expected in resolve_samples.items():
+            self.assertEqual(
+                root_import_names_from_text(snippet), expected, snippet
+            )
+        reexport_samples = {
+            "public import «StacksCore.Foo»": ["StacksCore.Foo"],
+            "public import «StacksCore».Foo": ["StacksCore.Foo"],
+            "public import StacksCore.«Foo»": ["StacksCore.Foo"],
+            "public import all «StacksFrontier.Bar»": ["StacksFrontier.Bar"],
+        }
+        for snippet, expected in reexport_samples.items():
+            self.assertEqual(
+                root_reexport_names_from_text(snippet), expected, snippet
+            )
+        for name in ("StacksCore.Foo", "StacksFrontier.Bar"):
+            self.assertTrue(is_own_module(name), name)
+        self.assertFalse(is_own_module("StacksCoreFoo"))
 
     def test_nonpublic_root_imports_are_not_reexport_coverage(self):
         """A plain, meta, or `public meta` root import is not a re-export.

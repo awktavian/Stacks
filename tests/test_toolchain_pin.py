@@ -131,6 +131,23 @@ char literals at all and their quotes were treated as identifier
 primes, leaving trailing quote state for the rest of the file.
 `test_char_literal_hex_and_unicode_escapes_are_blanked` pins the full
 grammar in both blankers (here and in `test_root_module_coverage`).
+
+A quoted identifier `«...»` is one identifier token running to the
+first `»` (guillemets do not nest; `«` starts an identifier wherever
+it appears, verified against the pinned lean binary for `«a"b»`,
+`«a/-b»`, a multiline identifier and `«»`). The blanker had no
+guillemet state, so a `"` inside `«a"b»` paired with the next real
+string opener (counting a string-contained import as real) and a
+`/-` inside `«a/-b»` opened a phantom block comment (hiding a real
+import). `test_guillemet_quoted_identifiers_are_one_token` pins the
+identifier as one verbatim token in both blankers (here and in
+`test_root_module_coverage`). A module name may itself be spelled
+with guillemets -- `«StacksCore.Foo»`, `«StacksCore».Foo` or
+`StacksCore.«Foo»`, all valid Lean naming `StacksCore.Foo` -- and
+the pre-fix line pattern required the root letters right after
+`import`, so such a name was invisible to the scan;
+`test_guillemet_quoted_module_names_are_scanned` pins the
+de-quoted extraction in both scans.
 """
 
 import json
@@ -319,8 +336,15 @@ PINNED_LAKEFILE = {
 OWN_IMPORT_LINE = re.compile(
     r"^[ \t]*(?:(?:public|private)\s+)?(?:meta\s+)?"
     r"import\s+(?:all\s+)?"
-    r"(StacksCore(?:\.\S+)?|StacksFrontier(?:\.\S+)?|Stacks(?:\.\S+)?)"
-    r"(?!\w)",
+    # A module-name component may be a quoted identifier: the
+    # whole name (`«StacksCore.Foo»`), the root (`«StacksCore».Foo`)
+    # or a suffix component (`StacksCore.«Foo»`) -- all valid Lean
+    # naming the de-quoted module. The suffix class therefore
+    # excludes `»` (its quoting closer) rather than all whitespace
+    # only, and `_dequote_module_name` recovers the semantic name.
+    r"(?:«)?"
+    r"((?:StacksCore|StacksFrontier|Stacks)(?:»)?(?:\.[^\s»]+)?)"
+    r"(?:»)?(?!\w)",
     re.MULTILINE,
 )
 # Generous cap: the whole-file scan over ~63k tracked files is measured
@@ -336,7 +360,7 @@ _STRING_RE = re.compile(r'"(?:\\.|[^"\\])*"', re.DOTALL)
 # a single-character `\\.` fallback, so the pattern accepts every valid
 # Lean char literal (e.g. `'\x41'`, `'A'`, `'♥'`).
 _CHAR_RE = re.compile(r"'(?:\\(?:x[0-9a-fA-F]{2}|u[0-9a-fA-F]{4}|.)|[^'\\])'")
-_SPECIAL_RE = re.compile(r'"|/-|--|' + "'")
+_SPECIAL_RE = re.compile(r'"|/-|--|«|' + "'")
 _NESTED_RE = re.compile(r"/-|-/")
 
 
@@ -362,7 +386,9 @@ def _blank_lean_comments_and_strings(text):
     63k files / ~1 GB of Lean source a char loop would dominate the
     suite. A `'` is only treated as a char-literal opener when the
     preceding character is not an identifier character, so an
-    identifier prime (`foo'`) is not mistaken for one.
+    identifier prime (`foo'`) is not mistaken for one. A `«...»`
+    quoted identifier is consumed as one verbatim token (to the
+    first `»`), so specials inside it are identifier content.
     """
     out = []
     i, n = 0, len(text)
@@ -393,6 +419,22 @@ def _blank_lean_comments_and_strings(text):
             else:
                 out.append(_blackout(char.group(0)))
                 i = char.end()
+        elif token == "«":
+            # A quoted identifier `«...»` is one identifier token
+            # running to the first `»` (guillemets do not nest in
+            # the pinned toolchain), so any `"`, `/-`, `--` or `'`
+            # inside it is identifier content, not a
+            # string/comment/char opener. Emit it verbatim, like
+            # any other code. An unterminated `«` (invalid Lean,
+            # so absent from tracked files) falls back to a
+            # one-character advance, like an unterminated string.
+            end = text.find("»", start + 1)
+            if end == -1:
+                out.append("«")
+                i = start + 1
+            else:
+                out.append(text[start:end + 1])
+                i = end + 1
         elif token == "--":
             end = text.find("\n", start)
             if end == -1:
@@ -414,9 +456,26 @@ def _blank_lean_comments_and_strings(text):
     return "".join(out)
 
 
+def _dequote_module_name(name):
+    """Strip guillemet quoting from a module name.
+
+    A module name is a dotted ident; each component may be spelled
+    as a quoted identifier `«...»`, and the whole name may be one
+    quoted identifier. A module name cannot contain a bare
+    guillemet, so removing every `«`/`»` recovers the semantic
+    name (`«StacksCore».Foo` and `StacksCore.«Foo»` both name
+    `StacksCore.Foo`)."""
+    return name.replace("«", "").replace("»", "")
+
+
 def own_import_names_from_text(text):
     """Own-module import names in `text`, comments/strings blanked."""
-    return OWN_IMPORT_LINE.findall(_blank_lean_comments_and_strings(text))
+    return [
+        _dequote_module_name(name)
+        for name in OWN_IMPORT_LINE.findall(
+            _blank_lean_comments_and_strings(text)
+        )
+    ]
 
 
 def _manifest_packages():
@@ -867,6 +926,120 @@ class OwnImportResolutionTest(unittest.TestCase):
             self.assertEqual(
                 names, expected,
                 f"own-import scan miscounted hex/unicode char import: {snippet!r}",
+            )
+
+    def test_guillemet_quoted_identifiers_are_one_token(self):
+        """A quoted identifier `«...»` is one identifier token, not
+        comment/string content, and passes through the blanker
+        verbatim.
+
+        In the pinned toolchain a guillemet identifier lexes as one
+        token running to the first `»` (verified against the pinned
+        `lean` binary: `«a"b»`, `«a/-b»`, `«a--b»`, `«a'b»`, `«a b»`,
+        a multiline `«a\\nb»` and even `«»` all compile; guillemets
+        do not nest, so `«a«b»` is one identifier, and `foo«bar»`
+        lexes as `foo` followed by `«bar»` -- `«` starts an identifier
+        wherever it appears). The pre-fix blanker had no guillemet
+        state, so a `"` inside `«a"b»` opened a string that paired
+        with the next real string opener (counting a string-contained
+        `public import StacksCore.B` as a real own import), and a
+        `/-` inside `«a/-b»` opened a phantom block comment that
+        blanked a real `public import StacksCore.A` on the next line
+        (counting nothing) -- one false positive and one false
+        negative out of the same missing lexer state. The blanker
+        now consumes `«...»` as one identifier token (to the first
+        `»`, inclusive) and emits it verbatim, like any other code;
+        an unterminated `«` (invalid Lean, so absent from tracked
+        files) falls back to a one-character advance, like an
+        unterminated string."""
+        passthrough = (
+            'def «a"b» : Nat := 1\n',
+            'def «a/-b» : Nat := 1\n',
+            'def «a--b» : Nat := 1\n',
+            "def «a'b» : Nat := 1\n",
+            'def «a b» : Nat := 1\n',
+            'def «» : Nat := 1\n',
+            'def «a\nb» : Nat := 1\n',
+            'def «a«b» : Nat := 1\n',
+            'def foo«bar» : Nat := 1\n',
+        )
+        for snippet in passthrough:
+            self.assertEqual(
+                _blank_lean_comments_and_strings(snippet), snippet,
+                f"guillemet identifier not passed through verbatim: {snippet!r}",
+            )
+        samples = {
+            # The `"` inside the identifier must not pair with the
+            # next real string opener, so the string-contained
+            # import B stays inside the string and is not counted.
+            'def «a"b» : Nat := 1\ndef s := "\npublic import StacksCore.B\n"\n'
+            "public import StacksCore.A": ["StacksCore.A"],
+            # The `/-` inside the identifier must not open a block
+            # comment, so the real import after it still counts.
+            "def «a/-b» : Nat := 1\npublic import StacksCore.A": (
+                ["StacksCore.A"]
+            ),
+            # The `--` inside the identifier must not blank the rest
+            # of its line (nor hide the import after it).
+            "def «a--b» : Nat := 1\npublic import StacksCore.A": (
+                ["StacksCore.A"]
+            ),
+            # A multiline identifier does not hide the import after
+            # it, and a real string after it is still blanked.
+            'def «a\nb» : Nat := 1\ndef s := "public import StacksCore.B"\n'
+            "public import StacksCore.A": ["StacksCore.A"],
+            # A real block comment after a guillemet identifier is
+            # still a comment.
+            "def «a/-b» : Nat := 1\n/-\npublic import StacksCore.B\n-/\n"
+            "public import StacksCore.A": ["StacksCore.A"],
+            # Unterminated guillemet (invalid Lean): one-char
+            # fallback keeps the rest of the file scannable.
+            "def «abc\npublic import StacksCore.A": ["StacksCore.A"],
+        }
+        for snippet, expected in samples.items():
+            names = own_import_names_from_text(snippet)
+            self.assertEqual(
+                names, expected,
+                f"own-import scan miscounted guillemet identifier import: {snippet!r}",
+            )
+
+    def test_guillemet_quoted_module_names_are_scanned(self):
+        """A module name spelled with guillemets is still an own
+        import of the module it names.
+
+        `import «StacksCore.Foo»`, `import «StacksCore».Foo` and
+        `import StacksCore.«Foo»` are all valid Lean naming the
+        module `StacksCore.Foo` (verified against the pinned `lean`
+        binary: each reports `unknown module prefix 'StacksCore.
+        Foo'` / `'StacksCore'`, not a parse error). The pre-fix
+        line pattern required the root letters immediately after
+        `import`, so every one of these was invisible to the scan
+        -- a dangling `import «StacksCore.DoesNotExist»` passed
+        green and failed only in a full build, the same
+        invisibility class as the `import all`, wrapped and bare-
+        `Stacks` forms above. The pattern now accepts an optional
+        quoting `«` before the root and a quoting `»` after the
+        suffix, and the extracted name is de-quoted (a module name
+        cannot contain a bare guillemet, so stripping them recovers
+        the semantic name)."""
+        samples = {
+            "import «StacksCore.Foo»": ["StacksCore.Foo"],
+            "import «StacksCore».Foo": ["StacksCore.Foo"],
+            "import StacksCore.«Foo»": ["StacksCore.Foo"],
+            "public import «StacksFrontier.Bar»": ["StacksFrontier.Bar"],
+            "import all «Stacks.DoesNotExist»": ["Stacks.DoesNotExist"],
+            "public import all «StacksFrontier.Bar»": ["StacksFrontier.Bar"],
+            "import\n  «StacksCore.Wrapped»": ["StacksCore.Wrapped"],
+            # A longer external name sharing the prefix, even
+            # quoted, is not an own module.
+            "import «StacksCoreFoo»": [],
+            "import «Mathlib.AlgebraicGeometry.Noetherian»": [],
+        }
+        for snippet, expected in samples.items():
+            names = own_import_names_from_text(snippet)
+            self.assertEqual(
+                names, expected,
+                f"own-import scan miscounted guillemet module name: {snippet!r}",
             )
 
     def test_bare_stacks_own_imports_are_scanned(self):
