@@ -127,6 +127,40 @@ Reporting stays H15's decision -- the scan still NAMES
 (red, never invisible) -- and only the resolve/validity verdict moves,
 as in H18 and H19.
 
+STACKS-H21 closes the fourth sibling the H20 walk explicitly left
+open: the SAME-LINE RESTART residue. ``import A import B`` is TWO
+valid commands (probed on the pinned v4.35.0 binary: ``import Init
+import Init.Prelude`` rc=0, the chained ``import Init import
+Init.Prelude import Init.Data.AC`` rc=0, and the wrapped ``import
+Init import`` + newline + ``Init.Prelude`` rc=0), but every pattern
+above is line-anchored, so a dangling or junk-bearing OWN name on the
+restarted command was invisible to both scans -- measured pre-fix:
+``import_name_entries_from_text('import StacksCore import
+Stacks.Nope') == [('StacksCore', True)]``, while the same file fails
+every build the moment B dangles (probed ``import Init import
+Init.Nope`` rc=1). The cure widens the ENTRIES surface only:
+``import_name_entries_from_blanked`` now chains from the restart token
+`_command_shape_scan` already recognises, parsing each following
+command with `_RESTART_RE` (the same keyword-and-name grammar,
+unanchored; a bare ``import`` token stays the only restart the walk
+allows -- ``import Init public import Init.Prelude`` probes rc=1
+"cannot use `public import` without `module`") so EVERY command's
+name enters with its own `never_resolves_as_spelled` flag and its own
+trailing-shape verdict. Malformed restarts name nothing and are not
+fabricated into entries: a bare keyword in the name slot probes rc=1
+("unexpected token 'public'; expected identifier", likewise for
+``import``/``private``/``module``), and the chain bails there without
+consuming the position, so a line-started command after a wrapped
+broken restart keeps its line-head reading. The default path (no
+``original``) keeps the pinned pre-H20 behaviour verbatim -- the
+restart position comes from the shape walk, so no walk, no chain. The
+names surfaces (`import_names_from_blanked`,
+`import_name_sources_from_blanked`) and every coverage decision stay
+line-anchored -- H15's reporting, and H18/H19/H20's rule that only the
+resolve verdict moves. Both suites' H17 agreement corpus carries the
+restart spellings; the two scans now agree on them by BOTH flagging,
+not by both keeping the second name invisible.
+
 The blanker (comments, strings, chars, guillemet token-gluing) is
 shared too -- both suites carried byte-identical copies since H15,
 and the toolchain side's old claim that the root stripper "keeps
@@ -527,6 +561,65 @@ def name_contains_junk(name):
     return False
 
 
+def _command_shape_scan(text, end):
+    """``(holds_junk, restart_at)`` for the text following a captured
+    import name -- the walker behind `command_shape_holds_junk`, split
+    out for STACKS-H21 because the entries loop needs the restart
+    POSITION, not just the clean/junk verdict. The walk is structurally
+    H20's loop with two changes only: the return shape (a clean
+    end-of-line/EOF after skipping spaces and comments returns
+    ``(False, None)``, a token-boundary bare ``import`` restart returns
+    ``(False, <index of the token>)``, every junk stop returns
+    ``(True, None)``, and the junk-ness fed to the resolve verdict is
+    unchanged), and the explicit EOF arm on the restart boundary
+    documented below.
+    """
+    i, n = end, len(text)
+    while i < n:
+        ch = text[i]
+        if ch == "\n":
+            return False, None
+        if ch.isspace():
+            i += 1
+            continue
+        if text.startswith("--", i):
+            j = text.find("\n", i)
+            if j == -1:
+                return False, None
+            i = j
+            continue
+        if text.startswith("/-", i):
+            depth = 1
+            j = i + 2
+            while depth > 0:
+                k = _NESTED_RE.search(text, j)
+                if k is None:
+                    return True, None
+                depth += 1 if k.group(0) == "/-" else -1
+                j = k.end()
+            i = j
+            continue
+        if text.startswith("import", i):
+            nxt = text[i + 6] if i + 6 < n else ""
+            # `nxt == ""` (EOF right after the keyword) is a token
+            # boundary exactly as a newline is -- the pinned binary
+            # fails `import Init import` and `import Init import\n`
+            # identically ("unexpected end of input; expected
+            # identifier"), so the FIRST command terminates cleanly
+            # either way. The bare `in "_'"` test alone would say
+            # otherwise by accident: `"" in "_'"` is True for the
+            # empty string (substring semantics), which H20 never
+            # exercised because its loop only reported a bool -- H21
+            # consumes the restart position, so the EOF case needs the
+            # explicit arm.
+            if nxt == "" or not (
+                nxt.isalnum() or nxt in "_'" or ord(nxt) >= 128
+            ):
+                return False, i
+        return True, None
+    return False, None
+
+
 def command_shape_holds_junk(text, end):
     """Whether the ORIGINAL text after a captured import name breaks
     the command shape the pinned parser allows.
@@ -563,40 +656,17 @@ def command_shape_holds_junk(text, end):
     file does not compile. Any other character before the line ends is
     junk: this name's own-line command shape cannot hold, so the entry
     is flagged unresolvable even though its de-quoted name is clean.
-    A second name on the restarted command is out of scope here -- the
-    patterns are line-anchored and that is the pre-existing line-anchor
-    residue, not this class."""
-    i, n = end, len(text)
-    while i < n:
-        ch = text[i]
-        if ch == "\n":
-            return False
-        if ch.isspace():
-            i += 1
-            continue
-        if text.startswith("--", i):
-            j = text.find("\n", i)
-            if j == -1:
-                return False
-            i = j
-            continue
-        if text.startswith("/-", i):
-            depth = 1
-            j = i + 2
-            while depth > 0:
-                k = _NESTED_RE.search(text, j)
-                if k is None:
-                    return True
-                depth += 1 if k.group(0) == "/-" else -1
-                j = k.end()
-            i = j
-            continue
-        if text.startswith("import", i):
-            nxt = text[i + 6] if i + 6 < n else ""
-            if not (nxt.isalnum() or nxt in "_'" or ord(nxt) >= 128):
-                return False
-        return True
-    return False
+    A second name on the restarted command WAS out of scope here
+    through H20 -- the patterns were line-anchored and that was the
+    pre-existing line-anchor residue. STACKS-H21 closed that residue
+    WITHOUT changing this predicate: `_command_shape_scan` reports the
+    restart token this walk already allows, and
+    `import_name_entries_from_blanked` chains the line remainder from
+    there, so the restarted command's name enters the entries surface
+    with its own shape verdict (its own trailing junk flags IT, not
+    the first name -- which stays clean at its end, exactly as this
+    walk has always returned)."""
+    return _command_shape_scan(text, end)[0]
 
 
 def never_resolves_as_spelled(name, source):
@@ -621,6 +691,67 @@ def never_resolves_as_spelled(name, source):
     )
 
 
+# STACKS-H21: the SAME keyword-and-name grammar, UNANCHORED, for the
+# command that follows a shape-allowed same-line `import` restart
+# (`import A import B` -- probed rc=0 against the pinned v4.35.0
+# binary: `import Init import Init.Prelude`; the restarted command is
+# real, and H20's shape walk already recognises its opening token).
+# No `^[ \t]*` and no visibility prefix: the restart the shape walk
+# allows is the bare `import` token (`import A public import B` probes
+# rc=1 "cannot use `public import` without `module`", so a `public`
+# stop stays H20's junk and never reaches this pattern). The keyword's
+# own token-boundary lookahead and the `\s*` into the name are kept
+# verbatim so a wrapped restart name is captured exactly like a
+# wrapped line-head name (`import Init import` + newline +
+# `Init.Prelude` probes rc=0).
+_RESTART_RE = re.compile(
+    rf"import{_KW_END}\s*(?:all{_KW_END}\s*)?({MODULE_SOURCE})"
+)
+
+# A restart whose name slot holds one of these as its first PLAIN
+# component names no module: the parser reports "unexpected token
+# 'public'; expected identifier" for each (probed `import Init import
+# public/module/private Init.Prelude` rc=1; `import` itself as a name
+# token, probed by `import Init import` + newline + `import
+# Init.Prelude` rc=1). The chain then adds nothing -- a quoted `«import»`
+# first component is an identifier token, not the keyword, so only a
+# BARE keyword component bails.
+_RESTART_KEYWORD_COMPONENTS = frozenset(
+    ("import", "public", "private", "meta", "module", "all")
+)
+
+
+def _restart_names_keyword(source):
+    """Whether a restart capture begins with a bare keyword component
+    (see `_RESTART_KEYWORD_COMPONENTS`) -- the malformed-restart bail."""
+    if source.startswith("«"):
+        return False
+    return source.split(".", 1)[0] in _RESTART_KEYWORD_COMPONENTS
+
+
+def _append_import_entry(entries, source, end, original):
+    """Append ``(name, resolvable)`` for one captured import command and
+    return the index of a shape-allowed same-line ``import`` restart
+    following it, or None.
+
+    Shared by the line-anchored match and every STACKS-H21 restart in
+    the chain: the name-level flags are `never_resolves_as_spelled`
+    (H18/H19/H20), and when ``original`` is given the command-shape leg
+    runs at THIS command's end -- a clean name followed by junk here
+    flags this entry, and a clean bare-``import`` restart hands back
+    its token position, which is where the chain continues."""
+    name = dequote_module_name(source)
+    resolvable = not never_resolves_as_spelled(name, source)
+    restart = None
+    if original is not None:
+        junk, restart = _command_shape_scan(original, end)
+        if junk:
+            resolvable = False
+            restart = None
+    entries.append((name, resolvable))
+    return restart
+
+
 def import_name_entries_from_blanked(blanked, public_only=False, original=None):
     """``(name, resolvable)`` pairs for already-blanked text.
 
@@ -637,18 +768,56 @@ def import_name_entries_from_blanked(blanked, public_only=False, original=None):
     the pre-H20 one; callers holding the source should pass it, and
     the guard is that the blanker preserves offsets
     (``len(original) == len(blanked)``), which both suites' wrappers
-    satisfy by construction. This is the resolve-side surface of
-    STACKS-H18/H19/H20; the name surface is unchanged."""
+    satisfy by construction. STACKS-H21 widens the same surface along
+    the restart the shape leg already allows: after a match whose walk
+    ended at a bare ``import`` token, the line remainder is scanned
+    with `_RESTART_RE` and EVERY restarted command's name enters the
+    entries list with its own name-level and shape verdicts (chained --
+    `import A import B import C` yields A, B and C; probed rc=0), so a
+    dangling or junk-bearing OWN name on a restarted command can no
+    longer hide in the line-anchor residue (`import StacksCore import
+    Stacks.Nope` previously yielded only ``[('StacksCore', True)]``).
+    A malformed restart -- keyword in the name slot, dangling, or no
+    matchable name -- ends the chain WITHOUT fabricating an entry and
+    without consuming the scan position, so a line-started command
+    after a wrapped broken restart keeps its line-head reading. The
+    chain only runs when ``original`` is given (the restart position
+    comes from the shape walk), so the default path stays exactly the
+    pre-H20 behaviour. Reporting is H15's decision, untouched: the
+    names surfaces (`import_names_from_blanked`,
+    `import_name_sources_from_blanked`) stay line-anchored, and only
+    the resolve-side entries widened -- the H18/H19/H20 direction.
+    ``public_only`` coverage entries do not chain: a bare (non-``public``)
+    restart is not a re-export, and the coverage surfaces read the
+    names API anyway."""
     pattern = PUBLIC_IMPORT_RE if public_only else IMPORT_RE
     check_shape = original is not None and len(original) == len(blanked)
     entries = []
-    for match in pattern.finditer(blanked):
-        source = match.group(1)
-        name = dequote_module_name(source)
-        resolvable = not never_resolves_as_spelled(name, source)
-        if resolvable and check_shape:
-            resolvable = not command_shape_holds_junk(original, match.end())
-        entries.append((name, resolvable))
+    pos = 0
+    while True:
+        match = pattern.search(blanked, pos)
+        if match is None:
+            break
+        pos = match.end()
+        restart = _append_import_entry(
+            entries, match.group(1), pos, original if check_shape else None
+        )
+        if public_only:
+            continue
+        while restart is not None:
+            restart_match = _RESTART_RE.match(blanked, restart)
+            if (
+                restart_match is None
+                or _restart_names_keyword(restart_match.group(1))
+            ):
+                break
+            restart = _append_import_entry(
+                entries,
+                restart_match.group(1),
+                restart_match.end(),
+                original,
+            )
+            pos = max(pos, restart_match.end())
     return entries
 
 

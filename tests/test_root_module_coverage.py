@@ -816,7 +816,12 @@ class RootCoverageTest(unittest.TestCase):
             "import StacksCore /- note -/": [("StacksCore", True)],
             "import StacksCore--glued": [("StacksCore", True)],
             "import StacksCore /-- doc -/": [("StacksCore", True)],
-            "import StacksCore import StacksFrontier": [("StacksCore", True)],
+            "import StacksCore import StacksFrontier": [
+                # STACKS-H21: the restart IS a second command (probed
+                # rc=0), so its name now enters the entries surface
+                # too -- see `test_same_line_import_restart_names`.
+                ("StacksCore", True), ("StacksFrontier", True)
+            ],
             "import\n  StacksCore": [("StacksCore", True)],
             # unchanged spellings across the earlier classes
             "import StacksCore.Foo": [("StacksCore.Foo", True)],
@@ -902,6 +907,143 @@ class RootCoverageTest(unittest.TestCase):
             unresolved('public import StacksCore"x"'), ["StacksCore"],
             "a root whose only re-export of StacksCore is a rejected "
             "line passed the resolve leg",
+        )
+
+    def test_same_line_import_restart_names(self):
+        """``import A import B`` is TWO import commands; B's name and
+        verdict enter the entries surface (STACKS-H21, the fourth
+        sibling of H18's dotted, H19's space-glued and H20's junk
+        classes, closing the line-anchor residue H20 documented).
+
+        Ground truth, probed against the pinned v4.35.0 binary on this
+        seat (same instrument as H18/H19/H20, no builds): `import Init
+        import Init.Prelude` rc=0 and the chained `import Init import
+        Init.Prelude import Init.Data.AC` rc=0 -- the restarted command
+        is a REAL import; `import Init import Init.Nope` rc=1 -- its
+        dangling name fails the build; `import Init import` + newline +
+        `Init.Prelude` rc=0 -- the restart's name wraps like a line-head
+        name; `import Init import Init.Prelude;x` rc=1 -- junk after the
+        restarted name is H20's shape class on the second command.
+        Pre-H21 both scans were line-anchored and saw only A --
+        measured: `import_name_entries_from_text('import StacksCore
+        import Stacks.Nope') == [('StacksCore', True)]` -- so a root
+        whose restarted name dangles or carries junk passed here green
+        and failed only in a build.
+
+        The cure lives in the shared helper: when H20's shape walk ends
+        cleanly at a token-boundary bare `import` restart (the only
+        restart the walk recognises -- `import Init public import
+        Init.Prelude` probes rc=1 "cannot use `public import` without
+        `module`" and stays H20's flagged junk), the entries loop
+        rescans from that token with the same keyword-and-name grammar
+        unanchored, so EVERY command's name enters the list, flagged
+        exactly as an anchored name is (the restart's own trailing shape
+        and its name-level class both apply, and restarts chain). A
+        restart whose name slot holds a bare keyword token names nothing
+        (probed `import Init import\npublic Init.Prelude` rc=1
+        "unexpected token 'public'; expected identifier" for each of
+        `import`/`public`/`private`/`module`) -- the chain then adds no
+        entry and consumes nothing, so a line-started command after the
+        broken restart keeps its pre-H21 anchored visibility. Reporting
+        is H15's decision untouched: the names surface stays
+        line-anchored, and only the resolve surface widened -- exactly
+        the H18/H19/H20 direction (red, never invisible)."""
+        samples = {
+            # the measured leak: a dangling OWN name on the restarted
+            # command is now visible-and-red
+            "import StacksCore import Stacks.Nope": [
+                ("StacksCore", True), ("Stacks.Nope", True)
+            ],
+            "import StacksCore import StacksFrontier": [
+                ("StacksCore", True), ("StacksFrontier", True)
+            ],
+            # the restarted command carries its own verdicts, all three
+            # pre-H21 classes plus the shape class at its own end
+            "import StacksCore import StacksCore,Foo": [
+                ("StacksCore", True), ("StacksCore,Foo", False)
+            ],
+            "import StacksCore import «StacksCore.Foo»": [
+                ("StacksCore", True), ("StacksCore.Foo", False)
+            ],
+            "import StacksCore import «Stacks Core».Foo": [
+                ("StacksCore", True), ("Stacks Core.Foo", False)
+            ],
+            'import StacksCore import StacksFrontier"x"': [
+                ("StacksCore", True), ("StacksFrontier", False)
+            ],
+            # restarts chain, `all` and comment-interposed restarts
+            # parse, and a wrapped restart name is captured
+            "import StacksCore import StacksFrontier import Stacks.Nope": [
+                ("StacksCore", True), ("StacksFrontier", True),
+                ("Stacks.Nope", True),
+            ],
+            "import StacksCore import all Stacks.Nope": [
+                ("StacksCore", True), ("Stacks.Nope", True)
+            ],
+            "import StacksCore /- note -/ import Stacks.Nope": [
+                ("StacksCore", True), ("Stacks.Nope", True)
+            ],
+            "import StacksCore import\nStacks.Nope": [
+                ("StacksCore", True), ("Stacks.Nope", True)
+            ],
+            # a name-level flag on the first command does not stop the
+            # chain (the line is red for both names, not one)
+            "import StacksCore,Foo import Stacks.Nope": [
+                ("StacksCore,Foo", False), ("Stacks.Nope", True)
+            ],
+            # the broken-restart bails: a keyword token in the name slot
+            # names nothing (probed rc=1) and no entry is fabricated; a
+            # dangling restart keyword names nothing either; and a
+            # `--` comment swallows the line, so its "restart" is
+            # comment text the parser never sees
+            "import StacksCore import import Stacks.Nope": [
+                ("StacksCore", True)
+            ],
+            "import StacksCore import": [("StacksCore", True)],
+            "import StacksCore -- note import Stacks.Nope": [
+                ("StacksCore", True)
+            ],
+        }
+        for snippet, expected in samples.items():
+            entries = root_import_entries_from_text(snippet)
+            self.assertEqual(
+                entries, expected,
+                f"root scan mishandled a same-line import restart: {snippet!r}",
+            )
+        # reporting is H15's decision, untouched: the names surface
+        # stays line-anchored (the agreement leg pins the corpus on it)
+        self.assertEqual(
+            root_import_names_from_text("import StacksCore import Stacks.Nope"),
+            ["StacksCore"],
+        )
+        # H20's shape predicate itself is unchanged -- a bare-import
+        # restart is still the allowed termination (this leg moved the
+        # entries loop, not the walk)
+        self.assertFalse(
+            _lmn.command_shape_holds_junk(
+                "import StacksCore import Stacks.Nope", 17
+            )
+        )
+        # Resolve simulation over the real tracked set, in the shape the
+        # H18/H19/H20 legs use: a restarted command's plain spelling of
+        # an EXISTING module stays clean, its dangling own name is
+        # caught -- pre-H21 it was invisible here, not merely green.
+        dotted = sorted(m for m in self.modules if "." in m)
+        self.assertTrue(dotted, "no dotted tracked module to probe")
+        name = dotted[0]
+
+        def unresolved(snippet):
+            return [
+                n
+                for n, resolvable in root_import_entries_from_text(snippet)
+                if is_own_module(n) and (not resolvable or n not in self.modules)
+            ]
+
+        self.assertEqual(unresolved(f"import StacksCore import {name}"), [])
+        self.assertEqual(
+            unresolved("import StacksCore import Stacks.Nope"), ["Stacks.Nope"],
+            "the restarted command's dangling own name stayed invisible "
+            "to the root resolve simulation",
         )
 
     def test_multiline_guillemet_identifiers_are_not_coverage(self):
