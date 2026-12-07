@@ -507,6 +507,59 @@ def own_import_entries_from_text(text):
     ]
 
 
+# STACKS-H20 (perf memo, per STACKS-H19's RESULT recommendation): the
+# whole-tree resolve leg and the three resolution legs used to each
+# run their own `git ls-tree -r -z HEAD` and re-parse its 63k entries
+# -- measured at this pin, 42 legs in 112.9s dominated by the git
+# work. One scan per HEAD sha, keyed on `git rev-parse HEAD` (already
+# the value every leg reads: all four read `HEAD` in the same
+# interpreter run, so the key pins the memo to exactly the commit the
+# legs simulate against); the correctness legs stay byte-identical,
+# only the git work is shared.
+_HEAD_SCAN = {}
+
+
+def _head_blob_scan():
+    """`{"modules": set, "blobs": [(sha, path), ...]}` from ONE
+    `git ls-tree -r -z HEAD`, memoized per HEAD sha.
+
+    Entries are `<mode> blob <sha>\\t<path>`; keep the `.lean` blobs
+    (`git ls-tree` takes no `*.lean` pathspec that matches nested
+    paths, so filter here). `modules` is the same set
+    `tracked_modules_from_head` has always returned — every `.lean`
+    blob path minus its extension, plus the three root modules — and
+    `blobs` is exactly the list `test_all_own_imports_resolve` builds
+    for its `git cat-file --batch` pass. Consumed by both (and the
+    H18/H19/H20 resolve-simulation legs through the helper below), so
+    the class reads the tree once."""
+    rev = subprocess.run(
+        ["git", "-C", str(ROOT), "rev-parse", "HEAD"],
+        capture_output=True, text=True, check=True, timeout=SCAN_TIMEOUT_S,
+    ).stdout.strip()
+    scan = _HEAD_SCAN.get(rev)
+    if scan is not None:
+        return scan
+    listing = subprocess.run(
+        ["git", "-C", str(ROOT), "ls-tree", "-r", "-z", "HEAD"],
+        capture_output=True, text=True, check=True,
+        timeout=SCAN_TIMEOUT_S,
+    ).stdout
+    blobs = []
+    modules = set()
+    for entry in listing.split("\0"):
+        if not entry:
+            continue
+        meta, _, path = entry.partition("\t")
+        if not path.endswith(".lean"):
+            continue
+        blobs.append((meta.split()[-1], path))
+        modules.add(path[:-5].replace("/", "."))
+    modules.update(("Stacks", "StacksCore", "StacksFrontier"))
+    scan = {"modules": modules, "blobs": blobs}
+    _HEAD_SCAN[rev] = scan
+    return scan
+
+
 def tracked_modules_from_head():
     """The set of module names this repo's HEAD tracks (every `.lean`
     blob path minus its extension, plus the three root modules).
@@ -515,21 +568,10 @@ def tracked_modules_from_head():
     (STACKS-H18's dotted-component leg, STACKS-H19's space-glued leg
     and STACKS-H20's command-shape leg) so all three simulate
     resolution against exactly the set
-    `test_all_own_imports_resolve` builds over the whole tree."""
-    listing = subprocess.run(
-        ["git", "-C", str(ROOT), "ls-tree", "-r", "-z", "HEAD"],
-        capture_output=True, text=True, check=True,
-        timeout=SCAN_TIMEOUT_S,
-    ).stdout
-    modules = set()
-    for entry in listing.split("\0"):
-        if not entry:
-            continue
-        path = entry.partition("\t")[2]
-        if path.endswith(".lean"):
-            modules.add(path[:-5].replace("/", "."))
-    modules.update(("Stacks", "StacksCore", "StacksFrontier"))
-    return modules
+    `test_all_own_imports_resolve` builds over the whole tree — and,
+    since STACKS-H20's memo, against literally the same object the
+    whole-tree leg got from the one shared `ls-tree` pass."""
+    return _head_blob_scan()["modules"]
 
 
 def _manifest_packages():
@@ -756,25 +798,17 @@ class OwnImportResolutionTest(unittest.TestCase):
         neither: its fragments carry no comment/string context, so
         stripping them was unsound, and its anchored pattern missed
         comment-between-token forms entirely."""
-        listing = subprocess.run(
-            ["git", "-C", str(ROOT), "ls-tree", "-r", "-z", "HEAD"],
-            capture_output=True, text=True, check=True,
-            timeout=SCAN_TIMEOUT_S,
-        ).stdout
-        # Entries are `<mode> blob <sha>\t<path>`; keep the `.lean`
-        # blobs. (`git ls-tree` takes no `*.lean` pathspec that
-        # matches nested paths, so filter here.)
-        blobs = []
-        modules = set()
-        for entry in listing.split("\0"):
-            if not entry:
-                continue
-            meta, _, path = entry.partition("\t")
-            if not path.endswith(".lean"):
-                continue
-            blobs.append((meta.split()[-1], path))
-            modules.add(path[:-5].replace("/", "."))
-        modules.update(("Stacks", "StacksCore", "StacksFrontier"))
+        # STACKS-H20 memo (per STACKS-H19's recommendation): one
+        # shared `git ls-tree -r -z HEAD` per HEAD sha yields both the
+        # blob list this leg pipes into `git cat-file --batch` and the
+        # module set it resolves against -- same parse, same `.lean`
+        # filter, same three root modules added (see `_head_blob_scan`);
+        # the resolve legs consume the same object via
+        # `tracked_modules_from_head`. Only the git work is shared, the
+        # correctness behaviour is byte-identical.
+        scan = _head_blob_scan()
+        blobs = scan["blobs"]
+        modules = scan["modules"]
         unresolved = set()
         triple_quote_files = []
         proc = subprocess.Popen(
