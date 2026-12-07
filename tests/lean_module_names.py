@@ -161,6 +161,37 @@ resolve verdict moves. Both suites' H17 agreement corpus carries the
 restart spellings; the two scans now agree on them by BOTH flagging,
 not by both keeping the second name invisible.
 
+STACKS-H22 closes the coverage side of that residue, the class H21's
+chain key deliberately left standing: behind the bare `module` header
+every root carries, `import A public import B` is TWO commands and
+the second is a REAL public re-export (probed on the pinned v4.35.0
+binary: with the header `import Init public import Init.Prelude` rc=0;
+without it rc=1 "cannot use `public import` without `module`" -- which
+is why H21 fenced its chain to the bare `import` token and why the
+header-blind shape predicate keeps flagging the FIRST name junk
+there; both fences stand). `test_every_tracked_tier_module_is_reexported`
+and `test_no_duplicate_reexports` membership-checked the line-anchored
+PUBLIC pattern, so a module whose ONLY re-export sat on such a restart
+scored zero coverage while every build propagated it, and a doubled
+one escaped the duplicate leg. The cure gives the PUBLIC pattern its
+own chain: `import_public_reexports_from_blanked` walks a line
+remainder from any line-head import command under a `module` gate
+(the header must START a line before the head command), counting
+`public import` restarts and traversing bare/meta/`public meta`
+restarts without counting them (probed rc=0: the `public -> public`
+chain, `meta` interposed before a public restart, a wrapped restart
+name; rc=1 so never an arm: a `private` restart after a name, a
+glued keyword token); the first restart token must begin on the same
+physical line, and a keyword name-slot bails without consuming --
+H21's malformed-restart rule, applied to coverage. Reporting stays
+H15's decision: the names API and every entries decision are
+untouched, and the coverage-vs-names surfaces now knowingly differ
+on this one synthetic spelling -- the toolchain suite's whole-tree
+`test_reexport_surfaces_agree_on_tracked_tree` pins the divergence
+inert on tracked content (0 lines carrying two import tokens over
+all 62,977 HEAD blobs at this pin, measured by this lane in one
+`git cat-file --batch` pass).
+
 The blanker (comments, strings, chars, guillemet token-gluing) is
 shared too -- both suites carried byte-identical copies since H15,
 and the toolchain side's old claim that the root stripper "keeps
@@ -729,6 +760,61 @@ def _restart_names_keyword(source):
     return source.split(".", 1)[0] in _RESTART_KEYWORD_COMPONENTS
 
 
+# STACKS-H22 -- the COVERAGE chain, the PUBLIC pattern's own restart
+# walk. The pinned header parser gates `public import` on a `module`
+# system command: `import Init public import Init.Prelude` probes
+# rc=1 "cannot use `public import` without `module`", while the same
+# text with `module` on the first line probes rc=0 -- the restarted
+# public command is then a REAL re-export (this repo's three roots
+# all carry that header). H21 fenced its restart chain to the bare
+# `import` token the header-blind shape walk allows; that fence
+# stands on the resolve surfaces, and coverage -- which only ever
+# reads header-carrying roots -- gets its own walk here.
+#
+# The gate below is a `module` keyword starting a line BEFORE the
+# head command's start (probed `import Init` + newline + `module`:
+# rc=1 -- order decides, so `match.start()` is compared, not mere
+# existence; `module` inside a comment or string cannot fire the
+# search because the caller passes BLANKED text, where those regions
+# are spaces).
+_MODULE_HEAD_RE = re.compile(r"^[ \t]*module(?=[«\s]|$)", re.MULTILINE)
+# One import command at a line head, ANY visibility, with the
+# visibility and `meta` slots captured so the caller can tell a
+# re-export (bare `public import`, no `meta`) from a command that
+# merely starts the traversal (plain/private/meta/`public meta`).
+# Mirrors `_KEYWORDS` + `PUBLIC_IMPORT_RE`'s whitespace choices
+# exactly: `\s+` between modifier tokens (a wrapped `public` +
+# newline + `import` is the same command -- probed rc=0), `\s*` into
+# the name, the `all` arm kept verbatim (the anchored head model has
+# always counted `public import all` as coverage; the binary rejects
+# it in either position -- adjacent invalidity class, 0 occurrences
+# at this pin, recorded rather than silently moved).
+_COVERAGE_HEAD_RE = re.compile(
+    r"^[ \t]*"
+    r"(?:(public|private)\s+)?"
+    r"(meta\s+)?"
+    rf"import{_KW_END}\s*"
+    rf"(?:all{_KW_END}\s*)?"
+    "(" + MODULE_SOURCE + ")",
+    re.MULTILINE,
+)
+# Same-line restarts recognised by the coverage walk. A restart's
+# FIRST token must begin on the same physical line as the previous
+# command's name (the walk stops at any newline before it -- a new
+# line-head command is read by the outer loop, never chained twice),
+# but the restart's own name may wrap (`public import` + newline +
+# name and `public` + newline + `import` + name both probe rc=0),
+# which is what the `\s+`/`\s*` give.
+_PUBLIC_RESTART_RE = re.compile(
+    rf"public{_KW_END}\s+import{_KW_END}\s*"
+    rf"(?:all{_KW_END}\s*)?({MODULE_SOURCE})"
+)
+_META_RESTART_RE = re.compile(
+    rf"(?:public{_KW_END}\s+)?meta{_KW_END}\s+import{_KW_END}\s*"
+    rf"(?:all{_KW_END}\s*)?({MODULE_SOURCE})"
+)
+
+
 def _append_import_entry(entries, source, end, original):
     """Append ``(name, resolvable)`` for one captured import command and
     return the index of a shape-allowed same-line ``import`` restart
@@ -788,8 +874,10 @@ def import_name_entries_from_blanked(blanked, public_only=False, original=None):
     `import_name_sources_from_blanked`) stay line-anchored, and only
     the resolve-side entries widened -- the H18/H19/H20 direction.
     ``public_only`` coverage entries do not chain: a bare (non-``public``)
-    restart is not a re-export, and the coverage surfaces read the
-    names API anyway."""
+    restart is not a re-export. STACKS-H22 moved the coverage surfaces
+    off the names API onto `import_public_reexports_from_blanked`, but
+    this decision stands as pinned by H21's legs: ``public_only``
+    entries never chain, on any surface."""
     pattern = PUBLIC_IMPORT_RE if public_only else IMPORT_RE
     check_shape = original is not None and len(original) == len(blanked)
     entries = []
@@ -831,6 +919,158 @@ def import_name_entries_from_text(text, public_only=False):
         blank_lean_comments_and_strings(text),
         public_only=public_only,
         original=text,
+    )
+
+
+def _coverage_walk(blanked, i, names):
+    """Follow the same-line restart chain from index ``i`` (the end of
+    a line-head import command's name in BLANKED text), appending every
+    re-exported name to ``names``, and return the final consumed index.
+
+    The arms are exactly the restarts the pinned parser accepts behind
+    a `module` header (probed rc=0: ``import Init public import
+    Init.Prelude``, ``public -> public`` chained, ``import Init meta
+    import Init.Prelude`` -- and through a meta restart onward to a
+    public one -- ``import Init public meta import Init.Prelude``;
+    probed rc=1 so NOT an arm: a ``private`` restart after a name, a
+    second bare word, a glued ``publicimport``/``metax``/``imported``
+    token -- those fall through to the stop, as does a guillemet:
+    ``«`` can only be the start of an identifier or a quoted name,
+    never a command keyword, so a multiline glued identifier (H16's
+    NUL) cannot be entered and its import-looking content stays
+    invisible to coverage). A counted or traversed restart whose name
+    slot holds a bare keyword bails WITHOUT consuming the position --
+    the malformed-restart rule H21 pinned for the entries chain: the
+    outer loop then re-reads the remainder from the stop point, so a
+    line-started command after a broken wrapped restart keeps its
+    line-head reading and no name is fabricated.
+
+    Returning the consumed index is what keeps the outer loop honest:
+    ``pos = max(head_end, walk_end)`` cannot re-anchor a name the walk
+    already counted (the walk only ever counts restarts, which never
+    start a physical line), and it cannot skip a line-head command
+    either -- the walk stops at the first newline that is not inside a
+    consumed restart command, and a wrapped restart's name is never
+    itself a line-head ``import`` command."""
+    n = len(blanked)
+    while True:
+        while i < n:
+            ch = blanked[i]
+            if ch == "\n":
+                return i
+            if not ch.isspace():
+                break
+            i += 1
+        else:
+            return i
+        if blanked.startswith("public", i):
+            match = _PUBLIC_RESTART_RE.match(blanked, i)
+            if match is not None and not _restart_names_keyword(
+                match.group(1)
+            ):
+                names.append(dequote_module_name(match.group(1)))
+                i = match.end()
+                continue
+            match = _META_RESTART_RE.match(blanked, i)
+            # `public meta import`: a command, meta-only -- traversed,
+            # never counted (the anchored head model never counted it
+            # either: PUBLIC_IMPORT_RE requires `import` right after
+            # `public`).
+            if match is not None and not _restart_names_keyword(
+                match.group(1)
+            ):
+                i = match.end()
+                continue
+            return i
+        if blanked.startswith("meta", i):
+            match = _META_RESTART_RE.match(blanked, i)
+            if match is not None and not _restart_names_keyword(
+                match.group(1)
+            ):
+                i = match.end()
+                continue
+            return i
+        if blanked.startswith("import", i):
+            # A bare restart is a command but NOT a re-export --
+            # propagation needs the `public` keyword -- so it is
+            # traversed without entering `names` (measured: this is
+            # where coverage and the H21 entries chain agree on the
+            # bare token and differ only in what they record).
+            match = _RESTART_RE.match(blanked, i)
+            if match is not None and not _restart_names_keyword(
+                match.group(1)
+            ):
+                i = match.end()
+                continue
+            return i
+        return i
+
+
+def import_public_reexports_from_blanked(blanked):
+    """Public re-export names in already-blanked text, counting
+    same-line ``public import`` RESTARTS behind a ``module`` header.
+
+    STACKS-H22, the coverage surface. The names API
+    (``import_names_from_blanked`` with ``public_only``) and the
+    entries surfaces stay exactly where H15/H21 pinned them --
+    line-anchored, header-blind -- and this function is what the
+    root suites' coverage legs consume instead: a module re-exported
+    ONLY through ``import A public import B`` (behind the bare
+    ``module`` header every root carries, where that spelling probes
+    rc=0 and B genuinely propagates) is coverage here although the
+    anchored pattern never saw it.
+
+    The result is a LIST, multiplicity kept, so
+    ``test_no_duplicate_reexports`` sees a doubled re-export through
+    a restart as doubled (pre-fix it was single -- the same invisible
+    direction). Order: head-anchored names in file order, each
+    followed immediately by the restart names of its own line -- on
+    every tracked spelling (one command per line) the list is exactly
+    what ``import_names_from_blanked(blanked, public_only=True)``
+    returns, which is what the whole-tree agreement legs pin.
+    Restarts counted are only PUBLIC ones from a command reachable
+    from a line head under the ``module`` gate; ``all`` arms mirror
+    the anchored head model (``public import all`` stays counted --
+    pinned; its invalidity at the binary is the recorded adjacent
+    class, not this function's decision to move)."""
+    module_match = _MODULE_HEAD_RE.search(blanked)
+    module_pos = -1 if module_match is None else module_match.start()
+    names = []
+    pos = 0
+    while True:
+        match = _COVERAGE_HEAD_RE.search(blanked, pos)
+        if match is None:
+            break
+        head_end = match.end()
+        visibility, meta_mod, source = (
+            match.group(1),
+            match.group(2),
+            match.group(3),
+        )
+        if visibility == "public" and meta_mod is None:
+            names.append(dequote_module_name(source))
+        walk_end = head_end
+        # A head capture naming a bare keyword (``public import`` +
+        # newline + ``public ...``: the name slot reads the next
+        # command's keyword) is a dead command -- the walk would be
+        # starting past a parse error the anchored findall never
+        # crossed, so it is suppressed and exact findall parity is
+        # kept on that pathology (H21's keyword-slot bail, applied at
+        # the head).
+        if (
+            module_pos >= 0
+            and module_pos < match.start()
+            and not _restart_names_keyword(source)
+        ):
+            walk_end = _coverage_walk(blanked, head_end, names)
+        pos = max(head_end, walk_end)
+    return names
+
+
+def import_public_reexports_from_text(text):
+    """Public re-export names in `text`, comments/strings blanked first."""
+    return import_public_reexports_from_blanked(
+        blank_lean_comments_and_strings(text)
     )
 
 

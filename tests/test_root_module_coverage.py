@@ -261,9 +261,17 @@ def root_reexport_names_from_text(text):
     This is the coverage set: a plain, private or meta import in a
     root does not propagate to downstream importers of the root, so
     it must not count as re-export coverage (see `PUBLIC_IMPORT`).
-    """
-    return _lmn.import_names_from_blanked(
-        _strip_lean_comments(text), public_only=True
+    STACKS-H22: the shared coverage grammar now also counts a
+    `public import` sitting on a SAME-LINE RESTART -- behind the bare
+    `module` header every root carries, `import A public import B`
+    makes B a real re-export (probed rc=0), which the anchored
+    pattern missed. The walk is header-gated, restart-token-anchored
+    and multiplicity-preserving; see
+    `lean_module_names.import_public_reexports_from_blanked`. The
+    names/entries surfaces this function previously shared stay
+    line-anchored (H15's reporting decision, H21's chain fences)."""
+    return _lmn.import_public_reexports_from_blanked(
+        _strip_lean_comments(text)
     )
 
 

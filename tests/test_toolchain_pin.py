@@ -1371,6 +1371,18 @@ class OwnImportResolutionTest(unittest.TestCase):
         "import StacksCore import\nStacks.Nope",
         "import StacksCore import import Stacks.Nope",
         "import StacksCore import StacksFrontier import Stacks.Nope",
+        # STACKS-H22: the coverage chain moved ONLY the coverage
+        # surface -- on these public-restart spellings the NAMES and
+        # ENTRIES surfaces stay exactly as H21 left them (anchored,
+        # header-blind), which the agreement below pins; the coverage
+        # difference on the same spellings is pinned in the root
+        # suite, and inertness on tracked content by the whole-tree
+        # leg.
+        "module\nimport StacksCore public import Stacks.Nope",
+        "import StacksCore public import Stacks.Nope",
+        "module\npublic import StacksCore public import Stacks.Nope",
+        "module\nimport StacksCore meta import StacksCore "
+        "public import Stacks.Nope",
     )
 
     def test_quoted_module_name_boundary_extracts_lean_names(self):
@@ -1954,6 +1966,100 @@ class OwnImportResolutionTest(unittest.TestCase):
         self.assertEqual(
             unresolved("import StacksCore import «StacksCore.Foo»"),
             ["StacksCore.Foo"],
+        )
+
+    def test_reexport_surfaces_agree_on_tracked_tree(self):
+        """The three import surfaces agree on EVERY tracked `.lean`
+        blob -- STACKS-H22's pin of the relationship the cures leave
+        between them (H21's chain-key fences and H22's coverage walk
+        are inert on real content; they differ only on the synthetic
+        restart spellings the root suite pins sample-by-sample).
+
+        Per blob, in ONE `git cat-file --batch` pass (binary reads,
+        the pattern H21 established after its text-mode pipe
+        deadlock): (a) the H22 coverage function
+        `import_public_reexports_from_blanked` equals the anchored
+        names surface with `public_only` -- the restart walk changes
+        nothing on tracked text; (b) the resolve ENTRIES names (with
+        the shape walk and its H21 restart chain, `original` given)
+        equal the anchored names -- the H21 chain changes nothing on
+        tracked text either. This is the whole-tree form of the two
+        suites' H17 agreement corpus: the corpus pins the
+        divergences' SHAPE on synthetic spellings, this leg pins
+        their INERTNESS on the estate. The measured basis, re-run by
+        this lane at 25b90143 before landing the cure: 0 lines
+        carrying two import tokens in any of the 62,977 HEAD blobs
+        (`git grep` + this pass), so no real file reaches either
+        chain -- and if one ever does, the surfaces must not
+        silently disagree, they must fail HERE and force the same
+        commit's decision (red, never invisible)."""
+        scan = _head_blob_scan()
+        blobs = scan["blobs"]
+        self.assertGreater(
+            len(blobs), 1000,
+            "blob scan degenerated -- the agreement pass would be a "
+            "silent no-op over an empty tree",
+        )
+        coverage_diffs = []
+        entries_diffs = []
+        checked = 0
+        proc = subprocess.Popen(
+            ["git", "-C", str(ROOT), "cat-file", "--batch"],
+            stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+        )
+        try:
+            for sha, path in blobs:
+                assert proc.stdin is not None and proc.stdout is not None
+                proc.stdin.write((sha + "\n").encode())
+                proc.stdin.flush()
+                header = proc.stdout.readline().decode().split()
+                self.assertGreaterEqual(
+                    len(header), 3,
+                    f"git cat-file --batch gave no blob for {sha}: {header}",
+                )
+                size = int(header[2])
+                data = proc.stdout.read(size)
+                proc.stdout.read(1)  # trailing LF after the blob
+                text = data.decode("utf-8", errors="replace")
+                blank = _lmn.blank_lean_comments_and_strings(text)
+                coverage_new = _lmn.import_public_reexports_from_blanked(blank)
+                coverage_anchored = _lmn.import_names_from_blanked(
+                    blank, public_only=True
+                )
+                if coverage_new != coverage_anchored:
+                    coverage_diffs.append(
+                        (path, coverage_anchored[:3], coverage_new[:3])
+                    )
+                entries_names = [
+                    name for name, _ in _lmn.import_name_entries_from_blanked(
+                        blank, original=text
+                    )
+                ]
+                anchored_names = _lmn.import_names_from_blanked(blank)
+                if entries_names != anchored_names:
+                    entries_diffs.append(
+                        (path, anchored_names[:3], entries_names[:3])
+                    )
+                checked += 1
+        finally:
+            if proc.stdin is not None:
+                proc.stdin.close()
+            if proc.stdout is not None:
+                proc.stdout.close()
+            proc.wait(timeout=SCAN_TIMEOUT_S)
+        self.assertEqual(
+            checked, len(blobs),
+            "the agreement pass did not read every blob it claimed",
+        )
+        self.assertEqual(
+            coverage_diffs, [],
+            "H22 coverage chain fired on real content (first three): "
+            f"{coverage_diffs[:3]}",
+        )
+        self.assertEqual(
+            entries_diffs, [],
+            "H21 restart chain fired on real content (first three): "
+            f"{entries_diffs[:3]}",
         )
 
     def test_quoted_name_extraction_agrees_between_scans(self):
