@@ -130,6 +130,20 @@ visible nowhere and red in every build. Both classes are pinned in
 `test_space_glued_own_root_names_never_resolve`, and the whole-tree
 scan in `test_toolchain_pin` agrees by construction (shared helper,
 pinned by `test_quoted_name_extraction_agrees_between_scans`).
+STACKS-H20 closes the third sibling, the command-shape residue: the
+plain run of the name grammar overcaptures non-identifier junk
+(`import StacksCore,Foo` names the whole token `StacksCore,Foo`, which
+matches no own root so the own filter skipped it, while the pinned
+binary rejects the line: `import Init,Data` rc=1 "unexpected token
+','; expected command"), and the mirror spelling hides the junk from
+the extraction entirely (`import StacksCore"x"` blanks the string,
+names the clean own root `StacksCore`, and passed as a resolving root
+import although the same line is rc=1). The shared helper's
+`name_contains_junk` and `command_shape_holds_junk` move the resolve
+verdict for both classes -- reporting (the extracted names, and the
+coverage set built from them) stays H15's -- and
+`test_command_shape_junk_never_resolves` pins it here and in
+`test_toolchain_pin`.
 """
 
 import subprocess
@@ -221,11 +235,19 @@ def root_import_entries_from_text(text):
     '.../Init/Data List.olean' ... does not exist"), so such a name can
     resolve nowhere either -- and `is_own_module` now brings it into
     the own set instead of letting the resolve leg skip it as an
-    external import. The root resolve leg below fails a flagged name
-    even when it matches a tracked module, so a root re-exported only
-    through such a spelling can never pass green here and fail in a
-    build."""
-    return _lmn.import_name_entries_from_blanked(_strip_lean_comments(text))
+    external import. STACKS-H20 widens it once more: a name holding a
+    character no module name can (`StacksCore,Foo`) is own and
+    flagged, and a clean own name followed by junk on its line
+    (`import StacksCore"x"`, rc=1 against the pinned binary) is
+    flagged by the shared `command_shape_holds_junk`, which reads the
+    ORIGINAL text at the match end -- so `original=text` is threaded
+    to the shared entries function here. The root resolve leg below
+    fails a flagged name even when it matches a tracked module, so a
+    root re-exported only through such a spelling can never pass green
+    here and fail in a build."""
+    return _lmn.import_name_entries_from_blanked(
+        _strip_lean_comments(text), original=text
+    )
 
 
 def root_import_names(root_file):
@@ -727,6 +749,161 @@ class RootCoverageTest(unittest.TestCase):
         # spelling of every tracked module still resolves
         self.assertEqual(unresolved(f"public import {name}"), [])
 
+    def test_command_shape_junk_never_resolves(self):
+        """A junk-overcaptured name and a clean own name followed by
+        junk on its line are both reported, own, and never resolvable
+        (STACKS-H20, the third sibling of H18's dotted and H19's
+        space-glued classes).
+
+        Ground truth, probed against the pinned v4.35.0 binary on this
+        seat (same instrument as H18/H19, no builds): `import Init,Data`
+        rc=1 "unexpected token ','; expected command"; `import
+        Init(Data)` rc=1; `import Init;` rc=1; `import Init-x` rc=1
+        (comma, paren, semicolon, hyphen are not identifier characters
+        -- the parser consumed only `Init`); `import Init"x"` rc=1
+        "unexpected token; expected command"; `import Init 'x'` rc=1;
+        `import Init«X»` rc=1 "unexpected identifier; expected
+        command"; `import Init Data` rc=1; `import Init.` rc=1 and
+        `import Init . Data.List` rc=1 (a name is not continued across
+        whitespace or a dangling dot); while `import Init--c`,
+        `import Init/-c-/`, `import Init /- c -/`, `import Init /--
+        doc -/` and the same-line restart `import Init.Data.List
+        import Init` are rc=0 -- after the name: end-of-line, a comment,
+        or another `import` command, nothing else.
+
+        Pre-fix this leg measured: `import StacksCore,Foo` extracted
+        the whole overcapture `StacksCore,Foo` (the grammar's plain run
+        swallows the comma), `is_own_module` said False on the junk
+        character and the resolve leg SKIPPED it -- red in every
+        build, visible nowhere; and `import StacksCore"x"` extracted
+        the CLEAN own name `StacksCore` (the string blanked), which
+        the resolve simulation counted as a resolving root import --
+        the worst direction, a green here for a line the binary
+        rejects. The cure: `name_contains_junk` (a name holding a
+        character no legal module name can -- ASCII punctuation beyond
+        `_`/`'`, or a component starting with `'`/a digit, probed by
+        `import 'foo` and `import Init.2`; whitespace, NUL and
+        non-ASCII keep their H19/H16/unicode-permissive routes) feeds
+        `is_own_module` and the flag exactly as H19's whitespace rule
+        does; `command_shape_holds_junk` scans the ORIGINAL text (the
+        blanker preserves offsets) at the match end and is consumed by
+        `root_import_entries_from_text`. Reporting keeps H15's
+        decision -- the scan still NAMES `StacksCore,Foo` and still
+        names `StacksCore` for the string form, and the coverage
+        surfaces (names only, `public`-filtered) are unchanged; only
+        the resolve verdict moves, as in H18 and H19."""
+        samples = {
+            # class 1: junk overcaptured INTO the name
+            "import StacksCore,Foo": [("StacksCore,Foo", False)],
+            "public import StacksCore,Foo": [("StacksCore,Foo", False)],
+            "import StacksCore(Foo)": [("StacksCore(Foo)", False)],
+            "import StacksCore.Foo(Bar)": [("StacksCore.Foo(Bar)", False)],
+            "import StacksCore;": [("StacksCore;", False)],
+            "import StacksCore-foo": [("StacksCore-foo", False)],
+            "import StacksCore.'x": [("StacksCore.'x", False)],
+            "import Init,Data": [("Init,Data", False)],
+            "import «Stacks,Core»": [("Stacks,Core", False)],
+            # class 2: clean own name, junk follows on the line
+            'import StacksCore"x"': [("StacksCore", False)],
+            'public import StacksCore"x"': [("StacksCore", False)],
+            "import StacksCore«X»": [("StacksCore", False)],
+            "import StacksCore Data": [("StacksCore", False)],
+            "import StacksCore 'x'": [("StacksCore", False)],
+            "import StacksCore.Foo.": [("StacksCore.Foo", False)],
+            "import StacksCore . Foo": [("StacksCore", False)],
+            # allowed followings (probed rc=0)
+            "import StacksCore -- note": [("StacksCore", True)],
+            "import StacksCore /- note -/": [("StacksCore", True)],
+            "import StacksCore--glued": [("StacksCore", True)],
+            "import StacksCore /-- doc -/": [("StacksCore", True)],
+            "import StacksCore import StacksFrontier": [("StacksCore", True)],
+            "import\n  StacksCore": [("StacksCore", True)],
+            # unchanged spellings across the earlier classes
+            "import StacksCore.Foo": [("StacksCore.Foo", True)],
+            "import «StacksCore».Foo": [("StacksCore.Foo", True)],
+            "import «StacksCore.Foo»": [("StacksCore.Foo", False)],
+            "import «Stacks Core».Foo": [("Stacks Core.Foo", False)],
+            "import «StacksCore\nFoo»": [("StacksCore\x00Foo", True)],
+            # no junk, no whitespace: legal external shape unchanged
+            "import «StacksCoreFoo»": [("StacksCoreFoo", True)],
+        }
+        for snippet, expected in samples.items():
+            entries = root_import_entries_from_text(snippet)
+            self.assertEqual(
+                entries, expected,
+                f"root scan misflagged command-shape junk: {snippet!r}",
+            )
+        # the name-level predicate, disjoint from H19's whitespace and
+        # H16's NUL classes; the own set admits every junk name
+        for name in ("StacksCore,Foo", "Stacks,Core", "Init,Data",
+                     "StacksCore.'x", "StacksCore.2"):
+            self.assertTrue(
+                _lmn.name_contains_junk(name),
+                f"junk-holding name not flagged: {name!r}",
+            )
+            self.assertTrue(
+                is_own_module(name),
+                f"junk name skipped as external: {name!r}",
+            )
+        for name in ("StacksCore.Foo", "Stacks Core.Foo",
+                     "StacksCore\x00Foo", "StacksCore'",
+                     "StacksCore.𝕜"):
+            self.assertFalse(
+                _lmn.name_contains_junk(name),
+                f"legal name misflagged as junk: {name!r}",
+            )
+        self.assertFalse(is_own_module("StacksCoreFoo"))
+        self.assertFalse(is_own_module("Mathlib.Data.List"))
+        # the shape predicate is position-based over the original text
+        self.assertTrue(
+            _lmn.command_shape_holds_junk('import StacksCore"x"', 17)
+        )
+        self.assertFalse(
+            _lmn.command_shape_holds_junk("import StacksCore -- c", 17)
+        )
+        # reporting unchanged (H15's decision): the overcapture keeps
+        # its comma, the string form still names the clean root, and
+        # public coverage still counts it by name
+        self.assertEqual(
+            root_import_names_from_text("import StacksCore,Foo"),
+            ["StacksCore,Foo"],
+        )
+        self.assertEqual(
+            root_reexport_names_from_text('public import StacksCore"x"'),
+            ["StacksCore"],
+        )
+        # Resolve simulation over the tracked set, in the shape the
+        # H18/H19 legs pin: a junk spelling of an EXISTING tracked
+        # module is caught where the plain and comment-carrying
+        # spellings stay clean -- pre-fix `import StacksCore"x"`
+        # passed this simulation green.
+        dotted = sorted(m for m in self.modules if "." in m)
+        self.assertTrue(dotted, "no dotted tracked module to probe")
+        name = dotted[0]
+
+        def unresolved(snippet):
+            return [
+                n
+                for n, resolvable in root_import_entries_from_text(snippet)
+                if is_own_module(n) and (not resolvable or n not in self.modules)
+            ]
+
+        self.assertEqual(unresolved(f"import {name}"), [])
+        self.assertEqual(unresolved(f"import {name} -- ok"), [])
+        self.assertEqual(
+            unresolved(f'import {name}"x"'), [name],
+            f"junk-followed spelling of tracked {name} passed green",
+        )
+        self.assertEqual(
+            unresolved("import StacksCore,Foo"), ["StacksCore,Foo"]
+        )
+        self.assertEqual(unresolved("import StacksCore«X»"), ["StacksCore"])
+        self.assertEqual(
+            unresolved('public import StacksCore"x"'), ["StacksCore"],
+            "a root whose only re-export of StacksCore is a rejected "
+            "line passed the resolve leg",
+        )
+
     def test_multiline_guillemet_identifiers_are_not_coverage(self):
         """A multiline quoted identifier's continuation lines are
         identifier content, not re-exports, and must not count as
@@ -932,7 +1109,12 @@ class RootCoverageTest(unittest.TestCase):
         failing only in a full build. STACKS-H19 extends the same flag
         to a name holding whitespace (`import «Stacks Core».Foo`): the
         pinned parser folds it into a literal `Stacks Core` path
-        element, which no search path has."""
+        element, which no search path has. STACKS-H20 extends the flag
+        to the command-shape residue: a name that overcaptured junk
+        past the identifier run (`import StacksCore,Foo`) and a clean
+        own name whose line continues with anything the parser does
+        not allow after a command (`import StacksCore"x"`) -- the
+        pinned binary rejects both spellings outright."""
         for root_file in (MAIN_ROOT,) + TIER_ROOTS:
             text = (ROOT / root_file).read_text(encoding="utf-8", errors="replace")
             for name, resolvable in root_import_entries_from_text(text):
@@ -943,9 +1125,13 @@ class RootCoverageTest(unittest.TestCase):
                         f"{root_file} imports {name!r} spelled so that it "
                         "can never resolve -- dots inside a quoted "
                         "component (one literal path element, dot "
-                        "included) or whitespace in the name (a literal "
-                        "element no package's module tree holds) -- the "
-                        "pinned parser fails this spelling in every build"
+                        "included), whitespace in the name (a literal "
+                        "element no package's module tree holds), junk "
+                        "overcaptured into the name past the identifier "
+                        "run, or junk following the name on its line "
+                        "(the parser allows only end-of-line, a comment "
+                        "or another import command there) -- the pinned "
+                        "parser fails this spelling in every build"
                     )
                 self.assertIn(
                     name, self.modules,

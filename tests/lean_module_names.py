@@ -92,6 +92,41 @@ external name and stays out, and NUL -- H16's multiline glue,
 deliberately not a whitespace character -- keeps its own head-test
 route.
 
+STACKS-H20 closes the third sibling of that chain, the COMMAND-SHAPE
+residue H18's dotted and H19's space-glued classes left open, in two
+distinct leaks. (1) OVERCAPTURE: the name grammar's plain run swallows
+trailing non-identifier characters, so ``import StacksCore,Foo`` and
+``import StacksCore(Foo)`` extract ``StacksCore,Foo``/``StacksCore(Foo)``
+as the name -- `is_own_module` rejects it (the comma breaks the
+dotted-prefix match) and `never_resolves_as_spelled` does not flag it,
+so both resolve legs SKIP the line as external while the pinned binary
+rejects it in every build (probed: ``import Init,Data`` rc=1
+``unexpected token ','; expected command``; ``import Init(Data)`` rc=1
+unexpected token ``'('``; the capture itself was measured -- entries
+``[('StacksCore,Foo', True)]``, ``is_own_module`` False). (2) JUNK
+FOLLOWING A CLEAN NAME: ``import StacksCore"x"`` extracts the clean own
+name ``StacksCore`` after string blanking, which the resolve
+simulation counted as a resolving root import -- but the line is rc=1
+``unexpected token; expected command``, the worst direction: green
+here, red in every build. The cure mirrors H19's plumbing exactly:
+`name_contains_junk` (a name holding a character no legal module name
+can -- ASCII punctuation beyond ``_``/``'``, or a component starting
+with ``'``/a digit, probed by ``import 'foo`` and ``import Init.2``,
+both rc=1 ``expected identifier``; whitespace, NUL and non-ASCII keep
+their H19/H16/unicode-permissive routes) feeds BOTH `is_own_module`
+and `never_resolves_as_spelled`, and `command_shape_holds_junk`
+scans the ORIGINAL text at each match end (the blanker preserves
+offsets) -- after a name the parser allows end-of-line, a comment, or
+another ``import`` command and nothing else (probed rc=0: ``import
+Init--c``, ``import Init/-c-/``, ``import Init /-- doc -/``, same-line
+restart ``import Init.Data.List import Init``; probed rc=1: ``import
+Init"x"``, ``import Init 'x'``, ``import Init«X»``, ``import Init
+Data``, ``import Init.``, ``import Init;``, ``import Init-x``).
+Reporting stays H15's decision -- the scan still NAMES
+``StacksCore,Foo`` and still names ``StacksCore`` for the string form
+(red, never invisible) -- and only the resolve/validity verdict moves,
+as in H18 and H19.
+
 The blanker (comments, strings, chars, guillemet token-gluing) is
 shared too -- both suites carried byte-identical copies since H15,
 and the toolchain side's old claim that the root stripper "keeps
@@ -263,7 +298,14 @@ def dequote_module_name(name):
 # whitespace or a guillemet. The overcapture of trailing
 # non-identifier junk (a comma, a `(`) inside the plain run names a
 # module no path can match -- red, never invisible, and the same
-# choice the old `(\S+)` capture made.
+# choice the old `(\S+)` capture made. STACKS-H20 keeps the capture
+# (reporting is H15's decision: the scan still says the line names
+# `StacksCore,Foo`) and moves only the verdict: `name_contains_junk`
+# flags such a name never-resolvable and own, and
+# `command_shape_holds_junk` rejects junk that follows an otherwise
+# clean name on its line (the string, char, guillemet and bare-word
+# forms the blanker hides). See the module docstring for the
+# pinned-binary probes.
 _COMPONENT = r"«[^»]*»|«[^»\n]*|[^.\s»«]+"
 # Components join with a single `.` and nothing else: a `»` ends the
 # name unless a `.` continues it, and a trailing `.` (no component
@@ -432,41 +474,194 @@ def name_contains_whitespace(name):
     return _WHITESPACE_RE.search(name) is not None
 
 
+def name_contains_junk(name):
+    """Whether a de-quoted extracted name holds a character no legal
+    module name can.
+
+    STACKS-H20, the name-level sibling of H18's `quoted_component_has_dot`
+    and H19's `name_contains_whitespace`, consuming the grammar's
+    overcapture. The pinned v4.35.0 header parser builds a name from
+    plain components (maximal runs of identifier characters: letters,
+    digits, ``_``, ``'``, with ``'`` and digits excluded at a component
+    START) joined by ``.``, or quoted components taken verbatim; and the
+    resolution machinery then looks each component up as a path element.
+    A DE-QUOTED name that holds any ASCII punctuation beyond ``_``/``'``
+    -- a comma, a paren, a semicolon, a hyphen -- therefore came from
+    either an overcaptured plain run (``import StacksCore,Foo`` names
+    ``StacksCore,Foo``; the binary reports ``unexpected token ',';
+    expected command``, rc=1, probed with ``import Init,Data`` and
+    ``import Init(Data)``) or a quoted component holding it (``import
+    «Init,Data»`` -- same class as H18's dotted and H19's
+    whitespace-carrying literal path elements, which no search path
+    contains). Likewise a component starting with ``'`` or a digit is
+    no identifier (probed: ``import 'foo`` and ``import Init.2`` both
+    rc=1 ``expected identifier``). Such a name is red in every build,
+    can name no external package, and betrays its intent once
+    non-identifier characters are dropped (``StacksCore,Foo`` ->
+    ``StacksCoreFoo``) -- so, exactly as H19's rule, it feeds BOTH
+    resolve surfaces: `never_resolves_as_spelled` flags it and
+    `is_own_module` admits it, turning the measured
+    ``[('StacksCore,Foo', True)]`` / skipped-as-external into
+    visible-and-red.
+
+    Deliberately NOT junk, each with its own pinned route: whitespace
+    (H19's rule, checked first), NUL (H16's multiline glue -- pinned
+    resolvable-True entry forms like ``StacksCore\\x00Foo`` must not
+    change meaning), non-ASCII (the parser's identifier class is
+    unicode-permissive; ``𝕜`` is a legal component character), and a
+    mid-component ``'`` (prime: ``import Init'`` legally names
+    ``Init'``, pinned by the H17 corpus boundary leg)."""
+    at_start = True
+    for ch in name:
+        if ch == ".":
+            at_start = True
+            continue
+        if at_start and (ch == "'" or "0" <= ch <= "9"):
+            return True
+        at_start = False
+        if ch == "\x00" or ch.isspace() or ord(ch) >= 128:
+            continue
+        if ch.isalnum() or ch in "_'":
+            continue
+        return True
+    return False
+
+
+def command_shape_holds_junk(text, end):
+    """Whether the ORIGINAL text after a captured import name breaks
+    the command shape the pinned parser allows.
+
+    STACKS-H20, the position-level leg the resolve surface needs for
+    junk the blanker HIDES inside the name: ``import StacksCore"x"``
+    de-quotes to the CLEAN own name ``StacksCore`` (the string is
+    blanked away before the grammar runs), yet the binary rejects the
+    line outright (probed ``import Init"x"`` rc=1 ``unexpected token;
+    expected command``). After the module name, the header parser's
+    import command terminates on end-of-line only after allowing
+    comments, and anything else on that line starts a new command in a
+    position where no command keyword is (probed rc=0: ``import
+    Init--c``, ``import Init/-c-/``, ``import Init /-- doc -/``, and
+    the same-line restart ``import Init.Data.List import Init`` -- two
+    valid commands, so a following ``import`` token ENDS the shape
+    check cleanly; probed rc=1: ``import Init"x"``, ``import Init
+    'x'``, ``import Init«X»``, ``import Init Data`` -- a bare word is
+    ``unexpected identifier; expected command``, and a leading-``i``
+    word like ``imported`` lexes as one identifier token, not a keyword
+    restart, so the token-boundary check below is required, ``import
+    Init.`` and ``import Init . Data.List`` -- a name is not continued
+    across whitespace or a dangling dot -- ``import Init;`` and
+    ``import Init-x``).
+
+    ``text`` is the UNBLANKED source (the blanker preserves offsets, so
+    ``end`` -- the match end in blanked coordinates -- indexes the same
+    character here) and ``end`` is where the captured name stopped. A
+    newline or EOF is the legal termination; spaces/tabs are skipped;
+    a ``--`` line comment runs to end-of-line; a ``/- -/`` block
+    comment (nesting tracked, the same algorithm as the blanker's,
+    ``/--`` doc comments included) is skipped and the scan continues
+    -- an UNTERMINATED one returns True, red, never invisible: the
+    file does not compile. Any other character before the line ends is
+    junk: this name's own-line command shape cannot hold, so the entry
+    is flagged unresolvable even though its de-quoted name is clean.
+    A second name on the restarted command is out of scope here -- the
+    patterns are line-anchored and that is the pre-existing line-anchor
+    residue, not this class."""
+    i, n = end, len(text)
+    while i < n:
+        ch = text[i]
+        if ch == "\n":
+            return False
+        if ch.isspace():
+            i += 1
+            continue
+        if text.startswith("--", i):
+            j = text.find("\n", i)
+            if j == -1:
+                return False
+            i = j
+            continue
+        if text.startswith("/-", i):
+            depth = 1
+            j = i + 2
+            while depth > 0:
+                k = _NESTED_RE.search(text, j)
+                if k is None:
+                    return True
+                depth += 1 if k.group(0) == "/-" else -1
+                j = k.end()
+            i = j
+            continue
+        if text.startswith("import", i):
+            nxt = text[i + 6] if i + 6 < n else ""
+            if not (nxt.isalnum() or nxt in "_'" or ord(nxt) >= 128):
+                return False
+        return True
+    return False
+
+
 def never_resolves_as_spelled(name, source):
     """Whether this spelling can resolve to nothing, own or external.
 
     The conjunction the resolve legs consume: dots inside a quoted
-    component (STACKS-H18, `quoted_component_has_dot`) and whitespace
+    component (STACKS-H18, `quoted_component_has_dot`), whitespace
     anywhere in the de-quoted name (STACKS-H19,
-    `name_contains_whitespace`) each fold a piece of the name into a
-    literal path element -- ``Init.Data.List``, ``Init Data`` -- that
-    exists in no search path. ``import_name_entries_from_blanked``
-    reports the negation as ``resolvable``; the suites still fail the
-    name against the tracked set too, so a plain dangling name stays
-    caught by the path test alone."""
-    return quoted_component_has_dot(source) or name_contains_whitespace(name)
+    `name_contains_whitespace`) and ASCII junk the grammar
+    overcaptured into the name (STACKS-H20, `name_contains_junk`) each
+    fold a piece of the name into a literal path element --
+    ``Init.Data.List``, ``Init Data``, ``Init,Data`` -- that exists in
+    no search path. ``import_name_entries_from_blanked`` reports the
+    negation as ``resolvable`` (and, given the original text, ANDs in
+    the command-shape leg, `command_shape_holds_junk`); the suites
+    still fail the name against the tracked set too, so a plain
+    dangling name stays caught by the path test alone."""
+    return (
+        quoted_component_has_dot(source)
+        or name_contains_whitespace(name)
+        or name_contains_junk(name)
+    )
 
 
-def import_name_entries_from_blanked(blanked, public_only=False):
+def import_name_entries_from_blanked(blanked, public_only=False, original=None):
     """``(name, resolvable)`` pairs for already-blanked text.
 
     ``name`` is exactly what `import_names_from_blanked` reports
     (the de-quoted dotted name); ``resolvable`` is False when the
     spelling can name no module at all -- dots inside a quoted
     component (STACKS-H18) or whitespace in the name (STACKS-H19) --
-    see `never_resolves_as_spelled`. This is the resolve-side surface
-    of STACKS-H18/H19; the name surface is unchanged."""
+    see `never_resolves_as_spelled`. STACKS-H20 adds the command-shape
+    leg: when ``original`` (the UNBLANKED text the blanker was built
+    from) is given, a match whose line continues after the name with
+    anything but end-of-line, a comment or another ``import`` command
+    is flagged too -- ``original`` may be omitted only where no
+    original text exists at hand, and then the behaviour is exactly
+    the pre-H20 one; callers holding the source should pass it, and
+    the guard is that the blanker preserves offsets
+    (``len(original) == len(blanked)``), which both suites' wrappers
+    satisfy by construction. This is the resolve-side surface of
+    STACKS-H18/H19/H20; the name surface is unchanged."""
+    pattern = PUBLIC_IMPORT_RE if public_only else IMPORT_RE
+    check_shape = original is not None and len(original) == len(blanked)
     entries = []
-    for source in import_name_sources_from_blanked(blanked, public_only):
+    for match in pattern.finditer(blanked):
+        source = match.group(1)
         name = dequote_module_name(source)
-        entries.append((name, not never_resolves_as_spelled(name, source)))
+        resolvable = not never_resolves_as_spelled(name, source)
+        if resolvable and check_shape:
+            resolvable = not command_shape_holds_junk(original, match.end())
+        entries.append((name, resolvable))
     return entries
 
 
 def import_name_entries_from_text(text, public_only=False):
-    """``(name, resolvable)`` pairs in `text`, blanking first."""
+    """``(name, resolvable)`` pairs in `text`, blanking first.
+
+    Passes the original text through, so the STACKS-H20 command-shape
+    leg is active: a clean own name followed by junk on its line
+    (``import StacksCore"x"``) reads unresolvable here."""
     return import_name_entries_from_blanked(
-        blank_lean_comments_and_strings(text), public_only=public_only
+        blank_lean_comments_and_strings(text),
+        public_only=public_only,
+        original=text,
     )
 
 
@@ -518,8 +713,19 @@ def is_own_module(name):
     `StacksCoreFoo` and `Mathlib.…` stay external, and a name with
     whitespace matches no tracked path (`test_all_own_imports_resolve`
     is green over all 62,977 HEAD `.lean` blobs at this pin, i.e. no
-    real file carries one)."""
-    if name_contains_whitespace(name):
+    real file carries one).
+
+    STACKS-H20 (junk-holding names): the same admission covers a name
+    holding ASCII junk -- `name_contains_junk` names the character
+    class no legal module name (own OR external) can hold, so
+    `StacksCore,Foo` and `Stacks,Core` enter the own set instead of
+    being skipped as external the way they were pre-fix, and each
+    suite's resolve leg now fails them visibly (the measured defect was
+    the whole-tree scan reading ``('StacksCore,Foo', True)`` and the
+    own filter rejecting the comma, i.e. skipped). A whitespace-free,
+    junk-free name sharing the own-root letters (`StacksCoreFoo`) is a
+    legal external name and stays out."""
+    if name_contains_whitespace(name) or name_contains_junk(name):
         return True
     if (
         name in ("Stacks", "StacksCore", "StacksFrontier")
