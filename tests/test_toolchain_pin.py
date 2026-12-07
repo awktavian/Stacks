@@ -236,8 +236,10 @@ root suite.
 
 import json
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
 import tomllib
 import unittest
 from pathlib import Path
@@ -574,6 +576,159 @@ def tracked_modules_from_head():
     return _head_blob_scan()["modules"]
 
 
+# STACKS-H23 (per STACKS-H22 recommendation 3, merge option): the
+# resolve leg `test_all_own_imports_resolve` and the agreement leg
+# `test_reexport_surfaces_agree_on_tracked_tree` each read EVERY
+# tracked `.lean` blob through their own `git cat-file --batch`
+# process -- H22's second full pass grew the toolchain suite to 25/25
+# in 197.3s at load ~48 (this lane measured the two passes at
+# 213.8s + 194.0s = 407.8s combined over 62,977 blobs at load ~80).
+# All their work is pure scans over the same blob bytes, so they now
+# share ONE merged blob loop computing all three surfaces per blob;
+# the table is memoized per HEAD sha on the same key and with the same
+# discipline as `_HEAD_SCAN`. The merge changes no verdict: the
+# per-blob computations are verbatim the two old loops (this lane
+# pinned the old two-pass table and the merged one-pass table
+# BYTE-IDENTICAL at 6f81a926f: sha256 ce5cba2118511bbac7d356919b9cd
+# 09b66df56e709984833a8bafd6a7f9b32f4, unresolved [] / triple-quote
+# [] / coverage_diffs [] / entries_diffs [] / checked == blob_count
+# == 62,977), and `test_merged_scan_flags_planted_restarts_in_scratch
+# _tree` pins the merged loop RED on a planted restart so the merge
+# cannot silently lose the detection either old leg had.
+_HEAD_BLOB_RESULTS = {}
+
+
+def _surface_scan(repo, blobs, modules):
+    """ONE `git cat-file --batch` pass over `blobs` of `repo`,
+    computing every import surface both whole-tree legs need.
+
+    Per blob (binary reads, the pattern STACKS-H21 established after
+    its text-mode pipe deadlock): decode once, blank once, run the
+    H21 entries chain once and the H22 coverage walk once, and derive
+    BOTH legs' tables from that single visit:
+
+    * `unresolved_own` -- own-module names that never resolve as
+      spelled (H18 dotted, H19 whitespace, H20 junk/shape) or name no
+      tracked module, the resolve leg's red set, computed with the
+      leg's own filter order (`is_own_module` first, then the
+      resolvability/trackness test);
+    * `triple_quote_files` -- the H20 `\"\"\"` drift census in blob
+      order;
+    * `coverage_diffs` / `entries_diffs` -- the agreement leg's
+      divergences (coverage chain vs anchored `public_only` names,
+      entries chain vs anchored names), recorded with the same
+      first-three-names slices so failure messages stay identical to
+      the old legs';
+    * `checked` / `blob_count` -- the pass refuses to no-op: the
+      agreement leg asserts they are equal and the blob set is real.
+
+    Repo-parameterized so the scratch fixture leg can run the merged
+    loop over a planted tree without touching HEAD; the HEAD call site
+    is `_head_blob_results` below."""
+    unresolved_own = set()
+    triple_quote_files = []
+    coverage_diffs = []
+    entries_diffs = []
+    checked = 0
+    proc = subprocess.Popen(
+        ["git", "-C", str(repo), "cat-file", "--batch"],
+        stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+    )
+    try:
+        for sha, path in blobs:
+            assert proc.stdin is not None and proc.stdout is not None
+            proc.stdin.write((sha + "\n").encode())
+            proc.stdin.flush()
+            header = proc.stdout.readline().decode().split()
+            if len(header) < 3:
+                raise AssertionError(
+                    f"git cat-file --batch gave no blob for {sha}: {header}"
+                )
+            size = int(header[2])
+            data = proc.stdout.read(size)
+            proc.stdout.read(1)  # trailing LF after the blob
+            text = data.decode("utf-8", errors="replace")
+            if '"""' in text:
+                triple_quote_files.append(path)
+            blank = _lmn.blank_lean_comments_and_strings(text)
+            entries = _lmn.import_name_entries_from_blanked(
+                blank, original=text
+            )
+            # STACKS-H18: a never-resolvable spelling (dots inside a
+            # quoted component) counts as unresolved even when the
+            # de-quoted name matches a tracked path -- the build would
+            # fail on it anyway.
+            # STACKS-H19: so does a spelling whose name holds
+            # whitespace (`import «Stacks Core».Foo` -> `Stacks
+            # Core.Foo`), and such a name now enters the own set
+            # instead of being skipped as an external package import --
+            # a literal path element with a space exists in no
+            # package's module tree.
+            # STACKS-H20: and so does an overcaptured junk name
+            # (`import StacksCore,Foo` -- the binary rejects the line
+            # at the comma) and a clean own name whose line carries
+            # junk after it (`import StacksCore"x"` -- the string
+            # blanked, the line still rc=1). The whole-tree scan reads
+            # every HEAD blob through this entries surface, so both
+            # classes fail wherever they are present (0 at this pin --
+            # measured over 393,000 import matches; re-pinned green by
+            # `test_all_own_imports_resolve` below and RED-proven by
+            # `test_merged_scan_flags_planted_restarts_in_scratch_tree`).
+            for name, resolvable in entries:
+                if _lmn.is_own_module(name) and (
+                    not resolvable or name not in modules
+                ):
+                    unresolved_own.add(name)
+            coverage_new = _lmn.import_public_reexports_from_blanked(blank)
+            coverage_anchored = _lmn.import_names_from_blanked(
+                blank, public_only=True
+            )
+            if coverage_new != coverage_anchored:
+                coverage_diffs.append(
+                    (path, coverage_anchored[:3], coverage_new[:3])
+                )
+            entries_names = [name for name, _ in entries]
+            anchored_names = _lmn.import_names_from_blanked(blank)
+            if entries_names != anchored_names:
+                entries_diffs.append(
+                    (path, anchored_names[:3], entries_names[:3])
+                )
+            checked += 1
+    finally:
+        if proc.stdin is not None:
+            proc.stdin.close()
+        if proc.stdout is not None:
+            proc.stdout.close()
+        proc.wait(timeout=SCAN_TIMEOUT_S)
+    return {
+        "unresolved_own": unresolved_own,
+        "triple_quote_files": triple_quote_files,
+        "coverage_diffs": coverage_diffs,
+        "entries_diffs": entries_diffs,
+        "checked": checked,
+        "blob_count": len(blobs),
+    }
+
+
+def _head_blob_results():
+    """The merged whole-tree scan table for HEAD, memoized per HEAD
+    sha -- same key (`git rev-parse HEAD`, the value every leg reads)
+    and same discipline as `_HEAD_SCAN`, so the merged pass runs once
+    per interpreter run and both whole-tree legs (and this leg) share
+    it."""
+    rev = subprocess.run(
+        ["git", "-C", str(ROOT), "rev-parse", "HEAD"],
+        capture_output=True, text=True, check=True, timeout=SCAN_TIMEOUT_S,
+    ).stdout.strip()
+    hit = _HEAD_BLOB_RESULTS.get(rev)
+    if hit is not None:
+        return hit
+    scan = _head_blob_scan()
+    results = _surface_scan(ROOT, scan["blobs"], scan["modules"])
+    _HEAD_BLOB_RESULTS[rev] = results
+    return results
+
+
 def _manifest_packages():
     manifest = json.loads((ROOT / "lake-manifest.json").read_text())
     return {p["name"]: p for p in manifest["packages"]}
@@ -888,60 +1043,18 @@ class OwnImportResolutionTest(unittest.TestCase):
         # the resolve legs consume the same object via
         # `tracked_modules_from_head`. Only the git work is shared, the
         # correctness behaviour is byte-identical.
-        scan = _head_blob_scan()
-        blobs = scan["blobs"]
-        modules = scan["modules"]
-        unresolved = set()
-        triple_quote_files = []
-        proc = subprocess.Popen(
-            ["git", "-C", str(ROOT), "cat-file", "--batch"],
-            stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-        )
-        try:
-            for sha, path in blobs:
-                assert proc.stdin is not None and proc.stdout is not None
-                proc.stdin.write((sha + "\n").encode())
-                proc.stdin.flush()
-                header = proc.stdout.readline().decode().split()
-                self.assertGreaterEqual(
-                    len(header), 3,
-                    f"git cat-file --batch gave no blob for {sha}: {header}",
-                )
-                size = int(header[2])
-                data = proc.stdout.read(size)
-                proc.stdout.read(1)  # trailing LF after the blob
-                text = data.decode("utf-8", errors="replace")
-                if '"""' in text:
-                    triple_quote_files.append(path)
-                for name, resolvable in own_import_entries_from_text(text):
-                    # STACKS-H18: a never-resolvable spelling (dots
-                    # inside a quoted component) counts as unresolved
-                    # even when the de-quoted name matches a tracked
-                    # path -- the build would fail on it anyway.
-                    # STACKS-H19: so does a spelling whose name holds
-                    # whitespace (`import «Stacks Core».Foo` -> `Stacks
-                    # Core.Foo`), and such a name now enters the own
-                    # set instead of being skipped as an external
-                    # package import -- a literal path element with a
-                    # space exists in no package's module tree.
-                    # STACKS-H20: and so does an overcaptured junk
-                    # name (`import StacksCore,Foo` -- the binary
-                    # rejects the line at the comma) and a clean own
-                    # name whose line carries junk after it (`import
-                    # StacksCore"x"` -- the string blanked, the line
-                    # still rc=1). This leg reads every HEAD blob
-                    # through `own_import_entries_from_text`, so both
-                    # classes fail it wherever they are present (0 at
-                    # this pin -- measured over 393,000 import
-                    # matches).
-                    if not resolvable or name not in modules:
-                        unresolved.add(name)
-        finally:
-            if proc.stdin is not None:
-                proc.stdin.close()
-            if proc.stdout is not None:
-                proc.stdout.close()
-            proc.wait(timeout=SCAN_TIMEOUT_S)
+        # STACKS-H23 (per STACKS-H22 recommendation 3, merge option):
+        # the blob PASS itself is now shared too -- this leg and
+        # `test_reexport_surfaces_agree_on_tracked_tree` consume one
+        # merged cat-file scan (`_head_blob_results`, memoized per HEAD
+        # like `_HEAD_SCAN`), so the whole module pays for ONE full-tree
+        # blob pass instead of H22's two. The table values are verbatim
+        # the old loop's (pinned byte-identical at 6f81a926f; see
+        # `_surface_scan`), and `test_a_merged_scan_legs_share_one_blob_pass`
+        # keeps the pass-count pinned in-suite.
+        results = _head_blob_results()
+        unresolved = results["unresolved_own"]
+        triple_quote_files = results["triple_quote_files"]
         self.assertEqual(
             unresolved, set(),
             f"own-module imports with no tracked file: {sorted(unresolved)[:20]}"
@@ -2074,75 +2187,141 @@ class OwnImportResolutionTest(unittest.TestCase):
         (`git grep` + this pass), so no real file reaches either
         chain -- and if one ever does, the surfaces must not
         silently disagree, they must fail HERE and force the same
-        commit's decision (red, never invisible)."""
+        commit's decision (red, never invisible).
+
+        STACKS-H23 (per STACKS-H22 recommendation 3, merge option):
+        this leg and `test_all_own_imports_resolve` now consume ONE
+        merged blob scan (`_head_blob_results`) instead of each
+        running a full `git cat-file --batch` pass; the per-blob
+        computations below are verbatim what the merged loop runs, and
+        the assertions are unchanged (pinned byte-identical at
+        6f81a926f, red-first proven on a planted scratch tree by
+        `test_merged_scan_flags_planted_restarts_in_scratch_tree`)."""
         scan = _head_blob_scan()
-        blobs = scan["blobs"]
+        results = _head_blob_results()
         self.assertGreater(
-            len(blobs), 1000,
+            len(scan["blobs"]), 1000,
             "blob scan degenerated -- the agreement pass would be a "
             "silent no-op over an empty tree",
         )
-        coverage_diffs = []
-        entries_diffs = []
-        checked = 0
-        proc = subprocess.Popen(
-            ["git", "-C", str(ROOT), "cat-file", "--batch"],
-            stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-        )
-        try:
-            for sha, path in blobs:
-                assert proc.stdin is not None and proc.stdout is not None
-                proc.stdin.write((sha + "\n").encode())
-                proc.stdin.flush()
-                header = proc.stdout.readline().decode().split()
-                self.assertGreaterEqual(
-                    len(header), 3,
-                    f"git cat-file --batch gave no blob for {sha}: {header}",
-                )
-                size = int(header[2])
-                data = proc.stdout.read(size)
-                proc.stdout.read(1)  # trailing LF after the blob
-                text = data.decode("utf-8", errors="replace")
-                blank = _lmn.blank_lean_comments_and_strings(text)
-                coverage_new = _lmn.import_public_reexports_from_blanked(blank)
-                coverage_anchored = _lmn.import_names_from_blanked(
-                    blank, public_only=True
-                )
-                if coverage_new != coverage_anchored:
-                    coverage_diffs.append(
-                        (path, coverage_anchored[:3], coverage_new[:3])
-                    )
-                entries_names = [
-                    name for name, _ in _lmn.import_name_entries_from_blanked(
-                        blank, original=text
-                    )
-                ]
-                anchored_names = _lmn.import_names_from_blanked(blank)
-                if entries_names != anchored_names:
-                    entries_diffs.append(
-                        (path, anchored_names[:3], entries_names[:3])
-                    )
-                checked += 1
-        finally:
-            if proc.stdin is not None:
-                proc.stdin.close()
-            if proc.stdout is not None:
-                proc.stdout.close()
-            proc.wait(timeout=SCAN_TIMEOUT_S)
         self.assertEqual(
-            checked, len(blobs),
+            results["checked"], results["blob_count"],
             "the agreement pass did not read every blob it claimed",
         )
         self.assertEqual(
-            coverage_diffs, [],
+            results["coverage_diffs"], [],
             "H22 coverage chain fired on real content (first three): "
-            f"{coverage_diffs[:3]}",
+            f"{results['coverage_diffs'][:3]}",
         )
         self.assertEqual(
-            entries_diffs, [],
+            results["entries_diffs"], [],
             "H21 restart chain fired on real content (first three): "
-            f"{entries_diffs[:3]}",
+            f"{results['entries_diffs'][:3]}",
         )
+
+    def test_merged_scan_flags_planted_restarts_in_scratch_tree(self):
+        """STACKS-H23: H21/H22's red-first method applied to the MERGE
+        itself -- the single blob loop must not silently lose the
+        detection either old pass had.
+
+        Scratch tree, `git archive`d from HEAD and committed in a unique
+        h23st-* temp dir (never tracked here, removed in the end): the
+        real root `Stacks.lean` bytes plus two planted restart commands
+        -- a doubled PUBLIC restart (`import StacksFrontier public
+        import Stacks.H23planted`: H22's coverage chain counts the
+        restarted name, the anchored public pattern never sees it) and
+        a bare same-line restart with a dangling own name (`import
+        StacksCore import StacksFrontier.H23ghost`: H21's entries chain
+        admits the ghost, the resolve leg fails it). The OLD two-leg
+        loops measured RED on
+        exactly these bytes pre-merge (this lane, /tmp/h23st-perturb-
+        old.py: unresolved_own ['StacksFrontier',
+        'StacksFrontier.H23ghost'], one coverage diff whose new-list
+        slice ends with 'Stacks.H23planted', one entries diff, checked
+        1); the merged loop must report the SAME three surfaces red, so
+        a future whole-tree restart fails the suite on the merged pass
+        exactly as it did on the two passes."""
+        scratch = Path(tempfile.mkdtemp(prefix="h23st-scratch-"))
+        try:
+            repo = scratch / "tree"
+            repo.mkdir()
+            ident = [
+                "-c", "user.name=stacks-h23-fixture",
+                "-c", "user.email=stacks-h23-fixture@invalid",
+            ]
+            subprocess.run(
+                ["git", "init", "-q", str(repo)],
+                capture_output=True, check=True, timeout=SCAN_TIMEOUT_S,
+            )
+            archive = subprocess.run(
+                ["git", "-C", str(ROOT), "archive", "HEAD", "Stacks.lean"],
+                capture_output=True, check=True, timeout=SCAN_TIMEOUT_S,
+            )
+            subprocess.run(
+                ["tar", "-x", "-C", str(repo)],
+                input=archive.stdout, check=True, timeout=SCAN_TIMEOUT_S,
+            )
+            with (repo / "Stacks.lean").open("a") as fh:
+                fh.write(
+                    "\nimport StacksFrontier public import Stacks.H23planted\n"
+                    "import StacksCore import StacksFrontier.H23ghost\n"
+                )
+            subprocess.run(
+                ["git", "-C", str(repo), *ident, "add", "-A"],
+                capture_output=True, check=True, timeout=SCAN_TIMEOUT_S,
+            )
+            subprocess.run(
+                ["git", "-C", str(repo), *ident, "commit", "-q", "-m",
+                 "STACKS-H23 planted restarts (scratch tree only)"],
+                capture_output=True, check=True, timeout=SCAN_TIMEOUT_S,
+            )
+            listing = subprocess.run(
+                ["git", "-C", str(repo), "ls-tree", "-r", "-z", "HEAD"],
+                capture_output=True, text=True, check=True,
+                timeout=SCAN_TIMEOUT_S,
+            ).stdout
+            blobs = []
+            modules = set()
+            for entry in listing.split("\0"):
+                if not entry:
+                    continue
+                meta, _, path = entry.partition("\t")
+                if not path.endswith(".lean"):
+                    continue
+                blobs.append((meta.split()[-1], path))
+                modules.add(path[:-5].replace("/", "."))
+            modules.update(("Stacks", "StacksCore", "StacksFrontier"))
+            self.assertEqual(
+                [p for _, p in blobs], ["Stacks.lean"],
+                "scratch archive did not carry exactly the planted root",
+            )
+            results = _surface_scan(repo, blobs, modules)
+            self.assertEqual(
+                (results["checked"], results["blob_count"]), (1, 1),
+                "the merged scratch pass did not read the planted blob",
+            )
+            self.assertTrue(
+                results["coverage_diffs"],
+                "the merged scan missed the planted doubled public restart",
+            )
+            self.assertIn(
+                "Stacks.H23planted", results["coverage_diffs"][0][2],
+                "the merged coverage walk did not count the restarted "
+                "public name (H22 chain lost in the merge)",
+            )
+            self.assertTrue(
+                results["entries_diffs"],
+                "the merged scan missed the planted bare same-line restart",
+            )
+            self.assertEqual(
+                results["unresolved_own"],
+                {"StacksFrontier", "StacksFrontier.H23ghost"},
+                "the merged resolve side lost a planted restart verdict "
+                "(first: public-restart junk flag on the own head; "
+                "second: dangling restarted own name)",
+            )
+        finally:
+            shutil.rmtree(scratch, ignore_errors=True)
 
     def test_quoted_name_extraction_agrees_between_scans(self):
         """The two suites extract the SAME own-module names from every
