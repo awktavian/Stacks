@@ -786,6 +786,88 @@ class PinConsistencyTest(unittest.TestCase):
 
 
 class OwnImportResolutionTest(unittest.TestCase):
+    def test_a_merged_scan_legs_share_one_blob_pass(self):
+        """STACKS-H23 (STACKS-H22 REC 3, merge option): the whole-tree
+        resolve leg and the surfaces-agreement leg read EVERY tracked
+        `.lean` blob, and H22 left them as TWO full `git cat-file
+        --batch` passes -- the toolchain suite grew 24/24 -> 25/25 and
+        197.3s at load ~48 for the second one. All the legs involved
+        are pure scans over the same blob bytes, so the sound merge is
+        ONE blob loop computing all three surfaces per blob (entries /
+        coverage / names); merging changes no verdict -- the lane
+        pinned the old-vs-new result tables byte-identical at
+        6f81a926f, and
+        `test_merged_scan_flags_planted_restarts_in_scratch_tree`
+        shows the merged loop still goes red on a planted restart.
+
+        This leg pins the merge as a PROCESS fact: the two whole-tree
+        scan legs must spawn AT MOST ONE `cat-file --batch` between
+        them (one memoized merged scan serving both), never two.
+        Pre-cure this leg is RED at 6f81a926f: the two legs spawned
+        TWO passes and it fails `2 not less than or equal to 1`.
+
+        REC 3's alternative -- moving the agreement leg behind a cheap
+        restart-line census gate -- was REJECTED from evidence at this
+        pin, not from taste: the gate's own grep `^[[:space:]]*import.*
+        import` matches 17 tracked lines (all English prose inside
+        comments, re-measured at 6f81a926f; the unanchored superset
+        matches 90), so the blob pass would run anyway -- and no
+        raw-line grep is SOUND as the gate: `import A public` + newline
+        + `import B` diverges the coverage surfaces through the wrapped
+        restart the walk chains (`_PUBLIC_RESTART_RE` in
+        `lean_module_names.py`), a command hidden behind a line-leading
+        block comment (`/- c -/ import A import B`) is invisible to any
+        line-anchored pattern yet real to the blanked scan, and both
+        forms carry NO physical line with two `import` tokens that the
+        anchored grep catches. Proving inertness without reading blobs
+        would require blanking them -- the expensive half of the pass
+        the gate was meant to skip. The merged pass keeps the pin
+        unconditional at one pass's cost."""
+        passes = []
+        real_popen = subprocess.Popen
+
+        def spy(*args, **kwargs):
+            cmd = args[0] if args else kwargs.get("argv")
+            if isinstance(cmd, (list, tuple)) and "cat-file" in cmd:
+                passes.append(list(cmd))
+            return real_popen(*args, **kwargs)
+
+        try:
+            subprocess.Popen = spy
+            self.test_all_own_imports_resolve()
+            self.test_reexport_surfaces_agree_on_tracked_tree()
+        finally:
+            subprocess.Popen = real_popen
+        self.assertLessEqual(
+            len(passes), 1,
+            f"the two whole-tree scan legs spawned {len(passes)} "
+            "cat-file --batch passes; the merged scan must serve both "
+            "from a single blob loop (H22 REC 3 merge)",
+        )
+        merged = _head_blob_results()
+        self.assertEqual(
+            merged["blob_count"], len(_head_blob_scan()["blobs"]),
+            "the merged scan table does not cover the HEAD blob set "
+            "the legs claim to share",
+        )
+        self.assertEqual(
+            sorted(merged),
+            [
+                "blob_count",
+                "checked",
+                "coverage_diffs",
+                "entries_diffs",
+                "triple_quote_files",
+                "unresolved_own",
+            ],
+            "the merged scan table lost one of the three surfaces",
+        )
+        self.assertGreater(
+            merged["blob_count"], 1000,
+            "blob scan degenerated -- the merged pass would be a "
+            "silent no-op over an empty tree",
+        )
+
     def test_all_own_imports_resolve(self):
         """Every own-module import in every tracked `.lean` file names
         a tracked module; a dangling name fails only in a full build
