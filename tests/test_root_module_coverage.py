@@ -1046,6 +1046,185 @@ class RootCoverageTest(unittest.TestCase):
             "to the root resolve simulation",
         )
 
+    def test_same_line_public_restart_is_coverage(self):
+        """A `public import` on a same-line restart counts as
+        coverage: behind the bare `module` header every root carries,
+        `import A public import B` is TWO commands and the second is a
+        real public re-export of B (STACKS-H22, closing H18
+        recommendation 2 / H21 recommendation 1 -- the coverage
+        surface's gap to the entries surface H21 widened).
+
+        Ground truth, probed against the pinned v4.35.0 binary on this
+        seat (same instrument, no builds): behind a `module` header
+        `import Init public import Init.Prelude` rc=0 (the restarted
+        public command re-exports), the `public -> public` chain
+        rc=0, `import Init meta import Init.Prelude public import
+        Init.Data.AC` rc=0, the wrapped restart `public import` +
+        newline + name rc=0 and `public` + newline + `import` rc=0;
+        a `/- c -/` before the restart rc=0; WITHOUT the header the
+        same spelling probes rc=1 "cannot use `public import` without
+        `module`" -- which is why the chain is gated on a `module`
+        command starting the file before the head command, and why
+        H20's header-blind shape predicate keeps flagging the FIRST
+        name junk there (that decision stands, fenced; the divergence
+        is pinned below and proven inert by the toolchain suite's
+        whole-tree agreement leg, 0 restart-bearing lines in the
+        62,977 HEAD blobs at this pin, measured by this lane).
+        `import A private import B` probes rc=1 (a `private` restart
+        after a name is junk -- the walk stops there, it never
+        counts), and `import A Init.Prelude` probes rc=1 (two names
+        is not a restart). A bare or meta restart PASSED by the walk
+        is a command but not a re-export, so it enters the traversal
+        without entering the coverage list.
+
+        The cure teaches the COVERAGE pattern its own chain --
+        `import_public_reexports_from_blanked` in the shared grammar
+        -- and leaves every other surface where H21 left it: the
+        names API stays line-anchored (H15's reporting decision,
+        asserted below), `public_only` entries still do not chain,
+        and the bare-`import` chain of the resolve entries is
+        untouched. A module whose only re-export sits on such a
+        restart previously scored zero coverage while the build
+        propagated it; the coverage leg could report a tracked tier
+        "not re-exported" on exactly this spelling (and
+        `test_no_duplicate_reexports` could miss a doubled one)."""
+        samples = {
+            # the measured gap: bare head, public restart -- the
+            # restarted command IS a re-export
+            "module\nimport StacksCore public import StacksFrontier": [
+                "StacksFrontier"
+            ],
+            # public head chained by another public restart (duplicate
+            # leg below needs both entries; the list keeps multiplicity)
+            "module\npublic import StacksCore public import StacksFrontier": [
+                "StacksCore", "StacksFrontier"
+            ],
+            # a bare restart after a public head is NOT coverage
+            "module\npublic import StacksCore import StacksFrontier": [
+                "StacksCore"
+            ],
+            # bare and meta restarts are traversed, not counted
+            "module\nimport StacksCore import StacksCore.Foo "
+            "public import StacksFrontier": ["StacksFrontier"],
+            "module\nimport StacksCore meta import StacksCore.Foo "
+            "public import StacksFrontier": ["StacksFrontier"],
+            # `public meta import` is meta-only: not coverage (the
+            # anchored head pattern already said so; the walk agrees)
+            "module\nimport StacksCore public meta import StacksCore.Foo": [],
+            # the restart's own name wraps (formatter style) and the
+            # `public` token may sit at end of the previous line --
+            # both probed rc=0
+            "module\nimport StacksCore public import\n  StacksFrontier": [
+                "StacksFrontier"
+            ],
+            "module\nimport StacksCore public\nimport StacksFrontier": [
+                "StacksFrontier"
+            ],
+            # a blanked block comment between commands still separates
+            # them on the SAME physical line (probed rc=0); a `--`
+            # comment swallows the rest, so no restart is seen
+            "module\nimport StacksCore /- note -/ public import "
+            "StacksFrontier": ["StacksFrontier"],
+            "module\nimport StacksCore -- note public import "
+            "StacksFrontier": [],
+            # no `module` header: `public import` mid-line is rc=1
+            # "cannot use `public import` without `module`" -- the
+            # gate keeps this invisible-to-the-build spelling exactly
+            # as invisible as the anchored pattern had it
+            "import StacksCore public import StacksFrontier": [],
+            # `all` on the restart mirrors the anchored head arm (the
+            # pinned head model counts `public import all` as
+            # coverage; the binary rejects it in either position --
+            # adjacent invalidity class, 0 occurrences, recorded in
+            # this lane's envelope, NOT silently moved here)
+            "module\nimport StacksCore public import all StacksFrontier": [
+                "StacksFrontier"
+            ],
+            # glued keyword and `private` restarts stop the walk --
+            # `publicimport` is one identifier token, `private
+            # import` after a name probes rc=1 (neither parses as a
+            # re-export even in principle)
+            "module\nimport StacksCore publicimport StacksFrontier": [],
+            "module\nimport StacksCore private import StacksFrontier": [],
+            # restart chaining reaches a dangling second public name:
+            # coverage counts what the command re-exports; the
+            # resolve legs own the dangling verdict, red never invisible
+            "module\nimport StacksCore public import StacksFrontier "
+            "public import Stacks.Nope": ["StacksFrontier", "Stacks.Nope"],
+            # the doubled re-export the duplicate leg must now see
+            "module\npublic import StacksCore public import StacksCore": [
+                "StacksCore", "StacksCore"
+            ],
+            # a multiline quoted identifier stays identifier content:
+            # the blanker glues its newlines to NUL, no line-head
+            # command fires inside it, and the walk cannot enter
+            # (a guillemet stops it) -- H16's law, unchanged
+            "module\ndef «x\npublic import StacksCore.B\n» : Nat := 1": [],
+        }
+        for snippet, expected in samples.items():
+            reexports = root_reexport_names_from_text(snippet)
+            self.assertEqual(
+                reexports, expected,
+                "coverage surface mishandled a same-line public "
+                f"restart: {snippet!r}",
+            )
+        # H15's reporting decision, untouched: the NAMES surface
+        # stays line-anchored -- a restarted public name is coverage,
+        # but it is still not a reported import NAME, and the only
+        # surface that moves is the coverage membership set. Measured
+        # at this pin: [] on the gap sample while coverage counts it.
+        self.assertEqual(
+            _lmn.import_names_from_blanked(
+                _strip_lean_comments(
+                    "module\nimport StacksCore public import StacksFrontier"
+                ),
+                public_only=True,
+            ),
+            [],
+        )
+        # the entries fences stand (H21): `public_only` coverage
+        # entries do not chain, and the resolve entries stay
+        # header-blind -- H20's shape predicate flags the FIRST name
+        # junk on a public restart (`import A public import B` is
+        # rc=1 without a header, and the walk never follows a
+        # `public` token), so it never sees the second name at all.
+        # The surfaces now KNOWINGLY differ on this spelling: entries
+        # say `StacksCore` is junk-shaped, coverage says
+        # `StacksFrontier` is re-exported behind the roots' header.
+        # That divergence is deliberate, pinned here, and proven
+        # inert on real content by the toolchain suite's whole-tree
+        # surfaces-agree leg.
+        restart = "module\nimport StacksCore public import Stacks.Nope"
+        self.assertEqual(
+            root_import_entries_from_text(restart), [("StacksCore", False)],
+        )
+        self.assertTrue(_lmn.command_shape_holds_junk(restart, 24))
+        self.assertEqual(
+            _lmn.import_name_entries_from_blanked(
+                _strip_lean_comments(
+                    "module\npublic import StacksCore "
+                    "public import StacksFrontier"
+                ),
+                public_only=True,
+                original="module\npublic import StacksCore "
+                "public import StacksFrontier",
+            ),
+            [("StacksCore", False)],
+        )
+        # Resolve-simulation honesty: coverage counting the restarted
+        # name keeps it VISIBLE to the membership legs -- a module
+        # re-exported only through a restart now counts (this is the
+        # direction the gap was false in), and a dangling restarted
+        # re-export stays caught by the entries leg above.
+        self.assertEqual(
+            root_reexport_names_from_text(
+                "module\npublic import StacksCore import Stacks.Nope"
+            ),
+            ["StacksCore"],
+            "a bare restart was counted as coverage (it is not a "
+            "re-export: `import A` propagation requires `public`)",
+        )
+
     def test_multiline_guillemet_identifiers_are_not_coverage(self):
         """A multiline quoted identifier's continuation lines are
         identifier content, not re-exports, and must not count as
