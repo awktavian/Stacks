@@ -6,6 +6,7 @@ public import StacksFrontier.AlgebraicGeometry.WeilCohomology.BaseFieldExtension
 public import StacksFrontier.AlgebraicGeometry.WeilCohomology.BaseFieldExtension.GlobalSections
 public import StacksFrontier.AlgebraicGeometry.WeilCohomology.BaseFieldExtension.TraceDescent
 public import StacksFrontier.AlgebraicGeometry.WeilCohomology.Concrete.WeilChernData
+public import StacksFrontier.AlgebraicGeometry.WeilCohomology.Concrete.CycleClassPushforwardGlobalSections
 
 /-!
 # Tag 0FVT: the axioms (A1)–(A9) descend along an extension of fields
@@ -14,8 +15,11 @@ Let `k'/k` be an extension of fields and `F'/F` an extension of fields of charac
 Let `F(1), H^*, c₁^H` be data (D0), (D1), (D2') for `k` and `F`, and `F'(1), (H')^*, c₁^{H'}`
 data (D0), (D1), (D2') for `k'` and `F'`, together with an isomorphism `F(1) ⊗_F F' ≅ F'(1)` and
 functorial isomorphisms `H^*(X) ⊗_F F' ≅ (H')^*(X_{k'})` compatible with the first Chern classes
-(`Stacks.WeilCohomology.FieldExtensionComparison`). If the primed data satisfy (A1)–(A9), so do
-the unprimed ones.
+(`Stacks.WeilCohomology.FieldExtensionComparison`). If the primed data satisfy (A1)–(A8), so do
+the unprimed ones (with (A9), which follows from (A1)–(A8)).
+
+Axiom (A9) of the primed data is never assumed here: it follows from (A1)–(A8)
+(`WeilChernData.divisorTrace_of_globalSections`), so every descent below takes (A8) only.
 -/
 
 @[expose] public noncomputable section
@@ -136,10 +140,13 @@ theorem traceAxiom :
     (Φ.pull_κ_γ_diagonalClass 𝔚' X d hX) lam' hlam'
 
 include Φ in
-/-- **Axiom (A9) descends.** -/
-theorem divisorTraceAxiom (h9 : 𝔚'.DivisorTrace) :
+/-- **Axiom (A9) descends.** Axiom (A9) of the primed data is not assumed: it follows from
+(A1)–(A8) (`WeilChernData.divisorTrace_of_globalSections`), so the descent needs only (A8) of
+`𝔚'`. -/
+theorem divisorTraceAxiom (h8 : 𝔚'.GlobalSections) :
     𝔇.DivisorTraceAxiomFor (Φ.kunnethAxiom' 𝔚') (Φ.γ 𝔚') := by
   intro X Y d hX hY i D hD e he lamX lamY hlX hlY a ha
+  have h9 := 𝔚'.divisorTrace_of_globalSections h8
   have hD' : Stacks.Divisors.IsEffectiveCartierDivisor (D.comap (baseChangeProj (k' := k') X)) :=
     Stacks.Divisors.isPullbackDefined_of_flat _ D hD
   have ext := fun Z d hZ => Φ.exists_traceContract_eq_one_extend (Φ.kunnethAxiom' 𝔚')
@@ -194,10 +201,10 @@ theorem globalSections_toWeilChernData (h8 : 𝔚'.GlobalSections) :
     (Φ.toWeilChernData 𝔚').GlobalSections :=
   Φ.globalSectionsAxiom h8
 
-/-- (A9) for the descended data. -/
-theorem divisorTrace_toWeilChernData (h9 : 𝔚'.DivisorTrace) :
+/-- (A9) for the descended data: from (A8) of `𝔚'`, since (A9) follows from (A1)–(A8). -/
+theorem divisorTrace_toWeilChernData (h8 : 𝔚'.GlobalSections) :
     (Φ.toWeilChernData 𝔚').DivisorTrace :=
-  Φ.divisorTraceAxiom 𝔚' h9
+  Φ.divisorTraceAxiom 𝔚' h8
 
 end FieldExtensionComparison
 
@@ -208,29 +215,29 @@ isomorphism `F(1) ⊗_F F' ≅ F'(1)` and isomorphisms `H^*(X) ⊗_F F' ≅ (H')
 `F'`-algebras, functorial in the smooth projective scheme `X` over `k`, under which `c₁^H` and
 `c₁^{H'}` correspond (`Φ`, a `Stacks.WeilCohomology.FieldExtensionComparison`). If
 `F'(1), (H')^*, c₁^{H'}` satisfy (A1)–(A9) — (A1)–(A7) being the fields of
-`Stacks.WeilCohomology.WeilChernData`, (A8) `GlobalSections`, (A9) `DivisorTrace` — then
+`Stacks.WeilCohomology.WeilChernData`, (A8) `GlobalSections` — (A9) `DivisorTrace` is not
+assumed: it follows from (A1)–(A8) (`WeilChernData.divisorTrace_of_globalSections`) — then
 `F(1), H^*, c₁^H` satisfy (A1)–(A9): (A1)–(A5), (A6) for the cycle class map `γ` of Tag 0FIF of
 the data `𝔇` (which (A1)–(A4) determine), (A7), (A8), and (A9) for that `γ`. -/
 @[stacks 0FVT]
 theorem exists_axioms_of_fieldExtension [CharZero F] [CharZero F'] (𝔇 : FirstChernClassData k F)
     (𝔚' : WeilChernData k' F') (Φ : FieldExtensionComparison 𝔇 𝔚'.toFirstChernClassData)
-    (h8 : 𝔚'.GlobalSections) (h9 : 𝔚'.DivisorTrace) :
+    (h8 : 𝔚'.GlobalSections) :
     ∃ (hA1 : 𝔇.CoproductAxiom) (hA2 : 𝔇.PullbackAxiom) (hA3 : 𝔇.ProjectiveBundleAxiom)
       (hA4 : 𝔇.DivisorAxiom) (hA5 : 𝔇.KunnethAxiom),
       𝔇.TraceAxiomFor hA5 (𝔇.cycleClassOf hA1 hA2 hA3 hA4) ∧ 𝔇.BlowupAxiom ∧
         𝔇.GlobalSectionsAxiom ∧ 𝔇.DivisorTraceAxiomFor hA5 (𝔇.cycleClassOf hA1 hA2 hA3 hA4) :=
   ⟨Φ.coproductAxiom' 𝔚', Φ.pullbackAxiom' 𝔚', Φ.projectiveBundleAxiom' 𝔚', Φ.divisorAxiom' 𝔚',
     Φ.kunnethAxiom' 𝔚', Φ.traceAxiom 𝔚', Φ.blowupAxiom 𝔚'.blowup, Φ.globalSectionsAxiom h8,
-    Φ.divisorTraceAxiom 𝔚' h9⟩
+    Φ.divisorTraceAxiom 𝔚' h8⟩
 
 /-- **Tag 0FVT, bundled**: the data `𝔇` underlie data satisfying (A1)–(A7) which also satisfy
-(A8) and (A9). -/
+(A8) and (A9) — (A9) of the primed data follows from (A8) and is not assumed. -/
 theorem exists_weilChernData_of_fieldExtension [CharZero F] [CharZero F']
     (𝔇 : FirstChernClassData k F) (𝔚' : WeilChernData k' F')
-    (Φ : FieldExtensionComparison 𝔇 𝔚'.toFirstChernClassData) (h8 : 𝔚'.GlobalSections)
-    (h9 : 𝔚'.DivisorTrace) :
+    (Φ : FieldExtensionComparison 𝔇 𝔚'.toFirstChernClassData) (h8 : 𝔚'.GlobalSections) :
     ∃ 𝔚 : WeilChernData k F, 𝔚.toFirstChernClassData = 𝔇 ∧ 𝔚.GlobalSections ∧ 𝔚.DivisorTrace :=
   ⟨Φ.toWeilChernData 𝔚', rfl, Φ.globalSections_toWeilChernData 𝔚' h8,
-    Φ.divisorTrace_toWeilChernData 𝔚' h9⟩
+    Φ.divisorTrace_toWeilChernData 𝔚' h8⟩
 
 end Stacks.WeilCohomology
