@@ -91,7 +91,9 @@ theorem sum_count_normalizedFactors_mul_natDegree (q : k[X]) (hq : q ≠ 0) (s :
     simp [mul_comm]
   rw [← key, Finset.sum_subset hs]
   intro p _ hp
-  simp [Multiset.count_eq_zero_of_notMem (by simpa using hp)]
+  have hp' : p ∉ normalizedFactors q := fun h => hp (Multiset.mem_toFinset.mpr h)
+  rw [Multiset.count_eq_zero_of_notMem hp']
+  simp
 
 /-! ### Orders of a rational function on the projective line -/
 
