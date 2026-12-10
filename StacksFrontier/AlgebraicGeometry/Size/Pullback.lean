@@ -8,7 +8,7 @@ public import Mathlib.Order.CompletePartialOrder
 import Mathlib.RingTheory.Localization.Cardinality
 public import Mathlib.Combinatorics.Quiver.ReflQuiver
 import Mathlib.AlgebraicGeometry.Morphisms.Affine
-public import Mathlib.AlgebraicGeometry.Pullbacks
+public import Mathlib.AlgebraicGeometry.PullbackCarrier
 
 
 /-!
