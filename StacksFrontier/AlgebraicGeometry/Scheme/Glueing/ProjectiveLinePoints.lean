@@ -160,10 +160,10 @@ theorem bijOn_affineLineGenerator :
           Spec (.of (Polynomial k))).asIdeal ≠ ⊥ :=
         fun h ↦ hpi.ne_zero (Ideal.span_singleton_eq_bot.1 h)
       obtain ⟨hgm, -, hgspan⟩ := affineLineGenerator_spec _ hne
-      have hspan : Ideal.span {p} =
-          Ideal.span {affineLineGenerator
+      have hspan : Ideal.span ({p} : Set (Polynomial k)) =
+          Ideal.span (Set.singleton (affineLineGenerator
             (⟨Ideal.span {p}, (Ideal.span_singleton_prime hpi.ne_zero).2 hpi.prime⟩ :
-              Spec (.of (Polynomial k)))} := hgspan
+              Spec (.of (Polynomial k))))) := hgspan
       refine Polynomial.eq_of_monic_of_associated hgm hpm (associated_of_dvd_dvd ?_ ?_)
       · exact Ideal.span_singleton_le_span_singleton.1 hspan.le
       · exact Ideal.span_singleton_le_span_singleton.1 hspan.ge

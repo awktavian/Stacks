@@ -1,6 +1,6 @@
 module
 
-public import StacksFrontier.AlgebraicGeometry.Chow.Degrees.ZeroCycleDegreeFormula
+public import StacksFrontier.AlgebraicGeometry.Chow.ProjectiveLineDivisorDegree.ResidueDegree
 public import StacksFrontier.AlgebraicGeometry.Chow.GysinConstruction.IntegralComponent
 public import StacksFrontier.AlgebraicGeometry.Chow.ProperPushforwardDivisor
 public import StacksFrontier.AlgebraicGeometry.Chow.ProperPushforwardPrincipal.ProjectiveLineFunctionField
@@ -288,42 +288,13 @@ theorem residueDegree_projectiveLineAffineStructureMorphism_eq_natDegree
     {p : Polynomial k} (hp : Irreducible p) (x : Spec (.of (Polynomial k)))
     (hxId : x.asIdeal = Ideal.span {p}) :
     (projectiveLineAffineStructureMorphism k).residueDegree x = p.natDegree := by
-  have hmax : (Ideal.span {p} : Ideal (Polynomial k)).IsMaximal := by
-    simpa [← Ideal.submodule_span_eq] using PrincipalIdealRing.isMaximal_of_irreducible hp
-  let _ : Field (Polynomial k ⧸ Ideal.span {p}) := Ideal.Quotient.field _
-  set φ : CommRingCat.of (Polynomial k) ⟶ CommRingCat.of (Polynomial k ⧸ Ideal.span {p}) :=
-    CommRingCat.ofHom (Ideal.Quotient.mk (Ideal.span {p})) with hφ
-  have _ : IsClosedImmersion (Spec.map φ) :=
-    IsClosedImmersion.spec_of_surjective φ Ideal.Quotient.mk_surjective
-  set z : Spec (.of (Polynomial k ⧸ Ideal.span {p})) := default with hzdef
-  have hzb : z.asIdeal = ⊥ := by
-    rcases Ideal.eq_bot_or_top z.asIdeal with h | h
-    · exact h
-    · exact absurd h z.2.ne_top
-  have hbase : (Spec.map φ).base z = x := by
-    refine PrimeSpectrum.ext ?_
-    show z.asIdeal.comap (Ideal.Quotient.mk (Ideal.span {p})) = x.asIdeal
-    rw [hzb, hxId, ← RingHom.ker_eq_comap_bot, Ideal.mk_ker]
-  have hq := Stacks.Chow.residueDegree_of_bijective_residueFieldMap_comp (Spec.map φ)
-    (projectiveLineAffineStructureMorphism k) z
-    (Stacks.Chow.bijective_residueFieldMap_of_isClosedImmersion (Spec.map φ) z)
-  rw [hbase] at hq
-  let _ : Algebra k Γ(Spec (.of (Polynomial k ⧸ Ideal.span {p})), ⊤) :=
-    ((Scheme.ΓSpecIso (.of k)).inv ≫
-      (Spec.map φ ≫ projectiveLineAffineStructureMorphism k).appTop).hom.toAlgebra
-  rw [← hq, Stacks.Chow.residueDegree_eq_finrank_globalSections k _ z]
-  refine Eq.trans (Algebra.finrank_eq_of_equiv_equiv (RingEquiv.refl k)
-    (Scheme.ΓSpecIso (.of (Polynomial k ⧸ Ideal.span {p}))).commRingCatIsoToRingEquiv ?_)
-    finrank_quotient_span_eq_natDegree
-  have hmor : (Scheme.ΓSpecIso (.of k)).inv ≫
-      (Spec.map φ ≫ projectiveLineAffineStructureMorphism k).appTop ≫
-        (Scheme.ΓSpecIso (.of (Polynomial k ⧸ Ideal.span {p}))).hom
-      = CommRingCat.ofHom (Polynomial.C : k →+* Polynomial k) ≫ φ := by
-    rw [show Spec.map φ ≫ projectiveLineAffineStructureMorphism k
-        = Spec.map (CommRingCat.ofHom (Polynomial.C : k →+* Polynomial k) ≫ φ) from
-      (Spec.map_comp _ _).symm, Scheme.ΓSpecIso_naturality, Iso.inv_hom_id_assoc]
-  ext a
-  exact (ConcreteCategory.congr_hom hmor a).symm
+  classical
+  have hpn : Irreducible (normalize p) := (associated_normalize p).irreducible hp
+  have hspan : Ideal.span ({normalize p} : Set (Polynomial k)) = Ideal.span {p} :=
+    Ideal.span_singleton_eq_span_singleton.mpr (associated_normalize p).symm
+  rw [Stacks.Chow.residueDegree_specMap_polynomialC k hpn
+    (Polynomial.monic_normalize hp.ne_zero) x (hxId.trans hspan.symm),
+    Polynomial.natDegree_normalize]
 
 /-- The order of vanishing of a rational function on the projective line at the closed point of
 the first chart cut out by a monic irreducible `p` is `Stacks.Chow.ordAt p`. -/

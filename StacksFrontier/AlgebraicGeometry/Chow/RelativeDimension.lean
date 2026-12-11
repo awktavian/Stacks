@@ -3,6 +3,7 @@ module
 public import StacksFrontier.Topology.Dimension.DimensionFunctionIsCatenary
 public import Mathlib.AlgebraicGeometry.IdealSheaf.Functorial
 public import Mathlib.FieldTheory.FinTrdeg
+import Mathlib.RingTheory.KrullDimension.Field
 public import StacksFrontier.AlgebraicGeometry.Chow.Vocabulary
 public import StacksFrontier.AlgebraicGeometry.Morphisms.FiniteType.DimensionFormula
 public import StacksFrontier.AlgebraicGeometry.Variety.Defs.Dimension.NoetherianFibre

@@ -1,10 +1,10 @@
 module
 
 public import Mathlib.AlgebraicGeometry.Morphisms.Separated
+import Mathlib.AlgebraicGeometry.PullbackCarrier
 public import Mathlib.RingTheory.TensorProduct.Maps
 public import StacksCore.Tactic.StacksAttribute
 public import StacksFrontier.AlgebraicGeometry.Scheme.Glueing.ProjectiveLine
-import StacksFrontier.AlgebraicGeometry.FormalSpace.CompletionSubspaceAffineChart
 
 /-!
 # The projective line is separated over its base
@@ -78,9 +78,6 @@ universe u
 namespace AlgebraicGeometry
 
 /-! ### A separatedness criterion on an open cover -/
-
-/-- A pullback square may be precomposed with an isomorphism of its apex. -/
-private alias isPullback_iso_comp := Space.isPullback_iso_vertex
 
 /-- **A separatedness criterion.** A morphism `p : X ⟶ S` is separated as soon as, for every
 pair of members `U a`, `U b` of an open cover of `X`, the intersection `U a ∩ U b` maps into the
@@ -278,9 +275,11 @@ private theorem isPullback_projectiveLineCharts_of_ne {i j : ULift.{u} Bool} (hi
       (eqToHom h.symm ≫ ((projectiveLineGluingData k).t i j ≫
         (projectiveLineGluingData k).f j i))
       ((projectiveLineGluingData k).ι i) ((projectiveLineGluingData k).ι j) :=
-    isPullback_iso_comp
-      (IsPullback.of_isLimit ((projectiveLineGluingData k).vPullbackConeIsLimit i j))
-      (eqToIso h.symm)
+    (IsPullback.of_isLimit ((projectiveLineGluingData k).vPullbackConeIsLimit i j)).of_iso'
+      (eqToIso h.symm) (Iso.refl _) (Iso.refl _) (Iso.refl _)
+      (by erw [Iso.refl_hom, Category.comp_id]; rfl)
+      (by erw [Iso.refl_hom, Category.comp_id]; rfl)
+      (by simp) (by simp)
   rwa [eqToHom_comp_projectiveLineGluingData_f_of_ne k hij h,
     eqToHom_comp_projectiveLineGluingData_t_f_of_ne k hij h] at hp
 

@@ -1,7 +1,7 @@
 module
 
 public import StacksFrontier.AlgebraicGeometry.Chow.ProjectiveLineDivisorDegree.Inversion
-public import StacksFrontier.AlgebraicGeometry.Chow.ProperPushforwardPrincipal.Basic
+public import StacksFrontier.AlgebraicGeometry.Chow.ProperPushforwardPrincipal.DegreeSum
 public import StacksFrontier.AlgebraicGeometry.Chow.ProperPushforwardPrincipal.ProjectiveLineInfinity
 public import StacksFrontier.AlgebraicGeometry.Scheme.Glueing.ProjectiveLinePoints
 
