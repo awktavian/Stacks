@@ -4,7 +4,6 @@ public import Mathlib.RingTheory.DedekindDomain.Dvr
 public import Mathlib.RingTheory.KrullDimension.PID
 public import Mathlib.RingTheory.UniqueFactorizationDomain.Multiplicity
 public import StacksFrontier.AlgebraicGeometry.Chow.DvrTameSymbol.UnitPart
-import Mathlib.AlgebraicGeometry.Properties
 public import StacksFrontier.AlgebraicGeometry.Chow.ProjectiveLineDivisorDegree.OrderOfGerm
 public import StacksFrontier.AlgebraicGeometry.Chow.PrincipalDivisorPushforward.StalkTransport
 public import StacksFrontier.AlgebraicGeometry.Chow.ProperPushforwardDivisor
@@ -230,20 +229,8 @@ theorem ord_irreduciblePoint_eq_of_eq_pow_mul (hA : ¬ IsField ↑A) {ϖ : ↑A}
       (algebraMap ↑A (Localization.AtPrime (irreduciblePoint A hϖ).asIdeal) a)]
     exact ord_localization_eq_of_eq_pow_mul (irreduciblePoint A hϖ).asIdeal _ hϖ
       (irreduciblePoint_asIdeal A hϖ) n hab hb
-  have hco := coheight_irreduciblePoint A hA hϖ
-  have : Ring.KrullDimLE 1 ((Spec A).presheaf.stalk (irreduciblePoint A hϖ)) :=
-    krullDimLE_of_coheight_le hco.le
-  have hgerm_ne : ((Spec A).presheaf.germ ⊤ (irreduciblePoint A hϖ) trivial).hom
-      ((Scheme.ΓSpecIso A).inv a) ≠ 0 :=
-    fun h => ht (germ_injective_of_isIntegral (Spec A) (U := ⊤) (irreduciblePoint A hϖ) trivial
-      (by simpa using h))
-  have hff : specAlgebraMap A a ≠ 0 := fun h =>
-    ht (Scheme.germToFunctionField_injective (Spec A) ⊤ (by simpa [specAlgebraMap] using h))
-  rw [Scheme.ord_eq_iff hco hff]
-  change Ring.ordFrac _ ((Spec A).germToFunctionField ⊤ ((Scheme.ΓSpecIso A).inv a)) = _
-  rw [← Scheme.algebraMap_germ_eq_germToFunctionField (Spec A) (U := ⊤) trivial,
-    Ring.ordFrac_eq_ord _ hgerm_ne,
-    Ring.ordMonoidWithZeroHom_eq_coe _ (mem_nonZeroDivisors_of_ne_zero hgerm_ne) hring]
+  exact ord_eq_ringOrd_germ (coheight_irreduciblePoint A hA hϖ) (V := ⊤) trivial
+    ((Scheme.ΓSpecIso A).inv a) ht hring
 
 end Spec
 
