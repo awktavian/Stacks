@@ -1,5 +1,6 @@
 module
 
+public import Mathlib.RingTheory.KrullDimension.Field
 public import Mathlib.Algebra.Order.Floor.Extended
 public import Mathlib.Algebra.Order.Interval.Basic
 public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic

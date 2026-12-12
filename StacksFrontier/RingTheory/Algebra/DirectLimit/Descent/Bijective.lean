@@ -708,7 +708,6 @@ lemma exists_injective_phiAt_of_injective
         rw [AlgEquiv.symm_apply_apply, hψ]
         clear ha hb
         induction x with
-        | zero => simp
         | add a b iha ihb => simp only [add_tmul, map_add, iha, ihb]
         | tmul s b =>
             rw [Algebra.TensorProduct.map_tmul]

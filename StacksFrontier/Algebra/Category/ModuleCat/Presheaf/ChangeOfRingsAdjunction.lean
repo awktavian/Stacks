@@ -126,7 +126,6 @@ theorem tmulMap_smul (R₁ R₂ R₁' R₂' : Type*)
     tmulMap R₁ R₂ R₁' R₂' p q hsq M M' φ hφ (s • t) =
       q s • tmulMap R₁ R₂ R₁' R₂' p q hsq M M' φ hφ t := by
   induction t with
-  | zero => simp
   | add a b ha hb => simp [ha, hb, smul_add]
   | tmul a x =>
     simp only [smul_tmul', smul_eq_mul]

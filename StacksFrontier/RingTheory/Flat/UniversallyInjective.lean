@@ -443,7 +443,6 @@ theorem lTensor_rTensor_algebraMap_injective
     apply TensorProduct.ext'
     intro s t
     induction t with
-    | zero => simp
     | add x y hx hy =>
       simp only [LinearMap.coe_comp, Function.comp_apply, LinearMap.id_coe, id_eq,
         TensorProduct.tmul_add, map_add] at hx hy ⊢

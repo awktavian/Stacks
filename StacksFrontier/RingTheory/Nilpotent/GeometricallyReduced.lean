@@ -50,7 +50,6 @@ private theorem finsuppOfBasis_lTensor (b : Module.Basis κ R N) {X Y : Type*} [
     finsuppOfBasis b Y (LinearMap.lTensor N g z)
       = Finsupp.mapRange.linearMap g (finsuppOfBasis b X z) := by
   induction z with
-  | zero => simp
   | tmul n x => ext j; simp [finsuppOfBasis]
   | add z w hz hw => simp only [map_add, hz, hw]
 

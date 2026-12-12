@@ -1,6 +1,7 @@
 module
 
 
+public import Mathlib.RingTheory.KrullDimension.Field
 public import Mathlib.RingTheory.QuasiFinite.Basic
 import Mathlib.RingTheory.KrullDimension.Polynomial
 import Mathlib.RingTheory.RegularLocalRing.Defs

@@ -70,7 +70,6 @@ private lemma mapBaseChange_incl (ξ : A ⊗[k] Ω[k⁄ℤ]) :
     KaehlerDifferential.mapBaseChange ℤ k B (incl k A B ξ) =
       KaehlerDifferential.map ℤ ℤ A B (KaehlerDifferential.mapBaseChange ℤ k A ξ) := by
   induction ξ with
-  | zero => simp
   | add x y hx hy => simp [hx, hy]
   | tmul x y =>
       simp only [incl, LinearMap.rTensor_tmul, AlgHom.toLinearMap_apply,
