@@ -6232,6 +6232,7 @@ public import StacksFrontier.AlgebraicGeometry.Chow.ProjectiveLineDivisorDegree.
 public import StacksFrontier.AlgebraicGeometry.Chow.ProjectiveLineDivisorDegree.Degree
 public import StacksFrontier.AlgebraicGeometry.Chow.ProjectiveLineDivisorDegree.Infinity
 public import StacksFrontier.AlgebraicGeometry.Chow.ProjectiveLineDivisorDegree.Inversion
+public import StacksFrontier.AlgebraicGeometry.Chow.ProjectiveLineDivisorDegree.OrderOfGerm
 public import StacksFrontier.AlgebraicGeometry.Chow.ProjectiveLineDivisorDegree.ProperCurve
 public import StacksFrontier.AlgebraicGeometry.Chow.ProjectiveLineDivisorDegree.ResidueDegree
 public import StacksFrontier.AlgebraicGeometry.Chow.ProjectiveLineDivisorDegree.SpecDegree
