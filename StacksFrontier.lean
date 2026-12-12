@@ -2872,6 +2872,7 @@ public import StacksFrontier.Algebra.Homology.RightDerivedPreservesHomology
 public import StacksFrontier.Algebra.Homology.RightDerivedSecondEdgeEpi
 public import StacksFrontier.Algebra.Homology.RightDerivedSecondEdgeMono
 public import StacksFrontier.Algebra.Homology.RightExactHomologyComparison
+public import StacksFrontier.Algebra.Homology.Schanuel
 public import StacksFrontier.Algebra.Homology.ShortComplex.AdditiveEndomorphism
 public import StacksFrontier.Algebra.Homology.ShortComplex.CokernelOfMonoMorphism
 public import StacksFrontier.Algebra.Homology.ShortComplex.DiscreteFunctorCategory

@@ -1,6 +1,6 @@
 module
 
-public import StacksFrontier.Algebra.Homology.ProjectiveDimension
+public import StacksFrontier.Algebra.Homology.Schanuel
 public import StacksFrontier.LinearAlgebra.Matrix.MinorIdeal
 import StacksCore.Tactic.EgaSgaAttribute
 
