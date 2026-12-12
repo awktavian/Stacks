@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.CategoryTheory.Limits.ExactFunctor
+import Mathlib.Algebra.Module.LocalizedModule.Exact
 public import StacksFrontier.AlgebraicGeometry.Scheme.Affine.Functoriality
 public import StacksFrontier.Topology.Sheaves.Modules.Exactness
 

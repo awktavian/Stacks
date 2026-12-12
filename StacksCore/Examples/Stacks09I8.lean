@@ -108,7 +108,7 @@ theorem transcendental_pi : Transcendental ℚ π := by
     have := congrArg (algebraMap L ℂ) hz
     rw [map_mul, map_pow, map_intCast, map_sum] at this
     simp only [← aeval_algebraMap_apply] at this
-    exact this.symm
+    simpa [IntermediateField.algebraMap_apply, eq_comm] using this
   have hroot (t) (ht : t ∈ Z) : ((∑ i ∈ t, i : L) : ℂ) ∈ f.aroots ℂ := by
     have : aeval (∑ i ∈ t, i) f = 0 := by
       rw [map_prod]
