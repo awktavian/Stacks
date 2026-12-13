@@ -54930,6 +54930,7 @@ public import StacksFrontier.Homology.ConstMapHomologicalComplexKFlat
 public import StacksFrontier.Homology.ConstMapHomologicalComplexMonoidal
 public import StacksFrontier.Homology.ConstMapHomotopyCategoryMonoidal
 public import StacksFrontier.Homology.CyclesShortComplex
+public import StacksFrontier.Homology.DependencyGhost.Detector
 public import StacksFrontier.Homology.DerivedCategory.Bridge.Basic
 public import StacksFrontier.Homology.DerivedCategory.Bridge.Hom
 public import StacksFrontier.Homology.DerivedCategory.Bridge.Pullback
