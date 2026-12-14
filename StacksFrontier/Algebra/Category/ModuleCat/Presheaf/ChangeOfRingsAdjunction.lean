@@ -125,8 +125,7 @@ theorem tmulMap_smul (R₁ R₂ R₁' R₂' : Type*)
     (s : R₂) (t : TensorProduct R₁ R₂ M) :
     tmulMap R₁ R₂ R₁' R₂' p q hsq M M' φ hφ (s • t) =
       q s • tmulMap R₁ R₂ R₁' R₂' p q hsq M M' φ hφ t := by
-  induction t with
-  | zero => simp
+  induction t using TensorProduct.inductionOn with
   | add a b ha hb => simp [ha, hb, smul_add]
   | tmul a x =>
     simp only [smul_tmul', smul_eq_mul]
@@ -150,8 +149,8 @@ theorem nat_sq (θ : O₁ ⟶ O₂) {X Y : Cᵒᵖ} (f : X ⟶ Y) :
   exact h2.symm
 
 theorem G_semilin (G : PMod O₁) {X Y : Cᵒᵖ} (f : X ⟶ Y) (r : O₁.obj X) (x : G.obj X) :
-    (G.map f).hom (r • x) = (O₁.map f).hom r • (G.map f).hom x :=
-  (G.map f).hom.map_smul r x
+    (G.map f).hom (r • x) = (O₁.map f).hom r • ((G.map f).hom x : G.obj Y) :=
+  G.map_smul f r x
 
 noncomputable def cofMap (θ : O₁ ⟶ O₂) (G : PMod O₁) {X Y : Cᵒᵖ} (f : X ⟶ Y) :
     cofObj θ G X ⟶ (ModuleCat.restrictScalars ((ringPresheaf O₂).map f).hom).obj (cofObj θ G
@@ -174,7 +173,8 @@ theorem cofMap_tmul (θ : O₁ ⟶ O₂) (G : PMod O₁) {X Y : Cᵒᵖ} (f : X 
     (a : O₂.obj X) (x : G.obj X) :
     letI := (θ.app X).hom.toAlgebra
     letI := (θ.app Y).hom.toAlgebra
-    (cofMap θ G f).hom (a ⊗ₜ[O₁.obj X] x) = ((O₂.map f).hom a) ⊗ₜ[O₁.obj Y] ((G.map f).hom x) := by
+    (cofMap θ G f).hom (a ⊗ₜ[O₁.obj X] x) =
+      ((O₂.map f).hom a) ⊗ₜ[O₁.obj Y] ((G.map f).hom x : G.obj Y) := by
   let := (θ.app X).hom.toAlgebra
   let := (θ.app Y).hom.toAlgebra
   change (tmulMap (O₁.obj X) (O₂.obj X) (O₁.obj Y) (O₂.obj Y)
