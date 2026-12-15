@@ -48256,6 +48256,7 @@ public import StacksFrontier.CategoryTheory.MittagLefflerSections
 public import StacksFrontier.CategoryTheory.MittagLefflerSelection
 public import StacksFrontier.CategoryTheory.MonoPushforward
 public import StacksFrontier.CategoryTheory.Monoidal.ActionGroupoid
+public import StacksFrontier.CategoryTheory.Monoidal.ActionTransporter
 public import StacksFrontier.CategoryTheory.Monoidal.BidualityTransfer
 public import StacksFrontier.CategoryTheory.Monoidal.BifunctorIntegerPowers
 public import StacksFrontier.CategoryTheory.Monoidal.BifunctorIntegerPowersCongr
