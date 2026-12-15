@@ -1,7 +1,10 @@
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Data.Fintype.Basic
-import Mathlib.Tactic
+module
 
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Data.Fintype.Basic
+public import Mathlib.Tactic
+
+public section
 namespace StacksFrontier.FiniteCounting
 
 variable {V E : Type*} [Fintype E]

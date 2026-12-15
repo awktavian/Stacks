@@ -1,5 +1,8 @@
-import Mathlib.Algebra.Group.Defs
+module
 
+public import Mathlib.Algebra.Group.Defs
+
+public section
 namespace StacksFrontier.FiniteCounting
 
 variable {A G : Type*} [Mul A]

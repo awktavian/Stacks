@@ -1,6 +1,9 @@
-import Mathlib.Topology.Order.IntermediateValue
-import Mathlib.Topology.Instances.Real.Lemmas
+module
 
+public import Mathlib.Topology.Order.IntermediateValue
+public import Mathlib.Topology.Instances.Real.Lemmas
+
+public section
 namespace StacksFrontier.FiniteCounting
 
 /-- Changing the order of two continuous trajectories on a line forces coincidence. -/
