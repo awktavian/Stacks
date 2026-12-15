@@ -8,3 +8,4 @@ public import StacksFrontier.Finite.LPSeamGluing
 public import StacksFrontier.Finite.BoundaryOrbitGluing
 public import StacksFrontier.Finite.DiagonalDoubleCoset
 public import StacksFrontier.Finite.OrbitAverage
+public import StacksFrontier.Finite.AnalogueDigitalTopology
