@@ -62,7 +62,7 @@ theorem closed_turn_relift (count : E → ℤ) (head tail : E → V)
     (∑ e, count e * (turn e + lift (head e) - lift (tail e))) =
       ∑ e, count e * turn e := by
   classical
-  letI := Fintype.ofFinite V
+  let _ := Fintype.ofFinite V
   have groupBy (endpt : E → V) :
       (∑ e, count e * lift (endpt e)) =
         ∑ v, (∑ e, if endpt e = v then count e else 0) * lift v := by
