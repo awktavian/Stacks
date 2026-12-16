@@ -54692,6 +54692,7 @@ public import StacksFrontier.Examples.CategoryTheory.FiniteSheetTransfer
 public import StacksFrontier.Examples.CategoryTheory.PairedInvolutionScreen
 public import StacksFrontier.Examples.CategoryTheory.HermitianSeam
 public import StacksFrontier.Examples.CategoryTheory.SplitAlgebraTrace
+public import StacksFrontier.Examples.CategoryTheory.TranscendentalParity
 public import StacksFrontier.Examples.Completion.AdicTowerEquivalence
 public import StacksFrontier.Examples.Completion.ComplementFormalFunctionsWitness
 public import StacksFrontier.Examples.Completion.CompleteModuleCategory
