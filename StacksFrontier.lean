@@ -54687,6 +54687,7 @@ public import StacksFrontier.Examples.Algebra.UniversallySubmersiveNotVCovering
 public import StacksFrontier.Examples.BaseChange.SheafHomPseudoCoherentCounterexample
 public import StacksFrontier.Examples.BaseChange.ZModFourTor
 public import StacksFrontier.Examples.CategoryTheory.AbelianCategoryWithLargeExt
+public import StacksFrontier.Examples.CategoryTheory.FilteredMeasurementDescent
 public import StacksFrontier.Examples.Completion.AdicTowerEquivalence
 public import StacksFrontier.Examples.Completion.ComplementFormalFunctionsWitness
 public import StacksFrontier.Examples.Completion.CompleteModuleCategory
