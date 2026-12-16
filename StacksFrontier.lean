@@ -54688,6 +54688,7 @@ public import StacksFrontier.Examples.BaseChange.SheafHomPseudoCoherentCounterex
 public import StacksFrontier.Examples.BaseChange.ZModFourTor
 public import StacksFrontier.Examples.CategoryTheory.AbelianCategoryWithLargeExt
 public import StacksFrontier.Examples.CategoryTheory.FilteredMeasurementDescent
+public import StacksFrontier.Examples.CategoryTheory.FiniteSheetTransfer
 public import StacksFrontier.Examples.CategoryTheory.HermitianSeam
 public import StacksFrontier.Examples.Completion.AdicTowerEquivalence
 public import StacksFrontier.Examples.Completion.ComplementFormalFunctionsWitness
