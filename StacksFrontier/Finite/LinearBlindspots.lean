@@ -83,6 +83,45 @@ theorem exact_mask_recovery_iff (s u t : Finset ι) :
   · intro h
     exact ⟨decode s t, decode_of_subset s u t h⟩
 
+/-- Two consecutive coordinate filters keep just their intersection. -/
+theorem mask_comp (s u : Finset ι) (x : ι → ℝ) :
+    mask u (mask s x) = mask (s ∩ u) x := by
+  funext i
+  by_cases hs : i ∈ s <;> by_cases hu : i ∈ u <;>
+    simp only [mask, Finset.mem_inter, hs, hu, true_and, false_and, and_false, ite_true, ite_false]
+
+/-- The support still visible after each successive stage signs off. -/
+def survivingMask (seed : Finset ι) (stages : List (Finset ι)) : Finset ι :=
+  stages.foldl (fun support stage => support ∩ stage) seed
+
+/-- Apply the initial mask, then apply each stage to the previous readout,
+rather than re-reading erased coordinates from the original signal. -/
+def serialMask (seed : Finset ι) (stages : List (Finset ι)) (x : ι → ℝ) : ι → ℝ :=
+  stages.foldl (fun readout stage => mask stage readout) (mask seed x)
+
+/-- Compile a series of exact filters into a single mask. There is no
+independence assumption or re-sampling at an intermediate layer. -/
+theorem serialMask_eq (seed : Finset ι) (stages : List (Finset ι)) (x : ι → ℝ) :
+    serialMask seed stages x = mask (survivingMask seed stages) x := by
+  induction stages generalizing seed with
+  | nil => rfl
+  | cons u stages ih =>
+    change stages.foldl (fun readout stage => mask stage readout) (mask u (mask seed x)) =
+      mask (survivingMask (seed ∩ u) stages) x
+    rw [mask_comp]
+    exact ih (seed ∩ u)
+
+/-- Two serial pipelines fed by the same signal can be decoded jointly
+exactly when the target is covered by their surviving supports. Stages in
+series intersect; branches with separately retained readouts cover by union. -/
+theorem parallel_serial_mask_recovery_iff (s u t : Finset ι)
+    (left right : List (Finset ι)) :
+    (∃ D : ((ι → ℝ) × (ι → ℝ)) → (ι → ℝ),
+        ∀ x, D (serialMask s left x, serialMask u right x) = mask t x) ↔
+      t ⊆ survivingMask s left ∪ survivingMask u right := by
+  simp only [serialMask_eq]
+  exact exact_mask_recovery_iff (survivingMask s left) (survivingMask u right) t
+
 /-- Perturbations are never amplified in any individual recovered coordinate;
 this is an l-infinity statement, not a calibration of analog sensors. -/
 theorem decode_coordinate_lipschitz (s t : Finset ι) (a b : (ι → ℝ) × (ι → ℝ)) (i : ι) :
@@ -126,6 +165,9 @@ end Coordinates
 #print axioms joined_target_factors_iff
 #print axioms decode_of_subset
 #print axioms exact_mask_recovery_iff
+#print axioms mask_comp
+#print axioms serialMask_eq
+#print axioms parallel_serial_mask_recovery_iff
 #print axioms decode_coordinate_lipschitz
 #print axioms decode_coordinate_lipschitz_attained
 #print axioms minimum_addition_feasible
