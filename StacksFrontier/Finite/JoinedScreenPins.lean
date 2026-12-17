@@ -109,4 +109,45 @@ theorem separate_residues_do_not_glue :
 #print axioms image_join_of_injective
 #print axioms separate_residues_do_not_glue
 
+
+section TraceTower
+
+variable {A B C R : Type*} [Monoid A] [Monoid B] [Monoid C]
+
+/-- A composition of marked trace comparisons retains the trace of the same
+marked operator. Multiplicativity alone is not a trace-comparison hypothesis. -/
+theorem markedTrace_tower (push : A →* B) (next : B →* C)
+    (traceA : A → R) (traceB : B → R) (traceC : C → R) (mark P : A)
+    (hAB : traceB (push (mark * P)) = traceA (mark * P))
+    (hBC : traceC (next (push mark * push P)) = traceB (push mark * push P)) :
+    traceC (next (push mark) * next (push P)) = traceA (mark * P) := by
+  rw [← map_mul next, hBC, ← map_mul push, hAB]
+
+/-- A genuinely inhabited pin descends through a candidate map when the two
+readouts agree on the allowed candidates. The target fiber is the actual image. -/
+theorem pins_image_of_readout_agrees {Z : Type*} (f : X → Z) (a : X → Y)
+    (b : Z → Y) (S : Set X) (y : Y) (hp : Pins a S y)
+    (hag : ∀ x ∈ S, b (f x) = a x) : Pins b (f '' S) y := by
+  obtain ⟨⟨x, hx⟩, h⟩ := hp
+  refine ⟨⟨f x, ⟨x, hx, rfl⟩⟩, ?_⟩
+  rintro _ ⟨w, hw, rfl⟩
+  exact (hag w hw).trans (h w hw)
+
+/-- On a single rational mode the identity projector has ordinary trace 1
+for both sign insertions; it cannot determine the inserted trace. -/
+theorem unmarked_oneMode_has_no_decoder :
+    ¬ ∃ decode : ℚ → ℚ, ∀ sign : Bool,
+      decode 1 = (if sign then (1 : ℚ) else -1) * 1 := by
+  rintro ⟨decode, h⟩
+  have hp := h true
+  have hn := h false
+  norm_num at hp hn
+  linarith
+
+#print axioms markedTrace_tower
+#print axioms pins_image_of_readout_agrees
+#print axioms unmarked_oneMode_has_no_decoder
+
+end TraceTower
+
 end StacksFrontier.Finite.JoinedScreenPins
