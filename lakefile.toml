@@ -24,7 +24,7 @@ roots = ["StacksCore"]
 
 [[lean_lib]]
 name = "StacksFrontier"
-roots = ["StacksFrontier", "StacksFrontier.Finite.VertexLinkWinding"]
+roots = ["StacksFrontier", "StacksFrontier.Finite.VertexLinkWinding", "StacksFrontier.Finite.CharacterAverage"]
 
 [[lean_lib]]
 name = "Stacks"
