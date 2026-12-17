@@ -1,6 +1,9 @@
 module
 
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Data.Finset.Card
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Data.Fintype.BigOperators
 public import Mathlib.Algebra.Order.Field.Rat
@@ -60,9 +63,27 @@ public theorem first_ten_collision :
   rw [distanceSq_split]
   simp [distanceSq, y, tail, Finset.sum_ite_eq']
 
+/-- Exact exchange certificate for selecting highest weights among unrotated
+coordinate subsets. Common coordinates cancel and ties are admitted. -/
+public theorem max_weight_of_threshold {T : Type*} [DecidableEq T]
+    (A B : Finset T) (w : T → ℚ) (threshold : ℚ) (same : A.card = B.card)
+    (high : ∀ i ∈ A \ B, threshold ≤ w i)
+    (low : ∀ i ∈ B \ A, w i ≤ threshold) :
+    (∑ i ∈ B, w i) ≤ ∑ i ∈ A, w i := by
+  have count := (Finset.card_sdiff_eq_card_sdiff_iff (s := B) (t := A)).2 same.symm
+  have hlow : (∑ i ∈ B \ A, w i) ≤ ∑ _i ∈ B \ A, threshold := Finset.sum_le_sum low
+  have hhigh : (∑ _i ∈ A \ B, threshold) ≤ ∑ i ∈ A \ B, w i := Finset.sum_le_sum high
+  have const : (∑ _i ∈ B \ A, threshold) = ∑ _i ∈ A \ B, threshold := by
+    simp only [Finset.sum_const, count]
+  have rest := hlow.trans (const.le.trans hhigh)
+  rw [← Finset.sum_inter_add_sum_sdiff B A w, ← Finset.sum_inter_add_sum_sdiff A B w,
+    Finset.inter_comm B A]
+  exact add_le_add (le_refl _) rest
+
 end StacksFrontier.Finite.CoordinateProjectionRanking
 
 #print axioms StacksFrontier.Finite.CoordinateProjectionRanking.distanceSq_split
 #print axioms StacksFrontier.Finite.CoordinateProjectionRanking.orthogonal_energy
 #print axioms StacksFrontier.Finite.CoordinateProjectionRanking.rank_of_tail_bounds
 #print axioms StacksFrontier.Finite.CoordinateProjectionRanking.first_ten_collision
+#print axioms StacksFrontier.Finite.CoordinateProjectionRanking.max_weight_of_threshold
