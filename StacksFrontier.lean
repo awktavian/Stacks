@@ -62533,6 +62533,7 @@ public import StacksFrontier.Topology.WellOrderedStratification
 
 public import StacksFrontier.Finite.JoinedScreenPins
 public import StacksFrontier.Finite.PolynomialChartWitness
+public import StacksFrontier.Finite.MobiusProjectorIncrements
 public import StacksFrontier.Finite.StarPairingDescent
 public import StacksFrontier.Finite.ProjectiveCrossing
 public import StacksFrontier.Finite.Geometry
