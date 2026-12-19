@@ -408,7 +408,16 @@ PINNED_LAKEFILE = {
     ],
     "lean_lib": [
         {"name": "StacksCore", "roots": ["StacksCore"]},
-        {"name": "StacksFrontier", "roots": ["StacksFrontier"]},
+        # f40db90f8 (#24/#25) added the two Finite leaf modules as extra
+        # lean_lib roots so the default build elaborates them.
+        {
+            "name": "StacksFrontier",
+            "roots": [
+                "StacksFrontier",
+                "StacksFrontier.Finite.VertexLinkWinding",
+                "StacksFrontier.Finite.CharacterAverage",
+            ],
+        },
         {"name": "Stacks", "roots": ["Stacks"]},
     ],
 }
