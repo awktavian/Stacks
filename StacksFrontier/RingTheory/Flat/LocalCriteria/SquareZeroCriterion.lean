@@ -796,7 +796,6 @@ private lemma injective_lTensor_mk_of_smul_top_eq_bot {𝔪 : Ideal R}
       ((𝔪 • (⊤ : Submodule R N)).subtype.lTensor V) w = 0 := by
     intro w
     induction w with
-    | zero => simp
     | tmul v y => simpa using hVN v y.1 y.2
     | add a b ha hb => simp [ha, hb]
   rw [injective_iff_map_eq_zero]
