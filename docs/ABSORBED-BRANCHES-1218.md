@@ -5,13 +5,14 @@ Tim, 2026-12-18: "Get all branches merged/consolidated and pushed. Get onto main
 Class is the trial merge against the default branch at absorb time: IDENTICAL (nothing new), CLEAN_NEW (merges clean and adds content that is NOT on the default branch), CONFLICT, NOBASE (unrelated history). `content-head` marks tips whose clean merge is stacked in the unbuilt content head named at the end of each batch: `git diff <batch base>..<content head>` is their combined content, never compiled.
 
 
-Status counts (31 tips): already-on-main 12, applied 14, not-applied-build-red 2, not-applied-conflict 1, nothing-to-apply 2. `applied-in-<sha>` names the commit on the default branch whose tree carries the tip's changes.
+
+Status counts (31 tips): already-on-main 12, applied 15, not-applied-build-red 2, nothing-to-apply 2. `applied-in-<sha>` names the commit on the default branch whose tree carries the tip's changes.
 
 ## Batch 2026-12-18T16:05Z on base 9c8db334c3ef
 
 | ref(s) | tip | PR | class | content head | date | conflicting paths | last subject | status on main |
 |---|---|---|---|---|---|---|---|---|
-| lane/CANON-MERGE-STACKS-HELD-1211 | 077a6c65cde8 |  | CONFLICT | no | 2026-12-11 | StacksFrontier/AlgebraicGeometry/Chow/ProjectiveLineDivisorDegree/SpecOrder.lean | HELD (not compiled): extract ord_eq_ringOrd_germ into OrderOfGerm and narrow SpecOrder's i | not-applied-conflict: tip changes non-import lines of StacksFrontier/AlgebraicGeometry/Chow/ProjectiveLineDivisorDegree/SpecOrder.lean |
+| lane/CANON-MERGE-STACKS-HELD-1211 | 077a6c65cde8 |  | CONFLICT | no | 2026-12-11 | StacksFrontier/AlgebraicGeometry/Chow/ProjectiveLineDivisorDegree/SpecOrder.lean | HELD (not compiled): extract ord_eq_ringOrd_germ into OrderOfGerm and narrow SpecOrder's i | applied-in-b996a456ad30 (conflict resolved by hand: carried by 5aaa193b9a2a (same bytes except SpecOrder, whose proof became the one-line use of OrderOfGerm.ord_eq_ringOrd_germ)) |
 | studio-compile/STACKS-TRUNK-REPAIR-1211 | 807385873ff5 |  | CONFLICT | no | 2026-12-11 | StacksFrontier/Algebra/Category/ModuleCat/Presheaf/ChangeOfRingsAdjunction.lean | studio-checkpoint: staged bytes compiled from refs/heads/studio-compile/STACKS-TRUNK-REPAI | applied-in-b996a456ad30 (conflict resolved by hand: STACKS-TRUNK-REPAIR-1211's one-line repairs applied where they build; 7 files whose repair is still red on the pinned Mathlib keep main's copy (AffineCase, DirectLimit/De) |
 | lane/STACKS-HELD-DESCENT-1211 | 5aaa193b9a2a |  | CONFLICT | no | 2026-12-11 | StacksFrontier/AlgebraicGeometry/Chow/ProjectiveLineDivisorDegree/SpecOrder.lean | stacks: canonical-checkout variant of SpecOrder (shorter proof via ord_eq_ringOrd_germ (V | applied-in-b996a456ad30 (conflict resolved by hand: ord_eq_ringOrd_germ moves into new leaf module ProjectiveLineDivisorDegree/OrderOfGerm.lean (LocalEquationMultiplicity imports it, so every user still sees it), and SpecO) |
 | bank/1120/STACKSFIX-1212-dirt | ede99642cc90 |  | CLEAN_NEW | content-head | 2026-12-12 |  | bank: STACKSFIX-1212 dirt 1120 | applied-in-748ee402d8ce |
