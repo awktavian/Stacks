@@ -3,6 +3,7 @@ module
 public import Mathlib.RepresentationTheory.Homological.GroupCohomology.LowDegree
 public import Mathlib.Topology.Algebra.ClopenNhdofOne
 public import Mathlib.Topology.LocallyConstant.Basic
+public import Mathlib.Topology.Separation.Connected
 import StacksCore.Tactic.EgaSgaAttribute
 
 /-!

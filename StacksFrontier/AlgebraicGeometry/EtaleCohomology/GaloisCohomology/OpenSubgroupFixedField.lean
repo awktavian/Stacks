@@ -4,6 +4,7 @@ public import Mathlib.FieldTheory.Galois.Infinite
 public import Mathlib.FieldTheory.Galois.Profinite
 public import Mathlib.FieldTheory.KrullTopology
 public import Mathlib.Topology.LocallyConstant.Basic
+public import Mathlib.Topology.Algebra.OpenSubgroup
 
 /-!
 # The fixed field of an open subgroup of an infinite Galois group

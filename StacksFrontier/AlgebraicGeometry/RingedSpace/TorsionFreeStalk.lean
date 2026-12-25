@@ -1,5 +1,6 @@
 module
 
+public import Mathlib.Algebra.GroupWithZero.Action.Regular
 public import StacksFrontier.AlgebraicGeometry.RingedSpace.TorsionFree
 public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.StalkwiseExactness
 
