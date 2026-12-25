@@ -4,6 +4,7 @@ public import Mathlib.Algebra.Homology.DerivedCategory.KInjective
 public import Mathlib.Algebra.Homology.DerivedCategory.KProjective
 public import Mathlib.Algebra.Homology.DerivedCategory.TStructure
 public import Mathlib.CategoryTheory.Abelian.Projective.Dimension
+import Mathlib.CategoryTheory.Abelian.Refinements
 import Mathlib.CategoryTheory.Triangulated.TStructure.TruncLEGT
 public import Mathlib.Combinatorics.Quiver.ReflQuiver
 public import Mathlib.Data.Int.ConditionallyCompleteOrder
