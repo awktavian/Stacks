@@ -6,7 +6,7 @@ import Mathlib.RingTheory.WittVector.IsPoly
 import Mathlib.RingTheory.Henselian
 import Mathlib.RingTheory.SimpleRing.Principal
 import Mathlib.Algebra.Order.Ring.Star
-import Mathlib.Data.Int.Star
+import Mathlib.Algebra.Order.Star.Int
 import Mathlib.Topology.Sheaves.Presheaf
 
 public import StacksFrontier.RingTheory.HilbertFunction
@@ -237,7 +237,7 @@ private lemma IsNumericalPoly.shift {f : ℕ → ℤ} (h : IsNumericalPoly f) :
   obtain ⟨N, hN⟩ := eventually_atTop.mp ha
   refine ⟨r, fun i => (if i ≤ r then a i else 0) + (if i + 1 ≤ r then a (i + 1) else 0),
     eventually_atTop.mpr ⟨N, fun n hn => ?_⟩⟩
-  show f (n + 1) = ∑ i ∈ range (r + 1), (n.choose i : ℤ) *
+  change f (n + 1) = ∑ i ∈ range (r + 1), (n.choose i : ℤ) *
     ((if i ≤ r then a i else 0) + (if i + 1 ≤ r then a (i + 1) else 0))
   have hA : ∀ i ∈ range (r + 1), ((n + 1).choose i : ℤ) * a i
       = ((n + 1).choose i : ℤ) * (if i ≤ r then a i else 0) := fun i hi => by
@@ -485,7 +485,7 @@ graded quotient of a polynomial ring generated in degree zero. -/
 /-- A homogeneous polynomial of degree `d` all of whose coefficients lie in an ideal `A`, evaluated
 at a generating family of `I`, lands in `A * I ^ d`. -/
 private lemma aeval_mem_mul_pow {s : ℕ} (x : Fin s → R) (A : Ideal R) {d : ℕ}
-    {f : MvPolynomial (Fin s) R} (hf : f.IsHomogeneous d) (hco : ∀ α, MvPolynomial.coeff α f ∈ A) :
+    {f : MvPolynomial (Fin s) R} (hf : f.IsHomogeneous d) (hco : ∀ α, f.coeff α ∈ A) :
     MvPolynomial.aeval x f ∈ A * (Ideal.span (Set.range x)) ^ d := by
   classical
   rw [f.as_sum, map_sum]
@@ -589,7 +589,7 @@ private lemma mem_relCyc {d : ℕ} {f : MvPolynomial (Fin s) R} :
     f ∈ relCyc x ν N' d ↔
       MvPolynomial.aeval x f • ν ∈ filt (Ideal.span (Set.range x)) N' d ∧ f.IsHomogeneous d := by
   rw [relCyc, Submodule.mem_inf, MvPolynomial.mem_homogeneousSubmodule, LinearMap.mem_ker]
-  show (filt (Ideal.span (Set.range x)) N' d).mkQ (MvPolynomial.aeval x f • ν) = 0 ∧ _ ↔ _
+  change (filt (Ideal.span (Set.range x)) N' d).mkQ (MvPolynomial.aeval x f • ν) = 0 ∧ _ ↔ _
   rw [Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero]
 
 private lemma X_mul_mem_relCyc_succ (i : Fin s) {d : ℕ} {f : MvPolynomial (Fin s) R}
@@ -764,16 +764,16 @@ private lemma mem_relIdeal_of_map_eq_zero
     {f : MvPolynomial (Fin s) R}
     (hf : MvPolynomial.map (algebraMap R (IsLocalRing.ResidueField R)) f = 0) :
     f ∈ relIdeal x ν N' := by
-  have hco : ∀ α, MvPolynomial.coeff α f ∈ IsLocalRing.maximalIdeal R := by
+  have hco : ∀ α, f.coeff α ∈ IsLocalRing.maximalIdeal R := by
     intro α
-    have h0 : (algebraMap R (IsLocalRing.ResidueField R)) (MvPolynomial.coeff α f) = 0 := by
-      rw [← MvPolynomial.coeff_map, hf, MvPolynomial.coeff_zero]
+    have h0 : (algebraMap R (IsLocalRing.ResidueField R)) (f.coeff α) = 0 := by
+      rw [← MvPolynomial.coeff_map, hf, AddMonoidAlgebra.coeff_zero, Finsupp.zero_apply]
     exact (IsLocalRing.residue_eq_zero_iff _).mp h0
   rw [mem_relIdeal, ← MvPolynomial.sum_homogeneousComponent f]
   refine Submodule.sum_mem _ fun d _ => Submodule.mem_iSup_of_mem d ?_
   rw [mem_relCyc]
   refine ⟨?_, MvPolynomial.homogeneousComponent_isHomogeneous d f⟩
-  have hcod : ∀ α, MvPolynomial.coeff α (MvPolynomial.homogeneousComponent d f)
+  have hcod : ∀ α, (MvPolynomial.homogeneousComponent d f).coeff α
       ∈ IsLocalRing.maximalIdeal R := by
     intro α
     rw [MvPolynomial.coeff_homogeneousComponent]
@@ -876,7 +876,7 @@ private lemma ker_evalRes (hmν : IsLocalRing.maximalIdeal R • Submodule.span 
           (relCyc x ν N' d) := by
   ext f
   rw [LinearMap.mem_ker, Submodule.mem_comap, Submodule.subtype_apply]
-  show (Submodule.mkQ (homogPiece (relIdealRes x ν N') d)) (homogPart d f) = 0 ↔ _
+  change (Submodule.mkQ (homogPiece (relIdealRes x ν N') d)) (homogPart d f) = 0 ↔ _
   rw [Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero, homogPiece, Submodule.mem_comap,
     Submodule.subtype_apply, Submodule.restrictScalars_mem, homogPart_coe]
   exact mem_relIdealRes_iff x ν N' hmν ((MvPolynomial.mem_homogeneousSubmodule _ _).mp f.2)

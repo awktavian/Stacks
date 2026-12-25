@@ -67,7 +67,7 @@ lemma fibre_idempotent_lift_of_primitive
   -- idempotents of an Artinian ring are determined by their residues.
   classical
   set π := Ideal.Quotient.mk ((IsLocalRing.maximalIdeal R).map (algebraMap R A)) with hπ
-  show ∃ e : A, IsIdempotentElem e ∧ π e = ex
+  change ∃ e : A, IsIdempotentElem e ∧ π e = ex
   -- Ā = A/𝔪A is Artinian.
   have hart : IsArtinianRing (A ⧸ (IsLocalRing.maximalIdeal R).map (algebraMap R A)) :=
     closedFibre_isArtinian' R A
@@ -145,7 +145,7 @@ lemma fibre_idempotent_lift_of_primitive
       refine ⟨e' + G m₀ - e' * G m₀, ?_, ?_⟩
       · have h1 : e'*e' = e' := he'idem
         have h2 : G m₀ * G m₀ = G m₀ := hbidem
-        show (e' + G m₀ - e'*G m₀)*(e' + G m₀ - e'*G m₀) = e' + G m₀ - e'*G m₀
+        change (e' + G m₀ - e'*G m₀)*(e' + G m₀ - e'*G m₀) = e' + G m₀ - e'*G m₀
         linear_combination (1 - 2*G m₀ + G m₀*G m₀) * h1 + (1 - 2*e' + e'*e') * h2 +
           (G m₀ - G m₀*G m₀) * h1
       · intro p hp
@@ -485,7 +485,8 @@ lemma lifted_factor_isLocalRing
     intro M hM
     have hcomap : Ideal.comap (algebraMap R (A ⧸ I1)) M = IsLocalRing.maximalIdeal R := by
       have := hM
-      exact IsLocalRing.eq_maximalIdeal (Ideal.isMaximal_comap_of_isIntegral_of_isMaximal M)
+      exact IsLocalRing.eq_maximalIdeal
+        (Ideal.isMaximal_under_of_isIntegral_of_isMaximal (R := R) M)
     rw [Ideal.map_le_iff_le_comap, hcomap]
   -- mkS of an element of 𝔪A lands in jacobson ⊥
   have hmkSjac : ∀ m ∈ (IsLocalRing.maximalIdeal R).map (algebraMap R A),

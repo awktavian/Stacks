@@ -192,7 +192,7 @@ structure if and only if it has a set of ideal generators `s` such that, for eve
 every positive `n`, the power `x ^ n` belongs to `(n!) I`. -/
 @[stacks 07GM "generator_criterion"]
 public lemma nonempty_dividedPowers_iff_exists_generators_pow_mem_factorial_mul
-    {A : Type*} [CommRing A] [IsAddTorsionFree A] (I : Ideal A) :
+    {A : Type*} [CommRing A] [HasUniqueDiv A] (I : Ideal A) :
     Nonempty (_root_.DividedPowers I) ↔
       ∃ s : Set A, (Ideal.span s = I ∧
         ∀ x ∈ s, ∀ n : ℕ, (1 ≤ n →
@@ -597,7 +597,7 @@ public theorem exists_dividedPowers_of_axioms_on_generators
     | smul a x hx ih =>
         intro m n
         have hxI : x ∈ I := hS.symm ▸ hx
-        show dpow m (a * x) * dpow n (a * x) =
+        change dpow m (a * x) * dpow n (a * x) =
           (choose (m + n) m : A) * dpow (m + n) (a * x)
         calc
           dpow m (a * x) * dpow n (a * x) =
@@ -651,7 +651,7 @@ public theorem exists_dividedPowers_of_axioms_on_generators
     | smul a x hx ih =>
         intro m n hn
         have hxI : x ∈ I := hS.symm ▸ hx
-        show dpow m (dpow n (a * x)) =
+        change dpow m (dpow n (a * x)) =
           (uniformBell m n : A) * dpow (m * n) (a * x)
         calc
           dpow m (dpow n (a * x)) = dpow m (a ^ n * dpow n x) := by

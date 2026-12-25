@@ -138,7 +138,7 @@ private lemma root_relation {A : Type u} {K : Type v} [CommRing A] [Field K] [Al
       algebraMap A (eisensteinExt (K := K) π n q) π +
         algebraMap A (eisensteinExt (K := K) π n q) (π ^ (n + q - 1)) *
           AdjoinRoot.root (eisensteinPolyK π n q : K[X]) := by
-  show (AdjoinRoot.root (eisensteinPolyK π n q : K[X])) ^ q =
+  change (AdjoinRoot.root (eisensteinPolyK π n q : K[X])) ^ q =
     AdjoinRoot.of (eisensteinPolyK π n q : K[X]) (algebraMap A K π) +
       AdjoinRoot.of (eisensteinPolyK π n q : K[X])
         (algebraMap A K (π ^ (n + q - 1))) *
@@ -312,7 +312,7 @@ private lemma integralClosure_eq_adjoin {A : Type u} {K : Type v} [CommRing A] [
             rw [Algebra.smul_def] at ha
             rw [show g = Polynomial.C (algebraMap A K (b : A)) * f from rfl, coeff_C_mul, ha]
         obtain ⟨gA, hgA⟩ := hlift
-        show (aeval α) g ∈ Algebra.adjoin A {α}
+        change (aeval α) g ∈ Algebra.adjoin A {α}
         rw [← hgA, Polynomial.coe_mapRingHom, Polynomial.aeval_map_algebraMap]
         exact aeval_mem_adjoin_singleton A _
       have key : (π ^ m : A) • z = ((u⁻¹ : Aˣ) : A) • ((b : A) • z) := by
@@ -383,7 +383,7 @@ private lemma integralClosure_dvr_and_irreducible_root {A : Type u} {K : Type v}
     rw [Ideal.mem_span_singleton]
     refine ⟨t, ?_⟩
     apply Subtype.ext
-    show (z : L) - (algebraMap A L) (f.coeff 0) = α * (aeval α) g
+    change (z : L) - (algebraMap A L) (f.coeff 0) = α * (aeval α) g
     rw [← hf]
     calc
       (aeval α) f - (algebraMap A L) (f.coeff 0) =
@@ -394,7 +394,8 @@ private lemma integralClosure_dvr_and_irreducible_root {A : Type u} {K : Type v}
     exact Ideal.mem_span_singleton_self π
   have hmeq : ∀ M : Ideal B, M.IsMaximal →
       Ideal.comap (algebraMap A B) M = IsLocalRing.maximalIdeal A := fun M hM =>
-    IsLocalRing.eq_maximalIdeal (Ideal.isMaximal_comap_of_isIntegral_of_isMaximal (hI := hM) M)
+    IsLocalRing.eq_maximalIdeal
+      (Ideal.isMaximal_under_of_isIntegral_of_isMaximal (R := A) (hI := hM) M)
   have hmax_contains : ∀ M : Ideal B, M.IsMaximal → β ∈ M := by
     intro M hM
     have hπM : algebraMap A B π ∈ M := by
@@ -566,7 +567,7 @@ private lemma isTotallyRamified_of_ramificationIdx_eq_finrank
   let m : Ideal B := IsLocalRing.maximalIdeal B
   have hmmax : m.IsMaximal := IsLocalRing.maximalIdeal.isMaximal B
   have hcomap : (Ideal.comap (algebraMap A B) m).IsMaximal :=
-    Ideal.isMaximal_comap_of_isIntegral_of_isMaximal (hI := hmmax) m
+    Ideal.isMaximal_under_of_isIntegral_of_isMaximal (R := A) (hI := hmmax) m
   have hmlies : m.LiesOver (IsLocalRing.maximalIdeal A) := by
     refine ⟨?_⟩
     exact (IsLocalRing.eq_maximalIdeal hcomap).symm
