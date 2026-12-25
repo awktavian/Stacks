@@ -289,7 +289,7 @@ theorem infinityChartMk_eq_iff {I : Ideal A} {n m : ℕ} {p q : A[X]}
   refine ⟨fun ⟨k, hk⟩ => ?_, fun h => ⟨0, by rw [h]; ring⟩⟩
   exact sub_eq_zero.mp
     ((mul_left_mem_nonZeroDivisors_eq_zero_iff
-      (pow_mem Polynomial.X_mem_nonzeroDivisors k)).mp hk)
+      (pow_mem Polynomial.X_mem_nonZeroDivisors k)).mp hk)
 
 /-- The fraction `p/sⁿ` depends only on `n` and `p`, not on the proof that `p ∈ Jⁿ`. -/
 theorem infinityChartMk_congr {I : Ideal A} {n n' : ℕ} {p p' : A[X]} (hn : n = n')
@@ -454,7 +454,7 @@ theorem infinityChartClass_add {I : Ideal A} {n : ℕ} {x y : A} (hx : x ∈ I ^
     (hy : y ∈ I ^ n) :
     infinityChartClass I n x hx + infinityChartClass I n y hy =
       infinityChartClass I n (x + y) (add_mem hx hy) := by
-  rw [infinityChartClass, infinityChartClass, infinityChartClass, ← map_add]
+  rw [infinityChartClass, infinityChartClass, infinityChartClass, ← RingHom.map_add]
   exact congrArg _ ((infinityChartMk_add _ _).trans
     (infinityChartMk_congr rfl (map_add C x y).symm))
 
@@ -482,8 +482,8 @@ private theorem sum_infinityChartClass_eq_mk {I : Ideal A} (x : ℕ → A) (hx :
       Ideal.Quotient.mk (infinityChartFibreIdeal I)
         (infinityChartMk I N (∑ n ∈ s, C (x n) * (X : A[X]) ^ (N - n))
           (sum_C_mul_X_pow_mem_pow_infinityChartIdeal I s x hx N)) := by
-  rw [← sum_infinityChartMk_C I x hx N s hN, map_sum]
-  rfl
+  rw [← sum_infinityChartMk_C I x hx N s hN]
+  exact (map_sum (Ideal.Quotient.mk (infinityChartFibreIdeal I)).toAddMonoidHom _ _).symm
 
 /-- The classes of the different degrees are independent: a vanishing finite sum of classes
 `xₙ/sⁿ` forces every `xₙ` into `Iⁿ⁺¹`. -/
@@ -573,7 +573,7 @@ theorem exists_sum_infinityChartClass {I : Ideal A}
   have hx : ∀ n, (if n ≤ m then p.coeff (m - n) else 0) ∈ I ^ n := by
     intro n
     by_cases hn : n ≤ m
-    · simp [hn]
+    · rw [ite_eq_left hn]
       have h := (mem_pow_infinityChartIdeal_iff.mp hp) (m - n)
       have hrw : m - (m - n) = n := by omega
       rwa [hrw] at h

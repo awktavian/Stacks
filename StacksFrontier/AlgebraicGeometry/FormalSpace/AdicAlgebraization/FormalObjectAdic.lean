@@ -94,7 +94,7 @@ theorem formalObjectNeighbourhoodIncl_app {k : ℕ} {T : BigFppfOver B S hS}
         ⟨ULift.up (l ≫ idealNeighbourhoodι _ k),
           (Space.completionSubfunctor B S hS _ (formalObjectZeroLocus hred A hA w)).map l.op
             (hasImageIn_formalObjectNeighbourhood hred A hA w k)⟩ := by
-  show (Space.completionSheaf B S hS _ _).obj.map l.op _ = _
+  change (Space.completionSheaf B S hS _ _).obj.map l.op _ = _
   exact (NatTrans.naturality_apply ((BigFppfOver.topology B S hS).toSheafify
     (Space.completionSubfunctor B S hS _ (formalObjectZeroLocus hred A hA w)).toFunctor) l.op
     (⟨ULift.up (idealNeighbourhoodι _ k), hasImageIn_formalObjectNeighbourhood hred A hA w k⟩ :
@@ -109,7 +109,7 @@ theorem formalObjectNeighbourhoodMap_comp :
   intro k
   have := A.noetherian
   apply (sheafToPresheaf _ _).map_injective
-  show uliftYonedaEquiv.symm _ ≫ (reductionNeighbourhoodι i k).hom =
+  change uliftYonedaEquiv.symm _ ≫ (reductionNeighbourhoodι i k).hom =
     uliftYonedaEquiv.symm _ ≫ (formalObjectCompletion hW hred A hA w hw).hom
   rw [uliftYonedaEquiv_symm_comp]
   refine Eq.trans ?_ (uliftYonedaEquiv_symm_comp _ _).symm
@@ -119,7 +119,7 @@ theorem formalObjectNeighbourhoodMap_comp :
     (fun _ _ h => formalObjectAlgebraization_compatible hW hred A hA w hw h)
     (idealNeighbourhoodι _ k) (hasImageIn_formalObjectNeighbourhood hred A hA w k) (𝟙 _)
     (Category.id_comp _)).symm
-  rw [op_id, FunctorToTypes.map_id_apply]
+  rw [op_id, Functor.map_id_apply]
   rfl
 
 /-- The inclusion `Spec(R/Iᵏ⁺¹) ⟶ (Spec R)_{/V(I)}` is a monomorphism of presheaves. -/
@@ -147,7 +147,8 @@ theorem mono_formalObjectNeighbourhoodIncl (k : ℕ) :
   have h2 : (J.toSheafify Q).app T (ULift.up (a ≫ idealNeighbourhoodι _ k)) =
       (J.toSheafify Q).app T (ULift.up (b ≫ idealNeighbourhoodι _ k)) :=
     (key a).trans (h1.trans (key b).symm)
-  have h3 := (mono_iff_injective ((J.toSheafify Q).app T)).1 inferInstance h2
+  have hiso : IsIso ((J.toSheafify Q).app T) := NatIso.isIso_app_of_isIso _ T
+  have h3 := ((isIso_iff_bijective _).1 hiso).1 h2
   have h4 : a ≫ idealNeighbourhoodι _ k = b ≫ idealNeighbourhoodι _ k :=
     congrArg ULift.down h3
   exact congrArg ULift.up ((cancel_mono _).1 h4)
@@ -174,8 +175,8 @@ theorem isPullback_formalObjectCompletion (k : ℕ) :
       downward_closed := by
         rintro T' T'' h ⟨z, hz₁, hz₂⟩ g
         refine ⟨(formalObjectNeighbourhoodSheaf hred A hA w k).obj.map g.op z, ?_, ?_⟩
-        · rw [NatTrans.naturality_apply, hz₁, op_comp, FunctorToTypes.map_comp_apply]
-        · rw [NatTrans.naturality_apply, hz₂, op_comp, FunctorToTypes.map_comp_apply] }
+        · rw [NatTrans.naturality_apply, hz₁, op_comp, Functor.map_comp_apply]
+        · rw [NatTrans.naturality_apply, hz₂, op_comp, Functor.map_comp_apply] }
   refine ⟨P', mem_topology_of_affine (Presheaf.imageSieve_mem Jt (Jt.toSheafify P.toFunctor) y)
     (fun V g hV hg => ?_), fun T' h hh => hh⟩
   have := hV
@@ -203,7 +204,7 @@ theorem isPullback_formalObjectCompletion (k : ℕ) :
   have e := congrArg (fun φ => φ.hom.app (op V) (ULift.up l)) hcomm
   change (reductionNeighbourhoodι i k).hom.app _ (fst.hom.app _ (ULift.up l)) =
     xh.hom.app _ (snd.hom.app _ (ULift.up l)) at e
-  show (reductionNeighbourhoodι i k).hom.app _ (fst.hom.app _ (ULift.up l)) =
+  change (reductionNeighbourhoodι i k).hom.app _ (fst.hom.app _ (ULift.up l)) =
     (reductionNeighbourhoodι i k).hom.app _ ((reductionNeighbourhoodSheaf i k).obj.map g.op x)
   rw [e, hsnd, hnat]
 

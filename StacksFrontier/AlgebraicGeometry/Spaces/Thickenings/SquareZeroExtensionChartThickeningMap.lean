@@ -55,7 +55,7 @@ theorem eqToHom_comp_chartOpensRestrict_id (U : SmallEtale B S hS F)
     (chartOpens B S hS U).map (eqToHom p) ≫ chartOpensRestrict B S hS (𝟙 U) O = 𝟙 _ := by
   apply hom_ext_of_toScheme_map_eq
   rw [Functor.map_comp, Functor.map_comp, toScheme_map_chartOpensRestrict]
-  show (chartScheme U).homOfLE p.le ≫ _ = 𝟙 _
+  change (chartScheme U).homOfLE p.le ≫ _ = 𝟙 _
   rw [← cancel_mono (Scheme.Opens.ι O), Category.assoc, morphismRestrict_ι,
     Scheme.homOfLE_ι_assoc]
   exact (Category.comp_id _).trans (Category.id_comp _).symm
@@ -71,7 +71,7 @@ theorem eqToHom_comp_chartOpensRestrict_comp {U V W : SmallEtale B S hS F} (g : 
   rw [Functor.map_comp, Functor.map_comp, Functor.map_comp, Functor.map_comp,
     toScheme_map_chartOpensRestrict, toScheme_map_chartOpensRestrict,
     toScheme_map_chartOpensRestrict]
-  show (chartScheme W).homOfLE p.le ≫ _ = _
+  change (chartScheme W).homOfLE p.le ≫ _ = _
   refine (cancel_mono (Scheme.Opens.ι O)).1 ?_
   refine (Category.assoc _ _ _).trans ((congrArg ((chartScheme W).homOfLE p.le ≫ ·)
     (morphismRestrict_ι (chartSchemeMap (h ≫ g)) O)).trans ((Category.assoc _ _ _).symm.trans
@@ -99,7 +99,7 @@ theorem chartRealizedSchemeMap_base {U V : SmallEtale B S hS X.1} (g : V ⟶ U) 
 /-- On sections, `V' ⟶ U'` is restriction in `𝒜`. -/
 theorem chartRealizedSchemeMap_app {U V : SmallEtale B S hS X.1} (g : V ⟶ U)
     (O : (E.chartRealizedScheme U).Opens) :
-    (E.chartRealizedSchemeMap g).app O = E.A.val.map (chartOpensRestrict B S hS g O).op :=
+    (E.chartRealizedSchemeMap g).app O = E.A.obj.map (chartOpensRestrict B S hS g O).op :=
   rfl
 
 /-- **`U ↦ U'` preserves identities.** -/
@@ -107,7 +107,7 @@ theorem chartRealizedSchemeMap_id (U : SmallEtale B S hS X.1) :
     E.chartRealizedSchemeMap (𝟙 U) = 𝟙 _ := by
   refine Scheme.Hom.ext rfl fun O => ?_
   rw [chartRealizedSchemeMap_app, Scheme.Hom.id_app]
-  refine (E.A.val.map_comp _ _).symm.trans (Eq.trans ?_ (E.A.val.map_id _))
+  refine (E.A.obj.map_comp _ _).symm.trans (Eq.trans ?_ (E.A.obj.map_id _))
   congr 1
   exact congrArg Quiver.Hom.op (eqToHom_comp_chartOpensRestrict_id U O rfl)
 
@@ -122,7 +122,7 @@ theorem chartRealizedSchemeMap_comp {U V W : SmallEtale B S hS X.1} (g : V ⟶ U
   refine Scheme.Hom.ext hb fun O => ?_
   rw [Scheme.Hom.comp_app, chartRealizedSchemeMap_app, chartRealizedSchemeMap_app,
     chartRealizedSchemeMap_app]
-  refine (E.A.val.map_comp _ _).symm.trans (Eq.trans ?_ (E.A.val.map_comp _ _))
+  refine (E.A.obj.map_comp _ _).symm.trans (Eq.trans ?_ (E.A.obj.map_comp _ _))
   congr 1
   exact congrArg Quiver.Hom.op (eqToHom_comp_chartOpensRestrict_comp g h O rfl)
 
@@ -135,13 +135,13 @@ private instance isClosedImmersion_chartInclusion (U : SmallEtale B S hS X.1) :
 equal ones. -/
 theorem isBaseChange_ker_of_isAffineChart' {U V : SmallEtale B S hS X.1}
     (hU : IsAffineChart B S hS X.1 U) (hV : IsAffineChart B S hS X.1 V) (g : V ⟶ U)
-    (ψ : E.A.val.obj (op U) →+* E.A.val.obj (op V)) (hψ : ψ = (E.A.val.map g.op).hom)
-    (KU : Ideal (E.A.val.obj (op U))) (hKU : KU = RingHom.ker (E.π.hom.app (op U)).hom)
-    (KV : Ideal (E.A.val.obj (op V))) (hKV : KV = RingHom.ker (E.π.hom.app (op V)).hom) :
-    letI : Algebra (E.A.val.obj (op U)) (E.A.val.obj (op V)) := ψ.toAlgebra
-    ∀ κ : KU →ₗ[E.A.val.obj (op U)] KV,
-      (∀ x, (κ x : E.A.val.obj (op V)) = ψ (x : E.A.val.obj (op U))) →
-        IsBaseChange (E.A.val.obj (op V)) κ := by
+    (ψ : E.A.obj.obj (op U) →+* E.A.obj.obj (op V)) (hψ : ψ = (E.A.obj.map g.op).hom)
+    (KU : Ideal (E.A.obj.obj (op U))) (hKU : KU = RingHom.ker (E.π.hom.app (op U)).hom)
+    (KV : Ideal (E.A.obj.obj (op V))) (hKV : KV = RingHom.ker (E.π.hom.app (op V)).hom) :
+    letI : Algebra (E.A.obj.obj (op U)) (E.A.obj.obj (op V)) := ψ.toAlgebra
+    ∀ κ : KU →ₗ[E.A.obj.obj (op U)] KV,
+      (∀ x, (κ x : E.A.obj.obj (op V)) = ψ (x : E.A.obj.obj (op U))) →
+        IsBaseChange (E.A.obj.obj (op V)) κ := by
   subst hψ hKU hKV
   exact E.isBaseChange_ker_of_isAffineChart hU hV g
 
@@ -157,8 +157,8 @@ theorem ker_chartInclusion_app {U : SmallEtale B S hS X.1} (O : (chartScheme U).
 theorem chartRealizedSchemeMap_appLE {U V : SmallEtale B S hS X.1} (g : V ⟶ U)
     (O : (chartScheme U).Opens) (O' : (chartScheme V).Opens) (e : O' ≤ chartSchemeMap g ⁻¹ᵁ O) :
     (E.chartRealizedSchemeMap g).appLE O O' e =
-      E.A.val.map ((chartOpens B S hS V).map (homOfLE e) ≫ chartOpensRestrict B S hS g O).op :=
-  (E.A.val.map_comp _ _).symm
+      E.A.obj.map ((chartOpens B S hS V).map (homOfLE e) ≫ chartOpensRestrict B S hS g O).op :=
+  (E.A.obj.map_comp _ _).symm
 
 /-- **The ideal of `V` in `V'` is the base change of the ideal of `U` in `U'`** along
 `V' ⟶ U'`, on every pair of affine opens. -/
@@ -202,7 +202,7 @@ theorem ker_chartInclusion_ideal_eq_map {U V : SmallEtale B S hS X.1} (g : V ⟶
   refine le_antisymm (E.ker_le_map_ker_of_isAffineChart hU hV k)
     (Ideal.map_le_iff_le_comap.mpr fun a ha => RingHom.mem_ker.mpr
       ((ConcreteCategory.congr_hom (E.π.hom.naturality k.op) a).trans ?_))
-  show (chartRestrict (hF := X.2) k) ((E.π.hom.app _).hom a) = 0
+  change (chartRestrict (hF := X.2) k) ((E.π.hom.app _).hom a) = 0
   exact (congrArg (chartRestrict (hF := X.2) k) (RingHom.mem_ker.mp ha)).trans (map_zero _)
 
 /-- **`V = U ×_{U'} V'`**: the square of chart thickenings over a morphism of étale charts is

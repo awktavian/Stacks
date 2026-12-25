@@ -5,6 +5,7 @@ public import StacksFrontier.Homology.Injectives.DerivedCategory.ProductsAndCopr
 public import StacksFrontier.Algebra.Homology.DerivedCategory.Coproducts
 public import Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
 public import Mathlib.CategoryTheory.Sites.ConstantSheaf
+public import Mathlib.Algebra.Category.ModuleCat.Projective
 public import StacksFrontier.CategoryTheory.Localization.LeftDerivedByResolutions
 public import StacksFrontier.Homology.KFlat.BifunctorCoproducts
 public import StacksFrontier.Algebra.Homology.DerivedCategory.SubcategoryLocalization
@@ -207,7 +208,7 @@ theorem exists_quasiIso_kFlat_etaleModuleConstantSheafFunctor
     (fun M M' hM hM' ↦ by
       change Projective M at hM
       change Projective M' at hM'
-      show Projective (M ⊞ M')
+      change Projective (M ⊞ M')
       infer_instance)
     (fun M ↦ ⟨Projective.over M, (inferInstance : Projective _), Projective.π M, inferInstance⟩)
     N

@@ -239,7 +239,7 @@ private theorem pullback_map_single_comp_QComparison_eq_zero
       smallEtaleDerivedModulePullbackQComparison g' (singleComplex B S hS L) = 0 := by
   have hnat := smallEtaleDerivedPullbackQComparison_naturality B S hS g'
     ((HomologicalComplex.single _ (ComplexShape.up ℤ) 0).map s)
-  show (smallEtaleDerivedModulePullback B S hS g').map (DerivedCategory.Q.map
+  change (smallEtaleDerivedModulePullback B S hS g').map (DerivedCategory.Q.map
       ((HomologicalComplex.single _ (ComplexShape.up ℤ) 0).map s)) ≫
     smallEtaleDerivedPullbackQComparison g' _ ≫ _ = 0
   let F := Stacks.Sheaves.RingedToposModules.RingedToposHom.pullbackModules
@@ -337,7 +337,7 @@ private theorem exists_unit_map_pullback_ne_zero_of_section
   refine ⟨((smallEtaleDerivedModuleAdjunction B S hS f').homEquiv _ K' t) ≫ @inv _ _ _ _ β hBC,
     fun h0 => hσ ?_⟩
   have h1 : (smallEtaleDerivedModuleAdjunction B S hS f').homEquiv _ K' t = 0 :=
-    @zero_of_comp_mono _ _ _ _ _ _ _ (@inv _ _ _ _ β hBC)
+    @zero_of_comp_mono _ _ _ _ _ _ (@inv _ _ _ _ β hBC) _
       (@IsIso.mono_of_iso _ _ _ _ _ (@IsIso.inv_isIso _ _ _ _ _ hBC)) h0
   have h2 : t = 0 := by
     have := congrArg ((smallEtaleDerivedModuleAdjunction B S hS f').homEquiv _ K').symm h1
@@ -470,7 +470,7 @@ private theorem exists_unit_map_ne_zero_of_pullback
   refine ⟨y, fun h0 => hw ?_⟩
   have hy' : (representedAffineDerivedAssociated B S hS U').map y = _ := hy
   rw [h0, Functor.map_zero] at hy'
-  exact @zero_of_comp_mono _ _ _ _ _ _ _ ε.hom (@IsIso.mono_of_iso _ _ _ _ _ ε.isIso_hom)
+  exact @zero_of_comp_mono _ _ _ _ _ _ ε.hom _ (@IsIso.mono_of_iso _ _ _ _ _ ε.isIso_hom)
     (zero_of_epi_comp (representedAffineDerivedAssociatedSingleUnitIso B S hS U' 0).hom hy'.symm)
 
 end BaseChange
@@ -704,7 +704,7 @@ private theorem id_structureModule_ne_zero {Z : AlgebraicSpaces B S hS}
     (h : Nontrivial (globalFunctions B S hS Z.1)) : 𝟙 (structureModule Z) ≠ 0 := by
   intro h0
   let e := unitEndRingEquivGlobalFunctions B S hS Z.1 Z.2
-  have := congrArg e h0
+  have := congrArg (fun φ => e (End.of φ)) h0
   exact one_ne_zero ((map_one e).symm.trans (this.trans (map_zero e)))
 
 /-- **An invertible module over a valuation ring which is trivial on the generic fibre is
@@ -774,7 +774,8 @@ private theorem nonempty_iso_structureModule_of_valuationRing
       structureModule X₀ := e₀raw
   -- `s` is an isomorphism on the closed fibre
   have hiso₀ : IsIso (u₀.inv ≫ (modulePullback B S hS j₀).map s ≫ e₀.hom) :=
-    isIso_of_ne_zero B S hS X₀.1 X₀.2 hfield₀ _ (comp_ne _ e₀ u₀.symm hs)
+    isIso_of_ne_zero B S hS X₀.1 X₀.2 hfield₀ _
+      (fun h => comp_ne _ e₀ u₀.symm hs (congrArg End.asHom h))
   have hiso : IsIso ((modulePullback B S hS j₀).map s) := by
     have := hiso₀
     have : IsIso ((modulePullback B S hS j₀).map s ≫ e₀.hom) :=
@@ -932,7 +933,7 @@ private theorem valuativeUniquenessUpToExtension_of_represents
     have ha := uliftYonedaEquiv_naturality.{0} a g.op
     have hb := uliftYonedaEquiv_naturality.{0} b g.op
     simp only [Quiver.Hom.unop_op] at ha hb
-    show _ ↔ F.map g.op (uliftYonedaEquiv.{0} a) = F.map g.op (uliftYonedaEquiv.{0} b)
+    change _ ↔ F.map g.op (uliftYonedaEquiv.{0} a) = F.map g.op (uliftYonedaEquiv.{0} b)
     rw [ha, hb]
     exact ⟨fun h' => by rw [h'], fun h' => uliftYonedaEquiv.injective h'⟩
   have hxyK := (key _ (valuationRingExtensionHom (algebraMap R K) ring_mem field_mem base h)).2
@@ -1021,7 +1022,7 @@ private theorem uniquenessUpToExtension_of_uLift {f : X ⟶ Y}
   refine ⟨R', inferInstance, inferInstance, inferInstance, K', inferInstance, inferInstance,
     inferInstance, ring_mem', field_mem', φ, ψ, hφ, hfrac, ?_⟩
   rw [reassoc_of% hnat, reassoc_of% hnat] at heq
-  exact (cancel_epi _).1 heq
+  exact (Iso.cancel_iso_hom_left (ι.app _) _ _).1 heq
 
 /-- **The relative diagonal of a morphism satisfying the uniqueness part of the valuative
 criterion up to an extension satisfies the existence part.** A valuative square for the
@@ -1064,14 +1065,14 @@ private theorem existence_pullbackDiagonal_of_uniquenessUpToExtension (f : X ⟶
     Over.homMk (ObjectProperty.homMk (Spec.map (CommRingCat.ofHom ψ)) :
       B.obj field_mem' ⟶ B.obj q.field_mem) (by
         ext1
-        show Spec.map (CommRingCat.ofHom ψ) ≫
+        change Spec.map (CommRingCat.ofHom ψ) ≫
             (Spec.map (CommRingCat.ofHom (algebraMap q.R q.K)) ≫ q.base) =
           Spec.map (CommRingCat.ofHom (algebraMap R' K')) ≫
             (Spec.map (CommRingCat.ofHom φ) ≫ q.base)
         rw [← Category.assoc, hSpec, Category.assoc]) with hgO
   have hsquare : gO ≫ fr = fr' ≫ sO := by
     apply siteObject_hom_ext
-    show Spec.map (CommRingCat.ofHom ψ) ≫
+    change Spec.map (CommRingCat.ofHom ψ) ≫
         Spec.map (CommRingCat.ofHom (algebraMap q.R q.K)) =
       Spec.map (CommRingCat.ofHom (algebraMap R' K')) ≫ Spec.map (CommRingCat.ofHom φ)
     exact hSpec
@@ -1081,10 +1082,10 @@ private theorem existence_pullbackDiagonal_of_uniquenessUpToExtension (f : X ⟶
       generic := yoneda.map gO ≫ q.generic
       special := yoneda.map sO ≫ q.special
       comm := by
-        show (yoneda.map gO ≫ q.generic) ≫ pullback.diagonal f =
+        change (yoneda.map gO ≫ q.generic) ≫ pullback.diagonal f =
           yoneda.map fr' ≫ yoneda.map sO ≫ q.special
         rw [Category.assoc, q.comm]
-        show yoneda.map gO ≫ yoneda.map fr ≫ q.special = _
+        change yoneda.map gO ≫ yoneda.map fr ≫ q.special = _
         rw [← Functor.map_comp_assoc, hsquare, Functor.map_comp_assoc] }
   let ext : q.DominatingExtension :=
     { square := square
@@ -1103,11 +1104,11 @@ private theorem existence_pullbackDiagonal_of_uniquenessUpToExtension (f : X ⟶
   exact
     { map := yoneda.map sO ≫ a
       generic_comm := by
-        show yoneda.map fr' ≫ yoneda.map sO ≫ a = yoneda.map gO ≫ q.generic
+        change yoneda.map fr' ≫ yoneda.map sO ≫ a = yoneda.map gO ≫ q.generic
         rw [← Functor.map_comp_assoc, ← hsquare, Functor.map_comp_assoc, ha,
           hgen _ (pullback.diagonal_fst f)]
       special_comm := by
-        show (yoneda.map sO ≫ a) ≫ pullback.diagonal f = yoneda.map sO ≫ q.special
+        change (yoneda.map sO ≫ a) ≫ pullback.diagonal f = yoneda.map sO ≫ q.special
         apply pullback.hom_ext
         · rw [Category.assoc, Category.assoc, pullback.diagonal_fst, Category.comp_id, ha,
             Category.assoc]
@@ -1203,7 +1204,7 @@ private theorem pointsEquiv_map (T U : s.SchemesOver) (g : T ⟶ U)
     (ξ : s.picardFunctor.obj (Opposite.op U)) :
     (pointsEquiv c T (s.picardFunctor.map g.op ξ)).val =
       H.1.map g.left.op (pointsEquiv c U ξ).val := by
-  show (c.inv.app (Opposite.op T) (s.picardFunctor.map g.op ξ)).down.1 = _
+  change (c.inv.app (Opposite.op T) (s.picardFunctor.map g.op ξ)).down.1 = _
   rw [NatTrans.naturality_apply]
   rfl
 

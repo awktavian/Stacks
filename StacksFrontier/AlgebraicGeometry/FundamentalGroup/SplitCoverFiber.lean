@@ -88,7 +88,7 @@ theorem exists_splitCoverFiberPoint_eq
   have hlift := IsOpenImmersion.lift_fac (Sigma.ι (fun _ : ι ↦ X) i) y.1 hrange
   have h1 : IsOpenImmersion.lift (Sigma.ι (fun _ : ι ↦ X) i) y.1 hrange ≫ 𝟙 X = x.hom := by
     have e := (congrArg (fun k ↦ k ≫ Sigma.desc (fun _ : ι ↦ (𝟙 X : X ⟶ X))) hlift).trans y.2
-    rwa [Category.assoc, Sigma.ι_desc] at e
+    rwa [Category.assoc, Sigma.ι_comp_desc] at e
   have hx : IsOpenImmersion.lift (Sigma.ι (fun _ : ι ↦ X) i) y.1 hrange = x.hom :=
     (Category.comp_id _).symm.trans h1
   exact (congrArg (fun k ↦ k ≫ Sigma.ι (fun _ : ι ↦ X) i) hx).symm.trans hlift
@@ -101,11 +101,11 @@ theorem smul_eq_self_splitCover [ConnectedSpace X]
     σ • y = y := by
   obtain ⟨i, rfl⟩ := exists_splitCoverFiberPoint_eq x ι y
   have hnat := ConcreteCategory.congr_hom
-    (σ.hom.naturality (splitCoverInj X ι i)) (topFiberPoint x)
+    (σ.asIso.hom.naturality (splitCoverInj X ι i)) (topFiberPoint x)
   simp only [ConcreteCategory.comp_apply] at hnat
   have h1 : σ • splitCoverFiberPoint x ι i =
-      (σ.hom.app (splitCover X ι)) (splitCoverFiberPoint x ι i) := rfl
-  have h2 : (σ.hom.app (fEtTop X)) (topFiberPoint x) = topFiberPoint x :=
+      (σ.asIso.hom.app (splitCover X ι)) (splitCoverFiberPoint x ι i) := rfl
+  have h2 : (σ.asIso.hom.app (fEtTop X)) (topFiberPoint x) = topFiberPoint x :=
     (subsingleton_finiteEtaleFiber_finiteEtaleOverTerminal x).allEq _ _
   rw [h1, splitCoverFiberPoint, hnat, h2]
 

@@ -54,7 +54,7 @@ theorem homEquiv'_mul_ofRepresentableBy {A : C} (F : Cᵒᵖ ⥤ GrpCat.{w})
     letI := GrpObj.ofRepresentableBy A F α
     α.homEquiv' (a * b) = α.homEquiv' a * α.homEquiv' b := by
   let := GrpObj.ofRepresentableBy A F α
-  show α.homEquiv' (lift a b ≫
+  change α.homEquiv' (lift a b ≫
     α.homEquiv'.symm (α.homEquiv' (fst A A) * α.homEquiv' (snd A A))) = _
   rw [α.homEquiv'_comp, Equiv.apply_symm_apply, map_mul, ← α.homEquiv'_comp,
     ← α.homEquiv'_comp, lift_fst, lift_snd]
@@ -66,7 +66,7 @@ theorem homEquiv'_one_ofRepresentableBy {A : C} (F : Cᵒᵖ ⥤ GrpCat.{w})
     letI := GrpObj.ofRepresentableBy A F α
     α.homEquiv' (1 : Y ⟶ A) = 1 := by
   let := GrpObj.ofRepresentableBy A F α
-  show α.homEquiv' (toUnit Y ≫ α.homEquiv'.symm 1) = 1
+  change α.homEquiv' (toUnit Y ≫ α.homEquiv'.symm 1) = 1
   rw [α.homEquiv'_comp, Equiv.apply_symm_apply, map_one]
 
 /-- **A morphism between representing objects which induces a homomorphism of the represented
@@ -153,10 +153,10 @@ def fibreDegreeZeroGrpFunctor : (BigFppfOver B (Spec (.of k)) hk)ᵒᵖ ⥤ GrpC
   map {T T'} g := GrpCat.ofHom (fibreDegreeZeroMap B hX hk f σ hσ g.unop).toMultiplicative
   map_id T := by
     ext ξ
-    exact Subtype.ext (FunctorToTypes.map_id_apply (picardFunctor B hX hk f) _)
+    exact Subtype.ext ((picardFunctor B hX hk f).map_id_apply _ _)
   map_comp {T T' T''} g g' := by
     ext ξ
-    exact Subtype.ext (FunctorToTypes.map_comp_apply (picardFunctor B hX hk f) g g' _)
+    exact Subtype.ext ((picardFunctor B hX hk f).map_comp_apply g g' _)
 
 /-- The inclusion of the presheaf of degree-zero subgroups into the Picard functor read as a
 presheaf of groups. -/

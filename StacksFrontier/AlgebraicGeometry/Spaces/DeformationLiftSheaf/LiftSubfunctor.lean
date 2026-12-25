@@ -48,6 +48,13 @@ noncomputable abbrev spacesEtaleHomPresheaf (X Z : AlgebraicSpaces C S hS) :
 
 variable {X : AlgebraicSpaces C S hS}
 
+/-- Pullbacks of presheaves on the big fppf site of `S` (instance search times out without this
+shortcut). -/
+local instance (priority := high) hasPullback_presheaf_LiftSubfunctor
+    {F G H : (BigFppfOver C S hS)ᵒᵖ ⥤ Type u} (f : F ⟶ H) (g : G ⟶ H) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 /-- The chosen fibre product of the two underlying algebraic spaces of a pair of morphisms of
 the spaces-étale site of `X` with common target. -/
 private noncomputable abbrev sitePbSpace {V A A' : SpacesEtale C S hS X} (f : A ⟶ V)
@@ -228,7 +235,7 @@ theorem isSheaf_liftSubfunctor :
     have hk1 : ((SpacesEtale.toSpaces C S hS X').map k ≫ a') ≫ pY' =
       ((SpacesEtale.inclusion C S hS X').obj V').hom ≫ pX' := hk.1
     have hstr := SpacesEtale.toSpaces_map_comp_structure C S hS X' k
-    show (SpacesEtale.toSpaces C S hS X').map k ≫ a' ≫ pY' =
+    change (SpacesEtale.toSpaces C S hS X').map k ≫ a' ≫ pY' =
       (SpacesEtale.toSpaces C S hS X').map k ≫
         ((SpacesEtale.inclusion C S hS X').obj (unop U')).hom ≫ pX'
     rw [← Category.assoc, ← Category.assoc, hstr]
@@ -247,7 +254,7 @@ theorem isSheaf_liftSubfunctor :
       (thickeningProjection C S hS hG).naturality k
     have hstr := SpacesEtale.toSpaces_map_comp_structure C S hS (IsThickening.space C S hS hG)
       ((thickeningBaseChange C S hS hG).map k)
-    show (SpacesEtale.toSpaces C S hS (IsThickening.space C S hS hG)).map
+    change (SpacesEtale.toSpaces C S hS (IsThickening.space C S hS hG)).map
         ((thickeningBaseChange C S hS hG).map k) ≫
           (thickeningProjection C S hS hG).app (unop U') ≫ a' =
       (SpacesEtale.toSpaces C S hS (IsThickening.space C S hS hG)).map

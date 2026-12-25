@@ -66,9 +66,9 @@ No `@[stacks 0998]` attribute is attached here: the tag asserts that the rule
 `U ↦ {f | T(K|_U, f) = 0}` is a sheaf of ideals, and the sheaf condition is its other half. That
 half, and the sheaf of ideals itself —
 `AlgebraicGeometry.RingedSite.derivedCompleteIdealSheaf`, which carries the unscoped
-`@[stacks 0998]` — are in
-`StacksFrontier.AlgebraicGeometry.FormalGeometry.DerivedCompletionRinged.VanishingIdealSheafCondition`,
-which consumes `IsDerivedCompleteAtSection.restrict` below.
+`@[stacks 0998]` — are in the module `VanishingIdealSheafCondition` of
+`StacksFrontier.AlgebraicGeometry.FormalGeometry.DerivedCompletionRinged`, which consumes
+`IsDerivedCompleteAtSection.restrict` below.
 
 ## References
 
@@ -97,20 +97,20 @@ theorem overMap_map_terminalSectionToEnd {C : Type u} [Category.{v} C]
     [∀ W : Cᵒᵖ, IsMulCommutative (R.obj.obj W)] {V U : C} (a : V ⟶ U)
     (f : R.obj.obj (op U)) (M : _root_.SheafOfModules.{w} (R.over U)) :
     (_root_.SheafOfModules.overMap.{w} R a).map
-        ((terminalSectionToEnd (R.over U) (Over.mk (𝟙 U)) Over.mkIdTerminal f).app M) =
+        ((terminalSectionToEnd (R.over U) (Over.mk (𝟙 U)) Over.mkIdTerminal f).asHom.app M) =
       (terminalSectionToEnd (R.over V) (Over.mk (𝟙 V)) Over.mkIdTerminal
-            (R.obj.map a.op f)).app
+            (R.obj.map a.op f)).asHom.app
         ((_root_.SheafOfModules.overMap.{w} R a).obj M) :=
   map_globalSectionToEnd (F := Over.map a) (S := R.over V) (R := R.over U)
     (Sheaf.pushforwardOverMapIso R a).inv
     (terminalSection (R.over U) (Over.mk (𝟙 U)) Over.mkIdTerminal f)
     (terminalSection (R.over V) (Over.mk (𝟙 V)) Over.mkIdTerminal (R.obj.map a.op f))
     (fun W ↦ by
-      show (terminalSection (R.over V) (Over.mk (𝟙 V)) Over.mkIdTerminal
+      change (terminalSection (R.over V) (Over.mk (𝟙 V)) Over.mkIdTerminal
         (R.obj.map a.op f)).val W = _
       rw [terminalSection_over_val R V (R.obj.map a.op f) W,
         terminalSection_over_val R U f (op ((Over.map a).obj (unop W)))]
-      show R.obj.map ((unop W).hom).op (R.obj.map a.op f) =
+      change R.obj.map ((unop W).hom).op (R.obj.map a.op f) =
         R.obj.map ((unop W).hom ≫ a).op f
       rw [← RingCat.comp_apply, ← R.obj.map_comp, ← op_comp])
     M
@@ -179,7 +179,7 @@ theorem IsDerivedCompleteAtSection.restrict
   let aV : CatCenter (SheafOfModules.{u} ((Stacks.SheafOfModules.Tensor.ringSheaf X.O).over V)) :=
     overTerminalRingHom X V (((Stacks.SheafOfModules.Tensor.ringSheaf X.O)).obj.map a.op f)
   have hmap : ∀ M : SheafOfModules.{u} ((Stacks.SheafOfModules.Tensor.ringSheaf X.O).over U),
-      Φ.map (aU.app M) = aV.app (Φ.obj M) :=
+      Φ.map (aU.asHom.app M) = aV.asHom.app (Φ.obj M) :=
     Stacks.SheafOfModules.overMap_map_terminalSectionToEnd
       (Stacks.SheafOfModules.Tensor.ringSheaf X.O) a f
   have hsmulD : ∀ L : DerivedCategory
@@ -188,8 +188,8 @@ theorem IsDerivedCompleteAtSection.restrict
     fun L ↦ Stacks.SheafOfModules.DerivedRestrictScalars.mapDerivedCategory_map_smul_id
       Φ aU aV
       (fun Z ↦ Stacks.SemilinearFunctor.map_smul_id_mapHomologicalComplex Φ aU aV
-        (fun M ↦ (congrArg Φ.map (Category.comp_id (aU.app M))).trans
-          ((hmap M).trans (Category.comp_id (aV.app (Φ.obj M))).symm))
+        (fun M ↦ (congrArg Φ.map (Category.comp_id (aU.asHom.app M))).trans
+          ((hmap M).trans (Category.comp_id (aV.asHom.app (Φ.obj M))).symm))
         (ComplexShape.up ℤ) Z) L
   -- restricting to `V` is restricting to `U` and then along `Over.map a`
   let i₁ := Stacks.DerivedCategoryComparisons.mapDerivedCategoryCompIso

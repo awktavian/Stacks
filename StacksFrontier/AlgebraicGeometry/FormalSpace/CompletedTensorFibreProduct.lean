@@ -399,11 +399,13 @@ private theorem eq_id_of_comp_algebraMap_eq
     ψ = RingHom.id _ := by
   let : UniformSpace (A₁ ⊗[A₀] A) :=
     TopologicalRing.tensorProductUniformSpace (R := A₀) (M := A₁) (N := A)
+  have : T2Space (TopologicalRing.CompletedTensorProduct (R := A₀) (M := A₁) (N := A)) :=
+    @T25Space.t2Space _ _ (@T3Space.t25Space _ _
+      (@instT3Space _ _ (UniformSpace.Completion.t0Space _) UniformSpace.to_regularSpace))
   refine RingHom.ext fun x => ?_
   refine UniformSpace.Completion.induction_on x (isClosed_eq hψ continuous_id) ?_
   intro z
-  induction z using TensorProduct.induction_on with
-  | zero => simp [UniformSpace.Completion.coe_zero]
+  induction z using TensorProduct.inductionOn with
   | tmul a b =>
     have e1 : ψ (algebraMap A₁ (TopologicalRing.CompletedTensorProduct
         (R := A₀) (M := A₁) (N := A)) a) =
@@ -615,13 +617,11 @@ private theorem continuous_tensorProduct_lift {R : Type u} [CommRing R]
   clear hz
   rw [map_add]
   apply K.add_mem
-  · induction x using TensorProduct.induction_on with
-    | zero => simp
+  · induction x using TensorProduct.inductionOn with
     | tmul a b =>
       simpa [l, Algebra.TensorProduct.lift_tmul, mul_comm] using K.mul_mem_left (g b) a.2
     | add x y hx hy => simpa only [map_add] using K.add_mem hx hy
-  · induction y using TensorProduct.induction_on with
-    | zero => simp
+  · induction y using TensorProduct.inductionOn with
     | tmul a b =>
       simpa [l, Algebra.TensorProduct.lift_tmul] using K.mul_mem_left (f a) b.2
     | add x y hx hy => simpa only [map_add] using K.add_mem hx hy

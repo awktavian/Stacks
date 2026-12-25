@@ -348,13 +348,14 @@ theorem deRhamDerivedMul_comp_of_formsSMul (g : X.presheaf.obj (Opposite.op ⊤)
 wedge product. -/
 theorem unitToForms_comp_d : unitToForms B D ≫ (deRhamComplex B D).d 0 1 = 0 := by
   refine (_root_.SheafOfModules.unitHomEquiv _).injective (Subtype.ext (funext fun U => ?_))
-  show ((deRhamComplex B D).d 0 1).val.app U ((unitToForms B D).val.app U
+  change ((deRhamComplex B D).d 0 1).val.app U ((unitToForms B D).val.app U
     (1 : (Stacks.SheafOfModules.Tensor.ringSheaf.{u, u, u} A).obj.obj U)) = 0
   rw [unitToForms_app, one_smul]
   have h := deRhamComplex_degreeZero B D U 1
   rw [one_smul] at h
   refine (eq_of_heq h).trans ?_
-  have h1 := (PresheafOfModules.Derivation'.app (universalDerivation.{u, u, u} φ) U).d_map 1
+  have h1 :=
+    (PresheafOfModulesOfCommRing.Derivation'.app (universalDerivation.{u, u, u} φ) U).d_map 1
   rw [map_one] at h1
   exact (congrArg (B.exteriorGenerator.val.app U) h1).trans (map_zero _)
 

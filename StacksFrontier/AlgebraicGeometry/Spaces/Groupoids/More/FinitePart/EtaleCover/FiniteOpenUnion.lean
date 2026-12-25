@@ -45,6 +45,14 @@ namespace AlgebraicGeometry.FinitePartChart
 attribute [local instance] Stacks.Morphisms.isFinite_isZariskiLocalAtTarget
   Stacks.Morphisms.isFinite_respectsIso
 
+/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
+shortcut). -/
+local instance (priority := high) hasPullback_presheaf_FiniteOpenUnion
+    {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 /-- The comparison morphism of finite parts attached to a cartesian square of algebraic spaces
 exhibits the square of finite parts as cartesian, which is Stacks 04QF in existential form. -/
 theorem exists_isPullback_finitePart
@@ -152,6 +160,7 @@ private theorem finiteOpenSubspace_eq_of_isBaseChange
     · rw [Category.assoc, ← hjR, ← Category.assoc, ← Category.assoc,
         show e.hom ≫ jR = jQ from sqQ.isoIsPullback_hom_snd _ _ sqR]
       exact hjQ
+  have : Epi e.hom := @IsIso.epi_of_iso _ _ _ _ e.hom (Iso.isIso_hom e)
   have hQR : Q = R := by
     rw [← Subfunctor.range_ι Q, ← hι, Subfunctor.range_comp,
       Subfunctor.range_eq_top, Subfunctor.image_top, Subfunctor.range_ι]
@@ -257,7 +266,8 @@ private theorem exists_finiteOpenSubspace_of_scheme_open
   let j' : yoneda.obj W ⟶ pullback (yoneda.map a) (yoneda.map f) := yoneda.map j ≫ e.hom
   have : IsOpenImmersion (q.map j) := hj
   have : Mono j := q.mono_of_mono_map inferInstance
-  have hjmono : Mono j' := by dsimp [j']; infer_instance
+  have : Mono e.hom := @IsIso.mono_of_iso _ _ _ _ e.hom (Iso.isIso_hom e)
+  have hjmono : Mono j' := mono_comp _ _
   have hj' : Space.IsOpenImmersion B S hS j' :=
     MorphismProperty.RespectsIso.postcomp _ e.hom (yoneda.map j)
       (presheaf_yoneda_map B S hS _ j hj)
@@ -289,12 +299,12 @@ private theorem isPullback_sigma_desc
   · ext z
     obtain ⟨⟨j, x⟩, rfl⟩ := (sigmaMk X).surjective z
     simp only [sigmaMk_mk]
-    show (Sigma.desc (fun j ↦ f j ≫ Sigma.ι Y j)) (Sigma.ι X j x) ∈
+    change (Sigma.desc (fun j ↦ f j ≫ Sigma.ι Y j)) (Sigma.ι X j x) ∈
       Set.range (Sigma.ι Y i) ↔ Sigma.ι X j x ∈ Set.range (Sigma.ι X i)
     have hcomp : (Sigma.desc (fun j ↦ f j ≫ Sigma.ι Y j)) (Sigma.ι X j x) =
         Sigma.ι Y j (f j x) := by
-      show (Sigma.ι X j ≫ Sigma.desc (fun j ↦ f j ≫ Sigma.ι Y j)) x = _
-      rw [Sigma.ι_desc]
+      change (Sigma.ι X j ≫ Sigma.desc (fun j ↦ f j ≫ Sigma.ι Y j)) x = _
+      rw [Sigma.ι_comp_desc]
       rfl
     rw [hcomp, mem_range_sigma_ι_iff, mem_range_sigma_ι_iff]
 
@@ -306,7 +316,7 @@ private theorem isFinite_sigma_desc_to_sigma
   apply (IsZariskiLocalAtTarget.iff_of_openCover (P := @IsFinite.{u})
     (f := g) (sigmaOpenCover Y)).mpr
   intro i
-  show IsFinite (pullback.snd g (Sigma.ι Y i))
+  change IsFinite (pullback.snd g (Sigma.ι Y i))
   let sq := (isPullback_sigma_desc f i).flip
   rw [← MorphismProperty.cancel_left_of_respectsIso (P := @IsFinite) sq.isoPullback.hom]
   simpa [g, sq] using hf i
@@ -388,7 +398,7 @@ theorem exists_lift_of_subsingleton_of_mem_range
     exact ⟨v, hv.trans (congrArg b (Subsingleton.elim t x))⟩
   refine ⟨IsOpenImmersion.lift j b hmem, IsOpenImmersion.lift_fac j b hmem, ?_⟩
   apply j.injective
-  show (IsOpenImmersion.lift j b hmem ≫ j) t = j v
+  change (IsOpenImmersion.lift j b hmem ≫ j) t = j v
   rw [IsOpenImmersion.lift_fac, hv]
 
 private theorem cardinal_mk_scheme_le_power_size (X : Scheme.{u}) :
@@ -488,7 +498,7 @@ theorem exists_site_coproduct_of_uniform_bound
     Over.mk (ObjectProperty.homMk (Sigma.desc fun i ↦ (U i).hom.hom) :
       B.obj hV ⟶ B.obj hS)
   let ι : ∀ i, U i ⟶ V := fun i ↦ Over.homMk (ObjectProperty.homMk (Sigma.ι A i))
-    (ObjectProperty.hom_ext _ (Sigma.ι_desc _ i))
+    (ObjectProperty.hom_ext _ (Sigma.ι_comp_desc _ i))
   exact ⟨V, ι, Iso.refl _, fun _ ↦ Category.comp_id _, hsize⟩
 
 private theorem etale_sigma_desc {I : Type u} (X : I → Scheme.{u})
@@ -498,7 +508,7 @@ private theorem etale_sigma_desc {I : Type u} (X : I → Scheme.{u})
     HasRingHomProperty.instIsZariskiLocalAtSource (Q := RingHom.Etale)
   rw [IsZariskiLocalAtSource.iff_of_openCover (P := @Etale) (sigmaOpenCover X)]
   intro i
-  show Etale (Sigma.ι X i ≫ Sigma.desc f)
+  change Etale (Sigma.ι X i ≫ Sigma.desc f)
   simpa using hf i
 
 /-- A morphism out of a scheme identified with a coproduct is étale when its restriction to
@@ -509,7 +519,7 @@ private theorem etale_of_iso_sigma {I : Type u} (X : I → Scheme.{u}) {T Y : Sc
   have heq : f = e.hom ≫ Sigma.desc fun i ↦ Sigma.ι X i ≫ e.inv ≫ f := by
     rw [← Iso.inv_comp_eq]
     ext i
-    rw [Sigma.ι_desc]
+    rw [Sigma.ι_comp_desc]
   rw [heq]
   exact Etale.etale_comp _ (f := e.hom)
 
@@ -539,7 +549,7 @@ private theorem fppf_family_mem_topology (B : BigFppfSite.{u})
   cases hT
   have hp : E.presieve₀ = E'.2.presieve₀ := by
     simpa using PreZeroHypercover.presieve₀_eq_of_combinatoriallyEquivalent heq
-  show Sieve.generate E.presieve₀ ∈ B.topology E'.1
+  change Sieve.generate E.presieve₀ ∈ B.topology E'.1
   rw [hp]
   exact Precoverage.generate_mem_toGrothendieck ⟨E'.2, rfl, hE'⟩
 
@@ -570,7 +580,7 @@ private theorem subsingleton_sections_of_empty_scheme
       (fun i : ULift.{u + 1} Empty ↦ isEmptyElim i.down) ∈
       BigFppfOver.topology B S hS T := by
     apply fppf_over_family_mem_topology B S hS
-    show Presieve.ofArrows
+    change Presieve.ofArrows
       (fun i : ULift.{u + 1} Empty ↦
         (BigFppfOver.toScheme B S hS).obj (isEmptyElim i.down))
       (fun i : ULift.{u + 1} Empty ↦
@@ -609,7 +619,7 @@ theorem exists_sections_of_site_coproduct
   let ι' : ∀ i, U' i ⟶ V := fun i ↦ ι i.down
   have hfp : Presieve.ofArrows (fun i ↦ q.obj (U' i)) (fun i ↦ q.map (ι' i)) ∈
       Scheme.fppfPrecoverage (q.obj V) := by
-    show Presieve.ofArrows (fun i ↦ q.obj (U' i)) (fun i ↦ q.map (ι' i)) ∈
+    change Presieve.ofArrows (fun i ↦ q.obj (U' i)) (fun i ↦ q.map (ι' i)) ∈
       Scheme.precoverage (@Flat.{u} ⊓ @LocallyOfFinitePresentation.{u}) _
     rw [Scheme.ofArrows_mem_precoverage_iff]
     constructor
@@ -620,7 +630,7 @@ theorem exists_sections_of_site_coproduct
       exact (congrArg (fun m : q.obj (U i) ⟶ ∐ A ↦ m w) (he i)).trans
         (by simpa only [sigmaMk_mk] using hw)
     · intro i
-      show Flat (q.map (ι' i)) ∧ LocallyOfFinitePresentation (q.map (ι' i))
+      change Flat (q.map (ι' i)) ∧ LocallyOfFinitePresentation (q.map (ι' i))
       have : IsOpenImmersion (q.map (ι' i)) := by
         have hh : IsOpenImmersion (q.map (ι' i) ≫ e.hom) := by
           rw [he i.down]
@@ -649,7 +659,7 @@ theorem exists_sections_of_site_coproduct
       rfl
     · have hq : IsEmpty (q.obj T) :=
         isEmpty_of_commSq_sigmaι_of_ne (g := A) (a := q.map g) (b := q.map h) ⟨hcomm⟩
-          (fun hh ↦ hij (ULift.ext _ _ hh))
+          (fun hh ↦ hij (ULift.ext hh))
       have := subsingleton_sections_of_empty_scheme B S hS F hF T hq
       exact Subsingleton.elim _ _
   obtain ⟨t, ht, _⟩ := ((Presieve.isSheafFor_arrows_iff F ι').mp hs)
@@ -690,7 +700,7 @@ private theorem exists_site_finite_open_union
   refine ⟨W, j, e, he, ?_, ?_⟩
   · rw [← he]
     exact IsOpenImmersion.comp e.hom _
-  · show IsFinite (q.map (j ≫ g))
+  · change IsFinite (q.map (j ≫ g))
     rw [q.map_comp, ← he, Category.assoc]
     infer_instance
 

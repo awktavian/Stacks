@@ -76,6 +76,12 @@ open Stacks.SeparationLocal
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
+/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out without
+this shortcut). -/
+local instance (priority := high) hasPullback_presheaf_locallySeparatedFppfLocalAtTarget
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
 
 /-- Being locally separated (**Stacks 03HL**, part (2)), as a property of morphisms in the
 category of algebraic spaces over `S`. -/
@@ -134,7 +140,7 @@ theorem locallySeparated_isLocalAtTarget_fppf :
   have hmem : Presieve.ofArrows W k ∈ (Topology.precoverage.{u, v} .fppf B S hS) Z :=
     ⟨I, W, k, rfl, Z.property, fun i ↦ (W i).property,
       isFppfCovering_fibreProduct B S hS Yi gi q hcover.2.2⟩
-  show immersionProperty B S hS d
+  change immersionProperty B S hS d
   refine MorphismProperty.IsLocalAtTarget.of_forall_pullbackSnd
     (K := Topology.precoverage.{u, v} .fppf B S hS) hmem ?_
   rintro U g _ ⟨i⟩

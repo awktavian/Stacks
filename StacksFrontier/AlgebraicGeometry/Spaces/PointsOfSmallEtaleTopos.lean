@@ -98,16 +98,17 @@ theorem elementsPrecomp_isEquivalence {C : Type u} [Category.{v} C] {D : Type u'
     [Category.{v'} D] (e : C ≌ D) (H : D ⥤ Type w) :
     (Functor.Elements.precomp e.functor H).IsEquivalence := by
   let T := Functor.Elements.precomp e.functor H
-  let : T.Faithful := ⟨fun h => Subtype.ext (e.functor.map_injective
-    (congrArg (fun f => f.val) h))⟩
-  let : T.Full := ⟨fun {X Y} f => ⟨⟨e.functor.preimage f.val, by
-    show H.map (e.functor.map (e.functor.preimage f.val)) X.2 = Y.2
-    exact (congrArg (fun g => H.map g X.2) (e.functor.map_preimage f.val)).trans
-      (show H.map f.val X.2 = Y.2 from f.property)⟩,
-      by apply Subtype.ext; exact e.functor.map_preimage _⟩⟩
-  let : T.EssSurj := ⟨fun Y => ⟨⟨e.inverse.obj Y.1, H.map (e.counitInv.app Y.1) Y.2⟩,
-    ⟨CategoryOfElements.isoMk _ _ (e.counitIso.app Y.1) (by
-      show H.map (e.counit.app Y.1) (H.map (e.counitInv.app Y.1) Y.2) = Y.2
+  let : T.Faithful := ⟨fun h => Functor.Elements.hom_ext (e.functor.map_injective
+    (congrArg (fun f => f.hom) h))⟩
+  let : T.Full := ⟨fun {X Y} f => ⟨Functor.Elements.homMk (e.functor.preimage f.hom) (by
+    change H.map (e.functor.map (e.functor.preimage f.hom)) X.val = Y.val
+    exact (congrArg (fun g => H.map g X.val) (e.functor.map_preimage f.hom)).trans
+      (show H.map f.hom X.val = Y.val from f.map_val)),
+      by apply Functor.Elements.hom_ext; exact e.functor.map_preimage _⟩⟩
+  let : T.EssSurj := ⟨fun Y => ⟨(e.functor ⋙ H).elementsMk (e.inverse.obj Y.obj)
+      (H.map (e.counitInv.app Y.obj) Y.val),
+    ⟨Functor.Elements.isoMk (e.counitIso.app Y.obj) (by
+      change H.map (e.counit.app Y.obj) (H.map (e.counitInv.app Y.obj) Y.val) = Y.val
       simp [← Functor.map_comp_apply])⟩⟩⟩
   exact ⟨inferInstance, inferInstance, inferInstance⟩
 
@@ -121,31 +122,31 @@ noncomputable def elementColimitEquivalence {C : Type u} [Category.{v} C] {D : T
       elementColimit H A :=
   letI : (Functor.Elements.precomp e.functor H).IsEquivalence :=
     elementsPrecomp_isEquivalence e H
-  Functor.isoWhiskerLeft ((Functor.whiskeringLeft _ _ A).obj (CategoryOfElements.π H).op)
+  Functor.isoWhiskerLeft ((Functor.whiskeringLeft _ _ A).obj (Functor.Elements.π H).op)
     (Functor.Final.colimIso (Functor.Elements.precomp e.functor H).op)
 
 /-- An isomorphism of functors to sets induces an equivalence of their categories of
 elements. -/
 noncomputable def elementsEquivalenceOfIso {C : Type u} [Category.{v} C] {H G : C ⥤ Type w}
     (α : H ≅ G) : H.Elements ≌ G.Elements where
-  functor := CategoryOfElements.map α.hom
-  inverse := CategoryOfElements.map α.inv
+  functor := NatTrans.mapElements α.hom
+  inverse := NatTrans.mapElements α.inv
   unitIso := NatIso.ofComponents (fun X =>
-    CategoryOfElements.isoMk _ _ (Iso.refl _) (by
-      change H.map (𝟙 X.1) X.2 = α.inv.app X.1 (α.hom.app X.1 X.2)
-      simp)) (by intro X Y f; apply Subtype.ext; simp)
+    Functor.Elements.isoMk (Iso.refl _) (by
+      change H.map (𝟙 X.obj) X.val = α.inv.app X.obj (α.hom.app X.obj X.val)
+      simp)) (by intro X Y f; apply Functor.Elements.hom_ext; simp)
   counitIso := NatIso.ofComponents (fun X =>
-    CategoryOfElements.isoMk _ _ (Iso.refl _) (by
-      change G.map (𝟙 X.1) (α.hom.app X.1 (α.inv.app X.1 X.2)) = X.2
-      simp)) (by intro X Y f; apply Subtype.ext; simp)
-  functor_unitIso_comp X := by apply Subtype.ext; simp
+    Functor.Elements.isoMk (Iso.refl _) (by
+      change G.map (𝟙 X.obj) (α.hom.app X.obj (α.inv.app X.obj X.val)) = X.val
+      simp)) (by intro X Y f; apply Functor.Elements.hom_ext; simp)
+  functor_unitIso_comp X := by apply Functor.Elements.hom_ext; simp
 
 /-- An isomorphism of functors to sets identifies the colimits over their categories of
 elements. -/
 noncomputable def elementColimitIso {C : Type u} [Category.{v} C] {H G : C ⥤ Type w}
     (α : H ≅ G) (A : Type a) [Category.{b} A] [HasColimitsOfShape H.Elementsᵒᵖ A]
     [HasColimitsOfShape G.Elementsᵒᵖ A] : elementColimit H A ≅ elementColimit G A :=
-  Functor.isoWhiskerLeft ((Functor.whiskeringLeft _ _ A).obj (CategoryOfElements.π G).op)
+  Functor.isoWhiskerLeft ((Functor.whiskeringLeft _ _ A).obj (Functor.Elements.π G).op)
     (Functor.Final.colimIso (elementsEquivalenceOfIso α).functor.op)
 
 /-! ### Transporting points and sheaves along an equivalence of sites -/
@@ -231,7 +232,7 @@ theorem exists_bounded_geometricPoint_extension (B : BigFppfSite.{u}) {X : Schem
         (Cardinal.self_le_power _ Cardinal.one_le_aleph0)
   refine ⟨t, Scheme.size_Spec_lt_of_mk_le B.aleph0_lt_cutoff B.cutoff_isStrongPrelimit
     (.of K) hX hK, Spec.map (CommRingCat.ofHom φ.toRingHom), ?_⟩
-  show Spec.map (CommRingCat.ofHom φ.toRingHom) ≫
+  change Spec.map (CommRingCat.ofHom φ.toRingHom) ≫
     (Spec.map (CommRingCat.ofHom (algebraMap (X.residueField x) K)) ≫
       X.fromSpecResidueField x) = s.hom
   rw [← Category.assoc, ← Spec.map_comp]
@@ -262,7 +263,7 @@ theorem geometric_lift_bijective_of_extension {k L : Type u} [Field k] [IsAlgClo
     refine ⟨⟨l ≫ pullback.fst v s, ?_⟩, ?_⟩
     · rw [Category.assoc, pullback.condition, ← Category.assoc, hl, Category.id_comp]
     · apply Subtype.ext
-      show f ≫ (l ≫ pullback.fst v s) = q.1
+      change f ≫ (l ≫ pullback.fst v s) = q.1
       calc
         _ = ((q' ≫ g) ≫ l) ≫ pullback.fst v s := by
           rw [show q' ≫ g = f from pullback.lift_snd _ _ _]
@@ -404,7 +405,7 @@ theorem exists_chart_geometric_stalk (hF : IsAlgebraicSpace B S hS F)
           ((representedSmallEtaleEquivalence B S hS X.obj.left).inverse ⋙
             e.functor ⋙ Over.forget X).op ⋙
         (Functor.whiskeringLeft _ _ _).obj
-          (CategoryOfElements.π (geometricPointFiber (associatedBigEtaleSite B)
+          (Functor.Elements.π (geometricPointFiber (associatedBigEtaleSite B)
             ((BigFppfOver.toScheme B S hS).obj X.obj.left)
             X.obj.left.left.property s)).op ⋙ colim) := by
   obtain ⟨Φ, ⟨ι⟩⟩ := PointOfTopos.exists_sitePoint p

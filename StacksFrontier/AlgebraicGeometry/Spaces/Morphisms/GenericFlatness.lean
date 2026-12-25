@@ -145,6 +145,19 @@ namespace AlgebraicGeometry.Space
 
 attribute [local instance] pointTopology
 
+/-- Pullbacks of presheaves on `BigFppfOver B S hS`, given directly: instance search for them
+times out under Lean v4.35.0. -/
+local instance (priority := high) hasPullbacks_presheaf_genericFlatness
+    (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
+  Limits.functorCategoryHasLimitsOfShape
+
+local instance (priority := high) hasPullback_presheaf_genericFlatness
+    (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  (hasPullbacks_presheaf_genericFlatness B S hS).has_limit _
+
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
 
@@ -387,7 +400,7 @@ private theorem exists_dense_open_genericFlatness_etaleAffine
     have hpu : pointOfEtaleChart B S hS
         ⟨CostructuredArrow.mk (pU ≫ pullback.fst f b), hpE⟩
         (pointsEquivScheme B S hS Ua uu) = x := by
-      show pointsMap B S hS (yoneda.obj Ua) (pU ≫ pullback.fst f b)
+      change pointsMap B S hS (yoneda.obj Ua) (pU ≫ pullback.fst f b)
         ((pointsEquivScheme B S hS Ua).symm (pointsEquivScheme B S hS Ua uu)) = x
       simp only [Equiv.symm_apply_apply, pointsMap_comp, Function.comp_apply, huu, hwX]
     rw [← hpu]
@@ -512,7 +525,7 @@ private theorem exists_etaleCover_genericFlatness
     have hzO₁ : pointsEquivScheme B S hS V₀ v₀ ∈
         (pointsEquivScheme B S hS V₀).symm ⁻¹'
           (pointsMap B S hS (yoneda.obj V₀) q ⁻¹' O) := by
-      show pointsMap B S hS (yoneda.obj V₀) q
+      change pointsMap B S hS (yoneda.obj V₀) q
         ((pointsEquivScheme B S hS V₀).symm (pointsEquivScheme B S hS V₀ v₀)) ∈ O
       rw [Equiv.symm_apply_apply, hv₀]
       exact hyO

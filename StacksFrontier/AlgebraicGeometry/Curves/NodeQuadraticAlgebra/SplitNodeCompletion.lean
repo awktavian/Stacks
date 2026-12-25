@@ -173,7 +173,7 @@ theorem exists_nodalQuadraticRelation_adicCompletion_of_algEquiv_quotient
     have hq : hPB (nodalBinaryQuadratic a b c) = 0 := by
       have : (Ideal.Quotient.mk I) (nodalBinaryQuadratic a b c) = 0 :=
         Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.subset_span rfl)
-      show f.symm.toRingEquiv ((Ideal.Quotient.mk I) (nodalBinaryQuadratic a b c)) = 0
+      change f.symm.toRingEquiv ((Ideal.Quotient.mk I) (nodalBinaryQuadratic a b c)) = 0
       rw [this, map_zero]
     have heq : α * x ^ 2 + β * x * y + γ * y ^ 2 = hPB (nodalBinaryQuadratic a b c) := by
       simp only [nodalBinaryQuadratic, map_add, map_mul, map_pow, α, β, γ, x, y]
@@ -195,13 +195,14 @@ theorem numberOfBranches_eq_two_of_nonempty_algEquiv_adicCompletion_quotient_X_m
     (f : AdicCompletion (maximalIdeal A) A ≃ₐ[k]
       (MvPowerSeries (Fin 2) (ResidueField A) ⧸
         Ideal.span {(MvPowerSeries.X 0 : MvPowerSeries (Fin 2) (ResidueField A)) *
-          MvPowerSeries.X 1})) :
+                      MvPowerSeries.X 1})) :
     numberOfBranchesOfLocalRing A = 2 := by
   let B := AdicCompletion (maximalIdeal A) A
   have hB : IsNodalAlgebra k B :=
     isNodalAlgebra_adicCompletion_of_isNodalAlgebra_of_isNoetherianRing k A hA
   have hspanq : Ideal.span {(MvPowerSeries.X 0 : MvPowerSeries (Fin 2) (ResidueField A)) *
-      MvPowerSeries.X 1} = Ideal.span {nodalBinaryQuadratic (0 : ResidueField A) 1 0} := by
+                              MvPowerSeries.X 1} =
+      Ideal.span {nodalBinaryQuadratic (0 : ResidueField A) 1 0} := by
     rw [nodalBinaryQuadratic_zero_one_zero]
   let f' := f.trans (Ideal.quotientEquivAlgOfEq k hspanq)
   obtain ⟨τ, x, y, e, α, β, γ, he₀, he₁, hα, hβ, hγ, hrel⟩ :=
@@ -240,7 +241,7 @@ theorem nonempty_algEquiv_adicCompletion_quotient_X_mul_X_of_numberOfBranches_eq
     Nonempty (AdicCompletion (maximalIdeal A) A ≃ₐ[k]
       (MvPowerSeries (Fin 2) (ResidueField A) ⧸
         Ideal.span {(MvPowerSeries.X 0 : MvPowerSeries (Fin 2) (ResidueField A)) *
-          MvPowerSeries.X 1})) := by
+                      MvPowerSeries.X 1})) := by
   let B := AdicCompletion (maximalIdeal A) A
   have hB : IsNodalAlgebra k B :=
     isNodalAlgebra_adicCompletion_of_isNodalAlgebra_of_isNoetherianRing k A hA
@@ -285,7 +286,7 @@ public theorem nonempty_algEquiv_adicCompletion_quotient_X_mul_X_iff_numberOfBra
     Nonempty (AdicCompletion (maximalIdeal A) A ≃ₐ[k]
         (MvPowerSeries (Fin 2) (ResidueField A) ⧸
           Ideal.span {(MvPowerSeries.X 0 : MvPowerSeries (Fin 2) (ResidueField A)) *
-            MvPowerSeries.X 1})) ↔
+                        MvPowerSeries.X 1})) ↔
       numberOfBranchesOfLocalRing A = 2 :=
   ⟨fun ⟨f⟩ ↦
     numberOfBranches_eq_two_of_nonempty_algEquiv_adicCompletion_quotient_X_mul_X k A hA f,

@@ -82,7 +82,7 @@ def hilbertModelSubfunctorIso (P : Polynomial ℚ) :
             (hilbertSubfunctor (projectiveSpaceFrame n U) P).obj T
         rw [Iso.inv_hom_id_app_apply]
         exact x.2⟩⟩
-      left_inv := fun z => ULift.ext _ _ (Subtype.ext (congrArg ULift.down
+      left_inv := fun z => ULift.ext (Subtype.ext (congrArg ULift.down
         (Iso.hom_inv_id_app_apply (projectiveSpaceQuotModel n U).iso T ⟨z.down.1⟩)))
       right_inv := fun x => Subtype.ext
         (Iso.inv_hom_id_app_apply (projectiveSpaceQuotModel n U).iso T x.1) }) fun {T T'} g => by
@@ -223,7 +223,7 @@ theorem ι_hilbertModelCoproductDesc (P : ULift.{u} (Polynomial ℚ)) :
     (Sigma.ι (hilbertModelSheaves n U) P).hom ≫ (hilbertModelCoproductDesc n U).hom =
       (hilbertModelSubfunctor n U P.down).ι :=
   congrArg (fun f : hilbertModelSheaves n U P ⟶ projectiveSpaceQuotModelSheaf n U => f.hom)
-    (Sigma.ι_desc (fun P => (ObjectProperty.homMk (hilbertModelSubfunctor n U P.down).ι :
+    (Sigma.ι_comp_desc (fun P => (ObjectProperty.homMk (hilbertModelSubfunctor n U P.down).ι :
       hilbertModelSheaves n U P ⟶ projectiveSpaceQuotModelSheaf n U)) P)
 
 /-- **`Quot` is covered by the `Quot^P`**: the morphism from their coproduct is locally

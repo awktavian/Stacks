@@ -274,7 +274,7 @@ theorem relative_uliftFunctor_of_presheaf
     P.relative uliftYoneda.{u + 1} (Functor.whiskerRight f uliftFunctor.{u + 1}) := by
   let H : (Cᵒᵖ ⥤ Type u) ⥤ (Cᵒᵖ ⥤ Type (u + 1)) :=
     (Functor.whiskeringRight Cᵒᵖ (Type u) (Type (u + 1))).obj uliftFunctor.{u + 1}
-  show P.relative (yoneda ⋙ H) (H.map f)
+  change P.relative (yoneda ⋙ H) (H.map f)
   refine ⟨?_, ?_⟩
   · intro a g
     obtain ⟨g₀, rfl⟩ := H.map_surjective g
@@ -604,7 +604,7 @@ noncomputable def closedSubspaceToCompletionSubfunctor :
   naturality := by
     intro U V i
     ext x
-    exact Subtype.ext (ULift.ext _ _ rfl)
+    exact Subtype.ext (ULift.ext rfl)
 
 /-- **The canonical morphism `Z ⟶ X^∧_Z` from a closed subspace into the completion of `X`
 along it**, the stage `Z = Z_0` of the colimit presentation of Stacks 0GXU. -/

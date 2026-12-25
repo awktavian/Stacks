@@ -60,11 +60,23 @@ a fibre product with the fibre product of the lifts is
 
 open CategoryTheory CategoryTheory.Limits
 
-universe w u
+universe w u v
 
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
+
+set_option synthInstance.maxHeartbeats 400000 in
+-- `inferInstance` for `HasPullbacks` on presheaves over the big fppf site is a deep instance search
+/-- Pullbacks of presheaves on the big fppf site of `S` (instance search times out without
+this shortcut). -/
+private instance hasPullbacks_presheaf_largeValuedProperTransfer :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type v) := inferInstance
+
+private instance (priority := high) hasPullback_presheaf_largeValuedProperTransfer
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type v} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
 
 /-- The universe lift of a morphism of presheaves of `Type u` on the big fppf site of `S` is
 separated exactly when the morphism is: the relative diagonal of the lift is the lift of the

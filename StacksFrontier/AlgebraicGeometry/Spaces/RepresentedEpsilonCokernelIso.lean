@@ -55,9 +55,10 @@ values in a sheaf of `𝒪_X`-modules `T` gives the `f_0^{-1}𝒪_{Y₀}`-deriva
 def representedEpsilonDerivationRestriction
     (T : _root_.SheafOfModules.{u + 1} (Stacks.SheafOfModules.Tensor.ringSheaf
       (smallEtaleRingedTopos B S hS (representedAlgebraicSpace B S hS U)).O))
-    (D : T.val.Derivation'
+    (D : PresheafOfModulesOfCommRing.Derivation' T.val
       (smallEtaleRingedToposHom B S hS (representedSpaceMap B S hS φ)).fSharpInverseImage.hom) :
-    ((representedEpsilonModulePushforward B S hS U).obj T).val.Derivation'
+    PresheafOfModulesOfCommRing.Derivation'
+        ((representedEpsilonModulePushforward B S hS U).obj T).val
       (representedZariskiSchemeHom B S hS φ).fSharpInverseImage.hom :=
   Stacks.SheafOfModules.derivationPushforwardOfSquare.{u, u, u, u + 1, u, u} _ _ _ _ _
     (representedToZariskiRingedToposSiteHom B S hS U).u _ _ _ _ _

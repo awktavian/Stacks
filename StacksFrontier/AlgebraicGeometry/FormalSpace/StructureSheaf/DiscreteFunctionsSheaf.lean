@@ -151,18 +151,18 @@ theorem isSheaf_discreteFunctions_comp_coyoneda (E : TopCommRingCat.{u + 1}) :
     have _ : Finite V.I₀ := hfin
     have hopen : ∀ i, {e : E | (xm (V.f i) (hVR i) e) = 0} ∈ 𝓝 (0 : E) :=
       fun i => ((xm _ _).2.isOpen_preimage {0} (isOpen_discrete _)).mem_nhds (by
-        show (xm _ _) 0 = 0
+        change (xm _ _) 0 = 0
         exact map_zero (xm _ _).1)
     filter_upwards [Filter.iInter_mem.mpr hopen] with e he
     rw [Set.mem_iInter] at he
-    show ULift.up (φ e) = 0
+    change ULift.up (φ e) = 0
     rw [hker e he]
     rfl
   let σ : E ⟶ (discreteFunctions B S hS).obj (op T) :=
     ⟨toDiscreteFunctions T φ, hφcont⟩
   refine ⟨σ, fun T' t ht => ?_, fun σ' hσ' => ?_⟩
-  · exact Subtype.ext (RingHom.ext fun e => ULift.ext _ _ (hs e t ht))
-  · refine Subtype.ext (RingHom.ext fun e => ULift.ext _ _ (hsep _ _ fun T' t ht => ?_))
+  · exact Subtype.ext (RingHom.ext fun e => ULift.ext (hs e t ht))
+  · refine Subtype.ext (RingHom.ext fun e => ULift.ext (hsep _ _ fun T' t ht => ?_))
     exact (congrArg (fun g : E ⟶ (discreteFunctions B S hS).obj (op T') => (g e).down)
       (hσ' t ht)).trans (hs e t ht).symm
 

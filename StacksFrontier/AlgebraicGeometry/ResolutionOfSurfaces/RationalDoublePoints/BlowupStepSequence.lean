@@ -111,7 +111,7 @@ structure PointBlowupStep (P : (Y : Scheme.{u}) → (q : Y) → Y.presheaf.stalk
     Ideal.map ((blowUpToBase d.centre).stalkMap (next d)).hom
         ((next_over d).symm ▸ maximalIdeal (d.scheme.presheaf.stalk d.point)) =
       Ideal.span {((blowUpToBase d.centre).stalkMap (next d)).hom
-        ((next_over d).symm ▸ d.elem)}
+                    ((next_over d).symm ▸ d.elem)}
   /-- The carried property holds at the chosen centre, of the image of the chosen element. -/
   next_prop : ∀ d : PointBlowupStage P, P (blowUp d.centre) (next d)
     (((blowUpToBase d.centre).stalkMap (next d)).hom ((next_over d).symm ▸ d.elem))
@@ -172,7 +172,7 @@ def sequence (t : PointBlowupStep P) (d₀ : PointBlowupStage P) : PointBlowupSe
   point n := (t.stage d₀ n).point
   point_closed n := (t.stage d₀ n).point_closed
   stepMap n := blowUpToBase (t.stage d₀ n).centre
-  stepIso n := Iso.refl _
+  stepIso _ := Iso.refl _
   stepMap_eq _ := (Category.id_comp _).symm
   point_step n := t.next_over (t.stage d₀ n)
   residueFieldIso n := t.next_residue (t.stage d₀ n)

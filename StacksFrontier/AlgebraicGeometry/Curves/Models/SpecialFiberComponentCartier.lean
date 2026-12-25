@@ -185,7 +185,7 @@ public theorem coe_support_specialFiberComponentIdeal :
 the closure of its singleton. -/
 public theorem closure_singleton_genericPoint_specialFiberComponent :
     closure ({(S.specialFiberComponentIdeal Z).subschemeι.base
-        (genericPoint (S.specialFiberComponentIdeal Z).subscheme)} : Set S.X) =
+                (genericPoint (S.specialFiberComponentIdeal Z).subscheme)} : Set S.X) =
       S.specialFiberι.base '' (Z.1 : Set S.specialFiber) := by
   rw [← Set.image_singleton,
     (S.specialFiberComponentIdeal Z).subschemeι.isClosedEmbedding.closure_image_eq,
@@ -434,7 +434,7 @@ public theorem specialFiberIdeal_eq_prod :
       obtain ⟨Z, hZ, hyZ⟩ := exists_mem_irreducibleComponents_subset_of_isIrreducible
         ({y} : Set S.specialFiber) isIrreducible_singleton
       refine ⟨⟨Z, hZ⟩, ?_⟩
-      show S.specialFiberι.base y ∈
+      change S.specialFiberι.base y ∈
         (((S.specialFiberComponentIdeal ⟨Z, hZ⟩).support : Closeds S.X) : Set S.X)
       rw [S.coe_support_specialFiberComponentIdeal]
       exact ⟨y, hyZ rfl, rfl⟩)

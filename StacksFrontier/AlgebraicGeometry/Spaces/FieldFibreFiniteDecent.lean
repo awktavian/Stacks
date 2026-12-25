@@ -56,8 +56,8 @@ which
 derives from condition (5) for any representative of `y`, and condition (5) for the
 quasi-compact monomorphic representative `q` that decency of `Y` supplies follows from a
 finite `F` in two steps: Lemma 0AC8 (`AlgebraicGeometry.Space.homeomorphSetFibre`) identifies
-`|X_q|` with `F`, making it finite, and the already proved "condition (4) implies condition (5) for a
-decent morphism" then makes it discrete.
+`|X_q|` with `F`, making it finite, and the already proved "condition (4) implies condition (5) for
+a decent morphism" then makes it discrete.
 
 That last step is where decency of the *source* enters, and it enters through Stacks 03KF.
 `AlgebraicGeometry.Space.discreteTopology_points_fieldFibre_of_finite_of_isDecent` asks for
@@ -99,6 +99,17 @@ attribute [local instance] pointTopology
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
+
+/-- Pullbacks of presheaves on `BigFppfOver B S hS`, given directly: instance search for them
+times out under Lean v4.35.0. -/
+local instance (priority := high) hasPullbacks_presheaf_fieldFibreFiniteDecent :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
+  Limits.functorCategoryHasLimitsOfShape
+
+local instance (priority := high) hasPullback_presheaf_fieldFibreFiniteDecent
+    {F G H : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : F ⟶ H) (g : G ⟶ H) :
+    HasLimit (cospan f g) :=
+  (hasPullbacks_presheaf_fieldFibreFiniteDecent B S hS).has_limit _
 
 /-! ### Stacks 0AC7 as a statement about one fibre of the upper horizontal morphism -/
 

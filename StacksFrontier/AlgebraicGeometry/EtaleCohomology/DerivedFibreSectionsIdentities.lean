@@ -14,9 +14,9 @@ Stacks 0GIX asserts that the composite of its two canonical maps
 
 is the derived base change map of the cartesian square defining the geometric fibre. The statement
 of that clause is displayed in the implementation notes of
-`StacksFrontier/AlgebraicGeometry/EtaleCohomology/DerivedFibreBaseChangeComposition.lean`; this file carries out the left-hand
-half of its proof and assembles the two components of the right-hand half which the library did
-not record.
+`StacksFrontier/AlgebraicGeometry/EtaleCohomology/DerivedFibreBaseChangeComposition.lean`; this
+file carries out the left-hand half of its proof and assembles the two components of the
+right-hand half which the library did not record.
 
 Both sides of the clause are transformations out of the right derived functor
 `Rf_* ⋙ (-)_s`, so `CategoryTheory.Functor.rightDerived_ext` reduces the clause to an equality of
@@ -64,7 +64,8 @@ expands: applying `CategoryTheory.Functor.rightDerived_ext` to the clause, then
 `derivedGeometricStalkSections_app` and `geometricFibreDerivedBaseChangeAb_app` on the right,
 leaves one equality of two explicit composites, both beginning with the identification
 `(smallEtaleStalkAb s.hom).mapDerivedCategoryFactorsh.hom.app (f_*J)` of the two actions of the
-stalk. That equality is proved in `StacksFrontier/AlgebraicGeometry/EtaleCohomology/DerivedStalkFibreComposition.lean`, by the
+stalk. That equality is proved in
+`StacksFrontier/AlgebraicGeometry/EtaleCohomology/DerivedStalkFibreComposition.lean`, by the
 rearrangement described next. On the right-hand component the three identities the reduction needs
 are now all available — `derivedGeometricStalkSections_app` and
 `geometricFibreDerivedBaseChangeAb_app` below, together with
@@ -128,7 +129,9 @@ used throughout, each forced by a failure of the more direct approach.
    of natural transformations (`stalkSectionsUnit_def`) is cheap, and the component is then
    computed from it by `simp only [NatTrans.comp_app, …]`.
 2. *The rearrangements are stated for bare morphisms in an abstract category* and applied by
-   `exact`, as in `StacksFrontier/AlgebraicGeometry/EtaleCohomology/GeometricFibreBaseChangeSections.lean`: the composites
+   `exact`, as in
+   `StacksFrontier/AlgebraicGeometry/EtaleCohomology/GeometricFibreBaseChangeSections.lean`: the
+   composites
    involved are spelled through several definitionally equal but syntactically distinct
    descriptions of one object, so `rw` and `simp` cannot reassociate them in place, and
    `CategoryTheory.Category.comp_id` and `CategoryTheory.Functor.map_id` do not fire on them.
@@ -141,7 +144,8 @@ used throughout, each forced by a failure of the more direct approach.
    `geometricFibrePullbackAbCompIso` by plain substitution, which needs no such comparison. The
    body is sealed as well, so the comparison cannot be forced at all; the equations
    `AlgebraicGeometry.geometricFibrePullbackAbCompIso_hom` and its three companions
-   (`StacksFrontier/AlgebraicGeometry/EtaleCohomology/StalkOfDerivedPushforward.lean`) are how the isomorphism is read, and
+   (`StacksFrontier/AlgebraicGeometry/EtaleCohomology/StalkOfDerivedPushforward.lean`) are how the
+   isomorphism is read, and
    `fibreSectionsRestrictionAb_eq` below rewrites with the first of them.
 4. *`rw` leaves motives the kernel cannot check, even where it closes the goal.* The first device
    above says to record a definition as an equality of natural transformations rather than unfold
@@ -149,7 +153,8 @@ used throughout, each forced by a failure of the more direct approach.
    component by `congrArg` and `CategoryTheory.NatTrans.comp_app`, never by `rw` — is just as
    necessary. That step is
    `Stacks.EtaleCohomology.etaleAbelianHomotopyBaseChange_app`
-   (`StacksFrontier/AlgebraicGeometry/EtaleCohomology/ProperBaseChange/BaseChangeMap.lean`), which is what lets
+   (`StacksFrontier/AlgebraicGeometry/EtaleCohomology/ProperBaseChange/BaseChangeMap.lean`), which
+   is what lets
    `etaleAbelianDerivedBaseChange_fac` meet
    `Stacks.DerivedFunctor.mapHomotopyCategoryOfComp_comp_three`. Of the shapes for it,
    unfolding the definition inside a definitional comparison of components fails with
@@ -353,6 +358,26 @@ variable {C₁ : Type u₁} [Category.{v₁} C₁] [Abelian C₁] [HasDerivedCat
   {C₂ : Type u₂} [Category.{v₂} C₂] [Abelian C₂] [HasDerivedCategory.{w₂} C₂]
   {C₃ : Type u₃} [Category.{v₃} C₃] [Abelian C₃] [HasDerivedCategory.{w₃} C₃]
 
+attribute [local instance] CategoryTheory.Limits.comp_preservesFiniteLimits
+  CategoryTheory.Limits.comp_preservesFiniteColimits in
+/-- Mathlib's composition isomorphism followed by the change of functor along `e` is the
+project's composition isomorphism attached to `e`. -/
+private theorem mapDerivedCategoryCompIso_hom_comp_mapDerivedCategory_hom
+    {F : C₁ ⥤ C₂} [F.Additive] [PreservesFiniteLimits F] [PreservesFiniteColimits F]
+    {G : C₂ ⥤ C₃} [G.Additive] [PreservesFiniteLimits G] [PreservesFiniteColimits G]
+    {H : C₁ ⥤ C₃} [H.Additive] [PreservesFiniteLimits H] [PreservesFiniteColimits H]
+    (e : F ⋙ G ≅ H) :
+    (mapDerivedCategoryCompIso F G).hom ≫ NatTrans.mapDerivedCategory e.hom =
+      (mapDerivedCategoryCompIsoOfCompIso e).hom := by
+  refine Localization.natTrans_ext DerivedCategory.Q
+    (HomologicalComplex.quasiIso C₁ (ComplexShape.up ℤ)) (fun K => ?_)
+  rw [NatTrans.comp_app, mapDerivedCategoryCompIso_hom_app_Q_obj,
+    NatTrans.mapDerivedCategory_app_Q_obj, mapDerivedCategoryCompIso_hom_app_Q]
+  simp only [Category.assoc, Iso.inv_hom_id_app_assoc, ← DerivedCategory.Q.map_comp_assoc]
+  congr 4
+  ext n
+  simp
+
 /-- **The composition isomorphism on the image of `DerivedCategory.Qh`, with the two
 factorizations of the composed actions cancelled.** This is
 `CategoryTheory.Functor.mapDerivedCategoryCompIso_hom_app_Qh` read against the inverses of the
@@ -368,7 +393,7 @@ public theorem mapDerivedCategoryFactorsh_inv_comp_mapDerivedCategoryCompIso_hom
     G.mapDerivedCategoryFactorsh.inv.app
           ((F.mapHomotopyCategory (ComplexShape.up ℤ)).obj J) ≫
         G.mapDerivedCategory.map (F.mapDerivedCategoryFactorsh.inv.app J) ≫
-        (mapDerivedCategoryCompIso e).hom.app (DerivedCategory.Qh.obj J) =
+        (mapDerivedCategoryCompIsoOfCompIso e).hom.app (DerivedCategory.Qh.obj J) =
       DerivedCategory.Qh.map ((mapHomotopyCategoryCompIso e (ComplexShape.up ℤ)).hom.app J) ≫
         H.mapDerivedCategoryFactorsh.inv.app J := by
   rw [mapDerivedCategoryCompIso_hom_app_Qh, ← Category.assoc
@@ -467,9 +492,10 @@ public theorem fibreSections_app (K : smallEtaleDerivedCategory X) :
           ((smallEtaleDerivedPullbackAb
             (strictHenselizationBaseChangeToSource B hS f s)).obj K) ≫
         (smallEtaleDerivedGlobalSections (geometricFibre f s)).map
-          ((Functor.mapDerivedCategoryCompIso
-            (geometricFibrePullbackAbCompIso B hS f s)).hom.app K) :=
-  Stacks.DerivedFunctor.id_middle _ _
+          ((Functor.mapDerivedCategoryCompIsoOfCompIso
+            (geometricFibrePullbackAbCompIso B hS f s)).hom.app K) := by
+  rw [← Functor.mapDerivedCategoryCompIso_hom_comp_mapDerivedCategory_hom]
+  exact Stacks.DerivedFunctor.id_middle _ _
 
 /-- The three composition isomorphisms in front of the identification of the two iterated inverse
 images cancel, leaving the degreewise comparison and the identification for the composite. This is
@@ -496,7 +522,7 @@ private theorem lhsCompIso_app
             ((smallEtalePullbackAb (strictHenselizationBaseChangeToSource B hS f s)
               |>.mapDerivedCategoryFactorsh.inv.app J))) ≫
         (smallEtaleDerivedGlobalSections (geometricFibre f s)).map
-          ((Functor.mapDerivedCategoryCompIso E).hom.app (DerivedCategory.Qh.obj J)) =
+          ((Functor.mapDerivedCategoryCompIsoOfCompIso E).hom.app (DerivedCategory.Qh.obj J)) =
       (smallEtaleDerivedGlobalSections (geometricFibre f s)).map
           (DerivedCategory.Qh.map
             ((Functor.mapHomotopyCategoryCompIso E (.up ℤ)).hom.app J)) ≫

@@ -95,16 +95,16 @@ the étale neighbourhoods of `x̄` of its level-`n` component. -/
 public def finiteLevelStalkMap {F G : LAdicSheaf B X ℓ} (φ : F ⟶ G) (s : GeometricPoint X.1)
     (n : ℕ) : finiteLevelStalk B X ℓ F s n ⟶ finiteLevelStalk B X ℓ G s n :=
   colim.map (Functor.whiskerLeft
-    ((CategoryOfElements.π (geometricPointFiber B X.1 X.property s)).op) (φ.app n).hom)
+    ((Functor.Elements.π (geometricPointFiber B X.1 X.property s)).op) (φ.app n).hom)
 
 /-- The map of level-`n` stalks induced by `φ`, composed with the colimit inclusion at an étale
 neighbourhood `j` of `x̄`, is the component of `φₙ` at `j` followed by the inclusion at `j`. -/
 @[reassoc (attr := simp)]
 public theorem ι_finiteLevelStalkMap {F G : LAdicSheaf B X ℓ} (φ : F ⟶ G)
     (s : GeometricPoint X.1) (n : ℕ) (j : (geometricPointFiber B X.1 X.property s).Elementsᵒᵖ) :
-    colimit.ι ((CategoryOfElements.π (geometricPointFiber B X.1 X.property s)).op ⋙
+    colimit.ι ((Functor.Elements.π (geometricPointFiber B X.1 X.property s)).op ⋙
         (F.level n).obj) j ≫ finiteLevelStalkMap φ s n =
-      (φ.app n).hom.app _ ≫ colimit.ι ((CategoryOfElements.π
+      (φ.app n).hom.app _ ≫ colimit.ι ((Functor.Elements.π
         (geometricPointFiber B X.1 X.property s)).op ⋙ (G.level n).obj) j :=
   colimit.ι_map _ j
 
@@ -117,17 +117,17 @@ public theorem finiteLevelStalkMap_transition {F G : LAdicSheaf B X ℓ} (φ : F
         (ModuleCat.restrictScalars (finiteLevelRingHom ℓ n)).map
           (finiteLevelStalkMap φ s n) := by
   have hφ : Functor.whiskerLeft
-      ((CategoryOfElements.π (geometricPointFiber B X.1 X.property s)).op) (φ.app (n + 1)).hom ≫
-      Functor.whiskerLeft ((CategoryOfElements.π (geometricPointFiber B X.1 X.property s)).op)
+      ((Functor.Elements.π (geometricPointFiber B X.1 X.property s)).op) (φ.app (n + 1)).hom ≫
+      Functor.whiskerLeft ((Functor.Elements.π (geometricPointFiber B X.1 X.property s)).op)
         (G.transition n).hom =
-      Functor.whiskerLeft ((CategoryOfElements.π (geometricPointFiber B X.1 X.property s)).op)
+      Functor.whiskerLeft ((Functor.Elements.π (geometricPointFiber B X.1 X.property s)).op)
         (F.transition n).hom ≫
       Functor.whiskerRight (Functor.whiskerLeft
-        ((CategoryOfElements.π (geometricPointFiber B X.1 X.property s)).op) (φ.app n).hom)
+        ((Functor.Elements.π (geometricPointFiber B X.1 X.property s)).op) (φ.app n).hom)
         (ModuleCat.restrictScalars (finiteLevelRingHom ℓ n)) := by
     ext j : 2
     exact congrArg (fun t => t.hom.app
-      (((CategoryOfElements.π (geometricPointFiber B X.1 X.property s)).op).obj j))
+      (((Functor.Elements.π (geometricPointFiber B X.1 X.property s)).op).obj j))
       (φ.naturality n)
   exact colim_map_comp_preservesColimitIso_inv _ _ _ _ _ hφ
 
@@ -233,11 +233,11 @@ public theorem LAdicSheaf.stalkEnd_comp_stalkMap {F G : LAdicSheaf B X ℓ} (φ 
 on its stalk. -/
 public def LAdicSheaf.stalkEndRingHom (F : LAdicSheaf B X ℓ) (s : GeometricPoint X.1) :
     End F →+* Module.End (PadicInt ℓ) (LAdicSheaf.stalk B X ℓ F s) where
-  toFun φ := LAdicSheaf.stalkMap φ s
+  toFun φ := LAdicSheaf.stalkMap φ.asHom s
   map_one' := LAdicSheaf.stalkMap_id F s
-  map_mul' φ ψ := LAdicSheaf.stalkMap_comp ψ φ s
+  map_mul' φ ψ := LAdicSheaf.stalkMap_comp ψ.asHom φ.asHom s
   map_zero' := LAdicSheaf.stalkMap_zero F F s
-  map_add' φ ψ := LAdicSheaf.stalkMap_add φ ψ s
+  map_add' φ ψ := LAdicSheaf.stalkMap_add φ.asHom ψ.asHom s
 
 /-! ### The rational stalk -/
 
@@ -260,20 +260,20 @@ public theorem LAdicSheaf.rationalStalkEnd_comp_rationalStalkMap {F G : LAdicShe
 /-- The ring homomorphism `End F → End_{ℚ_ℓ}(ℚ_ℓ ⊗ F_x̄)`. -/
 public def LAdicSheaf.rationalStalkEndRingHom (F : LAdicSheaf B X ℓ) (s : GeometricPoint X.1) :
     End F →+* Module.End (Padic ℓ) (LAdicSheaf.rationalStalkLeft B X ℓ F s) where
-  toFun φ := LAdicSheaf.rationalStalkMap φ s
+  toFun φ := LAdicSheaf.rationalStalkMap φ.asHom s
   map_one' := by
     change LinearMap.baseChange _ (LAdicSheaf.stalkMap (𝟙 F) s) = _
     rw [LAdicSheaf.stalkMap_id, LinearMap.baseChange_id]
     rfl
   map_mul' φ ψ := by
-    change LinearMap.baseChange _ (LAdicSheaf.stalkMap (ψ ≫ φ) s) = _
+    change LinearMap.baseChange _ (LAdicSheaf.stalkMap (ψ.asHom ≫ φ.asHom) s) = _
     rw [LAdicSheaf.stalkMap_comp, LinearMap.baseChange_comp]
     rfl
   map_zero' := by
     change LinearMap.baseChange _ (LAdicSheaf.stalkMap (0 : F ⟶ F) s) = _
     rw [LAdicSheaf.stalkMap_zero, LinearMap.baseChange_zero]
   map_add' φ ψ := by
-    change LinearMap.baseChange _ (LAdicSheaf.stalkMap (φ + ψ) s) = _
+    change LinearMap.baseChange _ (LAdicSheaf.stalkMap (φ.asHom + ψ.asHom) s) = _
     rw [LAdicSheaf.stalkMap_add, LinearMap.baseChange_add]
     rfl
 
