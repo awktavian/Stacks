@@ -221,7 +221,7 @@ public theorem injective_forget_obj
 
 /-- Global sections of abelian sheaves form an additive functor. -/
 local instance gamma_additive : (Sheaf.Γ J Ab.{w}).Additive :=
-  Functor.additive_of_preserves_binary_products _
+  (constantSheafΓAdj J Ab.{w}).right_adjoint_additive
 
 /-- The forgetful functor from module sheaves to abelian sheaves preserves finite colimits. -/
 local instance toSheaf_preservesFiniteColimits (R : Sheaf J RingCat.{r}) :
