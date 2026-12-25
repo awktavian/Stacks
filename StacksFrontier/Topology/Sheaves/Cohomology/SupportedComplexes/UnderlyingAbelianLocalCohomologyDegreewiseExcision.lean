@@ -279,7 +279,7 @@ theorem isIso_localCohomologyEndoForgetComparison (hT : IsClosed T) (n : ℕ) :
   have : IsIso (forgetComparison T RH aH RHab aHab) :=
     Stacks.Cohomology.AbelianSupportedCounitForget.isIso_abelianSupportedEndoForgetComparison
       X.toRingedSpace T RHab aHab RH aH hT
-  show IsIso (Stacks.DerivedIndexing.degreewiseForgetComparison
+  change IsIso (Stacks.DerivedIndexing.degreewiseForgetComparison
     (supportedSectionsFunctor X.toRingedSpace T) (abelianSupportedSections T)
     (_root_.SheafOfModules.toSheaf (structureSheafRing X.toRingedSpace)) RH aH RHab aHab
     (forgetComparison T RH aH RHab aHab) Stacks.Cohomology.Localization.enoughKInjectives
@@ -327,10 +327,10 @@ abbrev pairDerivedCrossing :
           (structureSheafRing U.toScheme.toRingedSpace)).mapDerivedCategory ≅
       (_root_.SheafOfModules.toSheaf (structureSheafRing X.toRingedSpace)).mapDerivedCategory ⋙
         (restrictAbelian U).mapDerivedCategory :=
-  Functor.mapDerivedCategoryCompIso
+  Functor.mapDerivedCategoryCompIsoOfCompIso
       (Iso.refl (restrictModules U ⋙
         _root_.SheafOfModules.toSheaf (structureSheafRing U.toScheme.toRingedSpace))) ≪≫
-    (Functor.mapDerivedCategoryCompIso (restrictForgetIso U).symm).symm
+    (Functor.mapDerivedCategoryCompIsoOfCompIso (restrictForgetIso U).symm).symm
 
 /-- `pairDerivedCrossing` is the library's derived crossing. -/
 theorem pairDerivedCrossing_eq : pairDerivedCrossing U = derivedRestrictCompToSheafIso U := rfl

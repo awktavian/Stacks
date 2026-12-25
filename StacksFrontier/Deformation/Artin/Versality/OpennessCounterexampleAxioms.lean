@@ -745,7 +745,7 @@ public theorem finiteDimensional_tangentSpace_infinitesimalAutomorphisms_artinAx
         (isFiberedInGroupoids_artinAxiomsCategory B hS) (satisfiesRS_artinAxiomsCategory B hS)
         iΛ x₀ hx₀ hfin hqc
     letI : Fact (IsPredeformationCategory 𝓕.p) := ⟨hD.predeformation⟩
-    letI : Fact (SchlessingerConditionS2 (CategoryOfElements.π
+    letI : Fact (SchlessingerConditionS2 (Functor.Elements.π
       (isomorphismClasses 𝓕 hD.predeformation.cofibered))) :=
       ⟨schlessingerConditionS2_isomorphismClasses_of_isDeformationCategory 𝓕 hD⟩
     FiniteDimensional K
@@ -774,8 +774,8 @@ public theorem finiteDimensional_tangentSpace_infinitesimalAutomorphisms_artinAx
         (artinianTangentSpace Λ K (isomorphismClasses 𝓕 hD.predeformation.cofibered)) :=
       hcl _
     infer_instance
-  · have : Subsingleton (Aut zε) := ⟨fun a b => Iso.ext
-      ((subsingleton_fiber_hom_of_faithful D.projection zε zε).elim _ _)⟩
+  · have : Subsingleton (Aut zε) := ⟨fun a b => Aut.ext (Iso.ext
+      ((subsingleton_fiber_hom_of_faithful D.projection zε zε).elim _ _))⟩
     have : Subsingleton ↥(infinitesimalAutomorphismsAlongSplitPair
         hD.predeformation.cofibered g e hge i hi) :=
       ⟨fun a b => Subtype.ext (Subsingleton.elim _ _)⟩

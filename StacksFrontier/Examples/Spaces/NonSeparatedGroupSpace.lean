@@ -92,7 +92,7 @@ integers. -/
 theorem sectionsModZ_mk_add_intCast (R : CommRingCat.{u}) (x : R) (n : ℤ) :
     (sectionsModZProjection.app R).hom (x + (n : R)) =
       (sectionsModZProjection.app R).hom x := by
-  show (QuotientAddGroup.mk' (AddSubgroup.zmultiples (1 : R))) (x + (n : R)) =
+  change (QuotientAddGroup.mk' (AddSubgroup.zmultiples (1 : R))) (x + (n : R)) =
     (QuotientAddGroup.mk' (AddSubgroup.zmultiples (1 : R))) x
   have hz : (QuotientAddGroup.mk' (AddSubgroup.zmultiples (1 : R))) (n : R) = 0 :=
     (QuotientAddGroup.eq_zero_iff _).mpr ⟨n, by simp⟩
@@ -201,7 +201,7 @@ theorem affineLine_homOfVector_add_intCast
       T ⟶ AffineLineInvolution.affineLine k) =
       Over.homMk (AffineSpace.homOfVector T.hom (fun _ : PUnit.{u + 1} => x))
         (AffineSpace.homOfVector_over _ _) ≫
-        (AffineLineTranslation.translationAction k (Multiplicative.ofAdd n)).hom := by
+        (AffineLineTranslation.translationAction k (Multiplicative.ofAdd n)).asIso.hom := by
   apply Over.OverMorphism.ext
   apply AffineSpace.hom_ext
   · exact (Over.w _).trans (Over.w _).symm
@@ -209,10 +209,10 @@ theorem affineLine_homOfVector_add_intCast
     cases i
     simp only [Over.comp_left, Over.homMk_left, Scheme.Hom.comp_appTop,
       CommRingCat.comp_apply, AffineSpace.homOfVector_appTop_coord]
-    show x + (n : Γ(T.left, ⊤)) =
+    change x + (n : Γ(T.left, ⊤)) =
       (AffineSpace.homOfVector T.hom (fun _ : PUnit.{u + 1} => x)).appTop
         (((AffineLineTranslation.translationAction k
-          (Multiplicative.ofAdd n)).hom.left).appTop
+          (Multiplicative.ofAdd n)).asIso.hom.left).appTop
           (AffineSpace.coord (Spec (.of k)) PUnit.unit))
     have h := congrArg
       (fun z => (AffineSpace.homOfVector T.hom (fun _ : PUnit.{u + 1} => x)).appTop z)
@@ -227,15 +227,15 @@ theorem actionRelation_ι_source {S : Scheme.{u}} (U : Over S) (G : Type w) [Gro
     Sigma.ι (fun _ : G => U) g ≫ (Space.actionRelation U G a).source = 𝟙 U := by
   dsimp only [Space.actionRelation, Stacks.Groupoids.PreRelation.source]
   rw [prod.lift_snd]
-  exact Sigma.ι_desc _ _
+  exact Sigma.ι_comp_desc _ _
 
 /-- The target map of the graph relation of a group action is `a g` on the copy of `g`. -/
 theorem actionRelation_ι_target {S : Scheme.{u}} (U : Over S) (G : Type w) [Group G]
     [Small.{u} G] (a : G →* Aut U) (g : G) :
-    Sigma.ι (fun _ : G => U) g ≫ (Space.actionRelation U G a).target = (a g).hom := by
+    Sigma.ι (fun _ : G => U) g ≫ (Space.actionRelation U G a).target = (a g).asIso.hom := by
   dsimp only [Space.actionRelation, Stacks.Groupoids.PreRelation.target]
   rw [prod.lift_fst]
-  exact Sigma.ι_desc _ _
+  exact Sigma.ι_comp_desc _ _
 
 /-- The quotient sheaf of the graph relation of a group action identifies a point of the
 acted-on object with its translate by any group element. -/
@@ -245,7 +245,7 @@ theorem quotientSheaf_translate
     (F : C ⥤ Over S) (U : Over S) (G : Type w) [Group G] [Small.{u} G]
     (a : G →* Aut U) (T : Cᵒᵖ) (f : F.obj T.unop ⟶ U) (g : G) :
     (Stacks.Groupoids.toQuotientSheaf J F (Space.actionRelation U G a)).app T
-        (f ≫ (a g).hom) =
+        (f ≫ (a g).asIso.hom) =
       (Stacks.Groupoids.toQuotientSheaf J F (Space.actionRelation U G a)).app T f := by
   let j := Space.actionRelation U G a
   let q := Stacks.Groupoids.toQuotientSheaf J F j
@@ -253,7 +253,7 @@ theorem quotientSheaf_translate
   have h := congrArg (fun α => α.app T (f ≫ ι))
     (Stacks.Groupoids.sourceMap_toQuotientSheaf J F j)
   change q.app T ((f ≫ ι) ≫ j.source) = q.app T ((f ≫ ι) ≫ j.target) at h
-  have ht : ι ≫ j.target = (a g).hom := actionRelation_ι_target U G a g
+  have ht : ι ≫ j.target = (a g).asIso.hom := actionRelation_ι_target U G a g
   have hs : ι ≫ j.source = 𝟙 U := actionRelation_ι_source U G a g
   simpa only [Category.assoc, ht, hs, Category.comp_id] using h.symm
 
@@ -268,7 +268,7 @@ theorem sieve_mem_of_fppf
   have hD : IsFppfCovering ⟨V.left, E.map (Over.forget (B.obj hS))⟩ := by
     rwa [IsFppfCovering, Precoverage.mem_comap_iff, ← PreZeroHypercover.presieve₀_map]
   apply (B.topology.mem_over_iff E.sieve₀).mpr
-  show Sieve.overEquiv V (Sieve.ofArrows E.X E.f) ∈ _
+  change Sieve.overEquiv V (Sieve.ofArrows E.X E.f) ∈ _
   rw [Sieve.overEquiv_ofArrows]
   exact B.generate_mem_topology_of_isFppfCovering _ hD
 
@@ -305,10 +305,10 @@ theorem coproduct_sieve_mem
           _ = e.hom (Sigma.ι (fun i => T.obj (X i)) i₀ x) := Scheme.Hom.comp_apply _ _ _
           _ = e.hom t := congrArg e.hom hx
       refine ⟨ULift.up (equivShrink I i), ?_⟩
-      show ∃ y, T.map (j ((equivShrink I).symm (equivShrink I i))) y = _
+      change ∃ y, T.map (j ((equivShrink I).symm (equivShrink I i))) y = _
       exact key _ (Equiv.symm_apply_apply _ _)
     · intro i
-      show Flat (T.map (j _)) ∧ LocallyOfFinitePresentation (T.map (j _))
+      change Flat (T.map (j _)) ∧ LocallyOfFinitePresentation (T.map (j _))
       rw [← he]
       constructor <;> infer_instance
   have hEq : E.sieve₀ = Sieve.ofArrows X j := by
@@ -360,7 +360,7 @@ theorem actionRelation_coequalizes_of_invariant
       ((Over.post B.inclusion).obj V) ⟶ P)
     (hf : ∀ (T : (BigFppfOver B S hS)ᵒᵖ)
       (x : (Over.post B.inclusion).obj T.unop ⟶
-      (Over.post B.inclusion).obj V) g, f.app T (x ≫ (a g).hom) = f.app T x) :
+      (Over.post B.inclusion).obj V) g, f.app T (x ≫ (a g).asIso.hom) = f.app T x) :
     Stacks.Groupoids.sourceMap (Over.post B.inclusion)
         (Space.actionRelation ((Over.post B.inclusion).obj V) G a) ≫ f =
       Stacks.Groupoids.targetMap (Over.post B.inclusion)
@@ -375,7 +375,7 @@ theorem actionRelation_coequalizes_of_invariant
     apply coproduct_sieve_mem B S hS _ _ ι
       (PreservesCoproduct.iso (Over.forget S) (fun _ : G => U)).symm
     intro g
-    show Sigma.ι (fun _ : G => U.left) g ≫
+    change Sigma.ι (fun _ : G => U.left) g ≫
       (PreservesCoproduct.iso (Over.forget S) (fun _ : G => U)).inv = (F.map (ι g)).left
     rw [hι, PreservesCoproduct.inv_hom]
     exact ι_comp_sigmaComparison (Over.forget S) (fun _ : G => U) g
@@ -389,13 +389,13 @@ theorem actionRelation_coequalizes_of_invariant
   have ht := ConcreteCategory.congr_hom (t.naturality (ι g).op) (𝟙 (F.obj W))
   apply hs.symm.trans
   apply Eq.trans _ ht
-  show f.app (Opposite.op V) ((F.map (ι g) ≫ 𝟙 _) ≫ j.source) =
+  change f.app (Opposite.op V) ((F.map (ι g) ≫ 𝟙 _) ≫ j.source) =
     f.app (Opposite.op V) ((F.map (ι g) ≫ 𝟙 _) ≫ j.target)
   rw [Category.comp_id, hι]
   exact (congrArg (f.app (Opposite.op V)) (actionRelation_ι_source U G a g)).trans
     (((hf (Opposite.op V) (𝟙 U) g).symm).trans
       (congrArg (f.app (Opposite.op V))
-        ((Category.id_comp (a g).hom).trans (actionRelation_ι_target U G a g).symm)))
+        ((Category.id_comp (a g).asIso.hom).trans (actionRelation_ι_target U G a g).symm)))
 
 /-! ### `𝔸¹_k/ℤ` as the sheafification of the sections modulo the integers -/
 
@@ -469,7 +469,8 @@ noncomputable abbrev lineToSectionsModZSheaf :
 /-- The projection of the functor of points of the affine line onto the sections modulo the
 integers is an epimorphism of presheaves. -/
 instance : Epi ((lineSectionsIso k B hS).hom ≫
-    presheafModZProjection (sectionsPresheaf k B hS)) := epi_comp _ _
+    presheafModZProjection (sectionsPresheaf k B hS)) :=
+  epi_comp' (IsIso.epi_of_iso _) (presheafModZProjection_epi _)
 
 omit [CharZero k] in
 /-- Reading a global section as a morphism to the affine line and projecting to `𝔸¹_k/ℤ` is
@@ -482,7 +483,7 @@ theorem lineSectionsIso_inv_lineToTranslationQuotient_add_intCast
   let F := Over.post (X := B.obj hS) B.inclusion
   let q := lineToTranslationQuotient k B hS
   let x' : Γ((F.obj T.unop).left, ⊤) := x
-  show q.app T (Over.homMk (AffineSpace.homOfVector (F.obj T.unop).hom
+  change q.app T (Over.homMk (AffineSpace.homOfVector (F.obj T.unop).hom
       (fun _ : PUnit.{u + 1} => x' + (n : Γ((F.obj T.unop).left, ⊤))))
         (AffineSpace.homOfVector_over _ _)) =
     q.app T (Over.homMk (AffineSpace.homOfVector (F.obj T.unop).hom
@@ -517,7 +518,7 @@ theorem lineToSectionsModZSheaf_comp_sectionsModZSheafToTranslationQuotient :
       (Over.post (X := B.obj hS) B.inclusion) (lineRelation k)).property
   refine (congrArg (fun m => ((lineSectionsIso k B hS).hom ≫
     presheafModZProjection (sectionsPresheaf k B hS)) ≫ m) h).trans ?_
-  show (lineSectionsIso k B hS).hom ≫ (lineSectionsIso k B hS).inv ≫
+  change (lineSectionsIso k B hS).hom ≫ (lineSectionsIso k B hS).inv ≫
     lineToTranslationQuotient k B hS = lineToTranslationQuotient k B hS
   rw [Iso.hom_inv_id_assoc]
 
@@ -530,27 +531,27 @@ theorem lineToSectionsModZSheaf_translate
       (Over.post (X := B.obj hS) B.inclusion).obj
         (siteAffineLine k B hS (contains_affineLine k B hS)))
     (g : Multiplicative ℤ) :
-    (lineToSectionsModZSheaf k B hS).app T (x ≫ (translationAction k g).hom) =
+    (lineToSectionsModZSheaf k B hS).app T (x ≫ (translationAction k g).asIso.hom) =
       (lineToSectionsModZSheaf k B hS).app T x := by
   let R := sectionsPresheaf k B hS
   let P := R ⋙ sectionsModZ ⋙ forget AddCommGrpCat
   let J := BigFppfOver.topology B (Spec (.of k)) hS
-  have hact : (((translationAction k g).hom).left).appTop
+  have hact : (((translationAction k g).asIso.hom).left).appTop
       (AffineSpace.coord (Spec (.of k)) PUnit.unit) =
       AffineSpace.coord (Spec (.of k)) PUnit.unit +
         ((g.toAdd : ℤ) : Γ(AffineSpace PUnit.{u + 1} (Spec (.of k)), ⊤)) :=
     translationAction_apply k g.toAdd
-  show (toSheafify J P).app T
+  change (toSheafify J P).app T
       ((sectionsModZProjection.app (R.obj T)).hom
-        ((x ≫ (translationAction k g).hom).left.appTop
+        ((x ≫ (translationAction k g).asIso.hom).left.appTop
           (AffineSpace.coord (Spec (.of k)) PUnit.unit))) =
     (toSheafify J P).app T
       ((sectionsModZProjection.app (R.obj T)).hom
         (x.left.appTop (AffineSpace.coord (Spec (.of k)) PUnit.unit)))
   refine congrArg ((toSheafify J P).app T) ?_
-  have h1 : (x ≫ (translationAction k g).hom).left.appTop
+  have h1 : (x ≫ (translationAction k g).asIso.hom).left.appTop
         (AffineSpace.coord (Spec (.of k)) PUnit.unit) =
-      x.left.appTop ((((translationAction k g).hom).left).appTop
+      x.left.appTop ((((translationAction k g).asIso.hom).left).appTop
         (AffineSpace.coord (Spec (.of k)) PUnit.unit)) := rfl
   have h2 : x.left.appTop (AffineSpace.coord (Spec (.of k)) PUnit.unit +
         ((g.toAdd : ℤ) : Γ(AffineSpace PUnit.{u + 1} (Spec (.of k)), ⊤))) =
@@ -746,7 +747,7 @@ private theorem isLocallyOfFiniteType_of_iso_translationQuotient
     (Space.yonedaMkIdTerminal B (Spec (.of k)) hS).hom_ext _ _, ?_⟩
   · exact (Space.presheaf_yoneda_map_iff B (Spec (.of k)) hS inferInstance _).mpr
       (by change Etale (𝟙 _); infer_instance)
-  · show LocallyOfFiniteType ((affineLine k).hom)
+  · change LocallyOfFiniteType ((affineLine k).hom)
     exact (inferInstance : LocallyOfFiniteType
       ((AffineSpace PUnit.{u + 1} (Spec (.of k))) ↘ Spec (.of k)))
 

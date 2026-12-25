@@ -79,7 +79,7 @@ theorem isIso_oneSubSmulShift_moduleCat_iff (M : ModuleCat.{v} A) (f : A) :
   have h : e.inv ≫ oneSubSmulShift M f = d ≫ e.inv := by
     apply Pi.hom_ext
     intro n
-    simp only [oneSubSmulShift, milnorMap, e, Category.assoc, Pi.lift_π,
+    simp only [oneSubSmulShift, milnorMap, e, Category.assoc, Pi.lift_comp_π,
       Preadditive.comp_sub, Linear.comp_smul, Category.comp_id,
       ModuleCat.piIsoPi_inv_kernel_ι]
     ext a
@@ -207,7 +207,7 @@ private lemma subsingleton_of_bijective_recurrence_of_surjective_smul (f : A)
     have h0 : (fun n => g^[n] x) = (0 : ℕ → M) := by
       apply hM.1
       funext n
-      show g^[n] x - f • g^[n + 1] x = (0 : ℕ → M) n - f • (0 : ℕ → M) (n + 1)
+      change g^[n] x - f • g^[n + 1] x = (0 : ℕ → M) n - f • (0 : ℕ → M) (n + 1)
       rw [← hfix n]
       simp
     simpa using congrFun h0 0

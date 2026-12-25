@@ -5,6 +5,7 @@ public import Mathlib.CategoryTheory.EffectiveEpi.Comp
 public import Mathlib.CategoryTheory.ExtremalEpi
 public import Mathlib.CategoryTheory.Limits.Constructions.Over.Basic
 public import Mathlib.Topology.Sheaves.Over
+public import Mathlib.CategoryTheory.Limits.Preserves.SigmaConst
 public import StacksCore.Tactic.StacksAttribute
 public import StacksFrontier.CategoryTheory.Sites.Modules.Colimits
 public import StacksFrontier.Topology.Sheaves.ClosedImmersion.SupportedSectionsOnClosed
@@ -155,7 +156,7 @@ private theorem sheafPushforwardOver_preservesColimits
       Opens.map j ⋙ V.overEquivalence.inverse := by
     refine NatIso.ofComponents (fun W ↦ Over.isoMk (eqToIso ?_))
     ext z
-    show (∃ y : U, y ∈ W ∧ y.val = i.hom z) ↔
+    change (∃ y : U, y ∈ W ∧ y.val = i.hom z) ↔
       (∃ t : V, j.hom t ∈ W ∧ t.val = z)
     constructor
     · rintro ⟨y, hy, h⟩

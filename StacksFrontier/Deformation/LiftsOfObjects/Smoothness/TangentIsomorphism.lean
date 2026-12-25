@@ -52,14 +52,14 @@ universe u w t vF uF vG uG
 /-- The fibre of a category of elements over `A` is the value of the functor at `A`. -/
 private def elementsFiberEquiv {C : Type u} [Category.{w, u} C]
     (F : C ⥤ Type t) (A : C) :
-    Functor.Fiber (CategoryOfElements.π F) A ≃ F.obj A where
+    Functor.Fiber (Functor.Elements.π F) A ≃ F.obj A where
   toFun x := by
-    rcases x with ⟨⟨B, b⟩, h⟩
+    rcases x with ⟨@⟨B, b⟩, h⟩
     cases h
     exact b
-  invFun x := ⟨⟨A, x⟩, rfl⟩
+  invFun x := ⟨F.elementsMk A x, rfl⟩
   left_inv x := by
-    rcases x with ⟨⟨B, b⟩, h⟩
+    rcases x with ⟨@⟨B, b⟩, h⟩
     cases h
     rfl
   right_inv _ := rfl
@@ -67,23 +67,23 @@ private def elementsFiberEquiv {C : Type u} [Category.{w, u} C]
 /-- A morphism of elements lying over the identity of `A` identifies its source and target. -/
 private theorem eq_of_isHomLift_id {C : Type u} [Category.{w, u} C] {F : C ⥤ Type t} {A : C}
     {x y : F.obj A} (g : F.elementsMk A x ⟶ F.elementsMk A y)
-    (hg : (CategoryOfElements.π F).IsHomLift (𝟙 A) g) : x = y := by
-  have hfac := IsHomLift.fac (p := CategoryOfElements.π F) (𝟙 A) g
-  have hval : g.val = 𝟙 A := by simpa [CategoryOfElements.π] using hfac.symm
-  simpa [hval] using g.property
+    (hg : (Functor.Elements.π F).IsHomLift (𝟙 A) g) : x = y := by
+  have hfac : 𝟙 A = 𝟙 A ≫ g.hom ≫ 𝟙 A := IsHomLift.fac (p := Functor.Elements.π F) (𝟙 A) g
+  have hval : g.hom = 𝟙 A := by simpa using hfac.symm
+  simpa [hval] using g.map_val
 
 /-- In a category of elements the class map is injective: an isomorphism of two objects of
 one fibre lies over the identity, so the two elements coincide. -/
 private theorem classOf_injective_elements
     {Λ : Type u} {k : Type w} [CommRing Λ] [Field k] [Algebra Λ k]
     {F : ArtinianLocalAlgCat.{u, w, w} Λ k ⥤ Type t}
-    (hcof : IsCofiberedInGroupoids (CategoryOfElements.π F))
+    (hcof : IsCofiberedInGroupoids (Functor.Elements.π F))
     (A : ArtinianLocalAlgCat.{u, w, w} Λ k) :
     Function.Injective
-      (classOf (BasedCategory.ofFunctor (CategoryOfElements.π F)) hcof (A := A)) := by
+      (classOf (BasedCategory.ofFunctor (Functor.Elements.π F)) hcof (A := A)) := by
   intro x y h
-  rcases x with ⟨⟨A₁, x⟩, hx⟩
-  rcases y with ⟨⟨A₂, y⟩, hy⟩
+  rcases x with ⟨@⟨A₁, x⟩, hx⟩
+  rcases y with ⟨@⟨A₂, y⟩, hy⟩
   change A₁ = A at hx
   change A₂ = A at hy
   cases hx
@@ -91,14 +91,14 @@ private theorem classOf_injective_elements
   apply Subtype.ext
   have hq := congrArg (fun z => cast
     (isomorphismClasses_obj
-      (BasedCategory.ofFunctor (CategoryOfElements.π F)) hcof A) z) h
+      (BasedCategory.ofFunctor (Functor.Elements.π F)) hcof A) z) h
   have hqx := classOf_eq
-    (BasedCategory.ofFunctor (CategoryOfElements.π F)) hcof (A := A) ⟨⟨A, x⟩, rfl⟩
+    (BasedCategory.ofFunctor (Functor.Elements.π F)) hcof (A := A) ⟨F.elementsMk A x, rfl⟩
   have hqy := classOf_eq
-    (BasedCategory.ofFunctor (CategoryOfElements.π F)) hcof (A := A) ⟨⟨A, y⟩, rfl⟩
+    (BasedCategory.ofFunctor (Functor.Elements.π F)) hcof (A := A) ⟨F.elementsMk A y, rfl⟩
   rw [hqx, hqy] at hq
   obtain ⟨i⟩ := Quotient.exact hq
-  show (⟨A, x⟩ : F.Elements) = ⟨A, y⟩
+  change F.elementsMk A x = F.elementsMk A y
   rw [eq_of_isHomLift_id i.hom.1 i.hom.2]
 
 /-! ### Propagating bijectivity along a small extension -/
@@ -136,17 +136,17 @@ private theorem differential_bijective_of_app_bijective
   let A := augmentedDualNumbers (Λ := Λ) (k := k)
   let hFCat := (isDeformationCategory_iff F).2 hF
   let hGCat := (isDeformationCategory_iff G).2 hG
-  let 𝓕 := BasedCategory.ofFunctor (CategoryOfElements.π F)
-  let 𝓖 := BasedCategory.ofFunctor (CategoryOfElements.π G)
+  let 𝓕 := BasedCategory.ofFunctor (Functor.Elements.π F)
+  let 𝓖 := BasedCategory.ofFunctor (Functor.Elements.π G)
   let h𝓕 : IsCofiberedInGroupoids
-      (BasedCategory.ofFunctor (CategoryOfElements.π F)).p := hFCat.predeformation.cofibered
+      (BasedCategory.ofFunctor (Functor.Elements.π F)).p := hFCat.predeformation.cofibered
   let h𝓖 : IsCofiberedInGroupoids
-      (BasedCategory.ofFunctor (CategoryOfElements.π G)).p := hGCat.predeformation.cofibered
+      (BasedCategory.ofFunctor (Functor.Elements.π G)).p := hGCat.predeformation.cofibered
   have hGclass := classOf_injective_elements h𝓖 A
   have hcomm (z : 𝓕.p.Fiber A) :
       φ.app A (elementsFiberEquiv F A z) =
         elementsFiberEquiv G A ((fiberFunctor (elementsBasedFunctor φ) A).obj z) := by
-    rcases z with ⟨⟨B, z⟩, hz⟩
+    rcases z with ⟨@⟨B, z⟩, hz⟩
     change B = A at hz
     cases hz
     rfl
@@ -158,18 +158,14 @@ private theorem differential_bijective_of_app_bijective
     rw [hcomm x, hcomm y, hxy]
   constructor
   · intro z₁ z₂ h
-    obtain ⟨x₁, hx₁⟩ := classOf_surjective 𝓕 h𝓕 A z₁
-    obtain ⟨x₂, hx₂⟩ := classOf_surjective 𝓕 h𝓕 A z₂
+    obtain ⟨x₁, rfl⟩ := classOf_surjective 𝓕 h𝓕 A z₁
+    obtain ⟨x₂, rfl⟩ := classOf_surjective 𝓕 h𝓕 A z₂
     have h' :
         mapIsomorphismClasses h𝓕 h𝓖 (elementsBasedFunctor φ) A (classOf 𝓕 h𝓕 x₁) =
-        mapIsomorphismClasses h𝓕 h𝓖 (elementsBasedFunctor φ) A (classOf 𝓕 h𝓕 x₂) := by
-      simpa [differential, hx₁, hx₂] using h
+        mapIsomorphismClasses h𝓕 h𝓖 (elementsBasedFunctor φ) A (classOf 𝓕 h𝓕 x₂) := h
     rw [mapIsomorphismClasses_classOf h𝓕 h𝓖 (elementsBasedFunctor φ) x₁,
       mapIsomorphismClasses_classOf h𝓕 h𝓖 (elementsBasedFunctor φ) x₂] at h'
-    calc
-      z₁ = classOf 𝓕 h𝓕 x₁ := hx₁.symm
-      _ = classOf 𝓕 h𝓕 x₂ := congrArg (classOf 𝓕 h𝓕) (hFiberMap (hGclass h'))
-      _ = z₂ := hx₂
+    exact congrArg (classOf 𝓕 h𝓕) (hFiberMap (hGclass h'))
   · intro z
     obtain ⟨y, rfl⟩ := classOf_surjective 𝓖 h𝓖 A z
     obtain ⟨xv, hxv⟩ := happ.2 (elementsFiberEquiv G A y)
@@ -179,9 +175,10 @@ private theorem differential_bijective_of_app_bijective
       rw [← hcomm x]
       simpa [x] using hxv
     refine ⟨classOf 𝓕 h𝓕 x, ?_⟩
-    show mapIsomorphismClasses h𝓕 h𝓖 (elementsBasedFunctor φ) A (classOf 𝓕 h𝓕 x) =
+    change mapIsomorphismClasses h𝓕 h𝓖 (elementsBasedFunctor φ) A (classOf 𝓕 h𝓕 x) =
         classOf 𝓖 h𝓖 y
-    rw [mapIsomorphismClasses_classOf h𝓕 h𝓖 (elementsBasedFunctor φ) x, himage]
+    rw [mapIsomorphismClasses_classOf h𝓕 h𝓖 (elementsBasedFunctor φ) x]
+    exact congrArg (classOf 𝓖 h𝓖) himage
 
 /-- A bijective differential makes the map on classes of lifts injective: both sides are
 torsors under the tangent space tensored with the kernel, and the map intertwines the two
@@ -213,9 +210,9 @@ private theorem mapLiftClasses_injective_of_differential_bijective
   let : Fact (IsPredeformationCategory 𝓕.p) := ⟨h𝓕.predeformation⟩
   let : Fact (IsPredeformationCategory 𝓖.p) := ⟨h𝓖.predeformation⟩
   let : Fact (SchlessingerConditionS2
-    (CategoryOfElements.π (isomorphismClasses 𝓕 h𝓕.predeformation.cofibered))) := ⟨hS2𝓕⟩
+    (Functor.Elements.π (isomorphismClasses 𝓕 h𝓕.predeformation.cofibered))) := ⟨hS2𝓕⟩
   let : Fact (SchlessingerConditionS2
-    (CategoryOfElements.π (isomorphismClasses 𝓖 h𝓖.predeformation.cofibered))) := ⟨hS2𝓖⟩
+    (Functor.Elements.π (isomorphismClasses 𝓖 h𝓖.predeformation.cofibered))) := ⟨hS2𝓖⟩
   let := liftAction 𝓕 h𝓕 f hf hann x
   let := liftAction 𝓖 h𝓖 f hf hann ((fiberFunctor φ A).obj x)
   let dφ := IsLinearMap.mk'
@@ -246,6 +243,7 @@ private theorem mapLiftClasses_injective_of_differential_bijective
     _ = t₂ +ᵥ a := by rw [hL.1 (htarget.1 hact)]
     _ = b := ht₂
 
+set_option backward.isDefEq.respectTransparency false in
 /-- Injectivity of a component propagates up a small extension. -/
 private theorem injective_app_of_small_extension
     {Λ : Type u} {k : Type w} [CommRing Λ] [Field k] [Algebra Λ k]
@@ -268,16 +266,8 @@ private theorem injective_app_of_small_extension
   have hann := smallExtension_kernel_annihilated f hsmall
   let hFCat := (isDeformationCategory_iff F).2 hF
   let hGCat := (isDeformationCategory_iff G).2 hG
-  let 𝓕 := BasedCategory.ofFunctor (CategoryOfElements.π F)
-  let 𝓖 := BasedCategory.ofFunctor (CategoryOfElements.π G)
-  let : Category (Functor.Elements F) := CategoryTheory.categoryOfElements F
-  let : Category (Functor.Elements G) := CategoryTheory.categoryOfElements G
-  let : Quiver.{w, max (max u (w + 1)) t}
-      ((c : ArtinianLocalAlgCat.{u, w, w} Λ k) × F.obj c) :=
-    (CategoryTheory.categoryOfElements F).toQuiver
-  let : Quiver.{w, max (max u (w + 1)) t}
-      ((c : ArtinianLocalAlgCat.{u, w, w} Λ k) × G.obj c) :=
-    (CategoryTheory.categoryOfElements G).toQuiver
+  let 𝓕 := BasedCategory.ofFunctor (Functor.Elements.π F)
+  let 𝓖 := BasedCategory.ofFunctor (Functor.Elements.π G)
   intro y₁ y₂ hy
   have hdown : F.map f y₁ = F.map f y₂ := by
     apply hbase
@@ -286,15 +276,16 @@ private theorem injective_app_of_small_extension
       _ = G.map f (φ.app A' y₂) := by rw [hy]
       _ = φ.app A (F.map f y₂) := (φ.naturality_apply f y₂).symm
   let xval := F.map f y₁
-  let x : 𝓕.p.Fiber A := ⟨⟨A, xval⟩, rfl⟩
-  let hm₁ : (⟨A', y₁⟩ : Functor.Elements F) ⟶ ⟨A, xval⟩ := ⟨f, rfl⟩
-  let hm₂ : (⟨A', y₂⟩ : Functor.Elements F) ⟶ ⟨A, xval⟩ := ⟨f, hdown.symm⟩
+  let x : 𝓕.p.Fiber A := ⟨F.elementsMk A xval, rfl⟩
+  let hm₁ : F.elementsMk A' y₁ ⟶ F.elementsMk A xval := Functor.Elements.homMk f rfl
+  let hm₂ : F.elementsMk A' y₂ ⟶ F.elementsMk A xval :=
+    Functor.Elements.homMk f hdown.symm
   let l₁ : Lift 𝓕.p f x :=
-    { obj := ⟨A', y₁⟩
+    { obj := F.elementsMk A' y₁
       hom := hm₁
       isHomLift := IsHomLift.map (p := 𝓕.p) hm₁ }
   let l₂ : Lift 𝓕.p f x :=
-    { obj := ⟨A', y₂⟩
+    { obj := F.elementsMk A' y₂
       hom := hm₂
       isHomLift := IsHomLift.map (p := 𝓕.p) hm₂ }
   let a₁ : LiftClasses 𝓕.p f x := ThinSkeleton.mk l₁
@@ -303,40 +294,40 @@ private theorem injective_app_of_small_extension
       mapLiftClasses (elementsBasedFunctor φ) f x a₂ := by
     let L₁ := (liftFunctor (elementsBasedFunctor φ) f x).obj l₁
     let L₂ := (liftFunctor (elementsBasedFunctor φ) f x).obj l₂
-    show ThinSkeleton.mk L₁ = ThinSkeleton.mk L₂
+    change ThinSkeleton.mk L₁ = ThinSkeleton.mk L₂
     apply Quotient.sound
-    let g : L₁.obj ⟶ L₂.obj := ⟨𝟙 A', by
-      show G.map (𝟙 A') (φ.app A' y₁) = φ.app A' y₂
-      simpa using hy⟩
-    let ginv : L₂.obj ⟶ L₁.obj := ⟨𝟙 A', by
-      show G.map (𝟙 A') (φ.app A' y₂) = φ.app A' y₁
-      simpa using hy.symm⟩
+    let g : L₁.obj ⟶ L₂.obj := Functor.Elements.homMk (𝟙 A') (by
+      change G.map (𝟙 A') (φ.app A' y₁) = φ.app A' y₂
+      simpa using hy)
+    let ginv : L₂.obj ⟶ L₁.obj := Functor.Elements.homMk (𝟙 A') (by
+      change G.map (𝟙 A') (φ.app A' y₂) = φ.app A' y₁
+      simpa using hy.symm)
     let gh : Lift.Hom L₁ L₂ :=
       { hom := g
         isHomLift := IsHomLift.map (p := 𝓖.p) g
         fac := by
-          apply CategoryOfElements.ext
-          show (g.val ≫ f) = f
+          apply Functor.Elements.hom_ext
+          change (g.hom ≫ f) = f
           exact Category.id_comp f }
     let gih : Lift.Hom L₂ L₁ :=
       { hom := ginv
         isHomLift := IsHomLift.map (p := 𝓖.p) ginv
         fac := by
-          apply CategoryOfElements.ext
-          show (ginv.val ≫ f) = f
+          apply Functor.Elements.hom_ext
+          change (ginv.hom ≫ f) = f
           exact Category.id_comp f }
     exact ⟨
       { hom := gh
         inv := gih
         hom_inv_id := by
           apply Lift.Hom.ext
-          apply CategoryOfElements.ext
-          show (𝟙 A' ≫ 𝟙 A') = 𝟙 A'
+          apply Functor.Elements.hom_ext
+          change (𝟙 A' ≫ 𝟙 A') = 𝟙 A'
           simp
         inv_hom_id := by
           apply Lift.Hom.ext
-          apply CategoryOfElements.ext
-          show (𝟙 A' ≫ 𝟙 A') = 𝟙 A'
+          apply Functor.Elements.hom_ext
+          change (𝟙 A' ≫ 𝟙 A') = 𝟙 A'
           simp }⟩
   have hclass := mapLiftClasses_injective_of_differential_bijective
     hFCat hGCat (elementsBasedFunctor φ) f hf hann x hd hmap

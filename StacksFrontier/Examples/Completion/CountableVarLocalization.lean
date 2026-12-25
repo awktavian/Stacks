@@ -95,7 +95,7 @@ private theorem ker_constantCoeff_eq_m (T : CountableVarLocalization) :
     RingHom.ker (MvPolynomial.constantCoeff : T.P →+* T.k) = T.m := by
   ext p
   rw [RingHom.mem_ker]
-  show MvPolynomial.coeff 0 p = 0 ↔ p ∈ MvPolynomial.idealOfVars ℕ T.k
+  change p.coeff 0 = 0 ↔ p ∈ MvPolynomial.idealOfVars ℕ T.k
   rw [← pow_one (MvPolynomial.idealOfVars ℕ T.k), MvPolynomial.mem_pow_idealOfVars_iff' 1 p]
   simp [Finsupp.degree_eq_zero_iff]
 
@@ -145,7 +145,7 @@ private lemma localStageEquiv_symm_apply_mk (T : CountableVarLocalization) (j : 
     (localStageEquiv T j).symm (Ideal.Quotient.mk (T.m ^ j • ⊤) p) =
       Ideal.Quotient.mk (T.n ^ j • ⊤) (algebraMap T.P T.A p) := by
   have : T.m.IsMaximal := T.m_isMaximal
-  show Ideal.quotEquivOfEq (show IsLocalRing.maximalIdeal T.A ^ j = T.n ^ j • ⊤ by
+  change Ideal.quotEquivOfEq (show IsLocalRing.maximalIdeal T.A ^ j = T.n ^ j • ⊤ by
       rw [T.n_eq_maximalIdeal]
       simp only [smul_eq_mul, Ideal.mul_top])
       ((IsLocalization.AtPrime.equivQuotMaximalIdealPow T.m T.A j)
@@ -170,7 +170,7 @@ private lemma localStageEquiv_transition (T : CountableVarLocalization)
       AdicCompletion.transitionMap T.m T.P hij (localStageEquiv T j x) := by
   obtain ⟨y, rfl⟩ := (localStageEquiv T j).symm.surjective x
   refine Quotient.inductionOn' y fun p => ?_
-  show localStageEquiv T i
+  change localStageEquiv T i
       (AdicCompletion.transitionMap T.n T.A hij
         ((localStageEquiv T j).symm (Ideal.Quotient.mk (T.m ^ j • ⊤) p))) =
     AdicCompletion.transitionMap T.m T.P hij
@@ -225,7 +225,7 @@ theorem exists_completionEquiv (T : CountableVarLocalization) :
       ∀ p : T.P, e (AdicCompletion.of T.n T.A (algebraMap T.P T.A p)) =
         AdicCompletion.of T.m T.P p } := by
   refine ⟨⟨completionRingEquiv T, fun p => Subtype.ext <| funext fun j => ?_⟩⟩
-  show localStageEquiv T j
+  change localStageEquiv T j
       ((AdicCompletion.of T.n T.A (algebraMap T.P T.A p)).val j) =
     (AdicCompletion.of T.m T.P p).val j
   simp only [AdicCompletion.of_apply, Submodule.mkQ_apply]
@@ -250,8 +250,7 @@ theorem finite_coefficients_of_degree (T : CountableVarLocalization)
   classical
   let q := Quotient.out ((T.completionEquiv.val s).val (d + 1))
   refine q.support.finite_toSet.subset fun I hI => MvPolynomial.mem_support_iff.2 ?_
-  show MvPolynomial.coeff I
-    (Quotient.out ((T.completionEquiv.val s).val (d + 1))) ≠ 0
+  change (Quotient.out ((T.completionEquiv.val s).val (d + 1))).coeff I ≠ 0
   rw [← hI.1]
   simpa [series, MvPowerSeries.coeff_toAdicCompletionInv] using hI.2
 
@@ -282,12 +281,12 @@ private lemma coeff_seriesTruncation (T : CountableVarLocalization)
     (hf : ∀ d : ℕ,
       {I : ℕ →₀ ℕ | Finsupp.degree I = d ∧ MvPowerSeries.coeff I f ≠ 0}.Finite)
     (I : ℕ →₀ ℕ) :
-    MvPolynomial.coeff I (seriesTruncation T f n hf) =
+    (seriesTruncation T f n hf).coeff I =
       if Finsupp.degree I < n then MvPowerSeries.coeff I f else 0 := by
   classical
   by_cases hd : Finsupp.degree I < n <;>
     by_cases hc : MvPowerSeries.coeff I f = 0 <;>
-    simp [seriesTruncation, seriesSupportBelow, hd, hc, MvPolynomial.coeff_sum,
+    simp [seriesTruncation, seriesSupportBelow, hd, hc,
       MvPolynomial.coeff_monomial, Finset.sum_ite_eq']
 
 private lemma seriesTruncation_sub_mem_pow (T : CountableVarLocalization)
@@ -304,7 +303,7 @@ private lemma coeff_eq_of_mk_eq (T : CountableVarLocalization) (N : ℕ) {a b : 
     (h : Ideal.Quotient.mk (T.m ^ N • ⊤ : Ideal T.P) a =
       Ideal.Quotient.mk (T.m ^ N • ⊤ : Ideal T.P) b)
     (I : ℕ →₀ ℕ) (hI : Finsupp.degree I < N) :
-    MvPolynomial.coeff I a = MvPolynomial.coeff I b := by
+    a.coeff I = b.coeff I := by
   have hdif : a - b ∈ T.m ^ N := by
     simpa [smul_eq_mul, Ideal.mul_top] using (Ideal.Quotient.eq (I := T.m ^ N • ⊤)).mp h
   have hz := (MvPolynomial.mem_pow_idealOfVars_iff' N _).mp hdif I hI
@@ -312,15 +311,15 @@ private lemma coeff_eq_of_mk_eq (T : CountableVarLocalization) (N : ℕ) {a b : 
 
 private lemma coeff_out_mk (T : CountableVarLocalization) (n : ℕ) (p : T.P)
     (I : ℕ →₀ ℕ) (hI : Finsupp.degree I < n) :
-    MvPolynomial.coeff I (Quotient.out
-      (Ideal.Quotient.mk (T.m ^ n • ⊤) p)) = MvPolynomial.coeff I p :=
+    (Quotient.out
+      (Ideal.Quotient.mk (T.m ^ n • ⊤) p)).coeff I = p.coeff I :=
   coeff_eq_of_mk_eq T n (Ideal.Quotient.mk_out _) I hI
 
 private lemma coeff_out_transition (T : CountableVarLocalization)
     (x : AdicCompletion T.m T.P) {i j : ℕ} (hij : i ≤ j)
     (I : ℕ →₀ ℕ) (hI : Finsupp.degree I < i) :
-    MvPolynomial.coeff I (Quotient.out (x.val j)) =
-      MvPolynomial.coeff I (Quotient.out (x.val i)) := by
+    (Quotient.out (x.val j)).coeff I =
+      (Quotient.out (x.val i)).coeff I := by
   refine coeff_eq_of_mk_eq T i ?_ I hI
   calc
     _ = AdicCompletion.transitionMap T.m T.P hij
@@ -335,7 +334,7 @@ private lemma coeff_out_transition (T : CountableVarLocalization)
 private lemma coeff_series_eq_coeff_out (T : CountableVarLocalization) (s : T.S) (N : ℕ)
     (I : ℕ →₀ ℕ) (hI : Finsupp.degree I < N) :
     MvPowerSeries.coeff I (T.series s) =
-      MvPolynomial.coeff I (Quotient.out ((T.completionEquiv.val s).val N)) := by
+      (Quotient.out ((T.completionEquiv.val s).val N)).coeff I := by
   simp only [series, MvPowerSeries.coeff_toAdicCompletionInv]
   exact (@coeff_out_transition T (T.completionEquiv.val s) (Finsupp.degree I + 1) N
     (by omega) I (by omega)).symm
@@ -358,13 +357,11 @@ theorem existsUnique_series_of_degreewise_finite (T : CountableVarLocalization)
   let s := (T.completionEquiv.val).symm y
   have hsf : T.series s = f := by
     ext I
-    show MvPolynomial.coeff I
-      (Quotient.out ((T.completionEquiv.val s).val (Finsupp.degree I + 1))) =
+    change (Quotient.out ((T.completionEquiv.val s).val (Finsupp.degree I + 1))).coeff I =
         MvPowerSeries.coeff I f
     rw [show T.completionEquiv.val s = y from RingEquiv.apply_symm_apply _ _]
-    show MvPolynomial.coeff I
-      (Quotient.out (Ideal.Quotient.mk (T.m ^ (Finsupp.degree I + 1) • ⊤)
-        (seriesTruncation T f (Finsupp.degree I + 1) hf))) = _
+    change (Quotient.out (Ideal.Quotient.mk (T.m ^ (Finsupp.degree I + 1) • ⊤)
+        (seriesTruncation T f (Finsupp.degree I + 1) hf))).coeff I = _
     rw [coeff_out_mk T _ _ I (by omega), coeff_seriesTruncation]
     simp
   refine ⟨s, hsf, ?_⟩
@@ -399,7 +396,7 @@ private lemma polynomialResidueEquiv_apply_mk (T : CountableVarLocalization) (p 
   have hs : Function.Surjective (MvPolynomial.constantCoeff : T.P →+* T.k) := fun x =>
     ⟨MvPolynomial.C x, MvPolynomial.constantCoeff_C _ _⟩
   rw [polynomialResidueEquiv, RingEquiv.trans_apply, Ideal.quotEquivOfEq_mk]
-  show RingHom.quotientKerEquivOfSurjective
+  change RingHom.quotientKerEquivOfSurjective
       (f := (MvPolynomial.constantCoeff : T.P →+* T.k)) hs
       (Ideal.Quotient.mk (RingHom.ker (MvPolynomial.constantCoeff : T.P →+* T.k)) p) = _
   exact RingHom.quotientKerEquivOfSurjective_apply_mk
@@ -425,7 +422,7 @@ private lemma completionConstantTerm_eq_coeff_zero (T : CountableVarLocalization
   let p := Quotient.out ((T.completionEquiv.val s).val 1)
   have hpow : T.m ^ 1 = T.m := by simp
   let e : T.P ⧸ T.m ^ 1 ≃+* T.P ⧸ T.m := Ideal.quotEquivOfEq hpow
-  show polynomialResidueEquiv T
+  change polynomialResidueEquiv T
       (e (AdicCompletion.evalₐ T.m 1 (T.completionEquiv.val s))) =
     MvPowerSeries.coeff 0 (T.series s)
   have heval : AdicCompletion.evalₐ T.m 1 (T.completionEquiv.val s) =
@@ -433,7 +430,7 @@ private lemma completionConstantTerm_eq_coeff_zero (T : CountableVarLocalization
     dsimp [AdicCompletion.evalₐ, AdicCompletion.eval]
     have h : (T.m ^ 1 • ⊤ : Ideal T.P) = T.m ^ 1 := by
       simp [smul_eq_mul, Ideal.mul_top]
-    show Ideal.quotientEquivAlgOfEq T.P h
+    change Ideal.quotientEquivAlgOfEq T.P h
         ((T.completionEquiv.val s).val 1) = _
     have hq : Ideal.Quotient.mk (T.m ^ 1 • ⊤ : Ideal T.P) p =
         (T.completionEquiv.val s).val 1 := Ideal.Quotient.mk_out _
@@ -472,7 +469,7 @@ abbrev m' (T : CountableVarLocalization) : Ideal T.S :=
 
 private lemma isUnit_adicCompletion_of_constantCoeff_ne_zero (T : CountableVarLocalization)
     (x : AdicCompletion T.m T.P)
-    (hx : MvPolynomial.coeff 0 (Quotient.out (x.val 1)) ≠ 0) : IsUnit x := by
+    (hx : (Quotient.out (x.val 1)).coeff 0 ≠ 0) : IsUnit x := by
   classical
   have : T.m.IsMaximal := T.m_isMaximal
   have hstage (n : ℕ) : IsUnit (x.val n) := by
@@ -482,7 +479,7 @@ private lemma isUnit_adicCompletion_of_constantCoeff_ne_zero (T : CountableVarLo
           simp
         exact isUnit_of_subsingleton _
     | succ n =>
-        have hcoeff : MvPolynomial.coeff 0 (Quotient.out (x.val (n + 1))) ≠ 0 :=
+        have hcoeff : (Quotient.out (x.val (n + 1))).coeff 0 ≠ 0 :=
           (@coeff_out_transition T x 1 (n + 1) (by omega) 0 (by simp)).symm ▸ hx
         have hnot : Quotient.out (x.val (n + 1)) ∉ T.m := by
           intro hm
@@ -509,7 +506,7 @@ private lemma isUnit_adicCompletion_of_constantCoeff_ne_zero (T : CountableVarLo
         (T.P ⧸ (T.m ^ i • ⊤ : Ideal T.P)) :=
       (AdicCompletion.transitionMapₐ (I := T.m) (R := T.P) hij).toRingHom
     have hxmap : φ (x.val j) = x.val i := x.property hij
-    show φ ↑((hstage j).unit⁻¹) = ↑((hstage i).unit⁻¹)
+    change φ ↑((hstage j).unit⁻¹) = ↑((hstage i).unit⁻¹)
     have hright : x.val i * φ ↑((hstage j).unit⁻¹) = 1 := by
       calc
         _ = φ (x.val j * ↑((hstage j).unit⁻¹)) := by
@@ -523,8 +520,7 @@ private lemma isUnit_adicCompletion_of_constantCoeff_ne_zero (T : CountableVarLo
 
 private lemma isUnit_completion_of_constantTerm_ne_zero (T : CountableVarLocalization)
     (s : T.S) (hs : T.constantTerm.val s ≠ 0) : IsUnit s := by
-  have hcoeff : MvPolynomial.coeff 0
-      (Quotient.out ((T.completionEquiv.val s).val 1)) ≠ 0 := by
+  have hcoeff : (Quotient.out ((T.completionEquiv.val s).val 1)).coeff 0 ≠ 0 := by
     rwa [T.constantTerm_eq_coeff_zero, coeff_series_eq_coeff_out T s 1 0 (by simp)] at hs
   simpa using (isUnit_adicCompletion_of_constantCoeff_ne_zero T
     (T.completionEquiv.val s) hcoeff).map T.completionEquiv.val.symm
@@ -556,7 +552,7 @@ private lemma coeff_series_eq_coeff_of_mk_eq (T : CountableVarLocalization) (s :
     (I : ℕ →₀ ℕ)
     (h : Ideal.Quotient.mk (T.m ^ (Finsupp.degree I + 1) • ⊤ : Ideal T.P) p =
       (T.completionEquiv.val s).val (Finsupp.degree I + 1)) :
-    MvPowerSeries.coeff I (T.series s) = MvPolynomial.coeff I p := by
+    MvPowerSeries.coeff I (T.series s) = p.coeff I := by
   rw [coeff_series_eq_coeff_out T s (Finsupp.degree I + 1) I (by omega)]
   exact coeff_eq_of_mk_eq T _ (by rw [Ideal.Quotient.mk_out, h]) I (by omega)
 
@@ -568,9 +564,9 @@ theorem series_add (T : CountableVarLocalization) (s t : T.S) :
       (Quotient.out ((T.completionEquiv.val s).val (Finsupp.degree I + 1)) +
         Quotient.out ((T.completionEquiv.val t).val (Finsupp.degree I + 1))) I
       (by simp only [map_add, AdicCompletion.val_add_apply, Ideal.Quotient.mk_out]),
-    MvPolynomial.coeff_add,
-    ← coeff_series_eq_coeff_out T s (Finsupp.degree I + 1) I (by omega),
-    ← coeff_series_eq_coeff_out T t (Finsupp.degree I + 1) I (by omega)]
+    coeff_series_eq_coeff_out T s (Finsupp.degree I + 1) I (by omega),
+    coeff_series_eq_coeff_out T t (Finsupp.degree I + 1) I (by omega)]
+  exact DFunLike.congr_fun (AddMonoidAlgebra.coeff_add _ _) I
 
 /-- The series of a product is the product of the series. -/
 theorem series_mul (T : CountableVarLocalization) (s t : T.S) :

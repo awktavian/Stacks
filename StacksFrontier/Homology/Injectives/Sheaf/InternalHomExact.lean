@@ -4,6 +4,7 @@ public import Mathlib.Algebra.Category.Grp.AB
 public import Mathlib.Algebra.Category.Ring.Limits
 public import Mathlib.CategoryTheory.Abelian.ShortExact
 public import Mathlib.CategoryTheory.Limits.IsConnected
+public import Mathlib.CategoryTheory.Preadditive.LeftExact
 public import Mathlib.CategoryTheory.Preadditive.Yoneda.Limits
 public import Mathlib.CategoryTheory.Sites.Abelian
 public import Mathlib.CategoryTheory.Sites.Pullback
@@ -130,7 +131,7 @@ and the sheaf condition for `Ab`-valued presheaves is checked on the underlying
 theorem internalHomPresheaf_isSheaf (K : GrothendieckTopology C) (F G : Sheaf K Ab.{max u v}) :
     Presheaf.IsSheaf K (internalHomPresheaf F.obj G.obj) := by
   rw [Presheaf.isSheaf_iff_isSheaf_forget K (internalHomPresheaf F.obj G.obj) (forget Ab.{max u v})]
-  show Presheaf.IsSheaf K (presheafHom F.obj G.obj)
+  change Presheaf.IsSheaf K (presheafHom F.obj G.obj)
   rw [isSheaf_iff_isSheaf_of_type]
   intro X S hS
   exact presheafHom_isSheafFor F.obj G.obj S fun {Y} f =>
@@ -648,7 +649,7 @@ theorem internalHomFunctor_objwise_surjective
   have hfac := Injective.comp_factorThru a₀ ((K.overPullback Ab.{max u v} U).map i)
   -- the section map is precomposition by `((overPullback U).map i).hom` (defeq), so the goal
   -- becomes `((overPullback U).map i).hom ≫ (factorThru a₀ _).hom = a'`.
-  show ((K.overPullback Ab.{max u v} U).map i).hom ≫
+  change ((K.overPullback Ab.{max u v} U).map i).hom ≫
       (Injective.factorThru a₀ ((K.overPullback Ab.{max u v} U).map i)).hom = a'
   have hcomp : ((K.overPullback Ab.{max u v} U).map i).hom ≫
       (Injective.factorThru a₀ ((K.overPullback Ab.{max u v} U).map i)).hom
@@ -977,7 +978,7 @@ noncomputable def sourceScalar (O : Sheaf K CommRingCat.{max u v})
   let P := (Over.forget U).op ⋙ F.val.presheaf
   let α : ∀ X : (Over U)ᵒᵖ, P.obj X ⟶ P.obj X := fun X =>
     (ModuleCat.smul (F.val.obj (op X.unop.left)))
-      (((underlyingRingSheaf O).obj.map X.unop.hom.op).hom r)
+      (((underlyingRingSheaf O).obj.map X.unop.hom.op).hom r) |>.asHom
   refine { app := α, naturality := ?_ }
   intro X Y f
   dsimp [P, α]
@@ -1002,7 +1003,7 @@ theorem sourceScalar_app (O : Sheaf K CommRingCat.{max u v})
     (x : ((Over.forget U).op ⋙ F.val.presheaf).obj X) :
     ((sourceScalar O F U r).app X).hom x =
       (ModuleCat.smul (F.val.obj (op X.unop.left))
-        (((underlyingRingSheaf O).obj.map X.unop.hom.op).hom r)).hom x := rfl
+        (((underlyingRingSheaf O).obj.map X.unop.hom.op).hom r)).asHom.hom x := rfl
 
 /-- The action of a section `r` of `O` over `U` on a section of the dual over `U`, namely
 precomposition with multiplication by `r`. -/

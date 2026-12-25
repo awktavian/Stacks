@@ -65,7 +65,7 @@ theorem satisfiesRS_fibredCategory_of_satisfiesRSFunctor (h : SatisfiesRSFunctor
     exact eq_of_fiber_hom φ
   have hcomp : ∀ t : F.obj (op Y'), F.map j.op (F.map j'.op t) = F.map i.op (F.map i'.op t) := by
     intro t
-    rw [← FunctorToTypes.map_comp_apply, ← FunctorToTypes.map_comp_apply, ← op_comp, ← op_comp,
+    rw [← Functor.map_comp_apply, ← Functor.map_comp_apply, ← op_comp, ← op_comp,
       w]
   have : G.Faithful := ⟨fun {_ _} _ _ _ => Subsingleton.elim _ _⟩
   have : G.Full := by
@@ -90,10 +90,10 @@ theorem satisfiesRS_fibredCategory_of_satisfiesRSFunctor (h : SatisfiesRSFunctor
     obtain ⟨t, ⟨ht₁, ht₂⟩, -⟩ := hRS a b hab
     refine ⟨fibredCategoryFiberMk t, ⟨CategoricalPullback.mkIso
       (eqToIso (by
-        show (c.pullbackFunctor j').obj _ = _
+        change (c.pullbackFunctor j').obj _ = _
         rw [pullbackFunctor_obj_eq, ht₁]))
       (eqToIso (by
-        show (c.pullbackFunctor i').obj _ = _
+        change (c.pullbackFunctor i').obj _ = _
         rw [pullbackFunctor_obj_eq, ht₂]))
       (Subsingleton.elim _ _)⟩⟩
   exact { }
@@ -150,14 +150,14 @@ private theorem descentHom_fibredCategory_of_isColimit {I : Type u} [Category.{u
   have ht' : t' = F.map (c.π.app i).op b := eq_map_of_isHomLift _ ε hε
   have htt : t = t' := by simpa using eq_map_of_isHomLift _ φ hφ
   have hab : (F.mapCocone c.op).ι.app (op i) a = (F.mapCocone c.op).ι.app (op i) b := by
-    show F.map (c.π.app i).op a = F.map (c.π.app i).op b
+    change F.map (c.π.app i).op a = F.map (c.π.app i).op b
     rw [← ht, ← ht', htt]
   obtain ⟨⟨k⟩, s, hs⟩ := (Types.FilteredColimit.isColimit_eq_iff' hcol a b).mp hab
   let s' : k ⟶ i := s.unop
   have hs' : F.map (D.map s').op a = F.map (D.map s').op b := hs
   let a' := F.map (D.map s').op a
   have hka : F.map (c.π.app k).op a' = t := by
-    rw [ht, ← FunctorToTypes.map_comp_apply, ← op_comp, c.w s']
+    rw [ht, ← Functor.map_comp_apply, ← op_comp, c.w s']
   obtain ⟨dx, hdx⟩ := Stack.presheafFiberHom B S hS F (D.map s')
     (fibredCategoryFiberMk a') (fibredCategoryFiberMk a) rfl
   obtain ⟨dy, hdy⟩ := Stack.presheafFiberHom B S hS F (D.map s')
@@ -169,12 +169,12 @@ private theorem descentHom_fibredCategory_of_isColimit {I : Type u} [Category.{u
   refine ⟨k, s', fibredCategoryFiberMk a', fibredCategoryFiberMk a', dx, dy, δk, ψ,
     hdx, hdy, hδk, hψ, ?_, ?_⟩
   · apply fibredCategory_hom_ext
-    show δk.base ≫ dx.base = δ.base
+    change δk.base ≫ dx.base = δ.base
     rw [base_eq_of_isHomLift _ δk hδk, base_eq_of_isHomLift _ dx hdx,
       base_eq_of_isHomLift _ δ hδ]
     exact c.w s'
   · apply fibredCategory_hom_ext
-    show δk.base ≫ ψ.base ≫ dy.base = φ.base ≫ ε.base
+    change δk.base ≫ ψ.base ≫ dy.base = φ.base ≫ ε.base
     rw [base_eq_of_isHomLift _ δk hδk, base_eq_of_isHomLift _ dy hdy,
       base_eq_of_isHomLift _ ψ hψ, base_eq_of_isHomLift _ φ hφ, base_eq_of_isHomLift _ ε hε]
     have key : c.π.app k ≫ 𝟙 (D.obj k) ≫ D.map s' = 𝟙 c.pt ≫ c.π.app i := by

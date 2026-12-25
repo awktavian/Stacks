@@ -38,7 +38,6 @@ namespace Deformation.Artin
 universe u v w
 
 attribute [local implicit_reducible] Functor.Fiber Functor.Fiber.fiberInclusion
-attribute [local instance_reducible] CategoryTheory.Over.post
 attribute [local instance] Deformation.Artin.residueFieldAlgebra
 attribute [local instance_reducible] AlgebraicGeometry.Scheme.residueField
 
@@ -269,7 +268,7 @@ private theorem pullbackCone_fst_ker_sq
       rwa [← pow_two, hp, Ideal.mem_bot] at hmem
     apply Subtype.ext
     apply Prod.ext
-    · show x.1.1 * y.1.1 = 0
+    · change x.1.1 * y.1.1 = 0
       rw [hx, hy]
       simp
     · exact hxyB

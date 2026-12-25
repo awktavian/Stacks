@@ -379,15 +379,7 @@ private theorem exists_iso_of_base_eq_dualNumber
                TensorProduct (↑ε) (↑hpoint.base) carrier →ₗ[k]
                  TensorProduct (DualNumber k) k carrier) ?_
         · intro c z
-          refine TensorProduct.induction_on z ?_ ?_ ?_
-          · calc
-              eT (c • (0 : TensorProduct (↑ε) (↑hpoint.base) carrier)) = eT 0 :=
-                congrArg eT (smul_zero c)
-              _ = 0 := eT.map_zero
-              _ = c • eT 0 := by
-                have hz : c • (0 : TensorProduct (DualNumber k) k carrier) = 0 :=
-                  TensorProduct.smul_zero c
-                simpa only [eT.map_zero] using hz.symm
+          refine TensorProduct.inductionOn z ?_ ?_
           · intro a m
             change (eK (c • a)) ⊗ₜ[DualNumber k] (eM m) =
               c • ((eK a) ⊗ₜ[DualNumber k] (eM m))
@@ -504,7 +496,7 @@ public theorem subsingleton_tangentSpace
     let hS2 := Artin.schlessingerConditionS2_isomorphismClasses_of_isDeformationCategory 𝓕 hD
     letI : Fact (IsPredeformationCategory 𝓕.p) := ⟨hD.predeformation⟩
     letI : Fact (SchlessingerConditionS2
-      (CategoryOfElements.π (isomorphismClasses 𝓕 hD.predeformation.cofibered))) := ⟨hS2⟩
+      (Functor.Elements.π (isomorphismClasses 𝓕 hD.predeformation.cofibered))) := ⟨hS2⟩
     let T := artinianTangentSpace Λ k (isomorphismClasses 𝓕 hD.predeformation.cofibered)
     letI : AddCommGroup T := associatedTangentSpaceAddCommGroupUnlifted 𝓕
     letI : Module k T := associatedTangentSpaceModuleUnlifted 𝓕
@@ -520,7 +512,7 @@ public theorem subsingleton_tangentSpace
   let hS2 := Artin.schlessingerConditionS2_isomorphismClasses_of_isDeformationCategory 𝓕 hD
   let : Fact (IsPredeformationCategory 𝓕.p) := ⟨hD.predeformation⟩
   let : Fact (SchlessingerConditionS2
-    (CategoryOfElements.π (isomorphismClasses 𝓕 hD.predeformation.cofibered))) := ⟨hS2⟩
+    (Functor.Elements.π (isomorphismClasses 𝓕 hD.predeformation.cofibered))) := ⟨hS2⟩
   let T := artinianTangentSpace Λ k (isomorphismClasses 𝓕 hD.predeformation.cofibered)
   let : AddCommGroup T := associatedTangentSpaceAddCommGroupUnlifted 𝓕
   let : Module k T := associatedTangentSpaceModuleUnlifted 𝓕
@@ -564,7 +556,7 @@ public theorem finiteDimensional_tangentSpace
     let hS2 := Artin.schlessingerConditionS2_isomorphismClasses_of_isDeformationCategory 𝓕 hD
     letI : Fact (IsPredeformationCategory 𝓕.p) := ⟨hD.predeformation⟩
     letI : Fact (SchlessingerConditionS2
-      (CategoryOfElements.π (isomorphismClasses 𝓕 hD.predeformation.cofibered))) := ⟨hS2⟩
+      (Functor.Elements.π (isomorphismClasses 𝓕 hD.predeformation.cofibered))) := ⟨hS2⟩
     let T := artinianTangentSpace Λ k (isomorphismClasses 𝓕 hD.predeformation.cofibered)
     letI : AddCommGroup T := associatedTangentSpaceAddCommGroupUnlifted 𝓕
     letI : Module k T := associatedTangentSpaceModuleUnlifted 𝓕
@@ -577,7 +569,7 @@ public theorem finiteDimensional_tangentSpace
   let hS2 := Artin.schlessingerConditionS2_isomorphismClasses_of_isDeformationCategory 𝓕 hD
   let : Fact (IsPredeformationCategory 𝓕.p) := ⟨hD.predeformation⟩
   let : Fact (SchlessingerConditionS2
-    (CategoryOfElements.π (isomorphismClasses 𝓕 hD.predeformation.cofibered))) := ⟨hS2⟩
+    (Functor.Elements.π (isomorphismClasses 𝓕 hD.predeformation.cofibered))) := ⟨hS2⟩
   let T := artinianTangentSpace Λ k (isomorphismClasses 𝓕 hD.predeformation.cofibered)
   let : AddCommGroup T := associatedTangentSpaceAddCommGroupUnlifted 𝓕
   let : Module k T := associatedTangentSpaceModuleUnlifted 𝓕

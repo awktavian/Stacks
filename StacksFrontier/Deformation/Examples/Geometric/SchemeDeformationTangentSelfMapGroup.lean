@@ -157,7 +157,7 @@ theorem localizedTangentEquivSelfMaps_add
   let := naturalLocalizedTangentAddCommGroup P hrs
   let := naturalLocalizedTangentModule P hrs
   intro a b
-  show (fiberAutEquivSelfMaps (firstOrderPushforward P)
+  change (fiberAutEquivSelfMaps (firstOrderPushforward P)
       (localizedTangentEquivFiberAut hp P (a + b))).1 = _
   rw [localizedTangentEquivFiberAut_add hp hrs P a b]
   exact fiberAutEquivSelfMaps_mul (firstOrderPushforward P) _ _
@@ -175,7 +175,7 @@ theorem localizedTangentEquivSelfMaps_zero
     (localizedTangentEquivSelfMaps hp P 0).1 = 𝟙 (firstOrderPushforward P).scheme := by
   let := naturalLocalizedTangentAddCommGroup P hrs
   let := naturalLocalizedTangentModule P hrs
-  show (fiberAutEquivSelfMaps (firstOrderPushforward P)
+  change (fiberAutEquivSelfMaps (firstOrderPushforward P)
       (localizedTangentEquivFiberAut hp P 0)).1 = _
   rw [localizedTangentEquivFiberAut_zero hp hrs P]
   rfl
@@ -260,7 +260,7 @@ theorem localizedTangentEquivSelfMaps_smul_comp
   -- `map_transportHom`, read on total spaces
   rw [show (localizedTangentEquivSelfMaps hp P (c • a)).1 = (P.transportHom (tangentScaling c)
     (localizedTangentEquivKernel P a).1).map from
-    congrArg (·.hom.val.map) ((naturalLocalizedTangentModule_spec P hrs).2 c a)]
+    congrArg (·.asIso.hom.val.map) ((naturalLocalizedTangentModule_spec P hrs).2 c a)]
   exact congrArg (·.map) (P.map_transportHom (tangentScaling c) (localizedTangentEquivKernel P a).1)
 
 end Deformation.Examples
