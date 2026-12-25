@@ -10,6 +10,7 @@ public import Mathlib.RingTheory.Flat.IsBaseChange
 public import Mathlib.RingTheory.LocalRing.Module
 public import Mathlib.RingTheory.Localization.AtPrime.Basic
 public import Mathlib.RingTheory.TensorProduct.IsBaseChangeHom
+public import Mathlib.Algebra.FiveLemma
 
 /-!
 # Base change of a perfect pairing

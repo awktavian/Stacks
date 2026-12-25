@@ -12,6 +12,11 @@ import Mathlib.Tactic.ENatToNat
 import Mathlib.Tactic.ReduceModChar
 import Mathlib.Topology.Sheaves.Presheaf
 import StacksCore.Tactic.EgaSgaAttribute
+public import Mathlib.RingTheory.Ideal.KrullsHeightTheorem
+public import Mathlib.RingTheory.KrullDimension.Field
+public import Mathlib.Topology.JacobsonSpace
+public import Mathlib.RingTheory.Ideal.Height
+public import Mathlib.RingTheory.Spectrum.Prime.Jacobson
 
 /-!
 # Localizations of complete intersections over a field
