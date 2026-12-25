@@ -168,12 +168,12 @@ theorem exists_isSmooth_isProrepresentable_presentation
         GroupoidInFunctors.IsProrepresentable.{u, w, w, w} G ∧
           Nonempty (Presentation G p) := by
   classical
-  have hS2' : SchlessingerConditionS2 (CategoryOfElements.π
+  have hS2' : SchlessingerConditionS2 (Functor.Elements.π
       (isomorphismClasses (BasedCategory.ofFunctor p) hp.predeformation.cofibered)) :=
     tangentConditionS2.{u, w, w} hp
   let : Fact (IsPredeformationCategory.{u, w, w} (BasedCategory.ofFunctor p).p) :=
     ⟨hp.predeformation⟩
-  let : Fact (SchlessingerConditionS2 (CategoryOfElements.π
+  let : Fact (SchlessingerConditionS2 (Functor.Elements.π
     (isomorphismClasses (BasedCategory.ofFunctor p) hp.predeformation.cofibered))) := ⟨hS2'⟩
   let : FiniteDimensional k (tangentSpaceArtinian.{u, w, w} Λ k
       (isomorphismClasses (BasedCategory.ofFunctor p) hp.predeformation.cofibered)) := by
@@ -190,7 +190,7 @@ theorem exists_isSmooth_isProrepresentable_presentation
   have hf : IsSmooth f := hversal _
   -- the point of `U` over the residue field, and its image in `ℱ`
   obtain ⟨hu₀⟩ := restrictedCoyoneda_isPredeformationFunctor.{u, w, w} ξ.base
-  let y₀ : U.Elements := ⟨residueFieldObject.{u, w, w} Λ k, hu₀.default⟩
+  let y₀ : U.Elements := U.elementsMk (residueFieldObject.{u, w, w} Λ k) hu₀.default
   have hbase : p.obj (f.toFunctor.obj y₀) = residueFieldObject.{u, w, w} Λ k :=
     Functor.congr_obj f.w y₀
   refine ⟨(presentationGroupoid p U f.toFunctor f.w

@@ -98,18 +98,18 @@ variable {L : Type u} [CompleteLattice L] {E : Type v} [LinearOrder E] [WellFoun
 
 /-- **The least index at which a family attains a given value of its range.** -/
 noncomputable def leastIndex (W : E → L) (V : ↥(Set.range W)) : E :=
-  (IsWellFounded.wf (r := ((· < ·) : E → E → Prop))).min {β | W β = V.1} V.2
+  (wellFounded_lt (α := E)).min {β | W β = V.1} V.2
 
 omit [CompleteLattice L] in
 /-- The least index attains the value it was chosen for. -/
 theorem apply_leastIndex (W : E → L) (V : ↥(Set.range W)) : W (leastIndex W V) = V.1 :=
-  (IsWellFounded.wf (r := ((· < ·) : E → E → Prop))).min_mem {β | W β = V.1} V.2
+  (wellFounded_lt (α := E)).min_mem {β | W β = V.1} V.2
 
 omit [CompleteLattice L] in
 /-- The least index is least: any index attaining the same value is at least it. -/
 theorem leastIndex_le (W : E → L) (V : ↥(Set.range W)) {β : E} (h : W β = V.1) :
     leastIndex W V ≤ β :=
-  not_lt.mp ((IsWellFounded.wf (r := ((· < ·) : E → E → Prop))).not_lt_min {β | W β = V.1} h)
+  not_lt.mp ((wellFounded_lt (α := E)).not_lt_min {β | W β = V.1} h)
 
 omit [CompleteLattice L] in
 /-- The least index of the value of the family at `α` is at most `α`. -/
@@ -170,7 +170,7 @@ is a subrelation of the pullback of a well founded one. -/
 theorem wellFounded_lt_range {W : E → L} (hmono : ∀ β α : E, β < α → W β ≤ W α) :
     WellFounded ((· < ·) : ↥(Set.range W) → ↥(Set.range W) → Prop) :=
   Subrelation.wf (fun {_ _} h => leastIndex_strictMono hmono (Subtype.coe_lt_coe.mpr h))
-    (InvImage.wf (leastIndex W) IsWellFounded.wf)
+    (InvImage.wf (leastIndex W) (wellFounded_lt (α := E)))
 
 /-- **A value of the range with no immediate predecessor in the range is attained first at an
 index with no immediate predecessor in the index set.**
@@ -290,7 +290,7 @@ theorem withTopNatSegments_mono : ∀ β α : ULift.{1, 0} (WithTop ℕ), β < �
     induction α using WithTop.recTopCoe with
     | top => exact le_top
     | coe m =>
-      show Set.Iio n ⊆ Set.Iio m
+      change Set.Iio n ⊆ Set.Iio m
       exact Set.Iio_subset_Iio (le_of_lt (by exact_mod_cast h))
 
 /-- The stages of `withTopNatSegments` cover `ℕ`: their supremum is `⊤`. -/
@@ -379,7 +379,7 @@ theorem leastIndex_eq_iSup_withTopNatSegments :
   | coe n =>
     have hnext : withTopNatSegments ⟨((n + 1 : ℕ) : WithTop ℕ)⟩ <
         (⟨Set.univ, ⟨⟨⊤⟩, rfl⟩⟩ : ↥(Set.range withTopNatSegments)).1 := by
-      show Set.Iio (n + 1) < Set.univ
+      change Set.Iio (n + 1) < Set.univ
       exact lt_of_le_of_ne le_top (Iio_ne_of_mem (Set.mem_univ _))
     have hle := hmax
       ⟨withTopNatSegments ⟨((n + 1 : ℕ) : WithTop ℕ)⟩, ⟨⟨((n + 1 : ℕ) : WithTop ℕ)⟩, rfl⟩⟩ hnext

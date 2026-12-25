@@ -155,7 +155,6 @@ public lemma lift_isHomLift (p : X ⥤ C) {U' U : C} (a : U' ⟶ U)
   have h := Over.w (eqToHom t.2)
   have hl : (eqToHom t.2).left = eqToHom (lift_base_obj p a x hx t) := by
     rw [Over.eqToHom_left]
-    congr 1
   rw [hl] at h
   simpa [Lift, Over.post] using h.symm
 
@@ -302,7 +301,6 @@ public def liftHomMk (q : Y ⥤ C) {V' V : C} (d : V' ⟶ V)
   have hfac := IsHomLift.fac' q (𝟙 V') f
   rw [hfac]
   simp only [Over.eqToHom_left, Over.comp_left, Category.id_comp]
-  congr 1
 
 /-- Every morphism of lifts in a category fibred in groupoids is an isomorphism. -/
 public lemma lift_morphism_isIso (q : Y ⥤ C) (hq : q.IsFiberedInGroupoids)
@@ -329,11 +327,11 @@ public lemma lift_morphism_isIso (q : Y ⥤ C) (hq : q.IsFiberedInGroupoids)
       (Over.mk (d ≫ eqToHom hy.symm)) m.1
   · apply Subtype.ext
     apply Over.OverMorphism.ext
-    show (m.1 ≫ inv m.1).left = Over.Hom.left (𝟙 s.1)
+    change (m.1 ≫ inv m.1).left = Over.Hom.left (𝟙 s.1)
     exact congrArg Over.Hom.left (IsIso.hom_inv_id m.1)
   · apply Subtype.ext
     apply Over.OverMorphism.ext
-    show (inv m.1 ≫ m.1).left = Over.Hom.left (𝟙 t.1)
+    change (inv m.1 ≫ m.1).left = Over.Hom.left (𝟙 t.1)
     exact congrArg Over.Hom.left (IsIso.inv_hom_id m.1)
 
 /-- The image under `F` of the structure arrow of a lift along `a` lies over `a`. -/
@@ -462,7 +460,7 @@ public theorem liftFunctor_unique (p : X ⥤ C) (q : Y ⥤ C)
       ηapp s ≫ M.toFunctor.map m = L.toFunctor.map m ≫ ηapp t := by
     apply Subtype.ext
     apply Over.OverMorphism.ext
-    show (ηapp s).1.left ≫ (M.toFunctor.map m).1.left =
+    change (ηapp s).1.left ≫ (M.toFunctor.map m).1.left =
       (L.toFunctor.map m).1.left ≫ (ηapp t).1.left
     apply Functor.IsStronglyCartesian.ext q c (M.comparison t) (𝟙 V')
     calc
@@ -480,7 +478,7 @@ public theorem liftFunctor_unique (p : X ⥤ C) (q : Y ⥤ C)
   let η : L.toFunctor ≅ M.toFunctor := NatIso.ofComponents ηcomponents
     (fun {s t} m => (ηapp_natural m).symm)
   have hηapp (t : Lift p a x hx) : η.hom.app t = ηapp t := by
-    show (η.app t).hom = (ηcomponents t).hom
+    change (η.app t).hom = (ηcomponents t).hom
     exact congrArg Iso.hom (NatIso.ofComponents.app ηcomponents
       (fun {s t} m => (ηapp_natural m).symm) t)
   refine ⟨η, ?_, ?_⟩
@@ -653,6 +651,7 @@ public theorem exists_factorization_through_base
 
 /-- The square-zero kernel of a deformation situation `q : A' →+* A`, as a module over `A`
 through the isomorphism `A' ⧸ RingHom.ker q ≃+* A`. -/
+@[instance_reducible]
 noncomputable def kerModule {A' : Type u₁} {A : Type u} [CommRing A'] [CommRing A]
     (q : A' →+* A) (hq : IsDeformationSituation q) : Module A (RingHom.ker q) :=
   letI : Module (A' ⧸ RingHom.ker q) (RingHom.ker q) :=
@@ -679,7 +678,7 @@ theorem kerModule_smul {A' : Type u₁} {A : Type u} [CommRing A'] [CommRing A]
         rw [hq.2] at hm
         ext
         simpa using hm
-  show ((RingHom.quotientKerEquivOfSurjective hq.1).symm (q x)) • y = x • y
+  change ((RingHom.quotientKerEquivOfSurjective hq.1).symm (q x)) • y = x • y
   have hxy : (RingHom.quotientKerEquivOfSurjective hq.1).symm (q x) = Ideal.Quotient.mk _ x := by
     rw [RingEquiv.symm_apply_eq]; rfl
   rw [hxy]; rfl
@@ -806,10 +805,10 @@ public noncomputable def compositionMap
     ((infinitesimalAutomorphisms hp t₁ × (t₁ ⟶ t₂)) ×
       infinitesimalAutomorphisms hp t₂) → (t₁ ⟶ t₂) :=
   fun ⟨⟨a, f⟩, b⟩ =>
-    { hom := a.1.hom.val ≫ f.hom ≫ b.1.hom.val
+    { hom := a.1.asIso.hom.val ≫ f.hom ≫ b.1.asIso.hom.val
       isHomLift := by
-        let : p.IsHomLift (𝟙 A') a.1.hom.val := a.1.hom.2
-        let : p.IsHomLift (𝟙 A') b.1.hom.val := b.1.hom.2
+        let : p.IsHomLift (𝟙 A') a.1.asIso.hom.val := a.1.asIso.hom.2
+        let : p.IsHomLift (𝟙 A') b.1.asIso.hom.val := b.1.asIso.hom.2
         infer_instance
       fac := by
         have ha := (Deformation.mem_relativeInfinitesimalAutomorphisms_iff
@@ -817,12 +816,12 @@ public noncomputable def compositionMap
         have hb := (Deformation.mem_relativeInfinitesimalAutomorphisms_iff
           hp g t₂.hom t₂.isHomLift b.1).mp b.2
         calc
-          (a.1.hom.val ≫ f.hom ≫ b.1.hom.val) ≫ t₂.hom =
-              (a.1.hom.val ≫ f.hom) ≫ (b.1.hom.val ≫ t₂.hom) := by
+          (a.1.asIso.hom.val ≫ f.hom ≫ b.1.asIso.hom.val) ≫ t₂.hom =
+              (a.1.asIso.hom.val ≫ f.hom) ≫ (b.1.asIso.hom.val ≫ t₂.hom) := by
                 simp only [Category.assoc]
-          _ = (a.1.hom.val ≫ f.hom) ≫ t₂.hom := by rw [hb]
-          _ = a.1.hom.val ≫ (f.hom ≫ t₂.hom) := by rw [Category.assoc]
-          _ = a.1.hom.val ≫ t₁.hom := by rw [f.fac]
+          _ = (a.1.asIso.hom.val ≫ f.hom) ≫ t₂.hom := by rw [hb]
+          _ = a.1.asIso.hom.val ≫ (f.hom ≫ t₂.hom) := by rw [Category.assoc]
+          _ = a.1.asIso.hom.val ≫ t₁.hom := by rw [f.fac]
           _ = t₁.hom := ha }
 
 private theorem liftHom_isIso
@@ -874,7 +873,7 @@ public noncomputable def rightCompositionAction
   compositionMap hp t₁ t₂ ((1, f), b⁻¹)
 
 private theorem fiberAut_hom_one (z : p.Fiber A') :
-    (1 : Aut z).hom = 𝟙 z := rfl
+    (1 : Aut z).asIso.hom = 𝟙 z := rfl
 
 private theorem fiber_id_val (z : p.Fiber A') :
     (𝟙 z : z ⟶ z).val = 𝟙 z.1 := rfl
@@ -883,7 +882,7 @@ private theorem infinitesimalAut_inv_mul_hom
     (hp : Deformation.IsCofiberedInGroupoids p)
     (t : Deformation.Lift p g x)
     (a b : infinitesimalAutomorphisms hp t) :
-    ((a * b)⁻¹).1.hom.val = (a⁻¹).1.hom.val ≫ (b⁻¹).1.hom.val := rfl
+    ((a * b)⁻¹).1.asIso.hom.val = (a⁻¹).1.asIso.hom.val ≫ (b⁻¹).1.asIso.hom.val := rfl
 
 private noncomputable def leftOrbitInverse
     (hp : Deformation.IsCofiberedInGroupoids p)
@@ -897,7 +896,7 @@ private noncomputable def leftOrbitInverse
     CategoryTheory.Functor.Fiber.homMk p A' (f.hom ≫ inv h.hom)
   let ψ : liftFiber t₁ ⟶ liftFiber t₁ :=
     CategoryTheory.Functor.Fiber.homMk p A' (h.hom ≫ inv f.hom)
-  let c : Aut (liftFiber t₁) := {
+  let c : Aut (liftFiber t₁) := .of {
     hom := φ
     inv := ψ
     hom_inv_id := by
@@ -931,7 +930,7 @@ private noncomputable def rightOrbitInverse
     CategoryTheory.Functor.Fiber.homMk p A' (inv h.hom ≫ f.hom)
   let ψ : liftFiber t₂ ⟶ liftFiber t₂ :=
     CategoryTheory.Functor.Fiber.homMk p A' (inv f.hom ≫ h.hom)
-  let c : Aut (liftFiber t₂) := {
+  let c : Aut (liftFiber t₂) := .of {
     hom := φ
     inv := ψ
     hom_inv_id := by
@@ -955,8 +954,8 @@ private theorem leftCompositionAction_hom
     (hp : Deformation.IsCofiberedInGroupoids p)
     (t₁ t₂ : Deformation.Lift p g x)
     (a : infinitesimalAutomorphisms hp t₁) (f : t₁ ⟶ t₂) :
-    (leftCompositionAction hp t₁ t₂ a f).hom = (a⁻¹).1.hom.val ≫ f.hom := by
-  simp [leftCompositionAction, compositionMap, fiberAut_hom_one, fiber_id_val]
+    (leftCompositionAction hp t₁ t₂ a f).hom = (a⁻¹).1.asIso.hom.val ≫ f.hom := by
+  simp [leftCompositionAction, compositionMap, fiber_id_val]
 
 private theorem leftOrbitInverse_apply
     (hp : Deformation.IsCofiberedInGroupoids p)
@@ -967,15 +966,15 @@ private theorem leftOrbitInverse_apply
   apply Deformation.Lift.Hom.ext
   rw [leftCompositionAction_hom]
   dsimp [leftOrbitInverse]
-  show (h.hom ≫ inv f.hom) ≫ f.hom = h.hom
+  change (h.hom ≫ inv f.hom) ≫ f.hom = h.hom
   simp [Category.assoc]
 
 private theorem rightCompositionAction_hom
     (hp : Deformation.IsCofiberedInGroupoids p)
     (t₁ t₂ : Deformation.Lift p g x)
     (f : t₁ ⟶ t₂) (b : infinitesimalAutomorphisms hp t₂) :
-    (rightCompositionAction hp t₁ t₂ f b).hom = f.hom ≫ (b⁻¹).1.hom.val := by
-  simp [rightCompositionAction, compositionMap, fiberAut_hom_one, fiber_id_val]
+    (rightCompositionAction hp t₁ t₂ f b).hom = f.hom ≫ (b⁻¹).1.asIso.hom.val := by
+  simp [rightCompositionAction, compositionMap, fiber_id_val]
 
 private theorem rightOrbitInverse_apply
     (hp : Deformation.IsCofiberedInGroupoids p)
@@ -986,7 +985,7 @@ private theorem rightOrbitInverse_apply
   apply Deformation.Lift.Hom.ext
   rw [rightCompositionAction_hom]
   dsimp [rightOrbitInverse]
-  show f.hom ≫ (inv f.hom ≫ h.hom) = h.hom
+  change f.hom ≫ (inv f.hom ≫ h.hom) = h.hom
   simp
 
 /-- The identity automorphism acts trivially on the left. -/
@@ -995,7 +994,7 @@ public theorem leftComposition_one (hp : Deformation.IsCofiberedInGroupoids p)
     (t₁ t₂ : Deformation.Lift p g x) (f : t₁ ⟶ t₂) :
     leftCompositionAction hp t₁ t₂ 1 f = f := by
   apply Deformation.Lift.Hom.ext
-  simp [leftCompositionAction_hom, fiberAut_hom_one, fiber_id_val]
+  simp [leftCompositionAction_hom, fiber_id_val]
 
 /-- The left action is compatible with multiplication of automorphisms. -/
 @[stacks 07YB "groupoid_actions"]
@@ -1015,7 +1014,7 @@ public theorem rightComposition_one (hp : Deformation.IsCofiberedInGroupoids p)
     (t₁ t₂ : Deformation.Lift p g x) (f : t₁ ⟶ t₂) :
     rightCompositionAction hp t₁ t₂ f 1 = f := by
   apply Deformation.Lift.Hom.ext
-  simp [rightCompositionAction_hom, fiberAut_hom_one, fiber_id_val]
+  simp [rightCompositionAction_hom, fiber_id_val]
 
 /-- The right action is compatible with multiplication of automorphisms. -/
 @[stacks 07YB "groupoid_actions"]
@@ -1034,9 +1033,9 @@ private theorem eq_of_inv_hom_eq
     (hp : Deformation.IsCofiberedInGroupoids p)
     (t : Deformation.Lift p g x)
     {a b : infinitesimalAutomorphisms hp t}
-    (h : (a⁻¹).1.hom.val = (b⁻¹).1.hom.val) : a = b := by
+    (h : (a⁻¹).1.asIso.hom.val = (b⁻¹).1.asIso.hom.val) : a = b := by
   have : (a⁻¹).1 = (b⁻¹).1 :=
-    CategoryTheory.Aut.ext (CategoryTheory.Functor.Fiber.hom_ext h)
+    CategoryTheory.Aut.ext (Iso.ext (CategoryTheory.Functor.Fiber.hom_ext h))
   exact inv_injective (Subtype.ext this)
 
 /-- At each morphism of lifts, the orbit map for the left action is a bijection. -/

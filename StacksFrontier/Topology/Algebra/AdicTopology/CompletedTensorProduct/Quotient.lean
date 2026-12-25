@@ -170,6 +170,8 @@ public theorem isLinearTopology_quotient (K : Ideal R) :
     (Ideal.Quotient.mk K)).to_hasBasis (fun L hL => ⟨L, hL, ?_⟩) (fun L hL => ⟨L, hL, ?_⟩)
   all_goals rw [Ideal.map_eq_image_of_surjective _ Ideal.Quotient.mk_surjective]
 
+omit [TopologicalSpace B] [IsTopologicalRing B] [IsLinearTopology B B]
+  [TopologicalSpace R] [IsTopologicalRing R] [IsLinearTopology R R] in
 /-- **The kernel of `id ⊗ (R → R ⧸ K)` is the extension of `K`.**  This is the algebraic
 right-exactness of the tensor product, read off from Mathlib's
 `Algebra.TensorProduct.tensorQuotientEquiv`, which identifies `B ⊗[A] (R ⧸ K)` with
@@ -188,7 +190,6 @@ public theorem ker_tensorProduct_map_quotientMk (K : Ideal R) :
       Ideal.Quotient.mk 𝔞 := by
     refine RingHom.ext fun x => ?_
     induction x with
-    | zero => simp
     | tmul b r => rfl
     | add x y hx hy => rw [map_add, map_add, hx, hy]
   have hinj : RingHom.ker ((ε : (B ⊗[A] (R ⧸ K)) →+* ((B ⊗[A] R) ⧸ 𝔞)).comp ψ) =

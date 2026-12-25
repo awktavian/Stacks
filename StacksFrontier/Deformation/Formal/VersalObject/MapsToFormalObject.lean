@@ -32,7 +32,7 @@ The existence of a morphism is expressed by `Nonempty (ξ ⟶ η)`; the morphism
 includes its map between the underlying complete local algebras.
 
 The morphism associated to a formal object is a `BasedFunctor` out of
-`BasedCategory.ofFunctor (CategoryOfElements.π (restrictedCoyoneda ξ.base))`, so
+`BasedCategory.ofFunctor (Functor.Elements.π (restrictedCoyoneda ξ.base))`, so
 its values are indexed by objects of that based category rather than by elements
 of `restrictedCoyoneda ξ.base`. The two index types agree only after unfolding
 `BasedCategory.ofFunctor`, which is why that definition is made locally
@@ -59,7 +59,7 @@ representable functor is the `n`-th adic truncation of its base. -/
 public theorem sourceLevelEq
     {Λ : Type u} {k : Type w} [CommRing Λ] [Field k] [Algebra Λ k]
     {R : CompleteLocalAlgCat.{u, v, w} Λ k}
-    (X : FormalObject (CategoryOfElements.π (restrictedCoyoneda R)))
+    (X : FormalObject (Functor.Elements.π (restrictedCoyoneda R)))
     (n : ℕ) : (X.level n).1 = AdicTruncation.obj X.base n :=
   X.level_eq n
 
@@ -76,31 +76,31 @@ public theorem adicTruncation_maximalIdeal_pow
   let : Nontrivial (R ⧸ I) := Ideal.Quotient.nontrivial_iff.mpr hI.ne
   let : IsLocalRing (R ⧸ I) :=
     IsLocalRing.of_surjective' q Ideal.Quotient.mk_surjective
-  show maximalIdeal (R ⧸ I) ^ (n + 1) = ⊥
+  change maximalIdeal (R ⧸ I) ^ (n + 1) = ⊥
   rw [← IsLocalRing.map_maximalIdeal_of_surjective q Ideal.Quotient.mk_surjective,
     ← Ideal.map_pow, Ideal.map_eq_bot_iff_le_ker, Ideal.mk_ker]
 
 private noncomputable def sourceAdicSection
     {Λ : Type u} {k : Type w} [CommRing Λ] [Field k] [Algebra Λ k]
     {R : CompleteLocalAlgCat.{u, v, w} Λ k}
-    (X : FormalObject (CategoryOfElements.π (restrictedCoyoneda R))) :
+    (X : FormalObject (Functor.Elements.π (restrictedCoyoneda R))) :
     AdicSection
       (artinianToComplete ⋙ coyoneda.obj (Opposite.op R)) X.base where
   value n := (restrictedCoyoneda R).map
     (eqToHom (sourceLevelEq X n)) (X.level n).2
   compatible n := by
-    let q := CategoryOfElements.π (restrictedCoyoneda R)
+    let q := Functor.Elements.π (restrictedCoyoneda R)
     let f := (AdicTruncation.transitionNat n).app X.base
     let a := X.transition n
     have h₁ := sourceLevelEq X (n + 1)
     have h₀ := sourceLevelEq X n
     let := X.transition_lift n
     have hbase := IsHomLift.fac' q f a
-    have hcomp : eqToHom h₁ ≫ f = a.val ≫ eqToHom h₀ := by
+    have hcomp : eqToHom h₁ ≫ f = a.hom ≫ eqToHom h₀ := by
       simpa [q, a, f] using (congrArg (· ≫ eqToHom h₀) hbase).symm
     change (restrictedCoyoneda R).map f ((restrictedCoyoneda R).map (eqToHom h₁) _) = _
     rw [← Functor.map_comp_apply, hcomp, Functor.map_comp_apply]
-    exact congrArg _ (X.transition n).property
+    exact congrArg _ (X.transition n).map_val
 
 private lemma associated_pointInclusion_lift
     {Λ : Type u} {k : Type w} [CommRing Λ] [Field k] [Algebra Λ k]
@@ -119,7 +119,7 @@ private lemma associated_pointInclusion_lift
 private noncomputable def sourceBaseMap
     {Λ : Type u} {k : Type w} [CommRing Λ] [Field k] [Algebra Λ k]
     {R : CompleteLocalAlgCat.{u, v, w} Λ k}
-    (X : FormalObject (CategoryOfElements.π (restrictedCoyoneda R))) :
+    (X : FormalObject (Functor.Elements.π (restrictedCoyoneda R))) :
     R ⟶ X.base :=
   (coyonedaIsoAdicCompletion R).inv.app X.base
     (sourceAdicSection X)
@@ -127,7 +127,7 @@ private noncomputable def sourceBaseMap
 private theorem sourceBaseMap_quotient
     {Λ : Type u} {k : Type w} [CommRing Λ] [Field k] [Algebra Λ k]
     {R : CompleteLocalAlgCat.{u, v, w} Λ k}
-    (X : FormalObject (CategoryOfElements.π (restrictedCoyoneda R)))
+    (X : FormalObject (Functor.Elements.π (restrictedCoyoneda R)))
     (n : ℕ) :
     (Ideal.Quotient.mkₐ Λ (AdicTruncation.ideal X.base n)).comp
         (sourceBaseMap X).hom =
@@ -135,7 +135,7 @@ private theorem sourceBaseMap_quotient
         (X.level n).2.hom := by
   have hs : (coyonedaIsoAdicCompletion R).hom.app X.base (sourceBaseMap X) =
       sourceAdicSection X := by
-    show ((coyonedaIsoAdicCompletion R).inv.app X.base ≫
+    change ((coyonedaIsoAdicCompletion R).inv.app X.base ≫
       (coyonedaIsoAdicCompletion R).hom.app X.base) (sourceAdicSection X) =
         sourceAdicSection X
     rw [(coyonedaIsoAdicCompletion R).inv_hom_id_app X.base]
@@ -152,12 +152,12 @@ public theorem nonempty_hom_completionMap_obj
     {F : Type uF} [Category.{vF} F]
     {p : F ⥤ ArtinianLocalAlgCat.{u, v, w} Λ k}
     (hp : IsCofiberedInGroupoids p) (ξ : FormalObject p) (P : ChosenPushforwards p)
-    (X : FormalObject (CategoryOfElements.π (restrictedCoyoneda ξ.base))) :
+    (X : FormalObject (Functor.Elements.π (restrictedCoyoneda ξ.base))) :
     Nonempty (ξ ⟶ (completionMap (associatedMorphism hp ξ P).toBasedFunctor).obj X) := by
   classical
   let M := associatedMorphism hp ξ P
   let φ := M.toBasedFunctor
-  let X₀ : FormalObject (CategoryOfElements.π
+  let X₀ : FormalObject (Functor.Elements.π
       (restrictedCoyoneda ξ.base)) := X
   let f := sourceBaseMap X₀
   have hlevel (n : ℕ) : M.level (X₀.level n) ≤ n := by
@@ -184,7 +184,7 @@ public theorem nonempty_hom_completionMap_obj
             (Ideal.Quotient.mkₐ Λ (AdicTruncation.ideal ξ.base n)) =
           (artinianToComplete.map (eqToHom (sourceLevelEq X₀ n))).hom.comp
             αn.2.hom := by
-      show ((artinianToComplete.map (eqToHom (sourceLevelEq X₀ n))).hom).comp
+      change ((artinianToComplete.map (eqToHom (sourceLevelEq X₀ n))).hom).comp
           ((M.factor αn).hom.comp
             ((t n).hom.comp (Ideal.Quotient.mkₐ Λ (AdicTruncation.ideal ξ.base n)))) = _
       rw [htq, (M.factor_spec αn).2.2]
@@ -239,7 +239,7 @@ public theorem nonempty_hom_completionMap_obj
       ξ.transition n ≫ app₀ n =
           transitionTo ξ hlowUp ≫
             M.pointInclusion (X₀.level n) := by
-              show ξ.transition n ≫ transitionTo ξ (hlevel n) ≫
+              change ξ.transition n ≫ transitionTo ξ (hlevel n) ≫
                 M.pointInclusion (X₀.level n) = _
               rw [← Category.assoc, hstep n, transitionTo_comp ξ (hlevel n) (Nat.le_succ n)]
       _ = transitionTo ξ hm ≫
@@ -252,7 +252,7 @@ public theorem nonempty_hom_completionMap_obj
                 M.toBasedFunctor.map (X₀.transition n)) :=
           congrArg (fun t => transitionTo ξ hm ≫ t) hcomm.symm
       _ = app₀ (n + 1) ≫ M.toBasedFunctor.map (X₀.transition n) := by
-              show _ = (transitionTo ξ (hlevel (n + 1)) ≫
+              change _ = (transitionTo ξ (hlevel (n + 1)) ≫
                 M.pointInclusion (X₀.level (n + 1))) ≫
                   M.toBasedFunctor.map (X₀.transition n)
               rw [← hhigh]
@@ -274,8 +274,7 @@ public theorem nonempty_hom_completionMap_obj
             eqToHom (completionMap_obj_level φ X₀ n).symm) := by
               simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_refl,
                 Category.id_comp]
-  have hbaseT : T.base = X₀.base := by
-    simp [T, X₀]
+  have hbaseT : T.base = X₀.base := completionMap_obj_base φ X₀
   let fT : ξ.base ⟶ T.base := f ≫ eqToHom hbaseT.symm
   let g : ξ ⟶ T :=
     { base := fT
@@ -312,8 +311,9 @@ public theorem nonempty_hom_of_isVersal (hp : IsPredeformationCategory p)
   let M := associatedMorphism hp.cofibered ξ push
   let φ := M.toBasedFunctor
   let K := residueFieldObject Λ k
-  let α : (restrictedCoyoneda ξ.base).Elements := ⟨K, residuePoint ξ.base⟩
-  let sourceProjection := CategoryOfElements.π (restrictedCoyoneda ξ.base)
+  let α : (restrictedCoyoneda ξ.base).Elements :=
+    (restrictedCoyoneda ξ.base).elementsMk K (residuePoint ξ.base)
+  let sourceProjection := Functor.Elements.π (restrictedCoyoneda ξ.base)
   let x : sourceProjection.Fiber K := ⟨α, rfl⟩
   have h₀ : (fiberFunctor φ K).EssSurj := by
     let E := Classical.choice hp.specialFiber

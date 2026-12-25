@@ -75,10 +75,10 @@ def augmentationOpensDiagram : (Opens X)ᵒᵖ ⥤ SimplexCategory ⥤ (Simplici
         ((Category.id_comp _).trans (Category.comp_id _).symm)) }
   map_id _ := by
     ext n
-    exact Quiver.Hom.unop_inj (SimplicialOpen.Hom.ext _ _ rfl)
+    exact SimplicialOpen.Hom.ext _ _ rfl
   map_comp _ _ := by
     ext n
-    exact Quiver.Hom.unop_inj (SimplicialOpen.Hom.ext _ _ (Category.id_comp _).symm)
+    exact SimplicialOpen.Hom.ext _ _ (Category.id_comp _).symm
 
 /-- The presheaf `Ω ↦ lim_n F(a_n⁻¹ Ω)` on `X` attached to a presheaf `F` on the site of
 simplicial opens, functorially in `F`. -/
@@ -96,7 +96,7 @@ theorem pushTransition_app {B C Z : TopCat.{u}} (f : B ⟶ C) (b : B ⟶ Z) (c :
       t.hom.app (op ((Opens.map c).obj V.unop)) ≫
         F.obj.map (eqToHom (by rw [← h]; rfl)) := by
   subst h
-  show ((pf c).map t ≫ 𝟙 _).hom.app V = _
+  change ((pf c).map t ≫ 𝟙 _).hom.app V = _
   rw [Category.comp_id]
   exact (Category.comp_id _).symm.trans (congrArg _ (F.obj.map_id _).symm)
 
@@ -141,7 +141,7 @@ theorem componentSectionsIso_transition
     ((Iso.eq_inv_comp em).mp (((Iso.comp_inv_eq en).mp hc).trans (Category.assoc _ _ _))).symm
   let un := (E.underlyingPresheafIso.hom.app F).app (op ⟨n, (Opens.map (Y.map φ)).obj W⟩)
   let um := (E.underlyingPresheafIso.hom.app F).app (op ⟨m, W⟩)
-  show T ≫ (en.hom ≫ un) = (em.hom ≫ um) ≫ F.obj.map (SimplicialSheafSystem.transitionHom φ W).op
+  change T ≫ (en.hom ≫ un) = (em.hom ≫ um) ≫ F.obj.map (SimplicialSheafSystem.transitionHom φ W).op
   calc T ≫ (en.hom ≫ un) = (T ≫ en.hom) ≫ un := (Category.assoc _ _ _).symm
     _ = (em.hom ≫ tM) ≫ un := congrArg (fun k => k ≫ un) key
     _ = em.hom ≫ (tM ≫ un) := Category.assoc _ _ _

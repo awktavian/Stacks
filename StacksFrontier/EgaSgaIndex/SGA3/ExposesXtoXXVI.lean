@@ -112,7 +112,7 @@ import Mathlib.LinearAlgebra.Eigenspace.Basic
 import Mathlib.LinearAlgebra.Eigenspace.Zero
 import Mathlib.LinearAlgebra.FreeModule.Basic
 import Mathlib.LinearAlgebra.Lagrange
-import Mathlib.LinearAlgebra.Matrix.Cartan
+import Mathlib.LinearAlgebra.Matrix.Cartan.Basic
 import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
 import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
 import Mathlib.LinearAlgebra.Matrix.Charpoly.LinearMap
@@ -308,8 +308,14 @@ add_to_sga "3 XI 1.3" "(ii)" Algebra.instFiniteResidueFieldOfIsUnramifiedAt
 add_to_sga "3 XI 1.3" "(ii)" Algebra.instIsSeparableResidueFieldOfFormallyUnramified
 add_to_sga "3 XI 1.3" "(ii)" Algebra.instIsSeparableResidueFieldOfIsUnramifiedAt
 add_to_sga "3 XI 1.3" "(ii), special case" Algebra.isUnramifiedAt_iff_map_eq
-add_to_sga "3 XI 1.3" "(ii)"
-  AlgebraicGeometry.FormallyUnramified.instIsSeparableCarrierResidueFieldCoeContinuousMapCarrierCarrierCommRingCatHomTopCatBaseOfLocallyOfFiniteType
+-- The instance's auto-generated name is longer than a line, so the name is assembled
+-- from two pieces here (`add_to_sga` takes only a literal identifier).
+run_cmd Lean.Elab.Command.liftCoreM do
+  let decl := `AlgebraicGeometry.FormallyUnramified ++ Lean.Name.mkSimple
+    ("instIsSeparableCarrierResidueFieldCoeContinuousMapCarrierCarrierCommRingCatHomTopCat" ++
+      "BaseOfLocallyOfFiniteType")
+  unless (← Lean.getEnv).contains decl do throwError m!"unknown constant {decl}"
+  Stacks.EgaSga.addRef decl .sga "3 XI 1.3" "(ii)"
 add_to_sga "3 XI 1.3" "(i) b) ⇒ a)"
   AlgebraicGeometry.FormallyUnramified.instOfIsOpenImmersionDiagonalScheme
 add_to_sga "3 XI 1.3" "(i) a) ⇒ b)" AlgebraicGeometry.FormallyUnramified.isOpenImmersion_diagonal
@@ -790,9 +796,7 @@ add_to_sga "3 XXI 7.4.6" CartanMatrix.E
 add_to_sga "3 XXI 7.4.6" CartanMatrix.F₄
 add_to_sga "3 XXI 7.4.6" CartanMatrix.G₂
 add_to_sga "3 XXI 7.4.6" CoxeterMatrix.A
-add_to_sga "3 XXI 7.4.6" CoxeterMatrix.Aₙ
 add_to_sga "3 XXI 7.4.6" "partial" CoxeterMatrix.B
-add_to_sga "3 XXI 7.4.6" "partial" CoxeterMatrix.Bₙ
 add_to_sga "3 XXI 7.4.6" "E₆" CoxeterMatrix.E₆
 add_to_sga "3 XXI 7.4.6" "partial" CoxeterMatrix.F₄
 add_to_sga "3 XXI 7.4.6" "partial" CoxeterMatrix.G₂

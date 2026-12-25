@@ -260,7 +260,7 @@ private lemma sheafCompose_ulift_preservesEpimorphisms
     (CategoryTheory.Sheaf.isLocallySurjective_iff_epi'
       (J := J) (A := AddCommGrpCat.{v}) (φ := f)).mpr hf
   have hlocal : CategoryTheory.Sheaf.IsLocallySurjective (E.map f) := by
-    show Presheaf.IsLocallySurjective J
+    change Presheaf.IsLocallySurjective J
       (Functor.whiskerRight f.hom AddCommGrpCat.uliftFunctor.{u, v})
     exact (locallySurjective_ulift_iff J f.hom).2 hlow
   exact (CategoryTheory.Sheaf.isLocallySurjective_iff_epi'
@@ -378,7 +378,7 @@ statements are reproved here with the coefficient universe free. The arguments a
 private abbrev FlasqueUnder {X : TopCat.{u}} {U : Opens X}
     {F G : TopCat.Sheaf AddCommGrpCat.{max u r} X} (g : F ⟶ G)
     (s : G.obj.obj (op U)) :=
-  StructuredArrow ⟨op U, s⟩ (Functor.whiskerRight g.hom
+  StructuredArrow (Functor.elementsMk _ _ s) (Functor.whiskerRight g.hom
     (CategoryTheory.forget AddCommGrpCat.{max u r})).mapElements
 
 /-- The category structure on `FlasqueUnder`, supplied explicitly. Instance search does not find
@@ -407,18 +407,18 @@ private lemma flasque_under_chains_bounded {X : TopCat.{u}}
       (em (i = j)).imp_right fun hij ↦ (hc i.property j.property fun he ↦ hij (Subtype.ext he)).symm
     · rfl
     all_goals
-      rw [← CategoryOfElements.map_snd h₁.some.2]
+      rw [← h₁.some.2.map_val]
       dsimp
       rw [← Functor.map_comp_apply]
       rfl
   have le₁ : iSup f ≤ U := iSup_le fun j ↦ leOfHom j.1.hom.1.unop
   have le₂ : ∀ i, i ∈ c → unop i.right.1 ≤ iSup f := fun i hi ↦ le_iSup f ⟨i, hi⟩
-  use StructuredArrow.mk (CategoryOfElements.homMk _ _ (homOfLE le₁).op
+  use StructuredArrow.mk (Functor.Elements.homMk (homOfLE le₁).op
     (eq_app_of_locally_eq ht (fun i ↦ leOfHom i.1.hom.1.unop)
-      (fun i ↦ (CategoryOfElements.map_snd i.1.hom).symm)).symm :
-      ⟨op U, s⟩ ⟶ (Functor.whiskerRight g.hom
-        (CategoryTheory.forget AddCommGrpCat.{max u r})).mapElements.obj ⟨op (iSup f), t⟩)
-  exact fun i hi ↦ ⟨StructuredArrow.homMk (CategoryOfElements.homMk _ _
+      (fun i ↦ (i.1.hom.map_val).symm)).symm :
+      Functor.elementsMk _ _ s ⟶ (Functor.whiskerRight g.hom
+        (CategoryTheory.forget AddCommGrpCat.{max u r})).mapElements.obj (Functor.elementsMk _ _ t))
+  exact fun i hi ↦ ⟨StructuredArrow.homMk (Functor.Elements.homMk
     (homOfLE (le₂ i hi)).op (ht ⟨i, hi⟩)) (by cat_disch)⟩
 
 /-- Given a short exact sequence of abelian sheaves with flasque first term, sections over any
@@ -435,7 +435,7 @@ private theorem epi_of_shortExact_generic {X : TopCat.{u}}
     (fun ⟨f⟩ ⟨g⟩ ↦ ⟨g ≫ f⟩)
   have tle : t.right.1.unop ≤ U := leOfHom t.hom.1.unop
   have tcomp : s |_ t.right.1.unop = S.g.hom.app t.right.1 t.right.2 :=
-    CategoryOfElements.map_snd t.hom
+    t.hom.map_val
   have : U ≤ t.right.1.unop := by
     intro x hx
     have hloc : CategoryTheory.Sheaf.IsLocallySurjective S.g :=
@@ -457,7 +457,7 @@ private theorem epi_of_shortExact_generic {X : TopCat.{u}}
     obtain ⟨t₁, ht₁⟩ := harrow j
     change (S.g.hom.app (op W)) t₁ = S.X₃.obj.map (homOfLE Wle).op s at ht₁
     have ht₁r : (S.g.hom.app (op W)) t₁ = s |_ W := by
-      show (S.g.hom.app (op W)) t₁ = S.X₃.obj.map (homOfLE Wle).op s
+      change (S.g.hom.app (op W)) t₁ = S.X₃.obj.map (homOfLE Wle).op s
       rw [show S.X₃.obj.map (homOfLE Wle).op s = s |_ W by rfl]
       exact ht₁
     let t₂ := t.right.2 |_ (t.right.1.unop ⊓ W) - t₁ |_ (t.right.1.unop ⊓ W)
@@ -473,7 +473,7 @@ private theorem epi_of_shortExact_generic {X : TopCat.{u}}
       exact sub_self _
     let P := TopCat.Sheaf.forget (AddCommGrpCat.{max u r}) X
     have : Limits.PreservesFiniteLimits P := by
-      show Limits.PreservesFiniteLimits
+      change Limits.PreservesFiniteLimits
         (sheafToPresheaf (Opens.grothendieckTopology X) AddCommGrpCat.{max u r})
       infer_instance
     have hleft : (S.map P).Exact :=
@@ -497,7 +497,7 @@ private theorem epi_of_shortExact_generic {X : TopCat.{u}}
     have hmap : ((S.f.hom.app (op W)) t₄) |_
         (t.right.1.unop ⊓ W) = t₂ := by
       rw [← TopCat.Presheaf.map_restrict S.f.hom inf_le_right t₄]
-      show (S.f.hom.app (op (t.right.1.unop ⊓ W)))
+      change (S.f.hom.app (op (t.right.1.unop ⊓ W)))
         ((S.X₁.obj.map (homOfLE inf_le_right).op) t₄) = t₂
       rw [ht₄, ht₃]
     have hglue : sf 0 |_ (t.right.1.unop ⊓ W) = sf 1 |_ (t.right.1.unop ⊓ W) := by
@@ -525,10 +525,10 @@ private theorem epi_of_shortExact_generic {X : TopCat.{u}}
         ((congrArg (fun z ↦ restrictOpen z (f 1 ⊓ f 0) hcomm) hglue).trans e1)
     have hle : iSup f ≤ U := iSup_le_iff.mpr (Fin.forall_fin_two.mpr ⟨tle, Wle⟩)
     let t₆ : FlasqueUnder S.g s :=
-      StructuredArrow.mk (S := ⟨op U, s⟩)
+      StructuredArrow.mk (S := Functor.elementsMk _ _ s)
         (T := (Functor.whiskerRight S.g.hom
           (CategoryTheory.forget AddCommGrpCat.{max u r})).mapElements)
-        (Y := ⟨op (iSup f), t₅⟩) <| CategoryOfElements.homMk _ _ (homOfLE hle).op (by
+        (Y := Functor.elementsMk _ _ t₅) <| Functor.Elements.homMk (homOfLE hle).op (by
           refine (eq_app_of_locally_eq ht₅ (by rw [Fin.forall_fin_two]; exact ⟨tle, Wle⟩) ?_).symm
           rw [Fin.forall_fin_two]
           refine ⟨tcomp.symm, ?_⟩
@@ -552,11 +552,11 @@ private theorem epi_of_shortExact_generic {X : TopCat.{u}}
                 (0 : S.X₁.obj.obj (op W) ⟶ S.X₃.obj.obj (op W))) t₄ = 0 := by rfl
             rw [hzero, add_zero]
             exact hrestr
-          show (S.g.hom.app (op W))
+          change (S.g.hom.app (op W))
             (t₁ + (S.f.hom.app (op W)) t₄) = S.X₃.obj.map (homOfLE Wle).op s
           exact hw)
     have ht₆ : Nonempty (t₆ ⟶ t) :=
-      ⟨StructuredArrow.homMk (CategoryOfElements.homMk _ _ (homOfLE (le_iSup f 0)).op (ht₅ 0))
+      ⟨StructuredArrow.homMk (Functor.Elements.homMk (homOfLE (le_iSup f 0)).op (ht₅ 0))
         (by cat_disch)⟩
     exact leOfHom ((ht t₆) ht₆).some.right.1.unop ((le_iSup f 1) hW)
   exact ⟨t.right.2 |_ U, by simp [map_restrict, ← tcomp, restrict_restrict]⟩
@@ -687,7 +687,7 @@ private lemma cechUliftHom_π {X : Type u} {I : Type u} [TopologicalSpace X]
         Pi.π (fun i : ToType a → ULift.{v} I =>
           P.obj (op (∏ᶜ (fun j : ULift.{v} I => U j.down) ∘ i))) s =
       Pi.π (fun i : ToType a → I => P.obj (op (∏ᶜ U ∘ i))) (fun j => (s j).down) :=
-  Pi.lift_π _ _
+  Pi.lift_comp_π _ _
 
 @[reassoc (attr := simp)]
 private lemma cechUliftInv_π {X : Type u} {I : Type u} [TopologicalSpace X]
@@ -696,7 +696,7 @@ private lemma cechUliftInv_π {X : Type u} {I : Type u} [TopologicalSpace X]
     cechUliftInv U P a ≫ Pi.π (fun i : ToType a → I => P.obj (op (∏ᶜ U ∘ i))) t =
       Pi.π (fun i : ToType a → ULift.{v} I =>
         P.obj (op (∏ᶜ (fun j : ULift.{v} I => U j.down) ∘ i))) (fun j => ULift.up (t j)) :=
-  Pi.lift_π _ _
+  Pi.lift_comp_π _ _
 
 /-- The cosimplicial structure map of a Čech object, in product form. -/
 private noncomputable def cechMap {X : Type u} {I : Type r} [TopologicalSpace X]
@@ -715,7 +715,7 @@ private lemma cechMap_π {X : Type u} {I : Type r} [TopologicalSpace X]
       Pi.π (fun i : ToType a → I => P.obj (op (∏ᶜ U ∘ i)))
           (i ∘ SimplexCategory.Hom.toOrderHom f) ≫
         P.map (Pi.lift (fun x => Pi.π (U ∘ i) (SimplexCategory.Hom.toOrderHom f x))).op :=
-  Pi.lift_π _ _
+  Pi.lift_comp_π _ _
 
 /-- Reindexing along `ULift` commutes with the cosimplicial structure maps. -/
 @[reassoc (attr := simp)]
@@ -847,7 +847,7 @@ public theorem isZero_rightDerived_sections_of_isZero_cechHomology
       (ComplexShape.up ℕ) q).mapIso eIndexComplex
     have hSmallIndex : IsZero (((cechComplexFunctor V.obj).obj
         (F.val.presheaf ⋙ AddCommGrpCat.uliftFunctor.{u, v})).homology q) := by
-      show IsZero (((FormalCoproduct.cochainComplexFunctor
+      change IsZero (((FormalCoproduct.cochainComplexFunctor
         ((FormalCoproduct.mk V.ι V.obj).cech)).obj
         (F.val.presheaf ⋙ AddCommGrpCat.uliftFunctor.{u, v})).homology q)
       exact IsZero.of_iso (hF (I := ULift.{v} V.ι) (fun i => V.obj i.down) q hq) eIndexHom

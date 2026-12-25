@@ -104,7 +104,7 @@ public lemma principalComplexUnit_π (f : A) (C : CochainComplex (ModuleCat.{v} 
     principalComplexUnit A f C ≫
         Pi.π (fun n : ℕ ↦ (principalComplexSystem A f C).obj ⟨n⟩) n =
       CochainComplex.mappingCone.inr (f ^ (n + 1) • 𝟙 C) := by
-  apply Pi.lift_π
+  apply Pi.lift_comp_π
 
 set_option backward.isDefEq.respectTransparency false in
 /-- The compatible cone inclusions are killed by `1 - shift`. -/
@@ -112,7 +112,7 @@ public lemma principalComplexUnit_difference (f : A) (C : CochainComplex (Module
     principalComplexUnit A f C ≫ complexDifference A (principalComplexSystem A f C) = 0 := by
   apply Pi.hom_ext
   intro n
-  rw [Category.assoc, complexDifference, Pi.lift_π, comp_sub, ← Category.assoc,
+  rw [Category.assoc, complexDifference, Pi.lift_comp_π, comp_sub, ← Category.assoc,
     principalComplexUnit_π, principalComplexUnit_π, zero_comp]
   rw [show (principalComplexSystem A f C).map (homOfLE (Nat.le_succ n)).op = _ from
     Functor.ofOpSequence_map_homOfLE_succ _ n]
@@ -462,7 +462,7 @@ public theorem ModuleCompletionSequence.unit_projection
         DerivedCategory.Q.map (principalCompletionUnit A f (moduleComplex A M)) :=
       c.unit_iso (moduleComplex A M)
     rw [← Category.assoc, hη]
-    show DerivedCategory.Q.map (principalCompletionUnit A f (moduleComplex A M)) ≫
+    change DerivedCategory.Q.map (principalCompletionUnit A f (moduleComplex A M)) ≫
       DerivedCategory.Q.map (CochainComplex.mappingCocone.fst _) ≫
         DerivedCategory.Q.map _ = DerivedCategory.Q.map _
     rw [← Functor.map_comp, ← Functor.map_comp, ← Category.assoc,
@@ -536,12 +536,12 @@ private lemma moduleDerivedLimit_isDerivedLimit
         DerivedCategory.Q.map ((CochainComplex.singleFunctor (ModuleCat.{v} A) 0).map
           (E.map (homOfLE (Nat.le_succ n)).op))
   have hd : T.mor₂ ≫ c = c ≫ d := by
-    show DerivedCategory.Q.map (complexDifference A
+    change DerivedCategory.Q.map (complexDifference A
       (E ⋙ CochainComplex.singleFunctor (ModuleCat.{v} A) 0)) ≫ c = c ≫ d
     apply Pi.hom_ext
     intro n
     dsimp [d, c]
-    rw [Category.assoc, piComparison_comp_π, Category.assoc, Pi.lift_π,
+    rw [Category.assoc, piComparison_comp_π, Category.assoc, Pi.lift_comp_π,
       comp_sub, piComparison_comp_π, piComparison_comp_π_assoc]
     rw [← Functor.map_comp, complexDifference]
     simp [X]
@@ -553,7 +553,7 @@ private lemma moduleDerivedLimit_isDerivedLimit
     (by change T.mor₁ ≫ c = 𝟙 _ ≫ (T.mor₁ ≫ c); simp) (by exact hd)
     (by
       dsimp [T', ec]
-      show (milnorTriangle A (E ⋙ CochainComplex.singleFunctor
+      change (milnorTriangle A (E ⋙ CochainComplex.singleFunctor
         (ModuleCat.{v} A) 0)).mor₃ ≫ (shiftFunctor _ 1).map (𝟙 _) =
         c ≫ inv c ≫ (milnorTriangle A (E ⋙ CochainComplex.singleFunctor
           (ModuleCat.{v} A) 0)).mor₃

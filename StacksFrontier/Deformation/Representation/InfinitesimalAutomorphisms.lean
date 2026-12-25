@@ -212,10 +212,10 @@ theorem map_epsEndo (φ : V →ₗ[κ] V) (mm : M) : ψ (epsEndo h φ mm) = ψ m
 /-- Composing `epsEndo h φ'` with `epsEndo h φ` gives `epsEndo h (φ + φ')`. -/
 theorem epsEndo_epsEndo (φ φ' : V →ₗ[κ] V) (mm : M) :
     epsEndo h φ (epsEndo h φ' mm) = epsEndo h (φ + φ') mm := by
-  show epsEndo h φ' mm + epsLift h (φ (ψ (epsEndo h φ' mm))) =
+  change epsEndo h φ' mm + epsLift h (φ (ψ (epsEndo h φ' mm))) =
     mm + epsLift h ((φ + φ') (ψ mm))
   rw [map_epsEndo h]
-  show mm + epsLift h (φ' (ψ mm)) + epsLift h (φ (ψ mm)) =
+  change mm + epsLift h (φ' (ψ mm)) + epsLift h (φ (ψ mm)) =
     mm + epsLift h ((φ + φ') (ψ mm))
   simp only [LinearMap.add_apply, map_add]
   abel
@@ -278,7 +278,7 @@ theorem exists_epsEndo (χ : M →ₗ[R] M) (hχ : ∀ mm : M, ψ (χ mm) = ψ m
     rw [h.map_smul, hsi, hsi]
   refine ⟨{ toFun := ww, map_add' := hwadd, map_smul' := hwsmul }, fun mm ↦ ?_⟩
   rw [epsEndo_apply]
-  show χ mm = mm + epsLift h (ww (ψ mm))
+  change χ mm = mm + epsLift h (ww (ψ mm))
   rw [hww, hδfac _ mm (hsi _), hδapply]
   abel
 
@@ -464,7 +464,7 @@ theorem RepresentationCategory.exists_isFirstOrderReduction
   let bV : Module.Basis _ k V := (bM.baseChange (k : Type w)).map hbc.equiv
   have hbV : ∀ j, bV j = xε.1.hom.map (bM j) := by
     intro j
-    show hbc.equiv ((bM.baseChange (k : Type w)) j) = _
+    change hbc.equiv ((bM.baseChange (k : Type w)) j) = _
     rw [Module.Basis.baseChange_apply, IsBaseChange.equiv_tmul, one_smul]
     rfl
   exact isFirstOrderReduction_of_basis bM bV hpi hmul
@@ -528,17 +528,18 @@ noncomputable def RepresentationCategory.autEquivInvariants
     exact epsEndo_zero hfo mm
   let F : Multiplicative ↥((Representation.linHom ρ₀ ρ₀).invariants) →* Aut xε :=
     { toFun := fun x ↦
-        { hom := mkFib (Multiplicative.toAdd x)
-          inv := mkFib (-Multiplicative.toAdd x)
-          hom_inv_id := by rw [hcomp, add_neg_cancel, hzero]
-          inv_hom_id := by rw [hcomp, neg_add_cancel, hzero] }
-      map_one' := Iso.ext hzero
-      map_mul' := fun x y ↦ Iso.ext (by
+        Aut.of
+          { hom := mkFib (Multiplicative.toAdd x)
+            inv := mkFib (-Multiplicative.toAdd x)
+            hom_inv_id := by rw [hcomp, add_neg_cancel, hzero]
+            inv_hom_id := by rw [hcomp, neg_add_cancel, hzero] }
+      map_one' := Aut.ext (Iso.ext hzero)
+      map_mul' := fun x y ↦ Aut.ext <| Iso.ext (by
         change mkFib (Multiplicative.toAdd x + Multiplicative.toAdd y) =
           mkFib (Multiplicative.toAdd y) ≫ mkFib (Multiplicative.toAdd x)
         rw [hcomp, add_comm]) }
   have hFhom : ∀ (x : Multiplicative ↥((Representation.linHom ρ₀ ρ₀).invariants))
-      (mm : xε.1.left.carrier), (F x).hom.1.left.map mm =
+      (mm : xε.1.left.carrier), (F x).asIso.hom.1.left.map mm =
         epsEndo hfo (Multiplicative.toAdd x).1 mm := fun _ _ ↦ rfl
   have hinj : Function.Injective F := by
     intro x y hxy
@@ -546,36 +547,36 @@ noncomputable def RepresentationCategory.autEquivInvariants
     rw [← hFhom x mm, ← hFhom y mm, hxy]
   have hsurj : Function.Surjective F := by
     intro a
-    have := a.hom.2
-    have hub : a.hom.1.left.base = 𝟙 xε.1.left.base := by
+    have := a.asIso.hom.2
+    have hub : a.asIso.hom.1.left.base = 𝟙 xε.1.left.base := by
       have hfac := IsHomLift.fac'
-        (deformationCategoryProjection (Λ := Λ) V ρ₀) (𝟙 Aε) a.hom.1
-      have h2 : (deformationCategoryProjection (Λ := Λ) V ρ₀).map a.hom.1 =
+        (deformationCategoryProjection (Λ := Λ) V ρ₀) (𝟙 Aε) a.asIso.hom.1
+      have h2 : (deformationCategoryProjection (Λ := Λ) V ρ₀).map a.asIso.hom.1 =
           𝟙 ((deformationCategoryProjection (Λ := Λ) V ρ₀).obj xε.1) := by
         simpa using hfac
       exact h2
     let χ : xε.1.left.carrier →ₗ[xε.1.left.base] xε.1.left.carrier :=
-      { toFun := a.hom.1.left.map
-        map_add' := a.hom.1.left.map.map_add
+      { toFun := a.asIso.hom.1.left.map
+        map_add' := a.asIso.hom.1.left.map.map_add
         map_smul' := fun r mm ↦ by
-          change a.hom.1.left.map (r • mm) = r • a.hom.1.left.map mm
-          rw [a.hom.1.left.map_smul, hub]
+          change a.asIso.hom.1.left.map (r • mm) = r • a.asIso.hom.1.left.map mm
+          rw [a.asIso.hom.1.left.map_smul, hub]
           rfl }
     have hχψ : ∀ mm, xε.1.hom.map (χ mm) = xε.1.hom.map mm := fun mm ↦
       congrArg
         (fun q : RepresentationCategory.Hom xε.1.left
-          (RepresentationCategory.specialFiber (Λ := Λ) V ρ₀) ↦ q.map mm) (Over.w a.hom.1)
+          (RepresentationCategory.specialFiber (Λ := Λ) V ρ₀) ↦ q.map mm) (Over.w a.asIso.hom.1)
     obtain ⟨φ, hφ⟩ := exists_epsEndo hfo χ hχψ
     have hφinv : φ ∈ (Representation.linHom ρ₀ ρ₀).invariants := by
       rw [mem_invariants_linHom_iff]
       refine (epsEndo_equivariant_iff hfo xε.1.left.action ρ₀
         xε.1.hom.equivariant φ).mp fun γ mm ↦ ?_
       rw [← hφ, ← hφ]
-      exact a.hom.1.left.equivariant γ mm
-    refine ⟨Multiplicative.ofAdd ⟨φ, hφinv⟩, Iso.ext (Subtype.ext
+      exact a.asIso.hom.1.left.equivariant γ mm
+    refine ⟨Multiplicative.ofAdd ⟨φ, hφinv⟩, Aut.ext <| Iso.ext (Subtype.ext
       (Over.OverMorphism.ext (RepresentationCategory.Hom.ext hub.symm
         (AddMonoidHom.ext fun mm ↦ ?_))))⟩
-    change epsEndo hfo φ mm = a.hom.1.left.map mm
+    change epsEndo hfo φ mm = a.asIso.hom.1.left.map mm
     exact (hφ mm).symm
   exact (MulEquiv.ofBijective F ⟨hinj, hsurj⟩).symm
 
@@ -704,7 +705,7 @@ theorem exists_infinitesimalAutomorphismsLinearEquivH0
   refine ⟨A, Mo, fun a b ↦ eqv.injective ?_, ⟨L, fun a ↦ rfl⟩, ?_⟩
   · have h₁ : eqv (a + b) = eqv a + eqv b := eadd.map_add a b
     have h₂ : eqv (a * b) = eqv a + eqv b := by
-      show Multiplicative.toAdd (E (a * b)) = _
+      change Multiplicative.toAdd (E (a * b)) = _
       rw [E.map_mul]
       rfl
     rw [h₁, h₂]
