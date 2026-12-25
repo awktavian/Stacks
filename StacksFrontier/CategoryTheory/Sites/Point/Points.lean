@@ -159,9 +159,9 @@ private lemma pi_element_ext {I : Type w} {f : I → Type w} {x y : (∏ᶜ f : 
 private lemma isIso_pi_π_of_unique {I : Type w} [Unique I] (E : Type w) :
     IsIso (Pi.π (fun _ : I ↦ E) default) := by
   refine ⟨⟨Pi.lift (fun _ ↦ 𝟙 E), Pi.hom_ext _ _ fun i ↦ ?_, ?_⟩⟩
-  · rw [Category.assoc, Pi.lift_π, Category.comp_id, Category.id_comp,
+  · rw [Category.assoc, Pi.lift_comp_π, Category.comp_id, Category.id_comp,
       Subsingleton.elim i (default : I)]
-  · rw [Pi.lift_π]
+  · rw [Pi.lift_comp_π]
 
 /-! ### The punctual object of a full subcategory of sets -/
 

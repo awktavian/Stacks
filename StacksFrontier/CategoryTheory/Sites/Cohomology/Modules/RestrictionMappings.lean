@@ -1,8 +1,10 @@
 module
 
+public import Mathlib.Algebra.Category.ModuleCat.Abelian
 public import Mathlib.Algebra.Category.ModuleCat.Presheaf.Colimits
 public import Mathlib.Algebra.Category.ModuleCat.Presheaf.Limits
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Abelian
+public import Mathlib.CategoryTheory.Abelian.Exact
 public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.EvaluationConservative
 public import StacksFrontier.CategoryTheory.Abelian.RightDerivedPostcomposeNaturality
 import StacksCore.Tactic.StacksAttribute
