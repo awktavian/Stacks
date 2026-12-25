@@ -14,6 +14,7 @@ public import StacksFrontier.Homology.Injectives.Size.BoundedSizeObjects
 public import StacksFrontier.Homology.Injectives.KInjective.Enlargement
 public import StacksFrontier.Homology.Injectives.KInjective.Criterion
 public import StacksFrontier.Homology.Injectives.KInjective.SmallAcyclicComplexes
+import Mathlib.CategoryTheory.Preadditive.Injective.LiftingProperties
 import StacksCore.Tactic.StacksAttribute
 
 /-!

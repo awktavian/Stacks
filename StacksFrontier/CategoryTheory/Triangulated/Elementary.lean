@@ -167,8 +167,11 @@ private lemma exists_comp_self_eq_self_of_error_comp_self_eq_zero {X Y Z : C} (f
     (hg : g ≫ c = b ≫ g) (ha : a ≫ a = a) (hc : c ≫ c = c)
     (he : (b ≫ b - b) ≫ (b ≫ b - b) = 0) :
     ∃ q : Y ⟶ Y, q ≫ q = q ∧ f ≫ q = a ≫ f ∧ g ≫ c = q ≫ g := by
-  refine ⟨𝟙 Y - (𝟙 Y - b ≫ b) ≫ (𝟙 Y - b ≫ b),
-    isIdempotentElem_one_sub_one_sub_mul_self_mul_self (R := End Y) he, ?_, ?_⟩
+  refine ⟨𝟙 Y - (𝟙 Y - b ≫ b) ≫ (𝟙 Y - b ≫ b), ?_, ?_, ?_⟩
+  · let x : End Y := End.of b
+    have hx : (x * x - x) * (x * x - x) = 0 := End.ext he
+    have hq := isIdempotentElem_one_sub_one_sub_mul_self_mul_self (x := x) hx
+    exact congrArg End.asHom hq.eq
   · simp only [comp_sub, sub_comp, Category.comp_id, Category.id_comp, ← Category.assoc,
       comp_comp_self hf ha]
     rw [hf]
@@ -928,12 +931,11 @@ noncomputable def productTriangle_retract
   i := productTriangle.lift T (fun j => if h : j = p then eqToHom (by rw [h]) else 0)
   r := productTriangle.π T p
   retract := by
-    apply Triangle.hom_ext <;>
-    · simp only [comp_hom₁, comp_hom₂, comp_hom₃, id_hom₁, id_hom₂, id_hom₃,
-        productTriangle.lift_hom₁, productTriangle.lift_hom₂, productTriangle.lift_hom₃,
-        productTriangle.π_hom₁, productTriangle.π_hom₂, productTriangle.π_hom₃]
-      rw [Pi.lift_π, dite_eq_left rfl]
-      simp
+    let φ (j : WalkingPair) : T p ⟶ T j := if h : j = p then eqToHom (by rw [h]) else 0
+    change productTriangle.lift T φ ≫ productTriangle.π T p = 𝟙 (T p)
+    calc
+      _ = φ p := Fan.IsLimit.fac (productTriangle.isLimitFan T) φ p
+      _ = _ := by simp [φ]
 
 /-- The direct sum of two triangles is distinguished if and only if both summand triangles are
 distinguished. Here `T : WalkingPair → Triangle C` packages the pair `(T₁, T₂)`, and
