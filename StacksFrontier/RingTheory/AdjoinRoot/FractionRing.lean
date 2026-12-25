@@ -2,6 +2,7 @@ module
 
 public import Mathlib.RingTheory.AdjoinRoot
 public import Mathlib.RingTheory.Localization.Integral
+public import Mathlib.Algebra.Ring.Hom.InjSurj
 
 /-!
 # Adjoining a root commutes with passing to the fraction field

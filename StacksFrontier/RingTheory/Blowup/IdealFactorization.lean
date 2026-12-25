@@ -160,7 +160,7 @@ theorem map_ideal_eq_span_singleton (ha : a ∈ I) :
   refine le_antisymm (Ideal.map_le_iff_le_comap.mpr fun x hx => ?_) (Ideal.span_le.mpr ?_)
   · rw [Ideal.mem_comap, Ideal.mem_span_singleton]
     refine ⟨fraction I a 1 ⟨x, by simpa using hx⟩, ?_⟩
-    simpa using (algebraMap_pow_mul_fraction I a 1 ⟨x, by simpa using hx⟩).symm
+    simpa using (algebraMap_pow_mul_fraction (S := S) I a 1 ⟨x, by simpa using hx⟩).symm
   · rintro _ rfl
     exact Ideal.mem_map_of_mem _ ha
 
