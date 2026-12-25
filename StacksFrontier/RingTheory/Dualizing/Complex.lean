@@ -234,7 +234,7 @@ noncomputable def cochainULiftLinearEquiv
     map_smul' r z := CochainComplex.HomComplex.Cochain.ext _ _ fun p q hpq =>
       U.map_smul r (z.down.v p q hpq) }
   exact LinearEquiv.ofBijective f
-    ⟨fun z z' h => ULift.ext _ _ (e.injective h),
+    ⟨fun z z' h => ULift.ext (e.injective h),
       fun z => ⟨ULift.up (e.symm z), e.apply_symm_apply z⟩⟩
 
 /-- Universe lifting commutes with the module-valued Hom complex. -/

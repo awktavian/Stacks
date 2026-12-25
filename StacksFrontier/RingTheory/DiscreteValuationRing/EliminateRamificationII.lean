@@ -4,6 +4,7 @@ public import Mathlib.RingTheory.RingHom.EssFiniteType
 public import Mathlib.RingTheory.RingHom.QuasiFinite
 public import StacksFrontier.RingTheory.IntegralClosure.DedekindDomain
 public import StacksFrontier.RingTheory.IntegralClosure.Pi
+public import Mathlib.RingTheory.TensorProduct.Pi
 
 /-!
 # Integral closures after an algebraic base extension

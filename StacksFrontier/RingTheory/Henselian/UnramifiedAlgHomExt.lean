@@ -6,6 +6,7 @@ public import Mathlib.RingTheory.Kaehler.Basic
 public import Mathlib.RingTheory.Jacobson.Ideal
 public import Mathlib.RingTheory.EssentialFiniteness
 import StacksCore.Tactic.EgaSgaAttribute
+public import Mathlib.RingTheory.Ideal.IdempotentFG
 
 /-!
 # Algebra maps out of an unramified algebra are determined modulo the Jacobson radical

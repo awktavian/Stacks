@@ -7,6 +7,7 @@ public import Mathlib.RingTheory.Filtration
 public import Mathlib.RingTheory.Localization.Module
 public import Mathlib.RingTheory.Localization.Submodule
 public import Mathlib.RingTheory.Spectrum.Prime.Topology
+public import Mathlib.RingTheory.Finiteness.Nakayama
 
 /-!
 # A map which is bijective on adic completions is bijective near the vanishing locus

@@ -2,6 +2,7 @@ module
 
 public import StacksFrontier.RingTheory.Artinian.Basic
 import StacksCore.Tactic.EgaSgaAttribute
+public import Mathlib.RingTheory.Noetherian.Nilpotent
 
 @[expose] public section
 

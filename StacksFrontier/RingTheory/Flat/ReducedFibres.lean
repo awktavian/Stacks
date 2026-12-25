@@ -32,6 +32,7 @@ public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
 import StacksCore.Tactic.EgaSgaAttribute
+public import Mathlib.RingTheory.TensorProduct.Pi
 
 /-!
 # Reducedness ascends along a flat ring map with reduced fibres

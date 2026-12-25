@@ -8,6 +8,7 @@ public import Mathlib.RingTheory.Support
 public import Mathlib.RingTheory.TensorProduct.Finite
 public import StacksFrontier.LinearAlgebra.Matrix.MinorIdealInvariance
 import StacksCore.Tactic.EgaSgaAttribute
+public import Mathlib.LinearAlgebra.TensorProduct.Pi
 
 /-!
 # Fitting ideals of a finite module

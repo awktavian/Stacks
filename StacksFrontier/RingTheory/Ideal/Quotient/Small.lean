@@ -3,6 +3,7 @@ module
 public import Mathlib.RingTheory.Finiteness.Small
 public import Mathlib.RingTheory.Ideal.Quotient.Index
 public import Mathlib.RingTheory.Ideal.Quotient.Operations
+public import Mathlib.LinearAlgebra.TensorProduct.Quotient
 
 /-!
 # Smallness of a quotient by an ideal multiple

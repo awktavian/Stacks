@@ -113,6 +113,7 @@ theorem isUnit_algebraMapR_gfun {s t : Finset (Fin r)} (hst : s ⊆ t) (x : cech
       (cechMod (gfun f S) (TensorProduct R S M) t))) (x : R)) := by
   obtain ⟨n, hn⟩ := x.2
   have hSunit := isUnit_algebraMap (gfun f S) (TensorProduct R S M) hst
+    (N := cechMod (gfun f S) (TensorProduct R S M) t)
     (LocalizedModule.mkLinearMap (cechSub (gfun f S) t) (TensorProduct R S M))
     ⟨_, Submonoid.mem_powers (∏ j ∈ s, gfun f S j)⟩
   rw [← hn, map_pow, algebraMap_end_eq_restrictScalars S, ← gfun_prod]
@@ -220,7 +221,6 @@ theorem baseChangeS_bijective (s : Finset (Fin r)) :
       Φ (lN' n) = LocalizedModule.mkLinearMap (cechSub (gfun f S) s) (TensorProduct R S M) n := by
     intro n
     induction n with
-    | zero => simp
     | tmul c m => rw [hlN', LinearMap.baseChange_tmul, hΦdef, baseChangeS_tmul_mk]
     | add a b ha hb => rw [map_add, map_add, ha, hb, map_add]
   have hA : (Ψ.restrictScalars R) ∘ₗ (baseChangeR f M S s) =
@@ -373,7 +373,6 @@ theorem termBaseChangeS_comp_termBaseChangeSInv (p : ℕ) :
     ⟨(baseChangeSEquiv f M S s.1).symm y, (baseChangeSEquiv f M S s.1).apply_symm_apply y⟩
   rw [termBaseChangeSInv_lof, (baseChangeSEquiv f M S s.1).symm_apply_apply]
   induction z with
-  | zero => simp
   | tmul c x =>
       rw [LinearMap.baseChange_tmul, baseChangeSEquiv_apply, baseChangeS_tmul,
         TensorProduct.tmul_eq_smul_one_tmul, map_smul, termBaseChangeS_one_tmul_lof, map_smul]

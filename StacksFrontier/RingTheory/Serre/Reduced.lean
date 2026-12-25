@@ -11,6 +11,7 @@ import StacksCore.LinearAlgebra.Matrix.CommSemiring
 public import StacksFrontier.RingTheory.CohenMacaulay.Defs
 import StacksFrontier.RingTheory.MinimalPrimes.Reduced
 import StacksCore.Tactic.EgaSgaAttribute
+public import Mathlib.RingTheory.Ideal.Height
 
 /-!
 # Serre's criterion: a Noetherian ring is reduced iff it has `(R_0)` and `(S_1)`
