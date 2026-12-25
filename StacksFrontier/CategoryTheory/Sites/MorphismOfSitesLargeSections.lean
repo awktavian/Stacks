@@ -8,6 +8,8 @@ public import Mathlib.CategoryTheory.Limits.Preserves.FunctorCategory
 public import Mathlib.CategoryTheory.Limits.Preserves.Yoneda
 public import Mathlib.CategoryTheory.Limits.Types.Filtered
 public import Mathlib.CategoryTheory.Sites.Subsheaf
+public import Mathlib.CategoryTheory.Sites.Limits
+public import Mathlib.CategoryTheory.Sites.LeftExact
 public import Mathlib.CategoryTheory.Subfunctor.Basic
 public import Mathlib.Logic.Small.Set
 public import StacksFrontier.CategoryTheory.Sites.MorphismOfSites
@@ -89,7 +91,7 @@ theorem preservesColimitsOfShape_lim_of_colim
     have key : colimit.ι (limit D.flip) j ≫ (colimitLimitIso D.flip).hom ≫
         limit.π (colimit D) i = (limit.π D.flip i).app j ≫ (colimit.ι D j).app i :=
       ι_colimitLimitIso_limit_π D.flip j i
-    simp only [e, Iso.trans_hom, HasColimit.isoOfNatIso_ι_hom_assoc,
+    simp only [e, Iso.trans_hom, HasColimit.ι_isoOfNatIso_hom_assoc,
       Iso.symm_hom, Category.assoc]
     rw [key]
     simp

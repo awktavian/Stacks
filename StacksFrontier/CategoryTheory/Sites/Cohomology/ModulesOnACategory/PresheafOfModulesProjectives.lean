@@ -1,5 +1,6 @@
 module
 
+public import Mathlib.Algebra.Category.ModuleCat.Presheaf.EpiMono
 public import Mathlib.Algebra.Category.ModuleCat.Presheaf.Generator
 public import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.FunctorCategory
 public import Mathlib.CategoryTheory.Preadditive.Projective.Basic
@@ -202,7 +203,7 @@ lemma fromGenCoproduct_app_ι (m : M.Elements) :
         (genMk.{r, w, v', u'} R m.1.unop)) = m.2 :=
   (ConcreteCategory.congr_hom
     ((PresheafOfModules.evaluation R m.1 ⋙ forget _).congr_map
-      (Sigma.ι_desc (fun m : M.Elements => fromGen.{r, w, v', u'} R m.1.unop m.2) m))
+      (Sigma.ι_comp_desc (fun m : M.Elements => fromGen.{r, w, v', u'} R m.1.unop m.2) m))
     (genMk.{r, w, v', u'} R m.1.unop)).trans
     (fromGen_app_genMk.{r, w, v', u'} R m.1.unop m.2)
 

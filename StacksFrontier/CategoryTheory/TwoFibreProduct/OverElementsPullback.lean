@@ -14,8 +14,8 @@ import StacksCore.Tactic.EgaSgaAttribute
 
 For a presheaf of sets `F` on a category `C`, the category `𝒮_F` of Stacks 04TM has objects the
 pairs `(U, x)` with `x ∈ F(U)`; it is `(F.Elements)ᵒᵖ`, with structure functor
-`(CategoryOfElements.π F).leftOp` to `C`, and a map of presheaves `α : F ⟶ H` induces the
-1-morphism `(CategoryOfElements.map α).op` over `C`.
+`(Functor.Elements.π F).leftOp` to `C`, and a map of presheaves `α : F ⟶ H` induces the
+1-morphism `(NatTrans.mapElements α).op` over `C`.
 
 This file shows that `F ↦ 𝒮_F` turns fibre products of presheaves into 2-fibre products over `C`
 (Stacks 0040, `CategoryTheory.TwoFibreProductOver`):
@@ -43,7 +43,7 @@ This file shows that `F ↦ 𝒮_F` turns fibre products of presheaves into 2-fi
 ## Implementation notes
 
 The fibre categories of `𝒮_F`, `𝒮_G` and `𝒮_H` have only identity morphisms, so a morphism of
-`𝒮_H` is determined by the morphism of `C` underneath it (`CategoryOfElements.ext`); the
+`𝒮_H` is determined by the morphism of `C` underneath it (`Functor.Elements.hom_ext`); the
 comparison isomorphism of an object of the 2-fibre product, being vertical, lies over an
 identity and is therefore forced. That is why the comparison functor can put the element
 isomorphism over `Iso.refl` in that field, and why essential surjectivity needs nothing beyond
@@ -77,8 +77,8 @@ variable (α : F ⟶ H) (β : G ⟶ H)
 /-- The 2-fibre product `𝒮_F ×_{𝒮_H} 𝒮_G` over `C` of the categories of elements of two
 presheaves of sets over a third one, along the 1-morphisms induced by `α` and `β`. -/
 abbrev ElementsPullback : Type _ :=
-  TwoFibreProductOver (CategoryOfElements.π F).leftOp (CategoryOfElements.π G).leftOp
-    (CategoryOfElements.π H).leftOp (CategoryOfElements.map α).op (CategoryOfElements.map β).op
+  TwoFibreProductOver (Functor.Elements.π F).leftOp (Functor.Elements.π G).leftOp
+    (Functor.Elements.π H).leftOp (NatTrans.mapElements α).op (NatTrans.mapElements β).op
 
 variable {α β} {pF : P ⟶ F} {pG : P ⟶ G}
 
@@ -86,11 +86,11 @@ variable {α β} {pF : P ⟶ F} {pG : P ⟶ G}
 isomorphism over the identity of `U` between `β(pG z)` and `α(pF z)`, which agree because the
 square commutes. -/
 def elementsPullbackIso (w : pF ≫ α = pG ≫ β) (X : P.Elementsᵒᵖ) :
-    (CategoryOfElements.map α).op.obj ((CategoryOfElements.map pF).op.obj X) ≅
-      (CategoryOfElements.map β).op.obj ((CategoryOfElements.map pG).op.obj X) :=
-  (CategoryOfElements.isoMk
-    ((CategoryOfElements.map β).obj ((CategoryOfElements.map pG).obj X.unop))
-    ((CategoryOfElements.map α).obj ((CategoryOfElements.map pF).obj X.unop)) (Iso.refl _) (by
+    (NatTrans.mapElements α).op.obj ((NatTrans.mapElements pF).op.obj X) ≅
+      (NatTrans.mapElements β).op.obj ((NatTrans.mapElements pG).op.obj X) :=
+  (Functor.Elements.isoMk
+    (x := (NatTrans.mapElements β).obj ((NatTrans.mapElements pG).obj X.unop))
+    (y := (NatTrans.mapElements α).obj ((NatTrans.mapElements pF).obj X.unop)) (Iso.refl _) (by
       simpa using (ConcreteCategory.congr_hom (NatTrans.congr_app w X.unop.1) X.unop.2).symm)).op
 
 variable (h : IsPullback pF pG α β)
@@ -102,16 +102,16 @@ comparison isomorphism. -/
 def elementsPullback : P.Elementsᵒᵖ ⥤ ElementsPullback α β where
   obj X :=
     { base := X.unop.1.unop
-      x := (CategoryOfElements.map pF).op.obj X
-      y := (CategoryOfElements.map pG).op.obj X
+      x := (NatTrans.mapElements pF).op.obj X
+      y := (NatTrans.mapElements pG).op.obj X
       hx := rfl
       hy := rfl
       iso := elementsPullbackIso h.w X
       vertical := IsHomLift.of_fac' _ _ _ rfl rfl (by simp [elementsPullbackIso]) }
   map {X Y} f :=
-    { hbase := (CategoryOfElements.π P).leftOp.map f
-      a := (CategoryOfElements.map pF).op.map f
-      b := (CategoryOfElements.map pG).op.map f
+    { hbase := (Functor.Elements.π P).leftOp.map f
+      a := (NatTrans.mapElements pF).op.map f
+      b := (NatTrans.mapElements pG).op.map f
       ha := IsHomLift.of_fac' _ _ _ rfl rfl (by simp)
       hb := IsHomLift.of_fac' _ _ _ rfl rfl (by simp)
       w := by
@@ -125,17 +125,17 @@ def elementsPullback : P.Elementsᵒᵖ ⥤ ElementsPullback α β where
 
 /-- The comparison functor is strictly a 1-morphism of categories over `C`. -/
 theorem elementsPullback_comp_structureFunctor :
-    elementsPullback h ⋙ structureFunctor _ _ _ _ _ = (CategoryOfElements.π P).leftOp := rfl
+    elementsPullback h ⋙ structureFunctor _ _ _ _ _ = (Functor.Elements.π P).leftOp := rfl
 
 /-- The comparison functor followed by the first projection is the 1-morphism induced by the
 first projection of the pullback. -/
 theorem elementsPullback_comp_fst :
-    elementsPullback h ⋙ fst _ _ _ _ _ = (CategoryOfElements.map pF).op := rfl
+    elementsPullback h ⋙ fst _ _ _ _ _ = (NatTrans.mapElements pF).op := rfl
 
 /-- The comparison functor followed by the second projection is the 1-morphism induced by the
 second projection of the pullback. -/
 theorem elementsPullback_comp_snd :
-    elementsPullback h ⋙ snd _ _ _ _ _ = (CategoryOfElements.map pG).op := rfl
+    elementsPullback h ⋙ snd _ _ _ _ _ = (NatTrans.mapElements pG).op := rfl
 
 /-- The comparison functor out of the category of elements of a pullback is faithful. -/
 instance : (elementsPullback h).Faithful where
@@ -144,18 +144,18 @@ instance : (elementsPullback h).Faithful where
       rw [hfg]
     apply Quiver.Hom.unop_inj
     ext
-    exact congrArg Quiver.Hom.op hb
+    exact hb
 
 /-- The comparison functor out of the category of elements of a pullback is full. -/
 instance : (elementsPullback h).Full where
   map_surjective {X Y} φ := by
     have ha : φ.a.unop.1 = φ.hbase.op := congrArg Quiver.Hom.op
-      (@IsHomLift.eq_of_isHomLift _ _ _ _ (CategoryOfElements.π F).leftOp
-        ((CategoryOfElements.map pF).op.obj X) ((CategoryOfElements.map pF).op.obj Y)
+      (@IsHomLift.eq_of_isHomLift _ _ _ _ (Functor.Elements.π F).leftOp
+        ((NatTrans.mapElements pF).op.obj X) ((NatTrans.mapElements pF).op.obj Y)
         φ.hbase φ.a φ.ha).symm
     have hb : φ.b.unop.1 = φ.hbase.op := congrArg Quiver.Hom.op
-      (@IsHomLift.eq_of_isHomLift _ _ _ _ (CategoryOfElements.π G).leftOp
-        ((CategoryOfElements.map pG).op.obj X) ((CategoryOfElements.map pG).op.obj Y)
+      (@IsHomLift.eq_of_isHomLift _ _ _ _ (Functor.Elements.π G).leftOp
+        ((NatTrans.mapElements pG).op.obj X) ((NatTrans.mapElements pG).op.obj Y)
         φ.hbase φ.b φ.hb).symm
     have hu : P.map φ.hbase.op Y.unop.2 = X.unop.2 := by
       refine Types.ext_of_isPullback (h.app X.unop.1) ?_ ?_
@@ -167,16 +167,16 @@ instance : (elementsPullback h).Full where
         exact φ.b.unop.2
     refine ⟨Quiver.Hom.op ⟨φ.hbase.op, hu⟩, ?_⟩
     refine Hom.ext' ?_ ?_ <;> apply Quiver.Hom.unop_inj <;> ext
-    · exact ha.symm
-    · exact hb.symm
+    · exact congrArg Quiver.Hom.unop ha.symm
+    · exact congrArg Quiver.Hom.unop hb.symm
 
 /-- The comparison functor out of the category of elements of a pullback is essentially
 surjective. -/
 instance : (elementsPullback h).EssSurj where
   mem_essImage Q := by
     obtain ⟨base, ⟨x⟩, ⟨y⟩, hx, hy, i, hi⟩ := Q
-    obtain ⟨c, s⟩ := x
-    obtain ⟨c', t⟩ := y
+    obtain @⟨c, s⟩ := x
+    obtain @⟨c', t⟩ := y
     obtain ⟨U⟩ := c
     obtain ⟨U'⟩ := c'
     change U = base at hx
@@ -184,18 +184,18 @@ instance : (elementsPullback h).EssSurj where
     change U' = U at hy
     subst hy
     have hval : i.hom.unop.1 = 𝟙 (op U') := congrArg Quiver.Hom.op
-      (@IsHomLift.eq_of_isHomLift _ _ _ _ (CategoryOfElements.π H).leftOp
-        ((CategoryOfElements.map α).op.obj (op ⟨op U', s⟩))
-        ((CategoryOfElements.map β).op.obj (op ⟨op U', t⟩)) (𝟙 U') i.hom hi).symm
+      (@IsHomLift.eq_of_isHomLift _ _ _ _ (Functor.Elements.π H).leftOp
+        ((NatTrans.mapElements α).op.obj (op (Functor.elementsMk F (op U') s)))
+        ((NatTrans.mapElements β).op.obj (op (Functor.elementsMk G (op U') t))) (𝟙 U') i.hom hi).symm
     have hst : α.app (op U') s = β.app (op U') t := by
       have h₂ : H.map i.hom.unop.1 (β.app (op U') t) = α.app (op U') s := i.hom.unop.2
       rw [hval] at h₂
-      exact h₂.symm.trans (FunctorToTypes.map_id_apply H _)
+      exact h₂.symm.trans (Functor.map_id_apply H _ _)
     obtain ⟨z, rfl, rfl⟩ := Types.exists_of_isPullback (h.app (op U')) s t hst
-    refine ⟨op ⟨op U', z⟩, ⟨isoMkVertical (U := U') (Iso.refl _) (Iso.refl _)
+    refine ⟨op (Functor.elementsMk P (op U') z), ⟨isoMkVertical (U := U') (Iso.refl _) (Iso.refl _)
       (IsHomLift.id rfl) (IsHomLift.id rfl) ?_⟩⟩
     apply Quiver.Hom.unop_inj
-    apply CategoryOfElements.ext
+    apply Functor.Elements.hom_ext
     change i.hom.unop.1 ≫ 𝟙 (op U') = 𝟙 (op U') ≫ 𝟙 (op U')
     rw [hval]
 
@@ -212,8 +212,8 @@ variable (F G) in
 /-- The 2-fibre product `𝒮_F ×_C 𝒮_G` over `C` of the categories of elements of two presheaves of
 sets, taken along their two structure functors and the identity of `C`. -/
 abbrev ElementsProd : Type _ :=
-  TwoFibreProductOver (CategoryOfElements.π F).leftOp (CategoryOfElements.π G).leftOp (𝟭 C)
-    (CategoryOfElements.π F).leftOp (CategoryOfElements.π G).leftOp
+  TwoFibreProductOver (Functor.Elements.π F).leftOp (Functor.Elements.π G).leftOp (𝟭 C)
+    (Functor.Elements.π F).leftOp (Functor.Elements.π G).leftOp
 
 variable {pF : P ⟶ F} {pG : P ⟶ G}
 
@@ -235,16 +235,16 @@ comparison isomorphism. -/
 def elementsProd : P.Elementsᵒᵖ ⥤ ElementsProd F G where
   obj X :=
     { base := X.unop.1.unop
-      x := (CategoryOfElements.map pF).op.obj X
-      y := (CategoryOfElements.map pG).op.obj X
+      x := (NatTrans.mapElements pF).op.obj X
+      y := (NatTrans.mapElements pG).op.obj X
       hx := rfl
       hy := rfl
       iso := Iso.refl _
       vertical := IsHomLift.id rfl }
   map {X Y} f :=
-    { hbase := (CategoryOfElements.π P).leftOp.map f
-      a := (CategoryOfElements.map pF).op.map f
-      b := (CategoryOfElements.map pG).op.map f
+    { hbase := (Functor.Elements.π P).leftOp.map f
+      a := (NatTrans.mapElements pF).op.map f
+      b := (NatTrans.mapElements pG).op.map f
       ha := IsHomLift.of_fac' _ _ _ rfl rfl (by simp)
       hb := IsHomLift.of_fac' _ _ _ rfl rfl (by simp)
       w := (Category.comp_id _).trans (Category.id_comp _).symm }
@@ -255,17 +255,17 @@ def elementsProd : P.Elementsᵒᵖ ⥤ ElementsProd F G where
 
 /-- The comparison functor is strictly a 1-morphism of categories over `C`. -/
 theorem elementsProd_comp_structureFunctor :
-    elementsProd pF pG ⋙ structureFunctor _ _ _ _ _ = (CategoryOfElements.π P).leftOp := rfl
+    elementsProd pF pG ⋙ structureFunctor _ _ _ _ _ = (Functor.Elements.π P).leftOp := rfl
 
 /-- The comparison functor followed by the first projection is the 1-morphism induced by the
 first projection of the product. -/
 theorem elementsProd_comp_fst :
-    elementsProd pF pG ⋙ fst _ _ _ _ _ = (CategoryOfElements.map pF).op := rfl
+    elementsProd pF pG ⋙ fst _ _ _ _ _ = (NatTrans.mapElements pF).op := rfl
 
 /-- The comparison functor followed by the second projection is the 1-morphism induced by the
 second projection of the product. -/
 theorem elementsProd_comp_snd :
-    elementsProd pF pG ⋙ snd _ _ _ _ _ = (CategoryOfElements.map pG).op := rfl
+    elementsProd pF pG ⋙ snd _ _ _ _ _ = (NatTrans.mapElements pG).op := rfl
 
 /-- The comparison functor out of the category of elements of a product is faithful. -/
 instance : (elementsProd pF pG).Faithful where
@@ -274,7 +274,7 @@ instance : (elementsProd pF pG).Faithful where
       rw [hfg]
     apply Quiver.Hom.unop_inj
     ext
-    exact congrArg Quiver.Hom.op hb
+    exact hb
 
 variable (h : IsLimit (BinaryFan.mk pF pG))
 include h
@@ -283,12 +283,12 @@ include h
 theorem full_elementsProd : (elementsProd pF pG).Full where
   map_surjective {X Y} φ := by
     have ha : φ.a.unop.1 = φ.hbase.op := congrArg Quiver.Hom.op
-      (@IsHomLift.eq_of_isHomLift _ _ _ _ (CategoryOfElements.π F).leftOp
-        ((CategoryOfElements.map pF).op.obj X) ((CategoryOfElements.map pF).op.obj Y)
+      (@IsHomLift.eq_of_isHomLift _ _ _ _ (Functor.Elements.π F).leftOp
+        ((NatTrans.mapElements pF).op.obj X) ((NatTrans.mapElements pF).op.obj Y)
         φ.hbase φ.a φ.ha).symm
     have hb : φ.b.unop.1 = φ.hbase.op := congrArg Quiver.Hom.op
-      (@IsHomLift.eq_of_isHomLift _ _ _ _ (CategoryOfElements.π G).leftOp
-        ((CategoryOfElements.map pG).op.obj X) ((CategoryOfElements.map pG).op.obj Y)
+      (@IsHomLift.eq_of_isHomLift _ _ _ _ (Functor.Elements.π G).leftOp
+        ((NatTrans.mapElements pG).op.obj X) ((NatTrans.mapElements pG).op.obj Y)
         φ.hbase φ.b φ.hb).symm
     have hu : P.map φ.hbase.op Y.unop.2 = X.unop.2 := by
       refine Types.ext_of_isPullback (isPullback_app_of_isLimit_binaryFan h X.unop.1) ?_ ?_
@@ -300,16 +300,16 @@ theorem full_elementsProd : (elementsProd pF pG).Full where
         exact φ.b.unop.2
     refine ⟨Quiver.Hom.op ⟨φ.hbase.op, hu⟩, ?_⟩
     refine Hom.ext' ?_ ?_ <;> apply Quiver.Hom.unop_inj <;> ext
-    · exact ha.symm
-    · exact hb.symm
+    · exact congrArg Quiver.Hom.unop ha.symm
+    · exact congrArg Quiver.Hom.unop hb.symm
 
 /-- The comparison functor out of the category of elements of a product is essentially
 surjective. -/
 theorem essSurj_elementsProd : (elementsProd pF pG).EssSurj where
   mem_essImage Q := by
     obtain ⟨base, ⟨x⟩, ⟨y⟩, hx, hy, i, hi⟩ := Q
-    obtain ⟨c, s⟩ := x
-    obtain ⟨c', t⟩ := y
+    obtain @⟨c, s⟩ := x
+    obtain @⟨c', t⟩ := y
     obtain ⟨U⟩ := c
     obtain ⟨U'⟩ := c'
     change U = base at hx
@@ -320,7 +320,7 @@ theorem essSurj_elementsProd : (elementsProd pF pG).EssSurj where
       @IsHomLift.eq_of_isHomLift _ _ _ _ (𝟭 C) U' U' (𝟙 U') i.hom hi
     obtain ⟨z, rfl, rfl⟩ :=
       Types.exists_of_isPullback (isPullback_app_of_isLimit_binaryFan h (op U')) s t rfl
-    refine ⟨op ⟨op U', z⟩, ⟨isoMkVertical (U := U') (Iso.refl _) (Iso.refl _)
+    refine ⟨op (Functor.elementsMk P (op U') z), ⟨isoMkVertical (U := U') (Iso.refl _) (Iso.refl _)
       (IsHomLift.id rfl) (IsHomLift.id rfl) ?_⟩⟩
     show 𝟙 U' ≫ i.hom = 𝟙 U' ≫ 𝟙 U'
     rw [← hval]
