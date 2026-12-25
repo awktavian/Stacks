@@ -137,7 +137,7 @@ public theorem dpow_add_eq_zero {x y : D} (hx : x ∈ positiveEvenPart Dᵢ)
   rw [δ.dpow_add hx hy]
   refine Finset.sum_eq_zero ?_
   intro ij hij
-  have hsum : ij.1 + ij.2 = n := Finset.mem_antidiagonal.mp hij
+  have hsum : ij.1 + ij.2 = n := Finset.HasAntidiagonal.mem_antidiagonal.mp hij
   rcases Nat.lt_or_ge 1 ij.1 with h1 | h1
   · rw [hxz ij.1 h1, zero_mul]
   rcases Nat.lt_or_ge 1 ij.2 with h2 | h2

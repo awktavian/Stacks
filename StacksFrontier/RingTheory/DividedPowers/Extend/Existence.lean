@@ -224,15 +224,15 @@ private lemma flatTerm_add {R S : Type*} [CommRing R] [CommRing S]
   simp_rw [flatTerm_coeff]
   calc
     (b + c) ^ n * f (γ.dpow n x) =
-        ((Finset.antidiagonal n).sum fun k ↦
+        ((Finset.HasAntidiagonal.antidiagonal n).sum fun k ↦
           Nat.choose n k.1 • (b ^ k.1 * c ^ k.2)) * f (γ.dpow n x) := by
       rw [(Commute.all b c).add_pow' n]
-    _ = (Finset.antidiagonal n).sum (fun k ↦
+    _ = (Finset.HasAntidiagonal.antidiagonal n).sum (fun k ↦
         (b ^ k.1 * f (γ.dpow k.1 x)) * (c ^ k.2 * f (γ.dpow k.2 x))) := by
       rw [Finset.sum_mul]
       apply Finset.sum_congr rfl
       intro k hk
-      have hk' : k.1 + k.2 = n := Finset.mem_antidiagonal.mp hk
+      have hk' : k.1 + k.2 = n := Finset.HasAntidiagonal.mem_antidiagonal.mp hk
       rw [← hk', nsmul_eq_mul]
       linear_combination (b ^ k.1 * c ^ k.2) * (map_dpow_mul_dpow γ f hx k.1 k.2).symm
 
@@ -241,7 +241,7 @@ private lemma principalDpow_add {R S : Type*} [CommRing R] [CommRing S]
     {x : R} (hI : I = Ideal.span {x}) (hx : x ∈ I)
     {n : ℕ} {y z : S} (hy : y ∈ I.map f) (hz : z ∈ I.map f) :
     principalDpow γ f hI n (y + z) =
-      (Finset.antidiagonal n).sum fun k ↦
+      (Finset.HasAntidiagonal.antidiagonal n).sum fun k ↦
         principalDpow γ f hI k.1 y * principalDpow γ f hI k.2 z := by
   obtain ⟨b, rfl⟩ := exists_mul_generator_of_mem_map f hI hy
   obtain ⟨c, rfl⟩ := exists_mul_generator_of_mem_map f hI hz
@@ -600,7 +600,7 @@ private lemma flatExp_coeff_mem {R S : Type*} [CommRing R] [CommRing S]
       rw [flatExp_add, PowerSeries.coeff_mul]
       apply (I.map f).sum_mem
       intro k hk
-      have hk' : k.1 + k.2 = n := Finset.mem_antidiagonal.mp hk
+      have hk' : k.1 + k.2 = n := Finset.HasAntidiagonal.mem_antidiagonal.mp hk
       by_cases h₁ : k.1 = 0
       · have h₂ : k.2 ≠ 0 := by omega
         exact (I.map f).mul_mem_left _ (hq h₂)
@@ -632,7 +632,7 @@ private lemma flatDpow_add {R S : Type*} [CommRing R] [CommRing S]
     {I : Ideal R} (γ : _root_.DividedPowers I) (f : R →+* S) (hf : f.Flat)
     {n : ℕ} {y z : S} (hy : y ∈ I.map f) (hz : z ∈ I.map f) :
     flatDpow γ f hf n (y + z) =
-      (Finset.antidiagonal n).sum fun k ↦
+      (Finset.HasAntidiagonal.antidiagonal n).sum fun k ↦
         flatDpow γ f hf k.1 y * flatDpow γ f hf k.2 z := by
   let p := flatChoice f y hy
   let q := flatChoice f z hz

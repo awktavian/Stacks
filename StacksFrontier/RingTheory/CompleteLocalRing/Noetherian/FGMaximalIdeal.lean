@@ -141,14 +141,14 @@ private theorem homogeneousComponent_mul_of_isHomogeneous {K : Type*} [CommRing 
   classical
   ext γ
   rw [MvPolynomial.coeff_homogeneousComponent, apply_ite ((fun q => AddMonoidAlgebra.coeff q γ)),
-    MvPolynomial.coeff_zero, MvPolynomial.coeff_mul]
-  have hterm : ∀ x ∈ Finset.antidiagonal γ,
+    MvPolynomial.coeff_zero, Finsupp.zero_apply, MvPolynomial.coeff_mul]
+  have hterm : ∀ x ∈ Finset.HasAntidiagonal.antidiagonal γ,
       (if γ.degree = n then p.coeff x.1 * g.coeff x.2 else 0)
         = if D ≤ n then (MvPolynomial.homogeneousComponent (n - D) p).coeff x.1
           * g.coeff x.2 else 0 := by
     rintro ⟨α, β⟩ hx
     have hadd := map_add Finsupp.degree α β
-    rw [Finset.mem_antidiagonal.mp hx] at hadd
+    rw [Finset.HasAntidiagonal.mem_antidiagonal.mp hx] at hadd
     by_cases hβ : β.degree = D
     · rw [MvPolynomial.coeff_homogeneousComponent]
       by_cases hD : D ≤ n

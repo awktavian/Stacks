@@ -557,7 +557,7 @@ public noncomputable def setIndexedDividedPowerPolynomialDividedPowers
         setIndexedDividedPowerPolynomialDpow_eq_of_lift A W n
           ((dividedPowerPolynomialIdeal A.ideal W).add_mem hx hy) (xG + yG) hsumG
           ((dividedPowerPolynomialIdeal A.ideal G).add_mem hxGI hyGI)
-      _ = (Finset.antidiagonal n).sum fun k =>
+      _ = (Finset.HasAntidiagonal.antidiagonal n).sum fun k =>
           (finiteStageInclusion A G
             ((dividedPowerPolynomialDividedPowers A G).dpow k.1 xG)) *
           (finiteStageInclusion A G
@@ -565,7 +565,7 @@ public noncomputable def setIndexedDividedPowerPolynomialDividedPowers
           rw [(dividedPowerPolynomialDividedPowers A G).dpow_add hxGI hyGI,
             map_sum]
           simp only [map_mul]
-      _ = (Finset.antidiagonal n).sum fun k =>
+      _ = (Finset.HasAntidiagonal.antidiagonal n).sum fun k =>
           setIndexedDividedPowerPolynomialDpow A W k.1 x *
             setIndexedDividedPowerPolynomialDpow A W k.2 y := by
           exact Finset.sum_congr rfl fun k _ => by rw [← hpowx k.1, ← hpowy k.2]

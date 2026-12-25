@@ -412,7 +412,7 @@ private theorem gradedComponent_mul
     {R : Type u} {A : Type v} [CommRing R] [Ring A] [Algebra R A]
     (𝒜 : ℕ → Submodule R A) [GradedAlgebra 𝒜] (x y : A) (n : ℕ) :
     gradedComponent 𝒜 (x * y) n =
-      ∑ ij ∈ Finset.antidiagonal n,
+      ∑ ij ∈ Finset.HasAntidiagonal.antidiagonal n,
         gradedComponent 𝒜 x ij.1 * gradedComponent 𝒜 y ij.2 := by
   classical
   show ((DirectSum.decompose 𝒜 (x * y) n : 𝒜 n) : A) = _

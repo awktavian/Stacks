@@ -676,10 +676,10 @@ public theorem isZero_Tor_one_coker_localizationMap_of_beauvilleLaszlo_shortExac
         change φ (f * (r : R)) = φ 0
         rw [map_mul, hrφ, hs', map_zero]
       exact congrArg Subtype.val (hpow.1 he)
-    exact ⟨ULift.up (r : R), congrArg ULift.up hfr, ULift.ext _ _ hrφ⟩
+    exact ⟨ULift.up (r : R), congrArg ULift.up hfr, ULift.ext hrφ⟩
   · intro x
     obtain ⟨n, hn⟩ := exists_pow_smul_eq_zero_coker_localizationMap f x.down
-    exact ⟨n, ULift.ext _ _ hn⟩
+    exact ⟨n, ULift.ext hn⟩
 
 end
 

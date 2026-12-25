@@ -63,7 +63,7 @@ theorem esymm_one_eq_sum (s : Multiset R) : s.esymm 1 = s.sum := by
 /-- The elementary symmetric functions of a union of multisets are the convolution of those of
 the two multisets. -/
 theorem esymm_add (s t : Multiset R) (k : ℕ) :
-    (s + t).esymm k = ∑ p ∈ Finset.antidiagonal k, s.esymm p.1 * t.esymm p.2 := by
+    (s + t).esymm k = ∑ p ∈ Finset.HasAntidiagonal.antidiagonal k, s.esymm p.1 * t.esymm p.2 := by
   induction s using Multiset.induction generalizing k with
   | empty =>
     cases k with

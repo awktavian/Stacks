@@ -41,7 +41,7 @@ theorem sum_range_coeff_mul_of_coeff_eq_zero (f g : R⟦X⟧) {a b : ℕ}
     simp only [Finset.mem_sigma, Finset.mem_range]
     omega
   · rintro ⟨n, i, j⟩ h₁ - ⟨n', i', j'⟩ h₁' - he
-    simp only [Finset.mem_sigma, Finset.mem_range, Finset.mem_antidiagonal, Sigma.mk.injEq,
+    simp only [Finset.mem_sigma, Finset.mem_range, Finset.HasAntidiagonal.mem_antidiagonal, Sigma.mk.injEq,
       heq_eq_eq] at h₁ h₁' he
     obtain ⟨rfl, rfl⟩ := he
     obtain rfl : n = n' := by omega

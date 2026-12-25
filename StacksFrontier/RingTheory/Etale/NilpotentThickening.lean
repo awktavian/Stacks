@@ -124,10 +124,7 @@ theorem isBaseChange_ker_of_isBaseChange
   have hspan : ∀ (m : M) (j : RingHom.ker (algebraMap B' B)), Φ j = m →
       j ∈ Submodule.span B' (Set.range f) := by
     intro m
-    refine hres.inductionOn m _ ?_ ?_ ?_ ?_
-    · intro j hj
-      rw [show j = 0 from Φ.injective (hj.trans (map_zero Φ).symm)]
-      exact zero_mem _
+    refine hres.inductionOn m ?_ ?_ ?_
     · intro n j hj
       rw [show j = f (ρ n) from Φ.injective (hj.trans (hcomp n).symm)]
       exact Submodule.subset_span ⟨_, rfl⟩

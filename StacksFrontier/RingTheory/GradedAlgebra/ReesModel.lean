@@ -205,7 +205,7 @@ lemma pcomp_mul_spike_coeff (i j e : ℕ) (x y : R × Polynomial R') :
     · rw [pcomp_snd_coeff, pcomp_snd_coeff]; simp
     · intro b hb hbne
       rcases b with ⟨a, c⟩
-      rw [Finset.mem_antidiagonal] at hb
+      rw [Finset.HasAntidiagonal.mem_antidiagonal] at hb
       rw [pcomp_snd_coeff, pcomp_snd_coeff]
       by_cases ha : a = i
       · have hc : c ≠ j := by intro hcj; subst ha; subst hcj; exact hbne rfl
@@ -216,7 +216,7 @@ lemma pcomp_mul_spike_coeff (i j e : ℕ) (x y : R × Polynomial R') :
     apply Finset.sum_eq_zero
     intro b hb
     rcases b with ⟨a, c⟩
-    rw [Finset.mem_antidiagonal] at hb
+    rw [Finset.HasAntidiagonal.mem_antidiagonal] at hb
     rw [pcomp_snd_coeff, pcomp_snd_coeff]
     by_cases ha : a = i
     · have hc : c ≠ j := by intro hcj; subst ha; subst hcj; omega

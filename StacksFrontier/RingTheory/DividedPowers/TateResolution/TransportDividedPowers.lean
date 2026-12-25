@@ -257,7 +257,7 @@ public noncomputable def dividedPowerStructureOfPositiveEvenPartEqBot
       rw [hzero]
       refine (Finset.sum_eq_zero ?_).symm
       intro ij hij
-      rw [Finset.mem_antidiagonal] at hij
+      rw [Finset.HasAntidiagonal.mem_antidiagonal] at hij
       rcases Nat.eq_zero_or_pos ij.1 with h1 | h1
       · have h2 : ij.2 ≠ 0 := by omega
         simp [h2]

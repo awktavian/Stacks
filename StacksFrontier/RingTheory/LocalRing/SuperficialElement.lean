@@ -163,7 +163,7 @@ private def fib : Ideal (Rees A) where
     change ((g * f : Rees A) : A[X]).coeff n ∈ _
     rw [MulMemClass.coe_mul, coeff_mul]
     refine Ideal.sum_mem _ fun p hp => ?_
-    rw [Finset.mem_antidiagonal] at hp
+    rw [Finset.HasAntidiagonal.mem_antidiagonal] at hp
     have h := Ideal.mul_mem_mul (coeff_mem g p.1) (hf p.2)
     rwa [← pow_add, show p.1 + (p.2 + 1) = n + 1 by omega] at h
 
@@ -233,7 +233,7 @@ private theorem exists_mem_pow_of_mono_mem_sat :
   refine Ideal.sum_mem _ fun g hg => ?_
   rw [smul_eq_mul, MulMemClass.coe_mul, coeff_mul]
   refine Ideal.sum_mem _ fun p hp => ?_
-  rw [Finset.mem_antidiagonal] at hp
+  rw [Finset.HasAntidiagonal.mem_antidiagonal] at hp
   by_cases hdeg : (g : A[X]).natDegree < p.2
   · rw [coeff_eq_zero_of_natDegree_lt hdeg, mul_zero]
     exact Ideal.zero_mem _

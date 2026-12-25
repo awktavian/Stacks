@@ -455,7 +455,7 @@ theorem leadingMem_monomial_mul (R : Type*) [CommRing R] [IsLocalRing R] {t : �
     ring
   · have hzero : MvPolynomial.homogeneousComponent n (MvPolynomial.monomial β b * f) = 0 := by
       ext γ
-      rw [MvPolynomial.coeff_homogeneousComponent, MvPolynomial.coeff_zero]
+      rw [MvPolynomial.coeff_homogeneousComponent, MvPolynomial.coeff_zero, Finsupp.zero_apply]
       split_ifs with hdeg
       · rw [MvPolynomial.coeff_monomial_mul']
         split_ifs with hβγ

@@ -528,7 +528,7 @@ def coeffIdeal (I 𝔪 J : Ideal A) (s : ℕ) : Ideal (reesAlgebra I) where
   smul_mem' c f hf n := by
     rw [smul_eq_mul, MulMemClass.coe_mul, coeff_mul]
     refine Ideal.sum_mem _ fun x hx ↦ ?_
-    rw [Finset.mem_antidiagonal] at hx
+    rw [Finset.HasAntidiagonal.mem_antidiagonal] at hx
     have hc : (c : A[X]).coeff x.1 ∈ I ^ x.1 := (mem_reesAlgebra_iff I _).mp c.2 x.1
     have hle : I ^ x.1 * (𝔪 * I ^ x.2 ⊔ J * I ^ (x.2 - s)) ≤ 𝔪 * I ^ n ⊔ J * I ^ (n - s) := by
       rw [Ideal.mul_sup]

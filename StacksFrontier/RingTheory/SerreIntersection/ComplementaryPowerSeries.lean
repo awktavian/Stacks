@@ -67,14 +67,14 @@ theorem splitCoeff_rename_inl_mul (r : MvPowerSeries σ K) (g : MvPowerSeries (�
   rw [coeff_splitCoeff, coeff_mul, coeff_mul]
   let i : (σ →₀ ℕ) × (σ →₀ ℕ) → ((σ ⊕ τ) →₀ ℕ) × ((σ ⊕ τ) →₀ ℕ) :=
     fun p => (Finsupp.sumElim p.1 0, Finsupp.sumElim p.2 b)
-  have hi : Set.InjOn i (Finset.antidiagonal a : Set _) := by
+  have hi : Set.InjOn i (Finset.HasAntidiagonal.antidiagonal a : Set _) := by
     intro p _ q _ h
     simp only [i, Prod.mk.injEq, Finsupp.ext_iff, Sum.forall] at h
     exact Prod.ext (Finsupp.ext h.1.1) (Finsupp.ext h.2.1)
-  have himage : (Finset.antidiagonal a).image i ⊆ Finset.antidiagonal (Finsupp.sumElim a b) := by
+  have himage : (Finset.HasAntidiagonal.antidiagonal a).image i ⊆ Finset.HasAntidiagonal.antidiagonal (Finsupp.sumElim a b) := by
     intro q hq
     obtain ⟨p, hp, rfl⟩ := Finset.mem_image.mp hq
-    rw [Finset.mem_antidiagonal] at hp ⊢
+    rw [Finset.HasAntidiagonal.mem_antidiagonal] at hp ⊢
     ext (x | y)
     · simp [i, ← hp]
     · simp [i]
@@ -87,10 +87,10 @@ theorem splitCoeff_rename_inl_mul (r : MvPowerSeries σ K) (g : MvPowerSeries (�
     rw [coeff_rename_eq_zero, zero_mul]
     rintro ⟨c, hc⟩
     apply hqi
-    rw [Finset.mem_antidiagonal] at hq
+    rw [Finset.HasAntidiagonal.mem_antidiagonal] at hq
     refine Finset.mem_image.mpr ⟨(c, Finsupp.comapDomain Sum.inl q.2 Sum.inl_injective.injOn),
       ?_, ?_⟩
-    · rw [Finset.mem_antidiagonal]
+    · rw [Finset.HasAntidiagonal.mem_antidiagonal]
       ext x
       have := congrArg (fun f => f (Sum.inl x)) hq
       simp only [Finsupp.add_apply, Finsupp.sumElim_inl] at this

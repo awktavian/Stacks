@@ -250,17 +250,17 @@ composition axiom is needed: with the source's printed coefficient `1` the ident
 public theorem monomialDividedPower_add {i : ℕ} (hi : i ≠ 0) (n : ℕ) {x y : A}
     (h : Commute x y) :
     monomialDividedPower n i (x + y) =
-      ∑ p ∈ Finset.antidiagonal n,
+      ∑ p ∈ Finset.HasAntidiagonal.antidiagonal n,
         monomialDividedPower p.1 i x * monomialDividedPower p.2 i y := by
   classical
   have hmono : ∀ f : ℕ × ℕ → A,
-      monomial (A := A) (n * i) (∑ p ∈ Finset.antidiagonal n, f p) =
-        ∑ p ∈ Finset.antidiagonal n, monomial (n * i) (f p) := fun f =>
+      monomial (A := A) (n * i) (∑ p ∈ Finset.HasAntidiagonal.antidiagonal n, f p) =
+        ∑ p ∈ Finset.HasAntidiagonal.antidiagonal n, monomial (n * i) (f p) := fun f =>
     map_sum (show A →+ EvenVariableAlgebra A from
       { toFun := monomial (n * i), map_zero' := monomial_zero _,
-        map_add' := monomial_add _ }) f (Finset.antidiagonal n)
+        map_add' := monomial_add _ }) f (Finset.HasAntidiagonal.antidiagonal n)
   have hL : monomialDividedPower n i (x + y) =
-      ∑ p ∈ Finset.antidiagonal n,
+      ∑ p ∈ Finset.HasAntidiagonal.antidiagonal n,
         monomial (n * i)
           ((dividedPowerMonomialCoefficient n i * Nat.choose n p.1) • (x ^ p.1 * y ^ p.2)) := by
     unfold monomialDividedPower
@@ -268,7 +268,7 @@ public theorem monomialDividedPower_add {i : ℕ} (hi : i ≠ 0) (n : ℕ) {x y 
     exact Finset.sum_congr rfl fun p _ => by rw [smul_smul]
   rw [hL]
   refine Finset.sum_congr rfl fun ⟨a, b⟩ hp => ?_
-  obtain rfl : a + b = n := Finset.mem_antidiagonal.mp hp
+  obtain rfl : a + b = n := Finset.HasAntidiagonal.mem_antidiagonal.mp hp
   rw [monomialDividedPower_mul]
   congr 1
   rw [dividedPowerMonomialCoefficient_binomial hi]

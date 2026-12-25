@@ -434,7 +434,7 @@ theorem coeff_eq_zero_of_mem_sqIdeal {k : Type*} [Field k] {f : MvPolynomial ℕ
     rw [smul_eq_mul, MvPolynomial.coeff_mul]
     refine Finset.sum_eq_zero fun ⟨u, v⟩ huv => ?_
     rw [hx v fun i => le_trans ?_ (hd i), mul_zero]
-    rw [← Finset.mem_antidiagonal.mp huv]
+    rw [← Finset.HasAntidiagonal.mem_antidiagonal.mp huv]
     simp
 
 /-- A polynomial whose squarefree-monomial coefficients all vanish lies in `sqIdeal k`. -/

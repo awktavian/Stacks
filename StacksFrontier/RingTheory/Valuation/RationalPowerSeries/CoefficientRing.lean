@@ -149,15 +149,15 @@ theorem supportBelow_mul {k : Type*} [Field k]
     rintro q ⟨hqle, hqcoeff⟩
     rw [HahnSeries.coeff_mul] at hqcoeff
     by_contra hnot
-    let s := Finset.antidiagonal f.isPWO_support g.isPWO_support q
+    let s := Finset.HasAntidiagonal.antidiagonal f.isPWO_support g.isPWO_support q
     have hterm : ∀ a ∈ s, f.coeff a.1 * g.coeff a.2 = 0 := by
       intro a ha
       by_contra hne
       apply hnot
       apply Finset.mem_image.mpr
-      refine ⟨a, ?_, (Finset.mem_antidiagonal.mp ha).2.2⟩
+      refine ⟨a, ?_, (Finset.HasAntidiagonal.mem_antidiagonal.mp ha).2.2⟩
       apply Finset.mem_product.mpr
-      have hsum := (Finset.mem_antidiagonal.mp ha).2.2
+      have hsum := (Finset.HasAntidiagonal.mem_antidiagonal.mp ha).2.2
       exact ⟨hf.mem_toFinset.mpr ⟨(le_self_add.trans_eq hsum).trans hqle,
           fun hz => hne (mul_eq_zero.mpr (Or.inl hz))⟩,
         hg.mem_toFinset.mpr ⟨(le_add_self.trans_eq hsum).trans hqle,
@@ -337,7 +337,7 @@ theorem single_mul_shiftDown_eq {k : Type*} [Field k]
       by_contra hne
       rw [HahnSeries.coeff_mul] at hne
       obtain ⟨p, hp, hterm⟩ := Finset.exists_ne_zero_of_sum_ne_zero hne
-      have hp0 := Finset.mem_antidiagonal.mp hp
+      have hp0 := Finset.HasAntidiagonal.mem_antidiagonal.mp hp
       rcases p with ⟨i, j⟩
       have hia : i = a := by
         simpa [HahnSeries.mem_support, HahnSeries.coeff_single] using hp0.1

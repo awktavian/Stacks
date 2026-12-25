@@ -36,7 +36,7 @@ theorem IsHomogeneous.coeff_mul_of_degree_eq {n : ℕ} {q : MvPolynomial σ R}
   rw [coeff_mul]
   refine Finset.sum_eq_single (0, d) ?_ ?_
   · rintro ⟨a, b⟩ hab hne
-    rw [Finset.mem_antidiagonal] at hab
+    rw [Finset.HasAntidiagonal.mem_antidiagonal] at hab
     rcases eq_or_ne b.degree n with hb | hb
     · exact absurd (Prod.ext (by
         have : a.degree + b.degree = d.degree := by rw [← map_add, hab]
@@ -46,7 +46,7 @@ theorem IsHomogeneous.coeff_mul_of_degree_eq {n : ℕ} {q : MvPolynomial σ R}
           omega
         rw [← hab, (Finsupp.degree_eq_zero_iff a).mp this, zero_add])) hne
     · rw [hq.coeff_eq_zero hb, mul_zero]
-  · exact fun h => absurd (Finset.mem_antidiagonal.mpr (zero_add d)) h
+  · exact fun h => absurd (Finset.HasAntidiagonal.mem_antidiagonal.mpr (zero_add d)) h
 
 end MvPolynomial
 

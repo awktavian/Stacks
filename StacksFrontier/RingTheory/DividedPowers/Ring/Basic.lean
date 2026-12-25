@@ -204,7 +204,7 @@ public noncomputable def sectionsDividedPowers {J : Type u} [Category.{u} J]
     change (F.obj j).dividedPowers.dpow n (x.1 j + y.1 j) = _
     rw [(F.obj j).dividedPowers.dpow_add (hx j) (hy j)]
     change _ = (sectionsEval F j)
-      (∑ k ∈ Finset.antidiagonal n, sectionsDpow F k.1 x * sectionsDpow F k.2 y)
+      (∑ k ∈ Finset.HasAntidiagonal.antidiagonal n, sectionsDpow F k.1 x * sectionsDpow F k.2 y)
     rw [map_sum]
     apply Finset.sum_congr rfl
     intro k hk

@@ -76,10 +76,10 @@ private noncomputable def reindexRingEquiv {σ τ : Type*} (R : Type*) [CommRing
       (i := fun p => (Finsupp.equivCongrLeft e p.fst, Finsupp.equivCongrLeft e p.snd))
       (j := fun p => ((Finsupp.equivCongrLeft e).symm p.fst, (Finsupp.equivCongrLeft e).symm p.snd))
     · intro p hp
-      rw [Finset.mem_antidiagonal] at hp ⊢
+      rw [Finset.HasAntidiagonal.mem_antidiagonal] at hp ⊢
       rw [← equivCongrLeft_add, hp, Equiv.apply_symm_apply]
     · intro p hp
-      rw [Finset.mem_antidiagonal] at hp ⊢
+      rw [Finset.HasAntidiagonal.mem_antidiagonal] at hp ⊢
       rw [← hp, Finsupp.equivCongrLeft_symm, equivCongrLeft_add]
     · intro p hp
       exact Prod.ext (Equiv.symm_apply_apply _ _) (Equiv.symm_apply_apply _ _)
@@ -131,7 +131,7 @@ private noncomputable def optionVarSplitEquiv {σ : Type*} (R : Type*) [CommRing
     rw [PowerSeries.coeff_mul, map_sum]
     conv_rhs => rw [Finset.sum_congr rfl fun x _ => MvPowerSeries.coeff_mul d _ _]
     simp only [PowerSeries.coeff_mk, MvPowerSeries.coeff_apply]
-    rw [Finset.sum_sigma' (Finset.antidiagonal k) (fun _ => Finset.antidiagonal d)]
+    rw [Finset.sum_sigma' (Finset.HasAntidiagonal.antidiagonal k) (fun _ => Finset.HasAntidiagonal.antidiagonal d)]
     apply Finset.sum_nbij'
       (i := fun p => (⟨((Finsupp.optionEquiv p.fst).fst, (Finsupp.optionEquiv p.snd).fst),
                        ((Finsupp.optionEquiv p.fst).snd, (Finsupp.optionEquiv p.snd).snd)⟩ :
@@ -139,8 +139,8 @@ private noncomputable def optionVarSplitEquiv {σ : Type*} (R : Type*) [CommRing
       (j := fun x => (Finsupp.optionEquiv.symm (x.fst.fst, x.snd.fst),
                       Finsupp.optionEquiv.symm (x.fst.snd, x.snd.snd)))
     · intro p hp
-      rw [Finset.mem_antidiagonal] at hp
-      rw [Finset.mem_sigma, Finset.mem_antidiagonal, Finset.mem_antidiagonal]
+      rw [Finset.HasAntidiagonal.mem_antidiagonal] at hp
+      rw [Finset.mem_sigma, Finset.HasAntidiagonal.mem_antidiagonal, Finset.HasAntidiagonal.mem_antidiagonal]
       have h2 : Finsupp.optionEquiv (p.fst + p.snd) = (k, d) := by
         rw [hp, Equiv.apply_symm_apply]
       rw [optionEquiv_add] at h2
@@ -148,8 +148,8 @@ private noncomputable def optionVarSplitEquiv {σ : Type*} (R : Type*) [CommRing
       · have := congrArg Prod.fst h2; simpa [Prod.add_def] using this
       · have := congrArg Prod.snd h2; simpa [Prod.add_def] using this
     · intro a ha
-      rw [Finset.mem_sigma, Finset.mem_antidiagonal, Finset.mem_antidiagonal] at ha
-      rw [Finset.mem_antidiagonal]; simp only
+      rw [Finset.mem_sigma, Finset.HasAntidiagonal.mem_antidiagonal, Finset.HasAntidiagonal.mem_antidiagonal] at ha
+      rw [Finset.HasAntidiagonal.mem_antidiagonal]; simp only
       rw [optionEquiv_symm_add, ha.left, ha.right]
     · intro a ha
       simp only [Prod.mk.eta, Equiv.symm_apply_apply]

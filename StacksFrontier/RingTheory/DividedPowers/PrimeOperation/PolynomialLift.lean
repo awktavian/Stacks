@@ -289,7 +289,7 @@ private lemma map_dpow_prime_add {A B : Type*} [CommRing A] [CommRing B]
   apply Finset.sum_congr rfl
   intro ij hij
   have h := Finset.mem_filter.mp hij
-  have he := Finset.mem_antidiagonal.mp h.1
+  have he := Finset.HasAntidiagonal.mem_antidiagonal.mp h.1
   rw [map_factorialInverse p hp hA hB f (by omega : ij.1 < p),
     map_factorialInverse p hp hA hB f (by omega : ij.2 < p)]
 

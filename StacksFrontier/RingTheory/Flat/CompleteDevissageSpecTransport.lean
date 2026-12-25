@@ -250,11 +250,11 @@ public noncomputable def Ideal.fiberRingEquivOfRingEquiv {R : Type u} [CommRing 
   { toFun := F
     invFun := G
     left_inv := fun x => by
-      refine TensorProduct.induction_on x (by simp) (fun x b => ?_) (fun y z hy hz => ?_)
+      refine TensorProduct.inductionOn x (fun x b => ?_) (fun y z hy hz => ?_)
       · rw [hF, hG, RingEquiv.symm_apply_apply]
       · rw [map_add, map_add, hy, hz]
     right_inv := fun y => by
-      refine TensorProduct.induction_on y (by simp) (fun y b => ?_) (fun u v hu hv => ?_)
+      refine TensorProduct.inductionOn y (fun y b => ?_) (fun u v hu hv => ?_)
       · rw [hG, hF, RingEquiv.apply_symm_apply]
       · rw [map_add, map_add, hu, hv]
     map_mul' := map_mul F
@@ -269,7 +269,7 @@ public lemma Ideal.fiberRingEquivOfRingEquiv_tmul {R : Type u} [CommRing R]
     (x : p.ResidueField) (b : B) :
     Ideal.fiberRingEquivOfRingEquiv eR hmap p p' hp (x ⊗ₜ[R] b)
       = (Ideal.residueFieldRingEquivOfRingEquiv eR p p' hp x) ⊗ₜ[R'] b := by
-  show Ideal.residueFieldRingEquivOfRingEquiv eR p p' hp x ⊗ₜ[R'] (1 : B) *
+  change Ideal.residueFieldRingEquivOfRingEquiv eR p p' hp x ⊗ₜ[R'] (1 : B) *
       ((1 : p'.ResidueField) ⊗ₜ[R'] b) = _
   rw [Algebra.TensorProduct.tmul_mul_tmul, mul_one, one_mul]
 
@@ -322,8 +322,7 @@ public lemma TensorProduct.congrRingEquiv_smul {B : Type u} [CommRing B] {T : Ty
     [Module B M] (t : T) (x : TensorProduct B T M) :
     TensorProduct.congrRingEquiv Φ hΦ M (t • x)
       = Φ t • TensorProduct.congrRingEquiv Φ hΦ M x := by
-  induction x using TensorProduct.induction_on with
-  | zero => simp
+  induction x using TensorProduct.inductionOn with
   | tmul t₀ m =>
       rw [TensorProduct.smul_tmul', smul_eq_mul, TensorProduct.congrRingEquiv_tmul,
         TensorProduct.congrRingEquiv_tmul, map_mul, TensorProduct.smul_tmul', smul_eq_mul]
@@ -482,7 +481,7 @@ public theorem fiber_point_comap_eq (lp : Ideal B) (hlp : lp ∈ p.primesOver B)
     have hrhs : ((iso'.symm (iso' ⟨lp, hlp'⟩)) : Ideal B) = lp := by
       rw [iso'.symm_apply_apply]
     refine Eq.trans (Ideal.ext fun x => ?_) hrhs
-    show Φ (Algebra.TensorProduct.includeRight x) ∈ (iso' ⟨lp, hlp'⟩).asIdeal ↔ _
+    change Φ (Algebra.TensorProduct.includeRight x) ∈ (iso' ⟨lp, hlp'⟩).asIdeal ↔ _
     rw [hΦdef, Ideal.fiberRingEquivOfRingEquiv_includeRight]
     exact Iff.rfl
   have hsub : iso.symm (PrimeSpectrum.comap Φ.toRingHom (iso' ⟨lp, hlp'⟩)) = ⟨lp, hlp⟩ :=

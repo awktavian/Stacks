@@ -113,10 +113,10 @@ theorem mul (hg : WeightedDegreeLE w n g) (hh : WeightedDegreeLE w n' h) :
     WeightedDegreeLE w (n + n') (g * h) := by
   intro j hj
   rw [coeff_mul] at hj ⊢
-  have key : ∀ x ∈ Finset.antidiagonal j, g.coeff x.1 * h.coeff x.2 ≠ 0 →
+  have key : ∀ x ∈ Finset.HasAntidiagonal.antidiagonal j, g.coeff x.1 * h.coeff x.2 ≠ 0 →
       (g.coeff x.1 * h.coeff x.2).natDegree + w * j ≤ n + n' := by
     intro x hx hne
-    have hx' := Finset.mem_antidiagonal.mp hx
+    have hx' := Finset.HasAntidiagonal.mem_antidiagonal.mp hx
     have h1 := hg x.1 (left_ne_zero_of_mul hne)
     have h2 := hh x.2 (right_ne_zero_of_mul hne)
     have : w * j = w * x.1 + w * x.2 := by rw [← mul_add, hx']

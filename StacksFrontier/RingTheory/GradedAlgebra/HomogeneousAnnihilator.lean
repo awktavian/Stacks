@@ -179,21 +179,21 @@ theorem ringHom_ext_of_adjoin_degreeOne {R : Type*} [CommRing R] {f : A} (hf : f
     | mul a b _ _ iha ihb =>
         intro n
         have hmk : Away.mk 𝒜 hf n (decompose 𝒜 (a * b) (n • 1)) (decompose 𝒜 (a * b) (n • 1)).2 =
-            ∑ ij ∈ Finset.antidiagonal n,
+            ∑ ij ∈ Finset.HasAntidiagonal.antidiagonal n,
               Away.mk 𝒜 hf ij.1 (decompose 𝒜 a (ij.1 • 1)) (decompose 𝒜 a (ij.1 • 1)).2 *
                 Away.mk 𝒜 hf ij.2 (decompose 𝒜 b (ij.2 • 1)) (decompose 𝒜 b (ij.2 • 1)).2 := by
           apply val_injective
           simp only [← algebraMap_apply, map_sum, map_mul]
           simp only [algebraMap_apply, Away.val_mk, Localization.mk_mul]
           have hdec : (decompose 𝒜 (a * b) (n • 1) : A) =
-              ∑ ij ∈ Finset.antidiagonal n,
+              ∑ ij ∈ Finset.HasAntidiagonal.antidiagonal n,
                 (decompose 𝒜 a (ij.1 • 1) : A) * (decompose 𝒜 b (ij.2 • 1) : A) := by
             rw [decompose_mul, coe_mul_apply_eq_sum_antidiagonal]
             simp only [smul_eq_mul, mul_one]
             refine Finset.sum_congr rfl fun x _ => ?_
             rw [mul_one, mul_one]
           rw [hdec]
-          have hden : ∀ ij ∈ Finset.antidiagonal n,
+          have hden : ∀ ij ∈ Finset.HasAntidiagonal.antidiagonal n,
               Localization.mk ((decompose 𝒜 a (ij.1 • 1) : A) * (decompose 𝒜 b (ij.2 • 1) : A))
                 (⟨f ^ ij.1, ⟨ij.1, rfl⟩⟩ * ⟨f ^ ij.2, ⟨ij.2, rfl⟩⟩ : Submonoid.powers f) =
               Localization.mk ((decompose 𝒜 a (ij.1 • 1) : A) * (decompose 𝒜 b (ij.2 • 1) : A))
@@ -201,7 +201,7 @@ theorem ringHom_ext_of_adjoin_degreeOne {R : Type*} [CommRing R] {f : A} (hf : f
             intro ij hij
             congr 1
             apply Subtype.ext
-            simp only [Submonoid.coe_mul, ← pow_add, (Finset.mem_antidiagonal.mp hij)]
+            simp only [Submonoid.coe_mul, ← pow_add, (Finset.HasAntidiagonal.mem_antidiagonal.mp hij)]
           rw [Finset.sum_congr rfl hden, Localization.mk_sum]
         rw [hmk, map_sum, map_sum]
         refine Finset.sum_congr rfl fun ij _ => ?_

@@ -82,7 +82,7 @@ element is a sum of products `r · b` with `r ∈ (A_𝔮)^∧` and `b ∈ A[I/f
 theorem tensor_induction {P : Tensor I f Q → Prop} (h0 : P 0)
     (hmul : ∀ r b, P (algebraMap (affineBlowupBaseCompletion I f Q) (Tensor I f Q) r * inr I f Q b))
     (hadd : ∀ x y, P x → P y → P (x + y)) (x : Tensor I f Q) : P x := by
-  refine TensorProduct.induction_on (motive := P) x h0 (fun r b => ?_) hadd
+  refine TensorProduct.inductionOn (motive := P) x (fun r b => ?_) hadd
   have h := hmul r b
   have htm : algebraMap (affineBlowupBaseCompletion I f Q) (Tensor I f Q) r * inr I f Q b =
       r ⊗ₜ[A] b := by

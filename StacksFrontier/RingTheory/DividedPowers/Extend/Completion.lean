@@ -371,7 +371,7 @@ public theorem dpow_pAdic_continuous (n e : ℕ) {x y : A}
       pAdicIdeal (A := A) p ^ e • (I : Submodule A A) := by
   rw [γ.dpow_add hx (Ideal.mul_mem_left _ _ hy)]
   have hbase : γ.dpow n x =
-      (Finset.antidiagonal n).sum fun ij =>
+      (Finset.HasAntidiagonal.antidiagonal n).sum fun ij =>
         γ.dpow ij.1 x * γ.dpow ij.2 (0 : A) := by
     rw [← γ.dpow_add hx I.zero_mem, add_zero]
   rw [hbase]

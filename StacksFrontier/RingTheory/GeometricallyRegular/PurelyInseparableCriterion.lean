@@ -207,9 +207,9 @@ lemma isLocalRing_of_isIntegral_of_injective_comap
   refine congrArg PrimeSpectrum.asIdeal
     (hinj (a₁ := ⟨q, inferInstance⟩) (a₂ := ⟨m, inferInstance⟩) (PrimeSpectrum.ext ?_))
   exact (IsLocalRing.isMaximal_iff R).mp
-    (Ideal.isMaximal_comap_of_isIntegral_of_isMaximal q) |>.trans
+    (Ideal.isMaximal_under_of_isIntegral_of_isMaximal q) |>.trans
     ((IsLocalRing.isMaximal_iff R).mp
-      (Ideal.isMaximal_comap_of_isIntegral_of_isMaximal m)).symm
+      (Ideal.isMaximal_under_of_isIntegral_of_isMaximal m)).symm
 
 /-- The base change `A ⊗[k] L` of a local ring `A` along a purely inseparable field extension
 `L / k` is local. -/

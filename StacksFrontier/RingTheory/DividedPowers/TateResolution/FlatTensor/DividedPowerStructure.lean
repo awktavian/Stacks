@@ -53,7 +53,7 @@ private theorem dividedPowers_dpow_add_eq_zero_of_mul_eq_zero
   rw [δ.dpow_add ha hb]
   apply Finset.sum_eq_zero
   intro ij hij
-  have hsum := Finset.mem_antidiagonal.mp hij
+  have hsum := Finset.HasAntidiagonal.mem_antidiagonal.mp hij
   by_cases hi : ij.1 = 0
   · have hj : 1 < ij.2 := by lia
     simp [hi, δ.dpow_zero ha, hpb ij.2 hj]
@@ -533,7 +533,7 @@ private theorem dividedPowers_differential_add
         ((δ.dpow n (x + y) : evenSubalgebra 𝒜) : A) := by
   let F : ℕ → A := fun i => ((δ.dpow i x : evenSubalgebra 𝒜) : A)
   let G : ℕ → A := fun j => ((δ.dpow j y : evenSubalgebra 𝒜) : A)
-  let S : ℕ → A := fun k => ∑ ij ∈ Finset.antidiagonal k, F ij.1 * G ij.2
+  let S : ℕ → A := fun k => ∑ ij ∈ Finset.HasAntidiagonal.antidiagonal k, F ij.1 * G ij.2
   have hS (k : ℕ) : S k = ((δ.dpow k (x + y) : evenSubalgebra 𝒜) : A) := by
     dsimp only [S, F, G]
     simpa only [AddSubmonoidClass.coe_finsetSum, Subalgebra.coe_mul] using
@@ -545,19 +545,19 @@ private theorem dividedPowers_differential_add
   have hGsucc (k : ℕ) : d (G (k + 1)) = d (y : A) * G k := by
     simpa only [G, Nat.add_sub_cancel_right] using hy (k + 1) (by lia)
   have hfirst :
-      (∑ ij ∈ Finset.antidiagonal (n + 1), d (F ij.1) * G ij.2) =
+      (∑ ij ∈ Finset.HasAntidiagonal.antidiagonal (n + 1), d (F ij.1) * G ij.2) =
         d (x : A) * S n := by
     rw [Finset.Nat.sum_antidiagonal_succ]
     simp only [hF0, hone, zero_mul, zero_add, hFsucc]
     simp only [S, Finset.mul_sum, mul_assoc]
   have hsecond :
-      (∑ ij ∈ Finset.antidiagonal (n + 1), F ij.1 * d (G ij.2)) =
+      (∑ ij ∈ Finset.HasAntidiagonal.antidiagonal (n + 1), F ij.1 * d (G ij.2)) =
         d (y : A) * S n := by
     rw [Finset.Nat.sum_antidiagonal_succ']
     simp only [hG0, hone, mul_zero, zero_add, hGsucc]
     calc
-      (∑ ij ∈ Finset.antidiagonal n, F ij.1 * (d (y : A) * G ij.2)) =
-          ∑ ij ∈ Finset.antidiagonal n, d (y : A) * (F ij.1 * G ij.2) := by
+      (∑ ij ∈ Finset.HasAntidiagonal.antidiagonal n, F ij.1 * (d (y : A) * G ij.2)) =
+          ∑ ij ∈ Finset.HasAntidiagonal.antidiagonal n, d (y : A) * (F ij.1 * G ij.2) := by
             apply Finset.sum_congr rfl
             intro ij hij
             have hc := evenPart_mul_comm 𝒜
@@ -566,9 +566,9 @@ private theorem dividedPowers_differential_add
       _ = d (y : A) * S n := by simp only [S, Finset.mul_sum]
   calc
     d ((δ.dpow (n + 1) (x + y) : evenSubalgebra 𝒜) : A) = d (S (n + 1)) := by rw [hS]
-    _ = ∑ ij ∈ Finset.antidiagonal (n + 1), d (F ij.1 * G ij.2) := by
+    _ = ∑ ij ∈ Finset.HasAntidiagonal.antidiagonal (n + 1), d (F ij.1 * G ij.2) := by
       simp only [S, map_sum]
-    _ = ∑ ij ∈ Finset.antidiagonal (n + 1),
+    _ = ∑ ij ∈ Finset.HasAntidiagonal.antidiagonal (n + 1),
           (d (F ij.1) * G ij.2 + F ij.1 * d (G ij.2)) := by
       apply Finset.sum_congr rfl
       intro ij hij

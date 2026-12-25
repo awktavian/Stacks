@@ -173,7 +173,7 @@ public structure DividedPowerStructure (𝒜 : ℕ → Submodule R A) [GradedAlg
   /-- Divided powers turn sums into the convolution product. -/
   dpow_add : ∀ {n : ℕ} {x y : A}, x ∈ positiveEvenPart 𝒜 →
     y ∈ positiveEvenPart 𝒜 →
-    dpow n (x + y) = ∑ ij ∈ Finset.antidiagonal n, dpow ij.1 x * dpow ij.2 y
+    dpow n (x + y) = ∑ ij ∈ Finset.HasAntidiagonal.antidiagonal n, dpow ij.1 x * dpow ij.2 y
   /-- Iterated divided powers satisfy the standard factorial identity. -/
   dpow_dpow : ∀ {m n : ℕ} {x : A}, m ≠ 0 → n ≠ 0 → x ∈ positiveEvenPart 𝒜 →
     dpow n (dpow m x) =

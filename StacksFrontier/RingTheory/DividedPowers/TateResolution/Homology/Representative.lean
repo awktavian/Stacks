@@ -289,19 +289,19 @@ private theorem dpow_homogeneous_eq_mod_boundary
     abel
   have hformulaA := γA.dpow_add (n := n) hupos hdvpos
   have hformula : γB.dpow n y =
-      ∑ ij ∈ Finset.antidiagonal n,
+      ∑ ij ∈ Finset.HasAntidiagonal.antidiagonal n,
         γB.dpow ij.1 x * γB.dpow ij.2 (y - x) := by
     calc
       γB.dpow n y = f (γA.dpow n (u + dA v)) := by
         rw [hf_dpow hsumpos, hf_sum]
-      _ = f (∑ ij ∈ Finset.antidiagonal n,
+      _ = f (∑ ij ∈ Finset.HasAntidiagonal.antidiagonal n,
             γA.dpow ij.1 u * γA.dpow ij.2 (dA v)) := congrArg f hformulaA
       _ = _ := by
         simp only [map_sum, map_mul]
         refine Finset.sum_congr rfl ?_
         intro ij hij
         rw [hf_dpow hupos, hfu, hf_dpow hdvpos, hf_d, hfv, hdz]
-  have hterm_boundary (ij : ℕ × ℕ) (hij : ij ∈ Finset.antidiagonal n)
+  have hterm_boundary (ij : ℕ × ℕ) (hij : ij ∈ Finset.HasAntidiagonal.antidiagonal n)
       (hijpos : 0 < ij.2) :
       γB.dpow ij.1 x * γB.dpow ij.2 (y - x) ∈ LinearMap.range dB := by
     have hzcycle : dA (dA v) = 0 := IsDifferentialGradedAlgebra.d_sq_zero (𝒜 := 𝒜) (d := dA) v
@@ -316,7 +316,7 @@ private theorem dpow_homogeneous_eq_mod_boundary
     exact cycle_mul_boundary_exists_preimage ℬ dB hfirst_cycle hsecond
   have hsum_quot :
       Submodule.mkQ (LinearMap.range dB)
-        (∑ ij ∈ Finset.antidiagonal n,
+        (∑ ij ∈ Finset.HasAntidiagonal.antidiagonal n,
           γB.dpow ij.1 x * γB.dpow ij.2 (y - x)) =
       Submodule.mkQ (LinearMap.range dB) (γB.dpow n x) := by
     rw [map_sum, Finset.sum_eq_single (n, 0)]
@@ -327,13 +327,13 @@ private theorem dpow_homogeneous_eq_mod_boundary
       · rcases ij with ⟨i, j⟩
         simp only at hzero
         subst j
-        have hi : i = n := by simpa [Finset.mem_antidiagonal] using hij
+        have hi : i = n := by simpa [Finset.HasAntidiagonal.mem_antidiagonal] using hij
         subst i
         exact (hne rfl).elim
       · rw [Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero]
         exact hterm_boundary ij hij (Nat.pos_of_ne_zero hzero)
     · intro hnot
-      exact (hnot (by simp [Finset.mem_antidiagonal])).elim
+      exact (hnot (by simp [Finset.HasAntidiagonal.mem_antidiagonal])).elim
   have hquot :
       Submodule.mkQ (LinearMap.range dB) (γB.dpow n y) =
       Submodule.mkQ (LinearMap.range dB) (γB.dpow n x) := by

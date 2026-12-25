@@ -50,7 +50,7 @@ def lowDegreeVanishing (R : Type*) [CommRing R] (n t : ℕ) : Ideal (MvPowerSeri
   smul_mem' c u hu d hd := by
     rw [smul_eq_mul, MvPowerSeries.coeff_mul]
     refine Finset.sum_eq_zero fun p hp => ?_
-    have hsum : p.1 + p.2 = d := Finset.mem_antidiagonal.mp hp
+    have hsum : p.1 + p.2 = d := Finset.HasAntidiagonal.mem_antidiagonal.mp hp
     have hle : (∑ i, p.2 i) ≤ ∑ i, d i :=
       Finset.sum_le_sum fun i _ => by
         have := congrArg (fun e : Fin n →₀ ℕ => e i) hsum
@@ -86,7 +86,7 @@ theorem lowDegreeVanishing_mul_le (s t : ℕ) :
   refine Ideal.mul_le.mpr fun u hu v hv d hd => ?_
   rw [MvPowerSeries.coeff_mul]
   refine Finset.sum_eq_zero fun p hp => ?_
-  have hsum : p.1 + p.2 = d := Finset.mem_antidiagonal.mp hp
+  have hsum : p.1 + p.2 = d := Finset.HasAntidiagonal.mem_antidiagonal.mp hp
   have hadd : (∑ i, p.1 i) + (∑ i, p.2 i) = ∑ i, d i := by
     rw [← Finset.sum_add_distrib]
     exact Finset.sum_congr rfl fun i _ => by

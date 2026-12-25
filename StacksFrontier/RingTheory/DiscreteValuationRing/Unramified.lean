@@ -388,7 +388,7 @@ theorem integralClosure_finite_dedekind_and_degree_eq_sum_ramification_inertia
         rw [Ideal.liesOver_iff]
         exact (IsLocalRing.maximal_ideal_unique A).unique
           (IsLocalRing.maximalIdeal.isMaximal A)
-          (Ideal.isMaximal_comap_of_isIntegral_of_isMaximal (R := A) q)
+          (Ideal.isMaximal_under_of_isIntegral_of_isMaximal (R := A) q)
       let Q : p.primesOver B := ⟨q, hq.isPrime, hlo⟩
       refine ⟨e Q, ?_, ?_⟩
       · simp [m, Q]

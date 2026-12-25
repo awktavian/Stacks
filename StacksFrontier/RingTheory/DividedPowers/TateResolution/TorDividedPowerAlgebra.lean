@@ -886,11 +886,11 @@ public def directSumDividedPowerStructure :
           (hdpcyc ij.1 a hap ha) (hdpcyc ij.2 b hbp hb) (hterms ij)]
     rw [← directSumClass_add e a b ha hb hab, key n (a + b) habp hab,
       Finset.sum_congr rfl fun ij _ => hRHS ij,
-      ← directSumClass_sum e (Finset.antidiagonal n)
+      ← directSumClass_sum e (Finset.HasAntidiagonal.antidiagonal n)
         (fun ij : ℕ × ℕ => γB.dpow ij.1 a * γB.dpow ij.2 b) hterms
-        (by rw [← AddSubmonoidClass.coe_finsetSum (s := Finset.antidiagonal n)
+        (by rw [← AddSubmonoidClass.coe_finsetSum (s := Finset.HasAntidiagonal.antidiagonal n)
               (f := fun ij : ℕ × ℕ => (⟨γB.dpow ij.1 a * γB.dpow ij.2 b, hterms ij⟩ : cycles dB))]
-            exact (∑ ij ∈ Finset.antidiagonal n,
+            exact (∑ ij ∈ Finset.HasAntidiagonal.antidiagonal n,
               (⟨γB.dpow ij.1 a * γB.dpow ij.2 b, hterms ij⟩ : cycles dB)).property)]
     exact congrArg (directSumClass e) (Subtype.ext (γB.dpow_add hap hbp))
   · intro m n x hm hn hx

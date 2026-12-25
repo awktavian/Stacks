@@ -575,14 +575,14 @@ private theorem dividedPowers_dpow_add_grade
     (n : ℕ) :
     ((δ.dpow n (x + y) : evenSubalgebra 𝒜) : A) ∈ 𝒜 (2 * n * d) := by
   rw [δ.dpow_add hxI hyI]
-  have hsum : (∑ ij ∈ Finset.antidiagonal n,
+  have hsum : (∑ ij ∈ Finset.HasAntidiagonal.antidiagonal n,
       ((δ.dpow ij.1 x : evenSubalgebra 𝒜) : A) *
         ((δ.dpow ij.2 y : evenSubalgebra 𝒜) : A)) ∈ 𝒜 (2 * n * d) := by
     apply Submodule.sum_mem
     intro ij hij
     have hmul := SetLike.mul_mem_graded (hx ij.1) (hy ij.2)
     have hdegree : 2 * ij.1 * d + 2 * ij.2 * d = 2 * n * d := by
-      have h := Finset.mem_antidiagonal.mp hij
+      have h := Finset.HasAntidiagonal.mem_antidiagonal.mp hij
       rw [← h]
       ring
     exact hdegree ▸ hmul

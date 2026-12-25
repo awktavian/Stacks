@@ -234,7 +234,7 @@ private theorem gradedComponent_mul
     {R : Type u} {A : Type v} [CommRing R] [Ring A] [Algebra R A]
     (Aᵢ : ℕ → Submodule R A) [GradedAlgebra Aᵢ] (x y : A) (m : ℕ) :
     gradedComponent Aᵢ (x * y) m =
-      ∑ ij ∈ Finset.antidiagonal m,
+      ∑ ij ∈ Finset.HasAntidiagonal.antidiagonal m,
         gradedComponent Aᵢ x ij.1 * gradedComponent Aᵢ y ij.2 := by
   classical
   show ((DirectSum.decompose Aᵢ (x * y) m : Aᵢ m) : A) = _
@@ -880,18 +880,18 @@ public theorem finiteVariableStage_dpow_mem
           hz | ⟨k, hk⟩
         · rw [hz]
           exact dpow_zero_mem_subring Cᵢ δ Q n
-        · have hsumGrade : ∀ ij ∈ Finset.antidiagonal m,
+        · have hsumGrade : ∀ ij ∈ Finset.HasAntidiagonal.antidiagonal m,
               (gradedComponent Cᵢ x ij.1 * gradedComponent Cᵢ y ij.2) ∈
                 Cᵢ (2 * (k + 1)) := by
             intro ij hij
-            have hsum := Finset.mem_antidiagonal.mp hij
+            have hsum := Finset.HasAntidiagonal.mem_antidiagonal.mp hij
             have hdeg : ij.1 + ij.2 = 2 * (k + 1) := by omega
             simpa [hdeg] using SetLike.GradedMul.mul_mem
               (gradedComponent_mem Cᵢ x ij.1) (gradedComponent_mem Cᵢ y ij.2)
-          have hsumDpow : ∀ ij ∈ Finset.antidiagonal m, ∀ l,
+          have hsumDpow : ∀ ij ∈ Finset.HasAntidiagonal.antidiagonal m, ∀ l,
               δ.dpow l (gradedComponent Cᵢ x ij.1 * gradedComponent Cᵢ y ij.2) ∈ Q := by
             intro ij hij l
-            have hsum := Finset.mem_antidiagonal.mp hij
+            have hsum := Finset.HasAntidiagonal.mem_antidiagonal.mp hij
             have hdeg : ij.1 + ij.2 = 2 * (k + 1) := by omega
             exact dpow_mem_homogeneous_mul_subring Cᵢ δ Q
               (gradedComponent_mem Cᵢ x ij.1) (gradedComponent_mem Cᵢ y ij.2)
@@ -899,7 +899,7 @@ public theorem finiteVariableStage_dpow_mem
               (fun r hr => hx.2 ij.1 r hr)
               (fun r hr => hy.2 ij.2 r hr) l
           have hsumDpow' := dpow_mem_finite_positive_sum Cᵢ δ Q
-            (Finset.antidiagonal m)
+            (Finset.HasAntidiagonal.antidiagonal m)
             (fun ij => gradedComponent Cᵢ x ij.1 * gradedComponent Cᵢ y ij.2)
             (fun ij hij => Submodule.mem_iSup_of_mem k (hsumGrade ij hij)) hsumDpow n
           simpa only [hmulcomp] using hsumDpow'
@@ -1150,28 +1150,28 @@ private theorem dividedPower_eq_on_finiteVariableStage
           (by simpa [hmulcomp] using hm) with hz | ⟨k, hk⟩
         · rw [hz]
           exact dividedPower_eq_zero δ ε l
-        · have htermsPos : ∀ ij ∈ Finset.antidiagonal m,
+        · have htermsPos : ∀ ij ∈ Finset.HasAntidiagonal.antidiagonal m,
               gradedComponent Cᵢ x ij.1 * gradedComponent Cᵢ y ij.2 ∈
                 positiveEvenPart Cᵢ := by
             intro ij hij
-            have hsum := Finset.mem_antidiagonal.mp hij
+            have hsum := Finset.HasAntidiagonal.mem_antidiagonal.mp hij
             have hdeg : ij.1 + ij.2 = 2 * (k + 1) := hsum.trans hk
             apply Submodule.mem_iSup_of_mem k
             rw [← hdeg]
             exact SetLike.GradedMul.mul_mem
               (gradedComponent_mem Cᵢ x ij.1) (gradedComponent_mem Cᵢ y ij.2)
-          have htermsEq : ∀ ij ∈ Finset.antidiagonal m, ∀ q,
+          have htermsEq : ∀ ij ∈ Finset.HasAntidiagonal.antidiagonal m, ∀ q,
               ε.dpow q (gradedComponent Cᵢ x ij.1 * gradedComponent Cᵢ y ij.2) =
                 δ.dpow q (gradedComponent Cᵢ x ij.1 * gradedComponent Cᵢ y ij.2) := by
             intro ij hij q
-            have hsum := Finset.mem_antidiagonal.mp hij
+            have hsum := Finset.HasAntidiagonal.mem_antidiagonal.mp hij
             have hdeg : ij.1 + ij.2 = 2 * (k + 1) := hsum.trans hk
             exact dividedPower_eq_homogeneous_mul Cᵢ δ ε
               (gradedComponent_mem Cᵢ x ij.1) (gradedComponent_mem Cᵢ y ij.2)
               hdeg (fun q hq => hx.2 ij.1 q hq)
               (fun q hq => hy.2 ij.2 q hq) q
           have hsumEq := dividedPower_eq_finite_positive_sum Cᵢ δ ε
-            (Finset.antidiagonal m)
+            (Finset.HasAntidiagonal.antidiagonal m)
             (fun ij => gradedComponent Cᵢ x ij.1 * gradedComponent Cᵢ y ij.2)
             htermsPos htermsEq l
           simpa only [hmulcomp] using hsumEq

@@ -47,7 +47,7 @@ def negXHom : R⟦X⟧ →+* R⟦X⟧ where
     ext n
     simp only [coeff_mk, coeff_mul, Finset.mul_sum]
     refine Finset.sum_congr rfl fun p hp => ?_
-    rw [Finset.mem_antidiagonal] at hp
+    rw [Finset.HasAntidiagonal.mem_antidiagonal] at hp
     rw [← hp, pow_add, mul_assoc, mul_assoc, ← mul_assoc (coeff p.1 f),
       ((Commute.neg_one_left _).pow_left p.2).eq.symm, mul_assoc]
   map_zero' := by ext; simp

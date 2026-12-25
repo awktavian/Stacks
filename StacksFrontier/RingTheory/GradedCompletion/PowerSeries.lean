@@ -118,7 +118,7 @@ def homogeneousSeries : Subalgebra k (PowerSeries Γ) where
     rw [coeff_mul]
     refine Submodule.sum_mem _ fun ij hij => ?_
     obtain ⟨i, j⟩ := ij
-    rw [Finset.mem_antidiagonal] at hij
+    rw [Finset.HasAntidiagonal.mem_antidiagonal] at hij
     subst hij
     exact SetLike.mul_mem_graded (hf i) (hg j)
   add_mem' {f g} hf hg d := by

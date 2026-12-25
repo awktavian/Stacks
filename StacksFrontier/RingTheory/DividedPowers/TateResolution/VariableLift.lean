@@ -115,7 +115,7 @@ public theorem dpow_odd_mul_odd_eq_zero (γ : DividedPowerStructure 𝒜) {n q :
           oddPart_mul_odd_mem_positiveEvenPart (q := q) hy' ht
         rw [add_mul, γ.dpow_add hmem hmem']
         refine Finset.sum_eq_zero fun ij hij => ?_
-        rw [Finset.mem_antidiagonal] at hij
+        rw [Finset.HasAntidiagonal.mem_antidiagonal] at hij
         rcases Nat.lt_or_ge ij.1 2 with h1 | h1
         · rcases Nat.lt_or_ge ij.2 2 with h2 | h2
           · have hij1 : ij.1 = 1 := by omega
@@ -138,15 +138,15 @@ public theorem dpow_add_odd_mul (γ : DividedPowerStructure 𝒜) {n q : ℕ} {x
   have hmem : y * t ∈ positiveEvenPart 𝒜 :=
     oddPart_mul_odd_mem_positiveEvenPart (q := q) hy ht
   rw [γ.dpow_add hx hmem]
-  have hsub : ({(n, 0), (n - 1, 1)} : Finset (ℕ × ℕ)) ⊆ Finset.antidiagonal n := by
+  have hsub : ({(n, 0), (n - 1, 1)} : Finset (ℕ × ℕ)) ⊆ Finset.HasAntidiagonal.antidiagonal n := by
     intro ij hij
     simp only [Finset.mem_insert, Finset.mem_singleton] at hij
-    rcases hij with rfl | rfl <;> rw [Finset.mem_antidiagonal] <;> omega
-  have hvanish : ∀ ij ∈ Finset.antidiagonal n,
+    rcases hij with rfl | rfl <;> rw [Finset.HasAntidiagonal.mem_antidiagonal] <;> omega
+  have hvanish : ∀ ij ∈ Finset.HasAntidiagonal.antidiagonal n,
       ij ∉ ({(n, 0), (n - 1, 1)} : Finset (ℕ × ℕ)) →
       γ.dpow ij.1 x * γ.dpow ij.2 (y * t) = 0 := by
     intro ij hij hnot
-    rw [Finset.mem_antidiagonal] at hij
+    rw [Finset.HasAntidiagonal.mem_antidiagonal] at hij
     simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hnot
     have h2 : 2 ≤ ij.2 := by
       by_contra hlt

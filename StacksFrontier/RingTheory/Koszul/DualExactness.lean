@@ -52,26 +52,6 @@ open CategoryTheory
 
 universe u
 
-namespace Set.powersetCard
-
-variable {α : Type*} [DecidableEq α] [Fintype α] {m n : ℕ}
-
-/-- When the two cardinalities add up to the cardinality of the ambient type, an `m`-subset is
-disjoint from an `n`-subset exactly when it is its complement. -/
-theorem disjoint_iff_eq_compl (hm : m + n = Fintype.card α) (s : powersetCard α m)
-    (t : powersetCard α n) : Disjoint s.val t.val ↔ s = compl hm t := by
-  constructor
-  · intro h
-    apply Subtype.ext
-    change s.val = t.valᶜ
-    refine Finset.eq_of_subset_of_card_le (le_compl_iff_disjoint_right.mpr h) ?_
-    rw [Finset.card_compl, card_eq s, card_eq t]
-    omega
-  · rintro rfl
-    exact disjoint_compl_left
-
-end Set.powersetCard
-
 namespace Koszul
 
 open Set.powersetCard
@@ -101,9 +81,9 @@ def wedgePairing {a b : ℕ} (hab : a + b = n) :
       have h := ExteriorAlgebra.mul_mem_exteriorPower α.2 ω.2
       rwa [hab] at h⟩)
     (fun ω₁ ω₂ α => by rw [← map_add]; congr 1; ext; simp [mul_add])
-    (fun c ω α => by change _ = c • _; rw [← map_smul]; congr 1; ext; simp)
+    (fun c ω α => by rw [← map_smul]; congr 1; ext; simp)
     (fun ω α₁ α₂ => by rw [← map_add]; congr 1; ext; simp [add_mul])
-    (fun c ω α => by change _ = c • _; rw [← map_smul]; congr 1; ext; simp)
+    (fun c ω α => by rw [← map_smul]; congr 1; ext; simp)
 
 /-- The wedge pairing evaluated through the product in the exterior algebra: if `α ∧ ω` is the
 element `y` of the top exterior power, the pairing of `ω` and `α` is `top(y)`. -/
@@ -168,7 +148,7 @@ theorem wedgePairing_bijective {a b : ℕ} (hab : a + b = n) :
   classical
   have hc : a + b = Fintype.card (Fin n) := by rwa [Fintype.card_fin]
   have hd : ∀ t : Set.powersetCard (Fin n) b, Disjoint (compl hc t).val t.val :=
-    fun t => (disjoint_iff_eq_compl hc _ _).2 rfl
+    fun t => (disjoint_iff_eq_compl hc).2 rfl
   let w : Set.powersetCard (Fin n) b → Rˣ := fun t =>
     Units.map (Int.castRingHom R).toMonoidHom (Equiv.Perm.sign (permOfDisjoint (hd t)))
   let B' : Module.Basis (Set.powersetCard (Fin n) b) R
@@ -185,7 +165,7 @@ theorem wedgePairing_bijective {a b : ℕ} (hab : a + b = n) :
     · subst hs
       rw [dite_eq_left (hd t), ite_eq_left rfl, mul_one]
       simp [w]
-    · rw [dite_eq_right (fun h => hs ((disjoint_iff_eq_compl hc _ _).1 h)), ite_eq_right hs,
+    · rw [dite_eq_right (fun h => hs ((disjoint_iff_eq_compl hc).1 h)), ite_eq_right hs,
         mul_zero]
   rw [key]
   exact LinearEquiv.bijective _

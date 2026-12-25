@@ -145,7 +145,7 @@ private theorem exists_mem_and_C_mul_eq_sum {R Rp : Type*} [CommRing R] [CommRin
     obtain ⟨m, hm, hr⟩ := MvPolynomial.mem_coeffs_iff.mp r.property
     have hcoeff := congrArg (fun z : MvPolynomial σ Rp => z.coeff m) hmapW
     rw [hr]
-    simpa only [MvPolynomial.coeff_map, MvPolynomial.coeff_zero] using hcoeff
+    simpa only [MvPolynomial.coeff_map, MvPolynomial.coeff_zero, Finsupp.zero_apply] using hcoeff
   obtain ⟨e, he, hecoeff⟩ := exists_mem_forall_mul_eq_zero (R := R) (T := Rp) M _ hcoeffzero
   have hW : C e * ((∑ j, b j * f j) - C d * p) = 0 := by
     ext m

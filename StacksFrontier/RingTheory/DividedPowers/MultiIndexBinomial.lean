@@ -57,23 +57,23 @@ and the pairs `(L', L'')` with `L' + L'' = K.erase a`, the function at
 `(single a u + L', single a v + L'')`. -/
 theorem sum_antidiagonal_eq_sum_antidiagonal_erase {N : Type*} [AddCommMonoid N] (a : ι)
     (K : ι →₀ ℕ) (F : (ι →₀ ℕ) → (ι →₀ ℕ) → N) :
-    ∑ L ∈ Finset.antidiagonal K, F L.1 L.2 =
-      ∑ uv ∈ Finset.antidiagonal (K a), ∑ L ∈ Finset.antidiagonal (K.erase a),
+    ∑ L ∈ Finset.HasAntidiagonal.antidiagonal K, F L.1 L.2 =
+      ∑ uv ∈ Finset.HasAntidiagonal.antidiagonal (K a), ∑ L ∈ Finset.HasAntidiagonal.antidiagonal (K.erase a),
         F (single a uv.1 + L.1) (single a uv.2 + L.2) := by
   rw [← Finset.sum_product']
   refine Finset.sum_nbij'
     (fun L ↦ ((L.1 a, L.2 a), (erase a L.1, erase a L.2)))
     (fun q ↦ (single a q.1.1 + q.2.1, single a q.1.2 + q.2.2)) ?_ ?_ ?_ ?_ ?_
   · intro L hL
-    rw [Finset.mem_antidiagonal] at hL
-    refine Finset.mem_product.mpr ⟨Finset.mem_antidiagonal.mpr ?_,
-      Finset.mem_antidiagonal.mpr ?_⟩
+    rw [Finset.HasAntidiagonal.mem_antidiagonal] at hL
+    refine Finset.mem_product.mpr ⟨Finset.HasAntidiagonal.mem_antidiagonal.mpr ?_,
+      Finset.HasAntidiagonal.mem_antidiagonal.mpr ?_⟩
     · rw [← add_apply, hL]
     · rw [← erase_add, hL]
   · intro q hq
     obtain ⟨hq1, hq2⟩ := Finset.mem_product.mp hq
-    rw [Finset.mem_antidiagonal] at hq1 hq2
-    refine Finset.mem_antidiagonal.mpr ?_
+    rw [Finset.HasAntidiagonal.mem_antidiagonal] at hq1 hq2
+    refine Finset.HasAntidiagonal.mem_antidiagonal.mpr ?_
     calc single a q.1.1 + q.2.1 + (single a q.1.2 + q.2.2)
         = single a (q.1.1 + q.1.2) + (q.2.1 + q.2.2) := by rw [single_add]; abel
       _ = K := by rw [hq1, hq2, single_add_erase]
@@ -81,7 +81,7 @@ theorem sum_antidiagonal_eq_sum_antidiagonal_erase {N : Type*} [AddCommMonoid N]
     exact Prod.ext (single_add_erase a L.1) (single_add_erase a L.2)
   · intro q hq
     obtain ⟨-, hq2⟩ := Finset.mem_product.mp hq
-    rw [Finset.mem_antidiagonal] at hq2
+    rw [Finset.HasAntidiagonal.mem_antidiagonal] at hq2
     have hz := apply_eq_zero_of_add_eq_erase hq2
     have hval : ∀ (u : ℕ) (L : ι →₀ ℕ), L a = 0 → (single a u + L) a = u := by
       intro u L hL; simp [hL]
@@ -118,7 +118,7 @@ finite set `s` of indices containing the support of `K`, for `x_i, y_i ∈ I`. -
 theorem prod_dpow_add {ι : Type*} [DecidableEq ι] {x y : ι → A} (s : Finset ι)
     (hx : ∀ i ∈ s, x i ∈ I) (hy : ∀ i ∈ s, y i ∈ I) (K : ι →₀ ℕ) (hK : K.support ⊆ s) :
     (∏ i ∈ s, hI.dpow (K i) (x i + y i)) =
-      ∑ L ∈ Finset.antidiagonal K,
+      ∑ L ∈ Finset.HasAntidiagonal.antidiagonal K,
         (∏ i ∈ s, hI.dpow (L.1 i) (x i)) * (∏ i ∈ s, hI.dpow (L.2 i) (y i)) := by
   classical
   induction s using Finset.induction generalizing K with
@@ -142,7 +142,7 @@ theorem prod_dpow_add {ι : Type*} [DecidableEq ι] {x y : ι → A} (s : Finset
         (fun u v ↦ (∏ i ∈ insert a s, hI.dpow (u i) (x i)) *
           ∏ i ∈ insert a s, hI.dpow (v i) (y i))).symm
       refine Finset.sum_congr rfl fun uv huv ↦ Finset.sum_congr rfl fun L hL ↦ ?_
-      rw [Finset.mem_antidiagonal] at hL
+      rw [Finset.HasAntidiagonal.mem_antidiagonal] at hL
       have hz := Finsupp.apply_eq_zero_of_add_eq_erase hL
       have key : ∀ (u : ℕ) (L' : ι →₀ ℕ) (z : ι → A), L' a = 0 → (∀ i ∈ s, z i ∈ I) →
           (∏ i ∈ insert a s, hI.dpow ((Finsupp.single a u + L') i) (z i)) =
@@ -163,13 +163,13 @@ the multi-index it belongs to: for `x_i, y_i ∈ I`,
 theorem prod_dpow_add_support {ι : Type*} [DecidableEq ι] {x y : ι → A} (hx : ∀ i, x i ∈ I)
     (hy : ∀ i, y i ∈ I) (K : ι →₀ ℕ) :
     (∏ i ∈ K.support, hI.dpow (K i) (x i + y i)) =
-      ∑ L ∈ Finset.antidiagonal K,
+      ∑ L ∈ Finset.HasAntidiagonal.antidiagonal K,
         (∏ i ∈ L.1.support, hI.dpow (L.1 i) (x i)) *
           (∏ i ∈ L.2.support, hI.dpow (L.2 i) (y i)) := by
   classical
   rw [hI.prod_dpow_add K.support (fun i _ ↦ hx i) (fun i _ ↦ hy i) K Finset.Subset.rfl]
   refine Finset.sum_congr rfl fun L hL ↦ ?_
-  rw [Finset.mem_antidiagonal] at hL
+  rw [Finset.HasAntidiagonal.mem_antidiagonal] at hL
   have h1 : L.1.support ⊆ K.support := by
     rw [← hL]; exact Finsupp.support_mono le_self_add
   have h2 : L.2.support ⊆ K.support := by

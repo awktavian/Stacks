@@ -450,7 +450,7 @@ public theorem completedDpowAux_add_rep
         (AdicCompletion.mk (pAdicIdeal (A := A) p) I c) +
        AdicCompletion.map (pAdicIdeal (A := A) p) I.subtype
         (AdicCompletion.mk (pAdicIdeal (A := A) p) I d)) =
-      (Finset.antidiagonal n).sum fun k =>
+      (Finset.HasAntidiagonal.antidiagonal n).sum fun k =>
         completedDpowAux I γ p hp k.1
           (AdicCompletion.map (pAdicIdeal (A := A) p) I.subtype
             (AdicCompletion.mk (pAdicIdeal (A := A) p) I c)) *

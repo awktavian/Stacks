@@ -352,7 +352,7 @@ public noncomputable def evenVariableDividedPowerStructure
         (n := n) (x := X) (y := Y) hx hy)
     have h' : ((evenExtensionDividedPowers d hd γ).dpow n (X + Y) :
         EvenVariableAlgebra A) =
-        ∑ ij ∈ Finset.antidiagonal n,
+        ∑ ij ∈ Finset.HasAntidiagonal.antidiagonal n,
           ((evenExtensionDividedPowers d hd γ).dpow ij.1 X : EvenVariableAlgebra A) *
           ((evenExtensionDividedPowers d hd γ).dpow ij.2 Y : EvenVariableAlgebra A) := by
       simpa only [Subalgebra.coe_add, Subalgebra.coe_mul,
@@ -585,7 +585,7 @@ public theorem dpow_coeff_add_positive
     (heven : ∀ i : ℕ, 0 < i → x.coeff i ∈
       evenPart 𝒜) :
     (evenVariableDividedPowerStructure d hd γ).dpow n (coeffEmbedding x₀ + x) =
-    ∑ ij ∈ Finset.antidiagonal n,
+    ∑ ij ∈ Finset.HasAntidiagonal.antidiagonal n,
         coeffEmbedding (γ.dpow ij.1 x₀) *
       (evenVariableDividedPowerStructure d hd γ).dpow ij.2 x := by
   have hxpos := (coeff_even_and_mem_positiveEvenPart d hd x hzero heven).2

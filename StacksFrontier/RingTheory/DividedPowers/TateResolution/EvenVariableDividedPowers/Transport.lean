@@ -556,7 +556,7 @@ private theorem evenExtensionDpow_mem_grade
         (n := n) (x := Y) (y := Z) hypos hzpos
       have hadd' : ((evenExtensionDividedPowers d hd γ).dpow n (Y + Z) :
           EvenVariableAlgebra A) =
-        ∑ ij ∈ Finset.antidiagonal n,
+        ∑ ij ∈ Finset.HasAntidiagonal.antidiagonal n,
           (((evenExtensionDividedPowers d hd γ).dpow ij.1 Y :
             evenSubalgebra (EvenVariableAlgebra.grade 𝒜 d)) :
             EvenVariableAlgebra A) *
@@ -578,7 +578,7 @@ private theorem evenExtensionDpow_mem_grade
       rw [evenExtensionDpow_of_mem d hd γ ij.1 hypos,
         evenExtensionDpow_of_mem d hd γ ij.2 hzpos] at hmul
       have hdegree : 2 * ij.1 * k + 2 * ij.2 * k = 2 * n * k := by
-        have hanti := Finset.mem_antidiagonal.mp hij
+        have hanti := Finset.HasAntidiagonal.mem_antidiagonal.mp hij
         rw [← hanti]
         ring
       rw [hdegree] at hmul
@@ -604,7 +604,7 @@ private theorem dividedPowers_dpow_add_eq_zero_of_mul_eq_zero
   rw [D.dpow_add ha hb]
   apply Finset.sum_eq_zero
   intro ij hij
-  have hsum := Finset.mem_antidiagonal.mp hij
+  have hsum := Finset.HasAntidiagonal.mem_antidiagonal.mp hij
   by_cases hi : ij.1 = 0
   · have hj : 1 < ij.2 := by omega
     simp [hi, D.dpow_zero ha, hpb ij.2 hj]

@@ -524,7 +524,7 @@ theorem mem_smul_top_of_map_eq_zero (ε : A →ₐ[k] k) (I : Ideal A)
   have hc : g.coeff m ∈ I := by
     refine hεI _ ?_
     have hcm := MvPolynomial.coeff_map (ε : A →+* k) g m
-    rw [hg, MvPolynomial.coeff_zero] at hcm
+    rw [hg, MvPolynomial.coeff_zero, Finsupp.zero_apply] at hcm
     exact hcm.symm
   have hmono : (MvPolynomial.monomial m) (g.coeff m) =
       g.coeff m • (MvPolynomial.monomial m) (1 : A) := by

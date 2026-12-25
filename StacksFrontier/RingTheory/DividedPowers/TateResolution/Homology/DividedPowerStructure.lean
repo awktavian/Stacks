@@ -538,7 +538,7 @@ public theorem dividedPowerStructureOnHomology_of_surjective
             (⟨γB.dpow n ((x₀ : B) + (y₀ : B)),
               dpow_cycle_of_cycle (x := (x₀ : B) + (y₀ : B)) ℬ dB γB
                 hsumcoe hsumcycle n⟩ : cycles dB) =
-              ∑ ij ∈ Finset.antidiagonal n,
+              ∑ ij ∈ Finset.HasAntidiagonal.antidiagonal n,
                 (⟨γB.dpow ij.1 (x₀ : B) * γB.dpow ij.2 (y₀ : B),
                   differential_mul_of_cycles ℬ dB
                     (dpow_cycle_of_cycle (x := (x₀ : B)) ℬ dB γB hxB
@@ -547,7 +547,7 @@ public theorem dividedPowerStructureOnHomology_of_surjective
                       (liftPEP y hy).property ij.2)⟩ : cycles dB) := by
           apply Subtype.ext
           show γB.dpow n ((x₀ : B) + (y₀ : B)) =
-            ↑(∑ ij ∈ Finset.antidiagonal n,
+            ↑(∑ ij ∈ Finset.HasAntidiagonal.antidiagonal n,
               (⟨γB.dpow ij.1 (x₀ : B) * γB.dpow ij.2 (y₀ : B),
                 differential_mul_of_cycles ℬ dB
                   (dpow_cycle_of_cycle (x := (x₀ : B)) ℬ dB γB hxB
@@ -561,7 +561,7 @@ public theorem dividedPowerStructureOnHomology_of_surjective
                 ⟨γB.dpow n ((x₀ : B) + (y₀ : B)),
                   dpow_cycle_of_cycle (x := (x₀ : B) + (y₀ : B)) ℬ dB γB
                     hsumcoe hsumcycle n⟩ =
-              ∑ ij ∈ Finset.antidiagonal n,
+              ∑ ij ∈ Finset.HasAntidiagonal.antidiagonal n,
                 Submodule.mkQ (boundaries (𝒜 := ℬ) dB)
                   ⟨γB.dpow ij.1 (x₀ : B) * γB.dpow ij.2 (y₀ : B),
                     differential_mul_of_cycles ℬ dB
@@ -571,7 +571,7 @@ public theorem dividedPowerStructureOnHomology_of_surjective
                         (liftPEP y hy).property ij.2)⟩ := by
           calc
             _ = Submodule.mkQ (boundaries (𝒜 := ℬ) dB)
-                (∑ ij ∈ Finset.antidiagonal n,
+                (∑ ij ∈ Finset.HasAntidiagonal.antidiagonal n,
                   (⟨γB.dpow ij.1 (x₀ : B) * γB.dpow ij.2 (y₀ : B),
                     differential_mul_of_cycles ℬ dB
                       (dpow_cycle_of_cycle (x := (x₀ : B)) ℬ dB γB hxB
@@ -585,7 +585,7 @@ public theorem dividedPowerStructureOnHomology_of_surjective
                 dpow_cycle_of_cycle (x := (x₀ : B) + (y₀ : B)) ℬ dB γB
                   hsumcoe hsumcycle n⟩ :=
             dpowH_eq_rep (x + y) hsumpos (x₀ + y₀) hsumcoe hsumrep n
-          _ = ∑ ij ∈ Finset.antidiagonal n,
+          _ = ∑ ij ∈ Finset.HasAntidiagonal.antidiagonal n,
               Submodule.mkQ (boundaries (𝒜 := ℬ) dB)
                 ⟨γB.dpow ij.1 (x₀ : B) * γB.dpow ij.2 (y₀ : B),
                   differential_mul_of_cycles ℬ dB
@@ -593,7 +593,7 @@ public theorem dividedPowerStructureOnHomology_of_surjective
                       (liftPEP x hx).property ij.1)
                     (dpow_cycle_of_cycle (x := (y₀ : B)) ℬ dB γB hyB
                       (liftPEP y hy).property ij.2)⟩ := hquot'
-          _ = ∑ ij ∈ Finset.antidiagonal n,
+          _ = ∑ ij ∈ Finset.HasAntidiagonal.antidiagonal n,
               dpowH ij.1 x * dpowH ij.2 y := by
             apply Finset.sum_congr rfl
             intro ij hij

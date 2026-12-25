@@ -771,16 +771,16 @@ the antidiagonal of `e.symm (s,t)` maps bijectively to `antidiagonal s ×ˢ anti
 theorem mvps_bij_sum (σ τ A : Type*) [CommRing A] [DecidableEq σ] [DecidableEq τ]
     (φ ψ : MvPowerSeries (σ ⊕ τ) A) (e : (σ ⊕ τ →₀ ℕ) ≃+ (σ →₀ ℕ) × (τ →₀ ℕ)) (s : σ →₀ ℕ)
     (t : τ →₀ ℕ) :
-    (∑ p ∈ Finset.antidiagonal (e.symm (s, t)), φ p.1 * ψ p.2) =
-      ∑ x ∈ (Finset.antidiagonal s) ×ˢ (Finset.antidiagonal t),
+    (∑ p ∈ Finset.HasAntidiagonal.antidiagonal (e.symm (s, t)), φ p.1 * ψ p.2) =
+      ∑ x ∈ (Finset.HasAntidiagonal.antidiagonal s) ×ˢ (Finset.HasAntidiagonal.antidiagonal t),
         φ (e.symm (x.1.1, x.2.1)) * ψ (e.symm (x.1.2, x.2.2)) := by
   apply
     Finset.sum_nbij' (i := fun p =>
       (((e p.fst).fst, (e p.snd).fst), ((e p.fst).snd, (e p.snd).snd))) (j := fun x =>
       (e.symm (x.fst.fst, x.snd.fst), e.symm (x.fst.snd, x.snd.snd)))
   · intro a ha
-    rw [Finset.mem_antidiagonal] at ha
-    rw [Finset.mem_product, Finset.mem_antidiagonal, Finset.mem_antidiagonal]
+    rw [Finset.HasAntidiagonal.mem_antidiagonal] at ha
+    rw [Finset.mem_product, Finset.HasAntidiagonal.mem_antidiagonal, Finset.HasAntidiagonal.mem_antidiagonal]
     have h2 : e a.fst + e a.snd = (s, t) := by
       rw [← map_add, ha]; exact e.apply_symm_apply _
     exact
@@ -788,8 +788,8 @@ theorem mvps_bij_sum (σ τ A : Type*) [CommRing A] [DecidableEq σ] [DecidableE
         have := congrArg Prod.fst h2; simpa using this, by
         have := congrArg Prod.snd h2; simpa using this⟩
   · intro x hx
-    rw [Finset.mem_product, Finset.mem_antidiagonal, Finset.mem_antidiagonal] at hx
-    rw [Finset.mem_antidiagonal]
+    rw [Finset.mem_product, Finset.HasAntidiagonal.mem_antidiagonal, Finset.HasAntidiagonal.mem_antidiagonal] at hx
+    rw [Finset.HasAntidiagonal.mem_antidiagonal]
     have :
       e.symm (x.fst.fst, x.snd.fst) + e.symm (x.fst.snd, x.snd.snd) =
         e.symm ((x.fst.fst + x.fst.snd), (x.snd.fst + x.snd.snd)) := by
@@ -837,16 +837,16 @@ noncomputable def mvps_sumCurry (σ τ A : Type*) [CommRing A] :
     set Fψ : MvPowerSeries σ (MvPowerSeries τ A) := fun s => fun t => ψ (e.symm (s, t)) with hFψ
     have hRouter :
       (MvPowerSeries.coeff s) (Fφ * Fψ) =
-        ∑ p ∈ Finset.antidiagonal s,
+        ∑ p ∈ Finset.HasAntidiagonal.antidiagonal s,
           (MvPowerSeries.coeff p.fst Fφ) * (MvPowerSeries.coeff p.snd Fψ) :=
       MvPowerSeries.coeff_mul s Fφ Fψ
     have hInner :
       ∀ p : (σ →₀ ℕ) × (σ →₀ ℕ),
         (MvPowerSeries.coeff t) ((MvPowerSeries.coeff p.fst Fφ) * (MvPowerSeries.coeff p.snd Fψ)) =
-          ∑ q ∈ Finset.antidiagonal t, φ (e.symm (p.fst, q.fst)) * ψ (e.symm (p.snd, q.snd)) := by
+          ∑ q ∈ Finset.HasAntidiagonal.antidiagonal t, φ (e.symm (p.fst, q.fst)) * ψ (e.symm (p.snd, q.snd)) := by
       intro p
       rw [@MvPowerSeries.coeff_mul τ A _ t _ _ (Classical.decEq τ)]; rfl
-    trans (∑ p ∈ Finset.antidiagonal (e.symm (s, t)), φ p.fst * ψ p.snd)
+    trans (∑ p ∈ Finset.HasAntidiagonal.antidiagonal (e.symm (s, t)), φ p.fst * ψ p.snd)
     · change (MvPowerSeries.coeff (e.symm (s, t))) (φ * ψ) = _
       rw [MvPowerSeries.coeff_mul]; rfl
     · symm
