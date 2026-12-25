@@ -154,7 +154,7 @@ theorem geometricFibreLift_naturality
           ((geometricFibreToNeighborhood_snd B f y hy N).trans
             (geometricFibreToNeighborhood_snd B f y hy M).symm))
   apply baseChangeObj_hom_ext
-  show (geometricFibreLift B f y hy N).hom.left ≫
+  change (geometricFibreLift B f y hy N).hom.left ≫
       ((smallEtaleBaseChange B (geometricFibreProj B f y hy)).map
         ((smallEtaleBaseChange B f).map α.1)).hom.left ≫ baseChangeObjProjection B _ _ = _
   rwa [baseChangeObjProjection_naturality, ← Category.assoc, geometricFibreLift_proj,
@@ -269,7 +269,7 @@ theorem mem_zeroOpen_geometricFibreRestriction_iff
       (geometricFibreObj B f y hy).property t).1.base default = z := ht
   have hw : w.1.base default =
       (B.inclusion.map (geometricFibreToNeighborhood B f y hy N)).base z := by
-    show (t.hom ≫ B.inclusion.map (geometricFibreToNeighborhood B f y hy N)).base default = _
+    change (t.hom ≫ B.inclusion.map (geometricFibreToNeighborhood B f y hy N)).base default = _
     rw [Scheme.Hom.comp_base, TopCat.comp_app, ht]
   have key : etaleGerm B (geometricFibreObj B f y hy).obj (geometricFibreObj B f y hy).property t
         (geometricFibreSheaf B f y hy F).obj _ (finalLift B _ _ t)
@@ -341,7 +341,7 @@ def fShriekStalkToPushforwardStalk :
     etaleStalk B Y.obj Y.property y (properSupportSheaf B f F).obj ⟶
       etaleStalk B Y.obj Y.property y (pushforwardPresheaf B f F) :=
   colim.map (Functor.whiskerLeft
-    (CategoryOfElements.π (geometricPointFiber B Y.obj Y.property y)).op
+    (Functor.Elements.π (geometricPointFiber B Y.obj Y.property y)).op
     (properSupportSheafInclusion B f F).hom)
 
 /-- On the colimit injection at an étale neighbourhood `(V, v̄)`, the stalk of `f_!F ⟶ f_*F` is
@@ -382,7 +382,6 @@ theorem fShriekStalk_comp_pushforwardStalkToFibreSections_germ
           (congrArg ((properSupportSheafInclusion B f F).hom.app (op N.1) ≫ ·)
             (colimit_ι_pushforwardStalkToFibreSections B f y hy F N))))
   have h := ConcreteCategory.congr_hom hm a
-  simp only [ConcreteCategory.comp_apply] at h
   exact h
 
 /-- `c_ȳ` carries the image of the stalk of `f_!F` into the compactly supported sections. -/
@@ -394,8 +393,8 @@ theorem fShriekStalk_mem_geometricFibreCompactSections
   have hp : properSupportSections B f F W ((properSupportSheafInclusion B f F).hom.app (op W) a) :=
     a.2
   exact (congrArg (· ∈ geometricFibreCompactSections B f y hy F)
-    (fShriekStalk_comp_pushforwardStalkToFibreSections_germ B f y hy F ⟨W, q⟩ a)).mpr
-    (isProperOver_geometricFibreRestriction B f y hy F ⟨W, q⟩ _ hp)
+    (fShriekStalk_comp_pushforwardStalkToFibreSections_germ B f y hy F ⟨q⟩ a)).mpr
+    (isProperOver_geometricFibreRestriction B f y hy F ⟨q⟩ _ hp)
 
 /-- **The map `(f_!F)_ȳ ⟶ H⁰_c(X_ȳ, F|_{X_ȳ})` of Stacks 0F76**: the restriction of
 `c_ȳ : (f_*F)_ȳ ⟶ H⁰(X_ȳ, F|_{X_ȳ})` to the stalk of the subsheaf `f_!F`, which lands in the
@@ -440,7 +439,7 @@ theorem fShriekStalkToCompactSections_injective :
   rw [injective_iff_map_eq_zero]
   intro g hg
   obtain ⟨W, q, a, rfl⟩ := exists_etaleGerm_eq B Y.obj Y.property y _ g
-  let N : (geometricPointFiber B Y.obj Y.property y).Elements := ⟨W, q⟩
+  let N : (geometricPointFiber B Y.obj Y.property y).Elements := ⟨q⟩
   let s : F.obj.obj (op ((smallEtaleBaseChange B f).obj W)) :=
     (properSupportSheafInclusion B f F).hom.app (op W) a
   have h0 : geometricFibreRestriction B f y hy F N s = 0 := by
@@ -472,7 +471,7 @@ theorem fShriekStalkToCompactSections_injective :
   rw [← etaleGerm_openObjectLift B Y.obj Y.property y _ W q U hv]
   have hres : (properSupportSheaf B f F).obj.map (openObjectι B Y.obj Y.property W U).op a = 0 := by
     apply Subtype.ext
-    show F.obj.map ((smallEtaleBaseChange B f).map (openObjectι B Y.obj Y.property W U)).op s = 0
+    change F.obj.map ((smallEtaleBaseChange B f).map (openObjectι B Y.obj Y.property W U)).op s = 0
     rw [map_eq_zero_iff_range_subset_zeroOpen, range_baseChangeObjMap, openObjectι_range]
     intro x hx
     by_contra hxZ

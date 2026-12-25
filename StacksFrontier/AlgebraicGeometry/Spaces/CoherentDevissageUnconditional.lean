@@ -157,7 +157,7 @@ theorem forall_property_idealPushforward_of_coherentWitness
       intro N hN hNlt
       have hNT : moduleSupportSet B S hS X N ⊂ (T : Set (points B S hS X.1)) :=
         hNlt.trans_le hsub
-      exact property_of_moduleSupportSet_subset B S hS hZtop X hX hdev P hzero hext
+      exact property_of_moduleSupportSet_subset B S hS X hdev P hzero hext
         (moduleSupportSet B S hS X N)
         (IH ⟨moduleSupportSet B S hS X N, isClosed_moduleSupportSet B S hS X N hN⟩
           (SetLike.coe_ssubset_coe.mp hNT))
@@ -186,7 +186,7 @@ theorem existsIdealInjectionDevissageStep_of_isNoetherian (hZt : B.Contains (⊤
       φ ≫ ξ = 0 ↔ (e.hom ≫ φ) ≫ ξ = 0 := by
     intro W ξ
     rw [Category.assoc]
-    refine ⟨fun h => by rw [h, comp_zero], fun h => (cancel_epi e.hom).1 ?_⟩
+    refine ⟨fun h => by rw [h, comp_zero], fun h => (e.cancel_iso_hom_left _ _).1 ?_⟩
     rw [h, comp_zero]
   have hme : Mono e.hom := IsIso.mono_of_iso _
   have hw : (e.hom ≫ φ) ≫ q = 0 := by rw [Category.assoc, w, comp_zero]

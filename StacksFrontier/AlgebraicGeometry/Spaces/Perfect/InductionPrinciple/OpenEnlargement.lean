@@ -22,6 +22,16 @@ namespace AlgebraicGeometry.Space
 
 attribute [local instance] pointTopology
 
+/- Instance search for pullbacks of presheaves on `BigFppfOver B S hS` times out under Lean
+v4.35.0; supply the functor-category instance. -/
+local instance (priority := high) {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
+  functorCategoryHasLimitsOfShape
+
+local instance (priority := high) {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
+    {Y Z W : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : Y ⟶ W) (g : Z ⟶ W) : HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit (cospan f g)
+
 /-! ### Enlarging a quasi-compact open subspace
 
 The induction principle of Stacks 09IT: a property of the quasi-compact open subspaces of a
@@ -41,7 +51,7 @@ theorem isOpenImmersion_id (B : BigFppfSite.{u}) (S : Scheme.{u})
   have hIso : IsIso f' :=
     Functor.FullyFaithful.isIso_of_isIso_map Yoneda.fullyFaithful f'
   let : IsIso f' := hIso
-  show AlgebraicGeometry.IsOpenImmersion ((BigFppfOver.toScheme B S hS).map f')
+  change AlgebraicGeometry.IsOpenImmersion ((BigFppfOver.toScheme B S hS).map f')
   infer_instance
 
 /-- Every open set of points of an algebraic space is the point set of an open subspace. -/
@@ -529,7 +539,7 @@ theorem enlargement_step
         (Set.range (pointsMap B S hS W.toFunctor W.ι) ∩
           Set.range (pointsMap B S hS Wp gW)))
     (D : Subfunctor X) (hDopen : IsOpenSubspace B S hS D)
-    (hDqc : IsQuasiCompactSpace B S hS D.toFunctor) (hWD : W ≤ D)
+    (hDqc : IsQuasiCompactSpace B S hS D.toFunctor)
     (hDrange : Set.range (pointsMap B S hS D.toFunctor D.ι) =
       Set.range (pointsMap B S hS W.toFunctor W.ι) ∪
         Set.range (pointsMap B S hS Wp gW)) :

@@ -202,7 +202,7 @@ theorem shortExact_etaleConstantSheaf {A B D : Type} [AddCommGroup A] [AddCommGr
       exact ⟨ULift.up a, congrArg ULift.up ha⟩
     · rw [AddCommGrpCat.mono_iff_injective]
       intro x y h
-      exact ULift.ext _ _ (hf (congrArg ULift.down h))
+      exact ULift.ext (hf (congrArg ULift.down h))
     · rw [AddCommGrpCat.epi_iff_surjective]
       intro y
       obtain ⟨b, hb⟩ := hg y.down
@@ -243,7 +243,7 @@ lemma surjective_zmodPresentation [Finite A] [NeZero n] :
     Function.Surjective (zmodPresentation hA) := by
   intro a
   refine ⟨Pi.single (Finite.equivFin A a) 1, ?_⟩
-  rw [zmodPresentation, AddMonoidHom.finset_sum_apply,
+  rw [zmodPresentation, AddMonoidHom.finsetSum_apply,
     Finset.sum_eq_single (Finite.equivFin A a)]
   · simp [zmodHomOfTorsion_one hA]
   · intro i _ hi

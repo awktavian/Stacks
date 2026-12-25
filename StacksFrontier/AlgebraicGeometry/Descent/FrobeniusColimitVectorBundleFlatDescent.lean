@@ -96,8 +96,8 @@ lemma frobeniusModulesPullbackIso_id_inv_comp (X : Scheme.{u}) (hX : IsInCharact
           ((Scheme.Modules.pullback (absoluteFrobenius X p hX)).obj N) =
       (Scheme.Modules.pullback (absoluteFrobenius X p hX)).map
         ((Scheme.Modules.pullbackId X).hom.app N) := by
-  rw [← cancel_epi ((frobeniusModulesPullbackIso (𝟙 X) p hX hX).hom.app N),
-    Iso.hom_inv_id_app_assoc, frobeniusModulesPullbackIso_id_hom_app]
+  refine (Iso.inv_comp_eq ((frobeniusModulesPullbackIso (𝟙 X) p hX hX).app N)).2 ?_
+  rw [Iso.app_hom, frobeniusModulesPullbackIso_id_hom_app]
   simp only [Category.assoc]
   rw [← CategoryTheory.Functor.map_comp, Iso.inv_hom_id_app, CategoryTheory.Functor.map_id]
   exact (Category.comp_id _).symm
@@ -233,11 +233,11 @@ lemma frobeniusStageFunctorPullbackIso_id_inv_comp (X : Scheme.{u}) (hX : IsInCh
   apply ObjectProperty.hom_ext
   have key := frobeniusStageExtendScalarsPullbackIso_id_hom_app p X hX n E.obj
   rw [ObjectProperty.FullSubcategory.comp_hom]
-  show _ = (frobeniusStageExtendScalarsPullbackIso p (𝟙 X) hX hX n).hom.app E.obj ≫
+  change _ = (frobeniusStageExtendScalarsPullbackIso p (𝟙 X) hX hX n).hom.app E.obj ≫
     (frobeniusStageExtendScalars X p hX n).map ((Scheme.Modules.pullbackId X).hom.app E.obj)
   rw [key, Category.assoc]
   exact (Category.comp_id _).symm.trans (congrArg (_ ≫ ·)
-    (Iso.map_inv_hom_id ((Scheme.Modules.pullbackId X).app E.obj)
+    (Iso.inv_hom_id_map ((Scheme.Modules.pullbackId X).app E.obj)
       (frobeniusStageExtendScalars X p hX n)).symm)
 
 /-- **The stage bridge of vector bundles is compatible with composition**, in the form of inverses

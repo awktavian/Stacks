@@ -197,7 +197,7 @@ theorem completionSubspaceComparison_comp_completionSheafInclusion
         completionSheafInclusion B S hS X.1 (subspacePoints B S hS Z) =
       completionSubspaceToAmbient B S hS X Z := by
   apply Sheaf.hom_ext
-  show (BigFppfOver.topology B S hS).sheafifyMap _ ≫
+  change (BigFppfOver.topology B S hS).sheafifyMap _ ≫
       (BigFppfOver.topology B S hS).sheafifyMap _ =
     (BigFppfOver.topology B S hS).sheafifyMap _
   rw [← GrothendieckTopology.sheafifyMap_comp]
@@ -246,7 +246,7 @@ theorem isNthOrderThickening_of_isRepresentedAtOrder (n : ℕ)
       (hG.2.rep.snd (𝟙 (yoneda.obj V)))).2 hn.isThickening.2
     have hw : hG.2.rep.fst (𝟙 (yoneda.obj V)) ≫ G.ι =
         yoneda.map (hG.2.rep.snd (𝟙 (yoneda.obj V))) := by
-      simpa using hsq.w
+      exact hsq.w.trans (Category.comp_id _)
     rw [← hw, pointsMap_comp] at hs0
     exact hs0.of_comp
   refine ⟨⟨hG, hsurj⟩, fun W ↦ ?_⟩
@@ -393,7 +393,8 @@ private theorem exists_isRepresentedNthOrder_of_isAffine {V : BigFppfOver B S hS
   have hP : (MorphismProperty.inverseImage (thickOrder.{u} m)
       (BigFppfOver.toScheme B S hS)).presheaf (yoneda.map i₀) :=
     (BigFppfOver.presheaf_inverseImage_yoneda_map_iff B S hS _ i₀).2 ⟨hci, hpow⟩
-  have hw : hG.2.rep.fst (𝟙 (yoneda.obj V)) ≫ G.ι = yoneda.map i₀ := by simpa using hsq.w
+  have hw : hG.2.rep.fst (𝟙 (yoneda.obj V)) ≫ G.ι = yoneda.map i₀ :=
+    hsq.w.trans (Category.comp_id _)
   have hiso : IsIso (hG.2.rep.fst (𝟙 (yoneda.obj V))) :=
     MorphismProperty.IsStableUnderBaseChange.of_isPullback
       (P := MorphismProperty.isomorphisms ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u))
@@ -502,7 +503,7 @@ theorem isIso_completionSubspaceComparison (X : AlgebraicSpaces B S hS) (Z : Sub
         t₀.1.down t₀.2
     refine ⟨⟨_, (completionSubspaceSubfunctor B S hS X Z).map lift.op hmemA⟩, ?_⟩
     apply Subtype.ext
-    show (X.1 ⋙ uliftFunctor.{u + 1}).map lift.op
+    change (X.1 ⋙ uliftFunctor.{u + 1}).map lift.op
       ((X.1 ⋙ uliftFunctor.{u + 1}).map map₀.op s.1) = _
     rw [← Functor.map_comp_apply, ← op_comp, hfac]
     rfl

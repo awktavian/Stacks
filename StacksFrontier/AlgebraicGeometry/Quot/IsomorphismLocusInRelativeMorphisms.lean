@@ -141,6 +141,19 @@ end CategoryTheory.Limits
 
 namespace AlgebraicGeometry.Space
 
+/-- Pullbacks of presheaves on the big fppf site, given directly: instance search for them
+times out under Lean v4.35.0. -/
+local instance (priority := high) hasPullbacks_presheaf_isomorphismLocusInRelativeMorphisms
+    (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
+  Limits.functorCategoryHasLimitsOfShape
+
+local instance (priority := high) hasPullback_presheaf_isomorphismLocusInRelativeMorphisms
+    (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  (hasPullbacks_presheaf_isomorphismLocusInRelativeMorphisms B S hS).has_limit _
+
 /-! ### The morphism of base changes attached to a relative morphism -/
 
 section BaseChangeMap
@@ -223,7 +236,7 @@ theorem isIso_baseChangeOverBase_iff_isRelativeIso_restrict
       (RelativeMorphism.restrict e p).baseChangeMap := by
     rw [← Category.assoc, isoMapFst_hom_comp_baseChangeOverBase, Category.assoc, Iso.hom_inv_id,
       Category.comp_id]
-  show _ ↔ IsIso (RelativeMorphism.restrict e p).baseChangeMap
+  change _ ↔ IsIso (RelativeMorphism.restrict e p).baseChangeMap
   rw [← key, isIso_comp_left_iff, isIso_comp_right_iff]
 
 /-- **A restriction of a relative isomorphism is a relative isomorphism.** The morphism of base

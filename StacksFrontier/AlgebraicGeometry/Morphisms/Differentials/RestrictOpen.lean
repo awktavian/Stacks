@@ -69,7 +69,7 @@ with values in the restriction of `Ω_{X/S}` to an open subscheme `U`. The vanis
 recorded here is only the Leibniz rule, over the constant presheaf of rings `ℤ`; the vanishing
 condition over `(f|_U)⁻¹ 𝒪_V` is `restrictUniversalDerivation`. -/
 noncomputable def restrictDerivationData :
-    ((f.relativeDifferentials).restrict U.ι).val.Derivation'
+    PresheafOfModulesOfCommRing.Derivation' ((f.relativeDifferentials).restrict U.ι).val
       (SheafOfModules.constIntMap U.toScheme.presheaf) where
   d {W} := (f.universalRelativeDerivation.d).comp
     ((U.ι.appIso W.unop).inv.hom.toAddMonoidHom)
@@ -130,7 +130,7 @@ theorem restrict_hom_ext {N : U.toScheme.Modules}
     (inverseImageStructureMap f)).hom_ext ?_
   ext W s
   have key (g : (f.relativeDifferentials).restrict U.ι ⟶ N) :
-      (PresheafOfModules.Derivation.postcomp
+      (PresheafOfModulesOfCommRing.Derivation.postcomp
           (SheafOfModules.universalDerivation (inverseImageStructureMap f))
           (((Scheme.Modules.restrictAdjunction U.ι).homEquiv _ N) g).val).d s =
         (g.val.app (op (U.ι ⁻¹ᵁ W.unop))).hom (f.universalRelativeDerivation.d
@@ -166,11 +166,11 @@ private lemma restrict_pullback_adjunction_section {X Y : Scheme.{u}} (g : X ⟶
       ((M.restrict g).presheaf.map (eqToHom (g.preimage_image_eq W)).op).hom
           ((M.restrictAppIso g W).inv.hom s) =
         (((Scheme.Modules.restrictAdjunction g).unit.app M).app (g ''ᵁ W)).hom s := by
-    show (M.presheaf.map (g.opensFunctor.map (eqToHom (g.preimage_image_eq W))).op).hom s =
+    change (M.presheaf.map (g.opensFunctor.map (eqToHom (g.preimage_image_eq W))).op).hom s =
       (M.presheaf.map (homOfLE (g.image_preimage_le (g ''ᵁ W))).op).hom s
     rw [Subsingleton.elim (g.opensFunctor.map (eqToHom (g.preimage_image_eq W)))
       (homOfLE (g.image_preimage_le (g ''ᵁ W)))]
-  show (N.val.map (eqToHom (g.preimage_image_eq W)).op).hom
+  change (N.val.map (eqToHom (g.preimage_image_eq W)).op).hom
       ((c.val.app (.op W)).hom ((M.restrictAppIso g W).inv.hom s)) =
     (c.val.app (.op (g ⁻¹ᵁ g ''ᵁ W))).hom
       ((((Scheme.Modules.restrictAdjunction g).unit.app M).app (g ''ᵁ W)).hom s)
@@ -246,7 +246,7 @@ theorem restrictToResLE_d (e : U ≤ f ⁻¹ᵁ V) (W : U.toScheme.Opens) (x : �
     have happ :
         (U.ι.app (U.ι ''ᵁ W)).hom ((U.ι.appIso W).inv.hom x) =
           (U.toScheme.presheaf.map (eqToHom (U.ι.preimage_image_eq W)).op).hom x := by
-      show ((U.ι.appIso W).inv ≫ U.ι.app (U.ι ''ᵁ W)).hom x = _
+      change ((U.ι.appIso W).inv ≫ U.ι.app (U.ι ''ᵁ W)).hom x = _
       rw [Scheme.Hom.appIso_inv_app]
     rw [happ] at h
     change _ = d'.d
@@ -269,7 +269,7 @@ theorem postcomp_restrict_eq_iff (e : U ≤ f ⁻¹ᵁ V)
             ((Scheme.Modules.restrictAppIso U.ι (f.relativeDifferentials) W).inv.hom
               (f.universalRelativeDerivation.d ((U.ι.appIso W).inv.hom x))) =
           (f.resLE V U e).universalRelativeDerivation.d x := by
-  refine ⟨fun hg W x => PresheafOfModules.Derivation.congr_d hg x, fun hg => ?_⟩
+  refine ⟨fun hg W x => PresheafOfModulesOfCommRing.Derivation.congr_d hg x, fun hg => ?_⟩
   ext W x
   exact hg W.unop x
 
@@ -293,8 +293,8 @@ theorem restrictUniversalDerivation_isUniversal (e : U ≤ f ⁻¹ᵁ V) :
           ((f.resLE V U e).relativeDifferentials) =>
         E.postcomp (huniv'.desc D).val) hforward)).trans (huniv'.postcomp_desc D)
   exact ⟨restrictToResLE f e ≫ huniv'.desc D, hex, fun g hg => restrict_hom_ext f fun W x =>
-    (PresheafOfModules.Derivation.congr_d hg x).trans
-      (PresheafOfModules.Derivation.congr_d hex x).symm⟩
+    (PresheafOfModulesOfCommRing.Derivation.congr_d hg x).trans
+      (PresheafOfModulesOfCommRing.Derivation.congr_d hex x).symm⟩
 
 /-- **Stacks Project, Tag 01US.** Let `f : X ⟶ S` be a morphism of schemes and let `U ⊆ X`,
 `V ⊆ S` be open subschemes with `f(U) ⊆ V`. There is a unique isomorphism

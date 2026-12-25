@@ -65,7 +65,7 @@ theorem restrictGraph_top_map_actHom (h : H) (f : (G.descentPresheaf Λ N ρ).ob
     rfl
   have hz : g.base y ∈ G.sheet G.topOver h⁻¹ := by
     refine Scheme.Hom.mem_agreeLocus_of_comp_eq _ _ _ _ g ?_ y
-    show g ≫ (pullback.fst _ _ ≫ 𝟙 _) ≫ G.act h⁻¹ = g ≫ pullback.snd _ _
+    change g ≫ (pullback.fst _ _ ≫ 𝟙 _) ≫ G.act h⁻¹ = g ≫ pullback.snd _ _
     rw [Category.comp_id, ← Category.assoc, hg₁, hg₂, ← G.act_mul, inv_mul_cancel, G.act_one]
   have hfst : (pullback.fst G.topOver.left.hom G.cover.hom).base (g.base y) =
       (G.act h).base y := by
@@ -96,7 +96,7 @@ theorem isFiniteTypeLocallyConstant_descentSheaf [Module.Finite Λ N] :
   intro W
   refine ⟨PUnit.{u + 2}, fun _ ↦ G.fiberObj W, fun _ ↦ G.fiberObjFst W,
     G.ofArrows_fiberObjFst_mem W, fun _ ↦ ⟨ModuleCat.of Λ N, ?_, ⟨?_⟩⟩⟩
-  · show Module.Finite Λ N
+  · change Module.Finite Λ N
     infer_instance
   · exact Stacks.ConstantSheaf.Localization.overPullbackIsoOfMap X.smallEtaleTopology
       (ModuleCat.{max (u + 1) v} Λ) (G.fiberObjSnd W) (G.descentSheaf Λ N ρ) _
@@ -223,7 +223,7 @@ theorem autRepresentation_galoisAut (σ : EtaleFundamentalGroup X x) :
     autRepresentation A ρ hρ (galoisAut x σ A) = ρ σ⁻¹ := by
   have h := (surjective_galoisAut A (galoisAut x σ A)).choose_spec
   simp only at h
-  show ρ (surjective_galoisAut A (galoisAut x σ A)).choose⁻¹ = ρ σ⁻¹
+  change ρ (surjective_galoisAut A (galoisAut x σ A)).choose⁻¹ = ρ σ⁻¹
   refine eq_of_galoisAut_eq A ρ hρ ?_
   rw [galoisAut_inv, galoisAut_inv, h]
 
@@ -331,13 +331,13 @@ theorem GaloisTrivialization.exists_hom (e : GaloisTrivialization A F M)
     obtain ⟨σ, rfl⟩ := surjective_galoisAut A τ
     let m := (finiteEtaleToEtale X).map (galoisAutHom x σ A)
     ext s
-    have hρ : (((monodromyAction x).obj F.obj).ρ σ).hom (ι s) = ι (F.obj.map m.op s) :=
+    have hρ : (((monodromyAction x).obj F.obj).ρ σ).asHom.hom (ι s) = ι (F.obj.map m.op s) :=
       monodromyAction_ρ_ι_apply F.obj σ (op A) s
-    have hρ' : (((monodromyAction x).obj F'.obj).ρ σ).hom (ι' (f s)) =
+    have hρ' : (((monodromyAction x).obj F'.obj).ρ σ).asHom.hom (ι' (f s)) =
         ι' (F'.obj.map m.op (f s)) :=
       monodromyAction_ρ_ι_apply F'.obj σ (op A) (f s)
-    have hcomm : g.hom ((((monodromyAction x).obj F.obj).ρ σ).hom (ι s)) =
-        (((monodromyAction x).obj F'.obj).ρ σ).hom (g.hom (ι s)) :=
+    have hcomm : g.hom ((((monodromyAction x).obj F.obj).ρ σ).asHom.hom (ι s)) =
+        (((monodromyAction x).obj F'.obj).ρ σ).asHom.hom (g.hom (ι s)) :=
       ConcreteCategory.congr_hom (g.comm σ) (ι s)
     have key : ι' (f (F.obj.map m.op s)) = ι' (F'.obj.map m.op (f s)) := by
       refine (hfι _).trans ?_
@@ -399,7 +399,7 @@ theorem monodromyDescentSectionsEquiv_map (σ : EtaleFundamentalGroup X x)
   have : ConnectedSpace (A.etaleGaloisCovering hX).cover.left := A.connectedSpace
   refine ((A.etaleGaloisCovering hX).descentSectionsEquiv_map_actHom N.V
     (autRepresentation A (actionLinearRepr N) hN) (galoisAut x σ A) d).trans ?_
-  show autRepresentation A (actionLinearRepr N) hN (galoisAut x σ A)⁻¹
+  change autRepresentation A (actionLinearRepr N) hN (galoisAut x σ A)⁻¹
       (monodromyDescentSectionsEquiv hX A N hN d) =
     actionLinearRepr N σ (monodromyDescentSectionsEquiv hX A N hN d)
   rw [← galoisAut_inv, autRepresentation_galoisAut, inv_inv]
@@ -481,7 +481,7 @@ instance : (monodromyFTLCFunctor hX htriv).EssSurj where
     let N₀ := N.obj.obj.obj
     have hN : ∀ σ, galoisAut x σ A = 1 → actionLinearRepr N₀ σ = 1 := fun σ hσ ↦ by
       have h1 : N₀.ρ σ = 1 := hK σ (hA hσ)
-      change ModuleCat.Hom.hom (N₀.ρ σ) = 1
+      change ModuleCat.Hom.hom (N₀.ρ σ).asHom = 1
       rw [h1]
       rfl
     have : Module.Finite Λ N₀.V := N.property
@@ -495,16 +495,16 @@ instance : (monodromyFTLCFunctor hX htriv).EssSurj where
       (Action.mkIso E.toModuleIso fun σ ↦ ?_)))⟩⟩
     refine ModuleCat.hom_ext (LinearMap.ext fun v ↦ ?_)
     obtain ⟨d, rfl⟩ := (e.monodromyEquiv hX).surjective v
-    have h1 : (((monodromyAction x).obj D.obj).ρ σ).hom (e.monodromyEquiv hX d) =
+    have h1 : (((monodromyAction x).obj D.obj).ρ σ).asHom.hom (e.monodromyEquiv hX d) =
         e.monodromyEquiv hX
           (D.obj.map ((finiteEtaleToEtale X).map (galoisAutHom x σ A)).op d) :=
       monodromyAction_ρ_ι_apply D.obj σ (op A) d
-    change E ((((monodromyAction x).obj D.obj).ρ σ).hom (e.monodromyEquiv hX d)) =
-      (N₀.ρ σ).hom (E (e.monodromyEquiv hX d))
+    change E ((((monodromyAction x).obj D.obj).ρ σ).asHom.hom (e.monodromyEquiv hX d)) =
+      (N₀.ρ σ).asHom.hom (E (e.monodromyEquiv hX d))
     rw [h1]
     change monodromyDescentSectionsEquiv hX A N₀ hN ((e.monodromyEquiv hX).symm
         (e.monodromyEquiv hX _)) =
-      (N₀.ρ σ).hom (monodromyDescentSectionsEquiv hX A N₀ hN ((e.monodromyEquiv hX).symm
+      (N₀.ρ σ).asHom.hom (monodromyDescentSectionsEquiv hX A N₀ hN ((e.monodromyEquiv hX).symm
         (e.monodromyEquiv hX d)))
     rw [LinearEquiv.symm_apply_apply, LinearEquiv.symm_apply_apply]
     exact monodromyDescentSectionsEquiv_map hX A N₀ hN σ d

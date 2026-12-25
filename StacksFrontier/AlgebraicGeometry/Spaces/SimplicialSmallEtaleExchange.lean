@@ -172,8 +172,10 @@ instance guitartExact_constForgetTwoSquare : (constForgetTwoSquare f).GuitartExa
   intro X₂ X₃ g
   have : Nonempty ((constForgetTwoSquare f).StructuredArrowRightwards g) := ⟨canonicalObj g⟩
   exact zigzag_isConnected fun j₁ j₂ ↦
-    (zigzag_canonicalObj j₁).trans (zigzag_symmetric.symm _ _ (zigzag_canonicalObj j₂))
+    (zigzag_canonicalObj j₁).trans (zigzag_symm.symm _ _ (zigzag_canonicalObj j₂))
 
+set_option synthInstance.maxHeartbeats 400000 in
+-- instance search for the (co)continuity of the sheaf pushforwards in the statement
 /-- **Stacks 0DE7.** The direct image of forgetting the degree commutes with base change:
 `ε_{Z₂,*} ∘ c⁻¹ ≅ f⁻¹ ∘ ε_{Z₁,*}` on sheaves of sets, i.e.
 `Ran_{ε₂}(F ∘ c_étale) ≅ (Ran_{ε₁} F) ∘ f_étale`. -/

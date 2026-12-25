@@ -186,7 +186,7 @@ theorem eulerCharacteristic_tensorLeft_coimage_idealToClosedSubscheme {k : Type 
       (finsum_alternating_finrank_unit_eq_finrank_of_isAffine _)
   change @eulerCharacteristic k _ X f _ _ h2 =
     @eulerCharacteristic k _ X f _ _ h1 + @eulerCharacteristic k _ X f _ _ h3 at hadd
-  show @eulerCharacteristic k _ X f _ _ h1 = _
+  change @eulerCharacteristic k _ X f _ _ h1 = _
   rw [← hmid, hadd, hlast]
   ring
 
@@ -331,8 +331,7 @@ theorem exists_le_invertibleCurveDegree_le_of_ne_zero {k : Type u} [Field k]
   -- The twist `ℐ ⟶ ℒ^{-1} ⊗ ω_X` of `φ`.
   have hφ' : (E.toAdjunction.homEquiv _ _) φ ≠ 0 := fun h0 => hφ (by
     rw [← (E.toAdjunction.homEquiv _ _).symm_apply_apply φ, h0, Adjunction.homEquiv_counit,
-      Functor.map_zero, zero_comp]
-    rfl)
+      Functor.map_zero, zero_comp])
   have hφ₀' : kernel.ι (Scheme.IdealSheafData.idealToClosedSubscheme Z
       (Scheme.IdealSheafData.vanishingIdeal T₀)) ≫ (E.toAdjunction.homEquiv _ _) φ = 0 := by
     have h1 := E.toAdjunction.homEquiv_naturality_left (kernel.ι
@@ -347,6 +346,7 @@ theorem exists_le_invertibleCurveDegree_le_of_ne_zero {k : Type u} [Field k]
   let β := Scheme.IdealSheafData.idealToClosedSubscheme Z (Scheme.IdealSheafData.vanishingIdeal T)
   -- The injection `ℒ ⊗ ℐ𝒪_Y ⟶ ω_X`.
   have : Mono (E.functor.map ψ') := E.functor.map_mono ψ'
+  have hcm : Mono (E.counit.app ω) := inferInstanceAs (Mono (E.counitIso.app ω).hom)
   have hmψ : Mono (E.functor.map ψ' ≫ E.counit.app ω) := mono_comp _ _
   have hψ : E.functor.map ψ' ≫ E.counit.app ω ≠ 0 := fun h0 => hψ' (E.functor.map_injective (by
     rw [Functor.map_zero]

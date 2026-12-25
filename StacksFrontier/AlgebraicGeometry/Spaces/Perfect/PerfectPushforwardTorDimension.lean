@@ -254,6 +254,8 @@ end MayerVietoris
 
 section Affine
 
+set_option synthInstance.maxHeartbeats 400000 in
+-- instance search for presheaves on the big fppf site in the étale chart composition
 /-- A perfect morphism precomposed with an étale morphism is perfect: an étale chart of the source
 followed by the étale morphism is an étale chart of the target of the étale morphism. -/
 theorem isPerfect_comp_of_isEtale {F G H : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {j : F ⟶ G}

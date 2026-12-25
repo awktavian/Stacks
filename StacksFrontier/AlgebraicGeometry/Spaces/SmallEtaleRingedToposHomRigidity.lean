@@ -118,7 +118,7 @@ private theorem denseYonedaEquiv_symm_naturality {C : Type v} [Category.{u} C] {
     have hh := ConcreteCategory.congr_hom (e.inv_hom_id_app U)
       (show (P ⋙ uliftFunctor.{u + 1, u}).obj U from ULift.up x)
     exact congrArg (fun z : ULift.{u + 1, u} (P.obj U) ↦ z.down) hh
-  show q.hom.app (I.op.obj U) (((denseYonedaEquiv K I Z P e H).symm s).app U x) =
+  change q.hom.app (I.op.obj U) (((denseYonedaEquiv K I Z P e H).symm s).app U x) =
     ((denseYonedaEquiv K I Z P e H').symm (q.hom.app (op Z) s)).app U x
   rw [← hx]
   calc _ = q.hom.app (I.op.obj U) (H.obj.map k.op s) :=
@@ -279,7 +279,7 @@ theorem sectionEquivChartFiberHom_naturality (V : SmallEtale B S hS Y.1)
       sectionEquivChartFiberHom B S hS f V F s ≫ q.hom := by
   refine chartFiber_hom_ext B S hS f V fun U g ↦ ?_
   generalize baseChangeArrowOfChartFiber B S hS f V U g = h
-  show ((sectionEquivChartFiberHom B S hS f V G)
+  change ((sectionEquivChartFiberHom B S hS f V G)
       (((smallEtaleRingedToposHom B S hS f).toToposHom.pushforward.map q).hom.app
         (op V) s)).app (op U) (chartFiberOfBaseChangeArrow B S hS f V U h) =
     q.hom.app (op U) ((sectionEquivChartFiberHom B S hS f V F s).app (op U)
@@ -399,6 +399,21 @@ private theorem twoMorphism_app_eq_id_of_corepresentation
       (congr_app (congrArg (fun z ↦ z.hom) t.commutes) (op V)) b)
     hjoint F s
 
+/-- Products of sheaves of sets on the small étale site, supplied directly: instance search
+for them times out under Lean v4.35.0. -/
+private instance (priority := high) hasLimitsOfShape_discrete_smallEtaleSheaf' (J : Type u) :
+    HasLimitsOfShape (Discrete J) (Sheaf (SmallEtale.topology B S hS X.1) (Type u)) :=
+  haveI : HasLimitsOfShape (Discrete J) (Type u) := Types.hasLimitsOfShape
+  haveI : HasLimitsOfShape (Discrete J) ((SmallEtale B S hS X.1)ᵒᵖ ⥤ Type u) :=
+    functorCategoryHasLimitsOfShape
+  hasLimitsOfShape_of_hasLimitsOfShape_createsLimitsOfShape
+    (sheafToPresheaf (SmallEtale.topology B S hS X.1) (Type u))
+
+private instance (priority := high) hasLimit_discreteFunctor_smallEtaleSheaf' {J : Type u}
+    (F : J → Sheaf (SmallEtale.topology B S hS X.1) (Type u)) :
+    HasLimit (Discrete.functor F) :=
+  (hasLimitsOfShape_discrete_smallEtaleSheaf' B S hS J).has_limit _
+
 section Affine
 
 variable (V : SmallEtale B S hS Y.1)
@@ -434,7 +449,7 @@ private theorem sectionEquivSheafOfMono_naturality
         (((smallEtaleRingedToposHom B S hS f).toToposHom.pushforward.map q).hom.app (op V) a) =
       sectionEquivSheafOfMono B S hS f V G a ≫ q := by
   refine sheafOfMono_hom_ext (chartCoordinateMap B S hS f V) _ _ ?_
-  show sheafOfMonoUnit (chartCoordinateMap B S hS f V) ≫
+  change sheafOfMonoUnit (chartCoordinateMap B S hS f V) ≫
       (sectionEquivSheafOfMono B S hS f V H _).hom =
     sheafOfMonoUnit (chartCoordinateMap B S hS f V) ≫
       (sectionEquivSheafOfMono B S hS f V G a).hom ≫ q.hom
@@ -452,7 +467,7 @@ private theorem sectionEquivSheafOfMono_fSharp
           (smallEtaleRingedToposHom B S hS f)).hom.app (op V) b) =
       sheafOfMonoLift (chartCoordinateMap B S hS f V)
         (chartFiberCoordinate B S hS f V b) := by
-  show (sheafOfMonoHomEquiv (chartCoordinateMap B S hS f V) _).symm
+  change (sheafOfMonoHomEquiv (chartCoordinateMap B S hS f V) _).symm
     (sectionEquivChartFiberHom B S hS f V (structureSetSheaf B S hS X) _) = _
   rw [sectionEquivChartFiberHom_fSharp]
   rfl

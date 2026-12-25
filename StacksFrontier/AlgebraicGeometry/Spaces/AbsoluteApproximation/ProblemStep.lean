@@ -87,12 +87,12 @@ theorem problemStep {X : (BigFppfOver B (⊤_ Scheme.{u}) hZ)ᵒᵖ ⥤ Type u}
   have heW : eW ≫ a = ι := by
     apply (BigFppfOver.toScheme B (⊤_ Scheme.{u}) hZ).map_injective
     rw [map_openSiteObjectHom, Functor.map_comp]
-    show ((BigFppfOver.toScheme B (⊤_ Scheme.{u}) hZ).map a).isoOpensRange.inv ≫
+    change ((BigFppfOver.toScheme B (⊤_ Scheme.{u}) hZ).map a).isoOpensRange.inv ≫
       (BigFppfOver.toScheme B (⊤_ Scheme.{u}) hZ).map a = Wo.ι
     exact Scheme.Hom.isoOpensRange_inv_comp _
   have : IsIso eW := by
     have : IsIso ((BigFppfOver.toScheme B (⊤_ Scheme.{u}) hZ).map eW) := by
-      show IsIso ((BigFppfOver.toScheme B (⊤_ Scheme.{u}) hZ).map a).isoOpensRange.inv
+      change IsIso ((BigFppfOver.toScheme B (⊤_ Scheme.{u}) hZ).map a).isoOpensRange.inv
       infer_instance
     exact isIso_of_reflects_iso eW (BigFppfOver.toScheme B (⊤_ Scheme.{u}) hZ)
   let wU : yoneda.obj Ws ⟶ U.toFunctor := yoneda.map eW ≫ bW
@@ -165,7 +165,7 @@ theorem problemStep {X : (BigFppfOver B (⊤_ Scheme.{u}) hZ)ᵒᵖ ⥤ Type u}
       atlas := f
       etale_atlas := (isEtale_iff_presheaf_of_yoneda B (⊤_ Scheme.{u}) hZ f).1 hfet
       baseIncl := eU.inv ≫ U.ι
-      mono_baseIncl := inferInstance
+      mono_baseIncl := @mono_comp _ _ _ _ _ _ (IsIso.mono_of_iso _) _ (inferInstance : Mono U.ι)
       isPullback_baseIncl := hsqWs.of_iso (Iso.refl _) eU (Iso.refl _) (Iso.refl _)
         (Category.id_comp _).symm ((Category.comp_id _).trans (Category.id_comp _).symm)
         (by simp) ((Category.comp_id _).trans (Category.id_comp _).symm)

@@ -41,7 +41,7 @@ variable {C : Type*} [Category C] [Abelian C]
 /-- The kernel of `e ≫ g`, carried along the isomorphism `e`, is the kernel of `g`. -/
 theorem Subobject.map_hom_kernelSubobject_iso_comp {A B Z : C} (e : A ≅ B) (g : B ⟶ Z) :
     (Subobject.map e.hom).obj (kernelSubobject (e.hom ≫ g)) = kernelSubobject g := by
-  show (Subobject.map e.hom).obj (Subobject.mk (kernel.ι (e.hom ≫ g))) =
+  change (Subobject.map e.hom).obj (Subobject.mk (kernel.ι (e.hom ≫ g))) =
     Subobject.mk (kernel.ι g)
   rw [Subobject.map_mk]
   exact Subobject.mk_eq_mk_of_comm _ _ (kernelIsIsoComp e.hom g) (by simp)
@@ -95,6 +95,11 @@ noncomputable def restrictBaseChangeModuleIso :
     (modulePullback B S hS (D.relativeMap h)).obj (D.baseChangeModule T') ≅
       D.baseChangeModule T :=
   ((D.baseChangeComparison h).app D.F).symm
+
+/-- Shortcut: `F_T ≅ F_{T'}|_{X_T}` is a monomorphism (instance search times out without it). -/
+instance (priority := high) mono_restrictBaseChangeModuleIso_inv :
+    Mono (D.restrictBaseChangeModuleIso h).inv :=
+  IsIso.mono_of_iso _
 
 /-- **The restriction of a quotient of `F_{T'}` to `X_T` is a given quotient of `F_T`** exactly
 when the kernel of `F_{T'}|_{X_T} ⟶ (F_{T'}/K')|_{X_T}` is the image of `K` under

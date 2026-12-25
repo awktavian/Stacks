@@ -53,6 +53,12 @@ variable {Λ Λ' : Type (u + 1)} [CommRing Λ] [CommRing Λ'] (φ : Λ →+* Λ'
 
 section Hom
 
+/-- Sheafification of presheaves of commutative rings on the small model of the small étale site,
+with its universes pinned. -/
+instance (priority := high) hasSheafify_topology_coefficientChange (Z : Scheme.{u}) :
+    HasSheafify (topology Z) CommRingCat.{u + 1} :=
+  Stacks.SheafifyCommRing.hasSheafifyCommRingCat.{0, u + 1, u + 1} (topology Z)
+
 /-- **The map of constant sheaves of rings `Λ̲ ⟶ Λ̲'`** induced by `φ` on the small model of the
 small étale site of `Z`. -/
 def coefficientMap (Z : Scheme.{u}) : (ringedTopos Λ Z).O ⟶ (ringedTopos Λ' Z).O :=
@@ -152,7 +158,7 @@ theorem fSharpCompatible_coefficientHom_square :
   unfold RingedToposSiteHom.FSharpCompatible
   rw [c₂]
   refine (Category.comp_id _).trans ?_
-  show structureMap Λ h ≫
+  change structureMap Λ h ≫
       ((baseChange h).sheafPushforwardContinuous CommRingCat.{u + 1} (topology X) (topology Y)).map
         (coefficientMap φ Y) ≫ 𝟙 _ =
     coefficientMap φ X ≫ structureMap Λ' h ≫ 𝟙 _
@@ -164,7 +170,7 @@ theorem fSharpCompatible_coefficientHom_square :
     (Opposite.op ((baseChange h).obj V.unop))
   have h₃ := toSheafify_app_comp_coefficientMap_app φ X V
   have h₄ := toSheafify_app_comp_structureMap_app Λ' h V
-  show (toSheafify (topology X) ((Functor.const _).obj (CommRingCat.of Λ))).app V ≫
+  change (toSheafify (topology X) ((Functor.const _).obj (CommRingCat.of Λ))).app V ≫
       (structureMap Λ h).hom.app V ≫ (coefficientMap φ Y).hom.app
         (Opposite.op ((baseChange h).obj V.unop)) =
     (toSheafify (topology X) ((Functor.const _).obj (CommRingCat.of Λ))).app V ≫

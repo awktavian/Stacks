@@ -221,7 +221,7 @@ private theorem completionSubfunctor_square_isPullback
   refine ⟨⟨x, ?_⟩, ?_, ?_⟩
   · exact (hasImageIn_preimage_iff B S hS f T U.unop x.down).2 (hval ▸ y.2)
   · rfl
-  · exact Subtype.ext (ULift.ext _ _ hval)
+  · exact Subtype.ext (ULift.ext hval)
 
 /-- **Stacks 0APV.** Completion is compatible with base change: for a morphism `f : X' ⟶ X`
 of presheaves on the big fppf site of `S` and a set `T` of points of `X`, the square formed
@@ -265,7 +265,7 @@ theorem isRepresentableByAlgebraicSpacesULift_completionMap
     (sheafToPresheaf J (Type (u + 1)))
   have hcomm : (sheafifiedULiftMap B S hS f).hom ≫ eX.inv = eX'.inv ≫ H.map f := by
     have hn' : H.map f ≫ eX.hom = eX'.hom ≫ (sheafifiedULiftMap B S hS f).hom := by
-      show (Functor.whiskerRight f uliftFunctor.{u + 1}) ≫
+      change (Functor.whiskerRight f uliftFunctor.{u + 1}) ≫
           J.toSheafify (X ⋙ uliftFunctor.{u + 1}) =
         J.toSheafify (X' ⋙ uliftFunctor.{u + 1}) ≫
           J.sheafifyMap (Functor.whiskerRight f uliftFunctor.{u + 1})

@@ -270,6 +270,8 @@ section Pullback
 variable {T' : Scheme.{u}} (k : T' ⟶ T) {M : T.Modules} {M' : T'.Modules}
   (e : M' ≅ (Scheme.Modules.pullback k).obj M)
 
+set_option synthInstance.maxHeartbeats 400000 in
+-- instance search for cokernels preserved by `Scheme.Modules.pullback` is deep
 /-- The cokernel of the base change of a subobject inclusion is the base change of the cokernel. -/
 def cokernelPullbackIso (S : Subobject M) :
     cokernel ((Scheme.Modules.pullback k).map S.arrow ≫ e.inv) ≅

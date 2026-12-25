@@ -70,6 +70,7 @@ def LAdicSheaf.geometricCohomologyLevelIso (F : LAdicSheaf B X ℓ) (i : ℤ) (n
     (compactSupportFrobeniusCohomologyGroupRestrictScalarsIso (PadicInt.toZModPow (n + 1)) f j kbar
       (LAdicSheaf.levelComplex B X ℓ F n) i).symm
 
+omit [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f] in
 /-- The level comparison carries `π_X^*` to `π_X^*`. -/
 theorem LAdicSheaf.geometricCohomologyLevelIso_frobenius (F : LAdicSheaf B X ℓ) (i : ℤ) (n : ℕ) :
     (LAdicSheaf.geometricCompactlySupportedCohomologySystemPullback B X ℓ f j kbar F i
@@ -100,8 +101,8 @@ def integralCoinvariantsLevelMap (n : ℕ) :
       (ModuleCat.restrictScalars.{u + 1} (PadicInt.toZModPow (n + 1))).obj
         (ModuleCat.of (ZMod (ℓ ^ (n + 1))) (ULift.{u + 1} (levelCoinvariants H ρ (n + 1)))) where
   toFun x := ULift.up (integralCoinvariantsReduction H ρ (n + 1) x.down)
-  map_add' x y := ULift.ext _ _ (map_add (integralCoinvariantsReduction H ρ (n + 1)) x.down y.down)
-  map_smul' c x := ULift.ext _ _
+  map_add' x y := ULift.ext (map_add (integralCoinvariantsReduction H ρ (n + 1)) x.down y.down)
+  map_smul' c x := ULift.ext
     (LinearMap.map_smulₛₗ (integralCoinvariantsReduction H ρ (n + 1)) c x.down)
 
 omit [H.Normal] in
@@ -112,6 +113,7 @@ theorem integralCoinvariantsLevelMap_apply (n : ℕ) (x : integralCoinvariantsMo
       integralCoinvariantsReduction H ρ (n + 1) x.down :=
   rfl
 
+omit [H.Normal] in
 open Pointwise in
 /-- The kernel of `integralCoinvariantsLevelMap` is `ℓ^{n+1} (ℤ_ℓ^r)_H`. -/
 theorem ker_integralCoinvariantsLevelMap (n : ℕ) :
@@ -121,7 +123,7 @@ theorem ker_integralCoinvariantsLevelMap (n : ℕ) :
     ULift.moduleEquiv
   have : LinearMap.ker (integralCoinvariantsLevelMap ℓ H ρ n) =
       (LinearMap.ker (integralCoinvariantsReduction H ρ (n + 1))).comap eU.toLinearMap :=
-    Submodule.ext fun x => ⟨fun h => congrArg ULift.down h, fun h => ULift.ext _ _ h⟩
+    Submodule.ext fun x => ⟨fun h => congrArg ULift.down h, fun h => ULift.ext h⟩
   rw [this, ker_integralCoinvariantsReduction', Submodule.comap_equiv_eq_map_symm,
     Submodule.map_smul'', Submodule.map_top, LinearEquiv.range]
 
@@ -130,7 +132,7 @@ omit [H.Normal] in
 theorem surjective_integralCoinvariantsLevelMap (n : ℕ) :
     Function.Surjective (integralCoinvariantsLevelMap ℓ H ρ n) := fun y => by
   obtain ⟨x, hx⟩ := surjective_integralCoinvariantsReduction H ρ (n + 1) y.down
-  exact ⟨ULift.up x, ULift.ext _ _ hx⟩
+  exact ⟨ULift.up x, ULift.ext hx⟩
 
 /-- **`(ℤ_ℓ^r)_H / ℓ^{n+1} ≅ ((ℤ/ℓ^{n+1})^r)_H`.** -/
 def integralCoinvariantsQuotientEquiv (n : ℕ) :
@@ -141,6 +143,7 @@ def integralCoinvariantsQuotientEquiv (n : ℕ) :
   (Submodule.quotEquivOfEq _ _ (ker_integralCoinvariantsLevelMap ℓ H ρ n).symm).trans
     (LinearMap.quotKerEquivOfSurjective _ (surjective_integralCoinvariantsLevelMap ℓ H ρ n))
 
+omit [H.Normal] in
 /-- `integralCoinvariantsQuotientEquiv` sends the class of `x` to the reduction of `x`. -/
 theorem integralCoinvariantsQuotientEquiv_mk (n : ℕ) (x : integralCoinvariantsModule.{u + 1} H ρ) :
     (integralCoinvariantsQuotientEquiv ℓ H ρ n (Submodule.Quotient.mk x)).down =
@@ -159,7 +162,7 @@ theorem integralCoinvariantsQuotientEquiv_end (n : ℕ)
       (c : ZMod (ℓ ^ (n + 1))) • levelCoinvariantsFrobenius H ρ φ (n + 1)
         (integralCoinvariantsQuotientEquiv ℓ H ρ n x).down := by
   obtain ⟨y, rfl⟩ := Submodule.Quotient.mk_surjective _ x
-  show integralCoinvariantsReduction H ρ (n + 1)
+  change integralCoinvariantsReduction H ρ (n + 1)
       ((c : ℤ_[ℓ]) • coinvariantsFrobenius H ρ φ y.down) = _
   rw [LinearMap.map_smulₛₗ, integralCoinvariantsReduction_coinvariantsFrobenius, map_natCast]
   rfl
@@ -175,6 +178,7 @@ variable [ConnectedSpace X.1] (x : GeometricPoint X.1) {r : ℕ}
   [CompactSpace (EtaleFundamentalGroup X.1 x)]
   (H : Subgroup (EtaleFundamentalGroup X.1 x)) [H.Normal] (φ : EtaleFundamentalGroup X.1 x)
 
+omit [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f] in
 /-- **A level isomorphism with the level coinvariants is one with the quotient of
 `(ℤ_ℓ^r)_H`**: an isomorphism `H²_c(X_k̄, ℱ_{ρ,n+1}) ≅ ((ℤ/ℓ^{n+1})^r)_H` carrying `π_X^*` to
 `q · ρ(φ)` gives an element of the set `levelIsoSet` of level isomorphisms. -/
@@ -270,6 +274,7 @@ theorem ker_map_eq_of_levelIsoSet (M : ModuleCat.{u + 1} ℤ_[ℓ]) [Module.Fini
   intro s hs
   exact (Submodule.Quotient.mk_eq_zero _).1 (hinj (by rwa [map_zero]))
 
+omit [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f] in
 include hτ in
 /-- **`H²_c(X_k̄, ℱ_τ ⊗ ℚ_ℓ) ≅ (ℚ_ℓ^r)_H`, carrying `π_X^*` to `q · τ(φ)`, from the finite
 levels**: given, at every level, an isomorphism `H²_c(X_k̄, ℱ_{ρ,n+1}) ≅ ((ℤ/ℓ^{n+1})^r)_H`

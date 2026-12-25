@@ -33,7 +33,7 @@ corresponding automorphism of the `FintypeCat`-valued fibre functor. -/
 theorem autMulEquivEtaleFundamentalGroup_app_apply
     (σ : Aut (finiteEtaleFiberFintypeFunctor X base)) (A : FiniteEtaleOver X)
     (z : (finiteEtaleFiberFintypeFunctor X base).obj A) :
-    (((autMulEquivEtaleFundamentalGroup X base) σ).app A).hom z = σ • z :=
+    (((autMulEquivEtaleFundamentalGroup X base) σ).asIso.app A).hom z = σ • z :=
   rfl
 
 /-- **The connected cover attached to a proper open normal subgroup of `π₁`.** For an open
@@ -42,7 +42,7 @@ at least two points in its fibre at `base`, on which every element of `U` acts t
 theorem exists_connected_cover_of_isOpen_normal (U : Subgroup (EtaleFundamentalGroup X base))
     (hUn : U.Normal) (hUo : IsOpen (U : Set (EtaleFundamentalGroup X base))) (hne : U ≠ ⊤) :
     ∃ Z : FiniteEtaleOver X, ConnectedSpace Z.left ∧ PreGaloisCategory.IsGalois Z ∧
-      (∀ u ∈ U, ∀ z : (finiteEtaleFiberFunctor base).obj Z, (u.app Z).hom z = z) ∧
+      (∀ u ∈ U, ∀ z : (finiteEtaleFiberFunctor base).obj Z, (u.asIso.app Z).hom z = z) ∧
       2 ≤ Nat.card ((finiteEtaleFiberFunctor base).obj Z) := by
   set F := finiteEtaleFiberFintypeFunctor X base
   set e := autMulEquivEtaleFundamentalGroup X base
@@ -55,7 +55,7 @@ theorem exists_connected_cover_of_isOpen_normal (U : Subgroup (EtaleFundamentalG
   have hVo : IsOpen (V : Set (Aut F')) :=
     hUo.preimage ((continuous_autMulEquivEtaleFundamentalGroup X base).comp φ.symm.continuous)
   have hmem : ∀ σ : Aut F, φ σ ∈ V ↔ e σ ∈ U := fun σ => by
-    show e (φ.symm (φ σ)) ∈ U ↔ _
+    change e (φ.symm (φ σ)) ∈ U ↔ _
     rw [ContinuousMulEquiv.symm_apply_apply]
   have hVne : V ≠ ⊤ := by
     intro hV
@@ -70,7 +70,7 @@ theorem exists_connected_cover_of_isOpen_normal (U : Subgroup (EtaleFundamentalG
   obtain ⟨A, ⟨iso⟩⟩ := exists_lift_of_quotient_openSubgroup (F := F') W
   set ψ : F'.obj A ≃ F.obj A := (F.obj A).uSwitchEquiv
   have hψ : ∀ (σ : Aut F) (y : F'.obj A), ψ (φ σ • y) = σ • ψ y := fun σ y =>
-    (FintypeCat.uSwitchEquiv_naturality (σ.hom.app A) y).symm
+    (FintypeCat.uSwitchEquiv_naturality (σ.asIso.hom.app A) y).symm
   have hiso_inv : ∀ (σ : Aut F') (q : Aut F' ⧸ V), iso.inv.hom (σ • q) = σ • iso.inv.hom q :=
     fun σ q => congrArg (fun φ => φ q) (iso.inv.comm σ)
   have hiso_hom : ∀ y : F'.obj A, iso.inv.hom (iso.hom.hom y) = y := fun y =>
@@ -80,7 +80,7 @@ theorem exists_connected_cover_of_isOpen_normal (U : Subgroup (EtaleFundamentalG
   have hquot : ∀ σ ∈ V, ∀ q : Aut F' ⧸ V, σ • q = q := by
     intro σ hσ q
     obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective q
-    show (QuotientGroup.mk (σ * g) : Aut F' ⧸ V) = QuotientGroup.mk g
+    change (QuotientGroup.mk (σ * g) : Aut F' ⧸ V) = QuotientGroup.mk g
     rw [QuotientGroup.eq]
     simpa [mul_assoc] using hconj _ (V.inv_mem hσ) g
   have htrivA : ∀ σ ∈ V, ∀ y : F'.obj A, σ • y = y := by
@@ -99,7 +99,7 @@ theorem exists_connected_cover_of_isOpen_normal (U : Subgroup (EtaleFundamentalG
         iso.inv.hom (QuotientGroup.mk g) := by
       rw [φ.apply_symm_apply]
       exact (hiso_inv g _).symm.trans (congrArg _ (by
-        show (QuotientGroup.mk (g * 1) : Aut F' ⧸ V) = QuotientGroup.mk g
+        change (QuotientGroup.mk (g * 1) : Aut F' ⧸ V) = QuotientGroup.mk g
         rw [mul_one]))
     rw [h1, h2, hg]
     exact (congrArg ψ (hiso_hom (ψ.symm y))).trans (ψ.apply_symm_apply y)
@@ -112,7 +112,7 @@ theorem exists_connected_cover_of_isOpen_normal (U : Subgroup (EtaleFundamentalG
   have hinj : Function.Injective (F.map i) :=
     (ConcreteCategory.mono_iff_injective_of_preservesPullback (F.map i)).1 inferInstance
   have hequiv : ∀ (σ : Aut F) (w : F.obj Z), F.map i (σ • w) = σ • F.map i w := fun σ w =>
-    (congrArg (fun φ => φ w) (σ.hom.naturality i)).symm
+    (congrArg (fun φ => φ w) (σ.asIso.hom.naturality i)).symm
   have hstabA : ∀ g : Aut F, g • a₀ = a₀ → φ g ∈ V := by
     intro g hg
     have h1 : ψ (iso.inv.hom (φ g • (QuotientGroup.mk 1 : Aut F' ⧸ V))) =
@@ -156,7 +156,7 @@ theorem exists_connected_cover_of_isOpen_normal (U : Subgroup (EtaleFundamentalG
       exact Subgroup.one_lt_index_of_ne_top hVne
     have hle : Nat.card (F.obj A) ≤ Nat.card (F.obj Z) :=
       Nat.card_le_card_of_surjective _ hsurj
-    show 2 ≤ Nat.card (F.obj Z)
+    change 2 ≤ Nat.card (F.obj Z)
     omega
 
 end AlgebraicGeometry

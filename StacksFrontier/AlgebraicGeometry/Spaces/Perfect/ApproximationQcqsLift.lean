@@ -87,6 +87,12 @@ attribute [local instance] HasDerivedCategory.standard etaleModulePullback_addit
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
+/-- Discrete limits of presheaves on the big fppf site, given directly: instance search for them
+times out under Lean v4.35.0. -/
+local instance (priority := high) hasLimitsOfShape_discrete_presheaf_approximationQcqsLift
+    (J : Type) : HasLimitsOfShape (Discrete J) ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
+  Limits.functorCategoryHasLimitsOfShape
+
 /-- **The union of two open subspaces.** For open subspaces `U` and `Y` of an algebraic space
 `W` there is an open subspace `Q` with points `|U| ∪ |Y|`, containing `Y`, through which `U`
 factors by `κ`, and in which `(Y ⊆ Q, κ : U ⟶ Q)` is an elementary distinguished square. -/
@@ -248,7 +254,7 @@ theorem exists_isPerfect_lift (hsq : IsElementaryDistinguishedSquare B S hS W.2 
       exact (cancel_epi eZ.hom).1 (h3.trans comp_zero.symm)
     have h1 : y₁ = 0 := by
       rw [← (adjS.homEquiv _ _).apply_symm_apply y₁]
-      show adjS.homEquiv _ _ y₂ = 0
+      change adjS.homEquiv _ _ y₂ = 0
       rw [h2, Adjunction.homEquiv_unit, Functor.map_zero, comp_zero]
     have h0 : ιV.map y = 0 := (cancel_epi _).1 (h1.trans comp_zero.symm)
     exact ιV.map_injective (h0.trans (Functor.map_zero _ _ _).symm)

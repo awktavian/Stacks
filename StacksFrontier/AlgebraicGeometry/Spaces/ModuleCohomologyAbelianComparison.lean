@@ -119,6 +119,16 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (X : AlgebraicSpaces B S hS)
 
+attribute [local instance 5000] SmallEtale.instHasSheafify
+
+set_option synthInstance.maxHeartbeats 400000 in
+-- the limits needed for global sections of sheaves on the small étale site take a deep search
+/-- The global sections functor of abelian sheaves with coefficients in `u + 1` on the small
+étale site (instance search times out without this shortcut). -/
+local instance hasGlobalSectionsFunctor_moduleCohomologyAbelianComparison :
+    HasGlobalSectionsFunctor (SmallEtale.topology B S hS X.1) AddCommGrpCat.{u + 1} :=
+  hasGlobalSectionsFunctor_of_hasLimitsOfShape _ _
+
 /-- The underlying abelian sheaf of an `𝒪_X`-module, with its sections raised to the universe
 `u + 1` of the objects of the small étale site. -/
 abbrev moduleToAbelianSheaf :
@@ -226,6 +236,8 @@ local instance hasExt_sheaf_u :
     HasExt.{u + 1} (Sheaf (SmallEtale.topology B S hS X.1) AddCommGrpCat.{u}) :=
   HasExt.standard _
 
+set_option synthInstance.maxHeartbeats 400000 in
+-- `HasExt` from the Grothendieck abelian structure on étale sheaves takes a deep search
 /-- `Ext` groups in the universe `u + 1` between abelian sheaves on the small étale site with
 coefficients in `u + 1`: the category of these sheaves is Grothendieck abelian, the site being
 essentially small. -/
@@ -363,7 +375,7 @@ theorem ext_liftedConstantSheaf_moduleToAbelianSheaf_eq_zero
     (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O) I
     (by assumption) _
     (ModuleSheafCohomology.isTorsionFree_sheafify _ _ (fun _ => by
-      show Module.IsTorsionFree ℤ (ULift.{u} ℤ)
+      change Module.IsTorsionFree ℤ (ULift.{u} ℤ)
       exact Module.Flat.isTorsionFree)) n e'
 
 /-- The universe lift of abelian sheaves is additive. -/

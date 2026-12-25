@@ -57,6 +57,8 @@ noncomputable section
 
 variable {X Y S : Scheme.{u}}
 
+set_option synthInstance.maxHeartbeats 400000 in
+-- The `Epi` instance search on the composite times out at the default limit.
 /-- **Surjectivity of `𝒪_Y ⟶ f_* 𝒪_X` passes to a flat base change.** The degree-zero
 base-change comparison is invertible along a flat morphism ([Stacks, Tag 02KH]) and is
 compatible with the two canonical maps, and pullback preserves epimorphisms. -/
@@ -264,6 +266,8 @@ theorem exists_isOpen_notMem_supp_cokernel_unit (f : X ⟶ Y) (q : Y ⟶ S) (s :
   rintro _ ⟨w, hw, rfl⟩
   exact notMem_supp_cokernel_unit_of_restrict f U w hw
 
+set_option synthInstance.maxHeartbeats 400000 in
+-- The `Epi` instance search on the composite times out at the default limit.
 /-- **`𝒪_V ⟶ f_* 𝒪_X|_V` surjective gives `𝒪_V ⟶ (f ∣_ V)_* 𝒪` surjective**: the two maps
 differ by the isomorphisms of
 `ProjectiveSpaceHigherDirectImage.restrictUnitToPushforwardUnitSquare`. -/

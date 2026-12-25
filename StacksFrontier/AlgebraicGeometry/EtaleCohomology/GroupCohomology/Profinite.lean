@@ -76,36 +76,36 @@ private lemma exists_invariant_multiple_of_action_hom
     (hAcont : A.IsContinuous)
     (hAdisc : DiscreteTopology ((forget₂ (Action (ModuleCat.{v} ℤ) G) TopCat).obj A))
     (f : A ⟶ B) (x : ↑A.V)
-    (hy : ∀ (g : G), ConcreteCategory.hom (B.ρ g)
+    (hy : ∀ (g : G), ConcreteCategory.hom (B.ρ g).asHom
       (ConcreteCategory.hom f.hom x) = ConcreteCategory.hom f.hom x) :
     ∃ n : ℕ, 0 < n ∧ ∃ z : ↑A.V,
-      (∀ g, ConcreteCategory.hom (A.ρ g) z = z) ∧
+      (∀ g, ConcreteCategory.hom (A.ρ g).asHom z = z) ∧
         ConcreteCategory.hom f.hom z = (n : ℤ) • ConcreteCategory.hom f.hom x := by
   let : CompactSpace G := hG.1
   let : TopologicalSpace (↑A.V) := ((forget₂ (ModuleCat.{v} ℤ) TopCat).obj A.V).str
   let : DiscreteTopology (↑A.V) := hAdisc
   let : MulAction G (↑A.V) :=
-    { smul g x := ConcreteCategory.hom (A.ρ g) x
-      one_smul x := by change ConcreteCategory.hom (A.ρ 1) x = x; simp
+    { smul g x := ConcreteCategory.hom (A.ρ g).asHom x
+      one_smul x := by change ConcreteCategory.hom (A.ρ 1).asHom x = x; simp
       mul_smul g h x := by
-        show ConcreteCategory.hom (A.ρ (g * h)) x =
-          ConcreteCategory.hom (A.ρ g) (ConcreteCategory.hom (A.ρ h) x)
+        change ConcreteCategory.hom (A.ρ (g * h)).asHom x =
+          ConcreteCategory.hom (A.ρ g).asHom (ConcreteCategory.hom (A.ρ h).asHom x)
         rw [map_mul]
         rfl }
   let : DistribMulAction G (↑A.V) :=
-    { smul_zero g := map_zero (ConcreteCategory.hom (A.ρ g))
-      smul_add g := map_add (ConcreteCategory.hom (A.ρ g)) }
+    { smul_zero g := map_zero (ConcreteCategory.hom (A.ρ g).asHom)
+      smul_add g := map_add (ConcreteCategory.hom (A.ρ g).asHom) }
   let : MulAction G (↑B.V) :=
-    { smul g x := ConcreteCategory.hom (B.ρ g) x
-      one_smul x := by change ConcreteCategory.hom (B.ρ 1) x = x; simp
+    { smul g x := ConcreteCategory.hom (B.ρ g).asHom x
+      one_smul x := by change ConcreteCategory.hom (B.ρ 1).asHom x = x; simp
       mul_smul g h x := by
-        show ConcreteCategory.hom (B.ρ (g * h)) x =
-          ConcreteCategory.hom (B.ρ g) (ConcreteCategory.hom (B.ρ h) x)
+        change ConcreteCategory.hom (B.ρ (g * h)).asHom x =
+          ConcreteCategory.hom (B.ρ g).asHom (ConcreteCategory.hom (B.ρ h).asHom x)
         rw [map_mul]
         rfl }
   let : DistribMulAction G (↑B.V) :=
-    { smul_zero g := map_zero (ConcreteCategory.hom (B.ρ g))
-      smul_add g := map_add (ConcreteCategory.hom (B.ρ g)) }
+    { smul_zero g := map_zero (ConcreteCategory.hom (B.ρ g).asHom)
+      smul_add g := map_add (ConcreteCategory.hom (B.ρ g).asHom) }
   let : ContinuousSMul G (↑A.V) := ⟨(Action.isContinuous_def A).mp hAcont⟩
   let f' : A.V ⟶ B.V := f.hom
   let d : (↑A.V) →+ (↑B.V) :=
@@ -114,8 +114,8 @@ private lemma exists_invariant_multiple_of_action_hom
       map_add' := f'.hom.map_add }
   have hd : ∀ (g : G) (a : ↑A.V), d (g • a) = g • d a := by
     intro g a
-    show f'.hom (ConcreteCategory.hom (A.ρ g) a) =
-      ConcreteCategory.hom (B.ρ g) (f'.hom a)
+    change f'.hom (ConcreteCategory.hom (A.ρ g).asHom a) =
+      ConcreteCategory.hom (B.ρ g).asHom (f'.hom a)
     simpa [f'] using ConcreteCategory.congr_hom (f.comm g) a
   exact finite_orbit_sum_fixed continuous_smul d hd x hy
 
@@ -148,7 +148,7 @@ private lemma exists_preimage_of_exact_addCommGrpCat
   have hepi : Epi (kernel.lift S.g S.f S.zero) := S.exact_iff_epi_kernel_lift.mp hS
   obtain ⟨y, hy⟩ := (AddCommGrpCat.epi_iff_surjective _).mp hepi kx'
   have hk : (kernel.ι S.g).hom kx' = x := by
-    show ((AddCommGrpCat.kernelIsoKer S.g).inv ≫ kernel.ι S.g).hom kx = x
+    change ((AddCommGrpCat.kernelIsoKer S.g).inv ≫ kernel.ι S.g).hom kx = x
     rw [AddCommGrpCat.kernelIsoKer_inv_comp_ι]
     rfl
   refine ⟨y, ?_⟩
@@ -168,7 +168,7 @@ private noncomputable def invariantsUnitAppSingle {C D : Type*} [Category C] [Ca
       HomotopyCategory.Plus.singleFunctor C 0 ⋙ DerivedCategory.Plus.Qh ⋙
         F.rightDerivedFunctorPlus ⋙ DerivedCategory.Plus.homologyFunctor D 0 :=
   Functor.whiskerLeft (HomotopyCategory.Plus.singleFunctor C 0)
-    (Functor.whiskerRight F.rightDerivedFunctorPlusUnit
+    (Functor.whiskerRight F.rightDerivedFunctorPlusUnith
       (DerivedCategory.Plus.homologyFunctor D 0))
 
 private noncomputable def invariantsRightDerivedZeroIso {C D : Type*} [Category C]
@@ -178,7 +178,7 @@ private noncomputable def invariantsRightDerivedZeroIso {C D : Type*} [Category 
   have hunit : IsIso (invariantsUnitAppSingle F) := by
     have : ∀ X, IsIso ((invariantsUnitAppSingle F).app X) :=
       (Functor.isZero_and_preservesFiniteLimits_and_isIso_iff_preservesFiniteLimits
-        F F.rightDerivedFunctorPlus F.rightDerivedFunctorPlusUnit).2.2.2 inferInstance
+        F F.rightDerivedFunctorPlus F.rightDerivedFunctorPlusUnith).2.2.2 inferInstance
     exact NatIso.isIso_of_isIso_app _
   exact
     (Functor.isoWhiskerRight (Functor.mapSingleFunctorCompQhIso F)
@@ -194,7 +194,7 @@ private noncomputable def derivedRightDerivedCommShift {C D : Type*} [Category C
     [Abelian C] [Abelian D] [HasDerivedCategory C] [HasDerivedCategory D]
     (F : C ⥤ D) [F.Additive] [EnoughInjectives C] :
     F.rightDerivedFunctorPlus.CommShift ℤ :=
-  Functor.IsRightDerivedFunctor.commShift _ F.rightDerivedFunctorPlusUnit
+  Functor.IsRightDerivedFunctor.commShift _ F.rightDerivedFunctorPlusUnith
     (HomotopyCategory.Plus.quasiIso C) ℤ
 
 attribute [local instance] derivedRightDerivedCommShift
@@ -202,9 +202,9 @@ attribute [local instance] derivedRightDerivedCommShift
 private lemma derivedRightDerivedUnitCommShift {C D : Type*} [Category C] [Category D]
     [Abelian C] [Abelian D] [HasDerivedCategory C] [HasDerivedCategory D]
     (F : C ⥤ D) [F.Additive] [EnoughInjectives C] :
-    NatTrans.CommShift F.rightDerivedFunctorPlusUnit ℤ :=
+    NatTrans.CommShift F.rightDerivedFunctorPlusUnith ℤ :=
   Functor.IsRightDerivedFunctor.natTrans_commShift F.rightDerivedFunctorPlus
-    F.rightDerivedFunctorPlusUnit (HomotopyCategory.Plus.quasiIso C) ℤ
+    F.rightDerivedFunctorPlusUnith (HomotopyCategory.Plus.quasiIso C) ℤ
 
 attribute [local instance] derivedRightDerivedUnitCommShift
 
@@ -213,7 +213,7 @@ private lemma derivedRightDerivedTriangulated {C D : Type*} [Category C] [Catego
     (F : C ⥤ D) [F.Additive] [EnoughInjectives C] :
     F.rightDerivedFunctorPlus.IsTriangulated :=
   Functor.isTriangulated_of_isRightDerivedFunctor_mapHomotopyCategoryPlus F _
-    F.rightDerivedFunctorPlusUnit
+    F.rightDerivedFunctorPlusUnith
 
 attribute [local instance] derivedRightDerivedTriangulated
 
@@ -247,7 +247,7 @@ private lemma ι_map_baseSingleTrianglePlus {C : Type*} [Category C] [Abelian C]
 private lemma baseSingleTrianglePlus_distinguished {C : Type*} [Category C] [Abelian C]
     [HasDerivedCategory C] {S : ShortComplex C} (hS : S.ShortExact) :
     baseSingleTrianglePlus hS ∈ distTriang (DerivedCategory.Plus C) := by
-  show DerivedCategory.Plus.ι.mapTriangle.obj (baseSingleTrianglePlus hS) ∈
+  change DerivedCategory.Plus.ι.mapTriangle.obj (baseSingleTrianglePlus hS) ∈
     distTriang (DerivedCategory C)
   rw [ι_map_baseSingleTrianglePlus hS]
   exact hS.singleTriangle_distinguished
@@ -356,11 +356,11 @@ private lemma exists_annihilator_degree_one
   obtain ⟨x, hx⟩ := surjective_action_forget_map_of_epi S.g hS.epi_g y0.1
   have hx' : ConcreteCategory.hom gA.hom x = y0.1 := hx
   have hy0 : ∀ g : G,
-      ConcreteCategory.hom (B.ρ g) (ConcreteCategory.hom gA.hom x) =
+      ConcreteCategory.hom (B.ρ g).asHom (ConcreteCategory.hom gA.hom x) =
         ConcreteCategory.hom gA.hom x := by
     intro g
     rw [hx']
-    show (RB.ρ g) y0.1 = y0.1
+    change (RB.ρ g) y0.1 = y0.1
     exact y0.2 g
   obtain ⟨n, hn, z, hz, hgz⟩ := exists_invariant_multiple_of_action_hom hG A B
     (F₁.obj S.X₂).property S.X₂.property gA x hy0
@@ -369,7 +369,7 @@ private lemma exists_annihilator_degree_one
   let z0 : ↑RA.ρ.invariants := ⟨z, hz⟩
   have hmap : (F.map S.g).hom z0 = (n : ℤ) • y0 := by
     apply Subtype.ext
-    show ConcreteCategory.hom gA.hom z = (n : ℤ) • y0.1
+    change ConcreteCategory.hom gA.hom z = (n : ℤ) • y0.1
     rw [hgz, hx']
     rfl
   have hcomp : F.map S.g ≫ (e.app S.X₃).hom ≫ T.f = 0 := by
@@ -403,7 +403,7 @@ private lemma isTorsion_rightDerivedPlus_succ
   obtain ⟨y, hy⟩ := exists_preimage_derivedDelta_of_injective F hS i hi c
   obtain ⟨a, ha⟩ := h S.X₃ (x := y)
   refine ⟨a, ?_⟩
-  show (a : ℤ) • c = 0
+  change (a : ℤ) • c = 0
   rw [← hy]
   exact (_root_.map_zsmul T.f.hom (a : ℤ) y).symm.trans
     ((congrArg T.f.hom ha).trans (map_zero T.f.hom))
@@ -418,7 +418,7 @@ private lemma isIso_zsmul_id_of_module_rat
   let f₂ := (ObjectProperty.ι P₂).map f₁
   have : IsIso f₂.hom := by
     apply (ConcreteCategory.isIso_iff_bijective _).mpr
-    show Function.Bijective (fun x : M.1.1.V ↦ n • x)
+    change Function.Bijective (fun x : M.1.1.V ↦ n • x)
     have hnq : (n : ℚ) ≠ 0 := by exact_mod_cast hn
     simpa only [Int.cast_smul_eq_zsmul] using
       ((isUnit_iff_ne_zero.mpr hnq).smul_bijective (β := M.1.1.V))
@@ -474,6 +474,6 @@ public theorem isZero_continuousGroupCohomology_of_module_rat
     infer_instance
   apply (AddCommGrpCat.mono_iff_injective ((n : ℤ) • 𝟙 (F.obj M))).mp
     (inferInstance : Mono ((n : ℤ) • 𝟙 (F.obj M)))
-  show (n : ℤ) • x = (n : ℤ) • 0
+  change (n : ℤ) • x = (n : ℤ) • 0
   rwa [smul_zero]
 

@@ -206,29 +206,30 @@ noncomputable def baseRingToSections (R : Type u) [CommRing R]
 noncomputable def baseScalar (R : Type u) [CommRing R]
     (X : Over (Spec (.of R))) (r : R) :
     CatCenter (SheafOfModules.{u} X.left.ringCatSheaf) where
-  app M := ⟨{
-    app U := by
-      letI : CommRing (X.left.ringCatSheaf.obj.obj U) :=
-        inferInstanceAs (CommRing (X.left.presheaf.obj U))
-      exact ModuleCat.ofHom ((baseRingToSections R X U r) •
-        LinearMap.id (R := X.left.ringCatSheaf.obj.obj U) (M := M.val.obj U))
-    naturality {U V} f := by
+  asHom := {
+    app M := ⟨{
+      app U := by
+        letI : CommRing (X.left.ringCatSheaf.obj.obj U) :=
+          inferInstanceAs (CommRing (X.left.presheaf.obj U))
+        exact ModuleCat.ofHom ((baseRingToSections R X U r) •
+          LinearMap.id (R := X.left.ringCatSheaf.obj.obj U) (M := M.val.obj U))
+      naturality {U V} f := by
+        ext x
+        change baseRingToSections R X V r • (M.val.map f).hom x =
+          (M.val.map f).hom (baseRingToSections R X U r • x)
+        rw [M.val.map_smul]
+        congr 1
+        exact congrArg (fun g => RingCat.Hom.hom g
+          (((Scheme.ΓSpecIso (.of R)).inv ≫ X.hom.appTop).hom r))
+          (X.left.ringCatSheaf.obj.map_comp U.unop.leTop.op f) }⟩
+    naturality {M N} f := by
+      change f ≫ _ = _ ≫ f
+      apply SheafOfModules.hom_ext
+      apply PresheafOfModules.hom_ext
+      intro U
+      apply ModuleCat.hom_ext
       ext x
-      change baseRingToSections R X V r • (M.val.map f).hom x =
-        (M.val.map f).hom (baseRingToSections R X U r • x)
-      rw [M.val.map_smul]
-      congr 1
-      exact congrArg (fun g => RingCat.Hom.hom g
-        (((Scheme.ΓSpecIso (.of R)).inv ≫ X.hom.appTop).hom r))
-        (X.left.ringCatSheaf.obj.map_comp U.unop.leTop.op f) }⟩
-  naturality {M N} f := by
-    change f ≫ _ = _ ≫ f
-    apply SheafOfModules.hom_ext
-    apply PresheafOfModules.hom_ext
-    intro U
-    apply ModuleCat.hom_ext
-    ext x
-    exact ((f.val.app U).hom.map_smul _ x).symm
+      exact ((f.val.app U).hom.map_smul _ x).symm }
 
 /-- The action of the base ring on the category of module sheaves. -/
 @[simps]
@@ -332,7 +333,7 @@ lemma over_pushforward_linear (R : Type u) [CommRing R]
     have hY : U.unop ≤ Y.hom ⁻¹ᵁ ⊤ := le_top.trans (le_of_eq Y.hom.preimage_top.symm)
     have hX : (f.left ⁻¹ᵁ U.unop) ≤ X.hom ⁻¹ᵁ ⊤ :=
       le_top.trans (le_of_eq X.hom.preimage_top.symm)
-    show (f.left.app U.unop).hom
+    change (f.left.app U.unop).hom
         ((Y.hom.appLE ⊤ U.unop hY).hom
           ((Scheme.ΓSpecIso (.of R)).inv.hom r)) =
       (X.hom.appLE ⊤ (f.left ⁻¹ᵁ U.unop) hX).hom
@@ -378,7 +379,7 @@ lemma tensorLeft_linear (R : Type u) [CommRing R]
       ⟨X.left.presheaf, X.left.IsSheaf⟩).obj K
   let univ := Stacks.SheafOfModules.tensorLeftFunctorUniversal X.left.presheaf
     (ringSheafCond X.left) K
-  show ten.Linear R
+  change ten.Linear R
   rw [Functor.linear_iff]
   intro M r
   apply (univ.bijective M (ten.obj M)).injective
@@ -469,7 +470,7 @@ lemma linear_of_faithful_comp
   constructor
   intro A B f r
   apply G.map_injective
-  show (F ⋙ G).map (r • f) = G.map (r • F.map f)
+  change (F ⋙ G).map (r • f) = G.map (r • F.map f)
   rw [Functor.map_smul, Functor.map_smul]
   rfl
 
@@ -514,7 +515,7 @@ theorem quasicoherentIntegralTransform_isLinearOverBase
     let hpf : pf.Linear R := by
       let q : T ⟶ Y := Over.homMk (pullback.snd X.hom Y.hom) (by
         simpa [T] using pullback.condition.symm)
-      show (Scheme.Modules.pushforward q.left).Linear R
+      change (Scheme.Modules.pushforward q.left).Linear R
       exact over_pushforward_linear R q
     exact inferInstanceAs ((ι ⋙ pb ⋙ ten ⋙ pf).Linear R)
   exact linear_of_faithful_comp R G.functor ιY
@@ -563,10 +564,10 @@ private theorem schemePushforward_preservesCoproducts
         U.2.isCompact
     have : PreservesColimitsOfShape (Discrete I) forgetY := inferInstance
     have : PreservesColimitsOfShape (Discrete I) evalAfterPush := by
-      show PreservesColimitsOfShape (Discrete I) (evY ⋙ forgetY)
+      change PreservesColimitsOfShape (Discrete I) (evY ⋙ forgetY)
       infer_instance
     have : PreservesColimitsOfShape (Discrete I) (pf ⋙ evalAfterPush) := by
-      show PreservesColimitsOfShape (Discrete I) (evX ⋙ forgetX)
+      change PreservesColimitsOfShape (Discrete I) (evX ⋙ forgetX)
       infer_instance
     let α := colimit.post (F ⋙ pf) evalAfterPush
     let β := colimit.post F (pf ⋙ evalAfterPush)
@@ -579,7 +580,7 @@ private theorem schemePushforward_preservesCoproducts
     have hcomp : IsIso (α ≫ evalAfterPush.map τ) := by
       rw [colimit.post_post]
       exact hβ
-    show IsIso (evalAfterPush.map τ)
+    change IsIso (evalAfterPush.map τ)
     exact IsIso.of_isIso_comp_left α (evalAfterPush.map τ)
   have hτApp : ∀ U : Y.Opens, IsIso (τ.app U) := fun U =>
     Functor.map_isIso (TopCat.Sheaf.forget AddCommGrpCat Y.carrier ⋙
@@ -619,7 +620,9 @@ theorem quasicoherentIntegralTransform_preservesDirectSums
       (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
         ⟨(pullback X.hom Y.hom).presheaf, (pullback X.hom Y.hom).IsSheaf⟩).obj K.obj
     let pf := Scheme.Modules.pushforward (pullback.snd X.hom Y.hom)
-    let hHas₁ : HasColimitsOfShape (Discrete I) P₁.FullSubcategory := inferInstance
+    let hHasX : HasColimitsOfShape (Discrete I) X.left.Modules := inferInstance
+    let hHas₁ : HasColimitsOfShape (Discrete I) P₁.FullSubcategory :=
+      hasColimitsOfShape_of_closedUnderColimits (Discrete I) P₁
     let hCreates₁ : CreatesColimitsOfShape (Discrete I) (ObjectProperty.ι P₁) :=
       inferInstance
     let hι : PreservesColimitsOfShape (Discrete I) ι₁ :=

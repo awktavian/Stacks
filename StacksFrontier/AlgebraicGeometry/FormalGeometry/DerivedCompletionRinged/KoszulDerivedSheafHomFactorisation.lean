@@ -98,21 +98,21 @@ theorem single_map_globalSectionToEnd_app
     (M : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) :
     (single (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) (up ℤ) p).map
         ((Stacks.SheafOfModules.globalSectionToEnd
-          (Stacks.SheafOfModules.Tensor.ringSheaf X.O) a).app M) =
+          (Stacks.SheafOfModules.Tensor.ringSheaf X.O) a).asHom.app M) =
       Stacks.SheafOfModules.globalSectionToEnd (Stacks.SheafOfModules.Tensor.ringSheaf X.O) a •
         𝟙 ((single (SheafOfModules.{u}
           (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) (up ℤ) p).obj M) := by
   have key : ∀ {Y Z : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)} (e : Y ≅ Z),
       e.hom ≫ (Stacks.SheafOfModules.globalSectionToEnd
-          (Stacks.SheafOfModules.Tensor.ringSheaf X.O) a).app Z ≫ e.inv =
+          (Stacks.SheafOfModules.Tensor.ringSheaf X.O) a).asHom.app Z ≫ e.inv =
         (Stacks.SheafOfModules.globalSectionToEnd
-          (Stacks.SheafOfModules.Tensor.ringSheaf X.O) a).app Y := fun e => by
+          (Stacks.SheafOfModules.Tensor.ringSheaf X.O) a).asHom.app Y := fun e => by
     have hnat : e.hom ≫ (Stacks.SheafOfModules.globalSectionToEnd
-          (Stacks.SheafOfModules.Tensor.ringSheaf X.O) a).app _ =
+          (Stacks.SheafOfModules.Tensor.ringSheaf X.O) a).asHom.app _ =
         (Stacks.SheafOfModules.globalSectionToEnd
-          (Stacks.SheafOfModules.Tensor.ringSheaf X.O) a).app _ ≫ e.hom :=
+          (Stacks.SheafOfModules.Tensor.ringSheaf X.O) a).asHom.app _ ≫ e.hom :=
       (Stacks.SheafOfModules.globalSectionToEnd
-        (Stacks.SheafOfModules.Tensor.ringSheaf X.O) a).naturality e.hom
+        (Stacks.SheafOfModules.Tensor.ringSheaf X.O) a).asHom.naturality e.hom
     rw [← Category.assoc, hnat, Category.assoc, Iso.hom_inv_id, Category.comp_id]
   refine HomologicalComplex.hom_ext _ _ fun n => ?_
   by_cases hn : n = p
@@ -180,7 +180,7 @@ theorem derivedSheafHomIterated_map_smul_id_eq_zero
     (derivedSheafHomIterated X E K).map
       (Stacks.SheafOfModules.globalSectionToEnd (Stacks.SheafOfModules.Tensor.ringSheaf X.O) a •
         𝟙 C).op = 0 := by
-  show ((derivedSheafHomBifunctor X).obj (op E)).map
+  change ((derivedSheafHomBifunctor X).obj (op E)).map
       (((derivedSheafHomBifunctor X).flip.obj K).map (DerivedCategory.Q.map
         (Stacks.SheafOfModules.globalSectionToEnd (Stacks.SheafOfModules.Tensor.ringSheaf X.O) a •
           𝟙 C)).op) = 0
@@ -192,7 +192,7 @@ theorem derivedSheafHomIterated_map_smul_id_eq_zero
   rw [hQ, Functor.flip_obj_map, derivedSheafHom_map_globalSectionToEnd_source X a _ K]
   erw [derivedSheafHom_map_globalSectionToEnd X a _ _]
   rw [← derivedSheafHom_map_globalSectionToEnd_source X a E _, hE]
-  show ((derivedSheafHomBifunctor X).flip.obj _).map (0 : E ⟶ E).op = 0
+  change ((derivedSheafHomBifunctor X).flip.obj _).map (0 : E ⟶ E).op = 0
   rw [op_zero, Functor.map_zero]
 
 end General
@@ -219,12 +219,12 @@ theorem smul_id_Q_obj_koszulPowerComplex_eq_zero (i : Fin r) (k : ℕ) :
     have e1 : (Stacks.SheafOfModules.globalSectionToEnd (Stacks.SheafOfModules.Tensor.ringSheaf X.O)
         (koszulFamily X f (singleExp i k)) • 𝟙 (koszulPowerComplex X f k)).f p =
         (Stacks.SheafOfModules.globalSectionToEnd (Stacks.SheafOfModules.Tensor.ringSheaf X.O)
-          (koszulFamily X f (singleExp i k))).app _ := by
+          (koszulFamily X f (singleExp i k))).asHom.app _ := by
       rw [smul_f_apply, id_f]
       exact Category.comp_id _
     rw [e1]
     exact ((Stacks.SheafOfModules.globalSectionToEnd (Stacks.SheafOfModules.Tensor.ringSheaf X.O)
-      (koszulFamily X f (singleExp i k))).naturality _).symm.trans
+      (koszulFamily X f (singleExp i k))).asHom.naturality _).symm.trans
         (constSmulTerm_comp_pi (koszulScalar X f) (koszulScalar_zero X f)
           (koszulScalar_comp X f) k (singleExp i k) p A).symm
   rw [← CategoryTheory.Functor.map_id, ← Functor.Linear.map_smul, h]
@@ -251,12 +251,12 @@ theorem derivedSheafHomIterated_map_single_map_koszulScalar_eq_zero
     refine koszulScalar_congr X f fun j => ?_
     by_cases hj : j = i
     · subst hj
-      simp only [singleExp, Pi.add_apply, Pi.sub_apply, if_true]
+      simp only [singleExp, Pi.add_apply, Pi.sub_apply, ite_true]
       omega
     · simp [singleExp, hj]
   have h1 : koszulScalar X f (singleExp i k) =
       (Stacks.SheafOfModules.globalSectionToEnd (Stacks.SheafOfModules.Tensor.ringSheaf X.O)
-        (koszulFamily X f (singleExp i k))).app
+        (koszulFamily X f (singleExp i k))).asHom.app
           (SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) :=
     rfl
   rw [he, CategoryTheory.Functor.map_comp, op_comp, CategoryTheory.Functor.map_comp, h1,
@@ -275,7 +275,7 @@ theorem derivedSheafHomIterated_map_single_map_koszulPowerTransLE_app_eq_zero
       ((single (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) (up ℤ) p).map
         ((koszulPowerTransLE X f ((Nat.le_add_right m (k + 1)).trans h)).app S)).op = 0 :=
   derivedSheafHomIterated_map_single_map_koszulScalar_eq_zero X f K k p _ (i := i)
-    (by simp only [koszulPowerTransExp, hi, if_true]; omega)
+    (by simp only [koszulPowerTransExp, hi, ite_true]; omega)
 
 /-- **The graded vanishing**, on the degree-`p` term of the Koszul complex itself: for
 `p ≥ 1` and `m' ≥ m + k + 1`, multiplication by `f_S^{m'-m}` in the factor indexed by every
@@ -381,7 +381,7 @@ theorem derivedSheafHomIterated_map_stupidTruncMap_eq_zero
     refine (Category.assoc _ _ _).trans ?_
     refine (congrArg (ψ ≫ ·) ?_).trans comp_zero
     refine ((derivedSheafHomIterated X _ K).map_comp _ _).symm.trans ?_
-    show (derivedSheafHomIterated X _ K).map
+    change (derivedSheafHomIterated X _ K).map
       (stupidTruncMap ((koszulPowerSystem X f).map
           (homOfLE ((Nat.le_add_right m (k + 1)).trans h₁))) (embeddingUpIntGE p) ≫
         StacksDraft.StupidTruncation.stupidTruncGEπ _ p).op = 0
@@ -442,7 +442,7 @@ theorem exists_factor_derivedSheafHomSystem_koszulPowerSystem
     ((derivedSheafHomIterated X (DerivedCategory.Q.obj (koszulPowerComplex X f k)) K).map
       ((koszulPowerSystem X f).map (homOfLE hnm)).op) (by
       refine ((derivedSheafHomIterated X _ K).map_comp _ _).symm.trans ?_
-      show (derivedSheafHomIterated X _ K).map
+      change (derivedSheafHomIterated X _ K).map
         (((koszulPowerSystem X f).obj n).ιStupidTrunc (embeddingUpIntGE (1 : ℤ)) ≫
           (koszulPowerSystem X f).map (homOfLE hnm)).op = 0
       rw [← hι, op_comp, CategoryTheory.Functor.map_comp, hvan, comp_zero])

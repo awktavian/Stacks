@@ -55,6 +55,26 @@ namespace AlgebraicGeometry.FormalSpace
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
+/-- Limits of presheaves on `BigFppfOver B S hS`, given directly: instance search for them
+times out under Lean v4.35.0. -/
+local instance (priority := high) hasLimitsOfSize_presheaf_CompletionEtale :
+    HasLimitsOfSize.{u, u} ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
+  Limits.functorCategoryHasLimitsOfSize
+
+local instance (priority := high) hasLimitsOfSize_presheafULift_CompletionEtale :
+    HasLimitsOfSize.{u, u} ((BigFppfOver B S hS)ᵒᵖ ⥤ Type (u + 1)) :=
+  Limits.functorCategoryHasLimitsOfSize
+
+local instance (priority := high) hasPullback_presheaf_CompletionEtale
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
+local instance (priority := high) hasPullback_presheafULift_CompletionEtale
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type (u + 1)} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 /-- If `f_{/T} : X'_{/|f|⁻¹ T} ⟶ X_{/T}` is étale, then the base change of `f` to the `n`th-order
 infinitesimal neighbourhood of a closed subscheme `Z ⊂ X` is étale for every `n`. -/
 abbrev EtaleCompletionDescendsToInfinitesimalNeighbourhoods
@@ -134,7 +154,7 @@ public theorem hasPropertyULift_whiskerRight_of_isEtale
   let C := BigFppfOver B S hS
   let H := (Functor.whiskeringRight Cᵒᵖ (Type u) (Type (u + 1))).obj uliftFunctor.{u + 1}
   intro U ξ
-  show Space.IsEtaleULift.{u + 1} B S hS
+  change Space.IsEtaleULift.{u + 1} B S hS
     (pullback.fst ξ (Functor.whiskerRight f uliftFunctor.{u + 1}))
   obtain ⟨ξ₀, hξ₀⟩ := H.map_surjective (ξ : H.obj (yoneda.obj U) ⟶ H.obj X)
   let A : AlgebraicSpaces B S hS := ⟨X', hX'⟩
@@ -213,7 +233,7 @@ theorem isEtale_completionSheafMap
     (sheafToPresheaf J (Type (u + 1)))
   have hcomm : (Space.sheafifiedULiftMap B S hS f).hom ≫ eX.inv = eX'.inv ≫ H.map f := by
     have hn' : H.map f ≫ eX.hom = eX'.hom ≫ (Space.sheafifiedULiftMap B S hS f).hom := by
-      show (Functor.whiskerRight f uliftFunctor.{u + 1}) ≫
+      change (Functor.whiskerRight f uliftFunctor.{u + 1}) ≫
           J.toSheafify (X ⋙ uliftFunctor.{u + 1}) =
         J.toSheafify (X' ⋙ uliftFunctor.{u + 1}) ≫
           J.sheafifyMap (Functor.whiskerRight f uliftFunctor.{u + 1})
@@ -279,7 +299,7 @@ private theorem isPullback_completionSheafInclusion
       eX'.inv ≫ Functor.whiskerRight f uliftFunctor.{u + 1} := by
     have hn' : Functor.whiskerRight f uliftFunctor.{u + 1} ≫ eX.hom =
         eX'.hom ≫ (Space.sheafifiedULiftMap B S hS f).hom := by
-      show (Functor.whiskerRight f uliftFunctor.{u + 1}) ≫
+      change (Functor.whiskerRight f uliftFunctor.{u + 1}) ≫
           J.toSheafify (X ⋙ uliftFunctor.{u + 1}) =
         J.toSheafify (X' ⋙ uliftFunctor.{u + 1}) ≫
           J.sheafifyMap (Functor.whiskerRight f uliftFunctor.{u + 1})

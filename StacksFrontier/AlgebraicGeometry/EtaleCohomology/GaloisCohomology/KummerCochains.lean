@@ -57,9 +57,9 @@ theorem isLocallyConstant_smul_units (b : Ωˣ) :
   intro g₀
   refine ⟨(fun g : Gal(Ω/K) ↦ g₀⁻¹ * g) ⁻¹' {g : Gal(Ω/K) | g • b = b},
     (isOpen_stabilizer_units b).preimage (by fun_prop),
-    by simp only [Set.mem_preimage, Set.mem_setOf_eq, inv_mul_cancel, one_smul],
+    by simp only [Set.mem_preimage, Set.mem_ofPred_eq, inv_mul_cancel, one_smul],
     fun g hg ↦ ?_⟩
-  simp only [Set.mem_preimage, Set.mem_setOf_eq] at hg
+  simp only [Set.mem_preimage, Set.mem_ofPred_eq] at hg
   calc g • b = (g₀ * (g₀⁻¹ * g)) • b := by rw [mul_inv_cancel_left]
     _ = g₀ • ((g₀⁻¹ * g) • b) := mul_smul _ _ _
     _ = g₀ • b := by rw [hg]
@@ -69,7 +69,7 @@ omit [IsGalois K Ω] in
 theorem smul_eq_of_mem_zpowers {ζ : Ωˣ} (g : Gal(Ω/K)) (hfix : g • ζ = ζ) {u : Ωˣ}
     (hu : u ∈ Subgroup.zpowers ζ) : g • u = u := by
   obtain ⟨n, rfl⟩ := hu
-  show g • ζ ^ n = ζ ^ n
+  change g • ζ ^ n = ζ ^ n
   rw [smul_zpow', hfix]
 
 /-- **The degree-two Kummer vanishing.** If `Ω` is separably closed, `p` is a prime invertible in
@@ -106,9 +106,11 @@ theorem exists_dOne_eq_kummer [IsSepClosed Ω] (p : ℕ) (hp : p.Prime) [NeZero 
     intro g h j
     simp only [hfdef, hεfix]
     rw [← hεmul, ← hεmul, hF g h j]
+  have H : ∀ (L : FiniteGaloisIntermediateField K Ω) (C : Gal(↥L/K) × Gal(↥L/K) → Lˣ),
+      IsMulCocycle₂ C → IsMulCoboundary₂ C := fun L C hC ↦
+    isMulCoboundary₂_of_brauer (fun y _ ↦ hBr y) C hC
   obtain ⟨x₁, hx₁lc, hx₁⟩ :=
-    exists_isLocallyConstant_isMulCoboundary₂_of_forall_finiteGalois
-      (fun _ C hC ↦ isMulCoboundary₂_of_brauer (fun y _ ↦ hBr y) C hC) f hflc hfcoc
+    exists_isLocallyConstant_isMulCoboundary₂_of_forall_finiteGalois H f hflc hfcoc
   have hu : IsMulCocycle₁ fun g ↦ (x₁ g) ^ p := by
     intro g h
     have h1 : (g • x₁ h) ^ p / (x₁ (g * h)) ^ p * (x₁ g) ^ p = 1 := by

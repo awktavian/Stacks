@@ -76,6 +76,23 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
+/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out
+without this shortcut). -/
+private instance (priority := high) hasPullbacks_presheaf_locallyQuasiFinitePart :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
+  Limits.functorCategoryHasLimitsOfShape
+
+/-- Small products of presheaves on the big fppf site over `S` (instance search times out
+without this shortcut). -/
+private instance (priority := high) hasProducts_presheaf_locallyQuasiFinitePart :
+    HasProducts.{0} ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
+  fun _ => Limits.functorCategoryHasLimitsOfShape
+
+private instance (priority := high) hasPullback_presheaf_locallyQuasiFinitePart
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  (hasPullbacks_presheaf_locallyQuasiFinitePart B S hS).has_limit _
+
 /-- The comparison morphism `T ×_Y X' ⟶ T ×_Y X` induced by a monomorphism `X' ⟶ X` over `Y`
 is a monomorphism: its two components after the projections determine it, and the second one
 is cancelled by the monomorphism. -/
@@ -108,7 +125,7 @@ private lemma isIso_fromPreimage_of_factor {C : Type*} [Category C] {F G : Cᵒ�
   have hle : Subfunctor.range b ≤ Z.preimage a := by
     intro i x hx
     obtain ⟨z, rfl⟩ := hx
-    show a.app i (b.app i z) ∈ Z.obj i
+    change a.app i (b.app i z) ∈ Z.obj i
     have hb' : a.app i (b.app i z) = Z.ι.app i z := by
       simpa only [NatTrans.comp_app, comp_apply] using congrArg (fun k => k.app i z) hb
     rw [hb']
@@ -143,9 +160,13 @@ private lemma finiteOpenSubspace_eq_of_common_source {X Y T : AlgebraicSpaces B 
     · simpa only [Category.assoc] using hfst
     · simpa only [Category.assoc] using hsnd
   have hZeq : Z = Z' := by
+    have he : Epi e.hom := IsIso.epi_of_iso _
+    have he' : Epi e'.hom := IsIso.epi_of_iso _
     have hr := congrArg Subfunctor.range hι
-    simpa only [Subfunctor.range_comp, Subfunctor.range_eq_top, Subfunctor.image_top,
-      Subfunctor.range_ι] using hr
+    rwa [Subfunctor.range_comp e.hom Z.ι, Subfunctor.range_comp e'.hom Z'.ι,
+      @Subfunctor.range_eq_top _ _ _ _ _ he, @Subfunctor.range_eq_top _ _ _ _ _ he',
+      Subfunctor.image_top Z.ι, Subfunctor.image_top Z'.ι, Subfunctor.range_ι,
+      Subfunctor.range_ι] at hr
   subst Z'
   rfl
 
@@ -189,14 +210,13 @@ private lemma exists_finiteOpenSubspace_of_le_preimage {X Y : AlgebraicSpaces B 
   let c := Subfunctor.lift (q.subspace.ι ≫ pullback.snd q.toBase.hom f.hom) hfac
   let b := pullback.lift (f := q.toBase.hom) (g := j.hom ≫ f.hom)
     (q.subspace.ι ≫ pullback.fst q.toBase.hom f.hom) c (by
-      show (q.subspace.ι ≫ pullback.fst q.toBase.hom f.hom) ≫ q.toBase.hom =
+      change (q.subspace.ι ≫ pullback.fst q.toBase.hom f.hom) ≫ q.toBase.hom =
         c ≫ U.1.ι ≫ f.hom
       rw [← Category.assoc c, Subfunctor.lift_ι, Category.assoc, Category.assoc,
         pullback.condition])
   have hb : b ≫ g = q.subspace.ι := by
     apply pullback.hom_ext <;>
-      simp [b, g, pullback.map, Category.assoc, c, j, pullback.lift_fst, pullback.lift_snd,
-        pullback.lift_snd_assoc]
+      simp [b, g, pullback.map, Category.assoc, c, j]
   have _ : Mono g := mono_pullbackMap_of_mono q.toBase.hom j.hom f.hom
   have hiso : IsIso (q.subspace.fromPreimage g) :=
     isIso_fromPreimage_of_factor q.subspace g b hb
@@ -204,10 +224,10 @@ private lemma exists_finiteOpenSubspace_of_le_preimage {X Y : AlgebraicSpaces B 
   have he : e.hom ≫ q.subspace.ι = W.ι ≫ g := Subfunctor.fromPreimage_ι _ _
   have hfst : e.hom ≫ q.subspace.ι ≫ pullback.fst q.toBase.hom f.hom =
       W.ι ≫ pullback.fst q.toBase.hom (j.hom ≫ f.hom) := by
-    rw [← Category.assoc, he, Category.assoc]; congr 1; simp [g, pullback.map, pullback.lift_fst]
+    rw [← Category.assoc, he, Category.assoc]; congr 1; simp [g, pullback.map]
   have hsnd : e.hom ≫ q.subspace.ι ≫ pullback.snd q.toBase.hom f.hom =
       W.ι ≫ pullback.snd q.toBase.hom (j.hom ≫ f.hom) ≫ j.hom := by
-    rw [← Category.assoc, he, Category.assoc]; congr 1; simp [g, pullback.map, pullback.lift_snd]
+    rw [← Category.assoc, he, Category.assoc]; congr 1; simp [g, pullback.map]
   have hfinite : IsFinite B S hS (W.ι ≫ pullback.fst q.toBase.hom (j.hom ≫ f.hom)) := by
     rw [← hfst]
     exact isFinite_iso_hom_comp B S hS e _ q.finite_projection

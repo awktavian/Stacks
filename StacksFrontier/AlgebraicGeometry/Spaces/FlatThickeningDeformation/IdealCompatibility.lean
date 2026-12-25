@@ -104,7 +104,7 @@ variable {C : Type*} [Category C] {J : GrothendieckTopology C}
 the underlying map of `a ≫ b` sends `x` to `b (a (p x))`. -/
 theorem sections_comp_forget_map_comp {T : Sheaf J (Type w)} {R₁ R₂ R₃ : Sheaf J CommRingCat.{w}}
     (p : T ⟶ (sheafCompose J (forget CommRingCat.{w})).obj R₁) (a : R₁ ⟶ R₂) (b : R₂ ⟶ R₃)
-    (U : Cᵒᵖ) (x : T.val.obj U) :
+    (U : Cᵒᵖ) (x : T.obj.obj U) :
     (Sheaf.sectionsFunctor J U).map (p ≫ (sheafCompose J (forget CommRingCat.{w})).map (a ≫ b)) x =
       b.hom.app U (a.hom.app U ((Sheaf.sectionsFunctor J U).map p x)) :=
   rfl
@@ -112,7 +112,7 @@ theorem sections_comp_forget_map_comp {T : Sheaf J (Type w)} {R₁ R₂ R₃ : S
 /-- On sections over `U`, the composite `p ≫ q ≫ r` of morphisms of sheaves of sets sends `x` to
 `r (q (p x))`. -/
 theorem sections_comp_comp {T₁ T₂ T₃ T₄ : Sheaf J (Type w)} (p : T₁ ⟶ T₂) (q : T₂ ⟶ T₃)
-    (r : T₃ ⟶ T₄) (U : Cᵒᵖ) (x : T₁.val.obj U) :
+    (r : T₃ ⟶ T₄) (U : Cᵒᵖ) (x : T₁.obj.obj U) :
     (Sheaf.sectionsFunctor J U).map (p ≫ q ≫ r) x =
       (Sheaf.sectionsFunctor J U).map r ((Sheaf.sectionsFunctor J U).map q
         ((Sheaf.sectionsFunctor J U).map p x)) :=
@@ -240,7 +240,7 @@ theorem squareBaseIso_hom_comp :
       (smallEtaleRingedToposHom B S hS (e₀ ≫ (subspaceInclusion B S hS Y'
           Z))).fSharpInverseImage :=
     (Iso.inv_comp_eq _).2 h.symm
-  show (eqToHom (congrArg (inverseImageStructureSheaf B S hS) hsq) ≫
+  change (eqToHom (congrArg (inverseImageStructureSheaf B S hS) hsq) ≫
       ((smallEtaleRingedToposHom_compInverseImageRingIso B S hS e₀ (subspaceInclusion B S hS Y'
           Z)).app
         (smallEtaleRingedTopos B S hS Y').O).inv) ≫
@@ -336,7 +336,7 @@ theorem homEquiv_homEquiv_compInverseImageIso_hom_app (p : U₁ ⟶ X₁) (f : X
     (smallToposMorphismTypeU_comp B S hS p f)
     ((smallEtaleRingedToposHom_compInverseImageIso B S hS p f).hom.app A ≫ φ)
   have h3 := h2.symm.trans (h1.trans (Adjunction.homEquiv_unit _ _ _ _).symm)
-  simp only [MorphismOfTopoi.comp, Adjunction.comp_homEquiv, Equiv.trans_apply] at h3
+  simp only [MorphismOfTopoi.comp, Adjunction.comp_homEquiv] at h3
   exact (Iso.eq_comp_inv ((smallToposMorphismTypeU_comp B S hS p f).app T)).2 h3
 
 omit hZ in
@@ -371,8 +371,7 @@ theorem homEquiv_forgetRing_eqToIso_inv {m₁ m₂ : U₁ ⟶ X₁} (h : m₁ = 
       (smallEtaleRingedToposHom B S hS m₁).toToposHom.adj.homEquiv _ _ ψ ≫
         eqToHom (congrArg (fun m ↦ (smallToposMorphismTypeU B S hS m).pushforward.obj T) h) := by
   subst h
-  simp only [eqToIso_refl, Iso.refl_inv, CategoryTheory.Functor.map_id, eqToHom_refl,
-    Category.comp_id]
+  simp only [eqToIso_refl, Iso.refl_inv, CategoryTheory.Functor.map_id]
   exact congrArg _ (Category.id_comp ψ)
 
 omit hZ in
@@ -386,6 +385,25 @@ theorem homEquiv_inverseImage_map (p : U₁ ⟶ X₁)
   exact ((smallEtaleRingedToposHom B S hS p).toToposHom.adj.unit.naturality a).symm
 
 end Mate
+
+set_option synthInstance.maxHeartbeats 400000 in
+-- the default instance search for these discrete limits of presheaves times out
+/-- Discrete limits of presheaves of sets on the small étale site (instance search times out
+without this shortcut). -/
+local instance (priority := high) hasLimitsOfShape_discrete_IdealCompatibility
+    (W : AlgebraicSpaces B S hS) (J : Type u) :
+    HasLimitsOfShape (Discrete J) ((smallEtaleRingedTopos B S hS W).Cᵒᵖ ⥤ Type u) :=
+  inferInstance
+
+set_option synthInstance.maxHeartbeats 400000 in
+-- the default instance search for these discrete limits of sheaves times out
+/-- Discrete limits of sheaves of sets on the small étale site (instance search times out
+without this shortcut). -/
+local instance (priority := high) hasLimitsOfShape_discrete_sheaf_IdealCompatibility
+    (W : AlgebraicSpaces B S hS) (J : Type u) :
+    HasLimitsOfShape (Discrete J) (Sheaf (smallEtaleRingedTopos B S hS W).J (Type u)) :=
+  hasLimitsOfShape_of_hasLimitsOfShape_createsLimitsOfShape
+    (sheafToPresheaf (smallEtaleRingedTopos B S hS W).J (Type u))
 
 omit hZ₂ in
 /-- The `𝒜`-algebra structure read through `θ`, on underlying sheaves of sets: the composition
@@ -592,15 +610,11 @@ theorem forget_map_structureSharpThroughThickeningAt_comp :
             (inverseImageStructureSheaf B S hS (subspaceInclusion B S hS X' Z₂)))) hsq)) ≫
         (smallToposMorphismTypeU_comp B S hS e₀ (subspaceInclusion B S hS Y' Z)).inv.app _ := by
   simp only [structureSharpThroughThickeningAt, structureSharpThroughThickening_eq,
-    pushforwardRingSheafCompInv, Functor.map_comp,
-    Stacks.Sheaves.ToposPullback.ringSheafMap_pullbackRingSheafMapOfNatTrans,
-    Stacks.Sheaves.ToposPullback.sheafCompose_map_pullbackRingSheafComp_hom,
-    Stacks.Sheaves.ToposPullback.sheafCompose_map_pullbackRingSheafComp_inv, eqToHom_map,
-    Category.id_comp, Category.comp_id, Category.assoc]
+    pushforwardRingSheafCompInv, Functor.map_comp, eqToHom_map, Category.assoc]
   refine (congrArg₂ (· ≫ ·) (forget_map_structureSharp_eq g)
     (congrArg₂ (· ≫ ·) (forget_map_pushforward_ringUnit_comp Z₂ g)
       (congrArg (_ ≫ ·) (forget_map_pushforwardRingSheafCompInv_eq Z₂ e₀)))).trans ?_
-  simp only [Category.assoc]
+  simp only
   exact comp_comp_comp_eq_comp_comp_comp _ _ _ _
 
 omit hZ₂ in

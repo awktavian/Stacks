@@ -57,7 +57,7 @@ namespace Stacks.Discriminant
 polynomial ring. -/
 noncomputable def finOnePolyEquiv (A : Type u) [CommRing A] :
     MvPolynomial (Fin 1) A ≃ₐ[A] Polynomial A :=
-  (MvPolynomial.renameEquiv A finOneEquiv).trans (MvPolynomial.pUnitAlgEquiv A)
+  MvPolynomial.uniqueAlgEquiv A (Fin 1)
 
 private theorem finOnePolyEquiv_X (A : Type u) [CommRing A] :
     finOnePolyEquiv A (MvPolynomial.X 0) = Polynomial.X := by
@@ -110,7 +110,6 @@ theorem noetherDifferent_map_of_algEquiv {A : Type u} {B : Type v} {B' : Type w}
   have hcomm (x : B ⊗[A] B) :
       Algebra.TensorProduct.lmul' A (E x) = e (Algebra.TensorProduct.lmul' A x) := by
     induction x with
-    | zero => simp
     | tmul a b => simp [E]
     | add x y hx hy => simp only [map_add, hx, hy]
   have hring : (Algebra.TensorProduct.lmul' (R := A) (S := B')).toRingHom.comp
@@ -129,12 +128,12 @@ theorem noetherDifferent_map_of_algEquiv {A : Type u} {B : Type v} {B' : Type w}
     · rwa [hzero, map_zero] at hz
     · rw [hzero] at hz
       exact e.injective (by simpa using hz.symm)
-  show Ideal.map (e : B →+* B')
+  change Ideal.map (e : B →+* B')
     (Ideal.map (Algebra.TensorProduct.lmul' A).toRingHom (diagonalAnnihilator A B)) =
       Ideal.map (Algebra.TensorProduct.lmul' A).toRingHom (diagonalAnnihilator A B')
   rw [Ideal.map_map, ← hring, ← Ideal.map_map]
   refine congrArg (Ideal.map (Algebra.TensorProduct.lmul' (R := A) (S := B')).toRingHom) ?_
-  show Ideal.map (E : (B ⊗[A] B) →+* (B' ⊗[A] B'))
+  change Ideal.map (E : (B ⊗[A] B) →+* (B' ⊗[A] B'))
     (RingHom.ker (Algebra.TensorProduct.lmul' (R := A) (S := B)).toRingHom).annihilator =
       (RingHom.ker (Algebra.TensorProduct.lmul' (R := A) (S := B')).toRingHom).annihilator
   rw [annihilator_map_of_ringEquiv, hker]
@@ -194,7 +193,7 @@ theorem exists_algEquiv_localizedHypersurface (A : Type u) [CommRing A] (f h : P
         (localizedHypersurfaceRelations A f)) e₁ hpow).trans
     (localizedQuotientEquiv A 1 (localizedHypersurfaceUnit A h)
       (localizedHypersurfaceRelations A f)), fun p ↦ ?_⟩
-  show localizedQuotientEquiv A 1 (localizedHypersurfaceUnit A h)
+  change localizedQuotientEquiv A 1 (localizedHypersurfaceUnit A h)
       (localizedHypersurfaceRelations A f)
     (IsLocalization.algEquivOfAlgEquiv (Localization.Away (AdjoinRoot.mk f h))
       (localizedQuotient A 1 (localizedHypersurfaceUnit A h)
@@ -216,7 +215,7 @@ theorem noetherDifferent_localization_adjoinRoot (A : Type u) [CommRing A] (f h 
     [Algebra.QuasiFinite A (Localization.Away (AdjoinRoot.mk f h))] :
     noetherDifferent A (Localization.Away (AdjoinRoot.mk f h)) =
       Ideal.span {algebraMap (AdjoinRoot f) (Localization.Away (AdjoinRoot.mk f h))
-        (AdjoinRoot.mk f f.derivative)} := by
+                    (AdjoinRoot.mk f f.derivative)} := by
   classical
   obtain ⟨Ψ, hΨ⟩ := exists_algEquiv_localizedHypersurface A f h
   let : Algebra.QuasiFinite A (localizedCompleteIntersection A 1

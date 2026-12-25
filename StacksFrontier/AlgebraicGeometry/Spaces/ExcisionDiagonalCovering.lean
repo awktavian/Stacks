@@ -85,6 +85,18 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {V W : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : V ⟶ W)
   (hV : IsAlgebraicSpace B S hS V) (hW : IsAlgebraicSpace B S hS W)
 
+set_option synthInstance.maxHeartbeats 400000 in
+-- `HasPullbacks` for presheaves on the big fppf site is a deep instance search
+/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out without
+this shortcut). -/
+local instance hasPullbacks_presheaf_ExcisionDiagonalCovering :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
+local instance (priority := high) hasPullback_presheaf_ExcisionDiagonalCovering
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (g₁ : X ⟶ Z) (g₂ : Y ⟶ Z) :
+    HasLimit (cospan g₁ g₂) :=
+  HasLimitsOfShape.has_limit _
+
 /-! ### The two pieces of the fibre square -/
 
 /-- The point set of the relative diagonal of `f` inside the point space of its fibre
@@ -145,12 +157,12 @@ theorem isOpenSubspace_diagPair (b : Bool) : IsOpenSubspace B S hS (diagPair B S
 
 /-! ### The two pieces identified -/
 
-include hV hW hf hsep in
+include hV hW hf in
 /-- **The diagonal part of the fibre square is the range of the relative diagonal.** Both are
 open subspaces with the same point set. -/
 theorem diagOpen_eq_range :
     diagOpen B S hS f = Subfunctor.range (pullback.diagonal f) := by
-  have _ : Mono (pullback.diagonal f) := inferInstance
+  have _ : Mono (pullback.diagonal f) := IsSplitMono.mono _
   have hopen : IsOpenSubspace B S hS (Subfunctor.range (pullback.diagonal f)) :=
     isOpenSubspace_subfunctorRange B S hS hV
       (isOpenImmersion_diagonal_of_isUnramified B S hS hV hW f
@@ -159,12 +171,11 @@ theorem diagOpen_eq_range :
     (isAlgebraicSpace_pullback_self B S hS f hV hW) hopen, diagOpen, diagPoints,
     range_pointsMap_ι_range B S hS (pullback.diagonal f)]
 
-include hV hW hf hsep in
 /-- **The complementary part of the fibre square is the open complement of the range of the
 relative diagonal.** -/
 theorem offDiagOpen_eq_openComplement :
     offDiagOpen B S hS f = openComplement B S hS (Subfunctor.range (pullback.diagonal f)) := by
-  have _ : Mono (pullback.diagonal f) := inferInstance
+  have _ : Mono (pullback.diagonal f) := IsSplitMono.mono _
   rw [openComplement_eq_openSubspaceOfPoints_compl, offDiagOpen, diagPoints,
     range_pointsMap_ι_range B S hS (pullback.diagonal f)]
 
@@ -214,18 +225,18 @@ theorem isFppfCovering_diagPair_preimage :
 
 /-! ### The two one-sided conclusions -/
 
-include hV hW hf hsep in
+include hV hW hf in
 /-- **On the diagonal piece the two projections of the fibre square agree.** -/
 theorem diagPreimage_comp_fst_eq_snd :
     ((diagOpen B S hS f).preimage κ).ι ≫ κ ≫ pullback.fst f f =
       ((diagOpen B S hS f).preimage κ).ι ≫ κ ≫ pullback.snd f f := by
-  have _ : Mono (pullback.diagonal f) := inferInstance
+  have _ : Mono (pullback.diagonal f) := IsSplitMono.mono _
   have hfac : ((diagOpen B S hS f).preimage κ).ι ≫ κ =
       (diagOpen B S hS f).fromPreimage κ ≫ (diagOpen B S hS f).ι :=
     ((diagOpen B S hS f).fromPreimage_ι κ).symm
   have hrange : (diagOpen B S hS f).ι ≫ pullback.fst f f =
       (diagOpen B S hS f).ι ≫ pullback.snd f f := by
-    rw [diagOpen_eq_range B S hS f hV hW hf hsep]
+    rw [diagOpen_eq_range B S hS f hV hW hf]
     have h : (asIso (Subfunctor.toRange (pullback.diagonal f))).inv ≫ pullback.diagonal f =
         (Subfunctor.range (pullback.diagonal f)).ι :=
       (asIso (Subfunctor.toRange (pullback.diagonal f))).inv_comp_eq.2
@@ -236,7 +247,7 @@ theorem diagPreimage_comp_fst_eq_snd :
 
 variable (T : Subfunctor W) (hT : IsIso (T.fromPreimage f))
 
-include hV hW hf hsep hT in
+include hT in
 /-- **The step `U ×_W T = ∅` of the proof of Stacks 0BGY.** On the complementary piece the
 composite to `W` lands in the open complement of `T`: a restriction of a section of that piece
 whose image in `W` lies in `T` lands in the range of the diagonal, hence lies over an empty
@@ -252,7 +263,7 @@ theorem range_offDiagPreimage_le_openComplement :
   intro A' a ha
   have hz : κ.app A (((offDiagOpen B S hS f).preimage κ).ι.app A z) ∈
       (openComplement B S hS (Subfunctor.range (pullback.diagonal f))).obj A := by
-    rw [← offDiagOpen_eq_openComplement B S hS f hV hW hf hsep]
+    rw [← offDiagOpen_eq_openComplement B S hS f]
     exact z.2
   refine hz A' a ?_
   refine hdiag A' ?_

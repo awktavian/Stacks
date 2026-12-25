@@ -70,6 +70,21 @@ open Stacks.Spaces
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (hZ : B.Contains (⊤_ Scheme.{u}))
 
+/-- Pullbacks of presheaves on a big fppf site over a scheme (instance search times out
+without this shortcut). -/
+local instance (priority := high) hasPullback_presheaf_quasiSeparatedFibreProducts
+    {T : Scheme.{u}} {hT : B.Contains T}
+    {X Y Z : (BigFppfOver B T hT)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
+/-- Binary products of presheaves on a big fppf site over a scheme (instance search times out
+without this shortcut). -/
+local instance (priority := high) hasBinaryProduct_presheaf_quasiSeparatedFibreProducts
+    {T : Scheme.{u}} {hT : B.Contains T} (X Y : (BigFppfOver B T hT)ᵒᵖ ⥤ Type u) :
+    HasLimit (pair X Y) :=
+  HasLimitsOfShape.has_limit _
+
 /-- The affine test condition of Stacks 0AHR, transported to the big fppf site of the terminal
 scheme: if every fibre product of two affine charts of `X` over `S` is a quasi-compact scheme,
 then every fibre product of two morphisms from affine objects of the site over the terminal
@@ -137,7 +152,7 @@ private theorem isAbsolutelyQuasiSeparated_of_affine_pullbacks
   let P := MorphismProperty.inverseImage (@QuasiCompact.{u} : MorphismProperty Scheme.{u}) Q
   have : P.RespectsIso := MorphismProperty.RespectsIso.inverseImage
     (@QuasiCompact.{u} : MorphismProperty Scheme.{u}) Q
-  show P.presheaf (diag XR)
+  change P.presheaf (diag XR)
   have hXR : IsAlgebraicSpace B (⊤_ Scheme.{u}) hZ XR :=
     isAlgebraicSpace_viewOver B S (⊤_ Scheme.{u}) hS hZ base X hX
   let hdiag := hXR.diagonal_representable
@@ -160,7 +175,7 @@ private theorem isAbsolutelyQuasiSeparated_of_affine_pullbacks
   apply MorphismProperty.relative.of_exists
   intro T g
   have hP : P (hdiag.snd g) := by
-    show QuasiCompact (Q.map (hdiag.snd g))
+    change QuasiCompact (Q.map (hdiag.snd g))
     rw [quasiCompact_iff_forall_isAffineOpen]
     intro V hV
     let T₀ := openSiteObject B (⊤_ Scheme.{u}) hZ T V

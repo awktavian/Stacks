@@ -60,7 +60,7 @@ theorem MvPolynomial.natDegree_aeval_X_le {R σ : Type*} [CommRing R] (P : MvPol
   rw [MvPolynomial.aeval_def, MvPolynomial.eval₂_eq]
   refine Polynomial.natDegree_sum_le_of_forall_le _ _ fun d hd => ?_
   refine (Polynomial.natDegree_mul_le).trans ?_
-  rw [show (algebraMap R (Polynomial R) (MvPolynomial.coeff d P)).natDegree = 0 from
+  rw [show (algebraMap R (Polynomial R) (P.coeff d)).natDegree = 0 from
     Polynomial.natDegree_C _, zero_add]
   refine (Polynomial.natDegree_prod_le _ _).trans ?_
   refine (Finset.sum_le_sum fun i _ => Polynomial.natDegree_pow_le_of_le _
@@ -290,7 +290,7 @@ theorem exists_mem_nhds_isPolynomialOfDegreeLE_twistedEuler
     A h
   let m := CoherentSituation.pullbackHom' (modulePullbackStabilityOfFinitePresentation B S hS) A h
   have hm : ∀ s : A'.testScheme, m.baseScheme s = hW.fromSpec s := fun s => by
-    show (BigFppfOver.toScheme B S hS).map j s = hW.fromSpec s
+    change (BigFppfOver.toScheme B S hS).map j s = hW.fromSpec s
     rw [map_affineOpenSpecSiteHom]
   have hA' : IsAffine A'.testScheme :=
     inferInstanceAs (IsAffine (Spec Γ((BigFppfOver.toScheme B S hS).obj A.T.left, W)))

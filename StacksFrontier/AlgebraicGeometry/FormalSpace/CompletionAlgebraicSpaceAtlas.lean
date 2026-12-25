@@ -139,14 +139,14 @@ private theorem isLocallySurjective_sigmaDesc_sheafifiedULiftMap
     have hG : (Sigma.ι G i).hom ≫ (Sigma.desc fun i ↦
           Space.sheafifiedULiftMap B S hS (yoneda.map (ι i) ≫ p)).hom =
         (Space.sheafifiedULiftMap B S hS (yoneda.map (ι i) ≫ p)).hom := by
-      rw [← ObjectProperty.FullSubcategory.comp_hom, Sigma.ι_desc]
+      rw [← ObjectProperty.FullSubcategory.comp_hom, Sigma.ι_comp_desc]
     have hL : Sigma.ι (fun i ↦ yoneda.obj (C i) ⋙ uliftFunctor.{u + 1}) i ≫ d =
         JJ.toSheafify (yoneda.obj (C i) ⋙ uliftFunctor.{u + 1}) ≫ (Sigma.ι G i).hom :=
-      Sigma.ι_desc _ i
+      Sigma.ι_comp_desc _ i
     have hR : Sigma.ι (fun i ↦ yoneda.obj (C i) ⋙ uliftFunctor.{u + 1}) i ≫
         (Sigma.desc fun i ↦ Functor.whiskerRight (yoneda.map (ι i)) uliftFunctor.{u + 1}) =
           Functor.whiskerRight (yoneda.map (ι i)) uliftFunctor.{u + 1} :=
-      Sigma.ι_desc _ i
+      Sigma.ι_comp_desc _ i
     have e₁ : Sigma.ι (fun i ↦ yoneda.obj (C i) ⋙ uliftFunctor.{u + 1}) i ≫ d ≫
           (Sigma.desc fun i ↦ Space.sheafifiedULiftMap B S hS (yoneda.map (ι i) ≫ p)).hom =
         (JJ.toSheafify (yoneda.obj (C i) ⋙ uliftFunctor.{u + 1}) ≫ (Sigma.ι G i).hom) ≫
@@ -291,7 +291,7 @@ theorem satisfiesSetTheoreticCondition_of_isAlgebraicSpace_of_mono_of_epi
     · rw [Category.assoc, pullback.lift_snd, pullback.lift_snd, Category.id_comp]
   have : IsSplitEpi g := ⟨⟨k, hkg⟩⟩
   exact ⟨V, R, J.uliftYoneda.{u + 1}.obj V, pullback (q ≫ m) (q ≫ m), ⟨eV⟩,
-    ⟨hsq.isoIsPullback _ _ hpb⟩, q, inferInstance, g, inferInstance⟩
+    ⟨hsq.isoIsPullback _ _ hpb⟩, q, inferInstance, g, IsSplitEpi.epi g⟩
 
 /-- The completions of the members of a jointly surjective family of morphisms into `X` along
 the inverse images of a set `T` of points are jointly surjective onto `X_{/T}`: the completion
@@ -326,13 +326,10 @@ theorem epi_sigmaDesc_completionSheafMap {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Typ
       t ≫ Sigma.desc fun i ↦ pullback.snd (ψ i) φ := by
     apply Sigma.hom_ext
     intro i
-    simp only [t, Sigma.ι_desc_assoc, Sigma.ι_desc, Category.assoc]
+    simp only [t, Sigma.ι_comp_desc_assoc, Sigma.ι_comp_desc, Category.assoc]
     exact ((Space.isPullback_completionSheafMap B S hS (a i) T).isoPullback_hom_snd).symm
   rw [hfac]
-  let _ : Epi t := hts.epi
-  let _ : Epi (Sigma.desc fun i ↦ pullback.snd (ψ i) φ) :=
-    (Sheaf.isLocallySurjective_iff_epi _).mp hbase
-  infer_instance
+  exact epi_comp' (IsSplitEpi.epi t) ((Sheaf.isLocallySurjective_iff_epi _).mp hbase)
 
 attribute [local instance] Space.pointTopology in
 /-- The inverse image of a closed set of points under a morphism from a represented presheaf is
@@ -389,7 +386,7 @@ theorem exists_epi_uliftYoneda_zeroLocusCompletion {A : Type u} [CommRing A]
       _ ≤ μ := le_max_right _ _
   have hX : ∀ K, ((BigFppfOver.toScheme B S hS).obj (Xs K)).size ≤ μ := by
     intro K
-    show (Spec (.of (A ⧸ K.1))).size ≤ μ
+    change (Spec (.of (A ⧸ K.1))).size ≤ μ
     rw [Scheme.size_Spec]
     exact max_le (le_max_left _ _)
       (mk_quotient_le.trans ((Cardinal.cantor _).le.trans (le_max_right _ _)))
