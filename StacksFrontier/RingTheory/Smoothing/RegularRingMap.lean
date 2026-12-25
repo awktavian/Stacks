@@ -2,6 +2,7 @@ module
 
 public import Mathlib.RingTheory.RegularLocalRing.Defs
 public import StacksCore.Tactic.StacksAttribute
+public import Mathlib.RingTheory.Flat.Basic
 
 /-!
 # Regular ring maps of Noetherian rings

@@ -185,7 +185,7 @@ private theorem ramificationIdx_eq_card_and_quotientMap_surjective
     intro Q hQ hQm
     obtain ⟨g, hg⟩ := Algebra.IsInvariant.exists_smul_of_under_eq A B G m Q hQm.symm
     exact hg.trans (Ideal.inertia_le_stabilizer m (show g ∈ m.inertia G by rw [hI]; trivial))
-  have : (m.under A).IsMaximal := Ideal.isMaximal_comap_of_isIntegral_of_isMaximal m
+  have : (m.under A).IsMaximal := Ideal.isMaximal_under_of_isIntegral_of_isMaximal m
   let : Field (A ⧸ m.under A) := Ideal.Quotient.field (m.under A)
   let : Field (B ⧸ m) := Ideal.Quotient.field m
   have hf : m.inertiaDeg A = 1 := by

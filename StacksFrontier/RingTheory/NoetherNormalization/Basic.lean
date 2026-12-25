@@ -15,6 +15,7 @@ public import Mathlib.Tactic.Ring.RingNF
 public import Mathlib.Algebra.MvPolynomial.Equiv
 public import Mathlib.Algebra.MvPolynomial.Monad
 public import Mathlib.Algebra.Polynomial.BigOperators
+public import Mathlib.RingTheory.KrullDimension.Field
 
 /-!
 # Noether normalization at a point

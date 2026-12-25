@@ -155,7 +155,6 @@ theorem statement_one_baseChanged (hM : Module.Finite A M) (u u' : M →ₗ[A] N
         show baseChangedLeg (A := A) (Tlim := Tlim) j (baseChangedMap (A := A) f i j h x) =
           baseChangedLeg (A := A) (Tlim := Tlim) i x
         induction x with
-        | zero => simp
         | tmul a y => simp [hf i j h y]
         | add x y hx hy => simp only [map_add, hx, hy])
       (exists_algebraMap_eq_baseChanged f hf hsurj hinj)

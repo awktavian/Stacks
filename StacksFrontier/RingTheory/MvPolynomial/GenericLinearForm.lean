@@ -90,7 +90,7 @@ theorem mul_leadingCoeff_eq_zero (a : Fin n → R) (g : MvPolynomial (Fin n) R)
   · intro i _ hik
     rcases hik.lt_or_gt with hlt | hgt
     · rw [← coeff_C_mul, show C (a i) * (X i * g) = X i * (C (a i) * g) by ring,
-        hsmall i hlt, mul_zero, coeff_zero, Finsupp.zero_apply]
+        hsmall i hlt, mul_zero, AddMonoidAlgebra.coeff_zero, Finsupp.zero_apply]
     · rw [coeff_X_mul', MonomialOrder.coeff_eq_zero_of_lt
         (MonomialOrder.lex_lt_iff.mpr (toLex_lt_add_single_sub_single hgt))]
       simp
@@ -122,7 +122,7 @@ theorem mccoy_core (a : Fin n → R) (g : MvPolynomial (Fin n) R) (hfg : linearF
     by_cases hall : ∀ i, C (a i) * g = 0
     · obtain ⟨μ, hμ⟩ := MvPolynomial.support_nonempty.mpr hg
       refine ⟨g.coeff μ, mem_support_iff.mp hμ, fun i => ?_⟩
-      rw [mul_comm, ← coeff_C_mul, hall i, coeff_zero, Finsupp.zero_apply]
+      rw [mul_comm, ← coeff_C_mul, hall i, AddMonoidAlgebra.coeff_zero, Finsupp.zero_apply]
     · push Not at hall
       obtain ⟨i0, hi0⟩ := hall
       obtain ⟨k, hkne, hmin⟩ :=

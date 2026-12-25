@@ -262,8 +262,8 @@ theorem map_norm_pow_length_eq_prod_norm_pow_length_support
               (Algebra.TensorProduct.includeRight u))) ^
             (Module.length (Localization.AtPrime r.1.asIdeal)
             (Localization.AtPrime r.1.asIdeal ⧸
-              Ideal.span {(algebraMap (S ⊗[A] B) (Localization.AtPrime r.1.asIdeal))
-                (Algebra.TensorProduct.includeRight π)})).toNat := by
+              Ideal.span {((algebraMap (S ⊗[A] B) (Localization.AtPrime r.1.asIdeal))
+                (Algebra.TensorProduct.includeRight π))})).toNat := by
   classical
   have hMA : IsFiniteLength A (B ⧸ Ideal.span {π}) :=
     isFiniteLength_restrictScalars_of_finite_residueField A B (B ⧸ Ideal.span {π}) hM
@@ -494,8 +494,8 @@ theorem map_norm_pow_length_eq_prod_norm_pow_length
               (Algebra.TensorProduct.includeRight u))) ^
             (Module.length (Localization.AtPrime q.asIdeal)
             (Localization.AtPrime q.asIdeal ⧸
-              Ideal.span {(algebraMap (S ⊗[A] B) (Localization.AtPrime q.asIdeal))
-                (Algebra.TensorProduct.includeRight π)})).toNat := by
+              Ideal.span {((algebraMap (S ⊗[A] B) (Localization.AtPrime q.asIdeal))
+                (Algebra.TensorProduct.includeRight π))})).toNat := by
   classical
   let F (r : MaximalSpectrum (S ⊗[A] B)) :=
     Algebra.norm (ResidueField S)
@@ -504,8 +504,8 @@ theorem map_norm_pow_length_eq_prod_norm_pow_length
           (Algebra.TensorProduct.includeRight u))) ^
       (Module.length (Localization.AtPrime r.asIdeal)
         (Localization.AtPrime r.asIdeal ⧸
-          Ideal.span {(algebraMap (S ⊗[A] B) (Localization.AtPrime r.asIdeal))
-            (Algebra.TensorProduct.includeRight π)})).toNat
+          Ideal.span {((algebraMap (S ⊗[A] B) (Localization.AtPrime r.asIdeal))
+            (Algebra.TensorProduct.includeRight π))})).toNat
   have houtside (r : MaximalSpectrum (S ⊗[A] B))
       (hr : (Algebra.TensorProduct.includeRight π : S ⊗[A] B) ∉ r.asIdeal) : F r = 1 := by
     have huπ : IsUnit (algebraMap (S ⊗[A] B) (Localization.AtPrime r.asIdeal)

@@ -2,6 +2,7 @@ module
 
 public import StacksFrontier.RingTheory.LocalCohomology.BasicOpenSections.Normalize
 import StacksCore.Tactic.EgaSgaAttribute
+public import Mathlib.Algebra.Module.LocalizedModule.Away
 
 /-!
 # Sections of the associated sheaf on a standard open, at independent universes
