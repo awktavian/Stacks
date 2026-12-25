@@ -257,7 +257,7 @@ lemma moduleCat_length_eq_sum_of_filtration (a b : ℤ) (hab : a ≤ b) (ha : F 
     moduleCat_length_eq_zero_of_eq_bot _ hb, add_zero]
   let g : ℤ → ℕ∞ := fun p =>
     Module.length R (cokernel (C := ModuleCat.{v} R) (ofLE (F (p + 1)) (F p) (hF (by omega))))
-  show ∑ i ∈ Finset.range k, g (a + i) = ∑ p ∈ s, g p
+  change ∑ i ∈ Finset.range k, g (a + i) = ∑ p ∈ s, g p
   rw [← Finset.sum_image (s := Finset.range k) (g := fun i : ℕ => a + (i : ℤ)) (f := g)
     (fun i _ j _ hij => by simpa using hij)]
   refine Finset.sum_subset ?_ ?_
@@ -327,7 +327,7 @@ lemma length_page_succ_le (r r' : ℤ) (hrr' : r + 1 = r') (hr : r₀ ≤ r) (pq
 /-- **Lengths decrease along the pages.** -/
 lemma length_page_le (pq : κ) (r r' : ℤ) (hrr' : r ≤ r') (hr : r₀ ≤ r) :
     Module.length R ((E.page r' (by omega)).X pq) ≤ Module.length R ((E.page r hr).X pq) := by
-  induction r', hrr' using Int.le_induction with
+  induction r', hrr' using Int.leInduction with
   | base => exact le_rfl
   | succ r' hr' ih => exact (E.length_page_succ_le r' (r' + 1) rfl (by omega) pq).trans ih
 
