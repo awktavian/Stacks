@@ -45,11 +45,12 @@ noncomputable def derivX (g : R[X][Y]) : R[X][Y] :=
 /-- The `j`-th coefficient of `∂_X g` is the derivative of the `j`-th coefficient of `g`. -/
 @[simp]
 theorem coeff_derivX (g : R[X][Y]) (j : ℕ) : (derivX g).coeff j = derivative (g.coeff j) := by
-  rw [derivX, finset_sum_coeff]
+  rw [derivX, finsetSum_coeff]
   simp only [coeff_monomial]
   by_cases hj : j ∈ g.support
-  · rw [Finset.sum_eq_single j (fun b _ hb => if_neg hb) (fun h => absurd hj h), if_pos rfl]
-  · rw [Finset.sum_eq_zero fun b hb => if_neg fun h => hj (by rw [← h]; exact hb)]
+  · rw [Finset.sum_eq_single j (fun b _ hb => ite_eq_right hb) (fun h => absurd hj h),
+      ite_eq_left rfl]
+  · rw [Finset.sum_eq_zero fun b hb => ite_eq_right fun h => hj (by rw [← h]; exact hb)]
     rw [notMem_support_iff.mp hj, derivative_zero]
 
 /-- `∂_X` is additive. -/
@@ -153,7 +154,7 @@ theorem branchEval_smul (a : K) (β : PowerSeries K) (c : K) (g : K[X][Y]) :
 
 /-- The derivative of `h(a + s)` is `h'(a + s)`. -/
 theorem derivative_aeval_C_add_X (a : K) (h : K[X]) :
-    PowerSeries.derivative K (aeval (PowerSeries.C a + PowerSeries.X : PowerSeries K) h) =
+    PowerSeries.derivative (R := K) (aeval (PowerSeries.C a + PowerSeries.X : PowerSeries K) h) =
       aeval (PowerSeries.C a + PowerSeries.X : PowerSeries K) (derivative h) := by
   induction h using Polynomial.induction_on' with
   | add p q hp hq => simp [hp, hq]
@@ -169,8 +170,9 @@ theorem derivative_aeval_C_add_X (a : K) (h : K[X]) :
 /-- **The chain rule along a branch**: the derivative of `g(a + s, β(s))` is
 `g_X(a + s, β(s)) + g_Y(a + s, β(s)) β'(s)`. -/
 theorem derivative_branchEval (a : K) (β : PowerSeries K) (g : K[X][Y]) :
-    PowerSeries.derivative K (branchEval a β g) =
-      branchEval a β (derivX g) + branchEval a β (derivative g) * PowerSeries.derivative K β := by
+    PowerSeries.derivative (R := K) (branchEval a β g) =
+      branchEval a β (derivX g) +
+        branchEval a β (derivative g) * PowerSeries.derivative (R := K) β := by
   induction g using Polynomial.induction_on with
   | C h =>
     simp [branchEval]
@@ -187,7 +189,7 @@ theorem derivative_branchEval (a : K) (β : PowerSeries K) (g : K[X][Y]) :
 theorem branchEval_curveDeriv {Ψ : K[X][Y]} {a : K} {β : PowerSeries K}
     (hβ : branchEval a β Ψ = 0) (g : K[X][Y]) :
     branchEval a β (curveDeriv Ψ g) =
-      branchEval a β (derivative Ψ) * PowerSeries.derivative K (branchEval a β g) := by
+      branchEval a β (derivative Ψ) * PowerSeries.derivative (R := K) (branchEval a β g) := by
   have h0 := derivative_branchEval a β Ψ
   rw [hβ, map_zero] at h0
   rw [curveDeriv_apply, map_sub, map_mul, map_mul, derivative_branchEval,
@@ -199,7 +201,7 @@ theorem branchEval_curveDeriv {Ψ : K[X][Y]} {a : K} {β : PowerSeries K}
 theorem branchEval_iterate_curveDeriv {Ψ : K[X][Y]} {a : K} {β : PowerSeries K}
     (hβ : branchEval a β Ψ = 0) (g : K[X][Y]) (j : ℕ) :
     branchEval a β ((curveDeriv Ψ)^[j] g) =
-      (fun G => branchEval a β (derivative Ψ) * PowerSeries.derivative K G)^[j]
+      (fun G => branchEval a β (derivative Ψ) * PowerSeries.derivative (R := K) G)^[j]
         (branchEval a β g) := by
   induction j with
   | zero => rfl
