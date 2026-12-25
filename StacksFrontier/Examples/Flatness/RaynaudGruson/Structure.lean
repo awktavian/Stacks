@@ -318,8 +318,8 @@ private noncomputable def ringA_quotient_idealP_equiv_base : (n : PNat) →
         Set (ringA k ⧸ idealI k))).map (e : (ringA k ⧸ idealI k) →+* baseRing k) := by
     calc
       Ideal.span ({f k n} : Set (baseRing k)) =
-          Ideal.span ({ringA_quotient_idealI_equiv_base k
-            (Ideal.Quotient.mk (idealI k) (fA k n))} : Set (baseRing k)) := by
+          Ideal.span ({(ringA_quotient_idealI_equiv_base k
+            (Ideal.Quotient.mk (idealI k) (fA k n)))} : Set (baseRing k)) := by
               rw [ringA_quotient_idealI_equiv_base_mk_f]
       _ = (Ideal.span ({Ideal.Quotient.mk (idealI k) (fA k n)} :
           Set (ringA k ⧸ idealI k))).map (e : (ringA k ⧸ idealI k) →+* baseRing k) := by

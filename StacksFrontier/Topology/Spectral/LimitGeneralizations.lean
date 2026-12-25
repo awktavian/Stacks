@@ -1,6 +1,7 @@
 module
 
 import StacksFrontier.Topology.Spectral.ConstructiblyClosed
+public import Mathlib.Topology.Spectral.Basic
 public import Mathlib.Topology.Spectral.ConstructibleTopology
 import Mathlib.Order.CompletePartialOrder
 import Mathlib.Combinatorics.Quiver.ReflQuiver
