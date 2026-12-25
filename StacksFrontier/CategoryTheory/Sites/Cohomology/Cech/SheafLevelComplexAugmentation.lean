@@ -97,8 +97,6 @@ namespace Stacks.CechSite.SheafLevel
 
 variable {C : Type u'} [Category.{v'} C] [HasBinaryProducts C]
   {J : GrothendieckTopology C} (R : Sheaf J RingCat.{u})
-  [∀ V : C, HasWeakSheafify (J.over V) AddCommGrpCat.{u}]
-  [∀ V : C, (J.over V).WEqualsLocallyBijective AddCommGrpCat.{u}]
 
 /-- **The augmentation at one object `V`**: the unit `F ⟶ j_{V,*} j_V^{-1} F` of the
 adjunction between restriction to the localized site `C/V` and direct image along the
@@ -148,8 +146,6 @@ theorem augmentationAt_comp_restriction (F : SheafOfModules.{u} R) {V W : C} (f 
   rw [h1, restriction_apply, augmentationAt_apply, augmentationAt_apply]
   exact ConcreteCategory.congr_hom key x
 
-omit [∀ V : C, HasWeakSheafify (J.over V) AddCommGrpCat.{u}]
-    [∀ V : C, (J.over V).WEqualsLocallyBijective AddCommGrpCat.{u}] in
 /-- The augmentations are natural in the sheaf of modules, being the components of an
 adjunction unit. -/
 theorem augmentationAt_naturality {F G : SheafOfModules.{u} R} (φ : F ⟶ G) (V : C) :
@@ -189,7 +185,7 @@ theorem augmentation_comp_pi (F : SheafOfModules.{u} R)
     augmentation R E F ≫ Pi.π _ i =
       augmentationAt R F
         (((cechSimplicialObject E).obj (op (⦋0⦌ : SimplexCategory))).obj i).left :=
-  Pi.lift_π _ _
+  Pi.lift_comp_π _ _
 
 /-- If `h ≫ p = k ≫ t` and `a ≫ k = b`, then `(a ≫ h) ≫ p = b ≫ t`. -/
 private theorem comp_comp_eq_of_comp_eq {𝒟 : Type*} [Category 𝒟] {A P Q M Z : 𝒟}
@@ -205,7 +201,7 @@ theorem delta_comp_pi (F : SheafOfModules.{u} R) (i : Fin 2)
       Pi.π _ (((cechSimplicialObject E).map (SimplexCategory.δ i).op).f j) ≫
         restriction R F
           (((cechSimplicialObject E).map (SimplexCategory.δ i).op).φ j).left :=
-  Pi.lift_π _ _
+  Pi.lift_comp_π _ _
 
 /-- Each component of the augmentation followed by a coface map is the unit at the fibre
 product indexed by the full pair — in particular it does not depend on which of the two
