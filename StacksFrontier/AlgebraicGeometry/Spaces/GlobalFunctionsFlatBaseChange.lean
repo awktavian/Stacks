@@ -123,7 +123,7 @@ theorem toScheme_map_siteTerminalHom_specAlgebraObj :
     (BigFppfOver.toScheme B (Spec (.of A)) hA).map
         (siteTerminalHom B (Spec (.of A)) hA (specAlgebraObj A T B hA hT)) =
       Spec.map (CommRingCat.ofHom (algebraMap A T)) := by
-  show B.inclusion.map (B.inclusion.preimage (X := B.obj hT) (Y := B.obj hA)
+  change B.inclusion.map (B.inclusion.preimage (X := B.obj hT) (Y := B.obj hA)
     (Spec.map (CommRingCat.ofHom (algebraMap A T)))) = _
   rw [Functor.map_preimage]
 
@@ -302,7 +302,6 @@ theorem chartSectionsRestrictionAlgHom_siteBaseChangeHom_apply
     intro t
     rw [hcomp, ← Functor.map_comp, hbc, siteBaseChangeHom_comp_snd]
   induction x with
-  | zero => simp
   | add x y hx hy => simp only [map_add, hx, hy]
   | tmul t c =>
     rw [Algebra.TensorProduct.map_tmul, AlgHom.coe_id, id_eq,

@@ -158,8 +158,9 @@ theorem discreteTopology_points_of_isLocallyQuasiFinite
     (Stack.graph B S hS p p (𝟙 _) (Bicategory.rightUnitor p).symm).hom.hom
   rw [discreteTopology_iff_isOpen_singleton]
   intro z
-  have hpre := (isOpen_discrete {pointsMap B S hS
-    (Stack.graph B S hS p p (𝟙 _) (Bicategory.rightUnitor p).symm) z}).preimage hcont
+  have hpre := (isOpen_discrete
+    ({pointsMap B S hS (Stack.graph B S hS p p (𝟙 _) (Bicategory.rightUnitor p).symm) z} :
+      Set _)).preimage hcont
   convert hpre using 1
   ext a
   simp only [Set.mem_singleton_iff]
@@ -210,7 +211,7 @@ theorem eq_of_specializes_of_isLocallyQuasiFinite_pair
       B.inclusion.map U.hom =
       (BigFppfOver.toScheme B (Spec (.of k)) hk).map (yoneda.preimage (c ≫ t)) ≫
         B.inclusion.map U.hom := by
-    show B.inclusion.map (yoneda.preimage (c ≫ s)).left ≫ B.inclusion.map U.hom =
+    change B.inclusion.map (yoneda.preimage (c ≫ s)).left ≫ B.inclusion.map U.hom =
       B.inclusion.map (yoneda.preimage (c ≫ t)).left ≫ B.inclusion.map U.hom
     rw [← B.inclusion.map_comp, ← B.inclusion.map_comp, Over.w, Over.w]
   have _ : LocallyQuasiFinite ((BigFppfOver.toScheme B (Spec (.of k)) hk).map

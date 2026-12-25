@@ -95,6 +95,8 @@ theorem projectiveBundleMapOfEpi_comp_bundlePresentationIso_inv :
 /-- The composite of the identification `(𝟙 X)^*F ≅ F` with an epimorphism `u` is an
 epimorphism. -/
 instance epi_pullbackId_hom_app_comp : Epi ((Scheme.Modules.pullbackId X).hom.app F ≫ u) :=
+  haveI : Epi ((Scheme.Modules.pullbackId X).hom.app F) :=
+    inferInstanceAs (Epi ((Scheme.Modules.pullbackId X).app F).hom)
   epi_comp _ _
 
 /-- The chart description of the morphism on the substrate: on the chart over an affine open it
@@ -143,7 +145,7 @@ theorem symGradedMapOfEpi_chart (x' : X) :
         U) 1 ((Scheme.Modules.symmetricAlgebraGen X F').val.app (op U) z)) ?_
     refine Eq.trans ?_ (congrArg (F'.val.map (homOfLE (le_rfl : U ≤ (𝟙 X) ⁻¹ᵁ U)).op)
       (Stacks.Chow.GenuineChern.homEquiv_pullbackId_comp_apply u U x)).symm
-    show _ = F'.presheaf.map (𝟙 (op U)) _
+    change _ = F'.presheaf.map (𝟙 (op U)) _
     rw [CategoryTheory.Functor.map_id]
     rfl
 

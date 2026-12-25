@@ -205,7 +205,7 @@ theorem epi_globalSectionsAbRestriction_app_of_injective (I : Modules.{u, u} B S
     (etaleModuleLowerShriekAdjunction B S hS (edsOpenHom B S hS hsq)
       (isEtale_edsOpenHom B S hS hsq)) I ((SheafOfModules.unitHomEquiv _).symm t)
   refine ⟨SheafOfModules.unitHomEquiv _ b, ?_⟩
-  show SheafOfModules.sectionsMap _ (SheafOfModules.unitHomEquiv _ b) = t
+  change SheafOfModules.sectionsMap _ (SheafOfModules.unitHomEquiv _ b) = t
   rw [← SheafOfModules.unitHomEquiv_comp_apply, hb]
   exact (SheafOfModules.unitHomEquiv _).apply_symm_apply t
 
@@ -261,7 +261,11 @@ theorem epi_globalSectionsAbRestriction_app_of_injective_of_isOpenImmersion
   simp only [NatTrans.comp_app] at h
   rw [h]
   have := epi_globalSectionsAbRestriction_app_of_injective B S hS (W := X) hsq I
-  exact epi_comp' inferInstance (epi_comp' inferInstance inferInstance)
+  refine epi_comp' inferInstance (epi_comp' ?_ ?_)
+  · simp only [Functor.whiskerRight_app, Functor.whiskerLeft_app]
+    infer_instance
+  · simp only [Functor.whiskerRight_app]
+    infer_instance
 
 include hj in
 /-- **The sequence of the pair on an injective module.**  For an open immersion `j : U ⟶ X`

@@ -175,6 +175,8 @@ public def LaumonFamilyNoPunctualSectionsInput : Prop :=
         (laumonFamilyHigherDirectImage k' B hS hL b ψ' n₀ c z p₀ σ₁ hσ₁ jg).toLAdicSheaf
         (geometricPointAt _ y) n).hom w = 0 → (ℓ ^ M) • w = 0
 
+set_option maxHeartbeats 400000 in
+-- the statement has many sheaf, Galois and instance arguments to elaborate
 /-- **The specialization injection at the origin of Laumon's degeneration** (piece P5 of
 `Stacks.EtaleCohomology.LaumonDegenerationFamilyInput`,
 [Tag 03VH](https://stacks.math.columbia.edu/tag/03VH)).
@@ -281,11 +283,11 @@ public theorem exists_laumonSpecializationInjection
         (ObjectProperty.homMk jW :
           V ⟶ Stacks.ArtinSchreier.specObject (Polynomial k') B hL)).toLAdicSheaf ⟶
       FV.toLAdicSheaf)
-    (hχ : ∀ o, ((laumonFamilyHigherDirectImage k' B hS hL b
+    (hχ : ∀ o, (((laumonFamilyHigherDirectImage k' B hS hL b
         (ψ.compAddMonoidHom (Algebra.trace k k').toAddMonoidHom) n₀ c z p₀ _ hσ₁ jg).inverseImage
         (ObjectProperty.homMk jW :
-          V ⟶ Stacks.ArtinSchreier.specObject (Polynomial k') B hL)).act o ≫
-          χ = χ ≫ FV.act o)
+          V ⟶ Stacks.ArtinSchreier.specObject (Polynomial k') B hL)).act o).asHom ≫
+          χ = χ ≫ (FV.act o).asHom)
     (χ' : FV.toLAdicSheaf ⟶ ((laumonFamilyHigherDirectImage k' B hS hL b
         (ψ.compAddMonoidHom (Algebra.trace k k').toAddMonoidHom) n₀ c z p₀ _ hσ₁ jg).inverseImage
         (ObjectProperty.homMk jW :

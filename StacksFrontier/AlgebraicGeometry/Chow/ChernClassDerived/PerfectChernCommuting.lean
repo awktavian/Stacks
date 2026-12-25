@@ -103,7 +103,7 @@ theorem commutesWith_totalChern (F : Y.Modules) (r : ℕ)
       ((Scheme.Modules.pullback (pullback.snd g (m ≫ h) ≫ m)).obj F)
       ((Scheme.Modules.pullbackComp (pullback.snd g (m ≫ h)) m).app F).symm k jj
       (chowGroupCongr C (comp_structure_eq C sX h sY hY m) k α)
-    show capAlong C sX g c h sY hY m (k - jj) ((totalChern C sY F r).op m k jj α) ≍
+    change capAlong C sX g c h sY hY m (k - jj) ((totalChern C sY F r).op m k jj α) ≍
       (totalChern C sY F r).op (pullback.snd g (m ≫ h) ≫ m) (k - q) jj
         (capAlong C sX g c h sY hY m k α)
     rw [e₁, e₂]
@@ -115,7 +115,7 @@ theorem commutesWith_totalChern (F : Y.Modules) (r : ℕ)
   · have hj' : r < j := Nat.lt_of_not_le hj
     rw [op_totalChern_of_lt C sY F r m k hj', op_totalChern_of_lt C sY F r _ (k - q) hj',
       AddMonoidHom.zero_apply, AddMonoidHom.zero_apply, map_zero]
-    exact (heq_of_eq (map_zero (chowGroupDegreeEquiv C _
+    exact (heq_of_eq (AddEquiv.map_zero (chowGroupDegreeEquiv C _
       (by ring : k - q - (j : ℤ) = k - (j : ℤ) - q))).symm).trans
       (chowGroupDegreeEquiv_heq C _ _ 0)
 

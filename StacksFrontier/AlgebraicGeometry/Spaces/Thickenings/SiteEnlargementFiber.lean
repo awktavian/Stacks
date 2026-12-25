@@ -151,7 +151,7 @@ def fMapFiberEquiv (F : (Space.SmallEtale B S hS X.obj)ᵒᵖ ⥤ Type v)
     have e := ξ.naturality ⟨U, V, g ≫ (Space.SmallEtale.toOver B S hS Y.obj).map s,
         comm_comp_toOver f g hc s⟩ ⟨U, W, g, hc⟩ (𝟙 U) s
       (by rw [CategoryTheory.Functor.map_id, Category.id_comp]) (𝟙 V)
-    refine ((FunctorToTypes.map_id_apply F _).symm.trans e.symm).trans ?_
+    refine ((F.map_id_apply _ _).symm.trans e.symm).trans ?_
     exact congrArg _ (Category.comp_id s)
   right_inv x := by
     ext U g hg
@@ -210,7 +210,7 @@ theorem pushforwardSectionEquiv_restrict {V₁ V₂ : Space.SmallEtale B S hS Y.
   rw [pushforwardSectionEquiv_app, pushforwardSectionEquiv_app,
     GrothendieckTopology.yonedaEquiv_symm_map]
   refine Eq.trans ?_ (FMap.app_eq_app_id f F.obj _ ⟨U, V₁, g, hg⟩ j)
-  show ((fMapEquivPushforwardHom_ringUniverse B S hS f F
+  change ((fMapEquivPushforwardHom_ringUniverse B S hS f F
       ((Space.SmallEtale.topology B S hS Y.obj).yoneda.obj V₂)).symm
         ((Space.SmallEtale.topology B S hS Y.obj).yonedaEquiv.symm s)).app ⟨U, V₁, g, hg⟩
       (𝟙 V₁ ≫ j) = _
@@ -252,7 +252,9 @@ theorem pushforwardSectionEquiv_structureSharp
     ((Space.SmallEtale.topology B S hS Y.obj).yoneda.obj V)).symm m).app ⟨U, V, g, hg⟩ (𝟙 V))
     e.symm).trans ?_
   refine (structureFMap_app B S hS f ⟨U, V, g, hg⟩ _).trans ?_
-  exact congrArg _ (FunctorToTypes.map_id_apply _ s)
+  exact congrArg _ (by
+    convert Functor.map_id_apply ((smallEtaleRingedTopos B S hS Y).forgetRing.obj
+      (smallEtaleRingedTopos B S hS Y).O).obj (Opposite.op V) s <;> rfl)
 
 end Pushforward
 

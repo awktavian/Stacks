@@ -220,9 +220,8 @@ noncomputable def pullbackFactorIso (h : a ≫ b = c) :
     intro A A' f
     ext
     apply (isPullback_pullback_snd_pullback_of_comp h A').hom_ext
-    · simp [Over.pullback_obj_hom, Over.pullback_obj_left, pullback.lift_fst,
-        pullback.lift_fst_assoc]
-    · simp [Over.pullback_obj_hom, Over.pullback_obj_left, pullback.lift_snd])
+    · simp [Over.pullback_obj_hom, Over.pullback_obj_left]
+    · simp [Over.pullback_obj_hom, Over.pullback_obj_left])
 
 @[simp]
 theorem pullbackFactorIso_hom_app (h : a ≫ b = c) (A : Over T) :
@@ -287,7 +286,7 @@ theorem pullbackFactorObjIso_assoc {X₁ X₂ X₃ X₄ : C} {f : X₁ ⟶ X₂}
       (pullbackFactorObjIso h₂ A).hom ≫
         (pullbackFactorObjIso hfg ((Over.pullback k).obj A)).hom := by
   apply hom_ext_pullback_pullback_pullback A <;>
-    simp [pullback.lift_fst_assoc, pullback.lift_snd]
+    simp
 
 /-- The compatibility of the comparison isomorphism of a cartesian square with the projections
 to the object pulled back, at a base change. -/
@@ -325,7 +324,7 @@ theorem pullbackSquareObjIso_comp_map {Z' U' M₁ M₂ N₁ N₂ : C} {jU : U' �
         (Over.pullback r).map (pullbackSquareObjIso w₂ A).hom ≫
           (pullbackSquareObjIso c₂ ((Over.pullback jW₂).obj A)).hom := by
   apply hom_ext_pullback_pullback_pullback A <;>
-    simp [pullback.lift_fst_assoc, pullback.lift_snd]
+    simp
 
 /-- **Pasting two cartesian squares horizontally is compatible with the comparison
 isomorphisms.** The comparison of the pasted square is the composite of the comparison of the
@@ -342,7 +341,7 @@ theorem pullbackSquareObjIso_paste {N' Wni Wnj Wi Wj M' : C} {pNi : N' ⟶ Wni} 
       (pullbackSquareObjIso h₃ A).hom ≫
         (Over.pullback iM).map (pullbackFactorObjIso h₅ A).hom := by
   apply hom_ext_pullback_pullback_pullback A <;>
-    simp [pullback.lift_fst_assoc, pullback.lift_snd]
+    simp
 
 end CategoryTheory.Over
 
@@ -697,7 +696,8 @@ theorem squareCondition_iff {Z' U' M₁ M₂ N₁ N₂ : BigFppfOver B S hS} {jU
               (baseChange B S hS iW₂).map b₂) ≫
             (baseChangeSquareIso B S hS c₂).hom.app ((baseChange B S hS jW₂).obj Y) := by
       rw [hI, hII, reassoc_of% h]
-    exact (cancel_mono _).mp ((cancel_epi _).mp key)
+    exact (Iso.cancel_iso_hom_right _ _ ((baseChangeSquareIso B S hS c₂).app _)).mp
+      ((Iso.cancel_iso_hom_left ((baseChangeFactorIso B S hS c₁).app _) _ _).mp key)
   · intro h
     have key : (baseChange B S hS iU₁).map a ≫ (baseChangeSquareIso B S hS w₁).hom.app Y ≫
           (baseChange B S hS iW₁).map ((baseChangeFactorIso B S hS c₃).hom.app Y) =
@@ -705,7 +705,8 @@ theorem squareCondition_iff {Z' U' M₁ M₂ N₁ N₂ : BigFppfOver B S hS} {jU
           (baseChange B S hS iW₁).map ((baseChangeFactorIso B S hS c₃).hom.app Y) := by
       rw [← hI, ← hII, h]
     rw [← Category.assoc, ← Category.assoc] at key
-    exact (cancel_mono _).mp key
+    exact (Iso.cancel_iso_hom_right _ _
+      ((baseChange B S hS iW₁).mapIso ((baseChangeFactorIso B S hS c₃).app Y))).mp key
 
 /-- **The square condition of the `2`-fibre product for a morphism to an arbitrary glueing
 datum descends from a stage.** The hypothesis `hrel` says that the comparison `φ` of the datum
@@ -825,7 +826,8 @@ theorem full_glueingFunctor_of_colimit :
   rw [glueingFunctor_map_hom_right]
   have hnat := (coneIso B S hS M W pM k).hom.naturality f
   simp only [Functor.comp_map] at hnat
-  refine (cancel_mono ((coneIso B S hS M W pM k).hom.app Y)).mp ?_
+  refine (Iso.cancel_iso_hom_right _ _ ((coneIso B S hS M W pM k).app Y)).mp ?_
+  change _ ≫ (coneIso B S hS M W pM k).hom.app Y = _ ≫ (coneIso B S hS M W pM k).hom.app Y
   rw [hnat, hright]
   exact hrepk
 

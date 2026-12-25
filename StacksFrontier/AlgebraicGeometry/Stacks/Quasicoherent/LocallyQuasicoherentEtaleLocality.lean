@@ -135,7 +135,7 @@ private theorem etaleFamily_mem (X : Scheme.{u}) (hX : E.Contains X)
   let G : PreZeroHypercover.{u + 1} W :=
     { I₀ := R.I₀
       X i := ⟨Over.mk (R.f i ≫ W.obj.hom), by
-        show Etale (E.inclusion.map (R.f i ≫ W.obj.hom))
+        change Etale (E.inclusion.map (R.f i ≫ W.obj.hom))
         rw [E.inclusion.map_comp]
         let := he i
         infer_instance⟩
@@ -149,7 +149,7 @@ private theorem etaleFamily_mem (X : Scheme.{u}) (hX : E.Contains X)
   obtain ⟨i⟩ := hfmem
   let g : G.X i ⟶ D.X (β i) := ObjectProperty.homMk
     (Over.homMk (eqToHom (hX' i)) (by
-      show eqToHom (hX' i) ≫ (D.X (β i)).obj.hom = R.f i ≫ W.obj.hom
+      change eqToHom (hX' i) ≫ (D.X (β i)).obj.hom = R.f i ≫ W.obj.hom
       rw [hf i]
       simp only [Category.assoc]
       congr 1
@@ -161,7 +161,6 @@ private theorem etaleFamily_mem (X : Scheme.{u}) (hX : E.Contains X)
   exact (Sieve.generate D.presieve₀).downward_closed
     (Sieve.le_generate _ _ _ (Presieve.ofArrows.mk _)) g
 
-attribute [local implicit_reducible] CategoryTheory.Over.post in
 /-- For an arrow `φ : z ⟶ x` of `𝒳` lying over an étale morphism of schemes, the restriction at `x`
 of a presheaf of modules, transported to the small étale site of the scheme below `z` along
 composition with the chart of `φ`, is isomorphic to the restriction at `z`. -/

@@ -119,7 +119,7 @@ theorem _root_.CategoryTheory.Subfunctor.range_le_preimage_of_comp_eq.{v} {C : T
     (h : ι ≫ g = q ≫ V.ι) : Subfunctor.range ι ≤ V.preimage g := by
   rintro T _ ⟨y, rfl⟩
   change g.app T (ι.app T y) ∈ V.obj T
-  rw [← FunctorToTypes.comp, h, FunctorToTypes.comp]
+  rw [← NatTrans.comp_app_apply, h, NatTrans.comp_app_apply]
   exact (q.app T y).2
 
 /-- For a mono `ι` with `ι ≫ g = q ≫ V.ι`, the inclusion of the range of `ι` into `V.preimage g`
@@ -187,7 +187,7 @@ theorem exists_finite_cover_iso_of_isGerbeOver (V : Subfunctor Y)
     (xa xb : algebraicSpaceStack.{u, w} B S hS U.toFunctor hU.1 ⟶ 𝒳)
     (ea : xa ≫ f ≅ algebraicSpaceStackMap.{u, w} B S hS hU.1 hY (U.ι ≫ p))
     (eb : xb ≫ f ≅ algebraicSpaceStackMap.{u, w} B S hS hU.1 hY (U.ι ≫ p)) :
-    ∃ (Y'' : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (hY'' : IsAlgebraicSpace B S hS Y'') (g : Y'' ⟶ Y'),
+    ∃ (Y'' : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u), IsAlgebraicSpace B S hS Y'' ∧ ∃ (g : Y'' ⟶ Y'),
       Space.IsFinite B S hS g ∧ Space.IsSurjective B S hS g ∧
       ∃ (J : Type u) (O : J → Subfunctor Y'') (hO : ∀ j, Space.IsOpenSubspace B S hS (O j))
         (hOV : ∀ j, O j ≤ V'.preimage g),

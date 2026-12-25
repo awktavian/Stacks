@@ -42,7 +42,7 @@ theorem specAffineBlowupι_comp_toSpec {a : R} (ha : a ∈ I) :
       Spec.map (CommRingCat.ofHom (algebraMap R (affineBlowup I a))) := by
   have h1 := Proj.awayι_toSpecZero (reesGrading I) (reesDegOne I ha)
     (reesDegOne_mem_reesGrading I ha) Nat.one_pos
-  show (Spec.map (reesAwayEquivAffineBlowup I a ha).toCommRingCatIso.hom ≫
+  change (Spec.map (reesAwayEquivAffineBlowup I a ha).toCommRingCatIso.hom ≫
       Proj.awayι (reesGrading I) (reesDegOne I ha) (reesDegOne_mem_reesGrading I ha)
         Nat.one_pos) ≫ (Proj.toSpecZero (reesGrading I) ≫
       Spec.map (CommRingCat.ofHom (reesGradingZeroEquiv I).toRingHom)) = _
@@ -100,7 +100,8 @@ theorem ringKrullDim_fiber_le {R B : Type u} [CommRing R] [CommRing B] [Algebra 
         ringKrullDim_le_of_surjective φ.toRingHom hφ
     _ = t := by
         rw [MvPolynomial.ringKrullDim_of_isNoetherianRing, ringKrullDim_eq_zero_of_field,
-          Nat.card_eq_fintype_card, Fintype.card_fin, zero_add]
+          ENat.card_eq_coe_fintype_card, Fintype.card_fin, zero_add]
+        rfl
 
 end Stacks.FibreDimensionBound
 

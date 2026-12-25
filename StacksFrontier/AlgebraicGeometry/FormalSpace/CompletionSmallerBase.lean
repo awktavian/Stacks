@@ -84,8 +84,8 @@ theorem hasImageIn_map_iff_of_isIso {W W' : BigFppfOver B S hS} (f : W' ⟶ W) [
   have := (completionSubfunctor B S hS X.left T).map (inv f).op
     (a := ULift.up (X.left.map f.op y)) h
   change HasImageIn B S hS X.left T W (X.left.map (inv f).op (X.left.map f.op y)) at this
-  rwa [← FunctorToTypes.map_comp_apply, ← op_comp, IsIso.inv_hom_id, op_id,
-    FunctorToTypes.map_id_apply] at this
+  rwa [← Functor.map_comp_apply, ← op_comp, IsIso.inv_hom_id, op_id,
+    Functor.map_id_apply] at this
 
 /-- For `ψ : W ⟶ V` with `ψ ≫ g = W.hom`, the morphism
 `AlgebraicGeometry.Space.smallerBaseFactorHom` of the big fppf site of `S` is an isomorphism. -/
@@ -169,12 +169,12 @@ theorem completionSubfunctorSmallerBaseEquiv_naturality {W W' : (BigFppfOver B S
   obtain ⟨φ, ⟨x⟩, hx⟩ := p
   apply Subtype.ext
   apply ULift.ext
-  show X.left.map _ (X.left.map _ x.1) = X.left.map f (X.left.map _ x.1)
-  refine (FunctorToTypes.map_comp_apply X.left _ _ x.1).symm.trans
-    (Eq.trans ?_ (FunctorToTypes.map_comp_apply X.left _ f x.1))
+  change X.left.map _ (X.left.map _ x.1) = X.left.map f (X.left.map _ x.1)
+  refine (X.left.map_comp_apply _ _ x.1).symm.trans
+    (Eq.trans ?_ (X.left.map_comp_apply _ f x.1))
   refine congrArg (fun k => X.left.map k x.1) (Quiver.Hom.unop_inj ?_)
   refine Over.OverMorphism.ext ?_
-  show 𝟙 _ ≫ f.unop.left = f.unop.left ≫ 𝟙 _
+  change 𝟙 _ ≫ f.unop.left = f.unop.left ≫ 𝟙 _
   rw [Category.id_comp, Category.comp_id]
 
 /-- The bijections `AlgebraicGeometry.Space.completionSubfunctorSmallerBaseEquiv` are compatible
@@ -192,9 +192,9 @@ theorem completionSubfunctorToSmallerBase_completionSubfunctorSmallerBaseEquiv
           (smallerBaseInverseSet B V S hV hS g X T)).toFunctor).hom.app W p := by
   obtain ⟨φ, ⟨x⟩, hx⟩ := p
   apply ULift.ext
-  show X.hom.app W (X.left.map _ x.1) = φ
+  change X.hom.app W (X.left.map _ x.1) = φ
   refine (NatTrans.naturality_apply X.hom _ x.1).trans (Over.OverMorphism.ext ?_)
-  show 𝟙 _ ≫ (X.hom.app _ x.1).left = φ.left
+  change 𝟙 _ ≫ (X.hom.app _ x.1).left = φ.left
   rw [Category.id_comp]
   exact congrArg Over.Hom.left x.2
 

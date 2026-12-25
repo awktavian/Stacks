@@ -152,6 +152,17 @@ attribute [local instance] hasInjectiveResolutions_modules enoughInjectives_modu
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
+/-- Pullbacks of presheaves on `BigFppfOver B S hS`, given directly: instance search for them
+times out under Lean v4.35.0. -/
+local instance (priority := high) hasPullbacks_presheaf_HigherDirectImageUniformBound :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
+  Limits.functorCategoryHasLimitsOfShape
+
+local instance (priority := high) hasPullback_presheaf_HigherDirectImageUniformBound
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  (hasPullbacks_presheaf_HigherDirectImageUniformBound B S hS).has_limit _
+
 /-! ### Detecting the zero module along a surjective étale morphism -/
 
 /-- **A surjective étale morphism detects the zero module.**  If `c : Z ⟶ Y` is étale and
@@ -189,7 +200,7 @@ theorem isZero_of_isZero_etaleModulePullback_of_isSurjective {Z Y : AlgebraicSpa
       (isEtale_iff_presheaf_of_yoneda B S hS _).1 hW''⟩
   let e : (smallEtalePostcomp B S hS c hc).obj W'' ≅ W' :=
     ObjectProperty.isoMk _ (CostructuredArrow.isoMk (Iso.refl _) (by
-      show 𝟙 _ ≫ W'.1.hom = (yoneda.map φ.hom.left ≫ t) ≫ c.hom
+      change 𝟙 _ ≫ W'.1.hom = (yoneda.map φ.hom.left ≫ t) ≫ c.hom
       rw [Category.id_comp, Category.assoc, ← CostructuredArrow.w φ.hom]
       rfl))
   have h0 : IsZero (M.val.obj (Opposite.op ((smallEtalePostcomp B S hS c hc).obj W''))) :=

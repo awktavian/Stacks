@@ -2,6 +2,7 @@ module
 
 public import Mathlib.AlgebraicGeometry.Fiber
 public import Mathlib.RingTheory.LocalRing.ResidueField.Fiber
+public import Mathlib.Order.CompactlyGenerated.Basic
 public import StacksFrontier.AlgebraicGeometry.ClosedPushforward.Basic
 public import StacksFrontier.AlgebraicGeometry.CoherentFinite.Basic
 public import StacksFrontier.AlgebraicGeometry.Modules.QuasicoherentPullbackScheme
@@ -75,7 +76,7 @@ private theorem exists_span_le_map_eq {R S : Type*} [CommRing R] [CommRing S]
     rintro y ⟨x, hx, rfl⟩
     exact Submodule.mem_iSup_of_mem (⟨x, hx⟩ : I) (Ideal.mem_span_singleton_self _)
   obtain ⟨s, hs⟩ :=
-    CompleteLattice.IsCompactElement.exists_finset_of_le_iSup (Ideal S) hc _ hle
+    hc.exists_finset_of_le_iSup _ hle
   have hsub : Ideal.span ((s.image Subtype.val : Finset R) : Set R) ≤ I :=
     Ideal.span_le.mpr fun x hx => by
       obtain ⟨y, _, rfl⟩ := Finset.mem_image.mp hx
@@ -185,7 +186,7 @@ private theorem smul_eq_zero_of_mem_map_basicOpen [IsAffine X] (F : X.Modules)
   have hjz : j • z = (0 : Γ(F, X.basicOpen g)) :=
     (IsUnit.smul_eq_zero (IsLocalization.map_units Γ(X, X.basicOpen g) u)).mp
       (by rwa [IsScalarTower.algebraMap_smul])
-  show (algebraMap Γ(X, ⊤) Γ(X, X.basicOpen g)) j • z = 0
+  change (algebraMap Γ(X, ⊤) Γ(X, X.basicOpen g)) j • z = 0
   rwa [IsScalarTower.algebraMap_smul]
 
 /-- The kernel of the comorphism of the closed immersion cut out by `J` annihilates a
@@ -219,7 +220,7 @@ private theorem smul_eq_zero_of_app_eq_zero [IsAffine X] (F : X.Modules) [F.IsQu
     rw [F.map_smul (homOfLE hgU)]
     exact smul_eq_zero_of_mem_map_basicOpen F J hJ g _ hmem _
   rw [map_zero]
-  show (TopCat.Presheaf.germ F.presheaf U x hx).hom (a • m) = 0
+  change (TopCat.Presheaf.germ F.presheaf U x hx).hom (a • m) = 0
   rw [← TopCat.Presheaf.germ_res_apply F.presheaf (homOfLE hgU) x hxg (a • m), hres, map_zero]
 
 /-- The image in `X` of the fibre over `s` of a composite `Z ⟶ X ⟶ S` is the part of the fibre

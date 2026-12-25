@@ -177,14 +177,14 @@ def relHomFunctorIso (hP : P.IsCoherent) (κ : ConeTo π a₀) {M M' N N' : D a�
     ext i α
     change (P.pull (κ.leg i.unop)).map a.hom ≫ ((P.pull (κ.leg i.unop)).map a.inv ≫ α ≫
       (P.pull (κ.leg i.unop)).map b.hom) ≫ (P.pull (κ.leg i.unop)).map b.inv = α
-    simp only [Category.assoc, Iso.map_hom_inv_id_assoc]
+    simp only [Category.assoc, Iso.hom_inv_id_map_assoc]
     exact (Category.assoc _ _ _).trans ((congrArg (α ≫ ·)
       ((P.pull (κ.leg i.unop)).mapIso b).hom_inv_id).trans (Category.comp_id α))
   inv_hom_id := by
     ext i α
     change (P.pull (κ.leg i.unop)).map a.inv ≫ ((P.pull (κ.leg i.unop)).map a.hom ≫ α ≫
       (P.pull (κ.leg i.unop)).map b.inv) ≫ (P.pull (κ.leg i.unop)).map b.hom = α
-    simp only [Category.assoc, Iso.map_inv_hom_id_assoc]
+    simp only [Category.assoc, Iso.inv_hom_id_map_assoc]
     exact (Category.assoc _ _ _).trans ((congrArg (α ≫ ·)
       ((P.pull (κ.leg i.unop)).mapIso b).inv_hom_id).trans (Category.comp_id α))
 
@@ -407,7 +407,7 @@ theorem quasiIso_map_πTruncGE (Y : CochainComplex C ℤ)
       change Epi (φ.f (i - 1))
       rcases eq_or_lt_of_le (show 0 ≤ i - 1 by omega) with h | h
       · rw [← h]; exact hzero
-      · have := hpos (i - 1) h; infer_instance
+      · have := hpos (i - 1) h; exact IsIso.epi_of_iso (φ.f (i - 1))
     exact ShortComplex.quasiIso_of_epi_of_isIso_of_mono _
 
 end CochainComplex

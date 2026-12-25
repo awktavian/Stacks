@@ -83,12 +83,12 @@ theorem leibnizHom_comp_eq_of_formallyUnramified {A B₁ B₂ : CommRingCat.{u}}
     (δ₂.comp m.hom.toAddMonoidHom - ρ.comp δ₁) ?_ ?_ r
   · exact sub_eq_zero.mp key
   · intro x y
-    show δ₂ (m (x * y)) - ρ (δ₁ (x * y)) =
+    change δ₂ (m (x * y)) - ρ (δ₁ (x * y)) =
       m x • (δ₂ (m y) - ρ (δ₁ y)) + m y • (δ₂ (m x) - ρ (δ₁ x))
     rw [map_mul, h₂, h₁, map_add, hρ, hρ, smul_sub, smul_sub]
     abel
   · intro a
-    show δ₂ (m (g a)) - ρ (δ₁ (g a)) = 0
+    change δ₂ (m (g a)) - ρ (δ₁ (g a)) = 0
     rw [hA, sub_self]
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (U : BigFppfOver B S hS)
@@ -140,7 +140,8 @@ variable {T : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf
   {R₁ R₂ : (SmallEtale B S hS (yoneda.obj U))ᵒᵖ ⥤ CommRingCat.{u}}
   {ψ₁ : R₁ ⟶ (smallEtaleRingedTopos B S hS (representedAlgebraicSpace B S hS U)).O.obj}
   {ψ₂ : R₂ ⟶ (smallEtaleRingedTopos B S hS (representedAlgebraicSpace B S hS U)).O.obj}
-  (D₁ : T.val.Derivation' ψ₁) (D₂ : T.val.Derivation' ψ₂)
+  (D₁ : PresheafOfModulesOfCommRing.Derivation' T.val ψ₁)
+  (D₂ : PresheafOfModulesOfCommRing.Derivation' T.val ψ₂)
 
 /-- **Two derivations of `𝒪_X` agreeing over the charts `ε(Z)` agree over an affine chart
 mapping to the chart of an affine open.**  Their difference is a Leibniz map vanishing on the

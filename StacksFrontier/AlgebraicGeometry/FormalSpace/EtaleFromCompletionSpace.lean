@@ -127,6 +127,15 @@ private theorem etaleAt_of_etale_opens_ι_comp {X Y : Scheme.{u}} (k : X ⟶ Y)
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
+local instance (priority := high) hasLimitsOfSize_presheaf_EtaleFromCompletionSpace :
+    HasLimitsOfSize.{u, u} ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
+  Limits.functorCategoryHasLimitsOfSize
+
+local instance (priority := high) hasPullback_presheaf_EtaleFromCompletionSpace
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 /-- An étale morphism of algebraic spaces over `S` is locally of finite type: on a commuting
 square of étale charts both charts of the square and the composite of the source chart with
 the morphism are étale, so the induced morphism of schemes is étale by Stacks 03FV and
@@ -277,7 +286,7 @@ theorem exists_opens_lift_openSubspaceOfPoints
         (Space.pointsMap B S hS (yoneda.obj P) pr ⁻¹' Tc) :=
     ⟨⟨_, himgopen⟩, rfl⟩
   have hxVP : Space.pointsToScheme B S hS P p ∈ VP := by
-    show Space.pointsToScheme B S hS P p ∈ (VP : Set _)
+    change Space.pointsToScheme B S hS P p ∈ (VP : Set _)
     rw [hVP]
     exact ⟨p, hp, rfl⟩
   -- that open subscheme as an object of the site, with its open immersion into `P`
@@ -417,7 +426,7 @@ theorem etaleAt_of_isEtale_openComplementRestriction
     exact Space.isEtale_comp B S hS haway (Space.isEtale_ι_of_isOpenSubspace
       (Space.isOpenSubspace_openSubspaceOfPoints_compl_of_isClosed B S hS hU T hT))
   refine etaleAt_of_isEtale_restriction B S hS hR f hTcopen hAf pr hpr ψ hψe α hcomm p ?_
-  show Space.pointsMap B S hS R f (Space.pointsMap B S hS (yoneda.obj P) pr p) ∈ Tᶜ
+  change Space.pointsMap B S hS R f (Space.pointsMap B S hS (yoneda.obj P) pr p) ∈ Tᶜ
   rw [← Function.comp_apply (f := Space.pointsMap B S hS R f), ← Space.pointsMap_comp]
   exact hp
 

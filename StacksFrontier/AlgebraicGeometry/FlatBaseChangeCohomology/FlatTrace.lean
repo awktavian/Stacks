@@ -72,7 +72,6 @@ theorem piRight_lTensor_pi_apply {N : Type u} [AddCommGroup N] [Module A N]
     TensorProduct.piRight A B B M (LinearMap.lTensor B (LinearMap.pi f) w) a =
       LinearMap.lTensor B (f a) w := by
   induction w with
-  | zero => simp
   | tmul b m => simp
   | add x y hx hy => simp only [map_add, Pi.add_apply, hx, hy]
 
@@ -82,7 +81,6 @@ theorem lTensor_comp_proj_apply {P : Type u} [AddCommGroup P] [Module A P] (a : 
     LinearMap.lTensor B (g ∘ₗ (LinearMap.proj a : (∀ b, M b) →ₗ[A] M a)) z =
       LinearMap.lTensor B g (TensorProduct.piRight A B B M z a) := by
   induction z with
-  | zero => simp
   | tmul b m => simp
   | add x y hx hy => simp only [map_add, Pi.add_apply, hx, hy]
 
@@ -117,7 +115,6 @@ theorem eq_zero_of_forall_lid_rTensor_eq_zero {A B M : Type u} [CommRing A] [Add
   have key (w : B ⊗[A] M) :
       e w i = TensorProduct.lid A M (LinearMap.rTensor M (b.coord i) w) := by
     induction w with
-    | zero => simp
     | tmul x m =>
       simp [e, TensorProduct.finsuppScalarLeft_apply_tmul_apply, Module.Basis.coord_apply]
     | add x y hx hy => simp only [map_add, Finsupp.add_apply, hx, hy]
@@ -229,7 +226,7 @@ theorem bijective_sectionsBaseChangeMap_of_cover (H : IsPullback p k iX q) [IsAf
     (fun a => homOfLE (Scheme.Hom.preimage_mono p (hVle a)))
     (by rw [← Scheme.Hom.preimage_iSup]; exact Scheme.Hom.preimage_mono p hcover)
     (sectionsBaseChangeMap H F U w) t fun a => ?_⟩
-  show pullbackBaseResHom k p F (hVle a) (sectionsBaseChangeMap H F U w) = _
+  change pullbackBaseResHom k p F (hVle a) (sectionsBaseChangeMap H F U w) = _
   rw [← sectionsBaseChangeMap_comm_res H F (hVle a) w, ← piRight_lTensor_pi_apply
     (fun a : ι => ↑Γ(F, V a)) (fun a => baseResHom iX F (hVle a)) a w, ← hedef, hw, hZ, hz a]
   rfl
@@ -320,12 +317,11 @@ theorem sectionsBaseChangeEquivOf_symm_smul (U : X.Opens) (r : Γ(X, U))
   obtain ⟨z, rfl⟩ := (sectionsBaseChangeEquivOf H F hbij U).surjective y
   rw [LinearEquiv.symm_apply_apply]
   induction z with
-  | zero => simp only [map_zero, smul_zero]
   | tmul b x =>
     rw [LinearMap.lTensor_tmul, sectionsBaseChangeEquivOf_tmul, sectionsBaseChangeEquivOf_tmul]
-    show (p.app U).hom r • (b • _) = b • pullbackUnitSections p F U (r • x)
+    change (p.app U).hom r • (b • _) = b • pullbackUnitSections p F U (r • x)
     rw [pullbackUnitSections_smul p F U r x]
-    show (p.app U).hom r • ((k.appLE ⊤ (p ⁻¹ᵁ U) (le_preimage_top k _)).hom b •
+    change (p.app U).hom r • ((k.appLE ⊤ (p ⁻¹ᵁ U) (le_preimage_top k _)).hom b •
         pullbackUnitSections p F U x) =
       (k.appLE ⊤ (p ⁻¹ᵁ U) (le_preimage_top k _)).hom b •
         ((p.app U).hom r • pullbackUnitSections p F U x)
@@ -375,7 +371,6 @@ def traceSectionsOf (f : letI := baseAlgebra q; Γ(T, ⊤) →ₗ[Γ(S, ⊤)] Γ
       rw [sectionsBaseChangeEquivOf_symm_smul H F hbij]
       induction (sectionsBaseChangeEquivOf H F hbij U).symm
           (Stacks.Tag0CKW.pushforwardSection y) with
-      | zero => simp only [map_zero, smul_zero]
       | tmul b x =>
         simp only [LinearMap.lTensor_tmul, LinearMap.rTensor_tmul, TensorProduct.lid_tmul]
         change (iX.appLE ⊤ U (le_preimage_top iX U)).hom (f b) • (r • x) =
@@ -394,7 +389,7 @@ theorem traceSectionsOf_apply_tmul (f : letI := baseAlgebra q; Γ(T, ⊤) →ₗ
   let := baseAlgebra q
   let := baseModule iX F U
   let := baseModule k ((Scheme.Modules.pullback p).obj F) (p ⁻¹ᵁ U)
-  show TensorProduct.lid Γ(S, ⊤) Γ(F, U) (LinearMap.rTensor Γ(F, U) f
+  change TensorProduct.lid Γ(S, ⊤) Γ(F, U) (LinearMap.rTensor Γ(F, U) f
     ((sectionsBaseChangeEquivOf H F hbij U).symm (b • pullbackUnitSections p F U x))) = _
   rw [← sectionsBaseChangeEquivOf_tmul H F hbij U b x, LinearEquiv.symm_apply_apply,
     LinearMap.rTensor_tmul, TensorProduct.lid_tmul]
@@ -417,7 +412,6 @@ def traceOf (f : letI := baseAlgebra q; Γ(T, ⊤) →ₗ[Γ(S, ⊤)] Γ(S, ⊤)
     rw [sectionsBaseChangeEquivOf_symm_res H F hbij]
     induction (sectionsBaseChangeEquivOf H F hbij U).symm
         (Stacks.Tag0CKW.pushforwardSection y) with
-    | zero => simp only [map_zero]
     | tmul b x =>
       simp only [LinearMap.lTensor_tmul, LinearMap.rTensor_tmul, TensorProduct.lid_tmul]
       exact ((baseResHom iX F (leOfHom i)).map_smul (f b) x).symm
@@ -443,12 +437,12 @@ the trace of `f` is multiplication by `f(b)`. -/
 theorem twistedUnit_comp_traceOf (f : letI := baseAlgebra q; Γ(T, ⊤) →ₗ[Γ(S, ⊤)] Γ(S, ⊤))
     (b : Γ(T, ⊤)) :
     Stacks.Tag0CKW.twistedUnit k p F b ≫ traceOf H F hbij f =
-      (Scheme.smulEnd X ((iX.appLE ⊤ ⊤ (le_preimage_top iX ⊤)).hom (f b))).app F := by
+      (Scheme.smulEnd X ((iX.appLE ⊤ ⊤ (le_preimage_top iX ⊤)).hom (f b))).asHom.app F := by
   let := baseAlgebra q
   ext U x
   let := baseModule iX F U
   refine (traceOf_app_twistedUnit_app H F hbij f b U x).trans ?_
-  show (iX.appLE ⊤ U (le_preimage_top iX U)).hom (f b) • x =
+  change (iX.appLE ⊤ U (le_preimage_top iX U)).hom (f b) • x =
     X.presheaf.map (isTerminalTop.from U).op ((iX.appLE ⊤ ⊤ (le_preimage_top iX ⊤)).hom (f b)) • x
   congr 1
   exact (congrArg (fun m : Γ(S, ⊤) ⟶ Γ(X, U) => m.hom (f b))
@@ -490,7 +484,7 @@ theorem eq_zero_of_forall_traceOf_app_eq_zero
       ((sectionsBaseChangeEquivOf H F hbij U).symm (Stacks.Tag0CKW.pushforwardSection y))) = 0
       at this
     rwa [← hz, LinearEquiv.symm_apply_apply] at this
-  show Stacks.Tag0CKW.pushforwardSection y = 0
+  change Stacks.Tag0CKW.pushforwardSection y = 0
   rw [← hz, hz0, map_zero]
 
 omit [IsAffine S] [IsAffine T] [SheafOfModules.IsQuasicoherent F] in

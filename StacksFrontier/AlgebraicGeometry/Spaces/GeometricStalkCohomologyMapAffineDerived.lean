@@ -55,7 +55,7 @@ theorem isIso_totalDerivedExtensionScalars_comparison_of_flat {R A : Type u} [Co
     (W := HomologicalComplex.quasiIso (ModuleCat.{u} R) (ComplexShape.up ℤ)) (by
       intro X Y g hg
       have : QuasiIso g := hg
-      show IsIso (DerivedCategory.Q.map
+      change IsIso (DerivedCategory.Q.map
         (((ModuleCat.extendScalars.{u, u, u} f).mapHomologicalComplex _).map g))
       infer_instance)
 
@@ -97,6 +97,7 @@ instance :
   (ModuleCat.extendRestrictScalarsAdj
     (representedAffineGlobalStalkRingHom B S hS U x)).left_adjoint_additive
 
+set_option backward.isDefEq.respectTransparency false in
 /-- The degreewise geometric stalk of the degreewise associated module is degreewise extension
 of scalars along `A ⟶ 𝒪_{x̄}`. -/
 def representedAffineComplexStalkIso :

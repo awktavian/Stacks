@@ -54,11 +54,12 @@ isomorphism of `O`-sheaves from the inverse image of the `O`-sheaf of `ρ` to th
 `ρ ∘ f_*`. -/
 public theorem representationLAdicSheafInverseImageIso_hom_act (o : O) :
     (representationLAdicSheafInverseImageIso B f y ρ hρ).hom ≫
-        (representationCoefficientSheaf B Y y
+        ((representationCoefficientSheaf B Y y
           (ρ.comp (etaleFundamentalGroupMap f.hom y).toMonoidHom)
-          (hρ.comp (etaleFundamentalGroupMap f.hom y).continuous) μ (fun o _ => hμ o _)).act o =
-      (LAdicSheaf.CoefficientSheaf.inverseImage f
-          (representationCoefficientSheaf B X (y.map f.hom) ρ hρ μ hμ)).act o ≫
+          (hρ.comp (etaleFundamentalGroupMap f.hom y).continuous) μ
+          (fun o _ => hμ o _)).act o).asHom =
+      ((LAdicSheaf.CoefficientSheaf.inverseImage f
+          (representationCoefficientSheaf B X (y.map f.hom) ρ hρ μ hμ)).act o).asHom ≫
         (representationLAdicSheafInverseImageIso B f y ρ hρ).hom :=
   representationLAdicSheafInverseImageHom_naturality B f y _ ρ hρ hρ (μ o) (hμ o)
 

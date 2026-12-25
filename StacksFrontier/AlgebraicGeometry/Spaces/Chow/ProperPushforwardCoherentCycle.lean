@@ -247,7 +247,7 @@ theorem IntegralClosedSubspace.ambientGenericPoint_closureImage
       pointsMap D.site D.base D.base_mem X f (Z.ambientGenericPoint D.site D.base D.base_mem) := by
   have hgen := Z.isGenericPoint_ambientGenericPoint D.site D.base D.base_mem hX
   have hstep : closure ({pointsMap D.site D.base D.base_mem X f
-        (Z.ambientGenericPoint D.site D.base D.base_mem)} :
+                          (Z.ambientGenericPoint D.site D.base D.base_mem)} :
         Set (points D.site D.base D.base_mem Y)) =
       closure (pointsMap D.site D.base D.base_mem X f ''
         subspacePointSet D.site D.base D.base_mem X Z.subspace) := by
@@ -700,7 +700,7 @@ theorem properPushforward_cycleOfClosedSubspace (sX : X ⟶ D.space) (hX : D.IsG
           (deltaDimensionClosed_le_of_subset_subspacePointSet D sX hX Z hZ _ _ k hZk hsuppZ)
           hsupp) := by
   refine Subtype.ext ?_
-  show properPushforwardCoeff D sX hX sY hY f (cycleCoeffOfClosedSubspace D sX hX Z hZ k γZ) =
+  change properPushforwardCoeff D sX hX sY hY f (cycleCoeffOfClosedSubspace D sX hX Z hZ k γZ) =
     cycleCoeffOfModule D sY hY
       (directImageModule D hX.1 hY.1 f
         (closedSubspacePushforwardStructureSheaf D.site D.base D.base_mem hX.1 Z hZ)) k γY

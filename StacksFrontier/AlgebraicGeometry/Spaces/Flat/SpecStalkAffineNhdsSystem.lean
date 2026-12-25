@@ -593,6 +593,13 @@ section Presentation
 
 attribute [local instance] pointTopology
 
+/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
+shortcut). -/
+local instance (priority := high) hasPullback_presheaf_SpecStalkAffineNhdsSystem
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 variable {B S hS}
 
 /-- **Every transition morphism of a system of affine open neighbourhoods is a
@@ -692,7 +699,7 @@ theorem exists_affineLimitPresentation_of_basis (P : PrePureSituation.{u, u} B S
     ∃ A : AffineLimitPresentation (P.specStalkDiagram V a v hv t' xi hxi),
       ∀ i, IsQuasiFiniteAt B S hS (A.base i) (A.stagePoint i) := by
   refine ⟨specStalkAffineLimitPresentationOfBasis P V a v hv t' xi hxi Q hbound hQ, fun i ↦ ?_⟩
-  show IsQuasiFiniteAt B S hS
+  change IsQuasiFiniteAt B S hS
     (yoneda.map (affineNhdsStageHom B S hS V (pointsToScheme B S hS V v) (Q.ι.obj i)) ≫ a) _
   exact isQuasiFiniteAt_of_isLocallyQuasiFinite B S hS
     (isAlgebraicSpace_yoneda B S hS _)

@@ -95,7 +95,7 @@ public theorem coefficientVecEquiv_mulVec (M : Matrix (Fin r) (Fin r) O)
   have hw : (b.repr (coefficientVecEquiv b r w j) : Fin d → R) =
       fun l => w (finProdFinEquiv (j, l)) :=
     b.equivFun.apply_symm_apply _
-  show _ = b.repr (M i j * coefficientVecEquiv b r w j) k
+  change _ = b.repr (M i j * coefficientVecEquiv b r w j) k
   rw [← Algebra.leftMulMatrix_mulVec_repr, hw]
   simp only [Matrix.mulVec, dotProduct, coefficientMatrixRingHom_apply]
 
@@ -210,7 +210,7 @@ the transport along `t` of the automorphism `σ` of the fibre functor given by p
 `a`. -/
 public theorem coefficientRepresentationSheafStalkLinearEquiv_stalkEnd {s : GeometricPoint X.1}
     (t : finiteEtaleFiberFunctor s ≅ finiteEtaleFiberFunctor x) (a : GeometricPoint.Hom s s)
-    (σ : EtaleFundamentalGroup X.1 s) (hσ : σ.hom = finiteEtaleFiberMap a)
+    (σ : EtaleFundamentalGroup X.1 s) (hσ : σ.asIso.hom = finiteEtaleFiberMap a)
     (v : LAdicSheaf.stalk B X ℓ (coefficientRepresentationSheaf B X x b ρ hρ).toLAdicSheaf s) :
     coefficientRepresentationSheafStalkLinearEquiv B X x b ρ hρ t
         ((coefficientRepresentationSheaf B X x b ρ hρ).stalkEnd a v) =
@@ -222,7 +222,7 @@ public theorem coefficientRepresentationSheafStalkLinearEquiv_stalkEnd {s : Geom
 /-- Conjugated by the trivialisation of the stalk, the action of `a` is the matrix `ρ(g)`. -/
 public theorem conj_coefficientRepresentationSheaf_stalkEnd {s : GeometricPoint X.1}
     (t : finiteEtaleFiberFunctor s ≅ finiteEtaleFiberFunctor x) (a : GeometricPoint.Hom s s)
-    (σ : EtaleFundamentalGroup X.1 s) (hσ : σ.hom = finiteEtaleFiberMap a) :
+    (σ : EtaleFundamentalGroup X.1 s) (hσ : σ.asIso.hom = finiteEtaleFiberMap a) :
     (coefficientRepresentationSheafStalkLinearEquiv B X x b ρ hρ t).conj
         ((coefficientRepresentationSheaf B X x b ρ hρ).stalkEnd a) =
       Matrix.toLin' (ρ (etaleFundamentalGroupMulEquiv t σ)).val := by
@@ -234,7 +234,7 @@ public theorem conj_coefficientRepresentationSheaf_stalkEnd {s : GeometricPoint 
 `tr ρ(g)`.** -/
 public theorem trace_coefficientRepresentationSheaf_stalkEnd {s : GeometricPoint X.1}
     (t : finiteEtaleFiberFunctor s ≅ finiteEtaleFiberFunctor x) (a : GeometricPoint.Hom s s)
-    (σ : EtaleFundamentalGroup X.1 s) (hσ : σ.hom = finiteEtaleFiberMap a) :
+    (σ : EtaleFundamentalGroup X.1 s) (hσ : σ.asIso.hom = finiteEtaleFiberMap a) :
     LinearMap.trace O _ ((coefficientRepresentationSheaf B X x b ρ hρ).stalkEnd a) =
       (ρ (etaleFundamentalGroupMulEquiv t σ)).val.trace := by
   rw [← LinearMap.trace_conj' _ (coefficientRepresentationSheafStalkLinearEquiv B X x b ρ hρ t),
@@ -254,7 +254,7 @@ public def characterTwist (ρ : G →* GL n O) (χ : G →* Oˣ) : G →* GL n O
   map_mul' g h := by
     ext : 1
     simp only [map_mul, Units.val_mul, Units.coe_map, RingHom.toMonoidHom_eq_coe,
-      MonoidHom.coe_coe]
+      MonoidHom.coe_ofClass]
     simp only [Matrix.mul_assoc]
     congr 1
     rw [← Matrix.mul_assoc, ← Matrix.mul_assoc,
@@ -263,7 +263,7 @@ public def characterTwist (ρ : G →* GL n O) (χ : G →* Oˣ) : G →* GL n O
 /-- The matrix of `characterTwist ρ χ g` is `χ(g) • ρ(g)`. -/
 public theorem characterTwist_val (ρ : G →* GL n O) (χ : G →* Oˣ) (g : G) :
     (characterTwist ρ χ g).val = (χ g : O) • (ρ g).val := by
-  show (ρ g).val * Matrix.scalar n (χ g : O) = _
+  change (ρ g).val * Matrix.scalar n (χ g : O) = _
   rw [← scalar_mul_comm, Matrix.smul_eq_diagonal_mul]
   rfl
 
@@ -281,7 +281,7 @@ variable (χ : EtaleFundamentalGroup X.1 x →* Oˣ)
 stalk of the sheaf of `characterTwist ρ χ` with `O`-trace `χ(g) tr ρ(g)`. -/
 public theorem trace_characterTwist_stalkEnd {s : GeometricPoint X.1}
     (t : finiteEtaleFiberFunctor s ≅ finiteEtaleFiberFunctor x) (a : GeometricPoint.Hom s s)
-    (σ : EtaleFundamentalGroup X.1 s) (hσ : σ.hom = finiteEtaleFiberMap a) :
+    (σ : EtaleFundamentalGroup X.1 s) (hσ : σ.asIso.hom = finiteEtaleFiberMap a) :
     LinearMap.trace O _
         ((coefficientRepresentationSheaf B X x b (characterTwist ρ χ) hρχ).stalkEnd a) =
       (χ (etaleFundamentalGroupMulEquiv t σ) : O) *

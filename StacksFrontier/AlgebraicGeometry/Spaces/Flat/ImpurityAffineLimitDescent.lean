@@ -125,6 +125,26 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 attribute [local instance] pointTopology
 
+set_option synthInstance.maxHeartbeats 400000 in
+-- the default instance search for limits of presheaves on the big fppf site times out
+/-- Limits of presheaves on the big fppf site (instance search times out without this
+shortcut). -/
+local instance (priority := high) hasLimitsOfShape_presheaf_ImpurityAffineLimitDescent
+    (J : Type u) [Category.{u} J] :
+    HasLimitsOfShape J ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
+set_option synthInstance.maxHeartbeats 400000 in
+-- the default instance search for pullbacks of presheaves on the big fppf site times out
+/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
+shortcut). -/
+local instance hasPullbacks_presheaf_ImpurityAffineLimitDescent :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
+local instance (priority := high) hasPullback_presheaf_ImpurityAffineLimitDescent
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 /-- Precomposing with an isomorphism does not change the image on points. -/
 private theorem range_pointsMap_iso_comp {F G H : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (m : F ≅ G) (g : G ⟶ H) :
@@ -576,7 +596,7 @@ theorem closure_singleton_limitXi :
     closure {A.limitXi} = ⋂ i : A.J,
       pointsMap B S hS (limit A.baseChangeDiagram) (limit.π A.baseChangeDiagram i) ⁻¹'
         closure {pointsMap B S hS (limit A.baseChangeDiagram)
-          (limit.π A.baseChangeDiagram i) A.limitXi} := by
+                  (limit.π A.baseChangeDiagram i) A.limitXi} := by
   rcases A.bound_baseChangeDiagram with ⟨hsize, hhom⟩ | ⟨hsize, ν, hν, hhom, hB⟩
   · exact closure_singleton_limit B S hS _ hsize hhom
       (fun i ↦ A.isAlgebraicSpace_baseChangeDiagram_obj i)
@@ -1050,7 +1070,7 @@ theorem exists_isImpurity_stageDiagram (hD : D.IsImpurity) :
         (fun i ↦ A.isQuasiCompactSpace_closureFibre κ η hci i)
         (fun i ↦ A.nonempty_points_closureFibre κ η hκ hrange hmem i)
       intro i j a
-      show Mono (A.closureFibreMap κ η a)
+      change Mono (A.closureFibreMap κ η a)
       let : Mono (A.closureFibreToFibre κ η i) := mono_of_isClosedImmersion B S hS _
         (A.isClosedImmersion_closureFibreToFibre κ η hci i)
       exact mono_of_mono_fac (A.closureFibreMap_comp_toFibre κ η a)

@@ -160,8 +160,7 @@ private lemma rightAcyclic_iff_forall_pos_isZero (G : C ⥤ D) [G.Additive]
 /-- Right acyclicity is invariant under isomorphism. -/
 private lemma rightAcyclic_of_iso (G : C ⥤ D) [G.Additive] {A B : C} (e : A ≅ B)
     (h : G.rightAcyclic A) : G.rightAcyclic B :=
-  (NatTrans.isIso_app_iff_of_iso G.rightDerivedFunctorPlusUnit
-    ((HomotopyCategory.Plus.singleFunctor C 0).mapIso e)).mp h
+  (G.rightAcyclic).prop_of_iso e h
 
 end Acyclic
 
@@ -182,7 +181,7 @@ private lemma rightAcyclic_moduleGlobalSections_of_isAffine (S : Scheme.{u}) [Is
   refine (rightAcyclic_iff_forall_pos_isZero (moduleGlobalSections S) F).2 fun n hn => ?_
   have hcoh : IsZero (((moduleGlobalSections S ⋙
       forget₂ (ModuleCat.{u} Γ(S, ⊤)) AddCommGrpCat.{u}).rightDerived n).obj F) := by
-    show IsZero (Hgroup S.ringCatSheaf ⊤ n F)
+    change IsZero (Hgroup S.ringCatSheaf ⊤ n F)
     exact Stacks.Cohomology.Cech.isZero_hgroup_of_isAffineOpen S F ⊤
       (isAffineOpen_top S) n hn
   exact isZero_of_isZero_forget₂ _ (hcoh.of_iso

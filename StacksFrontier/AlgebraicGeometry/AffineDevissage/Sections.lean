@@ -109,7 +109,7 @@ public theorem exists_sectionOfHom_eq_of_finite [IsNoetherianRing A] [Module.Fin
       congrArg _ (hcross f hf f' hf')
     rw [smul_smul, smul_smul] at h
     refine Subtype.ext ?_
-    show f' ^ (n + m) • ((yN f : M)) = f ^ (n + m) • ((yN f' : M))
+    change f' ^ (n + m) • ((yN f : M)) = f ^ (n + m) • ((yN f' : M))
     rw [hyN f hf, hyN f' hf', smul_smul, smul_smul,
       show f' ^ (n + m) * f ^ m = f ^ m * f' ^ m * f' ^ n by ring,
       show f ^ (n + m) * f' ^ m = f ^ m * f' ^ m * f ^ n by ring]
@@ -148,7 +148,7 @@ public theorem exists_sectionOfHom_eq_of_finite [IsNoetherianRing A] [Module.Fin
     ⟨ULift.up a, hmemJ a ha⟩ hax) ?_
   refine Eq.trans (LocalizedModule.mk_eq.mpr ⟨1, ?_⟩) hshift.symm
   refine congrArg (fun z => (1 : (x.1 : PrimeSpectrum (ULift.{v} A)).asIdeal.primeCompl) • z)
-    (ULift.ext _ _ ?_)
+    (ULift.ext ?_)
   exact hψ' ⟨a ^ (N₀ + (n + m)),
     hIN (Ideal.pow_mem_pow (haI a ha) (N₀ + (n + m)))⟩ a ha
 

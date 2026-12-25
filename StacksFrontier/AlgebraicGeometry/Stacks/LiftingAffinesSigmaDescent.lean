@@ -57,8 +57,10 @@ theorem sigmaRepι_cancel (l : L) {Z : SpacesEtale B S hS W} (u u' : Z ⟶ N l)
   have h' : u.hom.left.hom ≫ ((iN l).inv ≫ yoneda.map (c l)) =
       u'.hom.left.hom ≫ ((iN l).inv ≫ yoneda.map (c l)) :=
     congrArg (fun g => g.hom.left.hom) h
+  have hm : Mono ((iN l).inv ≫ yoneda.map (c l)) :=
+    @mono_comp _ _ _ _ _ _ (IsIso.mono_of_iso _) _ (Functor.map_mono yoneda _)
   exact ObjectProperty.hom_ext _ (Over.OverMorphism.ext (ObjectProperty.hom_ext _
-    ((cancel_mono _).1 h')))
+    (hm.right_cancellation _ _ h')))
 
 /-- **The summands of the coproduct object are disjoint**: an object mapping to two distinct
 summands compatibly has no points. -/
@@ -79,7 +81,7 @@ omit hV in
 /-- The coproduct object is representable. -/
 theorem isRepresentable_sigmaRep (hV : IsColimit (Cofan.mk V c)) :
     (sigmaRep N nN iN c hV).obj.left.obj.IsRepresentable := by
-  show (yoneda.obj V).IsRepresentable
+  change (yoneda.obj V).IsRepresentable
   infer_instance
 
 end AlgebraicGeometry.Space.SpacesEtale
@@ -163,7 +165,7 @@ theorem isEffective_of_sigma (nN : L → BigFppfOver B S hS)
   refine ⟨Space.pointsMap B S hS _ (Space.SpacesEtale.sigmaRepι N nN iN cN hVN l).hom.left.hom q,
     ?_⟩
   rw [← Space.pointsMap_comp_apply]
-  show Space.pointsMap B S hS _
+  change Space.pointsMap B S hS _
     (Space.SpacesEtale.sigmaRepι N nN iN cN hVN l ≫ d).hom.left.hom q = p
   rw [hd l]
   exact hq

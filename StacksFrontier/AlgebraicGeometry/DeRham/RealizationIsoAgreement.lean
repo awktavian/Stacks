@@ -178,7 +178,7 @@ theorem forgetComparisonIso_hom_app (Y : DerivedCategory.Plus (ModuleCat.{u} R))
       Stacks.Cohomology.RealizationShift.forgetPlusUnit, NatTrans.comp_app,
       Functor.whiskerLeft_app, Functor.whiskerRight_app, γ, Category.assoc,
       Functor.associator_hom_app, Functor.associator_inv_app, Category.id_comp]
-    show _ = _ ≫ DerivedCategory.Plus.ι.map _ ≫ DerivedCategory.Plus.ι.map
+    change _ = _ ≫ DerivedCategory.Plus.ι.map _ ≫ DerivedCategory.Plus.ι.map
       ((forget₂ (ModuleCat.{u} R)
         AddCommGrpCat.{u}).rightDerivedFunctorPlusIsoMapDerivedCategoryPlus.hom.app
           (DerivedCategory.Plus.Qh.obj K))
@@ -188,10 +188,10 @@ theorem forgetComparisonIso_hom_app (Y : DerivedCategory.Plus (ModuleCat.{u} R))
       Category.comp_id, RealizationShift.presentationIso, RealizationShift.mapPlusCompιIso,
       Iso.trans_hom, Iso.symm_hom, Functor.isoWhiskerRight_hom, Functor.isoWhiskerLeft_hom,
       NatTrans.comp_app, Functor.associator_inv_app, Functor.whiskerRight_app,
-      Functor.associator_hom_app, Functor.whiskerLeft_app, Category.id_comp, ObjectProperty.ι_map,
-      Category.assoc]
-    exact comp_id_aux _ _ _ _ (CategoryTheory.Functor.map_id _ _) rfl
-      (CategoryTheory.Functor.map_id _ _)
+      Functor.associator_hom_app, Functor.whiskerLeft_app, Category.id_comp, ObjectProperty.ι_map]
+    rw [CategoryTheory.Functor.map_id, CategoryTheory.Functor.map_id, Category.comp_id,
+      Category.id_comp]
+    rfl
   exact NatTrans.congr_app h Y
 
 end Forget
@@ -207,11 +207,7 @@ read in the unbounded derived category, is the identification `Q ≅ quotient �
 theorem ι_map_plusQuotientCompQhIso_hom_app (K : CochainComplex.Plus A) :
     DerivedCategory.Plus.ι.map ((DerivedCategory.Plus.quotientCompQhIso A).hom.app K) =
       (DerivedCategory.quotientCompQhIso A).hom.app K.obj := by
-  refine (Stacks.Cohomology.HigherDirectImagePresheaf.map_fullyFaithfulCancelRight_hom_app
-    DerivedCategory.Plus.ι _ K).trans ?_
-  simp only [HomotopyCategory.Plus.quotientCompιIso, ObjectProperty.liftCompιIso,
-    DerivedCategory.Plus.QhCompιIsoιCompQh, Iso.trans_hom, NatTrans.comp_app]
-  exact comp_id_aux' _ _ _ rfl (CategoryTheory.Functor.map_id _ _)
+  simp [DerivedCategory.Plus.quotientCompQhIso]
 
 /-- **The unit of the derived functor of an exact functor, followed by the comparison with the
 functor it induces**, read in the unbounded derived category, is the factorization of the induced
@@ -343,7 +339,7 @@ theorem realizationIso_hom_comp_derivedSectionsFunctorIso
         (DerivedCategory.Plus.Q.obj N))
   have he := mapDerivedCategoryHomologyIso_eq
     (forget₂ (ModuleCat.{u} ((structureSheafRing X).obj.obj (op ⊤))) AddCommGrpCat.{u}) n
-  show _ = (DerivedCategory.homologyFunctor AddCommGrpCat.{u} n).map
+  change _ = (DerivedCategory.homologyFunctor AddCommGrpCat.{u} n).map
       ((Stacks.Cohomology.RealizationShift.realizationTotal X).app N) ≫ _
   rw [realizationTotal_app]
   simp only [Stacks.Cech.Hypercohomology.realizationIso,

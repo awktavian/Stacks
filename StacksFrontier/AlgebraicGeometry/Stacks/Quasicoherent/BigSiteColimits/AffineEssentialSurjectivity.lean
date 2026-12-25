@@ -166,7 +166,6 @@ theorem sectionSpan_eq_top_of_baseChangeEquiv {V W : C} (f : W ⟶ V) (N : Sheaf
   refine _root_.Submodule.eq_top_iff'.2 fun n => ?_
   obtain ⟨y, rfl⟩ := he n
   induction y with
-  | zero => rw [map_zero]; exact zero_mem _
   | tmul b x =>
     rw [show b ⊗ₜ[A] x = b • ((1 : B) ⊗ₜ[A] x) by rw [smul_tmul', smul_eq_mul, mul_one],
       map_smul, hψ, hone]
@@ -269,7 +268,7 @@ theorem isLocallySpannedBySectionsAt_of_sieve {T : C} (hT : IsTerminal T)
   · refine J.transitive hSv _ fun {Z} {f} hf => ?_
     obtain ⟨Sz, hSz, hmem⟩ := h f hf (N.val.restrictₛₗ f.op n)
     refine J.superset_covering (fun {W} c hc => ?_) hSz
-    show N.val.restrictₛₗ (c ≫ f).op n ∈ N.globalSectionSpan hT W
+    change N.val.restrictₛₗ (c ≫ f).op n ∈ N.globalSectionSpan hT W
     rw [N.restrictₛₗ_comp_apply f c n]
     exact hmem c hc
 

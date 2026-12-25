@@ -65,8 +65,8 @@ theorem exists_fiber_cone {U U' : X.Etale} (u : Φ.fiber.obj U) (u' : Φ.fiber.o
     ∃ (W : X.Etale) (w : Φ.fiber.obj W) (g : W ⟶ U) (g' : W ⟶ U'),
       Φ.fiber.map g w = u ∧ Φ.fiber.map g' w = u' := by
   obtain ⟨W, f, f', -⟩ := @IsCofilteredOrEmpty.cone_objs Φ.fiber.Elements _ _
-    (⟨U, u⟩ : Φ.fiber.Elements) (⟨U', u'⟩ : Φ.fiber.Elements)
-  exact ⟨W.1, W.2, f.1, f'.1, f.2, f'.2⟩
+    (Φ.fiber.elementsMk U u) (Φ.fiber.elementsMk U' u')
+  exact ⟨W.obj, W.val, f.hom, f'.hom, f.map_val, f'.map_val⟩
 
 omit [LocallySmall.{w} X.Etale] in
 /-- The germ of a section at the image of a point is the germ of its restriction. -/
@@ -279,7 +279,7 @@ theorem bijective_twistNegOneFiberPairing_root {V : X.Etale} (v : Φ.fiber.obj V
         (sliceRootSection.{u, 0} V κ hζ (Over.mk (𝟙 V)) 1))) :=
   bijective_fiberPairing_of_bijective Φ _ (twistNegOneModulePairing_naturality.{u, 0} X N G) v _
     (fun W g => by
-      show Function.Bijective (fun α => twistNegOneModulePairing.{u, 0} X N G W α
+      change Function.Bijective (fun α => twistNegOneModulePairing.{u, 0} X N G W α
         ((rootsOfUnitySheaf.{u, 0} X N).obj.map g.op
           (sliceRootSection.{u, 0} V κ hζ (Over.mk (𝟙 V)) 1)))
       rw [rootsOfUnitySheaf_map_sliceRootSection N g κ hζ 1]
