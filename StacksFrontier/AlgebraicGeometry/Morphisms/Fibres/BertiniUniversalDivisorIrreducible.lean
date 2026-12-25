@@ -1,7 +1,9 @@
 module
 
 public import Mathlib.Algebra.MvPolynomial.Equiv
+public import Mathlib.Algebra.Ring.Hom.InjSurj
 public import Mathlib.RingTheory.Ideal.KrullsHeightTheorem
+public import Mathlib.RingTheory.Ideal.Quotient.Noetherian
 public import Mathlib.RingTheory.Localization.FractionRing
 public import Mathlib.RingTheory.Localization.Ideal
 public import Mathlib.RingTheory.MvPolynomial.Localization
@@ -587,7 +589,7 @@ omit [IsDomain A] in
 theorem span_le_genericPrime (f : Fin (n + 1) → A) :
     Ideal.span {universalLinearForm f} ≤ genericPrime f := by
   refine Ideal.span_le.mpr (Set.singleton_subset_iff.mpr ?_)
-  show universalLinearForm f ∈ genericPrime f
+  change universalLinearForm f ∈ genericPrime f
   rw [genericPrime, Ideal.mem_comap, map_universalLinearForm]
   exact Ideal.subset_span rfl
 

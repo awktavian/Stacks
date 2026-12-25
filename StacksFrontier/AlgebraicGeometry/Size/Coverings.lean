@@ -87,7 +87,7 @@ most `κ`. -/
 private lemma prod_fin_le {n : ℕ} {κ : Cardinal} (hκ : ℵ₀ ≤ κ) (f : Fin n → Cardinal)
     (hf : ∀ i, f i ≤ κ) : ∏ i : Fin n, f i ≤ κ :=
   calc ∏ i : Fin n, f i
-      ≤ ∏ _i : Fin n, κ := Finset.prod_le_prod (fun _ _ => bot_le) fun i _ => hf i
+      ≤ ∏ _i : Fin n, κ := Finset.prod_le_prod₀ (fun _ _ => bot_le) fun i _ => hf i
     _ = κ ^ n := by simp
     _ ≤ κ := power_nat_le hκ
 
@@ -262,7 +262,7 @@ private lemma exists_affineOpens_mk_sections_le_prod {X Y : Scheme} (f : X ⟶ Y
     simp only [CommRingCat.comp_apply]
     rw [TopCat.Presheaf.germ_res_apply, Scheme.Hom.germ_stalkMap_apply]
   apply hf_stalk_inj
-  show (ConcreteCategory.hom (f.stalkMap x))
+  change (ConcreteCategory.hom (f.stalkMap x))
       ((ConcreteCategory.hom (Y.presheaf.germ U.1 (f.base x) hy)) s) =
     (ConcreteCategory.hom (f.stalkMap x))
       ((ConcreteCategory.hom (Y.presheaf.germ U.1 (f.base x) hy)) t)
