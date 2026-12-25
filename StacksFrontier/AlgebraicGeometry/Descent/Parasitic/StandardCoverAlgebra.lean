@@ -10,6 +10,7 @@ public import Mathlib.RingTheory.TensorProduct.Pi
 public import StacksFrontier.AlgebraicGeometry.Cohomology.Cech.StandardCoverVanishing
 public import StacksFrontier.AlgebraicGeometry.Scheme.Zariski.StandardOpenCover
 public import StacksCore.Tactic.StacksAttribute
+public import Mathlib.RingTheory.Flat.Localization
 
 /-!
 # Standard open covers as faithfully flat algebras

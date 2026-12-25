@@ -260,6 +260,20 @@ private theorem freeOpensYonedaEquiv_sheafificationHomEquiv_comp
     PresheafOfModules.sheafificationAdjunction_homEquiv_apply]
   exact freeOpensYonedaEquiv_comp U _ _
 
+/-- Coproducts indexed by `w`-small types exist in sheaves of modules. Recorded as a local
+instance so that the coproducts below are found without a deep instance search. -/
+private instance sheafOfModules_hasCoproductsOfShape_of_small
+    {C : Type u} [Preorder C] {J : GrothendieckTopology C}
+    (R : Sheaf J RingCat.{w}) [HasWeakSheafify J AddCommGrpCat.{w}]
+    [J.WEqualsLocallyBijective AddCommGrpCat.{w}] (β : Type o) [Small.{w} β] :
+    Limits.HasCoproductsOfShape β (SheafOfModules.{w} R) :=
+  have : Limits.HasCoproducts.{w} (SheafOfModules.{w} R) := fun K =>
+    have : Limits.HasColimitsOfShape (Discrete K) (PresheafOfModules.{w} R.obj) :=
+      PresheafOfModules.hasColimitsOfShape R.obj (Discrete K)
+    SheafOfModules.instHasColimitsOfShapeOfPresheafOfModulesObjFunctorOppositeRingCatIsSheaf
+      R (Discrete K)
+  Limits.hasCoproductsOfShape_of_small.{w} (SheafOfModules.{w} R) β
+
 private noncomputable abbrev cardinalUniversalSource
     {C : Type u} [Preorder C] {J : GrothendieckTopology C}
     (R : Sheaf J RingCat.{w}) (κ : Cardinal.{w})

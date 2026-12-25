@@ -5,6 +5,7 @@ public import Mathlib.Algebra.Ring.TransferInstance
 public import Mathlib.CategoryTheory.ObjectProperty.ColimitsCardinalClosure
 public import StacksFrontier.AlgebraicGeometry.Size.Basic
 public import StacksFrontier.AlgebraicGeometry.Topologies.Etale
+import Mathlib.CategoryTheory.Comma.CardinalArrow
 
 /-!
 # The cutoff category of schemes is essentially small

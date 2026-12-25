@@ -1,5 +1,6 @@
 module
 
+public import Mathlib.Algebra.Category.Grp.Colimits
 public import StacksFrontier.AlgebraicGeometry.AffineQcohRestriction.Basic
 import StacksCore.Tactic.EgaSgaAttribute
 
@@ -164,6 +165,7 @@ def presentationOfIsoSpec {R : CommRingCat.{u}} (e : T ≅ Spec R)
     preservesZeroMorphisms_restrictScalars β
   have _hc : ∀ I : Type u, PreservesColimitsOfShape (Discrete I)
       (SheafOfModules.restrictScalars.{u} β) := fun I ↦
+    have : HasColimitsOfShape (Discrete I) AddCommGrpCat.{u} := AddCommGrpCat.hasColimitsOfShape
     RestrictScalarsColimits.preservesColimitsOfShape_restrictScalars β (Discrete I)
   have hfree : ∀ I : Type u,
       ((SheafOfModules.restrictScalars.{u} β).obj

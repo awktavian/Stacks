@@ -7,6 +7,7 @@ public import Mathlib.RingTheory.KrullDimension.Polynomial
 public import Mathlib.RingTheory.Localization.Away.Basic
 public import Mathlib.RingTheory.Nilpotent.Lemmas
 public import Mathlib.RingTheory.Polynomial.Quotient
+public import Mathlib.RingTheory.KrullDimension.NonZeroDivisors
 
 /-!
 # The thickened origins refuting the equality clause of Stacks 0DS4

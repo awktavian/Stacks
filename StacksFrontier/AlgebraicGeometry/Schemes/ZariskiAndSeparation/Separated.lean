@@ -6,6 +6,7 @@ public import Mathlib.AlgebraicGeometry.Restrict
 public import Mathlib.RingTheory.TensorProduct.Maps
 public import StacksCore.Tactic.StacksAttribute
 public import StacksFrontier.AlgebraicGeometry.Schemes.ZariskiAndSeparation.SchemePropertiesPermanence
+public import Mathlib.AlgebraicGeometry.PullbackCarrier
 
 /-!
 # Separated morphisms and affine intersections

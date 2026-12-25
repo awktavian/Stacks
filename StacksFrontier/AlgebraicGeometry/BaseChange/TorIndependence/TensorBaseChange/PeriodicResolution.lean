@@ -183,8 +183,9 @@ namespace CochainComplex.HomComplex.Cochain
 variable {C : Type*} [Category* C] [Preadditive C] {R : Type*} [Ring R] [Linear R C]
   [HasZeroObject C] {K : CochainComplex C ℤ} {X : C}
 
-/-- `Cochain.toSingleMk` is compatible with scalar multiplication. -/
-theorem toSingleMk_smul {p q : ℤ} (r : R) (f : K.X p ⟶ X) {n : ℤ} (h : p + n = q) :
+/-- `Cochain.toSingleMk` is compatible with scalar multiplication. Mathlib now provides this as
+`CochainComplex.HomComplex.Cochain.toSingleMk_smul`; this copy keeps the original argument order. -/
+theorem toSingleMk_smul' {p q : ℤ} (r : R) (f : K.X p ⟶ X) {n : ℤ} (h : p + n = q) :
     toSingleMk (r • f) h = r • toSingleMk f h := by
   apply (toSingleEquiv h).injective
   rw [toSingleEquiv_toSingleMk]

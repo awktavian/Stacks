@@ -157,6 +157,8 @@ public theorem pullbackIso_eq_leftAdjointUniq (f : X ⟶ Y) :
           (Opens.grothendieckTopology (Y : Type v)) (Opens.grothendieckTopology (X : Type v))) :=
   rfl
 
+set_option maxHeartbeats 800000 in
+set_option synthInstance.maxHeartbeats 200000 in
 /-- **The unit of the constructed inverse-image adjunction, on underlying presheaves.**  The
 adjunction obtained by sheafifying the presheaf inverse image has unit the presheaf-level unit
 followed by the unit of sheafification.
@@ -190,6 +192,8 @@ public theorem sheafPullbackConstruction_unit_hom (f : X ⟶ Y) (F : TopCat.Shea
   refine (Category.comp_id _).trans ?_
   exact Adjunction.comp_unit_app _ _ _
 
+set_option maxHeartbeats 800000 in
+set_option synthInstance.maxHeartbeats 200000 in
 /-- **The unit of the inverse-image/pushforward adjunction on sheaves, read on underlying
 presheaves.**  It is the presheaf-level unit, then the unit of sheafification, then the
 comparison `TopCat.Sheaf.pullbackIso` of the sheaf inverse image with that sheafification.

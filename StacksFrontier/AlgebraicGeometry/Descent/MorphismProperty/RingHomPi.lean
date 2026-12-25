@@ -4,6 +4,7 @@ public import Mathlib.RingTheory.Flat.FaithfullyFlat.Basic
 public import Mathlib.RingTheory.RingHom.FaithfullyFlat
 public import Mathlib.RingTheory.RingHom.FinitePresentation
 public import StacksFrontier.RingTheory.FiniteType.Pi
+public import Mathlib.RingTheory.Finiteness.FinitePresentationLocal
 
 /-!
 # Finite products of ring maps

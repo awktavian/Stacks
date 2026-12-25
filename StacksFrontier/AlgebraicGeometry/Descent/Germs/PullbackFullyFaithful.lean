@@ -4,6 +4,7 @@ public import Mathlib.AlgebraicGeometry.Sites.Fpqc
 public import StacksCore.Tactic.StacksAttribute
 public import StacksFrontier.AlgebraicGeometry.Descent.PullbackFullyFaithful.BaseChangeComparison
 public import StacksFrontier.AlgebraicGeometry.Descent.Scheme.PullbackSquare
+public import Mathlib.CategoryTheory.Sites.EffectiveEpimorphic
 
 /-!
 # Full faithfulness of pullback for descent data

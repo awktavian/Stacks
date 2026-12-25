@@ -3,6 +3,8 @@ module
 public import Mathlib.AlgebraicGeometry.Morphisms.ClosedImmersion
 public import StacksFrontier.AlgebraicGeometry.Morphisms.FinitePresentationPoint
 
+import Mathlib.RingTheory.RingHom.FinitePresentation
+
 /-!
 # Closed subschemes of finite presentation
 

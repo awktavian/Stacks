@@ -150,6 +150,7 @@ lemma pullback_exists_rep {X Y : TopCat.{u}} (f : X ⟶ Y)
   refine ⟨V.left.unop, V.hom.unop.le, b, ?_⟩
   exact hb
 
+set_option synthInstance.maxHeartbeats 200000 in
 /-- The adjoint of a morphism `g : O ⟶ f_* Q` of sheaves under the sheaf pullback-pushforward
 adjunction is the comparison isomorphism `TopCat.Sheaf.pullbackIso` followed by the
 sheafification of the adjoint of `g` under the presheaf pullback-pushforward adjunction. -/

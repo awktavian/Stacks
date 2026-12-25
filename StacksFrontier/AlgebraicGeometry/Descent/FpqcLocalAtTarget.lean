@@ -5,6 +5,7 @@ public import Mathlib.AlgebraicGeometry.Morphisms.LocalFlatDescent
 public import Mathlib.AlgebraicGeometry.Sites.Fpqc
 public import StacksCore.Tactic.StacksAttribute
 public import StacksFrontier.AlgebraicGeometry.Descent.FpqcPlumbing
+public import Mathlib.RingTheory.Flat.FaithfullyFlat.Descent
 
 /-!
 # Properties of morphisms local on the target for the fpqc topology

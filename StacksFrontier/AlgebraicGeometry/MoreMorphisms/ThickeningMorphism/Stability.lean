@@ -5,6 +5,7 @@ public import Mathlib.AlgebraicGeometry.Morphisms.QuasiCompact
 public import Mathlib.LinearAlgebra.TensorProduct.RightExactness
 public import StacksCore.Tactic.StacksAttribute
 public import StacksFrontier.AlgebraicGeometry.Thickenings
+import Mathlib.AlgebraicGeometry.PullbackCarrier
 
 /-!
 # Stability of thickenings under base change and composition

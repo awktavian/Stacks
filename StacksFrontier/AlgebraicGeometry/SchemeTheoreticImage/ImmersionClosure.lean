@@ -211,13 +211,13 @@ noncomputable abbrev closureSnd : (graph π₁ π₂ u a i h).image ⟶ P :=
 /-- On `U`, the first projection of the closure of the graph is `u`. -/
 @[reassoc (attr := simp)]
 theorem toImage_closureFst : (graph π₁ π₂ u a i h).toImage ≫ closureFst π₁ π₂ u a i h = u := by
-  simp [closureFst]
+  simp [closureFst] <;> rfl
 
 /-- On `U`, the second projection of the closure of the graph is `i ≫ a`. -/
 @[reassoc (attr := simp)]
 theorem toImage_closureSnd :
     (graph π₁ π₂ u a i h).toImage ≫ closureSnd π₁ π₂ u a i h = i ≫ a := by
-  simp [closureSnd]
+  simp [closureSnd] <;> rfl
 
 /-- **Over `U` the closure of the graph is `U`**: the inverse image of `U ⊆ Xb` in the closure
 of the graph is the open subscheme `U`. -/

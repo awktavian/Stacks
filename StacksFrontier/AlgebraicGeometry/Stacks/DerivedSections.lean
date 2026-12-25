@@ -90,6 +90,8 @@ instance sections_additive (x : 𝒳.val.obj) :
     ((sheafSections (fppfTopology B S hS 𝒳) AddCommGrpCat.{u + 1}).obj (op x)).Additive where
   map_add := rfl
 
+set_option maxHeartbeats 800000 in
+set_option synthInstance.maxHeartbeats 200000 in
 /-- Global sections of abelian sheaves on the fppf site of `𝒳` form an additive functor: the
 global sections functor is a right adjoint, so it preserves binary products. -/
 instance globalSections_additive

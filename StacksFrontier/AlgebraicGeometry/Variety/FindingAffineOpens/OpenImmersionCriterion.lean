@@ -4,6 +4,7 @@ public import Mathlib.AlgebraicGeometry.Morphisms.OpenImmersion
 public import Mathlib.AlgebraicGeometry.Morphisms.Separated
 public import StacksCore.Tactic.StacksAttribute
 public import StacksFrontier.Topology.Irreducible.GenericPoints
+import Mathlib.AlgebraicGeometry.PullbackCarrier
 
 /-!
 # Recognising an open immersion from an open cover of the source
