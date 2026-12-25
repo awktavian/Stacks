@@ -257,7 +257,8 @@ private lemma shift_unop_translate {P : H} {X Y : C} (π : P ⟶ F.obj X) (h' : 
     Iso.unop_hom_inv_id_app_assoc, Functor.map_comp, cancelIso]
   refine Eq.trans ?_ (shiftFunctorCompIsoId_naturality_1_shift
     (π ≫ F.map h' ≫ (F.commShiftIso (1 : ℤ)).hom.app Y))
-  simp only [Functor.map_comp, Category.assoc]
+  simp only [Functor.map_comp, Category.assoc, Functor.opId_hom_app, Functor.opId_inv_app,
+    Functor.opComp_hom_app, Functor.opComp_inv_app, unop_id, Functor.map_id, Category.id_comp]
 
 end Translate
 

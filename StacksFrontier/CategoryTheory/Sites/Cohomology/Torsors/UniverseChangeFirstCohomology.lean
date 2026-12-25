@@ -116,7 +116,8 @@ public theorem subsingleton_torsorIsoClasses_of_natAddEquiv
     Subsingleton (torsorIsoClasses X) := by
   let hmul : ∀ U : Cᵒᵖ, (abelianSheafAsGroupSheaf A).presheaf.obj U ≃*
       (abelianSheafAsGroupSheaf X).presheaf.obj U :=
-    fun U => AddEquiv.toMultiplicative (e U)
+    fun U => (AddEquiv.toMultiplicative (e U) :
+      Multiplicative (A.obj.obj U) ≃* Multiplicative (X.obj.obj U))
   have hmulnat {U V : Cᵒᵖ} (f : U ⟶ V) (g : (abelianSheafAsGroupSheaf A).presheaf.obj U) :
       hmul V ((abelianSheafAsGroupSheaf A).presheaf.map f g) =
         (abelianSheafAsGroupSheaf X).presheaf.map f (hmul U g) :=

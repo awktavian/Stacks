@@ -284,8 +284,7 @@ theorem sliceHasWeakSheafify (J : GrothendieckTopology C) [HasWeakSheafify J (Ty
                 exact pullback.condition) ≫
               pullback.fst φ' η = pullback.fst φ η ≫ k.left :=
         pullback.lift_fst _ _ _
-      simpa [Over.pullback] using
-        congrArg (fun q => q.app (op W.unop.left) x.1) hSq
+      exact congrArg (fun q => q.app (op W.unop.left) x.1) hSq
   have hUnderlying : CategoryTheory.OverShriek.sheafFiberUnderlying (U := U) J ≅
       CategoryTheory.OverShriek.sheafFiberFunctor J ⋙
         sheafToPresheaf (J.over U) (Type v) :=
@@ -362,7 +361,7 @@ noncomputable def formalCoproductSheafificationMap {K L : FormalCoproduct.{v} C}
   (presheafToSheaf J (Type v)).map ((FormalCoproduct.yoneda (C := C)).map f)
 
 /-- `formalCoproductSheafificationMap` is compatible with the sheafified coproduct injections.
-It is `CategoryTheory.Limits.Sigma.ι_desc` for `F(f) : ∐ i, h_{K.obj i} ⟶ ∐ j, h_{L.obj j}`
+It is `CategoryTheory.Limits.Sigma.ι_comp_desc` for `F(f) : ∐ i, h_{K.obj i} ⟶ ∐ j, h_{L.obj j}`
 after sheafification, and it is the compatibility `assembleOverPullbackIso` consumes. -/
 theorem formalCoproductSheafificationι_comp_map {K L : FormalCoproduct.{v} C} (f : K ⟶ L)
     (i : K.I) :
@@ -371,7 +370,7 @@ theorem formalCoproductSheafificationι_comp_map {K L : FormalCoproduct.{v} C} (
         formalCoproductSheafificationι J L (f.f i) :=
   ((presheafToSheaf J (Type v)).map_comp _ _).symm.trans
     ((congrArg (presheafToSheaf J (Type v)).map
-      (Sigma.ι_desc (fun j => yoneda.map (f.φ j) ≫
+      (Sigma.ι_comp_desc (fun j => yoneda.map (f.φ j) ≫
         Sigma.ι (fun j : L.I => yoneda.obj (L.obj j)) (f.f j)) i)).trans
       ((presheafToSheaf J (Type v)).map_comp _ _))
 
