@@ -218,7 +218,7 @@ public lemma isLocalHom_of_isIntegral
     (R S : Type*) [CommRing R] [CommRing S] [IsLocalRing R] [IsLocalRing S]
     [Algebra R S] [Algebra.IsIntegral R S] : IsLocalHom (algebraMap R S) := by
   exact ((IsLocalRing.local_hom_TFAE (algebraMap R S)).out 5 1).mp <|
-    IsLocalRing.eq_maximalIdeal (Ideal.isMaximal_comap_of_isIntegral_of_isMaximal _)
+    IsLocalRing.eq_maximalIdeal (Ideal.isMaximal_under_of_isIntegral_of_isMaximal _)
 
 end Stacks.LocalHom
 

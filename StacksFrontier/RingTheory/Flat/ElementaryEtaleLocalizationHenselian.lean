@@ -2,6 +2,7 @@ module
 
 public import StacksFrontier.RingTheory.Flat.ElementaryEtaleNeighborhood
 public import StacksFrontier.RingTheory.Henselian.EtaleLifting
+public import Mathlib.RingTheory.Ideal.IdempotentFG
 
 /-!
 # An elementary étale localization of a henselian local base is a localization of the base

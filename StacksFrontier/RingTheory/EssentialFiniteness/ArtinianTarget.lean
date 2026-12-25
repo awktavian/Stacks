@@ -7,6 +7,7 @@ public import Mathlib.RingTheory.RegularLocalRing.Defs
 public import Mathlib.RingTheory.RingHom.EssFiniteType
 public import Mathlib.RingTheory.SimpleRing.Principal
 import StacksCore.Tactic.EgaSgaAttribute
+public import Mathlib.RingTheory.Artinian.Ring
 
 /-!
 # Ring maps into an Artinian local ring, tested on the residue field

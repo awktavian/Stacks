@@ -163,7 +163,7 @@ private theorem finite_residue_equivalentClosure
     local_dvr_equivalentClosure A K L B e q
   have : Algebra.IsIntegral A B := (e.isIntegral_iff).mpr inferInstance
   have hqA : (q.comap (algebraMap A B)).IsMaximal :=
-    Ideal.isMaximal_comap_of_isIntegral_of_isMaximal q
+    Ideal.isMaximal_under_of_isIntegral_of_isMaximal q
   have hloc : (IsLocalRing.maximalIdeal (Localization.AtPrime q)).comap
       (algebraMap A (Localization.AtPrime q)) = IsLocalRing.maximalIdeal A := by
     rw [IsScalarTower.algebraMap_eq A B (Localization.AtPrime q),

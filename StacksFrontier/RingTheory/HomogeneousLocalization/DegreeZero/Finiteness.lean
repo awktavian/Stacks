@@ -9,6 +9,7 @@ public import Mathlib.RingTheory.GradedAlgebra.Homogeneous.Ideal
 public import Mathlib.Algebra.Module.LocalizedModule.Basic
 import StacksCore.Tactic.EgaSgaAttribute
 public import StacksFrontier.RingTheory.HomogeneousLocalization.DegreeZero.Construction
+public import Mathlib.Algebra.Group.Submonoid.Finsupp
 
 /-!
 # Finiteness of the degree-zero localizations

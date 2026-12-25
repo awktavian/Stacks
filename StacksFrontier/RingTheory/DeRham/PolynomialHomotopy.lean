@@ -164,7 +164,7 @@ theorem coeff_integral_succ (p : A[X]) (n : ℕ) :
 /-- A polynomial over a `ℚ`-algebra with vanishing derivative is its own constant term. -/
 theorem eq_C_coeff_zero_of_derivative_eq_zero {p : A[X]} (hp : derivative p = 0) :
     p = C (p.coeff 0) :=
-  have : IsAddTorsionFree A := .of_module_rat A
+  have := IsAddTorsionFree.of_module_rat A
   eq_C_of_derivative_eq_zero hp
 
 /-- `∫ p` is the only polynomial with vanishing constant term whose derivative is `p`. -/
@@ -389,7 +389,7 @@ def pderivX : Ω[A[X]⁄R] →ₗ[A[X]] A[X] :=
 /-- The `dX`-component of `d g` is `dg/dX`. -/
 @[simp]
 theorem pderivX_D (q : A[X]) : pderivX R A (D R A[X] q) = derivative q :=
-  Derivation.congr_fun (Derivation.liftKaehlerDifferential_comp _) q
+  (Derivation.liftKaehlerDifferential_comp_D _ q).trans (by simp [Polynomial.derivative'_apply])
 
 /-- The `dX`-component of `dX` is `1`. -/
 @[simp]

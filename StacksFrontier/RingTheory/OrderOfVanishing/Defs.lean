@@ -13,6 +13,7 @@ public import Mathlib.RingTheory.PicardGroup
 public import Mathlib.RingTheory.RegularLocalRing.Defs
 public import Mathlib.RingTheory.SimpleRing.Principal
 public import StacksCore.LinearAlgebra.Matrix.CommSemiring
+public import Mathlib.RingTheory.HopkinsLevitzki
 
 /-!
 # The distance between a lattice and its image is the order of the determinant

@@ -189,7 +189,7 @@ omit [Algebra k B] [IsScalarTower k k[X] B] in
 theorem maximalIdeal_le_comap (v : HeightOneSpectrum O) :
     IsLocalRing.maximalIdeal A∞ ≤ v.asIdeal.comap (algebraMap A∞ O) := by
   have : (v.asIdeal.comap (algebraMap A∞ O)).IsMaximal :=
-    Ideal.isMaximal_comap_of_isIntegral_of_isMaximal (hI := v.isMaximal) _
+    Ideal.isMaximal_under_of_isIntegral_of_isMaximal (hI := v.isMaximal) _
   exact (IsLocalRing.eq_maximalIdeal this).ge
 
 omit [Algebra k B] [IsScalarTower k k[X] B] in

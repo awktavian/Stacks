@@ -259,7 +259,7 @@ public theorem isGlueable_iff_adicCompletion_beauvilleLaszloModuleSequence_short
       constructor
       · intro hx
         have he := S.ab_exact_iff_function_exact.mp h.exact
-        have hx' : S.g ⟨x⟩ = 0 := ULift.ext _ _ hx
+        have hx' : S.g ⟨x⟩ = 0 := ULift.ext hx
         obtain ⟨y, hy⟩ := (he ⟨x⟩).mp hx'
         exact ⟨y.down, congr_arg ULift.down hy⟩
       · rintro ⟨y, rfl⟩

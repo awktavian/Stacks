@@ -304,7 +304,7 @@ lemma geomIrred_lemmaX_subF
     (AddMonoidAlgebra.coeffLinearEquiv L).symm.toLinearMap ∘ₗ
       Finsupp.mapRange.linearMap f ∘ₗ (AddMonoidAlgebra.coeffLinearEquiv L).toLinearMap
   have hcoeff : ∀ (p : MvPolynomial σ E) (m : σ →₀ ℕ),
-      MvPolynomial.coeff m (F p) = f (MvPolynomial.coeff m p) := by
+      (F p).coeff m = f (p.coeff m) := by
     intro p m
     simp only [F, LinearMap.comp_apply, LinearEquiv.coe_coe, MvPolynomial.coeff,
       AddMonoidAlgebra.coeffLinearEquiv_apply, AddMonoidAlgebra.coeffLinearEquiv_symm_apply,
@@ -454,8 +454,8 @@ lemma geomIrred_lemmaX_viaSubF
     apply MvPolynomial.ext
     intro m
     rw [MvPolynomial.coeff_map]
-    have hcm : MvPolynomial.coeff m η₀
-        = Function.invFun (algebraMap L E) (MvPolynomial.coeff m η) := by
+    have hcm : η₀.coeff m
+        = Function.invFun (algebraMap L E) (η.coeff m) := by
       rw [hη₀def]
       simp only [MvPolynomial.coeff, Finsupp.mapRange_apply]
     rw [hcm]
