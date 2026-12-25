@@ -1,5 +1,7 @@
 module
 
+public import Mathlib.CategoryTheory.Functor.KanExtension.Pointwise
+public import Mathlib.CategoryTheory.Functor.KanExtension.Adjunction
 public import Mathlib.CategoryTheory.Monad.Adjunction
 public import Mathlib.Topology.Sheaves.Sheafify
 public import StacksFrontier.Topology.Sheaves.ClosedImmersion.PushforwardAlgStruct

@@ -5,6 +5,7 @@ import Mathlib.Algebra.Category.ModuleCat.Algebra
 import Mathlib.Algebra.Category.ModuleCat.Localization
 import Mathlib.Algebra.Colimit.Ring
 import Mathlib.Algebra.Group.Submonoid.Saturation
+import Mathlib.Algebra.Module.LocalizedModule.Exact
 import Mathlib.Algebra.Module.Presentation.Finite
 import Mathlib.AlgebraicGeometry.FunctionField
 import Mathlib.AlgebraicGeometry.IdealSheaf.IrreducibleComponent

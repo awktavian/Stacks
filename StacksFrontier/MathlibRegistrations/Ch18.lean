@@ -69,4 +69,4 @@ add_to_stacks 03EI "right exact: sheafification is a left adjoint, so it preserv
 @[expose] public section
 open CategoryTheory
 add_to_stacks 04BK "for the underlying presheaves of rings and of modules"
-  PresheafOfModules.Derivation'
+  PresheafOfModulesOfCommRing.Derivation'

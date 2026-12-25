@@ -56,7 +56,7 @@ private instance scaledVariableRingDomain.{u} : IsDomain (ScaledVariableRing.{u}
   let : NoZeroDivisors (ScaledVariableRing.{u}) :=
     Function.Injective.noZeroDivisors
       (fun x : ScaledVariableRing.{u} => (x.down : Polynomial ℚ))
-      (fun x y h => ULift.ext x y (Subtype.ext h)) rfl fun _ _ => rfl
+      (fun _ _ h => ULift.ext (Subtype.ext h)) rfl fun _ _ => rfl
   exact NoZeroDivisors.to_isDomain _
 
 private noncomputable def scaledGen.{u} (p : PrimeIndex) : ScaledVariableRing.{u} :=

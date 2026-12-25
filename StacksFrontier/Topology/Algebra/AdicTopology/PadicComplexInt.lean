@@ -111,6 +111,10 @@ theorem isAdic_span_p :
       exact (Valued.hasBasis_nhds_zero (ℂ_[p]) ℝ≥0).comap
         (Subtype.val : PadicComplexInt p → ℂ_[p])
     obtain ⟨γ, -, hγ⟩ := hbasis.mem_iff.mp hU
+    -- the value group of `v` embeds order-preservingly into `ℝ≥0`, so it is archimedean
+    have : MulArchimedean (MonoidWithZeroHom.ValueGroup₀ (.ofClass v)) :=
+      MulArchimedean.comap MonoidWithZeroHom.ValueGroup₀.embedding.toMonoidHom
+        MonoidWithZeroHom.ValueGroup₀.embedding_strictMono
     obtain ⟨n, hn⟩ := exists_pow_lt hqult γ
     have hnval : (qu ^ n : MonoidWithZeroHom.ValueGroup₀ (.ofClass v)) < γ.1 := hn
     refine ⟨n, fun x hx => ?_⟩
@@ -172,6 +176,10 @@ theorem radical_span_p :
       let xu := Units.mk0 (v.restrict (x : ℂ_[p])) hq0
       let pu := Units.mk0 (v.restrict (p : ℂ_[p])) (restrict_natCast_ne_zero p)
       have hxult : xu < 1 := restrict_lt_one_of_lt_one p hxv
+      -- the value group of `v` embeds order-preservingly into `ℝ≥0`, so it is archimedean
+      have : MulArchimedean (MonoidWithZeroHom.ValueGroup₀ (.ofClass v)) :=
+        MulArchimedean.comap MonoidWithZeroHom.ValueGroup₀.embedding.toMonoidHom
+          MonoidWithZeroHom.ValueGroup₀.embedding_strictMono
       obtain ⟨n, hn⟩ := exists_pow_lt hxult pu
       have hpow : v.restrict (x : ℂ_[p]) ^ n < v.restrict (p : ℂ_[p]) := hn
       refine ⟨n, ?_⟩

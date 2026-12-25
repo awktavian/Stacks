@@ -1,5 +1,6 @@
 module
 
+public import Mathlib.CategoryTheory.Abelian.Exact
 public import Mathlib.Algebra.Category.Grp.Abelian
 public import Mathlib.Algebra.Category.Grp.EpiMono
 public import Mathlib.Algebra.Category.Grp.Ulift
