@@ -36,7 +36,7 @@ variable {𝒞 : Type u₁} [Category.{v₁} 𝒞] {X : Type u₃} [Category.{v�
 variable {p : X ⥤ 𝒞} {p𝒯 : 𝒯 ⥤ 𝒞} {q : 𝒴 ⥤ 𝒞} {F : X ⥤ 𝒴} {Y : 𝒯 ⥤ X}
 
 attribute [local implicit_reducible] _root_.CategoryTheory.TwoFibreProductOver.fst
-  RelativeInertia.π Aut
+  RelativeInertia.π
 
 /-- The 2-fibre product of the point `Y` with the forgetful functor of the relative inertia. -/
 abbrev Fib (p : X ⥤ 𝒞) (p𝒯 : 𝒯 ⥤ 𝒞) (F : X ⥤ 𝒴) (Y : 𝒯 ⥤ X) :=
@@ -137,7 +137,7 @@ lemma isIso_vertHom (a : 𝒯) (m : VertHom p p𝒯 Y Y a) : IsIso m.1 := by
 noncomputable def inertiaOf (a : 𝒯) (m : VertHom p p𝒯 Y Y a) : RelativeInertia F :=
   haveI := isIso_vertHom hp a m
   { obj := Y.obj a
-    auto := asIso m.1
+    auto := Aut.of (asIso m.1)
     cond := map_eq_id_of_isHomLift hF m.1 m.2 }
 
 /-- The object of the 2-fibre product attached to a vertical automorphism of `Y a`. -/
