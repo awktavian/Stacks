@@ -142,6 +142,7 @@ private lemma pullbackCostructuredArrow_isFiltered {X : Type u} [TopologicalSpac
       exact ⟨b, 𝟙 _, CostructuredArrow.hom_ext _ _ (Subsingleton.elim _ _)⟩
   exact IsFiltered.mk
 
+set_option synthInstance.maxHeartbeats 400000 in
 /-- The forgetful functor from commutative rings preserves the left Kan extensions computing the
 inverse image of a presheaf along the inclusion of a subset. -/
 private lemma forget_preservesLeftKanExtensions_opensMap {X : Type u} [TopologicalSpace X]
@@ -154,6 +155,7 @@ private lemma forget_preservesLeftKanExtensions_opensMap {X : Type u} [Topologic
     fun c ↦ pullbackCostructuredArrow_isFiltered E c.unop
   infer_instance
 
+set_option synthInstance.maxHeartbeats 400000 in
 /-- The inverse image of a presheaf of commutative rings along the inclusion of a subset has the
 inverse image of the underlying presheaf of sets as its underlying presheaf of sets. -/
 private noncomputable def presheafPullbackForgetIso {X : Type u} [TopologicalSpace X]
@@ -264,6 +266,7 @@ private lemma sectionsOnSubset_eq (X : Scheme.{u}) (E : Set X) :
       ((TopCat.Sheaf.pullback (Type u) (Stacks.subsetInclusion (TopCat.of X) E)).obj
         (structureSheafToTypes X)).obj.obj (op ⊤) := rfl
 
+set_option synthInstance.maxHeartbeats 400000 in
 /-- The comparison between the inverse image of a presheaf of commutative rings and the inverse
 image of the underlying presheaf of sets carries the unit of the left Kan extension to the unit
 of the left Kan extension of the underlying presheaf. -/
@@ -308,6 +311,8 @@ private lemma presheafPullbackForgetIso_hom_app_leftKanExtensionUnit
   convert hfac' using 1
   all_goals rfl
 
+set_option maxHeartbeats 1000000 in
+set_option synthInstance.maxHeartbeats 400000 in
 /-- The comparison between the inverse image of the structure sheaf and the inverse image of
 the associated sheaf of sets matches the units of the two inverse-image adjunctions. -/
 private lemma pullbackSheafForgetIso_hom_unit (X : Scheme.{u}) (E : Set X) (W : X.Opens)

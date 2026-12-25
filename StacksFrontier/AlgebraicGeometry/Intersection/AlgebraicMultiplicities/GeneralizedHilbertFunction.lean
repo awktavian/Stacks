@@ -1,5 +1,6 @@
 module
 
+public import Mathlib.Topology.JacobsonSpace
 public import StacksFrontier.AlgebraicGeometry.Intersection.AlgebraicMultiplicities.QuotientAnnihilator
 public import StacksFrontier.RingTheory.HilbertSamuel.Function
 public import StacksFrontier.RingTheory.Support.Basic

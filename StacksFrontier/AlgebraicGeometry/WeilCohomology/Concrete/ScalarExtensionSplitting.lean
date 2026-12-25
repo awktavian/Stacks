@@ -5,6 +5,8 @@ public import Mathlib.AlgebraicGeometry.Morphisms.ClosedImmersion
 public import Mathlib.AlgebraicGeometry.Morphisms.OpenImmersion
 public import Mathlib.RingTheory.Unramified.Basic
 public import StacksFrontier.AlgebraicGeometry.WeilCohomology.FurtherProperties.ScalarExtension
+import Mathlib.AlgebraicGeometry.PullbackCarrier
+import Mathlib.RingTheory.Ideal.IdempotentFG
 
 /-!
 # The splitting `k' ⊗_k k'' = k'' × l` and the decomposition of `X ×_k Spec k''`

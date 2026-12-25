@@ -1,6 +1,7 @@
 module
 
 public import StacksFrontier.AlgebraicGeometry.Groupoids.Slicing.SliceBaseChangeChart
+public import Mathlib.RingTheory.Flat.Basic
 
 /-!
 # The slice's local ring as an algebra over the base

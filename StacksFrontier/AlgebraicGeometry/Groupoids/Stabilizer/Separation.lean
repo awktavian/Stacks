@@ -51,7 +51,7 @@ private theorem arrowDiagonal_left_comp_iso {S : Scheme.{u}} (G : GroupoidScheme
     show _ = pullback.diagonal (sourceTarget G).left ≫
       pullback.fst (sourceTarget G).left (sourceTarget G).left
     rw [pullback.diagonal_fst]
-    simpa [Over.forget_map] using congrArg ((Over.forget S).map)
+    exact congrArg ((Over.forget S).map)
       (show arrowDiagonal G ≫ pullback.fst (sourceTarget G) (sourceTarget G) =
         𝟙 G.arrows by
           show pullback.lift (𝟙 G.arrows) (𝟙 G.arrows) _ ≫
@@ -62,7 +62,7 @@ private theorem arrowDiagonal_left_comp_iso {S : Scheme.{u}} (G : GroupoidScheme
     show _ = pullback.diagonal (sourceTarget G).left ≫
       pullback.snd (sourceTarget G).left (sourceTarget G).left
     rw [pullback.diagonal_snd]
-    simpa [Over.forget_map] using congrArg ((Over.forget S).map)
+    exact congrArg ((Over.forget S).map)
       (show arrowDiagonal G ≫ pullback.snd (sourceTarget G) (sourceTarget G) =
         𝟙 G.arrows by
           show pullback.lift (𝟙 G.arrows) (𝟙 G.arrows) _ ≫

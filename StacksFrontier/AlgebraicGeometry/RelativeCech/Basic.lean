@@ -407,7 +407,13 @@ public theorem relativeCechRestriction_tail_eqToHom (u : Y ⟶ Z) (b : Z ⟶ X) 
     (hE : (pushforward (u ≫ b ≫ f)).obj ((pullback (u ≫ b)).obj F)
         = (pushforward (a ≫ f)).obj ((pullback a).obj F)) :
     (pushforward (u ≫ b ≫ f)).map (eqToHom e₁) ≫ eqToHom e₂ = eqToHom hE := by
-  rw [eqToHom_map, eqToHom_trans]
+  have key : ∀ {x y : Y.Modules} {w : S.Modules} (h₁ : x = y)
+      (h₂ : (pushforward (u ≫ b ≫ f)).obj y = w) (h₃ : (pushforward (u ≫ b ≫ f)).obj x = w),
+      (pushforward (u ≫ b ≫ f)).map (eqToHom h₁) ≫ eqToHom h₂ = eqToHom h₃ := by
+    intro x y w h₁ h₂ h₃
+    subst h₁ h₂
+    simp
+  exact key e₁ e₂ hE
 
 /-- The last two factors of `relativeCechRestriction` are together a single transport. -/
 public theorem relativeCechRestriction_tail (u : Y ⟶ Z) (b : Z ⟶ X) (a : Y ⟶ X)

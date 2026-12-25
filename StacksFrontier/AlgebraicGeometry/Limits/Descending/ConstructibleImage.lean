@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.AlgebraicGeometry.AffineTransitionLimit
+public import Mathlib.CategoryTheory.Limits.Preserves.Over
 public import Mathlib.AlgebraicGeometry.PullbackCarrier
 public import Mathlib.RingTheory.Spectrum.Prime.ConstructibleSet
 public import Mathlib.Topology.Constructible

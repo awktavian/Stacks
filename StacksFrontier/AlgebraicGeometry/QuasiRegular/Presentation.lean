@@ -4,6 +4,7 @@ public import Mathlib.Algebra.MvPolynomial.CommRing
 public import Mathlib.Geometry.RingedSpace.Basic
 public import Mathlib.Geometry.RingedSpace.Stalks
 public import Mathlib.Topology.Sheaves.SheafCondition.UniqueGluing
+import Mathlib.Algebra.Category.Ring.Limits
 
 /-!
 # Sheaves of commutative rings presented by polynomials over the structure sheaf

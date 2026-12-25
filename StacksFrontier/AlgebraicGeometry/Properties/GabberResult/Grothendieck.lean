@@ -4,6 +4,7 @@ public import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.Basic
 public import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.Basic
 public import Mathlib.CategoryTheory.Generator.Basic
 public import StacksFrontier.AlgebraicGeometry.Properties.GabberResult.Abelian
+import Mathlib.CategoryTheory.Preadditive.LeftExact
 import StacksCore.Tactic.EgaSgaAttribute
 
 /-!

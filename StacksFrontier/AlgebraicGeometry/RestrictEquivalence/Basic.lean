@@ -1,5 +1,6 @@
 module
 
+public import Mathlib.Algebra.Category.Grp.Colimits
 public import StacksFrontier.AlgebraicGeometry.AffineQcohRestriction.Basic
 import StacksCore.Tactic.EgaSgaAttribute
 

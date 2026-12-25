@@ -1,5 +1,6 @@
 module
 
+public import Mathlib.Algebra.Module.LocalizedModule.Away
 public import StacksFrontier.AlgebraicGeometry.TorsionQuasicoherent.Local
 public import StacksFrontier.AlgebraicGeometry.TorsionSubsheaf.Basic
 import StacksCore.Tactic.EgaSgaAttribute
