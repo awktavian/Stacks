@@ -72,14 +72,14 @@ on the corresponding summand. -/
 @[simp] lemma coproductHomFamilyEquiv_symm_ι {I : Type u} {D : Type w}
     [Category.{v, w} D] (F : I → D) [HasCoproduct F] (Y : D)
     (g : ∀ i, F i ⟶ Y) (i : I) :
-    Sigma.ι F i ≫ (coproductHomFamilyEquiv F Y).symm g = g i := Sigma.ι_desc _ _
+    Sigma.ι F i ≫ (coproductHomFamilyEquiv F Y).symm g = g i := Sigma.ι_comp_desc _ _
 
 /-- The morphism into a product determined by a family composes with each projection to the
 corresponding member of the family. -/
 @[simp] lemma productHomFamilyEquiv_symm_π {I : Type u} {D : Type w}
     [Category.{v, w} D] (F : I → D) [HasProduct F] (X : D)
     (g : ∀ i, X ⟶ F i) (i : I) :
-    (productHomFamilyEquiv F X).symm g ≫ Pi.π F i = g i := Pi.lift_π _ _
+    (productHomFamilyEquiv F X).symm g ≫ Pi.π F i = g i := Pi.lift_comp_π _ _
 
 /-- The `i`-th member of the family attached to a morphism into a product is its composite with
 the `i`-th projection. -/
