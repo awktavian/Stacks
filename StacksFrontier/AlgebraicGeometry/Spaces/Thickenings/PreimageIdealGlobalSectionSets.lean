@@ -43,6 +43,69 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
+set_option synthInstance.maxHeartbeats 400000 in
+-- instance search for discrete limits of presheaves on the small étale site times out
+/-- Discrete limits indexed by `Type` of presheaves of sets on the small étale site (instance
+search times out without this shortcut). -/
+local instance (priority := high) hasLimitsOfShape_discrete₀_PreimageIdealGlobalSectionSets
+    (Z : AlgebraicSpaces B S hS) (J : Type) :
+    HasLimitsOfShape (Discrete J) ((smallEtaleRingedTopos B S hS Z).Cᵒᵖ ⥤ Type u) :=
+  inferInstance
+
+set_option synthInstance.maxHeartbeats 400000 in
+-- instance search for discrete limits of presheaves on the small étale site times out
+/-- Discrete limits of presheaves of sets on the small étale site (instance search times out
+without this shortcut). -/
+local instance (priority := high) hasLimitsOfShape_discrete_PreimageIdealGlobalSectionSets
+    (Z : AlgebraicSpaces B S hS) (J : Type u) :
+    HasLimitsOfShape (Discrete J) ((smallEtaleRingedTopos B S hS Z).Cᵒᵖ ⥤ Type u) :=
+  inferInstance
+
+set_option synthInstance.maxHeartbeats 400000 in
+-- instance search for discrete limits of presheaves on the small étale site times out
+/-- Discrete limits indexed by `Type` of presheaves of sets on the small étale site of a sheaf
+(instance search times out without this shortcut). -/
+local instance (priority := high)
+    hasLimitsOfShape_discrete₀_smallEtale_PreimageIdealGlobalSectionSets
+    (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (J : Type) :
+    HasLimitsOfShape (Discrete J) ((SmallEtale B S hS F)ᵒᵖ ⥤ Type u) :=
+  inferInstance
+
+set_option synthInstance.maxHeartbeats 400000 in
+-- instance search for discrete limits of presheaves on the small étale site times out
+/-- Discrete limits of presheaves of sets on the small étale site of a sheaf (instance search
+times out without this shortcut). -/
+local instance (priority := high)
+    hasLimitsOfShape_discrete_smallEtale_PreimageIdealGlobalSectionSets
+    (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (J : Type u) :
+    HasLimitsOfShape (Discrete J) ((SmallEtale B S hS F)ᵒᵖ ⥤ Type u) :=
+  inferInstance
+
+set_option synthInstance.maxHeartbeats 400000 in
+-- instance search for the terminal sheaf on the small étale site times out
+/-- The terminal sheaf of sets on the small étale site (instance search times out without this
+shortcut). -/
+local instance (priority := high) hasTerminal_topos_PreimageIdealGlobalSectionSets
+    (Z : AlgebraicSpaces B S hS) : HasTerminal (smallEtaleRingedTopos B S hS Z).Topos :=
+  haveI : HasLimitsOfShape (Discrete PEmpty.{1})
+      ((SmallEtale B S hS Z.1)ᵒᵖ ⥤ Type u) :=
+    functorCategoryHasLimitsOfShape
+  hasLimitsOfShape_of_hasLimitsOfShape_createsLimitsOfShape
+    (sheafToPresheaf (SmallEtale.topology B S hS Z.1) (Type u))
+
+set_option synthInstance.maxHeartbeats 400000 in
+-- instance search for the terminal sheaf on the small étale site times out
+/-- The terminal sheaf of sets on the small étale site of a sheaf (instance search times out
+without this shortcut). -/
+local instance (priority := high) hasTerminal_sheaf_smallEtale_PreimageIdealGlobalSectionSets
+    (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :
+    HasTerminal (Sheaf (SmallEtale.topology B S hS F) (Type u)) :=
+  haveI : HasLimitsOfShape (Discrete PEmpty.{1})
+      ((SmallEtale B S hS F)ᵒᵖ ⥤ Type u) :=
+    functorCategoryHasLimitsOfShape
+  hasLimitsOfShape_of_hasLimitsOfShape_createsLimitsOfShape
+    (sheafToPresheaf (SmallEtale.topology B S hS F) (Type u))
+
 /-- **The class of a global section of the ideal in the conormal module, on sheaves of sets**:
 for a first order thickening `i : Z ⟶ X` and a global section `s` of its ideal whose image in
 `𝒪_X` is multiplication by `r`, the unit section followed by `i^*s` and the inclusion of the

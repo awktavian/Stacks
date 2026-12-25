@@ -81,7 +81,7 @@ theorem thickenedShMap_stalkMap_comp (x : X₁) :
   apply TopCat.Presheaf.stalk_hom_ext
   intro O hxO
   ext a
-  show sheafStalkMap A₁ π₁ x ((thickenedShMap A₁ A₂ f c).hom.stalkMap x
+  change sheafStalkMap A₁ π₁ x ((thickenedShMap A₁ A₂ f c).hom.stalkMap x
       (A₂.presheaf.germ O (f x) hxO a)) =
     f.stalkMap x (sheafStalkMap A₂ π₂ (f x) (A₂.presheaf.germ O (f x) hxO a))
   refine (congrArg (sheafStalkMap A₁ π₁ x)
@@ -161,7 +161,7 @@ theorem realizedShMapTo_stalkMap_comp (x : X₁) :
   apply TopCat.Presheaf.stalk_hom_ext
   intro O hxO
   ext a
-  show sheafStalkMap E₁.A E₁.π x ((realizedShMapTo E₁ f c).hom.stalkMap x
+  change sheafStalkMap E₁.A E₁.π x ((realizedShMapTo E₁ f c).hom.stalkMap x
       (Z.presheaf.germ O (f x) hxO a)) = f.stalkMap x (Z.presheaf.germ O (f x) hxO a)
   refine (congrArg (sheafStalkMap E₁.A E₁.π x)
     (PresheafedSpace.stalkMap_germ_apply (realizedShMapTo E₁ f c).hom O x hxO a)).trans ?_
@@ -227,12 +227,12 @@ variable {U V : SmallEtale B S hS X.1} (g : V ⟶ U)
 `𝒜|_{U_Zar} ⟶ g_*(𝒜|_{V_Zar})`. -/
 def chartSheafMap :
     (E.chartSheaf U).presheaf ⟶ (chartSchemeMap g).base _* (E.chartSheaf V).presheaf :=
-  Functor.whiskerRight (NatTrans.op (chartOpensRestrictNatTrans B S hS g)) E.A.val
+  Functor.whiskerRight (NatTrans.op (chartOpensRestrictNatTrans B S hS g)) E.A.obj
 
 /-- On sections over `O`, `chartSheafMap` is the restriction map of `𝒜` along
 `V|_{g⁻¹O} ⟶ U|_O`. -/
 theorem chartSheafMap_app (O : (chartScheme U).Opens) :
-    (E.chartSheafMap g).app (op O) = E.A.val.map (chartOpensRestrict B S hS g O).op :=
+    (E.chartSheafMap g).app (op O) = E.A.obj.map (chartOpensRestrict B S hS g O).op :=
   rfl
 
 /-- `chartSheafMap` lifts the map of structure sheaves of the chart morphism. -/

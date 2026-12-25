@@ -77,6 +77,32 @@ universe u
 
 namespace Stacks.Chow
 
+/-- The group structure of locally finite Milnor K-chains, stated once so that instance search
+does not rediscover it through the subgroup coercion. -/
+instance (priority := high) addCommGroupMilnorChainGroup_milnorChowLocalizationSequence
+    {C : ChowSituation.{u}} {X : Scheme.{u}} (p : X ⟶ C.S) (m : ℤ) (n : ℕ) :
+    AddCommGroup (MilnorChainGroup C p m n) :=
+  inferInstance
+
+/-- The group structure of pointwise Milnor K₁-chains, stated once for the same reason. -/
+instance (priority := high) addCommGroupPointwiseKOneGroup_milnorChowLocalizationSequence
+    {C : ChowSituation.{u}} {X : Scheme.{u}} (p : X ⟶ C.S) (k : ℤ) :
+    AddCommGroup (PointwiseKOneGroup C p k) :=
+  inferInstance
+
+/-- The additive unital structure of locally finite Milnor K-chains, read off the group
+structure above, so that instance search does not descend into the ambient product. -/
+instance (priority := high) addZeroClassMilnorChainGroup_milnorChowLocalizationSequence
+    {C : ChowSituation.{u}} {X : Scheme.{u}} (p : X ⟶ C.S) (m : ℤ) (n : ℕ) :
+    AddZeroClass (MilnorChainGroup C p m n) :=
+  AddMonoid.toAddZeroClass
+
+/-- The additive unital structure of pointwise Milnor K₁-chains, for the same reason. -/
+instance (priority := high) addZeroClassPointwiseKOneGroup_milnorChowLocalizationSequence
+    {C : ChowSituation.{u}} {X : Scheme.{u}} (p : X ⟶ C.S) (k : ℤ) :
+    AddZeroClass (PointwiseKOneGroup C p k) :=
+  AddMonoid.toAddZeroClass
+
 variable (C : ChowSituation.{u}) {X Y : Scheme.{u}} (p : X ⟶ C.S) [LocallyOfFiniteType p]
   (i : Y ⟶ X) [IsClosedImmersion i] (V : X.Opens)
 
@@ -151,7 +177,7 @@ theorem pointwiseChowClass_milnorChainExtend (k : ℤ) (b : PointwiseCycleGroup 
     pointwiseChowClass C p k (closedChainExtend C p i k 0 b) =
       chowPushforwardOfIsClosedImmersion C (i ≫ p) p i rfl k
         (pointwiseChowClass C (i ≫ p) k b) := by
-  show QuotientAddGroup.mk' (rationalEquivalences C p k)
+  change QuotientAddGroup.mk' (rationalEquivalences C p k)
       ((pointwiseCycleEquiv C p k).symm (closedChainExtend C p i k 0 b)) = _
   rw [pointwiseCycleEquiv_symm_closedChainExtend]
   exact (chowPushforwardOfIsClosedImmersion_mk C (i ≫ p) p i rfl k _).symm
@@ -176,6 +202,7 @@ theorem pointwiseChowClass_pointwiseDivisorDifferential (k : ℤ)
 
 /-! ### The splitting identities -/
 
+omit [LocallyOfFiniteType p] in
 /-- Restricting to the closed subscheme an extension by zero from it returns the chain. -/
 theorem closedChainComap_closedChainExtend (m : ℤ) (n : ℕ)
     (b : MilnorChainGroup C (i ≫ p) m n) :
@@ -184,6 +211,7 @@ theorem closedChainComap_closedChainExtend (m : ℤ) (n : ℕ)
     (injective_base_of_isClosedImmersion i) (bijective_residueFieldMap_closedImmersion i)
     inferInstance m n) b
 
+omit [LocallyOfFiniteType p] in
 /-- Extension by zero from the closed subscheme is injective. -/
 theorem closedChainExtend_injective (m : ℤ) (n : ℕ) :
     Function.Injective (closedChainExtend C p i m n) := fun b b' h ↦ by
@@ -204,6 +232,7 @@ variable (hcomp : Set.range i.base = (Set.range V.ι.base)ᶜ)
 
 include hcomp
 
+omit [LocallyOfFiniteType p] in
 /-- An extension by zero from the closed subscheme restricts to zero on the open subscheme. -/
 theorem openChainComap_closedChainExtend (m : ℤ) (n : ℕ)
     (b : MilnorChainGroup C (i ≫ p) m n) :

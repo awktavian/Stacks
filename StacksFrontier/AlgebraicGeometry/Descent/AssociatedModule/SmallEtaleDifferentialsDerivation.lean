@@ -118,7 +118,7 @@ public theorem constIntMap_app_eq_zero {C : Type u₁} [Category.{v₁} C]
     {P : Cᵒᵖ ⥤ CommRingCat.{u}} {W : Cᵒᵖ} {A : Type*} [AddCommGroup A] (d : (P.obj W) →+ A)
     (hone : d 1 = 0) (a : (constIntPresheaf.{u} C).obj W) :
     d ((constIntMap P).app W a) = 0 := by
-  show d (((a.down : ℤ) : P.obj W)) = 0
+  change d (((a.down : ℤ) : P.obj W)) = 0
   rw [show ((a.down : ℤ) : P.obj W) = a.down • (1 : P.obj W) by simp [zsmul_eq_mul],
     AddMonoidHom.map_zsmul, hone, smul_zero]
 
@@ -211,7 +211,7 @@ the associated module: the derivation of the structure sheaf of the small étale
 which over an object `h : T → X` is the universal derivation `d_{T/Y}`, read through the
 isomorphism `h^*Ω_{X/Y} ≅ Ω_{T/Y}` of Stacks 04BX. -/
 public noncomputable def sectionsDerivation :
-    PresheafOfModules.Derivation' (R := (commRingStructureSheaf B X hX).obj)
+    PresheafOfModulesOfCommRing.Derivation' (R := (commRingStructureSheaf B X hX).obj)
       (sectionsPresheafOfModules B X hX (relativeDifferentials f))
       (constIntMap (commRingStructureSheaf B X hX).obj) where
   d {T} := sectionsDerivationHom B hX f T.unop
@@ -243,7 +243,7 @@ public noncomputable def sectionsDerivation :
 associated module with its sections description. -/
 @[stacks 04CS "the derivation `d^a` into the associated module of differentials"]
 public noncomputable def associatedRelativeDifferentialsDerivation :
-    PresheafOfModules.Derivation' (R := (commRingStructureSheaf B X hX).obj)
+    PresheafOfModulesOfCommRing.Derivation' (R := (commRingStructureSheaf B X hX).obj)
       (associatedRelativeDifferentials B hX f).val
       (constIntMap (commRingStructureSheaf B X hX).obj) :=
   (sectionsDerivation B hX f).postcomp

@@ -56,6 +56,19 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 attribute [local instance] MorphismProperty.relative_isStableUnderBaseChange
 
+/-- Pullbacks of presheaves on `BigFppfOver B S hS`, given directly: instance search for them
+times out under Lean v4.35.0. -/
+local instance (priority := high) hasPullbacks_presheaf_chartLimitBridgeDescent
+    (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
+  Limits.functorCategoryHasLimitsOfShape
+
+local instance (priority := high) hasPullback_presheaf_chartLimitBridgeDescent
+    (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
+    {P Q R : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : P ⟶ R) (g : Q ⟶ R) :
+    HasLimit (cospan f g) :=
+  (hasPullbacks_presheaf_chartLimitBridgeDescent B S hS).has_limit _
+
 /-! ### Charts of a base change -/
 
 /-- **A square of charts base changes along a cartesian square.** Let `X' = Y' ×_{Y₀} X₀` be a
@@ -197,7 +210,7 @@ theorem exists_holdsOnEveryEtaleChart_of_isPullback_of_hasChartLimitBridges
     MorphismProperty.of_isPullback (IsPullback.of_hasPullback (T.map r) (T.map (stageChart j₀)))
       hrfp
   have hqL : (T.mapCone L.cone).π.app j₀ ≫ T.map (stageChart j₀) = T.map limitChart := by
-    show T.map (L.cone.π.app j₀) ≫ _ = _
+    change T.map (L.cone.π.app j₀) ≫ _ = _
     rw [← Functor.map_comp]
     congr 1
     apply yoneda.map_injective
@@ -208,7 +221,7 @@ theorem exists_holdsOnEveryEtaleChart_of_isPullback_of_hasChartLimitBridges
   obtain ⟨jj, g, hjj⟩ := hdescend C.schemeDiagram (T.mapCone L.cone) L.schemeIsLimit
     (fun g => C.isAffineHom_map g) j₀ X₀' Y₀' φ hj₀aff hX₀aff hj₀aff hφ hφlim
   have hqj : C.schemeDiagram.map g ≫ T.map (stageChart j₀) = T.map (stageChart jj) := by
-    show T.map (C.siteDiagram.map g) ≫ _ = _
+    change T.map (C.siteDiagram.map g) ≫ _ = _
     rw [← Functor.map_comp]
     congr 1
     apply yoneda.map_injective

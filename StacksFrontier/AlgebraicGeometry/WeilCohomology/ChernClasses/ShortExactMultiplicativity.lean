@@ -111,7 +111,7 @@ theorem chernSeries_mul_of_invertibleSub_of_rank_succ (X : C) (T : ShortComplex 
         have hq1 : q.1 ≠ 0 := by
           intro h0
           refine hne (Prod.ext h0 ?_)
-          show q.2 = k
+          change q.2 = k
           omega
         rw [hcL (q.1 + 1), ite_eq_right (Nat.succ_ne_zero _), ite_eq_right (by omega), zero_mul]
       rw [Finset.Nat.sum_antidiagonal_succ, hcL 0, ite_eq_left rfl, one_mul,
@@ -208,9 +208,9 @@ theorem chernSeries_eq_of_iso (X : C) (E E' : (S.obj X).Modules) (m m' : ℕ)
           (0 : (S.obj X).Modules) 0 :=
         AlgebraicGeometry.isFiniteLocallyFreeOfRank_zero_of_isZero (isZero_zero _)
       have hT : (ShortComplex.mk e.hom (0 : E' ⟶ (0 : (S.obj X).Modules)) (by simp)).ShortExact :=
-        { exact := (ShortComplex.exact_iff_epi _ rfl).2 inferInstance
-          mono_f := inferInstance
-          epi_g := inferInstance }
+        { exact := (ShortComplex.exact_iff_epi _ rfl).2 (IsIso.epi_of_iso e.hom)
+          mono_f := IsIso.mono_of_iso e.hom
+          epi_g := (isZero_zero _).epi _ }
       rw [𝔖.chernSeries_mul_of_shortExact_succ r X _ hT (r + 1) 0 hE hE'' hzero,
         𝔖.chernSeries_rank_zero X _ hzero, mul_one]
 

@@ -88,7 +88,7 @@ def geometricEvalCocone (x : GeometricPoint B S hS F) :
       naturality := fun N M k => by
         apply CommRingCat.hom_ext
         refine RingHom.ext fun a => ?_
-        refine ULift.ext _ _ ?_
+        refine ULift.ext ?_
         exact DFunLike.congr_fun (geometricEvalApp_comp B S hS F k.unop) a.down }
 
 /-- **Evaluation of germs at a geometric point.**  The homomorphism from the étale local ring of
@@ -110,7 +110,7 @@ theorem geometricEval_etaleLocalRingGerm (x : GeometricPoint B S hS F)
   have h := DFunLike.congr_fun (congrArg CommRingCat.Hom.hom
     (colimit.ι_desc (geometricEvalCocone B S hS F x) (op N))) (ULift.up a)
   simp only [CommRingCat.hom_comp, RingHom.comp_apply] at h
-  show ULift.ringEquiv ((colimit.desc _ (geometricEvalCocone B S hS F x)).hom
+  change ULift.ringEquiv ((colimit.desc _ (geometricEvalCocone B S hS F x)).hom
     ((colimit.ι (SmallEtaleNeighborhood.sections
       (liftedStructurePresheaf B S hS F)) (op N)).hom (ULift.up a))) = _
   rw [h]

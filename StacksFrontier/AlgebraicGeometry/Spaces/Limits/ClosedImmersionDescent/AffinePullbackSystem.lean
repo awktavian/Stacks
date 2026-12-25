@@ -72,6 +72,20 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
+/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
+shortcut). -/
+private instance (priority := high) hasPullback_presheaf_affinePullbackSystem
+    {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
+/-- Discrete limits of presheaves of types (instance search times out without this shortcut). -/
+private instance (priority := high) hasLimitsOfShape_discrete_presheaf_affinePullbackSystem
+    {C : Type*} [Category C] {J : Type} :
+    HasLimitsOfShape (Discrete J) (C ⥤ Type u) :=
+  functorCategoryHasLimitsOfShape
+
 lemma exists_over_limit_of_affine
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {J : Type u} [Category.{u} J] [IsConnected J]
@@ -213,7 +227,7 @@ private lemma affinePullbackStage_transition
   let lift := Pi.isPullback.lift (Pj.p ≫ a) (yoneda.map Pj.q) hsq
   let g := yoneda.preimage lift
   refine ⟨g, ?_, ?_⟩
-  · show yoneda.map g ≫ Pi.p = Pj.p ≫ a
+  · change yoneda.map g ≫ Pi.p = Pj.p ≫ a
     rw [show yoneda.map g = lift from yoneda.map_preimage lift]
     exact Pi.isPullback.lift_fst _ _ _
   · rw [show yoneda.map g = lift from yoneda.map_preimage lift]
@@ -507,7 +521,7 @@ private lemma affinePullbackSchemeDiagram_obj_isAffine
     (p₀ : yoneda.obj U₀ ⟶ D.obj (op i₀))
     (i : (AffinePullbackTail I i₀)ᵒᵖ) :
     IsAffine ((affinePullbackSchemeDiagram B S hS D hAffine i₀ U₀ hU₀ p₀).obj i) := by
-  show IsAffine ((BigFppfOver.toScheme B S hS).obj
+  change IsAffine ((BigFppfOver.toScheme B S hS).obj
     ((BigAffineFppf.inclusion B S hS).obj
       (affinePullbackStage B S hS D hAffine i₀ U₀ hU₀ p₀ i.unop).W))
   exact BigAffineFppf.isAffine_toScheme_obj B S hS
@@ -620,7 +634,11 @@ private lemma eventually_isClosedImmersion_of_affine_atlas
   let shA : Jᵒᵖ ⥤ Sheaf (BigFppfOver.topology B S hS) (Type u) := {
     obj j := ⟨yoneda.obj (A.obj j),
       (isAlgebraicSpace_yoneda B S hS (A.obj j)).isSheaf⟩
-    map g := ⟨yoneda.map (A.map g)⟩ }
+    map g := ObjectProperty.homMk (yoneda.map (A.map g))
+    map_id j := Sheaf.hom_ext <|
+      (congrArg yoneda.map (A.map_id j)).trans (yoneda.map_id _)
+    map_comp g g' := Sheaf.hom_ext <|
+      (congrArg yoneda.map (A.map_comp g g')).trans (yoneda.map_comp _ _) }
   have hps : Presheaf.IsSheaf _ pc.pt := Sheaf.isSheaf_of_isLimit shA pc hpc
   have hls : Presheaf.IsSheaf _ (R.obj lc.pt) :=
     (Presheaf.isSheaf_of_iso_iff e).mpr hps
@@ -750,7 +768,7 @@ private lemma eventually_isClosedImmersion_of_affine_atlas
         _root_.AlgebraicGeometry.IsClosedImmersion.isStableUnderBaseChange.of_isPullback
           (h.map T) hf }
     apply MorphismProperty.relative_map
-    show _root_.AlgebraicGeometry.IsClosedImmersion (T.map (k (op l)))
+    change _root_.AlgebraicGeometry.IsClosedImmersion (T.map (k (op l)))
     infer_instance
   have hOuter : IsPullback (eV.hom ≫ b) (eV.hom ≫ a) p₀
       (f ≫ limit.π D (op i₀)) :=
@@ -772,7 +790,7 @@ private lemma eventually_isClosedImmersion_of_affine_atlas
   refine ⟨A.obj (op l), (P l).p, hpS', hPE (op l), ?_⟩
   have heq : hSquare.flip.isoPullback.inv ≫ yoneda.map (k (op l)) =
       pullback.snd (f ≫ limit.π D (op i)) (P l).p := IsPullback.isoPullback_inv_snd _
-  show C (pullback.snd (f ≫ limit.π D (op i)) (P l).p)
+  change C (pullback.snd (f ≫ limit.π D (op i)) (P l).p)
   rw [← heq]
   exact MorphismProperty.RespectsIso.precomp C hSquare.flip.isoPullback.inv
     (yoneda.map (k (op l))) hKC

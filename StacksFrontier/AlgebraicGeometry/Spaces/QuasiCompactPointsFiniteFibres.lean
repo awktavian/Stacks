@@ -92,6 +92,13 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
+/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
+shortcut). -/
+private instance (priority := high) hasPullback_presheaf_quasiCompactPointsFiniteFibres
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 /-! ### The fibre of a chart above a quasi-compact field-valued representative -/
 
 /-- The object of the site representing the base change `Spec(k) ×_F U` of a quasi-compact
@@ -257,7 +264,7 @@ theorem HasFiniteFibresOnEveryAffineEtaleChart.hasFiniteFibresOnSomeEtaleCover
       (by rw [pointsToScheme_pointsMap_yoneda B S hS (j i) a, ha, hw])
   refine ⟨pointsMap B S hS (yoneda.obj (W i))
     (Sigma.ι (fun k => yoneda.obj (W k)) i) a, ?_⟩
-  rwa [← pointsMap_comp_apply, Sigma.ι_desc, pointsMap_comp_apply, hau]
+  rwa [← pointsMap_comp_apply, Sigma.ι_comp_desc, pointsMap_comp_apply, hau]
 
 /-- **Stacks 03JV, condition (4) implies condition (2).** The composite of the two implications
 above: condition (4) gives condition (1), which gives condition (2). -/

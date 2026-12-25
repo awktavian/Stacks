@@ -54,6 +54,15 @@ attribute [local instance] pointTopology
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (hZ : B.Contains (⊤_ Scheme.{u}))
 
+/- Pullbacks of presheaves on the big fppf site, given directly: instance search for them
+times out under Lean v4.35.0. -/
+local instance (priority := high) : HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
+  functorCategoryHasLimitsOfShape
+
+local instance (priority := high) {Y Z W : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : Y ⟶ W)
+    (g : Z ⟶ W) : HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit (cospan f g)
+
 /-! ### Quasi-compactness of a self-intersection over the terminal scheme -/
 
 /-- **A morphism from a quasi-compact algebraic space to a quasi-separated one is
@@ -255,7 +264,7 @@ theorem isVeryReasonableSpace_of_isAbsolutelyZariskiLocallyQuasiSeparated
       isLocallySurjective_of_surjective_etale B S hS fa hfaSurj hfaEt
     have h4 : (Sigma.desc fun y ↦ yoneda.map (openIncl B S hS Ua (O y))) ≫ fa =
         Sigma.desc fun y ↦ yoneda.map (openIncl B S hS Ua (O y)) ≫ fa :=
-      Sigma.hom_ext _ _ fun y ↦ by rw [← Category.assoc, Sigma.ι_desc, Sigma.ι_desc]
+      Sigma.hom_ext _ _ fun y ↦ by rw [← Category.assoc, Sigma.ι_comp_desc, Sigma.ι_comp_desc]
     rw [← h4]
     infer_instance
   · intro y

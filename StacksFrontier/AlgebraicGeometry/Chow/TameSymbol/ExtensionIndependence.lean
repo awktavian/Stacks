@@ -42,8 +42,8 @@ and that computation mentions neither `B` nor `B'`.
 All the instance data that the tower `A ⊆ B ⊆ C` needs is derived here from the finiteness of
 `A → B` and `A → B'` and from the two non-associated-prime hypotheses; nothing is assumed. The
 `B'`-side fibre hypotheses come from the `_right` corollaries of
-`StacksFrontier.AlgebraicGeometry.Chow.TameSymbol.TorsionCommonRefinement` — reusing the `B`-side ones
-with the roles of `B` and `B'` exchanged would name a different ring, namely
+`StacksFrontier.AlgebraicGeometry.Chow.TameSymbol.TorsionCommonRefinement` — reusing the `B`-side
+ones with the roles of `B` and `B'` exchanged would name a different ring, namely
 `TorsionCommonRefinement A B' B`.
 
 ## References
@@ -136,20 +136,12 @@ theorem preparationSymbolValue_eq_of_extensions
         (Localization.AtPrime (v.asIdeal.under (TorsionCommonRefinement A B B'))) := fun q v =>
     Localization.AtPrime.algebraOfLiesOver q.asIdeal
       (v.asIdeal.under (TorsionCommonRefinement A B B'))
-  have : ∀ (q : MaximalSpectrum B) (v : MaximalSpectrum (Localization
-        (Algebra.algebraMapSubmonoid (TorsionCommonRefinement A B B') q.asIdeal.primeCompl))),
-      Localization.AtPrime.IsLiesOverAlgebra q.asIdeal
-        (v.asIdeal.under (TorsionCommonRefinement A B B')) := fun _ _ => ⟨rfl⟩
   let : ∀ (q' : MaximalSpectrum B') (v : MaximalSpectrum (Localization
         (Algebra.algebraMapSubmonoid (TorsionCommonRefinement A B B') q'.asIdeal.primeCompl))),
       Algebra (Localization.AtPrime q'.asIdeal)
         (Localization.AtPrime (v.asIdeal.under (TorsionCommonRefinement A B B'))) := fun q' v =>
     Localization.AtPrime.algebraOfLiesOver q'.asIdeal
       (v.asIdeal.under (TorsionCommonRefinement A B B'))
-  have : ∀ (q' : MaximalSpectrum B') (v : MaximalSpectrum (Localization
-        (Algebra.algebraMapSubmonoid (TorsionCommonRefinement A B B') q'.asIdeal.primeCompl))),
-      Localization.AtPrime.IsLiesOverAlgebra q'.asIdeal
-        (v.asIdeal.under (TorsionCommonRefinement A B B')) := fun _ _ => ⟨rfl⟩
   -- The fibre hypotheses, on the `B` side and on the `B'` side.
   have hfass : ∀ q : MaximalSpectrum B,
       ¬ IsAssociatedPrime (maximalIdeal (Localization.AtPrime q.asIdeal))

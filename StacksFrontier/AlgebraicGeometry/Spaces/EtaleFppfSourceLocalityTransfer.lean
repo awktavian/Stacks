@@ -102,6 +102,14 @@ universe u v
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
+/- Lean v4.35.0: instance search for these limits on presheaves of the big fppf site times out;
+supply them directly. -/
+local instance : HasLimitsOfSize.{u, u} ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+local instance : HasLimitsOfSize.{0, 0} ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+local instance (J : Type) : HasLimitsOfShape (Discrete J) ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
+  HasLimitsOfSize.has_limits_of_shape _
+local instance : HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
 /-! ### The topology-free core of Stacks 06ER -/
 
 section CoveringTransfer
@@ -320,7 +328,7 @@ theorem isLocalAtSource_of_schemes_of_coveringTransfer
   · have hmem : E.presieve₀ (E.f i) := ⟨i⟩
     obtain ⟨j, hobj, hindex⟩ := Presieve.ofArrows_surj gi (E.f i) (by
       simpa only [hpres] using hmem)
-    show Q (E.f i ≫ f)
+    change Q (E.f i ≫ f)
     rw [hindex]
     exact MorphismProperty.RespectsIso.precomp Q (eqToHom hobj.symm) (gi j ≫ f)
       (holdsOnEveryEtaleChart_comp_of_coveringTransfer B S hS τ K hyoneda hbaseChange
@@ -332,7 +340,7 @@ theorem isLocalAtSource_of_schemes_of_coveringTransfer
       exact ⟨i⟩
     obtain ⟨j, hobj, hgi⟩ := Presieve.ofArrows_surj E.f (gi i) (by
       simpa only [hpres] using hmem)
-    show Q (gi i ≫ f)
+    change Q (gi i ≫ f)
     rw [hgi]
     exact MorphismProperty.RespectsIso.precomp Q (eqToHom hobj.symm) (E.f j ≫ f) (hall j)
 

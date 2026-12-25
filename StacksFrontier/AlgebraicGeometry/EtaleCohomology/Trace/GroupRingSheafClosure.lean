@@ -184,7 +184,7 @@ theorem groupRingIsContinuous_quotient (hM : GroupRingIsContinuous G M) :
   | H y =>
     refine Subgroup.isOpen_mono (H₁ := groupRingStabilizer y) (H₂ := groupRingStabilizer
       (Submodule.Quotient.mk y : M ⧸ U)) (fun g hg => ?_) (hM y)
-    show of ℤ G g • (Submodule.Quotient.mk y : M ⧸ U) = Submodule.Quotient.mk y
+    change of ℤ G g • (Submodule.Quotient.mk y : M ⧸ U) = Submodule.Quotient.mk y
     rw [← Submodule.Quotient.mk_smul]
     change of ℤ G g • y = y at hg
     rw [hg]
@@ -240,14 +240,14 @@ def isColimit_groupRingCokernelCofork :
     let L : (M ⧸ U) →+ W.obj.obj.obj.V :=
       QuotientAddGroup.lift U.toAddSubgroup k.hom.hom.hom.hom.hom.toAddMonoidHom hker
     have key : ∀ (g : G) (y : M), k.hom.hom.hom.hom (of ℤ G g • y) =
-        (W.obj.obj.obj.ρ g).hom (k.hom.hom.hom.hom y) := fun g y =>
+        (W.obj.obj.obj.ρ g).asHom.hom (k.hom.hom.hom.hom y) := fun g y =>
       ConcreteCategory.congr_hom (k.hom.hom.hom.comm g) y
     refine ObjectProperty.homMk ((homEquiv (ZMod n) G _ _).symm
       ⟨L.toZModLinearMap n, fun g x => ?_⟩)
     induction x using Submodule.Quotient.induction_on with
     | H y =>
       change L (Submodule.Quotient.mk (of ℤ G g • y)) =
-        (W.obj.obj.obj.ρ g).hom (L (Submodule.Quotient.mk y))
+        (W.obj.obj.obj.ρ g).asHom.hom (L (Submodule.Quotient.mk y))
       exact key g y
   · exact continuousModule_hom_ext n fun _ => rfl
   · refine continuousModule_hom_ext n fun x => ?_
@@ -402,7 +402,7 @@ theorem isExtensionSummandClosure_groupRingSheaf {ι : Type*} (𝓜 : ι → Typ
     have hYc : GroupRingIsContinuous (EtaleFundamentalGroup X.1 x) Y := fun m => by
       have : {g : EtaleFundamentalGroup X.1 x | of ℤ _ g • m = m} =
           {g | of ℤ _ g • e m = e m} := Set.ext fun g => by
-        simp only [Set.mem_setOf_eq, ← map_smul, e.injective.eq_iff]
+        simp only [Set.mem_ofPred_eq, ← map_smul, e.injective.eq_iff]
       rw [this]; exact hZ (e m)
     exact .of_iso ⟨groupRingSheafMap B X x n hYc hZ e.toLinearMap,
       groupRingSheafMap B X x n hZ hYc e.symm.toLinearMap,

@@ -222,7 +222,7 @@ theorem mem_distTriang_biprod_of_natural_shortExact [Ψ.Additive] [PreservesFini
     Functor.biprodIsoOfAdditive_inv_map_desc _ _ _ _ _
   have hz' : biprod.lift a' (-b') ≫ biprod.desc cU' cV' = 0 := by
     ext n
-    show (ev n).map (biprod.lift a' (-b') ≫ biprod.desc cU' cV') = 0
+    change (ev n).map (biprod.lift a' (-b') ≫ biprod.desc cU' cV') = 0
     rw [(ev n).map_comp, e1 n, assoc, e2 n, hzero (K.X n)]
   have hS : (ShortComplex.mk _ _ hz').ShortExact := by
     refine HomologicalComplex.shortExact_of_degreewise_shortExact _ (fun n => ?_)
@@ -310,12 +310,12 @@ theorem mem_distTriang_biprod_of_natural_shortExact_id {ΨP ΨU ΨV : C₁ ⥤ C
           (-((NatTrans.mapDerivedCategory b).app E)))
         (biprod.desc ((NatTrans.mapDerivedCategory cU).app E)
             ((NatTrans.mapDerivedCategory cV).app E) ≫
-          (Functor.mapDerivedCategoryIdIso (C := C₁)).hom.app E) δ ∈
+          (Functor.mapDerivedCategoryIdIso C₁).hom.app E) δ ∈
       distTriang (DerivedCategory C₁) := by
   obtain ⟨δ, hδ⟩ := mem_distTriang_biprod_of_natural_shortExact a b cU cV hzero hex E
-  refine ⟨(Functor.mapDerivedCategoryIdIso (C := C₁)).inv.app E ≫ δ, ?_⟩
+  refine ⟨(Functor.mapDerivedCategoryIdIso C₁).inv.app E ≫ δ, ?_⟩
   refine isomorphic_distinguished _ hδ _ (Triangle.isoMk _ _ (Iso.refl _) (Iso.refl _)
-    ((Functor.mapDerivedCategoryIdIso (C := C₁)).app E).symm ?_ ?_ ?_)
+    ((Functor.mapDerivedCategoryIdIso C₁).app E).symm ?_ ?_ ?_)
   · simp
   · simp
   · simp
@@ -466,7 +466,7 @@ theorem mem_distTriang_mayerVietoris
         (biprod.desc ((NatTrans.mapDerivedCategory adjU.counit).app E)
             ((NatTrans.mapDerivedCategory adjV.counit).app E) ≫
           (Functor.mapDerivedCategoryIdIso
-            (C := Modules.{u, u} B S hS W.1 W.2)).hom.app E) δ ∈
+            (Modules.{u, u} B S hS W.1 W.2)).hom.app E) δ ∈
       distTriang (DerivedCategory (Modules.{u, u} B S hS W.1 W.2)) :=
   mem_distTriang_biprod_of_natural_shortExact_id a b adjU.counit adjV.counit hzero hMV E
 

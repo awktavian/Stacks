@@ -53,6 +53,7 @@ instance isFinite_ofEtaleHom :
     IsFinite (B.inclusion.map (SmallEtale.ofEtaleHom B f).obj.hom) :=
   inferInstanceAs (IsFinite (B.inclusion.map f))
 
+omit [IsFinite (B.inclusion.map f)] in
 /-- The graph of an étale object over `T'` is the unit of the adjunction between composition
 with `f` and base change along `f`. -/
 theorem smallEtaleGraph_ofEtaleHom_eq_unit (W : SmallEtale B T'.1 T'.property) :
@@ -62,9 +63,17 @@ theorem smallEtaleGraph_ofEtaleHom_eq_unit (W : SmallEtale B T'.1 T'.property) :
   apply ObjectProperty.hom_ext
   apply Over.OverMorphism.ext
   apply pullback.hom_ext <;>
-    simp [smallEtaleGraph, smallEtaleBaseChangeLift, smallEtalePostcompose, smallEtaleBaseChange,
-      Over.mapPullbackAdj, Over.pullback]
+    simp only [Over.mk_left, smallEtalePostcompose, Over.mk_hom, ObjectProperty.ι_obj,
+      ObjectProperty.lift_obj_obj, Functor.comp_obj, Over.map_obj_left, Over.map_obj_hom,
+      smallEtaleBaseChange, Over.pullback, smallEtaleGraph, Over.mapPullbackAdj,
+      Adjunction.mkOfHomEquiv_unit_app, Equiv.coe_fn_mk, Over.id_left, ObjectProperty.homMk_hom,
+      Over.homMk_left, limit.lift_π, PullbackCone.mk_pt, PullbackCone.mk_π_app,
+      smallEtaleBaseChangeLift] <;>
+    first
+    | exact (pullback.lift_fst _ _ _).symm
+    | exact (pullback.lift_snd _ _ _).symm
 
+omit [IsFinite (B.inclusion.map f)] in
 /-- Composition with `f` carries the graph of `W` to a section of the counit at the composite:
 the triangle identity of the adjunction between composition with `f` and base change. -/
 theorem map_smallEtaleGraph_comp_counit (W : SmallEtale B T'.1 T'.property) :
@@ -135,7 +144,7 @@ theorem unit_comp_abelianTrace_app_of_cover
       (fun k => k.hom.app (op (smallEtaleLift B T.1 T.property U Q (φ i))))
       (adjE.right_triangle_components F)) (F'.obj.map (g i).op u)
     have e3 : F.obj.map (e i).inv.op (F'.obj.map (g i).op u) = t := by
-      show (F.obj.map (adjS.counit.app Q).op ≫ F.obj.map (L.map (g i)).op ≫
+      change (F.obj.map (adjS.counit.app Q).op ≫ F.obj.map (L.map (g i)).op ≫
         F.obj.map (e i).inv.op) t = t
       rw [← F.obj.map_comp, ← F.obj.map_comp, ← op_comp, ← op_comp, Category.assoc, hsite i]
       simp
@@ -146,7 +155,7 @@ theorem unit_comp_abelianTrace_app_of_cover
     conv_lhs => rw [← hsum]
     exact ConcreteCategory.congr_hom (congrArg (fun k => k.hom.app (op Q))
       ((abelianExtensionByZeroIsoPushforward B T.1 T.property U).hom_inv_id_app F')) _
-  show (adjE.counit.app F).hom.app (op Q)
+  change (adjE.counit.app F).hom.app (op Q)
     (((abelianExtensionByZeroIsoPushforward B T.1 T.property U).inv.app F').hom.app (op Q) u) = _
   rw [hinv, map_sum, Finset.sum_congr rfl (fun i _ ↦ hterm i), Finset.sum_const, Finset.card_univ]
 
@@ -179,7 +188,7 @@ theorem unit_comp_abelianTrace_eq_nsmul (d : ℕ)
     exists_smallEtaleArrows_cover_natCard B T.1 T.property (SmallEtale.ofEtaleHom B f) V.unop x
   have := Fintype.ofFinite ι
   refine ⟨Q, q, ?_, hx⟩
-  show F.obj.map q.op (φ.hom.app V t) = F.obj.map q.op ((d • 𝟙 F).hom.app V t)
+  change F.obj.map q.op (φ.hom.app V t) = F.obj.map q.op ((d • 𝟙 F).hom.app V t)
   have n₁ := ConcreteCategory.congr_hom (φ.hom.naturality q.op) t
   have n₂ := ConcreteCategory.congr_hom ((d • 𝟙 F).hom.naturality q.op) t
   simp only [ConcreteCategory.comp_apply] at n₁ n₂

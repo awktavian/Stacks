@@ -72,9 +72,9 @@ Every input above is a theorem of the library.
 ## Implementation notes
 
 The coefficient universe is `AddCommGrpCat.{u + 1}`, as for the abelian sheaves of
-`StacksFrontier.AlgebraicGeometry.EtaleCohomology.Constructible.ColimitOfConstructibles`. Division by
-`n` is `moduloFunctor`, the cokernel of multiplication by `n`, with `moduloCoconeIsColimit` for the
-statement that it leaves a colimit already annihilated by `n` alone; both are stated for an
+`StacksFrontier.AlgebraicGeometry.EtaleCohomology.Constructible.ColimitOfConstructibles`. Division
+by `n` is `moduloFunctor`, the cokernel of multiplication by `n`, with `moduloCoconeIsColimit` for
+the statement that it leaves a colimit already annihilated by `n` alone; both are stated for an
 arbitrary preadditive category with cokernels.
 
 ## References
@@ -431,7 +431,7 @@ public theorem ind_isConstructibleAbelianSheaf_of_torsionSheafProperty
             (SmallEtale.topology B X.obj X.property) F) :=
           Stacks.Torsion.isIso_torsionFiltrationDesc _ F hF
         exact IsColimit.ofIsoColimit (colimit.isColimit _)
-          (Cocones.ext (asIso (Stacks.Torsion.torsionFiltrationDesc
+          (Cocone.ext (asIso (Stacks.Torsion.torsionFiltrationDesc
             (SmallEtale.topology B X.obj X.property) F))
             (fun j => Stacks.Torsion.ι_torsionFiltrationDesc _ F j))⟩ :
       ColimitPresentation (ULift.{u + 1, 0} ℕ) F) hstage

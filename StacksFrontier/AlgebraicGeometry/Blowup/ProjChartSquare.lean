@@ -128,11 +128,10 @@ its bijectivity comes from. -/
 theorem zeroBaseChange_eq_toBaseChange (u : S ⊗[R] ↥(𝒜 0)) :
     zeroBaseChange 𝒜 S u = (𝒜 0).toBaseChange S u := by
   induction u with
-  | zero => rw [map_zero, map_zero]
   | tmul s y =>
       refine Subtype.ext ?_
       rw [Submodule.coe_toBaseChange_tmul]
-      show ((s ⊗ₜ[R] (1 : A)) * ((1 : S) ⊗ₜ[R] (y : A)) : S ⊗[R] A) = s ⊗ₜ[R] (y : A)
+      change ((s ⊗ₜ[R] (1 : A)) * ((1 : S) ⊗ₜ[R] (y : A)) : S ⊗[R] A) = s ⊗ₜ[R] (y : A)
       rw [Algebra.TensorProduct.tmul_mul_tmul, one_mul, mul_one]
   | add u v hu hv => rw [map_add, map_add, hu, hv]
 

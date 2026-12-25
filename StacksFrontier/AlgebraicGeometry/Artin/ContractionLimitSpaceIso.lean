@@ -37,6 +37,23 @@ namespace AlgebraicGeometry.Space
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
+set_option synthInstance.maxHeartbeats 400000 in
+-- instance search for pullbacks of presheaves on the big fppf site times out at the default
+/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
+shortcut). -/
+local instance hasPullbacks_presheaf_ContractionLimitSpaceIso :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
+local instance (priority := high) hasPullback_presheaf_ContractionLimitSpaceIso
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
+local instance (priority := high) hasPullback_bigFppfOver_ContractionLimitSpaceIso
+    {X Y Z : BigFppfOver B S hS} (f : X ⟶ Z) (g : Y ⟶ Z) : HasLimit (cospan f g) :=
+  have := hasPullbacks_bigFppfOver B S hS
+  HasLimitsOfShape.has_limit _
+
 /-- The last step of `exists_stage_isIso_of_isLimit_baseChange`: a section at a stage which,
 composed with the projection, agrees with the identity on an étale atlas at a later stage, makes
 the projection an isomorphism there. -/
@@ -66,7 +83,7 @@ theorem isIso_of_stage_section {I : Type u} [Category.{u} I] (E : I ⥤ BigFppfO
   let n₂ : M ⟶ E.obj k₁.left := n₁ ≫ pullback.fst (E.map k₁.hom) n₀
   -- the stage `k₃ = k₂ ≫ k₁`
   let k₃ : Over i := Over.mk (k₂.hom ≫ k₁.hom)
-  show IsIso (pullback.fst (yoneda.map (pullback.snd (E.map k₃.hom) n₀ ≫ n₀)) p)
+  change IsIso (pullback.fst (yoneda.map (pullback.snd (E.map k₃.hom) n₀ ≫ n₀)) p)
   have hτ : pullback.fst (E.map k₃.hom) n₀ ≫ E.map k₂.hom ≫ E.map k₁.hom =
       pullback.snd (E.map k₃.hom) n₀ ≫ n₀ := by
     rw [← Functor.map_comp]
@@ -175,7 +192,7 @@ theorem exists_stage_isIso_of_isLimit_baseChange
       z ≫ p = ν ≫ yoneda.map ψL → z' ≫ p = ν ≫ yoneda.map ψL → z = z' := by
     intro W ν z z' hz hz'
     have e : pullback.lift ν z hz.symm = pullback.lift ν z' hz'.symm :=
-      (cancel_mono (pullback.fst (yoneda.map ψL) p)).1
+      (@cancel_mono _ _ _ _ _ (pullback.fst (yoneda.map ψL) p) (IsIso.mono_of_iso _) _ _).1
         (by rw [pullback.lift_fst, pullback.lift_fst])
     simpa only [pullback.lift_snd] using congrArg (· ≫ pullback.snd (yoneda.map ψL) p) e
   -- the section at the stage `k₁`

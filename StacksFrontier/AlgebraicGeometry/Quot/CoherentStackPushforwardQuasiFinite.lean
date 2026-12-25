@@ -59,6 +59,19 @@ attribute [local instance] pointTopology
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
+/-- Pullbacks of presheaves on `BigFppfOver B S hS`, given directly: instance search for them
+times out under Lean v4.35.0. -/
+local instance (priority := high) hasPullbacks_presheaf_coherentStackPushforwardQuasiFinite
+    (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
+  Limits.functorCategoryHasLimitsOfShape
+
+local instance (priority := high) hasPullback_presheaf_coherentStackPushforwardQuasiFinite
+    (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  (hasPullbacks_presheaf_coherentStackPushforwardQuasiFinite B S hS).has_limit _
+
 /-- If a composite of four morphisms and its first, third and fourth factors are isomorphisms, so
 is its second factor. -/
 theorem isIso_of_isIso_comp₄ {C : Type*} [Category* C] {W X Y Z V : C} {a : W ⟶ X} {b : X ⟶ Y}
@@ -175,7 +188,7 @@ theorem exists_finiteReduction (A : CoherentObject D.source) :
       (i ≫ D.mapAt A.T).hom (D.target.projection A.T).hom ?_ hWZ
       (isLocallyOfFiniteType_of_isLocallyOfFinitePresentation B S hS
         (D.target.isFinitePresentation_projection A.T).1) (D.isSeparated_targetProjection A.T)
-    show IsLocallyOfFinitePresentation B S hS
+    change IsLocallyOfFinitePresentation B S hS
       (i.hom ≫ (D.mapAt A.T).hom ≫ (D.target.projection A.T).hom)
     rw [hcomm]
     exact isLocallyOfFinitePresentation_comp B S hS Z.2 (D.source.space A.T).2
@@ -184,7 +197,7 @@ theorem exists_finiteReduction (A : CoherentObject D.source) :
   have hflat : IsFlatOver B S hS Z.2 ((i ≫ D.mapAt A.T) ≫ D.target.projection A.T).hom G := by
     have : ((i ≫ D.mapAt A.T) ≫ D.target.projection A.T).hom =
         (i ≫ D.source.projection A.T).hom := by
-      show i.hom ≫ (D.mapAt A.T).hom ≫ (D.target.projection A.T).hom = _
+      change i.hom ≫ (D.mapAt A.T).hom ≫ (D.target.projection A.T).hom = _
       rw [hcomm]; rfl
     rwa [this]
   exact ⟨Z, i, G, hi, hfin, hfp, hGqc, hGfp, hflat, he⟩

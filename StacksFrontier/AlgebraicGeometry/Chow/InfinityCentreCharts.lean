@@ -117,7 +117,7 @@ private theorem map_span_singleton_eq {R S F : Type*} [CommRing R] [CommRing S] 
 theorem ideal_comap_lineInfinityDivisor_infinityChartOver (U : X.affineOpens) :
     ((lineInfinityDivisor X).comap (infinityChartOver U)).ideal ⟨⊤, isAffineOpen_top _⟩ =
       Ideal.span {(Scheme.ΓSpecIso (CommRingCat.of (Polynomial Γ(X, U.1)))).inv
-        Polynomial.X} := by
+                    Polynomial.X} := by
   set q : Spec (CommRingCat.of (Polynomial Γ(X, U.1))) ⟶ affineLineOver X :=
     (affineLineOverIsoSpecPolynomial Γ(X, U.1)).inv ≫ affineLineOverMap U.2.fromSpec with hqdef
   have := U.2.isOpenImmersion_fromSpec
@@ -131,7 +131,7 @@ theorem ideal_comap_lineInfinityDivisor_infinityChartOver (U : X.affineOpens) :
     infinityDivisor_ideal_comap_affineYChart X ⟨_, hA₀⟩, map_span_singleton_eq]
   congr 2
   rw [← CommRingCat.comp_apply, Scheme.Hom.map_appLE]
-  show q.appTop (affineCoordinate X) = _
+  change q.appTop (affineCoordinate X) = _
   rw [hqdef, Scheme.Hom.comp_appTop, CommRingCat.comp_apply,
     affineLineOverMap_appTop_affineCoordinate, affineLineOverIsoSpecPolynomial_inv_appTop]
 
@@ -388,7 +388,7 @@ theorem affineBlowupRingEquivOfRingEquiv_coe {R R' : Type*} [CommRing R] [CommRi
       localizationAwayEquivOfRingEquiv e a (x : Localization.Away a) := by
   rw [affineBlowupRingEquivOfRingEquiv, RingEquiv.trans_apply,
     (exists_affineBlowupAlgebraRingEquivOfRingEquiv e J J' hJ a).choose_spec,
-    AlgEquiv.toRingEquiv_eq_coe, AlgEquiv.coe_ringEquiv, Subalgebra.equivOfEq_apply]
+    AlgEquiv.coe_toRingEquiv, Subalgebra.equivOfEq_apply]
 
 /-- `affineBlowupRingEquivOfRingEquiv` sends the image of `x ∈ R` to the image of `e x`. -/
 theorem affineBlowupRingEquivOfRingEquiv_algebraMap {R R' : Type*} [CommRing R] [CommRing R']
@@ -459,7 +459,7 @@ theorem blowupAtInfinityPolyChart_comp (a : Polynomial Γ(X, U.1))
     blowupAtInfinityPolyChart ℐ U a ha ≫ blowupAtInfinityToLine ℐ =
       Spec.map (CommRingCat.ofHom (algebraMap (Polynomial Γ(X, U.1))
         (affineBlowup (infinityChartIdeal (ℐ.ideal U)) a))) ≫ infinityChartOver U := by
-  show (Spec.map _ ≫ blowUpAffineChart (infinityCentreIdeal ℐ) (infinityChartAffineOpen U)
+  change (Spec.map _ ≫ blowUpAffineChart (infinityCentreIdeal ℐ) (infinityChartAffineOpen U)
     ⟨infinityChartSectionsEquiv U a, infinityChartSectionsEquiv_mem ℐ U a ha⟩) ≫
       blowUpToBase (infinityCentreIdeal ℐ) = _
   rw [Category.assoc, blowUpAffineChart_comp_blowUpToBase, ← Spec.map_comp_assoc]
@@ -494,9 +494,10 @@ theorem mem_range_blowupAtInfinityPolyChart_iff (a : Polynomial Γ(X, U.1))
     (hw : blowupAtInfinityToLine ℐ w ∈ (infinityChartAffineOpen U).1) :
     w ∈ Set.range (blowupAtInfinityPolyChart ℐ U a ha) ↔
       IdealSheafData.stalk (exceptionalIdealAtInfinity ℐ) w =
-        Ideal.span {(blowupAtInfinityToLine ℐ).stalkMap w
-          ((relativeProjectiveLine X).presheaf.germ (infinityChartAffineOpen U).1 _ hw
-            (infinityChartSectionsEquiv U a))} := by
+        Ideal.span
+          {(blowupAtInfinityToLine ℐ).stalkMap w
+            ((relativeProjectiveLine X).presheaf.germ (infinityChartAffineOpen U).1 _ hw
+              (infinityChartSectionsEquiv U a))} := by
   let := (reesSituation (infinityCentreIdeal ℐ)).sectionRingGradedRing
     (infinityChartAffineOpen U).1
   let := (reesSituation (infinityCentreIdeal ℐ)).sectionRingGradingGradedRing
@@ -525,9 +526,10 @@ by the coordinate `s`. -/
 theorem stalk_fibreIdealAtInfinity (w : blowupAtInfinity ℐ)
     (hw : blowupAtInfinityToLine ℐ w ∈ (infinityChartAffineOpen U).1) :
     IdealSheafData.stalk (fibreIdealAtInfinity ℐ) w =
-      Ideal.span {(blowupAtInfinityToLine ℐ).stalkMap w
-        ((relativeProjectiveLine X).presheaf.germ (infinityChartAffineOpen U).1 _ hw
-          (infinityChartSectionsEquiv U Polynomial.X))} := by
+      Ideal.span
+        {(blowupAtInfinityToLine ℐ).stalkMap w
+            ((relativeProjectiveLine X).presheaf.germ (infinityChartAffineOpen U).1 _ hw
+              (infinityChartSectionsEquiv U Polynomial.X))} := by
   rw [fibreIdealAtInfinity, IdealSheafData.stalk_comap,
     IdealSheafData.stalk_eq_map_germ _ _ (infinityChartAffineOpen U) hw,
     ideal_lineInfinityDivisor_infinityChartAffineOpen, map_span_singleton_eq,
@@ -592,9 +594,10 @@ theorem ideal_comap_exceptionalIdealAtInfinity_polyChart (a : Polynomial Γ(X, U
     (ha : a ∈ infinityChartIdeal (ℐ.ideal U)) :
     ((exceptionalIdealAtInfinity ℐ).comap (blowupAtInfinityPolyChart ℐ U a ha)).ideal
         ⟨⊤, isAffineOpen_top _⟩ =
-      Ideal.span {(Scheme.ΓSpecIso (CommRingCat.of
-        (affineBlowup (infinityChartIdeal (ℐ.ideal U)) a))).inv.hom
-          (algebraMap _ (affineBlowup (infinityChartIdeal (ℐ.ideal U)) a) a)} := by
+      Ideal.span
+        {(Scheme.ΓSpecIso (CommRingCat.of
+            (affineBlowup (infinityChartIdeal (ℐ.ideal U)) a))).inv.hom
+              (algebraMap _ (affineBlowup (infinityChartIdeal (ℐ.ideal U)) a) a)} := by
   have h := ideal_comap_comap_blowupAtInfinityPolyChart ℐ U a ha (infinityCentreIdeal ℐ) _
       (ideal_comap_infinityCentreIdeal_infinityChartOver ℐ U)
   exact h.trans ((congrArg (Ideal.map _)
@@ -605,10 +608,11 @@ theorem ideal_comap_fibreIdealAtInfinity_polyChart (a : Polynomial Γ(X, U.1))
     (ha : a ∈ infinityChartIdeal (ℐ.ideal U)) :
     ((fibreIdealAtInfinity ℐ).comap (blowupAtInfinityPolyChart ℐ U a ha)).ideal
         ⟨⊤, isAffineOpen_top _⟩ =
-      Ideal.span {(Scheme.ΓSpecIso (CommRingCat.of
-        (affineBlowup (infinityChartIdeal (ℐ.ideal U)) a))).inv.hom
-          (algebraMap (Polynomial Γ(X, U.1)) (affineBlowup (infinityChartIdeal (ℐ.ideal U)) a)
-            Polynomial.X)} := by
+      Ideal.span
+        {(Scheme.ΓSpecIso (CommRingCat.of
+            (affineBlowup (infinityChartIdeal (ℐ.ideal U)) a))).inv.hom
+              (algebraMap (Polynomial Γ(X, U.1)) (affineBlowup (infinityChartIdeal (ℐ.ideal U)) a)
+                Polynomial.X)} := by
   have h := ideal_comap_comap_blowupAtInfinityPolyChart ℐ U a ha (lineInfinityDivisor X)
     (Ideal.span {(Polynomial.X : Polynomial Γ(X, U.1))})
     (ideal_comap_lineInfinityDivisor_infinityChartOver_eq_map U)
@@ -715,7 +719,7 @@ theorem specMap_infinityChartAlgebraMap_blowupAtInfinityChartS {U V : X.affineOp
       blowupAtInfinityChartS ℐ V := by
   have hg : Stacks.Blowup.IsCartierOver (infinityCentreIdeal ℐ)
       (Over.mk (blowupAtInfinityChartS ℐ V ≫ blowupAtInfinityToLine ℐ)) := by
-    show Stacks.Divisors.IsEffectiveCartierDivisor
+    change Stacks.Divisors.IsEffectiveCartierDivisor
       ((infinityCentreIdeal ℐ).comap (blowupAtInfinityChartS ℐ V ≫ blowupAtInfinityToLine ℐ))
     rw [Scheme.IdealSheafData.comap_comp]
     exact isEffectiveCartierDivisor_comap_blowupAtInfinityChartS ℐ V
@@ -723,7 +727,7 @@ theorem specMap_infinityChartAlgebraMap_blowupAtInfinityChartS {U V : X.affineOp
         (map_ideal_infinityChart_le ℐ h))) ≫ blowupAtInfinityChartS ℐ U) ≫
       blowUpToBase (infinityCentreIdeal ℐ) =
       blowupAtInfinityChartS ℐ V ≫ blowupAtInfinityToLine ℐ := by
-    show _ ≫ blowupAtInfinityToLine ℐ = _
+    change _ ≫ blowupAtInfinityToLine ℐ = _
     rw [Category.assoc, blowupAtInfinityChartS, blowupAtInfinityChartS,
       blowupAtInfinityPolyChart_comp, blowupAtInfinityPolyChart_comp,
       ← specMap_map_infinityChartOver h, ← Category.assoc, ← Spec.map_comp, ← Category.assoc,

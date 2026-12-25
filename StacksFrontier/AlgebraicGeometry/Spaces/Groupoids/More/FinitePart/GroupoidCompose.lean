@@ -66,6 +66,21 @@ open CategoryTheory CategoryTheory.Limits Opposite
 
 universe u
 
+/-- Pullbacks of presheaves on the big fppf site over `S`, given directly: instance search for
+them times out under Lean v4.35.0. -/
+local instance (priority := high) AlgebraicGeometry.Space.hasPullbacks_presheaf_groupoidCompose
+    (B : AlgebraicGeometry.BigFppfSite.{u}) (S : AlgebraicGeometry.Scheme.{u})
+    (hS : B.Contains S) :
+    HasPullbacks ((AlgebraicGeometry.BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
+  Limits.functorCategoryHasLimitsOfShape
+
+local instance (priority := high) AlgebraicGeometry.Space.hasPullback_presheaf_groupoidCompose
+    (B : AlgebraicGeometry.BigFppfSite.{u}) (S : AlgebraicGeometry.Scheme.{u})
+    (hS : B.Contains S)
+    {X Y Z : (AlgebraicGeometry.BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  (AlgebraicGeometry.Space.hasPullbacks_presheaf_groupoidCompose B S hS).has_limit _
+
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
@@ -118,7 +133,7 @@ theorem memSubspace_iff {X Y T : AlgebraicSpaces B S hS} {f : X ⟶ Y}
   constructor
   · exact fun hm => ⟨_, (comp_ι_eq_lift_iff p _ k w h).1 (Subfunctor.lift_ι _ hm)⟩
   · rintro ⟨l, hl⟩
-    show Subfunctor.range (pullback.lift k w h) ≤ p.subspace
+    change Subfunctor.range (pullback.lift k w h) ≤ p.subspace
     rw [← (comp_ι_eq_lift_iff p l k w h).2 hl]
     rintro V _ ⟨x, rfl⟩
     exact (l.app V x).2
@@ -233,7 +248,7 @@ theorem memSubspace_preimage_iff {X Y T : AlgebraicSpaces B S hS} {f : X ⟶ Y}
     (h' : k' ≫ p.toBase.hom = w' ≫ f.hom)
     (hpt : pullback.lift k w h ≫ φ = pullback.lift k' w' h') :
     MemSubspace B S hS f q k w h ↔ MemSubspace B S hS f p k' w' h' := by
-  show Subfunctor.range (pullback.lift k w h) ≤ q.subspace ↔
+  change Subfunctor.range (pullback.lift k w h) ≤ q.subspace ↔
     Subfunctor.range (pullback.lift k' w' h') ≤ p.subspace
   rw [hq, ← Subfunctor.image_le_iff, ← Subfunctor.range_comp, hpt]
 

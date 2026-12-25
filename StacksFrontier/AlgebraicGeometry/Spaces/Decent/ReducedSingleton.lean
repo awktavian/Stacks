@@ -141,6 +141,13 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
+/-- Shortcut instance: instance search for products of presheaves on the big fppf site times
+out in Lean v4.35.0. -/
+local instance (priority := high) hasLimitsOfShape_discrete_presheaf_reducedSingleton
+    {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
+    (J : Type) : HasLimitsOfShape (Discrete J) ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
+  functorCategoryHasLimitsOfShape
+
 /-! ### Flat field covers -/
 
 /-- There is a surjective flat morphism to `F` from an object of the site whose underlying
@@ -203,7 +210,7 @@ private theorem isReduced_of_etale_over_field
     have hcomp : ∀ i : 𝒰.I₀, IsReduced (𝒰.X i) := by
       intro i
       let : Field (K i) := hK i
-      show IsReduced (Spec (.of (K i)))
+      change IsReduced (Spec (.of (K i)))
       infer_instance
     exact IsReduced.of_openCover _ 𝒰
   have : IsReduced (∐ fun i : I => Spec (.of (K i))) := hsum
@@ -339,7 +346,7 @@ theorem isReduced_and_singleton_points_iff_hasFlatFieldCover
     let α : T ⟶ U := Over.homMk i
     let g : yoneda.obj T ⟶ F := yoneda.map α ≫ a
     have hαflatScheme : Flat ((BigFppfOver.toScheme B S hS).map α) := by
-      show Flat (B.inclusion.map i)
+      change Flat (B.inclusion.map i)
       rw [B.inclusion.map_preimage]
       exact flat_fromSpecResidueField_of_isField_stalk x hxfield
     have haflat : IsFlat B S hS a :=
@@ -405,7 +412,7 @@ theorem hasFlatFieldCover_iff_hasLocallyOfFiniteTypeFlatFieldCover
     rcases hcover with ⟨T₀, k₀, hk₀, ⟨e₀⟩, f₀, hsurj₀, hflat₀⟩
     let : Field k₀ := hk₀
     have hk₀' : B.Contains (Spec (.of k₀)) := by
-      show (Spec (.of k₀)).size < B.cutoff
+      change (Spec (.of k₀)).size < B.cutoff
       rw [← Scheme.size_congr e₀]
       exact T₀.left.property
     obtain ⟨U, a, haSurj, haEtale⟩ := hF.exists_atlas
@@ -419,7 +426,7 @@ theorem hasFlatFieldCover_iff_hasLocallyOfFiniteTypeFlatFieldCover
       (Set.mem_univ (schemePoint B S hS U p)) isOpen_univ
     let W := X.restrict V.isOpenEmbedding
     have : IsAffine W := by
-      show IsAffine (V : X.Opens)
+      change IsAffine (V : X.Opens)
       exact hVaff
     let R := Γ(W, ⊤)
     have : Nontrivial R :=
@@ -439,7 +446,7 @@ theorem hasFlatFieldCover_iff_hasLocallyOfFiniteTypeFlatFieldCover
     let α : T ⟶ U := Over.homMk i
     let g : yoneda.obj T ⟶ F := yoneda.map α ≫ a
     have hαlftScheme : LocallyOfFiniteType ((BigFppfOver.toScheme B S hS).map α) := by
-      show LocallyOfFiniteType (B.inclusion.map i)
+      change LocallyOfFiniteType (B.inclusion.map i)
       rw [B.inclusion.map_preimage]
       exact residueFieldMap_locallyOfFiniteType_of_isClosed_singleton fX y hy
     have haEtale' := isEtale_of_presheafEtale B S hS a haEtale
@@ -456,7 +463,7 @@ theorem hasFlatFieldCover_iff_hasLocallyOfFiniteTypeFlatFieldCover
     let b₀ : Spec (.of k₀) ⟶ S := B.inclusion.map (i₀ ≫ T₀.hom)
     let b : Spec (.of k) ⟶ S := B.inclusion.map (i ≫ U.hom)
     have hα₀flatScheme : Flat ((BigFppfOver.toScheme B S hS).map α₀) := by
-      show Flat (B.inclusion.map i₀)
+      change Flat (B.inclusion.map i₀)
       rw [B.inclusion.map_preimage]
       infer_instance
     have hf₀'flat : IsFlat B S hS f₀' :=
@@ -596,8 +603,9 @@ theorem isEmpty_points_or_isIso_of_mono_to_fieldSpectrum
   let ε : yoneda.obj V ≅ F := Functor.representableByEquiv (Classical.choice hV)
   let g : V ⟶ T := yoneda.preimage (ε.hom ≫ f)
   have hg : yoneda.map g = ε.hom ≫ f := yoneda.map_preimage _
-  have : Mono (ε.hom ≫ f) := inferInstance
-  have : Mono (yoneda.map g) := by rw [hg]; infer_instance
+  have : Mono ε.hom := IsIso.mono_of_iso _
+  have hεf : Mono (ε.hom ≫ f) := mono_comp _ _
+  have : Mono (yoneda.map g) := by rw [hg]; exact hεf
   have : Mono g := yoneda.mono_of_mono_map inferInstance
   have : Mono ((BigFppfOver.toScheme B S hS).map g) :=
     Functor.map_mono (BigFppfOver.toScheme B S hS) g

@@ -221,7 +221,7 @@ private theorem quasiCompact_of_represents_picardEqualizer_of_isom
     obtain ⟨li, hli⟩ := (hj (wi ≫ g)).1 ((hEi wi).1 hwi)
     refine ⟨Wi, li, hWc, ?_, fun e he => ?_⟩
     · rintro _ ⟨w', rfl⟩
-      show ((BigFppfOver.toScheme B S hS).map li ≫ (BigFppfOver.toScheme B S hS).map j) w' ∈
+      change ((BigFppfOver.toScheme B S hS).map li ≫ (BigFppfOver.toScheme B S hS).map j) w' ∈
         (Uo : Set _)
       rw [← Functor.map_comp, hli, Functor.map_comp, Functor.map_comp, ← hurange]
       exact ⟨_, rfl⟩
@@ -315,8 +315,11 @@ private theorem isQuasiCompact_diagonal_of_represents_of_isom
     have h2 : yoneda.map l₁ ≫ yoneda.map snd = yoneda.map l₂ ≫ yoneda.map snd := by
       rw [← Functor.map_comp, ← Functor.map_comp, hl]
     refine hpb.hom_ext ?_ h2
-    rw [← cancel_mono (pullback.diagonal q), Category.assoc, Category.assoc, hpb.w,
-      reassoc_of% h2]
+    have h3 : yoneda.map l₁ ≫ fst ≫ pullback.diagonal q =
+        yoneda.map l₂ ≫ fst ≫ pullback.diagonal q := by
+      rw [hpb.w, reassoc_of% h2]
+    simpa only [Category.assoc, pullback.diagonal_fst, Category.comp_id] using
+      congrArg (· ≫ pullback.fst q q) h3
   rw [hEq] at hfac
   exact s.quasiCompact_of_represents_picardEqualizer_of_isom hIsom T x y snd hfac
 
@@ -490,7 +493,7 @@ theorem isQuasiSeparated_of_represents_of_isAffineAlgebraicSpaceOver_isomFunctor
   have he : ∀ (T U : s.SchemesOver) (g : T ⟶ U) (ξ : s.picardFunctor.obj (Opposite.op U)),
       (e T (s.picardFunctor.map g.op ξ)).val = H.1.map g.left.op (e U ξ).val := by
     intro T U g ξ
-    show (c.inv.app (Opposite.op T) (s.picardFunctor.map g.op ξ)).down.1 = _
+    change (c.inv.app (Opposite.op T) (s.picardFunctor.map g.op ξ)).down.1 = _
     rw [NatTrans.naturality_apply]
     rfl
   exact s.isQuasiCompact_diagonal_of_represents_of_isom

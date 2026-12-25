@@ -107,6 +107,27 @@ namespace AlgebraicGeometry.Space
 variable {site : BigFppfSite.{u}} {S : Scheme.{u}} {hS : site.Contains S}
   {B : AlgebraicSpaces site S hS}
 
+set_option synthInstance.maxHeartbeats 400000 in
+-- instance search for `HasPullbacks` of presheaves on the big fppf site is deep
+/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
+shortcut). -/
+local instance hasPullbacks_presheaf_SetTheoreticEquivalenceCriterion :
+    HasPullbacks ((BigFppfOver site S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
+local instance (priority := high) hasPullback_presheaf_SetTheoreticEquivalenceCriterion
+    {X Y Z : (BigFppfOver site S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
+set_option synthInstance.maxHeartbeats 400000 in
+-- instance search for discrete limits of presheaves on the big fppf site is deep
+/-- Small discrete limits of presheaves on the big fppf site (instance search times out without
+this shortcut). -/
+local instance (priority := high)
+    hasLimitsOfShape_discrete_presheaf_SetTheoreticEquivalenceCriterion
+    (J : Type) : HasLimitsOfShape (Discrete J) ((BigFppfOver site S hS)ᵒᵖ ⥤ Type u) :=
+  inferInstance
+
 /-! ### Products in the slice of presheaves over the base -/
 
 /-- A binary product in the slice of presheaves over the underlying presheaf of an algebraic
@@ -157,7 +178,7 @@ private theorem isIso_ofHom_algebraMap (k L : Type u) [Field k] [IsAlgClosed k] 
   have hbij : Function.Bijective (algebraMap k L) :=
     IsAlgClosed.algebraMap_bijective_of_isIntegral
   let e : k ≃+* L := RingEquiv.ofBijective (algebraMap k L) hbij
-  show IsIso (CommRingCat.ofHom e.toRingHom)
+  change IsIso (CommRingCat.ofHom e.toRingHom)
   exact e.toCommRingCatIso.isIso_hom
 
 /-- **A fibre of a radicial morphism over an algebraically closed field in the site has exactly
@@ -475,7 +496,7 @@ private theorem geometricRel_of_setTheoreticRel_of_isRadicial {R' U' : Over B.ob
   have hsec : ∀ v : {v : U'.left.obj (Opposite.op T) // U'.hom.app (Opposite.op T) v = β},
       yonedaEquiv.symm v.1 ≫ U'.hom = A.hom := by
     intro v
-    show yonedaEquiv.symm v.1 ≫ U'.hom = yonedaEquiv.symm β
+    change yonedaEquiv.symm v.1 ≫ U'.hom = yonedaEquiv.symm β
     rw [yonedaEquiv_symm_naturality_right, v.property]
   let mx : A ⟶ U' := Over.homMk (yonedaEquiv.symm x.1) (hsec x)
   let my : A ⟶ U' := Over.homMk (yonedaEquiv.symm y.1) (hsec y)

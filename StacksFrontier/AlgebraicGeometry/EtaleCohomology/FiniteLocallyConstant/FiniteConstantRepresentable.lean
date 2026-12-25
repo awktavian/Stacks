@@ -143,7 +143,7 @@ condition `Stacks.Etale.isSplitOverOfIso` imposes. -/
 public theorem pullbackSigmaDescIdIso_hom_comp :
     (pullbackSigmaDescIdIso (V := V) ι).hom ≫ (Sigma.desc fun _ : ι ↦ 𝟙 V) =
       pullback.snd (Sigma.desc fun _ : ι ↦ 𝟙 V) (𝟙 V) := by
-  show pullback.fst _ _ ≫ (Sigma.desc fun _ : ι ↦ 𝟙 V) = pullback.snd _ _
+  change pullback.fst _ _ ≫ (Sigma.desc fun _ : ι ↦ 𝟙 V) = pullback.snd _ _
   rw [pullback.condition, Category.comp_id]
 
 variable [Finite ι]
@@ -162,7 +162,7 @@ public theorem isSplitOverSigmaDescId_I : (isSplitOverSigmaDescId (V := V) ι).I
 /-- The sheets of `isSplitOverSigmaDescId` are the components of the coproduct. -/
 public theorem isSplitOverSigmaDescId_sheet (i : ι) :
     (isSplitOverSigmaDescId (V := V) ι).sheet i = Sigma.ι (fun _ : ι ↦ V) i := by
-  show Sigma.ι (fun _ : ι ↦ V) i ≫ (pullbackSigmaDescIdIso (V := V) ι).inv ≫
+  change Sigma.ι (fun _ : ι ↦ V) i ≫ (pullbackSigmaDescIdIso (V := V) ι).inv ≫
     pullback.fst _ _ = _
   rw [show (pullbackSigmaDescIdIso (V := V) ι).inv ≫ pullback.fst _ _ = 𝟙 _ from
     (pullbackSigmaDescIdIso (V := V) ι).inv_hom_id, Category.comp_id]
@@ -213,7 +213,7 @@ public def splitSheetHom (Z : SmallEtale B V hV) (i : ι) : Z ⟶ splitObj B hV 
   mkHom B hV (B.inclusion.map Z.obj.hom ≫ Sigma.ι (fun _ : ι ↦ V) i)
     (Eq.trans (Category.assoc _ _ _)
       (Eq.trans (congrArg (fun k ↦ B.inclusion.map Z.obj.hom ≫ k)
-        (Sigma.ι_desc (fun _ : ι ↦ 𝟙 V) i)) (Category.comp_id _)))
+        (Sigma.ι_comp_desc (fun _ : ι ↦ 𝟙 V) i)) (Category.comp_id _)))
 
 /-- The underlying morphism of schemes of a sheet morphism. -/
 @[simp]
@@ -234,7 +234,7 @@ public def constToSplitYoneda :
   app Z := TypeCat.ofHom fun i ↦ ULift.up (splitSheetHom B hV ι Z.unop i.down)
   naturality Z Z' f := by
     ext i
-    refine ULift.ext _ _ (hom_ext B hV ?_)
+    refine ULift.ext (hom_ext B hV ?_)
     have e1 : (SmallEtale.toScheme B V hV).map (splitSheetHom B hV ι Z'.unop i.down)
         = B.inclusion.map Z'.unop.obj.hom ≫ Sigma.ι (fun _ : ι ↦ V) i.down := rfl
     have e2 : (SmallEtale.toScheme B V hV).map
@@ -262,7 +262,7 @@ public instance isLocallyInjective_constToSplitYoneda :
     Presheaf.IsLocallyInjective (SmallEtale.topology B V hV) (constToSplitYoneda B hV ι) where
   equalizerSieve_mem {Z} x y hxy := by
     by_cases hij : x.down = y.down
-    · rw [show x = y from ULift.ext _ _ hij, Presheaf.equalizerSieve_self_eq_top]
+    · rw [show x = y from ULift.ext hij, Presheaf.equalizerSieve_self_eq_top]
       exact (SmallEtale.topology B V hV).top_mem _
     · have h1 : splitSheetHom B hV ι Z.unop x.down = splitSheetHom B hV ι Z.unop y.down :=
         congrArg ULift.down hxy
@@ -290,7 +290,7 @@ public instance isLocallySurjective_constToSplitYoneda :
         (fun k ↦ openHom B hV Z (q k) (hq k)) fun x ↦ (hcov x).imp fun k hk ↦ hk)
     rw [Sieve.ofArrows, Sieve.generate_le_iff]
     rintro T f ⟨k⟩
-    refine ⟨ULift.up (idx k), ULift.ext _ _ (hom_ext B hV ?_)⟩
+    refine ⟨ULift.up (idx k), ULift.ext (hom_ext B hV ?_)⟩
     have e1 : (SmallEtale.toScheme B V hV).map
           (splitSheetHom B hV ι (openObj B hV Z (q k) (hq k)) (idx k))
         = (q k ≫ B.inclusion.map Z.obj.hom) ≫ Sigma.ι (fun _ : ι ↦ V) (idx k) := rfl

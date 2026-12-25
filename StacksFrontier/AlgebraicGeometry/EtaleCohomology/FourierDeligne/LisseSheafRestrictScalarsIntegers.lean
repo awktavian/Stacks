@@ -120,7 +120,7 @@ theorem coefficientLevelAddHom_toZModPow (v : Fin (m * D) → ℤ_[ℓ]) :
     coefficientLevelAddHom β m n (fun p => PadicInt.toZModPow n (v p)) =
       fun i => Ideal.Quotient.mk (Ideal.span {(ℓ : O) ^ n}) (coefficientVecEquiv β m v i) := by
   funext i
-  show ∑ k : Fin D, _ = _
+  change ∑ k : Fin D, _ = _
   rw [coefficientVecEquiv_apply, Module.Basis.equivFun_symm_apply, map_sum]
   refine Finset.sum_congr rfl fun k _ => ?_
   rw [Algebra.smul_def, map_mul, mk_algebraMap_eq_castHom_toZModPow]
@@ -148,7 +148,7 @@ theorem coefficientLevelAddHom_bijective :
       rw [map_smul, LinearEquiv.apply_symm_apply]
       funext i
       rw [Pi.smul_apply, ← ho i, Algebra.smul_def, map_pow, map_natCast, mul_comm]
-    show (fun p => PadicInt.toZModPow n (v p)) = 0
+    change (fun p => PadicInt.toZModPow n (v p)) = 0
     rw [hv]
     funext p
     rw [Pi.smul_apply, smul_eq_mul, map_mul, map_pow, map_natCast, ← Nat.cast_pow,
@@ -176,7 +176,7 @@ theorem coefficientLevelAddEquiv_smul (a : ZMod (ℓ ^ n)) (w : Fin (m * D) → 
     coefficientLevelAddEquiv β m n (a • w) =
       ZMod.castHom dvd_rfl (O ⧸ Ideal.span {(ℓ : O) ^ n}) a • coefficientLevelAddEquiv β m n w := by
   funext i
-  show ∑ k : Fin D, (_ : O ⧸ Ideal.span {(ℓ : O) ^ n}) =
+  change ∑ k : Fin D, (_ : O ⧸ Ideal.span {(ℓ : O) ^ n}) =
     (_ : O ⧸ Ideal.span {(ℓ : O) ^ n}) * ∑ k : Fin D, (_ : O ⧸ Ideal.span {(ℓ : O) ^ n})
   rw [Finset.mul_sum]
   refine Finset.sum_congr rfl fun k _ => ?_
@@ -279,7 +279,7 @@ theorem continuous_restrictScalarsRepresentation_of_isOpen
       rw [map_mul, Units.val_mul, Matrix.map_mul, hh', Matrix.mul_one]
     have := congrFun (congrFun (map_toZModPow_coefficientMatrixRingHom_eq β m (k + 1) hmod) i) j
     simp only [Matrix.map_apply] at this
-    show PadicInt.toZModPow (k + 1) (coefficientMatrixRingHom β m (τO (g * h)).val i j) = a
+    change PadicInt.toZModPow (k + 1) (coefficientMatrixRingHom β m (τO (g * h)).val i j) = a
     rw [this]
     exact hg
   refine Units.continuous_iff.2 ⟨hval, ?_⟩
@@ -313,29 +313,29 @@ def coefficientLevelAbelianIso :
   hom := ObjectProperty.homMk (ObjectProperty.homMk (ObjectProperty.homMk
     { hom := AddCommGrpCat.ofHom
         { toFun := fun y => ULift.up ((coefficientLevelAddEquiv β m n).symm y.down)
-          map_zero' := ULift.ext _ _ (map_zero _)
-          map_add' := fun a b => ULift.ext _ _ (map_add _ a.down b.down) }
+          map_zero' := ULift.ext (map_zero _)
+          map_add' := fun a b => ULift.ext (map_add _ a.down b.down) }
       comm := fun g => by
         ext y
-        exact ULift.ext _ _ ((coefficientLevelAddEquiv β m n).symm_apply_eq.2
+        exact ULift.ext ((coefficientLevelAddEquiv β m n).symm_apply_eq.2
           (((coefficientLevelAddEquiv_mulVec β m n (τO g).val _).trans (congrArg _
             ((coefficientLevelAddEquiv β m n).apply_symm_apply y.down))).symm)) }))
   inv := ObjectProperty.homMk (ObjectProperty.homMk (ObjectProperty.homMk
     { hom := AddCommGrpCat.ofHom
         { toFun := fun y => ULift.up (coefficientLevelAddEquiv β m n y.down)
-          map_zero' := ULift.ext _ _ (map_zero _)
-          map_add' := fun a b => ULift.ext _ _ (map_add _ a.down b.down) }
+          map_zero' := ULift.ext (map_zero _)
+          map_add' := fun a b => ULift.ext (map_add _ a.down b.down) }
       comm := fun g => by
         ext y
-        exact ULift.ext _ _ (coefficientLevelAddEquiv_mulVec β m n (τO g).val y.down) }))
+        exact ULift.ext (coefficientLevelAddEquiv_mulVec β m n (τO g).val y.down) }))
   hom_inv_id := by
     apply finiteContinuousAbelianHom_ext
     ext y
-    exact ULift.ext _ _ ((coefficientLevelAddEquiv β m n).apply_symm_apply y.down)
+    exact ULift.ext ((coefficientLevelAddEquiv β m n).apply_symm_apply y.down)
   inv_hom_id := by
     apply finiteContinuousAbelianHom_ext
     ext y
-    exact ULift.ext _ _ ((coefficientLevelAddEquiv β m n).symm_apply_apply y.down)
+    exact ULift.ext ((coefficientLevelAddEquiv β m n).symm_apply_apply y.down)
 
 omit [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B f).sheafPushforwardContinuous
@@ -357,7 +357,7 @@ theorem coefficientLevelAbelianIso_smul (a : ZMod (ℓ ^ n)) :
         (finiteTypeContinuousModuleSMul _ _ a) := by
   apply finiteContinuousAbelianHom_ext
   ext y
-  exact ULift.ext _ _ (symm_apply_comm _ (coefficientLevelAddEquiv_smul β m n a) y.down)
+  exact ULift.ext (symm_apply_comm _ (coefficientLevelAddEquiv_smul β m n a) y.down)
 
 /-- **The lisse sheaf of `(O/ℓⁿ)^m`, with `π₁` acting through `τ` modulo `ℓⁿ`, read as a sheaf
 of `ℤ/ℓⁿ`-modules, is the lisse sheaf of the level module `(ℤ/ℓⁿ)^{mD}` of `Res_β τ`.** -/
@@ -404,7 +404,7 @@ theorem lisseEtaleSheafRestrictScalarsIntegersIso_smul (o : O) :
   refine lisseEtaleSheafRestrictScalarsIso_hom_naturality _ _ _ _ _ _ _ ?_
   apply finiteContinuousAbelianHom_ext
   ext y
-  exact ULift.ext _ _ (symm_apply_comm _ (coefficientLevelAddEquiv_scalar β m n o) y.down)
+  exact ULift.ext (symm_apply_comm _ (coefficientLevelAddEquiv_scalar β m n o) y.down)
 
 end Sheaves
 

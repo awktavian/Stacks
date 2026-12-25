@@ -397,7 +397,7 @@ theorem finitePresentation_sectionsAlg_of_isLocallyOfFinitePresentation
     Algebra.FinitePresentation.trans (ringOf B S hS T') P.obj (P.obj ⊗[ringOf B S hS T'] P.obj)
   have hbase : LocallyOfFinitePresentation
       ((BigFppfOver.toScheme B S hS).map (specOverToBase (pairAlg P))) := by
-    show LocallyOfFinitePresentation (specToBase (pairAlg P))
+    change LocallyOfFinitePresentation (specToBase (pairAlg P))
     rw [specToBase]
     have : LocallyOfFinitePresentation
         (Spec.map (CommRingCat.ofHom (algebraMap (ringOf B S hS T') (pairAlg P).obj))) :=
@@ -477,7 +477,7 @@ private theorem exists_arrowChart_finitePresentation_aux (h𝒳 : IsAlgebraicSta
     have h1 : X.map m.op ξ = aU.app _ (m ≫ s) := (NatTrans.naturality_apply aU m.op s).symm
     rw [h1, hms]
     have h2 : aU.app _ (r ≫ k) = X.map r.op (aU.app _ k) := NatTrans.naturality_apply aU r.op k
-    rw [h2, hk, ← FunctorToTypes.map_comp_apply, ← op_comp]
+    rw [h2, hk, ← Functor.map_comp_apply, ← op_comp]
   have hmj : m ≫ j₁ = jc := by
     have h := congrArg (π.app (op c)) hm
     rw [app_map_eq, app_map_eq, r₀.2] at h
@@ -499,10 +499,10 @@ private theorem exists_arrowChart_finitePresentation_aux (h𝒳 : IsAlgebraicSta
     have hpt : (relPoints T' π).map (SmallAlg.homMk (sectionsMap m hmj).hom.hom) qQ =
         (relPoints T' π).map f₁ r₀ := by
       apply Subtype.ext
-      show X.map (specOverMap (sectionsMap m hmj)).op (X.map (sectionsHom U₁ j₁).op ξ) =
+      change X.map (specOverMap (sectionsMap m hmj)).op (X.map (sectionsHom U₁ j₁).op ξ) =
         X.map (specOverMap f₁).op r₀.1
-      rw [← FunctorToTypes.map_comp_apply, ← op_comp, specOverMap_sectionsMap, op_comp,
-        FunctorToTypes.map_comp_apply, hm, ← FunctorToTypes.map_comp_apply, ← op_comp, hf₁]
+      rw [← Functor.map_comp_apply, ← op_comp, specOverMap_sectionsMap, op_comp,
+        Functor.map_comp_apply, hm, ← Functor.map_comp_apply, ← op_comp, hf₁]
     rw [hpt, relToArr_map, hr₀]
     exact Arr.map_idt f₁ w
 

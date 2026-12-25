@@ -59,7 +59,13 @@ variable {X' U' : AlgebraicSpaces B S hS} (ZX : ClosedSubspaces B S hS X'.1)
 def conormalInverseImageSquareZeroValues :
     Stacks.Sites.SquareZeroValues (conormalModule B S hS X' ZX) where
   ambient := structureRingSheafInverseImage B S hS (subspaceInclusion B S hS X' ZX)
-  ambient_mul_comm {V} s t := pullback_sections_mul_comm (R := structureRingSheaf B S hS X')
+  ambient_mul_comm {V} s t :=
+    haveI : PreservesFiniteProducts
+        (smallToposMorphismTypeU B S hS (subspaceInclusion B S hS X' ZX)).inverseImage :=
+      haveI :=
+        (smallToposMorphismTypeU B S hS (subspaceInclusion B S hS X' ZX)).preservesFiniteLimits
+      ⟨fun _ => inferInstance⟩
+    pullback_sections_mul_comm (R := structureRingSheaf B S hS X')
       (SmallEtale.topology B S hS (⟨ZX.1.toFunctor, ZX.2.1⟩ : AlgebraicSpaces B S hS).1)
       (smallToposMorphismTypeU B S hS (subspaceInclusion B S hS X' ZX)).inverseImage
       (ringSheaf_mul_comm_smallEtaleRingedSite B S hS X') V s t
@@ -105,7 +111,7 @@ theorem exists_restrictedSquareZeroValues_ι_eq_restrictedSharp
     (restrictedSharpThroughThickening_comp_reduction_structureSharp B S hS ZU ZX k₀ k hk))
     ((conormalInverseImageSquareZeroValues B S hS ZX hZX).ι m)
   refine h.trans ?_
-  show (structureSharp B S hS k₀).hom.app V ((structureSharpRingInverseImage B S hS
+  change (structureSharp B S hS k₀).hom.app V ((structureSharpRingInverseImage B S hS
     (subspaceInclusion B S hS X' ZX)).hom.app V ((conormalInverseImageι B S hS ZX hZX).val.app V
       m)) = 0
   rw [app_conormalInverseImageι_eq_zero B S hS ZX hZX V m, map_zero]

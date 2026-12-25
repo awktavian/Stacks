@@ -85,11 +85,11 @@ theorem nonempty_rightDerivedFunctorPlus_obj_iso_of_injective {A B : Type*} [Cat
     Nonempty (DerivedCategory.Plus.ι.obj (F.rightDerivedFunctorPlus.obj
       (DerivedCategory.Plus.Q.obj I)) ≅
         DerivedCategory.Q.obj ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj I.obj)) := by
-  have : IsIso (F.rightDerivedFunctorPlusUnit.app
+  have : IsIso (F.rightDerivedFunctorPlusUnith.app
       ((HomotopyCategory.Plus.quotient _).obj I)) := inferInstance
   have : IsIso (F.mapHomologicalComplexDerivedUnit I.property) :=
     inferInstanceAs (IsIso ((F.mapHomologicalComplexQhIso I.property).inv ≫
-      DerivedCategory.Plus.ι.map (F.rightDerivedFunctorPlusUnit.app
+      DerivedCategory.Plus.ι.map (F.rightDerivedFunctorPlusUnith.app
         ((HomotopyCategory.Plus.quotient _).obj I))))
   exact ⟨DerivedCategory.Plus.ι.mapIso (F.rightDerivedFunctorPlus.mapIso
       ((DerivedCategory.Plus.quotientCompQhIso _).app I).symm) ≪≫
@@ -152,7 +152,7 @@ theorem nonempty_restrictScalars_directImage_iso_derivedLowerShriek {X Y U : Sch
         φ.hom)) hφQ)
   have : IsIso (DerivedCategory.Plus.Q.map φ') := by
     have : IsIso (DerivedCategory.Plus.ι.map (DerivedCategory.Plus.Q.map φ')) := by
-      show IsIso (DerivedCategory.Q.map ((CochainComplex.Plus.ι _).map φ'))
+      change IsIso (DerivedCategory.Q.map ((CochainComplex.Plus.ι _).map φ'))
       exact (DerivedCategory.isIso_Q_map_iff_quasiIso _ _).2 ‹QuasiIso φ'.hom›
     exact isIso_of_reflects_iso _ DerivedCategory.Plus.ι
   let ι := DerivedCategory.Plus.ι (C := EtaleModules.{u, 0} R Y)

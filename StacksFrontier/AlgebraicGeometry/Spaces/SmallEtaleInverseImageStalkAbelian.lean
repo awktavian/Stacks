@@ -109,7 +109,7 @@ def etaleSitePointStalkFunctorIso (x : GeometricPoint B S hS F)
   haveI : HasColimitsOfShape (geometricFiber B S hS F x).Elementsᵒᵖ A :=
     inferInstanceAs (HasColimitsOfShape (etaleSitePoint B S hS F x hF).fiber.Elementsᵒᵖ A)
   haveI : (neighborhoodFiberElementsEquiv B S hS F x).functor.Initial := inferInstance
-  (colimIsoOfFinalPrecomp (CategoryOfElements.π (geometricFiber B S hS F x)).op
+  (colimIsoOfFinalPrecomp (Functor.Elements.π (geometricFiber B S hS F x)).op
     (neighborhoodFiberElementsEquiv B S hS F x).functor.op).symm
 
 end SmallSite
@@ -133,8 +133,8 @@ def smallToSpacesFiberElements :
 a lift into an étale scheme chart is the comparison functor of Stacks 03G1 applied to that
 chart, so the two diagrams of sections are the same functor. -/
 theorem smallToSpacesFiberElements_comp_π :
-    smallToSpacesFiberElements B S hS x ⋙ CategoryOfElements.π (spacesGeometricFiber x) =
-      CategoryOfElements.π (geometricFiber B S hS X.1 x) ⋙ comparisonFunctor B S hS X := rfl
+    smallToSpacesFiberElements B S hS x ⋙ Functor.Elements.π (spacesGeometricFiber x) =
+      Functor.Elements.π (geometricFiber B S hS X.1 x) ⋙ comparisonFunctor B S hS X := rfl
 
 /-- The lifts of a geometric point into the étale scheme charts are initial among its lifts
 into the algebraic spaces étale over `X`, because the small étale neighbourhoods are initial
@@ -159,7 +159,7 @@ def spacesComparisonPresheafFiberIso (hX : IsAlgebraicSpace B S hS X.1) :
     inferInstanceAs (HasColimitsOfShape (spacesEtaleSitePoint x).fiber.Elementsᵒᵖ A)
   haveI : HasColimitsOfShape (geometricFiber B S hS X.1 x).Elementsᵒᵖ A :=
     inferInstanceAs (HasColimitsOfShape (etaleSitePoint B S hS X.1 x hX).fiber.Elementsᵒᵖ A)
-  (colimIsoOfFinalPrecomp (CategoryOfElements.π (spacesGeometricFiber x)).op
+  (colimIsoOfFinalPrecomp (Functor.Elements.π (spacesGeometricFiber x)).op
     (smallToSpacesFiberElements B S hS x).op).symm
 
 /-- **Stacks 04JZ.** The fibre at a geometric point of a sheaf on the spaces-étale site of `X`
@@ -189,6 +189,34 @@ section InverseImage
 
 variable {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
   (hf : yoneda.relativelyRepresentable f.hom)
+
+/-- Left Kan extensions of abelian presheaves along the opposite of spaces-étale base change
+exist. Instance search finds each one but not the universally quantified family that
+`CategoryTheory.Functor.lan` asks for, which this instance supplies. -/
+instance hasLeftKanExtension_spacesBaseChange_op
+    (F : (SpacesEtale B S hS Y)ᵒᵖ ⥤ AddCommGrpCat.{u + 1}) :
+    (spacesBaseChange B S hS f).functor.op.HasLeftKanExtension F :=
+  inferInstance
+
+/-- Restriction of abelian sheaves along spaces-étale base change has a left adjoint, built from
+left Kan extension and sheafification. -/
+instance isRightAdjoint_sheafPushforwardContinuous_spacesBaseChange_addCommGrpCat :
+    ((spacesBaseChange B S hS f).functor.sheafPushforwardContinuous AddCommGrpCat.{u + 1}
+      (SpacesEtale.topology B S hS Y) (SpacesEtale.topology B S hS X)).IsRightAdjoint :=
+  letI : ∀ F : (SpacesEtale B S hS Y)ᵒᵖ ⥤ AddCommGrpCat.{u + 1},
+      (spacesBaseChange B S hS f).functor.op.HasLeftKanExtension F := fun _ => inferInstance
+  inferInstance
+
+/-- Restriction of abelian sheaves along base change of scheme charts has a left adjoint, built
+from left Kan extension and sheafification. -/
+instance isRightAdjoint_sheafPushforwardContinuous_smallBaseChange_addCommGrpCat :
+    letI := isContinuous_smallBaseChange B S hS f hf
+    ((smallBaseChange B S hS f hf).sheafPushforwardContinuous AddCommGrpCat.{u + 1}
+      (SmallEtale.topology B S hS Y.1) (SmallEtale.topology B S hS X.1)).IsRightAdjoint :=
+  letI := isContinuous_smallBaseChange B S hS f hf
+  letI : ∀ F : (SmallEtale B S hS Y.1)ᵒᵖ ⥤ AddCommGrpCat.{u + 1},
+      (smallBaseChange B S hS f hf).op.HasLeftKanExtension F := fun _ => inferInstance
+  inferInstance
 
 /-- Direct-image comparison of the small and spaces-étale cartesian squares of Stacks 03G2,
 part (4), for sheaves with coefficients in an arbitrary category: restriction along base change
@@ -306,9 +334,10 @@ presheaves of abelian groups: base change is representably flat, so the costruct
 categories computing the extension pointwise are filtered, and filtered colimits of abelian
 groups are exact. -/
 theorem preservesFiniteLimits_spacesBaseChange_op_lan :
-    PreservesFiniteLimits ((spacesBaseChange B S hS f).functor.op.lan :
-      ((SpacesEtale B S hS Y)ᵒᵖ ⥤ AddCommGrpCat.{u + 1}) ⥤
-        ((SpacesEtale B S hS X)ᵒᵖ ⥤ AddCommGrpCat.{u + 1})) := by
+    PreservesFiniteLimits
+      ((spacesBaseChange B S hS f).functor.op.lan (H := AddCommGrpCat.{u + 1}) :
+        ((SpacesEtale B S hS Y)ᵒᵖ ⥤ AddCommGrpCat.{u + 1}) ⥤
+          ((SpacesEtale B S hS X)ᵒᵖ ⥤ AddCommGrpCat.{u + 1})) := by
   let : RepresentablyFlat (spacesBaseChange B S hS f).functor :=
     representablyFlat_spacesBaseChange B S hS f
   have : PreservesFilteredColimitsOfSize.{u + 1, u} (forget AddCommGrpCat.{u + 1}) :=
@@ -340,7 +369,7 @@ theorem preservesFiniteLimits_smallEtaleAbelianInverseImage :
   let v := smallBaseChange B S hS f hf
   let g := (spacesBaseChange B S hS f).functor
   let : RepresentablyFlat g := representablyFlat_spacesBaseChange B S hS f
-  have : PreservesFiniteLimits (g.op.lan : ((SpacesEtale B S hS Y)ᵒᵖ ⥤ A) ⥤
+  have : PreservesFiniteLimits (g.op.lan (H := A) : ((SpacesEtale B S hS Y)ᵒᵖ ⥤ A) ⥤
       ((SpacesEtale B S hS X)ᵒᵖ ⥤ A)) :=
     preservesFiniteLimits_spacesBaseChange_op_lan B S hS f
   have : PreservesFiniteLimits (g.sheafPullback A KY KX) :=
