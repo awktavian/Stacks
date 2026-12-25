@@ -237,7 +237,7 @@ private theorem isIPowerTorsion_ulift {R : Type*} [CommRing R] {E : Type u} [Add
     IsIPowerTorsion R (ULift.{v} E) I := by
   intro z
   obtain ⟨n, hnpos, hn⟩ := hE z.down
-  exact ⟨n, hnpos, fun a ha => ULift.ext _ _ (hn a ha)⟩
+  exact ⟨n, hnpos, fun a ha => ULift.ext (hn a ha)⟩
 
 /-- In a maximal-ideal-power torsion module every element is killed by a power of each
 variable. -/
@@ -746,7 +746,7 @@ theorem exists_linearEquiv_directSum_injectiveHull_of_leibniz
         have h' := congrArg ULift.down h
         rw [DirectSum.smul_apply] at h'
         simpa using h'
-      refine ⟨eE.symm ⟨(z j).down, hc⟩, ULift.ext _ _ ?_⟩
+      refine ⟨eE.symm ⟨(z j).down, hc⟩, ULift.ext ?_⟩
       show i.hom (eE.symm _) = _
       rw [← heE, eE.apply_symm_apply]
     obtain ⟨p, hp⟩ := exists_lmap_eq_of_forall_exists_eq jE z hrange

@@ -130,7 +130,7 @@ private lemma height_eq_of_module_finite_mvPolynomial (k : Type u) [Field k] {r 
     (hdim : ringKrullDim S = r) (𝔪 : Ideal S) [𝔪.IsMaximal] : 𝔪.height = r := by
   have : Algebra.IsIntegral (MvPolynomial (Fin r) k) S := Algebra.IsIntegral.of_finite _ _
   set 𝔮 : Ideal (MvPolynomial (Fin r) k) := 𝔪.comap (algebraMap _ S)
-  have : 𝔮.IsMaximal := Ideal.isMaximal_comap_of_isIntegral_of_isMaximal 𝔪
+  have : 𝔮.IsMaximal := Ideal.isMaximal_under_of_isIntegral_of_isMaximal 𝔪
   have : 𝔪.LiesOver 𝔮 := ⟨rfl⟩
   refine le_antisymm (height_le_of_ringKrullDim_eq hdim 𝔪) ?_
   rw [Ideal.height_eq_height_add_of_liesOver_of_hasGoingDown 𝔮 𝔪,

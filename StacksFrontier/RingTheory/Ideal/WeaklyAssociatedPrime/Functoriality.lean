@@ -139,7 +139,6 @@ theorem exists_separating_witness_of_finite (hfin : Module.Finite R S)
     have hlt : q < q' := lt_of_le_of_ne hle (Ne.symm hne)
     have hcomaplt := Ideal.IsIntegral.comap_lt_comap (R := R) hlt
     have e2 : Ideal.under R q' = p := (Ideal.LiesOver.over (P := q') (p := p)).symm
-    rw [Ideal.under_def] at e2
     rw [e2] at hcomaplt
     exact lt_irrefl _ hcomaplt
   obtain ⟨x, hxq, hxsep⟩ : ∃ x ∈ q, ∀ q' ∈ p.primesOver S, q' ≠ q → x ∉ q' := by

@@ -355,7 +355,7 @@ theorem isTamelyRamified_tower
   let : q.IsPrime := hq.isPrime
   let : Field (C ⧸ q) := Ideal.Quotient.field q
   let p := q.comap (algebraMap B C)
-  have hp : p.IsMaximal := Ideal.isMaximal_comap_of_isIntegral_of_isMaximal q
+  have hp : p.IsMaximal := Ideal.isMaximal_under_of_isIntegral_of_isMaximal q
   let : p.IsMaximal := hp
   let : p.IsPrime := hp.isPrime
   let : Field (B ⧸ p) := Ideal.Quotient.field p

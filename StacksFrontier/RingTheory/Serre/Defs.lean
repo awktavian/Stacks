@@ -19,6 +19,7 @@ public import StacksFrontier.RingTheory.Depth.Defs
 public import StacksFrontier.RingTheory.Depth.Defs.Defs
 public import StacksFrontier.RingTheory.Depth.Nakayama
 import StacksCore.Tactic.EgaSgaAttribute
+public import Mathlib.RingTheory.Ideal.Height
 
 /-!
 # The Serre conditions

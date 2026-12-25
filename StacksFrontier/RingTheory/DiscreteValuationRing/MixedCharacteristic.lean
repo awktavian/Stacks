@@ -5,6 +5,7 @@ public import Mathlib.Algebra.CharP.Quotient
 public import Mathlib.RingTheory.Ideal.Int
 public import Mathlib.RingTheory.RamificationInertia.Ramification
 public import StacksCore.Tactic.StacksAttribute
+public import Mathlib.RingTheory.DiscreteValuationRing.Basic
 
 /-!
 # Mixed characteristic and the absolute ramification index

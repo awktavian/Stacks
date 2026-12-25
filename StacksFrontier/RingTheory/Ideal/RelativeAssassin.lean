@@ -468,7 +468,6 @@ private theorem isLocalizedModule_fibreMk (p : Ideal R) [p.IsPrime] :
 private theorem smul_eq_zero_of_mem (p : Ideal R) {r : R} (hr : r ∈ p) (z : N ⊗[R] (R ⧸ p)) :
     r • z = 0 := by
   induction z with
-  | zero => rw [smul_zero]
   | tmul n x =>
       rw [TensorProduct.smul_tmul', TensorProduct.smul_tmul]
       obtain ⟨y, rfl⟩ := Ideal.Quotient.mk_surjective x
@@ -483,7 +482,7 @@ private theorem isSMulRegular_tensor_quotient_of_flat [Module.Flat R N] (p : Ide
     {r : R} (hr : r ∈ p.primeCompl) : IsSMulRegular (N ⊗[R] (R ⧸ p)) r := by
   have : Module.Flat (R ⧸ p) ((R ⧸ p) ⊗[R] N) := Module.Flat.baseChange R (R ⧸ p) N
   have hreg : IsSMulRegular ((R ⧸ p) ⊗[R] N) ((Ideal.Quotient.mk p) r) := by
-    refine Module.Flat.isSMulRegular_of_nonZeroDivisors ?_
+    refine Module.Flat.isSMulRegular_of_nonZeroDivisors (R := R ⧸ p) (M := (R ⧸ p) ⊗[R] N) ?_
     exact mem_nonZeroDivisors_of_ne_zero (by simpa [Ideal.Quotient.eq_zero_iff_mem] using hr)
   intro a b hab
   have h1 : (Ideal.Quotient.mk p) r • (TensorProduct.comm R N (R ⧸ p) a)

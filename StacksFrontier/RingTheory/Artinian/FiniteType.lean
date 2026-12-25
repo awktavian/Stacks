@@ -38,6 +38,9 @@ public import Mathlib.Topology.Sheaves.Init
 public import StacksFrontier.RingTheory.Spectrum.Prime.Profinite
 import StacksFrontier.Topology.Dimension.DimensionLEOne
 import StacksCore.Tactic.EgaSgaAttribute
+public import Mathlib.RingTheory.Finiteness.NilpotentKer
+public import Mathlib.RingTheory.Spectrum.Prime.Jacobson
+public import Mathlib.Topology.JacobsonSpace
 
 @[expose] public section
 

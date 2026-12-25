@@ -36,6 +36,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
 
 import StacksCore.Tactic.StacksAttribute
+public import Mathlib.RingTheory.Noetherian.Nilpotent
 
 /-!
 # Nilpotent and locally nilpotent ideals

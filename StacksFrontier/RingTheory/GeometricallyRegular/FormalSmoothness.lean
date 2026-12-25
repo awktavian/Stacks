@@ -1249,7 +1249,7 @@ private theorem exists_kaehler_basis_powerSeries
   let D := KaehlerDifferential.D R (PowerSeries K)
   let v := D X
   let l := LinearMap.toSpanSingleton (PowerSeries K) _ v
-  let d := (PowerSeries.derivative K).restrictScalars R
+  let d := (PowerSeries.derivative).restrictScalars R
   have hd : d.liftKaehlerDifferential v = 1 := by simp [v, D, d]
   have hinj : Function.Injective l := by
     intro a b h

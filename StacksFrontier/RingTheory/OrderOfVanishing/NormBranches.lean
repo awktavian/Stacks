@@ -599,7 +599,7 @@ theorem ringKrullDim_localization_eq_one (hO : ringKrullDim O = 1)
   have : Algebra.IsIntegral O D := Algebra.IsIntegral.of_finite _ _
   have hcomap : m.asIdeal.comap (algebraMap O D) = maximalIdeal O :=
     IsLocalRing.eq_maximalIdeal
-      (Ideal.isMaximal_comap_of_isIntegral_of_isMaximal (R := O) m.asIdeal)
+      (Ideal.isMaximal_under_of_isIntegral_of_isMaximal (R := O) m.asIdeal)
   rw [IsLocalization.AtPrime.ringKrullDim_eq_height m.asIdeal]
   have hle : (m.asIdeal.height : WithBot ℕ∞) ≤ 1 :=
     le_trans Ideal.height_le_ringKrullDim_of_isPrime

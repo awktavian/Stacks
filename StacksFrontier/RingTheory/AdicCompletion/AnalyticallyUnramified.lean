@@ -13,6 +13,7 @@ public import Mathlib.Topology.Connected.Separation
 public import StacksFrontier.RingTheory.Flat.NonZeroDivisors
 public import StacksFrontier.RingTheory.MvPowerSeries.Noetherian
 import StacksCore.Tactic.EgaSgaAttribute
+public import Mathlib.RingTheory.Flat.Localization
 
 /-!
 # Analytically unramified primes with discrete valuation localization
