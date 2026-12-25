@@ -5,6 +5,7 @@ public import Mathlib.Algebra.Category.CommAlgCat.Monoidal
 public import Mathlib.AlgebraicTopology.CechNerve
 public import Mathlib.RingTheory.Localization.Away.Basic
 public import Mathlib.RingTheory.Localization.BaseChange
+public import Mathlib.RingTheory.Flat.Localization
 public import Mathlib.RingTheory.RingHom.FaithfullyFlat
 public import Mathlib.RingTheory.TensorProduct.Pi
 public import StacksFrontier.AlgebraicGeometry.Cohomology.Cech.StandardCoverVanishing
@@ -116,7 +117,7 @@ theorem tensorPowι_comp_tensorPowDesc (R : Type u) [CommRing R] (A B : CommAlgC
     refine Fin.cases (inr_comp_tensorPowDesc R A B n g) (fun j => ?_) i
     let L : Quiver.Hom ((CommAlgCat.binaryCofan (tensorPowObj R A n) A).pt) B :=
       tensorPowDesc R A B (n + 1) g
-    show (tensorPowι R A n j ≫ (CommAlgCat.binaryCofan (tensorPowObj R A n) A).inl) ≫ L = _
+    change (tensorPowι R A n j ≫ (CommAlgCat.binaryCofan (tensorPowObj R A n) A).inl) ≫ L = _
     rw [Category.assoc, show (CommAlgCat.binaryCofan (tensorPowObj R A n) A).inl ≫ L =
       tensorPowDesc R A B n (fun k => g k.succ) from inl_comp_tensorPowDesc R A B n g]
     exact ih _ j
