@@ -85,6 +85,14 @@ namespace AlgebraicGeometry.Space
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   (A : SimplicialObject.Augmented (AlgebraicSpaces B S hS))
 
+set_option synthInstance.maxHeartbeats 400000 in
+-- `HasLimitsOfShape` for presheaves on the big fppf site is a deep instance search
+/-- Small discrete limits of presheaves on the big fppf site (instance search times out without
+this shortcut). -/
+local instance (priority := high) hasLimitsOfShape_discrete_presheaf_FppfHypercoveringDerivedUnit
+    (J : Type) : HasLimitsOfShape (Discrete J) ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
+  inferInstance
+
 /-! ### The augmentation of the fppf total site -/
 
 /-- The inverse image `a_fppf⁻¹ : Ab((Spaces/X)_fppf) ⥤ Ab((Spaces/U)_{fppf,total})` of the

@@ -47,6 +47,13 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
+/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
+shortcut). -/
+local instance (priority := high) hasPullback_presheaf_closedImmersionBaseChangeIdentification
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 /-- **A morphism factors through a closed immersion as soon as it kills the kernel ideal sheaf of
 the immersion.** -/
 theorem exists_comp_eq_of_kernelIdealSheaf_le {T Z X : AlgebraicSpaces B S hS} (i : Z ⟶ X)
@@ -227,7 +234,7 @@ theorem exists_iso_fiberProduct_of_modulePullback_iso {X Y Zs Zn : AlgebraicSpac
     refine (RingHom.mem_ker (f := ((structureSharp B S hS p).hom.app U).hom)).2
       ((congrArg (fun k => k.val.app U
       (show (SheafOfModules.unit (structureRingSheaf B S hS Y)).val.obj U from x)) hpz).trans ?_)
-    show (e.inv ≫ ((modulePullbackAdjunction B S hS ι).homEquiv _ _).symm w').val.app U
+    change (e.inv ≫ ((modulePullbackAdjunction B S hS ι).homEquiv _ _).symm w').val.app U
       ((pushforwardStructureProjection B S hS z).val.app U x) = 0
     rw [h0, map_zero]
   obtain ⟨g', hg'⟩ := exists_comp_eq_of_kernelIdealSheaf_le B S hS z hz p hleb

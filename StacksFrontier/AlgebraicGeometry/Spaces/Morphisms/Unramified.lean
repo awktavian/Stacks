@@ -143,6 +143,17 @@ namespace Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
 
+/-- Pullbacks of presheaves on `BigFppfOver B S hS`, given directly: instance search for them
+times out under Lean v4.35.0. -/
+local instance (priority := high) hasPullbacks_presheaf_Unramified :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
+  Limits.functorCategoryHasLimitsOfShape
+
+local instance (priority := high) hasPullback_presheaf_Unramified
+    {X' Y' Z' : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X' ⟶ Z') (g : Y' ⟶ Z') :
+    HasLimit (cospan f g) :=
+  (hasPullbacks_presheaf_Unramified B S hS).has_limit _
+
 /-! ### Composition, base change and cancellation -/
 
 /-- **Stacks 03ZI.** The composite of two unramified morphisms of algebraic spaces over `S`
@@ -523,7 +534,7 @@ theorem isUnramified_of_isOpenImmersion_pullbackDiagonal (hX : IsAlgebraicSpace 
       (by
         intro A C g hg
         have : _root_.AlgebraicGeometry.IsOpenImmersion (T.map g) := hg
-        show _root_.AlgebraicGeometry.Etale (T.map g)
+        change _root_.AlgebraicGeometry.Etale (T.map g)
         infer_instance) _ hdiag
   have hbEtale := presheaf_etale_diagonalChartMap B S hS hY f p q α h hpEtale hqEtale
   have hMapSpace : IsEtale B S hS (yoneda.map (pullback.diagonal α)) :=

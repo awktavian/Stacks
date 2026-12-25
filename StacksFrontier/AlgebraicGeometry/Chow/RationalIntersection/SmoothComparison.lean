@@ -221,8 +221,7 @@ theorem canonicalRationalIntersectionProduct_rationalChowCap {W : Scheme.{u}}
           (rationalFundamentalClass (fieldChowSituation k) sW)) y =
       rationalChowCap (fieldChowSituation k) (fieldGysinSystem k) sW p c y := by
   rw [rationalFundamentalClass_eq_of_relativeDimension k sW hN]
-  induction c using TensorProduct.induction_on with
-  | zero => simp only [map_zero, LinearMap.zero_apply]
+  induction c using TensorProduct.inductionOn with
   | add c c' hc hc' => simp only [map_add, LinearMap.add_apply, hc, hc']
   | tmul r c =>
     rw [rationalChowCap_of_tmul, mul_one, chowCohomologyCap_fundamentalChowClass]
@@ -300,7 +299,7 @@ theorem sum_properChowPushforward_chowGroupRestrict_dimPart [CompactSpace X] (m 
     ⟨fun i j hij ↦ by
       simpa only [Scheme.Opens.opensRange_ι] using
         (isClopenDecomposition_dimPart sX).disjoint i.down j.down
-          fun h ↦ hij (ULift.ext _ _ h), by
+          fun h ↦ hij (ULift.ext h), by
       simp only [Scheme.Opens.opensRange_ι]
       exact (ULift.down_surjective.iSup_comp (dimPart sX)).trans
         (isClopenDecomposition_dimPart sX).iSup_eq_top⟩ m _ fun i ↦ ?_

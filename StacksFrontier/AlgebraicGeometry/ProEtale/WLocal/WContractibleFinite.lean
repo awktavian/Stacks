@@ -107,8 +107,8 @@ private lemma closedPoints_eq_comap_preimage
   rw [Set.mem_preimage, mem_closedPoints_iff,
     PrimeSpectrum.isClosed_singleton_iff_isMaximal, mem_closedPoints_iff,
     PrimeSpectrum.isClosed_singleton_iff_isMaximal]
-  exact ⟨fun _ => Ideal.isMaximal_comap_of_isIntegral_of_isMaximal y.asIdeal,
-    Ideal.isMaximal_of_isIntegral_of_isMaximal_comap y.asIdeal⟩
+  exact ⟨fun _ => Ideal.isMaximal_under_of_isIntegral_of_isMaximal (R := A) y.asIdeal,
+    Ideal.isMaximal_of_isIntegral_of_isMaximal_under (R := A) y.asIdeal⟩
 
 /-- In a w-local spectrum the ideal of the closed points cuts out exactly the closed points. -/
 private lemma zeroLocus_vanishingIdeal_closedPoints (A : Type u) [CommRing A]
@@ -172,9 +172,9 @@ private theorem extremallyDisconnected_closedPoints_primeSpectrum
   have : Algebra.IsIntegral A B := Algebra.IsIntegral.of_finite A B
   have hzero : PrimeSpectrum.zeroLocus (J : Set B) = closedPoints (PrimeSpectrum B) := by
     ext y
-    show I.map (algebraMap A B) ≤ y.asIdeal ↔ y ∈ closedPoints (PrimeSpectrum B)
+    change I.map (algebraMap A B) ≤ y.asIdeal ↔ y ∈ closedPoints (PrimeSpectrum B)
     rw [Ideal.map_le_iff_le_comap]
-    show I ≤ (PrimeSpectrum.comap (algebraMap A B) y).asIdeal ↔
+    change I ≤ (PrimeSpectrum.comap (algebraMap A B) y).asIdeal ↔
       y ∈ closedPoints (PrimeSpectrum B)
     rw [closedPoints_eq_comap_preimage (A := A), Set.mem_preimage, ← hAzero,
       PrimeSpectrum.mem_zeroLocus]
@@ -202,7 +202,7 @@ private lemma existsUnique_specializes_closedPoint_pi
     PrimeSpectrum.comap evali (IsLocalRing.closedPoint (R i))
   have hciClosed : IsClosed {ci} := by
     rw [PrimeSpectrum.isClosed_singleton_iff_isMaximal]
-    show (Ideal.comap evali (IsLocalRing.maximalIdeal (R i))).IsMaximal
+    change (Ideal.comap evali (IsLocalRing.maximalIdeal (R i))).IsMaximal
     exact Ideal.comap_isMaximal_of_surjective evali (Function.surjective_eval i)
   have hxIdeal : x.asIdeal = p.asIdeal.comap evali :=
     (congrArg PrimeSpectrum.asIdeal hxp).symm
@@ -235,7 +235,7 @@ private lemma existsUnique_specializes_closedPoint_pi
   subst j
   refine Subtype.ext (PrimeSpectrum.ext ?_)
   rw [hdIdeal]
-  show q.asIdeal.comap evali = (IsLocalRing.closedPoint (R i)).asIdeal.comap evali
+  change q.asIdeal.comap evali = (IsLocalRing.closedPoint (R i)).asIdeal.comap evali
   rw [hq]
   simp [IsLocalRing.closedPoint]
 
@@ -287,7 +287,7 @@ private lemma wLocalSpace_primeSpectrum_of_finite
     have hfmax (y : PrimeSpectrum B) [y.asIdeal.IsMaximal] :
         IsClosed ({f y} : Set (PrimeSpectrum A)) := by
       rw [PrimeSpectrum.isClosed_singleton_iff_isMaximal]
-      exact Ideal.isMaximal_comap_of_isIntegral_of_isMaximal y.asIdeal
+      exact Ideal.isMaximal_under_of_isIntegral_of_isMaximal (R := A) y.asIdeal
     have hcd : f c = f d := WLocalSpace.eq_of_specializes (hfmax c) (hfmax d)
       (hxc.map (PrimeSpectrum.continuous_comap _)) (hxd.map (PrimeSpectrum.continuous_comap _))
     set m : Ideal A := (f c).asIdeal
@@ -334,7 +334,7 @@ private lemma strictlyHenselianLocalRing_localization_of_finite
     StrictlyHenselianLocalRing (Localization.AtPrime q) := by
   have : Algebra.IsIntegral A B := Algebra.IsIntegral.of_finite A B
   set m : Ideal A := q.comap (algebraMap A B)
-  have : m.IsMaximal := Ideal.isMaximal_comap_of_isIntegral_of_isMaximal q
+  have : m.IsMaximal := Ideal.isMaximal_under_of_isIntegral_of_isMaximal (R := A) q
   have : q.LiesOver m := ⟨rfl⟩
   let R := Localization.AtPrime m
   let M := Algebra.algebraMapSubmonoid B m.primeCompl
@@ -419,7 +419,7 @@ public theorem isWContractible_of_ringEquiv {A : Type u} {A' : Type v} [CommRing
   have hweakAT : Algebra.WeaklyEtale A T := Algebra.WeaklyEtale.trans A A' T
   obtain ⟨σ⟩ := hA T ⟨hweakAT.flat, hweakAT.flat_lmul'⟩ (Module.FaithfullyFlat.trans A A' T)
   refine ⟨{ toRingHom := f.comp σ.toRingHom, commutes' := fun a => ?_ }⟩
-  show f (σ (algebraMap A' T a)) = a
+  change f (σ (algebraMap A' T a)) = a
   have hmap : algebraMap A' T a = algebraMap A T (e a) := by
     rw [IsScalarTower.algebraMap_apply A A' T (e a)]
     exact congrArg (algebraMap A' T) (e.symm_apply_apply a).symm

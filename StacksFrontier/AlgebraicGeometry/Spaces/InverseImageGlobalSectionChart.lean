@@ -37,6 +37,27 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
 
+set_option synthInstance.maxHeartbeats 400000 in
+-- instance search for these limits on the small étale presheaf category is deep
+/-- Discrete limits of presheaves of sets on the small étale site (instance search times out
+without this shortcut). -/
+local instance (priority := high) hasLimitsOfShape_discrete_InverseImageGlobalSectionChart
+    (Z : AlgebraicSpaces B S hS) (J : Type u) :
+    HasLimitsOfShape (Discrete J) ((smallEtaleRingedTopos B S hS Z).Cᵒᵖ ⥤ Type u) :=
+  inferInstance
+
+set_option synthInstance.maxHeartbeats 400000 in
+-- instance search for the terminal object of the small étale topos is deep
+/-- The terminal sheaf of sets on the small étale site (instance search times out without this
+shortcut). -/
+local instance (priority := high) hasTerminal_topos_InverseImageGlobalSectionChart
+    (Z : AlgebraicSpaces B S hS) : HasTerminal (smallEtaleRingedTopos B S hS Z).Topos :=
+  haveI : HasLimitsOfShape (Discrete PEmpty.{1})
+      ((SmallEtale B S hS Z.1)ᵒᵖ ⥤ Type u) :=
+    functorCategoryHasLimitsOfShape
+  hasLimitsOfShape_of_hasLimitsOfShape_createsLimitsOfShape
+    (sheafToPresheaf (SmallEtale.topology B S hS Z.1) (Type u))
+
 /-- **The inverse image of a global function, on a chart.** For `ψ : f⁻¹𝒪_Y ⟶ 𝒜` and a global
 section `σ` of `𝒪_Y`, the value of `ψ(f⁻¹σ)` over the chart `j` of `X` above `X ×_Y V` is the
 chart component of `ψ` at the value of `σ` over `V`. -/

@@ -68,7 +68,7 @@ theorem isLocallySurjective_of_relative_surjective_etale
   let ξ : (uliftYoneda.{u + 1}).obj T ⟶ G := uliftYonedaEquiv.symm y
   let q := hs.rep.snd ξ
   have hcover : Sieve.generate (Presieve.singleton q) ∈ BigFppfOver.topology B S hS T := by
-    show Sieve.generate (Presieve.singleton q) ∈ B.topology.over (B.obj hS) T
+    change Sieve.generate (Presieve.singleton q) ∈ B.topology.over (B.obj hS) T
     rw [B.topology.mem_over_iff, Sieve.overEquiv_generate,
       ← Sieve.arrows_generate_map_eq_functorPushforward, Sieve.generate_sieve,
       Presieve.map_singleton]
@@ -88,7 +88,7 @@ representable by algebraic spaces, an object of the site being an algebraic spac
 theorem isRepresentableByAlgebraicSpacesULift_of_relativelyRepresentable
     {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type (u + 1)} {a : F ⟶ G}
     (ha : (uliftYoneda.{u + 1}).relativelyRepresentable a) :
-    Space.IsRepresentableByAlgebraicSpacesULift.{u + 1} B S hS a := fun T ξ ↦
+    Space.IsRepresentableByAlgebraicSpacesULift.{u + 1} B S hS a := fun _ ξ ↦
   Space.isAlgebraicSpaceULift_of_iso B S hS (ha.isPullback ξ).flip.isoPullback
     (Space.isAlgebraicSpaceULift_uliftYoneda.{u + 1} B S hS (ha.pullback ξ))
 
@@ -249,7 +249,7 @@ theorem isRepresentableByAlgebraicSpacesULift_of_comp_of_locallySurjective
     exists_schemeChart_pullback_of_locallySurjective B S hS f p hp hsurj hpf T ξ
   exact Space.isAlgebraicSpaceULift_of_relative_surjective_etale B S hS
     (Presheaf.isSheaf_pullback _ ξ f.hom
-      (Space.isAlgebraicSpaceULift_uliftYoneda.{u + 1} B S hS T).isSheaf X.cond Y.cond)
+      (Space.isAlgebraicSpaceULift_uliftYoneda.{u + 1} B S hS T).isSheaf X.property Y.property)
     (Space.isAlgebraicSpaceULift_uliftYoneda.{u + 1} B S hS Z) _ hcs hce
 
 /-- **Stacks 0AN4, condition (2) implies condition (1).** In a square as in condition (2) the

@@ -80,7 +80,7 @@ private lemma shortComplexHomology_preservesColimitsOfShape
   have key : ι.app T.homology = (T.mapHomologyIso ((evaluation J A).obj j)).inv ≫
       ShortComplex.homologyMap (T.mapNatTrans ι) ≫ (T.mapHomologyIso colim).hom :=
     NatTrans.app_homology ι T
-  show ((T.mapHomologyIso ((evaluation J A).obj j)).hom ≫ ι.app T.homology) ≫
+  change ((T.mapHomologyIso ((evaluation J A).obj j)).hom ≫ ι.app T.homology) ≫
       (T.mapHomologyIso (colim : (J ⥤ A) ⥤ A)).inv =
     ShortComplex.homologyMap (T.mapNatTrans ι)
   rw [key]
@@ -143,7 +143,10 @@ instance hasCoproducts_quasicoherentDerivedCategory (X : Scheme.{u}) :
         (isColimitOfPreserves (DerivedCategory.homologyFunctor A n) c.isColimit)
         (fun j ↦ c.prop_diag_obj j n)⟩
   change HasCoproducts.{u} Q.FullSubcategory
-  infer_instance
+  intro I
+  have : HasColimitsOfShape (Discrete I) (DerivedCategory A) :=
+    Stacks.Injectives.hasCoproducts_derivedCategory A I
+  exact hasColimitsOfShape_of_closedUnderColimits (Discrete I) Q
 
 end AlgebraicGeometry
 

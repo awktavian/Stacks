@@ -201,7 +201,7 @@ public theorem map_apply_of_eq_smul_id (g : LinearMap.GeneralLinearGroup k V) (c
     Submodule.smul_mem (p.asHomogeneousIdeal.toIdeal.restrictScalars k) d hy
   apply ProjectiveSpectrum.ext
   ext x
-  show SymPow.gradedSymAlgMap (g : V →ₗ[k] V) x ∈ p.asHomogeneousIdeal.toIdeal ↔
+  change SymPow.gradedSymAlgMap (g : V →ₗ[k] V) x ∈ p.asHomogeneousIdeal.toIdeal ↔
     x ∈ p.asHomogeneousIdeal.toIdeal
   rw [p.asHomogeneousIdeal.isHomogeneous.mem_iff, p.asHomogeneousIdeal.isHomogeneous.mem_iff]
   refine forall_congr' fun n => ?_
@@ -224,7 +224,7 @@ public theorem localRingHom_val_eq_self {g : LinearMap.GeneralLinearGroup k V} {
   rw [HomogeneousLocalization.val_mk, Localization.localRingHom_mk]
   apply Localization.mk_eq_mk_iff.mpr
   apply Localization.r_of_eq
-  show (b : SymmetricAlgebra k V) * SymPow.gradedSymAlgMap (g : V →ₗ[k] V) a =
+  change (b : SymmetricAlgebra k V) * SymPow.gradedSymAlgMap (g : V →ₗ[k] V) a =
     SymPow.gradedSymAlgMap (g : V →ₗ[k] V) b * a
   rw [gradedSymAlgMap_apply_of_eq_smul_id k V hg a.property,
     gradedSymAlgMap_apply_of_eq_smul_id k V hg b.property]
@@ -247,7 +247,7 @@ public theorem map_eq_id_of_eq_smul_id (g : LinearMap.GeneralLinearGroup k V) (c
   funext p
   apply HomogeneousLocalization.val_injective
   have : p.val.asHomogeneousIdeal.toIdeal.IsPrime := p.val.isPrime
-  show (HomogeneousLocalization.localRingHom (SymPow.gradedSymAlgMap (g : V →ₗ[k] V)) _ _ rfl
+  change (HomogeneousLocalization.localRingHom (SymPow.gradedSymAlgMap (g : V →ₗ[k] V)) _ _ rfl
     (s.val ⟨map k V g p.val, _⟩)).val = (s.val p).val
   refine (HomogeneousLocalization.val_localRingHom _).trans ?_
   have hlocal (q : U) (hqp : q = p)
@@ -267,12 +267,14 @@ inverse accounts for the contravariance of `Proj`. -/
 public noncomputable def generalLinearToAut :
     LinearMap.GeneralLinearGroup k V →* Aut (projectiveSpaceOfModule k V) where
   toFun g :=
-    { hom := map k V g⁻¹
-      inv := map k V g
-      hom_inv_id := by rw [← map_mul, inv_mul_cancel, map_one]
-      inv_hom_id := by rw [← map_mul, mul_inv_cancel, map_one] }
-  map_one' := Iso.ext (map_one k V)
+    .of
+      { hom := map k V g⁻¹
+        inv := map k V g
+        hom_inv_id := by rw [← map_mul, inv_mul_cancel, map_one]
+        inv_hom_id := by rw [← map_mul, mul_inv_cancel, map_one] }
+  map_one' := Aut.ext (Iso.ext (map_one k V))
   map_mul' g h := by
+    apply Aut.ext
     apply Iso.ext
     change map k V (g * h)⁻¹ = map k V h⁻¹ ≫ map k V g⁻¹
     rw [mul_inv_rev, map_mul]
@@ -290,7 +292,7 @@ public noncomputable def toAut :
 public noncomputable instance : MulAction (ProjGenLinGroup k V) (projectiveSpaceOfModule k V) :=
   let toEnd : Aut (projectiveSpaceOfModule k V) →*
       Function.End (projectiveSpaceOfModule k V) :=
-    { toFun e p := e.hom p
+    { toFun e p := e.asIso.hom p
       map_one' := rfl
       map_mul' _ _ := rfl }
   MulAction.ofEndHom (toEnd.comp (toAut k V))
@@ -301,8 +303,8 @@ public abbrev ClosedPoints := {p : projectiveSpaceOfModule k V // IsClosed ({p} 
 
 public noncomputable instance : MulAction (ProjGenLinGroup k V) (ClosedPoints k V) :=
   let toEnd : Aut (projectiveSpaceOfModule k V) →* Function.End (ClosedPoints k V) :=
-    { toFun e p := ⟨e.hom p.val, by
-        have h := (Scheme.homeoOfIso e).isClosedMap _ p.property
+    { toFun e p := ⟨e.asIso.hom p.val, by
+        have h := (Scheme.homeoOfIso e.asIso).isClosedMap _ p.property
         rw [Set.image_singleton] at h
         exact h⟩
       map_one' := funext fun _ => Subtype.ext rfl

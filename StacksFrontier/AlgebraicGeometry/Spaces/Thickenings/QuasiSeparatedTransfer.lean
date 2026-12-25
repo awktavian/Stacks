@@ -82,6 +82,19 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
+set_option synthInstance.maxHeartbeats 400000 in
+-- `HasPullbacks` of presheaves on the big fppf site is a deep instance search
+/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out
+without this shortcut). -/
+local instance hasPullbacks_presheaf_QuasiSeparatedTransfer :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
+/-- Shortcut for pullbacks of presheaves on the big fppf site over `S`. -/
+local instance (priority := high) hasPullback_presheaf_QuasiSeparatedTransfer
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 section Square
 
 variable {X X' Y Y' : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}

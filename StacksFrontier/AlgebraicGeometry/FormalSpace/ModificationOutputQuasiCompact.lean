@@ -108,7 +108,7 @@ theorem exists_iso_pullback_completionSheafMap
     (sheafToPresheaf J (Type (u + 1)))
   have hcomm : (Space.sheafifiedULiftMap B S hS f).hom ≫ eX.inv = eX'.inv ≫ H.map f := by
     have hn' : H.map f ≫ eX.hom = eX'.hom ≫ (Space.sheafifiedULiftMap B S hS f).hom := by
-      show (Functor.whiskerRight f uliftFunctor.{u + 1}) ≫
+      change (Functor.whiskerRight f uliftFunctor.{u + 1}) ≫
           J.toSheafify (X ⋙ uliftFunctor.{u + 1}) =
         J.toSheafify (X' ⋙ uliftFunctor.{u + 1}) ≫
           J.sheafifyMap (Functor.whiskerRight f uliftFunctor.{u + 1})
@@ -130,14 +130,14 @@ theorem exists_iso_pullback_completionSheafMap
   have hξ : ξ ≫ (Space.completionSheafInclusion B S hS X T).hom ≫ eX.inv = H.map v := by
     have h1 : ξ ≫ (Space.completionSheafInclusion B S hS X T).hom =
         ξ₀ ≫ (Space.completionSubfunctor B S hS X T).ι ≫ eX.hom := by
-      show (ξ₀ ≫ J.toSheafify _) ≫ J.sheafifyMap (Space.completionSubfunctor B S hS X T).ι =
+      change (ξ₀ ≫ J.toSheafify _) ≫ J.sheafifyMap (Space.completionSubfunctor B S hS X T).ι =
         ξ₀ ≫ (Space.completionSubfunctor B S hS X T).ι ≫ J.toSheafify _
       rw [Category.assoc, J.toSheafify_naturality]
     rw [← Category.assoc, h1, Category.assoc, Category.assoc, eX.hom_inv_id]
-    show ξ₀ ≫ (Space.completionSubfunctor B S hS X T).ι = H.map v
+    change ξ₀ ≫ (Space.completionSubfunctor B S hS X T).ι = H.map v
     rw [show ξ₀ = uliftYonedaEquiv.symm x from rfl, uliftYonedaEquiv_symm_comp]
     apply uliftYonedaEquiv.symm_apply_eq.mpr
-    show ULift.up (yonedaEquiv v) = _
+    change ULift.up (yonedaEquiv v) = _
     simp [uliftYonedaEquiv, yonedaEquiv, H]
     rfl
   have hbig := ((IsPullback.of_hasPullback ξ
@@ -340,10 +340,10 @@ theorem isQuasiCompact_ι_openSubspaceOfPoints_of_hasEtaleLocalProperty
       ((MorphismProperty.relative_isStableUnderBaseChange _).of_isPullback
         (IsPullback.of_hasPullback (φ i) (openSubspaceOfPoints B S hS X W).ι).flip hO.2)
   have hVaff : IsAffine ((BigFppfOver.toScheme B S hS).obj V) := by
-    show IsAffine (Spec (A i)); infer_instance
+    change IsAffine (Spec (A i)); infer_instance
   have : IsNoetherianRing (A i) := hAN i
   have hSN : TopologicalSpace.NoetherianSpace ((BigFppfOver.toScheme B S hS).obj V) := by
-    show TopologicalSpace.NoetherianSpace (Spec (A i)); infer_instance
+    change TopologicalSpace.NoetherianSpace (Spec (A i)); infer_instance
   have hVN : TopologicalSpace.NoetherianSpace (points B S hS (yoneda.obj V)) :=
     (schemePointsHomeomorph B S hS V).isEmbedding.isInducing.noetherianSpace
   have hPN : TopologicalSpace.NoetherianSpace (points B S hS
@@ -362,6 +362,18 @@ namespace AlgebraicGeometry.FormalSpace
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 attribute [local instance] Space.pointTopology
+
+set_option synthInstance.maxHeartbeats 400000 in
+-- synthesizing `HasPullbacks` for presheaves on the big fppf site exceeds the default limit
+/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out
+without this shortcut). -/
+local instance hasPullbacks_presheaf_ModificationOutputQuasiCompact :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
+local instance (priority := high) hasPullback_presheaf_ModificationOutputQuasiCompact
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
 
 /-- A morphism from a scheme of the site whose points all lie in `T` is a point with image in
 `T`. -/
@@ -465,7 +477,8 @@ theorem isQuasiSeparated_of_isSeparated_pullback_snd
     have : IsSplitEpi (pullback.snd (pullback.diagonal f) O.ι) :=
       ⟨⟨pullback.lift (O.ι ≫ pullback.fst f f) (𝟙 _) (by rw [Category.id_comp, ← hfac]),
         pullback.lift_snd _ _ _⟩⟩
-    exact isIso_of_mono_of_isSplitEpi _
+    exact @isIso_of_mono_of_isSplitEpi _ _ _ _ _
+      (@pullback.snd_of_mono _ _ _ _ _ _ _ _ (IsSplitMono.mono _)) this
   refine Space.isQuasiCompact_of_openPart_of_closedPart hX' hP (pullback.diagonal f) TP hTP
     hO.1 O.ι (Space.isQuasiCompact_ι_openSubspaceOfPoints_of_hasEtaleLocalProperty hP hPN TPᶜ
       hTP.isOpen_compl) (fun y hy ↦ ?_) _ _ (IsPullback.of_hasPullback _ _)
@@ -593,7 +606,7 @@ theorem isFormalModification_of_isProper_of_iso
     (isProper_completionSheafMap B S hS hX' hX _ T hf) (hP ▸ P.property.2.2)
     (isRigSurjective_completionSheafMap hX' hX _ T hT hf
       (Space.pointsMap_surjective_of_isIso B S hS _))
-    (isRigSurjective_diagonal_completionSheafMap hX' hX _ T hT hf.1 inferInstance)
+    (isRigSurjective_diagonal_completionSheafMap hX' hX _ T hT hf.1 (IsIso.mono_of_iso _))
 
 /-- The completion `f_{/T} : X'_{/T'} ⟶ X_{/T}` of a proper morphism `f : X' ⟶ X` of algebraic
 spaces over a locally Noetherian `X`, which is an isomorphism over the complement of a closed
@@ -619,7 +632,7 @@ theorem isFormalModification_completionSheafMap_of_isRigEtale
       isRigSurjective := isRigSurjective_completionSheafMap hX' hX f T hT hf
         (Space.pointsMap_surjective_of_isIso B S hS _)
       isRigSurjective_diagonal :=
-        isRigSurjective_diagonal_completionSheafMap hX' hX f T hT hf.1 inferInstance }
+        isRigSurjective_diagonal_completionSheafMap hX' hX f T hT hf.1 (IsIso.mono_of_iso _) }
 
 /-! ### Valuative squares lying over the complement of `T` or over `T` -/
 
@@ -631,6 +644,7 @@ theorem eq_of_comp_eq_of_isIso_pullback_snd {X' X : (BigFppfOver B S hS)ᵒᵖ �
     (ha : a ≫ f = k ≫ O.ι) (hb : b ≫ f = k ≫ O.ι) : a = b := by
   have hl : ∀ (c : Z ⟶ X') (hc : c ≫ f = k ≫ O.ι),
       pullback.lift c k hc = k ≫ inv (pullback.snd f O.ι) := fun c hc ↦ by
+    have : Mono (pullback.snd f O.ι) := IsIso.mono_of_iso _
     rw [← cancel_mono (pullback.snd f O.ι), pullback.lift_snd, Category.assoc,
       IsIso.inv_hom_id, Category.comp_id]
   rw [← pullback.lift_fst a k ha, ← pullback.lift_fst b k hb, hl a ha, hl b hb]
@@ -704,7 +718,7 @@ theorem unique_lift_of_range_subset {X' X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type 
     simp only [Category.assoc] at this
     exact this.trans (pullback.lift_fst _ _ _)
   · rw [Category.assoc, pullback.condition, ← Category.assoc]
-    show (l'.map ≫ pullback.snd f q.special) ≫ q.special = q.special
+    change (l'.map ≫ pullback.snd f q.special) ≫ q.special = q.special
     rw [l'.special_comm, Category.id_comp]
   · have h := congrArg (fun l : q'.Lift ↦ l.map ≫ pullback.fst f q.special)
       (huniq.elim (toLift l₁) (toLift l₂))

@@ -86,7 +86,7 @@ noncomputable def toPiSingle (M : ι → C) [HasProduct M] (i : ι) : M i ⟶ �
 @[reassoc (attr := simp)]
 lemma toPiSingle_comp_π (M : ι → C) [HasProduct M] (i j : ι) :
     toPiSingle M i ≫ Pi.π M j = if h : i = j then eqToHom (congrArg M h) else 0 :=
-  Pi.lift_π _ _
+  Pi.lift_comp_π _ _
 
 /-- The canonical morphism from the coproduct of a family to its product. -/
 noncomputable def sigmaPiComparison (M : ι → C) [HasProduct M] [HasCoproduct M] :
@@ -98,7 +98,7 @@ noncomputable def sigmaPiComparison (M : ι → C) [HasProduct M] [HasCoproduct 
 @[reassoc (attr := simp)]
 lemma ι_comp_sigmaPiComparison (M : ι → C) [HasProduct M] [HasCoproduct M] (i : ι) :
     Sigma.ι M i ≫ sigmaPiComparison M = toPiSingle M i :=
-  Sigma.ι_desc _ _
+  Sigma.ι_comp_desc _ _
 
 /-- The entry of the comparison morphism from the `i`-th summand of the coproduct to the `j`-th
 factor of the product is the identity when `i = j` and zero otherwise. -/

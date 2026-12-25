@@ -71,12 +71,12 @@ public theorem isRationalPoint_of_isClosed (k : Type u) [Field k] [IsAlgClosed k
     AlgebraicGeometry.HasRingHomProperty.Spec_iff (P := @LocallyOfFiniteType)] at hcomp
   let : Algebra k (X.residueField x) := φ.hom.toAlgebra
   let : Algebra.FiniteType k (X.residueField x) := by
-    show RingHom.FiniteType (algebraMap k (X.residueField x))
+    change RingHom.FiniteType (algebraMap k (X.residueField x))
     rw [RingHom.algebraMap_toAlgebra]
     exact hcomp
   let : Module.Finite k (X.residueField x) := finite_of_finite_type_of_isJacobsonRing _ _
   let : Algebra.IsIntegral k (X.residueField x) := Algebra.IsIntegral.of_finite _ _
-  show IsIso φ
+  change IsIso φ
   rw [ConcreteCategory.isIso_iff_bijective]
   exact IsAlgClosed.algebraMap_bijective_of_isIntegral (k := k) (K := X.residueField x)
 
@@ -331,7 +331,8 @@ public theorem topologicalKrullDimAt_fiber_offDiagIncidenceVarietyToBase_le_one 
       (offDiagIncidenceVarietyToBase k V Y Z hY hZ)
       (offDiagIncidenceVarietyToSpec k V Y Z hY hZ) (offDiagBaseToSpec k V Y Z hY hZ) rfl t ht
   have hq : IsClosed ({(offDiagBaseToProdTwo k V Y Z hY hZ).base
-      ((offDiagIncidenceVarietyToBase k V Y Z hY hZ).base t)} : Set (prodTwo k V)) :=
+                        ((offDiagIncidenceVarietyToBase k V Y Z hY hZ).base t)} :
+      Set (prodTwo k V)) :=
     isClosed_singleton_image_of_locallyOfFiniteType k (offDiagBaseToProdTwo k V Y Z hY hZ)
       (offDiagBaseToSpec k V Y Z hY hZ) (prodTwoToSpec k V) rfl _ hb
   have hcl₁ := isClosed_singleton_image_of_locallyOfFiniteType k (prodTwoFst k V)

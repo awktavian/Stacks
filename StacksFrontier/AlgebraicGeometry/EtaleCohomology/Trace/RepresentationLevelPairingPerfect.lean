@@ -82,10 +82,10 @@ def levelDotPairing :
   LinearMap.mk₂ (ZMod (ℓ ^ k))
     (fun (a b : ULift.{u + 1} (Fin r → ZMod (ℓ ^ k))) ↦
       (ULift.up (a.down ⬝ᵥ b.down) : ULift.{u + 1} (ZMod (ℓ ^ k))))
-    (fun a₁ a₂ b ↦ ULift.ext _ _ (add_dotProduct a₁.down a₂.down b.down))
-    (fun c a b ↦ ULift.ext _ _ (smul_dotProduct c a.down b.down))
-    (fun a b₁ b₂ ↦ ULift.ext _ _ (dotProduct_add a.down b₁.down b₂.down))
-    (fun c a b ↦ ULift.ext _ _ (dotProduct_smul c a.down b.down))
+    (fun a₁ a₂ b ↦ ULift.ext (add_dotProduct a₁.down a₂.down b.down))
+    (fun c a b ↦ ULift.ext (smul_dotProduct c a.down b.down))
+    (fun a b₁ b₂ ↦ ULift.ext (dotProduct_add a.down b₁.down b₂.down))
+    (fun c a b ↦ ULift.ext (dotProduct_smul c a.down b.down))
 
 omit [NeZero (ℓ ^ k)] in
 /-- The value of `levelDotPairing` at `a` and `b` is the dot product of the underlying vectors. -/
@@ -99,18 +99,19 @@ omit [NeZero (ℓ ^ k)] in
 /-- The dot product of the level modules is `π₁`-equivariant. -/
 theorem levelDotPairing_equivariant (g : EtaleFundamentalGroup X x) (a b) :
     levelDotPairing ρ₀ hρ₀ k
-        (((levelModule.{u + 1, u + 1} ρ₀ hρ₀ k).obj.obj.obj.ρ g).hom a)
+        (((levelModule.{u + 1, u + 1} ρ₀ hρ₀ k).obj.obj.obj.ρ g).asHom.hom a)
         (((levelModule.{u + 1, u + 1} (contragredient ρ₀) (continuous_contragredient hρ₀)
-          k).obj.obj.obj.ρ g).hom b) =
-      ((trivialContinuousModule (G := EtaleFundamentalGroup X x) (ℓ ^ k)).obj.obj.obj.ρ g).hom
+          k).obj.obj.obj.ρ g).asHom.hom b) =
+      ((trivialContinuousModule (G := EtaleFundamentalGroup X x) (ℓ ^ k)).obj.obj.obj.ρ
+        g).asHom.hom
         (levelDotPairing ρ₀ hρ₀ k a b) :=
-  ULift.ext _ _ (levelRepresentation_dotProduct_contragredient ρ₀ k g _ _)
+  ULift.ext (levelRepresentation_dotProduct_contragredient ρ₀ k g _ _)
 
 omit [NeZero (ℓ ^ k)] in
 /-- **The dot product is nondegenerate** in the first variable. -/
 theorem levelDotPairing_eq_zero_of_forall (a)
     (h : ∀ b, levelDotPairing ρ₀ hρ₀ k a b = 0) : a = 0 := by
-  refine ULift.ext _ _ (funext fun i ↦ ?_)
+  refine ULift.ext (funext fun i ↦ ?_)
   have := congrArg ULift.down (h (ULift.up (Pi.single i 1)))
   change (a : ULift.{u + 1} (Fin r → ZMod (ℓ ^ k))).down ⬝ᵥ Pi.single i 1 = 0 at this
   rwa [dotProduct_single, mul_one] at this
@@ -243,7 +244,7 @@ theorem bijective_levelTensorHom_ulift (s : GeometricPoint X.1) :
       (Iso.eq_comp_inv _).2 hU
     exact (congrArg (_ ≫ ·) h₁).trans ((Category.assoc _ _ _).symm.trans
       ((congrArg (· ≫ _) h₂).trans ((Category.assoc _ _ _).trans (Category.assoc _ _ _))))
-  show Function.Bijective (TensorProduct.curry (Functor.LaxMonoidal.μ
+  change Function.Bijective (TensorProduct.curry (Functor.LaxMonoidal.μ
     (Φ.ulift.{u + 1}).sheafFiber _ _ ≫
       (Φ.ulift.{u + 1}).sheafFiber.map (levelTensorHom B X x ρ₀ hρ₀ k)).hom)
   rw [key]
@@ -317,7 +318,7 @@ theorem bijective_representationLevelPairing_ulift (s : GeometricPoint X.1) :
     (congrArg (_ ≫ ·) (Ψ.map_comp _ _)).trans
       ((Functor.LaxMonoidal.μ_natural_assoc Ψ _ _ _).symm.trans (congrArg (_ ≫ ·)
         (Category.comp_id _).symm))
-  show Function.Bijective (TensorProduct.curry (Functor.LaxMonoidal.μ Ψ _ _ ≫
+  change Function.Bijective (TensorProduct.curry (Functor.LaxMonoidal.μ Ψ _ _ ≫
     Ψ.map (representationLevelPairingOfProper B X x ρ₀ hρ₀ f n)).hom)
   rw [key]
   exact Stacks.SheafDuality.bijective_curry_tensorHom_comp _ _ _ _
@@ -432,7 +433,7 @@ theorem bijective_inverseImage_representationLevelPairingOfProper {T : Scheme.{u
       Ψ.map (inverseImageConstantPairing g (ℓ ^ (n + 1))
         (representationLevelPairingOfProper B X x ρ₀ hρ₀ f n)) =
       ε_ (Ψ.obj (G.obj K')) (Ψ.obj (G.obj K)) ≫ iT.hom := by
-    show Functor.LaxMonoidal.μ Ψ (G.obj K) (G.obj K') ≫
+    change Functor.LaxMonoidal.μ Ψ (G.obj K) (G.obj K') ≫
         Ψ.map (Functor.LaxMonoidal.μ G K K' ≫
           G.map (representationLevelPairingOfProper B X x ρ₀ hρ₀ f n) ≫ c.hom) =
       (Functor.LaxMonoidal.μ Ψ (G.obj K) (G.obj K') ≫ Ψ.map (Functor.LaxMonoidal.μ G K K' ≫

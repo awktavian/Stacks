@@ -1126,6 +1126,20 @@ theorem actionGroupoid_comp_hom (hU : 𝒞.Contains (Spec (.of (MvPolynomial ℕ
   (conj_eqToHom_iff_heq _ _ (compositionDomain_eq 𝒞 (k := k) p hU)
     (actionGroupoid_arrows_obj 𝒞 k p hU)).2 (actionGroupoidConstruction 𝒞 k p hU).comp_eq
 
+set_option synthInstance.maxHeartbeats 400000 in
+-- instance search for pullbacks in a slice of presheaves on the big fppf site is deep
+/-- Pullbacks in a slice of presheaves on the big fppf site (instance search times out without
+this shortcut). -/
+local instance hasPullbacks_over_GerbeStratificationChart {C : BigFppfSite.{u}} {S : Scheme.{u}}
+    {hS : C.Contains S} (B : (BigFppfOver C S hS)ᵒᵖ ⥤ Type u) :
+    HasPullbacks (Over B) := inferInstance
+
+local instance (priority := high) hasPullback_over_GerbeStratificationChart
+    {C : BigFppfSite.{u}} {S : Scheme.{u}} {hS : C.Contains S}
+    {B : (BigFppfOver C S hS)ᵒᵖ ⥤ Type u} {X Y Z : Over B} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 variable (𝒞) in
 open MonoidalCategory CartesianMonoidalCategory in
 /-- **Composition in the action groupoid multiplies the units, on morphisms from a representable
@@ -1174,7 +1188,7 @@ theorem comp_hom_comp_gmCoord (hU : 𝒞.Contains (Spec (.of (MvPolynomial ℕ k
     have hl : tO.left ≫ (pullback.fst (snd (groupOver 𝒞) (spaceOver 𝒞 k hU))
         (ModObj.smul (M := groupOver 𝒞) (X := spaceOver 𝒞 k hU))).left =
         Y ≫ pullback.fst _ _ ≫ eqToHom (actionGroupoid_arrows_obj 𝒞 k p hU) := by
-      show (Y ≫ eqToHom (compositionDomain_eq 𝒞 (k := k) p hU) ≫
+      change (Y ≫ eqToHom (compositionDomain_eq 𝒞 (k := k) p hU) ≫
         (actionGroupoidConstruction 𝒞 k p hU).compositionDomainIso.hom) ≫ _ = _
       rw [Category.assoc, Category.assoc, hfst]
       exact congrArg (Y ≫ ·) (eqToHom_comp_pullback_fst_of_heq (actionGroupoid_arrows_obj 𝒞 k p hU)
@@ -1192,7 +1206,7 @@ theorem comp_hom_comp_gmCoord (hU : 𝒞.Contains (Spec (.of (MvPolynomial ℕ k
     have hl : tO.left ≫ (pullback.snd (snd (groupOver 𝒞) (spaceOver 𝒞 k hU))
         (ModObj.smul (M := groupOver 𝒞) (X := spaceOver 𝒞 k hU))).left =
         Y ≫ pullback.snd _ _ ≫ eqToHom (actionGroupoid_arrows_obj 𝒞 k p hU) := by
-      show (Y ≫ eqToHom (compositionDomain_eq 𝒞 (k := k) p hU) ≫
+      change (Y ≫ eqToHom (compositionDomain_eq 𝒞 (k := k) p hU) ≫
         (actionGroupoidConstruction 𝒞 k p hU).compositionDomainIso.hom) ≫ _ = _
       rw [Category.assoc, Category.assoc, hsnd]
       exact congrArg (Y ≫ ·) (eqToHom_comp_pullback_snd_of_heq (actionGroupoid_arrows_obj 𝒞 k p hU)

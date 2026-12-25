@@ -47,6 +47,17 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 attribute [local instance] pointTopology
 
+/- Instance search for pullbacks of presheaves on `BigFppfOver B S hS` times out under Lean
+v4.35.0; supply the functor-category instances (file-unique names). -/
+local instance (priority := high) hasPullbacks_presheaf_PurityEtaleChartSpecialization :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
+  functorCategoryHasLimitsOfShape
+
+local instance (priority := high) hasPullback_presheaf_PurityEtaleChartSpecialization
+    {Y Z W : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : Y ⟶ W) (g : Z ⟶ W) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit (cospan f g)
+
 /-- **Purity above `y` specializes the relative assassin of an étale base change into the
 fibre.**  Let `P` be a situation of Stacks 0CV6 whose module is pure above `y`, let
 `b : V ⟶ Y` be étale from a scheme of the site and `v ∈ |V|` a point over `y`, and let
@@ -71,15 +82,15 @@ theorem exists_specializes_fibre_of_isPureAbove_of_isPullback
   -- Part (1) of Stacks 0CV2 at the isomorphism `e` carries `ξ` into the relative assassin of
   -- the chosen fibre product.
   have hEiso : IsIso E.hom := by
-    show IsIso e.hom
+    change IsIso e.hom
     infer_instance
   have hid : IsIso (𝟙 (schemeSpace V) : schemeSpace V ⟶ schemeSpace V).hom := by
-    show IsIso (𝟙 (yoneda.obj V))
+    change IsIso (𝟙 (yoneda.obj V))
     infer_instance
   have sqE : IsPullback E.hom q.hom (P.baseChangeToBase V b).hom
       (𝟙 (schemeSpace V) : schemeSpace V ⟶ schemeSpace V).hom :=
     @IsPullback.of_horiz_isIso _ _ _ _ _ _ _ _ _ _ hEiso hid ⟨by
-      show e.hom ≫ pullback.fst b P.f = q.hom ≫ 𝟙 _
+      change e.hom ≫ pullback.fst b P.f = q.hom ≫ 𝟙 _
       rw [hefst, Category.comp_id]⟩
   have hcomp : E ≫ P.baseChangeToSource V b = p :=
     ObjectProperty.hom_ext (h := sq.flip.isoPullback_hom_snd)

@@ -81,6 +81,19 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
+set_option synthInstance.maxHeartbeats 400000 in
+-- instance search for `HasPullbacks` of presheaves on the big fppf site exceeds the default budget
+/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out without this
+shortcut). -/
+local instance hasPullbacks_presheaf_AffineStageDescentSteps :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
+/-- Pullbacks of presheaves on the big fppf site over `S`, as a high-priority shortcut. -/
+local instance (priority := high) hasPullback_presheaf_AffineStageDescentSteps
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 /-! ### The morphism of display 70.5.10.1 is locally of finite presentation -/
 
 /-- **The morphism `f₀` of display 70.5.10.1 of the proof of Stacks 07SQ is locally of finite
@@ -190,10 +203,10 @@ theorem isPullback_limitChartToSpace_stage (i : A.Stages) :
     (Iso.refl _) A.limitIso.symm (Iso.refl _) (Iso.refl _)
     (by simp [limitChartToSpace]) (by simp)
     (by
-      show A.limitIso.inv ≫ limit.π A.system (op i.1) = A.π.app (op i.1) ≫ 𝟙 _
+      change A.limitIso.inv ≫ limit.π A.system (op i.1) = A.π.app (op i.1) ≫ 𝟙 _
       rw [Category.comp_id, ← A.limitIso_hom_comp_π (op i.1), Iso.inv_hom_id_assoc])
     (by
-      show (𝟙 _) ≫ (A.stagesEtaleChart C hf₀ i).1.hom
+      change (𝟙 _) ≫ (A.stagesEtaleChart C hf₀ i).1.hom
         = (A.stagesEtaleChart C hf₀ i).1.hom ≫ 𝟙 _
       rw [Category.id_comp, Category.comp_id])
 

@@ -90,7 +90,7 @@ theorem smul_adicQuotientSystemShortComplex_X₁ {a : Λ} (ha : a ∈ I)
       change Submodule.Quotient.mk (p := I ^ n) y = 0 at hm
       exact (Submodule.Quotient.mk_eq_zero _).1 hm
     apply Subtype.ext
-    show a • Submodule.Quotient.mk (p := I ^ (n + 1)) y = 0
+    change a • Submodule.Quotient.mk (p := I ^ (n + 1)) y = 0
     rw [← Submodule.Quotient.mk_smul, Submodule.Quotient.mk_eq_zero, pow_succ']
     exact Ideal.mul_mem_mul ha hy
 
@@ -108,7 +108,7 @@ theorem smul_adicQuotientSystem_obj {a : Λ} (ha : a ∈ I ^ n)
   change Λ ⧸ I ^ n at m
   induction m using Submodule.Quotient.induction_on with
   | H y =>
-    show a • Submodule.Quotient.mk (p := I ^ n) y = 0
+    change a • Submodule.Quotient.mk (p := I ^ n) y = 0
     rw [← Submodule.Quotient.mk_smul, Submodule.Quotient.mk_eq_zero]
     exact Ideal.mul_mem_right y _ ha
 
@@ -138,7 +138,7 @@ theorem constantIdealSheaf_le_annihilator {I : Ideal Λ} (M : ModuleCat.{u} Λ)
   rw [h0, Functor.map_zero] at h2
   have h3 := congr_arg (fun f => f.val.app W y) h2
   change (0 : _) = constantSectionRingHom J Λ W p.1 • y at h3
-  show (Stacks.SheafOfModules.Tensor.ringSheaf (constant J Λ).O).obj.map g
+  change (Stacks.SheafOfModules.Tensor.ringSheaf (constant J Λ).O).obj.map g
       (constantSectionRingHom J Λ p.2 p.1) • y = 0
   rw [h1, ← h3]
 
@@ -230,7 +230,7 @@ theorem constantIdealSheaf_ι_comp_constantReduction (I : Ideal Λ) :
 /-- Multiplication by `a̲`, for `a ∈ I`, followed by the projection `Λ̲ ⟶ Λ̲/IΛ̲`, vanishes:
 `a̲` and its multiples are sections of `IΛ̲`. -/
 theorem globalSectionToEnd_comp_cokernelπ {I : Ideal Λ} {a : Λ} (ha : a ∈ I) :
-    (Stacks.SheafOfModules.globalSectionToEnd _ (constantSection J Λ a)).app
+    (Stacks.SheafOfModules.globalSectionToEnd _ (constantSection J Λ a)).asHom.app
         (SheafOfModules.unit _) ≫ cokernel.π (constantIdealSheaf J Λ I).ι = 0 := by
   refine SheafOfModules.hom_ext (PresheafOfModules.hom_ext fun U => ?_)
   let R := (Stacks.SheafOfModules.Tensor.ringSheaf (constant J Λ).O).obj.obj U
@@ -243,7 +243,7 @@ theorem globalSectionToEnd_comp_cokernelπ {I : Ideal Λ} {a : Λ} (ha : a ∈ I
         (smul_eq_mul (α := R) _ _).trans (mul_comm _ _)
       exact e ▸ this
   refine ModuleCat.hom_ext (LinearMap.ext fun x => ?_)
-  show (cokernel.π (constantIdealSheaf J Λ I).ι).val.app U
+  change (cokernel.π (constantIdealSheaf J Λ I).ι).val.app U
     ((constantIdealSheaf J Λ I).ι.val.app U ⟨_, key x⟩) = 0
   exact Stacks.SheafOfModules.val_app_apply_eq_zero _ _ (cokernel.condition _) U _
 
@@ -260,7 +260,7 @@ theorem idealGeneratorsMap_comp_mkQ {r : ℕ} (g : Fin r → Λ) (I : Ideal Λ)
   refine biproduct.hom_ext' _ _ fun k => ?_
   rw [biproduct.ι_desc_assoc, comp_zero]
   refine ModuleCat.hom_ext (LinearMap.ext fun x => ?_)
-  show Submodule.mkQ I (g k • x) = 0
+  change Submodule.mkQ I (g k • x) = 0
   rw [Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero]
   exact I.mul_mem_right x (hg ▸ Ideal.subset_span ⟨k, rfl⟩)
 
@@ -385,7 +385,7 @@ theorem constantModuleFunctor_map_idealGeneratorsMap_comp_unitIso {r : ℕ} (g :
         (constantModuleFunctorUnitIso J Λ).hom =
       ∑ k, (constantModuleFunctor J Λ).map (biproduct.π _ k) ≫
         (constantModuleFunctorUnitIso J Λ).hom ≫
-          (Stacks.SheafOfModules.globalSectionToEnd _ (constantSection J Λ (g k))).app
+          (Stacks.SheafOfModules.globalSectionToEnd _ (constantSection J Λ (g k))).asHom.app
             (SheafOfModules.unit _) := by
   rw [idealGeneratorsMap, biproduct.desc_eq, Functor.map_sum, Preadditive.sum_comp]
   refine Finset.sum_congr rfl fun k _ => ?_
@@ -395,7 +395,7 @@ theorem constantModuleFunctor_map_idealGeneratorsMap_comp_unitIso {r : ℕ} (g :
 theorem globalSectionToEnd_val_app_mem_span {r : ℕ} (g : Fin r → Λ) (U : Cᵒᵖ) (k : Fin r)
     (w : (SheafOfModules.unit
       (Stacks.SheafOfModules.Tensor.ringSheaf (constant J Λ).O)).val.obj U) :
-    ((Stacks.SheafOfModules.globalSectionToEnd _ (constantSection J Λ (g k))).app
+    ((Stacks.SheafOfModules.globalSectionToEnd _ (constantSection J Λ (g k))).asHom.app
           (SheafOfModules.unit _)).val.app U w ∈
       Submodule.span ((Stacks.SheafOfModules.Tensor.ringSheaf (constant J Λ).O).obj.obj U)
         (Set.range fun k => (show (SheafOfModules.unit

@@ -90,8 +90,8 @@ private lemma leftDerived_scalar
     [LF.IsLeftDerivedFunctor α W] (r : R) (s : S)
     (h : ∀ Z, F.map (r • 𝟙 Z) = s • 𝟙 (F.obj Z)) (Z : D) :
     LF.map (r • 𝟙 Z) = s • 𝟙 (LF.obj Z) := by
-  have he : Functor.whiskerRight (Linear.toCatCenter R D r) LF =
-      Functor.whiskerLeft LF (Linear.toCatCenter S H s) := by
+  have he : Functor.whiskerRight (Linear.toCatCenter R D r).asHom LF =
+      (Functor.whiskerLeft LF (Linear.toCatCenter S H s).asHom : LF ⋙ 𝟭 H ⟶ LF ⋙ 𝟭 H) := by
     apply LF.leftDerived_ext α W LF
     ext W'
     change LF.map (r • 𝟙 (L.obj W')) ≫ α.app W' = (s • 𝟙 (LF.obj (L.obj W'))) ≫ α.app W'
@@ -142,9 +142,10 @@ private lemma exactFunctor_scalar
     (F : C ⥤ D) [F.Additive] [PreservesFiniteLimits F] [PreservesFiniteColimits F]
     (r : R) (s : S) (h : ∀ M, F.map (r • 𝟙 M) = s • 𝟙 (F.obj M))
     (K : DerivedCategory C) : F.mapDerivedCategory.map (r • 𝟙 K) = s • 𝟙 _ := by
-  have he : Functor.whiskerRight (Linear.toCatCenter R (DerivedCategory C) r)
+  have he : Functor.whiskerRight (Linear.toCatCenter R (DerivedCategory C) r).asHom
         F.mapDerivedCategory =
-      Functor.whiskerLeft F.mapDerivedCategory (Linear.toCatCenter S (DerivedCategory D) s) := by
+      (Functor.whiskerLeft F.mapDerivedCategory (Linear.toCatCenter S (DerivedCategory D) s).asHom :
+        F.mapDerivedCategory ⋙ 𝟭 _ ⟶ F.mapDerivedCategory ⋙ 𝟭 _) := by
     apply Localization.natTrans_ext DerivedCategory.Q
       (HomologicalComplex.quasiIso C (ComplexShape.up ℤ))
     intro P
@@ -205,8 +206,7 @@ private lemma tensorModule_of_scalarAction
     rw [one_smul]
   · intro M' hM'
     refine Module.ext' M' M fun t m => ?_
-    induction t using TensorProduct.induction_on with
-    | zero => exact (M'.zero_smul m).trans (M.zero_smul m).symm
+    induction t using TensorProduct.inductionOn with
     | add x y hx hy =>
       exact (M'.add_smul x y m).trans
         ((congrArg₂ (· + ·) hx hy).trans (M.add_smul x y m).symm)
@@ -433,10 +433,7 @@ theorem exists_unique_ringBaseChangeCohomologyMap
           map_add' := fun x y => q.hom.map_add x y
           map_smul' := fun t m => by
             change q.hom (t • m) = k t • (show H' from q.hom m)
-            induction t using TensorProduct.induction_on with
-            | zero =>
-              rw [zero_smul, k.map_zero]
-              exact q.hom.map_zero.trans (zero_smul A' (show H' from q.hom m)).symm
+            induction t using TensorProduct.inductionOn with
             | add x y hx hy =>
               rw [add_smul, k.map_add]
               exact (q.hom.map_add _ _).trans

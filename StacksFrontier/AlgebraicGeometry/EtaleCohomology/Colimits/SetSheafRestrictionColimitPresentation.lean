@@ -81,9 +81,9 @@ the cancellation of two `eqToHom`s and not an appeal to the machinery.
 stated with the *constructed* inverse image on Mathlib's small étale site; passing between it and
 the restriction predicate here takes the two steps recorded in
 `StacksFrontier/AlgebraicGeometry/EtaleCohomology/Colimits/SmallEtaleCoefficientCrossing.lean` and
-`StacksFrontier/AlgebraicGeometry/EtaleCohomology/Colimits/SmallEtaleColimitVanishingReduction.lean`:
-an adjunction and a change of coefficients, neither of which is performed in this file. The
-abelian half of the adjunction step is
+`StacksFrontier/AlgebraicGeometry/EtaleCohomology/Colimits/SmallEtaleColimitVanishingReduction.lean`
+(namely an adjunction and a change of coefficients), neither of which is performed in this
+file. The abelian half of the adjunction step is
 `Stacks.EtaleCohomology.SmallEtaleLimitCohomology.isColimitPresentation_iff`.
 
 ## References
@@ -151,8 +151,8 @@ theorem restrictionTransition_cancel (D : InverseSystemOfFiniteSites.{v₁, u₁
     {i j : D.I} (a : j ⟶ i) (V : D.C i) (x : P.obj (op ((u i).obj V))) :
     x = P.map (eqToHom (congrArg op (Functor.congr_obj (hu a) V)))
       ((restrictionTransition D u hu P a).app (op V) x) := by
-  rw [restrictionTransition_app D u hu P a V x, ← FunctorToTypes.map_comp_apply, eqToHom_trans,
-    eqToHom_refl, FunctorToTypes.map_id_apply]
+  rw [restrictionTransition_app D u hu P a V x, ← Functor.map_comp_apply, eqToHom_trans,
+    eqToHom_refl, Functor.map_id_apply]
 
 /-- **Every functor from a level to the colimit site defines a morphism of sites**
 ([Stacks, Tag 0A35]), hence is continuous, so the restriction of a sheaf on the colimit site to a

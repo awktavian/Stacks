@@ -134,7 +134,7 @@ def laterStageChartDiagram : Over j ⥤ BigFppfOver B S hS where
   map d := stageToStage B S hS D hD hAffine T d
   map_id s := by
     apply yoneda.map_injective
-    rw [← cancel_mono (stageChartIso B S hS D hD hAffine T s).hom,
+    rw [← Iso.cancel_iso_hom_right _ _ (stageChartIso B S hS D hD hAffine T s),
       ← stageChartIso_comp B S hS D hD hAffine T (𝟙 s)]
     simp only [CategoryTheory.Functor.map_id, Category.comp_id, Category.id_comp]
   map_comp d d' := stageToStage_comp B S hS D hD hAffine T d' d
@@ -145,6 +145,7 @@ def laterStageChartDiagramIso :
   NatIso.ofComponents (fun s => stageChartIso B S hS D hD hAffine T s)
     (fun d => (stageChartIso_comp B S hS D hD hAffine T d).symm)
 
+omit [IsCofiltered I] in
 include hD hAffine in
 /-- **Uniformly bounded base changes pass to the base changes of a chart.** -/
 theorem baseChangeSizeBounded_chartDiagram (hB : BaseChangeSizeBounded B S hS D) :
@@ -240,7 +241,7 @@ theorem limToStage_stageToStage {s s' : Over j} (d : s' ⟶ s) :
     limToStage B S hS D hc hD hAffine T s' ≫ stageToStage B S hS D hD hAffine T d =
       limToStage B S hS D hc hD hAffine T s := by
   refine Functor.relativelyRepresentable.hom_ext _ ?_ ?_
-  · show yoneda.map (limToStage B S hS D hc hD hAffine T s' ≫
+  · change yoneda.map (limToStage B S hS D hc hD hAffine T s' ≫
         stageToStage B S hS D hD hAffine T d) ≫ (laterStageChart B S hS D hD hAffine T s).obj.hom =
       yoneda.map (limToStage B S hS D hc hD hAffine T s) ≫
         (laterStageChart B S hS D hD hAffine T s).obj.hom
@@ -439,10 +440,10 @@ def limChartCone : Cone (laterStageChartDiagram B S hS D hD hAffine T) where
 /-- **The base change to the limit is the limit, in the site, of the base changes to the
 stages.** -/
 def limChartConeIsLimit : IsLimit (limChartCone B S hS D hc hD hAffine T) := by
-  have h : IsLimit ((Cones.postcompose (laterStageChartDiagramIso B S hS D hD hAffine T).inv).obj
+  have h : IsLimit ((Cone.postcompose (laterStageChartDiagramIso B S hS D hD hAffine T).inv).obj
       (stageChartCone B S hS D T)) :=
     (IsLimit.postcomposeInvEquiv _ _).symm (stageChartConeIsLimit B S hS D T)
-  refine isLimitOfReflects yoneda (h.ofIsoLimit (Cones.ext
+  refine isLimitOfReflects yoneda (h.ofIsoLimit (Cone.ext
     (limChartIso B S hS D hc hD hAffine T).symm (fun s => ?_)))
   change (stageChartCone B S hS D T).π.app s ≫ (stageChartIso B S hS D hD hAffine T s).inv =
     (limChartIso B S hS D hc hD hAffine T).inv ≫ yoneda.map (limToStage B S hS D hc hD hAffine T s)
@@ -476,6 +477,7 @@ variable (hZ : B.Contains (⊤_ Scheme.{u}))
   (hTqc : IsQuasiCompactSpace B S hS (yoneda.obj T.obj.left))
   (hTqs : IsAbsolutelyQuasiSeparated B S hS hZ (yoneda.obj T.obj.left))
 
+omit [IsCofiltered I] in
 include hD hAffine hZ hQc hQs hTqc hTqs in
 /-- The base changes of a quasi-compact and quasi-separated chart to the later stages are
 quasi-compact and quasi-separated schemes, with affine transition morphisms. -/
@@ -492,6 +494,7 @@ theorem laterStageChartDiagram_qcqs (s : Over j) :
         (stageChartIso B S hS D hD hAffine T s)
         (stageChartDiagram_qs B S hS D hD hAffine T hZ hTqs s))⟩
 
+omit [IsCofiltered I] in
 /-- The hypotheses of the limit theorems for schemes, for the base changes of a chart. -/
 private theorem laterStageChartDiagram_hypotheses (hD : ∀ i, IsAlgebraicSpace B S hS (D.obj i))
     (hAffine : ∀ {i j : I} (f : i ⟶ j), IsAffineHom B S hS (D.map f))

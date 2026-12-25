@@ -48,6 +48,17 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 attribute [local instance] etale_isStableUnderComposition surjective_isStableUnderComposition
 
+/-- Pullbacks of presheaves on `BigFppfOver B S hS`, given directly: instance search for them
+times out under Lean v4.35.0. -/
+local instance (priority := high) hasPullbacks_presheaf_BaseChangeChartData :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
+  Limits.functorCategoryHasLimitsOfShape
+
+local instance (priority := high) hasPullback_presheaf_BaseChangeChartData
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  (hasPullbacks_presheaf_BaseChangeChartData B S hS).has_limit _
+
 public structure BaseChangeChartData
     {X Y Y' : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Y) (g : Y' ⟶ Y)
     (x' : points B S hS (pullback f g)) where
@@ -263,7 +274,7 @@ public theorem BaseChangeChartData.sourcePoint_chartSource
     C.chartSource.sourcePoint B S hS =
       (BigFppfOver.toScheme B S hS).map (pullback.fst C.p C.q)
         (C.chartPull.sourcePoint B S hS) := by
-  show (BigFppfOver.toScheme B S hS).map (C.t.value ≫ pullback.fst C.p C.q) _ = _
+  change (BigFppfOver.toScheme B S hS).map (C.t.value ≫ pullback.fst C.p C.q) _ = _
   rw [Functor.map_comp]
   rfl
 
@@ -275,7 +286,7 @@ public theorem BaseChangeChartData.sourcePoint_chartBase
     C.chartBase.sourcePoint B S hS =
       (BigFppfOver.toScheme B S hS).map (pullback.snd C.p C.q)
         (C.chartPull.sourcePoint B S hS) := by
-  show (BigFppfOver.toScheme B S hS).map (C.t.value ≫ pullback.snd C.p C.q) _ = _
+  change (BigFppfOver.toScheme B S hS).map (C.t.value ≫ pullback.snd C.p C.q) _ = _
   rw [Functor.map_comp]
   rfl
 

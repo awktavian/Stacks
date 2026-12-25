@@ -36,6 +36,20 @@ variable {C : Type u₁} [Category.{v₁} C] {J : GrothendieckTopology C} {R : S
 
 attribute [local instance] AlgebraicGeometry.SheafOfModules.hasSheafify_of_locallyBijective
 
+/-- Supplied explicitly: instance search for colimits of presheaves of modules times out under
+Lean v4.35.0. -/
+local instance : HasColimitsOfSize.{u, u} (PresheafOfModules.{u} R.obj) :=
+  @PresheafOfModules.hasColimitsOfSize _ _ R.obj
+    (inferInstance : HasColimitsOfSize.{u, u} AddCommGrpCat.{u})
+
+local instance : HasColimitsOfSize.{u, u} (SheafOfModules.{u} R) := inferInstance
+
+local instance : HasFiniteCoproducts (SheafOfModules.{u} R) :=
+  @hasFiniteCoproducts_of_hasCoproducts.{u} _ _ fun _ => HasColimitsOfSize.has_colimits_of_shape _
+
+local instance : HasBinaryCoproducts (SheafOfModules.{u} R) :=
+  HasColimitsOfSize.has_colimits_of_shape (self := hasColimitsOfSizeShrink.{0, 0} _) _
+
 /-- A zero sheaf of modules has a finite presentation: it is the cokernel of the identity of the
 free module on the empty type. -/
 def presentationOfIsZero {M : SheafOfModules.{u} R} (hM : IsZero M) : M.Presentation :=
@@ -125,7 +139,7 @@ theorem eq_zero_of_forall_mem_sieve (Q : SheafOfModules.{u} R) {V : C}
     (y : Q.val.obj (Opposite.op V)) {T : Sieve V} (hT : T ∈ J V)
     (h : ∀ ⦃W : C⦄ (f : W ⟶ V), T f → Q.val.map f.op y = 0) : y = 0 :=
   Q.isSheaf.isSeparated _ _ hT y 0 (fun W f hf => by
-    show Q.val.map f.op y = Q.val.map f.op 0
+    change Q.val.map f.op y = Q.val.map f.op 0
     rw [h f hf, map_zero])
 
 /-- A morphism of sheaves of modules vanishes as soon as, for every section `x` of its source,

@@ -93,7 +93,7 @@ theorem chartModuleMap_comp_chartBundleModuleIso_hom {V V' : SmallEtale B S hS X
         (Scheme.Modules.pullback (chartSchemeMapOfSite h)).map (chartModuleMap u V) := by
   have nat := schemeReadingPullbackIso_hom_naturality ((SmallEtale.toOver B S hS X.1).map h)
     (representedSpaceMap_toOver_map_comp_chartToSpace h) hE hE' u
-  show chartModuleMap u V' ≫ (schemeReadingPullbackIso E' hE' _ _).inv =
+  change chartModuleMap u V' ≫ (schemeReadingPullbackIso E' hE' _ _).inv =
     (schemeReadingPullbackIso E hE _ _).inv ≫ _
   rw [Iso.comp_inv_eq, Category.assoc, nat, Iso.inv_hom_id_assoc]
 
@@ -212,7 +212,7 @@ theorem projectiveBundleChart_app_mem_range_iff {b : BigFppfOver B S hS}
     refine ⟨(projectiveBundleChart E' hfree').app (Opposite.op b) w', ?_⟩
     have h := congrArg (fun k => k.app (Opposite.op b) w')
       (projectiveBundleChart_comp_projectiveBundleMapOfSplitEpi E E' u σ hσ hfree hfree')
-    simp only [FunctorToTypes.comp, yoneda_map_app] at h
+    simp only [NatTrans.comp_app_apply, yoneda_map_app] at h
     exact h.trans (congrArg (fun t => (projectiveBundleChart E hfree).app (Opposite.op b) t) hw')
 
 end AlgebraicGeometry.Space

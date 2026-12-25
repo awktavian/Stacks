@@ -53,7 +53,7 @@ theorem subsingleton_terminal_obj (V : (BigFppfOver B S hS)ᵒᵖ) :
 private theorem subsingleton_terminal_comp_uliftFunctor_obj (W : (BigFppfOver B S hS)ᵒᵖ) :
     Subsingleton (((⊤_ ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u)) ⋙ uliftFunctor.{u + 1}).obj W) := by
   have := subsingleton_terminal_obj (B := B) (S := S) (hS := hS) W
-  exact ⟨fun a b => ULift.ext _ _ (Subsingleton.elim _ _)⟩
+  exact ⟨fun a b => ULift.ext (Subsingleton.elim _ _)⟩
 
 /-- The universe lift of the terminal presheaf is an fppf sheaf: its values are subsingletons
 and inhabited, so every matching family has exactly one amalgamation. -/
@@ -150,7 +150,7 @@ theorem solution_of_isClosedSubspace (c : ContractionSituation B S hS)
   let T : Set (Space.points B S hS X.toFunctor) := Space.pointsMap B S hS X.toFunctor X.ι ⁻¹' Z
   have hTclosed : IsClosed T := hZ.preimage (Space.continuous_pointsMap B S hS X.ι)
   have hpre : Space.pointsMap B S hS c.X' f ⁻¹' T = c.T' := by
-    show Space.pointsMap B S hS c.X' f ⁻¹' (Space.pointsMap B S hS X.toFunctor X.ι ⁻¹' Z) = _
+    change Space.pointsMap B S hS c.X' f ⁻¹' (Space.pointsMap B S hS X.toFunctor X.ι ⁻¹' Z) = _
     rw [← Set.preimage_comp, ← Space.pointsMap_comp, hfι, hT']
   let U := Space.openSubspaceOfPoints B S hS X.toFunctor Tᶜ
   let ρ : c.U'.toFunctor ⟶ U.toFunctor :=

@@ -137,7 +137,8 @@ No option is set and no transparency attribute is used anywhere in this file.
 ## What is not done
 
 The tag carries four *distinct* comments, one per declaration, so each is its own
-covering set; all four are proved here and all four attributes are attached below. The tagged statement
+covering set; all four are proved here and all four attributes are attached below. The tagged
+statement
 additionally marks its three consequences as instances. They are plain theorems here: making
 `isCoherent_of_isQuasicoherent_isFiniteType` an instance would send every coherence search
 recursing through quasi-coherence and finite type, and the three consequences are left to match
@@ -637,6 +638,14 @@ theorem coherent_tfae (F : X.Modules) :
 /-- **On a locally Noetherian scheme the structure sheaf is coherent.** -/
 @[stacks 01XZ "the structure sheaf is coherent"]
 theorem structureSheaf_isCoherent : (SheafOfModules.unit X.ringCatSheaf).IsCoherent :=
+  have : HasWeakSheafify (Opens.grothendieckTopology X) AddCommGrpCat.{u} := inferInstance
+  have : (Opens.grothendieckTopology X).WEqualsLocallyBijective AddCommGrpCat.{u} := inferInstance
+  have : ∀ Y : X.Opens, HasSheafify ((Opens.grothendieckTopology X).over Y) AddCommGrpCat.{u} :=
+    inferInstance
+  have : ∀ Y : X.Opens,
+      ((Opens.grothendieckTopology X).over Y).WEqualsLocallyBijective AddCommGrpCat.{u} :=
+    inferInstance
+  have : HasBinaryProducts X.Opens := inferInstance
   isCoherent_of_isQuasicoherent_isFiniteType (SheafOfModules.unit X.ringCatSheaf)
 
 /-- **A finite locally free module on a locally Noetherian scheme is coherent.** -/

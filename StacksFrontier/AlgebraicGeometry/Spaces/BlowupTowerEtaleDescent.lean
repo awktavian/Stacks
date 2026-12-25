@@ -53,8 +53,8 @@ up is an isomorphism, hence itself factors as the empty sequence.
 The source proves the "if" direction of Stacks 0BHF by the same induction as the "only if"
 direction, assembling the tower over `X` from the given local towers.  That induction is run as
 `AlgebraicGeometry.Space.ClosedPointNeighborhoods.nonempty_globalBlowupFactorization_of_isPullback`
-in `StacksFrontier/AlgebraicGeometry/Spaces/BlowupTowerGlobalConverse.lean`; its inductive step needs
-the blowing up of an intermediate space at a closed point
+in `StacksFrontier/AlgebraicGeometry/Spaces/BlowupTowerGlobalConverse.lean`; its inductive step
+needs the blowing up of an intermediate space at a closed point
 (`AlgebraicGeometry.Space.exists_isBlowupAtClosedPoint_unconditional`, which takes
 `[HasSheafify (BigFppfOver.topology B S hS) (Type u)]` as an instance argument, supplied there
 by `AlgebraicGeometry.BigFppfOver.hasSheafify_type`), the global centre realizing a
@@ -108,6 +108,13 @@ namespace AlgebraicGeometry.Space
 attribute [local instance] pointTopology
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
+
+/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
+shortcut). -/
+local instance (priority := high) hasPullback_presheaf_BlowupTowerEtaleDescent
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
 
 /-! ### Towers of length zero -/
 

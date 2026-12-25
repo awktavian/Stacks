@@ -3,6 +3,7 @@ module
 public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.Trace.LAdicExcisionWeights
 public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.Trace.FrobeniusPoincarePairing
 public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.Trace.CompactSupportDimensionZeroHomology
+public import Mathlib.AlgebraicGeometry.Morphisms.Finite
 
 /-!
 # Excision for the Frobenius characteristic roots of `Hⁱ_c(X_k̄, F ⊗ ℚ_ℓ)`
@@ -43,6 +44,15 @@ universe u v
 namespace Stacks.EtaleCohomology
 
 attribute [local instance] HasDerivedCategory.standard moduleCat_hasLimitsOfSize
+
+/-- A closed immersion followed by a morphism locally of finite type is locally of finite type
+(stated for instance search, which times out finding it on the composites below). -/
+local instance (priority := high) locallyOfFiniteType_comp_LAdicExcisionCharpolyRoots
+    {X Y S : Scheme} (i : X ⟶ Y) (g : Y ⟶ S) [IsClosedImmersion i] [LocallyOfFiniteType g] :
+    LocallyOfFiniteType (i ≫ g) :=
+  MorphismProperty.comp_mem @LocallyOfFiniteType i g
+    ((IsFinite.iff_isIntegralHom_and_locallyOfFiniteType i).mp
+      ((IsClosedImmersion.iff_isFinite_and_mono i).mp ‹_›).1).2 ‹_›
 
 /-! ### Characteristic roots on rational limits of towers -/
 
@@ -118,6 +128,7 @@ variable (B : BigEtaleSite.{u}) (ℓ : ℕ) [Fact ℓ.Prime]
   (j : CompactificationOf (Over.mk f)) (kbar : Type u) [Field kbar] [Algebra k kbar]
   (p q : ℕ) [Fact p.Prime] [CharP k p] (hcard : Fintype.card k = p ^ q)
 
+omit [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f] in
 /-- **The Frobenius characteristic polynomial on `Hⁱ_c(X_k̄, F ⊗ ℚ_ℓ)` is the one on the rational
 limit of the tower of levels.** -/
 theorem LAdicSheaf.charpoly_rationalGeometricCompactlySupportedFrobenius_eq_rationalLimMap
@@ -140,6 +151,7 @@ theorem LAdicSheaf.charpoly_rationalGeometricCompactlySupportedFrobenius_eq_rati
 functor applied to the towers. -/
 alias whiskerLeft_comp_isoWhiskerRight_hom_of_tower := whiskerLeft_comp_isoWhiskerRight_hom
 
+omit [LocallyOfFiniteType f] [IsSeparated f] in
 /-- **Excision for the Frobenius characteristic roots of `Hⁱ_c(X_k̄, F ⊗ ℚ_ℓ)`.**  For an open
 immersion `j_U : U ⟶ X` with complementary closed immersion `i : Z ⟶ X`, compactified by the
 compactifications induced by `j`, and ℓ-adic sheaves `F_U` on `U`, `F_Z` on `Z` whose towers of
@@ -266,6 +278,7 @@ theorem LAdicSheaf.isRoot_charpoly_rationalGeometricCompactlySupportedFrobenius_
     | exact ((compactSupportSheafFrobenius ℤ_[ℓ] f j kbar p q hcard i).naturality
         ((etaleModuleInverseImageAdj.{u, 0} ℤ_[ℓ] iZ').unit.app (T.obj n))).symm
 
+omit [LocallyOfFiniteType f] [IsSeparated f] in
 /-- **Purity of weight `w` passes through excision**: if the Frobenius on `Hⁱ_c(U_k̄, F_U ⊗ ℚ_ℓ)`
 and on `Hⁱ_c(Z_k̄, F_Z ⊗ ℚ_ℓ)` is pure of weight `w`, so is the one on `Hⁱ_c(X_k̄, F ⊗ ℚ_ℓ)`. -/
 theorem LAdicSheaf.isCharpolyPureOfWeight_rationalGeometricCompactlySupportedFrobenius_of_openClosed

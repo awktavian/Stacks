@@ -156,6 +156,19 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
+/- Instance search for pullbacks of presheaves on `BigFppfOver B S hS` times out under Lean
+v4.35.0; supply the functor-category instance. -/
+local instance (priority := high) : HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
+  functorCategoryHasLimitsOfShape
+
+local instance (priority := high) {Y Z W : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : Y ⟶ W)
+    (g : Z ⟶ W) : HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit (cospan f g)
+
+local instance (priority := high) {J : Type} :
+    HasLimitsOfShape (Discrete J) ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
+  functorCategoryHasLimitsOfShape
+
 /-! ### The conditions in a larger value universe -/
 
 /-- **Stacks 03MJ, condition (1)** for presheaves with values in a universe `max w u`
@@ -618,7 +631,7 @@ public theorem relative_id_surjective (T : BigFppfOver B S hS) :
         (𝟙 ((uliftYoneda.{w}).obj T)) := by
   refine relative_id_of_isomorphisms B S hS _ (fun _ _ φ hφ => ?_) T
   have := hφ
-  show AlgebraicGeometry.Surjective ((BigFppfOver.toScheme B S hS).map φ)
+  change AlgebraicGeometry.Surjective ((BigFppfOver.toScheme B S hS).map φ)
   infer_instance
 
 

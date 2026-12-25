@@ -151,18 +151,19 @@ theorem underIdeal_isMaximal (P : TameSymbolPreparation a B) (Q : Ideal (A' ⊗[
     [Q.IsMaximal] : (underIdeal Q).IsMaximal := by
   let := P.finite
   have hA' : Q.comap (algebraMap A' (A' ⊗[A] B)) = maximalIdeal A' :=
-    IsLocalRing.eq_maximalIdeal (Ideal.isMaximal_comap_of_isIntegral_of_isMaximal Q)
+    IsLocalRing.eq_maximalIdeal (Ideal.isMaximal_under_of_isIntegral_of_isMaximal (R := A') Q)
   have hA : (underIdeal Q).comap (algebraMap A B) = maximalIdeal A := by
     have h : (underIdeal Q).comap (algebraMap A B) =
         (Q.comap (algebraMap A' (A' ⊗[A] B))).comap (algebraMap A A') := by
       ext x
-      show Algebra.TensorProduct.includeRight (algebraMap A B x) ∈ Q ↔ _
+      change Algebra.TensorProduct.includeRight (algebraMap A B x) ∈ Q ↔ _
       rw [includeRight_algebraMap]
       rfl
     rw [h, hA']
     exact IsLocalRing.maximalIdeal_comap (algebraMap A A')
   have : (underIdeal Q).IsPrime := Ideal.comap_isPrime _ _
-  exact Ideal.isMaximal_of_isIntegral_of_isMaximal_comap _ (by rw [hA]; infer_instance)
+  exact Ideal.isMaximal_of_isIntegral_of_isMaximal_under (R := A) _
+    (by rw [Ideal.under_def, hA]; infer_instance)
 
 /-- The local homomorphism `B_{𝔮 ∩ B} → (A' ⊗_A B)_𝔮` at a maximal ideal `𝔮` of `A' ⊗_A B`. -/
 noncomputable def localMap (P : TameSymbolPreparation a B) (Q : Ideal (A' ⊗[A] B))
@@ -212,8 +213,7 @@ omit [IsLocalRing A] [IsLocalRing A'] [IsLocalHom (algebraMap A A')] in
 theorem baseChange_linearMap_apply (x : A' ⊗[A] A) :
     (LinearMap.baseChange A' (Algebra.linearMap A B)) x =
       algebraMap A' (A' ⊗[A] B) ((TensorProduct.rid A A') x) := by
-  induction x using TensorProduct.induction_on with
-  | zero => simp
+  induction x using TensorProduct.inductionOn with
   | tmul t a =>
     simp only [LinearMap.baseChange_tmul, Algebra.linearMap_apply, TensorProduct.rid_tmul,
       Algebra.smul_def, Algebra.TensorProduct.algebraMap_apply, Algebra.algebraMap_self_apply]

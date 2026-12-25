@@ -94,7 +94,7 @@ theorem existsUnique_section_of_isThickening
   have hle : Subfunctor.range σ' ≤ G.preimage p := by
     intro T x hx
     obtain ⟨y, rfl⟩ := hx
-    show p.app T (σ'.app T y) ∈ G.obj T
+    change p.app T (σ'.app T y) ∈ G.obj T
     rw [hσapp T y]
     exact y.2
   have hsι : Subfunctor.lift σ' hle ≫ (G.preimage p).ι = σ' := Subfunctor.lift_ι _ _
@@ -140,6 +140,8 @@ theorem existsUnique_section_of_isThickening
   have hw : ((Subfunctor.range (Subfunctor.lift σ' hle)).ι ≫ G.fromPreimage p) ≫ G.ι =
       a ≫ Z.ι ≫ p := hpaste.w.symm
   have hrestrict : G.ι ≫ inv (Z.ι ≫ p) ≫ Z.ι = σ' := by
+    have _ : Epi ((Subfunctor.range (Subfunctor.lift σ' hle)).ι ≫ G.fromPreimage p) :=
+      IsIso.epi_of_iso _
     rw [← cancel_epi ((Subfunctor.range (Subfunctor.lift σ' hle)).ι ≫ G.fromPreimage p),
       ← Category.assoc, hw, Category.assoc, IsIso.hom_inv_id_assoc, hsq.w, hπeq,
       ← cancel_epi (Subfunctor.toRange (Subfunctor.lift σ' hle)), IsIso.hom_inv_id_assoc,

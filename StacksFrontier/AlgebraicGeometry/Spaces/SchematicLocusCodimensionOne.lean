@@ -84,7 +84,8 @@ the affineness criterion for a Noetherian space receiving a finite surjective mo
 affine scheme. The proof of Tag 0ADD in
 `StacksFrontier/AlgebraicGeometry/Spaces/CodimensionOneSchematicLocus.lean` produces the finite
 cover only near the point, by an induction on the degree of an étale chart at the
-codimension-zero points (`StacksFrontier/AlgebraicGeometry/Spaces/CodimensionOneChartInduction.lean`),
+codimension-zero points
+(`StacksFrontier/AlgebraicGeometry/Spaces/CodimensionOneChartInduction.lean`),
 and so needs neither input. The first line of the proof of [Stacks, Tag 0E7R] is Tag 0ADD applied
 to `X₁`; the remaining steps of 0E7R are the scheme form of the algebraization of formal curves,
 `Stacks.FormalCurve.exists_isProjectiveMorphism_of_topologicalKrullDim_le_one`.
@@ -114,6 +115,13 @@ namespace AlgebraicGeometry.Space
 attribute [local instance] pointTopology
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
+
+/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
+shortcut). -/
+private instance (priority := high) hasPullback_presheaf_schematicLocusCodimensionOne
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
 
 /-- The dimension step of [Stacks, Tag 0ADD]. Let `g` be a finite morphism from the functor of
 points of a scheme `U` to an algebraic space `X`, and let `x` be a point of `X` whose local
@@ -214,11 +222,12 @@ theorem isPullback_of_isOpenImmersion_of_preimage_range
   have hk : pullback.lift j t ht ≫ pullback.fst g H.ι = j := pullback.lift_fst _ _ _
   have hkl : pullback.lift j t ht ≫ (l₀ ≫ inv (Subfunctor.toRange j)) = 𝟙 W := by
     apply (cancel_mono j).1
-    simpa [Category.assoc, hl] using hk
+    simp [Category.assoc, hl]
   have hlk : (l₀ ≫ inv (Subfunctor.toRange j)) ≫ pullback.lift j t ht =
       𝟙 (pullback g H.ι) := by
     apply (cancel_mono (pullback.fst g H.ι)).1
-    simpa [Category.assoc, hk] using hl
+    rw [Category.assoc, hk, Category.id_comp]
+    exact hl
   exact IsPullback.of_iso_pullback ⟨ht⟩ ⟨pullback.lift j t ht,
     l₀ ≫ inv (Subfunctor.toRange j), hkl, hlk⟩ hk (pullback.lift_snd _ _ _)
 

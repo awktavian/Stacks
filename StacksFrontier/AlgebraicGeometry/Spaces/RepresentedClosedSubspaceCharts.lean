@@ -59,6 +59,7 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
+
 /-- The closed immersion of the representing scheme of a closed subspace is a monomorphism of
 the site: its Yoneda image is an isomorphism followed by the inclusion of a subfunctor. -/
 theorem mono_representedClosedHom (T : BigFppfOver B S hS)
@@ -66,8 +67,10 @@ theorem mono_representedClosedHom (T : BigFppfOver B S hS)
   have : IsIso (Z.2.2.rep.fst (idEtaleChart B S hS T).1.hom) :=
     isIso_representedClosedMap_hom B S hS T Z
   have : Mono (yoneda.map (representedClosedHom B S hS T Z)) := by
+    have h1 : Mono (Z.2.2.rep.fst (idEtaleChart B S hS T).1.hom) := IsIso.mono_of_iso _
+    have h2 : Mono Z.1.ι := inferInstance
     rw [yoneda_map_representedClosedHom]
-    exact mono_comp _ _
+    exact @mono_comp _ _ _ _ _ _ h1 _ h2
   exact yoneda.mono_of_mono_map inferInstance
 
 section Lift
@@ -241,7 +244,7 @@ theorem le_preimage_of_comp_eq : Z.1 ≤ Y.1.preimage g.hom := by
   intro T z hz
   have h₂ : g.hom.app T z = (f.hom.app T ⟨z, hz⟩).1 :=
     ConcreteCategory.congr_hom (NatTrans.congr_app (congrArg (fun k => k.hom) sq) T) ⟨z, hz⟩
-  show g.hom.app T z ∈ Y.1.obj T
+  change g.hom.app T z ∈ Y.1.obj T
   rw [h₂]
   exact (f.hom.app T ⟨z, hz⟩).2
 
@@ -259,7 +262,7 @@ whenever `g` carries `Z` into `Y`. -/
 theorem range_le_preimage_of_comp_eq :
     Subfunctor.range ((Z.1.preimage c'.hom).ι ≫ g'.hom) ≤ Y.1.preimage c.hom := by
   rintro T _ ⟨x, rfl⟩
-  show c.hom.app T (g'.hom.app T x.1) ∈ Y.1.obj T
+  change c.hom.app T (g'.hom.app T x.1) ∈ Y.1.obj T
   rw [app_comp_eq_of_mem_preimage B S hS Z Y f hc sq x]
   exact (f.hom.app T ⟨_, x.2⟩).2
 
@@ -325,7 +328,7 @@ theorem isIso_preimageLift_hom (hZF : Z.1 ≤ F.1) :
         (yoneda_map_representedClosedHom B S hS V (preimageSubspace B S hS c F)) T) t]
       exact congrArg Subtype.val ht
     refine ⟨⟨t, ?_⟩, Subtype.ext hv⟩
-    show c.hom.app T ((representedClosedMap B S hS V (preimageSubspace B S hS c F)).hom.app T
+    change c.hom.app T ((representedClosedMap B S hS V (preimageSubspace B S hS c F)).hom.app T
       t).1 ∈ Z.1.obj T
     rw [ht]
     exact z.2

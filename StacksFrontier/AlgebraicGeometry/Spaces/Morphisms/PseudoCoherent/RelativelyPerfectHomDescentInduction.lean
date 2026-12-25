@@ -53,6 +53,20 @@ namespace AlgebraicGeometry.Space
 
 universe u v
 
+set_option synthInstance.maxHeartbeats 400000 in
+-- instance search for `HasPullbacks` of presheaves on the big fppf site
+/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
+shortcut). -/
+local instance hasPullbacks_presheaf_RelativelyPerfectHomDescentInduction
+    {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
+local instance (priority := high) hasPullback_presheaf_RelativelyPerfectHomDescentInduction
+    {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 namespace RelativeDescentSituation
 
 /- The conclusion of Stacks 0DKV,
@@ -171,7 +185,7 @@ theorem shiftedHomDescent_of_affine (K₀ L₀ : D.InitialDerived)
         hv'qs) fun h hh hU ↦ ?_
     refine hleaf (h ≫ v) (isEtale_comp B S hS hh hv) hU (V := V.1.left)
       (ObjectProperty.homMk V.1.hom.hom) (h.hom ≫ v') hV V.2 ?_
-    show (h.hom ≫ v') ≫ V.1.hom.hom = (h.hom ≫ v.hom) ≫ D.p₀
+    change (h.hom ≫ v') ≫ V.1.hom.hom = (h.hom ≫ v.hom) ≫ D.p₀
     rw [Category.assoc, Category.assoc, sq.w]
   · -- the Mayer–Vietoris step, through the base change of the square along `v'`
     intro W V U f hf hsq _ _ _ _ hPU hPV hPP X' v hv v' sq

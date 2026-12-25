@@ -103,7 +103,7 @@ public theorem siteConstIntMap_app_eq_zero {P : (SmallEtale B X hX)ᵒᵖ ⥤ Co
     {V : (SmallEtale B X hX)ᵒᵖ} {A : Type*} [AddCommGroup A] (d : (P.obj V) →+ A)
     (hone : d 1 = 0) (a : (siteConstIntPresheaf B hX).obj V) :
     d ((siteConstIntMap B hX P).app V a) = 0 := by
-  show d (((a.down : ℤ) : P.obj V)) = 0
+  change d (((a.down : ℤ) : P.obj V)) = 0
   rw [show ((a.down : ℤ) : P.obj V) = a.down • (1 : P.obj V) by simp [zsmul_eq_mul],
     AddMonoidHom.map_zsmul, hone, smul_zero]
 
@@ -115,7 +115,7 @@ compatibility with restriction of those values.
 The base recorded here is the constant presheaf `ℤ`; the vanishing over `f⁻¹𝒪_Y` is proved
 separately, by restricting this derivation to the small Zariski site of `X`. -/
 public noncomputable def associatedSectionsDerivation :
-    PresheafOfModules.Derivation' (R := (commRingStructureSheaf B X hX).obj)
+    PresheafOfModulesOfCommRing.Derivation' (R := (commRingStructureSheaf B X hX).obj)
       (associatedSectionsSheaf B X hX (Scheme.Hom.relativeDifferentials f)).val
       (siteConstIntMap B hX _) where
   d {V} := etaleAssociatedDerivation f (objHom B X hX V.unop)
@@ -150,7 +150,7 @@ public theorem associatedSectionsDerivation_pullbackSection_eq_zero (W : Y.Opens
     simp [Scheme.Opens.ι_preimage_self]
   refine Eq.trans ?_ (etaleAssociatedDerivation_appLE_eq_zero f (f ⁻¹ᵁ W).ι W hι b)
   refine congrArg (etaleAssociatedDerivation f (f ⁻¹ᵁ W).ι) ?_
-  show ((Scheme.Opens.topIso (f ⁻¹ᵁ W)).inv).hom ((Scheme.Hom.app f W).hom b) = _
+  change ((Scheme.Opens.topIso (f ⁻¹ᵁ W)).inv).hom ((Scheme.Hom.app f W).hom b) = _
   rw [← Scheme.Opens.ι_appLE_top (f ⁻¹ᵁ W) hι, ← ConcreteCategory.comp_apply,
     ← Scheme.Hom.appLE_eq_app, Scheme.Hom.appLE_comp_appLE]
 
@@ -159,7 +159,7 @@ of `AlgebraicGeometry.SmallEtale.associatedSectionsDerivation`, carried from the
 of the associated module to the associated module itself along the isomorphism of
 Stacks 070S (2). -/
 public noncomputable def associatedDerivation :
-    PresheafOfModules.Derivation' (R := (commRingStructureSheaf B X hX).obj)
+    PresheafOfModulesOfCommRing.Derivation' (R := (commRingStructureSheaf B X hX).obj)
       (associatedRelativeDifferentials B hX f).val (siteConstIntMap B hX _) :=
   (associatedSectionsDerivation B hX f).postcomp
     (associatedModuleIsoSectionsSheaf B X hX (Scheme.Hom.relativeDifferentials f)).inv.val

@@ -34,7 +34,8 @@ products of the family in the slice.  The universes do not collide: the objects 
 universe free.
 
 **This is the complex, not a resolution.**  The augmentation `ℱ[0] ⟶ K` is instantiated in
-`StacksFrontier/AlgebraicGeometry/Descent/AssociatedModule/SmallEtaleSheafLevelCechAugmentation.lean`,
+the module
+`StacksFrontier.AlgebraicGeometry.Descent.AssociatedModule.SmallEtaleSheafLevelCechAugmentation`,
 and is a quasi-isomorphism *when the family covers the final object* — which the construction
 below does not require of it — by
 `AlgebraicGeometry.SmallEtale.quasiIso_sheafLevelCechAugmentation` in
@@ -57,6 +58,11 @@ universe u
 namespace AlgebraicGeometry.SmallEtale
 
 variable (B : BigEtaleSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
+
+/-- Products of `𝒪`-modules on the small étale site, supplied directly: instance search for
+them times out under Lean v4.35.0. -/
+local instance : HasProducts.{u} (SheafOfModules.{u} (structureSheaf B S hS)) :=
+  fun J => SheafOfModules.hasLimitsOfShape (Discrete J) _
 
 /-- **The sheaf-level Čech complex of a family of morphisms of the small étale site.**  For a
 family `{U_i → X}` of morphisms of `X_étale` with fixed target, the cochain complex of

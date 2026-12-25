@@ -151,7 +151,7 @@ def homRegularLinearEquiv (P : ModuleCat.{u + 1} R) :
       (show regularModuleU.{u} R ⟶ P from f).hom ⟨x⟩
     rw [← map_smul]
     congr 1
-    exact ULift.ext _ _ (mul_one x)
+    exact ULift.ext (mul_one x)
   right_inv p := by
     change (1 : R) • p = p
     rw [one_smul]
@@ -213,9 +213,9 @@ lemma homPrecompApp_add {N₁ N₂ : ModuleCat.{u + 1} R} (u v : N₁ ⟶ N₂)
 /-- `homPrecompApp` sends the zero morphism to zero. -/
 lemma homPrecompApp_zero (N₁ N₂ : ModuleCat.{u + 1} R) (G : EtaleModules.{u, 0} R X) :
     homPrecompApp (A := A) (0 : N₁ ⟶ N₂) G = 0 := by
-  apply Sheaf.hom_ext
-  ext U f
-  exact zero_comp (Y := N₂) (Z := G.obj.obj U) (f := show N₂ ⟶ G.obj.obj U from f)
+  have h := homPrecompApp_add (A := A) (0 : N₁ ⟶ N₂) 0 G
+  rw [add_zero] at h
+  exact add_left_cancel (a := homPrecompApp (A := A) (0 : N₁ ⟶ N₂) G) (by rw [← h, add_zero])
 
 /-- `homPrecompApp` commutes with finite sums of morphisms. -/
 lemma homPrecompApp_sum {N₁ N₂ : ModuleCat.{u + 1} R} {J : Type*} (s : Finset J)
@@ -259,7 +259,7 @@ lemma sum_freeModuleπ_comp_ι (k : ℕ) :
   refine ModuleCat.hom_ext (LinearMap.ext fun x => funext fun j' => ?_)
   simp only [ModuleCat.hom_sum, ModuleCat.hom_comp, ModuleCat.hom_id, LinearMap.id_apply]
   rw [LinearMap.sum_apply, Finset.sum_apply]
-  show ∑ j, (Pi.single j (x j) : Fin k → ULift.{u + 1} R) j' = x j'
+  change ∑ j, (Pi.single j (x j) : Fin k → ULift.{u + 1} R) j' = x j'
   simp [Pi.single_apply]
 
 /-- **`Ext^{n+1}(A_U, Hom_R(R^k, I)) = 0`** for an injective sheaf `I`. -/
@@ -315,7 +315,7 @@ theorem ext_eq_zero_etaleModuleHom_of_injective (I : EtaleModules.{u, 0} R X) [I
     ((etaleModuleHomPrecomp (A := A) (kernel.ι g) X).app I))
   change (corep.hom.app G₃).hom (kernel.ι g ≫ t) =
     (corep.hom.app G₂).hom t ≫ (etaleModuleHomPrecomp (A := A) (kernel.ι g) X).app I at hnat
-  show (corep.hom.app G₂).hom t ≫ (etaleModuleHomPrecomp (A := A) (kernel.ι g) X).app I = f
+  change (corep.hom.app G₂).hom t ≫ (etaleModuleHomPrecomp (A := A) (kernel.ι g) X).app I = f
   have ht : kernel.ι g ≫ t = s := Injective.comp_factorThru s (kernel.ι g)
   rw [← hnat, ht]
   exact congrArg (fun φ => φ.hom f) (corep.inv_hom_id_app _)

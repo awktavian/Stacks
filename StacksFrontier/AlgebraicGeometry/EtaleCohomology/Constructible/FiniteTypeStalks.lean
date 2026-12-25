@@ -66,6 +66,9 @@ private theorem isFG_of_iso {E E' : ModuleCat.{max (u + 1) r} Λ} (e : E ≅ E')
 
 variable (X : B.Scheme) [IsNoetherianRing Λ]
 
+attribute [local instance] SmallEtale.isRightAdjointPushforward_moduleCat
+  SmallEtale.hasWeakSheafifyOver_moduleCat
+
 omit [IsNoetherianRing Λ] in
 /-- **The geometric stalks of a constructible sheaf of `Λ`-modules are finitely generated.** Let
 `Λ` be a Noetherian ring and `F` a constructible sheaf of `Λ`-modules on the small étale site of a
@@ -95,7 +98,7 @@ public theorem isFG_etaleStalk_of_isConstructibleModuleSheaf
     exact ⟨i, z, hz⟩
   set t' := GeometricPoint.ofPoint (s.piece i).obj z with ht'
   have hbase : (t'.map (B.inclusion.map (s.inclusion i))).hom default = t.hom default := by
-    show (B.inclusion.map (s.inclusion i)).base (t'.hom default) = t.hom default
+    change (B.inclusion.map (s.inclusion i)).base (t'.hom default) = t.hom default
     rw [show t'.hom default = z from GeometricPoint.ofPoint_liesOver (s.piece i).obj z]
     exact hz
   have hfg := isFG_etaleStalk_of_isFiniteTypeLocallyConstantModuleSheaf B (s.piece i).obj

@@ -269,8 +269,7 @@ private theorem tensor_map_map_eq_self {R S : Type*} [CommRing R] [CommRing S] {
     {f : M →ₛₗ[σ] M'} {g : N →ₛₗ[σ] N'} {f' : M' →ₛₗ[τ] M} {g' : N' →ₛₗ[τ] N}
     (hf : ∀ x, f' (f x) = x) (hg : ∀ y, g' (g y) = y) (z : M ⊗[R] N) :
     TensorProduct.map f' g' (TensorProduct.map f g z) = z := by
-  induction z using TensorProduct.induction_on with
-  | zero => simp
+  induction z using TensorProduct.inductionOn with
   | tmul y ω => rw [TensorProduct.map_tmul, TensorProduct.map_tmul, hf, hg]
   | add x y hx hy => simp only [map_add, hx, hy]
 
@@ -359,8 +358,13 @@ private theorem powMapₛₗ_comp_eq_self {R S : Type*} [CommRing R] [CommRing S
 theorem columnFormsShapeMapₛₗ'_columnFormsShapeMapₛₗ (a : ℕ) (n : SimplexCategory)
     (x : (envelopeDPAlgebra s f).formsShape s.p a n.len) :
     columnFormsShapeMapₛₗ' s f hf a n (columnFormsShapeMapₛₗ s f hf a n x) = x :=
-  adicCompletionMapₛₗ_comp_eq_self _ _ _ _
-    (powMapₛₗ_comp_eq_self a _ _ (fun _ => rfl) (fun _ => rfl)) x
+  adicCompletionMapₛₗ_comp_eq_self
+    (ExteriorAlgebra.powMapₛₗ a (columnRingHom s f hf n) (columnDifferentialsHom s f hf n))
+    (ExteriorAlgebra.powMapₛₗ a (columnRingHom' s f hf n) (columnDifferentialsHom' s f hf n))
+    (map_pAdicIdeal_le s.p (columnRingHom s f hf n))
+    (map_pAdicIdeal_le s.p (columnRingHom' s f hf n))
+    (powMapₛₗ_comp_eq_self a (columnDifferentialsHom s f hf n)
+      (columnDifferentialsHom' s f hf n) (fun _ => rfl) (fun _ => rfl)) x
 
 /-- **The comparison of the two spellings of the forms is invertible**, the other way round. -/
 theorem columnFormsShapeMapₛₗ_columnFormsShapeMapₛₗ' (a : ℕ) (n : SimplexCategory)
@@ -368,8 +372,13 @@ theorem columnFormsShapeMapₛₗ_columnFormsShapeMapₛₗ' (a : ℕ) (n : Simp
       (((exteriorPowerFunctor (cosimplicialEnvelopeRing s f hf) a).functor.obj
         (cosimplicialEnvelopeDifferentials s f hf)).obj (op (op n)))) :
     columnFormsShapeMapₛₗ s f hf a n (columnFormsShapeMapₛₗ' s f hf a n y) = y :=
-  adicCompletionMapₛₗ_comp_eq_self _ _ _ _
-    (powMapₛₗ_comp_eq_self a _ _ (fun _ => rfl) (fun _ => rfl)) y
+  adicCompletionMapₛₗ_comp_eq_self
+    (ExteriorAlgebra.powMapₛₗ a (columnRingHom' s f hf n) (columnDifferentialsHom' s f hf n))
+    (ExteriorAlgebra.powMapₛₗ a (columnRingHom s f hf n) (columnDifferentialsHom s f hf n))
+    (map_pAdicIdeal_le s.p (columnRingHom' s f hf n))
+    (map_pAdicIdeal_le s.p (columnRingHom s f hf n))
+    (powMapₛₗ_comp_eq_self a (columnDifferentialsHom' s f hf n)
+      (columnDifferentialsHom s f hf n) (fun _ => rfl) (fun _ => rfl)) y
 
 /-- **The change of spelling of the forms is natural in the cosimplicial direction.**
 
@@ -720,8 +729,7 @@ theorem columnTensorShapeMapₛₗ_natural (a : ℕ) (ha : 0 < a) {n m : Simplex
       (MonoidalCategory.tensorObj (columnModule s f hf W)
         (columnFormsModule s f hf a)).restrictₛₗ φ.op.op
         (columnTensorShapeMapₛₗ s f hf W a ha n z) := by
-  induction z using TensorProduct.induction_on with
-  | zero => simp
+  induction z using TensorProduct.inductionOn with
   | tmul y ω =>
     rw [columnTensorShapeMapₛₗ_apply, columnTensorShapeMapₛₗ_apply,
       TensorProduct.map_tmul, TensorProduct.map_tmul, TensorProduct.map_tmul,
