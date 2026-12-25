@@ -1,7 +1,9 @@
 module
 
 public import Mathlib.Algebra.Lie.OfAssociative
+public import Mathlib.RingTheory.Artinian.Ring
 public import Mathlib.RingTheory.Henselian
+public import Mathlib.RingTheory.HopkinsLevitzki
 public import Mathlib.RingTheory.PicardGroup
 public import Mathlib.RingTheory.RegularLocalRing.Defs
 public import Mathlib.RingTheory.RingHom.EssFiniteType
@@ -94,7 +96,7 @@ private lemma finite_of_pow_smul_eq_bot
         have : x • a ∈ N := by
           rw [hN]
           exact Submodule.smul_mem_smul hx Submodule.mem_top
-        show x • Submodule.Quotient.mk a = 0
+        change x • Submodule.Quotient.mk a = 0
         rw [← Submodule.Quotient.mk_smul]
         exact (Submodule.Quotient.mk_eq_zero N).mpr this
     have : Module.Finite R N := by
