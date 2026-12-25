@@ -33,13 +33,13 @@ respect identities and composition of squares.
 ## Implementation notes
 
 Everything here is at the level of *presheaves* of modules: the universal property used is
-`PresheafOfModules.Derivation.Universal`, which factors derivations with values in an
+`PresheafOfModulesOfCommRing.Derivation.Universal`, which factors derivations with values in an
 arbitrary presheaf of modules.
 
 A presheaf of rings on `X` is a presheaf of commutative rings on the site of opens,
 `(Opens X)ᵒᵖ ⥤ CommRingCat`; the sheaf condition is available as the predicate
 `IsRingSheaf` but is nowhere used. A homomorphism `φ : O₁ → O₂` is recorded in the shape
-`O₁ ⟶ (𝟭 (Opens X)).op ⋙ O₂` that `PresheafOfModules.Derivation` expects; since
+`O₁ ⟶ (𝟭 (Opens X)).op ⋙ O₂` that `PresheafOfModulesOfCommRing.Derivation` expects; since
 `(𝟭 _).op ⋙ O₂ = O₂`, this is a morphism of presheaves of commutative rings.
 -/
 
@@ -71,7 +71,7 @@ of `O₁`. -/
   sga "3 VIIA 1.2.0" "more general",
   sga "3 VIIA 5.2" "more general"]
 abbrev IsDerivation {O₁ O₂ : PreRing X} (φ : O₁ ⟶ (𝟭 (Opens X)).op ⋙ O₂)
-    (M : PresheafOfModules (O₂ ⋙ forget₂ CommRingCat RingCat)) : Type _ :=
+    (M : PresheafOfModulesOfCommRing O₂) : Type _ :=
   M.Derivation φ
 
 /-- `Ω` (with derivation `d : Ω.Derivation φ`) is *the* module of differentials of `O₂` over
@@ -79,7 +79,7 @@ abbrev IsDerivation {O₁ O₂ : PreRing X} (φ : O₁ ⟶ (𝟭 (Opens X)).op �
 `D : M.Derivation φ` factors uniquely through `d` via a module homomorphism `Ω ⟶ M`. This
 is the representability of the functor `M ↦ Der_{O₁}(O₂, M)`. -/
 abbrev IsModuleOfDifferentials {O₁ O₂ : PreRing X} {φ : O₁ ⟶ (𝟭 (Opens X)).op ⋙ O₂}
-    {Ω : PresheafOfModules (O₂ ⋙ forget₂ CommRingCat RingCat)} (d : Ω.Derivation φ) : Type _ :=
+    {Ω : PresheafOfModulesOfCommRing O₂} (d : Ω.Derivation φ) : Type _ :=
   d.Universal
 
 /-- The category of arrows of `PreRing X`: objects are homomorphisms `φ : O₁ ⟶ O₂` of presheaves
@@ -96,8 +96,8 @@ abbrev φR {A B : PreRing X} (φ : A ⟶ B) := Functor.whiskerRight φ (forget�
 structure is pulled back along `φ`. -/
 @[sga "4 IV 11.1.4" "special case"]
 abbrev Ωres {A B : PreRing X} (φ : A ⟶ B)
-    (Ω : PresheafOfModules (B ⋙ forget₂ CommRingCat RingCat)) :
-    PresheafOfModules (A ⋙ forget₂ CommRingCat RingCat) :=
+    (Ω : PresheafOfModulesOfCommRing B) :
+    PresheafOfModulesOfCommRing A :=
   (PresheafOfModules.restrictScalars (φR φ)).obj Ω
 
 /-- Given a commutative square of presheaves of rings
@@ -111,7 +111,7 @@ composite `d' ∘ φ : O₂ → Ω'` (with `Ω'` viewed as an `O₂`-module via 
 is an `O₁`-derivation. -/
 def compDeriv {O₁ O₂ O₁' O₂' : PreRing X}
     {ι : O₁ ⟶ (𝟭 (Opens X)).op ⋙ O₂} {ι' : O₁' ⟶ (𝟭 (Opens X)).op ⋙ O₂'}
-    {Ω' : PresheafOfModules (O₂' ⋙ forget₂ CommRingCat RingCat)}
+    {Ω' : PresheafOfModulesOfCommRing O₂'}
     (d' : Ω'.Derivation ι') (φ : O₂ ⟶ O₂') (ψ : O₁ ⟶ O₁')
     (hcomm : ι ≫ φ = ψ ≫ ι') : (Ωres φ Ω').Derivation ι where
   d {U} := (d'.d (X := U)).comp ((φ.app U).hom : (O₂.obj U) →+* (O₂'.obj U)).toAddMonoidHom
@@ -132,7 +132,7 @@ def compDeriv {O₁ O₂ O₁' O₂' : PreRing X}
 /-- The additive map underlying `compDeriv` is exactly `f ↦ d'(φ f)`. -/
 theorem compDeriv_d {O₁ O₂ O₁' O₂' : PreRing X}
     {ι : O₁ ⟶ (𝟭 (Opens X)).op ⋙ O₂} {ι' : O₁' ⟶ (𝟭 (Opens X)).op ⋙ O₂'}
-    {Ω' : PresheafOfModules (O₂' ⋙ forget₂ CommRingCat RingCat)}
+    {Ω' : PresheafOfModulesOfCommRing O₂'}
     (d' : Ω'.Derivation ι') (φ : O₂ ⟶ O₂') (ψ : O₁ ⟶ O₁')
     (hcomm : ι ≫ φ = ψ ≫ ι') {U : (Opens X)ᵒᵖ} (f : O₂.obj U) :
     (compDeriv d' φ ψ hcomm).d f = d'.d ((φ.app U).hom f) := rfl
@@ -143,8 +143,8 @@ applied to the derivation `SheafDifferentials.compDeriv d' φ ψ hcomm`. -/
 @[ega "0 21.3.2" "more general"]
 def inducedMap {O₁ O₂ O₁' O₂' : PreRing X}
     {ι : O₁ ⟶ (𝟭 (Opens X)).op ⋙ O₂} {ι' : O₁' ⟶ (𝟭 (Opens X)).op ⋙ O₂'}
-    {Ω : PresheafOfModules (O₂ ⋙ forget₂ CommRingCat RingCat)}
-    {Ω' : PresheafOfModules (O₂' ⋙ forget₂ CommRingCat RingCat)}
+    {Ω : PresheafOfModulesOfCommRing O₂}
+    {Ω' : PresheafOfModulesOfCommRing O₂'}
     {d : Ω.Derivation ι} (hΩ : d.Universal) (d' : Ω'.Derivation ι')
     (φ : O₂ ⟶ O₂') (ψ : O₁ ⟶ O₁') (hcomm : ι ≫ φ = ψ ≫ ι') :
     Ω ⟶ Ωres φ Ω' :=
@@ -154,8 +154,8 @@ def inducedMap {O₁ O₂ O₁' O₂' : PreRing X}
 of `O₂`. -/
 theorem inducedMap_comp_d {O₁ O₂ O₁' O₂' : PreRing X}
     {ι : O₁ ⟶ (𝟭 (Opens X)).op ⋙ O₂} {ι' : O₁' ⟶ (𝟭 (Opens X)).op ⋙ O₂'}
-    {Ω : PresheafOfModules (O₂ ⋙ forget₂ CommRingCat RingCat)}
-    {Ω' : PresheafOfModules (O₂' ⋙ forget₂ CommRingCat RingCat)}
+    {Ω : PresheafOfModulesOfCommRing O₂}
+    {Ω' : PresheafOfModulesOfCommRing O₂'}
     {d : Ω.Derivation ι} (hΩ : d.Universal) (d' : Ω'.Derivation ι')
     (φ : O₂ ⟶ O₂') (ψ : O₁ ⟶ O₁') (hcomm : ι ≫ φ = ψ ≫ ι')
     {U : (Opens X)ᵒᵖ} (f : O₂.obj U) :
@@ -168,8 +168,8 @@ theorem inducedMap_comp_d {O₁ O₂ O₁' O₂' : PreRing X}
 satisfying the characterizing equation `β(d f) = d'(φ f)` equals the induced map. -/
 theorem inducedMap_unique {O₁ O₂ O₁' O₂' : PreRing X}
     {ι : O₁ ⟶ (𝟭 (Opens X)).op ⋙ O₂} {ι' : O₁' ⟶ (𝟭 (Opens X)).op ⋙ O₂'}
-    {Ω : PresheafOfModules (O₂ ⋙ forget₂ CommRingCat RingCat)}
-    {Ω' : PresheafOfModules (O₂' ⋙ forget₂ CommRingCat RingCat)}
+    {Ω : PresheafOfModulesOfCommRing O₂}
+    {Ω' : PresheafOfModulesOfCommRing O₂'}
     {d : Ω.Derivation ι} (hΩ : d.Universal) (d' : Ω'.Derivation ι')
     (φ : O₂ ⟶ O₂') (ψ : O₁ ⟶ O₁') (hcomm : ι ≫ φ = ψ ≫ ι')
     (β : Ω ⟶ Ωres φ Ω')
@@ -185,7 +185,7 @@ theorem inducedMap_unique {O₁ O₂ O₁' O₂' : PreRing X}
 identity on `Ω_{O₂/O₁}`. (Here `φ = 𝟙 O₂`, `ψ = 𝟙 O₁`, and `Ωres (𝟙 O₂) Ω = Ω`.) -/
 theorem inducedMap_id {O₁ O₂ : PreRing X}
     {ι : O₁ ⟶ (𝟭 (Opens X)).op ⋙ O₂}
-    {Ω : PresheafOfModules (O₂ ⋙ forget₂ CommRingCat RingCat)}
+    {Ω : PresheafOfModulesOfCommRing O₂}
     {d : Ω.Derivation ι} (hΩ : d.Universal)
     (hcomm : ι ≫ 𝟙 O₂ = 𝟙 O₁ ≫ ι) :
     inducedMap hΩ d (𝟙 O₂) (𝟙 O₁) hcomm = 𝟙 Ω :=
@@ -205,9 +205,9 @@ definitionally, so the composite has the same target as the left-hand side. -/
 theorem inducedMap_comp {O₁ O₂ O₁' O₂' O₁'' O₂'' : PreRing X}
     {ι : O₁ ⟶ (𝟭 (Opens X)).op ⋙ O₂} {ι' : O₁' ⟶ (𝟭 (Opens X)).op ⋙ O₂'}
     {ι'' : O₁'' ⟶ (𝟭 (Opens X)).op ⋙ O₂''}
-    {Ω : PresheafOfModules (O₂ ⋙ forget₂ CommRingCat RingCat)}
-    {Ω' : PresheafOfModules (O₂' ⋙ forget₂ CommRingCat RingCat)}
-    {Ω'' : PresheafOfModules (O₂'' ⋙ forget₂ CommRingCat RingCat)}
+    {Ω : PresheafOfModulesOfCommRing O₂}
+    {Ω' : PresheafOfModulesOfCommRing O₂'}
+    {Ω'' : PresheafOfModulesOfCommRing O₂''}
     {d : Ω.Derivation ι} (hΩ : d.Universal)
     {d' : Ω'.Derivation ι'} (hΩ' : d'.Universal)
     (d'' : Ω''.Derivation ι'')
