@@ -121,7 +121,7 @@ private theorem hasEtaleLocalProperty_isReduced_yoneda_siteObject
       (fun W : Scheme.{u} => IsReduced W) := by
   refine hasEtaleLocalProperty_of_representable B S hS _
     (fun W : Scheme.{u} => IsReduced W) (p.siteObject B S hS X) (Iso.refl _) ?_
-  show IsReduced (Spec (.of p.carrier))
+  change IsReduced (Spec (.of p.carrier))
   infer_instance
 
 /-- **Stacks 0H1M in the site.** A morphism of the big fppf site over `S` out of an object with
@@ -167,7 +167,7 @@ private theorem exists_comp_siteHom_schemePointRepresentative
       _ = B.inclusion.map A.hom := congrArg B.inclusion.map (Over.w h)
   · refine (BigFppfOver.toScheme B S hS).map_injective ?_
     rw [Functor.map_comp]
-    show B.inclusion.map (B.inclusion.preimage (X := A.left) (Y := Q.left) g) ≫
+    change B.inclusion.map (B.inclusion.preimage (X := A.left) (Y := Q.left) g) ≫
       B.inclusion.map (Over.Hom.left c) = (BigFppfOver.toScheme B S hS).map h
     rw [hpre, hcScheme]
     exact hg
@@ -315,7 +315,7 @@ theorem isResidualSpaceAt_fieldMorphism_of_mono
   · exact hasEtaleLocalProperty_isReduced_yoneda_siteObject B S hS p
   · refine hasEtaleLocalProperty_of_representable B S hS _
       (fun W : Scheme.{u} => IsLocallyNoetherian W) (p.siteObject B S hS X) (Iso.refl _) ?_
-    show IsLocallyNoetherian (Spec (.of p.carrier))
+    change IsLocallyNoetherian (Spec (.of p.carrier))
     infer_instance
   · rw [Subsingleton.elim z ((p.tautologicalPoint B S hS X).class B S hS
       (yoneda.obj (p.siteObject B S hS X))), pointsMap_fieldMorphism_tautologicalPoint]
@@ -451,7 +451,12 @@ theorem exists_comp_fieldMorphism_eq_of_range_pointsMap_subset_singleton
   have : (strat.stratum n).toFunctor.IsRepresentable := strat.isRepresentable_stratum n
   refine exists_comp_fieldMorphism_eq_of_yoneda_factorization B S hS hX hY hred f x hf p hpx
     hmono (strat.stratum n).toFunctor.reprX ((strat.stratum n).toFunctor.reprW.hom ≫
-      (strat.stratum n).ι ≫ (strat.openPart n).ι ≫ V.ι) (by infer_instance)
+      (strat.stratum n).ι ≫ (strat.openPart n).ι ≫ V.ι) (by
+        have h1 : Mono (strat.stratum n).ι := inferInstance
+        have h2 : Mono (strat.openPart n).ι := inferInstance
+        have h3 : Mono V.ι := inferInstance
+        have h0 : Mono (strat.stratum n).toFunctor.reprW.hom := IsIso.mono_of_iso _
+        exact mono_comp' h0 (mono_comp' h1 (mono_comp' h2 h3)))
     (gT ≫ (strat.stratum n).toFunctor.reprW.inv) ?_
     (pT ≫ (strat.stratum n).toFunctor.reprW.inv) ?_
   · simp only [Category.assoc, Iso.inv_hom_id_assoc]

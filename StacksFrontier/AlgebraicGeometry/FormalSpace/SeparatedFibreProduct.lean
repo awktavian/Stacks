@@ -143,7 +143,7 @@ private theorem surjective_specHomOf {R : CommRingCat.{u}} {T : Scheme.{u}} (h :
     [_root_.AlgebraicGeometry.IsClosedImmersion h] :
     Function.Surjective (specHomOf h).hom.toIntAlgHom := by
   obtain ⟨-, hs⟩ := _root_.AlgebraicGeometry.IsClosedImmersion.isAffine_surjective_of_isAffine h
-  show Function.Surjective ((Scheme.ΓSpecIso R).inv ≫ h.appTop).hom
+  change Function.Surjective ((Scheme.ΓSpecIso R).inv ≫ h.appTop).hom
   rw [CommRingCat.hom_comp, RingHom.coe_comp]
   exact hs.comp (ConcreteCategory.bijective_of_isIso (Scheme.ΓSpecIso R).inv).2
 
@@ -162,7 +162,6 @@ private theorem tensorHom_comp {A₁ A₂ : CommRingCat.{u}} {T T' : Scheme.{u}}
     tensorHom (u ≫ h₁) (u ≫ h₂) = u.appTop.hom.comp (tensorHom h₁ h₂) := by
   refine RingHom.ext fun w ↦ ?_
   induction w with
-  | zero => simp only [map_zero]
   | tmul a b =>
     simp only [tensorHom, specHomOf, Scheme.Hom.comp_appTop, CommRingCat.hom_comp,
       AlgHom.toRingHom_eq_coe, RingHom.coe_coe, Algebra.TensorProduct.lift_tmul,
@@ -182,7 +181,6 @@ private theorem tensorHom_comp_eq {A₁ A₂ : CommRingCat.{u}} {T T₁ T₂ : S
         (Algebra.TensorProduct.map (specHomOf k₁).hom.toIntAlgHom
           (specHomOf k₂).hom.toIntAlgHom w) := by
   induction w with
-  | zero => simp only [map_zero]
   | tmul a b =>
     simp only [tensorHom, specHomOf, Scheme.Hom.comp_appTop, CommRingCat.hom_comp,
       AlgHom.toRingHom_eq_coe, RingHom.coe_coe, Algebra.TensorProduct.lift_tmul,

@@ -221,11 +221,11 @@ theorem not_sub_mem_range_ringArtinSchreier_map [IsAlgClosed k] {μ : k'}
   have hgood₁ : f₀.map (algebraMap k k') ∈ noCoeffPosDvdSubgroup k' p := fun n _ hn => by
     rw [coeff_map, hf₀ n hn, map_zero]
   have hgood₂ : C μ * Polynomial.X ∈ noCoeffPosDvdSubgroup k' p := fun n hn hpn => by
-    rw [coeff_C_mul_X, if_neg]
+    rw [coeff_C_mul_X, ite_eq_right]
     rintro rfl
     exact hp.out.one_lt.ne' (Nat.dvd_one.mp hpn)
   have h1 := ((sub_mem_range_ringArtinSchreier_iff hgood₁ hgood₂).mp hdiff).1 1 one_ne_zero
-  rw [coeff_map, coeff_C_mul_X, if_pos rfl] at h1
+  rw [coeff_map, coeff_C_mul_X, ite_eq_left rfl] at h1
   exact hμ ⟨_, h1⟩
 
 /-- **`H¹(𝐀¹_k, 𝐙/p𝐙) → H¹(𝐀¹_{k'}, 𝐙/p𝐙)` is not surjective.** Let `k` be an algebraically closed
@@ -326,7 +326,7 @@ abbrev affineLineTorsionSheafSituation {n : ℕ} (hn : n ≠ 0) : TorsionSheafSi
   isTorsion := fun U x => by
     obtain ⟨R, hR, hRx⟩ := exists_sieve_nsmul_eq_zero_constantSheaf
       (affineLine k).smallEtaleTopology n (AddCommGrpCat.of (ULift.{max (u + 1) v} (ZMod n)))
-      (fun z => ULift.ext _ _ (by simp)) U x
+      (fun z => ULift.ext (by simp)) U x
     exact ⟨R, hR, fun V f hf => ⟨n, Nat.pos_of_ne_zero hn, hRx V f hf⟩⟩
 
 /-- **The phenomenon only occurs with `p`-power torsion coefficients.** Let `k'/k` be an
@@ -360,7 +360,7 @@ theorem bijective_etaleCohomologyRestrictionMap_affineLine_of_isUnit {n : ℕ} (
       (ringExpChar S.k) S.F := fun U x => by
     obtain ⟨R, hR, hRx⟩ := exists_sieve_nsmul_eq_zero_constantSheaf
       (affineLine k).smallEtaleTopology n (AddCommGrpCat.of (ULift.{max (u + 1) v} (ZMod n)))
-      (fun z => ULift.ext _ _ (by simp)) U x
+      (fun z => ULift.ext (by simp)) U x
     exact ⟨R, hR, fun V f hf => ⟨n, Nat.pos_of_ne_zero hn0, hcop, hRx V f hf⟩⟩
   exact TorsionSheafSituation.baseChangePrimeToCharacteristic.{w, v, u} S htors k' q
 

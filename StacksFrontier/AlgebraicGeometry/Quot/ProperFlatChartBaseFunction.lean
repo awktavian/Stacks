@@ -30,6 +30,32 @@ open Stacks.Sheaves.ToposPushforward (inverseImageCommRingFunctor)
 
 attribute [local instance] MorphismOfTopoi.preservesFiniteLimits
 
+open AlgebraicGeometry.Space
+attribute [local instance high]
+  preservesFiniteProducts_smallEtalePostcomp_AlgebraExtensionEtaleRestriction
+  hasLimitsOfShape_discrete_EtaleRestrictionInverseImageGlobalSection
+  hasTerminal_topos_EtaleRestrictionInverseImageGlobalSection
+  hasLimitsOfShape_discreteF_ProperFlatDeformationMapGlobalSection
+  hasLimitsOfShape_discrete₀_ProperFlatDeformationMapGlobalSection
+  hasDiscreteLimits_topos_ProperFlatDeformationMapGlobalSection
+  hasTerminal_topos_ProperFlatDeformationMapGlobalSection
+
+/-- File-local shortcut: the inverse image of a morphism of topoi preserves finite products
+(instance search through the generic paths times out). -/
+local instance (priority := high) preservesFiniteProducts_inverseImage_properFlatChartBaseFunction
+    {E : Type*} [Category E] {F : Type*} [Category F] (f : MorphismOfTopoi E F) :
+    PreservesFiniteProducts f.inverseImage :=
+  haveI := f.preservesFiniteLimits
+  inferInstance
+
+/-- File-local shortcut: the inverse image of a morphism of topoi preserves the terminal
+object (instance search through the generic paths times out). -/
+local instance (priority := high) isIso_terminalComparison_inverseImage_properFlatChartBaseFunction
+    {E : Type*} [Category E] {F : Type*} [Category F] [HasTerminal E] [HasTerminal F]
+    (f : MorphismOfTopoi E F) : IsIso (terminalComparison f.inverseImage) :=
+  haveI := f.preservesFiniteLimits
+  inferInstance
+
 universe u
 
 namespace AlgebraicGeometry.Space.ProperFlatLift

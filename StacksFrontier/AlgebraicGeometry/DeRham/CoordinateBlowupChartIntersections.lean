@@ -185,8 +185,8 @@ theorem chart_inf_chart_le_basicOpen (j k : Fin n) :
   rw [← germ_blowUpChartMap (Stacks.MoreMorphisms.coordinateIdeal R m n)
     (Stacks.MoreMorphisms.topAffineOpen R m n) (centreSection R m n j) x hxj] at hj hk
   change _ = Ideal.span {gj} at hj
-  change _ = Ideal.span {(coordinateBlowup R m n).presheaf.germ (chart R m n j) x hxj
-      ((chartMap R m n j).hom (coord R m n k))} at hk
+  change _ = Ideal.span (singleton ((coordinateBlowup R m n).presheaf.germ (chart R m n j) x hxj
+      ((chartMap R m n j).hom (coord R m n k)))) at hk
   rw [hgk] at hk
   exact isUnit_of_span_singleton_mul_eq (germ_chartMap_coord_mem_nonZeroDivisors R m n j x hxj)
     (hk.symm.trans hj)
@@ -323,7 +323,7 @@ theorem puncturedEquiv_resPunctured_chartMap (hn : 0 < n) (j : Fin n)
     puncturedEquiv R m n hn (resPunctured R m n (punctured_le_chart R m n hn j)
       ((chartMap R m n j).hom r)) = toFrac R m n r := by
   rw [puncturedEquiv, RingEquiv.symm_apply_eq]
-  show _ = ((coordinateBlowupToAmbient R m n).app _).hom (toFrac R m n r)
+  change _ = ((coordinateBlowupToAmbient R m n).app _).hom (toFrac R m n r)
   rw [← CommRingCat.comp_apply, ← CommRingCat.comp_apply, Scheme.Hom.appLE_map,
     Scheme.Hom.app_eq_appLE, Scheme.Hom.map_appLE]
 

@@ -327,7 +327,7 @@ include ha in
 theorem fppfStructurePresheaf_map_pointRingHom (r : R) :
     (fppfStructurePresheaf B S hS 𝒳).map a.inv.op (pointRingHom B S hS 𝒳 x e r) =
       pointRingHom B S hS 𝒳 y ey r := by
-  show (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map (𝒳.val.val.p.map a.inv)).op)
+  change (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map (𝒳.val.val.p.map a.inv)).op)
       ((Scheme.Γ.map e.hom.op) ((Scheme.ΓSpecIso (CommRingCat.of R)).inv r)) =
     (Scheme.Γ.map ey.hom.op) ((Scheme.ΓSpecIso (CommRingCat.of R)).inv r)
   rw [← toScheme_map_inv_comp B S hS 𝒳 e ey a ha, op_comp, Functor.map_comp]
@@ -386,7 +386,7 @@ instance isMonoidal_pointPullbackTransport :
       (fppfStructurePresheaf B S hS 𝒳) (fppfStructurePresheaf_isSheaf B S hS 𝒳)
         (modulesPresheaf B S hS 𝒳 M ⊗ modulesPresheaf B S hS 𝒳 N)) a.inv.op (m ⊗ₜ n)).symm.trans ?_
     exact congrArg (pointTensorMap B S hS 𝒳 y M N).hom
-      (PresheafOfModules.Monoidal.tensorObj_map_tmul _ _ _)
+      (PresheafOfModulesOfCommRing.Monoidal.tensorObj_map_tmul _ _ _)
 
 include ha in
 /-- The inverse 2-arrow `a.symm` satisfies the compatibility of `pointPullbackTransport`. -/

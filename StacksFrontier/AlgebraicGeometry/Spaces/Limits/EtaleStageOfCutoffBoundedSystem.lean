@@ -55,6 +55,16 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 attribute [local instance] MorphismProperty.relative_isStableUnderBaseChange
 
+/-- Pullbacks in the big fppf category over `S` (instance search times out without this
+shortcut). -/
+local instance hasPullbacks_bigFppfOver_etaleStageOfCutoffBoundedSystem :
+    HasPullbacks (BigFppfOver B S hS) :=
+  hasPullbacks_bigFppfOver B S hS
+
+local instance (priority := high) hasPullback_bigFppfOver_etaleStageOfCutoffBoundedSystem
+    {X Y Z : BigFppfOver B S hS} (f : X ⟶ Z) (g : Y ⟶ Z) : HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 /-- A morphism `f₀ : X₀ ⟶ Y₀` of algebraic spaces over `S`, locally of finite presentation, with
 `X₀` and `Y₀` quasi-compact and `Y₀` quasi-separated, has a square of affine étale charts: an
 étale `b : U ⟶ Y₀` and an étale surjective `a : V ⟶ X₀` from affine objects, with a
@@ -231,7 +241,7 @@ private theorem LimitBridge.exists_etale_map_pullback_snd [IsCofiltered (Over i�
   let cL := T.mapCone L.cone
   have hqL : cL.π.app j₀ ≫ T.map (yoneda.preimage (C.baseMap j₀)) =
       T.map (yoneda.preimage L.toBase) := by
-    show T.map (L.cone.π.app j₀) ≫ _ = _
+    change T.map (L.cone.π.app j₀) ≫ _ = _
     rw [← Functor.map_comp, L.π_app_comp_preimage_baseMap j₀]
   have : AlgebraicGeometry.Etale ((Over.pullback (cL.π.app j₀)).map φ₁).left := by
     refine (prop_overPullback_map_left_iff_pullback_snd _ fbase (cL.π.app j₀)).mpr ?_
@@ -241,7 +251,7 @@ private theorem LimitBridge.exists_etale_map_pullback_snd [IsCofiltered (Over i�
     X₁ Y₁ φ₁
   have hqj : C.schemeDiagram.map jj.hom ≫ T.map (yoneda.preimage (C.baseMap j₀)) =
       T.map (yoneda.preimage (C.baseMap jj.left)) := by
-    show T.map (C.siteDiagram.map jj.hom) ≫ _ = _
+    change T.map (C.siteDiagram.map jj.hom) ≫ _ = _
     rw [← Functor.map_comp, C.siteDiagram_map_comp_preimage_baseMap jj.hom]
   refine ⟨jj.left, (prop_iteratedPullback_snd_iff T _ r (yoneda.preimage (C.baseMap j₀))
     (yoneda.preimage (C.baseMap jj.left)) (C.schemeDiagram.map jj.hom) hqj).mp ?_⟩

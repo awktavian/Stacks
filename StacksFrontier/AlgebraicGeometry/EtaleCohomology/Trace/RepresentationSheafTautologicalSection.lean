@@ -243,7 +243,7 @@ theorem representationFibreEquiv_smul
     (γ : EtaleFundamentalGroup X.1 x)
     (v : finiteEtaleFiber x (representationFiniteEtaleCover B X x Λ ρ)) :
     representationFibreEquiv B X x Λ ρ
-        ((γ.app (representationFiniteEtaleCover B X x Λ ρ)).hom v) =
+        ((γ.asIso.app (representationFiniteEtaleCover B X x Λ ρ)).hom v) =
       finiteTypeContinuousModuleRepresentation Λ _ ρ γ (representationFibreEquiv B X x Λ ρ v) := by
   obtain ⟨a, rfl⟩ :=
     (geometricFibreSetEquiv B X x ((representationSetSheaf B X x Λ).obj ρ)).surjective v
@@ -303,6 +303,7 @@ theorem representationFibreEquiv_scalar
       ρ).hom.hom.hom.hom.hom) a
     m
 
+omit [ConnectedSpace X.1] in
 /-- **The tautological sections are natural.** For a morphism `f : A ⟶ A'` of finite locally
 constant sheaves of sets on the site of Stacks 021B, `f` carries the tautological section of `A`
 over its representing cover to the restriction of the tautological section of `A'` along the

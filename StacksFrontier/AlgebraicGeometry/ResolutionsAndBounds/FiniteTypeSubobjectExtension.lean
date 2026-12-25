@@ -592,7 +592,7 @@ theorem isCompact_preimage_ι_of_quasiSeparatedSpace {X : Scheme.{u}} [QuasiSepa
   rw [(Y.ι.isOpenEmbedding.isEmbedding).isCompact_iff]
   have himg : (Y.ι.base '' ((Y.ι ⁻¹ᵁ V : Y.toScheme.Opens) : Set Y.toScheme)) =
       (V : Set X) ∩ (Y : Set X) := by
-    show ⇑Y.ι '' (⇑Y.ι ⁻¹' (V : Set X)) = _
+    change ⇑Y.ι '' (⇑Y.ι ⁻¹' (V : Set X)) = _
     rw [Set.image_preimage_eq_inter_range, Scheme.Opens.range_ι]
   rw [himg]
   exact QuasiSeparatedSpace.inter_isCompact _ _ V.2 hVc Y.2 hYc
@@ -664,6 +664,9 @@ theorem exists_subobject_step {X : Scheme.{u}} [QuasiSeparatedSpace X]
         (C : X.Modules)).app W') := isIso_app_of_isIso _ W'
     rw [Scheme.Modules.Hom.comp_app]
     infer_instance
+  have : Mono (B.arrow ≫ (Scheme.Modules.restrictFunctorIsoPullback Y.ι).hom.app
+      (C : X.Modules)) :=
+    mono_comp _ ((Scheme.Modules.restrictFunctorIsoPullback Y.ι).app (C : X.Modules)).hom
   obtain ⟨K, hKqc, p, hpmono, hpV, hKY⟩ :=
     exists_subobject_of_restrict (C : X.Modules) Y V (B : Y.toScheme.Modules)
       (B.arrow ≫ (Scheme.Modules.restrictFunctorIsoPullback Y.ι).hom.app (C : X.Modules)) hφapp

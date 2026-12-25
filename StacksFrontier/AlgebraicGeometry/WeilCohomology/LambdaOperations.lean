@@ -192,6 +192,9 @@ theorem isFiniteLocallyFree_exteriorPower
     (hF : Stacks.FiniteLocallyFree.IsFiniteLocallyFree.{u, v, u₁} F) :
     Stacks.FiniteLocallyFree.IsFiniteLocallyFree.{u, v, u₁} (A.exteriorPower n) := by
   classical
+  have _hP : ∀ (U : C) (K : Type u), HasColimitsOfShape (Discrete K)
+      (PresheafOfModules.{u} ((Sheaf.toRingCat J Osharp).over U).obj) :=
+    fun _ _ => PresheafOfModules.hasColimitsOfShape _ _
   obtain ⟨q, hq, hft⟩ := hF.exists_isFiniteLocallyFreeData
   let _lo : ∀ i : q.I, LinearOrder ((q.generators i).I) :=
     fun _ => IsWellOrder.linearOrder WellOrderingRel
@@ -203,7 +206,7 @@ theorem isFiniteLocallyFree_exteriorPower
   refine ⟨⟨q.I, q.X, q.coversTop, fun i =>
       ⟨↥(Set.powersetCard ((q.generators i).I) n),
         ((A.exteriorPower n).over (q.X i)).freeHomEquiv (E i).hom,
-        by rw [Equiv.symm_apply_apply]; infer_instance⟩⟩,
+        by rw [Equiv.symm_apply_apply]; exact IsIso.epi_of_iso _⟩⟩,
     ⟨fun i => by
       dsimp only [_root_.SheafOfModules.GeneratingSections.π]
       rw [Equiv.symm_apply_apply]
@@ -427,7 +430,7 @@ theorem lambdaOperation_classOf (h : ExteriorPowersData X) (r : ℕ) (E : X.Modu
     lambdaOperation h r (classOf X E) =
       classOf X (Scheme.Modules.exteriorPower E (r : ℤ)) := by
   rw [lambdaOperation, exteriorClassAddHom_classOf h E hE]
-  show PowerSeries.coeff r (exteriorClassUnit X E : PowerSeries (VectorBundleKZero X)) = _
+  change PowerSeries.coeff r (exteriorClassUnit X E : PowerSeries (VectorBundleKZero X)) = _
   rw [exteriorClassUnit_val, coeff_exteriorClassSeries]
 
 /-- `λ⁰` is the constant map `1`: the zeroth exterior power of any finite locally free module
@@ -503,7 +506,7 @@ theorem lambdaOperation_pullback (f : X ⟶ Y)
       refine Units.ext ?_
       rw [exteriorClassUnit_val, hseries]
       rfl
-    show exteriorClassAddHom hX (p (classOf Y E)) =
+    change exteriorClassAddHom hX (p (classOf Y E)) =
       mapClassAddHom p (exteriorClassAddHom hY (classOf Y E))
     rw [hp E hE, exteriorClassAddHom_classOf hX _ hpE,
       exteriorClassAddHom_classOf hY E hE, hunit]

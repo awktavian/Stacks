@@ -128,7 +128,7 @@ private lemma tensorHom_tmul (X : RingedSpace.{u, u})
     {F F' G G' : PresheafOfModules.{u}
       (Stacks.SheafOfModules.TensorSheafification.structureRingPresheaf X.presheaf)}
     (f : F ⟶ F') (g : G ⟶ G') (U : (Opens X)ᵒᵖ) (x : F.obj U) (y : G.obj U) :
-    ((PresheafOfModules.Monoidal.tensorHom (R := X.presheaf) f g).app U)
+    ((PresheafOfModulesOfCommRing.Monoidal.tensorHom (R := X.presheaf) f g).app U)
       (TensorProduct.tmul (X.presheaf.obj U) x y) =
     TensorProduct.tmul (X.presheaf.obj U) (f.app U x) (g.app U y) := rfl
 
@@ -175,8 +175,7 @@ private noncomputable def associatedPresheafTensorIso (R : CommRingCat.{u})
   refine PresheafOfModules.isoMk (fun U ↦ associatedPresheafTensorIsoAt R X α U.unop M N)
     (fun {U V} i ↦ ?_)
   refine ModuleCat.hom_ext (LinearMap.ext fun x ↦ ?_)
-  induction x using TensorProduct.induction_on with
-  | zero => exact (map_zero _).trans (map_zero _).symm
+  induction x using TensorProduct.inductionOn with
   | add x y hx hy =>
     exact (map_add _ x y).trans ((congrArg (fun t ↦ t + _) hx).trans
       ((congrArg (fun t ↦ _ + t) hy).trans (map_add _ x y).symm))
@@ -185,10 +184,7 @@ private noncomputable def associatedPresheafTensorIso (R : CommRingCat.{u})
     let : Module ↑((constantRingPresheaf X ↑R).obj U) (TensorProduct ↑R ↑M ↑N) :=
       inferInstanceAs (Module ↑((constantRingPresheaf X ↑R).obj U)
         ↑((constantModulePresheaf X (M ⊗ N)).obj U))
-    induction z using TensorProduct.induction_on with
-    | zero =>
-      exact ((congrArg _ (TensorProduct.tmul_zero _ a)).trans (map_zero _)).trans
-        (((congrArg _ (TensorProduct.tmul_zero _ a)).trans (map_zero _)).symm)
+    induction z using TensorProduct.inductionOn with
     | add z w hz hw =>
       exact ((congrArg _ (TensorProduct.tmul_add a z w)).trans ((map_add _ _ _).trans
         ((congrArg (fun t ↦ t + _) hz).trans ((congrArg (fun t ↦ _ + t) hw).trans
@@ -227,7 +223,7 @@ private lemma associatedSheafTensorIso_tmul_tensorUnitSection
           (TensorProduct.tmul R m n)) =
       ((Stacks.SheafOfModules.TensorSheafification.toSheafify (Spec R).toRingedSpace.presheaf
           (structureSheafRing (Spec R).toRingedSpace).property
-          (PresheafOfModules.Monoidal.tensorObj
+          (PresheafOfModulesOfCommRing.Monoidal.tensorObj
             (associatedSheaf (Spec R).toRingedSpace (Scheme.ΓSpecIso R).inv.hom M).val
             (associatedSheaf (Spec R).toRingedSpace (Scheme.ΓSpecIso R).inv.hom N).val)).app
         (op ⊤))
@@ -354,9 +350,9 @@ private lemma tildeTensorComparison_hom_tmul (R : CommRingCat.{u})
         (TensorProduct.tmul ((Spec R).presheaf.obj (.op ⊤))
           ((tilde.toOpen M ⊤).hom m) ((tilde.toOpen N ⊤).hom n)) := by
   rw [homEquiv_apply]
-  show (((Stacks.SheafOfModules.TensorSheafification.sheafify (Spec R).toRingedSpace.presheaf
+  change (((Stacks.SheafOfModules.TensorSheafification.sheafify (Spec R).toRingedSpace.presheaf
       (structureSheafRing (Spec R).toRingedSpace).property).map
-      (PresheafOfModules.Monoidal.tensorHom
+      (PresheafOfModulesOfCommRing.Monoidal.tensorHom
         ((tildeAssociatedSheafNatIso R).val.inv.app M).val
         ((tildeAssociatedSheafNatIso R).val.inv.app N).val)).val.app (op ⊤))
       (((associatedSheafTensorIso R M N).hom.val.app (op ⊤))
@@ -365,11 +361,11 @@ private lemma tildeTensorComparison_hom_tmul (R : CommRingCat.{u})
   rw [(tildeAssociatedSheafNatIso R).property,
     associatedSheafTensorIso_tmul_tensorUnitSection]
   refine (sheafify_map_apply (Spec R).toRingedSpace
-    (PresheafOfModules.Monoidal.tensorObj
+    (PresheafOfModulesOfCommRing.Monoidal.tensorObj
       (associatedSheaf (Spec R).toRingedSpace (Scheme.ΓSpecIso R).inv.hom M).val
       (associatedSheaf (Spec R).toRingedSpace (Scheme.ΓSpecIso R).inv.hom N).val)
-    (PresheafOfModules.Monoidal.tensorObj (tilde M).val (tilde N).val)
-    (PresheafOfModules.Monoidal.tensorHom
+    (PresheafOfModulesOfCommRing.Monoidal.tensorObj (tilde M).val (tilde N).val)
+    (PresheafOfModulesOfCommRing.Monoidal.tensorHom
       ((tildeAssociatedSheafNatIso R).val.inv.app M).val
       ((tildeAssociatedSheafNatIso R).val.inv.app N).val)
     (op ⊤)
@@ -468,7 +464,7 @@ theorem tildeTensorIso_natural (R : CommRingCat.{u})
   rw [show (f ⊗ₘ g).hom (m ⊗ₜ[R] n) = f.hom m ⊗ₜ g.hom n from rfl, tildeTensorIso_hom_tmul,
     tildeTensorIso_hom_tmul]
   have h := sheafify_map_apply (Spec R).toRingedSpace _ _
-    (PresheafOfModules.Monoidal.tensorHom (tilde.map f).val (tilde.map g).val)
+    (PresheafOfModulesOfCommRing.Monoidal.tensorHom (tilde.map f).val (tilde.map g).val)
     (op ⊤) (TensorProduct.tmul ((Spec R).toRingedSpace.presheaf.obj (op ⊤))
       ((tilde.toOpen M ⊤).hom m) ((tilde.toOpen N ⊤).hom n))
   change _ = (Stacks.SheafOfModules.TensorSheafification.toSheafify (Spec R).presheaf

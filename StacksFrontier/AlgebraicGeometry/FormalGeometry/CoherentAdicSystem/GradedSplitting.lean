@@ -50,7 +50,8 @@ determines `Φ_F` completely.
 Only the uniqueness half of [Stacks, Tag 0EH6] is carried here, and the two tag attributes below
 say so. The *existence* of `Φ_F` — with the enlargement of `c` it requires, and the identity that
 `Φ_F` followed by `T_j ↦ f_j` is the inclusion `⨁ I ^ (n d) F ⟶ ⨁ I ^ n F` — is proved in
-`StacksFrontier/AlgebraicGeometry/FormalGeometry/CoherentAdicSystem/GradedSplittingCharts.lean`. There
+`StacksFrontier/AlgebraicGeometry/FormalGeometry/CoherentAdicSystem/GradedSplittingCharts.lean`.
+There
 `Stacks.Coherent.exists_gradedSplitting` builds the map, and
 `Stacks.Coherent.existsUnique_gradedSplitting` states the tag without restriction, combining that
 existence with `gradedSplitting_unique` below.
@@ -285,8 +286,7 @@ public def IsGradedSplitting (A : Type u) [CommRing A] (J : Ideal A) {X : Scheme
       (idealPowerMultiple (baseIdealSheaf A J fX) (σ.degree * d) F).toSubmodule.obj (op U)),
     Scheme.Modules.Hom.app (Ψ σ) U ⟨baseSectionHom A fX U g • m, hmem⟩ =
       baseSectionHom A fX U
-        (MvPolynomial.coeff σ
-          (extendLinearMaps (J ^ d) ψ (reesMonomial J d σ.degree ⟨g, hg⟩))) • m
+        ((extendLinearMaps (J ^ d) ψ (reesMonomial J d σ.degree ⟨g, hg⟩)).coeff σ) • m
 
 /-- The uniqueness half of [Stacks, Tag 0EH6]. Let `I = (f₁, …, f_r)` be an ideal of a Noetherian
 ring `A` with `cd(A, I) = 1`, let `φ_j : I ^ c ⟶ A` split the inclusion against the generators,

@@ -78,7 +78,7 @@ attribute [local instance 10000] HasDerivedCategory.standard
 def restrictCompIso {X X' Y : Scheme.{u}} (g' : Y ⟶ X') (h : X' ⟶ X) (g : Y ⟶ X)
     [IsOpenImmersion g'] [IsOpenImmersion h] [IsOpenImmersion g] (hfac : g' ≫ h = g) :
     derivedRestrict h ⋙ derivedRestrict g' ≅ derivedRestrict g :=
-  Functor.mapDerivedCategoryCompIso
+  Functor.mapDerivedCategoryCompIsoOfCompIso
     ((Scheme.Modules.restrictFunctorComp g' h).symm ≪≫ Scheme.Modules.restrictFunctorCongr hfac)
 
 /-- **The preimage of a set under an open immersion is quasi-compact as soon as the part of the
@@ -200,7 +200,7 @@ private theorem exists_isPerfect_lift_sup {X Y : Scheme.{u}} [QuasiSeparatedSpac
   have hTsets : ⇑f₀.base ⁻¹' (⇑(g.opensRange ⊔ V : X.Opens).ι.base ⁻¹' T) =
       ⇑hV.fromSpec.base ⁻¹' T := by
     ext z
-    show ⇑(g.opensRange ⊔ V : X.Opens).ι.base (⇑f₀.base z) ∈ T ↔ ⇑hV.fromSpec.base z ∈ T
+    change ⇑(g.opensRange ⊔ V : X.Opens).ι.base (⇑f₀.base z) ∈ T ↔ ⇑hV.fromSpec.base z ∈ T
     rw [comp_base_apply_eq hf₀]
   have hTf : IsCompact
       ((⇑f₀.base ⁻¹' (⇑(g.opensRange ⊔ V : X.Opens).ι.base ⁻¹' T))ᶜ) := by
@@ -223,7 +223,7 @@ private theorem exists_isPerfect_lift_sup {X Y : Scheme.{u}} [QuasiSeparatedSpac
   have hPsets : ⇑g₀.base ⁻¹' (⇑(g.opensRange ⊔ V : X.Opens).ι.base ⁻¹' T) =
       ⇑g.base ⁻¹' T := by
     ext y
-    show ⇑(g.opensRange ⊔ V : X.Opens).ι.base (⇑g₀.base y) ∈ T ↔ ⇑g.base y ∈ T
+    change ⇑(g.opensRange ⊔ V : X.Opens).ι.base (⇑g₀.base y) ∈ T ↔ ⇑g.base y ∈ T
     rw [comp_base_apply_eq hg₀]
   obtain ⟨R₁, β₁, hR₁p, hR₁T, -, hsplit⟩ :=
     exists_isPerfect_lift_of_cover_spec g₀ f₀ hcover

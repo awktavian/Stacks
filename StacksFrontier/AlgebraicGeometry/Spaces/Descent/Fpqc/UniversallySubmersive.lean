@@ -51,6 +51,17 @@ attribute [local instance] pointTopology
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
+/-- Pullbacks of presheaves on `BigFppfOver B S hS`, given directly: instance search for them
+times out under Lean v4.35.0. -/
+local instance (priority := high) hasPullbacks_presheaf_UniversallySubmersive :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
+  Limits.functorCategoryHasLimitsOfShape
+
+local instance (priority := high) hasPullback_presheaf_UniversallySubmersive
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  (hasPullbacks_presheaf_UniversallySubmersive B S hS).has_limit _
+
 /-! ### Submersiveness as a property of morphisms of algebraic spaces -/
 
 /-- Submersiveness of a morphism of algebraic spaces over `S` is unchanged by precomposing with
@@ -119,7 +130,7 @@ theorem isSubmersive_of_fpqcCovering {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y
         pointsMap B S hS X.obj f.hom ∘ pointsMap B S hS (Xi i).obj (q i).hom := by
     rw [← pointsMap_comp, ← pointsMap_comp]
     exact congrArg (pointsMap B S hS (Xi i).obj) pullback.condition
-  show Topology.IsQuotientMap (pointsMap B S hS X.obj f.hom)
+  change Topology.IsQuotientMap (pointsMap B S hS X.obj f.hom)
   rw [Topology.isQuotientMap_iff]
   refine ⟨Topology.isCoinducing_iff.mpr fun V ↦ ⟨fun hV ↦ ?_, fun hV ↦ ?_⟩, fun y ↦ ?_⟩
   · refine isOpen_of_fpqcCovering_preimages B S hS Y.property (fun i ↦ (g i).hom) hg V fun i ↦ ?_

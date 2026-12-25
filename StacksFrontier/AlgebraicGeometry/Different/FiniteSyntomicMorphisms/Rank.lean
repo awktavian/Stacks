@@ -116,7 +116,7 @@ private noncomputable def universalCarrierLinearEquiv (d : ℕ) [NeZero d]
     map_add' := by
       intro x y
       funext i
-      exact ULift.ext _ _ (s.add_coeff x y i)
+      exact ULift.ext (s.add_coeff x y i)
     map_smul' := by
       intro a x
       funext i
@@ -166,7 +166,7 @@ theorem universalFamily_isFiniteLocallyFreeOfRank (d : ℕ) [NeZero d] :
       CommRingCat.of (ULift.{u} (UniversalFiniteFreeModule d)) :=
     CommRingCat.ofHom (RingHom.ulift (algebraMap (universalRing d) (UniversalFiniteFreeModule d)))
   let f := Spec.map φ
-  show Stacks.Morphisms.IsFiniteLocallyFreeOfRank f d
+  change Stacks.Morphisms.IsFiniteLocallyFreeOfRank f d
   let Q : (Spec (CommRingCat.of (ULift.{u} (universalRing d)))).Modules :=
     (Scheme.Modules.pushforward f).obj
       (SheafOfModules.unit

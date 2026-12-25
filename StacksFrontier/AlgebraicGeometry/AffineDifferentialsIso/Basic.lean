@@ -171,12 +171,12 @@ theorem d_comorphism_eq_zero (V' : S.Opens) (b : Γ(S, V')) :
       (fun y y' => by rw [map_add, map_add]))
     0
     (fun y y' => by
-      show E W' ((h.appLE (S.basicOpen s) W' _) (y * y')) = _
+      change E W' ((h.appLE (S.basicOpen s) W' _) (y * y')) = _
       rw [map_mul, hmul]
       rfl)
     (fun _ _ => by simp)
     (fun a => by
-      show E W' ((h.appLE (S.basicOpen s) W' _)
+      change E W' ((h.appLE (S.basicOpen s) W' _)
         (algebraMap Γ(S, V) Γ(S, S.basicOpen s) a)) = (0 : Γ(T, W'))
       have halg : (h.appLE (S.basicOpen s) W' (fun y hy => hy))
             (algebraMap Γ(S, V) Γ(S, S.basicOpen s) a) =
@@ -208,7 +208,7 @@ include hmul hres hzero
 sections pulled back from `S` along `k ≫ f`, read on the pushforward along `k` as a
 derivation of the structure sheaf of `X` along the comorphism of `f`. -/
 noncomputable def pushforwardDerivation :
-    ((Scheme.Modules.pushforward k).obj T).val.Derivation f.c where
+    PresheafOfModulesOfCommRing.Derivation ((Scheme.Modules.pushforward k).obj T).val f.c where
   d {W} := (E (k ⁻¹ᵁ W.unop)).comp (k.app W.unop).hom.toAddMonoidHom
   d_mul {W} a b := by
     have h1 : E (k ⁻¹ᵁ W.unop) ((k.app W.unop).hom (a * b)) =
@@ -319,7 +319,7 @@ theorem exists_relativeDifferentials_hom_of_affine (hV : IsAffineOpen V) (hUV : 
     (toStructuralDerivation f _
       (pushforwardDerivation hU.fromSpec f (fun W => E₀ W le_top) hmul hres hzero))
   exact ⟨fun W => E₀ W le_top, ψ, hd3, hres,
-    fun W a => PresheafOfModules.Derivation.congr_d hψ a⟩
+    fun W a => PresheafOfModulesOfCommRing.Derivation.congr_d hψ a⟩
 
 end Affine
 

@@ -405,7 +405,7 @@ theorem quotientBaseUnderlyingCone_comp_toBase (i : ιᵒᵖ) :
         (quotientBaseToBase A B hA K hK).app i =
       (quotientBase A B hA (⨆ i, K i)).hom := by
   apply B.inclusion.map_injective
-  show Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor (le_iSup K i.unop))) ≫
+  change Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor (le_iSup K i.unop))) ≫
       Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk (K i.unop))) =
     Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk (⨆ i, K i)))
   rw [← Spec.map_comp]
@@ -499,7 +499,7 @@ theorem isPullback_quotientSpaceDiagram_map {i j : ιᵒᵖ} (f : i ⟶ j) :
   set m : pullback (t.app i) φ ⟶ pullback (t.app j) φ :=
     pullback.map (t.app i) φ (t.app j) φ a (𝟙 X)
       (𝟙 (yoneda.obj (affineBaseObject A B hA)))
-      (by simpa using hcomp.symm) (by simp) with hm
+      ((Category.comp_id _).trans hcomp.symm) (by simp) with hm
   have hfirst : m ≫ pullback.fst (t.app j) φ = pullback.fst (t.app i) φ ≫ a :=
     pullback.lift_fst _ _ _
   have hsecond' : m ≫ pullback.snd (t.app j) φ = pullback.snd (t.app i) φ ≫ 𝟙 X :=
@@ -518,7 +518,7 @@ theorem isClosedImmersion_toScheme_map_quotientBaseDiagram_map {i j : ιᵒᵖ} 
     _root_.AlgebraicGeometry.IsClosedImmersion
       ((BigFppfOver.toScheme B (Spec (.of A)) hA).map
         ((quotientBaseDiagram A B hA K hK).map f)) := by
-  show _root_.AlgebraicGeometry.IsClosedImmersion
+  change _root_.AlgebraicGeometry.IsClosedImmersion
     (Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor (hK (leOfHom f.unop)))))
   exact _root_.AlgebraicGeometry.IsClosedImmersion.spec_of_surjective _
     (Ideal.Quotient.factor_surjective (hK (leOfHom f.unop)))

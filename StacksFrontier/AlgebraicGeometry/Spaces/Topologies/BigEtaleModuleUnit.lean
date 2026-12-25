@@ -180,16 +180,20 @@ theorem baseChangeIsSheaf_of_isSheaf (R : Sheaf K RingCat.{u + 1})
   intro M
   let Pab := (SheafOfModules.toSheaf _).obj ((associatedSheaf V₀ hV₀ e).obj M)
   let Q : Sheaf K AddCommGrpCat.{u + 1} := ⟨Pab.obj, hK Pab⟩
-  let eb : (toSlice T V).op ⋙ Q.obj ≅
-      ((Stacks.TerminalBaseChange.baseChangePresheaf.{u + 1} (ringPresheaf (T := T) (V := V))
-          (isTerminalOfIso V₀ hV₀ e)).obj M).presheaf :=
-    (sheafToPresheaf _ _).mapIso ((SheafOfModules.toSheaf _).mapIso
+  let eb₀ := (sheafToPresheaf _ _).mapIso ((SheafOfModules.toSheaf _).mapIso
       ((Stacks.DenseSubsiteBaseChange.associatedSheafRestrictionIso
         (baseChangeIsSheaf V₀ hV₀ e)).app M))
+  let eb : (toSlice T V).op ⋙ Q.obj ≅
+      ((Stacks.TerminalBaseChange.baseChangePresheaf.{u + 1} (ringPresheaf (T := T) (V := V))
+          (isTerminalOfIso V₀ hV₀ e)).obj M).presheaf := eb₀
   exact (Presheaf.isSheaf_of_iso_iff eb).1 ((toSlice T V).op_comp_isSheaf _ _ Q)
 
 end AffineSchemesOver
 
+set_option maxHeartbeats 1000000 in
+-- the proof elaborates sheafification and module pullback along the fppf-to-étale ringed hom
+set_option synthInstance.maxHeartbeats 400000 in
+-- instance search for sheafification on the slices of the big fppf site is expensive
 open AffineSchemesOver Stacks.DenseSubsiteBaseChange in
 /-- **The unit of `ε_X^* ⊣ ε_{X,*}` is invertible on sections over an affine object** over which
 the module has a global presentation. -/
@@ -204,11 +208,6 @@ theorem isIso_fppfToBigEtale_unit_val_app_of_hasGlobalPresentation
     ⟨inferInstance⟩
   have i2 : PLift ((bigFppfRingedSite T X).J.WEqualsLocallyBijective AddCommGrpCat.{u + 1}) :=
     ⟨inferInstance⟩
-  have i3 : PLift (HasWeakSheafify ((bigFppfRingedSite T X).J.over
-      ((fppfToBigEtaleRingedHom T E h X).u.obj W)) AddCommGrpCat.{u + 1}) := ⟨inferInstance⟩
-  have i4 : PLift (((bigFppfRingedSite T X).J.over
-      ((fppfToBigEtaleRingedHom T E h X).u.obj W)).WEqualsLocallyBijective AddCommGrpCat.{u + 1}) :=
-    ⟨inferInstance⟩
   have hK0 : ∀ P : Sheaf ((bigFppfRingedSite T X).over
         ((fppfToBigEtaleRingedHom T E h X).u.obj W)).J AddCommGrpCat.{u + 1},
       Presheaf.IsSheaf ((E.bigEtaleRingedSite (etaleSpace T E h X)).over W).J
@@ -216,7 +215,7 @@ theorem isIso_fppfToBigEtale_unit_val_app_of_hasGlobalPresentation
     intro P
     have := ((fppfToBigEtaleRingedHom T E h X).localized W).isMorphismOfSites.isContinuous
     exact ((((fppfToBigEtaleRingedHom T E h X).localized W).u.sheafPushforwardContinuous
-      AddCommGrpCat.{u + 1} _ _).obj P).cond
+      AddCommGrpCat.{u + 1} _ _).obj P).property
   cases E with
   | mk eSchemeSite eSchemeMem eFppfSite eFppfMem eInitial eInitialSmall eInitialEtale eBound
       eOrdinal eOrdinalLim eInitialBounded eIsSite eRepresentative =>
@@ -253,6 +252,13 @@ theorem isIso_fppfToBigEtale_unit_val_app_of_hasGlobalPresentation
         (isTerminalOfIso V₀ hV₀ e) :=
       baseChangeIsSheaf_of_isSheaf T _ (hcd := hcd) R rfl hK0 V₀ hV₀ e
     let hT : IsTerminal (vs.obj A₀) := isTerminal_toSlice_ofIso V₀ hV₀ e
+    have iK1 : HasSheafify K AddCommGrpCat.{u + 1} := inferInstance
+    have iK2 : K.WEqualsLocallyBijective AddCommGrpCat.{u + 1} := inferInstance
+    have iD : vs.IsDenseSubsite (vs.inducedTopology K) K := inferInstance
+    have iL : ∀ X, HasLimitsOfShape (StructuredArrow X vs.op) AddCommGrpCat.{u + 1} :=
+      fun _ => HasLimitsOfSize.has_limits_of_shape _
+    have iK3 : (vs.sheafPushforwardContinuous AddCommGrpCat.{u + 1} (vs.inducedTopology K)
+      K).IsEquivalence := inferInstance
     obtain ⟨M, ⟨i⟩⟩ := exists_iso_associatedSheaf_of_presentation hs hT p
     let t : Over Wy := vs.obj A₀
     let hb := AffineSchemesOver.baseChangeIsSheaf (V := W') V₀ hV₀ e
@@ -271,8 +277,8 @@ theorem isIso_fppfToBigEtale_unit_val_app_of_hasGlobalPresentation
           (op ((Over.post f.u).obj t)) ⋙ Eq.functor :=
       NatIso.ofComponents (fun _ ↦ Iso.refl _) (fun _ ↦ by ext; rfl)
     let j : t.left ≅ W := Over.isoMk (f := Over.mk (e.hom ≫ W.hom)) (g := W) e rfl
-    have key := @RingedSite.Hom.isIso_unit_val_app_of_fullyFaithful _ _ f i1.down i2.down Wy i3.down
-      i4.down G t (associatedSheaf hs) adjS ffS
+    have key := @RingedSite.Hom.isIso_unit_val_app_of_fullyFaithful _ _ f i1.down i2.down Wy G t
+      (associatedSheaf hs) adjS ffS
       (associatedSheaf hb) adjB ffB Eq e₂ M i W j
     rw [← hf] at key
     convert key using 3

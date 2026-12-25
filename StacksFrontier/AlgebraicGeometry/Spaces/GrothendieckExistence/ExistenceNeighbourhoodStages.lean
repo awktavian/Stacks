@@ -229,7 +229,7 @@ theorem surjective_pointsMap_baseSpaceTransition (n : ℕ) :
   intro t
   obtain ⟨σ, hσ⟩ := hsurj (schemePointsHomeomorph D.B D.S D.containsLimitBase _ t)
   refine ⟨(schemePointsHomeomorph D.B D.S D.containsLimitBase _).symm σ, ?_⟩
-  show pointsMap D.B D.S D.containsLimitBase _
+  change pointsMap D.B D.S D.containsLimitBase _
     (yoneda.map (baseObjectTransition D.system D.B D.containsLimitBase D.containsBaseAt n))
     ((schemePointsHomeomorph D.B D.S D.containsLimitBase _).symm σ) = t
   rw [schemePointsHomeomorph_symm_naturality, hσ]
@@ -274,7 +274,7 @@ theorem isIso_stageComparison_of_range_subset
     D.X.left.2 (D.stage n).2 W hW (D.closedImmersion n).hom).2 hn
   have hle : Subfunctor.range (𝟙 (D.stage n).1) ≤ D.stagePreimage W n := by
     rintro U _ ⟨x, rfl⟩
-    show (D.closedImmersion n).hom.app U x ∈ W.obj U
+    change (D.closedImmersion n).hom.app U x ∈ W.obj U
     rw [← hg]
     exact (g.app U x).2
   let s : D.stage n ⟶ openSubspaceSpace D.B D.S D.containsLimitBase (D.stagePreimage W n)
@@ -333,7 +333,7 @@ theorem derivedLimitProjection_comp_map
   have h1 := congrArg (· ≫ Pi.π (fun n : ℕ => D.derivedSystem.obj ⟨n⟩) n)
     (comp_distTriang_mor_zero₁₂ _ hT)
   simp only [Triangle.mk_obj₁, Triangle.mk_obj₂, Triangle.mk_obj₃, Triangle.mk_mor₁,
-    Triangle.mk_mor₂, Category.assoc, Pi.lift_π, Preadditive.comp_sub, zero_comp,
+    Triangle.mk_mor₂, Category.assoc, Pi.lift_comp_π, Preadditive.comp_sub, zero_comp,
     sub_eq_zero] at h1
   simp only [derivedLimitProjection, Category.assoc]
   rw [h1]

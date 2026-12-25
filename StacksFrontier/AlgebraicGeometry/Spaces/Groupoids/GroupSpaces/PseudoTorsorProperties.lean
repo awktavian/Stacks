@@ -60,6 +60,30 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
+set_option synthInstance.maxHeartbeats 400000 in
+-- instance search for discrete limits of presheaves on the big fppf site
+/-- Discrete limits of presheaves on the big fppf site over `S` (instance search times out
+without this shortcut under Lean v4.35.0). -/
+private instance (priority := high) hasLimitsOfShape_discrete_pseudoTorsorProperties
+    (𝒞 : BigFppfSite.{u}) (S : Scheme.{u}) (hS : 𝒞.Contains S) (J : Type) :
+    HasLimitsOfShape (Discrete J) ((BigFppfOver 𝒞 S hS)ᵒᵖ ⥤ Type u) :=
+  inferInstance
+
+set_option synthInstance.maxHeartbeats 400000 in
+-- instance search for pullbacks of presheaves on the big fppf site
+/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out without
+this shortcut under Lean v4.35.0). -/
+private instance (priority := high) hasPullbacks_presheaf_pseudoTorsorProperties
+    (𝒞 : BigFppfSite.{u}) (S : Scheme.{u}) (hS : 𝒞.Contains S) :
+    HasPullbacks ((BigFppfOver 𝒞 S hS)ᵒᵖ ⥤ Type u) :=
+  inferInstance
+
+private instance (priority := high) hasPullback_presheaf_pseudoTorsorProperties
+    {𝒞 : BigFppfSite.{u}} {S : Scheme.{u}} {hS : 𝒞.Contains S}
+    {X Y Z : (BigFppfOver 𝒞 S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 /-! ### The unit pair of an action -/
 
 /-- The pair `x ↦ (1, x)` into the product with a monoid object is a base change of the
@@ -164,12 +188,14 @@ private theorem isLocallyQuasiFinite_pullbackSnd_of_isPseudoTorsor (𝒞 : BigFp
     ObjectProperty.isoMk _ ((Over.forget B).mapIso (asIso (ModObj.leftSMul G.obj.X X)))
   have he : e.hom ≫ pC = pA := by
     apply ObjectProperty.hom_ext
-    show (ModObj.leftSMul G.obj.X X).left ≫ (snd X X).left = (snd G.obj.X X).left
+    change (ModObj.leftSMul G.obj.X X).left ≫ (snd X X).left = (snd G.obj.X X).left
     exact congrArg Over.Hom.left ModObj.leftSMul_snd
   exact (isLocallyQuasiFinite_isStableUnderBaseChange 𝒞 S hS).of_isPullback
     (IsPullback.of_horiz_isIso (fst := e.inv) (snd := pC) (f := pA) (g := 𝟙 X₀)
       ⟨by simp [← he]⟩) hpA
 
+set_option synthInstance.maxHeartbeats 400000 in
+-- instance search for pullbacks of presheaves on the big fppf site (`pullback.snd g g`)
 /-- **Local quasi-finiteness descends from the second projection of the self-fibre-product.**
 If `f : X ⟶ B` is a morphism of algebraic spaces over `S` which is locally of finite type, and
 the second projection `X ×_B X ⟶ X` is locally quasi-finite, then `f` itself is locally

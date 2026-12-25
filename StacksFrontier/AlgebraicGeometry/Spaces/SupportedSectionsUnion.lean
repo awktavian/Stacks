@@ -100,8 +100,11 @@ theorem hasNoSectionsSupportedIn_of_iso
     (hN : HasNoSectionsSupportedIn B S hS X T N) :
     HasNoSectionsSupportedIn B S hS X T M :=
   hasNoSectionsSupportedIn_of_injective T ψ.hom
-    (fun W => PresheafOfModules.injective_of_mono
-      ((SheafOfModules.forget _).map ψ.hom) (op W)) hN
+    (fun W => by
+      let : Mono ((SheafOfModules.forget _).mapIso ψ).hom :=
+        @IsIso.mono_of_iso _ _ _ _ _ (Iso.isIso_hom _)
+      exact PresheafOfModules.injective_of_mono ((SheafOfModules.forget _).mapIso ψ).hom
+        (op W)) hN
 
 /-- **The étale pullback of a pullback is the pullback along the composite.**  For an étale
 `j : V ⟶ Q`, a morphism `q : Q ⟶ X` whose composite with `j` is étale, and an `𝒪_X`-module `M`,
@@ -331,7 +334,7 @@ theorem supportedSectionsSubmodule_union_eq (T W : Set (points B S hS F)) (hT : 
       supportedSectionsSubmodule B S hS F hF T G := by
   refine SheafOfModules.Submodule.ext (PresheafOfModules.Submodule.ext fun V =>
     Submodule.ext fun s => ?_)
-  show SectionSupportedIn B S hS F hF (T ∪ W) G V.unop s ↔
+  change SectionSupportedIn B S hS F hF (T ∪ W) G V.unop s ↔
     SectionSupportedIn B S hS F hF T G V.unop s
   refine ⟨fun hs => ?_, fun hs x hx => Or.inl (hs hx)⟩
   -- The open part of the chart lying outside the closed set `T`.

@@ -407,7 +407,7 @@ theorem bidegreeComponent_tmul_of_ne {p q p' q' : ℤ} {u v : W.H X} (hu : u ∈
     (hv : v ∈ W.grade X q') (h : (p', q') ≠ (p, q)) :
     bidegreeComponent X p q (u ⊗ₜ v) = 0 := by
   rw [bidegreeComponent, LinearMap.comp_apply, LinearEquiv.coe_coe,
-    bidegreeEquiv_tmul_of_mem X hu hv, DirectSum.component.of, dif_neg h]
+    bidegreeEquiv_tmul_of_mem X hu hv, DirectSum.component.of, dite_eq_right h]
 
 variable (hBa : W.KunnethIsomorphism)
 
@@ -444,8 +444,7 @@ private theorem map_twCoord_assoc (i j m : ℤ) (t : W.grade X i ⊗[F] W.grade 
     TensorProduct.map LinearMap.id (W.twCoord X j m).toLinearMap
         (TensorProduct.assoc F _ _ _ (t ⊗ₜ l)) =
       tateLineCoordinates (tateLineCoordinate W.finrank_tate) m l • t := by
-  induction t using TensorProduct.induction_on with
-  | zero => simp
+  induction t using TensorProduct.inductionOn with
   | tmul u v =>
     rw [TensorProduct.assoc_tmul, TensorProduct.map_tmul, LinearMap.id_apply,
       LinearEquiv.coe_coe, twCoord, tateTwistCoordinates_tmul, TensorProduct.tmul_smul]
@@ -458,8 +457,7 @@ theorem map_twCoord_kunnethComponentTw (n m i j : ℤ)
         (kunnethComponentTw X hBa n m i j z) =
       kunnethComponent X hBa i j (W.twCoord _ n m z : W.H
           (SmoothProjectiveScheme.prod X X)) := by
-  induction z using TensorProduct.induction_on with
-  | zero => simp
+  induction z using TensorProduct.inductionOn with
   | tmul x l =>
     rw [kunnethComponentTw, LinearMap.comp_apply, TensorProduct.map_tmul, LinearMap.id_apply,
       LinearEquiv.coe_coe, map_twCoord_assoc, twCoord, tateTwistCoordinates_tmul,
@@ -501,8 +499,7 @@ theorem traceProj_mul_kunnethMap (hK : W.KunnethTrace) {i : ℤ} {a b : W.H X}
       (W.pull (SmoothProjectiveScheme.fst X X) a * W.pull (SmoothProjectiveScheme.snd X X) b *
         W.kunnethMap X X x) =
       TensorProduct.lift (tracePairingProduct hX i a b) (bidegreeComponent X i (2 * d - i) x) := by
-  induction x using TensorProduct.induction_on with
-  | zero => simp
+  induction x using TensorProduct.inductionOn with
   | add x y hx hy => rw [map_add, mul_add, map_add, hx, hy, map_add, map_add]
   | tmul u v =>
     induction u using DirectSum.Decomposition.inductionOn (W.grade X) with
@@ -642,11 +639,12 @@ theorem kunnethComponentTw_diagonal_eq_sum (hBa : W.KunnethIsomorphism) (i : ℤ
 @[stacks 0FHH "the Künneth coordinates of the actual cycle class γ([Δ]) with respect to a basis \
   of H^i(X) are the signed dual basis"]
 theorem pairing_diagonalKunnethCoordinates (hA : W.PoincareDuality) (hB : W.Kunneth)
-    (hC : W.CycleClassAxiom hA.perfectPairing) (i : ℤ) {J : Type*} [Fintype J]
+    (hC : W.CycleClassAxiom hA.perfectPairing) (i : ℤ) {J : Type*} [Finite J]
     [DecidableEq J] (e : Module.Basis J F (W.grade X i)) (j j' : J) :
     W.pairing X d hX i (2 * d - i) (by ring) (e j)
         (W.diagonalKunnethCoordinates hB.kunnethIsomorphism X d i e j') =
       ((i.negOnePow : ℤ) : F) * if j = j' then 1 else 0 :=
+  letI := Fintype.ofFinite J
   pairing_kunnethComponentTw_diagonal hX hA hB hC i e _
     (kunnethComponentTw_diagonal_eq_sum hB.kunnethIsomorphism i e) j j'
 

@@ -217,7 +217,7 @@ theorem derivationActionData_descend [HasSheafify J AddCommGrpCat.{u}]
   refine hsep V.unop (Presheaf.imageSieve q.hom t)
     (Presheaf.imageSieve_mem J q.hom t) _ _ ?_
   rintro Y p ⟨x, hx⟩
-  show M.val.map p.op
+  change M.val.map p.op
       ((derivationActionData E f D hmul hmap ι_smul).toQuotientDerivation.descend t) =
     M.val.map p.op (D V t)
   rw [← QuotientDerivation.descend_map, ← hmap, ← hx, QuotientDerivation.descend_app]
@@ -331,7 +331,7 @@ theorem liftDifferenceDifferentialsHom_liftDifferenceDataOfHom :
   refine (eq_descendedDifferentialsHom B S hS b a C
     (liftDifferenceDataOfHom B S hS b a C f ι_smul θ).toQuotientDerivation
     (liftDifferenceDataOfHom_descend_eq_zero B S hS b a C f ι_smul θ) θ ?_).symm
-  apply PresheafOfModules.Derivation.ext
+  apply PresheafOfModulesOfCommRing.Derivation.ext
   ext V t
   exact (liftDifferenceDataOfHom_descend_apply B S hS b a C f ι_smul θ V t).symm
 

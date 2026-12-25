@@ -175,15 +175,15 @@ public theorem smul_opensScalars_restrict_tilde (b : Ideal A) (N : ModuleCat.{u}
     (W : (complementZeroLocus A b : Scheme).Opens) (r : A)
     (x : moduleSections N ((complementZeroLocus A b).ι ''ᵁ W)) :
     ConcreteCategory.hom ((((tilde.functor (CommRingCat.of A)).obj N).restrict
-        (complementZeroLocus A b).ι).smul (opensScalars A b W r)) x = r • x := by
+        (complementZeroLocus A b).ι).smul (opensScalars A b W r)).asHom x = r • x := by
   have happ : (((complementZeroLocus A b).ι.appIso W).inv (opensScalars A b W r)) =
       opensScalars A b W r := by
     rw [Scheme.Opens.ι_appIso]
     rfl
   have hstep : ConcreteCategory.hom ((((tilde.functor (CommRingCat.of A)).obj N).restrict
-        (complementZeroLocus A b).ι).smul (opensScalars A b W r)) x =
+        (complementZeroLocus A b).ι).smul (opensScalars A b W r)).asHom x =
       ConcreteCategory.hom (((tilde.functor (CommRingCat.of A)).obj N).smul
-        (((complementZeroLocus A b).ι.appIso W).inv (opensScalars A b W r))) x := rfl
+        (((complementZeroLocus A b).ι.appIso W).inv (opensScalars A b W r))).asHom x := rfl
   rw [hstep, happ]
   refine Subtype.ext (funext fun y => ?_)
   exact algebraMap_smul (StructureSheaf.Localizations A y.1) r (x.1 y)
@@ -227,6 +227,7 @@ public def complementGlobalSectionsToSectionsAt (J : Ideal A)
         (opensScalars A (maximalIdeal A)
           (OpensNearVanishing.ofZeroLocusInter I J hV).openSet r)) _).symm
 
+omit [IsNoetherianRing A] in
 /-- The comparison of the previous definition is onto: each of its three factors is a
 bijection. -/
 public theorem surjective_complementGlobalSectionsToSectionsAt (J : Ideal A)
@@ -251,6 +252,7 @@ public theorem surjective_complementGlobalSectionsToSectionsAt (J : Ideal A)
   rw [LinearEquiv.symm_apply_apply]
   exact LinearEquiv.symm_apply_apply _ v
 
+omit [IsNoetherianRing A] in
 /-- **The sections of `ℱ` on the neighbourhood cut out by `J` are a finite `A`-module** as soon as
 the global sections of `M̃` on `Spec(A) ∖ V(J)` are. -/
 public theorem finite_sectionsAtModule_ofZeroLocusInter (J : Ideal A)

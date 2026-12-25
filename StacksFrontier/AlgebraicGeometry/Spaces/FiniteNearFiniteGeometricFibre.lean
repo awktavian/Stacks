@@ -56,6 +56,18 @@ attribute [local instance] pointTopology
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
 
+set_option synthInstance.maxHeartbeats 400000 in
+-- instance search for presheaf pullbacks on the big fppf site needs more than the default budget
+/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out
+without this shortcut). -/
+local instance hasPullbacks_presheaf_FiniteNearFiniteGeometricFibre :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
+local instance (priority := high) hasPullback_presheaf_FiniteNearFiniteGeometricFibre
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 /-- **Stacks 0A4W.** Let `f : X ⟶ Y` be a proper morphism of algebraic spaces over `S` and let
 `ȳ` be a geometric point of `Y` whose geometric fibre `X_ȳ` has finitely many points. Then `ȳ`
 has an open neighbourhood `V ⊆ Y` over which `f` becomes finite, in the sense that the base

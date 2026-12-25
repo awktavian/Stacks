@@ -84,6 +84,18 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
+set_option synthInstance.maxHeartbeats 400000 in
+-- instance search for `HasPullbacks` of presheaves on the big fppf site needs the extra budget
+/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
+shortcut). -/
+local instance hasPullbacks_presheaf_FactorizationDenseOpen :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
+local instance (priority := high) hasPullback_presheaf_FactorizationDenseOpen
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 /-- The scheme-theoretic closure of a scheme-theoretically dense open subspace is the whole
 space: this is the density condition of Stacks 0834 tested at the identity. -/
 private theorem schemeTheoreticClosure_eq_top_of_dense
@@ -177,7 +189,7 @@ private theorem exists_factorization_of_kernelPair
   have hunique : l' ≫ pY = k ≫ pZ := by
     apply R.to_sheafify_lift_unique ((isSheaf_iff_isSheaf_of_type J T).mp hT)
     apply (cancel_epi q).mp
-    show q ≫ j ≫ l' ≫ pY = q ≫ j ≫ k ≫ pZ
+    change q ≫ j ≫ l' ≫ pY = q ≫ j ≫ k ≫ pZ
     rw [reassoc_of% hj, reassoc_of% hl, reassoc_of% hqjk, hbase]
   simpa [h] using hunique
 

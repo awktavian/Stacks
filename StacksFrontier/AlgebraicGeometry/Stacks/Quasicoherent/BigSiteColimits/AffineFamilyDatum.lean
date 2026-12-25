@@ -157,7 +157,7 @@ theorem exists_cancelBaseChange_pi_pair
       (e.trans cur)).trans (f.trans cur₃)).toAddMonoidHom, he, ?_, fun s y i j k => ?_⟩
   · exact ((TensorProduct.congr (LinearEquiv.refl A (∀ i, B i))
       (e.trans cur)).trans (f.trans cur₃)).injective
-  · show cur₃ (f (TensorProduct.congr (LinearEquiv.refl A (∀ i, B i)) (e.trans cur)
+  · change cur₃ (f (TensorProduct.congr (LinearEquiv.refl A (∀ i, B i)) (e.trans cur)
       (s ⊗ₜ[A] y))) i j k = _
     rw [TensorProduct.congr_tmul]
     exact hf s (cur (e y)) i ⟨j, k⟩
@@ -254,7 +254,6 @@ theorem exists_family_datum_of_baseChange {N : PresheafOfModules.{y} R}
       e (s • y) i j = v₁ i j (s i) • e y i j := by
     intro s y
     induction y with
-    | zero => intro i j; simp
     | tmul t uu =>
       intro i j
       rw [TensorProduct.smul_tmul', smul_eq_mul, he, he, Pi.mul_apply, map_mul, mul_smul]
@@ -285,7 +284,6 @@ theorem exists_family_datum_of_baseChange {N : PresheafOfModules.{y} R}
         Module.Descent.counit A (∀ i, Bi i) (∀ i, N.obj (op (Y i))) x i := by
     intro x
     induction x with
-    | zero => intro i; simp only [map_zero, Pi.zero_apply]
     | tmul s uu =>
       intro i
       rw [he, hsmδ, hwδ, N.restrictₛₗ_restrictₛₗ_op, hδ₂, Module.Descent.counit_tmul]

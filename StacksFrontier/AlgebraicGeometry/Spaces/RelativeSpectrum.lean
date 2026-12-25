@@ -127,7 +127,7 @@ theorem sectionsBelowCutoff_changeBigSiteExtend (A : AlgebraSheaf.{u, u} B S hS 
     fun a k => A'.right.obj.map (f k).op a
   have hΦ : Function.Injective Φ := by
     intro a b hab
-    refine A'.right.cond.isSeparated V _ hf a b fun Z g hg => ?_
+    refine A'.right.property.isSeparated V _ hf a b fun Z g hg => ?_
     obtain ⟨k, l, rfl⟩ := Sieve.ofArrows.exists hg
     have hk := congrFun hab k
     simp only [Φ] at hk
@@ -288,7 +288,7 @@ theorem existsUnique_iso_relativeSpectrum (A : QuasicoherentAlgebra B S hS X)
     (contains_relativeSpectrumSite A) (relativeSpectrumBase A)
   let c := quasicoherentPushforwardAlgebraRelativeSpectrumIso A
   refine ⟨(F.preimageIso (c ≪≫ e.symm)).unop, ?_, fun ψ hψ => ?_⟩
-  · show F.map (F.preimageIso (c ≪≫ e.symm)).hom ≫ e.hom = c.hom
+  · change F.map (F.preimageIso (c ≪≫ e.symm)).hom ≫ e.hom = c.hom
     simp
   · apply Iso.ext
     apply Quiver.Hom.op_inj
@@ -297,7 +297,7 @@ theorem existsUnique_iso_relativeSpectrum (A : QuasicoherentAlgebra B S hS X)
       rw [← hψ]
       simp only [Category.assoc, Iso.hom_inv_id, Category.comp_id]
       rfl
-    show F.map ψ.hom.op = F.map (F.preimageIso (c ≪≫ e.symm)).hom
+    change F.map ψ.hom.op = F.map (F.preimageIso (c ≪≫ e.symm)).hom
     rw [h1]
     simp
 
