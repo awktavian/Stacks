@@ -10,6 +10,7 @@ import Mathlib.RingTheory.PowerSeries.Ideal
 public import Mathlib.RingTheory.RegularLocalRing.Defs
 public import Mathlib.RingTheory.TotallySplit
 public import StacksCore.Tactic.StacksAttribute
+public import Mathlib.RingTheory.Flat.TorsionFree
 
 /-!
 # Regularity of a local ring from a regular sequence

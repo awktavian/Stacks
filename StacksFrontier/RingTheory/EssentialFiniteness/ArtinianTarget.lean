@@ -7,6 +7,7 @@ public import Mathlib.RingTheory.RegularLocalRing.Defs
 public import Mathlib.RingTheory.RingHom.EssFiniteType
 public import Mathlib.RingTheory.SimpleRing.Principal
 import StacksCore.Tactic.EgaSgaAttribute
+public import Mathlib.RingTheory.Artinian.Ring
 
 /-!
 # Ring maps into an Artinian local ring, tested on the residue field
@@ -82,6 +83,7 @@ private lemma finite_of_pow_smul_eq_bot
   | succ k ih =>
     intro M _ _ _ _ _ h
     set N : Submodule S M := (maximalIdeal S) • (⊤ : Submodule S M) with hN
+    have : IsNoetherian S M := isNoetherian_of_isNoetherianRing_of_finite S M
     have : Module.Finite S N := Module.Finite.iff_fg.mpr (IsNoetherian.noetherian N)
     have : Module.Finite R (M ⧸ N) := by
       apply finite_of_torsionBySet_maximalIdeal R S (M ⧸ N)
@@ -269,8 +271,9 @@ private lemma essFiniteType_of_residueField_essFiniteType
   have : Algebra.EssFiniteType R T := Algebra.EssFiniteType.comp R A T
   have hBrange : (B : Set κ) ⊆ Set.range (algebraMap A κ) := fun _ hx => hle hx
   have : IsScalarTower A T κ := IsScalarTower.of_algebraMap_eq fun a => by
-    rw [IsScalarTower.algebraMap_apply A S κ a,
-      IsScalarTower.algebraMap_apply T S κ (algebraMap A T a), hφeq a]
+    change algebraMap S κ (algebraMap A S a) =
+      algebraMap S κ (algebraMap T S (algebraMap A T a))
+    rw [hφeq a]
   have hunitlift : ∀ a : A, IsUnit (algebraMap A κ a) → IsUnit (algebraMap A T a) := by
     intro a hau
     have heq : algebraMap A κ a = residue S (algebraMap A S a) := by

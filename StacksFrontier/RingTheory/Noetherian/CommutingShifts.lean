@@ -272,8 +272,8 @@ theorem exists_eventual_sum_shift [IsNoetherianRing A] {L : Type v} [Fintype L]
   classical
   let M := ⨁ n, N n
   let T : L → Module.End A M := fun l ↦ shift (μ l)
-  have hT : ∀ a ∈ Set.range T, ∀ b ∈ Set.range T, a * b = b * a := by
-    rintro _ ⟨l, rfl⟩ _ ⟨l', rfl⟩
+  have hT : ∀ a ∈ Set.range T, ∀ b ∈ Set.range T, a ≠ b → Commute a b := by
+    rintro _ ⟨l, rfl⟩ _ ⟨l', rfl⟩ _
     exact shift_mul_shift_comm (hcomm l l')
   have := Algebra.isMulCommutative_adjoin A hT
   let : CommRing (Algebra.adjoin A (Set.range T)) := IsMulCommutative.instCommRing

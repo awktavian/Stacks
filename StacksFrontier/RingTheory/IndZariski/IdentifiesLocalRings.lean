@@ -5,6 +5,8 @@ public import StacksFrontier.RingTheory.IndZariski.Defs
 public import StacksFrontier.RingTheory.LocalIso.IdentifiesLocalRings
 
 import StacksCore.Tactic.StacksAttribute
+public import Mathlib.RingTheory.Spectrum.Prime.RingHom
+public import Mathlib.RingTheory.Spectrum.Prime.Topology
 
 /-!
 # Ind-Zariski ring maps identify local rings

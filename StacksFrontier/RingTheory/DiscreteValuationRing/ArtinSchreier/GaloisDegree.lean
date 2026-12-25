@@ -132,7 +132,7 @@ theorem ramification_cases_of_isGalois_of_finrank_dvd_prime
   have hOver (m : Ideal B) (hm : m.IsMaximal) : m.LiesOver mA := by
     let := hm
     exact ⟨((IsLocalRing.isMaximal_iff A).mp
-      (Ideal.isMaximal_comap_of_isIntegral_of_isMaximal m)).symm⟩
+      (Ideal.isMaximal_under_of_isIntegral_of_isMaximal m)).symm⟩
   obtain ⟨e, f, he, hf, hef, hnef⟩ :=
     exists_uniform_ramificationIdx_inertiaDeg_and_finrank_eq A K L
   change (mA.primesOver B).ncard * e * f = Module.finrank K L at hnef

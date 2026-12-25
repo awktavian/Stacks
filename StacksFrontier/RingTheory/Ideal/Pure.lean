@@ -39,6 +39,7 @@ public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 import Mathlib.Topology.Sheaves.Presheaf
 public import Std.Tactic.BVDecide.Normalize.Prop
+public import Mathlib.RingTheory.Ideal.IdempotentFG
 
 @[expose] public section
 

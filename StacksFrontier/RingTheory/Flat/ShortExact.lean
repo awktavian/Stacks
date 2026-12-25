@@ -35,6 +35,7 @@ public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
 import StacksCore.Tactic.EgaSgaAttribute
+public import Mathlib.LinearAlgebra.TensorProduct.Prod
 
 /-!
 # Ideal multiples of a flat module meet as expected

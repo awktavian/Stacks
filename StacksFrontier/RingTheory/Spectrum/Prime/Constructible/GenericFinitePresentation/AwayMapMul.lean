@@ -6,6 +6,7 @@ import Mathlib.RingTheory.Spectrum.Prime.Chevalley
 public import Mathlib.RingTheory.Spectrum.Prime.Topology
 import Mathlib.Tactic.LinearCombination
 import StacksCore.Tactic.EgaSgaAttribute
+public import Mathlib.RingTheory.Localization.Away.AdjoinRoot
 
 /-!
 # Generic finite presentation

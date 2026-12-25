@@ -348,7 +348,7 @@ private theorem geometricallyUnibranch_iff_unique_minimalPrime_core
         exact ⟨fun hx hxu => hx (hxu.map _),
           fun hx => map_nonunit (algebraMap A Ash) x hx⟩
       have hc : (m.comap f).IsMaximal := by
-        apply Ideal.isMaximal_of_isIntegral_of_isMaximal_comap (R := A) (m.comap f)
+        apply Ideal.isMaximal_of_isIntegral_of_isMaximal_under (R := A) (m.comap f)
         rw [hcA]
         exact IsLocalRing.maximalIdeal.isMaximal A
       have hcm : m.comap f = m'.asIdeal := IsLocalRing.eq_maximalIdeal hc

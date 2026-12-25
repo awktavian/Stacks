@@ -52,7 +52,7 @@ private theorem eq_top_of_algebraMap_mem_of_isPushout {R S R' S' : Type*} [CommR
     [Algebra R' S'] [IsScalarTower R S S'] [IsScalarTower R R' S']
     [hp : Algebra.IsPushout R S R' S'] (B : Subalgebra R' S') (h : ∀ m : S, algebraMap S S' m ∈ B) :
     B = ⊤ :=
-  eq_top_iff.mpr fun z _ => hp.symm.out.inductionOn z (fun w => w ∈ B) (zero_mem _) h
+  eq_top_iff.mpr fun z _ => hp.symm.out.inductionOn z (motive := fun w => w ∈ B) h
     (fun r' _ hn => B.smul_mem hn r') fun _ _ ha hb => add_mem ha hb
 
 section

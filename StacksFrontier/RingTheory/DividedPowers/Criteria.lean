@@ -230,6 +230,8 @@ public lemma nonempty_dividedPowers_iff_exists_generators_pow_mem_factorial_mul
       rw [dite_eq_left hn]
       exact (Classical.choose_spec (Ideal.mem_span_singleton_mul.mp
         (hQ x (hs.symm ▸ x.property) n hn))).2
+    have : HasUniqueDiv A :=
+      ⟨fun _ hn a b h => eq_of_nsmul_eq_nsmul_of_addCommute hn (AddCommute.all a b) h⟩
     obtain ⟨dp, _⟩ := (exists_dividedPowers_iff_factorial_mul_eq_pow I γ).mpr hγ
     exact ⟨dp⟩
 

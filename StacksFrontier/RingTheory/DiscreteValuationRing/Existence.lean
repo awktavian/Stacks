@@ -8,6 +8,7 @@ public import Mathlib.RingTheory.WittVector.IsPoly
 public import Mathlib.Tactic.ReduceModChar
 public import StacksCore.LinearAlgebra.Matrix.CommSemiring
 import StacksCore.Tactic.EgaSgaAttribute
+public import Mathlib.RingTheory.KrullDimension.Field
 
 @[expose] public section
 

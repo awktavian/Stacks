@@ -62,7 +62,7 @@ private theorem liesOver_maximalIdeal_of_isMaximal
     [Algebra.IsIntegral A B] (m : Ideal B) [m.IsMaximal] :
     m.LiesOver (IsLocalRing.maximalIdeal A) :=
   ⟨((IsLocalRing.isMaximal_iff A).mp
-    (Ideal.isMaximal_comap_of_isIntegral_of_isMaximal m)).symm⟩
+    (Ideal.isMaximal_under_of_isIntegral_of_isMaximal m)).symm⟩
 
 /-- A surjective algebra map between fields forces the extension to have degree one. -/
 private theorem finrank_eq_one_of_surjective_algebraMap

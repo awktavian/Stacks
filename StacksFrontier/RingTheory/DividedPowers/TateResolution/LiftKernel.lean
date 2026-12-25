@@ -467,10 +467,10 @@ public theorem map_mem_annihilatorSMul_of_mem_grade {n : ℕ} {b : B} (hb : b �
     have hμ := congrArg (fun g : (GB.Variable →₀ ℕ) →₀ MvPolynomial σ R' => g μ) hvan
     simpa using hμ
   have hann : ∀ (μ : GB.Variable →₀ ℕ) (ex : σ →₀ ℕ),
-      MvPolynomial.coeff ex (c μ) ∈ (Ideal.span {f}).annihilator := by
+      (c μ).coeff ex ∈ (Ideal.span {f}).annihilator := by
     intro μ ex
     refine (Submodule.mem_annihilator_span_singleton f _).2 ?_
-    have hco := congrArg (MvPolynomial.coeff ex) (hCf μ)
+    have hco := congrArg ((fun q => q.coeff ex)) (hCf μ)
     rw [MvPolynomial.coeff_C_mul, MvPolynomial.coeff_zero] at hco
     rw [smul_eq_mul, mul_comm]
     exact hco

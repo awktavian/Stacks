@@ -8,6 +8,7 @@ import Mathlib.RingTheory.SimpleRing.Principal
 import Mathlib.RingTheory.WittVector.IsPoly
 import Mathlib.Tactic.ReduceModChar
 import StacksFrontier.RingTheory.QuasiFinite.Dimension
+public import Mathlib.RingTheory.KrullDimension.Field
 
 @[expose] public section
 
