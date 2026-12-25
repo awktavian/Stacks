@@ -1,11 +1,12 @@
 module
 
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Abelian
+public import Mathlib.Algebra.Category.Ring.Limits
 public import Mathlib.Algebra.Homology.DerivedCategory.HomologySequence
 public import Mathlib.CategoryTheory.Functor.Derived.LeftDerived
 public import Mathlib.CategoryTheory.Limits.Shapes.Countable
 public import Mathlib.Combinatorics.Quiver.ReflQuiver
-public import Mathlib.Data.Int.ConditionallyCompleteOrder
+public import Mathlib.Order.Int.ConditionallyCompleteOrder
 public import Mathlib.Geometry.RingedSpace.Basic
 
 @[expose] public section
@@ -58,7 +59,8 @@ tor-amplitude in $[a,b]$, then both $K$ and $L$ have tor-amplitude in $[a,b]$.
   monoidal, symmetric and monoidal-closed structures are
   `SheafOfModules.monoidalCategory` and `SheafOfModules.monoidalCategorySheafTensor`
   (`StacksFrontier/Algebra/Category/ModuleCat/Sheaf/Monoidal.lean` and
-  `StacksFrontier/Algebra/Category/ModuleCat/Sheaf/MonoidalSheafTensor.lean`), whose tensor unit is `SheafOfModules.unit`; and for
+  `StacksFrontier/Algebra/Category/ModuleCat/Sheaf/MonoidalSheafTensor.lean`), whose tensor unit is
+  `SheafOfModules.unit`; and for
   a ringed space `Stacks.SheafOfModules.TensorStalkRingedSpace.tensorSheaf` agrees with
     `sheafTensor` by `rfl`
   (`StacksFrontier/Topology/Sheaves/Modules/StalkTensor.lean`).  The K-flat

@@ -4,6 +4,8 @@ public import Mathlib.GroupTheory.Sylow
 public import Mathlib.Topology.Algebra.OpenSubgroup
 import Mathlib.CategoryTheory.CofilteredSystem
 import Mathlib.Topology.Algebra.ClopenNhdofOne
+import Mathlib.Topology.Algebra.Group.Pointwise
+import Mathlib.Topology.Separation.Regular
 
 /-!
 # Pro-`p` groups and maximal pro-`p` subgroups
@@ -96,6 +98,12 @@ namespace IsMaximalProPSubgroup
 variable {p : ℕ} [hp : Fact p.Prime] {G : Type u} [Group G] [TopologicalSpace G]
   [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] {H : Subgroup G}
 
+/-- A compact totally disconnected topological group is zero-dimensional. -/
+private instance : ZeroDimensionalSpace G :=
+  haveI : T2Space G := IsTopologicalGroup.t2Space_iff_one_closed.mpr
+    (connectedComponent_eq_singleton (1 : G) ▸ isClosed_connectedComponent)
+  inferInstance
+
 /-- The map between the quotients by two nested normal subgroups. -/
 private abbrev quotMap {N N' : Subgroup G} [N.Normal] [N'.Normal] (h : N ≤ N') :
     G ⧸ N →* G ⧸ N' :=
@@ -182,7 +190,7 @@ theorem exists_sylow_eq_map (hH : IsMaximalProPSubgroup p H) (N : OpenNormalSubg
     (s M).1.toSubgroup.comap (QuotientGroup.mk' M.toSubgroup)
   have hHT : ∀ M, H ≤ T M := fun M x hx ↦ (s M).2 ⟨x, hx, rfl⟩
   have hNT : ∀ M : OpenNormalSubgroup G, M.toSubgroup ≤ T M := fun M x hx ↦ by
-    show ((x : G ⧸ M.toSubgroup)) ∈ (s M).1.toSubgroup
+    change ((x : G ⧸ M.toSubgroup)) ∈ (s M).1.toSubgroup
     rw [(QuotientGroup.eq_one_iff x).mpr hx]
     exact one_mem _
   have hTclosed : ∀ M, IsClosed (T M : Set G) := fun M ↦
@@ -194,7 +202,7 @@ theorem exists_sylow_eq_map (hH : IsMaximalProPSubgroup p H) (N : OpenNormalSubg
     exact (sylowMap_coe h (s _)).symm
   have hTmono : ∀ {M M' : OpenNormalSubgroup G}, M ≤ M' → T M ≤ T M' := by
     intro M M' h x hx
-    show ((x : G ⧸ M'.toSubgroup)) ∈ (s M').1.toSubgroup
+    change ((x : G ⧸ M'.toSubgroup)) ∈ (s M').1.toSubgroup
     rw [← hmap h]
     exact ⟨_, hx, rfl⟩
   -- the intersection is a closed pro-`p` subgroup containing `H`, hence equal to `H`
@@ -239,7 +247,7 @@ theorem exists_sylow_eq_map (hH : IsMaximalProPSubgroup p H) (N : OpenNormalSubg
     hCne (fun M ↦ (hCclosed M).isCompact) hCclosed
   have hx' := Set.mem_iInter.mp hx
   refine ⟨x, hQH ▸ Subgroup.mem_iInf.mpr fun M ↦ (hx' M).1, ?_⟩
-  show (x : G ⧸ N.toSubgroup) = g
+  change (x : G ⧸ N.toSubgroup) = g
   exact (QuotientGroup.eq.mpr (by simpa using (hx' N).2)).symm
 
 /-- **An open subgroup containing a maximal pro-`p` subgroup of a profinite group has index prime

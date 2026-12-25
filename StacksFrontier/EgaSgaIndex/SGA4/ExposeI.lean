@@ -20,9 +20,14 @@ import Mathlib.CategoryTheory.Filtered.OfColimitCommutesFiniteLimit
 import Mathlib.CategoryTheory.Functor.ReflectsIso.Limits
 import Mathlib.CategoryTheory.Functor.TypeValuedFlat
 import Mathlib.CategoryTheory.Generator.Abelian
+import Mathlib.CategoryTheory.Generator.Indization
 import Mathlib.CategoryTheory.Groupoid.Subgroupoid
 import Mathlib.CategoryTheory.Idempotents.FunctorExtension
 import Mathlib.CategoryTheory.Limits.ConcreteCategory.Filtered
+import Mathlib.CategoryTheory.Limits.Elements
+import Mathlib.CategoryTheory.Limits.Indization.FilteredColimits
+import Mathlib.CategoryTheory.Limits.Indization.Products
+import Mathlib.CategoryTheory.Limits.Preserves.Presheaf
 import Mathlib.CategoryTheory.Limits.Shapes.Pullback.Square
 import Mathlib.CategoryTheory.Limits.Shapes.Reflexive
 import Mathlib.CategoryTheory.Limits.Types.ColimitTypeFiltered
@@ -286,8 +291,10 @@ add_to_sga "4 I 2.8.1" "more general" CategoryTheory.Limits.Types.FilteredColimi
 add_to_sga "4 I 2.8.1" "2: kernel identification" CategoryTheory.Limits.colimit_eq_iff
 add_to_sga "4 I 2.9" Ab
 add_to_sga "4 I 2.9" "more general" CategoryTheory.Limits.filtered_colim_preservesFiniteLimits
-add_to_sga "4 I 2.9" "more general"
-  CategoryTheory.Limits.instPreservesFiniteLimitsFunctorColimOfPreservesColimitsOfShapeOfHasFiniteLimitsOfReflectsIsomorphismsForget
+run_cmd Lean.Elab.Command.elabCommand (← `(command| add_to_sga "4 I 2.9" "more general"
+  $(Lean.mkIdent <| .str `CategoryTheory.Limits
+    ("instPreservesFiniteLimitsFunctorColimOfPreservesColimitsOfShapeOf" ++
+      "HasFiniteLimitsOfReflectsIsomorphismsForget"))))
 add_to_sga "4 I 2.9" CategoryTheory.forget
 add_to_sga "4 I 2.9" ModuleCat
 add_to_sga "4 I 2.9" RingCat
@@ -330,8 +337,10 @@ add_to_sga "4 I 3.3" "Fourth clause for sets"
   CategoryTheory.Limits.filtered_colim_preservesFiniteLimits
 add_to_sga "4 I 3.3" "special case"
   CategoryTheory.Limits.filtered_colim_preservesFiniteLimits_of_types
-add_to_sga "4 I 3.3" "Fourth clause for sets"
-  CategoryTheory.Limits.instPreservesFiniteLimitsFunctorColimOfPreservesColimitsOfShapeOfHasFiniteLimitsOfReflectsIsomorphismsForget
+run_cmd Lean.Elab.Command.elabCommand (← `(command| add_to_sga "4 I 3.3" "Fourth clause for sets"
+  $(Lean.mkIdent <| .str `CategoryTheory.Limits
+    ("instPreservesFiniteLimitsFunctorColimOfPreservesColimitsOfShapeOf" ++
+      "HasFiniteLimitsOfReflectsIsomorphismsForget"))))
 add_to_sga "4 I 3.3" CategoryTheory.MorphismProperty.HasFactorization
 add_to_sga "4 I 3.3" CategoryTheory.coyonedaFunctor_preservesLimits
 add_to_sga "4 I 3.3" CategoryTheory.yonedaFunctor_preservesLimits
@@ -354,7 +363,6 @@ add_to_sga "4 I 4.2" CategoryTheory.Subfunctor.sieveOfSection
 add_to_sga "4 I 4.3" CategoryTheory.Presheaf.imageSieve
 add_to_sga "4 I 4.3" CategoryTheory.Presieve.category
 add_to_sga "4 I 4.3" CategoryTheory.Presieve.diagram
-add_to_sga "4 I 4.3" "bijection Hom(R" CategoryTheory.Presieve.natTransEquivCompatibleFamily
 add_to_sga "4 I 4.3" "bijection Hom(R" CategoryTheory.Presieve.shrinkFunctorHomEquiv
 add_to_sga "4 I 4.3" CategoryTheory.Sieve.functor
 add_to_sga "4 I 4.3" CategoryTheory.Sieve.functorInclusion
@@ -406,8 +414,9 @@ add_to_sga "4 I 5.4" "Clause 3"
   CategoryTheory.Presheaf.instIsIsoFunctorLeftKanExtensionUnitOppositeTypeUliftYoneda
 add_to_sga "4 I 5.4" "Clause 3"
   CategoryTheory.Presheaf.instIsLeftKanExtensionOppositeObjFunctorTypeYonedaYonedaMap
+open CategoryTheory in
 add_to_sga "4 I 5.4" "Clause 3"
-  CategoryTheory.Presheaf.instUniqueHomLeftExtensionOppositeOpObjFunctorTypeUliftYonedaMkUliftYonedaMap
+  Presheaf.instUniqueHomLeftExtensionOppositeOpObjFunctorTypeUliftYonedaMkUliftYonedaMap
 add_to_sga "4 I 5.4" "Clause 3"
   CategoryTheory.Presheaf.instUniqueHomLeftExtensionOppositeOpObjFunctorTypeYonedaMkYonedaMap
 add_to_sga "4 I 5.4" "Clause 3" CategoryTheory.Presheaf.isExtensionAlongULiftYoneda
@@ -468,8 +477,6 @@ add_to_sga "4 I 6.2" "(ii), special case"
 add_to_sga "4 I 6.2" "(ii)" CategoryTheory.ConcreteCategory.surjective_of_epi_of_preservesPushout
 add_to_sga "4 I 6.2" "(ii)" CategoryTheory.Functor.reflectsEpimorphisms_of_faithful
 add_to_sga "4 I 6.2" "(ii)" CategoryTheory.Functor.reflectsMonomorphisms_of_faithful
-add_to_sga "4 I 6.2" "(iii), single functor" CategoryTheory.HasClassifier.reflectsIsomorphisms
-add_to_sga "4 I 6.2" "(iii), special case" CategoryTheory.HasClassifier.reflectsIsomorphismsOp
 add_to_sga "4 I 6.2" "(iii), single functor"
   CategoryTheory.HasSubobjectClassifier.reflectsIsomorphisms
 add_to_sga "4 I 6.2" "(iii), special case"
@@ -634,11 +641,11 @@ add_to_sga "4 I 8.3.2" CategoryTheory.Presheaf.functorToRepresentables
 add_to_sga "4 I 8.3.2" CategoryTheory.Presheaf.isColimitTautologicalCocone
 add_to_sga "4 I 8.3.2" CategoryTheory.Presheaf.isColimitTautologicalCocone'
 add_to_sga "4 I 8.3.2" "more general" CategoryTheory.Pseudofunctor.Grothendieck.forget
-add_to_sga "4 I 8.3.2" CategoryTheory.categoryOfElements
+add_to_sga "4 I 8.3.2" CategoryTheory.Functor.Elements.instCategory
 add_to_sga "4 I 8.3.2" "partial" CategoryTheory.yonedaEquiv
-add_to_sga "4 I 8.3.2.3" "more general" CategoryTheory.CategoryOfElements.instCreatesLimitElementsπ
+add_to_sga "4 I 8.3.2.3" "more general" CategoryTheory.Functor.Elements.instCreatesLimitπ
 add_to_sga "4 I 8.3.2.3" "more general"
-  CategoryTheory.CategoryOfElements.instHasLimitsOfShapeElements
+  CategoryTheory.Functor.Elements.instHasLimitsOfShape
 add_to_sga "4 I 8.3.2.3" "filteredness of C/F" CategoryTheory.Functor.isCofiltered_elements
 add_to_sga "4 I 8.3.2.3" "filteredness consequence"
   CategoryTheory.Limits.isFiltered_costructuredArrow_yoneda_iff_nonempty_preservesFiniteLimits
@@ -692,8 +699,9 @@ add_to_sga "4 I 8.5.4" "more general" CategoryTheory.instIsFilteredForall
 add_to_sga "4 I 8.5.4" CategoryTheory.instIsFilteredProd
 add_to_sga "4 I 8.5.4" "more general" CategoryTheory.isCardinalFiltered_pi
 add_to_sga "4 I 8.5.4" "more general" CategoryTheory.isCardinalFiltered_prod
+open CategoryTheory in
 add_to_sga "4 I 8.6.2" "f_! extends f"
-  CategoryTheory.Presheaf.instIsLeftKanExtensionFunctorOppositeTypeLanOpHomCompULiftYonedaIsoULiftYonedaCompLan
+  Presheaf.instIsLeftKanExtensionFunctorOppositeTypeLanOpHomCompULiftYonedaIsoULiftYonedaCompLan
 add_to_sga "4 I 8.6.2" "partial"
   CategoryTheory.Presheaf.instIsLeftKanExtensionOppositeObjFunctorTypeUliftYonedaUliftYonedaMap
 add_to_sga "4 I 8.6.2" "partial"
@@ -711,10 +719,12 @@ add_to_sga "4 I 8.7.4" "partial" CategoryTheory.Equivalence.fullyFaithfulToEssIm
 add_to_sga "4 I 8.7.4" "partial" CategoryTheory.Functor.toEssImageCompι
 add_to_sga "4 I 8.7.5" "more general" CategoryTheory.ObjectProperty.FullSubcategory
 add_to_sga "4 I 8.7.5" "more general" CategoryTheory.ObjectProperty.FullSubcategory.category
+open CategoryTheory.IsCardinalAccessibleCategory in
 add_to_sga "4 I 8.7.5.2" "partial"
-  CategoryTheory.IsCardinalAccessibleCategory.instIsCardinalFilteredCostructuredArrowFullSubcategoryIsCardinalPresentableι
+  instIsCardinalFilteredCostructuredArrowFullSubcategoryIsCardinalPresentableι
+open CategoryTheory.IsFinitelyAccessibleCategory in
 add_to_sga "4 I 8.7.5.2" "Filteredness clause"
-  CategoryTheory.IsFinitelyAccessibleCategory.instIsFilteredCostructuredArrowFullSubcategoryIsFinitelyPresentableι
+  instIsFilteredCostructuredArrowFullSubcategoryIsFinitelyPresentableι
 add_to_sga "4 I 8.7.5.2" "special case" CategoryTheory.Limits.isIndObject_iff
 add_to_sga "4 I 8.7.5.2" "partial"
   CategoryTheory.ObjectProperty.isCardinalFiltered_costructuredArrow_colimitsCardinalClosure_ι
@@ -787,8 +797,9 @@ add_to_sga "4 I 8.9.1" "8.9.1(c)" CategoryTheory.instHasLimitsInd
 add_to_sga "4 I 8.9.1" "8.9.1(c)" CategoryTheory.instHasLimitsOfShapeDiscreteInd
 add_to_sga "4 I 8.9.1" "8.9.1(c), special case"
   CategoryTheory.instHasLimitsOfShapeWalkingParallelPairInd
+open CategoryTheory in
 add_to_sga "4 I 8.9.1" "8.9.1(c)"
-  CategoryTheory.instIsClosedUnderLimitsOfShapeFunctorOppositeTypeIsIndObjectDiscreteOfHasLimitsOfShape
+  instIsClosedUnderLimitsOfShapeFunctorOppositeTypeIsIndObjectDiscreteOfHasLimitsOfShape
 add_to_sga "4 I 8.9.1" "8.9.1(a), the functor c" CategoryTheory.instPreservesLimitsIndYoneda
 add_to_sga "4 I 8.9.1" "d), special case"
   CategoryTheory.instPreservesLimitsOfShapeFunctorIndLimOfFinCategoryOfHasLimitsOfShape
@@ -807,8 +818,9 @@ add_to_sga "4 I 8.9.3" "partial" CategoryTheory.Limits.isIndObject_pi
 add_to_sga "4 I 8.9.3" "special case" CategoryTheory.instHasFiniteLimitsInd
 add_to_sga "4 I 8.9.3" "special case" CategoryTheory.instHasLimitsInd
 add_to_sga "4 I 8.9.3" "special case" CategoryTheory.instHasLimitsOfShapeDiscreteInd
+open CategoryTheory in
 add_to_sga "4 I 8.9.3" "special case"
-  CategoryTheory.instIsClosedUnderLimitsOfShapeFunctorOppositeTypeIsIndObjectDiscreteOfHasLimitsOfShape
+  instIsClosedUnderLimitsOfShapeFunctorOppositeTypeIsIndObjectDiscreteOfHasLimitsOfShape
 add_to_sga "4 I 8.9.3" "partial" CategoryTheory.instIsFilteredForall
 add_to_sga "4 I 8.9.3" "special case" CategoryTheory.instIsFilteredProd
 add_to_sga "4 I 8.9.3" "more general" CategoryTheory.isCardinalFiltered_pi
@@ -851,7 +863,7 @@ add_to_sga "4 I 8.10.10" CategoryTheory.Functor.Elements
 add_to_sga "4 I 8.10.10" CategoryTheory.Functor.Elements.isColimitCoconeπOpCompShrinkYonedaFlip
 add_to_sga "4 I 8.10.10" "more general" CategoryTheory.StructuredArrow
 add_to_sga "4 I 8.10.10" "more general" CategoryTheory.StructuredArrow.proj
-add_to_sga "4 I 8.10.10" CategoryTheory.categoryOfElements
+add_to_sga "4 I 8.10.10" CategoryTheory.Functor.Elements.instCategory
 add_to_sga "4 I 8.11.6" "special case" CategoryTheory.Adjunction.representableBy
 add_to_sga "4 I 8.11.6" "special case" CategoryTheory.Functor.leftAdjointObjIsDefined_of_adjunction
 add_to_sga "4 I 8.12.6" CategoryTheory.Limits.IsIndObject
