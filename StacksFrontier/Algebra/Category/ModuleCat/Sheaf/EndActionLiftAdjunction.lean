@@ -53,7 +53,7 @@ multiplication by scalars is a morphism of sheaves of `Λ`-modules. -/
 public def sheafHomOfScalarComm {F G : Sheaf J (ModuleCat.{w} Λ)}
     (α : (sheafCompose J (forget₂ (ModuleCat.{w} Λ) AddCommGrpCat.{w})).obj F ⟶
       (sheafCompose J (forget₂ (ModuleCat.{w} Λ) AddCommGrpCat.{w})).obj G)
-    (hα : ∀ a : Λ, sheafScalarEnd Λ J F a ≫ α = α ≫ sheafScalarEnd Λ J G a) :
+    (hα : ∀ a : Λ, (sheafScalarEnd Λ J F a).asHom ≫ α = α ≫ (sheafScalarEnd Λ J G a).asHom) :
     F ⟶ G :=
   ObjectProperty.homMk
     { app U := ModuleCat.homMk (α.hom.app U)
@@ -66,7 +66,7 @@ public def sheafHomOfScalarComm {F G : Sheaf J (ModuleCat.{w} Λ)}
 public lemma sheafCompose_map_sheafHomOfScalarComm {F G : Sheaf J (ModuleCat.{w} Λ)}
     (α : (sheafCompose J (forget₂ (ModuleCat.{w} Λ) AddCommGrpCat.{w})).obj F ⟶
       (sheafCompose J (forget₂ (ModuleCat.{w} Λ) AddCommGrpCat.{w})).obj G)
-    (hα : ∀ a : Λ, sheafScalarEnd Λ J F a ≫ α = α ≫ sheafScalarEnd Λ J G a) :
+    (hα : ∀ a : Λ, (sheafScalarEnd Λ J F a).asHom ≫ α = α ≫ (sheafScalarEnd Λ J G a).asHom) :
     (sheafCompose J (forget₂ (ModuleCat.{w} Λ) AddCommGrpCat.{w})).map
         (sheafHomOfScalarComm Λ J α hα) = α :=
   rfl
@@ -85,7 +85,8 @@ under `G` of multiplication by that scalar. -/
 public lemma sheafScalarEnd_moduleLift_obj
     (G : Sheaf J₁ AddCommGrpCat.{w} ⥤ Sheaf J₂ AddCommGrpCat.{w}) [G.Additive]
     (F : Sheaf J₁ (ModuleCat.{w} Λ)) (a : Λ) :
-    sheafScalarEnd Λ J₂ ((moduleLift Λ J₁ J₂ G).obj F) a = G.map (sheafScalarEnd Λ J₁ F a) :=
+    (sheafScalarEnd Λ J₂ ((moduleLift Λ J₁ J₂ G).obj F) a).asHom =
+      G.map (sheafScalarEnd Λ J₁ F a).asHom :=
   rfl
 
 /-- Forgetting the `Λ`-module structure of the morphism the lift of `G` produces gives `G`
@@ -183,7 +184,7 @@ public lemma sheafCompose_map_moduleLiftAdjunction_counit_app (adj : L ⊣ R)
         ((moduleLiftAdjunction Λ J₁ J₂ L R adj).counit.app G) =
       adj.counit.app ((sheafCompose J₂
         (forget₂ (ModuleCat.{w} Λ) AddCommGrpCat.{w})).obj G) := by
-  show (sheafCompose J₂ (forget₂ (ModuleCat.{w} Λ) AddCommGrpCat.{w})).map
+  change (sheafCompose J₂ (forget₂ (ModuleCat.{w} Λ) AddCommGrpCat.{w})).map
       ((moduleLiftHomEquiv Λ J₁ J₂ L R adj ((moduleLift Λ J₂ J₁ R).obj G) G).symm
         (𝟙 ((moduleLift Λ J₂ J₁ R).obj G))) = _
   rw [sheafCompose_map_moduleLiftHomEquiv_symm, CategoryTheory.Functor.map_id]
@@ -199,7 +200,7 @@ public lemma sheafCompose_map_moduleLiftAdjunction_unit_app (adj : L ⊣ R)
         ((moduleLiftAdjunction Λ J₁ J₂ L R adj).unit.app F) =
       adj.unit.app ((sheafCompose J₁
         (forget₂ (ModuleCat.{w} Λ) AddCommGrpCat.{w})).obj F) := by
-  show (sheafCompose J₁ (forget₂ (ModuleCat.{w} Λ) AddCommGrpCat.{w})).map
+  change (sheafCompose J₁ (forget₂ (ModuleCat.{w} Λ) AddCommGrpCat.{w})).map
       (moduleLiftHomEquiv Λ J₁ J₂ L R adj F ((moduleLift Λ J₁ J₂ L).obj F)
         (𝟙 ((moduleLift Λ J₁ J₂ L).obj F))) = _
   rw [sheafCompose_map_moduleLiftHomEquiv, CategoryTheory.Functor.map_id]

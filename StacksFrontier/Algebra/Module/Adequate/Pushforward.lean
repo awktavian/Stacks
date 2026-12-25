@@ -181,8 +181,7 @@ public lemma isAdequate_pushforward
               eX.inv ≫ (E.obj ((AdequateFunctor.moduleExtensionFunctor A').obj P')).map t := by
           apply ModuleCat.hom_ext
           ext z
-          induction z using TensorProduct.induction_on with
-          | zero => rfl
+          induction z using TensorProduct.inductionOn with
           | tmul b m =>
             rw [ModuleCat.comp_apply]
             change (Algebra.IsPushout.cancelBaseChange A (↑BY) A' ↑B'Y P).symm
@@ -231,7 +230,6 @@ public lemma isAdequate_pushforward
               (ModuleCat.restrictScalars
                 (RingCat.Hom.hom ((AdequateFunctor.algebraRingDiagram A).map t))).map eY.hom := by
           convert hh using 1
-          simp only [Category.assoc]
         have hh₂ := congrArg (fun q => eX.hom ≫ q) hh₁
         simpa [Category.assoc, Iso.hom_inv_id] using hh₂.symm)
     exact eM
@@ -275,8 +273,7 @@ public lemma isAdequate_pushforward
       rw [Algebra.IsPushout.cancelBaseChange_symm_tmul]
     apply ModuleCat.hom_ext
     ext z
-    induction z using TensorProduct.induction_on with
-    | zero => rfl
+    induction z using TensorProduct.inductionOn with
     | tmul b m =>
       change (eN.inv.app X)
           (((AdequateFunctor.moduleExtensionFunctor A).map g).app X (b ⊗ₜ[A] m)) =

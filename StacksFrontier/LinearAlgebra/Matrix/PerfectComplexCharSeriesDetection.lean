@@ -134,7 +134,7 @@ theorem coeff_alternatingCharSeries_functor_eq {N : ℕ}
       rw [zero_pow hm.ne', map_zero]
     have eA1 : ∀ a : {i // i ∈ S}, trq _ (blocksEven eO Q hQ g S dP (Sum.inl a) ^ m) =
         if Even a.1 then trq _ (degMatrix eO Q hQ g a.1 ^ m) else 0 := fun a => by
-      show trq (Fin (degRank eO Q hQ a.1))
+      change trq (Fin (degRank eO Q hQ a.1))
         ((if Even a.1 then degMatrix eO Q hQ g a.1 else 0) ^ m) = _
       split_ifs
       · rfl
@@ -143,14 +143,14 @@ theorem coeff_alternatingCharSeries_functor_eq {N : ℕ}
       hz (Fin (dP x + 1))
     have eB1 : ∀ a : {i // i ∈ S}, trq _ (blocksOdd eO Q hQ g S dP gP (Sum.inl a) ^ m) =
         if Even a.1 then 0 else trq _ (degMatrix eO Q hQ g a.1 ^ m) := fun a => by
-      show trq (Fin (degRank eO Q hQ a.1))
+      change trq (Fin (degRank eO Q hQ a.1))
         ((if Even a.1 then 0 else degMatrix eO Q hQ g a.1) ^ m) = _
       split_ifs
       · exact hz _
       · rfl
     have eB2 : ∀ x : P, trq _ (blocksOdd eO Q hQ g S dP gP (Sum.inr x) ^ m) =
         if (dP x + 1) ∣ m then (dP x + 1) • q R (gP x ^ (m / (dP x + 1))) else 0 := fun x => by
-      show trq (Fin (dP x + 1)) (cyclicMatrix (dP x) (gP x) ^ m) = _
+      change trq (Fin (dP x + 1)) (cyclicMatrix (dP x) (gP x) ^ m) = _
       rw [trq_apply, trace_cyclicMatrix_pow]
       split_ifs
       · rw [map_nsmul]
@@ -177,7 +177,7 @@ theorem coeff_alternatingCharSeries_functor_eq {N : ℕ}
   have fA1 : ∀ a : {i // i ∈ S}, (1 - (X : PowerSeries Λ) • (blockMap φ _
       (blocksEven eO Q hQ g S dP (Sum.inl a))).map (C (R := Λ))).det =
       if Even a.1 then d a.1 else 1 := fun a => by
-    show (1 - (X : PowerSeries Λ) • (blockMap φ (Fin (degRank eO Q hQ a.1))
+    change (1 - (X : PowerSeries Λ) • (blockMap φ (Fin (degRank eO Q hQ a.1))
       (if Even a.1 then degMatrix eO Q hQ g a.1 else 0)).map (C (R := Λ))).det = _
     split_ifs
     · rfl
@@ -188,7 +188,7 @@ theorem coeff_alternatingCharSeries_functor_eq {N : ℕ}
   have fB1 : ∀ a : {i // i ∈ S}, (1 - (X : PowerSeries Λ) • (blockMap φ _
       (blocksOdd eO Q hQ g S dP gP (Sum.inl a))).map (C (R := Λ))).det =
       if Even a.1 then 1 else d a.1 := fun a => by
-    show (1 - (X : PowerSeries Λ) • (blockMap φ (Fin (degRank eO Q hQ a.1))
+    change (1 - (X : PowerSeries Λ) • (blockMap φ (Fin (degRank eO Q hQ a.1))
       (if Even a.1 then 0 else degMatrix eO Q hQ g a.1)).map (C (R := Λ))).det = _
     split_ifs
     · exact e0 _
@@ -281,24 +281,24 @@ variable {R : Type u} [Ring R] {Q : CochainComplex (ModuleCat.{v} R) ℤ}
 
 /-- The `m`-th power of a chain endomorphism is degreewise the `m`-th power. -/
 theorem hom_f_endPow (g : Q ⟶ Q) (m : ℕ) (i : ℤ) :
-    ((((End.of g) ^ m : End Q) : Q ⟶ Q).f i).hom = (g.f i).hom ^ m := by
+    (((End.of g) ^ m : End Q).asHom.f i).hom = (g.f i).hom ^ m := by
   induction m with
   | zero =>
-    rw [pow_zero, pow_zero, End.one_def, HomologicalComplex.id_f, ModuleCat.hom_id,
+    rw [pow_zero, pow_zero, End.one_asHom, HomologicalComplex.id_f, ModuleCat.hom_id,
       Module.End.one_eq_id]
   | succ m ih =>
-    rw [pow_succ, End.mul_def, HomologicalComplex.comp_f, ModuleCat.hom_comp, ih, pow_succ,
+    rw [pow_succ, End.mul_asHom, HomologicalComplex.comp_f, ModuleCat.hom_comp, ih, pow_succ,
       Module.End.mul_eq_comp]
 
 /-- `Q(g ^ m)` is intertwined with `f ^ m` by an isomorphism intertwining `Q(g)` and `f`. -/
 theorem map_endPow_comp {C D : Type*} [Category C] [Category D] (G : C ⥤ D) {A : C} {B : D}
     (g : A ⟶ A) (f : B ⟶ B) (e : G.obj A ≅ B) (he : G.map g ≫ e.hom = e.hom ≫ f) (m : ℕ) :
-    G.map (((End.of g) ^ m : End A) : A ⟶ A) ≫ e.hom =
-      e.hom ≫ (((End.of f) ^ m : End B) : B ⟶ B) := by
+    G.map ((End.of g) ^ m : End A).asHom ≫ e.hom =
+      e.hom ≫ ((End.of f) ^ m : End B).asHom := by
   induction m with
-  | zero => simp [End.one_def]
+  | zero => simp [End.one_asHom]
   | succ m ih =>
-    rw [pow_succ, pow_succ, End.mul_def, End.mul_def, G.map_comp, Category.assoc, ih,
+    rw [pow_succ, pow_succ, End.mul_asHom, End.mul_asHom, G.map_comp, Category.assoc, ih,
       ← Category.assoc, he, Category.assoc]
 
 section StandardModel
@@ -312,8 +312,8 @@ theorem alternatingTrace_endPow_eq_perfectDerivedTrace (hQ : finiteProjectiveCom
     (g : Q ⟶ Q) (KR : PerfectDerivedCategory.{u, v} R) (fR : KR.obj ⟶ KR.obj)
     (eR : DerivedCategory.Q.obj Q ≅ KR.obj)
     (heR : DerivedCategory.Q.map g ≫ eR.hom = eR.hom ≫ fR) (m : ℕ) :
-    alternatingTrace R Q hQ (((End.of g) ^ m : End Q) : Q ⟶ Q) =
-      perfectDerivedTrace R KR (((End.of fR) ^ m : End KR.obj) : KR.obj ⟶ KR.obj) := by
+    alternatingTrace R Q hQ ((End.of g) ^ m : End Q).asHom =
+      perfectDerivedTrace R KR ((End.of fR) ^ m : End KR.obj).asHom := by
   refine (perfectDerivedTrace_eq_alternatingTrace R KR _ Q hQ eR _ ?_).symm
   rw [← reassoc_of% (map_endPow_comp DerivedCategory.Q g fR eR heR m), Iso.hom_inv_id,
     Category.comp_id]
@@ -362,7 +362,7 @@ theorem alternatingTrace_eq_of_isZero {Q : CochainComplex (ModuleCat.{v} R) ℤ}
   · let : Module.Projective R (Q.X i) := (hQ.2 i).1
     let : Module.Finite R (Q.X i) := (hQ.2 i).2
     have := ModuleCat.subsingleton_of_isZero (hz i hi)
-    show (if Even i then Stacks.Trace.projectiveModuleTrace R (Q.X i) (g.f i).hom
+    change (if Even i then Stacks.Trace.projectiveModuleTrace R (Q.X i) (g.f i).hom
       else -Stacks.Trace.projectiveModuleTrace R (Q.X i) (g.f i).hom) = 0
     rw [projectiveModuleTrace_eq_zero_of_subsingleton, neg_zero, ite_self]
 
