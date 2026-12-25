@@ -42,7 +42,7 @@ lemma RelativeInertia.obj_ext {F : S ⥤ S'} {A B : RelativeInertia F}
   simp only at ho; subst ho
   simp only [eqToHom_refl, Category.comp_id, Category.id_comp] at ha
   congr 1
-  exact Iso.ext ha
+  exact congrArg Aut.of (Iso.ext ha)
 
 /-- The underlying morphism of an `eqToHom` of the relative inertia is the `eqToHom` of
 the underlying objects. -/
@@ -143,7 +143,7 @@ theorem RelativeInertia.isFibered {C : Type*} [Category C] (F : S ⥤ S') (p : S
     apply Functor.IsStronglyCartesian.ext p' f (F.map φ) (𝟙 R)
     rw [Category.id_comp, ← F.map_comp, hβhom_fac, F.map_comp, A.cond, Category.comp_id]
   -- Step 5: the object `B = (x', β)` of the inertia and the candidate lift `φbar : B ⟶ A`.
-  let B : RelativeInertia F := { obj := x', auto := β, cond := hFβhom }
+  let B : RelativeInertia F := { obj := x', auto := Aut.of β, cond := hFβhom }
   let φbar : B ⟶ A := { hom := φ, comm := hβhom_fac.symm }
   refine ⟨B, φbar, ?_⟩
   -- Step 6: `φbar` is strongly cartesian for `π ⋙ (F ⋙ p')`.
@@ -189,8 +189,8 @@ theorem RelativeInertia.isFibered {C : Type*} [Category C] (F : S ⥤ S') (p : S
 /-- The neutral section `e : S ⥤ I_{S/S'}`, `x ↦ (x, 𝟙 x)`, of the relative inertia
 (Stacks 4.34.2.2). -/
 def RelativeInertia.neutralSection (F : S ⥤ S') : S ⥤ RelativeInertia F where
-  obj x := ⟨x, Iso.refl x, by simp⟩
-  map φ := ⟨φ, by simp⟩
+  obj x := ⟨x, Aut.of (Iso.refl x), by simp [Aut.hom]⟩
+  map φ := ⟨φ, by simp [Aut.hom]⟩
 
 /-! The three projections of the neutral section. They are deliberately **not** `simp` lemmas:
 rewriting `((neutralSection F).obj x).obj` or `((neutralSection F).auto x)` is a dependent
@@ -204,7 +204,7 @@ lemma RelativeInertia.neutralSection_obj_obj (F : S ⥤ S') (x : S) :
 
 /-- The automorphism of `e x` is the identity of `x`. -/
 lemma RelativeInertia.neutralSection_obj_auto (F : S ⥤ S') (x : S) :
-    ((RelativeInertia.neutralSection F).obj x).auto = Iso.refl x := rfl
+    ((RelativeInertia.neutralSection F).obj x).auto = Aut.of (Iso.refl x) := rfl
 
 /-- The underlying morphism of `e ψ` is `ψ`. -/
 lemma RelativeInertia.neutralSection_map_hom (F : S ⥤ S') {x y : S} (ψ : x ⟶ y) :
@@ -237,7 +237,7 @@ instance RelativeInertia.π_faithful (F : S ⥤ S') : (RelativeInertia.π F).Fai
 
 /-- `π : I_{S/S'} ⥤ S` is essentially surjective: `x` is the image of `(x, 𝟙)`. -/
 instance RelativeInertia.π_essSurj (F : S ⥤ S') : (RelativeInertia.π F).EssSurj where
-  mem_essImage x := ⟨⟨x, Iso.refl x, by simp⟩, ⟨Iso.refl x⟩⟩
+  mem_essImage x := ⟨⟨x, Aut.of (Iso.refl x), by simp [Aut.hom]⟩, ⟨Iso.refl x⟩⟩
 
 /-- If the fibres of `p` are thin, then every automorphism of an object of `S` lying over an
 identity is the identity; equivalently, the objects of the absolute inertia `I_S` are the
@@ -271,13 +271,13 @@ lemma RelativeInertia.fiber_isThin_of_π_full {C : Type*} [Category C] (p : S �
       𝟙 (p.obj (Functor.Fiber.fiberInclusion.obj a)) := by
     simpa using IsHomLift.fac' p (𝟙 U) (Functor.Fiber.fiberInclusion.map α)
   obtain ⟨ψ, hψ⟩ := hfull.map_surjective
-    (X := ⟨Functor.Fiber.fiberInclusion.obj a, Functor.Fiber.fiberInclusion.mapIso (asIso α),
+    (X := ⟨Functor.Fiber.fiberInclusion.obj a, Aut.of (Functor.Fiber.fiberInclusion.mapIso (asIso α)),
       hcond⟩)
-    (Y := ⟨Functor.Fiber.fiberInclusion.obj a, Iso.refl _, by simp⟩)
+    (Y := ⟨Functor.Fiber.fiberInclusion.obj a, Aut.of (Iso.refl _), by simp [Aut.hom]⟩)
     (𝟙 (Functor.Fiber.fiberInclusion.obj a))
   have hψ' : ψ.hom = 𝟙 (Functor.Fiber.fiberInclusion.obj a) := hψ
   have hval : Functor.Fiber.fiberInclusion.map α = Functor.Fiber.fiberInclusion.map (𝟙 a) := by
-    simpa [hψ'] using ψ.comm.symm
+    simpa [hψ', Aut.hom] using ψ.comm.symm
   exact (comp_inv_eq_id g).mp (by rw [← hα]; exact Functor.Fiber.hom_ext hval)⟩
 
 end CategoryTheory
