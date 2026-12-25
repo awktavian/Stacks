@@ -130,14 +130,14 @@ variable {X}
 universe-lifted presheaf `F ⋙ uliftFunctor` is an element of `F`. -/
 def elementsUliftEquivFunctor (F : Cᵒᵖ ⥤ Type v) :
     (F ⋙ uliftFunctor.{w}).Elements ⥤ F.Elements where
-  obj x := ⟨x.1, x.2.down⟩
+  obj x := F.elementsMk x.1 x.2.down
   map f := ⟨f.1, congrArg ULift.down f.2⟩
 
 /-- The inverse comparison functor of `CategoryTheory.elementsUliftEquiv`. -/
 def elementsUliftEquivInverse (F : Cᵒᵖ ⥤ Type v) :
     F.Elements ⥤ (F ⋙ uliftFunctor.{w}).Elements where
-  obj x := ⟨x.1, ULift.up x.2⟩
-  map f := ⟨f.1, ULift.ext _ _ f.2⟩
+  obj x := (F ⋙ uliftFunctor.{w}).elementsMk x.1 (ULift.up x.2)
+  map f := ⟨f.1, ULift.ext f.2⟩
 
 /-- **Raising the universe of a presheaf does not change its category of elements.** An element
 of `(F ⋙ uliftFunctor)(U)` is a `ULift` of an element of `F(U)`, and a morphism of elements is
@@ -195,15 +195,16 @@ base object and the identity on the element: an element of `(G ⋙ F)(Y)` *is* a
 @[simps]
 def preComp (G : D ⥤ C) (F : C ⥤ Type w) :
     (G ⋙ F).Elements ⥤ F.Elements where
-  obj a := ⟨G.obj a.1, a.2⟩
+  obj a := F.elementsMk (G.obj a.1) a.2
   map {_ _} f := ⟨G.map f.1, f.2⟩
-  map_id _ := Subtype.ext (G.map_id _)
-  map_comp _ _ := Subtype.ext (G.map_comp _ _)
+  map_id _ := Functor.Elements.hom_ext (G.map_id _)
+  map_comp _ _ := Functor.Elements.hom_ext (G.map_comp _ _)
 
 /-- If `G` is faithful, then `preComp G F` is faithful. -/
 instance faithful_preComp (G : D ⥤ C) [G.Faithful] (F : C ⥤ Type w) :
     (preComp G F).Faithful where
-  map_injective h := Subtype.ext (G.map_injective (congrArg Subtype.val h))
+  map_injective h :=
+    Functor.Elements.hom_ext (G.map_injective (congrArg Functor.Elements.Hom.hom h))
 
 /-- If `G` is full, then `preComp G F` is full. -/
 instance full_preComp (G : D ⥤ C) [G.Full] (F : C ⥤ Type w) :
@@ -217,11 +218,12 @@ instance full_preComp (G : D ⥤ C) [G.Full] (F : C ⥤ Type w) :
 instance essSurj_preComp (G : D ⥤ C) [G.EssSurj] (F : C ⥤ Type w) :
     (preComp G F).EssSurj where
   mem_essImage a :=
-    ⟨⟨G.objPreimage a.1, F.map (G.objObjPreimageIso a.1).inv a.2⟩,
-      ⟨CategoryOfElements.isoMk _ _ (G.objObjPreimageIso a.1) (by
+    ⟨(G ⋙ F).elementsMk (G.objPreimage a.1) (F.map (G.objObjPreimageIso a.1).inv a.2),
+      ⟨Functor.Elements.isoMk (G.objObjPreimageIso a.1) (by
         change F.map (G.objObjPreimageIso a.1).hom
           (F.map (G.objObjPreimageIso a.1).inv a.2) = a.2
-        rw [← FunctorToTypes.map_comp_apply, Iso.inv_hom_id, FunctorToTypes.map_id_apply])⟩⟩
+        rw [← ConcreteCategory.comp_apply, ← F.map_comp, Iso.inv_hom_id, F.map_id,
+          ConcreteCategory.id_apply])⟩⟩
 
 /-- If `G` is an equivalence, then `preComp G F` is an equivalence. -/
 instance isEquivalence_preComp (G : D ⥤ C) [G.IsEquivalence]
@@ -244,9 +246,9 @@ initial. -/
 theorem initiallySmall_elements_of_essentiallySmall
     [EssentiallySmall.{w} C] (F : C ⥤ Type w) : InitiallySmall.{w} F.Elements :=
   let G := (equivSmallModel.{w} C).inverse
-  have : Small.{w} (G ⋙ F).Elements := by
-    show Small.{w} (Σ Y : SmallModel.{w} C, F.obj (G.obj Y))
-    infer_instance
+  have : Small.{w} (G ⋙ F).Elements :=
+    small_of_surjective.{w} (α := Σ Y : SmallModel.{w} C, F.obj (G.obj Y))
+      (f := fun x ↦ (G ⋙ F).elementsMk x.1 x.2) (fun x ↦ ⟨⟨x.obj, x.val⟩, rfl⟩)
   have : EssentiallySmall.{w} (G ⋙ F).Elements :=
     essentiallySmall_of_small_of_locallySmall _
   initiallySmall_of_initial_of_essentiallySmall (preComp G F)

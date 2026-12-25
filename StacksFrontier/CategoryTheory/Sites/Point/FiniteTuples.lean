@@ -61,8 +61,8 @@ theorem exists_toPresheafFiber_tuple (n : ℕ) :
       intro a
       obtain ⟨Z₀, z₀, u, hu⟩ := Φ.toPresheafFiber_jointly_surjective (P := P) (a 0)
       obtain ⟨Z₁, z₁, b, hb⟩ := ih (fun i : Fin n => a i.succ)
-      let E₀ : Φ.fiber.Elements := ⟨Z₀, z₀⟩
-      let E₁ : Φ.fiber.Elements := ⟨Z₁, z₁⟩
+      let E₀ : Φ.fiber.Elements := Φ.fiber.elementsMk Z₀ z₀
+      let E₁ : Φ.fiber.Elements := Φ.fiber.elementsMk Z₁ z₁
       let Z : Φ.fiber.Elements := IsCofiltered.min E₀ E₁
       let l : Z ⟶ E₀ := IsCofiltered.minToLeft E₀ E₁
       let r : Z ⟶ E₁ := IsCofiltered.minToRight E₀ E₁
