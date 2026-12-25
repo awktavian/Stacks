@@ -2,6 +2,7 @@ module
 
 public import Mathlib.CategoryTheory.Limits.Shapes.FunctorToTypes
 public import Mathlib.CategoryTheory.Limits.Types.Products
+public import Mathlib.CategoryTheory.Limits.Shapes.BinaryProducts.ProdComparison
 public import StacksCore.Tactic.StacksAttribute
 
 /-!

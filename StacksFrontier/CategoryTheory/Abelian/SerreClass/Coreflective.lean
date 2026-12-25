@@ -5,6 +5,7 @@ public import Mathlib.CategoryTheory.Abelian.SerreClass.Bousfield
 public import Mathlib.CategoryTheory.Abelian.Transfer
 public import Mathlib.CategoryTheory.Limits.Preserves.Opposites
 public import Mathlib.CategoryTheory.Localization.Adjunction
+public import Mathlib.CategoryTheory.Adjunction.Opposites
 
 /-!
 # Serre quotients through a right exact coreflector

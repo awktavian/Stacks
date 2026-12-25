@@ -51,7 +51,7 @@ theorem exists_aut_of_lift (hp : p.IsFiberedInGroupoids) {x y : S} (ψ : y ⟶ x
   have : p.IsHomLift (𝟙 (p.obj y)) χ := hχmap ▸ (inferInstance : p.IsHomLift (p.map χ) χ)
   have := hp.isStronglyCartesian_homLift (𝟙 (p.obj y)) χ
   have : IsIso χ := IsStronglyCartesian.isIso_of_base_isIso (p := p) (f := 𝟙 (p.obj y)) χ
-  exact ⟨asIso χ, hχmap, hχfac⟩
+  exact ⟨Aut.of (asIso χ), hχmap, hχfac⟩
 
 /-- **Stacks 042I.** If `p : S ⥤ C` is fibred in groupoids, then so is the inertia fibred
 category `I_S ⥤ C`. -/
