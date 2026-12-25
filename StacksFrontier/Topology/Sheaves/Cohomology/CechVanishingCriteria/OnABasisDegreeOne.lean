@@ -1,5 +1,6 @@
 module
 
+public import Mathlib.Algebra.Category.Grp.Limits
 public import Mathlib.Algebra.Category.Grp.Zero
 public import Mathlib.Algebra.Homology.ShortComplex.Ab
 public import Mathlib.CategoryTheory.Sites.SheafCohomology.Cech
@@ -105,6 +106,10 @@ open CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace
 open Stacks.CategoryTheory.CechComplex
 
 universe u₂ v₂ w v u
+
+-- Instance search for `∀ J : Type u, HasLimitsOfShape (Discrete J) AddCommGrpCat` (the products
+-- behind the Čech complex) exceeds the default budget at the pinned Mathlib.
+set_option synthInstance.maxHeartbeats 100000
 
 namespace Stacks.Cohomology.Basis
 
@@ -301,7 +306,7 @@ theorem hom_ext_of_ulift_int {A : AddCommGrpCat.{v}}
     {f g : AddCommGrpCat.of (ULift.{v} ℤ) ⟶ A}
     (h : ConcreteCategory.hom f (ULift.up 1) = ConcreteCategory.hom g (ULift.up 1)) : f = g := by
   ext m
-  have hm : m = m.down • (ULift.up 1 : ULift.{v} ℤ) := ULift.ext _ _ (by simp)
+  have hm : m = m.down • (ULift.up 1 : ULift.{v} ℤ) := ULift.ext (by simp)
   rw [hm, map_zsmul, map_zsmul, h]
 
 /-- `ofElt` is natural: composing with a morphism applies it to the section. -/

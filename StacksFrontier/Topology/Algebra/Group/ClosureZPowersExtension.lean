@@ -59,6 +59,11 @@ theorem eq_one_of_mem_topologicalClosure_zpowers_of_mem {H : Subgroup Γ} {ψ : 
     (hO : ∀ L : ℕ, 0 < L → ∃ O : Subgroup Γ, IsOpen (O : Set Γ) ∧ H ≤ O ∧
       ∀ j : ℤ, ψ ^ j ∈ O → (L : ℤ) ∣ j)
     {z : Γ} (hz : z ∈ (Subgroup.zpowers ψ).topologicalClosure) (hzH : z ∈ H) : z = 1 := by
+  -- points are closed (connected components are closed singletons), hence `Γ` is Hausdorff
+  -- and, being compact, zero-dimensional
+  have : T1Space Γ := ⟨fun x => by
+    simpa [totallyDisconnectedSpace_iff_connectedComponent_singleton.mp ‹_› x] using
+      isClosed_connectedComponent (x := x)⟩
   by_contra hne
   obtain ⟨W, hW⟩ := ProfiniteGrp.exist_openNormalSubgroup_sub_open_nhds_of_one
     (isOpen_compl_singleton (x := z)) (show (1 : Γ) ∈ ({z}ᶜ : Set Γ) from fun h => hne h.symm)

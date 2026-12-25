@@ -1,5 +1,7 @@
 module
 
+public import Mathlib.Topology.Spectral.Basic
+public import Mathlib.Topology.WithTopology
 public import Mathlib.Topology.Spectral.ConstructibleTopology
 import StacksCore.Tactic.EgaSgaAttribute
 

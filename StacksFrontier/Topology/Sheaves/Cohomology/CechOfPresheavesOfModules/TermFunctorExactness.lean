@@ -1,5 +1,6 @@
 module
 
+public import Mathlib.CategoryTheory.Preadditive.LeftExact
 public import Mathlib.Algebra.Category.ModuleCat.Biproducts
 public import Mathlib.Algebra.Category.ModuleCat.Presheaf.Abelian
 public import Mathlib.AlgebraicTopology.SimplexCategory.Basic

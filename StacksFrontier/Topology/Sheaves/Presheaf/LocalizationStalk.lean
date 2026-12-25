@@ -1,5 +1,8 @@
 module
 
+public import Mathlib.Algebra.Category.Ring.FilteredColimits
+public import Mathlib.Algebra.Category.Ring.Limits
+public import Mathlib.CategoryTheory.Sites.LeftExact
 public import Mathlib.CategoryTheory.Limits.ConcreteCategory.Basic
 public import StacksFrontier.Topology.Sheaves.Presheaf.Localization
 public import Mathlib.Topology.Sheaves.Sheafify

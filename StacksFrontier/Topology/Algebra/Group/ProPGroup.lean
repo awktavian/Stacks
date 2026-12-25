@@ -205,6 +205,11 @@ theorem exists_sylow_eq_map (hH : IsMaximalProPSubgroup p H) (N : OpenNormalSubg
   have hQpro : IsProPGroup p Q := by
     intro W
     obtain ⟨O, hO, hOW⟩ := isOpen_induced_iff.mp W.isOpen'
+    -- points are closed (connected components are closed singletons), so `G` is Hausdorff and,
+    -- being compact, zero-dimensional
+    have : T1Space G := ⟨fun x => by
+      simpa [totallyDisconnectedSpace_iff_connectedComponent_singleton.mp ‹_› x] using
+        isClosed_connectedComponent (x := x)⟩
     obtain ⟨M, hMO⟩ := ProfiniteGrp.exist_openNormalSubgroup_sub_open_nhds_of_one hO
       ((Set.ext_iff.mp hOW 1).mpr W.toSubgroup.one_mem)
     let ψ := (QuotientGroup.mk' M.toSubgroup).subgroupMap Q
@@ -246,6 +251,11 @@ theorem exists_sylow_eq_map (hH : IsMaximalProPSubgroup p H) (N : OpenNormalSubg
 to `p`.** -/
 theorem not_dvd_index (hH : IsMaximalProPSubgroup p H) {U : Subgroup G}
     (hU : IsOpen (U : Set G)) (hHU : H ≤ U) : ¬ p ∣ U.index := by
+  -- points are closed (connected components are closed singletons), so `G` is Hausdorff and,
+  -- being compact, zero-dimensional
+  have : T1Space G := ⟨fun x => by
+    simpa [totallyDisconnectedSpace_iff_connectedComponent_singleton.mp ‹_› x] using
+      isClosed_connectedComponent (x := x)⟩
   obtain ⟨N, hNU⟩ :=
     ProfiniteGrp.exist_openNormalSubgroup_sub_open_nhds_of_one hU U.one_mem
   obtain ⟨P, hP⟩ := exists_sylow_eq_map hH N
