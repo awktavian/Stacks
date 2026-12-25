@@ -136,26 +136,27 @@ theorem hom_inv_app_apply (e : F1 ≅ F2) (X : C) (y : F2.obj X) :
 theorem faithful_elementsMap (e : F1 ≅ F2) :
     (CategoryOfElements.map e.hom).Faithful where
   map_injective {t1 t2} _k1 _k2 h :=
-    Subtype.ext (congrArg
+    Functor.Elements.Hom.ext (congrArg
       (fun m : (CategoryOfElements.map e.hom).obj t1 ⟶
-        (CategoryOfElements.map e.hom).obj t2 => m.val) h)
+        (CategoryOfElements.map e.hom).obj t2 => m.hom) h)
 
 /-- The functor on categories of elements induced by an isomorphism is full. -/
 theorem full_elementsMap (e : F1 ≅ F2) : (CategoryOfElements.map e.hom).Full where
   map_surjective {t1 t2} g := by
-    refine ⟨⟨g.val, ?_⟩, Subtype.ext rfl⟩
+    have hg : F2.map (g.hom : t1.1 ⟶ t2.1) (e.hom.app t1.1 t1.2) = e.hom.app t2.1 t2.2 :=
+      g.map_val
+    refine ⟨Functor.Elements.homMk (g.hom : t1.1 ⟶ t2.1) ?_, Functor.Elements.Hom.ext rfl⟩
     refine injective_app e t2.1 ?_
-    have hnat := ConcreteCategory.congr_hom (e.hom.naturality g.val) t1.2
-    simp only [types_comp_apply] at hnat
-    exact hnat.trans g.property
+    rw [← hg]
+    exact e.hom.naturality_apply _ _
 
 /-- The functor on categories of elements induced by an isomorphism is essentially
 surjective. -/
 theorem essSurj_elementsMap (e : F1 ≅ F2) :
     (CategoryOfElements.map e.hom).EssSurj where
   mem_essImage s := by
-    refine ⟨⟨s.1, e.inv.app s.1 s.2⟩, ⟨eqToIso ?_⟩⟩
-    exact congrArg (fun y => (⟨s.1, y⟩ : F2.Elements)) (hom_inv_app_apply e s.1 s.2)
+    refine ⟨F1.elementsMk s.1 (e.inv.app s.1 s.2), ⟨eqToIso ?_⟩⟩
+    exact congrArg (fun y => (F2.elementsMk s.1 y)) (hom_inv_app_apply e s.1 s.2)
 
 /-- An isomorphism of `Type w`-valued functors induces an equivalence of their categories of
 elements, given on objects by transporting the element along the isomorphism. -/
