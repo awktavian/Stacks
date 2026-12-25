@@ -117,7 +117,7 @@ private noncomputable def jIdeal {n : ℕ} (f : Fin n → R) (s : Finset (Fin n)
 open MvPolynomial in
 private lemma coeff_gen_mul {n : ℕ} (j : Fin n) (fj : R) (q : MvPolynomial (Fin n) R)
     (α : Fin n →₀ ℕ) :
-    coeff α (C fj * X j * q) = if α j ≠ 0 then fj * coeff (α - Finsupp.single j 1) q else 0 := by
+    (C fj * X j * q).coeff α = if α j ≠ 0 then fj * q.coeff (α - Finsupp.single j 1) else 0 := by
   rw [show C fj * X j * q = (C fj * q) * X j by ring, coeff_mul_X']
   simp [Finsupp.mem_support_iff, coeff_C_mul]
 
@@ -132,7 +132,7 @@ open MvPolynomial in
 lies in the corresponding `kIdeal`. -/
 private lemma jIdeal_coeff_mem {n : ℕ} (f : Fin n → R) (s : Finset (Fin n))
     (p : MvPolynomial (Fin n) R) (hp : p ∈ jIdeal f s) :
-    ∀ α, coeff α p ∈ kIdeal f s α := by
+    ∀ α, p.coeff α ∈ kIdeal f s α := by
   induction hp using Submodule.span_induction with
   | mem x hx =>
       obtain ⟨j, hj, rfl⟩ := hx
@@ -146,7 +146,7 @@ private lemma jIdeal_coeff_mem {n : ℕ} (f : Fin n → R) (s : Finset (Fin n))
   | zero => intro α; simp
   | add x y hx hy ihx ihy =>
       intro α
-      rw [coeff_add]
+      rw [AddMonoidAlgebra.coeff_add, Finsupp.add_apply]
       exact Ideal.add_mem _ (ihx α) (ihy α)
   | smul a x hx ih =>
       intro α
@@ -191,7 +191,7 @@ open MvPolynomial in
 /-- The monomial-graded characterization of membership in `jIdeal`. -/
 private lemma mem_jIdeal_iff {n : ℕ} (f : Fin n → R) (s : Finset (Fin n))
     (p : MvPolynomial (Fin n) R) :
-    p ∈ jIdeal f s ↔ ∀ α, coeff α p ∈ kIdeal f s α := by
+    p ∈ jIdeal f s ↔ ∀ α, p.coeff α ∈ kIdeal f s α := by
   refine ⟨jIdeal_coeff_mem f s p, fun hco => ?_⟩
   nth_rewrite 1 [as_sum p]
   exact Ideal.sum_mem _ fun α _ => monomial_mem_jIdeal f s α _ (hco α)
@@ -482,7 +482,7 @@ private lemma smulReg_kIdeal_of_polySeq (fs : List R)
   have hgk := hw k
   rw [ideal_smul_top, ofList_take_polySeq fs k] at hgk
   have hidx : (polySeq fs)[k] = C (fs.get i') * X i' := by
-    show (polySeq fs)[k.val] = _
+    change (polySeq fs)[k.val] = _
     simp only [polySeq, List.getElem_ofFn]
     congr 1
   rw [hidx] at hgk
@@ -626,7 +626,7 @@ private lemma subReg_quot (M : Type*) [AddCommGroup M] [Module R M] (l : List R)
     match iv, hiv with
     | 0, hiv =>
       -- `l[0] = a`, `l.eraseIdx 0 = rest`. Peel `a` off the front via `isRegular_cons_iff`.
-      show SubReg (QuotSMulTop a M) rest
+      change SubReg (QuotSMulTop a M) rest
       exact hl.quot_cons
     | (j + 1), hiv =>
       have hjr : j < rest.length := by simpa using hiv
@@ -634,7 +634,7 @@ private lemma subReg_quot (M : Type*) [AddCommGroup M] [Module R M] (l : List R)
           = rest[(⟨j, hjr⟩ : Fin rest.length)] := rfl
       rw [hidx]
       set c := rest[(⟨j, hjr⟩ : Fin rest.length)] with hc
-      show SubReg (QuotSMulTop c M) (a :: rest.eraseIdx j)
+      change SubReg (QuotSMulTop c M) (a :: rest.eraseIdx j)
       -- `[c] <+ rest`, so `c` is a singleton-sublist element.
       have hcmem : [c] <+ rest := List.singleton_sublist.mpr (List.getElem_mem hjr)
       -- Sublist-regularity of `M` over `rest` and over `QuotSMulTop a M` over `rest`.
