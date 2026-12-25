@@ -160,7 +160,7 @@ theorem spaceInfinitesimalAutomorphismGroupMulEquivDerivations_pushforward
     exact (SetLike.ext_iff.mp htop _).mpr (Subgroup.mem_top _)⟩, rfl, ?_⟩
   rw [spaceInfinitesimalAutomorphismGroupMulEquivDerivations_apply,
     spaceInfinitesimalAutomorphismGroupMulEquivDerivations_apply]
-  show differentialsHomAddEquiv B (Spec (.of Λ)) hΛ (spaceStructureMap B hΛ hSpec X hX toK)
+  change differentialsHomAddEquiv B (Spec (.of Λ)) hΛ (spaceStructureMap B hΛ hSpec X hX toK)
       (spaceStructureModule B hΛ (spaceOf B hΛ X hX))
       (spaceLiftHomAddEquiv B hΛ hSpec X hX toK hpair i
         (spaceAutToHom B hΛ hSpec X hX toK hpair i
@@ -170,6 +170,10 @@ theorem spaceInfinitesimalAutomorphismGroupMulEquivDerivations_pushforward
   exact differentialsHomAddEquiv_comp_globalSmul B hΛ hSpec X hX toK _ c
 
 section Linear
+
+-- Lean 4.35: the search for `AddCommMonoid (Additive Inf)` through `CommMonoid Inf` times out
+-- before reaching the `letI` structure below.
+attribute [-instance] Additive.addCommMonoid Additive.addCommGroup
 
 variable (hp : IsPredeformationCategory (spaceDeformationProjection B hΛ hSpec X hX toK))
   (hi : (spaceDeformationProjection B hΛ hSpec X hX toK).IsHomLift g i)
@@ -238,8 +242,8 @@ def spaceInfinitesimalAutomorphismLinearEquivDerivations :
     derivationModuleOfRingHom B (Spec (.of Λ)) hΛ (X := spaceOf B hΛ X hX)
       (spaceResidueFieldRingHom B hΛ hSpec X hX toK)
       (spaceStructureMap B hΛ hSpec X hX toK) (spaceStructureModule B hΛ (spaceOf B hΛ X hX))
-  { spaceInfinitesimalAutomorphismAddEquivDerivations B hΛ hSpec X hX toK hpair i hp hi with
-    map_smul' := fun _ _ => AddEquiv.apply_symm_apply _ _ }
+  (spaceInfinitesimalAutomorphismAddEquivDerivations B hΛ hSpec X hX toK hpair i hp
+    hi).toLinearEquiv fun _ _ => AddEquiv.apply_symm_apply _ _
 
 /-- The `k`-linear identification is the first identification of the first display. -/
 theorem spaceInfinitesimalAutomorphismLinearEquivDerivations_apply

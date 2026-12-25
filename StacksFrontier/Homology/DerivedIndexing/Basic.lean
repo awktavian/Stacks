@@ -94,7 +94,9 @@ wrapper.
 
 **Local instances.** `commShiftRightDerivedFunctorPlus`,
 `natTransCommShiftRightDerivedFunctorPlusUnit` and `isTriangulated_rightDerivedFunctorPlus` are
-re-exported from `StacksFrontier/Algebra/Homology/DerivedCategory/RightDerivedFunctorInjective.lean` and made local instances, in a section
+re-exported from
+`StacksFrontier/Algebra/Homology/DerivedCategory/RightDerivedFunctorInjective.lean` and made
+local instances, in a section
 containing only the declarations that consume them.
 Mathlib supplies the commutation with the shift for a `totalRightDerived` as an
 instance, but `Functor.rightDerivedFunctorPlus` is a definition that instance search does not
@@ -164,8 +166,8 @@ degree shift in the connecting morphisms needs no cast lemma.
   cohomology sheaves in degrees at most `n` — is still to be assembled, as recorded in the tag
   string of
   `Stacks.ComparingTopologies.CohomologyComparison.vanishingCondition_of_singleCoveringDescent`
-  in
-  `StacksFrontier/CategoryTheory/Sites/Cohomology/ChangeOfTopology/VanishingConditionAllDegrees.lean`.
+  in the file `VanishingConditionAllDegrees.lean` of the directory
+  `StacksFrontier/CategoryTheory/Sites/Cohomology/ChangeOfTopology/`.
   The universe constraint is the one `edge_comp_rightDerivedIso` carries: `HasDerivedCategory.{w}`
   for both source categories.
 * Universality of the `ℕ`-indexed `δ`-functor (the second half of [Stacks, Tag 05TE]) is not
@@ -281,7 +283,7 @@ lemma singleTrianglePlus_distinguished (hS : S.ShortExact) :
       ((DerivedCategory.Plus.singleFunctorιIso C 0).app S.X₃) ?_ ?_ ?_)
   · exact (DerivedCategory.Plus.singleFunctorιIso C 0).hom.naturality S.f
   · exact (DerivedCategory.Plus.singleFunctorιIso C 0).hom.naturality S.g
-  · show (DerivedCategory.Plus.ι.map (singleδPlus hS) ≫
+  · change (DerivedCategory.Plus.ι.map (singleδPlus hS) ≫
           (DerivedCategory.Plus.ι.commShiftIso (1 : ℤ)).hom.app
             ((DerivedCategory.Plus.singleFunctor C 0).obj S.X₁)) ≫
         (shiftFunctor (DerivedCategory C) (1 : ℤ)).map
@@ -411,10 +413,10 @@ end
 variable (F : C ⥤ D) [F.Additive] [HasDerivedCategory C] [HasDerivedCategory D]
 
 instance isIso_whiskerLeft_resPlus_unit :
-    IsIso (Functor.whiskerLeft resPlus F.rightDerivedFunctorPlusUnit) :=
+    IsIso (Functor.whiskerLeft resPlus F.rightDerivedFunctorPlusUnith) :=
   have : ∀ X : C,
-      IsIso ((Functor.whiskerLeft resPlus F.rightDerivedFunctorPlusUnit).app X) :=
-    fun X ↦ inferInstanceAs (IsIso (F.rightDerivedFunctorPlusUnit.app (resPlus.obj X)))
+      IsIso ((Functor.whiskerLeft resPlus F.rightDerivedFunctorPlusUnith).app X) :=
+    fun X ↦ inferInstanceAs (IsIso (F.rightDerivedFunctorPlusUnith.app (resPlus.obj X)))
   NatIso.isIso_of_isIso_app _
 
 /-- On the extended injective resolutions the unit of the right derived functor is invertible:
@@ -422,7 +424,7 @@ instance isIso_whiskerLeft_resPlus_unit :
 noncomputable def resDerivedIso :
     resPlus ⋙ F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh ≅
       resPlus ⋙ DerivedCategory.Plus.Qh ⋙ F.rightDerivedFunctorPlus :=
-  asIso (Functor.whiskerLeft resPlus F.rightDerivedFunctorPlusUnit)
+  asIso (Functor.whiskerLeft resPlus F.rightDerivedFunctorPlusUnith)
 
 /-- `F.mapHomotopyCategoryPlus` is induced by `F.mapHomotopyCategory`. -/
 noncomputable def mapPlusCompιIso :
@@ -645,17 +647,17 @@ natural transformation of additive functors. It is the transformation produced b
 property of right derivation from `τ` applied degreewise. -/
 noncomputable def rightDerivedFunctorPlusNatTrans :
     F₁.rightDerivedFunctorPlus ⟶ F₂.rightDerivedFunctorPlus :=
-  Functor.rightDerivedNatTrans _ _ F₁.rightDerivedFunctorPlusUnit
-    F₂.rightDerivedFunctorPlusUnit (HomotopyCategory.Plus.quasiIso C)
+  Functor.rightDerivedNatTrans _ _ F₁.rightDerivedFunctorPlusUnith
+    F₂.rightDerivedFunctorPlusUnith (HomotopyCategory.Plus.quasiIso C)
     (Functor.whiskerRight (Functor.mapHomotopyCategoryPlusNatTrans τ) DerivedCategory.Plus.Qh)
 
 /-- The defining equation of `rightDerivedFunctorPlusNatTrans`: it is compatible with the units
 of right derivation and with `τ` applied degreewise. -/
 theorem rightDerivedFunctorPlusNatTrans_app (P : HomotopyCategory.Plus C) :
-    F₁.rightDerivedFunctorPlusUnit.app P ≫
+    F₁.rightDerivedFunctorPlusUnith.app P ≫
         (rightDerivedFunctorPlusNatTrans τ).app (DerivedCategory.Plus.Qh.obj P) =
       DerivedCategory.Plus.Qh.map ((Functor.mapHomotopyCategoryPlusNatTrans τ).app P) ≫
-        F₂.rightDerivedFunctorPlusUnit.app P :=
+        F₂.rightDerivedFunctorPlusUnith.app P :=
   Functor.rightDerivedNatTrans_app _ _ _ _ _ _ P
 
 /-- **The `ℤ`-indexed counterpart of `CategoryTheory.NatTrans.rightDerived`**: the morphism

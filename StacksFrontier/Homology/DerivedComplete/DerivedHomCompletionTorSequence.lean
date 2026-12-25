@@ -371,8 +371,8 @@ public def singleExtendIso :
     intro N N' g
     apply HomologicalComplex.to_single_hom_ext
     simp only [Functor.comp_obj, HomologicalComplex.single, ↓dreduceIte,
-      CochainComplex.singleFunctor, CochainComplex.singleFunctors,
-      CochainComplex.shiftFunctor_obj_X', Functor.comp_map,
+      CochainComplex.singleFunctor,
+      Functor.comp_map,
       ComplexShape.Embedding.extendFunctor_map, HomologicalComplex.comp_f,
       HomologicalComplex.extendMap_f _ ComplexShape.embeddingDownNat (i := 0) (i' := 0) (by simp),
       ChainComplex.single₀_obj_zero, ChainComplex.single₀_map_f_zero,
@@ -448,7 +448,7 @@ public def tensorSingleIso (K : CochainComplex (ModuleCat.{u} R) ℤ) :
   ext n : 1
   dsimp [tensorSingleInclusion, complexTensorRight, TleftCochain, HomologicalComplex.ιTensorObj]
   erw [HomologicalComplex.ι_mapBifunctorMap]
-  simp [CochainComplex.singleFunctor, CochainComplex.singleFunctors,
+  simp [CochainComplex.singleFunctor,
     HomologicalComplex.single_map_f_self, HomologicalComplex.singleObjXSelf,
     HomologicalComplex.singleObjXIsoOfEq]
   rfl
@@ -566,7 +566,7 @@ private def firstDerivedInverseLimitIso
     intro F G α
     apply Pi.hom_ext
     intro n
-    simp only [Category.assoc, Pi.map_π, Pi.lift_π_assoc, Pi.lift_π, Preadditive.sub_comp,
+    simp only [Category.assoc, Pi.map_π, Pi.lift_comp_π_assoc, Pi.lift_comp_π, Preadditive.sub_comp,
       Preadditive.comp_sub, Pi.map_π_assoc]
     rw [α.naturality]
   refine
@@ -999,10 +999,10 @@ private theorem isDerivedLimit_reflect_of_equivalence
   have hd : U.map dF ≫ e.hom = e.hom ≫ dG := by
     apply Pi.hom_ext
     intro n
-    rw [Category.assoc, he n, Category.assoc, Pi.lift_π,
+    rw [Category.assoc, he n, Category.assoc, Pi.lift_comp_π,
       Preadditive.comp_sub, he n, ← Category.assoc, he (n + 1)]
     dsimp only [p, dF]
-    rw [← U.map_comp, Pi.lift_π, U.map_sub, U.map_comp]
+    rw [← U.map_comp, Pi.lift_comp_π, U.map_sub, U.map_comp]
     rfl
   let f : X ⟶ P := U.preimage (a ≫ e.inv)
   have hf : U.map f ≫ e.hom = a := by

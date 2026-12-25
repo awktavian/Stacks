@@ -244,7 +244,7 @@ lemma eq_bot_or_eq_top_or_eq_basicOpen (W : Opens Chain.{u}) :
   · refine Or.inl (Opens.ext (Set.eq_empty_iff_forall_notMem.2 fun x hx => ?_))
     exact absurd ((hmem_iff x).1 hx) (by omega)
   · refine Or.inr (Or.inr ⟨Nat.find hex - 1, Opens.ext (Set.ext fun x => ?_)⟩)
-    show x ∈ W ↔ x.down ≤ Nat.find hex - 1
+    change x ∈ W ↔ x.down ≤ Nat.find hex - 1
     exact (hmem_iff x).trans (by omega)
 
 /-! ### A basis of quasi-compact opens, and the failure of quasi-compactness -/
@@ -637,7 +637,7 @@ lemma three_mul_dyadicPartialSum (n : ℕ) : 3 * dyadicPartialSum n = 4 ^ n - 1 
   induction n with
   | zero => simp [dyadicPartialSum]
   | succ n ih =>
-    show 3 * (dyadicPartialSum n + 4 ^ n) = 4 ^ (n + 1) - 1
+    change 3 * (dyadicPartialSum n + 4 ^ n) = 4 ^ (n + 1) - 1
     rw [mul_add, ih]
     ring
 
@@ -649,7 +649,7 @@ lemma dvd_sub_dyadicPartialSum {m n : ℕ} (h : m ≤ n) :
   | succ n hmn ih =>
     have h4 : (2 : ℤ) ^ m ∣ 4 ^ n :=
       (pow_dvd_pow 2 (by omega)).trans (pow_dvd_pow_of_dvd (by norm_num) n)
-    show (2 : ℤ) ^ m ∣ dyadicPartialSum n + 4 ^ n - dyadicPartialSum m
+    change (2 : ℤ) ^ m ∣ dyadicPartialSum n + 4 ^ n - dyadicPartialSum m
     have hrw : dyadicPartialSum n + 4 ^ n - dyadicPartialSum m =
         dyadicPartialSum n - dyadicPartialSum m + 4 ^ n := by ring
     rw [hrw]
@@ -955,7 +955,7 @@ lemma isFlasque_towerSheaf_of_const {G : AddCommGrpCat.{u}} {A : ℕᵒᵖ ⥤ A
       refine ⟨((towerPresheafMap π).app U) (constTowerSection g U.unop),
         towerSections_ext A fun n => ?_⟩
       have hn : n.1 ≤ k := basicOpen_le_basicOpen_iff.1 (le_of_le_of_eq n.2 hV)
-      show π.app (op n.1) g = t.1 n
+      change π.app (op n.1) g = t.1 n
       rw [← t.2 n ⟨k, le_of_eq hV.symm⟩ hn, ← hg, ← trans_naturality π hn g, trans_const]
 
 /-- **The constant sheaf of an abelian group is flasque on `Chain`**, in its inverse-system
@@ -1025,7 +1025,7 @@ def cotruncTower (n : ℕ) : ℕᵒᵖ ⥤ AddCommGrpCat.{u} where
 /-- In the degrees `≤ n` the system `cotruncTower n` is the zero group. -/
 lemma subsingleton_cotruncTower_obj {n k : ℕ} (h : k ≤ n) :
     Subsingleton ((cotruncTower.{u} n).obj (op k)) := by
-  show Subsingleton (ULift.{u} (ZMod (cotruncMod n k)))
+  change Subsingleton (ULift.{u} (ZMod (cotruncMod n k)))
   rw [cotruncMod_eq_one h]
   infer_instance
 
@@ -1035,7 +1035,7 @@ its sheaf would be zero, the kernel `𝒦ₙ` would be the whole constant sheaf 
 proved for `𝒦ₙ` would be a statement about the wrong sheaf. -/
 lemma not_subsingleton_cotruncTower_obj {n k : ℕ} (h : n < k) :
     ¬ Subsingleton ((cotruncTower.{u} n).obj (op k)) := by
-  show ¬ Subsingleton (ULift.{u} (ZMod (cotruncMod n k)))
+  change ¬ Subsingleton (ULift.{u} (ZMod (cotruncMod n k)))
   rw [cotruncMod_eq_zero h]
   intro hsub
   have h01 : (ULift.up (0 : ZMod 0) : ULift.{u} (ZMod 0)) = ULift.up (1 : ZMod 0) :=
@@ -1060,7 +1060,7 @@ lemma injective_trans_cotruncTower {n m k : ℕ} (hm : n < m) (h : m ≤ k) :
   have hdown : (ZMod.castHom (cotruncMod_dvd (n := n) h) (ZMod (cotruncMod n m))) x.down =
       (ZMod.castHom (cotruncMod_dvd (n := n) h) (ZMod (cotruncMod n m))) y.down :=
     congrArg ULift.down hxy
-  refine ULift.ext _ _ ?_
+  refine ULift.ext ?_
   rw [← hretract x.down, ← hretract y.down, hdown]
 
 /-- The reduction of the constant system `ℤ` onto `cotruncTower n`. -/
@@ -1113,7 +1113,7 @@ lemma surjective_towerPresheafMap_cotruncProjection_app_top (n : ℕ) :
   intro t
   obtain ⟨z, hz⟩ := surjective_cotruncProjection_app.{u} n (n + 1) (t.1 ⟨n + 1, le_top⟩)
   refine ⟨constTowerSection z ⊤, towerSections_ext _ fun m => ?_⟩
-  show (cotruncProjection.{u} n).app (op m.1) z = t.1 m
+  change (cotruncProjection.{u} n).app (op m.1) z = t.1 m
   rcases le_or_gt m.1 n with hm | hm
   · exact (subsingleton_cotruncTower_obj.{u} hm).elim _ _
   · refine injective_trans_cotruncTower.{u} (Nat.lt_succ_self n) hm ?_
@@ -1282,7 +1282,7 @@ lemma towerSheafMap_kerIncl_comp (n : ℕ) :
   refine CategoryTheory.Sheaf.hom_ext
     (NatTrans.ext (funext fun W => AddCommGrpCat.ext fun s => ?_))
   refine towerSections_ext _ fun p => ?_
-  show (cotruncProjection.{u} n).app (op p.1) ((kerIncl.{u} n).app (op p.1) (s.1 p)) = 0
+  change (cotruncProjection.{u} n).app (op p.1) ((kerIncl.{u} n).app (op p.1) (s.1 p)) = 0
   exact congrArg ULift.up (mem_cotruncKer.1 (s.1 p).down.2)
 
 /-- On sections over every open, the morphism of sheaves induced by `kerIncl n` is injective. -/
@@ -1291,7 +1291,7 @@ lemma injective_towerSheafMap_kerIncl_app (n : ℕ) (W : (Opens Chain.{u})ᵒᵖ
   intro s t hst
   refine towerSections_ext _ fun p => ?_
   have h := congrArg (fun z : towerSections constIntTower.{u} W.unop => (z.1 p).down) hst
-  exact ULift.ext _ _ (Subtype.ext h)
+  exact ULift.ext (Subtype.ext h)
 
 /-- The inclusion `𝒦ₙ ⟶ ℤ` is injective on sections over every open: it is a monomorphism of
 sheaves, and `sheafToPresheaf` preserves limits, hence monomorphisms. -/
@@ -1467,12 +1467,12 @@ noncomputable def modelToKerSheaf (n : ℕ) :
   ⟨{ app := fun _ => AddCommGrpCat.ofHom
       { toFun := fun s => ⟨fun p => ULift.up ⟨(s ⟨exists_mem_of_index n p.2⟩).down,
             mem_cotruncKer_of_le (le_of_index_imageOpen n p.2) _⟩,
-          fun _ _ _ => ULift.ext _ _ (Subtype.ext
+          fun _ _ _ => ULift.ext (Subtype.ext
             (congrArg (fun w => (s w).down) (Subsingleton.elim _ _)))⟩
         map_zero' := towerSections_ext _ fun _ => rfl
         map_add' := fun _ _ => towerSections_ext _ fun _ => rfl }
      naturality := fun _ _ _ => AddCommGrpCat.ext fun s =>
-       towerSections_ext _ fun _ => ULift.ext _ _ (Subtype.ext
+       towerSections_ext _ fun _ => ULift.ext (Subtype.ext
          (congrArg (fun w => (s w).down) (Subsingleton.elim _ _))) }⟩
 
 /-- That map is bijective on sections over every open `W` of `U n`: over a nonempty `W` both sides
@@ -1487,7 +1487,7 @@ lemma bijective_modelToKerSheaf_app (n : ℕ) (W : (Opens ↥(basicOpen.{u} n))�
       basicOpen_le_imageOpen n hy
     have h := congrArg (fun σ : towerSections (kerTower.{u} n) (imageOpen.{u} n W.unop) =>
       ((σ.1 ⟨(y.1 : Chain.{u}).down, hp⟩).down : ℤ)) hst
-    exact ULift.ext _ _ <|
+    exact ULift.ext <|
       (congrArg (fun z => (s z).down) (Subsingleton.elim w ⟨exists_mem_of_index n hp⟩)).trans
       (h.trans (congrArg (fun z => (t z).down)
         (Subsingleton.elim ⟨exists_mem_of_index n hp⟩ w)))
@@ -1495,7 +1495,7 @@ lemma bijective_modelToKerSheaf_app (n : ℕ) (W : (Opens ↥(basicOpen.{u} n))�
     · obtain ⟨y, hy⟩ := hW
       refine ⟨fun _ => ULift.up ((σ.1 ⟨(y.1 : Chain.{u}).down,
         basicOpen_le_imageOpen n hy⟩).down : ℤ), towerSections_ext _ fun p => ?_⟩
-      exact ULift.ext _ _ (Subtype.ext (kerTower_sections_down_eq n σ
+      exact ULift.ext (Subtype.ext (kerTower_sections_down_eq n σ
         ⟨(y.1 : Chain.{u}).down, basicOpen_le_imageOpen n hy⟩ p))
     · exact ⟨0, towerSections_ext _ fun p => absurd (exists_mem_of_index n p.2) hW⟩
 
@@ -1525,7 +1525,7 @@ lemma subsingleton_cotruncSequence_X₁_app (n m : ℕ) (h : n < m) :
     intro σ p
     refine (constIntTower_sections_eq
       ((((cotruncSequence.{u} n).f).hom.app (op (basicOpen.{u} m))) σ)
-      p ⟨m, le_rfl⟩ (basicOpen_le_basicOpen_iff.1 p.2)).symm.trans (ULift.ext _ _ ?_)
+      p ⟨m, le_rfl⟩ (basicOpen_le_basicOpen_iff.1 p.2)).symm.trans (ULift.ext ?_)
     exact eq_zero_of_mem_cotruncKer h
       (mem_cotruncKer_cotruncSequence_f.{u} n (op (basicOpen.{u} m)) σ ⟨m, le_rfl⟩)
   refine ⟨fun s t => injective_cotruncSequence_f_app.{u} n _ (towerSections_ext _ fun p => ?_)⟩
@@ -1630,7 +1630,7 @@ lemma isZero_integerExtensionByZero_bot :
       (⊥ : Opens Chain.{u})) := by
   rw [TopCat.Sheaf.isZero_iff_stalkFunctor_obj_isZero]
   intro x
-  show IsZero ((Stacks.Sheaves.ConstantIntegerSubsheaves.integerExtensionByZero chainSpace.{u}
+  change IsZero ((Stacks.Sheaves.ConstantIntegerSubsheaves.integerExtensionByZero chainSpace.{u}
     (⊥ : Opens Chain.{u})).presheaf.stalk x)
   exact TopCat.Presheaf.isZero_stalk_extendByInitialSheafify (X := chainSpace.{u})
     (⊥ : Opens Chain.{u})

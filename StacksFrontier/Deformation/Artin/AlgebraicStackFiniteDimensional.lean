@@ -83,7 +83,7 @@ theorem subsingleton_localizedAutomorphismFunctorTangent
     (h : Quiver.IsThin (p.Fiber (dualNumbersUnder (p := p) (x := x)).right)) :
     Subsingleton (localizedAutomorphismFunctorTangent P) := by
   have : Subsingleton (infinitesimalAutomorphismKernel P (tangentReduction (p := p) (x := x))) :=
-    ⟨fun a b => Subtype.ext (Iso.ext ((h _ _).elim _ _))⟩
+    ⟨fun a b => Subtype.ext (Aut.ext (Iso.ext ((h _ _).elim _ _)))⟩
   exact (localizedTangentEquivKernel P).injective.subsingleton
 
 /-- The tangent module at the rank-one module of a deformation category is finite
@@ -94,14 +94,14 @@ theorem finiteDimensional_tangentModuleAt_of_artinianTangentSpace {Λ k : Type w
     (hfd :
       letI : Fact (IsPredeformationCategory 𝓕.p) := ⟨h.predeformation⟩
       letI : Fact (SchlessingerConditionS2
-        (CategoryOfElements.π (isomorphismClasses 𝓕 h.predeformation.cofibered))) :=
+        (Elements.π (isomorphismClasses 𝓕 h.predeformation.cofibered))) :=
         ⟨tangentConditionS2 h⟩
       FiniteDimensional k (artinianTangentSpace Λ k (isomorphismClasses 𝓕
         h.predeformation.cofibered))) :
     FiniteDimensional k (tangentModuleAt.{w, w, w} 𝓕 h (FGModuleCat.of k (ULift.{w} k))) := by
   let : Fact (IsPredeformationCategory 𝓕.p) := ⟨h.predeformation⟩
   let : Fact (SchlessingerConditionS2
-    (CategoryOfElements.π (isomorphismClasses 𝓕 h.predeformation.cofibered))) :=
+    (Elements.π (isomorphismClasses 𝓕 h.predeformation.cofibered))) :=
     ⟨tangentConditionS2 h⟩
   have h1 := finiteDimensional_tangentSpaceArtinian_of_artinianTangentSpace 𝓕 h.predeformation
     (tangentConditionS2 h) hfd

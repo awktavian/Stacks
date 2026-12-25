@@ -152,8 +152,7 @@ noncomputable def extendScalarsCarrierEquiv (R A : Type u) [CommRing R] [CommRin
   refine { toFun := E, invFun := E.symm, left_inv := E.left_inv, right_inv := E.right_inv,
            map_add' := E.map_add', map_smul' := ?_ }
   intro a z
-  induction z using TensorProduct.induction_on with
-  | zero => simp
+  induction z using TensorProduct.inductionOn with
   | tmul x n =>
       change E (a • (x ⊗ₜ[R] n)) = a • E (x ⊗ₜ[R] n)
       rw [show a • (x ⊗ₜ[R] n : ((ModuleCat.extendScalars (algebraMap R A)).obj N : Type u))
@@ -215,11 +214,11 @@ theorem restrictTensorLeftExtendSummandIso_hom_tmul (R A : Type u) [CommRing R]
     (inferInstance : Module R ((ModuleCat.restrictScalars (algebraMap R A)).obj (K.X i) : Type u))
   let : IsScalarTower R A ((K.X i) : Type u) :=
     .of_algebraMap_smul fun _ _ => rfl
-  show (TensorProduct.AlgebraTensorModule.cancelBaseChange R A A ((K.X i) : Type u)
+  change (TensorProduct.AlgebraTensorModule.cancelBaseChange R A A ((K.X i) : Type u)
       ((P.X k) : Type u)) ((TensorProduct.congr (LinearEquiv.refl A ((K.X i) : Type u))
         (extendScalarsCarrierEquiv R A (P.X k))) (x ⊗ₜ[A] (a ⊗ₜ[R] q))) = (a • x) ⊗ₜ[R] q
   rw [TensorProduct.congr_tmul, LinearEquiv.refl_apply]
-  show (TensorProduct.AlgebraTensorModule.cancelBaseChange R A A ((K.X i) : Type u)
+  change (TensorProduct.AlgebraTensorModule.cancelBaseChange R A A ((K.X i) : Type u)
       ((P.X k) : Type u)) (x ⊗ₜ[A] (a ⊗ₜ[R] q)) = (a • x) ⊗ₜ[R] q
   rw [TensorProduct.AlgebraTensorModule.cancelBaseChange_tmul]
 
@@ -290,12 +289,10 @@ private theorem restrictScalars_tensor_extend_hom_ext (R A : Type u) [CommRing R
   apply ModuleCat.hom_ext
   apply LinearMap.ext
   intro z
-  induction z using TensorProduct.induction_on with
-  | zero => simp
+  induction z using TensorProduct.inductionOn with
   | add a b ha hb => simp only [map_add, ha, hb]
   | tmul x y =>
-    induction y using TensorProduct.induction_on with
-    | zero => simp
+    induction y using TensorProduct.inductionOn with
     | add c d hc hd => rw [TensorProduct.tmul_add, map_add, map_add, hc, hd]
     | tmul a q => exact h x a q
 
@@ -334,13 +331,13 @@ theorem restrictTensorLeftExtendSummandIso_naturality_left (R A : Type u) [CommR
   have hR : (ModuleCat.Hom.hom
         (((curriedTensor (ModuleCat.{u} R)).map
             ((ModuleCat.restrictScalars (algebraMap R A)).map (K.d i₁ i₁'))).app (P.X i₂)))
-        (((a : A) • x) ⊗ₜ[R] q)
-      = (((ModuleCat.restrictScalars (algebraMap R A)).map (K.d i₁ i₁')).hom ((a : A) • x))
+        (((@id A a) • x) ⊗ₜ[R] q)
+      = (((ModuleCat.restrictScalars (algebraMap R A)).map (K.d i₁ i₁')).hom ((@id A a) • x))
         ⊗ₜ[R] q :=
     ModuleCat.MonoidalCategory.whiskerRight_apply
-      ((ModuleCat.restrictScalars (algebraMap R A)).map (K.d i₁ i₁')) (P.X i₂) ((a : A) • x) q
+      ((ModuleCat.restrictScalars (algebraMap R A)).map (K.d i₁ i₁')) (P.X i₂) ((@id A a) • x) q
   rw [restrictTensorLeftExtendSummandIso_hom_tmul, hA]
-  exact hR.trans ((congrArg (· ⊗ₜ[R] q) (map_smul (K.d i₁ i₁').hom a x)).trans
+  exact hR.trans ((congrArg (· ⊗ₜ[R] q) (map_smul (K.d i₁ i₁').hom (@id A a) x)).trans
     (restrictTensorLeftExtendSummandIso_hom_tmul R A K P _ _ _ _ _).symm)
 
 /-- **d₂-square (naturality of the summand iso in the `P`-variable).** The per-summand
@@ -379,11 +376,11 @@ theorem restrictTensorLeftExtendSummandIso_naturality_right (R A : Type u) [Comm
   have hR : (ModuleCat.Hom.hom
         (((curriedTensor (ModuleCat.{u} R)).obj
             (((CochainComplex.restrictScalars (algebraMap R A)).obj K).X i₁)).map (P.d i₂ i₂')))
-        (((a : A) • x) ⊗ₜ[R] q)
-      = ((a : A) • x) ⊗ₜ[R] ((P.d i₂ i₂').hom q) :=
+        (((@id A a) • x) ⊗ₜ[R] q)
+      = ((@id A a) • x) ⊗ₜ[R] ((P.d i₂ i₂').hom q) :=
     ModuleCat.MonoidalCategory.whiskerLeft_apply
       (((CochainComplex.restrictScalars (algebraMap R A)).obj K).X i₁) (P.d i₂ i₂')
-      ((a : A) • x) q
+      ((@id A a) • x) q
   rw [restrictTensorLeftExtendSummandIso_hom_tmul, hA]
   exact hR.trans (restrictTensorLeftExtendSummandIso_hom_tmul R A K P _ _ _ _ _).symm
 
@@ -655,7 +652,7 @@ theorem extendTensorLeftIso_naturality_left (A B : Type u) [CommRing A] [CommRin
         ≫ (Functor.Monoidal.μIso (ModuleCat.extendScalars (algebraMap A B))
             (K.X i₁') (Q.X i₂)).symm.hom := by
   set G := ModuleCat.extendScalars (algebraMap A B)
-  show (Functor.Monoidal.μIso G (K.X i₁) (Q.X i₂)).inv ≫ (G.map (K.d i₁ i₁') ▷ G.obj (Q.X i₂))
+  change (Functor.Monoidal.μIso G (K.X i₁) (Q.X i₂)).inv ≫ (G.map (K.d i₁ i₁') ▷ G.obj (Q.X i₂))
       = G.map (K.d i₁ i₁' ▷ Q.X i₂) ≫ (Functor.Monoidal.μIso G (K.X i₁') (Q.X i₂)).inv
   rw [Iso.inv_comp_eq, ← Category.assoc, Iso.eq_comp_inv]
   exact Functor.LaxMonoidal.μ_natural_left G (K.d i₁ i₁') (Q.X i₂)
@@ -672,7 +669,7 @@ theorem extendTensorLeftIso_naturality_right (A B : Type u) [CommRing A] [CommRi
         ≫ (Functor.Monoidal.μIso (ModuleCat.extendScalars (algebraMap A B))
             (K.X i₁) (Q.X i₂')).symm.hom := by
   set G := ModuleCat.extendScalars (algebraMap A B)
-  show (Functor.Monoidal.μIso G (K.X i₁) (Q.X i₂)).inv ≫ (G.obj (K.X i₁) ◁ G.map (Q.d i₂ i₂'))
+  change (Functor.Monoidal.μIso G (K.X i₁) (Q.X i₂)).inv ≫ (G.obj (K.X i₁) ◁ G.map (Q.d i₂ i₂'))
       = G.map (K.X i₁ ◁ Q.d i₂ i₂') ≫ (Functor.Monoidal.μIso G (K.X i₁) (Q.X i₂')).inv
   rw [Iso.inv_comp_eq, ← Category.assoc, Iso.eq_comp_inv]
   exact Functor.LaxMonoidal.μ_natural_right G (K.X i₁) (Q.d i₂ i₂')
@@ -832,7 +829,7 @@ theorem isZero_single_tensorLeft_summand {R : Type u} [CommRing R] (N : ModuleCa
         ((CochainComplex.singleFunctor (ModuleCat.{u} R) 0).obj N).X).obj C.X) (i₁, i₂)) := by
   have hz : Limits.IsZero (((CochainComplex.singleFunctor (ModuleCat.{u} R) 0).obj N).X i₁) :=
     HomologicalComplex.isZero_single_obj_X (ComplexShape.up ℤ) 0 N i₁ h
-  show Limits.IsZero (((curriedTensor (ModuleCat.{u} R)).obj
+  change Limits.IsZero (((curriedTensor (ModuleCat.{u} R)).obj
       (((CochainComplex.singleFunctor (ModuleCat.{u} R) 0).obj N).X i₁)).obj (C.X i₂))
   rw [ModuleCat.isZero_iff_subsingleton] at hz ⊢
   have : Subsingleton (TensorProduct R (↥(((CochainComplex.singleFunctor (ModuleCat.{u} R) 0).obj
@@ -948,10 +945,10 @@ theorem singleTensorLeftComponentsIso_comm {R : Type u} [CommRing R] (N : Module
     have hrel2 : (ComplexShape.up ℤ).Rel i₂ (i₂+1) := rfl
     have hπ1 :
         (ComplexShape.up ℤ).π (ComplexShape.up ℤ) (ComplexShape.up ℤ) ((0:ℤ)+1, i₂) = i₂+1 := by
-      show (1:ℤ) + i₂ = i₂+1; ring
+      change (1:ℤ) + i₂ = i₂+1; ring
     have hπ2 :
         (ComplexShape.up ℤ).π (ComplexShape.up ℤ) (ComplexShape.up ℤ) ((0:ℤ), i₂+1) = i₂+1 := by
-      show (0:ℤ) + (i₂+1) = i₂+1; ring
+      change (0:ℤ) + (i₂+1) = i₂+1; ring
     rw [HomologicalComplex.mapBifunctor.d_eq, Preadditive.comp_add,
         HomologicalComplex.mapBifunctor.ι_D₁, HomologicalComplex.mapBifunctor.ι_D₂,
         HomologicalComplex.mapBifunctor.d₁_eq _ _ _ _ hrel1 i₂ (i₂+1) hπ1,
@@ -1069,10 +1066,7 @@ theorem mapHomologicalComplexExtendXIso_comm {R : Type u} [CommRing R] (N : Modu
     rw [CategoryTheory.MonoidalCategory.whiskerLeft_eqToHom,
       CategoryTheory.MonoidalCategory.whiskerLeft_eqToHom,
       CategoryTheory.MonoidalCategory.whiskerLeft_eqToHom]
-    generalize_proofs g1 g2 g3 g4 g5 g6 g7 g8 q1 q2 q3 q4
-    rw [eqToHom_trans g6 g7, ← Category.assoc, eqToHom_trans (g6.trans g7) g8]
-    rw [eqToHom_trans q3 q4]
-    rw [Category.assoc, Category.assoc, eqToHom_trans q2 (q3.trans q4)]
+    simp only [Category.assoc, eqToHom_trans, eqToHom_trans_assoc]
 
 /-- Applying `N ⊗ -` degreewise commutes with extending a chain complex indexed by `ℕ` to a
 cochain complex indexed by `ℤ` along `ComplexShape.embeddingDownNat`. -/

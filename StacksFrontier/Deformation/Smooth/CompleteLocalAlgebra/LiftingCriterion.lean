@@ -49,7 +49,7 @@ private theorem restrictedCoyonedaProjection_lift_of_lift
   have hx : (restrictedCoyonedaProjection R).toFunctor.obj x = A := by
     cases hg
     rfl
-  rcases x with ⟨A', x⟩
+  rcases x with @⟨A', x⟩
   change A' = A at hx
   subst A'
   subst y
@@ -57,8 +57,8 @@ private theorem restrictedCoyonedaProjection_lift_of_lift
     cases hg
     rfl
   obtain ⟨xB, hxB⟩ := hlift x
-  let xB' : (restrictedCoyoneda R).Elements := ⟨B, xB⟩
-  let hB : xB' ⟶ ⟨A, x⟩ := CategoryOfElements.homMk _ _ f (by
+  let xB' : (restrictedCoyoneda R).Elements := (restrictedCoyoneda R).elementsMk B xB
+  let hB : xB' ⟶ (restrictedCoyoneda R).elementsMk A x := Functor.Elements.homMk f (by
       apply CompleteLocalAlgCat.Hom.ext
       have hxB' := congrArg CompleteLocalAlgCat.Hom.hom hxB
       simpa [restrictedCoyoneda, restrictedCoyoneda_map_hom] using hxB')
@@ -66,7 +66,7 @@ private theorem restrictedCoyonedaProjection_lift_of_lift
   · exact IsHomLift.of_fac (p := (restrictedRepresentable R).p) f hB rfl rfl (by rfl)
   · exact IsHomLift.map
       (p := (BasedCategory.ofFunctor (𝟭 (ArtinianLocalAlgCat.{u, v, w} Λ k))).p) (𝟙 B)
-  · show f = (𝟙 B) ≫ g
+  · change f = (𝟙 B) ≫ g
     rw [← hgf]
     exact (Category.id_comp g).symm
 
@@ -84,27 +84,27 @@ private theorem restrictedCoyonedaProjection_lifts
   constructor
   · intro hs B A f hf x
     let F := restrictedCoyoneda R
-    let xE : F.Elements := ⟨A, x⟩
+    let xE : F.Elements := F.elementsMk A x
     let g : B ⟶ A := f
     have hg : (BasedCategory.ofFunctor (𝟭
         (ArtinianLocalAlgCat.{u, v, w} Λ k))).p.IsHomLift f g :=
       IsHomLift.map
         (p := (BasedCategory.ofFunctor (𝟭 (ArtinianLocalAlgCat.{u, v, w} Λ k))).p) g
     obtain ⟨xE', h, a, hh, ha, htriangle⟩ := hs f hf B xE g hg
-    rcases xE' with ⟨B', y⟩
+    rcases xE' with @⟨B', y⟩
     have hB : B' = B := IsHomLift.domain_eq
       (p := (restrictedRepresentable R).p) f h
     subst B'
     have ha' : a = 𝟙 B := by
       cases ha
       rfl
-    have hval : h.val = f := by
-      change h.val = a ≫ f at htriangle
+    have hval : h.hom = f := by
+      change h.hom = a ≫ f at htriangle
       rw [ha'] at htriangle
       exact htriangle.trans (Category.id_comp f)
     refine ⟨y, ?_⟩
     apply CompleteLocalAlgCat.Hom.ext
-    have hprop := congrArg CompleteLocalAlgCat.Hom.hom h.property
+    have hprop := congrArg CompleteLocalAlgCat.Hom.hom h.map_val
     simpa [F, restrictedCoyoneda, restrictedCoyoneda_map_hom, hval] using hprop
   · intro h B A f hf y x g hg
     exact restrictedCoyonedaProjection_lift_of_lift R f (h f hf) y x g hg
@@ -141,56 +141,56 @@ private theorem restrictedCoyonedaProjection_smallLifts
     apply isSmooth_of_lifts_smallExtensions
       (𝓖 := BasedCategory.ofFunctor (𝟭 (ArtinianLocalAlgCat.{u, v, w} Λ k)))
       (φ := restrictedCoyonedaProjection R)
-    · show IsCofiberedInGroupoids
-        (CategoryOfElements.π (restrictedCoyoneda R))
-      show Functor.IsFiberedInGroupoids
-        (CategoryOfElements.π (restrictedCoyoneda R)).op
+    · change IsCofiberedInGroupoids
+        (Functor.Elements.π (restrictedCoyoneda R))
+      change Functor.IsFiberedInGroupoids
+        (Functor.Elements.π (restrictedCoyoneda R)).op
       constructor
       · intro V U f x hx
         rcases V with ⟨V⟩
         rcases U with ⟨U⟩
         rcases x with ⟨x⟩
-        change Opposite.op ((CategoryOfElements.π (restrictedCoyoneda R)).obj x) =
+        change Opposite.op ((Functor.Elements.π (restrictedCoyoneda R)).obj x) =
           Opposite.op U at hx
         cases hx
         let y := (restrictedCoyoneda R).elementsMk V
-          ((restrictedCoyoneda R).map f.unop x.2)
-        let g : x ⟶ y := CategoryOfElements.homMk x y f.unop rfl
+          ((restrictedCoyoneda R).map f.unop x.val)
+        let g : x ⟶ y := Functor.Elements.homMk f.unop rfl
         refine ⟨Opposite.op y, g.op, ?_⟩
-        have hmap : (CategoryOfElements.π (restrictedCoyoneda R)).op.map g.op = f := by
+        have hmap : (Functor.Elements.π (restrictedCoyoneda R)).op.map g.op = f := by
           apply Quiver.Hom.opEquiv.injective
-          simp [g, CategoryOfElements.π]
+          simp [g, Functor.Elements.π]
         rw [← hmap]
         exact inferInstance
       · intro x y z φ ψ f hf
         rcases x with ⟨x⟩
         rcases y with ⟨y⟩
         rcases z with ⟨z⟩
-        have hbase : φ.unop.val ≫ f.unop = ψ.unop.val := by
+        have hbase : φ.unop.hom ≫ f.unop = ψ.unop.hom := by
           simpa using congrArg Quiver.Hom.unop hf
-        let g : y ⟶ z := CategoryOfElements.homMk y z f.unop (by
+        let g : y ⟶ z := Functor.Elements.homMk f.unop (by
           calc
-            (restrictedCoyoneda R).map f.unop y.2 =
+            (restrictedCoyoneda R).map f.unop y.val =
                 (restrictedCoyoneda R).map f.unop
-                  ((restrictedCoyoneda R).map φ.unop.val x.2) := by
-                    rw [CategoryOfElements.map_snd]
-            _ = (restrictedCoyoneda R).map (φ.unop.val ≫ f.unop) x.2 := by
+                  ((restrictedCoyoneda R).map φ.unop.hom x.val) := by
+                    rw [Functor.Elements.Hom.map_val]
+            _ = (restrictedCoyoneda R).map (φ.unop.hom ≫ f.unop) x.val := by
                   rw [Functor.map_comp_apply]
-            _ = (restrictedCoyoneda R).map ψ.unop.val x.2 := by rw [hbase]
-            _ = z.2 := CategoryOfElements.map_snd ψ.unop)
+            _ = (restrictedCoyoneda R).map ψ.unop.hom x.val := by rw [hbase]
+            _ = z.val := Functor.Elements.Hom.map_val ψ.unop)
         refine ⟨g.op, ⟨?_, ?_⟩, ?_⟩
-        · have hmap : (CategoryOfElements.π (restrictedCoyoneda R)).op.map g.op = f := by
+        · have hmap : (Functor.Elements.π (restrictedCoyoneda R)).op.map g.op = f := by
             apply Quiver.Hom.opEquiv.injective
-            simp [g, CategoryOfElements.π]
+            simp [g, Functor.Elements.π]
           exact hmap
         · apply Quiver.Hom.opEquiv.symm.injective
-          apply CategoryOfElements.ext
+          apply Functor.Elements.hom_ext
           exact hbase
         · intro χ hχ
           apply Quiver.Hom.opEquiv.symm.injective
-          apply CategoryOfElements.ext
+          apply Functor.Elements.hom_ext
           have hh := congrArg Quiver.Hom.unop hχ.1
-          change χ.unop.val = f.unop at hh
+          change χ.unop.hom = f.unop at hh
           exact hh
     · exact hG
     · intro B A f hsmall y x g hg
@@ -221,7 +221,7 @@ private theorem formallySmoothNAdic_smallLifts
       (CommRingCat.ofHom f.hom.toRingHom) hsmall).2.2.2
   have hker : J = Ideal.map upB (RingHom.ker f.hom.toRingHom) := by
     ext z
-    show fLift z = 0 ↔ z ∈ Ideal.map upB (RingHom.ker f.hom.toRingHom)
+    change fLift z = 0 ↔ z ∈ Ideal.map upB (RingHom.ker f.hom.toRingHom)
     constructor
     · intro hz
       have hzdown : f.hom.toRingHom z.down = 0 := by
@@ -229,13 +229,13 @@ private theorem formallySmoothNAdic_smallLifts
         dsimp [fLift, RingHom.ulift] at hz'
         change f.hom.toRingHom z.down = 0 at hz'
         exact hz'
-      show upB z.down ∈ Ideal.map upB (RingHom.ker f.hom.toRingHom)
+      change upB z.down ∈ Ideal.map upB (RingHom.ker f.hom.toRingHom)
       exact Ideal.mem_map_of_mem upB hzdown
     · intro hz
       obtain ⟨b, hb, hzb⟩ :=
         (Ideal.mem_map_iff_of_surjective upB upB.surjective).mp hz
       rw [← hzb]
-      show ULift.up (f.hom.toRingHom b) = 0
+      change ULift.up (f.hom.toRingHom b) = 0
       rw [hb]
       rfl
   have hsq : J ^ 2 = ⊥ := by
@@ -246,7 +246,7 @@ private theorem formallySmoothNAdic_smallLifts
   have hfLift : Function.Surjective fLift := by
     intro a
     obtain ⟨b, hb⟩ := hf a.down
-    exact ⟨ULift.up b, ULift.ext _ _ hb⟩
+    exact ⟨ULift.up b, ULift.ext hb⟩
   let e : (E ⧸ J) ≃+* F :=
     RingHom.quotientKerEquivOfSurjective (f := fLift) hfLift
   let ψ : R →+* E ⧸ J := e.symm.toRingHom.comp (upA.comp x.hom.toRingHom)
@@ -284,7 +284,7 @@ private theorem formallySmoothNAdic_smallLifts
       have hxpow : x.hom r ∈ maximalIdeal A ^ (n + 1) :=
         hmap (Ideal.mem_map_of_mem x.hom.toRingHom hr)
       have hzero : x.hom r = 0 := by simpa [hn'] using hxpow
-      show ψ r = 0
+      change ψ r = 0
       simp [ψ, hzero]
   let fbase : Λ →+* E := upB.comp (algebraMap Λ B)
   obtain ⟨g, hgquot, hgbase⟩ := h E J hsq fbase ψ hcomm hpow
@@ -364,7 +364,7 @@ private theorem formallySmooth_flat_specialFibre_tfae
   let : Algebra (ResidueField T) F := Algebra.TensorProduct.rightAlgebra
   let G := ResidueField T ⊗[T] R
   let : Algebra (ResidueField T) G := Algebra.TensorProduct.leftAlgebra
-  let eK : k' ≃+* ResidueField T := IsLocalization.AtPrime.equivQuotMaximalIdeal p T
+  let eK : k' ≃+* ResidueField T := (IsLocalization.AtPrime.equivQuotMaximalIdeal p T).toRingEquiv
   let : Algebra k' F := ((algebraMap (ResidueField T) F).comp eK.toRingHom).toAlgebra
   let Bbar := R ⊗[Λ] k'
   let : Algebra k' Bbar := Algebra.TensorProduct.rightAlgebra
@@ -373,7 +373,7 @@ private theorem formallySmooth_flat_specialFibre_tfae
     { toRingEquiv := (Algebra.TensorProduct.comm T R (ResidueField T)).toRingEquiv
       commutes' := by
         intro a
-        show (Algebra.TensorProduct.comm T R (ResidueField T)).toRingEquiv
+        change (Algebra.TensorProduct.comm T R (ResidueField T)).toRingEquiv
             ((1 : R) ⊗ₜ[T] a) = a ⊗ₜ[T] (1 : R)
         exact Algebra.TensorProduct.comm_tmul T (1 : R) a }
   obtain ⟨htriv, hlocal, hnoeth⟩ := specialFibre_isLocalNoetherian R p rfl
@@ -500,7 +500,7 @@ private theorem small_of_finiteLength
     intro m
     have hm : m - s (N.mkQ m) ∈ N := by
       apply (Submodule.Quotient.mk_eq_zero N).mp
-      show N.mkQ (m - s (N.mkQ m)) = 0
+      change N.mkQ (m - s (N.mkQ m)) = 0
       rw [map_sub, hs, sub_self]
     exact ⟨(⟨m - s (N.mkQ m), hm⟩, N.mkQ m), sub_add_cancel _ _⟩
 
@@ -565,7 +565,7 @@ private theorem restrictedCoyoneda_lifts_implies_local_formallySmooth
     let qres : IsLocalRing.ResidueField A →ₐ[Λ] IsLocalRing.ResidueField (A ⧸ J) :=
       IsLocalRing.ResidueField.mapAlgHom qAlg
     have hqres : Function.Bijective qres.toRingHom := by
-      show Function.Bijective (IsLocalRing.ResidueField.map q)
+      change Function.Bijective (IsLocalRing.ResidueField.map q)
       exact residueField_map_bijective_of_surjective q hsurj
     let qresEquiv : IsLocalRing.ResidueField A ≃ₐ[Λ]
         IsLocalRing.ResidueField (A ⧸ J) := AlgEquiv.ofBijective qres hqres
@@ -574,7 +574,7 @@ private theorem restrictedCoyoneda_lifts_implies_local_formallySmooth
     let gresEquiv : IsLocalRing.ResidueField R ≃ₐ[Λ]
         IsLocalRing.ResidueField (A ⧸ J) :=
       AlgEquiv.ofBijective gres (by
-        show Function.Bijective (IsLocalRing.ResidueField.map gbar)
+        change Function.Bijective (IsLocalRing.ResidueField.map gbar)
         exact hbij)
     let eQ : IsLocalRing.ResidueField (A ⧸ J) ≃ₐ[Λ] k :=
       gresEquiv.symm.trans R.residueEquiv
@@ -609,10 +609,10 @@ private theorem restrictedCoyoneda_lifts_implies_local_formallySmooth
         isLocal := IsLocalHom.of_surjective fAlg.toRingHom hfAlg
         residue_comm := by
           intro a
-          show eQ (ResidueField.mapAlgEquiv qE (residue _ (fAlg a))) =
+          change eQ (ResidueField.mapAlgEquiv qE (residue _ (fAlg a))) =
             eA (ResidueField.mapAlgEquiv aE (residue _ a))
           simp only [ResidueField.mapAlgEquiv_residue]
-          show eQ (residue _ (qE (qE.symm (qAlg (aE a))))) = _
+          change eQ (residue _ (qE (qE.symm (qAlg (aE a))))) = _
           rw [AlgEquiv.apply_symm_apply, ← ResidueField.mapAlgHom_residue qAlg]
           rfl }
     let : IsLocalHom qE.symm.toRingHom :=
@@ -622,11 +622,11 @@ private theorem restrictedCoyoneda_lifts_implies_local_formallySmooth
         isLocal := RingHom.isLocalHom_comp qE.symm.toRingHom gbar
         residue_comm := by
           intro r
-          show eQ (ResidueField.mapAlgEquiv qE
+          change eQ (ResidueField.mapAlgEquiv qE
             (residue _ (qE.symm (gbarAlg r)))) = R.residueEquiv (residue R r)
           rw [ResidueField.mapAlgEquiv_residue, AlgEquiv.apply_symm_apply,
             ← ResidueField.mapAlgHom_residue gbarAlg]
-          show R.residueEquiv (gresEquiv.symm (gresEquiv (residue R r))) = _
+          change R.residueEquiv (gresEquiv.symm (gresEquiv (residue R r))) = _
           rw [AlgEquiv.symm_apply_apply] }
     obtain ⟨y', hy⟩ := hlift fcat hfAlg x
     let y := aE.toAlgHom.comp y'.hom
@@ -635,7 +635,7 @@ private theorem restrictedCoyoneda_lifts_implies_local_formallySmooth
       have hh := congrArg (fun h : CompleteLocalAlgCat.Hom _ _ =>
         qE (h.hom r)) hy
       change qE (qE.symm (q (aE (y'.hom r)))) = qE (qE.symm (gbar r)) at hh
-      show q (aE (y'.hom r)) = gbar r
+      change q (aE (y'.hom r)) = gbar r
       simpa only [AlgEquiv.apply_symm_apply] using hh
     have hbase : (y.toRingHom.comp φ).comp (algebraMap Λ T) =
           f.comp (algebraMap Λ T) := by

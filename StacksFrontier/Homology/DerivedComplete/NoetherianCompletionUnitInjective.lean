@@ -86,7 +86,8 @@ private theorem isDerivedCompleteModule_of_pow_annihilates (I : Ideal A) (m : �
   intro a ha
   rw [isDerivedCompleteAt_single_iff_isIso_oneSubSmulShift, ← isDerivedCompleteAt_iff_isIso]
   refine isDerivedCompleteAt_of_isNilpotent ⟨m, ?_⟩
-  rw [smul_id_pow]
+  apply End.ext
+  rw [smul_id_pow, End.zero_asHom]
   exact (Stacks.Algebraization.smul_id_eq_zero_iff_mem_annihilator N (a ^ m)).2
     (h (Ideal.pow_mem_pow ha m))
 
@@ -190,7 +191,7 @@ private theorem injective_homology_adicCompletionUnit_of_finite_X
       obtain rfl : i = n - 1 := by
         simp only [ComplexShape.up_Rel] at hi; omega
       refine ModuleCat.hom_ext (LinearMap.ext fun w ↦ ?_)
-      show U.mkQ ((F.d (n - 1) n).hom w) = 0
+      change U.mkQ ((F.d (n - 1) n).hom w) = 0
       exact (Submodule.Quotient.mk_eq_zero U).mpr
         (Submodule.mem_sup_left (LinearMap.mem_range_self _ w))
     set θ : F ⟶ (HomologicalComplex.single (ModuleCat.{u} A) (ComplexShape.up ℤ) n).obj N :=

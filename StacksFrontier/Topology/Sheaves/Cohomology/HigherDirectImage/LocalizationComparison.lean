@@ -238,10 +238,10 @@ theorem restrictedMorphism_comp_openSubspaceInclusion :
     openSubspaceInclusion X (preimageOpen f V) ≫ f =
       restrictedMorphism f V ≫ openSubspaceInclusion Y V := by
   apply InducedCategory.hom_ext
-  show (openSubspaceInclusion X (preimageOpen f V)).hom ≫ f.hom =
+  change (openSubspaceInclusion X (preimageOpen f V)).hom ≫ f.hom =
     (restrictedMorphism f V).hom ≫ (openSubspaceInclusion Y V).hom
   refine PresheafedSpace.hext _ _ rfl (heq_of_eq (NatTrans.ext (funext fun W₀ => ?_)))
-  show f.hom.c.app W₀ ≫ X.presheaf.map
+  change f.hom.c.app W₀ ≫ X.presheaf.map
         ((preimageOpen f V).isOpenEmbedding.isOpenMap.adjunction.counit.app
           ((Opens.map f.hom.base).obj W₀.unop)).op =
       Y.presheaf.map (V.isOpenEmbedding.isOpenMap.adjunction.counit.app W₀.unop).op ≫
@@ -350,7 +350,7 @@ theorem structureSheafHom_restrictedMorphism_compatible :
       (X.presheaf.map_comp _ _).symm.trans (X.presheaf.map_id _)
     rw [restrictedMorphismSheafHom_app, Category.assoc, h2]
     exact Category.comp_id _
-  show ((forget₂ CommRingCat.{u} RingCat.{u}).map ((restrictedMorphismSheafHom f V).app W) ≫
+  change ((forget₂ CommRingCat.{u} RingCat.{u}).map ((restrictedMorphismSheafHom f V).app W) ≫
         𝟙 _) ≫
       (forget₂ CommRingCat.{u} RingCat.{u}).map
         (X.presheaf.map ((restrictOpensIso f V).hom.app W.unop).op) =
@@ -464,11 +464,11 @@ theorem quasiIso_mapHomotopyCategoryPlus_map {K L : HomotopyCategory.Plus A} (φ
     ((F.mapHomologicalComplex (ComplexShape.up ℤ)).map g)).mpr hq3
 
 /-- **The bounded below right derived functor of an exact functor is the functor itself.**  If
-`F` is additive and exact then `F.rightDerivedFunctorPlusUnit` is an isomorphism, not merely on
+`F` is additive and exact then `F.rightDerivedFunctorPlusUnith` is an isomorphism, not merely on
 complexes of injectives: applying `F` termwise already inverts quasi-isomorphisms, so the
 termwise functor satisfies the universal property of the right derived functor. -/
 theorem isIso_rightDerivedFunctorPlusUnit [EnoughInjectives A] :
-    IsIso F.rightDerivedFunctorPlusUnit := by
+    IsIso F.rightDerivedFunctorPlusUnith := by
   have hinv : (HomotopyCategory.Plus.quasiIso A).IsInvertedBy
       (F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh) := fun _ _ φ hφ =>
     Localization.inverts DerivedCategory.Plus.Qh (HomotopyCategory.Plus.quasiIso B) _
@@ -486,7 +486,7 @@ variable (X : RingedSpace.{u, u}) (U : Opens X)
 /-- Since restriction to an open subspace is exact, its derived-functor unit is an isomorphism
 on every bounded below complex, not just on complexes of injectives. -/
 theorem moduleRestrictionRightDerivedFunctorPlusUnit_isIso :
-    IsIso (moduleRestriction X U).rightDerivedFunctorPlusUnit := by
+    IsIso (moduleRestriction X U).rightDerivedFunctorPlusUnith := by
   have := moduleRestriction_preservesHomology X U
   exact isIso_rightDerivedFunctorPlusUnit _
 
@@ -498,7 +498,7 @@ right derived restriction functor, induced by the derived-functor unit. -/
 noncomputable def moduleRestrictionDerivedTermwiseIso :
     (moduleRestriction X U).mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh ≅
       DerivedCategory.Plus.Qh ⋙ (moduleRestriction X U).rightDerivedFunctorPlus :=
-  asIso (moduleRestriction X U).rightDerivedFunctorPlusUnit
+  asIso (moduleRestriction X U).rightDerivedFunctorPlusUnith
 
 /-- **On bounded below cochain complexes, derived restriction is ordinary termwise
 restriction.**  Both sides use the localization through the bounded below homotopy category;

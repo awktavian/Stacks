@@ -143,9 +143,8 @@ private noncomputable def directLimitCocone {ι : Type u} [Preorder ι] (F : ι 
     (fun _ _ h => (F.map (homOfLE h)).hom))
   ι.app i := CommRingCat.ofHom (Ring.DirectLimit.of (fun i => F.obj i)
     (fun _ _ h => (F.map (homOfLE h)).hom) i)
-  ι.naturality i j h := CommRingCat.hom_ext <| RingHom.ext fun x =>
-    Ring.DirectLimit.of_f (G := fun i => F.obj i)
-      (f := fun i j h => (F.map (homOfLE h)).hom) (leOfHom h) x
+  ι.naturality _ _ h := CommRingCat.hom_ext <| RingHom.ext fun x =>
+    Ring.DirectLimit.of_f (G := fun i => F.obj i) (leOfHom h) x
 
 /-- The direct-limit cocone is a colimit cocone, by the universal property of the direct
 limit. -/
@@ -253,7 +252,8 @@ public theorem formallySmooth_of_indSmooth_of_formallyUnramified (A : Type u) [C
   have hcompat (x : sys.Rinf) : eB (sys.gInf x) = q.cocone.pt.hom.hom (eA x) := by
     refine Ring.DirectLimit.induction_on x fun i a => ?_
     have heA' : eA (sys.toRinf i a) = a := heA i a
-    change eB (Ring.DirectLimit.of sys.S (fun i j h => sys.fS h) i (sys.g i a)) = _
+    rw [show Ring.DirectLimit.of sys.R (fun _ _ h => sys.fR h) i a = sys.toRinf i a from rfl,
+      ← sys.toSinf_g i a]
     refine (heB i (sys.g i a)).trans ?_
     change (cB.ι.app i).hom (sys.g i a) = q.cocone.pt.hom.hom (eA (sys.toRinf i a))
     rw [heA']

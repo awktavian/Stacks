@@ -67,7 +67,7 @@ open Limits Opposite
 
 universe ringLevel moduleLevel
 
-private abbrev termProduct (rings : ℕᵒᵖ ⥤ RingCat.{ringLevel})
+public abbrev termProduct (rings : ℕᵒᵖ ⥤ RingCat.{ringLevel})
     (system : PresheafOfModules.{moduleLevel} rings) :=
   ∏ᶜ fun index : ℕ => (moduleDiagram rings system).obj (op index)
 
@@ -101,9 +101,10 @@ private theorem prefixRestricted_smul
     (stage : ℕᵒᵖ) (scalar : (limit rings : RingCat.{ringLevel}))
     (values : (moduleDiagram rings (prefixSystem rings system)).obj stage)
     (index : Fin (stage.unop + 1)) :
-    ((((moduleDiagram rings (prefixSystem rings system)).obj stage).smul scalar).hom values) index =
-      (((moduleDiagram rings system).obj (op index.val)).smul scalar).hom (values index) := by
-  show (rings.map (homOfLE (Nat.le_of_lt_succ index.isLt)).op)
+    ((((moduleDiagram rings (prefixSystem rings system)).obj stage).smul scalar).asHom.hom
+      values) index =
+      (((moduleDiagram rings system).obj (op index.val)).smul scalar).asHom.hom (values index) := by
+  change (rings.map (homOfLE (Nat.le_of_lt_succ index.isLt)).op)
       ((limit.π rings stage).hom scalar) • values index =
     ((limit.π rings (op index.val)).hom scalar) • values index
   rw [limit_π_map_eq]
@@ -145,7 +146,8 @@ private def prefixLimitCone
               funext index
               change (Pi.π (fun index : ℕ => (moduleDiagram rings system).obj (op index))
                   index.val) (scalar • values) =
-                ((((moduleDiagram rings (prefixSystem rings system)).obj stage).smul scalar).hom
+                ((((moduleDiagram rings (prefixSystem rings system)).obj stage).smul
+                  scalar).asHom.hom
                   (fun index => Pi.π (fun index : ℕ =>
                     (moduleDiagram rings system).obj (op index)) index.val values)) index
               rw [prefixRestricted_smul]
@@ -181,7 +183,7 @@ private def prefixLimitConeIsLimit
         ((Pi.lift fun coordinate => cone.π.app (op coordinate) ≫
           prefixRestrictedEvaluation rings system (op coordinate)
             ⟨coordinate, Nat.lt_succ_self coordinate⟩) values) = cone.π.app stage values index
-    rw [← ConcreteCategory.comp_apply, Pi.lift_π]
+    rw [← ConcreteCategory.comp_apply, Pi.lift_comp_π]
     change cone.π.app (op index.val) values ⟨index.val, Nat.lt_succ_self index.val⟩ =
       cone.π.app stage values index
     have compatible := ConcreteCategory.congr_hom
@@ -193,7 +195,7 @@ private def prefixLimitConeIsLimit
     have projected := congrArg (fun component => component ≫
       prefixRestrictedEvaluation rings system (op index) ⟨index, Nat.lt_succ_self index⟩)
         (factors (op index))
-    rw [Pi.lift_π]
+    rw [Pi.lift_comp_π]
     rw [Category.assoc, prefixLimitCone_projection] at projected
     exact projected
 
@@ -229,7 +231,7 @@ private theorem prefixUnitMap_restricted_last
   apply ModuleCat.hom_ext
   apply LinearMap.ext
   intro value
-  show system.map (homOfLE (le_refl index)).op value = value
+  change system.map (homOfLE (le_refl index)).op value = value
   exact map_homOfLE_op_refl_apply system _ value
 
 private theorem prefixLimitIso_identifies_unit
@@ -240,7 +242,7 @@ private theorem prefixLimitIso_identifies_unit
   intro index
   rw [Category.assoc, prefixLimitIso_hom_projection, ← Category.assoc,
     inverseLimit_map_π, Category.assoc, prefixUnitMap_restricted_last, Category.comp_id]
-  exact (Pi.lift_π (fun index : ℕ =>
+  exact (Pi.lift_comp_π (fun index : ℕ =>
     limit.π (moduleDiagram rings system) (op index)) index).symm
 
 private instance shortPrefixComponentModule
@@ -314,7 +316,7 @@ private theorem shortPrefixSystem_isMittagLeffler
   refine ⟨fun index => if bound : index.val < target.unop then
     values ⟨index.val, bound⟩ else 0, ?_⟩
   funext index
-  show (if bound : index.val < target.unop then values ⟨index.val, bound⟩ else 0) = values index
+  change (if bound : index.val < target.unop then values ⟨index.val, bound⟩ else 0) = values index
   simp [index.isLt]
 
 private def transitionAddHom
@@ -390,11 +392,11 @@ private theorem prefixUnitMap_finiteDifference
     prefixUnitMap rings system ≫ finiteDifference rings system = 0 := by
   ext stage value
   funext index
-  show transitionAddHom system (homOfLE (Nat.le_of_lt index.isLt)).op value -
+  change transitionAddHom system (homOfLE (Nat.le_of_lt index.isLt)).op value -
     transitionAddHom system (homOfLE (Nat.le_succ index.val)).op
       (transitionAddHom system (homOfLE (Nat.le_of_lt_succ index.succ.isLt)).op value) = 0
   rw [sub_eq_zero]
-  show system.map (homOfLE (Nat.le_of_lt index.isLt)).op value =
+  change system.map (homOfLE (Nat.le_of_lt index.isLt)).op value =
     system.map (homOfLE (Nat.le_succ index.val)).op
       (system.map (homOfLE (Nat.le_of_lt_succ index.succ.isLt)).op value)
   exact map_homOfLE_op_comp_apply system _ _ _ value
@@ -410,7 +412,7 @@ private theorem finiteDifference_app_surjective
         transitionAddHom system (homOfLE (Nat.le_succ index.val)).op value)
   refine ⟨values, ?_⟩
   funext index
-  show values ⟨index.val, Nat.lt_succ_of_lt index.isLt⟩ -
+  change values ⟨index.val, Nat.lt_succ_of_lt index.isLt⟩ -
     transitionAddHom system (homOfLE (Nat.le_succ index.val)).op (values index.succ) = target index
   rw [sub_eq_iff_eq_add]
   exact Fin.reverseInduction_castSucc index
@@ -452,7 +454,7 @@ private theorem finiteDifference_shortExact
   have : Epi sequence.g :=
     PresheafOfModules.epi_of_surjective (finiteDifference_app_surjective rings system)
   refine ⟨?_⟩
-  show sequence.Exact
+  change sequence.Exact
   apply sequence.exact_iff_isZero_homology.mpr
   apply (IsZero.iff_id_eq_zero _).mpr
   ext stage value
@@ -467,10 +469,10 @@ private theorem shortPrefixRestricted_smul
     (stage : ℕᵒᵖ) (scalar : (limit rings : RingCat.{ringLevel}))
     (values : (moduleDiagram rings (shortPrefixSystem rings system)).obj stage)
     (index : Fin stage.unop) :
-    ((((moduleDiagram rings (shortPrefixSystem rings system)).obj stage).smul scalar).hom values)
-      index =
-      (((moduleDiagram rings system).obj (op index.val)).smul scalar).hom (values index) := by
-  show (rings.map (homOfLE (Nat.le_of_lt index.isLt)).op)
+    ((((moduleDiagram rings (shortPrefixSystem rings system)).obj stage).smul scalar).asHom.hom
+      values) index =
+      (((moduleDiagram rings system).obj (op index.val)).smul scalar).asHom.hom (values index) := by
+  change (rings.map (homOfLE (Nat.le_of_lt index.isLt)).op)
       ((limit.π rings stage).hom scalar) • values index =
     ((limit.π rings (op index.val)).hom scalar) • values index
   rw [limit_π_map_eq]
@@ -513,7 +515,7 @@ private def shortPrefixLimitCone
               change (Pi.π (fun index : ℕ => (moduleDiagram rings system).obj (op index))
                   index.val) (scalar • values) =
                 ((((moduleDiagram rings (shortPrefixSystem rings system)).obj stage).smul
-                  scalar).hom
+                  scalar).asHom.hom
                   (fun index => Pi.π (fun index : ℕ =>
                     (moduleDiagram rings system).obj (op index)) index.val values)) index
               rw [shortPrefixRestricted_smul]
@@ -549,7 +551,7 @@ private def shortPrefixLimitConeIsLimit
         ((Pi.lift fun coordinate => cone.π.app (op (coordinate + 1)) ≫
           shortPrefixRestrictedEvaluation rings system (op (coordinate + 1))
             ⟨coordinate, Nat.lt_succ_self coordinate⟩) values) = cone.π.app stage values index
-    rw [← ConcreteCategory.comp_apply, Pi.lift_π]
+    rw [← ConcreteCategory.comp_apply, Pi.lift_comp_π]
     change cone.π.app (op (index.val + 1)) values ⟨index.val, Nat.lt_succ_self index.val⟩ =
       cone.π.app stage values index
     have compatible := ConcreteCategory.congr_hom
@@ -561,7 +563,7 @@ private def shortPrefixLimitConeIsLimit
     have projected := congrArg (fun component => component ≫
       shortPrefixRestrictedEvaluation rings system (op (index + 1)) ⟨index, Nat.lt_succ_self index⟩)
         (factors (op (index + 1)))
-    rw [Pi.lift_π]
+    rw [Pi.lift_comp_π]
     rw [Category.assoc, shortPrefixLimitCone_projection] at projected
     exact projected
 
@@ -589,7 +591,7 @@ private theorem shortPrefixLimitIso_hom_projection
   rw [← cancel_epi (shortPrefixLimitIso rings system).inv, Iso.inv_hom_id_assoc,
     ← Category.assoc, shortPrefixLimitIso_inv_projection, shortPrefixLimitCone_projection]
 
-private def productDelta
+public def productDelta
     (rings : ℕᵒᵖ ⥤ RingCat.{ringLevel}) (system : PresheafOfModules.{moduleLevel} rings) :
     termProduct rings system ⟶ termProduct rings system :=
   𝟙 _ - Pi.lift (fun index =>
@@ -609,7 +611,7 @@ private theorem finiteDifference_limit_eq_delta
   rw [Category.assoc, ← Category.assoc (prefixLimitIso rings system).inv
     (limit.π (moduleDiagram rings (prefixSystem rings system)) (op (index + 1))) _,
     prefixLimitIso_inv_projection]
-  simp only [productDelta, Preadditive.sub_comp, Category.id_comp, Pi.lift_π]
+  simp only [productDelta, Preadditive.sub_comp, Category.id_comp, Pi.lift_comp_π]
   apply ModuleCat.hom_ext
   apply LinearMap.ext
   intro value
@@ -719,7 +721,7 @@ private theorem inverseLimit_unbounded_twoTerm_model
     comparison ≪≫ DerivedCategory.Q.mapIso (finiteResolutionLimitIso rings system)⟩
 
 
-private theorem inverseLimit_unbounded_twoTerm_model_data
+public theorem inverseLimit_unbounded_twoTerm_model_data
     (rings : ℕᵒᵖ ⥤ RingCat.{u})
     (derivedFunctor : DerivedCategory (PresheafOfModules.{v} rings) ⥤
       DerivedCategory (ModuleCat.{v} (limit rings : RingCat.{u})))

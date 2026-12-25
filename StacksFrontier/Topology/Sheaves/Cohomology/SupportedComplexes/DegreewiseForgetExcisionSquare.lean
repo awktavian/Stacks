@@ -57,22 +57,15 @@ through `DerivedCategory.Q`, where each is the three canonical factorizations wi
 comparison at two different signatures; this is what lets the composition and isomorphism laws
 proved for the second be used for the first. -/
 theorem mapDerivedCategoryCompIso_hom_eq (e : F ⋙ G ≅ H) :
-    (Functor.mapDerivedCategoryCompIso e).hom =
+    (Functor.mapDerivedCategoryCompIsoOfCompIso e).hom =
       (Stacks.DerivedCategoryComparisons.mapDerivedCategoryCompIso F G).inv ≫
-        (Stacks.DerivedCategoryComparisons.mapDerivedCategoryIsoOfNatIso (F ⋙ G) H e).hom := by
-  refine Localization.natTrans_ext DerivedCategory.Q
-    (HomologicalComplex.quasiIso C₁ (ComplexShape.up ℤ)) fun P => ?_
-  dsimp only [NatTrans.comp_app]
-  rw [Functor.mapDerivedCategoryCompIso_hom_app_Q,
-    Stacks.DerivedCategoryComparisons.mapDerivedCategoryCompIso_inv_app_Q,
-    Stacks.DerivedCategoryComparisons.mapDerivedCategoryIsoOfNatIso_hom_app_Q]
-  simp only [Category.assoc, Iso.inv_hom_id_app_assoc]
+        (Stacks.DerivedCategoryComparisons.mapDerivedCategoryIsoOfNatIso (F ⋙ G) H e).hom :=
   rfl
 
 /-- **The composition comparison at an object placed in degree `n`.** -/
 theorem mapDerivedCategorySingleFunctor_compIso (e : F ⋙ G ≅ H) (n : ℤ) :
     Functor.whiskerLeft (DerivedCategory.singleFunctor C₁ n)
-          (Functor.mapDerivedCategoryCompIso e).hom ≫
+          (Functor.mapDerivedCategoryCompIsoOfCompIso e).hom ≫
         (H.mapDerivedCategorySingleFunctor n).hom =
       Functor.whiskerRight (F.mapDerivedCategorySingleFunctor n).hom G.mapDerivedCategory ≫
         Functor.whiskerLeft F (G.mapDerivedCategorySingleFunctor n).hom ≫
@@ -86,7 +79,7 @@ theorem mapDerivedCategorySingleFunctor_compIso (e : F ⋙ G ≅ H) (n : ℤ) :
 
 /-- **The composition comparison on degree-`n` cohomology.** -/
 theorem mapDerivedCategoryHomologyIso_compIso (e : F ⋙ G ≅ H) (n : ℤ) :
-    Functor.whiskerRight (Functor.mapDerivedCategoryCompIso e).hom
+    Functor.whiskerRight (Functor.mapDerivedCategoryCompIsoOfCompIso e).hom
           (DerivedCategory.homologyFunctor C₃ n) ≫
         (H.mapDerivedCategoryHomologyIso n).hom =
       Functor.whiskerLeft F.mapDerivedCategory (G.mapDerivedCategoryHomologyIso n).hom ≫
@@ -141,8 +134,8 @@ the two composition comparisons agrees, on an object placed in degree `0`, with 
 crossing `e₁ ≪≫ e₂.symm`. -/
 theorem crossingPair_single :
     Functor.whiskerLeft (DerivedCategory.singleFunctor C₁ 0)
-          (Functor.mapDerivedCategoryCompIso e₁ ≪≫
-            (Functor.mapDerivedCategoryCompIso e₂).symm).hom ≫
+          (Functor.mapDerivedCategoryCompIsoOfCompIso e₁ ≪≫
+            (Functor.mapDerivedCategoryCompIsoOfCompIso e₂).symm).hom ≫
         Functor.whiskerRight (F₂.mapDerivedCategorySingleFunctor 0).hom G₂.mapDerivedCategory ≫
           Functor.whiskerLeft F₂ (G₂.mapDerivedCategorySingleFunctor 0).hom =
       Functor.whiskerRight (F.mapDerivedCategorySingleFunctor 0).hom G.mapDerivedCategory ≫
@@ -163,8 +156,8 @@ theorem crossingPair_single :
 companion of `crossingPair_single`, for the other end of the chain. -/
 theorem crossingPair_homology (n : ℤ) :
     Functor.whiskerRight
-          (Functor.mapDerivedCategoryCompIso e₁ ≪≫
-            (Functor.mapDerivedCategoryCompIso e₂).symm).hom
+          (Functor.mapDerivedCategoryCompIsoOfCompIso e₁ ≪≫
+            (Functor.mapDerivedCategoryCompIsoOfCompIso e₂).symm).hom
           (DerivedCategory.homologyFunctor C₃ n) ≫
         Functor.whiskerLeft F₂.mapDerivedCategory (G₂.mapDerivedCategoryHomologyIso n).hom ≫
           Functor.whiskerRight (F₂.mapDerivedCategoryHomologyIso n).hom G₂ =
@@ -534,6 +527,7 @@ variable {A : Type uA} [Category.{vA} A] [Abelian A] [EnoughInjectives A]
 
 /-! #### The two corners that occur in two shapes -/
 
+omit [EnoughInjectives A] [EnoughInjectives B'] in
 /-- **The excised corner in its two shapes.**  `Rⁿ Ṡ` read after `L` and `Φ'` can be reached
 either by pulling `Φ'` out of the cohomology and then `L` out of the object in degree `0`, or the
 other way round; the two routes agree by `singleHomologyPull_comm`. -/
@@ -546,6 +540,7 @@ theorem excisionCorner_shape :
     Functor.whiskerLeft_comp, ← Category.assoc, singleHomologyPull_comm, Category.assoc]
   rfl
 
+omit [EnoughInjectives A] [EnoughInjectives B'] in
 /-- **The forgotten corner in its two shapes**, the same statement on the other side of the
 square. -/
 theorem forgetCorner_shape :
@@ -557,6 +552,7 @@ theorem forgetCorner_shape :
 
 /-! #### The six legs -/
 
+omit [EnoughInjectives B'] in
 /-- **The excision leg**: the degree-`n` cohomology of the derived excision for `S`, read through
 the two corners, is the classical excision whiskered with `Φ'`. -/
 theorem degreewiseExcisionLeg
@@ -573,6 +569,7 @@ theorem degreewiseExcisionLeg
   rw [← Category.assoc, singleHomologyPullOuter_naturality, Category.assoc,
     ← Functor.whiskerRight_comp, hme, Functor.whiskerRight_comp, Category.assoc]
 
+omit [EnoughInjectives A] in
 /-- **The forgetful leg on the open part**: the degree-`n` cohomology of [Stacks, Tag 0G74]
 part (2) on `U`, read through the two corners, is the degree-`n` forgetful comparison whiskered
 with `L`. -/
@@ -590,6 +587,7 @@ theorem degreewiseOpenForgetLeg
     degreewiseForgetComparison_fac S' T' Φ' RS' αS' RT' αT' φ' hA' hB' n,
     Functor.whiskerLeft_comp, Category.assoc]
 
+omit [EnoughInjectives A] [EnoughInjectives A'] [EnoughInjectives B] in
 /-- **The crossing leg on the open part**: the degree-`n` cohomology of the derived crossing,
 read through the two corners, is the underived crossing whiskered with `Rⁿ Ṡ'`. -/
 theorem degreewiseOpenCrossLeg
@@ -618,6 +616,7 @@ theorem degreewiseOpenCrossLeg
       (Stacks.DerivedFunctor.singleCompDerivedCompHomologyIsoRightDerived T' RT' αT'
         hB' n).hom)
 
+omit [EnoughInjectives A'] [EnoughInjectives B] [EnoughInjectives B'] in
 /-- **The crossing leg on the ambient part**: the degree-`n` cohomology of the derived crossing
 after `RS`, read through the two corners, is the underived crossing after `Rⁿ S`. -/
 theorem degreewiseCrossLeg
@@ -648,6 +647,7 @@ theorem degreewiseCrossLeg
       (Stacks.DerivedFunctor.singleCompDerivedCompHomologyIsoRightDerived S RS αS hA n).hom
       c.hom).symm
 
+omit [EnoughInjectives B'] in
 /-- **The forgetful leg on the ambient part**: the degree-`n` cohomology of [Stacks, Tag 0G74]
 part (2) on `X`, read through the two corners, is the degree-`n` forgetful comparison whiskered
 with `M`. -/
@@ -665,6 +665,7 @@ theorem degreewiseForgetLeg
     degreewiseForgetComparison_fac S T Φ RS αS RT αT φ hA hB n,
     Functor.whiskerRight_comp, Category.assoc]
 
+omit [EnoughInjectives A] in
 /-- **The abelian excision leg**: the degree-`n` cohomology of the derived excision for `Ṡ`,
 read through the two corners, is the classical abelian excision after `Φ`. -/
 theorem degreewiseAbelianExcisionLeg

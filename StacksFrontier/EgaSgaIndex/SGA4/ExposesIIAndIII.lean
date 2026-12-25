@@ -7,9 +7,11 @@ import Mathlib.Algebra.Category.MonCat.Adjunctions
 import Mathlib.AlgebraicGeometry.Modules.Sheaf
 import Mathlib.CategoryTheory.Adjunction.Triple
 import Mathlib.CategoryTheory.EquivalenceRelation
+import Mathlib.CategoryTheory.Generator.Sheaf
 import Mathlib.CategoryTheory.Monoidal.Grp
 import Mathlib.CategoryTheory.MorphismProperty.Representable
 import Mathlib.CategoryTheory.Sites.Coherent.SheafComparison
+import Mathlib.CategoryTheory.Sites.Preserves
 import Mathlib.CategoryTheory.Sites.Subcanonical
 import Mathlib.CategoryTheory.Sites.Types
 import Mathlib.Condensed.Limits
@@ -151,7 +153,7 @@ add_to_sga "4 II 3.2" "clause 4, (ii) ⇒ (i)" CategoryTheory.GrothendieckTopolo
 add_to_sga "4 II 3.2" CategoryTheory.GrothendieckTopology.plusFunctor
 add_to_sga "4 II 3.2" CategoryTheory.GrothendieckTopology.plusObj
 add_to_sga "4 II 3.2" "more general"
-  CategoryTheory.GrothendieckTopology.preserveFiniteLimits_plusFunctor
+  CategoryTheory.GrothendieckTopology.preservesFiniteLimits_plusFunctor
 add_to_sga "4 II 3.2" "more general"
   CategoryTheory.GrothendieckTopology.preservesLimitsOfShape_plusFunctor
 add_to_sga "4 II 3.2" CategoryTheory.GrothendieckTopology.toPlus
@@ -173,8 +175,9 @@ add_to_sga "4 II 3.4" "more general" CategoryTheory.toSheafify_plusPlusIsoSheafi
 add_to_sga "4 II 3.5" CategoryTheory.presheafToSheaf
 add_to_sga "4 II 3.5" CategoryTheory.sheafification
 add_to_sga "4 II 3.5" CategoryTheory.sheafify
+open CategoryTheory.GrothendieckTopology in
 add_to_sga "4 II 3.6" "more general"
-  CategoryTheory.GrothendieckTopology.instIsIsoSheafAppFunctorOppositeSheafComposeNatTransPlusPlusAdjunction
+  instIsIsoSheafAppFunctorOppositeSheafComposeNatTransPlusPlusAdjunction
 add_to_sga "4 II 3.6" "partial" CategoryTheory.GrothendieckTopology.sheafifyCompIso
 add_to_sga "4 II 4.1" "more general" CategoryTheory.Sheaf.createsLimitsOfShape
 add_to_sga "4 II 4.1" "special case" CategoryTheory.Sheaf.hasFilteredColimitsOfSize
@@ -367,8 +370,9 @@ add_to_sga "4 III 2.5" "(ii) ⇒ (i)" CategoryTheory.Adjunction.isContinuous_of_
 add_to_sga "4 III 2.5" "(ii) ⇒ (i)" CategoryTheory.instIsContinuousRightAdjointOfIsCocontinuous
 add_to_sga "4 III 2.6" "more general" CategoryTheory.Adjunction.Triple.fullyFaithfulEquiv
 add_to_sga "4 III 2.6" CategoryTheory.Functor.sheafAdjunctionCocontinuous
+open CategoryTheory.Functor.sheafPullbackConstruction in
 add_to_sga "4 III 2.6" "partial"
-  CategoryTheory.Functor.sheafPullbackConstruction.instIsRightAdjointSheafSheafPushforwardContinuousOfHasWeakSheafify
+  instIsRightAdjointSheafSheafPushforwardContinuousOfHasWeakSheafify
 add_to_sga "4 III 2.6" CategoryTheory.Functor.sheafPullbackConstruction.sheafAdjunctionContinuous
 add_to_sga "4 III 2.7" "more general" CategoryTheory.Functor.sheafAdjunctionCocontinuous
 add_to_sga "4 III 2.7" "more general" IsOpenMap.adjunction

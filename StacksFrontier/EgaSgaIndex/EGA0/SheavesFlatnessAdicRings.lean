@@ -6,6 +6,7 @@ import Mathlib.Algebra.Category.ModuleCat.Sheaf.LocallyFree
 import Mathlib.Algebra.Category.ModuleCat.Sheaf.PullbackFree
 import Mathlib.Algebra.Category.ModuleCat.Sheaf.Submodule
 import Mathlib.Algebra.Colimit.Ring
+import Mathlib.Algebra.Module.LocalizedModule.Exact
 import Mathlib.AlgebraicGeometry.Modules.Tilde
 import Mathlib.AlgebraicGeometry.Morphisms.Flat
 import Mathlib.CategoryTheory.Monoidal.Mod
@@ -18,9 +19,11 @@ import Mathlib.RingTheory.AdicCompletion.AsTensorProduct
 import Mathlib.RingTheory.AdicCompletion.LocalRing
 import Mathlib.RingTheory.AdicCompletion.Noetherian
 import Mathlib.RingTheory.DedekindDomain.Instances
+import Mathlib.RingTheory.Finiteness.Prod
 import Mathlib.RingTheory.Finiteness.Quotient
 import Mathlib.RingTheory.Flat.CategoryTheory
 import Mathlib.RingTheory.Flat.FaithfullyFlat.Descent
+import Mathlib.RingTheory.Flat.Localization
 import Mathlib.RingTheory.Flat.Rank
 import Mathlib.RingTheory.FractionalIdeal.Extended
 import Mathlib.RingTheory.Ideal.Pure
@@ -36,6 +39,7 @@ import Mathlib.Topology.Algebra.Module.FiniteDimension
 import Mathlib.Topology.Algebra.Nonarchimedean.AdicTopology
 import Mathlib.Topology.Category.UniformSpace
 import Mathlib.Topology.Sheaves.Sheafify
+import Mathlib.Topology.Sheaves.Skyscraper
 import StacksCore.RingTheory.Flat.TorsionFree
 import StacksCore.Tactic.EgaSgaAttribute
 
@@ -191,8 +195,9 @@ add_to_ega "0 4.1.7" "more general" AlgebraicGeometry.PresheafedSpace.GlueData
 add_to_ega "0 4.1.7" "Overlap identification"
   AlgebraicGeometry.PresheafedSpace.GlueData.vPullbackConeIsLimit
 add_to_ega "0 4.1.7" "special case" AlgebraicGeometry.Scheme.GlueData.gluedScheme
+open AlgebraicGeometry.Scheme.GlueData in
 add_to_ega "0 4.1.7" "partial"
-  AlgebraicGeometry.Scheme.GlueData.instIsOpenImmersionιLocallyRingedSpaceToLocallyRingedSpaceGlueData
+  instIsOpenImmersionιLocallyRingedSpaceToLocallyRingedSpaceGlueData
 add_to_ega "0 4.1.7" "more general" AlgebraicGeometry.SheafedSpace.GlueData
 add_to_ega "0 4.1.7" "partial" AlgebraicGeometry.SheafedSpace.GlueData.ιIsOpenImmersion
 add_to_ega "0 4.1.7" "partial" TopCat.GlueData
@@ -429,7 +434,7 @@ add_to_ega "0 6.3.2" "B = A, T = S" Module.Flat.of_isLocalizedModule
 add_to_ega "0 6.3.2" "A = B = P" RingHom.Flat.holdsForLocalizationAway
 add_to_ega "0 6.3.2" "P = B" RingHom.Flat.localRingHom
 add_to_ega "0 6.3.2" "special case" RingHom.Flat.propertyIsLocal
-add_to_ega "0 6.3.2" "Final clause with P = B" instFlatAtPrimeOfIsLiesOverAlgebra
+add_to_ega "0 6.3.2" "Final clause with P = B" instFlatAtPrimeOfIsScalarTower
 add_to_ega "0 6.3.3" "special case" IsLocalization.tensorProductEquivOfMapIncludeRight
 add_to_ega "0 6.3.3" "special case" IsLocalization.tensorProduct_tensorProduct
 add_to_ega "0 6.3.3" "special case" IsLocalization.tensorProduct_tensorProduct_right
@@ -474,19 +479,14 @@ add_to_ega "0 6.4.1" "a)" Module.FaithfullyFlat.lTensor_reflects_exact
 add_to_ega "0 6.4.1" "b)" Module.FaithfullyFlat.lTensor_reflects_triviality
 add_to_ega "0 6.4.1" "partial" Module.FaithfullyFlat.lTensor_surjective_iff_surjective
 add_to_ega "0 6.4.1" "b)" Module.FaithfullyFlat.nontrivial_tensorProduct_iff_left
-add_to_ega "0 6.4.1" "b)" Module.FaithfullyFlat.nontrivial_tensorProduct_iff_left._simp_1
 add_to_ega "0 6.4.1" "b)" Module.FaithfullyFlat.nontrivial_tensorProduct_iff_right
-add_to_ega "0 6.4.1" "b)" Module.FaithfullyFlat.nontrivial_tensorProduct_iff_right._simp_1
 add_to_ega "0 6.4.1" "faithful flatness ⇒ a)" Module.FaithfullyFlat.rTensor_exact_iff_exact
 add_to_ega "0 6.4.1" "b)" Module.FaithfullyFlat.rTensor_nontrivial
 add_to_ega "0 6.4.1" "a)" Module.FaithfullyFlat.rTensor_reflects_exact
 add_to_ega "0 6.4.1" "b)" Module.FaithfullyFlat.rTensor_reflects_triviality
 add_to_ega "0 6.4.1" "b)" Module.FaithfullyFlat.subsingleton_tensorProduct_iff_left
-add_to_ega "0 6.4.1" "b)" Module.FaithfullyFlat.subsingleton_tensorProduct_iff_left._simp_1
 add_to_ega "0 6.4.1" "b): M ⊗ N = 0 iff N = 0"
   Module.FaithfullyFlat.subsingleton_tensorProduct_iff_right
-add_to_ega "0 6.4.1" "b): M ⊗ N = 0 iff N = 0"
-  Module.FaithfullyFlat.subsingleton_tensorProduct_iff_right._simp_1
 add_to_ega "0 6.4.1" "c)" Module.FaithfullyFlat.zero_iff_lTensor_zero
 add_to_ega "0 6.4.1" "c)" Module.FaithfullyFlat.zero_iff_rTensor_zero
 add_to_ega "0 6.4.1" "partial" Module.Flat.lTensor_preserves_injective_linearMap
