@@ -3,6 +3,7 @@ module
 public import Mathlib.CategoryTheory.Limits.Constructions.LimitsOfProductsAndEqualizers
 public import Mathlib.CategoryTheory.Limits.Constructions.Pullbacks
 public import Mathlib.Tactic.TFAE
+public import Mathlib.CategoryTheory.Limits.Constructions.BinaryProducts
 public import StacksCore.Tactic.StacksAttribute
 
 /-!
