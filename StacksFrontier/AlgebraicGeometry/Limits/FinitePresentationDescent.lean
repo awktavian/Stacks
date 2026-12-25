@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.AlgebraicGeometry.AffineTransitionLimit
+public import Mathlib.CategoryTheory.Limits.Preserves.Over
 public import Mathlib.CategoryTheory.Comma.StructuredArrow.Small
 public import Mathlib.CategoryTheory.Limits.Constructions.Over.Connected
 public import StacksFrontier.AlgebraicGeometry.Morphisms.FinitePresentationPoint

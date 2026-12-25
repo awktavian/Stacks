@@ -18,8 +18,8 @@ factored through affine `n`-space over the base, and the smooth scheme of the co
 
 ## Main results
 
-* `Algebra.IsStandardSmoothOfRelativeDimension.mvPolynomial_fin`: `R[X_1, …, X_n]` is standard
-  smooth of relative dimension `n` over `R`.
+* `Algebra.IsStandardSmoothOfRelativeDimension.mvPolynomial_fin_explicit`:
+  `R[X_1, …, X_n]` is standard smooth of relative dimension `n` over `R`.
 * `AlgebraicGeometry.smoothOfRelativeDimension_specMap_C`: the projection
   `Spec R[X_1, …, X_n] ⟶ Spec R` is smooth of relative dimension `n`.
 * `AlgebraicGeometry.SmoothOfRelativeDimension.comp_relativeDimension_zero`: composing with a
@@ -48,7 +48,7 @@ universe u
 namespace Algebra
 
 /-- The submersive presentation of a polynomial ring by its variables and no relations. -/
-noncomputable def SubmersivePresentation.mvPolynomial (R : Type*) [CommRing R] (ι : Type) :
+noncomputable def SubmersivePresentation.mvPolynomialEmpty (R : Type*) [CommRing R] (ι : Type) :
     Algebra.SubmersivePresentation R (MvPolynomial ι R) ι Empty where
   __ := Algebra.Generators.mvPolynomial R ι
   relation := Empty.elim
@@ -62,9 +62,9 @@ noncomputable def SubmersivePresentation.mvPolynomial (R : Type*) [CommRing R] (
 
 /-- **Stacks 02G2 for affine space.** The polynomial ring in `n` variables is standard smooth of
 relative dimension `n`. -/
-instance IsStandardSmoothOfRelativeDimension.mvPolynomial_fin (R : Type*) [CommRing R] (n : ℕ) :
+instance IsStandardSmoothOfRelativeDimension.mvPolynomial_fin_explicit (R : Type*) [CommRing R] (n : ℕ) :
     Algebra.IsStandardSmoothOfRelativeDimension n R (MvPolynomial (Fin n) R) :=
-  (SubmersivePresentation.mvPolynomial R (Fin n)).isStandardSmoothOfRelativeDimension (by
+  (SubmersivePresentation.mvPolynomialEmpty R (Fin n)).isStandardSmoothOfRelativeDimension (by
     simp [Algebra.Presentation.dimension])
 
 end Algebra

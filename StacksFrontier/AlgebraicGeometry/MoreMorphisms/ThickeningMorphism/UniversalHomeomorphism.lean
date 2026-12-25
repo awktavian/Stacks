@@ -3,6 +3,7 @@ module
 public import Mathlib.CategoryTheory.MorphismProperty.Limits
 public import StacksFrontier.AlgebraicGeometry.Morphisms.UniversalHomeomorphism.Defs.Basic
 public import StacksFrontier.AlgebraicGeometry.Thickenings
+import Mathlib.AlgebraicGeometry.PullbackCarrier
 
 /-!
 # The inclusion of a thickening is a universal homeomorphism

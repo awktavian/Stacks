@@ -260,6 +260,7 @@ private theorem freeOpensYonedaEquiv_sheafificationHomEquiv_comp
     PresheafOfModules.sheafificationAdjunction_homEquiv_apply]
   exact freeOpensYonedaEquiv_comp U _ _
 
+set_option synthInstance.maxHeartbeats 200000 in
 private noncomputable abbrev cardinalUniversalSource
     {C : Type u} [Preorder C] {J : GrothendieckTopology C}
     (R : Sheaf J RingCat.{w}) (κ : Cardinal.{w})
@@ -271,6 +272,7 @@ private noncomputable abbrev cardinalUniversalSource
     (PresheafOfModules.sheafification.{w} (𝟙 R.obj)).obj
       (freeOpensYonedaLift (R := R.obj) p.1)
 
+set_option synthInstance.maxHeartbeats 200000 in
 private noncomputable def cardinalUniversalMap
     {C : Type u} [Preorder C] {J : GrothendieckTopology C}
     {R : Sheaf J RingCat.{w}} (M : SheafOfModules.{w} R)
@@ -283,6 +285,7 @@ private noncomputable def cardinalUniversalMap
     (PresheafOfModules.sheafificationHomEquiv (𝟙 R.obj)).symm
       ((freeOpensYonedaEquiv (M := M.val) p.1).symm (t p.1 p.2))
 
+set_option synthInstance.maxHeartbeats 200000 in
 private theorem cardinalUniversalMap_component
     {C : Type u} [Preorder C] {J : GrothendieckTopology C}
     {R : Sheaf J RingCat.{w}} (M : SheafOfModules.{w} R)
@@ -302,6 +305,7 @@ private theorem cardinalUniversalMap_component
   rw [Limits.Sigma.ι_desc]
   exact freeOpensYonedaEquiv_sheafificationHomEquiv_symm U (t U n)
 
+set_option synthInstance.maxHeartbeats 200000 in
 private theorem cardinalUniversalMap_component_comp
     {C : Type u} [Preorder C] {J : GrothendieckTopology C}
     {R : Sheaf J RingCat.{w}} {M N : SheafOfModules.{w} R}
@@ -321,6 +325,7 @@ private theorem cardinalUniversalMap_component_comp
   exact (freeOpensYonedaEquiv_sheafificationHomEquiv_comp U _ a).trans
     (congrArg (a.val.app (Opposite.op U)) (cardinalUniversalMap_component M κ t U n))
 
+set_option synthInstance.maxHeartbeats 200000 in
 private theorem cardinalUniversalMap_epi
     {C : Type u} [Preorder C] {J : GrothendieckTopology C}
     {R : Sheaf J RingCat.{w}} (M : SheafOfModules.{w} R)

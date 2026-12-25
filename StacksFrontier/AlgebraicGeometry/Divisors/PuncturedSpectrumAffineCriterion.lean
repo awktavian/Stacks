@@ -6,6 +6,8 @@ public import Mathlib.RingTheory.Ideal.KrullsHeightTheorem
 public import StacksFrontier.AlgebraicGeometry.Divisors.PuncturedSpectrumAffineCriterion.Algebra
 public import StacksFrontier.RingTheory.LocalCohomology.Deps.PuncturedSpectrumAffine
 public import StacksCore.Tactic.StacksAttribute
+public import Mathlib.AlgebraicGeometry.Stalk
+public import Mathlib.AlgebraicGeometry.Properties
 
 /-!
 # Affineness of the punctured spectrum, and complements of affine opens

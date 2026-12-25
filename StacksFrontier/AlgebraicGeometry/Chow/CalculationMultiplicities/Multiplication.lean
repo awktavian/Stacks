@@ -9,6 +9,7 @@ public import StacksFrontier.AlgebraicGeometry.Chow.CalculationMultiplicities.Tw
 public import StacksFrontier.AlgebraicGeometry.Chow.PeriodicComplexesHerbrand.Additivity
 public import StacksFrontier.AlgebraicGeometry.Chow.PeriodicComplexesHerbrand.Defs
 public import StacksFrontier.AlgebraicGeometry.Chow.PeriodicComplexesHerbrand.Length
+public import Mathlib.Algebra.GroupWithZero.Action.Regular
 
 /-!
 # Multiplicity of multiplication on a one-dimensional module

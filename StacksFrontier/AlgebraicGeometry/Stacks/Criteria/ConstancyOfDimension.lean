@@ -9,6 +9,7 @@ public import StacksFrontier.Topology.Dimension.CatenaryAdditive
 public import StacksFrontier.Topology.Dimension.CodimensionOpen
 public import StacksFrontier.Topology.Dimension.Krull
 public import StacksFrontier.Topology.Dimension.LocalKrullDim
+public import Mathlib.AlgebraicGeometry.Properties
 
 /-!
 # Constancy of dimension
