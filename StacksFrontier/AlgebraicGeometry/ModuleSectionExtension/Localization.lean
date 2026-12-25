@@ -1,6 +1,7 @@
 module
 
 public import StacksFrontier.AlgebraicGeometry.Modules.QuasicoherentBaseChange
+public import Mathlib.Algebra.Module.LocalizedModule.Away
 import StacksCore.Tactic.EgaSgaAttribute
 
 /-!

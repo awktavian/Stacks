@@ -264,6 +264,7 @@ private theorem isCovering_iff_directMap (E : Covering (OpenSubspaces B S hS F))
     have hlocal := h.2
     have : Presheaf.IsLocallySurjective J α := by
       dsimp [α]
+      set_option synthInstance.maxHeartbeats 400000 in
       infer_instance
     rw [← hα] at hlocal
     exact Presheaf.isLocallySurjective_of_isLocallySurjective J α (directMap B S hS F E)
@@ -272,6 +273,7 @@ private theorem isCovering_iff_directMap (E : Covering (OpenSubspaces B S hS F))
       isOpenSubspace_preimage_of_le B S hS (E.2.f i).le (E.2.X i).property
     have : Presheaf.IsLocallySurjective J α := by
       dsimp [α]
+      set_option synthInstance.maxHeartbeats 400000 in
       infer_instance
     have hlocal : Presheaf.IsLocallySurjective J
         (Sigma.desc fun i => (A i).ι) := by
@@ -581,8 +583,12 @@ public theorem isSite : IsSite (IsCovering B S hS F) := by
       show yonedaEquiv (xmap.hom ≫ (fAlg j).hom) =
         yonedaEquiv (ymap.hom ≫ gAlg.hom)
       rw [yonedaEquiv_comp, yonedaEquiv_comp]
-      simpa [xmap, ymap, fAlg, gAlg, fFun, gFun,
-        ← NatTrans.naturality_apply] using hcompat
+      first
+      | simpa [xmap, ymap, fAlg, gAlg, fFun, gFun,
+          ← NatTrans.naturality_apply] using hcompat
+      | (apply Subtype.ext
+         simpa [xmap, ymap, fAlg, gAlg, fFun, gFun,
+           ← NatTrans.naturality_apply] using hcompat)
     let zmap := (sq j).lift xmap ymap hxy
     let z : (P j).obj.obj (op T') := yonedaEquiv zmap.hom
     have hzmap : zmap.hom ≫ (p2 j).hom = ymap.hom :=

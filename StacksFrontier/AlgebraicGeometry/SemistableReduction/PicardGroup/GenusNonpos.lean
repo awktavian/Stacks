@@ -148,8 +148,13 @@ public noncomputable def relabelPicardEquiv (T : NumericalType)
 
 private theorem addSubgroupInt_equiv_int (K : AddSubgroup ℤ) (hK : K ≠ ⊥) :
     Nonempty (K ≃+ ℤ) := by
-  obtain ⟨a, ha⟩ := Int.subgroup_cyclic K
-  rw [← AddSubgroup.zmultiples_eq_closure] at ha
+  obtain ⟨a', ha'⟩ := (Int.subgroup_cyclic K).exists_zsmul_surjective
+  obtain ⟨a, ha⟩ : ∃ a : ℤ, K = AddSubgroup.zmultiples a := by
+    refine ⟨a', le_antisymm (fun x hx => ?_) (fun x hx => ?_)⟩
+    · obtain ⟨z, hz⟩ := ha' ⟨x, hx⟩
+      exact AddSubgroup.mem_zmultiples_iff.2 ⟨z, by simpa using congrArg Subtype.val hz⟩
+    · obtain ⟨z, rfl⟩ := AddSubgroup.mem_zmultiples_iff.1 hx
+      exact K.zsmul_mem a'.property z
   have ha0 : a ≠ 0 := by
     rintro rfl
     exact hK (ha.trans (AddSubgroup.zmultiples_zero_eq_bot))
