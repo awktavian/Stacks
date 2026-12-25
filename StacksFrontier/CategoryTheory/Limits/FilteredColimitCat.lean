@@ -6,6 +6,7 @@ public import Mathlib.CategoryTheory.Limits.Types.ColimitTypeFiltered
 public import Mathlib.CategoryTheory.Limits.Types.Filtered
 public import Mathlib.CategoryTheory.Limits.Types.Colimits
 public import Mathlib.CategoryTheory.Widesubcategory
+public import Mathlib.AlgebraicTopology.SimplicialSet.NerveAdjunction
 
 /-!
 # Filtered colimits in the category of categories
