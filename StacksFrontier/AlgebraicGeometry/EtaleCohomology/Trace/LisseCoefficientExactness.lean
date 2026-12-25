@@ -96,7 +96,7 @@ def descFiniteContinuousAbelian
         refine apply_eq_of_apply_eq_finiteContinuousAbelian a b hex g hg ?_
         have hb' := ConcreteCategory.congr_hom (b.hom.hom.hom.comm h) (Function.surjInv hb y)
         refine Eq.trans ?_ hb'.symm
-        change _ = (A.obj.obj.obj.ρ h).hom (b.hom.hom.hom.hom.hom (Function.surjInv hb y))
+        change _ = (A.obj.obj.obj.ρ h).asHom.hom (b.hom.hom.hom.hom.hom (Function.surjInv hb y))
         rw [Function.surjInv_eq hb, Function.surjInv_eq hb]
         rfl }))
 
@@ -295,7 +295,7 @@ theorem exact_lisseEtaleSheaf_map :
   exact ⟨ShortComplex.exact_of_g_is_cokernel _ h, epi_of_isColimit_cofork h⟩
 
 variable {k : Type u} [Field k] [Fintype k] (fX : X.1 ⟶ Spec (.of k))
-  [LocallyOfFiniteType fX] [QuasiCompact fX] [IsSeparated fX]
+  [LocallyOfFiniteType fX] [QuasiCompact fX]
   (j : CompactificationOf (Over.mk fX)) (kbar : Type u) [Field kbar] [Algebra k kbar]
   [IsAlgClosed kbar]
 

@@ -84,7 +84,7 @@ theorem Situation.ι_map_closedFormsShiftHom :
         D.residuePlusShiftHom) ≫
       ((SheafOfModules.toSheaf (structureSheafRing D.baseSpace)).mapHomologicalComplex _).map
         (((CochainComplex.Plus.ι _).commShiftIso (1 : ℤ)).hom.app D.deRhamPlus) = 𝟙 _ := by
-    show ((SheafOfModules.toSheaf (structureSheafRing D.baseSpace)).mapHomologicalComplex _).map
+    change ((SheafOfModules.toSheaf (structureSheafRing D.baseSpace)).mapHomologicalComplex _).map
         (((CochainComplex.Plus.ι _).commShiftIso (1 : ℤ)).inv.app D.deRhamPlus) ≫ _ = _
     rw [← Functor.map_comp, Iso.inv_hom_id_app, CategoryTheory.Functor.map_id]
     rfl
@@ -152,7 +152,7 @@ theorem Situation.shiftHomologyIso_cyclesRightDerivedOneMap :
   rw [← D.closedFormsShiftHom_eq] at hS
   refine ch_paste _ _ _ _ _ _ _ _ hs ?_ hS
   simp only [← Functor.map_comp]
-  show (DerivedCategory.Plus.homologyFunctor AddCommGrpCat.{u} 1).map
+  change (DerivedCategory.Plus.homologyFunctor AddCommGrpCat.{u} 1).map
     ((DerivedCategory.Plus.Q ⋙ (sectionsFunctor D.baseSpace.carrier ⊤).rightDerivedFunctorPlus).map
       (Stacks.Cohomology.RightDerivedBoundary.cyclesSingleHom D.deRhamShiftAbelianPlus) ≫
     (DerivedCategory.Plus.Q ⋙ (sectionsFunctor D.baseSpace.carrier ⊤).rightDerivedFunctorPlus).map
@@ -247,7 +247,7 @@ theorem sheafCohomologyOneIsoShiftedCohomologyTwo_hom_apply {Y : TopCat.{u}} (F 
         rw [← Iso.inv_eq_inv, Iso.symm_inv, Stacks.DerivedIndexing.rightDerivedIso_inv_eq])
     rw [e]
     rfl
-  show ((DerivedCategory.Plus.singleFunctorCompHomologyFunctorShiftIso
+  change ((DerivedCategory.Plus.singleFunctorCompHomologyFunctorShiftIso
       (sectionsFunctor Y ⊤).rightDerivedFunctorPlus 1 1).app F).inv
       ((Stacks.DerivedIndexing.rightDerivedIso (sectionsFunctor Y ⊤) 1).hom.app F y) = _
   rw [h]
@@ -273,27 +273,27 @@ theorem Situation.abelianBoundary_eq_chernClass
     (p : Stacks.SheafOfModules.Picard.PicardGroup D.X.toRingedSpace.sheaf.obj
       (_root_.structureSheaf D.X.toRingedSpace.sheaf).property)
     (t : (HomologicalComplex.shortExactCycles
-      (Stacks.Cohomology.RightDerivedBoundary.toSC D.residueAbelianSequence) 0).X₃.val.obj (op ⊤))
+      (Stacks.Cohomology.RightDerivedBoundary.toSC D.residueAbelianSequence) 0).X₃.obj.obj (op ⊤))
     {I : Type u} (Ui : I → Opens D.baseSpace.carrier)
     (hUi : (⊤ : Opens D.baseSpace.carrier) = ⨆ i, Ui i)
     (e : CechCochains.Cochain Ui (HomologicalComplex.shortExactCycles
-      (Stacks.Cohomology.RightDerivedBoundary.toSC D.residueAbelianSequence) 0).X₂.val 0)
+      (Stacks.Cohomology.RightDerivedBoundary.toSC D.residueAbelianSequence) 0).X₂.obj 0)
     (he : ∀ i : Fin 1 → I, (HomologicalComplex.shortExactCycles
         (Stacks.Cohomology.RightDerivedBoundary.toSC D.residueAbelianSequence) 0).g.hom.app
         (op (CechCochains.inter Ui i)) (e i) =
       (HomologicalComplex.shortExactCycles
-        (Stacks.Cohomology.RightDerivedBoundary.toSC D.residueAbelianSequence) 0).X₃.val.map
+        (Stacks.Cohomology.RightDerivedBoundary.toSC D.residueAbelianSequence) 0).X₃.obj.map
         (homOfLE le_top).op t)
-    (z : CechCochains.cocycles1 Ui D.unitsSheafBase.val)
+    (z : CechCochains.cocycles1 Ui D.unitsSheafBase.obj)
     (ω : CechCochains.cocycles1 Ui (HomologicalComplex.shortExactCycles
-      (Stacks.Cohomology.RightDerivedBoundary.toSC D.residueAbelianSequence) 0).X₁.val)
+      (Stacks.Cohomology.RightDerivedBoundary.toSC D.residueAbelianSequence) 0).X₁.obj)
     (hωz : ∀ i : Fin 2 → I, ω.val i =
       D.logarithmicDifferentialClosed.hom.app (op (CechCochains.inter Ui i)) (z.val i))
     (hω : ∀ i : Fin 2 → I, (HomologicalComplex.shortExactCycles
         (Stacks.Cohomology.RightDerivedBoundary.toSC D.residueAbelianSequence) 0).f.hom.app
         (op (CechCochains.inter Ui i)) (ω.val i) =
       CechCochains.cechD Ui (HomologicalComplex.shortExactCycles
-        (Stacks.Cohomology.RightDerivedBoundary.toSC D.residueAbelianSequence) 0).X₂.val 0 e i)
+        (Stacks.Cohomology.RightDerivedBoundary.toSC D.residueAbelianSequence) 0).X₂.obj 0 e i)
     (hz : Stacks.Cohomology.CechOne.cechH1ToRightDerivedSections D.baseSpace.carrier ⊤ Ui hUi
         D.unitsSheafBase (CechCochains.cls Ui _ z) =
       (Stacks.Cohomology.Generators.h1UnitsAddEquivPicardGroup D.X.toRingedSpace).symm p) :

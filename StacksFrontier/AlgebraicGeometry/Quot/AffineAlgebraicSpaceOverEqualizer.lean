@@ -88,7 +88,7 @@ theorem isAffineAlgebraicSpaceOver_of_isLimit_predicateSystem
     (c : Cone R) (hc : IsLimit c) : IsAffineAlgebraicSpaceOver Y c.pt :=
   isAffineAlgebraicSpaceOver_of_isLimit B S hS (predicateSystem B S hS R h)
     (predicateSystemProjection B S hS R h) (isAlgebraicSpace_predicateSystem B S hS R h) hlim i₀
-    haff ((Cones.postcompose (predicateSystemIso B S hS R h).inv).obj c)
+    haff ((Cone.postcompose (predicateSystemIso B S hS R h).inv).obj c)
     ((IsLimit.postcomposeInvEquiv (predicateSystemIso B S hS R h) c).symm hc) (Iso.refl _)
 
 end PredicateSystem
@@ -151,7 +151,7 @@ theorem isAffineAlgebraicSpaceOver_of_isLimit_fork {a b : R₁ ⟶ R₂}
       fac := by
         rintro s ⟨_ | _⟩
         · exact equalizer.lift_ι _ _
-        · show (equalizer.lift _ _ ≫ equalizer.ι _ _ ≫ D.map l) = s.π.app o
+        · change (equalizer.lift _ _ ≫ equalizer.ι _ _ ≫ D.map l) = s.π.app o
           rw [equalizer.lift_ι_assoc]
           exact (s.π.naturality l).symm.trans (Category.id_comp _)
       uniq := fun s m hm => equalizer.hom_ext ((hm z).trans (equalizer.lift_ι _ _).symm) }

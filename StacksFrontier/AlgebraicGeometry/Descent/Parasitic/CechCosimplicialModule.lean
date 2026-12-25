@@ -159,18 +159,18 @@ public theorem isIso_extendScalarsCompTranspose
   have key : Tm ≫ (ModuleCat.restrictScalars g).map Ti = adjg.unit.app E₁ := by
     apply ModuleCat.ExtendScalars.hom_ext (f := f)
     intro x
-    show Ti.hom (Tm.hom ((adjf.unit.app M).hom x))
+    change Ti.hom (Tm.hom ((adjf.unit.app M).hom x))
       = (adjg.unit.app E₁).hom ((adjf.unit.app M).hom x)
     rw [F2 x, F3 x]
   refine ⟨Ti, ?_, ?_⟩
   · apply ModuleCat.ExtendScalars.hom_ext (f := g)
     intro y
-    show Ti.hom (Th.hom ((adjg.unit.app E₁).hom y)) = (adjg.unit.app E₁).hom y
+    change Ti.hom (Th.hom ((adjg.unit.app E₁).hom y)) = (adjg.unit.app E₁).hom y
     rw [F1 y]
     exact congrArg (fun k => ModuleCat.Hom.hom k y) key
   · apply ModuleCat.ExtendScalars.hom_ext (f := gf)
     intro x
-    show Th.hom (Ti.hom ((adjgf.unit.app M).hom x)) = (adjgf.unit.app M).hom x
+    change Th.hom (Ti.hom ((adjgf.unit.app M).hom x)) = (adjgf.unit.app M).hom x
     rw [F3 x]
     exact (F1 _).trans (F2 x)
 
@@ -222,7 +222,7 @@ public lemma cechRingMap_comp_cechLeg {n m : SimplexCategory} (β : n ⟶ m)
       cechLegHom R A m (β.toOrderHom i) :=
     Arrow.cechι_comp_map β i
   refine RingHom.ext fun x => ?_
-  show (cechLegHom R A n i ≫ (cechCosimplicialAlgebra R A).map β).hom x =
+  change (cechLegHom R A n i ≫ (cechCosimplicialAlgebra R A).map β).hom x =
     (cechLegHom R A m (β.toOrderHom i)).hom x
   rw [h]
 
@@ -240,7 +240,7 @@ public lemma cechLeg_algebraMap (n : SimplexCategory) (i : Fin (n.len + 1)) (r :
       WidePushout.head
         (fun _ : Fin (n.len + 1) => (AlgebraicTopology.algebraMapArrow R A).hom) :=
     Arrow.hom_comp_cechι n i
-  show ((AlgebraicTopology.algebraMapArrow R A).hom ≫ cechLegHom R A n i).hom (ULift.up r) =
+  change ((AlgebraicTopology.algebraMapArrow R A).hom ≫ cechLegHom R A n i).hom (ULift.up r) =
     (WidePushout.head
       (fun _ : Fin (n.len + 1) => (AlgebraicTopology.algebraMapArrow R A).hom)).hom (ULift.up r)
   rw [h]
@@ -310,7 +310,7 @@ private theorem cechDegreeMap_id
     (D : DescentData.{u, v, w} R A)
     (n : SimplexCategory) (i : Fin (n.len + 1)) :
     cechDegreeMap R A (𝟙 D) n i = 𝟙 (cechDegreeObj R A D.module n i) := by
-  show (ModuleCat.extendScalars (cechLeg R A n i)).map (liftedModuleMap R A (𝟙 D)) = _
+  change (ModuleCat.extendScalars (cechLeg R A n i)).map (liftedModuleMap R A (𝟙 D)) = _
   rw [liftedModuleMap_id]
   exact (ModuleCat.extendScalars (cechLeg R A n i)).map_id _
 
@@ -318,7 +318,7 @@ private theorem cechDegreeMap_comp
     {D E F : DescentData.{u, v, w} R A}
     (g : D ⟶ E) (h : E ⟶ F) (n : SimplexCategory) (i : Fin (n.len + 1)) :
     cechDegreeMap R A (g ≫ h) n i = cechDegreeMap R A g n i ≫ cechDegreeMap R A h n i := by
-  show (ModuleCat.extendScalars (cechLeg R A n i)).map (liftedModuleMap R A (g ≫ h)) = _
+  change (ModuleCat.extendScalars (cechLeg R A n i)).map (liftedModuleMap R A (g ≫ h)) = _
   rw [liftedModuleMap_comp, Functor.map_comp]
   rfl
 
@@ -359,7 +359,7 @@ private theorem cechGen_map
     (n : SimplexCategory) (i : Fin (n.len + 1)) (x : liftedModule A D.module) :
     (cechDegreeMap R A g n i).hom ((cechGen R A D.module n i).hom x) =
       (cechGen R A E.module n i).hom ((liftedModuleMap R A g).hom x) := by
-  show (ModuleCat.extendScalars (cechLeg R A n i)).map (liftedModuleMap R A g)
+  change (ModuleCat.extendScalars (cechLeg R A n i)).map (liftedModuleMap R A g)
       ((ModuleCat.extendRestrictScalarsAdj (cechLeg R A n i)).unit.app
         (liftedModule A D.module) x) =
     (ModuleCat.extendRestrictScalarsAdj (cechLeg R A n i)).unit.app
@@ -446,7 +446,6 @@ public lemma transitionGen_smul (D : DescentData.{u, v, w} R A)
     transitionGen D n i j ((a ⊗ₜ[R] (1 : A) : A ⊗[R] A) • w) =
       cechLeg R A n i (ULift.up a) • transitionGen D n i j w := by
   induction w with
-  | zero => simp
   | add p q hp hq => rw [smul_add, map_add, map_add, hp, hq, smul_add]
   | tmul c x =>
     have h1 : restrictedScalarAction R A D.module 1 x = x := one_smul A x
@@ -460,7 +459,6 @@ private theorem transitionGen_base_smul (D : DescentData.{u, v, w} R A)
     transitionGen D n i j (r • z) =
       cechHead R A n (ULift.up r) • transitionGen D n i j z := by
   induction z with
-  | zero => simp
   | add x y hx hy => simp [hx, hy, smul_add]
   | tmul a x =>
       rw [TensorProduct.smul_tmul', Algebra.smul_def, transitionGen_tmul,
@@ -513,7 +511,7 @@ private theorem transitionGen₂_tmul
     transitionGen₂ D n i j k ((a ⊗ₜ[R] b) ⊗ₜ[R] x) =
       (cechLeg R A n i (ULift.up a) * cechLeg R A n j (ULift.up b)) •
         cechGenerator R A D.module n k x := by
-  show cechLeg R A n i (ULift.up a) •
+  change cechLeg R A n i (ULift.up a) •
     transitionGen D n j k (b ⊗ₜ[R] x) = _
   rw [transitionGen_tmul, smul_smul]
 
@@ -536,7 +534,6 @@ private theorem transitionGen₂_rightComm_one
           (z ⊗ₜ[R] (1 : A))) =
       transitionGen D n i k z := by
   induction z with
-  | zero => simp [transitionGen₂]
   | add z₁ z₂ hz₁ hz₂ =>
       simp only [TensorProduct.add_tmul, LinearEquiv.map_add,
         AddMonoidHom.map_add, hz₁, hz₂]
@@ -552,7 +549,6 @@ private theorem transitionGen_map
       transitionGen E n i j
         ((restrictHom R A g.hom).lTensor A z) := by
   induction z with
-  | zero => simp
   | add p q hp hq => simp [hp, hq]
   | tmul a x =>
       simp only [transitionGen_tmul, LinearMap.lTensor_tmul]
@@ -580,7 +576,7 @@ public lemma transitionBase_smul (D : DescentData.{u, v, w} R A)
         ((x : restrictModule R A D.module) ⊗ₜ[R] (1 : A)) := by
     rw [sourceTensor_smul_tmul, mul_one]
     rfl
-  show transitionGen D n i j (D.transition
+  change transitionGen D n i j (D.transition
       ((a • x : restrictModule R A D.module) ⊗ₜ[R] (1 : A))) =
     cechLeg R A n i (ULift.up a) • transitionGen D n i j
       (D.transition ((x : restrictModule R A D.module) ⊗ₜ[R] (1 : A)))
@@ -595,7 +591,6 @@ private theorem tensorComm_smul_left
       ((1 : A) ⊗ₜ[R] a : A ⊗[R] A) •
         (TensorProduct.comm R (restrictModule R A N) A z) := by
   induction z with
-  | zero => simp
   | add z₁ z₂ hz₁ hz₂ => simp [hz₁, hz₂]
   | tmul x b =>
       simp [sourceTensor_smul_tmul, targetTensor_smul_tmul]
@@ -609,7 +604,6 @@ private theorem tensorComm_smul_right
       (a ⊗ₜ[R] (1 : A) : A ⊗[R] A) •
         (TensorProduct.comm R (restrictModule R A N) A z) := by
   induction z with
-  | zero => simp
   | add z₁ z₂ hz₁ hz₂ => simp [hz₁, hz₂]
   | tmul x b =>
       simp [sourceTensor_smul_tmul, targetTensor_smul_tmul]
@@ -621,7 +615,6 @@ private theorem transitionGen_smul_second
     transitionGen D n i i (((1 : A) ⊗ₜ[R] a : A ⊗[R] A) • z) =
       cechLeg R A n i (ULift.up a) • transitionGen D n i i z := by
   induction z with
-  | zero => simp
   | add z₁ z₂ hz₁ hz₂ => simp [hz₁, hz₂, smul_add]
   | tmul b x =>
       simp only [targetTensor_smul_tmul, transitionGen_tmul]
@@ -652,7 +645,7 @@ private theorem transitionBaseReverse_smul
     simp [mul_one]
     rfl
   dsimp [transitionBaseReverse]
-  show transitionGen D n i i
+  change transitionGen D n i i
       ((TensorProduct.comm R (restrictModule R A D.module) A)
         (D.transition.symm (1 ⊗ₜ[R] (a • x)))) = _
   rw [h1, D.transition.symm.map_smul, tensorComm_smul_right,
@@ -664,7 +657,7 @@ private theorem transitionBase_map
     (x : restrictModule R A D.module) :
     (cechDegreeMap R A g n j).hom (transitionBase D n i j x) =
       transitionBase E n i j (restrictHom R A g.hom x) := by
-  show (cechDegreeMap R A g n j).hom
+  change (cechDegreeMap R A g n j).hom
       (transitionGen D n i j
         (D.transitionRestrictScalars R A (x ⊗ₜ[R] (1 : A)))) =
     transitionGen E n i j
@@ -722,7 +715,6 @@ private theorem transitionGen₂_transition12
         ((transition12 R A D.module D.transition) (z ⊗ₜ[R] (1 : A))) =
       (cechTransitionMap D n j k).hom (transitionGen D n i j z) := by
   induction z with
-  | zero => simp [transition12, transitionGen₂]
   | add z₁ z₂ hz₁ hz₂ =>
       rw [TensorProduct.add_tmul, map_add, map_add, hz₁, hz₂, map_add]
       exact ((cechTransitionMap D n j k).hom.map_add _ _).symm
@@ -734,7 +726,7 @@ private theorem transitionGen₂_transition12
               (a ⊗ₜ[R] D.transition (x ⊗ₜ[R] (1 : A))) := by
         simp [transition12]
       rw [htr, transitionGen₂_outer_tmul]
-      show cechLeg R A n i (ULift.up a) • transitionBase D n j k x =
+      change cechLeg R A n i (ULift.up a) • transitionBase D n j k x =
         (cechTransitionMap D n j k).hom
           (cechLeg R A n i (ULift.up a) • cechGenerator R A D.module n j x)
       rw [map_smul]
@@ -752,7 +744,7 @@ private theorem transitionGen₂_transition02
           ((x ⊗ₜ[R] (1 : A)) ⊗ₜ[R] (1 : A))) =
       transitionBase D n i k x := by
   simp only [transition02, LinearMap.comp_apply]
-  show transitionGen₂ D n i j k
+  change transitionGen₂ D n i j k
       ((TensorProduct.rightComm R A (restrictModule R A D.module) A)
         (D.transition (x ⊗ₜ[R] (1 : A)) ⊗ₜ[R] (1 : A))) = _
   exact transitionGen₂_rightComm_one D n i j k
@@ -774,7 +766,7 @@ private theorem transitionBase_cocycle
     ((transition02 R A D.module D.transition)
       ((x ⊗ₜ[R] (1 : A)) ⊗ₜ[R] (1 : A))) at h
   rw [transitionGen₂_transition02] at h
-  show (cechTransitionMap D n j k).hom
+  change (cechTransitionMap D n j k).hom
     (transitionGen D n i j (D.transition (x ⊗ₜ[R] (1 : A)))) =
     transitionGen D n i k (D.transition (x ⊗ₜ[R] (1 : A)))
   exact h
@@ -818,7 +810,6 @@ private theorem cechTransitionMapReverse_transitionGen
         ((TensorProduct.comm R (restrictModule R A D.module) A)
           (D.transition.symm z)) := by
   induction z with
-  | zero => simp
   | add z₁ z₂ hz₁ hz₂ => simp [hz₁, hz₂]
   | tmul a x =>
       have h : (a ⊗ₜ[R] (x : restrictModule R A D.module)) =
@@ -841,7 +832,7 @@ private theorem cechTransitionMap_comp
     cechTransitionMap D n i j ≫ cechTransitionMap D n j k =
       cechTransitionMap D n i k := by
   apply ModuleCat.ExtendScalars.hom_ext (f := cechLeg R A n i); intro x
-  show (cechTransitionMap D n j k).hom
+  change (cechTransitionMap D n j k).hom
       ((cechTransitionMap D n i j).hom
         ((1 : (cechCosimplicialAlgebra R A).obj n) ⊗ₜ[ULift.{u} A, cechLeg R A n i] x)) =
     (cechTransitionMap D n i k).hom
@@ -856,15 +847,15 @@ private theorem cechTransitionMap_self
   have hinv : cechTransitionMap D n i i ≫ cechTransitionMapReverse D n i = 𝟙 _ := by
     apply ModuleCat.ExtendScalars.hom_ext (f := cechLeg R A n i)
     intro x
-    show (cechTransitionMapReverse D n i).hom
+    change (cechTransitionMapReverse D n i).hom
         ((cechTransitionMap D n i i).hom
           ((1 : (cechCosimplicialAlgebra R A).obj n) ⊗ₜ[ULift.{u} A, cechLeg R A n i] x)) =
       (1 : (cechCosimplicialAlgebra R A).obj n) ⊗ₜ[ULift.{u} A, cechLeg R A n i] x
     rw [cechTransitionMap_one_tmul]
-    show (cechTransitionMapReverse D n i).hom
+    change (cechTransitionMapReverse D n i).hom
       (transitionGen D n i i (D.transition (x.down ⊗ₜ[R] (1 : A)))) = _
     rw [cechTransitionMapReverse_transitionGen, D.transition.symm_apply_apply]
-    show transitionGen D n i i
+    change transitionGen D n i i
       ((1 : A) ⊗ₜ[R] (x.down : restrictModule R A D.module)) = _
     rw [transitionGen_tmul D n i i 1 x.down,
       show cechLeg R A n i (ULift.up (1 : A)) = 1 from map_one _, one_smul]
@@ -879,7 +870,7 @@ private theorem cechTransitionMap_natural
     cechDegreeMap R A g n i ≫ cechTransitionMap E n i j =
       cechTransitionMap D n i j ≫ cechDegreeMap R A g n j := by
   apply ModuleCat.ExtendScalars.hom_ext (f := cechLeg R A n i); intro x
-  show (cechTransitionMap E n i j).hom
+  change (cechTransitionMap E n i j).hom
       ((cechDegreeMap R A g n i).hom
         ((1 : (cechCosimplicialAlgebra R A).obj n) ⊗ₜ[ULift.{u} A, cechLeg R A n i] x)) =
     (cechDegreeMap R A g n j).hom
@@ -917,7 +908,7 @@ private theorem cechSemilinearMap_natural
         (ModuleCat.restrictScalars (cechRingMap R A β)).map
           (cechDegreeMap R A g m (β.toOrderHom i)) := by
   apply ModuleCat.ExtendScalars.hom_ext (f := cechLeg R A n i); intro x
-  show (cechSemilinearMap R A E.module β i).hom
+  change (cechSemilinearMap R A E.module β i).hom
       ((cechDegreeMap R A g n i).hom
         ((1 : (cechCosimplicialAlgebra R A).obj n) ⊗ₜ[ULift.{u} A, cechLeg R A n i] x)) =
     ((ModuleCat.restrictScalars (cechRingMap R A β)).map
@@ -939,7 +930,6 @@ private theorem transitionGen_natural (D : DescentData.{u, v, w} R A)
     (cechSemilinearMap R A D.module β j).hom (transitionGen D n i j z) =
       transitionGen D m (β.toOrderHom i) (β.toOrderHom j) z := by
   induction z with
-  | zero => exact (map_zero _).trans (map_zero _).symm
   | add z₁ z₂ hz₁ hz₂ =>
       rw [map_add (transitionGen D n i j) z₁ z₂, (cechSemilinearMap R A D.module β j).hom.map_add,
         hz₁, hz₂]
@@ -951,7 +941,7 @@ private theorem transitionGen_natural (D : DescentData.{u, v, w} R A)
       rw [transitionGen_tmul, transitionGen_tmul]
       change (cechSemilinearMap R A D.module β j).hom (_ • _) = _
       rw [map_smul]
-      show cechRingMap R A β (cechLeg R A n i (ULift.up a)) •
+      change cechRingMap R A β (cechLeg R A n i (ULift.up a)) •
         (cechSemilinearMap R A D.module β j).hom (cechGenerator R A D.module n j x) = _
       rw [hg, show cechRingMap R A β (cechLeg R A n i (ULift.up a)) =
         cechLeg R A m (β.toOrderHom i) (ULift.up a) from
@@ -987,7 +977,7 @@ private theorem cechStructureMap_one_tmul
         ((1 : (cechCosimplicialAlgebra R A).obj n) ⊗ₜ[ULift.{u} A,
           cechLeg R A n (Fin.last n.len)] x) =
       transitionBase D m (β.toOrderHom (Fin.last n.len)) (Fin.last m.len) x.down := by
-  show (cechTransitionMap D m _ _).hom
+  change (cechTransitionMap D m _ _).hom
     ((cechSemilinearMap R A D.module β _).hom _) = _
   rw [cechSemilinearMap_one_tmul]
   exact cechTransitionMap_one_tmul D m _ _ x
@@ -998,7 +988,7 @@ private theorem cechStructureMap_transitionBase
     (x : restrictModule R A D.module) :
     (cechStructureMap D β).hom (transitionBase D n i (Fin.last n.len) x) =
       transitionBase D m (β.toOrderHom i) (Fin.last m.len) x := by
-  show (cechTransitionMap D m _ _).hom
+  change (cechTransitionMap D m _ _).hom
     ((cechSemilinearMap R A D.module β _).hom
       (transitionGen D n i _ (D.transition (x ⊗ₜ[R] (1 : A))))) = _
   rw [transitionGen_natural]
@@ -1115,10 +1105,10 @@ public theorem exists_descentCosimplicialModuleFunctor :
       IsDescentCosimplicialModuleFunctor R A F := by
   refine ⟨cechModuleFunctor, (fun _ _ => rfl), ?_, ?_⟩
   · intro D n m β
-    show cechStructureMap D β = 𝟙 _ ≫ cechStructureMap D β ≫ 𝟙 _
+    change cechStructureMap D β = 𝟙 _ ≫ cechStructureMap D β ≫ 𝟙 _
     simp only [Category.id_comp, Category.comp_id]
   · intro D E g n
-    show cechDegreeMap R A g n (Fin.last n.len) =
+    change cechDegreeMap R A g n (Fin.last n.len) =
       𝟙 _ ≫ cechDegreeMap R A g n (Fin.last n.len) ≫ 𝟙 _
     simp only [Category.id_comp, Category.comp_id]
 
@@ -1200,7 +1190,7 @@ public theorem cartesian_descentCosimplicialModuleFunctor_obj
           (eqToHom (descentCosimplicialModuleFunctor_obj R A D m).symm) := by
     rw [descentCosimplicialModuleFunctor_map R A D β, eqToHom_map]
     rfl
-  show IsIso (((ModuleCat.extendRestrictScalarsAdj (cechRingMap R A β)).homEquiv _ _).symm
+  change IsIso (((ModuleCat.extendRestrictScalarsAdj (cechRingMap R A β)).homEquiv _ _).symm
     (((descentCosimplicialModuleFunctor R A).obj D).map β.op.op))
   rw [h1, Adjunction.homEquiv_naturality_left_symm,
     Adjunction.homEquiv_naturality_right_symm, Adjunction.homEquiv_naturality_right_symm]

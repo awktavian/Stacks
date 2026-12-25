@@ -118,7 +118,7 @@ private theorem etaleModuleRestrictScalars_mapDerivedCategoryFactors_inv_app
     rw [res.mapDerivedCategoryFactorsh_hom_app J]
     simp only [Y, Category.assoc]
     rfl
-  show res.mapDerivedCategoryFactors.inv.app J =
+  change res.mapDerivedCategoryFactors.inv.app J =
     Y ≫ res.mapDerivedCategoryFactorsh.inv.app Jh ≫ RG.map ν
   rw [← cancel_epi (RG.map ν ≫ res.mapDerivedCategoryFactors.hom.app J),
     ← Category.assoc _ Y, h', Iso.hom_inv_id_app_assoc, Category.assoc, Iso.hom_inv_id_app]
@@ -193,7 +193,6 @@ theorem etaleModuleDerivedExtendRestrictAdj_counit_app_Q
     (etaleModuleDerivedExtendScalars.{u, r} φ X).map_comp, Category.assoc, Category.assoc,
     Category.assoc, hB, reassoc_of% (etaleModuleDerivedExtendRestrictAdj_counit_fac φ X Jh),
     reassoc_of% hE, etaleModuleExtendScalars_mapHomotopyCategory_counit_Qh φ X J p]
-  rfl
 
 end Stacks.EtaleCohomology
 

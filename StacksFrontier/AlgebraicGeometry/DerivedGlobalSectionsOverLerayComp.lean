@@ -232,7 +232,7 @@ theorem _root_.StacksDraft.DerivedInverseLimit.derivedRestrictScalarsComp_factor
     ((Fg.mapHomologicalComplex (ComplexShape.up ℤ)).obj K)
   have hD := StacksDraft.DerivedInverseLimit.derivedRestrictScalarsComp_factors.{u, u} φ ψ χ w K
   have hU := Fh.quotientCompQhIso_inv_app_comp_Qh_map_comp_mapDerivedCategory_map c
-  show Ff.mapDerivedCategoryFactorsh.inv.app
+  change Ff.mapDerivedCategoryFactorsh.inv.app
         ((HomotopyCategory.quotient _ _).obj
           ((Fg.mapHomologicalComplex (ComplexShape.up ℤ)).obj K)) ≫
       Ff.mapDerivedCategory.map
@@ -254,8 +254,9 @@ theorem _root_.StacksDraft.DerivedInverseLimit.derivedRestrictScalarsComp_factor
     (congrArg (_ ≫ ·) (Category.assoc _ _ _))))).trans ?_
   refine (congrArg (_ ≫ ·) ((congrArg (_ ≫ ·) ((congrArg (_ ≫ ·) hn.symm).trans
     ((reassoc_of% hB) _))).trans ((reassoc_of% hFf) _))).trans ?_
-  exact (congrArg (_ ≫ ·) (Category.assoc _ _ _)).trans ((Iso.inv_hom_id_app_assoc
-    (DerivedCategory.quotientCompQhIso (ModuleCat.{u} A)) _ _).trans hD)
+  refine ((Iso.inv_hom_id_app_assoc
+    (DerivedCategory.quotientCompQhIso (ModuleCat.{u} A)) _ _).trans (hD.trans ?_))
+  congr 2
 
 attribute [local instance 10000] HasDerivedCategory.standard in
 /-- **Compatibility of the linear Leray identification with composition, for the derived

@@ -236,12 +236,16 @@ theorem corrEquivOfIso_tensor_diagonal_right_tmul (r : ℤ) (d e : ℕ) (q : ℚ
   rw [correspondenceEquivOfIso_tmul, mul_one]
   exact congrArg (TensorProduct.tmul ℤ q) hc.symm
 
+omit [IsProper sP] in
 /-- For `P ≅ Spec k`, the diagonal class `[Δ_P]` as a pure tensor of a pure block. -/
 theorem diagonalCorr_eq_lof_lof_tmul :
     diagonalCorr k sP = DirectSum.lof ℚ ℕ _ 0 (DirectSum.lof ℚ ℕ _ 0
       ((1 : ℚ) ⊗ₜ[ℤ] diagonalChowClass k (partBase sP 0) (((0 : ℕ) : ℤ) - 0))) :=
   diagonalCorr_eq_diagonalBlock_zero k sP
 
+set_option maxHeartbeats 1000000 in
+-- elaborating the transports `corrEquivOfIso` of tensor products of correspondences is heavy
+set_option synthInstance.maxHeartbeats 400000 in
 /-- **`[Δ_P]` is a left unit for the tensor product of correspondences** (Stacks 0FG7), for
 `P ≅ Spec k`: transporting `[Δ_P] ⊗ c` along the projections `P × A ≅ A` and `P × B ≅ B` gives
 `c`, for the canonical diagonal classes. -/
@@ -251,17 +255,24 @@ theorem corrEquivOfIso_tensor_diagonalCorr_left (r : ℤ) (a : Corr k sA sB r) :
         (0 + r) (tensor k sP sA sP sB (canonicalDiagonalClassFamily k) 0 r (diagonalCorr k sP) a) =
       corrCongr k sA sB (zero_add r).symm a := by
   rw [diagonalCorr_eq_lof_lof_tmul k sP]
-  refine LinearMap.congr_fun (corr_linear_ext k sA sB
-    ((corrEquivOfIso k sA (prodBase sP sA) sB (prodBase sP sB) (Limits.pullback.snd sP sA)
+  have : Smooth (prodBase sP sA) := inferInstance
+  have : Smooth (prodBase sP sB) := inferInstance
+  let T : Corr k sA sB r →ₗ[ℚ] Corr k (prodBase sP sA) (prodBase sP sB) (0 + r) :=
+    tensor k sP sA sP sB (canonicalDiagonalClassFamily k) 0 r
+      (DirectSum.lof ℚ ℕ _ 0 (DirectSum.lof ℚ ℕ _ 0
+        ((1 : ℚ) ⊗ₜ[ℤ] diagonalChowClass k (partBase sP 0) (((0 : ℕ) : ℤ) - 0))))
+  let E : Corr k (prodBase sP sA) (prodBase sP sB) (0 + r) →ₗ[ℚ] Corr k sA sB (0 + r) :=
+    (corrEquivOfIso k sA (prodBase sP sA) sB (prodBase sP sB) (Limits.pullback.snd sP sA)
         (Limits.pullback.snd sP sB) Limits.pullback.condition.symm Limits.pullback.condition.symm
-        (0 + r)).toLinearMap ∘ₗ
-      tensor k sP sA sP sB (canonicalDiagonalClassFamily k) 0 r
-        (DirectSum.lof ℚ ℕ _ 0 (DirectSum.lof ℚ ℕ _ 0
-          ((1 : ℚ) ⊗ₜ[ℤ] diagonalChowClass k (partBase sP 0) (((0 : ℕ) : ℤ) - 0)))))
+        (0 + r)).toLinearMap
+  refine LinearMap.congr_fun (corr_linear_ext k sA sB (E ∘ₗ T)
     (corrCongr k sA sB (zero_add r).symm).toLinearMap fun d e q α ↦ ?_) a
-  rw [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.coe_coe]
+  rw [LinearMap.comp_apply, LinearEquiv.coe_coe]
   exact corrEquivOfIso_tensor_diagonal_left_tmul k sA sB sP r d e q α
 
+set_option maxHeartbeats 1000000 in
+-- elaborating the transports `corrEquivOfIso` of tensor products of correspondences is heavy
+set_option synthInstance.maxHeartbeats 400000 in
 /-- **`[Δ_P]` is a right unit for the tensor product of correspondences** (Stacks 0FG7), for
 `P ≅ Spec k`: transporting `c ⊗ [Δ_P]` along the projections `A × P ≅ A` and `B × P ≅ B` gives
 `c`, for the canonical diagonal classes. -/
@@ -271,14 +282,18 @@ theorem corrEquivOfIso_tensor_diagonalCorr_right (r : ℤ) (a : Corr k sA sB r) 
         (tensor k sA sP sB sP (canonicalDiagonalClassFamily k) r 0 a (diagonalCorr k sP)) =
       corrCongr k sA sB (add_zero r).symm a := by
   rw [diagonalCorr_eq_lof_lof_tmul k sP]
-  refine LinearMap.congr_fun (corr_linear_ext k sA sB
-    ((corrEquivOfIso k sA (prodBase sA sP) sB (prodBase sB sP) (Limits.pullback.fst sA sP)
-        (Limits.pullback.fst sB sP) rfl rfl (r + 0)).toLinearMap ∘ₗ
-      (tensor k sA sP sB sP (canonicalDiagonalClassFamily k) r 0).flip
-        (DirectSum.lof ℚ ℕ _ 0 (DirectSum.lof ℚ ℕ _ 0
-          ((1 : ℚ) ⊗ₜ[ℤ] diagonalChowClass k (partBase sP 0) (((0 : ℕ) : ℤ) - 0)))))
+  have : Smooth (prodBase sA sP) := inferInstance
+  have : Smooth (prodBase sB sP) := inferInstance
+  let T : Corr k sA sB r →ₗ[ℚ] Corr k (prodBase sA sP) (prodBase sB sP) (r + 0) :=
+    (tensor k sA sP sB sP (canonicalDiagonalClassFamily k) r 0).flip
+      (DirectSum.lof ℚ ℕ _ 0 (DirectSum.lof ℚ ℕ _ 0
+        ((1 : ℚ) ⊗ₜ[ℤ] diagonalChowClass k (partBase sP 0) (((0 : ℕ) : ℤ) - 0))))
+  let E : Corr k (prodBase sA sP) (prodBase sB sP) (r + 0) →ₗ[ℚ] Corr k sA sB (r + 0) :=
+    (corrEquivOfIso k sA (prodBase sA sP) sB (prodBase sB sP) (Limits.pullback.fst sA sP)
+        (Limits.pullback.fst sB sP) rfl rfl (r + 0)).toLinearMap
+  refine LinearMap.congr_fun (corr_linear_ext k sA sB (E ∘ₗ T)
     (corrCongr k sA sB (add_zero r).symm).toLinearMap fun d e q α ↦ ?_) a
-  rw [LinearMap.comp_apply, LinearMap.flip_apply, LinearEquiv.coe_coe, LinearEquiv.coe_coe]
+  rw [LinearMap.comp_apply, LinearEquiv.coe_coe]
   exact corrEquivOfIso_tensor_diagonal_right_tmul k sA sB sP r d e q α
 
 end Unit

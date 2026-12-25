@@ -16,7 +16,8 @@ The source's proof of [Stacks, Tag 01YQ] runs the dévissage [Stacks, Tag 01YM] 
     𝒫(ℱ) ⇔ H¹(X, ℱ) = 0
 
 and then concludes by Serre's criterion [Stacks, Tag 01XF]. The chain of lemmas is four deep —
-01YQ ← 01YM ← {01YL, 01YG} ← 01YE — and **this file is the step at the very top**: that `𝒫 = H¹`-vanishing satisfies conditions (1) and (2) of
+01YQ ← 01YM ← {01YL, 01YG} ← 01YE — and **this file is the step at the very top**: that
+`𝒫 = H¹`-vanishing satisfies conditions (1) and (2) of
 01YM, and that the resulting vanishing feeds Serre's criterion.
 
 ## What the library already provides, and where
@@ -75,7 +76,8 @@ Three obligations remain between this file and 01YQ, and they are of very differ
    `f_*((f⁻¹𝒥)·ℱ)`. [Stacks, Tag 01YP] is proved as
    `Stacks.AlgebraicGeometry.AffineIdealPushforward.ideal_smul_pushforward_sections_eq`, but
    **only as an equality of section submodules on each affine open**; promoting it to the
-   isomorphism of module sheaves that [Stacks, Tag 089W] consumes is what remains of this obligation.
+   isomorphism of module sheaves that [Stacks, Tag 089W] consumes is what remains of this
+   obligation.
 2. **[Stacks, Tag 01YL].** Not derivable from 01YE plus the existing dévissage machinery: the
    01YH route to its top stratum goes through the two-out-of-three extension property, which
    01YL's condition (1) does not grant, and through multiplicity one, which is what 01YL's
@@ -101,7 +103,7 @@ recorded in `StacksFrontier/AlgebraicGeometry/SerreAffinenessCriterion/LongExact
 
 **Condition (2) is proved by a retraction, not by additivity of a biproduct.** `∏ᶜ` over
 `Fin (n+1)` is what 01YM's statement uses; `Pi.lift (fun _ ↦ 𝟙 ℱ)` followed by `Pi.π _ 0` is the
-identity by `Pi.lift_π`, so `H¹(ℱ)`'s identity factors through `H¹(∏ᶜ ℱ) = 0`. The generic
+identity by `Pi.lift_comp_π`, so `H¹(ℱ)`'s identity factors through `H¹(∏ᶜ ℱ) = 0`. The generic
 lemma `isZero_obj_of_isZero_obj_of_retraction` is stated with every typeclass argument a
 variable: instantiating it is then a unification, and instance search is never asked to cross
 the `AlgebraicGeometry.Scheme.Modules`/`SheafOfModules` spelling. Stating the split equation
@@ -174,7 +176,7 @@ theorem isZero_hgroup_of_isZero_hgroup_pi (n : ℕ) (F : X.Modules) (k : ℕ)
     IsZero (Hgroup X.ringCatSheaf ⊤ n F) :=
   isZero_obj_of_isZero_obj_of_retraction (Hfunctor X.ringCatSheaf ⊤ n)
     (Pi.lift (fun _ : Fin (k + 1) => 𝟙 F)) (Pi.π (fun _ : Fin (k + 1) => F) 0)
-    (Pi.lift_π (fun _ : Fin (k + 1) => 𝟙 F) 0) h
+    (Pi.lift_comp_π (fun _ : Fin (k + 1) => 𝟙 F) 0) h
 
 /-- Higher cohomology of a direct image from an affine scheme along an affine morphism vanishes. -/
 theorem isZero_hgroup_pushforward_of_isAffine {Y : Scheme.{u}} (f : Y ⟶ X) [IsAffineHom f]

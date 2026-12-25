@@ -106,6 +106,10 @@ theorem associatedModuleObjBaseChangeIso_coherence {W Y Z : B.Scheme} (a : W ⟶
   simp only [associatedModuleObjBaseChangeIso, Iso.app_hom] at hc
   rw [e₁]
   simp only [Iso.symm_hom, eqToIso_refl, Iso.trans_refl]
+  have hepi : Epi ((associatedModule B W.obj W.property).map
+      ((Scheme.Modules.pullbackComp (schemeHom B a) (schemeHom B b)).hom.app 𝓖)) :=
+    @IsIso.epi_of_iso _ _ _ _ _ ((associatedModule B W.obj W.property).mapIso
+      ((Scheme.Modules.pullbackComp (schemeHom B a) (schemeHom B b)).app 𝓖)).isIso_hom
   rw [← cancel_epi ((associatedModule B W.obj W.property).map
     ((Scheme.Modules.pullbackComp (schemeHom B a) (schemeHom B b)).hom.app 𝓖)),
     ← Functor.map_comp, Iso.hom_inv_id_app, CategoryTheory.Functor.map_id, reassoc_of% hc.symm]

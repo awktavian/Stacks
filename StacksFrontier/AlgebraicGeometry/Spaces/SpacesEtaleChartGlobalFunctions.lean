@@ -129,7 +129,7 @@ theorem globalFunctionsMap_val_chart {U V : AlgebraicSpaces B S hS} (f : V ⟶ U
           ((SmallEtale.inclusion B S hS V.obj).obj WV))) :=
     ((globalFunctionsChartEquiv B S hS U).val s).property h.op
   rw [← key V WV, globalFunctionsMap_chart]
-  show ((globalFunctionsChartEquiv B S hS U).val s).val
+  change ((globalFunctionsChartEquiv B S hS U).val s).val
     (op ((CostructuredArrow.map f.hom).obj
       ((SmallEtale.inclusion B S hS V.obj).obj WV))) = _
   rw [← hcompat, key U WU s]
@@ -190,7 +190,7 @@ def comparisonStructureSheafIso :
     (fun W => ((comparisonGlobalFunctionsRingEquiv B S hS X W.unop).trans
       ULift.ringEquiv.symm).toCommRingCatIso)
     (fun {W W'} g => by
-      refine CommRingCat.hom_ext (RingHom.ext fun s => ULift.ext _ _ ?_)
+      refine CommRingCat.hom_ext (RingHom.ext fun s => ULift.ext ?_)
       refine globalFunctionsMap_val_chart B S hS
         ((SpacesEtale.toSpaces B S hS X).map ((comparisonFunctor B S hS X).map g.unop))
         (idEtaleChart B S hS ((SmallEtale.toOver B S hS X.obj).obj W.unop))

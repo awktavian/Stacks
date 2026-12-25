@@ -113,6 +113,13 @@ public abbrev CosimplicialModule (A : CosimplicialObject CommRingCat.{u}) :=
   PresheafOfModules.{u}
     ((unopUnop SimplexCategory ⋙ A) ⋙ forget₂ CommRingCat RingCat)
 
+/-- The rings of the presheaf underlying `CosimplicialModule A` are commutative; instance
+search does not see through the composite functor, so the instance is given by hand. -/
+public instance commRingCosimplicialModuleRingObj
+    (A : CosimplicialObject CommRingCat.{u}) (X : (SimplexCategoryᵒᵖ)ᵒᵖ) :
+    CommRing (((unopUnop SimplexCategory ⋙ A) ⋙ forget₂ CommRingCat RingCat).obj X) :=
+  inferInstanceAs (CommRing (A.obj (unop (unop X))))
+
 variable {A : CosimplicialObject CommRingCat.{u}}
   {K M : CosimplicialModule A}
 
@@ -468,13 +475,13 @@ section
 variable {R S : Type u} [CommRing R] [CommRing S]
 
 /-- The generators `s ⊗ m` exhaust the base change: a property of elements of `S ⊗_R M`
-which holds at zero and at every generator and is stable under addition holds everywhere. -/
+which holds at every generator and is stable under addition holds everywhere. -/
 public theorem baseChangeObj_induction (φ : R →+* S) (M : ModuleCat.{u} R)
-    {motive : baseChangeObj φ M → Prop} (zero : motive 0)
+    {motive : baseChangeObj φ M → Prop}
     (mk : ∀ (s : S) (m : M), motive (baseChangeMk φ M s m))
     (add : ∀ x y, motive x → motive y → motive (x + y)) (z : baseChangeObj φ M) : motive z :=
   let _ := φ.toAlgebra
-  TensorProduct.induction_on z zero mk add
+  TensorProduct.inductionOn z mk add
 
 /-- The generator `s ⊗ 0` of the base change is zero. -/
 @[simp]
@@ -521,7 +528,6 @@ public theorem baseChange_hom_ext {φ : R →+* S} {M : ModuleCat.{u} R} {N : Mo
     (H : ∀ (s : S) (m : M), g (baseChangeMk φ M s m) = h (baseChangeMk φ M s m)) : g = h := by
   refine ModuleCat.hom_ext (LinearMap.ext fun z => ?_)
   induction z using baseChangeObj_induction with
-  | zero => rw [map_zero, map_zero]
   | mk s m => exact H s m
   | add x y hx hy => rw [map_add, map_add, hx, hy]
 
@@ -608,7 +614,6 @@ public noncomputable def semilinearBaseChangeMap (φ : R →+* S) (φ' : R' →+
   map_add' := map_add _
   map_smul' s z := by
     induction z using baseChangeObj_induction with
-    | zero => rw [smul_zero, map_zero, smul_zero]
     | mk s' m =>
         rw [smul_baseChangeMk, baseChangeAddHom_mk, baseChangeAddHom_mk, map_mul,
           smul_baseChangeMk]
@@ -1063,7 +1068,7 @@ private noncomputable def completedHomotopy
           (U := K.toCosimplicialObject) (V := M.toCosimplicialObject) (K := Δ[1])
           orig).mp
             ⟨h.homotopy.h, fun n =>
-              Pi.hom_ext _ _ fun α => (Pi.lift_π (orig n) α).symm⟩ f α
+              Pi.hom_ext _ _ fun α => (Pi.lift_comp_π (orig n) α).symm⟩ f α
         exact completedComponent_naturality Khat Mhat f (homotopyLinearMap h m α)
           (homotopyLinearMap h n ((Δ[1] : SSet.{0}).map f.op α))
           (fun z => congrArg (fun q => q z) hnat) x)
@@ -1073,7 +1078,7 @@ private noncomputable def completedHomotopy
       (n : SimplexCategory) :
       (Classical.choose hex).app n ≫ Pi.π _ (SSet.stdSimplex.const 1 i (op n)) =
         (completedHom I χ Khat Mhat).hom.app n := by
-    have hc := (hH n) ▸ (Pi.lift_π (c n) (SSet.stdSimplex.const 1 i (op n)))
+    have hc := (hH n) ▸ (Pi.lift_comp_π (c n) (SSet.stdSimplex.const 1 i (op n)))
     refine hc.trans ?_
     ext x
     apply (Mhat.iso n).injective
@@ -1087,7 +1092,7 @@ private noncomputable def completedHomotopy
           h₁ := hh 1 ψ fun n z => congrArg (fun q => q z) (h.homotopy.h₁ n) }
       linear := fun n α r x => ?_ }
   apply (Mhat.iso n).injective
-  have hc := (hH n) ▸ (Pi.lift_π (c n) α)
+  have hc := (hH n) ▸ (Pi.lift_comp_π (c n) α)
   change Mhat.iso n
     (((Classical.choose hex).app n ≫ Pi.π (fun _ => Mhat.obj.obj n) α) (r • x)) =
     Mhat.iso n (r • (((Classical.choose hex).app n ≫

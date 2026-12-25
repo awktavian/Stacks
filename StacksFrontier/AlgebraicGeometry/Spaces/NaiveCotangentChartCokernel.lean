@@ -176,8 +176,7 @@ theorem chartKaehlerTensorToLocal_ofLocal (U : Over d.U)
     chartKaehlerTensorToLocal B S hS f d U (chartKaehlerTensorOfLocal B S hS f d U t) = t := by
   let := chartDiagramAlgebraInst B S hS f d
   let := chartDiagramRestrictAlgebra B S hS f d U
-  induction t using TensorProduct.induction_on with
-  | zero => simp only [map_zero]
+  induction t using TensorProduct.inductionOn with
   | tmul s ω => rfl
   | add a b ha hb => simp only [map_add, ha, hb]
 
@@ -283,7 +282,7 @@ theorem objectwiseDifferentials_map_chartObjectwiseUp {U₁ U₂ : Over d.U} (g 
     refine Eq.trans ?_ (congrArg (chartObjectwiseUp B S hS f d)
       (chartSectionsKaehlerRestrict_D B S hS f d g b).symm)
     exact congrArg ULift.up
-      (PresheafOfModules.DifferentialsConstruction.relativeDifferentials'_map_d
+      (PresheafOfModulesOfCommRing.DifferentialsConstruction.relativeDifferentials'_map_d
         (structureSharpInverseImage B S hS f).hom g.left.op b)
   | zero =>
     refine (map_zero _).trans ?_

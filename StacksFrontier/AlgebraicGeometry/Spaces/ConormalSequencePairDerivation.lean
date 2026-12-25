@@ -68,6 +68,13 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
+/-- Pullbacks of sheaves of rings on the small étale site, as a shortcut instance for
+`HasLimit (cospan f g)`. -/
+instance (priority := high) hasPullback_sheafRingCat_conormalSequencePairDerivation
+    {X : AlgebraicSpaces B S hS} {P Q R : Sheaf (SmallEtale.topology B S hS X.1) RingCat.{u}}
+    (f : P ⟶ R) (g : Q ⟶ R) : HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 section Construction
 
 variable {X X' : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.1) (g : X ⟶ X')
@@ -154,7 +161,7 @@ theorem subspaceFibreRingIdeal_add (U : (SmallEtale B S hS X.1)ᵒᵖ)
     subspaceFibreRingIdeal B S hS Z g U (x + y) =
         subspaceFibreRingIdeal B S hS Z g U x + subspaceFibreRingIdeal B S hS Z g U y :=
   Subtype.ext (by
-    show _ = (subspaceFibreRingIdeal B S hS Z g U x).1 + (subspaceFibreRingIdeal B S hS Z g U y).1
+    change _ = (subspaceFibreRingIdeal B S hS Z g U x).1 + (subspaceFibreRingIdeal B S hS Z g U y).1
     simp only [subspaceFibreRingIdeal_coe, map_add]
     abel)
 
@@ -165,7 +172,7 @@ theorem subspaceFibreRingIdeal_map {U V : (SmallEtale B S hS X.1)ᵒᵖ} (h : U 
       (definingIdealSheaf B S hS X Z).toSheafOfModules.val.map h
           (subspaceFibreRingIdeal B S hS Z g U x) := by
   refine Subtype.ext ?_
-  show _ = ((structureRingSheaf B S hS X).obj.map h).hom (subspaceFibreRingIdeal B S hS Z g U x).1
+  change _ = ((structureRingSheaf B S hS X).obj.map h).hom (subspaceFibreRingIdeal B S hS Z g U x).1
   have h1 := NatTrans.naturality_apply (subspaceFibreRingFst B S hS Z g).hom h x
   have h2 := NatTrans.naturality_apply (subspaceFibreRingSnd B S hS Z g).hom h x
   have h3 := NatTrans.naturality_apply (structureSharpRingInverseImage B S hS g).hom h
@@ -183,7 +190,7 @@ theorem subspaceFibreRingIdeal_mul (U : (SmallEtale B S hS X.1)ᵒᵖ)
           (((subspaceFibreRingSnd B S hS Z g).hom.app U).hom y) • subspaceFibreRingIdeal B S hS Z g
               U x := by
   refine Subtype.ext ?_
-  show ((subspaceFibreRingFst B S hS Z g).hom.app U).hom (x * y) -
+  change ((subspaceFibreRingFst B S hS Z g).hom.app U).hom (x * y) -
       ((structureSharpRingInverseImage B S hS g).hom.app U).hom
         (((subspaceFibreRingSnd B S hS Z g).hom.app U).hom (x * y)) =
     ((subspaceFibreRingFst B S hS Z g).hom.app U).hom x *
@@ -508,7 +515,7 @@ private theorem comp_eq_zero_of_homEquiv_comp_map_eq_zero {C D : Type*} [Categor
 theorem derivation_d_eq_zero_of_isZero_sheafOfDifferentials {T : AlgebraicSpaces B S hS}
     (q : X' ⟶ T)
     (hΩ : Limits.IsZero (sheafOfDifferentials B S hS q)) (G : Modules.{u, u} B S hS X'.1 X'.2)
-    (E : G.val.Derivation' (structureSharpInverseImage B S hS q).hom)
+    (E : PresheafOfModulesOfCommRing.Derivation' G.val (structureSharpInverseImage B S hS q).hom)
     (U : (SmallEtale B S hS X'.1)ᵒᵖ) (t : (structureRingSheaf B S hS X').obj.obj U) :
     E.d t = 0 := by
   have h := (differentialsHomEquiv B S hS q G).apply_symm_apply E
@@ -542,7 +549,7 @@ theorem idealSheafMap_comp_conormalSequenceIdealDifferential_eq_zero (q : X' ⟶
     g q (𝟙 Y) (Category.comp_id _).symm
   have hE := derivation_d_eq_zero_of_isZero_sheafOfDifferentials B S hS q hΩ _ E V s.1
   refine Eq.trans ?_ (hE.trans rfl)
-  show ((smallToposMorphismTypeU B S hS g).pushforward.map
+  change ((smallToposMorphismTypeU B S hS g).pushforward.map
       ((Sheaf.moduleSheafFunctor (structureRingSheaf B S hS X)).map
         (conormalSequenceIdealDifferential B S hS Z (g ≫ q)))).hom.app V
       (((Sheaf.moduleSheafFunctor (structureRingSheaf B S hS X')).map
@@ -550,7 +557,7 @@ theorem idealSheafMap_comp_conormalSequenceIdealDifferential_eq_zero (q : X' ⟶
           (idealSheafMap B S hS Z W g f hsq))).hom.app V s) = _
   rw [moduleSheafFunctor_map_conormalSequenceIdealDifferential B S hS Z (g ≫ q),
     Functor.map_comp]
-  show ((smallToposMorphismTypeU B S hS g).pushforward.map
+  change ((smallToposMorphismTypeU B S hS g).pushforward.map
       (derivationHom B S hS (g ≫ q) _ (conormalSequenceUnitDerivation B S hS Z (g ≫ q)))).hom.app V
       (((Sheaf.moduleSheafFunctor (structureRingSheaf B S hS X')).map
         ((modulePullbackAdjunction B S hS g).homEquiv _ _ (idealSheafMap B S hS Z W g f hsq)) ≫

@@ -234,6 +234,8 @@ local instance strictHasTrivialSelfBraiding (B : X.Modules) [IsInvertibleModule 
   ⟨congrArg Iso.hom ((schemeBraiding_eq_tensorSheafBraiding X B B).trans
     (tensorSheafBraiding_self_eq_refl X.presheaf (sheafCondition X) B))⟩
 
+set_option maxHeartbeats 1000000 in
+-- large `simp only`/`change`/`rw` steps unfolding the Picard-group monoidal structure
 /-- **The comparison of two tensor inverses, written out.**  `isoOfTensorUnitIso` packages its
 three modules into the full subcategory of invertible sheaves, applies
 `Stacks.SheafOfModules.tensorInverseUniqueIso` and reads the result off the inclusion; this is the
@@ -254,7 +256,9 @@ theorem isoOfTensorUnitIso_hom (A A' B : X.Modules) [IsInvertibleModule X A]
     Stacks.SheafOfModules.picardTensorUnitIso, Stacks.SheafOfModules.picardTensorIso,
     Stacks.SheafOfModules.picardTensorComm, Stacks.SheafOfModules.picardTensorAssoc,
     Stacks.SheafOfModules.picardUnitTensorIso]
-  show (tensorLeftFunctorObjUnitIso X.presheaf (sheafCondition X) A).inv ≫
+  dsimp only [ObjectProperty.ι_map, ObjectProperty.isoMk_hom, ObjectProperty.isoMk_inv,
+    ObjectProperty.homMk_hom]
+  change (tensorLeftFunctorObjUnitIso X.presheaf (sheafCondition X) A).inv ≫
       (Stacks.SheafOfModules.TensorPower.tensorSheafMapIso X.presheaf (sheafCondition X)
         (Iso.refl A) e'.symm).hom ≫
       (Stacks.SheafOfModules.TensorPower.tensorSheafMapIso X.presheaf (sheafCondition X)

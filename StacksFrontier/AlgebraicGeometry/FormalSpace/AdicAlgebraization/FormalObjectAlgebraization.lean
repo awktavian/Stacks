@@ -71,7 +71,7 @@ theorem isReductionIdeal_restrict_quotientTruncation (L : Ideal A.R) (n : ℕ) :
   rw [Ideal.map_map] at h
   convert h using 2
   ext a
-  show _ = chartRing (quotientTruncationToTruncation hS A hA L n ≫ truncationToChart hS A hA n) a
+  change _ = chartRing (quotientTruncationToTruncation hS A hA L n ≫ truncationToChart hS A hA n) a
   rw [quotientTruncationToTruncation_comp]
 
 /-- The truncation `Spec((R/L)/𝔪ⁿ⁺¹)` is an affine scheme. -/
@@ -109,9 +109,9 @@ theorem restrictFamily_succ (k n : ℕ) :
     (reductionNeighbourhood i k).toFunctor.map (quotientTruncationSucc hS A hA _ n).op
       (restrictFamily hred A hA w hw k (n + 1)) = restrictFamily hred A hA w hw k n := by
   apply Subtype.ext
-  show W.obj.map _ (W.obj.map _ (w (n + 1))) = W.obj.map _ (w n)
-  rw [← FunctorToTypes.map_comp_apply, ← op_comp, quotientTruncationSucc_comp_toTruncation,
-    op_comp, FunctorToTypes.map_comp_apply, hw]
+  change W.obj.map _ (W.obj.map _ (w (n + 1))) = W.obj.map _ (w n)
+  rw [← Functor.map_comp_apply, ← op_comp, quotientTruncationSucc_comp_toTruncation,
+    op_comp, Functor.map_comp_apply, hw]
 
 /-- **The morphism `ξ'_k : Spec(R/Iᵏ⁺¹) ⟶ W`**, as a section of `W_k`: the section whose
 restriction to each truncation of `R/Iᵏ⁺¹` is the restriction of the formal object. -/
@@ -155,13 +155,13 @@ theorem formalObjectAlgebraization_compatible {k m : ℕ} (h : k ≤ m) :
     (y₂ := ⟨_, hy₂⟩)
     (fun n => Subtype.ext (formalObjectAlgebraization_restrict hW hred A hA w hw k n))
     (fun n => Subtype.ext (by
-      show W.obj.map _ (W.obj.map _ _) = _
-      rw [← FunctorToTypes.map_comp_apply, ← op_comp]
+      change W.obj.map _ (W.obj.map _ _) = _
+      rw [← Functor.map_comp_apply, ← op_comp]
       have e := quotientTruncationMap_comp_ι hS A hA hle n
-      show W.obj.map (quotientTruncationι hS A hA _ n ≫ _).op _ = _
-      rw [← e, op_comp, FunctorToTypes.map_comp_apply,
+      change W.obj.map (quotientTruncationι hS A hA _ n ≫ _).op _ = _
+      rw [← e, op_comp, Functor.map_comp_apply,
         formalObjectAlgebraization_restrict hW hred A hA w hw m n,
-        ← FunctorToTypes.map_comp_apply, ← op_comp, quotientTruncationMap_comp_toTruncation]))
+        ← Functor.map_comp_apply, ← op_comp, quotientTruncationMap_comp_toTruncation]))
   exact (congrArg Subtype.val h1).symm
 
 /-- The kernel of the ring map of `Spec((R/L)/𝔪ⁿ⁺¹) ⟶ Spec R` is `L + 𝔪ⁿ⁺¹`. -/

@@ -53,8 +53,9 @@ completion functor on `D(A)`.  See "What remains" below.
 subscheme read as a ringed space, which is the shape
 `Stacks.Cohomology.DerivedSectionsOverBase.derivedSectionsOver` takes.  Nothing is restated at
 the `AlgebraicGeometry.Scheme.Modules` spelling: sheaves of modules on `U` appear throughout as
-`SheafOfModules (structureSheafRing (puncturedSpectrumRingedSpace A))`, which is the presentation both the
-coherence predicate `SheafOfModules.IsCoherent` and the derived sections functor are stated at.
+`SheafOfModules (structureSheafRing (puncturedSpectrumRingedSpace A))`, which is the presentation
+both the coherence predicate `SheafOfModules.IsCoherent` and the derived sections functor are stated
+at.
 
 *"For all `i`".*  The degree `i` ranges over `ℤ`, and the conclusion is universally quantified
 over it; no degree is excluded and no boundedness hypothesis is imposed.
@@ -223,9 +224,9 @@ theorem epi_milnorDifference_of_isMittagLefflerCategorical {A : Type u} [Ring A]
   have hd : U.map d ≫ e.hom = e.hom ≫ d' := by
     apply Pi.hom_ext
     intro n
-    show (U.map d ≫ piComparison U X) ≫ Pi.π _ n = (piComparison U X ≫ d') ≫ Pi.π _ n
+    change (U.map d ≫ piComparison U X) ≫ Pi.π _ n = (piComparison U X ≫ d') ≫ Pi.π _ n
     rw [Category.assoc, piComparison_comp_π, ← U.map_comp]
-    simp only [d, d', Pi.lift_π, U.map_sub, U.map_comp, Category.assoc,
+    simp only [d, d', Pi.lift_comp_π, U.map_sub, U.map_comp, Category.assoc,
       Preadditive.comp_sub, piComparison_comp_π_assoc, piComparison_comp_π]
   have hcomp : Epi (U.map d ≫ e.hom) := by rw [hd]; infer_instance
   have hcancel : Epi ((U.map d ≫ e.hom) ≫ e.inv) := inferInstance
@@ -287,7 +288,8 @@ noncomputable local instance derivedCategoryModuleCatHasProductsNat :
 
 noncomputable local instance derivedCategorySheafOfModulesHasProductsNat :
     HasProductsOfShape ℕ
-      (DerivedCategory (SheafOfModules.{u} (structureSheafRing (puncturedSpectrumRingedSpace A)))) :=
+      (DerivedCategory
+        (SheafOfModules.{u} (structureSheafRing (puncturedSpectrumRingedSpace A)))) :=
   Stacks.KInjectiveProducts.hasProductsOfShape_derivedCategory_sheafOfModules
     (structureSheafRing (puncturedSpectrumRingedSpace A))
 
@@ -331,12 +333,12 @@ theorem isIso_toLimit_homology_puncturedSpectrumSections
     (hπ_epi : ∀ n : ℕᵒᵖ, Epi (π n))
     (hπ_nat : ∀ {m n : ℕᵒᵖ} (h : m ⟶ n), π m ≫ S.map h = π n)
     (hπ_smul : ∀ (n : ℕ) (a : A), a ∈ I ^ n →
-      (baseSmul (puncturedSpectrumRingedSpace A) (puncturedSpectrumScalars A) a).app F ≫
+      (baseSmul (puncturedSpectrumRingedSpace A) (puncturedSpectrumScalars A) a).asHom.app F ≫
         π (op n) = 0)
     (hπ_univ : ∀ (n : ℕ)
       (G : SheafOfModules.{u} (structureSheafRing (puncturedSpectrumRingedSpace A))) (f : F ⟶ G),
       (∀ a ∈ I ^ n,
-        (baseSmul (puncturedSpectrumRingedSpace A) (puncturedSpectrumScalars A) a).app F ≫
+        (baseSmul (puncturedSpectrumRingedSpace A) (puncturedSpectrumScalars A) a).asHom.app F ≫
           f = 0) →
       ∃ g : S.obj (op n) ⟶ G, π (op n) ≫ g = f)
     (L : DerivedCategory (SheafOfModules.{u} (structureSheafRing (puncturedSpectrumRingedSpace A))))
@@ -399,12 +401,12 @@ theorem nonempty_homologyIso_limit_puncturedSpectrumSections
     (hπ_epi : ∀ n : ℕᵒᵖ, Epi (π n))
     (hπ_nat : ∀ {m n : ℕᵒᵖ} (h : m ⟶ n), π m ≫ S.map h = π n)
     (hπ_smul : ∀ (n : ℕ) (a : A), a ∈ I ^ n →
-      (baseSmul (puncturedSpectrumRingedSpace A) (puncturedSpectrumScalars A) a).app F ≫
+      (baseSmul (puncturedSpectrumRingedSpace A) (puncturedSpectrumScalars A) a).asHom.app F ≫
         π (op n) = 0)
     (hπ_univ : ∀ (n : ℕ)
       (G : SheafOfModules.{u} (structureSheafRing (puncturedSpectrumRingedSpace A))) (f : F ⟶ G),
       (∀ a ∈ I ^ n,
-        (baseSmul (puncturedSpectrumRingedSpace A) (puncturedSpectrumScalars A) a).app F ≫
+        (baseSmul (puncturedSpectrumRingedSpace A) (puncturedSpectrumScalars A) a).asHom.app F ≫
           f = 0) →
       ∃ g : S.obj (op n) ⟶ G, π (op n) ≫ g = f)
     (L : DerivedCategory (SheafOfModules.{u} (structureSheafRing (puncturedSpectrumRingedSpace A))))

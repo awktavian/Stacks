@@ -127,8 +127,9 @@ private theorem subset_preimage_iff_closure_singleton_of_isGood
     (W : irreducibleComponents (chartScheme V)) {T : Set (points D.site D.base D.base_mem X)}
     (hT : T ∈ irreducibleComponents (points D.site D.base D.base_mem X)) :
     (W.1 : Set (chartScheme V)) ⊆ chartSchemeToPoints D.site D.base D.base_mem X V ⁻¹' T ↔
-      closure ({chartSchemeToPoints D.site D.base D.base_mem X V
-        (genericPoints.ofComponent W).1} : Set (points D.site D.base D.base_mem X)) = T :=
+      closure
+        ({chartSchemeToPoints D.site D.base D.base_mem X V (genericPoints.ofComponent W).1} :
+          Set (points D.site D.base D.base_mem X)) = T :=
   subset_preimage_iff_closure_singleton_chartSchemeToPoints_eq D.site D.base D.base_mem hX.1
     (D.isDecentSpace_of_isGood sX hX) V W hT
 
@@ -159,8 +160,9 @@ chart: the closure of the image of its generic point. -/
 def ambientComponentOfChartComponent (V : SmallEtale D.site D.base D.base_mem X)
     (W : irreducibleComponents (chartScheme V)) :
     IrreducibleCloseds (points D.site D.base D.base_mem X) where
-  carrier := closure ({chartSchemeToPoints D.site D.base D.base_mem X V
-    (genericPoints.ofComponent W).1} : Set (points D.site D.base D.base_mem X))
+  carrier := closure
+    ({chartSchemeToPoints D.site D.base D.base_mem X V (genericPoints.ofComponent W).1} :
+      Set (points D.site D.base D.base_mem X))
   isIrreducible' := isIrreducible_singleton.closure
   isClosed' := isClosed_closure
 
@@ -194,8 +196,9 @@ theorem subspacePointSet_integralComponentOfChartComponent
     (W : irreducibleComponents (chartScheme V)) :
     subspacePointSet D.site D.base D.base_mem X
         (integralComponentOfChartComponent D sX hX V W).subspace =
-      closure ({chartSchemeToPoints D.site D.base D.base_mem X V
-        (genericPoints.ofComponent W).1} : Set (points D.site D.base D.base_mem X)) :=
+      closure
+        ({chartSchemeToPoints D.site D.base D.base_mem X V (genericPoints.ofComponent W).1} :
+          Set (points D.site D.base D.base_mem X)) :=
   subspacePointSet_integralClosedSubspaceOfPoints D.site D.base D.base_mem hX.1
     (D.isDecentSpace_of_isGood sX hX) (ambientComponentOfChartComponent D V W)
 
@@ -335,7 +338,7 @@ theorem cycleAssociatedToClosedSubscheme_eq_finsum_componentsOfDeltaDimension
     refine hvW ?_
     have hx : v ∈ (Scheme.IdealSheafData.vanishingIdeal
         ⟨W.1, isClosed_of_mem_irreducibleComponents W.1 W.2⟩ ⊔ Dz).support := by
-      show v ∈ (_ : Set (chartScheme V))
+      change v ∈ (_ : Set (chartScheme V))
       rw [← Scheme.IdealSheafData.range_subschemeι]
       exact ⟨ξ.1, hξ⟩
     rw [Scheme.IdealSheafData.support_sup] at hx
@@ -382,7 +385,7 @@ theorem cycleAssociatedToClosedSubscheme_eq_finsum_componentsOfDeltaDimension
       (Subtype.val_injective.injOn)
       (finite_irreducibleComponents_mem_of_isLocallyNoetherian v)) ?_
     intro W hW
-    simp only [Set.mem_preimage, Set.mem_setOf_eq]
+    simp only [Set.mem_preimage, Set.mem_ofPred_eq]
     by_contra hvW
     exact Function.mem_support.1 hW (mul_eq_zero_of_right _ (hvanish W.1 hvW))
   refine finsum_congr fun Xi => ?_

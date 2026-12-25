@@ -90,7 +90,7 @@ theorem exists_forall_factorsThrough_iff_of_presheaf
   have hpb := hW.rep.isPullback (𝟙 (yoneda.obj T))
   have _ : IsIso (hW.rep.fst (𝟙 (yoneda.obj T))) := hpb.isIso_fst_of_isIso
   have he : hW.rep.fst (𝟙 (yoneda.obj T)) ≫ W.ι = yoneda.map (hW.rep.snd (𝟙 (yoneda.obj T))) := by
-    simpa using hpb.w
+    exact hpb.w.trans (Category.comp_id _)
   refine ⟨hW.rep.pullback (𝟙 (yoneda.obj T)), hW.rep.snd (𝟙 (yoneda.obj T)),
     hW.property_snd (𝟙 (yoneda.obj T)), fun T' h => ⟨?_, ?_⟩⟩
   · rintro ⟨t, rfl⟩
@@ -399,7 +399,7 @@ theorem exists_equalizerLocus_quotSitePresheaf (Q : MorphismProperty (BigFppfOve
   obtain ⟨V, s, hs, hloc⟩ := D.exists_quotientPullback_eq_iff_of_presheaf Q xM yM (hQ a)
   refine ⟨V, s, hQmono s hs, hs, fun c t => ?_⟩
   rw [← hloc c t]
-  show QuotFamilyOver.baseChange t ⟨xb, xK, xM⟩ = QuotFamilyOver.baseChange t ⟨xb, yK, yM⟩ ↔ _
+  change QuotFamilyOver.baseChange t ⟨xb, xK, xM⟩ = QuotFamilyOver.baseChange t ⟨xb, yK, yM⟩ ↔ _
   exact ⟨fun h => by injection h, fun h => QuotFamilyOver.ext rfl (heq_of_eq h)⟩
 
 /-- **The diagonal of `Quot_{F/X/B} ⟶ B` through equalizer loci**, for a property `Q` as in

@@ -118,7 +118,7 @@ def desc {A : ℕ → X.Modules} {W : X.Modules} (g : ∀ p, A p ⟶ W) : natCop
 @[reassoc (attr := simp)]
 theorem ι_desc {A : ℕ → X.Modules} {W : X.Modules} (g : ∀ p, A p ⟶ W) (p : ℕ) :
     ι A p ≫ desc g = g p :=
-  Sigma.ι_desc _ _
+  Sigma.ι_comp_desc _ _
 
 /-- The direct sum of a sequence of morphisms. -/
 def map {A B : ℕ → X.Modules} (u : ∀ p, A p ⟶ B p) : natCoproduct A ⟶ natCoproduct B :=
@@ -288,7 +288,7 @@ theorem of_eq_natCoproduct_cokernel_of_filtration (A : ℕ → X.Modules) (u : �
       GrothendieckGroup.of ((lowerDimensionClass C f (k - 1) k).isoModSerre.Q.obj G) := by
   have hLFS : LocallyFinite fun p : ULift.{u} ℕ ↦ SheafOfModules.supp (A (p.down + 1)) :=
     hLF.comp_injOn (g := fun p : ULift.{u} ℕ ↦ (⟨p.down + 1⟩ : ULift.{u} ℕ))
-      (fun a _ b _ hab ↦ ULift.ext _ _ (by
+      (fun a _ b _ hab ↦ ULift.ext (by
         have : a.down + 1 = b.down + 1 := congrArg ULift.down hab
         omega))
   have hepi : ∀ p, Epi (cokernel.π (u p)) := fun p ↦

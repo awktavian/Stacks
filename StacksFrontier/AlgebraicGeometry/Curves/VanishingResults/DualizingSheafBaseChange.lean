@@ -131,7 +131,7 @@ theorem twistedUnit_comp_baseChangeTrace (F : S.X.Modules) [F.IsQuasicoherent]
     (b : Γ(Spec (.of K), ⊤)) :
     Stacks.Tag0CKW.twistedUnit (S.baseChange K).f (S.baseChangeProj K) F b ≫
         S.baseChangeTrace K F f =
-      (Scheme.smulEnd S.X ((S.f.appLE ⊤ ⊤ (le_preimage_top _ ⊤)).hom (f b))).app F :=
+      (Scheme.smulEnd S.X ((S.f.appLE ⊤ ⊤ (le_preimage_top _ ⊤)).hom (f b))).asHom.app F :=
   Stacks.FlatTrace.twistedUnit_comp_traceOf _ F _ f b
 
 /-! ### Cohomology along the extension of the ground field -/
@@ -183,7 +183,7 @@ theorem pullbackCohomology_smul (F : S.X.Modules) [F.IsQuasicoherent] (n : ℕ) 
       (Stacks.Tag0CKW.cohomologyPullback (S.isPullback_baseChange K) F n).hom
         ((S.structureRingHom).hom c • x') := rfl
   rw [h1, LinearMap.map_smul]
-  show ((S.baseChangeProj K).appTop.hom ((S.structureRingHom).hom c)) •
+  change ((S.baseChangeProj K).appTop.hom ((S.structureRingHom).hom c)) •
       ((Stacks.Tag0CKW.cohomologyPullback (S.isPullback_baseChange K) F n).hom x' :
         ((moduleGlobalSections (S.baseChange K).X).rightDerived n).obj
           ((Scheme.Modules.pullback (S.baseChangeProj K)).obj F)) =
@@ -247,7 +247,7 @@ def baseFunctional (l : K →ₗ[S.k] S.k) :
 theorem baseFunctional_apply_inv (l : K →ₗ[S.k] S.k) (a : K) :
     S.baseFunctional K l ((Scheme.ΓSpecIso (.of K)).inv.hom a) =
       (Scheme.ΓSpecIso (.of S.k)).inv.hom (l a) := by
-  show (Scheme.ΓSpecIso (.of S.k)).inv.hom (l ((Scheme.ΓSpecIso (.of K)).hom.hom
+  change (Scheme.ΓSpecIso (.of S.k)).inv.hom (l ((Scheme.ΓSpecIso (.of K)).hom.hom
     ((Scheme.ΓSpecIso (.of K)).inv.hom a))) = _
   rw [Iso.inv_hom_id_apply]
 
@@ -318,7 +318,7 @@ theorem traceCohomology_cohomologyBaseChange_tmul (F : S.X.Modules) [F.IsQuasico
   rw [h3, twistedUnit_comp_baseChangeTrace]
   refine (Scheme.rightDerived_sectionsFunctor_map_smulEnd_apply S.X _ n F x).trans ?_
   let x' : ((moduleGlobalSections S.X).rightDerived n).obj F := x
-  show _ = ((S.structureRingHom).hom (l a)) • x'
+  change _ = ((S.structureRingHom).hom (l a)) • x'
   congr 1
   rw [baseFunctional_apply_inv]
   rfl
@@ -329,7 +329,6 @@ theorem traceCohomology_cohomologyBaseChange (F : S.X.Modules) [F.IsQuasicoheren
     S.traceCohomology K F n l (S.cohomologyBaseChange K F n z) =
       TensorProduct.lid S.k _ (LinearMap.rTensor _ l z) := by
   induction z with
-  | zero => simp only [map_zero]
   | tmul a x =>
     rw [traceCohomology_cohomologyBaseChange_tmul, LinearMap.rTensor_tmul,
       TensorProduct.lid_tmul]
@@ -453,7 +452,7 @@ theorem cohomologyOverFieldMap_pullback_pullbackCohomology {F G : S.X.Modules}
   refine (cohomologyOverFieldMap_apply (S.baseChange K).k (S.baseChange K).f _ n _).trans ?_
   refine Eq.trans ?_ (congrArg (S.pullbackCohomology K G n)
     (cohomologyOverFieldMap_apply S.k S.f u n x).symm)
-  show (((moduleGlobalSections (S.baseChange K).X).rightDerived n).map
+  change (((moduleGlobalSections (S.baseChange K).X).rightDerived n).map
       ((Scheme.Modules.pullback (S.baseChangeProj K)).map u)).hom
       ((Stacks.Cohomology.AffineComparison.cohomologyIsoPushforward
           (S.baseChangeProj K) _ n).inv.hom
@@ -480,7 +479,7 @@ theorem cohomologyOverFieldMap_smulEnd (M : (S.baseChange K).X.Modules) (n : ℕ
     (y : cohomologyOverField K (S.baseChange K).f M n) :
     cohomologyOverFieldMap K (S.baseChange K).f
         ((Scheme.smulEnd (S.baseChange K).X
-          (((S.baseChange K).structureRingHom).hom a)).app M) n y =
+          (((S.baseChange K).structureRingHom).hom a)).asHom.app M) n y =
       a • y :=
   (cohomologyOverFieldMap_apply (S.baseChange K).k (S.baseChange K).f _ n y).trans
     (Scheme.rightDerived_sectionsFunctor_map_smulEnd_apply _ _ n M y)
@@ -555,7 +554,6 @@ theorem traceForm_traceCohomology (l : K →ₗ[S.k] S.k)
   obtain ⟨z, rfl⟩ := (S.cohomologyBaseChange_bijective_one K hone).2 w
   rw [traceCohomology_cohomologyBaseChange, baseChangeTraceForm_cohomologyBaseChange]
   induction z with
-  | zero => simp only [map_zero]
   | tmul a x =>
     rw [LinearMap.rTensor_tmul, TensorProduct.lid_tmul, LinearMap.baseChange_tmul,
       TensorProduct.AlgebraTensorModule.rid_tmul, map_smul, map_smul, smul_eq_mul, smul_eq_mul,

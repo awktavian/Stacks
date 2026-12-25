@@ -144,7 +144,8 @@ an instance too. -/
 instance isClosedUnderCokernels_quasicoherentSheaves_algebraicSpace
     (Z : AlgebraicSpaces B S hS) :
     (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Z.1 Z.2).O))).IsClosedUnderCokernels :=
+      ((Stacks.SheafOfModules.Tensor.ringSheaf
+        (smallEtaleRingedSite B S hS Z.1 Z.2).O))).IsClosedUnderCokernels :=
   isClosedUnderCokernels_quasicoherentSheaves B S hS Z.1 Z.2
 
 /-- **Stacks 077V, part (1), abelian structure, unconditionally on an algebraic space.**  The
@@ -176,6 +177,12 @@ instance preservesFiniteColimits_quasicoherentSheavesι (Z : AlgebraicSpaces B S
   have : ∀ ⦃A C : QuasicoherentSheaves.{u, u} B S hS Z.1 Z.2⦄ (a : A ⟶ C),
       PreservesColimit (parallelPair a 0) (quasicoherentSheavesι B S hS Z) :=
     fun {_ _} a ↦ ObjectProperty.preservesCokernels_ι _ a
+  have : HasFiniteColimits (QuasicoherentSheaves.{u, u} B S hS Z.1 Z.2) :=
+    Abelian.hasFiniteColimits
+  have : HasFiniteCoproducts (QuasicoherentSheaves.{u, u} B S hS Z.1 Z.2) :=
+    hasFiniteCoproducts_of_hasFiniteColimits _
+  have : HasCoequalizers (QuasicoherentSheaves.{u, u} B S hS Z.1 Z.2) :=
+    hasColimitsOfShape_of_hasFiniteColimits _ _
   Functor.preservesFiniteColimits_of_preservesCokernels _
 
 /-! ### Exactness of the inverse image -/

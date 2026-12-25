@@ -98,9 +98,9 @@ theorem exists_familyOfPoints_eq_of_isAlgClosed {S : Scheme.{u}} (X : Over S)
     set w' := pointOfClosedPoint q z hz
     have hw'q : w' ≫ q = 𝟙 _ := pointOfClosedPoint_comp _ _ _
     let x₀ : Over.mk g ⟶ X := Over.homMk (w' ≫ pullback.fst X.hom g) (by
-      show (w' ≫ pullback.fst X.hom g) ≫ X.hom = g
+      change (w' ≫ pullback.fst X.hom g) ≫ X.hom = g
       rw [Category.assoc, pullback.condition, ← Category.assoc]
-      show (w' ≫ q) ≫ g = g
+      change (w' ≫ q) ≫ g = g
       rw [hw'q, Category.id_comp])
     have hgraph_eq : pointGraph X (Over.mk g) x₀ = w' := by
       refine pullback.hom_ext (pullback.lift_fst _ _ _) ?_
@@ -257,7 +257,7 @@ theorem exists_comp_abelPowerHom_eq_of_isAlgClosed {Ω : Type u} [Field Ω] [IsA
   refine ⟨Pi.lift x, (representedClass_injective f hdim σ hσ e (Over.mk g)) ?_⟩
   rw [representedClass_comp, abelPowerHom, representedClass_classifyingHom,
     AddEquiv.apply_symm_apply, schemePullbackClass_bcMap_abelPowerClass f σ hσ n]
-  simp only [Pi.lift_π]
+  simp only [Pi.lift_comp_π]
   rw [hx, show Stacks.Hilbert.abelClass Z = c + E from hclass]
   exact add_sub_cancel_right c E
 

@@ -107,6 +107,16 @@ variable {C₁ : Type u₁} [Category.{v₁} C₁] {J₁ : GrothendieckTopology 
   [PreservesColimitsOfSize.{w, w} Φ]
   (u : Φ.obj (SheafOfModules.unit R₁) ≅ SheafOfModules.unit R₂)
 
+/-- Instance search for coproducts of presheaves of modules times out; supply it directly. -/
+private instance hasColimitsOfShape_discrete_globalGenerationComparison₁ (J : Type w) :
+    HasColimitsOfShape (Discrete J) (PresheafOfModules.{w} R₁.obj) :=
+  PresheafOfModules.hasColimitsOfShape _ _
+
+/-- Instance search for coproducts of presheaves of modules times out; supply it directly. -/
+private instance hasColimitsOfShape_discrete_globalGenerationComparison₂ (J : Type w) :
+    HasColimitsOfShape (Discrete J) (PresheafOfModules.{w} R₂.obj) :=
+  PresheafOfModules.hasColimitsOfShape _ _
+
 /-- **A generating family of global sections transported forward.**  The generating map is the
 free comparison `Stacks.Sheaves.QcohTypeComparison.mapFreeIso` followed by the image of the
 original generating map, an epimorphism because `Φ` preserves epimorphisms.  The index type is
@@ -117,7 +127,8 @@ def generatingSectionsMap [Φ.PreservesEpimorphisms] {F : SheafOfModules.{w} R�
   s := (Φ.obj F).freeHomEquiv ((mapFreeIso Φ u σ.I).inv ≫ Φ.map σ.π)
   epi := by
     simp only [Equiv.symm_apply_apply]
-    infer_instance
+    have hσ : Epi σ.π := σ.epi
+    exact epi_comp' (IsIso.epi_of_iso _) (Φ.map_epi σ.π)
 
 variable (P : ObjectProperty (SheafOfModules.{w} R₁))
 
@@ -141,7 +152,7 @@ def generatingSectionsOfMap (hff : (P.ι ⋙ Φ).FullyFaithful)
     have h : Epi ((P.ι ⋙ Φ).map (hff.preimage (X := ⟨_, hfree σ.I⟩) (Y := ⟨F, hF⟩)
         ((mapFreeIso Φ u σ.I).hom ≫ σ.π))) := by
       rw [hff.map_preimage]
-      exact epi_comp _ _
+      exact epi_comp' (IsIso.epi_of_iso _) hσ
     have := (P.ι ⋙ Φ).epi_of_epi_map h
     infer_instance
 
@@ -189,7 +200,9 @@ variable [Φ.PreservesZeroMorphisms] [P.ι.PreservesZeroMorphisms]
 /-- `Φ` preserves colimits indexed by small categories in the lowest universe. -/
 local instance : PreservesColimitsOfSize.{0, 0} Φ := preservesColimitsOfSize_shrink _
 
-omit [Φ.PreservesEpimorphisms] [P.ι.PreservesEpimorphisms] in
+omit [HasWeakSheafify J₁ AddCommGrpCat.{w}] [J₁.WEqualsLocallyBijective AddCommGrpCat.{w}]
+  [HasWeakSheafify J₂ AddCommGrpCat.{w}] [J₂.WEqualsLocallyBijective AddCommGrpCat.{w}]
+  [PreservesColimitsOfSize.{w, w} Φ] [Φ.PreservesEpimorphisms] [P.ι.PreservesEpimorphisms] in
 include hff in
 /-- **A cokernel presentation of `Φ.obj F` by images of objects of `P` pulls back.**  Given
 objects `X`, `Y`, `F` with the property `P` and a cokernel cofork of `b : P₀ ⟶ Φ.obj F` with
@@ -204,6 +217,7 @@ theorem exists_isColimit_cokernelCofork_of_isColimit_map
       Nonempty (IsColimit (CokernelCofork.ofπ b' hab')) := by
   have := hff.full
   have := hff.faithful
+  have hrefl : ReflectsColimitsOfSize.{0, 0} (P.ι ⋙ Φ) := fullyFaithful_reflectsColimits _
   have hab' : (hff.preimage (X := ⟨_, hY⟩) (Y := ⟨_, hX⟩) (eQ.hom ≫ a ≫ eP.inv)) ≫
       (hff.preimage (X := ⟨_, hX⟩) (Y := ⟨F, hF⟩) (eP.hom ≫ b)) = 0 :=
     hff.map_injective (by simp [hab, hff.map_preimage, -Functor.comp_map])
@@ -218,8 +232,11 @@ theorem exists_isColimit_cokernelCofork_of_isColimit_map
       (by simp [-Functor.comp_map])
       (by simp [hff.map_preimage, -Functor.comp_map])
   exact ⟨_, _, _, ⟨isColimitCoforkMapOfIsColimit' P.ι hab'
-    (isColimitOfReflects (P.ι ⋙ Φ) ((isColimitMapCoconeCoforkEquiv' (P.ι ⋙ Φ) hab').symm l))⟩⟩
+    (@isColimitOfReflects _ _ _ _ _ _ _ (P.ι ⋙ Φ) _
+      ((isColimitMapCoconeCoforkEquiv' (P.ι ⋙ Φ) hab').symm l)
+      hrefl.reflectsColimitsOfShape.reflectsColimit)⟩⟩
 
+omit [Φ.PreservesEpimorphisms] [P.ι.PreservesEpimorphisms] in
 include hff hfree u in
 /-- **Descent, Lemma 05VG for Modules on Sites, Definition 03DE (6), at a comparison functor
 fully faithful on `P` alone.**  A module with the property `P` has a global presentation if and
@@ -248,6 +265,8 @@ theorem isPresentedByGlobalSections_iff {F : SheafOfModules.{w} R₁} (hF : P F)
     exact ⟨I, K, _, _, _, _, ⟨SheafOfModules.isColimitFreeCofan I⟩,
       ⟨SheafOfModules.isColimitFreeCofan K⟩, a', b', hab', hc'⟩
 
+omit [HasWeakSheafify J₂ AddCommGrpCat.{w}] [J₂.WEqualsLocallyBijective AddCommGrpCat.{w}]
+  [Φ.PreservesEpimorphisms] [P.ι.PreservesEpimorphisms] in
 include hff hfree u in
 /-- **Descent, Lemma 05VG for Modules on Sites, Definition 03DE (7), at a comparison functor
 fully faithful on `P` alone.**  A module with the property `P` has a finite global presentation

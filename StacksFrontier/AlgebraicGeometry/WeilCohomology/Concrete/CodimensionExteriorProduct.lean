@@ -81,7 +81,7 @@ the structure morphism of `(X ×_k Y)_n`, it is the structure morphism of `X_d �
 theorem partProdIncl_comp_partBase (n : ℕ) (d : Fin (n + 1)) :
     partProdIncl k sX sY n d ≫ partBase (prodBase sX sY) n =
       prodBase (partBase sX d) (partBase sY (n - d)) := by
-  show partProdIncl k sX sY n d ≫ (dimPart (prodBase sX sY) n).ι ≫ prodBase sX sY = _
+  change partProdIncl k sX sY n d ≫ (dimPart (prodBase sX sY) n).ι ≫ prodBase sX sY = _
   rw [partProdIncl_ι_assoc, partProdMap_comp_prodBase]
 
 /-- For `X` and `Y` proper over `k`, the morphism `partProdIncl` is proper. -/
@@ -111,7 +111,7 @@ theorem isClopenDecomposition_partProdIncl (n : ℕ) :
       Scheme.Hom.comp_apply, Scheme.Hom.comp_apply] at h1
     have := (isClopenDecomposition_dimPart sX).eq_of_mem (h1 ▸ opens_ι_apply_mem _ _)
       (opens_ι_apply_mem (dimPart sX d'.down) _)
-    exact hdd' (ULift.ext _ _ (Fin.ext this))
+    exact hdd' (ULift.ext (Fin.ext this))
   iSup_eq_top := by
     refine eq_top_iff.2 fun z _ ↦ ?_
     set z' := (dimPart (prodBase sX sY) n).ι z

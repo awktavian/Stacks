@@ -95,7 +95,7 @@ theorem chartInclusionOver_comp_chartRealizedSchemeOverMap {U V : SmallEtale B S
     E.chartInclusionOver V hV ≫ E.chartRealizedSchemeOverMap hS g hU hV =
       (SmallEtale.toOver B S hS X.1).map g ≫ E.chartInclusionOver U hU :=
   BigFppfOver.map_toScheme_injective B S hS (by
-    show (BigFppfOver.toScheme B S hS).map _ = (BigFppfOver.toScheme B S hS).map _
+    change (BigFppfOver.toScheme B S hS).map _ = (BigFppfOver.toScheme B S hS).map _
     rw [Functor.map_comp, Functor.map_comp, toScheme_map_chartInclusionOver,
       toScheme_map_chartInclusionOver, toScheme_map_chartRealizedSchemeOverMap]
     exact E.chartInclusion_comp_chartRealizedSchemeMap g)
@@ -180,7 +180,8 @@ theorem isPullback_thickeningImmersion :
     (E.presentation_target_comp_chartInclusionOver P hU hR)
     (E.isPullback_presentation_chartInclusion P hU hR)
   refine sq.of_iso (Iso.refl _) (presentationQuotientIso P) (Iso.refl _) (Iso.refl _) ?_ ?_ ?_ ?_
-  · simpa using quotientMap_comp_presentationQuotientIso_hom P
+  · simp only [Iso.refl_hom, Category.id_comp]
+    exact (quotientMap_comp_presentationQuotientIso_hom P)
   · simp
   · exact (Category.comp_id _).trans (Iso.hom_inv_id_assoc _ _).symm
   · exact (Category.comp_id _).trans (Category.id_comp _).symm

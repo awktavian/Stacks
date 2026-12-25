@@ -253,7 +253,7 @@ public theorem dualSymDet_reindex (n : ℕ) (j₁ j₂ : ℤ) (h : j₁ = j₂)
           ((Stacks.ProjectionFormula.tensorRightInvertible S'
               (Scheme.Modules.exteriorPower E' ((n + 1 : ℕ) : ℤ))).map (eqToHom h₂)).op := by
   subst h
-  simp only [eqToHom_refl, CategoryTheory.Functor.map_id, op_id, Category.id_comp, Category.comp_id]
+  simp only [eqToHom_refl, CategoryTheory.Functor.map_id, op_id, Category.id_comp]
   rfl
 
 variable (D : TwistData (Stacks.SymGraded.schemeSheafGradedAlgebra E hqc))
@@ -425,8 +425,7 @@ private theorem sheafHomIsoHead_baseChange (n k : ℕ) (d : ℤ) (he : d + k = -
             (relativeProj (Stacks.SymGraded.schemeSheafGradedAlgebra E hqc)).toBase _
             inferInstance).inv))
     (twistPairingCurry_baseChange g E hqc E' hqc' hE D D' k d (-(n : ℤ) - 1) he)
-  have s₃ := inv_square (Scheme.Modules.pullback g)
-    (Iso.inv_hom_id_app (Stacks.DerivedIndexing.rightDerivedIso
+  have hi₃ := (Iso.inv_hom_id_app (Stacks.DerivedIndexing.rightDerivedIso
         (Scheme.Modules.pushforward
           (relativeProj (Stacks.SymGraded.schemeSheafGradedAlgebra E hqc)).toBase) n)
       ((((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
@@ -435,7 +434,7 @@ private theorem sheafHomIsoHead_baseChange (n k : ℕ) (d : ℤ) (he : d + k = -
             (relativeProj (Stacks.SymGraded.schemeSheafGradedAlgebra E hqc)).toBase).obj
           (Stacks.AlgebraicGeometry.ReflexiveModules.dualSheaf
             ((Stacks.SymGraded.schemeSheafGradedAlgebra E hqc).piece (k : ℤ)))))))
-    (Iso.hom_inv_id_app (Stacks.DerivedIndexing.rightDerivedIso
+  have hj₃ := (Iso.hom_inv_id_app (Stacks.DerivedIndexing.rightDerivedIso
         (Scheme.Modules.pushforward
           (relativeProj (Stacks.SymGraded.schemeSheafGradedAlgebra E' hqc')).toBase) n)
       ((((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
@@ -444,7 +443,7 @@ private theorem sheafHomIsoHead_baseChange (n k : ℕ) (d : ℤ) (he : d + k = -
             (relativeProj (Stacks.SymGraded.schemeSheafGradedAlgebra E' hqc')).toBase).obj
           (Stacks.AlgebraicGeometry.ReflexiveModules.dualSheaf
             ((Stacks.SymGraded.schemeSheafGradedAlgebra E' hqc').piece (k : ℤ)))))))
-    (higherBaseChangeNat_comp_rightDerivedIso
+  have hh₃ := (higherBaseChangeNat_comp_rightDerivedIso
       (relativeProj (Stacks.SymGraded.schemeSheafGradedAlgebra E hqc)).toBase g
       (relativeProj (Stacks.SymGraded.schemeSheafGradedAlgebra E' hqc')).toBase
       (bundleBaseChange g E hqc E' hqc' hE) (bundleBaseChange_toBase g E hqc E' hqc' hE) n
@@ -458,6 +457,7 @@ private theorem sheafHomIsoHead_baseChange (n k : ℕ) (d : ℤ) (he : d + k = -
         (@asIso _ _ _ _ (thetaSharp g E hqc E' hqc' hE D D' (-(n : ℤ) - 1))
           (isIso_thetaSharp g E hqc E' hqc' hE D D' (-(n : ℤ) - 1)))
         (symDualSquareIso g E hqc E' hqc' hE (k : ℤ))).hom)
+  have s₃ := inv_square (Scheme.Modules.pullback g) hi₃ hj₃ hh₃
   have s₄ := (projectionFormula_baseChange_iso
     (relativeProj (Stacks.SymGraded.schemeSheafGradedAlgebra E hqc)).toBase g
     (relativeProj (Stacks.SymGraded.schemeSheafGradedAlgebra E' hqc')).toBase
@@ -567,7 +567,7 @@ public theorem topRowIso_baseChange (d : ℤ) :
       (Scheme.Modules.pullback g).map (topRowIso E hqc D hn hfree d).hom ≫
         topRowTargetBaseChange g E hqc E' hqc' hE n d := by
   by_cases h : d ≤ -(n : ℤ) - 1
-  · simp only [topRowIso, dif_pos h, Iso.trans_hom, asIso_hom]
+  · simp only [topRowIso, dite_eq_left h, Iso.trans_hom, asIso_hom]
     exact topRowIso_baseChange_of_le g E hqc E' hqc' hE D D' hn hfree hfree' _ d (by omega)
       (by omega)
   · exact (isZero_topRow_of_le E' hqc' D' hn hfree' (d := d) (by omega)).2.eq_of_tgt _ _

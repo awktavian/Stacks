@@ -560,6 +560,7 @@ theorem siteIso_inv_comp_relocalize :
         τ.baseMor τ.siteStructure = D.projection τ.T ≫ τ.limitTargetIso.hom := by
   apply ObjectProperty.hom_ext
   have := τ.isIso_limitTargetMap
+  have : Mono τ.limitTargetMap := IsIso.mono_of_iso (f := τ.limitTargetMap)
   rw [← cancel_mono τ.limitTargetMap]
   have e1 : τ.siteIso.inv.hom ≫ τ.siteIso.hom.hom = 𝟙 _ :=
     congrArg (fun k => k.hom) τ.siteIso.inv_hom_id
@@ -574,7 +575,7 @@ theorem siteIso_inv_comp_relocalize :
     rw [Category.assoc, IsIso.inv_hom_id, Category.comp_id]
   have r : (D.projection τ.T ≫ τ.limitTargetIso.hom).hom ≫ τ.limitTargetMap =
       τ.toBase.hom := by
-    show ((D.projection τ.T).hom ≫ (yoneda.map τ.testIso.inv ≫ inv τ.limitTargetMap)) ≫
+    change ((D.projection τ.T).hom ≫ (yoneda.map τ.testIso.inv ≫ inv τ.limitTargetMap)) ≫
       τ.limitTargetMap = _
     exact (Category.assoc _ _ _).trans (congrArg ((D.projection τ.T).hom ≫ ·) h3)
   exact l.trans r.symm

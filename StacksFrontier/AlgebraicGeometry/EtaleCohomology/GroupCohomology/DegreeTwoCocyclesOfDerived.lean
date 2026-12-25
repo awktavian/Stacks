@@ -51,6 +51,7 @@ abbrev homAdd {X Y : ContinuousGModule.{u, max u v} G} (f : X ⟶ Y) :
     X.obj.obj.V →+ Y.obj.obj.V :=
   (f.hom.hom.hom.hom : X.obj.obj.V →ₗ[ℤ] Y.obj.obj.V).toAddMonoidHom
 
+omit [IsTopologicalGroup G] in
 /-- The underlying additive map of a morphism of discrete `G`-modules is `G`-equivariant. -/
 lemma homAdd_smul {X Y : ContinuousGModule.{u, max u v} G} (f : X ⟶ Y) (g : G)
     (x : X.obj.obj.V) :
@@ -59,6 +60,7 @@ lemma homAdd_smul {X Y : ContinuousGModule.{u, max u v} G} (f : X ⟶ Y) (g : G)
     homAdd f (g • x) = g • homAdd f x :=
   ConcreteCategory.congr_hom (f.hom.hom.comm g) x
 
+omit [IsTopologicalGroup G] in
 /-- The underlying maps of a short exact sequence of discrete `G`-modules form a short exact
 sequence of abelian groups. -/
 lemma shortExact_underlying {S : ShortComplex (ContinuousGModule.{u, max u v} G)}
@@ -101,8 +103,8 @@ theorem epi_map_g_of_isZero_continuousGroupCohomology_one
 theorem exists_invariant_lift_of_isZero_continuousGroupCohomology_one
     {S : ShortComplex (ContinuousGModule.{u, max u v} G)} (hS : S.ShortExact)
     (h : IsZero (continuousGroupCohomology.{u, v} G 1 S.X₁))
-    (y : S.X₃.obj.obj.V) (hy : ∀ g : G, (S.X₃.obj.obj.ρ g).hom y = y) :
-    ∃ x : S.X₂.obj.obj.V, (∀ g : G, (S.X₂.obj.obj.ρ g).hom x = x) ∧ homAdd S.g x = y := by
+    (y : S.X₃.obj.obj.V) (hy : ∀ g : G, (S.X₃.obj.obj.ρ g).asHom.hom y = y) :
+    ∃ x : S.X₂.obj.obj.V, (∀ g : G, (S.X₂.obj.obj.ρ g).asHom.hom x = x) ∧ homAdd S.g x = y := by
   have := epi_map_g_of_isZero_continuousGroupCohomology_one hS h
   obtain ⟨x, hx⟩ := (AddCommGrpCat.epi_iff_surjective _).1 this ⟨y, fun g ↦ hy g⟩
   exact ⟨x.1, fun g ↦ x.2 g, congrArg Subtype.val hx⟩
@@ -113,15 +115,17 @@ variable [CompactSpace G] [TotallyDisconnectedSpace G]
 `G → M`, `m ↦ (x ↦ x • m)`, and its cokernel, as a short exact sequence. -/
 abbrev coinducedSeq (N : ContinuousGModule.{u, max u v} G) :
     ShortComplex (ContinuousGModule.{u, max u v} G) :=
-  ShortComplex.mk (orbitMap N (AddMonoidHom.id _)) (cokernel.π (orbitMap N (AddMonoidHom.id _)))
-    (cokernel.condition _)
+  ShortComplex.mk (orbitMap N (AddMonoidHom.id N.obj.obj.V))
+    (cokernel.π (orbitMap N (AddMonoidHom.id N.obj.obj.V)))
+    (cokernel.condition (orbitMap N (AddMonoidHom.id N.obj.obj.V)))
 
 /-- The sequence `coinducedSeq N` is short exact. -/
 lemma shortExact_coinducedSeq (N : ContinuousGModule.{u, max u v} G) :
     (coinducedSeq N).ShortExact := by
   have := mono_orbitMap N (AddMonoidHom.id _) Function.injective_id
   exact ShortComplex.ShortExact.mk'
-    (ShortComplex.exact_of_g_is_cokernel _ (cokernelIsCokernel _)) inferInstance inferInstance
+    (ShortComplex.exact_of_g_is_cokernel _
+      (cokernelIsCokernel (orbitMap N (AddMonoidHom.id N.obj.obj.V)))) inferInstance inferInstance
 
 /-- The module of locally constant functions has no `1`-cocycles but coboundaries, for the
 action of its underlying discrete `G`-module. -/
@@ -152,12 +156,12 @@ theorem vanishesOne_of_isZero_continuousGroupCohomology_one (N : ContinuousGModu
     VanishesOne G N.obj.obj.V := by
   let S := coinducedSeq N
   have hS : S.ShortExact := shortExact_coinducedSeq N
-  obtain ⟨hi, hp, hpi, hex⟩ := shortExact_underlying hS
+  obtain ⟨hi, -, hpi, hex⟩ := shortExact_underlying hS
   let := carrierAction S.X₁
   let := carrierAction S.X₂
   let := carrierAction S.X₃
   exact vanishesOne_of_exists_invariant_lift (homAdd S.f) (homAdd S.g) (homAdd_smul S.f)
-    (homAdd_smul S.g) hi hp hpi hex (vanishesOne_locallyConstantGModule _)
+    (homAdd_smul S.g) hi hpi hex (vanishesOne_locallyConstantGModule _)
     (fun y hy ↦ exists_invariant_lift_of_isZero_continuousGroupCohomology_one hS h y hy)
 
 /-- **`H ²(G, M) = 0` gives the vanishing of locally constant `2`-cocycles**: for a profinite

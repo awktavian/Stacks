@@ -159,7 +159,7 @@ theorem isIso_colimitDesc_neighbourhoodCocone
       (Sieve.generate fun V _ ↦ IsAffine ((BigFppfOver.toScheme B S hS).obj V))
       (fun V g hV ↦ ⟨V, 𝟙 V, g, hV, Category.id_comp g⟩))).ext ?_
     rintro V g ⟨W, h, g', hg', rfl⟩
-    rw [op_comp, FunctorToTypes.map_comp_apply, FunctorToTypes.map_comp_apply, haff g' hg']
+    rw [op_comp, Functor.map_comp_apply, Functor.map_comp_apply, haff g' hg']
   have : Epi d := (Sheaf.isLocallySurjective_iff_epi d).mp hsurj
   have : ∀ T, Mono (d.hom.app T) := fun T ↦ (mono_iff_injective _).2 (hinj T)
   have : Mono d := (sheafToPresheaf JT (Type (u + 1))).mono_of_mono_map
@@ -224,9 +224,9 @@ theorem exists_isPullback_of_isReduction_of_etale {X Z Y R : FppfSheaf B S hS} {
     (by rw [NatTrans.naturality_apply, NatTrans.naturality_apply, hxy])
   refine ⟨z, ?_, hz⟩
   refine (mono_iff_injective _).1 ((NatTrans.mono_iff_mono_app i.hom).1 hmi (op T')) ?_
-  show (k ≫ i).hom.app (op T') z = _
+  change (k ≫ i).hom.app (op T') z = _
   rw [hk]
-  show f.hom.app (op T') (r.hom.app (op T') z) = _
+  change f.hom.app (op T') (r.hom.app (op T') z) = _
   rw [hz, NatTrans.naturality_apply, NatTrans.naturality_apply, hxy]
 
 /-! ### The neighbourhoods of the first stage of a chain -/
@@ -323,7 +323,7 @@ theorem neighbourhood_eq_range_of_chain (n : ℕ) :
     have := hci n (max n m) h2
     obtain ⟨h', hh'⟩ := exists_comp_eq_of_ker_le (E.map (homOfLE h2)) t hres
     refine ⟨ULift.up h', ?_⟩
-    show (ρ n).app (op V) (ULift.up h') = Y.obj.map g.op y
+    change (ρ n).app (op V) (ULift.up h') = Y.obj.map g.op y
     rw [hyg, ← hρapp, ← hh', ← hw n (max n m) h2]
     rfl
   · rintro ⟨⟨t⟩, rfl⟩

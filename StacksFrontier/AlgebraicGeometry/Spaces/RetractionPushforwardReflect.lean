@@ -88,7 +88,7 @@ theorem exists_eq_sharp_add_sum (U : SmallEtale B S hS X₀.1)
   have hmem : ∀ t, t - σ (ρ t) ∈ Ideal.span (Set.range fun v : ↥M =>
       (ι v).1 (op ((smallBaseChange B S hS r hrep).obj U))) := fun t => by
     rw [← hk]
-    show ρ (t - σ (ρ t)) = 0
+    change ρ (t - σ (ρ t)) = 0
     rw [map_sub, hρσ, sub_self]
   obtain ⟨n, t, v, hsum⟩ : ∃ (n : ℕ) (t : Fin n →
       (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X'.1 X'.2).O).obj.obj
@@ -231,7 +231,7 @@ theorem retractionPushforward_hom_smul
   intro g
   let lhs : ((retractionPushforward B S hS r hrep).obj F₂).val.obj (op U) := g (a • x)
   let rhs : ((retractionPushforward B S hS r hrep).obj F₂).val.obj (op U) := a • g x
-  show lhs = rhs
+  change lhs = rhs
   refine modules_section_ext_of_isAffine B S hS _ lhs rhs fun V j hV => ?_
   let j' := (smallBaseChange B S hS r hrep).map j
   let gV : F₁.val.obj (op ((smallBaseChange B S hS r hrep).obj V)) →+
@@ -329,7 +329,7 @@ theorem exists_iso_retractionPushforward_map_eq (hr : IsAffineHom B S hS r.hom)
     ∃ θ : F₁ ≅ F₂, (retractionPushforward B S hS r hrep).map θ.hom = φ.hom := by
   have hφ' : ∀ v : ↥M, retractionMultiplication B S hS r hrep M ι F₂ v ≫ φ.inv =
       φ.inv ≫ retractionMultiplication B S hS r hrep M ι F₁ v := fun v => by
-    rw [← cancel_epi φ.hom, ← Category.assoc, ← hφ v, Category.assoc, Iso.hom_inv_id,
+    rw [← Iso.cancel_iso_hom_left φ, ← Category.assoc, ← hφ v, Category.assoc, Iso.hom_inv_id,
       Category.comp_id, Iso.hom_inv_id_assoc]
   obtain ⟨θ₁, h₁⟩ := exists_retractionPushforward_map_eq B S hS r hs hr hF₁ hF₂ φ.hom hφ
   obtain ⟨θ₂, h₂⟩ := exists_retractionPushforward_map_eq B S hS r hs hr hF₂ hF₁ φ.inv hφ'
@@ -411,7 +411,7 @@ theorem exists_iso_of_extensionClass_retractionCopowerExtension_eq
         retractionProjection B S hS r hrep i hi F₁ G ψ₁ ≫ ψ₁.inv := by
       rw [retractionProjection, Category.assoc, Iso.hom_inv_id, Category.comp_id]
     rw [e]
-    infer_instance
+    exact epi_comp' this (IsIso.epi_of_iso _)
   rw [eqToHom_refl, Category.id_comp]
   apply (cancel_epi (reductionMap B S hS r hrep i hi F₁)).1
   rwa [← Category.assoc, ← reductionMap_naturality]

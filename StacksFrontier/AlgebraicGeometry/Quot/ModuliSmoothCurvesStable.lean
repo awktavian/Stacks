@@ -119,7 +119,7 @@ theorem isAtWorstNodalOfRelativeDimensionOne_of_isSmooth {f : F ⟶ G}
         point := IsLocalRing.closedPoint r.carrier
         maps_to := by rw [hr] }
     have hsrc : c.sourcePoint B S hS = x := by
-      show pointsToScheme B S hS U (r.class B S hS (yoneda.obj U)) = x
+      change pointsToScheme B S hS U (r.class B S hS (yoneda.obj U)) = x
       rw [hr, hp]
       exact pointsToScheme_pointsEquivScheme_symm B S hS U x
     have hc := (hasFiberDimensionAt_ofSchemeHom_iff _ _ _).1 (hd _ c)
@@ -181,6 +181,18 @@ theorem irreducibleSpace_of_smooth_of_isIso_appTop (k : Type u) [Field k] {X : S
     ((isIso_globalSections_tfae_geometricallyConnected_irreducible_integral k f
       (isGeometricallyNormal_of_smooth f)).out 1 3).1 hf
   exact GeometricallyIrreducible.irreducibleSpace_of_subsingleton f
+
+/- Instance search for pullbacks of presheaves on `BigFppfOver B S hS` times out under Lean
+v4.35.0; supply the functor-category instance. -/
+local instance (priority := high) hasPullbacks_presheaf_moduliSmoothCurvesStable
+    {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
+  functorCategoryHasLimitsOfShape
+
+local instance (priority := high) hasPullback_presheaf_moduliSmoothCurvesStable
+    {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
+    {Y Z W : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : Y ⟶ W) (g : Z ⟶ W) : HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit (cospan f g)
 
 variable (B : BigFppfSite.{u}) (hZ : B.Contains integerBase)
 

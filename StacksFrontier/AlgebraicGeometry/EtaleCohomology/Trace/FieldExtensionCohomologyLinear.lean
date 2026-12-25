@@ -107,7 +107,8 @@ public def LAdicSheaf.CoefficientSheaf.rationalLinearEquivOfCommute
     left_inv := c.left_inv
     right_inv := c.right_inv }
 
-omit [Algebra ℚ_[ℓ] E] in
+omit [Algebra ℚ_[ℓ] E] [Fintype k] [Fintype k'] [LocallyOfFiniteType f] [QuasiCompact f]
+  [IsSeparated f] [LocallyOfFiniteType f'] [QuasiCompact f'] [IsSeparated f'] in
 /-- The `E`-linear isomorphism `rationalLinearEquivOfCommute c hc` acts as `c`. -/
 @[simp]
 public theorem LAdicSheaf.CoefficientSheaf.rationalLinearEquivOfCommute_apply
@@ -153,6 +154,7 @@ private theorem iso_inv_conj_apply {R : Type*} [Ring R] {M N : ModuleCat.{u + 1}
     e.inv.hom (b w) = a (e.inv.hom w) :=
   (congrArg e.inv.hom (iso_conj_apply e a b h w)).symm.trans (Iso.hom_inv_id_apply e _)
 
+omit [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f] [Fintype k'] in
 /-- The rational field extension isomorphism commutes with the actions of `O`. -/
 public theorem
     LAdicSheaf.CoefficientSheaf.rationalFieldExtensionCohomologyIso_inv_rationalIntegralRingHom
@@ -168,7 +170,7 @@ public theorem
         ((LAdicSheaf.rationalFieldExtensionCohomologyIso B X ℓ f j k' kbar
           F.toLAdicSheaf i).inv.hom v) := by
   have h := congrArg (ModuleCat.extendScalars.{0, 0, u + 1} (algebraMap ℤ_[ℓ] ℚ_[ℓ])).map
-    (LAdicSheaf.fieldExtensionCohomologyIso_hom_naturality B X ℓ f j k' kbar i (F.act o))
+    (LAdicSheaf.fieldExtensionCohomologyIso_hom_naturality B X ℓ f j k' kbar i (F.act o).asHom)
   rw [Functor.map_comp, Functor.map_comp] at h
   exact iso_inv_conj_apply _ _ _ h v
 
@@ -193,7 +195,7 @@ public def LAdicSheaf.CoefficientSheaf.rationalFieldExtensionCohomologyLinearEqu
     (LAdicSheaf.CoefficientSheaf.rationalFieldExtensionCohomologyIso_inv_rationalIntegralRingHom
       B X ℓ f j k' kbar F i)
 
-omit [Algebra ℚ_[ℓ] E] in
+omit [Algebra ℚ_[ℓ] E] [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f] in
 /-- **The `E`-linear field extension isomorphism carries the Frobenius of `X'` over `k'` to
 `(π_X^*) ^ (m + 1)`**, `#k' = q ^ (m + 1)`. -/
 public theorem LAdicSheaf.CoefficientSheaf.rationalFieldExtensionCohomologyLinearEquiv_frobenius
@@ -221,9 +223,10 @@ public theorem LAdicSheaf.CoefficientSheaf.rationalFieldExtensionCohomologyLinea
   rw [Functor.map_comp, Functor.map_comp] at h
   have hpow : (ModuleCat.extendScalars.{0, 0, u + 1} (algebraMap ℤ_[ℓ] ℚ_[ℓ])).map
       ((End.of (LAdicSheaf.geometricCompactlySupportedFrobenius B X ℓ f j kbar p q hcard
-        F.toLAdicSheaf i)) ^ (m + 1)) = (End.of πX) ^ (m + 1) :=
-    ((ModuleCat.extendScalars.{0, 0, u + 1} (algebraMap ℤ_[ℓ] ℚ_[ℓ])).mapEnd _).map_pow _ _
-  have hp : ((End.of πX) ^ (m + 1)).hom = πX.hom ^ (m + 1) := by
+        F.toLAdicSheaf i)) ^ (m + 1)).asHom = ((End.of πX) ^ (m + 1)).asHom :=
+    congrArg End.asHom
+      (((ModuleCat.extendScalars.{0, 0, u + 1} (algebraMap ℤ_[ℓ] ℚ_[ℓ])).mapEnd _).map_pow _ _)
+  have hp : ((End.of πX) ^ (m + 1)).asHom.hom = πX.hom ^ (m + 1) := by
     have h₀ := map_pow (ModuleCat.endRingEquiv
       (LAdicSheaf.rationalGeometricCompactlySupportedCohomology B X ℓ f j kbar F.toLAdicSheaf i))
       (End.of πX) (m + 1)
@@ -240,11 +243,11 @@ public theorem LAdicSheaf.CoefficientSheaf.rationalFieldExtensionCohomologyLinea
     rfl
   have hP : ∀ w, ((ModuleCat.extendScalars.{0, 0, u + 1} (algebraMap ℤ_[ℓ] ℚ_[ℓ])).map
       ((End.of (LAdicSheaf.geometricCompactlySupportedFrobenius B X ℓ f j kbar p q hcard
-        F.toLAdicSheaf i)) ^ (m + 1))).hom w = (πX.hom ^ (m + 1)) w := by
+        F.toLAdicSheaf i)) ^ (m + 1)).asHom).hom w = (πX.hom ^ (m + 1)) w := by
     intro w
     rw [hpow]
     exact LinearMap.congr_fun hp w
-  show R.inv.hom (πX'.hom v) = _
+  change R.inv.hom (πX'.hom v) = _
   exact (iso_inv_conj_apply R _ _ h v).trans ((hP _).trans (hπ _).symm)
 
 end FieldExtension

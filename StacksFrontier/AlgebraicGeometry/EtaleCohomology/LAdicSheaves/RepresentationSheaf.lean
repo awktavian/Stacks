@@ -70,11 +70,11 @@ public def levelAbelianReduction (k : ℕ) : levelAbelian ρ hρ (k + 1) ⟶ lev
   ObjectProperty.homMk (ObjectProperty.homMk (ObjectProperty.homMk
     { hom := AddCommGrpCat.ofHom
         { toFun := fun y => ULift.up (levelReduction k y.down)
-          map_zero' := ULift.ext _ _ (map_zero _)
-          map_add' := fun a b => ULift.ext _ _ (map_add _ _ _) }
+          map_zero' := ULift.ext (map_zero _)
+          map_add' := fun a b => ULift.ext (map_add _ _ _) }
       comm := fun g => by
         ext y
-        exact ULift.ext _ _ (levelReduction_levelRepresentation ρ k g y.down) }))
+        exact ULift.ext (levelReduction_levelRepresentation ρ k g y.down) }))
 
 /-- Reduction intertwines multiplication by `a` on the source with multiplication by its
 reduction on the target. -/
@@ -89,7 +89,7 @@ public theorem finiteContinuousScalarFunctor_map_comp_levelAbelianReduction (k :
         (X := SingleObj.star _) (Y := SingleObj.star _) (levelRingHom k a) := by
   apply finiteContinuousAbelianHom_ext
   ext y
-  exact ULift.ext _ _ (levelReduction_smul k a y.down)
+  exact ULift.ext (levelReduction_smul k a y.down)
 
 /-- Multiplication by `ℓ ^ k` on the level module `(ℤ/ℓ^{k+1}ℤ)^r`, a morphism of finite
 discrete `G`-modules: the scalar operation of `ℓ ^ k`. -/
@@ -103,8 +103,8 @@ public theorem levelAbelianMulPow_comp_levelAbelianReduction (k : ℕ) :
     levelAbelianMulPow ρ hρ k ≫ levelAbelianReduction ρ hρ k = 0 := by
   apply finiteContinuousAbelianHom_ext
   ext y
-  refine ULift.ext _ _ ?_
-  show levelReduction k (((ℓ ^ k : ℕ) : ZMod (ℓ ^ (k + 1))) • y.down) = 0
+  refine ULift.ext ?_
+  change levelReduction k (((ℓ ^ k : ℕ) : ZMod (ℓ ^ (k + 1))) • y.down) = 0
   rw [levelReduction_eq_zero_iff]
   exact ⟨y.down, by rw [Nat.cast_smul_eq_nsmul]⟩
 
@@ -358,7 +358,7 @@ public theorem representationLevelTransition_comp_bijective (k : ℕ)
       ext U y
       have h1 := (h.hom.app U).hom.map_smul ((ℓ ^ k : ℕ) : ZMod (ℓ ^ (k + 1))) y
       have h2 : ((ℓ ^ k : ℕ) : ZMod (ℓ ^ (k + 1))) • (h.hom.app U).hom y = 0 := by
-        show (levelRingHom k ((ℓ ^ k : ℕ) : ZMod (ℓ ^ (k + 1)))) •
+        change (levelRingHom k ((ℓ ^ k : ℕ) : ZMod (ℓ ^ (k + 1)))) •
           (show ToType (T.obj.obj U) from (h.hom.app U).hom y) = (0 : ToType (T.obj.obj U))
         rw [map_natCast, ZMod.natCast_self, zero_smul]
       exact h1.trans h2
@@ -380,7 +380,7 @@ public theorem representationLevelTransition_comp_bijective (k : ℕ)
       intro b
       let a : ZMod (ℓ ^ (k + 1)) := ((b.val : ℕ) : ZMod (ℓ ^ (k + 1)))
       have ha : levelRingHom k a = b := by
-        show levelRingHom k ((b.val : ℕ) : ZMod (ℓ ^ (k + 1))) = b
+        change levelRingHom k ((b.val : ℕ) : ZMod (ℓ ^ (k + 1))) = b
         rw [map_natCast, ZMod.natCast_zmod_val]
       apply (epi_representationLevelAbelianReduction B X x e ρ hρ k).left_cancellation
       have hred := (e.inverse.map_comp _ _).symm.trans ((congrArg e.inverse.map
@@ -422,7 +422,7 @@ public theorem representationLevelTransition_comp_bijective (k : ℕ)
           (ZMod (ℓ ^ k))).fullyFaithfulFunctor.map_preimage θ)
     refine ⟨ψ, ?_⟩
     apply (F (k + 1)).map_injective
-    show (e.inverse.map (levelAbelianReduction ρ hρ k)).hom ≫
+    change (e.inverse.map (levelAbelianReduction ρ hρ k)).hom ≫
       (F k).map ψ = hab
     rw [hψ, hd]
 
@@ -530,7 +530,7 @@ public def representationLAdicSheaf : LAdicSheaf.{u, u + 1} B X ℓ where
 public theorem representationLAdicSheaf_isLisse :
     (representationLAdicSheaf B X x e ρ hρ).IsLisse := fun n => by
   have := isFiniteLocallyConstant_representationLevelSheaf B X x e ρ hρ (n + 1)
-  show IsLocallyConstant _ (representationLevelSheaf B X x e ρ hρ (n + 1))
+  change IsLocallyConstant _ (representationLevelSheaf B X x e ρ hρ (n + 1))
   infer_instance
 
 /-- **The lisse ℓ-adic sheaf `ℱ_ρ` of a continuous `ρ : π₁(X, x̄) → GL_r(ℚ_ℓ)`**, the sheaf of

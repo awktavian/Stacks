@@ -234,7 +234,7 @@ theorem exists_surjective_etale_cover_isPullback_of_compact_pullback
           rw [Scheme.presieve₀_mem_precoverage_iff]
           exact ⟨hj'cov, hj'open⟩ }
     refine IsZariskiLocalAtSource.of_openCover 𝒰 fun i => ?_
-    show P ((BigFppfOver.toScheme 𝔅 S hS).map (j' i) ≫ (BigFppfOver.toScheme 𝔅 S hS).map k)
+    change P ((BigFppfOver.toScheme 𝔅 S hS).map (j' i) ≫ (BigFppfOver.toScheme 𝔅 S hS).map k)
     rw [← Functor.map_comp, hkfac i, Functor.map_comp]
     have _ := hjopen i
     exact P.comp_mem _ _ (hPp i)
@@ -303,7 +303,7 @@ For a morphism satisfying the hypothesis, the base change along *every* scheme-v
 of the target is locally of finite type. -/
 theorem isLocallyOfFiniteTypeULift_pullback_of_compact_pullback
     {X Y : FppfSheaf 𝔅 S hS} (Φ : X ⟶ Y) (h : CompactPullbackRepresentable 𝔅 S hS Φ)
-    (T : BigFppfOver 𝔅 S hS) (ξp : (uliftYoneda.{u + 1}).obj T ⟶ Y.val) :
+    (T : BigFppfOver 𝔅 S hS) (ξp : (uliftYoneda.{u + 1}).obj T ⟶ Y.obj) :
     Space.IsLocallyOfFiniteTypeULift.{u + 1} 𝔅 S hS (pullback.fst ξp Φ.hom) := by
   classical
   obtain ⟨V, V', q, k, r, hqsurj, hqet, hklft, hsq⟩ :=

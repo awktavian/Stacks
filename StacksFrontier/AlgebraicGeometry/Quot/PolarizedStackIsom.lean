@@ -214,6 +214,12 @@ theorem Scheme.Modules.pullbackComp_inv_map_pullbackComp_hom_congr {A B' C D : S
     Functor.whiskerLeft_app, Category.id_comp, eqToHom_app] at H
   simp only [Scheme.Modules.pullbackCongr, eqToIso_refl, Iso.refl_hom, NatTrans.id_app,
     CategoryTheory.Functor.map_id, Category.comp_id, eqToIso.hom, eqToHom_app]
+  have : Mono ((Scheme.Modules.pullbackComp f (g ≫ h)).hom.app M) := IsIso.mono_of_iso _
+  have : Epi ((Scheme.Modules.pullbackComp f g).hom.app ((Scheme.Modules.pullback h).obj M)) :=
+    IsIso.epi_of_iso _
+  have : Epi ((Scheme.Modules.pullback f).map ((Scheme.Modules.pullbackComp g h).inv.app M)) :=
+    IsIso.epi_of_iso _
+  have : Epi ((Scheme.Modules.pullbackComp f (g ≫ h)).inv.app M) := IsIso.epi_of_iso _
   rw [← cancel_mono ((Scheme.Modules.pullbackComp f (g ≫ h)).hom.app M)]
   simp only [Category.assoc, Iso.inv_hom_id_app, Category.comp_id]
   rw [← cancel_epi ((Scheme.Modules.pullbackComp f g).hom.app ((Scheme.Modules.pullback h).obj M)),
@@ -531,7 +537,7 @@ theorem existsUnique_glue {x y : PolarizedFamily B} (hy : y.base = x.base) {I : 
   let g : x ⟶ y := ⟨eqToHom hy.symm, t, hcart, ⟨τ, τ', h₁, h₂⟩⟩
   refine ⟨g, ⟨rfl, fun i ↦ ?_⟩, ?_⟩
   · refine (comp_eq_iff (cx i) g (φ i ≫ cy i) ?_ (ht i)).2 (hτ i)
-    show (cx i).baseMap ≫ eqToHom hy.symm = (φ i).baseMap ≫ (cy i).baseMap
+    change (cx i).baseMap ≫ eqToHom hy.symm = (φ i).baseMap ≫ (cy i).baseMap
     exact (hb i).symm
   · rintro g' ⟨hg'b, hg'⟩
     have ht' : g'.totalMap = t := eq_of_comp_eq_of_mem_fpqcTopology _ hcx _ _ fun i ↦ by
@@ -717,7 +723,7 @@ theorem polarizedProjection_isomIsSheafFor {U : B.Schemes} (x y : PolarizedFamil
   have hfib : ∀ g' : x ⟶ y, g'.baseMap = eqToHom hy'.symm →
       Functor.FibreHom (polarizedProjection B) x y hx hy g' := fun g' h' ↦
     (Functor.fibreHom_iff hx hy g').2 (CategoryTheory.IsHomLift.of_fac' _ _ g' hx hy (by
-      show g'.baseMap = _
+      change g'.baseMap = _
       rw [h']
       simp only [Category.id_comp, eqToHom_trans]
       rfl))

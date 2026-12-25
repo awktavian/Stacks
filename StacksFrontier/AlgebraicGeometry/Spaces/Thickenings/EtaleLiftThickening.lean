@@ -177,7 +177,7 @@ theorem Etale.existsUnique_lift_site_of_isThickening (hf : (MorphismProperty.inv
   -- A section of a morphism of the site is itself a morphism of the site.
   have hQ : (BigFppfOver.toScheme B S hS).map (hf.rep.snd b) ≫ B.inclusion.map U.hom =
       B.inclusion.map (hf.rep.pullback b).hom := by
-    show B.inclusion.map (hf.rep.snd b).left ≫ B.inclusion.map U.hom = _
+    change B.inclusion.map (hf.rep.snd b).left ≫ B.inclusion.map U.hom = _
     rw [← B.inclusion.map_comp, Over.w]
   have hcomp : σ ≫ B.inclusion.map (hf.rep.pullback b).hom = B.inclusion.map U.hom := by
     rw [← hQ, ← Category.assoc, hσ₁, Category.id_comp]
@@ -296,7 +296,7 @@ theorem Etale.existsUnique_lift_of_isThickening
   let cofork : Cofork sf tf := Cofork.ofπ (⟨c⟩ : UF ⟶ XF) hwc
   let dsh := hc.desc cofork
   have hfac : qf ≫ dsh = (⟨c⟩ : UF ⟶ XF) := by
-    simpa [dsh, cofork] using hc.fac cofork WalkingParallelPair.one
+    exact hc.fac cofork WalkingParallelPair.one
   have hqd : q ≫ dsh.hom = c := congrArg (fun φ ↦ φ.hom) hfac
   have hqepi : Epi qf := Cofork.IsColimit.epi hc
   -- The descended arrow solves the original lifting problem.

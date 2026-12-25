@@ -119,7 +119,8 @@ theorem pullbackModules_map_eq_zero_iff_comp_unitStructureMap (f : RingedToposHo
     have h' : (f.toModulesHom.pullbackModules).map m ≫ pullbackUnitStructureMap f = 0 :=
       ((pullbackAdjPushforwardModules f).homEquiv _ _).injective
         ((RingedToposHom.homEquiv_map_comp_pullbackUnitStructureMap f m).trans (h.trans hz.symm))
-    exact (cancel_mono (pullbackUnitStructureMap f)).1 (h'.trans (zero_comp).symm)
+    exact ((asIso (pullbackUnitStructureMap f)).cancel_iso_hom_right _ _).1
+      (h'.trans (zero_comp).symm)
 
 end Generic
 
@@ -140,7 +141,7 @@ theorem _root_.ModuleCat.ExtendScalars.map_smul_id_comp_objSelfIso_hom {R S : Ty
         (ModuleCat.ExtendScalars.objSelfIso f).hom =
       (ModuleCat.ExtendScalars.objSelfIso f).hom ≫ (f y • 𝟙 (ModuleCat.of S S)) := by
   ext x
-  show (ModuleCat.ExtendScalars.objSelfIso f).hom ((1 : S) ⊗ₜ[R,f] (y • x)) =
+  change (ModuleCat.ExtendScalars.objSelfIso f).hom ((1 : S) ⊗ₜ[R,f] (y • x)) =
     f y • (ModuleCat.ExtendScalars.objSelfIso f).hom ((1 : S) ⊗ₜ[R,f] x)
   rw [ModuleCat.ExtendScalars.objSelfIso_hom_tmul, ModuleCat.ExtendScalars.objSelfIso_hom_tmul,
     smul_eq_mul, smul_eq_mul, map_mul]
@@ -175,7 +176,7 @@ theorem homFromSelfOfElement_one {R : Type u} [CommRing R] (M : ModuleCat.{u} R)
 theorem homFromSelfOfElement_comp {R : Type u} [CommRing R] {M N : ModuleCat.{u} R} (z : M)
     (f : M ⟶ N) : homFromSelfOfElement M z ≫ f = homFromSelfOfElement N (f.hom z) := by
   refine ModuleCat.hom_ext (LinearMap.ext fun r ↦ ?_)
-  show f.hom (r • z) = r • f.hom z
+  change f.hom (r • z) = r • f.hom z
   exact map_smul f.hom r z
 
 /-- **Maps out of a left adjoint applied to a module are determined by its elements**: two maps
@@ -208,7 +209,7 @@ theorem _root_.Stacks.Smooth.kerModule_isScalarTower :
   let := Stacks.Smooth.kerModule hπ h2
   refine ⟨fun r' s k ↦ ?_⟩
   rw [Algebra.smul_def, mul_smul]
-  show π r' • (s • k) = r' • (s • k)
+  change π r' • (s • k) = r' • (s • k)
   exact Stacks.Smooth.kerModule_smul hπ h2 r' (s • k)
 
 /-- **`R ⊗_{R'} J ≅ J` for the square-zero kernel `J` of a surjection `R' ⟶ R`**, as
@@ -242,7 +243,7 @@ def _root_.ModuleCat.extendScalarsKerIso :
     { toFun := fun k ↦ (1 : R) ⊗ₜ[R'] k
       map_add' := fun k k' ↦ TensorProduct.tmul_add _ _ _
       map_smul' := hg }
-  refine (LinearEquiv.ofLinear L g ?_ ?_).toModuleIso
+  refine (LinearEquiv.ofLinearMap L g ?_ ?_).toModuleIso
   · refine LinearMap.ext fun k ↦ ?_
     change L ((1 : R) ⊗ₜ[R'] k) = k
     rw [TensorProduct.AlgebraTensorModule.lift_tmul]
@@ -275,7 +276,7 @@ theorem _root_.ModuleCat.extendScalars_homFromSelfOfElement_kerIso (k : RingHom.
         (@ModuleCat.of R _ (RingHom.ker π) _ (Stacks.Smooth.kerModule hπ h2)) k := by
   let := Stacks.Smooth.kerModule hπ h2
   refine ModuleCat.hom_ext (LinearMap.ext fun r ↦ ?_)
-  show (ModuleCat.extendScalarsKerIso π hπ h2).hom.hom
+  change (ModuleCat.extendScalarsKerIso π hπ h2).hom.hom
       ((ModuleCat.extendScalars π).map (homFromSelfOfElement (ModuleCat.of R' (RingHom.ker π)) k)
         (r ⊗ₜ[R',π] (1 : R'))) = r • k
   rw [ModuleCat.ExtendScalars.map_tmul, homFromSelfOfElement_one]
@@ -371,9 +372,9 @@ theorem generic_section_comp_iso {R' R : Type u} [CommRing R'] [CommRing R] (ρ 
   have hn := P.hom.naturality κ
   simp only [Functor.comp_map] at hn
   simp only [Iso.trans_hom, Functor.mapIso_hom, Iso.app_hom, Category.assoc, Functor.map_comp,
-    Iso.map_inv_hom_id_assoc]
+    Iso.inv_hom_id_map_assoc]
   rw [reassoc_of% hn, hP']
-  simp only [Category.assoc, Iso.map_inv_hom_id_assoc, Iso.hom_inv_id_assoc]
+  simp only [Category.assoc, Iso.inv_hom_id_map_assoc, Iso.hom_inv_id_assoc]
   rw [← FU.map_comp, ← FU.map_comp, hθ]
 
 end GenericSection
@@ -598,7 +599,7 @@ theorem map_smul_affineThickeningIdealSections
     (representedAffineAssociatedFullyFaithful B S hS U').map_preimage _
   have hsmul : φ = φ.hom 1 • 𝟙 M := by
     refine ModuleCat.hom_ext (LinearMap.ext fun x ↦ ?_)
-    show φ.hom x = φ.hom 1 • x
+    change φ.hom x = φ.hom 1 • x
     have : φ.hom x = x • φ.hom 1 := by
       rw [← φ.hom.map_smul, smul_eq_mul, mul_one]
     rw [this, smul_eq_mul, smul_eq_mul, mul_comm]
@@ -744,6 +745,8 @@ theorem siteThickeningIdealTildeIso_hom_comp :
   have htri := adj.left_triangle_components M
   have hη : (representedAffineAssociated B S hS U').map (inv (adj.unit.app M)) =
       adj.counit.app ((representedAffineAssociated B S hS U').obj M) := by
+    have : IsIso ((representedAffineAssociated B S hS U').map (adj.unit.app M)) :=
+      Functor.map_isIso _ _
     rw [Functor.map_inv, IsIso.inv_eq_of_hom_inv_id htri]
   have hn := adj.counit.naturality (siteThickeningIdealToTilde h hiso hfo)
   dsimp only [Functor.comp_map, Functor.id_map] at hn
@@ -831,7 +834,7 @@ theorem representedThickeningIdealGenerator_comp_incl
         𝟙 (ModuleCat.of Γ((BigFppfOver.toScheme B S hS).obj U', ⊤)
           Γ((BigFppfOver.toScheme B S hS).obj U', ⊤)) := by
     refine ModuleCat.hom_ext (LinearMap.ext fun x ↦ ?_)
-    show ((x • a : RingHom.ker (representedAffineCommRingCatHom B S hS h).hom) :
+    change ((x • a : RingHom.ker (representedAffineCommRingCatHom B S hS h).hom) :
       Γ((BigFppfOver.toScheme B S hS).obj U', ⊤)) =
         (a : Γ((BigFppfOver.toScheme B S hS).obj U', ⊤)) • x
     rw [Submodule.coe_smul, smul_eq_mul, smul_eq_mul, mul_comm]
@@ -1004,7 +1007,7 @@ theorem thickeningIdealHom_ext
           hiso hfo).idealOfThickening.I ⟶ X}
     (hφψ : ∀ a, thickeningIdealSection h hiso hfo a ≫ φ = thickeningIdealSection h hiso hfo a ≫ ψ) :
     φ = ψ := by
-  refine (cancel_epi (thickeningIdealTildeIso h hiso hfo hh).inv).1 ?_
+  refine ((thickeningIdealTildeIso h hiso hfo hh).cancel_iso_inv_left _ _).1 ?_
   have adj : schemeAssociatedFunctor U ⊣ representedAffineSections B S hS U :=
     representedAffineAssociatedAdjunction B S hS U
   refine hom_ext_of_adjunction_homFromSelfOfElement adj fun a ↦ ?_
@@ -1099,7 +1102,7 @@ theorem thickeningIdealSection_comp_thickeningIdealMap
     thickeningIdealSection h₁ hiso₁ hfo₁ a ≫
         thickeningIdealMap h₁ h₂ g hg hiso₁ hfo₁ hiso₂ hfo₂ hh₁ hh₂ =
       thickeningIdealSection h₂ hiso₂ hfo₂ ((thickeningKerMapOf h₁ h₂ g hg hh₁ hh₂).hom a) := by
-  refine (cancel_mono (thickeningIdealTildeIso h₂ hiso₂ hfo₂ hh₂).hom).1 ?_
+  refine ((thickeningIdealTildeIso h₂ hiso₂ hfo₂ hh₂).cancel_iso_hom_right _ _).1 ?_
   refine ((Category.assoc _ _ _).trans (congrArg (thickeningIdealSection h₁ hiso₁ hfo₁ a ≫ ·)
     (thickeningIdealMap_comp_tildeIso_hom h₁ h₂ g hg hiso₁ hfo₁ hiso₂ hfo₂ hh₁ hh₂))).trans ?_
   refine ((Category.assoc _ _ _).symm.trans (congrArg (· ≫ (schemeAssociatedFunctor U).map
@@ -1119,7 +1122,7 @@ theorem thickeningIdealMap_id :
     let := Stacks.Smooth.kerModule (Stacks.Smooth.surjective_appTop_of_isFirstOrderThickening hh₁)
       (Stacks.Smooth.ker_appTop_sq_eq_bot hh₁)
     refine ModuleCat.hom_ext (LinearMap.ext fun x ↦ Subtype.ext ?_)
-    show (Scheme.Hom.appTop ((BigFppfOver.toScheme B S hS).map (𝟙 U'₁))).hom x = x
+    change (Scheme.Hom.appTop ((BigFppfOver.toScheme B S hS).map (𝟙 U'₁))).hom x = x
     rw [CategoryTheory.Functor.map_id, Scheme.Hom.id_appTop]
     rfl
   unfold thickeningIdealMap
@@ -1140,7 +1143,7 @@ theorem thickeningIdealMap_comp :
     let := Stacks.Smooth.kerModule (Stacks.Smooth.surjective_appTop_of_isFirstOrderThickening hh₃)
       (Stacks.Smooth.ker_appTop_sq_eq_bot hh₃)
     refine ModuleCat.hom_ext (LinearMap.ext fun x ↦ Subtype.ext ?_)
-    show (Scheme.Hom.appTop ((BigFppfOver.toScheme B S hS).map (g' ≫ g))).hom x =
+    change (Scheme.Hom.appTop ((BigFppfOver.toScheme B S hS).map (g' ≫ g))).hom x =
       (Scheme.Hom.appTop ((BigFppfOver.toScheme B S hS).map g')).hom
         ((Scheme.Hom.appTop ((BigFppfOver.toScheme B S hS).map g)).hom x)
     rw [CategoryTheory.Functor.map_comp, Scheme.Hom.comp_appTop]
