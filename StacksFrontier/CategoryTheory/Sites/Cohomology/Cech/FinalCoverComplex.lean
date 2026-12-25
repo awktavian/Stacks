@@ -89,9 +89,9 @@ lemma formalCoproductMap_id (α : Type) [hα : ∀ x : α → ι, HasProduct (fu
   let : HasProduct (fun a ↦ D (FormalCoproduct.Hom.f (𝟙 (formalCoproduct D α)) x a)) := hα x
   let : HasProduct (fun a ↦ D ((formalCoproductMap D (id : α → α)).f x a)) := hα x
   refine ⟨rfl, ?_⟩
-  show (formalCoproductMap D (id : α → α)).φ x ≫ 𝟙 _ = 𝟙 _
+  change (formalCoproductMap D (id : α → α)).φ x ≫ 𝟙 _ = 𝟙 _
   rw [Category.comp_id]
-  show (Pi.lift fun a ↦ Pi.π (fun b : α ↦ D (x b)) a) = 𝟙 _
+  change (Pi.lift fun a ↦ Pi.π (fun b : α ↦ D (x b)) a) = 𝟙 _
   exact Pi.hom_ext _ _ fun a ↦ by simp
 
 /-- Reindexing is contravariantly functorial. -/
@@ -111,10 +111,10 @@ lemma formalCoproductMap_comp {α β γ : Type}
   let : HasProduct (fun a ↦ D ((formalCoproductMap D (h ∘ g)).f x a)) :=
     hα (fun a ↦ x (h (g a)))
   refine ⟨rfl, ?_⟩
-  show (formalCoproductMap D (h ∘ g)).φ x ≫ 𝟙 _ =
+  change (formalCoproductMap D (h ∘ g)).φ x ≫ 𝟙 _ =
     (formalCoproductMap D h ≫ formalCoproductMap D g).φ x
   rw [Category.comp_id]
-  show (Pi.lift fun a ↦ Pi.π (fun c : γ ↦ D (x c)) (h (g a))) =
+  change (Pi.lift fun a ↦ Pi.π (fun c : γ ↦ D (x c)) (h (g a))) =
     (Pi.lift fun b ↦ Pi.π (fun c : γ ↦ D (x c)) (h b)) ≫
       (Pi.lift fun a ↦ Pi.π (fun b : β ↦ D (x (h b))) (g a))
   exact Pi.hom_ext _ _ fun a ↦ by simp
@@ -172,7 +172,7 @@ noncomputable def interLift {n : ℕ} {x : Fin (n + 1) → ι} {T : C} (f : ∀ 
 @[reassoc (attr := simp)]
 theorem interLift_comp_interπ {n : ℕ} {x : Fin (n + 1) → ι} {T : C} (f : ∀ a, T ⟶ D (x a))
     (a : Fin (n + 1)) : interLift D f ≫ interπ D x a = f a :=
-  Pi.lift_π _ _
+  Pi.lift_comp_π _ _
 
 /-- The reindexing morphism `inter D x ⟶ inter D (x ∘ h)` induced by a map of index sets
 `h : Fin (m + 1) → Fin (n + 1)`. -/
@@ -238,7 +238,7 @@ noncomputable def lift {n : ℕ} {T : A}
 @[reassoc (attr := simp)]
 theorem lift_comp_π {n : ℕ} {T : A} (f : ∀ x : Fin (n + 1) → ι, T ⟶ P.obj (op (inter D x)))
     (x : Fin (n + 1) → ι) : lift D P f ≫ π D P n x = f x :=
-  Pi.lift_π _ _
+  Pi.lift_comp_π _ _
 
 /-- The `i`-th restriction map from degree `n` to degree `n + 1` of the Čech complex: its
 component at the tuple `y` is the restriction of a section over `inter D (y ∘ i.succAbove)`. -/
@@ -260,7 +260,7 @@ theorem δ_comp_π (n : ℕ) (i : Fin (n + 2)) (y : Fin (n + 2) → ι) :
         π D P (n + 1) y =
       π D P n (y ∘ i.succAbove) ≫ P.map (interMap D y i.succAbove).op := by
   simp only [CosimplicialObject.δ, FormalCoproduct.cosimplicialObjectFunctor_obj_map]
-  exact Pi.lift_π _ _
+  exact Pi.lift_comp_π _ _
 
 /-- The coface maps of the cosimplicial object underlying the Čech complex are the restriction
 maps `face`. -/
