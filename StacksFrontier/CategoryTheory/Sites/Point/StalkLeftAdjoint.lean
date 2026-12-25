@@ -109,7 +109,7 @@ noncomputable def toFunCocone (u : C ⥤ Type w)
           by rw [hnat, presheafPushforward_obj_map_apply, Quiver.Hom.unop_op]
         have helem : u.map f.unop.1 Y.unop.2 = X.unop.2 := f.unop.2
         dsimp only [Functor.const_obj_obj, Functor.comp_obj, Functor.op_obj,
-          CategoryOfElements.π_obj, Functor.comp_map, Functor.op_map, CategoryOfElements.π_map,
+          Functor.Elements.π_obj, Functor.comp_map, Functor.op_map, Functor.Elements.π_map,
           TypeCat.Fun.toFun_apply, types_comp_apply, TypeCat.hom_ofHom, TypeCat.Fun.coe_mk,
           Functor.const_obj_map, types_id_apply]
         rw [hY, helem] }
@@ -322,8 +322,8 @@ noncomputable def thetaInvCocone (u : C ⥤ Type v) (U : C) :
       naturality := by
         intro j j' g
         ext f
-        dsimp only [Functor.comp_obj, Functor.op_obj, CategoryOfElements.π_obj, yoneda_obj_obj,
-          Functor.const_obj_obj, Functor.comp_map, Functor.op_map, CategoryOfElements.π_map,
+        dsimp only [Functor.comp_obj, Functor.op_obj, Functor.Elements.π_obj, yoneda_obj_obj,
+          Functor.const_obj_obj, Functor.comp_map, Functor.op_map, Functor.Elements.π_map,
           yoneda_obj_map, Quiver.Hom.unop_op, TypeCat.Fun.toFun_apply, types_comp_apply,
           TypeCat.hom_ofHom, TypeCat.Fun.coe_mk, Functor.const_obj_map, types_id_apply]
         rw [Functor.map_comp_apply, CategoryOfElements.map_snd] }

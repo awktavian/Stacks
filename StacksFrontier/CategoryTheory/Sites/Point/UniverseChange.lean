@@ -87,12 +87,12 @@ variable (F : C ⥤ Type w)
 /-- The comparison functor of `CategoryTheory.Functor.Elements.uliftEquiv`: an element of `F` is an
 element of the universe-lifted functor `F ⋙ uliftFunctor`. -/
 def ulift : F.Elements ⥤ (F ⋙ uliftFunctor.{w'}).Elements where
-  obj x := ⟨x.1, ULift.up x.2⟩
-  map f := ⟨f.1, ULift.ext _ _ f.2⟩
+  obj x := (F ⋙ uliftFunctor.{w'}).elementsMk x.1 (ULift.up x.2)
+  map f := ⟨f.1, ULift.ext f.2⟩
 
 /-- The inverse comparison functor of `CategoryTheory.Functor.Elements.uliftEquiv`. -/
 def uliftInv : (F ⋙ uliftFunctor.{w'}).Elements ⥤ F.Elements where
-  obj x := ⟨x.1, x.2.down⟩
+  obj x := F.elementsMk x.1 x.2.down
   map f := ⟨f.1, congrArg ULift.down f.2⟩
 
 /-- Raising the universe of a functor to types does not change its category of elements: an element
@@ -127,7 +127,7 @@ def GrothendieckTopology.Point.ulift (Φ : GrothendieckTopology.Point.{w} J) :
   fiber := Φ.fiber ⋙ uliftFunctor.{w'}
   jointly_surjective R hR x := by
     obtain ⟨Y, f, hf, y, hy⟩ := Φ.jointly_surjective R hR x.down
-    exact ⟨Y, f, hf, ULift.up y, ULift.ext _ _ hy⟩
+    exact ⟨Y, f, hf, ULift.up y, ULift.ext hy⟩
 
 open GrothendieckTopology in
 /-- Conservativity of a family of points survives raising the universe: if `P` is a `w`-small

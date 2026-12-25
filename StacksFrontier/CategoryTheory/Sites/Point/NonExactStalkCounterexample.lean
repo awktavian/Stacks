@@ -284,9 +284,9 @@ theorem pushoutFunctor_map_apply {ℱ 𝒢 : Presheaf} (φ : ℱ ⟶ 𝒢) (q : 
 /-- An `Nbhd`-morphism whose underlying `Obj`-morphism is the identity induces the
 identity on the stalk diagram. -/
 theorem stalkCocone_nbhd_map_id (ℱ : Presheaf) {p : Nbhd} (g : p ⟶ p)
-    (hval : g.val = 𝟙 p.1) :
+    (hval : g.hom = 𝟙 p.1) :
     (stalkDiagram ℱ).map (Opposite.op g) = 𝟙 ((stalkDiagram ℱ).obj (Opposite.op p)) := by
-  have hg : g = 𝟙 p := CategoryOfElements.ext u g (𝟙 p) (by rw [hval, CategoryOfElements.id_val])
+  have hg : g = 𝟙 p := Functor.Elements.hom_ext (by rw [hval]; rfl)
   rw [hg]
   exact (stalkDiagram ℱ).map_id _
 
@@ -304,18 +304,18 @@ noncomputable def stalkCocone (ℱ : Presheaf) : Cocone (stalkDiagram ℱ) where
   pt := PushoutObj ℱ
   ι := by
     refine NatTrans.mk (fun j => ?_) ?_
-    · obtain ⟨⟨V, x⟩⟩ := j
+    · obtain ⟨@⟨V, x⟩⟩ := j
       match V, x with
       | X, _ => exact TypeCat.ofHom (fun a => PushoutObj.inl ℱ (restr ℱ a))
       | U, false => exact TypeCat.ofHom (fun b => PushoutObj.inl ℱ b)
       | U, true => exact TypeCat.ofHom (fun b => PushoutObj.inr ℱ b)
-    · rintro ⟨⟨V, x⟩⟩ ⟨⟨V', x'⟩⟩ ⟨(_|_|_), hα⟩
+    · rintro ⟨@⟨V, x⟩⟩ ⟨@⟨V', x'⟩⟩ ⟨(_|_|_), hα⟩
       · cases x; cases x'
-        rw [stalkCocone_nbhd_map_id ℱ (p := ⟨X, PUnit.unit⟩) ⟨Hom.idX, hα⟩ stalkCocone_idX_eq]
+        rw [stalkCocone_nbhd_map_id ℱ (p := u.elementsMk X PUnit.unit) ⟨Hom.idX, hα⟩ stalkCocone_idX_eq]
         ext a; rfl
       · have hxx : x' = x := hα
         subst hxx
-        rw [stalkCocone_nbhd_map_id ℱ (p := ⟨U, x'⟩) ⟨Hom.idU, hα⟩ stalkCocone_idU_eq]
+        rw [stalkCocone_nbhd_map_id ℱ (p := u.elementsMk U x') ⟨Hom.idU, hα⟩ stalkCocone_idU_eq]
         ext a; rfl
       · cases x
         cases x' with
@@ -323,7 +323,7 @@ noncomputable def stalkCocone (ℱ : Presheaf) : Cocone (stalkDiagram ℱ) where
           ext a
           dsimp only [TypeCat.Fun.toFun_apply, types_comp_apply, TypeCat.hom_ofHom,
             TypeCat.Fun.coe_mk, Functor.const_obj_map, types_id_apply, stalkDiagram,
-            Functor.comp_map, Functor.op_map, CategoryOfElements.π_map, Quiver.Hom.unop_op, restr]
+            Functor.comp_map, Functor.op_map, Functor.Elements.π_map, Quiver.Hom.unop_op, restr]
           rfl
         | true =>
           ext a
@@ -347,7 +347,7 @@ theorem stalkCocone_ι_app_U_true (ℱ : Presheaf) (b : ℱ.obj (Opposite.op U))
 
 private def nbhdFArrow (b : Bool) :
     (u.elementsMk U b) ⟶ (u.elementsMk X PUnit.unit) :=
-  CategoryOfElements.homMk _ _ Hom.f rfl
+  Functor.Elements.homMk Hom.f rfl
 
 private theorem stalkCocone_desc_aux (ℱ : Presheaf) (s : Cocone (stalkDiagram ℱ))
     (b : Bool) (a : ℱ.obj (Opposite.op X)) :
