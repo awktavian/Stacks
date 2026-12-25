@@ -77,11 +77,11 @@ private theorem tensorProduct_ringEquiv_of_bases
     let e := (Algebra.TensorProduct.basis A bA).equiv bB (Equiv.refl I)
     have he : φ.toLinearMap = e.toLinearMap := by
       refine (Algebra.TensorProduct.basis A bA).ext fun i ↦ ?_
-      show φ ((Algebra.TensorProduct.basis A bA) i) =
+      change φ ((Algebra.TensorProduct.basis A bA) i) =
         e ((Algebra.TensorProduct.basis A bA) i)
       rw [Module.Basis.equiv_apply]
       exact hφ i
-    show Function.Bijective φ.toLinearMap
+    change Function.Bijective φ.toLinearMap
     rw [he]
     exact e.bijective
   exact ⟨RingEquiv.ofBijective φ.toRingHom hbij, fun _ _ => rfl⟩
@@ -223,7 +223,6 @@ private theorem basis_over_eqLocus_of_groupoid_bases
     have hci : v i ∈ C := hinv a i
     convert (Submodule.span C (Set.range x)).smul_mem ⟨v i, hci⟩
       (Submodule.subset_span (Set.mem_range_self i)) using 1
-    rfl
   exact ⟨Module.Basis.mk hli hsp, Module.Basis.mk_apply hli hsp⟩
 
 /-- A basis transported across a pushout square of commutative rings. -/
@@ -252,7 +251,7 @@ private theorem basis_of_ring_pushout
   refine ⟨(Algebra.TensorProduct.basis C b).map e.toLinearEquiv, ?_⟩
   intro i
   rw [Module.Basis.map_apply, Algebra.TensorProduct.basis_apply]
-  show (Algebra.IsPushout.equiv A C B D) (1 ⊗ₜ[A] b i) = p (b i)
+  change (Algebra.IsPushout.equiv A C B D) (1 ⊗ₜ[A] b i) = p (b i)
   rw [Algebra.IsPushout.equiv_tmul]
   simp only [map_one, one_mul]
   rfl

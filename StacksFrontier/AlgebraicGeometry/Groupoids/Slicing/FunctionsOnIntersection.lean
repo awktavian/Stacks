@@ -1,5 +1,6 @@
 module
 
+public import Mathlib.Algebra.Category.Ring.Colimits
 public import Mathlib.AlgebraicGeometry.AffineScheme
 public import Mathlib.AlgebraicGeometry.Morphisms.QuasiSeparated
 public import Mathlib.CategoryTheory.Limits.Types.Colimits
@@ -142,6 +143,17 @@ private lemma pullbackCostructuredArrow_isFiltered {X : Type u} [TopologicalSpac
       exact ⟨b, 𝟙 _, CostructuredArrow.hom_ext _ _ (Subsingleton.elim _ _)⟩
   exact IsFiltered.mk
 
+/-- Presheaves of commutative rings have pointwise left Kan extensions along the inclusion of a
+subset (instance search no longer finds the colimits of shape `CostructuredArrow` unaided). -/
+private instance hasPointwiseLeftKanExtension_opensMap {X : Type u} [TopologicalSpace X]
+    (E : Set X) (F : (Opens (TopCat.of X))ᵒᵖ ⥤ CommRingCat.{u}) :
+    (Opens.map (Stacks.subsetInclusion (TopCat.of X) E)).op.HasPointwiseLeftKanExtension F :=
+  fun c ↦
+    have : HasColimitsOfShape (CostructuredArrow
+        (Opens.map (Stacks.subsetInclusion (TopCat.of X) E)).op c) CommRingCat.{u} :=
+      HasColimitsOfSize.has_colimits_of_shape.{u, u} _
+    HasColimitsOfShape.has_colimit _
+
 /-- The forgetful functor from commutative rings preserves the left Kan extensions computing the
 inverse image of a presheaf along the inclusion of a subset. -/
 private lemma forget_preservesLeftKanExtensions_opensMap {X : Type u} [TopologicalSpace X]
@@ -152,7 +164,16 @@ private lemma forget_preservesLeftKanExtensions_opensMap {X : Type u} [Topologic
   let : ∀ c : (Opens (TopCat.of E))ᵒᵖ, IsFiltered (CostructuredArrow
       (Opens.map (Stacks.subsetInclusion (TopCat.of X) E)).op c) :=
     fun c ↦ pullbackCostructuredArrow_isFiltered E c.unop
-  infer_instance
+  have : ∀ c : (Opens (TopCat.of E))ᵒᵖ, HasColimitsOfShape (CostructuredArrow
+      (Opens.map (Stacks.subsetInclusion (TopCat.of X) E)).op c) CommRingCat.{u} :=
+    fun c ↦ HasColimitsOfSize.has_colimits_of_shape.{u, u} _
+  have : ∀ c : (Opens (TopCat.of E))ᵒᵖ, PreservesColimitsOfShape (CostructuredArrow
+      (Opens.map (Stacks.subsetInclusion (TopCat.of X) E)).op c) (forget CommRingCat.{u}) :=
+    fun c ↦ inferInstance
+  have : (forget CommRingCat.{u}).PreservesPointwiseLeftKanExtension F
+      (Opens.map (Stacks.subsetInclusion (TopCat.of X) E)).op :=
+    fun c ↦ Functor.preservesPointwiseLeftKanExtensionAtOfPreservesColimit _ _ _ c
+  exact Functor.preservesPointwiseLKEOfHasPointwiseAndPreservesPointwise _ _ _
 
 /-- The inverse image of a presheaf of commutative rings along the inclusion of a subset has the
 inverse image of the underlying presheaf of sets as its underlying presheaf of sets. -/
@@ -284,7 +305,7 @@ private lemma presheafPullbackForgetIso_hom_app_leftKanExtensionUnit
   let κ := (presheafPullbackForgetIso E).hom.app X.toSheafedSpace.sheaf.obj
   let xR := ConcreteCategory.hom
     ((G.op.leftKanExtensionUnit X.toSheafedSpace.sheaf.obj).app (op W)) s
-  show (ConcreteCategory.hom (κ.app (op V))) xR = _
+  change (ConcreteCategory.hom (κ.app (op V))) xR = _
   let : G.op.HasLeftKanExtension
       (X.toSheafedSpace.sheaf.obj ⋙ forget CommRingCat) :=
     Functor.HasLeftKanExtension.mk _
@@ -423,13 +444,13 @@ private lemma pullbackSheafForgetIso_hom_unit (X : Scheme.{u}) (E : Set X) (W : 
       TopCat.Sheaf.pullbackPushforwardAdjunction,
       Functor.sheafAdjunctionContinuous,
       Functor.sheafPullbackConstruction.sheafAdjunctionContinuous]
-    show (ConcreteCategory.hom
+    change (ConcreteCategory.hom
         (((adj₁.leftAdjointUniq adj₂).hom.app X.toSheafedSpace.sheaf).hom.app (op V)))
         ((ConcreteCategory.hom ((adj₁.unit.app X.toSheafedSpace.sheaf).hom.app
           (op W))) s) = _
     exact hRunitVal
   dsimp [adj₁, adj₂] at hFunit
-  show f4.hom.hom.app (op V)
+  change f4.hom.hom.app (op V)
       (f3.hom.hom.app (op V)
         (f2.hom.hom.app (op V)
           (f1.hom.hom.app (op V)
@@ -544,7 +565,7 @@ private lemma pullbackSheafForgetIso_hom_stageToSubset (X : Scheme.{u}) {I : Typ
           ((sectionsRingDiagram_obj_forget X U i) ▸ s) := by
   let hS := pullbackSheafForgetIso X E
   have hSub := sectionsOnSubset_eq X E
-  show hS.hom.hom.app (op ⊤)
+  change hS.hom.hom.app (op ⊤)
       ((forget CommRingCat).map (Scheme.stageToSubset X U E hE' i) s) =
     hSub ▸ stageToSubset (structureSheafToTypes X) U E hE' i
       ((sectionsRingDiagram_obj_forget X U i) ▸ s)
@@ -608,12 +629,12 @@ theorem colimit_sectionsRing_iso_sectionsRingOnSubset (X : Scheme.{u})
     left_inv := by
       intro x
       have hh := congrArg (fun f ↦ f.hom.app (op ⊤)) hS.hom_inv_id
-      show hS.inv.hom.app (op ⊤) (hS.hom.hom.app (op ⊤) x) = x
+      change hS.inv.hom.app (op ⊤) (hS.hom.hom.app (op ⊤) x) = x
       exact congrArg (fun f ↦ f x) hh
     right_inv := by
       intro x
       have hh := congrArg (fun f ↦ f.hom.app (op ⊤)) hS.inv_hom_id
-      show hS.hom.hom.app (op ⊤) (hS.inv.hom.app (op ⊤) x) = x
+      change hS.hom.hom.app (op ⊤) (hS.inv.hom.app (op ⊤) x) = x
       exact congrArg (fun f ↦ f x) hh
   }
   have hStage := pullbackSheafForgetIso_hom_stageToSubset X U E hE'
@@ -641,7 +662,7 @@ theorem colimit_sectionsRing_iso_sectionsRingOnSubset (X : Scheme.{u})
     have hci := hCol.comp_coconePointUniqueUpToIso_hom hcType i
     ext s
     dsimp [Functor.mapCocone]
-    show hStIso.hom
+    change hStIso.hom
       ((forget CommRingCat).map g
         ((forget CommRingCat).map (colimit.ι (Scheme.sectionsRingDiagram X U) i) s)) =
       eCol.hom ((forget CommRingCat).map (colimit.ι (Scheme.sectionsRingDiagram X U) i) s)
@@ -653,10 +674,10 @@ theorem colimit_sectionsRing_iso_sectionsRingOnSubset (X : Scheme.{u})
       _ = cType.ι.app i s := by
         cases hSub
         dsimp [c]
-        show (ConcreteCategory.hom (hS.hom.hom.app (op ⊤)))
+        change (ConcreteCategory.hom (hS.hom.hom.app (op ⊤)))
           ((ConcreteCategory.hom ((forget CommRingCat).map (c.ι.app i))) s) = _
         rw [hStage]
-        show stageToSubset (structureSheafToTypes X) U E hE' i s =
+        change stageToSubset (structureSheafToTypes X) U E hE' i s =
           eAPH ((colimit.ι dAPH i) s)
         exact (heAPH i s).symm
       _ = eCol.hom ((forget CommRingCat).map
@@ -733,12 +754,12 @@ theorem spec_sectionsRingOnSubset_iso_limit (X : Scheme.{u})
             Scheme.Spec.map (limit.π d.op (op i)) := by
     convert hstep2 using 1
     exact Category.assoc _ _ _
-  show (Spec.map e.op.hom.unop ≫
+  change (Spec.map e.op.hom.unop ≫
     Spec.map (limitOpIsoOpColimit d).inv.unop ≫
       (preservesLimitIso Scheme.Spec d.op).hom) ≫
         limit.π (d.op ⋙ Scheme.Spec) (op i) = _
   rw [hgoal2]
-  show Scheme.Spec.map e.op.hom ≫
+  change Scheme.Spec.map e.op.hom ≫
     Scheme.Spec.map (limitOpIsoOpColimit d).inv ≫
       Scheme.Spec.map (limit.π d.op (op i)) = _
   rw [← Scheme.Spec.map_comp, limitOpIsoOpColimit_inv_comp_π, ← Scheme.Spec.map_comp]
