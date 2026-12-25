@@ -3,6 +3,7 @@ module
 public import StacksCore.Tactic.StacksAttribute
 public import StacksFrontier.Algebra.Category.Ring.FinitePresentation
 public import Mathlib.AlgebraicGeometry.AffineTransitionLimit
+public import Mathlib.CategoryTheory.Limits.Preserves.Over
 public import Mathlib.AlgebraicGeometry.Group.Affine
 
 /-!

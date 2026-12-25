@@ -9,6 +9,7 @@ public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 public import Mathlib.FieldTheory.IsAlgClosed.Classification
 public import Mathlib.RingTheory.AlgebraicIndependent.TranscendenceBasis
 public import Mathlib.RingTheory.AlgebraicIndependent.Transcendental
+public import Mathlib.RingTheory.Algebraic.Cardinality
 public import Mathlib.LinearAlgebra.Eigenspace.Charpoly
 public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.Trace.FrobeniusWeights
 
