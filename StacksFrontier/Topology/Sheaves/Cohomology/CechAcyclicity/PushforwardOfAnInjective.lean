@@ -89,7 +89,7 @@ theorem modulePushforward_underlying_isFlasque
   obtain ⟨t, ht⟩ := InjectiveRestriction.injective_restriction_surjective
     (structureSheafRing X) I hX s
   refine ⟨t, ?_⟩
-  show (I.val.presheaf.map
+  change (I.val.presheaf.map
     (((RingedSpaceModuleAdjunction.opensMap f).map (homOfLE hY)).op)) t = s
   simpa [RingedSpaceModuleAdjunction.modulePushforward,
     RingedSpaceModuleAdjunction.structureSheafHom] using ht
@@ -109,7 +109,7 @@ public theorem pushforward_injective_rightAcyclic
   let : ev.Additive := Stacks.Cohomology.FlasqueAcyclic.evaluation_additive R (op V)
   let : (ev.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh).HasRightDerivedFunctor
       (HomotopyCategory.Plus.quasiIso (SheafOfModules R)) :=
-    Functor.HasRightDerivedFunctor.mk' ev.rightDerivedFunctorPlus ev.rightDerivedFunctorPlusUnit
+    Functor.HasRightDerivedFunctor.mk' ev.rightDerivedFunctorPlus ev.rightDerivedFunctorPlusUnith
   exact Stacks.Cohomology.FlasqueAcyclic.rightAcyclic_evaluation_of_isFlasque R P V
     (modulePushforward_underlying_isFlasque f I)
 
