@@ -62,8 +62,8 @@ vanishing.
 The vanishing is transported by `Stacks.CohomologyVanishing.subsingleton_ext_of_equivalence`,
 which crosses the two `Ext`-universes, and the object out of which `Ext` is taken is moved to its
 intended spelling by `Stacks.CohomologyVanishing.subsingleton_ext_of_iso_source` — exactly as in
-`StacksFrontier/AlgebraicGeometry/EtaleCohomology/DenseSubsiteSheafVanishingTransport.lean`, of which
-this file is the objectwise twin.
+`StacksFrontier/AlgebraicGeometry/EtaleCohomology/DenseSubsiteSheafVanishingTransport.lean`, of
+which this file is the objectwise twin.
 
 The two sites share their *morphism* universe. That is forced by the statement and not by the
 proof: `CategoryTheory.yoneda` on a category with morphisms in `Type a` takes values in presheaves
@@ -151,7 +151,9 @@ def pullbackFreeYonedaIso (U : C) :
 /-- Restriction along a dense subsite is additive, being an equivalence. -/
 private instance sheafEquiv_functor_additive :
     (Functor.IsDenseSubsite.sheafEquiv J K G AddCommGrpCat.{a}).functor.Additive :=
-  Functor.additive_of_preserves_binary_products _
+  have : (Functor.IsDenseSubsite.sheafEquiv J K G AddCommGrpCat.{a}).symm.functor.Additive :=
+    { map_add := by intro X Y f g; ext U; exact rfl }
+  Equivalence.inverse_additive (Functor.IsDenseSubsite.sheafEquiv J K G AddCommGrpCat.{a}).symm
 
 private instance sheafEquiv_symm_functor_additive :
     (Functor.IsDenseSubsite.sheafEquiv J K G AddCommGrpCat.{a}).symm.functor.Additive :=

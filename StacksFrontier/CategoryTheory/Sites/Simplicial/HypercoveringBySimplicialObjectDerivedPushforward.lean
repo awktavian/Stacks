@@ -100,8 +100,8 @@ Two things remain carried, and neither is discharged anywhere here.
   `StacksFrontier/CategoryTheory/Sites/Simplicial/AugmentationCechComplex.lean` has that exactness
   only in the two lowest degrees, positive-degree exactness needing the resolution of
   Stacks 0D78 together with the injective-resolution argument that applies it; the resolution
-  itself is `CategoryTheory.SimplicialSiteSituation.Augmentation.resolution`. Neither is the first page of that sequence
-  identified with `R^q a_{p,*} K_p`; the two other Stacks 0D7A clauses in
+  itself is `CategoryTheory.SimplicialSiteSituation.Augmentation.resolution`. Neither is the first
+  page of that sequence identified with `R^q a_{p,*} K_p`; the two other Stacks 0D7A clauses in
   `AugmentationFirstPage.lean` and `AugmentationComponentPushforwardAb.lean` supply that term and
   its attachment to the double complex, not the identification. Without convergence the sequence
   says nothing about `R^p a_*`, so `hacyclic` cannot be read off it.
@@ -162,10 +162,11 @@ an invertible morphism of complexes. -/
 theorem NatTrans.isIso_mapHomotopyCategory_app (α : F ⟶ G) [IsIso α] (c : ComplexShape ι)
     (M : HomotopyCategory V c) :
     IsIso ((NatTrans.mapHomotopyCategory α c).app M) := by
-  have := NatTrans.isIso_mapHomologicalComplex_app α c M.as
+  obtain ⟨M⟩ := M
+  have := NatTrans.isIso_mapHomologicalComplex_app α c M
   rw [NatTrans.mapHomotopyCategory_app]
   exact ((HomotopyCategory.quotient W c).mapIso
-    (asIso ((NatTrans.mapHomologicalComplex α c).app M.as))).isIso_hom
+    (asIso ((NatTrans.mapHomologicalComplex α c).app M))).isIso_hom
 
 /-- An invertible natural transformation of additive functors stays invertible on homotopy
 categories. -/
