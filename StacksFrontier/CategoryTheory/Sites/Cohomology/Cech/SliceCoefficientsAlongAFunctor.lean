@@ -51,7 +51,7 @@ namespace Stacks.CechSite
 open CategoryTheory CategoryTheory.Limits Opposite
 
 attribute [local implicit_reducible] cechFormalCoproduct cechFormalCoproductMap
-  CategoryTheory.PreZeroHypercover.map CategoryTheory.Over.post
+  CategoryTheory.PreZeroHypercover.map
 
 variable {C : Type u} [Category.{v} C] {D : Type u₂} [Category.{v₂} D]
   (u : C ⥤ D) {X : C} (E : PreZeroHypercover.{w} X)
@@ -67,6 +67,7 @@ variable [hE : ∀ (n : ℕ) (i : Fin (n + 1) → E.I₀),
     P.map g.op ≫ (e Y' hY').hom = (e Y hY).hom ≫ Q.map ((Over.post u).map g).op)
   (hK : ∀ (n : ℕ) (i : Fin (n + 1) → E.I₀), K (∏ᶜ (fun a ↦ Over.mk (E.f (i a)))))
 
+omit [Preadditive A] [HasProducts A] in
 include he in
 /-- The naturality of the inverse identifications. -/
 theorem inv_comp_map_of_partialIso {Y Y' : Over X} (hY : K Y) (hY' : K Y') (g : Y' ⟶ Y) :
@@ -101,7 +102,7 @@ theorem sliceCechComplexMapDegree_comp_π (n : ℕ)
           Q.obj (op (((cechSimplicialObject (E.map u)).obj
               (op (SimplexCategory.mk n))).obj l))) i ≫
         Q.map (cechProductMapOfFunctor u E n i).op ≫ (e _ (hK n i)).inv :=
-  Pi.lift_π _ _
+  Pi.lift_comp_π _ _
 
 include he in
 attribute [local implicit_reducible] CategoryTheory.Limits.FormalCoproduct.evalOp in
@@ -151,7 +152,7 @@ theorem sliceCechComplexMapDegree_comm (n : ℕ) :
     sliceCechComplexMapDegree u E P Q K e hK n ≫ (sliceCechComplex E P).d n (n + 1) =
       (sliceCechComplex (E.map u) Q).d n (n + 1) ≫
         sliceCechComplexMapDegree u E P Q K e hK (n + 1) := by
-  show sliceCechComplexMapDegree u E P Q K e hK n ≫
+  change sliceCechComplexMapDegree u E P Q K e hK n ≫
       (AlgebraicTopology.AlternatingCofaceMapComplex.obj
         ((FormalCoproduct.cosimplicialObjectFunctor.{w} (cechSimplicialObject E)).obj
           P)).d n (n + 1) =
@@ -182,12 +183,12 @@ theorem isIso_sliceCechComplexMapDegree (n : ℕ)
   · apply Pi.hom_ext
     intro i
     have := h i
-    rw [Category.assoc, Pi.lift_π, ← Category.assoc, sliceCechComplexMapDegree_comp_π]
+    rw [Category.assoc, Pi.lift_comp_π, ← Category.assoc, sliceCechComplexMapDegree_comp_π]
     simp
   · apply Pi.hom_ext
     intro i
     have := h i
-    rw [Category.assoc, sliceCechComplexMapDegree_comp_π, ← Category.assoc, Pi.lift_π]
+    rw [Category.assoc, sliceCechComplexMapDegree_comp_π, ← Category.assoc, Pi.lift_comp_π]
     simp
 
 include he in

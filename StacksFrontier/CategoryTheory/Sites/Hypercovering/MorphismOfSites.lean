@@ -66,6 +66,12 @@ namespace Stacks.CategoryTheory.Hypercovering
 variable {C : Type uC} [Category.{vC} C]
 variable {D : Type uD} [Category.{vD} D]
 
+/-- Coproducts of presheaves of types indexed by `Type w`, stated directly: instance search for
+it times out on Lean v4.35.0 (through `UnivLE`). -/
+private instance hasCoproducts_functor_type (K : Type uA) [Category.{vA} K] :
+    HasCoproducts.{w} (K ⥤ Type (max w r)) :=
+  fun _ => functorCategoryHasColimitsOfShape
+
 /-- Local surjectivity is unchanged when all values are lifted to a larger universe. -/
 private lemma locallySurjective_ulift
     (J : GrothendieckTopology C) {P Q : Cᵒᵖ ⥤ Type r} (f : P ⟶ Q)
@@ -79,7 +85,7 @@ private lemma locallySurjective_ulift
   apply J.superset_covering ?_ (Presheaf.imageSieve_mem J f (ULift.down s))
   rintro V g ⟨t, ht⟩
   refine ⟨ULift.up t, ?_⟩
-  show ULift.up (f.app _ t) = ULift.up (Q.map g.op (ULift.down s))
+  change ULift.up (f.app _ t) = ULift.up (Q.map g.op (ULift.down s))
   exact congrArg ULift.up ht
 
 /-- Pullback of sheaves sends the sheafification of a locally surjective map of presheaves to a
@@ -189,8 +195,8 @@ private noncomputable def evalCompIso {A : Type uA} [Category.{vA} A]
         Sigma.ι (fun j : Y.I => F.obj (Y.obj j)) (f.f i)))
   apply Sigma.hom_ext
   intro i
-  simp only [Category.assoc, Sigma.ι_desc_assoc, ι_comp_sigmaComparison,
-    ι_comp_sigmaComparison_assoc, ← G.map_comp, Sigma.ι_desc]
+  simp only [Category.assoc, Sigma.ι_comp_desc_assoc, ι_comp_sigmaComparison,
+    ι_comp_sigmaComparison_assoc, ← G.map_comp, Sigma.ι_comp_desc]
 
 private noncomputable def associatedEvalIso :
     associatedPresheafFunctor.{q, w} (C := C) ≅
@@ -239,7 +245,7 @@ private noncomputable def associatedHomIso (V : C) :
     Sigma.desc (fun i : X.I => uliftYoneda.{w}.map (f.φ i) ≫
       Sigma.ι (fun j : Y.I => uliftYoneda.{w}.obj (Y.obj j)) (f.f i))).app (op V))
         (ULift.up (s.φ PUnit.unit))
-  rw [Sigma.ι_desc]
+  rw [Sigma.ι_comp_desc]
   rfl
 
 private lemma preservesLimits_associated (I : Type*) [Category I] :
@@ -356,7 +362,7 @@ private lemma unit_comp_matchingCone_π
   have hnat : X.map i.hom ≫
       η.app ((SimplexCategory.Truncated.inclusion n).op.obj i.right) =
       η.app m ≫ ((SimplicialObject.cosk n).obj X).map i.hom := η.naturality i.hom
-  show η.app m ≫
+  change η.app m ≫
     (((SimplicialObject.cosk n).obj X).map i.hom ≫ ε.app i.right) = X.map i.hom
   refine (Category.assoc _ _ _).symm.trans ?_
   refine (congrArg (fun f ↦ f ≫ ε.app i.right) hnat.symm).trans ?_
@@ -427,7 +433,6 @@ private lemma locallySurjective_higher_map
         (R.map_comp_assoc _ _ _).symm
       _ = R.map (X.map i.hom) ≫ e.hom.app _ := by
         rw [unit_comp_matchingCone_π]
-        rfl
       _ = (e.app (X.obj m)).hom ≫ SC.map ((X ⋙ mapFormalCoproduct u).map i.hom) :=
         e.hom.naturality (X.map i.hom)
       _ = _ := by

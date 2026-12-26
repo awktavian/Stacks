@@ -112,7 +112,7 @@ theorem isLocallyInjective_constantToCharacterTwistOver (h : IsTorsorObject act 
     have hmem := J.overEquiv_symm_mem_over X.unop ⊥ hbot
     rwa [show (Sieve.overEquiv X.unop).symm ⊥ = ⊥ by ext V' f; simp] at hmem
   · have heq : n = m :=
-      ULift.ext _ _ (h.zsmul_twistedGenerator_injective χ X.unop.hom hbot hnm)
+      ULift.ext (h.zsmul_twistedGenerator_injective χ X.unop.hom hbot hnm)
     subst heq
     simp
 
@@ -130,7 +130,7 @@ theorem isLocallySurjective_constantToCharacterTwistOver (h : IsTorsorObject act
   obtain ⟨n, hn⟩ := hfam g.left hg
   refine ⟨ULift.up n, ?_⟩
   rw [constantToCharacterTwistOver_app]
-  show _ = (characterTwistPresheaf W act χ).map g.left.op x
+  change _ = (characterTwistPresheaf W act χ).map g.left.op x
   rw [hn, Over.w g]
 
 /-! ### The twist is constant on the localized site -/

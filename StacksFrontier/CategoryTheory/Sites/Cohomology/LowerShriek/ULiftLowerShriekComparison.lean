@@ -37,9 +37,16 @@ one corepresenting section to the other; both sides commute with direct sums.
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
-universe r u₁
+universe v r u₁
 
 namespace Stacks.Cohomology.DerivedLowerShriek.ULiftComparison
+
+/- Instance search for coproducts of sheaves of modules times out since the Lean v4.35.0 bump;
+this local instance gives the direct route. -/
+local instance (priority := high) hasColimitsOfShape_discrete_presheafOfModules
+    {C : Type*} [Category* C] (R : Cᵒᵖ ⥤ RingCat.{v}) (I : Type v) :
+    HasColimitsOfShape (Discrete I) (PresheafOfModules.{v} R) :=
+  PresheafOfModules.hasColimitsOfShape R (Discrete I)
 
 variable {C : Type u₁} [Category.{r} C] {D : Type u₁} [Category.{r} D]
   (J : GrothendieckTopology C) (K : GrothendieckTopology D) (f : C ⥤ D)
@@ -78,6 +85,10 @@ def lowerShriekULiftComparison :
     (Stacks.SheafOfModules.lowerShriekAdjunction.{max u₁ r} J K f O)).symm
       (TwoSquare.mk _ _ _ _ (restrictionULiftIso J K f O).hom)
 
+omit [HasWeakSheafify J AddCommGrpCat.{r}] [J.WEqualsLocallyBijective AddCommGrpCat.{r}]
+  [HasWeakSheafify K AddCommGrpCat.{r}] [K.WEqualsLocallyBijective AddCommGrpCat.{r}]
+  [HasWeakSheafify J AddCommGrpCat.{max u₁ r}]
+  [J.WEqualsLocallyBijective AddCommGrpCat.{max u₁ r}] in
 /-- The defining property of the comparison: after the unit of `g_! ⊣ g^*` at the raised
 universe, its restriction is the universe lift of the unit at the universe of the rings. -/
 theorem lowerShriekULiftComparison_unit (M : SheafOfModules.{r} (inverseImageRing J K f O)) :
@@ -169,7 +180,7 @@ theorem _root_.CategoryTheory.NatTrans.isIso_app_sigma {A B : Type*} [Category A
   have he : (IsColimit.coconePointsIsoOfNatIso h₁ h₂ w).hom = α.app (∐ X) := by
     refine h₁.hom_ext (fun i => ?_)
     rw [IsColimit.comp_coconePointsIsoOfNatIso_hom]
-    simp [w, h₁, h₂]
+    simp [w]
   rw [← he]
   infer_instance
 
@@ -197,11 +208,11 @@ theorem isIso_lowerShriekULiftComparison_app {M : SheafOfModules.{r} (inverseIma
   have : PreservesColimitsOfSize.{r, r}
       (Stacks.SheafOfModules.lowerShriek.{max u₁ r} J K f O) :=
     (Stacks.SheafOfModules.lowerShriekAdjunction.{max u₁ r} J K f O).leftAdjoint_preservesColimits
-  exact (NatTrans.isIso_app_iff_of_iso (lowerShriekULiftComparison J K f O).natTrans φ).1
+  exact (NatTrans.isIso_app_iff_of_iso (lowerShriekULiftComparison J K f O) φ).1
     (NatTrans.isIso_app_sigma (F₁ := sourceULift J K f O ⋙
         Stacks.SheafOfModules.lowerShriek.{max u₁ r} J K f O)
       (F₂ := lowerShriekModules J K f O ⋙ targetULift K O)
-      (lowerShriekULiftComparison J K f O).natTrans X
+      (lowerShriekULiftComparison J K f O) X
       (fun i => isIso_lowerShriekULiftComparison_app_extensionByZeroUnit J K f O (U i)))
 
 end Sums
@@ -212,6 +223,15 @@ section Lifted
 variable (O' : Sheaf K CommRingCat.{r}) [K.HasSheafCompose (forget₂ CommRingCat.{r} RingCat.{r})]
   [K.HasSheafCompose (forget₂ CommRingCat.{max r u₁} RingCat.{max r u₁})]
 
+omit [f.IsCocontinuous J K]
+  [HasWeakSheafify J AddCommGrpCat.{r}] [J.WEqualsLocallyBijective AddCommGrpCat.{r}]
+  [HasWeakSheafify K AddCommGrpCat.{r}] [K.WEqualsLocallyBijective AddCommGrpCat.{r}]
+  [HasWeakSheafify J AddCommGrpCat.{max u₁ r}]
+  [J.WEqualsLocallyBijective AddCommGrpCat.{max u₁ r}]
+  [HasWeakSheafify K AddCommGrpCat.{max u₁ r}]
+  [K.WEqualsLocallyBijective AddCommGrpCat.{max u₁ r}]
+  [K.HasSheafCompose (forget₂ CommRingCat.{r} RingCat.{r})]
+  [K.HasSheafCompose (forget₂ CommRingCat.{max r u₁} RingCat.{max r u₁})] in
 /-- The transport of sheaves of modules to the raised structure sheaf preserves corepresenting
 sections: it is an equivalence acting as the identity on sections. -/
 theorem isCorepresentingSection_sourceModulesEquivalence
@@ -285,6 +305,12 @@ def extensionByZeroUnitULiftIso (U : C) :
   have : IsIso φ := Stacks.SheafOfModules.isIso_of_isCorepresentingSection hJ hΛ φ hφ
   exact asIso φ
 
+omit [f.IsCocontinuous J K]
+  [HasWeakSheafify K AddCommGrpCat.{r}] [K.WEqualsLocallyBijective AddCommGrpCat.{r}]
+  [HasWeakSheafify K AddCommGrpCat.{max u₁ r}]
+  [K.WEqualsLocallyBijective AddCommGrpCat.{max u₁ r}]
+  [K.HasSheafCompose (forget₂ CommRingCat.{r} RingCat.{r})]
+  [K.HasSheafCompose (forget₂ CommRingCat.{max r u₁} RingCat.{max r u₁})] in
 /-- **S1: the universe lift of a direct sum of the `j_{U!} O_U`, read over the raised structure
 sheaf, is a direct sum of the `j_{U!} O_U` at the raised universe**, the hypothesis of
 `Stacks.Cohomology.DerivedLowerShriek.ULift.derivedLowerShriekObjQIso`. -/

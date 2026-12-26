@@ -80,7 +80,7 @@ def cechNerveTerminalFromCompIso (A : D) :
       refine Limits.Pi.hom_ext _ _ fun k => ?_
       simp only [Functor.comp_map, PreservesProduct.iso_hom]
       dsimp only [cechNerveTerminalFrom]
-      simp only [Category.assoc, piComparison_comp_π, Limits.Pi.lift_π, ← G.map_comp])
+      simp only [Category.assoc, piComparison_comp_π, Limits.Pi.lift_comp_π, ← G.map_comp])
 
 end PreservesProducts
 
@@ -138,7 +138,7 @@ theorem isHypercoveringAugmentation_of_iso_cechNerveTerminalFrom (J : Pretopolog
     ⟨isCoveringOver_terminal_from_of_mem J _ ?_,
       (SimplicialObject.truncation 0).obj L,
       ⟨E ≪≫ asIso ((SimplicialObject.coskAdj 0).unit.app L)⟩⟩
-  show Presieve.ofArrows (fun _ : PUnit.{v + 1} => (W.obj (op ⦋0⦌)).left)
+  change Presieve.ofArrows (fun _ : PUnit.{v + 1} => (W.obj (op ⦋0⦌)).left)
     (fun _ => (W.obj (op ⦋0⦌)).hom) ∈ J X
   rwa [Presieve.ofArrows_pUnit]
 

@@ -46,7 +46,7 @@ abbrev freeObjMatrixKernelSplitting (n : ℕ) : C := ⨁ fun _ : Fin n => O
 `ψ : R → End O`: its component from the `j`th summand to the `i`th is `ψ (M i j)`. -/
 def matrixHomMatrixKernelSplitting {m n : ℕ} (M : Matrix (Fin m) (Fin n) R) :
     freeObjMatrixKernelSplitting O n ⟶ freeObjMatrixKernelSplitting O m :=
-  biproduct.matrix fun j i => (ψ (M i j) : O ⟶ O)
+  biproduct.matrix fun j i => (ψ (M i j)).asHom
 
 variable {O ψ}
 
@@ -55,7 +55,7 @@ variable {O ψ}
 theorem ι_matrixHom_π_matrixKernelSplitting {m n : ℕ} (M : Matrix (Fin m) (Fin n) R) (j : Fin n)
     (i : Fin m) :
     biproduct.ι _ j ≫ matrixHomMatrixKernelSplitting O ψ M ≫ biproduct.π _ i =
-      (ψ (M i j) : O ⟶ O) := by
+      (ψ (M i j)).asHom := by
   simp [matrixHomMatrixKernelSplitting]
 
 /-- Two morphisms `O^n ⟶ O^m` are equal if all their components agree. -/
@@ -72,11 +72,11 @@ theorem matrixHom_mul_matrixKernelSplitting {l m n : ℕ} (M : Matrix (Fin l) (F
     matrixHomMatrixKernelSplitting O ψ (M * N) =
       matrixHomMatrixKernelSplitting O ψ N ≫ matrixHomMatrixKernelSplitting O ψ M := by
   refine matrixHom_ext_matrixKernelSplitting fun j i => ?_
-  rw [ι_matrixHom_π_matrixKernelSplitting, Matrix.mul_apply, map_sum, Category.assoc,
+  rw [ι_matrixHom_π_matrixKernelSplitting, Matrix.mul_apply, map_sum, End.sum_asHom, Category.assoc,
     ← Category.assoc, matrixHomMatrixKernelSplitting, biproduct.ι_matrix,
     matrixHomMatrixKernelSplitting, biproduct.matrix_π, biproduct.lift_desc]
   refine Finset.sum_congr rfl fun k _ => ?_
-  rw [map_mul, End.mul_def]
+  rw [map_mul, End.mul_asHom]
 
 /-- The identity matrix gives the identity morphism. -/
 theorem matrixHom_one_matrixKernelSplitting {n : ℕ} :
@@ -85,8 +85,9 @@ theorem matrixHom_one_matrixKernelSplitting {n : ℕ} :
   rw [ι_matrixHom_π_matrixKernelSplitting, Category.id_comp, biproduct.ι_π, Matrix.one_apply]
   by_cases h : i = j
   · subst h
-    simp [End.one_def]
-  · rw [if_neg h, dif_neg (Ne.symm h), map_zero]
+    simp [End.one_asHom]
+  · rw [ite_eq_right h, dite_eq_right (Ne.symm h), map_zero]
+    rfl
 
 /-- The zero matrix gives the zero morphism. -/
 theorem matrixHom_zero_matrixKernelSplitting {m n : ℕ} :
@@ -109,7 +110,7 @@ theorem matrixHom_injective_matrixKernelSplitting (hψ : Function.Injective ψ) 
   apply hψ
   have := ι_matrixHom_π_matrixKernelSplitting (ψ := ψ) M j i
   rw [h, ι_matrixHom_π_matrixKernelSplitting] at this
-  exact this.symm
+  exact End.homEquiv.injective this.symm
 
 /-- **A free kernel splitting gives a kernel.** If `V U = 1`, `A U = 0` and `W A + U V = 1`, then
 `U : O^r ⟶ O^n` is a kernel of `A : O^n ⟶ O^m`. -/
@@ -161,7 +162,7 @@ theorem exists_matrixHom_eq_matrixKernelSplitting (hψ : Function.Surjective ψ)
     (f : freeObjMatrixKernelSplitting O n ⟶ freeObjMatrixKernelSplitting O m) :
     ∃ M : Matrix (Fin m) (Fin n) R, matrixHomMatrixKernelSplitting O ψ M = f := by
   choose c hc using fun (i : Fin m) (j : Fin n) =>
-    hψ (biproduct.ι (fun _ : Fin n => O) j ≫ f ≫ biproduct.π (fun _ : Fin m => O) i)
+    hψ (End.of (biproduct.ι (fun _ : Fin n => O) j ≫ f ≫ biproduct.π (fun _ : Fin m => O) i))
   exact ⟨Matrix.of c, matrixHom_ext_matrixKernelSplitting fun j i => by
     rw [ι_matrixHom_π_matrixKernelSplitting, Matrix.of_apply, hc]⟩
 
@@ -205,14 +206,14 @@ def freeObjMapIsoMatrixKernelSplitting (n : ℕ) :
 matrix**, for any ring map `θ` compatible with conjugation by `e`. -/
 theorem freeObjMapIso_inv_map_matrixHom_matrixKernelSplitting {R' : Type*} [CommRing R']
     (ψ' : R' →+* End O')
-    (θ : R →+* R') (hθ : ∀ a, (ψ' (θ a) : O' ⟶ O') = e.inv ≫ F.map (ψ a : O ⟶ O) ≫ e.hom)
+    (θ : R →+* R') (hθ : ∀ a, (ψ' (θ a)).asHom = e.inv ≫ F.map (ψ a).asHom ≫ e.hom)
     {m n : ℕ} (M : Matrix (Fin m) (Fin n) R) :
     (freeObjMapIsoMatrixKernelSplitting F e n).inv ≫
         F.map (matrixHomMatrixKernelSplitting O ψ M) ≫
           (freeObjMapIsoMatrixKernelSplitting F e m).hom =
       matrixHomMatrixKernelSplitting O' ψ' (M.map θ) := by
   have key := Functor.mapBiproduct_inv_map_matrix F
-    (fun (j : Fin n) (i : Fin m) => (ψ (M i j) : O ⟶ O))
+    (fun (j : Fin n) (i : Fin m) => (ψ (M i j)).asHom)
   simp only [freeObjMapIsoMatrixKernelSplitting, Iso.trans_inv, Iso.trans_hom, biproduct.mapIso_inv,
     biproduct.mapIso_hom, Category.assoc, matrixHomMatrixKernelSplitting]
   rw [reassoc_of% key]
@@ -223,37 +224,38 @@ end Functor
 
 section Central
 
-variable (η : End (𝟭 C)) {x : R} (hη : η.app O = ψ x)
+variable (η : End (𝟭 C)) {x : R} (hη : η.asHom.app O = (ψ x).asHom)
 include hη
 
 /-- **An endomorphism of the identity functor acting on `O` as `ψ x` acts on `O^n` as the scalar
 matrix `x · 1`.** -/
 theorem app_freeObj_eq_matrixHom_smul_one_matrixKernelSplitting (n : ℕ) :
-    η.app (freeObjMatrixKernelSplitting O n) =
+    η.asHom.app (freeObjMatrixKernelSplitting O n) =
       matrixHomMatrixKernelSplitting O ψ (x • (1 : Matrix (Fin n) (Fin n) R)) := by
   classical
   refine matrixHom_ext_matrixKernelSplitting fun j i => ?_
-  have hnat : biproduct.ι (fun _ : Fin n => O) j ≫ η.app (freeObjMatrixKernelSplitting O n) =
-      η.app O ≫ biproduct.ι (fun _ : Fin n => O) j := η.naturality _
+  have hnat : biproduct.ι (fun _ : Fin n => O) j ≫ η.asHom.app (freeObjMatrixKernelSplitting O n) =
+      η.asHom.app O ≫ biproduct.ι (fun _ : Fin n => O) j := η.asHom.naturality _
   rw [reassoc_of% hnat, ι_matrixHom_π_matrixKernelSplitting, hη, biproduct.ι_π,
     Matrix.smul_apply, Matrix.one_apply]
   by_cases h : j = i
   · subst h
     simp
-  · rw [dif_neg h, if_neg (Ne.symm h), comp_zero, smul_zero, map_zero]
+  · rw [dite_eq_right h, ite_eq_right (Ne.symm h), comp_zero, smul_zero, map_zero]
+    rfl
 
 /-- **A scalar `x` with `N A = x · 1` kills the kernel of `A`**: an endomorphism of the identity
 functor acting on `O` as `ψ x` is zero on the kernel of the morphism of `A`. -/
 theorem app_kernel_matrixHom_eq_zero_matrixKernelSplitting {m n : ℕ} {A : Matrix (Fin m) (Fin n) R}
     [HasKernel (matrixHomMatrixKernelSplitting O ψ A)] {N : Matrix (Fin n) (Fin m) R}
     (hN : N * A = x • (1 : Matrix (Fin n) (Fin n) R)) :
-    η.app (kernel (matrixHomMatrixKernelSplitting O ψ A)) = 0 := by
+    η.asHom.app (kernel (matrixHomMatrixKernelSplitting O ψ A)) = 0 := by
   rw [← cancel_mono (kernel.ι (matrixHomMatrixKernelSplitting O ψ A)), zero_comp]
-  have hnat : η.app (kernel (matrixHomMatrixKernelSplitting O ψ A)) ≫
+  have hnat : η.asHom.app (kernel (matrixHomMatrixKernelSplitting O ψ A)) ≫
         kernel.ι (matrixHomMatrixKernelSplitting O ψ A) =
       kernel.ι (matrixHomMatrixKernelSplitting O ψ A) ≫
-        η.app (freeObjMatrixKernelSplitting O n) :=
-    (η.naturality _).symm
+        η.asHom.app (freeObjMatrixKernelSplitting O n) :=
+    (η.asHom.naturality _).symm
   rw [hnat, app_freeObj_eq_matrixHom_smul_one_matrixKernelSplitting η hη, ← hN,
     matrixHom_mul_matrixKernelSplitting, kernel.condition_assoc, zero_comp]
 
