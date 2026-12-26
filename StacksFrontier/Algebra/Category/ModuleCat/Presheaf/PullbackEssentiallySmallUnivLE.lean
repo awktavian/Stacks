@@ -136,7 +136,7 @@ lemma ι_fromFreePresentation (M : PresheafOfModules.{v} R) (i : I) (x : M.obj (
     Sigma.ι (freePresentationDiagram R ι M) (⟨i, x⟩ : freePresentationIndex R ι M) ≫
         fromFreePresentation R ι M =
       fromFreeYonedaShrink R x :=
-  Sigma.ι_desc _ _
+  Sigma.ι_comp_desc _ _
 
 omit [∀ X, Small.{v} (R.obj X)] [LocallySmall.{v} C] in
 /-- Two morphisms of presheaves of modules out of `M` agree as soon as they agree on the
@@ -230,6 +230,9 @@ theorem pullbackObjIsDefined_eq_top_of_family {I : Type v} (ι : I → C)
   simp only [Pi.top_apply, Prop.top_eq_true, iff_true]
   refine Functor.leftAdjointObjIsDefined_of_isColimit
     (isColimitFreePresentationCokernelCofork S ι hι M) ?_
+  have (J : Type v) : HasColimitsOfShape (Discrete J) (PresheafOfModules.{v} R) :=
+    have : HasColimitsOfShape (Discrete J) AddCommGrpCat.{v} := AddCommGrpCat.hasColimitsOfShape
+    PresheafOfModules.hasColimitsOfShape R (Discrete J)
   rintro (_ | _) <;>
     exact Functor.leftAdjointObjIsDefined_colimit _
       (fun _ ↦ pullbackObjIsDefined_freeObjShrink_yoneda.{v} φ _)
