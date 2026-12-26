@@ -179,7 +179,7 @@ theorem symAlgBaseChangeInv_lift (x : SymmetricAlgebra A M) :
       (Algebra.TensorProduct.includeRight :
         SymmetricAlgebra A M →ₐ[A] B ⊗[A] SymmetricAlgebra A M) := by
     refine SymmetricAlgebra.algHom_ext (LinearMap.ext fun m => ?_)
-    show symAlgBaseChangeInv B M (SymmetricAlgebra.lift (toSymBaseChange B M)
+    change symAlgBaseChangeInv B M (SymmetricAlgebra.lift (toSymBaseChange B M)
       (SymmetricAlgebra.ι A M m)) = 1 ⊗ₜ[A] SymmetricAlgebra.ι A M m
     rw [SymmetricAlgebra.lift_ι_apply, toSymBaseChange_apply, symAlgBaseChangeInv_ι,
       LinearMap.baseChange_tmul]
@@ -195,7 +195,6 @@ noncomputable def symAlgBaseChangeEquiv :
       change symAlgBaseChangeHom B M (symAlgBaseChangeInv B M
         (SymmetricAlgebra.ι B (B ⊗[A] M) x)) = SymmetricAlgebra.ι B (B ⊗[A] M) x
       induction x with
-      | zero => rw [map_zero, map_zero, map_zero]
       | tmul b m =>
           rw [symAlgBaseChangeInv_ι, LinearMap.baseChange_tmul, symAlgBaseChangeHom_tmul,
             SymmetricAlgebra.lift_ι_apply, toSymBaseChange_apply, ← Algebra.smul_def,
@@ -223,7 +222,6 @@ theorem span_range_ι_one_tmul :
     exact LinearMap.mem_range_self _ _
   · rintro _ ⟨x, rfl⟩
     induction x with
-    | zero => simp
     | tmul b m =>
         rw [ι_tmul_eq_smul_ι_one_tmul]
         exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨m, rfl⟩)
@@ -247,7 +245,7 @@ theorem map_symAlgBaseChangeEquiv_baseChange_one :
       Set.range fun m : M => SymmetricAlgebra.ι B (B ⊗[A] M) (1 ⊗ₜ[A] m) := by
     rw [← Set.range_comp, ← Set.range_comp]
     refine congrArg Set.range (funext fun m => ?_)
-    show symAlgBaseChangeEquiv B M (1 ⊗ₜ[A] SymmetricAlgebra.ι A M m) = _
+    change symAlgBaseChangeEquiv B M (1 ⊗ₜ[A] SymmetricAlgebra.ι A M m) = _
     rw [symAlgBaseChangeEquiv_apply, symAlgBaseChangeHom_tmul, map_one, one_mul,
       SymmetricAlgebra.lift_ι_apply, toSymBaseChange_apply]
   rw [hr, Submodule.baseChange_span, Submodule.map_span, hset, span_range_ι_one_tmul]
@@ -332,8 +330,7 @@ degree-one generator of the base-changed module. -/
 theorem symmetricAlgebraBaseChange_symm_baseChange_ι (z : A ⊗[R] M) :
     (symmetricAlgebraBaseChange R A M).symm
         (LinearMap.baseChange A (ι R M) z) = ι A (A ⊗[R] M) z := by
-  induction z using TensorProduct.induction_on with
-  | zero => simp
+  induction z using TensorProduct.inductionOn with
   | add z w hz hw => rw [map_add, map_add, hz, hw, map_add]
   | tmul a m =>
       rw [LinearMap.baseChange_tmul, TensorProduct.tmul_eq_smul_one_tmul, map_smul,
@@ -381,14 +378,12 @@ theorem baseChange_ι_mul_mem_range (i : ℕ) (z : A ⊗[R] M)
     (y : A ⊗[R] SymPow.symmetricPower i R M) :
     LinearMap.baseChange A (ι R M) z * symmetricPowerBaseChangeIncl R A M i y ∈
       LinearMap.range (symmetricPowerBaseChangeIncl R A M (i + 1)) := by
-  induction z using TensorProduct.induction_on with
-  | zero => simp
+  induction z using TensorProduct.inductionOn with
   | add z w hz hw =>
       rw [map_add, add_mul]
       exact Submodule.add_mem _ hz hw
   | tmul a m =>
-      induction y using TensorProduct.induction_on with
-      | zero => simp
+      induction y using TensorProduct.inductionOn with
       | add y₁ y₂ h₁ h₂ =>
           rw [map_add, mul_add]
           exact Submodule.add_mem _ h₁ h₂
@@ -411,7 +406,7 @@ theorem symmetricAlgebraBaseChange_symm_one_tmul_mem :
           (algebraMap R A r) ⊗ₜ[R] (1 : SymmetricAlgebra R M) := by
         rw [Algebra.algebraMap_eq_smul_one, Algebra.algebraMap_eq_smul_one,
           TensorProduct.smul_tmul]
-      show _ ∈ (LinearMap.range (ι A (A ⊗[R] M))) ^ 0
+      change _ ∈ (LinearMap.range (ι A (A ⊗[R] M))) ^ 0
       rw [h1, TensorProduct.tmul_eq_smul_one_tmul,
         ← Algebra.TensorProduct.one_def, map_smul, map_one, pow_zero]
       exact Submodule.smul_mem _ _ (Submodule.one_le.1 le_rfl)
@@ -423,7 +418,7 @@ theorem symmetricAlgebraBaseChange_symm_one_tmul_mem :
       have h2 : (1 : A) ⊗ₜ[R] ((ι R M m : SymmetricAlgebra R M) * x) =
           ((1 : A) ⊗ₜ[R] (ι R M m : SymmetricAlgebra R M)) * ((1 : A) ⊗ₜ[R] x) := by
         rw [Algebra.TensorProduct.tmul_mul_tmul, one_mul]
-      show _ ∈ (LinearMap.range (ι A (A ⊗[R] M))) ^ (k + 1)
+      change _ ∈ (LinearMap.range (ι A (A ⊗[R] M))) ^ (k + 1)
       rw [h2, map_mul, symmetricAlgebraBaseChange_symm_tmul_ι, pow_succ']
       exact Submodule.mul_mem_mul (LinearMap.mem_range_self _ _) ih
 
@@ -433,8 +428,7 @@ theorem symmetricAlgebraBaseChange_symm_incl_mem (n : ℕ)
     (y : A ⊗[R] SymPow.symmetricPower n R M) :
     (symmetricAlgebraBaseChange R A M).symm (symmetricPowerBaseChangeIncl R A M n y) ∈
       SymPow.symmetricPower n A (A ⊗[R] M) := by
-  induction y using TensorProduct.induction_on with
-  | zero => simp
+  induction y using TensorProduct.inductionOn with
   | add y₁ y₂ h₁ h₂ =>
       rw [map_add, map_add]
       exact Submodule.add_mem _ h₁ h₂
@@ -454,11 +448,11 @@ theorem exists_eq_symmetricAlgebraBaseChange_symm_incl :
   induction hw using Submodule.pow_induction_on_left' with
   | algebraMap a =>
       refine ⟨a ⊗ₜ[R] ⟨1, ?_⟩, ?_⟩
-      · show (1 : SymmetricAlgebra R M) ∈ (LinearMap.range (ι R M)) ^ 0
+      · change (1 : SymmetricAlgebra R M) ∈ (LinearMap.range (ι R M)) ^ 0
         rw [pow_zero]
         exact Submodule.one_le.1 le_rfl
       · rw [symmetricPowerBaseChangeIncl_tmul]
-        show (symmetricAlgebraBaseChange R A M).symm
+        change (symmetricAlgebraBaseChange R A M).symm
           (a ⊗ₜ[R] (1 : SymmetricAlgebra R M)) = _
         rw [TensorProduct.tmul_eq_smul_one_tmul,
           ← Algebra.TensorProduct.one_def, map_smul, map_one,
