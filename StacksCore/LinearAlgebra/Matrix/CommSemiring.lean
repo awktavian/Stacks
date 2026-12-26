@@ -239,7 +239,7 @@ theorem adjp_updateRow_single (M : Matrix n n R) (s : ℤˣ) (i j : n) :
 matrix `M.updateRow j (Pi.single i 1)`. -/
 theorem adjp_eq_detp_updateRow (M : Matrix n n R) (s : ℤˣ) (i j : n) :
     M.adjp s i j = (M.updateRow j (Pi.single i 1)).detp s := by
-  rw [← adjp_updateRow_single, ← mul_adjp_apply_eq _ _ j, mul_apply]
+  rw [← adjp_updateRow_single, ← mul_adjp_apply_eq _ _ j, Matrix.mul_apply]
   simp [updateRow_apply, Pi.single_apply]
 
 /-- Cofactor expansion of `detp s` along the zeroth row. -/

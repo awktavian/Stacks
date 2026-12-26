@@ -401,7 +401,7 @@ theorem rationallyEquivalentToZero_neg (C : ChowSituation.{u}) {X : Scheme.{u}}
 @[stacks 02RW "cycles rationally equivalent to zero"]
 def rationalEquivalences (C : ChowSituation.{u}) {X : Scheme.{u}} (p : X ⟶ C.S)
     [LocallyOfFiniteType p] (k : ℤ) : AddSubgroup (CycleGroup C p k) where
-  carrier := IsRationallyEquivalentToZero C p k
+  carrier := {α | IsRationallyEquivalentToZero C p k α}
   zero_mem' := rationallyEquivalentToZero_zero C p k
   add_mem' := rationallyEquivalentToZero_add C p k
   neg_mem' := rationallyEquivalentToZero_neg C p k
