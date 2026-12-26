@@ -81,16 +81,14 @@ theorem rightAcyclic_cycles_and_preservesLeftHomologyOf_sc (K : CochainComplex C
     G.rightAcyclic (K.cycles n) ∧ G.PreservesLeftHomologyOf (K.sc n) := by
   induction n with
   | zero =>
-    refine ⟨(NatTrans.isIso_app_iff_of_iso G.rightDerivedFunctorPlusUnit
-      ((HomotopyCategory.Plus.singleFunctor C 0).mapIso
-        (asIso (K.homologyπ 0)).symm)).mp (hH 0), ?_⟩
+    refine ⟨(G.rightAcyclic).prop_of_iso (asIso (K.homologyπ 0)).symm (hH 0), ?_⟩
     exact G.preservesLeftHomology_of_zero_f (K.sc 0) (by simp [HomologicalComplex.sc]; rfl)
   | succ n ih =>
     have hp : (ComplexShape.up ℕ).prev (n + 1) = n := by simp
     have hn : (ComplexShape.up ℕ).next n = n + 1 := by simp
     let k : K.cycles n ⟶ (K.sc (n + 1)).X₁ := K.iCycles n ≫ (K.XIsoOfEq hp).inv
     have wk : k ≫ (K.sc (n + 1)).f = 0 := by
-      show (K.iCycles n ≫ (K.XIsoOfEq hp).inv) ≫ K.d _ (n + 1) = 0
+      change (K.iCycles n ≫ (K.XIsoOfEq hp).inv) ≫ K.d _ (n + 1) = 0
       rw [Category.assoc, K.XIsoOfEq_inv_comp_d, K.iCycles_d]
     have w : k ≫ (K.sc (n + 1)).toCycles = 0 := by
       rw [← cancel_mono (K.sc (n + 1)).iCycles, Category.assoc,
@@ -98,7 +96,7 @@ theorem rightAcyclic_cycles_and_preservesLeftHomologyOf_sc (K : CochainComplex C
     have hk0 : IsLimit (KernelFork.ofι k wk) := by
       refine IsKernel.ofIso (K.d n (n + 1)) (K.cyclesIsKernel n (n + 1) hn)
         (KernelFork.ofι k wk) (K.XIsoOfEq hp).symm (Iso.refl _) (Iso.refl _) ?_ ?_
-      · show (K.XIsoOfEq hp).inv ≫ K.d _ _ = K.d n _ ≫ 𝟙 _
+      · change (K.XIsoOfEq hp).inv ≫ K.d _ _ = K.d n _ ≫ 𝟙 _
         simp
       · simp [k]
     have hk : IsLimit (KernelFork.ofι k w) :=
@@ -115,7 +113,7 @@ theorem isZero_rightDerivedPlus_of_neg {C D : Type*} [Category* C] [Category* D]
     (G : C ⥤ D) [G.Additive] (A : C) (q : ℤ) (hq : q < 0) :
     IsZero ((G.rightDerivedPlus q).obj A) :=
   ((G.isZero_and_preservesFiniteLimits_and_isIso_iff_preservesFiniteLimits
-    G.rightDerivedFunctorPlus G.rightDerivedFunctorPlusUnit).1 q hq).obj A
+    G.rightDerivedFunctorPlus G.rightDerivedFunctorPlusUnith).1 q hq).obj A
 
 end CategoryTheory.Functor
 
