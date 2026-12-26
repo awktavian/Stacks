@@ -66,7 +66,8 @@ transcendence basis it factors as `K ⊗[F(s)] (F(s) ⊗[F] T)`, and the two hal
 ## Implementation notes
 
 The basic API for the library's `IsNormalRing` that the proof needs is proved upstream, next to
-the definition in `StacksFrontier.RingTheory.IntegrallyClosed.Defs`: normality transports along a ring
+the definition in `StacksFrontier.RingTheory.IntegrallyClosed.Defs`: normality transports along a
+ring
 isomorphism (`IsNormalRing.congr`), passes to an arbitrary localization
 (`IsNormalRing.isLocalization`, which is Lemma 037C for a normal ring rather than for a normal
 domain), is read off at a prime through any model of the localization (`IsNormalRing.atPrime`), and
@@ -153,7 +154,6 @@ theorem TensorProduct.exists_algebraMap_eq_toIntegralClosure {D Q S : Type*} [Co
     ∃ y : S,
       algebraMap S (S ⊗[D] Q) y = (TensorProduct.toIntegralClosure D S Q z : S ⊗[D] Q) := by
   induction z with
-  | zero => exact ⟨0, by simp⟩
   | tmul s c =>
       obtain ⟨d, hd⟩ : ∃ d : D, algebraMap D Q d = (c : Q) := by
         have hc : (c : Q) ∈ (⊥ : Subalgebra D Q) := h ▸ c.2
@@ -329,7 +329,6 @@ theorem isNormalRing_tensorProduct_of_forall_fg_intermediateField
     (fun i => inclIntermediateFieldRange (A := A) i.1)
     (fun _ _ h => inclIntermediateFieldRange_mono h) (fun x => ?_) (fun i => ?_)
   · induction x with
-    | zero => exact ⟨Classical.arbitrary _, zero_mem _⟩
     | tmul l a =>
         refine ⟨⟨IntermediateField.adjoin k {l},
           IntermediateField.fg_adjoin_of_finite (Set.finite_singleton l)⟩,
@@ -414,7 +413,7 @@ private theorem isNormalRing_tensorProduct_of_isSeparablyGenerated (F : Type u) 
     [Field F] [Field K] [Algebra F K] [Algebra.IsSeparablyGenerated F K] (T : Type w) [CommRing T]
     [Algebra F T] (h : IsNormalRing T) : IsNormalRing (K ⊗[F] T) := by
   obtain ⟨s, hs, hsep⟩ :=
-    Algebra.IsSeparablyGenerated.exists_isTranscendenceBasis_and_isSeparable (k := F) (K := K)
+    Algebra.IsSeparablyGenerated.isSeparable (k := F) (K := K)
   have := hsep
   have e : FractionRing (MvPolynomial (s : Type v) F) ≃ₐ[F] IntermediateField.adjoin F s :=
     hs.1.aevalEquivField.trans (IntermediateField.equivOfEq (by rw [Subtype.range_coe]))
@@ -529,7 +528,8 @@ and of a polynomial ring over a normal ring (Lemma 00H1, `polynomial_ring_normal
 
 "Finitely generated field extension" is `Algebra.EssFiniteType k k'`, Mathlib's spelling of finite
 generation for field extensions (`IntermediateField.essFiniteType_iff`), as in the statement
-of Lemma 037X in the library; it is not `Algebra.FiniteType`, which for fields is the strictly stronger condition
+of Lemma 037X in the library; it is not `Algebra.FiniteType`, which for fields is the strictly
+stronger condition
 of being generated as a `k`-algebra, and would make item (2) miss `k(t)`.
 
 The test field of items (1)–(3) ranges over `Type u`, the universe of `k`, and this is the source's

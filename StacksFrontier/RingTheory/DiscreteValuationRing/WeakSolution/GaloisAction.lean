@@ -93,15 +93,13 @@ private def tensorAutHom {K L E : Type*} [Field K] [Field L] [Field E]
   map_one' := by
     apply AlgEquiv.ext
     intro x
-    induction x using TensorProduct.induction_on with
-    | zero => simp
+    induction x using TensorProduct.inductionOn with
     | tmul l e => simp [tensorAut_tmul]
     | add x y hx hy => simp [hx, hy]
   map_mul' g h := by
     apply AlgEquiv.ext
     intro x
-    induction x using TensorProduct.induction_on with
-    | zero => simp
+    induction x using TensorProduct.inductionOn with
     | tmul l e => simp [tensorAut_tmul]
     | add x y hx hy => simp [hx, hy]
 
@@ -293,8 +291,7 @@ private theorem fixed_tensor_mem_perfectClosure
   let e := TensorProduct.equivFinsuppOfBasisLeft (N := E) b
   have hcoord (g : E ≃ₐ[K] E) (t : L ⊗[K] E) (i : Module.Basis.ofVectorSpaceIndex K L) :
       e (tensorAut (L := L) g t) i = g (e t i) := by
-    induction t using TensorProduct.induction_on with
-    | zero => simp
+    induction t using TensorProduct.inductionOn with
     | tmul l z =>
         simp only [tensorAut_tmul, e,
           TensorProduct.equivFinsuppOfBasisLeft_apply_tmul_apply]
@@ -523,9 +520,9 @@ theorem normal_extension_acts_transitively_on_maximalSpectrum_integralClosure
       change q.asIdeal.comap (algebraMap B B₁) =
         q'.asIdeal.comap (algebraMap B B₁)
       exact (IsLocalRing.eq_maximalIdeal
-        (Ideal.isMaximal_comap_of_isIntegral_of_isMaximal q.asIdeal)).trans
+        (Ideal.isMaximal_under_of_isIntegral_of_isMaximal (R := B) q.asIdeal)).trans
         (IsLocalRing.eq_maximalIdeal
-          (Ideal.isMaximal_comap_of_isIntegral_of_isMaximal q'.asIdeal)).symm
+          (Ideal.isMaximal_under_of_isIntegral_of_isMaximal (R := B) q'.asIdeal)).symm
     obtain ⟨g, hg⟩ := exists_smul_of_under_eq_of_fixed_pow B B₁
       (K₁ ≃ₐ[K] K₁) (fun b hb => hfixed b hb) q.asIdeal q'.asIdeal hunder
     refine ⟨g, ?_⟩
