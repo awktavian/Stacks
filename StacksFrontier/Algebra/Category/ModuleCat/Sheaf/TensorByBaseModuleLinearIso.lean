@@ -132,7 +132,7 @@ theorem isLocallyInjective_of_injective_app
   equalizerSieve_mem {X} x y h := by
     refine J.superset_covering ?_ (hcov X.unop)
     rintro Z g ⟨W, i, f, hW, rfl⟩
-    show F.map (i ≫ f).op x = F.map (i ≫ f).op y
+    change F.map (i ≫ f).op x = F.map (i ≫ f).op y
     rw [op_comp, F.map_comp, ConcreteCategory.comp_apply, ConcreteCategory.comp_apply]
     refine congrArg (F.map i.op) (hinj W hW ?_)
     rw [NatTrans.naturality_apply φ, NatTrans.naturality_apply φ, h]
@@ -193,7 +193,7 @@ theorem presheafMult_app_apply (a : O.obj (op U₀)) (N : PMod O) (X : Cᵒᵖ) 
 theorem presheafMult_comp (a : O.obj (op U₀)) {N N' : PMod O} (f : N ⟶ N') :
     presheafMult hU₀ O a N ≫ f = f ≫ presheafMult hU₀ O a N' := by
   refine PresheafOfModules.hom_ext fun X => ModuleCat.hom_ext (LinearMap.ext fun x => ?_)
-  show (f.app X).hom ((O.map (hU₀.from X.unop).op a) • x)
+  change (f.app X).hom ((O.map (hU₀.from X.unop).op a) • x)
     = (O.map (hU₀.from X.unop).op a) • (f.app X).hom x
   exact (f.app X).hom.map_smul _ x
 
@@ -205,32 +205,44 @@ section Site
 variable (R : Type w) [CommRing R] {U₀ : C} (hU₀ : IsTerminal U₀)
   (J : GrothendieckTopology C)
   [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})] (O : Sheaf J CommRingCat.{w})
-  (𝓕 : SheafOfModules.{w} (ringSheaf J O)) (α : R →+* O.val.obj (op U₀))
+  (𝓕 : SheafOfModules.{w} (ringSheaf J O)) (α : R →+* O.obj.obj (op U₀))
+
+omit [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})] in
+/-- The rings of sections of `ringSheaf J O` are commutative (instance search no longer sees
+through the composite with `forget₂`). -/
+local instance commRingRingSheafObj (X : Cᵒᵖ) : CommRing ((ringSheaf J O).obj.obj X) :=
+  inferInstanceAs (CommRing (O.obj.obj X))
+
+omit [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})] in
+/-- The rings of sections of `ringSheaf J O` are commutative, in unbundled form. -/
+local instance isMulCommutativeRingSheafObj (X : Cᵒᵖ) :
+    IsMulCommutative ((ringSheaf J O).obj.obj X) :=
+  inferInstanceAs (IsMulCommutative (O.obj.obj X))
 
 omit [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})] in
 /-- The sections of the presheaf-level tensor functor on a morphism, on a pure tensor. -/
 theorem tensorByBaseModulePresheaf_map_app_tmul {M N : ModuleCat.{w} R} (ψ : M ⟶ N) (X : Cᵒᵖ)
-    (s : 𝓕.val.obj X) (b : O.val.obj X)
+    (s : 𝓕.val.obj X) (b : O.obj.obj X)
     (m : ((constantModulePresheaf (C := C) R).obj M).obj X) :
-    letI := ((coefficientMap R hU₀ (O := O.val) α).app X).hom.toAlgebra
+    letI := ((coefficientMap R hU₀ (O := O.obj) α).app X).hom.toAlgebra
     (((tensorByBaseModulePresheaf R hU₀ J O 𝓕 α).map ψ).app X).hom
-        (s ⊗ₜ[O.val.obj X] (b ⊗ₜ[(constantRingPresheaf (C := C) R).obj X] m))
-      = s ⊗ₜ[O.val.obj X] (b ⊗ₜ[(constantRingPresheaf (C := C) R).obj X]
+        (s ⊗ₜ[O.obj.obj X] (b ⊗ₜ[(constantRingPresheaf (C := C) R).obj X] m))
+      = s ⊗ₜ[O.obj.obj X] (b ⊗ₜ[(constantRingPresheaf (C := C) R).obj X]
           (((constantModulePresheaf (C := C) R).map ψ).app X).hom m) := by
   let := ((coefficientMap R hU₀ (O := O.obj) α).app X).hom.toAlgebra
-  show (𝓕.val.obj X ◁ ((changeOfRings (coefficientMap R hU₀ (O := O.obj) α)).map
+  change (𝓕.val.obj X ◁ ((changeOfRings (coefficientMap R hU₀ (O := O.obj) α)).map
       ((constantModulePresheaf (C := C) R).map ψ)).app X).hom _ = _
   exact congrArg (fun y => s ⊗ₜ[O.obj.obj X] y) (cofHom_app_tmul _ _ X b m)
 
 omit [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})] in
 /-- Tensoring on the left with a fixed presheaf of modules commutes with multiplication by a
 section over the terminal object. -/
-theorem tensorLeft_map_presheafMult (F : PMod O.val) (a : O.val.obj (op U₀)) (N : PMod O.val) :
-    (tensorLeft F).map (presheafMult hU₀ O.val a N)
-      = presheafMult hU₀ O.val a ((tensorLeft F).obj N) := by
+theorem tensorLeft_map_presheafMult (F : PMod O.obj) (a : O.obj.obj (op U₀)) (N : PMod O.obj) :
+    (tensorLeft F).map (presheafMult hU₀ O.obj a N)
+      = presheafMult hU₀ O.obj a ((tensorLeft F).obj N) := by
   refine PresheafOfModules.hom_ext fun X => ?_
   refine ModuleCat.hom_ext (TensorProduct.ext' fun s t => ?_)
-  show s ⊗ₜ[O.obj.obj X] ((O.obj.map (hU₀.from X.unop).op a) • t)
+  change s ⊗ₜ[O.obj.obj X] ((O.obj.map (hU₀.from X.unop).op a) • t)
     = (O.obj.map (hU₀.from X.unop).op a) • (s ⊗ₜ[O.obj.obj X] t)
   exact TensorProduct.tmul_smul _ s t
 
@@ -238,10 +250,10 @@ omit [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})] in
 /-- Extension of scalars along the coefficient map carries the action of a scalar on the
 identity to multiplication by the image of that scalar. -/
 theorem changeOfRings_constantModulePresheaf_map_smul_id (N : ModuleCat.{w} R) (r : R) :
-    (changeOfRings (coefficientMap R hU₀ (O := O.val) α)).map
+    (changeOfRings (coefficientMap R hU₀ (O := O.obj) α)).map
         ((constantModulePresheaf (C := C) R).map (r • 𝟙 N))
-      = presheafMult hU₀ O.val (α r)
-          ((changeOfRings (coefficientMap R hU₀ (O := O.val) α)).obj
+      = presheafMult hU₀ O.obj (α r)
+          ((changeOfRings (coefficientMap R hU₀ (O := O.obj) α)).obj
             ((constantModulePresheaf (C := C) R).obj N)) := by
   refine (homEquivCore (coefficientMap R hU₀ (O := O.obj) α) _ _).injective ?_
   refine PresheafOfModules.hom_ext fun X => ?_
@@ -259,17 +271,17 @@ theorem changeOfRings_constantModulePresheaf_map_smul_id (N : ModuleCat.{w} R) (
         ((1 : O.obj.obj X) ⊗ₜ[(constantRingPresheaf (C := C) R).obj X] x)
       = (1 : O.obj.obj X) ⊗ₜ[(constantRingPresheaf (C := C) R).obj X] (r' • x) := by
     rw [TensorProduct.smul_tmul', smul_eq_mul, mul_one, hc, TensorProduct.smul_tmul]
-  show (unitApp (coefficientMap R hU₀ (O := O.obj) α)
+  change (unitApp (coefficientMap R hU₀ (O := O.obj) α)
       ((changeOfRings (coefficientMap R hU₀ (O := O.obj) α)).map
         ((constantModulePresheaf (C := C) R).map (r • 𝟙 N))) X).hom x
     = (unitApp (coefficientMap R hU₀ (O := O.obj) α)
       (presheafMult hU₀ O.obj (α r) _) X).hom x
   rw [unitApp_apply, unitApp_apply]
-  show _ = (O.obj.map (hU₀.from X.unop).op (α r)) •
+  change _ = (O.obj.map (hU₀.from X.unop).op (α r)) •
       ((1 : O.obj.obj X) ⊗ₜ[(constantRingPresheaf (C := C) R).obj X] x)
   rw [h1]
   refine (cofHom_app_tmul _ _ X 1 x).trans (congrArg _ ?_)
-  show (r • 𝟙 N).hom x = r' • x
+  change (r • 𝟙 N).hom x = r' • x
   rw [ModuleCat.hom_smul]
   rfl
 
@@ -278,8 +290,8 @@ omit [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})] in
 multiplication by the image of that scalar. -/
 theorem tensorByBaseModulePresheaf_map_smul_id (N : ModuleCat.{w} R) (r : R) :
     (tensorByBaseModulePresheaf R hU₀ J O 𝓕 α).map (r • 𝟙 N)
-      = presheafMult hU₀ O.val (α r) ((tensorByBaseModulePresheaf R hU₀ J O 𝓕 α).obj N) := by
-  show (tensorLeft 𝓕.val).map ((changeOfRings (coefficientMap R hU₀ (O := O.obj) α)).map
+      = presheafMult hU₀ O.obj (α r) ((tensorByBaseModulePresheaf R hU₀ J O 𝓕 α).obj N) := by
+  change (tensorLeft 𝓕.val).map ((changeOfRings (coefficientMap R hU₀ (O := O.obj) α)).map
       ((constantModulePresheaf (C := C) R).map (r • 𝟙 N))) = _
   rw [changeOfRings_constantModulePresheaf_map_smul_id, tensorLeft_map_presheafMult]
   rfl
@@ -289,7 +301,7 @@ omit [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})] in
 to multiplication by the image of that scalar.** -/
 theorem tensorByBaseModulePresheaf_map_smul {M N : ModuleCat.{w} R} (r : R) (φ : M ⟶ N) :
     (tensorByBaseModulePresheaf R hU₀ J O 𝓕 α).map (r • φ) =
-      presheafMult hU₀ O.val (α r) ((tensorByBaseModulePresheaf R hU₀ J O 𝓕 α).obj M) ≫
+      presheafMult hU₀ O.obj (α r) ((tensorByBaseModulePresheaf R hU₀ J O 𝓕 α).obj M) ≫
         (tensorByBaseModulePresheaf R hU₀ J O 𝓕 α).map φ := by
   have key : r • φ = φ ≫ (r • 𝟙 N) := by
     rw [Linear.comp_smul, Category.comp_id]
@@ -303,12 +315,12 @@ omit [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [J.WEqualsLocallyBijective AddCommGrpCat.{w}] [HasWeakSheafify J AddCommGrpCat.{w}] in
 /-- Multiplication by a section over the terminal object, on a sheaf of modules, is
 multiplication by that section on the underlying presheaf. -/
-theorem forget_map_terminalSectionToEnd (a : O.val.obj (op U₀))
+theorem forget_map_terminalSectionToEnd (a : O.obj.obj (op U₀))
     (G : SheafOfModules.{w} (ringSheaf J O)) :
     (SheafOfModules.forget (ringSheaf J O) ⋙
           PresheafOfModules.restrictScalars (𝟙 (ringSheaf J O).obj)).map
-        ((Stacks.SheafOfModules.terminalSectionToEnd (ringSheaf J O) U₀ hU₀ a).app G)
-      = presheafMult hU₀ O.val a
+        ((Stacks.SheafOfModules.terminalSectionToEnd (ringSheaf J O) U₀ hU₀ a).asHom.app G)
+      = presheafMult hU₀ O.obj a
         ((SheafOfModules.forget (ringSheaf J O) ⋙
           PresheafOfModules.restrictScalars (𝟙 (ringSheaf J O).obj)).obj G) := by
   refine PresheafOfModules.hom_ext fun X => ?_
@@ -318,13 +330,13 @@ theorem forget_map_terminalSectionToEnd (a : O.val.obj (op U₀))
 omit [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})] in
 /-- **Sheafification carries multiplication by a section over the terminal object to
 multiplication by that section.** -/
-theorem sheafify_map_presheafMult (a : O.val.obj (op U₀)) (N : PMod O.val) :
-    (sheafify J O).map (presheafMult hU₀ O.val a N)
-      = (Stacks.SheafOfModules.terminalSectionToEnd (ringSheaf J O) U₀ hU₀ a).app
+theorem sheafify_map_presheafMult (a : O.obj.obj (op U₀)) (N : PMod O.obj) :
+    (sheafify J O).map (presheafMult hU₀ O.obj a N)
+      = (Stacks.SheafOfModules.terminalSectionToEnd (ringSheaf J O) U₀ hU₀ a).asHom.app
         ((sheafify J O).obj N) := by
-  show (PresheafOfModules.sheafification (𝟙 (ringSheaf J O).obj)).map
+  change (PresheafOfModules.sheafification (𝟙 (ringSheaf J O).obj)).map
       (presheafMult hU₀ O.obj a N)
-    = (Stacks.SheafOfModules.terminalSectionToEnd (ringSheaf J O) U₀ hU₀ a).app
+    = (Stacks.SheafOfModules.terminalSectionToEnd (ringSheaf J O) U₀ hU₀ a).asHom.app
       ((PresheafOfModules.sheafification (𝟙 (ringSheaf J O).obj)).obj N)
   refine ((PresheafOfModules.sheafificationAdjunction
     (𝟙 (ringSheaf J O).obj)).homEquiv N _).injective ?_
@@ -341,9 +353,9 @@ a scalar acts by multiplication by its image, a section of `O` over the terminal
 def linearOfCoefficientMap : Linear R (SheafOfModules.{w} (ringSheaf J O)) :=
   Stacks.SheafOfModules.linearOfTerminalSection (ringSheaf J O) R U₀ hU₀ α
 
+omit [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})] in
 /-- **`𝓕 ⊗_R (-)` is `R`-linear.** -/
-@[instance_reducible]
-def tensorByBaseModule_linear :
+theorem tensorByBaseModule_linear :
     letI := linearOfCoefficientMap R hU₀ J O α
     Functor.Linear R (tensorByBaseModule R hU₀ J O 𝓕 α) := by
   let := linearOfCoefficientMap R hU₀ J O α
@@ -372,7 +384,7 @@ theorem isIso_sheafificationHomEquiv_symm (M : ModuleCat.{w} R)
     (J.W_iff _).mp (J.W_of_isLocallyBijective _)
   rw [← isIso_iff_of_reflects_iso _ (SheafOfModules.toSheaf.{w} (ringSheaf J O)),
     PresheafOfModules.toSheaf_map_sheafificationHomEquiv_symm]
-  show IsIso ((presheafToSheaf J AddCommGrpCat.{w}).map
+  change IsIso ((presheafToSheaf J AddCommGrpCat.{w}).map
       ((PresheafOfModules.toPresheaf (ringSheaf J O).obj).map Φ) ≫
     (sheafificationAdjunction J AddCommGrpCat.{w}).counit.app
       ((SheafOfModules.toSheaf (ringSheaf J O)).obj G))
