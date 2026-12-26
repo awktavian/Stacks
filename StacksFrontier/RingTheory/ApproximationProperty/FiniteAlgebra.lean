@@ -48,8 +48,7 @@ private theorem exists_eq_sum_tmul {A B C : Type*} [CommRing A] [AddCommGroup B]
     [AddCommGroup C] [Module A C] {r : ℕ} (w : Fin r → B)
     (hw : Submodule.span A (Set.range w) = ⊤) (t : B ⊗[A] C) :
     ∃ c : Fin r → C, t = ∑ k, w k ⊗ₜ[A] c k := by
-  induction t using TensorProduct.induction_on with
-  | zero => exact ⟨0, by simp⟩
+  induction t using TensorProduct.inductionOn with
   | tmul b c =>
     have hb : b ∈ Submodule.span A (Set.range w) := hw ▸ Submodule.mem_top
     obtain ⟨a, ha⟩ := (Submodule.mem_span_range_iff_exists_fun A).mp hb
@@ -190,7 +189,7 @@ theorem of_finite {A : Type u} [CommRing A] [IsLocalRing A] [IsNoetherianRing A]
   have : IsLocalHom (algebraMap A B) :=
     ((IsLocalRing.local_hom_TFAE (algebraMap A B)).out 5 1).mp
       (IsLocalRing.eq_maximalIdeal
-        (Ideal.isMaximal_comap_of_isIntegral_of_isMaximal (maximalIdeal B)))
+        (Ideal.isMaximal_under_of_isIntegral_of_isMaximal (R := A) (maximalIdeal B)))
   obtain ⟨e⟩ := AdicCompletion.nonempty_algEquiv_tensorProduct_of_isLocalRing A B
   exact of_finite_of_algEquiv hA e
 

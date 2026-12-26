@@ -185,7 +185,6 @@ theorem rTensor_mkQ_comm (P : Type*) [AddCommGroup P] [Module R P] (f : M →ₗ
       (Submodule.mapQ _ _ f (Submodule.smul_top_le_comap_smul_top I f)).rTensor P
         ((I • ⊤ : Submodule R M).mkQ.rTensor P x) := by
   induction x with
-  | zero => simp
   | add a b ha hb => simp only [map_add, ha, hb]
   | tmul m p => simp [Submodule.mapQ_apply]
 
@@ -202,7 +201,6 @@ theorem rTensor_mapQSMulTop_comm (f : M →ₗ[R] M')
       (Submodule.mapQ _ _ f (Submodule.smul_top_le_comap_smul_top I f)).rTensor P
         (quotientTensorEquiv I _ P x) := by
   induction x with
-  | zero => simp
   | add a b ha hb => simp only [map_add, ha, hb]
   | tmul m p =>
       rw [LinearMap.rTensor_tmul, quotientTensorEquiv_tmul, quotientTensorEquiv_tmul,
@@ -245,7 +243,7 @@ theorem universallyInjectivePoly_iff_mapQSMulTop_of_isNilpotent [Module.Flat R M
     let _ : Module R Q := Module.compHom Q (algebraMap R (R ⧸ I))
     have _ : IsScalarTower R (R ⧸ I) Q :=
       ⟨fun x y z => by
-        show (algebraMap R (R ⧸ I) x * y) • z = algebraMap R (R ⧸ I) x • (y • z)
+        change (algebraMap R (R ⧸ I) x * y) • z = algebraMap R (R ⧸ I) x • (y • z)
         rw [mul_smul]⟩
     exact (injective_rTensor_iff_injective_rTensor_mapQSMulTop I Q f).mp (hf Q)
   · intro hbar
