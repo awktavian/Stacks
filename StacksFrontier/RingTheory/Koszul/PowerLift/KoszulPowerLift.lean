@@ -58,7 +58,8 @@ Three results this file rests on used to bake the standard model into their type
 are now stated at a free model binder of their own, each proof having turned out to use only
 model-agnostic Mathlib:
 `StrongGeneration.derived_single_map_eq_zero`
-(`StacksFrontier/Homology/DerivedCategory/StrongGenerator.lean`) uses `DerivedCategory.Q.objPreimage`,
+(`StacksFrontier/Homology/DerivedCategory/StrongGenerator.lean`) uses
+`DerivedCategory.Q.objPreimage`,
 `DerivedCategory.quotientCompQhIso` and `CochainComplex.IsKProjective.Qh_map_bijective`;
 `PrincipalTorsionTower.homologyFunctor_map_Q_smul_id`
 (`StacksFrontier/Homology/DerivedComplete/PrincipalTorsionTower.lean`) uses
@@ -178,7 +179,7 @@ private theorem hom_from_single_ext {Y : CochainComplex (ModuleCat.{u} A) ℤ}
     (φ ψ : ((CochainComplex.singleFunctors (ModuleCat.{u} A)).functor 0).obj
         (ModuleCat.of A A) ⟶ Y)
     (h : φ.f 0 = ψ.f 0) : φ = ψ := by
-  ext1 i
+  refine HomologicalComplex.hom_ext _ _ fun i => ?_
   by_cases hi : i = 0
   · subst hi; exact h
   · exact (HomologicalComplex.isZero_single_obj_X _ _ _ _ hi).eq_of_src _ _

@@ -175,11 +175,9 @@ theorem diagonalBaseMap_smul_extTensor (d : A ⊗[R] A) (x : M ⊗[R] B) :
   let := extTensorModule R B B M B
   let := extTensorModule R A A M B
   induction d with
-  | zero => simp
   | add u v hu hv => simp only [map_add, add_smul, hu, hv]
   | tmul a a' =>
       induction x with
-      | zero => simp
       | add u v hu hv => simp only [smul_add, hu, hv]
       | tmul m b =>
           rw [diagonalBaseMap_tmul, extTensorModule_smul_tmul, extTensorModule_smul_tmul,
@@ -228,7 +226,7 @@ theorem flat_restrictScalars_diagonalExtendScalars [Module.Flat A B] (M : Module
   have : IsScalarTower A B (M : Type u) := IsScalarTower.of_algebraMap_smul fun _ _ => rfl
   have : IsScalarTower R B (M : Type u) := IsScalarTower.of_algebraMap_smul fun _ _ => rfl
   have : IsScalarTower R A (M : Type u) := IsScalarTower.of_algebraMap_smul fun r m => by
-    show (algebraMap A B (algebraMap R A r)) • m = (algebraMap R B r) • m
+    change (algebraMap A B (algebraMap R A r)) • m = (algebraMap R B r) • m
     rw [← IsScalarTower.algebraMap_apply]
   have : Module.Flat A (M : Type u) := hM
   let := extTensorModule R A A (M : Type u) B

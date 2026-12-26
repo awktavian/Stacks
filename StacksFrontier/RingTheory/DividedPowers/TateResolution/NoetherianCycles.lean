@@ -285,7 +285,7 @@ public theorem fg_coefficientGrade (G : GradedDividedPowerPolynomial Aᵢ γ ι)
     obtain ⟨c, hc, hcx⟩ := G.exists_monomialSumMap_eq n hx
     rw [← hcx, monomialSumMap_apply]
     refine Submodule.sum_mem _ fun ν hν => ?_
-    show G.monomial ν * ι (c ν) ∈ Submodule.span P (G.monomial '' G.monomialSet n)
+    change G.monomial ν * ι (c ν) ∈ Submodule.span P (G.monomial '' G.monomialSet n)
     rw [G.monomial_mul_eq_smul Aᵢ h0 hι (hmono ν (hc ν hν))]
     exact Submodule.smul_mem _ _
       (Submodule.subset_span (Set.mem_image_of_mem _ (hc ν hν)))
@@ -381,7 +381,7 @@ public theorem mapDomain_subtypeDomain_monomialSet
   classical
   refine Finsupp.ext fun ν => ?_
   by_cases hν : ν ∈ G.monomialSet n
-  · have h := Finsupp.mapDomain_apply (M := P)
+  · have h := Finsupp.mapDomain_apply_of_injective (M := P)
       (f := (Subtype.val : G.Monomials n → G.Variable →₀ ℕ)) Subtype.val_injective
       (Finsupp.subtypeDomain (· ∈ G.monomialSet n) c : G.Monomials n →₀ P) ⟨ν, hν⟩
     exact h.trans (Finsupp.subtypeDomain_apply (p := (· ∈ G.monomialSet n)) (a := ⟨ν, hν⟩))

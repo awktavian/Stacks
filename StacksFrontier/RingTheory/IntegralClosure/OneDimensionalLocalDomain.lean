@@ -162,7 +162,7 @@ maximal ideal along an integral extension, and `A` is local. -/
 theorem liesOver_maximalIdeal (m : Ideal ↥(integralClosure A F)) [m.IsMaximal] :
     m.LiesOver (maximalIdeal A) :=
   let : Algebra.IsIntegral A ↥(integralClosure A F) := IsIntegralClosure.isIntegral_algebra A F
-  ⟨(eq_maximalIdeal (Ideal.isMaximal_comap_of_isIntegral_of_isMaximal (R := A) m)).symm⟩
+  ⟨(eq_maximalIdeal (Ideal.isMaximal_under_of_isIntegral_of_isMaximal (R := A) m)).symm⟩
 
 omit [IsDomain A] [IsNoetherianRing A] [Ring.DimensionLEOne A] in
 /-- A maximal ideal of the normalization of a one-dimensional local domain is nonzero: it
@@ -244,7 +244,7 @@ theorem isLocalHom_algebraMap_localization (m : Ideal ↥(integralClosure A F)) 
   let := liesOver_maximalIdeal A F m
   refine ((local_hom_TFAE (algebraMap A (Localization.AtPrime m))).out 4 1).mp ?_
   intro a ha
-  show algebraMap A (Localization.AtPrime m) a ∈ maximalIdeal _
+  change algebraMap A (Localization.AtPrime m) a ∈ maximalIdeal _
   rw [IsScalarTower.algebraMap_apply A ↥(integralClosure A F) (Localization.AtPrime m)]
   refine (IsLocalization.AtPrime.to_map_mem_maximal_iff _ m _).mpr ?_
   rwa [Ideal.LiesOver.over (p := maximalIdeal A) (P := m)] at ha

@@ -47,7 +47,7 @@ private theorem isOpen_annihilator_localization
     IsOpen {q : PrimeSpectrum A |
       J ≤ Module.annihilator A (LocalizedModule q.asIdeal.primeCompl M)} := by
   simp_rw [annihilator_localization_iff_notMem_support_smul]
-  show IsOpen (Module.support A ↥(J • (⊤ : Submodule A M)))ᶜ
+  change IsOpen (Module.support A ↥(J • (⊤ : Submodule A M)))ᶜ
   rw [Module.support_eq_zeroLocus]
   exact (PrimeSpectrum.isClosed_zeroLocus _).isOpen_compl
 
@@ -140,11 +140,11 @@ theorem exists_annihilator_localization_iff
     have hc : PrimeSpectrum.comap (algebraMap A B) p' = p := PrimeSpectrum.ext he
     have hp'N : p' ∈ Module.support B N := by
       rw [hbase.support_eq_preimage_comap]
-      show PrimeSpectrum.comap (algebraMap A B) p' ∈ Module.support A M
+      change PrimeSpectrum.comap (algebraMap A B) p' ∈ Module.support A M
       rw [hc]
       exact hpM
     apply hJ
-    show J ≤ p.asIdeal
+    change J ≤ p.asIdeal
     intro a ha
     rw [← he]
     apply Module.annihilator_le_of_mem_support hp'N
@@ -331,8 +331,10 @@ private theorem krullDim_eq_rank_difference
     have h := hlen s
     rw [hs] at h
     omega
-  have : WellFoundedLT α := ⟨SetRel.IsWellFounded.of_finiteDimensional {(x, y) : α × α | x < y}⟩
-  have : WellFoundedGT α := ⟨SetRel.IsWellFounded.inv_of_finiteDimensional {(x, y) : α × α | x < y}⟩
+  have : WellFoundedLT α :=
+    SetRel.IsWellFounded.of_finiteDimensional {(x, y) : α × α | x < y}
+  have : WellFoundedGT α :=
+    SetRel.IsWellFounded.inv_of_finiteDimensional {(x, y) : α × α | x < y}
   obtain ⟨t, e, he, hbot, htop⟩ :=
     (LTSeries.longestOf α).exists_relSeries_covBy_and_head_eq_bot_and_last_eq_bot
   have hv : ∀ j : Fin (t.length + 1), ρ (t j) = ρ t.head + j.val := by

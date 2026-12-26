@@ -71,7 +71,7 @@ public theorem map_span_nodalEquation :
           (MvPolynomial (Fin 2) (Localization.AtPrime 𝔭)))
         (Ideal.span {nodalEquation R h}) =
       Ideal.span {nodalEquation (Localization.AtPrime 𝔭)
-        (algebraMap R (Localization.AtPrime 𝔭) h)} := by
+                    (algebraMap R (Localization.AtPrime 𝔭) h)} := by
   rw [Ideal.map_span, Set.image_singleton, MvPolynomial.algebraMap_def, map_nodalEquation]
 
 /-- The nodal chart over the localized base is an algebra over the nodal chart, through
@@ -194,7 +194,7 @@ public theorem exists_ringEquiv_localizationAtPrime_chartOrigin (hh : h ∈ 𝔭
           (chartOrigin (maximalIdeal (Localization.AtPrime 𝔭))
             (algebraMap R (Localization.AtPrime 𝔭) h))).primeCompl :=
     Submonoid.ext fun c => by
-      show c ∉ chartOrigin 𝔭 h ↔ c ∉ _
+      change c ∉ chartOrigin 𝔭 h ↔ c ∉ _
       rw [comap_chartOrigin_maximalIdeal 𝔭 h hh]
       simp
   have hloc' : IsLocalization (chartOrigin 𝔭 h).primeCompl
