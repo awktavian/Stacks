@@ -211,7 +211,7 @@ theorem smul_top_le_ker_toMapCotangent :
   rw [Submodule.smul_le]
   intro r hr x _
   rw [LinearMap.mem_ker, toMapCotangent_apply, Ideal.toCotangent_eq_zero, pow_two]
-  show algebraMap R S ((r • x : ↥I) : R) ∈ _
+  change algebraMap R S ((r • x : ↥I) : R) ∈ _
   rw [show ((r • x : ↥I) : R) = r * (x : R) from rfl, map_mul]
   exact Ideal.mul_mem_mul (Ideal.mem_map_of_mem _ hr) (Ideal.mem_map_of_mem _ x.2)
 
@@ -251,7 +251,6 @@ theorem cotangentToQuotientSquare_cotangentBaseChange_rTensor (v : ↥I ⊗[R] S
         (I.cotangentBaseChange S (LinearMap.rTensor S I.toCotangent v)) =
       Submodule.mkQ (I.map (algebraMap R S) ^ 2) (I.tensorSMulHom S v) := by
   induction v with
-  | zero => simp
   | tmul x b =>
       rw [LinearMap.rTensor_tmul, cotangentBaseChange_tmul, map_smul,
         mapCotangentHom_toCotangent, Ideal.toCotangent_to_quotient_square, tensorSMulHom_tmul]
@@ -282,7 +281,6 @@ theorem tensorSMulHom_rTensor_inclusion (w : ↥(I ^ 2) ⊗[R] S) :
         (LinearMap.rTensor S (Submodule.inclusion (Ideal.pow_le_self two_ne_zero)) w) =
       (I ^ 2).tensorSMulHom S w := by
   induction w with
-  | zero => simp
   | tmul x b => rfl
   | add x y hx hy => simp only [map_add, hx, hy]
 
