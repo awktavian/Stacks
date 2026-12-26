@@ -18,8 +18,8 @@ the quotient by `x` is.
 
 This is the form in which the dimension theory of finite-type algebras over a field is needed for
 singular plane curves.  The usual formula `dim = trdeg` is available in this repository only for a
-domain (`StacksFrontier.RingTheory.KrullDimension.FiniteTypeOverField`), and the coordinate ring of a
-reducible or non-reduced plane curve is not one.
+domain (`StacksFrontier.RingTheory.KrullDimension.FiniteTypeOverField`), and the coordinate ring of
+a reducible or non-reduced plane curve is not one.
 
 ## Main results
 
@@ -74,7 +74,7 @@ number of variables.** -/
 theorem ringKrullDim_mvPolynomial :
     ringKrullDim (MvPolynomial ι k) = (Nat.card ι : WithBot ℕ∞) := by
   rw [MvPolynomial.ringKrullDim_of_isNoetherianRing, ringKrullDim_eq_zero_of_field]
-  simp
+  simp [ENat.card_eq_coe_natCard]
 
 /-- **`k[ι]` is equidimensional: every maximal ideal has height `#ι`.**  This is the third
 conjunct of Tag 00OQ, which gives the Krull dimension of the localization at an arbitrary maximal

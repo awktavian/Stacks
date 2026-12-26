@@ -74,11 +74,11 @@ theorem isLocalHom_of_isIntegral [IsLocalRing R] [IsLocalRing C]
         rw [Ideal.comap_comap]
         congr 1
         ext r
-        simpa using (g.commutes r).symm
+        simp
       rw [hcomp, maximalIdeal_comap (algebraMap R C)]
       exact maximalIdeal.isMaximal R
     exact eq_maximalIdeal
-      (Ideal.isMaximal_of_isIntegral_of_isMaximal_comap
+      (Ideal.isMaximal_of_isIntegral_of_isMaximal_under (R := R)
         ((maximalIdeal C).comap (g : E →+* C)) hR)
   exact ((local_hom_TFAE (g : E →+* C)).out 5 1 rfl rfl).mp hcomap
 
@@ -105,7 +105,7 @@ theorem isIntegral_val_inv [HenselianLocalRing R] [IsLocalRing C] [IsDomain C]
     isLocalHom_of_isIntegral (E := E) E.val
   have htE : (t : C) ∈ E := Algebra.self_mem_adjoin_singleton R _
   have hunit : IsUnit (⟨(t : C), htE⟩ : E) :=
-    isUnit_of_map_unit (E.val : E →+* C) _ (by simpa using t.isUnit)
+    isUnit_of_map_unit (E.val : E →+* C) _ (by simp)
   obtain ⟨u, hu⟩ := hunit
   -- its inverse in `E` is integral over `R` and maps to `t⁻¹`.
   have hvinv : (E.val ((u⁻¹ : Eˣ) : E)) * (t : C) = 1 := by
