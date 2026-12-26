@@ -288,7 +288,7 @@ theorem isIso_of_isIso_sheafify_map_homEquiv
     Adjunction.homEquiv_symm_apply (sheafifyAdjunction O hO) P N φ
   have hcounit : IsIso ((sheafifyAdjunction O hO).counit.app N) := by
     have : IsIso (sheafifyAdjunction O hO).counit := by
-      show IsIso (_root_.PresheafOfModules.sheafificationAdjunction
+      change IsIso (_root_.PresheafOfModules.sheafificationAdjunction
         (𝟙 (structureSheaf O hO).obj)).counit
       infer_instance
     exact NatIso.isIso_app_of_isIso _ _
@@ -338,7 +338,7 @@ theorem sieve_mem_of_forall_isAffine_hom (Uc : SmallEtale B S hS X.1)
     ((AffineEtale.inclusion B S hS X.1).is_cover_of_isCoverDense
       (SmallEtale.topology B S hS X.1) Y)
   rintro Z g ⟨A, l, k, ⟨rfl⟩⟩
-  show T ((l ≫ k) ≫ f)
+  change T ((l ≫ k) ≫ f)
   simpa only [Category.assoc] using T.downward_closed (h _ A.property (k ≫ m) (k ≫ f)) l
 
 /-- **Sections of `𝒪_X` are determined on the affine charts lying over a fixed surjective
@@ -464,12 +464,10 @@ theorem idealMulPresheafHom_mem (U : (SmallEtale B S hS X.1)ᵒᵖ)
       modulePresheaf B S hS X (idealSheafOfModules B S hS X D₂)).obj U) :
     unitSectionOf B S hS X (((idealMulPresheafHom B S hS X D₁ D₂).app U).hom z) ∈
       definingIdealAt B S hS X (sumClosedSubspaces B S hS X D₁ D₂) U := by
-  refine TensorProduct.induction_on z ?_ (fun x y => ?_) (fun w w' hw hw' => ?_)
-  · exact cast (congrArg
-      (fun v => unitSectionOf B S hS X v ∈
-        definingIdealAt B S hS X (sumClosedSubspaces B S hS X D₁ D₂) U)
-      (map_zero ((idealMulPresheafHom B S hS X D₁ D₂).app U).hom).symm)
-      (Submodule.zero_mem _)
+  refine TensorProduct.inductionOn (motive := fun z => unitSectionOf B S hS X
+      (((idealMulPresheafHom B S hS X D₁ D₂).app U).hom z) ∈
+      definingIdealAt B S hS X (sumClosedSubspaces B S hS X D₁ D₂) U) z
+    (fun x y => ?_) (fun w w' hw hw' => ?_)
   · exact mul_mem_definingIdealAt_sumClosedSubspaces B S hS X D₁ D₂ U x.2 y.2
   · exact cast (congrArg
       (fun v => unitSectionOf B S hS X v ∈
@@ -526,6 +524,8 @@ theorem toSheafify_comp_sumIdealHom :
 
 end Multiplication
 
+set_option maxHeartbeats 1000000 in
+-- unifying the sheafification adjunction's `homEquiv` with the tensor-product unitor is slow
 /-- Restricting the left unit constraint of the sheaf tensor product along the unit of
 sheafification gives back the left unit constraint of the tensor product of presheaves. -/
 theorem toSheafify_comp_tensorProductLeftUnitor
@@ -545,7 +545,8 @@ theorem toSheafify_comp_tensorProductLeftUnitor
       (structureRingSheaf B S hS X).property) _ M
         (λ_ (modulePresheaf B S hS X M)).hom).symm
   rw [h]
-  exact Stacks.SheafOfModules.toSheafify_comp_homEquiv_symm_val _ _ _
+  exact Stacks.SheafOfModules.toSheafify_comp_homEquiv_symm_val (structureCommRings B S hS X)
+    (structureRingSheaf B S hS X).property (N := M) (λ_ (modulePresheaf B S hS X M)).hom
 
 section Comparison
 

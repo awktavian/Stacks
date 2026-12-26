@@ -43,7 +43,8 @@ variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.1] (x : Geometr
 
 variable (μ : P.obj.obj.obj.V →ₗ[Λ] Q.obj.obj.obj.V →ₗ[Λ] R.obj.obj.obj.V)
   (hμ : ∀ (g : EtaleFundamentalGroup X.1 x) (a : P.obj.obj.obj.V) (b : Q.obj.obj.obj.V),
-    μ ((P.obj.obj.obj.ρ g).hom a) ((Q.obj.obj.obj.ρ g).hom b) = (R.obj.obj.obj.ρ g).hom (μ a b))
+    μ ((P.obj.obj.obj.ρ g).asHom.hom a) ((Q.obj.obj.obj.ρ g).asHom.hom b) =
+      (R.obj.obj.obj.ρ g).asHom.hom (μ a b))
 
 /-- The pairing of sections of `lisseSheafBilinear` on the objects of the small étale category of
 Stacks 021B, read through the unit of the equivalence with Mathlib's small étale site. -/
@@ -127,7 +128,7 @@ theorem lisseEtaleSheafBilinear_unit (U : (SmallEtale B X.1 X.2)ᵒᵖ)
     fun F c => ConcreteCategory.congr_hom
       (NatTrans.congr_app (congrArg (fun φ => φ.hom) (E.unitIso.hom_inv_id_app F)) U) c
   refine (Sheaf.denseExtensionBilinear_apply _ _ _ U _ _).trans ?_
-  show ((E.unit.app ((lisseSheaf B X x Λ).obj R)).hom.app U).hom
+  change ((E.unit.app ((lisseSheaf B X x Λ).obj R)).hom.app U).hom
     (lisseSheafBilinear B X x Λ μ hμ U
       (((E.unitInv.app ((lisseSheaf B X x Λ).obj P)).hom.app U).hom
         (((E.unit.app ((lisseSheaf B X x Λ).obj P)).hom.app U).hom a))

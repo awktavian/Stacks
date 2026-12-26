@@ -73,7 +73,7 @@ theorem exists_iso_specQuotient_of_isFirstOrderThickening {T : Scheme.{u}} {R : 
     have hj' : j.appTop = (reduction J).appTop ≫ e.hom.appTop := by
       rw [he, Scheme.Hom.comp_appTop]
     have : IsIso e.hom.appTop := by
-      show IsIso (e.hom.app ⊤)
+      change IsIso (e.hom.app ⊤)
       infer_instance
     have hinj : Function.Injective e.hom.appTop.hom :=
       (ConcreteCategory.bijective_of_isIso e.hom.appTop).1
@@ -245,9 +245,9 @@ theorem exists_isLift_of_isSmooth_of_spec
     obtain ⟨r, rfl⟩ := hφT b
     simp only [RingHom.comp_apply]
     rw [hsqΓ, ← ResidueField.map_residue φT r]
-    show ι (algebraMap (ResidueField R) L (residue R r)) = _
+    change ι (algebraMap (ResidueField R) L (residue R r)) = _
     simp only [ι, RingHom.comp_apply, AlgHom.coe_toRingHom, AlgHom.commutes]
-    show ResidueField.map φK ((Stacks.ArtinianGaloisLift.residueFieldEquiv R K).symm
+    change ResidueField.map φK ((Stacks.ArtinianGaloisLift.residueFieldEquiv R K).symm
       (algebraMap _ K (residue R r))) = _
     rw [AlgEquiv.commutes, ResidueField.algebraMap_residue, ResidueField.map_residue]
   obtain ⟨g, hg⟩ := hlift TK πT ι hcompat
@@ -270,7 +270,7 @@ theorem exists_isLift_of_isSmooth_of_spec
       have := congrArg (fun φ => φ.app (op _) ℓ) hψ
       simpa using this
   obtain ⟨ℓ₀, hℓ₀, hℓ₀y⟩ := hψF TK T'K hTKaff hT'Kaff iK hiK g (π ≫ y) (by
-    show g ≫ ψ = iK ≫ π ≫ y
+    change g ≫ ψ = iK ≫ π ≫ y
     rw [← hfa, hg, hnatf, hxy, ← Category.assoc, pullback.condition, Category.assoc])
   change iK ≫ ℓ₀ = g at hℓ₀
   change ℓ₀ ≫ ψ = π ≫ y at hℓ₀y
@@ -290,7 +290,7 @@ theorem exists_isLift_of_isSmooth_of_spec
     (e' := Iso.refl _) (i := iK) (hi := by rw [heK]; simp; rfl) a ρ'
     (galoisCoverAut ρ B S hS hA s) (fun σ => by simp; rfl) t ht c hc ha
     f ψ hψ (X.map πT.op x)
-    (fun σ => by rw [← FunctorToTypes.map_comp_apply, ← op_comp, htT])
+    (fun σ => by rw [← Functor.map_comp_apply, ← op_comp, htT])
     (π ≫ y) (fun σ => by rw [← Category.assoc, galoisCoverAut_comp_galoisCoverMap])
     g hg ℓ₀ hℓ₀ hℓ₀y hiK
   -- descent to `T'`
@@ -305,13 +305,13 @@ theorem exists_isLift_of_isSmooth_of_spec
     obtain ⟨⟩ := hπ'
     have hlift : pullback.lift h q hfac.symm ≫ πT = h := pullback.lift_fst _ _ _
     have hlift' : pullback.lift h q hfac.symm ≫ iK = q := pullback.lift_snd _ _ _
-    rw [← FunctorToTypes.map_comp_apply, ← op_comp, ← hfac, op_comp, FunctorToTypes.map_comp_apply,
-      hz', ← hlift, op_comp, FunctorToTypes.map_comp_apply, ← hzK₁, ← FunctorToTypes.map_comp_apply,
+    rw [← Functor.map_comp_apply, ← op_comp, ← hfac, op_comp, Functor.map_comp_apply,
+      hz', ← hlift, op_comp, Functor.map_comp_apply, ← hzK₁, ← Functor.map_comp_apply,
       ← op_comp, hlift']
   · refine (bijective_galoisRestriction ρ B S hS hR hA s hGal
       (isAlgebraicSpace_yoneda B S hS W).isSheaf).1 (Subtype.ext ?_)
     simp only [galoisRestriction_coe]
-    show π ≫ f.app (op (galoisBaseObj B S hS hR s)) z = π ≫ y
+    change π ≫ f.app (op (galoisBaseObj B S hS hR s)) z = π ≫ y
     rw [← hnatf π z, hz', hzK₂]
 
 /-- **A smooth morphism to a representable presheaf lifts along a square-zero thickening of the
@@ -325,7 +325,7 @@ theorem exists_isLift_of_isSmooth_of_isSpecArtinianLocal
     ∃ z : X.obj (op T'), X.map i.op z = x ∧ f.app (op T') z = y := by
   obtain ⟨R, hRloc, hRart, ⟨e₀⟩⟩ := hT'
   have hR : B.Contains (Spec (.of R)) := by
-    show (Spec R).size < B.cutoff
+    change (Spec R).size < B.cutoff
     rw [← Scheme.size_congr e₀]
     exact T'.left.2
   let s : Spec (.of R) ⟶ S := e₀.inv ≫ B.inclusion.map T'.hom
@@ -333,7 +333,7 @@ theorem exists_isLift_of_isSmooth_of_isSpecArtinianLocal
     { hom := Over.homMk (ObjectProperty.homMk e₀.inv) rfl
       inv := Over.homMk (ObjectProperty.homMk e₀.hom) (by
         ext : 1
-        show e₀.hom ≫ e₀.inv ≫ B.inclusion.map T'.hom = B.inclusion.map T'.hom
+        change e₀.hom ≫ e₀.inv ≫ B.inclusion.map T'.hom = B.inclusion.map T'.hom
         rw [Iso.hom_inv_id_assoc])
       hom_inv_id := by ext : 2; exact e₀.inv_hom_id
       inv_hom_id := by ext : 2; exact e₀.hom_inv_id }
@@ -348,10 +348,10 @@ theorem exists_isLift_of_isSmooth_of_isSpecArtinianLocal
   obtain ⟨z, hz₁, hz₂⟩ := exists_isLift_of_isSmooth_of_spec B S hS hX f hf hR s (i ≫ Φ.inv) hi' x
     (Φ.hom ≫ y) (by rw [hxy, Category.assoc, Iso.inv_hom_id_assoc])
   refine ⟨X.map Φ.inv.op z, ?_, ?_⟩
-  · rw [← FunctorToTypes.map_comp_apply, ← op_comp, hz₁]
+  · rw [← Functor.map_comp_apply, ← op_comp, hz₁]
   · rw [NatTrans.naturality_apply f Φ.inv.op z]
     have : f.app (op (galoisBaseObj B S hS hR s)) z = Φ.hom ≫ y := hz₂
-    show Φ.inv ≫ f.app (op (galoisBaseObj B S hS hR s)) z = y
+    change Φ.inv ≫ f.app (op (galoisBaseObj B S hS hR s)) z = y
     rw [this, Iso.inv_hom_id_assoc]
 
 /-- **Stacks 04AM, smooth implies formally smooth, along the spectra of Artinian local rings.** A

@@ -71,10 +71,10 @@ variable {K : Type u} [Field K]
 /-- A polynomial over a field with a nonzero coefficient at a nonconstant monomial is neither zero
 nor a unit. -/
 theorem ne_zero_and_not_isUnit_of_coeff_ne_zero {f : MvPolynomial (Fin 2) K} {m : Fin 2 →₀ ℕ}
-    (hm : m ≠ 0) (hf : coeff m f ≠ 0) : f ≠ 0 ∧ ¬ IsUnit f := by
-  refine ⟨fun h => hf (by rw [h, coeff_zero]), fun h => ?_⟩
+    (hm : m ≠ 0) (hf : f.coeff m ≠ 0) : f ≠ 0 ∧ ¬ IsUnit f := by
+  refine ⟨fun h => hf (by rw [h, AddMonoidAlgebra.coeff_zero, Finsupp.zero_apply]), fun h => ?_⟩
   obtain ⟨r, -, rfl⟩ := MvPolynomial.isUnit_iff_eq_C_of_isReduced.mp h
-  exact hf (by rw [coeff_C, ite_eq_right (Ne.symm hm)])
+  exact hf (coeff_C_of_ne_zero hm r)
 
 /-- The polynomial `Y₀² + Y₁² - a` in `K[Y₀, Y₁]` is neither zero nor a unit. -/
 theorem chart_zero_ne_zero_and_not_isUnit (a : K) :
@@ -126,11 +126,11 @@ private theorem smooth_quotient_span_of_forall_isPrime {f : MvPolynomial (Fin 2)
   refine { formallySmooth := ?_, finitePresentation := hfp }
   rw [← Algebra.smoothLocus_eq_univ_iff]
   refine Set.eq_univ_of_forall fun Q => ?_
-  show Algebra.IsSmoothAt K Q.asIdeal
+  change Algebra.IsSmoothAt K Q.asIdeal
   rw [Stacks.Curves.isSmoothAt_iff_exists_pderiv_notMem hne hnu]
   by_contra! hQ
   refine h _ (Ideal.comap_isPrime _ _) ?_ hQ
-  show Ideal.Quotient.mk _ _ ∈ Q.asIdeal
+  change Ideal.Quotient.mk _ _ ∈ Q.asIdeal
   rw [Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.mem_span_singleton_self _)]
   exact zero_mem _
 
@@ -293,7 +293,7 @@ theorem isIso_globalSections (a : K) :
 theorem genus_toSpec (a : K) : genus (toSpec a) = 0 := by
   have hker := ker_embedding_eq_zeroScheme a
   rw [genus_eq_finrank_structureSheafCohomology]
-  show Module.finrank K (structureSheafCohomology
+  change Module.finrank K (structureSheafCohomology
     (PlaneCurveModel.embedding (equation a) (isHomogeneous_equation a) ≫
       Stacks.AlgebraicGeometry.ProjPolyChart.projToSpecCoeff K 2) 1) = 0
   rw [finrank_structureSheafCohomology_eq_finrank_twistCohomology_neg K 2 1 2

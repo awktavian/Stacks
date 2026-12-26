@@ -84,6 +84,13 @@ namespace AlgebraicGeometry.Space
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
+/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out
+without this shortcut). -/
+private instance (priority := high) hasLimit_cospan_presheaf_FlatImageSystem
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 attribute [local simp] pullback.lift_fst pullback.lift_snd pullback.lift_fst_assoc
   pullback.lift_snd_assoc
 
@@ -426,7 +433,7 @@ theorem exists_flat_model (algX : IsAlgebraicSpace B S hS X)
     have h3 : (ml ≫ pullback.fst π0 (𝟙 (Yr.obj m))) ≫
         inv (pullback.fst π0 (𝟙 (Yr.obj m))) = ml := by
       rw [Category.assoc, IsIso.hom_inv_id, Category.comp_id]
-    show IsFlat B S hS ml
+    change IsFlat B S hS ml
     rw [← h3, h1]
     exact isFlat_comp B S hS algP Dm.limit_isAlgebraicSpace algP' _ _ hfst
       (isFlat_of_isIso _ algP')
@@ -784,6 +791,8 @@ of `Y ⟶ Y_l`, whose image is all of `Y_l`, along the flat morphism `U_l ⟶ Y_
 lemma schemeTheoreticImage_d (algY : IsAlgebraicSpace B S hS Y)
     (small : Cardinal.mk I < B.cutoff.ord.cof) (l : Over M.n) :
     schemeTheoreticImageSubfunctor B S hS (M.d l) = ⊤ := by
+  have : Epi (M.isPullback_d l).flip.isoPullback.hom :=
+    IsIso.epi_of_iso (M.isPullback_d l).flip.isoPullback.hom
   rw [← (M.isPullback_d l).flip.isoPullback_hom_snd, schemeTheoreticImageSubfunctor_comp_of_epi,
     schemeTheoreticImageSubfunctor_pullback_snd_of_isFlat_of_isQuasiCompact' B S hS (M.pr l)
       ((tailCone GY leY).π.app l.left) (M.isAlgebraicSpace_Us l)
@@ -806,7 +815,7 @@ lemma range_q_le (algY : IsAlgebraicSpace B S hS Y) (small : Cardinal.mk I < B.c
     have hy : (M.q l c).app U ((M.d l).app U y) =
         (stageMap GX ((Over.map (homOfLE leX).op).obj l.left)).app U y := by
       simpa using congrArg (fun g => g.app U y) (M.d_q l c)
-    show (M.q l c).app U ((M.d l).app U y) ∈ (stageImage GX _).obj U
+    change (M.q l c).app U ((M.d l).app U y) ∈ (stageImage GX _).obj U
     rw [hy]
     exact range_le_schemeTheoreticImageSubfunctor B S hS _ U ⟨_, rfl⟩
   have htop := schemeTheoreticImageSubfunctor_le B S hS (M.d l) hZc hle
@@ -1029,7 +1038,7 @@ theorem exists_isFlat_isPullback (algX : IsAlgebraicSpace B S hS X)
       (Iso.refl _) ?_ ((Category.comp_id _).trans (Category.id_comp _).symm) ?_
       ((Category.comp_id _).trans (Category.id_comp _).symm)
     · rw [Iso.refl_hom, Category.id_comp, ← M.π_T lk (ak ≫ b), Category.assoc]
-      show _ ≫ (Φ lk ak).inv ≫ (Φ lk ak).hom = _
+      change _ ≫ (Φ lk ak).inv ≫ (Φ lk ak).hom = _
       rw [Iso.inv_hom_id, Category.comp_id]
       rfl
     · rw [Iso.refl_hom, Category.comp_id]

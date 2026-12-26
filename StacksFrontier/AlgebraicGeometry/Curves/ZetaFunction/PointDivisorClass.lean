@@ -137,7 +137,7 @@ omit [IsAlgClosed Ω] [IsProper g] in
 /-- The class of the divisor `n x` is `n [x]`. -/
 theorem divisorClass_single (x : ClosedPoint C) (n : ℤ) :
     divisorClass g (Finsupp.single x n) = n • pointClass g x := by
-  simp [divisorClass]
+  rw [divisorClass, Finsupp.liftAddHom_apply_single, zmultiplesHom_apply]
 
 omit [IsAlgClosed Ω] [IsProper g] in
 /-- The class of `D = ∑ n_x x` is `∑ n_x [x]`. -/
@@ -178,7 +178,7 @@ theorem picardDegree_pointClass (x : ClosedPoint C) :
   have h1 : Module.finrank Ω Γ(D.subscheme, ⊤) = 1 := by
     rw [← (LinearEquiv.ofBijective (Algebra.linearMap Ω Γ(D.subscheme, ⊤)) hbij).finrank_eq,
       Module.finrank_self]
-  show Stacks.Picard.picardDegree g _ (Stacks.Divisors.picardClass D) = 1
+  change Stacks.Picard.picardDegree g _ (Stacks.Divisors.picardClass D) = 1
   rw [hdeg, h1, Nat.cast_one]
 
 /-- **The degree of a divisor class is the degree of the divisor.** -/
@@ -186,7 +186,8 @@ theorem picardDegree_divisorClass (D : ClosedPoint C →₀ ℤ) :
     Stacks.Picard.picardDegree g (topologicalKrullDim_le_one g) (divisorClass g D) =
       D.sum fun _ n => n := by
   rw [divisorClass_apply, map_finsuppSum]
-  simp [picardDegree_pointClass]
+  refine Finsupp.sum_congr fun x _ => ?_
+  rw [map_zsmul, picardDegree_pointClass, smul_eq_mul, mul_one]
 
 /-! ### Pullback along an automorphism -/
 
@@ -221,7 +222,7 @@ theorem pointIdeal_comap (Ψ : C ≅ C) (x : ClosedPoint C) :
     (pointIdeal x).comap Ψ.hom = pointIdeal ((closedPointPerm Ψ).symm x) := by
   have key := Stacks.Chow.comap_vanishingIdeal_closure_singleton_of_isIso Ψ.hom (Ψ.inv.base x.1)
   have hx : Ψ.hom.base (Ψ.inv.base x.1) = x.1 := by
-    show (Ψ.inv ≫ Ψ.hom).base x.1 = x.1
+    change (Ψ.inv ≫ Ψ.hom).base x.1 = x.1
     rw [Ψ.inv_hom_id]; rfl
   have hcl (y : ClosedPoint C) : Closeds.closure ({y.1} : Set C) = ⟨{y.1}, y.2⟩ :=
     Closeds.ext y.2.closure_eq

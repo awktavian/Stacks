@@ -105,17 +105,17 @@ theorem rightDerivedFunctorPlusIsoOfCompIso_eq (F : C ⥤ D) (G : D ⥤ E) (H : 
     Stacks.EtaleCohomology.rightDerivedFunctorPlusIsoOfCompIso F G H e =
       Functor.rightDerivedFunctorPlusNatIso e := by
   refine Iso.ext (Functor.rightDerived_ext (F ⋙ G).rightDerivedFunctorPlus
-    (F ⋙ G).rightDerivedFunctorPlusUnit (HomotopyCategory.Plus.quasiIso C) _ _ _
+    (F ⋙ G).rightDerivedFunctorPlusUnith (HomotopyCategory.Plus.quasiIso C) _ _ _
     (NatTrans.ext (funext fun K ↦ ?_)))
-  have h1 : (F ⋙ G).rightDerivedFunctorPlusUnit.app K ≫
+  have h1 : (F ⋙ G).rightDerivedFunctorPlusUnith.app K ≫
       (Stacks.EtaleCohomology.rightDerivedFunctorPlusIsoOfCompIso F G H e).hom.app
         (DerivedCategory.Plus.Qh.obj K) =
       DerivedCategory.Plus.Qh.map
           ((Stacks.EtaleCohomology.mapHomotopyCategoryPlusIsoOfCompIso F G H e).hom.app K) ≫
-        H.rightDerivedFunctorPlusUnit.app K :=
+        H.rightDerivedFunctorPlusUnith.app K :=
     Functor.rightDerivedNatTrans_app (F ⋙ G).rightDerivedFunctorPlus
-      H.rightDerivedFunctorPlus (F ⋙ G).rightDerivedFunctorPlusUnit
-      H.rightDerivedFunctorPlusUnit (HomotopyCategory.Plus.quasiIso C)
+      H.rightDerivedFunctorPlus (F ⋙ G).rightDerivedFunctorPlusUnith
+      H.rightDerivedFunctorPlusUnith (HomotopyCategory.Plus.quasiIso C)
       (Functor.isoWhiskerRight
         (Stacks.EtaleCohomology.mapHomotopyCategoryPlusIsoOfCompIso F G H e)
         DerivedCategory.Plus.Qh).hom K
@@ -127,7 +127,7 @@ theorem rightDerivedFunctorPlusIsoOfCompIso_eq (F : C ⥤ D) (G : D ⥤ E) (H : 
       (Category.id_comp _)
   exact (h1.trans (CategoryTheory.eq_whisker
         (congrArg DerivedCategory.Plus.Qh.map h2)
-        (H.rightDerivedFunctorPlusUnit.app K))).trans
+        (H.rightDerivedFunctorPlusUnith.app K))).trans
     (Functor.rightDerivedFunctorPlusNatIso_hom_fac_app e K).symm
 
 omit [Abelian E] [HasDerivedCategory E] in
@@ -165,7 +165,7 @@ theorem derivedCrisDirectImageCompIso_eq :
       Functor.rightDerivedFunctorPlusNatIso (crisDirectImageComp h₁ h₂) ≪≫
         Functor.rightDerivedFunctorPlusCompIso (crisDirectImage S₂ S₁ f₁S f₁X h₁)
           (crisDirectImage S₁ S₀ f₂S f₂X h₂) := by
-  show (Stacks.EtaleCohomology.rightDerivedFunctorPlusIsoOfCompIso
+  change (Stacks.EtaleCohomology.rightDerivedFunctorPlusIsoOfCompIso
         (crisDirectImage S₂ S₁ f₁S f₁X h₁) (crisDirectImage S₁ S₀ f₂S f₂X h₂)
         (crisDirectImage S₂ S₀ (f₁S ≫ f₂S) (f₁X ≫ f₂X) (comp_closedFiber_compat h₁ h₂))
         (crisDirectImageComp h₁ h₂).symm).symm ≪≫ _ = _
@@ -184,7 +184,7 @@ theorem derivedZariskiPushforwardComp_eq :
           (zariskiPushforwardComp (f₁X := f₁X) (f₂X := f₂X))).symm ≪≫
         Functor.rightDerivedFunctorPlusCompIso (zariskiPushforward S₂ S₁ f₁X)
           (zariskiPushforward S₁ S₀ f₂X) := by
-  show (Stacks.EtaleCohomology.rightDerivedFunctorPlusIsoOfCompIso
+  change (Stacks.EtaleCohomology.rightDerivedFunctorPlusIsoOfCompIso
         (zariskiPushforward S₂ S₁ f₁X) (zariskiPushforward S₁ S₀ f₂X)
         (zariskiPushforward S₂ S₀ (f₁X ≫ f₂X))
         (zariskiPushforwardComp (f₁X := f₁X) (f₂X := f₂X))).symm ≪≫ _ = _

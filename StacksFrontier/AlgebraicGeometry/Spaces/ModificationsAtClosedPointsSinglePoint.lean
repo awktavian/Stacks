@@ -97,6 +97,19 @@ namespace ClosedPointNeighborhoods
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {n : ℕ}
   (D : ClosedPointNeighborhoods B S hS n)
 
+set_option synthInstance.maxHeartbeats 400000 in
+-- synthesizing `HasPullbacks` for presheaves on the big fppf site exceeds the default limit
+/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out
+without this shortcut). -/
+local instance hasPullbacks_presheaf_ModificationsAtClosedPointsSinglePoint :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
+/-- Limits of cospans of presheaves on the big fppf site over `S`. -/
+local instance (priority := high) hasPullback_presheaf_ModificationsAtClosedPointsSinglePoint
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 /-! ### The fibre of a neighborhood over its chosen point -/
 
 /-- A point of the `i`th neighborhood lies above the chosen point `xᵢ` exactly when it is the

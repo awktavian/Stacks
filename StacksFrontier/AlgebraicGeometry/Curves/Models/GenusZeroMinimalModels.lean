@@ -292,7 +292,7 @@ It is the linear action of the inverse of `diag(a, 1)`, which `Proj` turns into 
 `T₀ ↦ a T₀`, `T₁ ↦ T₁`. -/
 def scaling (a : K) (ha : a ≠ 0) :
     projectiveSpaceOverRing 1 (.of K) ≅ projectiveSpaceOverRing 1 (.of K) :=
-  projectiveSpaceMatrixToAut K 1 (scalingMatrix a ha)⁻¹
+  (projectiveSpaceMatrixToAut K 1 (scalingMatrix a ha)⁻¹).asIso
 
 /-- The scaling lies over `K`. -/
 @[simp] theorem scaling_hom_comp_structure (a : K) (ha : a ≠ 0) :
@@ -473,8 +473,8 @@ theorem section'_comp_genericFibreMap (b : R) :
     section' K (algebraMap R K b) ≫ genericFibreMap (R := R) (K := K) =
       Spec.map (CommRingCat.ofHom (algebraMap R K)) ≫ section' R b := by
   refine (lift_comp_genericFibreMap (𝟙 _) _).trans (pullback.hom_ext ?_ ?_)
-  · simp [pullback.lift_fst]
-  · simp [pullback.lift_snd, SpecMap_comp_intPoint]
+  · simp
+  · simp [SpecMap_comp_intPoint]
 
 omit [IsDomain R] [IsDiscreteValuationRing R] [IsFractionRing R K] in
 /-- The image of a uniformizer in the fraction field is nonzero. -/

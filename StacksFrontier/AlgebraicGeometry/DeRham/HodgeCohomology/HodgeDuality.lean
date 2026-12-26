@@ -258,8 +258,8 @@ theorem subsingleton_sheafCohomology_of_isZero {F : X.Modules} (hF : IsZero F) (
   h'
 
 /-- A bilinear form between two zero modules is a perfect pairing. -/
-theorem _root_.LinearMap.isPerfPair_of_subsingleton {R M N : Type*} [Field R] [AddCommGroup M]
-    [Module R M] [AddCommGroup N] [Module R N] [Subsingleton M] [Subsingleton N]
+theorem _root_.LinearMap.isPerfPair_of_subsingleton_of_subsingleton {R M N : Type*} [Field R]
+    [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N] [Subsingleton M] [Subsingleton N]
     (B : M →ₗ[R] N →ₗ[R] R) : B.IsPerfPair :=
   ⟨⟨fun _ _ _ => Subsingleton.elim _ _, fun φ => ⟨0, LinearMap.ext fun n => by
       rw [Subsingleton.elim n 0, map_zero, map_zero]⟩⟩,
@@ -328,7 +328,7 @@ theorem isPerfPair_hodgePairing_hodgeTraceOfIso (hCM : AlgebraicGeometry.IsCohen
           isZero_relativeDifferentialForms_of_neg f _ (by omega)⟩
     have := subsingleton_sheafCohomology_of_isZero f h₁ q
     have := subsingleton_sheafCohomology_of_isZero f h₂ ((d : ℤ) - q)
-    exact LinearMap.isPerfPair_of_subsingleton _
+    exact LinearMap.isPerfPair_of_subsingleton_of_subsingleton _
 
 end Perfect
 
@@ -766,11 +766,11 @@ theorem bijective_smul_hodgeUnitModule :
   obtain ⟨t, ht⟩ := hφ.2 ((hodgeCupModule f 0 0 0 rfl 0 0 0 rfl).hom (x₀ ⊗ₜ x₀))
   have hst : s * t = 1 := by
     refine hφ.1 ?_
-    show (s * t) • x₀ = (1 : baseRing X.toRingedSpace) • x₀
+    change (s * t) • x₀ = (1 : baseRing X.toRingedSpace) • x₀
     rw [one_smul, mul_smul]
-    show s • (fun g : baseRing X.toRingedSpace => g • x₀) t = x₀
+    change s • (fun g : baseRing X.toRingedSpace => g • x₀) t = x₀
     rw [ht, ← hodgeCupModule_smul_left]
-    show (hodgeCupModule f 0 0 0 rfl 0 0 0 rfl).hom
+    change (hodgeCupModule f 0 0 0 rfl 0 0 0 rfl).hom
       ((fun g : baseRing X.toRingedSpace => g • x₀) s ⊗ₜ x₀) = x₀
     rw [hs, hunit]
   have key : (fun g : baseRing X.toRingedSpace => g • hodgeUnitModule f) =
@@ -780,7 +780,7 @@ theorem bijective_smul_hodgeUnitModule :
     rw [← hs]
   rw [key]
   refine hφ.comp ⟨fun a b hab => ?_, fun a => ⟨a * t, by
-    show a * t * s = a
+    change a * t * s = a
     rw [mul_assoc, mul_comm t s, hst, mul_one]⟩⟩
   simpa [mul_assoc, hst] using congrArg (· * t) hab
 

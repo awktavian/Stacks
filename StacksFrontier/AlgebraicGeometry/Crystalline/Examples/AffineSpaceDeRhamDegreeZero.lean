@@ -73,7 +73,7 @@ public theorem exists_eq_pow_mul_of_mem_baseIdeal_pow_smul (n : ℕ) {c : T.A}
 
 /-- A polynomial all of whose coefficients are divisible by `p^n` is divisible by `p^n`. -/
 public theorem mem_levelFiltration_of_forall_coeff (n : ℕ) {x : T.P}
-    (h : ∀ m, MvPolynomial.coeff m x ∈ T.baseIdeal ^ n • (⊤ : Submodule T.A T.A)) :
+    (h : ∀ m, x.coeff m ∈ T.baseIdeal ^ n • (⊤ : Submodule T.A T.A)) :
     x ∈ T.levelFiltration n := by
   classical
   have hC : ((T.p : T.P) ^ n) = MvPolynomial.C ((T.p : T.A) ^ n) := by
@@ -97,7 +97,7 @@ public def monomialCoeffLevel (m : Fin T.r →₀ ℕ) (n : ℕ) :
       obtain ⟨y, rfl⟩ := (T.mem_levelFiltration_iff n x).mp hx
       have hC : ((T.p : T.P) ^ n) = MvPolynomial.C ((T.p : T.A) ^ n) := by
         rw [map_pow, map_natCast]
-      change MvPolynomial.coeff m ((T.p : T.P) ^ n * y) ∈
+      change ((T.p : T.P) ^ n * y).coeff m ∈
         T.baseIdeal ^ n • (⊤ : Submodule T.A T.A)
       rw [hC, MvPolynomial.coeff_C_mul]
       exact T.pow_mul_mem_baseIdeal_pow_smul n _)
@@ -106,7 +106,7 @@ public def monomialCoeffLevel (m : Fin T.r →₀ ℕ) (n : ℕ) :
 @[simp]
 public theorem monomialCoeffLevel_mkQ (m : Fin T.r →₀ ℕ) (n : ℕ) (x : T.P) :
     T.monomialCoeffLevel m n ((T.levelFiltration n).mkQ x) =
-      (T.baseIdeal ^ n • (⊤ : Submodule T.A T.A)).mkQ (MvPolynomial.coeff m x) := rfl
+      (T.baseIdeal ^ n • (⊤ : Submodule T.A T.A)).mkQ (x.coeff m) := rfl
 
 /-- The `m`-th monomial coefficient of an element of `D`, as a compatible family of
 coefficients modulo every power of `p`. -/
@@ -142,18 +142,18 @@ public def monomialCoeff (m : Fin T.r →₀ ℕ) : T.D →ₗ[T.A] T.A :=
 coefficient of any polynomial representing it at the level `n`. -/
 public theorem monomialCoeff_sub_mem (m : Fin T.r →₀ ℕ) (a : T.D) (n : ℕ) (x : T.P)
     (hx : (T.levelFiltration n).mkQ x = a.val n) :
-    T.monomialCoeff m a - MvPolynomial.coeff m x ∈
+    T.monomialCoeff m a - x.coeff m ∈
       T.baseIdeal ^ n • (⊤ : Submodule T.A T.A) := by
   have hof : AdicCompletion.of T.baseIdeal T.A (T.monomialCoeff m a) = T.monomialCoeffHom m a := by
-    show AdicCompletion.of T.baseIdeal T.A ((AdicCompletion.ofLinearEquiv T.baseIdeal T.A).symm
+    change AdicCompletion.of T.baseIdeal T.A ((AdicCompletion.ofLinearEquiv T.baseIdeal T.A).symm
       (T.monomialCoeffHom m a)) = _
     rw [AdicCompletion.of_ofLinearEquiv_symm]
   have hval : (AdicCompletion.of T.baseIdeal T.A (T.monomialCoeff m a)).val n =
       (T.monomialCoeffHom m a).val n := by rw [hof]
   rw [AdicCompletion.of_apply] at hval
   have hright : (T.monomialCoeffHom m a).val n =
-      (T.baseIdeal ^ n • (⊤ : Submodule T.A T.A)).mkQ (MvPolynomial.coeff m x) := by
-    show T.monomialCoeffLevel m n (a.val n) = _
+      (T.baseIdeal ^ n • (⊤ : Submodule T.A T.A)).mkQ (x.coeff m) := by
+    change T.monomialCoeffLevel m n (a.val n) = _
     rw [← hx, T.monomialCoeffLevel_mkQ]
   rw [hright] at hval
   rw [← Submodule.Quotient.eq]
@@ -167,7 +167,7 @@ private theorem eq_of_forall_sub_mem_baseIdeal_pow_smul {x y : T.A}
 /-- On the dense image of `P` the functional is the monomial coefficient of a polynomial. -/
 @[simp]
 public theorem monomialCoeff_algebraMap (m : Fin T.r →₀ ℕ) (f : T.P) :
-    T.monomialCoeff m (algebraMap T.P T.D f) = MvPolynomial.coeff m f :=
+    T.monomialCoeff m (algebraMap T.P T.D f) = f.coeff m :=
   T.eq_of_forall_sub_mem_baseIdeal_pow_smul fun n ↦ T.monomialCoeff_sub_mem m _ n f rfl
 
 /-- **An element of `D` is determined by its monomial coefficients.** -/
@@ -176,13 +176,13 @@ public theorem eq_zero_of_monomialCoeff_eq_zero {a : T.D} (h : ∀ m, T.monomial
   apply AdicCompletion.ext
   intro n
   obtain ⟨x, hx⟩ := Submodule.mkQ_surjective (T.levelFiltration n) (a.val n)
-  have hcoeff : ∀ m, MvPolynomial.coeff m x ∈ T.baseIdeal ^ n • (⊤ : Submodule T.A T.A) := by
+  have hcoeff : ∀ m, x.coeff m ∈ T.baseIdeal ^ n • (⊤ : Submodule T.A T.A) := by
     intro m
     have hmem := T.monomialCoeff_sub_mem m a n x hx
     rw [h m, zero_sub] at hmem
     exact (Submodule.neg_mem_iff _).mp hmem
   rw [← hx]
-  show (T.levelFiltration n).mkQ x = 0
+  change (T.levelFiltration n).mkQ x = 0
   rw [Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero]
   exact T.mem_levelFiltration_of_forall_coeff n hcoeff
 
@@ -198,9 +198,9 @@ public theorem monomialCoeff_pderiv (k : Fin T.r) (m : Fin T.r →₀ ℕ) (a : 
   have h2 := T.monomialCoeff_sub_mem (m + Finsupp.single k 1) a n x hx
   have hkey : T.monomialCoeff m (T.pderiv k a) -
       T.monomialCoeff (m + Finsupp.single k 1) a * ((m k : T.A) + 1) =
-      (T.monomialCoeff m (T.pderiv k a) - MvPolynomial.coeff m (MvPolynomial.pderiv k x)) -
+      (T.monomialCoeff m (T.pderiv k a) - (MvPolynomial.pderiv k x).coeff m) -
         (T.monomialCoeff (m + Finsupp.single k 1) a -
-          MvPolynomial.coeff (m + Finsupp.single k 1) x) * ((m k : T.A) + 1) := by
+          x.coeff (m + Finsupp.single k 1)) * ((m k : T.A) + 1) := by
     rw [MvPolynomial.coeff_pderiv]
     ring
   rw [hkey]
@@ -224,8 +224,8 @@ public theorem eq_algebraMap_of_pderiv_eq_zero {a : T.D} (h : ∀ k, T.pderiv k 
     intro m
     rw [T.algebraMap_eq_algebraMap_C, T.monomialCoeff_algebraMap, MvPolynomial.coeff_C]
     by_cases hm : m = 0
-    · rw [if_pos hm, if_pos (by rw [hm])]
-    · rw [if_neg hm, if_neg (by simpa [eq_comm] using hm)]
+    · rw [ite_eq_left hm, ite_eq_left (by rw [hm])]
+    · rw [ite_eq_right hm, ite_eq_right (by simpa [eq_comm] using hm)]
   have hvanish : ∀ m : Fin T.r →₀ ℕ, m ≠ 0 → T.monomialCoeff m a = 0 := by
     intro m hm
     obtain ⟨k, hk⟩ : ∃ k, m k ≠ 0 := by
@@ -250,8 +250,8 @@ public theorem eq_algebraMap_of_pderiv_eq_zero {a : T.D} (h : ∀ k, T.pderiv k 
   refine T.eq_zero_of_monomialCoeff_eq_zero fun m ↦ ?_
   rw [map_sub, hconst m]
   by_cases hm : m = 0
-  · rw [if_pos hm, hm, sub_self]
-  · rw [if_neg hm, hvanish m hm, sub_zero]
+  · rw [ite_eq_left hm, hm, sub_self]
+  · rw [ite_eq_right hm, hvanish m hm, sub_zero]
 
 /-! ### Conclusion (2) of [Stacks, Tag 07LK] for the displayed complex -/
 
@@ -288,7 +288,7 @@ by `d` exactly when all its formal partial derivatives vanish, which for an elem
 `p`-adic completion of a polynomial ring means that it is a constant. -/
 public def kerCompletedDifferentialZeroEquiv :
     LinearMap.ker (T.completedDifferential 0) ≃ₗ[T.A] T.A := by
-  refine LinearEquiv.ofLinear
+  refine LinearEquiv.ofLinearMap
     ((T.monomialCoeff 0).comp (T.completedFormsZeroEquiv.toLinearMap.comp
       (LinearMap.ker (T.completedDifferential 0)).subtype))
     (LinearMap.codRestrict _

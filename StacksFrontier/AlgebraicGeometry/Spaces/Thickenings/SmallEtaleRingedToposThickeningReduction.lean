@@ -166,7 +166,7 @@ theorem isThickeningHom_spaceReductionι (X : AlgebraicSpaces B S hS) :
     IsThickeningHom B S hS (spaceReductionι X) := by
   have : Mono (spaceReductionι X).hom := inferInstanceAs (Mono (reduction B S hS X.1 X.2).ι)
   rw [isThickeningHom_iff_of_mono]
-  show IsThickening B S hS X (Subfunctor.range (reduction B S hS X.1 X.2).ι)
+  change IsThickening B S hS X (Subfunctor.range (reduction B S hS X.1 X.2).ι)
   rw [Subfunctor.range_ι]
   exact ⟨(isAlgebraicSpaceStructure_reduction B S hS X.1 X.2).isClosedSubspace,
     surjective_pointsMap_ι_reduction B S hS X.1 X.2⟩
@@ -345,7 +345,7 @@ theorem isEquivalence_and_isIso_of_comp_eq {Z Z' Zr Zr' : AlgebraicSpaces B S hS
     have hsep := ((isSheaf_iff_isSheaf_of_type _ _).mp
       ((smallEtaleRingedTopos B S hS Z').forgetRing.obj
         ((pushforwardCommRingFunctor (smallEtaleRingedToposHom B S hS r').toToposHom).obj
-          (smallEtaleRingedTopos B S hS Zr').O)).cond).isSeparated T hT
+          (smallEtaleRingedTopos B S hS Zr').O)).property).isSeparated T hT
     refine hsep.ext fun W p hp => ?_
     refine (hredsec W _ (hTx p hp)).trans ?_
     exact (map_zero ((((pushforwardCommRingFunctor

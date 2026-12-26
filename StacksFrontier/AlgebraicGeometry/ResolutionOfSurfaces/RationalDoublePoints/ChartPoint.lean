@@ -115,7 +115,7 @@ public theorem surjective_comp_toStalk_comp_residue {R B : CommRingCat.{u}} (φ 
   rw [RingHom.comp_apply] at hr
   refine ⟨r, ?_⟩
   rw [key]
-  show (Scheme.Spec.residueFieldIso B z).inv.hom
+  change (Scheme.Spec.residueFieldIso B z).inv.hom
     (algebraMap (↑B) z.asIdeal.ResidueField (φ.hom r)) = y
   rw [← Ideal.algebraMap_quotient_residueField_mk, hr, hw]
   exact hy'
@@ -276,7 +276,7 @@ public theorem map_maximalIdeal_eq_span_germ_blowupChartι {p : X}
     Ideal.map ((blowUpToBase I).stalkMap (blowupChartι I U a z)).hom
         (hq.symm ▸ maximalIdeal (X.presheaf.stalk p)) =
       Ideal.span {((blowUpToBase I).stalkMap (blowupChartι I U a z)).hom
-        (hq.symm ▸ X.presheaf.germ U.1 p hpU (a : Γ(X, U.1)))} :=
+                    (hq.symm ▸ X.presheaf.germ U.1 p hpU (a : Γ(X, U.1)))} :=
   map_maximalIdeal_eq_span_germ_of_mem_blowupChart I hI U hpU a hq
     (blowupChartι_mem_range_relativeProjChart z)
 

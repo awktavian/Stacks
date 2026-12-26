@@ -54,6 +54,25 @@ attribute [local instance] AlgebraicGeometry.preservesPullbacks_bigFppfOverToSch
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
+set_option synthInstance.maxHeartbeats 400000 in
+-- instance search for limits of presheaves on the big fppf site is deep
+/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
+shortcut). -/
+local instance hasPullbacks_presheaf_ThickeningAffineGluingSchemes :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
+local instance (priority := high) hasPullback_presheaf_ThickeningAffineGluingSchemes
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
+set_option synthInstance.maxHeartbeats 400000 in
+-- instance search for limits of presheaves on the big fppf site is deep
+/-- Small products of presheaves on the big fppf site (instance search times out without this
+shortcut). -/
+local instance hasLimitsOfShape_discrete_presheaf_ThickeningAffineGluingSchemes (J : Type) :
+    HasLimitsOfShape (Discrete J) ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
 /-- A morphism isomorphic, via a commutative square, to an affine morphism is affine. -/
 private theorem isAffineHom_of_comm_sq_of_isIso {X Y X' Y' : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     {f : X ⟶ Y} {f' : X' ⟶ Y'} {k : X' ⟶ X} {g : Y' ⟶ Y} [IsIso k] [IsIso g]
@@ -173,7 +192,7 @@ theorem isRepresentable_of_isPushout_of_isThickeningHom
     have h := congrArg (fun φ => φ.hom) hg₀
     simp only [schemeSpaceMap_hom, ObjectProperty.FullSubcategory.comp_hom] at h
     rw [h]
-    show U.1.reprW.hom ≫ σ.hom = (U.1.reprW.hom ≫ σ.hom ≫ V.1.reprW.inv) ≫ V.1.reprW.hom
+    change U.1.reprW.hom ≫ σ.hom = (U.1.reprW.hom ≫ σ.hom ≫ V.1.reprW.inv) ≫ V.1.reprW.hom
     simp
   have key := (isAffineHom_tfae_of_isAlgebraicSpace B S hS (yoneda.map g₀)
     (schemeSpace U.1.reprX).property (schemeSpace V.1.reprX).property).out 2 1

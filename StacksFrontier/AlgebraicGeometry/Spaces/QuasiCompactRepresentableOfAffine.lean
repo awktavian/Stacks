@@ -44,6 +44,18 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 local notation "𝒯" => BigFppfOver.toScheme B S hS
 
+set_option synthInstance.maxHeartbeats 400000 in
+-- instance search for `HasPullbacks` of presheaves on the big fppf site is slow
+/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out without
+this shortcut). -/
+local instance hasPullbacks_presheaf_QuasiCompactRepresentableOfAffine :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
+local instance (priority := high) hasPullback_presheaf_QuasiCompactRepresentableOfAffine
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 /-- The property of the representing morphisms: quasi-compact and locally of finite type. -/
 abbrev QuasiCompactFiniteType : MorphismProperty Scheme.{u} :=
   @QuasiCompact.{u} ⊓ @LocallyOfFiniteType.{u}

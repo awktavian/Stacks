@@ -45,6 +45,19 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
+set_option synthInstance.maxHeartbeats 400000 in
+-- instance search for `HasPullbacks` of presheaves on the big fppf site
+/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out without
+this shortcut). -/
+local instance hasPullbacks_presheaf_FinitePresentationModuleBaseChangeSystem :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
+/-- Pullbacks of presheaves on the big fppf site over `S`, as a high-priority shortcut. -/
+local instance (priority := high) hasPullback_presheaf_FinitePresentationModuleBaseChangeSystem
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 /-- The morphisms of a slice category are no more numerous than those of the category. -/
 theorem mk_over_hom_lt {I : Type u} [Category.{u} I] {κ : Cardinal.{u}}
     (hhom : ∀ j j' : I, #(j ⟶ j') < κ) {i : I} (a b : Over i) : #(a ⟶ b) < κ :=
@@ -254,7 +267,7 @@ theorem limitBaseChangeSystemIso_comp_snd (j : Over i) :
           (isAlgebraicSpace_stageBaseChangeSystem B S hS D hD R r) j ≫
         stageBaseChangeSpaceSnd B S hS D hD R r j := by
   apply ObjectProperty.hom_ext
-  show ((limit.isLimit _).conePointUniqueUpToIso
+  change ((limit.isLimit _).conePointUniqueUpToIso
       (isLimitPullbackLimitOverPost B S hS D i r.hom)).hom ≫ pullback.snd (limit.π D i) r.hom =
     limit.π (stageBaseChangeSystem B S hS D i r.hom) j ≫ stageBaseChangeSystemSnd B S hS D i r.hom j
   rw [← baseChangeCone_π_comp_snd B S hS D i r.hom j, ← Category.assoc,

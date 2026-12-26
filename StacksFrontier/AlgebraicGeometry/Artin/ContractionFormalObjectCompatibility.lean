@@ -51,6 +51,16 @@ attribute [local instance] Space.pointTopology
 
 variable (c : ContractionSituation B S hS)
 
+set_option synthInstance.maxHeartbeats 400000 in
+-- the `HasPullbacks` search on fppf sheaves times out at the default
+/-- Pullbacks of fppf sheaves (instance search times out without this shortcut). -/
+local instance hasPullbacks_fppfSheaf_ContractionFormalObjectCompatibility :
+    HasPullbacks (FormalSpace.FppfSheaf B S hS) := inferInstance
+
+local instance (priority := high) hasPullback_fppfSheaf_ContractionFormalObjectCompatibility
+    {X Y Z : FormalSpace.FppfSheaf B S hS} (f : X ⟶ Z) (g : Y ⟶ Z) : HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 /-- **Algebraization of morphisms from completions of proper spaces over complete local bases
 into `X'`.** For every Noetherian complete local `S`-algebra `R` with residue field of finite type
 over `S`, every closed `Z ⊆ |Spec R|` containing the closed point, every algebraic space `Y`
@@ -92,7 +102,7 @@ theorem closedPoint_mem_of_hasImageIn (A : FormalBase S) (hA : ∀ n, B.Contains
     refine PrimeSpectrum.ext ((maximalIdeal.isMaximal A.R).eq_of_le
       (PrimeSpectrum.comap (Ideal.Quotient.mk _) a).isPrime.ne_top ?_).symm
     intro z hz
-    show Ideal.Quotient.mk _ z ∈ a.asIdeal
+    change Ideal.Quotient.mk _ z ∈ a.asIdeal
     rw [Ideal.Quotient.eq_zero_iff_mem.2 (by simpa using hz)]
     exact a.asIdeal.zero_mem
   have h' := (Space.hasImageIn_yoneda_iff_forall_scheme Z _).1 hZ a

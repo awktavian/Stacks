@@ -52,13 +52,13 @@ variable {G : Type v} [Group G] [TopologicalSpace G]
 
 /-- The representation of `G` on the underlying group of a discrete `G`-module. -/
 def representation (M : ContinuousGModule.{v, w} G) : Representation ℤ G M.obj.obj.V where
-  toFun g := (M.obj.obj.ρ g).hom
+  toFun g := (M.obj.obj.ρ g).asHom.hom
   map_one' := LinearMap.ext (ρ_one_apply M)
   map_mul' a b := LinearMap.ext (ρ_mul_apply M a b)
 
 @[simp]
 lemma representation_apply (M : ContinuousGModule.{v, w} G) (g : G) (x : M.obj.obj.V) :
-    representation M g x = (M.obj.obj.ρ g).hom x := rfl
+    representation M g x = (M.obj.obj.ρ g).asHom.hom x := rfl
 
 /-- A short complex of discrete `G`-modules which is short exact on underlying groups is short
 exact. -/
@@ -90,10 +90,10 @@ lemma isContinuous_of_stabilizer {A : Type w} [AddCommGroup A] (ρ : Representat
     { carrier := {g | ρ g a = a}
       one_mem' := by simp
       mul_mem' := fun {x y} hx hy ↦ by
-        show ρ (x * y) a = a
+        change ρ (x * y) a = a
         rw [map_mul, Module.End.mul_apply, show ρ y a = a from hy, show ρ x a = a from hx]
       inv_mem' := fun {x} hx ↦ by
-        show ρ x⁻¹ a = a
+        change ρ x⁻¹ a = a
         conv_lhs => rw [← show ρ x a = a from hx]
         rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply] })
     (fun g hg ↦ hUa g hg) hU
@@ -101,7 +101,7 @@ lemma isContinuous_of_stabilizer {A : Type w} [AddCommGroup A] (ρ : Representat
 end
 
 variable (M : ContinuousGModule.{v, w} G) (A : AddSubgroup M.obj.obj.V)
-  (hA : ∀ g, ∀ a ∈ A, (M.obj.obj.ρ g).hom a ∈ A)
+  (hA : ∀ g, ∀ a ∈ A, (M.obj.obj.ρ g).asHom.hom a ∈ A)
 
 /-- The `ℤ`-module structure of a subgroup as an abelian group. -/
 local instance (A : AddSubgroup M.obj.obj.V) : Module ℤ A := AddCommGroup.toIntModule A
@@ -109,10 +109,11 @@ local instance (A : AddSubgroup M.obj.obj.V) : Module ℤ A := AddCommGroup.toIn
 /-- The representation of `G` on a `G`-stable subgroup. -/
 def subRepresentation : Representation ℤ G A where
   toFun g :=
-    { toFun a := ⟨(M.obj.obj.ρ g).hom a, hA g a a.2⟩
+    { toFun a := ⟨(M.obj.obj.ρ g).asHom.hom a, hA g a a.2⟩
       map_add' _ _ := Subtype.ext (map_add _ _ _)
       map_smul' c a :=
-        Subtype.ext (map_zsmul (M.obj.obj.ρ g).hom.toAddMonoidHom c (a : M.obj.obj.V)) }
+        Subtype.ext
+          (map_zsmul (M.obj.obj.ρ g).asHom.hom.toAddMonoidHom c (a : M.obj.obj.V)) }
   map_one' := LinearMap.ext fun a ↦ Subtype.ext (ρ_one_apply M a)
   map_mul' a b := LinearMap.ext fun x ↦ Subtype.ext (ρ_mul_apply M a b x)
 
@@ -123,7 +124,8 @@ def subObj : ContinuousGModule.{v, w} G :=
 
 @[simp]
 lemma subObj_ρ (g : G) (a : A) :
-    (((subObj M A hA).obj.obj.ρ g).hom a : A) = ⟨(M.obj.obj.ρ g).hom a, hA g a a.2⟩ := rfl
+    (((subObj M A hA).obj.obj.ρ g).asHom.hom a : A) =
+      ⟨(M.obj.obj.ρ g).asHom.hom a, hA g a a.2⟩ := rfl
 
 /-- The inclusion of a `G`-stable subgroup. -/
 def subObjι : subObj M A hA ⟶ M :=
@@ -147,7 +149,7 @@ lemma subObjι_mem (p : (subObj M A hA).obj.obj.V) : (subObjι M A hA).hom.hom.h
 
 /-- The representation of `G` on the quotient by a `G`-stable subgroup. -/
 def quotRepresentation : Representation ℤ G (M.obj.obj.V ⧸ A) where
-  toFun g := (QuotientAddGroup.map A A (M.obj.obj.ρ g).hom.toAddMonoidHom
+  toFun g := (QuotientAddGroup.map A A (M.obj.obj.ρ g).asHom.hom.toAddMonoidHom
     (fun a ha ↦ hA g a ha)).toIntLinearMap
   map_one' := LinearMap.ext fun x ↦ by
     induction x using QuotientAddGroup.induction_on with
@@ -162,9 +164,9 @@ def quotObj : ContinuousGModule.{v, w} G :=
     induction a using QuotientAddGroup.induction_on with
     | H m =>
       exact ⟨elementStabilizer G M m, isOpen_stabilizer ℤ G M m, fun g hg ↦ by
-        change (QuotientAddGroup.mk ((M.obj.obj.ρ g).hom m) : M.obj.obj.V ⧸ A) =
+        change (QuotientAddGroup.mk ((M.obj.obj.ρ g).asHom.hom m) : M.obj.obj.V ⧸ A) =
           QuotientAddGroup.mk m
-        rw [show (M.obj.obj.ρ g).hom m = m from hg]⟩)
+        rw [show (M.obj.obj.ρ g).asHom.hom m = m from hg]⟩)
 
 /-- The projection onto the quotient by a `G`-stable subgroup. -/
 def quotObjπ : M ⟶ quotObj M A hA :=
@@ -186,7 +188,7 @@ lemma quotObj_exists_pow_smul_eq_zero {ℓ : ℕ} (hM : ∀ x : M.obj.obj.V, ∃
   | H m =>
     obtain ⟨k, hk⟩ := hM m
     refine ⟨k, ?_⟩
-    show ℓ ^ k • (QuotientAddGroup.mk m : M.obj.obj.V ⧸ A) = 0
+    change ℓ ^ k • (QuotientAddGroup.mk m : M.obj.obj.V ⧸ A) = 0
     rw [← QuotientAddGroup.mk_nsmul, hk, QuotientAddGroup.mk_zero]
 
 /-- The cardinality of a quotient. -/
@@ -204,7 +206,7 @@ def subQuotShortComplex : ShortComplex (ContinuousGModule.{v, w} G) :=
 theorem subQuotShortComplex_shortExact : (subQuotShortComplex M A hA).ShortExact :=
   shortExact_of_function_exact _ (subObjι_injective M A hA) (quotObjπ_surjective M A hA)
     fun m ↦ by
-      show (QuotientAddGroup.mk m : M.obj.obj.V ⧸ A) = 0 ↔
+      change (QuotientAddGroup.mk m : M.obj.obj.V ⧸ A) = 0 ↔
         m ∈ Set.range (Subtype.val : A → M.obj.obj.V)
       exact (QuotientAddGroup.eq_zero_iff (N := A) m).trans
         ⟨fun h ↦ ⟨⟨m, h⟩, rfl⟩, fun ⟨a, ha⟩ ↦ ha ▸ a.2⟩
@@ -232,8 +234,8 @@ def prodObj : ContinuousGModule.{v, w} G :=
 
 @[simp]
 lemma prodObj_ρ (g : G) (a : M.obj.obj.V × N.obj.obj.V) :
-    (((prodObj M N).obj.obj.ρ g).hom a : M.obj.obj.V × N.obj.obj.V) =
-      ((M.obj.obj.ρ g).hom a.1, (N.obj.obj.ρ g).hom a.2) := rfl
+    (((prodObj M N).obj.obj.ρ g).asHom.hom a : M.obj.obj.V × N.obj.obj.V) =
+      ((M.obj.obj.ρ g).asHom.hom a.1, (N.obj.obj.ρ g).asHom.hom a.2) := rfl
 
 /-- The first projection of a product. -/
 def prodObjFst : prodObj M N ⟶ M :=
@@ -253,7 +255,7 @@ lemma prodObjSnd_apply (a : M.obj.obj.V × N.obj.obj.V) :
 
 /-- The `G`-stable subgroup generated by a set: the subgroup generated by its orbits. -/
 def generatedSubmodule (T : Set M.obj.obj.V) : AddSubgroup M.obj.obj.V :=
-  AddSubgroup.closure {x | ∃ g, ∃ t ∈ T, x = (M.obj.obj.ρ g).hom t}
+  AddSubgroup.closure {x | ∃ g, ∃ t ∈ T, x = (M.obj.obj.ρ g).asHom.hom t}
 
 omit [IsTopologicalGroup G] in
 /-- A set is contained in the `G`-stable subgroup it generates. -/
@@ -264,7 +266,7 @@ lemma subset_generatedSubmodule (T : Set M.obj.obj.V) :
 omit [IsTopologicalGroup G] in
 /-- The subgroup generated by a set is `G`-stable. -/
 lemma generatedSubmodule_stable (T : Set M.obj.obj.V) :
-    ∀ g, ∀ a ∈ generatedSubmodule M T, (M.obj.obj.ρ g).hom a ∈ generatedSubmodule M T := by
+    ∀ g, ∀ a ∈ generatedSubmodule M T, (M.obj.obj.ρ g).asHom.hom a ∈ generatedSubmodule M T := by
   intro g a ha
   induction ha using AddSubgroup.closure_induction with
   | mem x hx =>
@@ -281,7 +283,7 @@ lemma generatedSubmodule_stable (T : Set M.obj.obj.V) :
 omit [IsTopologicalGroup G] in
 /-- The subgroup generated by a set is contained in every `G`-stable subgroup containing it. -/
 lemma generatedSubmodule_le {T : Set M.obj.obj.V} {A : AddSubgroup M.obj.obj.V}
-    (hA : ∀ g, ∀ a ∈ A, (M.obj.obj.ρ g).hom a ∈ A) (hT : T ⊆ A) :
+    (hA : ∀ g, ∀ a ∈ A, (M.obj.obj.ρ g).asHom.hom a ∈ A) (hT : T ⊆ A) :
     generatedSubmodule M T ≤ A :=
   (AddSubgroup.closure_le _).mpr fun _ ⟨g, t, ht, hx⟩ ↦ hx ▸ hA g t (hT ht)
 
@@ -289,13 +291,13 @@ lemma generatedSubmodule_le {T : Set M.obj.obj.V} {A : AddSubgroup M.obj.obj.V}
 translates is finite.** -/
 theorem finite_generatedSubmodule [CompactSpace G] {T : Set M.obj.obj.V} (hT : T.Finite)
     (htors : ∀ t ∈ T, ∃ n : ℕ, 0 < n ∧ n • t = 0) : Finite (generatedSubmodule M T) := by
-  set S : Set M.obj.obj.V := {x | ∃ g, ∃ t ∈ T, x = (M.obj.obj.ρ g).hom t}
-  have horbit : ∀ t, (Set.range fun g : G ↦ (M.obj.obj.ρ g).hom t).Finite := by
+  set S : Set M.obj.obj.V := {x | ∃ g, ∃ t ∈ T, x = (M.obj.obj.ρ g).asHom.hom t}
+  have horbit : ∀ t, (Set.range fun g : G ↦ (M.obj.obj.ρ g).asHom.hom t).Finite := by
     intro t
     have := Subgroup.quotient_finite_of_isOpen (elementStabilizer G M t)
       (isOpen_stabilizer ℤ G M t)
     refine (Set.finite_range (fun q : G ⧸ elementStabilizer G M t ↦
-      (M.obj.obj.ρ q.out).hom t)).subset ?_
+      (M.obj.obj.ρ q.out).asHom.hom t)).subset ?_
     rintro _ ⟨g, rfl⟩
     refine ⟨(g : G ⧸ elementStabilizer G M t), ?_⟩
     obtain ⟨s, hs, hgs⟩ : ∃ s ∈ elementStabilizer G M t,
@@ -303,7 +305,7 @@ theorem finite_generatedSubmodule [CompactSpace G] {T : Set M.obj.obj.V} (hT : T
       ⟨g⁻¹ * (g : G ⧸ elementStabilizer G M t).out,
         QuotientGroup.eq.mp (QuotientGroup.out_eq' _).symm, by group⟩
     simp only
-    rw [hgs, ρ_mul_apply, show (M.obj.obj.ρ s).hom t = t from hs]
+    rw [hgs, ρ_mul_apply, show (M.obj.obj.ρ s).asHom.hom t = t from hs]
   have hS : S.Finite := by
     refine (hT.biUnion fun t _ ↦ horbit t).subset ?_
     rintro _ ⟨g, t, ht, rfl⟩
@@ -313,7 +315,8 @@ theorem finite_generatedSubmodule [CompactSpace G] {T : Set M.obj.obj.V} (hT : T
     obtain ⟨n, hn, hnt⟩ := htors t ht
     exact ⟨n, hn, by rw [← map_nsmul, hnt, map_zero]⟩
   have : AddGroup.FG (generatedSubmodule M T) :=
-    (AddGroup.fg_iff_addSubgroup_fg _).mpr ⟨hS.toFinset, by simp [generatedSubmodule, S]⟩
+    (AddGroup.fg_iff_addSubgroup_fg _).mpr
+      ((AddSubgroup.fg_iff _).mpr ⟨S, by simp [generatedSubmodule, S], hS⟩)
   have key : ∀ y ∈ AddSubgroup.closure S, ∃ n : ℕ, 0 < n ∧ n • y = 0 := by
     intro y hy
     induction hy using AddSubgroup.closure_induction with
@@ -328,7 +331,7 @@ theorem finite_generatedSubmodule [CompactSpace G] {T : Set M.obj.obj.V} (hT : T
     | neg y _ hy =>
       obtain ⟨n, hn, hny⟩ := hy
       exact ⟨n, hn, by rw [smul_neg, hny, neg_zero]⟩
-  refine AddCommGroup.finite_of_fg_torsion _ fun x ↦ ?_
+  refine AddCommGroup.finite_of_fg_isAddTorsion _ fun x ↦ ?_
   obtain ⟨n, hn, hnx⟩ := key x x.2
   exact isOfFinAddOrder_iff_nsmul_eq_zero.mpr ⟨n, hn, Subtype.ext hnx⟩
 

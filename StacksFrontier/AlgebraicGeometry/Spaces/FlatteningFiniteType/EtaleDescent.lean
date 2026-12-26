@@ -42,6 +42,19 @@ namespace AlgebraicGeometry.Space
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
+/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
+shortcut). -/
+local instance (priority := high) hasPullbacks_presheaf_FlatteningFiniteTypeEtaleDescent
+    {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
+  Limits.functorCategoryHasLimitsOfShape
+
+local instance (priority := high) hasPullback_presheaf_FlatteningFiniteTypeEtaleDescent
+    {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 /-- **Flatness and local finite presentation of a strict transform descend along an étale cover
 of the source and a monomorphism of the base.**  Let `f : X ⟶ A`, `b : A' ⟶ A`, and let
 `f₂ : X₂ ⟶ A₂`, `b₂ : A' ⟶ A₂` be a second situation over the same `A'`, related by a
@@ -78,7 +91,7 @@ theorem isFlat_and_isLocallyOfFinitePresentation_strictTransform_of_etaleCover
   have hsq : IsPullback can.hom (pullback.fst f₂.hom b₂.hom) (pullback.fst f.hom b.hom) u.hom := by
     refine IsPullback.of_right ?_ (pullback.lift_fst _ _ _)
       (IsPullback.of_hasPullback f.hom b.hom).flip
-    show IsPullback (pullback.lift _ _ hw ≫ pullback.snd f.hom b.hom) _ _ _
+    change IsPullback (pullback.lift _ _ hw ≫ pullback.snd f.hom b.hom) _ _ _
     rw [pullback.lift_snd]
     exact hP2.flip
   have hcanE : IsEtale B S hS can.hom :=
@@ -107,7 +120,7 @@ theorem isFlat_and_isLocallyOfFinitePresentation_strictTransform_of_etaleCover
     ((strictTransformSubfunctor B S hS f₂ b₂ E.1).ι ≫
       (strictTransformPullbackToBlowUp B S hS f₂ b₂).hom) at hlfp
   rw [heq] at hflat hlfp
-  show IsFlat B S hS (G.ι ≫ (strictTransformPullbackToBlowUp B S hS f b).hom) ∧
+  change IsFlat B S hS (G.ι ≫ (strictTransformPullbackToBlowUp B S hS f b).hom) ∧
     IsLocallyOfFinitePresentation B S hS
       (G.ι ≫ (strictTransformPullbackToBlowUp B S hS f b).hom)
   have hsqG := Subfunctor.isPullback_preimage can.hom G

@@ -97,7 +97,7 @@ theorem bijective_of_pairing_transport_of_natCard_eq {X X' Y' Z' C : Type*} [Add
         rw [hpair, map_add, map_add, map_add, map_add, hpair, hpair] }
   have hker : π.ker = fc.ker :=
     le_antisymm (fun c hc => eq_of_forall_pairing_eq ψ' hψ'.2 hsep fun α => by
-      show ψ' α (f c) = _
+      change ψ' α (f c) = _
       rw [hpair, hc, map_zero, map_zero, map_zero]) (fun c hc => hinj c hc)
   let E₀ : Y ≃+ C ⧸ π.ker := (QuotientAddGroup.quotientKerEquivOfSurjective π hπ).symm
   let E₁ : C ⧸ π.ker ≃+ C ⧸ fc.ker := QuotientAddGroup.quotientAddEquivOfEq hker
@@ -143,7 +143,7 @@ theorem ComplexPairing.d_pair_iCycles (P : ComplexPairing R φ A E G) (d : ℤ)
     congrArg (fun ψ => AddCommGrpCat.Hom.hom ψ y) ((underlyingAb R E).iCycles_d 0 (0 + 1))
   have h := P.leibniz d 0 d (d + 1) (zero_add d) rfl ((underlyingAb S A).iCycles d x)
     ((underlyingAb R E).iCycles 0 y)
-  exact eq_zero_of_eq_add_units_smul _ h (by rw [hx, map_zero]; rfl) (by rw [hy, map_zero]; rfl)
+  exact eq_zero_of_eq_add_units_smul _ h (by rw [hx, map_zero]; rfl) (by rw [hy, map_zero])
 
 end PairCycles
 

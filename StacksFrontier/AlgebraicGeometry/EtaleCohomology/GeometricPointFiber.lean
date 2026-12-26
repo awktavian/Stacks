@@ -175,8 +175,8 @@ public instance hasColimitsOfShape_geometricPointFiber {A : Type v} [Category.{w
 its étale neighborhoods. -/
 @[stacks 040R]
 public def etaleStalk {A : Type v} [Category.{w} A] (F : (SmallEtale B S hS)ᵒᵖ ⥤ A)
-    [HasColimit ((CategoryOfElements.π (geometricPointFiber B S hS s)).op ⋙ F)] : A :=
-  colimit ((CategoryOfElements.π (geometricPointFiber B S hS s)).op ⋙ F)
+    [HasColimit ((Functor.Elements.π (geometricPointFiber B S hS s)).op ⋙ F)] : A :=
+  colimit ((Functor.Elements.π (geometricPointFiber B S hS s)).op ⋙ F)
 
 end AlgebraicGeometry
 

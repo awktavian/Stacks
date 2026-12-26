@@ -141,7 +141,7 @@ theorem comp_liftAlongMk (hw : c₀ ≫ ζ = p ≫ i)
     ConcreteCategory.hom_ext _ _ fun y ↦ ?_))
   have hbase : ζ.hom.app T (c₀.hom.app T y) = i.hom.app T (p.hom.app T y) :=
     congrArg (fun k : W ⟶ X ↦ k.hom.app T y) hw
-  show mkApp hex T.unop (c₀.hom.app T y) = liftAlongSectionApp B S hS hi p T.unop y
+  change mkApp hex T.unop (c₀.hom.app T y) = liftAlongSectionApp B S hS hi p T.unop y
   refine LiftAlong.ext _ _ hbase fun T' t w h h' ↦ ?_
   have hLh : i.hom.app (Opposite.op T') w
       = X.obj.map t.op (ζ.hom.app T (c₀.hom.app T y)) := h
@@ -192,7 +192,7 @@ theorem liftAlong_hom_ext {e e' : Z ⟶ liftAlong B S hS i p}
     have hnat := app_map_op B S hS f s z
     have hA : i.hom.app (Opposite.op T') w
         = X.obj.map (𝟙 T').op (f.hom.app (Opposite.op T') (Z.obj.map s.op z)).base := by
-      rw [congrArg LiftAlong.base hnat, op_id, FunctorToTypes.map_id_apply]
+      rw [congrArg LiftAlong.base hnat, op_id, Functor.map_id_apply]
       exact h
     exact ⟨hA, LiftAlong.lift_eq_of_eq_restrict _ s _ hnat (Category.id_comp s) rfl hA h⟩
   obtain ⟨hA, e₁⟩ := key e h

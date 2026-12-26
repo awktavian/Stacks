@@ -252,7 +252,7 @@ theorem epi_ι_openSubspaceOfPoints_of_eq_univ {F : (BigFppfOver B S hS)ᵒᵖ �
   subst hW
   have : IsIso (Space.openSubspaceOfPoints B S hS F Set.univ).ι :=
     (Subfunctor.eq_top_iff_isIso _).mp (Space.openSubspaceOfPoints_univ B S hS (F := F))
-  infer_instance
+  exact IsIso.epi_of_iso _
 
 /-- A triple whose closed subset is empty is the triple `(∅, u, ∅ ⟶ W)` of its second
 component. -/
@@ -341,9 +341,9 @@ theorem comp_openPartHom_ι (hX : IsAlgebraicSpace B S hS X)
   have h := congrArg (fun τ => (τ.app (op V) (ULift.up (yonedaEquiv (C := BigFppfOver B S hS)
     (X := V.obj) u))).down) (existsUnique_openPartHom c α hX hft).exists.choose_spec
   rw [Equiv.eq_symm_apply, yonedaEquiv_comp]
-  show ((openPartHom c α hX hft).app (op V.obj) (yonedaEquiv u)).1 = _
+  change ((openPartHom c α hX hft).app (op V.obj) (yonedaEquiv u)).1 = _
   refine (congrArg Subtype.val h).trans ?_
-  show (α.hom.app (op V) (c.emptyTriple V.obj (yonedaEquiv.symm (yonedaEquiv u)))).down = _
+  change (α.hom.app (op V) (c.emptyTriple V.obj (yonedaEquiv.symm (yonedaEquiv u)))).down = _
   rw [Equiv.symm_apply_apply]
 
 end AlgebraicGeometry.Artin.ContractionSituation

@@ -53,7 +53,7 @@ public theorem cofactorSum_eq_zero {R : Type u} [CommRing R] {c : ℕ}
   let d : Fin (c + 1) → R := Fin.cases 0 f
   have hcol : (fun i => ∑ j, d j * B i j) = B.col 0 := by
     funext i
-    show (∑ j, d j * B i j) = B i 0
+    change (∑ j, d j * B i j) = B i 0
     calc
       (∑ j, d j * B i j) = ∑ j, f j * v i j := by
         simp [d, B, Fin.sum_univ_succ]
@@ -64,7 +64,7 @@ public theorem cofactorSum_eq_zero {R : Type u} [CommRing R] {c : ℕ}
     by_cases hj : j = 0
     · subst j
       rw [Matrix.updateCol_self]
-      show (∑ k, d k * B i k) = B i 0
+      change (∑ k, d k * B i k) = B i 0
       simpa using congrFun hcol i
     · rw [Matrix.updateCol_apply]
       simp [hj]
@@ -103,7 +103,7 @@ public theorem secIso_subfamilyProd (p : ℕ) (V : X.Opens) (x : Γ(prodTerm e F
   have h₁ : subfamilyProd e φ F p ≫ Pi.π (fun t : CechCochains.OrdIndex (I := Fin m) p =>
         restrictedModule (e ∘ φ) F p t) q =
       Pi.π (fun t : CechCochains.OrdIndex (I := Fin n) p => restrictedModule e F p t)
-        (subfamilyIndex φ q) := Pi.lift_π _ q
+        (subfamilyIndex φ q) := Pi.lift_comp_π _ q
   have hπ : (Pi.π (fun t : CechCochains.OrdIndex (I := Fin m) p =>
         restrictedModule (e ∘ φ) F p t) q).app V ((subfamilyProd e φ F p).app V x) =
       appApplyHom V x (subfamilyProd e φ F p ≫

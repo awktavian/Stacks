@@ -12,8 +12,8 @@ Hironaka's Example B.3.4.1 (Stacks Tag 08J1, see
 conics `C = {xy = z², w = 0}` and `D = {xy = w², z = 0}` of `Y = ℙ³_k`, which meet in the two
 points `P = [1 : 0 : 0 : 0]` and `Q = [0 : 1 : 0 : 0]`. Their homogeneous ideals and the
 intersection computation are in
-`StacksFrontier/AlgebraicGeometry/Examples/HironakaConicIntersection.lean`. This file turns them into
-the objects the blow-up construction consumes:
+`StacksFrontier/AlgebraicGeometry/Examples/HironakaConicIntersection.lean`. This file turns them
+into the objects the blow-up construction consumes:
 
 * the quasi-coherent ideal sheaves `idealSheafC` and `idealSheafD` on
   `Y = Proj k[x, y, z, w]`, both of finite type (the hypothesis of
@@ -116,23 +116,23 @@ theorem coordinatePoint_toIdeal (j : σ) :
 coordinates.** -/
 theorem sub_monomial_mem_coordinateIdeal {n : ℕ} {p : MvPolynomial σ k} (hp : p.IsHomogeneous n)
     (j : σ) :
-    p - monomial (Finsupp.single j n) (coeff (Finsupp.single j n) p) ∈ coordinateIdeal k j := by
+    p - monomial (Finsupp.single j n) (p.coeff (Finsupp.single j n)) ∈ coordinateIdeal k j := by
   classical
   rw [coordinateIdeal, mem_ideal_span_X_image]
   intro m hm
   rw [mem_support_iff, coeff_sub, coeff_monomial] at hm
   by_contra hcon
-  simp only [Set.mem_setOf_eq, ne_eq, not_exists, not_and, not_not] at hcon
+  simp only [Set.mem_ofPred_eq, ne_eq, not_exists, not_and, not_not] at hcon
   have hmj : m = Finsupp.single j (m j) := by
     ext i
     by_cases hij : i = j
     · subst hij; simp
-    · rw [Finsupp.single_apply, if_neg (Ne.symm hij)]
+    · rw [Finsupp.single_apply, ite_eq_right (Ne.symm hij)]
       exact hcon i hij
   by_cases heq : Finsupp.single j n = m
-  · rw [if_pos heq, heq, sub_self] at hm
+  · rw [ite_eq_left heq, heq, sub_self] at hm
     exact hm rfl
-  · rw [if_neg heq, sub_zero] at hm
+  · rw [ite_eq_right heq, sub_zero] at hm
     have hw := hp hm
     rw [hmj, Finsupp.weight_single] at hw
     apply heq
@@ -162,7 +162,7 @@ theorem eq_coordinatePoint_iff (j : σ) (x : AlgebraicGeometry.Proj (homogeneous
       have hpx : p ∈ x.asHomogeneousIdeal.toIdeal :=
         (x.asHomogeneousIdeal.isHomogeneous.mem_iff).mp ha n
       have hp : p.IsHomogeneous n := (mem_homogeneousSubmodule _ _).mp (Subtype.prop _)
-      set c := coeff (Finsupp.single j n) p
+      set c := p.coeff (Finsupp.single j n)
       have hdiff := sub_monomial_mem_coordinateIdeal k hp j
       have hmon : C c * X j ^ n ∈ x.asHomogeneousIdeal.toIdeal := by
         rw [C_mul_X_pow_eq_monomial]
@@ -174,7 +174,7 @@ theorem eq_coordinatePoint_iff (j : σ) (x : AlgebraicGeometry.Proj (homogeneous
         · exact x.isPrime.ne_top
             (Ideal.eq_top_of_isUnit_mem _ h ((isUnit_iff_ne_zero.mpr hc).map C))
         · exact hXj (x.isPrime.mem_of_pow_mem n h)
-      have hc' : coeff (Finsupp.single j n) p = 0 := hc
+      have hc' : p.coeff (Finsupp.single j n) = 0 := hc
       rwa [hc', map_zero, sub_zero] at hdiff
     exact ProjectiveSpectrum.ext (HomogeneousIdeal.ext (le_antisymm hle hx))
   · rintro rfl

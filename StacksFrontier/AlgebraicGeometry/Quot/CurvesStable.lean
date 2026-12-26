@@ -101,6 +101,16 @@ namespace AlgebraicGeometry
 
 universe u
 
+/- Instance search for pullbacks of presheaves on `BigFppfOver B S hS` times out under Lean
+v4.35.0; supply the functor-category instance. -/
+local instance (priority := high) {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
+  functorCategoryHasLimitsOfShape
+
+local instance (priority := high) {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
+    {Y Z W : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : Y ⟶ W) (g : Z ⟶ W) : HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit (cospan f g)
+
 variable (B : BigFppfSite.{u}) (hZ : B.Contains integerBase)
 
 /-! ### The genus of a family of curves -/
@@ -131,7 +141,7 @@ theorem hasGenus_unique {X : CurveFamily B hZ} {g g' : ℕ} (h : HasGenus B hZ X
     (fun W ⟨x⟩ _ hT => Space.exists_mem_nonempty_of_mem_topology B integerBase hZ _ W hT x)
     (fun W ⟨x⟩ => by
       have : Nonempty (⊤ : (Space.chartScheme W).Opens) := ⟨⟨x, trivial⟩⟩
-      show Nontrivial Γ(Space.chartScheme W, ⊤)
+      change Nontrivial Γ(Space.chartScheme W, ⊤)
       infer_instance)
     (U := Space.selfChart B integerBase hZ X.base) ⟨s⟩
 
