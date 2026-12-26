@@ -90,12 +90,12 @@ private theorem exists_algHom_lift_to_separableClosure
     ⟨fun x y h => (IsScalarTower.toAlgHom K L Ω).injective (congrArg Subtype.val h), hlmap_surj⟩
   let f' : E →ₐ[K] M := f.codRestrict M.toSubalgebra (by
     intro x
-    show f x ∈ M
+    change f x ∈ M
     rw [mem_separableClosure_iff]
     exact IsSeparable.map f f.injective (Algebra.IsSeparable.isSeparable K x))
   refine ⟨e.symm.toAlgHom.comp f', ?_⟩
   ext x
-  show (IsScalarTower.toAlgHom K L Ω) (e.symm (f' x)) = f x
+  change (IsScalarTower.toAlgHom K L Ω) (e.symm (f' x)) = f x
   exact congrArg Subtype.val (e.apply_symm_apply (f' x))
 
 /-- The `K`-algebra map `E i →ₐ[K] F` induced by `φ` through `Pi.single i`, given that `φ`
@@ -145,7 +145,7 @@ private theorem algHom_prod_field_factor
   have hφe : φ e ≠ 0 := fun h =>
     (hker ▸ heval : e ∉ RingHom.ker φ.toRingHom) (RingHom.mem_ker.mpr h)
   have heidem : e * e = e := by
-    show Pi.single i (1 : E i) * Pi.single i 1 = Pi.single i 1
+    change Pi.single i (1 : E i) * Pi.single i 1 = Pi.single i 1
     rw [← Pi.single_mul, mul_one]
   have hφe_one : φ e = 1 :=
     mul_left_cancel₀ hφe (by rw [← map_mul, heidem, mul_one])
@@ -176,7 +176,7 @@ public theorem sigmaSpec_comp_spec_algebraMap
       Sigma.desc (fun i ↦ Spec.map (CommRingCat.ofHom (algebraMap K (E i)))) := by
   apply Sigma.hom_ext
   intro i
-  rw [← Category.assoc, ι_sigmaSpec, ← Spec.map_comp, ← CommRingCat.ofHom_comp, Sigma.ι_desc,
+  rw [← Category.assoc, ι_sigmaSpec, ← Spec.map_comp, ← CommRingCat.ofHom_comp, Sigma.ι_comp_desc,
     Spec.map_inj]
   apply ConcreteCategory.ext
   ext x
@@ -243,7 +243,7 @@ private theorem finite_index_of_finite_points
   have hp (i : I) : p i ≫ f = Spec.map (CommRingCat.ofHom (algebraMap K L)) := by
     dsimp only [p]
     rw [← he]
-    simp only [Category.assoc, Iso.inv_hom_id_assoc, Sigma.ι_desc]
+    simp only [Category.assoc, Iso.inv_hom_id_assoc, Sigma.ι_comp_desc]
     rw [← Spec.map_comp, ← CommRingCat.ofHom_comp, Spec.map_inj]
     apply ConcreteCategory.ext
     ext x
@@ -491,22 +491,20 @@ public def discreteActionToFiniteContAction
   · exact {
       V := FintypeCat.of X.obj.obj.V
       ρ := {
-        toFun := fun g => FintypeCat.homMk (X.obj.obj.ρ g)
+        toFun := fun g => End.of (FintypeCat.homMk ((X.obj.obj.ρ g).asHom ·))
         map_one' := by
-          apply FintypeCat.hom_ext
-          intro x
-          change X.obj.obj.ρ 1 x = x
-          exact congrArg (fun f : End X.obj.obj.V => f x) X.obj.obj.ρ.map_one
+          ext x
+          change (X.obj.obj.ρ 1).asHom x = x
+          simp
         map_mul' := by
           intro g h
-          apply FintypeCat.hom_ext
-          intro x
-          change X.obj.obj.ρ (g * h) x =
-            X.obj.obj.ρ g (X.obj.obj.ρ h x)
+          ext x
+          change (X.obj.obj.ρ (g * h)).asHom x =
+            (X.obj.obj.ρ g).asHom ((X.obj.obj.ρ h).asHom x)
           simp } }
   · let : HasForget₂ (Type u) TopCat :=
       { forget₂ := TopCat.discrete, forget_comp := rfl }
-    rw [Action.isContinuous_def]
+    refine (Action.isContinuous_def _).mpr ?_
     exact (Action.isContinuous_def X.obj.obj).mp X.obj.property
 
 /-- Morphisms in `Over S` are the same as morphisms of the underlying schemes commuting with
@@ -544,14 +542,12 @@ public def finiteContinuousGSetFunctor
     exact discreteActionToFiniteContAction X.obj
   map {X Y} f := by
     let f₀ := f.hom.hom.hom
-    refine ⟨Action.Hom.mk (FintypeCat.homMk f₀.hom) ?_⟩
+    refine ⟨Action.Hom.mk (FintypeCat.homMk (f₀.hom ·)) ?_⟩
     intro g
     apply FintypeCat.hom_ext
     intro x
-    change ConcreteCategory.hom f₀.hom
-        (ConcreteCategory.hom (X.obj.obj.obj.ρ g) x) =
-      ConcreteCategory.hom (Y.obj.obj.obj.ρ g)
-        (ConcreteCategory.hom f₀.hom x)
+    change f₀.hom ((X.obj.obj.obj.ρ g).asHom x) =
+      (Y.obj.obj.obj.ρ g).asHom (f₀.hom x)
     exact ConcreteCategory.congr_hom (f₀.comm g) x
   map_id X := by
     apply ObjectProperty.hom_ext

@@ -102,12 +102,12 @@ theorem exists_map_eq_of_isLimit_baseChange (G : (BigFppfOver B S hS)ᵒᵖ ⥤ 
     (G.map (pullback.snd (E.map (𝟙 i)) q).op w₂) (by
       have e1 : (overBaseChangeCone E κ' i q).π.app (Over.mk (𝟙 i)) ≫
           pullback.snd (E.map (𝟙 i)) q = pullback.snd (κ'.π.app i) q := pullback.lift_snd _ _ _
-      rw [← FunctorToTypes.map_comp_apply, ← FunctorToTypes.map_comp_apply, ← op_comp, e1]
+      rw [← Functor.map_comp_apply, ← Functor.map_comp_apply, ← op_comp, e1]
       exact h)
   refine ⟨k.left, k.hom, ?_⟩
   have e2 : (CategoryTheory.Limits.overBaseChangeDiagram E i q).map g ≫
       pullback.snd (E.map (𝟙 i)) q = pullback.snd (E.map k.hom) q := pullback.lift_snd _ _ _
-  rwa [← FunctorToTypes.map_comp_apply, ← FunctorToTypes.map_comp_apply, ← op_comp, e2] at hg
+  rwa [← Functor.map_comp_apply, ← Functor.map_comp_apply, ← op_comp, e2] at hg
 
 /-- Every point of the vanishing locus of an ideal `I` of the ring of global sections of an affine
 object `V` of the site lies in the image of the closed subscheme `Spec (A / Iⁿ)`, `n ≥ 1`. -/
@@ -122,7 +122,7 @@ theorem exists_toScheme_map_adicCompletionQuotientObjHom_eq (V : BigFppfOver B S
   let X := (BigFppfOver.toScheme B S hS).obj V
   let p : PrimeSpectrum Γ(X, ⊤) := X.isoSpec.hom y
   have hyp : X.isoSpec.inv p = y := by
-    show (X.isoSpec.hom ≫ X.isoSpec.inv) y = y
+    change (X.isoSpec.hom ≫ X.isoSpec.inv) y = y
     simp
   have hp : p ∈ PrimeSpectrum.zeroLocus (I : Set Γ(X, ⊤)) :=
     (Set.ext_iff.mp (Scheme.isoSpec_inv_preimage_zeroLocus X (I : Set Γ(X, ⊤))) p).mp
@@ -153,9 +153,9 @@ theorem exists_isClosedImmersion_of_isClosed (V : BigFppfOver B S hS)
     Space.hasImageIn_adicCompletionQuotientObjHom B S hS V Iid hI 1, ?_,
     fun x hx => exists_toScheme_map_adicCompletionQuotientObjHom_eq V Iid one_ne_zero
       ((hI x).mp hx)⟩
-  · show IsAffine (Spec _)
+  · change IsAffine (Spec _)
     infer_instance
-  · show IsClosedImmersion (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk (Iid ^ 1))) ≫
+  · change IsClosedImmersion (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk (Iid ^ 1))) ≫
       ((BigFppfOver.toScheme B S hS).obj V).isoSpec.inv)
     infer_instance
 
@@ -232,7 +232,7 @@ theorem exists_reduction_comp_eq_of_isLimit
       rwa [h2]
     have h1 := FormalSpace.completionSheafMap_presheafSection (F := yoneda.obj V')
       (G := yoneda.obj (D.obj i).obj) B S hS (yoneda.map φ) Z t ht ht'
-    show xx.hom.app (op U) ((Space.completionSheafMap B S hS (yoneda.map φ) Z).hom.app (op U)
+    change xx.hom.app (op U) ((Space.completionSheafMap B S hS (yoneda.map φ) Z).hom.app (op U)
       (FormalSpace.presheafSection B S hS t ht)) = _
     rw [h1]
     have hcongr : ∀ {a b : (yoneda.obj (D.obj i).obj).obj (op U)} (hab : a = b)
@@ -311,7 +311,7 @@ theorem exists_reduction_comp_eq_of_isLimit
     intro xx
     have e := hsec φ ((Space.reducedClosedSubspace B S hS _ hVj _ hZj).ι.app U s.down)
       (t ≫ pullback.snd φ q) htr hs xx
-    rw [← FunctorToTypes.map_comp_apply, ← op_comp, ← e]
+    rw [← Functor.map_comp_apply, ← op_comp, ← e]
     rfl
   exact (key x₁).trans ((congrArg (c.W.obj.map t.op) hjf).trans (key x₂).symm)
 

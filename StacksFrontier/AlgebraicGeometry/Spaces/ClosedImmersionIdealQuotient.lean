@@ -139,7 +139,7 @@ theorem idealSmul_kerIdeal_le_ker_modulePullbackAdjunction_unit (i : Z ⟶ X)
   refine idealPowSubmodule_le _ 1 fun U a ha m => ?_
   have ha' : a ∈ (SheafOfModules.kerIdeal (structureSharp B S hS i)).obj U :=
     (Stacks.Sites.idealPow_one (SheafOfModules.kerIdeal (structureSharp B S hS i))).le U ha
-  show ((modulePullbackAdjunction B S hS i).unit.app F).val.app U (a • m) = 0
+  change ((modulePullbackAdjunction B S hS i).unit.app F).val.app U (a • m) = 0
   rw [map_smul]
   exact annihilatedByKerIdeal_modulePushforward B S hS i ((modulePullback B S hS i).obj F) U a ha'
     _
@@ -234,10 +234,11 @@ theorem isIso_kerIdealSmulQuotientUnitMap (i : Z ⟶ X) (hi : IsClosedImmersion 
       (modulePullbackAdjunction B S hS i).unit.app (kerIdealSmulQuotient B S hS i F) := by
     refine (cancel_epi (cokernel.π (kerIdealSmul B S hS i F).ι)).1 ?_
     rw [← Category.assoc, cokernel_π_comp_kerIdealSmulQuotientUnitMap]
-    exact ((modulePullbackAdjunction B S hS i).unit.naturality
-      (cokernel.π (kerIdealSmul B S hS i F).ι)).symm
+    exact (modulePullbackAdjunction B S hS i).unit_naturality
+      (cokernel.π (kerIdealSmul B S hS i F).ι)
   have hmono : Mono (kerIdealSmulQuotientUnitMap B S hS i F) :=
-    have := hQ
+    have : Mono ((modulePullbackAdjunction B S hS i).unit.app
+        (kerIdealSmulQuotient B S hS i F)) := IsIso.mono_of_iso _
     mono_of_mono_fac hfac
   exact isIso_of_mono_of_epi _
 

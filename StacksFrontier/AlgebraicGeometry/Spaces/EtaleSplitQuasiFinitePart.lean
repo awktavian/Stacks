@@ -22,8 +22,8 @@ prescribed points by the finitely many points of the fibre product, so that the 
 affine) and `StacksFrontier/AlgebraicGeometry/Spaces/EtaleSplitDecompositionRestriction.lean` (the
 affine chart, the splitting of Tag 02LN, and its restriction into the site); the passage from the
 resulting open immersion of schemes to an étale morphism of presheaves is
-`StacksFrontier/AlgebraicGeometry/Spaces/EtaleSplitPresheafAssembly.lean`; and the finiteness clause,
-which is the quotient of the chart by its kernel pair, is
+`StacksFrontier/AlgebraicGeometry/Spaces/EtaleSplitPresheafAssembly.lean`; and the finiteness
+clause, which is the quotient of the chart by its kernel pair, is
 `StacksFrontier/AlgebraicGeometry/Spaces/ClopenPartFinite.lean`.
 
 ## Main definitions
@@ -100,6 +100,17 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
+
+/-- Pullbacks of presheaves on `BigFppfOver B S hS`, given directly: instance search for them
+times out under Lean v4.35.0. -/
+local instance (priority := high) hasPullbacks_presheaf_EtaleSplitQuasiFinitePart :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
+  Limits.functorCategoryHasLimitsOfShape
+
+local instance (priority := high) hasPullback_presheaf_EtaleSplitQuasiFinitePart
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  (hasPullbacks_presheaf_EtaleSplitQuasiFinitePart B S hS).has_limit _
 
 /-- **A separated morphism of presheaves on the big fppf category over `S` stays separated under
 base change, in the first-projection orientation.** This is Tag 03KL part (1) for

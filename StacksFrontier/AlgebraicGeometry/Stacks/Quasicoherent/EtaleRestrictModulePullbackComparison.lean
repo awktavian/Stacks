@@ -78,7 +78,6 @@ noncomputable def etaleArrowPostcomposeAdjunction (hφ : Etale (B.inclusion.map 
   SmallEtale.postcomposeBaseChangeAdjunction E (p.obj y).left.1 (contains_base B E h S hS p y)
     (etaleArrowSmallEtaleObject B E h S hS p φ hφ)
 
-attribute [local implicit_reducible] CategoryTheory.Over.post in
 /-- **The comparison of Stacks 06W2 along an étale arrow, read through the unit of the
 post-composition adjunction, is restriction along an isomorphism.** For every presheaf `G` on
 `𝒳` with values in any category and every `T` étale over the scheme `U` below `x`, the component
@@ -122,7 +121,7 @@ theorem isIso_restrictionPushforwardComparison_app_comp_map_unit
   let eX : Px.obj xNW ≅ Ix.obj NW := ePx.counitIso.app (Ix.obj NW)
   let eY : Py.obj yW ≅ Iy.obj W := ePy.counitIso.app (Iy.obj W)
   have hz : Py.obj z = (Over.map jB).obj (Px.obj xNW) := by
-    show Over.mk ((p.map (xNW.hom ≫ φ)).left) =
+    change Over.mk ((p.map (xNW.hom ≫ φ)).left) =
       (Over.map jB).obj (Over.mk ((p.map xNW.hom).left))
     apply congrArg Over.mk
     simp [jB, Functor.map_comp]
@@ -174,7 +173,7 @@ theorem isIso_restrictionPushforwardComparison_app_comp_map_unit
             exact hc'
   let delta := beta ≫ alpha
   rw [restrictionPushforwardComparison_app B E h S hS p hp φ G W alpha hAlpha hCompat]
-  show IsIso (G.map alpha.op ≫ G.map beta.op)
+  change IsIso (G.map alpha.op ≫ G.map beta.op)
   have hdelta : IsIso delta := by
     have hscheme : IsIso ((p.map delta).left) := by
       have hBeta : (p.map beta).left ≫ eX.hom.left =
@@ -192,7 +191,7 @@ theorem isIso_restrictionPushforwardComparison_app_comp_map_unit
           exact Category.comp_id _
         rw [← Category.assoc, htransport]
         have ht' := congrArg (fun g => (Iy.map g).left) ht
-        show (Iy.map (M.map (siteAdj.unit.app T) ≫ siteAdj.counit.app W)).left =
+        change (Iy.map (M.map (siteAdj.unit.app T) ≫ siteAdj.counit.app W)).left =
           (Iy.map (𝟙 W)).left
         exact ht'
       have hd : (p.map delta).left = (p.map beta).left ≫ (p.map alpha).left :=

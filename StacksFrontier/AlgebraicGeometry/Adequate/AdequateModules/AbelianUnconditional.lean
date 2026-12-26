@@ -117,6 +117,8 @@ public theorem adequate_isClosedUnderColimitsOfShape
       (colimit.isColimit _))
     fun j => affineLocalAdequacy.{u, u} B (K.obj j) (hK j) A f hA
 
+set_option synthInstance.maxHeartbeats 200000 in
+-- instance search for `Abelian` on the full subcategory of adequate modules is deep
 /-- **[Stacks, Tag 06VQ] (1).** The adequate `𝒪`-modules on the chosen big `τ`-site over `S`
 form an abelian category: they contain the zero sheaf and are closed under kernels, cokernels
 and finite products inside the abelian category of all sheaves of modules on the site. -/
@@ -132,17 +134,31 @@ public noncomputable def abelian_adequate : Abelian (adequate.{u, u} B).FullSubc
   letI : HasFiniteProducts (adequate.{u, u} B).FullSubcategory := inferInstance
   inferInstance
 
+set_option synthInstance.maxHeartbeats 200000 in
+-- instance search for preservation of finite limits and colimits by the inclusion is deep
 /-- **[Stacks, Tag 06VQ] (2).** The inclusion of the adequate `𝒪`-modules into all `𝒪`-modules
 on the chosen big `τ`-site over `S` is exact: it preserves finite limits and finite colimits,
 kernels and cokernels of adequate modules being adequate. -/
 @[stacks 06VQ "(2)"]
 public theorem exact_ι_adequate :
     PreservesFiniteLimits (adequate.{u, u} B).ι ∧ PreservesFiniteColimits (adequate.{u, u} B).ι :=
-  let := abelian_adequate B
   let := adequate_isClosedUnderKernels.{u, u} B
   let := adequate_isClosedUnderCokernels.{u, u} B
+  let := adequate_isClosedUnderFiniteProducts.{u, u} B
   have := (adequate.{u, u} B).preservesKernels_ι
   have := (adequate.{u, u} B).preservesCokernels_ι
+  have : HasFiniteProducts (SheafOfModules.{u} B.structureSheaf) := inferInstance
+  have : HasFiniteProducts (adequate.{u, u} B).FullSubcategory := inferInstance
+  have : HasFiniteBiproducts (adequate.{u, u} B).FullSubcategory :=
+    HasFiniteBiproducts.of_hasFiniteProducts
+  have : HasFiniteCoproducts (adequate.{u, u} B).FullSubcategory :=
+    hasFiniteCoproducts_of_hasFiniteBiproducts _
+  have : HasBinaryBiproducts (adequate.{u, u} B).FullSubcategory := inferInstance
+  have : HasZeroObject (adequate.{u, u} B).FullSubcategory := inferInstance
+  have : HasCoequalizers (adequate.{u, u} B).FullSubcategory :=
+    Preadditive.hasCoequalizers_of_hasCokernels
+  have : HasEqualizers (adequate.{u, u} B).FullSubcategory :=
+    Preadditive.hasEqualizers_of_hasKernels
   ⟨Functor.preservesFiniteLimits_of_preservesKernels _,
     Functor.preservesFiniteColimits_of_preservesCokernels _⟩
 

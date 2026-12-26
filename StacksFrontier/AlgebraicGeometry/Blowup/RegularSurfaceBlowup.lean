@@ -81,7 +81,8 @@ private lemma ker_mvPolynomialMap {R : Type u} [CommRing R] (I : Ideal R) (ι : 
       Ideal.map (MvPolynomial.C : R →+* MvPolynomial ι R) I := by
   ext p
   simp only [RingHom.mem_ker, MvPolynomial.mem_map_C_iff, MvPolynomial.ext_iff,
-    MvPolynomial.coeff_map, MvPolynomial.coeff_zero, Ideal.Quotient.eq_zero_iff_mem]
+    MvPolynomial.coeff_map, AddMonoidAlgebra.coeff_zero, Finsupp.zero_apply,
+    Ideal.Quotient.eq_zero_iff_mem]
 
 /-- The fibre of a polynomial ring over a maximal ideal of the coefficient ring is a polynomial
 ring over a field, hence a regular ring. -/
@@ -211,7 +212,7 @@ theorem isRegularRing_of_quotient_away {R : Type u} [CommRing R] [IsRegularRing 
         have hXb : algebraMap R B (a * x ^ k) = b * algebraMap R B x ^ (n + k) := by
           rw [map_mul, map_pow, ← hb, pow_add]
           ring
-        show z * algebraMap R (Localization.AtPrime q) (c * x ^ n) =
+        change z * algebraMap R (Localization.AtPrime q) (c * x ^ n) =
           algebraMap R (Localization.AtPrime q) (a * x ^ k)
         rw [halg, halg, hXu, hXb, map_mul, map_mul, map_pow, map_pow, ← hbu]
         ring

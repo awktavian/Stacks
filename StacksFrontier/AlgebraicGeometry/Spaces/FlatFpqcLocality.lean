@@ -97,11 +97,11 @@ theorem isFpqcCovering_pullback_fst
   let aj : Z ⟶ Yi i := ObjectProperty.homMk a
   have hcomm : k ≫ f = aj ≫ g i := by
     apply ObjectProperty.hom_ext
-    show (yoneda.map ((BigAffineFppf.inclusion B S hS).map (U.f j)) ≫ h) ≫
+    change (yoneda.map ((BigAffineFppf.inclusion B S hS).map (U.f j)) ≫ h) ≫
       f.hom = a ≫ (g i).hom
     simpa only [Category.assoc] using ha.symm
   refine ⟨i, (pullback.lift k aj hcomm).hom, ?_⟩
-  show ((pullback.lift k aj hcomm) ≫ pullback.fst f (g i)).hom = _
+  change ((pullback.lift k aj hcomm) ≫ pullback.fst f (g i)).hom = _
   rw [pullback.lift_fst]
   rfl
 
@@ -137,7 +137,8 @@ instance isFlat_isLocalAtTarget_fpqc
   simp only [eqToHom_refl, Category.id_comp] at hq
   subst q
   have hcomp : (p i).hom ≫ f.hom = (pullback.snd f (g i)).hom ≫ (g i).hom := by
-    simpa [p] using congrArg (·.hom) (pullback.condition (f := f) (g := g i))
+    have hcond : p i ≫ f = pullback.snd f (g i) ≫ g i := pullback.condition
+    exact congrArg (·.hom) hcond
   change IsFlat B S hS ((p i).hom ≫ f.hom)
   rw [hcomp]
   exact isFlat_comp B S hS (Pᵢ i).property (Yi i).property Y.property

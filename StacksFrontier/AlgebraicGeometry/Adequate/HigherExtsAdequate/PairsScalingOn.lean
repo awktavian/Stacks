@@ -205,7 +205,7 @@ lemma dualScalingInrOn_app_tautological :
         (dualScalingEpsOn.{max u v w} hQ).app (tautologicalPairModuleOn.{w} Qr) := by
   refine PresheafOfModules.hom_ext fun X ↦ ?_
   ext z
-  exact ULift.ext _ _ (dualNumberPairInr_eq_eps_smul X.unop.unop.obj z.down)
+  exact ULift.ext (dualNumberPairInr_eq_eps_smul X.unop.unop.obj z.down)
 
 end EndofunctorOn
 
@@ -385,14 +385,14 @@ lemma unitScalarOn_smul_baseValueOn (X : (Pr.FullSubcategory)ᵒᵖᵒᵖ)
     have h2 : unitLinearOn hA X ℓ a = a.down • unitLinearOn hA X ℓ (ULift.up 1) := by
       rw [← LinearMap.map_smul]
       congr 1
-      exact ULift.ext _ _ (mul_one a.down).symm
+      exact ULift.ext (mul_one a.down).symm
     have h3 : unitLinearOn hA X (unitScalarOn hA X ℓ •
         baseValueOn b (unitLinearPairPullbackOn.{w} hA) (unitElementOn hA b) X) a =
         unitLinearOn hA X ℓ (ULift.up 1) *
           unitLinearOn hA X (baseValueOn b (unitLinearPairPullbackOn.{w} hA)
             (unitElementOn hA b) X) a := rfl
     rw [h3, unitLinearOn_baseValueOn, h2, Algebra.smul_def, mul_comm]
-  exact ULift.ext _ _ (LinearMap.ext key)
+  exact ULift.ext (LinearMap.ext key)
 
 variable (E : PresheafOfModules.{max u v w} (algebraRingDiagramOn.{v} Pr.ι)) (y : E.obj b.obj)
 
@@ -416,7 +416,7 @@ theorem projective_unitLinearPairPullbackOn : Projective (unitLinearPairPullback
     obtain ⟨y, hy⟩ := PresheafOfModules.surjective_of_epi e b.obj (f.app b.obj (unitElementOn hA b))
     refine ⟨unitHomOn hA b E y, PresheafOfModules.hom_ext fun D ↦ ?_⟩
     ext ℓ
-    show e.app D (unitScalarOn hA D ℓ • baseValueOn b E y D) = f.app D ℓ
+    change e.app D (unitScalarOn hA D ℓ • baseValueOn b E y D) = f.app D ℓ
     have h1 : e.app D (baseValueOn b E y D) =
         f.app D (baseValueOn b (unitLinearPairPullbackOn.{w} hA) (unitElementOn hA b) D) :=
       (PresheafOfModules.naturality_apply e (b.hom D.unop.unop).op.op y).trans
@@ -450,8 +450,7 @@ lemma dualCoefficientMap_algebraMap_smul (X : AlgebraModulePair.{max u v} A) (c 
         (SymmetricAlgebra (dualNumberPair X).algebra ((dualNumberPair X).module ⊗[A] N))
         ((dualNumberPairInl X).base c) • t) =
       algebraMap X.algebra (pairSym N X) c • dualCoefficientMap N M X t := by
-  induction t using TensorProduct.induction_on with
-  | zero => rw [smul_zero, map_zero, smul_zero]
+  induction t using TensorProduct.inductionOn with
   | tmul s m =>
     rw [TensorProduct.smul_tmul', smul_eq_mul, dualCoefficientMap_tmul, dualCoefficientMap_tmul,
       dualExpandSnd_algebraMap_mul, TensorProduct.smul_tmul', smul_eq_mul]
@@ -463,8 +462,7 @@ lemma dualCoefficientMap_naturality {X Y : AlgebraModulePair.{max u v} A} (g : X
     dualCoefficientMap N M Y
         (TensorProduct.map (symPairMap N (dualNumberPairMap g)).toLinearMap LinearMap.id t) =
       TensorProduct.map (symPairMap N g).toLinearMap LinearMap.id (dualCoefficientMap N M X t) := by
-  induction t using TensorProduct.induction_on with
-  | zero => simp only [map_zero]
+  induction t using TensorProduct.inductionOn with
   | tmul s m =>
     simp only [TensorProduct.map_tmul, dualCoefficientMap_tmul, AlgHom.toLinearMap_apply,
       LinearMap.id_apply, dualExpandSnd_naturality]

@@ -117,7 +117,7 @@ theorem comp_comp_inv_conj {C₀ : Type*} [Category* C₀] {X₁ X₂ X₃ X₄ 
 theorem isIso_mapCochainComplexPlusDerivedUnit_app_of_preservesHomology [EnoughInjectives A]
     (F : A ⥤ B) [F.Additive] [F.PreservesHomology] (K : CochainComplex.Plus A) :
     IsIso ((Functor.mapCochainComplexPlusDerivedUnit F).app K) := by
-  have hu : IsIso (F.rightDerivedFunctorPlusUnit.app ((HomotopyCategory.Plus.quotient A).obj K)) :=
+  have hu : IsIso (F.rightDerivedFunctorPlusUnith.app ((HomotopyCategory.Plus.quotient A).obj K)) :=
     have := F.isIso_rightDerivedFunctorPlusUnit_of_preservesHomology
     NatIso.isIso_app_of_isIso _ _
   rw [Functor.mapCochainComplexPlusDerivedUnit_app]
@@ -159,7 +159,7 @@ theorem isIso_frobeniusRestrictionCohomologyFunctor_map_of_quasiIso
     etaleModuleInverseImage_preservesFiniteColimits _ _
   have h₁ : QuasiIso (((etaleModuleInverseImage.{u, 0} Λ
       (fieldBaseChangeProj Y kbar)).mapCochainComplexPlus.map φ).hom) := by
-    show QuasiIso (((etaleModuleInverseImage.{u, 0} Λ
+    change QuasiIso (((etaleModuleInverseImage.{u, 0} Λ
       (fieldBaseChangeProj Y kbar)).mapHomologicalComplex _).map φ.hom)
     infer_instance
   have := isIso_plusQ_map_of_quasiIso_of_abelian _ h₁

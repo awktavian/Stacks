@@ -60,7 +60,7 @@ def finiteTypeContinuousModuleIsoOfLinearEquiv
     {P Q : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ G}
     (f : P.obj.obj.obj.V ≃ₗ[Λ] Q.obj.obj.obj.V)
     (hf : ∀ (g : G) (v : P.obj.obj.obj.V),
-      f ((P.obj.obj.obj.ρ g).hom v) = (Q.obj.obj.obj.ρ g).hom (f v)) : P ≅ Q where
+      f ((P.obj.obj.obj.ρ g).asHom.hom v) = (Q.obj.obj.obj.ρ g).asHom.hom (f v)) : P ≅ Q where
   hom := ObjectProperty.homMk (ObjectProperty.homMk (ObjectProperty.homMk
     { hom := ModuleCat.ofHom f.toLinearMap
       comm := fun g => by
@@ -71,7 +71,8 @@ def finiteTypeContinuousModuleIsoOfLinearEquiv
       comm := fun g => by
         ext w
         refine f.injective ?_
-        change f (f.symm ((Q.obj.obj.obj.ρ g).hom w)) = f ((P.obj.obj.obj.ρ g).hom (f.symm w))
+        change f (f.symm ((Q.obj.obj.obj.ρ g).asHom.hom w)) =
+          f ((P.obj.obj.obj.ρ g).asHom.hom (f.symm w))
         rw [hf, LinearEquiv.apply_symm_apply, LinearEquiv.apply_symm_apply] }))
   hom_inv_id := by
     apply ObjectProperty.hom_ext
@@ -120,7 +121,7 @@ theorem sheafCompose_forget₂_map_etaleModuleSheafSMul
 theorem etaleStalk_map_etaleModuleSheafSMul_apply (s : GeometricPoint S)
     (F : Sheaf (SmallEtale.topology B S hS) (ModuleCat.{u + 1} Λ)) (a : Λ)
     (v : (etaleStalkPresheafFunctor B S hS s (ModuleCat.{u + 1} Λ)).obj F.obj) :
-    (colim.map (Functor.whiskerLeft ((CategoryOfElements.π (geometricPointFiber B S hS s)).op)
+    (colim.map (Functor.whiskerLeft ((Functor.Elements.π (geometricPointFiber B S hS s)).op)
       (etaleModuleSheafSMul B S hS Λ F a).hom)).hom v = a • v :=
   colimMap_smulNatEnd_apply _ a v
 
@@ -181,7 +182,7 @@ theorem finiteTypeLocallyConstantStalkAddEquiv_smul {s : GeometricPoint X.1}
       (ObjectProperty.ι _ ⋙ abelianEtaleStalkFunctor.{u, u + 1} B X.1 X.2 s).map (G.map α) := by
     rw [sheafCompose_forget₂_map_etaleModuleSheafSMul]
     rfl
-  show (finiteLocallyConstantAbelianStalkIso B X t).hom.app A
+  change (finiteLocallyConstantAbelianStalkIso B X t).hom.app A
       ((etaleStalkForget₂Iso B X.1 X.2 s Λ F.obj).hom (a • v)) =
     a • (show ((𝔈).functor.obj F).obj.obj.obj.V from
       (finiteLocallyConstantAbelianStalkIso B X t).hom.app A
@@ -275,12 +276,12 @@ the automorphism `σ` of the fibre functor at `s̄` is precomposition with `a`, 
 `P` of the element that the path `t` transports `σ` to. -/
 theorem sheafFiber_comp_lisseEtaleSheafModuleFiberIso_hom {s : GeometricPoint X.1}
     (t : finiteEtaleFiberFunctor s ≅ finiteEtaleFiberFunctor x) (a : GeometricPoint.Hom s s)
-    (σ : EtaleFundamentalGroup X.1 s) (hσ : σ.hom = finiteEtaleFiberMap a)
+    (σ : EtaleFundamentalGroup X.1 s) (hσ : σ.asIso.hom = finiteEtaleFiberMap a)
     (P : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 x)) :
     (GrothendieckTopology.Point.Hom.sheafFiber (smallEtalePointHom X.1 a)).app
         ((lisseEtaleSheaf B X x Λ).obj P) ≫ (lisseEtaleSheafModuleFiberIso B X x Λ t P).hom =
       (lisseEtaleSheafModuleFiberIso B X x Λ t P).hom ≫
-        P.obj.obj.obj.ρ (etaleFundamentalGroupMulEquiv t σ) := by
+        (P.obj.obj.obj.ρ (etaleFundamentalGroupMulEquiv t σ)).asHom := by
   have R2' := congrArg (fun α => α.app ((lisseSheaf B X x Λ).obj P))
     (sheafEquivCompSheafFiberIso_inv_naturality.{u, u + 1, 0} B X Λ a)
   have hsq := moduleCat_iso_hom_comm_of_inv_comm
@@ -293,7 +294,7 @@ theorem sheafFiber_comp_lisseEtaleSheafModuleFiberIso_hom {s : GeometricPoint X.
         ((lisseSheaf B X x Λ).obj P).obj ≫
           (lisseSheafStalkLinearEquiv B X x Λ t P).toModuleIso.hom =
       (lisseSheafStalkLinearEquiv B X x Λ t P).toModuleIso.hom ≫
-        P.obj.obj.obj.ρ (etaleFundamentalGroupMulEquiv t σ) := by
+        (P.obj.obj.obj.ρ (etaleFundamentalGroupMulEquiv t σ)).asHom := by
     ext v
     simp only [ModuleCat.hom_comp, LinearMap.comp_apply, LinearEquiv.toModuleIso_hom,
       ModuleCat.hom_ofHom, LinearEquiv.coe_coe]

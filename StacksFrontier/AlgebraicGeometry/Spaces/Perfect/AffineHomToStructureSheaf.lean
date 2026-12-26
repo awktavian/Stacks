@@ -51,7 +51,7 @@ theorem Q_obj_hom_singleFunctor_obj_eq_zero (E : CochainComplex C ℤ) (b : ℤ)
   obtain ⟨c, rfl⟩ := StacksDraft.Perfect.map_surjective_of_isKProjective E
     ((CochainComplex.singleFunctor C n).obj A) φ
   have hc : c = 0 := by
-    ext i
+    refine HomologicalComplex.hom_ext _ _ fun i => ?_
     by_cases hi : i = n
     · subst hi
       exact hn.eq_of_src _ _
@@ -149,7 +149,7 @@ theorem hom_singleFunctor_structureModule_eq_zero_of_hasTorAmplitude_yoneda
   have h0 : Φ.map e.inv ≫ ε.hom ≫ t ≫ ι.inv = 0 := by
     rw [← (representedAffineDerivedAssociatedFullyFaithful B S hS U).map_preimage
       (Φ.map e.inv ≫ ε.hom ≫ t ≫ ι.inv)]
-    show Φ.map s = 0
+    change Φ.map s = 0
     rw [hs, Functor.map_zero]
   rw [← cancel_mono ι.inv, Limits.zero_comp, ← cancel_epi (Φ.mapIso e.symm ≪≫ ε).hom,
     Limits.comp_zero]

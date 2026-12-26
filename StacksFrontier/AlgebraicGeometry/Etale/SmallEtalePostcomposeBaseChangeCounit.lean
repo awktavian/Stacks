@@ -75,7 +75,7 @@ public theorem inclusion_map_postcomposeBaseChangeAdjunction_counit_app
     (W : SmallEtale B X hX) :
     (inclusion B X hX).map ((postcomposeBaseChangeAdjunction B X hX U).counit.app W) =
       (Over.mapPullbackAdj U.obj.hom).counit.app ((inclusion B X hX).obj W) := by
-  show (inclusion B X hX).map
+  change (inclusion B X hX).map
       (((Over.mapPullbackAdj U.obj.hom).restrictFullyFaithful
         (ObjectProperty.fullyFaithfulι
           (BigEtaleOver.IsEtaleOver B U.obj.left.obj U.obj.left.property))
@@ -145,7 +145,8 @@ public theorem baseChangeLocalizationIsoStar_inv_app_left_comp_counit (W : Small
           ((localizationEquivalence B X hX U).counit.app ((Over.star U).obj W)) ≫
             (Over.forgetAdjStar U).counit.app W = (Over.forgetAdjStar U).counit.app W := by
       rw [← Category.assoc, hc, Category.id_comp]
-    simpa [postcomposeStarAdjunction, Over.forgetAdjStar_counit_app, eqToHom_refl] using hfin
+    simpa [postcomposeStarAdjunction, Over.forgetAdjStar_counit_app, eqToHom_refl, -cancelIso]
+      using hfin
   have h4 : (Over.Hom.left
         ((localizationEquivalence B X hX U).counitIso.inv.app ((Over.star U).obj W)) ≫
       Over.Hom.left ((localizationEquivalence B X hX U).functor.map

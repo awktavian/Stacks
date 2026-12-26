@@ -403,29 +403,27 @@ theorem isPreEquivalenceRelation_rel : IsPreEquivalenceRelation (rel hC) := by
     have hl₂ : l ≫ (BigFppfOver.toScheme B S hS).map (q₂ hC) =
         (r'.left : T.left ⟶ (BigFppfOver.toScheme B S hS).obj (R hC)) := hQ.lift_snd _ _ _
     refine ⟨Over.homMk (l ≫ (BigFppfOver.toScheme B S hS).map (compR hC)) ?_, ?_, ?_⟩
-    · show (l ≫ (BigFppfOver.toScheme B S hS).map (compR hC)) ≫ B.inclusion.map (R hC).hom = _
+    · change (l ≫ (BigFppfOver.toScheme B S hS).map (compR hC)) ≫ B.inclusion.map (R hC).hom = _
       calc (l ≫ (BigFppfOver.toScheme B S hS).map (compR hC)) ≫ B.inclusion.map (R hC).hom
           = l ≫ B.inclusion.map (Q hC).hom := by
             rw [Category.assoc, BigFppfOver.toScheme_map_comp_hom]
         _ = (l ≫ (BigFppfOver.toScheme B S hS).map (q₁ hC)) ≫ B.inclusion.map (R hC).hom := by
             rw [Category.assoc, BigFppfOver.toScheme_map_comp_hom]
         _ = (r.left : T.left ⟶ (BigFppfOver.toScheme B S hS).obj (R hC)) ≫
-            B.inclusion.map (R hC).hom := by rw [hl₁]; exact rfl
+            B.inclusion.map (R hC).hom := by rw [hl₁]
         _ = T.hom := Over.w r
     · rw [ht, ← h₁]
       apply Over.OverMorphism.ext
-      show (l ≫ (BigFppfOver.toScheme B S hS).map (compR hC)) ≫
+      change (l ≫ (BigFppfOver.toScheme B S hS).map (compR hC)) ≫
         (BigFppfOver.toScheme B S hS).map (sR hC) = (r.left : T.left ⟶
           (BigFppfOver.toScheme B S hS).obj (R hC)) ≫ (BigFppfOver.toScheme B S hS).map (sR hC)
       rw [Category.assoc, ← Functor.map_comp, compR_sR, Functor.map_comp, ← Category.assoc, hl₁]
-      exact rfl
     · rw [hs, ← h₂']
       apply Over.OverMorphism.ext
-      show (l ≫ (BigFppfOver.toScheme B S hS).map (compR hC)) ≫
+      change (l ≫ (BigFppfOver.toScheme B S hS).map (compR hC)) ≫
         (BigFppfOver.toScheme B S hS).map (tR hC) = (r'.left : T.left ⟶
           (BigFppfOver.toScheme B S hS).obj (R hC)) ≫ (BigFppfOver.toScheme B S hS).map (tR hC)
       rw [Category.assoc, ← Functor.map_comp, compR_tR, Functor.map_comp, ← Category.assoc, hl₂]
-      exact rfl
 
 /-- **`∐ N i j ⇉ ∐ M i` is an étale equivalence relation** (the claim in the proof of
 Stacks 0DUT). -/

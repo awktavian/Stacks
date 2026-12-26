@@ -384,7 +384,7 @@ theorem constToUnits_isLocallyInjective :
   · simp
   · have hne : ((zeta k n hn hnk a.down : kˣ) : k) -
         ((zeta k n hn hnk b.down : kˣ) : k) ≠ 0 := fun h =>
-      hab' (ULift.ext _ _ (zeta_injective k n hn hnk (sub_eq_zero.1 h)))
+      hab' (ULift.ext (zeta_injective k n hn hnk (sub_eq_zero.1 h)))
     have hval : structHom k f T.unop ((zeta k n hn hnk a.down : kˣ) : k) =
         structHom k f T.unop ((zeta k n hn hnk b.down : kˣ) : k) :=
       congrArg (fun z : ToType ((multiplicativeSheaf.{u, v} X).obj.obj T) =>
@@ -441,7 +441,7 @@ theorem constToRoots_isLocallySurjective :
   obtain ⟨ζ, hζ⟩ : ∃ ζ : k, IsPrimitiveRoot ζ n := by
     have : NeZero n := ⟨Nat.ne_of_gt hn⟩
     have : NeZero (n : k) := ⟨hnk.ne_zero⟩
-    exact HasEnoughRootsOfUnity.exists_primitiveRoot k n
+    exact HasEnoughRootsOfUnity.exists_isPrimitiveRoot k n
   refine ⟨fun {T} s => ?_⟩
   let r := rootsOfUnitySection.{u, v} X n (op T) s
   have hwn : ((r.1 : (Γ(T.left, ⊤))ˣ) : Γ(T.left, ⊤)) ^ n = 1 := by

@@ -40,6 +40,14 @@ namespace AlgebraicGeometry.GaloisSheaf
 
 variable {K : Type u} [Field K]
 
+/-- The absolute Galois group is locally compact, being compact and Hausdorff (instance search
+does not find this within its budget). -/
+instance : LocallyCompactSpace (galoisGroup K) :=
+  haveI : R1Space (galoisGroup K) := T2Space.r1Space (X := galoisGroup K)
+  haveI : WeaklyLocallyCompactSpace (galoisGroup K) :=
+    ⟨fun _ ↦ ⟨Set.univ, isCompact_univ, Filter.univ_mem⟩⟩
+  WeaklyLocallyCompactSpace.locallyCompactSpace (X := galoisGroup K)
+
 /-! ### The geometric points of `Spec Kˢᵉᵖ` -/
 
 /-- The geometric point `Spec Kˢᵉᵖ` is affine. -/
@@ -85,14 +93,14 @@ lemma orbitMap_bijective : Function.Bijective (orbitMap (K := K)) := by
       have h3 : e.symm (algebraMap K _ a) = (structureMap (pointObj K)).hom a := by
         rw [← h2]
         exact e.symm_apply_apply _
-      show evalRingHom φ (e.symm (algebraMap K _ a)) = _
+      change evalRingHom φ (e.symm (algebraMap K _ a)) = _
       rw [h3, h1]
     let σa : SeparableClosure K →ₐ[K] SeparableClosure K := { σ with commutes' := hσ }
     let g : galoisGroup K := AlgEquiv.ofBijective σa (Algebra.IsAlgebraic.algHom_bijective σa)
     refine ⟨g, evalRingHom_injective ?_⟩
     rw [orbitMap, evalRingHom_smul]
     refine RingHom.ext fun s ↦ ?_
-    show evalRingHom φ (e.symm (e s)) = _
+    change evalRingHom φ (e.symm (e s)) = _
     rw [e.symm_apply_apply]
 
 /-- The orbit map of the tautological geometric point is continuous. -/
@@ -110,8 +118,7 @@ lemma pointHomeomorph_apply (g : galoisGroup K) : pointHomeomorph g = g • unit
 /-- The inverse of `pointHomeomorph` is equivariant for left multiplication. -/
 lemma pointHomeomorph_symm_smul (g : galoisGroup K) (φ : GeomPt K (pointObj K)) :
     pointHomeomorph.symm (g • φ) = g * pointHomeomorph.symm φ := by
-  apply pointHomeomorph.injective
-  rw [Homeomorph.apply_symm_apply, pointHomeomorph_apply, mul_smul, ← pointHomeomorph_apply,
+  rw [Homeomorph.symm_apply_eq, pointHomeomorph_apply, mul_smul, ← pointHomeomorph_apply,
     Homeomorph.apply_symm_apply]
 
 end GeomPt
@@ -165,6 +172,7 @@ private theorem smallSiteWEqualsLocallyBijective_ab {D : Type w} [SmallCategory 
     (J : GrothendieckTopology D) : J.WEqualsLocallyBijective AddCommGrpCat.{w} :=
   inferInstance
 
+set_option linter.checkUnivs false in
 variable (K) in
 /-- Morphisms of abelian presheaves on the pro-étale site of `Spec K` with isomorphic
 sheafifications are the locally bijective ones. -/
@@ -216,7 +224,7 @@ private lemma repAbSheaf_section_eq_iff {Y : TopRep.{w} Λ (galoisGroup K)} {V :
     {z z' : ToType (((repAbSheaf Λ).obj Y).obj.obj (op V))} :
     z = z' ↔ ∀ φ : GeomPt K V, z.down.1 φ = z'.down.1 φ :=
   ⟨fun h φ ↦ congrArg (fun w : ToType (((repAbSheaf Λ).obj Y).obj.obj (op V)) ↦ w.down.1 φ) h,
-    fun h ↦ ULift.ext _ _ (Subtype.ext (funext h))⟩
+    fun h ↦ ULift.ext (Subtype.ext (funext h))⟩
 
 /-- The action of a product is the composite of the actions. -/
 lemma TopRep_ρ_mul_apply (Y : TopRep.{w} Λ (galoisGroup K)) (g h : galoisGroup K) (y : Y) :
@@ -230,6 +238,9 @@ lemma TopRep_ρ_apply_inv_apply (Y : TopRep.{w} Λ (galoisGroup K)) (g : galoisG
   rw [← TopRep_ρ_mul_apply, mul_inv_cancel, map_one]
   rfl
 
+set_option maxHeartbeats 1000000 in
+-- the proof unfolds sections of the sheafified pro-étale representation sheaves and checks
+-- `change`/`rw` steps against them, which is slow to elaborate
 /-- **Local splitting.** Let `Y₁ ⟶ Y₂ ⟶ Y₃` be a complex of topological representations whose
 first two terms have jointly continuous actions, and suppose that a continuous function
 `s : Y₂ → Y₁` splits the first map on the kernel of the second. Then the induced complex of
@@ -265,8 +276,9 @@ theorem exact_repAbSheaf
       rw [hγ, hzg, mul_inv_rev, TopRep_ρ_mul_apply Y₂ (γ ψ)⁻¹ g⁻¹, ← TopRep_ρ_mul_apply Y₂ g⁻¹ g,
         inv_mul_cancel, map_one, TopRep_ρ_mul_apply Y₁]
       rfl
-    · have hγc : Continuous fun φ ↦ γ (GeomPt.map c φ) :=
-        GeomPt.pointHomeomorph.symm.continuous.comp
+    · have hγc : Continuous fun φ ↦ γ (GeomPt.map c φ) := by
+        change Continuous fun φ ↦ GeomPt.pointHomeomorph.symm (GeomPt.map t (GeomPt.map c φ))
+        exact GeomPt.pointHomeomorph.symm.continuous.comp
           ((GeomPt.continuous_map t).comp (GeomPt.continuous_map c))
       have hzc : Continuous fun φ ↦ z.down.1 (GeomPt.map p (GeomPt.map c φ)) := by
         convert z.down.2.2 A (c ≫ p) hA using 1
@@ -455,6 +467,7 @@ section Cohomology
 
 variable (Λ : Type r) [Ring Λ] [TopologicalSpace Λ]
 
+set_option linter.checkUnivs false in
 /-- The underlying abelian group of a topological module, in the coefficient universe of the
 sheaves on the pro-étale site of `Spec K`. -/
 def underlyingAb : TopModuleCat.{max u w} Λ ⥤ AddCommGrpCat.{max (u + 1) r w} :=

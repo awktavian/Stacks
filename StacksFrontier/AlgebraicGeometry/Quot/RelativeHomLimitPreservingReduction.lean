@@ -83,7 +83,7 @@ theorem nonempty_isColimit_mapCocone_of_overStage (h : IsColimit (P'.mapCocone c
     fun k z ↦ NatTrans.naturality_apply e.hom k.op z
   have comp : ∀ {X Y Z : C} (k : X ⟶ Y) (l : Y ⟶ Z) (z : P.obj (op Z)),
       P.map k.op (P.map l.op z) = P.map (k ≫ l).op z := fun k l z ↦ by
-    rw [op_comp, FunctorToTypes.map_comp_apply]
+    rw [op_comp, Functor.map_comp_apply]
   have hinv : ∀ {X : C'} (z : P.obj (op (Φ.obj X))), e.hom.app (op X) (e.inv.app (op X) z) = z :=
     fun z ↦ Iso.inv_hom_id_apply (e.app _) z
   have hφ' : ∀ A : Over i₀, c.π.app A.left ≫ ψ.inv.app A = φ.inv ≫ Φ.map (c'.π.app A) := by
@@ -189,7 +189,7 @@ theorem limitPreserving_homFunctor_of_stages
         { app := fun A => Over.homMk (c.π.app A.left) (c.w A.hom)
           naturality := fun A A' k => by
             apply Over.OverMorphism.ext
-            show 𝟙 c.pt ≫ c.π.app A'.left = c.π.app A.left ≫ E.map k.left
+            change 𝟙 c.pt ≫ c.π.app A'.left = c.π.app A.left ≫ E.map k.left
             rw [Category.id_comp, c.w k.left] } }
   let E' := Over.post E ⋙ s.overStageSection T₀
   let c' := (s.overStageSection T₀).mapCone K
@@ -200,13 +200,13 @@ theorem limitPreserving_homFunctor_of_stages
     (s.homFunctorBaseChange T₀.hom) E c i₀ E' c'
     (Functor.associator _ _ _ ≪≫ Functor.isoWhiskerLeft (Over.post E) (s.overStageSectionIso T₀))
     (CostructuredArrow.isoMk (Iso.refl _) ?_) ?_ hcol
-  · show (schemeSpaceFunctor B S hS).map (𝟙 _) ≫ c.pt.hom =
+  · change (schemeSpaceFunctor B S hS).map (𝟙 _) ≫ c.pt.hom =
       (schemeSpaceFunctor B S hS).map (c.π.app i₀).left ≫ T₀.hom
     rw [CategoryTheory.Functor.map_id, Category.id_comp]
     exact (CostructuredArrow.w (c.π.app i₀)).symm
   · intro A
     refine CostructuredArrow.hom_ext _ _ ?_
-    show (c.π.app A.left).left ≫ 𝟙 _ = 𝟙 _ ≫ (c.π.app A.left).left
+    change (c.π.app A.left).left ≫ 𝟙 _ = 𝟙 _ ≫ (c.π.app A.left).left
     rw [Category.comp_id, Category.id_comp]
 
 end Stages
@@ -259,7 +259,7 @@ theorem limitPreserving_homFunctor_of_affineBase {T₀ : BigFppfOver B S hS}
     isQuasiCompactSpace_yoneda_of_isAffine B S hS U hU
   have hpf : IsQuasiCompact B S hS (a.hom ≫ f.hom) :=
     isQuasiCompact_yoneda_of_isAffine B S hS (a.hom ≫ f.hom) hU hT₀
-  have hRqc : IsQuasiCompactSpace B S hS (pullback a.hom a.hom) :=
+  have hRqc :=
     isQuasiCompactSpace_selfPullback B S hS a.hom f.hom (isAlgebraicSpace_yoneda B S hS U)
       (isAlgebraicSpace_yoneda B S hS T₀) hUqc hqs hpf
   let R := overlapSpace (fun _ : PUnit.{1} ↦ a) PUnit.unit PUnit.unit

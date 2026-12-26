@@ -286,7 +286,7 @@ theorem spanSubmodule_unitSectionFamily {W : D} {U : C} (p : W ⟶ i.obj U)
   · rintro ⟨Z, g, z, ⟨T, f, t, rfl⟩, rfl⟩
     obtain ⟨a, ha⟩ := hp T (g.unop ≫ f)
     refine ⟨M.val.map a.op t, ?_⟩
-    show (L.obj M).val.map p.op ((adj.unit.app M).val.app (op U) (M.val.map a.op t)) = _
+    change (L.obj M).val.map p.op ((adj.unit.app M).val.app (op U) (M.val.map a.op t)) = _
     have hcomp : (i.map a).op ≫ p.op = f.op ≫ g := by
       rw [← op_comp, ha, op_comp, Quiver.Hom.op_unop]
     rw [← unit_app_map φ adj M a t]
@@ -353,7 +353,7 @@ theorem generates_unit_app [HasSheafify K AddCommGrpCat.{u}]
       rw [← unit_app_map φ adj M g x]
       exact ((L.obj M).val.congr_map_apply (op_comp (f := k) (g := i.map g)) _).trans
         ((L.obj M).val.map_comp_apply (i.map g).op k.op _)
-    show (L.obj M).val.map (k ≫ i.map g).op ((adj.unit.app M).val.app (op T) x)
+    change (L.obj M).val.map (k ≫ i.map g).op ((adj.unit.app M).val.app (op T) x)
       ∈ P.obj (op W)
     rw [heq]
     exact P.map_mem k.op hstep
@@ -507,9 +507,9 @@ theorem mono_unit_app_associatedModuleAdjunction (F : X.Modules) [F.IsQuasicoher
   have h1 : Mono ((SheafOfModules.forget X.ringCatSheaf).map
       ((SheafOfModules.PullbackConstruction.adjunction.{u}
         (structureMap B X hX)).unit.app F)) := by
-    have := hA
-    have := hB2
-    exact mono_of_mono_fac hkey
+    exact @mono_of_mono_fac _ _ _ _ _ _ _ _
+      (@mono_comp _ _ _ _ _ _ (@IsIso.mono_of_iso _ _ _ _ _ hA) _
+        (@IsIso.mono_of_iso _ _ _ _ _ hB2)) hkey
   exact Adjunction.mono_unit_app_of_mono_unit_app
     (SheafOfModules.pullbackPushforwardAdjunction.{u} (structureMap B X hX))
     (SheafOfModules.PullbackConstruction.adjunction.{u} (structureMap B X hX)) F

@@ -82,6 +82,17 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
+/-- Pullbacks of presheaves on `BigFppfOver B S hS`, given directly: instance search for them
+times out under Lean v4.35.0. -/
+local instance (priority := high) hasPullbacks_presheaf_CohenMacaulaySource :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
+  Limits.functorCategoryHasLimitsOfShape
+
+local instance (priority := high) hasPullback_presheaf_CohenMacaulaySource
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  (hasPullbacks_presheaf_CohenMacaulaySource B S hS).has_limit _
+
 /-! ### Noetherian and Cohen–Macaulay étale local rings -/
 
 /-- The étale local ring of a locally Noetherian algebraic space at a geometric point is a
@@ -300,7 +311,7 @@ private theorem isLocalHom_of_strictHenselization_germs {Z W : Scheme.{u}} [IsAf
     apply IsLocalization.ringHom_ext
       ((isAffineOpen_top W).primeIdealOf ⟨q z, trivial⟩).asIdeal.primeCompl
     ext a
-    show eZ.symm (φ (eW (algebraMap _ T.strictHenselization
+    change eZ.symm (φ (eW (algebraMap _ T.strictHenselization
       (W.presheaf.germ ⊤ (q z) trivial a)))) = _
     rw [hc, RingEquiv.symm_apply_apply]
     exact congrArg (algebraMap _ N.strictHenselization)
@@ -312,7 +323,7 @@ private theorem isLocalHom_of_strictHenselization_germs {Z W : Scheme.{u}} [IsAf
   have h3 : IsLocalHom (ψ.comp eW.symm.toRingHom) := RingHom.isLocalHom_comp _ _
   have hfac : φ = eZ.toRingHom.comp (ψ.comp eW.symm.toRingHom) := by
     ext a
-    show φ a = eZ (eZ.symm (φ (eW (eW.symm a))))
+    change φ a = eZ (eZ.symm (φ (eW (eW.symm a))))
     rw [RingEquiv.apply_symm_apply, RingEquiv.apply_symm_apply]
   rw [hfac]
   exact RingHom.isLocalHom_comp _ _

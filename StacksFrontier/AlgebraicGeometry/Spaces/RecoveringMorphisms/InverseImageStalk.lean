@@ -98,6 +98,13 @@ section Internal
 
 open Sheaf
 
+/-- Binary products of sheaves of sets on a small étale site, supplied directly: under Lean
+v4.35.0 instance search for them times out in this file. -/
+local instance (priority := high) hasBinaryProduct_sheaf_inverseImageStalk
+    {Z : AlgebraicSpaces B S hS} (A A' : Sheaf (SmallEtale.topology B S hS Z.1) (Type u)) :
+    HasBinaryProduct A A' :=
+  (inferInstance : HasBinaryProducts (Sheaf (SmallEtale.topology B S hS Z.1) (Type u))).has_limit _
+
 /-- The functor `g⁻¹` followed by sections over `W`. -/
 abbrev invSections (W : SmallEtale B S hS X.1) :
     Sheaf (SmallEtale.topology B S hS Y.1) (Type u) ⥤ Type u :=
@@ -120,7 +127,7 @@ theorem sectionsFunctor_map_fSharpRing (W : SmallEtale B S hS X.1)
     (a : (invSections g W).obj (ringSheaf (ringO Y))) :
     (sectionsFunctor _ (op W)).map (fSharpRing g) a =
       (g.fSharpInverseImage.hom.app (op W)).hom a := by
-  show g.fSharpSet.hom.app (op W) a = _
+  change g.fSharpSet.hom.app (op W) a = _
   rw [← g.forgetRing_map_fSharpInverseImage_eq_fSharpSet]
   rfl
 

@@ -154,7 +154,7 @@ three steps, all of them carried out in
 *The step-1 inverse, and why it was not a wall.*  Unfolding
 `tensorByBaseModulePresheafOfHomUnitIso`, `tensorByBaseModulePresheafOfHom`,
 `changeOfRingsUnitIso`, `constantModuleUnitIso` and `spanHom` turns step 1 into a
-monoidal-coherence computation in `PMod O.val`: the right unitor's inverse followed by three
+monoidal-coherence computation in `PMod O.obj`: the right unitor's inverse followed by three
 `whiskerLeft`s acting on the second tensor factor.  The first of those three is the inverse of
 
 ```
@@ -175,7 +175,7 @@ there as the image of `1` under the change-of-rings adjunction unit — which
 `Stacks.PresheafOfModules.ChangeOfRings.changeOfRingsAdjunction_unit_app_apply` reads as
 `1 ⊗ₜ 1` — out of the forward statement
 `Stacks.TensorByBaseModule.changeOfRingsUnitIso_hom_app_unit_app_one` and
-`CategoryTheory.Iso.hom_inv_id`.  The rest of step 1 is the right unitor of `PMod O.val` on
+`CategoryTheory.Iso.hom_inv_id`.  The rest of step 1 is the right unitor of `PMod O.obj` on
 sections, which is `TensorProduct.rid` and holds by `rfl`, `constantModuleUnitIso` acting as the
 identity, which also holds by `rfl`, and
 `Stacks.PresheafOfModules.ChangeOfRings.cofHom_app_tmul` twice.
@@ -290,7 +290,7 @@ variable {C : Type u₂} [CategoryTheory.Category.{v₂} C] (R : Type w₂) [Com
   (J : CategoryTheory.GrothendieckTopology C)
   [J.HasSheafCompose (CategoryTheory.forget₂ CommRingCat.{w₂} RingCat.{w₂})]
   (O : CategoryTheory.Sheaf J CommRingCat.{w₂})
-  (𝓕 : SheafOfModules.{w₂} (ringSheaf J O)) (θ : constantRingPresheaf (C := C) R ⟶ O.val)
+  (𝓕 : SheafOfModules.{w₂} (ringSheaf J O)) (θ : constantRingPresheaf (C := C) R ⟶ O.obj)
   [J.WEqualsLocallyBijective AddCommGrpCat.{w₂}]
   [CategoryTheory.HasWeakSheafify J AddCommGrpCat.{w₂}]
 
@@ -329,6 +329,7 @@ theorem comp_symm_map_of_sheaf (P : PresheafOfModules (ringSheaf J O).obj)
   rw [Adjunction.homEquiv_unit, Functor.map_comp, ← Category.assoc,
     Adjunction.right_triangle_components, Category.id_comp]
 
+omit [J.HasSheafCompose (CategoryTheory.forget₂ CommRingCat.{w₂} RingCat.{w₂})] in
 /-- **`s ↦ s ⊗ m` followed by a glued comparison is computed on presheaves.**
 
 `Stacks.TensorByBaseModule.tensorByBaseModuleIsoOfHom` glues a locally bijective comparison `Φ`
@@ -358,7 +359,7 @@ theorem tensorOneSheafify (M : ModuleCat.{w₂} R) (m : M)
     (tensorByBaseModuleOfHom R J O 𝓕 θ).map (spanHom m) ≫
         (tensorByBaseModuleIsoOfHom R J O 𝓕 θ M G Φ).hom =
       (tensorByBaseModuleOfHomUnitIso R J O 𝓕 θ).hom ≫ ψ := by
-  show (PresheafOfModules.sheafification (𝟙 (ringSheaf J O).obj)).map
+  change (PresheafOfModules.sheafification (𝟙 (ringSheaf J O).obj)).map
           ((tensorByBaseModulePresheafOfHom R J O 𝓕 θ).map (spanHom m)) ≫
         (PresheafOfModules.sheafificationHomEquiv (𝟙 (ringSheaf J O).obj)).symm Φ =
       (PresheafOfModules.sheafification (𝟙 (ringSheaf J O).obj)).map
@@ -408,9 +409,6 @@ theorem affineCohomologyBaseChangeIso_hom (hZ : B.Contains (⊤_ Scheme.{u}))
     (hg : IsFlat B S hS D.g.hom) (hqc : IsQuasiCompact B S hS D.f.hom)
     (hqs : IsQuasiSeparated B S hS D.f.hom)
     [IsAffine (chartScheme V₀)] [IsAffine (chartScheme V₀')] (i : ℕ) :
-    have h1 := hasInjectiveResolutions_modules B S hS D.X.1 D.X.2
-    have h2 := hasInjectiveResolutions_modules B S hS D.X'.1 D.X'.2
-    have h3 := enoughInjectives_modules B S hS D.X.1 D.X.2
     letI hV₀ : IsTerminal V₀ := isTerminal_of_isIso_chart B S hS D.Y V₀
     letI hY : IsAffineSpace B S hS D.Y.1 := isAffineSpace_of_isIso_chart B S hS D.Y V₀
     letI hY' : IsAffineSpace B S hS D.Y'.1 := isAffineSpace_of_isIso_chart B S hS D.Y' V₀'
@@ -487,9 +485,6 @@ theorem spanHom_comp_affineCohomologyBaseChangeIso_hom (hZ : B.Contains (⊤_ Sc
     (hg : IsFlat B S hS D.g.hom) (hqc : IsQuasiCompact B S hS D.f.hom)
     (hqs : IsQuasiSeparated B S hS D.f.hom)
     [IsAffine (chartScheme V₀)] [IsAffine (chartScheme V₀')] (i : ℕ) :
-    have h1 := hasInjectiveResolutions_modules B S hS D.X.1 D.X.2
-    have h2 := hasInjectiveResolutions_modules B S hS D.X'.1 D.X'.2
-    have h3 := enoughInjectives_modules B S hS D.X.1 D.X.2
     letI hV₀ : IsTerminal V₀ := isTerminal_of_isIso_chart B S hS D.Y V₀
     letI hY : IsAffineSpace B S hS D.Y.1 := isAffineSpace_of_isIso_chart B S hS D.Y V₀
     letI hY' : IsAffineSpace B S hS D.Y'.1 := isAffineSpace_of_isIso_chart B S hS D.Y' V₀'

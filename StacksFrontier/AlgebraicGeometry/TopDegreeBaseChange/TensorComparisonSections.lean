@@ -170,15 +170,6 @@ theorem additive_rightDerivedPlus {C D : Type*} [Category C] [Category D]
     [Abelian C] [Abelian D] [HasDerivedCategory C] [HasDerivedCategory D]
     (F : C ⥤ D) [F.Additive] [EnoughInjectives C] (i : ℤ) :
     (F.rightDerivedPlus i).Additive := by
-  let : F.rightDerivedFunctorPlus.CommShift ℤ :=
-    Functor.IsRightDerivedFunctor.commShift _ F.rightDerivedFunctorPlusUnit
-      (HomotopyCategory.Plus.quasiIso C) ℤ
-  let : NatTrans.CommShift F.rightDerivedFunctorPlusUnit ℤ :=
-    Functor.IsRightDerivedFunctor.natTrans_commShift F.rightDerivedFunctorPlus
-      F.rightDerivedFunctorPlusUnit (HomotopyCategory.Plus.quasiIso C) ℤ
-  let : F.rightDerivedFunctorPlus.IsTriangulated :=
-    Functor.isTriangulated_of_isRightDerivedFunctor_mapHomotopyCategoryPlus
-      F F.rightDerivedFunctorPlus F.rightDerivedFunctorPlusUnit
   dsimp [Functor.rightDerivedPlus]
   infer_instance
 
@@ -216,7 +207,7 @@ theorem tensorLocalSectionApp_add {Z : Scheme.{u}} (A B : Z.Modules) (V : Z.Open
           (B.presheaf.map (homOfLE (V.ι_image_le W.unop)).op t') := by
     rw [map_add]
     exact tensorSectionLinear_add A B _ _ _
-  show (ModuleCat.restrictScalars (V.ι.appIso W.unop).inv.hom).map (ModuleCat.ofHom
+  change (ModuleCat.restrictScalars (V.ι.appIso W.unop).inv.hom).map (ModuleCat.ofHom
       (tensorSectionLinear Z A B (op (V.ι ''ᵁ W.unop))
         (B.presheaf.map (homOfLE (V.ι_image_le W.unop)).op (t + t')))) = _
   rw [h, ModuleCat.ofHom_add, Functor.map_add]

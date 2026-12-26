@@ -52,8 +52,8 @@ an affine scheme. Both are now proved, in
 
 **What this file contributes, and where the remainder is proved.** The implementation notes of
 `StacksFrontier/AlgebraicGeometry/DerivedQCoh/Inclusion.lean` and of
-`StacksFrontier/AlgebraicGeometry/Duality/RightAdjointLemmas/AffineRightAdjoint.lean` record that the
-remainder of Stacks 06Z0 "rests on unbounded affine vanishing, [Stacks, Tag 08D4]", which is
+`StacksFrontier/AlgebraicGeometry/Duality/RightAdjointLemmas/AffineRightAdjoint.lean` record that
+the remainder of Stacks 06Z0 "rests on unbounded affine vanishing, [Stacks, Tag 08D4]", which is
 correct for the route the source takes. What this file adds is the reduction: the whole remainder
 — the `RΓ(X, -)` edge of the triangle included, since two edges of a triangle of functors
 determine the third — is the single statement
@@ -178,8 +178,7 @@ def derivedTildeEquivCompComparisonIso :
       Functor.isoWhiskerLeft _ (derivedQuasicoherentComparisonCompι.{u} (Spec R)) ≪≫
       Functor.mapDerivedCategoryCompIso
         (F := (tildeEquiv (R := R)).functor)
-        (G := (SheafOfModules.isQuasicoherent (Spec R).ringCatSheaf).ι)
-        (H := tildeSheafOfModules R) (Iso.refl _) ≪≫
+        (G := (SheafOfModules.isQuasicoherent (Spec R).ringCatSheaf).ι) ≪≫
       (derivedTildeCompι R).symm)
 
 /-- **The remaining content of Stacks 06Z0 for an affine scheme, in one statement.** Derived

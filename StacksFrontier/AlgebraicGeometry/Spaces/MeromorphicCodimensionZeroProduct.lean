@@ -110,7 +110,7 @@ theorem bijective_val_app_of_bijective_pi.{m, r, v', u'}
   have hcomp : (fun s => q (E.map f s)) =
       fun s : A.val.obj U => fun i => (Pi.π M i).val.app U (f.val.app U s) := by
     funext s i
-    show (Types.productIso fun i => E.obj (M i)).hom (piComparison E M (E.map f s)) i = _
+    change (Types.productIso fun i => E.obj (M i)).hom (piComparison E M (E.map f s)) i = _
     rw [Types.productIso_hom_comp_eval_apply]
     exact ConcreteCategory.congr_hom (piComparison_comp_π E M i) (E.map f s)
   rw [← hcomp] at h
@@ -179,7 +179,7 @@ theorem bijective_genericPointModuleComparisonPi_app
         ULift.up (((P.genericPointComparison η.2).hom.app (op U)).hom s.down) := by
     have h : P.genericPointModuleComparisonPi ≫
         Pi.π (fun η : CodimensionZeroPoints B S hS X.1 => P.genericPointModule η.2) η =
-          P.genericPointModuleComparison η.2 := Pi.lift_π _ η
+          P.genericPointModuleComparison η.2 := Pi.lift_comp_π _ η
     exact congrFun (congrArg
       (fun f : meromorphicModule B S hS X ⟶ P.genericPointModule η.2 =>
         fun z => f.val.app (op U) z) h) s

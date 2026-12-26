@@ -153,14 +153,14 @@ private theorem exists_bounded_closedSubscheme_cover (Y : Scheme.{u}) (hY : B.Co
     obtain ⟨⟨J, z⟩, rfl⟩ := (sigmaMk D).surjective w
     rw [sigmaMk_mk]
     change (Sigma.ι D J ≫ f) z ∈ T
-    rw [Sigma.ι_desc]
+    rw [Sigma.ι_comp_desc]
     exact J.2 (J.1.range_subschemeι ▸ Set.mem_range_self z)
   · intro Z g hg hgT
     have hker : (g.ker.support : Set Y) ⊆ T := by
       rw [Scheme.Hom.support_ker]
       exact closure_minimal hgT hT
     refine ⟨g.toImage ≫ Sigma.ι D ⟨g.ker, hker⟩, ?_⟩
-    rw [Category.assoc, Sigma.ι_desc]
+    rw [Category.assoc, Sigma.ι_comp_desc]
     exact g.toImage_imageι
 
 /-- The field-valued points of a chart landing in a closed set `T` of points are those whose
@@ -362,7 +362,7 @@ private theorem completionSubfunctor_has_representable_cover
   have : IsAffine (H.obj (A l)) := hA l
   obtain ⟨c, hc⟩ := hfactor (H.obj (A l)) (H.map g) hg
   obtain ⟨b', hbi'⟩ := exists_comp_overHomMk_eq B S hS k₀ g c (by rwa [← hi] at hc)
-  refine ⟨ULift.up b', Subtype.ext (ULift.ext _ _ ?_)⟩
+  refine ⟨ULift.up b', Subtype.ext (ULift.ext ?_)⟩
   change q.app _ (b' ≫ i) = X.map (a l ≫ j).op s.val.down
   rwa [hbi']
 

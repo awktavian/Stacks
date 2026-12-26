@@ -108,7 +108,7 @@ theorem exists_iso_yoneda_of_relocalize_iso {F : (Over A)ᵒᵖ ⥤ Type v} {Y :
     have hid : (Over.homMk (𝟙 W.left) (by simpa using hz) : W ⟶ Over.mk (z₀ W x).1.1) =
         𝟙 W := by ext; simp
     rw [hid, op_id]
-    exact FunctorToTypes.map_id_apply F _
+    exact Functor.map_id_apply F _ _
   have hz₀back : ∀ (W : Over A) (z) (hz : z.1.1 = W.hom), z₀ W (back W z hz) = z :=
     fun W z hz => Subtype.ext (sigmaMk_eq_self F z.1.2 _ rfl)
   refine ⟨Over.mk y.left, rfl, ⟨NatIso.ofComponents (fun W => Equiv.toIso
@@ -124,12 +124,12 @@ theorem exists_iso_yoneda_of_relocalize_iso {F : (Over A)ᵒᵖ ⥤ Type v} {Y :
         rw [this, Iso.hom_inv_id_app_apply]
       right_inv := fun m => by
         apply Over.OverMorphism.ext
-        show (e.hom.app _ (z₀ W.unop (back W.unop _ (ht₀ W.unop m)))).left = m.left
+        change (e.hom.app _ (z₀ W.unop (back W.unop _ (ht₀ W.unop m)))).left = m.left
         rw [hz₀back W.unop _ (ht₀ W.unop m), Iso.inv_hom_id_app_apply]
         rfl }) (fun {W W'} f => by
       ext x
       apply Over.OverMorphism.ext
-      show (e.hom.app _ (z₀ W'.unop (F.map f x))).left =
+      change (e.hom.app _ (z₀ W'.unop (F.map f x))).left =
         f.unop.left ≫ (e.hom.app _ (z₀ W.unop x)).left
       have hz : z₀ W'.unop (F.map f x) =
           ((relocalizePresheafFunctor a).obj F).map ((Over.map a).map f.unop).op
@@ -180,7 +180,7 @@ theorem isPullback_relocalizeOfRestricted {P F : (Over A)ᵒᵖ ⥤ Type v}
   · ext x
     obtain ⟨⟨ψ₀, p⟩, h₀⟩ := x
     replace h₀ : ψ₀ ≫ a = W.unop.hom := h₀
-    show e.app W (Y'.map (m ψ₀ h₀).op (top.app _ p)) =
+    change e.app W (Y'.map (m ψ₀ h₀).op (top.app _ p)) =
       Y.map (m ψ₀ h₀).op (ψ.app _ (left.app _ p))
     rw [NatTrans.naturality_apply]
     congr 1
@@ -196,8 +196,8 @@ theorem isPullback_relocalizeOfRestricted {P F : (Over A)ᵒᵖ ⥤ Type v}
     have hl' : left.app _ p₁ = left.app _ p₂ := eq_of_heq hl''
     have ht' : top.app _ p₁ = top.app _ p₂ := by
       have := congrArg (Y'.map (m' ψ₁ h₁).op) ht
-      rwa [← FunctorToTypes.map_comp_apply, ← FunctorToTypes.map_comp_apply, ← op_comp,
-        hm'm ψ₁ h₁, op_id, FunctorToTypes.map_id_apply, FunctorToTypes.map_id_apply] at this
+      rwa [← Functor.map_comp_apply, ← Functor.map_comp_apply, ← op_comp,
+        hm'm ψ₁ h₁, op_id, Functor.map_id_apply, Functor.map_id_apply] at this
     have := Types.ext_of_isPullback (hpt (Over.mk ψ₁)) ht' hl'
     subst this
     rfl
@@ -206,14 +206,14 @@ theorem isPullback_relocalizeOfRestricted {P F : (Over A)ᵒᵖ ⥤ Type v}
     change e.app W x₂ = Y.map (m ψ₀ h₀).op (ψ.app _ f) at hx
     obtain ⟨p, hp₁, hp₂⟩ := Types.exists_of_isPullback (hpt (Over.mk ψ₀))
       (Y'.map (m' ψ₀ h₀).op x₂) f (by
-        show e.app _ (Y'.map (m' ψ₀ h₀).op x₂) = ψ.app _ f
-        rw [NatTrans.naturality_apply, hx, ← FunctorToTypes.map_comp_apply, ← op_comp,
-          hm'm ψ₀ h₀, op_id, FunctorToTypes.map_id_apply])
+        change e.app _ (Y'.map (m' ψ₀ h₀).op x₂) = ψ.app _ f
+        rw [NatTrans.naturality_apply, hx, ← Functor.map_comp_apply, ← op_comp,
+          hm'm ψ₀ h₀, op_id, Functor.map_id_apply])
     refine ⟨⟨⟨ψ₀, p⟩, h₀⟩, ?_, ?_⟩
-    · show Y'.map (m ψ₀ h₀).op (top.app _ p) = x₂
-      rw [hp₁, ← FunctorToTypes.map_comp_apply, ← op_comp, hmm' ψ₀ h₀, op_id,
-        FunctorToTypes.map_id_apply]
-    · show (⟨⟨ψ₀, left.app _ p⟩, h₀⟩ : ((relocalizePresheafFunctor a).obj F).obj W) = _
+    · change Y'.map (m ψ₀ h₀).op (top.app _ p) = x₂
+      rw [hp₁, ← Functor.map_comp_apply, ← op_comp, hmm' ψ₀ h₀, op_id,
+        Functor.map_id_apply]
+    · change (⟨⟨ψ₀, left.app _ p⟩, h₀⟩ : ((relocalizePresheafFunctor a).obj F).obj W) = _
       rw [hp₂]
 
 end CategoryTheory.OverShriek
@@ -274,7 +274,7 @@ theorem isAffineSpace_of_isPullback_relocalize {F : (BigFppfOver B S hS)ᵒᵖ �
   obtain ⟨T, hT, ⟨eT⟩⟩ := OverShriek.exists_iso_yoneda_of_relocalize_iso g
     ((asIso (hres.rep.fst (𝟙 (yoneda.obj a)) ≫ pullback.fst f (𝟙 _))).symm)
   refine ⟨T, ?_, ⟨eT⟩⟩
-  show IsAffine (B.inclusion.obj T.left)
+  change IsAffine (B.inclusion.obj T.left)
   rw [hT]
   exact hY
 

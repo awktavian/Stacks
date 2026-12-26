@@ -90,8 +90,12 @@ theorem iff_of_isoSystem (θ : ∀ i, A i ≅ A' i) (e : B ≅ B')
 
 /-- **A system of zero objects has the zero object as colimit.** -/
 theorem of_isZero [HasZeroMorphisms 𝒞] (hA : ∀ i, IsZero (A i)) (hB : IsZero B) :
-    IsSystemColimit A T B ψ := fun G τ _ =>
-  ⟨0, fun i => (hA i).eq_of_src _ _, fun χ _ => hB.eq_of_src _ _⟩
+    IsSystemColimit A T B ψ := by
+  unfold IsSystemColimit
+  intros
+  refine ⟨0, fun i => (hA i).eq_of_src _ _, ?_⟩
+  intros
+  exact hB.eq_of_src _ _
 
 end CategoryTheory.Limits.IsSystemColimit
 
@@ -121,10 +125,10 @@ theorem smallEtaleComplexPullbackComparison_naturality (a : ℤ) {X Y : Scheme.{
     (derivedPullbackAb f).map (plusComplexMap a α) ≫
         smallEtaleComplexPullbackComparison a f F' G' ι' =
       smallEtaleComplexPullbackComparison a f F G ι ≫ plusComplexMap a β := by
-  let : IsIso (smallEtalePullbackAb f).rightDerivedFunctorPlusUnit :=
+  let : IsIso (smallEtalePullbackAb f).rightDerivedFunctorPlusUnith :=
     (smallEtalePullbackAb f).isIso_rightDerivedFunctorPlusUnit_of_preservesHomology
   rw [smallEtaleComplexPullbackComparison_eq, smallEtaleComplexPullbackComparison_eq]
-  have hnat := (asIso (smallEtalePullbackAb f).rightDerivedFunctorPlusUnit).inv.naturality
+  have hnat := (asIso (smallEtalePullbackAb f).rightDerivedFunctorPlusUnith).inv.naturality
     (ObjectProperty.homMk ((HomotopyCategory.quotient _ _).map α) :
       CochainComplex.plusHomotopyObj a F ⟶ CochainComplex.plusHomotopyObj a F')
   simp only [Functor.comp_map] at hnat
@@ -556,13 +560,13 @@ abbrev double (G : EtaleSheafSystem D Ab.{u + 1}) {i₀ i₁ : ℤ} (hi : (Compl
       simp only [Functor.comp_map] at hnat
       simp only [HomologicalComplex.comp_f, NatIso.mapHomologicalComplex_inv_app_f,
         Functor.mapHomologicalComplex_map_f, CochainComplex.doubleIdMap_f₀, Functor.map_comp,
-        Category.assoc, Iso.map_inv_hom_id_assoc, ← h, reassoc_of% hnat]
+        Category.assoc, Iso.inv_hom_id_map_assoc, ← h, reassoc_of% hnat]
     · have hnat := (systemPullbackComp D Ab.{u + 1} a c).inv.naturality
         (HomologicalComplex.doubleXIso₁ (𝟙 (G.obj k)) hi (CochainComplex.ne_of_rel_up hi)).hom
       simp only [Functor.comp_map] at hnat
       simp only [HomologicalComplex.comp_f, NatIso.mapHomologicalComplex_inv_app_f,
         Functor.mapHomologicalComplex_map_f, CochainComplex.doubleIdMap_f₁, Functor.map_comp,
-        Category.assoc, Iso.map_inv_hom_id_assoc, ← h, reassoc_of% hnat]
+        Category.assoc, Iso.inv_hom_id_map_assoc, ← h, reassoc_of% hnat]
 
 end Stacks.EtaleCohomology.EtaleComplexSystem
 
@@ -710,7 +714,7 @@ theorem derivedPullback_map_singleFunctorPlusIsoCompQh_comp {Y T : Scheme.{u}} (
         (smallEtalePullbackAb e) 0).inv.app G ≫
         (DerivedCategory.Plus.singleFunctor _ 0).map φ ≫
           (Functor.singleFunctorPlusIsoCompQh 0).hom.app G' := by
-  let : IsIso (smallEtalePullbackAb e).rightDerivedFunctorPlusUnit :=
+  let : IsIso (smallEtalePullbackAb e).rightDerivedFunctorPlusUnith :=
     (smallEtalePullbackAb e).isIso_rightDerivedFunctorPlusUnit_of_preservesHomology
   have h1 := Stacks.DerivedFunctor.exactSingleFunctorRightDerivedPlusIso_hom_app
     (smallEtalePullbackAb e) G
@@ -741,7 +745,7 @@ theorem derivedPullback_map_singleFunctorPlusIsoCompQh_comp {Y T : Scheme.{u}} (
     0).hom.naturality φ
   simp only [Functor.comp_map] at h4
   exact key_d_chain h1 h2 ((Functor.map_comp _ _ _).symm.trans (congrArg _ h3)) h4
-    ((asIso (smallEtalePullbackAb e).rightDerivedFunctorPlusUnit).hom_inv_id_app _)
+    ((asIso (smallEtalePullbackAb e).rightDerivedFunctorPlusUnith).hom_inv_id_app _)
     ((Functor.map_comp _ _ _).symm.trans
       ((congrArg (smallEtalePullbackAb e).rightDerivedFunctorPlus.map
         (Iso.inv_hom_id_app (Functor.singleFunctorPlusIsoCompQh 0) G)).trans

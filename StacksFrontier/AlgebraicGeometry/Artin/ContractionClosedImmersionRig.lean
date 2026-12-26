@@ -98,7 +98,7 @@ theorem mem_U'_of_mem_compl
       (Opposite.op V)) :
     x ∈ c.U'.obj (Opposite.op V) := by
   have hs := s.2
-  show Set.range (Space.pointsMap B S hS (yoneda.obj V) (yonedaEquiv.symm x)) ⊆ c.T'ᶜ
+  change Set.range (Space.pointsMap B S hS (yoneda.obj V) (yonedaEquiv.symm x)) ⊆ c.T'ᶜ
   have hxs : yonedaEquiv.symm x ≫ terminal.from c.X' =
       yonedaEquiv.symm (s.1 : (⊤_ ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u)).obj (Opposite.op V)) :=
     terminal.hom_ext _ _
@@ -185,7 +185,7 @@ theorem imageY_inf_compl
       htY
     rw [← hbc] at hmem
     obtain ⟨x, hx⟩ := hmem
-    exact ⟨x, by rw [FunctorToTypes.comp, hx]; rfl⟩
+    exact ⟨x, by rw [NatTrans.comp_app_apply, hx]; rfl⟩
   · rintro ⟨x, rfl⟩
     have hmem : u.app V x ∈ (Subfunctor.range u).obj V := ⟨x, rfl⟩
     rw [hbc] at hmem

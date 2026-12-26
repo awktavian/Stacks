@@ -17,7 +17,8 @@ local, and suppose `A` has a dualizing complex ([Stacks, Tag 0A7I]). Then there 
 `Stacks.Duality.IsTildeModelOnAnyModel`.
 
 This is the input the statements of
-`StacksFrontier/AlgebraicGeometry/Duality/SurfaceDualizingDegree/NormalizedUpperShriek.lean` ask for.
+`StacksFrontier/AlgebraicGeometry/Duality/SurfaceDualizingDegree/NormalizedUpperShriek.lean` ask
+for.
 They take the *normalized* complex over the global sections of the base together with its sheaf
 model, whereas [Stacks, Tag 0AXD] and its neighbours hypothesise only that the local ring `A`
 itself has a dualizing complex. The two are joined here, so that no consumer has to carry a
@@ -126,7 +127,7 @@ theorem isTildeModelOnAnyModel_topTildeComplex
         ((Scheme.Modules.restrictFunctorComp (⊤ : S.Opens).ι (Scheme.topIso S).inv).symm ≪≫
           Scheme.Modules.restrictFunctorCongr h ≪≫ Scheme.Modules.restrictFunctorId) ≪≫
       Functor.rightUnitor _
-  exact ⟨(Functor.mapDerivedCategoryCompIso e).app ω⟩
+  exact ⟨(Functor.mapDerivedCategoryCompIsoOfCompIso e).app ω⟩
 
 /-- **A normalized dualizing complex over the global sections of an affine base, with its sheaf
 model.** Let `S` be affine and locally Noetherian with `Γ(S, ⊤)` local, and let `ω₀` be a

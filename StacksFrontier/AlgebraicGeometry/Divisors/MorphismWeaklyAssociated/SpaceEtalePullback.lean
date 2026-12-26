@@ -221,13 +221,14 @@ of the image of `x̄` into the composite chart of `Y`. -/
 noncomputable def geometricFiberPostcomp :
     (etaleSitePoint B S hS X.1 xbar X.2).fiber.Elements ⥤
       (etaleSitePoint B S hS Y.1 (geometricPointMap f.hom xbar) Y.2).fiber.Elements where
-  obj e := ⟨(smallEtalePostcomp B S hS f hf).obj e.1, ⟨e.2.1, congrArg _ e.2.2⟩⟩
-  map {e e'} g := ⟨(smallEtalePostcomp B S hS f hf).map g.1,
-    Subtype.ext (congrArg Subtype.val g.property :
-      (((geometricFiber B S hS X.1 xbar).map g.1) e.2).1 = (e'.2).1)⟩
-  map_id e := CategoryOfElements.ext _ _ _ ((smallEtalePostcomp B S hS f hf).map_id e.1)
+  obj e := Functor.elementsMk _ ((smallEtalePostcomp B S hS f hf).obj e.obj)
+    ⟨e.val.1, congrArg _ e.val.2⟩
+  map {e e'} g := Functor.Elements.homMk ((smallEtalePostcomp B S hS f hf).map g.hom)
+    (Subtype.ext (congrArg Subtype.val g.map_val :
+      (((geometricFiber B S hS X.1 xbar).map g.hom) e.val).1 = (e'.val).1))
+  map_id e := Functor.Elements.hom_ext ((smallEtalePostcomp B S hS f hf).map_id e.obj)
   map_comp g h :=
-    CategoryOfElements.ext _ _ _ ((smallEtalePostcomp B S hS f hf).map_comp g.1 h.1)
+    Functor.Elements.hom_ext ((smallEtalePostcomp B S hS f hf).map_comp g.hom h.hom)
 
 /-- Reading a small étale neighbourhood of a geometric point as a lift of that point into a
 chart commutes with postcomposition along an étale morphism, on the nose. -/
@@ -258,10 +259,10 @@ instance initial_geometricFiberPostcomp : (geometricFiberPostcomp B S hS f hf xb
 of `X` is the corresponding diagram for `Y`, read through postcomposition. -/
 theorem geometricFiberPostcomp_op_comp_structureSheaf :
     (geometricFiberPostcomp B S hS f hf xbar).op ⋙
-        ((CategoryOfElements.π
+        ((Functor.Elements.π
             (etaleSitePoint B S hS Y.1 (geometricPointMap f.hom xbar) Y.2).fiber).op ⋙
           (smallEtaleRingedTopos B S hS Y).O.obj) =
-      (CategoryOfElements.π (etaleSitePoint B S hS X.1 xbar X.2).fiber).op ⋙
+      (Functor.Elements.π (etaleSitePoint B S hS X.1 xbar X.2).fiber).op ⋙
         (smallEtaleRingedTopos B S hS X).O.obj :=
   rfl
 
@@ -298,10 +299,10 @@ variable (G : Modules.{u, m} B S hS Y.1 Y.2)
 `X` is the diagram of lifted sections of `G` over the lifts of the image point, read through
 postcomposition: the two agree on the nose, so this is the identity. -/
 noncomputable def liftedSectionDiagramIso :
-    (CategoryOfElements.π (etaleSitePoint B S hS X.1 xbar X.2).fiber).op ⋙
+    (Functor.Elements.π (etaleSitePoint B S hS X.1 xbar X.2).fiber).op ⋙
         liftedModuleSections B S hS X ((etaleModulePullback B S hS f hf).obj G) ≅
       (geometricFiberPostcomp B S hS f hf xbar).op ⋙
-        ((CategoryOfElements.π
+        ((Functor.Elements.π
             (etaleSitePoint B S hS Y.1 (geometricPointMap f.hom xbar) Y.2).fiber).op ⋙
           liftedModuleSections B S hS Y G) :=
   Iso.refl _
@@ -323,7 +324,7 @@ noncomputable def etaleLiftedSectionStalkIso :
         (liftedModuleSections B S hS Y G) :=
   HasColimit.isoOfNatIso (liftedSectionDiagramIso B S hS f hf xbar G) ≪≫
     Functor.Final.colimitIso (geometricFiberPostcomp B S hS f hf xbar).op
-      ((CategoryOfElements.π
+      ((Functor.Elements.π
           (etaleSitePoint B S hS Y.1 (geometricPointMap f.hom xbar) Y.2).fiber).op ⋙
         liftedModuleSections B S hS Y G)
 
@@ -338,25 +339,25 @@ theorem etaleLiftedSectionStalkIso_toPresheafFiber
         ((geometricFiberPostcomp B S hS f hf xbar).obj e).1
         ((geometricFiberPostcomp B S hS f hf xbar).obj e).2
         (liftedModuleSections B S hS Y G) := by
-  show colimit.ι ((CategoryOfElements.π (etaleSitePoint B S hS X.1 xbar X.2).fiber).op ⋙
+  change colimit.ι ((Functor.Elements.π (etaleSitePoint B S hS X.1 xbar X.2).fiber).op ⋙
         liftedModuleSections B S hS X ((etaleModulePullback B S hS f hf).obj G)) (op e) ≫
       ((HasColimit.isoOfNatIso (liftedSectionDiagramIso B S hS f hf xbar G)).hom ≫
         (Functor.Final.colimitIso (geometricFiberPostcomp B S hS f hf xbar).op
-          ((CategoryOfElements.π
+          ((Functor.Elements.π
               (etaleSitePoint B S hS Y.1 (geometricPointMap f.hom xbar) Y.2).fiber).op ⋙
             liftedModuleSections B S hS Y G)).hom) =
-    colimit.ι ((CategoryOfElements.π
+    colimit.ι ((Functor.Elements.π
         (etaleSitePoint B S hS Y.1 (geometricPointMap f.hom xbar) Y.2).fiber).op ⋙
       liftedModuleSections B S hS Y G)
       (op ((geometricFiberPostcomp B S hS f hf xbar).obj e))
-  rw [← Category.assoc, HasColimit.isoOfNatIso_ι_hom, liftedSectionDiagramIso_hom_app]
+  rw [← Category.assoc, HasColimit.ι_isoOfNatIso_hom, liftedSectionDiagramIso_hom_app]
   refine Eq.trans (congrArg (fun g => g ≫ (Functor.Final.colimitIso
       (geometricFiberPostcomp B S hS f hf xbar).op
-      ((CategoryOfElements.π
+      ((Functor.Elements.π
           (etaleSitePoint B S hS Y.1 (geometricPointMap f.hom xbar) Y.2).fiber).op ⋙
         liftedModuleSections B S hS Y G)).hom) (Category.id_comp _)) ?_
   exact Functor.Final.ι_colimitIso_hom (geometricFiberPostcomp B S hS f hf xbar).op
-    ((CategoryOfElements.π
+    ((Functor.Elements.π
         (etaleSitePoint B S hS Y.1 (geometricPointMap f.hom xbar) Y.2).fiber).op ⋙
       liftedModuleSections B S hS Y G) (op e)
 
@@ -484,7 +485,8 @@ theorem etaleModuleStalkLargeAddEquiv_smul
     (smallEtaleRingedTopos B S hS X).O ((etaleModulePullback B S hS f hf).obj G)
     (etaleStalkRingIso B S hS f hf xbar).commRingCatIsoToRingEquiv.toRingHom
     (etaleModuleStalkLargeAddEquiv B S hS f hf xbar G).toAddMonoidHom
-    (fun U x a s => etaleModuleStalkLargeAddEquiv_smul_germ B S hS f hf xbar G ⟨U, x⟩ a s) r z
+    (fun U x a s => etaleModuleStalkLargeAddEquiv_smul_germ B S hS f hf xbar G
+      (Functor.elementsMk _ U x) a s) r z
 
 end Etale
 

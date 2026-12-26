@@ -138,6 +138,13 @@ public theorem isLocalCompleteIntersection_isLocalAtSource_syntomic :
 
 /-! ### Locality on the base for syntomic coverings of the target -/
 
+/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out without
+this shortcut). -/
+local instance (priority := high) hasPullback_presheaf_LCILocality
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 /-- The property of being a local complete intersection morphism of algebraic spaces over `S` is
 local on the base for the syntomic topology of Stacks 03YH: it may be checked after a syntomic
 covering of the target.
@@ -188,7 +195,7 @@ public theorem isLocalCompleteIntersection_isLocalAtTarget_syntomic :
       rw [← P.cancel_left_of_respectsIso (pullbackSymmetry f.hom (gi i).hom).hom,
         pullbackSymmetry_hom_comp_fst]
       exact (hsnd_iff i).1 (hall (gi i) (Presieve.ofArrows.mk i))
-    show IsLocalCompleteIntersection B S hS (pullback.snd (gi i).hom f.hom ≫ f.hom)
+    change IsLocalCompleteIntersection B S hS (pullback.snd (gi i).hom f.hom ≫ f.hom)
     rw [← pullback.condition]
     exact isLocalCompleteIntersection_comp B S hS (hXp i) (Yi i).property
       hYp _ _ hfst

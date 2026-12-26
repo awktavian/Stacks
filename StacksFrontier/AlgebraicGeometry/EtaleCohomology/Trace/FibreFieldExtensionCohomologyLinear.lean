@@ -105,9 +105,9 @@ public theorem LAdicSheaf.CoefficientSheaf.exists_rationalLinearEquiv_of_fieldEx
         G.toLAdicSheaf) (N : ℕ)
     (h₁ : φ ≫ ψ = (ℓ ^ N) • 𝟙 _) (h₂ : ψ ≫ φ = (ℓ ^ N) • 𝟙 _)
     (hφ : ∀ (o : O) (o' : O'), algebraMap O E o = algebraMap O' E o' →
-      φ ≫ (LAdicSheaf.CoefficientSheaf.inverseImage α
-        (LAdicSheaf.CoefficientSheaf.inverseImage (fieldExtensionProj B X f κ) F)).act o' =
-        G.act o ≫ φ)
+      φ ≫ ((LAdicSheaf.CoefficientSheaf.inverseImage α
+        (LAdicSheaf.CoefficientSheaf.inverseImage (fieldExtensionProj B X f κ) F)).act o').asHom =
+        (G.act o).asHom ≫ φ)
     (p q : ℕ) [Fact p.Prime] [CharP k p] [CharP κ p] (hcard : Fintype.card k = p ^ q) (m : ℕ)
     (hcard' : Fintype.card κ = p ^ (q * (m + 1))) :
     letI := G.rationalCohomologyModule fY jY kbar i E
@@ -137,7 +137,7 @@ public theorem LAdicSheaf.CoefficientSheaf.exists_rationalLinearEquiv_of_fieldEx
   let e₄ := LAdicSheaf.CoefficientSheaf.rationalFieldExtensionCohomologyLinearEquiv B X ℓ f j κ kbar
     F i E
   refine ⟨e₁.trans (e₂.trans (e₃.trans e₄)), fun v => ?_⟩
-  show e₄ (e₃ (e₂ (e₁ _))) = _
+  change e₄ (e₃ (e₂ (e₁ _))) = _
   rw [LAdicSheaf.CoefficientSheaf.rationalIsogenyLinearEquiv_frobenius G G' fY jY kbar i E φ ψ N h₁
     h₂ hφ p (q * (m + 1)) hcard', he₂,
     LAdicSheaf.CoefficientSheaf.rationalIsoOfIsIsoLinearEquiv_frobenius B ℓ α

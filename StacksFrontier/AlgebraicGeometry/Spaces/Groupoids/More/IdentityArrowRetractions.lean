@@ -94,6 +94,14 @@ open CategoryTheory CategoryTheory.Limits
 
 universe u
 
+/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
+shortcut). -/
+local instance (priority := high) hasPullback_presheaf_identityArrowRetractions
+    {B : AlgebraicGeometry.BigFppfSite.{u}} {S : AlgebraicGeometry.Scheme.{u}} {hS : B.Contains S}
+    {X Y Z : (AlgebraicGeometry.BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 namespace AlgebraicGeometry.Space
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
@@ -218,7 +226,7 @@ theorem comp_etaleLocalRingMap_apply_eq_zero_of_factors
     rwa [hfield, Ideal.mem_bot] at hmem
   refine (etaleLocalRingMap_comp_apply_of_comp_eq hF hH j p _ hjp x v).trans
     ((DFunLike.congr_fun (etaleLocalRingMap_comp hF hG a b x) w).symm.trans ?_)
-  show etaleLocalRingMap hF a x (etaleLocalRingMap hG b (geometricPointMap a x) w) = 0
+  change etaleLocalRingMap hF a x (etaleLocalRingMap hG b (geometricPointMap a x) w) = 0
   rw [hzero, map_zero]
 
 end AlgebraicGeometry.Space

@@ -86,6 +86,26 @@ namespace AlgebraicGeometry.Space
 
 attribute [local instance] affinePullbackTail_nonempty affinePullbackTail_isDirected
 
+set_option synthInstance.maxHeartbeats 400000 in
+-- instance search for the limits of presheaves on the big fppf site times out at the default limit
+/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
+shortcut). -/
+private instance hasPullbacks_presheaf_eventualImmersion
+    (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
+private instance (priority := high) hasPullback_presheaf_eventualImmersion
+    {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
+set_option synthInstance.maxHeartbeats 400000 in
+-- instance search for the limits of presheaves on the big fppf site times out at the default limit
+private instance hasFiniteProducts_presheaf_eventualImmersion
+    (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) :
+    HasFiniteProducts ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
 /-- An immersion of algebraic spaces is recognised on one surjective étale chart of its target:
 if the base change of `g` along a surjective étale chart `p` is the morphism of the site `k`, and
 the underlying morphism of schemes of `k` is an immersion, then `g` is an immersion. This is the
@@ -120,7 +140,7 @@ private lemma isImmersion_of_isPullback_chart
   refine ⟨U', p, hpS, hpE, ?_⟩
   have heq : sq.flip.isoPullback.inv ≫ yoneda.map k = pullback.snd g p :=
     IsPullback.isoPullback_inv_snd _
-  show C (pullback.snd g p)
+  change C (pullback.snd g p)
   rw [← heq]
   exact MorphismProperty.RespectsIso.precomp C sq.flip.isoPullback.inv (yoneda.map k) hKC
 
@@ -213,7 +233,12 @@ private lemma exists_chart_representation_of_isImmersion
   let shA : Jᵒᵖ ⥤ Sheaf (BigFppfOver.topology B S hS) (Type u) := {
     obj j := ⟨yoneda.obj (A.obj j),
       (isAlgebraicSpace_yoneda B S hS (A.obj j)).isSheaf⟩
-    map g := ⟨yoneda.map (A.map g)⟩ }
+    map g := ⟨yoneda.map (A.map g)⟩
+    map_id j := Sheaf.hom_ext
+      (show yoneda.map (A.map (𝟙 j)) = 𝟙 _ by rw [A.map_id, yoneda.map_id])
+    map_comp f g := Sheaf.hom_ext
+      (show yoneda.map (A.map (f ≫ g)) = yoneda.map (A.map f) ≫ yoneda.map (A.map g) by
+        rw [A.map_comp, yoneda.map_comp]) }
   have hps : Presheaf.IsSheaf _ pc.pt := Sheaf.isSheaf_of_isLimit shA pc hpc
   have hls : Presheaf.IsSheaf _ (R.obj lc.pt) :=
     (Presheaf.isSheaf_of_iso_iff e).mpr hps
@@ -653,7 +678,7 @@ theorem eventually_isImmersion_comp_limitπ_of_small
     exact h0.symm.trans ((h2.trans h3).trans h4)
   have hFT : IsLocallyOfFiniteType B S contains (g ≫ sE) := by
     have hgs : g ≫ sE = f ≫ s := by
-      show g ≫ (V.preimage (limit.π D (op i₀))).ι ≫ e.inv ≫ s = f ≫ s
+      change g ≫ (V.preimage (limit.π D (op i₀))).ι ≫ e.inv ≫ s = f ≫ s
       rw [← Category.assoc, hgι]
       simp
     rw [hgs]
