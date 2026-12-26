@@ -106,14 +106,14 @@ private theorem point_exists_unit_restriction (X : RingedSite.{v, u, u})
   obtain ⟨w, hw⟩ := ha
   obtain ⟨V, y, b, hb⟩ :=
     p.toPresheafFiber_jointly_surjective (P := X.O.obj) (↑w⁻¹)
-  let e₁ : p.fiber.Elements := ⟨U, x⟩
-  let e₂ : p.fiber.Elements := ⟨V, y⟩
+  let e₁ : p.fiber.Elements := p.fiber.elementsMk U x
+  let e₂ : p.fiber.Elements := p.fiber.elementsMk V y
   obtain ⟨e, α, β, _⟩ := IsCofilteredOrEmpty.cone_objs e₁ e₂
-  rcases e with ⟨W, z⟩
-  let f : W ⟶ U := α.val
-  let g : W ⟶ V := β.val
-  have hf : p.fiber.map f z = x := α.property
-  have hg : p.fiber.map g z = y := β.property
+  rcases e with @⟨W, z⟩
+  let f : W ⟶ U := α.hom
+  let g : W ⟶ V := β.hom
+  have hf : p.fiber.map f z = x := α.map_val
+  have hg : p.fiber.map g z = y := β.map_val
   have haW : p.toPresheafFiber W z X.O.obj (X.O.obj.map f.op a) =
       p.toPresheafFiber U x X.O.obj a := by
     rw [← hf]
@@ -484,7 +484,7 @@ theorem locallyEitherUnit_of_local_stalks (X : RingedSite.{v, u, u})
         rcases ha with ha | ha
         · exact Or.inl (ha.map (X.O.obj.map f).hom)
         · right
-          show IsUnit (1 - (X.O.obj.map f).hom a)
+          change IsUnit (1 - (X.O.obj.map f).hom a)
           simpa only [map_sub, map_one] using ha.map (X.O.obj.map f).hom }
   let H : Sheaf X.J (Type u) := ⟨(G.sheafify X.J).toFunctor,
     (isSheaf_iff_isSheaf_of_type _ _).2
@@ -492,7 +492,7 @@ theorem locallyEitherUnit_of_local_stalks (X : RingedSite.{v, u, u})
         (underlyingStructureSheaf X).property))⟩
   let i : H ⟶ underlyingStructureSheaf X := ⟨(G.sheafify X.J).ι⟩
   have hi : Mono i := (sheafToPresheaf X.J (Type u)).mono_of_mono_map (by
-    show Mono (G.sheafify X.J).ι
+    change Mono (G.sheafify X.J).ι
     infer_instance)
   have hiso : IsIso i := by
     rw [hP.jointlyReflectIsomorphisms_type.isIso_iff]
@@ -512,9 +512,9 @@ theorem locallyEitherUnit_of_local_stalks (X : RingedSite.{v, u, u})
     obtain ⟨V, f, y, hy, hu⟩ := href
     let b' : H.obj.obj (op V) := ⟨X.O.obj.map f.op b, G.le_sheafify X.J _ hu⟩
     refine ⟨p.toPresheafFiber V y H.obj b', ?_⟩
-    show p.presheafFiber.map i.hom (p.toPresheafFiber V y H.obj b') = _
+    change p.presheafFiber.map i.hom (p.toPresheafFiber V y H.obj b') = _
     rw [p.toPresheafFiber_naturality_apply]
-    show p.toPresheafFiber V y (underlyingStructureSheaf X).obj
+    change p.toPresheafFiber V y (underlyingStructureSheaf X).obj
       ((underlyingStructureSheaf X).obj.map f.op b) = _
     rw [← hy]
     exact p.toPresheafFiber_w_apply f y (underlyingStructureSheaf X).obj b
