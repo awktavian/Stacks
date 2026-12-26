@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Combinatorics.Quiver.ReflQuiver
 public import Mathlib.Algebra.Category.Ring.FinitePresentation
+public import Mathlib.RingTheory.Ideal.IdempotentFG
 public import Mathlib.Algebra.Order.Floor.Extended
 public import Mathlib.Algebra.Order.Interval.Basic
 public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
@@ -158,7 +159,7 @@ theorem exists_localizedRetraction_of_ker_le_sq (R S : Type) [CommRing R] [CommR
   have heA_r : ∀ r : R, eA' (algebraMap R A r) = algebraMap R A' r := by
     intro r
     rw [heA'def]
-    show eA (algebraMap R A r) = algebraMap R A' r
+    change eA (algebraMap R A r) = algebraMap R A' r
     rw [IsScalarTower.algebraMap_apply R S A r]
     rw [show eA (algebraMap S A (algebraMap R S r)) = algebraMap S A' (algebraMap R S r) from
         eA.commutes _]
