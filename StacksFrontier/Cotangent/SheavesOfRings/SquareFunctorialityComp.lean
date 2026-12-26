@@ -169,7 +169,7 @@ variable {C : Type u} [Category.{v} C] (J : GrothendieckTopology C)
 same underlying sheaf of sets, and the comparison `Under.mapComp` is the identity on it. -/
 lemma forgetAlgebraSheaf_map_mapComp_hom_app (a : A ⟶ A') (a' : A' ⟶ A'') (Z : Under A'') :
     (forgetAlgebraSheaf.{v, u, w} J A).map ((Under.mapComp a a').hom.app Z) = 𝟙 _ := by
-  show (sheafForget J).map ((Under.mapComp a a').hom.app Z).right = _
+  change (sheafForget J).map ((Under.mapComp a a').hom.app Z).right = _
   rw [Under.mapComp_hom_app_right]
   exact (sheafForget J).map_id _
 
@@ -324,7 +324,7 @@ lemma squareCotangentTermMap_comp_d (sq₁ : ResolutionSquareMap.{u, v, w} J f f
       ((cotangentSimplicialModule.{u, v, w} J f'').universalDerivation n).d
         ((sq₂.resolution n).hom.app U ((sq₁.resolution n).hom.app U x)) := by
   rw [squareCotangentTermMap_comp_derivation sq₁ n]
-  have hψ := PresheafOfModules.Derivation.congr_d
+  have hψ := PresheafOfModulesOfCommRing.Derivation.congr_d
     (squareCotangentTermMap_derivation sq₂ n) ((sq₁.resolution n).hom.app U x)
   rwa [(cotangentSimplicialModule.{u, v, w} J f').derivationEquiv_eq_postcomp n
     (squareCotangentTermMap sq₂ n)] at hψ

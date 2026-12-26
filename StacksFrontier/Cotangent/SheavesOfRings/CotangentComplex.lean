@@ -125,7 +125,8 @@ noncomputable abbrev resolutionAugmentationRing (n : SimplexCategoryᵒᵖ) :
 /-- The derivations into a `B`-module, with its `P_n`-module structure obtained from the
 augmentation `P_n ⟶ B`. -/
 noncomputable abbrev resolutionDerivations (n : SimplexCategoryᵒᵖ) (M : targetModules J B) :=
-  (((SheafOfModules.restrictScalars (resolutionAugmentationRing J f n)).obj M).val).Derivation'
+  PresheafOfModulesOfCommRing.Derivation'
+    (((SheafOfModules.restrictScalars (resolutionAugmentationRing J f n)).obj M).val)
     (resolutionBase J f n).hom
 
 /-- A simplicial `B`-module with its universal characterization as `Ω_{P_•/A} ⊗_{P_•} B`.
@@ -291,7 +292,7 @@ private lemma cotangentMap_id (i : SimplexCategoryᵒᵖ) :
   apply (cotangentEquiv J f i _).injective
   rw [cotangentMap, Equiv.apply_symm_apply]
   ext U x
-  show (cotangentEquiv J f i _ (𝟙 _)).d ((resolutionMap J f (𝟙 i)).hom.app U x) = _
+  change (cotangentEquiv J f i _ (𝟙 _)).d ((resolutionMap J f (𝟙 i)).hom.app U x) = _
   simp [resolutionMap]
 
 /-- The transposed simplex maps are compatible with composition. -/
@@ -301,7 +302,7 @@ private lemma cotangentMap_comp {i j k : SimplexCategoryᵒᵖ} (g : i ⟶ j) (h
   rw [cotangentMap_naturality]
   simp only [cotangentMap, Equiv.apply_symm_apply]
   ext U x
-  show (cotangentEquiv J f k _ (𝟙 _)).d ((resolutionMap J f (g ≫ h)).hom.app U x) =
+  change (cotangentEquiv J f k _ (𝟙 _)).d ((resolutionMap J f (g ≫ h)).hom.app U x) =
     (cotangentEquiv J f k _ (𝟙 _)).d
       ((resolutionMap J f h).hom.app U ((resolutionMap J f g).hom.app U x))
   simp [resolutionMap]
@@ -319,7 +320,7 @@ private lemma cotangentSimplicialModuleData_nonempty :
      derivationEquiv := cotangentEquiv J f
      naturality := cotangentEquiv_naturality J f
      simplex_naturality g M h U x :=
-       PresheafOfModules.Derivation.congr_d (X := U)
+       PresheafOfModulesOfCommRing.Derivation.congr_d (X := U)
          (cotangentMap_naturality J f g M h) x }⟩
 
 /-- **Stacks 08SS.** The canonical simplicial sheaf of `B`-modules `Ω_{P_•/A} ⊗_{P_•} B` of the
@@ -394,8 +395,9 @@ variable {J f}
 private theorem derivation_ext {C' : Type*} [Category C'] {D' : Type*} [Category D']
     {S : C'ᵒᵖ ⥤ CommRingCat.{t}} {F : C' ⥤ D'} {R : D'ᵒᵖ ⥤ CommRingCat.{t}}
     {M : PresheafOfModules.{t} (R ⋙ forget₂ _ _)} {φ : S ⟶ F.op ⋙ R}
-    {D₁ D₂ : M.Derivation φ} (h : ∀ (X : D'ᵒᵖ) (x : R.obj X), D₁.d x = D₂.d x) : D₁ = D₂ :=
-  PresheafOfModules.Derivation.ext (funext fun X => AddMonoidHom.ext (h X))
+    {D₁ D₂ : PresheafOfModulesOfCommRing.Derivation M φ}
+    (h : ∀ (X : D'ᵒᵖ) (x : R.obj X), D₁.d x = D₂.d x) : D₁ = D₂ :=
+  PresheafOfModulesOfCommRing.Derivation.ext (funext fun X => AddMonoidHom.ext (h X))
 
 namespace CotangentSimplicialModuleData
 

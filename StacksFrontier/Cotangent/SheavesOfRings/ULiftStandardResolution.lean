@@ -49,8 +49,6 @@ standard resolution of a homomorphism `a : A ⟶ B` is the standard resolution o
 open CategoryTheory CategoryTheory.Limits Opposite Simplicial
 open AlgebraicGeometry.SheafOfModules (commRingCatULift)
 
-attribute [local implicit_reducible] CategoryTheory.Under.post
-
 namespace Stacks.UniverseLift
 
 /-- Raising the universe of the section rings preserves sheaves of commutative rings, on any
@@ -185,7 +183,7 @@ noncomputable def freeAlgebraSheafULiftHom :
   ((mateEquiv (freeAlgebraSheafAdjunction.{v, u, w} J A)
     (freeAlgebraSheafAdjunction.{v, u, max w w'} J
       ((sheafCompose J commRingCatULift.{max u v w, w'}).obj A))).symm
-        (TwoSquare.mk _ _ _ _ (forgetAlgebraSheafULiftIso.{u, v, w, w'} J A).inv)).natTrans
+        (TwoSquare.mk _ _ _ _ (forgetAlgebraSheafULiftIso.{u, v, w, w'} J A).inv))
 
 /-- The comparison of the free algebra sheaves carries the unit of the free–forgetful adjunction
 of `↑A` to the lift of the unit of that of `A`. -/
