@@ -122,8 +122,8 @@ def productCoproductIsoOfFiniteSupport
   · apply Sigma.hom_ext
     intro i
     by_cases hi : i ∈ s
-    · simp only [f, g, Preadditive.comp_sum, Sigma.ι_desc_assoc,
-        Pi.lift_π_assoc, Category.comp_id]
+    · simp only [f, g, Preadditive.comp_sum, Sigma.ι_comp_desc_assoc,
+        Pi.lift_comp_π_assoc, Category.comp_id]
       rw [Finset.sum_eq_single i]
       · simp
       · intro j hj hji
@@ -320,6 +320,15 @@ private theorem isZero_internalHomSheaf_notMem_negSupport
   internalHomSheaf_isZero_of_isZero X
     (of_not_not fun h => hq ((Set.Finite.mem_toFinset _).2 ⟨-q, h, neg_neg q⟩))
 
+section StrictlyPerfectHomDegreeIso
+
+/- Since Mathlib v4.35.0 instance search reaches the `ℤ`-indexed coproducts of sheaves of
+modules through the section variable `HasSheafify X.J AddCommGrpCat` (via
+`instHasWeakSheafifyOfHasSheafify`), which would make that variable a hypothesis of the
+declarations below. With the bridge erased here, the same coproducts are found without it, as
+before the bump. -/
+attribute [-instance] instHasWeakSheafifyOfHasSheafify
+
 /-- **Stacks 08JH**, degreewise statement. For `E` bounded, the `n`-th term of the internal Hom
 complex `SheafHom(E, F)` of Stacks 0A8Z is the direct sum, over `q : ℤ`, of the internal Hom
 sheaves `SheafHom(E^{-q}, F^{n-q})`.
@@ -384,11 +393,11 @@ public lemma strictlyPerfectHomDegreeIso_hom_comp_desc
         (isZero_internalHomSheaf_notMem_negSupport X E F hE n)).hom ≫ Sigma.desc g =
       ∑ i ∈ (hE.image (fun i : ℤ => -i)).toFinset,
         Pi.π (fun q : ℤ => internalHomSheaf X (E.X (-q)) (F.X (n - q))) i ≫ g i := by
-    show (∑ i ∈ (hE.image (fun i : ℤ => -i)).toFinset,
+    change (∑ i ∈ (hE.image (fun i : ℤ => -i)).toFinset,
         Pi.π (fun q : ℤ => internalHomSheaf X (E.X (-q)) (F.X (n - q))) i ≫
           Sigma.ι (fun q : ℤ => internalHomSheaf X (E.X (-q)) (F.X (n - q))) i) ≫
       Sigma.desc g = _
-    simp only [Preadditive.sum_comp, Category.assoc, Sigma.ι_desc]
+    simp only [Preadditive.sum_comp, Category.assoc, Sigma.ι_comp_desc]
   unfold strictlyPerfectHomDegreeIso
   rw [Iso.trans_hom, Category.assoc, hsum, Preadditive.comp_sum]
   rw [Finset.sum_eq_single q₀ (fun i _ hi => ?_) (fun hq₀ => ?_), ← Category.assoc]
@@ -454,6 +463,8 @@ public lemma strictlyPerfectHomDegreeIso_inv_homDegreeProjection_of_ne
         (strictlyPerfectHomDegreeIso X E F hE n).inv ≫ homDegreeProjection X E F n q' = 0 := by
   rw [strictlyPerfectHomDegreeIso_inv_homDegreeProjection_aux]
   exact productCoproductIsoOfFiniteSupport_inv_π_of_ne _ _ _ hqq'
+
+end StrictlyPerfectHomDegreeIso
 
 end AlgebraicGeometry.RingedSite
 

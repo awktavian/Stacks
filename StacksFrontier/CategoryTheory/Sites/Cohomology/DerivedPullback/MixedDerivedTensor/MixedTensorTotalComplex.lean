@@ -92,6 +92,17 @@ lemma pasteSummandSquare {D : Type*} [Category D] {S P P' W Q₁ Q₂ Z R R' : D
 
 /-! ### The data the identity of total tensor complexes is assembled from -/
 
+/-- Weak sheafification of abelian presheaves on a small site, from the global instance
+`Stacks.SheafOfModules.coefficientSheafification`. It is made a local instance of high priority
+so that the definitions below find it rather than the section variables
+`[HasSheafify J₀ AddCommGrpCat.{u}]`, `[HasSheafify J₁ AddCommGrpCat.{u}]`, and so do not depend
+on those variables. -/
+abbrev hasWeakSheafifyAddCommGrpCat {C : Type u} [SmallCategory C] (J : GrothendieckTopology C) :
+    HasWeakSheafify J AddCommGrpCat.{u} :=
+  inferInstance
+
+attribute [local instance high] hasWeakSheafifyAddCommGrpCat
+
 section Setup
 
 variable {C₀ : Type u} [SmallCategory C₀] {J₀ : GrothendieckTopology C₀}
@@ -507,7 +518,8 @@ def mixedTensorBicomplexIso :
     mixedTensorBicomplexInverseImage f F G ≅ mixedTensorBicomplexPullback f F G :=
   (setupOfHom f).bicomplexIso F G
 
-omit [HasSheafify Y.J AddCommGrpCat.{u}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{u}] in
+omit [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
+  [HasSheafify Y.J AddCommGrpCat.{u}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{u}] in
 /-- The component of the double-complex identity in bidegree `(p, q)` is the underived identity
 of Stacks 08I6 at `(F^p, G^q)`. -/
 lemma mixedTensorBicomplexIso_hom_f_f (p q : ℤ) :
@@ -555,7 +567,8 @@ def mixedTensorTotalIso :
         (ComplexShape.up ℤ)) :=
   (setupOfHom f).totalComplexIso F G
 
-omit [HasSheafify Y.J AddCommGrpCat.{u}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{u}] in
+omit [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
+  [HasSheafify Y.J AddCommGrpCat.{u}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{u}] in
 /-- The identity of total tensor complexes acts on the summand of bidegree `(p, q)` by the
 underived identity of Stacks 08I6 at `(F^p, G^q)`. -/
 lemma ι_mixedTensorTotalIso_hom (p q n : ℤ) (hpq : p + q = n) :
@@ -576,7 +589,8 @@ variable {F F' : CochainComplex (SheafOfModules.{u}
   {G G' : CochainComplex (SheafOfModules.{u}
     (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)) ℤ} (b : G ⟶ G')
 
-omit [HasSheafify Y.J AddCommGrpCat.{u}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{u}] in
+omit [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
+  [HasSheafify Y.J AddCommGrpCat.{u}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{u}] in
 /-- The identity of total tensor complexes is natural in the pair of complexes: for morphisms
 `a : F ⟶ F'` of cochain complexes of `O`-modules and `b : G ⟶ G'` of cochain complexes of
 `O'`-modules, the identity commutes with the total tensor product of `a` and `b`. -/

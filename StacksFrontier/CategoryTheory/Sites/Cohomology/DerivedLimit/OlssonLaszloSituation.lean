@@ -327,7 +327,7 @@ theorem epi_map_difference
   have h : G.map d ≫ piComparison G (fun n : ℕ ↦ K.obj ⟨n⟩) =
       piComparison G (fun n : ℕ ↦ K.obj ⟨n⟩) ≫ e := by
     ext n
-    simp only [Category.assoc, piComparison_comp_π, e, Pi.lift_π,
+    simp only [Category.assoc, piComparison_comp_π, e, Pi.lift_comp_π,
       Preadditive.comp_sub, ← G.map_comp, d]
     simp only [G.map_sub, G.map_comp, piComparison_comp_π_assoc]
   exact (epi_comp_iff_of_isIso (G.map d) (piComparison G (fun n : ℕ ↦ K.obj ⟨n⟩))).1 <| by
@@ -354,7 +354,7 @@ theorem sheafification_eval_isZero
   -- Phrase the carrier as that of the underlying abelian-group presheaf, which is the shape in
   -- which the sheaf condition below is available, so that no section has to be transported
   -- between the two spellings of it.
-  show Subsingleton (ToType (S.val.presheaf.obj (.op V)))
+  change Subsingleton (ToType (S.val.presheaf.obj (.op V)))
   apply subsingleton_of_forall_eq 0
   intro s
   let T := Presheaf.imageSieve η s
@@ -373,7 +373,7 @@ theorem sheafification_eval_isZero
   have hi : S.val.presheaf.map (𝒰.f i).op s = 0 := by
     rw [← ht, Subsingleton.elim t 0]
     exact map_zero _
-  show S.val.presheaf.map g.op s = S.val.presheaf.map g.op 0
+  change S.val.presheaf.map g.op s = S.val.presheaf.map g.op 0
   rw [← hab, op_comp, Functor.map_comp, ConcreteCategory.comp_apply,
     ConcreteCategory.comp_apply, hi]
   simp only [map_zero]

@@ -6,6 +6,7 @@ public import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.HasExt
 public import Mathlib.CategoryTheory.Comma.StructuredArrow.Small
 public import Mathlib.CategoryTheory.Limits.EssentiallySmall
 public import Mathlib.CategoryTheory.Sites.Equivalence
+public import Mathlib.CategoryTheory.Sites.Limits
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.ChangeOfTopology.BigSiteSheafCohomology
 
 /-!
@@ -189,7 +190,7 @@ theorem freeYonedaSheafPullbackHomEquiv_comp (U : C) {F F' : Sheaf K Ab.{a}}
       (freeYonedaSheaf J U) ⟶ F) (f : F ⟶ F') :
     freeYonedaSheafPullbackHomEquiv J K G U F' (g ≫ f) =
       f.hom.app (op (G.obj U)) (freeYonedaSheafPullbackHomEquiv J K G U F g) := by
-  show freeYonedaSheafHomEquiv J U _
+  change freeYonedaSheafHomEquiv J U _
     ((Functor.sheafPullbackConstruction.sheafAdjunctionContinuous G Ab.{a} J K).homEquiv
       (freeYonedaSheaf J U) F' (g ≫ f)) = _
   rw [Adjunction.homEquiv_naturality_right]
@@ -237,7 +238,7 @@ theorem extChgUnivAddEquiv_extFunctorObj_map [extA : HasExt.{w} A] [extA' : HasE
     SimplicialComponent.extChgUnivAddEquiv.{w, w'} ((extFunctorObj.{w} X p).map f x) =
       (extFunctorObj.{w'} X p).map f
         (SimplicialComponent.extChgUnivAddEquiv.{w, w'} x) := by
-  show Ext.chgUniv.{w'} (x.comp (Ext.mk₀ f) (add_zero p)) =
+  change Ext.chgUniv.{w'} (x.comp (Ext.mk₀ f) (add_zero p)) =
     (Ext.chgUniv.{w'} x).comp (Ext.mk₀ f) (add_zero p)
   rw [extChgUniv_comp, extChgUniv_mk₀]
 
@@ -307,6 +308,9 @@ def extFunctorObjFreeYonedaIso (U : C) (p : ℕ) :
   have : (G.sheafPushforwardContinuous Ab.{a} J K).IsRightAdjoint :=
     (Functor.sheafPullbackConstruction.sheafAdjunctionContinuous G Ab.{a} J K).isRightAdjoint
   have : (G.sheafPushforwardContinuous Ab.{a} J K).Additive :=
+    have : HasLimitsOfShape (Discrete WalkingPair) (Dᵒᵖ ⥤ Ab.{a}) := inferInstance
+    have : HasBinaryProducts (Sheaf K Ab.{a}) :=
+      hasLimitsOfShape_of_hasLimitsOfShape_createsLimitsOfShape (sheafToPresheaf K Ab.{a})
     Functor.additive_of_preserves_binary_products _
   have : PreservesFiniteColimits (G.sheafPushforwardContinuous Ab.{a} J K) :=
     preservesFiniteColimits_sheafPushforwardContinuous J K G Ab.{a}

@@ -85,7 +85,7 @@ def homTerminalOfSection (hT : IsTerminal T) (H : Sheaf J (Type w)) (s : H.obj.o
      naturality := fun U V f ↦ by
        ext x
        change H.obj.map (hT.from V.unop).op s = H.obj.map f (H.obj.map (hT.from U.unop).op s)
-       rw [← FunctorToTypes.map_comp_apply,
+       rw [← Functor.map_comp_apply,
          show (hT.from U.unop).op ≫ f = (hT.from V.unop).op from
            Quiver.Hom.unop_inj (hT.hom_ext _ _)] }⟩
 
@@ -105,7 +105,7 @@ def sheafSectionsEquivHomTerminal (hT : IsTerminal T) (H : Sheaf J (Type w)) :
   left_inv s := by
     change (homTerminalOfSection J hT H s).hom.app (op T) (pointSheafPt J (op T)) = s
     rw [homTerminalOfSection_app, hT.hom_ext (hT.from T) (𝟙 T), op_id,
-      FunctorToTypes.map_id_apply]
+      Functor.map_id_apply]
   right_inv φ := by
     ext U x
     change (homTerminalOfSection J hT H (φ.hom.app (op T) (pointSheafPt J (op T)))).hom.app U x =
@@ -119,7 +119,7 @@ theorem sheafSectionsEquivHomTerminal_naturality (hT : IsTerminal T) {H H' : She
     sheafSectionsEquivHomTerminal J hT H' (f.hom.app (op T) s) =
       sheafSectionsEquivHomTerminal J hT H s ≫ f := by
   ext U x
-  show (homTerminalOfSection J hT H' (f.hom.app (op T) s)).hom.app U x =
+  change (homTerminalOfSection J hT H' (f.hom.app (op T) s)).hom.app U x =
     f.hom.app U ((homTerminalOfSection J hT H s).hom.app U x)
   rw [homTerminalOfSection_app, homTerminalOfSection_app]
   exact (NatTrans.naturality_apply f.hom (hT.from U.unop).op s).symm
@@ -140,10 +140,7 @@ attribute [local instance] discreteForget₂Type
 def ContinuousGSet.point : ContinuousGSet.{u', w} G := by
   let A : Action (Type w) G :=
     { V := PUnit.{w + 1}
-      ρ :=
-        { toFun := fun _ ↦ 𝟙 _
-          map_one' := rfl
-          map_mul' := fun _ _ ↦ rfl } }
+      ρ := 1 }
   refine ⟨⟨A, ?_⟩, ⟨rfl⟩⟩
   have : DiscreteTopology ((forget₂ (Action (Type w) G) TopCat).obj A) := ⟨rfl⟩
   exact (Action.isContinuous_def A).2 <|
@@ -280,7 +277,7 @@ theorem sectionsEquivFixedPoints_naturality
         (sectionsEquivFixedPoints J hT G e F s).1 := by
   have h := sheafSectionsEquivHomTerminal_naturality J hT
     ((forgetFiniteLocallyConstantAbelianSheaf J).map f).hom s
-  show (AlgebraicGeometry.ContinuousGSet.homFinitePointEquiv _
+  change (AlgebraicGeometry.ContinuousGSet.homFinitePointEquiv _
       ((equivalencePointSheafIso J G e).inv ≫ e.functor.map (ObjectProperty.homMk
         (sheafSectionsEquivHomTerminal J hT _
           (((forgetFiniteLocallyConstantAbelianSheaf J).map f).hom.hom.app (op T) s))) ≫

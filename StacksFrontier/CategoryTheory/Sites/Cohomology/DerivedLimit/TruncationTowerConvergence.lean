@@ -142,7 +142,7 @@ private def rightDerivedFunctorPlusSingleIso
       (F.rightDerivedFunctorPlus.obj ((DerivedCategory.Plus.singleFunctor A 0).obj M)) ≅
         DerivedCategory.Q.obj ((F.mapHomologicalComplex (.up ℤ)).obj I.cochainComplex) :=
     DerivedCategory.Plus.ι.mapIso (F.rightDerivedFunctorPlus.mapIso e) ≪≫
-      (DerivedCategory.Plus.ι.mapIso (asIso (F.rightDerivedFunctorPlusUnit.app K))).symm ≪≫
+      (DerivedCategory.Plus.ι.mapIso (asIso (F.rightDerivedFunctorPlusUnith.app K))).symm ≪≫
       DerivedCategory.Qh.mapIso ((F.mapHomotopyCategoryFactors (.up ℤ)).app I.cochainComplex) ≪≫
       (DerivedCategory.quotientCompQhIso B).app _
   exact (DerivedCategory.homologyFunctor B (n : ℤ)).mapIso e' ≪≫
@@ -192,7 +192,7 @@ private def rightDerivedFunctorPlusSingleShiftIso
       (F.rightDerivedFunctorPlus.obj ((DerivedCategory.Plus.singleFunctor A a).obj M)) ≅
       (F.rightDerived n).obj M := by
   let R := F.rightDerivedFunctorPlus
-  letI := Functor.IsRightDerivedFunctor.commShift R F.rightDerivedFunctorPlusUnit
+  letI := Functor.IsRightDerivedFunctor.commShift R F.rightDerivedFunctorPlusUnith
     (HomotopyCategory.Plus.quasiIso A) ℤ
   let e : (DerivedCategory.Plus.singleFunctor A a).obj M ≅
       ((DerivedCategory.Plus.singleFunctor A 0).obj M)⟦-a⟧ :=
@@ -772,10 +772,10 @@ private lemma exists_successive_truncation_triangle
     ((t.truncGEδLT (a + 1)).app K)
   have hT : T ∈ distTriang _ := t.triangleLTGE_distinguished (a + 1) K
   have : T.obj₁.IsGE a := by
-    show t.IsGE ((t.truncLTGE a (a + 1)).obj E) a
+    change t.IsGE ((t.truncLTGE a (a + 1)).obj E) a
     exact t.isGE_of_iso ((t.truncGELTIsoLTGE a (a + 1)).app E) a
   have : T.obj₁.IsLE a := by
-    show t.IsLE ((t.truncLT (a + 1)).obj K) a
+    change t.IsLE ((t.truncLT (a + 1)).obj K) a
     exact t.isLE_truncLT_obj K (a + 1) a (by omega)
   obtain ⟨M, ⟨eM⟩⟩ := DerivedCategory.exists_iso_singleFunctor_obj_of_isGE_of_isLE T.obj₁ a
   let H := DerivedCategory.homologyFunctor A a
@@ -795,7 +795,7 @@ private lemma exists_successive_truncation_triangle
     have : t.IsGE ((t.truncGE (a + 1)).obj E) a :=
       t.isGE_of_ge _ a (a + 1) (by omega)
     apply t.from_truncGE_obj_ext
-    show (t.truncGEπ a).app E ≫ (t.truncGEπ (a + 1)).app K ≫
+    change (t.truncGEπ a).app E ≫ (t.truncGEπ (a + 1)).app K ≫
       inv ((t.truncGE (a + 1)).map ((t.truncGEπ a).app E)) = _
     rw [← Category.assoc, ← t.truncGEπ_naturality, Category.assoc,
       IsIso.hom_inv_id, Category.comp_id, t.π_natTransTruncGEOfLE_app]
@@ -1013,7 +1013,7 @@ private lemma isIso_homotopy_homology_of_rightDerived
     IsIso ((F.mapHomotopyCategory (.up ℤ) ⋙
       HomotopyCategory.homologyFunctor D (.up ℤ) m).map f.hom) := by
   let H := DerivedCategory.Plus.homologyFunctor D m
-  let α := Functor.whiskerRight F.rightDerivedFunctorPlusUnit H
+  let α := Functor.whiskerRight F.rightDerivedFunctorPlusUnith H
   have : IsIso (((DerivedCategory.Plus.Qh ⋙ F.rightDerivedFunctorPlus) ⋙ H).map f) := h
   have : IsIso (α.app K) := by dsimp [α]; infer_instance
   have : IsIso (α.app L) := by dsimp [α]; infer_instance
@@ -1121,10 +1121,10 @@ private lemma exists_homotopy_derivedLimit_triangle
     apply Pi.hom_ext
     intro n
     rw [Category.assoc, heP, ← Category.assoc, ← F.map_comp]
-    simp only [s, Pi.lift_π, F.map_sub, F.map_comp, Preadditive.sub_comp]
+    simp only [s, Pi.lift_comp_π, F.map_sub, F.map_comp, Preadditive.sub_comp]
     dsimp [T]
     conv_rhs =>
-      rw [Category.assoc, Pi.lift_π, Preadditive.comp_sub, heP n]
+      rw [Category.assoc, Pi.lift_comp_π, Preadditive.comp_sub, heP n]
       rw [← Category.assoc, heP (n + 1)]
     simp only [Category.assoc]
     have hn := e.hom.naturality (homOfLE (Nat.le_succ n)).op
@@ -1142,7 +1142,7 @@ private lemma exists_homotopy_derivedLimit_triangle
   have h := congrArg (fun f => f ≫ Pi.π (fun n : ℕ => K.obj ⟨n⟩) n) ha
   change (F.map p ≫ eP.hom) ≫ Pi.π _ n = (a ≫ q) ≫ Pi.π _ n at h
   rw [Category.assoc, heP, ← Category.assoc, ← F.map_comp] at h
-  show DerivedCategory.Qh.map (p ≫ Pi.π _ n) ≫ e.hom.app ⟨n⟩ = a ≫ q ≫ Pi.π _ n
+  change DerivedCategory.Qh.map (p ≫ Pi.π _ n) ≫ e.hom.app ⟨n⟩ = a ≫ q ≫ Pi.π _ n
   simpa only [F, Category.assoc] using h
 
 /-- The truncation `τ_{≥ a} E`, regarded as an object of the bounded-below derived category. -/
@@ -1195,7 +1195,7 @@ private lemma isIso_rightDerived_truncGEPlusMap
       (truncGEPlusMap E a b (by omega))) := by
   subst b
   let R := F.rightDerivedFunctorPlus
-  let α := F.rightDerivedFunctorPlusUnit
+  let α := F.rightDerivedFunctorPlusUnith
   let := Functor.IsRightDerivedFunctor.commShift R α (HomotopyCategory.Plus.quasiIso A) ℤ
   let : R.IsTriangulated :=
     Functor.isTriangulated_of_isRightDerivedFunctor_mapHomotopyCategoryPlus F R α
@@ -1443,7 +1443,7 @@ theorem isIso_to_isDerivedLimit_truncationGETower
         let G := (moduleEvaluation O U).rightDerivedFunctorPlus ⋙
           DerivedCategory.Plus.homologyFunctor _ r
         have hk : IsIso ((Kplus ⋙ G).map (homOfLE (Nat.le_succ n)).op) := by
-          show IsIso (G.map ((Functor.ofOpSequence _).map _))
+          change IsIso (G.map ((Functor.ofOpSequence _).map _))
           rw [Functor.ofOpSequence_map_homOfLE_succ]
           exact hstep 𝒰 h𝒰 i n hn r hr₀ hr₁
         have hi : IsIso (G.map (DerivedCategory.Plus.Qh.map

@@ -205,7 +205,7 @@ theorem internalHomBracketApp_naturality (U : C) (b : (Oforget O₂).obj (op U))
   intro x
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply, internalHomBracketApp]
   have hscalar : fRestr O₂ U b W = ((ORestr O₂ U).map g).hom (fRestr O₂ U b V) := by
-    show ((Oforget O₂).map W.unop.hom.op).hom b
+    change ((Oforget O₂).map W.unop.hom.op).hom b
         = ((Oforget O₂).map ((Over.forget U).map g.unop).op).hom
             (((Oforget O₂).map V.unop.hom.op).hom b)
     have hcomp : ((Over.forget U).map g.unop) ≫ V.unop.hom = W.unop.hom := Over.w g.unop
@@ -264,7 +264,7 @@ theorem internalHomBracket_restr {X Y : Cᵒᵖ} (f : X ⟶ Y) (b : (Oforget O�
   intro W
   have hscalar : fRestr O₂ Y.unop (((Oforget O₂).map f).hom b) W
       = fRestr O₂ X.unop b ((Over.map f.unop).op.obj W) := by
-    show ((Oforget O₂).map W.unop.hom.op).hom (((Oforget O₂).map f).hom b)
+    change ((Oforget O₂).map W.unop.hom.op).hom (((Oforget O₂).map f).hom b)
         = ((Oforget O₂).map ((Over.map f.unop).obj W.unop).hom.op).hom b
     have hcomp : ((Over.map f.unop).obj W.unop).hom = W.unop.hom ≫ f.unop := rfl
     rw [hcomp, op_comp, Functor.map_comp]
@@ -289,7 +289,7 @@ theorem internalHomBracket_base (U : C) (a : O₁.obj (op U)) :
   rw [PresheafOfModules.zero_app, internalHomBracket_app]
   have hb : fRestr O₂ U ((φ.app (op U)).hom a) V
       = (φ.app (op V.unop.left)).hom ((O₁.map V.unop.hom.op).hom a) := by
-    show ((Oforget O₂).map V.unop.hom.op).hom ((φ.app (op U)).hom a) = _
+    change ((Oforget O₂).map V.unop.hom.op).hom ((φ.app (op U)).hom a) = _
     exact congrFun (congrArg (fun g : O₁.obj (op U) ⟶ O₂.obj (op V.unop.left) =>
       (ConcreteCategory.hom g : O₁.obj (op U) → O₂.obj (op V.unop.left)))
       (φ.naturality V.unop.hom.op).symm) a
@@ -301,7 +301,8 @@ include hnat hbase in
 in the internal hom `𝓗om_{O₂}(M, P)`.** This is the universal-property form of the symbol
 of `D`: the sheaf of relative differentials can be mapped out of it by Tag 04BL, which is
 what replaces a comparison with the presheaf of objectwise Kähler differentials. -/
-noncomputable def internalHomDerivation : (internalHom O₂ M P).Derivation' φ where
+noncomputable def internalHomDerivation :
+    PresheafOfModulesOfCommRing.Derivation' (internalHom O₂ M P) φ where
   d {X} := AddMonoidHom.mk' (fun b => internalHomBracket M P D hbr hnat X.unop b)
     (internalHomBracket_add M P D hbr hnat X.unop)
   d_mul {X} a b := by
@@ -365,8 +366,8 @@ applies to it; this is what lets the sheaf of relative differentials be mapped o
 without comparing it to the presheaf of objectwise Kähler differentials. -/
 @[ega "IV 16.11.1" "special case"]
 noncomputable def principalPartsSymbolDerivation :
-    (internalHomSheafOfModules F (principalPartsOne.{v, u, w, m} φ F)).val.Derivation'
-      φ.hom :=
+    PresheafOfModulesOfCommRing.Derivation'
+      (internalHomSheafOfModules F (principalPartsOne.{v, u, w, m} φ F)).val φ.hom :=
   internalHomDerivation φ.hom F.val (principalPartsOne.{v, u, w, m} φ F).val
     (universalDiffOp.{v, u, w, m} (underlyingRingSheafMapOfSite φ) F 1)
     (fun X b r x => isGlobalDiffOpOfOrder_one_bracket _

@@ -76,7 +76,7 @@ theorem tot_hom_ext {M N : SheafOfModules.{u} (situation.{u}.totalRingSheaf (rin
 /-- A linear map of sections at the point is a morphism of sheaves of modules on a component. -/
 def compHomMk {n : SimplexCategory}
     {M N : (situation.{u}.componentRingedTopos (ringSheaf A) n).Modules}
-    (f : M.val.obj (op pt) →ₗ[(situation.{u}.componentRingedTopos (ringSheaf A) n).O.val.obj
+    (f : M.val.obj (op pt) →ₗ[(situation.{u}.componentRingedTopos (ringSheaf A) n).O.obj.obj
       (op pt)] N.val.obj (op pt)) : M ⟶ N where
   val := PresheafOfModules.homMk
     { app := fun _ => AddCommGrpCat.ofHom f.toAddMonoidHom
@@ -91,7 +91,7 @@ def compHomMk {n : SimplexCategory}
 /-- The sections at the point of `compHomMk f` are given by `f`. -/
 theorem compHomMk_app {n : SimplexCategory}
     {M N : (situation.{u}.componentRingedTopos (ringSheaf A) n).Modules}
-    (f : M.val.obj (op pt) →ₗ[(situation.{u}.componentRingedTopos (ringSheaf A) n).O.val.obj
+    (f : M.val.obj (op pt) →ₗ[(situation.{u}.componentRingedTopos (ringSheaf A) n).O.obj.obj
       (op pt)] N.val.obj (op pt)) (x : M.val.obj (op pt)) :
     (compHomMk f).val.app (op pt) x = f x := rfl
 
@@ -112,7 +112,7 @@ example {m n : SimplexCategory} (φ : m ⟶ n)
 component are taken. -/
 abbrev secRing (n : SimplexCategory) : RingCat.{u} :=
   (Stacks.SheafOfModules.Tensor.ringSheaf
-    (situation.{u}.componentRingedTopos (ringSheaf A) n).O).val.obj (op pt)
+    (situation.{u}.componentRingedTopos (ringSheaf A) n).O).obj.obj (op pt)
 
 /-- The ring map of the cosimplicial ring, between the rings of sections. -/
 abbrev secMap {m n : SimplexCategory} (φ : m ⟶ n) : secRing (A := A) m →+* secRing (A := A) n :=
@@ -196,7 +196,7 @@ theorem quotientMap_smul {R S : Type u} [CommRing R] [CommRing S] (f : R →+* S
     (I' : Ideal S) (h : I ≤ I'.comap f) (r : R) (m : R ⧸ I) :
     Ideal.quotientMap I' f h (r • m) = f r • Ideal.quotientMap I' f h m := by
   obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective m
-  show Ideal.quotientMap I' f h (Ideal.Quotient.mk I (r * a)) =
+  change Ideal.quotientMap I' f h (Ideal.Quotient.mk I (r * a)) =
     f r • Ideal.quotientMap I' f h (Ideal.Quotient.mk I a)
   rw [Ideal.quotientMap_mk, Ideal.quotientMap_mk, map_mul]
   rfl
@@ -255,7 +255,7 @@ theorem quotModule_isCartesian
   have hρ : ∀ b : A.obj m, (situation.{u}.restrictTransitionModulesApp (ringSheaf A) φ
       (quotModule A J hJ)).val.app (op pt) (Ideal.Quotient.mk (J m) b) =
         (show Mn from Ideal.Quotient.mk (J n) ((A.map φ).hom b)) := fun b => by
-    show Ideal.quotientMap (J n) (A.map φ).hom (hJ φ) (Ideal.Quotient.mk (J m) b) = _
+    change Ideal.quotientMap (J n) (A.map φ).hom (hJ φ) (Ideal.Quotient.mk (J m) b) = _
     rw [Ideal.quotientMap_mk]
   constructor
   · intro h₁ h₂ heq

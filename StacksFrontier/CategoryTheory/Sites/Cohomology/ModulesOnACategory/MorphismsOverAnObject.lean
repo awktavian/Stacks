@@ -117,7 +117,7 @@ def derivedSectionsCompIso (A : Over U) :
     derivedRestriction.{w} O U ⋙
         RGamma.{w} (overRingPresheaf O U) (Opposite.op A) ≅
       RGamma.{w} O (Opposite.op A.left) :=
-  (mapDerivedCategoryCompIso
+  (Stacks.DerivedCategoryComparisons.mapDerivedCategoryCompIso
       (PresheafOfModules.pushforward₀.{max u v r w} (Over.forget U) O)
       (PresheafOfModules.evaluation.{max u v r w} (overRingPresheaf O U)
         (Opposite.op A))).symm
@@ -326,7 +326,7 @@ private theorem bijective_rightAdjoint_map_of_isIso_counit
       (Iso.homCongr α β) ∘ (adj.homEquiv (R.obj X) Y) ∘
         (fun f : X ⟶ Y => adj.counit.app X ≫ f) := by
     funext f
-    show α.inv ≫ R.map f ≫ β.hom =
+    change α.inv ≫ R.map f ≫ β.hom =
       α.inv ≫ adj.homEquiv (R.obj X) Y (adj.counit.app X ≫ f) ≫ β.hom
     rw [Adjunction.homEquiv_apply, Functor.map_comp]
     simp only [adj.right_triangle_components_assoc]
