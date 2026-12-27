@@ -121,9 +121,10 @@ because `F α = id` and `p' ∘ F = p` force `α` to lie over an identity. -/
 @[simps]
 def comparison : RelativeInertia F ⥤ RelativeInertia p where
   obj A := ⟨A.obj, A.auto, by
-    have h := Functor.congr_hom hF.symm A.auto.hom
-    have hid : (F ⋙ p').map A.auto.hom = 𝟙 ((F ⋙ p').obj A.obj) := by
-      simp [A.cond]
+    have h := Functor.congr_hom hF.symm A.auto.asIso.hom
+    have hid : (F ⋙ p').map A.auto.asIso.hom = 𝟙 ((F ⋙ p').obj A.obj) := by
+      simp [A.cond_asIso]
+    show p.map A.auto.asIso.hom = 𝟙 _
     rw [h, hid]
     simp⟩
   map {A B} φ := ⟨φ.hom, φ.comm⟩
@@ -131,13 +132,14 @@ def comparison : RelativeInertia F ⥤ RelativeInertia p where
 /-- The functoriality 1-morphism `I_F : I_S ⥤ I_{S'}`, `(x, α) ↦ (F x, F α)`. -/
 @[simps]
 def functoriality : RelativeInertia p ⥤ RelativeInertia p' where
-  obj A := ⟨F.obj A.obj, F.mapIso A.auto, by
-    have h := Functor.congr_hom hF A.auto.hom
+  obj A := ⟨F.obj A.obj, .of (F.mapIso A.auto.asIso), by
+    have h := Functor.congr_hom hF A.auto.asIso.hom
     simp only [Functor.comp_map] at h
-    rw [Functor.mapIso_hom, h, A.cond]
+    show p'.map (F.mapIso A.auto.asIso).hom = 𝟙 _
+    rw [Functor.mapIso_hom, h, A.cond_asIso]
     simp⟩
   map {A B} φ := ⟨F.map φ.hom, by
-    simpa using congrArg F.map φ.comm⟩
+    simpa [Aut.hom] using congrArg F.map φ.comm⟩
   map_id A := by
     apply RelativeInertiaHom.ext
     simp
@@ -182,7 +184,7 @@ equals `I_F (c (x, α)) = (F x, F α)`, because `F α = id`. -/
 lemma toFibreProduct_obj_eq (A : RelativeInertia F) :
     (neutralSection p').obj (F.obj A.obj)
       = (functoriality p p' F hF).obj ((comparison p p' F hF).obj A) :=
-  RelativeInertia.obj_ext rfl (by simp [A.cond, neutralSection])
+  RelativeInertia.obj_ext rfl (by simp [A.cond_asIso, neutralSection])
 
 /-- The canonical comparison 1-morphism `Θ : I_{S/S'} ⥤ S' ×_{e, I_{S'}, I_F} I_S` given by
 the universal property of the 2-fibre product: `(x, α) ↦ (p x, F x, (x, α), id)` on objects
@@ -240,13 +242,13 @@ The gluing datum `f : e(x') ≅ I_F (x, α)` is an isomorphism of `I_{S'}`, so i
 field reads `f.hom = f.hom ≫ F α`, and `f.hom` is a split monomorphism because `f` is an
 isomorphism; cancelling gives `F α = id`. -/
 lemma map_auto_eq_id (P : FibreProduct p p' F hF) :
-    F.map P.y.auto.hom = 𝟙 (F.obj P.y.obj) := by
+    F.map P.y.auto.asIso.hom = 𝟙 (F.obj P.y.obj) := by
   -- The underlying morphisms of the gluing datum, with their endpoints spelled `P.x` and
   -- `F.obj P.y.obj` rather than as objects of the inertia, so that the cancellation below is
   -- an identity between morphisms of `S'` whose types agree on the nose.
   obtain ⟨e, einv, hinv_id, hcomm⟩ :
       ∃ (e : P.x ⟶ F.obj P.y.obj) (einv : F.obj P.y.obj ⟶ P.x),
-        einv ≫ e = 𝟙 (F.obj P.y.obj) ∧ e ≫ F.map P.y.auto.hom = 𝟙 P.x ≫ e :=
+        einv ≫ e = 𝟙 (F.obj P.y.obj) ∧ e ≫ F.map P.y.auto.asIso.hom = 𝟙 P.x ≫ e :=
     ⟨P.iso.hom.hom, P.iso.inv.hom, congrArg RelativeInertiaHom.hom P.iso.inv_hom_id,
       P.iso.hom.comm⟩
   simpa [reassoc_of% hinv_id, hinv_id] using congrArg (einv ≫ ·) hcomm
