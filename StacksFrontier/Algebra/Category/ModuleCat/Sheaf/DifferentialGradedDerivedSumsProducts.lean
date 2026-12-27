@@ -165,7 +165,7 @@ def isLimitQuotientFan {T : Type max u v w}
     change (HomotopyCategory.quotient A).map
         (Pi.lift fun j => (HomotopyCategory.quotient A).preimage (s.proj j)) ≫
       (HomotopyCategory.quotient A).map (Pi.π I t) = s.proj t
-    rw [← Functor.map_comp, Pi.lift_π, Functor.map_preimage]
+    rw [← Functor.map_comp, Pi.lift_comp_π, Functor.map_preimage]
   · intro s m hm
     rw [fan_mk_proj] at hm
     have hpre : (HomotopyCategory.quotient A).map
@@ -175,7 +175,7 @@ def isLimitQuotientFan {T : Type max u v w}
       (Pi.lift fun t => (HomotopyCategory.quotient A).preimage (s.proj t))).2
       ⟨homotopyIntoProduct I (∏ᶜ I) (Pi.π I) (productIsProduct I) fun t => ?_⟩
     refine (HomotopyCategory.quotient_map_eq_iff _ _).1 ?_
-    rw [Pi.lift_π, Functor.map_preimage, Functor.map_comp, hpre]
+    rw [Pi.lift_comp_π, Functor.map_preimage, Functor.map_comp, hpre]
     exact hm t
 
 /-- For a family of K-injective right differential graded modules, the image of their product,
@@ -241,7 +241,7 @@ def isColimitQuotientCofan
     change (HomotopyCategory.quotient A).map (Sigma.ι M t) ≫
       (HomotopyCategory.quotient A).map
         (Sigma.desc fun j => (HomotopyCategory.quotient A).preimage (s.inj j)) = s.inj t
-    rw [← Functor.map_comp, Sigma.ι_desc, Functor.map_preimage]
+    rw [← Functor.map_comp, Sigma.ι_comp_desc, Functor.map_preimage]
   · intro s m hm
     rw [cofan_mk_inj] at hm
     have hpre : (HomotopyCategory.quotient A).map
@@ -251,7 +251,7 @@ def isColimitQuotientCofan
       (Sigma.desc fun t => (HomotopyCategory.quotient A).preimage (s.inj t))).2
       ⟨coproductHomotopy _ _ fun t => ?_⟩
     refine (HomotopyCategory.quotient_map_eq_iff _ _).1 ?_
-    rw [Sigma.ι_desc, Functor.map_preimage, Functor.map_comp, hpre]
+    rw [Sigma.ι_comp_desc, Functor.map_preimage, Functor.map_comp, hpre]
     exact hm t
 
 /-- The image in the derived category of a direct sum of right differential graded modules,

@@ -129,12 +129,10 @@ theorem addHom_ext_tmul_tmul {Rr Aa F Mm P : Type*} [CommRing Rr] [CommRing Aa] 
     {g h : (F ⊗[Aa] (Aa ⊗[Rr] Mm)) →+ P}
     (H : ∀ x a m, g (x ⊗ₜ[Aa] (a ⊗ₜ[Rr] m)) = h (x ⊗ₜ[Aa] (a ⊗ₜ[Rr] m))) : g = h := by
   refine AddMonoidHom.ext fun t => ?_
-  induction t using TensorProduct.induction_on with
-  | zero => rw [map_zero, map_zero]
+  induction t using TensorProduct.inductionOn with
   | add s t hs ht => rw [map_add, map_add, hs, ht]
   | tmul x u =>
-    induction u using TensorProduct.induction_on with
-    | zero => rw [TensorProduct.tmul_zero, map_zero, map_zero]
+    induction u using TensorProduct.inductionOn with
     | add p q hp hq => rw [TensorProduct.tmul_add, map_add, map_add, hp, hq]
     | tmul a m => exact H x a m
 
@@ -151,8 +149,8 @@ private theorem addHom_apply_eq_of_tmul_tmul {Rr Aa F Mm P : Type*} [CommRing Rr
 
 variable (R : Type w) [CommRing R] (J : GrothendieckTopology C)
   [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})] (O : Sheaf J CommRingCat.{w})
-  (𝓕 : SheafOfModules.{w} (ringSheaf J O)) (θ : constantRingPresheaf (C := C) R ⟶ O.val)
-  (M : ModuleCat.{w} R) (N : PMod O.val) (σ : M → (𝓕.val ⟶ N))
+  (𝓕 : SheafOfModules.{w} (ringSheaf J O)) (θ : constantRingPresheaf (C := C) R ⟶ O.obj)
+  (M : ModuleCat.{w} R) (N : PMod O.obj) (σ : M → (𝓕.val ⟶ N))
   (hadd : ∀ (m₁ m₂ : M) (X : Cᵒᵖ) (x : 𝓕.val.obj X),
     ((σ (m₁ + m₂)).app X).hom x = ((σ m₁).app X).hom x + ((σ m₂).app X).hom x)
   (hsmul : ∀ (r : R) (m : M) (X : Cᵒᵖ) (x : 𝓕.val.obj X),
@@ -176,7 +174,7 @@ def comparisonBilin (X : Cᵒᵖ) :
     letI := coefficientAlgebraOfHom R J O θ X
     letI := sectionsModuleOfHom R J O θ N X
     letI := isScalarTowerOfHom R J O θ N X
-    𝓕.val.obj X →ₗ[O.val.obj X] (M →ₗ[R] N.obj X) :=
+    𝓕.val.obj X →ₗ[O.obj.obj X] (M →ₗ[R] N.obj X) :=
   letI := coefficientAlgebraOfHom R J O θ X
   letI := sectionsModuleOfHom R J O θ N X
   letI := isScalarTowerOfHom R J O θ N X
@@ -197,26 +195,28 @@ def comparisonApp (X : Cᵒᵖ) :
   letI := isScalarTowerOfHom R J O θ N X
   ModuleCat.ofHom (TensorProduct.lift
     ((LinearMap.liftBaseChangeEquiv (R := R) (M := M) (N := N.obj X)
-      (O.val.obj X)).toLinearMap ∘ₗ comparisonBilin R J O 𝓕 θ M N σ hadd hsmul X))
+      (O.obj.obj X)).toLinearMap ∘ₗ comparisonBilin R J O 𝓕 θ M N σ hadd hsmul X))
 
+omit [J.HasSheafCompose (forget₂ CommRingCat RingCat)] in
 /-- **The comparison on a generator**: `x ⊗ (a ⊗ m) ↦ a • (σ m)_X x`.  The source is written in
 the spelling of `Stacks.TensorByBaseModule.tensorByBaseModulePresheafOfHom_obj_obj`, which is
 the sections of the presheaf-level tensor product by `rfl`. -/
-theorem comparisonApp_tmul (X : Cᵒᵖ) (x : 𝓕.val.obj X) (a : O.val.obj X) (m : M) :
+theorem comparisonApp_tmul (X : Cᵒᵖ) (x : 𝓕.val.obj X) (a : O.obj.obj X) (m : M) :
     letI := coefficientAlgebraOfHom R J O θ X
     (comparisonApp R J O 𝓕 θ M N σ hadd hsmul X).hom
-        ((x ⊗ₜ[O.val.obj X] (a ⊗ₜ[R] m) :
-          𝓕.val.obj X ⊗[O.val.obj X] (O.val.obj X ⊗[R] M)))
+        ((x ⊗ₜ[O.obj.obj X] (a ⊗ₜ[R] m) :
+          𝓕.val.obj X ⊗[O.obj.obj X] (O.obj.obj X ⊗[R] M)))
       = a • ((σ m).app X).hom x :=
   rfl
 
+omit [J.HasSheafCompose (forget₂ CommRingCat RingCat)] in
 /-- **The components commute with restriction**, stated for a section written in the closed
 form `𝓕(X) ⊗_{O(X)} (O(X) ⊗_R M)`: on a generator both sides are
 `O(f)(a) • (σ m)_Y (𝓕(f) x)`, the left by the restriction maps of the two tensor factors and the
 right by semilinearity of the restriction maps of `N` together with naturality of `σ m`. -/
 theorem comparisonApp_naturality {X Y : Cᵒᵖ} (f : X ⟶ Y) :
     letI := coefficientAlgebraOfHom R J O θ X
-    ∀ t : 𝓕.val.obj X ⊗[O.val.obj X] (O.val.obj X ⊗[R] M),
+    ∀ t : 𝓕.val.obj X ⊗[O.obj.obj X] (O.obj.obj X ⊗[R] M),
       (comparisonApp R J O 𝓕 θ M N σ hadd hsmul Y).hom
           ((((tensorByBaseModulePresheafOfHom R J O 𝓕 θ).obj M).map f).hom t)
         = (N.map f).hom ((comparisonApp R J O 𝓕 θ M N σ hadd hsmul X).hom t) := by
@@ -224,13 +224,13 @@ theorem comparisonApp_naturality {X Y : Cᵒᵖ} (f : X ⟶ Y) :
   refine addHom_apply_eq_of_tmul_tmul
     (g := ((comparisonApp R J O 𝓕 θ M N σ hadd hsmul Y).hom.toAddMonoidHom.comp
       (((tensorByBaseModulePresheafOfHom R J O 𝓕 θ).obj M).map f).hom.toAddMonoidHom :
-        (𝓕.val.obj X ⊗[O.val.obj X] (O.val.obj X ⊗[R] M)) →+ N.obj Y))
+        (𝓕.val.obj X ⊗[O.obj.obj X] (O.obj.obj X ⊗[R] M)) →+ N.obj Y))
     (h := (N.map f).hom.toAddMonoidHom.comp
       (comparisonApp R J O 𝓕 θ M N σ hadd hsmul X).hom.toAddMonoidHom) fun x a m => ?_
-  show (comparisonApp R J O 𝓕 θ M N σ hadd hsmul Y).hom
+  change (comparisonApp R J O 𝓕 θ M N σ hadd hsmul Y).hom
       ((((tensorByBaseModulePresheafOfHom R J O 𝓕 θ).obj M).map f).hom
-        ((x ⊗ₜ[O.val.obj X] (a ⊗ₜ[R] m) :
-          𝓕.val.obj X ⊗[O.val.obj X] (O.val.obj X ⊗[R] M))))
+        ((x ⊗ₜ[O.obj.obj X] (a ⊗ₜ[R] m) :
+          𝓕.val.obj X ⊗[O.obj.obj X] (O.obj.obj X ⊗[R] M))))
     = (N.map f).hom (a • ((σ m).app X).hom x)
   rw [PresheafOfModules.map_smul, ← PresheafOfModules.naturality_apply (σ m) f x]
   rfl
@@ -244,6 +244,7 @@ def comparison : (tensorByBaseModulePresheafOfHom R J O 𝓕 θ).obj M ⟶ N whe
     refine ModuleCat.hom_ext (LinearMap.ext fun t => ?_)
     exact comparisonApp_naturality R J O 𝓕 θ M N σ hadd hsmul f t
 
+omit [J.HasSheafCompose (forget₂ CommRingCat RingCat)] in
 /-- The comparison acts over an object by `Stacks.TensorByBaseModule.comparisonApp`. -/
 @[simp]
 theorem comparison_app (X : Cᵒᵖ) :
@@ -273,6 +274,7 @@ theorem comparisonCancelled_tmul (X : Cᵒᵖ) (x : 𝓕.val.obj X) (m : M) :
     comparisonCancelled R J O 𝓕 θ M N σ hadd hsmul X (x ⊗ₜ[R] m) = ((σ m).app X).hom x :=
   rfl
 
+omit [J.HasSheafCompose (forget₂ CommRingCat RingCat)] in
 /-- **The comparison factors through the cancellation of the base change.**  The cancellation is
 `TensorProduct.AlgebraTensorModule.cancelBaseChange`, which is what
 `Stacks.TensorByBaseModule.sectionsEquivOfHom` is by definition. -/
@@ -281,9 +283,9 @@ theorem comparisonApp_eq_cancelBaseChange (X : Cᵒᵖ) :
     letI := sectionsModuleOfHom R J O θ 𝓕.val X
     letI := sectionsModuleOfHom R J O θ N X
     letI := isScalarTowerOfHom R J O θ 𝓕.val X
-    ∀ t : 𝓕.val.obj X ⊗[O.val.obj X] (O.val.obj X ⊗[R] M),
+    ∀ t : 𝓕.val.obj X ⊗[O.obj.obj X] (O.obj.obj X ⊗[R] M),
       comparisonCancelled R J O 𝓕 θ M N σ hadd hsmul X
-          (TensorProduct.AlgebraTensorModule.cancelBaseChange R (O.val.obj X) (O.val.obj X)
+          (TensorProduct.AlgebraTensorModule.cancelBaseChange R (O.obj.obj X) (O.obj.obj X)
             (𝓕.val.obj X) M t)
         = (comparisonApp R J O 𝓕 θ M N σ hadd hsmul X).hom t := by
   let := coefficientAlgebraOfHom R J O θ X
@@ -292,12 +294,13 @@ theorem comparisonApp_eq_cancelBaseChange (X : Cᵒᵖ) :
   let := isScalarTowerOfHom R J O θ 𝓕.val X
   refine addHom_apply_eq_of_tmul_tmul
     (g := (comparisonCancelled R J O 𝓕 θ M N σ hadd hsmul X).toAddMonoidHom.comp
-      (TensorProduct.AlgebraTensorModule.cancelBaseChange R (O.val.obj X) (O.val.obj X)
+      (TensorProduct.AlgebraTensorModule.cancelBaseChange R (O.obj.obj X) (O.obj.obj X)
         (𝓕.val.obj X) M).toLinearMap.toAddMonoidHom)
     (h := (comparisonApp R J O 𝓕 θ M N σ hadd hsmul X).hom.toAddMonoidHom) fun x a m => ?_
-  show ((σ m).app X).hom (a • x) = a • ((σ m).app X).hom x
+  change ((σ m).app X).hom (a • x) = a • ((σ m).app X).hom x
   exact ((σ m).app X).hom.map_smul a x
 
+omit [J.HasSheafCompose (forget₂ CommRingCat RingCat)] in
 /-- **The comparison is bijective over an object exactly when its cancelled form is.**  This is
 the reduction a consumer uses: bijectivity of the comparison over an object is bijectivity of the
 map `𝓕(X) ⊗_R M → N(X)`, `x ⊗ m ↦ (σ m)_X x`. -/
@@ -312,7 +315,7 @@ theorem bijective_comparisonApp_iff (X : Cᵒᵖ) :
   let := isScalarTowerOfHom R J O θ 𝓕.val X
   rw [← funext (comparisonApp_eq_cancelBaseChange R J O 𝓕 θ M N σ hadd hsmul X)]
   exact Equiv.bijective_comp
-    (TensorProduct.AlgebraTensorModule.cancelBaseChange R (O.val.obj X) (O.val.obj X)
+    (TensorProduct.AlgebraTensorModule.cancelBaseChange R (O.obj.obj X) (O.obj.obj X)
       (𝓕.val.obj X) M).toEquiv _
 
 end Comparison
@@ -323,7 +326,7 @@ section Gluing
 variable (R : Type w) [CommRing R] (J : GrothendieckTopology C)
   [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})] (O : Sheaf J CommRingCat.{w})
   [J.WEqualsLocallyBijective AddCommGrpCat.{w}] [HasWeakSheafify J AddCommGrpCat.{w}]
-  (𝓕 : SheafOfModules.{w} (ringSheaf J O)) (θ : constantRingPresheaf (C := C) R ⟶ O.val)
+  (𝓕 : SheafOfModules.{w} (ringSheaf J O)) (θ : constantRingPresheaf (C := C) R ⟶ O.obj)
   (M : ModuleCat.{w} R) (G : SheafOfModules.{w} (ringSheaf J O))
   (σ : M → (𝓕.val ⟶ (PresheafOfModules.restrictScalars (𝟙 (ringSheaf J O).obj)).obj
     ((SheafOfModules.forget (ringSheaf J O)).obj G)))
@@ -365,7 +368,7 @@ variable (R : Type w) [CommRing R] (J : GrothendieckTopology C)
   [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})] (O : Sheaf J CommRingCat.{w})
   [J.WEqualsLocallyBijective AddCommGrpCat.{w}] [HasWeakSheafify J AddCommGrpCat.{w}]
   (𝓕 : SheafOfModules.{w} (ringSheaf J O)) {U₀ : C} (hU₀ : IsTerminal U₀)
-  (α : R →+* O.val.obj (op U₀))
+  (α : R →+* O.obj.obj (op U₀))
   (M : ModuleCat.{w} R) (G : SheafOfModules.{w} (ringSheaf J O))
   (σ : M → (𝓕.val ⟶ (PresheafOfModules.restrictScalars (𝟙 (ringSheaf J O).obj)).obj
     ((SheafOfModules.forget (ringSheaf J O)).obj G)))
@@ -373,7 +376,7 @@ variable (R : Type w) [CommRing R] (J : GrothendieckTopology C)
     ((σ (m₁ + m₂)).app X).hom x = ((σ m₁).app X).hom x + ((σ m₂).app X).hom x)
   (hsmul : ∀ (r : R) (m : M) (X : Cᵒᵖ) (x : 𝓕.val.obj X),
     ((σ (r • m)).app X).hom x
-      = (((coefficientMap R hU₀ (O := O.val) α).app X).hom r) • ((σ m).app X).hom x)
+      = (((coefficientMap R hU₀ (O := O.obj) α).app X).hom r) • ((σ m).app X).hom x)
 
 include hadd hsmul
 
@@ -383,10 +386,10 @@ noncomputable def tensorByBaseModuleIsoOfComparison
     (P : C → Prop)
     (hcov : ∀ X : C, Sieve.generate (fun {W : C} (_ : W ⟶ X) => P W) ∈ J X)
     (hbij : ∀ W : C, P W → Function.Bijective
-      (comparisonApp R J O 𝓕 (coefficientMap R hU₀ (O := O.val) α) M _ σ hadd hsmul (op W)).hom) :
+      (comparisonApp R J O 𝓕 (coefficientMap R hU₀ (O := O.obj) α) M _ σ hadd hsmul (op W)).hom) :
     (tensorByBaseModule R hU₀ J O 𝓕 α).obj M ≅ G :=
   tensorByBaseModuleIsoOfBijectiveApp R hU₀ J O 𝓕 α M G
-    (comparison R J O 𝓕 (coefficientMap R hU₀ (O := O.val) α) M _ σ hadd hsmul) P hcov hbij
+    (comparison R J O 𝓕 (coefficientMap R hU₀ (O := O.obj) α) M _ σ hadd hsmul) P hcov hbij
 
 end GluingTerminal
 
