@@ -1,6 +1,6 @@
 module
 
-public import Mathlib.Data.ENat.SuccOrder
+public import Mathlib.Order.SuccPred.ENat
 public import Mathlib.Data.List.TFAE
 public import Mathlib.LinearAlgebra.TensorProduct.Quotient
 public import Mathlib.LinearAlgebra.TensorProduct.Tower
@@ -193,7 +193,7 @@ public theorem rigPoint_lifts_iff_maximalIdeal_mem_specialFibre_image
     let S : Set (Ideal B) := {s | q₀ ≤ s ∧ s.IsPrime ∧
       ¬ topologicalNilradical B ≤ s}
     have hS : S.Nonempty := ⟨q₀, le_rfl, hq₀prime, hbnotq₀⟩
-    have hwf : WellFounded ((· > ·) : Ideal B → Ideal B → Prop) := IsWellFounded.wf
+    have hwf : WellFounded ((· > ·) : Ideal B → Ideal B → Prop) := wellFounded_gt
     obtain ⟨q, hqS, hqmax⟩ := hwf.has_min S hS
     rcases hqS with ⟨hq₀q, hqprime, hbnotq⟩
     have hmaxAvoid : Ideal.IsMaximalAmongPrimesAvoiding
@@ -490,9 +490,9 @@ private theorem quotient_isAdicComplete (I p : Ideal A) [IsNoetherianRing A]
   isAdicComplete_of_iInf_smul_eq_bot I
     (Ideal.iInf_pow_smul_eq_bot_of_le_jacobson I (IsAdicComplete.le_jacobson_bot I))
 
-private theorem qoutMapEquivTensorQout_mk_one
+private theorem quotMapEquivTensorQuot_mk_one
     {R S : Type u} [CommRing R] [CommRing S] [Algebra R S] (I : Ideal R) :
-    Ideal.qoutMapEquivTensorQout (S := S) (I := I)
+    Ideal.quotMapEquivTensorQuot (S := S) (I := I)
       (Ideal.Quotient.mk (I.map (algebraMap R S)) (1 : S)) =
         (1 : S) ⊗ₜ[R] Ideal.Quotient.mk I (1 : R) := by
   show (TensorProduct.tensorQuotEquivQuotSMul S I).symm
@@ -511,20 +511,20 @@ private theorem qoutMapEquivTensorQout_mk_one
   rw [hq]
   simp
 
-private theorem qoutMapEquivTensorQout_one
+private theorem quotMapEquivTensorQuot_one
     {R S : Type u} [CommRing R] [CommRing S] [Algebra R S] (I : Ideal R) :
-    Ideal.qoutMapEquivTensorQout (S := S) (I := I) (1 : S ⧸ I.map (algebraMap R S)) =
+    Ideal.quotMapEquivTensorQuot (S := S) (I := I) (1 : S ⧸ I.map (algebraMap R S)) =
       (1 : S) ⊗ₜ[R] Ideal.Quotient.mk I (1 : R) := by
-  simpa using qoutMapEquivTensorQout_mk_one (R := R) (S := S) I
+  simpa using quotMapEquivTensorQuot_mk_one (R := R) (S := S) I
 
-private theorem qoutMapEquivTensorQout_symm_unit
+private theorem quotMapEquivTensorQuot_symm_unit
     {R S : Type u} [CommRing R] [CommRing S] [Algebra R S] (I : Ideal R) :
-    (Ideal.qoutMapEquivTensorQout (S := S) (I := I)).symm
+    (Ideal.quotMapEquivTensorQuot (S := S) (I := I)).symm
       ((1 : S) ⊗ₜ[R] (1 : R ⧸ I)) = (1 : S ⧸ I.map (algebraMap R S)) := by
-  show (Ideal.qoutMapEquivTensorQout (S := S) (I := I)).symm
+  show (Ideal.quotMapEquivTensorQuot (S := S) (I := I)).symm
     ((1 : S) ⊗ₜ[R] Ideal.Quotient.mk I (1 : R)) = _
-  rw [← qoutMapEquivTensorQout_one]
-  exact (Ideal.qoutMapEquivTensorQout (S := S) (I := I)).symm_apply_apply _
+  rw [← quotMapEquivTensorQuot_one]
+  exact (Ideal.quotMapEquivTensorQuot (S := S) (I := I)).symm_apply_apply _
 
 private noncomputable def completedQuotientModuleEquiv
     (I p : Ideal A) (f : A) [IsNoetherianRing A] [IsAdicComplete I A]
@@ -555,13 +555,13 @@ private noncomputable def completedQuotientModuleEquiv
     (IsAdicComplete.map_algebraMap_iff (R := Af) (S := C) (M := C) J).mp hC'
   letI : IsAdicComplete J C := hC
   let qE : (B ⧸ extendedIdeal I p f) ≃ₗ[B] B ⊗[A] (A ⧸ p) :=
-    p.qoutMapEquivTensorQout B
+    p.quotMapEquivTensorQuot B
   let eBase : B ⊗[A] (A ⧸ p) ≃ₗ[B]
       B ⊗[Af] (Af ⊗[A] (A ⧸ p)) :=
     (TensorProduct.AlgebraTensorModule.cancelBaseChange A Af B B (A ⧸ p)).symm
   let eLoc : B ⊗[Af] (Af ⊗[A] (A ⧸ p)) ≃ₗ[B] B ⊗[Af] C :=
     TensorProduct.AlgebraTensorModule.congr (LinearEquiv.refl B B)
-      (p.qoutMapEquivTensorQout Af).symm
+      (p.quotMapEquivTensorQuot Af).symm
   let eComp : B ⊗[Af] C ≃ₗ[B] AdicCompletion J C :=
     AdicCompletion.ofTensorProductEquivOfFiniteNoetherian J C
   let eComplete : C ≃ₗ[Af] AdicCompletion J C := AdicCompletion.ofLinearEquiv J C
@@ -599,7 +599,7 @@ private theorem completedQuotientModuleEquiv_apply
     rw [← e.apply_symm_apply (Ideal.Quotient.mk p (1 : A))]
     apply congrArg e
     simp [e, completedQuotientModuleEquiv,
-      qoutMapEquivTensorQout_one, qoutMapEquivTensorQout_symm_unit,
+      quotMapEquivTensorQuot_one, quotMapEquivTensorQuot_symm_unit,
       TensorProduct.AlgebraTensorModule.cancelBaseChange_tmul]
   have hsmul : Ideal.Quotient.mk (extendedIdeal I p f) (algebraMap A B a) =
       a • Ideal.Quotient.mk (extendedIdeal I p f) (1 : B) := by
@@ -746,7 +746,7 @@ public theorem comap_extendedIdeal_eq (I p : Ideal A) (f : A) [IsNoetherianRing 
 -- This existing equivalence is the source's equality
 -- `(A / p) ⊗ₐ CompletedAway I f = CompletedAway I f / p CompletedAway I f`.
 add_to_stacks 0GGF "tensor-product description of the quotient"
-  Ideal.qoutMapEquivTensorQout
+  Ideal.quotMapEquivTensorQuot
 
 -- This is the equality between direct extension to the completion and extension first to the
 -- principal localization and then to its completion.

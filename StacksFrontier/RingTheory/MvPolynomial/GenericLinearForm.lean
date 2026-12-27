@@ -2,7 +2,7 @@ module
 
 public import Mathlib.Algebra.MvPolynomial.Basic
 public import Mathlib.Data.Finsupp.Lex
-public import Mathlib.Data.Nat.SuccPred
+public import Mathlib.Order.SuccPred.Nat
 public import Mathlib.RingTheory.MvPolynomial.MonomialOrder
 public import Mathlib.Tactic.Ring
 
@@ -62,7 +62,7 @@ theorem phi_injective_iff (a : Fin n → R) :
 noncomputable def linearForm (a : Fin n → R) : MvPolynomial (Fin n) R :=
   ∑ i, C (a i) * X i
 
-/-- The coefficient of `m` in `linearForm a * g` is `∑ i, a i * coeff m (X i * g)`. -/
+/-- The coefficient of `m` in `linearForm a * g` is `∑ i, a i * (X i * g).coeff m`. -/
 theorem coeff_linearForm_mul (a : Fin n → R) (g : MvPolynomial (Fin n) R) (m : Fin n →₀ ℕ) :
     (linearForm a * g).coeff m = ∑ i, a i * (X i * g).coeff m := by
   rw [linearForm, Finset.sum_mul, coeff_sum]
@@ -82,7 +82,7 @@ the lex-leading coefficient of `g`. -/
 theorem mul_leadingCoeff_eq_zero (a : Fin n → R) (g : MvPolynomial (Fin n) R)
     (hfg : linearForm a * g = 0) (k : Fin n) (hsmall : ∀ i, i < k → C (a i) * g = 0) :
     a k * MonomialOrder.lex.leadingCoeff g = 0 := by
-  show a k * g.coeff (MonomialOrder.lex.degree g) = 0
+  change a k * g.coeff (MonomialOrder.lex.degree g) = 0
   have hzero : (linearForm a * g).coeff (MonomialOrder.lex.degree g + Finsupp.single k 1) = 0 := by
     simp [hfg]
   rw [coeff_linearForm_mul, Finset.sum_eq_single k] at hzero
@@ -90,7 +90,7 @@ theorem mul_leadingCoeff_eq_zero (a : Fin n → R) (g : MvPolynomial (Fin n) R)
   · intro i _ hik
     rcases hik.lt_or_gt with hlt | hgt
     · rw [← coeff_C_mul, show C (a i) * (X i * g) = X i * (C (a i) * g) by ring,
-        hsmall i hlt, mul_zero, coeff_zero, Finsupp.zero_apply]
+        hsmall i hlt, mul_zero, AddMonoidAlgebra.coeff_zero, Finsupp.zero_apply]
     · rw [coeff_X_mul', MonomialOrder.coeff_eq_zero_of_lt
         (MonomialOrder.lex_lt_iff.mpr (toLex_lt_add_single_sub_single hgt))]
       simp
@@ -122,7 +122,7 @@ theorem mccoy_core (a : Fin n → R) (g : MvPolynomial (Fin n) R) (hfg : linearF
     by_cases hall : ∀ i, C (a i) * g = 0
     · obtain ⟨μ, hμ⟩ := MvPolynomial.support_nonempty.mpr hg
       refine ⟨g.coeff μ, mem_support_iff.mp hμ, fun i => ?_⟩
-      rw [mul_comm, ← coeff_C_mul, hall i, coeff_zero, Finsupp.zero_apply]
+      rw [mul_comm, ← coeff_C_mul, hall i, AddMonoidAlgebra.coeff_zero, Finsupp.zero_apply]
     · push Not at hall
       obtain ⟨i0, hi0⟩ := hall
       obtain ⟨k, hkne, hmin⟩ :=
