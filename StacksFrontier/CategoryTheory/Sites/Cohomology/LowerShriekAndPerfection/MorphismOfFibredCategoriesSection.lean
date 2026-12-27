@@ -359,7 +359,7 @@ theorem isContinuous_overPost_u :
   let : q.IsFibered := Functor.IsFibered.comp_functor (Over.forget (M.u.obj U)) M.p
   let : q'.IsFibered := Functor.IsFibered.comp_functor (Over.forget U) M.p'
   have hc : v ⋙ q = q' := by
-    show (Over.post M.u ⋙ Over.forget (M.u.obj U)) ⋙ M.p = _
+    change (Over.post M.u ⋙ Over.forget (M.u.obj U)) ⋙ M.p = _
     rw [Over.post_forget_eq_forget_comp, Functor.assoc, M.isFibredOneMorphism.comp_eq]
   have hu : q'.IsFibredOneMorphism q v :=
     { comp_eq := hc
@@ -444,9 +444,8 @@ private def cartesianSectionFunctorComp
     refine ⟨Over.isoMk d hd, ?_⟩
     apply Over.OverMorphism.ext
     change S.p.map d.hom = e.hom
-    have h : S.p.IsHomLift e.hom d.hom := by
-      dsimp [d]
-      infer_instance
+    have h : S.p.IsHomLift e.hom d.hom :=
+      Functor.IsStronglyCartesian.domainUniqueUpToIso_inv_isHomLift S.p hb _ _
     simpa using (IsHomLift.fac' S.p e.hom d.hom)
   let α (X : Over (S.p.obj (S.u.obj U'))) : (v ⋙ q).obj X ≅ t.obj X := (αdata X).1
   refine NatIso.ofComponents α (fun {X Y} f => ?_)
