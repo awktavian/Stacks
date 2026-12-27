@@ -138,7 +138,7 @@ public theorem not_exists_tor_vanishing_of_lifted_relation
     (hkerφ₀ : RingHom.ker φ₀.toRingHom = Ideal.span (Set.range F))
     (hrel : ∑ j, r j * F j = 0)
     (hcoeff : ∀ (j : Fin m) (e : Fin n →₀ ℕ),
-      MvPolynomial.coeff e (r j) ∈ squareZeroAnnihilator q f)
+      (r j).coeff e ∈ squareZeroAnnihilator q f)
     (F' r' : Fin m → MvPolynomial (Fin n) R')
     (g : MvPolynomial (Fin n) R')
     (hF : ∀ j, MvPolynomial.map q (F' j) = F j)
@@ -253,7 +253,7 @@ private theorem tor_vanishes_of_projectiveDimensionLE
         (((Tor_iso_Tor' R (p + 1)).app M).app N)
   | succ n ih =>
       have hP : Projective (Tor_iso_Tor'.syzygySC R M).X₂ := by
-        show Projective (Projective.over M)
+        change Projective (Projective.over M)
         infer_instance
       have hK : HasProjectiveDimensionLE (Tor_iso_Tor'.syzygy R M) n :=
         ((Tor_iso_Tor'.syzygySC_shortExact R M).hasProjectiveDimensionLT_X₃_iff
