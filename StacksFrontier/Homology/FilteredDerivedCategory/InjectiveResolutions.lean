@@ -360,7 +360,7 @@ theorem exists_spectralSequence_rightDerivedFunctorPlus
       exact (HomotopyCategory.quotient_map_mem_quasiIso_iff _).2 hq
     have := Localization.inverts DerivedCategory.Plus.Qh (HomotopyCategory.Plus.quasiIso A) _ hf
     have hu : IsIso
-        (T.rightDerivedFunctorPlusUnit.app ((HomotopyCategory.Plus.quotient A).obj XI)) :=
+        (T.rightDerivedFunctorPlusUnith.app ((HomotopyCategory.Plus.quotient A).obj XI)) :=
       isIso_rightDerivedFunctorPlusUnit_app_forget_of_injective_gradedPiece T I b hI
     exact ⟨(homologyQhQuotientIso ⟨M.X, ⟨b, inferInstance⟩⟩ n).symm ≪≫
       (DerivedCategory.Plus.homologyFunctor B n).mapIso
@@ -453,7 +453,7 @@ lemma FilteredHomotopic.mapFilteredInjectiveMap (T : A ⥤ B) [T.Additive]
     FilteredHomotopic (mapFilteredInjectiveMap T γ hI hJ) (mapFilteredInjectiveMap T γ' hI hJ) := by
   obtain ⟨h, hh⟩ := h
   exact ⟨T.mapHomotopy h, fun i j p => ⟨T.map (hh i j p).choose, by
-    show T.map _ ≫ T.map _ = T.map _ ≫ T.map _
+    change T.map _ ≫ T.map _ = T.map _ ≫ T.map _
     rw [← T.map_comp, ← T.map_comp, (hh i j p).choose_spec]⟩⟩
 
 /-- [Stacks, Tag 05TY] in the form used for functoriality: maps from a filtered
