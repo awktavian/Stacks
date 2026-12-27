@@ -175,10 +175,10 @@ theorem shortExact_inverseLimitSequence_of_surjective {R : Type u} [Ring R]
   refine ⟨(ModuleCat.piIsoPi X).inv x, ?_⟩
   apply (ModuleCat.piIsoPi X).toLinearEquiv.injective
   funext n
-  show ((Pi.lift (fun n : ℕ => Pi.π X n - Pi.π X (n + 1) ≫ M.map (homOfLE (Nat.le_succ n)).op) ≫
+  change ((Pi.lift (fun n : ℕ => Pi.π X n - Pi.π X (n + 1) ≫ M.map (homOfLE (Nat.le_succ n)).op) ≫
     Pi.π X n) ((ModuleCat.piIsoPi X).inv x)) = _
-  rw [Pi.lift_π]
-  show (Pi.π X n) ((ModuleCat.piIsoPi X).inv x) -
+  rw [Pi.lift_comp_π]
+  change (Pi.π X n) ((ModuleCat.piIsoPi X).inv x) -
     (M.map (homOfLE (Nat.le_succ n)).op) ((Pi.π X (n + 1)) ((ModuleCat.piIsoPi X).inv x)) =
       (ModuleCat.piIsoPi X).hom y n
   rw [ModuleCat.piIsoPi_inv_kernel_ι_apply, ModuleCat.piIsoPi_inv_kernel_ι_apply]
