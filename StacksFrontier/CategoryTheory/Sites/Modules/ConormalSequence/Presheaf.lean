@@ -193,7 +193,7 @@ variable {R : Cᵒᵖ ⥤ CommRingCat.{w}} (a : R ⟶ A)
 
 /-- The objectwise presheaf of relative Kähler differentials. -/
 noncomputable abbrev differentialsPresheaf :=
-  PresheafOfModules.DifferentialsConstruction.relativeDifferentials' a
+  PresheafOfModulesOfCommRing.DifferentialsConstruction.relativeDifferentials' a
 
 /-- The objectwise tensor product `(A/I) ⊗[A] Ω[A/R]`. -/
 noncomputable def tensorObj (X : Cᵒᵖ) : ModuleCat.{w} ((quotientPresheaf φ).obj X) :=
@@ -220,8 +220,7 @@ noncomputable def tensorMapₛₗ {X Y : Cᵒᵖ} (f : X ⟶ Y) :
 lemma tensorMapₛₗ_smul {X Y : Cᵒᵖ} (f : X ⟶ Y) (r : A.obj X ⧸ kernelIdeal φ X)
     (x : (A.obj X ⧸ kernelIdeal φ X) ⊗[A.obj X] ((differentialsPresheaf a).obj X)) :
     tensorMapₛₗ φ a f (r • x) = ((quotientPresheaf φ).map f r) • tensorMapₛₗ φ a f x := by
-  induction x using TensorProduct.induction_on with
-  | zero => simp
+  induction x using TensorProduct.inductionOn with
   | tmul b ω =>
     change tensorMapₛₗ φ a f ((r * b) ⊗ₜ ω) =
       ((quotientPresheaf φ).map f r) • tensorMapₛₗ φ a f (b ⊗ₜ ω)
@@ -244,8 +243,7 @@ noncomputable def tensorMap {X Y : Cᵒᵖ} (f : X ⟶ Y) :
 lemma tensorMapₛₗ_id (X : Cᵒᵖ)
     (x : (A.obj X ⧸ kernelIdeal φ X) ⊗[A.obj X] ((differentialsPresheaf a).obj X)) :
     tensorMapₛₗ φ a (𝟙 X) x = x := by
-  induction x using TensorProduct.induction_on with
-  | zero => exact map_zero _
+  induction x using TensorProduct.inductionOn with
   | tmul b ω =>
     refine (TensorProduct.map_tmul _ _ b ω).trans ?_
     exact congrArg₂ (fun b (ω : (differentialsPresheaf a).obj X) ↦ b ⊗ₜ[A.obj X] ω)
@@ -257,8 +255,7 @@ lemma tensorMapₛₗ_id (X : Cᵒᵖ)
 lemma tensorMapₛₗ_comp {X Y Z : Cᵒᵖ} (f : X ⟶ Y) (g : Y ⟶ Z)
     (x : (A.obj X ⧸ kernelIdeal φ X) ⊗[A.obj X] ((differentialsPresheaf a).obj X)) :
     tensorMapₛₗ φ a (f ≫ g) x = tensorMapₛₗ φ a g (tensorMapₛₗ φ a f x) := by
-  induction x using TensorProduct.induction_on with
-  | zero => exact (map_zero _).trans (map_zero _).symm
+  induction x using TensorProduct.inductionOn with
   | tmul b ω =>
     refine (TensorProduct.map_tmul _ _ b ω).trans ?_
     refine Eq.trans ?_ (congrArg (tensorMapₛₗ φ a g) (TensorProduct.map_tmul _ _ b ω)).symm
@@ -314,8 +311,7 @@ lemma tensor_hom_ext (X : Cᵒᵖ) {M : ModuleCat.{z} ((quotientPresheaf φ).obj
         exact (congrArg f (TensorProduct.smul_tmul r b ω).symm).trans
           ((ih (r • b)).trans (congrArg g (TensorProduct.smul_tmul r b ω)))
   refine LinearMap.ext fun x ↦ ?_
-  induction x using TensorProduct.induction_on with
-  | zero => exact (map_zero f).trans (map_zero g).symm
+  induction x using TensorProduct.inductionOn with
   | tmul b ω => exact hω ω b
   | add x y hx hy =>
       exact (map_add f x y).trans ((congrArg₂ (· + ·) hx hy).trans (map_add g x y).symm)
@@ -323,7 +319,7 @@ lemma tensor_hom_ext (X : Cᵒᵖ) {M : ModuleCat.{z} ((quotientPresheaf φ).obj
 /-- Relative differentials of the image presheaf. Its associated sheaf is
 `Ω[B/R]`, since the image presheaf has associated sheaf `B` (Stacks 08TP). -/
 noncomputable def quotientDifferentialsPresheaf :=
-  PresheafOfModules.DifferentialsConstruction.relativeDifferentials' (a ≫ toQuotient φ)
+  PresheafOfModulesOfCommRing.DifferentialsConstruction.relativeDifferentials' (a ≫ toQuotient φ)
 
 /-- The canonical map from the conormal module to the tensor product on sections. -/
 noncomputable def conormalToTensorApp (X : Cᵒᵖ) :
@@ -369,7 +365,8 @@ noncomputable def conormalToTensor : conormalPresheaf φ ⟶ tensorPresheaf φ a
     rw [map_one ((quotientPresheaf φ).map f).hom]
     exact congrArg (fun ω : (differentialsPresheaf a).obj Y ↦
       (1 : A.obj Y ⧸ kernelIdeal φ Y) ⊗ₜ[A.obj Y] ω)
-      (PresheafOfModules.DifferentialsConstruction.relativeDifferentials'_map_d a f x).symm
+      (PresheafOfModulesOfCommRing.DifferentialsConstruction.relativeDifferentials'_map_d
+        a f x).symm
 
 /-- The canonical base-change map on objectwise differentials. -/
 noncomputable def tensorToDifferentialsApp (X : Cᵒᵖ) :
@@ -408,14 +405,14 @@ noncomputable def tensorToDifferentials :
           (tmulOver φ a X b (CommRingCat.KaehlerDifferential.d x)))
     have hd : (differentialsPresheaf a).map f (CommRingCat.KaehlerDifferential.d x) =
         CommRingCat.KaehlerDifferential.d (f := a.app Y) (A.map f x) :=
-      PresheafOfModules.DifferentialsConstruction.relativeDifferentials'_map_d a f x
+      PresheafOfModulesOfCommRing.DifferentialsConstruction.relativeDifferentials'_map_d a f x
     rw [hd, tensorToDifferentialsApp_tmul_d, tensorToDifferentialsApp_tmul_d]
     have h2 : (quotientDifferentialsPresheaf φ a).map f
         (CommRingCat.KaehlerDifferential.d (f := (a ≫ toQuotient φ).app X)
           (Ideal.Quotient.mk (kernelIdeal φ X) x)) =
         CommRingCat.KaehlerDifferential.d (f := (a ≫ toQuotient φ).app Y)
           (Ideal.Quotient.mk (kernelIdeal φ Y) (A.map f x)) :=
-      PresheafOfModules.DifferentialsConstruction.relativeDifferentials'_map_d
+      PresheafOfModulesOfCommRing.DifferentialsConstruction.relativeDifferentials'_map_d
         (a ≫ toQuotient φ) f (Ideal.Quotient.mk _ x)
     exact (congrArg (fun ω : (quotientDifferentialsPresheaf φ a).obj Y ↦
         (quotientPresheaf φ).map f b • ω) h2.symm).trans
@@ -581,7 +578,7 @@ private lemma differentialsPresheaf_map_d {R A : Cᵒᵖ ⥤ CommRingCat.{w}} (a
     {X Y : Cᵒᵖ} (f : X ⟶ Y) (x : A.obj X) :
     (differentialsPresheaf a).map f (CommRingCat.KaehlerDifferential.d x) =
       CommRingCat.KaehlerDifferential.d (f := a.app Y) (A.map f x) :=
-  PresheafOfModules.DifferentialsConstruction.relativeDifferentials'_map_d a f x
+  PresheafOfModulesOfCommRing.DifferentialsConstruction.relativeDifferentials'_map_d a f x
 
 /-- The map on relative differentials commutes with the restriction maps. -/
 lemma differentialsMapOfSquare_naturality {X Y : Cᵒᵖ} (f : X ⟶ Y)
@@ -639,8 +636,7 @@ lemma tensorMapOfSquareₛₗ_smul (X : Cᵒᵖ) (r : A₁.obj X ⧸ kernelIdeal
     tensorMapOfSquareₛₗ φ₁ φ₂ ψ β hsq a₁ a₂ ρ ha X (r • x) =
       quotientMapOfSquare φ₁ φ₂ ψ β hsq X r •
         tensorMapOfSquareₛₗ φ₁ φ₂ ψ β hsq a₁ a₂ ρ ha X x := by
-  induction x using TensorProduct.induction_on with
-  | zero => simp
+  induction x using TensorProduct.inductionOn with
   | tmul b ω =>
     change tensorMapOfSquareₛₗ φ₁ φ₂ ψ β hsq a₁ a₂ ρ ha X ((r * b) ⊗ₜ ω) =
       quotientMapOfSquare φ₁ φ₂ ψ β hsq X r •
@@ -655,8 +651,7 @@ lemma tensorMapOfSquareₛₗ_naturality {X Y : Cᵒᵖ} (f : X ⟶ Y)
     (x : (A₁.obj X ⧸ kernelIdeal φ₁ X) ⊗[A₁.obj X] ((differentialsPresheaf a₁).obj X)) :
     tensorMapOfSquareₛₗ φ₁ φ₂ ψ β hsq a₁ a₂ ρ ha Y (tensorMapₛₗ φ₁ a₁ f x) =
       tensorMapₛₗ φ₂ a₂ f (tensorMapOfSquareₛₗ φ₁ φ₂ ψ β hsq a₁ a₂ ρ ha X x) := by
-  induction x using TensorProduct.induction_on with
-  | zero => rw [map_zero, map_zero, map_zero, map_zero]
+  induction x using TensorProduct.inductionOn with
   | tmul b ω =>
     refine (congrArg (tensorMapOfSquareₛₗ φ₁ φ₂ ψ β hsq a₁ a₂ ρ ha Y)
       (TensorProduct.map_tmul _ _ b ω)).trans ?_
