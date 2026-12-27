@@ -98,7 +98,7 @@ theorem comp_π_eq_comp_π_succ
           K.map (homOfLE (Nat.le_succ n)).op) = 0 :=
     comp_distTriang_mor_zero₁₂ _ hδ
   have h := congrArg (fun φ ↦ φ ≫ Pi.π (fun n : ℕ ↦ K.obj ⟨n⟩) n) hzero
-  simp only [Category.assoc, Pi.lift_π, Preadditive.comp_sub, zero_comp, sub_eq_zero] at h
+  simp only [Category.assoc, Pi.lift_comp_π, Preadditive.comp_sub, zero_comp, sub_eq_zero] at h
   exact h
 
 variable
@@ -185,7 +185,7 @@ theorem cohomologyDerivedLimitDiagram (X : RingedSite.{u, v, w})
   have hc : ∀ n : ℕ, c ≫ limit.π (K ⋙ H) ⟨n⟩ =
       S.map (limit.π (K ⋙ P) ⟨n⟩) ≫ e.hom.app (K.obj ⟨n⟩) := by
     intro n
-    show (limit.lift ((K ⋙ P) ⋙ S) (S.mapCone (limit.cone (K ⋙ P))) ≫
+    change (limit.lift ((K ⋙ P) ⋙ S) (S.mapCone (limit.cone (K ⋙ P))) ≫
       (HasLimit.isoOfNatIso eK).hom) ≫ limit.π (K ⋙ H) ⟨n⟩ = _
     rw [Category.assoc, HasLimit.isoOfNatIso_hom_π, ← Category.assoc, limit.lift_π]
     rfl
