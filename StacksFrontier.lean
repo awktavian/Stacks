@@ -49982,6 +49982,10 @@ public import StacksFrontier.CategoryTheory.Sites.Cohomology.Monoidal.CanonicalR
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.Monoidal.ComparisonWithTheDerivedTensorProduct
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.Monoidal.ComparisonWithTheDerivedTensorProductGeneral
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.Monoidal.ComplexesOfModules
+public import StacksFrontier.CategoryTheory.Sites.Cohomology.Monoidal.ComplexesOfModules.Basic
+public import StacksFrontier.CategoryTheory.Sites.Cohomology.Monoidal.ComplexesOfModules.MonoidalInstance
+public import StacksFrontier.CategoryTheory.Sites.Cohomology.Monoidal.ComplexesOfModules.SymmetricInstance
+public import StacksFrontier.CategoryTheory.Sites.Cohomology.Monoidal.ComplexesOfModules.TensorEqTotal
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.Monoidal.DerivedCategory
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.Monoidal.DerivedCategoryGeneral
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.Monoidal.DerivedCategoryModelComparison
@@ -59353,6 +59357,14 @@ public import StacksFrontier.RingTheory.MilnorPatching.OneGeneratorFrobenius
 public import StacksFrontier.RingTheory.MilnorPatching.ProjectiveModules
 public import StacksFrontier.RingTheory.MilnorPatching.Quotients
 public import StacksFrontier.RingTheory.MilnorPatching.Relative
+public import StacksFrontier.RingTheory.MilnorPatching.Relative.Basic
+public import StacksFrontier.RingTheory.MilnorPatching.Relative.Coherence
+public import StacksFrontier.RingTheory.MilnorPatching.Relative.ExtendedKernel
+public import StacksFrontier.RingTheory.MilnorPatching.Relative.GluingFacts
+public import StacksFrontier.RingTheory.MilnorPatching.Relative.Pairs
+public import StacksFrontier.RingTheory.MilnorPatching.Relative.Quotient
+public import StacksFrontier.RingTheory.MilnorPatching.Relative.RestrictionIsos
+public import StacksFrontier.RingTheory.MilnorPatching.Relative.Situation
 public import StacksFrontier.RingTheory.MilnorPatching.RelativeProperties
 public import StacksFrontier.RingTheory.MilnorPatching.RelativeSquareFinitePresentation
 public import StacksFrontier.RingTheory.MinimalPrimes.DimensionOne
