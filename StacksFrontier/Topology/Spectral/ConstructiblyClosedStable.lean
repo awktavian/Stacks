@@ -33,6 +33,7 @@ public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
 import StacksCore.Tactic.EgaSgaAttribute
+import StacksFrontier.Topology.Spectral.ConstructibleTopology
 
 /-!
 # Constructibly closed sets stable under specialization
@@ -110,10 +111,7 @@ private lemma exists_specializes_of_mem_closure
       hφ_eq S hS ▸ ⟨mem_iInter₂.mp hzV S hS, hzE⟩⟩
   -- (c) Quasi-compactness of the constructible topology gives a point `y` in every member of `𝓕`.
   have hcs : @CompactSpace X (constructibleTopology X) :=
-    @Function.Surjective.compactSpace (WithConstructibleTopology X) X _
-      (constructibleTopology X) _
-      (WithTopology.continuous_ofTopology (constructibleTopology X)) _
-      (WithTopology.ofTopology_surjective (constructibleTopology X))
+    compactSpace_constructibleTopology X
   obtain ⟨y, hy⟩ := @CompactSpace.nonempty_sInter X (constructibleTopology X) hcs 𝓕
     h_closed_ctop h_finite_inter
   -- `univ ∩ E ∈ 𝓕` because `univ` is a compact open neighbourhood of `x`; likewise for any
