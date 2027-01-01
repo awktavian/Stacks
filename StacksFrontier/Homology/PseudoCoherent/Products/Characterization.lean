@@ -201,7 +201,7 @@ private lemma termwiseProductIso_hom_π
     (termwiseProductIso S A E).hom ≫ Pi.π (fun _ : A => E) a =
       ((productProjection S A a).mapHomologicalComplex (ComplexShape.up ℤ)).app E ≫
         (Functor.mapHomologicalComplexIdIso (ModuleCat S) (ComplexShape.up ℤ)).hom.app E :=
-  Pi.lift_π _ _
+  Pi.lift_comp_π _ _
 
 private noncomputable def tensorSingleUnitIso
     (S : Type v) [CommRing S] (E : CochainComplex (ModuleCat.{v} S) ℤ) :

@@ -119,7 +119,7 @@ private lemma powerDifference_shift {A : Type u} [CommRing A]
         piComparison (shiftFunctor _ n) (fun _ : ℕ ↦ X) := by
   apply Pi.hom_ext
   intro m
-  simp only [powerDifference, Category.assoc, Pi.lift_π, Preadditive.comp_sub,
+  simp only [powerDifference, Category.assoc, Pi.lift_comp_π, Preadditive.comp_sub,
     piComparison_comp_π, ← Functor.map_comp, Functor.map_sub,
     Linear.comp_smul, Category.comp_id, Functor.map_smul]
 

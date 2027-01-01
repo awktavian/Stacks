@@ -433,8 +433,10 @@ private lemma comparisonForward_backward_bTmul (i : ℕ) (z : R' ⊗[R] A₂)
 private lemma tensor_addMonoidHom_ext {S M N X : Type*} [CommRing S] [AddCommGroup M]
     [Module S M] [AddCommGroup N] [Module S N] [AddCommGroup X] {f g : M ⊗[S] N →+ X}
     (h : ∀ m n, f (m ⊗ₜ n) = g (m ⊗ₜ n)) : f = g :=
-  AddMonoidHom.ext fun x ↦ TensorProduct.induction_on x (by simp) h
-    (fun x y hx hy ↦ by simp [hx, hy])
+  AddMonoidHom.ext fun x ↦ by
+    induction x with
+    | tmul m n => exact h m n
+    | add x y hx hy => rw [map_add, map_add, hx, hy]
 
 /-- `comparisonBackward` is a left inverse of `comparisonForward`. -/
 private lemma comparisonBackward_forward (i : ℕ) (x : smallT R A A₂ R' i) :
@@ -526,13 +528,13 @@ theorem isIso_torModuleFlatBaseChange (hflat : (algebraMap A A₂).Flat) (i : �
             R R R' A R' A₂ i (AlgHom.id R R') (IsScalarTower.toAlgHom R A A₂)).hom
           (comparisonForward (R := R) (A := A) (A₂ := A₂) (R' := R') i x) := by
     intro x
-    refine TensorProduct.induction_on x ?_ ?_ ?_
+    induction x using TensorProduct.induction_on
     · exact (map_zero _).trans ((congrArg _ (map_zero
         (comparisonForward (R := R) (A := A) (A₂ := A₂) (R' := R') i))).trans
         (map_zero _)).symm
-    · intro a₂ t
+    · rename_i a₂ t
       exact theta_eq_extensionMap_sTmul (R := R) (A := A) (A₂ := A₂) (R' := R') i a₂ t
-    · intro x y hx hy
+    · rename_i x y hx hy
       refine (map_add _ x y).trans ((congrArg₂ (· + ·) hx hy).trans ?_)
       exact ((congrArg _ (map_add
         (comparisonForward (R := R) (A := A) (A₂ := A₂) (R' := R') i) x y)).trans

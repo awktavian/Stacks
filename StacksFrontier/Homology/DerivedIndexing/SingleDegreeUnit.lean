@@ -226,7 +226,7 @@ theorem singleDerivedUnit_eq (q : ℤ) (X : C) :
       (CategoryTheory.Functor.singleFunctorPlusIsoCompQh (A := D) q).hom.app (P.obj X) ≫
         DerivedCategory.Plus.Qh.map ((HomotopyCategory.Plus.quotient D).map
           ((mapSinglePlus P q).app X)) ≫
-        P.rightDerivedFunctorPlusUnit.app
+        P.rightDerivedFunctorPlusUnith.app
           ((HomotopyCategory.Plus.quotient C).obj ((singlePlusFunctor C q).obj X)) ≫
         P.rightDerivedFunctorPlus.map
           ((CategoryTheory.Functor.singleFunctorPlusIsoCompQh (A := C) q).inv.app X) := by
@@ -238,14 +238,14 @@ theorem singleDerivedUnit_eq (q : ℤ) (X : C) :
     DerivedCategory.Plus.Q.map ((mapSinglePlus P q).app X) ≫ z) hu) ?_
   refine Eq.trans (Category.assoc _ _ _).symm ?_
   refine Eq.trans (congrArg (fun z => z ≫
-    (P.rightDerivedFunctorPlusUnit.app
+    (P.rightDerivedFunctorPlusUnith.app
         ((HomotopyCategory.Plus.quotient C).obj ((singlePlusFunctor C q).obj X)) ≫
       P.rightDerivedFunctorPlus.map
         ((DerivedCategory.Plus.quotientCompQhIso C).hom.app
           ((singlePlusFunctor C q).obj X)))) hnat) ?_
   refine Eq.trans (congrArg (fun z => (z ≫ DerivedCategory.Plus.Qh.map
       ((HomotopyCategory.Plus.quotient D).map ((mapSinglePlus P q).app X))) ≫
-      (P.rightDerivedFunctorPlusUnit.app
+      (P.rightDerivedFunctorPlusUnith.app
           ((HomotopyCategory.Plus.quotient C).obj ((singlePlusFunctor C q).obj X)) ≫
         P.rightDerivedFunctorPlus.map
           ((DerivedCategory.Plus.quotientCompQhIso C).hom.app
@@ -255,7 +255,7 @@ theorem singleDerivedUnit_eq (q : ℤ) (X : C) :
       ((CategoryTheory.Functor.singleFunctorPlusIsoCompQh (A := D) q).hom.app (P.obj X) ≫
         DerivedCategory.Plus.Qh.map
           ((HomotopyCategory.Plus.quotient D).map ((mapSinglePlus P q).app X))) ≫
-      (P.rightDerivedFunctorPlusUnit.app
+      (P.rightDerivedFunctorPlusUnith.app
           ((HomotopyCategory.Plus.quotient C).obj ((singlePlusFunctor C q).obj X)) ≫
         P.rightDerivedFunctorPlus.map z))
     (quotientCompQhIso_hom_app_singlePlus q X)) ?_
@@ -288,7 +288,7 @@ theorem singleDerivedUnit_zero (X : C) :
   refine (singleDerivedUnit_eq P 0 X).trans ?_
   refine Eq.trans (Category.assoc _ _ _).symm ?_
   exact congrArg (fun z => z ≫
-      P.rightDerivedFunctorPlusUnit.app
+      P.rightDerivedFunctorPlusUnith.app
           ((HomotopyCategory.Plus.quotient C).obj ((singlePlusFunctor C 0).obj X)) ≫
         P.rightDerivedFunctorPlus.map
           ((CategoryTheory.Functor.singleFunctorPlusIsoCompQh (A := C) 0).inv.app X))
