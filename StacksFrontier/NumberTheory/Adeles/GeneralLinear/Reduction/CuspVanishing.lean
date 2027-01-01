@@ -159,7 +159,7 @@ public theorem isOpen_conjIntegralSubgroup (b : GL (Fin n) (AdeleRing K)) (r : �
     simp only [SetLike.mem_coe, mem_conjIntegralSubgroup, Set.mem_iInter, Set.mem_preimage]
   rw [this]
   exact isOpen_iInter_of_finite fun p => isOpen_iInter_of_finite fun q => hO.preimage
-    (((continuous_const.matrix_mul continuous_subtypeVal).matrix_mul
+    (((continuous_const.matrix_mul continuous_subtype_val).matrix_mul
       continuous_const).matrix_elem p q)
 
 /-- For `y ∈ conjIntegralSubgroup n b r`, `b (1 + y) = κ b` with `κ = 1 + b y b⁻¹ ∈ GL_n(O)`. -/

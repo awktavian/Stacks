@@ -386,16 +386,16 @@ subschemes flat and of relative dimension at most `r` over `S`, by
 @[stacks 0H58 "the homomorphism into z(X/S, r)"]
 def relativeCycleClassMap {r : ℕ} {X S : Scheme.{u}} (f : X ⟶ S)
     [LocallyOfFiniteType f] [IsLocallyNoetherian S] :
-    FreeAddCommGroup (HilbertCycleDatum f r) →+ relativeCycles f r :=
-  FreeAddCommGroup.lift fun Z => ⟨Z.cycleFamily f, isRelativeCycle_cycleFamily f Z⟩
+    FreeAbelianGroup (HilbertCycleDatum f r) →+ relativeCycles f r :=
+  FreeAbelianGroup.lift fun Z => ⟨Z.cycleFamily f, isRelativeCycle_cycleFamily f Z⟩
 
 /-- **Stacks Project, Equation 0H58.** On a generator the cycle-class homomorphism into
 `z(X/S, r)` is the family of cycles `[Z/X/S]_r` of the closed subscheme. -/
 @[stacks 0H58 "on generators"]
 theorem relativeCycleClassMap_of {r : ℕ} {X S : Scheme.{u}} (f : X ⟶ S)
     [LocallyOfFiniteType f] [IsLocallyNoetherian S] (Z : HilbertCycleDatum f r) :
-    (relativeCycleClassMap f (FreeAddCommGroup.of Z)).val = Z.cycleFamily f :=
-  congrArg Subtype.val (FreeAddCommGroup.lift_apply_of _ _)
+    (relativeCycleClassMap f (FreeAbelianGroup.of Z)).val = Z.cycleFamily f :=
+  congrArg Subtype.val (FreeAbelianGroup.lift_apply_of _ _)
 
 /-- **Stacks Project, Equation 0H58.** The cycle-class homomorphism into `z(X/S, r)` is the
 homomorphism of Tag 0H6V followed by the inclusion of the relative cycles into the families of
@@ -403,9 +403,9 @@ homomorphism of Tag 0H6V followed by the inclusion of the relative cycles into t
 @[stacks 0H58 "compatibility with the homomorphism of Tag 0H6V"]
 theorem relativeCycleClassMap_val {r : ℕ} {X S : Scheme.{u}} (f : X ⟶ S)
     [LocallyOfFiniteType f] [IsLocallyNoetherian S]
-    (α : FreeAddCommGroup (HilbertCycleDatum f r)) :
+    (α : FreeAbelianGroup (HilbertCycleDatum f r)) :
     (relativeCycleClassMap f α).val = cycleClassMap f r α := by
-  induction α using FreeAddCommGroup.induction_on with
+  induction α using FreeAbelianGroup.induction_on with
   | zero => simp only [map_zero, ZeroMemClass.coe_zero]
   | of Z => rw [relativeCycleClassMap_of, cycleClassMap_of]
   | neg Z h => rw [map_neg, map_neg, NegMemClass.coe_neg, h]

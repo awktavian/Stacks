@@ -230,7 +230,7 @@ theorem isCompact_inf_of_isAffineOpen (V W : X.Opens) (hW : IsAffineOpen W) :
   have : IsNoetherianRing Γ(X, W) := IsLocallyNoetherian.component_noetherian ⟨W, hW⟩
   have hN := noetherianSpace_of_isAffineOpen W hW
   have h := (@NoetherianSpace.isCompact _ _ hN ((Subtype.val : W → X) ⁻¹' (V : Set X))).image
-    continuous_subtypeVal
+    continuous_subtype_val
   have hset : ((V ⊓ W : X.Opens) : Set X) =
       Subtype.val '' ((Subtype.val : W → X) ⁻¹' (V : Set X)) := by
     ext z

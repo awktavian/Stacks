@@ -125,7 +125,7 @@ theorem exists_component_subset_support_of_mem
   obtain ⟨C, hC, hEC⟩ := exists_mem_irreducibleComponents_subset_of_isIrreducible E hEirr
   have hCdim := topologicalKrullDim_irreducibleComponent_eq_one fX hXeq hXdim C hC
   let A : Set C := {z | (z : X) ∈ E}
-  have hAclosed : IsClosed A := hEclosed.preimage continuous_subtypeVal
+  have hAclosed : IsClosed A := hEclosed.preimage continuous_subtype_val
   have hErange : E ⊆ Set.range (fun z : C => (z : X)) := fun z hz => ⟨⟨z, hEC hz⟩, rfl⟩
   let eA : A ≃ₜ E := Topology.IsEmbedding.subtypeVal.homeomorphOfSubsetRange hErange
   have hAdim : topologicalKrullDim A = 1 :=

@@ -87,7 +87,7 @@ abbrev gen (U : C') : PresheafOfModules.{max w u' v' r} R :=
 tensored with `1`. -/
 abbrev genMk (U : C') : (gen.{r, w, v', u'} R U).obj (op U) :=
   (1 : R.obj (op U)) ⊗ₜ[ℤ]
-    (FreeAddCommGroup.of (ULift.up (𝟙 U)) :
+    (FreeAbelianGroup.of (ULift.up (𝟙 U)) :
       (freeRepresentable.{u', v', max r w} U).obj (op U))
 
 /-- Restricting the canonical section of `gen R U` along `f : X.unop ⟶ U` gives the generator
@@ -95,13 +95,13 @@ indexed by `f`, tensored with `1`. -/
 lemma gen_map_genMk (U : C') (X : C'ᵒᵖ) (f : X.unop ⟶ U) :
     (gen.{r, w, v', u'} R U).map f.op (genMk.{r, w, v', u'} R U) =
       (1 : R.obj X) ⊗ₜ[ℤ]
-        (FreeAddCommGroup.of (ULift.up f) : (freeRepresentable.{u', v', max r w} U).obj X) := by
+        (FreeAbelianGroup.of (ULift.up f) : (freeRepresentable.{u', v', max r w} U).obj X) := by
   have hfree : (freeRepresentable.{u', v', max r w} U).map f.op
-      (FreeAddCommGroup.of (ULift.up (𝟙 U))) = FreeAddCommGroup.of (ULift.up f) := by
-    change FreeAddCommGroup.map
+      (FreeAbelianGroup.of (ULift.up (𝟙 U))) = FreeAbelianGroup.of (ULift.up f) := by
+    change FreeAbelianGroup.map
       (fun a : ULift.{max u' v' r w} (U ⟶ U) => ULift.up (f ≫ a.down))
-      (FreeAddCommGroup.of (ULift.up (𝟙 U))) = _
-    rw [FreeAddCommGroup.map_of_apply]
+      (FreeAbelianGroup.of (ULift.up (𝟙 U))) = _
+    rw [FreeAbelianGroup.map_of_apply]
     simp only [Category.comp_id]
   refine Eq.trans (tensorPresheafRestrict_tmul.{u', v', max w u' v', r} R
     (freeRepresentable.{u', v', max r w} U) f.op (1 : R.obj (op U)) _) ?_
@@ -113,7 +113,7 @@ of the image of the canonical section. -/
 lemma app_tmul_of (U : C') {M : PresheafOfModules.{max w u' v' r} R}
     (φ : gen.{r, w, v', u'} R U ⟶ M) (X : C'ᵒᵖ) (f : X.unop ⟶ U) :
     φ.app X ((1 : R.obj X) ⊗ₜ[ℤ]
-        (FreeAddCommGroup.of (ULift.up f) : (freeRepresentable.{u', v', max r w} U).obj X)) =
+        (FreeAbelianGroup.of (ULift.up f) : (freeRepresentable.{u', v', max r w} U).obj X)) =
       M.map f.op (φ.app (op U) (genMk.{r, w, v', u'} R U)) :=
   (congrArg (fun z => φ.app X z) (gen_map_genMk.{r, w, v', u'} R U X f).symm).trans
     (PresheafOfModules.naturality_apply φ f.op (genMk.{r, w, v', u'} R U))
@@ -146,7 +146,7 @@ lemma gen_hom_ext (U : C') {M : PresheafOfModules.{max w u' v' r} R}
   apply TensorProduct.AlgebraTensorModule.ext
   intro a y
   have key : genUnitHom.{r, w, v', u'} R U φ X = genUnitHom.{r, w, v', u'} R U ψ X :=
-    FreeAddCommGroup.lift_ext _ _ fun x =>
+    FreeAbelianGroup.lift_ext _ _ fun x =>
       (app_tmul_of.{r, w, v', u'} R U φ X x.down).trans
         ((congrArg (fun s => M.map x.down.op s) h).trans
           (app_tmul_of.{r, w, v', u'} R U ψ X x.down).symm)

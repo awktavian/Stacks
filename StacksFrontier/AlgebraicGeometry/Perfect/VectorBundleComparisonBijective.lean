@@ -246,20 +246,20 @@ include hrep hroof hcyc in
 object is additive on distinguished triangles, so it descends to a homomorphism
 `K₀(D_perf(𝒪_X)) ⟶ K₀(Vect(X))`. -/
 def inverseAddHom : K0 (PerfectDerivedCategory X) →+ VectorBundleKZero X :=
-  QuotientAddGroup.lift _ (FreeAddCommGroup.lift (eulerCharPerfect X hrep)) (by
+  QuotientAddGroup.lift _ (FreeAbelianGroup.lift (eulerCharPerfect X hrep)) (by
     refine (AddSubgroup.closure_le
-      (K := (FreeAddCommGroup.lift (eulerCharPerfect X hrep)).ker)).2 ?_
+      (K := (FreeAbelianGroup.lift (eulerCharPerfect X hrep)).ker)).2 ?_
     rintro _ ⟨T, hT, rfl⟩
     rw [SetLike.mem_coe, AddMonoidHom.mem_ker, map_sub, map_sub,
-      FreeAddCommGroup.lift_apply_of, FreeAddCommGroup.lift_apply_of,
-      FreeAddCommGroup.lift_apply_of, eulerCharPerfect_triangle X hrep hroof hcyc T hT]
+      FreeAbelianGroup.lift_apply_of, FreeAbelianGroup.lift_apply_of,
+      FreeAbelianGroup.lift_apply_of, eulerCharPerfect_triangle X hrep hroof hcyc T hT]
     abel)
 
 include hrep hroof hcyc in
 /-- The inverse homomorphism sends the class of a perfect object to its Euler characteristic. -/
 theorem inverseAddHom_cls (K : PerfectDerivedCategory X) :
     inverseAddHom X hrep hroof hcyc (K0.cls K) = eulerCharPerfect X hrep K :=
-  FreeAddCommGroup.lift_apply_of _ _
+  FreeAbelianGroup.lift_apply_of _ _
 
 include hrep hroof hcyc in
 /-- On the class of a finite locally free module the inverse homomorphism undoes the comparison

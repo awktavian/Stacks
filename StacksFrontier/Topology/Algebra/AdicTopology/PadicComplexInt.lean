@@ -108,7 +108,7 @@ theorem isAdic_span_p :
       simpa [q] using mem_span_p_pow_iff_valuation_le p n x
     rw [hset]
     exact (Valued.isOpen_closedBall (ℂ_[p]) (pow_ne_zero n hq0)).preimage
-      continuous_subtypeVal
+      continuous_subtype_val
   · intro U hU
     have hbasis : (𝓝 (0 : PadicComplexInt p)).HasBasis (fun (_ : Units
         (MonoidWithZeroHom.ValueGroup₀ (.ofClass v))) => True)

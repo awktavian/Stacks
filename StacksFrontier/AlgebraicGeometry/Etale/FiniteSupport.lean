@@ -289,7 +289,7 @@ public theorem finiteSupport_closedWithin (V : SmallEtale B Y.obj Y.property)
     simp only [Set.mem_preimage, ← hz]
     exact (Set.ext_iff.1 hCeq z).symm
   rw [hset]
-  exact hC.preimage continuous_subtypeVal
+  exact hC.preimage continuous_subtype_val
 
 /-- **Stacks 0F6M.** The diagram `Z ↦ H_Z(F)` of supported sections over the supports finite
 over `V`, with the transition maps of Stacks 0F6F along the inclusions. -/

@@ -263,7 +263,7 @@ add_to_sga "4 V 7.2.0" "partial" AlgebraicTopology.AlternatingFaceMapComplex.obj
 add_to_sga "4 V 7.2.0" "partial" AlgebraicTopology.alternatingFaceMapComplex
 add_to_sga "4 V 7.2.0" "partial" AlgebraicTopology.alternatingFaceMapComplex_obj_d
 add_to_sga "4 V 7.2.0" "partial" Condensed.freeAb
-add_to_sga "4 V 7.2.0" "partial" FreeAddCommGroup.uniqueEquiv
+add_to_sga "4 V 7.2.0" "partial" FreeAbelianGroup.uniqueEquiv
 add_to_sga "4 V 7.2.0" "special case" SSet.chainComplex
 add_to_sga "4 V 7.2.0" "special case" SSet.chainComplexFunctor
 add_to_sga "4 V 7.2.0" "special case" SSet.homology

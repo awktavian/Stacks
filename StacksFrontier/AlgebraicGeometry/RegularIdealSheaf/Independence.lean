@@ -409,7 +409,7 @@ theorem le_of_imOpen_le_imOpen {W W' : Opens (X.restrict V.isOpenEmbedding)}
 /-- Every open of `X` contained in `V` is the image of an open of `X|_V`. -/
 theorem exists_imOpen_eq (U : Opens X) (hU : U ≤ V) :
     ∃ W : Opens (X.restrict V.isOpenEmbedding), imOpen V W = U := by
-  refine ⟨⟨Subtype.val ⁻¹' (U : Set X), U.isOpen.preimage continuous_subtypeVal⟩, ?_⟩
+  refine ⟨⟨Subtype.val ⁻¹' (U : Set X), U.isOpen.preimage continuous_subtype_val⟩, ?_⟩
   ext z
   exact ⟨fun ⟨_, hy, hyz⟩ => hyz ▸ hy, fun hz => ⟨⟨z, hU hz⟩, hz, rfl⟩⟩
 
@@ -1103,7 +1103,7 @@ theorem mem_coborderRange_resLE_iff (i : Z ⟶ X) [IsImmersion i] (V : X.Opens)
       = Subtype.val ⁻¹' closure (Set.range i.base) := by
     rw [hr]
     exact ((V.is_open'.isOpenEmbedding_subtypeVal.isOpenMap).preimage_closure_eq_closure_preimage
-      continuous_subtypeVal _).symm
+      continuous_subtype_val _).symm
   change y ∈ coborder (Set.range (i.resLE V (i ⁻¹ᵁ V) le_rfl).base) ↔
     y.val ∈ coborder (Set.range i.base)
   rw [mem_coborder_iff_imp, mem_coborder_iff_imp, hclos, hr]

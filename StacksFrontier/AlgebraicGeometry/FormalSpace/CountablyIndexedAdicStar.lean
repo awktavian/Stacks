@@ -104,7 +104,7 @@ theorem idealSequenceLimit_isOpen_ker {A : Type u} [CommRing A] (J : ℕ → Ide
   let : ∀ k, DiscreteTopology (A ⧸ J k) := fun _ => ⟨rfl⟩
   change IsOpen ((fun x : IdealSequenceLimit A J hJ => x.val n) ⁻¹' ({0} : Set (A ⧸ J n)))
   exact (isOpen_discrete ({0} : Set (A ⧸ J n))).preimage
-    ((continuous_apply n).comp continuous_subtypeVal)
+    ((continuous_apply n).comp continuous_subtype_val)
 
 /-- The kernel of the evaluation of the inverse limit at an index is closed, the quotients being
 discrete. -/
@@ -116,7 +116,7 @@ theorem idealSequenceLimit_isClosed_ker {A : Type u} [CommRing A] (J : ℕ → I
   let : ∀ k, TopologicalSpace (A ⧸ J k) := fun _ => ⊥
   let : ∀ k, DiscreteTopology (A ⧸ J k) := fun _ => ⟨rfl⟩
   change IsClosed ((fun x : IdealSequenceLimit A J hJ => x.val n) ⁻¹' ({0} : Set (A ⧸ J n)))
-  exact isClosed_singleton.preimage ((continuous_apply n).comp continuous_subtypeVal)
+  exact isClosed_singleton.preimage ((continuous_apply n).comp continuous_subtype_val)
 
 /-- An open set of the inverse limit containing `x` contains every element agreeing with `x` at
 one sufficiently large index, the limit topology being induced from the product of discrete
@@ -423,7 +423,7 @@ private theorem exists_stage_gap_of_not_open_prefix
     let : TopologicalSpace (A ⧸ J m) := ⊥
     let : DiscreteTopology (A ⧸ J m) := ⟨rfl⟩
     have hc : Continuous (fun x : Q => x.val m) :=
-      (continuous_apply m).comp continuous_subtypeVal
+      (continuous_apply m).comp continuous_subtype_val
     change IsOpen ((fun x : Q => x.val m) ⁻¹' ({0} : Set (A ⧸ J m)))
     exact (isOpen_discrete ({0} : Set (A ⧸ J m))).preimage hc
   have hgapAll : ∀ n, m ≤ n → J n ≤ L ⊔ J (n + 1) := by

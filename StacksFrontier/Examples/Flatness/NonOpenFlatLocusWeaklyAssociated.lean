@@ -339,7 +339,7 @@ theorem weaklyAssociatedPointsOfSpace_Ysp_finite :
 /-- The flat locus of `Fm` over `Y` is not open in `|X|`: its trace on a fibre is not open. -/
 theorem not_isOpen_flatLocus_Fm :
     ¬ IsOpen (Space.flatLocus B (Spec (.of ℚ)) hS (Xsp B hS).property (fmap B hS).hom (Fm B hS)) :=
-  fun h ↦ not_isOpen_setOf_mem_flatLocus B hS (continuous_subtypeVal.isOpen_preimage _ h)
+  fun h ↦ not_isOpen_setOf_mem_flatLocus B hS (continuous_subtype_val.isOpen_preimage _ h)
 
 end Site
 

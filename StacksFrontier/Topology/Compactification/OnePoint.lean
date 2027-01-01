@@ -139,7 +139,7 @@ private noncomputable def r : U (X := X) → X :=
   fun y => e ⟨phi y.val, y.property⟩
 
 private lemma r_continuous : Continuous (r (X := X)) :=
-  e.continuous.comp (continuous_induced_rng.2 (phi_continuous.comp continuous_subtypeVal))
+  e.continuous.comp (continuous_induced_rng.2 (phi_continuous.comp continuous_subtype_val))
 
 /-- The section `s : X → U` corresponding to `stoneCechUnit`. -/
 private noncomputable def s : X → U (X := X) :=

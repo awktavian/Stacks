@@ -139,7 +139,7 @@ private theorem topologicalKrullDim_fiber_le_of_iSup_opensRange {X S : Scheme.{u
     simpa only [TopologicalSpace.Opens.mem_iSup] using hx
   rw [← SetLike.mem_coe, Scheme.Hom.coe_opensRange] at hi
   let W : Set (f ⁻¹' {y}) := Subtype.val ⁻¹' Set.range (c i)
-  have hW : IsOpen W := (c i).isOpenEmbedding.isOpen_range.preimage continuous_subtypeVal
+  have hW : IsOpen W := (c i).isOpenEmbedding.isOpen_range.preimage continuous_subtype_val
   let Q : Set (Y i) := (c i ≫ f) ⁻¹' {y}
   let r : W → (c i '' Q) := fun w => ⟨w.val.val, by
     obtain ⟨q, hq⟩ := w.property

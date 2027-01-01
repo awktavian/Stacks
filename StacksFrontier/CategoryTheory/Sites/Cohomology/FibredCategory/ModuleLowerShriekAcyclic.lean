@@ -322,7 +322,7 @@ private theorem subsingleton_ext_extensionByZeroUnitAb_toSheaf_obj_of_injective.
     Stacks.Cohomology.ObjectSections.ext_eq_zero_of_isTorsionFree J R I _ (fun X => ?_) m e
   exact ModuleSheafCohomology.isTorsionFree_sheafify J
     (uliftYoneda.{c}.obj U ⋙ AddCommGrpCat.free) (fun Y => by
-      change Module.IsTorsionFree ℤ (FreeAddCommGroup (ULift (Y.unop ⟶ U)))
+      change Module.IsTorsionFree ℤ (FreeAbelianGroup (ULift (Y.unop ⟶ U)))
       exact Module.Flat.isTorsionFree) X
 
 /-- **Stacks 03FD for the generators.** For a sheaf of rings `R` on the total category and a

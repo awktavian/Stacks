@@ -490,7 +490,7 @@ def restrictOpens {A B : TopCat.{u}} (f : A ⟶ B) (S : Opens A) (T : Opens B)
     (hST : ∀ x : A, x ∈ S → f x ∈ T) :
     (Opens.toTopCat A).obj S ⟶ (Opens.toTopCat B).obj T :=
   TopCat.ofHom ⟨fun x ↦ ⟨f x.val, hST x.val x.property⟩,
-    Continuous.subtype_mk (f.hom.continuous.comp continuous_subtypeVal) _⟩
+    Continuous.subtype_mk (f.hom.continuous.comp continuous_subtype_val) _⟩
 
 /-- **The restriction of a pushout square of topological spaces to the subspaces cut out by an
 open of the pushout.**  This is `Stacks.Pushout.isPushout_of_isOpenEmbedding` applied to the four

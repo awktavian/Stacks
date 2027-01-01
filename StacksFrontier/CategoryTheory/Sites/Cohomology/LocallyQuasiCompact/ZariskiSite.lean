@@ -307,7 +307,7 @@ noncomputable def opensToSlice
       map_id := by intro U; ext x; rfl
       map_comp := by intro U V W f g; ext x; rfl }
   let i : G ⟶ (Functor.const _).obj X :=
-    { app U := ⟨⟨TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩⟩⟩
+    { app U := ⟨⟨TopCat.ofHom ⟨Subtype.val, continuous_subtype_val⟩⟩⟩
       naturality := by intro U V f; ext x; rfl }
   refine ⟨?_, ?_⟩
   · exact

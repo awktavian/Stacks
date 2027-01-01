@@ -220,7 +220,7 @@ theorem comap_mem_openPrimes {φ : A →+* B} (hφ : Continuous φ) (q : openPri
 `φ⁻¹(q)` of `A`, which is the restriction to the open primes of `Spec φ`. -/
 def spfMapBase {φ : A →+* B} (hφ : Continuous φ) : spfSpace B ⟶ spfSpace A :=
   TopCat.ofHom ⟨fun q => ⟨PrimeSpectrum.comap φ q.val, comap_mem_openPrimes A B hφ q⟩,
-    ((PrimeSpectrum.continuous_comap φ).comp continuous_subtypeVal).subtype_mk _⟩
+    ((PrimeSpectrum.continuous_comap φ).comp continuous_subtype_val).subtype_mk _⟩
 
 /-- On sections the transition map of the inverse system defining `𝒪_{Spf A}` is the comparison
 map of the structure sheaves of `Spec (A/I)` and `Spec (A/J)`. -/

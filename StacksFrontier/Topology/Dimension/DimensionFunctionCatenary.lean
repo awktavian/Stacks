@@ -162,7 +162,7 @@ lemma exists_maximalIrreducibleClosedChain_preimage_val
   have hc_irrcl : ∀ i, IsIrreducible (c i) ∧ IsClosed (c i) := by
     intro i
     obtain ⟨gi, hgi, hgi_V⟩ := hgi_in_V i
-    refine ⟨?_, (hcX_irrcl i).2.preimage continuous_subtypeVal⟩
+    refine ⟨?_, (hcX_irrcl i).2.preimage continuous_subtype_val⟩
     change IsIrreducible (Subtype.val ⁻¹' cX i)
     rw [← isGenericPoint_def.mp hgi]
     exact isIrreducible_preimage_val_closure_singleton hgi_V
@@ -180,7 +180,7 @@ lemma exists_maximalIrreducibleClosedChain_preimage_val
   · intro i Z hZ_irr hZ_cl hZ_lo hZ_hi
     set ZX := closure (Subtype.val '' Z) with hZX_def
     have hZX_irr : IsIrreducible ZX :=
-      (hZ_irr.image Subtype.val continuous_subtypeVal.continuousOn).closure
+      (hZ_irr.image Subtype.val continuous_subtype_val.continuousOn).closure
     have hZX_lo : cX i.castSucc ⊆ ZX := by
       obtain ⟨gi, hgi, hgi_V⟩ := hgi_in_V i.castSucc
       exact (hgi.mem_closed_set_iff isClosed_closure).mp
@@ -209,7 +209,7 @@ lemma isMaximalIrreducibleClosedChain_closure_image_val
     rw [← preimage_val_closure_image_val (hc_irrcl i).2, heq,
       preimage_val_closure_image_val (hc_irrcl j).2]
   · exact fun i =>
-      ⟨((hc_irrcl i).1.image Subtype.val continuous_subtypeVal.continuousOn).closure,
+      ⟨((hc_irrcl i).1.image Subtype.val continuous_subtype_val.continuousOn).closure,
         isClosed_closure⟩
   · intro i Z hZ_irr hZ_cl hZ_lo hZ_hi
     simp only at hZ_lo hZ_hi ⊢
@@ -219,7 +219,7 @@ lemma isMaximalIrreducibleClosedChain_closure_image_val
     have hg_in_V : g ∈ V :=
       (hg.specializes_iff_mem.mpr (hZ_lo (subset_closure ⟨v, hv, rfl⟩))).mem_open hV v.property
     set ZV : Set V := (Subtype.val : V → X) ⁻¹' Z with hZV_def
-    have hZ_cl_V : IsClosed ZV := hZ_cl.preimage continuous_subtypeVal
+    have hZ_cl_V : IsClosed ZV := hZ_cl.preimage continuous_subtype_val
     have hZ_irr_V : IsIrreducible ZV := by
       rw [hZV_def, ← hclosure_g]
       exact isIrreducible_preimage_val_closure_singleton hg_in_V
@@ -242,9 +242,9 @@ lemma isTopologicallyCatenary_of_isOpen
     IsTopologicallyCatenary V := by
   intro T T' hT_irr hT_cl hT'_irr hT'_cl hTT'
   have hcT_irr : IsIrreducible (closure (Subtype.val '' T) : Set X) :=
-    (hT_irr.image Subtype.val continuous_subtypeVal.continuousOn).closure
+    (hT_irr.image Subtype.val continuous_subtype_val.continuousOn).closure
   have hcT'_irr : IsIrreducible (closure (Subtype.val '' T') : Set X) :=
-    (hT'_irr.image Subtype.val continuous_subtypeVal.continuousOn).closure
+    (hT'_irr.image Subtype.val continuous_subtype_val.continuousOn).closure
   have hcTT' : closure (Subtype.val '' T) ⊆ closure (Subtype.val '' T') :=
     closure_mono (Set.image_mono hTT')
   obtain ⟨n, ⟨cX, hcX0, hcXn, hcX_max⟩, hcX_unique⟩ :=
@@ -522,7 +522,7 @@ lemma exists_overlap_controlled_open
         exact hp_not_bad (Set.mem_iUnion₂.mpr
           ⟨irreducibleComponent p', ⟨hcomp, h⟩, Set.mem_image_of_mem Subtype.val hp'_in⟩)
       refine ⟨Subtype.val '' (irreducibleComponent p'), ?_, ?_, ?_, ?_, ?_, ?_⟩
-      · exact (hcomp.1).image Subtype.val continuous_subtypeVal.continuousOn
+      · exact (hcomp.1).image Subtype.val continuous_subtype_val.continuousOn
       · exact hinter_closed.isClosedEmbedding_subtypeVal.isClosedMap _
           (isClosed_of_mem_irreducibleComponents _ hcomp)
       · rintro _ ⟨⟨z', hz'⟩, _, rfl⟩
@@ -782,7 +782,7 @@ theorem exists_open_nhd_with_dimension_function
     isTopologicallyCatenary_of_isOpen hCat V hVopen
   obtain ⟨W, hWopen, hxW, hWdim⟩ :=
     @exists_isOpen_nonempty_dimensionFunction V _ hVnoeth hV_QS inferInstance hV_cat ⟨x, hxV⟩
-  exact ⟨Subtype.val '' W, hVopen.isOpenMap_subtypeVal W hWopen, ⟨⟨x, hxV⟩, hxW, rfl⟩,
+  exact ⟨Subtype.val '' W, hVopen.isOpenMap_subtype_val W hWopen, ⟨⟨x, hxV⟩, hxW, rfl⟩,
     nonempty_dimensionFunction_image_val V W hWdim⟩
 
 end TopologicalSpace

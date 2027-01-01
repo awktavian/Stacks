@@ -85,7 +85,7 @@ private theorem succ_le_topologicalKrullDim_of_not_subset {C F : Set T} (hC : Is
   have hG : StrictMono G := IrreducibleCloseds.map_strictMono_of_isInducing hinc
   let top : IrreducibleCloseds ↥C :=
     ⟨Set.univ, IrreducibleSpace.isIrreducible_univ ↥C, isClosed_univ⟩
-  have hFset : IsClosed {q : ↥C | (q : T) ∈ F} := hF.preimage continuous_subtypeVal
+  have hFset : IsClosed {q : ↥C | (q : T) ∈ F} := hF.preimage continuous_subtype_val
   obtain ⟨c, hcC, hcF⟩ := Set.not_subset.mp hCF
   have hlt : G p.last < top := by
     refine lt_of_le_of_ne (fun q _ => Set.mem_univ q) fun h => ?_
@@ -150,7 +150,7 @@ public theorem exists_isOpen_inter_subset_closure_singleton [QuasiSober T] {W : 
   have hkey : ∀ Y ∈ S, x ∈ A Y → A Y ⊆ closure {x} := by
     intro Y hY hxA
     have hirr : IsIrreducible (Subtype.val '' Y) :=
-      (hSi Y hY).image _ continuous_subtypeVal.continuousOn
+      (hSi Y hY).image _ continuous_subtype_val.continuousOn
     have hgen : closure {hirr.genericPoint} = A Y := hirr.genericPoint_closure_eq
     have hmemW : hirr.genericPoint ∈ W := hAsub Y (hgen ▸ subset_closure rfl)
     have hsp : hirr.genericPoint ⤳ x := specializes_iff_mem_closure.mpr (hgen ▸ hxA)
@@ -216,7 +216,7 @@ public theorem exists_le_topologicalKrullDimAt_of_specializes [QuasiSober T] {W 
     refine ⟨Topology.IsEmbedding.inclusion _, ?_⟩
     rw [Set.range_inclusion, show {q : ↥W | (q : T) ∈ C ∩ W} = Subtype.val ⁻¹' V from
       Set.ext fun q => ⟨fun h => hCV h.1, fun h => ⟨hWVC ⟨q.property, h⟩, q.property⟩⟩]
-    exact hVopen.preimage continuous_subtypeVal
+    exact hVopen.preimage continuous_subtype_val
   have hxCW : x ∈ C ∩ W := ⟨hxC, hxW⟩
   calc topologicalKrullDimAt ↥W ⟨x, hxW⟩
       = topologicalKrullDimAt ↥(C ∩ W) ⟨x, hxCW⟩ :=
@@ -239,7 +239,7 @@ public theorem topologicalKrullDimAt_subtype_eq_of_isMax [QuasiSober T] {x : T}
   have hembW : Topology.IsOpenEmbedding (Set.inclusion hVW) :=
     ⟨Topology.IsEmbedding.inclusion _, by
       rw [Set.range_inclusion]
-      exact hVopen.preimage continuous_subtypeVal⟩
+      exact hVopen.preimage continuous_subtype_val⟩
   calc topologicalKrullDimAt ↥W ⟨x, hxW⟩
       = topologicalKrullDimAt ↥V ⟨x, hxV⟩ := hembW.topologicalKrullDimAt_eq ⟨x, hxV⟩
     _ = topologicalKrullDimAt T x :=
@@ -276,7 +276,7 @@ public theorem exists_specializes_forall_specializes_imp_eq [QuasiSober T] [T0Sp
     hZirr.closure_genericPoint isClosed_irreducibleComponent
   refine ⟨(hZirr.genericPoint : T), hZirr.genericPoint.property, ?_, ?_⟩
   · exact (specializes_iff_mem_closure.mpr
-      (hζZ ▸ mem_irreducibleComponent)).map continuous_subtypeVal
+      (hζZ ▸ mem_irreducibleComponent)).map continuous_subtype_val
   · intro w hw hwζ
     have hw' : (⟨w, hw⟩ : ↥W) ⤳ hZirr.genericPoint :=
       Topology.IsInducing.subtypeVal.specializes_iff.mp hwζ

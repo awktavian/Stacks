@@ -271,8 +271,8 @@ to the generator attached to its composite with the chosen cartesian lift. -/
 lemma freeFiberSummandIncl_app_of (U' : C) {V : D} (h : V ⟶ p.obj U') (x : p.Fiber V)
     (β : x ⟶ c.pullbackObj U' h) :
     (freeFiberSummandIncl.{uC, uD, vD, v} c U' h).app (op x)
-        (ULift.up (FreeAddCommGroup.of β)) =
-      ULift.up (FreeAddCommGroup.of
+        (ULift.up (FreeAbelianGroup.of β)) =
+      ULift.up (FreeAbelianGroup.of
         (Functor.Fiber.fiberInclusion.map β ≫ c.pullbackHom U' h)) :=
   rfl
 
@@ -318,32 +318,32 @@ lemma directSumPresheafIncl_comp_freeFiberDirectSumDesc
 to a morphism `a : x ⟶ U'` goes to the generator attached to the first factor of `a`, in the
 summand indexed by the base morphism that `a` lies over. -/
 def freeFiberDecompInvApp (x : p.Fiber V) :
-    ULift.{max vD v} (FreeAddCommGroup (x.val ⟶ U')) →+
+    ULift.{max vD v} (FreeAbelianGroup (x.val ⟶ U')) →+
       (⨁ h : ULift.{max uC v, vD} (V ⟶ p.obj U'),
         ((uliftFreeRepresentablePresheaf.{uC, max vD v}
           (c.pullbackObj U' h.down)).obj (op x) : Type (max uC vD v))) :=
-  (FreeAddCommGroup.lift fun a : x.val ⟶ U' =>
+  (FreeAbelianGroup.lift fun a : x.val ⟶ U' =>
       DirectSum.of
         (fun j : ULift.{max uC v, vD} (V ⟶ p.obj U') =>
           ((uliftFreeRepresentablePresheaf.{uC, max vD v}
             (c.pullbackObj U' j.down)).obj (op x) : Type (max uC vD v)))
         (ULift.up (c.homEquivSigma x (Functor.Fiber.mk rfl) a).1)
-        (ULift.up (FreeAddCommGroup.of
+        (ULift.up (FreeAbelianGroup.of
           (c.homEquivSigma x (Functor.Fiber.mk rfl) a).2))).comp
     AddEquiv.ulift.toAddMonoidHom
 
 /-- The inverse of the decomposition, on a generator. -/
 lemma freeFiberDecompInvApp_of (x : p.Fiber V) (a : x.val ⟶ U') :
-    freeFiberDecompInvApp.{uC, uD, vD, v} c U' V x (ULift.up (FreeAddCommGroup.of a)) =
+    freeFiberDecompInvApp.{uC, uD, vD, v} c U' V x (ULift.up (FreeAbelianGroup.of a)) =
       DirectSum.of
         (fun j : ULift.{max uC v, vD} (V ⟶ p.obj U') =>
           ((uliftFreeRepresentablePresheaf.{uC, max vD v}
             (c.pullbackObj U' j.down)).obj (op x) : Type (max uC vD v)))
         (ULift.up (c.homEquivSigma x (Functor.Fiber.mk rfl) a).1)
-        (ULift.up (FreeAddCommGroup.of
+        (ULift.up (FreeAbelianGroup.of
           (c.homEquivSigma x (Functor.Fiber.mk rfl) a).2)) := by
   rw [freeFiberDecompInvApp, AddMonoidHom.comp_apply]
-  exact FreeAddCommGroup.lift_apply_of _ a
+  exact FreeAbelianGroup.lift_apply_of _ a
 
 /-- The morphism out of the direct sum sends the generator of the summand indexed by `t.1`
 attached to `t.2` to the generator attached to the composite of `t.2` with the chosen cartesian
@@ -354,20 +354,20 @@ private lemma freeFiberDirectSumDesc_app_of_sigma (x : p.Fiber V)
         (DirectSum.of (fun j : ULift.{max uC v, vD} (V ⟶ p.obj U') =>
           ((uliftFreeRepresentablePresheaf.{uC, max vD v}
             (c.pullbackObj U' j.down)).obj (op x) : Type (max uC vD v)))
-          (ULift.up t.1) (ULift.up (FreeAddCommGroup.of t.2))) =
-      ULift.up (FreeAddCommGroup.of
+          (ULift.up t.1) (ULift.up (FreeAbelianGroup.of t.2))) =
+      ULift.up (FreeAbelianGroup.of
         (Functor.Fiber.fiberInclusion.map t.2 ≫ c.pullbackHom U' t.1)) :=
   (freeFiberDirectSumDesc_app_of c U' V _ (op x) _).trans
     (freeFiberSummandIncl_app_of c U' _ x t.2)
 
 /-- Two additive maps out of a lifted free abelian group agree if they agree on generators. -/
 private lemma ulift_freeAbelianGroup_hom_ext {α : Type*} {M : Type*} [AddCommGroup M]
-    {f g : ULift.{v} (FreeAddCommGroup α) →+ M}
-    (h : ∀ a, f (ULift.up (FreeAddCommGroup.of a)) = g (ULift.up (FreeAddCommGroup.of a))) :
+    {f g : ULift.{v} (FreeAbelianGroup α) →+ M}
+    (h : ∀ a, f (ULift.up (FreeAbelianGroup.of a)) = g (ULift.up (FreeAbelianGroup.of a))) :
     f = g :=
-  (AddMonoidHom.cancel_right (f := (AddEquiv.ulift (α := FreeAddCommGroup α)).symm.toAddMonoidHom)
-    (AddEquiv.ulift (α := FreeAddCommGroup α)).symm.surjective).mp
-    (FreeAddCommGroup.lift_ext _ _ h)
+  (AddMonoidHom.cancel_right (f := (AddEquiv.ulift (α := FreeAbelianGroup α)).symm.toAddMonoidHom)
+    (AddEquiv.ulift (α := FreeAbelianGroup α)).symm.surjective).mp
+    (FreeAbelianGroup.lift_ext _ _ h)
 
 /-- Going out of the direct sum and back is the identity: the generator of the summand indexed by
 `h` attached to `β : x ⟶ h^* U'` maps to the generator attached to the composite
@@ -399,7 +399,7 @@ lemma app_comp_freeFiberDecompInvApp (x : p.Fiber V) :
   exact (congrArg ((freeFiberDirectSumDesc.{uC, uD, vD, v} c U' V).app (op x))
     (freeFiberDecompInvApp_of c U' V x a)).trans
     ((freeFiberDirectSumDesc_app_of_sigma c U' V x _).trans
-      (congrArg (fun b : x.val ⟶ U' => ULift.up (FreeAddCommGroup.of b))
+      (congrArg (fun b : x.val ⟶ U' => ULift.up (FreeAbelianGroup.of b))
         (c.fiberFactor_fac x (Functor.Fiber.mk rfl) a)))
 
 /-- The morphism out of the direct sum is an isomorphism at every object of the fibre: the two

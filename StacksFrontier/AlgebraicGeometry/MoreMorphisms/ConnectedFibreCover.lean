@@ -74,10 +74,10 @@ private lemma exists_compact_connected_open_neighborhood
   let : LocallyConnectedSpace W := hWopen.locallyConnectedSpace
   let x' : W := ⟨x, hxW⟩
   exact ⟨⟨_, (isOpen_connectedComponent (x := x')).trans hWopen⟩,
-    (NoetherianSpace.isCompact _).image continuous_subtypeVal,
+    (NoetherianSpace.isCompact _).image continuous_subtype_val,
     ⟨x', mem_connectedComponent, rfl⟩,
     ⟨⟨x, x', mem_connectedComponent, rfl⟩, (isConnected_connectedComponent (x := x')).2.image _
-      continuous_subtypeVal.continuousOn⟩⟩
+      continuous_subtype_val.continuousOn⟩⟩
 
 /-- A point of a scheme locally of finite presentation over a field has, in the base change to
 the separable closure, a preimage with a quasi-compact connected open neighbourhood. -/

@@ -117,7 +117,7 @@ theorem topologicalKrullDim_image_eq_of_isOpen
   have : QuasiSober (↥W) := hW.isOpenEmbedding_subtypeVal.quasiSober
   have : QuasiSober (↥(f '' W)) := (hop W hW).isOpenEmbedding_subtypeVal.quasiSober
   let g : ↥W → ↥(f '' W) := fun a ↦ ⟨f a.val, ⟨a.val, a.property, rfl⟩⟩
-  have hgcont : Continuous g := (hf.comp continuous_subtypeVal).subtype_mk _
+  have hgcont : Continuous g := (hf.comp continuous_subtype_val).subtype_mk _
   have hgsurj : Function.Surjective g := by
     rintro ⟨y, ⟨a, ha, rfl⟩⟩
     exact ⟨⟨a, ha⟩, rfl⟩

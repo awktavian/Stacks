@@ -360,7 +360,7 @@ private theorem length_le_topologicalKrullDim_of_subset {T : Type*} [Topological
   let F : Fin (p.length + 1) → IrreducibleCloseds ↥C := fun i =>
     ⟨Subtype.val ⁻¹' (p.toFun i : Set T),
       isIrreducible_preimage_subtypeVal (p.toFun i).isIrreducible (hC i),
-      (p.toFun i).isClosed.preimage continuous_subtypeVal⟩
+      (p.toFun i).isClosed.preimage continuous_subtype_val⟩
   have hFmono : StrictMono F := by
     refine Fin.strictMono_iff_lt_succ.2 fun i => ?_
     have hlt : p.toFun i.castSucc < p.toFun i.succ := p.step i
@@ -423,8 +423,8 @@ theorem RelativeDimensionLEOn.union {X S : Scheme.{u}} {f : X ⟶ S} {D₁ D₂ 
     rw [show (Subtype.val : ↥E → X) ⁻¹' D = (Subtype.val : ↥E → X) ⁻¹' (D ∩ f ⁻¹' {s}) from
       Set.ext fun z => ⟨fun hz => ⟨hz, z.property.2⟩, fun hz => hz.1⟩]
     exact topologicalKrullDim_preimage_val E _ (Set.inter_subset_inter_left _ hD)
-  refine (topologicalKrullDim_le_max_of_union_eq_univ (hc₁.preimage continuous_subtypeVal)
-    (hc₂.preimage continuous_subtypeVal) hcover).trans (max_le ?_ ?_)
+  refine (topologicalKrullDim_le_max_of_union_eq_univ (hc₁.preimage continuous_subtype_val)
+    (hc₂.preimage continuous_subtype_val) hcover).trans (max_le ?_ ?_)
   · rw [hdim D₁ Set.subset_union_left]
     exact h₁ s
   · rw [hdim D₂ Set.subset_union_right]

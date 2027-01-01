@@ -229,7 +229,7 @@ private noncomputable def componentOpenAux (i : Fin C.numberOfComponents) :
         simp [hji, hxj]
       exact (hx this).elim
   rw [hcarrier]
-  exact (W.is_open'.preimage continuous_subtypeVal)
+  exact (W.is_open'.preimage continuous_subtype_val)
 
 private lemma componentOpenAux_carrier (i : Fin C.numberOfComponents) :
     (componentOpenAux C i : Set (disjointComponentLocus C).toScheme) =

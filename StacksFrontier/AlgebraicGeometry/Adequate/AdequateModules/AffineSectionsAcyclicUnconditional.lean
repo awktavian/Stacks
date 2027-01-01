@@ -124,7 +124,7 @@ public theorem isZero_rightDerived_toSheafSections_of_isAdequate (V : B.category
       (((freeYoneda.{m} B.topology).obj V).obj.obj W) := by
     apply ModuleSheafCohomology.isTorsionFree_sheafify
     exact fun W ↦ (Module.Flat.isTorsionFree :
-      Module.IsTorsionFree ℤ (FreeAddCommGroup (ULift.{m} (W.unop ⟶ V))))
+      Module.IsTorsionFree ℤ (FreeAbelianGroup (ULift.{m} (W.unop ⟶ V))))
   have hac : ∀ I : SheafOfModules.{max u m} B.structureSheaf, Injective I →
       G.rightAcyclic (Fn.obj I) := by
     intro I hI

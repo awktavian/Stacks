@@ -60,9 +60,9 @@ private theorem exists_eq_sigmaMk_genericPoint {ι : Type*} (Y : ι → Type*)
   have hi : i ∈ I := ξ.property
   let F : Set {p : Σ i, Y i // p.1 ∈ I} := {p | (p : Σ i, Y i).1 = i}
   have hFopen : IsOpen F :=
-    (isOpen_sigma_fst_preimage ({i} : Set ι)).preimage continuous_subtypeVal
+    (isOpen_sigma_fst_preimage ({i} : Set ι)).preimage continuous_subtype_val
   have hFclosed : IsClosed F := isOpen_compl_iff.mp
-    ((isOpen_sigma_fst_preimage ({i}ᶜ : Set ι)).preimage continuous_subtypeVal)
+    ((isOpen_sigma_fst_preimage ({i}ᶜ : Set ι)).preimage continuous_subtype_val)
   have hZsub : Z ⊆ F := by
     intro z hz
     by_contra hzi

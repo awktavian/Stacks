@@ -351,7 +351,7 @@ def freeAbelianTerminalIso :
   Functor.isoWhiskerRight terminalPresheafIso AddCommGrpCat.free ≪≫
     Functor.constComp _ _ _ ≪≫
     (Functor.const Cᵒᵖ).mapIso
-      ((FreeAddCommGroup.uniqueEquiv PUnit.{u + 1}).trans
+      ((FreeAbelianGroup.uniqueEquiv PUnit.{u + 1}).trans
         (AddEquiv.ulift : ULift.{u} ℤ ≃+ ℤ).symm).toAddCommGrpIso
 
 /-- If every object of `C` has a morphism to `X`, the map `h_X → *` is locally surjective. -/

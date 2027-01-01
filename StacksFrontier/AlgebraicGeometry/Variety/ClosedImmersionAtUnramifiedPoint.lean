@@ -104,7 +104,7 @@ public theorem exists_isOpen_restrict_isClosedImmersion_of_unramifiedAt {k : Typ
       ext y
       exact ⟨fun hy => congrArg Subtype.val hy, fun hy => Subtype.ext hy⟩
     rw [he]
-    exact hxc.preimage continuous_subtypeVal
+    exact hxc.preimage continuous_subtype_val
   -- Tag 04DG applies to the restriction.
   obtain ⟨U, hsU, hci⟩ :=
     exists_open_restrict_isClosedImmersion_of_finite_unramified_fiber_eq_singleton

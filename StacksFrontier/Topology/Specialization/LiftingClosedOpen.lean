@@ -136,7 +136,7 @@ theorem generalizations_lift_of_isOpenMap
   obtain ⟨v, hvU, hv_A⟩ := mem_closure_iff.mp c₀.property U hU_open hc₀
   -- Transport `Z` to a closed irreducible `Z_X ⊆ X` and take its generic point `η`.
   obtain ⟨η, hη_gen⟩ := hX_generic (((↑) : C → X) '' Z)
-    (hZ_mem.1.image _ continuous_subtypeVal.continuousOn)
+    (hZ_mem.1.image _ continuous_subtype_val.continuousOn)
     ((isClosed_closure.isClosedEmbedding_subtypeVal.isClosed_iff_image_isClosed).mp
       (isClosed_of_mem_irreducibleComponents Z hZ_mem))
   -- `η ⤳ x` and `f η ⤳ y'`.

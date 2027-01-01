@@ -296,8 +296,8 @@ def pullbackBaseMap (f : X ⟶ Y) {g : Z ⟶ Y} {g' : Z' ⟶ Y} (k : Z' ⟶ Z)
   TopCat.ofHom
     ⟨fun p => ⟨((⇑k) p.val.1, p.val.2), (hk p.val.1).trans p.property⟩,
       Continuous.subtype_mk
-        ((k.hom.continuous.comp (continuous_fst.comp continuous_subtypeVal)).prodMk
-          (continuous_snd.comp continuous_subtypeVal)) _⟩
+        ((k.hom.continuous.comp (continuous_fst.comp continuous_subtype_val)).prodMk
+          (continuous_snd.comp continuous_subtype_val)) _⟩
 
 /-- The induced map of fibre products is `k` in the first coordinate (Stacks 0D90). -/
 @[simp]

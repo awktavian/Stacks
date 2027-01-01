@@ -356,7 +356,7 @@ private lemma isCompact_subtypeDiscreteTopology_of_isOpen {I : Type u}
   set B : A → Set S := fun x => Subtype.val ⁻¹' ((J x : Set I).pi (v x)) with hB
   have hBo : ∀ x : A, IsOpen (B x) := fun x =>
     (isOpen_set_pi (Finset.finite_toSet _) fun i hi =>
-      hvo x i (Finset.mem_coe.mp hi)).preimage continuous_subtypeVal
+      hvo x i (Finset.mem_coe.mp hi)).preimage continuous_subtype_val
   have hBcover : A ⊆ ⋃ x : A, B x := fun y hy => Set.mem_iUnion.mpr ⟨⟨y, hy⟩, hvmem ⟨y, hy⟩⟩
   have hBsub : ∀ x : A, B x ⊆ A := fun x y hy => by rw [← hWeq]; exact hvsub x hy
   obtain ⟨t, ht⟩ := hAc.elim_finite_subcover B hBo hBcover
@@ -413,7 +413,7 @@ private lemma prespectralSpace_of_isClosed_constructibleTopology {I : Type u}
   have hBcl : IsClosed[piDiscreteTopology I] B := isClosed_piDiscreteTopology_pi Jt _
   have haB : (a : SierpinskiProduct I) ∈ B :=
     (hBmem _).mpr fun i hi => (Finset.mem_filter.mp hi).2
-  refine ⟨Subtype.val ⁻¹' B, ⟨hBo.preimage continuous_subtypeVal, ?_⟩, haB, ?_⟩
+  refine ⟨Subtype.val ⁻¹' B, ⟨hBo.preimage continuous_subtype_val, ?_⟩, haB, ?_⟩
   · rw [Subtype.isCompact_iff, show Subtype.val '' (Subtype.val ⁻¹' B) = B ∩ S from by
       ext x
       exact ⟨by rintro ⟨⟨y, hyS⟩, hyB, rfl⟩; exact ⟨hyB, hyS⟩,
@@ -496,7 +496,7 @@ theorem spectralSpace_of_isClosed_withConstructibleTopology (I : Type u)
     have hZS : Subtype.val '' Z' ⊆ S := fun f hf => by
       obtain ⟨x, -, rfl⟩ := hf; exact x.property
     have hZirr : IsIrreducible (Subtype.val '' Z') :=
-      hZ'irr.image _ continuous_subtypeVal.continuousOn
+      hZ'irr.image _ continuous_subtype_val.continuousOn
     obtain ⟨g, hg⟩ := (quasiSober_sierpinskiProduct I).sober hZirr.closure isClosed_closure
     exact ⟨⟨g, mem_of_isGenericPoint_closure hS hZS hg⟩,
       closure_singleton_eq_of_isGenericPoint hZ'cl _ hg⟩

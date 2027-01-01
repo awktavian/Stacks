@@ -204,7 +204,7 @@ private theorem eq_of_subset_of_topologicalKrullDim_eq {T : Type*} [TopologicalS
     (h : topologicalKrullDim ↥W = topologicalKrullDim ↥Z) (hfin : topologicalKrullDim ↥Z < ⊤) :
     W = Z := by
   have : IrreducibleSpace ↥Z := Subtype.irreducibleSpace hZ
-  have huniv := eq_univ_of_topologicalKrullDim_eq (hW.preimage continuous_subtypeVal)
+  have huniv := eq_univ_of_topologicalKrullDim_eq (hW.preimage continuous_subtype_val)
     (by rw [topologicalKrullDim_preimage_val Z W hsub, h]) hfin
   rw [Set.preimage_eq_univ_iff, Subtype.range_coe] at huniv
   exact Set.Subset.antisymm hsub huniv

@@ -57,7 +57,7 @@ theorem topologicalKrullDim_le_of_le_coheight (S : Set X) (hS : IsClosed S) {d j
     topologicalKrullDim S ≤ ((d - j : ℕ) : WithBot ℕ∞) := by
   -- the inclusion of irreducible closed subsets of `S` into those of `X`
   let φ : IrreducibleCloseds S → IrreducibleCloseds X := fun T =>
-    ⟨Subtype.val '' (T : Set S), T.isIrreducible'.image _ continuous_subtypeVal.continuousOn,
+    ⟨Subtype.val '' (T : Set S), T.isIrreducible'.image _ continuous_subtype_val.continuousOn,
       hS.isClosedEmbedding_subtypeVal.isClosedMap _ T.isClosed'⟩
   have hφ : StrictMono φ := fun _ _ h => Subtype.val_injective.image_strictMono h
   have hsub : ∀ T : IrreducibleCloseds S, ((φ T : Set X)) ⊆ S := by

@@ -124,7 +124,7 @@ private theorem notMem_of_dense_preimage_compl {α β : Type*} [TopologicalSpace
     obtain ⟨c, -, hcx⟩ := hxC ▸ hx
     exact hcx ▸ c.property
   have hUopen : IsOpen (((↑) : ↥(Set.range g) → β) ⁻¹' Nᶜ) :=
-    hN.isOpen_compl.preimage continuous_subtypeVal
+    hN.isOpen_compl.preimage continuous_subtype_val
   have hUdense : Dense (((↑) : ↥(Set.range g) → β) ⁻¹' Nᶜ) := by
     have himg : ((↑) : ↥(Set.range g) → β) '' (((↑) : ↥(Set.range g) → β) ⁻¹' Nᶜ) =
         Nᶜ ∩ Set.range g := by
@@ -138,7 +138,7 @@ private theorem notMem_of_dense_preimage_compl {α β : Type*} [TopologicalSpace
   have hlf' : LocallyFinite fun C : irreducibleComponents ↥(Set.range g) ↦
       (C : Set ↥(Set.range g)) := by
     simpa [Set.preimage_image_eq _ Subtype.val_injective] using
-      hlf.preimage_continuous (continuous_subtypeVal (p := fun y ↦ y ∈ Set.range g))
+      hlf.preimage_continuous (continuous_subtype_val (p := fun y ↦ y ∈ Set.range g))
   have hCeq : (C : Set ↥(Set.range g)) = closure {(⟨x, hxR⟩ : ↥(Set.range g))} := by
     rw [hval.isInducing.closure_eq_preimage_closure_image, Set.image_singleton, hxC,
       Set.preimage_image_eq _ Subtype.val_injective]

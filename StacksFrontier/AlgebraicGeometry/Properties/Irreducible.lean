@@ -56,8 +56,8 @@ theorem preirreducibleSpace_of_forall_isAffineOpen (X : Scheme.{u})
   have hxT : x ∈ T := Or.inl hx
   have hyT : y ∈ T := Or.inr hy
   have : IrreducibleSpace T := hU T hTaff ⟨⟨x, hxT⟩⟩
-  let W' : Opens T := Opens.comap ⟨_, continuous_subtypeVal⟩ W
-  let Z' : Opens T := Opens.comap ⟨_, continuous_subtypeVal⟩ Z
+  let W' : Opens T := Opens.comap ⟨_, continuous_subtype_val⟩ W
+  let Z' : Opens T := Opens.comap ⟨_, continuous_subtype_val⟩ Z
   obtain ⟨q, hqW, hqZ⟩ :=
     nonempty_preirreducible_inter W'.isOpen Z'.isOpen ⟨⟨x, hxT⟩, hx⟩ ⟨⟨y, hyT⟩, hy⟩
   exact hdis ⟨q.val, hsub hqW, hsub' hqZ⟩

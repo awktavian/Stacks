@@ -350,7 +350,7 @@ public theorem exists_completedTensorProductRingEquivQuotientLimit :
       have hopenV : IsOpen V := by
         change IsOpen ((fun x : quotientLimit (B := B) I J => x.val p) ⁻¹'
           ({0} : Set ((A ⧸ I p.1) ⊗[B] (C ⧸ J p.2))))
-        exact IsOpen.preimage ((continuous_apply p).comp continuous_subtypeVal)
+        exact IsOpen.preimage ((continuous_apply p).comp continuous_subtype_val)
           (isOpen_discrete ({0} : Set ((A ⧸ I p.1) ⊗[B] (C ⧸ J p.2))))
       refine Filter.mem_of_superset
         (Filter.mem_comap.mpr ⟨V, hopenV.mem_nhds (by simp [V]), ?_⟩) hp
@@ -456,7 +456,7 @@ public theorem isOpen_projectionKernel (i : ι) (j : κ) :
     change Continuous (((Pi.evalRingHom
       (fun p : ι × κ => (A ⧸ I p.1) ⊗[B] (C ⧸ J p.2)) (i, j)).comp
         (Subring.subtype (quotientLimitSubring (B := B) I J))).comp e.toRingHom)
-    exact (continuous_apply (i, j)).comp continuous_subtypeVal |>.comp he
+    exact (continuous_apply (i, j)).comp continuous_subtype_val |>.comp he
   change IsOpen (↑(RingHom.ker (projectionRingHom
     (B := B) (A := A) (C := C) I J bI bJ i j)) :
       Set (TopologicalRing.CompletedTensorProduct (R := B) (M := A) (N := C)))

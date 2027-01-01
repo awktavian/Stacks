@@ -354,7 +354,7 @@ add_to_sga "4 III 1.9.1" "object formula of f^{-1}" TopologicalSpace.Opens.map_c
 add_to_sga "4 III 1.9.1" "object formula of f^{-1}" TopologicalSpace.Opens.mem_map
 add_to_sga "4 III 1.9.1" "continuity of f^{-1}" instIsContinuousOpensCarrierMapGrothendieckTopology
 add_to_sga "4 III 1.9.2" "partial" IsOpen.isOpenMap_inclusion
-add_to_sga "4 III 1.9.2" "partial" IsOpen.isOpenMap_subtypeVal
+add_to_sga "4 III 1.9.2" "partial" IsOpen.isOpenMap_subtype_val
 add_to_sga "4 III 1.9.2" "more general" TopologicalSpace.Opens.sheafRestrict
 add_to_sga "4 III 1.9.2" "more general" Topology.IsOpenEmbedding.functor
 add_to_sga "4 III 1.11" CategoryTheory.Functor.IsContinuous

@@ -47,7 +47,7 @@ theorem IsLocallyNoetherianSpace.locallyFinite_image_irreducibleComponents
       (hUopen.preimage hf.continuous).isOpenEmbedding_subtypeVal
     let k : V → U := fun z ↦ ⟨f z.val, z.property⟩
     have hk : Topology.IsInducing k :=
-      .of_comp (g := fun z : U ↦ (z : Y)) (by fun_prop) continuous_subtypeVal
+      .of_comp (g := fun z : U ↦ (z : Y)) (by fun_prop) continuous_subtype_val
         (by simpa [k, j, Function.comp_def] using hf.isInducing.comp hj.isInducing)
     have : NoetherianSpace V := hk.noetherianSpace
     let g : {C : irreducibleComponents X // (f '' (C : Set X) ∩ U).Nonempty} →

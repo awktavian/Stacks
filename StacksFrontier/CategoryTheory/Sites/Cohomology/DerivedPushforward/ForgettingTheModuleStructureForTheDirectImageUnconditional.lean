@@ -101,7 +101,7 @@ theorem quasiIso_abelianPushforward_map_of_isKInjective_univ
       (ModuleSheafCohomology.isTorsionFree_sheafify J
         (uliftYoneda.{max u₃ t₀}.obj (w.obj s.unop) ⋙ AddCommGrpCat.free) (fun W => by
           change Module.IsTorsionFree ℤ
-            (FreeAddCommGroup (ULift.{max u₃ t₀} (W.unop ⟶ w.obj s.unop)))
+            (FreeAbelianGroup (ULift.{max u₃ t₀} (W.unop ⟶ w.obj s.unop)))
           exact Module.Flat.isTorsionFree)) I n)
     (CochainComplex.IsKInjective.Qh_map_bijective _ (Jc⟦n⟧))
 

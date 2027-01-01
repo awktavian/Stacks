@@ -356,7 +356,7 @@ private abbrev cochains (P : X.Presheaf C) (p : ℕ) : C :=
 
 private def evaluation (P : X.Presheaf C) (V : Opens X) (p : ℕ) :
     SupportedChain U V p →+ (cochains U P p ⟶ P.obj (op V)) :=
-  FreeAddCommGroup.lift fun tuple =>
+  FreeAbelianGroup.lift fun tuple =>
     Pi.π _ tuple.val ≫ P.map (homOfLE tuple.property).op
 
 private def differential (P : X.Presheaf C) (p : ℕ) :
@@ -370,13 +370,13 @@ private def sorting (P : X.Presheaf C) (p : ℕ) :
     cochains U P p ⟶ cochains U P p :=
   Pi.lift fun tuple => evaluation U P (CechCochains.inter U tuple) p
     (projection U (CechCochains.inter U tuple) p
-      (FreeAddCommGroup.of ⟨tuple, le_rfl⟩))
+      (FreeAbelianGroup.of ⟨tuple, le_rfl⟩))
 
 private def homotopy (P : X.Presheaf C) (p : ℕ) :
     cochains U P (p + 1) ⟶ cochains U P p :=
   Pi.lift fun tuple => evaluation U P (CechCochains.inter U tuple) (p + 1)
     (chainHomotopy U (CechCochains.inter U tuple) p
-      (FreeAddCommGroup.of ⟨tuple, le_rfl⟩))
+      (FreeAbelianGroup.of ⟨tuple, le_rfl⟩))
 
 omit [LinearOrder I] in
 private lemma evaluation_boundary (P : X.Presheaf C) (V : Opens X) (p : ℕ)
@@ -386,12 +386,12 @@ private lemma evaluation_boundary (P : X.Presheaf C) (V : Opens X) (p : ℕ)
   suffices (evaluation U P V p).comp (boundary U V p) =
       (Preadditive.leftComp _ (differential U P p)).comp (evaluation U P V (p + 1)) from
     DFunLike.congr_fun this chain
-  apply FreeAddCommGroup.lift_ext
+  apply FreeAbelianGroup.lift_ext
   intro tuple
-  change evaluation U P V p (boundary U V p (FreeAddCommGroup.of tuple)) =
-    differential U P p ≫ evaluation U P V (p + 1) (FreeAddCommGroup.of tuple)
+  change evaluation U P V p (boundary U V p (FreeAbelianGroup.of tuple)) =
+    differential U P p ≫ evaluation U P V (p + 1) (FreeAbelianGroup.of tuple)
   simp only [boundary,
-    FreeAddCommGroup.lift_apply_of, map_sum, map_zsmul, evaluation,
+    FreeAbelianGroup.lift_apply_of, map_sum, map_zsmul, evaluation,
     face, differential,
     Pi.lift_comp_π_assoc, Preadditive.sum_comp, Preadditive.zsmul_comp, Category.assoc]
   apply Finset.sum_congr rfl
@@ -407,12 +407,12 @@ private lemma evaluation_chainMap (P : X.Presheaf C) {V W : Opens X}
   suffices (evaluation U P V p).comp (chainMap U inclusion p) =
       (Preadditive.rightComp _ (P.map (homOfLE inclusion).op)).comp
         (evaluation U P W p) from DFunLike.congr_fun this chain
-  apply FreeAddCommGroup.lift_ext
+  apply FreeAbelianGroup.lift_ext
   intro tuple
-  change evaluation U P V p (chainMap U inclusion p (FreeAddCommGroup.of tuple)) =
-    evaluation U P W p (FreeAddCommGroup.of tuple) ≫ P.map (homOfLE inclusion).op
+  change evaluation U P V p (chainMap U inclusion p (FreeAbelianGroup.of tuple)) =
+    evaluation U P W p (FreeAbelianGroup.of tuple) ≫ P.map (homOfLE inclusion).op
   simp only [chainMap,
-    FreeAddCommGroup.lift_apply_of, evaluation,
+    FreeAbelianGroup.lift_apply_of, evaluation,
     Category.assoc, ← P.map_comp, ← op_comp]
   rfl
 
@@ -423,17 +423,17 @@ private lemma comp_evaluation_of_natural {J : Type u} (U : J → Opens X) (P : X
     (hT : ∀ {V W : Opens X} (h : V ≤ W) (chain : SupportedChain U W a),
       chainMap U h b (T W chain) = T V (chainMap U h a chain))
     (ht : ∀ tuple : Fin (a + 1) → J, t ≫ Pi.π _ tuple =
-      evaluation U P (CechCochains.inter U tuple) b (T _ (FreeAddCommGroup.of ⟨tuple, le_rfl⟩)))
+      evaluation U P (CechCochains.inter U tuple) b (T _ (FreeAbelianGroup.of ⟨tuple, le_rfl⟩)))
     (V : Opens X) (chain : SupportedChain U V a) :
     t ≫ evaluation U P V a chain = evaluation U P V b (T V chain) := by
   suffices (Preadditive.leftComp _ t).comp (evaluation U P V a) =
       (evaluation U P V b).comp (T V) from DFunLike.congr_fun this chain
-  apply FreeAddCommGroup.lift_ext
+  apply FreeAbelianGroup.lift_ext
   intro tuple
-  change t ≫ evaluation U P V a (FreeAddCommGroup.of tuple) = _
-  simp only [evaluation, FreeAddCommGroup.lift_apply_of, ← Category.assoc, ht]
+  change t ≫ evaluation U P V a (FreeAbelianGroup.of tuple) = _
+  simp only [evaluation, FreeAbelianGroup.lift_apply_of, ← Category.assoc, ht]
   change evaluation U P (CechCochains.inter U tuple.val) b
-      (T _ (FreeAddCommGroup.of ⟨tuple.val, le_rfl⟩)) ≫ P.map (homOfLE tuple.property).op = _
+      (T _ (FreeAbelianGroup.of ⟨tuple.val, le_rfl⟩)) ≫ P.map (homOfLE tuple.property).op = _
   rw [← evaluation_chainMap, hT]
   rfl
 
@@ -451,7 +451,7 @@ private lemma homotopy_identity (P : X.Presheaf C) (p : ℕ) :
   intro tuple
   have identity := congrArg (evaluation U P (CechCochains.inter U tuple) (p + 1))
     (chainHomotopy_identity U (CechCochains.inter U tuple) p
-      (FreeAddCommGroup.of ⟨tuple, le_rfl⟩))
+      (FreeAbelianGroup.of ⟨tuple, le_rfl⟩))
   simp only [map_add, map_sub, evaluation_boundary, ← evaluation_homotopy] at identity
   simpa [homotopy, sorting, evaluation, Category.assoc] using identity
 
@@ -465,7 +465,7 @@ private lemma evaluation_projection (P : X.Presheaf C) (V : Opens X) (p : ℕ)
 omit [LinearOrder I] in
 private lemma evaluation_self (P : X.Presheaf C) (p : ℕ) (tuple : Fin (p + 1) → I) :
     evaluation U P (CechCochains.inter U tuple) p
-      (FreeAddCommGroup.of ⟨tuple, le_rfl⟩) = Pi.π _ tuple := by
+      (FreeAbelianGroup.of ⟨tuple, le_rfl⟩) = Pi.π _ tuple := by
   simp [evaluation]
 
 omit [LinearOrder I] in

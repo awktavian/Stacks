@@ -89,7 +89,7 @@ private instance finiteIrreducibleComponents_isLocal_zariski :
     exact Set.mem_iUnion.mpr ⟨j, y.val, y.property, rfl⟩
   let g (j : Fin n) : ↥(W j) → ↥V := fun y => ⟨f (a j) y.val, hmem j y⟩
   have hgc (j : Fin n) : Continuous (g j) :=
-    (((U (a j)).ι.continuous).comp continuous_subtypeVal).subtype_mk (hmem j)
+    (((U (a j)).ι.continuous).comp continuous_subtype_val).subtype_mk (hmem j)
   have hgi (j : Fin n) : Function.Injective (g j) := fun x y hxy =>
     Subtype.ext ((U (a j)).ι.isOpenEmbedding.injective
       (congrArg (fun z : ↥V => (z : X)) hxy))
@@ -185,7 +185,7 @@ instance finiteIrreducibleComponents_isLocal_fppf :
     intro U hU
     let g : (f ⁻¹ᵁ U : Set T) → (U : Set S) := fun x => ⟨f x.val, x.property⟩
     have hgc : Continuous g :=
-      (f.continuous.comp continuous_subtypeVal).subtype_mk fun x => x.property
+      (f.continuous.comp continuous_subtype_val).subtype_mk fun x => x.property
     have hgsurj : Function.Surjective g := fun y => by
       obtain ⟨x, hx⟩ := f.surjective y.val
       exact ⟨⟨x, show f x ∈ U from hx ▸ y.property⟩, Subtype.ext hx⟩

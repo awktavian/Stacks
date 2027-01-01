@@ -135,7 +135,7 @@ of that subspace. -/
 def restrictIrreducibleCloseds {X : Type*} [TopologicalSpace X] (Z : Set X)
     (Y : IrreducibleCloseds X) (hY : (Y : Set X) ⊆ Z) : IrreducibleCloseds Z where
   carrier := Subtype.val ⁻¹' (Y : Set X)
-  isClosed' := Y.isClosed.preimage continuous_subtypeVal
+  isClosed' := Y.isClosed.preimage continuous_subtype_val
   isIrreducible' := by
     let : IrreducibleSpace (Y : Set X) := isIrreducible_iff_irreducibleSpace.mp Y.isIrreducible
     have h := (IrreducibleSpace.isIrreducible_univ (Y : Set X)).image (Set.inclusion hY)

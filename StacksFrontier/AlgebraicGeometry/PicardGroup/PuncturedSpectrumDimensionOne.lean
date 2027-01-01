@@ -98,7 +98,7 @@ theorem discreteTopology_of_notMem_closedPoint (R : CommRingCat.{u}) [IsLocalRin
     Subtype.ext (PrimeSpectrum.ext
       (((IsMinimalPrime.iff_minimal _).mp (hmin b)).eq_of_le a.val.isPrime
         ((PrimeSpectrum.le_iff_specializes a.val b.val).mpr
-          (hab.map continuous_subtypeVal))))
+          (hab.map continuous_subtype_val))))
   exact Finite.instDiscreteTopology
 
 /-- **The Picard group of the punctured spectrum of a Noetherian local ring of Krull dimension

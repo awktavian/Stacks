@@ -302,7 +302,7 @@ theorem isOpen_setOf_invertible_localizedModule {B M : Type u} [CommRing B] [Add
       exact Module.Invertible.congr (LinearEquiv.ofFinrankEq _ _
         (by rw [Module.finrank_self]; exact hr.symm))
   rw [hset]
-  exact Module.isOpen_freeLocus.isOpenMap_subtypeVal _
+  exact Module.isOpen_freeLocus.isOpenMap_subtype_val _
     (Module.isLocallyConstant_rankAtStalk_freeLocus.isOpen_fiber 1)
 
 /-- **The Gorenstein locus of a flat quasi-finite algebra is open.** Let `A → B` be a flat

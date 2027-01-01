@@ -368,7 +368,7 @@ private theorem exists_generic_point_component_open {X : Scheme.{u}}
     rcases Set.mem_singleton_iff.mp ha with rfl
     exact ⟨y', hZ'C hgen.mem, rfl⟩
   have hCimage : IsIrreducible (Subtype.val '' C) :=
-    hC.image Subtype.val continuous_subtypeVal.continuousOn
+    hC.image Subtype.val continuous_subtype_val.continuousOn
   have hmax : closure (Subtype.val '' C) ⊆ Z :=
     hZ.2 hCimage.closure hZsubset
   intro p hp
@@ -1341,7 +1341,7 @@ theorem isLocallyConstructible_of_isOpen {X : Scheme.{u}} [IsLocallyNoetherian X
     noetherianSpace_of_isAffineOpen U hU
   have hretro : IsRetrocompact ((U : Set X) ↓∩ W) := fun _ _ _ =>
     TopologicalSpace.NoetherianSpace.isCompact _
-  exact hretro.isConstructible (hW.preimage continuous_subtypeVal)
+  exact hretro.isConstructible (hW.preimage continuous_subtype_val)
 
 /-- **On a locally Noetherian scheme, a generic point of an irreducible component lying in the
 closure of an open subset lies in that open subset.** The open subset is locally constructible, so

@@ -338,12 +338,12 @@ lemma overClassEquiv_degreeZero (Q : Sheaf J AddCommGrpCat.{u}) (U : C) (q : Q.o
   rw [freeYonedaSheafHomEquiv_apply]
   have h2 : ψ.hom.hom.app (op (Over.mk (𝟙 U)))
       ((toSheafify (J.over U) (yoneda.obj (Over.mk (𝟙 U)) ⋙ AddCommGrpCat.free)).app
-        (op (Over.mk (𝟙 U))) (FreeAddCommGroup.of (𝟙 (Over.mk (𝟙 U))))) =
+        (op (Over.mk (𝟙 U))) (FreeAbelianGroup.of (𝟙 (Over.mk (𝟙 U))))) =
       (toSheafify (J.over U) ((Functor.const (Over U)ᵒᵖ).obj
         (AddCommGrpCat.of (ULift.{u} ℤ)))).app (op (Over.mk (𝟙 U))) ⟨1⟩ :=
     (ConcreteCategory.congr_hom (NatTrans.congr_app (toSheafify_naturality (J.over U)
       (TerminalCohomology.freeYonedaIsoConstULiftInt (Over.mk (𝟙 U))
-        Over.mkIdTerminal).hom) (op (Over.mk (𝟙 U)))) (FreeAddCommGroup.of (𝟙 _))).symm.trans rfl
+        Over.mkIdTerminal).hom) (op (Over.mk (𝟙 U)))) (FreeAbelianGroup.of (𝟙 _))).symm.trans rfl
   rw [h2]
   have h3 : (((sheafificationAdjunction (J.over U) AddCommGrpCat.{u}).homEquiv _
       (Q.over U)).symm (sectionConstMap J Q (terminalSection J Q q))).hom.app
@@ -492,42 +492,42 @@ lemma freeYonedaSheafHomEquiv_symm_map (Q : Sheaf J AddCommGrpCat.{u}) {U V : C}
   rw [Equiv.apply_symm_apply, freeYonedaSheafHomEquiv_apply]
   set q' := (OverObjectCohomology.freeYonedaSheafHomEquiv J U Q).symm q
   have hq : q = q'.hom.app (op U) ((toSheafify J (yoneda.obj U ⋙ AddCommGrpCat.free)).app (op U)
-      (FreeAddCommGroup.of (𝟙 U))) := by
+      (FreeAbelianGroup.of (𝟙 U))) := by
     rw [← freeYonedaSheafHomEquiv_apply, Equiv.apply_symm_apply]
   have e1 : ((presheafToSheaf J AddCommGrpCat.{u}).map
         (Functor.whiskerRight (yoneda.map f) AddCommGrpCat.free)).hom.app (op V)
         ((toSheafify J (yoneda.obj V ⋙ AddCommGrpCat.free)).app (op V)
-          (FreeAddCommGroup.of (𝟙 V))) =
+          (FreeAbelianGroup.of (𝟙 V))) =
       (toSheafify J (yoneda.obj U ⋙ AddCommGrpCat.free)).app (op V)
         ((Functor.whiskerRight (yoneda.map f) AddCommGrpCat.free).app (op V)
-          (FreeAddCommGroup.of (𝟙 V))) :=
+          (FreeAbelianGroup.of (𝟙 V))) :=
     (ConcreteCategory.congr_hom (NatTrans.congr_app (toSheafify_naturality J
       (Functor.whiskerRight (yoneda.map f) AddCommGrpCat.free)) (op V)) _).symm
   have e2 : (Functor.whiskerRight (yoneda.map f) AddCommGrpCat.free).app (op V)
-      (FreeAddCommGroup.of (𝟙 V)) =
-      (yoneda.obj U ⋙ AddCommGrpCat.free).map f.op (FreeAddCommGroup.of (𝟙 U)) := by
-    change FreeAddCommGroup.map _ (FreeAddCommGroup.of _) = FreeAddCommGroup.map _ _
+      (FreeAbelianGroup.of (𝟙 V)) =
+      (yoneda.obj U ⋙ AddCommGrpCat.free).map f.op (FreeAbelianGroup.of (𝟙 U)) := by
+    change FreeAbelianGroup.map _ (FreeAbelianGroup.of _) = FreeAbelianGroup.map _ _
     simp
   have e3 := NatTrans.naturality_apply (toSheafify J (yoneda.obj U ⋙ AddCommGrpCat.free)) f.op
-    (FreeAddCommGroup.of (𝟙 U))
+    (FreeAbelianGroup.of (𝟙 U))
   have e4 := NatTrans.naturality_apply q'.hom f.op
-    ((toSheafify J (yoneda.obj U ⋙ AddCommGrpCat.free)).app (op U) (FreeAddCommGroup.of (𝟙 U)))
+    ((toSheafify J (yoneda.obj U ⋙ AddCommGrpCat.free)).app (op U) (FreeAbelianGroup.of (𝟙 U)))
   calc Q.obj.map f.op q
       = Q.obj.map f.op (q'.hom.app (op U) ((toSheafify J (yoneda.obj U ⋙
-          AddCommGrpCat.free)).app (op U) (FreeAddCommGroup.of (𝟙 U)))) := congrArg _ hq
+          AddCommGrpCat.free)).app (op U) (FreeAbelianGroup.of (𝟙 U)))) := congrArg _ hq
     _ = q'.hom.app (op V) ((OverObjectCohomology.freeYonedaSheaf J U).obj.map f.op
           ((toSheafify J (yoneda.obj U ⋙ AddCommGrpCat.free)).app (op U)
-            (FreeAddCommGroup.of (𝟙 U)))) := e4.symm
+            (FreeAbelianGroup.of (𝟙 U)))) := e4.symm
     _ = q'.hom.app (op V) ((toSheafify J (yoneda.obj U ⋙ AddCommGrpCat.free)).app (op V)
-          ((yoneda.obj U ⋙ AddCommGrpCat.free).map f.op (FreeAddCommGroup.of (𝟙 U)))) :=
+          ((yoneda.obj U ⋙ AddCommGrpCat.free).map f.op (FreeAbelianGroup.of (𝟙 U)))) :=
         congrArg _ e3.symm
     _ = q'.hom.app (op V) ((toSheafify J (yoneda.obj U ⋙ AddCommGrpCat.free)).app (op V)
           ((Functor.whiskerRight (yoneda.map f) AddCommGrpCat.free).app (op V)
-            (FreeAddCommGroup.of (𝟙 V)))) := by rw [e2]
+            (FreeAbelianGroup.of (𝟙 V)))) := by rw [e2]
     _ = q'.hom.app (op V) (((presheafToSheaf J AddCommGrpCat.{u}).map
           (Functor.whiskerRight (yoneda.map f) AddCommGrpCat.free)).hom.app (op V)
           ((toSheafify J (yoneda.obj V ⋙ AddCommGrpCat.free)).app (op V)
-            (FreeAddCommGroup.of (𝟙 V)))) := congrArg _ e1.symm
+            (FreeAbelianGroup.of (𝟙 V)))) := congrArg _ e1.symm
     _ = _ := rfl
 
 /-- **Naturality of the class of a torsor over an object.** Let `f : V ⟶ U`, let `T` be a torsor

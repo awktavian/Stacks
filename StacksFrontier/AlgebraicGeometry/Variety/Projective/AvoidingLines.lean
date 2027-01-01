@@ -174,7 +174,7 @@ private theorem exists_isProper_range_eq_image_projection [FiniteDimensional k V
     simp only [Scheme.Hom.comp_base, TopCat.coe_comp, Set.range_comp]
   · refine Topology.IsInducing.topologicalKrullDim_le (f := fun x : I.subscheme =>
       (⟨I.subschemeι.base x, hrange ▸ Set.mem_range_self x⟩ : ↥C)) ?_
-    refine Topology.IsInducing.of_comp (by fun_prop) continuous_subtypeVal ?_
+    refine Topology.IsInducing.of_comp (by fun_prop) continuous_subtype_val ?_
     exact I.subschemeι.isClosedEmbedding.isInducing
 
 /-- **The image of a closed subset under the linear projection is closed.** A closed subset of
@@ -266,7 +266,7 @@ private theorem topologicalKrullDim_image_projection_le [FiniteDimensional k V] 
     ext z
     simp only [Set.mem_image, Set.mem_preimage, Subtype.ext_iff]
   rw [himg]
-  exact (hmclosed F hF).preimage continuous_subtypeVal
+  exact (hmclosed F hF).preimage continuous_subtype_val
 
 /-- **A proper closed subset of `𝐏(V)` misses a closed point.** The closed subset is the zero
 locus of its vanishing ideal, which therefore has an element that some nonzero linear functional

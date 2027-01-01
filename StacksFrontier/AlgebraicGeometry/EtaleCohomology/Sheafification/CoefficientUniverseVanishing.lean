@@ -140,12 +140,12 @@ def generated {U₀ : X.Etaleᵒᵖ} (x : F.obj.obj U₀) : SmallSubpresheaf F :
       rintro _ ⟨φ, rfl⟩
       exact AddSubgroup.subset_closure ⟨φ ≫ ψ, by simp⟩
     exact hle hy
-  · let g := FreeAddCommGroup.lift (fun φ : U₀ ⟶ V ↦ (F.obj.map φ).hom x)
+  · let g := FreeAbelianGroup.lift (fun φ : U₀ ⟶ V ↦ (F.obj.map φ).hom x)
     have hsub : (AddSubgroup.closure (Set.range fun φ : U₀ ⟶ V ↦ (F.obj.map φ).hom x) :
         Set (F.obj.obj V)) ⊆ Set.range g := by
       rw [← AddMonoidHom.coe_range, SetLike.coe_subset_coe, AddSubgroup.closure_le]
       rintro _ ⟨φ, rfl⟩
-      exact ⟨FreeAddCommGroup.of φ, by simp [g]⟩
+      exact ⟨FreeAbelianGroup.of φ, by simp [g]⟩
     have : Small.{u} (Set.range g) := small_range _
     exact small_subset hsub
 

@@ -426,7 +426,7 @@ theorem topologicalKrullDim_compl_lt_nat {X : Type u} [TopologicalSpace X]
   intro p
   let incl : (Uᶜ : Set X) → X := Subtype.val
   have hind : Topology.IsInducing incl := Topology.IsEmbedding.subtypeVal.isInducing
-  have hcont : Continuous incl := continuous_subtypeVal
+  have hcont : Continuous incl := continuous_subtype_val
   let φ : TopologicalSpace.IrreducibleCloseds (Uᶜ : Set X) →
       TopologicalSpace.IrreducibleCloseds X :=
     TopologicalSpace.IrreducibleCloseds.map incl hcont

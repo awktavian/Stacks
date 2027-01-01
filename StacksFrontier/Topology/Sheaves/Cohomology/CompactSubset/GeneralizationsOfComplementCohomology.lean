@@ -97,7 +97,7 @@ variable {X : TopCat.{u}}
 
 /-- The open `U \ E` of the subspace `Eᶜ` of `X`, for `U` an open subset of `X`. -/
 def openDiff (E : Set X) (U : Opens X) : Opens (TopCat.of (Eᶜ : Set X)) :=
-  ⟨Subtype.val ⁻¹' (U : Set X), U.isOpen.preimage continuous_subtypeVal⟩
+  ⟨Subtype.val ⁻¹' (U : Set X), U.isOpen.preimage continuous_subtype_val⟩
 
 /-- A point of `Eᶜ` lies in `openDiff E U` if and only if it lies in `U`. -/
 theorem mem_openDiff {E : Set X} {U : Opens X} {x : TopCat.of (Eᶜ : Set X)} :
@@ -128,9 +128,9 @@ def complementGeneralizationsHomeomorph (E : Set X) :
       left_inv := fun _ ↦ Subtype.ext rfl
       right_inv := fun _ ↦ Subtype.ext (Subtype.ext rfl) }
   continuous_toFun :=
-    (continuous_subtypeVal.subtype_mk _).subtype_mk _
+    (continuous_subtype_val.subtype_mk _).subtype_mk _
   continuous_invFun :=
-    (continuous_subtypeVal.comp continuous_subtypeVal).subtype_mk _
+    (continuous_subtype_val.comp continuous_subtype_val).subtype_mk _
 
 /-- A quasi-compact open neighbourhood of `E` contains every point of `X` specializing to a
 point of `E`, because an open set is stable under generalization. -/

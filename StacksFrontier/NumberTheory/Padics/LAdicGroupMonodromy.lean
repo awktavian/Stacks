@@ -182,14 +182,14 @@ theorem exists_pow_det_stabRestrict_eq_one (R : Γ →* (Matrix m m K)ˣ)
   set H' : Subgroup S := H.comap S.subtype
   set χ : S →* Kˣ := (stabDetHom W).toHomUnits.comp (R.subgroupComap (unitsStabilizer W))
   have hχ : Continuous fun g => (χ g : K) := continuous_det_stabRestrict (W := W)
-    (fun g : S => (R g : Matrix m m K)) (hR.comp continuous_subtypeVal) fun g => g.property.1
+    (fun g : S => (R g : Matrix m m K)) (hR.comp continuous_subtype_val) fun g => g.property.1
   have hH' : ∀ ψ : H' → K, (∀ a b, ψ (a * b) = ψ a + ψ b) → Continuous ψ →
       (∀ a b : H', (b : S) = ⟨φ, hφS⟩ * a * (⟨φ, hφS⟩ : S)⁻¹ → ψ b = ψ a) → ψ = 0 := by
     intro ψ hadd hcont hinv
     set ψ₀ : H → K := fun a => ψ ⟨⟨a, hHS a a.property⟩, a.property⟩
     have h0 : ψ₀ = 0 := hH ψ₀
       (fun a b => hadd ⟨⟨a, hHS a a.property⟩, a.property⟩ ⟨⟨b, hHS b b.property⟩, b.property⟩)
-      (hcont.comp ((continuous_subtypeVal.subtype_mk _).subtype_mk _))
+      (hcont.comp ((continuous_subtype_val.subtype_mk _).subtype_mk _))
       (fun a b hab => hinv _ _ (Subtype.ext hab))
     funext x
     exact congrFun h0 ⟨x.val.val, x.property⟩
@@ -920,7 +920,7 @@ theorem exists_monodromy_weights_frobenius [IsAlgClosed K] (ι : K →+* ℂ)
     set ψ' : ↥(H ⊓ ⊤) → K := fun a => ψ ⟨a, hmem a⟩
     have h0 := hD1 ⊤ inferInstance isOpen_univ ψ'
       (fun a b => hadd ⟨a, hmem a⟩ ⟨b, hmem b⟩)
-      (hcont.comp (continuous_subtypeVal.subtype_mk _))
+      (hcont.comp (continuous_subtype_val.subtype_mk _))
       (fun a b hab => hinv _ _ (by rwa [Subgroup.index_top, pow_one] at hab))
     funext a
     exact congrFun h0 ⟨a, a.property, Subgroup.mem_top _⟩

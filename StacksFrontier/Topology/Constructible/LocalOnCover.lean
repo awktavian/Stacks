@@ -134,7 +134,7 @@ private lemma prespectralSpace_subtype_of_isConstructible [PrespectralSpace X]
   refine IsTopologicalBasis.of_isOpen_of_subset
     (s' := {V : Set ↥E | IsOpen V ∧ IsCompact V}) (fun _ ⟨h, _⟩ => h) hB_base ?_
   rintro _ ⟨U, ⟨hUopen, hUcompact⟩, rfl⟩
-  refine ⟨continuous_subtypeVal.isOpen_preimage U hUopen, ?_⟩
+  refine ⟨continuous_subtype_val.isOpen_preimage U hUopen, ?_⟩
   rw [IsEmbedding.subtypeVal.isCompact_iff, Subtype.image_preimage_coe]
   exact hE_retro hUcompact hUopen
 
@@ -154,8 +154,8 @@ lemma inclusion_preimage_isConstructible [PrespectralSpace X]
       invFun := fun y => ⟨y.val.val, y.property⟩
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl
-      continuous_toFun := (continuous_subtypeVal.subtype_mk _).subtype_mk _
-      continuous_invFun := (continuous_subtypeVal.comp continuous_subtypeVal).subtype_mk _ }
+      continuous_toFun := (continuous_subtype_val.subtype_mk _).subtype_mk _
+      continuous_invFun := (continuous_subtype_val.comp continuous_subtype_val).subtype_mk _ }
   refine IsConstructible.preimage (continuous_inclusion h_sub) (fun V hVopen hVrc => ?_) hF
   -- Retrocompactness of `V` pulled back through `E` transfers to `E'` via `φ`.
   have hpull := isRetrocompact_preimage_subtypeVal
@@ -186,7 +186,7 @@ lemma base_case_diff_image [PrespectralSpace X]
     simp
   refine IsConstructible.image_of_isClosedEmbedding
     ⟨IsEmbedding.inclusion h_sub,
-      hrange ▸ (hV_open.preimage continuous_subtypeVal).isClosed_compl⟩ ?_ hF
+      hrange ▸ (hV_open.preimage continuous_subtype_val).isClosed_compl⟩ ?_ hF
   rw [hrange, compl_compl]
   exact isRetrocompact_preimage_subtypeVal hU_rc hV_open hV_rc
 

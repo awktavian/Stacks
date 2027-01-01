@@ -130,8 +130,8 @@ public theorem _root_.IsIrreducible.open_inter {L V : Set α} (hL : IsIrreducibl
   have : IrreducibleSpace L := Subtype.irreducibleSpace hL
   have h : IsPreirreducible ((Subtype.val : L → α) ⁻¹' V) :=
     (IrreducibleSpace.isIrreducible_univ L).2.open_subset
-      (hV.preimage continuous_subtypeVal) (Set.subset_univ _)
-  have himg := h.image _ continuous_subtypeVal.continuousOn
+      (hV.preimage continuous_subtype_val) (Set.subset_univ _)
+  have himg := h.image _ continuous_subtype_val.continuousOn
   rw [Subtype.image_preimage_coe, Set.inter_comm] at himg
   exact ⟨hne, himg⟩
 
@@ -148,7 +148,7 @@ public theorem exists_isOpen_isIrreducible_inter_subset [NoetherianSpace α] [Qu
   obtain ⟨W, hWo, hWirr, -, -, hWS⟩ :=
     Stacks.Topology.Irreducible.exists_isIrreducible_opens_of_isLocallyClosed_cover
       (fun i ↦ (Subtype.val : Z → α) ⁻¹' S i)
-      (fun i ↦ (hS i).preimage continuous_subtypeVal)
+      (fun i ↦ (hS i).preimage continuous_subtype_val)
       (by rw [← Set.preimage_iUnion, hcov, Set.preimage_univ])
   obtain ⟨z, hz⟩ := hne
   obtain ⟨c, hc, -⟩ := exists_mem_irreducibleComponents_subset_of_isIrreducible
@@ -157,7 +157,7 @@ public theorem exists_isOpen_isIrreducible_inter_subset [NoetherianSpace α] [Qu
   have himg : V ∩ Z = Subtype.val '' W ⟨c, hc⟩ := by
     rw [← hVW, Subtype.image_preimage_coe, Set.inter_comm]
   obtain ⟨i, hi⟩ := hWS ⟨c, hc⟩
-  refine ⟨V, hV, himg ▸ (hWirr ⟨c, hc⟩).image _ continuous_subtypeVal.continuousOn, i, ?_⟩
+  refine ⟨V, hV, himg ▸ (hWirr ⟨c, hc⟩).image _ continuous_subtype_val.continuousOn, i, ?_⟩
   rw [himg]
   exact Set.image_subset_iff.mpr hi
 

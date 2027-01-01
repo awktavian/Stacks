@@ -168,7 +168,7 @@ private lemma isClosed_of_isPullback_of_isClosed
   have hxFiber : IsClosed ({f.asFiber (g'.base x')} : Set (f.fiber (f.base (g'.base x')))) := by
     have h : IsClosed ({⟨g'.base x', by simp⟩} :
         Set (f.base ⁻¹' ({f.base (g'.base x')} : Set S))) := by
-      convert hxclosed.preimage continuous_subtypeVal using 1
+      convert hxclosed.preimage continuous_subtype_val using 1
       ext z
       simp only [Set.mem_singleton_iff, Set.mem_preimage]
       exact ⟨fun hz => congrArg Subtype.val hz, fun hz => Subtype.ext hz⟩

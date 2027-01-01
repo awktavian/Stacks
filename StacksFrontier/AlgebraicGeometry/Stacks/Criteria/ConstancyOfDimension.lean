@@ -73,7 +73,7 @@ private lemma exists_immediate_specialization_in_open
   obtain ⟨t, ht⟩ : η ∈ Set.range f := by rwa [Scheme.range_fromSpecStalk]
   have htm : t ≠ m := fun e => hxU (ht.symm.trans ((congrArg f e).trans hm) ▸ hηU)
   let V : Set S := Subtype.val ⁻¹' (f ⁻¹' U)
-  have hVopen : IsOpen V := (hU.preimage f.continuous).preimage continuous_subtypeVal
+  have hVopen : IsOpen V := (hU.preimage f.continuous).preimage continuous_subtype_val
   have hVne : V.Nonempty := ⟨⟨t, htm⟩, show f t ∈ U from ht ▸ hηU⟩
   obtain ⟨z, hzV, hzclosed⟩ :=
     nonempty_inter_closedPoints (X := ↥S) hVne hVopen.isLocallyClosed

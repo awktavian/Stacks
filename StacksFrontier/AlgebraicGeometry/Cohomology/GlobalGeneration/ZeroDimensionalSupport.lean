@@ -123,7 +123,7 @@ theorem exists_open_neighborhood_meets_support_singleton
   let W : Type u := {y : U // (y.val : X) ∈ S}
   let e := subtypeInterHomeomorph S (U : Set X)
   have hWclosed : IsClosed {y : U | (y.val : X) ∈ S} :=
-    hSclosed.preimage continuous_subtypeVal
+    hSclosed.preimage continuous_subtype_val
   let : IsNoetherianRing Γ(X, U) :=
     IsLocallyNoetherian.component_noetherian ⟨U, hUaff⟩
   let : NoetherianSpace U := noetherianSpace_of_isAffineOpen U hUaff
@@ -135,7 +135,7 @@ theorem exists_open_neighborhood_meets_support_singleton
     (Topology.IsEmbedding.subtypeVal.isInducing.topologicalKrullDim_le).trans hF
   let : DiscreteTopology V := discrete_of_noetherian_topologicalKrullDim_le_zero hVdim
   let v : V := ⟨x, hxU⟩
-  have hVopen : IsOpen {y : S | (y.val : X) ∈ U} := U.is_open'.preimage continuous_subtypeVal
+  have hVopen : IsOpen {y : S | (y.val : X) ∈ U} := U.is_open'.preimage continuous_subtype_val
   have hsingle : IsOpen ({v} : Set V) := isOpen_discrete _
   have hsingleS : IsOpen ({x} : Set S) := by
     have himage : IsOpen ((fun y : V ↦ (y.val : S)) '' ({v} : Set V)) :=

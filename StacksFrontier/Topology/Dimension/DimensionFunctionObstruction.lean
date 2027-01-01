@@ -129,10 +129,10 @@ theorem IsLocallyNoetherianSpace.subtype (hX : IsLocallyNoetherianSpace X) (S : 
     IsLocallyNoetherianSpace S := by
   intro x
   obtain ⟨U, hUopen, hxU, hUnoeth⟩ := hX x.val
-  refine ⟨Subtype.val ⁻¹' U, hUopen.preimage continuous_subtypeVal, hxU, ?_⟩
+  refine ⟨Subtype.val ⁻¹' U, hUopen.preimage continuous_subtype_val, hxU, ?_⟩
   have hi : Topology.IsInducing
       (fun p : (Subtype.val ⁻¹' U : Set S) => (⟨p.val.val, p.property⟩ : U)) := by
-    refine Topology.IsInducing.of_comp (by fun_prop) continuous_subtypeVal ?_
+    refine Topology.IsInducing.of_comp (by fun_prop) continuous_subtype_val ?_
     have h : Topology.IsInducing ((Subtype.val : S → X) ∘
         (Subtype.val : (Subtype.val ⁻¹' U : Set S) → S)) :=
       Topology.IsInducing.subtypeVal.comp Topology.IsInducing.subtypeVal

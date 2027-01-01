@@ -413,7 +413,7 @@ private lemma fromSpecStalk_preimage_eq_puncturedSpectrum (U : X.Opens)
         (Set.singleton_subset_iff.mpr hξW)
     have hback : (ξ : X) ⤳ f p :=
       (hξ.specializes (hZ.2 hW.1 hZW (hCW (subset_closure (Set.mem_singleton y))))).map
-        continuous_subtypeVal
+        continuous_subtype_val
     have hpoint : f p = (ξ : X) := (inseparable_iff_specializes_and.mpr ⟨hspec, hback⟩).eq
     exact hp (f.isEmbedding.injective (by rw [hfclosed, hpoint]))
 
@@ -474,7 +474,7 @@ private lemma exists_mem_open_specializes_of_mem_closure
   set η : genericPoints C := genericPoints.ofComponent ⟨D, hD⟩ with hη
   have hηD : IsGenericPoint η.val D := genericPoints.isGenericPoint_ofComponent ⟨D, hD⟩
   set W' : Set C := {c | (c.val : Y) ∈ W} with hW'
-  have hW'open : IsOpen W' := W.is_open'.preimage continuous_subtypeVal
+  have hW'open : IsOpen W' := W.is_open'.preimage continuous_subtype_val
   have hW'dense : closure W' = Set.univ := by
     rw [Topology.IsInducing.subtypeVal.closure_eq_preimage_closure_image]
     have himage : Subtype.val '' W' = (W : Set Y) := by
@@ -489,7 +489,7 @@ private lemma exists_mem_open_specializes_of_mem_closure
   have hηW : η.val ∈ W' := (hηD.mem_open_set_iff hW'open).2 ⟨c, hOD hcO, hcW⟩
   exact ⟨V.ι η.val.val, hηW,
     (hηD.specializes (hxD (subset_closure (Set.mem_singleton xC)))).map
-      (continuous_subtypeVal.comp continuous_subtypeVal)⟩
+      (continuous_subtype_val.comp continuous_subtype_val)⟩
 
 /-- With the hypotheses of
 `Stacks.Divisors.krullDimLE_one_stalk_at_genericPoint_compl_affineOpenImmersion`, if `U` is dense

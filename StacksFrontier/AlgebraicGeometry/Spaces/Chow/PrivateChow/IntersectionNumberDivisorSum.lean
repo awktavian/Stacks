@@ -58,7 +58,7 @@ theorem topologicalKrullDim_le_of_isClosed_ne_univ {α : Type*} [TopologicalSpac
     rw [topologicalKrullDim, Order.krullDim_eq_bot]
     exact bot_le
   let img : IrreducibleCloseds T → IrreducibleCloseds α := fun C =>
-    ⟨Subtype.val '' (C : Set T), C.isIrreducible.image _ continuous_subtypeVal.continuousOn,
+    ⟨Subtype.val '' (C : Set T), C.isIrreducible.image _ continuous_subtype_val.continuousOn,
       hT.isClosedEmbedding_subtypeVal.isClosedMap _ C.isClosed⟩
   let φ : WithTop (IrreducibleCloseds T) → IrreducibleCloseds α := fun C =>
     WithTop.recTopCoe ⟨Set.univ, IrreducibleSpace.isIrreducible_univ _, isClosed_univ⟩ img C

@@ -89,7 +89,7 @@ private theorem finite_irreducibleComponents_open_of_finite
   let spec (C : irreducibleComponents (U : Set X)) :
       ∃ D : Set X, D ∈ irreducibleComponents X ∧ closureImage C ⊆ D :=
     exists_mem_irreducibleComponents_subset_of_isIrreducible (closureImage C)
-      (C.property.1.image j continuous_subtypeVal.continuousOn).closure
+      (C.property.1.image j continuous_subtype_val.continuousOn).closure
   let toX (C : irreducibleComponents (U : Set X)) : irreducibleComponents X :=
     ⟨Classical.choose (spec C), (Classical.choose_spec (spec C)).1⟩
   have hsub (C : irreducibleComponents (U : Set X)) : closureImage C ⊆ (toX C).val :=

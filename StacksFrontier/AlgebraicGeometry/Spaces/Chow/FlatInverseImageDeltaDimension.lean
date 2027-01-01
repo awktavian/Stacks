@@ -250,7 +250,7 @@ theorem deltaDimensionClosed_eq_biSup (sX : X ⟶ D.space) (hX : D.IsGood sX)
     · rw [show t = (hW.1.genericPoint : T).val from by rw [hηt]]
     · have hlt : inducedDimensionValue D.site D.base D.base_mem D.delta sX t <
           inducedDimensionValue D.site D.base D.base_mem D.delta sX hW.1.genericPoint.val :=
-        hanti ((hη.specializes (hsub (subset_closure rfl))).map continuous_subtypeVal)
+        hanti ((hη.specializes (hsub (subset_closure rfl))).map continuous_subtype_val)
           (fun h => hηt (Subtype.ext h))
       exact WithBotTop.coe_le_coe.mpr hlt.le
 
@@ -501,7 +501,7 @@ theorem IntegralClosedSubspace.deltaDimensionClosed_preimagePointSet_eq (sX : X 
         (Subtype.val '' (C : Set (Z.preimagePointSet D.site D.base D.base_mem f))) := by
       simpa [hCclosed.closure_eq] using
         (C.property.1.isGenericPoint_genericPoint
-          (isClosed_of_mem_irreducibleComponents _ C.property)).image continuous_subtypeVal
+          (isClosed_of_mem_irreducibleComponents _ C.property)).image continuous_subtype_val
     have hgen' : IsGenericPoint (C.property.1.genericPoint : Z.preimagePointSet D.site D.base
         D.base_mem f).val
         (subspacePointSet D.site D.base D.base_mem X
@@ -560,7 +560,7 @@ theorem deltaDimensionClosed_preimage_eq_iSup_add (sX : X ⟶ D.space) (hX : D.I
       (Subtype.val '' (C : Set T))).Nonempty
   · rw [iSup_pos hC]
     obtain ⟨Z, hZ⟩ := exists_integralClosedSubspace_subspacePointSet_eq D sY hY
-      ⟨Subtype.val '' (C : Set T), C.property.1.image _ continuous_subtypeVal.continuousOn, hScl C⟩
+      ⟨Subtype.val '' (C : Set T), C.property.1.image _ continuous_subtype_val.continuousOn, hScl C⟩
     have hZset : subspacePointSet D.site D.base D.base_mem Y Z.subspace =
         Subtype.val '' (C : Set T) := hZ
     have hpre : Z.preimagePointSet D.site D.base D.base_mem f =

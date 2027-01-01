@@ -61,7 +61,7 @@ theorem isRetrocompact_of_isLocallyNoetherian {X : Scheme.{u}} [IsLocallyNoether
   have : TopologicalSpace.NoetherianSpace V.toScheme := inferInstance
   have hc : IsCompact ((Subtype.val : V → X) ⁻¹' s) :=
     TopologicalSpace.NoetherianSpace.isCompact (α := V.toScheme) _
-  have himage := hc.image continuous_subtypeVal
+  have himage := hc.image continuous_subtype_val
   have heq : (Subtype.val : V → X) '' ((Subtype.val : V → X) ⁻¹' s) = s ∩ K :=
     Set.ext fun y ↦ ⟨fun ⟨z, hz, hzy⟩ ↦ hzy ▸ ⟨hz, z.property⟩,
       fun ⟨hs, hk⟩ ↦ ⟨⟨y, hk⟩, hs, rfl⟩⟩

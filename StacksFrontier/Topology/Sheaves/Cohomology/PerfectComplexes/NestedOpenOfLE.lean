@@ -54,7 +54,7 @@ variable {X : RingedSpace.{u, u}} (U W : Opens X)
 /-- `U` read as an open of the subspace `W`, for `U ≤ W`: the preimage of `U` under the
 inclusion of `W`. -/
 def nestedOpenOfLE : Opens (X.restrict W.isOpenEmbedding) :=
-  ⟨Subtype.val ⁻¹' (U : Set X), U.isOpen.preimage continuous_subtypeVal⟩
+  ⟨Subtype.val ⁻¹' (U : Set X), U.isOpen.preimage continuous_subtype_val⟩
 
 /-- The image in `X` of `U` read as an open of `W` is `U` again. -/
 theorem image_nestedOpenOfLE (hUW : U ≤ W) :
@@ -92,7 +92,7 @@ theorem isClosed_image_nestedPreimage (T : Set X) (hT : IsClosed T)
     ext y
     exact ⟨by rintro ⟨z, hz, rfl⟩; exact hz, fun hy => ⟨⟨y, hTWU ⟨hy, y.property⟩⟩, hy, rfl⟩⟩
   rw [himage]
-  exact hT.preimage continuous_subtypeVal
+  exact hT.preimage continuous_subtype_val
 
 end Stacks.Cohomology.ClosedSupportPerfect
 

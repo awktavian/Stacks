@@ -313,8 +313,8 @@ private theorem topologicalKrullDim_supp_pushforward_of_isIso {X Y : Scheme.{u}}
           invFun := fun y => ⟨e.inv y.val, (hs (e.inv y.val)).mp (by simp)⟩
           left_inv := fun x => Subtype.ext (by simp)
           right_inv := fun y => Subtype.ext (by simp) }
-      continuous_toFun := (e.hom.continuous.comp continuous_subtypeVal).subtype_mk _
-      continuous_invFun := (e.inv.continuous.comp continuous_subtypeVal).subtype_mk _ }
+      continuous_toFun := (e.hom.continuous.comp continuous_subtype_val).subtype_mk _
+      continuous_invFun := (e.inv.continuous.comp continuous_subtype_val).subtype_mk _ }
   exact ehomeo.isHomeomorph.topologicalKrullDim_eq.symm
 
 /-- The support dimension is unchanged by direct image along a finite morphism of spectra: on

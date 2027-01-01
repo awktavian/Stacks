@@ -572,7 +572,7 @@ private lemma gabberCompletionEvaluation_continuous.{v}
   let : TopologicalSpace (gabberPolynomialTruncation n) := ⊥
   let : DiscreteTopology (gabberPolynomialTruncation n) := ⟨rfl⟩
   have hcoord : Continuous (fun x : GabberCompletion.{v} => x.val n) :=
-    (continuous_apply n).comp continuous_subtypeVal
+    (continuous_apply n).comp continuous_subtype_val
   change Continuous (fun x : GabberCompletion.{v} =>
     gabberEvaluationQuotient.{v} γ n (x.val n))
   exact continuous_of_discreteTopology.comp hcoord

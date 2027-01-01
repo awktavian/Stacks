@@ -1185,10 +1185,10 @@ private lemma additivePresheafGroup_mul_apply
   let z := Stacks.Cohomology.Torsors.freeAbelianGenerators P
   have ha : z ≫ underlyingAdditivePresheaf.map a = f := by
     ext W y
-    exact FreeAddCommGroup.lift_apply_of (fun s => (f.app W s : A.obj W)) y
+    exact FreeAbelianGroup.lift_apply_of (fun s => (f.app W s : A.obj W)) y
   have hb : z ≫ underlyingAdditivePresheaf.map b = g := by
     ext W y
-    exact FreeAddCommGroup.lift_apply_of (fun s => (g.app W s : A.obj W)) y
+    exact FreeAbelianGroup.lift_apply_of (fun s => (g.app W s : A.obj W)) y
   have hab : a * b = a + b := by
     simp [Hom.mul_def, Preadditive.mul_def]
   have hfg : f * g = z ≫ underlyingAdditivePresheaf.map (a + b) := by
@@ -1196,11 +1196,11 @@ private lemma additivePresheafGroup_mul_apply
     rw [Functor.map_mul, MonObj.comp_mul, ha, hb]
     rfl
   rw [hfg]
-  change (a.app V + b.app V) (FreeAddCommGroup.of x) = _
-  change a.app V (FreeAddCommGroup.of x) + b.app V (FreeAddCommGroup.of x) = _
+  change (a.app V + b.app V) (FreeAbelianGroup.of x) = _
+  change a.app V (FreeAbelianGroup.of x) + b.app V (FreeAbelianGroup.of x) = _
   exact congrArg₂ (· + ·)
-    (FreeAddCommGroup.lift_apply_of (fun s => (f.app V s : A.obj V)) x)
-    (FreeAddCommGroup.lift_apply_of (fun s => (g.app V s : A.obj V)) x)
+    (FreeAbelianGroup.lift_apply_of (fun s => (f.app V s : A.obj V)) x)
+    (FreeAbelianGroup.lift_apply_of (fun s => (g.app V s : A.obj V)) x)
 
 /-- Yoneda identifies the group `yoneda.obj W ⟶ (additivePresheafGroup A).X` with the group
 `A.obj (op W)` of sections of `A` over `W`. -/

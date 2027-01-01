@@ -737,9 +737,9 @@ element of the `n`-th exterior power of the free abelian group on the morphisms 
 def signTwistWedge (U : SpacesEtale B S hS X) (n : ℕ)
     (hsep : IsSeparated B S hS U.obj.hom.hom) {V : SpacesEtale B S hS X}
     (φ : V ⟶ diagonalComplement B S hS X U n hsep) :
-    ⋀[ℤ]^n (FreeAddCommGroup (V ⟶ U)) :=
+    ⋀[ℤ]^n (FreeAbelianGroup (V ⟶ U)) :=
   exteriorPower.ιMulti ℤ n fun i =>
-    FreeAddCommGroup.of (φ ≫ diagonalComplementι B S hS X U n hsep ≫
+    FreeAbelianGroup.of (φ ≫ diagonalComplementι B S hS X U n hsep ≫
       Pi.π (fun _ : Fin n => U) i)
 
 /-- Translating a morphism `V ⟶ W` by `σ` permutes its components: the component of index `i`
@@ -760,16 +760,16 @@ theorem signTwistWedge_comp_diagonalComplementAut (U : SpacesEtale B S hS X) (n 
     signTwistWedge B S hS X U n hsep
         (φ ≫ (diagonalComplementAut B S hS X U n hsep σ).asIso.hom) =
       ((Equiv.Perm.sign σ : ℤˣ) : ℤ) • signTwistWedge B S hS X U n hsep φ := by
-  have hfam : (fun i => FreeAddCommGroup.of
+  have hfam : (fun i => FreeAbelianGroup.of
         ((φ ≫ (diagonalComplementAut B S hS X U n hsep σ).asIso.hom) ≫
           diagonalComplementι B S hS X U n hsep ≫ Pi.π (fun _ : Fin n => U) i)) =
-      (fun i => FreeAddCommGroup.of (φ ≫ diagonalComplementι B S hS X U n hsep ≫
+      (fun i => FreeAbelianGroup.of (φ ≫ diagonalComplementι B S hS X U n hsep ≫
         Pi.π (fun _ : Fin n => U) i)) ∘ (σ⁻¹ : Equiv.Perm (Fin n)) :=
-    funext fun i => congrArg FreeAddCommGroup.of
+    funext fun i => congrArg FreeAbelianGroup.of
       (comp_diagonalComplementAut_comp_π B S hS X U n hsep φ σ i)
   have h := AlternatingMap.map_perm (exteriorPower.ιMulti ℤ n
-      (M := FreeAddCommGroup (V ⟶ U)))
-    (fun i => FreeAddCommGroup.of (φ ≫ diagonalComplementι B S hS X U n hsep ≫
+      (M := FreeAbelianGroup (V ⟶ U)))
+    (fun i => FreeAbelianGroup.of (φ ≫ diagonalComplementι B S hS X U n hsep ≫
       Pi.π (fun _ : Fin n => U) i)) σ⁻¹
   rw [Equiv.Perm.sign_inv] at h
   simp only [signTwistWedge]
@@ -792,17 +792,17 @@ def signTwistToExteriorPowerApp (U : SpacesEtale B S hS X) (n : ℕ)
       (AddCommGrpCat.presheafExteriorPower
         (freeAbelianRepresentablePresheaf B S hS X U) n).obj V :=
   AddCommGrpCat.ofHom (QuotientAddGroup.lift _
-    (FreeAddCommGroup.lift fun φ : V.unop ⟶ diagonalComplement B S hS X U n hsep =>
+    (FreeAbelianGroup.lift fun φ : V.unop ⟶ diagonalComplement B S hS X U n hsep =>
       signTwistWedge B S hS X U n hsep φ) (by
       intro x hx
       refine (show characterRelations (diagonalComplement B S hS X U n hsep)
           (diagonalComplementAut B S hS X U n hsep) Equiv.Perm.sign V.unop ≤
-          (FreeAddCommGroup.lift fun φ : V.unop ⟶ diagonalComplement B S hS X U n hsep =>
+          (FreeAbelianGroup.lift fun φ : V.unop ⟶ diagonalComplement B S hS X U n hsep =>
             signTwistWedge B S hS X U n hsep φ).ker from ?_) hx
       rw [characterRelations, AddSubgroup.closure_le]
       rintro y ⟨g, φ, rfl⟩
       simp only [SetLike.mem_coe, AddMonoidHom.mem_ker, map_sub, map_zsmul,
-        FreeAddCommGroup.lift_apply_of, sub_eq_zero]
+        FreeAbelianGroup.lift_apply_of, sub_eq_zero]
       exact signTwistWedge_comp_diagonalComplementAut B S hS X U n hsep φ g))
 
 /-- `signTwistToExteriorPowerApp` sends the twisted generator of a morphism `V ⟶ W` to the wedge
@@ -815,7 +815,7 @@ theorem signTwistToExteriorPowerApp_twistedGenerator (U : SpacesEtale B S hS X) 
         (twistedGenerator (diagonalComplement B S hS X U n hsep)
           (diagonalComplementAut B S hS X U n hsep) Equiv.Perm.sign φ) =
       signTwistWedge B S hS X U n hsep φ :=
-  FreeAddCommGroup.lift_apply_of _ _
+  FreeAbelianGroup.lift_apply_of _ _
 
 /-- The map from the sign-twisted free abelian presheaf on `W` to the `n`-th exterior power of
 the free abelian presheaf on `U`: the class of a morphism `V ⟶ W` goes to the wedge of its
@@ -847,7 +847,7 @@ def signTwistToExteriorPower (U : SpacesEtale B S hS X) (n : ℕ)
     simp only [signTwistWedge]
     refine Eq.trans ?_ (exteriorPower.map_apply_ιMulti
       ((freeAbelianRepresentablePresheaf B S hS X U).map m).hom.toIntLinearMap
-      (fun i => FreeAddCommGroup.of (φ ≫ diagonalComplementι B S hS X U n hsep ≫
+      (fun i => FreeAbelianGroup.of (φ ≫ diagonalComplementι B S hS X U n hsep ≫
         Pi.π (fun _ : Fin n => U) i))).symm
     congr 1
 

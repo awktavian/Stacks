@@ -357,10 +357,10 @@ theorem isClosed_of_stableUnderSpecialization_of_forall_notMem_of_isLocallyNoeth
   have : QuasiSober U := hemb.quasiSober
   have hclosed : IsClosed (Subtype.val ⁻¹' E : Set U) := by
     refine isClosed_of_stableUnderSpecialization_of_forall_notMem
-      (hspec.preimage continuous_subtypeVal) fun η hη ↦ ?_
+      (hspec.preimage continuous_subtype_val) fun η hη ↦ ?_
     obtain ⟨O, hO, hηO, hOE⟩ := hnbhd η hη
-    exact ⟨Subtype.val ⁻¹' O, hO.preimage continuous_subtypeVal, hηO,
-      fun t ht hηt ↦ hOE t ht (hηt.map continuous_subtypeVal)⟩
+    exact ⟨Subtype.val ⁻¹' O, hO.preimage continuous_subtype_val, hηO,
+      fun t ht hηt ↦ hOE t ht (hηt.map continuous_subtype_val)⟩
   refine mem_nhds_iff.mpr ⟨_, ?_, hemb.isOpenMap _ hclosed.isOpen_compl, ⟨⟨x, hxU⟩, hx, rfl⟩⟩
   rintro _ ⟨⟨y, hy⟩, hy', rfl⟩
   exact hy'

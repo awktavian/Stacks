@@ -154,7 +154,7 @@ def toTopCat : SimplicialOpen X ⥤ TopCat.{u} where
   obj U := TopCat.of U.toOpens
   map {U V} f := TopCat.ofHom
     ⟨fun x => ⟨X.map f.base x.val, SimplicialOpen.Hom.le f x.property⟩,
-      ((X.map f.base).hom.continuous.comp continuous_subtypeVal).subtype_mk _⟩
+      ((X.map f.base).hom.continuous.comp continuous_subtype_val).subtype_mk _⟩
   map_id U := by
     ext x
     exact ConcreteCategory.congr_hom (X.map_id _) x.val

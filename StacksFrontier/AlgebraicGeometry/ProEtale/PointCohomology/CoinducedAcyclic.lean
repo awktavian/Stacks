@@ -109,7 +109,7 @@ def nervePointHomeo (n : ℕ) : FibrePower (coverPointMap E) n ≃ₜ
   (Continuous.homeoOfEquivCompactToT2 (f := (nervePointEquiv E n).symm) (by
     refine continuous_sigma fun i ↦ ?_
     refine Continuous.subtype_mk (continuous_pi fun a ↦ ?_) _
-    exact continuous_sigmaMk.comp ((continuous_apply a).comp continuous_subtypeVal))).symm
+    exact continuous_sigmaMk.comp ((continuous_apply a).comp continuous_subtype_val))).symm
 
 /-- The homeomorphism `nervePointHomeo` is given by `nervePointEquiv`. -/
 lemma nervePointHomeo_apply (n : ℕ) (x : FibrePower (coverPointMap E) n) :

@@ -185,7 +185,7 @@ lemma quasiSober_of_stableUnderGeneralization [SpectralSpace X]
     QuasiSober W := by
   refine ⟨fun {S} hS_irr hS_closed => ?_⟩
   obtain ⟨x, hx⟩ := QuasiSober.sober
-    (hS_irr.image Subtype.val continuous_subtypeVal.continuousOn).closure isClosed_closure
+    (hS_irr.image Subtype.val continuous_subtype_val.continuousOn).closure isClosed_closure
   obtain ⟨w, hw⟩ := hS_irr.nonempty
   refine ⟨⟨x, hW_gen (hx.specializes (subset_closure ⟨w, hw, rfl⟩)) w.property⟩,
       Set.ext fun z => ?_⟩
@@ -233,7 +233,7 @@ lemma prespectral_of_stableUnderGeneralization [SpectralSpace X]
     (W : Set X) (hW_compact : IsCompact W) (hW_gen : StableUnderGeneralization W) :
     PrespectralSpace W :=
   .of_isInducing Subtype.val Topology.IsInducing.subtypeVal
-    ⟨continuous_subtypeVal, fun V hVo hVc => by
+    ⟨continuous_subtype_val, fun V hVo hVc => by
       rw [Subtype.isCompact_iff, Subtype.image_preimage_coe]
       exact (@IsClosed.inter X W V (constructibleTopology X)
         (isClosed_constructibleTopology_of_isStableCompact W hW_compact hW_gen)
@@ -347,14 +347,14 @@ lemma canonicalMap_surjective {I : Type*} [Nonempty I] (U : I → Set X)
 lemma canonicalMap_continuous {I : Type*} [Nonempty I] (U : I → Set X)
     (W : Set X) (hW : W ⊆ ⋂ i, U i) :
     Continuous (canonicalMap U W hW) :=
-  (continuous_pi fun _ => continuous_subtypeVal.codRestrict _).subtype_mk _
+  (continuous_pi fun _ => continuous_subtype_val.codRestrict _).subtype_mk _
 
 /-- `invLimitToW` is continuous. -/
 lemma invLimitToW_continuous {I : Type*} [Nonempty I] (U : I → Set X)
     (hdir : ∀ i j, ∃ k, U k ⊆ U i ∩ U j)
     (W : Set X) (hWeq : W = ⋂ i, U i) :
     Continuous (invLimitToW U hdir W hWeq) :=
-  (continuous_pi_iff.mp continuous_subtypeVal (Classical.arbitrary I)).subtypeVal.subtype_mk _
+  (continuous_pi_iff.mp continuous_subtype_val (Classical.arbitrary I)).subtypeVal.subtype_mk _
 
 /-- Conclusion (b): the canonical map `W → InvLimit U` is a homeomorphism. -/
 @[stacks 0A31 "conclusion (b): W ≅ lim U_i"]

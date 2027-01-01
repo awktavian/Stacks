@@ -174,7 +174,7 @@ public theorem exists_isOpen_isPreirreducible_of_etale_of_isGeometricallyUnibran
     Topology.exists_isOpen_subset_of_existsUnique_mem_irreducibleComponents
       (finite_irreducibleComponents_of_etale_of_quasiCompact (f.resLE X₀ W₀ hW₀le)) huniq
   exact ⟨Subtype.val '' U₀, W₀.is_open'.isOpenEmbedding_subtypeVal.isOpenMap _ hU₀o, ⟨_, hwU₀, rfl⟩,
-    hU₀irr.image _ continuous_subtypeVal.continuousOn⟩
+    hU₀irr.image _ continuous_subtype_val.continuousOn⟩
 
 /-- **A connected scheme étale over an irreducible, geometrically unibranch scheme is
 irreducible.** -/

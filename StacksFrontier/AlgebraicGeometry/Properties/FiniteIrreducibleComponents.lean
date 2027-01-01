@@ -45,8 +45,8 @@ theorem isOpen_of_stableUnderSpecialization_of_stableUnderGeneralization
   have hemb := U.is_open'.isOpenEmbedding_subtypeVal
   have : QuasiSober ↥U := hemb.quasiSober
   have hmem : (Subtype.val ⁻¹' E : Set ↥U) ∈ nhds (⟨x, hxU⟩ : ↥U) :=
-    (hspec.preimage continuous_subtypeVal).mem_nhds_of_stableUnderGeneralization
-      (hgen.preimage continuous_subtypeVal) (hS U hU.isCompact) hx
+    (hspec.preimage continuous_subtype_val).mem_nhds_of_stableUnderGeneralization
+      (hgen.preimage continuous_subtype_val) (hS U hU.isCompact) hx
   exact Filter.mem_of_superset (hemb.image_mem_nhds.mpr hmem) (Set.image_preimage_subset _ _)
 
 /-- Having finitely many irreducible components on every quasi-compact open passes from the

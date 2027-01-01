@@ -453,7 +453,7 @@ theorem exists_forall_levelInvariants_and_levelCocycles_killed {G : Type*} [Grou
             _ = x := by
               rw [mulVec_mulVec, ← Units.val_mul, inv_mul_cancel, Units.val_one, one_mulVec] }
     have hZc : IsClosed (Z : Set I) :=
-      isClosed_eq ((Units.continuous_val.comp (hρ.comp continuous_subtypeVal)).matrix_mulVec
+      isClosed_eq ((Units.continuous_val.comp (hρ.comp continuous_subtype_val)).matrix_mulVec
         continuous_const) continuous_const
     have hZ := hT Z hZc (fun σ hσ => by
       change (ρ σ : Matrix (Fin r) (Fin r) ℤ_[ℓ]) *ᵥ x = x
@@ -572,7 +572,7 @@ theorem exists_forall_levelInvariants_and_levelCocycles_killed {G : Type*} [Grou
         exact h.symm }
   have hZo : IsOpen (Z : Set I) := by
     refine Subgroup.isOpen_of_mem_nhds Z (g := 1) (Filter.mem_of_superset
-      (((hc.isOpen_fiber 0).inter (hW.preimage continuous_subtypeVal)).mem_nhds
+      (((hc.isOpen_fiber 0).inter (hW.preimage continuous_subtype_val)).mem_nhds
         ⟨?_, h1W⟩) fun σ hσ => ?_)
     · have h := hcoc' 1 1
       simpa using h

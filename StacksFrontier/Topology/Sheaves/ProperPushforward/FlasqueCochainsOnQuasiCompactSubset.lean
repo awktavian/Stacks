@@ -230,13 +230,13 @@ theorem exists_refinement_sections_of_isFlasque (F : X.Sheaf (Type u))
     refine ⟨fun z w hzw ↦ ?_⟩
     obtain ⟨A, B, hA, hB, hzA, hwB, hAB⟩ :=
       hSep z.val z.property w.val w.property fun h ↦ hzw (Subtype.ext h)
-    refine ⟨Subtype.val ⁻¹' A, Subtype.val ⁻¹' B, hA.preimage continuous_subtypeVal,
-      hB.preimage continuous_subtypeVal, hzA, hwB, ?_⟩
+    refine ⟨Subtype.val ⁻¹' A, Subtype.val ⁻¹' B, hA.preimage continuous_subtype_val,
+      hB.preimage continuous_subtype_val, hzA, hwB, ?_⟩
     rw [Set.disjoint_left]
     intro y hyA hyB
     exact (Set.disjoint_left.1 hAB) hyA hyB
   set Wi : ι → Set ↥(TopCat.of Z) := fun i ↦ Subtype.val ⁻¹' ((U i : Opens X) : Set ↥X) with hWidef
-  have hWiopen : ∀ i, IsOpen (Wi i) := fun i ↦ (U i).isOpen.preimage continuous_subtypeVal
+  have hWiopen : ∀ i, IsOpen (Wi i) := fun i ↦ (U i).isOpen.preimage continuous_subtype_val
   have hWicov : ⋃ i, Wi i = Set.univ := by
     refine Set.eq_univ_of_forall fun z ↦ ?_
     obtain ⟨i, hi⟩ := Set.mem_iUnion.1 (hcov z.property)

@@ -552,7 +552,7 @@ theorem isOpen_setOf_isFlatOverAtGeometricPoint_and_isFibreFlat (f : X ⟶ Y) (g
   rw [hpre]
   exact (isOpen_flatLocus_inter_flatLocus B S hS f g F hp hq
     (fun U => isQuasicoherent_restrictToChart B S hS X F ‹_› U) hfp).preimage
-    continuous_subtypeVal
+    continuous_subtype_val
 
 end Openness
 

@@ -285,8 +285,8 @@ theorem topologicalKrullDim_eq_height {T : Type*} [TopologicalSpace T] (Z : Irre
   refine le_antisymm ?_ (height_le_topologicalKrullDim Z)
   let g : IrreducibleCloseds (Z : Set T) → Set.Iic Z := fun A =>
     ⟨⟨Subtype.val '' (A : Set (Z : Set T)),
-      A.isIrreducible.image _ continuous_subtypeVal.continuousOn,
-      Z.isClosed.isClosedMap_subtypeVal _ A.isClosed⟩, by
+      A.isIrreducible.image _ continuous_subtype_val.continuousOn,
+      Z.isClosed.isClosedMap_subtype_val _ A.isClosed⟩, by
         rintro _ ⟨x, -, rfl⟩
         exact x.property⟩
   have hg : StrictMono g := fun A B hAB => Subtype.mk_lt_mk.mpr <| SetLike.coe_ssubset_coe.mp <|

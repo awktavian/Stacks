@@ -119,8 +119,8 @@ theorem closedPoints_nonempty (X : Scheme.{u}) [IsLocallyNoetherian X] [Nonempty
     calc
       (Subtype.val : {y : X // y ∈ U.carrier} → X) ⁻¹' closure ({x} : Set X) =
           closure ((Subtype.val : {y : X // y ∈ U.carrier} → X) ⁻¹' ({x} : Set X)) :=
-        U.is_open'.isOpenMap_subtypeVal.preimage_closure_eq_closure_preimage
-          continuous_subtypeVal _
+        U.is_open'.isOpenMap_subtype_val.preimage_closure_eq_closure_preimage
+          continuous_subtype_val _
       _ = closure ({xU} : Set {y : X // y ∈ U.carrier}) := by
         congr 1
         ext y

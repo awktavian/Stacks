@@ -266,7 +266,7 @@ theorem exists_specializes_closure_image_eq_of_isOpenMap {X Y : Type*} [Topologi
   simp only [t, Finset.mem_insert, Set.Finite.mem_toFinset] at hKt
   rcases hKt with rfl | ⟨T, hTC, rfl⟩
   · exact absurd huO (hZK hu)
-  have hTx : IsIrreducible (Subtype.val '' T) := hTC.1.1.image _ continuous_subtypeVal.continuousOn
+  have hTx : IsIrreducible (Subtype.val '' T) := hTC.1.1.image _ continuous_subtype_val.continuousOn
   have hK : IsIrreducible (g T) := (hTx.image f hf.continuousOn).closure
   have hZeq : Z = g T := subset_antisymm hZK (hZ.2 hK hZK)
   let z := hTx.genericPoint

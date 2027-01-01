@@ -162,7 +162,7 @@ private theorem isDirectedInverseLimitOfFiniteSober_of_isClosed
         (continuous_pi fun J => (p J.unop).continuous).subtype_mk _
       continuous_invFun := Continuous.subtype_mk (continuous_pi fun i =>
         (continuous_apply (⟨i, Finset.mem_singleton_self i⟩ : ({i} : Finset I))).comp
-          (continuous_subtypeVal.comp
+          (continuous_subtype_val.comp
             ((TopCat.limitCone F).π.app (Opposite.op {i})).hom.continuous)) _ }
   refine ⟨(Finset I)ᵒᵖ, inferInstance, inferInstance, F,
     fun J => inferInstanceAs (Finite (Profinite.IndexFunctor.obj S (· ∈ J.unop))),

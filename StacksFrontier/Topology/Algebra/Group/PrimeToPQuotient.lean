@@ -380,7 +380,7 @@ theorem ker_le_of_isProP (hp : p.Prime) (φ : G →ₜ* H)
     Subgroup.relIndex_dvd_index_of_normal N K
   have hsubtop : N.subgroupOf K = ⊤ :=
     eq_top_of_isProP hp hker
-      (continuous_subtypeVal.isOpen_preimage _ hopen)
+      (continuous_subtype_val.isOpen_preimage _ hopen)
       fun hdvd => hindex (hdvd.trans hdvdrel)
   intro x hx
   exact (Subgroup.mem_subgroupOf (H := N) (K := K) (h := ⟨x, hx⟩)).mp

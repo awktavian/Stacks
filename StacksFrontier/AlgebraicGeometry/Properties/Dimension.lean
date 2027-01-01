@@ -192,7 +192,7 @@ public lemma topologicalKrullDimAt_eq_zero_iff_isIsolatedPoint
       change DiscreteTopology (↥V.toScheme)
       infer_instance
     change IsOpen ({x} : Set X)
-    simpa using hU.isOpenMap_subtypeVal ({⟨x, hxU⟩} : Set U) (isOpen_discrete _)
+    simpa using hU.isOpenMap_subtype_val ({⟨x, hxU⟩} : Set U) (isOpen_discrete _)
   · intro h
     exact topologicalKrullDimAt_eq_zero_of_isOpen_singleton x h
 

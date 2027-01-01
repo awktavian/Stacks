@@ -190,7 +190,7 @@ theorem isAffineOpen_of_krullDimLE_one (R : CommRingCat.{u}) [IsLocalRing R]
       Subtype.ext (PrimeSpectrum.ext
         (((IsMinimalPrime.iff_minimal _).mp (hmin b)).eq_of_le a.val.isPrime
           ((PrimeSpectrum.le_iff_specializes a.val b.val).mpr
-            (hab.map continuous_subtypeVal))))
+            (hab.map continuous_subtype_val))))
     change IsAffine V.toScheme
     infer_instance
 

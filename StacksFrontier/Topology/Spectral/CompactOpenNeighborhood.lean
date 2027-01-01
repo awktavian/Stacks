@@ -118,10 +118,10 @@ subset is a spectral map. -/
 theorem isSpectralMap_inclusion [QuasiSeparatedSpace X] {U V : Set X}
     (hU : IsOpen U) (hUc : IsCompact U) (hV : IsOpen V) (hUV : U ⊆ V) :
     IsSpectralMap (fun x : U ↦ (⟨x.val, hUV x.property⟩ : V)) := by
-  refine ⟨Continuous.subtype_mk continuous_subtypeVal fun x ↦ hUV x.property, fun W hWo hWc ↦ ?_⟩
+  refine ⟨Continuous.subtype_mk continuous_subtype_val fun x ↦ hUV x.property, fun W hWo hWc ↦ ?_⟩
   rw [hU.isOpenEmbedding_subtypeVal.isEmbedding.isCompact_iff]
-  convert QuasiSeparatedSpace.inter_isCompact _ _ hU hUc (hV.isOpenMap_subtypeVal W hWo)
-    (hWc.image continuous_subtypeVal) using 1
+  convert QuasiSeparatedSpace.inter_isCompact _ _ hU hUc (hV.isOpenMap_subtype_val W hWo)
+    (hWc.image continuous_subtype_val) using 1
   ext x
   constructor
   · rintro ⟨y, hy, rfl⟩
@@ -138,7 +138,7 @@ def neighborhoodDiagram [SpectralSpace X] (E : Set X) :
     { obj := fun U ↦ TopCat.of (U : Set X)
       map := fun {U V} f ↦ TopCat.ofHom
         ⟨fun x ↦ (⟨x.val, (leOfHom f) x.property⟩ : (V : Set X)),
-          Continuous.subtype_mk continuous_subtypeVal fun x ↦ (leOfHom f) x.property⟩
+          Continuous.subtype_mk continuous_subtype_val fun x ↦ (leOfHom f) x.property⟩
       map_id := fun _ ↦ by apply TopCat.hom_ext; ext x; rfl
       map_comp := fun _ _ ↦ by apply TopCat.hom_ext; ext x; rfl }
   isSpectralSpace := fun U ↦ CompactOpenNeighborhood.instSpectralSpace E U

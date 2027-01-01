@@ -215,9 +215,9 @@ theorem diagonalComplementChartAut_comp_π (σ : Equiv.Perm (Fin (n + 1))) (i : 
 of the diagonals. -/
 def chartWedge {V : SmallEtale B S hS X.obj}
     (ψ : V ⟶ diagonalComplementChart B S hS X W c hc hsep n) :
-    ⋀[ℤ]^(n + 1) (FreeAddCommGroup (V ⟶ etaleChart B S hS X W c hc)) :=
+    ⋀[ℤ]^(n + 1) (FreeAbelianGroup (V ⟶ etaleChart B S hS X W c hc)) :=
   exteriorPower.ιMulti ℤ (n + 1) fun i =>
-    FreeAddCommGroup.of (ψ ≫ diagonalComplementChartπ B S hS X W c hc hsep n i)
+    FreeAbelianGroup.of (ψ ≫ diagonalComplementChartπ B S hS X W c hc hsep n i)
 
 /-- Translating a morphism by a permutation `σ` multiplies its wedge by the sign of `σ`. -/
 theorem chartWedge_comp_aut {V : SmallEtale B S hS X.obj}
@@ -225,16 +225,16 @@ theorem chartWedge_comp_aut {V : SmallEtale B S hS X.obj}
     chartWedge B S hS X W c hc hsep n
         (ψ ≫ (diagonalComplementChartAut B S hS X W c hc hsep n σ).asIso.hom) =
       ((Equiv.Perm.sign σ : ℤˣ) : ℤ) • chartWedge B S hS X W c hc hsep n ψ := by
-  have hfam : (fun i => FreeAddCommGroup.of
+  have hfam : (fun i => FreeAbelianGroup.of
         ((ψ ≫ (diagonalComplementChartAut B S hS X W c hc hsep n σ).asIso.hom) ≫
           diagonalComplementChartπ B S hS X W c hc hsep n i)) =
-      (fun i => FreeAddCommGroup.of (ψ ≫ diagonalComplementChartπ B S hS X W c hc hsep n i)) ∘
+      (fun i => FreeAbelianGroup.of (ψ ≫ diagonalComplementChartπ B S hS X W c hc hsep n i)) ∘
         (σ⁻¹ : Equiv.Perm (Fin (n + 1))) :=
-    funext fun i => congrArg FreeAddCommGroup.of (by
+    funext fun i => congrArg FreeAbelianGroup.of (by
       rw [assoc, diagonalComplementChartAut_comp_π])
   have h := AlternatingMap.map_perm (exteriorPower.ιMulti ℤ (n + 1)
-      (M := FreeAddCommGroup (V ⟶ etaleChart B S hS X W c hc)))
-    (fun i => FreeAddCommGroup.of (ψ ≫ diagonalComplementChartπ B S hS X W c hc hsep n i)) σ⁻¹
+      (M := FreeAbelianGroup (V ⟶ etaleChart B S hS X W c hc)))
+    (fun i => FreeAbelianGroup.of (ψ ≫ diagonalComplementChartπ B S hS X W c hc hsep n i)) σ⁻¹
   rw [Equiv.Perm.sign_inv] at h
   simp only [chartWedge]
   rw [hfam, h, Units.smul_def]
@@ -254,15 +254,15 @@ def signTwistToWedgeApp (V : (SmallEtale B S hS X.obj)ᵒᵖ) :
     (chartSignTwistPresheaf B S hS X W c hc hsep n).obj V ⟶
       (chartExteriorPower B S hS X W c hc n).obj V :=
   AddCommGrpCat.ofHom (QuotientAddGroup.lift _
-    (FreeAddCommGroup.lift fun ψ => chartWedge B S hS X W c hc hsep n ψ) (by
+    (FreeAbelianGroup.lift fun ψ => chartWedge B S hS X W c hc hsep n ψ) (by
       intro x hx
       refine (show characterRelations (diagonalComplementChart B S hS X W c hc hsep n)
           (diagonalComplementChartAut B S hS X W c hc hsep n) Equiv.Perm.sign V.unop ≤
-          (FreeAddCommGroup.lift fun ψ => chartWedge B S hS X W c hc hsep n ψ).ker from ?_) hx
+          (FreeAbelianGroup.lift fun ψ => chartWedge B S hS X W c hc hsep n ψ).ker from ?_) hx
       rw [characterRelations, AddSubgroup.closure_le]
       rintro y ⟨g, φ, rfl⟩
       simp only [SetLike.mem_coe, AddMonoidHom.mem_ker, map_sub, map_zsmul,
-        FreeAddCommGroup.lift_apply_of, sub_eq_zero]
+        FreeAbelianGroup.lift_apply_of, sub_eq_zero]
       exact chartWedge_comp_aut B S hS X W c hc hsep n φ g))
 
 /-- The map from the sign twist to the exterior power sends the twisted generator of `ψ` to
@@ -273,17 +273,17 @@ theorem signTwistToWedgeApp_twistedGenerator {V : SmallEtale B S hS X.obj}
         (twistedGenerator _ (diagonalComplementChartAut B S hS X W c hc hsep n)
           Equiv.Perm.sign ψ) =
       chartWedge B S hS X W c hc hsep n ψ :=
-  FreeAddCommGroup.lift_apply_of _ _
+  FreeAbelianGroup.lift_apply_of _ _
 
 /-- Restriction of a wedge of generators. -/
 theorem chartExteriorPower_map_ιMulti_of {V V' : SmallEtale B S hS X.obj} (g : V' ⟶ V)
     (a : Fin (n + 1) → (V ⟶ etaleChart B S hS X W c hc)) :
     (chartExteriorPower B S hS X W c hc n).map g.op
-        (exteriorPower.ιMulti ℤ (n + 1) fun i => FreeAddCommGroup.of (a i)) =
-      exteriorPower.ιMulti ℤ (n + 1) fun i => FreeAddCommGroup.of (g ≫ a i) := by
+        (exteriorPower.ιMulti ℤ (n + 1) fun i => FreeAbelianGroup.of (a i)) =
+      exteriorPower.ιMulti ℤ (n + 1) fun i => FreeAbelianGroup.of (g ≫ a i) := by
   change exteriorPower.map (n + 1)
       ((yoneda.obj (etaleChart B S hS X W c hc) ⋙ AddCommGrpCat.free).map g.op).hom.toIntLinearMap
-      (exteriorPower.ιMulti ℤ (n + 1) fun i => FreeAddCommGroup.of (a i)) = _
+      (exteriorPower.ιMulti ℤ (n + 1) fun i => FreeAbelianGroup.of (a i)) = _
   refine Eq.trans (exteriorPower.map_apply_ιMulti _ _) ?_
   congr 1
 
@@ -348,7 +348,7 @@ theorem isLocallySurjective_signTwistToWedge :
   intro V s
   have hgen : ∀ a : Fin (n + 1) → (V ⟶ etaleChart B S hS X W c hc),
       Presheaf.imageSieve (signTwistToWedge B S hS X W c hc hsep n)
-        (exteriorPower.ιMulti ℤ (n + 1) fun i => FreeAddCommGroup.of (a i)) ∈
+        (exteriorPower.ιMulti ℤ (n + 1) fun i => FreeAbelianGroup.of (a i)) ∈
           topology B S hS X.obj V := by
     intro a
     obtain ⟨R, hR, hdich⟩ := SpacesEtale.exists_mem_topology_collisionSet_dichotomy B S hS X
@@ -358,9 +358,9 @@ theorem isLocallySurjective_signTwistToWedge :
     intro V' g hg
     by_cases hex : ∃ i j : Fin (n + 1), i ≠ j ∧ g ≫ a i = g ≫ a j
     · obtain ⟨i, j, hij, hgij⟩ := hex
-      have hz : (exteriorPower.ιMulti ℤ (n + 1) fun k => FreeAddCommGroup.of (g ≫ a k)) = 0 :=
+      have hz : (exteriorPower.ιMulti ℤ (n + 1) fun k => FreeAbelianGroup.of (g ≫ a k)) = 0 :=
         (exteriorPower.ιMulti ℤ (n + 1)).map_eq_zero_of_eq _
-          (congrArg FreeAddCommGroup.of hgij) hij
+          (congrArg FreeAbelianGroup.of hgij) hij
       refine ⟨0, ?_⟩
       rw [chartExteriorPower_map_ιMulti_of, hz]
       exact map_zero _
@@ -382,8 +382,8 @@ theorem isLocallySurjective_signTwistToWedge :
       change signTwistToWedgeApp B S hS X W c hc hsep n (op V') _ = _
       rw [signTwistToWedgeApp_twistedGenerator, chartExteriorPower_map_ιMulti_of]
       exact congrArg (fun k => exteriorPower.ιMulti ℤ (n + 1) k)
-        (funext fun i => congrArg FreeAddCommGroup.of (hψ i))
-  let N : AddSubgroup (⋀[ℤ]^(n + 1) (FreeAddCommGroup (V ⟶ etaleChart B S hS X W c hc))) :=
+        (funext fun i => congrArg FreeAbelianGroup.of (hψ i))
+  let N : AddSubgroup (⋀[ℤ]^(n + 1) (FreeAbelianGroup (V ⟶ etaleChart B S hS X W c hc))) :=
     { carrier := {t | Presheaf.imageSieve (signTwistToWedge B S hS X W c hc hsep n) t ∈
         topology B S hS X.obj V}
       zero_mem' := by
@@ -407,10 +407,10 @@ theorem isLocallySurjective_signTwistToWedge :
         exact (map_neg _ x).symm }
   have hN : N = ⊤ := by
     refine exteriorPower.eq_top_of_ιMulti_mem (n + 1) N _
-      (FreeAddCommGroup.span_range_of (V ⟶ etaleChart B S hS X W c hc)) ?_
+      (FreeAbelianGroup.span_range_of (V ⟶ etaleChart B S hS X W c hc)) ?_
     intro m hm
     choose a ha using hm
-    have hmeq : m = fun i => FreeAddCommGroup.of (a i) := funext fun i => (ha i).symm
+    have hmeq : m = fun i => FreeAbelianGroup.of (a i) := funext fun i => (ha i).symm
     rw [hmeq]
     exact hgen a
   exact (hN ▸ AddSubgroup.mem_top s : s ∈ N)
@@ -471,7 +471,7 @@ theorem isLocallyInjective_signTwistToWedge :
       (diagonalComplementChartAut B S hS X W c hc hsep n) Equiv.Perm.sign V.unop
     have hsub : (QuotientAddGroup.mk (z₁ - z₂) :
         ToType ((chartSignTwistPresheaf B S hS X W c hc hsep n).obj V)) = 0 := by
-      refine FreeAddCommGroup.eq_zero_of_wedge_eq_zero
+      refine FreeAbelianGroup.eq_zero_of_wedge_eq_zero
         (fun ψ i => ψ ≫ diagonalComplementChartπ B S hS X W c hc hsep n i)
         (injective_comp_diagonalComplementChartπ B S hS X W c hc hsep n y)
         (QuotientAddGroup.mk' rel) ?_

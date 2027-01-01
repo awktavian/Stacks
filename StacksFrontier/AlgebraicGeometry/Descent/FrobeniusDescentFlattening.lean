@@ -88,7 +88,7 @@ theorem dense_preimage_blowUpToBase (ℐ : Y.IdealSheafData) {U : Y.Opens} (hU :
   let e := (b ∣_ V).homeomorph
   let G' : Set (b ⁻¹ᵁ V : (blowUp ℐ).Opens) := Subtype.val ⁻¹' G
   have hG' : IsOpen (V.ι.base '' (e '' G')) :=
-    V.ι.isOpenEmbedding.isOpenMap _ (e.isOpenMap _ (hG.preimage continuous_subtypeVal))
+    V.ι.isOpenEmbedding.isOpenMap _ (e.isOpenMap _ (hG.preimage continuous_subtype_val))
   obtain ⟨y, hyG, hyU⟩ := hU.inter_open_nonempty _ hG'
     ⟨b x, ⟨b x, hxV⟩, ⟨⟨x, hxV⟩, hxG, Subtype.ext (morphismRestrict_base_coe b V ⟨x, hxV⟩)⟩, rfl⟩
   obtain ⟨_, ⟨w, hwG, rfl⟩, rfl⟩ := hyG

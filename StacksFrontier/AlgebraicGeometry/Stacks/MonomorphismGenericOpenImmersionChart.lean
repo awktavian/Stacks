@@ -194,7 +194,7 @@ private theorem exists_opens_isOpenImmersion_comp_of_closedImmersion_square
       (O : Set V) ⊆ (N₀ : Set V) ∧ (O : Set V).Nonempty := by
     obtain ⟨O', hO'open, hO'ne, hO'sub⟩ :=
       exists_isOpen_nonempty_subset_of_topologicalKrullDim_le
-        (T := ↥N) (hZclosed.preimage continuous_subtypeVal)
+        (T := ↥N) (hZclosed.preimage continuous_subtype_val)
         (by rw [hNdim]; exact hfin) hSdim
     refine ⟨⟨Subtype.val '' O', hNopen.isOpenEmbedding_subtypeVal.isOpenMap _ hO'open⟩,
       ?_, ?_, hO'ne.image _⟩

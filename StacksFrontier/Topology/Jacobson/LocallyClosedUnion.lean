@@ -260,7 +260,7 @@ theorem jacobsonSpace_locallyClosed_bijection
       (∀ E, IsClosed E.val ↔ IsClosed (Φ E).val) := by
   have hbij : Function.Bijective
       (fun E : {s : Set X // IsFiniteUnionLocallyClosed s} =>
-        (⟨Subtype.val ⁻¹' E.val, E.property.preimage continuous_subtypeVal⟩ :
+        (⟨Subtype.val ⁻¹' E.val, E.property.preimage continuous_subtype_val⟩ :
           {s : Set ↥(closedPoints X) // IsFiniteUnionLocallyClosed s})) :=
     ⟨fun E E' h =>
       Subtype.ext ((E.property.eq_iff_preimage_eq E'.property).mpr (congrArg Subtype.val h)),
@@ -270,7 +270,7 @@ theorem jacobsonSpace_locallyClosed_bijection
     fun E E' => E.property.subset_iff_preimage_subset E'.property, ?_, ?_, ?_⟩
   all_goals
     intro E
-    refine ⟨fun h => h.preimage continuous_subtypeVal, fun h => ?_⟩
+    refine ⟨fun h => h.preimage continuous_subtype_val, fun h => ?_⟩
   · obtain ⟨E', hE', hpre⟩ := exists_isLocallyClosed_preimage_eq _ h
     exact (E.property.eq_iff_preimage_eq hE'.isFiniteUnionLocallyClosed).mpr hpre.symm ▸ hE'
   · obtain ⟨U, hU, hpre⟩ := exists_isOpen_preimage_eq _ h

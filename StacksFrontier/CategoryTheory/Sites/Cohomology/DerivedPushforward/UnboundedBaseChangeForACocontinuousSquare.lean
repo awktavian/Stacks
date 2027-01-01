@@ -223,7 +223,7 @@ theorem quasiIso_cocontinuousPushforward_map_of_isKInjective
   refine DerivedLowerShriek.bijective_postcomp_of_qh_bijective _
     (ForgetModule.qh_map_bijective_single_of_isKInjective J O _
       (fun V => isTorsionFree_sheafify J _ (fun W => by
-        change Module.IsTorsionFree ℤ (FreeAddCommGroup (w.obj W.unop ⟶ t.unop))
+        change Module.IsTorsionFree ℤ (FreeAbelianGroup (w.obj W.unop ⟶ t.unop))
         exact Module.Flat.isTorsionFree) V) I n)
     (CochainComplex.IsKInjective.Qh_map_bijective _ (Jc⟦n⟧))
 

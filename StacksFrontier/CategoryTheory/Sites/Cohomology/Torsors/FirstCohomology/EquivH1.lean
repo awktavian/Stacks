@@ -468,14 +468,14 @@ private lemma freeMap_aug {P Q : Cᵒᵖ ⥤ Type t} (f : P ⟶ Q) :
   apply NatTrans.ext
   funext U
   apply AddCommGrpCat.hom_ext
-  apply FreeAddCommGroup.lift_ext
+  apply FreeAbelianGroup.lift_ext
   intro s
-  change (FreeAddCommGroup.lift (fun _ : Q.obj U => (⟨1⟩ : ULift.{t} ℤ)))
-      (FreeAddCommGroup.map (f.app U) (FreeAddCommGroup.of s)) =
-    (FreeAddCommGroup.lift (fun _ : P.obj U => (⟨1⟩ : ULift.{t} ℤ)))
-      (FreeAddCommGroup.of s)
-  rw [FreeAddCommGroup.map_of_apply]
-  simp only [FreeAddCommGroup.lift_apply_of]
+  change (FreeAbelianGroup.lift (fun _ : Q.obj U => (⟨1⟩ : ULift.{t} ℤ)))
+      (FreeAbelianGroup.map (f.app U) (FreeAbelianGroup.of s)) =
+    (FreeAbelianGroup.lift (fun _ : P.obj U => (⟨1⟩ : ULift.{t} ℤ)))
+      (FreeAbelianGroup.of s)
+  rw [FreeAbelianGroup.map_of_apply]
+  simp only [FreeAbelianGroup.lift_apply_of]
 
 private noncomputable def kernelMap {P Q : Cᵒᵖ ⥤ Type t} (f : P ⟶ Q) :
     freeAbelianPresheafAugmentationKernel P ⟶
@@ -505,7 +505,7 @@ private lemma kernelMap_difference
   let ιF' := Limits.kernel.ι (freeAbelianPresheafAugmentation F'.val.presheaf)
   have hι := congrArg (fun α => α.app U x) (kernelMap_ι f)
   change ιF'.app U ((kernelMap f).app U x) =
-    FreeAddCommGroup.map (f.app U) (ιF.app U x) at hι
+    FreeAbelianGroup.map (f.app U) (ιF.app U x) at hι
   by_cases hs : Nonempty (F.val.presheaf.obj U)
   · let s₀ := Classical.choice hs
     rw [torsorAugmentationKernelMapAt_eq H' F' U (f.app U s₀),
@@ -517,7 +517,7 @@ private lemma kernelMap_difference
     exact torsorAffineLinearMap_map φ F F' f hf U s₀ (ιF.app U x)
   · have : IsEmpty (F.val.presheaf.obj U) := ⟨fun s => hs ⟨s⟩⟩
     have : Subsingleton ((freeAbelianPresheaf F.val.presheaf).obj U) := by
-      change Subsingleton (FreeAddCommGroup (F.val.presheaf.obj U))
+      change Subsingleton (FreeAbelianGroup (F.val.presheaf.obj U))
       infer_instance
     have hx : x = 0 :=
       (AddCommGrpCat.mono_iff_injective (ιF.app U)).1 inferInstance (Subsingleton.elim _ _)

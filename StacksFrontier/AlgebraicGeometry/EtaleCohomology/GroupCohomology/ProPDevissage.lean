@@ -340,7 +340,7 @@ theorem exists_finite_ext_comp (n : ℕ) : ∀ (N : ContinuousGModule.{v, max v 
   | succ n ih =>
     intro N hN c
     -- the embedding into the module coinduced from the trivial subgroup
-    let RN := (restriction.{v, v, max v w} (⊥ : Subgroup P).subtype continuous_subtypeVal).obj N
+    let RN := (restriction.{v, v, max v w} (⊥ : Subgroup P).subtype continuous_subtype_val).obj N
     let C := (coinduction.{v, w} (⊥ : Subgroup P)).obj RN
     let η : N ⟶ C := (restrictionCoinductionAdjunction.{v, w} (⊥ : Subgroup P)).unit.app N
     have hη1 : ∀ m, (η.hom.hom.hom.hom m : coinductionCarrier (⊥ : Subgroup P) RN).val 1 = m :=

@@ -546,7 +546,7 @@ private lemma continuous_quotientTensorProductLimitLinearEquiv :
   change Continuous (fun x : QuotientTensorProductLimit (R := R) (M := M) (N := N) =>
     quotientTensorQuotientComponentEquiv i ((x : ∀ i, QuotientTensorProduct i) i))
   exact continuous_of_discreteTopology.comp
-    ((continuous_apply i).comp continuous_subtypeVal)
+    ((continuous_apply i).comp continuous_subtype_val)
 
 private lemma continuous_quotientTensorProductLimitLinearEquiv_symm :
     Continuous
@@ -563,7 +563,7 @@ private lemma continuous_quotientTensorProductLimitLinearEquiv_symm :
     (quotientTensorQuotientComponentEquiv i).symm
       ((x : ∀ i, TensorProductQuotient i) i))
   exact continuous_of_discreteTopology.comp
-    ((continuous_apply i).comp continuous_subtypeVal)
+    ((continuous_apply i).comp continuous_subtype_val)
 
 /-- The componentwise quotient-tensor-quotient equivalences identify the two
 inverse limits in Tag 0AMU.  The specification records that the map is exactly
@@ -767,7 +767,7 @@ private lemma quotientLimit_isInducing :
     let V : Set (TensorProductQuotientLimit (R := R) (M := M) (N := N)) :=
       {x | x.val i = 0}
     have hproj : Continuous (fun x : TensorProductQuotientLimit (R := R) (M := M) (N := N) =>
-        x.val i) := (continuous_apply i).comp continuous_subtypeVal
+        x.val i) := (continuous_apply i).comp continuous_subtype_val
     have hV : V ∈ 𝓝 (0 : TensorProductQuotientLimit (R := R) (M := M) (N := N)) :=
       ((isOpen_discrete {0}).preimage hproj).mem_nhds (by simp)
     apply Filter.mem_of_superset (Filter.mem_comap.mpr ⟨V, hV, ?_⟩) hi
@@ -802,7 +802,7 @@ private instance quotientLimit_continuousConstSMul :
   change Continuous (fun x : TensorProductQuotientLimit (R := R) (M := M) (N := N) =>
     r • x.val i)
   exact continuous_of_discreteTopology.comp
-    ((continuous_apply i).comp continuous_subtypeVal)
+    ((continuous_apply i).comp continuous_subtype_val)
 
 private instance quotientLimit_continuousAdd :
     @ContinuousAdd
@@ -818,8 +818,8 @@ private instance quotientLimit_continuousAdd :
   change Continuous (fun p :
     TensorProductQuotientLimit (R := R) (M := M) (N := N) ×
       TensorProductQuotientLimit (R := R) (M := M) (N := N) => p.1.val i + p.2.val i)
-  exact (((continuous_apply i).comp continuous_subtypeVal).comp continuous_fst).add
-    (((continuous_apply i).comp continuous_subtypeVal).comp continuous_snd)
+  exact (((continuous_apply i).comp continuous_subtype_val).comp continuous_fst).add
+    (((continuous_apply i).comp continuous_subtype_val).comp continuous_snd)
 
 private lemma quotientLimit_isUniformInducing :
     @IsUniformInducing (M ⊗[R] N)
@@ -966,7 +966,7 @@ theorem continuous_completedTensorProductQuotientMap
       (completedTensorProductQuotientMap (R := R) (M := M) (N := N) i) := by
   let : ∀ j : TensorProductSubmoduleIndex (R := R) (M := M) (N := N),
       TopologicalSpace (TensorProductQuotient j) := fun _ => ⊥
-  exact ((continuous_apply i).comp continuous_subtypeVal).comp
+  exact ((continuous_apply i).comp continuous_subtype_val).comp
     (completedTensorProductEquivQuotientLimit (R := R) (M := M) (N := N)).continuous
 
 /-- Elements of the completed tensor product are determined by all their

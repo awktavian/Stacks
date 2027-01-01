@@ -52,7 +52,7 @@ variable (M : ContinuousGModule.{v, max v w} G)
 /-- The module `Coind_1^G M` coinduced from the restriction of `M` to the trivial subgroup. -/
 abbrev coinductionBot : ContinuousGModule.{v, max v w} G :=
   (coinduction.{v, w} (⊥ : Subgroup G)).obj
-    ((restriction.{v, v, max v w} (⊥ : Subgroup G).subtype continuous_subtypeVal).obj M)
+    ((restriction.{v, v, max v w} (⊥ : Subgroup G).subtype continuous_subtype_val).obj M)
 
 /-- The embedding `M ⟶ Coind_1^G M`, the unit of restriction–coinduction. -/
 abbrev coinductionBotUnit : M ⟶ coinductionBot.{v, w} M :=

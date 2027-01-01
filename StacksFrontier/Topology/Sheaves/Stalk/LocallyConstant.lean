@@ -62,8 +62,8 @@ theorem stalkToFiber_isLocallyConstantLocal_injective :
   let S : Set X := Subtype.val '' {y | fU y = fU ⟨x, U.property⟩} ∩
     Subtype.val '' {y | fV y = fV ⟨x, V.property⟩}
   have hS : IsOpen S :=
-    (U.val.isOpen.isOpenMap_subtypeVal _ ((hU : IsLocallyConstant fU).isOpen_fiber _)).inter
-      (V.val.isOpen.isOpenMap_subtypeVal _ ((hV : IsLocallyConstant fV).isOpen_fiber _))
+    (U.val.isOpen.isOpenMap_subtype_val _ ((hU : IsLocallyConstant fU).isOpen_fiber _)).inter
+      (V.val.isOpen.isOpenMap_subtype_val _ ((hV : IsLocallyConstant fV).isOpen_fiber _))
   have hxS : x ∈ S := ⟨⟨⟨x, U.property⟩, rfl, rfl⟩, ⟨⟨x, V.property⟩, rfl, rfl⟩⟩
   have hSU : S ⊆ U.val := fun y hy => by
     obtain ⟨z, -, rfl⟩ := hy.1

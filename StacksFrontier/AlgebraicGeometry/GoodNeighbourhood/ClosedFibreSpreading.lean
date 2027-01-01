@@ -119,7 +119,7 @@ theorem irreducibleSpace_fiber_genericPoint_of_isOpenImmersion {T Xt U Z : Schem
         isClosed_closure ?_
       by_contra hcl
       set W : Set P := {p | p.val ∉ closure (P ∩ Set.range j.base)}
-      have hWo : IsOpen W := isClosed_closure.isOpen_compl.preimage continuous_subtypeVal
+      have hWo : IsOpen W := isClosed_closure.isOpen_compl.preimage continuous_subtype_val
       have hyW : (⟨y, hy⟩ : P) ∈ W := hcl
       have hWsub : ∀ p ∈ W, p.val ∈ i.base '' ((i ≫ π).base ⁻¹' {η}) := by
         intro p hp

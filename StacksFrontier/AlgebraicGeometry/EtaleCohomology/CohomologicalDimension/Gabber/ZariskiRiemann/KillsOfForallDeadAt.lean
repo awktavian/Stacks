@@ -70,15 +70,15 @@ sheafification with a morphism `φ : ℤ_U^♯ ⟶ M` sends the generator `f : V
 theorem toSheafify_comp_hom_app_of (U : C) {M : Sheaf J AddCommGrpCat.{max w v}}
     (φ : freeRepULift.{w} J U ⟶ M) {V : C} (x : (uliftYoneda.{w}.obj U).obj (op V)) :
     (toSheafify J (uliftYoneda.{w}.obj U ⋙ AddCommGrpCat.free.{max w v}) ≫ φ.hom).app (op V)
-        (FreeAddCommGroup.of x) =
+        (FreeAbelianGroup.of x) =
       M.obj.map x.down.op (freeRepULiftEquiv J U M φ) := by
   let α := toSheafify J (uliftYoneda.{w}.obj U ⋙ AddCommGrpCat.free.{max w v}) ≫ φ.hom
   refine Eq.trans ?_ (NatTrans.naturality_apply α x.down.op
-    (FreeAddCommGroup.of (⟨𝟙 U⟩ : (uliftYoneda.{w}.obj U).obj (op U))))
+    (FreeAbelianGroup.of (⟨𝟙 U⟩ : (uliftYoneda.{w}.obj U).obj (op U))))
   congr 1
-  change _ = FreeAddCommGroup.map _ _
-  refine Eq.trans ?_ (FreeAddCommGroup.map_of_apply _).symm
-  exact congrArg FreeAddCommGroup.of (ULift.ext (Category.comp_id _).symm)
+  change _ = FreeAbelianGroup.map _ _
+  refine Eq.trans ?_ (FreeAbelianGroup.map_of_apply _).symm
+  exact congrArg FreeAbelianGroup.of (ULift.ext (Category.comp_id _).symm)
 
 end Stacks.Sites.FreeRepresentable
 
@@ -116,11 +116,11 @@ theorem presheafFiber_map_freeRepULift_comp_eq_zero {Y : Scheme.{u}} {Ω : Type 
   refine Φ.presheafFiber_hom_ext fun V ℓ => ?_
   rw [Φ.toPresheafFiber_naturality_assoc, comp_zero]
   ext x
-  refine FreeAddCommGroup.induction_on x ?_ ?_ ?_ ?_
+  refine FreeAbelianGroup.induction_on x ?_ ?_ ?_ ?_
   · exact (map_zero _).trans (map_zero _).symm
   · intro y
     change T (Φ.toPresheafFiber V ℓ G.obj ((toSheafify Y.smallEtaleTopology P ≫ ψ.hom).app (op V)
-      (FreeAddCommGroup.of y))) = 0
+      (FreeAbelianGroup.of y))) = 0
     exact (congrArg (fun z => T (Φ.toPresheafFiber V ℓ G.obj z))
       (toSheafify_comp_hom_app_of Y.smallEtaleTopology W ψ y)).trans
       ((congrArg T (Φ.toPresheafFiber_w_apply y.down ℓ G.obj _)).trans

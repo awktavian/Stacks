@@ -167,7 +167,7 @@ section Average
 variable (H) in
 /-- The underlying group of the module coinduced from the restriction of `M`. -/
 abbrev CoindRes (M : ContinuousGModule.{v, w} G) :=
-  coinductionCarrier H ((restriction.{v, v, w} H.subtype continuous_subtypeVal).obj M)
+  coinductionCarrier H ((restriction.{v, v, w} H.subtype continuous_subtype_val).obj M)
 
 variable {M : ContinuousGModule.{v, w} G}
 
@@ -429,7 +429,7 @@ lemma average_unit (m : M.obj.obj.V) :
 for an `ℓ`-power torsion discrete `G`-module `M` and a subgroup `H` all of whose open overgroups
 have index prime to `ℓ`. -/
 def coinductionRetraction :
-    (coinduction.{v, w} H).obj ((restriction H.subtype continuous_subtypeVal).obj M) ⟶ M :=
+    (coinduction.{v, w} H).obj ((restriction H.subtype continuous_subtype_val).obj M) ⟶ M :=
   (gModuleHomEquiv G _ _).symm
     ⟨{ toFun := average hH hM
        map_zero' := average_zero hH hM
@@ -468,12 +468,12 @@ cohomology of `G`.** Here `M` is an `ℓ`-power torsion discrete `G`-module and 
 of `G` containing `H` has index prime to `ℓ`. -/
 theorem subsingleton_ext_of_subsingleton_ext_restriction (n : ℕ)
     [Subsingleton (Abelian.Ext (trivialGModule.{v, max v w} H (ULift.{max v w} ℤ))
-      ((restriction H.subtype continuous_subtypeVal).obj M) n)] :
+      ((restriction H.subtype continuous_subtype_val).obj M) n)] :
     Subsingleton (Abelian.Ext (trivialGModule.{v, max v w} G (ULift.{max v w} ℤ)) M n) :=
   ⟨fun e e' ↦ by
     apply injective_ext_comp_unit hH hM _ n
     apply (shapiroAddEquiv.{v, w} H
-      ((restriction H.subtype continuous_subtypeVal).obj M) n).symm.injective
+      ((restriction H.subtype continuous_subtype_val).obj M) n).symm.injective
     exact Subsingleton.elim _ _⟩
 
 end Retraction

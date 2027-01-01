@@ -573,8 +573,8 @@ private theorem exists_open_common_coordinate_on_compact_fibre
   let pull : ({x : X // x ∈ K} × {y : Y // y ∈ S}) → X × Y :=
     fun p => (p.1.val, p.2.val)
   have hpull : Continuous pull :=
-    (continuous_subtypeVal.comp continuous_fst).prodMk
-      (continuous_subtypeVal.comp continuous_snd)
+    (continuous_subtype_val.comp continuous_fst).prodMk
+      (continuous_subtype_val.comp continuous_snd)
   let O' : Set ({x : X // x ∈ K} × {y : Y // y ∈ S}) := pull ⁻¹' O
   have hO' : IsOpen O' := hO.preimage hpull
   have hfib' : ∀ y : {y : Y // y ∈ S},
@@ -635,8 +635,8 @@ private theorem exists_common_translate_fibre_on
   let pull : ({x : G.X.left // x ∈ K} × {y : PrimeSpectrum A // y ∈ S}) →
       G.X.left × PrimeSpectrum A := fun p => (p.1.val, p.2.val)
   have hpull : Continuous pull := by
-    exact Continuous.prodMk (continuous_subtypeVal.comp continuous_fst)
-      (continuous_subtypeVal.comp continuous_snd)
+    exact Continuous.prodMk (continuous_subtype_val.comp continuous_fst)
+      (continuous_subtype_val.comp continuous_snd)
   let O' : Set ({x : G.X.left // x ∈ K} × {y : PrimeSpectrum A // y ∈ S}) := pull ⁻¹' O
   have hO' : IsOpen O' := hO.preimage hpull
   let _inst : CompactSpace {y : PrimeSpectrum A // y ∈ S} := isCompact_iff_compactSpace.mp hS

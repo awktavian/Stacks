@@ -495,7 +495,7 @@ theorem exists_finitePresentation_idealSheafData_isFlatOverAtPoint_iff_factors
   have hO (e : E) : IsOpen (O e) := by
     have h := isOpen_image_pointOfEtaleChart B (Spec (.of A)) hA (U e) isOpen_univ
     rw [Set.image_univ] at h
-    exact h.preimage continuous_subtypeVal
+    exact h.preimage continuous_subtype_val
   obtain ⟨s, hs⟩ := hEk.elim_finite_subcover O hO
     (fun x hx => Set.mem_iUnion.mpr ⟨⟨x, hx⟩, u _, hu _⟩)
   have H (e : E) := by

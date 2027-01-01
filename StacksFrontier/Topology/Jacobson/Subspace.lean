@@ -97,7 +97,7 @@ lemma closedPoint_in_T_of_closedPoint_in_X
     simp [Subtype.ext_iff]
   have h₂ : IsClosed ({t} : Set T) := by
     rw [hpre]
-    exact h₁.preimage continuous_subtypeVal
+    exact h₁.preimage continuous_subtype_val
   simpa [Set.mem_singleton_iff] using h₂
 
 /-- The image of `{t} ⊆ T` under `Subtype.val : T → X` is `{(t : X)}`. -/

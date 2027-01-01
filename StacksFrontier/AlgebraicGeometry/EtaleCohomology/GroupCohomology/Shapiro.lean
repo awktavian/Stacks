@@ -115,10 +115,10 @@ def shapiroIso (n : ℕ) :
     Abelian.extFunctorObj (trivialGModule.{v, max v w} H (ULift.{max v w} ℤ)) n ≅
       coinduction.{v, w} H ⋙
         Abelian.extFunctorObj (trivialGModule.{v, max v w} G (ULift.{max v w} ℤ)) n :=
-  letI := restriction_additive.{v, v, max v w} H.subtype continuous_subtypeVal
+  letI := restriction_additive.{v, v, max v w} H.subtype continuous_subtype_val
   Stacks.Cohomology.ExtComparison.extFunctorObjIsoCompOfIso
     (restrictionCoinductionAdjunction.{v, w} H)
-    (restrictionTrivialIso H.subtype continuous_subtypeVal (ULift.{max v w} ℤ)) n
+    (restrictionTrivialIso H.subtype continuous_subtype_val (ULift.{max v w} ℤ)) n
 
 /-- Shapiro's lemma on a single module, as an equivalence of `Ext` groups. -/
 def shapiroAddEquiv (N : ContinuousGModule.{v, max v w} H) (n : ℕ) :

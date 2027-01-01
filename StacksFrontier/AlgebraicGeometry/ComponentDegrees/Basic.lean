@@ -298,7 +298,7 @@ private theorem closure_singleton_mem_irreducibleComponents_of_topologicalKrullD
     have hchain : 1 ≤ Order.krullDim (IrreducibleCloseds (closure ({x} : Set X))) := hx.ge
     obtain ⟨A, B, hAB⟩ := Order.one_le_krullDim_iff.mp hchain
     let m := IrreducibleCloseds.map (Subtype.val : closure ({x} : Set X) → X)
-      continuous_subtypeVal
+      continuous_subtype_val
     have hm : StrictMono m :=
       IrreducibleCloseds.map_strictMono_of_isInducing Topology.IsInducing.subtypeVal
     have hB : m B ≤ C := by

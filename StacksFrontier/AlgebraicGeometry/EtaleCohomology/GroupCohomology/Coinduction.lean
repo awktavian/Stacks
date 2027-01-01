@@ -379,7 +379,7 @@ def elementStabilizer (M : ContinuousGModule.{v, w} G) (m : M.obj.obj.V) : Subgr
 /-- The function `x ↦ ψ (x • m)` attached to an `H`-equivariant map `ψ` out of a discrete
 `G`-module and an element `m`, as an element of the coinduced module. -/
 def coinductionLift {M : ContinuousGModule.{v, max v w} G} {N : ContinuousGModule.{v, max v w} H}
-    (ψ : (restriction H.subtype continuous_subtypeVal).obj M ⟶ N) (m : M.obj.obj.V) :
+    (ψ : (restriction H.subtype continuous_subtype_val).obj M ⟶ N) (m : M.obj.obj.V) :
     coinductionCarrier H N :=
   ⟨fun x ↦ ψ.hom.hom.hom.hom ((M.obj.obj.ρ x).asHom.hom m), fun h x ↦ by
       change ψ.hom.hom.hom.hom ((M.obj.obj.ρ (h * x)).asHom.hom m) = _
@@ -394,7 +394,7 @@ def coinductionLift {M : ContinuousGModule.{v, max v w} G} {N : ContinuousGModul
 variable (H) in
 /-- **Restriction from `G` to a subgroup `H` is left adjoint to coinduction.** -/
 def restrictionCoinductionAdjunction :
-    restriction.{v, v, max v w} H.subtype continuous_subtypeVal ⊣ coinduction.{v, w} H :=
+    restriction.{v, v, max v w} H.subtype continuous_subtype_val ⊣ coinduction.{v, w} H :=
   Adjunction.mkOfHomEquiv
     { homEquiv M N :=
         { toFun ψ := (gModuleHomEquiv G _ _).symm
@@ -459,7 +459,7 @@ def restrictionCoinductionAdjunction :
 `x ↦ ψ (x • m)`. -/
 lemma restrictionCoinductionAdjunction_homEquiv_apply {M : ContinuousGModule.{v, max v w} G}
     {N : ContinuousGModule.{v, max v w} H}
-    (ψ : (restriction H.subtype continuous_subtypeVal).obj M ⟶ N) (m : M.obj.obj.V) (x : G) :
+    (ψ : (restriction H.subtype continuous_subtype_val).obj M ⟶ N) (m : M.obj.obj.V) (x : G) :
     (((restrictionCoinductionAdjunction H).homEquiv M N ψ).hom.hom.hom.hom m :
       coinductionCarrier H N).val x = ψ.hom.hom.hom.hom ((M.obj.obj.ρ x).asHom.hom m) := by
   simp only [restrictionCoinductionAdjunction, Adjunction.mkOfHomEquiv_homEquiv]
@@ -475,7 +475,7 @@ lemma restrictionCoinductionAdjunction_unit_app_apply (M : ContinuousGModule.{v,
 
 /-- Coinduction is an additive functor. -/
 instance : (coinduction.{v, w} H).Additive :=
-  letI := restriction_additive.{v, v, max v w} H.subtype continuous_subtypeVal
+  letI := restriction_additive.{v, v, max v w} H.subtype continuous_subtype_val
   (restrictionCoinductionAdjunction H).right_adjoint_additive
 
 /-- Coinduction preserves finite limits. -/
@@ -486,7 +486,7 @@ instance : PreservesFiniteLimits (coinduction.{v, w} H) :=
 
 /-- Coinduction sends injective objects to injective objects. -/
 instance : (coinduction.{v, w} H).PreservesInjectiveObjects :=
-  letI := restriction_preservesMonomorphisms.{v, v, max v w} H.subtype continuous_subtypeVal
+  letI := restriction_preservesMonomorphisms.{v, v, max v w} H.subtype continuous_subtype_val
   Functor.preservesInjectiveObjects_of_adjunction_of_preservesMonomorphisms
     (restrictionCoinductionAdjunction H)
 

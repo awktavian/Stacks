@@ -213,7 +213,7 @@ private theorem quotientLimit_coordinate_hasBasis
     simpa [hxi] using mem_of_mem_nhds (ht i)
   · rintro ⟨m, -, hsub⟩
     have hc : Continuous (fun x : T => x.val m) :=
-      (continuous_apply m).comp continuous_subtypeVal
+      (continuous_apply m).comp continuous_subtype_val
     have ho : IsOpen {x : T | x.val m = (0 : Q m)} :=
       (isOpen_discrete ({(0 : Q m)} : Set (Q m))).preimage hc
     exact Filter.mem_of_superset (ho.mem_nhds (by simp)) hsub
@@ -509,7 +509,7 @@ private theorem restrictedPowerSeriesPresentation_of_taut_dense
       (continuous_const_add x).continuousAt.preimage_mem_nhds hU'
     obtain ⟨m, -, hm⟩ := hSBasis.mem_iff.mp hpre
     have hcoord : Continuous (fun y : T => y.val m) :=
-      (continuous_apply m).comp continuous_subtypeVal
+      (continuous_apply m).comp continuous_subtype_val
     have hWopen : IsOpen {y : T | y.val m = (H x).val m} := by
       change IsOpen ((fun y : T => y.val m) ⁻¹' ({(H x).val m} : Set (A ⧸ I m)))
       exact (isOpen_discrete _).preimage hcoord

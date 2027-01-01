@@ -167,7 +167,7 @@ theorem topologicalKrullDim_le_zero_of_finite_of_isClosed {X : Type*} [Topologic
     topologicalKrullDim S ≤ 0 := by
   have : Finite S := hS.to_subtype
   have : T1Space S := ⟨fun x => by
-    convert (hc x.val x.property).preimage (continuous_subtypeVal (p := (· ∈ S))) using 1
+    convert (hc x.val x.property).preimage (continuous_subtype_val (p := (· ∈ S))) using 1
     ext y
     simp [Subtype.ext_iff]⟩
   exact topologicalKrullDim_zero_of_discreteTopology S

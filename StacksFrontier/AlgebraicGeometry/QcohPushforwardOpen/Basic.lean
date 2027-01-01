@@ -82,7 +82,7 @@ instance quasiCompact_ι_of_isLocallyNoetherian {X : Scheme.{u}} [IsLocallyNoeth
   have hN : NoetherianSpace (V : Set X) := noetherianSpace_of_isAffineOpen V hV
   have hcap : IsCompact ((V : Set X) ∩ (U : Set X)) := by
     rw [← Subtype.image_preimage_coe (V : Set X) (U : Set X)]
-    exact (NoetherianSpace.isCompact (α := ((V : Set X) : Type u)) _).image continuous_subtypeVal
+    exact (NoetherianSpace.isCompact (α := ((V : Set X) : Type u)) _).image continuous_subtype_val
   have hemb : Topology.IsOpenEmbedding U.ι.base := U.isOpenEmbedding
   rw [show ((U.ι ⁻¹ᵁ V : U.toScheme.Opens) : Set U.toScheme)
       = U.ι.base ⁻¹' (V : Set X) from rfl,

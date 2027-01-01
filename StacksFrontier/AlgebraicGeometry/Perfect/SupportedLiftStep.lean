@@ -329,7 +329,7 @@ theorem exists_isPerfect_supported_hom_biprod_shift_of_sup_eq_top (U V : X.Opens
         (Subtype.val ⁻¹' T) F)
     (class_back_of_restrictNested X (U ⊓ V) V inf_le_right T)
     (affine_hyp_of_isAffine V.toScheme (Subtype.val ⁻¹' T)
-      (hT.preimage continuous_subtypeVal) hTV (nestedOpenOfLE (U ⊓ V) V)
+      (hT.preimage continuous_subtype_val) hTV (nestedOpenOfLE (U ⊓ V) V)
       (Stacks.NestedRestrictionOfLE.isCompact_nestedOpenOfLE (U ⊓ V) V inf_le_right hUVc)
       ((derivedRestrict (openInclusion X V)).obj E)
       (fun i => Stacks.Duality.isQuasicoherent_homology_derivedPullback_anyModel V.ι E hE i))

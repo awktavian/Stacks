@@ -148,7 +148,7 @@ private theorem exists_isAffineOpen_inter_eq_singleton [NoetherianSpace X] {S : 
   have : Finite S := Set.finite_univ_iff.mp
     (Stacks.Topology.Dimension.finite_of_topologicalKrullDim_le_zero hdim)
   have hcl : ∀ y ∈ S, IsClosed ({y} : Set X) := fun y hy => by
-    simpa using hS.isClosedMap_subtypeVal _
+    simpa using hS.isClosedMap_subtype_val _
       (Stacks.Topology.Dimension.isClosed_singleton_of_topologicalKrullDim_le_zero hdim ⟨y, hy⟩)
   obtain ⟨n, ⟨e⟩⟩ := Finite.exists_equiv_fin S
   let x : Fin n → X := fun i => (e.symm i : X)

@@ -98,7 +98,7 @@ theorem exists_isGenericPoint_of_relativeDimension_eq (C : ChowSituation.{u}) {X
   have hclosed : IsClosed (Subtype.val '' W) :=
     hT.isClosedEmbedding_subtypeVal.isClosedMap _ (isClosed_of_mem_irreducibleComponents W hW)
   have hirr : IsIrreducible (Subtype.val '' W) :=
-    hW.1.image _ continuous_subtypeVal.continuousOn
+    hW.1.image _ continuous_subtype_val.continuousOn
   have hgen : IsGenericPoint hirr.genericPoint (Subtype.val '' W) :=
     hirr.isGenericPoint_genericPoint hclosed
   refine ⟨⟨W, hW⟩, ?_⟩

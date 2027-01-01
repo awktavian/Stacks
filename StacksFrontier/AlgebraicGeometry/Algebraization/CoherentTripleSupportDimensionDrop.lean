@@ -86,7 +86,7 @@ public theorem topologicalKrullDim_le_of_isNowhereDense_subspace {Y A : Set X}
     topologicalKrullDim A ≤ ((n : ℕ) : WithBot ℕ∞) := by
   rw [← topologicalKrullDim_preimage_val Y A hAY]
   exact hnd.topologicalKrullDim_le_of_le_natCast_succ
-    (hclosed.preimage continuous_subtypeVal) n hY
+    (hclosed.preimage continuous_subtype_val) n hY
 
 /-- **A subset nowhere dense in a subspace of dimension at most `0` is empty.** A nowhere dense
 closed subset has dimension at least one less, and the only element of `WithBot ℕ∞` that is
@@ -99,7 +99,7 @@ public theorem eq_empty_of_isNowhereDense_subspace_of_topologicalKrullDim_nonpos
   have hle : topologicalKrullDim A + 1 ≤ ((0 : ℕ) : WithBot ℕ∞) := by
     rw [← topologicalKrullDim_preimage_val Y A hAY]
     exact le_trans
-      (hnd.topologicalKrullDim_add_one_le (hclosed.preimage continuous_subtypeVal)) hY
+      (hnd.topologicalKrullDim_add_one_le (hclosed.preimage continuous_subtype_val)) hY
   have hlt : topologicalKrullDim A < ((0 : ℕ) : WithBot ℕ∞) :=
     ENat.WithBot.add_one_le_natCast_iff.mp hle
   have hbot : topologicalKrullDim A = ⊥ := by

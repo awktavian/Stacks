@@ -180,7 +180,7 @@ theorem inter_finiteTypePoints_nonempty {S : Scheme.{u}} {T : Set S}
     have heq₁ : e xv = p := rfl
     have heq₂ : e yv = q := e.apply_symm_apply q
     rwa [heq₁, heq₂]
-  have hspecS : x ⤳ (yv : S) := hspecV.map continuous_subtypeVal
+  have hspecS : x ⤳ (yv : S) := hspecV.map continuous_subtype_val
   have hyclosure : (yv : S) ∈ closure T :=
     closure_mono (Set.singleton_subset_iff.mpr hxT)
       (specializes_iff_mem_closure.mp hspecS)

@@ -66,8 +66,8 @@ public theorem topologicalKrullDim_slice_le_of_subset {X : Type*} [TopologicalSp
   Topology.IsInducing.topologicalKrullDim_le
     (f := fun z : ↥(S ∩ W) =>
         (⟨⟨z.val, z.property.1⟩, z.property.2⟩ : ↥((Subtype.val : ↥S → X) ⁻¹' W)))
-    (Topology.IsInducing.of_comp (by fun_prop) continuous_subtypeVal
-      (Topology.IsInducing.of_comp (by fun_prop) continuous_subtypeVal
+    (Topology.IsInducing.of_comp (by fun_prop) continuous_subtype_val
+      (Topology.IsInducing.of_comp (by fun_prop) continuous_subtype_val
         Topology.IsInducing.subtypeVal))
 
 omit [IsAlgClosed k] in

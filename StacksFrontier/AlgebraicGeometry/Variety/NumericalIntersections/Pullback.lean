@@ -795,7 +795,7 @@ public theorem intersectionNumber_pullback_eq_degreeOver_mul (k : Type u) [Field
       by_contra hnot
       have : IrreducibleSpace ↥((i ≫ f).ker.support : Set X) := Subtype.irreducibleSpace hirrS
       have hA : IsClosed ((Subtype.val : ((i ≫ f).ker.support : Set X) → X) ⁻¹'
-          (W.val.support : Set X)) := W.val.support.isClosed.preimage continuous_subtypeVal
+          (W.val.support : Set X)) := W.val.support.isClosed.preimage continuous_subtype_val
       have hAne : ((Subtype.val : ((i ≫ f).ker.support : Set X) → X) ⁻¹'
           (W.val.support : Set X)) ≠ Set.univ := by
         intro he

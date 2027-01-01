@@ -584,7 +584,7 @@ private theorem exists_strict_specialization_of_mem_positiveFibreLocus (x : S.X)
     exact hsub hw₀
   have himg : ((Subtype.val '' closure ({w₁} : Set ↥(S.g ⁻¹' {x}))) : Set S.X') ⊆
       closure (Subtype.val '' ({w₁} : Set ↥(S.g ⁻¹' {x}))) :=
-    image_closure_subset_closure_image continuous_subtypeVal
+    image_closure_subset_closure_image continuous_subtype_val
   simpa using himg ⟨w₀, hmem, rfl⟩
 
 /-- The special fibre of `f'` is the preimage under `f'` of the closed point of `Spec(A)`. -/

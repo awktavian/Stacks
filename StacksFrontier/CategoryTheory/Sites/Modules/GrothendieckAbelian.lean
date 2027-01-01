@@ -184,30 +184,30 @@ restriction of `m` along `arrow`. -/
 noncomputable def freeRepresentableToPresheaf (U : C) (F : Cᵒᵖ ⥤ Ab.{max u v t})
     (m : F.obj (op U)) : freeRepresentable.{u, v, t} U ⟶ F where
   app point := AddCommGrpCat.ofHom
-    (FreeAddCommGroup.lift (fun arrow : ULift.{max u v t} (point.unop ⟶ U) =>
+    (FreeAbelianGroup.lift (fun arrow : ULift.{max u v t} (point.unop ⟶ U) =>
       F.map arrow.down.op m))
   naturality source target arrow := by
     apply AddCommGrpCat.hom_ext
-    apply FreeAddCommGroup.lift_ext
+    apply FreeAbelianGroup.lift_ext
     intro generator
     change ULift.{max u v t} (source.unop ⟶ U) at generator
-    change FreeAddCommGroup.lift
+    change FreeAbelianGroup.lift
         (fun a : ULift.{max u v t} (target.unop ⟶ U) => F.map a.down.op m)
-        (FreeAddCommGroup.map (fun a : ULift.{max u v t} (source.unop ⟶ U) =>
-          ULift.up (arrow.unop ≫ a.down)) (FreeAddCommGroup.of generator)) =
-      F.map arrow (FreeAddCommGroup.lift
+        (FreeAbelianGroup.map (fun a : ULift.{max u v t} (source.unop ⟶ U) =>
+          ULift.up (arrow.unop ≫ a.down)) (FreeAbelianGroup.of generator)) =
+      F.map arrow (FreeAbelianGroup.lift
         (fun a : ULift.{max u v t} (source.unop ⟶ U) => F.map a.down.op m)
-        (FreeAddCommGroup.of generator))
-    rw [FreeAddCommGroup.map_of_apply, FreeAddCommGroup.lift_apply_of,
-      FreeAddCommGroup.lift_apply_of, ← ConcreteCategory.comp_apply, ← F.map_comp]
+        (FreeAbelianGroup.of generator))
+    rw [FreeAbelianGroup.map_of_apply, FreeAbelianGroup.lift_apply_of,
+      FreeAbelianGroup.lift_apply_of, ← ConcreteCategory.comp_apply, ← F.map_comp]
     rfl
 
 /-- `freeRepresentableToPresheaf` on a generator. -/
 lemma freeRepresentableToPresheaf_app_of (U : C) (F : Cᵒᵖ ⥤ Ab.{max u v t})
     (m : F.obj (op U)) (point : Cᵒᵖ) (arrow : ULift.{max u v t} (point.unop ⟶ U)) :
-    (freeRepresentableToPresheaf.{u, v, t} U F m).app point (FreeAddCommGroup.of arrow) =
+    (freeRepresentableToPresheaf.{u, v, t} U F m).app point (FreeAbelianGroup.of arrow) =
       F.map arrow.down.op m :=
-  FreeAddCommGroup.lift_apply_of _ _
+  FreeAbelianGroup.lift_apply_of _ _
 
 end FreeRepresentable
 
@@ -246,13 +246,13 @@ lemma exists_tensorPresheafLift_eval (U : C) (M : PresheafOfModules.{max u v r t
     (m : M.obj (op U)) :
     ∃ a : tensorPresheaf.{u, v, max u v t, r} Rp (freeRepresentable.{u, v, max r t} U) ⟶ M,
       a.app (op U) ((1 : Rp.obj (op U)) ⊗ₜ[ℤ]
-        (FreeAddCommGroup.of (ULift.up (𝟙 U)) :
+        (FreeAbelianGroup.of (ULift.up (𝟙 U)) :
           (freeRepresentable.{u, v, max r t} U).obj (op U))) = m := by
   refine ⟨tensorPresheafLift.{u, v, max u v t, r} Rp
     (freeRepresentableToPresheaf.{u, v, max r t} U M.presheaf m), ?_⟩
   change (1 : Rp.obj (op U)) •
     (freeRepresentableToPresheaf.{u, v, max r t} U M.presheaf m).app (op U)
-      (FreeAddCommGroup.of (ULift.up (𝟙 U))) = m
+      (FreeAbelianGroup.of (ULift.up (𝟙 U))) = m
   rw [one_smul]
   exact (freeRepresentableToPresheaf_app_of.{u, v, max r t} U M.presheaf m (op U)
     (ULift.up (𝟙 U))).trans (ConcreteCategory.congr_hom (M.presheaf.map_id (op U)) m)

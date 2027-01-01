@@ -611,24 +611,24 @@ private def freeMap (f : X ⟶ Y) : freeObj X ⟶ freeObj Y :=
 
 /-- Two homomorphisms out of a free abelian group agreeing on the generators agree. -/
 private lemma free_hom_ext {α : Type u} {M : AddCommGrpCat.{u}}
-    {g h : AddCommGrpCat.of (FreeAddCommGroup α) ⟶ M}
-    (H : ∀ x : α, g.hom (FreeAddCommGroup.of x) = h.hom (FreeAddCommGroup.of x)) : g = h :=
-  AddCommGrpCat.hom_ext (FreeAddCommGroup.lift_ext _ _ H)
+    {g h : AddCommGrpCat.of (FreeAbelianGroup α) ⟶ M}
+    (H : ∀ x : α, g.hom (FreeAbelianGroup.of x) = h.hom (FreeAbelianGroup.of x)) : g = h :=
+  AddCommGrpCat.hom_ext (FreeAbelianGroup.lift_ext _ _ H)
 
 /-- The evaluation `[m] ↦ m` of a free abelian group commutes with a homomorphism `u`. -/
 private lemma lift_id_map_of {M N : AddCommGrpCat.{u}} (u : M ⟶ N) (x : M) :
-    FreeAddCommGroup.lift (fun y : N => y) (FreeAddCommGroup.map u.hom (FreeAddCommGroup.of x))
-      = u.hom (FreeAddCommGroup.lift (fun y : M => y) (FreeAddCommGroup.of x)) := by
+    FreeAbelianGroup.lift (fun y : N => y) (FreeAbelianGroup.map u.hom (FreeAbelianGroup.of x))
+      = u.hom (FreeAbelianGroup.lift (fun y : M => y) (FreeAbelianGroup.of x)) := by
   simp
 
 /-- The evaluation `[m] ↦ m` sends `[x] - [0]` to `x`. -/
 private lemma lift_id_of_sub_of_zero {M : AddCommGrpCat.{u}} (x : M) :
-    FreeAddCommGroup.lift (fun y : M => y) (FreeAddCommGroup.of x - FreeAddCommGroup.of 0) = x := by
+    FreeAbelianGroup.lift (fun y : M => y) (FreeAbelianGroup.of x - FreeAbelianGroup.of 0) = x := by
   simp
 
 /-- The counit `ε_X : ℤ[X] ⟶ X`, `[x] ↦ x`. -/
 private def counit (X : SimplicialObject AddCommGrpCat.{u}) : freeObj X ⟶ X where
-  app n := AddCommGrpCat.ofHom (FreeAddCommGroup.lift (fun x : X.obj n => x))
+  app n := AddCommGrpCat.ofHom (FreeAbelianGroup.lift (fun x : X.obj n => x))
   naturality _ _ φ :=
     free_hom_ext fun x => lift_id_map_of (X.map φ) x
 
@@ -640,16 +640,16 @@ private lemma counit_naturality (f : X ⟶ Y) : counit X ≫ f = freeMap f ≫ c
 not a homomorphism. -/
 private def sec {X : SimplicialObject AddCommGrpCat.{u}} {n : SimplexCategoryᵒᵖ} (x : X.obj n) :
     (freeObj X).obj n :=
-  FreeAddCommGroup.of x - FreeAddCommGroup.of 0
+  FreeAbelianGroup.of x - FreeAbelianGroup.of 0
 
 private lemma sec_zero {n : SimplexCategoryᵒᵖ} : sec (0 : X.obj n) = 0 := sub_self _
 
 /-- `[x] - [0]` commutes with every homomorphism of abelian groups, a homomorphism carrying `0`
 to `0`. -/
 private lemma freeAddCommGroup_map_sub_of_zero {M N : AddCommGrpCat.{u}} (u : M ⟶ N) (x : M) :
-    FreeAddCommGroup.map u.hom (FreeAddCommGroup.of x - FreeAddCommGroup.of 0)
-      = FreeAddCommGroup.of (u.hom x) - FreeAddCommGroup.of 0 := by
-  rw [map_sub, FreeAddCommGroup.map_of_apply, FreeAddCommGroup.map_of_apply, map_zero]
+    FreeAbelianGroup.map u.hom (FreeAbelianGroup.of x - FreeAbelianGroup.of 0)
+      = FreeAbelianGroup.of (u.hom x) - FreeAbelianGroup.of 0 := by
+  rw [map_sub, FreeAbelianGroup.map_of_apply, FreeAbelianGroup.map_of_apply, map_zero]
 
 /-- `σ` commutes with the face maps. -/
 private lemma δ_apply_sec {n : ℕ} (i : Fin (n + 2)) (x : X _⦋n + 1⦌) :

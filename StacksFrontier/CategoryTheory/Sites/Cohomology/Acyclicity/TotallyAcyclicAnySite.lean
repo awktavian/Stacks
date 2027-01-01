@@ -132,7 +132,7 @@ lemma subsingleton_ext_unit (M : SheafOfModules.{u} R) (n : ℕ)
   have htf : ∀ U, Module.IsTorsionFree ℤ
       (((Presheaf.freeAbelianSheaf J).obj (finalSheaf J).obj).obj.obj U) :=
     ModuleSheafCohomology.isTorsionFree_sheafify J _ (fun V => by
-      change Module.IsTorsionFree ℤ (FreeAddCommGroup PUnit)
+      change Module.IsTorsionFree ℤ (FreeAbelianGroup PUnit)
       exact Module.Flat.isTorsionFree)
   let c := (ModuleSheafCohomology.extComparisonIso (SheafOfModules.toSheaf R)
     ((Presheaf.freeAbelianSheaf J).obj (finalSheaf J).obj) (SheafOfModules.unit R)

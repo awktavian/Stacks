@@ -182,7 +182,7 @@ private theorem contraction_restrict {X X' : Scheme.{u}} (D : X.IdealSheafData) 
       ext y
       change (y : X') = z ↔ y = zU
       exact ⟨fun h => Subtype.ext h, fun h => congrArg Subtype.val h⟩
-    exact hpre ▸ hz.preimage continuous_subtypeVal
+    exact hpre ▸ hz.preimage continuous_subtype_val
   let I := Scheme.IdealSheafData.vanishingIdeal (⟨{z}, hz⟩ : Closeds X')
   let J := Scheme.IdealSheafData.vanishingIdeal (⟨{zU}, hz'⟩ : Closeds U)
   have hIJ : I.comap U.ι = J := pointIdeal_comap_open z hz U hzU hz'

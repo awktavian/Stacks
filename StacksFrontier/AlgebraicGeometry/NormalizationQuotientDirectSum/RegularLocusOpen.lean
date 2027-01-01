@@ -111,7 +111,7 @@ public theorem isOpen_regularLocus_inter_affineOpen (X : Scheme.{u}) (U : X.affi
     rw [Set.inter_comm]
     exact (Subtype.image_preimage_coe _ _).symm
   rw [hset]
-  exact U.val.isOpen.isOpenMap_subtypeVal _ hopen
+  exact U.val.isOpen.isOpenMap_subtype_val _ hopen
 
 /-! ### Openness of the regular locus -/
 
@@ -200,7 +200,7 @@ public theorem finite_singularLocus_inter_affineOpen (X : Scheme.{u}) [IsReduced
   have hNS : NoetherianSpace ↥V := AlgebraicGeometry.noetherianSpace_of_isAffineOpen V hV
   have hQS : QuasiSober ↥V := V.isOpen.isOpenEmbedding_subtypeVal.quasiSober
   have hSclosed : IsClosed ((Subtype.val : V → X) ⁻¹' (regularLocus X)ᶜ) :=
-    IsClosed.preimage continuous_subtypeVal (isOpen_regularLocus X hX hdim).isClosed_compl
+    IsClosed.preimage continuous_subtype_val (isOpen_regularLocus X hX hdim).isClosed_compl
   obtain ⟨F, hFfin, hFclosed, hFirr, hFcover⟩ :=
     NoetherianSpace.exists_finite_set_isClosed_irreducible hSclosed
   have hFfinite : ∀ T ∈ F, T.Finite := by
@@ -214,7 +214,7 @@ public theorem finite_singularLocus_inter_affineOpen (X : Scheme.{u}) [IsReduced
         ext z
         exact ⟨congrArg Subtype.val, Subtype.ext⟩]
       exact (isClosed_singleton_of_not_mem_regularLocus X hdim.le η.val hηS).preimage
-        continuous_subtypeVal
+        continuous_subtype_val
     exact hη.def.symm.trans (closure_eq_iff_isClosed.mpr hηclosed) ▸ Set.finite_singleton η
   rw [hFcover]
   exact hFfin.sUnion hFfinite
@@ -249,7 +249,7 @@ public theorem discreteTopology_singularLocus (X : Scheme.{u}) [IsReduced X]
     · rintro rfl
       exact ⟨hxV, by simp [F]⟩
   rw [← hW]
-  exact (V.isOpen.sdiff hFother_closed).preimage continuous_subtypeVal
+  exact (V.isOpen.sdiff hFother_closed).preimage continuous_subtype_val
 
 end Stacks.AlgebraicGeometry.NormalizationQuotientDirectSum
 

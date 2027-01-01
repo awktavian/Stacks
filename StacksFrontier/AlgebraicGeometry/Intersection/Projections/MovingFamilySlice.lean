@@ -86,7 +86,7 @@ public theorem topologicalKrullDim_le_of_slice_le {m : ℕ}
       (f := fun z : ↥(p.base ⁻¹' {lam}) =>
         (⟨I.subschemeι.base z.val, hrange ▸ Set.mem_range_self z.val, z.property⟩ :
           ↥(S ∩ (ambLine k V L).base ⁻¹' {lam}))) ?_
-    refine Topology.IsInducing.of_comp (by fun_prop) continuous_subtypeVal ?_
+    refine Topology.IsInducing.of_comp (by fun_prop) continuous_subtype_val ?_
     exact I.subschemeι.isClosedEmbedding.isInducing.comp Topology.IsInducing.subtypeVal
   have hdimZ : topologicalKrullDim I.subscheme ≤ 1 + (m : WithBot ℕ∞) :=
     topologicalKrullDim_le_of_forall_fiber_le k p (movingLineToSpec k V L)

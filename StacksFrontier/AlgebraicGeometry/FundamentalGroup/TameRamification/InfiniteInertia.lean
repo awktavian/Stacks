@@ -730,7 +730,7 @@ private lemma finite_tame_character_fiber_isClosed
   have hr : Continuous (fun σ : P.inertia Gal(L/K) => (r σ : Gal(F/K))) := by
     have hbase := (InfiniteGalois.restrictNormalHom_continuous
       (F : IntermediateField K L)).comp
-        (continuous_subtypeVal : Continuous
+        (continuous_subtype_val : Continuous
           (fun σ : P.inertia Gal(L/K) => (σ : Gal(L/K))))
     convert hbase using 1
     funext σ

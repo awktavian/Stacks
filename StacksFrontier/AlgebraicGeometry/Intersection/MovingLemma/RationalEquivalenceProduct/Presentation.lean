@@ -38,13 +38,13 @@ theorem finite_componentSets [NoetherianSpace T] (F : Set T) : (componentSets F)
 theorem isClosed_of_mem_componentSets {F A : Set T} (hF : IsClosed F) (hA : A ∈ componentSets F) :
     IsClosed A := by
   obtain ⟨c, hc, rfl⟩ := hA
-  exact hF.isClosedMap_subtypeVal c (isClosed_of_mem_irreducibleComponents c hc)
+  exact hF.isClosedMap_subtype_val c (isClosed_of_mem_irreducibleComponents c hc)
 
 /-- An irreducible component of a subset is irreducible in the ambient space. -/
 theorem isIrreducible_of_mem_componentSets {F A : Set T} (hA : A ∈ componentSets F) :
     IsIrreducible A := by
   obtain ⟨c, hc, rfl⟩ := hA
-  exact hc.1.image _ continuous_subtypeVal.continuousOn
+  exact hc.1.image _ continuous_subtype_val.continuousOn
 
 /-- An irreducible component of a subset `F` is contained in `F`. -/
 theorem subset_of_mem_componentSets {F A : Set T} (hA : A ∈ componentSets F) : A ⊆ F := by

@@ -66,7 +66,7 @@ variable {R S : Type u} [CommRing R] [TopologicalSpace R] [IsTopologicalRing R]
 def weakSpfMapBase (φ : R →+* S) (hφ : Continuous φ) :
     spfSpace S ⟶ spfSpace R :=
   TopCat.ofHom ⟨fun p => ⟨PrimeSpectrum.comap φ p.val, p.property.preimage hφ⟩,
-    ((PrimeSpectrum.continuous_comap φ).comp continuous_subtypeVal).subtype_mk _⟩
+    ((PrimeSpectrum.continuous_comap φ).comp continuous_subtype_val).subtype_mk _⟩
 
 /-- The map of structure sheaves of `Spec (R/I) → Spec (S/K)` induced by `R → S`, for weak ideals
 of definition `I ⊆ φ⁻¹(K)`, viewed on the spaces of open primes. -/

@@ -254,7 +254,7 @@ private theorem kZero_induction {X : Scheme.{u}} {P : VectorBundleKZero X → Pr
     (hadd : ∀ a b, P a → P b → P (a + b)) (a : VectorBundleKZero X) : P a := by
   induction a using QuotientAddGroup.induction_on with
   | H z =>
-    induction z using FreeAddCommGroup.induction_on with
+    induction z using FreeAbelianGroup.induction_on with
     | zero => exact h0
     | of M => exact hof M
     | neg M => exact hneg M

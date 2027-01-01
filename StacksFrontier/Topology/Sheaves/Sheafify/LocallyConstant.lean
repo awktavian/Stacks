@@ -76,7 +76,7 @@ instance : Presheaf.IsLocallySurjective (Opens.grothendieckTopology X)
   imageSieve_mem {U} s := by
     intro x hx
     obtain ⟨f, hf⟩ := s
-    let W : Opens X := ⟨Subtype.val '' (f ⁻¹' {f ⟨x, hx⟩}), U.isOpen.isOpenMap_subtypeVal _ (hf _)⟩
+    let W : Opens X := ⟨Subtype.val '' (f ⁻¹' {f ⟨x, hx⟩}), U.isOpen.isOpenMap_subtype_val _ (hf _)⟩
     have hWU : W ≤ U := by
       rintro _ ⟨y, -, rfl⟩
       exact y.property

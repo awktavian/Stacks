@@ -84,7 +84,7 @@ private theorem subset_of_preimage_val_subset {α : Type*} {S B D : Set α} (hBS
 private theorem isIrreducible_and_isClosed_image_val {S : Set X} (hS : IsClosed S) {W : Set ↥S}
     (hirr : IsIrreducible W) (hcl : IsClosed W) :
     IsIrreducible (Subtype.val '' W) ∧ IsClosed (Subtype.val '' W) :=
-  ⟨hirr.image _ continuous_subtypeVal.continuousOn, hS.isClosedMap_subtypeVal _ hcl⟩
+  ⟨hirr.image _ continuous_subtype_val.continuousOn, hS.isClosedMap_subtype_val _ hcl⟩
 
 /-- **A closed irreducible subset of a closed set, of the same dimension, is an irreducible
 component of it.** Let `S` be closed and let `A ⊆ S` be closed and irreducible with
@@ -101,7 +101,7 @@ public theorem eq_of_isIrreducible_subset_of_topologicalKrullDim_eq {S A B : Set
     B = A := by
   have hcomp : (Subtype.val ⁻¹' A : Set ↥S) ∈ irreducibleComponents ↥S := by
     refine mem_irreducibleComponents_of_topologicalKrullDim_eq
-      (isIrreducible_preimage_subtypeVal hAirr hAS) (hAcl.preimage continuous_subtypeVal) ?_ ?_
+      (isIrreducible_preimage_subtypeVal hAirr hAS) (hAcl.preimage continuous_subtype_val) ?_ ?_
     all_goals rwa [topologicalKrullDim_preimage_val S A hAS]
   have hle : (Subtype.val ⁻¹' B : Set ↥S) ⊆ (Subtype.val ⁻¹' A : Set ↥S) :=
     hcomp.2 (isIrreducible_preimage_subtypeVal hBirr hBS) (Set.preimage_mono hAB)
@@ -127,7 +127,7 @@ public theorem topologicalKrullDim_lt_of_forall_notMem {S A : Set X} {ι : Type*
     (hnot : ∀ i, x i ∉ A) :
     topologicalKrullDim ↥A < topologicalKrullDim ↥S := by
   obtain ⟨p, hp⟩ := hSne
-  have hA' : IsClosed ((Subtype.val : ↥S → X) ⁻¹' A) := hAcl.preimage continuous_subtypeVal
+  have hA' : IsClosed ((Subtype.val : ↥S → X) ⁻¹' A) := hAcl.preimage continuous_subtype_val
   let : Nonempty (IrreducibleCloseds ↥S) :=
     ⟨⟨closure {(⟨p, hp⟩ : ↥S)}, isIrreducible_singleton.closure, isClosed_closure⟩⟩
   let : FiniteDimensionalOrder (IrreducibleCloseds ↥S) :=
@@ -170,7 +170,7 @@ public theorem topologicalKrullDim_lt_of_forall_notMem {S A : Set X} {ι : Type*
   have hlt : (l.map e e.strictMono).last <
       (⟨(Subtype.val : ↥S → X) ⁻¹' closure C,
         isIrreducible_preimage_subtypeVal hCirr.closure hC'S,
-        isClosed_closure.preimage continuous_subtypeVal⟩ : IrreducibleCloseds ↥S) := by
+        isClosed_closure.preimage continuous_subtype_val⟩ : IrreducibleCloseds ↥S) := by
     refine lt_of_le_not_ge (fun z hz => subset_closure (hBC (hBmem z hz))) fun hge => hCB ?_
     exact Set.Subset.antisymm (subset_closure.trans
       (subset_of_preimage_val_subset hC'S fun w hw => hBmem w (hge hw))) hBC
@@ -211,7 +211,7 @@ public theorem exists_finite_isClosed_forall_maximal_exists_mem [JacobsonSpace X
     have hBvalA : B ⊆ Subtype.val '' A :=
       subset_of_preimage_val_subset hBS fun w hw => ⟨w, hBA hw, rfl⟩
     have heq : Subtype.val '' A = B :=
-      hBmax _ (hA.1.image _ continuous_subtypeVal.continuousOn) hBvalA hvalA
+      hBmax _ (hA.1.image _ continuous_subtype_val.continuousOn) hBvalA hvalA
     exact ⟨y ⟨A, hA⟩, ⟨⟨A, hA⟩, rfl⟩, heq ▸ hymem ⟨A, hA⟩⟩
 
 end AlgebraicGeometry

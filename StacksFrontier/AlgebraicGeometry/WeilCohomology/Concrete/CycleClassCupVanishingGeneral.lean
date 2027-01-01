@@ -151,7 +151,7 @@ theorem coheight_clopenRestrict {r : ℕ}
     refine le_antisymm (closure_mono (Set.singleton_subset_iff.2 ⟨z, subset_closure rfl, rfl⟩))
       ?_
     refine closure_minimal ?_ isClosed_closure
-    refine (image_closure_subset_closure_image continuous_subtypeVal).trans (closure_mono ?_)
+    refine (image_closure_subset_closure_image continuous_subtype_val).trans (closure_mono ?_)
     rintro _ ⟨w, hw, rfl⟩
     obtain rfl : w = z := hw
     rfl

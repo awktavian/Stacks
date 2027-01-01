@@ -91,7 +91,7 @@ private lemma exists_affine_generic_specializes (X : Scheme.{u})
   refine ⟨T, hT, hxT, hTU.trans hUW, ?_⟩
   intro y hy hyg
   obtain ⟨z, hz, rfl⟩ := hTV hy
-  exact (hV z hz (genericPoint_mem_open U z hyg)).map continuous_subtypeVal
+  exact (hV z hz (genericPoint_mem_open U z hyg)).map continuous_subtype_val
 
 private lemma germ_injective_of_weaklyAssociated_specializes (X : Scheme.{u})
     {U : X.Opens} (hU : IsAffineOpen U) (x : U)

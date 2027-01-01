@@ -74,7 +74,7 @@ lemma isRetrocompact_of_isLocallyNoetherian [IsLocallyNoetherian X] (S : Set X) 
       exact ⟨hy, y.property⟩
     · rintro ⟨hxS, hxU⟩
       exact ⟨⟨x, hxU⟩, hxS, rfl⟩
-  exact heq ▸ hc.image continuous_subtypeVal
+  exact heq ▸ hc.image continuous_subtype_val
 
 /-- Alias of `AlgebraicGeometry.section_map_eq_zero_iff_germs`. -/
 alias map_eq_zero_iff_forall_germ_eq_zero := _root_.AlgebraicGeometry.section_map_eq_zero_iff_germs

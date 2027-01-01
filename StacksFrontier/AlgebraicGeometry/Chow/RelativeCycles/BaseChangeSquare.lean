@@ -224,13 +224,13 @@ theorem cycleFamily_ofIsPullback [LocallyOfFinitePresentation f] [LocallyOfFinit
 /-- The cycle class map commutes with base change through a square. -/
 theorem cycleClassMap_map_ofIsPullback [LocallyOfFinitePresentation f]
     [LocallyOfFinitePresentation p] (sq : IsPullback a p f g)
-    (c : FreeAddCommGroup (HilbertCycleDatum f r)) :
-    cycleClassMap p r (FreeAddCommGroup.map (fun Z ↦ Z.ofIsPullback sq) c) =
+    (c : FreeAbelianGroup (HilbertCycleDatum f r)) :
+    cycleClassMap p r (FreeAbelianGroup.map (fun Z ↦ Z.ofIsPullback sq) c) =
       baseChangeFamilyOfIsPullback f sq r (cycleClassMap f r c) := by
-  have h := FreeAddCommGroup.lift_ext
-    ((cycleClassMap p r).comp (FreeAddCommGroup.map fun Z ↦ Z.ofIsPullback sq))
+  have h := FreeAbelianGroup.lift_ext
+    ((cycleClassMap p r).comp (FreeAbelianGroup.map fun Z ↦ Z.ofIsPullback sq))
     ((baseChangeFamilyOfIsPullbackHom f sq r).comp (cycleClassMap f r)) fun Z => by
-      simp only [AddMonoidHom.comp_apply, FreeAddCommGroup.map_of_apply, cycleClassMap_of]
+      simp only [AddMonoidHom.comp_apply, FreeAbelianGroup.map_of_apply, cycleClassMap_of]
       exact cycleFamily_ofIsPullback Z sq
   exact DFunLike.congr_fun h c
 

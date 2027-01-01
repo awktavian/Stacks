@@ -173,7 +173,7 @@ private lemma exists_factorization_of_finite_index
     ∃ g : Y ⟶ ∐ fun x : E ↦ Spec (.of (X.residueField x.val)),
       g ≫ Sigma.desc (fun x : E ↦ X.fromSpecResidueField x.val) = f := by
   have : T1Space E := t1Space_iff_specializes_imp_eq.mpr fun x y hxy ↦
-    Subtype.ext (hE x y (hxy.map continuous_subtypeVal))
+    Subtype.ext (hE x y (hxy.map continuous_subtype_val))
   have : Finite E := Set.finite_coe_iff.mp hEfin
   let ff : Y → E := fun y ↦ ⟨f y, hf y⟩
   have hff : Continuous ff := (Scheme.Hom.continuous f).subtype_mk _

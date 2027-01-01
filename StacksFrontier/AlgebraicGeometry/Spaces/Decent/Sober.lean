@@ -82,7 +82,7 @@ private theorem exists_isGenericPoint_of_quasiSober_of_closure_eq {α : Type*}
   have hsub : R ⊆ closure ({(genericPoint R : α)} : Set α) := by
     have h1 : (Subtype.val : R → α) '' closure ({genericPoint R} : Set R) ⊆
         closure ((Subtype.val : R → α) '' ({genericPoint R} : Set R)) :=
-      image_closure_subset_closure_image continuous_subtypeVal
+      image_closure_subset_closure_image continuous_subtype_val
     rwa [genericPoint_closure, Set.image_univ, Subtype.range_coe, Set.image_singleton] at h1
   refine ⟨(genericPoint R : α), subset_antisymm ?_ ?_⟩
   · rw [← hRT]

@@ -284,18 +284,18 @@ omit [QuasiCompact p] [QuasiCompact p₁] in
 /-- The cycle class of an extended member of `Hilb`, restricted back along the same clopen
 immersion, is the cycle class of the member one started from. -/
 theorem restrictedFamilyHom_cycleClassMap_map_extend
-    (c : FreeAddCommGroup (HilbertCycleDatum p₁ r)) :
+    (c : FreeAbelianGroup (HilbertCycleDatum p₁ r)) :
     restrictedFamilyHom p p₁ j₁ i₁ h₁ r (cycleClassMap p r
-        (FreeAddCommGroup.map (fun Z ↦ HilbertCycleDatum.extend p p₁ j₁ i₁ r Z h₁) c)) =
+        (FreeAbelianGroup.map (fun Z ↦ HilbertCycleDatum.extend p p₁ j₁ i₁ r Z h₁) c)) =
       cycleClassMap p₁ r c := by
-  refine DFunLike.congr_fun (FreeAddCommGroup.lift_ext
+  refine DFunLike.congr_fun (FreeAbelianGroup.lift_ext
     (((restrictedFamilyHom p p₁ j₁ i₁ h₁ r).comp (cycleClassMap p r)).comp
-      (FreeAddCommGroup.map fun Z ↦ HilbertCycleDatum.extend p p₁ j₁ i₁ r Z h₁))
+      (FreeAbelianGroup.map fun Z ↦ HilbertCycleDatum.extend p p₁ j₁ i₁ r Z h₁))
     (cycleClassMap p₁ r) fun Z ↦ ?_) c
   change restrictedFamilyHom p p₁ j₁ i₁ h₁ r (cycleClassMap p r
-      (FreeAddCommGroup.map (fun Z ↦ HilbertCycleDatum.extend p p₁ j₁ i₁ r Z h₁)
-        (FreeAddCommGroup.of Z))) = cycleClassMap p₁ r (FreeAddCommGroup.of Z)
-  rw [FreeAddCommGroup.map_of_apply, cycleClassMap_of, cycleClassMap_of,
+      (FreeAbelianGroup.map (fun Z ↦ HilbertCycleDatum.extend p p₁ j₁ i₁ r Z h₁)
+        (FreeAbelianGroup.of Z))) = cycleClassMap p₁ r (FreeAbelianGroup.of Z)
+  rw [FreeAbelianGroup.map_of_apply, cycleClassMap_of, cycleClassMap_of,
     restrictedFamilyHom_apply,
     HilbertCycleDatum.restrictedFamily_cycleFamily_extend p p₁ j₁ i₁ h₁ Z]
 
@@ -307,17 +307,17 @@ theorem restrictedFamilyHom_cycleClassMap_map_extend_eq_zero
     (i₂ : T₂ ⟶ T) [IsOpenImmersion i₂] [QuasiCompact i₂] (h₂ : j₂ ≫ p = p₂ ≫ i₂)
     (hdisj : Disjoint (Set.range (ConcreteCategory.hom j₁.base))
       (Set.range (ConcreteCategory.hom j₂.base)))
-    (c : FreeAddCommGroup (HilbertCycleDatum p₂ r)) :
+    (c : FreeAbelianGroup (HilbertCycleDatum p₂ r)) :
     restrictedFamilyHom p p₁ j₁ i₁ h₁ r (cycleClassMap p r
-        (FreeAddCommGroup.map (fun Z ↦ HilbertCycleDatum.extend p p₂ j₂ i₂ r Z h₂) c)) = 0 := by
-  refine DFunLike.congr_fun (FreeAddCommGroup.lift_ext
+        (FreeAbelianGroup.map (fun Z ↦ HilbertCycleDatum.extend p p₂ j₂ i₂ r Z h₂) c)) = 0 := by
+  refine DFunLike.congr_fun (FreeAbelianGroup.lift_ext
     (((restrictedFamilyHom p p₁ j₁ i₁ h₁ r).comp (cycleClassMap p r)).comp
-      (FreeAddCommGroup.map fun Z ↦ HilbertCycleDatum.extend p p₂ j₂ i₂ r Z h₂))
+      (FreeAbelianGroup.map fun Z ↦ HilbertCycleDatum.extend p p₂ j₂ i₂ r Z h₂))
     0 fun Z ↦ ?_) c
   change restrictedFamilyHom p p₁ j₁ i₁ h₁ r (cycleClassMap p r
-    (FreeAddCommGroup.map (fun Z ↦ HilbertCycleDatum.extend p p₂ j₂ i₂ r Z h₂)
-      (FreeAddCommGroup.of Z))) = 0
-  rw [FreeAddCommGroup.map_of_apply, cycleClassMap_of, restrictedFamilyHom_apply]
+    (FreeAbelianGroup.map (fun Z ↦ HilbertCycleDatum.extend p p₂ j₂ i₂ r Z h₂)
+      (FreeAbelianGroup.of Z))) = 0
+  rw [FreeAbelianGroup.map_of_apply, cycleClassMap_of, restrictedFamilyHom_apply]
   exact HilbertCycleDatum.restrictedFamily_cycleFamily_eq_zero_of_disjoint p p₁ j₁ i₁ h₁
     (HilbertCycleDatum.extend p p₂ j₂ i₂ r Z h₂)
     (hdisj.mono_right (HilbertCycleDatum.range_subschemeι_map_subset Z.ideal j₂))
@@ -334,13 +334,13 @@ theorem exists_cycleClassMap_restrictedFamily_eq
     (h₂ : j₂ ≫ p = p₂ ≫ i₂)
     (hdisj : Disjoint (Set.range (ConcreteCategory.hom j₁.base))
       (Set.range (ConcreteCategory.hom j₂.base)))
-    (c₁ : FreeAddCommGroup (HilbertCycleDatum p₁ r))
-    (c₂ : FreeAddCommGroup (HilbertCycleDatum p₂ r)) :
-    ∃ c : FreeAddCommGroup (HilbertCycleDatum p r),
+    (c₁ : FreeAbelianGroup (HilbertCycleDatum p₁ r))
+    (c₂ : FreeAbelianGroup (HilbertCycleDatum p₂ r)) :
+    ∃ c : FreeAbelianGroup (HilbertCycleDatum p r),
       (restrictedFamily p p₁ j₁ i₁ h₁ r (cycleClassMap p r c)).val = cycleClassMap p₁ r c₁ ∧
         (restrictedFamily p p₂ j₂ i₂ h₂ r (cycleClassMap p r c)).val = cycleClassMap p₂ r c₂ := by
-  refine ⟨FreeAddCommGroup.map (fun Z ↦ HilbertCycleDatum.extend p p₁ j₁ i₁ r Z h₁) c₁ +
-    FreeAddCommGroup.map (fun Z ↦ HilbertCycleDatum.extend p p₂ j₂ i₂ r Z h₂) c₂, ?_, ?_⟩
+  refine ⟨FreeAbelianGroup.map (fun Z ↦ HilbertCycleDatum.extend p p₁ j₁ i₁ r Z h₁) c₁ +
+    FreeAbelianGroup.map (fun Z ↦ HilbertCycleDatum.extend p p₂ j₂ i₂ r Z h₂) c₂, ?_, ?_⟩
   · change restrictedFamilyHom p p₁ j₁ i₁ h₁ r (cycleClassMap p r _) = _
     rw [map_add, map_add, restrictedFamilyHom_cycleClassMap_map_extend p p₁ j₁ i₁ h₁ r c₁,
       restrictedFamilyHom_cycleClassMap_map_extend_eq_zero p p₁ j₁ i₁ h₁ r p₂ j₂ i₂ h₂ hdisj c₂,
@@ -546,7 +546,7 @@ private theorem exists_cycleClassMap_restrictedFamily_eq_baseChangeFamily_coprod
     {X S T₁ T₂ : Scheme.{u}} (f : X ⟶ S) [LocallyOfFinitePresentation f] [QuasiCompact f] (r : ℕ)
     (α : FamilyOfCycles f r) (g₁ : T₁ ⟶ S) (g₂ : T₂ ⟶ S) (H₁ : PullbackInCycleClassImage f r α g₁)
     (H₂ : PullbackInCycleClassImage f r α g₂) :
-    ∃ c : FreeAddCommGroup (HilbertCycleDatum (pullback.snd f (coprod.desc g₁ g₂)) r),
+    ∃ c : FreeAbelianGroup (HilbertCycleDatum (pullback.snd f (coprod.desc g₁ g₂)) r),
       (restrictedFamily (pullback.snd f (coprod.desc g₁ g₂)) (pullback.snd f g₁)
           (coprodBaseChangeInl f g₁ g₂) coprod.inl (coprodBaseChangeInl_snd f g₁ g₂) r
           (cycleClassMap (pullback.snd f (coprod.desc g₁ g₂)) r c)).val =
@@ -603,7 +603,7 @@ theorem exists_cycleClassMap_eq_of_restrictedFamily_coprod {X S T₁ T₂ : Sche
     (hβ₂ : (restrictedFamily (pullback.snd f (coprod.desc g₁ g₂)) (pullback.snd f g₂)
         (coprodBaseChangeInr f g₁ g₂) coprod.inr (coprodBaseChangeInr_snd f g₁ g₂) r β).val =
       baseChangeFamily f g₂ r α) :
-    ∃ c : FreeAddCommGroup (HilbertCycleDatum (pullback.snd f (coprod.desc g₁ g₂)) r),
+    ∃ c : FreeAbelianGroup (HilbertCycleDatum (pullback.snd f (coprod.desc g₁ g₂)) r),
       cycleClassMap (pullback.snd f (coprod.desc g₁ g₂)) r c = β := by
   obtain ⟨c, hcl, hcr⟩ :=
     exists_cycleClassMap_restrictedFamily_eq_baseChangeFamily_coprod f r α g₁ g₂ H₁ H₂

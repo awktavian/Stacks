@@ -114,7 +114,7 @@ def closedPointsComponentsHomeomorph : closedPoints X ≃ₜ ConnectedComponents
     WLocalSpace.isClosed_closedPoints huniq
   letI : T2Space (ConnectedComponents X) := (connectedComponents_isProfinite X).1
   exact (isHomeomorph_iff_continuous_bijective.mpr
-    ⟨ConnectedComponents.continuous_coe.comp continuous_subtypeVal, hbij⟩).homeomorph
+    ⟨ConnectedComponents.continuous_coe.comp continuous_subtype_val, hbij⟩).homeomorph
 
 /-- The homeomorphism onto the space of connected components sends a closed point to its own
 connected component. -/
@@ -138,10 +138,10 @@ theorem closedPoints_preimage_isClopen_of_isConstructible {s : Set X}
     intro U hUcompact hUopen
     simpa [Set.inter_comm] using
       hUcompact.inter_right WLocalSpace.isClosed_closedPoints
-  refine isClopen_of_isConstructible (hs.preimage continuous_subtypeVal ?_)
+  refine isClopen_of_isConstructible (hs.preimage continuous_subtype_val ?_)
   intro U hUopen hUcompact
   exact ((IsRetrocompact_iff_isSpectralMap_subtypeVal.mp hretro).isCompact_preimage_of_isOpen
-    hUopen hUcompact.isCompact).isRetrocompact (hUopen.preimage continuous_subtypeVal)
+    hUopen hUcompact.isCompact).isRetrocompact (hUopen.preimage continuous_subtype_val)
 
 /-- The clopen subset of a w-local space `X` attached to a clopen subset of its closed points:
 the saturation of the given set under generalization, described as the preimage of its image in

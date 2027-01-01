@@ -76,14 +76,14 @@ private theorem exists_mem_irreducibleComponents_isGenericPoint_val {α : Type*}
     U.isOpen.isOpenEmbedding_subtypeVal
   obtain ⟨C, hC, hsub⟩ :=
     exists_mem_irreducibleComponents_subset_of_isIrreducible (Subtype.val '' Z)
-      (hZ.1.image _ continuous_subtypeVal.continuousOn)
+      (hZ.1.image _ continuous_subtype_val.continuousOn)
   have hZC : Z ⊆ Subtype.val ⁻¹' C := fun z hz ↦ hsub ⟨z, hz, rfl⟩
   have hξC : (ξ : α) ∈ C := hsub ⟨ξ, hξ.mem, rfl⟩
   have hcl : closure (Subtype.val '' Z) = C := by
     rw [hZC.antisymm (hZ.2 (preimage_mem_irreducibleComponents hC hj ⟨ξ, hξC, ⟨ξ, rfl⟩⟩).1 hZC)]
     exact closure_image_preimage_of_isPreirreducible _ hj.isOpenMap C
       ⟨ξ, hξC⟩ hC.1.2 (isClosed_of_mem_irreducibleComponents C hC)
-  exact ⟨C, hC, hcl ▸ hξ.image continuous_subtypeVal⟩
+  exact ⟨C, hC, hcl ▸ hξ.image continuous_subtype_val⟩
 
 /-- A point of an open subset which is the generic point of a subset of the ambient space is the
 generic point of the part of that subset lying in the open subset. -/

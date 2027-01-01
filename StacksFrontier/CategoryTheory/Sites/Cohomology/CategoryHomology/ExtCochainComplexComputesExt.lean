@@ -867,9 +867,9 @@ open Stacks.ModulesOnACategory.PullbackPreservesQuasiCoherent in
 lemma projective_gen_obj (U V : C) :
     Projective ((gen.{v, m, u, u} O U).obj (op V)) := by
   change Projective (ModuleCat.of (O.obj (op V))
-    (O.obj (op V) ⊗[ℤ] FreeAddCommGroup (ULift.{max u v m} (V ⟶ U))))
+    (O.obj (op V) ⊗[ℤ] FreeAbelianGroup (ULift.{max u v m} (V ⟶ U))))
   exact ModuleCat.projective_of_free
-    ((Module.Free.chooseBasis ℤ (FreeAddCommGroup (ULift.{max u v m} (V ⟶ U)))).baseChange
+    ((Module.Free.chooseBasis ℤ (FreeAbelianGroup (ULift.{max u v m} (V ⟶ U)))).baseChange
       (O.obj (op V)))
 
 open Stacks.ModulesOnACategory.PullbackPreservesQuasiCoherent in

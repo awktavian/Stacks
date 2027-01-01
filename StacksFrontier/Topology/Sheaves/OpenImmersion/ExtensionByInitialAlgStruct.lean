@@ -56,13 +56,13 @@ namespace Stacks
 /-- The open inclusion `j : U → X` of an open subset, regarded as a morphism in `TopCat`. -/
 @[implicit_reducible]
 noncomputable def openInclusion (X : TopCat.{u}) (U : Opens X) : TopCat.of (U : Type _) ⟶ X :=
-  TopCat.ofHom ⟨((↑) : U → X), continuous_subtypeVal⟩
+  TopCat.ofHom ⟨((↑) : U → X), continuous_subtype_val⟩
 
 /-- The induced functor on opens `Opens U ⥤ Opens X` sending an open `V' ⊆ U` to itself viewed
 as an open in `X`. -/
 @[implicit_reducible]
 noncomputable def opensFunctor (X : TopCat.{u}) (U : Opens X) : Opens (U : Type _) ⥤ Opens X :=
-  IsOpenMap.functor (f := openInclusion X U) U.isOpen.isOpenMap_subtypeVal
+  IsOpenMap.functor (f := openInclusion X U) U.isOpen.isOpenMap_subtype_val
 
 /-- Pointwise left Kan extensions along `(opensFunctor X U).op` exist when `C` has colimits.
 Stated explicitly: since Lean v4.35.0 the instance search for the `∀ F` form times out. -/
@@ -184,7 +184,7 @@ instance opensFunctor_isCocontinuous (X : TopCat.{u}) (U : Opens X) :
     intro V S hS x hx
     obtain ⟨W', f', hf', hxW'⟩ := hS (x : X) ⟨x, hx, rfl⟩
     exact
-      ⟨⟨Subtype.val ⁻¹' (W' : Set X), W'.isOpen.preimage continuous_subtypeVal⟩,
+      ⟨⟨Subtype.val ⁻¹' (W' : Set X), W'.isOpen.preimage continuous_subtype_val⟩,
         homOfLE
           (fun y hy => by
             obtain ⟨z, hz, hzy⟩ := (leOfHom f') hy
@@ -203,7 +203,7 @@ instance opensFunctor_isContinuous (X : TopCat.{u}) (U : Opens X) :
   · apply compatiblePreservingOfDownwardsClosed
     intro V W hW
     set c' : Opens (U : Type _) :=
-      ⟨Subtype.val ⁻¹' (W : Set X), W.isOpen.preimage continuous_subtypeVal⟩
+      ⟨Subtype.val ⁻¹' (W : Set X), W.isOpen.preimage continuous_subtype_val⟩
     refine ⟨c', ?_⟩
     have heq : (opensFunctor X U).obj c' = W := by
       apply Opens.ext

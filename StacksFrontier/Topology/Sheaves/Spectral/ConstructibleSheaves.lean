@@ -79,7 +79,7 @@ variable {X : Type u} [TopologicalSpace X]
 noncomputable abbrev constantSheafPushforward (Z : Set X) (S : Type u) :
     TopCat.Sheaf (Type u) (TopCat.of X) :=
   (TopCat.Sheaf.pushforward (Type u)
-    (TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩ : TopCat.of Z ⟶ TopCat.of X)).obj
+    (TopCat.ofHom ⟨Subtype.val, continuous_subtype_val⟩ : TopCat.of Z ⟶ TopCat.of X)).obj
       (constantSheafOnSpace (TopCat.of Z) (Type u) S)
 
 /-- The preimage of a closed subset of a finite space under a spectral map from a spectral
@@ -313,11 +313,11 @@ private noncomputable def pullbackSkyscraperToConstantPushforward (S : Type u)
     (hZ : ∀ z : Z, f z ∈ closure ({y} : Set B)) :
     (TopCat.Sheaf.pullback (Type u) f).obj (skyscraperSheaf (C := Type u) y S) ⟶
       (TopCat.Sheaf.pushforward (Type u)
-        (TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩ : TopCat.of Z ⟶ A)).obj
+        (TopCat.ofHom ⟨Subtype.val, continuous_subtype_val⟩ : TopCat.of Z ⟶ A)).obj
         (constantSheafOnSpace (TopCat.of Z) (Type u) S) :=
   ((TopCat.Sheaf.pullbackPushforwardAdjunction (Type u) f).homEquiv _ _).symm
     (skyscraperToConstantPushforward
-      ((TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩ : TopCat.of Z ⟶ A) ≫ f) y S hZ)
+      ((TopCat.ofHom ⟨Subtype.val, continuous_subtype_val⟩ : TopCat.of Z ⟶ A) ≫ f) y S hZ)
 
 /-- The transpose of `Stacks.skyscraperToConstantPushforward` recovers it after composing with
 the unit of the adjunction. -/
@@ -328,11 +328,11 @@ private theorem skyscraperToConstantPushforward_unit_comp (S : Type u)
       (TopCat.Sheaf.pushforward (Type u) f).map
         (pullbackSkyscraperToConstantPushforward f Z y S hZ) =
     skyscraperToConstantPushforward
-      ((TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩ : TopCat.of Z ⟶ A) ≫ f)
+      ((TopCat.ofHom ⟨Subtype.val, continuous_subtype_val⟩ : TopCat.of Z ⟶ A) ≫ f)
       y S hZ := by
   let adj := TopCat.Sheaf.pullbackPushforwardAdjunction (Type u) f
   let j : TopCat.of Z ⟶ A :=
-    TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩
+    TopCat.ofHom ⟨Subtype.val, continuous_subtype_val⟩
   let K := (TopCat.Sheaf.pushforward (Type u) j).obj
     (constantSheafOnSpace (TopCat.of Z) (Type u) S)
   let q : skyscraperSheaf (C := Type u) y S ⟶
@@ -350,7 +350,7 @@ private noncomputable def constantSheafPushforward_stalkIso_mem
     (A : TopCat.{u}) (Z : Set A) (S : Type u) (x : Z) :
     (constantSheafPushforward (X := A) Z S).presheaf.stalk (x : A) ≅ S := by
   let i : TopCat.of Z ⟶ A :=
-    TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩
+    TopCat.ofHom ⟨Subtype.val, continuous_subtype_val⟩
   let C := constantSheafOnSpace (TopCat.of Z) (Type u) S
   let m : (constantSheafPushforward (X := A) Z S).presheaf.stalk (x : A) ⟶
       TopCat.Presheaf.stalk C.obj x :=
@@ -369,7 +369,7 @@ private theorem constantSheafPushforward_germ_top_surjective (A : TopCat.{u})
         ((CategoryTheory.toSheafify (Opens.grothendieckTopology (TopCat.of Z))
           (constantPresheafOnSpace (TopCat.of Z) (Type u) S)).app (op ⊤) s)) := by
   intro t
-  let j : TopCat.of Z ⟶ A := TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩
+  let j : TopCat.of Z ⟶ A := TopCat.ofHom ⟨Subtype.val, continuous_subtype_val⟩
   let P := constantPresheafOnSpace (TopCat.of Z) (Type u) S
   let u := CategoryTheory.toSheafify (Opens.grothendieckTopology (TopCat.of Z)) P
   let e := constantSheafPushforward_stalkIso_mem A Z S x
@@ -397,7 +397,7 @@ private theorem pullbackSkyscraperToConstantPushforward_global_section (S : Type
       (CategoryTheory.toSheafify (Opens.grothendieckTopology (TopCat.of Z))
         (constantPresheafOnSpace (TopCat.of Z) (Type u) S)).app (op ⊤) s := by
   let g : TopCat.of Z ⟶ B :=
-    (TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩ : TopCat.of Z ⟶ A) ≫ f
+    (TopCat.ofHom ⟨Subtype.val, continuous_subtype_val⟩ : TopCat.of Z ⟶ A) ≫ f
   let d : (skyscraperSheaf (C := Type u) y S).presheaf.obj (op ⊤) ⟶ S := eqToHom (by simp)
   let e : S ⟶ (skyscraperSheaf (C := Type u) y S).presheaf.obj (op ⊤) := eqToHom (by simp)
   have hedge : e ≫ d = 𝟙 S := by

@@ -86,7 +86,7 @@ private theorem sheafPushforward_preservesColimits_of_closedEmbedding
     PreservesColimitsOfSize.{u, u} (TopCat.Sheaf.pushforward AddCommGrpCat.{u} i) := by
   let Z' : TopCat.{u} := TopCat.of (Set.range i.hom)
   let e : Z ≅ Z' := TopCat.isoOfHomeo (hi.isEmbedding.toHomeomorph)
-  let j : Z' ⟶ X := TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩
+  let j : Z' ⟶ X := TopCat.ofHom ⟨Subtype.val, continuous_subtype_val⟩
   have hfac : e.hom ≫ j = i := by
     ext z
     rfl

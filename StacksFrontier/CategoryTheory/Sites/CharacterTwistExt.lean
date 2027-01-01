@@ -105,10 +105,10 @@ def trivialTwistAugmentation :
     characterTwistPresheaf W act (1 : G →* ℤˣ) ⟶ AddCommGrpCat.constInt.{u + 1, u₁, u} C where
   app V := AddCommGrpCat.ofHom
     (QuotientAddGroup.lift _
-      (FreeAddCommGroup.lift (fun _ : V.unop ⟶ W => ULift.up.{u + 1} (1 : ℤ))) (by
+      (FreeAbelianGroup.lift (fun _ : V.unop ⟶ W => ULift.up.{u + 1} (1 : ℤ))) (by
         rw [characterRelations, AddSubgroup.closure_le]
         rintro x ⟨g, φ, rfl⟩
-        simp only [SetLike.mem_coe, AddMonoidHom.mem_ker, map_sub, FreeAddCommGroup.lift_apply_of,
+        simp only [SetLike.mem_coe, AddMonoidHom.mem_ker, map_sub, FreeAbelianGroup.lift_apply_of,
           MonoidHom.one_apply, Units.val_one, one_smul, sub_self]))
   naturality := by
     intro V V' m
@@ -177,19 +177,19 @@ def twistSquareOuter (V : Cᵒᵖ) :
     (characterTwistPresheaf W act (1 : G →* ℤˣ)).obj V →+
       (F.obj V →+ (twistSquarePresheaf W act χ F).obj V) :=
   QuotientAddGroup.lift (characterRelations W act (1 : G →* ℤˣ) V.unop)
-    (FreeAddCommGroup.lift fun φ : V.unop ⟶ W => twistSquareGen W act χ F φ) (by
+    (FreeAbelianGroup.lift fun φ : V.unop ⟶ W => twistSquareGen W act χ F φ) (by
       rw [characterRelations, AddSubgroup.closure_le]
       rintro x ⟨g, φ, rfl⟩
       simp only [SetLike.mem_coe, AddMonoidHom.mem_ker, map_sub, MonoidHom.one_apply, Units.val_one,
         one_smul, sub_eq_zero]
-      rw [FreeAddCommGroup.lift_apply_of, FreeAddCommGroup.lift_apply_of, twistSquareGen_act])
+      rw [FreeAbelianGroup.lift_apply_of, FreeAbelianGroup.lift_apply_of, twistSquareGen_act])
 
 /-- The class of `φ` in the trivial twist goes to the map attached to `φ`. -/
 @[simp]
 lemma twistSquareOuter_twistedGenerator (V : Cᵒᵖ) (φ : V.unop ⟶ W) :
     twistSquareOuter W act χ F V (twistedGenerator W act (1 : G →* ℤˣ) φ) =
       twistSquareGen W act χ F φ :=
-  FreeAddCommGroup.lift_apply_of _ _
+  FreeAbelianGroup.lift_apply_of _ _
 
 /-- The bilinear map underlying the comparison is balanced over `ℤ`. -/
 lemma twistSquareOuter_balanced (V : Cᵒᵖ) (r : ℤ) (t : F.obj V)

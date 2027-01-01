@@ -242,7 +242,7 @@ theorem toNat_unbotD_topologicalKrullDim_lt_of_isNowhereDense_subspace {Y A : Se
     (hpos : ((topologicalKrullDim Y).unbotD 0).toNat ≠ 0) :
     ((topologicalKrullDim A).unbotD 0).toNat < ((topologicalKrullDim Y).unbotD 0).toNat := by
   rw [← topologicalKrullDim_preimage_val Y A hA]
-  exact hnd.toNat_unbotD_topologicalKrullDim_lt (hclosed.preimage continuous_subtypeVal) hfin hpos
+  exact hnd.toNat_unbotD_topologicalKrullDim_lt (hclosed.preimage continuous_subtype_val) hfin hpos
 
 /-- **Nowhere density inside a subspace, as a condition on that subspace's irreducible
 components.** A nowhere-density hypothesis has an ambient space, and this is where the choice of
@@ -256,7 +256,7 @@ theorem isNowhereDense_preimage_val_iff_forall_irreducibleComponents [Noetherian
     IsNowhereDense ((Subtype.val : Y → X) ⁻¹' A) ↔
       ∀ Z ∈ irreducibleComponents Y, ¬ (Subtype.val '' Z ⊆ A) := by
   have hpre : IsClosed ((Subtype.val : Y → X) ⁻¹' A) :=
-    hA.preimage (continuous_subtypeVal (p := fun x => x ∈ Y))
+    hA.preimage (continuous_subtype_val (p := fun x => x ∈ Y))
   rw [hpre.isNowhereDense_iff_forall_irreducibleComponents_not_subset]
   simp only [Set.image_subset_iff]
 

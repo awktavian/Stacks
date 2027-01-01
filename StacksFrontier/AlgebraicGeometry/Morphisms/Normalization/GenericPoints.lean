@@ -120,7 +120,7 @@ noncomputable def genericPointsInOpenEquiv (X : Scheme.{u}) (U : X.Opens) :
     let C := genericPoints.component η
     let j : U → X := fun x => x.val
     obtain ⟨D, hD, hsub⟩ := exists_mem_irreducibleComponents_subset_of_isIrreducible
-      (closure (j '' C.val)) (C.property.1.image j continuous_subtypeVal.continuousOn).closure
+      (closure (j '' C.val)) (C.property.1.image j continuous_subtype_val.continuousOn).closure
     have hCsub : C.val ⊆ j ⁻¹' D := fun x hx ↦ hsub (subset_closure ⟨x, hx, rfl⟩)
     have hmeet : (D ∩ Set.range (fun x : U => (x : X))).Nonempty := by
       obtain ⟨x, hx⟩ := C.property.1.nonempty

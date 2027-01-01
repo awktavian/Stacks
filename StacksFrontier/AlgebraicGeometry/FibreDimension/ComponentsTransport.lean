@@ -88,7 +88,7 @@ public theorem eq_sUnion_irreducibleComponents_of_genericPoints {Y : Type*} [Top
       (genericPoints.isGenericPoint_ofComponent (⟨_, hcomp⟩ : irreducibleComponents W)).specializes
         mem_irreducibleComponent
     refine Set.mem_sUnion_of_mem ?_ ⟨hgeneric point.val point.property, ?_⟩
-    · exact specializes_iff_mem_closure.mp (hspecializes.map continuous_subtypeVal)
+    · exact specializes_iff_mem_closure.mp (hspecializes.map continuous_subtype_val)
     · exact hW.closure_subset_iff.mpr (Set.singleton_subset_iff.mpr point.val.property)
   · rintro y ⟨C, ⟨-, hCW⟩, hyC⟩
     exact hCW hyC
@@ -164,7 +164,7 @@ public theorem eq_sUnion_irreducibleComponents_of_isOpen_locally {Y : Type*}
     W = ⋃₀ {C : Set Y | C ∈ irreducibleComponents Y ∧ C ⊆ W} := by
   refine eq_sUnion_irreducibleComponents_of_genericPoints _ hW fun y hy => ?_
   obtain ⟨N, hNopen, hmem, hcomponents⟩ := hlocal y.val y.property
-  have hpreimage := hW.preimage (continuous_subtypeVal : Continuous ((↑) : N → Y))
+  have hpreimage := hW.preimage (continuous_subtype_val : Continuous ((↑) : N → Y))
   have : QuasiSober N := hNopen.isOpenEmbedding_subtypeVal.quasiSober
   have : QuasiSober (Subtype.val ⁻¹' W : Set N) :=
     hpreimage.isClosedEmbedding_subtypeVal.quasiSober
@@ -173,7 +173,7 @@ public theorem eq_sUnion_irreducibleComponents_of_isOpen_locally {Y : Type*}
       genericPoints (Subtype.val ⁻¹' W : Set N) := by
     refine (mem_genericPoints_iff_forall_specializes_eq _).2 fun z hz => ?_
     have hspec : (z.val : Y) ⤳ (y : Y) :=
-      (hz.map continuous_subtypeVal).map continuous_subtypeVal
+      (hz.map continuous_subtype_val).map continuous_subtype_val
     exact Subtype.ext (Subtype.ext
       (eq_of_specializes_of_mem_genericPoints_subtype hW hy z.property hspec))
   have hambient := mem_genericPoints_val_of_eq_sUnion_irreducibleComponents

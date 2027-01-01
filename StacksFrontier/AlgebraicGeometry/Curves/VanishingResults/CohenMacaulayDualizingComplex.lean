@@ -137,7 +137,7 @@ theorem exists_mem_irreducibleComponents_one_le_topologicalKrullDim {T : Type*}
         rw [← he]
         exact (IrreducibleSpace.isIrreducible_univ (C : Set T)).image _
           (continuous_inclusion hC).continuousOn
-      isClosed' := C.isClosed.preimage continuous_subtypeVal }
+      isClosed' := C.isClosed.preimage continuous_subtype_val }
   refine Order.one_le_krullDim_iff.mpr ⟨pre A hAW, pre B hBW, ?_⟩
   refine lt_of_le_of_ne (fun x hx => hAB₁ hx) fun heq => ?_
   have hset : ((Subtype.val : W → T) ⁻¹' A) = (Subtype.val : W → T) ⁻¹' B :=

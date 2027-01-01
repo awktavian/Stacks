@@ -54,7 +54,7 @@ variable {X : Type*} [TopologicalSpace X]
 is the comap of `U` along the inclusion `↥Z → X`; as a set of the subspace `↥Z` it is
 `{ z // (z : X) ∈ U }`, i.e. `Z ∩ U`. -/
 noncomputable def uOpens (Z : Set X) (U : Opens X) : Opens (↥Z) :=
-  U.comap ⟨(Subtype.val : ↥Z → X), continuous_subtypeVal⟩
+  U.comap ⟨(Subtype.val : ↥Z → X), continuous_subtype_val⟩
 
 /-- Definition 2: `u : X_Zar → Z_Zar` is cocontinuous (with `u U = Z ∩ U`).
 For every open `U` of `X` and every covering `{V j}` of `u U = Z ∩ U` in `Z_Zar`
@@ -86,8 +86,8 @@ abbrev Z₀ : Set ℝ := {x : ℝ | x ≠ 0}
 Each is open in the subspace `↥Z₀` (preimage of an open half-line under the
 continuous coercion). -/
 noncomputable def Vcover : Option ℕ → Opens (↥Z₀) := fun
-  | none   => ⟨{z : ↥Z₀ | (z : ℝ) < 0}, isOpen_Iio.preimage continuous_subtypeVal⟩
-  | some n => ⟨{z : ↥Z₀ | (1 : ℝ)/(n+1) < (z : ℝ)}, isOpen_Ioi.preimage continuous_subtypeVal⟩
+  | none   => ⟨{z : ↥Z₀ | (z : ℝ) < 0}, isOpen_Iio.preimage continuous_subtype_val⟩
+  | some n => ⟨{z : ↥Z₀ | (1 : ℝ)/(n+1) < (z : ℝ)}, isOpen_Ioi.preimage continuous_subtype_val⟩
 
 /-- Step 2 of the informal proof: the family `Vcover` covers all of `↥Z₀`, i.e. its
 supremum is `⊤ = uOpens Z₀ ⊤`. Every nonzero real is either negative (lands in

@@ -213,7 +213,7 @@ private theorem relativeCycleWeightDvrIsWeighting_of_generators {R : Type u} [Co
     rw [← relativeCycleClassMap_val p β, hβ]
   rw [hγeq]
   clear hγeq hβ
-  induction β using FreeAddCommGroup.induction_on with
+  induction β using FreeAbelianGroup.induction_on with
   | zero =>
     rw [map_zero, relativeCycleWeight_zero]
     intro U V h π g comm hg hU hπ

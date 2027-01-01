@@ -133,7 +133,7 @@ public def fibreHomeomorph (lam : movingLine k V L) (hlam : IsClosed ({lam} : Se
   left_inv y := ambPoint_lineSection k V L lam hlam y
   right_inv z := Subtype.ext (lineSection_ambPoint_of_ambLine_eq k V L lam hlam z.property)
   continuous_toFun := (lineSection k V L lam hlam).continuous.subtype_mk _
-  continuous_invFun := (ambPoint k V L).continuous.comp continuous_subtypeVal
+  continuous_invFun := (ambPoint k V L).continuous.comp continuous_subtype_val
 
 /-- **The section at `λ` is a homeomorphism onto the fibre over `λ`.** -/
 public theorem isHomeomorph_lineSection (lam : movingLine k V L)
@@ -171,9 +171,9 @@ public def movingFibreHomeomorph (lam : movingLine k V L) (hlam : IsClosed ({lam
   left_inv y := Subtype.ext (ambPoint_lineSection k V L lam hlam y.val)
   right_inv z := Subtype.ext (lineSection_ambPoint_of_ambLine_eq k V L lam hlam z.property.2)
   continuous_toFun :=
-    ((lineSection k V L lam hlam).continuous.comp continuous_subtypeVal).subtype_mk _
+    ((lineSection k V L lam hlam).continuous.comp continuous_subtype_val).subtype_mk _
   continuous_invFun :=
-    ((ambPoint k V L).continuous.comp continuous_subtypeVal).subtype_mk _
+    ((ambPoint k V L).continuous.comp continuous_subtype_val).subtype_mk _
 
 /-- **The fibre of `S` over `λ` has the dimension of the slice of `S` over `λ`.** -/
 public theorem topologicalKrullDim_movingFibre (lam : movingLine k V L)

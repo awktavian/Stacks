@@ -129,7 +129,7 @@ private theorem dense_setOf_notMem_supp_of_isNowhereDenseCoherentSubobject {F : 
       (x : X) ∉ (⟨(K : X.Modules).val, (K : X.Modules).isSheaf⟩ :
         RingedSpace.ModuleSheaf.{u} X.toRingedSpace).supp} :=
   (isClosed_isNowhereDense_iff_compl.mp
-    ⟨(isClosed_supp_of_isFiniteType _ hK.1.isFiniteType).preimage continuous_subtypeVal,
+    ⟨(isClosed_supp_of_isFiniteType _ hK.1.isFiniteType).preimage continuous_subtype_val,
       hK.2⟩).2
 
 /-- **Stacks Project, Tag 02OL, maximal subsheaf.** The coherent subsheaves whose support is
@@ -159,7 +159,7 @@ theorem exists_greatest_isNowhereDenseCoherentSubobject [IsLocallyNoetherian X]
     have hKclosed : IsClosed SK :=
       isClosed_supp_of_isFiniteType (K : X.Modules) hKcoh.isFiniteType
     have hRelClosed : IsClosed {x : ↥SF | (x : X) ∈ SK} :=
-      hKclosed.preimage continuous_subtypeVal
+      hKclosed.preimage continuous_subtype_val
     refine hRelClosed.isNowhereDense_iff.mpr (Set.eq_empty_iff_forall_notMem.mpr fun x hx ↦ ?_)
     obtain ⟨W, hWsub, hWopen, hxW⟩ := mem_interior.mp hx
     obtain ⟨U, hU, hxU, -⟩ :=
@@ -167,7 +167,7 @@ theorem exists_greatest_isNowhereDenseCoherentSubobject [IsLocallyNoetherian X]
     let V : Set U := {z | z.val ∈ SF}
     have hVclosed : IsClosed V := by
       change IsClosed (Subtype.val ⁻¹' SF)
-      exact hSFclosed.preimage continuous_subtypeVal
+      exact hSFclosed.preimage continuous_subtype_val
     have : IsNoetherianRing Γ(X, U) := IsLocallyNoetherian.component_noetherian ⟨U, hU⟩
     have : NoetherianSpace U := noetherianSpace_of_isAffineOpen U hU
     have : NoetherianSpace (Set.univ : Set U) :=
@@ -183,7 +183,7 @@ theorem exists_greatest_isNowhereDenseCoherentSubobject [IsLocallyNoetherian X]
     let e₀ : V ≃ₜ {q : ↥SF // (q : X) ∈ U} := subtypeCommHomeomorph (U : Set X) SF
     let e : V → ↥SF := fun q ↦ (e₀ q).val
     have he : Topology.IsOpenEmbedding e := by
-      have hUrel : IsOpen {q : ↥SF | (q : X) ∈ U} := U.is_open'.preimage continuous_subtypeVal
+      have hUrel : IsOpen {q : ↥SF | (q : X) ∈ U} := U.is_open'.preimage continuous_subtype_val
       change Topology.IsOpenEmbedding
         ((Subtype.val : {q : ↥SF // (q : X) ∈ U} → ↥SF) ∘ e₀)
       exact hUrel.isOpenEmbedding_subtypeVal.comp e₀.isOpenEmbedding
@@ -200,7 +200,7 @@ theorem exists_greatest_isNowhereDenseCoherentSubobject [IsLocallyNoetherian X]
       exact isZero_stalkFunctor_obj_of_notMem_supp (L : X.Modules)
         (notMem_of_isGenericPoint_of_isNowhereDense e he
           ((isClosed_supp_of_isFiniteType (L : X.Modules) hL.1.isFiniteType).preimage
-            continuous_subtypeVal) hL.2 hZ hy)
+            continuous_subtype_val) hL.2 hZ hy)
     set T := AlgebraicGeometry.SheafOfModules.stalkFunctor X.ringCatSheaf (e y : X) with hT
     have hmapzero : T.map K.arrow = 0 := by
       rw [← Subobject.ofLE_arrow hKG]
@@ -379,7 +379,7 @@ theorem exists_denseOpen_cokernel_iso [IsLocallyNoetherian X] (F : X.Modules) [F
     dense_setOf_notMem_supp_of_isNowhereDenseCoherentSubobject hK
   let U : X.Opens := ⟨SKᶜ, hSKclosed.isOpen_compl⟩
   let j : ↥SF → X := fun x ↦ x.val
-  have hj : Continuous j := continuous_subtypeVal
+  have hj : Continuous j := continuous_subtype_val
   have hUdense : Dense (U : Set X) := by
     rw [dense_iff_inter_open]
     intro W hW hWne

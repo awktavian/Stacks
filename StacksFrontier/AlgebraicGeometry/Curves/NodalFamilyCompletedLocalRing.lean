@@ -1478,7 +1478,7 @@ private noncomputable def openStalkAlgEquiv
 /-- A point of a subtype whose image is a closed point of the ambient space is a closed point. -/
 private theorem isClosed_singleton_of_val {X : Type*} [TopologicalSpace X] {p : X → Prop}
     {x : Subtype p} (h : IsClosed ({x.val} : Set X)) : IsClosed ({x} : Set (Subtype p)) := by
-  have := h.preimage (continuous_subtypeVal (p := p))
+  have := h.preimage (continuous_subtype_val (p := p))
   rwa [← Set.image_singleton, Set.preimage_image_eq _ Subtype.val_injective] at this
 
 /-- A point of an open subscheme `U ⊆ X` that is an ordinary double point of `X` is an ordinary

@@ -138,7 +138,7 @@ theorem IsUniversallyClosedMap.isProperMap (hf : Continuous f)
       continuous_toFun := continuous_induced_rng.2
         ((continuous_fst.prodMk (hf.comp continuous_snd)).prodMk continuous_snd)
       continuous_invFun :=
-        (continuous_subtypeVal.fst.fst).prodMk continuous_subtypeVal.snd }
+        (continuous_subtype_val.fst.fst).prodMk continuous_subtype_val.snd }
   have key : (Prod.map (id : Z → Z) f) = Function.Pullback.fst ∘ e := by
     funext p
     rfl
@@ -191,7 +191,7 @@ lemma isClosedEmbedding_graphPullback (hf : Continuous f) :
       exact ha
     · exact fun hx => ⟨x, hx, Subtype.ext (Prod.ext hyx.symm rfl)⟩
   rw [himg]
-  exact ht.preimage continuous_subtypeVal.snd
+  exact ht.preimage continuous_subtype_val.snd
 
 /-- A universally closed map is closed: base change along `id : Y → Y` recovers `f` itself.
 This is the sanity check that Stacks 005O (4) is not vacuous. -/

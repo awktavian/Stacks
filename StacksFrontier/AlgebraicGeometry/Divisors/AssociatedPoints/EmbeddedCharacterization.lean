@@ -117,7 +117,7 @@ theorem isEmbeddedAssociatedPoint_iff_not_genericPoint (X : Scheme.{u}) [IsLocal
         (hemb.closure_image_eq ({y} : Set ↥(SheafOfModules.supp F)))
     exact ⟨hxass, y,
       mem_associatedPoints_of_isGenericPoint_irreducibleComponent_supp X F hZ hygen',
-      hspec.map continuous_subtypeVal, fun hyx => hngen ⟨Z, hZ, hyx ▸ hygen'⟩⟩
+      hspec.map continuous_subtype_val, fun hyx => hngen ⟨Z, hZ, hyx ▸ hygen'⟩⟩
 
 /-- **Stacks 05AL, concluding assertion.** The embedded points of a locally Noetherian scheme
 are precisely its non-generic associated points. -/

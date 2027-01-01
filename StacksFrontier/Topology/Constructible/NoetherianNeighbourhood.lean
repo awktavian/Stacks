@@ -150,7 +150,7 @@ lemma IsConstructible.exists_isOpen_inter_subset_of_subset_closure_inter [Noethe
     ∃ U : Set X, IsOpen U ∧ (U ∩ Y).Nonempty ∧ U ∩ Y ⊆ F := by
   have : IrreducibleSpace ↥Y := isIrreducible_iff_irreducibleSpace.mp hY
   have hFc : IsConstructible (Subtype.val ⁻¹' F : Set ↥Y) :=
-    hF.preimage continuous_subtypeVal fun _ _ _ _ _ _ => NoetherianSpace.isCompact _
+    hF.preimage continuous_subtype_val fun _ _ _ _ _ _ => NoetherianSpace.isCompact _
   have hFd : Dense (Subtype.val ⁻¹' F : Set ↥Y) := by
     rw [dense_iff_closure_eq]
     ext ⟨z, hzY⟩

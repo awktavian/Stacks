@@ -58,7 +58,7 @@ public theorem exists_continuous_monoidHom_of_dense_zpowers {G H : Type*} [Group
   let Γ : Subgroup (G × H) := S.topologicalClosure
   have : CompactSpace Γ := isCompact_iff_compactSpace.1 S.isClosed_topologicalClosure.isCompact
   let π : Γ →* G := (MonoidHom.fst G H).comp Γ.subtype
-  have hπc : Continuous π := continuous_fst.comp continuous_subtypeVal
+  have hπc : Continuous π := continuous_fst.comp continuous_subtype_val
   have hgv : ((g, v) : G × H) ∈ Γ := S.le_topologicalClosure (Subgroup.mem_zpowers _)
   have hsurj : Function.Surjective π := by
     have hsub : (Subgroup.zpowers g : Set G) ⊆ Set.range π := by
@@ -90,7 +90,7 @@ public theorem exists_continuous_monoidHom_of_dense_zpowers {G H : Type*} [Group
   let e : Γ ≃* G := MulEquiv.ofBijective π ⟨hinj, hsurj⟩
   let hom : Γ ≃ₜ G := hπc.homeoOfEquivCompactToT2 (f := e.toEquiv)
   refine ⟨(MonoidHom.snd G H).comp (Γ.subtype.comp e.symm.toMonoidHom), ?_, ?_⟩
-  · exact continuous_snd.comp (continuous_subtypeVal.comp hom.symm.continuous)
+  · exact continuous_snd.comp (continuous_subtype_val.comp hom.symm.continuous)
   · have he : e.symm g = ⟨(g, v), hgv⟩ := e.symm_apply_eq.2 rfl
     simp only [MonoidHom.coe_comp, Function.comp_apply, MulEquiv.coe_toMonoidHom, he]
     rfl

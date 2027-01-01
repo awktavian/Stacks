@@ -49,10 +49,10 @@ public def conjContinuousMulEquiv (γ : Γ) : G ≃ₜ* G where
   toMulEquiv := MulAut.conjNormal γ
   continuous_toFun := by
     refine Continuous.subtype_mk ?_ _
-    exact (continuous_const.mul continuous_subtypeVal).mul continuous_const
+    exact (continuous_const.mul continuous_subtype_val).mul continuous_const
   continuous_invFun := by
     refine Continuous.subtype_mk ?_ _
-    exact (continuous_const.mul continuous_subtypeVal).mul continuous_const
+    exact (continuous_const.mul continuous_subtype_val).mul continuous_const
 
 /-- Conjugation by `γ` sends `x` to `γ x γ⁻¹`. -/
 @[simp]

@@ -249,7 +249,7 @@ private theorem containsNonemptyOpenOf_or_not_isDenseIn_locus
       rw [← he]
       simpa [O] using hw.2
     exact ⟨⟨_, hqV⟩, rfl⟩⟩
-  have hj : Continuous j := continuous_subtypeVal.subtype_mk fun w => (j w).property
+  have hj : Continuous j := continuous_subtype_val.subtype_mk fun w => (j w).property
   have hWclopen : IsClopen {w : W' | (w.val : D.X) ∈ D.locus} := hVcl.preimage hj
   have : PreirreducibleSpace W' := Subtype.preirreducibleSpace
     (isPreirreducible_inter_isOpen hZ.2 hO)

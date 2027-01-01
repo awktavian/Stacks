@@ -368,7 +368,7 @@ public theorem exists_norm_eq_pow_of_isRoot_toSquareBlock (ι : K →+* ℂ) (H 
     set ψ' : ↥(H ⊓ ⊤) → K := fun a => ψ ⟨a, hmem a⟩
     have h0 := hD1 ⊤ inferInstance isOpen_univ ψ'
       (fun a b => hadd ⟨a, hmem a⟩ ⟨b, hmem b⟩)
-      (hcont.comp ((continuous_subtypeVal).subtype_mk _))
+      (hcont.comp ((continuous_subtype_val).subtype_mk _))
       (fun a b hab => hinv _ _ (by rw [Subgroup.index_top, pow_one] at hab; exact hab))
     funext a
     exact congrFun h0 ⟨a, a.property, Subgroup.mem_top _⟩

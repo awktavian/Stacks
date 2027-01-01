@@ -110,7 +110,7 @@ def shapiroCocycles₁ (χ : (H : Subgroup Γ).comap φ.toMonoidHom →* Multipl
     have hker : IsOpen {g : G | ∃ h : g ∈ (H : Subgroup Γ).comap φ.toMonoidHom,
         charToAdd ℓ χ ⟨g, h⟩ = 0} := by
       have h1 : IsOpen (χ ⁻¹' {1}) := (isOpen_discrete _).preimage hχ
-      convert hN.isOpenMap_subtypeVal _ h1 using 1
+      convert hN.isOpenMap_subtype_val _ h1 using 1
       ext g
       simp only [Set.mem_ofPred_eq, Set.mem_image, Set.mem_preimage, Set.mem_singleton_iff]
       constructor

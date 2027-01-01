@@ -79,7 +79,7 @@ theorem isTotallyAcyclic_toSheaf_of_injective (I : Modules.{u, u} B S hS X.obj
       X.property).J
     (K.obj ⋙ AddCommGrpCat.free)
     (fun V ↦ by
-      change Module.IsTorsionFree ℤ (FreeAddCommGroup (K.obj.obj V))
+      change Module.IsTorsionFree ℤ (FreeAbelianGroup (K.obj.obj V))
       exact Module.Flat.isTorsionFree)
   refine ⟨fun a b => ?_⟩
   rw [Stacks.Cohomology.ObjectSections.ext_eq_zero_of_isTorsionFree _ _ I _ hK n a,

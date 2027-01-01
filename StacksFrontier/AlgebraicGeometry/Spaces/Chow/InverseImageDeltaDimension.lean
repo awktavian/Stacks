@@ -226,7 +226,7 @@ theorem deltaDimensionClosed_le_coe_iff (sX : X ⟶ D.space) (hX : D.IsGood sX)
   · simpa [hηt] using hηle
   · have hlt : inducedDimensionValue D.site D.base D.base_mem D.delta sX t <
         inducedDimensionValue D.site D.base D.base_mem D.delta sX hW.1.genericPoint.val :=
-      hanti ((hη.specializes (hsub (subset_closure rfl))).map continuous_subtypeVal)
+      hanti ((hη.specializes (hsub (subset_closure rfl))).map continuous_subtype_val)
         (fun h => hηt (Subtype.ext h))
     omega
 

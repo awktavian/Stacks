@@ -67,7 +67,7 @@ variable {T : Type v} [TopologicalSpace T]
 private def pushCl {s : Set T} (hs : IsClosed s) (W : IrreducibleCloseds s) :
     IrreducibleCloseds T where
   carrier := Subtype.val '' (W : Set s)
-  isIrreducible' := W.isIrreducible'.image _ continuous_subtypeVal.continuousOn
+  isIrreducible' := W.isIrreducible'.image _ continuous_subtype_val.continuousOn
   isClosed' := hs.isClosedEmbedding_subtypeVal.isClosedMap _ W.isClosed'
 
 /-- Pushing forward irreducible closed subsets of a closed subspace to the ambient space is
@@ -328,7 +328,7 @@ private lemma exists_homogeneous_prime_inter
   obtain ⟨Q, hQp, hsupQ, hQdim⟩ := exists_homogeneous_prime_of_isIrreducible k (n + 1)
     (c := (r + s - n) + 1) _ ((q ⊔ q').isHomogeneous)
     (Subtype.val '' irreducibleComponent x₀)
-    (isIrreducible_irreducibleComponent.image _ continuous_subtypeVal.continuousOn)
+    (isIrreducible_irreducibleComponent.image _ continuous_subtype_val.continuousOn)
     ((hVc.inter hV'c).isClosedEmbedding_subtypeVal.isClosedMap _ isClosed_irreducibleComponent)
     (by
       rw [HomogeneousIdeal.toIdeal_sup, PrimeSpectrum.zeroLocus_sup]

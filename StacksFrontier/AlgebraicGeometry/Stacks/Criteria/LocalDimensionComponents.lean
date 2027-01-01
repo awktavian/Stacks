@@ -161,7 +161,7 @@ theorem exists_isOpen_isIrreducible_topologicalKrullDimAt_eq_of_noetherianSpace
       exact hwO ⟨irreducibleComponent (w : X), ⟨hZw, fun h => hxZ h.2⟩, hwZ⟩
     have hsub : closure ({w} : Set (O₀ : Set X)) ⊆
         (Subtype.val ⁻¹' irreducibleComponent (w : X) : Set (O₀ : Set X)) :=
-      ((isClosed_irreducibleComponent).preimage continuous_subtypeVal).closure_subset_iff.mpr
+      ((isClosed_irreducibleComponent).preimage continuous_subtype_val).closure_subset_iff.mpr
         (by simpa using hwZ)
     have hpv : (Subtype.val ⁻¹' irreducibleComponent (w : X) : Set (O₀ : Set X)) =
         (Subtype.val ⁻¹' (irreducibleComponent (w : X) ∩ O₀) : Set (O₀ : Set X)) := by

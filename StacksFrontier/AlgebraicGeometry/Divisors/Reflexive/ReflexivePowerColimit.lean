@@ -605,7 +605,7 @@ theorem exists_leg_app_eq_of_isAffineOpen (U : X.Opens)
   have hN := noetherianSpace_of_isAffineOpen W hW
   have hc : IsCompact ((V ⊓ W : X.Opens) : Set X) := by
     rw [Opens.coe_inf, Set.inter_comm, ← Subtype.image_preimage_coe]
-    exact (@NoetherianSpace.isCompact _ _ hN _).image continuous_subtypeVal
+    exact (@NoetherianSpace.isCompact _ _ hN _).image continuous_subtype_val
   choose D hDaff hyD hDle e g hσ hUD using
     fun y : {y : X // y ∈ V ⊓ W} => hchart y.val y.property.1 (V ⊓ W) y.property
   have hDW : ∀ y, D y ≤ W := fun y => (hDle y).trans inf_le_right

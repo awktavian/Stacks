@@ -226,7 +226,7 @@ theorem exists_biprod_iso_hom_sup_of_homOfLE (X : Scheme.{u}) [QuasiSeparatedSpa
         (Stacks.Perfect.SupportedLiftStep.exists_isPerfect_supported_hom_biprod_shift_of_sup_eq_top
           Zs W' V'
           (Stacks.Perfect.SupportedLiftStep.nestedOpenOfLE_sup_nestedOpenOfLE_eq_top X W V) hinf
-          (Subtype.val ⁻¹' T) (hT.preimage continuous_subtypeVal)
+          (Subtype.val ⁻¹' T) (hT.preimage continuous_subtype_val)
           (isCompact_compl_nested X T hTc V (W ⊔ V) le_sup_right hV.isCompact)
           Ez hEz F hF.1 hF.2 α).imp fun _ h => h.imp fun _ h' =>
             h'.2.imp fun _ hc => ⟨h'.1, hc⟩)

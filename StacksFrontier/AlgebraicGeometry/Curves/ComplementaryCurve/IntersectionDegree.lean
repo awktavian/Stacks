@@ -465,7 +465,7 @@ theorem topologicalKrullDim_intersectionWithComplementaryCurve_le_zero {Y : Sche
   have : Finite T := hfin.to_subtype
   have ht1 : ∀ x : T, IsClosed ({x} : Set T) := by
     intro x
-    have h := (hcl x.val x.property).preimage (continuous_subtypeVal (p := (· ∈ T)))
+    have h := (hcl x.val x.property).preimage (continuous_subtype_val (p := (· ∈ T)))
     have he : (Subtype.val ⁻¹' {x.val} : Set T) = {x} := by
       ext y
       exact ⟨Subtype.ext, fun hy => congrArg Subtype.val hy⟩

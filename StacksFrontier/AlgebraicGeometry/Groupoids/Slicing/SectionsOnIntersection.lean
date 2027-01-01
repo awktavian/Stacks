@@ -242,16 +242,16 @@ private lemma isSpectralMap_opens_inclusion {X : Type u} [TopologicalSpace X]
     (hU : IsCompact (U : Set X)) :
     IsSpectralMap (fun x : U ↦ (⟨x.val, hUV x.property⟩ : V)) := by
   constructor
-  · exact Continuous.subtype_mk continuous_subtypeVal (fun x ↦ hUV x.property)
+  · exact Continuous.subtype_mk continuous_subtype_val (fun x ↦ hUV x.property)
   · intro W hWo hWc
     convert isCompact_preimage_val U hU _ (V.isOpenEmbedding'.isOpenMap W hWo)
-      (hWc.image continuous_subtypeVal) using 1
+      (hWc.image continuous_subtype_val) using 1
     ext x
     exact (Subtype.val_injective.mem_set_image (s := W) (a := ⟨x.val, hUV x.property⟩)).symm
 
 /-- The preimage of an open subset of `X` in an open subspace `U₀`. -/
 private def opensPreimageVal {X : Type u} [TopologicalSpace X] (U₀ V : Opens X) : Opens U₀ :=
-  (Opens.map (TopCat.ofHom ⟨(Subtype.val : U₀ → X), continuous_subtypeVal⟩)).obj V
+  (Opens.map (TopCat.ofHom ⟨(Subtype.val : U₀ → X), continuous_subtype_val⟩)).obj V
 
 /-- Restricting a directed family of quasi-compact opens of a quasi-separated space to a member
 `U i₀` gives a directed family of quasi-compact opens with the restricted intersection. -/
@@ -313,7 +313,7 @@ private lemma isCompact_iInter_opens {X : AlgebraicGeometry.Scheme.{u}} {I : Typ
     · intro hx
       exact ⟨⟨x, hEsub hx⟩, hx, rfl⟩
   rw [← himage]
-  exact hcompact.image continuous_subtypeVal
+  exact hcompact.image continuous_subtype_val
 
 /-- A family of opens of a quasi-separated scheme, viewed as a cofiltered diagram of spectral
 spaces and spectral maps. -/
@@ -325,7 +325,7 @@ private def openDiagram {X : AlgebraicGeometry.Scheme.{u}} {I : Type u}
     { obj := fun i ↦ TopCat.of (U i.unop.val)
       map := fun {j i} f ↦ TopCat.ofHom
         ⟨fun x ↦ (⟨x.val, f.unop.le x.property⟩ : U i.unop.val),
-          Continuous.subtype_mk continuous_subtypeVal (fun x ↦ f.unop.le x.property)⟩
+          Continuous.subtype_mk continuous_subtype_val (fun x ↦ f.unop.le x.property)⟩
       map_id := by
         intro i
         apply TopCat.hom_ext
@@ -368,7 +368,7 @@ private def openDiagram_cone {X : AlgebraicGeometry.Scheme.{u}} {I : Type u}
   π :=
     { app := fun j ↦ TopCat.ofHom
         ⟨fun x ↦ (⟨x.val, subset_of_eq_iInter hE j.unop.val x.property⟩ : U j.unop.val),
-          Continuous.subtype_mk continuous_subtypeVal
+          Continuous.subtype_mk continuous_subtype_val
             (fun x ↦ subset_of_eq_iInter hE j.unop.val x.property)⟩
       naturality := by
         intro j i f
@@ -594,7 +594,7 @@ private lemma exists_stage_germ_agree_on_compact_overlap
   let D := openDiagram U hqc
   let j : (intersectionIndex U)ᵒᵖ := op ⟨i₀⟩
   let f : TopCat.of (U i₀) ⟶ X.toTopCat :=
-    TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩
+    TopCat.ofHom ⟨Subtype.val, continuous_subtype_val⟩
   let B : Opens (U i₀) := (Opens.map f).obj (V ⊓ W)
   have hBc : IsCompact (B : Set (U i₀)) :=
     isCompact_preimage_val (U i₀) (hqc i₀) _ (V ⊓ W).isOpen

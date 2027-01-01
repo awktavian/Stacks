@@ -338,7 +338,7 @@ theorem exists_open_ncard_irreducibleComponents_fiber_ge {X Y : Scheme.{u}} (f :
       (eI.isNowhereDense_preimage_iff Bη).mpr
         (isNowhereDense_of_isClosed_ne_univ_subtype (C i) (hCmem i).1 Bη
           (((Finset.univ.erase i).finite_toSet.isClosed_biUnion
-            fun j _ => hCclosed j).preimage continuous_subtypeVal) hBηproper)
+            fun j _ => hCclosed j).preimage continuous_subtype_val) hBηproper)
     have hgeneric : (g.fiberι η) ⁻¹' Z = eI ⁻¹' Bη := by
       ext z
       change ((I i).subschemeι (g.fiberι η z) ∈ D) ↔ ((eI z : f.fiber η) ∈ Dη)

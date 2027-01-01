@@ -144,7 +144,7 @@ theorem isTotallyAcyclic_of_injective {C : Type u} [SmallCategory C]
   have hTF : ∀ U, Module.IsTorsionFree ℤ
       (((Presheaf.freeAbelianSheaf J).obj K.obj).obj.obj U) := fun U ↦
     ModuleSheafCohomology.isTorsionFree_sheafify J (K.obj ⋙ AddCommGrpCat.free) (fun V ↦ by
-      change Module.IsTorsionFree ℤ (FreeAddCommGroup (K.obj.obj V))
+      change Module.IsTorsionFree ℤ (FreeAbelianGroup (K.obj.obj V))
       exact Module.Flat.isTorsionFree) U
   have : HasExt.{u} (Sheaf J AddCommGrpCat.{u}) := inferInstance
   have : Subsingleton (Ext.{u} ((Presheaf.freeAbelianSheaf J).obj K.obj)

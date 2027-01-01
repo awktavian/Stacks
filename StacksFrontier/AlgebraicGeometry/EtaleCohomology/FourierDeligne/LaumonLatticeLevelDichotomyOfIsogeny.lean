@@ -362,7 +362,7 @@ theorem laumonLatticeLevelDichotomyInput_of_levelIsogeny
       rw [hτ g, restrictScalarsRep_val]
     rw [this]
     exact (continuous_const.matrix_mul ((Units.continuous_val.comp
-      (continuous_integralModel ρ hρ)).matrix_map continuous_subtypeVal)).matrix_mul
+      (continuous_integralModel ρ hρ)).matrix_map continuous_subtype_val)).matrix_mul
         continuous_const
   obtain ⟨σO, T₁, hT₁, hσO⟩ := exists_padicIntegerRing_model b E'' _ hσ'
   obtain ⟨τO, T, hT, hτO⟩ := exists_padicIntegerRing_model b E'' τ hτc

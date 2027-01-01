@@ -135,7 +135,7 @@ noncomputable def opensObj (S : LocallyQuasiCompactZariskiSituation.{u, w} S₀ 
 /-- The open immersion of an open subset of an object of the site. -/
 noncomputable def opensHom (S : LocallyQuasiCompactZariskiSituation.{u, w} S₀ Bound)
     (T : S.category) (O : Opens T.obj) : S.opensObj T O ⟶ T :=
-  ⟨⟨TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩⟩⟩
+  ⟨⟨TopCat.ofHom ⟨Subtype.val, continuous_subtype_val⟩⟩⟩
 
 /-- The open immersion of an open subset is the inclusion of the subtype, on points. -/
 theorem opensHom_apply (S : LocallyQuasiCompactZariskiSituation.{u, w} S₀ Bound)
@@ -207,7 +207,7 @@ theorem exists_properMorphisms_refinement_of_pieces
   have hycont : Continuous
       (fun p : (j : Fin m) × (E j) => (a (idx p.1) : (A (idx p.1)).obj → U.obj) p.2.val) :=
     continuous_sigma fun j =>
-      (S.continuous_coe (a (idx j))).comp continuous_subtypeVal
+      (S.continuous_coe (a (idx j))).comp continuous_subtype_val
   let yU : Yob ⟶ U := ⟨⟨TopCat.ofHom ⟨_, hycont⟩⟩⟩
   have hyapp : ∀ p : (j : Fin m) × (E j),
       (yU : Yob.obj → U.obj) p = (a (idx p.1) : (A (idx p.1)).obj → U.obj) p.2.val := fun _ => rfl
@@ -286,7 +286,7 @@ theorem exists_properMorphisms_refinement_of_pieces
         (fun z : (S.opensObj Z (O j)).obj =>
           ((ej.symm ⟨(q : Z.obj → Yob.obj) z.val, z.property⟩ : (E j)) : (A (idx j)).obj)) :=
       (ej.symm.continuous.comp
-        ((hqcont.comp continuous_subtypeVal).subtype_mk _)).subtypeVal
+        ((hqcont.comp continuous_subtype_val).subtype_mk _)).subtypeVal
     refine ⟨A (idx j), ⟨⟨TopCat.ofHom ⟨_, hifun⟩⟩⟩, a (idx j), hA (idx j), ?_⟩
     refine ConcreteCategory.hom_ext _ _ fun z => ?_
     change (a (idx j) : (A (idx j)).obj → U.obj)

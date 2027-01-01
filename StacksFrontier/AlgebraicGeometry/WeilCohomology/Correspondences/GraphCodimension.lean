@@ -259,7 +259,7 @@ theorem mem_genericPoints_val_of_isClopen {α : Type*} [TopologicalSpace α] {S 
     preimage_mem_irreducibleComponents hC hS.2.isOpenEmbedding_subtypeVal
       ⟨(ξ : α), hyC', ⟨ξ, rfl⟩⟩
   have hsub : closure ({ξ} : Set S) ⊆ Subtype.val ⁻¹' C :=
-    closure_minimal (Set.singleton_subset_iff.2 hyC') (hCclosed.preimage continuous_subtypeVal)
+    closure_minimal (Set.singleton_subset_iff.2 hyC') (hCclosed.preimage continuous_subtype_val)
   have heq : closure ({ξ} : Set S) = Subtype.val ⁻¹' C :=
     Set.Subset.antisymm hsub (hξ.2 hpre.1 hsub)
   have hce : Topology.IsClosedEmbedding (Subtype.val : S → α) :=

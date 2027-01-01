@@ -64,7 +64,7 @@ theorem exists_addEquiv_coherentKZero_K0_bounded (X : Scheme.{u})
     ∃ e : CoherentKZero X ≃+ Pretriangulated.K0
         (DerivedCategory.Bounded (Stacks.SheafOfModules.CoherentModules X.ringCatSheaf)),
       ∀ F : Stacks.SheafOfModules.CoherentModules X.ringCatSheaf,
-        e (KZero.mk _ F) = QuotientAddGroup.mk (FreeAddCommGroup.of
+        e (KZero.mk _ F) = QuotientAddGroup.mk (FreeAbelianGroup.of
           (⟨(DerivedCategory.singleFunctor
                 (Stacks.SheafOfModules.CoherentModules X.ringCatSheaf) 0).obj F,
             ⟨⟨0, inferInstance⟩, ⟨0, inferInstance⟩⟩⟩ :
@@ -91,13 +91,13 @@ theorem exists_addEquiv_K0_bounded_K0_boundedCoherent (X : Scheme.{u})
             (Stacks.SheafOfModules.coherentModules X.ringCatSheaf)).FullSubcategory),
         (K.obj ≅ (DerivedCategory.singleFunctor
             (SheafOfModules.{u} X.ringCatSheaf) 0).obj F.obj) →
-          e (QuotientAddGroup.mk (FreeAddCommGroup.of
+          e (QuotientAddGroup.mk (FreeAbelianGroup.of
               (⟨(DerivedCategory.singleFunctor
                     (Stacks.SheafOfModules.CoherentModules X.ringCatSheaf) 0).obj F,
                 ⟨⟨0, inferInstance⟩, ⟨0, inferInstance⟩⟩⟩ :
                 DerivedCategory.Bounded
                   (Stacks.SheafOfModules.CoherentModules X.ringCatSheaf)))) =
-            QuotientAddGroup.mk (FreeAddCommGroup.of K) :=
+            QuotientAddGroup.mk (FreeAbelianGroup.of K) :=
   (exists_addEquiv_coherentKZero_K0_bounded X).elim fun e₁ h₁ =>
     (exists_addEquiv_coherentKZero_K0 X).elim fun e₂ h₂ =>
       ⟨e₁.symm.trans e₂, fun F K hK =>

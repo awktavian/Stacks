@@ -209,7 +209,7 @@ theorem isClosed_closedSubsetPreimage (hZ : IsClosed Z) :
 /-- The continuous map `Z' ⟶ Z` underlying the restriction of `f`. -/
 def closedSubsetRestrictionBase : TopCat.of (closedSubsetPreimage f Z) ⟶ TopCat.of Z :=
   TopCat.ofHom ⟨fun z' => ⟨f.hom.base z'.val, z'.property⟩,
-    Continuous.subtype_mk (f.hom.base.hom.continuous.comp continuous_subtypeVal) _⟩
+    Continuous.subtype_mk (f.hom.base.hom.continuous.comp continuous_subtype_val) _⟩
 
 /-- The structure-sheaf datum of the restriction of `f`: the one of the composite `i' ≫ f`, read
 through the strict functoriality `i_*(f|_{Z'})_* = (i' ≫ f)_*` of pushforward of sheaves. -/

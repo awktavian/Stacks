@@ -210,7 +210,7 @@ public theorem exists_rationallyEquivalent_pointCycle_forall_intersectProperly [
       isClosed_univ.isLocallyClosed (IrreducibleSpace.isIrreducible_univ _)
       (by rw [Set.inter_univ,
         IsHomeomorph.topologicalKrullDim_eq _ (Homeomorph.Set.univ _).isHomeomorph])
-      T (fun _ ↦ Set.subset_univ _) (fun i ↦ (hTcl i).preimage continuous_subtypeVal) hTirr
+      T (fun _ ↦ Set.subset_univ _) (fun i ↦ (hTcl i).preimage continuous_subtype_val) hTirr
   -- the family as an integral closed subscheme of `𝐏(W) ×_k ℙ¹`
   set g := Cfam.isIrreducible.genericPoint
   set I : (projectiveLineProduct p).IdealSheafData :=

@@ -98,7 +98,7 @@ omit [J.WEqualsLocallyBijective AddCommGrpCat.{u}] in
 /-- `ℤ_*` is sectionwise torsion free, being the sheafification of a sectionwise free presheaf. -/
 lemma freeFinal_isTorsionFree (U : Cᵒᵖ) : Module.IsTorsionFree ℤ ((freeFinal J).obj.obj U) :=
   ModuleSheafCohomology.isTorsionFree_sheafify J _ (fun V => by
-    change Module.IsTorsionFree ℤ (FreeAddCommGroup PUnit)
+    change Module.IsTorsionFree ℤ (FreeAbelianGroup PUnit)
     exact Module.Flat.isTorsionFree) U
 
 variable [HasSheafify J AddCommGrpCat.{max u' u}]

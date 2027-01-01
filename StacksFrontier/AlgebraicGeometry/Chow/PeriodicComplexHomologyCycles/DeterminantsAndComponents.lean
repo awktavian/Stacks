@@ -645,7 +645,7 @@ private theorem supportComponentIdeal_integral {X : Scheme.{u}}
   let I := supportComponentIdeal F Z
   have hsupport : (I.support : Set X) = (T : Set X) := supportComponentIdeal_support F Z
   have hirr : IsIrreducible (T : Set X) :=
-    Z.property.1.image _ continuous_subtypeVal.continuousOn
+    Z.property.1.image _ continuous_subtype_val.continuousOn
   have : IsReduced I.subscheme :=
     Scheme.IdealSheafData.isReduced_subscheme_vanishingIdeal T
   have : IrreducibleSpace I.subscheme :=

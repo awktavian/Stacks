@@ -128,11 +128,11 @@ theorem isConstructible_preimage_val_of_open_dichotomy {E U : Set X} [Noetherian
     rintro V hVo ⟨z, hzV, hzc⟩
     obtain ⟨w, hwV, ⟨w', hw'Z, rfl⟩⟩ := mem_closure_iff.1 hzc V hVo hzV
     exact ⟨w', hwV, hw'Z⟩
-  rcases h _ (hZ'.image _ continuous_subtypeVal.continuousOn).closure isClosed_closure with
+  rcases h _ (hZ'.image _ continuous_subtype_val.continuousOn).closure isClosed_closure with
     ⟨V, hVo, hVne, hVE⟩ | ⟨V, hVo, hVne, hVd⟩
-  · exact Or.inl ⟨U ↓∩ V, hVo.preimage continuous_subtypeVal, key V hVo hVne,
+  · exact Or.inl ⟨U ↓∩ V, hVo.preimage continuous_subtype_val, key V hVo hVne,
       (hZ V).trans_subset (Set.preimage_mono hVE)⟩
-  · exact Or.inr ⟨U ↓∩ V, hVo.preimage continuous_subtypeVal, key V hVo hVne,
+  · exact Or.inr ⟨U ↓∩ V, hVo.preimage continuous_subtype_val, key V hVo hVne,
       (hZ V).symm ▸ hVd.preimage _⟩
 
 end Topology

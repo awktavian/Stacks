@@ -90,7 +90,7 @@ theorem exists_quotient_isLocalization_quasiFinite_of_isOpen
       exact ⟨fun h ↦ PrimeSpectrum.ext h, fun h ↦ congrArg PrimeSpectrum.asIdeal h⟩
     change IsOpen (Subtype.val ⁻¹' (V ∩ {x : PrimeSpectrum B |
       x.asIdeal.comap f = IsLocalRing.maximalIdeal A}ᶜ))
-    exact (hV.inter hclosed.isOpen_compl).preimage continuous_subtypeVal
+    exact (hV.inter hclosed.isOpen_compl).preimage continuous_subtype_val
   have hWne : W.Nonempty := by
     obtain ⟨x, hxV, hxOver⟩ := hne
     have hxU : x ∈ U := by

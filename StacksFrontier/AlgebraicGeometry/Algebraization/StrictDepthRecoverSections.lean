@@ -208,9 +208,9 @@ public theorem exists_distanceToZ_eq_one_lt_of_notSubset_closedSubsetZ
     refine hcomp ?_
     rw [← hηgen.def]
     exact closure_minimal (Set.singleton_subset_iff.mpr hmem)
-      (S.closedSubsetZ.isClosed.preimage continuous_subtypeVal)
+      (S.closedSubsetZ.isClosed.preimage continuous_subtype_val)
   have hηz : η.val.val ⤳ z :=
-    (hηgen.specializes mem_irreducibleComponent).map continuous_subtypeVal
+    (hηgen.specializes mem_irreducibleComponent).map continuous_subtype_val
   have hne : η.val.val ≠ z := fun h => hηnotZ (h ▸ hzZ)
   have hE : IsLocallyClosed ((S.Yι.base ⁻¹' closure ({S.U.ι.base x} : Set S.X)) \
       (S.closedSubsetZ : Set S.Y)) := by

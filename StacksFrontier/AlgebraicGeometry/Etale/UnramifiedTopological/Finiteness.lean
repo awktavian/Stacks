@@ -98,7 +98,7 @@ private lemma finite_sections_of_isOpenImmersion_diagonal {T P : Scheme.{u}} (q 
     have hW : (W : Set ↥(pullback q q)) ⊆ Set.range (pullback.diagonal q) := by
       intro z hz; by_contra hn
       have hopen : IsOpen (Subtype.val ⁻¹' (W : Set ↥(pullback q q)) : Set C) :=
-        W.isOpen.preimage continuous_subtypeVal
+        W.isOpen.preimage continuous_subtype_val
       have hdense : Dense (genericPoints C) := by rw [dense_iff_closure_eq, genericPoints.closure]
       obtain ⟨η, hηW, hη⟩ := hdense.inter_open_nonempty _ hopen ⟨⟨z, hn⟩, hz⟩
       have hηt : pullback.fst q q η.val ∈ Set.range t.val := by

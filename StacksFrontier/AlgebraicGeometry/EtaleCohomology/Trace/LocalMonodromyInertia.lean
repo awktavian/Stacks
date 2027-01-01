@@ -141,7 +141,7 @@ public theorem exists_monodromy_logarithm_of_inertia
   have : CompactSpace J := isCompact_iff_compactSpace.mp hJ.isCompact
   let t' : J →* Multiplicative ℤ_[ℓ] := t.comp (Subgroup.inclusion inf_le_left)
   have ht' : Continuous t' :=
-    htc.comp (continuous_subtypeVal.subtype_mk fun x => (inf_le_left : J ≤ _) x.property)
+    htc.comp (continuous_subtype_val.subtype_mk fun x => (inf_le_left : J ≤ _) x.property)
   have hker : ∀ τ : J, t' τ = 1 → ρ τ = 1 := fun τ h =>
     map_eq_one_of_forall_exists_coprime_pow_mem hρ τ.property.2 (htker _ h)
   obtain ⟨T, hgen⟩ := Stacks.FundamentalGroup.exists_forall_exists_eq_mul_of_compactSpace t' ht'

@@ -473,7 +473,7 @@ private theorem isCompact_identityComponent
   have : CompactSpace (componentIdeal Z.val Z.property).subscheme :=
     Homeomorph.compactSpace (overIsoHomeo e).symm
   have : CompactSpace (Z : Set X) := Homeomorph.compactSpace (componentHomeo Z)
-  simpa using (isCompact_range continuous_subtypeVal :
+  simpa using (isCompact_range continuous_subtype_val :
     IsCompact (Set.range (fun x : (Z : Set X) => (x : X))))
 
 @[sga "3 VIA 2.6.5" "(iii)"]

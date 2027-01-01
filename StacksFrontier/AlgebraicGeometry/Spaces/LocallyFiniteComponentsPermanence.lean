@@ -231,7 +231,7 @@ theorem hasLocallyFiniteIrreducibleComponents_of_isEtale_cover
   -- the finitely many neighbourhoods cover `Vq'` and have finitely many components each
   have hfinVq' : (irreducibleComponents Vq').Finite := by
     refine finite_irreducibleComponents_of_isOpen_cover (ι := t)
-      (fun p => Subtype.val ⁻¹' O p.val) (fun p => (hOopen p.val).preimage continuous_subtypeVal)
+      (fun p => Subtype.val ⁻¹' O p.val) (fun p => (hOopen p.val).preimage continuous_subtype_val)
       (fun x => ?_) (fun p => ?_)
     · obtain ⟨p, hp, hxp⟩ := Set.mem_iUnion₂.1 (ht x.property)
       exact ⟨⟨p, hp⟩, hxp⟩
@@ -242,7 +242,7 @@ theorem hasLocallyFiniteIrreducibleComponents_of_isEtale_cover
           hAsub p.val ⟨_, ⟨a.val, a.property, rfl⟩, rfl⟩⟩, ⟨_, ⟨a.val, a.property, rfl⟩, rfl⟩⟩)
         ?_ ?_ (hCfin (j p.val) (A p.val) (hAc p.val))).1
       · exact Continuous.subtype_mk (Continuous.subtype_mk ((continuous_pointsMap B S hS _).comp
-          ((schemePointsHomeomorph B S hS _).symm.continuous.comp continuous_subtypeVal)) _) _
+          ((schemePointsHomeomorph B S hS _).symm.continuous.comp continuous_subtype_val)) _) _
       · rintro ⟨⟨x, hx⟩, hxO⟩
         obtain ⟨_, ⟨a, ha, rfl⟩, hxa⟩ := hxO
         refine ⟨⟨a, ha⟩, ?_⟩
@@ -256,7 +256,7 @@ theorem hasLocallyFiniteIrreducibleComponents_of_isEtale_cover
     exact hy
   exact (ncard_irreducibleComponents_le_of_surjective
     (fun x : Vq' => (⟨hU x.val, hmem x⟩ : (Vq : Set ((BigFppfOver.toScheme B S hS).obj U))))
-    (Continuous.subtype_mk (hU.continuous.comp continuous_subtypeVal) hmem)
+    (Continuous.subtype_mk (hU.continuous.comp continuous_subtype_val) hmem)
     (fun y => ⟨⟨hU.symm y.val, y.val, y.property, rfl⟩, Subtype.ext (hU.apply_symm_apply _)⟩)
     hfinVq').1
 

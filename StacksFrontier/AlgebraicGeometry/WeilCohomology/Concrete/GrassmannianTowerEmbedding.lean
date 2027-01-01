@@ -176,7 +176,7 @@ theorem exists_refines_extends [ConnectedSpace X.obj.left] (T : GrassmannianTowe
   have : IsIntegral X.obj.left :=
     Stacks.Chow.isIntegral_of_connectedSpace_of_smooth (k := k) X.obj.hom
   obtain ⟨p, rfl⟩ := QuotientAddGroup.mk'_surjective _ x
-  induction p using FreeAddCommGroup.induction_on generalizing T with
+  induction p using FreeAbelianGroup.induction_on generalizing T with
   | zero => exact ⟨T, Refines.refl T, by simpa using T.extends_zero⟩
   | of M =>
     by_cases hM : Stacks.FiniteLocallyFree.IsFiniteLocallyFree.{u, u, u}

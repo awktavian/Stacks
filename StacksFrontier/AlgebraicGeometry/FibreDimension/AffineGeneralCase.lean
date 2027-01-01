@@ -99,7 +99,7 @@ public theorem Set.eq_sUnion_irreducibleComponents_of_genericPoints {Y : Type*}
     refine Set.mem_sUnion_of_mem ?_ ⟨hgeneric η.val η.property, ?_⟩
     · exact specializes_iff_mem_closure.mp
         (((genericPoints.isGenericPoint_ofComponent Z).specializes
-          mem_irreducibleComponent).map continuous_subtypeVal)
+          mem_irreducibleComponent).map continuous_subtype_val)
     · exact hW.closure_subset_iff.mpr (Set.singleton_subset_iff.mpr η.val.property)
   · rintro y ⟨Z, ⟨-, hZW⟩, hyZ⟩
     exact hZW hyZ

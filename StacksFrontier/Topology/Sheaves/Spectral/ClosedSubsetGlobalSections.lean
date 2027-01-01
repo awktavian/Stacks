@@ -455,7 +455,7 @@ private theorem constantToContinuousPresheaf_stalk_bijective (X : TopCat.{u}) (S
     have hEopen : IsOpen E := by
       have : TopologicalSpace S := ⊥
       exact (ConcreteCategory.hom f).continuous.isOpen_preimage {a} (isOpen_discrete _)
-    let W : Opens X := ⟨Subtype.val '' E, U.is_open'.isOpenMap_subtypeVal E hEopen⟩
+    let W : Opens X := ⟨Subtype.val '' E, U.is_open'.isOpenMap_subtype_val E hEopen⟩
     have hxW : x ∈ W := ⟨⟨x, hx⟩, rfl, rfl⟩
     have hWU : W ≤ U := by
       rintro y ⟨z, hzE, rfl⟩
@@ -515,7 +515,7 @@ private noncomputable def constantSectionOfLocallyConstant
   exact (asIso (constantToContinuousSheaf X S)).inv.hom.app (op ⊤)
     (TopCat.ofHom
       ⟨fun x : (⊤ : Opens X) => f x.val,
-        f.isLocallyConstant.continuous.comp continuous_subtypeVal⟩)
+        f.isLocallyConstant.continuous.comp continuous_subtype_val⟩)
 
 /-- The locally constant function `X → S` underlying a global section of the constant sheaf with
 value `S`. -/
@@ -547,7 +547,7 @@ private theorem locallyConstantOfConstantSection_sectionOf
   intro x
   let t : (sheafToTop (X := X) (TopCat.discrete.obj S)).obj.obj (op ⊤) :=
     TopCat.ofHom ⟨fun y : (⊤ : Opens X) => f y.val,
-      f.isLocallyConstant.continuous.comp continuous_subtypeVal⟩
+      f.isLocallyConstant.continuous.comp continuous_subtype_val⟩
   have h := congrArg (fun q => q.hom.app (op ⊤) t) e.inv_hom_id
   change e.hom.hom.app (op ⊤) (e.inv.hom.app (op ⊤) t) = t at h
   change (ConcreteCategory.hom
@@ -570,7 +570,7 @@ private theorem constantSectionOfLocallyConstant_ofSection
   have ht : (TopCat.ofHom
       ⟨fun x : (⊤ : Opens X) => (locallyConstantOfConstantSection X S s) x.val,
         (locallyConstantOfConstantSection X S s).isLocallyConstant.continuous.comp
-          continuous_subtypeVal⟩ :
+          continuous_subtype_val⟩ :
       (sheafToTop (X := X) (TopCat.discrete.obj S)).obj.obj (op ⊤)) = t := by
     apply TopCat.Hom.ext
     ext x
@@ -1000,7 +1000,7 @@ private def intersectionToY {X : Type u} [TopologicalSpace X]
     TopCat.of {z : Z | (z : X) ∈ Y} ⟶ TopCat.of Y :=
   TopCat.ofHom ⟨fun z => ⟨z.val.val, z.property⟩,
     Continuous.subtype_mk
-      (continuous_subtypeVal.comp continuous_subtypeVal) (fun z => z.property)⟩
+      (continuous_subtype_val.comp continuous_subtype_val) (fun z => z.property)⟩
 
 /-- The square formed by `Y`, `Z`, their trace and the ambient space commutes. -/
 private theorem intersection_square {X : Type u} [TopologicalSpace X]
@@ -1152,7 +1152,7 @@ private lemma exists_locallyConstant_extension_intersection
       ∀ w : {z : Z | (z : X) ∈ Y}, g (intersectionToY Y Z w) = f w := by
   let : SpectralSpace Y := spectralSpace_closed_subtype Y hY
   let T : Set Y := {y | (y : X) ∈ Z}
-  have hT : IsClosed T := hZ.preimage continuous_subtypeVal
+  have hT : IsClosed T := hZ.preimage continuous_subtype_val
   have hconnY : ∀ y : Y, IsConnected (T ∩ closure ({y} : Set Y)) :=
     isConnected_inter_closure_closed_subtype hY hconn
   let φ : T → {z : Z | (z : X) ∈ Y} :=
@@ -1160,7 +1160,7 @@ private lemma exists_locallyConstant_extension_intersection
   have hφ : Continuous φ :=
     Continuous.subtype_mk
       (Continuous.subtype_mk
-        (continuous_subtypeVal.comp continuous_subtypeVal) (fun y => y.property))
+        (continuous_subtype_val.comp continuous_subtype_val) (fun y => y.property))
       (fun y => y.val.property)
   obtain ⟨g, hg, hgt⟩ := exists_isLocallyConstant_extension T hT hconnY
     (f ∘ φ) (hf.comp_continuous hφ)

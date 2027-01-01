@@ -332,10 +332,10 @@ theorem relativeDimension_eq_of_isGenericPoint_component (K : Type u) [Field K] 
     (closure ({(⟨z, hz'⟩ : ↥((I.support : Set X) ∩ (J.support : Set X)))} : Set _))
     isIrreducible_singleton.closure
   have hcl : IsClosed (Subtype.val '' c : Set X) :=
-    (IsClosed.isClosedMap_subtypeVal ((I.support.isClosed).inter J.support.isClosed)) c
+    (IsClosed.isClosedMap_subtype_val ((I.support.isClosed).inter J.support.isClosed)) c
       (isClosed_of_mem_irreducibleComponents c hc)
   have hirr : IsIrreducible (Subtype.val '' c : Set X) :=
-    hc.1.image _ continuous_subtypeVal.continuousOn
+    hc.1.image _ continuous_subtype_val.continuousOn
   set y := hirr.genericPoint with hydef
   have hyD : closure ({y} : Set X) = Subtype.val '' c := hirr.closure_genericPoint hcl
   have hy : y ∈ (W : Set X) ∩ (V : Set X) := by

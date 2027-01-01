@@ -196,7 +196,7 @@ public theorem discreteTopology_singularLocus_of_isNagataScheme (X : Scheme.{u})
     · rintro rfl
       exact ⟨hxU, fun h => h.2 rfl⟩
   rw [← hW]
-  exact (U.isOpen.sdiff hother).preimage continuous_subtypeVal
+  exact (U.isOpen.sdiff hother).preimage continuous_subtype_val
 
 end AlgebraicGeometry
 

@@ -88,7 +88,7 @@ variable {G₂ G₁ G₀ : Type*}
 /-- A subgroup of a topological group, included in it as a continuous homomorphism. -/
 def subtypeContinuousMonoidHom (H : Subgroup G₂) : H →ₜ* G₂ where
   toMonoidHom := H.subtype
-  continuous_toFun := continuous_subtypeVal
+  continuous_toFun := continuous_subtype_val
 
 omit [IsTopologicalGroup G₂] in
 /-- The range of the inclusion of a subgroup is the subgroup. -/

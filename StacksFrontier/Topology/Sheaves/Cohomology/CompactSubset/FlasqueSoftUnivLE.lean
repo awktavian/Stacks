@@ -155,7 +155,7 @@ theorem isSoft_sheafRestrictionUnivLE_of_isFlasque [TopCat.Sheaf.IsFlasque F]
   have _hcpt : CompactSpace Z := isCompact_iff_compactSpace.mp hZ
   intro K hKclosed W₀ hKW₀ σ
   have hK'cpt : IsCompact (Subtype.val '' K) :=
-    hKclosed.isCompact.image continuous_subtypeVal
+    hKclosed.isCompact.image continuous_subtype_val
   have hK'Z : Subtype.val '' K ⊆ Z := by
     rintro x ⟨z, -, rfl⟩
     exact z.property

@@ -452,7 +452,7 @@ add_to_sga "4 I 5.8.2" "special case" AddCommGrpCat.free
 add_to_sga "4 I 5.8.2" "special case" AddMonCat.adj
 add_to_sga "4 I 5.8.2" "special case" AddMonCat.free
 add_to_sga "4 I 5.8.2" "special case" AlgCat.free
-add_to_sga "4 I 5.8.2" "partial" FreeAddCommGroup
+add_to_sga "4 I 5.8.2" "partial" FreeAbelianGroup
 add_to_sga "4 I 5.8.2" "partial" FreeGroup
 add_to_sga "4 I 5.8.2" "special case" GrpCat.adj
 add_to_sga "4 I 5.8.2" "Groups, special case" GrpCat.free

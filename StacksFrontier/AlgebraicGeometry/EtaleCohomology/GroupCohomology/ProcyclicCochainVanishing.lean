@@ -266,7 +266,7 @@ theorem vanishesTwo_trivialMod_openSubgroup {p : ℕ} (hp : p.Prime)
       ∀ N : OpenSubgroup U, IsOpen ((N.toSubgroup.map U.subtype : Subgroup G) : Set G) := by
     intro N
     rw [Subgroup.coe_map]
-    exact U.isOpen.isOpenMap_subtypeVal _ N.isOpen
+    exact U.isOpen.isOpenMap_subtype_val _ N.isOpen
   let NG : OpenSubgroup U → OpenSubgroup G := fun N => ⟨N.toSubgroup.map U.subtype, hopenG N⟩
   have hNG : ∀ (N : OpenSubgroup U) (u : U), (u : G) ∈ NG N ↔ u ∈ N := fun _ _ =>
     Subgroup.mem_map_iff_mem (Subgroup.subtype_injective _)
@@ -275,7 +275,7 @@ theorem vanishesTwo_trivialMod_openSubgroup {p : ℕ} (hp : p.Prime)
     obtain ⟨v, -, rfl⟩ := Subgroup.mem_map.1 hg
     exact v.property
   let NU : OpenSubgroup G → OpenSubgroup U := fun N =>
-    ⟨N.toSubgroup.comap U.subtype, N.isOpen.preimage continuous_subtypeVal⟩
+    ⟨N.toSubgroup.comap U.subtype, N.isOpen.preimage continuous_subtype_val⟩
   have hNU : ∀ (N : OpenSubgroup G) (u : U), u ∈ NU N ↔ (u : G) ∈ N := fun _ _ => Iff.rfl
   have hlev : ∀ N : OpenSubgroup G, (N : Subgroup G) ≤ U → ∀ j : ℕ,
       τ ^ j ∈ NU N ↔ levelOrder hcomm N σ ∣ k * j := by

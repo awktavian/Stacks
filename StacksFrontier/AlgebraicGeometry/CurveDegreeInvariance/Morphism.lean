@@ -419,7 +419,7 @@ theorem topologicalKrullDim_le_zero_of_isClosed_of_forall_notMem_genericPointsOn
       ext y; simp [Subtype.ext_iff]
     rw [hx]
     exact (isClosed_singleton_of_notMem_genericPointsOne hdim (hsgen x.val x.property)).preimage
-      continuous_subtypeVal⟩
+      continuous_subtype_val⟩
   have : QuasiSober ↥s := hs.isClosedEmbedding_subtypeVal.quasiSober
   exact Stacks.Topology.Dimension.topologicalKrullDim_le_zero_of_quasiSober_of_t1Space
 

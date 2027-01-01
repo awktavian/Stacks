@@ -81,7 +81,7 @@ theorem clopen_refinement_iff_closedPoints_bijective
   have hcompactClosedPoints : CompactSpace (closedPoints X) :=
     isCompact_iff_compactSpace.mp (isCompact_closedPoints X)
   have hfcont : Continuous f :=
-    ConnectedComponents.continuous_coe.comp continuous_subtypeVal
+    ConnectedComponents.continuous_coe.comp continuous_subtype_val
   have hprof := connectedComponents_isProfinite X
   have hpiT2 : T2Space (ConnectedComponents X) := hprof.1
   have hpiCompact : CompactSpace (ConnectedComponents X) := hprof.2.1
@@ -129,7 +129,7 @@ theorem clopen_refinement_iff_closedPoints_bijective
     let q : ConnectedComponents X → X := fun c => (e.symm c : X)
     let A : ι → Set (ConnectedComponents X) := fun i => q ⁻¹' (U i : Set X)
     let AU : ι → Opens (ConnectedComponents X) := fun i =>
-      ⟨A i, (U i).isOpen.preimage (continuous_subtypeVal.comp e.symm.continuous)⟩
+      ⟨A i, (U i).isOpen.preimage (continuous_subtype_val.comp e.symm.continuous)⟩
     have hAU : IsOpenCover AU := by
       apply IsOpenCover.of_sets (fun i => (AU i).isOpen)
       ext c
@@ -175,7 +175,7 @@ private lemma isClosed_generalizationsOf_clopen_closedPoints
   let W : Set X := SpectralSubset.generalizationsOf E
   have hWinter : SpectralSubset.IsInterCompactOpen W :=
     (SpectralSubset.characterizations_equiv W).2.2.1.mp
-      ⟨E, U.isClosed.isCompact.image continuous_subtypeVal, rfl⟩
+      ⟨E, U.isClosed.isCompact.image continuous_subtype_val, rfl⟩
   have hWct : @IsClosed X (constructibleTopology X) W := by
     rcases hWinter with ⟨S, hWS, hS⟩
     rw [hWS]

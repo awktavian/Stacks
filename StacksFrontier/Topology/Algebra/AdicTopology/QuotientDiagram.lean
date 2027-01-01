@@ -295,7 +295,7 @@ public theorem quotientLimit_equiv {A B : Type*}
       targetQuotient_discrete f J hopen n
     have ho : {x : quotientLimit f J hJ | x.val n = 0} ∈ nhds (0 : quotientLimit f J hJ) :=
       ((isOpen_discrete {0}).preimage
-        ((continuous_apply n).comp continuous_subtypeVal)).mem_nhds (by simp)
+        ((continuous_apply n).comp continuous_subtype_val)).mem_nhds (by simp)
     apply Filter.mem_of_superset ho
     intro x hx
     simp only [Set.mem_ofPred_eq, SetLike.mem_coe]
@@ -418,7 +418,7 @@ private theorem isTaut_of_isQuotientDiagram {A B : Type*}
     have : (π n : A → Aₙ n) = (fun x : diagramLimit t ↦ (x : ∀ n, Aₙ n) n) ∘ e :=
       funext fun a ↦ (heπ a n).symm
     rw [this]
-    exact ((continuous_apply n).comp continuous_subtypeVal).comp he
+    exact ((continuous_apply n).comp continuous_subtype_val).comp he
   have hIopen (n : ℕ) : IsOpen (I n : Set A) :=
     (isOpen_discrete ({0} : Set (Aₙ n))).preimage (hπc n)
   have hIclosed (n : ℕ) : IsClosed (I n : Set A) :=

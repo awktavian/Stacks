@@ -598,7 +598,7 @@ private theorem maximal_isIrreducible_closure_singleton {α : Type*} [Topologica
     hUopen.isClosed_compl.isClosedEmbedding_subtypeVal
   refine ⟨isIrreducible_singleton.closure, fun C hC hsub ↦ ?_⟩
   set C' : Set α := ((↑) : ↥(Uᶜ : Set α) → α) '' closure C with hC'def
-  have hC'irr : IsIrreducible C' := hC.closure.image _ continuous_subtypeVal.continuousOn
+  have hC'irr : IsIrreducible C' := hC.closure.image _ continuous_subtype_val.continuousOn
   have hC'closed : IsClosed C' := hemb.isClosedMap _ isClosed_closure
   have hC'sub : C' ⊆ Uᶜ := by rintro _ ⟨c, _, rfl⟩; exact c.property
   have hWimg : ((↑) : ↥(Uᶜ : Set α) → α) '' closure ({⟨ξ, hξ⟩} : Set ↥(Uᶜ : Set α)) =

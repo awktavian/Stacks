@@ -79,7 +79,7 @@ private theorem isGenericPoint_val_of_isGenericPoint_univ {α : Type*} [Topologi
     {T : Set α} (hT : IsClosed T) {x : T} (hx : IsGenericPoint x (Set.univ : Set T)) :
     IsGenericPoint (x : α) T := by
   simpa only [Set.image_univ, Subtype.range_coe, hT.closure_eq] using
-    hx.image continuous_subtypeVal
+    hx.image continuous_subtype_val
 
 namespace AlgebraicGeometry.Space
 

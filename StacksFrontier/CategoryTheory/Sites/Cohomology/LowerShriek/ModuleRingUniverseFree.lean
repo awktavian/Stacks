@@ -272,7 +272,7 @@ theorem ext_eq_zero_extensionByZeroUnitAb_toSheaf
     (ModuleSheafCohomology.isTorsionFree_sheafify J
       (uliftYoneda.{max u₁ v₁ r t}.obj U ⋙ AddCommGrpCat.free) (fun point => by
         change Module.IsTorsionFree ℤ
-          (FreeAddCommGroup (ULift.{max u₁ v₁ r t} (point.unop ⟶ U)))
+          (FreeAbelianGroup (ULift.{max u₁ v₁ r t} (point.unop ⟶ U)))
         exact Module.Flat.isTorsionFree)) n e
 
 /-- **Stacks 03FD at the generators.** For every `O_C`-module `M`, the positive-degree `Ext`

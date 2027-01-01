@@ -366,7 +366,7 @@ theorem cohomologySupportedOn_derivedPushforward_of_isClosed (X : RingedSpace.{u
       ((fun x : Usp U ↦ x.val) ⁻¹' T) E) :
     CohomologySupportedOn (structureSheafRing X) T (Rj.obj E) := by
   have := hjPush
-  have hS : IsClosed ((fun x : Usp U ↦ x.val) ⁻¹' T) := hT.preimage continuous_subtypeVal
+  have hS : IsClosed ((fun x : Usp U ↦ x.val) ⁻¹' T) := hT.preimage continuous_subtype_val
   obtain ⟨hVa, hVl, hVc⟩ :=
     jStar_additive_and_exact (structureSheafRing X) ⟨Tᶜ, hT.isOpen_compl⟩
   obtain ⟨hWa, hWl, hWc⟩ := jStar_additive_and_exact (resRing U (structureSheafRing X))

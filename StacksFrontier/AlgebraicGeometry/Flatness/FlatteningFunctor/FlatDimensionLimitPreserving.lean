@@ -144,8 +144,8 @@ private theorem topologicalKrullDim_fiber_closed_bad_locus_le
     f.toLRSHom.toShHom F (f.fiberι s x)}
   let k : A → B := fun z => ⟨i z.val, z.property⟩
   have hkcont : Continuous k :=
-    (i.continuous.comp continuous_subtypeVal).subtype_mk _
-  have hkemb : IsEmbedding k := IsEmbedding.of_comp hkcont continuous_subtypeVal
+    (i.continuous.comp continuous_subtype_val).subtype_mk _
+  have hkemb : IsEmbedding k := IsEmbedding.of_comp hkcont continuous_subtype_val
     (i.isClosedEmbedding.isEmbedding.comp IsEmbedding.subtypeVal)
   let ψ : A → f.fiber s := fun z => (f.fiberHomeo s).symm (k z)
   have hψemb : IsEmbedding ψ := (f.fiberHomeo s).symm.isEmbedding.comp hkemb
@@ -157,7 +157,7 @@ private theorem topologicalKrullDim_fiber_closed_bad_locus_le
       simpa only [Set.mem_ofPred_eq] using hr'
     simpa [ψ, k, Scheme.Hom.fiberι_fiberHomeo_symm] using hzbad⟩
   have hφcont : Continuous φ := hψemb.continuous.subtype_mk _
-  have hφemb : IsEmbedding φ := IsEmbedding.of_comp hφcont continuous_subtypeVal hψemb
+  have hφemb : IsEmbedding φ := IsEmbedding.of_comp hφcont continuous_subtype_val hψemb
   exact ((g.fiberHomeo s).isHomeomorph.topologicalKrullDim_eq).trans_le
     hφemb.isInducing.topologicalKrullDim_le
 

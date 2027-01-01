@@ -63,7 +63,7 @@ variable {P : Ideal A → Prop} [IsWeakIdealSystem A P]
 @[ega "I 10.1.4"]
 def spfBasicOpen (f : A) : Opens (spfSpace A) :=
   ⟨Subtype.val ⁻¹' (PrimeSpectrum.basicOpen f : Set (PrimeSpectrum A)),
-    (PrimeSpectrum.basicOpen f).isOpen.preimage continuous_subtypeVal⟩
+    (PrimeSpectrum.basicOpen f).isOpen.preimage continuous_subtype_val⟩
 
 omit [IsTopologicalRing A] [IsWeakIdealSystem A P] in
 /-- A point of the formal spectrum lies in `D(f) ∩ Spf A` exactly when the corresponding open

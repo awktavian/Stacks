@@ -286,7 +286,7 @@ public theorem exists_distanceToZ_eq_one_specializes_of_mixed_irreducibleCompone
       (closedFibreClosureHomeo S x ⟨z, hzmem⟩).val :=
     (((subtype_specializes_iff ⟨η, hηmem⟩ ⟨z, hzmem⟩).2
       ((PrimeSpectrum.le_iff_specializes η z).mp hηz)).map
-        (closedFibreClosureHomeo S x).continuous).map continuous_subtypeVal
+        (closedFibreClosureHomeo S x).continuous).map continuous_subtype_val
   have hne : (closedFibreClosureHomeo S x ⟨η, hηmem⟩).val ≠
       (closedFibreClosureHomeo S x ⟨z, hzmem⟩).val := fun hEq => hηZ (hEq ▸ hzZ)
   -- The closed fibre minus `Z` is locally closed, so [Stacks, Tag 02IM] applies inside it.

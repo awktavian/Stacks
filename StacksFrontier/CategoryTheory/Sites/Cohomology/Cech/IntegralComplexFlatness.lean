@@ -309,7 +309,7 @@ end ExtendScalarsPresheaf
 universe w z v u
 
 -- The carriers of `AddCommGrpCat.free`, `AddCommGrpCat.uliftFunctor` and
--- `ModuleCat.uliftFunctor` are `FreeAddCommGroup` and `ULift` only after unfolding;
+-- `ModuleCat.uliftFunctor` are `FreeAbelianGroup` and `ULift` only after unfolding;
 -- making that unfolding visible keeps the rewrites below type-correct.
 attribute [local implicit_reducible] AddCommGrpCat.free AddCommGrpCat.uliftFunctor
   ModuleCat.uliftFunctor ModuleCat.extendScalars
@@ -321,15 +321,15 @@ private noncomputable def freeLiftIso :
     AddCommGrpCat.free.{v} ⋙ AddCommGrpCat.uliftFunctor.{w} ≅
     CategoryTheory.uliftFunctor.{w} ⋙ AddCommGrpCat.free :=
   NatIso.ofComponents (fun A =>
-    (show ULift.{w} (FreeAddCommGroup A) ≃+ FreeAddCommGroup (ULift.{w} A) from
-      AddEquiv.ulift.trans (FreeAddCommGroup.equivOfEquiv Equiv.ulift.symm)).toAddCommGrpIso)
+    (show ULift.{w} (FreeAbelianGroup A) ≃+ FreeAbelianGroup (ULift.{w} A) from
+      AddEquiv.ulift.trans (FreeAbelianGroup.equivOfEquiv Equiv.ulift.symm)).toAddCommGrpIso)
     (by
       intro A B f
       apply AddCommGrpCat.hom_ext
       ext x
-      change FreeAddCommGroup.map ULift.up (FreeAddCommGroup.map f x.down) =
-        FreeAddCommGroup.map (fun t => ULift.up (f t.down)) (FreeAddCommGroup.map ULift.up x.down)
-      rw [← FreeAddCommGroup.map_comp_apply, ← FreeAddCommGroup.map_comp_apply]
+      change FreeAbelianGroup.map ULift.up (FreeAbelianGroup.map f x.down) =
+        FreeAbelianGroup.map (fun t => ULift.up (f t.down)) (FreeAbelianGroup.map ULift.up x.down)
+      rw [← FreeAbelianGroup.map_comp_apply, ← FreeAbelianGroup.map_comp_apply]
       rfl)
 
 private noncomputable def sigmaPUnitIso :

@@ -52,7 +52,7 @@ private alias affine_inclusion_of_affine_diagonal :=
 
 private noncomputable def componentSupport {X : Scheme.{u}} {B : Set X}
     (hB : IsClosed B) (C : irreducibleComponents B) : IrreducibleCloseds X :=
-  ⟨Subtype.val '' (C : Set B), C.property.1.image _ continuous_subtypeVal.continuousOn,
+  ⟨Subtype.val '' (C : Set B), C.property.1.image _ continuous_subtype_val.continuousOn,
     hB.isClosedEmbedding_subtypeVal.isClosedMap _
       (isClosed_of_mem_irreducibleComponents _ C.property)⟩
 

@@ -467,8 +467,8 @@ theorem exists_epi_isFlat (G : Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u 
   refine isFlat_presheafToSheaf_obj P fun U n hn ↦ ?_
   rw [AddCommGrpCat.mono_iff_injective]
   intro x y hxy
-  change FreeAddCommGroup (G.obj.obj U) at x y
-  exact smul_right_injective (FreeAddCommGroup (G.obj.obj U)) hn hxy
+  change FreeAbelianGroup (G.obj.obj U) at x y
+  exact smul_right_injective (FreeAbelianGroup (G.obj.obj U)) hn hxy
 
 /-! ### Exactness -/
 

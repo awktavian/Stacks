@@ -251,7 +251,7 @@ private lemma freeProjection_basis (X : RingedSpace.{0, 0}) {I : Type} [Decidabl
 private noncomputable def columnScalarRaw (j : ℕ) (U : Opens ringedSpace) :
     ringedSpace.presheaf.obj (op U) :=
   TopCat.ofHom ⟨fun p => columnFunction j p.val,
-    (continuous_columnFunction j).comp continuous_subtypeVal⟩
+    (continuous_columnFunction j).comp continuous_subtype_val⟩
 
 private noncomputable abbrev columnScalar (j : ℕ) (U : Opens ringedSpace) :
     (structureSheafRing ringedSpace).obj.obj (op U) := columnScalarRaw j U

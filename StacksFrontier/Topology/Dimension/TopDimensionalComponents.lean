@@ -38,7 +38,7 @@ variable {X : Type*} [TopologicalSpace X] {T : Set X}
 /-- The image in `X` of an irreducible subset of `T` is irreducible. -/
 private theorem isIrreducible_image_val {Y : Set T} (hY : IsIrreducible Y) :
     IsIrreducible (Subtype.val '' Y) :=
-  hY.image _ continuous_subtypeVal.continuousOn
+  hY.image _ continuous_subtype_val.continuousOn
 
 /-- A closed set containing the generic point of a set contains that set. -/
 private theorem subset_of_isGenericPoint_mem {A S : Set X} {ξ : X} (hξ : IsGenericPoint ξ A)

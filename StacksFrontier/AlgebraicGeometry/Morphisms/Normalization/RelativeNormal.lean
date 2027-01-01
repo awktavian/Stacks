@@ -257,10 +257,10 @@ private theorem finite_irreducibleComponents_of_locally_irreducible
   have : CompactSpace W := isCompact_iff_compactSpace.1 hW
   obtain ⟨s, hs⟩ := (isCompact_univ (X := W)).elim_finite_subcover
     (fun x : W ↦ (Subtype.val : W → T) ⁻¹' N x.val)
-    (fun x ↦ (hNo x.val).preimage continuous_subtypeVal)
+    (fun x ↦ (hNo x.val).preimage continuous_subtype_val)
     (fun x _ ↦ Set.mem_iUnion.2 ⟨x, hzN x.val⟩)
   refine finite_irreducibleComponents_of_isPreirreducible_cover (s := (s : Set W))
-    s.finite_toSet (fun x ↦ (hNo x.val).preimage continuous_subtypeVal)
+    s.finite_toSet (fun x ↦ (hNo x.val).preimage continuous_subtype_val)
     (fun x ↦ isPreirreducible_preimage_val hWo (hNi x.val).2) fun x ↦ ?_
   obtain ⟨y, hy, hxy⟩ := Set.mem_iUnion₂.1 (hs (Set.mem_univ x))
   exact ⟨y, hy, hxy⟩

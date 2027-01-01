@@ -169,7 +169,7 @@ def jInverseSheaf : ShOfAlgStruct S X → ShOfAlgStruct S (openTopCat X U) :=
 variable [HasInitial S.C]
 
 private noncomputable def liftToU' (V : Opens X) : Opens (openTopCat X U) :=
-  ⟨Subtype.val ⁻¹' V.carrier, V.is_open'.preimage continuous_subtypeVal⟩
+  ⟨Subtype.val ⁻¹' V.carrier, V.is_open'.preimage continuous_subtype_val⟩
 
 private lemma embed_liftToU' (V : Opens X) (hV : V ≤ U) :
     (openEmbeddingFunctor X U).obj (liftToU' X U V) = V := by

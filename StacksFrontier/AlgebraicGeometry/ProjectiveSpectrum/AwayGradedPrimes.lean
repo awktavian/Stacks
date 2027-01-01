@@ -158,13 +158,13 @@ def awayGradedPrimesHomeomorph {f : A} {m : ℕ} (f_deg : f ∈ 𝒜 m) (hm : 0 
     rw [(isTopologicalBasis_basic_opens 𝒜).continuous_iff]
     rintro _ ⟨a, rfl⟩
     exact (PrimeSpectrum.basicOpen (algebraMap A (Away f) a)).isOpen.preimage
-      continuous_subtypeVal
+      continuous_subtype_val
   continuous_invFun := by
     refine Continuous.subtype_mk ?_ _
     rw [PrimeSpectrum.isTopologicalBasis_basic_opens.continuous_iff]
     rintro _ ⟨z, rfl⟩
     obtain ⟨⟨a, s⟩, rfl⟩ := IsLocalization.mk'_surjective (Submonoid.powers f) z
-    convert (isOpen_basicOpen 𝒜 (a := a)).preimage continuous_subtypeVal using 1
+    convert (isOpen_basicOpen 𝒜 (a := a)).preimage continuous_subtype_val using 1
     ext x
     simp only [Set.mem_preimage, SetLike.mem_coe, PrimeSpectrum.mem_basicOpen, mem_basicOpen]
     rw [IsLocalization.mk'_mem_map_algebraMap_iff]

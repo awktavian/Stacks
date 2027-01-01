@@ -239,7 +239,7 @@ private noncomputable def subtypeHomeomorphOfEqUniv {X : Type u}
       invFun := fun x => ⟨x, hmem x⟩
       left_inv := fun x => Subtype.ext rfl
       right_inv := fun _ => rfl }
-  refine Homeomorph.mk e continuous_subtypeVal ?_
+  refine Homeomorph.mk e continuous_subtype_val ?_
   change Continuous (fun x : X => e.symm x)
   exact continuous_id.subtype_mk hmem
 

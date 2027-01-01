@@ -219,7 +219,7 @@ private noncomputable def inclusionConeLift (hmono : ∀ ⦃i j : I⦄, i ≤ j 
     (mem : ∀ p : s.pt, ((ConcreteCategory.hom (s.π.app i₀)) p).val ∈ S) :
     s.pt ⟶ TopCat.of ↥S :=
   TopCat.ofHom ⟨fun p => ⟨((ConcreteCategory.hom (s.π.app i₀)) p).val, mem p⟩,
-    (continuous_subtypeVal.comp (s.π.app i₀).hom.continuous).subtype_mk mem⟩
+    (continuous_subtype_val.comp (s.π.app i₀).hom.continuous).subtype_mk mem⟩
 
 private lemma inclusionCone_π_app_apply_val (hmono : ∀ ⦃i j : I⦄, i ≤ j → U i ⊆ U j)
     {S : Set X} (hS : ∀ i, S ⊆ U i \ E) (i : I) (x : (inclusionCone U E hmono hS).pt) :

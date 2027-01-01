@@ -326,7 +326,7 @@ theorem spectralSpace_range_pointsMap (𝒳 : AlgebraicStacks.{u, w} B S hS)
     (hφ.codRestrict _) ?_ Set.rangeFactorization_surjective ?_
   · intro s hs
     rw [key]
-    exact (hb s hs).preimage continuous_subtypeVal
+    exact (hb s hs).preimage continuous_subtype_val
   · intro s hso hsc
     rw [key, Set.preimage_preimage]
     exact isCompact_preimage_image_pointsMap.{u, w} B S hS V b

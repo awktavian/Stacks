@@ -105,7 +105,7 @@ public theorem isOpen_isFlatOverBaseAndFiberAt {X Y S : Scheme.{u}}
   have hinter : IsOpen {x : X | IsFlatOverAt f.toLRSHom.toShHom F x} :=
     isOpen_setOf_isFlatOverAt_of_locallyOfFiniteType f g F
   rw [setOf_isFlatOverBaseAndFiberAt_and_isFlatOverIntermediateAt f g F]
-  exact (hbase.inter hinter).preimage continuous_subtypeVal
+  exact (hbase.inter hinter).preimage continuous_subtype_val
 
 end Stacks.Flatness
 

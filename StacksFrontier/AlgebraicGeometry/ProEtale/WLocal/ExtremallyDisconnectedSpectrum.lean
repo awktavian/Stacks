@@ -85,7 +85,7 @@ private lemma extremallyDisconnected_subtype_of_isOpen
   have heq : closure U = (Subtype.val : s → X) ⁻¹' closure ((Subtype.val : s → X) '' U) := by
     ext x; exact closure_subtype
   rw [heq]
-  exact hcl.preimage continuous_subtypeVal
+  exact hcl.preimage continuous_subtype_val
 
 private lemma extremallyDisconnected_of_finite_clopen_cover
     {X : Type*} [TopologicalSpace X] {n : ℕ} (s : Fin n → Set X)
@@ -103,7 +103,7 @@ private lemma extremallyDisconnected_of_finite_clopen_cover
     · rintro ⟨i, hx, _⟩; exact hx
   have hclosureopen : ∀ i, IsOpen (closure (U ∩ s i)) := by
     intro i
-    have hUi : IsOpen ((Subtype.val : s i → X) ⁻¹' U) := hU.preimage continuous_subtypeVal
+    have hUi : IsOpen ((Subtype.val : s i → X) ⁻¹' U) := hU.preimage continuous_subtype_val
     have hrel := hed i |>.open_closure ((Subtype.val : s i → X) ⁻¹' U) hUi
     have himage : ((Subtype.val : s i → X) ''
         closure ((Subtype.val : s i → X) ⁻¹' U)) = closure (U ∩ s i) := by
@@ -495,7 +495,7 @@ private lemma extremallyDisconnected_preimage_of_split
     ⟨(e.symm ⟨z.1, σ z.2⟩).val.1, ⟨z.2, (hbase z).symm⟩⟩
   have hF : Continuous F := by
     apply Continuous.subtype_mk
-    exact continuous_fst.comp (continuous_subtypeVal.comp
+    exact continuous_fst.comp (continuous_subtype_val.comp
       (e.symm.continuous.comp (continuous_sigma fun _ ↦ continuous_sigmaMk.comp hσ)))
   have hbij : Function.Bijective F := by
     constructor

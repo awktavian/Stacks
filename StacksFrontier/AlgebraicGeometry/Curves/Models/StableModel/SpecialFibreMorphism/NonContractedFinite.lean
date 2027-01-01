@@ -52,7 +52,7 @@ theorem isFinite_of_forall_genericPointsOne_exists_ne {X' X : Scheme.{u}} (f : X
   have hT1 : T1Space (f.base ⁻¹' {y}) := by
     rw [t1Space_iff_specializes_imp_eq]
     intro a b hab
-    have hab' : a.val ⤳ b.val := hab.map continuous_subtypeVal
+    have hab' : a.val ⤳ b.val := hab.map continuous_subtype_val
     by_contra hne
     have hne' : a.val ≠ b.val := fun h => hne (Subtype.ext h)
     -- a non-closed point is the generic point of a one-dimensional component

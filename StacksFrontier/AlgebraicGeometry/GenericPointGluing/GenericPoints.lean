@@ -170,7 +170,7 @@ theorem exists_open_generic_specializes_scheme (X : Scheme.{u})
   refine ⟨⟨Subtype.val '' (V : Set W), W.isOpenEmbedding.isOpenMap _ V.isOpen⟩,
     ⟨⟨x, hxW⟩, hxV, rfl⟩, ?_⟩
   rintro y ⟨z, hz, rfl⟩ hyg
-  exact (hV z hz (mem_genericPoints_subtype W z hyg)).map continuous_subtypeVal
+  exact (hV z hz (mem_genericPoints_subtype W z hyg)).map continuous_subtype_val
 
 /-- Local constancy of the family: between the neighbourhood supplied by
 `exists_open_generic_specializes_scheme` and the point itself, the set of generic points

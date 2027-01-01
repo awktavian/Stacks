@@ -423,7 +423,7 @@ theorem isOpen_flatLocus_setFibre_of_hasUniquePointInSomeChart (f : X ⟶ Y)
         ((mem_chartFlatLocus_iff_isFlatOverAtOnChartDiagram B S hS Fm d u).1 hflat)
       rwa [hux] at this
   rw [hset]
-  exact continuous_subtypeVal.isOpen_preimage _ himg
+  exact continuous_subtype_val.isOpen_preimage _ himg
 
 /-- **Stacks 0CWK.** Let `f : X ⟶ Y` be a morphism of algebraic spaces over `S` which is
 locally of finite type, let `F` be a quasi-coherent `𝒪_X`-module of finite type and let `y` be

@@ -411,17 +411,17 @@ lemma presheafTensorMap_app_tmul {C : Type*} [Category C]
 /-- Two additive maps out of the tensor product of two free abelian groups agree as soon as
 they agree on the pure tensors of generators. -/
 lemma freeTensor_ext {α β : Type*} {M : Type*} [AddCommGroup M]
-    (f g : TensorProduct ℤ (FreeAddCommGroup α) (FreeAddCommGroup β) →+ M)
-    (h : ∀ (a : α) (b : β), f (FreeAddCommGroup.of a ⊗ₜ[ℤ] FreeAddCommGroup.of b) =
-      g (FreeAddCommGroup.of a ⊗ₜ[ℤ] FreeAddCommGroup.of b))
-    (x : TensorProduct ℤ (FreeAddCommGroup α) (FreeAddCommGroup β)) : f x = g x := by
+    (f g : TensorProduct ℤ (FreeAbelianGroup α) (FreeAbelianGroup β) →+ M)
+    (h : ∀ (a : α) (b : β), f (FreeAbelianGroup.of a ⊗ₜ[ℤ] FreeAbelianGroup.of b) =
+      g (FreeAbelianGroup.of a ⊗ₜ[ℤ] FreeAbelianGroup.of b))
+    (x : TensorProduct ℤ (FreeAbelianGroup α) (FreeAbelianGroup β)) : f x = g x := by
   induction x using TensorProduct.inductionOn with
   | add x y hx hy => rw [map_add, map_add, hx, hy]
   | tmul a b =>
-      induction a using FreeAddCommGroup.induction_on with
+      induction a using FreeAbelianGroup.induction_on with
       | zero => rw [TensorProduct.zero_tmul, map_zero, map_zero]
       | of a =>
-          induction b using FreeAddCommGroup.induction_on with
+          induction b using FreeAbelianGroup.induction_on with
           | zero => rw [TensorProduct.tmul_zero, map_zero, map_zero]
           | of b => exact h a b
           | neg b hb => rw [TensorProduct.tmul_neg, map_neg, map_neg, hb]
@@ -432,45 +432,45 @@ lemma freeTensor_ext {α β : Type*} {M : Type*} [AddCommGroup M]
 /-- The forward comparison from the tensor product of two free abelian groups to the free
 abelian group on the product of the index types. -/
 def freeProdTensorForward (α β : Type*) :
-    TensorProduct ℤ (FreeAddCommGroup α) (FreeAddCommGroup β) →+ FreeAddCommGroup (α × β) :=
-  let f : FreeAddCommGroup α →ₗ[ℤ] (FreeAddCommGroup β →ₗ[ℤ] FreeAddCommGroup (α × β)) :=
-    (FreeAddCommGroup.lift fun a =>
-      (FreeAddCommGroup.lift fun b => FreeAddCommGroup.of (a, b)).toIntLinearMap).toIntLinearMap
+    TensorProduct ℤ (FreeAbelianGroup α) (FreeAbelianGroup β) →+ FreeAbelianGroup (α × β) :=
+  let f : FreeAbelianGroup α →ₗ[ℤ] (FreeAbelianGroup β →ₗ[ℤ] FreeAbelianGroup (α × β)) :=
+    (FreeAbelianGroup.lift fun a =>
+      (FreeAbelianGroup.lift fun b => FreeAbelianGroup.of (a, b)).toIntLinearMap).toIntLinearMap
   (TensorProduct.lift f).toAddMonoidHom
 
 /-- The backward comparison from the free abelian group on a product of index types to the
 tensor product of the two free abelian groups. -/
 def freeProdTensorBackward (α β : Type*) :
-    FreeAddCommGroup (α × β) →+ TensorProduct ℤ (FreeAddCommGroup α) (FreeAddCommGroup β) :=
-  FreeAddCommGroup.lift fun ab => FreeAddCommGroup.of ab.1 ⊗ₜ[ℤ] FreeAddCommGroup.of ab.2
+    FreeAbelianGroup (α × β) →+ TensorProduct ℤ (FreeAbelianGroup α) (FreeAbelianGroup β) :=
+  FreeAbelianGroup.lift fun ab => FreeAbelianGroup.of ab.1 ⊗ₜ[ℤ] FreeAbelianGroup.of ab.2
 
 /-- The forward comparison sends the pure tensor of the generators at `a` and `b` to the
 generator at `(a, b)`. -/
 @[simp]
 lemma freeProdTensorForward_of_tmul_of (α β : Type*) (a : α) (b : β) :
-    freeProdTensorForward α β (FreeAddCommGroup.of a ⊗ₜ[ℤ] FreeAddCommGroup.of b) =
-      FreeAddCommGroup.of (a, b) := by
+    freeProdTensorForward α β (FreeAbelianGroup.of a ⊗ₜ[ℤ] FreeAbelianGroup.of b) =
+      FreeAbelianGroup.of (a, b) := by
   simp [freeProdTensorForward, TensorProduct.lift.tmul]
 
 /-- The backward comparison sends the generator at `(a, b)` to the pure tensor of the
 generators at `a` and `b`. -/
 @[simp]
 lemma freeProdTensorBackward_of (α β : Type*) (a : α) (b : β) :
-    freeProdTensorBackward α β (FreeAddCommGroup.of (a, b)) =
-      FreeAddCommGroup.of a ⊗ₜ[ℤ] FreeAddCommGroup.of b := by
+    freeProdTensorBackward α β (FreeAbelianGroup.of (a, b)) =
+      FreeAbelianGroup.of a ⊗ₜ[ℤ] FreeAbelianGroup.of b := by
   simp [freeProdTensorBackward]
 
 /-- The tensor product of two free abelian groups is the free abelian group on the product of
 the index types. -/
 def freeProdTensorEquiv (α β : Type*) :
-    TensorProduct ℤ (FreeAddCommGroup α) (FreeAddCommGroup β) ≃+ FreeAddCommGroup (α × β) where
+    TensorProduct ℤ (FreeAbelianGroup α) (FreeAbelianGroup β) ≃+ FreeAbelianGroup (α × β) where
   toFun := freeProdTensorForward α β
   invFun := freeProdTensorBackward α β
   left_inv x :=
     freeTensor_ext ((freeProdTensorBackward α β).comp (freeProdTensorForward α β))
       (AddMonoidHom.id _) (fun _ _ => by simp) x
   right_inv x := by
-    induction x using FreeAddCommGroup.induction_on with
+    induction x using FreeAbelianGroup.induction_on with
     | zero => simp
     | of ab =>
         obtain ⟨a, b⟩ := ab
@@ -694,18 +694,18 @@ generator at `𝟙 U` under the unit of sheafification. -/
 lemma freeAbelianRepresentableGenerator_eq (U : SpacesEtale B S hS X) :
     freeAbelianRepresentableGenerator B S hS X U =
       (toSheafify (topology B S hS X) (yoneda.obj U ⋙ AddCommGrpCat.free)).app
-        (Opposite.op U) (FreeAddCommGroup.of (𝟙 U)) := rfl
+        (Opposite.op U) (FreeAbelianGroup.of (𝟙 U)) := rfl
 
 /-- The canonical map to `j_{U!} ℤ` sends the generator at `φ : V ⟶ U` to the section
 attached to `φ`. -/
 lemma freeRepresentableUnit_generator (U V : SpacesEtale B S hS X) (φ : V ⟶ U) :
-    (freeRepresentableUnit B S hS X U).app (Opposite.op V) (FreeAddCommGroup.of φ) =
+    (freeRepresentableUnit B S hS X U).app (Opposite.op V) (FreeAbelianGroup.of φ) =
       extensionByZeroConstantGenerator B S hS X U V φ := by
-  have hn := congrArg (fun k => k (FreeAddCommGroup.of (𝟙 U)))
+  have hn := congrArg (fun k => k (FreeAbelianGroup.of (𝟙 U)))
     ((toSheafify (topology B S hS X) (yoneda.obj U ⋙ AddCommGrpCat.free)).naturality φ.op)
   change ((freeRepresentableToExtensionByZeroConstant B S hS X U).hom.app (Opposite.op V))
       ((toSheafify (topology B S hS X) (yoneda.obj U ⋙ AddCommGrpCat.free)).app
-        (Opposite.op V) (FreeAddCommGroup.of φ)) = _
+        (Opposite.op V) (FreeAbelianGroup.of φ)) = _
   rw [← freeRepresentableToExtensionByZeroConstant_generatorAt B S hS X U V φ,
     freeAbelianRepresentableGenerator_eq]
   congr 1
@@ -760,10 +760,10 @@ def freeRepresentableTensorIso (U₁ U₂ U₁₂ : SpacesEtale B S hS X) (p₁ 
         ((yoneda.obj U₂ ⋙ AddCommGrpCat.free)) ≅
       (yoneda.obj U₁₂ ⋙ AddCommGrpCat.free) := by
   let comp : ∀ V : (SpacesEtale B S hS X)ᵒᵖ,
-      TensorProduct ℤ (FreeAddCommGroup (V.unop ⟶ U₁)) (FreeAddCommGroup (V.unop ⟶ U₂)) ≃+
-        FreeAddCommGroup (V.unop ⟶ U₁₂) := fun V =>
+      TensorProduct ℤ (FreeAbelianGroup (V.unop ⟶ U₁)) (FreeAbelianGroup (V.unop ⟶ U₂)) ≃+
+        FreeAbelianGroup (V.unop ⟶ U₁₂) := fun V =>
     (freeProdTensorEquiv (V.unop ⟶ U₁) (V.unop ⟶ U₂)).trans
-      (FreeAddCommGroup.equivOfEquiv (binaryFanHomEquiv B S hS X U₁ U₂ U₁₂ p₁ p₂ h V.unop))
+      (FreeAbelianGroup.equivOfEquiv (binaryFanHomEquiv B S hS X U₁ U₂ U₁₂ p₁ p₂ h V.unop))
   refine NatIso.ofComponents (fun V => ?_) ?_
   · exact
       { hom := AddCommGrpCat.ofHom (comp V).toAddMonoidHom
@@ -778,14 +778,14 @@ def freeRepresentableTensorIso (U₁ U₂ U₁₂ : SpacesEtale B S hS X) (p₁ 
         AddCommGrpCat.ofHom (comp W).toAddMonoidHom))
       (AddCommGrpCat.Hom.hom (AddCommGrpCat.ofHom (comp V).toAddMonoidHom ≫
         ((yoneda.obj U₁₂ ⋙ AddCommGrpCat.free)).map f)) (fun φ₁ φ₂ => ?_) z
-    change comp W (FreeAddCommGroup.of (f.unop ≫ φ₁) ⊗ₜ[ℤ]
-      FreeAddCommGroup.of (f.unop ≫ φ₂)) =
-      FreeAddCommGroup.map (fun φ : V.unop ⟶ U₁₂ => f.unop ≫ φ)
-        (comp V (FreeAddCommGroup.of φ₁ ⊗ₜ[ℤ] FreeAddCommGroup.of φ₂))
+    change comp W (FreeAbelianGroup.of (f.unop ≫ φ₁) ⊗ₜ[ℤ]
+      FreeAbelianGroup.of (f.unop ≫ φ₂)) =
+      FreeAbelianGroup.map (fun φ : V.unop ⟶ U₁₂ => f.unop ≫ φ)
+        (comp V (FreeAbelianGroup.of φ₁ ⊗ₜ[ℤ] FreeAbelianGroup.of φ₂))
     simp only [comp, AddEquiv.trans_apply, freeProdTensorEquiv,
       AddEquiv.coe_mk, Equiv.coe_fn_mk, freeProdTensorForward_of_tmul_of,
-      FreeAddCommGroup.equivOfEquiv, FreeAddCommGroup.map_of_apply]
-    exact congrArg FreeAddCommGroup.of (binaryFan_lift_comp B S hS X h f.unop φ₁ φ₂)
+      FreeAbelianGroup.equivOfEquiv, FreeAbelianGroup.map_of_apply]
+    exact congrArg FreeAbelianGroup.of (binaryFan_lift_comp B S hS X h f.unop φ₁ φ₂)
 
 /-- The comparison of free abelian presheaves sends a pure tensor of generators to the
 generator indexed by the pairing of the two morphisms. -/
@@ -793,11 +793,11 @@ lemma freeRepresentableTensorIso_hom_app_tmul (U₁ U₂ U₁₂ : SpacesEtale B
     (p₁ : U₁₂ ⟶ U₁) (p₂ : U₁₂ ⟶ U₂) (h : IsLimit (BinaryFan.mk p₁ p₂))
     (V : SpacesEtale B S hS X) (φ₁ : V ⟶ U₁) (φ₂ : V ⟶ U₂) :
     (freeRepresentableTensorIso B S hS X U₁ U₂ U₁₂ p₁ p₂ h).hom.app (Opposite.op V)
-        (FreeAddCommGroup.of φ₁ ⊗ₜ[ℤ] FreeAddCommGroup.of φ₂) =
-      FreeAddCommGroup.of (h.lift (BinaryFan.mk φ₁ φ₂)) := by
-  change FreeAddCommGroup.map (binaryFanHomEquiv B S hS X U₁ U₂ U₁₂ p₁ p₂ h V)
-    (freeProdTensorForward _ _ (FreeAddCommGroup.of φ₁ ⊗ₜ[ℤ] FreeAddCommGroup.of φ₂)) = _
-  rw [freeProdTensorForward_of_tmul_of, FreeAddCommGroup.map_of_apply]
+        (FreeAbelianGroup.of φ₁ ⊗ₜ[ℤ] FreeAbelianGroup.of φ₂) =
+      FreeAbelianGroup.of (h.lift (BinaryFan.mk φ₁ φ₂)) := by
+  change FreeAbelianGroup.map (binaryFanHomEquiv B S hS X U₁ U₂ U₁₂ p₁ p₂ h V)
+    (freeProdTensorForward _ _ (FreeAbelianGroup.of φ₁ ⊗ₜ[ℤ] FreeAbelianGroup.of φ₂)) = _
+  rw [freeProdTensorForward_of_tmul_of, FreeAbelianGroup.map_of_apply]
   rfl
 
 /-! ### The tensor product of extensions by zero of the constant sheaf -/
@@ -922,15 +922,15 @@ theorem extensionByZeroConstantTensorIso_hom_generator (U₁ U₂ U₁₂ : Spac
           (extensionByZeroConstantGenerator B S hS X U₂ V φ₂))) =
       extensionByZeroConstantGenerator B S hS X U₁₂ V (h.lift (BinaryFan.mk φ₁ φ₂)) := by
   have ht := presheafTensorMap_app_tmul (freeRepresentableUnit B S hS X U₁)
-    (freeRepresentableUnit B S hS X U₂) (Opposite.op V) (FreeAddCommGroup.of φ₁)
-    (FreeAddCommGroup.of φ₂)
+    (freeRepresentableUnit B S hS X U₂) (Opposite.op V) (FreeAbelianGroup.of φ₁)
+    (FreeAbelianGroup.of φ₂)
   rw [freeRepresentableUnit_generator, freeRepresentableUnit_generator] at ht
   rw [← ht]
   refine Eq.trans ?_ (freeRepresentableUnit_generator B S hS X U₁₂ V
     (h.lift (BinaryFan.mk φ₁ φ₂)))
   rw [← freeRepresentableTensorIso_hom_app_tmul B S hS X U₁ U₂ U₁₂ p₁ p₂ h V φ₁ φ₂]
   exact congrArg
-    (fun k => k.app (Opposite.op V) (FreeAddCommGroup.of φ₁ ⊗ₜ[ℤ] FreeAddCommGroup.of φ₂))
+    (fun k => k.app (Opposite.op V) (FreeAbelianGroup.of φ₁ ⊗ₜ[ℤ] FreeAbelianGroup.of φ₂))
     (presheafTensorMap_comp_toSheafify_comp_tensorIso B S hS X U₁ U₂ U₁₂ p₁ p₂ h)
 
 end Tensor

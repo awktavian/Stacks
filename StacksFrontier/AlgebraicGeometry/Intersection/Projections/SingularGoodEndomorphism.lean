@@ -116,7 +116,7 @@ public theorem topologicalKrullDim_inter_add_one_le_of_not_subset {T : Type*}
     simp
   have hAclosed : IsClosed A := by
     rw [hApre]
-    exact hC.preimage continuous_subtypeVal
+    exact hC.preimage continuous_subtype_val
   have hAcompl : (Aᶜ : Set ↥Y).Nonempty := by
     obtain ⟨y, hyY, hyC⟩ := Set.not_subset.mp hYC
     exact ⟨⟨y, hyY⟩, by simp [hApre, hyC]⟩

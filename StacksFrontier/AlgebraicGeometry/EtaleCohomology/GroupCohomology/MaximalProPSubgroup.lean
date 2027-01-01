@@ -76,7 +76,7 @@ theorem subsingleton_ext_iff_of_isMaximalProPSubgroup (hH : IsMaximalProPSubgrou
     exact (shapiroAddEquiv.{v, w} H _ n).injective.subsingleton
   · have : CompactSpace H := compactSpace_of_isClosed hH.prop.1
     have hRes : Subsingleton (Abelian.Ext (trivialGModule.{v, max v w} H (ULift.{max v w} ℤ))
-        ((restriction H.subtype continuous_subtypeVal).obj M) n) :=
+        ((restriction H.subtype continuous_subtype_val).obj M) n) :=
       subsingleton_ext_of_isProPGroup.{v, w} hH.prop.2 n _ hM
     exact subsingleton_ext_of_subsingleton_ext_restriction.{v, w}
       (fun U hU hHU ↦ ((hℓ.out.coprime_iff_not_dvd).mpr (hH.not_dvd_index hU hHU)).symm) hM n

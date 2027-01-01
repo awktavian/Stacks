@@ -235,7 +235,7 @@ theorem addHom_units_ext {R : Type*} [Monoid R]
   refine AddMonoidHom.ext fun α ↦ ?_
   induction α using QuotientAddGroup.induction_on with
   | H x =>
-    induction x using FreeAddCommGroup.induction_on with
+    induction x using FreeAbelianGroup.induction_on with
     | zero => exact (map_zero φ).trans (map_zero ψ).symm
     | of M =>
       change φ (VectorBundleKZero.classOf X M) = ψ (VectorBundleKZero.classOf X M)

@@ -370,7 +370,7 @@ subschemes with fibres of dimension at most `r`, and on a quasi-compact scheme e
 finite sum of fundamental cycles of integral closed subschemes, so this is
 `Stacks.Chow.cap_gysin_familyAssociatedToClosedSubscheme`. -/
 theorem capCommutesWithGysin_cycleClassMap [CompactSpace Y] [LocallyOfFinitePresentation p]
-    (c : FreeAddCommGroup (HilbertCycleDatum p r)) :
+    (c : FreeAbelianGroup (HilbertCycleDatum p r)) :
     CapCommutesWithGysin C sY p r e L s htriv L' s' htriv' (cycleClassMap p r c) := by
   let R := (gysinCycleMapPushforward C (p ≫ sY) ((r : ℤ) + e) L' s' htriv').comp
     (cycleGroupCongr C (p ≫ sY) (show (r : ℤ) + (e + 1) = (r : ℤ) + e + 1 by ring)).toAddMonoidHom
@@ -391,11 +391,11 @@ theorem capCommutesWithGysin_cycleClassMap [CompactSpace Y] [LocallyOfFinitePres
       ((capL (e + 1) (cycleAssociatedToClosedSubscheme C sY W.subschemeι (e + 1))).comp
         (cycleClassMap p r))
     have hF : F₁ = F₂ := by
-      refine FreeAddCommGroup.lift_ext F₁ F₂ fun Z ↦ ?_
-      change cap C sY p (cycleClassMap p r (FreeAddCommGroup.of Z)) _ =
+      refine FreeAbelianGroup.lift_ext F₁ F₂ fun Z ↦ ?_
+      change cap C sY p (cycleClassMap p r (FreeAbelianGroup.of Z)) _ =
         gysinCycleMapPushforward C (p ≫ sY) ((r : ℤ) + e) L' s' htriv'
           (cycleGroupCongr C (p ≫ sY) (by ring)
-            (cap C sY p (cycleClassMap p r (FreeAddCommGroup.of Z)) _))
+            (cap C sY p (cycleClassMap p r (FreeAbelianGroup.of Z)) _))
       rw [cycleClassMap_of, Z.cycleFamily_eq_familyAssociatedToClosedSubscheme p]
       have : Flat (Z.ideal.subschemeι ≫ p) := Z.flat
       exact cap_gysin_familyAssociatedToClosedSubscheme C sY p r e L s htriv L' s' htriv' hzero

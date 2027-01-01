@@ -93,19 +93,19 @@ noncomputable abbrev Scheme.Modules.tensorObjRingedSpace (M N : X.Modules) : X.M
 /-- The generators of the relations defining `K₀(Vect(X))`: every sheaf of modules that is not
 finite locally free, and `[ℱ] - [ℰ] - [𝒢]` for every short exact sequence
 `0 → ℰ → ℱ → 𝒢 → 0` of finite locally free modules. -/
-def vectorBundleRelations : Set (FreeAddCommGroup X.Modules) :=
+def vectorBundleRelations : Set (FreeAbelianGroup X.Modules) :=
   {p |
     (∃ M : X.Modules,
-      ¬ IsFiniteLocallyFree.{u, u, u} (R := X.ringCatSheaf) M ∧ p = FreeAddCommGroup.of M) ∨
+      ¬ IsFiniteLocallyFree.{u, u, u} (R := X.ringCatSheaf) M ∧ p = FreeAbelianGroup.of M) ∨
     (∃ (E F G : X.Modules) (f : E ⟶ F) (g : F ⟶ G) (w : f ≫ g = 0),
       IsFiniteLocallyFree.{u, u, u} (R := X.ringCatSheaf) E ∧
         IsFiniteLocallyFree.{u, u, u} (R := X.ringCatSheaf) F ∧
         IsFiniteLocallyFree.{u, u, u} (R := X.ringCatSheaf) G ∧
         Mono f ∧ Epi g ∧ (ShortComplex.mk f g w).Exact ∧
-          p = FreeAddCommGroup.of F - FreeAddCommGroup.of E - FreeAddCommGroup.of G)}
+          p = FreeAbelianGroup.of F - FreeAbelianGroup.of E - FreeAbelianGroup.of G)}
 
 /-- The subgroup of relations defining `K₀(Vect(X))`. -/
-def vectorBundleRelationsSubgroup : AddSubgroup (FreeAddCommGroup X.Modules) :=
+def vectorBundleRelationsSubgroup : AddSubgroup (FreeAbelianGroup X.Modules) :=
   AddSubgroup.closure (vectorBundleRelations X)
 
 /-- **Stacks Project, Tag 0FDK.** The Grothendieck group `K₀(Vect(X))` of finite locally free
@@ -120,19 +120,19 @@ finite locally free modules. It is a commutative ring under tensor product. -/
   sga "6 VIII 2.5",
   sga "6 X 1.2"]
 abbrev VectorBundleKZero : Type (u + 1) :=
-  FreeAddCommGroup X.Modules ⧸ vectorBundleRelationsSubgroup X
+  FreeAbelianGroup X.Modules ⧸ vectorBundleRelationsSubgroup X
 
 namespace VectorBundleKZero
 
 /-- The class `[ℰ]` of a sheaf of modules in `K₀(Vect(X))`. It is zero unless `ℰ` is finite
 locally free. -/
 def classOf (M : X.Modules) : VectorBundleKZero X :=
-  QuotientAddGroup.mk' (vectorBundleRelationsSubgroup X) (FreeAddCommGroup.of M)
+  QuotientAddGroup.mk' (vectorBundleRelationsSubgroup X) (FreeAbelianGroup.of M)
 
 variable {X}
 
 /-- A defining relation of `K₀(Vect(X))` maps to zero in the quotient. -/
-private theorem mk_eq_zero_of_mem_vectorBundleRelations {p : FreeAddCommGroup X.Modules}
+private theorem mk_eq_zero_of_mem_vectorBundleRelations {p : FreeAbelianGroup X.Modules}
     (hp : p ∈ vectorBundleRelations X) :
     QuotientAddGroup.mk' (vectorBundleRelationsSubgroup X) p = 0 :=
   (QuotientAddGroup.eq_zero_iff _).2 (AddSubgroup.subset_closure hp)
@@ -197,7 +197,7 @@ locally free modules. -/
 @[ext] theorem addHom_ext {A : Type*} [AddCommGroup A] {φ ψ : VectorBundleKZero X →+ A}
     (h : ∀ M : X.Modules, IsFiniteLocallyFree.{u, u, u} (R := X.ringCatSheaf) M →
       φ (classOf X M) = ψ (classOf X M)) : φ = ψ := by
-  refine QuotientAddGroup.addMonoidHom_ext _ (FreeAddCommGroup.lift_ext _ _ fun M => ?_)
+  refine QuotientAddGroup.addMonoidHom_ext _ (FreeAbelianGroup.lift_ext _ _ fun M => ?_)
   by_cases hM : IsFiniteLocallyFree.{u, u, u} (R := X.ringCatSheaf) M
   · exact h M hM
   · change φ (classOf X M) = ψ (classOf X M)
@@ -218,12 +218,12 @@ def liftAddHom {A : Type*} [AddCommGroup A] (c : X.Modules → A)
           IsFiniteLocallyFree.{u, u, u} (R := X.ringCatSheaf) G →
             Mono f → Epi g → (ShortComplex.mk f g w).Exact → c F = c E + c G) :
     VectorBundleKZero X →+ A := by
-  refine QuotientAddGroup.lift _ (FreeAddCommGroup.lift c) ((AddSubgroup.closure_le _).2 ?_)
+  refine QuotientAddGroup.lift _ (FreeAbelianGroup.lift c) ((AddSubgroup.closure_le _).2 ?_)
   rintro p (⟨M, hM, rfl⟩ | ⟨E, F, G, f, g, w, hE, hF, hG, hmono, hepi, hexact, rfl⟩)
-  · exact AddMonoidHom.mem_ker.2 ((FreeAddCommGroup.lift_apply_of c M).trans (hzero M hM))
+  · exact AddMonoidHom.mem_ker.2 ((FreeAbelianGroup.lift_apply_of c M).trans (hzero M hM))
   · refine AddMonoidHom.mem_ker.2 ?_
-    rw [map_sub, map_sub, FreeAddCommGroup.lift_apply_of, FreeAddCommGroup.lift_apply_of,
-      FreeAddCommGroup.lift_apply_of, hadd f g w hE hF hG hmono hepi hexact]
+    rw [map_sub, map_sub, FreeAbelianGroup.lift_apply_of, FreeAbelianGroup.lift_apply_of,
+      FreeAbelianGroup.lift_apply_of, hadd f g w hE hF hG hmono hepi hexact]
     abel
 
 /-- The value of `AlgebraicGeometry.VectorBundleKZero.liftAddHom` on the class of a sheaf of
@@ -237,7 +237,7 @@ modules is the value of the given function. -/
           IsFiniteLocallyFree.{u, u, u} (R := X.ringCatSheaf) G →
             Mono f → Epi g → (ShortComplex.mk f g w).Exact → c F = c E + c G)
     (M : X.Modules) : liftAddHom c hzero hadd (classOf X M) = c M :=
-  FreeAddCommGroup.lift_apply_of c M
+  FreeAbelianGroup.lift_apply_of c M
 
 end VectorBundleKZero
 
@@ -411,42 +411,42 @@ theorem classOfTensor_shortExact_right {E F G : X.Modules} (f : E ⟶ F) (g : F 
 noncomputable def mulLeft (X : Scheme.{u}) (M : X.Modules) :
     VectorBundleKZero X →+ VectorBundleKZero X :=
   QuotientAddGroup.lift (vectorBundleRelationsSubgroup X)
-    (FreeAddCommGroup.lift fun N => classOfTensor X M N) <| by
+    (FreeAbelianGroup.lift fun N => classOfTensor X M N) <| by
       refine (AddSubgroup.closure_le _).2 ?_
       rintro p (⟨N, hN, rfl⟩ | ⟨E, F, G, f, g, w, hE, hF, hG, hf, hg, hex, rfl⟩)
-      · change (FreeAddCommGroup.lift fun N => classOfTensor X M N) (FreeAddCommGroup.of N) = 0
-        rw [FreeAddCommGroup.lift_apply_of]
+      · change (FreeAbelianGroup.lift fun N => classOfTensor X M N) (FreeAbelianGroup.of N) = 0
+        rw [FreeAbelianGroup.lift_apply_of]
         exact classOfTensor_eq_zero_right M N hN
       · have := hf
         have := hg
-        change (FreeAddCommGroup.lift fun N => classOfTensor X M N)
-          (FreeAddCommGroup.of F - FreeAddCommGroup.of E - FreeAddCommGroup.of G) = 0
-        simp only [map_sub, FreeAddCommGroup.lift_apply_of]
+        change (FreeAbelianGroup.lift fun N => classOfTensor X M N)
+          (FreeAbelianGroup.of F - FreeAbelianGroup.of E - FreeAbelianGroup.of G) = 0
+        simp only [map_sub, FreeAbelianGroup.lift_apply_of]
         rw [classOfTensor_shortExact_right f g w hE hF hG hex M]
         abel
 
 /-- Multiplying the class of `N` by `M` gives the class of `M ⊗ N`. -/
 @[simp] theorem mulLeft_classOf (M N : X.Modules) :
     mulLeft X M (classOf X N) = classOfTensor X M N :=
-  FreeAddCommGroup.lift_apply_of _ N
+  FreeAbelianGroup.lift_apply_of _ N
 
 /-- The multiplication of `K₀(Vect(X))`, induced by the tensor product. -/
 noncomputable def mul (X : Scheme.{u}) :
     VectorBundleKZero X →+ VectorBundleKZero X →+ VectorBundleKZero X :=
   QuotientAddGroup.lift (vectorBundleRelationsSubgroup X)
-    (FreeAddCommGroup.lift fun M => mulLeft X M) <| by
+    (FreeAbelianGroup.lift fun M => mulLeft X M) <| by
       refine (AddSubgroup.closure_le _).2 ?_
       rintro p (⟨M, hM, rfl⟩ | ⟨E, F, G, f, g, w, hE, hF, hG, hf, hg, hex, rfl⟩)
-      · change (FreeAddCommGroup.lift fun M => mulLeft X M) (FreeAddCommGroup.of M) = 0
-        rw [FreeAddCommGroup.lift_apply_of]
+      · change (FreeAbelianGroup.lift fun M => mulLeft X M) (FreeAbelianGroup.of M) = 0
+        rw [FreeAbelianGroup.lift_apply_of]
         refine addHom_ext fun N _ => ?_
         rw [mulLeft_classOf, AddMonoidHom.zero_apply,
           classOfTensor_eq_zero_left M N hM]
       · have := hf
         have := hg
-        change (FreeAddCommGroup.lift fun M => mulLeft X M)
-          (FreeAddCommGroup.of F - FreeAddCommGroup.of E - FreeAddCommGroup.of G) = 0
-        simp only [map_sub, FreeAddCommGroup.lift_apply_of]
+        change (FreeAbelianGroup.lift fun M => mulLeft X M)
+          (FreeAbelianGroup.of F - FreeAbelianGroup.of E - FreeAbelianGroup.of G) = 0
+        simp only [map_sub, FreeAbelianGroup.lift_apply_of]
         refine addHom_ext fun N _ => ?_
         simp only [AddMonoidHom.sub_apply, AddMonoidHom.zero_apply, mulLeft_classOf]
         rw [classOfTensor_shortExact_left f g w hE hF hG hex N]
@@ -455,12 +455,12 @@ noncomputable def mul (X : Scheme.{u}) :
 /-- The product of two classes of sheaves of modules. -/
 @[simp] theorem mul_classOf (M N : X.Modules) :
     mul X (classOf X M) (classOf X N) = classOfTensor X M N := by
-  rw [show mul X (classOf X M) = mulLeft X M from FreeAddCommGroup.lift_apply_of _ M,
+  rw [show mul X (classOf X M) = mulLeft X M from FreeAbelianGroup.lift_apply_of _ M,
     mulLeft_classOf]
 
 /-- Multiplication by the class of a module is `mulLeft`. -/
 theorem mul_classOf_eq_mulLeft (M : X.Modules) : mul X (classOf X M) = mulLeft X M :=
-  FreeAddCommGroup.lift_apply_of _ M
+  FreeAbelianGroup.lift_apply_of _ M
 
 /-- Multiplication by the class of a module that is not finite locally free is zero. -/
 theorem mulLeft_eq_zero (M : X.Modules)

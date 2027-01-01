@@ -428,7 +428,7 @@ private instance overEquivalence_inverse_isCocontinuous :
     rw [Sieve.overEquiv_iff] at hSf0
     have hPle : (P : Set X) ⊆ ((Opens.overEquivalence U).inverse.obj W).left := leOfHom f
     set V : Opens ↥U :=
-      ⟨Subtype.val ⁻¹' (P : Set X), P.isOpen.preimage continuous_subtypeVal⟩ with hVdef
+      ⟨Subtype.val ⁻¹' (P : Set X), P.isOpen.preimage continuous_subtype_val⟩ with hVdef
     have hVle : V ≤ W := by
       intro z hz
       obtain ⟨z', hz'W, hz'eq⟩ := hPle (hz : (z : X) ∈ (P : Set X))

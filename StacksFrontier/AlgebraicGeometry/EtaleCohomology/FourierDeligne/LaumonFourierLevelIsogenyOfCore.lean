@@ -392,7 +392,7 @@ theorem laumonFourierLevelIsogenyInput_of_core (hcore : LaumonFourierLevelIsogen
       rw [hτ g, restrictScalarsRep_val]
     rw [this]
     exact (continuous_const.matrix_mul ((Units.continuous_val.comp
-      (continuous_integralModel ρ hρ)).matrix_map continuous_subtypeVal)).matrix_mul
+      (continuous_integralModel ρ hρ)).matrix_map continuous_subtype_val)).matrix_mul
         continuous_const
   let σ' := characterTwist σ₁ (Stacks.ArtinSchreier.artinSchreierCharacter k' (Polynomial k')
     (Polynomial.C a * Polynomial.X ^ n) ψ' (z.map (laumonFamilyPr₁ k')) p₁)

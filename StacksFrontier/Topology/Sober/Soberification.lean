@@ -455,7 +455,7 @@ lemma continuous_of_comp_c (hf : Continuous f)
     ext ⟨z, x, rfl⟩
     simp [hf' x, c_mem_openOf_iff (hV.preimage hf)]
   rw [h]
-  exact (isOpen_openOf (hV.preimage hf)).preimage continuous_subtypeVal
+  exact (isOpen_openOf (hV.preimage hf)).preimage continuous_subtype_val
 
 /-- Universal property of `c : X → c(X)` among Kolmogorov spaces: a continuous map from `X` to a
 `T0` space factors uniquely through the image of `c`. -/

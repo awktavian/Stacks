@@ -90,7 +90,7 @@ variable {k : Type u} [CommRing k] {X Y : Scheme.{u}} {f : X ⟶ Spec (.of k)}
 Künneth formula for Ext: the tensor product at `X ×_k Y` of the pullbacks of `single(a)` and of
 `c` along the two projections. -/
 theorem transformedImagePairingStd_of_eq_tensorMap {i j : ℕ} (p : R.ImagePairStd F i j) :
-    R.transformedImagePairingStd g F i j (FreeAddCommGroup.of p) =
+    R.transformedImagePairingStd g F i j (FreeAbelianGroup.of p) =
       Stacks.Cohomology.DerivedKunnethExt.tensorMap (pullback f g).toRingedSpace
         ((Stacks.Cohomology.DerivedKunnethExt.derivedPullbackFunctor
           (pullback.fst f g).toLRSHom.toShHom).map

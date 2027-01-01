@@ -351,7 +351,7 @@ private lemma evaluationRepresentation_torsionFree {X : TopCat.{u}} (U : Opens X
         (yoneda.obj U ⋙ AddCommGrpCat.free)).obj.obj V) := by
   apply ModuleSheafCohomology.isTorsionFree_sheafify
   intro V
-  change Module.IsTorsionFree ℤ (FreeAddCommGroup (V.unop ⟶ U))
+  change Module.IsTorsionFree ℤ (FreeAbelianGroup (V.unop ⟶ U))
   exact Module.Flat.isTorsionFree
 
 private lemma sections_quasiIso_of_moduleKInjective {X : TopCat.{u}}

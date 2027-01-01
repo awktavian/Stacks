@@ -286,7 +286,7 @@ theorem isConstructibleEtaleComplex_derivedLowerShriekUnbounded_restrictOpen_ofI
       have :=
         isIrreducible_iff_irreducibleSpace.1 (isIrreducible_preimage_singleton_of_smooth qbar s)
       obtain ⟨y, hy⟩ := hjU s
-      exact IsOpen.dense (jU.opensRange.isOpen.preimage continuous_subtypeVal)
+      exact IsOpen.dense (jU.opensRange.isOpen.preimage continuous_subtype_val)
         ⟨⟨jU y, hy⟩, ⟨y, rfl⟩⟩
     have : LocallyQuasiFinite (iZ ≫ qbar) :=
       locallyQuasiFinite_comp_of_dense_fiber qbar hqd jU.opensRange hdense iZ (by

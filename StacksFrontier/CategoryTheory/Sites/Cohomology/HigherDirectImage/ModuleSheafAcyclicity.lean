@@ -182,7 +182,7 @@ theorem isZero_rightDerived_sheafSections_of_injective
   have hX : ∀ V, Module.IsTorsionFree ℤ
       (((Stacks.Cohomology.FreeYonedaUnivLE.freeYoneda.{max t r} K).obj U).obj.obj V) :=
     ModuleSheafCohomology.isTorsionFree_sheafify K _ fun V ↦ by
-      change Module.IsTorsionFree ℤ (FreeAddCommGroup (ULift.{max t r} (V.unop ⟶ U)))
+      change Module.IsTorsionFree ℤ (FreeAbelianGroup (ULift.{max t r} (V.unop ⟶ U)))
       exact Module.Flat.isTorsionFree
   have : Subsingleton (Ext.{max v' t r}
       ((Stacks.Cohomology.FreeYonedaUnivLE.freeYoneda.{max t r} K).obj U)

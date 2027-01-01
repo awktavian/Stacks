@@ -382,8 +382,8 @@ add_to_sga "7 VII 1.3.8" "canonical topology case" CategoryTheory.Sheaf.isSheaf_
 add_to_sga "7 VII 1.3.8" "flatness clause" CommRingCat.instIsStableUnderCobaseChangeFlat
 add_to_sga "7 VII 1.3.8" "flatness clause" Module.Flat.isBaseChange
 add_to_sga "7 VII 1.3.8" "flatness clause" RingHom.Flat.isStableUnderBaseChange
-add_to_sga "7 VII 1.4" "special case" FreeAddCommGroup
-add_to_sga "7 VII 1.4" "special case" FreeAddCommGroup.of
+add_to_sga "7 VII 1.4" "special case" FreeAbelianGroup
+add_to_sga "7 VII 1.4" "special case" FreeAbelianGroup.of
 add_to_sga "7 VII 1.4" "special case" SheafOfModules.free
 add_to_sga "7 VII 1.4" "special case" SheafOfModules.freeFunctor
 add_to_sga "7 VII 2.9" "more general" CategoryTheory.Limits.Pi.ι

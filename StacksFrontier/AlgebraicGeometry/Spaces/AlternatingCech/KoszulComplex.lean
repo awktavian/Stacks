@@ -71,11 +71,11 @@ abbrev freeAbelianRepresentablePresheaf (U : SpacesEtale B S hS X) :
 
 /-- Reindexing a formal integral combination along a map of index types does not change the
 sum of its coefficients. -/
-theorem lift_one_comp_freeAbelianGroupMap {α β : Type*} (g : α → β) (x : FreeAddCommGroup α) :
-    FreeAddCommGroup.lift (fun _ : β => (ULift.up 1 : ULift.{u + 1} ℤ))
-        (FreeAddCommGroup.map g x) =
-      FreeAddCommGroup.lift (fun _ : α => (ULift.up 1 : ULift.{u + 1} ℤ)) x := by
-  induction x using FreeAddCommGroup.induction_on with
+theorem lift_one_comp_freeAbelianGroupMap {α β : Type*} (g : α → β) (x : FreeAbelianGroup α) :
+    FreeAbelianGroup.lift (fun _ : β => (ULift.up 1 : ULift.{u + 1} ℤ))
+        (FreeAbelianGroup.map g x) =
+      FreeAbelianGroup.lift (fun _ : α => (ULift.up 1 : ULift.{u + 1} ℤ)) x := by
+  induction x using FreeAbelianGroup.induction_on with
   | zero => simp
   | of a => simp
   | neg y hy => simp
@@ -86,7 +86,7 @@ integral combination of morphisms into `U`. -/
 def freeAbelianRepresentableTrace (U : SpacesEtale B S hS X) :
     freeAbelianRepresentablePresheaf B S hS X U ⟶
       AddCommGrpCat.constantInt.{u + 1} (SpacesEtale B S hS X) where
-  app V := AddCommGrpCat.ofHom (FreeAddCommGroup.lift fun _ => (ULift.up 1 : ULift.{u + 1} ℤ))
+  app V := AddCommGrpCat.ofHom (FreeAbelianGroup.lift fun _ => (ULift.up 1 : ULift.{u + 1} ℤ))
   naturality {V W} f := by
     ext x
     exact lift_one_comp_freeAbelianGroupMap (fun g => f.unop ≫ g) x
@@ -97,11 +97,11 @@ def freeAbelianRepresentableTrace (U : SpacesEtale B S hS X) :
 theorem presheafDual_freeAbelianRepresentableTrace_of (U : SpacesEtale B S hS X)
     (V : (SpacesEtale B S hS X)ᵒᵖ) (φ : (yoneda.obj U).obj V) :
     AddCommGrpCat.presheafDual (freeAbelianRepresentableTrace B S hS X U) V
-        (FreeAddCommGroup.of φ) = 1 := by
+        (FreeAbelianGroup.of φ) = 1 := by
   change (ULift.moduleEquiv (R := ℤ) (M := ℤ))
-      (FreeAddCommGroup.lift (fun _ => (ULift.up 1 : ULift.{u + 1} ℤ))
-        (FreeAddCommGroup.of φ)) = 1
-  rw [FreeAddCommGroup.lift_apply_of]
+      (FreeAbelianGroup.lift (fun _ => (ULift.up 1 : ULift.{u + 1} ℤ))
+        (FreeAbelianGroup.of φ)) = 1
+  rw [FreeAbelianGroup.lift_apply_of]
   rfl
 
 /-- The Koszul differential of the free abelian presheaf on `U` sends a wedge of generators
@@ -110,9 +110,9 @@ differential of the Koszul complex of Stacks 0723. -/
 theorem presheafKoszulDiff_freeAbelianRepresentableTrace_ιMulti (U : SpacesEtale B S hS X)
     (p : ℕ) (V : (SpacesEtale B S hS X)ᵒᵖ) (φ : Fin (p + 1) → (yoneda.obj U).obj V) :
     ((AddCommGrpCat.presheafKoszulDiff (freeAbelianRepresentableTrace B S hS X U) p).app V).hom
-        (exteriorPower.ιMulti ℤ (p + 1) fun i => FreeAddCommGroup.of (φ i)) =
+        (exteriorPower.ιMulti ℤ (p + 1) fun i => FreeAbelianGroup.of (φ i)) =
       ∑ i : Fin (p + 1), (-1 : ℤ) ^ (i : ℕ) • exteriorPower.ιMulti ℤ p
-        fun j => FreeAddCommGroup.of (φ (i.succAbove j)) := by
+        fun j => FreeAbelianGroup.of (φ (i.succAbove j)) := by
   refine (exteriorPower.contract_ιMulti _ p _).trans (Finset.sum_congr rfl fun i _ => ?_)
   rw [presheafDual_freeAbelianRepresentableTrace_of, mul_one]
   rfl

@@ -112,18 +112,18 @@ variable [TopologicalSpace X] [TopologicalSpace Z]
 This is the map whose closedness is universal closedness of `f`, Stacks 005O (4). -/
 lemma continuous_pullbackFst :
     Continuous (Function.Pullback.fst : Function.Pullback g f → Z) :=
-  continuous_fst.comp continuous_subtypeVal
+  continuous_fst.comp continuous_subtype_val
 
 /-- The second projection `X ×_Y Z → X` of a fibre product of topological spaces is
 continuous (Stacks 005O (4)). -/
 lemma continuous_pullbackSnd :
     Continuous (Function.Pullback.snd : Function.Pullback g f → X) :=
-  continuous_snd.comp continuous_subtypeVal
+  continuous_snd.comp continuous_subtype_val
 
 /-- The fibre inclusion is continuous (Stacks 0D90). -/
 lemma continuous_fibreInclusion (f : X → Y) (g : Z → Y) (z : Z) :
     Continuous (fibreInclusion f g z) :=
-  Continuous.subtype_mk (continuous_const.prodMk continuous_subtypeVal) _
+  Continuous.subtype_mk (continuous_const.prodMk continuous_subtype_val) _
 
 /-- **The fibres of a base change.** For `z : Z` the second projection of the fibre product
 restricts to a homeomorphism from the fibre of `f' : X ×_Y Z → Z` over `z` onto the fibre of
@@ -137,7 +137,7 @@ def fibreHomeomorph (f : X → Y) (g : Z → Y) (z : Z) :
     exact p.property.symm
   right_inv _ := rfl
   continuous_toFun :=
-    Continuous.subtype_mk (continuous_pullbackSnd.comp continuous_subtypeVal) _
+    Continuous.subtype_mk (continuous_pullbackSnd.comp continuous_subtype_val) _
   continuous_invFun :=
     Continuous.subtype_mk (continuous_fibreInclusion f g z) _
 

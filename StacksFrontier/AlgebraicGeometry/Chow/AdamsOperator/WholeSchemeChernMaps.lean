@@ -82,11 +82,11 @@ which is additive along distinguished triangles, `f(Y) = f(X) + f(Z)` for every 
 triangle `X ⟶ Y ⟶ Z ⟶ X⟦1⟧`, induces a homomorphism `K₀(𝒞) ⟶ A` sending `[X]` to `f(X)`. -/
 def liftOfDistinguished (f : 𝒞 → A)
     (hf : ∀ T ∈ distTriang 𝒞, f T.obj₂ = f T.obj₁ + f T.obj₃) : K0 𝒞 →+ A :=
-  QuotientAddGroup.lift _ (FreeAddCommGroup.lift f) fun x hx ↦ by
-    refine (AddSubgroup.closure_le (K := (FreeAddCommGroup.lift f).ker)).2 ?_ hx
+  QuotientAddGroup.lift _ (FreeAbelianGroup.lift f) fun x hx ↦ by
+    refine (AddSubgroup.closure_le (K := (FreeAbelianGroup.lift f).ker)).2 ?_ hx
     rintro _ ⟨T, hT, rfl⟩
-    rw [SetLike.mem_coe, AddMonoidHom.mem_ker, map_sub, map_sub, FreeAddCommGroup.lift_apply_of,
-      FreeAddCommGroup.lift_apply_of, FreeAddCommGroup.lift_apply_of, hf T hT]
+    rw [SetLike.mem_coe, AddMonoidHom.mem_ker, map_sub, map_sub, FreeAbelianGroup.lift_apply_of,
+      FreeAbelianGroup.lift_apply_of, FreeAbelianGroup.lift_apply_of, hf T hT]
     abel
 
 /-- `K0.liftOfDistinguished f` sends `[X]` to `f(X)`. -/
@@ -94,7 +94,7 @@ def liftOfDistinguished (f : 𝒞 → A)
 theorem liftOfDistinguished_cls (f : 𝒞 → A)
     (hf : ∀ T ∈ distTriang 𝒞, f T.obj₂ = f T.obj₁ + f T.obj₃) (X : 𝒞) :
     liftOfDistinguished f hf (cls X) = f X :=
-  FreeAddCommGroup.lift_apply_of _ _
+  FreeAbelianGroup.lift_apply_of _ _
 
 end CategoryTheory.Pretriangulated.K0
 

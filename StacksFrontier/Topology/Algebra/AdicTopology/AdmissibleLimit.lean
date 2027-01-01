@@ -365,7 +365,7 @@ public theorem continuous_ringEquivIdealLimit_symm [IsTopologicalRing A] [T2Spac
   have : DiscreteTopology (A ⧸ I) := discreteTopology_quotient_of_isOpen (h.isOpen I hI)
   have hnbhd : {y : idealLimit A P | y.val ⟨I, hI⟩ = 0} ∈ 𝓝 (0 : idealLimit A P) :=
     ((isOpen_discrete {0}).preimage
-      ((continuous_apply _).comp continuous_subtypeVal)).mem_nhds rfl
+      ((continuous_apply _).comp continuous_subtype_val)).mem_nhds rfl
   refine Filter.mem_of_superset hnbhd fun y hy ↦ Ideal.Quotient.eq_zero_iff_mem.mp ?_
   exact (congrArg (fun z : idealLimit A P ↦ z.val ⟨I, hI⟩) (e.apply_symm_apply y)).trans hy
 

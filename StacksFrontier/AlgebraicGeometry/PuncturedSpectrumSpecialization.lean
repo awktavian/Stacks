@@ -51,7 +51,7 @@ theorem exists_isImmediateSpecialization_mem_of_isLocallyClosed
   have htm : t ≠ m := fun e => hne (ht.symm.trans ((congrArg f e).trans hm))
   let V : Set S := Subtype.val ⁻¹' (f ⁻¹' E)
   have hVlc : IsLocallyClosed V :=
-    (hE.preimage f.continuous).preimage continuous_subtypeVal
+    (hE.preimage f.continuous).preimage continuous_subtype_val
   have hVne : V.Nonempty := by
     refine ⟨⟨t, htm⟩, ?_⟩
     change f t ∈ E

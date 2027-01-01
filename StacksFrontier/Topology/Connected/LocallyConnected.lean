@@ -70,4 +70,4 @@ theorem hasBasis_isConnected_nhds_open_and_isOpen_connectedComponent
   · have := hU.locallyConnectedSpace
     exact locallyConnectedSpace_iff_hasBasis_isConnected.1 this
   · have := hU.locallyConnectedSpace
-    exact hU.isOpenMap_subtypeVal _ isOpen_connectedComponent
+    exact hU.isOpenMap_subtype_val _ isOpen_connectedComponent

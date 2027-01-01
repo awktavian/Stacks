@@ -119,7 +119,7 @@ theorem isFinite_subschemeι_comp_of_coe_support_eq_pair [IsProper f] (I : X.Ide
       have hpre : ({z} : Set ({x, x'} : Set X)) = Subtype.val ⁻¹' ({(z : X)} : Set X) := by
         ext w; simp [Subtype.ext_iff]
       rw [hpre]
-      exact hz.preimage continuous_subtypeVal
+      exact hz.preimage continuous_subtype_val
     have : Nonempty ({x, x'} : Set X) := ⟨⟨x, Set.mem_insert _ _⟩⟩
     exact topologicalKrullDim_eq_zero_of_discreteTopology_nonempty
   refine AlgebraicGeometry.isFinite_of_isProper_of_topologicalKrullDim_le_zero _ ?_

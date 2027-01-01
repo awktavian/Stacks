@@ -137,7 +137,7 @@ private theorem continuous_val_apply (I : Ideal A) (n : ℕ) :
     Continuous fun x : AdicCompletion I A ↦ x.val n := by
   let : ∀ k : ℕ, TopologicalSpace (A ⧸ (I ^ k • (⊤ : Submodule A A))) := fun _ ↦ ⊥
   let : TopologicalSpace (AdicCompletion I A) := adicCompletionLimitTopology A I
-  exact (continuous_apply n).comp continuous_subtypeVal
+  exact (continuous_apply n).comp continuous_subtype_val
 
 private theorem hasBasis_coordinates (I : Ideal A) :
     letI : TopologicalSpace (AdicCompletion I A) := adicCompletionLimitTopology A I
@@ -404,7 +404,7 @@ private theorem t2Space_adicCompletion (A : Type u) [CommRing A] (I : Ideal A) :
   let _ : ∀ k : ℕ, TopologicalSpace (A ⧸ (I ^ k • (⊤ : Submodule A A))) := fun _ ↦ ⊥
   let _ : ∀ k : ℕ, DiscreteTopology (A ⧸ (I ^ k • (⊤ : Submodule A A))) := fun _ ↦ ⟨rfl⟩
   let _ : TopologicalSpace (AdicCompletion I A) := adicCompletionLimitTopology A I
-  exact T2Space.of_injective_continuous Subtype.val_injective continuous_subtypeVal
+  exact T2Space.of_injective_continuous Subtype.val_injective continuous_subtype_val
 
 attribute [local instance] t2Space_adicCompletion
 

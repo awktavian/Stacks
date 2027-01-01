@@ -575,7 +575,7 @@ private lemma finite_nonclosed_points_of_closed_disjoint_genericPoints
   apply (hfin.image (Subtype.val : E → X)).subset
   rintro x ⟨hxE, hx⟩
   obtain ⟨η, hη, hηz⟩ := exists_mem_genericPoints_specializes (⟨x, hxE⟩ : E)
-  have hηx : η.val ⤳ x := hηz.map continuous_subtypeVal
+  have hηx : η.val ⤳ x := hηz.map continuous_subtype_val
   have hdim' : Order.krullDim X ≤ 2 := by
     rwa [← Order.krullDim_eq_of_orderIso (irreducibleSetEquivPoints (α := X))]
   have heq : x = η.val := eq_of_le_of_not_isMin_of_not_isMax hdim' hηx

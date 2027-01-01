@@ -400,14 +400,14 @@ end Fibre2
 the group of all cycles on the fibre `X_s`. -/
 private def cycleClassAt {X S : Scheme.{u}} (f : X ⟶ S) [LocallyOfFinitePresentation f]
     [QuasiCompact f] (r : ℕ) (s : S) :
-    FreeAddCommGroup (HilbertCycleDatum f r) →+ AlgebraicCycle (f.fiber s) ℤ :=
+    FreeAbelianGroup (HilbertCycleDatum f r) →+ AlgebraicCycle (f.fiber s) ℤ :=
   ((cyclesOfDimension (fieldChowSituation (S.residueField s))
       (f.fiberToSpecResidueField s) (r : ℤ)).subtype.comp
     (Pi.evalAddMonoidHom (fun t : S ↦ FiberCycleGroup f t r) s)).comp (cycleClassMap f r)
 
 private theorem cycleClassAt_apply {X S : Scheme.{u}} (f : X ⟶ S)
     [LocallyOfFinitePresentation f] [QuasiCompact f] (r : ℕ) (s : S)
-    (β : FreeAddCommGroup (HilbertCycleDatum f r)) :
+    (β : FreeAbelianGroup (HilbertCycleDatum f r)) :
     cycleClassAt f r s β = (cycleClassMap f r β s).val :=
   rfl
 
@@ -421,15 +421,15 @@ private theorem exists_cycleClassMap_apply_eq {X S : Scheme.{u}} (f : X ⟶ S)
     (hex : ∀ y : f.fiber s, (c.val : AlgebraicCycle (f.fiber s) ℤ) y ≠ 0 →
       ∃ Z : HilbertCycleDatum f r,
         (Z.cycleFamily f s).val = Function.locallyFinsuppWithin.single y 1) :
-    ∃ β : FreeAddCommGroup (HilbertCycleDatum f r), cycleClassMap f r β s = c := by
+    ∃ β : FreeAbelianGroup (HilbertCycleDatum f r), cycleClassMap f r β s = c := by
   have hfin : (c.val : AlgebraicCycle (f.fiber s) ℤ).support.Finite := by
     simpa using (Function.locallyFinsupp.locallyFiniteSupport
       (c.val : AlgebraicCycle (f.fiber s) ℤ)).finite_inter_support_of_isCompact
         (isCompact_univ : IsCompact (Set.univ : Set (f.fiber s)))
   choose Z hZ using fun x : hfin.toFinset ↦ hex x.val (hfin.mem_toFinset.mp x.property)
-  refine ⟨∑ x ∈ hfin.toFinset.attach, c.val x.val • FreeAddCommGroup.of (Z x), Subtype.ext ?_⟩
+  refine ⟨∑ x ∈ hfin.toFinset.attach, c.val x.val • FreeAbelianGroup.of (Z x), Subtype.ext ?_⟩
   have hterm : ∀ x : hfin.toFinset,
-      cycleClassAt f r s (c.val x.val • FreeAddCommGroup.of (Z x)) =
+      cycleClassAt f r s (c.val x.val • FreeAbelianGroup.of (Z x)) =
         Function.locallyFinsuppWithin.single x.val (c.val x.val) := by
     intro x
     rw [map_zsmul, cycleClassAt_apply, cycleClassMap_of, hZ x]
@@ -490,7 +490,7 @@ flatness input. -/
 theorem exists_cycleClassMap_apply_genericPoint_eq {R : Type u} [CommRing R] [IsDomain R]
     [IsDiscreteValuationRing R] {X : Scheme.{u}} (f : X ⟶ Spec (.of R)) [LocallyOfFiniteType f]
     [QuasiCompact f] (r : ℕ) (c : FiberCycleGroup f (genericPoint (Spec (.of R))) r) :
-    ∃ β : FreeAddCommGroup (HilbertCycleDatum f r),
+    ∃ β : FreeAbelianGroup (HilbertCycleDatum f r),
       cycleClassMap f r β (genericPoint (Spec (.of R))) = c := by
   classical
   have := isOpenImmersion_fiberι_genericPoint f

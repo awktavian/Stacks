@@ -87,7 +87,7 @@ lemma face_coe {p : ℕ} (j : Fin (p + 2)) (x : FibrePower π (p + 1)) :
 /-- The face maps are continuous. -/
 lemma continuous_face {p : ℕ} (j : Fin (p + 2)) : Continuous (face π (p := p) j) := by
   refine Continuous.subtype_mk ?_ _
-  exact continuous_pi fun a ↦ (continuous_apply (j.succAbove a)).comp continuous_subtypeVal
+  exact continuous_pi fun a ↦ (continuous_apply (j.succAbove a)).comp continuous_subtype_val
 
 /-- The common image in `T` of the coordinates of a tuple. -/
 def basePt {p : ℕ} (x : FibrePower π p) : T := π (x.val 0)
@@ -104,7 +104,7 @@ lemma basePt_face {p : ℕ} (j : Fin (p + 2)) (x : FibrePower π (p + 1)) :
 
 /-- The base point of a tuple depends continuously on the tuple. -/
 lemma continuous_basePt {p : ℕ} : Continuous (basePt π (p := p)) :=
-  π.continuous.comp ((continuous_apply _).comp continuous_subtypeVal)
+  π.continuous.comp ((continuous_apply _).comp continuous_subtype_val)
 
 /-- The tuple `(y, x₀, …, xₚ)`, for `y` in the fibre containing the `xᵢ`. -/
 def consPt {p : ℕ} (y : T') (x : FibrePower π p) (h : basePt π x = π y) :
@@ -288,7 +288,7 @@ theorem exists_isLocallyConstant_extend {Z B : Type*} [TopologicalSpace Z] [Comp
   have : Finite I := hf.range_finite.to_subtype
   let Zs : I → Set Z := fun i ↦ Subtype.val '' (f ⁻¹' {i.val})
   have hZ : ∀ i, IsClosed (Zs i) := fun i ↦
-    hS.isClosedMap_subtypeVal _ (hf.isClopen_fiber _).isClosed
+    hS.isClosedMap_subtype_val _ (hf.isClopen_fiber _).isClosed
   have hdisj : Set.univ.PairwiseDisjoint Zs := by
     intro i _ j _ hij
     rw [Function.onFun, Set.disjoint_left]
@@ -344,7 +344,7 @@ lemma exists_local_primitive {q : ℕ} (c : FibrePower π (q + 1) → A)
     · simp only [Fin.cons_zero]
       exact continuous_const
     · simp only [Fin.cons_succ]
-      exact (continuous_apply a).comp continuous_subtypeVal
+      exact (continuous_apply a).comp continuous_subtype_val
   have hbtil : IsLocallyConstant btil := hcbar.comp_continuous hcons
   have key : ∀ x : FibrePower π (q + 1), basePt π x = π y → cechD π q btil x = c x := by
     intro x hx
@@ -981,7 +981,7 @@ variable {T' T : Type u} [TopologicalSpace T'] [TopologicalSpace T] (π : C(T', 
 lemma continuous_nerveMap {m n : SimplexCategory} (θ : m ⟶ n) :
     Continuous (nerveMap π θ) := by
   refine Continuous.subtype_mk ?_ _
-  exact continuous_pi fun a ↦ (continuous_apply _).comp continuous_subtypeVal
+  exact continuous_pi fun a ↦ (continuous_apply _).comp continuous_subtype_val
 
 /-- The cosimplicial abelian group of continuous `Y`-valued functions on the Čech nerve of `π`,
 lifted to the universe `max u v w`. -/

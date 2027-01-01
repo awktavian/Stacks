@@ -273,7 +273,7 @@ variable {X}
 /-- The generator `s` of the free abelian group on `S`, lifted to the coefficient universe. -/
 abbrev uliftFreeGen {S : Type} (s : S) :
     AddCommGrpCat.uliftFunctor.{w, 0}.obj (AddCommGrpCat.free.obj S) :=
-  ULift.up (FreeAddCommGroup.of s)
+  ULift.up (FreeAbelianGroup.of s)
 
 /-- Two morphisms out of a lifted free abelian group agree as soon as they agree on the
 generators. -/
@@ -281,7 +281,7 @@ lemma uliftFree_hom_ext {S : Type} {B : Ab.{w}}
     {α β : AddCommGrpCat.uliftFunctor.{w, 0}.obj (AddCommGrpCat.free.obj S) ⟶ B}
     (h : ∀ s : S, α.hom (uliftFreeGen s) = β.hom (uliftFreeGen s)) : α = β := by
   ext ⟨a⟩
-  induction a using FreeAddCommGroup.induction_on with
+  induction a using FreeAbelianGroup.induction_on with
   | zero => exact (map_zero α.hom).trans (map_zero β.hom).symm
   | of s => exact h s
   | neg a ha =>
@@ -301,18 +301,18 @@ lemma freeRepresentable_map_gen {U : SimplicialOpen X} {V : (SimplicialOpen X)�
     (g : V.unop ⟶ U) :
     (((freeRepresentable.{u, w} X).obj U).map g.op).hom (freeRepresentableGen U) =
       uliftFreeGen (S := V.unop ⟶ U) g := by
-  change ULift.up (FreeAddCommGroup.map ((yoneda.obj U).map g.op) (FreeAddCommGroup.of (𝟙 U))) =
+  change ULift.up (FreeAbelianGroup.map ((yoneda.obj U).map g.op) (FreeAbelianGroup.of (𝟙 U))) =
     _
-  rw [FreeAddCommGroup.map_of_apply]
-  exact congrArg (fun h => ULift.up (FreeAddCommGroup.of h)) (Category.comp_id g)
+  rw [FreeAbelianGroup.map_of_apply]
+  exact congrArg (fun h => ULift.up (FreeAbelianGroup.of h)) (Category.comp_id g)
 
 /-- `ℤ_U` applied to a morphism `U ⟶ U'` sends the generator to that morphism. -/
 lemma freeRepresentable_map_app_gen {U U' : SimplicialOpen X} (g : U ⟶ U') :
     (((freeRepresentable.{u, w} X).map g).app (op U)).hom (freeRepresentableGen U) =
       uliftFreeGen (S := U ⟶ U') g := by
-  change ULift.up (FreeAddCommGroup.map (fun h => h ≫ g) (FreeAddCommGroup.of (𝟙 U))) = _
-  rw [FreeAddCommGroup.map_of_apply]
-  exact congrArg (fun h => ULift.up (FreeAddCommGroup.of h)) (Category.id_comp g)
+  change ULift.up (FreeAbelianGroup.map (fun h => h ≫ g) (FreeAbelianGroup.of (𝟙 U))) = _
+  rw [FreeAbelianGroup.map_of_apply]
+  exact congrArg (fun h => ULift.up (FreeAbelianGroup.of h)) (Category.id_comp g)
 
 /-- **The additive Yoneda lemma for `ℤ_U`**: a morphism of abelian presheaves out of `ℤ_U` is
 determined by the image of the generator, which can be any section over `U`. -/
@@ -320,27 +320,27 @@ def freeRepresentableHomEquiv (U : SimplicialOpen X) (P : (SimplicialOpen X)ᵒ�
     ((freeRepresentable.{u, w} X).obj U ⟶ P) ≃+ P.obj (op U) where
   toFun φ := (φ.app (op U)).hom (freeRepresentableGen U)
   invFun x :=
-    { app V := AddCommGrpCat.ofHom ((FreeAddCommGroup.lift fun g : V.unop ⟶ U =>
+    { app V := AddCommGrpCat.ofHom ((FreeAbelianGroup.lift fun g : V.unop ⟶ U =>
           (P.map g.op).hom x).comp AddEquiv.ulift.toAddMonoidHom)
       naturality V V' f := uliftFree_hom_ext fun g => by
-        change FreeAddCommGroup.lift (fun g : V'.unop ⟶ U => (P.map g.op).hom x)
-            (FreeAddCommGroup.map (fun h => f.unop ≫ h) (FreeAddCommGroup.of g)) =
-          (P.map f).hom (FreeAddCommGroup.lift (fun g : V.unop ⟶ U => (P.map g.op).hom x)
-            (FreeAddCommGroup.of g))
-        rw [FreeAddCommGroup.map_of_apply, FreeAddCommGroup.lift_apply_of,
-          FreeAddCommGroup.lift_apply_of, op_comp, Functor.map_comp]
+        change FreeAbelianGroup.lift (fun g : V'.unop ⟶ U => (P.map g.op).hom x)
+            (FreeAbelianGroup.map (fun h => f.unop ≫ h) (FreeAbelianGroup.of g)) =
+          (P.map f).hom (FreeAbelianGroup.lift (fun g : V.unop ⟶ U => (P.map g.op).hom x)
+            (FreeAbelianGroup.of g))
+        rw [FreeAbelianGroup.map_of_apply, FreeAbelianGroup.lift_apply_of,
+          FreeAbelianGroup.lift_apply_of, op_comp, Functor.map_comp]
         rfl }
   left_inv φ := by
     ext V : 2
     refine uliftFree_hom_ext fun g => ?_
     have h := congrArg (fun k => k.hom (freeRepresentableGen U)) (φ.naturality (Quiver.Hom.op g))
     simp only [AddCommGrpCat.hom_comp, AddMonoidHom.comp_apply, freeRepresentable_map_gen] at h
-    exact (FreeAddCommGroup.lift_apply_of (fun g : V.unop ⟶ U =>
+    exact (FreeAbelianGroup.lift_apply_of (fun g : V.unop ⟶ U =>
       (P.map g.op).hom ((φ.app (op U)).hom (freeRepresentableGen U))) g).trans h.symm
   right_inv x := by
-    change FreeAddCommGroup.lift (fun g : U ⟶ U => (P.map g.op).hom x)
-      (FreeAddCommGroup.of (𝟙 U)) = x
-    rw [FreeAddCommGroup.lift_apply_of, op_id, P.map_id]
+    change FreeAbelianGroup.lift (fun g : U ⟶ U => (P.map g.op).hom x)
+      (FreeAbelianGroup.of (𝟙 U)) = x
+    rw [FreeAbelianGroup.lift_apply_of, op_id, P.map_id]
     rfl
   map_add' φ ψ := rfl
 

@@ -125,7 +125,7 @@ lemma isTopologicalBasis_compactOpens_E
   obtain ⟨V', ⟨hV'o, hV'c⟩, haV', hV'U⟩ :=
     (PrespectralSpace.isTopologicalBasis (X := X)).mem_nhds_iff.mp (hUo.mem_nhds haU)
   exact ⟨Subtype.val ⁻¹' V',
-    ⟨hV'o.preimage continuous_subtypeVal,
+    ⟨hV'o.preimage continuous_subtype_val,
       isCompact_E_inter_of_isCompact_isOpen E hE V' hV'o hV'c⟩,
     haV', fun x hx => by rw [← hUE]; exact hV'U hx⟩
 
@@ -166,7 +166,7 @@ lemma exists_compactOpen_eq_preimage
   have hcov : W ⊆ ⋃ x ∈ W, (Subtype.val ⁻¹' f x : Set E) :=
     fun x hx => mem_biUnion hx (by simpa using hfx x hx)
   have hopen : ∀ x ∈ W, IsOpen (Subtype.val ⁻¹' f x : Set E) :=
-    fun x hx => (hfo x hx).preimage continuous_subtypeVal
+    fun x hx => (hfo x hx).preimage continuous_subtype_val
   obtain ⟨s, hsW, hsFin, hsCov⟩ := hWc.elim_finite_subcover_image hopen hcov
   refine ⟨⋃ x ∈ s, f x,
     isOpen_biUnion (fun x hx => hfo x (hsW hx)),
@@ -257,7 +257,7 @@ lemma quasiSober_E
   refine ⟨fun {S} hSi hSc => ?_⟩
   set S' : Set X := Subtype.val '' S with hS'def
   have hS'sub : S' ⊆ E := by rintro _ ⟨⟨x, hx⟩, _, rfl⟩; exact hx
-  have hS'irr : IsIrreducible S' := hSi.image _ continuous_subtypeVal.continuousOn
+  have hS'irr : IsIrreducible S' := hSi.image _ continuous_subtype_val.continuousOn
   obtain ⟨ξ, hξ⟩ := QuasiSober.sober hS'irr.closure isClosed_closure
   have hξE : ξ ∈ E := mem_E_of_isGenericPoint_closure E hE S' hS'sub ξ hξ
   refine ⟨⟨ξ, hξE⟩, ?_⟩

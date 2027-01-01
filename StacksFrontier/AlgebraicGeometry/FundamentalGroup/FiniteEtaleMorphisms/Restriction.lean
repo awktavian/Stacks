@@ -85,7 +85,7 @@ private theorem exists_preimage_sameComponent
   refine ⟨w.val, congrArg Subtype.val hwy, ?_⟩
   let i : p ⁻¹' V → U := fun t => t.val
   have hconn : IsConnected (Subtype.val '' connectedComponent (⟨z, hzV⟩ : p ⁻¹' V)) :=
-    isConnected_connectedComponent.image (f := i) continuous_subtypeVal.continuousOn
+    isConnected_connectedComponent.image (f := i) continuous_subtype_val.continuousOn
   have hzimg : z ∈ Subtype.val '' connectedComponent (⟨z, hzV⟩ : p ⁻¹' V) :=
     ⟨⟨z, hzV⟩, mem_connectedComponent, rfl⟩
   exact ConnectedComponents.coe_eq_coe.mpr

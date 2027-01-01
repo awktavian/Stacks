@@ -337,12 +337,12 @@ public theorem exists_specializes_krullDimToEInt_le_of_mixed_irreducibleComponen
   have : QuasiSober V := hVclosed.isClosedEmbedding_subtypeVal.quasiSober
   obtain ⟨η, hη⟩ := QuasiSober.sober hC.1 (isClosed_of_mem_irreducibleComponents C hC)
   have hZclosed : IsClosed {w : V | abar ≤ w.val.asIdeal} :=
-    (PrimeSpectrum.isClosed_zeroLocus (abar : Set B)).preimage continuous_subtypeVal
+    (PrimeSpectrum.isClosed_zeroLocus (abar : Set B)).preimage continuous_subtype_val
   have hηZ : ¬ abar ≤ η.val.asIdeal := fun hmem =>
     hCZ ((hη.mem_closed_set_iff hZclosed).mp hmem)
   have hηz : η.val.asIdeal ≤ zV.val.asIdeal :=
     (PrimeSpectrum.le_iff_specializes η.val zV.val).mpr
-      ((hη.specializes hzC).map continuous_subtypeVal)
+      ((hη.specializes hzC).map continuous_subtype_val)
   refine ⟨z, η.val, (PrimeSpectrum.mem_zeroLocus _ _).mp η.property, hηZ, hηz,
     hF₀Z ((hFmem zV).mp hz.1.2), hzdim.trans ?_⟩
   have hcdB : cohomologicalDimension B Ibar Ibar.fg_of_isNoetherianRing ≤ d :=

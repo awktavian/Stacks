@@ -145,7 +145,7 @@ theorem exists_finrank_eq_disjoint_linearSubspace [IsAlgClosed k] [FiniteDimensi
       simp only [Wc, hne, ↓reduceDIte] at this
       exact this hmem
     have hAdim : topologicalKrullDim A < (e : WithBot ℕ∞) := by
-      have h1 := hnd.topologicalKrullDim_add_one_le (hAclosed.preimage continuous_subtypeVal)
+      have h1 := hnd.topologicalKrullDim_add_one_le (hAclosed.preimage continuous_subtype_val)
       rw [topologicalKrullDim_preimage_val Z A Set.inter_subset_left] at h1
       have h2 : topologicalKrullDim A + 1 < (e : WithBot ℕ∞) + 1 := by
         refine lt_of_le_of_lt h1 ?_

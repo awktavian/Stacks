@@ -304,7 +304,7 @@ public theorem topologicalKrullDim_fiberSupport_eq_of_finite (R B A M : Type*) [
       (⟨PrimeSpectrum.comap (algebraMap B A) z.val, hmaps z.val z.property⟩ :
         ↥(Module.fiberSupport R B M r))) :=
     continuous_induced_rng.mpr
-      ((PrimeSpectrum.continuous_comap (algebraMap B A)).comp continuous_subtypeVal)
+      ((PrimeSpectrum.continuous_comap (algebraMap B A)).comp continuous_subtype_val)
   have hclosed : IsClosedMap (fun z : ↥(Module.fiberSupport R A M r) =>
       (⟨PrimeSpectrum.comap (algebraMap B A) z.val, hmaps z.val z.property⟩ :
         ↥(Module.fiberSupport R B M r))) :=

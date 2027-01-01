@@ -228,7 +228,7 @@ theorem eq_totalChernKGroupMap (c : VectorBundleKZero X → TotalChowClass C sX)
   funext α
   induction α using QuotientAddGroup.induction_on with
   | H x =>
-    induction x using FreeAddCommGroup.induction_on with
+    induction x using FreeAbelianGroup.induction_on with
     | zero => exact h0.trans (totalChernKGroupMap_zero C sX).symm
     | of M => exact hgen M
     | neg M ih =>

@@ -154,7 +154,7 @@ public theorem isDiscrete_of_forall_isClosed_singleton {X : Scheme.{u}} [IsNoeth
     have hx : ({x} : Set ↥s) = Subtype.val ⁻¹' ({(x : X)} : Set X) := by
       ext y; simp [Subtype.ext_iff]
     rw [hx]
-    exact (hcl x.val x.property).preimage continuous_subtypeVal⟩
+    exact (hcl x.val x.property).preimage continuous_subtype_val⟩
   have : QuasiSober ↥s := hs.isClosedEmbedding_subtypeVal.quasiSober
   have hfin : (Set.univ : Set ↥s).Finite :=
     Stacks.Topology.Dimension.finite_of_topologicalKrullDim_le_zero

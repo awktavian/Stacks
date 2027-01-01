@@ -223,7 +223,7 @@ theorem exists_isPerfect_supported_restrictNested (hUW : U ≤ W) (T : Set X) (h
             (derivedPullback (restrictNestedIsoRestrict U W hUW).hom).obj F) := by
   have hT' : IsClosed (Subtype.val ⁻¹' T :
       Set (X.restrict W.isOpenEmbedding).carrier) :=
-    hT.preimage continuous_subtypeVal
+    hT.preimage continuous_subtype_val
   have hT'Z : (Subtype.val ⁻¹' T : Set (X.restrict W.isOpenEmbedding).carrier) ⊆
       ((nestedOpenOfLE U W : Opens (X.restrict W.isOpenEmbedding)) :
         Set (X.restrict W.isOpenEmbedding).carrier) :=

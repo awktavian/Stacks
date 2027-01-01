@@ -198,11 +198,11 @@ public def funToSub : (D.basespace).carrier → (D.subspace).carrier :=
 restriction of the inclusion of `U` into `X` precomposed with the inclusion of `V` into `U`. -/
 public theorem continuous_funToBase : Continuous D.funToBase := by
   apply Continuous.subtype_mk
-  exact continuous_subtypeVal.comp continuous_subtypeVal
+  exact continuous_subtype_val.comp continuous_subtype_val
 
 /-- `AlgebraicGeometry.RingedSpace.CorrespondingOpens.funToSub` is continuous. -/
 public theorem continuous_funToSub : Continuous D.funToSub :=
-  (continuous_subtypeVal.subtype_mk _).subtype_mk _
+  (continuous_subtype_val.subtype_mk _).subtype_mk _
 
 /-- The canonical map from the carrier of the doubly restricted space `(X|U)|V` to the carrier of
 `X|W`: it is the identity on the underlying points of `X`. -/

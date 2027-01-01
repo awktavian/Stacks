@@ -166,7 +166,7 @@ private noncomputable def topologicalSubfunctor
   Cᵒᵖ ⥤ TopCat.{w} where
   obj U := topologicalSubfunctorObj P H U
   map {U V} f := TopCat.ofHom ⟨fun x => ⟨(P.map f).hom x.val, H.map f x.property⟩,
-    Continuous.subtype_mk ((P.map f).hom.continuous.comp continuous_subtypeVal) _⟩
+    Continuous.subtype_mk ((P.map f).hom.continuous.comp continuous_subtype_val) _⟩
   map_id U := by
     ext x
     change (P.map (𝟙 U)).hom x.val = x.val
@@ -180,7 +180,7 @@ private noncomputable def topologicalSubfunctorInclusion
     (P : Cᵒᵖ ⥤ TopCat.{w}) (H : Subfunctor (P ⋙ CategoryTheory.forget TopCat)) :
     topologicalSubfunctor P H ⟶ P where
   app U := TopCat.ofHom ⟨fun x : (topologicalSubfunctorObj P H U : Type w) => x.val,
-    (continuous_subtypeVal : Continuous
+    (continuous_subtype_val : Continuous
       (fun x : (topologicalSubfunctorObj P H U : Type w) => x.val))⟩
   naturality {_ _} _ := rfl
 

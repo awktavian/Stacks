@@ -201,7 +201,7 @@ private theorem genericPoint_has_countable_trace {T : Set S} {Y : Set S}
         let V : Set Y := Subtype.val ⁻¹' O
         let W : Set Y := U ∩ V
         obtain ⟨b, hbW, hbB⟩ := hB.inter_open_nonempty W
-          (hUopen.inter (hO.preimage continuous_subtypeVal)) ⟨g.val, hgU, hgO⟩
+          (hUopen.inter (hO.preimage continuous_subtype_val)) ⟨g.val, hgU, hgO⟩
         exact ⟨b.val, hbW.2, b, ⟨hbB, hUC hbW.1⟩, rfl⟩
       exact Set.singleton_subset_iff.mpr hgE
     · exact isClosed_closure

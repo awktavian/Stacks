@@ -245,7 +245,7 @@ private lemma fiber_dimension_le_of_finite_closed_cover
     fun i => {z | (z : X) ∈ Set.range (g i)}
   apply topologicalKrullDim_le_of_finite_closed_cover Z
   · intro i
-    exact (hg i).isClosed_range.preimage continuous_subtypeVal
+    exact (hg i).isClosed_range.preimage continuous_subtype_val
   · ext z
     constructor
     · intro _

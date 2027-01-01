@@ -325,11 +325,11 @@ def fiberHomeoOfPullbackPresentation (w : W) :
     rw [Homeomorph.apply_symm_apply] at hval
     exact (congrArg Prod.snd hval).symm
   continuous_toFun :=
-    Continuous.subtype_mk (g.hom.continuous.comp continuous_subtypeVal) _
+    Continuous.subtype_mk (g.hom.continuous.comp continuous_subtype_val) _
   continuous_invFun :=
     Continuous.subtype_mk
       (e.symm.continuous.comp
-        (Continuous.subtype_mk (continuous_const.prodMk continuous_subtypeVal) _)) _
+        (Continuous.subtype_mk (continuous_const.prodMk continuous_subtype_val) _)) _
 
 /-- The homeomorphism of `fiberHomeoOfPullbackPresentation` as an isomorphism in `TopCat`, which is
 the shape `isSoft_restrictionFunctorUnivLE_inverseImage_of_homeo` consumes. -/

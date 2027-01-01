@@ -276,7 +276,7 @@ theorem subsingleton_ext_constantSheaf_of_isTotallyAcyclic [HasExt.{u} (Sheaf J 
       hExtSh
   -- The free abelian sheaf on the final presheaf is the constant sheaf on `ℤ`.
   let eFree : AddCommGrpCat.free.obj PUnit.{u + 1} ≅ AddCommGrpCat.of (ULift.{u} ℤ) :=
-    ((FreeAddCommGroup.uniqueEquiv PUnit.{u + 1}).trans
+    ((FreeAbelianGroup.uniqueEquiv PUnit.{u + 1}).trans
       { toFun := ULift.up
         invFun := ULift.down
         left_inv := fun _ => rfl

@@ -1165,8 +1165,8 @@ private noncomputable def localizationAwayBasicHomeomorph
     apply Subtype.ext
     change (e (e.symm ⟨p.val, _⟩)).val = p.val
     exact congrArg Subtype.val (e.apply_symm_apply ⟨p.val, _⟩)
-  · exact (e.continuous.comp continuous_subtypeVal).subtypeVal.subtype_mk _
-  · exact (e.symm.continuous.comp (continuous_subtypeVal.subtype_mk _)).subtype_mk _
+  · exact (e.continuous.comp continuous_subtype_val).subtypeVal.subtype_mk _
+  · exact (e.symm.continuous.comp (continuous_subtype_val.subtype_mk _)).subtype_mk _
 
 /-- Let `R` be an absolutely integrally closed ring, `f g : R` and `M` a finite abelian group.
 Every locally constant `M`-valued function `τ` on `D(f(f + g) · g(f + g))` is `b - a` on that

@@ -105,7 +105,7 @@ theorem sectionsSub_constantSheaf_of_exists_locallyConstant {Y : Scheme.{u}}
           ((Stacks.EtaleCohomology.StrictlyHenselian.opensCohomology F 0).map
             (homOfLE hW).op z) =
         LocallyConstant.comap ⟨fun p ↦ ⟨p.val, hW p.property⟩,
-            Continuous.subtype_mk continuous_subtypeVal _⟩
+            Continuous.subtype_mk continuous_subtype_val _⟩
           ((opensCohomologyZeroIsoLocallyConstant B hY M W).hom z) := by
     intro W hW z
     have h1 : (opensCohomologyZeroIsoSections F).hom.app (op (U ⊓ V))

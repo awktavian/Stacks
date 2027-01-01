@@ -355,7 +355,7 @@ public theorem exists_ladicTameCharacter
     obtain ⟨U, hF⟩ := hLC (nk k)
     refine Subgroup.isOpen_of_mem_nhds _ (g := 1) ?_
     have hopen : IsOpen ((↑) ⁻¹' (U : Set Gal(L/K)) : Set I) :=
-      U.isOpen.preimage continuous_subtypeVal
+      U.isOpen.preimage continuous_subtype_val
     filter_upwards [hopen.mem_nhds (by simp [one_mem])] with σ hσ
     exact hF σ hσ
   refine ⟨t, hcont, fun σ hσ U => ?_, fun Fr hFrD hFr σ => ?_, ?_⟩

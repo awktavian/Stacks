@@ -125,7 +125,7 @@ public def kerEquiv : Multiplicative (RestrictedProfiniteIntegers q) ≃ₜ* (de
     refine Continuous.subtype_mk ?_ _
     refine continuous_induced_rng.mpr ?_
     exact continuous_id.prodMk continuous_const
-  continuous_invFun := (continuous_left χ).comp continuous_subtypeVal
+  continuous_invFun := (continuous_left χ).comp continuous_subtype_val
 
 /-- The isomorphism `kerEquiv χ` sends `x ∈ Ẑ^{(q)}` to the element `incl χ x` of `Γ`. -/
 @[simp]

@@ -756,7 +756,7 @@ lemma coe_pow_conjActCocycles (σ : G) (k : ℕ) (z : lcCocycles₁ F N M) :
 variable (N M) in
 /-- Restriction of locally constant `1`-cocycles from `G` to `N`. -/
 def restrictCocycles : lcCocycles₁ F G M →ₗ[F] lcCocycles₁ F N M where
-  toFun z := ⟨fun n => z.val n, z.property.1.comp_continuous continuous_subtypeVal,
+  toFun z := ⟨fun n => z.val n, z.property.1.comp_continuous continuous_subtype_val,
     fun n n' => z.property.2 n n'⟩
   map_add' _ _ := rfl
   map_smul' _ _ := rfl

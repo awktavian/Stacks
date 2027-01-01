@@ -53,7 +53,7 @@ variable {X : TopCat.{u}} (U : Opens X)
 
 /-- The inclusion `i : X ∖ U ⟶ X` of the closed complement of an open subset. -/
 def closedComplementInclusion : TopCat.of (Set.compl (U : Set X)) ⟶ X :=
-  TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩
+  TopCat.ofHom ⟨Subtype.val, continuous_subtype_val⟩
 
 /-- Inverse image of abelian sheaves along the inclusion of the closed complement. -/
 noncomputable abbrev closedComplementPullback :

@@ -50,7 +50,7 @@ theorem isClosed_singleton_of_quasiFiniteAt {W : Scheme.{u}} {K : Type u} [Field
   have hclosed : IsClosed (π ⁻¹' {π w}) := hfib ▸ isClosed_univ
   have e : π.fiberHomeo (π w) (π.asFiber w) = ⟨w, rfl⟩ := by
     simp only [Scheme.Hom.asFiber, Homeomorph.apply_symm_apply]
-  have := hclosed.isClosedMap_subtypeVal _ h
+  have := hclosed.isClosedMap_subtype_val _ h
   rwa [e, Set.image_singleton] at this
 
 end AlgebraicGeometry

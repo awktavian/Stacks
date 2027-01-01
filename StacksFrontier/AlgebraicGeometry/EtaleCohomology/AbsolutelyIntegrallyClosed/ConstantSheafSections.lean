@@ -101,7 +101,7 @@ theorem opensIsoLocallyConstant_naturality {U V : Y.Opens} (hUV : U ≤ V)
         ((opensIsoLocallyConstant B Y hY M V).hom z) =
       (opensIsoLocallyConstant B Y hY M U).hom
         (LocallyConstant.comap ⟨fun p ↦ ⟨p.val, hUV p.property⟩,
-          Continuous.subtype_mk continuous_subtypeVal _⟩ z) := by
+          Continuous.subtype_mk continuous_subtype_val _⟩ z) := by
   have h := (boundedIsoLocallyConstant B Y hY M).hom.naturality_apply
     (Quiver.Hom.op ((SmallEtale.opensToSmallEtale B Y hY).map (homOfLE hUV))) z
   refine Eq.trans h.symm ?_

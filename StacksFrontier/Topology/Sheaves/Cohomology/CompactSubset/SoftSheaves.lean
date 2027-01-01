@@ -449,8 +449,8 @@ theorem t2Space_coe_of_pairwiseSeparated
   refine ⟨fun z w hzw ↦ ?_⟩
   obtain ⟨U, V, hU, hV, hzU, hwV, hUV⟩ :=
     hSep z.val z.property w.val w.property fun h ↦ hzw (Subtype.ext h)
-  exact ⟨Subtype.val ⁻¹' U, Subtype.val ⁻¹' V, hU.preimage continuous_subtypeVal,
-    hV.preimage continuous_subtypeVal, hzU, hwV, hUV.preimage _⟩
+  exact ⟨Subtype.val ⁻¹' U, Subtype.val ⁻¹' V, hU.preimage continuous_subtype_val,
+    hV.preimage continuous_subtype_val, hzU, hwV, hUV.preimage _⟩
 
 end Subspace
 

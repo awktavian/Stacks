@@ -342,7 +342,7 @@ theorem curvesPointSet_moduliSmoothOfGenus_isOpen_dense_in_stableOfGenus
       Set (curvesPointSet B hZ (IsStableCurveFamilyOfGenus B hZ g)))
     rw [heq]
     exact (isOpen_curvesPointSet (isOpenCurvesLocus_isSmoothFamily B hZ)).preimage
-      continuous_subtypeVal
+      continuous_subtype_val
   · rw [closure_subtype, Subtype.image_preimage_coe, Set.inter_eq_right.2 hsub]
     exact mem_closure_curvesPointSet_isSmoothH0FamilyOfGenus hg x.property
 

@@ -410,10 +410,10 @@ private def pairBoundary {C : Type u} [Category.{v} C] (P : Cᵒᵖ ⥤ Type w) 
 
 private lemma pairBoundary_of {C : Type u} [Category.{v} C] (P : Cᵒᵖ ⥤ Type w)
     (V : Cᵒᵖ) (a b : P.obj V) :
-    ((pairBoundary P).app V).hom (FreeAddCommGroup.of (a, b)) =
-      FreeAddCommGroup.of b - FreeAddCommGroup.of a := by
-  change FreeAddCommGroup.map _root_.Prod.snd (FreeAddCommGroup.of (a, b)) -
-    FreeAddCommGroup.map _root_.Prod.fst (FreeAddCommGroup.of (a, b)) = _
+    ((pairBoundary P).app V).hom (FreeAbelianGroup.of (a, b)) =
+      FreeAbelianGroup.of b - FreeAbelianGroup.of a := by
+  change FreeAbelianGroup.map _root_.Prod.snd (FreeAbelianGroup.of (a, b)) -
+    FreeAbelianGroup.map _root_.Prod.fst (FreeAbelianGroup.of (a, b)) = _
   simp
 
 private lemma pairBoundary_augmentation {C : Type u} [Category.{v} C]
@@ -421,13 +421,13 @@ private lemma pairBoundary_augmentation {C : Type u} [Category.{v} C]
     pairBoundary P ≫ freeAbelianPresheafAugmentation P = 0 := by
   ext V : 2
   apply AddCommGrpCat.hom_ext
-  apply FreeAddCommGroup.lift_ext
+  apply FreeAbelianGroup.lift_ext
   rintro ⟨a, b⟩
   change ((freeAbelianPresheafAugmentation P).app V).hom
-    (((pairBoundary P).app V).hom (FreeAddCommGroup.of (a, b))) = 0
+    (((pairBoundary P).app V).hom (FreeAbelianGroup.of (a, b))) = 0
   rw [pairBoundary_of]
-  change (FreeAddCommGroup.lift (fun _ : P.obj V => (⟨1⟩ : ULift.{w} ℤ)))
-    (FreeAddCommGroup.of b - FreeAddCommGroup.of a) = 0
+  change (FreeAbelianGroup.lift (fun _ : P.obj V => (⟨1⟩ : ULift.{w} ℤ)))
+    (FreeAbelianGroup.of b - FreeAbelianGroup.of a) = 0
   simp
 
 private def pairBoundaryToKernel {C : Type u} [Category.{v} C]
@@ -456,18 +456,18 @@ private lemma pairBoundaryToKernel_surjective {C : Type u} [Category.{v} C]
       (congrArg (fun k => k.app V) (kernel.condition (freeAbelianPresheafAugmentation P))) z
   by_cases hp : Nonempty (P.obj V)
   · let a := Classical.choice hp
-    let t : FreeAddCommGroup (P.obj V) →+
-        FreeAddCommGroup (P.obj V × P.obj V) :=
-      FreeAddCommGroup.lift (fun b => FreeAddCommGroup.of (a, b))
+    let t : FreeAbelianGroup (P.obj V) →+
+        FreeAbelianGroup (P.obj V × P.obj V) :=
+      FreeAbelianGroup.lift (fun b => FreeAbelianGroup.of (a, b))
     refine ⟨t (ι.hom z), hinj ?_⟩
     have hcomp : ((pairBoundary P).app V).hom (t (ι.hom z)) = ι.hom z := by
-      have h : ∀ q : FreeAddCommGroup (P.obj V),
-          (FreeAddCommGroup.lift (fun t : P.obj V × P.obj V =>
-            FreeAddCommGroup.of t.2 - FreeAddCommGroup.of t.1)) (t q) = q -
-            ((FreeAddCommGroup.lift (fun _ : P.obj V =>
-              (⟨1⟩ : ULift.{w} ℤ))) q).down • FreeAddCommGroup.of a := by
+      have h : ∀ q : FreeAbelianGroup (P.obj V),
+          (FreeAbelianGroup.lift (fun t : P.obj V × P.obj V =>
+            FreeAbelianGroup.of t.2 - FreeAbelianGroup.of t.1)) (t q) = q -
+            ((FreeAbelianGroup.lift (fun _ : P.obj V =>
+              (⟨1⟩ : ULift.{w} ℤ))) q).down • FreeAbelianGroup.of a := by
         intro q
-        induction q using FreeAddCommGroup.induction_on with
+        induction q using FreeAbelianGroup.induction_on with
         | zero => simp
         | of b => simp [t]
         | neg b ih => simpa [map_neg, sub_eq_add_neg, add_comm] using congrArg Neg.neg ih
@@ -475,20 +475,20 @@ private lemma pairBoundaryToKernel_surjective {C : Type u} [Category.{v} C]
           simp only [map_add, ULift.add_down, add_zsmul, hq, hr]
           abel
       have hmap : ((pairBoundary P).app V).hom =
-          FreeAddCommGroup.lift (fun t : P.obj V × P.obj V =>
-            FreeAddCommGroup.of t.2 - FreeAddCommGroup.of t.1) := by
-        apply FreeAddCommGroup.lift_ext
+          FreeAbelianGroup.lift (fun t : P.obj V × P.obj V =>
+            FreeAbelianGroup.of t.2 - FreeAbelianGroup.of t.1) := by
+        apply FreeAbelianGroup.lift_ext
         rintro ⟨b, c⟩
-        exact (pairBoundary_of P V b c).trans (FreeAddCommGroup.lift_apply_of _ _).symm
+        exact (pairBoundary_of P V b c).trans (FreeAbelianGroup.lift_apply_of _ _).symm
       rw [hmap]
-      have hz' : (FreeAddCommGroup.lift (fun _ : P.obj V =>
+      have hz' : (FreeAbelianGroup.lift (fun _ : P.obj V =>
           (⟨1⟩ : ULift.{w} ℤ))) (ι.hom z) = 0 := hz
       exact (h (ι.hom z)).trans (by rw [hz']; simp)
     exact (kernel_ι_pairBoundaryToKernel_apply P V _).trans hcomp
   · have : IsEmpty (P.obj V) := ⟨fun a => hp ⟨a⟩⟩
     refine ⟨0, hinj ?_⟩
     have : Subsingleton ((freeAbelianPresheaf P).obj V) := by
-      change Subsingleton (FreeAddCommGroup (P.obj V))
+      change Subsingleton (FreeAbelianGroup (P.obj V))
       infer_instance
     simpa only [map_zero] using (Subsingleton.elim 0 (ι.hom z))
 
@@ -496,19 +496,19 @@ private lemma cocycleEvaluation_change_base {C : Type u} [Category.{v} C]
     (P : Cᵒᵖ ⥤ Type w) {A : Type*} [AddCommGroup A] (V : Cᵒᵖ)
     (z : P.obj V → P.obj V → P.obj V → A)
     (hz : ∀ a b c d, z b c d - z a c d + z a b d - z a b c = 0)
-    (a b : P.obj V) (q : FreeAddCommGroup (P.obj V × P.obj V)) :
-    FreeAddCommGroup.lift (fun t => z b t.1 t.2) q -
-        FreeAddCommGroup.lift (fun t => z a t.1 t.2) q =
-      FreeAddCommGroup.lift (fun c => -z a b c) (((pairBoundary P).app V).hom q) := by
-  have h : (FreeAddCommGroup.lift (fun t => z b t.1 t.2) -
-        FreeAddCommGroup.lift (fun t => z a t.1 t.2)) =
-      (FreeAddCommGroup.lift (fun c => -z a b c)).comp ((pairBoundary P).app V).hom := by
-    apply FreeAddCommGroup.lift_ext
+    (a b : P.obj V) (q : FreeAbelianGroup (P.obj V × P.obj V)) :
+    FreeAbelianGroup.lift (fun t => z b t.1 t.2) q -
+        FreeAbelianGroup.lift (fun t => z a t.1 t.2) q =
+      FreeAbelianGroup.lift (fun c => -z a b c) (((pairBoundary P).app V).hom q) := by
+  have h : (FreeAbelianGroup.lift (fun t => z b t.1 t.2) -
+        FreeAbelianGroup.lift (fun t => z a t.1 t.2)) =
+      (FreeAbelianGroup.lift (fun c => -z a b c)).comp ((pairBoundary P).app V).hom := by
+    apply FreeAbelianGroup.lift_ext
     rintro ⟨c, d⟩
     simp only [AddMonoidHom.sub_apply, AddMonoidHom.comp_apply,
-      FreeAddCommGroup.lift_apply_of]
+      FreeAbelianGroup.lift_apply_of]
     rw [pairBoundary_of]
-    simp only [map_sub, FreeAddCommGroup.lift_apply_of]
+    simp only [map_sub, FreeAbelianGroup.lift_apply_of]
     apply sub_eq_zero.mp
     calc
       _ = z b c d - z a c d + z a b d - z a b c := by abel
@@ -521,7 +521,7 @@ private def pairKernelCocycleAt {C : Type u} [Category.{v} C]
     (kernel (pairBoundaryToKernel P)).obj V →+ G.obj V := by
   classical
   exact if h : Nonempty (P.obj V) then
-    (FreeAddCommGroup.lift (fun t => z V (Classical.choice h) t.1 t.2)).comp
+    (FreeAbelianGroup.lift (fun t => z V (Classical.choice h) t.1 t.2)).comp
       ((kernel.ι (pairBoundaryToKernel P)).app V).hom
   else 0
 
@@ -531,7 +531,7 @@ private lemma pairKernelCocycleAt_eq {C : Type u} [Category.{v} C]
     (hz : ∀ V a b c d, z V b c d - z V a c d + z V a b d - z V a b c = 0)
     (V : Cᵒᵖ) (a : P.obj V) (q : (kernel (pairBoundaryToKernel P)).obj V) :
     pairKernelCocycleAt P G z V q =
-      FreeAddCommGroup.lift (fun t => z V a t.1 t.2)
+      FreeAbelianGroup.lift (fun t => z V a t.1 t.2)
         (((kernel.ι (pairBoundaryToKernel P)).app V).hom q) := by
   classical
   have hδ : ((pairBoundary P).app V).hom
@@ -547,7 +547,7 @@ private lemma pairKernelCocycleAt_eq {C : Type u} [Category.{v} C]
     AddMonoidHom.comp_apply]
   exact sub_eq_zero.mp ((cocycleEvaluation_change_base P V (z V) (hz V) a
     (Classical.choice (show Nonempty (P.obj V) from ⟨a⟩)) _).trans
-      ((congrArg (FreeAddCommGroup.lift _) hδ).trans (map_zero _)))
+      ((congrArg (FreeAbelianGroup.lift _) hδ).trans (map_zero _)))
 
 private lemma pairKernelCocycleAt_naturality {C : Type u} [Category.{v} C]
     (P : Cᵒᵖ ⥤ Type w) (G : Cᵒᵖ ⥤ AddCommGrpCat.{w})
@@ -565,17 +565,17 @@ private lemma pairKernelCocycleAt_naturality {C : Type u} [Category.{v} C]
   · let a := Classical.choice hp
     rw [pairKernelCocycleAt_eq P G z hz W (P.map f a),
       pairKernelCocycleAt_eq P G z hz V a, hnat]
-    have h : (FreeAddCommGroup.lift (fun t => z W (P.map f a) t.1 t.2)).comp
+    have h : (FreeAbelianGroup.lift (fun t => z W (P.map f a) t.1 t.2)).comp
         ((freeAbelianPresheaf (FunctorToTypes.prod P P)).map f).hom =
-      (G.map f).hom.comp (FreeAddCommGroup.lift (fun t => z V a t.1 t.2)) := by
-      apply FreeAddCommGroup.lift_ext
+      (G.map f).hom.comp (FreeAbelianGroup.lift (fun t => z V a t.1 t.2)) := by
+      apply FreeAbelianGroup.lift_ext
       rintro ⟨b, c⟩
       simpa [freeAbelianPresheaf, AddCommGrpCat.free] using hn f a b c
     exact DFunLike.congr_fun h (ι.app V q)
   · have : IsEmpty (P.obj V) := ⟨fun a => hp ⟨a⟩⟩
     have : Subsingleton ((freeAbelianPresheaf
         (FunctorToTypes.prod P P)).obj V) := by
-      change Subsingleton (FreeAddCommGroup (P.obj V × P.obj V))
+      change Subsingleton (FreeAbelianGroup (P.obj V × P.obj V))
       infer_instance
     have hq : q = 0 :=
       (AddCommGrpCat.mono_iff_injective (ι.app V)).mp inferInstance
@@ -655,10 +655,10 @@ private lemma freeAbelianAugmentation_shortExact {C : Type u} [Category.{v} C]
     apply J.superset_covering (S := R) ?_ hR
     intro V f hf
     obtain ⟨a⟩ := hP f hf
-    refine ⟨y.down • FreeAddCommGroup.of a, ?_⟩
-    change (FreeAddCommGroup.lift (fun _ : P.obj (op V) =>
-      (⟨1⟩ : ULift.{w} ℤ))) (y.down • FreeAddCommGroup.of a) = y
-    rw [map_zsmul, FreeAddCommGroup.lift_apply_of]
+    refine ⟨y.down • FreeAbelianGroup.of a, ?_⟩
+    change (FreeAbelianGroup.lift (fun _ : P.obj (op V) =>
+      (⟨1⟩ : ULift.{w} ℤ))) (y.down • FreeAbelianGroup.of a) = y
+    rw [map_zsmul, FreeAbelianGroup.lift_apply_of]
     obtain ⟨n⟩ := y
     exact ULift.ext (mul_one n)
   have : Epi ((S.map (presheafToSheaf J AddCommGrpCat.{w})).g) :=
@@ -673,8 +673,8 @@ private lemma freeAbelianAugmentation_shortExact {C : Type u} [Category.{v} C]
 private lemma pairBoundary_triangle {C : Type u} [Category.{v} C]
     (P : Cᵒᵖ ⥤ Type w) (V : Cᵒᵖ) (a b c : P.obj V) :
     ((pairBoundaryToKernel P).app V).hom
-      (FreeAddCommGroup.of (b, c) - FreeAddCommGroup.of (a, c) +
-        FreeAddCommGroup.of (a, b)) = 0 := by
+      (FreeAbelianGroup.of (b, c) - FreeAbelianGroup.of (a, c) +
+        FreeAbelianGroup.of (a, b)) = 0 := by
   let ι := (kernel.ι (freeAbelianPresheafAugmentation P)).app V
   apply (AddCommGrpCat.mono_iff_injective ι).mp inferInstance
   rw [map_zero]
@@ -688,11 +688,11 @@ private lemma pairKernelCocycle_triangle {C : Type u} [Category.{v} C]
     (hz : ∀ V a b c d, z V b c d - z V a c d + z V a b d - z V a b c = 0)
     (V : Cᵒᵖ) (a b c : P.obj V) (q : (kernel (pairBoundaryToKernel P)).obj V)
     (hq : ((kernel.ι (pairBoundaryToKernel P)).app V).hom q =
-      FreeAddCommGroup.of (b, c) - FreeAddCommGroup.of (a, c) +
-        FreeAddCommGroup.of (a, b)) :
+      FreeAbelianGroup.of (b, c) - FreeAbelianGroup.of (a, c) +
+        FreeAbelianGroup.of (a, b)) :
     pairKernelCocycleAt P G z V q = z V a b c := by
   rw [pairKernelCocycleAt_eq P G z hz V a q, hq]
-  simp only [map_add, map_sub, FreeAddCommGroup.lift_apply_of]
+  simp only [map_add, map_sub, FreeAbelianGroup.lift_apply_of]
   have h' : z V a a c = z V a a b :=
     sub_eq_zero.mp (by simpa only [sub_self, zero_add] using hz V a a b c)
   rw [h']
@@ -730,18 +730,18 @@ private lemma exists_pair_cochain_of_ext_vanishing
     change adj.homEquiv _ _ (S₁.f ≫ b') = kernel.ι (pairBoundaryToKernel P) ≫ b at h
     rw [hb'] at h
     exact h.symm.trans ((adj.homEquiv _ _).apply_symm_apply _)
-  refine ⟨fun V a c => (b.app V).hom (FreeAddCommGroup.of (a, c)), ?_, ?_⟩
+  refine ⟨fun V a c => (b.app V).hom (FreeAbelianGroup.of (a, c)), ?_, ?_⟩
   · intro V W f a c
-    have h := NatTrans.naturality_apply b f (FreeAddCommGroup.of (a, c))
+    have h := NatTrans.naturality_apply b f (FreeAbelianGroup.of (a, c))
     change (b.app W).hom
-      (FreeAddCommGroup.map (fun t : P.obj V × P.obj V =>
-        (P.map f t.1, P.map f t.2)) (FreeAddCommGroup.of (a, c))) = _ at h
-    exact (congrArg (fun t : FreeAddCommGroup (P.obj W × P.obj W) => (b.app W).hom t)
-      (FreeAddCommGroup.map_of_apply (f := fun t : P.obj V × P.obj V =>
+      (FreeAbelianGroup.map (fun t : P.obj V × P.obj V =>
+        (P.map f t.1, P.map f t.2)) (FreeAbelianGroup.of (a, c))) = _ at h
+    exact (congrArg (fun t : FreeAbelianGroup (P.obj W × P.obj W) => (b.app W).hom t)
+      (FreeAbelianGroup.map_of_apply (f := fun t : P.obj V × P.obj V =>
         (P.map f t.1, P.map f t.2)) (a, c))).symm.trans h
   · intro V a c d
-    let t : FreeAddCommGroup (P.obj V × P.obj V) :=
-      FreeAddCommGroup.of (c, d) - FreeAddCommGroup.of (a, d) + FreeAddCommGroup.of (a, c)
+    let t : FreeAbelianGroup (P.obj V × P.obj V) :=
+      FreeAbelianGroup.of (c, d) - FreeAbelianGroup.of (a, d) + FreeAbelianGroup.of (a, c)
     have hT := (pairBoundaryComplex_shortExact P).map_of_exact
       ((evaluation Cᵒᵖ AddCommGrpCat.{w}).obj V)
     obtain ⟨q, hq⟩ := (ShortComplex.ab_exact_iff _).mp hT.exact t
@@ -777,7 +777,7 @@ private lemma freeAbelianFamily_lift {C : Type u} [Category.{v} C]
   let adj := sheafificationAdjunction J AddCommGrpCat.{max w v}
   let q₀ := adj.homEquiv _ _ q
   let a (i : ι) : Q.obj.obj (op (X i)) :=
-    (q₀.app (op (X i))).hom (FreeAddCommGroup.of (FormalCoproduct.Hom.fromIncl i (𝟙 _)))
+    (q₀.app (op (X i))).hom (FreeAbelianGroup.of (FormalCoproduct.Hom.fromIncl i (𝟙 _)))
   choose t ht using fun i => h i (a i)
   let j : P ⟶ I.obj ⋙ forget AddCommGrpCat :=
     { app V := ↾fun s => I.obj.map (s.φ PUnit.unit).op (t (s.f PUnit.unit))
@@ -795,24 +795,24 @@ private lemma freeAbelianFamily_lift {C : Type u} [Category.{v} C]
   change b₀ ≫ g.hom = q₀
   ext V : 2
   apply AddCommGrpCat.hom_ext
-  apply FreeAddCommGroup.lift_ext
+  apply FreeAbelianGroup.lift_ext
   intro s
   have hq := NatTrans.naturality_apply q₀ (s.φ PUnit.unit).op
-    (FreeAddCommGroup.of (FormalCoproduct.Hom.fromIncl (s.f PUnit.unit) (𝟙 _)))
+    (FreeAbelianGroup.of (FormalCoproduct.Hom.fromIncl (s.f PUnit.unit) (𝟙 _)))
   change (q₀.app V).hom
-      (FreeAddCommGroup.map ((P.map (s.φ PUnit.unit).op))
-        (FreeAddCommGroup.of (FormalCoproduct.Hom.fromIncl (s.f PUnit.unit) (𝟙 _)))) =
+      (FreeAbelianGroup.map ((P.map (s.φ PUnit.unit).op))
+        (FreeAbelianGroup.of (FormalCoproduct.Hom.fromIncl (s.f PUnit.unit) (𝟙 _)))) =
     Q.obj.map (s.φ PUnit.unit).op (a (s.f PUnit.unit)) at hq
   have hs : P.map (s.φ PUnit.unit).op
       (FormalCoproduct.Hom.fromIncl (s.f PUnit.unit) (𝟙 _)) = s := by
     rw [familyPresheaf_map_fromIncl, Category.comp_id]
     exact FormalCoproduct.Hom.fromIncl_asSigma s
-  have hq' : (q₀.app V).hom (FreeAddCommGroup.of s) =
+  have hq' : (q₀.app V).hom (FreeAbelianGroup.of s) =
       Q.obj.map (s.φ PUnit.unit).op (a (s.f PUnit.unit)) := by
-    rw [FreeAddCommGroup.map_of_apply] at hq
-    exact (congrArg (fun t => (q₀.app V).hom (FreeAddCommGroup.of t)) hs).symm.trans hq
-  change (g.hom.app V).hom (FreeAddCommGroup.lift (j.app V) (FreeAddCommGroup.of s)) = _
-  rw [FreeAddCommGroup.lift_apply_of]
+    rw [FreeAbelianGroup.map_of_apply] at hq
+    exact (congrArg (fun t => (q₀.app V).hom (FreeAbelianGroup.of t)) hs).symm.trans hq
+  change (g.hom.app V).hom (FreeAbelianGroup.lift (j.app V) (FreeAbelianGroup.of s)) = _
+  rw [FreeAbelianGroup.lift_apply_of]
   change (g.hom.app V).hom (I.obj.map (s.φ PUnit.unit).op (t (s.f PUnit.unit))) = _
   exact ((NatTrans.naturality_apply g.hom (s.φ PUnit.unit).op
     (t (s.f PUnit.unit))).trans (congrArg _ (ht _))).trans hq'.symm

@@ -147,7 +147,7 @@ theorem curvesPointSet_smooth_isOpen_dense_in_lciPlus :
       curvesPointSet B hZ (IsLciPlusFamily B hZ) :=
     curvesPointSet_mono (isSmoothFamily_le_lciPlus B hZ)
   refine ⟨hsub, (isOpen_curvesPointSet (isOpenCurvesLocus_isSmoothFamily B hZ)).preimage
-    continuous_subtypeVal, fun x => ?_⟩
+    continuous_subtype_val, fun x => ?_⟩
   rw [closure_subtype, Subtype.image_preimage_coe, Set.inter_eq_right.2 hsub]
   exact mem_closure_curvesPointSet_isSmoothFamily_of_mem_lciPlus x.property
 

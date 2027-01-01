@@ -172,7 +172,7 @@ public lemma isTorsionFree_of_mono {F G : Sheaf K Ab.{u}} (f : F ⟶ G) [Mono f]
 /-- Free abelian groups are torsion free. -/
 private lemma isTorsionFree_free_obj (X : Type u) :
     Module.IsTorsionFree ℤ (AddCommGrpCat.free.obj X) :=
-  Module.Flat.isTorsionFree (R := ℤ) (M := FreeAddCommGroup X)
+  Module.Flat.isTorsionFree (R := ℤ) (M := FreeAbelianGroup X)
 
 /-- Every abelian sheaf is an epimorphic image of a sectionwise torsion-free sheaf. -/
 public lemma exists_isTorsionFree_epi (F : Sheaf K Ab.{u}) :
@@ -180,21 +180,21 @@ public lemma exists_isTorsionFree_epi (F : Sheaf K Ab.{u}) :
       (∀ X, Module.IsTorsionFree ℤ (G.obj.obj X)) ∧ Epi p := by
   let P := F.obj ⋙ forget Ab.{u} ⋙ AddCommGrpCat.free
   let ε : P ⟶ F.obj :=
-    { app X := AddCommGrpCat.ofHom (FreeAddCommGroup.lift (fun x : F.obj.obj X => x))
+    { app X := AddCommGrpCat.ofHom (FreeAbelianGroup.lift (fun x : F.obj.obj X => x))
       naturality _ _ f := by
         apply AddCommGrpCat.hom_ext
-        apply FreeAddCommGroup.lift_ext
+        apply FreeAbelianGroup.lift_ext
         intro x
-        change FreeAddCommGroup.lift (fun x => x)
-            (FreeAddCommGroup.map (F.obj.map f) (FreeAddCommGroup.of x)) =
-          F.obj.map f (FreeAddCommGroup.lift (fun x => x) (FreeAddCommGroup.of x))
+        change FreeAbelianGroup.lift (fun x => x)
+            (FreeAbelianGroup.map (F.obj.map f) (FreeAbelianGroup.of x)) =
+          F.obj.map f (FreeAbelianGroup.lift (fun x => x) (FreeAbelianGroup.of x))
         simp }
   have hε : Epi ε := by
     have (X : Dᵒᵖ) : Epi (ε.app X) := by
       rw [AddCommGrpCat.epi_iff_surjective]
       intro x
-      refine ⟨FreeAddCommGroup.of x, ?_⟩
-      exact FreeAddCommGroup.lift_apply_of _ x
+      refine ⟨FreeAbelianGroup.of x, ?_⟩
+      exact FreeAbelianGroup.lift_apply_of _ x
     exact NatTrans.epi_of_epi_app ε
   refine ⟨(presheafToSheaf K Ab.{u}).obj P,
     (presheafToSheaf K Ab.{u}).map ε ≫ (sheafificationAdjunction K Ab.{u}).counit.app F,
@@ -1006,40 +1006,40 @@ the category structure of `C`; the surrounding section fixes a small site. -/
 @[sga "4 Vbis 2.3.1" "partial"]
 public def freeEvaluationHomAddEquiv {C : Type u'} [Category.{u} C] (U : C) (F : Cᵒᵖ ⥤ Ab.{u}) :
     (yoneda.obj U ⋙ AddCommGrpCat.free ⟶ F) ≃+ F.obj (op U) where
-  toFun map := map.app (op U) (FreeAddCommGroup.of (𝟙 U))
+  toFun map := map.app (op U) (FreeAbelianGroup.of (𝟙 U))
   invFun element :=
     { app point := AddCommGrpCat.ofHom
-        (FreeAddCommGroup.lift (fun arrow : point.unop ⟶ U => F.map arrow.op element))
+        (FreeAbelianGroup.lift (fun arrow : point.unop ⟶ U => F.map arrow.op element))
       naturality source target arrow := by
         apply AddCommGrpCat.hom_ext
-        apply FreeAddCommGroup.lift_ext
+        apply FreeAbelianGroup.lift_ext
         intro generator
-        change FreeAddCommGroup.lift (fun arrow' : target.unop ⟶ U => F.map arrow'.op element)
-            (FreeAddCommGroup.of (arrow.unop ≫ generator)) =
+        change FreeAbelianGroup.lift (fun arrow' : target.unop ⟶ U => F.map arrow'.op element)
+            (FreeAbelianGroup.of (arrow.unop ≫ generator)) =
           F.map arrow
-            (FreeAddCommGroup.lift (fun arrow' : source.unop ⟶ U => F.map arrow'.op element)
-              (FreeAddCommGroup.of generator))
-        rw [FreeAddCommGroup.lift_apply_of, FreeAddCommGroup.lift_apply_of, op_comp,
+            (FreeAbelianGroup.lift (fun arrow' : source.unop ⟶ U => F.map arrow'.op element)
+              (FreeAbelianGroup.of generator))
+        rw [FreeAbelianGroup.lift_apply_of, FreeAbelianGroup.lift_apply_of, op_comp,
           Quiver.Hom.op_unop, Functor.map_comp, ConcreteCategory.comp_apply] }
   left_inv map := by
     apply NatTrans.ext
     funext point
     apply AddCommGrpCat.hom_ext
-    apply FreeAddCommGroup.lift_ext
+    apply FreeAbelianGroup.lift_ext
     intro generator
-    change FreeAddCommGroup.lift (fun arrow : point.unop ⟶ U =>
-      F.map arrow.op (map.app (op U) (FreeAddCommGroup.of (𝟙 U))))
-      (FreeAddCommGroup.of generator) = map.app point (FreeAddCommGroup.of generator)
-    rw [FreeAddCommGroup.lift_apply_of]
+    change FreeAbelianGroup.lift (fun arrow : point.unop ⟶ U =>
+      F.map arrow.op (map.app (op U) (FreeAbelianGroup.of (𝟙 U))))
+      (FreeAbelianGroup.of generator) = map.app point (FreeAbelianGroup.of generator)
+    rw [FreeAbelianGroup.lift_apply_of]
     have naturality := (ConcreteCategory.congr_hom (map.naturality generator.op)
-      (FreeAddCommGroup.of (𝟙 U))).symm
-    change F.map generator.op (map.app (op U) (FreeAddCommGroup.of (𝟙 U))) =
-      map.app point (FreeAddCommGroup.map (fun arrow => generator ≫ arrow)
-        (FreeAddCommGroup.of (𝟙 U))) at naturality
+      (FreeAbelianGroup.of (𝟙 U))).symm
+    change F.map generator.op (map.app (op U) (FreeAbelianGroup.of (𝟙 U))) =
+      map.app point (FreeAbelianGroup.map (fun arrow => generator ≫ arrow)
+        (FreeAbelianGroup.of (𝟙 U))) at naturality
     simpa using naturality
   right_inv element := by
-    change FreeAddCommGroup.lift (fun arrow : U ⟶ U => F.map arrow.op element)
-      (FreeAddCommGroup.of (𝟙 U)) = element
+    change FreeAbelianGroup.lift (fun arrow : U ⟶ U => F.map arrow.op element)
+      (FreeAbelianGroup.of (𝟙 U)) = element
     simp
   map_add' first second := rfl
 

@@ -76,7 +76,7 @@ def closedPointsHomeomorphConnectedComponents (X : Type*) [TopologicalSpace X] [
     isCompact_iff_compactSpace.mp (WLocalSpace.isClosed_closedPoints (X := X)).isCompact
   have : T2Space (ConnectedComponents X) := (connectedComponents_isProfinite X).1
   exact (isHomeomorph_iff_continuous_bijective.mpr
-    ⟨ConnectedComponents.continuous_coe.comp continuous_subtypeVal, hbij⟩).homeomorph
+    ⟨ConnectedComponents.continuous_coe.comp continuous_subtype_val, hbij⟩).homeomorph
 
 /-- A continuous surjection onto an extremally disconnected quasi-compact Hausdorff space from a
 quasi-compact Hausdorff space in another universe has a continuous section. This is Tag 08YN with

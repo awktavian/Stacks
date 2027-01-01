@@ -248,7 +248,7 @@ public theorem topologicalKrullDim_secantDirections_le [IsAlgClosed k] [FiniteDi
     refine Topology.IsInducing.topologicalKrullDim_le
       (f := fun z : ↥((projectionDomain k V (pointSubmodule k V x)).ι.base ⁻¹' X) =>
         (⟨(projectionDomain k V (pointSubmodule k V x)).ι.base z.val, z.property⟩ : ↥X)) ?_
-    refine Topology.IsInducing.of_comp (by fun_prop) continuous_subtypeVal ?_
+    refine Topology.IsInducing.of_comp (by fun_prop) continuous_subtype_val ?_
     exact (projectionDomain k V (pointSubmodule k V x)).ι.isOpenEmbedding.isInducing.comp
       Topology.IsInducing.subtypeVal
   · have hempty : (projectionDomain k V (pointSubmodule k V x)).ι.base ⁻¹' X = ∅ :=

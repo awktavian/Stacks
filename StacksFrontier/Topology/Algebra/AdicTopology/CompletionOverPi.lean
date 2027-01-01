@@ -161,7 +161,7 @@ theorem continuous_piRingEquiv : Continuous (piRingEquiv g) := by
   refine continuous_pi fun s ↦ continuous_induced_rng.mpr (continuous_pi fun J ↦ ?_)
   change Continuous ((stageComponent g J s) ∘ (fun x : CompletionOver (RingHom.pi g) ↦ x.val J))
   exact continuous_of_discreteTopology.comp
-    ((continuous_apply J).comp continuous_subtypeVal)
+    ((continuous_apply J).comp continuous_subtype_val)
 
 /-- The inverse of the isomorphism `piRingEquiv g` is continuous. -/
 theorem continuous_piRingEquiv_symm : Continuous (piRingEquiv g).symm := by
@@ -189,7 +189,7 @@ theorem continuous_piRingEquiv_symm : Continuous (piRingEquiv g).symm := by
   change Continuous (fun y ↦ ((piRingEquiv g).symm y).val J)
   rw [hcomp]
   exact continuous_of_discreteTopology.comp
-    (continuous_pi fun s ↦ ((continuous_apply J).comp continuous_subtypeVal).comp
+    (continuous_pi fun s ↦ ((continuous_apply J).comp continuous_subtype_val).comp
       (continuous_apply s))
 
 /-- The isomorphism is compatible with the canonical maps from `B`. -/

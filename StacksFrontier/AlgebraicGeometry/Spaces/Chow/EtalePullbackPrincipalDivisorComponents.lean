@@ -418,7 +418,7 @@ theorem IntegralClosedSubspace.exists_eq_preimageComponent
   obtain ⟨C, hC, hξC⟩ := exists_mem_irreducibleComponents_subset_of_isIrreducible
     ({(⟨ξ, hξmem⟩ : Z.preimagePointSet D.site D.base D.base_mem f)} :
       Set (Z.preimagePointSet D.site D.base D.base_mem f)) isIrreducible_singleton
-  have hCirr : IsIrreducible (Subtype.val '' C) := hC.1.image _ continuous_subtypeVal.continuousOn
+  have hCirr : IsIrreducible (Subtype.val '' C) := hC.1.image _ continuous_subtype_val.continuousOn
   have hCclosed : IsClosed (Subtype.val '' C) :=
     (Z.isClosed_preimagePointSet D.site D.base D.base_mem f
       hY.1).isClosedEmbedding_subtypeVal.isClosedMap _

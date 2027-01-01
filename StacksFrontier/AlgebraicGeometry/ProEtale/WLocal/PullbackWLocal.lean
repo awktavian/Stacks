@@ -86,7 +86,7 @@ private theorem projection_preimage_isCompact (S : ProfiniteBaseChangeOfComponen
   have hclosed : IsClosed ({p : U × S.T | f p.1.val = g p.2} : Set (U × S.T)) := by
     change IsClosed (fibreProduct (fun x : U => f x.val) g)
     exact fibreProduct_isClosed
-      (ConnectedComponents.continuous_coe.comp continuous_subtypeVal)
+      (ConnectedComponents.continuous_coe.comp continuous_subtype_val)
       S.toConnectedComponents.hom.continuous
   have hQ : CompactSpace {p : U × S.T // f p.1.val = g p.2} :=
     isCompact_iff_compactSpace.mp hclosed.isCompact

@@ -618,7 +618,7 @@ private noncomputable instance aLinearTopology : IsLinearTopology A A := by
     (fun I r x hx => I.smul_mem r hx)
 
 private noncomputable instance vT2 : T2Space V :=
-  T2Space.of_injective_continuous Subtype.val_injective continuous_subtypeVal
+  T2Space.of_injective_continuous Subtype.val_injective continuous_subtype_val
 
 private noncomputable instance aT2 : T2Space A := inferInstance
 

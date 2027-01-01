@@ -41,7 +41,7 @@ theorem StableUnderGeneralization.quasiSober [QuasiSober X] {W : Set X}
   obtain ⟨T, hT, hTE⟩ := isClosed_induced_iff.mp hEclosed
   obtain ⟨y, hy⟩ := hEirr.nonempty
   have hE'irr : IsIrreducible (Subtype.val '' E) :=
-    hEirr.image _ continuous_subtypeVal.continuousOn
+    hEirr.image _ continuous_subtype_val.continuousOn
   obtain ⟨η, hη⟩ := QuasiSober.sober hE'irr.closure isClosed_closure
   have hηW : η ∈ W := hW (hη.specializes (subset_closure ⟨y, hy, rfl⟩)) y.property
   have hE'T : Subtype.val '' E ⊆ T := by

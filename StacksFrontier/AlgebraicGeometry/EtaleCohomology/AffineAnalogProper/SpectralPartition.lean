@@ -39,7 +39,7 @@ open Set
 private lemma compact_piece {X : Type*} [TopologicalSpace X] {Z E : Set X}
     [CompactSpace Z] (h : IsClosed ((Subtype.val : Z → X) ⁻¹' E))
     (hEZ : E ⊆ Z) : IsCompact E := by
-  have him := h.isCompact.image continuous_subtypeVal
+  have him := h.isCompact.image continuous_subtype_val
   rwa [Set.image_preimage_eq_inter_range, Subtype.range_coe, inter_eq_left.mpr hEZ] at him
 
 private lemma generalizations_closed_constructible {X : Type*}

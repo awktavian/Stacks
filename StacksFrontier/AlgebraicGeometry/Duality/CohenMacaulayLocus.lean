@@ -310,7 +310,7 @@ public theorem isOpen_isCohenMacaulayLocalRing_localization {A : Type u} [CommRi
   have hsupp : Module.support A A = Set.univ := Module.support_self A
   have hopenSupp : IsOpen (Module.support A A) := by rw [hsupp]; exact isOpen_univ
   have h := Dualizing.isOpen_cohenMacaulayLocus (A := A) (M := A) ω hω
-  have himg := hopenSupp.isOpenMap_subtypeVal _ h
+  have himg := hopenSupp.isOpenMap_subtype_val _ h
   convert himg using 1
   ext p
   constructor
@@ -403,7 +403,7 @@ public theorem isOpen_setOf_isCohenMacaulayLocalRing {X : Scheme.{u}} [IsLocally
   refine ⟨Subtype.val '' (hV.isoSpec.hom.base ⁻¹' W), ?_, ?_, ?_⟩
   · rintro z ⟨y, hy, rfl⟩
     exact (hstalk y).mpr hy
-  · exact V.is_open'.isOpenMap_subtypeVal _ hpre
+  · exact V.is_open'.isOpenMap_subtype_val _ hpre
   · exact ⟨⟨x, hxV⟩, (hstalk ⟨x, hxV⟩).mp hx, rfl⟩
 
 /-- The Cohen–Macaulay locus of a locally Noetherian scheme carrying a dualizing complex, as an
@@ -687,7 +687,7 @@ private lemma exists_nhds_unique_nonzero_homology {X : Scheme.{u}} [IsLocallyNoe
     exists_isOpen_subsingleton_localized ω hω (hU.primeIdealOf ⟨x, hxU⟩) n hn
   have hpre : IsOpen (hU.isoSpec.hom.base ⁻¹'
       W) := hWopen.preimage hU.isoSpec.hom.base.hom.continuous_toFun
-  refine ⟨⟨Subtype.val '' (hU.isoSpec.hom.base ⁻¹' W), U.is_open'.isOpenMap_subtypeVal _ hpre⟩,
+  refine ⟨⟨Subtype.val '' (hU.isoSpec.hom.base ⁻¹' W), U.is_open'.isOpenMap_subtype_val _ hpre⟩,
     ⟨⟨x, hxU⟩, hpW, rfl⟩, n, fun i hi y hy => ?_⟩
   obtain ⟨z, hz, rfl⟩ := hy
   exact (htr i z.val z.property).mpr (hWall _ hz i hi)

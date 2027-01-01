@@ -199,7 +199,7 @@ private theorem exists_action_matching_finite_family (G : Type u) [Group G]
     apply continuous_induced_rng.mpr
     have hs : Continuous (fun p : G × O => p.1 • (p.2 : ESmall.obj)) :=
       ContinuousSMul.continuous_smul.comp
-        (continuous_fst.prodMk (continuous_subtypeVal.comp continuous_snd))
+        (continuous_fst.prodMk (continuous_subtype_val.comp continuous_snd))
     change Continuous (fun p : G × O => (↑(p.1 • p.2) : ESmall.obj))
     exact hs
   have hOdisc : DiscreteTopology O := Finite.instDiscreteTopology

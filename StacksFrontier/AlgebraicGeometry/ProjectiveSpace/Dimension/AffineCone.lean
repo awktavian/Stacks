@@ -302,7 +302,7 @@ private lemma topologicalKrullDim_zeroLocus_le {c : WithBot ℕ∞}
       (ProjectiveSpectrum.basicOpen (homogeneousSubmodule (Fin N) k) (X i) :
         Set (ProjectiveSpectrum (homogeneousSubmodule (Fin N) k))))
     (iInf_le_of_le ((ProjectiveSpectrum.basicOpen (homogeneousSubmodule (Fin N) k)
-      (X i)).is_open'.preimage continuous_subtypeVal) (iInf_le _ hi))
+      (X i)).is_open'.preimage continuous_subtype_val) (iInf_le _ hi))
 
 /-- **The dimension of a projective zero locus, plus one, is the dimension of its affine cone.**
 For a homogeneous prime `p` of `k[X₀, …, X_{N-1}]` whose projective zero locus `Z = V₊(p)` is

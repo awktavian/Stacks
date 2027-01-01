@@ -104,8 +104,8 @@ private lemma finite_image_affine_of_locallyFiniteValued {X : Scheme.{u}} {f : X
     finite_image_of_locally_finite_valued isCompact_univ (fun x _ => by
       obtain ⟨V, hV, hVo, hVr⟩ := hf x.val
       refine ⟨Subtype.val ⁻¹' V,
-        continuous_subtypeVal.continuousAt.preimage_mem_nhds hV,
-        hVo.preimage continuous_subtypeVal, hVr.subset fun _ ⟨y, hy, h⟩ => ⟨y.val, hy, h⟩⟩)
+        continuous_subtype_val.continuousAt.preimage_mem_nhds hV,
+        hVo.preimage continuous_subtype_val, hVr.subset fun _ ⟨y, hy, h⟩ => ⟨y.val, hy, h⟩⟩)
   exact hfin.subset fun _ ⟨x, hx, h⟩ => ⟨⟨x, hx⟩, Set.mem_univ _, h⟩
 
 private def IsConstructibleFunction {X : Scheme.{u}} (f : X → ℤ) : Prop :=

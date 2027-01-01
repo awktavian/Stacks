@@ -148,7 +148,7 @@ private theorem topologicalKrullDim_le_of_closed_injOn {X Y : Type*} [Topologica
   have : QuasiSober A := Topology.IsClosedEmbedding.quasiSober hA.isClosedEmbedding_subtypeVal
   exact Topology.topologicalKrullDim_le_of_injOn_specializes
     (fun a : A =>
-        (⟨f a.val, hAB a.val a.property⟩ : B)) ((hf.comp continuous_subtypeVal).subtype_mk _)
+        (⟨f a.val, hAB a.val a.property⟩ : B)) ((hf.comp continuous_subtype_val).subtype_mk _)
     fun a b _ he => Subtype.ext (hinj a.property b.property (congrArg Subtype.val he))
 
 variable (k V : Type u) [Field k] [AddCommGroup V] [Module k V]

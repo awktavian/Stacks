@@ -99,14 +99,14 @@ theorem topologicalKrullDim_coe_eq_height (Z : IrreducibleCloseds T) :
     OrderEmbedding.ofMapLEIff
       (fun W ↦ ⟨Subtype.val ⁻¹' (W.val : Set T),
         isIrreducible_preimage_val W.val.isIrreducible W.property,
-        W.val.isClosed.preimage continuous_subtypeVal⟩)
+        W.val.isClosed.preimage continuous_subtype_val⟩)
       (fun A B ↦ ⟨fun h x hx ↦ h (show (⟨x, A.property hx⟩ : (Z : Set T)) ∈ _ from hx),
         fun h _ hx ↦ h hx⟩)
   let e₂ : IrreducibleCloseds (Z : Set T) ↪o Set.Iic Z :=
     OrderEmbedding.ofMapLEIff
       (fun W : IrreducibleCloseds (Z : Set T) ↦
         ⟨⟨Subtype.val '' (W : Set (Z : Set T)),
-          W.isIrreducible'.image _ continuous_subtypeVal.continuousOn,
+          W.isIrreducible'.image _ continuous_subtype_val.continuousOn,
           Z.isClosed'.isClosedEmbedding_subtypeVal.isClosedMap _ W.isClosed'⟩,
           Set.image_subset_iff.mpr fun x _ ↦ x.property⟩)
       (by

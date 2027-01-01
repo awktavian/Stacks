@@ -283,7 +283,7 @@ theorem exists_isContractionOfExceptionalCurve_isQuasiProjective {X S : Scheme.{
       · rintro rfl
         exact subset_closure rfl
     have h : IsClosed ((Subtype.val : U → S) ⁻¹' closure {s}) :=
-      (isClosed_closure (s := ({s} : Set S))).preimage continuous_subtypeVal
+      (isClosed_closure (s := ({s} : Set S))).preimage continuous_subtype_val
     rw [hpre] at h
     exact h
   set m : Spec (.of Γ(S, U)) := hU.isoSpec.hom.base sU

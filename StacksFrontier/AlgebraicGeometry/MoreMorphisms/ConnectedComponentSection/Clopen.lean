@@ -134,9 +134,9 @@ theorem exists_open_isClopen_locus_of_isGenericPoint
       (hspread _ x.property.1).1 (hspread _ x.property.1).2 (hconn _ x.property.2)]
   rw [show {x : T | x.val ∈ D.locus} = {x : T | (x.val : D.X) ∈ A} from Set.ext hkey]
   refine isClopen_of_isClosed_of_union_univ_of_disjoint _ _
-    (isClosed_closure.preimage continuous_subtypeVal)
+    (isClosed_closure.preimage continuous_subtype_val)
     (isClosed_closure (s := D.f.fiberι η '' (D.fiberComponent η)ᶜ).preimage
-      continuous_subtypeVal) ?_ ?_
+      continuous_subtype_val) ?_ ?_
   · refine Set.eq_univ_iff_forall.mpr fun x => ?_
     obtain ⟨z, hz⟩ := hfib x
     exact ((hspread _ x.property.1).1 z).imp (hz A).1

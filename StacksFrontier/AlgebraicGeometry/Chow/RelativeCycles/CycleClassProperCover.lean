@@ -98,7 +98,7 @@ theorem pullbackInCycleClassImage_of_baseChange {X S S₁ T : Scheme.{u}} (f : X
     rw [pullbackLeftPullbackSndIso_hom_snd, Category.comp_id]
   have h' : e.hom ≫ pullback.snd f (b ≫ ι) = pullback.snd (pullback.snd f ι) b :=
     pullbackLeftPullbackSndIso_hom_snd f ι b
-  refine ⟨FreeAddCommGroup.map (fun Z ↦ HilbertCycleDatum.extend (pullback.snd f (b ≫ ι))
+  refine ⟨FreeAbelianGroup.map (fun Z ↦ HilbertCycleDatum.extend (pullback.snd f (b ≫ ι))
     (pullback.snd (pullback.snd f ι) b) e.hom (𝟙 T) r Z h) c₁, funext fun t ↦ ?_⟩
   refine fiberCycle_eq_of_restrictedFamily_apply_eq_of_isPullback (pullback.snd f (b ≫ ι))
     (pullback.snd (pullback.snd f ι) b) e.hom (𝟙 T) h (fun x _ ↦ ⟨e.inv x, by
@@ -334,7 +334,7 @@ theorem exists_isProper_cycleClassMap_genericPoint_eq_of_isIntegral {X S : Schem
     (α : FamilyOfCycles f r) :
     ∃ (T : Scheme.{u}) (b : T ⟶ S) (_ : IsIntegral T) (_ : IsNoetherian T), IsProper b ∧
       Surjective b ∧ (∃ U : S.Opens, Dense (U : Set S) ∧ IsIso (b ∣_ U)) ∧
-      ∃ c : FreeAddCommGroup (HilbertCycleDatum (pullback.snd f b) r),
+      ∃ c : FreeAbelianGroup (HilbertCycleDatum (pullback.snd f b) r),
         (relativeCycleClassMap (pullback.snd f b) c : FamilyOfCycles (pullback.snd f b) r)
             (genericPoint T) = baseChangeFamily f b r α (genericPoint T) := by
   set η := genericPoint S with hη
@@ -409,9 +409,9 @@ theorem exists_isProper_cycleClassMap_genericPoint_eq_of_isIntegral {X S : Schem
   let H : A → HilbertCycleDatum (pullback.snd f b) r := fun y ↦
     HilbertCycleDatum.ofClosedImmersion (pullback.snd f b) r (w y) (hrel y)
   let n : A → ℤ := fun y ↦ (α η : AlgebraicCycle (f.fiber η) ℤ) y.val
-  refine ⟨∑ y : A, n y • FreeAddCommGroup.of (H y), ?_⟩
+  refine ⟨∑ y : A, n y • FreeAbelianGroup.of (H y), ?_⟩
   rw [relativeCycleClassMap_val]
-  have hcls : ∀ y : A, cycleClassMap (pullback.snd f b) r (FreeAddCommGroup.of (H y)) ηT =
+  have hcls : ∀ y : A, cycleClassMap (pullback.snd f b) r (FreeAbelianGroup.of (H y)) ηT =
       familyAssociatedToClosedSubscheme (pullback.snd f b)
         (pullback.snd (Z y).subschemeι (pullback.fst f b)) r ηT := fun y ↦ by
     rw [cycleClassMap_of, HilbertCycleDatum.cycleFamily_ofClosedImmersion,
@@ -479,7 +479,7 @@ theorem exists_isProper_isCompletelyDecomposed_pullbackInCycleClassImage_of_isRe
 /-- Let `f : X ⟶ S` be a finite type morphism of schemes with `S` Noetherian, let `r ≥ 0` and
 let `α` be a relative `r`-cycle on `X/S`. Then there is a proper, completely decomposed
 (Definition 0GTI) morphism `g : S' ⟶ S` from a Noetherian scheme `S'` such that `g^*α` is in the
-image of the cycle class map `FreeAddCommGroup (Hilb(X ×_S S' / S', r)) ⟶ z(X ×_S S' / S', r)` of
+image of the cycle class map `FreeAbelianGroup (Hilb(X ×_S S' / S', r)) ⟶ z(X ×_S S' / S', r)` of
 Equation 0H58. -/
 @[stacks 0H59]
 theorem exists_isProper_isCompletelyDecomposed_relativeCycleClassMap_eq {X S : Scheme.{u}}
@@ -487,7 +487,7 @@ theorem exists_isProper_isCompletelyDecomposed_relativeCycleClassMap_eq {X S : S
     (α : relativeCycles f r) :
     ∃ (S' : Scheme.{u}) (g : S' ⟶ S) (_ : IsNoetherian S'), IsProper g ∧
       IsCompletelyDecomposed g ∧
-      ∃ c : FreeAddCommGroup (HilbertCycleDatum (pullback.snd f g) r),
+      ∃ c : FreeAbelianGroup (HilbertCycleDatum (pullback.snd f g) r),
         (relativeCycleClassMap (pullback.snd f g) c : FamilyOfCycles (pullback.snd f g) r) =
           baseChangeFamily f g r α := by
   obtain ⟨S', g, hg, ⟨c, hc⟩, hcd⟩ :=

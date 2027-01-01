@@ -40,7 +40,7 @@ this is Stacks 0726.
 * `AlgebraicGeometry.Space.SpacesEtale.exists_mem_topology_collisionSet_dichotomy`: a finite
   family of morphisms `V ⟶ U` is separated by a covering of `V`, on each member of which any
   two members of the family either agree or have no point in common.
-* `FreeAddCommGroup.eq_zero_of_wedge_eq_zero`: the sign relations are all the relations among
+* `FreeAbelianGroup.eq_zero_of_wedge_eq_zero`: the sign relations are all the relations among
   the wedges of a family of injective tuples.
 * `AlgebraicGeometry.Space.SpacesEtale.isLocallySurjective_signTwistToExteriorPower` and
   `AlgebraicGeometry.Space.SpacesEtale.isLocallyInjective_signTwistToExteriorPower`: the map
@@ -76,7 +76,7 @@ surjective on points is an isomorphism.
 Local injectivity needs no covering at all: over an object with a point the map is injective,
 and an object with no points is covered by the empty sieve.  Injectivity over an object with a
 point is a statement about free abelian groups, isolated as
-`FreeAddCommGroup.eq_zero_of_wedge_eq_zero`: the components of a morphism into `W_p` are
+`FreeAbelianGroup.eq_zero_of_wedge_eq_zero`: the components of a morphism into `W_p` are
 pairwise distinct, morphisms with the same set of components differ by a permutation of the
 factors, and the determinant of the coefficients at a chosen such set distinguishes the sets
 and computes the signs.  Separatedness of `f` is not used for this half.
@@ -178,15 +178,15 @@ end exteriorPower
 
 /-! ### Free abelian groups and determinants of incidence matrices -/
 
-namespace FreeAddCommGroup
+namespace FreeAbelianGroup
 
 /-- The free abelian group on a type is spanned over `ℤ` by its generators. -/
 theorem span_range_of (α : Type*) :
-    Submodule.span ℤ (Set.range (FreeAddCommGroup.of : α → FreeAddCommGroup α)) = ⊤ := by
+    Submodule.span ℤ (Set.range (FreeAbelianGroup.of : α → FreeAbelianGroup α)) = ⊤ := by
   refine le_antisymm le_top ?_
   intro x hx
   clear hx
-  induction x using FreeAddCommGroup.induction_on with
+  induction x using FreeAbelianGroup.induction_on with
   | zero => exact Submodule.zero_mem _
   | of a => exact Submodule.subset_span ⟨a, rfl⟩
   | neg y hy => exact Submodule.neg_mem _ hy
@@ -194,13 +194,13 @@ theorem span_range_of (α : Type*) :
 
 /-- An additive map out of a free abelian group is the sum, over the support, of the
 coefficients acting on the values at the generators. -/
-theorem map_eq_sum_support {α M : Type*} [AddCommGroup M] (f : FreeAddCommGroup α →+ M)
-    (z : FreeAddCommGroup α) : f z = ∑ a ∈ z.support, coeff a z • f (of a) := by
+theorem map_eq_sum_support {α M : Type*} [AddCommGroup M] (f : FreeAbelianGroup α →+ M)
+    (z : FreeAbelianGroup α) : f z = ∑ a ∈ z.support, coeff a z • f (of a) := by
   conv_lhs => rw [eq_sum_support_coeff_smul_of z]
   rw [map_sum]
   exact Finset.sum_congr rfl fun a _ => map_zsmul _ _ _
 
-end FreeAddCommGroup
+end FreeAbelianGroup
 
 namespace Function
 
@@ -233,7 +233,7 @@ end Matrix
 
 /-! ### A relation among sign-twisted generators whose wedges vanish -/
 
-namespace FreeAddCommGroup
+namespace FreeAbelianGroup
 
 /-- **The sign relations are all the relations among wedges of injective tuples.** Let a family
 of injective `n`-tuples in a type `A` be indexed by `α`, let `q` be an additive map out of the
@@ -248,12 +248,12 @@ other groups and computes those signs on the chosen one.  Hence the signed coeff
 group sum to zero. -/
 theorem eq_zero_of_wedge_eq_zero {α A : Type*} {n : ℕ} (cmp : α → Fin n → A)
     (hinj : ∀ a, Function.Injective (cmp a)) {Q : Type*} [AddCommGroup Q]
-    (q : FreeAddCommGroup α →+ Q)
+    (q : FreeAbelianGroup α →+ Q)
     (hq : ∀ (a b : α) (σ : Equiv.Perm (Fin n)), cmp a = cmp b ∘ σ →
       q (of a) = (Equiv.Perm.sign σ : ℤ) • q (of b))
-    (w : FreeAddCommGroup α →+ ⋀[ℤ]^n (FreeAddCommGroup A))
+    (w : FreeAbelianGroup α →+ ⋀[ℤ]^n (FreeAbelianGroup A))
     (hw : ∀ a, w (of a) = exteriorPower.ιMulti ℤ n fun i => of (cmp a i))
-    (z : FreeAddCommGroup α) (hz : w z = 0) : q z = 0 := by
+    (z : FreeAbelianGroup α) (hz : w z = 0) : q z = 0 := by
   classical
   rw [map_eq_sum_support q z, ← Finset.sum_fiberwise_of_maps_to
     (g := fun a => Set.range (cmp a)) (t := z.support.image fun a => Set.range (cmp a))
@@ -327,7 +327,7 @@ theorem eq_zero_of_wedge_eq_zero {α A : Type*} {n : ℕ} (cmp : α → Fin n �
         Finset.sum_smul.symm
     _ = 0 := by rw [hzerosum, zero_smul]
 
-end FreeAddCommGroup
+end FreeAbelianGroup
 
 /-! ### The locus where two morphisms into `U` agree -/
 
@@ -574,11 +574,11 @@ tuple. -/
 theorem presheafExteriorPower_map_ιMulti_of (U : SpacesEtale B S hS X) (n : ℕ)
     {V V' : SpacesEtale B S hS X} (g : V' ⟶ V) (a : Fin n → (V ⟶ U)) :
     (AddCommGrpCat.presheafExteriorPower (freeAbelianRepresentablePresheaf B S hS X U) n).map
-        g.op (exteriorPower.ιMulti ℤ n fun i => FreeAddCommGroup.of (a i)) =
-      exteriorPower.ιMulti ℤ n fun i => FreeAddCommGroup.of (g ≫ a i) := by
+        g.op (exteriorPower.ιMulti ℤ n fun i => FreeAbelianGroup.of (a i)) =
+      exteriorPower.ιMulti ℤ n fun i => FreeAbelianGroup.of (g ≫ a i) := by
   change exteriorPower.map n
       ((freeAbelianRepresentablePresheaf B S hS X U).map g.op).hom.toIntLinearMap
-      (exteriorPower.ιMulti ℤ n fun i => FreeAddCommGroup.of (a i)) = _
+      (exteriorPower.ιMulti ℤ n fun i => FreeAbelianGroup.of (a i)) = _
   refine Eq.trans (exteriorPower.map_apply_ιMulti _ _) ?_
   congr 1
 
@@ -590,7 +590,7 @@ theorem signTwistToExteriorPower_app_twistedGenerator (U : SpacesEtale B S hS X)
     (signTwistToExteriorPower B S hS X U n hsep).app (op V)
         (twistedGenerator (diagonalComplement B S hS X U n hsep)
           (diagonalComplementAut B S hS X U n hsep) Equiv.Perm.sign ψ) =
-      exteriorPower.ιMulti ℤ n fun i => FreeAddCommGroup.of
+      exteriorPower.ιMulti ℤ n fun i => FreeAbelianGroup.of
         (ψ ≫ diagonalComplementι B S hS X U n hsep ≫ Pi.π (fun _ : Fin n => U) i) :=
   signTwistToExteriorPowerApp_twistedGenerator B S hS X U n hsep (op V) ψ
 
@@ -634,7 +634,7 @@ theorem isLocallySurjective_signTwistToExteriorPower (U : SpacesEtale B S hS X) 
   intro V s
   have hgen : ∀ a : Fin n → (V ⟶ U),
       Presheaf.imageSieve (signTwistToExteriorPower B S hS X U n hsep)
-        (exteriorPower.ιMulti ℤ n fun i => FreeAddCommGroup.of (a i)) ∈
+        (exteriorPower.ιMulti ℤ n fun i => FreeAbelianGroup.of (a i)) ∈
           topology B S hS X V := by
     intro a
     obtain ⟨R, hR, hdich⟩ := exists_mem_topology_collisionSet_dichotomy B S hS X U hsep a
@@ -642,9 +642,9 @@ theorem isLocallySurjective_signTwistToExteriorPower (U : SpacesEtale B S hS X) 
     intro V' g hg
     by_cases hex : ∃ i j : Fin n, i ≠ j ∧ g ≫ a i = g ≫ a j
     · obtain ⟨i, j, hij, hgij⟩ := hex
-      have hz : (exteriorPower.ιMulti ℤ n fun k => FreeAddCommGroup.of (g ≫ a k)) = 0 :=
+      have hz : (exteriorPower.ιMulti ℤ n fun k => FreeAbelianGroup.of (g ≫ a k)) = 0 :=
         (exteriorPower.ιMulti ℤ n).map_eq_zero_of_eq _
-          (congrArg FreeAddCommGroup.of hgij) hij
+          (congrArg FreeAbelianGroup.of hgij) hij
       refine ⟨0, ?_⟩
       rw [presheafExteriorPower_map_ιMulti_of, hz]
       exact map_zero _
@@ -668,8 +668,8 @@ theorem isLocallySurjective_signTwistToExteriorPower (U : SpacesEtale B S hS X) 
       rw [signTwistToExteriorPower_app_twistedGenerator,
         presheafExteriorPower_map_ιMulti_of]
       exact congrArg (fun k => exteriorPower.ιMulti ℤ n k)
-        (funext fun i => congrArg FreeAddCommGroup.of (hcomp i))
-  let N : AddSubgroup (⋀[ℤ]^n (FreeAddCommGroup (V ⟶ U))) :=
+        (funext fun i => congrArg FreeAbelianGroup.of (hcomp i))
+  let N : AddSubgroup (⋀[ℤ]^n (FreeAbelianGroup (V ⟶ U))) :=
     { carrier := {t | Presheaf.imageSieve (signTwistToExteriorPower B S hS X U n hsep) t ∈
         topology B S hS X V}
       zero_mem' := by
@@ -693,10 +693,10 @@ theorem isLocallySurjective_signTwistToExteriorPower (U : SpacesEtale B S hS X) 
         exact (map_neg _ x).symm }
   have hN : N = ⊤ := by
     refine exteriorPower.eq_top_of_ιMulti_mem n N _
-      (FreeAddCommGroup.span_range_of (V ⟶ U)) ?_
+      (FreeAbelianGroup.span_range_of (V ⟶ U)) ?_
     intro m hm
     choose a ha using hm
-    have hmeq : m = fun i => FreeAddCommGroup.of (a i) := funext fun i => (ha i).symm
+    have hmeq : m = fun i => FreeAbelianGroup.of (a i) := funext fun i => (ha i).symm
     rw [hmeq]
     exact hgen a
   have hsN : s ∈ N := by rw [hN]; exact AddSubgroup.mem_top s
@@ -763,10 +763,10 @@ complement is determined by its components, and translating by a permutation per
 theorem quotient_mk_eq_zero_of_signTwistToExteriorPower_app_eq_zero (U : SpacesEtale B S hS X)
     (n : ℕ) (hsep : IsSeparated B S hS U.obj.hom.hom) (V : (SpacesEtale B S hS X)ᵒᵖ)
     (y : points B S hS (underlying B S hS X V.unop).obj)
-    (z : FreeAddCommGroup (V.unop ⟶ diagonalComplement B S hS X U n hsep))
+    (z : FreeAbelianGroup (V.unop ⟶ diagonalComplement B S hS X U n hsep))
     (hz : (signTwistToExteriorPower B S hS X U n hsep).app V (QuotientAddGroup.mk z) = 0) :
     (QuotientAddGroup.mk z : (signTwistPresheaf B S hS X U n hsep).obj V) = 0 := by
-  refine FreeAddCommGroup.eq_zero_of_wedge_eq_zero
+  refine FreeAbelianGroup.eq_zero_of_wedge_eq_zero
     (diagonalComplementComponents B S hS X U n hsep)
     (injective_diagonalComplementComponents B S hS X U n hsep y)
     (QuotientAddGroup.mk' (characterRelations (diagonalComplement B S hS X U n hsep)

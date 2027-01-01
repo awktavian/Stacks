@@ -279,12 +279,12 @@ theorem vanishesTwo_of_killed_by_prime {p : ℕ} (hp : p.Prime)
           obtain ⟨n, h2⟩ := hpowK (u : G) u.property
           refine ⟨n, (QuotientGroup.eq_one_iff _).2 (Subgroup.mem_comap.2 ?_)⟩
           simpa using h2
-    · exact fun a ↦ (hA a).preimage continuous_subtypeVal
+    · exact fun a ↦ (hA a).preimage continuous_subtype_val
     · exact fun u hu a ↦ hKtriv (u : G) (Subgroup.mem_comap.1 hu) a
   intro F hFlc hF
   have hFres : IsLocallyConstant fun q : ↥U₀ × ↥U₀ ↦ F ((q.1 : G), (q.2 : G)) :=
-    hFlc.comp_continuous ((continuous_subtypeVal.comp continuous_fst).prodMk
-      (continuous_subtypeVal.comp continuous_snd))
+    hFlc.comp_continuous ((continuous_subtype_val.comp continuous_fst).prodMk
+      (continuous_subtype_val.comp continuous_snd))
   have hFrescoc : IsCocycle₂ fun q : ↥U₀ × ↥U₀ ↦ F ((q.1 : G), (q.2 : G)) :=
     fun g h j ↦ hF (g : G) (h : G) (j : G)
   obtain ⟨y, hylc, hy⟩ := hUvan _ hFres hFrescoc

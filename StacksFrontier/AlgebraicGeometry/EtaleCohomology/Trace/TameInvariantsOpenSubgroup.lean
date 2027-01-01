@@ -85,7 +85,7 @@ theorem exists_forall_mem_of_mem_congruenceSubgroup (hρ : Continuous ρ) {J : S
     (H : Set J)ᶜ ∩ ((congruenceSubgroup ℓ r N).comap (ρ.comp J.subtype) : Set J)
   have hclosed : ∀ N, IsClosed (C N) := fun N =>
     hH.isClosed_compl.inter (Subgroup.isClosed_of_isOpen _
-      ((isOpen_congruenceSubgroup N).preimage (hρ.comp continuous_subtypeVal)))
+      ((isOpen_congruenceSubgroup N).preimage (hρ.comp continuous_subtype_val)))
   have hempty : ∃ N, C N = ∅ := by
     by_contra hne
     push Not at hne

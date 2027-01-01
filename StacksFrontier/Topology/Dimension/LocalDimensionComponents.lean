@@ -83,7 +83,7 @@ theorem length_le_topologicalKrullDim_of_forall_subset
   let F : Fin (p.length + 1) → IrreducibleCloseds T := fun i =>
     ⟨Subtype.val ⁻¹' (p.toFun i : Set X),
       isIrreducible_preimage_subtypeVal (p.toFun i).isIrreducible (hpT i),
-      (p.toFun i).isClosed.preimage continuous_subtypeVal⟩
+      (p.toFun i).isClosed.preimage continuous_subtype_val⟩
   have hFmono : StrictMono F := by
     refine Fin.strictMono_iff_lt_succ.2 fun i => ?_
     have hlt : p.toFun i.castSucc < p.toFun i.succ := p.step i
@@ -186,7 +186,7 @@ theorem exists_mem_irreducibleComponents_topologicalKrullDimAt_eq_of_noetherianS
     refine topologicalKrullDim_le_of_finite_isClosed_cover (Set.finite_range _) ?_ hWcover ?_
     · rintro C ⟨D, rfl⟩
       exact (isClosed_of_mem_irreducibleComponents D.val
-          D.property.1).preimage continuous_subtypeVal
+          D.property.1).preimage continuous_subtype_val
     · rintro C ⟨D, rfl⟩
       change topologicalKrullDim ↥(Subtype.val ⁻¹' D.val : Set ↥W) ≤
         topologicalKrullDimAt ↥D₀ ⟨y, hD₀mem.2⟩
@@ -217,7 +217,7 @@ theorem closure_image_mem_irreducibleComponents_of_isOpen
     {D : Set N} (hD : D ∈ irreducibleComponents N) :
     closure (Subtype.val '' D) ∈ irreducibleComponents X := by
   have himg : IsIrreducible (Subtype.val '' D : Set X) :=
-    hD.1.image _ continuous_subtypeVal.continuousOn
+    hD.1.image _ continuous_subtype_val.continuousOn
   refine ⟨isIrreducible_iff_closure.mpr himg, fun Z hZ hsub => ?_⟩
   have hZN : (Z ∩ N).Nonempty := by
     obtain ⟨w, hw⟩ := hD.1.nonempty
@@ -272,7 +272,7 @@ theorem topologicalKrullDimAt_closure_image_eq_of_isOpen
       ext z
       exact ⟨fun h => (himg.subset h).2, fun h => himg.symm.subset ⟨z.property, h⟩⟩
     rw [hset]
-    exact hN.preimage continuous_subtypeVal
+    exact hN.preimage continuous_subtype_val
   have hpt : (hN.isOpenEmbedding_subtypeVal.isEmbedding.homeomorphImage D) ⟨w, hwD⟩ =
       (⟨(w : X), ⟨w, hwD, rfl⟩⟩ : (Subtype.val '' D : Set X)) := Subtype.ext rfl
   calc topologicalKrullDimAt ↥(closure (Subtype.val '' D))

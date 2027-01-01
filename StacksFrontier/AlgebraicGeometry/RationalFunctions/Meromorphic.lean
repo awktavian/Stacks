@@ -147,8 +147,8 @@ theorem mem_of_dense_of_mem_genericPoints
       ⟨η.val, subset_closure (Set.mem_singleton _), ⟨⟨η.val, hηV⟩, rfl⟩⟩
   have hmem : (⟨η.val, hηV⟩ : (V : Set X)) ∈ (Subtype.val ⁻¹' (U : Set X) : Set (V : Set X)) :=
     mem_of_dense_of_closure_singleton_mem_irreducibleComponents
-      (hfinite V hVaff.isCompact) (U.isOpen.preimage continuous_subtypeVal)
-      (hU.preimage V.isOpen.isOpenMap_subtypeVal) hcomp
+      (hfinite V hVaff.isCompact) (U.isOpen.preimage continuous_subtype_val)
+      (hU.preimage V.isOpen.isOpenMap_subtype_val) hcomp
   exact hmem
 
 /-! ### Restriction to a dense open set is bijective on the sheaf of total quotient rings -/

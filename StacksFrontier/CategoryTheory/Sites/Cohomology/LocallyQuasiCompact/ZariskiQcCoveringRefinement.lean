@@ -153,14 +153,14 @@ theorem exists_properMap_zariskiRefinement_of_compactFamily {U V : S.category} (
   let _ (i : Fin n) : CompactSpace (E i) := isCompact_iff_compactSpace.mp (hK i)
   let Z := Σ i, E i
   let ai (i : Fin n) : C(E i, U.obj) :=
-    ⟨fun z => r i z, (r i).hom.hom.hom.continuous.comp continuous_subtypeVal⟩
+    ⟨fun z => r i z, (r i).hom.hom.hom.continuous.comp continuous_subtype_val⟩
   have hlt (i : Fin n) : Cardinal.mk (E i) < S.qcSite.cutoff :=
     (Cardinal.mk_set_le (K i)).trans_lt (D i).property
   let a : C(Z, U.obj) := ⟨fun z => ai z.1 z.2, continuous_sigma fun i => (ai i).continuous⟩
   let v' : C(V.obj, U.obj) := v.hom.hom.hom
   let W : S.category := eqSubtypeObj S U V v' a (lt_cutoff_sigma S E hlt)
   let f : W ⟶ V := ofContinuousMap S ⟨fun p => (p : V.obj × Z).1,
-    continuous_fst.comp continuous_subtypeVal⟩
+    continuous_fst.comp continuous_subtype_val⟩
   have hp : IsProperMap (f : W.obj → V.obj) :=
     isProperMap_subtype_fst v'.continuous a.continuous.isProperMap
   have hs : Function.Surjective (f : W.obj → V.obj) := fun y =>

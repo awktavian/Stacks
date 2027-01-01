@@ -226,7 +226,7 @@ public theorem isOpen_ker_projection {B : Type u} {A : Type v} [CommRing B] [Com
     discreteTopology_bot _
   change IsOpen ((fun x : CompletionOver f => x.val J) ⁻¹' {0})
   exact (isOpen_discrete ({0} : Set (A ⧸ extendedIdeal f J))).preimage
-    ((continuous_apply J).comp continuous_subtypeVal)
+    ((continuous_apply J).comp continuous_subtype_val)
 
 /-- The kernel of a projection from the relative completion is the closure of the ideal
 extended from the corresponding weak ideal of definition of the base ring. -/

@@ -121,7 +121,7 @@ private theorem isClosed_range_on_basicOpen {X : Scheme.{u}}
   have hpre : IsClosed {p : U |
       p.val ∈ PrimeSpectrum.zeroLocus (I : Set A) ∪
         Set.range (j : X → Spec (CommRingCat.of A))} :=
-    hclosed.preimage continuous_subtypeVal
+    hclosed.preimage continuous_subtype_val
   have heq : {p : U |
       p.val ∈ PrimeSpectrum.zeroLocus (I : Set A) ∪
         Set.range (j : X → Spec (CommRingCat.of A))} =

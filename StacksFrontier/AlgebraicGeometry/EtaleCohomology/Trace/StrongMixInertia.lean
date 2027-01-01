@@ -149,7 +149,7 @@ public theorem exists_norm_sq_mul_pow_eq_of_forall_isOpen
     · exact Subgroup.isClosed_of_isOpen _ ((isOpen_congruenceSubgroup 1).preimage (hρ₃c.comp hφ))
   have : CompactSpace J := isCompact_iff_compactSpace.mp hJ.isCompact
   let t' : J →* Multiplicative ℤ_[ℓ] := t.comp (Subgroup.inclusion hJI)
-  have ht' : Continuous t' := htc.comp (continuous_subtypeVal.subtype_mk fun x => hJI x.property)
+  have ht' : Continuous t' := htc.comp (continuous_subtype_val.subtype_mk fun x => hJI x.property)
   have hker₂ : ∀ τ : J, t' τ = 1 → (ρ₂.comp φ) τ = 1 := fun τ h =>
     map_eq_one_of_forall_exists_coprime_pow_mem (ρ := ρ₂.comp φ) (σ := (τ : Gal(L/K)))
       (hρ₂c.comp hφ) τ.property.1.2 (htker _ h)

@@ -60,7 +60,7 @@ intersection with `V`. -/
 private lemma isCompact_inter_preimage_of_isCompact_subtype {Y T : Type*} [TopologicalSpace Y]
     [TopologicalSpace T] (g : Y → T) (V : Set Y) (W : Set T)
     (h : IsCompact ((fun x : V => g x.val) ⁻¹' W)) : IsCompact (V ∩ g ⁻¹' W) := by
-  convert h.image continuous_subtypeVal using 1
+  convert h.image continuous_subtype_val using 1
   ext x
   simp [and_comm]
 

@@ -83,7 +83,7 @@ variable [∀ i, TopologicalSpace (X i)]
 
 /-- The projections of the inverse limit are continuous. -/
 theorem continuous_inverseLimitProj (i : I) : Continuous (inverseLimitProj f i) :=
-  (continuous_apply i).comp continuous_subtypeVal
+  (continuous_apply i).comp continuous_subtype_val
 
 /-- **Stacks 09XV**, first step. Over a directed index set the preimages `p i ⁻¹' U` of the opens
 `U` of the spaces of the system form a basis for the topology of the inverse limit: a basic open of

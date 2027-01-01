@@ -121,7 +121,7 @@ theorem isOpen_pointSet_curvesSmooth_in_lciPlus_of_equivalence :
         hE).val.pointSet B integerBase hZ)) := by
   let := Stack.pointTopology B integerBase hZ 𝒳.val
   exact ⟨pointSet_curvesSmooth_subset_lciPlus_of_equivalence B hZ 𝒳 E hE,
-    (Stack.OpenSubstack.isOpen_pointSet B integerBase hZ _).preimage continuous_subtypeVal⟩
+    (Stack.OpenSubstack.isOpen_pointSet B integerBase hZ _).preimage continuous_subtype_val⟩
 
 include hE in
 /-- A morphism of families of curves, read in an algebraic stack `𝒳` through an equivalence `E`

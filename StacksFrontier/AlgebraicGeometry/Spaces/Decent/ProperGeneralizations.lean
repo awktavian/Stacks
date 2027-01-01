@@ -300,7 +300,7 @@ theorem jacobsonSpace_properGeneralizations (hX : IsAlgebraicSpace B S hS X)
     · exact Set.mem_singleton_iff.mpr hwy
     · exact absurd ⟨w, hw, hwy⟩ hcon
   have hyz : (y : points B S hS X) ⤳ (z : points B S hS X) :=
-    (specializes_iff_mem_closure.mpr hzy).map continuous_subtypeVal
+    (specializes_iff_mem_closure.mpr hzy).map continuous_subtype_val
   -- Lift the chain `y ⤳ z ⤳ x` to the chart twice, by Stacks 03K2.
   obtain ⟨pz, hpzp, hpzmap⟩ := exists_specializes_pointsMap_eq_of_isEtale B S hS hX z.property.1
     (fun V hV ψ hψ ↦ (hγ (z : points B S hS X) V hV ψ hψ).1) U φ hφ p hp

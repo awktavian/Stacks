@@ -78,8 +78,8 @@ theorem isSheaf_locallyConstantIntPresheaf : (locallyConstantIntPresheaf X).IsSh
     set F : Set (U i₀ : Set X) := {p | s₀ p = s₀ ⟨y₀.val, hidx y₀⟩}
     set T : Set X := (Subtype.val : ↥(U i₀ : Set X) → X) '' F
     have hF : IsOpen T :=
-      (U i₀).isOpen.isOpenMap_subtypeVal _ (s₀.isLocallyConstant.isOpen_fiber _)
-    refine ⟨Subtype.val ⁻¹' T, hF.preimage continuous_subtypeVal,
+      (U i₀).isOpen.isOpenMap_subtype_val _ (s₀.isLocallyConstant.isOpen_fiber _)
+    refine ⟨Subtype.val ⁻¹' T, hF.preimage continuous_subtype_val,
       ⟨⟨y₀.val, hidx y₀⟩, rfl, rfl⟩, ?_⟩
     rintro y ⟨p, hp, hpy⟩
     have hy : y.val ∈ U i₀ := hpy ▸ p.property
@@ -149,7 +149,7 @@ instance isLocallySurjective_constToLocallyConstantInt :
     let F : Set (V : Set X) := {p | s' p = s' ⟨y, hy⟩}
     set T : Set X := (Subtype.val : ↥(V : Set X) → X) '' F
     have hF : IsOpen T :=
-      V.isOpen.isOpenMap_subtypeVal _ (s'.isLocallyConstant.isOpen_fiber _)
+      V.isOpen.isOpenMap_subtype_val _ (s'.isLocallyConstant.isOpen_fiber _)
     have hle : (⟨T, hF⟩ : Opens X) ≤ V := by
       rintro _ ⟨p, -, rfl⟩
       exact p.property

@@ -180,7 +180,7 @@ public theorem exists_etaleNeighborhood_disjoint_closed_decomposition_of_unramif
       simpa [g, Scheme.Hom.resLE_id] using (inferInstance : IsOpenImmersion (Y.homOfLE (hV₁le a)))
     apply IsClosedImmersion.of_isPreimmersion
     rw [hg_range]
-    exact (hV₁closed a).preimage continuous_subtypeVal
+    exact (hV₁closed a).preimage continuous_subtype_val
   have hV₁mapci (a : A) : IsClosedImmersion ((V₁ a).ι ≫ pullback.snd f U.toBase) := by
     have hι : g a ≫ (V₀ a).ι = (V₁ a).ι := by
       simpa only [g, Category.comp_id] using

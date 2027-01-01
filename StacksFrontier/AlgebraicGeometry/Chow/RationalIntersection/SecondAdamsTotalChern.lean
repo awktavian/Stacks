@@ -179,7 +179,7 @@ theorem induction_on_classOf {P : VectorBundleKZero X → Prop} (a : VectorBundl
     (hzero : P 0) (hadd : ∀ a b, P a → P b → P (a + b)) (hneg : ∀ a, P a → P (-a)) : P a := by
   induction a using QuotientAddGroup.induction_on with
   | H z =>
-    induction z using FreeAddCommGroup.induction_on with
+    induction z using FreeAbelianGroup.induction_on with
     | zero => exact hzero
     | of M =>
       by_cases hM : Stacks.FiniteLocallyFree.IsFiniteLocallyFree.{u, u, u} (R := X.ringCatSheaf) M

@@ -175,7 +175,7 @@ private theorem topologicalKrullDim_le_of_isClosed_injOn {X Y : Type*} [Topologi
     topologicalKrullDim A ≤ topologicalKrullDim B := by
   have : QuasiSober A := hA.isClosedEmbedding_subtypeVal.quasiSober
   exact Topology.topologicalKrullDim_le_of_injOn_specializes
-    (fun a : A => (⟨f a, hAB a a.property⟩ : B)) ((hf.comp continuous_subtypeVal).subtype_mk _)
+    (fun a : A => (⟨f a, hAB a a.property⟩ : B)) ((hf.comp continuous_subtype_val).subtype_mk _)
     fun a b _ he => Subtype.ext (hinj a.property b.property (congrArg Subtype.val he))
 
 /-- **The collinear triples over a closed point of `𝐏(V) ×_k 𝐏(V)` whose two points are distinct

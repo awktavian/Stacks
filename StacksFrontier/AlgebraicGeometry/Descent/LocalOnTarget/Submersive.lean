@@ -67,7 +67,7 @@ private lemma quotientMap_isZariskiLocalAtTarget :
     fun hs ↦ hs.preimage hf⟩, fun y ↦ ?_⟩
   · refine hU.isOpen_iff_coe_preimage.mpr fun i ↦ ((h i).isCoinducing.isOpen_preimage).mp ?_
     simpa [Set.restrictPreimage, Set.preimage_preimage, Function.comp_def] using
-      hs.preimage (continuous_subtypeVal : Continuous (Subtype.val : f ⁻¹' (U i : Set β) → α))
+      hs.preimage (continuous_subtype_val : Continuous (Subtype.val : f ⁻¹' (U i : Set β) → α))
   · obtain ⟨i, hy⟩ := hU.exists_mem y
     obtain ⟨x, hx⟩ := (h i).surjective ⟨y, hy⟩
     exact ⟨x.val, congrArg Subtype.val hx⟩

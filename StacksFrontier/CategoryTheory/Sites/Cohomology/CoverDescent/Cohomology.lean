@@ -478,17 +478,17 @@ def freeAbelianSheafIsoConstantSheafOfUnique (Q : Cᵒᵖ ⥤ Type w) (hQ : ∀ 
       (constantSheaf J AddCommGrpCat.{w}).obj (AddCommGrpCat.of (ULift.{w} ℤ)) :=
   (presheafToSheaf J AddCommGrpCat.{w}).mapIso (NatIso.ofComponents
     (fun y => letI := hQ y
-      ((FreeAddCommGroup.uniqueEquiv _).trans AddEquiv.ulift.symm).toAddCommGrpIso)
+      ((FreeAbelianGroup.uniqueEquiv _).trans AddEquiv.ulift.symm).toAddCommGrpIso)
     (fun {y y'} f => by
       let := hQ y
       let := hQ y'
       apply AddCommGrpCat.hom_ext
-      apply FreeAddCommGroup.lift_ext
+      apply FreeAbelianGroup.lift_ext
       intro t
-      change AddEquiv.ulift.symm ((FreeAddCommGroup.uniqueEquiv _)
-          (FreeAddCommGroup.map (Q.map f) (FreeAddCommGroup.of t))) =
-        AddEquiv.ulift.symm ((FreeAddCommGroup.uniqueEquiv _) (FreeAddCommGroup.of t))
-      simp [FreeAddCommGroup.uniqueEquiv]))
+      change AddEquiv.ulift.symm ((FreeAbelianGroup.uniqueEquiv _)
+          (FreeAbelianGroup.map (Q.map f) (FreeAbelianGroup.of t))) =
+        AddEquiv.ulift.symm ((FreeAbelianGroup.uniqueEquiv _) (FreeAbelianGroup.of t))
+      simp [FreeAbelianGroup.uniqueEquiv]))
 
 end Unique
 

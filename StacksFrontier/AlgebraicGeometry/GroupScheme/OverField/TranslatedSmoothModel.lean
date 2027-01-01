@@ -223,7 +223,7 @@ theorem exists_smooth_affine_model {k : Type u} [Field k] [PerfectField k] {Y : 
   obtain ⟨v, hv⟩ := hV'
   obtain ⟨v', hv'v, hv'ξ⟩ := exists_specializes_of_isFlatAt π ⟨v, hV'V hv⟩ (hflat v hv)
     (genericPoint_specializes _)
-  have hv'V' : v'.val ∈ V' := (hv'v.map continuous_subtypeVal).mem_open V'.is_open' hv
+  have hv'V' : v'.val ∈ V' := (hv'v.map continuous_subtype_val).mem_open V'.is_open' hv
   have hv'X₀ : v'.val ∈ V.ι ''ᵁ (π ⁻¹ᵁ X₀) := ⟨v', show π v' ∈ X₀ by rw [hv'ξ]; exact hξX₀, rfl⟩
   obtain ⟨W, hW, hvW, hWsub⟩ := exists_isAffineOpen_mem_and_subset
     (U := V' ⊓ V.ι ''ᵁ (π ⁻¹ᵁ X₀)) ⟨hv'V', hv'X₀⟩

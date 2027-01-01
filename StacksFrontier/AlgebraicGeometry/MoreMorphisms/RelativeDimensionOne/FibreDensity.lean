@@ -102,7 +102,7 @@ theorem dense_preimage_fiberι_of_surjective {T V : Scheme.{u}} (p : X ⟶ V) (t
       change p (ν y'.val) = s
       rw [hpt, show q y'.val = q y from y'.property, hys]⟩
   rw [← show φ ⟨y, rfl⟩ = x from Subtype.ext hy]
-  exact map_mem_closure ((ν.continuous.comp continuous_subtypeVal).subtype_mk _)
+  exact map_mem_closure ((ν.continuous.comp continuous_subtype_val).subtype_mk _)
     ((dense_preimage_fiberι_iff q (q y) _).mp (hdense (q y)) ⟨y, rfl⟩) fun _ h => h
 
 end AlgebraicGeometry

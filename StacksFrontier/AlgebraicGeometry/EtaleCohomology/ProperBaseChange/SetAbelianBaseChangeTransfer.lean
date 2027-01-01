@@ -261,19 +261,19 @@ section FreeEqualizer
 
 /-- **A set is the equalizer of the two maps `ℤ[S] ⇉ ℤ[ℤ[S]]`**, `x ↦ [x]` and the image of
 `s ↦ [s]` under `ℤ[-]`: an element on which they agree is a generator. -/
-lemma FreeAddCommGroup.exists_of_eq_of_of_eq_map {S : Type*} (x : FreeAddCommGroup S)
-    (h : FreeAddCommGroup.of x = FreeAddCommGroup.map FreeAddCommGroup.of x) :
-    ∃ s, FreeAddCommGroup.of s = x := by
+lemma FreeAbelianGroup.exists_of_eq_of_of_eq_map {S : Type*} (x : FreeAbelianGroup S)
+    (h : FreeAbelianGroup.of x = FreeAbelianGroup.map FreeAbelianGroup.of x) :
+    ∃ s, FreeAbelianGroup.of s = x := by
   by_contra hne
   push Not at hne
-  have h0 : (FreeAddCommGroup.coeff x).comp (FreeAddCommGroup.map FreeAddCommGroup.of) = 0 := by
-    refine FreeAddCommGroup.lift_ext _ _ fun s ↦ ?_
-    simp [FreeAddCommGroup.coeff, hne s]
-  have h1 := congrArg (FreeAddCommGroup.coeff x) h
-  have h2 : FreeAddCommGroup.coeff x (FreeAddCommGroup.map FreeAddCommGroup.of x) = 0 := by
+  have h0 : (FreeAbelianGroup.coeff x).comp (FreeAbelianGroup.map FreeAbelianGroup.of) = 0 := by
+    refine FreeAbelianGroup.lift_ext _ _ fun s ↦ ?_
+    simp [FreeAbelianGroup.coeff, hne s]
+  have h1 := congrArg (FreeAbelianGroup.coeff x) h
+  have h2 : FreeAbelianGroup.coeff x (FreeAbelianGroup.map FreeAbelianGroup.of x) = 0 := by
     rw [← AddMonoidHom.comp_apply, h0, AddMonoidHom.zero_apply]
   rw [h2] at h1
-  simp [FreeAddCommGroup.coeff] at h1
+  simp [FreeAbelianGroup.coeff] at h1
 
 variable {C : Type*} [Category* C] (P : Cᵒᵖ ⥤ Type (u + 1))
 
@@ -282,20 +282,20 @@ abbrev freePresheaf : Cᵒᵖ ⥤ AddCommGrpCat.{u + 1} := P ⋙ AddCommGrpCat.f
 
 /-- The inclusion of a presheaf of sets in its free abelian presheaf. -/
 def freePresheafι : P ⟶ freePresheaf P ⋙ forget AddCommGrpCat.{u + 1} where
-  app U := TypeCat.ofHom fun s ↦ FreeAddCommGroup.of s
+  app U := TypeCat.ofHom fun s ↦ FreeAbelianGroup.of s
   naturality U V a := by
     ext s
-    exact (FreeAddCommGroup.map_of_apply s).symm
+    exact (FreeAbelianGroup.map_of_apply s).symm
 
 /-- The first of the two maps `ℤ[P] ⇉ ℤ[ℤ[P]]`: a section goes to the generator it names. -/
 def freePresheafFst :
     freePresheaf P ⋙ forget AddCommGrpCat.{u + 1} ⟶
       freePresheaf (freePresheaf P ⋙ forget AddCommGrpCat.{u + 1}) ⋙
         forget AddCommGrpCat.{u + 1} where
-  app U := TypeCat.ofHom fun x ↦ FreeAddCommGroup.of x
+  app U := TypeCat.ofHom fun x ↦ FreeAbelianGroup.of x
   naturality U V a := by
     ext x
-    exact (FreeAddCommGroup.map_of_apply x).symm
+    exact (FreeAbelianGroup.map_of_apply x).symm
 
 /-- The second of the two maps `ℤ[P] ⇉ ℤ[ℤ[P]]`: `ℤ[-]` applied to the inclusion of `P`. -/
 def freePresheafSnd :
@@ -309,7 +309,7 @@ def freePresheafSnd :
 lemma freePresheafι_condition :
     freePresheafι P ≫ freePresheafFst P = freePresheafι P ≫ freePresheafSnd P := by
   ext U s
-  exact (FreeAddCommGroup.map_of_apply s).symm
+  exact (FreeAbelianGroup.map_of_apply s).symm
 
 /-- **A presheaf of sets is the equalizer of `ℤ[P] ⇉ ℤ[ℤ[P]]`**, sectionwise. -/
 def isLimitFreePresheafFork :
@@ -318,8 +318,8 @@ def isLimitFreePresheafFork :
   refine (isLimitMapConeForkEquiv ((evaluation Cᵒᵖ (Type (u + 1))).obj U)
     (freePresheafι_condition P)).symm ?_
   refine Classical.choice ((Types.type_equalizer_iff_unique _ _).2 fun x hx ↦ ?_)
-  obtain ⟨s, hs⟩ := FreeAddCommGroup.exists_of_eq_of_of_eq_map x hx
-  refine ⟨s, hs, fun t ht ↦ FreeAddCommGroup.of_injective (ht.trans hs.symm)⟩
+  obtain ⟨s, hs⟩ := FreeAbelianGroup.exists_of_eq_of_of_eq_map x hx
+  refine ⟨s, hs, fun t ht ↦ FreeAbelianGroup.of_injective (ht.trans hs.symm)⟩
 
 end FreeEqualizer
 

@@ -146,9 +146,9 @@ def fiberSupportHomeo {X S : Scheme.{u}} (f : X ⟶ S) (F : X.Modules) [F.IsFini
     simpa using p.property.2⟩
   left_inv p := Subtype.ext ((f.fiberHomeo s).symm_apply_apply p.val)
   right_inv p := Subtype.ext (f.fiberι_fiberHomeo_symm s _)
-  continuous_toFun := ((f.fiberι s).continuous.comp continuous_subtypeVal).subtype_mk _
+  continuous_toFun := ((f.fiberι s).continuous.comp continuous_subtype_val).subtype_mk _
   continuous_invFun :=
-    ((f.fiberHomeo s).symm.continuous.comp (continuous_subtypeVal.subtype_mk _)).subtype_mk _
+    ((f.fiberHomeo s).symm.continuous.comp (continuous_subtype_val.subtype_mk _)).subtype_mk _
 
 /-- If a point of an open embedding's source has maximal local dimension in the target, then
 the two spaces have the same dimension and the point has maximal local dimension in the
@@ -261,9 +261,9 @@ def restrictedFiberHomeo {X S : Scheme.{u}} (f : X ⟶ S) (V : S.Opens) (U : X.O
     apply (f.fiberι s.val).isEmbedding.injective
     simp only [Scheme.Hom.fiberι_fiberHomeo_symm]
   continuous_toFun := Continuous.subtype_mk ((f.fiberHomeo s.val).symm.continuous.comp
-    ((continuous_subtypeVal.comp ((f.resLE V U hUV).fiberι s).continuous).subtype_mk _)) _
+    ((continuous_subtype_val.comp ((f.resLE V U hUV).fiberι s).continuous).subtype_mk _)) _
   continuous_invFun := ((f.resLE V U hUV).fiberHomeo s).symm.continuous.comp
-    ((((f.fiberι s.val).continuous.comp continuous_subtypeVal).subtype_mk _).subtype_mk _)
+    ((((f.fiberι s.val).continuous.comp continuous_subtype_val).subtype_mk _).subtype_mk _)
 
 /-- A nonempty open part of a fibre of a morphism locally of finite type with geometrically
 irreducible fibres has the dimension of the whole fibre. -/

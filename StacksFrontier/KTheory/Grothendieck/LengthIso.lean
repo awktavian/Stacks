@@ -110,7 +110,7 @@ lemma lengthHom_mkModule_residueField :
 theorem eq_lengthHom_smul (x : K0prime R) :
     x = lengthHom R x • K0prime.mkModule R (ResidueField R) := by
   refine QuotientAddGroup.induction_on x fun y => ?_
-  refine FreeAddCommGroup.induction_on y ?_ ?_ ?_ ?_
+  refine FreeAbelianGroup.induction_on y ?_ ?_ ?_ ?_
   · simp
   · intro P
     have hfin : Module.length R P.module ≠ ⊤ := by
@@ -155,10 +155,10 @@ variable (R : Type u) [CommRing R]
 module to its class as a finite module. -/
 noncomputable def toK0prime : K0 R →+ K0prime R :=
   QuotientAddGroup.lift (K0.rels R)
-    (FreeAddCommGroup.lift fun M : FGProj R => K0prime.mkModule R M.carrier) <| by
+    (FreeAbelianGroup.lift fun M : FGProj R => K0prime.mkModule R M.carrier) <| by
     refine AddSubgroup.closure_le _ |>.2 ?_
     rintro y (⟨M, N, rfl⟩ | ⟨M, N, ⟨e⟩, rfl⟩)
-    · simp only [SetLike.mem_coe, AddMonoidHom.mem_ker, map_sub, FreeAddCommGroup.lift_apply_of]
+    · simp only [SetLike.mem_coe, AddMonoidHom.mem_ker, map_sub, FreeAbelianGroup.lift_apply_of]
       change K0prime.mkModule R (M.carrier × N.carrier) - _ - _ = 0
       rw [K0prime.mkModule_prod]
       abel
@@ -168,7 +168,7 @@ noncomputable def toK0prime : K0 R →+ K0prime R :=
 @[simp]
 theorem toK0prime_mk (M : FGProj R) :
     toK0prime R (K0.mk M) = K0prime.mkModule R M.carrier :=
-  FreeAddCommGroup.lift_apply_of _ _
+  FreeAbelianGroup.lift_apply_of _ _
 
 /-- **Stacks 00JK.** Let `R` be a local Artinian ring. The diagram
 $$

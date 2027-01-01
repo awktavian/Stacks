@@ -70,13 +70,13 @@ variable {C : Type w} [Category.{u} C]
 /-- The trace of the free abelian presheaf on the representable presheaf of `U`: the sum of the
 coefficients of a formal integral combination of morphisms into `U`. -/
 def freeYonedaTrace (U : C) : yoneda.obj U ⋙ AddCommGrpCat.free ⟶ constantInt.{u} C where
-  app V := AddCommGrpCat.ofHom (FreeAddCommGroup.lift fun _ => (ULift.up 1 : ULift.{u} ℤ))
+  app V := AddCommGrpCat.ofHom (FreeAbelianGroup.lift fun _ => (ULift.up 1 : ULift.{u} ℤ))
   naturality {V W} f := by
     ext x
-    change FreeAddCommGroup.lift (fun _ => (ULift.up 1 : ULift.{u} ℤ))
-        (FreeAddCommGroup.map (fun g => f.unop ≫ g) x) =
-      FreeAddCommGroup.lift (fun _ => (ULift.up 1 : ULift.{u} ℤ)) x
-    induction x using FreeAddCommGroup.induction_on with
+    change FreeAbelianGroup.lift (fun _ => (ULift.up 1 : ULift.{u} ℤ))
+        (FreeAbelianGroup.map (fun g => f.unop ≫ g) x) =
+      FreeAbelianGroup.lift (fun _ => (ULift.up 1 : ULift.{u} ℤ)) x
+    induction x using FreeAbelianGroup.induction_on with
     | zero => simp
     | of a => simp
     | neg y hy => simp
@@ -85,10 +85,10 @@ def freeYonedaTrace (U : C) : yoneda.obj U ⋙ AddCommGrpCat.free ⟶ constantIn
 /-- The trace of `ℤ[h_U]` takes the value `1` on the generator given by a morphism `V ⟶ U`. -/
 @[simp]
 theorem presheafDual_freeYonedaTrace_of (U : C) (V : Cᵒᵖ) (φ : V.unop ⟶ U) :
-    presheafDual (freeYonedaTrace U) V (FreeAddCommGroup.of φ) = 1 := by
+    presheafDual (freeYonedaTrace U) V (FreeAbelianGroup.of φ) = 1 := by
   change (ULift.moduleEquiv (R := ℤ) (M := ℤ))
-      (FreeAddCommGroup.lift (fun _ => (ULift.up 1 : ULift.{u} ℤ)) (FreeAddCommGroup.of φ)) = 1
-  rw [FreeAddCommGroup.lift_apply_of]
+      (FreeAbelianGroup.lift (fun _ => (ULift.up 1 : ULift.{u} ℤ)) (FreeAbelianGroup.of φ)) = 1
+  rw [FreeAbelianGroup.lift_apply_of]
   rfl
 
 /-- Over every object the Koszul complex of the trace of `ℤ[h_U]` is exact in positive
@@ -99,7 +99,7 @@ theorem presheafKoszulDiff_freeYonedaTrace_exact_app (U : C) (V : Cᵒᵖ) (n : 
       ((presheafKoszulDiff (freeYonedaTrace U) n).app V) := by
   rcases isEmpty_or_nonempty (V.unop ⟶ U) with h | h
   · exact presheafKoszulDiff_exact_app_of_subsingleton _ V
-      (inferInstanceAs (Subsingleton (FreeAddCommGroup (V.unop ⟶ U)))) n
+      (inferInstanceAs (Subsingleton (FreeAbelianGroup (V.unop ⟶ U)))) n
   · obtain ⟨φ⟩ := h
     exact presheafKoszulDiff_exact_app_of_apply_eq_one _ V
       (presheafDual_freeYonedaTrace_of U V φ) n
@@ -111,7 +111,7 @@ theorem presheafKoszulAugmentation_freeYonedaTrace_exact_app (U : C) (V : Cᵒ�
       ((presheafKoszulAugmentation (freeYonedaTrace U)).app V) := by
   rcases isEmpty_or_nonempty (V.unop ⟶ U) with h | h
   · exact presheafKoszulAugmentation_exact_app_of_subsingleton _ V
-      (inferInstanceAs (Subsingleton (FreeAddCommGroup (V.unop ⟶ U))))
+      (inferInstanceAs (Subsingleton (FreeAbelianGroup (V.unop ⟶ U))))
   · obtain ⟨φ⟩ := h
     exact presheafKoszulAugmentation_exact_app_of_apply_eq_one _ V
       (presheafDual_freeYonedaTrace_of U V φ)
@@ -139,7 +139,7 @@ torsion free. -/
 instance isTorsionFree_presheafExteriorPower_freeYoneda (U : C) (n : ℕ) (V : Cᵒᵖ) :
     Module.IsTorsionFree ℤ
       ((presheafExteriorPower (yoneda.obj U ⋙ AddCommGrpCat.free) n).obj V) := by
-  change Module.IsTorsionFree ℤ (⋀[ℤ]^n (FreeAddCommGroup (V.unop ⟶ U)))
+  change Module.IsTorsionFree ℤ (⋀[ℤ]^n (FreeAbelianGroup (V.unop ⟶ U)))
   infer_instance
 
 end AddCommGrpCat
@@ -446,14 +446,14 @@ theorem isLocallySurjective_presheafKoszulAugmentation
     obtain ⟨_, ⟨a₀⟩⟩ := hg
     have a : W ⟶ U := a₀
     let M := (yoneda.obj U ⋙ AddCommGrpCat.free).obj (op W)
-    let y : M := x.down • (FreeAddCommGroup.of a : FreeAddCommGroup (W ⟶ U))
+    let y : M := x.down • (FreeAbelianGroup.of a : FreeAbelianGroup (W ⟶ U))
     refine ⟨(exteriorPower.oneEquiv ℤ M).symm y, ?_⟩
     change (freeYonedaTrace U).app (op W) ((exteriorPower.oneEquiv ℤ M)
       ((exteriorPower.oneEquiv ℤ M).symm y)) = x
     rw [LinearEquiv.apply_symm_apply]
-    change FreeAddCommGroup.lift (fun _ => (ULift.up 1 : ULift.{u} ℤ))
-      (x.down • (FreeAddCommGroup.of a : FreeAddCommGroup (W ⟶ U))) = x
-    rw [map_zsmul, FreeAddCommGroup.lift_apply_of]
+    change FreeAbelianGroup.lift (fun _ => (ULift.up 1 : ULift.{u} ℤ))
+      (x.down • (FreeAbelianGroup.of a : FreeAbelianGroup (W ⟶ U))) = x
+    rw [map_zsmul, FreeAbelianGroup.lift_apply_of]
     ext
     simp
 

@@ -243,7 +243,7 @@ theorem _root_.Stacks.SheafOfModules.isIso_derivedPushforwardUnit_inverseImage
   have hJc : Jc.IsKInjective :=
     inferInstanceAs ((Stacks.Injectives.kInjectiveResolutionFunctor
     (_root_.SheafOfModules.{u + 1} (inverseImageRing J' J P.ι R))).obj M).IsKInjective
-  have key : ∀ X : Type (u + 1), Module.IsTorsionFree ℤ (FreeAddCommGroup X) :=
+  have key : ∀ X : Type (u + 1), Module.IsTorsionFree ℤ (FreeAbelianGroup X) :=
     fun _ => Module.Flat.isTorsionFree
   have hqi : QuasiIso (((pushforwardCocontinuous.{u + 1} u' φ).mapHomologicalComplex
       (ComplexShape.up ℤ)).map q) := by

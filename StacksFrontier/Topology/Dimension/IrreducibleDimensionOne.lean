@@ -90,7 +90,7 @@ theorem closed_irreducible_subset_eq_of_dim_one
     apply (Order.le_krullDim_iff (α := IrreducibleCloseds A) (n := 1)).mp
     rw [← topologicalKrullDim, hAdim, Nat.cast_one]
   let e : A → B := fun x => x.val
-  let j := IrreducibleCloseds.map e continuous_subtypeVal
+  let j := IrreducibleCloseds.map e continuous_subtype_val
   have hj : StrictMono j := IrreducibleCloseds.map_strictMono_of_isInducing
     (f := e) Topology.IsInducing.subtypeVal
   let q := l.map j hj

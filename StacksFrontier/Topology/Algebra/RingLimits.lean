@@ -50,7 +50,7 @@ def limitCone (F : J ⥤ TopCommRingCat.{u}) : Cone F where
   π :=
     { app := fun j =>
         ⟨(Pi.evalRingHom (fun j => (F.obj j).α) j).comp (limitSubring F).subtype,
-         (continuous_apply j).comp continuous_subtypeVal⟩
+         (continuous_apply j).comp continuous_subtype_val⟩
       naturality := by
         intro j k f
         simp only [Functor.const_obj_map]

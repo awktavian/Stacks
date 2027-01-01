@@ -56,7 +56,7 @@ theorem isHomeomorph_toT_closedPointPreimage
     isCompact_iff_compactSpace.mp hclosedY.isCompact
   let e := TopCat.pullbackIsoProdSubtype S.componentMap S.toConnectedComponents
   refine isHomeomorph_iff_continuous_bijective.mpr
-    ⟨S.toT.hom.continuous.comp continuous_subtypeVal, ?_, ?_⟩
+    ⟨S.toT.hom.continuous.comp continuous_subtype_val, ?_, ?_⟩
   · intro y₁ y₂ hT
     have hcond (y : S.Y) :
         ConnectedComponents.mk (S.toX y) = S.toConnectedComponents.hom (S.toT y) :=
@@ -104,7 +104,7 @@ theorem closedPoints_pullback (S : ProfiniteBaseChangeOfComponentMap.{u})
     let e := fiber_pullback_snd_homeomorphic_fiber
       S.componentMap S.toConnectedComponents t
     have hyfiber : IsClosed ({y'} : Set {z : S.Y // S.toT z = t}) :=
-      isClosed_singleton_of_injective_continuous continuous_subtypeVal
+      isClosed_singleton_of_injective_continuous continuous_subtype_val
         Subtype.val_injective hyclosed
     let z := e y'
     have hzfiber :
@@ -142,6 +142,6 @@ theorem closedPoints_pullback (S : ProfiniteBaseChangeOfComponentMap.{u})
     apply mem_closedPoints_iff.mpr
     simpa [a] using
       (WLocalSpace.isClosed_closedPoints.preimage
-        S.toX.hom.continuous).isClosedMap_subtypeVal {a} ha
+        S.toX.hom.continuous).isClosedMap_subtype_val {a} ha
 
 end AlgebraicGeometry.ProEtale

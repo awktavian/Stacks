@@ -63,7 +63,7 @@ public theorem bijective_smul_res_congr (F : Mod X.sheaf) {W : Opens X.carrier}
 /-- The image in `X` of the preimage in `U` of an open `W ≤ U` is `W`. -/
 private theorem functor_obj_preimage_eq {U W : Opens X.carrier} (hW : W ≤ U) :
     U.isOpenEmbedding.isOpenMap.functor.obj
-      ⟨Subtype.val ⁻¹' (W : Set X.carrier), W.isOpen.preimage continuous_subtypeVal⟩ = W := by
+      ⟨Subtype.val ⁻¹' (W : Set X.carrier), W.isOpen.preimage continuous_subtype_val⟩ = W := by
   ext z
   constructor
   · rintro ⟨v, hv, rfl⟩
@@ -100,7 +100,7 @@ public theorem exists_smul_bijective_of_iso_restrict
   refine ⟨U.isOpenEmbedding.isOpenMap.functor.obj (Xs i), ⟨⟨x, hx⟩, hi, rfl⟩,
     isOpenMap_functor_obj_le U (Xs i), e, fun W' hW' => ?_⟩
   let V : Opens Y.carrier := ⟨Subtype.val ⁻¹' (W' : Set X.carrier),
-    (W'.isOpen.preimage continuous_subtypeVal)⟩
+    (W'.isOpen.preimage continuous_subtype_val)⟩
   have hVX : V ≤ Xs i := by
     intro v hv
     obtain ⟨w, hw, hwv⟩ := hW' hv
@@ -128,7 +128,7 @@ public theorem eq_zero_of_isZero_restrict {U : Opens X.carrier} {F : Mod X.sheaf
     (hF : IsZero ((restrictModules X U).obj F)) {W : Opens X.carrier} (hW : W ≤ U)
     (m : F.val.obj (op W)) : m = 0 := by
   let V : Opens (X.restrict U.isOpenEmbedding).carrier :=
-    ⟨Subtype.val ⁻¹' (W : Set X.carrier), W.isOpen.preimage continuous_subtypeVal⟩
+    ⟨Subtype.val ⁻¹' (W : Set X.carrier), W.isOpen.preimage continuous_subtype_val⟩
   have hVW : U.isOpenEmbedding.isOpenMap.functor.obj V = W := functor_obj_preimage_eq hW
   have key : ∀ m' : F.val.obj (op (U.isOpenEmbedding.isOpenMap.functor.obj V)), m' = 0 :=
     fun m' => congrArg (fun f : (restrictModules X U).obj F ⟶ (restrictModules X U).obj F =>

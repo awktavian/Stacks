@@ -61,7 +61,7 @@ public theorem nonempty_topDimIntegralSubscheme {X : Scheme.{u}} (F : X.Modules)
   have hCdim : topologicalKrullDim (C : Set S) = (d : WithBot ℕ∞) :=
     (topologicalKrullDim_irreducibleCloseds C).trans
       (LTSeries.height_last_longestOf.trans hdim)
-  set D : IrreducibleCloseds X := IrreducibleCloseds.map Subtype.val continuous_subtypeVal C
+  set D : IrreducibleCloseds X := IrreducibleCloseds.map Subtype.val continuous_subtype_val C
     with hDdef
   have hD : (D : Set X) = Subtype.val '' (C : Set S) :=
     (hclosed.isClosedEmbedding_subtypeVal.isClosed_iff_image_isClosed.mp C.isClosed).closure_eq

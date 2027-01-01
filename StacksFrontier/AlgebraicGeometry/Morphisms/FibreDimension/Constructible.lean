@@ -123,7 +123,7 @@ private theorem exists_opens_fiberDimension_eq_of_isIrreducible_of_eq_bot {X Y :
     · exact hnotdense hdense
   obtain ⟨z, hzZ, hznot⟩ := Set.not_subset.mp (by simpa [IsDenseIn] using hnotDense)
   let V : Opens Z := ⟨{x | (x : Y) ∉ closure (Set.range f ∩ Z)},
-    (isClosed_closure.preimage continuous_subtypeVal).isOpen_compl⟩
+    (isClosed_closure.preimage continuous_subtype_val).isOpen_compl⟩
   refine ⟨V, ⟨⟨z, hzZ⟩, hznot⟩, fun w ↦ ?_⟩
   have hwEmpty : IsEmpty (f.fiber w.val.val) := by
     refine ⟨fun q ↦ w.property (subset_closure ⟨⟨f.fiberι w.val.val q, ?_⟩, w.val.property⟩)⟩

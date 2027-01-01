@@ -100,7 +100,7 @@ private lemma topologicalKrullDim_le_of_forall_irreducibleComponents_inter
   rw [topologicalKrullDim_eq_iSup_irreducibleComponents ↥F]
   refine iSup_le fun W => iSup_le fun hW => ?_
   have hirr : IsIrreducible ((Subtype.val : ↥F → X) '' W) :=
-    hW.1.image _ continuous_subtypeVal.continuousOn
+    hW.1.image _ continuous_subtype_val.continuousOn
   obtain ⟨C, hC, hWC⟩ := exists_mem_irreducibleComponents_subset_of_isIrreducible _ hirr
   refine le_trans ?_ (h C hC)
   have hm : Topology.IsInducing

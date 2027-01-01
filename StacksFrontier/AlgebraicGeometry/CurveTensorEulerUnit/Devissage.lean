@@ -127,7 +127,7 @@ theorem topologicalKrullDim_le_zero_of_isClosed_of_ne_univ {X : Type*} [Topologi
   let : OrderTop (IrreducibleCloseds X) :=
     { top := ⟨Set.univ, IrreducibleSpace.isIrreducible_univ X, isClosed_univ⟩
       le_top := fun _ => Set.subset_univ _ }
-  let g := IrreducibleCloseds.map (Subtype.val : Z → X) continuous_subtypeVal
+  let g := IrreducibleCloseds.map (Subtype.val : Z → X) continuous_subtype_val
   have hg : StrictMono g :=
     IrreducibleCloseds.map_strictMono_of_isInducing Topology.IsInducing.subtypeVal
   have hne' (W : IrreducibleCloseds Z) : g W ≠ ⊤ := by

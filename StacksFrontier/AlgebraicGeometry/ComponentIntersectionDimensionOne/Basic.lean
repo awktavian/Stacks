@@ -63,7 +63,7 @@ public theorem discreteTopology_of_finite_of_isClosed {s : Set X} (hs : s.Finite
       ext y
       simp [Subtype.ext_iff]
     rw [hx]
-    exact (hcl x.val x.property).preimage continuous_subtypeVal⟩
+    exact (hcl x.val x.property).preimage continuous_subtype_val⟩
   infer_instance
 
 variable [T0Space X] [QuasiSober X] {ι : Type*} [Finite ι] {Z : ι → Set X}

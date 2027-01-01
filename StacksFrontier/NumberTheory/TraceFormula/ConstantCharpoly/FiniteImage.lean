@@ -162,7 +162,7 @@ theorem exists_isOpen_forall_conjMatrix_apply_eq_one_apply
   classical
   have : NeZero ℓ := ⟨(Fact.out : ℓ.Prime).ne_zero⟩
   have hcont : Continuous fun g : H => (ρ g).val :=
-    Units.continuous_val.comp (ρ.continuous.comp continuous_subtypeVal)
+    Units.continuous_val.comp (ρ.continuous.comp continuous_subtype_val)
   have hne : ∀ i j, d j - d i = s → i ≠ j := by
     rintro i j h rfl
     omega
@@ -261,7 +261,7 @@ theorem exists_isOpen_forall_conjMatrix_apply_eq_one_apply
   have hopen : IsOpen (θ.ker : Set H) := θ.ker.isOpen_of_isClosed_of_finiteIndex hclosed
   refine ⟨θ.ker.map H.subtype, ?_, Subgroup.map_subtype_le _, ?_⟩
   · rw [Subgroup.coe_map, Subgroup.coe_subtype]
-    exact hH.isOpenMap_subtypeVal _ hopen
+    exact hH.isOpenMap_subtype_val _ hopen
   · rintro _ ⟨g, hg, rfl⟩ i j hij
     rcases lt_or_eq_of_le (show d j - d i ≤ s by omega) with h | h
     · exact hlev g g.property i j h

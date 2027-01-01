@@ -60,11 +60,11 @@ def subtypeCommHomeomorph {Y : Type*} [TopologicalSpace Y] (U S : Set Y) :
   continuous_toFun := by
     refine continuous_induced_rng.mpr (continuous_induced_rng.mpr ?_)
     change Continuous fun z : {u : ↥U // (u : Y) ∈ S} ↦ (z.val.val : Y)
-    exact continuous_subtypeVal.comp continuous_subtypeVal
+    exact continuous_subtype_val.comp continuous_subtype_val
   continuous_invFun := by
     refine continuous_induced_rng.mpr (continuous_induced_rng.mpr ?_)
     change Continuous fun z : {x : ↥S // (x : Y) ∈ U} ↦ (z.val.val : Y)
-    exact continuous_subtypeVal.comp continuous_subtypeVal
+    exact continuous_subtype_val.comp continuous_subtype_val
 
 /-- The image of the generic point of an irreducible component of a Noetherian space under an
 open embedding is not in a nowhere dense closed subset of the target.
@@ -129,7 +129,7 @@ lemma isNowhereDense_setOf_mem_closure_singleton {Y : Type*} [TopologicalSpace Y
   refine isNowhereDense_closure_singleton _ fun h ↦ hng ⟨_, h, ?_⟩
   refine isGenericPoint_def.mpr ?_
   have he := hS.isClosedEmbedding_subtypeVal.isClosedMap.closure_image_eq_of_continuous
-    continuous_subtypeVal ({(⟨x, hx⟩ : S)} : Set S)
+    continuous_subtype_val ({(⟨x, hx⟩ : S)} : Set S)
   simpa only [Set.image_singleton] using he
 
 end Stacks.AlgebraicGeometry.EmbeddedPoints

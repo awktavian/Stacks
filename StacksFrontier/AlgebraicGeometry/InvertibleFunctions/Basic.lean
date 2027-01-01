@@ -100,7 +100,7 @@ theorem finite_coheight_eq_one_of_notMem {X : Scheme.{u}} [IrreducibleSpace X]
   refine ⟨⟨z, hzU⟩, ?_, rfl⟩
   refine (mem_genericPoints_iff_forall_specializes_eq _).2 fun y hy => ?_
   by_contra hne
-  have hspec : (y : X) ⤳ z := hy.map continuous_subtypeVal
+  have hspec : (y : X) ⤳ z := hy.map continuous_subtype_val
   have hzy : z < (y : X) := by
     refine lt_iff_le_not_ge.mpr ⟨Scheme.le_iff_specializes.mpr hspec, fun hge => ?_⟩
     exact hne (Subtype.ext (hspec.antisymm (Scheme.le_iff_specializes.mp hge)).eq)

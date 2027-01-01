@@ -96,18 +96,18 @@ variable {D : Type u} [Category.{v} D] [HasZeroObject D] [HasShift D ℤ] [Pread
 free abelian group on the objects of `D` kills the relations `[Y] - [X] - [Z]`, so it descends to
 `K₀(D)`, with `[X] ↦ f(X)` (`CategoryTheory.Pretriangulated.K0.lift_cls`). -/
 def lift (f : D → A) (hf : ∀ T ∈ distTriang D, f T.obj₂ = f T.obj₁ + f T.obj₃) : K0 D →+ A :=
-  QuotientAddGroup.lift _ (FreeAddCommGroup.lift f) fun x hx ↦ by
-    refine (AddSubgroup.closure_le (K := (FreeAddCommGroup.lift f).ker)).2 ?_ hx
+  QuotientAddGroup.lift _ (FreeAbelianGroup.lift f) fun x hx ↦ by
+    refine (AddSubgroup.closure_le (K := (FreeAbelianGroup.lift f).ker)).2 ?_ hx
     rintro _ ⟨T, hT, rfl⟩
-    rw [SetLike.mem_coe, AddMonoidHom.mem_ker, map_sub, map_sub, FreeAddCommGroup.lift_apply_of,
-      FreeAddCommGroup.lift_apply_of, FreeAddCommGroup.lift_apply_of, hf T hT]
+    rw [SetLike.mem_coe, AddMonoidHom.mem_ker, map_sub, map_sub, FreeAbelianGroup.lift_apply_of,
+      FreeAbelianGroup.lift_apply_of, FreeAbelianGroup.lift_apply_of, hf T hT]
     abel
 
 /-- The value of `CategoryTheory.Pretriangulated.K0.lift` on a class: `[X] ↦ f(X)`. -/
 @[simp]
 theorem lift_cls (f : D → A) (hf : ∀ T ∈ distTriang D, f T.obj₂ = f T.obj₁ + f T.obj₃) (X : D) :
     lift f hf (cls X) = f X :=
-  FreeAddCommGroup.lift_apply_of _ _
+  FreeAbelianGroup.lift_apply_of _ _
 
 /-- **Uniqueness**: `CategoryTheory.Pretriangulated.K0.lift` is the only homomorphism `K₀(D) ⟶ A`
 with `[X] ↦ f(X)`. -/

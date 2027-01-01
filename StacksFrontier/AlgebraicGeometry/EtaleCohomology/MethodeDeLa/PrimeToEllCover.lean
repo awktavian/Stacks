@@ -782,7 +782,7 @@ private theorem exists_cover_sylow_filtration.{w} {ℓ : ℕ} (hℓ : ℓ.Prime)
       hHidx φ,
     Xs.map ⟨id, fun h ↦ ⟨h.1, fun g _ x hx ↦ h.2.1 g.val g.property x hx, h.2.2⟩⟩, hXhead, hXlast,
     fun i g ↦ Representation.apply_mem_relSeries_trivialRankOneStep hXhead i g g.property⟩
-  convert (hρ (ρG (k : Gρ))).preimage continuous_subtypeVal using 1
+  convert (hρ (ρG (k : Gρ))).preimage continuous_subtype_val using 1
   ext σ
   simp only [Set.mem_ofPred_eq, Set.mem_preimage]
   exact ⟨fun hk ↦ (hrb σ.val).symm.trans (congrArg ρG (congrArg Subtype.val hk)),

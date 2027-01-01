@@ -64,7 +64,7 @@ theorem topologicalClosure_sSup_of_isChain {c : Set (Subgroup G)}
     let ι : Ki →* K := Subgroup.inclusion hle
     let N' : OpenNormalSubgroup Ki :=
       { toSubgroup := N.toSubgroup.comap ι
-        isOpen' := N.isOpen'.preimage (continuous_subtypeVal.subtype_mk _)
+        isOpen' := N.isOpen'.preimage (continuous_subtype_val.subtype_mk _)
         isNormal' := inferInstance }
     obtain ⟨k, hk⟩ := hpro Ki hKi N' (⟨s, hsKi⟩ : Ki)
     refine ⟨k, ?_⟩

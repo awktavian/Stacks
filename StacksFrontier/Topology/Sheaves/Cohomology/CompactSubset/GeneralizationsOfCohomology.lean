@@ -137,7 +137,7 @@ theorem isStableCompact_image_of_isCompact {K : Set X}
   have himg : Subtype.val '' (V : Set (TopCat.of K)) = K ∩ Ω := by
     rw [← hVΩ]
     exact Subtype.image_preimage_coe K Ω
-  refine ⟨hV.image continuous_subtypeVal, ?_⟩
+  refine ⟨hV.image continuous_subtype_val, ?_⟩
   rw [himg]
   exact fun x y hxy hy ↦ ⟨hK.2 hxy hy.1, hxy.mem_open hΩ hy.2⟩
 

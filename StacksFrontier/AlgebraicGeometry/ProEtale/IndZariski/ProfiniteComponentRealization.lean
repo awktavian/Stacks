@@ -623,8 +623,8 @@ private noncomputable def componentPullbackStageAmbient
   letI : Finite q := inferInstance
   let pairMap : C(ComponentPullback A T f, q × PrimeSpectrum A) :=
     ⟨fun z => (q.proj z.val.2, z.val.1),
-      (q.proj_continuous.comp (continuous_snd.comp continuous_subtypeVal)).prodMk
-        (continuous_fst.comp continuous_subtypeVal)⟩
+      (q.proj_continuous.comp (continuous_snd.comp continuous_subtype_val)).prodMk
+        (continuous_fst.comp continuous_subtype_val)⟩
   let sigmaMap : C(q × PrimeSpectrum A, Σ _ : q, PrimeSpectrum A) :=
     ⟨fun z => ⟨z.1, z.2⟩, continuous_prodToSigma q (PrimeSpectrum A)⟩
   let e := PrimeSpectrum.sigmaToPiHomeo (fun _ : q => A)
@@ -1478,11 +1478,11 @@ private lemma continuous_of_componentPullbackStageMap_eq
               congrArg (chosenStagePointBase A T ⊤ f) (hθ y ⊤)
     rw [hfun]
     exact (chosenStagePointBase A T ⊤ f).continuous.comp
-      (continuous_apply ⊤ |>.comp continuous_subtypeVal)
+      (continuous_apply ⊤ |>.comp continuous_subtype_val)
   have htcont : Continuous (fun y => (θ y).val.2) := by
     refine continuous_of_forall_discreteQuotient_proj _ fun q => ?_
     refine ((chosenStagePointIndex A T q f).continuous.comp
-      (continuous_apply q |>.comp continuous_subtypeVal)).congr fun y => ?_
+      (continuous_apply q |>.comp continuous_subtype_val)).congr fun y => ?_
     calc
       chosenStagePointIndex A T q f (y.val q) = chosenStagePointIndex A T q f
           (componentPullbackStageMap A T q f (θ y)) := by rw [hθ y q]
@@ -1640,7 +1640,7 @@ private lemma connectedComponents_snd_injective
     {Y : Type w} [TopologicalSpace Y]
     (e : Y ≃ₜ {z : X × T // ConnectedComponents.mk z.1 = f z.2}) :
     Function.Injective
-      ((continuous_snd.comp continuous_subtypeVal).comp e.continuous).connectedComponentsLift := by
+      ((continuous_snd.comp continuous_subtype_val).comp e.continuous).connectedComponentsLift := by
   intro a b hab
   obtain ⟨x, rfl⟩ := ConnectedComponents.surjective_coe a
   obtain ⟨y, rfl⟩ := ConnectedComponents.surjective_coe b
@@ -1651,7 +1651,7 @@ private lemma connectedComponents_snd_injective
   let k : C → Y := fun z => e.symm ⟨(z.val, (e y).val.2),
     (ConnectedComponents.coe_eq_coe'.mpr z.property).trans (e y).property⟩
   have hk : Continuous k := e.symm.continuous.comp
-    ((continuous_subtypeVal.prodMk continuous_const).subtype_mk _)
+    ((continuous_subtype_val.prodMk continuous_const).subtype_mk _)
   have hC : PreconnectedSpace C := Subtype.preconnectedSpace isPreconnected_connectedComponent
   have hi : IsPreconnected (Set.range k) := isPreconnected_range hk
   have hx : x ∈ Set.range k := by
@@ -1671,7 +1671,7 @@ private noncomputable def connectedComponentsHomeoOfComponentPullback
     {Y : Type w} [TopologicalSpace Y] [CompactSpace Y]
     (e : Y ≃ₜ {z : X × T // ConnectedComponents.mk z.1 = f z.2}) :
     ConnectedComponents Y ≃ₜ T := by
-  let h := ((continuous_snd.comp continuous_subtypeVal).comp e.continuous)
+  let h := ((continuous_snd.comp continuous_subtype_val).comp e.continuous)
   apply IsHomeomorph.homeomorph h.connectedComponentsLift
   apply isHomeomorph_iff_continuous_bijective.mpr
   refine ⟨h.connectedComponentsLift_continuous,
@@ -1692,7 +1692,7 @@ private lemma isPullback_of_componentPullback_homeomorph
       (TopCat.ofHom (⟨fun y => ULift.up (a y), continuous_uliftUp.comp a.continuous⟩ :
         C(Y, ULift.{v} X)))
       (TopCat.ofHom (⟨fun y => ULift.up (e y).val.2,
-        continuous_uliftUp.comp ((continuous_snd.comp continuous_subtypeVal).comp
+        continuous_uliftUp.comp ((continuous_snd.comp continuous_subtype_val).comp
           e.continuous)⟩ : C(Y, ULift.{u} T)))
       (TopCat.ofHom (⟨fun x => ULift.up (ConnectedComponents.mk x.down),
         continuous_uliftUp.comp
@@ -1704,7 +1704,7 @@ private lemma isPullback_of_componentPullback_homeomorph
   let l := TopCat.ofHom (⟨fun y => ULift.up (a y),
     continuous_uliftUp.comp a.continuous⟩ : C(Y, ULift.{v} X))
   let r := TopCat.ofHom (⟨fun y => ULift.up (e y).val.2,
-    continuous_uliftUp.comp ((continuous_snd.comp continuous_subtypeVal).comp
+    continuous_uliftUp.comp ((continuous_snd.comp continuous_subtype_val).comp
       e.continuous)⟩ : C(Y, ULift.{u} T))
   let b := TopCat.ofHom (⟨fun x => ULift.up (ConnectedComponents.mk x.down),
     continuous_uliftUp.comp
@@ -1789,7 +1789,7 @@ theorem exists_indZariski_of_profinite_component_map
   let h := chosenStageSpectrumHomeo A T hT f
   let g : C(PrimeSpectrum B, T) :=
     ⟨fun p => (h p).val.2,
-      (continuous_snd.comp continuous_subtypeVal).comp h.continuous⟩
+      (continuous_snd.comp continuous_subtype_val).comp h.continuous⟩
   refine ⟨B, inferInstance, inferInstance,
     chosenStageAlgColimit_isIndZariski_overA A T f, g,
     connectedComponentsHomeoOfComponentPullback f h, fun _ => rfl,

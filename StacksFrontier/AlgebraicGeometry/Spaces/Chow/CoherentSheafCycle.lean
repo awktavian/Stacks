@@ -494,7 +494,7 @@ closed set is a closed embedding. -/
 def closedSetComponentPoints (T : Set (points B S hS X)) (hT : IsClosed T)
     (C : irreducibleComponents T) : IrreducibleCloseds (points B S hS X) where
   carrier := Subtype.val '' (C : Set T)
-  isIrreducible' := C.property.1.image _ continuous_subtypeVal.continuousOn
+  isIrreducible' := C.property.1.image _ continuous_subtype_val.continuousOn
   isClosed' := hT.isClosedEmbedding_subtypeVal.isClosedMap _
     (isClosed_of_mem_irreducibleComponents _ C.property)
 

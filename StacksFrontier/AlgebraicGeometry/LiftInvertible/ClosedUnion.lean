@@ -198,7 +198,7 @@ theorem discreteTopology_inter_complementaryComponents [T0Space X] [NoetherianSp
         = Subtype.val ⁻¹' ({(x : X)} : Set X) := by
       ext y; simp [Subtype.ext_iff]
     rw [he]
-    exact h.preimage continuous_subtypeVal
+    exact h.preimage continuous_subtype_val
   infer_instance
 
 end Topological

@@ -73,7 +73,7 @@ public theorem isGenericPoint_univ_subtype {α : Type*} [TopologicalSpace α] {U
   have hmap : (Subtype.val : U → α) ⁻¹' closure {x} =
       closure ((Subtype.val : U → α) ⁻¹' {x}) :=
     hU.isOpenEmbedding_subtypeVal.isOpenMap.preimage_closure_eq_closure_preimage
-      continuous_subtypeVal _
+      continuous_subtype_val _
   have hpre : (Subtype.val : U → α) ⁻¹' {x} = {(⟨x, hxU⟩ : U)} := by
     ext z
     simp [Subtype.ext_iff]
@@ -124,7 +124,7 @@ public theorem exists_isOpen_subset_closure_singleton_of_noetherian_nhds {α : T
   refine ⟨Subtype.val '' U, hV.isOpenEmbedding_subtypeVal.isOpenMap _ hUopen, ⟨_, hxU, rfl⟩, ?_⟩
   calc Subtype.val '' U ⊆ Subtype.val '' closure {(⟨x, hxV⟩ : V)} := Set.image_mono hUsub
     _ ⊆ closure (Subtype.val '' {(⟨x, hxV⟩ : V)}) :=
-        image_closure_subset_closure_image continuous_subtypeVal
+        image_closure_subset_closure_image continuous_subtype_val
     _ = closure {x} := by rw [Set.image_singleton]
 
 end Topology

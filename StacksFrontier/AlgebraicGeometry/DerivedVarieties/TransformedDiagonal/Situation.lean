@@ -42,7 +42,7 @@ is exactly the subgroup of `k`-bilinearity relations — equivalently, that the 
 map `M ⊗_k N ⟶ P` is bijective. Taking `M` and `N` to be the Hom groups of the two families of
 factors, that is the Künneth formula for Ext of [Stacks, Tag 0FXZ] in degree `q = 0`.
 
-It is phrased through `FreeAddCommGroup` rather than as the bijectivity of a map out of
+It is phrased through `FreeAbelianGroup` rather than as the bijectivity of a map out of
 `M ⊗_k N` because the library does not construct that map: doing so needs the
 bi-`k`-linearity of `⊠` on morphisms, where the available
 `AlgebraicGeometry.externalTensorProductMap_add_left` and its companions give only
@@ -81,7 +81,7 @@ kernel of the transformed pairing only when `F(a • b) = a • F(b)`.
 ## Main definitions
 
 * `AlgebraicGeometry.freeAbelianGroupToTensor`: the additive map
-  `FreeAddCommGroup (M × N) ⟶ M ⊗_k N` sending a generator to a pure tensor. Its kernel is the
+  `FreeAbelianGroup (M × N) ⟶ M ⊗_k N` sending a generator to a pure tensor. Its kernel is the
   subgroup of `k`-bilinearity relations.
 * `AlgebraicGeometry.IsTensorPairing`: a pairing exhibits its target as `M ⊗_k N`.
 * `AlgebraicGeometry.freeAbelianGroupMapRight`: reindexing the second factor of the pairs along
@@ -208,24 +208,24 @@ section TensorPairing
 variable (k : Type*) [CommRing k] (M N : Type*) [AddCommGroup M] [Module k M]
   [AddCommGroup N] [Module k N]
 
-/-- The additive map `FreeAddCommGroup (M × N) ⟶ M ⊗_k N` carrying a formal generator `(m, n)`
+/-- The additive map `FreeAbelianGroup (M × N) ⟶ M ⊗_k N` carrying a formal generator `(m, n)`
 to the pure tensor `m ⊗ n`. Its kernel is the subgroup of formal integral combinations of pairs
 cut out by the `k`-bilinearity relations, and nothing else. -/
-def freeAbelianGroupToTensor : FreeAddCommGroup (M × N) →+ TensorProduct k M N :=
-  FreeAddCommGroup.lift fun p => p.1 ⊗ₜ[k] p.2
+def freeAbelianGroupToTensor : FreeAbelianGroup (M × N) →+ TensorProduct k M N :=
+  FreeAbelianGroup.lift fun p => p.1 ⊗ₜ[k] p.2
 
 /-- The map `freeAbelianGroupToTensor` carries the formal generator `(m, n)` to `m ⊗ n`. -/
 @[simp]
 theorem freeAbelianGroupToTensor_of (p : M × N) :
-    freeAbelianGroupToTensor k M N (FreeAddCommGroup.of p) = p.1 ⊗ₜ[k] p.2 :=
-  FreeAddCommGroup.lift_apply_of _ _
+    freeAbelianGroupToTensor k M N (FreeAbelianGroup.of p) = p.1 ⊗ₜ[k] p.2 :=
+  FreeAbelianGroup.lift_apply_of _ _
 
 /-- **Every element of `M ⊗_k N` is a formal integral combination of pure tensors.** -/
 theorem surjective_freeAbelianGroupToTensor :
     Function.Surjective (freeAbelianGroupToTensor k M N) := by
   intro t
   induction t using TensorProduct.inductionOn with
-  | tmul m n => exact ⟨FreeAddCommGroup.of (m, n), freeAbelianGroupToTensor_of k M N (m, n)⟩
+  | tmul m n => exact ⟨FreeAbelianGroup.of (m, n), freeAbelianGroupToTensor_of k M N (m, n)⟩
   | add x y hx hy =>
     obtain ⟨u, hu⟩ := hx
     obtain ⟨v, hv⟩ := hy
@@ -243,7 +243,7 @@ products, and the pairing is `(a, b) ↦ a ⊠ b`. Phrasing it through the free 
 having to construct the `k`-bilinear map out of `M ⊗_k N`, which would need the bi-`k`-linearity
 of `⊠` on morphisms; the two statements are equivalent. -/
 structure IsTensorPairing {P : Type*} [AddCommGroup P]
-    (p : FreeAddCommGroup (M × N) →+ P) : Prop where
+    (p : FreeAbelianGroup (M × N) →+ P) : Prop where
   /-- Every element of `P` is a formal integral combination of pure values of the pairing. -/
   surjective : Function.Surjective p
   /-- A formal integral combination of pairs is annihilated by the pairing exactly when the
@@ -260,22 +260,22 @@ variable {k : Type*} [CommRing k] {M N N' : Type*} [AddCommGroup M] [Module k M]
 /-- Reindexing the second factor of the pairs by a `k`-linear map, as a map of formal integral
 combinations. -/
 def freeAbelianGroupMapRight (e : N →ₗ[k] N') :
-    FreeAddCommGroup (M × N) →+ FreeAddCommGroup (M × N') :=
-  FreeAddCommGroup.lift fun p => FreeAddCommGroup.of (p.1, e p.2)
+    FreeAbelianGroup (M × N) →+ FreeAbelianGroup (M × N') :=
+  FreeAbelianGroup.lift fun p => FreeAbelianGroup.of (p.1, e p.2)
 
 omit [AddCommGroup M] [Module k M] in
 /-- The map `freeAbelianGroupMapRight e` carries the formal generator `(m, n)` to `(m, e n)`. -/
 @[simp]
 theorem freeAbelianGroupMapRight_of (e : N →ₗ[k] N') (p : M × N) :
-    freeAbelianGroupMapRight e (FreeAddCommGroup.of p) = FreeAddCommGroup.of (p.1, e p.2) :=
-  FreeAddCommGroup.lift_apply_of _ _
+    freeAbelianGroupMapRight e (FreeAbelianGroup.of p) = FreeAbelianGroup.of (p.1, e p.2) :=
+  FreeAbelianGroup.lift_apply_of _ _
 
 /-- **Reindexing by a `k`-linear equivalence is `M ⊗ e` on the tensor product.** -/
 theorem freeAbelianGroupToTensor_comp_mapRight (e : N ≃ₗ[k] N')
-    (u : FreeAddCommGroup (M × N)) :
+    (u : FreeAbelianGroup (M × N)) :
     freeAbelianGroupToTensor k M N' (freeAbelianGroupMapRight (e : N →ₗ[k] N') u) =
       TensorProduct.congr (LinearEquiv.refl k M) e (freeAbelianGroupToTensor k M N u) := by
-  induction u using FreeAddCommGroup.induction_on with
+  induction u using FreeAbelianGroup.induction_on with
   | zero => simp
   | of p => simp
   | neg p hp => simp only [map_neg, hp]
@@ -406,11 +406,11 @@ along the identification of `Hom(𝒢ᵢ, 𝒢ⱼ)` with `Hom(F(𝒢ᵢ), F(𝒢
 same pure values, taken over index sets that full faithfulness of `F` puts in bijection; this
 records that, so that the kernel of one is the preimage of the kernel of the other. -/
 theorem transformedPairing_eq_comp [F.Full] [F.Faithful] [F.Additive] [F.Linear k] (i j : ℕ)
-    (u : FreeAddCommGroup (R.FactorPair i j)) :
+    (u : FreeAbelianGroup (R.FactorPair i j)) :
     R.transformedPairing g F i j u =
       R.transformedImagePairing g F i j
         (freeAbelianGroupMapRight (R.secondFactorLinearEquiv F i j).toLinearMap u) := by
-  induction u using FreeAddCommGroup.induction_on with
+  induction u using FreeAbelianGroup.induction_on with
   | zero => simp
   | of p =>
     rw [R.transformedPairing_of g F, freeAbelianGroupMapRight_of,

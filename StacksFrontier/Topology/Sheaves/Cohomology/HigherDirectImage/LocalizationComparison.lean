@@ -157,7 +157,7 @@ noncomputable def restrictedMorphismBase :
     (Opens.toTopCat (X : TopCat)).obj (preimageOpen f V) ⟶
       (Opens.toTopCat (Y : TopCat)).obj V :=
   TopCat.ofHom ⟨fun x => ⟨f.hom.base x.val, x.property⟩,
-    Continuous.subtype_mk (f.hom.base.hom.continuous.comp continuous_subtypeVal) _⟩
+    Continuous.subtype_mk (f.hom.base.hom.continuous.comp continuous_subtype_val) _⟩
 
 /-- On points, the restriction of `f` followed by the inclusion of `V` is the inclusion of
 `f⁻¹(V)` followed by `f`.  Both sides send `x` to `f(x)`, so this holds by definition. -/

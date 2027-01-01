@@ -213,7 +213,7 @@ private theorem completion_map_pow_isClosed
     rw [← Ideal.smul_top_eq_map, ← AdicCompletion.pow_smul_top_eq_ker_eval hI]
   have heval : Continuous (AdicCompletion.eval I R n) := by
     change Continuous fun x : AdicCompletion I R => x.val n
-    exact continuous_apply n |>.comp continuous_subtypeVal
+    exact continuous_apply n |>.comp continuous_subtype_val
   have hclosedTarget : IsClosed
       ((Ideal.map (algebraMap R (AdicCompletion I R)) (I ^ n) :
         Ideal (AdicCompletion I R)) : Set (AdicCompletion I R)) := by

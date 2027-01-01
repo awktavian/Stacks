@@ -220,7 +220,7 @@ theorem exists_open_depth_localization_ge_and_finite_exceptional
     exact ⟨fun x hx => hpq (hmem x hx), regular_sequence_at_specialization p q.val hpq xs hregp g
       ((PrimeSpectrum.mem_basicOpen g q.val).mp hq) hker⟩
   refine ⟨U, ?_, ?_, ?_, ?_⟩
-  · exact PrimeSpectrum.isOpen_basicOpen.preimage continuous_subtypeVal
+  · exact PrimeSpectrum.isOpen_basicOpen.preimage continuous_subtype_val
   · exact ⟨⟨p, (PrimeSpectrum.mem_zeroLocus p _).mpr fun _ hx => hx⟩,
       (PrimeSpectrum.mem_basicOpen g p).mpr hgp⟩
   · intro q hq

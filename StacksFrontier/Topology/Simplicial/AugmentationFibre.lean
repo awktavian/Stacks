@@ -98,7 +98,7 @@ def fibreSpace : SimplicialObject TopCat.{u} where
   obj n := TopCat.of ↥(fibreOpens X Y a V n)
   map φ := TopCat.ofHom
     ⟨fun x => ⟨X.map φ x.val, fibreSpace_mapsTo X Y a V φ x⟩,
-      Continuous.subtype_mk ((X.map φ).hom.continuous.comp continuous_subtypeVal)
+      Continuous.subtype_mk ((X.map φ).hom.continuous.comp continuous_subtype_val)
         (fibreSpace_mapsTo X Y a V φ)⟩
   map_id n := TopCat.hom_ext (ContinuousMap.ext fun x =>
     Subtype.ext (ConcreteCategory.congr_hom (X.map_id n) x.val))
@@ -131,7 +131,7 @@ theorem fibrePt_map {n m : SimplexCategoryᵒᵖ} (φ : n ⟶ m) (x : (fibreSpac
 
 /-- **The levelwise open immersion `X ×_Y V ⟶ X`.** -/
 def fibreInclusion : fibreSpace X Y a V ⟶ X where
-  app _ := TopCat.ofHom ⟨fibrePt X Y a V, continuous_subtypeVal⟩
+  app _ := TopCat.ofHom ⟨fibrePt X Y a V, continuous_subtype_val⟩
   naturality _ _ _ := TopCat.hom_ext (ContinuousMap.ext fun _ => rfl)
 
 /-- The inclusion `X ×_Y V ⟶ X` sends a point to its underlying point of `X_n`. -/
@@ -152,7 +152,7 @@ def imageOpens {n : SimplexCategoryᵒᵖ} (W : Opens ((fibreSpace X Y a V).obj 
 /-- The open of the degree-`n` space of `X ×_Y V` cut out by an open of `X_n`. -/
 def preimageOpens {n : SimplexCategoryᵒᵖ} (U : Opens (X.obj n)) :
     Opens ((fibreSpace X Y a V).obj n) :=
-  ⟨fibrePt X Y a V ⁻¹' U.carrier, U.isOpen.preimage continuous_subtypeVal⟩
+  ⟨fibrePt X Y a V ⁻¹' U.carrier, U.isOpen.preimage continuous_subtype_val⟩
 
 /-- A point of `X ×_Y V` lies in the open cut out by `U` iff its underlying point lies in `U`. -/
 @[simp]

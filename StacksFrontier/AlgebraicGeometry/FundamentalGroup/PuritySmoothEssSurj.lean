@@ -129,7 +129,7 @@ public theorem exists_isClosed_asFiber_specializes {X S : Scheme.{u}} (f : X ⟶
   obtain ⟨⟨z, hzF⟩, hzx, hzc⟩ := hne
   have hfz : f z = f x := hzF
   refine ⟨z, hfz, ?_, ?_⟩
-  · exact (specializes_iff_mem_closure.mpr hzx).map continuous_subtypeVal
+  · exact (specializes_iff_mem_closure.mpr hzx).map continuous_subtype_val
   · have hset : F = f.base ⁻¹' {f z} := by rw [hfz]
     let e := Homeomorph.setCongr hset
     have hpre : e ⁻¹' {⟨z, rfl⟩} = {⟨z, hzF⟩} := by

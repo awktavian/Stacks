@@ -86,7 +86,7 @@ namespace ClosedImmersionSheaves
 /-- The inclusion of a closed subset, as a morphism of topological spaces. -/
 noncomputable abbrev closedSubsetInclusion {X : TopCat.{u}} (Z : Set X) :
     TopCat.of Z ⟶ X :=
-  TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩
+  TopCat.ofHom ⟨Subtype.val, continuous_subtype_val⟩
 
 /-- If a monomorphism of sheaves sends a section to one with vanishing germ at `x`, the germ of
 the section at `x` already vanishes. -/

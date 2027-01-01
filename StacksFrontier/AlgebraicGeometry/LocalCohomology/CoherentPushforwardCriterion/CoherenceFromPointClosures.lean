@@ -304,7 +304,7 @@ theorem exists_minimal_mem_supp {U : Scheme.{u}} [AlgebraicGeometry.IsNoetherian
     ({⟨z, hz⟩} : Set (_root_.SheafOfModules.supp F : Set U)) isIrreducible_singleton
   have hCcl : IsClosed C := isClosed_of_mem_irreducibleComponents C hC
   have hirr : IsIrreducible (Subtype.val '' C) :=
-    hC.1.image Subtype.val continuous_subtypeVal.continuousOn
+    hC.1.image Subtype.val continuous_subtype_val.continuousOn
   have hclim : IsClosed (Subtype.val '' C) :=
     hcl.isClosedEmbedding_subtypeVal.isClosedMap C hCcl
   obtain ⟨ξ, hξ⟩ := QuasiSober.sober hirr hclim

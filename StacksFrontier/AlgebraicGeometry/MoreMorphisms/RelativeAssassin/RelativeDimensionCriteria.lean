@@ -377,15 +377,15 @@ private theorem closure_mem_irreducibleComponents_of_isOpen {T : Type*} [Topolog
   have hDsub : D ⊆ (Subtype.val : V → T) ⁻¹' irreducibleComponent (p : T) := by
     rw [← hpD.def]
     exact closure_minimal (Set.singleton_subset_iff.mpr hpE)
-      (isClosed_irreducibleComponent.preimage continuous_subtypeVal)
+      (isClosed_irreducibleComponent.preimage continuous_subtype_val)
   have hpre : (Subtype.val : V → T) ⁻¹' irreducibleComponent (p : T) = D :=
     Set.Subset.antisymm (hD.2 hirr hDsub) hDsub
   have hclosure := closure_image_preimage_of_isPreirreducible (Subtype.val : V → T)
-    hV.isOpenMap_subtypeVal (irreducibleComponent (p : T)) ⟨p, hpE⟩
+    hV.isOpenMap_subtype_val (irreducibleComponent (p : T)) ⟨p, hpE⟩
     isIrreducible_irreducibleComponent.2 isClosed_irreducibleComponent
   rw [hpre] at hclosure
   have hDimg : closure ((Subtype.val : V → T) '' D) = closure ({(p : T)} : Set T) := by
-    rw [← hpD.def, closure_image_closure continuous_subtypeVal, Set.image_singleton]
+    rw [← hpD.def, closure_image_closure continuous_subtype_val, Set.image_singleton]
   rw [← hDimg, hclosure]
   exact irreducibleComponent_mem_irreducibleComponents _
 

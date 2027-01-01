@@ -640,7 +640,7 @@ private lemma isPreconnected_zeroLocus_sdiff_of_isIso (A : Type u) [CommRing A]
       · rw [Set.not_nonempty_iff_eq_empty.mp hne]
         exact isPreconnected_empty
   rw [← himage]
-  exact hpre.image Subtype.val continuous_subtypeVal.continuousOn
+  exact hpre.image Subtype.val continuous_subtype_val.continuousOn
 
 /-- **Stacks 0EG5 for a reduced ring.** For a reduced Noetherian ring the dimension hypothesis
 at the minimal primes is exactly condition (2) of Stacks 0EG2 for the structure sheaf of

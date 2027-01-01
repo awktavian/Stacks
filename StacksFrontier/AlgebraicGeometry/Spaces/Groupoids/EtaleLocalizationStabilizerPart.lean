@@ -148,7 +148,7 @@ theorem exists_fiberOpens_of_finite_of_quasiFiniteAt (f : X ⟶ Y) [LocallyOfFin
   have : DiscreteTopology W.toScheme := by
     refine discreteTopology_iff_isOpen_singleton.2 fun z => ?_
     have hz : IsOpen ((Subtype.val : W.toScheme → f.fiber y) ⁻¹' {z.val}) :=
-      (hsingle z.val z.property).2.preimage continuous_subtypeVal
+      (hsingle z.val z.property).2.preimage continuous_subtype_val
     have heq : ({z} : Set W.toScheme) =
         (Subtype.val : W.toScheme → f.fiber y) ⁻¹' {z.val} :=
       Set.ext fun _ => Subtype.ext_iff

@@ -279,15 +279,15 @@ end HilbertCycleDatum
 quasi-separated it agrees with `hilbertCycleClassMap`, the homomorphism of Tag 0H6V, under the
 identification `HilbertSubscheme.equivHilbertCycleDatum` (`cycleClassMap_eq_comp`). -/
 def cycleClassMap {X S : Scheme.{u}} (f : X ⟶ S) [LocallyOfFinitePresentation f] (r : ℕ) :
-    FreeAddCommGroup (HilbertCycleDatum f r) →+ FamilyOfCycles f r :=
-  FreeAddCommGroup.lift fun Z => Z.cycleFamily f
+    FreeAbelianGroup (HilbertCycleDatum f r) →+ FamilyOfCycles f r :=
+  FreeAbelianGroup.lift fun Z => Z.cycleFamily f
 
 /-- On a generator the homomorphism `cycleClassMap` is the family of cycles `[Z/X/S]_r` of the
 closed subscheme. -/
 theorem cycleClassMap_of {X S : Scheme.{u}} (f : X ⟶ S) [LocallyOfFinitePresentation f]
     (r : ℕ) (Z : HilbertCycleDatum f r) :
-    cycleClassMap f r (FreeAddCommGroup.of Z) = Z.cycleFamily f :=
-  FreeAddCommGroup.lift_apply_of _ _
+    cycleClassMap f r (FreeAbelianGroup.of Z) = Z.cycleFamily f :=
+  FreeAbelianGroup.lift_apply_of _ _
 
 /-! ### `Hilb(X/S, r)` and the homomorphism of Tag 0H6V -/
 
@@ -314,22 +314,22 @@ def HilbertSubscheme.equivHilbertCycleDatum {X S : Scheme.{u}} (f : X ⟶ S) [Qu
 `r`-cycles on the fibres of `X/S`, sending `∑ nᵢ [Zᵢ]` to `∑ nᵢ [Zᵢ/X/S]_r`. -/
 @[stacks 0H6V "the homomorphism; for `f` locally of finite presentation"]
 def hilbertCycleClassMap {X S : Scheme.{u}} (f : X ⟶ S) [LocallyOfFinitePresentation f]
-    (r : ℕ) : FreeAddCommGroup (HilbertSubscheme f r) →+ FamilyOfCycles f r :=
-  FreeAddCommGroup.lift fun Z => Z.cycleFamily f
+    (r : ℕ) : FreeAbelianGroup (HilbertSubscheme f r) →+ FamilyOfCycles f r :=
+  FreeAbelianGroup.lift fun Z => Z.cycleFamily f
 
 /-- On a generator `[Z]` the homomorphism of Tag 0H6V is the family of cycles `[Z/X/S]_r`. -/
 @[stacks 0H6V "on generators"]
 theorem hilbertCycleClassMap_of {X S : Scheme.{u}} (f : X ⟶ S) [LocallyOfFinitePresentation f]
     (r : ℕ) (Z : HilbertSubscheme f r) :
-    hilbertCycleClassMap f r (FreeAddCommGroup.of Z) = Z.cycleFamily f :=
-  FreeAddCommGroup.lift_apply_of _ _
+    hilbertCycleClassMap f r (FreeAbelianGroup.of Z) = Z.cycleFamily f :=
+  FreeAbelianGroup.lift_apply_of _ _
 
 /-- The homomorphism of Tag 0H6V factors through `cycleClassMap` by forgetting the
 quasi-separatedness of `Z ⟶ S`. -/
 theorem hilbertCycleClassMap_eq_comp {X S : Scheme.{u}} (f : X ⟶ S)
     [LocallyOfFinitePresentation f] (r : ℕ) :
     hilbertCycleClassMap f r =
-      (cycleClassMap f r).comp (FreeAddCommGroup.map HilbertSubscheme.toHilbertCycleDatum) := by
+      (cycleClassMap f r).comp (FreeAbelianGroup.map HilbertSubscheme.toHilbertCycleDatum) := by
   ext Z
   simp [hilbertCycleClassMap_of, cycleClassMap_of]
 
@@ -338,9 +338,9 @@ theorem hilbertCycleClassMap_eq_comp {X S : Scheme.{u}} (f : X ⟶ S)
 theorem cycleClassMap_eq_comp {X S : Scheme.{u}} (f : X ⟶ S) [LocallyOfFinitePresentation f]
     [QuasiSeparated f] (r : ℕ) :
     cycleClassMap f r = (hilbertCycleClassMap f r).comp
-      (FreeAddCommGroup.map (HilbertSubscheme.equivHilbertCycleDatum f r).symm) := by
+      (FreeAbelianGroup.map (HilbertSubscheme.equivHilbertCycleDatum f r).symm) := by
   ext Z
-  simp only [AddMonoidHom.coe_comp, Function.comp_apply, FreeAddCommGroup.map_of_apply,
+  simp only [AddMonoidHom.coe_comp, Function.comp_apply, FreeAbelianGroup.map_of_apply,
     cycleClassMap_of, hilbertCycleClassMap_of]
   rfl
 

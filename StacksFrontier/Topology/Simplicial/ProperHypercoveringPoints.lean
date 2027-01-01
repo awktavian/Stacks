@@ -116,7 +116,7 @@ theorem isClosedMap_vertices :
     funext w
     exact (pullbackSelfHomeo_firstMatchingArrow w).symm
   rw [e]
-  exact hP.isClosedMap_subtypeVal.comp ((pullbackSelfHomeo _).isClosedMap.comp
+  exact hP.isClosedMap_subtype_val.comp ((pullbackSelfHomeo _).isClosedMap.comp
     (isProperMap_firstMatchingArrow hyp).isClosedMap)
 
 /-- Two points of `U_0` with the same image in `X` are the vertices of a `1`-simplex. -/

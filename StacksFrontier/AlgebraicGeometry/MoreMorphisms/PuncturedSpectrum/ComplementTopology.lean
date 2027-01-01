@@ -96,7 +96,7 @@ theorem fromSpecStalk_preimage_eq_puncturedSpectrum
     have hWZ : W ⊆ Z := hZ.2 hW.1 hZW
     have hback : (ξ : X) ⤳ f p :=
       (hξ.specializes (hWZ (hCW (subset_closure (Set.mem_singleton y))))).map
-        continuous_subtypeVal
+        continuous_subtype_val
     exact hp (f.isEmbedding.injective
       (by rw [hfclosed, (inseparable_iff_specializes_and.mpr ⟨hspec, hback⟩).eq]))
 
@@ -136,7 +136,7 @@ theorem exists_mem_open_specializes_of_mem_closure
   let η : genericPoints C := genericPoints.ofComponent ⟨D, hD⟩
   have hηD : IsGenericPoint η.val D := genericPoints.isGenericPoint_ofComponent ⟨D, hD⟩
   let W' : Set C := {c | (c.val : Y) ∈ W}
-  have hW'open : IsOpen W' := W.is_open'.preimage continuous_subtypeVal
+  have hW'open : IsOpen W' := W.is_open'.preimage continuous_subtype_val
   have hW'dense : closure W' = Set.univ := by
     rw [Topology.IsInducing.subtypeVal.closure_eq_preimage_closure_image]
     have himage : Subtype.val '' W' = (W : Set Y) := Set.ext fun y =>
@@ -149,7 +149,7 @@ theorem exists_mem_open_specializes_of_mem_closure
     (dense_iff_closure_eq.mpr hW'dense).inter_open_nonempty O hOopen hOne
   exact ⟨V.ι η.val.val, hηD.mem_open_set_iff hW'open |>.2 ⟨c, hOD hcO, hcW⟩,
     (hηD.specializes (hxD (subset_closure (Set.mem_singleton xC)))).map
-      (continuous_subtypeVal.comp continuous_subtypeVal)⟩
+      (continuous_subtype_val.comp continuous_subtype_val)⟩
 
 end Stacks.PuncturedSpectrum
 

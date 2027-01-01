@@ -261,11 +261,11 @@ theorem mkM_eq_rankZM_smul (M : Type u) [AddCommGroup M] [Module (nodeRing k) M]
 /-- Every element of `K'₀(R)` is its rank times `[R]`. -/
 theorem eq_rankHom_smul_freeClass' (x : K0PrimeOfFinPres (nodeRing k)) :
     x = rankHom (nodeRing k) x • freeClass' := by
-  let π : FreeAddCommGroup (K0'Gen (nodeRing k)) →+ K0PrimeOfFinPres (nodeRing k) :=
+  let π : FreeAbelianGroup (K0'Gen (nodeRing k)) →+ K0PrimeOfFinPres (nodeRing k) :=
     QuotientAddGroup.mk' (K0'Rel (nodeRing k))
   obtain ⟨z, rfl⟩ := QuotientAddGroup.mk'_surjective (K0'Rel (nodeRing k)) x
   change π z = rankHom _ (π z) • freeClass'
-  induction z using FreeAddCommGroup.induction_on with
+  induction z using FreeAbelianGroup.induction_on with
   | zero => simp
   | of p =>
     change K0PrimeOfFinPres.mk _ p = rankHom _ (K0PrimeOfFinPres.mk _ p) • freeClass'
@@ -412,21 +412,21 @@ def genInvariant (p : K0Gen (nodeRing k)) : Additive kˣ × ℤ :=
 
 /-- The homomorphism `K₀(R) → k^* ⊕ ℤ`, `[P] ↦ (det φ, n)` for `P ≅ glued φ`. -/
 def invariantHom : K0OfProjGen (nodeRing k) →+ Additive kˣ × ℤ :=
-  QuotientAddGroup.lift (K0RelOfProjGen (nodeRing k)) (FreeAddCommGroup.lift genInvariant) (by
+  QuotientAddGroup.lift (K0RelOfProjGen (nodeRing k)) (FreeAbelianGroup.lift genInvariant) (by
     rw [K0RelOfProjGen, AddSubgroup.closure_le]
     rintro x ⟨p₁, p₂, p₃, ⟨f, g, hf, hg, hfg⟩, rfl⟩
     have : Module.Projective (nodeRing k) (K0'Gen.module (nodeRing k) p₁.val) := p₁.property
     have : Module.Projective (nodeRing k) (K0'Gen.module (nodeRing k) p₂.val) := p₂.property
     have : Module.Projective (nodeRing k) (K0'Gen.module (nodeRing k) p₃.val) := p₃.property
     have h := gluedInvariant_shortExact f g hf hg hfg
-    simp only [SetLike.mem_coe, AddMonoidHom.mem_ker, map_sub, FreeAddCommGroup.lift_apply_of,
+    simp only [SetLike.mem_coe, AddMonoidHom.mem_ker, map_sub, FreeAbelianGroup.lift_apply_of,
       genInvariant]
     rw [h]
     abel)
 
 lemma invariantHom_mk (p : K0Gen (nodeRing k)) :
     invariantHom (K0OfProjGen.mk (nodeRing k) p) = genInvariant p :=
-  FreeAddCommGroup.lift_apply_of _ _
+  FreeAbelianGroup.lift_apply_of _ _
 
 lemma invariantHom_mkM (P : Type u) [AddCommGroup P] [Module (nodeRing k) P]
     [Module.Finite (nodeRing k) P] [Module.Projective (nodeRing k) P] :
@@ -492,11 +492,11 @@ lemma mkM_glued_diagonal (n : ℕ) (U : Fin n → kˣ)
     simp
 
 lemma invHom_invariantHom (y : K0OfProjGen (nodeRing k)) : invHom (invariantHom y) = y := by
-  let π : FreeAddCommGroup (K0Gen (nodeRing k)) →+ K0OfProjGen (nodeRing k) :=
+  let π : FreeAbelianGroup (K0Gen (nodeRing k)) →+ K0OfProjGen (nodeRing k) :=
     QuotientAddGroup.mk' (K0RelOfProjGen (nodeRing k))
   obtain ⟨z, rfl⟩ := QuotientAddGroup.mk'_surjective (K0RelOfProjGen (nodeRing k)) y
   change invHom (invariantHom (π z)) = π z
-  induction z using FreeAddCommGroup.induction_on with
+  induction z using FreeAbelianGroup.induction_on with
   | zero => simp
   | of p =>
     change invHom (invariantHom (K0OfProjGen.mk _ p)) = K0OfProjGen.mk _ p

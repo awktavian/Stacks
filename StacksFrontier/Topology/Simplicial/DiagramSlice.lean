@@ -101,7 +101,7 @@ def overSpace (X : A ⥤ TopCat.{u}) (U : DiagramOpen X) : Over U.index ⥤ TopC
   obj φ := TopCat.of ↥(overOpens U φ)
   map h := TopCat.ofHom
     ⟨fun x => ⟨X.map h.left x.val, overSpace_mapsTo h x⟩,
-      Continuous.subtype_mk ((X.map h.left).hom.continuous.comp continuous_subtypeVal)
+      Continuous.subtype_mk ((X.map h.left).hom.continuous.comp continuous_subtype_val)
         (overSpace_mapsTo h)⟩
   map_id φ := TopCat.hom_ext (ContinuousMap.ext fun x =>
     Subtype.ext (ConcreteCategory.congr_hom (X.map_id φ.left) x.val))
@@ -148,7 +148,7 @@ def sliceImage (φ : Over U.index) (P : Opens ((overSpace X U).obj φ)) :
 /-- The open of the space of the over-diagram at `φ` cut out by an open of `X_m`. -/
 def slicePreimage (φ : Over U.index) (V : Opens (X.obj φ.left)) :
     Opens ((overSpace X U).obj φ) :=
-  ⟨overPt U φ ⁻¹' V.carrier, V.isOpen.preimage continuous_subtypeVal⟩
+  ⟨overPt U φ ⁻¹' V.carrier, V.isOpen.preimage continuous_subtype_val⟩
 
 /-- A point lies in `slicePreimage φ V` if and only if its underlying point lies in `V`. -/
 @[simp]

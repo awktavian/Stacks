@@ -82,9 +82,9 @@ lemma isClopen_preimage_closedPoints_of_isConstructible
     (IsRetrocompact_iff_isSpectralMap_subtypeVal).mp fun U hUcompact hUopen => by
       simpa [Set.inter_comm] using hUcompact.inter_right WLocalSpace.isClosed_closedPoints
   have hcons : Topology.IsConstructible ((Subtype.val : closedPoints X → X) ⁻¹' s) :=
-    hs.preimage continuous_subtypeVal fun U hUopen hUcompact =>
+    hs.preimage continuous_subtype_val fun U hUopen hUcompact =>
       (hval.isCompact_preimage_of_isOpen hUopen hUcompact.isCompact).isRetrocompact
-        (hUopen.preimage continuous_subtypeVal)
+        (hUopen.preimage continuous_subtype_val)
   have hgen (t : Set (closedPoints X)) : StableUnderGeneralization t :=
     fun _ _ hxy hx => by rwa [hxy.eq]
   exact ⟨isOpen_compl_iff.mp (hcons.compl.isOpen_of_stableUnderGeneralization (hgen _)),
@@ -108,7 +108,7 @@ noncomputable def closedPointsHomeoConnectedComponents
       WLocalSpace.isClosed_closedPoints huniq
   letI : T2Space (ConnectedComponents X) := (connectedComponents_isProfinite X).1
   exact (isHomeomorph_iff_continuous_bijective.mpr
-    ⟨ConnectedComponents.continuous_coe.comp continuous_subtypeVal, hbij⟩).homeomorph
+    ⟨ConnectedComponents.continuous_coe.comp continuous_subtype_val, hbij⟩).homeomorph
 
 /-- A point of a w-local space lies in the lift of a clopen subset `S` of the closed points
 exactly when its closed specialization lies in `S`. -/

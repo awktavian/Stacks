@@ -81,7 +81,7 @@ theorem isPGroup_map {K : Subgroup G} (hK : IsProPGroup p K) (N : Subgroup G) [N
     (hN : IsOpen (N : Set G)) : IsPGroup p (K.map (QuotientGroup.mk' N)) := by
   let N' : OpenNormalSubgroup K :=
     { toSubgroup := N.subgroupOf K
-      isOpen' := hN.preimage continuous_subtypeVal
+      isOpen' := hN.preimage continuous_subtype_val
       isNormal' := inferInstance }
   let ψ := (QuotientGroup.mk' N).subgroupMap K
   have hle : N'.toSubgroup ≤ ψ.ker := fun x hx ↦ by

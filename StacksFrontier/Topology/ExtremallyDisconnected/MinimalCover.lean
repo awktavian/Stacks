@@ -49,7 +49,7 @@ private theorem exists_minimal_cover_aux
   have hEclosed : IsClosed E := (isCompact_iff_compactSpace.mpr hEc).isClosed
   refine ⟨E, hEclosed, hEsurj, hEmin, ?_⟩
   set ρ : E → X := E.domRestrict π
-  have hρ : Continuous ρ := hπ.comp continuous_subtypeVal
+  have hρ : Continuous ρ := hπ.comp continuous_subtype_val
   have hρsurj : Surjective ρ := by
     intro x
     obtain ⟨e, he, hex⟩ : x ∈ π '' E := hEsurj ▸ mem_univ x
@@ -58,7 +58,7 @@ private theorem exists_minimal_cover_aux
   obtain ⟨f, hf, hρf⟩ := ultrafilter_projective X hπ hρ hρsurj
   -- The selfmap `s = f|_E` of `E` lies over `X`.
   set s : E → E := f ∘ Subtype.val
-  have hs : Continuous s := hf.comp continuous_subtypeVal
+  have hs : Continuous s := hf.comp continuous_subtype_val
   have hρs : ∀ e, ρ (s e) = ρ e := fun e => congr_fun hρf e.val
   -- `s` is surjective: its image is a closed subset of `E` surjecting onto `X`.
   have hssurj : Surjective s := by
@@ -80,7 +80,7 @@ private theorem exists_minimal_cover_aux
   -- So `E` is a retract of the extremally disconnected space `β(X_disc)`.
   have : ExtremallyDisconnected (Ultrafilter X) :=
     CompactT2.Projective.extremallyDisconnected (ultrafilter_projective X)
-  exact extremallyDisconnected_of_retract hf continuous_subtypeVal hsid
+  exact extremallyDisconnected_of_retract hf continuous_subtype_val hsid
 
 /-- **Stacks 090D, the minimal cover.** Let `X` be a quasi-compact Hausdorff space and let
 `π : β(X_disc) → X` be the extension of the identity of `X`, where `β(X_disc) = Ultrafilter X` is
@@ -100,7 +100,7 @@ theorem exists_minimal_extremallyDisconnected_cover
   refine hE'E.antisymm fun e he => ?_
   by_contra he'
   refine hEmin (Subtype.val ⁻¹' E') (fun h => he' ?_)
-    (hE'c.preimage continuous_subtypeVal) ?_
+    (hE'c.preimage continuous_subtype_val) ?_
   · simpa using congrArg (fun S : Set E => (⟨e, he⟩ : E) ∈ S) h
   · rw [← hE'surj, ← image_image_val_eq_domRestrict_image, image_preimage_eq_inter_range,
       Subtype.range_coe, inter_eq_left.mpr hE'E]
@@ -120,7 +120,7 @@ theorem exists_minimal_extremallyDisconnected_cover_space
   have : CompactSpace E := isCompact_iff_compactSpace.mp hEclosed.isCompact
   refine ⟨E, inferInstance, inferInstance, inferInstance, hEed,
     E.domRestrict (Ultrafilter.extend (id : X → X)),
-    (continuous_ultrafilter_extend id).comp continuous_subtypeVal, fun x => ?_,
+    (continuous_ultrafilter_extend id).comp continuous_subtype_val, fun x => ?_,
     fun E₀ hE₀c hE₀ne => hEmin E₀ hE₀ne hE₀c⟩
   obtain ⟨e, he, hex⟩ : x ∈ Ultrafilter.extend (id : X → X) '' E := hEsurj ▸ mem_univ x
   exact ⟨⟨e, he⟩, hex⟩

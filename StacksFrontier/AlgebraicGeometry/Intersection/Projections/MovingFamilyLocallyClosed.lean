@@ -138,7 +138,7 @@ public theorem topologicalKrullDim_le_of_slice_le_of_isLocallyClosed {m : ℕ}
       (f := fun z : ↥(p.base ⁻¹' {lam}) =>
         (⟨I.subschemeι.base (U.ι.base z.val), hmemS z.val, z.property⟩ :
           ↥(S ∩ (ambLine k V L).base ⁻¹' {lam}))) ?_
-    refine Topology.IsInducing.of_comp (by fun_prop) continuous_subtypeVal ?_
+    refine Topology.IsInducing.of_comp (by fun_prop) continuous_subtype_val ?_
     exact (I.subschemeι.isClosedEmbedding.isInducing.comp
       U.ι.isOpenEmbedding.isInducing).comp Topology.IsInducing.subtypeVal
   have hdimU : topologicalKrullDim U.toScheme ≤ 1 + (m : WithBot ℕ∞) :=

@@ -524,7 +524,7 @@ private theorem exists_isOpen_etaleAt_projection_restrict_of_isClosed (n : ℕ)
     refine (IsHomeomorph.topologicalKrullDim_eq (Set.rangeFactorization i.base) ?_).symm
     rw [isHomeomorph_iff_isEmbedding_surjective]
     exact ⟨Topology.IsEmbedding.of_comp (Continuous.subtype_mk i.base.hom.continuous _)
-      continuous_subtypeVal i.isClosedEmbedding.isEmbedding,
+      continuous_subtype_val i.isClosedEmbedding.isEmbedding,
       fun y => by obtain ⟨a, ha⟩ := y.property; exact ⟨a, Subtype.ext ha⟩⟩
   have hXne : (Set.range i.base)ᶜ.Nonempty := by
     rw [Set.nonempty_compl]

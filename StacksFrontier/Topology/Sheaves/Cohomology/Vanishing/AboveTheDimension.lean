@@ -476,7 +476,7 @@ private lemma chainInGeneralizationDifference_lt (d : ℕ)
   let z : Fin (p.length + 1) → X := fun i => (y i).val
   have hzs : ∀ i : Fin p.length, z i.succ ⤳ z i.castSucc := by
     intro i
-    exact (hs i).map continuous_subtypeVal
+    exact (hs i).map continuous_subtype_val
   obtain ⟨e, heE, hye⟩ := (y 0).property.1
   have hne : z 0 ≠ e := by
     intro heq

@@ -186,7 +186,7 @@ theorem finite_coheight_eq_one_of_notMem_isOpen (V O : W.Opens) (hV : IsCompact 
   have _ : IsNoetherian V.toScheme := ⟨⟩
   have hnoeth : NoetherianSpace V.toScheme := inferInstance
   have hSclosed : IsClosed {z : V.toScheme | (z.val : W) ∉ (O : Set W)} :=
-    (O.isOpen.isClosed_compl).preimage continuous_subtypeVal
+    (O.isOpen.isClosed_compl).preimage continuous_subtype_val
   obtain ⟨𝒮, h𝒮fin, h𝒮closed, h𝒮irred, h𝒮union⟩ :=
     NoetherianSpace.exists_finite_set_isClosed_irreducible (α := V.toScheme) hSclosed
   have _ : Finite ↥𝒮 := h𝒮fin.to_subtype
@@ -205,7 +205,7 @@ theorem finite_coheight_eq_one_of_notMem_isOpen (V O : W.Opens) (hV : IsCompact 
     hgen.subset (subset_closure (Set.mem_singleton _))
   have himm := (coheight_eq_one_iff_isImmediateSpecialization_genericPoint z).mp hzc
   rcases himm.2.2 (((h𝒮irred t ht𝒮).genericPoint).val : W) (genericPoint_specializes _)
-      (hspec.map continuous_subtypeVal) with h | h
+      (hspec.map continuous_subtype_val) with h | h
   · exact absurd (h ▸ hO) (hsub hmemt)
   · exact ⟨⟨t, ht𝒮⟩, h⟩
 

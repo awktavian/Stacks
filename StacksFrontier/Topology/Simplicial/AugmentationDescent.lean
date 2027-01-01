@@ -426,7 +426,7 @@ theorem exists_germ_eq_of_isCompact {T : TopCat.{u}} (F : T.Sheaf (Type u)) {K :
     ⟨fun z => ⟨z.val.val, h z.val⟩, fun z => by
       obtain ⟨U, hxU, s, hs⟩ := hloc z.val
       let V : Opens (TopCat.of K) := ⟨Subtype.val ⁻¹' (U : Set T),
-        U.isOpen.preimage continuous_subtypeVal⟩
+        U.isOpen.preimage continuous_subtype_val⟩
       exact ⟨V, hxU, homOfLE le_top, U, fun y => y.property, s, fun y => by
         change (⟨y.val.val, h y.val⟩ : GermPullback.Germs F.presheaf) = ⟨y.val.val, _⟩
         rw [hs y.val y.property]

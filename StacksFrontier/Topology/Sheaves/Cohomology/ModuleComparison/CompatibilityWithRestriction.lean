@@ -140,14 +140,14 @@ theorem evaluationRepresentation_inv_naturality {U V : C} (f : U ⟶ V) :
   rw [Adjunction.homEquiv_naturality_left]
   set k := (sheafificationAdjunction J Ab.{u}).homEquiv (yoneda.obj V ⋙ AddCommGrpCat.free) F g
     with hk
-  have hgen : (freeYonedaMap f).app (op U) (FreeAddCommGroup.of (𝟙 U)) =
-      (yoneda.obj V ⋙ AddCommGrpCat.free).map f.op (FreeAddCommGroup.of (𝟙 V)) := by
-    change FreeAddCommGroup.map _ (FreeAddCommGroup.of (𝟙 U)) =
-      FreeAddCommGroup.map _ (FreeAddCommGroup.of (𝟙 V))
+  have hgen : (freeYonedaMap f).app (op U) (FreeAbelianGroup.of (𝟙 U)) =
+      (yoneda.obj V ⋙ AddCommGrpCat.free).map f.op (FreeAbelianGroup.of (𝟙 V)) := by
+    change FreeAbelianGroup.map _ (FreeAbelianGroup.of (𝟙 U)) =
+      FreeAbelianGroup.map _ (FreeAbelianGroup.of (𝟙 V))
     simp
-  change k.app (op U) ((freeYonedaMap f).app (op U) (FreeAddCommGroup.of (𝟙 U))) = _
+  change k.app (op U) ((freeYonedaMap f).app (op U) (FreeAbelianGroup.of (𝟙 U))) = _
   exact (congrArg (fun z => k.app (op U) z) hgen).trans
-    (NatTrans.naturality_apply k f.op (FreeAddCommGroup.of (𝟙 V)))
+    (NatTrans.naturality_apply k f.op (FreeAbelianGroup.of (𝟙 V)))
 
 /-- **The first compatibility consumed by the naturality of Stacks 03FD.** The corepresentation
 of sections over an object of the site is natural in that object: restriction of sections along

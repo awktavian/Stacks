@@ -120,7 +120,7 @@ lemma height_le_topologicalKrullDim {T : Type*} [TopologicalSpace T]
     OrderEmbedding.ofMapLEIff
       (fun W ↦ ⟨Subtype.val ⁻¹' (W.val : Set T),
         isIrreducible_preimage_subtypeVal W.val.isIrreducible W.property,
-        W.val.isClosed.preimage continuous_subtypeVal⟩)
+        W.val.isClosed.preimage continuous_subtype_val⟩)
       fun A B ↦ ⟨fun h x hx ↦ h (show (⟨x, A.property hx⟩ : (Z : Set T)) ∈ _ from hx),
         fun h _ hx ↦ h hx⟩
   rw [Order.height_eq_krullDim_Iic]

@@ -65,7 +65,7 @@ public lemma freeYonedaSheafHomEquiv_apply (X : C) (F : Sheaf J AddCommGrpCat.{v
     (α : OverObjectCohomology.freeYonedaSheaf J X ⟶ F) :
     OverObjectCohomology.freeYonedaSheafHomEquiv J X F α =
       α.hom.app (op X) ((toSheafify J (yoneda.obj X ⋙ AddCommGrpCat.free)).app (op X)
-        (FreeAddCommGroup.of (𝟙 X))) := by
+        (FreeAbelianGroup.of (𝟙 X))) := by
   dsimp only [OverObjectCohomology.freeYonedaSheafHomEquiv, Equiv.trans_apply]
   rw [Adjunction.homEquiv_unit, Adjunction.homEquiv_unit]
   simp only [yonedaEquiv, sheafificationAdjunction_unit_app]
@@ -87,7 +87,7 @@ private lemma freeYonedaSheafHomEquiv_presheafToSheaf_map {P : Cᵒᵖ ⥤ AddCo
     OverObjectCohomology.freeYonedaSheafHomEquiv J X
         ((presheafToSheaf J AddCommGrpCat.{v}).obj P)
         ((presheafToSheaf J AddCommGrpCat.{v}).map β) =
-      (toSheafify J P).app (op X) (β.app (op X) (FreeAddCommGroup.of (𝟙 X))) := by
+      (toSheafify J P).app (op X) (β.app (op X) (FreeAbelianGroup.of (𝟙 X))) := by
   rw [freeYonedaSheafHomEquiv_apply]
   exact presheafToSheaf_map_hom_app_toSheafify β (op X) _
 

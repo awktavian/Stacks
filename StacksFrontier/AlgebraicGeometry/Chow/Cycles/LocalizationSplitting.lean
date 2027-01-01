@@ -95,7 +95,7 @@ theorem isCompact_inter_of_isLocallyNoetherian {X : Scheme.{u}} [IsLocallyNoethe
   have : IsNoetherian V.toScheme := ⟨⟩
   have hnoeth : NoetherianSpace V.toScheme := inferInstance
   rw [← Subtype.image_preimage_coe]
-  exact (hnoeth.isCompact (Subtype.val ⁻¹' s)).image continuous_subtypeVal
+  exact (hnoeth.isCompact (Subtype.val ⁻¹' s)).image continuous_subtype_val
 
 /-! ### Families supported on a subset -/
 

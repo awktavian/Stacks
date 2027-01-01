@@ -152,7 +152,7 @@ lemma isOpen_agreeSet (hg : Continuous g) {W : Opens Z} (σ τ : (sheaf g 𝒢).
 /-- The locus in `W` on which two sections of `g⁻¹𝒢` have the same germ is open. -/
 lemma isOpen_agree (hg : Continuous g) {W : Opens Z} (σ τ : (sheaf g 𝒢).presheaf.obj (op W)) :
     IsOpen {z : W | σ.val z = τ.val z} := by
-  have h := (isOpen_agreeSet hg σ τ).preimage (continuous_subtypeVal (p := (· ∈ W)))
+  have h := (isOpen_agreeSet hg σ τ).preimage (continuous_subtype_val (p := (· ∈ W)))
   convert h using 1
   exact Set.ext fun z ↦ ⟨fun hz ↦ ⟨z.property, hz⟩, fun hz ↦ hz.2⟩
 

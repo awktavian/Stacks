@@ -111,7 +111,7 @@ def subspaceInclusion (Z : Set X) : ↥(TopCat.of Z) → ↥X := Subtype.val
 
 /-- The inclusion of a subset with its subspace topology is continuous (Stacks 09V3). -/
 lemma continuous_subspaceInclusion (Z : Set X) : Continuous (subspaceInclusion Z) :=
-  continuous_subtypeVal
+  continuous_subtype_val
 
 /-- The type `Γ(Z, F|_Z)` of sections on a subset `Z ⊆ X` of a presheaf of sets `F` on `X`:
 the global sections of the inverse image of `F` on `Z` with its subspace topology, realised as

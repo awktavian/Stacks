@@ -115,7 +115,7 @@ theorem topologicalKrullDim_irreducibleCloseds {T : Type*} [TopologicalSpace T]
   · let e : IrreducibleCloseds (Z : Set T) ↪o Set.Iic Z :=
       OrderEmbedding.ofMapLEIff
         (fun W ↦ ⟨⟨Subtype.val '' (W : Set (Z : Set T)),
-          W.isIrreducible.image _ continuous_subtypeVal.continuousOn,
+          W.isIrreducible.image _ continuous_subtype_val.continuousOn,
           Z.isClosed.isClosedEmbedding_subtypeVal.isClosedMap _ W.isClosed⟩,
           by rintro _ ⟨x, _, rfl⟩; exact x.property⟩)
         (fun A B ↦ Set.image_subset_image_iff Subtype.val_injective)
@@ -124,7 +124,7 @@ theorem topologicalKrullDim_irreducibleCloseds {T : Type*} [TopologicalSpace T]
       OrderEmbedding.ofMapLEIff
         (fun W ↦ ⟨Subtype.val ⁻¹' (W.val : Set T),
           isIrreducible_preimage_subtypeVal W.val.isIrreducible W.property,
-          W.val.isClosed.preimage continuous_subtypeVal⟩)
+          W.val.isClosed.preimage continuous_subtype_val⟩)
         (fun A B ↦ ⟨fun h x hx ↦ h (show (⟨x, A.property hx⟩ : (Z : Set T)) ∈ _ from hx),
           fun h _ hx ↦ h hx⟩)
     exact Order.krullDim_le_of_strictMono e e.strictMono
@@ -147,7 +147,7 @@ theorem topologicalKrullDim_lt_of_isClosed_ne_univ {T : Type*} [TopologicalSpace
   let e : IrreducibleCloseds A ↪o IrreducibleCloseds T :=
     OrderEmbedding.ofMapLEIff
       (fun W ↦ ⟨Subtype.val '' (W : Set A),
-        W.isIrreducible.image _ continuous_subtypeVal.continuousOn,
+        W.isIrreducible.image _ continuous_subtype_val.continuousOn,
         hA.isClosedEmbedding_subtypeVal.isClosedMap _ W.isClosed⟩)
       (fun W V ↦ Set.image_subset_image_iff Subtype.val_injective)
   have hlt : (l.map e e.strictMono).last < topT := by
@@ -486,7 +486,7 @@ private theorem preimage_support_mem_irreducibleComponents (k : Type u) [Field k
   refine mem_irreducibleComponents_of_topologicalKrullDim_eq
     (isIrreducible_preimage_subtypeVal
       (TopDimIntegralSubscheme.isGenericPoint_genericPt Z).isIrreducible hZS)
-    (Z.val.support.isClosed.preimage continuous_subtypeVal) ?_
+    (Z.val.support.isClosed.preimage continuous_subtype_val) ?_
     (le_antisymm (topologicalKrullDim_subspace_le _ _) (hS.trans_eq hdim.symm))
   rw [hdim]
   exact topologicalKrullDim_lt_top_of_isIntegral k f Z.val.subschemeι

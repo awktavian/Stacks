@@ -238,7 +238,7 @@ theorem continuous_mapOfAlgebraHom (φ : Y.carrier →+* Z.carrier) (hφ : φ.co
   let (J : WeakIdealOfDefinitionIndex A) :
       TopologicalSpace (Z.carrier ⧸ extendedIdeal Z.str J) := ⊥
   exact continuous_induced_rng.mpr <| continuous_pi fun J ↦
-    continuous_of_discreteTopology.comp ((continuous_apply J).comp continuous_subtypeVal)
+    continuous_of_discreteTopology.comp ((continuous_apply J).comp continuous_subtype_val)
 
 /-- The induced map of completions is a homomorphism of `A`-algebras. -/
 theorem mapOfAlgebraHom_comp_structureMap (φ : Y.carrier →+* Z.carrier)

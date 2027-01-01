@@ -251,24 +251,24 @@ private theorem section_eq_of_restrict_eq_on_cover
     (hetale : ∀ i, Etale ((SmallEtale.toScheme B S hS).map (g i)))
     (s t : F.obj.obj (op U))
     (hrestr : ∀ i, F.obj.map (g i).op s = F.obj.map (g i).op t) : s = t := by
-  let E := AddCommGrpCat.of (FreeAddCommGroup (ULift.{0, v} PUnit))
+  let E := AddCommGrpCat.of (FreeAbelianGroup (ULift.{0, v} PUnit))
   let toSection (x : F.obj.obj (op U)) : E ⟶ F.obj.obj (op U) :=
-    AddCommGrpCat.ofHom (FreeAddCommGroup.lift fun _ : ULift.{0, v} PUnit => x)
+    AddCommGrpCat.ofHom (FreeAbelianGroup.lift fun _ : ULift.{0, v} PUnit => x)
   have hEq : toSection s = toSection t := by
     apply F.property.hom_ext_ofArrows g
       (smallEtale_cover_of_jointlySurjective_etale B S hS V g hcover hetale)
     intro i
     apply AddCommGrpCat.hom_ext
-    apply FreeAddCommGroup.lift_ext
+    apply FreeAbelianGroup.lift_ext
     intro x
     simp [toSection, hrestr i]
   have hgen := congrArg (fun k : E ⟶ F.obj.obj (op U) =>
-    k (FreeAddCommGroup.of (ULift.up PUnit.unit))) hEq
-  change (FreeAddCommGroup.lift (fun _ : ULift.{0, v} PUnit => s)
-      (FreeAddCommGroup.of (ULift.up PUnit.unit))) =
-    (FreeAddCommGroup.lift (fun _ : ULift.{0, v} PUnit => t)
-      (FreeAddCommGroup.of (ULift.up PUnit.unit))) at hgen
-  simpa only [FreeAddCommGroup.lift_apply_of] using hgen
+    k (FreeAbelianGroup.of (ULift.up PUnit.unit))) hEq
+  change (FreeAbelianGroup.lift (fun _ : ULift.{0, v} PUnit => s)
+      (FreeAbelianGroup.of (ULift.up PUnit.unit))) =
+    (FreeAbelianGroup.lift (fun _ : ULift.{0, v} PUnit => t)
+      (FreeAbelianGroup.of (ULift.up PUnit.unit))) at hgen
+  simpa only [FreeAbelianGroup.lift_apply_of] using hgen
 
 private theorem section_exists_of_compatible_cover
     (B : BigEtaleSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
@@ -282,29 +282,29 @@ private theorem section_exists_of_compatible_cover
       (a : W ⟶ V i) (b : W ⟶ V j), a ≫ g i = b ≫ g j →
         F.obj.map a.op (s i) = F.obj.map b.op (s j)) :
     ∃ t : F.obj.obj (op U), ∀ i, F.obj.map (g i).op t = s i := by
-  let E := AddCommGrpCat.of (FreeAddCommGroup (ULift.{0, v} PUnit))
+  let E := AddCommGrpCat.of (FreeAbelianGroup (ULift.{0, v} PUnit))
   let toSection (x : F.obj.obj (op U)) : E ⟶ F.obj.obj (op U) :=
-    AddCommGrpCat.ofHom (FreeAddCommGroup.lift fun _ : ULift.{0, v} PUnit => x)
+    AddCommGrpCat.ofHom (FreeAbelianGroup.lift fun _ : ULift.{0, v} PUnit => x)
   let localHom (i : I) : E ⟶ F.obj.obj (op (V i)) :=
-    AddCommGrpCat.ofHom (FreeAddCommGroup.lift fun _ : ULift.{0, v} PUnit => s i)
+    AddCommGrpCat.ofHom (FreeAbelianGroup.lift fun _ : ULift.{0, v} PUnit => s i)
   have hhomcompat : ∀ ⦃W : SmallEtale B S hS⦄ (i j : I)
       (a : W ⟶ V i) (b : W ⟶ V j), a ≫ g i = b ≫ g j →
         localHom i ≫ F.obj.map a.op = localHom j ≫ F.obj.map b.op := by
     intro W i j a b hab
     apply AddCommGrpCat.hom_ext
-    apply FreeAddCommGroup.lift_ext
+    apply FreeAbelianGroup.lift_ext
     intro x
     simp [localHom, hcompat i j a b hab]
   obtain ⟨k, hk, -⟩ := F.property.existsUnique_amalgamation_ofArrows
     g hcover localHom hhomcompat
-  refine ⟨k (FreeAddCommGroup.of (ULift.up PUnit.unit)), fun i => ?_⟩
+  refine ⟨k (FreeAbelianGroup.of (ULift.up PUnit.unit)), fun i => ?_⟩
   have hki := congrArg (fun m : E ⟶ F.obj.obj (op (V i)) =>
-    m (FreeAddCommGroup.of (ULift.up PUnit.unit))) (hk i)
+    m (FreeAbelianGroup.of (ULift.up PUnit.unit))) (hk i)
   change (F.obj.map (g i).op).hom
-      (k.hom (FreeAddCommGroup.of (ULift.up PUnit.unit))) =
-    (FreeAddCommGroup.lift (fun _ : ULift.{0, v} PUnit => s i))
-      (FreeAddCommGroup.of (ULift.up PUnit.unit)) at hki
-  rwa [FreeAddCommGroup.lift_apply_of] at hki
+      (k.hom (FreeAbelianGroup.of (ULift.up PUnit.unit))) =
+    (FreeAbelianGroup.lift (fun _ : ULift.{0, v} PUnit => s i))
+      (FreeAbelianGroup.of (ULift.up PUnit.unit)) at hki
+  rwa [FreeAbelianGroup.lift_apply_of] at hki
 
 private theorem section_restrict_zero_of_disjoint_support
     (B : BigEtaleSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)

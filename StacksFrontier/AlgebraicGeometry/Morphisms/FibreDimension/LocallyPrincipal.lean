@@ -122,7 +122,7 @@ public theorem succ_le_topologicalKrullDim_of_ssubset {T : Type*} [TopologicalSp
   have hF : StrictMono F := IrreducibleCloseds.map_strictMono_of_isInducing hincC
   let top : IrreducibleCloseds (↥C) :=
     ⟨Set.univ, IrreducibleSpace.isIrreducible_univ (↥C), isClosed_univ⟩
-  have hVset : IsClosed {x : ↥C | (x : T) ∈ V} := hV.preimage continuous_subtypeVal
+  have hVset : IsClosed {x : ↥C | (x : T) ∈ V} := hV.preimage continuous_subtype_val
   obtain ⟨c, hcC, hcV⟩ := Set.exists_of_ssubset hVC
   have hlt : F p.last < top := by
     refine lt_of_le_of_ne (fun x _ => Set.mem_univ x) fun h => ?_

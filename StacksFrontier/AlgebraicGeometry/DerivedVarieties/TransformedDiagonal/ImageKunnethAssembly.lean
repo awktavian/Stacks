@@ -160,12 +160,12 @@ variable {k : Type*} [CommRing k] {M N P V : Type*} [AddCommGroup M] [Module k M
 /-- **A pairing that becomes a `k`-linear equivalence out of `M ⊗_k N` after an injective
 additive map exhibits its target as the tensor product.** -/
 theorem isTensorPairing_of_injective (D : P →+ V) (hD : Function.Injective D)
-    (Θ : M ⊗[k] N ≃ₗ[k] V) (p : FreeAddCommGroup (M × N) →+ P)
-    (h : ∀ m n, D (p (FreeAddCommGroup.of (m, n))) = Θ (m ⊗ₜ[k] n)) :
+    (Θ : M ⊗[k] N ≃ₗ[k] V) (p : FreeAbelianGroup (M × N) →+ P)
+    (h : ∀ m n, D (p (FreeAbelianGroup.of (m, n))) = Θ (m ⊗ₜ[k] n)) :
     IsTensorPairing k M N p := by
   have hcomp : ∀ u, D (p u) = Θ (freeAbelianGroupToTensor k M N u) := by
     intro u
-    induction u using FreeAddCommGroup.induction_on with
+    induction u using FreeAbelianGroup.induction_on with
     | zero => simp
     | of mn => rw [h, freeAbelianGroupToTensor_of]
     | neg mn h => rw [map_neg, map_neg, h, map_neg, map_neg]
@@ -209,8 +209,8 @@ theorem isTensorPairing_of_degreeZeroKunneth
       (sheafHomObj (pullback f g).toRingedSpace
         (boxProd (pullback.fst f g).toLRSHom.toShHom (pullback.snd f g).toLRSHom.toShHom K M)
         (boxProd (pullback.fst f g).toLRSHom.toShHom (pullback.snd f g).toLRSHom.toShHom K' M')))
-    (hD : Function.Injective D) (pr : FreeAddCommGroup (M₁ × M₂) →+ P)
-    (h : ∀ a c, D (pr (FreeAddCommGroup.of (a, c))) =
+    (hD : Function.Injective D) (pr : FreeAbelianGroup (M₁ × M₂) →+ P)
+    (h : ∀ a c, D (pr (FreeAbelianGroup.of (a, c))) =
       (degreeZeroBoxSheafHomMap k f g K K' M M').hom
         ((degreeZeroKunnethMap k f g (sheafHomObj X.toRingedSpace K K')
           (sheafHomObj Y.toRingedSpace M M')).hom (σ₁ a ⊗ₜ σ₂ c))) :

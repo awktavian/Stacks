@@ -272,7 +272,7 @@ theorem exists_fiberι_mem_relativeAssassin_specializes
   · rw [Stacks.Divisors.mem_relativeAssassin]
     exact ⟨η, zP.val, hzAssoc, rfl⟩
   · exact ((hzGen.specializes (hZsub (subset_closure rfl))).map
-      ((f.fiberι η).continuous.comp continuous_subtypeVal)).trans hyx
+      ((f.fiberι η).continuous.comp continuous_subtype_val)).trans hyx
 
 /-- The fibres of the closure of a point of the relative assassin over the generic point of the
 base all have the same dimension, at every point of the base under the closure. -/
@@ -425,7 +425,7 @@ theorem topologicalKrullDim_supp_fiber_le_of_generic
     exact topologicalKrullDim_le_fiber_closure f (fun c : C => c.val.val)
       (Topology.IsEmbedding.subtypeVal.comp Topology.IsEmbedding.subtypeVal)
       fun c => specializes_iff_mem_closure.mp (hzx.trans ((hcGen.specializes c.property).map
-        ((f.fiberι s).continuous.comp continuous_subtypeVal)))
+        ((f.fiberι s).continuous.comp continuous_subtype_val)))
   refine hdC.trans ?_
   rw [← hd η _ (subset_closure (Set.mem_singleton _)) (fiberι_point_maps_to_base f η z)]
   exact (topologicalKrullDim_fiber_closure_le f F hzSupp η).trans hdim

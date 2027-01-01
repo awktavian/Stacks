@@ -81,8 +81,8 @@ theorem eq_of_isZeroDimensionalBasePoint_of_mem {s : C.S} (hs : IsZeroDimensiona
       hU.isoSpec.inv.homeomorph.surjective
   set ξ : U := genericPoint U
   have hξ : ∀ y : U, ξ ⤳ y := fun y ↦ (genericPoint_spec U).specializes (Set.mem_univ y)
-  have hξs : ξ.val = s := hgen _ ((hξ ⟨s, hsU⟩).map continuous_subtypeVal)
-  have hst : s ⤳ t := hξs ▸ (hξ ⟨t, htU⟩).map continuous_subtypeVal
+  have hξs : ξ.val = s := hgen _ ((hξ ⟨s, hsU⟩).map continuous_subtype_val)
+  have hst : s ⤳ t := hξs ▸ (hξ ⟨t, htU⟩).map continuous_subtype_val
   have hmem : t ∈ closure ({s} : Set C.S) := specializes_iff_mem_closure.mp hst
   rwa [hs.1.closure_eq, Set.mem_singleton_iff] at hmem
 
@@ -186,7 +186,7 @@ theorem relativeDimension_of_forall_mem_genericPoints [Smooth f] (n : ℕ)
     have hη'gen : η' ∈ genericPoints (U m : Scheme.{u}) := by
       rw [mem_genericPoints_iff_forall_specializes_eq]
       intro y hy
-      have hy' : y.val ⤳ η.val := hy.map continuous_subtypeVal
+      have hy' : y.val ⤳ η.val := hy.map continuous_subtype_val
       exact Subtype.ext ((mem_genericPoints_iff_forall_specializes_eq η.val).1 η.property y.val hy')
     set W := genericPoints.component (⟨η', hη'gen⟩ : genericPoints (U m : Scheme.{u}))
     have hW : W.property.1.genericPoint = η' :=

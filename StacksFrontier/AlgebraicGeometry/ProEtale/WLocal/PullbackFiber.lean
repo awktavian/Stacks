@@ -53,7 +53,7 @@ noncomputable def fiber_pullback_snd_homeomorphic_fiber
       { x : X // f x = g t } :=
   let fiberX : TopCat := TopCat.of { x : X // f x = g t }
   let first : fiberX ⟶ X :=
-    TopCat.ofHom ⟨fun x => x.val, continuous_subtypeVal⟩
+    TopCat.ofHom ⟨fun x => x.val, continuous_subtype_val⟩
   let second : fiberX ⟶ T := TopCat.ofHom ⟨fun _ => t, continuous_const⟩
   have compat : first ≫ f = second ≫ g := by
     ext x
@@ -74,7 +74,7 @@ noncomputable def fiber_pullback_snd_homeomorphic_fiber
     right_inv := fun x => Subtype.ext
       (ConcreteCategory.congr_hom (pullback.lift_fst first second compat) x)
     continuous_toFun :=
-      ((pullback.fst f g).hom.continuous.comp continuous_subtypeVal).subtype_mk _
+      ((pullback.fst f g).hom.continuous.comp continuous_subtype_val).subtype_mk _
     continuous_invFun := lift.hom.continuous.subtype_mk _ }
 
 /-- On points, the canonical fibre homeomorphism is the first projection. -/

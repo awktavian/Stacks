@@ -107,7 +107,7 @@ public theorem isOpen_setOf_isGorensteinLocalRing (K : DerivedCategory X.Modules
   refine ⟨Subtype.val '' (hV.isoSpec.hom.base ⁻¹' W), ?_, ?_, ?_⟩
   · rintro z ⟨y, hy, rfl⟩
     exact (hstalk y).mpr hy
-  · exact V.is_open'.isOpenMap_subtypeVal _ hpre
+  · exact V.is_open'.isOpenMap_subtype_val _ hpre
   · exact ⟨⟨x, hxV⟩, (hstalk ⟨x, hxV⟩).mp hx, rfl⟩
 
 /-- The Gorenstein locus of a locally Noetherian scheme carrying a dualizing complex, as an open

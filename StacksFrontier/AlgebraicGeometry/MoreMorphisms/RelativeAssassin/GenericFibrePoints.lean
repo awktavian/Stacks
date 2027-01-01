@@ -292,7 +292,7 @@ private theorem fiberι_mem_relativeAssassin_of_subset_flatLocus {X S T : Scheme
   have hgen := mem_genericPoints_fiber_of_injective f g (k ≫ j) i
     (k ≫ j).isClosedEmbedding.injective (fun w => hcond (k w)) t (f x) hbase η zη hzη'
     fun z hz => ⟨φ z,
-        (hz.map hφ).mem_open (e.isOpenMap _ (U.is_open'.preimage continuous_subtypeVal))
+        (hz.map hφ).mem_open (e.isOpenMap _ (U.is_open'.preimage continuous_subtype_val))
       ⟨a, ha, hφa⟩, rfl⟩
   have hcomp : closure ({zη} : Set (g.fiber t)) ∈ irreducibleComponents (g.fiber t) := by
     rw [isGenericPoint_def.mp (genericPoints.isGenericPoint ⟨zη, hgen⟩)]
@@ -346,7 +346,7 @@ public theorem exists_open_closure_genericPoints_fibre_mem_relativeAssassin
     exists_open_subset_flatLocus_of_isIntegral_base f' F' x' (by rwa [hxpoint])
   let e := closureHomeomorph j x' ξ hxj
   refine ⟨e '' (Subtype.val ⁻¹' (U : Set (pullback (C := Scheme.{u}) f i))),
-    e.isOpenMap _ (U.is_open'.preimage continuous_subtypeVal),
+    e.isOpenMap _ (U.is_open'.preimage continuous_subtype_val),
     ⟨e ⟨x', subset_closure rfl⟩, ⟨x', subset_closure rfl⟩, hx'U, rfl⟩, ?_⟩
   rintro _ ⟨x, -, rfl⟩ η
   exact fiberι_mem_relativeAssassin_of_subset_flatLocus f i F x' hxrel U hUflat ξ hxj x η

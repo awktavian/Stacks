@@ -263,10 +263,10 @@ private theorem exists_isCompact_isConnected_opens_mem (Y : Scheme.{u})
   have hmem : y ∈ Subtype.val '' connectedComponent (⟨y, hyW⟩ : W) :=
     ⟨⟨y, hyW⟩, mem_connectedComponent, rfl⟩
   refine ⟨(⟨Subtype.val '' connectedComponent (⟨y, hyW⟩ : W), ?_⟩ : Y.Opens), hmem, ?_, ?_⟩
-  · exact hWopen.isOpenMap_subtypeVal _ hC.2
-  · exact (NoetherianSpace.isCompact _).image continuous_subtypeVal
+  · exact hWopen.isOpenMap_subtype_val _ hC.2
+  · exact (NoetherianSpace.isCompact _).image continuous_subtype_val
   · exact ⟨⟨y, hmem⟩, ((isConnected_connectedComponent
-      (x := (⟨y, hyW⟩ : W))).image _ continuous_subtypeVal.continuousOn).isPreconnected⟩
+      (x := (⟨y, hyW⟩ : W))).image _ continuous_subtype_val.continuousOn).isPreconnected⟩
 
 /-- The structure map on the global sections of an open subscheme is the restriction of the
 structure map of the ambient scheme. -/

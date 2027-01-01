@@ -413,7 +413,7 @@ lemma isIso_ofSubset_stalkMap (Y : LocallyRingedSpace.{u}) (E : Set Y)
     (x : ↑(subsetLocallyRingedSpace Y E).toTopCat) :
     IsIso ((ofSubset Y E).stalkMap x) := by
   let i : (subsetLocallyRingedSpace Y E).toPresheafedSpace.carrier ⟶ Y.toTopCat :=
-    TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩
+    TopCat.ofHom ⟨Subtype.val, continuous_subtype_val⟩
   let e := stalkIsoOfPullbackSheaf i Y.sheaf x
   have he : (ofSubset Y E).stalkMap x = e.inv := by
     apply TopCat.Presheaf.stalk_hom_ext Y.presheaf
@@ -1148,7 +1148,7 @@ private theorem isOpenMap_codRestrict_of_comp_eq {X Y T : Type*} [TopologicalSpa
   intro A hA
   obtain ⟨O, hO, rfl⟩ := isOpen_induced_iff.mp hA
   refine isOpen_induced_iff.mpr ⟨q ⁻¹' (e '' {z | (z : X) ∈ O}),
-    (he.isOpenMap _ (hO.preimage continuous_subtypeVal)).preimage hq, ?_⟩
+    (he.isOpenMap _ (hO.preimage continuous_subtype_val)).preimage hq, ?_⟩
   ext ⟨y, hy⟩
   constructor
   · rintro ⟨z, hzO, hz⟩

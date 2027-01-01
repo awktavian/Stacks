@@ -226,7 +226,7 @@ noncomputable def pointsEquiv : spfSpace (ring R).α ≃ₜ PrimeSpectrum R wher
   right_inv q := PrimeSpectrum.ext (Ideal.ext fun r => by
     change constantCoeff (C r) ∈ q.asIdeal ↔ r ∈ q.asIdeal
     rw [PowerSeries.constantCoeff_C])
-  continuous_toFun := (PrimeSpectrum.continuous_comap _).comp continuous_subtypeVal
+  continuous_toFun := (PrimeSpectrum.continuous_comap _).comp continuous_subtype_val
   continuous_invFun := (PrimeSpectrum.continuous_comap _).subtype_mk _
 
 /-- The point of `Spec R` attached to an open prime `p` of `R⟦X⟧` is `p ∩ R`. -/

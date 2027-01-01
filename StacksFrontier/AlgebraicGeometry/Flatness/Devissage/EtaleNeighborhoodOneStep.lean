@@ -123,7 +123,7 @@ private theorem topologicalKrullDimAt_preimage_eq_of_etale {P Q : Scheme.{u}} (�
   have : QuasiSober (↥((φ : P → Q) ⁻¹' A)) :=
     (hA.preimage φ.continuous).isClosedEmbedding_subtypeVal.quasiSober
   exact Topology.topologicalKrullDimAt_eq_of_isOpenMap_of_specializes_injective r
-    (continuous_induced_rng.mpr (φ.continuous.comp continuous_subtypeVal))
+    (continuous_induced_rng.mpr (φ.continuous.comp continuous_subtype_val))
     (φ.isOpenMap.restrictPreimage A) hrInj
     ((Flat.generalizingMap φ).restrictPreimage A) ⟨p, hp⟩
 

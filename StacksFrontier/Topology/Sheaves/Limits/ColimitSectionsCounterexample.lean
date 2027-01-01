@@ -342,7 +342,7 @@ instance (n : ℕ) : DiscreteTopology (tail n) := by
 
 /-- The inclusion `jₙ : Uₙ → X`. -/
 def tailIncl (n : ℕ) : TopCat.of (tail n) ⟶ space :=
-  TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩
+  TopCat.ofHom ⟨Subtype.val, continuous_subtype_val⟩
 
 /-- The sections of `ℱₙ` over `V` are the functions on `V ∩ Uₙ`, i.e. the continuous maps from the
 discrete space `jₙ⁻¹(V)` to `𝐙`. -/

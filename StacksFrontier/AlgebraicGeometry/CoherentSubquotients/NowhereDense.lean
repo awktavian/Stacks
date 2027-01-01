@@ -386,12 +386,12 @@ private def affineSupportHomeomorph {X : Type*} [TopologicalSpace X]
     apply continuous_induced_rng.mpr
     apply continuous_induced_rng.mpr
     change Continuous (fun z : {u : ↥U // (u : X) ∈ S} => (z.val.val : X))
-    exact continuous_subtypeVal.comp continuous_subtypeVal
+    exact continuous_subtype_val.comp continuous_subtype_val
   continuous_invFun := by
     apply continuous_induced_rng.mpr
     apply continuous_induced_rng.mpr
     change Continuous (fun z : {x : ↥S // (x : X) ∈ U} => (z.val.val : X))
-    exact continuous_subtypeVal.comp continuous_subtypeVal
+    exact continuous_subtype_val.comp continuous_subtype_val
 
 /-- A generic point of an irreducible component of a Noetherian space is carried by an open
 embedding outside every closed nowhere dense subset of the target: the component contains a
@@ -465,7 +465,7 @@ private lemma stalk_sSup_isZero_of_isGenericPoint {X : Scheme.{u}} [IsLocallyNoe
   have : (L : X.Modules).IsCoherent := hL.1
   refine ModuleCat.isZero_iff_subsingleton.mpr (not_nontrivial_iff_subsingleton.mp fun hnon => ?_)
   apply genericPoint_not_mem_nowhereDense e he
-    ((support_closed_of_coherent_module (L : X.Modules)).preimage continuous_subtypeVal)
+    ((support_closed_of_coherent_module (L : X.Modules)).preimage continuous_subtype_val)
     hL.2 hZ hy
   change (e y : X) ∈ (⟨(L : X.Modules).val, (L : X.Modules).isSheaf⟩ :
     RingedSpace.ModuleSheaf X.toRingedSpace).supp
@@ -482,7 +482,7 @@ private lemma isNowhereDense_supp_of_le_sSup {X : Scheme.{u}} [IsLocallyNoetheri
   let SK : Set X := (⟨(K : X.Modules).val, (K : X.Modules).isSheaf⟩ :
     RingedSpace.ModuleSheaf X.toRingedSpace).supp
   have hRelClosed : IsClosed {x : ↥SF | (x : X) ∈ SK} :=
-    (support_closed_of_coherent_module (K : X.Modules)).preimage continuous_subtypeVal
+    (support_closed_of_coherent_module (K : X.Modules)).preimage continuous_subtype_val
   apply hRelClosed.isNowhereDense_iff.mpr
   apply Set.eq_empty_iff_forall_notMem.mpr
   intro x hx
@@ -492,7 +492,7 @@ private lemma isNowhereDense_supp_of_le_sSup {X : Scheme.{u}} [IsLocallyNoetheri
   let V : Set U := {z | z.val ∈ SF}
   have hVclosed : IsClosed V := by
     change IsClosed (Subtype.val ⁻¹' SF)
-    exact (support_closed_of_coherent_module F).preimage continuous_subtypeVal
+    exact (support_closed_of_coherent_module F).preimage continuous_subtype_val
   have : IsNoetherianRing Γ(X, U) := IsLocallyNoetherian.component_noetherian ⟨U, hU⟩
   have : NoetherianSpace U := noetherianSpace_of_isAffineOpen U hU
   have : QuasiSober V := hVclosed.isClosedEmbedding_subtypeVal.quasiSober
@@ -505,7 +505,7 @@ private lemma isNowhereDense_supp_of_le_sSup {X : Scheme.{u}} [IsLocallyNoetheri
   let e₀ : V ≃ₜ {q : ↥SF // (q : X) ∈ U} := affineSupportHomeomorph (U : Set X) SF
   let e : V → ↥SF := fun q => (e₀ q).val
   have he : Topology.IsOpenEmbedding e := by
-    have hUrel : IsOpen {q : ↥SF | (q : X) ∈ U} := U.is_open'.preimage continuous_subtypeVal
+    have hUrel : IsOpen {q : ↥SF | (q : X) ∈ U} := U.is_open'.preimage continuous_subtype_val
     change Topology.IsOpenEmbedding ((Subtype.val : {q : ↥SF // (q : X) ∈ U} → ↥SF) ∘ e₀)
     exact hUrel.isOpenEmbedding_subtypeVal.comp e₀.isOpenEmbedding
   have hyW : y ∈ e ⁻¹' W := by
@@ -533,7 +533,7 @@ private lemma dense_support_diff_of_isNowhereDenseCoherentSubobject {X : Scheme.
         RingedSpace.ModuleSheaf.{u} X.toRingedSpace).supp} := by
   have : (K : X.Modules).IsCoherent := hK.1
   exact (isClosed_isNowhereDense_iff_compl.mp ⟨(support_closed_of_coherent_module
-    (K : X.Modules)).preimage continuous_subtypeVal, hK.2⟩).2
+    (K : X.Modules)).preimage continuous_subtype_val, hK.2⟩).2
 
 /-- **[Stacks, Tag 02OL].** Among the coherent subsheaves of a coherent sheaf `F` on a locally
 Noetherian scheme whose support is nowhere dense in the support of `F` there is a greatest
@@ -773,7 +773,7 @@ private theorem dense_compl_of_dense_compl_subtype {Y : Type*} [TopologicalSpace
   by_cases hWS : (W ∩ S).Nonempty
   · obtain ⟨x, hxW, hxS⟩ := hWS
     obtain ⟨y, hyW, hyA⟩ := hd.inter_open_nonempty (Subtype.val ⁻¹' W)
-      (hW.preimage continuous_subtypeVal) ⟨⟨x, hxS⟩, hxW⟩
+      (hW.preimage continuous_subtype_val) ⟨⟨x, hxS⟩, hxW⟩
     exact ⟨y.val, hyW, hyA⟩
   · obtain ⟨x, hxW⟩ := hWne
     exact ⟨x, hxW, fun hxA => hWS ⟨x, hxW, hAS hxA⟩⟩

@@ -87,10 +87,10 @@ private theorem topologicalKrullDim_image_of_isEmbedding {α β : Type*} [Topolo
     topologicalKrullDim ↥(e '' S) = topologicalKrullDim ↥S := by
   set r : ↥S → ↥(e '' S) := fun s => ⟨e s.val, ⟨s.val, s.property, rfl⟩⟩ with hr
   have hcont : Continuous r :=
-    ((he.continuous.comp continuous_subtypeVal)).subtype_mk _
+    ((he.continuous.comp continuous_subtype_val)).subtype_mk _
   have hcomp : (Subtype.val : ↥(e '' S) → β) ∘ r = e ∘ (Subtype.val : ↥S → α) := rfl
   have hind : Topology.IsInducing r := by
-    refine Topology.IsInducing.of_comp hcont continuous_subtypeVal ?_
+    refine Topology.IsInducing.of_comp hcont continuous_subtype_val ?_
     rw [hcomp]
     exact he.isInducing.comp Topology.IsInducing.subtypeVal
   have hinj : Function.Injective r := fun a b h =>

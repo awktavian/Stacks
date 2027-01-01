@@ -498,7 +498,7 @@ theorem isConnected_zeroLocus_diff_of_krullDimToEInt_lt
             ∀ q : PrimeSpectrum A, p ≤ q → q ≠ closedPoint A → q = p := by
         intro w hw ⟨x, hx⟩
         have hlc : IsLocallyClosed (Subtype.val ⁻¹' ((Y \ Z) ∩ w) : Set U) := by
-          refine IsLocallyClosed.preimage ?_ continuous_subtypeVal
+          refine IsLocallyClosed.preimage ?_ continuous_subtype_val
           rw [Set.sdiff_eq]
           exact ((isClosed_zeroLocus _).isLocallyClosed.inter
             hZ.isOpen_compl.isLocallyClosed).inter hw.isLocallyClosed

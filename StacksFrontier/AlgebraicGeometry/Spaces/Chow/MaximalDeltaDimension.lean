@@ -91,7 +91,7 @@ theorem isGenericPoint_of_deltaDimensionClosed_le (f : X ⟶ D.space) (hf : D.Is
     WithBotTop.coe_le_coe.mp ((le_iSup _ (⟨W, hW⟩ : irreducibleComponents T)).trans hbound')
   by_cases hηt : hW.1.genericPoint = (⟨t, ht⟩ : T)
   · exact ⟨⟨W, hW⟩, by simpa [hηt] using hη⟩
-  · have hlt := hanti ((hη.specializes (hsub (subset_closure rfl))).map continuous_subtypeVal)
+  · have hlt := hanti ((hη.specializes (hsub (subset_closure rfl))).map continuous_subtype_val)
       (fun h => hηt (Subtype.ext h))
     rw [hdim] at hlt
     omega

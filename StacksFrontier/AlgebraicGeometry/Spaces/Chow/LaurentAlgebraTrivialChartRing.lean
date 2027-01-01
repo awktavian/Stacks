@@ -403,7 +403,7 @@ theorem isIrreducible_preimage_singleton_spec_map_laurentC (R : CommRingCat.{u})
         (M := ℤ)).toRingEquiv.toMulEquiv
   have h := ((IrreducibleSpace.isIrreducible_univ
     (PrimeSpectrum (p.asIdeal.Fiber (LaurentPolynomial R)))).image e.symm
-      e.symm.continuous.continuousOn).image Subtype.val continuous_subtypeVal.continuousOn
+      e.symm.continuous.continuousOn).image Subtype.val continuous_subtype_val.continuousOn
   rwa [Set.image_univ, e.symm.range_coe, Set.image_univ, Subtype.range_coe] at h
 
 include e hV in

@@ -98,7 +98,7 @@ theorem topologicalKrullDim_add_one_le_of_forall_specializes {X : Type*} [Topolo
     topologicalKrullDim S + 1 ≤ topologicalKrullDim X := by
   refine add_one_le_of_forall_natCast_le fun n hn ↦ ?_
   obtain ⟨p, hp⟩ := Order.le_krullDim_iff.1 hn
-  let φ := IrreducibleCloseds.map (Subtype.val : S → X) continuous_subtypeVal
+  let φ := IrreducibleCloseds.map (Subtype.val : S → X) continuous_subtype_val
   have hφ : StrictMono φ := IrreducibleCloseds.map_strictMono_of_isInducing .subtypeVal
   obtain ⟨x, hx⟩ := p.head.isIrreducible.nonempty
   obtain ⟨y, hxy, hyc, hyS⟩ := h x.val x.property

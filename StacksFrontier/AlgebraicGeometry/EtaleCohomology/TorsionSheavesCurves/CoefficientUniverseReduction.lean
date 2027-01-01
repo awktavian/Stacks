@@ -241,13 +241,13 @@ theorem small_generatedSubgroup (s : Finset (Σ U : X.Etale, F.obj.obj (Opposite
     have : Small.{u} s := small_of_injective (f := fun p ↦ (s.equivFin p : Fin s.card))
       (Equiv.injective _)
     infer_instance
-  let ψ := FreeAddCommGroup.lift (φ ∘ (equivShrink.{u} ι).symm)
+  let ψ := FreeAbelianGroup.lift (φ ∘ (equivShrink.{u} ι).symm)
   have hle : generatedSubgroup F s V ≤ ψ.range := by
     rw [generatedSubgroup, AddSubgroup.closure_le]
     rintro _ ⟨x, hx, f, rfl⟩
-    refine ⟨FreeAddCommGroup.of (equivShrink ι ⟨⟨x, hx⟩, f⟩), ?_⟩
-    change FreeAddCommGroup.lift _ (FreeAddCommGroup.of _) = φ ⟨⟨x, hx⟩, f⟩
-    rw [FreeAddCommGroup.lift_apply_of]
+    refine ⟨FreeAbelianGroup.of (equivShrink ι ⟨⟨x, hx⟩, f⟩), ?_⟩
+    change FreeAbelianGroup.lift _ (FreeAbelianGroup.of _) = φ ⟨⟨x, hx⟩, f⟩
+    rw [FreeAbelianGroup.lift_apply_of]
     exact congrArg φ (Equiv.symm_apply_apply _ _)
   exact small_of_injective (f := fun y : generatedSubgroup F s V ↦
     (⟨y.val, hle y.property⟩ : Set.range ψ))

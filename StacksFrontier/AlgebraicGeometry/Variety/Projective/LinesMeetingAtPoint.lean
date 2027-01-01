@@ -74,7 +74,7 @@ public theorem exists_isOpen_lines_inter_subset_singleton [IsAlgClosed k] [Finit
   have hdimA : topologicalKrullDim A ≤ topologicalKrullDim B := by
     refine Topology.IsInducing.topologicalKrullDim_le
       (f := fun x : A => (⟨D.ι.base x.val, x.property⟩ : ↥B)) ?_
-    refine Topology.IsInducing.of_comp (by fun_prop) continuous_subtypeVal ?_
+    refine Topology.IsInducing.of_comp (by fun_prop) continuous_subtype_val ?_
     exact D.ι.isOpenEmbedding.isInducing.comp Topology.IsInducing.subtypeVal
   have hdimS : topologicalKrullDim S ≤ (j : WithBot ℕ∞) :=
     ((topologicalKrullDim_closure_image_le k (projection k V Wp)

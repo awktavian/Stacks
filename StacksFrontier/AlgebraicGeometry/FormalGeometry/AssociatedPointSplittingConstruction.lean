@@ -163,7 +163,7 @@ public theorem stableUnderSpecialization_splittingLocus
     StableUnderSpecialization (splittingLocus A I a S x₀) := by
   intro x z hxz hx
   have hle : x.val.asIdeal ≤ z.val.asIdeal :=
-    (PrimeSpectrum.le_iff_specializes _ _).mpr (hxz.map continuous_subtypeVal)
+    (PrimeSpectrum.le_iff_specializes _ _).mpr (hxz.map continuous_subtype_val)
   rcases hx with hx | ⟨y, hy, hyx₀, hyx⟩
   · exact Or.inl (hx.trans hle)
   · exact Or.inr ⟨y, hy, hyx₀, hyx.trans hle⟩

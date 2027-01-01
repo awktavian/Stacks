@@ -238,7 +238,7 @@ theorem puncturedAxisRing_has_no_quasiCompact_dense_open (k : Type u) [Field k] 
   let V : ℕ → Set X := fun i =>
     Subtype.val ⁻¹' (PrimeSpectrum.basicOpen (q (MvPolynomial.X i)) : Set (PrimeSpectrum A))
   have hVopen (i : ℕ) : IsOpen (V i) :=
-    PrimeSpectrum.isOpen_basicOpen.preimage continuous_subtypeVal
+    PrimeSpectrum.isOpen_basicOpen.preimage continuous_subtype_val
   have hVcover : (Set.univ : Set X) ⊆ ⋃ i, V i := by
     intro x _
     obtain ⟨i, hi⟩ := exists_axis_notMem_of_ne_axisOrigin k x.val x.property

@@ -159,7 +159,7 @@ theorem isTotallyAcyclic_of_injective_largeSite
   have hTF : ∀ U, Module.IsTorsionFree ℤ
       (((Presheaf.freeAbelianSheaf J).obj K.obj).obj.obj U) := fun U ↦
     ModuleSheafCohomology.isTorsionFree_sheafify J (K.obj ⋙ AddCommGrpCat.free) (fun V ↦ by
-      change Module.IsTorsionFree ℤ (FreeAddCommGroup (K.obj.obj V))
+      change Module.IsTorsionFree ℤ (FreeAbelianGroup (K.obj.obj V))
       exact Module.Flat.isTorsionFree) U
   have h := ext_eq_zero_of_isTorsionFree_largeSite.{w} J R I _ hTF n
   exact ⟨fun a b ↦ (h a).trans (h b).symm⟩

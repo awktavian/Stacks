@@ -106,7 +106,7 @@ noncomputable instance : HasClosedSubobjects (TopModuleCat.{w} R) where
   isClosedSub_sUnion 𝒮 hne hd h := ⟨_, isClosedSub_sUnion_aux 𝒮 hne hd h⟩
   sub X _ hS := subObj X hS.choose
   subι X _ hS := ConcreteCategory.ofHom (C := TopModuleCat.{w} R) (X := subObj X hS.choose)
-    (Y := X) ⟨hS.choose.subtype, continuous_subtypeVal⟩
+    (Y := X) ⟨hS.choose.subtype, continuous_subtype_val⟩
   injective_subι _ _ _ := Subtype.val_injective
   range_subι X S hS := by
     ext x
@@ -254,7 +254,7 @@ noncomputable instance : HasClosedSubobjects TopCommRingCat.{w} where
   isClosedSub_sInter 𝒮 h := ⟨_, isClosedSub_sInter_aux 𝒮 h⟩
   isClosedSub_sUnion 𝒮 hne hd h := ⟨_, isClosedSub_sUnion_aux 𝒮 hne hd h⟩
   sub X _ hS := subObj X hS.choose
-  subι X _ hS := ⟨hS.choose.subtype, continuous_subtypeVal⟩
+  subι X _ hS := ⟨hS.choose.subtype, continuous_subtype_val⟩
   injective_subι _ _ _ := Subtype.val_injective
   range_subι X S hS := by
     ext x

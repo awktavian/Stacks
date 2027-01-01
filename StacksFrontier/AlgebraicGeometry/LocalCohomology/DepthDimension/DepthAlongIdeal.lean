@@ -124,7 +124,7 @@ theorem exists_open_depth_localization_ge
   obtain ⟨g, hgp, hker, _⟩ := L_choose_g p.asIdeal xs hregp
   let U : Set ↑(PrimeSpectrum.zeroLocus (p.asIdeal : Set A)) :=
     Subtype.val ⁻¹' PrimeSpectrum.basicOpen g
-  refine ⟨U, PrimeSpectrum.isOpen_basicOpen.preimage continuous_subtypeVal,
+  refine ⟨U, PrimeSpectrum.isOpen_basicOpen.preimage continuous_subtype_val,
     ⟨⟨p, (PrimeSpectrum.mem_zeroLocus p _).mpr fun _ hx => hx⟩,
       (PrimeSpectrum.mem_basicOpen g p).mpr hgp⟩, ?_⟩
   · intro q hq

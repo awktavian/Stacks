@@ -107,7 +107,7 @@ noncomputable def freeRepresentableModule (U : C) : PresheafOfModules.{max u v r
 noncomputable def freeRepresentableModuleGen (U : C) :
     (freeRepresentableModule.{w} O U).obj (op U) :=
   (1 : O.obj (op U)) ⊗ₜ[ℤ]
-    (FreeAddCommGroup.of (ULift.up (𝟙 U)) :
+    (FreeAbelianGroup.of (ULift.up (𝟙 U)) :
       (Stacks.SheafOfModules.freeRepresentable.{u, v, max r w} U).obj (op U))
 
 /-- The direct sum of copies of the free modules on the representables, one copy for each pair

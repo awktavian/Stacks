@@ -196,8 +196,8 @@ theorem exists_extension_of_conj_invariant (hN : IsClosed (N : Set Γ))
   set e := mulClosureZPowersEquiv N ψ hNC
   have he_apply : ∀ p, ((e p : ↥(N ⊔ C)) : Γ) = p.1 * p.2 := fun p => rfl
   have he : Continuous e :=
-    Continuous.subtype_mk ((continuous_subtypeVal.comp continuous_fst).mul
-      (continuous_subtypeVal.comp continuous_snd)) _
+    Continuous.subtype_mk ((continuous_subtype_val.comp continuous_fst).mul
+      (continuous_subtype_val.comp continuous_snd)) _
   let h := Continuous.homeoOfEquivCompactToT2 he
   have hχ0 : χ 1 = 0 := by simpa using hadd 1 1
   have hfst : ∀ p, (h.symm (e p)).1 = p.1 := fun p => congrArg Prod.fst (h.symm_apply_apply p)
