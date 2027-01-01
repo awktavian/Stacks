@@ -643,6 +643,8 @@ on `c`, using that quasi-regularity descends to `R/(f_1)` and `M/f_1M`, gives th
 elements. Nonvanishing of `M/JM` is Nakayama, the sequence lying in `𝔪`. Without Noetherianity
 the implication fails: there are non-Noetherian local rings in which a sequence generating the
 maximal ideal is quasi-regular but not regular.
+`RingTheory.Sequence.exists_isLocalRing_isQuasiRegular_not_isWeaklyRegular` is such a ring, with a
+sequence of length one.
 
 ## Main results
 
@@ -679,7 +681,8 @@ The order of the elements matters for `IsRegular`, whereas quasi-regularity of `
 depends only on the ideal `J` and the multiset of the `f_i`, permuting the sequence permuting the
 variables `X_i`. So this statement, combined with that order-independence, gives that every
 reordering of a quasi-regular sequence in `𝔪` is again `M`-regular; the order-independence
-itself is a property of `IsQuasiRegular` and is not stated here.
+is `RingTheory.Sequence.isQuasiRegular_iff_of_perm` and the combined statement is
+`RingTheory.Sequence.IsQuasiRegular.isRegular_of_perm`.
 
 ## References
 
