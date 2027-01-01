@@ -55314,6 +55314,7 @@ public import StacksFrontier.Homology.ExtendScalars.DerivedMonoidal
 public import StacksFrontier.Homology.ExtendScalars.DerivedMonoidalAssoc
 public import StacksFrontier.Homology.ExtendScalars.FinitePresentationProducts
 public import StacksFrontier.Homology.ExtendScalars.Flat
+public import StacksFrontier.Homology.ExtendScalars.FlatConverse
 public import StacksFrontier.Homology.ExtendScalars.FlatHomologyAdjoint
 public import StacksFrontier.Homology.ExtendScalars.HomologyBaseChange
 public import StacksFrontier.Homology.ExtendScalars.IndependentUniverses

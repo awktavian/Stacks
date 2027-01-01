@@ -623,7 +623,7 @@ private lemma hom_eq_zero_of_isIso_smul_of_derivedLimit_isZero
       Pi.π (fun _ : ℕ => E) (n + 1) ≫ (f • 𝟙 E)) = 0 := by
     apply Pi.hom_ext
     intro n
-    simp only [a, Category.assoc, Pi.lift_π, Preadditive.comp_sub, Pi.lift_π_assoc, zero_comp]
+    simp only [a, Category.assoc, Pi.lift_comp_π, Preadditive.comp_sub, Pi.lift_comp_π_assoc, zero_comp]
     rw [sub_eq_zero, Linear.comp_smul, Category.comp_id, pow_succ, End.mul_def]
     have hc : ((w ^ n : End X) : X ⟶ X) ≫ (f • 𝟙 X) = (f • 𝟙 X) ≫ (w ^ n : End X) := by
       simp only [Linear.comp_smul, Linear.smul_comp, Category.comp_id, Category.id_comp]

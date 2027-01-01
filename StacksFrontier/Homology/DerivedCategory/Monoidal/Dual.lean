@@ -122,7 +122,7 @@ private theorem isCompactObject_of_injective_postcomp
     have hterm (i : J) : (a i ≫ ι i) ≫ F.map (p j) =
         if h : i = j then a j else 0 := by
       dsimp [ι, p]
-      rw [Category.assoc, ← F.map_comp, Sigma.ι_desc]
+      rw [Category.assoc, ← F.map_comp, Sigma.ι_comp_desc]
       split_ifs with h
       · subst i
         simp

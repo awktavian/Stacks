@@ -125,7 +125,7 @@ theorem isDerivedLimitWithProjections_Q_of_isLimit
     rfl
   · apply Pi.hom_ext
     intro n
-    simp only [Category.assoc, piComparison_comp_π, T₂, Triangle.mk_mor₂, Pi.lift_π,
+    simp only [Category.assoc, piComparison_comp_π, T₂, Triangle.mk_mor₂, Pi.lift_comp_π,
       DerivedCategory.triangleOfSES, Preadditive.comp_sub, e,
       PreservesProduct.iso_hom]
     simp only [piComparison_comp_π_assoc]

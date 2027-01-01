@@ -313,7 +313,8 @@ theorem adjunctionTensorMap_derivedAdjunction_Qh (I : CochainComplex A ℤ)
   refine (derived_projection_chain G.mapDerivedCategory
     (Stacks.DerivedFunctor.derivedAdjunction adj RF β hA).counit _ _ _ _ _ _ hxa hm
     _ _ _ _ _ _ hτ _ _ hz _ _ hn₄.symm _ _ _ _ hhom _ _ _ hfac _ hβ _ _ rfl rfl _ rfl).trans ?_
-  exact (Adjunction.homEquiv_counit _ _ _ _).symm
+  exact (Adjunction.homEquiv_counit
+    (Stacks.DerivedFunctor.derivedAdjunction adj RF β hA) _ _ _).symm
 
 /-- **The projection-formula map of a derived adjunction is invertible at `(Qh I, Qh P)`** for
 a K-injective complex `I` and a K-flat complex `P`, as soon as the projection-formula map
