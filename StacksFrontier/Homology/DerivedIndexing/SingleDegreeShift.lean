@@ -324,7 +324,7 @@ lemma natTransCommShift_mapCochainComplexPlusDerivedUnit (P : A ⥤ B) [P.Additi
       Functor.whiskerRight (mapCochainComplexPlusQuotientIso P).hom DerivedCategory.Plus.Qh ≫
       (Functor.associator (HomotopyCategory.Plus.quotient A) P.mapHomotopyCategoryPlus
         DerivedCategory.Plus.Qh).hom ≫
-      Functor.whiskerLeft (HomotopyCategory.Plus.quotient A) P.rightDerivedFunctorPlusUnit ≫
+      Functor.whiskerLeft (HomotopyCategory.Plus.quotient A) P.rightDerivedFunctorPlusUnith ≫
       (Functor.associator (HomotopyCategory.Plus.quotient A) DerivedCategory.Plus.Qh
         P.rightDerivedFunctorPlus).inv ≫
       Functor.whiskerRight (DerivedCategory.Plus.quotientCompQhIso A).hom

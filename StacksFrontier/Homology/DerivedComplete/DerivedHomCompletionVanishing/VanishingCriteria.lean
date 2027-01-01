@@ -150,9 +150,9 @@ private theorem isIso_map_productDifference_iff
       piComparison F (fun _ : ℕ => K) ≫ Pi.lift fun n : ℕ =>
         Pi.π (fun _ : ℕ => F.obj K) n - f • Pi.π (fun _ : ℕ => F.obj K) (n + 1) := by
     refine Pi.hom_ext _ _ fun n => ?_
-    simp only [Category.assoc, piComparison_comp_π, Pi.lift_π,
+    simp only [Category.assoc, piComparison_comp_π, Pi.lift_comp_π,
       Preadditive.comp_sub, Linear.comp_smul]
-    rw [← F.map_comp, Pi.lift_π, F.map_sub, F.map_smul]
+    rw [← F.map_comp, Pi.lift_comp_π, F.map_sub, F.map_smul]
   rw [← isIso_comp_right_iff _ (piComparison F (fun _ : ℕ => K)), hcomp,
     isIso_comp_left_iff]
 
@@ -250,7 +250,7 @@ private theorem eq_zero_of_isIso_difference {R : Type*} [CommRing R] {C : Type*}
     rw [hd]
     apply Pi.hom_ext
     intro n
-    simp only [Category.assoc, Pi.lift_π, Preadditive.comp_sub, Linear.comp_smul,
+    simp only [Category.assoc, Pi.lift_comp_π, Preadditive.comp_sub, Linear.comp_smul,
       zero_comp]
     rw [sub_eq_zero, ← Linear.smul_comp, pow_succ', End.mul_def]
     have hcomp : (f • ((u ^ n : End E) ≫ u)) = (u ^ n : End E) := by

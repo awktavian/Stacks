@@ -234,7 +234,7 @@ theorem exists_telescope_triangle (L : System R) :
     have : Sc.g = Sigma.desc (fun n => colimit.ι L n) := rfl
     rw [this, ← Functor.map_comp]
     congr 1
-    exact Sigma.ι_desc _ _
+    exact Sigma.ι_comp_desc _ _
   · have he_inv : ∀ m : ℕ, DerivedCategory.Q.map (Sigma.ι (fun n => L.obj n) m) ≫ e.inv
         = Sigma.ι (derivedSystem L) m := by
       intro m
@@ -242,7 +242,7 @@ theorem exists_telescope_triangle (L : System R) :
     intro n
     have hScf : Sc.f = tel := rfl
     rw [← Category.assoc, ← Category.assoc, he n, Category.assoc, hScf, htel_eq,
-      ← Functor.map_comp_assoc, Sigma.ι_desc]
+      ← Functor.map_comp_assoc, Sigma.ι_comp_desc]
     rw [Functor.map_sub, Functor.map_comp, Preadditive.sub_comp, Category.assoc,
       he_inv n, he_inv (n + 1)]
 
@@ -256,7 +256,7 @@ private theorem sigmaComparison_comp_map_telescope {C : Type*} [Category.{w} C] 
           - (homFunctor K).map (t n) ≫ Sigma.ι (fun n => (homFunctor K).obj (E n)) (n + 1)))
         ≫ sigmaComparison (homFunctor K) E := by
   refine Sigma.hom_ext _ _ (fun n => ?_)
-  rw [← Category.assoc, ι_comp_sigmaComparison, ← Category.assoc, Sigma.ι_desc,
+  rw [← Category.assoc, ι_comp_sigmaComparison, ← Category.assoc, Sigma.ι_comp_desc,
     Preadditive.sub_comp, Category.assoc, ι_comp_sigmaComparison, ι_comp_sigmaComparison,
     ← Functor.map_comp, ← Functor.map_comp, ← Functor.map_sub, hg n]
 
@@ -326,7 +326,7 @@ theorem shortExact_homSigmaDesc_of_telescope (K : DMod R)
         ≫ Sigma.ι (fun n => (homDiagram L K).obj n) (n + 1)) with htelF
   have hStepA : sigmaComparison H E ≫ H.map p = Φ := by
     refine Sigma.hom_ext _ _ (fun n => ?_)
-    rw [← Category.assoc, hισ n, ← H.map_comp, hp n, hΦ, Sigma.ι_desc]
+    rw [← Category.assoc, hισ n, ← H.map_comp, hp n, hΦ, Sigma.ι_comp_desc]
   have hStepA' : sigmaComparison H E ≫ H.map f = telF ≫ sigmaComparison H E :=
     sigmaComparison_comp_map_telescope K E
       (fun n => DerivedCategory.Q.map (L.map (homOfLE n.le_succ))) f hf
@@ -421,7 +421,7 @@ theorem isIso_colimHomComparison_of_telescope (K : DMod R)
       = Sigma.desc (fun n =>
           (homFunctor K).map (DerivedCategory.Q.map (colimit.ι L n))) := by
     refine Sigma.hom_ext _ _ fun n => ?_
-    rw [← Category.assoc, Sigma.ι_desc, Sigma.ι_desc]
+    rw [← Category.assoc, Sigma.ι_comp_desc, Sigma.ι_comp_desc]
     exact colimHomComparison_ι L K n
   have hzΦ : (Sigma.desc (fun n => Sigma.ι (fun n => F.obj n) n
               - F.map (homOfLE n.le_succ) ≫ Sigma.ι (fun n => F.obj n) (n + 1)))

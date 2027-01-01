@@ -499,7 +499,7 @@ public def gradedMap (p : ℤ) (hp : p ≤ 0) (n : ℕ)
     dsimp only [inclusion, tower]
     apply Limits.Pi.hom_ext
     intro S
-    rw [Category.assoc, gradedProjection, Limits.Pi.lift_π, Limits.zero_comp]
+    rw [Category.assoc, gradedProjection, Limits.Pi.lift_comp_π, Limits.zero_comp]
     exact HomologicalComplex.hom_ext _ _ (h.graded_vanish p hp K S))
 
 end FormulaLaws
