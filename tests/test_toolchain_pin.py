@@ -414,8 +414,6 @@ PINNED_LAKEFILE = {
             "name": "StacksFrontier",
             "roots": [
                 "StacksFrontier",
-                "StacksFrontier.Finite.VertexLinkWinding",
-                "StacksFrontier.Finite.CharacterAverage",
             ],
         },
         {"name": "Stacks", "roots": ["Stacks"]},
