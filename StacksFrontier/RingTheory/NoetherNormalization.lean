@@ -283,7 +283,7 @@ private theorem exists_aeval_inj_isIntegral {k : Type*} [Field k] (n : ℕ) :
         obtain ⟨p, hp⟩ : ∃ p : MvPolynomial (Fin n) k,
             (MvPolynomial.aeval y : MvPolynomial (Fin n) k →ₐ[k] S) p = (z : S) := by
           have : (z : S) ∈ (MvPolynomial.aeval y : MvPolynomial (Fin n) k →ₐ[k] S).range := by
-            rw [← Algebra.adjoin_range_eq_range_aeval]; exact z.2
+            rw [← Algebra.adjoin_range_eq_range_aeval]; exact z.property
           exact this
         refine ⟨p, Subtype.ext ?_⟩
         have := congrArg (fun φ => φ p) hval
@@ -330,7 +330,8 @@ public theorem solution (k : Type*) {S : Type*}
   have hxr : Set.range x = (t : Set S) := by
     ext z
     simp only [Set.mem_range, hxdef]
-    refine ⟨fun ⟨i, hi⟩ => hi ▸ (t.equivFin.symm i).2, fun hz => ⟨t.equivFin ⟨z, hz⟩, by simp⟩⟩
+    refine ⟨fun ⟨i, hi⟩ => hi ▸ (t.equivFin.symm i).property,
+      fun hz => ⟨t.equivFin ⟨z, hz⟩, by simp⟩⟩
   obtain ⟨r, y, hymem, hyinj, hyint⟩ :=
     exists_aeval_inj_isIntegral t.card x (by rw [hxr]; exact hgen)
   rw [hxr] at hymem
@@ -540,7 +541,7 @@ private lemma nontrivial_of_isLocalization (M : Submonoid R) (hM : (0 : R) ∉ M
   refine nontrivial_of_ne (1 : T) 0 fun h ↦ hM ?_
   rw [show (1 : T) = algebraMap S T 1 by simp] at h
   obtain ⟨m, hm⟩ := (IsLocalization.map_eq_zero_iff (Algebra.algebraMapSubmonoid S M) T 1).mp h
-  obtain ⟨a, haM, ha⟩ := Submonoid.mem_map.mp m.2
+  obtain ⟨a, haM, ha⟩ := Submonoid.mem_map.mp m.property
   rw [mul_one, ← ha] at hm
   rwa [FaithfulSMul.algebraMap_injective R S (hm.trans (map_zero (algebraMap R S)).symm)] at haM
 
@@ -616,7 +617,7 @@ private lemma exists_mem_smul_isIntegralElem_aeval (M : Submonoid R) [IsLocaliza
   obtain ⟨m₂, hm₂, hint⟩ := IsLocalization.exists_isIntegral_smul_of_isIntegral_map
     (M.map (C : R →+* MvPolynomial (Fin d) R)) hm
   rw [smul_smul] at hint
-  obtain ⟨c, hcM, hc⟩ := Submonoid.mem_map.mp (mul_mem hm₂ m.2)
+  obtain ⟨c, hcM, hc⟩ := Submonoid.mem_map.mp (mul_mem hm₂ m.property)
   refine ⟨c, hcM, ?_⟩
   rw [← hc, show (C c : MvPolynomial (Fin d) R) = algebraMap R (MvPolynomial (Fin d) R) c from rfl,
     IsScalarTower.algebraMap_smul] at hint
@@ -642,7 +643,7 @@ private lemma adjoin_image_eq_top (M : Submonoid R) [IsLocalization M K]
     | mul x y _ _ hx hy => rw [map_mul]; exact mul_mem hx hy
   refine top_unique fun t _ ↦ ?_
   obtain ⟨⟨x, m⟩, hxm⟩ := IsLocalization.surj (Algebra.algebraMapSubmonoid S M) t
-  obtain ⟨a, haM, ha⟩ := Submonoid.mem_map.mp m.2
+  obtain ⟨a, haM, ha⟩ := Submonoid.mem_map.mp m.property
   obtain ⟨u, hu⟩ := IsLocalization.map_units K (⟨a, haM⟩ : M)
   have hmT : algebraMap S T (m : S) = algebraMap K T (u : K) := by
     rw [← ha, hu, ← IsScalarTower.algebraMap_apply, ← IsScalarTower.algebraMap_apply]
@@ -684,7 +685,7 @@ private lemma finite_aeval_of_isIntegralElem {d : ℕ} {S' : Subalgebra R S} {z 
       (aeval (fun i ↦ (⟨z i, hz i⟩ : S')) :
         MvPolynomial (Fin d) R →ₐ[R] S').toRingHom).IsIntegralElem (v : S)
     rw [hcomp]
-    exact hint v v.2
+    exact hint v v.property
   exact Algebra.IsIntegral.finite
 
 /-- `R[Y_1, …, Y_d] → S'` is injective as soon as its composite with the inclusion of the

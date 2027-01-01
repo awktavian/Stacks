@@ -43,14 +43,14 @@ private noncomputable def chartIdeal (V : Fin r → Finset (Fin m))
     (rel : Fin m → MvPolynomial (Fin n ⊕ Fin m) R)
     (crel : Fin r × Fin m → MvPolynomial (Fin n ⊕ Fin m) R) (i : Fin r) :
     Ideal (MvPolynomial (Fin n ⊕ Fin m) R) :=
-  Ideal.span (Set.range (Sum.elim (fun j : V i => rel j.1)
-    (fun l : {l : Fin m // l ∉ V i} => crel (i, l.1))))
+  Ideal.span (Set.range (Sum.elim (fun j : V i => rel j.val)
+    (fun l : {l : Fin m // l ∉ V i} => crel (i, l.val))))
 
 /-- A selected relation lies in the ideal of the chart that selected it. -/
 private lemma rel_mem_chartIdeal (V : Fin r → Finset (Fin m))
     (rel : Fin m → MvPolynomial (Fin n ⊕ Fin m) R)
     (crel : Fin r × Fin m → MvPolynomial (Fin n ⊕ Fin m) R) (i : Fin r) (j : V i) :
-    rel j.1 ∈ chartIdeal V rel crel i :=
+    rel j.val ∈ chartIdeal V rel crel i :=
   Ideal.subset_span ⟨Sum.inl j, rfl⟩
 
 /-- A chart relation at an index outside the selection lies in the chart ideal. -/
@@ -72,8 +72,8 @@ private lemma chartIdeal_le (V : Fin r → Finset (Fin m))
   apply Ideal.span_le.mpr
   rintro _ ⟨j, rfl⟩
   cases j with
-  | inl j => exact Ideal.subset_span (Or.inl ⟨j.1, rfl⟩)
-  | inr l => exact Ideal.subset_span (Or.inr ⟨(i, l.1), rfl⟩)
+  | inl j => exact Ideal.subset_span (Or.inl ⟨j.val, rfl⟩)
+  | inr l => exact Ideal.subset_span (Or.inr ⟨(i, l.val), rfl⟩)
 
 /-- The chart ideal is finitely generated. -/
 private lemma chartIdeal_fg (V : Fin r → Finset (Fin m))
@@ -111,7 +111,7 @@ private lemma chart_relations_vanish (π : R)
           Ideal.Quotient.mk J (zz j))
     (hPi : ∀ ij : Fin r × Fin m, ij.2 ∉ V ij.1 →
       MvPolynomial.C π * crel ij = -liftX (aP ij.1) * rel ij.2 +
-        (∑ j : V ij.1, liftX (Hc ij.1 ij.2 j) * rel j.1) +
+        (∑ j : V ij.1, liftX (Hc ij.1 ij.2 j) * rel j.val) +
         (∑ ab : Fin m × Fin m, liftX (Qc ij.1 ij.2 ab) *
           (rel ab.1 * liftX (G ab.2) + MvPolynomial.C π * zz ab.1 * rel ab.2)))
     (i : Fin r) (q : Ideal (MvPolynomial (Fin n ⊕ Fin m) R ⧸ J)) [q.IsPrime]
@@ -146,13 +146,13 @@ private lemma chart_relations_vanish (π : R)
     hmax _ (by rw [hRelJ j]; exact q.mul_mem_right _ hπq)
   have haU : IsUnit (β (liftX (aP i))) :=
     (IsLocalization.AtPrime.isUnit_to_map_iff U p (Ideal.Quotient.mk Jc (liftX (aP i)))).mpr haq
-  have hsel (j : V i) : β (rel j.1) = 0 := hβ0 _ (rel_mem_chartIdeal V rel crel i j)
+  have hsel (j : V i) : β (rel j.val) = 0 := hβ0 _ (rel_mem_chartIdeal V rel crel i j)
   have hp (l : Fin m) (hl : l ∉ V i) : β (crel (i, l)) = 0 :=
     hβ0 _ (crel_mem_chartIdeal V rel crel i hl)
   have hid (l : Fin m) (hl : l ∉ V i) :
       β (MvPolynomial.C π) * β (crel (i, l)) =
         -β (liftX (aP i)) * β (rel l) +
-          (∑ j : V i, β (liftX (Hc i l j)) * β (rel j.1)) +
+          (∑ j : V i, β (liftX (Hc i l j)) * β (rel j.val)) +
           (∑ ab : Fin m × Fin m,
             β (liftX (Qc i l ab)) *
               (β (rel ab.1) * β (liftX (G ab.2)) +
@@ -174,12 +174,12 @@ private lemma deriv_relation_of_map_eq_zero {A : Type*} [CommRing A] (π : R)
     (Hc : (i : Fin r) → Fin m → V i → MvPolynomial (Fin n) R)
     (hDeriv : ∀ (x : Fin r) (l : Fin m) (d : Fin n),
       aP x * MvPolynomial.pderiv d (G l) -
-        (∑ j : V x, Hc x l j * MvPolynomial.pderiv d (G j.1)) ∈
+        (∑ j : V x, Hc x l j * MvPolynomial.pderiv d (G j.val)) ∈
         Ideal.span (Set.range G) ⊔ Ideal.span {MvPolynomial.C π})
     (δ : MvPolynomial (Fin n) R →+* A) (hδπ : δ (MvPolynomial.C π) = 0)
     (hδG : ∀ l : Fin m, δ (G l) = 0) (x : Fin r) (l : Fin m) (d : Fin n) :
     δ (aP x) * δ (MvPolynomial.pderiv d (G l)) =
-      ∑ t : V x, δ (Hc x l t) * δ (MvPolynomial.pderiv d (G t.1)) := by
+      ∑ t : V x, δ (Hc x l t) * δ (MvPolynomial.pderiv d (G t.val)) := by
   have hker : Ideal.span (Set.range G) ⊔ Ideal.span {MvPolynomial.C π} ≤ RingHom.ker δ :=
     sup_le (Ideal.span_le.mpr (Set.range_subset_iff.mpr hδG))
       (Ideal.span_le.mpr (Set.singleton_subset_iff.mpr hδπ))
@@ -202,17 +202,17 @@ private lemma chart_relation_mem_pi (π : R)
     (hcrel0 : ∀ ij : Fin r × Fin m, ij.2 ∈ V ij.1 → crel ij = 0)
     (hcrel : ∀ ij : Fin r × Fin m, ij.2 ∉ V ij.1 →
       crel ij = liftX (aP ij.1) * zz ij.2 -
-        (∑ j : V ij.1, liftX (Hc ij.1 ij.2 j) * zz j.1) -
+        (∑ j : V ij.1, liftX (Hc ij.1 ij.2 j) * zz j.val) -
         MvPolynomial.C π * (liftX (Ec ij.1 ij.2) +
           ∑ ab : Fin m × Fin m,
             liftX (Qc ij.1 ij.2 ab) * (zz ab.1 * zz ab.2)))
     (selCols : (i : Fin r) → V i ↪ Fin n)
     (jacL : Fin r → MvPolynomial (Fin n) R)
     (hjac : ∀ i : Fin r, (Matrix.det fun d e : V i =>
-      MvPolynomial.pderiv (selCols i e) (G d.1)) = jacL i)
+      MvPolynomial.pderiv (selCols i e) (G d.val)) = jacL i)
     (hDeriv : ∀ (x : Fin r) (l : Fin m) (d : Fin n),
       aP x * MvPolynomial.pderiv d (G l) -
-        (∑ j : V x, Hc x l j * MvPolynomial.pderiv d (G j.1)) ∈
+        (∑ j : V x, Hc x l j * MvPolynomial.pderiv d (G j.val)) ∈
         Ideal.span (Set.range G) ⊔ Ideal.span {MvPolynomial.C π})
     {J : Ideal (MvPolynomial (Fin n ⊕ Fin m) R)}
     (hJ : J = Ideal.span (Set.range rel ∪ Set.range crel))
@@ -257,7 +257,7 @@ private lemma chart_relation_mem_pi (π : R)
   have hd (x : Fin r) (l : Fin m) (j : V i) :
       δ (aP x) * δ (MvPolynomial.pderiv (selCols i j) (G l)) =
       ∑ t : V x, δ (Hc x l t) *
-        δ (MvPolynomial.pderiv (selCols i j) (G t.1)) :=
+        δ (MvPolynomial.pderiv (selCols i j) (G t.val)) :=
     deriv_relation_of_map_eq_zero π G V aP Hc hDeriv δ hδπ hGδ x l _
   have hunit (s : MvPolynomial (Fin n ⊕ Fin m) R)
       (hs : (Ideal.Quotient.mk J s : MvPolynomial (Fin n ⊕ Fin m) R ⧸ J) ∉ q) :
@@ -266,14 +266,14 @@ private lemma chart_relation_mem_pi (π : R)
   have haβ : IsUnit (β (liftX (aP i))) := hunit _ haq
   have hjβ : IsUnit (β (liftX (jacL i))) := hunit _ hjq
   have hdet : IsUnit (Matrix.det fun d e : V i =>
-      δ (MvPolynomial.pderiv (selCols i e) (G d.1))) := by
+      δ (MvPolynomial.pderiv (selCols i e) (G d.val))) := by
     have he := (RingHom.map_det δ (fun d e : V i =>
-      MvPolynomial.pderiv (selCols i e) (G d.1))).symm
+      MvPolynomial.pderiv (selCols i e) (G d.val))).symm
     rw [hjac] at he
     exact he ▸ hjβ.map γ
   have hz (l : Fin m) (hl : l ∉ V i) :
       δ (aP i) * γ (β (zz l)) =
-      ∑ t : V i, δ (Hc i l t) * γ (β (zz t.1)) := by
+      ∑ t : V i, δ (Hc i l t) * γ (β (zz t.val)) := by
     have hp : β (crel (i, l)) = 0 := by
       change algebraMap (MvPolynomial (Fin n ⊕ Fin m) R ⧸ Jc) U
         (Ideal.Quotient.mk Jc (crel (i, l))) = 0
@@ -316,14 +316,14 @@ private lemma chart_isSmoothAt (π : R)
     (crel : Fin r × Fin m → MvPolynomial (Fin n ⊕ Fin m) R)
     (hcrel : ∀ ij : Fin r × Fin m, ij.2 ∉ V ij.1 →
       crel ij = liftX (aP ij.1) * zz ij.2 -
-        (∑ j : V ij.1, liftX (Hc ij.1 ij.2 j) * zz j.1) -
+        (∑ j : V ij.1, liftX (Hc ij.1 ij.2 j) * zz j.val) -
         MvPolynomial.C π * (liftX (Ec ij.1 ij.2) +
           ∑ ab : Fin m × Fin m,
             liftX (Qc ij.1 ij.2 ab) * (zz ab.1 * zz ab.2)))
     (selCols : (i : Fin r) → V i ↪ Fin n)
     (jacL : Fin r → MvPolynomial (Fin n) R)
     (hjac : ∀ i : Fin r, (Matrix.det fun d e : V i =>
-      MvPolynomial.pderiv (selCols i e) (G d.1)) = jacL i)
+      MvPolynomial.pderiv (selCols i e) (G d.val)) = jacL i)
     {J : Ideal (MvPolynomial (Fin n ⊕ Fin m) R)}
     (hJ : J = Ideal.span (Set.range rel ∪ Set.range crel))
     (i : Fin r) (q : Ideal (MvPolynomial (Fin n ⊕ Fin m) R ⧸ J)) [q.IsPrime]
@@ -335,18 +335,18 @@ private lemma chart_isSmoothAt (π : R)
     Algebra.IsSmoothAt R (q.comap (chartQuot V rel crel hJ i).toRingHom) := by
   classical
   let Jc := chartIdeal V rel crel i
-  have hspan : Ideal.span (Set.range (Sum.elim (fun j : V i => rel j.1)
-      (fun l : {l : Fin m // l ∉ V i} => crel (i, l.1)))) = Jc := rfl
+  have hspan : Ideal.span (Set.range (Sum.elim (fun j : V i => rel j.val)
+      (fun l : {l : Fin m // l ∉ V i} => crel (i, l.val)))) = Jc := rfl
   let Pchart : Algebra.Presentation R (MvPolynomial (Fin n ⊕ Fin m) R ⧸ Jc)
       (Fin n ⊕ Fin m) (V i ⊕ {l : Fin m // l ∉ V i}) :=
-    (Algebra.Presentation.naive (v := Sum.elim (fun j : V i => rel j.1)
-      (fun l : {l : Fin m // l ∉ V i} => crel (i, l.1)))).ofAlgEquiv
+    (Algebra.Presentation.naive (v := Sum.elim (fun j : V i => rel j.val)
+      (fun l : {l : Fin m // l ∉ V i} => crel (i, l.val)))).ofAlgEquiv
         (Ideal.quotientEquivAlgOfEq R hspan)
   have hPchartVal (j : Fin n ⊕ Fin m) :
       Pchart.val j = Ideal.Quotient.mk Jc (MvPolynomial.X j) := by
     change (Ideal.quotientEquivAlgOfEq R hspan)
-      ((Algebra.Presentation.naive (v := Sum.elim (fun j : V i => rel j.1)
-        (fun l : {l : Fin m // l ∉ V i} => crel (i, l.1)))).val j) = _
+      ((Algebra.Presentation.naive (v := Sum.elim (fun j : V i => rel j.val)
+        (fun l : {l : Fin m // l ∉ V i} => crel (i, l.val)))).val j) = _
     exact Ideal.quotientEquivAlgOfEq_mk R hspan (MvPolynomial.X j)
   have hPchartEval : MvPolynomial.aeval Pchart.val = Ideal.Quotient.mkₐ R Jc := by
     apply MvPolynomial.algHom_ext
@@ -356,18 +356,19 @@ private lemma chart_isSmoothAt (π : R)
   let rest : {l : Fin m // l ∉ V i} ↪ Fin m := ⟨Subtype.val, Subtype.val_injective⟩
   apply isSmoothAt_of_presentation_jacobian_notMem Pchart _
     (Function.Embedding.sumMap (selCols i) rest)
-  apply chart_jacobian_notMem Pchart (selCols i) (fun j => j.1) rest
-    (fun d l h => l.2 (by change d.1 = l.1 at h; exact h ▸ d.2)) π (fun j => G j.1) (aP i)
-    (fun l j => Hc i l.1 j)
-    (fun l => MvPolynomial.rename Sum.inl (Ec i l.1) + ∑ ab : Fin m × Fin m,
-      MvPolynomial.rename Sum.inl (Qc i l.1 ab) *
+  apply chart_jacobian_notMem Pchart (selCols i) (fun j => j.val) rest
+    (fun d l h => l.property (by change d.val = l.val at h; exact h ▸ d.property)) π
+    (fun j => G j.val) (aP i)
+    (fun l j => Hc i l.val j)
+    (fun l => MvPolynomial.rename Sum.inl (Ec i l.val) + ∑ ab : Fin m × Fin m,
+      MvPolynomial.rename Sum.inl (Qc i l.val ab) *
         (MvPolynomial.X (Sum.inr ab.1) * MvPolynomial.X (Sum.inr ab.2)))
   · intro j
-    change rel j.1 = _
+    change rel j.val = _
     simp only [hrel, hliftX, hzz]
   · intro l
-    change crel (i, l.1) = _
-    rw [hcrel (i, l.1) l.2]
+    change crel (i, l.val) = _
+    rw [hcrel (i, l.val) l.property]
     simp only [hliftX, hzz, rest, Function.Embedding.coeFn_mk]
   · exact hπq
   · rw [hPchartEval, ← hliftX]
@@ -394,13 +395,13 @@ lemma isSmoothAt_of_chart (π : R)
     (hcrel0 : ∀ ij : Fin r × Fin m, ij.2 ∈ V ij.1 → crel ij = 0)
     (hcrel : ∀ ij : Fin r × Fin m, ij.2 ∉ V ij.1 →
       crel ij = liftX (aP ij.1) * zz ij.2 -
-        (∑ j : V ij.1, liftX (Hc ij.1 ij.2 j) * zz j.1) -
+        (∑ j : V ij.1, liftX (Hc ij.1 ij.2 j) * zz j.val) -
         MvPolynomial.C π * (liftX (Ec ij.1 ij.2) +
           ∑ ab : Fin m × Fin m,
             liftX (Qc ij.1 ij.2 ab) * (zz ab.1 * zz ab.2)))
     (hPi : ∀ ij : Fin r × Fin m, ij.2 ∉ V ij.1 →
       MvPolynomial.C π * crel ij = -liftX (aP ij.1) * rel ij.2 +
-        (∑ j : V ij.1, liftX (Hc ij.1 ij.2 j) * rel j.1) +
+        (∑ j : V ij.1, liftX (Hc ij.1 ij.2 j) * rel j.val) +
         (∑ ab : Fin m × Fin m, liftX (Qc ij.1 ij.2 ab) *
           (rel ab.1 * liftX (G ab.2) + MvPolynomial.C π * zz ab.1 * rel ab.2)))
     (hPiMem : ∀ ij : Fin r × Fin m,
@@ -408,10 +409,10 @@ lemma isSmoothAt_of_chart (π : R)
     (selCols : (i : Fin r) → V i ↪ Fin n)
     (jacL : Fin r → MvPolynomial (Fin n) R)
     (hjac : ∀ i : Fin r, (Matrix.det fun d e : V i =>
-      MvPolynomial.pderiv (selCols i e) (G d.1)) = jacL i)
+      MvPolynomial.pderiv (selCols i e) (G d.val)) = jacL i)
     (hDeriv : ∀ (x : Fin r) (l : Fin m) (d : Fin n),
       aP x * MvPolynomial.pderiv d (G l) -
-        (∑ j : V x, Hc x l j * MvPolynomial.pderiv d (G j.1)) ∈
+        (∑ j : V x, Hc x l j * MvPolynomial.pderiv d (G j.val)) ∈
         Ideal.span (Set.range G) ⊔ Ideal.span {MvPolynomial.C π})
     {J : Ideal (MvPolynomial (Fin n ⊕ Fin m) R)}
     (hJ : J = Ideal.span (Set.range rel ∪ Set.range crel))
@@ -488,17 +489,17 @@ lemma isSmoothAt_reduction_of_chart (π : R)
     (hcrel0 : ∀ ij : Fin r × Fin m, ij.2 ∈ V ij.1 → crel ij = 0)
     (hcrel : ∀ ij : Fin r × Fin m, ij.2 ∉ V ij.1 →
       crel ij = liftX (aP ij.1) * zz ij.2 -
-        (∑ j : V ij.1, liftX (Hc ij.1 ij.2 j) * zz j.1) -
+        (∑ j : V ij.1, liftX (Hc ij.1 ij.2 j) * zz j.val) -
         MvPolynomial.C π * (liftX (Ec ij.1 ij.2) +
           ∑ ab : Fin m × Fin m,
             liftX (Qc ij.1 ij.2 ab) * (zz ab.1 * zz ab.2)))
     (selCols : (i : Fin r) → V i ↪ Fin n)
     (jacL : Fin r → MvPolynomial (Fin n) R)
     (hjac : ∀ i : Fin r, (Matrix.det fun d e : V i =>
-      MvPolynomial.pderiv (selCols i e) (G d.1)) = jacL i)
+      MvPolynomial.pderiv (selCols i e) (G d.val)) = jacL i)
     (hDeriv : ∀ (x : Fin r) (l : Fin m) (d : Fin n),
       aP x * MvPolynomial.pderiv d (G l) -
-        (∑ j : V x, Hc x l j * MvPolynomial.pderiv d (G j.1)) ∈
+        (∑ j : V x, Hc x l j * MvPolynomial.pderiv d (G j.val)) ∈
         Ideal.span (Set.range G) ⊔ Ideal.span {MvPolynomial.C π})
     {J : Ideal (MvPolynomial (Fin n ⊕ Fin m) R)}
     (hJ : J = Ideal.span (Set.range rel ∪ Set.range crel))
@@ -529,7 +530,7 @@ lemma isSmoothAt_reduction_of_chart (π : R)
     (Ideal.Quotient.mk _).comp (e.toRingHom.comp (Ideal.Quotient.mk J))
   let dd (l : Fin m) (j : V i) : A := δ (MvPolynomial.pderiv (selCols i j) (G l))
   have hd (x : Fin r) (l : Fin m) (j : V i) :
-      δ (aP x) * dd l j = ∑ t : V x, δ (Hc x l t) * dd t.1 j :=
+      δ (aP x) * dd l j = ∑ t : V x, δ (Hc x l t) * dd t.val j :=
     deriv_relation_of_map_eq_zero π G V aP Hc hDeriv δ hδπ hδG x l _
   let Pfree := MvPolynomial (V i) A
   let y (l : Fin m) : Pfree :=
@@ -560,7 +561,7 @@ lemma isSmoothAt_reduction_of_chart (π : R)
     rw [hSC, hδπ, map_zero]
   have hy (x : Fin r) (l : Fin m) :
       MvPolynomial.C (δ (aP x)) * y l =
-        ∑ t : V x, MvPolynomial.C (δ (Hc x l t)) * y t.1 := by
+        ∑ t : V x, MvPolynomial.C (δ (Hc x l t)) * y t.val := by
     apply relation_of_coordinates (fun l j => (MvPolynomial.C (dd l j) : Pfree))
       y (fun j => MvPolynomial.X j) (fun l => rfl)
     intro j
@@ -615,18 +616,18 @@ lemma isSmoothAt_reduction_of_chart (π : R)
     rw [hβδ]
     exact IsLocalization.map_units T (⟨ρ (liftX (jacL i)), hjρ⟩ : q.primeCompl)
   have hdet : IsUnit (Matrix.det fun d' e' : V i =>
-      algebraMap A T (dd d'.1 e')) := by
-    have he : (Matrix.det fun d' e' : V i => dd d'.1 e') = δ (jacL i) :=
+      algebraMap A T (dd d'.val e')) := by
+    have he : (Matrix.det fun d' e' : V i => dd d'.val e') = δ (jacL i) :=
       (RingHom.map_det δ (fun d' e' : V i =>
-        MvPolynomial.pderiv (selCols i e') (G d'.1))).symm.trans
+        MvPolynomial.pderiv (selCols i e') (G d'.val))).symm.trans
         (congrArg δ (hjac i))
     have he' := RingHom.map_det (algebraMap A T)
-      (fun d' e' : V i => dd d'.1 e')
+      (fun d' e' : V i => dd d'.val e')
     rw [he] at he'
     exact he' ▸ hjβ
   have hdT (l : Fin m) (j : V i) :
       algebraMap A T (δ (aP i)) * algebraMap A T (dd l j) =
-      ∑ t : V i, algebraMap A T (δ (Hc i l t)) * algebraMap A T (dd t.1 j) := by
+      ∑ t : V i, algebraMap A T (δ (Hc i l t)) * algebraMap A T (dd t.val j) := by
     simpa only [map_mul, map_sum] using congrArg (algebraMap A T) (hd i l j)
   have hβπ : β (MvPolynomial.C π) = 0 := by
     have hh := hβδ (MvPolynomial.C π)
@@ -635,7 +636,7 @@ lemma isSmoothAt_reduction_of_chart (π : R)
     exact hh.symm
   have hzT (l : Fin m) (hl : l ∉ V i) :
       algebraMap A T (δ (aP i)) * β (zz l) =
-      ∑ t : V i, algebraMap A T (δ (Hc i l t)) * β (zz t.1) := by
+      ∑ t : V i, algebraMap A T (δ (Hc i l t)) * β (zz t.val) := by
     have hh : β (crel (i, l)) = 0 := by
       have hmem : crel (i, l) ∈ J := by
         rw [hJ]

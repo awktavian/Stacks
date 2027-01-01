@@ -154,22 +154,10 @@ theorem Module.depthSup_eq_natCast {R : Type u} [CommRing R] [IsNoetherianRing R
    `ext_depth_combined` by ONE induction on `d`, and derive both (B) and (C)
    from it.  The analytic kernel is the depth recurrence (Stacks 090R). -/
 
-/-- **(D) Nakayama:** for `M` nonzero finite and `x ∈ 𝔪`, `M/xM ≠ 0`.
-Reduces to `x • ⊤ < ⊤` via `Submodule.Quotient.nontrivial_iff`; `x • ⊤ ≠ ⊤`
-is Nakayama (`x ∈ 𝔪 ⊆ Jacobson radical`, `M` finitely generated).
-Candidate Mathlib inputs: `Submodule.Quotient.nontrivial_iff`,
-`Module.eq_top_of_smul_eq_top`/`Submodule.smul_top`/`top_ne_smul`. -/
-@[ega "0 7.1.13" "(x), special case", ega "IV 2.5.5.4" "special case"]
-theorem nontrivial_quotSMulTop {R : Type u} [CommRing R] [IsLocalRing R]
-    {M : Type u} [AddCommGroup M] [Module R M] [Module.Finite R M] (hM : Nontrivial M) {x : R}
-    (hx : x ∈ IsLocalRing.maximalIdeal R) : Nontrivial (QuotSMulTop x M) := by
-  rw [QuotSMulTop, Submodule.Quotient.nontrivial_iff]
-  intro htop
-  refine top_ne_bot (Submodule.eq_bot_of_le_smul_of_le_jacobson_bot (Ideal.span {x}) ⊤
-    (Module.Finite.fg_top (R := R) (M := M)) ?_
-    ((Ideal.span_singleton_le_iff_mem _).2 (IsLocalRing.maximalIdeal_le_jacobson ⊥ hx)))
-  rw [Submodule.ideal_span_singleton_smul]
-  exact htop.ge
+-- **(D) Nakayama:** for `M` nonzero finite and `x ∈ 𝔪`, `M/xM ≠ 0`; this is Mathlib's
+-- `nontrivial_quotSMulTop_of_mem_maximalIdeal`.
+add_to_ega "0 7.1.13" "(x), special case" nontrivial_quotSMulTop_of_mem_maximalIdeal
+add_to_ega "IV 2.5.5.4" "special case" nontrivial_quotSMulTop_of_mem_maximalIdeal
 
 /- ============================================================================
    Sub-lemmas for the HARD direction of the depth recurrence (`depth_recurrence`,
@@ -374,7 +362,7 @@ theorem exists_isRegular_cons_of_isRegular {R : Type u} [CommRing R] [IsNoetheri
       refine ⟨[], by simp, ?_, by simp⟩
       rw [RingTheory.Sequence.isRegular_cons_iff]
       refine ⟨hxreg, ?_⟩
-      have : Nontrivial (QuotSMulTop x N) := nontrivial_quotSMulTop hN hx
+      have : Nontrivial (QuotSMulTop x N) := nontrivial_quotSMulTop_of_mem_maximalIdeal _ hx
       exact RingTheory.Sequence.IsRegular.nil _ _
     | (k + 2), rs, hlen,
       _ =>
@@ -460,8 +448,9 @@ theorem exists_isRegular_cons_of_isRegular {R : Type u} [CommRing R] [IsNoetheri
         refine ⟨hxreg, ?_⟩
         rw [RingTheory.Sequence.isRegular_cons_iff]
         refine ⟨he_x, ?_⟩
-        have : Nontrivial (QuotSMulTop x N) := nontrivial_quotSMulTop hN hx
-        have : Nontrivial (QuotSMulTop e (QuotSMulTop x N)) := nontrivial_quotSMulTop this he𝔪
+        have : Nontrivial (QuotSMulTop x N) := nontrivial_quotSMulTop_of_mem_maximalIdeal _ hx
+        have : Nontrivial (QuotSMulTop e (QuotSMulTop x N)) :=
+          nontrivial_quotSMulTop_of_mem_maximalIdeal _ he𝔪
         exact RingTheory.Sequence.IsRegular.nil _ _
       have hex_reg : RingTheory.Sequence.IsRegular N [e, x] :=
         IsLocalRing.isRegular_of_perm hxe_reg (List.Perm.swap e x [])
@@ -469,7 +458,7 @@ theorem exists_isRegular_cons_of_isRegular {R : Type u} [CommRing R] [IsNoetheri
         rw [RingTheory.Sequence.isRegular_cons_iff] at hex_reg
         rw [RingTheory.Sequence.isRegular_cons_iff] at hex_reg
         exact hex_reg.right.left
-      have hNe : Nontrivial (QuotSMulTop e N) := nontrivial_quotSMulTop hN he𝔪
+      have hNe : Nontrivial (QuotSMulTop e N) := nontrivial_quotSMulTop_of_mem_maximalIdeal _ he𝔪
       obtain ⟨vs, hvs_mem, hvs_reg, hvs_len⟩ :=
         ih (k + 1) (by omega) (QuotSMulTop e N) hNe hx hx_quotE hpre_mem hpre_quotE hpre_len
           (by omega)
@@ -525,7 +514,7 @@ theorem depth_recurrence {R : Type u} [CommRing R] [IsNoetherianRing R] [IsLocal
     (hx : x ∈ IsLocalRing.maximalIdeal R) (hreg : IsSMulRegular M x) :
     Module.depthSup R (IsLocalRing.maximalIdeal R) (QuotSMulTop x M) + 1 =
       Module.depthSup R (IsLocalRing.maximalIdeal R) M := by
-  have hMx : Nontrivial (QuotSMulTop x M) := nontrivial_quotSMulTop hM hx
+  have hMx : Nontrivial (QuotSMulTop x M) := nontrivial_quotSMulTop_of_mem_maximalIdeal _ hx
   -- EASY direction (§1a): depth(M/xM) + 1 ≤ depth(M).
   -- Prepend the regular element `x` to any `M/xM`-regular sequence `rs` in `𝔪`:
   -- `RingTheory.Sequence.isRegular_cons_iff` shows `x :: rs` is then `M`-regular,
@@ -621,7 +610,7 @@ theorem depth_recurrence {R : Type u} [CommRing R] [IsNoetherianRing R] [IsLocal
 `Ext^0(κ,M) ≃ (κ →ₗ M)`
 via `Ext.homEquiv₀.trans ModuleCat.homEquiv`; `depth=0` forbids an `M`-regular
 element in `𝔪 = ann κ` (built from the `sSup` definition via
-`isRegular_cons_iff`, `nontrivial_quotSMulTop`), so by
+`isRegular_cons_iff`, `nontrivial_quotSMulTop_of_mem_maximalIdeal`), so by
 `IsSMulRegular.subsingleton_linearMap_iff` the Hom is not subsingleton. -/
 @[ega "0 16.4.4" "Depth zero",
   sga "2 III 2.4" "(3)⇒(4)",
@@ -647,7 +636,7 @@ theorem ext_zero_nontrivial_of_depth_zero {R : Type u} [CommRing R] [IsNoetheria
     obtain ⟨r, hr_ann, hreg⟩ := hsub
     rw [Ideal.annihilator_quotient] at hr_ann
     -- Such an r gives the M-regular sequence [r] in 𝔪, so depth ≥ 1, contradiction.
-    have hntq : Nontrivial (QuotSMulTop r M) := nontrivial_quotSMulTop hM hr_ann
+    have hntq : Nontrivial (QuotSMulTop r M) := nontrivial_quotSMulTop_of_mem_maximalIdeal _ hr_ann
     have hle : (1 : ℕ∞) ≤ Module.depthSup R (IsLocalRing.maximalIdeal R) M := by
       rw [Module.depthSup]
       apply le_sSup
@@ -860,7 +849,7 @@ theorem ext_depth_combined {R : Type u} [CommRing R] [IsNoetherianRing R] [IsLoc
         have hpos : (0 : ℕ∞) < Module.depthSup R (IsLocalRing.maximalIdeal R) M :=
           lt_trans (by exact_mod_cast Nat.succ_pos d) hlt
         obtain ⟨x, hx, hreg⟩ := exists_regular_of_depth_pos hpos
-        have hMx : Nontrivial (QuotSMulTop x M) := nontrivial_quotSMulTop hM hx
+        have hMx : Nontrivial (QuotSMulTop x M) := nontrivial_quotSMulTop_of_mem_maximalIdeal _ hx
         have hrec := depth_recurrence hM hx hreg
         -- d < depth(M/xM):  depth(M/xM)+1 = depth M > d+1.
         have hdqlt :
@@ -889,7 +878,7 @@ theorem ext_depth_combined {R : Type u} [CommRing R] [IsNoetherianRing R] [IsLoc
     have hpos : (0 : ℕ∞) < Module.depthSup R (IsLocalRing.maximalIdeal R) M := by
       rw [hd]; exact_mod_cast Nat.succ_pos d
     obtain ⟨x, hx, hreg⟩ := exists_regular_of_depth_pos hpos
-    have hMx : Nontrivial (QuotSMulTop x M) := nontrivial_quotSMulTop hM hx
+    have hMx : Nontrivial (QuotSMulTop x M) := nontrivial_quotSMulTop_of_mem_maximalIdeal _ hx
     have hrec := depth_recurrence hM hx hreg
     -- depth(M/xM) = d.
     have hdq : Module.depthSup R (IsLocalRing.maximalIdeal R) (QuotSMulTop x M) = (d : ℕ∞) := by

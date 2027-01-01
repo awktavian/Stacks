@@ -1,5 +1,6 @@
 module
 
+public import Mathlib.Algebra.Category.Grp.FilteredColimits
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Generators
 public import Mathlib.Basic.Finite.Sum
 public import Mathlib.CategoryTheory.Abelian.ShortExact

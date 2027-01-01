@@ -88,8 +88,6 @@ private theorem isMonoidal_transport
   let : (Monoidal.equivalenceTransported e).symm.IsMonoidal := inferInstance
   exact Equivalence.isMonoidal_symm (e := (Monoidal.equivalenceTransported e).symm)
 
--- Tensor coherence involves several nested scalar extensions and their module structures.
-set_option backward.isDefEq.respectTransparency false in
 @[instance_reducible]
 private noncomputable def finiteScalarExtensionMonoidal
     (R S : Type u) [CommRing R] [CommRing S] [Algebra R S] :
@@ -159,7 +157,6 @@ private noncomputable def finiteScalarExtensionMonoidal
         rw [one_smul]))
 
 -- Normalize the two tensor flips through extension of scalars.
-set_option backward.isDefEq.respectTransparency false in
 @[instance_reducible]
 private noncomputable def finiteScalarExtensionBraided
     (R S : Type u) [CommRing R] [CommRing S] [Algebra R S] :
@@ -236,7 +233,6 @@ private theorem finiteScalarComparison_isMonoidal
       rfl
 
 -- Assemble the three equivalences with their dependent monoidal structures.
-set_option backward.isDefEq.respectTransparency false in
 /-- The three standard formal-glueing equivalences, with their compatible symmetric monoidal
 structures and detection of finite generation, finite presentation, flatness, and projectivity. -/
 private theorem formalGlueing_equivalences :

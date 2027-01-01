@@ -158,7 +158,7 @@ theorem exists_cover_isColimitCofanOfType_of_coversTop_of_descent
         ∀ i, ∃ (B : Type w) (ι : B → (SheafOfModules.unit (R.over (V i)) ⟶ F.over (V i))),
           Nonempty (IsColimit (Cofan.mk (F.over (V i)) ι)) := by
   refine ⟨Σ Z : C, { g : Z ⟶ W // (Sieve.ofObjects Y W).arrows g }, fun x => x.1,
-    fun x => x.2.1, ?_, ?_⟩
+    fun x => x.2.val, ?_, ?_⟩
   · refine J.superset_covering ?_ (hY W)
     intro Z g hg
     exact Sieve.ofArrows_mk _ _ (⟨Z, g, hg⟩ : Σ Z : C, { g : Z ⟶ W // _ })
@@ -325,7 +325,7 @@ theorem exists_cover_generatingSections_of_coversTop
     ∃ (I' : Type (max u v)) (V : I' → Over W), (J.over W).CoversTop V ∧
       ∀ i, Nonempty ((F.over (V i).left).GeneratingSections) := by
   refine ⟨{ Z : Over W // Nonempty ((F.over Z.left).GeneratingSections) }, Subtype.val,
-    ?_, fun i => i.2⟩
+    ?_, fun i => i.property⟩
   intro T
   refine (J.over W).superset_covering ?_
     ((Over.forget W).cover_lift (J.over W) J (hY T.left))

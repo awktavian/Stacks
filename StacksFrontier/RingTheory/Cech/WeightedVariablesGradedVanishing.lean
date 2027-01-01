@@ -177,10 +177,10 @@ theorem lof_cechι_congr {N : ℕ} {p : ℕ} {s t t' : Finset (Fin N)} (htt' : t
     (ht : t.card = p) (ht' : t'.card = p) (h : s ⊆ t) (h' : s ⊆ t')
     (x : cechMod (yVar R m N) (Ring R m N) s) :
     DirectSum.lof (Ring R m N) {u : Finset (Fin N) // u.card = p}
-        (fun u => cechMod (yVar R m N) (Ring R m N) u.1) ⟨t, ht⟩
+        (fun u => cechMod (yVar R m N) (Ring R m N) u.val) ⟨t, ht⟩
         (cechι (yVar R m N) (Ring R m N) h x) =
       DirectSum.lof (Ring R m N) {u : Finset (Fin N) // u.card = p}
-        (fun u => cechMod (yVar R m N) (Ring R m N) u.1) ⟨t', ht'⟩
+        (fun u => cechMod (yVar R m N) (Ring R m N) u.val) ⟨t', ht'⟩
         (cechι (yVar R m N) (Ring R m N) h' x) := by
   subst htt'
   rfl
@@ -206,12 +206,12 @@ theorem exists_eq_cechD_top [Nontrivial R] (n' : ℕ) (e : ℤ) (he : -((n' : �
       (yVar R m (n' + 1)) e n', cechD (yVar R m (n' + 1)) (Ring R m (n' + 1)) n' w = z := by
   classical
   let U : {u : Finset (Fin (n' + 1)) // u.card = n' + 1} := ⟨Finset.univ, by simp⟩
-  let S : AddSubgroup (cechMod (yVar R m (n' + 1)) (Ring R m (n' + 1)) U.1) :=
+  let S : AddSubgroup (cechMod (yVar R m (n' + 1)) (Ring R m (n' + 1)) U.val) :=
     { carrier := {x | ∃ w ∈ gradedCechTerm (natGrading R m (n' + 1)) (intGrading R m (n' + 1))
           (yVar R m (n' + 1)) e n',
         cechD (yVar R m (n' + 1)) (Ring R m (n' + 1)) n' w =
           DirectSum.lof (Ring R m (n' + 1)) _
-            (fun u => cechMod (yVar R m (n' + 1)) (Ring R m (n' + 1)) u.1) U x}
+            (fun u => cechMod (yVar R m (n' + 1)) (Ring R m (n' + 1)) u.val) U x}
       zero_mem' := ⟨0, zero_mem _, by simp⟩
       add_mem' := by
         rintro a b ⟨w, hw, hw'⟩ ⟨w', hw₂, hw₂'⟩
@@ -220,32 +220,32 @@ theorem exists_eq_cechD_top [Nontrivial R] (n' : ℕ) (e : ℤ) (he : -((n' : �
         rintro a ⟨w, hw, hw'⟩
         exact ⟨-w, neg_mem hw, by rw [map_neg, hw', map_neg]⟩ }
   have hzU : z = DirectSum.lof (Ring R m (n' + 1)) _
-      (fun u => cechMod (yVar R m (n' + 1)) (Ring R m (n' + 1)) u.1) U (z U) := by
+      (fun u => cechMod (yVar R m (n' + 1)) (Ring R m (n' + 1)) u.val) U (z U) := by
     refine DFinsupp.ext fun u => ?_
-    obtain rfl : u = U := Subtype.ext (Finset.eq_univ_of_card _ (by simpa using u.2))
+    obtain rfl : u = U := Subtype.ext (Finset.eq_univ_of_card _ (by simpa using u.property))
     rw [DirectSum.lof_eq_of, DirectSum.of_eq_same]
   have hgen : Stacks.GradedLocalization.gradedPiece (natGrading R m (n' + 1))
-      (intGrading R m (n' + 1)) (∏ i ∈ U.1, yVar R m (n' + 1) i) e ≤ S := by
+      (intGrading R m (n' + 1)) (∏ i ∈ U.val, yVar R m (n' + 1) i) e ≤ S := by
     refine (AddSubgroup.closure_le _).2 ?_
     rintro _ ⟨d, k, hf, a, ha, rfl⟩
-    obtain ⟨hfN, hne⟩ := prod_yVar_mem R m U.1
+    obtain ⟨hfN, hne⟩ := prod_yVar_mem R m U.val
     obtain rfl : d = n' + 1 := by
       have := IsWeightedHomogeneous.inj_right hne hf hfN
       simpa [U] using this
     rw [← a.support_sum_monomial_coeff]
     have hadd : ∀ (a b : Ring R m (n' + 1))
-        (s : Submonoid.powers (∏ i ∈ U.1, yVar R m (n' + 1) i)),
+        (s : Submonoid.powers (∏ i ∈ U.val, yVar R m (n' + 1) i)),
         LocalizedModule.mk (a + b) s = LocalizedModule.mk a s + LocalizedModule.mk b s := by
       intro a b s
       rw [LocalizedModule.mk_add_mk, ← smul_add, LocalizedModule.mk_cancel_common_left]
     have hmk : ∀ (t : Finset (Fin m ⊕ Fin (n' + 1) →₀ ℕ))
         (g : (Fin m ⊕ Fin (n' + 1) →₀ ℕ) → Ring R m (n' + 1)),
         (∀ μ ∈ t, LocalizedModule.mk (g μ)
-          (⟨(∏ i ∈ U.1, yVar R m (n' + 1) i) ^ k, ⟨k, rfl⟩⟩ :
-            Submonoid.powers (∏ i ∈ U.1, yVar R m (n' + 1) i)) ∈ S) →
+          (⟨(∏ i ∈ U.val, yVar R m (n' + 1) i) ^ k, ⟨k, rfl⟩⟩ :
+            Submonoid.powers (∏ i ∈ U.val, yVar R m (n' + 1) i)) ∈ S) →
         LocalizedModule.mk (∑ μ ∈ t, g μ)
-          (⟨(∏ i ∈ U.1, yVar R m (n' + 1) i) ^ k, ⟨k, rfl⟩⟩ :
-            Submonoid.powers (∏ i ∈ U.1, yVar R m (n' + 1) i)) ∈ S := by
+          (⟨(∏ i ∈ U.val, yVar R m (n' + 1) i) ^ k, ⟨k, rfl⟩⟩ :
+            Submonoid.powers (∏ i ∈ U.val, yVar R m (n' + 1) i)) ∈ S := by
       intro t g hg
       induction t using Finset.induction_on with
       | empty => simp
@@ -268,15 +268,15 @@ theorem exists_eq_cechD_top [Nontrivial R] (n' : ℕ) (e : ℤ) (he : -((n' : �
       · simp [Ne.symm hv]
     let s : {u : Finset (Fin (n' + 1)) // u.card = n'} :=
       ⟨Finset.univ.erase i, by rw [Finset.card_erase_of_mem (Finset.mem_univ i)]; simp⟩
-    let x : cechMod (yVar R m (n' + 1)) (Ring R m (n' + 1)) s.1 :=
+    let x : cechMod (yVar R m (n' + 1)) (Ring R m (n' + 1)) s.val :=
       LocalizedModule.mk (monomial μ' (a.coeff μ))
-        (⟨(∏ j ∈ s.1, yVar R m (n' + 1) j) ^ k, ⟨k, rfl⟩⟩ :
-          Submonoid.powers (∏ j ∈ s.1, yVar R m (n' + 1) j))
-    refine ⟨cechSign s.1 i • DirectSum.lof (Ring R m (n' + 1)) _
-      (fun u => cechMod (yVar R m (n' + 1)) (Ring R m (n' + 1)) u.1) s x, ?_, ?_⟩
+        (⟨(∏ j ∈ s.val, yVar R m (n' + 1) j) ^ k, ⟨k, rfl⟩⟩ :
+          Submonoid.powers (∏ j ∈ s.val, yVar R m (n' + 1) j))
+    refine ⟨cechSign s.val i • DirectSum.lof (Ring R m (n' + 1)) _
+      (fun u => cechMod (yVar R m (n' + 1)) (Ring R m (n' + 1)) u.val) s x, ?_, ?_⟩
     · refine zsmul_mem (lof_mem_gradedCechTerm s ?_) _
-      have hfs := (prod_yVar_mem R m s.1).1
-      rw [s.2] at hfs
+      have hfs := (prod_yVar_mem R m s.val).1
+      rw [s.property] at hfs
       refine Stacks.GradedLocalization.mk_mem_gradedPiece (natGrading R m (n' + 1))
         (intGrading R m (n' + 1)) hfs ?_
       refine isWeightedHomogeneous_monomial _ _ _ ?_
@@ -292,18 +292,18 @@ theorem exists_eq_cechD_top [Nontrivial R] (n' : ℕ) (e : ℤ) (he : -((n' : �
       push_cast at h1
       linarith
     · rw [map_zsmul, cechD_lof]
-      have hcompl : s.1ᶜ = {i} := by
+      have hcompl : s.valᶜ = {i} := by
         ext j; simp [s, eq_comm]
-      have hi' : i ∈ s.1ᶜ := by rw [hcompl]; exact Finset.mem_singleton_self i
-      have hatt : s.1ᶜ.attach = {⟨i, hi'⟩} := by
+      have hi' : i ∈ s.valᶜ := by rw [hcompl]; exact Finset.mem_singleton_self i
+      have hatt : s.valᶜ.attach = {⟨i, hi'⟩} := by
         ext ⟨j, hj⟩
         simp only [Finset.mem_attach, Finset.mem_singleton, true_iff, Subtype.mk.injEq]
         rw [hcompl] at hj; exact Finset.mem_singleton.1 hj
       rw [hatt, Finset.sum_singleton, smul_smul]
-      have hsign : cechSign s.1 i * cechSign s.1 i = 1 := by
+      have hsign : cechSign s.val i * cechSign s.val i = 1 := by
         rw [cechSign, ← pow_add, ← two_mul, pow_mul]; simp
       rw [hsign, one_smul,
-        lof_cechι_congr R m (Finset.insert_erase (Finset.mem_univ i)) _ U.2 _
+        lof_cechι_congr R m (Finset.insert_erase (Finset.mem_univ i)) _ U.property _
           (Finset.erase_subset i Finset.univ)]
       congr 1
       rw [cechι_mk_pow]
@@ -324,7 +324,7 @@ theorem cechTerm_eq_zero_of_subsingleton [Subsingleton R] {N p : ℕ}
     (z : cechTerm (yVar R m N) (Ring R m N) p) : z = 0 := by
   have : Subsingleton (Ring R m N) := inferInstance
   refine DFinsupp.ext fun s => ?_
-  have : Subsingleton (cechMod (yVar R m N) (Ring R m N) s.1) := by
+  have : Subsingleton (cechMod (yVar R m N) (Ring R m N) s.val) := by
     refine ⟨fun a b => ?_⟩
     induction a using LocalizedModule.induction_on with
     | h x t =>
@@ -347,8 +347,8 @@ theorem exists_eq_cechD_of_neg_lt (e : ℤ) (he : -(n : ℤ) < e) (p : ℕ)
     rw [map_zero]
     refine (DFinsupp.ext fun s => ?_).symm
     exfalso
-    have := s.2
-    rw [Finset.card_eq_zero.2 (Finset.eq_empty_of_isEmpty s.1)] at this
+    have := s.property
+    rw [Finset.card_eq_zero.2 (Finset.eq_empty_of_isEmpty s.val)] at this
     omega
   by_cases hp : p + 1 = n' + 1
   · obtain rfl : p = n' := by omega

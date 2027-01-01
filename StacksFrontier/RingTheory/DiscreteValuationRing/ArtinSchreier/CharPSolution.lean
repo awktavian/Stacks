@@ -54,8 +54,6 @@ private theorem charP_residueField (R : Type*) [CommRing R] [IsLocalRing R] (p :
   (CharP.charP_iff_prime_eq_zero (R := IsLocalRing.ResidueField R) hp).mpr
     (by rw [← map_natCast (IsLocalRing.residue R), CharP.cast_eq_zero R p, map_zero])
 
-set_option backward.isDefEq.respectTransparency false in
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **The constant-numerator endgame from coefficient congruences.**
 
 This is the transport-stable core of the constant Laurent argument.  The coefficients of the
@@ -154,8 +152,6 @@ theorem exists_isGalois_totallyRamified_isWeakSolution_of_constant_laurent_of_co
   simpa only [hξ, map_add, map_mul, map_pow, map_inv₀,
     ← IsScalarTower.algebraMap_apply] using hz
 
-set_option backward.isDefEq.respectTransparency false in
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **The constant-numerator endgame for a supplied Laurent presentation.**
 
 If all coefficients of a positive minimal Artin--Schreier Laurent presentation admit compatible
@@ -234,8 +230,6 @@ theorem exists_isGalois_totallyRamified_isWeakSolution_of_constant_laurent
     A B C K L M p hp hweak π hπ n hn ξ z hz hgen (fun i => σ (coeff i)) b hexp hmin
       lift (fun i hi => hlift i hi) (root 0) hres0
 
-set_option backward.isDefEq.respectTransparency false in
-set_option backward.isDefEq.respectTransparency.types false in
 -- The original finite-support assembly below has the same large instance graph as the extracted
 -- constant-numerator endgame and likewise needs a larger synthesis budget when rebuilt from
 -- source.

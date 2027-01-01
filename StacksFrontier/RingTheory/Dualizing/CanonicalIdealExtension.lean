@@ -181,7 +181,7 @@ theorem isDualizingRingModule_map_of_isRegularLocalRing {B C : Type u} [CommRing
         apply e.injective
         simp [b, map_smul, smul_eq_mul]
       exact (congrArg Subtype.val this).symm.trans (by simp)
-    · exact Ideal.span_le.mpr (Set.singleton_subset_iff.mpr b.2)
+    · exact Ideal.span_le.mpr (Set.singleton_subset_iff.mpr b.property)
   have hmap : J.map (algebraMap B C) = Ideal.span {algebraMap B C b} :=
     (congrArg _ hspan).trans (by rw [Ideal.map_span, Set.image_singleton])
   have hc0 : algebraMap B C b ≠ 0 := (map_ne_zero_iff _ hinj).mpr hb0

@@ -453,8 +453,9 @@ theorem coneSecond_eq {A : DifferentialGradedAlgebra.{t, a} R}
   unfold HomologicalComplex.homotopyCofiber.sndX
   split_ifs with hi
   · exact congrArg (fun j =>
-      (HomologicalComplex.homotopyCofiber.XIsoBiprod f.toHomologicalComplex n j.1 j.2).hom ≫
-        (biprod.snd : K.complex.X j.1 ⊞ L.complex.X n ⟶ L.complex.X n))
+      (HomologicalComplex.homotopyCofiber.XIsoBiprod f.toHomologicalComplex n j.val
+          j.property).hom ≫
+        (biprod.snd : K.complex.X j.val ⊞ L.complex.X n ⟶ L.complex.X n))
       (show (⟨n + 1, rfl⟩ : {j // (ComplexShape.up ℤ).Rel n j}) = ⟨_, hi⟩ from
         Subtype.ext hn.symm)
   · rw [hn] at hi

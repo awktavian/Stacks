@@ -167,10 +167,10 @@ public theorem exists_directSum_quotient_resolution
   let p : ∀ i, DirectSum (α i) (fun a ↦ R ⧸ I ^ n i a) →ₗ[R] (S i).carrier :=
     fun i ↦ presentationMap R I (S i).torsion
   let e : ∀ i, (S (i + 1)).carrier →ₗ[R] LinearMap.ker (p i) := fun i ↦
-    { toFun x := ⟨x.1, x.2⟩
+    { toFun x := ⟨x.val, x.property⟩
       map_add' _ _ := rfl
       map_smul' _ _ := rfl }
-  have he : ∀ i, Function.Surjective (e i) := fun i x ↦ ⟨⟨x.1, x.2⟩, Subtype.ext rfl⟩
+  have he : ∀ i, Function.Surjective (e i) := fun i x ↦ ⟨⟨x.val, x.property⟩, Subtype.ext rfl⟩
   let d : ∀ i, DirectSum (α (i + 1)) (fun a ↦ R ⧸ I ^ n (i + 1) a) →ₗ[R]
       DirectSum (α i) (fun a ↦ R ⧸ I ^ n i a) :=
     fun i ↦ (LinearMap.ker (p i)).subtype ∘ₗ e i ∘ₗ p (i + 1)

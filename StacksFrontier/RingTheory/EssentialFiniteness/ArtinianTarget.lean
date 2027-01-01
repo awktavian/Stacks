@@ -113,8 +113,8 @@ private lemma finite_of_residueField_finite
     (R S : Type*) [CommRing R] [CommRing S] [IsLocalRing S] [IsArtinianRing S]
     [Algebra R S] [Module.Finite R (ResidueField S)] : Module.Finite R S := by
   obtain ⟨n, hn⟩ : IsNilpotent (maximalIdeal S) := by
-    rw [← IsLocalRing.jacobson_eq_maximalIdeal (⊥ : Ideal S) bot_ne_top]
-    exact IsArtinianRing.isNilpotent_jacobson_bot
+    rw [← IsLocalRing.ringJacobson_eq_maximalIdeal]
+    exact IsArtinianRing.isNilpotent_jacobson S
   exact finite_of_pow_smul_eq_bot R S n S (by simp [hn])
 
 /-! ## Reverse directions for finite type and essentially finite type

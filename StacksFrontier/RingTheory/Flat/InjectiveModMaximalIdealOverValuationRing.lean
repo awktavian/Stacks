@@ -94,7 +94,7 @@ private theorem exists_localizedPolynomial_surjection (A : Type u₁) (B : Type 
   · intro b
     obtain ⟨⟨x, t⟩, rfl⟩ := IsLocalization.mk'_surjective T b
     obtain ⟨p, rfl⟩ := hφ x
-    obtain ⟨d, hd⟩ := hφ t.1
+    obtain ⟨d, hd⟩ := hφ t.val
     have hdq : d ∈ q.primeCompl := by
       intro hdmem
       have hu : IsUnit (ψ d) := by

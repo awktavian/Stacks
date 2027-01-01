@@ -35,7 +35,7 @@ the direct-sum formula of Stacks 0D72 in case (B) is proved with
 `PresheafOfModules.pushforward₀OfCommRingCat` followed by
 `Stacks.PullbackModel.extendScalars`), whereas the tensor model is the one known to commute with
 sheafification: `Stacks.Sheaves.RingedToposModules.extendScalarsSheafifyIso` and
-`…sheafifyChangeOfRingsNatIso` are stated for
+`…changeOfRingsCompSheafificationIso` are stated for
 `Stacks.PresheafOfModules.ChangeOfRings.changeOfRings`, and
 `Stacks.Sheaves.RingedToposModules.extendScalars` — the sheaf-level extension of scalars out of
 which `…extendScalarsFSharp` and hence the pullback of modules along a morphism of ringed topoi

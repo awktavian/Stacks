@@ -28,8 +28,8 @@ universe u u' v v' w w' x x'
 attribute [local instance] underlyingAdditiveSheafPreservesFiniteLimits
 
 private lemma transposedSectionEquiv_pair
-    {X : RingedTopos.{u, u, u}}
-    {Y : RingedTopos.{u', u', u'}}
+    {X : RingedSite.{u, u, u}}
+    {Y : RingedSite.{u', u', u'}}
     (f : RingedToposHom X Y) (U : Y.Cᵒᵖ)
     (M N : Sheaf X.J (Type u))
     (element : (f.toToposHom.pushforward.obj (M ⨯ N)).obj.obj U) :
@@ -42,8 +42,8 @@ private lemma transposedSectionEquiv_pair
   apply prod.hom_ext <;> simp [← transposedSectionEquiv_comp]
 
 private lemma transposedSectionEquiv_binary
-    {X : RingedTopos.{u, u, u}}
-    {Y : RingedTopos.{u', u', u'}}
+    {X : RingedSite.{u, u, u}}
+    {Y : RingedSite.{u', u', u'}}
     (f : RingedToposHom X Y) (U : Y.Cᵒᵖ)
     (M N P : Sheaf X.J (Type u)) (operation : M ⨯ N ⟶ P)
     (element : (f.toToposHom.pushforward.obj M ⨯
@@ -78,8 +78,8 @@ sections of direct-image pieces over `U` are transposed to morphisms out of the 
 of the sheafified Yoneda object of `U`, paired, multiplied in the source algebra, and transposed
 back. -/
 public noncomputable def transposedMultiplicationAt
-    {X : RingedTopos.{u, u, u}}
-    {Y : RingedTopos.{u', u', u'}}
+    {X : RingedSite.{u, u, u}}
+    {Y : RingedSite.{u', u', u'}}
     (f : RingedToposHom X Y)
     (A : SheafOfModules.GradedAlgebra
       (Stacks.SheafOfModules.Tensor.ringSheaf (RingedTopos.ringedSite X).O))
@@ -226,8 +226,8 @@ lemma prodMap_snd_apply
   simpa only [sheaf_comp_apply] using factored
 
 private lemma pushedSectionEquiv_add
-    {X : RingedTopos.{u, u, u}}
-    {Y : RingedTopos.{u', u', u'}}
+    {X : RingedSite.{u, u, u}}
+    {Y : RingedSite.{u', u', u'}}
     (f : RingedToposHom X Y)
     (M : SheafOfModules ((Stacks.SheafOfModules.Tensor.ringSheaf (J := X.J)) X.O)) (U : Y.Cᵒᵖ)
     (left right : (f.pushforwardModules.obj
@@ -281,8 +281,8 @@ private lemma pushedSectionEquiv_add
   rfl
 
 private lemma pushedSectionEquiv_add_apply
-    {X : RingedTopos.{u, u, u}}
-    {Y : RingedTopos.{u', u', u'}}
+    {X : RingedSite.{u, u, u}}
+    {Y : RingedSite.{u', u', u'}}
     (f : RingedToposHom X Y)
     (M : SheafOfModules ((Stacks.SheafOfModules.Tensor.ringSheaf (J := X.J)) X.O)) (U : Y.Cᵒᵖ)
     (left right : (f.pushforwardModules.obj
@@ -298,8 +298,8 @@ private lemma pushedSectionEquiv_add_apply
 /-- **The multiplication of the direct image of a graded algebra is pointwise multiplication in
 the source algebra**, read through the transposed description of its local sections. -/
 public lemma transposedMultiplicationAt_apply
-    {X : RingedTopos.{u, u, u}}
-    {Y : RingedTopos.{u', u', u'}}
+    {X : RingedSite.{u, u, u}}
+    {Y : RingedSite.{u', u', u'}}
     (f : RingedToposHom X Y)
     (A : SheafOfModules.GradedAlgebra
       (Stacks.SheafOfModules.Tensor.ringSheaf (RingedTopos.ringedSite X).O))
@@ -320,8 +320,8 @@ public lemma transposedMultiplicationAt_apply
   rw [sheaf_lift_fst_apply, sheaf_lift_snd_apply]
 
 private lemma pushedSectionEquiv_transposedMultiplicationAt
-    {X : RingedTopos.{u, u, u}}
-    {Y : RingedTopos.{u', u', u'}}
+    {X : RingedSite.{u, u, u}}
+    {Y : RingedSite.{u', u', u'}}
     (f : RingedToposHom X Y)
     (A : SheafOfModules.GradedAlgebra
       (Stacks.SheafOfModules.Tensor.ringSheaf (RingedTopos.ringedSite X).O))
@@ -339,8 +339,8 @@ attribute [local irreducible] transposedMultiplicationAt
 
 /-- Two local sections of a direct image are equal if their transposes agree on all elements. -/
 private lemma eq_of_pushedSectionEquiv_apply_eq
-    {X : RingedTopos.{u, u, u}}
-    {Y : RingedTopos.{u', u', u'}}
+    {X : RingedSite.{u, u, u}}
+    {Y : RingedSite.{u', u', u'}}
     (f : RingedToposHom X Y)
     (M : SheafOfModules ((Stacks.SheafOfModules.Tensor.ringSheaf (J := X.J)) X.O)) (U : Y.Cᵒᵖ)
     (left right : (f.pushforwardModules.obj M).val.obj U)
@@ -357,8 +357,8 @@ private lemma eq_of_pushedSectionEquiv_apply_eq
   exact h V
 
 private lemma transposedMultiplicationAt_add_left
-    {X : RingedTopos.{u, u, u}}
-    {Y : RingedTopos.{u', u', u'}}
+    {X : RingedSite.{u, u, u}}
+    {Y : RingedSite.{u', u', u'}}
     (f : RingedToposHom X Y)
     (A : SheafOfModules.GradedAlgebra
       (Stacks.SheafOfModules.Tensor.ringSheaf (RingedTopos.ringedSite X).O))
@@ -380,8 +380,8 @@ private lemma transposedMultiplicationAt_add_left
 
 /-- The multiplication of the direct image of a graded algebra is additive on the right. -/
 public lemma transposedMultiplicationAt_add_right
-    {X : RingedTopos.{u, u, u}}
-    {Y : RingedTopos.{u', u', u'}}
+    {X : RingedSite.{u, u, u}}
+    {Y : RingedSite.{u', u', u'}}
     (f : RingedToposHom X Y)
     (A : SheafOfModules.GradedAlgebra
       (Stacks.SheafOfModules.Tensor.ringSheaf (RingedTopos.ringedSite X).O))
@@ -400,8 +400,8 @@ public lemma transposedMultiplicationAt_add_right
   exact ((A.mul i j).app V _).map_add _ _
 
 private noncomputable def pushedScalarSection
-    {X : RingedTopos.{u, u, u}}
-    {Y : RingedTopos.{u', u', u'}}
+    {X : RingedSite.{u, u, u}}
+    {Y : RingedSite.{u', u', u'}}
     (f : RingedToposHom X Y) (U : Y.Cᵒᵖ)
     (scalar : ((Stacks.SheafOfModules.Tensor.ringSheaf (J := Y.J)) Y.O).obj.obj U) :
     f.toToposHom.inverseImage.obj
@@ -412,8 +412,8 @@ private noncomputable def pushedScalarSection
       (pushforwardCommRingForgetIso f.toToposHom).hom.app X.O).hom.app U scalar)
 
 private lemma pushedSectionEquiv_smul_apply
-    {X : RingedTopos.{u, u, u}}
-    {Y : RingedTopos.{u', u', u'}}
+    {X : RingedSite.{u, u, u}}
+    {Y : RingedSite.{u', u', u'}}
     (f : RingedToposHom X Y)
     (M : SheafOfModules ((Stacks.SheafOfModules.Tensor.ringSheaf (J := X.J)) X.O)) (U : Y.Cᵒᵖ)
     (scalar : ((Stacks.SheafOfModules.Tensor.ringSheaf (J := Y.J)) Y.O).obj.obj U)
@@ -522,8 +522,8 @@ private lemma pushedSectionEquiv_smul_apply
 
 /-- The multiplication of the direct image of a graded algebra is linear on the left. -/
 public lemma transposedMultiplicationAt_smul_left
-    {X : RingedTopos.{u, u, u}}
-    {Y : RingedTopos.{u', u', u'}}
+    {X : RingedSite.{u, u, u}}
+    {Y : RingedSite.{u', u', u'}}
     (f : RingedToposHom X Y)
     (A : SheafOfModules.GradedAlgebra
       (Stacks.SheafOfModules.Tensor.ringSheaf (RingedTopos.ringedSite X).O))
@@ -542,8 +542,8 @@ public lemma transposedMultiplicationAt_smul_left
 
 /-- The multiplication of the direct image of a graded algebra is linear on the right. -/
 public lemma transposedMultiplicationAt_smul_right
-    {X : RingedTopos.{u, u, u}}
-    {Y : RingedTopos.{u', u', u'}}
+    {X : RingedSite.{u, u, u}}
+    {Y : RingedSite.{u', u', u'}}
     (f : RingedToposHom X Y)
     (A : SheafOfModules.GradedAlgebra
       (Stacks.SheafOfModules.Tensor.ringSheaf (RingedTopos.ringedSite X).O))
@@ -561,8 +561,8 @@ public lemma transposedMultiplicationAt_smul_right
   exact (A.mul i j).map_smul_right V _ _ _
 
 lemma pushedMultiplicationSheafMap_apply
-    {X : RingedTopos.{u, u, u}}
-    {Y : RingedTopos.{u', u', u'}}
+    {X : RingedSite.{u, u, u}}
+    {Y : RingedSite.{u', u', u'}}
     (f : RingedToposHom X Y)
     (A : SheafOfModules.GradedAlgebra
       (Stacks.SheafOfModules.Tensor.ringSheaf (RingedTopos.ringedSite X).O))
@@ -613,8 +613,8 @@ lemma pushedMultiplicationSheafMap_apply
 /-- **The multiplication of the direct image of a graded algebra**, as a bilinear map of
 sheaves of modules. Its value on local sections is `transposedMultiplicationAt`. -/
 public noncomputable def pushforwardBilinearMap
-    {X : RingedTopos.{u, u, u}}
-    {Y : RingedTopos.{u', u', u'}}
+    {X : RingedSite.{u, u, u}}
+    {Y : RingedSite.{u', u', u'}}
     (f : RingedToposHom X Y)
     (A : SheafOfModules.GradedAlgebra
       (Stacks.SheafOfModules.Tensor.ringSheaf (RingedTopos.ringedSite X).O)) (i j : ℤ) :

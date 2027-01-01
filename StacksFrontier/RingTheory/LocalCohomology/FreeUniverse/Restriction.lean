@@ -52,7 +52,7 @@ constant fraction `m / 1` on the empty index set. -/
 theorem cechTermZeroEquivFree_symm_apply (m : M) :
     (cechTermZeroEquivFree f (M : Type v)).symm m =
       DirectSum.lof R (ExtendedAlternatingCech.Idx r 0)
-        (fun s => Cech.cechMod f (M : Type v) s.1) default
+        (fun s => Cech.cechMod f (M : Type v) s.val) default
         (LocalizedModule.mkLinearMap (Cech.cechSub f ∅) (M : Type v) m) := by
   refine (cechTermZeroEquivFree f (M : Type v)).injective ?_
   rw [LinearEquiv.apply_symm_apply, cechTermZeroEquivFree_lof,
@@ -168,7 +168,7 @@ theorem homologyFunctorFactors_singleFunctorCompHomologyFunctorIso_inv_free (m :
       (ModuleCat.{v} R) 0).app M) m
   refine (HomologicalComplex.singleObjHomologySelfIso
     (ComplexShape.up ℤ) 0 M).toLinearEquiv.injective ?_
-  show (HomologicalComplex.singleObjHomologySelfIso (ComplexShape.up ℤ) 0 M).hom _ =
+  change (HomologicalComplex.singleObjHomologySelfIso (ComplexShape.up ℤ) 0 M).hom _ =
     (HomologicalComplex.singleObjHomologySelfIso (ComplexShape.up ℤ) 0 M).hom
       ((HomologicalComplex.singleObjHomologySelfIso (ComplexShape.up ℤ) 0 M).inv m)
   rw [← h, h2]
@@ -277,14 +277,14 @@ theorem cechComplementHomologyZeroEquivKerShrink_restriction (m : M) :
         ((DerivedCategory.homologyFunctor (ModuleCat.{v} R) 0).map
           ((cechRestrictionShrink.{v} f).app M)
             ((DerivedCategory.singleFunctorCompHomologyFunctorIso
-              (ModuleCat.{v} R) 0).inv.app M m))).1 =
+              (ModuleCat.{v} R) 0).inv.app M m))).val =
       Cech.cechDShrink.{v} f (M : Type v) 0
         ((cechTermShrinkZeroEquiv.{v} f (M : Type v)).symm m) := by
   have h1 : (cechComplementHomologyZeroEquivKerShrink.{v} f M
         ((DerivedCategory.homologyFunctor (ModuleCat.{v} R) 0).map
           ((cechRestrictionShrink.{v} f).app M)
             ((DerivedCategory.singleFunctorCompHomologyFunctorIso
-              (ModuleCat.{v} R) 0).inv.app M m))).1 =
+              (ModuleCat.{v} R) 0).inv.app M m))).val =
       (Cech.cechComplexShrink.{v} f (M : Type v)).iCycles 1
         ((extendedCechCyclesOneIsoShrink.{v} f M).hom
           ((cechComplementHomologyZeroIsoCyclesShrink.{v} f M).hom
@@ -336,13 +336,13 @@ theorem cechComplementHomologyZeroEquivKerFree_restriction (m : M) (i : Fin r) :
         ((DerivedCategory.homologyFunctor (ModuleCat.{v} R) 0).map
           ((cechRestrictionShrink.{v} f).app M)
             ((DerivedCategory.singleFunctorCompHomologyFunctorIso
-              (ModuleCat.{v} R) 0).inv.app M m))).1 i =
+              (ModuleCat.{v} R) 0).inv.app M m))).val i =
       LocalizedModule.mkLinearMap (Cech.cechSub f {i}) (M : Type v) m := by
   have h : (cechComplementHomologyZeroEquivKerFree.{v} f M
         ((DerivedCategory.homologyFunctor (ModuleCat.{v} R) 0).map
           ((cechRestrictionShrink.{v} f).app M)
             ((DerivedCategory.singleFunctorCompHomologyFunctorIso
-              (ModuleCat.{v} R) 0).inv.app M m))).1 =
+              (ModuleCat.{v} R) 0).inv.app M m))).val =
       Cech.cechD f (M : Type v) 0 ((cechTermZeroEquivFree f (M : Type v)).symm m) := by
     rw [show (cechComplementHomologyZeroEquivKerFree.{v} f M
         ((DerivedCategory.homologyFunctor (ModuleCat.{v} R) 0).map

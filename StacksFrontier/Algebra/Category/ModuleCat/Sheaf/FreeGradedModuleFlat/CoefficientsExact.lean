@@ -157,19 +157,19 @@ theorem coeffPresAddHom_apply (g : ∀ k : ℤ, X k ⟶ Y k) (n : ℤ) (U : Cᵒ
   induction m using _root_.DirectSum.induction_on with
   | zero => rw [map_zero]; exact (map_zero (homSections (g (n - q.1)) U)).symm
   | of p x =>
-    rw [show _root_.DirectSum.of _ p x = coeffOf S X n U p.1 p.2.1 p.2.2 x from rfl,
+    rw [show _root_.DirectSum.of _ p x = coeffOf S X n U p.1 p.2.val p.2.property x from rfl,
       coeffPresAddHom_coeffOf]
     by_cases hpq : q = p
     · subst hpq
-      rw [show coeffOf S Y n U q.1 q.2.1 q.2.2 (homSections (g (n - q.1)) U x) =
+      rw [show coeffOf S Y n U q.1 q.2.val q.2.property (homSections (g (n - q.1)) U x) =
           _root_.DirectSum.of _ q (homSections (g (n - q.1)) U x) from rfl,
         _root_.DirectSum.of_eq_same,
-        show coeffOf S X n U q.1 q.2.1 q.2.2 x = _root_.DirectSum.of _ q x from rfl,
+        show coeffOf S X n U q.1 q.2.val q.2.property x = _root_.DirectSum.of _ q x from rfl,
         _root_.DirectSum.of_eq_same]
-    · rw [show coeffOf S Y n U p.1 p.2.1 p.2.2 (homSections (g (n - p.1)) U x) =
+    · rw [show coeffOf S Y n U p.1 p.2.val p.2.property (homSections (g (n - p.1)) U x) =
           _root_.DirectSum.of _ p (homSections (g (n - p.1)) U x) from rfl,
         _root_.DirectSum.of_eq_of_ne _ _ _ hpq,
-        show coeffOf S X n U p.1 p.2.1 p.2.2 x = _root_.DirectSum.of _ p x from rfl,
+        show coeffOf S X n U p.1 p.2.val p.2.property x = _root_.DirectSum.of _ p x from rfl,
         _root_.DirectSum.of_eq_of_ne _ _ _ hpq,
         map_zero (homSections (g (n - q.1)) U)]
   | add m m' hm hm' =>
@@ -198,7 +198,7 @@ theorem coeffPresAddHom_exists (g : ∀ k : ℤ, X k ⟶ Y k) (h : ∀ k : ℤ, 
   have hcomp : ∀ q : S.Index U, homSections (h (n - q.1)) U (m q) = 0 := fun q => by
     rw [← coeffPresAddHom_apply S h n U m q, hm]; rfl
   choose lift hlift using fun q : S.Index U => hex (n - q.1) U (m q) (hcomp q)
-  refine ⟨∑ q ∈ DFinsupp.support m, coeffOf S X n U q.1 q.2.1 q.2.2 (lift q), ?_⟩
+  refine ⟨∑ q ∈ DFinsupp.support m, coeffOf S X n U q.1 q.2.val q.2.property (lift q), ?_⟩
   rw [map_sum]
   refine Eq.trans (Finset.sum_congr rfl fun q _ => ?_) (_root_.DirectSum.sum_support_of m)
   rw [coeffPresAddHom_coeffOf, hlift q]
@@ -211,7 +211,7 @@ theorem coeffPresMap_eq_zero (g : ∀ k : ℤ, X k ⟶ Y k) (hg : ∀ k : ℤ, g
   induction m using _root_.DirectSum.induction_on with
   | zero => exact map_zero _
   | of p x =>
-    rw [show _root_.DirectSum.of _ p x = coeffOf S X n U p.1 p.2.1 p.2.2 x from rfl,
+    rw [show _root_.DirectSum.of _ p x = coeffOf S X n U p.1 p.2.val p.2.property x from rfl,
       coeffPresAddHom_coeffOf, show homSections (g (n - p.1)) U x = 0 from by
         rw [hg (n - p.1)]; rfl, coeffOf_zero]
   | add m m' hm hm' => rw [map_add, hm, hm', add_zero]
@@ -225,7 +225,7 @@ theorem coeffPresMap_add {X Y : ℤ → SheafOfModules.{a} R} (g h : ∀ k : ℤ
   induction m using _root_.DirectSum.induction_on with
   | zero => rw [map_zero, map_zero, map_zero, add_zero]
   | of p x =>
-    rw [show _root_.DirectSum.of _ p x = coeffOf S X n U p.1 p.2.1 p.2.2 x from rfl,
+    rw [show _root_.DirectSum.of _ p x = coeffOf S X n U p.1 p.2.val p.2.property x from rfl,
       coeffPresAddHom_coeffOf, coeffPresAddHom_coeffOf, coeffPresAddHom_coeffOf,
       show homSections (g (n - p.1) + h (n - p.1)) U x =
         homSections (g (n - p.1)) U x + homSections (h (n - p.1)) U x from rfl, coeffOf_add]

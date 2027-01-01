@@ -126,20 +126,20 @@ of `S` of degree `i` goes to its canonical generator in `D[S]`, which is closed.
 noncomputable def freeGeneratorClosed (i : ℤ) :
     degreeFiberSheaf S i ⟶ closedSectionSheaf (freeDGModule S D) i :=
   ⟨{ app U := ↾fun s =>
-        ⟨freeGeneratorSection D.toGradedAlgebra S i U s.1 s.2,
-          freeDGModule_d_freeGenerator S D i U s.1 s.2⟩
+        ⟨freeGeneratorSection D.toGradedAlgebra S i U s.val s.property,
+          freeDGModule_d_freeGenerator S D i U s.val s.property⟩
      naturality {U V} r := by
        ext s
        exact Subtype.ext
-         ((freeGenerator D.toGradedAlgebra S).naturality i r s.1 s.2
-           (S.hasDegree_map r s.2)).symm }⟩
+         ((freeGenerator D.toGradedAlgebra S).naturality i r s.val s.property
+           (S.hasDegree_map r s.property)).symm }⟩
 
 /-- The canonical generator of degree `i` sends a local section `s` of `S` to the section
 `freeGeneratorSection` of `D[S]` it determines. -/
 @[simp]
 theorem freeGeneratorClosed_app (i : ℤ) (U : Cᵒᵖ) (s : (degreeFiber S i).obj U) :
-    ((freeGeneratorClosed S D i).hom.app U s).1 =
-      freeGeneratorSection D.toGradedAlgebra S i U s.1 s.2 :=
+    ((freeGeneratorClosed S D i).hom.app U s).val =
+      freeGeneratorSection D.toGradedAlgebra S i U s.val s.property :=
   rfl
 
 variable (Q : DifferentialGradedModule.{t, m, m} D)
@@ -155,9 +155,9 @@ noncomputable def freeDGModuleHomToClosed (h : freeDGModule S D ⟶ Q) (i : ℤ)
 the image under `h` of the canonical generator of `s`. -/
 theorem freeDGModuleHomToClosed_app (h : freeDGModule S D ⟶ Q) (i : ℤ) (U : Cᵒᵖ)
     (s : (degreeFiber S i).obj U) :
-    ((freeDGModuleHomToClosed S D Q h i).hom.app U s).1 =
+    ((freeDGModuleHomToClosed S D Q h i).hom.app U s).val =
       (h.toHomologicalComplex.f i).val.app U
-        (freeGeneratorSection D.toGradedAlgebra S i U s.1 s.2) :=
+        (freeGeneratorSection D.toGradedAlgebra S i U s.val s.property) :=
   rfl
 
 /-- **The restriction to the generators is natural in `Q`.** -/
@@ -173,7 +173,7 @@ homogeneous generators of the right graded module underlying `Q`. -/
 noncomputable def generatorFamilyOfClosed
     (F : ∀ i : ℤ, degreeFiberSheaf S i ⟶ closedSectionSheaf Q i) :
     GradedGeneratorFamily S (GradedModule.ofDifferentialGraded Q) where
-  app i U s hs := ((F i).hom.app U ⟨s, hs⟩).1
+  app i U s hs := ((F i).hom.app U ⟨s, hs⟩).val
   naturality i {U _V} r s hs _hs' :=
     (closedSection_map_val Q i r
         ((F i).hom.app U (⟨s, hs⟩ : (degreeFiber S i).obj U))).symm.trans
@@ -187,7 +187,7 @@ theorem generatorFamilyOfClosed_closed
     (s : S.sheaf.obj.obj U) (hs : S.HasDegree U s i) :
     homSections (Q.complex.d i (i + 1)) U
         ((generatorFamilyOfClosed S D Q F).app i U s hs) = 0 :=
-  ((F i).hom.app U (⟨s, hs⟩ : (degreeFiber S i).obj U)).2
+  ((F i).hom.app U (⟨s, hs⟩ : (degreeFiber S i).obj U)).property
 
 /-- **The universal property of `D[S]` in sheaves of sets.** A homomorphism of right differential
 graded modules `D[S] ⟶ Q` is exactly a family, one for each degree `i`, of morphisms of sheaves
@@ -215,7 +215,7 @@ noncomputable def freeDGModuleHomEquiv :
   right_inv F := by
     ext i U s
     exact Subtype.ext (dgLiftHom_generator S D Q (generatorFamilyOfClosed S D Q F)
-      (generatorFamilyOfClosed_closed S D Q F) i U s.1 s.2)
+      (generatorFamilyOfClosed_closed S D Q F) i U s.val s.property)
 
 /-- The universal property sends a homomorphism `h : D[S] ⟶ Q` to its restriction
 `freeDGModuleHomToClosed` to the canonical generators. -/

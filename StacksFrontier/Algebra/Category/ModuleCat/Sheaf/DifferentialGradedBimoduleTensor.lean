@@ -217,16 +217,16 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
 /-- **The differential of the presheaf-level relative tensor product on a pure tensor**:
 `d (x ⊗ y) = dx ⊗ y + (-1)^{deg x} x ⊗ dy`. -/
 theorem dgTensorDiffPre_tmulPre (k : ℤ) (p : TensorIndex k) (X : Cᵒᵖ)
-    (u : ((gP M).piece p.1.1).val.obj X)
-    (w : (N.toGradedBimodule.toLeftGradedModule.piece p.1.2).val.obj X) :
+    (u : ((gP M).piece p.val.1).val.obj X)
+    (w : (N.toGradedBimodule.toLeftGradedModule.piece p.val.2).val.obj X) :
     PresheafOfModules.Hom.app
         (dgTensorDiffPre M N.toLeftDifferentialGradedModule k) X
         (tmulPre (gP M) N.toGradedBimodule k p X u w) =
       tmulPre (gP M) N.toGradedBimodule (k + 1) (tensorIndexShiftLeft p) X
-          ((M.complex.d p.1.1 (p.1.1 + 1)).val.app X u) w +
-        (Int.negOnePow p.1.1 : ℤ) •
+          ((M.complex.d p.val.1 (p.val.1 + 1)).val.app X u) w +
+        (Int.negOnePow p.val.1 : ℤ) •
           tmulPre (gP M) N.toGradedBimodule (k + 1) (tensorIndexShiftRight p) X u
-            ((N.complex.d p.1.2 (p.1.2 + 1)).val.app X w) := by
+            ((N.complex.d p.val.2 (p.val.2 + 1)).val.app X w) := by
   refine Eq.trans (congrArg (PresheafOfModules.Hom.app
       (dgTensorDiffPre M N.toLeftDifferentialGradedModule k) X)
     (tmulPre_eq (gP M) N.toGradedBimodule k p X u w)) ?_
@@ -242,8 +242,8 @@ theorem dgTensorDiffPre_tmulPre (k : ℤ) (p : TensorIndex k) (X : Cᵒᵖ)
 
 /-- A pure tensor is linear over the integers in its second factor. -/
 theorem tmulPre_zsmul_snd (n : ℤ) (p : TensorIndex n) (X : Cᵒᵖ) (k : ℤ)
-    (x : ((gP M).piece p.1.1).val.obj X)
-    (y : (N.toGradedBimodule.toLeftGradedModule.piece p.1.2).val.obj X) :
+    (x : ((gP M).piece p.val.1).val.obj X)
+    (y : (N.toGradedBimodule.toLeftGradedModule.piece p.val.2).val.obj X) :
     tmulPre (gP M) N.toGradedBimodule n p X x (k • y) =
       k • tmulPre (gP M) N.toGradedBimodule n p X x y :=
   map_zsmul ((tmulPreBil (gP M) N.toGradedBimodule n p).app X x) k y
@@ -273,57 +273,57 @@ theorem tensorIndexShiftRight_actIndex_right {n : ℤ} (p : TensorIndex n) (i : 
 /-- **The differential of the action of `b` on a pure tensor**, expanded by the Leibniz rule of
 the right action of the bimodule: it is `dx ⊗ (y b) + (-1)^p x ⊗ ((dy) b + (-1)^q y (db))`. -/
 theorem dgTensorDiffPre_actPre_tmulPre (n i : ℤ) (p : TensorIndex n) (X : Cᵒᵖ)
-    (x : ((gP M).piece p.1.1).val.obj X)
-    (y : (N.toGradedBimodule.toLeftGradedModule.piece p.1.2).val.obj X) {V : Cᵒᵖ} (f : X ⟶ V)
+    (x : ((gP M).piece p.val.1).val.obj X)
+    (y : (N.toGradedBimodule.toLeftGradedModule.piece p.val.2).val.obj X) {V : Cᵒᵖ} (f : X ⟶ V)
     (b : (B.complex.X i).val.obj V) :
     PresheafOfModules.Hom.app
         (dgTensorDiffPre M N.toLeftDifferentialGradedModule (n + i)) V
         (hApp (PresheafOfModules.Hom.app (actPre (gP M) N.toGradedBimodule n i (n + i) rfl) X
           (tmulPre (gP M) N.toGradedBimodule n p X x y)) f b) =
       tmulPre (gP M) N.toGradedBimodule (n + i + 1) (tensorIndexLeibnizLeft p i) V
-          ((M.complex.d p.1.1 (p.1.1 + 1)).val.app V
-            (restr ((gP M).piece p.1.1).val f x))
-          ((N.rightMul p.1.2 i).app V
-            (restr (N.toGradedBimodule.toLeftGradedModule.piece p.1.2).val f y) b) +
-        (Int.negOnePow p.1.1 : ℤ) •
+          ((M.complex.d p.val.1 (p.val.1 + 1)).val.app V
+            (restr ((gP M).piece p.val.1).val f x))
+          ((N.rightMul p.val.2 i).app V
+            (restr (N.toGradedBimodule.toLeftGradedModule.piece p.val.2).val f y) b) +
+        (Int.negOnePow p.val.1 : ℤ) •
           (tmulPre (gP M) N.toGradedBimodule (n + i + 1) (tensorIndexLeibnizMid p i) V
-              (restr ((gP M).piece p.1.1).val f x)
-              ((N.rightMul (p.1.2 + 1) i).app V
-                ((N.complex.d p.1.2 (p.1.2 + 1)).val.app V
-                  (restr (N.toGradedBimodule.toLeftGradedModule.piece p.1.2).val f y)) b) +
-            (Int.negOnePow p.1.2 : ℤ) •
+              (restr ((gP M).piece p.val.1).val f x)
+              ((N.rightMul (p.val.2 + 1) i).app V
+                ((N.complex.d p.val.2 (p.val.2 + 1)).val.app V
+                  (restr (N.toGradedBimodule.toLeftGradedModule.piece p.val.2).val f y)) b) +
+            (Int.negOnePow p.val.2 : ℤ) •
               tmulPre (gP M) N.toGradedBimodule (n + i + 1) (tensorIndexLeibnizRight p i) V
-                (restr ((gP M).piece p.1.1).val f x)
-                ((N.rightMul p.1.2 (i + 1)).app V
-                  (restr (N.toGradedBimodule.toLeftGradedModule.piece p.1.2).val f y)
+                (restr ((gP M).piece p.val.1).val f x)
+                ((N.rightMul p.val.2 (i + 1)).app V
+                  (restr (N.toGradedBimodule.toLeftGradedModule.piece p.val.2).val f y)
                   ((B.complex.d i (i + 1)).val.app V b))) := by
   refine Eq.trans (congrArg (PresheafOfModules.Hom.app
       (dgTensorDiffPre M N.toLeftDifferentialGradedModule (n + i)) V)
     (actPre_tmulPre (gP M) N.toGradedBimodule n i (n + i) rfl p X x y f b)) ?_
   refine (dgTensorDiffPre_tmulPre M N (n + i) (actIndex p i (n + i) rfl) V _ _).trans ?_
   refine congrArg₂ (fun z z' => z + z') rfl (congrArg (fun z =>
-    (Int.negOnePow p.1.1 : ℤ) • z) ?_)
+    (Int.negOnePow p.val.1 : ℤ) • z) ?_)
   refine Eq.trans (congrArg (tmulPre (gP M) N.toGradedBimodule (n + i + 1)
       (tensorIndexShiftRight (actIndex p i (n + i) rfl)) V
-      (restr ((gP M).piece p.1.1).val f x))
-    (N.leibniz_right p.1.2 i V
-      (restr (N.toGradedBimodule.toLeftGradedModule.piece p.1.2).val f y) b)) ?_
+      (restr ((gP M).piece p.val.1).val f x))
+    (N.leibniz_right p.val.2 i V
+      (restr (N.toGradedBimodule.toLeftGradedModule.piece p.val.2).val f y) b)) ?_
   refine (tmulPre_add_right (gP M) N.toGradedBimodule (n + i + 1) _ V _ _ _).trans ?_
   refine congrArg₂ (fun z z' => z + z') ?_ ?_
   · exact tmulPre_congr (gP M) N.toGradedBimodule (n + i + 1)
       (tensorIndexShiftRight_actIndex_mid p i) V HEq.rfl
-      (gradedCast_heq (fun q => (N.complex.X q).val.obj V) (add_right_comm p.1.2 1 i) _)
+      (gradedCast_heq (fun q => (N.complex.X q).val.obj V) (add_right_comm p.val.2 1 i) _)
   · refine (tmulPre_zsmul_snd M N (n + i + 1) _ V _ _ _).trans ?_
-    exact congrArg (fun z => (Int.negOnePow p.1.2 : ℤ) • z)
+    exact congrArg (fun z => (Int.negOnePow p.val.2 : ℤ) • z)
       (tmulPre_congr (gP M) N.toGradedBimodule (n + i + 1)
         (tensorIndexShiftRight_actIndex_right p i) V HEq.rfl
-        (gradedCast_heq (fun q => (N.complex.X q).val.obj V) (add_assoc p.1.2 i 1).symm _))
+        (gradedCast_heq (fun q => (N.complex.X q).val.obj V) (add_assoc p.val.2 i 1).symm _))
 
 /-- **The action of `b` on the differential of a pure tensor**: it is
 `dx ⊗ (y b) + (-1)^p x ⊗ ((dy) b)`. -/
 theorem actPre_dgTensorDiffPre_tmulPre (n i : ℤ) (p : TensorIndex n) (X : Cᵒᵖ)
-    (x : ((gP M).piece p.1.1).val.obj X)
-    (y : (N.toGradedBimodule.toLeftGradedModule.piece p.1.2).val.obj X) {V : Cᵒᵖ} (f : X ⟶ V)
+    (x : ((gP M).piece p.val.1).val.obj X)
+    (y : (N.toGradedBimodule.toLeftGradedModule.piece p.val.2).val.obj X) {V : Cᵒᵖ} (f : X ⟶ V)
     (b : (B.complex.X i).val.obj V) :
     hApp (PresheafOfModules.Hom.app
         (actPre.{t, v, u, z} (gP M) N.toGradedBimodule (n + 1) i (n + i + 1)
@@ -331,16 +331,16 @@ theorem actPre_dgTensorDiffPre_tmulPre (n i : ℤ) (p : TensorIndex n) (X : Cᵒ
         (PresheafOfModules.Hom.app (dgTensorDiffPre M N.toLeftDifferentialGradedModule n) X
           (tmulPre (gP M) N.toGradedBimodule n p X x y))) f b =
       tmulPre (gP M) N.toGradedBimodule (n + i + 1) (tensorIndexLeibnizLeft p i) V
-          ((M.complex.d p.1.1 (p.1.1 + 1)).val.app V
-            (restr ((gP M).piece p.1.1).val f x))
-          ((N.rightMul p.1.2 i).app V
-            (restr (N.toGradedBimodule.toLeftGradedModule.piece p.1.2).val f y) b) +
-        (Int.negOnePow p.1.1 : ℤ) •
+          ((M.complex.d p.val.1 (p.val.1 + 1)).val.app V
+            (restr ((gP M).piece p.val.1).val f x))
+          ((N.rightMul p.val.2 i).app V
+            (restr (N.toGradedBimodule.toLeftGradedModule.piece p.val.2).val f y) b) +
+        (Int.negOnePow p.val.1 : ℤ) •
           tmulPre (gP M) N.toGradedBimodule (n + i + 1) (tensorIndexLeibnizMid p i) V
-            (restr ((gP M).piece p.1.1).val f x)
-            ((N.rightMul (p.1.2 + 1) i).app V
-              ((N.complex.d p.1.2 (p.1.2 + 1)).val.app V
-                (restr (N.toGradedBimodule.toLeftGradedModule.piece p.1.2).val f y)) b) := by
+            (restr ((gP M).piece p.val.1).val f x)
+            ((N.rightMul (p.val.2 + 1) i).app V
+              ((N.complex.d p.val.2 (p.val.2 + 1)).val.app V
+                (restr (N.toGradedBimodule.toLeftGradedModule.piece p.val.2).val f y)) b) := by
   rw [dgTensorDiffPre_tmulPre, map_add, map_zsmul, hApp_add, hApp_zsmul]
   erw [actPre_tmulPre.{t, v, u, z} (gP M) N.toGradedBimodule (n + 1) i (n + i + 1)
       (add_right_comm n 1 i) (tensorIndexShiftLeft p) X _ y f b,
@@ -371,9 +371,9 @@ theorem actPre_leibniz (n i : ℤ) :
     (Sigma.hom_ext _ _ fun p => ?_)
   refine PresheafOfModules.tensorObj_hom_ext fun X x y => ?_
   refine hApp_ext fun V f b => ?_
-  have hsign : (Int.negOnePow p.1.1 : ℤ) * (Int.negOnePow p.1.2 : ℤ) =
+  have hsign : (Int.negOnePow p.val.1 : ℤ) * (Int.negOnePow p.val.2 : ℤ) =
       (Int.negOnePow n : ℤ) := by
-    rw [← Units.val_mul, ← Int.negOnePow_add, p.2]
+    rw [← Units.val_mul, ← Int.negOnePow_add, p.property]
   refine Eq.trans ((hApp_bilinHomMap (dgTensorDiffPre M N.toLeftDifferentialGradedModule (n + i))
       (PresheafOfModules.Hom.app (actPre.{t, v, u, z} (gP M) N.toGradedBimodule n i (n + i) rfl) X
         (tmulPre (gP M) N.toGradedBimodule n p X x y)) f b).trans
@@ -619,28 +619,28 @@ theorem dgTensorRight_complex :
 /-- **The right action of `B` on a local section `x ⊗ y` of `M ⊗_A N`**: it is `x ⊗ (y b)`. -/
 @[simp]
 theorem dgTensorRight_mul_tmul (n i : ℤ) (p : TensorIndex n) (X : Cᵒᵖ)
-    (x : ((gP M).piece p.1.1).val.obj X)
-    (y : (N.toGradedBimodule.toLeftGradedModule.piece p.1.2).val.obj X)
+    (x : ((gP M).piece p.val.1).val.obj X)
+    (y : (N.toGradedBimodule.toLeftGradedModule.piece p.val.2).val.obj X)
     (b : (B.complex.X i).val.obj X) :
     ((dgTensorRight M N).mul n i).app X
         (tmul (gP M) N.toGradedBimodule.toLeftGradedModule n p X x y) b =
       tmul (gP M) N.toGradedBimodule.toLeftGradedModule (n + i) (actIndex p i (n + i) rfl) X x
-        ((N.rightMul p.1.2 i).app X y b) :=
+        ((N.rightMul p.val.2 i).app X y b) :=
   gradedTensorRight_smul_tmul (gP M) N.toGradedBimodule n i p X x y b
 
 /-- **The differential of `M ⊗_A N` on a local section `x ⊗ y`**: it is
 `dx ⊗ y + (-1)^{deg x} x ⊗ dy`. -/
 @[simp]
 theorem dgTensorRight_d_tmul (n : ℤ) (p : TensorIndex n) (X : Cᵒᵖ)
-    (x : ((gP M).piece p.1.1).val.obj X)
-    (y : (N.toGradedBimodule.toLeftGradedModule.piece p.1.2).val.obj X) :
+    (x : ((gP M).piece p.val.1).val.obj X)
+    (y : (N.toGradedBimodule.toLeftGradedModule.piece p.val.2).val.obj X) :
     PresheafOfModules.Hom.app ((dgTensorRight M N).complex.d n (n + 1)).val X
         (tmul (gP M) N.toGradedBimodule.toLeftGradedModule n p X x y) =
       tmul (gP M) N.toGradedBimodule.toLeftGradedModule (n + 1) (tensorIndexShiftLeft p) X
-          ((M.complex.d p.1.1 (p.1.1 + 1)).val.app X x) y +
-        (Int.negOnePow p.1.1 : ℤ) •
+          ((M.complex.d p.val.1 (p.val.1 + 1)).val.app X x) y +
+        (Int.negOnePow p.val.1 : ℤ) •
           tmul (gP M) N.toGradedBimodule.toLeftGradedModule (n + 1) (tensorIndexShiftRight p) X x
-            ((N.complex.d p.1.2 (p.1.2 + 1)).val.app X y) := by
+            ((N.complex.d p.val.2 (p.val.2 + 1)).val.app X y) := by
   refine (dgTensor_d_unit M N n X (tmulPre (gP M) N.toGradedBimodule n p X x y)).trans ?_
   refine Eq.trans (congrArg (PresheafOfModules.Hom.app
       (gradedTensorUnit (gP M) N.toGradedBimodule.toLeftGradedModule (n + 1)) X)

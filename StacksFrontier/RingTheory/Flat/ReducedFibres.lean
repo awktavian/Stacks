@@ -120,9 +120,9 @@ public theorem solution {R : Type u} {S : Type v} [CommRing R]
     (minimalPrimes.finite_of_isNoetherianRing R).to_subtype
   exact isReduced_of_flat_of_forall_isReduced_fiber (S := S)
     (ι := {q : Ideal R // q ∈ minimalPrimes R}) Subtype.val
-    (hp := fun i => Ideal.IsMinimalPrime.isPrime i.2)
+    (hp := fun i => Ideal.IsMinimalPrime.isPrime i.property)
     (fun r hr => eq_zero_of_forall_mem_minimalPrimes fun q hq => hr ⟨q, hq⟩)
-    (fun i => @hfibre i.1 (Ideal.IsMinimalPrime.isPrime i.2))
+    (fun i => @hfibre i.val (Ideal.IsMinimalPrime.isPrime i.property))
 
 end Stacks.Flatness.ReducedFibreAscent
 

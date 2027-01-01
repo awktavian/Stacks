@@ -270,7 +270,7 @@ theorem exists_principalCut_map_eq_zero (A : Type u) [CommRing A] [IsNoetherianR
       (hCD : PrimeSpectrum.zeroLocus ((j.I ⊔ Ideal.span ({j.f} : Set A) : Ideal A) : Set A) ⊆
         PrimeSpectrum.zeroLocus (D : Set A)),
       (changeOfSupport A hCD K i).hom ((changeOfSupport A hC.ge K i).hom y) = 0 :=
-    ⟨(OrderDual.ofDual L).1, (OrderDual.ofDual L).2,
+    ⟨(OrderDual.ofDual L).val, (OrderDual.ofDual L).property,
       PrimeSpectrum.zeroLocus_anti_mono_ideal hJL, hzL⟩
   have hI : PrimeSpectrum.zeroLocus ((j.I ⊓ D : Ideal A) : Set A) ⊆ T := by
     rw [PrimeSpectrum.zeroLocus_inf]

@@ -301,7 +301,7 @@ regular sequence in `I` of positive length. -/
 public theorem exists_mem_isSMulRegular_of_depth_ne_zero (h : depth R I M ≠ 0) :
     ∃ x ∈ I, IsSMulRegular M x := by
   by_contra hc
-  refine h (le_zero_iff.mp (depth_le_of_forall_isWeaklyRegular_length_le I ?_))
+  refine h (nonpos_iff_eq_zero.mp (depth_le_of_forall_isWeaklyRegular_length_le I ?_))
   rintro (_ | ⟨a, t⟩) hmem hreg
   · simp
   · exact absurd ((isWeaklyRegular_cons_iff M a t).mp hreg).1 fun hx =>

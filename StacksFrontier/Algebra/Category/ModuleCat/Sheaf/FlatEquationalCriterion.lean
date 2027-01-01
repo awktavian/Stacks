@@ -6,8 +6,6 @@ public import Mathlib.RingTheory.Flat.EquationalCriterion
 
 @[expose] public section
 
-set_option backward.isDefEq.respectTransparency false
-
 /-
 # Problem Description
 

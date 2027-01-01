@@ -103,7 +103,7 @@ theorem coeffs_subset_fixedPoints {R : Type*} [CommRing R] {G : Type*} [Group G]
   obtain ⟨n, -, rfl⟩ := hx
   change p.coeff n ∈ FixedPoints.subring R G
   intro g
-  rw [← Polynomial.coeff_smul, hp g]
+  rw [← AddMonoidAlgebra.coeff_smul_apply, hp g]
 
 /-- Every coefficient of the characteristic polynomial
 `MulSemiringAction.charpoly G y = ∏_{σ ∈ G} (X - C (σ • y))` of `y : R` lies in the
@@ -302,9 +302,8 @@ the commutative ring `R`, `I` is an ideal of `R`, and `R ⧸ I` is equipped with
 ideal `I`, such an action exists by `quotAction` and is unique (`quotAction_smul_mk`),
 so this abstractly-specified action is exactly the induced action on the quotient.
 
-Several results below carry `set_option linter.unusedFintypeInType false in`: `[Fintype G]`
-is used in their proofs, not in their statements, and weakening it to `Finite` would break
-sibling results whose types mention `Fintype.card G`. -/
+Results that use `[Fintype G]` only in their proofs omit it and assume `[Finite G]`,
+choosing a `Fintype` structure in the proof. -/
 variable (R : Type*) [CommRing R] (G : Type*) [Group G] [Fintype G]
   [MulSemiringAction G R] (I : Ideal R)
   [MulSemiringAction G (R ⧸ I)]
@@ -433,7 +432,7 @@ theorem quotientComparison_polyWitness (b : FixedPoints.subring (R ⧸ I) G) :
   rw [Polynomial.map_pow, Polynomial.map_sub, Polynomial.map_X, Polynomial.map_C]
   exact map_mk_charpoly_eq_pow_card hcompat b hy
 
-set_option linter.unusedFintypeInType false in
+omit [Fintype G] in
 /-- **(Integrality.)** Via the comparison map `φ`, the ring `(R/I)^G` is an integral
 extension of `R^G / I^G`: every element of `(R/I)^G` is a root of a monic polynomial with
 coefficients in the image of `R^G / I^G`.
@@ -441,11 +440,13 @@ coefficients in the image of `R^G / I^G`.
 Proof: fix `b ∈ (R/I)^G` and take the monic witness `P` over `R^G/I^G` from
 `quotientComparison_polyWitness b`, with `map φ P = (X - C b)^{|G|}`. Then
 `eval₂ φ b P = ((X - C b)^{|G|}).eval b = (b - b)^{|G|} = 0`. -/
-theorem quotientComparison_isIntegral : (quotientComparison R G I hcompat).IsIntegral := by
+theorem quotientComparison_isIntegral [Finite G] :
+    (quotientComparison R G I hcompat).IsIntegral := by
+  have := Fintype.ofFinite G
   exact isIntegral_of_sub_C_pow_witness _ _ Fintype.card_pos.ne'
     (quotientComparison_polyWitness R G I hcompat)
 
-set_option linter.unusedFintypeInType false in
+omit [Fintype G] in
 /-- **(Integrality.)** Via the comparison map `φ`, the ring `(R/I)^G` is an
 integral extension of `R^G / I^G`: every element of `(R/I)^G` is a root of a monic
 polynomial with coefficients in the image of `R^G / I^G`.
@@ -458,23 +459,24 @@ Then under the algebra structure `φ.toAlgebra`, `aeval b P = (map φ P).eval b
 `Polynomial.eval_sub`, `Polynomial.eval_X`, `Polynomial.eval_C`), and `P` is
 monic, so `b` is integral. -/
 @[stacks 09EG]
-theorem compMap_isIntegral :
+theorem compMap_isIntegral [Finite G] :
     letI := (compMap R G I hcompat).toAlgebra
     Algebra.IsIntegral (FixedPoints.subring R G ⧸ invIdeal R G I)
       (FixedPoints.subring (R ⧸ I) G) := by
   let := (compMap R G I hcompat).toAlgebra
   exact Algebra.IsIntegral.mk (quotientComparison_isIntegral R G I hcompat)
 
-set_option linter.unusedFintypeInType false in
+omit [Fintype G] in
 /-- **(Homeomorphism on spectra.)** The induced map on prime spectra
 `Spec(φ) : Spec((R/I)^G) → Spec(R^G/I^G)` is a homeomorphism for the Zariski topologies.
 This is `PrimeSpectrum.isHomeomorph_comap` (the abstract form of Stacks 09EF) applied to the
 two facts read off from `quotientComparison_polyWitness` and `quotientComparison_injective`: every
 `b ∈ (R/I)^G` has `b ^ |G|` in the range of `φ`, and `ker φ = 0` is nil. -/
 @[stacks 09EG]
-theorem quotientComparison_comap_isHomeomorph :
-    IsHomeomorph (PrimeSpectrum.comap (compMap R G I hcompat)) :=
-  PrimeSpectrum.isHomeomorph_comap (quotientComparison R G I hcompat)
+theorem quotientComparison_comap_isHomeomorph [Finite G] :
+    IsHomeomorph (PrimeSpectrum.comap (compMap R G I hcompat)) := by
+  have := Fintype.ofFinite G
+  exact PrimeSpectrum.isHomeomorph_comap (quotientComparison R G I hcompat)
     (fun b => ⟨Fintype.card G, Fintype.card_pos, RingHom.mem_range.mpr
       (exists_apply_eq_pow_of_sub_C_pow_witness _ _
         (quotientComparison_polyWitness R G I hcompat) b)⟩)
@@ -494,20 +496,21 @@ fibre `κ(𝔭) ⊗ (R/I)^G`. By the polynomial witness, every `b ∈ (R/I)^G` s
 (`p = char κ(𝔭)`, `p ∤ m`; the case `char = 0` is `k = 0`), the element `b^{p^k}`
 lies in the image of `κ(𝔭)`. Therefore every element of `κ(𝔮)` has a `p^k`-th
 power in (the image of) `κ(𝔭)`, which is precisely purely inseparable. -/
-set_option linter.unusedFintypeInType false in
+omit [Fintype G] in
 /-- **(Purely inseparable residue extensions.)** For every prime `𝔮 ⊆ (R/I)^G` with
 contraction `𝔭 = φ⁻¹(𝔮) ⊆ R^G/I^G`, the induced extension of residue fields
 `κ(𝔭) → κ(𝔮)` is purely inseparable. This is the abstract form of Stacks 09EF,
 `isPurelyInseparable_residueField_of_sub_C_pow_witness`, applied to the monic witness
 `quotientComparison_polyWitness`. -/
 @[stacks 09EG]
-theorem quotientComparison_residueField_isPurelyInseparable
+theorem quotientComparison_residueField_isPurelyInseparable [Finite G]
     (q : Ideal (FixedPoints.subring (R ⧸ I) G)) [q.IsPrime] :
     letI := (Ideal.ResidueField.map (q.comap (compMap R G I hcompat)) q
       (compMap R G I hcompat) rfl).toAlgebra
     IsPurelyInseparable (Ideal.ResidueField (q.comap (compMap R G I hcompat)))
-      (Ideal.ResidueField q) :=
-  isPurelyInseparable_residueField_of_sub_C_pow_witness (quotientComparison R G I hcompat)
+      (Ideal.ResidueField q) := by
+  have := Fintype.ofFinite G
+  exact isPurelyInseparable_residueField_of_sub_C_pow_witness (quotientComparison R G I hcompat)
     (Fintype.card G) Fintype.card_pos.ne' (quotientComparison_polyWitness R G I hcompat) q
 
 end FixedPoints
@@ -797,7 +800,7 @@ theorem charpolyCofactor_coeff_fixed [Fintype G] [DecidableEq G] (af b y : R)
     (haf : ∀ g : G, g • af = af) (k : ℕ) :
     (charpolyCofactor G af b y).coeff k ∈ FixedPoints.subring R G := by
   intro h
-  have hc := congrArg (fun p => Polynomial.coeff p k) (charpolyCofactor_map_fixed af b y h haf)
+  have hc := congrArg (fun p : R[X] => p.coeff k) (charpolyCofactor_map_fixed af b y h haf)
   simp only [Polynomial.coeff_map] at hc
   exact hc
 
@@ -965,46 +968,46 @@ theorem ker_invariantComparison_le_nilradical [Finite G]
   have hnil : IsNilpotent (-a) := ⟨Fintype.card G, h⟩
   simpa using hnil.neg
 
-set_option linter.unusedFintypeInType false in
 /-- **(In particular: integrality.)** The comparison map
 `Φ : R^G / J → (R / JR)^G` is an integral ring map: every `b ∈ (R / JR)^G` is a root
 of the monic polynomial over `R^G / J` supplied by `exists_monic_map_eq_X_sub_C_pow`, because
 that polynomial maps to `(X - C b) ^ n`, which vanishes at `b`. -/
 @[stacks 0H35 "final statement, integrality"]
-theorem invariantComparison_isIntegral [Fintype G] (J : Ideal (FixedPoints.subring R G)) :
+theorem invariantComparison_isIntegral [Finite G] (J : Ideal (FixedPoints.subring R G)) :
     (invariantComparison J).IsIntegral := by
+  have := Fintype.ofFinite G
   exact isIntegral_of_sub_C_pow_witness _ _ Fintype.card_pos.ne'
     (exists_monic_map_eq_X_sub_C_pow J)
 
-set_option linter.unusedFintypeInType false in
 /-- **(In particular: homeomorphism on spectra.)** `Spec(Φ) : Spec((R / JR)^G) →
 Spec(R^G / J)` is a homeomorphism.  This is `PrimeSpectrum.isHomeomorph_comap`
 (Stacks 0BR8) applied to the two facts extracted from parts (1) and (2): every
 `b ∈ (R / JR)^G` has `b ^ n` in the range of `Φ` (`exists_apply_eq_pow`), and
 `ker Φ` is nil (`ker_invariantComparison_le_nilradical`). -/
 @[stacks 0H35 "final statement, homeomorphism on spectra"]
-theorem invariantComparison_comap_isHomeomorph [Fintype G] (J : Ideal (FixedPoints.subring R G)) :
-    IsHomeomorph (PrimeSpectrum.comap (invariantComparison J)) :=
-  PrimeSpectrum.isHomeomorph_comap (invariantComparison J)
+theorem invariantComparison_comap_isHomeomorph [Finite G] (J : Ideal (FixedPoints.subring R G)) :
+    IsHomeomorph (PrimeSpectrum.comap (invariantComparison J)) := by
+  have := Fintype.ofFinite G
+  exact PrimeSpectrum.isHomeomorph_comap (invariantComparison J)
     (fun b => ⟨Fintype.card G, Fintype.card_pos,
       RingHom.mem_range.mpr (exists_invariantComparison_eq_pow_card J b)⟩)
     (ker_invariantComparison_le_nilradical J)
 
-set_option linter.unusedFintypeInType false in
 /-- **(In particular: purely inseparable residue extensions.)** For every prime
 `𝔮 ⊆ (R / JR)^G` with contraction `𝔭 = Φ⁻¹(𝔮) ⊆ R^G / J`, the induced extension of
 residue fields `κ(𝔭) → κ(𝔮)` is purely inseparable.  This is the abstract form of
 Stacks 09EF (`isPurelyInseparable_residueField_of_sub_C_pow_witness`, proved with
 Stacks 09EG) applied to the monic witness of part (1). -/
 @[stacks 0H35 "final statement, purely inseparable residue fields"]
-theorem invariantComparison_residueField_isPurelyInseparable [Fintype G]
+theorem invariantComparison_residueField_isPurelyInseparable [Finite G]
     (J : Ideal (FixedPoints.subring R G))
     (q : Ideal (FixedPoints.subring (R ⧸ JRideal J) G)) [q.IsPrime] :
     letI := (Ideal.ResidueField.map (q.comap (invariantComparison J)) q
       (invariantComparison J) rfl).toAlgebra
     IsPurelyInseparable (Ideal.ResidueField (q.comap (invariantComparison J)))
-      (Ideal.ResidueField q) :=
-  isPurelyInseparable_residueField_of_sub_C_pow_witness (invariantComparison J)
+      (Ideal.ResidueField q) := by
+  have := Fintype.ofFinite G
+  exact isPurelyInseparable_residueField_of_sub_C_pow_witness (invariantComparison J)
     (Fintype.card G) Fintype.card_pos.ne' (exists_monic_map_eq_X_sub_C_pow J) q
 
 end Stacks.Invariant.QuotientComparison
@@ -1069,7 +1072,7 @@ theorem exists_monic_map_eq_X_sub_C_pow_card
   have hcoeff : (↑Q.coeffs : Set A) ⊆ FixedPoints.subring A G := by
     intro c hc g
     obtain ⟨n, -, rfl⟩ := Polynomial.mem_coeffs_iff.mp hc
-    rw [← Polynomial.coeff_smul, hQ]
+    rw [← AddMonoidAlgebra.coeff_smul_apply, hQ]
   refine ⟨Q.toSubring (FixedPoints.subring A G) hcoeff, ?_, ?_⟩
   · rw [Polynomial.monic_toSubring]
     dsimp only [Q]
@@ -1165,7 +1168,7 @@ theorem invariantComparison_bijective_of_isUnit_card
     rw [invariantComparison, Ideal.Quotient.lift_mk, toFixedQuotJR_apply]
     change Ideal.Quotient.mk (JRideal J) (c * ∑ g : G, g • r) = b
     rw [map_mul, map_sum]
-    have hfix (g : G) : g • (b : R ⧸ JRideal J) = b := b.2 g
+    have hfix (g : G) : g • (b : R ⧸ JRideal J) = b := b.property g
     simp_rw [← quotSmul_mk, hr, hfix]
     rw [Finset.sum_const, Finset.card_univ, ← Nat.cast_smul_eq_nsmul (R := R ⧸ JRideal J),
       smul_eq_mul, ← map_natCast (Ideal.Quotient.mk (JRideal J)),

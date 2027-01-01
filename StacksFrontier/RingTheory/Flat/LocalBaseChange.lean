@@ -167,7 +167,7 @@ consumes, and that `R` is local, which is what makes `𝔪_R` and hypothesis (3)
 only through the finiteness of `M` over it, the flatness of `S → S'`, and the tower. The three
 `S`-side hypotheses are spent nowhere: Lemma 0584 is locality-free, and so is the ideal criterion
 00HD/00HG. Locality of `R → R'` is dropped for a stronger reason — it is a *consequence* of
-hypothesis (3), being item 3 of `IsLocalRing.local_hom_TFAE` applied to `le_of_eq hm`, so keeping
+hypothesis (3), being item 3 of `IsLocalRing.local_hom_tfae` applied to `le_of_eq hm`, so keeping
 it would state a hypothesis the equality already carries. In particular the lemma applies to a
 square whose upper row is a map of algebras of finite type, with `S'` a localization or completion
 at a point; this follows the sibling 00MO, which drops the same `S`-side locality.

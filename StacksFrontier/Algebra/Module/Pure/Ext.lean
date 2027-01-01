@@ -157,12 +157,12 @@ private noncomputable def kerRet_linearEquiv_range
   have hinj : Function.Injective e0 := by
     intro x y hxy
     apply Subtype.ext
-    obtain ⟨z, hz⟩ : x.1 - y.1 ∈ LinearMap.range f := by
+    obtain ⟨z, hz⟩ : x.val - y.val ∈ LinearMap.range f := by
       rw [hfg, LinearMap.mem_ker, map_sub, sub_eq_zero]
       exact congrArg Subtype.val hxy
     have hz' := congrArg r hz
     have hrf : r (f z) = z := by simpa using LinearMap.congr_fun hr z
-    have hrxy : r (x.1 - y.1) = 0 := by
+    have hrxy : r (x.val - y.val) = 0 := by
       simp [map_sub, LinearMap.mem_ker.mp x.property, LinearMap.mem_ker.mp y.property]
     obtain rfl : z = 0 := by rwa [hrf, hrxy] at hz'
     exact sub_eq_zero.mp (by simpa using hz.symm)

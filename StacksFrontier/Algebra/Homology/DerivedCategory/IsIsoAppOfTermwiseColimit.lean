@@ -64,10 +64,7 @@ omit [HasDerivedCategory A] in
 /-- In a Grothendieck abelian category countable direct sums exist and are exact. -/
 theorem hasExactCountableDirectSums : HasExactCountableDirectSums A where
   hasCoproducts := inferInstance
-  exact_colim := fun J _ => by
-    have : HasExactColimitsOfShape (Discrete J) A :=
-      HasExactColimitsOfShape.of_domain_equivalence A (Discrete.equivalence Equiv.ulift.{w₁})
-    exact ⟨inferInstance, inferInstance⟩
+  exact_colim := fun _ _ => ⟨inferInstance, inferInstance⟩
 
 /-- The localization functor of a Grothendieck abelian category, at any model of its derived
 category, preserves countable direct sums (Stacks 0A5L). -/
@@ -81,8 +78,6 @@ complexes, countable direct sums being exact. -/
 theorem preservesColimitsOfShape_discrete_nat_homologyFunctor (i : ℤ) :
     PreservesColimitsOfShape (Discrete ℕ) (DerivedCategory.homologyFunctor B i) := by
   have := preservesColimitsOfShape_discrete_nat_Q (A := B)
-  have : HasExactColimitsOfShape (Discrete ℕ) B :=
-    HasExactColimitsOfShape.of_domain_equivalence B (Discrete.equivalence Equiv.ulift.{w₂})
   have := Stacks.HomologyColimit.preservesColimitsOfShape_homologyFunctor (A := B)
     (J := Discrete ℕ) (ComplexShape.up ℤ) i
   have : PreservesColimitsOfShape (Discrete ℕ)

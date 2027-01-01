@@ -399,7 +399,9 @@ The defining notion of the section, Stacks `00N3` (`M` is Cohen-Macaulay if
 `StacksFrontier.RingTheory.CohenMacaulay.Defs` (with `Module.depthSup` from
 `StacksFrontier.RingTheory.Depth.Defs.Defs`).
 
-* `IsMaximalCohenMacaulayModule` : Stacks `00NF`, `depth M = dim R`.
+* `IsMaximalCohenMacaulayModule` : the equation `depthSup M = dim R`, which is Stacks `00NF`
+  (`Module.IsMaximalCohenMacaulay`) for `M ≠ 0`
+  (`isMaximalCohenMacaulayModule_iff_isMaximalCohenMacaulay`) but differs from it at `M = 0`.
 * `IsLocallyCohenMacaulayModule` : Stacks `0AAH`, the notion for a Noetherian ring that need not
   be local: `M_p` is a Cohen-Macaulay `R_p`-module for every prime `p` in `Supp M`. The source
   says "for all primes"; see the declaration's docstring for why that wording is an erratum.
@@ -613,10 +615,10 @@ since `Supp M` is closed under specialization and contains `p`. Minimality then 
 @[stacks 0BUS, ega "0 16.5.4", ega "IV 7.2.1.1" "more general"]
 theorem coheight_eq_supportDim_of_mem_associatedPrimes_of_isCohenMacaulayModule
     (hCM : IsCohenMacaulayModule R M) {p : Ideal R} (hp : p ∈ associatedPrimes R M) :
-    (Order.coheight (⟨p, hp.1⟩ : PrimeSpectrum R) : WithBot ℕ∞) = Module.supportDim R M ∧
-      ∀ q ∈ Module.support R M, q ≤ (⟨p, hp.1⟩ : PrimeSpectrum R) →
-        q = (⟨p, hp.1⟩ : PrimeSpectrum R) := by
-  set P : PrimeSpectrum R := ⟨p, hp.1⟩ with hP
+    (Order.coheight (⟨p, hp.toIsPrime⟩ : PrimeSpectrum R) : WithBot ℕ∞) = Module.supportDim R M ∧
+      ∀ q ∈ Module.support R M, q ≤ (⟨p, hp.toIsPrime⟩ : PrimeSpectrum R) →
+        q = (⟨p, hp.toIsPrime⟩ : PrimeSpectrum R) := by
+  set P : PrimeSpectrum R := ⟨p, hp.toIsPrime⟩ with hP
   -- `Supp M` is closed under specialization, being the zero locus of the annihilator.
   have hspec : ∀ x ∈ Module.support R M, ∀ y, x ≤ y → y ∈ Module.support R M := by
     intro x hx y hxy
@@ -649,12 +651,30 @@ theorem coheight_eq_supportDim_of_mem_associatedPrimes_of_isCohenMacaulayModule
   have : (n : ℕ∞) + 1 ≤ (n : ℕ∞) := hstep.trans hback
   exact absurd this (by exact_mod_cast Nat.not_succ_le_self n)
 
-/-- **Stacks 00NF.** A finite module `M` over a Noetherian local ring `R` is *maximal
-Cohen-Macaulay* if `depth M = dim R`, i.e. if its depth is as large as it can possibly be. -/
-@[stacks 00NF]
+/-- The equation `depthSup M = dim R` for a finite module `M` over a Noetherian local ring `R`,
+written with `Module.depthSup` rather than with the depth `Module.depth` of Stacks `00LI`.
+
+This is not Stacks Definition `00NF`, which is `Module.IsMaximalCohenMacaulay`
+(`StacksFrontier.RingTheory.CohenMacaulay.Defs`). The two agree for `M ≠ 0`
+(`isMaximalCohenMacaulayModule_iff_isMaximalCohenMacaulay`), but they differ at `M = 0` when
+`dim R = 0`: `Module.depthSup` of the zero module is `0`, while its depth is `∞`. So over an
+Artinian local ring, for instance a field, the zero module satisfies this predicate, although it
+is not maximal Cohen-Macaulay in the sense of Stacks `00NF`. -/
 def IsMaximalCohenMacaulayModule (R : Type*) [CommRing R] [IsNoetherianRing R] [IsLocalRing R]
     (M : Type*) [AddCommGroup M] [Module R M] [Module.Finite R M] : Prop :=
   (Module.depthSup R (maximalIdeal R) M : WithBot ℕ∞) = ringKrullDim R
+
+/-- For a nonzero finite module `M` over a Noetherian local ring `R`, the predicate
+`IsMaximalCohenMacaulayModule R M` is Stacks Definition `00NF`, `Module.IsMaximalCohenMacaulay R M`:
+since `𝔪 M ≠ M` by Nakayama's lemma, `Module.depthSup` and the depth `Module.depth` of `M` agree. -/
+theorem isMaximalCohenMacaulayModule_iff_isMaximalCohenMacaulay [Nontrivial M] :
+    IsMaximalCohenMacaulayModule R M ↔ Module.IsMaximalCohenMacaulay R M := by
+  have hne : maximalIdeal R • (⊤ : Submodule R M) ≠ ⊤ :=
+    .symm <| Submodule.top_ne_ideal_smul_of_le_jacobson_annihilator <| by
+      rw [IsLocalRing.jacobson_eq_maximalIdeal _
+        (mt Module.annihilator_eq_top_iff.mp (not_subsingleton M))]
+  rw [IsMaximalCohenMacaulayModule, Module.IsMaximalCohenMacaulay, Module.depth,
+    ite_eq_right hne, ← Module.depthSup_eq_iSup]
 
 /-- A Cohen-Macaulay module whose support is all of `Spec R` is maximal Cohen-Macaulay, since
 then `dim (Supp M) = dim R`. This is the remark following Stacks `00NF`. -/
@@ -765,14 +785,15 @@ theorem krullDim_support_eq_of_surjective_algebraMap
     rw [← Set.mem_range, range_comap_of_surjective S _ hφ, PrimeSpectrum.mem_zeroLocus]
     exact (Ideal.comap_mono bot_le).trans hq
   let e : Module.support S N ≃o Module.support R N :=
-    { toFun p := ⟨PrimeSpectrum.comap (algebraMap R S) p, (hmem p).2 p.2⟩
-      invFun q := ⟨(hsurj q q.2).choose, (hmem _).1 <| by
-        rw [(hsurj q q.2).choose_spec]
-        exact q.2⟩
+    { toFun p := ⟨PrimeSpectrum.comap (algebraMap R S) p, (hmem p).2 p.property⟩
+      invFun q := ⟨(hsurj q q.property).choose, (hmem _).1 <| by
+        rw [(hsurj q q.property).choose_spec]
+        exact q.property⟩
       left_inv p := Subtype.ext (PrimeSpectrum.comap_injective_of_surjective _ hφ
-        (hsurj _ ((hmem p).2 p.2)).choose_spec)
-      right_inv q := Subtype.ext (hsurj q q.2).choose_spec
-      map_rel_iff' {a b} := Ideal.comap_le_comap_iff_of_surjective _ hφ a.1.asIdeal b.1.asIdeal }
+        (hsurj _ ((hmem p).2 p.property)).choose_spec)
+      right_inv q := Subtype.ext (hsurj q q.property).choose_spec
+      map_rel_iff' {a b} :=
+        Ideal.comap_le_comap_iff_of_surjective _ hφ a.val.asIdeal b.val.asIdeal }
   exact (Order.krullDim_eq_of_orderIso e).symm
 
 /-- Along a surjection `R → S`, the submodule `(l) N` agrees with `(φ l) N`. -/

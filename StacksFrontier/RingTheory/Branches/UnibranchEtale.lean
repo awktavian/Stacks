@@ -245,7 +245,7 @@ private theorem isDomain_of_isGeometricallyUnibranch_of_normal_tensorProduct
       isIntegrallyClosed_of_isLocalization (S := Localization.AtPrime p)
         p.primeCompl p.primeCompl_le_nonZeroDivisors⟩
   have hRredC : IsLocalHom (algebraMap Rred C) :=
-    ((local_hom_TFAE (algebraMap Rred C)).out 5 1).mp <| (maximal_ideal_unique Rred).unique
+    ((local_hom_tfae (algebraMap Rred C)).out 5 1).mp <| (maximal_ideal_unique Rred).unique
       (Ideal.isMaximal_under_of_isIntegral_of_isMaximal (R := Rred) (maximalIdeal C)) inferInstance
   have hRC : IsLocalHom (algebraMap R C) := by
     rw [IsScalarTower.algebraMap_eq R Rred C]
@@ -285,7 +285,7 @@ private lemma isLocalization_of_etale_of_exists_fraction
   let p := (maximalIdeal B).comap (algebraMap C B)
   have : p.IsPrime := Ideal.IsPrime.comap _
   let S := Localization.AtPrime p
-  have hu (s : p.primeCompl) : IsUnit (algebraMap C B s) := notMem_maximalIdeal.mp s.2
+  have hu (s : p.primeCompl) : IsUnit (algebraMap C B s) := notMem_maximalIdeal.mp s.property
   let F : S →ₐ[A] B := IsLocalization.liftAlgHom (S := S)
     (f := IsScalarTower.toAlgHom A C B) hu
   have hF (c : C) : F (algebraMap C S c) = algebraMap C B c :=
@@ -388,6 +388,6 @@ theorem exists_etale_isLocalization_of_isGeometricallyUnibranch
     rw [e.apply_symm_apply, hc, hj]
   obtain ⟨x', hfx⟩ := hlift x
   obtain ⟨s', hfs⟩ := hlift s
-  exact ⟨x', s', hfs ▸ s.2, by rwa [hfx, hfs]⟩
+  exact ⟨x', s', hfs ▸ s.property, by rwa [hfx, hfs]⟩
 
 end UnibranchEtale

@@ -10,6 +10,8 @@ public import StacksFrontier.RingTheory.LocalCohomology.ModulesSupportedIn
 public import StacksFrontier.RingTheory.LocalCohomology.TorsionColimit
 public import StacksCore.Tactic.StacksAttribute
 
+import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.HomologyFunctorAccessible
+
 /-!
 # Local cohomology with arbitrary support as a colimit over closed supports
 
@@ -53,10 +55,6 @@ canonical derived units is what fixes the normalization.
 * `Stacks.LocalCohomology.localCohomologyWithSupportInIsoOfKInjective` — for a K-injective
   complex, local cohomology with support in `S` is the cohomology of the complex of
   `S`-supported sections.
-* `Stacks.LocalCohomology.preservesColimitsOfShape_homologyFunctor_of_exact` — cohomology of
-  cochain complexes commutes with colimits of a shape whose colimits are exact (the
-  general-shape form of the `ℕ`-indexed
-  `Stacks.LocalCohomology.preservesColimitsOfShape_homologyFunctor`).
 
 ## Implementation notes
 
@@ -108,17 +106,17 @@ instance closedSupportIdeal_isFiltered (T : Set (PrimeSpectrum A)) :
   nonempty := ⟨OrderDual.toDual ⟨⊤, by simp⟩⟩
   cocone_objs J J' := by
     let L : ClosedSupportIdeal A T := OrderDual.toDual
-      ⟨(OrderDual.ofDual J).1 ⊓ (OrderDual.ofDual J').1, by
+      ⟨(OrderDual.ofDual J).val ⊓ (OrderDual.ofDual J').val, by
         rw [PrimeSpectrum.zeroLocus_inf]
-        exact Set.union_subset (OrderDual.ofDual J).2 (OrderDual.ofDual J').2⟩
-    exact ⟨L, homOfLE (inf_le_left : (OrderDual.ofDual L).1 ≤ (OrderDual.ofDual J).1),
-      homOfLE (inf_le_right : (OrderDual.ofDual L).1 ≤ (OrderDual.ofDual J').1), trivial⟩
+        exact Set.union_subset (OrderDual.ofDual J).property (OrderDual.ofDual J').property⟩
+    exact ⟨L, homOfLE (inf_le_left : (OrderDual.ofDual L).val ≤ (OrderDual.ofDual J).val),
+      homOfLE (inf_le_right : (OrderDual.ofDual L).val ≤ (OrderDual.ofDual J').val), trivial⟩
   cocone_maps _ _ _ _ := ⟨_, 𝟙 _, Subsingleton.elim _ _⟩
 
 /-- The closed support attached to an index. -/
 abbrev ClosedSupportIdeal.support {T : Set (PrimeSpectrum A)} (J : ClosedSupportIdeal A T) :
     Set (PrimeSpectrum A) :=
-  PrimeSpectrum.zeroLocus ((OrderDual.ofDual J).1 : Set A)
+  PrimeSpectrum.zeroLocus ((OrderDual.ofDual J).val : Set A)
 
 /-- Enlarging the support enlarges the submodule of supported sections. -/
 theorem sectionsWithSupportIn_mono {S T : Set (PrimeSpectrum A)} (h : S ⊆ T)
@@ -222,7 +220,7 @@ def closedSupportCohomologyDiagram (T : Set (PrimeSpectrum A)) (i : ℤ) :
     DerivedCategory.homologyFunctor (ModuleCat.{max u v} A) i
   map {J J'} f := whiskerRight
     (derivedSectionsWithSupportInInclusion A (PrimeSpectrum.zeroLocus_anti_mono_ideal
-      (show (OrderDual.ofDual J').1 ≤ (OrderDual.ofDual J).1 from leOfHom f)))
+      (show (OrderDual.ofDual J').val ≤ (OrderDual.ofDual J).val from leOfHom f)))
     (DerivedCategory.homologyFunctor (ModuleCat.{max u v} A) i)
   map_id J := by
     simp only [derivedSectionsWithSupportInInclusion_refl]
@@ -268,7 +266,7 @@ def closedSupportStageComparison (T : Set (PrimeSpectrum A)) (i : ℤ)
     (closedSupportCohomologyDiagram.{u, v} A T i).obj J ⟶
       derivedSectionsWithSupportIn.{u, v} A T ⋙
         DerivedCategory.homologyFunctor (ModuleCat.{max u v} A) i :=
-  whiskerRight (derivedSectionsWithSupportInInclusion A (OrderDual.ofDual J).2)
+  whiskerRight (derivedSectionsWithSupportInInclusion A (OrderDual.ofDual J).property)
     (DerivedCategory.homologyFunctor (ModuleCat.{max u v} A) i)
 
 /-- The stage comparisons respect inclusions of closed supports. -/
@@ -336,25 +334,6 @@ lemma comp_inv_comp_eq_of_square {P Q P' Q' R R' : C} (a : P ≅ Q) (a' : P' ≅
 
 end Square
 
-section Generic
-
-variable {C : Type*} [Category* C] [Abelian C]
-
-/-- Cohomology of cochain complexes commutes with colimits of shape `J` when colimits of shape
-`J` are exact. This is the general-shape form of
-`Stacks.LocalCohomology.preservesColimitsOfShape_homologyFunctor`, which is stated for `ℕ`. -/
-lemma preservesColimitsOfShape_homologyFunctor_of_exact {J : Type*} [Category* J]
-    [HasColimitsOfShape J C] [HasExactColimitsOfShape J C] (i : ℤ) :
-    PreservesColimitsOfShape J
-      (HomologicalComplex.homologyFunctor C (ComplexShape.up ℤ) i) :=
-  have := CochainComplex.Kunneth.preservesColimitsOfShape_shortComplexFunctor (A := C) (J := J) i
-  have := Stacks.HomologyColimit.preservesColimitsOfShape_shortComplex_homologyFunctor
-    (A := C) (J := J)
-  preservesColimitsOfShape_of_natIso
-    (HomologicalComplex.homologyFunctorIso C (ComplexShape.up ℤ) i).symm
-
-end Generic
-
 /-- Filtered colimits of modules are exact, at any index universe below the module universe. -/
 theorem hasExactColimitsOfShape_moduleCat (J : Type u) [SmallCategory J] [IsFiltered J] :
     HasExactColimitsOfShape J (ModuleCat.{max u v} A) :=
@@ -418,14 +397,14 @@ def closedSupportSectionsFunctorCocone (T : Set (PrimeSpectrum A)) :
     (ComplexShape.up ℤ)
   ι :=
     { app := fun J ↦ NatTrans.mapHomologicalComplex
-        (sectionsWithSupportInInclusion.{u, v} A (OrderDual.ofDual J).2) (ComplexShape.up ℤ)
+        (sectionsWithSupportInInclusion.{u, v} A (OrderDual.ofDual J).property) (ComplexShape.up ℤ)
       naturality := fun J J' f ↦ by
         change NatTrans.mapHomologicalComplex (sectionsWithSupportInInclusion.{u, v} A
             (PrimeSpectrum.zeroLocus_anti_mono_ideal (leOfHom f))) (ComplexShape.up ℤ) ≫
             NatTrans.mapHomologicalComplex (sectionsWithSupportInInclusion.{u, v} A
-              (OrderDual.ofDual J').2) (ComplexShape.up ℤ) =
+              (OrderDual.ofDual J').property) (ComplexShape.up ℤ) =
           NatTrans.mapHomologicalComplex (sectionsWithSupportInInclusion.{u, v} A
-            (OrderDual.ofDual J).2) (ComplexShape.up ℤ) ≫ 𝟙 _
+            (OrderDual.ofDual J).property) (ComplexShape.up ℤ) ≫ 𝟙 _
         rw [Category.comp_id]
         exact ((NatTrans.mapHomologicalComplex_comp (ComplexShape.up ℤ) _ _).symm.trans
           (congrArg (fun α ↦ NatTrans.mapHomologicalComplex α (ComplexShape.up ℤ))
@@ -454,7 +433,7 @@ theorem closedSupportSectionsCocone_ι_app (T : Set (PrimeSpectrum A))
     (K : CochainComplex (ModuleCat.{max u v} A) ℤ) (J : ClosedSupportIdeal A T) :
     (closedSupportSectionsCocone.{u, v} T K).ι.app J =
       (NatTrans.mapHomologicalComplex (sectionsWithSupportInInclusion.{u, v} A
-        (OrderDual.ofDual J).2) (ComplexShape.up ℤ)).app K := rfl
+        (OrderDual.ofDual J).property) (ComplexShape.up ℤ)).app K := rfl
 
 /-- Sections with support in `T` are the filtered colimit of sections with support in the closed
 subsets of `T`. In each degree the coprojections are inclusions of submodules, hence injective,
@@ -466,7 +445,7 @@ def isColimitClosedSupportSectionsCocone (T : Set (PrimeSpectrum A))
   refine HomologicalComplex.isColimitOfEval _ _ (fun n ↦ ?_)
   refine isColimit_of_injective_of_jointly_surjective.{u, v} A _ _ (fun J ↦ ?_) (fun x ↦ ?_)
   · exact Submodule.inclusion_injective
-      (sectionsWithSupportIn_mono.{u, max u v} A (OrderDual.ofDual J).2 (K.X n))
+      (sectionsWithSupportIn_mono.{u, max u v} A (OrderDual.ofDual J).property (K.X n))
   · have hsub : PrimeSpectrum.zeroLocus
         ((Ideal.torsionOf A (K.X n) x.val : Ideal A) : Set A) ⊆ T :=
       (mem_sectionsWithSupportIn_iff A T _ x.val).1 x.property
@@ -550,7 +529,6 @@ private theorem homologyFunctor_map_quotientCompQhIso_square
               (ComplexShape.up ℤ)).app K) i := by
   rw [← Functor.map_comp_assoc, DerivedCategory.quotientCompQhIso_hom_naturality,
     Functor.map_comp_assoc, DerivedCategory.homologyFunctorFactors_hom_naturality]
-  rfl
 
 /-- The `hom` of the K-injective comparison, written out. -/
 theorem localCohomologyWithSupportInIsoOfKInjective_hom (S : Set (PrimeSpectrum A)) (i : ℤ)
@@ -679,8 +657,8 @@ def isColimitClosedSupportCoconeOfKInjective (T : Set (PrimeSpectrum A)) (i : �
     IsColimit (closedSupportCocone.{u, v} A T i (DerivedCategory.Qh.obj
       ((HomotopyCategory.quotient (ModuleCat.{max u v} A) (ComplexShape.up ℤ)).obj K))) := by
   have := hasExactColimitsOfShape_moduleCat.{u, v} A (ClosedSupportIdeal A T)
-  have hpres := preservesColimitsOfShape_homologyFunctor_of_exact
-    (C := ModuleCat.{max u v} A) (J := ClosedSupportIdeal A T) i
+  have hpres := Stacks.HomologyColimit.preservesColimitsOfShape_homologyFunctor
+    (A := ModuleCat.{max u v} A) (J := ClosedSupportIdeal A T) (ComplexShape.up ℤ) i
   have hc₂ : IsColimit ((HomologicalComplex.homologyFunctor (ModuleCat.{max u v} A)
       (ComplexShape.up ℤ) i).mapCocone (closedSupportSectionsCocone.{u, v} T K)) :=
     isColimitOfPreserves _ (isColimitClosedSupportSectionsCocone.{u, v} T K)
@@ -689,7 +667,7 @@ def isColimitClosedSupportCoconeOfKInjective (T : Set (PrimeSpectrum A)) (i : �
       hc₂)
     (Cocone.ext (localCohomologyWithSupportInIsoOfKInjective.{u, v} T i K).symm (fun J ↦ ?_))
   exact (Iso.comp_inv_eq _).mpr
-    (homologyMap_localCohomologyWithSupportInIsoOfKInjective (OrderDual.ofDual J).2 i K).symm
+    (homologyMap_localCohomologyWithSupportInIsoOfKInjective (OrderDual.ofDual J).property i K).symm
 
 /-- **Stacks Project, Tag 0EF1.** For a Noetherian ring `A` and a specialization-stable subset
 `T` of its spectrum, the canonical comparison from the filtered colimit of local cohomology with

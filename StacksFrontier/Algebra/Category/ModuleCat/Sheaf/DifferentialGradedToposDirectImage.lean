@@ -133,6 +133,7 @@ variable (G : SheafOfModules.{w} (toRingCat J Osharp) ⥤ SheafOfModules.{w} (to
 
 /-- **The direct image of a sheaf of differential graded algebras along `G`**, the transport of
 `B` along the additive lax monoidal `G`. Its cochain complex is `G` applied degreewise. -/
+@[elab_without_expected_type]
 noncomputable abbrev toposPushforwardAlgebra
     (B : DifferentialGradedAlgebra.{w, w} (toRingCat J Osharp)) :
     DifferentialGradedAlgebra.{w, w} (toRingCat K Psharp) :=

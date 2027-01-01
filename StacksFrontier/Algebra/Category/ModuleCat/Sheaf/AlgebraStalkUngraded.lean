@@ -173,12 +173,6 @@ equal-universe case and nothing the source says is narrowed.
 open CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace CategoryTheory.Sheaf
 open DirectSum
 
--- The structure sheaf of rings of a ringed space is now a single definition whose body
--- stops at an explicit-constructor projection, so the module structures on stalks below
--- need these two Mathlib definitions unfolded to be found by instance search.
-attribute [local instance_reducible] CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf
-
 universe u
 
 namespace SheafOfModules

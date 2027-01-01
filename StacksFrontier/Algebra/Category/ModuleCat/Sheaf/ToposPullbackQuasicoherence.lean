@@ -113,18 +113,18 @@ theorem isQuasicoherentOnSite_of_locally_presented (M : _root_.SheafOfModules.{u
     M.IsQuasicoherentOnSite := by
   refine ⟨fun U => ?_⟩
   obtain ⟨T, hT⟩ := hM U
-  refine ⟨{h : Over U // (T : Sieve U) h.hom}, fun a => a.1.left, fun a => a.1.hom, ?_, ?_⟩
-  · have hEq : Sieve.ofArrows (fun a : {h : Over U // (T : Sieve U) h.hom} => a.1.left)
-        (fun a => a.1.hom) = (T : Sieve U) := by
+  refine ⟨{h : Over U // (T : Sieve U) h.hom}, fun a => a.val.left, fun a => a.val.hom, ?_, ?_⟩
+  · have hEq : Sieve.ofArrows (fun a : {h : Over U // (T : Sieve U) h.hom} => a.val.left)
+        (fun a => a.val.hom) = (T : Sieve U) := by
       refine le_antisymm (fun Z k hk => ?_) (fun Z k hk => ?_)
       · rw [Sieve.mem_ofArrows_iff] at hk
         obtain ⟨a, b, rfl⟩ := hk
-        exact (T : Sieve U).downward_closed a.2 b
+        exact (T : Sieve U).downward_closed a.property b
       · rw [Sieve.mem_ofArrows_iff]
         exact ⟨⟨Over.mk k, hk⟩, 𝟙 Z, by simp⟩
     rw [hEq]
-    exact T.2
-  · exact fun a => (hT a.1.left a.1.hom a.2).elim hasGlobalPresentation_of_presentation
+    exact T.property
+  · exact fun a => (hT a.val.left a.val.hom a.property).elim hasGlobalPresentation_of_presentation
 
 end Local
 
@@ -137,7 +137,7 @@ open Stacks.Sheaves.RingedToposModules Stacks.Sheaves.FinitePresentation
 
 universe v u v' u' w
 
-variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w}}
+variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [X.J.HasSheafCompose (forget RingCat.{w})]

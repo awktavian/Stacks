@@ -1,5 +1,6 @@
 module
 
+public import Mathlib.Data.Finset.Sort
 public import StacksFrontier.RingTheory.Cech.Substrate
 
 /-!
@@ -104,18 +105,18 @@ a tuple going to its range. -/
 public noncomputable def orderedIndexEquiv {p : ℕ} :
     {S : Finset (Fin r) // S.card = p + 1} ≃
       {i : Fin (p + 1) → Fin r // StrictMono i} where
-  toFun S := ⟨S.1.orderEmbOfFin S.2, (S.1.orderEmbOfFin S.2).strictMono⟩
-  invFun i := ⟨Finset.image i.1 Finset.univ, by
-    rw [Finset.card_image_of_injective _ i.2.injective, Finset.card_univ, Fintype.card_fin]⟩
+  toFun S := ⟨S.val.orderEmbOfFin S.property, (S.val.orderEmbOfFin S.property).strictMono⟩
+  invFun i := ⟨Finset.image i.val Finset.univ, by
+    rw [Finset.card_image_of_injective _ i.property.injective, Finset.card_univ, Fintype.card_fin]⟩
   left_inv S := Subtype.ext (Finset.coe_injective (by
     rw [Finset.coe_image, Finset.coe_univ, Set.image_univ, Finset.range_orderEmbOfFin]))
   right_inv i := Subtype.ext (funext fun x =>
     congrFun (Finset.orderEmbOfFin_unique
-      (s := Finset.image i.1 Finset.univ) (k := p + 1)
-      (by rw [Finset.card_image_of_injective _ i.2.injective, Finset.card_univ,
+      (s := Finset.image i.val Finset.univ) (k := p + 1)
+      (by rw [Finset.card_image_of_injective _ i.property.injective, Finset.card_univ,
         Fintype.card_fin])
-      (f := i.1)
-      (fun y => Finset.mem_image.2 ⟨y, Finset.mem_univ y, rfl⟩) i.2).symm x)
+      (f := i.val)
+      (fun y => Finset.mem_image.2 ⟨y, Finset.mem_univ y, rfl⟩) i.property).symm x)
 
 end Cech
 

@@ -88,7 +88,7 @@ theorem linearIndependent_awayUnit_zpow (hf : f ∈ 𝒜 1) :
       zero_mul, zero_mul]
   rw [IsLocalization.map_eq_zero_iff (Submonoid.powers f)] at hzero
   obtain ⟨t, hp⟩ := hzero
-  obtain ⟨p, hpt⟩ := t.2
+  obtain ⟨p, hpt⟩ := t.property
   rw [← hpt, Finset.mul_sum] at hp
   have hdeg : ∀ n ∈ s, f ^ p * (num n * f ^ (J - jj n) * f ^ a n) ∈ 𝒜 (p + J + a n) := by
     intro n hn

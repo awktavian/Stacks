@@ -92,7 +92,7 @@ theorem algebraActionLeft_eq_algebraActionRight :
   obtain ⟨P, p, hP, -, hp, -⟩ := CochainComplex.KFlat.exists_kFlat_resolution.{uR, max v uA uRp}
     (algebraComplex.{max v uRp} (algebraMap R A))
   have := hp
-  have hP' := kFlat_baseChangeResolution.{uR, uA, uRp, v} (R' := R') P hP
+  have hP' := kFlat_baseChangeResolution.{uR, uRp, max v uA} (R' := R') P hP
   have := quasiIso_baseChangeResolution'.{uR, uA, uRp, v} hTor baseChangeR comparisonR
     baseChangeA comparisonA P p hP
   have hpf := derivedExtendRestrictScalarsTensorIso_eq_resolvedProjectionFormula.{max v uRp}

@@ -63,7 +63,7 @@ theorem isIso_app_of_isCompactlyGenerated_of_forall_shift_of_locallySmall {ι : 
     (hτ : ∀ i (n : ℤ), IsIso (τ.app ((E i)⟦n⟧))) (X : D) : IsIso (τ.app X) := by
   obtain ⟨D₀, _, _, _, _, _, _, e, _, _, _, _, _, _, -⟩ :=
     exists_triangulatedEquivalence_of_locallySmall.{w} D
-  have : HasCoproducts.{w} D₀ := fun _ => Adjunction.hasColimitsOfShape_of_equivalence e.inverse
+  have : HasCoproducts.{w} D₀ := ⟨fun _ => Adjunction.hasColimitsOfShape_of_equivalence e.inverse⟩
   let E₀ : ι → D₀ := fun i => e.functor.obj (E i)
   have hEc₀ : ∀ i, IsCompactObject.{w} (E₀ i) := fun i =>
     (isCompactObject_iff_isCompactObject_obj e.functor (E i)).1 (hEc i)

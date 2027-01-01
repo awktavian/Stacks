@@ -539,7 +539,7 @@ private theorem cokernelAcyclic
     (hP : P.complex.Acyclic) (hQ : Q.complex.Acyclic) :
     (@cokernel (DifferentialGradedModule.{u, v, max u w} A)
       inferInstance Preadditive.preadditiveHasZeroMorphisms
-      P Q f).complex.Acyclic := by
+      _ _ f).complex.Acyclic := by
   let : Abelian (DifferentialGradedModule.{u, v, max u w} A) :=
     DifferentialGradedModule.abelian (A := A)
   let : HasZeroMorphisms (DifferentialGradedModule.{u, v, max u w} A) :=
@@ -585,9 +585,9 @@ private lemma differentialGradedModuleCoproductAcyclic
   let _ : ∀ J : Type q, HasColimitsOfShape (Discrete J)
       (PresheafOfModules.{q} (Stacks.SheafOfModules.Tensor.ringSheaf X.O).obj) := fun J =>
     PresheafOfModules.hasColimitsOfShape _ _
-  let : HasCoproducts.{q} C := fun J =>
+  let : HasCoproducts.{q} C := ⟨fun J =>
     SheafOfModules.instHasColimitsOfShapeOfPresheafOfModulesObjFunctorOppositeRingCatIsSheaf
-      (Stacks.SheafOfModules.Tensor.ringSheaf X.O) (Discrete J)
+      (Stacks.SheafOfModules.Tensor.ringSheaf X.O) (Discrete J)⟩
   let : AB4OfSize.{q} C :=
     AB4.of_AB5.{q, max u q, max u (q + 1)} C
   let : HasColimitsOfShape (Discrete I) C := inferInstance
@@ -827,7 +827,7 @@ private lemma attachedCokernelAcyclic
   let hpo := hpo0.flip
   let cokerMap := cokernel.map (attachMap M M' i N)
     (pushout.inl (sourceToObject M N) (attachMap M M' i N))
-    (sourceToObject M N) (pushout.inr (sourceToObject M N) (attachMap M M' i N)) hpo.w
+    (sourceToObject M N) (pushout.inr (sourceToObject M N) (attachMap M M' i N)) hpo0.w
   have hcokerMap : IsIso cokerMap := isIso_cokernel_map_of_isPushout hpo
   let cokerIso : cokernel (attachMap M M' i N) ≅
       cokernel (attachedInclusion M M' i N) := by

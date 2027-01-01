@@ -188,7 +188,7 @@ public noncomputable def SequentialRep.mapR1lim {A B : Rlim.InvSystemAb.{w}}
     (r : SequentialRep A B)
     (hδ : Rlim.delta A ≫ r.productSecond = r.productFirst ≫ Rlim.delta B) :
     cokernel (Rlim.delta A) ⟶ cokernel (Rlim.delta B) :=
-  cokernel.map (Rlim.delta A) (Rlim.delta B) r.productFirst r.productSecond hδ
+  cokernel.map (Rlim.delta A) (Rlim.delta B) r.productFirst r.productSecond hδ.symm
 
 /-- A pro-isomorphism realizes this transformation on identity classes through its forward
 representative. -/
@@ -724,10 +724,10 @@ public theorem exists_map_lim_and_cokernel_delta :
           r₀.productFirst = Rlim.Hom.homProductMap L F G f₁ →
           r₁.productFirst = Rlim.Hom.shiftedHomProductMap L F G f₁ →
           r₁.productSecond = Rlim.Hom.shiftedHomProductMap L F G f₂ →
-          ∃ hδ : Rlim.delta (Rlim.Hom.shiftedHomSystem L F) ≫
-              Rlim.Hom.shiftedHomProductMap L F G f₂ =
-            Rlim.Hom.shiftedHomProductMap L F G f₁ ≫
-              Rlim.delta (Rlim.Hom.shiftedHomSystem L G),
+          ∃ hδ : Rlim.Hom.shiftedHomProductMap L F G f₁ ≫
+              Rlim.delta (Rlim.Hom.shiftedHomSystem L G) =
+            Rlim.delta (Rlim.Hom.shiftedHomSystem L F) ≫
+              Rlim.Hom.shiftedHomProductMap L F G f₂,
             Rlim.limitToProduct (Rlim.Hom.homSystem L F) ≫
                 Rlim.Hom.homProductMap L F G f₁ =
               mapLim _ _ φ₀ ≫
@@ -762,7 +762,7 @@ public theorem exists_map_lim_and_cokernel_delta :
   · intro D _ _ _ _ _ _ F G _ _ L f₁ f₂ φ₀ φ₁ r₀ r₁ hr₀ hr₁ h₀ h₁ h₂
     have hδ := representative_chain_map r₁
     rw [h₁, h₂] at hδ
-    refine ⟨hδ, ?_, ?_⟩
+    refine ⟨hδ.symm, ?_, ?_⟩
     · have hs := representative_limit_square r₀
       rwa [← (action_eq_representative φ₀ r₀ hr₀).1, h₀] at hs
     · have hs := (action_eq_representative φ₁ r₁ hr₁).2

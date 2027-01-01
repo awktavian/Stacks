@@ -306,10 +306,10 @@ theorem pullbackBimodule_action (U' : C'ᵒᵖ) (n q : ℤ)
     (a : (A.sectionAlgebra (F.op.obj U')).grading n)
     (y : (pullbackBimodule φ U').rightModule.grading q) :
     ((show (pullbackBimodule φ U').rightModule.grading (q + n) from
-      ((pullbackBimodule φ U').leftAction.1.action n a).v q (q + n) (by omega) y) :
+      ((pullbackBimodule φ U').leftAction.val.action n a).v q (q + n) (by omega) y) :
         (pullbackBimodule φ U').rightModule.M) =
       (φ.sectionHom U').toAlgebraHom (a : (A.sectionAlgebra (F.op.obj U')).A) *
-        (show (A'.sectionAlgebra U').A from y.1) :=
+        (show (A'.sectionAlgebra U').A from y.val) :=
   _root_.DifferentialGradedModule.regularBimoduleStructure_action (φ.sectionHom U') n q a y
 
 omit [(⊥ : GrothendieckTopology C).HasSheafCompose (forget₂ CommRingCat.{t} RingCat.{t})]
@@ -364,12 +364,13 @@ def pullbackRestrBalanced (M : DifferentialGradedModule.{t, m, m} A) {U' V' : C'
   map_grading p q x y :=
     ((DifferentialGraded.Bimodule.tensorDGFunctor (pullbackBimodule φ U')).pure
       (M.sectionModule (F.op.obj U'))).map_grading p q
-      ⟨_, (M.sectionModuleRestriction (F.op.map a)).map_grading p x x.2⟩
-      ⟨_, (A'.sectionRestriction a).map_grading q (show (A'.sectionAlgebra V').A from y.1) y.2⟩
+      ⟨_, (M.sectionModuleRestriction (F.op.map a)).map_grading p x x.property⟩
+      ⟨_, (A'.sectionRestriction a).map_grading q (show (A'.sectionAlgebra V').A from y.val)
+          y.property⟩
   map_d p x y := by
     have h := ((DifferentialGraded.Bimodule.tensorDGFunctor (pullbackBimodule φ U')).pure
       (M.sectionModule (F.op.obj U'))).map_d p
-      ⟨_, (M.sectionModuleRestriction (F.op.map a)).map_grading p x x.2⟩
+      ⟨_, (M.sectionModuleRestriction (F.op.map a)).map_grading p x x.property⟩
       ((A'.sectionRestriction a).toAlgebraHom y)
     have h1 : (M.sectionModuleRestriction (F.op.map a)).toFun
         ((M.sectionModule (F.op.obj V')).d (x : (M.sectionModule (F.op.obj V')).M)) =
@@ -390,16 +391,17 @@ def pullbackRestrBalanced (M : DifferentialGradedModule.{t, m, m} A) {U' V' : C'
     rfl
   balance p q n x y b :=
     (congrArg (fun z ↦ pullbackPure φ M U' z
-      ((A'.sectionRestriction a).toAlgebraHom (show (A'.sectionAlgebra V').A from y.1)))
+      ((A'.sectionRestriction a).toAlgebraHom (show (A'.sectionAlgebra V').A from y.val)))
       ((M.sectionModuleRestriction (F.op.map a)).map_smul x b)).trans
     ((((DifferentialGraded.Bimodule.tensorDGFunctor (pullbackBimodule φ U')).pure
       (M.sectionModule (F.op.obj U'))).balance p q n
-      ⟨_, (M.sectionModuleRestriction (F.op.map a)).map_grading p x x.2⟩
-      ⟨_, (A'.sectionRestriction a).map_grading q (show (A'.sectionAlgebra V').A from y.1) y.2⟩
-      ⟨_, (A.sectionRestriction (F.op.map a)).map_grading n b b.2⟩).trans
+      ⟨_, (M.sectionModuleRestriction (F.op.map a)).map_grading p x x.property⟩
+      ⟨_, (A'.sectionRestriction a).map_grading q (show (A'.sectionAlgebra V').A from y.val)
+          y.property⟩
+      ⟨_, (A.sectionRestriction (F.op.map a)).map_grading n b b.property⟩).trans
     (congrArg (pullbackPure φ M U' ((M.sectionModuleRestriction (F.op.map a)).toFun x))
       ((pullbackBimodule_action φ U' n q _ _).trans
-        ((pullbackRestr_mul φ a b (show (A'.sectionAlgebra V').A from y.1)).trans
+        ((pullbackRestr_mul φ a b (show (A'.sectionAlgebra V').A from y.val)).trans
           (congrArg (A'.sectionRestriction a).toAlgebraHom
             (pullbackBimodule_action φ V' n q b y).symm)))))
   map_right x y b :=
@@ -589,7 +591,7 @@ def tensorHomotopyMap {L L' : _root_.DifferentialGradedModule.{m, m, m} B} {f g 
 theorem tensorHomotopyMap_pure {L L' : _root_.DifferentialGradedModule.{m, m, m} B}
     {f g : L ⟶ L'} (H : _root_.DifferentialGradedModule.Homotopy f g) (x : L.M)
     (y : N.rightModule.M) :
-    (tensorHomotopyMap N H).1
+    (tensorHomotopyMap N H).val
         (((DifferentialGraded.Bimodule.tensorDGFunctor N).pure L).toLinearMap x y) =
       ((DifferentialGraded.Bimodule.tensorDGFunctor N).pure L').toLinearMap
         (H.toLinearMap x) y :=
@@ -598,7 +600,7 @@ theorem tensorHomotopyMap_pure {L L' : _root_.DifferentialGradedModule.{m, m, m}
 /-- A homomorphism tensored with a bimodule, read through the differential graded functor. -/
 abbrev tensorMapFun {L L' : _root_.DifferentialGradedModule.{m, m, m} B} (f : L ⟶ L') :=
   ((DifferentialGraded.Bimodule.tensorDGFunctor N).functor.map
-    (_root_.DifferentialGradedModule.cocycleOfHom B f).1).1
+    (_root_.DifferentialGradedModule.cocycleOfHom B f).val).val
 
 /-- A homomorphism `f` tensored with a bimodule sends `x ⊗ y` to `f(x) ⊗ y`. -/
 theorem tensorMapFun_pure {L L' : _root_.DifferentialGradedModule.{m, m, m} B} (f : L ⟶ L')
@@ -614,8 +616,8 @@ theorem tensorHomotopy_eq {L L' : _root_.DifferentialGradedModule.{m, m, m} B} {
     (z : ((DifferentialGraded.Bimodule.tensorDGFunctor N).functor.obj L).M) :
     tensorMapFun N f z - tensorMapFun N g z =
       ((DifferentialGraded.Bimodule.tensorDGFunctor N).functor.obj L').d
-          ((tensorHomotopyMap N H).1 z) +
-        (tensorHomotopyMap N H).1
+          ((tensorHomotopyMap N H).val z) +
+        (tensorHomotopyMap N H).val
           (((DifferentialGraded.Bimodule.tensorDGFunctor N).functor.obj L).d z) := by
   let P := (DifferentialGraded.Bimodule.tensorDGFunctor N).pure L
   let P' := (DifferentialGraded.Bimodule.tensorDGFunctor N).pure L'
@@ -623,8 +625,8 @@ theorem tensorHomotopy_eq {L L' : _root_.DifferentialGradedModule.{m, m, m} B} {
   let T := (DifferentialGraded.Bimodule.tensorDGFunctor N).functor.obj L
   let lhs : T.M →+ T'.M := (tensorMapFun N f).toAddMonoidHom - (tensorMapFun N g).toAddMonoidHom
   let rhs : T.M →+ T'.M :=
-    T'.d.toAddMonoidHom.comp (tensorHomotopyMap N H).1.toAddMonoidHom +
-      (tensorHomotopyMap N H).1.toAddMonoidHom.comp T.d.toAddMonoidHom
+    T'.d.toAddMonoidHom.comp (tensorHomotopyMap N H).val.toAddMonoidHom +
+      (tensorHomotopyMap N H).val.toAddMonoidHom.comp T.d.toAddMonoidHom
   have key : lhs = rhs := by
     refine tensorObj_addHom_ext N L lhs rhs fun x y ↦ ?_
     induction x using DirectSum.Decomposition.inductionOn L.grading with
@@ -635,7 +637,7 @@ theorem tensorHomotopy_eq {L L' : _root_.DifferentialGradedModule.{m, m, m} B} {
           P'.toLinearMap (L'.d (H.toLinearMap (x : L.M))) y +
             ((p - 1).negOnePow : ℤ) • P'.toLinearMap (H.toLinearMap (x : L.M))
               (N.rightModule.d y) :=
-        P'.map_d (p - 1) ⟨_, H.map_grading p x x.2⟩ y
+        P'.map_d (p - 1) ⟨_, H.map_grading p x x.property⟩ y
       have hsub : ∀ a b : L'.M, P'.toLinearMap (a - b) y =
           P'.toLinearMap a y - P'.toLinearMap b y := fun a b ↦ by
         rw [map_sub]
@@ -645,8 +647,8 @@ theorem tensorHomotopy_eq {L L' : _root_.DifferentialGradedModule.{m, m, m} B} {
         rw [map_add]
         rfl
       change tensorMapFun N f (P.toLinearMap x y) - tensorMapFun N g (P.toLinearMap x y) =
-        T'.d ((tensorHomotopyMap N H).1 (P.toLinearMap x y)) +
-          (tensorHomotopyMap N H).1 (T.d (P.toLinearMap x y))
+        T'.d ((tensorHomotopyMap N H).val (P.toLinearMap x y)) +
+          (tensorHomotopyMap N H).val (T.d (P.toLinearMap x y))
       rw [tensorMapFun_pure, tensorMapFun_pure, ← hsub, H.homotopy_eq (x : L.M), hadd,
         tensorHomotopyMap_pure, P.map_d p x y,
         map_add, map_zsmul, tensorHomotopyMap_pure, tensorHomotopyMap_pure, h1,
@@ -662,11 +664,11 @@ def tensorHomotopy {L L' : _root_.DifferentialGradedModule.{m, m, m} B} {f g : L
       ((DifferentialGraded.Bimodule.tensorCompFunctor N).map f)
       ((DifferentialGraded.Bimodule.tensorCompFunctor N).map g) where
   toLinearMap :=
-    { toFun := (tensorHomotopyMap N H).1
+    { toFun := (tensorHomotopyMap N H).val
       map_add' := map_add _
-      map_smul' := fun b z ↦ (tensorHomotopyMap N H).2.2 b.unop z }
+      map_smul' := fun b z ↦ (tensorHomotopyMap N H).property.2 b.unop z }
   map_grading n z hz := by
-    have h := (tensorHomotopyMap N H).2.1 n z hz
+    have h := (tensorHomotopyMap N H).property.1 n z hz
     rwa [← sub_eq_add_neg] at h
   homotopy_eq z := tensorHomotopy_eq N H z
 

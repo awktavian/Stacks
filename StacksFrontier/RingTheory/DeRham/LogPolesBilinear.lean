@@ -98,7 +98,7 @@ theorem logPairingFun_add_right (φ : ↥J →ₗ[R] ↥(⋀[R]^p (Ω[R⁄A]))) 
 /-- **The pairing is homogeneous in its second variable.** -/
 theorem logPairingFun_smul_right (φ : ↥J →ₗ[R] ↥(⋀[R]^p (Ω[R⁄A]))) (c : R) (a b : ↥J) :
     logPairingFun A φ a (c • b) = c • logPairingFun A φ a b := by
-  have hcomm : (a : R) • φ b = (b : R) • φ a := smul_apply_comm φ b.2 a.2
+  have hcomm : (a : R) • φ b = (b : R) • φ a := smul_apply_comm φ b.property a.property
   have hkey : (a : R) • exteriorPower.wedgeLeft (KaehlerDifferential.D A R c) p (φ b) =
       (b : R) • exteriorPower.wedgeLeft (KaehlerDifferential.D A R c) p (φ a) := by
     simpa only [map_smul] using
@@ -113,7 +113,7 @@ theorem logPairingFun_smul_right (φ : ↥J →ₗ[R] ↥(⋀[R]^p (Ω[R⁄A])))
 /-- **The pairing is symmetric**: `B(a, b) = B(b, a)`. -/
 theorem logPairingFun_symm (φ : ↥J →ₗ[R] ↥(⋀[R]^p (Ω[R⁄A]))) (a b : ↥J) :
     logPairingFun A φ a b = logPairingFun A φ b a := by
-  have hcomm : (a : R) • φ b = (b : R) • φ a := smul_apply_comm φ b.2 a.2
+  have hcomm : (a : R) • φ b = (b : R) • φ a := smul_apply_comm φ b.property a.property
   have hd := congrArg (deRhamDifferential (A := A) p) hcomm
   rw [deRhamDifferential_smul, deRhamDifferential_smul] at hd
   simp only [logPairingFun]

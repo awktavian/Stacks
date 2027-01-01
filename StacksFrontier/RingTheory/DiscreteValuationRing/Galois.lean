@@ -189,7 +189,7 @@ theorem exists_uniform_ramificationIdx_inertiaDeg_and_finrank_eq
     ∃ e f : ℕ,
       1 ≤ e ∧
       1 ≤ f ∧
-      (∀ P : p.primesOver B, P.1.ramificationIdx A = e ∧ P.1.inertiaDeg A = f) ∧
+      (∀ P : p.primesOver B, P.val.ramificationIdx A = e ∧ P.val.inertiaDeg A = f) ∧
       (p.primesOver B).ncard * e * f = Module.finrank K L := by
   dsimp only
   let B := integralClosure A L
@@ -202,16 +202,18 @@ theorem exists_uniform_ramificationIdx_inertiaDeg_and_finrank_eq
   let := IsIntegralClosure.MulSemiringAction A K L B
   have := isGaloisGroup_integralClosure A K L
   let P₀ := Classical.choice (inferInstance : Nonempty (p.primesOver B))
-  let e := P₀.1.ramificationIdx A
-  let f := P₀.1.inertiaDeg A
-  have hunif (P : p.primesOver B) : P.1.ramificationIdx A = e ∧ P.1.inertiaDeg A = f := by
+  let e := P₀.val.ramificationIdx A
+  let f := P₀.val.inertiaDeg A
+  have hunif (P : p.primesOver B) : P.val.ramificationIdx A = e ∧ P.val.inertiaDeg A = f := by
     obtain ⟨σ, hσ⟩ := galAction_transitive_on_maximalIdeals_integralClosure
-      A K L P₀.1 P.1
-      (P₀.2.1.isMaximal (Ideal.ne_bot_of_mem_primesOver (IsDiscreteValuationRing.not_a_field A)
-        P₀.2))
-      (P.2.1.isMaximal (Ideal.ne_bot_of_mem_primesOver (IsDiscreteValuationRing.not_a_field A) P.2))
+      A K L P₀.val P.val
+      (P₀.property.1.isMaximal
+          (Ideal.ne_bot_of_mem_primesOver (IsDiscreteValuationRing.not_a_field A)
+        P₀.property))
+      (P.property.1.isMaximal
+          (Ideal.ne_bot_of_mem_primesOver (IsDiscreteValuationRing.not_a_field A) P.property))
     exact ⟨by rw [← hσ, Ideal.ramificationIdx_smul], by rw [← hσ, Ideal.inertiaDeg_smul]⟩
-  refine ⟨e, f, P₀.1.ramificationIdx_pos A, P₀.1.inertiaDeg_pos A, hunif, ?_⟩
+  refine ⟨e, f, P₀.val.ramificationIdx_pos A, P₀.val.inertiaDeg_pos A, hunif, ?_⟩
   change (p.primesOver B).ncard * e * f = Module.finrank K L
   rw [IsFractionRing.finrank_eq A K B L, ← Ideal.sum_ramification_inertia_eq_finrank p B]
   simp_rw [hunif]
@@ -700,7 +702,7 @@ private theorem normal_map_of_inertiaCharacter_ker
   apply (hmem _).mpr
   constructor
   · change g * n * g⁻¹ ∈ P.inertia (MulAction.stabilizer G P)
-    exact Subgroup.Normal.conj_mem inferInstance n hnI g
+    exact Subgroup.Normal.conj_mem n hnI g
   · intro x hx
     have hginv : g⁻¹ • x ∈ P := by
       simpa using smul_mem_pow_of_mem_stabilizer P g⁻¹ 1 (by simpa using hx)
@@ -875,11 +877,11 @@ theorem exists_wildInertia_exact_and_tameInertia_equiv_rootsOfUnity
         IsCyclic (rootsOfUnity e (B ⧸ P)) ∧
         Nat.card (rootsOfUnity e (B ⧸ P)) = e / p ^ e.factorization p ∧
         (∀ (σ : I) (x a : B), x ∈ P → x ∉ P ^ 2 →
-            Ideal.Quotient.mk P a = (θ σ).1.1 →
+            Ideal.Quotient.mk P a = (θ σ).val.val →
             (σ : Gal(L/K)) • x - a * x ∈ P ^ 2) ∧
         ∀ θ' : I →* rootsOfUnity e (B ⧸ P),
           (∀ (σ : I) (x a : B), x ∈ P → x ∉ P ^ 2 →
-            Ideal.Quotient.mk P a = (θ' σ).1.1 →
+            Ideal.Quotient.mk P a = (θ' σ).val.val →
             (σ : Gal(L/K)) • x - a * x ∈ P ^ 2) →
           θ' = θ := by
   classical

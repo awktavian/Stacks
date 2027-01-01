@@ -65,26 +65,26 @@ noncomputable def isColimitCokernelCoforkBiprodMapOfPresentations
     (fun {W} g eqg =>
       biprod.desc
         (CokernelCofork.IsColimit.desc' c₁ (biprod.inl ≫ g)
-          (by rw [← biprod.inl_map_assoc f₁ f₂, eqg, comp_zero])).1
+          (by rw [← biprod.inl_map_assoc f₁ f₂, eqg, comp_zero])).val
         (CokernelCofork.IsColimit.desc' c₂ (biprod.inr ≫ g)
-          (by rw [← biprod.inr_map_assoc f₁ f₂, eqg, comp_zero])).1)
+          (by rw [← biprod.inr_map_assoc f₁ f₂, eqg, comp_zero])).val)
     (fun {W} g eqg => ?_) (fun {W} g eqg m hm => ?_)
   · apply biprod.hom_ext'
     · rw [biprod.inl_map_assoc, biprod.inl_desc]
-      exact (CokernelCofork.IsColimit.desc' c₁ (biprod.inl ≫ g) _).2
+      exact (CokernelCofork.IsColimit.desc' c₁ (biprod.inl ≫ g) _).property
     · rw [biprod.inr_map_assoc, biprod.inr_desc]
-      exact (CokernelCofork.IsColimit.desc' c₂ (biprod.inr ≫ g) _).2
+      exact (CokernelCofork.IsColimit.desc' c₂ (biprod.inr ≫ g) _).property
   · apply biprod.hom_ext'
     · rw [biprod.inl_desc]
       refine Cofork.IsColimit.hom_ext c₁ ?_
       have key : p₁ ≫ biprod.inl ≫ m = biprod.inl ≫ g := by
         rw [← biprod.inl_map_assoc p₁ p₂, hm]
-      exact key.trans (CokernelCofork.IsColimit.desc' c₁ (biprod.inl ≫ g) _).2.symm
+      exact key.trans (CokernelCofork.IsColimit.desc' c₁ (biprod.inl ≫ g) _).property.symm
     · rw [biprod.inr_desc]
       refine Cofork.IsColimit.hom_ext c₂ ?_
       have key : p₂ ≫ biprod.inr ≫ m = biprod.inr ≫ g := by
         rw [← biprod.inr_map_assoc p₁ p₂, hm]
-      exact key.trans (CokernelCofork.IsColimit.desc' c₂ (biprod.inr ≫ g) _).2.symm
+      exact key.trans (CokernelCofork.IsColimit.desc' c₂ (biprod.inr ≫ g) _).property.symm
 
 /-- A cokernel cofork stays one after replacing its middle term by an isomorphic object: if `Z`
 is the cokernel of `f : X ⟶ Y` and `e : Yb ≅ Y`, then `Z` is the cokernel of
@@ -96,17 +96,17 @@ noncomputable def isColimitCokernelCoforkIsoComp
       (show (f ≫ e.inv) ≫ (e.hom ≫ p) = 0 by simp [Category.assoc, h])) := by
   refine CokernelCofork.IsColimit.ofπ _ _
     (fun {Z'} g' eq' => (CokernelCofork.IsColimit.desc' hc (e.inv ≫ g') (by
-      rwa [← Category.assoc])).1) ?_ ?_
+      rwa [← Category.assoc])).val) ?_ ?_
   · intro Z' g' eq'
     have hl := (CokernelCofork.IsColimit.desc' hc (e.inv ≫ g')
-      (by rwa [← Category.assoc])).2
+      (by rwa [← Category.assoc])).property
     simp only [CokernelCofork.π_ofπ] at hl
     rw [Category.assoc, hl, ← Category.assoc, e.hom_inv_id, Category.id_comp]
   · intro Z' g' eq' m hm
     apply Cofork.IsColimit.hom_ext hc
     simp only [CokernelCofork.π_ofπ]
     have hl := (CokernelCofork.IsColimit.desc' hc (e.inv ≫ g')
-      (by rwa [← Category.assoc])).2
+      (by rwa [← Category.assoc])).property
     simp only [CokernelCofork.π_ofπ] at hl
     rw [hl, ← hm]
     simp

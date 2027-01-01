@@ -125,21 +125,21 @@ theorem tensorCompFunctor_map_pure' (N : Bimodule A B)
     {L M : DifferentialGradedModule A} (f : L ⟶ M) (x : L.M) (y : N.rightModule.M) :
     ((tensorCompFunctor N).map f).toFun (((tensorDGFunctor N).pure L).toLinearMap x y) =
       ((tensorDGFunctor N).pure M).toLinearMap (f.toFun x) y :=
-  (tensorDGFunctor N).map_pure (cocycleOfHom A f).1 x y
+  (tensorDGFunctor N).map_pure (cocycleOfHom A f).val x y
 
 /-- The shift comparison of Tag 0FQN, read through its inverse: it is the identity on pure
 tensors in that direction too. -/
 theorem tensorShiftIso_inv_pure (N : Bimodule A B) (M : DifferentialGradedModule A) (k : ℤ)
     (x : M.M) (y : N.rightModule.M) :
-    (tensorShiftIso N M k).1.inv.toFun
+    (tensorShiftIso N M k).val.inv.toFun
         (((tensorDGFunctor N).pure (shift M k)).toLinearMap x y) =
       ((tensorDGFunctor N).pure M).toLinearMap x y := by
-  have hid : ∀ z, (tensorShiftIso N M k).1.inv.toFun
-      ((tensorShiftIso N M k).1.hom.toFun z) = z := by
+  have hid : ∀ z, (tensorShiftIso N M k).val.inv.toFun
+      ((tensorShiftIso N M k).val.hom.toFun z) = z := by
     intro z
     exact LinearMap.congr_fun
-      (congrArg DifferentialGradedModule.Hom.toFun (tensorShiftIso N M k).1.hom_inv_id) z
-  have h := congrArg (tensorShiftIso N M k).1.inv.toFun ((tensorShiftIso N M k).2 x y)
+      (congrArg DifferentialGradedModule.Hom.toFun (tensorShiftIso N M k).val.hom_inv_id) z
+  have h := congrArg (tensorShiftIso N M k).val.inv.toFun ((tensorShiftIso N M k).property x y)
   rw [hid] at h
   exact h.symm
 
@@ -185,15 +185,15 @@ Naturality is checked on pure tensors, where every map in sight is the identity.
 noncomputable def tensorCompCommShiftIso' (N : Bimodule A B) (n : ℤ) :
     CategoryTheory.shiftFunctor (DifferentialGradedModule A) n ⋙ tensorCompFunctor N ≅
       tensorCompFunctor N ⋙ CategoryTheory.shiftFunctor (DifferentialGradedModule B) n :=
-  NatIso.ofComponents (fun M => (tensorShiftIso N M n).1.symm) (by
+  NatIso.ofComponents (fun M => (tensorShiftIso N M n).val.symm) (by
     intro M M' f
     refine tensorObj_hom_ext' N (shift M n) _ _ ?_
     intro x y
-    change (tensorShiftIso N M' n).1.inv.toFun
+    change (tensorShiftIso N M' n).val.inv.toFun
         (((tensorCompFunctor N).map (shiftMap f n)).toFun
           (((tensorDGFunctor N).pure (shift M n)).toLinearMap x y)) =
       ((tensorCompFunctor N).map f).toFun
-        ((tensorShiftIso N M n).1.inv.toFun
+        ((tensorShiftIso N M n).val.inv.toFun
           (((tensorDGFunctor N).pure (shift M n)).toLinearMap x y))
     rw [tensorCompFunctor_map_pure', tensorShiftIso_inv_pure, tensorShiftIso_inv_pure,
       tensorCompFunctor_map_pure']
@@ -234,9 +234,9 @@ noncomputable instance tensorCompFunctorCommShift' (N : Bimodule A B) :
       (tensorCompFunctor_map_pure' N _ x y).trans
         (congrArg (fun z => ((tensorDGFunctor N).pure (shift (shift M a) b)).toLinearMap z y)
           (shiftFunctorAdd_hom_toFun A M a b x))
-    have h2 := (congrArg (fun z => ((tensorShiftIso N (shift M a) b).1.inv).toFun z) h1).trans
+    have h2 := (congrArg (fun z => ((tensorShiftIso N (shift M a) b).val.inv).toFun z) h1).trans
       (tensorShiftIso_inv_pure N (shift M a) b x y)
-    have h3 := (congrArg (fun z => ((tensorShiftIso N M a).1.inv).toFun z) h2).trans
+    have h3 := (congrArg (fun z => ((tensorShiftIso N M a).val.inv).toFun z) h2).trans
       (tensorShiftIso_inv_pure N M a x y)
     have h4 := (congrArg (fun z => ((shiftFunctorAdd (DifferentialGradedModule B) a b).inv.app
           ((tensorDGFunctor N).functor.obj M)).toFun z) h3).trans
@@ -311,10 +311,10 @@ a graded map. -/
 private noncomputable def tensorGradedHom (N : Bimodule A B)
     {X Y : DifferentialGradedModule A} (u : GradedHom X Y) :
     GradedHom ((tensorDGFunctor N).functor.obj X) ((tensorDGFunctor N).functor.obj Y) where
-  toFun := ((tensorDGFunctor N).functor.map (gradedToHomogeneous u)).1
-  map_smul x a := ((tensorDGFunctor N).functor.map (gradedToHomogeneous u)).2.2 a x
+  toFun := ((tensorDGFunctor N).functor.map (gradedToHomogeneous u)).val
+  map_smul x a := ((tensorDGFunctor N).functor.map (gradedToHomogeneous u)).property.2 a x
   map_grading n x hx := by
-    simpa using ((tensorDGFunctor N).functor.map (gradedToHomogeneous u)).2.1 n x hx
+    simpa using ((tensorDGFunctor N).functor.map (gradedToHomogeneous u)).property.1 n x hx
 
 /-- The image of a graded map acts on pure tensors through the first factor. -/
 private theorem tensorGradedHom_pure (N : Bimodule A B)
@@ -329,25 +329,25 @@ private theorem tensorMap_comp (N : Bimodule A B) {X Y Z : DifferentialGradedMod
     (v : HomogeneousMap A Y Z 0) (u : HomogeneousMap A X Y 0)
     (x : ((tensorDGFunctor N).functor.obj X).M) :
     ((tensorDGFunctor N).functor.map
-        ((dgCategory A).comp (show (0 : ℤ) + 0 = 0 from rfl) v u)).1 x =
-      ((tensorDGFunctor N).functor.map v).1 (((tensorDGFunctor N).functor.map u).1 x) := by
+        ((dgCategory A).comp (show (0 : ℤ) + 0 = 0 from rfl) v u)).val x =
+      ((tensorDGFunctor N).functor.map v).val (((tensorDGFunctor N).functor.map u).val x) := by
   rw [(tensorDGFunctor N).functor.map_comp]
   rfl
 
 /-- The tensor functor preserves identities. -/
 private theorem tensorMap_id (N : Bimodule A B) (X : DifferentialGradedModule A)
     (x : ((tensorDGFunctor N).functor.obj X).M) :
-    ((tensorDGFunctor N).functor.map ((dgCategory A).id X)).1 x = x := by
+    ((tensorDGFunctor N).functor.map ((dgCategory A).id X)).val x = x := by
   rw [(tensorDGFunctor N).functor.map_id]
   rfl
 
 /-- If two homogeneous degree-zero maps compose to a third, so do their images. -/
 private theorem tensorMap_comp_eq (N : Bimodule A B) {X Y Z : DifferentialGradedModule A}
     (v : HomogeneousMap A Y Z 0) (u : HomogeneousMap A X Y 0) (w : HomogeneousMap A X Z 0)
-    (h : ∀ x : X.M, v.1 (u.1 x) = w.1 x)
+    (h : ∀ x : X.M, v.val (u.val x) = w.val x)
     (x : ((tensorDGFunctor N).functor.obj X).M) :
-    ((tensorDGFunctor N).functor.map v).1 (((tensorDGFunctor N).functor.map u).1 x) =
-      ((tensorDGFunctor N).functor.map w).1 x := by
+    ((tensorDGFunctor N).functor.map v).val (((tensorDGFunctor N).functor.map u).val x) =
+      ((tensorDGFunctor N).functor.map w).val x := by
   have hcomp : (dgCategory A).comp (show (0 : ℤ) + 0 = 0 from rfl) v u = w :=
     Subtype.ext (LinearMap.ext h)
   rw [← tensorMap_comp N v u x, hcomp]
@@ -355,16 +355,16 @@ private theorem tensorMap_comp_eq (N : Bimodule A B) {X Y Z : DifferentialGraded
 /-- The tensor functor kills the zero homogeneous map. -/
 private theorem tensorMap_zero (N : Bimodule A B) {X Y : DifferentialGradedModule A} (n : ℤ)
     (x : ((tensorDGFunctor N).functor.obj X).M) :
-    ((tensorDGFunctor N).functor.map (0 : HomogeneousMap A X Y n)).1 x = 0 := by
+    ((tensorDGFunctor N).functor.map (0 : HomogeneousMap A X Y n)).val x = 0 := by
   rw [(tensorDGFunctor N).functor.map_zero]
   rfl
 
 /-- If two homogeneous degree-zero maps compose to zero, so do their images. -/
 private theorem tensorMap_comp_eq_zero (N : Bimodule A B) {X Y Z : DifferentialGradedModule A}
     (v : HomogeneousMap A Y Z 0) (u : HomogeneousMap A X Y 0)
-    (h : ∀ x : X.M, v.1 (u.1 x) = 0)
+    (h : ∀ x : X.M, v.val (u.val x) = 0)
     (x : ((tensorDGFunctor N).functor.obj X).M) :
-    ((tensorDGFunctor N).functor.map v).1 (((tensorDGFunctor N).functor.map u).1 x) = 0 :=
+    ((tensorDGFunctor N).functor.map v).val (((tensorDGFunctor N).functor.map u).val x) = 0 :=
   (tensorMap_comp_eq N v u 0 h x).trans (tensorMap_zero N 0 x)
 
 /-- A two-term identity between composites of homogeneous degree-zero maps transports through
@@ -374,11 +374,11 @@ private theorem tensorMap_add_comp_eq (N : Bimodule A B)
     (v₁ : HomogeneousMap A Y X 0) (u₁ : HomogeneousMap A W Y 0)
     (v₂ : HomogeneousMap A Z X 0) (u₂ : HomogeneousMap A W Z 0)
     (w : HomogeneousMap A W X 0)
-    (h : ∀ x : W.M, v₁.1 (u₁.1 x) + v₂.1 (u₂.1 x) = w.1 x)
+    (h : ∀ x : W.M, v₁.val (u₁.val x) + v₂.val (u₂.val x) = w.val x)
     (x : ((tensorDGFunctor N).functor.obj W).M) :
-    ((tensorDGFunctor N).functor.map v₁).1 (((tensorDGFunctor N).functor.map u₁).1 x) +
-        ((tensorDGFunctor N).functor.map v₂).1 (((tensorDGFunctor N).functor.map u₂).1 x) =
-      ((tensorDGFunctor N).functor.map w).1 x := by
+    ((tensorDGFunctor N).functor.map v₁).val (((tensorDGFunctor N).functor.map u₁).val x) +
+        ((tensorDGFunctor N).functor.map v₂).val (((tensorDGFunctor N).functor.map u₂).val x) =
+      ((tensorDGFunctor N).functor.map w).val x := by
   have hsum : (dgCategory A).comp (show (0 : ℤ) + 0 = 0 from rfl) v₁ u₁ +
       (dgCategory A).comp (show (0 : ℤ) + 0 = 0 from rfl) v₂ u₂ = w :=
     Subtype.ext (LinearMap.ext h)
@@ -403,14 +403,14 @@ private theorem compatibleSplittings_pi_s {f : K ⟶ L} {g : L ⟶ M}
 private theorem tensor_pi_f {f : K ⟶ L} {g : L ⟶ M} (c : CompatibleSplittings A f g)
     (x : ((tensorDGFunctor N).functor.obj K).M) :
     (tensorGradedHom N c.π).toFun (((tensorCompFunctor N).map f).toFun x) = x :=
-  (tensorMap_comp_eq N (gradedToHomogeneous c.π) (cocycleOfHom A f).1
+  (tensorMap_comp_eq N (gradedToHomogeneous c.π) (cocycleOfHom A f).val
     ((dgCategory A).id K) c.hπ x).trans (tensorMap_id N K x)
 
 /-- The image of the section sections the image of `g`. -/
 private theorem tensor_g_s {f : K ⟶ L} {g : L ⟶ M} (c : CompatibleSplittings A f g)
     (x : ((tensorDGFunctor N).functor.obj M).M) :
     ((tensorCompFunctor N).map g).toFun ((tensorGradedHom N c.s).toFun x) = x :=
-  (tensorMap_comp_eq N (cocycleOfHom A g).1 (gradedToHomogeneous c.s)
+  (tensorMap_comp_eq N (cocycleOfHom A g).val (gradedToHomogeneous c.s)
     ((dgCategory A).id M) c.hs x).trans (tensorMap_id N M x)
 
 /-- The image splittings remain compatible. -/
@@ -424,7 +424,7 @@ private theorem tensor_pi_s {f : K ⟶ L} {g : L ⟶ M} (c : CompatibleSplitting
 private theorem tensor_g_f {f : K ⟶ L} {g : L ⟶ M} (hfg : IsAdmissibleShortExact f g)
     (x : ((tensorDGFunctor N).functor.obj K).M) :
     ((tensorCompFunctor N).map g).toFun (((tensorCompFunctor N).map f).toFun x) = 0 :=
-  tensorMap_comp_eq_zero N (cocycleOfHom A g).1 (cocycleOfHom A f).1
+  tensorMap_comp_eq_zero N (cocycleOfHom A g).val (cocycleOfHom A f).val
     (fun z => by
       change g.toFun (f.toFun z) = 0
       apply LinearMap.mem_ker.mp
@@ -435,12 +435,12 @@ private theorem tensor_g_f {f : K ⟶ L} {g : L ⟶ M} (hfg : IsAdmissibleShortE
 private theorem tensor_decomposition {f : K ⟶ L} {g : L ⟶ M}
     (hfg : IsAdmissibleShortExact f g) (c : CompatibleSplittings A f g)
     (x : ((tensorDGFunctor N).functor.obj L).M) :
-    ((tensorDGFunctor N).functor.map (cocycleOfHom A f).1).1
-          (((tensorDGFunctor N).functor.map (gradedToHomogeneous c.π)).1 x) +
-        ((tensorDGFunctor N).functor.map (gradedToHomogeneous c.s)).1
-          (((tensorDGFunctor N).functor.map (cocycleOfHom A g).1).1 x) = x :=
-  (tensorMap_add_comp_eq N (cocycleOfHom A f).1 (gradedToHomogeneous c.π)
-    (gradedToHomogeneous c.s) (cocycleOfHom A g).1 ((dgCategory A).id L)
+    ((tensorDGFunctor N).functor.map (cocycleOfHom A f).val).val
+          (((tensorDGFunctor N).functor.map (gradedToHomogeneous c.π)).val x) +
+        ((tensorDGFunctor N).functor.map (gradedToHomogeneous c.s)).val
+          (((tensorDGFunctor N).functor.map (cocycleOfHom A g).val).val x) = x :=
+  (tensorMap_add_comp_eq N (cocycleOfHom A f).val (gradedToHomogeneous c.π)
+    (gradedToHomogeneous c.s) (cocycleOfHom A g).val ((dgCategory A).id L)
     (c.decomposition hfg) x).trans (tensorMap_id N L x)
 
 /-- **Tensoring with a bimodule preserves admissible short exact sequences.** Every part of
@@ -458,7 +458,7 @@ private theorem tensor_isAdmissibleShortExact {f : K ⟶ L} {g : L ⟶ M}
       exact LinearMap.mem_ker.mpr (tensor_g_f N hfg w)
     · intro z hz
       refine ⟨(tensorGradedHom N c.π).toFun z, ?_⟩
-      have hzero : ((tensorDGFunctor N).functor.map (cocycleOfHom A g).1).1 z = 0 :=
+      have hzero : ((tensorDGFunctor N).functor.map (cocycleOfHom A g).val).val z = 0 :=
         LinearMap.mem_ker.mp hz
       have hd := tensor_decomposition N hfg c z
       simp only [hzero, map_zero, add_zero] at hd
@@ -478,7 +478,7 @@ private noncomputable def tensorCompatibleSplittings {f : K ⟶ L} {g : L ⟶ M}
     apply le_antisymm
     · intro z hz
       refine ⟨((tensorCompFunctor N).map g).toFun z, ?_⟩
-      have hzero : ((tensorDGFunctor N).functor.map (gradedToHomogeneous c.π)).1 z = 0 :=
+      have hzero : ((tensorDGFunctor N).functor.map (gradedToHomogeneous c.π)).val z = 0 :=
         LinearMap.mem_ker.mp hz
       have hd := tensor_decomposition N hfg c z
       simp only [hzero, map_zero, zero_add] at hd
@@ -507,10 +507,10 @@ private noncomputable def connectingHomogeneous (c : CompatibleSplittings A f g)
 /-- Its underlying linear map is the connecting homomorphism. -/
 private theorem connectingHomogeneous_val (hfg : IsAdmissibleShortExact f g)
     (c : CompatibleSplittings A f g) (x : M.M) :
-    (connectingHomogeneous c).1 x =
+    (connectingHomogeneous c).val x =
       (connectingHom f g hfg c.s c.π c.hs c.hπ c.hker).val.toFun x := by
   refine Eq.trans ?_ ((connectingHom f g hfg c.s c.π c.hs c.hπ c.hker).property x).symm
-  change c.π.toFun (((dgCategory A).d (gradedToHomogeneous c.s)).1 x) = _
+  change c.π.toFun (((dgCategory A).d (gradedToHomogeneous c.s)).val x) = _
   rw [dgCategory_d_val]
   simp only [LinearMap.sub_apply, LinearMap.comp_apply, DifferentialGraded.gradedSign_zero,
     one_smul, map_sub]
@@ -527,7 +527,7 @@ private theorem tensor_connectingHom_toFun (hfg : IsAdmissibleShortExact f g)
         (tensorGradedHom N c.s) (tensorGradedHom N c.π)
         (tensor_g_s N c) (tensor_pi_f N c)
         (tensorCompatibleSplittings N hfg c).hker).val.toFun z =
-      ((tensorDGFunctor N).functor.map (connectingHomogeneous c)).1 z := by
+      ((tensorDGFunctor N).functor.map (connectingHomogeneous c)).val z := by
   refine ((connectingHom ((tensorCompFunctor N).map f) ((tensorCompFunctor N).map g)
     (tensor_isAdmissibleShortExact N hfg c) (tensorGradedHom N c.s) (tensorGradedHom N c.π)
     (tensor_g_s N c) (tensor_pi_f N c)
@@ -554,13 +554,13 @@ private theorem tensor_connectingHom (hfg : IsAdmissibleShortExact f g)
         (tensorCompatibleSplittings N hfg c).hker).val =
       (tensorCompFunctor N).map
           (connectingHom f g hfg c.s c.π c.hs c.hπ c.hker).val ≫
-        (tensorShiftIso N K 1).1.inv := by
+        (tensorShiftIso N K 1).val.inv := by
   refine tensorObj_hom_ext' N M _ _ ?_
   intro x y
   refine (tensor_connectingHom_toFun N hfg c _).trans ?_
   rw [(tensorDGFunctor N).map_pure (connectingHomogeneous c) x y,
     connectingHomogeneous_val hfg c x]
-  change _ = (tensorShiftIso N K 1).1.inv.toFun
+  change _ = (tensorShiftIso N K 1).val.inv.toFun
     (((tensorCompFunctor N).map
       (connectingHom f g hfg c.s c.π c.hs c.hπ c.hker).val).toFun
         (((tensorDGFunctor N).pure M).toLinearMap x y))
@@ -591,7 +591,7 @@ private noncomputable def tensorMapTriangleIso (hfg : IsAdmissibleShortExact f g
   · exact (Category.comp_id _).trans (Category.id_comp _).symm
   · exact (Category.comp_id _).trans (Category.id_comp _).symm
   · have hδ := tensor_connectingHom N hfg c
-    set ι := (tensorShiftIso N K 1).1.inv with hιdef
+    set ι := (tensorShiftIso N K 1).val.inv with hιdef
     set δ := (connectingHom f g hfg c.s c.π c.hs c.hπ c.hker).val with hδdef
     have hmap : (toHomotopyCategory B).map
           (connectingHom ((tensorCompFunctor N).map f) ((tensorCompFunctor N).map g)

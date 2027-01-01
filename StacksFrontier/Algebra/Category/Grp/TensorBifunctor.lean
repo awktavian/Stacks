@@ -110,9 +110,8 @@ groups exists**: in each total degree only the finitely many pairs `(p, q)` with
 contribute, and `AddCommGrpCat` has finite coproducts. -/
 public instance hasMapBifunctorNat (K₁ K₂ : CochainComplex AddCommGrpCat.{w} ℕ) :
     HomologicalComplex.HasMapBifunctor K₁ K₂ tensorBif.{w} (ComplexShape.up ℕ) :=
-  HomologicalComplex₂.hasTotal_of_finite _ _ (fun n => Set.Finite.subset
-    (Set.Finite.ofFinset (Finset.antidiagonal n) (fun _ => Finset.mem_antidiagonal))
-    (fun _ h => h.1))
+  HomologicalComplex₂.hasTotal_of_finite _ _ (fun n => (Finset.antidiagonal n).finite_toSet.subset
+    (fun _ h => Finset.mem_coe.mpr (Finset.mem_antidiagonal.mpr h.1)))
 
 /-- The tensor product of abelian groups, as a bifunctor on `ℕ`-indexed cochain complexes. -/
 public abbrev tensorIntBifunctorNat :

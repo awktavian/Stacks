@@ -171,15 +171,6 @@ lemma isZero_stupidTruncGEShortComplex_X₃_or_X₁ {D : Type*} [Category* D] [A
       (L.stupidTrunc (ComplexShape.embeddingUpIntGE (p + 1))) (p + 1) m (by omega))
   · exact Or.inl (isZero_single_obj_X (ComplexShape.up ℤ) p (K.X p) m (by omega))
 
-/-- A stupid truncation of a complex vanishing in degrees `< a` vanishes in degrees `< a`. -/
-lemma isStrictlyGE_stupidTruncGE (a p : ℤ) [K.IsStrictlyGE a] :
-    CochainComplex.IsStrictlyGE (K.stupidTrunc (ComplexShape.embeddingUpIntGE p)) a := by
-  rw [CochainComplex.isStrictlyGE_iff]
-  intro n hn
-  by_cases hpn : p ≤ n
-  · exact (CochainComplex.isZero_of_isStrictlyGE K a n hn).of_iso (stupidTruncGEXIso K p n hpn)
-  · exact CochainComplex.isZero_of_isStrictlyGE _ p n (by omega)
-
 end StupidTrunc
 
 end StacksDraft.StupidTruncation

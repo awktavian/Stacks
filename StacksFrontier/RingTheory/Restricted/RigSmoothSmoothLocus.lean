@@ -332,7 +332,7 @@ public theorem not_retractionIdeal_le_of_smoothAt (q : Ideal B) [q.IsPrime]
   intro hle
   have hts : ((t : B) * (s : B)) ∈ q := hle hmem
   have hpow : ∀ u : Submonoid.powers g, (u : B) ∈ q → g ∈ q := fun u hu ↦ by
-    obtain ⟨k, hk⟩ := u.2
+    obtain ⟨k, hk⟩ := u.property
     exact ‹q.IsPrime›.mem_of_pow_mem k (by rwa [show g ^ k = (u : B) from hk])
   exact hgq ((‹q.IsPrime›.mul_mem_iff_mem_or_mem.mp hts).elim (hpow t) (hpow s))
 
@@ -668,7 +668,7 @@ private theorem le_smul_of_tmul_eq_zero (M₀ : Submodule B M) (hfg : M₀.FG)
       LinearMap.lTensor (AdicCompletion K B) M₀.subtype x = 0 := by
     intro x
     induction x using TensorProduct.inductionOn with
-    | tmul s m => rw [LinearMap.lTensor_tmul]; exact hzero s m.1 m.2
+    | tmul s m => rw [LinearMap.lTensor_tmul]; exact hzero s m.val m.property
     | add x y hx hy => rw [map_add, hx, hy, add_zero]
   have hsub : Subsingleton (AdicCompletion K B ⊗[B] ↥M₀) :=
     ⟨fun x y ↦ hinj (by rw [hzero' x, hzero' y])⟩

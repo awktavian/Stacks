@@ -42,7 +42,7 @@ exactly as it does for a general stage of the tower in
 put the goodness-carrying tower of Tag 0FSH in its own file beside the flatness-carrying one.
 First, `SheafOfModules.IsGoodToposBaseChange` is stated for a sheaf of differential graded
 algebras `A : DifferentialGradedAlgebra.{w, w} (toRingCat Y.J Y.O)` over a ringed topos
-`Y : AlgebraicGeometry.RingedTopos.{v₂, u₂, w}`, so the ring universe and the module universe
+`Y : AlgebraicGeometry.RingedSite.{u₂, v₂, w}`, so the ring universe and the module universe
 are one and the same and the site carries a structure sheaf of commutative rings; that boundary
 comes from the differential graded transport along a morphism of ringed topoi and is recorded in
 `StacksFrontier/Algebra/Category/ModuleCat/Sheaf/DifferentialGradedToposDirectImage.lean`.
@@ -69,7 +69,7 @@ universe w v₁ u₁ v₂ u₂
 
 namespace SheafOfModules.DifferentialGradedModule
 
-variable {Y : AlgebraicGeometry.RingedTopos.{v₂, u₂, w}}
+variable {Y : AlgebraicGeometry.RingedSite.{u₂, v₂, w}}
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (CategoryTheory.forget RingCat.{w})]
   [Y.J.HasSheafCompose (CategoryTheory.forget AddCommGrpCat.{w})]

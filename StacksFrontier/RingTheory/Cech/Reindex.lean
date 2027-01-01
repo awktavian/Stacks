@@ -73,10 +73,10 @@ variable {f M}
 
 /-- The index set `T` with the element `k` removed, as an index of the Čech term one degree
 down. Reducible on purpose: see the implementation notes. -/
-abbrev idxErase {p : ℕ} (T : Idx r (p + 1)) (k : T.1) : Idx r p :=
-  ⟨T.1.erase k.1, by
-    have h := T.2
-    rw [Finset.card_erase_of_mem k.2]
+abbrev idxErase {p : ℕ} (T : Idx r (p + 1)) (k : T.val) : Idx r p :=
+  ⟨T.val.erase k.val, by
+    have h := T.property
+    rw [Finset.card_erase_of_mem k.property]
     omega⟩
 
 /-- The component of a summand `lof i b` at another index `j ≠ i` vanishes. -/
@@ -88,9 +88,9 @@ private theorem component_lof_of_ne {ι : Type*} [DecidableEq ι] {N : ι → Ty
 /-- The localization map applied to a component depends on the index set only through its value,
 not through the proof that the value has the right cardinality. -/
 theorem cechι_component_congr {p : ℕ} {W : Finset (Fin r)} {V V' : Idx r p} (h : V = V')
-    (z : cechTerm f M p) (hsub : V.1 ⊆ W) (hsub' : V'.1 ⊆ W) :
-    cechι f M hsub (DirectSum.component R (Idx r p) (fun t => cechMod f M t.1) V z) =
-      cechι f M hsub' (DirectSum.component R (Idx r p) (fun t => cechMod f M t.1) V' z) := by
+    (z : cechTerm f M p) (hsub : V.val ⊆ W) (hsub' : V'.val ⊆ W) :
+    cechι f M hsub (DirectSum.component R (Idx r p) (fun t => cechMod f M t.val) V z) =
+      cechι f M hsub' (DirectSum.component R (Idx r p) (fun t => cechMod f M t.val) V' z) := by
   subst h
   rfl
 
@@ -98,36 +98,38 @@ variable (f M)
 
 /-- The single summand of `Cech.cechD` landing in the component indexed by `T = insert k S`,
 rewritten as the summand of the component formula belonging to the element `k` of `T`. -/
-theorem cechD_summand (p : ℕ) (S : Idx r p) (k : ↥(S.1ᶜ)) (T : Idx r (p + 1))
-    (hT : (⟨insert k.1 S.1, by
-      rw [Finset.card_insert_of_notMem (Finset.mem_compl.mp k.2), S.2]⟩ : Idx r (p + 1)) = T)
-    (x : cechMod f M S.1) :
-    cechSign S.1 k.1 •
-      DirectSum.component R (Idx r (p + 1)) (fun t => cechMod f M t.1) T
-        (DirectSum.lof R (Idx r (p + 1)) (fun t => cechMod f M t.1)
-          ⟨insert k.1 S.1, by
-            rw [Finset.card_insert_of_notMem (Finset.mem_compl.mp k.2), S.2]⟩
+theorem cechD_summand (p : ℕ) (S : Idx r p) (k : ↥(S.valᶜ)) (T : Idx r (p + 1))
+    (hT : (⟨insert k.val S.val, by
+      rw [Finset.card_insert_of_notMem (Finset.mem_compl.mp k.property), S.property]⟩ : Idx r
+          (p + 1)) = T)
+    (x : cechMod f M S.val) :
+    cechSign S.val k.val •
+      DirectSum.component R (Idx r (p + 1)) (fun t => cechMod f M t.val) T
+        (DirectSum.lof R (Idx r (p + 1)) (fun t => cechMod f M t.val)
+          ⟨insert k.val S.val, by
+            rw [Finset.card_insert_of_notMem (Finset.mem_compl.mp k.property), S.property]⟩
           (cechι f M (Finset.subset_insert _ _) x)) =
-    cechSign T.1 k.1 • cechι f M (Finset.erase_subset k.1 T.1)
-      (DirectSum.component R (Idx r p) (fun t => cechMod f M t.1)
-        (idxErase T ⟨k.1, by rw [← hT]; exact Finset.mem_insert_self _ _⟩)
-        (DirectSum.lof R (Idx r p) (fun t => cechMod f M t.1) S x)) := by
+    cechSign T.val k.val • cechι f M (Finset.erase_subset k.val T.val)
+      (DirectSum.component R (Idx r p) (fun t => cechMod f M t.val)
+        (idxErase T ⟨k.val, by rw [← hT]; exact Finset.mem_insert_self _ _⟩)
+        (DirectSum.lof R (Idx r p) (fun t => cechMod f M t.val) S x)) := by
   subst T
-  have hS : idxErase (⟨insert k.1 S.1, by
-      rw [Finset.card_insert_of_notMem (Finset.mem_compl.mp k.2), S.2]⟩ : Idx r (p + 1))
-      ⟨k.1, Finset.mem_insert_self _ _⟩ = S :=
-    Subtype.ext (Finset.erase_insert (Finset.mem_compl.mp k.2))
+  have hS : idxErase (⟨insert k.val S.val, by
+      rw [Finset.card_insert_of_notMem (Finset.mem_compl.mp k.property),
+        S.property]⟩ : Idx r (p + 1))
+      ⟨k.val, Finset.mem_insert_self _ _⟩ = S :=
+    Subtype.ext (Finset.erase_insert (Finset.mem_compl.mp k.property))
   rw [DirectSum.component.lof_self, cechSign_insert,
-    cechι_component_congr hS (DirectSum.lof R (Idx r p) (fun t => cechMod f M t.1) S x)
-      (Finset.erase_subset k.1 (insert k.1 S.1)) (Finset.subset_insert k.1 S.1),
+    cechι_component_congr hS (DirectSum.lof R (Idx r p) (fun t => cechMod f M t.val) S x)
+      (Finset.erase_subset k.val (insert k.val S.val)) (Finset.subset_insert k.val S.val),
     DirectSum.component.lof_self]
 
 /-- **The component formula for the Čech differential.** The component of `d^p x` at a
 `(p+1)`-element index set `T` is the alternating sum, over the elements `k` of `T`, of the
 localization maps applied to the components of `x` at `T ∖ k`. -/
 theorem cechD_component (p : ℕ) (x : cechTerm f M p) (T : Idx r (p + 1)) :
-    (cechD f M p x) T = ∑ k : T.1,
-      cechSign T.1 k • cechι f M (Finset.erase_subset k.1 T.1) (x (idxErase T k)) := by
+    (cechD f M p x) T = ∑ k : T.val,
+      cechSign T.val k • cechι f M (Finset.erase_subset k.val T.val) (x (idxErase T k)) := by
   simp only [DirectSum.apply_eq_component (R := R)]
   induction x using DirectSum.induction_on with
   | zero => simp [zsmul_zero]
@@ -139,22 +141,22 @@ theorem cechD_component (p : ℕ) (x : cechTerm f M p) (T : Idx r (p + 1)) :
   | of S y =>
     rw [← DirectSum.lof_eq_of R, cechD_lof, map_sum]
     simp only [map_zsmul]
-    apply Finset.sum_bij_ne_zero (fun k _ hn => (⟨k.1, by
+    apply Finset.sum_bij_ne_zero (fun k _ hn => (⟨k.val, by
       by_contra hmem
-      have hne : (⟨insert k.1 S.1, by
-          rw [Finset.card_insert_of_notMem (Finset.mem_compl.mp k.2), S.2]⟩ :
+      have hne : (⟨insert k.val S.val, by
+          rw [Finset.card_insert_of_notMem (Finset.mem_compl.mp k.property), S.property]⟩ :
           Idx r (p + 1)) ≠ T := fun he => hmem (he ▸ Finset.mem_insert_self _ _)
-      exact hn (by rw [component_lof_of_ne hne, zsmul_zero])⟩ : T.1))
+      exact hn (by rw [component_lof_of_ne hne, zsmul_zero])⟩ : T.val))
     · exact fun _ _ _ => Finset.mem_univ _
     · intro a _ _ b _ _ hab
-      exact Subtype.ext (congrArg (fun z : T.1 => z.1) hab)
+      exact Subtype.ext (congrArg (fun z : T.val => z.val) hab)
     · intro k _ hn
       obtain rfl : S = idxErase T k := by
         by_contra hne
         exact hn (by rw [component_lof_of_ne hne, map_zero, zsmul_zero])
-      let j : ↥((idxErase T k).1ᶜ) := ⟨k.1, Finset.mem_compl.mpr (Finset.notMem_erase _ _)⟩
+      let j : ↥((idxErase T k).valᶜ) := ⟨k.val, Finset.mem_compl.mpr (Finset.notMem_erase _ _)⟩
       refine ⟨j, by simp, ?_, rfl⟩
-      rw [cechD_summand f M p _ j T (Subtype.ext (Finset.insert_erase k.2)) y]
+      rw [cechD_summand f M p _ j T (Subtype.ext (Finset.insert_erase k.property)) y]
       exact hn
     · intro k _ hn
       refine cechD_summand f M p S k T ?_ y
@@ -172,7 +174,7 @@ def localizedCongr {S T : Submonoid R} (h : S = T) :
 /-- `Cech.localizedCongr` keeps the numerator and the denominator of a fraction. -/
 theorem localizedCongr_mk {S T : Submonoid R} (h : S = T) (m : M) (t : S) :
     localizedCongr M h (LocalizedModule.mk m t) =
-      LocalizedModule.mk m (⟨t.1, show (t : R) ∈ T from h ▸ t.2⟩ : T) := by
+      LocalizedModule.mk m (⟨t.val, show (t : R) ∈ T from h ▸ t.property⟩ : T) := by
   subst h
   rfl
 
@@ -187,7 +189,7 @@ variable {s : ℕ} (g : Fin s → R) (e : Fin r ↪o Fin s) (he : ∀ i, g (e i)
 /-- A `p`-element index set for `f`, viewed as a `p`-element index set for the larger family
 `g`. -/
 abbrev reindexIdx {p : ℕ} (S : Idx r p) : Idx s p :=
-  ⟨S.1.map e.toEmbedding, by simp [S.2]⟩
+  ⟨S.val.map e.toEmbedding, by simp [S.property]⟩
 
 include he in
 /-- The two localizing submonoids agree: the products `∏_{i ∈ S.map e} g i` and `∏_{i ∈ S} f i`
@@ -219,7 +221,7 @@ theorem reindexLoc_mk_one (S : Finset (Fin r)) (m : M) :
 theorem reindexLoc_mk (S : Finset (Fin r)) (m : M) (t : cechSub g (S.map e.toEmbedding)) :
     reindexLoc f M g e he S (LocalizedModule.mk m t) =
       LocalizedModule.mk m (⟨(t : R), show (t : R) ∈ cechSub f S from
-        cechSub_reindex f g e he S ▸ t.2⟩ : cechSub f S) :=
+        cechSub_reindex f g e he S ▸ t.property⟩ : cechSub f S) :=
   localizedCongr_mk M (cechSub_reindex f g e he S) m t
 
 /-- The identification is compatible with the transition maps of the two Čech complexes. -/
@@ -242,20 +244,20 @@ theorem reindexLoc_naturality {S T : Finset (Fin r)} (h : S ⊆ T)
 component of the source at `S.map e`. -/
 def cechTermRestrict (p : ℕ) : cechTerm g M p →ₗ[R] cechTerm f M p :=
   (DirectSum.linearEquivFunOnFintype R _ _).symm.toLinearMap.comp
-    (LinearMap.pi fun S => (reindexLoc f M g e he S.1).toLinearMap.comp
+    (LinearMap.pi fun S => (reindexLoc f M g e he S.val).toLinearMap.comp
       (DirectSum.component R _ _ (reindexIdx e S)))
 
 /-- The component of the restriction map at `S` is the component of the source at `S.map e`. -/
 @[simp]
 theorem cechTermRestrict_apply (p : ℕ) (x : cechTerm g M p) (S : Idx r p) :
-    cechTermRestrict f M g e he p x S = reindexLoc f M g e he S.1 (x (reindexIdx e S)) :=
+    cechTermRestrict f M g e he p x S = reindexLoc f M g e he S.val (x (reindexIdx e S)) :=
   rfl
 
 /-- Erasing an element and reindexing commute. -/
-theorem reindexIdx_erase {p : ℕ} (T : Idx r (p + 1)) (k : T.1) :
-    idxErase (reindexIdx e T) ⟨e k.1, Finset.mem_map.mpr ⟨k.1, k.2, rfl⟩⟩ =
+theorem reindexIdx_erase {p : ℕ} (T : Idx r (p + 1)) (k : T.val) :
+    idxErase (reindexIdx e T) ⟨e k.val, Finset.mem_map.mpr ⟨k.val, k.property, rfl⟩⟩ =
       reindexIdx e (idxErase T k) :=
-  Subtype.ext (Finset.map_erase e.toEmbedding T.1 k.1).symm
+  Subtype.ext (Finset.map_erase e.toEmbedding T.val k.val).symm
 
 /-- The Čech sign is unchanged by an order-preserving reindexing of the index set. -/
 theorem cechSign_map (T : Finset (Fin r)) (k : Fin r) :
@@ -264,17 +266,17 @@ theorem cechSign_map (T : Finset (Fin r)) (k : Fin r) :
 
 include he in
 /-- The identification of localizations is compatible with erasing an index. -/
-theorem reindexLoc_erase {p : ℕ} (T : Idx r (p + 1)) (k : T.1) (x : cechTerm g M p) :
-    reindexLoc f M g e he T.1
-      (cechι g M (Finset.erase_subset (e k.1) (T.1.map e.toEmbedding))
-        (x (idxErase (reindexIdx e T) ⟨e k.1, Finset.mem_map.mpr ⟨k.1, k.2, rfl⟩⟩))) =
-      cechι f M (Finset.erase_subset k.1 T.1)
-        (reindexLoc f M g e he (T.1.erase k.1) (x (reindexIdx e (idxErase T k)))) := by
-  rw [← reindexLoc_naturality f M g e he (Finset.erase_subset k.1 T.1)]
+theorem reindexLoc_erase {p : ℕ} (T : Idx r (p + 1)) (k : T.val) (x : cechTerm g M p) :
+    reindexLoc f M g e he T.val
+      (cechι g M (Finset.erase_subset (e k.val) (T.val.map e.toEmbedding))
+        (x (idxErase (reindexIdx e T) ⟨e k.val, Finset.mem_map.mpr ⟨k.val, k.property, rfl⟩⟩))) =
+      cechι f M (Finset.erase_subset k.val T.val)
+        (reindexLoc f M g e he (T.val.erase k.val) (x (reindexIdx e (idxErase T k)))) := by
+  rw [← reindexLoc_naturality f M g e he (Finset.erase_subset k.val T.val)]
   congr 1
   exact cechι_component_congr (reindexIdx_erase e T k) x
-    (Finset.erase_subset (e k.1) (T.1.map e.toEmbedding))
-    (Finset.map_subset_map.mpr (Finset.erase_subset k.1 T.1))
+    (Finset.erase_subset (e k.val) (T.val.map e.toEmbedding))
+    (Finset.map_subset_map.mpr (Finset.erase_subset k.val T.val))
 
 include he in
 /-- **The restriction maps commute with the Čech differentials.** -/
@@ -288,14 +290,14 @@ theorem cechTermRestrict_comm (p : ℕ) (x : cechTerm g M p) :
   simp only [map_zsmul, cechTermRestrict_apply]
   symm
   refine Finset.sum_bij
-    (fun k _ => (⟨e k.1, Finset.mem_map.mpr ⟨k.1, k.2, rfl⟩⟩ : (reindexIdx e T).1))
+    (fun k _ => (⟨e k.val, Finset.mem_map.mpr ⟨k.val, k.property, rfl⟩⟩ : (reindexIdx e T).val))
     (by intros; simp) (fun a _ b _ hab => Subtype.ext (e.injective
       (congrArg Subtype.val hab))) (fun b _ => ?_) (fun k _ => ?_)
-  · obtain ⟨a, ha, hab⟩ := Finset.mem_map.mp b.2
+  · obtain ⟨a, ha, hab⟩ := Finset.mem_map.mp b.property
     exact ⟨⟨a, ha⟩, by simp, Subtype.ext hab⟩
-  · rw [show cechSign (reindexIdx e T).1 (e k.1) = cechSign T.1 k.1 from
-      cechSign_map e T.1 k.1]
-    exact congrArg (fun y => cechSign T.1 k.1 • y) (reindexLoc_erase f M g e he T k x).symm
+  · rw [show cechSign (reindexIdx e T).val (e k.val) = cechSign T.val k.val from
+      cechSign_map e T.val k.val]
+    exact congrArg (fun y => cechSign T.val k.val • y) (reindexLoc_erase f M g e he T k x).symm
 
 include he in
 /-- **The restriction map of complexes** `C^•(g; M) ⟶ C^•(f; M)`. -/
@@ -313,14 +315,14 @@ include he in
 summand indexed by the empty set, which is `M` itself. -/
 theorem cechTermRestrict_lof_zero (m : M) :
     cechTermRestrict f M g e he 0
-        (DirectSum.lof R (Idx s 0) (fun S => cechMod g M S.1) default
+        (DirectSum.lof R (Idx s 0) (fun S => cechMod g M S.val) default
           (LocalizedModule.mkLinearMap (cechSub g (∅ : Finset (Fin s))) M m)) =
-      DirectSum.lof R (Idx r 0) (fun S => cechMod f M S.1) default
+      DirectSum.lof R (Idx r 0) (fun S => cechMod f M S.val) default
         (LocalizedModule.mkLinearMap (cechSub f (∅ : Finset (Fin r))) M m) := by
   refine DirectSum.ext_component R fun S => ?_
   obtain rfl : S = default := Subsingleton.elim _ _
   rw [DirectSum.component.lof_self, ← DirectSum.apply_eq_component, cechTermRestrict_apply]
-  have h1 : ((DirectSum.lof R (Idx s 0) (fun S => cechMod g M S.1) default)
+  have h1 : ((DirectSum.lof R (Idx s 0) (fun S => cechMod g M S.val) default)
         (LocalizedModule.mkLinearMap (cechSub g (∅ : Finset (Fin s))) M m))
       (reindexIdx e (default : Idx r 0)) = LocalizedModule.mk m 1 := by
     rw [DirectSum.apply_eq_component (R := R)]

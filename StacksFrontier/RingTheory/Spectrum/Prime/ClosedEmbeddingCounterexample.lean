@@ -168,8 +168,8 @@ lies in both `p` and `q`.
 theorem injective_comap_algebraMap_cuspSubalgebra :
     Function.Injective (PrimeSpectrum.comap (algebraMap (cuspSubalgebra k) k[X])) := by
   intro p q h
-  have := p.2
-  have := q.2
+  have := p.isPrime
+  have := q.isPrime
   have h' : p.asIdeal.comap (algebraMap (cuspSubalgebra k) k[X])
       = q.asIdeal.comap (algebraMap (cuspSubalgebra k) k[X]) := by
     simpa using congrArg PrimeSpectrum.asIdeal h
@@ -185,13 +185,13 @@ theorem injective_comap_algebraMap_cuspSubalgebra :
       rw [← hcoe]
       exact (Ideal.mem_iff_of_comap_algebraMap_eq h').mp
         (p.asIdeal.pow_mem_of_mem hX 2 (by norm_num))
-    have hXq : (X : k[X]) ∈ q.asIdeal := q.2.mem_of_pow_mem 2 hsq
+    have hXq : (X : k[X]) ∈ q.asIdeal := q.isPrime.mem_of_pow_mem 2 hsq
     exact PrimeSpectrum.ext (le_antisymm
       (Ideal.le_of_comap_algebraMap_eq_of_mem hspan h' hX hXq)
       (Ideal.le_of_comap_algebraMap_eq_of_mem hspan h'.symm hXq hX))
   · have hup : algebraMap (cuspSubalgebra k) k[X] u ∉ p.asIdeal := by
       rw [hcoe]
-      exact fun hm => hX (p.2.mem_of_pow_mem 2 hm)
+      exact fun hm => hX (p.isPrime.mem_of_pow_mem 2 hm)
     have huq : algebraMap (cuspSubalgebra k) k[X] u ∉ q.asIdeal := by
       exact fun hm => hup ((Ideal.mem_iff_of_comap_algebraMap_eq h').mpr hm)
     exact PrimeSpectrum.ext (le_antisymm
@@ -232,7 +232,7 @@ theorem not_forall_exists_algebraMap_sub_mem_jacobson :
   have hJ : IsJacobsonRing ℚ[X] := inferInstance
   have hjac : (⊥ : Ideal ℚ[X]).jacobson = ⊥ := hJ.out Ideal.isRadical_bot
   rw [hjac, Ideal.mem_bot, sub_eq_zero] at ha
-  have hcoeff : (X : ℚ[X]).coeff 1 = 0 := ha ▸ a.2
+  have hcoeff : (X : ℚ[X]).coeff 1 = 0 := ha ▸ a.property
   simp at hcoeff
 
 end Polynomial

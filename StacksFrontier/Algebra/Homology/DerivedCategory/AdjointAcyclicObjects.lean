@@ -224,3 +224,24 @@ end Adjunction
 end CategoryTheory
 
 end
+
+@[expose] public noncomputable section
+open CategoryTheory CategoryTheory.Limits CategoryTheory.Abelian
+namespace CategoryTheory
+section Abstract
+universe v u₁ u₂ u₃ u₄
+namespace Adjunction
+variable {MC : Type u₁} [Category.{v} MC] [Abelian MC] [HasExt.{v} MC] [EnoughInjectives MC]
+  {MD : Type u₂} [Category.{v} MD] [Abelian MD] [EnoughInjectives MD]
+  {AC : Type u₃} [Category.{v} AC] [Abelian AC] [HasExt.{v} AC]
+  {AD : Type u₄} [Category.{v} AD] [Abelian AD] [HasExt.{v} AD] [EnoughInjectives AD]
+  {F : MC ⥤ MD} {G : MD ⥤ MC}
+
+/-- The `Ext`-acyclic class of an adjunction contains a zero object. -/
+instance containsZero_extAcyclic (adj : F ⊣ G) : (adj.extAcyclic).ContainsZero :=
+  ⟨_, isZero_zero MC, adj.extAcyclic_of_isZero (isZero_zero MC)⟩
+
+end Adjunction
+end Abstract
+end CategoryTheory
+end

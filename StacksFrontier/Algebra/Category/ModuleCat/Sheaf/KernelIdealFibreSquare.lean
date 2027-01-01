@@ -67,7 +67,7 @@ noncomputable def submoduleInclSheafSets (N : (SheafOfModules.unit R).Submodule)
 /-- The inclusion of an ideal subsheaf is, on sections, the inclusion of a submodule. -/
 lemma submoduleInclSheafSets_app (N : (SheafOfModules.unit R).Submodule) (U : Cᵒᵖ)
     (x : N.toSheafOfModules.val.obj U) :
-    (submoduleInclSheafSets N).hom.app U x = x.1 :=
+    (submoduleInclSheafSets N).hom.app U x = x.val :=
   rfl
 
 /-- **An ideal subsheaf cut out sectionwise by a morphism of sheaves of rings is the fibre of
@@ -84,7 +84,7 @@ theorem isPullback_submoduleInclSheafSets (α : R ⟶ R')
   refine hom_ext_sections fun U x ↦ ?_
   rw [(Sheaf.sectionsFunctor J U).map_comp_apply, (Sheaf.sectionsFunctor J U).map_comp_apply,
     Sheaf.sectionsFunctor_map_ringZeroHom]
-  exact (hN U x.1).1 x.2
+  exact (hN U x.val).1 x.property
 
 end FibreSquare
 

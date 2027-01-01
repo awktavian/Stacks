@@ -153,7 +153,7 @@ public theorem exists_multiJacobian_surjection_of_jacobianChart_principal
   have hgker : ∀ j, g j ∈ P.restrictedKer := by
     intro j
     rw [P.mem_restrictedKer_iff, hge j]
-    exact (f j).2
+    exact (f j).property
   -- the Jacobian determinant and its cofactor
   set Δ := P.toAlgHom (Matrix.det fun i j : Fin m ↦
     (completedNaiveCotangentComplex B P).partialDeriv (Fin.castLE hm i)

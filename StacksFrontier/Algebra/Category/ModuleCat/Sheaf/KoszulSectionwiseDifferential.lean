@@ -279,7 +279,7 @@ theorem extCoe_extKoszulD (θ : SectionwiseDual.{v, u, w, a} F) (n : ℤ) (X : C
     rw [show PresheafOfModules.Hom.app (θ.extKoszulD (Int.ofNat 0)) X x = 0 from rfl,
       extCoe_zero]
     exact (Koszul.contraction_eq_zero_of_mem_zero (θ.app X) (by
-      exact (extPowSections 0 F X x).2)).symm
+      exact (extPowSections 0 F X x).property)).symm
   | Int.ofNat (m + 1) => exact θ.extCoe_extKoszulD_succ m X x
   | Int.negSucc k =>
     rw [extCoe_eq_zero_of_neg (by omega : (Int.negSucc k) - 1 < 0), extCoe_eq_zero_of_neg

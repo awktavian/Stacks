@@ -291,14 +291,14 @@ abbrev kFlatMapLeft :
     (kFlatObjectsLeft F).FullSubcategory ⥤ (kFlatObjectsLeft F').FullSubcategory :=
   (kFlatObjectsLeft F').lift
     ((kFlatObjectsLeft F).ι ⋙ G₁.mapHomotopyCategory (ComplexShape.up ℤ))
-    (fun X => hKFlatLeft X.1.as X.2)
+    (fun X => hKFlatLeft X.obj.as X.property)
 
 /-- `G₂` on the K-flat objects of the homotopy categories. -/
 abbrev kFlatMapRight :
     (kFlatObjects F).FullSubcategory ⥤ (kFlatObjects F').FullSubcategory :=
   (kFlatObjects F').lift
     ((kFlatObjects F).ι ⋙ G₂.mapHomotopyCategory (ComplexShape.up ℤ))
-    (fun X => hKFlat X.1.as X.2)
+    (fun X => hKFlat X.obj.as X.property)
 
 /-- The left-hand square: `G₁` on the derived categories agrees with `G₁` on the left K-flat
 objects. -/

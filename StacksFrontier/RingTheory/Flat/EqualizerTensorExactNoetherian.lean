@@ -179,7 +179,7 @@ theorem _root_.TensorProduct.exists_smul_mem_of_lTensor_eq_zero {R E M : Type*} 
   clear hy
   induction w using TensorProduct.inductionOn with
   | tmul e m =>
-    have hm : φ m = 0 := m.2
+    have hm : φ m = 0 := m.property
     rw [LinearMap.comp_apply,
       IsLocalizedModule.eq_zero_iff Q.primeCompl (LocalizedModule.mkLinearMap Q.primeCompl _)]
       at hm

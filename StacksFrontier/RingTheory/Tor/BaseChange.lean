@@ -44,6 +44,8 @@ public import Mathlib.Algebra.Category.ModuleCat.FilteredColimits
 public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Closed
 public import Mathlib.Algebra.Homology.HomologicalComplexLimits
 public import Mathlib.Algebra.Homology.ShortComplex.FunctorEquivalence
+public import Mathlib.Algebra.Category.ModuleCat.AB
+public import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.HomologyFunctorAccessible
 public import Mathlib.CategoryTheory.Limits.FilteredColimitCommutesFiniteLimit
 public import Mathlib.CategoryTheory.Monoidal.Closed.Braided
 public import Mathlib.Combinatorics.Quiver.ReflQuiver
@@ -51,16 +53,20 @@ public import Mathlib.Data.ULift
 public import Mathlib.Order.ULift
 public import Mathlib.Algebra.Ring.ULift
 public import Mathlib.Algebra.Module.ULift
+public import Mathlib.CategoryTheory.Abelian.FunctorCategory
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
+import StacksFrontier.Homology.HomologyColimit
 
 /-!
 # Flat base change for `Tor`, and `Tor` commutes with filtered colimits
 
-Let `R → R'` be a flat ring map of commutative rings and let `M`, `N` be `R`-modules. Then for
-every `i` the base-change map
-`Tor_i^R(M, N) ⊗_R R' ⟶ Tor_i^{R'}(M ⊗_R R', N ⊗_R R')`
-is an isomorphism of `R'`-modules (Stacks 00M8). Here `Tor` is `CategoryTheory.Tor` on the
-monoidal abelian category `ModuleCat R`, and base change is
-`ModuleCat.extendScalars (algebraMap R R')`.
+Let `R → R'` be a flat ring map of commutative rings and let `M`, `N` be `R`-modules. Base changing
+the chosen projective resolution of `N` gives an isomorphism of `R'`-modules
+`Tor_i^R(M, N) ⊗_R R' ≅ Tor_i^{R'}(M ⊗_R R', N ⊗_R R')` for every `i`. Here `Tor` is
+`CategoryTheory.Tor` on the monoidal abelian category `ModuleCat R`, and base change is
+`ModuleCat.extendScalars (algebraMap R R')`. That the natural map of Stacks 00M7 (2), which exists
+without flatness, is an isomorphism (Stacks 00M8) is
+`StacksFrontier.RingTheory.Tor.BaseChangeComparison`.
 
 Let `(G i)` be a directed system of `R`-modules indexed by a nonempty directed preorder, and `N`
 an `R`-module. Then `Tor_n^R(-, N)` sends the direct-limit colimit cocone of `(G i)` to a colimit
@@ -76,7 +82,7 @@ cocone: `Tor_n^R(colim_i G i, N) = colim_i Tor_n^R(G i, N)` (Stacks 0BNF).
 
 ## Main results
 
-* `flat_base_change_tor`: flat base change for `Tor`.
+* `flat_base_change_tor`: the underlying morphism of `torBaseChangeIso` is an isomorphism.
 * `tor_flip_preservesColimit_directLimit`: `Tor_n^R(-, N)` preserves direct limits.
 * `tor_commutes_filtered_colimits`: `Tor` commutes with filtered colimits, with the ring, the
   index type, the modules and `N` in independent universes.
@@ -164,11 +170,11 @@ noncomputable def torBaseChangeIso [Module.Flat R R'] (i : ℕ) (M N : ModuleCat
       i).symm
 
 variable (R') in
-/-- **Flat base change for Tor.** Let `R → R'` be a flat ring map of commutative rings and let
-`M`, `N` be `R`-modules. Then for every `i` the base-change map
-`(torBaseChangeIso i M N).hom : Tor_i^R(M, N) ⊗_R R' ⟶ Tor_i^{R'}(M ⊗_R R', N ⊗_R R')`
-is an isomorphism of `R'`-modules. -/
-@[stacks 00M8]
+/-- The underlying morphism
+`(torBaseChangeIso i M N).hom : Tor_i^R(M, N) ⊗_R R' ⟶ Tor_i^{R'}(M ⊗_R R', N ⊗_R R')` of the
+base-change isomorphism is an isomorphism, for `R'` flat over `R`. This holds by construction,
+`torBaseChangeIso` being built from flatness as an isomorphism; Stacks 00M8, about the natural
+map that exists for every `R → R'`, is `isIso_torBaseChangeComparison`. -/
 theorem flat_base_change_tor [Module.Flat R R'] (i : ℕ) (M N : ModuleCat.{0} R) :
     IsIso (torBaseChangeIso (R' := R') i M N).hom :=
   inferInstance
@@ -247,136 +253,18 @@ noncomputable def torFlipObjIsoTensorComplexHomology {R : Type u} [CommRing R]
       dsimp only [Functor.comp_map, torTensorComplex]
       exact isoLeftDerivedObj_naturality_functor P ((tensoringLeft (ModuleCat.{u} R)).map φ) n)
 
-/-- The functor `shortComplexFunctor` in degree `n` on chain complexes of `R`-modules preserves
-colimits of any shape. -/
-noncomputable instance shortComplexFunctor_preservesColimitsOfShape
-    {R : Type u} [CommRing R] {ι : Type u} [Category ι] (n : ℕ) :
-    PreservesColimitsOfShape ι
-      (HomologicalComplex.shortComplexFunctor (ModuleCat.{u} R) (ComplexShape.down ℕ) n) := by
-  refine ⟨fun {K} => preservesColimit_of_preserves_colimit_cocone (colimit.isColimit K) ?_⟩
-  refine ShortComplex.isColimitOfIsColimitπ _ ?_ ?_ ?_
-  · exact isColimitOfPreserves
-      (HomologicalComplex.eval (ModuleCat.{u} R) (ComplexShape.down ℕ)
-        ((ComplexShape.down ℕ).prev n))
-      (colimit.isColimit K)
-  · exact isColimitOfPreserves
-      (HomologicalComplex.eval (ModuleCat.{u} R) (ComplexShape.down ℕ) n) (colimit.isColimit K)
-  · exact isColimitOfPreserves
-      (HomologicalComplex.eval (ModuleCat.{u} R) (ComplexShape.down ℕ)
-        ((ComplexShape.down ℕ).next n))
-      (colimit.isColimit K)
-
--- needed: `shortComplexHomologyFunctorIso`'s components are the required maps only after
--- unfolding `mapHomologyIso`/`eval` past the default transparency
-set_option backward.isDefEq.respectTransparency false in
-/-- For a diagram `K : ι ⥤ ShortComplex (ModuleCat R)`, the pointwise homology functor applied to
-`K` is naturally isomorphic to the homology (computed in the functor category) of the corresponding
-short complex `S = e.inverse.obj K` of functors. -/
-noncomputable def shortComplexHomologyFunctorIso
-    {R : Type u} [CommRing R] {ι : Type u} [Category ι] (K : ι ⥤ ShortComplex (ModuleCat.{u} R)) :
-    K ⋙ ShortComplex.homologyFunctor (ModuleCat.{u} R)
-      ≅ ((ShortComplex.functorEquivalence ι (ModuleCat.{u} R)).inverse.obj K).homology :=
-  NatIso.ofComponents
-    (fun j => ((ShortComplex.functorEquivalence ι (ModuleCat.{u} R)).inverse.obj K).mapHomologyIso
-      ((evaluation ι (ModuleCat.{u} R)).obj j))
-    (by
-      intro i j f
-      have hK : ShortComplex.homologyMap (K.map f)
-          = ShortComplex.homologyMap
-              (((ShortComplex.functorEquivalence ι (ModuleCat.{u} R)).inverse.obj K).mapNatTrans
-                ((evaluation ι (ModuleCat.{u} R)).map f)) := rfl
-      simp only [Functor.comp_map, ShortComplex.homologyFunctor_map]
-      rw [hK, ((ShortComplex.functorEquivalence ι (ModuleCat.{u} R)).inverse.obj
-          K).homologyMap_mapNatTrans
-        ((evaluation ι (ModuleCat.{u} R)).map f)]
-      simp)
-
--- needed: `shortComplexColimCocone`'s cocone fields typecheck only with the componentwise
--- colimit unfolded past the default transparency
-set_option backward.isDefEq.respectTransparency false in
-/-- The cocone on `K : ι ⥤ ShortComplex (ModuleCat R)` whose apex is the componentwise colimit
-`S.map colim`, where `S = e.inverse.obj K`, and whose legs are the colimit injections of the
-`K ⋙ πᵢ`. -/
-noncomputable def shortComplexColimCocone
-    {R : Type u} [CommRing R] {ι : Type u} [Category ι] [HasColimitsOfShape ι (ModuleCat.{u} R)]
-    (K : ι ⥤ ShortComplex (ModuleCat.{u} R)) :
-    Cocone K where
-  pt := (ShortComplex.functorEquivalence ι (ModuleCat.{u} R)).inverse.obj K |>.map
-    (colim (J := ι) (C := ModuleCat.{u} R))
-  ι :=
-    { app := fun j => ShortComplex.homMk (colimit.ι (K ⋙ ShortComplex.π₁) j)
-        (colimit.ι (K ⋙ ShortComplex.π₂) j) (colimit.ι (K ⋙ ShortComplex.π₃) j)
-        (by dsimp [ShortComplex.map]; rw [ι_colimMap]; rfl)
-        (by dsimp [ShortComplex.map]; rw [ι_colimMap]; rfl)
-      naturality := by
-        intro i j f
-        refine ShortComplex.hom_ext _ _ ?_ ?_ ?_
-        · simpa using colimit.w (K ⋙ ShortComplex.π₁) f
-        · simpa using colimit.w (K ⋙ ShortComplex.π₂) f
-        · simpa using colimit.w (K ⋙ ShortComplex.π₃) f }
-
-/-- `shortComplexColimCocone K` is a colimit cocone. -/
-noncomputable def shortComplexColimIsColimit
-    {R : Type u} [CommRing R] {ι : Type u} [Category ι] [HasColimitsOfShape ι (ModuleCat.{u} R)]
-    (K : ι ⥤ ShortComplex (ModuleCat.{u} R)) :
-    IsColimit (shortComplexColimCocone K) :=
-  ShortComplex.isColimitOfIsColimitπ _
-    (colimit.isColimit (K ⋙ ShortComplex.π₁))
-    (colimit.isColimit (K ⋙ ShortComplex.π₂))
-    (colimit.isColimit (K ⋙ ShortComplex.π₃))
-
--- needed: `shortComplexHomologyFunctor_preservesColimitsOfShape` assembles the instance from
--- the two cocone defs above, needing the same defeq past the default transparency
-set_option backward.isDefEq.respectTransparency false in
 /-- The homology functor on `ShortComplex (ModuleCat R)` preserves colimits indexed by a nonempty
-directed preorder `ι`: homology of short complexes of `R`-modules commutes with such colimits. -/
+directed preorder `ι`: homology of short complexes of `R`-modules commutes with such colimits.
+This is Mathlib's `CategoryTheory.ShortComplex.instPreservesColimitsOfShapeHomologyFunctor`, since
+colimits of `R`-modules indexed by `ι` are exact. -/
 @[ega "0 11.2.4" "special case",
   ega "0 12.4.1" "special case",
   ega "III 1.1.6" "more general",
   sga "4 XVII 5.5.6.3" "special case"]
-noncomputable instance shortComplexHomologyFunctor_preservesColimitsOfShape
+theorem shortComplexHomologyFunctor_preservesColimitsOfShape
     {R : Type u} [CommRing R] {ι : Type u} [Preorder ι] [IsDirected ι (· ≤ ·)] [Nonempty ι] :
-    PreservesColimitsOfShape ι (ShortComplex.homologyFunctor (ModuleCat.{u} R)) := by
-  have hPH : (colim (J := ι) (C := ModuleCat.{u} R)).PreservesHomology :=
-    { preservesKernels := fun {X Y} f => inferInstance
-      preservesCokernels := fun {X Y} f => inferInstance }
-  refine ⟨fun {K} => ?_⟩
-  apply preservesColimit_of_preserves_colimit_cocone
-    (t := shortComplexColimCocone K) (shortComplexColimIsColimit K)
-  refine IsColimit.ofIsoColimit
-    (colimit.isColimit (K ⋙ ShortComplex.homologyFunctor (ModuleCat.{u} R)))
-    (Cocone.ext
-      (HasColimit.isoOfNatIso (shortComplexHomologyFunctorIso K) ≪≫
-        (((ShortComplex.functorEquivalence ι (ModuleCat.{u} R)).inverse.obj K).mapHomologyIso
-          (colim (J := ι) (C := ModuleCat.{u} R))).symm) ?_)
-  intro j
-  simp only [Functor.mapCocone_ι_app, colimit.cocone_ι, Iso.trans_hom,
-    HasColimit.ι_isoOfNatIso_hom_assoc, shortComplexHomologyFunctorIso,
-    NatIso.ofComponents_hom_app]
-  set S := (ShortComplex.functorEquivalence ι (ModuleCat.{u} R)).inverse.obj K
-  let α : ((evaluation ι (ModuleCat.{u} R)).obj j) ⟶ (colim (J := ι) (C := ModuleCat.{u} R)) :=
-    { app := fun F => colimit.ι F j, naturality := fun _ _ _ => by simp }
-  rw [ShortComplex.homologyFunctor_map, Iso.symm_hom,
-    ← ShortComplex.homologyMap_mapNatTrans S α]
-  have hmaps : S.mapNatTrans α = (shortComplexColimCocone K).ι.app j := by
-    refine ShortComplex.hom_ext _ _ ?_ ?_ ?_ <;>
-      simp only [shortComplexColimCocone, S, ShortComplex.functorEquivalence,
-        ShortComplex.mapNatTrans, α, ShortComplex.homMk_τ₁, ShortComplex.homMk_τ₂,
-        ShortComplex.homMk_τ₃] <;> rfl
-  rw [hmaps]
-
-/-- The homology functor on chain complexes of `R`-modules preserves colimits indexed by a
-nonempty directed preorder. -/
-theorem homologyFunctor_preservesColimitsOfShape_of_isDirected
-    {R : Type u} [CommRing R] {ι : Type u}
-    [Preorder ι] [IsDirected ι (· ≤ ·)] [Nonempty ι] (n : ℕ) :
-    PreservesColimitsOfShape ι
-      (HomologicalComplex.homologyFunctor (ModuleCat.{u} R) (ComplexShape.down ℕ) n) := by
-  have : PreservesColimitsOfShape ι
-      (HomologicalComplex.shortComplexFunctor (ModuleCat.{u} R) (ComplexShape.down ℕ) n ⋙
-        ShortComplex.homologyFunctor (ModuleCat.{u} R)) := inferInstance
-  exact preservesColimitsOfShape_of_natIso
-    (HomologicalComplex.homologyFunctorIso (ModuleCat.{u} R) (ComplexShape.down ℕ) n).symm
+    PreservesColimitsOfShape ι (ShortComplex.homologyFunctor (ModuleCat.{u} R)) :=
+  inferInstance
 
 /-- `Tor_n^R(-, N)` sends the direct-limit colimit cocone of a directed system to a colimit
 cocone. -/
@@ -390,7 +278,8 @@ theorem tor_flip_preservesColimit_directLimit
     (N : ModuleCat.{u} R) (n : ℕ) :
     PreservesColimit (ModuleCat.directLimitDiagram G f)
       ((CategoryTheory.Tor (ModuleCat.{u} R) n).flip.obj N) := by
-  have := homologyFunctor_preservesColimitsOfShape_of_isDirected (R := R) (ι := ι) n
+  have := Stacks.HomologyColimit.preservesColimitsOfShape_homologyFunctor
+    (A := ModuleCat.{u} R) (J := ι) (ComplexShape.down ℕ) n
   exact preservesColimit_of_natIso _
     (torFlipObjIsoTensorComplexHomology N n (ProjectiveResolution.of N)).symm
 

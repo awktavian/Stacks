@@ -87,10 +87,10 @@ private noncomputable def finiteStageRestriction {A : Type u} [CommRing A] {W : 
 /-- Restriction to a finite stage is a retraction of the stage embedding. -/
 private theorem finiteStageRestriction_comp_lmapDomain {A : Type u} [CommRing A]
     {W : Type w} (E : Finset W) :
-    (finiteStageRestriction E).comp (Finsupp.lmapDomain A A (fun e : E => e.1)) =
+    (finiteStageRestriction E).comp (Finsupp.lmapDomain A A (fun e : E => e.val)) =
       LinearMap.id := by
   refine LinearMap.ext fun x => ?_
-  change (Finsupp.lmapDomain A A (fun e : E => e.1) x).comapDomain Subtype.val
+  change (Finsupp.lmapDomain A A (fun e : E => e.val) x).comapDomain Subtype.val
     (fun _ _ _ _ hab => Subtype.ext hab) = x
   exact Finsupp.comapDomain_mapDomain (f := Subtype.val) Subtype.val_injective x
 
@@ -341,8 +341,8 @@ public theorem finiteStageMap_isDPMorphism (A : DividedPowerRing.{u})
   classical
   let B := dividedPowerPolynomialDividedPowerRing A F
   let k : E → B.ideal := fun e =>
-    ⟨dividedPowerPolynomialVariable A ⟨e.1, h e.2⟩,
-      variable_mem_polynomialIdeal (ι := (F : Type w)) A ⟨e.1, h e.2⟩⟩
+    ⟨dividedPowerPolynomialVariable A ⟨e.val, h e.property⟩,
+      variable_mem_polynomialIdeal (ι := (F : Type w)) A ⟨e.val, h e.property⟩⟩
   obtain ⟨φ, hφ, -⟩ :=
     existsUnique_dPMorphism_from_dividedPowerPolynomial A E B
       (dividedPowerPolynomialCoefficientDPMorphism A F) k
@@ -354,7 +354,7 @@ public theorem finiteStageMap_isDPMorphism (A : DividedPowerRing.{u})
       finiteStageMap A h (dividedPowerPolynomialVariable A e) := by
     calc
       φA (dividedPowerPolynomialVariable A e) =
-          dividedPowerPolynomialVariable A ⟨e.1, h e.2⟩ := by
+          dividedPowerPolynomialVariable A ⟨e.val, h e.property⟩ := by
             change φ (dividedPowerPolynomialVariable A e) = _
             exact hφ.2 e
       _ = finiteStageMap A h (dividedPowerPolynomialVariable A e) := by
@@ -376,7 +376,7 @@ public theorem finiteStageMap_isDPMorphism (A : DividedPowerRing.{u})
     have hx := dp_one_mem_polynomialIdeal A E m
     have hφdp := φ.isDPMorphism.dpow_comp (n := n)
       (a := DividedPowerAlgebra.dp A 1 m) hx
-    let mF := Finsupp.lmapDomain A A (fun e : E => (⟨e.1, h e.2⟩ : F)) m
+    let mF := Finsupp.lmapDomain A A (fun e : E => (⟨e.val, h e.property⟩ : F)) m
     have h1 : φA (DividedPowerAlgebra.dp A n m) =
         φ ((dividedPowerPolynomialDividedPowers A E).dpow n
           (DividedPowerAlgebra.dp A 1 m)) := by

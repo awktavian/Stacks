@@ -124,9 +124,8 @@ private lemma finite_isAdicComplete_of_complete
   set m : Ideal R := IsLocalRing.maximalIdeal R with hm
   rw [IsAdicComplete.map_algebraMap_iff m S]
   have hHaus : IsHausdorff m S := by
-    have hjac : m ≤ (⊥ : Ideal R).jacobson := IsLocalRing.maximalIdeal_le_jacobson ⊥
     have hbot : (⨅ i, m ^ i • (⊤ : Submodule R S)) = ⊥ :=
-      Ideal.iInf_pow_smul_eq_bot_of_le_jacobson m hjac
+      Ideal.iInf_pow_smul_eq_bot_of_isLocalRing m (IsLocalRing.maximalIdeal.isMaximal R).ne_top
     refine ⟨fun x hx => ?_⟩
     have hmem : x ∈ (⨅ i, m ^ i • (⊤ : Submodule R S)) := by
       rw [Submodule.mem_iInf]
@@ -206,13 +205,13 @@ private noncomputable def coiSeq {S : Type*} [CommRing S] (J : Ideal S) {k : ℕ
 /-- The COI system `coiSeq` is compatible under the transition maps `factorPow`. -/
 private theorem coiSeq_compat {S : Type*} [CommRing S] (J : Ideal S) {k : ℕ}
     (ē : Fin k → S ⧸ J ^ 1) (hē : CompleteOrthogonalIdempotents ē) (n : ℕ) (i : Fin k) :
-    (Ideal.Quotient.factorPow J (Nat.le_succ (n+1))) ((coiSeq J ē hē (n+1)).1 i)
-      = (coiSeq J ē hē n).1 i := by
+    (Ideal.Quotient.factorPow J (Nat.le_succ (n+1))) ((coiSeq J ē hē (n+1)).val i)
+      = (coiSeq J ē hē n).val i := by
   have hlift := (coiSeq J ē hē n).property.lift_of_isNilpotent_ker
     (Ideal.Quotient.factorPow J (Nat.le_succ (n+1))) (ker_nilp J n)
     (fun i => (factorPow_surj J (Nat.le_succ (n+1))) ((coiSeq J ē hē n).val i))
   change (Ideal.Quotient.factorPow J (Nat.le_succ (n+1))) (hlift.choose i)
-      = (coiSeq J ē hē n).1 i
+      = (coiSeq J ē hē n).val i
   exact congrFun hlift.choose_spec.right i
 
 /-- Congruence modulo `I ^ n • ⊤` in a ring is membership of the difference in `I ^ n`. -/
@@ -342,9 +341,6 @@ complete orthogonal idempotents family `e` whose factor rings `S ⧸ span {1 - e
 (`S3b_factor_isAdicComplete`).
 -/
 
--- needed: `S3a_pi_single_factor_local`'s quotient-of-product manipulations only close
--- when defeq may unfold `Pi.single`/`Ideal.span` past the default transparency
-set_option backward.isDefEq.respectTransparency false in
 open Classical in
 /-- For a product `∏ T j` of commutative rings with `T i` local, the COI factor
 `(∏ T j) ⧸ span{1 - Pi.single i 1}` is local (it is `≅ T i`). -/
@@ -362,12 +358,12 @@ private lemma S3a_pi_single_factor_local (ι : Type*) [DecidableEq ι]
       refine ⟨y, ?_⟩
       ext j
       by_cases hj : j = i
-      · subst hj; simp [Pi.evalRingHom] at hy; simp [hy]
+      · subst hj; rw [Pi.evalRingHom_apply] at hy; simp [hy]
       · simp [hj]
   rw [hker]
   let f : (P ⧸ RingHom.ker (Pi.evalRingHom T i)) ≃+* T i :=
     RingHom.quotientKerEquivOfSurjective (f := Pi.evalRingHom T i)
-      (fun x => ⟨Pi.single i x, by simp [Pi.evalRingHom, Pi.single_eq_same]⟩)
+      (fun x => ⟨Pi.single i x, by rw [Pi.evalRingHom_apply, Pi.single_eq_same]⟩)
   exact RingEquiv.isLocalRing f.symm
 
 open Classical in
@@ -384,37 +380,23 @@ private lemma S3a_coi_local_transfer {A P : Type*} [CommRing A] [CommRing P]
     simp [Ideal.map_span, Set.image_singleton]
   exact (Ideal.quotientEquiv _ _ φ hmap.symm).symm.isLocalRing
 
-/-- If `I ≤ jacobson ⊥` and `mk I r` is a unit, then `r` is a unit. -/
-private lemma S3a_isUnit_of_isUnit_quot {A : Type*} [CommRing A] (I : Ideal A)
-    (hI : I ≤ (⊥ : Ideal A).jacobson) (r : A)
-    (h : IsUnit (Ideal.Quotient.mk I r)) : IsUnit r := by
-  obtain ⟨s, hs⟩ := Ideal.Quotient.mk_surjective (↑h.unit⁻¹ : A ⧸ I)
-  have hrs : Ideal.Quotient.mk I (r * s) = 1 := by
-    rw [map_mul, hs]
-    exact h.unit.mul_inv
-  have hmem : r * s - 1 ∈ I := by
-    rw [← Ideal.Quotient.eq_zero_iff_mem, map_sub, hrs, map_one, sub_self]
-  exact isUnit_of_mul_isUnit_left (by simpa using Ideal.mem_jacobson_bot.mp (hI hmem) 1)
-
 /-- A ring `A` whose quotient by an ideal `I ≤ jacobson` is local, is itself local. -/
 private lemma S3a_local_of_quot_le_jacobson (A : Type*) [CommRing A] (I : Ideal A)
-    (hI : I ≤ (⊥ : Ideal A).jacobson) [IsLocalRing (A ⧸ I)] : IsLocalRing A := by
+    (hI : I ≤ Ring.jacobson A) [IsLocalRing (A ⧸ I)] : IsLocalRing A := by
   have : Nontrivial A := (Ideal.Quotient.mk I).domain_nontrivial
+  have := isLocalHom_of_le_jacobson hI
   apply IsLocalRing.of_isUnit_or_isUnit_one_sub_self
   intro a
   rcases IsLocalRing.isUnit_or_isUnit_one_sub_self (Ideal.Quotient.mk I a) with h | h
-  · left
-    exact S3a_isUnit_of_isUnit_quot I hI a h
-  · right
-    have : IsUnit (Ideal.Quotient.mk I (1 - a)) := by rwa [map_sub, map_one]
-    exact S3a_isUnit_of_isUnit_quot I hI (1 - a) this
+  · exact .inl (IsUnit.of_map (Ideal.Quotient.mk I) a h)
+  · exact .inr (IsUnit.of_map (Ideal.Quotient.mk I) (1 - a) (by rwa [map_sub, map_one]))
 
 /-- A nilpotent ideal is contained in the Jacobson radical. -/
 private lemma S3a_nilpotent_le_jacobson (A : Type*) [CommRing A] (N : Ideal A) (h : IsNilpotent N) :
-    N ≤ (⊥ : Ideal A).jacobson := by
+    N ≤ Ring.jacobson A := by
   obtain ⟨n, hn⟩ := h
   intro x hx
-  rw [Ideal.mem_jacobson_bot]
+  rw [Ring.mem_jacobson_iff]
   intro y
   have hxnil : IsNilpotent x := ⟨n, by
     have : x ^ n ∈ N ^ n := Ideal.pow_mem_pow hx n
@@ -424,23 +406,23 @@ private lemma S3a_nilpotent_le_jacobson (A : Type*) [CommRing A] (N : Ideal A) (
 
 /-- Locality of a COI factor transfers along a quotient by a `≤ jacobson` ideal. -/
 private lemma S3a_local_factor_of_le_jacobson {A : Type*} [CommRing A] (N : Ideal A)
-    (hN : N ≤ (⊥ : Ideal A).jacobson)
+    (hN : N ≤ Ring.jacobson A)
     (a : A) [IsLocalRing ((A ⧸ N) ⧸ Ideal.span {1 - Ideal.Quotient.mk N a})] :
     IsLocalRing (A ⧸ Ideal.span {1 - a}) := by
   set C := A ⧸ Ideal.span {1 - a} with hC
   set I : Ideal C := Ideal.map (Ideal.Quotient.mk (Ideal.span {1 - a})) N with hI
-  have hImap : Ideal.map (Ideal.Quotient.mk (Ideal.span ({1-a}:Set A))) (⊥:Ideal A).jacobson
-      ≤ (⊥ : Ideal C).jacobson := by
+  have hImap : Ideal.map (Ideal.Quotient.mk (Ideal.span ({1-a}:Set A))) (Ring.jacobson A)
+      ≤ Ring.jacobson C := by
     rw [Ideal.map_le_iff_le_comap]
     intro x hx
-    rw [Ideal.mem_comap, Ideal.mem_jacobson_bot]
+    rw [Ideal.mem_comap, Ring.mem_jacobson_iff]
     intro y
     obtain ⟨y0, rfl⟩ := Ideal.Quotient.mk_surjective y
-    rw [Ideal.mem_jacobson_bot] at hx
+    rw [Ring.mem_jacobson_iff] at hx
     have h := (hx y0).map (Ideal.Quotient.mk (Ideal.span ({1-a}:Set A)))
     rw [map_add, map_mul, map_one] at h
     exact h
-  have hIle : I ≤ (⊥ : Ideal C).jacobson := le_trans (Ideal.map_mono hN) hImap
+  have hIle : I ≤ Ring.jacobson C := le_trans (Ideal.map_mono hN) hImap
   have e1 : (C ⧸ I) ≃+* A ⧸ (Ideal.span {1 - a} ⊔ N) :=
     DoubleQuot.quotQuotEquivQuotSup (Ideal.span {1 - a}) N
   have hspaneq : Ideal.span {1 - Ideal.Quotient.mk N a}
@@ -489,7 +471,7 @@ private lemma S3a_artinian_coi_fin {A : Type*} [CommRing A] [IsArtinianRing A] :
       rw [heqi]
       exact hlocB I
     exact S3a_local_factor_of_le_jacobson N
-      (S3a_nilpotent_le_jacobson A N IsArtinianRing.isNilpotent_nilradical) (ē I)
+      (S3a_nilpotent_le_jacobson A N (IsArtinianRing.isNilpotent_nilradical A)) (ē I)
   let σ : Fin (Fintype.card (MaximalSpectrum B)) ≃ MaximalSpectrum B :=
     (Fintype.equivFin (MaximalSpectrum B)).symm
   exact ⟨_, ē ∘ σ, (CompleteOrthogonalIdempotents.equiv σ).mpr hē, fun i => hlocA (σ i)⟩
@@ -527,7 +509,7 @@ private lemma S3a_exists_coi_with_local_factors
   obtain ⟨e, hecoi, heq⟩ := coi_lift J ē hē
   refine ⟨k, e, hecoi, ?_⟩
   intro i
-  have hJjac : J ≤ (⊥ : Ideal S).jacobson := IsAdicComplete.le_jacobson_bot J
+  have hJjac : J ≤ Ring.jacobson S := IsAdicComplete.le_jacobson J
   have : IsLocalRing ((S ⧸ J) ⧸ Ideal.span {1 - Ideal.Quotient.mk J (e i)}) := by
     rw [heq i]; exact hlocFib i
   exact S3a_local_factor_of_le_jacobson J hJjac (e i)
@@ -553,11 +535,8 @@ private lemma S3b_factor_isAdicComplete
   set JF : Ideal F := Ideal.map (algebraMap R F) mR with hJFdef
   have : IsAdicComplete JF F := hFcomplete
   set mF : Ideal F := IsLocalRing.maximalIdeal F with hmF
-  have hJFle : JF ≤ mF := by
-    have h1 : JF ≤ (⊥ : Ideal F).jacobson := IsAdicComplete.le_jacobson_bot JF
-    have h2 : (⊥ : Ideal F).jacobson = mF :=
-      IsLocalRing.jacobson_eq_maximalIdeal ⊥ bot_ne_top
-    rw [h2] at h1; exact h1
+  have hJFle : JF ≤ mF :=
+    (IsAdicComplete.le_jacobson JF).trans_eq (IsLocalRing.ringJacobson_eq_maximalIdeal F)
   have hArt : IsArtinianRing (F ⧸ JF) := isArtinianRing_quotient_map_maximalIdeal
   have hpow : ∃ N, mF ^ N ≤ JF := by
     have : Nontrivial (F ⧸ JF) := by
@@ -565,11 +544,11 @@ private lemma S3b_factor_isAdicComplete
       exact Ideal.Quotient.nontrivial_iff.mpr hne
     have : IsLocalRing (F ⧸ JF) :=
       IsLocalRing.of_surjective' (Ideal.Quotient.mk JF) Ideal.Quotient.mk_surjective
-    have hjacM : (⊥ : Ideal (F ⧸ JF)).jacobson = Ideal.map (Ideal.Quotient.mk JF) mF := by
-      rw [IsLocalRing.jacobson_eq_maximalIdeal ⊥ bot_ne_top]
+    have hjacM : Ring.jacobson (F ⧸ JF) = Ideal.map (Ideal.Quotient.mk JF) mF := by
+      rw [IsLocalRing.ringJacobson_eq_maximalIdeal]
       exact (IsLocalRing.map_maximalIdeal_of_surjective
         (Ideal.Quotient.mk JF) Ideal.Quotient.mk_surjective).symm
-    obtain ⟨N, hN⟩ := IsArtinianRing.isNilpotent_jacobson_bot (R := F ⧸ JF)
+    obtain ⟨N, hN⟩ := IsArtinianRing.isNilpotent_jacobson (F ⧸ JF)
     refine ⟨N, ?_⟩
     rw [hjacM, ← Ideal.map_pow] at hN
     have hle := (Ideal.map_eq_bot_iff_le_ker (Ideal.Quotient.mk JF)).mp hN

@@ -52,11 +52,11 @@ noncomputable def sigmaIsoOfIsZero {C : Type u} [Category.{v} C] [HasZeroMorphis
   hom := Sigma.ι P r
   inv := Sigma.desc fun i => if hi : i = r then eqToHom (by rw [hi]) else 0
   hom_inv_id := by
-    rw [Sigma.ι_desc]
+    rw [Sigma.ι_comp_desc]
     simp
   inv_hom_id := by
     refine Sigma.hom_ext _ _ fun i => ?_
-    rw [Category.comp_id, ← Category.assoc, Sigma.ι_desc]
+    rw [Category.comp_id, ← Category.assoc, Sigma.ι_comp_desc]
     by_cases hi : i = r
     · subst hi
       simp
@@ -99,14 +99,14 @@ theorem part_eq_bot_of_free_of_ne [Module.Finite R M] [Module.Free R M] (n : ℕ
   have hmem : (y : ExteriorAlgebra R M) ∈ ⨆ (j : ℕ) (_ : j ≠ n), ⋀[R]^j M :=
     Submodule.mem_iSup_of_mem _ (Submodule.mem_iSup_of_mem (Ne.symm hn) hy')
   exact (Submodule.mem_bot _).2
-    (Subtype.ext (Submodule.disjoint_def.mp (hindep n) _ y.2 hmem))
+    (Subtype.ext (Submodule.disjoint_def.mp (hindep n) _ y.property hmem))
 
 /-- **At the rank the degreewise annihilator of a finite free module is everything.** -/
 theorem part_eq_top_of_free [Module.Finite R M] [Module.Free R M] :
     part R M (Module.finrank R M) = ⊤ := by
   refine le_antisymm le_top fun y _ => Submodule.mem_comap.2 ?_
   rw [annihilator_eq_exteriorPower_of_free]
-  exact y.2
+  exact y.property
 
 /-- **The degreewise annihilator of a module over a trivial ring vanishes.** -/
 theorem part_eq_bot_of_subsingleton [Subsingleton R] (n : ℕ) : part R M n = ⊥ :=

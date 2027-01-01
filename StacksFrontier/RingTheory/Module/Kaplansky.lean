@@ -539,10 +539,10 @@ theorem projective_local_free_summand {R : Type*} [CommRing R] [IsLocalRing R]
     ∀ (j : ↥T) (c : ↥T → R), (i x) (j : P) ≠ ∑ k ∈ Finset.univ.erase j, (i x) (k : P) * c k := by
     intro j c heq
     refine
-      not_eq_sum_erase_of_minimal i π hπ x hmin (j : P) j.2
+      not_eq_sum_erase_of_minimal i π hπ x hmin (j : P) j.property
         (fun k => if h : k ∈ T then c ⟨k, h⟩ else 0) ?_
     rw [Finset.sum_erase_eq_sub (Finset.mem_univ j)] at heq
-    rw [Finset.sum_erase_eq_sub j.2]
+    rw [Finset.sum_erase_eq_sub j.property]
     have e3 :
       ∑ k ∈ T, (i x) k * (if h : k ∈ T then c ⟨k, h⟩ else 0) = ∑ k : ↥T, (i x) (k : P) * c k := by
       rw [← Finset.sum_coe_sort T fun k => (i x) k * (if h : k ∈ T then c ⟨k, h⟩ else 0)]

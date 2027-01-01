@@ -119,7 +119,7 @@ theorem exists_productLift {T : DifferentialGradedModule A} (c : ℤ) (φ : ∀ 
     | zero => exact ⟨0, fun i => by rw [map_zero, hzero i]⟩
     | @homogeneous n x =>
         obtain ⟨y, _, hy⟩ := hlift (n + c) (fun i => φ i (x : T.M))
-          (fun i => hgr i n (x : T.M) x.2)
+          (fun i => hgr i n (x : T.M) x.property)
         exact ⟨y, hy⟩
     | add x x' hx hx' =>
         obtain ⟨y, hy⟩ := hx

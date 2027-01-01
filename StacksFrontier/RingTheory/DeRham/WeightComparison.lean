@@ -628,7 +628,7 @@ theorem weightComponent_le_weightForms (n p : ℕ) :
     weightComponent R A n p ≤ weightForms R A n p := by
   rw [weightComponent, gradedDifferentialFormComponent_le_iff]
   intro degree a hg
-  choose c hc using fun i ↦ exists_monomial_of_mem_weightGrading R A (a i).2
+  choose c hc using fun i ↦ exists_monomial_of_mem_weightGrading R A (a i).property
   have hsum : n = degree 0 + ∑ i : Fin p, degree i.succ := by rw [hg, Fin.sum_univ_succ]
   rw [hsum]
   simp only [← hc]
@@ -706,7 +706,7 @@ theorem deRhamDifferentialWeightZero_comp_self (p : ℕ) :
     (deRhamDifferentialWeightZero R A (p + 1)).comp (deRhamDifferentialWeightZero R A p) = 0 :=
   LinearMap.ext fun x ↦ by
     refine Subtype.ext ?_
-    exact deRhamDifferential_comp_self (A := R) p x.1
+    exact deRhamDifferential_comp_self (A := R) p x.val
 
 /-- **The weight-zero de Rham complex** `Ω^•_{A[X]/R,0}`: the subcomplex of `Ω^•_{A[X]/R}` of the
 forms of weight zero for the grading of `A[X]` by the degree of `X`. -/
@@ -753,7 +753,7 @@ injective, and surjective because every weight-zero form is pulled back from `A`
 theorem bijective_inclWeightZero_f (p : ℕ) :
     Function.Bijective ((inclWeightZero R A).f p).hom := by
   refine ⟨fun ω₁ ω₂ h ↦ injective_mapExteriorPower R A p (congrArg Subtype.val h), fun x ↦ ?_⟩
-  obtain ⟨ω, hω⟩ := (weightComponent_zero_eq_range R A p).le x.2
+  obtain ⟨ω, hω⟩ := (weightComponent_zero_eq_range R A p).le x.property
   exact ⟨ω, Subtype.ext hω⟩
 
 /-- In every degree the pullback of forms is an isomorphism onto the weight-zero forms. -/
@@ -918,12 +918,12 @@ def laurentWeightEquiv (n : ℕ) (hn : 0 < n) (p : ℕ) :
       rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
       intro y hy
       refine Subtype.ext ?_
-      exact eq_zero_of_mem_weightComponent_of_mapExteriorPower_eq_zero R A n p y.2
+      exact eq_zero_of_mem_weightComponent_of_mapExteriorPower_eq_zero R A n p y.property
         (congrArg Subtype.val hy),
      by
       intro z
       obtain ⟨y, hy, hz⟩ :=
-        (map_weightComponent_eq_laurentWeightComponent R A n p hn).ge z.2
+        (map_weightComponent_eq_laurentWeightComponent R A n p hn).ge z.property
       exact ⟨⟨y, hy⟩, Subtype.ext hz⟩⟩
 
 /-- The isomorphism of clause (3) is the restriction of forms. -/

@@ -192,10 +192,10 @@ public theorem decompose_smul_coe (ℬ : ℕ → Submodule R' B) [GradedAlgebra 
   | zero => simp
   | @homogeneous m b =>
       rcases eq_or_ne m n with rfl | hmn
-      · rw [DirectSum.decompose_of_mem_same ℬ ((ℬ m).smul_mem r b.2),
-          DirectSum.decompose_of_mem_same ℬ b.2]
-      · rw [DirectSum.decompose_of_mem_ne ℬ ((ℬ m).smul_mem r b.2) hmn,
-          DirectSum.decompose_of_mem_ne ℬ b.2 hmn, smul_zero]
+      · rw [DirectSum.decompose_of_mem_same ℬ ((ℬ m).smul_mem r b.property),
+          DirectSum.decompose_of_mem_same ℬ b.property]
+      · rw [DirectSum.decompose_of_mem_ne ℬ ((ℬ m).smul_mem r b.property) hmn,
+          DirectSum.decompose_of_mem_ne ℬ b.property hmn, smul_zero]
   | add b c hb hc =>
       simp only [smul_add, DirectSum.decompose_add, DirectSum.add_apply, Submodule.coe_add,
         hb, hc]
@@ -251,15 +251,15 @@ public theorem exists_homogeneous_preimage (n : ℕ) (x : A) (hx : x ∈ 𝒜 n)
     | zero => simp
     | @homogeneous m b =>
         rcases eq_or_ne m n with rfl | hmn
-        · rw [DirectSum.decompose_of_mem_same ℬ b.2,
-            DirectSum.decompose_of_mem_same 𝒜 (h.map_mem_grade m b b.2)]
-        · rw [DirectSum.decompose_of_mem_ne ℬ b.2 hmn,
-            DirectSum.decompose_of_mem_ne 𝒜 (h.map_mem_grade m b b.2) hmn, map_zero]
+        · rw [DirectSum.decompose_of_mem_same ℬ b.property,
+            DirectSum.decompose_of_mem_same 𝒜 (h.map_mem_grade m b b.property)]
+        · rw [DirectSum.decompose_of_mem_ne ℬ b.property hmn,
+            DirectSum.decompose_of_mem_ne 𝒜 (h.map_mem_grade m b b.property) hmn, map_zero]
     | add b c hb hc =>
         rw [map_add, DirectSum.decompose_add, DirectSum.add_apply, Submodule.coe_add, hb, hc,
           DirectSum.decompose_add, DirectSum.add_apply, Submodule.coe_add, map_add]
   obtain ⟨b₀, hb₀⟩ := h.surjective x
-  refine ⟨((DirectSum.decompose ℬ b₀ n : ℬ n) : B), (DirectSum.decompose ℬ b₀ n).2, ?_⟩
+  refine ⟨((DirectSum.decompose ℬ b₀ n : ℬ n) : B), (DirectSum.decompose ℬ b₀ n).property, ?_⟩
   rw [← key b₀, hb₀, DirectSum.decompose_of_mem_same 𝒜 hx]
 
 /-- The square of the lifted operator is an unsigned derivation: the two Koszul signs of the
@@ -314,7 +314,7 @@ public theorem D_comp_D_mul (b c : B) :
   | @homogeneous i b =>
       induction c using DirectSum.Decomposition.inductionOn ℬ with
       | zero => simp
-      | @homogeneous j c => exact hom i j b c b.2 c.2
+      | @homogeneous j c => exact hom i j b c b.property c.property
       | add c c' hc hc' =>
           simp only [mul_add, map_add, hc, hc']
           abel
@@ -498,7 +498,7 @@ public theorem derivation_mem_grade (n : ℕ) (x : A) (hx : x ∈ 𝒜 (n + 2)) 
   obtain ⟨β, hβ⟩ := h.exists_eq_generator_mul (h.map_D_comp_D b)
   rw [hβ] at hDD
   refine ⟨π ((DirectSum.decompose ℬ β n : ℬ n) : B),
-    h.map_mem_grade n _ (DirectSum.decompose ℬ β n).2, ?_⟩
+    h.map_mem_grade n _ (DirectSum.decompose ℬ β n).property, ?_⟩
   rw [← hb, h.derivation_mk_map_eq (hβ.trans (generator_mul_eq_of_mem_grade ℬ f hDD))]
 
 /-- The derivation vanishes in degree zero. -/
@@ -622,10 +622,10 @@ public theorem coe_decompose_addMonoidHom
   · intro i y
     by_cases hin : i = n
     · subst hin
-      rw [DirectSum.decompose_of_mem_same ℬ y.2,
-        DirectSum.decompose_of_mem_same 𝒜 (hg i (y : B) y.2)]
-    · rw [DirectSum.decompose_of_mem_ne ℬ y.2 hin,
-        DirectSum.decompose_of_mem_ne 𝒜 (hg i (y : B) y.2) hin]
+      rw [DirectSum.decompose_of_mem_same ℬ y.property,
+        DirectSum.decompose_of_mem_same 𝒜 (hg i (y : B) y.property)]
+    · rw [DirectSum.decompose_of_mem_ne ℬ y.property hin,
+        DirectSum.decompose_of_mem_ne 𝒜 (hg i (y : B) y.property) hin]
       exact (map_zero g).symm
   · intro y z hy hz
     rw [map_add, DirectSum.decompose_add, DirectSum.decompose_add, DirectSum.add_apply,
@@ -800,7 +800,7 @@ public theorem exists_derivation_of_differentialLift
       map_add' := fun b c => by apply Subtype.ext; simp [mul_add] }
   have hmulF_surj : Function.Surjective mulF := by
     intro y
-    obtain ⟨c, hc⟩ := (hπker (y : B)).mp (RingHom.mem_ker.mp y.2)
+    obtain ⟨c, hc⟩ := (hπker (y : B)).mp (RingHom.mem_ker.mp y.property)
     exact ⟨c, Subtype.ext hc.symm⟩
   obtain ⟨κ, hκ⟩ := exists_addMonoidHom_comp_of_surjective mulF hmulF_surj
     ((J.mkQ.toAddMonoidHom).comp (π : B →+* A).toAddMonoidHom)

@@ -50,7 +50,7 @@ theorem nonempty_ringEquiv_localization_of_surjective {R B : Type*} [CommRing R]
   have : IsLocalization.AtPrime B ((maximalIdeal B).comap φ) := by
     rw [IsLocalization.AtPrime, isLocalization_iff]
     refine ⟨fun y => ?_, fun z => ?_, fun {x y} h => ⟨1, by rw [hφ h]⟩⟩
-    · exact notMem_maximalIdeal.mp y.2
+    · exact notMem_maximalIdeal.mp y.property
     · obtain ⟨c, t, ht, hct⟩ := hsurj z
       exact ⟨⟨c, ⟨t, notMem_maximalIdeal.mpr ht⟩⟩, hct⟩
   exact ⟨(IsLocalization.algEquiv ((maximalIdeal B).comap φ).primeCompl
@@ -65,7 +65,7 @@ theorem isFractionRing_of_isScalarTower (A R K : Type*) [CommRing A] [IsDomain A
     (hinj : Function.Injective (algebraMap R K)) : IsFractionRing R K := by
   rw [IsFractionRing, isLocalization_iff]
   refine ⟨fun y => ?_, fun z => ?_, fun {x y} h => ⟨1, by rw [hinj h]⟩⟩
-  · have hy : (y : R) ≠ 0 := nonZeroDivisors.ne_zero y.2
+  · have hy : (y : R) ≠ 0 := nonZeroDivisors.ne_zero y.property
     exact Ne.isUnit ((map_ne_zero_iff _ hinj).mpr hy)
   · obtain ⟨a, b, hb, rfl⟩ := IsFractionRing.div_surjective A z
     have hb0 : algebraMap A K b ≠ 0 :=
@@ -107,8 +107,8 @@ theorem exists_affineBlowup_localization_of_essFiniteType (A B : Type u) [CommRi
   have hIint : IsIntegrallyClosed I :=
     integralClosure.isIntegrallyClosedOfFiniteExtension (R := Cb) K (L := K)
   let eDI : D ≃+* I :=
-    { toFun := fun x => ⟨x.1, x.2⟩
-      invFun := fun x => ⟨x.1, x.2⟩
+    { toFun := fun x => ⟨x.val, x.property⟩
+      invFun := fun x => ⟨x.val, x.property⟩
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl
       map_mul' := fun _ _ => rfl

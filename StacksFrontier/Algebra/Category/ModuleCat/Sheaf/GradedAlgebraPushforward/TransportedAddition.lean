@@ -29,8 +29,8 @@ instance hasBinaryProductSheafType {C : Type u} [Category.{v, u} C]
   inferInstance
 
 private lemma pushforwardModules_additive
-    {X : RingedTopos.{u, u, u}}
-    {Y : RingedTopos.{u', u', u'}}
+    {X : RingedSite.{u, u, u}}
+    {Y : RingedSite.{u', u', u'}}
     (f : RingedToposHom X Y) :
     Functor.Additive
       (f.pushforwardModules) := by
@@ -329,7 +329,7 @@ lemma transportedBinaryMap_add_right
 /-- The comparison between the underlying sheaf of a direct image of modules and the direct image
 of the underlying sheaf intertwines the two additions. -/
 lemma pushforwardModulesUnderlyingIso_addition
-    {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
+    {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w'}}
     [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
     [Y.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
     [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w'})]
@@ -356,8 +356,8 @@ lemma pushforwardModulesUnderlyingIso_addition
   naturalIso_transportedModuleAddition _ _ f.pushforwardModulesUnderlyingIso M
 
 lemma pushforwardModules_underlying_plus_naturality
-    {X : RingedTopos.{u, u, u}}
-    {Y : RingedTopos.{u', u', u'}}
+    {X : RingedSite.{u, u, u}}
+    {Y : RingedSite.{u', u', u'}}
     (f : RingedToposHom X Y)
     (M : SheafOfModules ((Stacks.SheafOfModules.Tensor.ringSheaf (J := X.J)) X.O))
     [IsIso (prodComparison

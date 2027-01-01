@@ -51,7 +51,7 @@ universe u v
 private theorem ideal_le_jacobson_bot {R : Type u} [CommRing R] (I : Ideal R)
     (hI : ∀ x : R, x ∈ I → IsUnit (1 + x)) : I ≤ Ideal.jacobson (⊥ : Ideal R) := by
   intro x hx
-  rw [Ideal.mem_jacobson_bot]
+  rw [Ideal.jacobson_bot, Ring.mem_jacobson_iff]
   intro y
   have hxy : x * y ∈ I := I.mul_mem_right y hx
   simpa [mul_comm, add_comm] using hI (x * y) hxy

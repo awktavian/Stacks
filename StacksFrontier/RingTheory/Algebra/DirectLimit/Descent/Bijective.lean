@@ -79,14 +79,15 @@ explicitly through `modJ`.
 open scoped Classical in
 /-- The `A i₀`-module structure on `A j.val` for `j` in the cofinal subtype
 `{i // i₀ ≤ i}`, via the transition ring map `f i₀ j.val`. -/
-@[reducible] noncomputable def modJ (j : {i : ι // i₀ ≤ i}) : Module (A i₀) (A j.1) :=
+@[reducible] noncomputable def modJ (j : {i : ι // i₀ ≤ i}) : Module (A i₀) (A j.val) :=
   ((f i₀ j.val j.property).toAlgebra).toModule
 
 open scoped Classical in
 /-- Transition maps of the module direct system `(A j)_{i₀ ≤ j}`: the ring map
 `f j.val k.val` viewed as an `A i₀`-linear map. -/
 noncomputable def gJ (j k : {i : ι // i₀ ≤ i}) (h : j ≤ k) :
-    @LinearMap (A i₀) (A i₀) _ _ (RingHom.id _) (A j.1) (A k.1) _ _ (modJ A f i₀ j) (modJ A f i₀ k)
+    @LinearMap (A i₀) (A i₀) _ _ (RingHom.id _) (A j.val) (A k.val) _ _ (modJ A f i₀ j) (modJ
+        A f i₀ k)
         :=
   letI := (f i₀ j.val j.property).toAlgebra
   letI := (f i₀ k.val k.property).toAlgebra
@@ -106,14 +107,14 @@ noncomputable def gJ (j k : {i : ι // i₀ ≤ i}) (h : j ≤ k) :
 omit [IsDirected ι fun x1 x2 ↦ x1 ≤ x2] [Nonempty ι] in
 open scoped Classical in
 /-- The transition map `gJ j k h` agrees with the ring map `f j.1 k.1 h` on elements. -/
-@[simp] lemma gJ_apply (j k : {i : ι // i₀ ≤ i}) (h : j ≤ k) (x : A j.1) :
-    gJ A f i₀ j k h x = f j.1 k.1 h x := rfl
+@[simp] lemma gJ_apply (j k : {i : ι // i₀ ≤ i}) (h : j ≤ k) (x : A j.val) :
+    gJ A f i₀ j k h x = f j.val k.val h x := rfl
 
 open scoped Classical in
 /-- The maps `gJ` make `(A j)_{i₀ ≤ j}` a directed system of `A i₀`-modules over the
 cofinal subtype `{i // i₀ ≤ i}`. -/
-instance dsJ : DirectedSystem (fun j : {i : ι // i₀ ≤ i} => A j.1)
-    (fun j k h => (gJ A f i₀ j k h : A j.1 → A k.1)) := by
+instance dsJ : DirectedSystem (fun j : {i : ι // i₀ ≤ i} => A j.val)
+    (fun j k h => (gJ A f i₀ j k h : A j.val → A k.val)) := by
   constructor
   · intro j x
     simp only [gJ_apply]
@@ -148,8 +149,8 @@ open scoped Classical in
 `A i₀`-linearly isomorphic to the module direct limit, compatibly with the structure maps. -/
 lemma exists_linearEquiv_modColim :
     ∃ Ψ : Colim A f ≃ₗ[A i₀] ModColim A f i₀,
-      ∀ (j : {i : ι // i₀ ≤ i}) (x : A j.1),
-        Ψ (Ring.DirectLimit.of A (fun i j h => (f i j h : A i → A j)) j.1 x)
+      ∀ (j : {i : ι // i₀ ≤ i}) (x : A j.val),
+        Ψ (Ring.DirectLimit.of A (fun i j h => (f i j h : A i → A j)) j.val x)
           = ModColim.of A f i₀ j x := by
   classical
   let g : ∀ j : {i : ι // i₀ ≤ i},
@@ -251,8 +252,9 @@ noncomputable def ofColimLin (j : {i : ι // i₀ ≤ i}) :
 omit [IsDirected ι fun x1 x2 ↦ x1 ≤ x2] [Nonempty ι] [DirectedSystem A fun i j h ↦ ⇑(f i j h)] in
 open scoped Classical in
 /-- The linear map `ofColimLin j` agrees with `Ring.DirectLimit.of` at `j.1` on elements. -/
-@[simp] lemma ofColimLin_apply (j : {i : ι // i₀ ≤ i}) (x : A j.1) :
-    ofColimLin A f i₀ j x = Ring.DirectLimit.of A (fun i j h => (f i j h : A i → A j)) j.1 x := rfl
+@[simp] lemma ofColimLin_apply (j : {i : ι // i₀ ≤ i}) (x : A j.val) :
+    ofColimLin A f i₀ j x =
+      Ring.DirectLimit.of A (fun i j h => (f i j h : A i → A j)) j.val x := rfl
 
 /-- There is an `A i₀`-linear equivalence `Colim A f ≃ ModColim A f i₀` sending `ofColimLin j` to
 `ModColim.of j`. -/

@@ -108,7 +108,7 @@ public theorem span_dpVariableGenerators_eq_augIdeal (A : Type u) [CommRing A] (
     refine Ideal.sum_mem _ fun k hk ↦ ?_
     refine Submodule.smul_of_tower_mem _ _ ?_
     obtain ⟨i₀, hi₀⟩ : ∃ i₀, i₀ ∈ (k : Multiset ι) :=
-      Multiset.exists_mem_of_ne_zero fun h ↦ hn (by simpa [h] using k.2.symm)
+      Multiset.exists_mem_of_ne_zero fun h ↦ hn (by simpa [h] using k.property.symm)
     have hi₀s : i₀ ∈ m.support := (Finset.mem_sym_iff.mp hk) i₀ hi₀
     have hcount : Multiset.count i₀ (k : Multiset ι) ≠ 0 := Multiset.count_ne_zero.mpr hi₀
     rw [← Finset.mul_prod_erase _ _ hi₀s]

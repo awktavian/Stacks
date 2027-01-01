@@ -646,9 +646,6 @@ private theorem map_id_injective_of_injective (F K : Type*) [Field F] [Field K] 
     Function.Injective (Algebra.TensorProduct.map (AlgHom.id K K) ι) :=
   Module.Flat.lTensor_preserves_injective_linearMap (R := F) (M := K) ι.toLinearMap hι
 
-set_option synthInstance.maxHeartbeats 40000 in
--- needed: instance search in `geomIrred_tensor_sep_isDomain` (the directed-colimit
--- field/domain instances) exceeds the default instance-search budget
 /-- (B) Stacks 0G33 algebraic core: assemble the colimit argument. `F^sep = ⋃ finite separable L`,
 so `K ⊗[F] F^sep = ⋃ (K ⊗[F] L)` along injective (flatness of `K/F`, Step 2) transition maps;
 each `K ⊗[F] L` is a field/domain (B2); a directed union of domains is a domain (B3). -/

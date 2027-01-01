@@ -475,7 +475,6 @@ open AlgebraicGeometry RingedSpaceModuleAdjunction
 -- `structureSheafRing` reduces to `Y.presheaf ⋙ forget₂ _ _`, while the stalk instances
 -- below are stated at `Y.sheaf.obj`; unfolding `SheafedSpace.sheaf` for instance search is what
 -- identifies the two.
-attribute [local instance_reducible] AlgebraicGeometry.SheafedSpace.sheaf
 
 /-- **Tag 01CH, symmetric clause, on a ringed space**, for the chosen package
 `SheafOfModules.ringedSpaceAlgebras` of the three algebras of Section 17.21: the stalk of the

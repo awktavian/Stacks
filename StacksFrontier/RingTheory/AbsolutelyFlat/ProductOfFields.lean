@@ -83,7 +83,7 @@ theorem Module.Flat.of_forall_fg_ideal_exists_mul_eq_self {R : Type*} [CommRing 
   -- `x ↦ e * x` retracts the inclusion `J ↪ R`, and split injections survive `· ⊗ M`
   exact rTensor_injective_of_retraction (M := M)
     ((LinearMap.mulLeft R e).codRestrict J fun x => J.mul_mem_right x heJ)
-    (LinearMap.ext fun y => Subtype.ext (hey y y.2))
+    (LinearMap.ext fun y => Subtype.ext (hey y y.property))
 
 /-- If every element of a set `s` of functions vanishes at the coordinate `i`, then so does
 every element of the submodule it generates. -/

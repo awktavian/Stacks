@@ -2,11 +2,12 @@ module
 
 public import Mathlib.Algebra.GroupWithZero.Submonoid.CancelMulZero
 public import Mathlib.Algebra.Lie.OfAssociative
-public import Mathlib.NumberTheory.RamificationInertia.Basic -- deprecated_module: ignore
 public import Mathlib.Order.CompletePartialOrder
+public import Mathlib.RingTheory.Finiteness.Quotient
 public import Mathlib.RingTheory.Flat.TorsionFree
 public import Mathlib.RingTheory.Henselian
 public import Mathlib.RingTheory.Polynomial.Eisenstein.IsIntegral
+public import Mathlib.RingTheory.RamificationInertia.Basic
 public import Mathlib.RingTheory.RegularLocalRing.Defs
 public import Mathlib.RingTheory.SimpleRing.Principal
 public import StacksCore.LinearAlgebra.Matrix.CommSemiring
@@ -42,6 +43,9 @@ uniformizer `π_B` of the integral closure satisfying `π_B^q = π + πⁿ b` an
 
 ## Main results
 
+* `Stacks.KummerExtension.isTotallyRamified_of_ramificationIdx_eq_finrank`: an extension whose
+  integral closure is a discrete valuation ring with ramification index `[L : K]` is totally
+  ramified.
 * `Stacks.KummerExtension.finrank_K1`: `[K₁ : K] = n`.
 * `Stacks.KummerExtension.integralClosure_eq_adjoin`: `A₁ = A[π']`.
 * `Stacks.KummerExtension.isDiscreteValuationRing_A1`: `A₁` is a discrete valuation ring.
@@ -74,13 +78,11 @@ to be `integralClosure A L`, the integral closure of `A` in `L`. The residue
 extension at a prime `m` lying over `m_A` is the field extension
 `(A / m_A) -> (B / m)` provided by `Ideal.Quotient.algebraOfLiesOver`. -/
 
--- `Ideal.inertiaDeg'` has no semantics-preserving replacement here: `Ideal.inertiaDeg` is a
--- different definition (residue fields of localizations), equal only under `LiesOver` plus
--- maximality, so migrating would change this statement.
-set_option linter.deprecated false in
 /-- A finite extension `L / K` is totally ramified with respect to `A` if
 `B = integralClosure A L` has a unique maximal ideal `m` lying over the maximal ideal `m_A` of `A`,
-and the residue field extension `kappa(m) / kappa_A` has inertia degree `1`. -/
+and the residue field extension `kappa(m) / kappa_A` has inertia degree `1`. Since `m` lies over
+`m_A` and both are maximal, Mathlib's `Ideal.inertiaDeg` is the degree `[B / m : A / m_A]`
+(`Ideal.inertiaDeg_eq_of_isMaximal`). -/
 def IsTotallyRamified (A K L : Type*)
     [CommRing A] [IsLocalRing A] [Field K] [Field L]
     [Algebra A K] [Algebra A L] [Algebra K L] [IsScalarTower A K L]
@@ -89,7 +91,7 @@ def IsTotallyRamified (A K L : Type*)
     m.LiesOver (IsLocalRing.maximalIdeal A) ∧
     (∀ m' : Ideal (integralClosure A L), m'.IsMaximal →
       m'.LiesOver (IsLocalRing.maximalIdeal A) → m' = m) ∧
-    Ideal.inertiaDeg' (IsLocalRing.maximalIdeal A) m = 1
+    m.inertiaDeg A = 1
 
 /-- A finite separable extension `L / K` is tamely ramified with respect to `A` if, for
 `B = integralClosure A L` and every maximal ideal `m` of `B` lying over `m_A`, the residue
@@ -106,6 +108,37 @@ def IsTamelyRamified (A K L : Type*)
       (ringChar (A ⧸ IsLocalRing.maximalIdeal A) = 0 ∨
         Nat.Coprime (ringChar (A ⧸ IsLocalRing.maximalIdeal A))
           (Ideal.ramificationIdx' (IsLocalRing.maximalIdeal A) m))
+
+/-- Let `A` be a discrete valuation ring with fraction field `K` and `L / K` a finite extension
+whose integral closure `B` of `A` is a discrete valuation ring, finite and torsion-free over `A`.
+If the ramification index of the maximal ideal of `B` over that of `A` is the degree `[L : K]`,
+then `L / K` is totally ramified with respect to `A`: the fundamental identity
+`∑ e f = [B : A] = [L : K]` (`Ideal.sum_ramification_inertia_eq_finrank`) has a single term, so
+the inertia degree is `1`. -/
+theorem isTotallyRamified_of_ramificationIdx_eq_finrank (A K L : Type*)
+    [CommRing A] [IsDomain A] [IsDiscreteValuationRing A] [Field K] [Field L]
+    [Algebra A K] [IsFractionRing A K] [Algebra K L] [Algebra A L] [IsScalarTower A K L]
+    [Module.Finite K L] [IsDiscreteValuationRing (integralClosure A L)]
+    [IsFractionRing (integralClosure A L) L] [Module.Finite A (integralClosure A L)]
+    [Module.IsTorsionFree A (integralClosure A L)] {q : ℕ} (hdegree : Module.finrank K L = q)
+    (hram : Ideal.ramificationIdx' (IsLocalRing.maximalIdeal A)
+      (IsLocalRing.maximalIdeal (integralClosure A L)) = q) :
+    IsTotallyRamified A K L := by
+  set B := integralClosure A L
+  set p := IsLocalRing.maximalIdeal A
+  set m := IsLocalRing.maximalIdeal B
+  have hp : p ≠ ⊥ := IsDiscreteValuationRing.not_a_field A
+  have : m.LiesOver p := ⟨(IsLocalRing.eq_maximalIdeal (Ideal.IsMaximal.under A m)).symm⟩
+  refine ⟨m, inferInstance, inferInstance, fun m' hm' _ ↦ IsLocalRing.eq_maximalIdeal hm', ?_⟩
+  have : Fintype (p.primesOver B) := (Algebra.QuasiFinite.finite_primesOver p).fintype
+  have hsum := Ideal.sum_ramification_inertia_eq_finrank p B
+  rw [Fintype.sum_eq_single (Ideal.primesOver.mk p m) fun P hP ↦ absurd (Subtype.ext
+      (IsLocalRing.eq_maximalIdeal (Ideal.IsPrime.isMaximal inferInstance
+        (Ideal.ne_bot_of_liesOver_of_ne_bot hp P.val)))) hP,
+    ← Ideal.ramificationIdx'_eq_ramificationIdx p m hp, hram,
+    ← IsFractionRing.finrank_eq A K B L, hdegree] at hsum
+  exact Nat.eq_of_mul_eq_mul_left (Module.finrank_pos.trans_eq hdegree)
+    (hsum.trans (mul_one q).symm)
 
 /-! ## The Kummer extension `K_1 = K[pi^{1/n}]` and its ring of integers -/
 

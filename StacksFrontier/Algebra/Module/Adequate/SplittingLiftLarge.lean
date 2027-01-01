@@ -15,11 +15,12 @@ single-universe diagonal: a weight-homogeneous element of the quotient term of a
 lifts to a weight-homogeneous element of its middle term, and the middle term of a short exact
 sequence commutes with flat base change as soon as its two outer terms do.
 
-Everything is stated for `AdequateFunctor.ModuleValuedFunctor.{max u v w, v} A`: the algebras
-are objects of `CommAlgCat.{max u v} A` and the values lie in `Type (max u v w)`, so the value
-universe `w` is independent of the universe `v` of the algebra carriers and of the universe `u`
-of the base ring. `StacksFrontier.Algebra.Module.Adequate.Splitting` proves the same statements at
-the diagonal `ModuleValuedFunctor.{u, u} A`; those are left untouched.
+Everything is stated for `PresheafOfModules.{max u v w} (AdequateFunctor.algebraRingDiagram.{v} A)`:
+the algebras are objects of `CommAlgCat.{max u v} A` and the values lie in `Type (max u v w)`, so
+the value universe `w` is independent of the universe `v` of the algebra carriers and of the
+universe `u` of the base ring. `StacksFrontier.Algebra.Module.Adequate.Splitting` proves the same
+statements at the diagonal `PresheafOfModules.{u} (algebraRingDiagram.{u} A)`; those are left
+untouched.
 
 ## Main definitions
 
@@ -87,7 +88,7 @@ the block. -/
 public lemma algebraMapValueLarge_comp {A : Type u} [CommRing A]
     {B C D : Type (max u v)} [CommRing B] [CommRing C] [CommRing D]
     [Algebra A B] [Algebra A C] [Algebra A D]
-    (F : ModuleValuedFunctor.{max u v w, v} A) (f : B →ₐ[A] C) (g : C →ₐ[A] D)
+    (F : PresheafOfModules.{max u v w} (algebraRingDiagram.{v} A)) (f : B →ₐ[A] C) (g : C →ₐ[A] D)
     (x : algebraValueLarge F B) :
     algebraMapValueLarge F g (algebraMapValueLarge F f x) =
       algebraMapValueLarge F (g.comp f) x :=
@@ -96,7 +97,7 @@ public lemma algebraMapValueLarge_comp {A : Type u} [CommRing A]
 /-- The transition map along the identity is the identity. -/
 public lemma algebraMapValueLarge_id {A : Type u} [CommRing A]
     {B : Type (max u v)} [CommRing B] [Algebra A B]
-    (F : ModuleValuedFunctor.{max u v w, v} A) (x : algebraValueLarge F B) :
+    (F : PresheafOfModules.{max u v w} (algebraRingDiagram.{v} A)) (x : algebraValueLarge F B) :
     algebraMapValueLarge F (AlgHom.id A B) x = x :=
   F.presheaf.map_id_apply _ x
 
@@ -105,7 +106,7 @@ concrete-category coercion, which is the spelling goals produced by `PresheafOfM
 use. -/
 public lemma algebraMapValueLarge_naturality' {A : Type u} [CommRing A]
     {B C : Type (max u v)} [CommRing B] [CommRing C] [Algebra A B] [Algebra A C]
-    {F G : ModuleValuedFunctor.{max u v w, v} A} (η : F ⟶ G) (f : B →ₐ[A] C)
+    {F G : PresheafOfModules.{max u v w} (algebraRingDiagram.{v} A)} (η : F ⟶ G) (f : B →ₐ[A] C)
     (x : algebraValueLarge F B) :
     η.app (Opposite.op (Opposite.op (CommAlgCat.of A C))) (algebraMapValueLarge F f x) =
       algebraMapValueLarge G f (η.app (Opposite.op (Opposite.op (CommAlgCat.of A B))) x) :=
@@ -115,7 +116,8 @@ public lemma algebraMapValueLarge_naturality' {A : Type u} [CommRing A]
 
 /-- A morphism of module-valued functors preserves the weight spaces. -/
 public lemma weightSpace_map_large {A : Type u} [CommRing A] {B : Type (max u v)}
-    [CommRing B] [Algebra A B] {F G : ModuleValuedFunctor.{max u v w, v} A} (η : F ⟶ G)
+    [CommRing B] [Algebra A B] {F G : PresheafOfModules.{max u v w} (algebraRingDiagram.{v} A)}
+    (η : F ⟶ G)
     (𝒜 : ℕ → Submodule A B) [GradedAlgebra 𝒜] (k : ℤ)
     (x : F.obj (Opposite.op (Opposite.op (CommAlgCat.of A B))))
     (hx : x ∈ LaurentLarge.weightSpace A B F 𝒜 k) :
@@ -129,7 +131,7 @@ change, every weight-`k` element of the target lifts to a weight-`k` element of 
 Independent-universe form. -/
 public lemma exists_weightSpace_lift_of_epi_large {A : Type u} [CommRing A]
     {B : Type (max u v)} [CommRing B] [Algebra A B]
-    {E L : ModuleValuedFunctor.{max u v w, v} A} (p : E ⟶ L) [Epi p]
+    {E L : PresheafOfModules.{max u v w} (algebraRingDiagram.{v} A)} (p : E ⟶ L) [Epi p]
     (hE : LaurentLarge.PreservesFlatBaseChange.{u, max u v, max u v w} A E)
     (hL : LaurentLarge.PreservesFlatBaseChange.{u, max u v, max u v w} A L)
     (𝒜 : ℕ → Submodule A B) [GradedAlgebra 𝒜] (k : ℤ)
@@ -167,7 +169,7 @@ public lemma exists_weightSpace_lift_of_epi_large {A : Type u} [CommRing A]
 `AdequateFunctor.LaurentLarge.PreservesFlatBaseChange`. -/
 public noncomputable def baseChangeValueMap {A : Type u} [CommRing A]
     {B C : Type (max u v)} [CommRing B] [CommRing C] [Algebra A B] [Algebra A C]
-    (F : ModuleValuedFunctor.{max u v w, v} A) (f : B →ₐ[A] C) :
+    (F : PresheafOfModules.{max u v w} (algebraRingDiagram.{v} A)) (f : B →ₐ[A] C) :
     letI : Algebra B C := f.toRingHom.toAlgebra
     C ⊗[B] algebraValueLarge F B →ₗ[C] algebraValueLarge F C := by
   letI : Algebra B C := f.toRingHom.toAlgebra
@@ -206,7 +208,7 @@ public noncomputable def baseChangeValueMap {A : Type u} [CommRing A]
 /-- The canonical base-change map on a pure tensor. -/
 public lemma baseChangeValueMap_tmul {A : Type u} [CommRing A]
     {B C : Type (max u v)} [CommRing B] [CommRing C] [Algebra A B] [Algebra A C]
-    (F : ModuleValuedFunctor.{max u v w, v} A) (f : B →ₐ[A] C) :
+    (F : PresheafOfModules.{max u v w} (algebraRingDiagram.{v} A)) (f : B →ₐ[A] C) :
     letI : Algebra B C := f.toRingHom.toAlgebra
     ∀ (c : C) (x : algebraValueLarge F B),
       baseChangeValueMap F f (c ⊗ₜ[B] x) = c • algebraMapValueLarge F f x :=
@@ -215,7 +217,7 @@ public lemma baseChangeValueMap_tmul {A : Type u} [CommRing A]
 /-- The canonical base-change map is natural in the module-valued functor. -/
 public lemma baseChangeValueMap_naturality {A : Type u} [CommRing A]
     {B C : Type (max u v)} [CommRing B] [CommRing C] [Algebra A B] [Algebra A C]
-    {F G : ModuleValuedFunctor.{max u v w, v} A} (η : F ⟶ G) (f : B →ₐ[A] C) :
+    {F G : PresheafOfModules.{max u v w} (algebraRingDiagram.{v} A)} (η : F ⟶ G) (f : B →ₐ[A] C) :
     letI : Algebra B C := f.toRingHom.toAlgebra
     ∀ t, baseChangeValueMap G f
         (LinearMap.lTensor C
@@ -236,7 +238,7 @@ public lemma baseChangeValueMap_naturality {A : Type u} [CommRing A]
 is bijective. Independent-universe form. -/
 public lemma baseChangeValueMap_bijective {A : Type u} [CommRing A]
     {B C : Type (max u v)} [CommRing B] [CommRing C] [Algebra A B] [Algebra A C]
-    (F : ModuleValuedFunctor.{max u v w, v} A)
+    (F : PresheafOfModules.{max u v w} (algebraRingDiagram.{v} A))
     (hF : LaurentLarge.PreservesFlatBaseChange.{u, max u v, max u v w} A F)
     (f : B →ₐ[A] C)
     (hf : letI : Algebra B C := f.toRingHom.toAlgebra; Module.Flat B C) :
@@ -288,7 +290,8 @@ public lemma bijective_of_exact_ladder
 /-- Commuting with flat base change passes to the middle term of a short exact sequence of
 module-valued functors. Independent-universe form. -/
 public lemma preservesFlatBaseChange_of_shortExact_large {A : Type u} [CommRing A]
-    (S : ShortComplex (ModuleValuedFunctor.{max u v w, v} A)) (hS : S.ShortExact)
+    (S : ShortComplex (PresheafOfModules.{max u v w} (algebraRingDiagram.{v} A)))
+    (hS : S.ShortExact)
     (h₁ : LaurentLarge.PreservesFlatBaseChange.{u, max u v, max u v w} A S.X₁)
     (h₃ : LaurentLarge.PreservesFlatBaseChange.{u, max u v, max u v w} A S.X₃) :
     LaurentLarge.PreservesFlatBaseChange.{u, max u v, max u v w} A S.X₂ := by

@@ -98,7 +98,7 @@ def cokernelIsoCokernelLocalClosureRange (f : M₁ ⟶ N) :
     cokernel f ≅ cokernel (localClosure N (presheafRangeSubmodule f.val)).ι :=
   haveI : Epi (toLocalClosureRange f) := epi_toLocalClosureRange f
   cokernelIsoOfEq (toLocalClosureRange_ι f).symm ≪≫
-    cokernelEpiComp (toLocalClosureRange f) (localClosure N (presheafRangeSubmodule f.val)).ι
+    cokernelEpiComp (localClosure N (presheafRangeSubmodule f.val)).ι (toLocalClosureRange f)
 
 /-- The image factorisation read on cokernels carries the projection onto the cokernel of the
 morphism to the projection onto the quotient by the subobject it generates. -/

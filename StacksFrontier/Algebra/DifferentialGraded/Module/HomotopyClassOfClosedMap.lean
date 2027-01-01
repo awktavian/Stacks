@@ -65,7 +65,7 @@ def homogeneousMapOfHomShift {k : ℤ} (F : M ⟶ N.shift k) : HomogeneousMap A 
 /-- The homogeneous map read off a homomorphism into a shift has that homomorphism's underlying
 linear map. -/
 @[simp] theorem homogeneousMapOfHomShift_val {k : ℤ} (F : M ⟶ N.shift k) :
-    (homogeneousMapOfHomShift A F).1 = F.toFun :=
+    (homogeneousMapOfHomShift A F).val = F.toFun :=
   rfl
 
 /-- The homogeneous map underlying a homomorphism into a shift is closed for the Hom
@@ -102,10 +102,10 @@ theorem homotopic_iff_homotopic_sub_zero (f g : M ⟶ N) :
 difference of the corresponding homogeneous maps is a boundary for the Hom differential. -/
 theorem toHomotopyCategory_map_eq_iff_exists_homogeneousMapDifferential {k : ℤ}
     {f g : HomogeneousMap A M N k} {F G : M ⟶ N.shift k}
-    (hF : F.toFun = f.1) (hG : G.toFun = g.1) :
+    (hF : F.toFun = f.val) (hG : G.toFun = g.val) :
     (toHomotopyCategory A).map F = (toHomotopyCategory A).map G ↔
       ∃ c : HomogeneousMap A M N (k - 1),
-        (homogeneousMapDifferential A c).1 = (f.1 : M.M →ₗ[R] N.M) - g.1 := by
+        (homogeneousMapDifferential A c).val = (f.val : M.M →ₗ[R] N.M) - g.val := by
   refine (CategoryTheory.Quotient.functor_map_eq_iff (homotopyRel A) F G).trans ?_
   refine (homotopic_iff_homotopic_sub_zero A F G).trans ?_
   refine (homotopic_zero_iff_exists_homogeneousMapDifferential A (f - g) (F - G)

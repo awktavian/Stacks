@@ -282,9 +282,8 @@ abbrev complementOpenScalars : A →+*
 `Spec A` is an additive functor. -/
 instance additive_evaluation_complementZeroLocus :
     (SheafOfModules.evaluation (Spec (CommRingCat.of A)).ringCatSheaf
-      (op (complementZeroLocus A J))).Additive := by
-  dsimp [SheafOfModules.evaluation]
-  infer_instance
+      (op (complementZeroLocus A J))).Additive where
+  map_add := rfl
 
 /-- **The cohomology of the derived sections functor of Stacks 0DWR is classical sheaf
 cohomology.** The degree-`p` cohomology of the total right derived functor `RΓ(U, -)` on the

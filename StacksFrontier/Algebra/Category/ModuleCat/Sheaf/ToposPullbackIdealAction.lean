@@ -55,7 +55,7 @@ theorem idealSetInclusion_prodMap_moduleSMulHom
     Functor.map_comp_apply, map_prodMap_apply, map_fst_prodObjMk, map_snd_prodObjMk,
     sectionsFunctor_map_moduleSMulHom, sectionsFunctor_map_moduleZeroHom]
   set a := (sectionsFunctor J X).map prod.fst s
-  exact hI X _ a.2 _
+  exact hI X _ a.property _
 
 variable (P : Sheaf J (Type w) ⥤ Type t) [PreservesFiniteProducts P]
 

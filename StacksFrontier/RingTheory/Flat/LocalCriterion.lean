@@ -139,7 +139,7 @@ private lemma rTensor_subtype_injective_of_isZero_Tor'_one {R : Type u} [CommRin
   have hzero : ModuleCat.ofHom (maximalIdeal R).subtype ≫ ModuleCat.ofHom (maximalIdeal R).mkQ
       = 0 := by
     ext x
-    exact Ideal.Quotient.eq_zero_iff_mem.mpr x.2
+    exact Ideal.Quotient.eq_zero_iff_mem.mpr x.property
   have hSE := ModuleCat.shortComplex_shortExact
     (ShortComplex.mk (ModuleCat.ofHom (maximalIdeal R).subtype)
       (ModuleCat.ofHom (maximalIdeal R).mkQ) hzero)

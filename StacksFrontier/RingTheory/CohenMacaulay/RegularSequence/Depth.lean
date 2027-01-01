@@ -319,7 +319,7 @@ theorem depth_le_supportDim_self_quot {R : Type*} [CommRing R] [IsNoetherianRing
     have hne : Module.support R N ≠ ∅ := by
       rw [Ne, Module.support_eq_empty_iff]
       exact not_subsingleton N
-    rw [← Set.nonempty_iff_ne_empty] at hne
+    rw [Set.ne_empty_iff_nonempty] at hne
     exact hne.to_subtype
   obtain ⟨e, he⟩ := WithBot.ne_bot_iff_exists.mp hbot
   -- `he : ↑e = supportDim R N`.  Reduce the goal to `depth ≤ e` in `ℕ∞`.
@@ -462,9 +462,6 @@ theorem exists_isRegular_length_eq_depth_of_depth_ne_top {R : Type*} [CommRing R
         ((ms.length : ℕ∞) = Module.depthSup R (IsLocalRing.maximalIdeal R) M) := by
   exact exists_isRegular_length_eq_depth_aux hfin
 
--- needed: `depth_quotSMulTop_succ_le_depth`'s `decide` on `¬0 ≤ none` in `ℕ∞` only reduces
--- its `Decidable` instance at `default` transparency
-set_option backward.isDefEq.respectTransparency false in
 /-- **Depth drops by at least one modulo a regular element.**  For an `R`-regular element
 `r ∈ m_R`, the depth of `N = QuotSMulTop r R` drops by at least one:
 `depth R m_R N + 1 ≤ depth R m_R R`.
@@ -535,9 +532,6 @@ theorem depth_quotSMulTop_succ_le_depth {R : Type*} [CommRing R] [IsNoetherianRi
   rw [hdepthSR]
   exact le_sSup hmemSR
 
--- needed: `depth_self_ne_top`'s `decide` on `¬0 ≤ none` in `ℕ∞` only reduces its
--- `Decidable` instance at `default` transparency
-set_option backward.isDefEq.respectTransparency false in
 /-- **`depth R m_R R` is finite** for a Noetherian local ring `R`.
 Regular-sequence lengths in `m_R` are bounded by `supportDim R R = ringKrullDim R`,
 which is finite (`ringKrullDim_ne_top`), so the depth `sSup` is `≠ ⊤`.  No

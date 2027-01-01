@@ -74,7 +74,7 @@ variable {R : Type u} [CommRing R] {M : Type v} [AddCommGroup M] [Module R M]
 private theorem idealMap_surjective_of_surjective {S : Type*} [CommRing S] [Algebra R S]
     (hsurj : Function.Surjective (algebraMap R S)) (I : Ideal R) :
     Function.Surjective (Algebra.idealMap S I) := fun z => by
-  obtain ⟨y, hy, hyz⟩ := (Ideal.mem_map_iff_of_surjective _ hsurj).mp z.2
+  obtain ⟨y, hy, hyz⟩ := (Ideal.mem_map_iff_of_surjective _ hsurj).mp z.property
   exact ⟨⟨y, hy⟩, Subtype.ext hyz⟩
 
 /-- The exactness of `M ⊗_R L → M ⊗_R K → M/LM`, for ideals `L ≤ K` of `R`, read with the tensor
@@ -106,7 +106,7 @@ private theorem rTensor_subtype_map_mk_injective_of_exact {L K : Ideal R} (hLK :
   have hqsurj : Function.Surjective q :=
     idealMap_surjective_of_surjective Ideal.Quotient.mk_surjective K
   have hqL : q ∘ₗ Submodule.inclusion hLK = 0 :=
-    LinearMap.ext fun y => Subtype.ext ((Submodule.Quotient.mk_eq_zero L).mpr y.2)
+    LinearMap.ext fun y => Subtype.ext ((Submodule.Quotient.mk_eq_zero L).mpr y.property)
   have hqsub : ((Ideal.map (Ideal.Quotient.mk L) K).subtype.restrictScalars R) ∘ₗ q
       = L.mkQ ∘ₗ K.subtype := LinearMap.ext fun _ => rfl
   refine injective_of_exact_comp_of_surjective
@@ -243,7 +243,7 @@ private theorem lTensor_range_subtype_le_pow_smul_top {R : Type*} [CommRing R] {
       exact Submodule.add_mem _ hy hz
   rintro _ ⟨z, rfl⟩
   induction z using TensorProduct.inductionOn with
-  | tmul m x => simpa using key m _ (hsub (hN x.2))
+  | tmul m x => simpa using key m _ (hsub (hN x.property))
   | add u v hu hv => rw [map_add]; exact Submodule.add_mem _ hu hv
 
 /-- If `M/Iⁿ⁺¹M` is flat over `R/Iⁿ⁺¹` for every `n`, then every element of the kernel of
@@ -293,7 +293,7 @@ private theorem exists_mem_primeCompl_smul_eq_zero {S : Type*} [CommRing S] [IsN
     exact ⟨z, hz, 1, rfl⟩
   obtain ⟨t, ht⟩ := (IsLocalizedModule.mk'_eq_zero'
     (LocalizedModule.mkLinearMap (Submonoid.powers g) N) (1 : Submonoid.powers g)).mp h0
-  obtain ⟨k, hk⟩ := t.2
+  obtain ⟨k, hk⟩ := t.property
   exact ⟨⟨t, hk ▸ pow_mem hgq k⟩, by simpa [Submonoid.smul_def] using ht⟩
 
 /-- Let `R → S` be a ring map with `R` and `S` Noetherian and `M` a finite `S`-module such that

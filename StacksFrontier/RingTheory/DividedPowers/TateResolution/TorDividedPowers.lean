@@ -91,7 +91,7 @@ variable {R : Type u} {A : Type v} [CommRing R] [Ring A] [Algebra R A]
 pieces. -/
 public def gradeDifferential (n : ℕ) : 𝒜 (n + 1) →ₗ[R] 𝒜 n :=
   (d.comp (𝒜 (n + 1)).subtype).codRestrict (𝒜 n)
-    fun x ↦ IsDifferentialGradedAlgebra.d_mem (𝒜 := 𝒜) (d := d) x.2
+    fun x ↦ IsDifferentialGradedAlgebra.d_mem (𝒜 := 𝒜) (d := d) x.property
 
 /-- `gradeDifferential` is `d` on the underlying elements. -/
 @[simp]
@@ -105,7 +105,7 @@ public theorem exact_gradeDifferential
       ∃ z : A, z ∈ 𝒜 (n + 1) ∧ d z = x) (n : ℕ) :
     Function.Exact (gradeDifferential 𝒜 d (n + 1)) (gradeDifferential 𝒜 d n) := by
   refine fun x ↦ ⟨fun hx ↦ ?_, ?_⟩
-  · obtain ⟨z, hz, hdz⟩ := hex (n + 1) x (Nat.succ_pos n) x.2 (congrArg Subtype.val hx)
+  · obtain ⟨z, hz, hdz⟩ := hex (n + 1) x (Nat.succ_pos n) x.property (congrArg Subtype.val hx)
     exact ⟨⟨z, hz⟩, Subtype.ext hdz⟩
   · rintro ⟨y, rfl⟩
     exact Subtype.ext (IsDifferentialGradedAlgebra.d_sq_zero (𝒜 := 𝒜) (d := d) (y : A))

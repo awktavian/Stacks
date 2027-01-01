@@ -164,7 +164,7 @@ theorem bijective_tensorSMulHomToMap [Module.Flat R S] :
   refine ⟨fun a b hab => ?_, fun y => ?_⟩
   · exact (I.injective_tensorSMulHom_iff S).mpr
       (Module.Flat.iff_rTensor_injective'.mp ‹Module.Flat R S› I) (congrArg Subtype.val hab)
-  · obtain ⟨v, hv⟩ := (I.mem_map_algebraMap_iff_exists_tensorSMulHom S (y : S)).mp y.2
+  · obtain ⟨v, hv⟩ := (I.mem_map_algebraMap_iff_exists_tensorSMulHom S (y : S)).mp y.property
     exact ⟨v, Subtype.ext hv⟩
 
 /-- The extended ideal `I S` is `I ⊗[R] S` when `S` is flat over `R`.  Applied to `I ^ 2` and
@@ -201,7 +201,7 @@ def toMapCotangent : ↥I →ₗ[R] (I.map (algebraMap R S)).Cotangent :=
 `I S ⧸ (I S) ^ 2`. -/
 theorem toMapCotangent_apply (x : I) :
     I.toMapCotangent S x = (I.map (algebraMap R S)).toCotangent
-      ⟨algebraMap R S (x : R), Ideal.mem_map_of_mem _ x.2⟩ :=
+      ⟨algebraMap R S (x : R), Ideal.mem_map_of_mem _ x.property⟩ :=
   rfl
 
 /-- The products `I · I` die in the conormal module of the extended ideal, because they map into
@@ -213,7 +213,7 @@ theorem smul_top_le_ker_toMapCotangent :
   rw [LinearMap.mem_ker, toMapCotangent_apply, Ideal.toCotangent_eq_zero, pow_two]
   change algebraMap R S ((r • x : ↥I) : R) ∈ _
   rw [show ((r • x : ↥I) : R) = r * (x : R) from rfl, map_mul]
-  exact Ideal.mul_mem_mul (Ideal.mem_map_of_mem _ hr) (Ideal.mem_map_of_mem _ x.2)
+  exact Ideal.mul_mem_mul (Ideal.mem_map_of_mem _ hr) (Ideal.mem_map_of_mem _ x.property)
 
 /-- The map `I ⧸ I ^ 2 → I S ⧸ (I S) ^ 2` induced by the structure map `R → S`. -/
 def mapCotangentHom : I.Cotangent →ₗ[R] (I.map (algebraMap R S)).Cotangent :=
@@ -224,7 +224,7 @@ def mapCotangentHom : I.Cotangent →ₗ[R] (I.map (algebraMap R S)).Cotangent :
 @[simp]
 theorem mapCotangentHom_toCotangent (x : I) :
     I.mapCotangentHom S (I.toCotangent x) = (I.map (algebraMap R S)).toCotangent
-      ⟨algebraMap R S (x : R), Ideal.mem_map_of_mem _ x.2⟩ :=
+      ⟨algebraMap R S (x : R), Ideal.mem_map_of_mem _ x.property⟩ :=
   rfl
 
 /-- **The canonical map of conormal modules.** The `R`-linear map
@@ -266,7 +266,7 @@ the affine picture of the surjectivity half of [Stacks Project, Tag 0473].  Ever
 theorem surjective_cotangentBaseChange : Function.Surjective (I.cotangentBaseChange S) := by
   intro y
   obtain ⟨x, rfl⟩ := (I.map (algebraMap R S)).toCotangent_surjective y
-  obtain ⟨v, hv⟩ := (I.mem_map_algebraMap_iff_exists_tensorSMulHom S (x : S)).mp x.2
+  obtain ⟨v, hv⟩ := (I.mem_map_algebraMap_iff_exists_tensorSMulHom S (x : S)).mp x.property
   refine ⟨LinearMap.rTensor S I.toCotangent v, ?_⟩
   refine (I.map (algebraMap R S)).cotangentToQuotientSquare_injective ?_
   rw [cotangentToQuotientSquare_cotangentBaseChange_rTensor, hv,
@@ -290,7 +290,7 @@ theorem rTensor_toCotangent_inclusion (w : ↥(I ^ 2) ⊗[R] S) :
         (LinearMap.rTensor S (Submodule.inclusion (Ideal.pow_le_self two_ne_zero)) w) = 0 := by
   rw [← LinearMap.rTensor_comp_apply,
     show I.toCotangent ∘ₗ Submodule.inclusion (Ideal.pow_le_self two_ne_zero) = 0 from
-      LinearMap.ext fun x => (Ideal.toCotangent_eq_zero _ _).mpr x.2]
+      LinearMap.ext fun x => (Ideal.toCotangent_eq_zero _ _).mpr x.property]
   simp
 
 /-- **The canonical map of conormal modules is injective over a flat base.** An element of

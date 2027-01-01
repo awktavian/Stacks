@@ -127,7 +127,7 @@ theorem exists_algHom_of_isStrictHenselization [IsLocalRing A] (h : IsAbsoluteIn
   obtain ⟨hhens, hsep⟩ := h.isStrictlyHenselian_atPrime C q hCloc
   have := hhens
   have : IsLocalHom (algebraMap A C) := by
-    refine ((local_hom_TFAE (algebraMap A C)).out 4 1).mp fun a ha => ?_
+    refine ((local_hom_tfae (algebraMap A C)).out 4 1).mp fun a ha => ?_
     rw [Ideal.mem_comap, IsScalarTower.algebraMap_apply A B C,
       IsLocalization.AtPrime.to_map_mem_maximal_iff C q _ hCloc]
     exact Ideal.mem_comap.mp (hq ▸ ha)

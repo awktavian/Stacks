@@ -181,7 +181,7 @@ theorem derivedBaseChangeComparison_snd_app_unit
           ((ModuleCat.restrictScalars.{max v uR uA uRp uAp} f).mapDerivedCategory.obj W) ≫
         (ModuleCat.restrictScalars.{max v uR uA uRp uAp} g).mapDerivedCategory.map
           ((derivedBaseChangeComparison.{uR, uA, uRp, uAp, v} f g h i sq
-            L_g L_h alpha_g alpha_h).2.1.app W) =
+            L_g L_h alpha_g alpha_h).2.val.app W) =
       (ModuleCat.restrictScalars.{max v uR uA uRp uAp} f).mapDerivedCategory.map
           ((derivedExtensionScalarsAdjunction.{uA, uAp, max v uR uRp} h L_h alpha_h).unit.app W) ≫
         rho.app (L_h.obj W) := by
@@ -204,7 +204,7 @@ theorem derivedBaseChangeComparison_snd_app_unit
     (Functor.whiskerLeft ((ModuleCat.restrictScalars.{max v uR uA uRp uAp} f).mapDerivedCategory)
         (derivedExtensionScalarsAdjunction.{uR, uRp, max v uA uAp} g L_g alpha_g).unit ≫
       Functor.whiskerRight (derivedBaseChangeComparison.{uR, uA, uRp, uAp, v} f g h i sq
-          L_g L_h alpha_g alpha_h).2.1
+          L_g L_h alpha_g alpha_h).2.val
         ((ModuleCat.restrictScalars.{max v uR uA uRp uAp} g).mapDerivedCategory))
     (Functor.whiskerRight
           (derivedExtensionScalarsAdjunction.{uA, uAp, max v uR uRp} h L_h alpha_h).unit

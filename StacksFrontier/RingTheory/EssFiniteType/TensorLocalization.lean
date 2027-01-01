@@ -86,9 +86,9 @@ private theorem isLocalization_comap_isUnit_of_le {F S : Type*} [CommRing F] [Co
     (h : IsLocalization ((IsUnit.submonoid S).comap (algebraMap A₀ S)) S) :
     IsLocalization ((IsUnit.submonoid S).comap (algebraMap A S)) S := by
   rw [isLocalization_iff] at h ⊢
-  refine ⟨fun y => y.2, fun z => ?_, fun {x y} hxy => ⟨1, by rw [Subtype.ext hxy]⟩⟩
+  refine ⟨fun y => y.property, fun z => ?_, fun {x y} hxy => ⟨1, by rw [Subtype.ext hxy]⟩⟩
   obtain ⟨⟨x, y⟩, e⟩ := h.2.1 z
-  exact ⟨⟨⟨x.1, hle x.2⟩, ⟨⟨y.1.1, hle y.1.2⟩, y.2⟩⟩, e⟩
+  exact ⟨⟨⟨x.val, hle x.property⟩, ⟨⟨y.val.val, hle y.val.property⟩, y.property⟩⟩, e⟩
 
 /-- **A field extension essentially of finite type is a localization of a global complete
 intersection subalgebra.** Let `B/F` be an extension of fields which is finitely generated as a

@@ -91,7 +91,7 @@ private theorem isFractionRing_of_isLocalization_of_isFractionRing {R : Type*} [
     [IsScalarTower R Rₛ T] [IsFractionRing Rₛ T] : IsFractionRing R T := by
   have hM : M ≤ R⁰ := le_nonZeroDivisors_of_isLocalization M Rₛ
   have hu : ∀ y : M, IsUnit (algebraMap R (FractionRing R) (y : R)) := fun y =>
-    isUnit_iff_ne_zero.mpr (IsFractionRing.to_map_ne_zero_of_mem_nonZeroDivisors (hM y.2))
+    isUnit_iff_ne_zero.mpr (IsFractionRing.to_map_ne_zero_of_mem_nonZeroDivisors (hM y.property))
   let _ : Algebra Rₛ (FractionRing R) := (IsLocalization.lift (M := M) hu).toAlgebra
   have : IsScalarTower R Rₛ (FractionRing R) :=
     .of_algebraMap_eq fun x => (IsLocalization.lift_eq hu x).symm
@@ -315,7 +315,7 @@ private theorem isPurelyInseparable_fixedField_top (K M : Type*) [Field K] [Fiel
   refine ⟨Algebra.IsIntegral.isIntegral x, fun hx => ?_⟩
   obtain ⟨y, hy⟩ := IntermediateField.mem_bot.mp (mem_bot_of_isSeparable_of_forall_algEquiv_eq
     (show IsSeparable K (x : M) by rwa [IsSeparable, ← IntermediateField.minpoly_eq])
-    fun σ => (IntermediateField.mem_fixedField_iff _ _).mp x.2 σ (Subgroup.mem_top σ))
+    fun σ => (IntermediateField.mem_fixedField_iff _ _).mp x.property σ (Subgroup.mem_top σ))
   exact ⟨y, Subtype.ext (by simpa using hy)⟩
 
 /-- Over a Noetherian ring, an `R`-subalgebra of a module-finite `R`-subalgebra is
@@ -336,8 +336,21 @@ public theorem module_finite_integralClosure_of_injective {R A B : Type*} [CommR
   have := hB
   .of_injective
     ((f.comp (integralClosure R A).val).codRestrict (integralClosure R B)
-      (fun x => x.2.map f)).toLinearMap
+      (fun x => x.property.map f)).toLinearMap
     fun _ _ h => Subtype.ext (hf (congrArg Subtype.val h))
+
+/-- The integral closure of a Noetherian integrally closed domain `A` in a finite separable
+extension `M` of its field of fractions `F` is a finite `A`-module (Tag 032L).
+
+It is stated for an arbitrary ring `A` and applied below to a subalgebra of a field: elaborating
+`IsIntegralClosure.finite` directly at such a subalgebra sends instance search through the actions
+of the ambient field on the integral closure, past the default budget. -/
+private theorem module_finite_integralClosure_of_isIntegrallyClosed (A F M : Type*) [CommRing A]
+    [IsDomain A] [IsNoetherianRing A] [IsIntegrallyClosed A] [Field F] [Algebra A F]
+    [IsFractionRing A F] [Field M] [Algebra F M] [Algebra A M] [IsScalarTower A F M]
+    [FiniteDimensional F M] [Algebra.IsSeparable F M] :
+    Module.Finite A (integralClosure A M) :=
+  IsIntegralClosure.finite A F M _
 
 /-- If the integral closure `R'` of a Noetherian domain `R` in a finite extension `F` of its field
 of fractions `K` is a finite `R`-module, then so is the integral closure of `R` in any finite
@@ -361,7 +374,7 @@ private theorem module_finite_integralClosure_of_isSeparable (R K F M : Type*) [
   have : IsIntegrallyClosed (integralClosure R F) :=
     integralClosure.isIntegrallyClosedOfFiniteExtension K
   have : Module.Finite (integralClosure R F) (integralClosure (integralClosure R F) M) :=
-    IsIntegralClosure.finite (integralClosure R F) F M _
+    module_finite_integralClosure_of_isIntegrallyClosed (integralClosure R F) F M
   have hfin : Module.Finite R (integralClosure (integralClosure R F) M) :=
     Module.Finite.trans (integralClosure R F) _
   exact module_finite_of_le_subalgebra
@@ -500,12 +513,12 @@ theorem isJapaneseRing_of_quasiFinite {R S : Type u} [CommRing R] [IsDomain R] [
         (R := R) m (Algebra.ZariskisMainProperty.of_finiteType (R := R) m)
     have : Module.Finite R S' := ⟨(Submodule.fg_top _).mpr hfg⟩
     exact hrm (hle (Ideal.subset_span
-      (⟨fun h => hrm (h ▸ m.zero_mem), S', ‹Module.Finite R S'›, r.2, hbij⟩ : (r : S) ∈ T)))
+      (⟨fun h => hrm (h ▸ m.zero_mem), S', ‹Module.Finite R S'›, r.property, hbij⟩ : (r : S) ∈ T)))
   have : ∀ g : T, IsDomain (Localization.Away (g : S)) := fun g =>
-    isDomain_of_isLocalizationAway g.2.1 (Localization.Away (g : S))
+    isDomain_of_isLocalizationAway g.property.1 (Localization.Away (g : S))
   refine (isN1_and_isJapaneseRing_of_localizationSpan T hspan
     (Rₚ := fun g : T => Localization.Away (g : S))).2 fun g => ?_
-  obtain ⟨-, S', hfin, hg, hbij⟩ := g.2
+  obtain ⟨-, S', hfin, hg, hbij⟩ := g.property
   exact isJapaneseRing_localizationAway_of_module_finite S' ⟨(g : S), hg⟩ hbij hR
 
 end QuasiFinite

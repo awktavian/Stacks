@@ -2,7 +2,7 @@ module
 
 public import Mathlib.Algebra.Homology.HomotopyCategory.DegreewiseSplit
 public import Mathlib.Algebra.Homology.HomotopyCategory.SingleFunctors
-public import StacksFrontier.Algebra.Homology.StupidTruncation
+public import StacksFrontier.Algebra.Homology.StupidTruncationFunctorial
 public import StacksFrontier.CategoryTheory.Triangulated.ComponentwiseInvertibility
 
 /-!
@@ -24,8 +24,6 @@ only additive.
 
 ## Main results
 
-* `Stacks.HomotopyDevissage.stupidTruncGESplittingOfPreadditive`: the canonical degreewise
-  splitting of the stupid truncation sequence, in an additive category.
 * `Stacks.HomotopyDevissage.isIso_app_quotient_obj_of_isStrictlyLE`: **the dévissage.**
 -/
 
@@ -38,64 +36,12 @@ namespace Stacks.HomotopyDevissage
 
 variable {A : Type*} [Category* A] [Preadditive A] [HasZeroObject A]
 
-open Classical in
-/-- The canonical degreewise splitting of the short exact sequence
-`σ^{≥p+1}K ⟶ σ^{≥p}K ⟶ Kᵖ[-p]`, in an additive category: in degree `p` the first term vanishes and
-the projection is an isomorphism, in every other degree the first map is an isomorphism and the
-last term vanishes. -/
-def stupidTruncGESplittingOfPreadditive (K : CochainComplex A ℤ) (p n : ℤ) :
-    ((stupidTruncGEShortComplex K p).map (eval A (.up ℤ) n)).Splitting :=
-  if hn : n = p then
-    ShortComplex.Splitting.ofIsZeroOfIsIso _
-      (CochainComplex.isZero_of_isStrictlyGE (K.stupidTrunc (embeddingUpIntGE (p + 1))) (p + 1)
-        n (by omega))
-      (by
-        subst hn
-        change IsIso ((stupidTruncGEπ K n).f n)
-        rw [stupidTruncGEπ_f]
-        infer_instance)
-  else
-    ShortComplex.Splitting.ofIsIsoOfIsZero _
-      (by
-        change IsIso ((stupidTruncGEMapLE K (show p ≤ p + 1 by omega)).f n)
-        by_cases hpn : p < n
-        · rw [stupidTruncGEMapLE_f K _ n (by omega)]
-          infer_instance
-        · exact IsZero.isIso
-            (CochainComplex.isZero_of_isStrictlyGE
-              (K.stupidTrunc (embeddingUpIntGE (p + 1))) (p + 1) n (by omega))
-            (CochainComplex.isZero_of_isStrictlyGE
-              (K.stupidTrunc (embeddingUpIntGE p)) p n (by omega)) _)
-      (isZero_single_obj_X (.up ℤ) p (K.X p) n hn)
-
 omit [HasZeroObject A] in
 /-- A complex all of whose terms are zero is a zero object. -/
 theorem isZero_of_isZero_X (K : CochainComplex A ℤ) (h : ∀ i, IsZero (K.X i)) : IsZero K := by
   rw [IsZero.iff_id_eq_zero]
   ext i
   exact (h i).eq_of_src _ _
-
-/-- The stupid truncation `σ^{≥a}K` of a complex vanishing above `b` vanishes above `b`. -/
-theorem isStrictlyLE_stupidTruncGE (K : CochainComplex A ℤ) (a b : ℤ) [K.IsStrictlyLE b] :
-    CochainComplex.IsStrictlyLE (K.stupidTrunc (embeddingUpIntGE a)) b where
-  isZero i hi := by
-    have hbi : b < i := by
-      by_contra h
-      exact hi (b - i).toNat (by simp; omega)
-    by_cases ha : a ≤ i
-    · exact (K.isZero_of_isStrictlyLE b i hbi).of_iso (stupidTruncGEXIso K a i ha)
-    · exact CochainComplex.isZero_of_isStrictlyGE _ a i (by omega)
-
-/-- The inclusion `σ^{≥a}K ⟶ K` is an isomorphism when `K` vanishes below `a`. -/
-theorem isIso_ιStupidTruncGE (K : CochainComplex A ℤ) (a : ℤ) [K.IsStrictlyGE a] :
-    IsIso (ιStupidTrunc K (embeddingUpIntGE a)) := by
-  have (i : ℤ) : IsIso ((ιStupidTrunc K (embeddingUpIntGE a)).f i) := by
-    by_cases h : a ≤ i
-    · rw [ιStupidTruncGE_f K a i h]
-      infer_instance
-    · exact IsZero.isIso (CochainComplex.isZero_of_isStrictlyGE _ a i (by omega))
-        (K.isZero_of_isStrictlyGE a i (by omega)) _
-  exact HomologicalComplex.Hom.isIso_of_components _
 
 section Devissage
 
@@ -141,13 +87,12 @@ theorem isIso_app_shift_quotient_obj_of_length (P : A → Prop)
   | succ k ih =>
     intro K n hge hle hK s
     let S := stupidTruncGEShortComplex K n
-    let σ := stupidTruncGESplittingOfPreadditive K n
+    let σ := stupidTruncGESplitting K n
     have h₁ : ∀ t : ℤ, IsIso (α.app
         ((CochainComplex.trianglehOfDegreewiseSplit S σ).obj₁⟦t⟧)) := by
       have hle' : CochainComplex.IsStrictlyLE (K.stupidTrunc (embeddingUpIntGE (n + 1)))
-          (n + 1 + k - 1) := by
-        have := isStrictlyLE_stupidTruncGE K (n + 1) (n + (k + 1 : ℕ) - 1)
-        exact CochainComplex.isStrictlyLE_of_le _ (n + (k + 1 : ℕ) - 1) (n + 1 + k - 1)
+          (n + 1 + k - 1) :=
+        CochainComplex.isStrictlyLE_of_le _ (n + (k + 1 : ℕ) - 1) (n + 1 + k - 1)
           (by push_cast; omega)
       refine ih (K.stupidTrunc (embeddingUpIntGE (n + 1))) (n + 1) inferInstance hle'
         fun i hi₁ hi₂ => ?_
@@ -160,7 +105,6 @@ theorem isIso_app_shift_quotient_obj_of_length (P : A → Prop)
       exact (NatTrans.isIso_app_iff_of_iso α ((shiftFunctor _ t).mapIso
         ((HomotopyCategory.quotient A _).mapIso ((single A _ n).mapIso e)))).2
         (isIso_app_shift_quotient_single F G α n E (fun j => hsingle j E hE) t)
-    have := isIso_ιStupidTruncGE K n
     exact (NatTrans.isIso_app_iff_of_iso α ((shiftFunctor _ s).mapIso
       ((HomotopyCategory.quotient A _).mapIso (asIso (ιStupidTrunc K (embeddingUpIntGE n)))))).1
       (Stacks.CategoryTheory.ComponentwiseInvertibility.isIso_app_middle_of_all_shifts F G α _

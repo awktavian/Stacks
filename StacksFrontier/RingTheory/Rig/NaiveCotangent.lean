@@ -134,7 +134,7 @@ public structure CompletedNaiveCotangentComplex {I : Ideal A}
   differential : P.extension.Cotangent →ₗ[B.carrier] (Fin P.variableCount → B.carrier)
   differential_mk : ∀ g : P.extension.ker,
     differential (Algebra.Extension.Cotangent.mk g) =
-      fun i ↦ P.toAlgHom (partialDeriv i g.1)
+      fun i ↦ P.toAlgHom (partialDeriv i g.val)
 
 namespace CompletedNaiveCotangentComplex
 
@@ -421,20 +421,20 @@ public noncomputable def cotangentMapOfDerivation {R S : Type*} [CommRing R] [Co
     [Algebra R S] (P : Algebra.Extension R S) (D : Derivation R P.Ring P.Ring) :
     P.Cotangent →ₗ[S] S := by
   let f : P.ker →ₗ[P.Ring] S :=
-    { toFun x := algebraMap P.Ring S (D x.1)
+    { toFun x := algebraMap P.Ring S (D x.val)
       map_add' := by intro x y; simp
       map_smul' := by
         intro a x
         change algebraMap P.Ring S (D (a * (x : P.Ring))) = _
         rw [Derivation.leibniz]
-        have hx : algebraMap P.Ring S (x : P.Ring) = 0 := RingHom.mem_ker.mp x.2
+        have hx : algebraMap P.Ring S (x : P.Ring) = 0 := RingHom.mem_ker.mp x.property
         simp [Algebra.smul_def, hx] }
   have hf : ∀ x y : P.ker, f (x * y) = 0 := by
     intro x y
     change algebraMap P.Ring S (D ((x : P.Ring) * (y : P.Ring))) = 0
     rw [Derivation.leibniz]
-    have hx : algebraMap P.Ring S (x : P.Ring) = 0 := RingHom.mem_ker.mp x.2
-    have hy : algebraMap P.Ring S (y : P.Ring) = 0 := RingHom.mem_ker.mp y.2
+    have hx : algebraMap P.Ring S (x : P.Ring) = 0 := RingHom.mem_ker.mp x.property
+    have hy : algebraMap P.Ring S (y : P.Ring) = 0 := RingHom.mem_ker.mp y.property
     simp [hx, hy]
   exact ((Ideal.Cotangent.lift f hf).comp
     P.cotangentEquivCotangentKer.toLinearMap).extendScalarsOfSurjective
@@ -446,7 +446,7 @@ public noncomputable def cotangentMapOfDerivation {R S : Type*} [CommRing R] [Co
     [Algebra R S] (P : Algebra.Extension R S) (D : Derivation R P.Ring P.Ring)
     (g : P.ker) :
     cotangentMapOfDerivation P D (Algebra.Extension.Cotangent.mk g) =
-      algebraMap P.Ring S (D g.1) := by
+      algebraMap P.Ring S (D g.val) := by
   simp [cotangentMapOfDerivation, LinearMap.extendScalarsOfSurjective_apply,
     LinearMap.comp_apply, Algebra.Extension.cotangentEquivCotangentKer_apply,
     Algebra.Extension.Cotangent.val_mk, Ideal.Cotangent.lift_toCotangent]
@@ -468,7 +468,7 @@ presenting surjection. -/
     (D : Derivation A P.completedPolynomialRing P.completedPolynomialRing)
     (g : P.extension.ker) :
     cotangentPartialDerivativeMap P D (Algebra.Extension.Cotangent.mk g) =
-      P.toAlgHom (D g.1) :=
+      P.toAlgHom (D g.val) :=
   (cotangentMapOfDerivation_mk P.extension D g).trans rfl
 
 /-- For a supplied presentation `B = A[x₁, …, xᵣ]̂ / J`, construct its completed naive

@@ -92,7 +92,7 @@ private lemma isLocalization_of_subalgebra {C Lp : Type*} [CommRing C] [CommRing
     [Algebra C Lp] (M : Submonoid C) [IsLocalization M Lp] (S : Subalgebra C Lp) :
     IsLocalization (Algebra.algebraMapSubmonoid ↥S M) Lp where
   map_units y := by
-    obtain ⟨c, hc, hcy⟩ := Submonoid.mem_map.mp y.2
+    obtain ⟨c, hc, hcy⟩ := Submonoid.mem_map.mp y.property
     have h : algebraMap ↥S Lp (y : ↥S) = algebraMap C Lp c := by
       rw [← hcy, ← IsScalarTower.algebraMap_apply]
     rw [h]
@@ -221,7 +221,7 @@ private lemma exists_smul_mem_integralClosure (D : Derivation k A A) (T : Submon
   have hint : IsIntegral C (algebraMap L Lp
       (locDeriv (D.restrictScalars ℤ) (nonZeroDivisors A) L x)) := by
     rw [hkey]
-    exact (E' _).2
+    exact (E' _).property
   obtain ⟨m, hm⟩ := IsIntegral.exists_multiple_integral_of_isLocalization (Rₘ := C)
     P.primeCompl _ hint
   rw [Submonoid.smul_def] at hm
@@ -229,7 +229,7 @@ private lemma exists_smul_mem_integralClosure (D : Derivation k A A) (T : Submon
     (Sₘ := Lp) P.primeCompl
     (x := (m : A) • locDeriv (D.restrictScalars ℤ) (nonZeroDivisors A) L x)
     (by simpa [Algebra.smul_def, ← IsScalarTower.algebraMap_apply] using hm)
-  refine ⟨m' * (m : A), mul_mem hm'P m.2, ?_⟩
+  refine ⟨m' * (m : A), mul_mem hm'P m.property, ?_⟩
   rw [Subalgebra.mem_toSubmodule, mul_smul]
   exact hm'
 
@@ -279,7 +279,7 @@ public theorem existsUnique_extend_integralClosure_of_forall_maximal
     (Localization (Algebra.algebraMapSubmonoid (FractionRing A) P.primeCompl)) D
     (IsLocalization.localizationLocalizationSubmodule (nonZeroDivisors A)
       (Algebra.algebraMapSubmonoid (FractionRing A) P.primeCompl))
-    E hE (z : FractionRing A) z.2
+    E hE (z : FractionRing A) z.property
 
 end Main
 

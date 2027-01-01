@@ -55,7 +55,6 @@ namespace CochainComplex
 @[ega "0 11.5.1", sga "4½ Fonctions_L 1.12"]
 def stupidTruncationFiltration {C : Type*} [Category* C] [Abelian C]
     (K : CochainComplex C ℤ) : CochainComplex.Filtered C := by
-  letI (p : ℤ) : Mono (ιStupidTrunc K (embeddingUpIntGE p)) := mono_ιStupidTrunc K _
   exact
     { X := K
       filtration.toMonoOver :=

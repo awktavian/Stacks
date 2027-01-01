@@ -443,7 +443,7 @@ noncomputable def gluedUnder
     Presheaf.IsSheaf.hom F.presheaf G.presheaf hG
   let fam : Presieve.FamilyOfElements (presheafHom F.presheaf G.presheaf) (S : Sieve U).arrows :=
     fun Y f hf => toUnderlying O F G (φ ⟨Y, f, hf⟩)
-  (hPH.isSheafFor _ S.2).amalgamate fam (toUnderlying_isCompatible O F G S φ hφ)
+  (hPH.isSheafFor _ S.property).amalgamate fam (toUnderlying_isCompatible O F G S φ hφ)
 
 /-- The amalgamation `gluedUnder` restricts to `toUnderlying (φ I)` on each member `I` of the
 cover. -/
@@ -453,7 +453,7 @@ theorem gluedUnder_restr
     (hφ : IsCompatibleFamily O F G S φ) (I : S.Arrow) :
     (presheafHom F.presheaf G.presheaf).map I.f.op (gluedUnder O F G S hG φ hφ)
       = toUnderlying O F G (φ I) :=
-  ((Presheaf.IsSheaf.hom F.presheaf G.presheaf hG).isSheafFor _ S.2).valid_glue
+  ((Presheaf.IsSheaf.hom F.presheaf G.presheaf hG).isSheafFor _ S.property).valid_glue
     (x := fun Y f hf => toUnderlying O F G (φ ⟨Y, f, hf⟩))
     (toUnderlying_isCompatible O F G S φ hφ) I.f I.hf
 
@@ -483,8 +483,8 @@ noncomputable def gluedHom
     let T : (J.over U).Cover W₀ :=
       ⟨(Sieve.overEquiv W₀).symm ((S : Sieve U).pullback W₀.hom), by
         rw [GrothendieckTopology.mem_over_iff, OrderIso.apply_symm_apply]
-        exact J.pullback_stable W₀.hom S.2⟩
-    refine hGslice.isSeparated W₀ T.1 T.2 _ _ ?_
+        exact J.pullback_stable W₀.hom S.property⟩
+    refine hGslice.isSeparated W₀ T.val T.property _ _ ?_
     intro Z g hg
     have hZmem : (S : Sieve U).arrows Z.hom := mem_of_overEquiv S W₀ g hg
     erw [PresheafOfModules.map_smul ((restrFun O U).obj G) g.op r
@@ -569,7 +569,7 @@ theorem internalHom_glue_injective
   have hT : (Sieve.overEquiv W.unop).symm ((S.pullback W.unop.hom) : Sieve W.unop.left)
       ∈ (J.over U) W.unop := by
     rw [J.mem_over_iff, OrderIso.apply_symm_apply]
-    exact (S.pullback W.unop.hom).2
+    exact (S.pullback W.unop.hom).property
   set T : (J.over U).Cover W.unop :=
     ⟨(Sieve.overEquiv W.unop).symm ((S.pullback W.unop.hom) : Sieve W.unop.left), hT⟩ with hTdef
   have hfin := hGslice.hom_ext T (e₁.app W) (e₂.app W) ?_

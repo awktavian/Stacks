@@ -334,7 +334,7 @@ private lemma exists_linearMap_comp_legHom {c t : Cocone F}
     Submodule.mem_iSup_of_mem i ⟨z, rfl⟩
   have hmem : ∀ x : Γ, ∃ (i : J) (z : F.obj i),
       (legHom c i z, legHom t i z) = (x : ↥c.pt × ↥t.pt) := fun x =>
-    (Submodule.mem_iSup_of_directed _ hdir).1 x.2
+    (Submodule.mem_iSup_of_directed _ hdir).1 x.property
   have hbij : Function.Bijective ((LinearMap.fst R (↥c.pt) (↥t.pt)) ∘ₗ Γ.subtype) := by
     refine ⟨(injective_iff_map_eq_zero _).2 fun x hx => ?_, fun x => ?_⟩
     · obtain ⟨i, z, hz⟩ := hmem x
@@ -438,7 +438,7 @@ public theorem solution
   have hig : ∀ x : T, ig x ∈ s := fun x => hBs (Set.mem_insert_of_mem _ ⟨x, rfl⟩)
   have : Nonempty ↥s := ⟨⟨_, hi₀⟩⟩
   have : IsDirectedOrder ↥s := ⟨fun a b => by
-    obtain ⟨k, hk, hak, hbk⟩ := hsdir a a.2 b b.2
+    obtain ⟨k, hk, hak, hbk⟩ := hsdir a a.property b b.property
     exact ⟨⟨k, hk⟩, hak, hbk⟩⟩
   refine ⟨s, ⟨_, hi₀⟩, hsc, hsdir, ⟨isColimit_of_iSup_range_of_ker ?_ ?_⟩⟩
   · refine eq_top_iff.2 (hTspan.ge.trans (Submodule.span_le.2 fun x hx => ?_))
@@ -446,7 +446,7 @@ public theorem solution
   · intro i z hz
     obtain ⟨k, v, hv⟩ := exists_map_eq_zero hc (i : J) z hz
     obtain ⟨h, hh⟩ := huu (i : J) k v
-    exact ⟨⟨jj (i : J), hsclosed (i : J) i.2⟩, homOfLE (leOfHom (uu (i : J))),
+    exact ⟨⟨jj (i : J), hsclosed (i : J) i.property⟩, homOfLE (leOfHom (uu (i : J))),
       map_eq_zero_of_map_comp_eq hh hv⟩
 
 end Stacks.DirectLimit.CountableSubsystem

@@ -82,10 +82,6 @@ functor, so that no statement depends on a chosen construction.
 -/
 
 
-section
-
-set_option maxRecDepth 4096
-
 @[expose] public section
 
 open CategoryTheory Limits DerivedCategory Opposite
@@ -95,7 +91,6 @@ namespace Rlim
 universe u
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.defeqAttrib.useBackward true
 
 /-- A nonempty Mittag--Leffler tower of sets has a compatible family. Restricting to
 eventual ranges turns the transition maps into surjections, so recursive choice applies. -/
@@ -1934,12 +1929,6 @@ end Rlim
 
 end
 
-end
-
-
-section
-
-set_option maxRecDepth 4096
 
 @[expose] public noncomputable section
 
@@ -1990,10 +1979,6 @@ end Rlim
 
 end
 
-end
-
-
-section
 
 @[expose] public noncomputable section
 
@@ -2012,7 +1997,6 @@ noncomputable local instance : HasDerivedCategory Rlim.InvSystemAb.{u} :=
 noncomputable local instance : (lim : Rlim.InvSystemAb.{u} ⥤ Ab.{u}).Additive :=
   Functor.additive_of_preserves_binary_products _
 
-set_option linter.tacticCheckInstances false in
 /-- **Stacks 0H31.** A short exact sequence of inverse systems of abelian groups induces
 the exact sequence
 `0 ⟶ lim A ⟶ lim B ⟶ lim C ⟶ R¹lim A ⟶ R¹lim B ⟶ R¹lim C ⟶ 0`.
@@ -2124,10 +2108,6 @@ end Rlim
 
 end
 
-end
-
-
-section
 
 @[expose] public noncomputable section
 
@@ -2356,7 +2336,7 @@ private lemma preservesCokernel_of_isZero_R1_kernel_and_source
       rw [← F.map_comp, cokernel.condition, F.map_zero])) :=
     (ShortComplex.exact_and_epi_g_iff_g_is_cokernel (S₀.map F)).1 ⟨hex₀, hepi₂⟩ |>.some
   exact preservesColimit_of_preserves_colimit_cocone (cokernelIsCokernel f)
-    ((CokernelCofork.isColimitMapCoconeEquiv _ F).2 hcok)
+    ((CokernelCofork.isColimitMapCoconeEquiv _ F).symm hcok)
 
 /-- Vanishing of first derived limits on the first term and on homology implies
 vanishing on the cycles of a short complex. -/
@@ -2464,7 +2444,5 @@ public theorem comparisonHomologyLimit_isIso_of_isZero_rightDerivedLim
   exact hcomp.symm ▸ hIsoCandidate
 
 end Rlim
-
-end
 
 end

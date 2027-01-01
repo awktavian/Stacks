@@ -71,8 +71,8 @@ theorem epi_of_epi_extendScalars_map_of_surjective {R : Type u} {B : Type u} [Co
   have hquot : Subsingleton (Q ⧸ RingHom.ker φ • (⊤ : Submodule R Q)) :=
     (TensorProduct.quotTensorEquivQuotSMul Q (RingHom.ker φ)).toEquiv.surjective.subsingleton
   have hz : (⊤ : Submodule R Q) = ⊥ :=
-    Submodule.eq_bot_of_le_smul_of_le_jacobson_bot (RingHom.ker φ) ⊤ Module.Finite.fg_top
-      (Submodule.Quotient.subsingleton_iff.mp hquot).ge hI
+    Submodule.eq_bot_of_le_smul_of_le_jacobson (RingHom.ker φ) ⊤ Module.Finite.fg_top
+      (Submodule.Quotient.subsingleton_iff.mp hquot).ge (hI.trans_eq Ideal.jacobson_bot)
   have : Subsingleton Q := (Submodule.subsingleton_iff R).1 (subsingleton_iff_bot_eq_top.1 hz.symm)
   exact (ModuleCat.epi_iff_surjective g).2
     (LinearMap.range_eq_top.1 (Submodule.Quotient.subsingleton_iff.1 this))

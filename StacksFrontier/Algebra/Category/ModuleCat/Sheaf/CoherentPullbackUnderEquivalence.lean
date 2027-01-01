@@ -115,13 +115,18 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   (φ : O ⟶ (pushforwardCommRingFunctor (MorphismOfTopoi.id (Sheaf J (Type w)))).obj O')
   [IsIso (ofIdentityTopos φ).fSharpInverseImage]
 
+omit [J.HasSheafCompose (forget AddCommGrpCat.{w})] [HasWeakSheafify J AddCommGrpCat.{w}]
+    [J.WEqualsLocallyBijective AddCommGrpCat.{w}] in
 /-- The structure map of a change of coefficient rings along which the pullback of modules
 extends scalars is an isomorphism, stated at the two ringed topoi of
 `AlgebraicGeometry.RingedToposHom.ofIdentityTopos`, which are structure literals rather than
 variables and through which instance search does not see the general instance. -/
-instance isIso_toModulesHom_fSharpInverseImage_ofIdentityTopos :
+theorem isIso_toModulesHom_fSharpInverseImage_ofIdentityTopos :
     IsIso (ofIdentityTopos φ).toModulesHom.fSharpInverseImage :=
   isIso_toModulesHom_fSharpInverseImage (ofIdentityTopos φ)
+
+attribute [local instance]
+  AlgebraicGeometry.RingedToposHom.isIso_toModulesHom_fSharpInverseImage_ofIdentityTopos
 
 open Stacks.Sheaves.RingedToposModules.RingedToposHom
   (extendScalarsFSharpIsoRestrictScalarsOfIsIso) in
@@ -166,13 +171,16 @@ theorem isCoherentOnSite_pullbackModules_ofIdentityTopos
 
 end IdentityTopos
 
+attribute [local instance]
+  AlgebraicGeometry.RingedToposHom.isIso_toModulesHom_fSharpInverseImage_ofIdentityTopos
+
 /-! ### Coherence around the one-sided square of Stacks 03CR -/
 
 section OneSided
 
 universe w
 
-variable {X Y : RingedTopos.{w, w, w}}
+variable {X Y : RingedSite.{w, w, w}}
   (f : RingedToposHom X Y) {C' : Type w} [SmallCategory C']
   {J' : GrothendieckTopology C'} {OX OY : Sheaf J' CommRingCat.{w}}
   {a : X.C ⥤ C'} [a.IsDenseSubsite X.J J']
@@ -183,12 +191,12 @@ variable {X Y : RingedTopos.{w, w, w}}
     (Functor.IsDenseSubsite.morphismOfTopoi Y.J J' b)).obj Y.O) (hψ : IsIso ψ)
   (χ : OY ⟶ (pushforwardCommRingFunctor
     (MorphismOfTopoi.id (Sheaf J' (Type w)))).obj OX) (hχ : IsIso χ)
-  (t : (RingedToposHom.comp (X := X) (Y := (⟨C', J', OX⟩ : RingedTopos.{w, w, w}))
-      (Z := (⟨C', J', OY⟩ : RingedTopos.{w, w, w}))
+  (t : (RingedToposHom.comp (X := X) (Y := (⟨C', J', OX⟩ : RingedSite.{w, w, w}))
+      (Z := (⟨C', J', OY⟩ : RingedSite.{w, w, w}))
       (ofIdentityTopos (C := C') (J := J') (O := OY) (O' := OX) χ)
-      (ofDenseSubsite (X := X) (Y := (⟨C', J', OX⟩ : RingedTopos.{w, w, w})) a φ)).TwoIso
-    (RingedToposHom.comp (X := X) (Y := Y) (Z := (⟨C', J', OY⟩ : RingedTopos.{w, w, w}))
-      (ofDenseSubsite (X := Y) (Y := (⟨C', J', OY⟩ : RingedTopos.{w, w, w})) b ψ) f))
+      (ofDenseSubsite (X := X) (Y := (⟨C', J', OX⟩ : RingedSite.{w, w, w})) a φ)).TwoIso
+    (RingedToposHom.comp (X := X) (Y := Y) (Z := (⟨C', J', OY⟩ : RingedSite.{w, w, w}))
+      (ofDenseSubsite (X := Y) (Y := (⟨C', J', OY⟩ : RingedSite.{w, w, w})) b ψ) f))
   (F : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O))
 
 include hφ hψ hχ t in
@@ -200,38 +208,38 @@ theorem isCoherentOnSite_pullbackModules_of_oneSided (hF : F.IsCoherentOnSite) :
   have := hφ
   have := hψ
   have := hχ
-  have : (ofDenseSubsite (X := X) (Y := (⟨C', J', OX⟩ : RingedTopos.{w, w, w})) a
+  have : (ofDenseSubsite (X := X) (Y := (⟨C', J', OX⟩ : RingedSite.{w, w, w})) a
       φ).toToposHom.pushforward.IsEquivalence :=
     Functor.IsDenseSubsite.morphismOfTopoi_pushforward_isEquivalence X.J J' a
-  have : (ofDenseSubsite (X := Y) (Y := (⟨C', J', OY⟩ : RingedTopos.{w, w, w})) b
+  have : (ofDenseSubsite (X := Y) (Y := (⟨C', J', OY⟩ : RingedSite.{w, w, w})) b
       ψ).toToposHom.pushforward.IsEquivalence :=
     Functor.IsDenseSubsite.morphismOfTopoi_pushforward_isEquivalence Y.J J' b
   have : (ofIdentityTopos (C := C') (J := J') (O := OY)
       (O' := OX) χ).toToposHom.pushforward.IsEquivalence :=
     inferInstanceAs (𝟭 (Sheaf J' (Type w))).IsEquivalence
-  have : IsIso (ofDenseSubsite (X := X) (Y := (⟨C', J', OX⟩ : RingedTopos.{w, w, w})) a
+  have : IsIso (ofDenseSubsite (X := X) (Y := (⟨C', J', OX⟩ : RingedSite.{w, w, w})) a
       φ).fSharp := inferInstanceAs (IsIso φ)
-  have : IsIso (ofDenseSubsite (X := Y) (Y := (⟨C', J', OY⟩ : RingedTopos.{w, w, w})) b
+  have : IsIso (ofDenseSubsite (X := Y) (Y := (⟨C', J', OY⟩ : RingedSite.{w, w, w})) b
       ψ).fSharp := inferInstanceAs (IsIso ψ)
   have : IsIso (ofIdentityTopos (C := C') (J := J') (O := OY) (O' := OX) χ).fSharp :=
     inferInstanceAs (IsIso χ)
   have := isIso_fSharpInverseImage
-    (ofDenseSubsite (X := X) (Y := (⟨C', J', OX⟩ : RingedTopos.{w, w, w})) a φ)
+    (ofDenseSubsite (X := X) (Y := (⟨C', J', OX⟩ : RingedSite.{w, w, w})) a φ)
   have := isIso_fSharpInverseImage
-    (ofDenseSubsite (X := Y) (Y := (⟨C', J', OY⟩ : RingedTopos.{w, w, w})) b ψ)
+    (ofDenseSubsite (X := Y) (Y := (⟨C', J', OY⟩ : RingedSite.{w, w, w})) b ψ)
   have := isIso_fSharpInverseImage
     (ofIdentityTopos (C := C') (J := J') (O := OY) (O' := OX) χ)
   exact Stacks.SheafOfModules.isCoherentOnSite_of_iso
     (twoSidedSquareIso (X := X) (Y := Y)
-      (X' := (⟨C', J', OX⟩ : RingedTopos.{w, w, w}))
-      (Y' := (⟨C', J', OY⟩ : RingedTopos.{w, w, w})) (a := a) (b := b) f φ ψ
+      (X' := (⟨C', J', OX⟩ : RingedSite.{w, w, w}))
+      (Y' := (⟨C', J', OY⟩ : RingedSite.{w, w, w})) (a := a) (b := b) f φ ψ
       (ofIdentityTopos (C := C') (J := J') (O := OY) (O' := OX) χ) t F)
     (isCoherentOnSite_pullbackModules_ofDenseSubsite
-      (X := X) (Y := (⟨C', J', OX⟩ : RingedTopos.{w, w, w})) a φ _
+      (X := X) (Y := (⟨C', J', OX⟩ : RingedSite.{w, w, w})) a φ _
       (isCoherentOnSite_pullbackModules_ofIdentityTopos
           (C := C') (J := J') (O := OY) (O' := OX) χ _
         (isCoherentOnSite_denseSubsiteLift (X := Y)
-          (Y := (⟨C', J', OY⟩ : RingedTopos.{w, w, w})) b ψ F hF)))
+          (Y := (⟨C', J', OY⟩ : RingedSite.{w, w, w})) b ψ F hF)))
 
 end OneSided
 
@@ -241,7 +249,7 @@ section General
 
 universe w
 
-variable {X Y : RingedTopos.{w, w, w}} (f : RingedToposHom X Y)
+variable {X Y : RingedSite.{w, w, w}} (f : RingedToposHom X Y)
   [f.toToposHom.pushforward.IsEquivalence] [IsIso f.fSharp]
   (F : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O))
 

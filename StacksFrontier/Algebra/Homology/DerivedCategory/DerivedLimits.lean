@@ -451,6 +451,7 @@ private theorem bijective_comp_Q_pi_π {J : Type} [HasProductsOfShape J A]
   exact bijective_fanHom_of_iso (t := Fan.mk (f := fun j ↦ Q.obj (I j)) (Q.obj (∏ᶜ I))
     fun j ↦ Q.map (Pi.π I j)) (Q.objObjPreimageIso T) (key _)
 
+omit [HasProductsOfShape ℕ A] in
 /-- **Stacks 0BK6, statement 2**, as a limit: the image of a termwise product of K-injective
 complexes is a product in `D(A)`. -/
 private noncomputable def isLimit_fan_Q_pi {J : Type} [HasProductsOfShape J A]
@@ -869,14 +870,14 @@ private noncomputable def isLimitKernelForkOfConj {Y Y' Z Z' W : A} {g : Y ⟶ Z
   have hcomp : ∀ {T : A} (k : T ⟶ Y), k ≫ g = 0 → (k ≫ e) ≫ g' = 0 := fun k hk ↦ by
     rw [Category.assoc, he, ← Category.assoc, hk, zero_comp]
   refine KernelFork.IsLimit.ofι _ _
-    (fun {T} k hk ↦ (KernelFork.IsLimit.lift' h (k ≫ e) (hcomp k hk)).1)
+    (fun {T} k hk ↦ (KernelFork.IsLimit.lift' h (k ≫ e) (hcomp k hk)).val)
     (fun {T} k hk ↦ ?_) (fun {T} k hk m hm ↦ ?_)
   · rw [← cancel_mono e, Category.assoc]
-    exact (KernelFork.IsLimit.lift' h (k ≫ e) (hcomp k hk)).2
+    exact (KernelFork.IsLimit.lift' h (k ≫ e) (hcomp k hk)).property
   · refine Fork.IsLimit.hom_ext h ?_
     change m ≫ (a ≫ e) = _
     rw [← Category.assoc, hm]
-    exact ((KernelFork.IsLimit.lift' h (k ≫ e) (hcomp k hk)).2).symm
+    exact ((KernelFork.IsLimit.lift' h (k ≫ e) (hcomp k hk)).property).symm
 
 end Kernels
 

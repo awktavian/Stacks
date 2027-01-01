@@ -194,6 +194,11 @@ variable {J}
 lemma sectionsFunctor_map_apply {X : Cᵒᵖ} {A B : Sheaf J (Type w)} (m : A ⟶ B)
     (s : A.obj.obj X) : (sectionsFunctor J X).map m s = m.hom.app X s := rfl
 
+/-- A composite of morphisms of sheaves of types acts on a section as the two factors in
+turn. -/
+theorem comp_hom_app_apply {P Q R : Sheaf J (Type w)} (a : P ⟶ Q) (b : Q ⟶ R) (W : Cᵒᵖ)
+    (x : P.obj.obj W) : (a ≫ b).hom.app W x = b.hom.app W (a.hom.app W x) := rfl
+
 /-- Two morphisms of sheaves of types agree as soon as they agree on all sections. -/
 lemma hom_ext_sections {A B : Sheaf J (Type w)} {m m' : A ⟶ B}
     (h : ∀ (X : Cᵒᵖ) (s : (sectionsFunctor J X).obj A),

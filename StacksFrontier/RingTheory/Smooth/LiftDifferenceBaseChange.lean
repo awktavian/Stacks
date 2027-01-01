@@ -320,7 +320,7 @@ def diffBaseChange (hA : Function.Surjective (algebraMap R A))
       diff (redπ R A (E ⊗[R] B')) ((redMap A (incl R E B')).comp ζ) :=
   TensorProduct.lift
     { toFun D :=
-        { toFun b := ⟨tmulDiff D.1 b, tmulDiff_mem ζ hA hI D.2 b⟩
+        { toFun b := ⟨tmulDiff D.val b, tmulDiff_mem ζ hA hI D.property b⟩
           map_add' b b' := by ext c; simp [tmul_add]
           map_smul' r b := by ext c; simp }
       map_add' D D' := by ext b c; simp [add_tmul]
@@ -331,7 +331,7 @@ def diffBaseChange (hA : Function.Surjective (algebraMap R A))
 theorem diffBaseChange_tmul_apply (hA : Function.Surjective (algebraMap R A))
     (hI : RingHom.ker (algebraMap R A) ^ 2 = ⊥) [Algebra.FormallySmooth R C]
     (D : diff (redπ R A E) ζ) (b : B') (c : C) :
-    (diffBaseChange ζ hA hI (D ⊗ₜ b)).1 c = D.1 c ⊗ₜ b :=
+    (diffBaseChange ζ hA hI (D ⊗ₜ b)).val c = D.val c ⊗ₜ b :=
   rfl
 
 section Bijective
@@ -372,12 +372,12 @@ def diffToDerivation (hA : Function.Surjective (algebraMap R A)) {q : C →ₐ[R
   letI := liftModule A q
   haveI := liftModule_isScalarTower A q
   { toFun D :=
-      { toLinearMap := LinearMap.codRestrict ((extendedIdeal R A E).restrictScalars R) D.1
-          (fun c => (redπ_eq_zero_iff hA _).1 (D.2.1 c))
-        map_one_eq_zero' := Subtype.ext (map_one_of_mem_diff D.2 hq)
+      { toLinearMap := LinearMap.codRestrict ((extendedIdeal R A E).restrictScalars R) D.val
+          (fun c => (redπ_eq_zero_iff hA _).1 (D.property.1 c))
+        map_one_eq_zero' := Subtype.ext (map_one_of_mem_diff D.property hq)
         leibniz' := fun a b => Subtype.ext (by
-          change D.1 (a * b) = q a * D.1 b + q b * D.1 a
-          exact leibniz_of_mem_diff D.2 hq a b) }
+          change D.val (a * b) = q a * D.val b + q b * D.val a
+          exact leibniz_of_mem_diff D.property hq a b) }
     map_add' _ _ := rfl
     map_smul' _ _ := rfl }
 
@@ -385,7 +385,7 @@ omit [Algebra.Smooth R C] in
 /-- The derivation `diffToDerivation ζ hA hq D` takes the values of `D`. -/
 theorem diffToDerivation_apply (hA : Function.Surjective (algebraMap R A)) {q : C →ₐ[R] E}
     (hq : (redπ R A E).comp q = ζ) (D : diff (redπ R A E) ζ) (c : C) :
-    ((diffToDerivation ζ hA hq D c : extendedIdeal R A E) : E) = D.1 c :=
+    ((diffToDerivation ζ hA hq D c : extendedIdeal R A E) : E) = D.val c :=
   rfl
 
 omit [Algebra.Smooth R C] in
@@ -402,7 +402,7 @@ theorem diffToDerivation_bijective (hA : Function.Surjective (algebraMap R A))
   · let D : C →ₗ[R] E := ((extendedIdeal R A E).restrictScalars R).subtype ∘ₗ d.toLinearMap
     have hD : D ∈ diff (redπ R A E) ζ := by
       refine mem_diff_of_leibniz (isSqZero_redπ hA hI E)
-        (fun c => (redπ_eq_zero_iff hA _).2 (d c).2) hq fun a b => ?_
+        (fun c => (redπ_eq_zero_iff hA _).2 (d c).property) hq fun a b => ?_
       have h := congrArg Subtype.val (d.leibniz a b)
       exact h
     exact ⟨⟨D, hD⟩, Derivation.ext fun c => rfl⟩
@@ -481,9 +481,9 @@ theorem diffBaseChange_bijective (hA : Function.Surjective (algebraMap R A))
       (diff (redπ R A (E ⊗[R] B')) ((redMap A (incl R E B')).comp ζ)).subtype.restrictScalars R ∘ₗ
         diffBaseChange ζ hA hI = Ψ ∘ₗ Φ ∘ₗ χ.rTensor B' := by
     refine TensorProduct.ext' fun D b => LinearMap.ext fun c => ?_
-    change D.1 c ⊗ₜ b = idealTensor R A E B' (Φ (χ D ⊗ₜ b) (KaehlerDifferential.D R C c))
+    change D.val c ⊗ₜ b = idealTensor R A E B' (Φ (χ D ⊗ₜ b) (KaehlerDifferential.D R C c))
     rw [homTensor_tmul_apply]
-    change D.1 c ⊗ₜ b = idealTensor R A E B'
+    change D.val c ⊗ₜ b = idealTensor R A E B'
       (((diffToDerivation ζ hA hq D).liftKaehlerDifferential (KaehlerDifferential.D R C c)) ⊗ₜ b)
     rw [Derivation.liftKaehlerDifferential_comp_D]
     rfl
@@ -491,9 +491,9 @@ theorem diffBaseChange_bijective (hA : Function.Surjective (algebraMap R A))
     hΨ.comp (hΦ.1.comp (LinearEquiv.rTensor B' (LinearEquiv.ofBijective χ hχ)).injective)
   refine ⟨fun x y h => hinj ?_, fun D => ?_⟩
   · rw [← hcomp, LinearMap.comp_apply, LinearMap.comp_apply, h]
-  · have hmem : ∀ c, D.1 c ∈ LinearMap.range (idealTensor R A E B') := fun c => by
+  · have hmem : ∀ c, D.val c ∈ LinearMap.range (idealTensor R A E B') := fun c => by
       rw [range_idealTensor R A E B']
-      exact (redπ_eq_zero_iff hA _).1 (D.2.1 c)
+      exact (redπ_eq_zero_iff hA _).1 (D.property.1 c)
     choose D' hD' using hmem
     let D'' : C →ₗ[R] N ⊗[R] B' :=
       { toFun := D'
@@ -506,12 +506,12 @@ theorem diffBaseChange_bijective (hA : Function.Surjective (algebraMap R A))
         map_one_eq_zero' := idealTensor_injective R A E B' (by
           change idealTensor R A E B' (D' 1) = idealTensor R A E B' 0
           rw [hD', map_zero]
-          exact map_one_of_mem_diff D.2 hqB)
+          exact map_one_of_mem_diff D.property hqB)
         leibniz' := fun a b => idealTensor_injective R A E B' (by
           change idealTensor R A E B' (D' (a * b)) = idealTensor R A E B' (a • D' b + b • D' a)
           rw [hD', map_add, idealTensor_smul (A := A) (B' := B') q,
             idealTensor_smul (A := A) (B' := B') q, hD', hD']
-          exact leibniz_of_mem_diff D.2 hqB a b) }
+          exact leibniz_of_mem_diff D.property hqB a b) }
     obtain ⟨y, hy⟩ := (hΦ.comp (LinearEquiv.rTensor B'
       (LinearEquiv.ofBijective χ hχ)).bijective).2 d.liftKaehlerDifferential
     refine ⟨y, Subtype.ext ?_⟩
@@ -519,7 +519,7 @@ theorem diffBaseChange_bijective (hA : Function.Surjective (algebraMap R A))
     change (Ψ ∘ₗ Φ ∘ₗ χ.rTensor B') y = Ψ d.liftKaehlerDifferential at h
     rw [← hcomp] at h
     refine h.trans (LinearMap.ext fun c => ?_)
-    change idealTensor R A E B' (d.liftKaehlerDifferential (KaehlerDifferential.D R C c)) = D.1 c
+    change idealTensor R A E B' (d.liftKaehlerDifferential (KaehlerDifferential.D R C c)) = D.val c
     rw [Derivation.liftKaehlerDifferential_comp_D]
     exact hD' c
 

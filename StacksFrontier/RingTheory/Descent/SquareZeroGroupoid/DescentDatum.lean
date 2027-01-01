@@ -51,7 +51,7 @@ private lemma smul_extJ_eq_zero_of_mem {D : Type u} [CommRing D] [Algebra B D] (
     {j : B} (hj : j ∈ J) (w : extJ D J) : j • w = 0 := by
   apply Subtype.ext
   rw [Submodule.coe_smul_of_tower, Submodule.coe_zero, Algebra.smul_def]
-  exact mul_eq_zero_of_mem_extJ D J hJ (Ideal.mem_map_of_mem _ hj) w.2
+  exact mul_eq_zero_of_mem_extJ D J hJ (Ideal.mem_map_of_mem _ hj) w.property
 
 /-! ### The triple overlap -/
 
@@ -103,7 +103,7 @@ omit [Algebra A₀ (B ⧸ J)] [Algebra A₀ (C ⧸ extJ C J)] [IsScalarTower A�
   [Module A₀ (extJ C J)] [IsScalarTower A₀ (C ⧸ extJ C J) (extJ C J)] in
 /-- The restriction of `σ` to an identification `J C ≅ J D`. -/
 def σJ : extJ C J ≃+ extJ D J where
-  toFun z := ⟨σ z, σ_mem_extJ s J σ hσ hinv z.2⟩
+  toFun z := ⟨σ z, σ_mem_extJ s J σ hσ hinv z.property⟩
   invFun w := ⟨σ.symm w, mem_extJ_of_σ_mem s J σ hσ hinv (by simp)⟩
   left_inv z := by ext; simp
   right_inv w := by ext; simp
@@ -130,7 +130,7 @@ lemma isTorsionBySet_C_tensor :
       | add a b _ _ ha hb => rw [TensorProduct.add_tmul, ha, hb, add_zero]
       | smul c' a _ ha =>
         rw [smul_eq_mul, ← smul_eq_mul, ← TensorProduct.smul_tmul', ha, smul_zero]
-    exact key _ (Ideal.mul_mem_right _ _ y.2)
+    exact key _ (Ideal.mul_mem_right _ _ y.property)
 
 include hσ hJ hinv hcomp in
 /-- **The injective comparison on the triple overlap.** Let `P` be an `A₀`-algebra with a map
@@ -145,7 +145,7 @@ lemma exists_injective_triple [Module.Flat B C] {P : Type*} [CommRing P] [Algebr
       ∀ (y : P) (z : extJ C J) (c : C), Ideal.Quotient.mk (extJ C J) c = σP y →
         ι (y ⊗ₜ z) = c ⊗ₜ σ z := by
   have hTM : Module.IsTorsionBySet B (extJ D J) J := fun w j =>
-    smul_extJ_eq_zero_of_mem J hJ j.2 w
+    smul_extJ_eq_zero_of_mem J hJ j.property w
   let : Module (B ⧸ J) (extJ D J) := hTM.module
   have : IsScalarTower B (B ⧸ J) (extJ D J) := hTM.isScalarTower
   let : Module A₀ (extJ D J) := Module.compHom _ (algebraMap A₀ (B ⧸ J))
@@ -220,7 +220,7 @@ lemma exists_injective_triple [Module.Flat B C] {P : Type*} [CommRing P] [Algebr
       map_smul' := fun a z => by
         obtain ⟨b, hb⟩ := Ideal.Quotient.mk_surjective (algebraMap A₀ (B ⧸ J) a)
         have hsub : s b - algebraMap B C b ∈ extJ C J := s_sub_t_mem s J hinv (hb ▸ hcomp a)
-        have hz := mul_eq_zero_of_mem_extJ C J hJ hsub z.2
+        have hz := mul_eq_zero_of_mem_extJ C J hJ hsub z.property
         rw [sub_mul, sub_eq_zero] at hz
         have h1 : (a • z : extJ C J) = algebraMap B C b • z := by
           rw [← algebraMap_smul (C ⧸ extJ C J) a z, IsScalarTower.algebraMap_apply A₀ (B ⧸ J),
@@ -291,7 +291,7 @@ omit [Module.Flat B C] in
 /-- The unit `e : C → B` of the groupoid restricted to `J C → J`, a retraction of `sJ`. -/
 def unitRestrict (e : C →+* B) (het : ∀ b, e (algebraMap B C b) = b) : extJ C J →ₗ[A₀] J where
   toFun p := ⟨e p, by
-    have h : e p ∈ (J.map (algebraMap B C)).map e := Ideal.mem_map_of_mem e p.2
+    have h : e p ∈ (J.map (algebraMap B C)).map e := Ideal.mem_map_of_mem e p.property
     rwa [Ideal.map_map, show e.comp (algebraMap B C) = RingHom.id B from
       RingHom.ext het, Ideal.map_id] at h⟩
   map_add' x y := by ext; simp
@@ -412,7 +412,7 @@ lemma exists_sub_mem_eqLocus [Module.FaithfullyFlat A₀ (B ⧸ J)] (e : C →+*
   set d := datum s J hJ hinv hcomp hbij σ hσ m hms hmt e hes het
   set J₀ := d.descended
   have hJ₀ : ∀ i : J₀, s (i : J) = algebraMap B C (i : J) := fun i =>
-    (mem_descended_iff s J hJ hinv hcomp hbij σ hσ m hms hmt e hes het i).mp i.2
+    (mem_descended_iff s J hJ hinv hcomp hbij σ hσ m hms hmt e hes het i).mp i.property
   let β := (d.isBaseChange).equiv
   have hβ : ∀ (y : B ⧸ J) (i : J₀), β (y ⊗ₜ i) = y • (i : J) := fun y i => by
     rw [IsBaseChange.equiv_tmul]
@@ -498,7 +498,7 @@ lemma exists_sub_mem_eqLocus [Module.FaithfullyFlat A₀ (B ⧸ J)] (e : C →+*
         ← map_one (Ideal.Quotient.mk J), hL, hL, hβ, mk_smul_of_tower, Submodule.coe_smul_of_tower,
         smul_eq_mul]
       simp only [one_mul, map_one, map_mul, hJ₀ i]
-  refine ⟨((β z : J) : B), (β z).2, ?_⟩
+  refine ⟨((β z : J) : B), (β z).property, ?_⟩
   have h1 : L (Module.Descent.amitsurDiff₀ A₀ (B ⧸ J) J₀ z) = x := by
     rw [hz, LinearEquiv.apply_symm_apply]
   have h2 := hcob z

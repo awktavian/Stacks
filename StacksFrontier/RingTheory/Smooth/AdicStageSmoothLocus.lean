@@ -192,13 +192,13 @@ theorem exists_notMem_smul_ker_lTensor_eq_zero (b : Ideal B) (q : Ideal C) [q.Is
     exact Module.Flat.lTensor_preserves_injective_linearMap _ Subtype.val_injective
   have hloc : ∀ x : K, ∃ r ∉ q, r • x = 0 := by
     intro x
-    have h0 : AlgebraTensorModule.rTensor B b g x.1 = 0 := by
+    have h0 : AlgebraTensorModule.rTensor B b g x.val = 0 := by
       apply hinj
       rw [map_zero, ← IsLocalizedModule.map_lTensor (S := q.primeCompl) (g := g) (f := b.subtype),
-        IsLocalizedModule.map_apply, x.2, map_zero]
+        IsLocalizedModule.map_apply, x.property, map_zero]
     obtain ⟨r, hr⟩ := (IsLocalizedModule.eq_zero_iff q.primeCompl
       (AlgebraTensorModule.rTensor B b g)).mp h0
-    exact ⟨r.1, r.2, Subtype.ext hr⟩
+    exact ⟨r.val, r.property, Subtype.ext hr⟩
   have hsupp : (⟨q, inferInstance⟩ : PrimeSpectrum C) ∉ Module.support C K :=
     Module.notMem_support_iff'.mpr hloc
   rw [Module.mem_support_iff_of_finite, IsConcreteLE.not_le_iff_exists] at hsupp
@@ -233,10 +233,10 @@ theorem flat_localization_atPrime_of_smul_ker_eq_zero (b : Ideal B) {s : C}
         map_smul, hy, smul_zero]
     obtain ⟨u', hu'⟩ := (IsLocalizedModule.eq_zero_iff Q.primeCompl
       (AlgebraTensorModule.rTensor B B gQ)).mp h1
-    have h2 : s • u'.1 • x = 0 := hs _ (by rw [LinearMap.mem_ker, map_smul]; exact hu')
+    have h2 : s • u'.val • x = 0 := hs _ (by rw [LinearMap.mem_ker, map_smul]; exact hu')
     apply IsLocalizedModule.smul_injective (AlgebraTensorModule.rTensor B b gQ)
       (⟨s, hsQ⟩ * u' * u)
-    change (s * u'.1 * u.1) • y = (s * u'.1 * u.1) • 0
+    change (s * u'.val * u.val) • y = (s * u'.val * u.val) • 0
     rw [smul_zero, mul_smul, mul_smul, hxu, ← map_smul, ← map_smul, h2, map_zero]
   have hinjr : Function.Injective (b.subtype.rTensor CQ) := by
     rw [← LinearMap.lTensor_inj_iff_rTensor_inj, ← AlgebraTensorModule.coe_lTensor (A := C)]

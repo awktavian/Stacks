@@ -192,7 +192,7 @@ theorem map_comp_topTrace [EnoughInjectives B'] {X Y : B'} {m : ℕ} (e : Ext.{w
       (show (m : ℤ) + ((0 : ℕ) : ℤ) = m by simp)
       (show (m : ℤ) + ((0 : ℕ) : ℤ) + -n = c by omega),
     ← Ext.comp_hom, ← Ext.comp_hom, hnat]
-  all_goals omega
+  omega
 
 end Trace
 

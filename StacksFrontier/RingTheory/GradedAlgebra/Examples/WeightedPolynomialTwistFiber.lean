@@ -149,7 +149,7 @@ private noncomputable def fiberTestLinearMap (E : WeightedPolynomialSituation) :
     letI : Algebra E.R (FiberTestRing E) := (fiberTestRingMap E).toAlgebra
     E.secondTwistLocalization →ₗ[E.R] FiberTestRing E := by
   letI : Algebra E.R (FiberTestRing E) := (fiberTestRingMap E).toAlgebra
-  refine { toFun := fun n => fiberTestLocalizationMap E n.1, map_add' := ?_, map_smul' := ?_ }
+  refine { toFun := fun n => fiberTestLocalizationMap E n.val, map_add' := ?_, map_smul' := ?_ }
   · intro x y
     simp
   · intro r x

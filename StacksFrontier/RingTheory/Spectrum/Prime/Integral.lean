@@ -40,8 +40,8 @@ Lying over (Stacks 00GQ) and incomparability (Stacks 00GT) for integral ring map
 
 ## Main results
 
-* `integral_overring_surjective`: surjectivity of `PrimeSpectrum.comap f` for an injective
-  integral `f` (Stacks 00GQ), a restatement of Mathlib's `RingHom.IsIntegral.comap_surjective`.
+* Mathlib's `RingHom.IsIntegral.comap_surjective`, tagged here: surjectivity of
+  `PrimeSpectrum.comap f` for an injective integral `f` (Stacks 00GQ).
 * `not_le_and_not_le_of_comap_eq_of_ne`: in an integral extension, distinct primes with the same
   contraction are incomparable (Stacks 00GT).
 
@@ -65,14 +65,8 @@ add_to_stacks 00GU "for any algebra with the going-up property; an integral one 
 add_to_stacks 05DR "in the generality of a quasi-finite algebra"
   Algebra.QuasiFinite.finite_comap_preimage_singleton
 
-/-- Lying over: if `f : R →+* S` is an injective integral ring map, then the induced
-map `Spec S → Spec R` is surjective. -/
-@[stacks 00GQ, ega "IV 6.15.5" "special case"]
-theorem integral_overring_surjective
-    {R S : Type*} [CommRing R] [CommRing S] (f : R →+* S)
-    (hf : f.IsIntegral) (hinj : Function.Injective f) :
-    Function.Surjective (PrimeSpectrum.comap f) :=
-  hf.comap_surjective hinj
+add_to_stacks 00GQ RingHom.IsIntegral.comap_surjective
+add_to_ega "IV 6.15.5" "special case" RingHom.IsIntegral.comap_surjective
 
 /-- Under an integral extension, two primes with equal contractions along
 `algebraMap R S` cannot satisfy `q ≤ q'` unless they are equal. -/

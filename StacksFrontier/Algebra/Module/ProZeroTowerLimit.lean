@@ -52,7 +52,7 @@ variable {A : Type u} [CommRing A] (T : ℕ → ModuleCat.{v} A) (t : ∀ n, T (
 /-- The projection of the compatible sequences of a tower onto its term at level `n`. -/
 def towerSectionsProj (n : ℕ) : ModuleCat.of A (towerSections T t) ⟶ T n :=
   ModuleCat.ofHom
-    { toFun x := x.1 n
+    { toFun x := x.val n
       map_add' _ _ := rfl
       map_smul' _ _ := rfl }
 
@@ -66,11 +66,11 @@ def towerSectionsCone : Cone (towerFunctor T t) where
     (G := towerFunctor T t) (fun n => towerSectionsProj T t n) fun n => by
       simp only [Functor.const_obj_obj, Functor.const_obj_map, towerFunctor,
         Functor.ofOpSequence_map_homOfLE_succ]
-      exact ModuleCat.hom_ext (LinearMap.ext fun x => (x.2 n).symm)
+      exact ModuleCat.hom_ext (LinearMap.ext fun x => (x.property n).symm)
 
 /-- The legs of `Stacks.ProZero.towerSectionsCone`. -/
 theorem towerSectionsCone_π (n : ℕ) (x : towerSections T t) :
-    (towerSectionsCone T t).π.app (op n) x = x.1 n := rfl
+    (towerSectionsCone T t).π.app (op n) x = x.val n := rfl
 
 /-- **The cone of compatible sequences is a limit cone.**  A cone over the tower is a family of
 maps into its terms compatible with the transition maps, which is exactly a map into the
@@ -99,7 +99,7 @@ def towerSectionsLimitEquiv :
 /-- The components of `Stacks.ProZero.towerSectionsLimitEquiv`: the limit projection at `op n`
 recovers the term of a compatible sequence at level `n`. -/
 theorem limit_π_towerSectionsLimitEquiv (x : towerSections T t) (n : ℕ) :
-    limit.π (towerFunctor T t) (op n) (towerSectionsLimitEquiv T t x) = x.1 n :=
+    limit.π (towerFunctor T t) (op n) (towerSectionsLimitEquiv T t x) = x.val n :=
   congrArg (fun φ : ModuleCat.of A (towerSections T t) ⟶ T n => φ x)
     (IsLimit.conePointUniqueUpToIso_hom_comp (towerSectionsConeIsLimit T t)
       (limit.isLimit (towerFunctor T t)) (op n))

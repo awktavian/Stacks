@@ -122,7 +122,7 @@ def powerQuotientShortComplex (n : ℕ) : ShortComplex (ModuleCat.{v} A) :=
   ShortComplex.mk (ModuleCat.ofHom (powerSmulTop f M n).subtype)
     (ModuleCat.ofHom (powerSmulTop f M n).mkQ) (by
       ext x
-      exact (Submodule.Quotient.mk_eq_zero _).2 x.2)
+      exact (Submodule.Quotient.mk_eq_zero _).2 x.property)
 
 /-- **The quotient sequence is short exact.** -/
 theorem powerQuotientShortComplex_shortExact (n : ℕ) :
@@ -131,7 +131,7 @@ theorem powerQuotientShortComplex_shortExact (n : ℕ) :
   · intro x
     refine ⟨fun hx ↦ ⟨⟨x, (Submodule.Quotient.mk_eq_zero _).1 hx⟩, rfl⟩, ?_⟩
     rintro ⟨y, rfl⟩
-    exact (Submodule.Quotient.mk_eq_zero _).2 y.2
+    exact (Submodule.Quotient.mk_eq_zero _).2 y.property
   · exact Subtype.val_injective
   · exact Submodule.mkQ_surjective _
 
@@ -151,7 +151,7 @@ theorem powerSmulToSmulTop_apply_coe (n : ℕ) (x : M) :
 def powerTorsionShortComplex (n : ℕ) : ShortComplex (ModuleCat.{v} A) :=
   ShortComplex.mk (ModuleCat.ofHom (powerTorsion f M n).subtype) (powerSmulToSmulTop f M n) (by
     ext x
-    exact (mem_powerTorsion f M).1 x.2)
+    exact (mem_powerTorsion f M).1 x.property)
 
 /-- **The torsion sequence is short exact.** Its exactness at `M` is the definition of `M[fⁿ]`, and
 its surjectivity is the description of `fⁿM` as the range of multiplication by `fⁿ`. -/
@@ -162,7 +162,7 @@ theorem powerTorsionShortComplex_shortExact (n : ℕ) :
   · intro x
     refine ⟨fun hx ↦ ⟨⟨x, (mem_powerTorsion f M).2 (congrArg Subtype.val hx)⟩, rfl⟩, ?_⟩
     rintro ⟨y, rfl⟩
-    exact Subtype.ext ((mem_powerTorsion f M).1 y.2)
+    exact Subtype.ext ((mem_powerTorsion f M).1 y.property)
   · exact Subtype.val_injective
   · rintro ⟨x, hx⟩
     obtain ⟨y, rfl⟩ := (powerSmulTop_eq_range f M n).le hx

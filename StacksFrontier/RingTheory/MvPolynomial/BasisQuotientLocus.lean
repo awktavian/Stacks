@@ -51,7 +51,7 @@ theorem IsBasisIdeal.map {A B : Type u} [CommRing A] [Algebra R A] [CommRing B] 
   have h := equiv_comp f ((equiv f).symm ⟨J, hJ⟩) ψ
   rw [Equiv.apply_symm_apply] at h
   rw [← h]
-  exact (equiv f (ψ.comp ((equiv f).symm ⟨J, hJ⟩))).2
+  exact (equiv f (ψ.comp ((equiv f).symm ⟨J, hJ⟩))).property
 
 section BaseChange
 
@@ -161,7 +161,7 @@ private theorem _root_.Submodule.exists_fin_span_range_comp_eq_top {K P X : Type
   have hcard : Fintype.card b = d := by
     rw [← Nat.card_eq_fintype_card, ← finrank_eq_nat_card_basis bas, hd]
   let e : Fin d ≃ b := (Fintype.equivFinOfCardEq hcard).symm
-  choose α hα using fun l ↦ hbsub (e l).2
+  choose α hα using fun l ↦ hbsub (e l).property
   refine ⟨α, ?_⟩
   rw [show v ∘ α = Subtype.val ∘ e from funext hα, EquivLike.range_comp, Subtype.range_coe, hb]
 
@@ -230,7 +230,8 @@ private theorem mk_map_mem_span_away_of_surjective (g : A)
       rw [← hmem']
       exact Submodule.smul_mem _ _ hDN
     exact (Submodule.smul_mem_iff_of_isUnit N
-      (IsLocalization.map_units Ag (⟨_, mul_mem w.2 s.2⟩ : Submonoid.powers g))).mp key
+      (IsLocalization.map_units Ag
+          (⟨_, mul_mem w.property s.property⟩ : Submonoid.powers g))).mp key
 
 /-- If the images of the `f l` generate `(A[x_i] / J)_g`, they generate
 `A_g[x_i] / J A_g[x_i]`. -/

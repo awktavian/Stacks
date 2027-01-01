@@ -121,7 +121,7 @@ public abbrev limitCohomology {ℓ : ℕ} [Fact ℓ.Prime] (T : PerfectTower.{v}
 public def limitCohomologyProjection {ℓ : ℕ} [Fact ℓ.Prime] (T : PerfectTower.{v} ℓ)
     (i : ℤ) (n : ℕ) :
     limitCohomology T i →ₗ[ℤ_[ℓ]] levelCohomology T i n where
-  toFun a := a.1 n
+  toFun a := a.val n
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
@@ -141,7 +141,7 @@ private lemma isNilpotent_ker_levelCast {ℓ : ℕ} [Fact ℓ.Prime] (n : ℕ) :
     exact h
   obtain ⟨a, ha⟩ := hval x hx
   obtain ⟨b, hb⟩ := hval y hy
-  show x * y = 0
+  change x * y = 0
   rw [← ZMod.natCast_zmod_val x, ← ZMod.natCast_zmod_val y, ← Nat.cast_mul]
   apply (ZMod.natCast_eq_zero_iff _ _).mpr
   rw [ha, hb]
@@ -162,7 +162,7 @@ private lemma isZero_of_isZero_extendScalars
   let eLin : (R ⧸ RingHom.ker f) ≃ₗ[R] S :=
     eRing.toAddEquiv.toLinearEquiv fun r x => by
       obtain ⟨x, rfl⟩ := Ideal.Quotient.mk_surjective x
-      show f (r * x) = f r * f x
+      change f (r * x) = f r * f x
       exact map_mul f r x
   let : Module R ((ModuleCat.extendScalars f).obj M : Type _) := Module.compHom _ f
   have : IsScalarTower R S ((ModuleCat.extendScalars f).obj M : Type _) :=
@@ -251,9 +251,9 @@ public theorem finite_setOf_nontrivial_limitCohomology {ℓ : ℕ} [Fact ℓ.Pri
 family `Hⁱ(πₙ)`. -/
 public def limitCohomologyEndo {ℓ : ℕ} [Fact ℓ.Prime] (T : PerfectTower.{v} ℓ) (i : ℤ) :
     limitCohomology T i →ₗ[ℤ_[ℓ]] limitCohomology T i where
-  toFun a := ⟨fun n => levelCohomologyEndoₗ T i n (a.1 n), by
+  toFun a := ⟨fun n => levelCohomologyEndoₗ T i n (a.val n), by
     intro n
-    rw [levelCohomologyTransitionₗ_endo T i n (a.1 (n + 1)), a.2 n]⟩
+    rw [levelCohomologyTransitionₗ_endo T i n (a.val (n + 1)), a.property n]⟩
   map_add' a b := by
     ext n
     exact map_add (levelCohomologyEndoₗ T i n) _ _

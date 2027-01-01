@@ -129,8 +129,8 @@ public theorem section_of_disjoint {E B : Type*} [CommRing E] [CommRing B]
   have hinj : Function.Injective Φ := by
     rw [injective_iff_map_eq_zero]
     intro e he
-    have h1 : q e = 0 := congrArg (fun x : F => x.1.1) he
-    have h2 : π e = 0 := congrArg (fun x : F => x.1.2) he
+    have h1 : q e = 0 := congrArg (fun x : F => x.val.1) he
+    have h2 : π e = 0 := congrArg (fun x : F => x.val.2) he
     exact (Submodule.eq_bot_iff _).mp hdisj e ⟨h2, Ideal.Quotient.eq_zero_iff_mem.mp h1⟩
   have hsurj : Function.Surjective Φ := by
     rintro ⟨⟨x, b⟩, hxb⟩
@@ -146,8 +146,8 @@ public theorem section_of_disjoint {E B : Type*} [CommRing E] [CommRing B]
   let e := RingEquiv.ofBijective Φ ⟨hinj, hsurj⟩
   let τ : B →+* F := RingHom.codRestrict (σ.prod (RingHom.id B)) F (fun _ => rfl)
   refine ⟨e.symm.toRingHom.comp τ, fun b => ?_, fun b => ?_⟩
-  · exact congrArg (fun x : F => x.1.2) (e.apply_symm_apply (τ b))
-  · exact congrArg (fun x : F => x.1.1) (e.apply_symm_apply (τ b))
+  · exact congrArg (fun x : F => x.val.2) (e.apply_symm_apply (τ b))
+  · exact congrArg (fun x : F => x.val.1) (e.apply_symm_apply (τ b))
 
 /-- Solve a lifting problem whose square-zero ideal `L` is annihilated by the extended ideal
 `I·E`, granted the lifting property `H` for test rings on which `I` acts as zero.
@@ -186,10 +186,10 @@ private theorem liftOfAnnihilated.{u', v', w'}
     intro t ht
     rw [memD, map_zero]
     exact (RingHom.mem_ker.mp (hφ ht)).symm
-  have hkerL : ∀ x : D, x ∈ RingHom.ker π → x.1.1 ∈ L := by
+  have hkerL : ∀ x : D, x ∈ RingHom.ker π → x.val.1 ∈ L := by
     intro x hx
-    have h2 : x.1.2 = 0 := hx
-    have hmem := (memD x.1).mp x.2
+    have h2 : x.val.2 = 0 := hx
+    have hmem := (memD x.val).mp x.property
     rw [h2, map_zero] at hmem
     exact Ideal.Quotient.eq_zero_iff_mem.mp hmem
   have hflatD : RingHom.ker π ⊓ I.map ρ = ⊥ := by
@@ -206,15 +206,15 @@ private theorem liftOfAnnihilated.{u', v', w'}
       rw [eq_bot_iff]
       apply Submodule.smul_le.mpr
       intro i hi x hx
-      have hx1 : x.1.1 ∈ L := hkerL x hx
-      have hx2 : x.1.2 = 0 := hx
+      have hx1 : x.val.1 ∈ L := hkerL x hx
+      have hx2 : x.val.2 = 0 := hx
       change ρ i * x ∈ (⊥ : Submodule R D)
       rw [Submodule.mem_bot]
       apply Subtype.ext
       apply Prod.ext
-      · change a i * x.1.1 = 0
+      · change a i * x.val.1 = 0
         exact (Submodule.eq_bot_iff _).mp haL _ (Ideal.mul_mem_mul (Ideal.mem_map_of_mem a hi) hx1)
-      · change algebraMap R S i * x.1.2 = 0
+      · change algebraMap R S i * x.val.2 = 0
         rw [hx2, mul_zero]
     rw [hzero, Ideal.smul_top_eq_map] at key
     rw [eq_bot_iff]
@@ -243,7 +243,7 @@ private theorem liftOfAnnihilated.{u', v', w'}
     have hmul : π (t' * y₀) = t * π y₀ := by rw [map_mul]; rfl
     rw [← hmul]
     refine Ideal.mem_map_of_mem π ⟨Ideal.mul_mem_left _ _ hy₀, ?_⟩
-    change (0 : E) * y₀.1.1 = 0
+    change (0 : E) * y₀.val.1 = 0
     rw [zero_mul]
   let N : Ideal D := RingHom.ker π₁ ⊓ (n ^ j).comap π
   let M : Ideal D := I.map ρ ⊔ N
@@ -267,8 +267,8 @@ private theorem liftOfAnnihilated.{u', v', w'}
     rw [Submodule.mem_bot]
     apply Subtype.ext
     apply Prod.ext
-    · change y.1.1 + u.1.1 = 0
-      rw [show y.1.1 = 0 from hy'1, show u.1.1 = 0 from hu.1, add_zero]
+    · change y.val.1 + u.val.1 = 0
+      rw [show y.val.1 = 0 from hy'1, show u.val.1 = 0 from hu.1, add_zero]
     · exact hx
   let K : Ideal (D ⧸ M) := (RingHom.ker π).map (Ideal.Quotient.mk M)
   have hK : K ^ 2 = ⊥ := by
@@ -278,10 +278,10 @@ private theorem liftOfAnnihilated.{u', v', w'}
       rw [Submodule.mem_bot]
       apply Subtype.ext
       apply Prod.ext
-      · change x.1.1 * y.1.1 = 0
+      · change x.val.1 * y.val.1 = 0
         exact mul_eq_zero_of_sq_eq_bot hL (hkerL x hx) (hkerL y hy)
-      · change x.1.2 * y.1.2 = 0
-        rw [show x.1.2 = 0 from hx, zero_mul]
+      · change x.val.2 * y.val.2 = 0
+        rw [show x.val.2 = 0 from hx, zero_mul]
     change ((RingHom.ker π).map (Ideal.Quotient.mk M)) ^ 2 = ⊥
     rw [← Ideal.map_pow, hker, Ideal.map_bot]
   let α : R →+* D ⧸ M := (Ideal.Quotient.mk M).comp ρ
@@ -323,11 +323,11 @@ private theorem liftOfAnnihilated.{u', v', w'}
     exact sub_eq_zero.mp ((Submodule.eq_bot_iff _).mp hdisj _ hmem)
   refine ⟨π₁.comp s, ?_, ?_⟩
   · ext t
-    change Ideal.Quotient.mk L (s t).1.1 = φ t
-    rw [(memD (s t).1).mp (s t).2]
+    change Ideal.Quotient.mk L (s t).val.1 = φ t
+    rw [(memD (s t).val).mp (s t).property]
     exact congrArg φ (hsπ t)
   · ext r
-    change (s (algebraMap R S r)).1.1 = a r
+    change (s (algebraMap R S r)).val.1 = a r
     rw [hsf r]
     rfl
 

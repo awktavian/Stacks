@@ -241,8 +241,8 @@ theorem phi_apply_mk (d2 : F2 →ₗ[R] F1) (d1 : F1 →ₗ[R] F0)
     phi (R := R) (R' := R') (R'' := R'') d2 d1
         (r'' ⊗ₜ[R'] (Submodule.Quotient.mk k))
       = Submodule.Quotient.mk
-          (⟨cmpBil (R := R) (R' := R') (R'' := R'') r'' k.1,
-            cmpBil_mem_cycles d1 k.1 k.2 r''⟩ : cycles R'' d1) :=
+          (⟨cmpBil (R := R) (R' := R') (R'' := R'') r'' k.val,
+            cmpBil_mem_cycles d1 k.val k.property r''⟩ : cycles R'' d1) :=
   rfl
 
 /-- The `R`-linear identity between the ambient `R`-module structure on `S` (via

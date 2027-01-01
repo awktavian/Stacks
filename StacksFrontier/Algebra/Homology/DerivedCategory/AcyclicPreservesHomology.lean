@@ -82,7 +82,7 @@ theorem rightAcyclic_cycles_and_preservesLeftHomologyOf_sc (K : CochainComplex C
   induction n with
   | zero =>
     refine ⟨(G.rightAcyclic).prop_of_iso (asIso (K.homologyπ 0)).symm (hH 0), ?_⟩
-    exact G.preservesLeftHomology_of_zero_f (K.sc 0) (by simp [HomologicalComplex.sc]; rfl)
+    exact G.preservesLeftHomology_of_zero_f (K.sc 0) (by simp [HomologicalComplex.sc])
   | succ n ih =>
     have hp : (ComplexShape.up ℕ).prev (n + 1) = n := by simp
     have hn : (ComplexShape.up ℕ).next n = n + 1 := by simp

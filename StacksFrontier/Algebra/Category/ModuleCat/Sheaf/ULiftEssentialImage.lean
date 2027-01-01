@@ -73,13 +73,13 @@ theorem CategoryTheory.Functor.small_sections_of_essentiallySmall {K : Type*} [C
     [EssentiallySmall.{z} K] (G : K ⥤ Type*) [∀ k, Small.{z} (G.obj k)] :
     Small.{z} G.sections := by
   let e := equivSmallModel.{z} K
-  refine small_of_injective (f := fun s (k : SmallModel.{z} K) ↦ s.1 (e.inverse.obj k))
+  refine small_of_injective (f := fun s (k : SmallModel.{z} K) ↦ s.val (e.inverse.obj k))
     fun s t h ↦ Subtype.ext (funext fun k ↦ ?_)
-  have hk : s.1 (e.inverse.obj (e.functor.obj k)) = t.1 (e.inverse.obj (e.functor.obj k)) :=
+  have hk : s.val (e.inverse.obj (e.functor.obj k)) = t.val (e.inverse.obj (e.functor.obj k)) :=
     congrFun h (e.functor.obj k)
   have key (u : G.sections) :
-      G.map (e.unitIso.inv.app k) (u.1 (e.inverse.obj (e.functor.obj k))) = u.1 k :=
-    u.2 _
+      G.map (e.unitIso.inv.app k) (u.val (e.inverse.obj (e.functor.obj k))) = u.val k :=
+    u.property _
   rw [← key s, ← key t, hk]
 
 namespace PresheafOfModules

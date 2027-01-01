@@ -203,7 +203,7 @@ private theorem exists_finset_forall_mem_ker (Ψ : P →ₐ[A] Q) (M : Submonoid
       have : k ∈ RingHom.ker (locMap Ψ M) := hκ ▸ Ideal.subset_span hk
       exact this
     obtain ⟨⟨π, t⟩, rfl⟩ := IsLocalization.mk'_surjective (Algebra.algebraMapSubmonoid P M) k
-    obtain ⟨s, hs, hst⟩ := t.2
+    obtain ⟨s, hs, hst⟩ := t.property
     dsimp only at hk0 ⊢
     rw [IsLocalization.map_mk', IsLocalization.mk'_eq_zero_iff] at hk0
     obtain ⟨⟨_, c, hc, rfl⟩, hcπ⟩ := hk0
@@ -245,7 +245,7 @@ private theorem exists_finset_forall_mem_ker (Ψ : P →ₐ[A] Q) (M : Submonoid
       rw [Algebra.smul_def, map_mul, mul_assoc, mul_comm (algebraMap A P s)]
       exact hcx
     rw [this]
-    exact Ideal.mul_mem_left _ _ x.2
+    exact Ideal.mul_mem_left _ _ x.property
 
 /-- The localization at the image of the powers of `m` is the localization away from the image
 of `m`. -/
@@ -359,7 +359,7 @@ private theorem forall_exists_smul_eq_zero_map_of_forall [Module.Flat A C] (ψ :
   intro x
   induction x using TensorProduct.inductionOn with
   | tmul c k =>
-    obtain ⟨e, he, hk⟩ := h k k.2
+    obtain ⟨e, he, hk⟩ := h k k.property
     refine ⟨e, he, ?_⟩
     have : e • k = 0 := Subtype.ext hk
     rw [← TensorProduct.tmul_smul, this, TensorProduct.tmul_zero]
@@ -430,10 +430,10 @@ private theorem exists_finitePresentation_model (S : Submonoid B)
     (A := Localization (Algebra.algebraMapSubmonoid C S))
   have hz : ∀ z : t, ∃ (x : C) (b : B) (hb : b ∈ S),
       IsLocalization.mk' (Localization (Algebra.algebraMapSubmonoid C S)) x
-        (⟨algebraMap B C b, b, hb, rfl⟩ : Algebra.algebraMapSubmonoid C S) = z.1 := by
+        (⟨algebraMap B C b, b, hb, rfl⟩ : Algebra.algebraMapSubmonoid C S) = z.val := by
     intro z
     obtain ⟨⟨x, ⟨_, b, hb, rfl⟩⟩, h⟩ :=
-      IsLocalization.mk'_surjective (Algebra.algebraMapSubmonoid C S) z.1
+      IsLocalization.mk'_surjective (Algebra.algebraMapSubmonoid C S) z.val
     exact ⟨x, b, hb, h⟩
   choose c b hb hcb using hz
   let Φ : MvPolynomial t B →ₐ[B] C := MvPolynomial.aeval c
@@ -585,7 +585,7 @@ private theorem exists_pow_smul_eq_tensorLocMap
   | tmul m z =>
     obtain ⟨⟨a, t⟩, rfl⟩ :=
       IsLocalization.mk'_surjective (Algebra.algebraMapSubmonoid X (Submonoid.powers g)) z
-    obtain ⟨_, ⟨n, rfl⟩, hst⟩ := t.2
+    obtain ⟨_, ⟨n, rfl⟩, hst⟩ := t.property
     refine ⟨n, m ⊗ₜ a, ?_⟩
     rw [← TensorProduct.tmul_smul]
     simp only [tensorLocMap, Algebra.TensorProduct.map_tmul, AlgHom.id_apply,

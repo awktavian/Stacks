@@ -101,8 +101,8 @@ theorem free_of_free_quotient_pow_smul {R : Type u} [CommRing R] [IsNoetherianRi
     Module.Free R M := by
   have hreg : IsSMulRegular M t := isSMulRegular_of_free_quotient_pow_smul ht htreg M h
   have : Module.FinitePresentation R M := Module.finitePresentation_of_finite R M
-  refine (Module.free_quotSMulTop_iff_free R M (IsLocalRing.maximalIdeal_le_jacobson _ ht)
-    hreg).mp ?_
+  refine (Module.free_quotSMulTop_iff_free R M
+    ((IsLocalRing.ringJacobson_eq_maximalIdeal R).ge ht) hreg).mp ?_
   obtain ⟨r, ⟨e⟩⟩ := h 0
   have hsub : (Ideal.span {t ^ (0 + 1)} : Ideal R) • (⊤ : Submodule R M)
       = t • (⊤ : Submodule R M) := by

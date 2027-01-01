@@ -262,7 +262,7 @@ private theorem flat_localization_atPrime_tensorProduct
       (Algebra.TensorProduct.includeRight (R := R) (A := S) (B := A)))
       (S := U) (g := algebraMap T B)
       (fun a => IsLocalization.map_units (M := Q.primeCompl)
-        (S := B) ⟨a, hle a.2⟩)).toAlgebra
+        (S := B) ⟨a, hle a.property⟩)).toAlgebra
   let : IsScalarTower T U B := IsScalarTower.of_algebraMap_eq' (IsLocalization.lift_comp _).symm
   have : IsScalarTower S T B := IsScalarTower.of_algebraMap_eq' (by ext s; rfl)
   have : IsScalarTower S U B := IsScalarTower.to₁₃₄ S T U B

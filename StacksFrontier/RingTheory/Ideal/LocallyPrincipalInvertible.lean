@@ -51,7 +51,7 @@ theorem isFiniteLocallyFreeOfRank_of_forall_isMaximal {R M : Type u} [CommRing R
         (LocalizedModule (Submonoid.powers g) M))) :
     Module.IsFiniteLocallyFreeOfRank R M r := by
   refine ⟨{g : R // Nonempty (Module.Basis (Fin r) (Localization.Away g)
-      (LocalizedModule (Submonoid.powers g) M))}, Subtype.val, ?_, fun i => i.2⟩
+      (LocalizedModule (Submonoid.powers g) M))}, Subtype.val, ?_, fun i => i.property⟩
   by_contra hne
   obtain ⟨p, hp, hle⟩ := Ideal.exists_le_maximal _ hne
   obtain ⟨g, hg, hb⟩ := h p hp
@@ -94,7 +94,7 @@ theorem exists_mem_nonZeroDivisors_span_eq_of_nonempty_basis {A : Type u} [CommR
     · obtain ⟨c, hc⟩ := e.surjective ⟨x, hx⟩
       exact Ideal.mem_span_singleton'.mpr ⟨c, by rw [← hval, hc]⟩
     · rw [Ideal.span_le, Set.singleton_subset_iff]
-      exact (e 1).2
+      exact (e 1).property
 
 /-- **The localization of an ideal away from `g` is its extension to the localized ring.** -/
 def localizedModuleAwayEquiv (J : Ideal S) (g : S) :

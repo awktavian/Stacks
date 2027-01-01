@@ -74,7 +74,7 @@ theorem map_colon_of_fg {R : Type u} [CommRing R] (M : Submonoid R)
     obtain ⟨t, hts⟩ := hJ
     have key : ∀ y : t, ∃ m : M, (m : R) * (x * (y : R)) ∈ I := by
       intro y
-      have hy : (y : R) ∈ J := by rw [← hts]; exact Ideal.subset_span y.2
+      have hy : (y : R) ∈ J := by rw [← hts]; exact Ideal.subset_span y.property
       have h0 : IsLocalization.mk' S x s * algebraMap R S (y : R) ∈
           I.map (algebraMap R S) :=
         (Submodule.mem_colon.mp hz) _ (Ideal.mem_map_of_mem _ hy)

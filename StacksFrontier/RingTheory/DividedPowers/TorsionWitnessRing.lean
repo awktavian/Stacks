@@ -218,7 +218,7 @@ public noncomputable def coeffFun (s : Fin 4 →₀ ℕ) (hs : ∀ i, ¬ relExp 
     Witness p → ZMod p :=
   Quotient.lift (fun F => F.coeff s) fun a b hab => by
     have h2 := coeff_eq_zero_of_mem_rel p ((Submodule.quotientRel_def _).mp hab) hs
-    rwa [coeff_sub, sub_eq_zero] at h2
+    rwa [AddMonoidAlgebra.coeff_sub_apply, sub_eq_zero] at h2
 
 private lemma coeffFun_mk (s : Fin 4 →₀ ℕ) (hs : ∀ i, ¬ relExp i ≤ s)
     (F : MvPolynomial (Fin 4) (ZMod p)) :
@@ -490,7 +490,7 @@ private lemma factorial_cast_eq_zero [hp : Fact p.Prime] : (p.factorial : Witnes
 public lemma dpowCandidate_factorial [hp : Fact p.Prime] (hp2 : p ≠ 2) (k : K p) :
     (p.factorial : Witness p) * (dpowCandidate p k : Witness p) = (k : Witness p) ^ p := by
   have hk : (k : Witness p) ^ p * (k : Witness p) ^ 0 = 0 :=
-    pow_mul_pow_eq_zero p k.2 k.2 (by have := three_le p hp2; omega)
+    pow_mul_pow_eq_zero p k.property k.property (by have := three_le p hp2; omega)
   rw [factorial_cast_eq_zero, zero_mul]
   simpa using hk.symm
 
@@ -499,7 +499,8 @@ public lemma dpowCandidate_smul [Fact p.Prime] (hp2 : p ≠ 2) (a : Witness p) (
     dpowCandidate p (a • k) = a ^ p • dpowCandidate p k := by
   apply Subtype.ext
   rw [Submodule.coe_smul, coe_dpowCandidate, coe_dpowCandidate, Submodule.coe_smul, smul_eq_mul,
-    smul_eq_mul, pow_card p hp2 a, xi_mul_of_mem p k.2 a, eta_mul_of_mem p k.2 a, map_mul,
+    smul_eq_mul, pow_card p hp2 a, xi_mul_of_mem p k.property a,
+        eta_mul_of_mem p k.property a, map_mul,
     map_mul]
   ring
 
@@ -518,7 +519,7 @@ public lemma dpowCandidate_add [hp : Fact p.Prime] (hp2 : p ≠ 2) (k k' : K p) 
     ring
   · simp only [Finset.mem_filter, Finset.mem_antidiagonal] at hij
     obtain ⟨hsum, hi, hj⟩ := hij
-    rw [mul_assoc, pow_mul_pow_eq_zero p k.2 k'.2 (by omega), mul_zero]
+    rw [mul_assoc, pow_mul_pow_eq_zero p k.property k'.property (by omega), mul_zero]
 
 /-- The divided power structure on `K` for odd `p`, whose `p`-th operation is
 `DividedPowers.TorsionWitness.dpowCandidate`. -/
@@ -738,27 +739,27 @@ private lemma coe_dpowCandidateTwo (k : K p) : (dpowCandidateTwo p k : Witness p
 public lemma dpowCandidateTwo_factorial [hp : Fact p.Prime] (hp2 : p = 2) (k : K p) :
     (p.factorial : Witness p) * (dpowCandidateTwo p k : Witness p) = (k : Witness p) ^ p := by
   rw [factorial_cast_eq_zero, zero_mul, congrArg (fun n => (k : Witness p) ^ n) hp2,
-    sq_eq_zero_of_mem p hp2 k.2]
+    sq_eq_zero_of_mem p hp2 k.property]
 
 /-- Homogeneity of the corrected operation at `p = 2`. -/
 public lemma dpowCandidateTwo_smul [Fact p.Prime] (hp2 : p = 2) (a : Witness p) (k : K p) :
     dpowCandidateTwo p (a • k) = a ^ p • dpowCandidateTwo p k := by
   apply Subtype.ext
   have hθ : theta p (a * (k : Witness p)) = eps p a * theta p k :=
-    coeffFun_mul_of_mem p _ good_u (by simp) k.2 a
+    coeffFun_mul_of_mem p _ good_u (by simp) k.property a
   have hι : iota p (a * (k : Witness p)) = eps p a * iota p k :=
-    coeffFun_mul_of_mem p _ good_v (by simp) k.2 a
+    coeffFun_mul_of_mem p _ good_v (by simp) k.property a
   have hsq : eps p a ^ 2 = eps p a := by rw [← hp2]; exact ZMod.pow_card _
   have hpow : a ^ p * (dpowCandidateTwo p k : Witness p)
       = algebraMap (ZMod p) (Witness p) (eps p a ^ 2) * (dpowCandidateTwo p k : Witness p) := by
     rw [congrArg (fun n => a ^ n) hp2]
-    exact pow_two_mul_mem p hp2 a (dpowCandidateTwo p k).2
+    exact pow_two_mul_mem p hp2 a (dpowCandidateTwo p k).property
   have hthird : eps p a * theta p (k : Witness p) * (eps p a * iota p (k : Witness p))
       = eps p a * (theta p (k : Witness p) * iota p (k : Witness p)) := by
     linear_combination (theta p (k : Witness p) * iota p (k : Witness p)) * hsq
   rw [Submodule.coe_smul, smul_eq_mul, hpow, coe_dpowCandidateTwo, coe_dpowCandidateTwo,
     show ((a • k : K p) : Witness p) = a * (k : Witness p) from rfl,
-    xi_mul_of_mem p k.2, eta_mul_of_mem p k.2, hθ, hι, hthird, hsq]
+    xi_mul_of_mem p k.property, eta_mul_of_mem p k.property, hθ, hι, hthird, hsq]
   simp only [map_mul]
   ring
 
@@ -787,7 +788,7 @@ public lemma dpowCandidateTwo_add [hp : Fact p.Prime] (hp2 : p = 2) (k k' : K p)
       = {(1, 1)} := by subst hp2; decide
   have hone : _root_.DividedPowers.factorialInverse p hp.out (isUnit_natCast p) 1
       = (1 : Witness p) := factorialInverse_one p hp.out (isUnit_natCast p)
-  have hcross := mul_eq_of_mem p k.2 k'.2
+  have hcross := mul_eq_of_mem p k.property k'.property
   rw [hfilter, Finset.sum_singleton, hone, coe_dpowCandidateTwo, coe_dpowCandidateTwo,
     coe_dpowCandidateTwo, Submodule.coe_add,
     show (1 : Witness p) * 1 * (k : Witness p) ^ 1 * (k' : Witness p) ^ 1

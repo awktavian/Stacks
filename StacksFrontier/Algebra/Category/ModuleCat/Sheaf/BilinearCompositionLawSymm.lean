@@ -80,7 +80,7 @@ the two-stage transport of `Stacks.SheafOfModules.inverseImagePairingEquiv_symm_
 theorem inverseImageBilinearEquiv_symm_comp
     (p : { p : moduleSheaf O F ⨯ moduleSheaf O G ⟶
         moduleSheaf O ((directImageModules (ψ.comp φ) O).obj N) // IsBilinearPairing O p }) :
-    ((inverseImageBilinearEquiv (ψ.comp φ) O F G N).symm p).1 =
+    ((inverseImageBilinearEquiv (ψ.comp φ) O F G N).symm p).val =
       (PreservesLimitPair.iso φ.inverseImage (ψ.inverseImage.obj (moduleSheaf O F))
             (ψ.inverseImage.obj (moduleSheaf O G))).inv ≫
         (φ.adj.homEquiv (ψ.inverseImage.obj (moduleSheaf O F) ⨯
@@ -89,9 +89,9 @@ theorem inverseImageBilinearEquiv_symm_comp
           ((PreservesLimitPair.iso ψ.inverseImage (moduleSheaf O F) (moduleSheaf O G)).inv ≫
             (ψ.adj.homEquiv (moduleSheaf O F ⨯ moduleSheaf O G)
                 (φ.pushforward.obj
-                  (moduleSheaf (inverseImageRingSheaf (ψ.comp φ) O) N))).symm p.1) :=
+                  (moduleSheaf (inverseImageRingSheaf (ψ.comp φ) O) N))).symm p.val) :=
   (inverseImageBilinearEquiv_symm_apply_coe (ψ.comp φ) O F G N p).trans
-    (inverseImagePairingEquiv_symm_comp φ ψ O F G N p.1)
+    (inverseImagePairingEquiv_symm_comp φ ψ O F G N p.val)
 
 end CompSymm
 

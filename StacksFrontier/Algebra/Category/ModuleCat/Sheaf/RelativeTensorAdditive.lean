@@ -63,14 +63,14 @@ theorem tensorSumMapRight_add (h h' : P ⟶ P') (n : ℤ) :
   rw [tensorSumι_tensorSumMapRight, Preadditive.comp_add, tensorSumι_tensorSumMapRight,
     tensorSumι_tensorSumMapRight, ← Preadditive.add_comp]
   refine congrArg (fun φ ↦ φ ≫ tensorSumι P' N p) ?_
-  rw [show ((h + h').app p.1.1).val = (h.app p.1.1).val + (h'.app p.1.1).val from rfl]
+  rw [show ((h + h').app p.val.1).val = (h.app p.val.1).val + (h'.app p.val.1).val from rfl]
   exact PresheafOfModules.tensorHom_add_left _ _ _
 
 /-- The map of direct sums induced by the zero homomorphism of right graded modules is zero. -/
 theorem tensorSumMapRight_zero (n : ℤ) : tensorSumMapRight (0 : P ⟶ P') N n = 0 := by
   refine Sigma.hom_ext _ _ fun p ↦ ?_
   rw [tensorSumι_tensorSumMapRight, comp_zero,
-    show ((0 : P ⟶ P').app p.1.1).val = 0 from rfl,
+    show ((0 : P ⟶ P').app p.val.1).val = 0 from rfl,
     PresheafOfModules.tensorHom_zero_left, zero_comp]
 
 /-- Degree `n` of the map of relative tensor products of presheaves induced by a homomorphism of

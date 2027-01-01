@@ -119,20 +119,20 @@ private lemma ncard_minPrimesOver_congr {R₂ A₂ : Type*} [CommRing R₂] [Com
 primes over `P` of `A`, with image the primes containing `I`. -/
 private def primesOverQuotient (P : Ideal R) (I : Ideal A) :
     ↥(P.primesOver (A ⧸ I)) ↪o ↥(P.primesOver A) where
-  toFun Q := ⟨Q.1.comap (Ideal.Quotient.mkₐ R I), inferInstance, inferInstance⟩
+  toFun Q := ⟨Q.val.comap (Ideal.Quotient.mkₐ R I), inferInstance, inferInstance⟩
   inj' _ _ h := Subtype.ext (Ideal.comap_injective_of_surjective _
-    (Ideal.Quotient.mkₐ_surjective R I) congr(($h).1))
+    (Ideal.Quotient.mkₐ_surjective R I) congr(($h).val))
   map_rel_iff' :=
     Ideal.comap_le_comap_iff_of_surjective _ (Ideal.Quotient.mkₐ_surjective R I) _ _
 
 private lemma mem_range_primesOverQuotient (P : Ideal R) (I : Ideal A)
-    {q : ↥(P.primesOver A)} : q ∈ Set.range (primesOverQuotient P I) ↔ I ≤ q.1 := by
-  refine ⟨fun ⟨Q, hQ⟩ ↦ hQ ▸ Ideal.mk_ker.symm.trans_le (Ideal.ker_le_comap (K := Q.1) _),
+    {q : ↥(P.primesOver A)} : q ∈ Set.range (primesOverQuotient P I) ↔ I ≤ q.val := by
+  refine ⟨fun ⟨Q, hQ⟩ ↦ hQ ▸ Ideal.mk_ker.symm.trans_le (Ideal.ker_le_comap (K := Q.val) _),
     fun hI ↦ ?_⟩
-  have := q.2.1
-  have := q.2.2
+  have := q.property.1
+  have := q.property.2
   obtain ⟨Q, hQ, hQo, hq⟩ := exists_isPrime_liesOver_comap_eq_of_ker_le P
-    (Ideal.Quotient.mkₐ_surjective R I) q.1 (Ideal.mk_ker.trans_le hI)
+    (Ideal.Quotient.mkₐ_surjective R I) q.val (Ideal.mk_ker.trans_le hI)
   exact ⟨⟨Q, hQ, hQo⟩, Subtype.ext hq.symm⟩
 
 /-- A prime contained in a prime containing an idempotent contains that idempotent. -/
@@ -167,7 +167,7 @@ private lemma ncard_minPrimesOver_quotient_lt (P : Ideal R) [P.IsPrime] {e : A}
   · rintro _ ⟨Q, hQ, rfl⟩
     exact IsMin.of_orderEmbedding hlower hQ
   · rintro ⟨Q, -, rfl⟩
-    have hmem : Ideal.span {e} ≤ (F Q).1 := (mem_range_primesOverQuotient P _).mp ⟨Q, rfl⟩
+    have hmem : Ideal.span {e} ≤ (F Q).val := (mem_range_primesOverQuotient P _).mp ⟨Q, rfl⟩
     exact heP' (hMle (hmem (Ideal.mem_span_singleton_self e)))
 
 end MinPrimesOver
@@ -352,11 +352,11 @@ private lemma step {R : Type u} {S : Type w} [CommRing R] [CommRing S] [Algebra 
   have hortho : ∀ i, φ e * e'' i = 0 := fun k ↦ he''.ortho (i := none) (j := some k) (by simp)
   let P'φ := (Ideal.fiberIsoOfBijectiveResidueField hpQ).symm
     (Ideal.fiberIsoOfBijectiveResidueField hpP ⟨P', ‹_›, ‹_›⟩)
-  have : P'φ.1.IsPrime := P'φ.2.1
-  have : P'φ.1.LiesOver Q := P'φ.2.2
-  have : P'φ.1.LiesOver P := .trans _ Q _
-  have : (P'φ.1.comap φ.toRingHom).LiesOver P := inferInstanceAs ((P'φ.1.comap φ).LiesOver P)
-  have hP'φ : P'φ.1.comap φ.toRingHom = P' := by
+  have : P'φ.val.IsPrime := P'φ.property.1
+  have : P'φ.val.LiesOver Q := P'φ.property.2
+  have : P'φ.val.LiesOver P := .trans _ Q _
+  have : (P'φ.val.comap φ.toRingHom).LiesOver P := inferInstanceAs ((P'φ.val.comap φ).LiesOver P)
+  have hP'φ : P'φ.val.comap φ.toRingHom = P' := by
     apply Ideal.eq_of_comap_eq_comap_of_bijective_residueFieldMap hpP
     rw [Ideal.comap_comap]
     convert Ideal.comap_fiberIsoOfBijectiveResidueField_symm hpQ _
@@ -373,12 +373,12 @@ private lemma step {R : Type u} {S : Type w} [CommRing R] [CommRing S] [Algebra 
     simp [φ]
   refine ⟨R'', inferInstance, inferInstance, .comp R R' R'', Q, inferInstance, inferInstance,
     n + 1, Fin.cons (φ e) e'', completeOrthogonalIdempotents_fin_cons he'',
-    Fin.cons P'φ.1 fun j ↦ (r j).comap ψ, ?_, ?_, hpQ, ?_, ?_, ?_, ?_⟩
+    Fin.cons P'φ.val fun j ↦ (r j).comap ψ, ?_, ?_, hpQ, ?_, ?_, ?_, ?_⟩
   · refine Fin.cases ?_ fun j ↦ ?_
-    · simpa only [Fin.cons_zero] using P'φ.2.1
+    · simpa only [Fin.cons_zero] using P'φ.property.1
     · simp only [Fin.cons_succ]; infer_instance
   · refine Fin.cases ?_ fun j ↦ ?_
-    · simpa only [Fin.cons_zero] using P'φ.2.2
+    · simpa only [Fin.cons_zero] using P'φ.property.2
     · simp only [Fin.cons_succ]; infer_instance
   · refine Fin.cases ?_ fun j ↦ ?_
     · rw [Fin.castSucc_zero, Fin.cons_zero]
@@ -391,7 +391,7 @@ private lemma step {R : Type u} {S : Type w} [CommRing R] [CommRing S] [Algebra 
       exact finite_away_of_finite_away_quotient (he''idem _) (hortho _) h₁
   · refine Fin.cases ?_ fun j ↦ ?_
     · simp only [Fin.castSucc_zero, Fin.cons_zero]
-      exact fun hmem ↦ heP' (hP'φ ▸ (show e ∈ P'φ.1.comap φ.toRingHom from hmem))
+      exact fun hmem ↦ heP' (hP'φ ▸ (show e ∈ P'φ.val.comap φ.toRingHom from hmem))
     · simpa only [← Fin.succ_castSucc, Fin.cons_succ, Ideal.mem_comap, hψe] using hr' j
   · refine Fin.cases ?_ fun j ↦ ?_
     · intro q hq hqQ hmem
@@ -400,7 +400,7 @@ private lemma step {R : Type u} {S : Type w} [CommRing R] [CommRing S] [Algebra 
       have : (q.comap φ.toRingHom).LiesOver P := inferInstanceAs ((q.comap φ).LiesOver P)
       have hqφ : q.comap φ.toRingHom = P' := H _ inferInstance inferInstance hmem
       refine Ideal.eq_of_comap_eq_comap_of_bijective_residueFieldMap hpQ _ _ ?_
-      rw [← hcomap q, ← hcomap P'φ.1, hqφ, hP'φ]
+      rw [← hcomap q, ← hcomap P'φ.val, hqφ, hP'φ]
     · intro q hq hqQ hmem
       simp only [← Fin.succ_castSucc, Fin.cons_succ] at hmem ⊢
       obtain ⟨q', hq'p, hq'Q, hqq', hnot⟩ :=
@@ -655,16 +655,16 @@ attribute [local instance] Localization.AtPrime.algebraOfLiesOver
 of them. These are the primes `q₁, …, qₙ` of the source's proof of Stacks 00UL. -/
 private lemma finite_quasiFinitePrimesOver {R S : Type*} [CommRing R] [CommRing S] [Algebra R S]
     [Algebra.FiniteType R S] (p : Ideal R) [p.IsPrime] :
-    {q : ↥(p.primesOver S) | haveI := q.2.1; Algebra.QuasiFiniteAt R q.1}.Finite := by
+    {q : ↥(p.primesOver S) | haveI := q.property.1; Algebra.QuasiFiniteAt R q.val}.Finite := by
   refine (Stacks.Etale.FibreSplitting.finite_minPrimesOver (A := S) p).subset fun q hq => ?_
-  have := q.2.1
-  have := q.2.2
-  have : Algebra.QuasiFiniteAt R q.1 := hq
+  have := q.property.1
+  have := q.property.2
+  have : Algebra.QuasiFiniteAt R q.val := hq
   intro b hb
-  have := b.2.1
-  have := b.2.2
-  have h : b.1 = q.1 := Algebra.QuasiFiniteAt.eq_of_le_of_under_eq (R := R) hb
-    ((b.1.over_def p).symm.trans (q.1.over_def p))
+  have := b.property.1
+  have := b.property.2
+  have h : b.val = q.val := Algebra.QuasiFiniteAt.eq_of_le_of_under_eq (R := R) hb
+    ((b.val.over_def p).symm.trans (q.val.over_def p))
   exact le_of_eq (Subtype.ext h).symm
 
 /-! ### Residue fields of a base change -/
@@ -911,14 +911,14 @@ private lemma exists_etale_purelyInseparableFibre {R : Type u} {S : Type v} [Com
     ∃ (R₁ : Type u) (_ : CommRing R₁) (_ : Algebra R R₁) (_ : Algebra.Etale R R₁) (p₁ : Ideal R₁)
       (_ : p₁.IsPrime) (_ : p₁.LiesOver p), PurelyInseparableFibre R₁ (R₁ ⊗[R] S) p₁ := by
   classical
-  have : Finite {q : ↥(p.primesOver S) // Algebra.QuasiFiniteAt R q.1} :=
+  have : Finite {q : ↥(p.primesOver S) // Algebra.QuasiFiniteAt R q.val} :=
     (finite_quasiFinitePrimesOver p).to_subtype
-  have : ∀ i : {q : ↥(p.primesOver S) // Algebra.QuasiFiniteAt R q.1},
-      Algebra.QuasiFiniteAt R (i.1.1) := fun i => i.2
+  have : ∀ i : {q : ↥(p.primesOver S) // Algebra.QuasiFiniteAt R q.val},
+      Algebra.QuasiFiniteAt R (i.val.val) := fun i => i.property
   -- the field `L` of the source's proof
   obtain ⟨L, _, _, _, _, hL⟩ :=
     Stacks.Etale.ResidueFieldRealization.exists_finite_isSeparable_splits (K := p.ResidueField)
-      (fun i : {q : ↥(p.primesOver S) // Algebra.QuasiFiniteAt R q.1} => (i.1.1).ResidueField)
+      (fun i : {q : ↥(p.primesOver S) // Algebra.QuasiFiniteAt R q.val} => (i.val.val).ResidueField)
   obtain ⟨R₁, _, _, _, p₁, _, _, ε, hε⟩ :=
     Algebra.exists_etale_liesOver_residueFieldRingEquiv p L
   refine ⟨R₁, inferInstance, inferInstance, inferInstance, p₁, inferInstance, inferInstance, ?_⟩

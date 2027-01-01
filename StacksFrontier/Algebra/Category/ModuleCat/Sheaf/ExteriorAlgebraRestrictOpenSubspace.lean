@@ -37,9 +37,6 @@ open CategoryTheory CategoryTheory.Limits CategoryTheory.Sheaf Opposite
   AlgebraicGeometry TopologicalSpace RingedSpaceModuleAdjunction
   Stacks.SheafOfModules.PushforwardSheafification
 
-attribute [local instance_reducible] CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf
-
 universe u
 
 namespace SheafOfModules

@@ -203,7 +203,7 @@ private theorem module_finite_integralClosure_of_mem_lift_range
     intro z
     obtain ⟨β, hβ⟩ := hL (z : L)
     have h2 : IsIntegral C (algebraMap L Ω (z : L)) :=
-      (z.2.map (IsScalarTower.toAlgHom A L Ω)).tower_top
+      (z.property.map (IsScalarTower.toAlgHom A L Ω)).tower_top
     have h3 : IsIntegral C β := (isIntegral_algHom_iff Λ hΛinj).mp (by
       change IsIntegral C (IsFractionRing.lift hC β)
       rwa [hβ])
@@ -243,9 +243,6 @@ end Generators
 
 section PurelyInseparable
 
-set_option maxHeartbeats 1600000 in
--- The inseparable N-2 ascent requires an enlarged budget for its integral-closure calculation.
-set_option synthInstance.maxHeartbeats 400000 in
 /-- **The inseparable step of the N-2 ascent.** Let `R` be a Noetherian N-2 domain, `F` a field of
 fractions of `R[X]`, and `L/F` a finite purely inseparable extension, all inside an algebraically
 closed field `Ω` of exponential characteristic `p`. Then the integral closure of `R[X]` in `L` is
@@ -493,7 +490,7 @@ private theorem isN1_polynomial (R : Type u) [CommRing R] [IsDomain R] (h : IsN1
     Polynomial.isLocalization (nonZeroDivisors R) K
   have hunit : ∀ y : ((nonZeroDivisors R).map (C : R →+* Polynomial R)),
       IsUnit (algebraMap (Polynomial R) L y) := fun y =>
-    IsLocalization.map_units L ⟨(y : Polynomial R), hCle y.2⟩
+    IsLocalization.map_units L ⟨(y : Polynomial R), hCle y.property⟩
   -- hence the structure map `R[X] → L` extends to an injective map `Φ : K[X] → L`.
   set Φ : Polynomial K →+* L := IsLocalization.lift hunit with hΦ
   have hΦeq : ∀ x, Φ (algebraMap (Polynomial R) (Polynomial K) x) =

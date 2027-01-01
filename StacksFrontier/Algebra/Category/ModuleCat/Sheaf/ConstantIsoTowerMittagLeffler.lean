@@ -87,7 +87,7 @@ underlying morphism of the restrictions to the slice site, that very section. -/
 theorem overPullback_map_isoEquivSheafIsomObjIsTerminal_symm_hom (A : Type*) [Category A]
     (hT : IsTerminal T) (F G : Sheaf J A) (z : (sheafIsom J A F G).obj.obj (op T)) :
     (J.overPullback A T).map
-        ((isoEquivSheafIsomObjIsTerminal J A hT F G).symm z).hom = z.1 := by
+        ((isoEquivSheafIsomObjIsTerminal J A hT F G).symm z).hom = z.val := by
   rw [← isoEquivSheafIsomObjIsTerminal_coe J A hT F G, Equiv.apply_symm_apply]
 
 /-- An invertible section of the internal hom, pushed into the internal hom and composed there
@@ -95,7 +95,7 @@ with the restrictions of two morphisms, is the composite of the three. -/
 theorem sheafIsomIncl_sheafHomMap_hom_app_apply {A : Type*} [Category A] {F F' G G' : Sheaf J A}
     (u : F' ⟶ F) (w : G ⟶ G') (X : Cᵒᵖ) (z : (sheafIsom J A F G).obj.obj X) :
     (sheafIsomIncl J F G ≫ sheafHomMap J u w).hom.app X z =
-      (J.overPullback A X.unop).map u ≫ z.1 ≫ (J.overPullback A X.unop).map w :=
+      (J.overPullback A X.unop).map u ≫ z.val ≫ (J.overPullback A X.unop).map w :=
   rfl
 
 /-- A commuting square whose two outer edges are the images of identities is a commuting square of
@@ -130,13 +130,13 @@ theorem constantSheafIsomHom_terminal_square_mapId (_hT : IsTerminal T) (p : M �
       ((M : Type (max u v x)) ≃ₗ[Λ] (M : Type (max u v x)))) :
     (J.overPullback (ModuleCat.{max u v x} Λ) T).map
           (𝟙 ((constantSheaf J (ModuleCat.{max u v x} Λ)).obj M)) ≫
-        (((constantSheafIsomHom J Λ M M).hom.app (op T)) s).1 ≫
+        (((constantSheafIsomHom J Λ M M).hom.app (op T)) s).val ≫
           (J.overPullback (ModuleCat.{max u v x} Λ) T).map
             ((constantSheaf J (ModuleCat.{max u v x} Λ)).map p) =
       (J.overPullback (ModuleCat.{max u v x} Λ) T).map
           ((constantSheaf J (ModuleCat.{max u v x} Λ)).map p) ≫
         (((constantSheafIsomHom J Λ N N).hom.app (op T))
-            ((constantGlobalSections.{u, v, x} J (T := T)).map (↾red) s)).1 ≫
+            ((constantGlobalSections.{u, v, x} J (T := T)).map (↾red) s)).val ≫
           (J.overPullback (ModuleCat.{max u v x} Λ) T).map
             (𝟙 ((constantSheaf J (ModuleCat.{max u v x} Λ)).obj N)) :=
   congrArg
@@ -161,8 +161,8 @@ theorem constantSheafIsomHom_terminal_square (hT : IsTerminal T) (p : M ⟶ N)
     (J.overPullback (ModuleCat.{max u v x} Λ) T).map
           ((constantSheaf J (ModuleCat.{max u v x} Λ)).map p) ≫
         (((constantSheafIsomHom J Λ N N).hom.app (op T))
-          ((constantGlobalSections.{u, v, x} J (T := T)).map (↾red) s)).1 =
-      (((constantSheafIsomHom J Λ M M).hom.app (op T)) s).1 ≫
+          ((constantGlobalSections.{u, v, x} J (T := T)).map (↾red) s)).val =
+      (((constantSheafIsomHom J Λ M M).hom.app (op T)) s).val ≫
         (J.overPullback (ModuleCat.{max u v x} Λ) T).map
           ((constantSheaf J (ModuleCat.{max u v x} Λ)).map p) :=
   conj_square_of_map_id_square (J.overPullback (ModuleCat.{max u v x} Λ) T)
@@ -215,7 +215,7 @@ theorem overPullback_map_isoTowerComparisonApp_hom
     (J.overPullback (ModuleCat.{max u v x} Λ) T).map
         (isoTowerComparisonApp J Λ Mt hfp hT n s).hom =
       haveI := hfp n
-      (((constantSheafIsomHom J Λ (Mt.obj (op n)) (Mt.obj (op n))).hom.app (op T)) s).1 :=
+      (((constantSheafIsomHom J Λ (Mt.obj (op n)) (Mt.obj (op n))).hom.app (op T)) s).val :=
   have := hfp n
   overPullback_map_isoEquivSheafIsomObjIsTerminal_symm_hom J (ModuleCat.{max u v x} Λ) hT _ _ _
 

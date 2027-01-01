@@ -168,11 +168,11 @@ noncomputable def isColimitSubfunctorUnion {K : Type t} [Preorder K] [IsDirected
     IsColimit (subfunctorCocone S hmono T hle) := by
   refine evaluationJointlyReflectsColimits _ fun U => ?_
   refine Types.FilteredColimit.isColimitOf _ _ (fun x => ?_) (fun i j xi xj h => ?_)
-  · obtain ⟨k, hk⟩ := hcov U x.1 x.2
-    exact ⟨k, ⟨x.1, hk⟩, rfl⟩
+  · obtain ⟨k, hk⟩ := hcov U x.val x.property
+    exact ⟨k, ⟨x.val, hk⟩, rfl⟩
   · obtain ⟨k, hik, hjk⟩ := directed_of (· ≤ ·) i j
     refine ⟨k, homOfLE hik, homOfLE hjk, ?_⟩
-    have h' : xi.1 = xj.1 := congrArg Subtype.val h
+    have h' : xi.val = xj.val := congrArg Subtype.val h
     exact Subtype.ext h'
 
 /-- The cocone of a monotone family of subfunctors to the ambient functor. -/

@@ -137,7 +137,7 @@ theorem exists_finiteEtale_algebraMap_fieldRange_eq_intermediateField
         exact Algebra.mem_top
       obtain ⟨g, rfl⟩ := (AlgHom.mem_range _).mp hz
       rw [hcalc g]
-      exact (aeval α g).2
+      exact (aeval α g).property
     · obtain ⟨g, hg⟩ := exists_aeval_eq_of_adjoin_singleton_eq_top htopE ⟨y, hy⟩
       refine RingHom.mem_fieldRange.mpr
         ⟨aeval (residue (AdjoinRoot P) (AdjoinRoot.root P)) g, ?_⟩

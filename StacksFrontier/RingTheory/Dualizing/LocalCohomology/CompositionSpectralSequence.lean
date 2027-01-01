@@ -164,7 +164,7 @@ def localCohomologyFunctorPlus :
   (DerivedCategory.TStructure.t (C := ModuleCat.{v} A)).plus.lift
     (DerivedCategory.Plus.ι ⋙ localCohomologyEndo A I hI)
     (fun X => by
-      obtain ⟨m, hm⟩ := X.2
+      obtain ⟨m, hm⟩ := X.property
       let _ : (DerivedCategory.Plus.ι.obj X).IsGE m := hm
       exact ⟨m, isGE_localCohomologyFunctor_obj I hI (DerivedCategory.Plus.ι.obj X) m⟩)
 

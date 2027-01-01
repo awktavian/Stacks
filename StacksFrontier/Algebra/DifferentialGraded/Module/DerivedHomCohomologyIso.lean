@@ -140,7 +140,7 @@ private theorem exists_coe_eq_of_homGradingEquiv (Y : CochainComplex B ℤ) {n :
         DirectSum.of (DGCategory.repFamily (dgCategory B) K Y) n f ∧
       homGradingEquiv B K Y n w = f := by
   obtain ⟨f, hf⟩ := (DirectSum.mem_rangeGrading ℤ (DGCategory.repFamily (dgCategory B) K Y) n
-    (w : (DGCategory.representableModule (dgCategory B) K Y).M)).mp w.2
+    (w : (DGCategory.representableModule (dgCategory B) K Y).M)).mp w.property
   exact ⟨f, hf, homGradingEquiv_eq_of_coe_eq B K Y w f hf⟩
 
 /-- **The differential of `Hom^•(K, Y)` is `δ`.** If a homogeneous element `z` of degree `n` is
@@ -199,28 +199,28 @@ element of degree `n` is killed by the differential of the differential graded m
 the cochain it is is killed by `δ`. -/
 def homCocyclesEquiv (Y : CochainComplex B ℤ) (n : ℤ) :
     ↥((DGCategory.representableModule (dgCategory B) K Y).gradedCocycles n) ≃+ Cocycle K Y n where
-  toFun z := Cocycle.mk (homGradingEquiv B K Y n z.1) (n + 1) rfl (by
-    rw [← homGradingEquiv_delta B K Y (show n + 1 = n + 1 from rfl) z.1
-        ((DGCategory.representableModule (dgCategory B) K Y).gradedDifferential n z.1) rfl,
-      LinearMap.mem_ker.mp z.2, map_zero])
-  invFun c := ⟨(homGradingEquiv B K Y n).symm c.1, by
+  toFun z := Cocycle.mk (homGradingEquiv B K Y n z.val) (n + 1) rfl (by
+    rw [← homGradingEquiv_delta B K Y (show n + 1 = n + 1 from rfl) z.val
+        ((DGCategory.representableModule (dgCategory B) K Y).gradedDifferential n z.val) rfl,
+      LinearMap.mem_ker.mp z.property, map_zero])
+  invFun c := ⟨(homGradingEquiv B K Y n).symm c.val, by
     refine LinearMap.mem_ker.mpr ((homGradingEquiv B K Y (n + 1)).injective ?_)
     rw [homGradingEquiv_delta B K Y (show n + 1 = n + 1 from rfl)
-        ((homGradingEquiv B K Y n).symm c.1)
+        ((homGradingEquiv B K Y n).symm c.val)
         ((DGCategory.representableModule (dgCategory B) K Y).gradedDifferential n
-          ((homGradingEquiv B K Y n).symm c.1)) rfl,
+          ((homGradingEquiv B K Y n).symm c.val)) rfl,
       map_zero, LinearEquiv.apply_symm_apply]
     exact Cocycle.δ_eq_zero c (n + 1)⟩
-  left_inv z := Subtype.ext ((homGradingEquiv B K Y n).symm_apply_apply z.1)
-  right_inv c := Cocycle.ext ((homGradingEquiv B K Y n).apply_symm_apply c.1)
-  map_add' z z' := Cocycle.ext (map_add (homGradingEquiv B K Y n) z.1 z'.1)
+  left_inv z := Subtype.ext ((homGradingEquiv B K Y n).symm_apply_apply z.val)
+  right_inv c := Cocycle.ext ((homGradingEquiv B K Y n).apply_symm_apply c.val)
+  map_add' z z' := Cocycle.ext (map_add (homGradingEquiv B K Y n) z.val z'.val)
 
 /-- The cochain underlying the cocycle attached to a cocycle of `Hom^•(K, Y)` is the cochain
 attached to its underlying homogeneous element. -/
 @[simp] theorem homCocyclesEquiv_coe (Y : CochainComplex B ℤ) (n : ℤ)
     (z : ↥((DGCategory.representableModule (dgCategory B) K Y).gradedCocycles n)) :
     ((homCocyclesEquiv B K Y n z : Cocycle K Y n) : Cochain K Y n) =
-      homGradingEquiv B K Y n z.1 :=
+      homGradingEquiv B K Y n z.val :=
   rfl
 
 /-- **The coboundaries of `Hom^•(K, Y)` are Mathlib's coboundaries.** A degree-`n` cocycle of the
@@ -236,14 +236,14 @@ theorem map_homCocyclesEquiv_gradedCoboundaries (Y : CochainComplex B ℤ) (n : 
     obtain ⟨w, rfl⟩ := hz
     refine (mem_coboundaries_iff _ (n - 1) hn).2 ⟨homGradingEquiv B K Y (n - 1) w, ?_⟩
     exact (homGradingEquiv_delta B K Y hn w
-      ((DGCategory.representableModule (dgCategory B) K Y).gradedToCocycles hn w).1 rfl).symm
+      ((DGCategory.representableModule (dgCategory B) K Y).gradedToCocycles hn w).val rfl).symm
   · intro hc
     obtain ⟨β, hβ⟩ := (mem_coboundaries_iff c (n - 1) hn).1 hc
     refine ⟨(DGCategory.representableModule (dgCategory B) K Y).gradedToCocycles hn
       ((homGradingEquiv B K Y (n - 1)).symm β), ⟨_, rfl⟩, Cocycle.ext ?_⟩
     refine (homGradingEquiv_delta B K Y hn ((homGradingEquiv B K Y (n - 1)).symm β)
       ((DGCategory.representableModule (dgCategory B) K Y).gradedToCocycles hn
-        ((homGradingEquiv B K Y (n - 1)).symm β)).1 rfl).trans ?_
+        ((homGradingEquiv B K Y (n - 1)).symm β)).val rfl).trans ?_
     rw [LinearEquiv.apply_symm_apply]
     exact hβ
 
@@ -273,7 +273,7 @@ theorem homCocyclesEquiv_gradedCocyclesMap {Y Y' : CochainComplex B ℤ} (φ : Y
     homCocyclesEquiv B K Y' n
         (DifferentialGradedModule.gradedCocyclesMap ((homComplexesFunctor B K).map φ) n z) =
       (homCocyclesEquiv B K Y n z).postcomp φ :=
-  Cocycle.ext (homGradingEquiv_comp B K φ n z.1 _ rfl)
+  Cocycle.ext (homGradingEquiv_comp B K φ n z.val _ rfl)
 
 /-! ### The cohomology of the functor of Tag 09LK -/
 

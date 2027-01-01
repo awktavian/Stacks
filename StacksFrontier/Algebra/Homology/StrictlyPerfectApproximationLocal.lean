@@ -279,7 +279,7 @@ lemma isOpenEmbedding_functor_obj_le (U : Opens Z)
     (W : Opens ((Opens.toTopCat Z).obj U)) :
     U.isOpenEmbedding.functor.obj W ≤ U := by
   rintro z ⟨y, -, rfl⟩
-  exact y.2
+  exact y.property
 
 /-- Inside the subspace `U`, the image of the whole of `V := ι_U '' W` is contained in `W`:
 the inclusion `ι_U` is injective, so a point of `V`, viewed in `U`, *is* the point of `W` it
@@ -288,7 +288,7 @@ lemma inclusionOfLE_functor_obj_top_le (U : Opens Z)
     (W : Opens ((Opens.toTopCat Z).obj U)) :
     (isOpenEmbedding_inclusionOfLE (isOpenEmbedding_functor_obj_le U W)).functor.obj ⊤ ≤ W := by
   rintro y ⟨q, -, rfl⟩
-  obtain ⟨b, hb, hbq⟩ := q.2
+  obtain ⟨b, hb, hbq⟩ := q.property
   have hy : b = inclusionOfLE (isOpenEmbedding_functor_obj_le U W) q := Subtype.ext hbq
   rw [← hy]
   exact hb

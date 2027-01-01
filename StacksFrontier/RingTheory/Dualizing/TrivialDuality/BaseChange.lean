@@ -208,11 +208,11 @@ noncomputable def restrictionBaseChangeIso
   have := isLeftDerivedA
   let c := RingTheory.TorIndependence.derivedBaseChangeComparison f g h i sq
     baseChangeR baseChangeA comparisonR comparisonA
-  have hc : IsIso c.2.1 :=
+  have hc : IsIso c.2.val :=
     RingTheory.TorIndependence.derivedBaseChangeComparison_isIso_of_torIndependent
       hTor baseChangeR baseChangeA comparisonR comparisonA
   exact (Functor.associator _ _ _) ≪≫
-    isoWhiskerLeft (derivedHom.{uR, max v uRp, uA} f) (asIso c.2.1).symm ≪≫
+    isoWhiskerLeft (derivedHom.{uR, max v uRp, uA} f) (asIso c.2.val).symm ≪≫
       (Functor.associator _ _ _).symm
 
 /-- The canonical base-change map

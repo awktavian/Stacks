@@ -160,7 +160,7 @@ theorem forgetDegree_psi (a : A) : forgetDegree 𝒜 (psi 𝒜 a) = a := by
   refine DirectSum.Decomposition.inductionOn 𝒜 ?_ ?_ ?_ a
   · rw [map_zero, map_zero]
   · intro e x
-    rw [psi_eq_degElt 𝒜 (x : A) x.2, forgetDegree_degElt]
+    rw [psi_eq_degElt 𝒜 (x : A) x.property, forgetDegree_degElt]
   · intro x y hx hy
     rw [map_add, map_add, hx, hy]
 
@@ -219,7 +219,7 @@ omit [AddSubgroupClass σ A] in
 theorem exists_eq_degElt {e : ℕ} {x : TruncationRing 𝒜} (hx : x ∈ grading 𝒜 e) :
     ∃ (a : A) (ha : a ∈ truncation 𝒜 e), x = degElt 𝒜 e a ha := by
   obtain ⟨a, ha⟩ := (mem_grading_iff 𝒜).mp hx
-  exact ⟨(a : A), a.2, by rw [degElt_eq_of, ← ha]⟩
+  exact ⟨(a : A), a.property, by rw [degElt_eq_of, ← ha]⟩
 
 /-- Every element of `(B_{ψ f})₀` is a fraction `a⁽ᵏᵈ⁾ / (ψ f)ᵏ` with `a ∈ A_{≥ kd}`. -/
 theorem awayElt_surjective (hf : f ∈ 𝒜 d)
@@ -238,7 +238,7 @@ theorem awayElt_eq_zero (hf : f ∈ 𝒜 d) (k : ℕ) (a : A) (ha : a ∈ trunca
   rw [awayElt, HomogeneousLocalization.val_mk, HomogeneousLocalization.val_zero,
     Localization.mk_eq_mk'_apply, IsLocalization.mk'_eq_zero_iff]
   refine ⟨⟨psi 𝒜 f ^ n, n, rfl⟩, ?_⟩
-  show psi 𝒜 f ^ n * degElt 𝒜 (k * d) a ha = 0
+  change psi 𝒜 f ^ n * degElt 𝒜 (k * d) a ha = 0
   rw [psi_pow_eq_degElt 𝒜 d hf n, degElt_mul, degElt_congr 𝒜 rfl hn _ (zero_mem _),
     degElt_zero]
 

@@ -55,8 +55,6 @@ set_option backward.defeqAttrib.useBackward true
 abbrev terminalRestriction : LocallyDiscrete Index ⥤ᵖ Cat.{vMorphism, uObject} :=
   (WithTerminal.incl : Index ⥤ WithTerminal Index).toPseudofunctor.comp diagram
 
-set_option linter.flexible false in
--- the rewrites below act on the goal `simp` has just unfolded
 /-- The cocone over `terminalRestriction diagram` with apex the value of `diagram` at the terminal
 object, whose legs are the transition functors to the terminal object. -/
 def terminalConeData : ConeData (terminalRestriction diagram)
@@ -70,13 +68,12 @@ def terminalConeData : ConeData (terminalRestriction diagram)
     dsimp [terminalRestriction, Cat.Hom.toNatIso, Quiver.Hom.toLoc]
     simp only [diagram.map₂_id, Cat.Hom₂.id_app, Category.id_comp]
     erw [diagram.mapComp_assoc_right_inv_app]
-    simp [Strict.associator_eqToIso, ← Functor.map_comp_assoc,
-      WithTerminal.incl]
+    simp only [WithTerminal.incl, Strict.associator_eqToIso, eqToIso_refl, Iso.refl_hom,
+      PrelaxFunctor.map₂_id, Cat.Hom.toNatTrans_id, NatTrans.id_app, Category.comp_id,
+      ← Functor.map_comp_assoc, Cat.Hom.hom_inv_id_toNatTrans_app]
     erw [CategoryTheory.Functor.map_id, Category.id_comp]
     rfl
 
-set_option linter.flexible false in
--- the rewrites below act on the goal `simp` has just unfolded
 /-- The comparison isomorphism of `terminalConeData diagram` along an identity is the leg of the
 unit isomorphism of `terminalRestriction diagram`. -/
 lemma terminalConeData_unit (stage : Index)
@@ -85,9 +82,11 @@ lemma terminalConeData_unit (stage : Index)
       ((terminalConeData diagram).leg stage).map
         (((terminalRestriction diagram).mapId ⟨stage⟩).hom.toNatTrans.app object) := by
   dsimp [terminalConeData, terminalRestriction, Cat.Hom.toNatIso, Quiver.Hom.toLoc]
-  simp [WithTerminal.incl]
+  simp only [WithTerminal.incl, PrelaxFunctor.map₂_id, Cat.Hom.toNatTrans_id, NatTrans.id_app,
+    Category.id_comp]
   erw [diagram.mapComp_id_left_inv_app]
-  simp [Strict.leftUnitor_eqToIso]
+  simp only [Cat.Hom.id_toFunctor, Functor.id_obj, Strict.leftUnitor_eqToIso, eqToIso_refl,
+    Iso.refl_inv, NatTrans.naturality]
   erw [diagram.map₂_id, Cat.Hom₂.id_app, Category.id_comp]
   rfl
 
@@ -205,7 +204,7 @@ lemma smallTerminal_mapId_inv_app (stage : Index)
     Quiver.Hom.toLoc, AsSmall.up, AsSmall.down]
   simp only [Category.id_comp]
   erw [original.map₂_id, Cat.Hom₂.id_app]
-  show _ ≫ 𝟙 _ = _
+  change _ ≫ 𝟙 _ = _
   exact Category.comp_id _
 
 /-- On underlying objects, the inverse composition isomorphism of `smallTerminalDiagram original`
@@ -223,7 +222,7 @@ lemma smallTerminal_mapComp_inv_app {source middle target : Index}
     Quiver.Hom.toLoc, AsSmall.up, AsSmall.down]
   simp only [Category.id_comp]
   erw [original.map₂_id, Cat.Hom₂.id_app]
-  show _ ≫ 𝟙 _ = _
+  change _ ≫ 𝟙 _ = _
   exact Category.comp_id _
 
 /-- The equivalence between the stage of `strictDiagram (smallTerminalDiagram original)` at
@@ -287,8 +286,6 @@ private lemma smallTerminalStageEquivalence_unit_app (stage : Index)
         AsSmall.{max uIndex vIndex} (original.obj ⟨WithTerminal.of stage⟩) from
       canonicalStageEquivalence (smallTerminalDiagram original) stage) object
 
-set_option linter.flexible false in
--- the rewrites below act on the goal `simp` has just unfolded
 /-- The composition coherence of `smallTerminalTransitionIso`: along `first ≫ second` it is the
 composite of the composition transport, the unit of `smallTerminalStageEquivalence`, the
 isomorphisms along `second` and `first`, and the inverse composition isomorphism of
@@ -321,8 +318,15 @@ lemma smallTerminalTransition_comp {source middle target : Index}
   have projected := congrArg ULift.down coherence
   simp only [smallTerminal_down_comp, smallTerminal_mapComp_inv_app,
     smallTerminal_down_map] at projected
-  simp [smallTerminalStageEquivalence, smallTerminalTransitionIso, AsSmall.up,
-    AsSmall.down] at projected ⊢
+  simp only [Functor.toPseudofunctor_obj, Pseudofunctor.comp_toPrelaxFunctor,
+    PrelaxFunctor.comp_toPrelaxFunctorStruct, PrelaxFunctorStruct.comp_toPrefunctor,
+    Prefunctor.comp_obj, Prefunctor.comp_map, Functor.toPseudofunctor_map, Functor.comp_obj,
+    eqToIso.hom, eqToHom_app, Cat.Hom.comp_toFunctor, Quiver.Hom.comp_toLoc,
+    smallTerminalStageEquivalence, Equivalence.trans_functor, Equivalence.symm_functor,
+    AsSmall.equiv_inverse, AsSmall.down, Equivalence.trans_inverse, Equivalence.symm_inverse,
+    AsSmall.equiv_functor, AsSmall.up, Functor.comp_map, smallTerminalTransitionIso,
+    Functor.isoWhiskerLeft_hom, Functor.isoWhiskerRight_hom, Functor.whiskerLeft_app,
+    Functor.whiskerRight_app] at projected ⊢
   exact projected
 
 /-- The cocone `terminalConeData` of the composite of `original` with `smallCatPseudofunctor`. -/
@@ -389,8 +393,6 @@ lemma smallTerminalComparison_inv {source target : Index} (arrow : source ⟶ ta
     ((WithTerminal.incl : Index ⥤ WithTerminal Index).map arrow) (WithTerminal.homFrom target)
       object
 
-set_option linter.flexible false in
--- the rewrites below act on the goal `simp` has just unfolded
 /-- The isomorphisms `smallTerminalLegIso` are compatible with the cocone condition of
 `smallTerminalCocone original`, with `smallTerminalTransitionIso` and with the composition
 isomorphisms of `original`. -/
@@ -423,8 +425,16 @@ lemma smallTerminalLeg_compatibility {source target : Index} (arrow : source ⟶
   have projected := congrArg ULift.down coherence
   simp only [smallTerminalLimit_down_comp, smallTerminalLeg_down_map,
     smallTerminalComparison_hom] at projected
-  simp [smallTerminalStageEquivalence, smallTerminalTransitionIso, smallTerminalLegIso,
-    smallTerminalEvaluation, AsSmall.up, AsSmall.down] at projected ⊢
+  simp only [Pseudofunctor.comp_toPrelaxFunctor, PrelaxFunctor.comp_toPrelaxFunctorStruct,
+    PrelaxFunctorStruct.comp_toPrefunctor, Prefunctor.comp_obj, Functor.const_obj_obj,
+    Functor.toPseudofunctor_obj, Functor.comp_obj, inducedFunctor_obj, eqToIso.hom, eqToHom_app,
+    eqToHom_refl, inducedFunctor_map, Functor.id_obj, Functor.comp_map, Prefunctor.comp_map,
+    Functor.toPseudofunctor_map, WithTerminal.homFrom.eq_1, Cat.Hom.comp_toFunctor,
+    smallTerminalEvaluation, AsSmall.down, smallTerminalStageEquivalence, Equivalence.trans_inverse,
+    Equivalence.symm_inverse, AsSmall.equiv_functor, AsSmall.up, smallTerminalLegIso,
+    Functor.isoWhiskerLeft_hom, Functor.isoWhiskerRight_hom, Functor.whiskerLeft_app,
+    Functor.whiskerRight_app, Equivalence.trans_functor, Equivalence.symm_functor,
+    AsSmall.equiv_inverse, smallTerminalTransitionIso] at projected ⊢
   exact projected
 
 end Strictification
@@ -721,7 +731,7 @@ public theorem relativelyPerfectComplexes_filteredColimit
               (fun first second object ↦ (hcomp first second object).symm)
               ringsWithLimit ((WithTerminal.incl : I ⥤ WithTerminal I).map arrow)
               (WithTerminal.homFrom later) object.obj
-          show ((ObjectProperty.ι Plim).mapIso (nativeComparison.app source)).inv ≫
+          change ((ObjectProperty.ι Plim).mapIso (nativeComparison.app source)).inv ≫
               (totalDerivedExtensionScalars.{max uR uA, max uR uA, uM}
                 (stageToLimitMap c A₀ later)).functor.map model ≫
               ((ObjectProperty.ι Plim).mapIso (nativeComparison.app target)).hom =

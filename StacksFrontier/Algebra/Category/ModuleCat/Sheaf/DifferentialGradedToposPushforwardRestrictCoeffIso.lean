@@ -53,6 +53,13 @@ in the same way.
 * [Stacks Project, Tag 0FSI](https://stacks.math.columbia.edu/tag/0FSI)
 -/
 
+attribute [local instance]
+  SheafOfModules.DifferentialGradedModule.hasSheafify_inverseImageRingedTopos_addCommGrpCat
+attribute [local instance]
+  Stacks.Sheaves.RingedToposModules.RingedToposHom.hasWeakSheafify_inverseImageRingedTopos
+attribute [local instance]
+  Stacks.Sheaves.RingedToposModules.RingedToposHom.wEqualsLocallyBijective_inverseImageRingedTopos
+
 @[expose] public section
 
 open CategoryTheory MonoidalCategory CategoryTheory.Sheaf
@@ -178,7 +185,7 @@ theorem TensoratorCompatible.isUnital_algebraHom : (hc.algebraHom B).IsUnital :=
   have h3 : ((toposPushforwardAlgebra G₁ B).mul 0 0).app U one₁ b = b :=
     eq_of_heq ((toposPushforwardAlgebra G₁ B).one_mul 0 U b)
   have h2 := hc.map_mul B 0 0 U one₁ b
-  show (c.hom.app (B.complex.X 0)).val.app U one₁ = one₂
+  change (c.hom.app (B.complex.X 0)).val.app U one₁ = one₂
   refine h1.symm.trans ?_
   refine (congrArg (fun z => ((toposPushforwardAlgebra G₂ (B.restrictCoeff α)).mul 0 0).app U
     ((c.hom.app (B.complex.X 0)).val.app U one₁) z) hb.symm).trans ?_
@@ -265,12 +272,12 @@ end Comparison
 section ToposComparison
 
 
-variable {Y : AlgebraicGeometry.RingedTopos.{v₂, u₂, w}}
+variable {Y : AlgebraicGeometry.RingedSite.{u₂, v₂, w}}
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (CategoryTheory.forget RingCat.{w})]
   [Y.J.HasSheafCompose (CategoryTheory.forget AddCommGrpCat.{w})]
   [Y.J.WEqualsLocallyBijective AddCommGrpCat.{w}] [HasSheafify Y.J AddCommGrpCat.{w}]
-  {X : AlgebraicGeometry.RingedTopos.{v₁, u₁, w}}
+  {X : AlgebraicGeometry.RingedSite.{u₁, v₁, w}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [X.J.HasSheafCompose (CategoryTheory.forget RingCat.{w})]
   [X.J.HasSheafCompose (CategoryTheory.forget AddCommGrpCat.{w})]
@@ -362,9 +369,13 @@ theorem directImageRestrictCoeffInv_naturality {M N : SheafOfModules.{w} (toRing
       directImageRestrictCoeffInv f M ≫ (toposDirectImageModules f).map k :=
   hom_ext_of_val_app_eq fun _ _ => rfl
 
+omit [Y.J.HasSheafCompose (CategoryTheory.forget AddCommGrpCat.{w})]
+    [Y.J.WEqualsLocallyBijective AddCommGrpCat.{w}] [HasSheafify Y.J AddCommGrpCat.{w}]
+    [X.J.HasSheafCompose (CategoryTheory.forget AddCommGrpCat.{w})]
+    [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}] [HasSheafify X.J AddCommGrpCat.{w}] in
 /-- The direct image along `g` is additive, with its source spelled as sheaves of modules over
 `f⁻¹O` on the site of `X`. -/
-instance additive_toposDirectImageModules_inverseImageRingedToposHom :
+theorem additive_toposDirectImageModules_inverseImageRingedToposHom :
     @Functor.Additive (SheafOfModules.{w} (toRingCat X.J (inverseImageStructureSheaf f)))
       (SheafOfModules.{w} (toRingCat Y.J Y.O)) SheafOfModules.instCategory
       SheafOfModules.instCategory
@@ -372,6 +383,8 @@ instance additive_toposDirectImageModules_inverseImageRingedToposHom :
       (SheafOfModules.instPreadditive (toRingCat Y.J Y.O))
       (toposDirectImageModules (inverseImageRingedToposHom f)) :=
   toposDirectImageModules_additive (inverseImageRingedToposHom f)
+
+attribute [local instance] additive_toposDirectImageModules_inverseImageRingedToposHom
 
 /-- **`f_* ≅ restrictCoeffSheaf α ⋙ g_*`**, the identity on underlying sheaves. -/
 noncomputable def directImageRestrictCoeffIso :

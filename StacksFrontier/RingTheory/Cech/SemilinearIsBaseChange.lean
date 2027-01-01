@@ -89,8 +89,8 @@ theorem termMap_eq_termMap (φ : A →+* B) (f : Fin r → A)
       CechRingBaseChange.termMap φ f p x := by
   ext t
   refine Eq.trans ?_ (CechRingBaseChange.termMap_component φ f p x t).symm
-  exact locMap_eq_modMap φ f t.1
-    (cechSub_le_comap φ f (CechRingBaseChange.mapFamily φ f) hfg t.1) (x t)
+  exact locMap_eq_modMap φ f t.val
+    (cechSub_le_comap φ f (CechRingBaseChange.mapFamily φ f) hfg t.val) (x t)
 
 /-- **The comparison map of `Cech.genRingTerm` is the semilinear change of rings followed by the
 same-ring comparison.** This is the form a map out of a presheaf of Čech complexes is computed

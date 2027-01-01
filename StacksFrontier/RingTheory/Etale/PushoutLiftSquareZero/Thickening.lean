@@ -61,7 +61,7 @@ theorem range_tensorMul :
     induction x using TensorProduct.inductionOn with
     | tmul j t =>
       rw [tensorMul_tmul, mul_comm]
-      exact Ideal.mul_mem_left _ _ (Ideal.mem_map_of_mem _ j.2)
+      exact Ideal.mul_mem_left _ _ (Ideal.mem_map_of_mem _ j.property)
     | add x y hx hy => rw [map_add]; exact Ideal.add_mem _ hx hy
   · intro t ht
     induction ht using Submodule.span_induction with
@@ -116,7 +116,7 @@ theorem bijective_rTensor_of_ker_eq (hJ : J ^ 2 = ⊥) (π : T →ₐ[A] T₀) (
   induction v using TensorProduct.inductionOn with
   | tmul k j =>
     have hk : (k : T) ∈ J.map (algebraMap A T) := by
-      rw [← hker]; exact k.2
+      rw [← hker]; exact k.property
     have key : ∀ t ∈ J.map (algebraMap A T), t ⊗ₜ[A] j = 0 := by
       intro t ht
       induction ht using Submodule.span_induction with
@@ -125,7 +125,7 @@ theorem bijective_rTensor_of_ker_eq (hJ : J ^ 2 = ⊥) (π : T →ₐ[A] T₀) (
         rw [← mul_one (algebraMap A T a), ← Algebra.smul_def, TensorProduct.smul_tmul]
         have : a • j = 0 := by
           apply Subtype.ext
-          have hmem : a * (j : A) ∈ J ^ 2 := by rw [sq]; exact Ideal.mul_mem_mul ha j.2
+          have hmem : a * (j : A) ∈ J ^ 2 := by rw [sq]; exact Ideal.mul_mem_mul ha j.property
           rw [hJ] at hmem
           simpa using hmem
         rw [this, TensorProduct.tmul_zero]

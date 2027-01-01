@@ -202,10 +202,10 @@ section Topos
 open Stacks.Sheaves.RingedToposModules
 
 attribute [local instance] Stacks.TensorSheafWorld.monoidalCategory
-  AlgebraicGeometry.RingedTopos.hasSheafify_addCommGrpCat
-  AlgebraicGeometry.RingedTopos.wEqualsLocallyBijective_addCommGrpCat
+  AlgebraicGeometry.RingedSite.hasSheafify_addCommGrpCat
+  AlgebraicGeometry.RingedSite.wEqualsLocallyBijective_addCommGrpCat
 
-variable {X Y : AlgebraicGeometry.RingedTopos.{u, u, u}}
+variable {X Y : AlgebraicGeometry.RingedSite.{u, u, u}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] (f : RingedToposHom X Y)
   {A A' : DifferentialGradedAlgebra.{u, u} (toRingCat X.J X.O)}
@@ -217,10 +217,10 @@ variable {X Y : AlgebraicGeometry.RingedTopos.{u, u, u}}
 maps**: the pullback of sheaves of modules degreewise, then `c ↦ c ⊗ 1` for the extension of
 scalars to `𝒜` and for the tensor product with `𝒩`. -/
 noncomputable def toposPullbackTensorConcreteDGFunctor :
-    ConcreteDGFunctor.{u, u, u, u, u} (X := Y.toRingedSite) (Y := X.toRingedSite) B A' :=
+    ConcreteDGFunctor.{u, u, u, u, u} (X := Y) (Y := X) B A' :=
   ((transportConcreteDGFunctor (toposInverseImageModules f) B).comp
-    (tensorConcreteDGFunctor (X := X.toRingedSite) (toposBaseChangeData f φ hφ))).comp
-    (tensorConcreteDGFunctor (X := X.toRingedSite) (toposPullbackTensorData N))
+    (tensorConcreteDGFunctor (X := X) (toposBaseChangeData f φ hφ))).comp
+    (tensorConcreteDGFunctor (X := X) (toposPullbackTensorData N))
 
 /-- **The functor `homotopyToposPullbackTensor` of homotopy categories is the one induced by the
 extension of `ℳ ↦ f^*ℳ ⊗_𝒜 𝒩` to homogeneous maps.** -/
@@ -267,9 +267,9 @@ section Tag
 open Stacks.Sheaves.RingedToposModules
 
 attribute [local instance] Stacks.TensorSheafWorld.monoidalCategory
-  AlgebraicGeometry.RingedTopos.hasSheafify_addCommGrpCat
-  AlgebraicGeometry.RingedTopos.wEqualsLocallyBijective_addCommGrpCat
-  AlgebraicGeometry.RingedTopos.hasSheafCompose_forget₂_ringCat
+  AlgebraicGeometry.RingedSite.hasSheafify_addCommGrpCat
+  AlgebraicGeometry.RingedSite.wEqualsLocallyBijective_addCommGrpCat
+  AlgebraicGeometry.RingedSite.hasSheafCompose_forget₂_ringCat
 
 /-- **Stacks 0FTE.** Let `(f, f♯) : (Sh(𝒞), O_𝒞) ⟶ (Sh(𝒟), O_𝒟)` be a morphism of ringed topoi,
 let `𝒜` and `𝒜'` be sheaves of differential graded `O_𝒞`-algebras, let `ℬ` be a sheaf of
@@ -288,7 +288,7 @@ unital, as a homomorphism of differential graded algebras is in the source, and 
 `homotopyToposPullbackTensor`, by `homotopyToposPullbackTensor_eq`. -/
 @[stacks 0FTE]
 theorem exists_isTriangulated_homotopyToposPullbackTensorTopos
-    {X Y : AlgebraicGeometry.RingedTopos.{u, u, u}} (f : RingedToposHom X Y)
+    {X Y : AlgebraicGeometry.RingedSite.{u, u, u}} (f : RingedToposHom X Y)
     {A A' : DifferentialGradedAlgebra.{u, u} (toRingCat X.J X.O)}
     {B : DifferentialGradedAlgebra.{u, u} (toRingCat Y.J Y.O)}
     (φ : B ⟶ toposPushforwardAlgebra (Osharp := X.O) (Psharp := Y.O)

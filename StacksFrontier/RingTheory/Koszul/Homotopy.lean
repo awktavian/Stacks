@@ -57,7 +57,7 @@ public noncomputable def wedgeLeft {R : Type*} [CommRing R] {r : ℕ}
     ((LinearMap.mulLeft R (ExteriorAlgebra.ι R (Pi.single i 1))).comp
       (⋀[R]^n (Fin r → R)).subtype)
     (fun x => by simpa [add_comm] using
-      SetLike.mul_mem_graded (Koszul.ι_mem_one (Pi.single i 1)) x.2)
+      SetLike.mul_mem_graded (Koszul.ι_mem_one (Pi.single i 1)) x.property)
 
 /-- The homotopy identity for `wedgeLeft`: contracting after wedging, plus wedging after
 contracting, is multiplication by `f i`. This is `koszul_scalar_eq_homotopy` (Stacks Tag
@@ -80,7 +80,7 @@ public lemma contraction_zero_degree {R : Type*} [CommRing R] {r : ℕ} (f : Fin
   have hx : (x : ExteriorAlgebra R (Fin r → R)) ∈
       Submodule.span R (Set.range (ExteriorAlgebra.ιMulti R 0)) := by
     rw [exteriorPower.ιMulti_span_fixedDegree]
-    exact x.2
+    exact x.property
   refine Submodule.span_induction (fun y hy => ?_) (by simp) (fun _ _ _ _ hx hy => by simp [hx, hy])
     (fun _ _ _ hx => by simp [hx]) hx
   obtain ⟨v, rfl⟩ := hy

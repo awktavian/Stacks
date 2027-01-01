@@ -356,7 +356,7 @@ theorem invHom_map_smul_aux (k : ℤ) (g : M.dualSpace k) (n m : ℤ)
   refine M.degCastLin_smul_smul_eq x a b ?_ ?_ _ _
   · exact (degCastLin_heq R _ _).trans
       (mul_arg_congr m a (by ring) (degCast_heq (V := fun j => A.carrier (-j)) _ b))
-  all_goals ring
+  ring
 
 /-- The homomorphism `M → A^vee[k]`, `x ↦ (a ↦ g(x·a))`, attached to a `k`-cocycle `g` of
 `M^vee`. -/
@@ -419,9 +419,9 @@ theorem invHom_forwardDual (k : ℤ) (f : RightModuleHom M ((dualModule A).shift
 noncomputable def Phi (k : ℤ) :
     RightModuleHom M ((dualModule A).shift k) ≃+ M.cocycles k where
   toFun := M.forwardDualHom k
-  invFun c := M.invHom k (c : M.dualSpace k) c.2
+  invFun c := M.invHom k (c : M.dualSpace k) c.property
   left_inv f := M.invHom_forwardDual k f
-  right_inv c := Subtype.ext (M.forwardDual_invHom k (c : M.dualSpace k) c.2)
+  right_inv c := Subtype.ext (M.forwardDual_invHom k (c : M.dualSpace k) c.property)
   map_add' f g := (M.forwardDualHom k).map_add f g
 
 end RightModule
@@ -518,7 +518,7 @@ theorem invHom_nullhomotopic_of_coboundary {M : RightModule A} (k : ℤ)
       exact (degCast_heq (V := fun j => A.carrier (-j)) _ _).trans
         ((degCast_heq (V := fun j => A.carrier (-(j + k))) _ b).trans
           (degCast_heq (V := fun j => A.carrier (-j)) _ _).symm)
-    all_goals ring
+    ring
   · intro n x
     simp only [RightModule.invHom_toFun, RightModuleHom.zero_toFun, sub_zero]
     apply DualPiece.ext'
@@ -640,7 +640,7 @@ noncomputable def PsiFwd (k : ℤ) :
 /-- `invHom`, as an additive group hom `Z^k(M^vee) →+ Hom(M, A^vee[k])`. -/
 noncomputable def invCocycleHom (k : ℤ) :
     M.cocycles k →+ RightModuleHom M ((dualModule A).shift k) where
-  toFun c := M.invHom k (c : M.dualSpace k) c.2
+  toFun c := M.invHom k (c : M.dualSpace k) c.property
   map_zero' := by
     apply RightModuleHom.ext
     intro n x
@@ -654,9 +654,9 @@ noncomputable def invCocycleHom (k : ℤ) :
     apply DualPiece.ext'
     intro a
     change (show A.carrier (-(n + k)) →+ QZ from
-        (M.invHom k (↑(c + d)) (c + d).2).toFun n x) a
+        (M.invHom k (↑(c + d)) (c + d).property).toFun n x) a
       = (show A.carrier (-(n + k)) →+ QZ from
-          (M.invHom k (↑c) c.2).toFun n x + (M.invHom k (↑d) d.2).toFun n x) a
+          (M.invHom k (↑c) c.property).toFun n x + (M.invHom k (↑d) d.property).toFun n x) a
     rw [AddMonoidHom.add_apply]
     simp only [invHom_toFun, invToFun_apply, AddSubgroup.coe_add, RDual.add_apply]
 
@@ -670,7 +670,7 @@ noncomputable def PsiInv (k : ℤ) :
       intro c hc
       rw [AddSubgroup.mem_comap]
       rw [AddSubgroup.mem_addSubgroupOf] at hc
-      exact invHom_nullhomotopic_of_coboundary k (c : M.dualSpace k) c.2 hc)
+      exact invHom_nullhomotopic_of_coboundary k (c : M.dualSpace k) c.property hc)
 
 /-- The additive group isomorphism `Ψ_M : Hom_{K(Mod_(A,d))}(M, A^vee[k]) ≃+ H^k(M^vee)`
 induced by `Φ_M` on the quotients. -/
@@ -692,7 +692,7 @@ noncomputable def Psi (k : ℤ) :
       show M.PsiFwd k (M.PsiInv k (QuotientAddGroup.mk c₀)) = QuotientAddGroup.mk c₀
       simp only [PsiInv, PsiFwd]
       refine congrArg _ (Subtype.ext ?_)
-      exact M.forwardDual_invHom k (c₀ : M.dualSpace k) c₀.2
+      exact M.forwardDual_invHom k (c₀ : M.dualSpace k) c₀.property
   map_add' := (M.PsiFwd k).map_add
 
 end RightModule

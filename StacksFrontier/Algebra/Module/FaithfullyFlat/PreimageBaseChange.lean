@@ -69,7 +69,7 @@ theorem LinearMap.ker_le_span_image_ker_of_flat {A A' : Type*} [CommRing A] [Com
   | tmul a k =>
     simp only [TensorProduct.AlgebraTensorModule.lTensor_tmul, Submodule.subtype_apply,
       LinearMap.liftBaseChange_tmul]
-    exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨k, k.2, rfl⟩)
+    exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨k, k.property, rfl⟩)
   | add x y hx hy => rw [map_add, map_add]; exact add_mem hx hy
 
 /-- **Base change of a quotient comparison is injective.**  If `rP : P → P'` has bijective base
@@ -98,7 +98,7 @@ theorem LinearMap.injective_liftBaseChange_of_quotient {A A' : Type*} [CommRing 
   rw [← hβ.1 he]
   clear he hs hx
   induction s₁ using TensorProduct.inductionOn with
-  | tmul a k => simp [(Submodule.Quotient.mk_eq_zero N).2 k.2]
+  | tmul a k => simp [(Submodule.Quotient.mk_eq_zero N).2 k.property]
   | add x y hx hy => rw [map_add, map_add, hx, hy, add_zero]
 
 /-- **Spans along a pushout.**  If `C' = A' ⊗_A C`, `rP : P → P'` is `C`-linear and `N ⊆ P` is a

@@ -184,8 +184,8 @@ private lemma moduleFinite_of_isFiniteLength_over_local
         hres.equiv (e.symm.restrictScalars R)
     let NR : Submodule R M' := N.restrictScalars R
     let eN : N ≃ₗ[R] NR := {
-      toFun := fun x => ⟨x.1, x.2⟩
-      invFun := fun x => ⟨x.1, x.2⟩
+      toFun := fun x => ⟨x.val, x.property⟩
+      invFun := fun x => ⟨x.val, x.property⟩
       left_inv := by intro x; rfl
       right_inv := by intro x; rfl
       map_add' := by intro x y; rfl
@@ -367,7 +367,7 @@ public lemma rigPoint_relative_tfae {A B : Type*} [CommRing A] [CommRing B]
         intro y
         change Submodule.Quotient.mk (r.val • y) = 0
         rw [Submodule.Quotient.mk_eq_zero]
-        exact Submodule.smul_mem_smul r.2 Submodule.mem_top
+        exact Submodule.smul_mem_smul r.property Submodule.mem_top
       let : Module (A ⧸ a) (S ⧸ (a • (⊤ : Submodule A S))) := hTors.module
       have : IsScalarTower A (A ⧸ a) (S ⧸ (a • (⊤ : Submodule A S))) :=
         hTors.isScalarTower
@@ -413,7 +413,8 @@ public lemma rigPoint_relative_tfae {A B : Type*} [CommRing A] [CommRing B]
     let f : (A ⧸ p) →+* (B ⧸ q) := Ideal.quotientMap q φ le_rfl
     have hfinite' : f.Finite := by simpa [f] using hfinite
     have hsurj : Function.Surjective (PrimeSpectrum.comap f) :=
-      integral_overring_surjective f hfinite'.to_isIntegral Ideal.quotientMap_injective
+      RingHom.IsIntegral.comap_surjective (f := f) hfinite'.to_isIntegral
+        Ideal.quotientMap_injective
     have hBTFAE := rigPoint_tfae ⟨I.map φ, hJ⟩ q
     have hB1 := (hBTFAE.out 8 1).mp hlocal
     obtain ⟨J, hJdef, hJmax⟩ := hB1
@@ -516,7 +517,7 @@ public lemma rigPoint_relative_tfae {A B : Type*} [CommRing A] [CommRing B]
           IsLocalRing.maximalIdeal (B ⧸ q) := by
       rw [← hRadIA, ← hRadIB, ← hmapI]
       exact Ideal.map_radical_le f
-    have : IsLocalHom f := ((IsLocalRing.local_hom_TFAE f).out 3 1).mp hmapMax
+    have : IsLocalHom f := ((IsLocalRing.local_hom_tfae f).out 3 1).mp hmapMax
     let θ : kA →+* kB := IsLocalRing.ResidueField.map f
     let g : A →+* kA := (IsLocalRing.residue (A ⧸ p)).comp (Ideal.Quotient.mk p)
     have haRad : a ≤ I.radical :=

@@ -58,7 +58,7 @@ lemma injective_coproduct_of_isZero {J : Type*} (f : J → C) (S : Set J) [Finit
     (hz : ∀ j ∉ S, IsZero (f j)) [HasBiproduct fun s : S => f s] [HasCoproduct f]
     (hf : ∀ j ∈ S, Injective (f j)) : Injective (∐ f) := by
   classical
-  have : ∀ s : S, Injective (f s) := fun s => hf s.1 s.2
+  have : ∀ s : S, Injective (f s) := fun s => hf s.val s.property
   exact Injective.of_iso ((isColimitCofanExtend f S hz
     (biproduct.isBilimit _).isColimit).coconePointUniqueUpToIso (colimit.isColimit _))
     (injective_biproduct fun s : S => f s)
@@ -115,14 +115,14 @@ lemma injective_tot_X (a b : ℤ) [Q.IsStrictlyLE b] [Q.IsStrictlyGE a] (K : Coc
     Injective (((tot A Q).obj K).X n) := by
   classical
   let S : Set ↥(ComplexShape.π (ComplexShape.up ℤ) (ComplexShape.up ℤ) (ComplexShape.up ℤ) ⁻¹'
-      {n}) := {i | a ≤ i.1.2 ∧ i.1.2 ≤ b}
+      {n}) := {i | a ≤ i.val.2 ∧ i.val.2 ≤ b}
   have hS : S.Finite := by
     refine ((Set.finite_Icc a b).preimage (f := fun i : ↥(ComplexShape.π (ComplexShape.up ℤ)
-        (ComplexShape.up ℤ) (ComplexShape.up ℤ) ⁻¹' {n}) => i.1.2) ?_).subset fun i hi => hi
+        (ComplexShape.up ℤ) (ComplexShape.up ℤ) ⁻¹' {n}) => i.val.2) ?_).subset fun i hi => hi
     intro i _ j _ hij
-    have hi : i.1.1 + i.1.2 = n := i.2
-    have hj : j.1.1 + j.1.2 = n := j.2
-    have hij' : i.1.2 = j.1.2 := hij
+    have hi : i.val.1 + i.val.2 = n := i.property
+    have hj : j.val.1 + j.val.2 = n := j.property
+    have hij' : i.val.2 = j.val.2 := hij
     exact Subtype.ext (Prod.ext (by omega) hij')
   have : Finite S := hS.to_subtype
   exact injective_coproduct_of_isZero

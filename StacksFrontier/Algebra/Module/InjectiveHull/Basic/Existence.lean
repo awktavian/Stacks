@@ -281,7 +281,7 @@ theorem isInjectiveHull_fractionRing
       change algebraMap R K a.2 * x ≠ 0
       exact mul_ne_zero
         ((map_ne_zero_iff _ (IsFractionRing.injective R K)).2
-          (mem_nonZeroDivisors_iff_ne_zero.mp a.2.2)) hx
+          (mem_nonZeroDivisors_iff_ne_zero.mp a.2.property)) hx
 
 /-! ### The injective hull of a residue field
 
@@ -551,7 +551,7 @@ private lemma all_essential_monos_are_isos_of_no_proper_extension
   have hessRange : IsEssentialMono kSub := by
     apply (isEssentialMono_subtype_iff (R := R) (N := ModuleCat.of R F) EF).2
     intro x hx
-    obtain ⟨b, hbEq⟩ := x.2
+    obtain ⟨b, hbEq⟩ := x.property
     have hb0 : b ≠ 0 := by
       intro hb
       apply hx
@@ -570,7 +570,7 @@ private lemma all_essential_monos_are_isos_of_no_proper_extension
           _ = ψ.hom (r • b) := by simp
           _ = ψ.hom (i.hom a) := by rw [ha]
           _ = E.subtype a := hmap
-      exact heq ▸ a.2
+      exact heq ▸ a.property
     · intro hzero
       apply hr0
       apply (ModuleCat.mono_iff_injective ψ).1 inferInstance
@@ -629,7 +629,7 @@ lemma injective_iff_eq_of_essential_extension
     intro x hx
     obtain ⟨y, hy⟩ := (ConcreteCategory.isIso_iff_bijective i).1 inferInstance |>.2 ⟨x, hx⟩
     have hy' : (y : I) = x := by simpa [i] using congrArg Subtype.val hy
-    exact hy' ▸ y.2
+    exact hy' ▸ y.property
   · exact fun h => injective_of_all_essential_monos_are_isos E.subtype E.subtype_injective
       (all_essential_monos_are_isos_of_no_proper_extension E h)
 

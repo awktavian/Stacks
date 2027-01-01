@@ -97,7 +97,7 @@ theorem map_equiv_baseChange {bc : M →ₗ[R] N} (hbc : IsBaseChange S bc)
     Submodule.map (hbc.equiv : S ⊗[R] M →ₗ[S] N) (P.baseChange S) =
       Submodule.span S (bc '' P) := by
   rw [Submodule.baseChange_eq_span, Submodule.map_span, Submodule.map_coe, ← Set.image_comp]
-  refine congrArg _ (Set.image_congr' fun x => ?_)
+  refine congrArg _ (Set.image_congr' rfl fun x => ?_)
   simp
 
 /-- **A submodule of `M` base-changes to the `S`-span of its image in `N`.** If `bc : M →ₗ[R] N`
@@ -448,7 +448,7 @@ private theorem exists_sum_fpow_smul_eq_of_mem_JpowM {f : Fin c → R} {n : ℕ}
   classical
   rw [JpowM_eq_span] at hx
   obtain ⟨k, a, g, hgsum⟩ := Submodule.mem_span_set'.mp hx
-  choose d mm hd hgd using fun t : Fin k => (g t).2
+  choose d mm hd hgd using fun t : Fin k => (g t).property
   refine ⟨k, d, fun t => a t • mm t, hd, ?_⟩
   rw [← hgsum]
   exact Finset.sum_congr rfl fun t _ => by rw [hgd t, smul_comm]
@@ -581,8 +581,7 @@ private theorem isSMulRegular_quotient_of_isQuasiRegular [IsLocalRing R] [IsNoet
   have : IsLocalRing (R ⧸ K) :=
     IsLocalRing.of_surjective' (Ideal.Quotient.mk K) Ideal.Quotient.mk_surjective
   have : IsLocalHom (Ideal.Quotient.mk K) :=
-    isLocalHom_of_le_jacobson_bot K
-      (hK.trans (IsLocalRing.jacobson_eq_maximalIdeal ⊥ bot_ne_top).ge)
+    isLocalHom_of_le_jacobson (hK.trans (IsLocalRing.ringJacobson_eq_maximalIdeal R).ge)
   have : Module.Finite (R ⧸ K) (M ⧸ (K • ⊤ : Submodule R M)) :=
     Module.Finite.of_restrictScalars_finite R (R ⧸ K) _
   have hreg :=
@@ -643,6 +642,8 @@ on `c`, using that quasi-regularity descends to `R/(f_1)` and `M/f_1M`, gives th
 elements. Nonvanishing of `M/JM` is Nakayama, the sequence lying in `𝔪`. Without Noetherianity
 the implication fails: there are non-Noetherian local rings in which a sequence generating the
 maximal ideal is quasi-regular but not regular.
+`RingTheory.Sequence.exists_isLocalRing_isQuasiRegular_not_isWeaklyRegular` is such a ring, with a
+sequence of length one.
 
 ## Main results
 
@@ -679,7 +680,8 @@ The order of the elements matters for `IsRegular`, whereas quasi-regularity of `
 depends only on the ideal `J` and the multiset of the `f_i`, permuting the sequence permuting the
 variables `X_i`. So this statement, combined with that order-independence, gives that every
 reordering of a quasi-regular sequence in `𝔪` is again `M`-regular; the order-independence
-itself is a property of `IsQuasiRegular` and is not stated here.
+is `RingTheory.Sequence.isQuasiRegular_iff_of_perm` and the combined statement is
+`RingTheory.Sequence.IsQuasiRegular.isRegular_of_perm`.
 
 ## References
 

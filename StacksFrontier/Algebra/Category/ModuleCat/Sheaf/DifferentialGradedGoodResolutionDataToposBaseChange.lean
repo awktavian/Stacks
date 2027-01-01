@@ -61,7 +61,7 @@ runs on; the cone of an arbitrary homomorphism asks for the base change of `C(�
 
 **Universes.** `SheafOfModules.IsGoodToposBaseChange` is stated for a sheaf of differential
 graded algebras `A : DifferentialGradedAlgebra.{w, w} (toRingCat Y.J Y.O)` over a ringed topos
-`Y : AlgebraicGeometry.RingedTopos.{v₂, u₂, w}`, so the ring universe and the module universe
+`Y : AlgebraicGeometry.RingedSite.{u₂, v₂, w}`, so the ring universe and the module universe
 are identified, and `GoodResolutionData` is accordingly produced at `.{w, w, w, v₂, u₂}`. The
 two remaining universes `v₁` and `u₁` are those of the second ringed topos over which condition
 (3) quantifies; they are free, and the goodness installed in `IsGood` carries them.
@@ -84,7 +84,7 @@ universe w v₁ u₁ v₂ u₂
 
 namespace SheafOfModules.DifferentialGradedModule
 
-variable {Y : AlgebraicGeometry.RingedTopos.{v₂, u₂, w}}
+variable {Y : AlgebraicGeometry.RingedSite.{u₂, v₂, w}}
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (CategoryTheory.forget RingCat.{w})]
   [Y.J.HasSheafCompose (CategoryTheory.forget AddCommGrpCat.{w})]

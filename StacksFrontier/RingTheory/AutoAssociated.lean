@@ -161,8 +161,6 @@ private lemma split_of_injective_from_rankOne
   simpa [Finsupp.smul_apply, smul_eq_mul, mul_assoc, mul_left_comm, mul_comm] using
     congrArg (r * ·) hc
 
-set_option maxHeartbeats 800000 in
--- The finite-rank induction normalizes nested linear maps and finsupp sums.
 private lemma split_of_injective_from_fin
     {R : Type u} [CommRing R]
     (hR : ∀ I : Ideal R, I.FG → I ≠ ⊤ → I.annihilator ≠ ⊥)

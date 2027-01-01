@@ -206,7 +206,7 @@ private lemma finite_of_surjective_piRightHom_span_one
     (h : Surjective (piRightHom R R M fun _ : M ↦ (R ∙ (1 : Module.End R M)))) :
     Module.Finite R M :=
   finite_of_surjective_piRightHom_const (homEval _)
-    (fun y q => by simpa [homEval_tmul] using apply_mem_span_singleton_of_mem_span_one q.2 y)
+    (fun y q => by simpa [homEval_tmul] using apply_mem_span_singleton_of_mem_span_one q.property y)
     ⟨1, Submodule.mem_span_singleton_self _⟩ (fun _ => by simp [homEval_tmul]) h
 
 /-- (4) ⇒ (1): item 4 tested on `A = M`, through the identification of its map with the comparison

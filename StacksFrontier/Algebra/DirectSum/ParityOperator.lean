@@ -55,7 +55,7 @@ theorem linearMap_ext_of_mem {ι : Type*} [DecidableEq ι] (ℳ : ι → Submodu
       ((DirectSum.decompose ℳ x) i : M)) = x :=
     DirectSum.sum_support_decompose ℳ x
   rw [← hsum, map_sum, map_sum]
-  exact Finset.sum_congr rfl fun i _ => h i _ ((DirectSum.decompose ℳ x) i).2
+  exact Finset.sum_congr rfl fun i _ => h i _ ((DirectSum.decompose ℳ x) i).property
 
 section Projection
 
@@ -73,7 +73,7 @@ theorem gradedProjection_apply (i : ι) (x : M) :
 
 /-- The projection onto the degree-`i` piece lands in that piece. -/
 theorem gradedProjection_mem (i : ι) (x : M) : gradedProjection ℳ i x ∈ ℳ i :=
-  (DirectSum.decompose ℳ x i).2
+  (DirectSum.decompose ℳ x i).property
 
 /-- The projection onto the degree-`i` piece fixes that piece. -/
 theorem gradedProjection_of_mem_same {i : ι} {x : M} (hx : x ∈ ℳ i) :

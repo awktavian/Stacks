@@ -330,7 +330,7 @@ private lemma exists_splitting_succ (hg : Function.Surjective g)
     have hz : AdicCompletion.transitionMap I P (Nat.le_succ n) (ι (Submodule.Quotient.mk p)) =
         Submodule.Quotient.mk (p : P) := rfl
     rw [hz]
-    exact (hmemP₁ _).1 p.2
+    exact (hmemP₁ _).1 p.property
   have e1 : ∀ x, LinearMap.reduceModIdeal (I ^ (n + 1)) g (ι (u x)) = x := fun x => by
     rw [hgι]
     exact LinearMap.congr_fun hu x
@@ -364,18 +364,18 @@ private lemma exists_compatible_splittings (hg : Function.Surjective g)
       ∃ t : {t : (M ⧸ (I ^ (n + 1) • ⊤ : Submodule R M)) →ₗ[R]
           P ⧸ (I ^ (n + 1) • ⊤ : Submodule R P) //
           ∀ x, LinearMap.reduceModIdeal (I ^ (n + 1)) g (t x) = x},
-        ∀ x, AdicCompletion.transitionMap I P (Nat.le_succ n) (t.1 x) =
-          s.1 (AdicCompletion.transitionMap I M (Nat.le_succ n) x) := by
+        ∀ x, AdicCompletion.transitionMap I P (Nat.le_succ n) (t.val x) =
+          s.val (AdicCompletion.transitionMap I M (Nat.le_succ n) x) := by
     intro n s
-    obtain ⟨t, ht1, ht2⟩ := exists_splitting_succ I hg hproj n s.1 s.2
+    obtain ⟨t, ht1, ht2⟩ := exists_splitting_succ I hg hproj n s.val s.property
     exact ⟨⟨t, ht1⟩, ht2⟩
   choose F hF using hstep
   set σ : (n : ℕ) → {s : (M ⧸ (I ^ n • ⊤ : Submodule R M)) →ₗ[R]
       P ⧸ (I ^ n • ⊤ : Submodule R P) // ∀ x, LinearMap.reduceModIdeal (I ^ n) g (s x) = x} :=
     fun n => Nat.rec ⟨0, h0⟩ (fun k ih => F k ih) n with hσ
-  have hσsucc : ∀ n x, AdicCompletion.transitionMap I P (Nat.le_succ n) ((σ (n + 1)).1 x) =
-      (σ n).1 (AdicCompletion.transitionMap I M (Nat.le_succ n) x) := fun n => hF n (σ n)
-  refine ⟨fun n => (σ n).1, fun n => (σ n).2, ?_⟩
+  have hσsucc : ∀ n x, AdicCompletion.transitionMap I P (Nat.le_succ n) ((σ (n + 1)).val x) =
+      (σ n).val (AdicCompletion.transitionMap I M (Nat.le_succ n) x) := fun n => hF n (σ n)
+  refine ⟨fun n => (σ n).val, fun n => (σ n).property, ?_⟩
   intro m n hmn
   induction n, hmn using Nat.le_induction with
   | base => intro x; rw [transitionMap_self, transitionMap_self]
@@ -415,7 +415,7 @@ public theorem shortExact_solution {R : Type u} [CommRing R]
         intro m n hmn
         refine hinj m ?_
         rw [← transitionMap_reduceModIdeal, hc, hc]
-        exact y.2 hmn
+        exact y.property hmn
       refine ⟨(⟨c, hcompat⟩ : AdicCompletion I K), AdicCompletion.ext fun n => ?_⟩
       exact (AdicCompletion.map_val_apply I f _).trans (hc n)
     · rintro ⟨x, rfl⟩
@@ -444,7 +444,7 @@ public theorem solution {R : Type u} [CommRing R]
             map_add' := fun x y => ?_
             map_smul' := fun r x => ?_ }, ?_⟩
   · rw [hs2 m n hmn]
-    exact congrArg _ (x.2 hmn)
+    exact congrArg _ (x.property hmn)
   · exact AdicCompletion.ext fun n => by
       simp only [AdicCompletion.val_add_apply]
       exact map_add _ _ _

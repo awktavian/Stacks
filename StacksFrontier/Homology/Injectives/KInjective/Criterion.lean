@@ -495,12 +495,12 @@ private lemma partialNullHomotopy_chain_upperBound
   let J := Shrink.{w} J₀
   let : Category J := Preorder.smallCategory J
   let e : J₀ ≃ J := equivShrink.{w} J₀
-  let SAt : J → Subobject M := fun j => (e.symm j).1
+  let SAt : J → Subobject M := fun j => (e.symm j).val
   let base : J → PartialNullHomotopy M I f := fun j =>
-    Classical.choose (e.symm j).2
-  have base_mem (j : J) : base j ∈ c := (Classical.choose_spec (e.symm j).2).1
+    Classical.choose (e.symm j).property
+  have base_mem (j : J) : base j ∈ c := (Classical.choose_spec (e.symm j).property).1
   have base_sub (j : J) : (base j).S = SAt j :=
-    (Classical.choose_spec (e.symm j).2).2
+    (Classical.choose_spec (e.symm j).property).2
   have hbaseLE {i j : J} (hij : SAt i ≤ SAt j) : base i ≤ base j := by
     by_cases heq : base i = base j
     · simp [heq]
@@ -528,9 +528,9 @@ private lemma partialNullHomotopy_chain_upperBound
           apply e.symm.injective
           apply Subtype.ext
           calc
-            (e.symm x).1 = (base x).S := (base_sub x).symm
+            (e.symm x).val = (base x).S := (base_sub x).symm
             _ = (base y).S := congrArg PartialNullHomotopy.S hab
-            _ = (e.symm y).1 := base_sub y
+            _ = (e.symm y).val := base_sub y
         rcases hc (base_mem x) (base_mem y) hbase with h | h
         · have hs : SAt x ≤ SAt y := by
             calc
@@ -670,7 +670,7 @@ private lemma partialNullHomotopy_chain_upperBound
     have hj0 : e.symm j = ⟨a.S, ⟨a, ha, rfl⟩⟩ := e.symm_apply_apply _
     have hs : (base j).S = a.S := by
       rw [base_sub j]
-      change (e.symm j).1 = a.S
+      change (e.symm j).val = a.S
       rw [hj0]
     by_cases heq : base j = a
     · exact heq

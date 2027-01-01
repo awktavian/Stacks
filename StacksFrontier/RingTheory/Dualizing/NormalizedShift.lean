@@ -107,7 +107,7 @@ theorem cochainSelfShiftEquiv_delta
     CochainComplex.HomComplex.negOnePowLinearEquiv,
     CochainComplex.HomComplex.Cochain.rightShiftLinearEquiv_apply,
     CochainComplex.HomComplex.Cochain.leftShiftLinearEquiv_apply]
-  show CochainComplex.HomComplex.δ k (k + 1)
+  change CochainComplex.HomComplex.δ k (k + 1)
     ((n * (n - 1) / 2).negOnePow •
       ((z.rightShift n (k - n) (by omega)).leftShift n k (by omega))) =
     (n * (n - 1) / 2).negOnePow •
@@ -171,7 +171,7 @@ def endomorphismComplexShiftIso
     liftedEndomorphismComplex I ≅ liftedEndomorphismComplex (I⟦n⟧) :=
   ((AddCommGrpCat.uliftFunctor.{u, v}).mapHomologicalComplex (.up ℤ)).mapIso
     (((forget₂ (ModuleCat.{v} R) AddCommGrpCat).mapHomologicalComplex (.up ℤ)).mapIso
-      (homComplexSelfShiftIso I n).1)
+      (homComplexSelfShiftIso I n).val)
 
 /-- If the homothety of `I⟦-n⟧` is a quasi-isomorphism then so is the homothety of `I`. -/
 theorem isDerivedHomothetyQuasiIso_of_shift
@@ -184,13 +184,17 @@ theorem isDerivedHomothetyQuasiIso_of_shift
     intro i
     obtain rfl | hi := eq_or_ne i 0
     · rw [HomologicalComplex.comp_f]
+      unfold homothety
+      erw [HomologicalComplex.mkHomFromSingle_f, HomologicalComplex.mkHomFromSingle_f,
+        Category.assoc]
+      congr 1
       ext a
       change ULift.{v} R at a
-      show (e.hom.f 0).hom (ULift.up
+      change (e.hom.f 0).hom (ULift.up
         (a.down • CochainComplex.HomComplex.Cochain.ofHom (𝟙 I))) =
         ULift.up (a.down • CochainComplex.HomComplex.Cochain.ofHom (𝟙 (I⟦-n⟧)))
       exact congrArg ULift.up
-        ((homComplexSelfShiftIso I (-n)).2 a.down)
+        ((homComplexSelfShiftIso I (-n)).property a.down)
     · exact (HomologicalComplex.isZero_single_obj_X (.up ℤ) 0
         (AddCommGrpCat.of (ULift.{v} R)) i hi).eq_of_src _ _
   have : QuasiIso (homothety I ≫ e.hom) := by rwa [hcomm]

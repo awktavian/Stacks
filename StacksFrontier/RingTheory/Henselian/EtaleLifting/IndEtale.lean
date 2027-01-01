@@ -405,7 +405,7 @@ private lemma algHom_eq_of_comp_ι_eq {R : Type u} {A J : Type v}
     intro a
     exact congrFun (congrArg DFunLike.coe (congrArg CommAlgCat.Hom.hom hid)) a
   ext a
-  have hm : ((pres.isColimit.desc c).hom a : A) ∈ E := ((pres.isColimit.desc c).hom a).2
+  have hm : ((pres.isColimit.desc c).hom a : A) ∈ E := ((pres.isColimit.desc c).hom a).property
   rwa [hretr a] at hm
 
 /-- A compatible family of `R`-algebra maps out of a colimit presentation of `A` in `CommAlgCat R`

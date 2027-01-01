@@ -167,17 +167,17 @@ theorem tensorProductSquareComm :
 
 /-- **[Stacks 06Y1] at `R → R'`, in the spelling the far edge of the square asks for.**  The
 degreewise extension of scalars along `R → R'` of a K-flat complex of `R`-modules is K-flat, with
-the module universe written `max v uR uA uRp` rather than `max v uR uA`.  The two are the same
+the module universe written `max v uR uRp` rather than `max v uR`.  The two are the same
 universe, and `Dualizing.kFlat_extendScalars_algebraMapR` states the other one;
 `CochainComplex.KFlat` carries the module universe as a parameter of its own, so the two
 statements are not interchangeable. -/
 theorem kFlat_extendScalars_algebraMapR'
-    (K : CochainComplex (ModuleCat.{max v uR uA uRp} R) ℤ)
-    (hK : CochainComplex.KFlat.{uR, max v uA uRp} K) :
-    CochainComplex.KFlat.{uRp, max v uR uA uRp}
-      (((ModuleCat.extendScalars.{uR, uRp, max v uR uA uRp}
+    (K : CochainComplex (ModuleCat.{max v uR uRp} R) ℤ)
+    (hK : CochainComplex.KFlat.{uR, max v uRp} K) :
+    CochainComplex.KFlat.{uRp, max v uR uRp}
+      (((ModuleCat.extendScalars.{uR, uRp, max v uR uRp}
         (algebraMap R R')).mapHomologicalComplex (ComplexShape.up ℤ)).obj K) :=
-  CochainComplex.KFlat.ScalarBaseChange.kFlat_extendScalars.{uR, uRp, max v uA uRp}
+  CochainComplex.KFlat.ScalarBaseChange.kFlat_extendScalars.{uR, uRp, max v uRp}
     (algebraMap R R') K hK
 
 variable
@@ -378,7 +378,7 @@ theorem derivedExtendRestrictScalarsTensorIso_square_tensorProduct
               baseChangeR comparisonR).app
             ((MonoidalCategory.tensorLeft Bcg).obj Kt) =
       tensorSquareConjugatedFormula.{uR, uA, uRp, v} Fi alphai Ff alphaf baseChangeR comparisonR
-        K (kFlat_extendScalars_algebraMapR'.{uR, uA, uRp, v} K hK) := by
+        K (kFlat_extendScalars_algebraMapR'.{uR, uRp, max v uA} K hK) := by
   intro g' Kt Bcg
   exact Stacks.CategoryTheory.comp_eq_of_chain_pairing _ _ _ _
     (liftedBaseChangeComparison.{max v uA, uR, uRp} (algebraMap R R') baseChangeR comparisonR)

@@ -94,7 +94,7 @@ private theorem flat_ker {X Y : Type u} [AddCommGroup X] [Module A X] [AddCommGr
   StacksDraft.TorAmplitude.flat_of_shortExact_left _
     (ModuleCat.shortComplex_shortExact
       (ModuleCat.shortComplexOfCompEqZero (R := A) (LinearMap.ker g).subtype g
-        (LinearMap.ext fun x => x.2))
+        (LinearMap.ext fun x => x.property))
       (LinearMap.exact_subtype_ker_map g) Subtype.val_injective hg)
 
 /-- If every submodule of a flat module is flat, then any module admitting a monomorphism into
@@ -150,7 +150,7 @@ private theorem isDomain_of_flat_fg_ideals {R : Type*} [CommRing R] [IsLocalRing
     intro z
     obtain ⟨a, ha⟩ := Ideal.mem_span_singleton.mp z.property
     apply Subtype.ext
-    show x * z.val = 0 * z.val
+    change x * z.val = 0 * z.val
     rw [ha, ← mul_assoc, hxy, zero_mul, zero_mul]⟩
   exact NoZeroDivisors.to_isDomain R
 
@@ -352,14 +352,14 @@ private theorem flat_ideal_of_flat_presentation (I : Ideal A) {C F : ModuleCat.{
     rw [hrange, LinearMap.mem_ker, hφsmul, ← LinearMap.mem_ker, Submodule.ker_mkQ]
   have hθinj : Function.Injective θ := by
     intro x y hxy
-    have hx := (hker x).1 x.2
-    have hy := (hker y).1 y.2
+    have hx := (hker x).1 x.property
+    have hy := (hker y).1 y.property
     refine Subtype.ext (Prod.ext hxy (hι ?_))
     rw [← hx, ← hy, show (x : A × C).1 = (y : A × C).1 from hxy]
   have hθrange : LinearMap.range θ = I := by
     apply le_antisymm
     · rintro a ⟨x, rfl⟩
-      exact (hmem _).1 ⟨(x : A × C).2, ((hker x).1 x.2).symm⟩
+      exact (hmem _).1 ⟨(x : A × C).2, ((hker x).1 x.property).symm⟩
     · intro a ha
       obtain ⟨c, hc⟩ := (hmem a).2 ha
       exact ⟨⟨(a, c), (hker _).2 hc.symm⟩, rfl⟩

@@ -136,7 +136,7 @@ private theorem mem_annihilator_tensor_of_smul_id_eq_zero
   rw [← hker, ← hcoker]
   refine ⟨Module.mem_annihilator.mpr fun z => ?_, Module.mem_annihilator.mpr fun z => ?_⟩
   · have hzero : f • (z : (presentationCompletion I G).extension.Cotangent) = 0 := by
-      rw [← hσd z.1, LinearMap.mem_ker.mp z.2, map_zero]
+      rw [← hσd z.val, LinearMap.mem_ker.mp z.property, map_zero]
     exact Subtype.ext ((Submodule.coe_smul f z).trans hzero)
   · obtain ⟨y, rfl⟩ := Submodule.mkQ_surjective (LinearMap.range K.differential) z
     have hz : Submodule.mkQ (LinearMap.range K.differential) (f • y) = 0 := by
@@ -238,7 +238,7 @@ private theorem annihilates_cotangent_of_algEquiv (B : AdicFiniteTypeAlgebra.{u,
     intro p hp
     by_contra hnot
     have hlocus : p ∈ Algebra.etaleLocus (A ⧸ q) C := by
-      refine (isEtaleOutside_iff Ibar C).mp hC p.asIdeal p.2 ?_
+      refine (isEtaleOutside_iff Ibar C).mp hC p.asIdeal p.isPrime ?_
       rwa [PrimeSpectrum.mem_zeroLocus, SetLike.coe_subset_coe,
         Ideal.map_le_iff_le_comap] at hnot
     rw [Algebra.etaleLocus_eq_compl_support] at hlocus

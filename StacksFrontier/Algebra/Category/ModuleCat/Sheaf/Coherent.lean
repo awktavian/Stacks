@@ -249,7 +249,7 @@ noncomputable def bindLocalGeneratorsData (M : SheafOfModules.{u} R) {I : Type u
   generators i :=
     letI e := pushforwardPushforwardEquivalence (Over.iteratedSliceEquiv ((D i.1).X i.2))
       (S := (R.over _).over _) (R := R.over _) (𝟙 _) (𝟙 _)
-      (by ext : 2; exact R.1.map_id _) (by ext : 2; exact R.1.map_id _)
+      (by ext : 2; exact R.obj.map_id _) (by ext : 2; exact R.obj.map_id _)
     (((D i.1).generators i.2).map e.inverse (.refl _)).ofEpi
       (e.fullyFaithfulFunctor.preimageIso
         (by exact e.counitIso.app ((M.over (Xc i.1)).over ((D i.1).X i.2)))).hom

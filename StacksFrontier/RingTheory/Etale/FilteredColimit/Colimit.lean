@@ -700,8 +700,6 @@ The outer diagram `i ↦ A_i ⊗_{R_i} R` is realized in `Under R` as the pushou
 the span `A_i ⟵α_i⟵ R_i ⟶ι⟶ R` (its `R`-structure being `pushout.inr`), then
 transported to `CommAlgCat R` via the equivalence `CommAlgCat R ≌ Under R`. -/
 
--- needed: without it `Gunder` fails (2 sites): unsolved goals
-set_option backward.isDefEq.respectTransparency false in
 /-- The outer diagram in `Under R`: `i ↦ pushout (α.app i) (colimit.ι 𝓡 i)`
 (the base change `A_i ⊗_{R_i} R`), with `R`-structure `pushout.inr` and transition
 maps via `pushout.map` along `(𝓐.map h, 𝟙 R, 𝓡.map h)`. -/

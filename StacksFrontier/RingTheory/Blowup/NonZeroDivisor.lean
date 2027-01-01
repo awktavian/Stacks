@@ -52,7 +52,7 @@ theorem algebraMap_mem_nonZeroDivisors_affineBlowupAlgebra (I : Ideal R) (a : R)
     rw [← hny, mul_right_comm, hz0', zero_mul]
   have h3 : algebraMap R S (y * x) = 0 := by rw [map_mul]; exact h2
   obtain ⟨m, hm⟩ := (IsLocalization.map_eq_zero_iff (Submonoid.powers a) S (y * x)).mp h3
-  obtain ⟨k, hk⟩ := (Submonoid.mem_powers_iff (m : R) a).mp m.2
+  obtain ⟨k, hk⟩ := (Submonoid.mem_powers_iff (m : R) a).mp m.property
   have h4 : a ^ k * y * x = 0 := by rw [mul_assoc, hk]; exact hm
   have h5 : a ^ k * y = 0 := mem_nonZeroDivisors_iff_right.mp hx _ h4
   have h6 : algebraMap R S a ^ (k + n) * z = 0 := by

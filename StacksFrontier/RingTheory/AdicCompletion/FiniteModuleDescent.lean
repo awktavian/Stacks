@@ -185,32 +185,32 @@ private theorem module_pullback_of_idealPowerTorsion
     rw [map_sub, hx, hnat, hm₀, sub_self]
   obtain ⟨z, hz⟩ := (Module.Flat.rTensor_exact S f.exact_subtype_ker_map y).mp hy
   obtain ⟨k, hk⟩ := huK.2 z
-  have hzk : (f.ker.subtype.rTensor S) z = IPowerTorsion.unitMap R S M k.1 := by
+  have hzk : (f.ker.subtype.rTensor S) z = IPowerTorsion.unitMap R S M k.val := by
     rw [← hk]
     simp [IPowerTorsion.unitMap]
-  have hy' : y = IPowerTorsion.unitMap R S M k.1 := by rw [← hzk, hz]
-  have hmk : IPowerTorsion.unitMap R S M (m₀ + k.1) = x := by
+  have hy' : y = IPowerTorsion.unitMap R S M k.val := by rw [← hzk, hz]
+  have hmk : IPowerTorsion.unitMap R S M (m₀ + k.val) = x := by
     have hsum := congrArg (fun t => t + IPowerTorsion.unitMap R S M m₀) hy'
     simp only [y, sub_add_cancel] at hsum
     calc
-      _ = IPowerTorsion.unitMap R S M m₀ + IPowerTorsion.unitMap R S M k.1 := map_add _ _ _
-      _ = IPowerTorsion.unitMap R S M k.1 + IPowerTorsion.unitMap R S M m₀ := add_comm _ _
+      _ = IPowerTorsion.unitMap R S M m₀ + IPowerTorsion.unitMap R S M k.val := map_add _ _ _
+      _ = IPowerTorsion.unitMap R S M k.val + IPowerTorsion.unitMap R S M m₀ := add_comm _ _
       _ = x := hsum.symm
-  refine ⟨m₀ + k.1, ⟨by simp [hm₀], hmk⟩, ?_⟩
+  refine ⟨m₀ + k.val, ⟨by simp [hm₀], hmk⟩, ?_⟩
   intro m hm
-  have hdiff : m - (m₀ + k.1) ∈ f.ker := by
-    change f (m - (m₀ + k.1)) = 0
+  have hdiff : m - (m₀ + k.val) ∈ f.ker := by
+    change f (m - (m₀ + k.val)) = 0
     rw [map_sub, hm.1]
     simp [hm₀]
-  let d : f.ker := ⟨m - (m₀ + k.1), hdiff⟩
+  let d : f.ker := ⟨m - (m₀ + k.val), hdiff⟩
   have hd : IPowerTorsion.unitMap R S f.ker d = 0 := by
     apply (Module.Flat.rTensor_preserves_injective_linearMap
       f.ker.subtype f.ker.injective_subtype)
-    have hdz : IPowerTorsion.unitMap R S M (m - (m₀ + k.1)) = 0 := by
+    have hdz : IPowerTorsion.unitMap R S M (m - (m₀ + k.val)) = 0 := by
       rw [map_sub, hm.2, hmk, sub_self]
     have hnat : (f.ker.subtype.rTensor S) (IPowerTorsion.unitMap R S f.ker d) =
-        IPowerTorsion.unitMap R S M (m - (m₀ + k.1)) := by
-      change (f.ker.subtype.rTensor S) (d ⊗ₜ[R] (1 : S)) = (m - (m₀ + k.1)) ⊗ₜ[R] (1 : S)
+        IPowerTorsion.unitMap R S M (m - (m₀ + k.val)) := by
+      change (f.ker.subtype.rTensor S) (d ⊗ₜ[R] (1 : S)) = (m - (m₀ + k.val)) ⊗ₜ[R] (1 : S)
       rw [LinearMap.rTensor_tmul]
       rfl
     simpa only [map_zero] using hnat.trans hdz

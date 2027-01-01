@@ -67,7 +67,7 @@ public theorem mem_annihilator_smul_top_of_smul_eq_zero_mvPolynomial
     intro m
     refine mem_annihilator_of_mul_eq_zero ?_
     have h := congrArg (fun q : MvPolynomial σ R' => q.coeff m) hp
-    simpa only [MvPolynomial.coeff_smul, AddMonoidAlgebra.coeff_zero, Finsupp.zero_apply,
+    simpa only [AddMonoidAlgebra.coeff_smul_apply, AddMonoidAlgebra.coeff_zero, Finsupp.zero_apply,
       smul_eq_mul] using h
   rw [← MvPolynomial.support_sum_monomial_coeff p]
   refine Submodule.sum_mem _ fun m _ => ?_

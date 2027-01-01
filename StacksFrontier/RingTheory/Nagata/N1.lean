@@ -135,16 +135,16 @@ private theorem exists_finset_isIntegral_forall_exists_smul_mem_span (M : Submon
       (show y ∈ Subalgebra.toSubmodule (integralClosure A K) from
         hs₀ ▸ Submodule.subset_span hy)
   choose d hd using hchoose
-  set s : Finset K := s₀.attach.image fun p => (d p.1 p.2 : R) • p.1
+  set s : Finset K := s₀.attach.image fun p => (d p.val p.property : R) • p.val
   have hmems : ∀ y, ∀ hy : y ∈ s₀, (d y hy : R) • y ∈ s := fun y hy =>
     Finset.mem_image_of_mem _ (s₀.mem_attach ⟨y, hy⟩)
-  refine ⟨s, Finset.forall_mem_image.mpr fun p _ => hd p.1 p.2, fun z hz => ?_⟩
+  refine ⟨s, Finset.forall_mem_image.mpr fun p _ => hd p.val p.property, fun z hz => ?_⟩
   have hle : Submodule.span A (s₀ : Set K) ≤ Submodule.span A (s : Set K) :=
     Submodule.span_le.mpr fun y hy =>
-      (smul_mem_iff_of_mem M A (d y hy).2 _).mp (Submodule.subset_span (hmems y hy))
+      (smul_mem_iff_of_mem M A (d y hy).property _).mp (Submodule.subset_span (hmems y hy))
   obtain ⟨m, hm⟩ := multiple_mem_span_of_mem_localization_span M A (s : Set K) z
     (hle (hs₀ ▸ hz.tower_top (A := A)))
-  exact ⟨m, m.2, hm⟩
+  exact ⟨m, m.property, hm⟩
 
 /-- A localization `T` of a domain `R` at a submonoid of nonzerodivisors is an `R`-compatible
 algebra over the fraction field `K` of `R`, of which `K` is again the fraction field. -/
@@ -153,7 +153,7 @@ private theorem exists_algebra_isScalarTower_isFractionRing (M : Submonoid R)
     [IsLocalization M T] :
     ∃ _ : Algebra T K, IsScalarTower R T K ∧ IsFractionRing T K := by
   let inst : Algebra T K := (IsLocalization.lift (M := M) (S := T) (g := algebraMap R K)
-    (fun y => IsLocalization.map_units K ⟨(y : R), hM y.2⟩)).toAlgebra
+    (fun y => IsLocalization.map_units K ⟨(y : R), hM y.property⟩)).toAlgebra
   have : IsScalarTower R T K :=
     IsScalarTower.of_algebraMap_eq fun x => (IsLocalization.lift_eq _ x).symm
   exact ⟨inst, this, IsFractionRing.isFractionRing_of_isLocalization M T K hM⟩
@@ -181,13 +181,13 @@ private theorem isIntegrallyClosed_localization_iff (M : Submonoid B)
   · intro hT z hz
     obtain ⟨y, hy⟩ := IsIntegrallyClosed.isIntegral_iff.mp (hz.tower_top (A := T))
     obtain ⟨⟨c, m⟩, rfl⟩ := IsLocalization.mk'_surjective M y
-    exact ⟨(m : B), m.2, c, by rw [Algebra.smul_def, ← hy, mul_comm, hspec]⟩
+    exact ⟨(m : B), m.property, c, by rw [Algebra.smul_def, ← hy, mul_comm, hspec]⟩
   · intro h
     rw [isIntegrallyClosed_iff K]
     intro x hx
     obtain ⟨m₀, hm₀⟩ := IsIntegral.exists_multiple_integral_of_isLocalization M (Rₘ := T) x hx
     obtain ⟨m, hm, c, hc⟩ := h ((m₀ : B) • x) hm₀
-    have hd : (m : B) * (m₀ : B) ∈ M := M.mul_mem hm m₀.2
+    have hd : (m : B) * (m₀ : B) ∈ M := M.mul_mem hm m₀.property
     have hne : algebraMap B K ((m : B) * (m₀ : B)) ≠ 0 :=
       (map_ne_zero_iff _ (IsFractionRing.injective B K)).mpr (nonZeroDivisors.ne_zero (hM hd))
     refine ⟨IsLocalization.mk' T c ⟨(m : B) * (m₀ : B), hd⟩, mul_right_cancel₀ hne ?_⟩
@@ -205,7 +205,7 @@ private theorem exists_ne_zero_isIntegrallyClosed_away
   obtain ⟨c, hc⟩ := IsLocalization.exist_integer_multiples_of_finset (nonZeroDivisors B)
     (S := K) s
   obtain ⟨b, hb, hfrac⟩ : IsFractional (nonZeroDivisors B) (Submodule.span B (s : Set K)) :=
-    FractionalIdeal.isFractional_span_iff.mpr ⟨c, c.2, hc⟩
+    FractionalIdeal.isFractional_span_iff.mpr ⟨c, c.property, hc⟩
   have hb0 : b ≠ 0 := nonZeroDivisors.ne_zero hb
   exact ⟨b, hb0, (isIntegrallyClosed_localization_iff (K := K) (Submonoid.powers b)
     (powers_le_nonZeroDivisors_of_noZeroDivisors hb0) _).mpr fun z hz =>
@@ -306,7 +306,7 @@ private theorem isN1_away_of_forall_exists_pow_smul_mem
     (Submonoid.powers g) (Rₘ := Localization.Away g) x hx
   obtain ⟨n, c, hc⟩ := h ((m₀ : R) • x) hm₀
   refine (smul_mem_iff_of_mem (Submonoid.powers g) (Localization.Away g)
-    (Submonoid.mul_mem _ ⟨n, rfl⟩ m₀.2) _).mp ?_
+    (Submonoid.mul_mem _ ⟨n, rfl⟩ m₀.property) _).mp ?_
   rw [show (g ^ n * (m₀ : R)) • x = algebraMap B K c by rw [hc, smul_smul]]
   exact Submodule.subset_span ⟨c, rfl⟩
 
@@ -377,9 +377,9 @@ public theorem solution (R : Type*) [CommRing R] [IsDomain R] [IsNoetherianRing 
     obtain ⟨g, hgm, hgN⟩ := @key 𝔪 h𝔪
     exact hgm (hle (Ideal.subset_span ⟨fun h => hgm (h ▸ 𝔪.zero_mem), hgN⟩))
   have : ∀ g : ({g : R | g ≠ 0 ∧ IsN1 (Localization.Away g)} : Set R),
-      IsDomain (Localization.Away (g : R)) := fun g => Localization.Away.isDomain g.2.1
+      IsDomain (Localization.Away (g : R)) := fun g => Localization.Away.isDomain g.property.1
   exact (isN1_and_isJapaneseRing_of_localizationSpan _ hspan
-    (Rₚ := fun g => Localization.Away (g : R))).1 fun g => g.2.2
+    (Rₚ := fun g => Localization.Away (g : R))).1 fun g => g.property.2
 
 end Stacks.Nagata.NormalLocusCriterion
 

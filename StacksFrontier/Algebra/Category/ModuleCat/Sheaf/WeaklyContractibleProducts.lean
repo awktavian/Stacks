@@ -11,6 +11,8 @@ public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.EpiImageSubsheaf
 public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.EpiLocallySurjective
 public import StacksFrontier.CategoryTheory.Sites.WeaklyContractible
 public import StacksCore.Tactic.StacksAttribute
+public import Mathlib.Algebra.Category.Grp.EpiMono
+public import Mathlib.Algebra.Homology.ShortComplex.Exact
 
 /-!
 # Products of sheaves of modules are exact on a site with enough weakly contractible objects

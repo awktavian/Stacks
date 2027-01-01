@@ -155,7 +155,7 @@ theorem exists_faithfullyFlat_stage [Module.FaithfullyFlat A B] :
       algebraMap_base_ring_comp]
   classical
   obtain ⟨n, c, x, hx⟩ := Submodule.mem_span_set'.mp (hI ▸ Submodule.mem_top (x := (1 : A)))
-  choose x' hx'I hx' using fun k => (x k).2
+  choose x' hx'I hx' using fun k => (x k).property
   choose k d hd using fun m => base_jointly_surjective R₀ (c m)
   obtain ⟨j, hj⟩ := (insert i (Finset.univ.image k)).exists_le
   have hij : i ≤ j := hj i (Finset.mem_insert_self _ _)
@@ -182,7 +182,7 @@ theorem exists_faithfullyFlat_stage [Module.FaithfullyFlat A B] :
   by_contra hp
   rw [← Set.mem_compl_iff, ← hZ] at hp
   have : I.map (algebraMap (Base R₀ i) (Base R₀ j)) ≤ p.asIdeal := Ideal.map_le_iff_le_comap.mpr hp
-  exact p.2.ne_top (top_le_iff.mp (hIj ▸ this))
+  exact p.isPrime.ne_top (top_le_iff.mp (hIj ▸ this))
 
 end Algebra.FiniteTypeSystem
 

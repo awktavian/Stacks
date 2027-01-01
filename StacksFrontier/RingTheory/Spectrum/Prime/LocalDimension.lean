@@ -79,7 +79,7 @@ public noncomputable def subtypeEquivIrreducibleCloseds (U : Set (PrimeSpectrum 
     [QuasiSober U] : U ≃o (IrreducibleCloseds U)ᵒᵈ where
   __ := irreducibleSetEquivPoints.toEquiv.symm.trans OrderDual.toDual
   map_rel_iff' {p q} := (RelIso.symm irreducibleSetEquivPoints).map_rel_iff.trans
-    ((subtype_specializes_iff p q).trans (le_iff_specializes p.1 q.1).symm)
+    ((subtype_specializes_iff p q).trans (le_iff_specializes p.val q.val).symm)
 
 /-- The topological Krull dimension of a quasi-sober subspace of `Spec R` is the Krull dimension
 of its poset of primes. -/
@@ -164,7 +164,7 @@ public lemma krullDim_le_iSup_coheight {x : PrimeSpectrum R} (V : Set (PrimeSpec
     length_le_coheight_head.trans
       ((coheight_le_coheight_apply_of_strictMono Subtype.val (fun _ _ h => h) p.head).trans
         (coheight_anti hqhead))
-  exact le_iSup₂_of_le q ⟨hmin, hV _ p.head.2 q hmin hqhead⟩ (by exact_mod_cast hlen)
+  exact le_iSup₂_of_le q ⟨hmin, hV _ p.head.property q hmin hqhead⟩ (by exact_mod_cast hlen)
 
 /-- The set of points of `Spec R` through which no irreducible component other than the ones
 through `x` passes is open: its complement is the union of the finitely many other components. -/
@@ -236,7 +236,7 @@ public lemma localKrullDim_eq_iSup_coheight (k : Type u) [Field k] {S : Type v} 
           exact_mod_cast coheight_le_height k (isMax_iff.mpr hmax) (hq.2.trans hxm)
       _ = krullDim (Set.Iic m) := height_eq_krullDim_Iic m
       _ ≤ krullDim U := krullDim_le_of_strictMono
-          (fun p => (⟨p.1, mem_of_le_of_isOpen hU p.2 hmU⟩ : U)) fun _ _ h => h
+          (fun p => (⟨p.val, mem_of_le_of_isOpen hU p.property hmU⟩ : U)) fun _ _ h => h
 
 /-- The source's number (3), the smallest height of a maximal ideal above `x`, is the largest
 coheight of a minimal prime below `x`. -/
@@ -484,7 +484,7 @@ public lemma exists_covBy_relSeries [PartialOrder α] (n : ℕ) (a : α) (ha : O
 an element lying strictly between the two already belongs to the subset. -/
 public lemma covBy_coe_of_isUpperSet [Preorder α] {s : Set α} (hs : IsUpperSet s) {a b : s}
     (h : a ⋖ b) : (a : α) ⋖ (b : α) :=
-  ⟨h.lt, fun z hz₁ hz₂ => h.2 (c := ⟨z, hs hz₁.le a.2⟩) hz₁ hz₂⟩
+  ⟨h.lt, fun z hz₁ hz₂ => h.2 (c := ⟨z, hs hz₁.le a.property⟩) hz₁ hz₂⟩
 
 end Order
 

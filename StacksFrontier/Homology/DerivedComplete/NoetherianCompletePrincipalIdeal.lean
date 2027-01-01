@@ -74,6 +74,11 @@ universe u v
 
 namespace PrincipalNaiveCompletion
 
+/-- Instance search no longer unfolds `Functor.const` to see the commutative ring `A`. -/
+local instance constRingCatObjCommRing (A : Type u) [CommRing A] (n : ℕᵒᵖ) :
+    CommRing (((Functor.const ℕᵒᵖ).obj (RingCat.of A)).obj n) :=
+  inferInstanceAs (CommRing A)
+
 private abbrev tensorTowerIso (A : Type u) [CommRing A]
     (T U : CochainComplex.DerivedTensor.DerivedTensorProduct A)
     (K : DerivedCategory (ModuleCat.{u} A))
@@ -158,7 +163,7 @@ private theorem torsionByPowTransition_comp {R M : Type*} [CommSemiring R]
     (torsionByPowTransition (M := M) f h').comp (torsionByPowTransition f h) =
       torsionByPowTransition f (h'.trans h) := by
   ext x
-  show f ^ (n - k) • (f ^ (m - n) • (x : M)) = f ^ (m - k) • (x : M)
+  change f ^ (n - k) • (f ^ (m - n) • (x : M)) = f ^ (m - k) • (x : M)
   rw [← mul_smul, ← pow_add, show n - k + (m - n) = m - k by omega]
 
 /-- The positive power-torsion tower, with multiplication transitions. -/
@@ -180,7 +185,7 @@ private theorem torsionPowerSystem_map_apply {R : Type u} [CommRing R] (f : R)
     (M : ModuleCat.{v} R) {m n : ℕ} (h : n ≤ m)
     (x : Submodule.torsionBy R M (f ^ (m + 1))) :
     Subtype.val (((torsionPowerSystem f M).map (homOfLE h).op).hom x) = f ^ (m - n) • (x : M) := by
-  show f ^ ((m + 1) - (n + 1)) • (x : M) = _
+  change f ^ ((m + 1) - (n + 1)) • (x : M) = _
   rw [Nat.add_sub_add_right]
 
 
@@ -218,11 +223,11 @@ private theorem torsionPowerSystem_proZero_iff (A : Type u) [CommRing A] (f : A)
     intro x
     apply Subtype.ext
     let x' : Submodule.torsionBy A A (f ^ (n + k + 1)) := x
-    show f ^ ((n + k + 1) - (n + 1)) * (x' : A) = 0
+    change f ^ ((n + k + 1) - (n + 1)) * (x' : A) = 0
     rw [show (n + k + 1) - (n + 1) = k by omega]
     apply hk
     have hx : f ^ (n + k + 1) * (x' : A) = 0 := x'.property
-    show f ^ (n + 1 + k) * (x' : A) = 0
+    change f ^ (n + 1 + k) * (x' : A) = 0
     simpa only [show n + k + 1 = n + 1 + k by omega] using hx
 
 section Milnor
@@ -269,7 +274,7 @@ private lemma telescope (F : ℕᵒᵖ ⥤ C) [HasProduct fun n : ℕ ↦ F.obj 
       Pi.π (fun n : ℕ ↦ F.obj (op n)) n -
         Pi.π (fun n : ℕ ↦ F.obj (op n)) (n + c) ≫ F.map (homOfLE (Nat.le_add_right n c)).op := by
   rw [Finset.sum_range_sub', pi_π_map_congr F (add_zero n) _ le_rfl]
-  show _ ≫ F.map (𝟙 _) - _ = _
+  change _ ≫ F.map (𝟙 _) - _ = _
   rw [F.map_id, Category.comp_id]
 
 private lemma milnorEndo_comp_shiftHomotopy (F : ℕᵒᵖ ⥤ C)
@@ -322,7 +327,7 @@ private lemma isIso_of_triangle_endo_homotopic {T : Triangle C} (hT : T ∈ dist
     simp
   obtain ⟨g, hg⟩ := Triangle.yoneda_exact₃ _ (rot_of_distTriang _ hT) (e⟦(1 : ℤ)⟧') e₃
   have hrot : e⟦(1 : ℤ)⟧' ≫ T.rotate.mor₃ = 0 := by
-    show e⟦(1 : ℤ)⟧' ≫ (-(T.mor₁⟦(1 : ℤ)⟧')) = 0
+    change e⟦(1 : ℤ)⟧' ≫ (-(T.mor₁⟦(1 : ℤ)⟧')) = 0
     rw [Preadditive.comp_neg, ← Functor.map_comp, e₁, Functor.map_zero, neg_zero]
   have hee : (e ≫ e)⟦(1 : ℤ)⟧' = 0 :=
     ((Functor.map_comp _ _ _).trans (congrArg (fun x ↦ e⟦(1 : ℤ)⟧' ≫ x) hg)).trans
@@ -501,7 +506,6 @@ private theorem isDerivedLimit_of_towerIso {F G : ℕᵒᵖ ⥤ C}
   obtain ⟨ε, hε⟩ := exists_milnor_triangle_of_iso e hp
   exact ⟨_, ε, hε⟩
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem exists_milnor_triangle_of_objectIso {F : ℕᵒᵖ ⥤ C}
     [HasProduct fun n : ℕ ↦ F.obj (op n)] {X Y : C} (e : X ≅ Y)
     {p : X ⟶ ∏ᶜ fun n : ℕ ↦ F.obj (op n)}
@@ -590,11 +594,11 @@ private theorem systemMilnor_inverts (A : Type u) [Ring A] :
       ((ModuleSystemRlimTensor.complexEvaluationDiagram A).map f)) := by
     apply CountableMilnorTower.map_quasiIso_and_milnor_triangle.1
     intro n
-    show QuasiIso (((PresheafOfModules.evaluation
+    change QuasiIso (((PresheafOfModules.evaluation
       ((Functor.const ℕᵒᵖ).obj (RingCat.of A)) (op n)).mapHomologicalComplex
         (ComplexShape.up ℤ)).map f)
     infer_instance
-  show IsIso ((DerivedCategory.Q (C := ModuleCat.{u} A)).map
+  change IsIso ((DerivedCategory.Q (C := ModuleCat.{u} A)).map
     (CountableMilnorTower.countableMilnorFunctor.map
       ((ModuleSystemRlimTensor.complexEvaluationDiagram A).map f)))
   infer_instance
@@ -634,7 +638,6 @@ private theorem tensorSystemLimitMap_app (A : Type u) [CommRing A]
         A).mapDerivedCategory.obj K)).map
         (DerivedCategory.Q.map f)) := rfl
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The K-flat system comparison is natural in the other complex. -/
 private def systemTensorComparison (A : Type u) [CommRing A]
     (P : CochainComplex (ModuleSystems A) ℤ)
@@ -693,8 +696,6 @@ open MonoidalCategory
 open scoped TensorProduct
 
 set_option backward.isDefEq.respectTransparency false in
--- The naturality squares below unfold the total tensor complex degreewise over `ℤ`, which
--- exceeds the default heartbeat budget.
 private theorem totalTensorEvaluationIso_naturality_right (A : Type u) [CommRing A]
     (P : CochainComplex (PresheafOfModules.{u}
       ((Functor.const ℕᵒᵖ).obj (RingCat.of A))) ℤ)
@@ -749,7 +750,7 @@ private theorem totalTensorEvaluationIso_naturality_right (A : Type u) [CommRing
   let e := (HomologicalComplex.eval (ModuleCat.{u} A) (ComplexShape.up ℤ) k).mapIso
     (S.totalTensorEvaluationIso P E n)
   apply (cancel_epi e.inv).mp
-  show e.inv ≫ (VC.map (B.map f)).f k ≫
+  change e.inv ≫ (VC.map (B.map f)).f k ≫
       (S.totalTensorEvaluationIso P F n).hom.f k =
     e.inv ≫ e.hom ≫ ((TleftCochain (VC.obj P)).map (VC.map f)).f k
   rw [Iso.inv_hom_id_assoc]
@@ -769,15 +770,15 @@ private theorem totalTensorEvaluationIso_naturality_right (A : Type u) [CommRing
     convert S.totalTensorEvaluationIso_ι P F n p q k hpq using 1 <;> rfl
   rw [← hE]
   simp only [Category.assoc, Iso.hom_inv_id_assoc]
-  show V.map (HomologicalComplex.ιMapBifunctor P E _ _ p q k hpq) ≫
+  change V.map (HomologicalComplex.ιMapBifunctor P E _ _ p q k hpq) ≫
       V.map ((B.map f).f k) ≫ _ = _
   rw [← V.map_comp_assoc]
-  show V.map (HomologicalComplex.ιMapBifunctor P E _ _ p q k hpq ≫
+  change V.map (HomologicalComplex.ιMapBifunctor P E _ _ p q k hpq ≫
       (HomologicalComplex.mapBifunctorMap (𝟙 P) f _ _).f k) ≫ _ = _
   rw [HomologicalComplex.ι_mapBifunctorMap, V.map_comp, V.map_comp]
   simp only [Category.assoc]
   rw [hF, reassoc_of% hE]
-  show _ = HomologicalComplex.ιMapBifunctor (VC.obj P) (VC.obj E)
+  change _ = HomologicalComplex.ιMapBifunctor (VC.obj P) (VC.obj E)
     (curriedTensor (ModuleCat.{u} A)) (ComplexShape.up ℤ) p q k hpq ≫
       (HomologicalComplex.mapBifunctorMap (𝟙 (VC.obj P)) (VC.map f)
         (curriedTensor (ModuleCat.{u} A)) (ComplexShape.up ℤ)).f k
@@ -811,14 +812,14 @@ private theorem constantTensorComplexDiagramIso_naturality (A : Type u) [CommRin
   funext n
   let V := (PresheafOfModules.evaluation ((Functor.const ℕᵒᵖ).obj (RingCat.of A))
     n).mapHomologicalComplex (ComplexShape.up ℤ)
-  show V.map (B.map f) ≫ ((S.totalTensorEvaluationIso Z F n.unop).hom ≫
+  change V.map (B.map f) ≫ ((S.totalTensorEvaluationIso Z F n.unop).hom ≫
       ((c.app n).hom ⊗ₘ 𝟙 (V.obj F))) =
     ((S.totalTensorEvaluationIso Z E n.unop).hom ≫
       ((c.app n).hom ⊗ₘ 𝟙 (V.obj E))) ≫ (𝟙 P ⊗ₘ V.map f)
   rw [← Category.assoc, totalTensorEvaluationIso_naturality_right]
   simp only [Category.assoc]
   congr 1
-  show (𝟙 (V.obj Z) ⊗ₘ V.map f) ≫ ((c.app n).hom ⊗ₘ 𝟙 (V.obj F)) =
+  change (𝟙 (V.obj Z) ⊗ₘ V.map f) ≫ ((c.app n).hom ⊗ₘ 𝟙 (V.obj F)) =
     ((c.app n).hom ⊗ₘ 𝟙 (V.obj E)) ≫ (𝟙 P ⊗ₘ V.map f)
   rw [tensorHom_comp_tensorHom, tensorHom_comp_tensorHom]
   simp
@@ -827,7 +828,6 @@ end ModuleSystems
 
 section StrictTowers
 
-set_option backward.isDefEq.respectTransparency false in
 private def complexSystemMap (A : Type u) [Ring A]
     {E F : ℕᵒᵖ ⥤ CochainComplex (ModuleCat.{u} A) ℤ} (φ : E ⟶ F) :
     ModuleSystemRlimTensor.complexSystemOfDiagram A E ⟶
@@ -843,7 +843,6 @@ private def complexSystemMap (A : Type u) [Ring A]
     intro n
     exact (φ.app n).comm i j
 
-set_option backward.isDefEq.respectTransparency false in
 private def complexSystemEvaluationIso (A : Type u) [Ring A]
     (E : ℕᵒᵖ ⥤ CochainComplex (ModuleCat.{u} A) ℤ) :
     (ModuleSystemRlimTensor.complexEvaluationDiagram A).obj
@@ -852,7 +851,6 @@ private def complexSystemEvaluationIso (A : Type u) [Ring A]
     (fun n ↦ HomologicalComplex.Hom.isoOfComponents (fun _ ↦ Iso.refl _) (by intros; ext x; rfl))
     (by intros; ext i x; rfl)
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem complexSystemEvaluationIso_naturality (A : Type u) [Ring A]
     {E F : ℕᵒᵖ ⥤ CochainComplex (ModuleCat.{u} A) ℤ} (φ : E ⟶ F) :
     (ModuleSystemRlimTensor.complexEvaluationDiagram A).map (complexSystemMap A φ) ≫
@@ -861,7 +859,6 @@ private theorem complexSystemEvaluationIso_naturality (A : Type u) [Ring A]
   ext n i x
   rfl
 
-set_option backward.isDefEq.respectTransparency false in
 private def koszulComplexTower {A : Type u} [CommRing A] {r : ℕ} (f : Fin r → A) :
     ℕᵒᵖ ⥤ CochainComplex (ModuleCat.{u} A) ℤ :=
   Functor.ofOpSequence (X := fun n ↦
@@ -870,7 +867,6 @@ private def koszulComplexTower {A : Type u} [CommRing A] {r : ℕ} (f : Fin r �
         (NoetherianKoszulProIso.koszulPowerTransition f (n + 1) n (Nat.le_succ n))
           ComplexShape.embeddingDownNat)
 
-set_option backward.isDefEq.respectTransparency false in
 private def quotientComplexTower {A : Type u} [CommRing A] {r : ℕ} (f : Fin r → A) :
     ℕᵒᵖ ⥤ CochainComplex (ModuleCat.{u} A) ℤ :=
   Functor.ofOpSequence (X := fun n ↦
@@ -908,12 +904,10 @@ private def mapOfOpSequenceIso {C D : Type*} [Category* C] [Category* D]
         Category.comp_id])
   exact NatIso.ofComponents (fun n ↦ Iso.refl _) (fun {x y} g ↦ α.naturality g)
 
-set_option backward.isDefEq.respectTransparency false in
 private def koszulComplexTowerDerivedIso {A : Type u} [CommRing A] {r : ℕ} (f : Fin r → A) :
     koszulComplexTower f ⋙ DerivedCategory.Q ≅ NoetherianKoszulProIso.koszulPowerSystem f :=
   mapOfOpSequenceIso _ DerivedCategory.Q
 
-set_option backward.isDefEq.respectTransparency false in
 private def quotientComplexTowerDerivedIso {A : Type u} [CommRing A] {r : ℕ} (f : Fin r → A) :
     quotientComplexTower f ⋙ DerivedCategory.Q ≅ NoetherianKoszulProIso.quotientPowerSystem f :=
   mapOfOpSequenceIso _ DerivedCategory.Q
@@ -943,7 +937,6 @@ local instance : HasExactLimitsOfShape (Discrete ℕ) (ModuleCat.{u} A) :=
   moduleCat_hasExactLimitsOfShape_discrete.{u} A ℕ
 variable [HasProductsOfShape ℕ (DerivedCategory (ModuleCat.{u} A))]
 
-set_option backward.isDefEq.respectTransparency false in
 private def coconeTriangleMap {F G : Tower (A := A)} (f : F ⟶ G) :
     CochainComplex.mappingCocone.triangle (oneMinusShift F) ⟶
       CochainComplex.mappingCocone.triangle (oneMinusShift G) :=
@@ -966,21 +959,18 @@ private def coconeTriangleMap {F G : Tower (A := A)} (f : F ⟶ G) :
               (HomologicalComplex.homotopyCofiber.inr_desc _ _ _)).trans
                 (Category.assoc _ _ _)))))
 
-set_option backward.isDefEq.respectTransparency false in
 private def milnorProductDerivedIso (F : Tower (A := A)) :
     DerivedCategory.Q.obj (towerProductObj F) ≅
       ∏ᶜ fun n : ℕ ↦ DerivedCategory.Q.obj (F.obj (op n)) :=
   (Classical.choice (Stacks.DerivedProducts.isLimit_productFanInDerivedCategory
     (fun n : ℕ ↦ F.obj (op n)))).conePointUniqueUpToIso (productIsProduct _)
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem milnorProductDerivedIso_π (F : Tower (A := A)) (n : ℕ) :
     (milnorProductDerivedIso F).hom ≫ Pi.π (fun n : ℕ ↦ DerivedCategory.Q.obj (F.obj (op n))) n =
       DerivedCategory.Q.map (Pi.π (fun n : ℕ ↦ F.obj (op n)) n) :=
   (Classical.choice (Stacks.DerivedProducts.isLimit_productFanInDerivedCategory
     (fun n : ℕ ↦ F.obj (op n)))).conePointUniqueUpToIso_hom_comp (productIsProduct _) ⟨n⟩
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem milnorProductDerivedIso_naturality {F G : Tower (A := A)} (f : F ⟶ G) :
     DerivedCategory.Q.map (towerProductMap f) ≫ (milnorProductDerivedIso G).hom =
       (milnorProductDerivedIso F).hom ≫ Limits.Pi.map (fun n : ℕ ↦ DerivedCategory.Q.map (f.app (op
@@ -991,11 +981,9 @@ private theorem milnorProductDerivedIso_naturality {F G : Tower (A := A)} (f : F
   rw [← Functor.map_comp, Limits.Pi.map_π, Functor.map_comp,
     ← Category.assoc, milnorProductDerivedIso_π]
 
-set_option backward.isDefEq.respectTransparency false in
 private abbrev rawMilnorTriangle (F : Tower (A := A)) :=
   DerivedCategory.Q.mapTriangle.obj (CochainComplex.mappingCocone.triangle (oneMinusShift F))
 
-set_option backward.isDefEq.respectTransparency false in
 private def milnorDerivedTriangle (F : Tower (A := A)) :
     Triangle (DerivedCategory (ModuleCat.{u} A)) :=
   Triangle.mk (Pi.lift fun n : ℕ ↦ DerivedCategory.Q.map ((projection n).app F))
@@ -1024,46 +1012,40 @@ private def milnorDerivedTriangleIso (F : Tower (A := A)) :
     rw [Category.assoc, milnorProductDerivedIso_π, ← Functor.map_comp,
       oneMinusShift_π, Functor.map_sub, Functor.map_comp]
     dsimp only [milnorDerivedTriangle, Triangle.mk_mor₂]
-    rw [Category.assoc, Pi.lift_π, Preadditive.comp_sub,
+    rw [Category.assoc, Pi.lift_comp_π, Preadditive.comp_sub,
       milnorProductDerivedIso_π, ← Category.assoc, milnorProductDerivedIso_π]
   · simp [milnorDerivedTriangle]
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem milnorDerivedTriangle_distinguished (F : Tower (A := A)) :
     milnorDerivedTriangle F ∈ distTriang (DerivedCategory (ModuleCat.{u} A)) :=
   isomorphic_distinguished _
     (DerivedCategory.mappingCocone_triangle_distinguished (oneMinusShift F)) _
     (milnorDerivedTriangleIso F).symm
 
-set_option backward.isDefEq.respectTransparency false in
 private def milnorDerivedTriangleMap {F G : Tower (A := A)} (f : F ⟶ G) :
     milnorDerivedTriangle F ⟶ milnorDerivedTriangle G :=
   (milnorDerivedTriangleIso F).inv ≫ DerivedCategory.Q.mapTriangle.map (coconeTriangleMap f) ≫
     (milnorDerivedTriangleIso G).hom
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem milnorDerivedTriangleMap_hom₁ {F G : Tower (A := A)} (f : F ⟶ G) :
     (milnorDerivedTriangleMap f).hom₁ = DerivedCategory.Q.map (countableMilnorFunctor.map f) := by
-  show 𝟙 (DerivedCategory.Q.obj (countableMilnorFunctor.obj F)) ≫
+  change 𝟙 (DerivedCategory.Q.obj (countableMilnorFunctor.obj F)) ≫
     DerivedCategory.Q.map (countableMilnorFunctor.map f) ≫
       𝟙 (DerivedCategory.Q.obj (countableMilnorFunctor.obj G)) = _
   simp only [Category.id_comp, Category.comp_id]
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem milnorDerivedTriangleMap_hom₂ {F G : Tower (A := A)} (f : F ⟶ G) :
     (milnorDerivedTriangleMap f).hom₂ = Limits.Pi.map (fun n : ℕ ↦ DerivedCategory.Q.map (f.app (op
       n))) := by
-  show (milnorProductDerivedIso F).inv ≫
+  change (milnorProductDerivedIso F).inv ≫
     DerivedCategory.Q.map (towerProductMap f) ≫ (milnorProductDerivedIso G).hom = _
   rw [milnorProductDerivedIso_naturality, Iso.inv_hom_id_assoc]
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem milnorDerivedTriangleMap_hom₃ {F G : Tower (A := A)} (f : F ⟶ G) :
     (milnorDerivedTriangleMap f).hom₃ = Limits.Pi.map (fun n : ℕ ↦ DerivedCategory.Q.map (f.app (op
       n))) :=
   milnorDerivedTriangleMap_hom₂ f
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem isIso_milnorMap_of_proIso {F G : Tower.{u, u} (A := A)} (f : F ⟶ G)
     (c : ℕ) (ψ : ∀ n, DerivedCategory.Q.obj (G.obj (op (n + c))) ⟶
       DerivedCategory.Q.obj (F.obj (op n)))
@@ -1084,7 +1066,6 @@ private theorem isIso_milnorMap_of_proIso {F G : Tower.{u, u} (A := A)} (f : F �
     c ψ hψφ hφψ hψ (milnorDerivedTriangle_distinguished F)
       (milnorDerivedTriangle_distinguished G) _ h₁.symm h₃
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem exists_milnor_triangle_comparison
     {E F : Tower.{u, u} (A := A)} (μ : E ⟶ F)
     {U V : ℕᵒᵖ ⥤ DerivedCategory (ModuleCat.{u} A)}
@@ -1113,7 +1094,7 @@ private theorem exists_milnor_triangle_comparison
       (Pi.lift fun n : ℕ ↦ DerivedCategory.Q.map ((projection n).app L)) ≫
         Pi.π (fun n : ℕ ↦ (L ⋙ DerivedCategory.Q).obj (op n)) j =
           DerivedCategory.Q.map ((projection j).app L) :=
-    Pi.lift_π _ j
+    Pi.lift_comp_π _ j
   simp only [Category.assoc, Pi.map_π_assoc, Pi.map_π]
   rw [← Category.assoc, ← Category.assoc, ha]
   simp only [Category.assoc]
@@ -1182,7 +1163,7 @@ private theorem strictTensorLimitRepresentativeIso_naturality (A : Type u) [Comm
   dsimp only [strictTensorLimitRepresentativeIso, Iso.trans_hom, Functor.mapIso_hom]
   rw [← Category.assoc, h₁]
   simp only [Category.assoc]
-  show _ ≫ H.map ((ModuleSystemRlimTensor.complexEvaluationDiagram A).map (B.map m)) ≫ H.map _ =
+  change _ ≫ H.map ((ModuleSystemRlimTensor.complexEvaluationDiagram A).map (B.map m)) ≫ H.map _ =
     _ ≫ H.map _ ≫ H.map _
   rw [← H.map_comp, ← H.map_comp]
   congr 2
@@ -1190,7 +1171,7 @@ private theorem strictTensorLimitRepresentativeIso_naturality (A : Type u) [Comm
   rw [← Category.assoc, h₂]
   simp only [Category.assoc]
   congr 1
-  show Functor.whiskerRight ((ModuleSystemRlimTensor.complexEvaluationDiagram A).map m)
+  change Functor.whiskerRight ((ModuleSystemRlimTensor.complexEvaluationDiagram A).map m)
     (TleftCochain P) ≫
       Functor.whiskerRight (complexSystemEvaluationIso A F).hom (TleftCochain P) =
     Functor.whiskerRight (complexSystemEvaluationIso A E).hom (TleftCochain P) ≫
@@ -1272,7 +1253,6 @@ private theorem exists_strictTensorLimit_milnorComparison (A : Type u) [CommRing
     hμ ((strictTensorLimitMap A μ).app K) (l E) (l F) ha
 
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem exists_strictTensorLimit_milnorComparison_of_isos (A : Type u) [CommRing A]
     (T : CochainComplex.DerivedTensor.DerivedTensorProduct A)
     [HasProductsOfShape ℕ (DerivedCategory (ModuleCat.{u} A))]
@@ -1302,7 +1282,7 @@ private theorem exists_strictTensorLimit_milnorComparison_of_isos (A : Type u) [
   simp only [Category.assoc, Pi.map_π_assoc, Pi.map_π]
   dsimp only [Functor.comp_obj]
   rw [reassoc_of% (hπ n)]
-  show _ ≫ _ ≫ (T.tensor.obj K).map (DerivedCategory.Q.map (μ.app (op n))) ≫
+  change _ ≫ _ ≫ (T.tensor.obj K).map (DerivedCategory.Q.map (μ.app (op n))) ≫
       (T.tensor.obj K).map (iV.hom.app (op n)) =
     _ ≫ _ ≫ (T.tensor.obj K).map (iU.hom.app (op n)) ≫
       (T.tensor.obj K).map (φ.app (op n))
@@ -1388,18 +1368,18 @@ private theorem relSpan_eq_bot_of_subsingleton (A : Type u) [CommRing A]
 private def kerSeqDualSingleEquiv (A : Type u) [CommRing A] (f : A) :
     LinearMap.ker (Koszul.seqDual (fun _ : Fin 1 ↦ f)) ≃ₗ[A]
       Submodule.torsionBy A A f where
-  toFun x := ⟨x.1 0, by
-    change f * x.1 0 = 0
-    have hx : Koszul.seqDual (fun _ : Fin 1 ↦ f) x.1 = 0 := x.2
+  toFun x := ⟨x.val 0, by
+    change f * x.val 0 = 0
+    have hx : Koszul.seqDual (fun _ : Fin 1 ↦ f) x.val = 0 := x.property
     simpa only [Koszul.seqDual_apply, Fin.sum_univ_one, mul_comm] using hx⟩
-  invFun y := ⟨fun _ ↦ y.1, by
-    change Koszul.seqDual (fun _ : Fin 1 ↦ f) (fun _ ↦ y.1) = 0
-    have hy : f * y.1 = 0 := y.2
+  invFun y := ⟨fun _ ↦ y.val, by
+    change Koszul.seqDual (fun _ : Fin 1 ↦ f) (fun _ ↦ y.val) = 0
+    have hy : f * y.val = 0 := y.property
     simpa only [Koszul.seqDual_apply, Fin.sum_univ_one, mul_comm] using hy⟩
   left_inv x := by
     apply Subtype.ext
     funext i
-    exact congrArg x.1 (Subsingleton.elim _ _)
+    exact congrArg x.val (Subsingleton.elim _ _)
   right_inv y := by rfl
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
@@ -1436,7 +1416,7 @@ private theorem doubleIsoOfIsZero_inv_f₀ :
       e₀.inv ≫ (HomologicalComplex.doubleXIso₀ f h).inv := by
   let e := doubleIsoOfIsZero f h hne K e₀ e₁ hcomm hout hsupport
   apply (cancel_epi (e.hom.f i₀)).mp
-  show (HomologicalComplex.Hom.isoApp e i₀).hom ≫
+  change (HomologicalComplex.Hom.isoApp e i₀).hom ≫
     (HomologicalComplex.Hom.isoApp e i₀).inv = _
   rw [Iso.hom_inv_id]
   dsimp only [e]
@@ -1448,7 +1428,7 @@ private theorem doubleIsoOfIsZero_inv_f₁ :
       e₁.inv ≫ (HomologicalComplex.doubleXIso₁ f h hne).inv := by
   let e := doubleIsoOfIsZero f h hne K e₀ e₁ hcomm hout hsupport
   apply (cancel_epi (e.hom.f i₁)).mp
-  show (HomologicalComplex.Hom.isoApp e i₁).hom ≫
+  change (HomologicalComplex.Hom.isoApp e i₁).hom ≫
     (HomologicalComplex.Hom.isoApp e i₁).inv = _
   rw [Iso.hom_inv_id]
   dsimp only [e]
@@ -1472,7 +1452,7 @@ private theorem koszulSingle_d (A : Type u) [CommRing A] (f : A) :
   apply ModuleCat.hom_ext
   apply LinearMap.ext
   intro a
-  show exteriorPower.zeroEquiv A (Fin 1 → A)
+  change exteriorPower.zeroEquiv A (Fin 1 → A)
     (Koszul.d (Koszul.seqDual (fun _ : Fin 1 ↦ f)) 0
       ((exteriorPower.oneEquiv A (Fin 1 → A)).symm
         ((LinearEquiv.funUnique (Fin 1) A A).symm a))) = f * a
@@ -1507,7 +1487,7 @@ private theorem singleConeMap_negOne :
       a ≫ (singleConeNegOneIso g).hom := by
   dsimp only [singleConeNegOneIso]
   rw [Category.assoc]
-  show (HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) 0 X).inv ≫
+  change (HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) 0 X).inv ≫
     (CochainComplex.mappingCone.inl (singleMap f)).v 0 (-1) (by decide) ≫
       (singleConeMap f g a b h).f (-1) = _
   simp [singleConeMap, CochainComplex.mappingCone.map, singleMap,
@@ -1520,7 +1500,7 @@ private theorem singleConeMap_zero :
       b ≫ (singleConeZeroIso g).hom := by
   dsimp only [singleConeZeroIso]
   rw [Category.assoc]
-  show (HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) 0 Y).inv ≫
+  change (HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) 0 Y).inv ≫
     (CochainComplex.mappingCone.inr (singleMap f)).f 0 ≫
       (singleConeMap f g a b h).f 0 = _
   rw [← HomologicalComplex.comp_f]
@@ -1646,7 +1626,7 @@ private theorem koszulPowerTransition_zero (A : Type u) [CommRing A]
     (NoetherianKoszulProIso.koszulPowerTransition f m n h).f 0 x = x := by
   let t : (⋀[A]^0 (Fin r → A)) →ₗ[A] (⋀[A]^0 (Fin r → A)) :=
     ((NoetherianKoszulProIso.koszulPowerTransition f m n h).f 0).hom
-  show t x = x
+  change t x = x
   obtain ⟨a, rfl⟩ := (exteriorPower.zeroEquiv A (Fin r → A)).symm.surjective x
   rw [exteriorPower.zeroEquiv_symm_apply, map_smul]
   congr 1
@@ -1667,7 +1647,6 @@ private theorem koszulSingleExtended_isZero_X (A : Type u) [CommRing A] (f : A)
     (singleConeDoubleIso (f • 𝟙 (ModuleCat.of A A))) i).symm).of_iso
       (HomologicalComplex.Hom.isoApp (koszulSingleConeIso A f) i)
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem koszulSingleConeIso_naturality (A : Type u) [CommRing A] (f g : A)
     (μ : Koszul.seqComplex (fun _ : Fin 1 ↦ f) ⟶ Koszul.seqComplex (fun _ : Fin 1 ↦ g))
     (a b : ModuleCat.of A A ⟶ ModuleCat.of A A)
@@ -1725,7 +1704,7 @@ private theorem koszulPowerConeIso_augmentation (A : Type u) [CommRing A] (f : A
     Functor.mapIso_hom, HomologicalComplex.comp_f]
   rw [HomologicalComplex.extendMap_f _ _ (show ComplexShape.embeddingDownNat.f 0 = 0 from rfl),
     HomologicalComplex.extendSingleIso_hom_f]
-  show _ = (koszulSingleConeIso A (f ^ n)).hom.f 0 ≫ (ProTorsion.alphaCx A f n).f 0
+  change _ = (koszulSingleConeIso A (f ^ n)).hom.f 0 ≫ (ProTorsion.alphaCx A f n).f 0
   rw [koszulSingleConeIso_hom_f_zero]
   simp only [ProTorsion.single0, HomologicalComplex.single_map_f_self,
     Category.assoc, Iso.inv_hom_id_assoc]
@@ -1735,7 +1714,7 @@ private theorem koszulPowerConeIso_augmentation (A : Type u) [CommRing A] (f : A
         0 (ProTorsion.Qmod A f n)).inv := by
     dsimp only [singleConeZeroIso]
     rw [Category.assoc]
-    show (HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) 0 (ModuleCat.of A A)).inv ≫
+    change (HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) 0 (ModuleCat.of A A)).inv ≫
       (CochainComplex.mappingCone.inr ((ProTorsion.single0 A).map (ProTorsion.smulMap A f n))).f 0 ≫
         (ProTorsion.alphaCx A f n).f 0 = _
     rw [ProTorsion.alphaCx, CochainComplex.mappingCone.inr_f_desc_f]
@@ -1757,7 +1736,6 @@ private theorem quotientPowerTransition_single (A : Type u) [CommRing A] (f : A)
     principalQuotientIso_mkQ, ← Category.assoc, principalQuotientIso_mkQ]
   exact (ProTorsion.quotMap_QtransMod A f (n + 1) 1).symm
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem extendSingleIso_naturality {C : Type*} [Category* C] [HasZeroMorphisms C]
     [HasZeroObject C] {ι ι' : Type*} [DecidableEq ι] [DecidableEq ι']
     {c : ComplexShape ι} {c' : ComplexShape ι'} (e : c.Embedding c')
@@ -1789,7 +1767,6 @@ private theorem quotientPowerSingleIso_transition (A : Type u) [CommRing A] (f :
   simp only [Category.assoc]
 
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem ofOpSequence_map_of_transition {C : Type*} [Category* C]
     {X : ℕ → C} (t : ∀ m n, n ≤ m → (X m ⟶ X n))
     (hid : ∀ n, t n n (le_refl n) = 𝟙 _)
@@ -1799,7 +1776,7 @@ private theorem ofOpSequence_map_of_transition {C : Type*} [Category* C]
     (Functor.ofOpSequence (fun n ↦ t (n + 1) n (Nat.le_succ n))).map (homOfLE h).op = t m n h := by
   induction m, h using Nat.le_induction with
   | base =>
-    show (Functor.ofOpSequence _).map (𝟙 (op n)) = _
+    change (Functor.ofOpSequence _).map (𝟙 (op n)) = _
     rw [hid]
     exact (Functor.ofOpSequence (fun n ↦ t (n + 1) n (Nat.le_succ n))).map_id _
   | succ m hnm ih =>
@@ -1829,7 +1806,6 @@ private theorem quotientPowerTransition_comp
     ⟨e, η, hid, hcomp, hsid, hscomp, hformula, hη, hητ, hσ, he, hlast⟩
   exact hscomp k m n hkm hmn
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem koszulComplexTower_map
     {A : Type u} [CommRing A] {r : ℕ} (f : Fin r → A) (m n : ℕ) (h : n ≤ m) :
     (koszulComplexTower f).map (homOfLE h).op =
@@ -1843,7 +1819,6 @@ private theorem koszulComplexTower_map
   · intro k m n hkm hmn
     rw [← HomologicalComplex.extendMap_comp, NoetherianKoszulProIso.koszulPowerTransition_comp]
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem quotientComplexTower_map
     {A : Type u} [CommRing A] {r : ℕ} (f : Fin r → A) (m n : ℕ) (h : n ≤ m) :
     (quotientComplexTower f).map (homOfLE h).op =
@@ -1867,7 +1842,7 @@ private theorem pow_smul_square (A : Type u) [CommRing A] (f : A) (m n c : ℕ) 
   apply ModuleCat.hom_ext
   apply LinearMap.ext
   intro x
-  show f ^ (n + c) * x = f ^ n * (f ^ c * x)
+  change f ^ (n + c) * x = f ^ n * (f ^ c * x)
   rw [pow_add, mul_assoc]
 
 set_option backward.isDefEq.respectTransparency false in
@@ -1885,8 +1860,6 @@ private theorem singleConeMap_eq_KtransCx (A : Type u) [CommRing A] (f : A)
   exact (HomologicalComplex.single (ModuleCat A) (ComplexShape.up ℤ) 0).map_id _
 
 set_option backward.isDefEq.respectTransparency false in
--- The naturality squares below unfold the total tensor complex degreewise over `ℤ`, which
--- exceeds the default heartbeat budget.
 private theorem koszulPowerConeIso_transition (A : Type u) [CommRing A] (f : A) (n c : ℕ) :
     HomologicalComplex.extendMap
       (NoetherianKoszulProIso.koszulPowerTransition (fun _ : Fin 1 ↦ f) (n + c) n (Nat.le_add_right
@@ -1908,7 +1881,7 @@ private theorem koszulPowerConeIso_transition (A : Type u) [CommRing A] (f : A) 
     apply ModuleCat.hom_ext
     apply LinearMap.ext
     intro x
-    show exteriorPower.oneEquiv A (Fin 1 → A)
+    change exteriorPower.oneEquiv A (Fin 1 → A)
       ((NoetherianKoszulProIso.koszulPowerTransition (fun _ : Fin 1 ↦ f) (n + c) n
         (Nat.le_add_right n c)).f 1 x) 0 =
       f ^ c * exteriorPower.oneEquiv A (Fin 1 → A) x 0
@@ -1920,7 +1893,7 @@ private theorem koszulPowerConeIso_transition (A : Type u) [CommRing A] (f : A) 
     apply ModuleCat.hom_ext
     apply LinearMap.ext
     intro x
-    show exteriorPower.zeroEquiv A (Fin 1 → A)
+    change exteriorPower.zeroEquiv A (Fin 1 → A)
       ((NoetherianKoszulProIso.koszulPowerTransition (fun _ : Fin 1 ↦ f) (n + c) n
         (Nat.le_add_right n c)).f 0 x) = exteriorPower.zeroEquiv A (Fin 1 → A) x
     rw [koszulPowerTransition_zero]
@@ -1935,7 +1908,6 @@ private theorem quotMap_cast (A : Type u) [CommRing A] (f : A) (m k : ℕ) (h : 
   subst k
   simp
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem quotientPowerTransition_shift (A : Type u) [CommRing A] (f : A) (n c : ℕ) :
     NoetherianKoszulProIso.quotientPowerTransition (fun _ : Fin 1 ↦ f) (n + c) n (Nat.le_add_right n
       c) ≫
@@ -1949,7 +1921,7 @@ private theorem quotientPowerTransition_shift (A : Type u) [CommRing A] (f : A) 
   dsimp only [q, ProTorsion.Qmod]
   rw [← Category.assoc, NoetherianKoszulProIso.quotientPowerTransition_comp_mkQ,
     principalQuotientIso_mkQ, ← Category.assoc, principalQuotientIso_mkQ]
-  show ProTorsion.quotMap A f (n + 1) =
+  change ProTorsion.quotMap A f (n + 1) =
     ProTorsion.quotMap A f (n + c + 1) ≫
       eqToHom (congrArg (ProTorsion.Qmod A f) (show n + c + 1 = n + 1 + c by omega)) ≫
         ProTorsion.QtransMod A f (n + 1) c
@@ -1982,11 +1954,11 @@ private abbrev transition {n m : ℕ} (h : n ≤ m) : E.obj (op m) →ₗ[A] E.o
   (E.map (homOfLE h).op).hom
 private theorem transition_comp {n m k : ℕ} (h : n ≤ m) (h' : m ≤ k)
     (x : E.obj (op k)) : transition E h (transition E h' x) = transition E (h.trans h') x := by
-  show (E.map (homOfLE h').op ≫ E.map (homOfLE h).op) x = _
+  change (E.map (homOfLE h').op ≫ E.map (homOfLE h).op) x = _
   rw [← E.map_comp]
   rfl
 private theorem transition_self (n : ℕ) (x : E.obj (op n)) : transition E (le_refl n) x = x := by
-  show E.map (𝟙 (op n)) x = x
+  change E.map (𝟙 (op n)) x = x
   rw [E.map_id]
   rfl
 
@@ -2134,18 +2106,16 @@ private abbrev principalQuotientDerivedIso (A : Type u) [CommRing A] (f : A) (n 
       f (n + 1) :=
   DerivedCategory.Q.mapIso (quotientPowerSingleIso A f (n + 1))
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem principalDerivedIso_comparison (A : Type u) [CommRing A] (f : A) (n : ℕ) :
     (NoetherianKoszulProIso.koszulQuotientComparison (fun _ : Fin 1 ↦ f)).app (op n) ≫
       (principalQuotientDerivedIso A f n).hom =
       (principalKoszulDerivedIso A f n).hom ≫ ProTorsion.alpha A f (n + 1) := by
-  show (DerivedCategory.Q (C := ModuleCat A)).map _ ≫ (DerivedCategory.Q (C := ModuleCat A)).map _
+  change (DerivedCategory.Q (C := ModuleCat A)).map _ ≫ (DerivedCategory.Q (C := ModuleCat A)).map _
     =
     (DerivedCategory.Q (C := ModuleCat A)).map _ ≫ (DerivedCategory.Q (C := ModuleCat A)).map _
   rw [← CategoryTheory.Functor.map_comp, ← CategoryTheory.Functor.map_comp,
     koszulPowerConeIso_augmentation]
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem koszulPowerSystem_map
     {A : Type u} [CommRing A] {r : ℕ} (f : Fin r → A) (m n : ℕ) (h : n ≤ m) :
     (NoetherianKoszulProIso.koszulPowerSystem f).map (homOfLE h).op =
@@ -2162,7 +2132,6 @@ private theorem koszulPowerSystem_map
     rw [← CategoryTheory.Functor.map_comp, ← HomologicalComplex.extendMap_comp,
       NoetherianKoszulProIso.koszulPowerTransition_comp]
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem quotientPowerSystem_map
     {A : Type u} [CommRing A] {r : ℕ} (f : Fin r → A) (m n : ℕ) (h : n ≤ m) :
     (NoetherianKoszulProIso.quotientPowerSystem f).map (homOfLE h).op =
@@ -2182,7 +2151,6 @@ private theorem quotientPowerSystem_map
     rw [← CategoryTheory.Functor.map_comp, ← HomologicalComplex.extendMap_comp,
       ← CategoryTheory.Functor.map_comp, quotientPowerTransition_comp]
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem principalKoszulDerivedIso_shift (A : Type u) [CommRing A] (f : A) (n c : ℕ) :
     (NoetherianKoszulProIso.koszulPowerSystem (fun _ : Fin 1 ↦ f)).map (homOfLE (Nat.le_add_right n
       c)).op ≫
@@ -2191,14 +2159,13 @@ private theorem principalKoszulDerivedIso_shift (A : Type u) [CommRing A] (f : A
         eqToHom (congrArg (ProTorsion.Kobj A f) (show n + c + 1 = n + 1 + c by omega)) ≫
           ProTorsion.Ktrans A f (n + 1) c := by
   rw [koszulPowerSystem_map]
-  show (DerivedCategory.Q (C := ModuleCat A)).map _ ≫ (DerivedCategory.Q (C := ModuleCat A)).map _
+  change (DerivedCategory.Q (C := ModuleCat A)).map _ ≫ (DerivedCategory.Q (C := ModuleCat A)).map _
     = _
   rw [← CategoryTheory.Functor.map_comp, koszulPowerConeIso_transition,
     CategoryTheory.Functor.map_comp, CategoryTheory.Functor.map_comp,
     eqToHom_map]
   rfl
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem quotientPowerTransition_eq_QtransMod (A : Type u) [CommRing A] (f : A)
     (m n c : ℕ) (hm : n ≤ m) (he : m + 1 = n + 1 + c) :
     NoetherianKoszulProIso.quotientPowerTransition (fun _ : Fin 1 ↦ f) m n hm ≫
@@ -2211,7 +2178,7 @@ private theorem quotientPowerTransition_eq_QtransMod (A : Type u) [CommRing A] (
   dsimp only [q, ProTorsion.Qmod]
   rw [← Category.assoc, NoetherianKoszulProIso.quotientPowerTransition_comp_mkQ,
     principalQuotientIso_mkQ, ← Category.assoc, principalQuotientIso_mkQ]
-  show ProTorsion.quotMap A f (n + 1) =
+  change ProTorsion.quotMap A f (n + 1) =
     ProTorsion.quotMap A f (m + 1) ≫ eqToHom (congrArg (ProTorsion.Qmod A f) he) ≫ _
   rw [← Category.assoc, quotMap_cast A f (m + 1) (n + 1 + c) he,
     ProTorsion.quotMap_QtransMod]
@@ -2233,7 +2200,6 @@ private theorem quotientPowerSingleIso_map (A : Type u) [CommRing A] (f : A)
     CategoryTheory.Functor.map_comp]
   simp only [Category.assoc]
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem principalQuotientDerivedIso_map (A : Type u) [CommRing A] (f : A)
     (m n c : ℕ) (hm : n ≤ m) (he : m + 1 = n + 1 + c) :
     (NoetherianKoszulProIso.quotientPowerSystem (fun _ : Fin 1 ↦ f)).map (homOfLE hm).op ≫
@@ -2241,7 +2207,7 @@ private theorem principalQuotientDerivedIso_map (A : Type u) [CommRing A] (f : A
       (principalQuotientDerivedIso A f m).hom ≫
         eqToHom (congrArg (ProTorsion.Qobj A f) he) ≫ ProTorsion.Qtrans A f (n + 1) c := by
   rw [quotientPowerSystem_map]
-  show (DerivedCategory.Q (C := ModuleCat A)).map _ ≫ (DerivedCategory.Q (C := ModuleCat A)).map _
+  change (DerivedCategory.Q (C := ModuleCat A)).map _ ≫ (DerivedCategory.Q (C := ModuleCat A)).map _
     = _
   rw [← CategoryTheory.Functor.map_comp, quotientPowerSingleIso_map A f m n c hm he,
     CategoryTheory.Functor.map_comp, CategoryTheory.Functor.map_comp,
@@ -2249,7 +2215,6 @@ private theorem principalQuotientDerivedIso_map (A : Type u) [CommRing A] (f : A
     eqToHom_map]
   rfl
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem koszulQuotientComparison_uniformProInverse_of_torsionBounded
     (A : Type u) [CommRing A] (f : A) (hf : ProTorsion.TorsionBounded A f) :
     let E := NoetherianKoszulProIso.koszulPowerSystem (fun _ : Fin 1 ↦ f)
@@ -2318,7 +2283,6 @@ private theorem isZero_milnor_of_shortExact_of_isIso
     ((countableMilnorFunctor_map_shortExact S hS).acyclic_X₁ hq)
 
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem map_milnorEndo_piComparison
     {C : Type u} [Category.{v} C] [Preadditive C]
     {D : Type w} [Category.{x} D] [Preadditive D]
@@ -2330,12 +2294,11 @@ private theorem map_milnorEndo_piComparison
   dsimp only [milnorEndo, Functor.comp_obj, Functor.comp_map]
   apply Pi.hom_ext
   intro n
-  simp only [Category.assoc, piComparison_comp_π, Pi.lift_π,
+  simp only [Category.assoc, piComparison_comp_π, Pi.lift_comp_π,
     Preadditive.comp_sub, ← F.map_comp]
   simp only [F.map_sub, F.map_comp]
   rw [← Category.assoc, piComparison_comp_π]
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem isIso_milnorEndo_of_isIso_map
     {C : Type u} [Category.{v} C] [Preadditive C]
     {D : Type w} [Category.{x} D] [Preadditive D]
@@ -2356,7 +2319,6 @@ end MilnorExactness
 section BoundedComparison
 open CountableMilnorTower
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem isIso_milnorMap_of_proIso_of_isos
     {A : Type u} [Ring A]
     [HasProductsOfShape ℕ (DerivedCategory (ModuleCat.{u} A))] {F G : Tower.{u, u} (A := A)}
@@ -2394,7 +2356,6 @@ private theorem isIso_milnorMap_of_proIso_of_isos
     change _ = _ ≫ DerivedCategory.Q.map _ at hiF
     rw [hiF]
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem strictTensorLimitMap_isIso_of_uniformProInverse
     (A : Type u) [CommRing A]
     [HasProductsOfShape ℕ (DerivedCategory (ModuleCat.{u} A))] {F G : Tower.{u, u} (A := A)}
@@ -2465,7 +2426,6 @@ attribute [local instance] ModuleSystemRlimTensor.constantSystem_additive
   ModuleSystemRlimTensor.constantSystem_preservesFiniteLimits
     ModuleSystemRlimTensor.constantSystem_preservesFiniteColimits
 
-set_option backward.isDefEq.respectTransparency false in
 private def tensorSystemLimitRightRepresentativeNatIso (A : Type u) [CommRing A]
     (E : CochainComplex (ModuleSystems A) ℤ)
     (hE : ∀ n : ℕ, CochainComplex.KFlat
@@ -2496,7 +2456,6 @@ end RightRepresentative
 section MilnorModuleDetection
 open CountableMilnorTower
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem bijective_delta_of_isIso_milnorEndo
     {A : Type u} [Ring A] (E : ℕᵒᵖ ⥤ ModuleCat.{v} A)
     [IsIso (milnorEndo E)] :
@@ -2511,7 +2470,7 @@ private theorem bijective_delta_of_isIso_milnorEndo
     dsimp only [d, e]
     rw [Category.assoc, Category.assoc, ModuleCat.piIsoPi_hom_ker_subtype]
     dsimp only [milnorEndo]
-    rw [Pi.lift_π, Preadditive.comp_sub, ← Category.assoc]
+    rw [Pi.lift_comp_π, Preadditive.comp_sub, ← Category.assoc]
     simp only [ModuleCat.piIsoPi_inv_kernel_ι]
   have hdFun : (fun x : ∀ n : ℕ, E.obj (op n) ↦
       fun n ↦ x n - (E.map (homOfLE (Nat.le_succ n)).op) (x (n+1))) = d := by
@@ -2520,7 +2479,6 @@ private theorem bijective_delta_of_isIso_milnorEndo
   rw [hdFun]
   exact hd
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem isIso_milnorEndo_of_isZero_singleMilnor_at
     {ring : Type u} [Ring ring] (system : ℕᵒᵖ ⥤ ModuleCat.{u} ring) (degree : ℤ)
     [HasProductsOfShape ℕ (DerivedCategory (ModuleCat.{u} ring))]
@@ -2534,7 +2492,7 @@ private theorem isIso_milnorEndo_of_isZero_singleMilnor_at
   let := Stacks.DerivedProducts.preservesLimitsOfShape_Q (A := ModuleCat.{u} ring) (I := ℕ)
   let : PreservesLimitsOfShape (Discrete ℕ)
       (CochainComplex.singleFunctor (ModuleCat.{u} ring) degree) := by
-    show PreservesLimitsOfShape (Discrete ℕ)
+    change PreservesLimitsOfShape (Discrete ℕ)
       (HomologicalComplex.single (ModuleCat.{u} ring) (.up ℤ) degree)
     infer_instance
   let : PreservesLimitsOfShape (Discrete ℕ) embedding :=
@@ -2583,7 +2541,7 @@ private theorem proZero_of_isIso_milnorEndo_finsupp
   · intro x hx n
     have hzero : x = 0 := hinj (by
       funext k
-      show x k - (E.map (homOfLE (Nat.le_succ k)).op) (x (k+1)) = 0 - _
+      change x k - (E.map (homOfLE (Nat.le_succ k)).op) (x (k+1)) = 0 - _
       have hk := hx k
       change x k = (E.map (homOfLE (Nat.le_succ k)).op).hom (x (k+1)) at hk
       simpa only [Pi.zero_apply, map_zero, sub_zero] using sub_eq_zero.mpr hk)
@@ -2593,7 +2551,6 @@ private theorem proZero_of_isIso_milnorEndo_finsupp
     refine ⟨z, fun n i ↦ ?_⟩
     exact congrArg (fun w : ∀ n : ℕ, ℕ →₀ E.obj (op n) ↦ w n i) hz
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem proZero_of_isZero_singleMilnor_and_finsupp
     {A : Type u} [Ring A] (E : ℕᵒᵖ ⥤ ModuleCat.{u} A)
     [HasProductsOfShape ℕ (DerivedCategory (ModuleCat.{u} A))]
@@ -2615,9 +2572,6 @@ attribute [local instance] ModuleSystemRlimTensor.constantSystem_additive
     ModuleSystemRlimTensor.constantSystem_preservesFiniteColimits
 
 set_option backward.isDefEq.respectTransparency false in
-set_option maxHeartbeats 1200000 in
--- The naturality squares below unfold the total tensor complex degreewise over `ℤ`, which
--- exceeds the default heartbeat budget.
 private def constantRightTensorComplexDiagramIso (A : Type u) [CommRing A]
     (M : CochainComplex (ModuleSystems A) ℤ)
     (P : CochainComplex (ModuleCat.{u} A) ℤ) :
@@ -2662,8 +2616,6 @@ private theorem constantComplexEvaluationIso_naturality (A : Type u) [Ring A]
   rfl
 
 set_option backward.isDefEq.respectTransparency false in
--- The naturality squares below unfold the total tensor complex degreewise over `ℤ`, which
--- exceeds the default heartbeat budget.
 private theorem constantRightTensorComplexDiagramIso_naturality (A : Type u) [CommRing A]
     (M : CochainComplex (ModuleSystems A) ℤ)
     {P Q : CochainComplex (ModuleCat.{u} A) ℤ} (g : P ⟶ Q) :
@@ -2683,7 +2635,7 @@ private theorem constantRightTensorComplexDiagramIso_naturality (A : Type u) [Co
   let S := systemTensor A
   let B := (ModuleSystemKFlatComparison.totalTensorSystem.{u,u}
     ((Functor.const ℕᵒᵖ).obj (CommRingCat.of A))).obj M
-  show V.map (B.map (Δ.map g)) ≫ ((S.totalTensorEvaluationIso M (Δ.obj Q) n.unop).hom ≫
+  change V.map (B.map (Δ.map g)) ≫ ((S.totalTensorEvaluationIso M (Δ.obj Q) n.unop).hom ≫
       (𝟙 (V.obj M) ⊗ₘ (ModuleSystemRlimTensor.constantComplexEvaluationIso A Q).hom.app n)) =
     ((S.totalTensorEvaluationIso M (Δ.obj P) n.unop).hom ≫
       (𝟙 (V.obj M) ⊗ₘ (ModuleSystemRlimTensor.constantComplexEvaluationIso A P).hom.app n)) ≫
@@ -2691,7 +2643,7 @@ private theorem constantRightTensorComplexDiagramIso_naturality (A : Type u) [Co
   rw [← Category.assoc, totalTensorEvaluationIso_naturality_right]
   simp only [Category.assoc]
   congr 1
-  show (𝟙 _ ⊗ₘ V.map (Δ.map g)) ≫ (𝟙 _ ⊗ₘ _) = (𝟙 _ ⊗ₘ _) ≫ (𝟙 _ ⊗ₘ g)
+  change (𝟙 _ ⊗ₘ V.map (Δ.map g)) ≫ (𝟙 _ ⊗ₘ _) = (𝟙 _ ⊗ₘ _) ≫ (𝟙 _ ⊗ₘ g)
   rw [tensorHom_comp_tensorHom, tensorHom_comp_tensorHom]
   simp only [Category.id_comp]
   have h := constantComplexEvaluationIso_naturality A g n
@@ -2707,7 +2659,6 @@ attribute [local instance] ModuleSystemRlimTensor.constantSystem_additive
   ModuleSystemRlimTensor.constantSystem_preservesFiniteLimits
     ModuleSystemRlimTensor.constantSystem_preservesFiniteColimits
 
-set_option backward.isDefEq.respectTransparency false in
 private def constantRightTensorComplexDiagramNatIso (A : Type u) [CommRing A]
     (M : CochainComplex (ModuleSystems A) ℤ) :
     (ModuleSystemRlimTensor.constantSystem A).mapHomologicalComplex (.up ℤ) ⋙
@@ -2719,7 +2670,6 @@ private def constantRightTensorComplexDiagramNatIso (A : Type u) [CommRing A]
   NatIso.ofComponents (constantRightTensorComplexDiagramIso A M) (fun g ↦
     constantRightTensorComplexDiagramIso_naturality A M g)
 
-set_option backward.isDefEq.respectTransparency false in
 private def strictTensorLimitRightRepresentativeNatIso (A : Type u) [CommRing A]
     (E : Tower.{u, u} (A := A)) (hE : ∀ n : ℕ, (E.obj (op n)).KFlat) :
     DerivedCategory.Q ⋙ strictTensorLimit A E ≅
@@ -2740,7 +2690,7 @@ private theorem koszulComplexTower_kFlat (A : Type u) [CommRing A]
     {r : ℕ} (f : Fin r → A) (n : ℕ) : ((koszulComplexTower f).obj (op n)).KFlat := by
   let C := Koszul.seqComplex (fun i ↦ f i ^ (n + 1))
   let (j : ℕ) : Projective (C.X j) := by
-    show Projective (ModuleCat.of A (⋀[A]^j (Fin r → A)))
+    change Projective (ModuleCat.of A (⋀[A]^j (Fin r → A)))
     exact ModuleCat.projective_of_free ((Pi.basisFun A (Fin r)).exteriorPower j)
   let (j : ℤ) : Module.Flat A ((C.extend ComplexShape.embeddingDownNat).X j) := by
     infer_instance
@@ -2759,7 +2709,6 @@ local instance (A : Type u) [CommRing A] :
       (ULift.ringEquiv : ULift.{u} A ≃+* A).symm.toRingHom :=
   RingHomInvPair.of_ringEquiv (ULift.ringEquiv : ULift.{u} A ≃+* A)
 
-set_option backward.isDefEq.respectTransparency false in
 private def moduleUniverseLiftEquiv {A : Type u} [CommRing A] (M : ModuleCat.{u} A) :
     M ≃ₛₗ[(ULift.ringEquiv : ULift.{u} A ≃+* A).symm.toRingHom]
       (AdicKoszul.moduleUniverseLift.{u,u} A).obj M where
@@ -2770,7 +2719,6 @@ private def moduleUniverseLiftEquiv {A : Type u} [CommRing A] (M : ModuleCat.{u}
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
-set_option backward.isDefEq.respectTransparency false in
 private def moduleUniverseLiftTensorIso {A : Type u} [CommRing A]
     (M N : ModuleCat.{u} A) :
     (AdicKoszul.moduleUniverseLift.{u,u} A).obj (M ⊗ N) ≅
@@ -2795,17 +2743,10 @@ private theorem moduleUniverseLiftTensorIso_naturality {A : Type u} [CommRing A]
   apply ModuleCat.hom_ext
   apply LinearMap.ext
   rintro ⟨x⟩
-  induction x using TensorProduct.induction_on with
-  | zero =>
-    show ((AdicKoszul.moduleUniverseLift.{u,u} A).map (f ⊗ₘ g) ≫
-      (moduleUniverseLiftTensorIso M' N').hom).hom 0 =
-      ((moduleUniverseLiftTensorIso M N).hom ≫
-        ((AdicKoszul.moduleUniverseLift.{u,u} A).map f ⊗ₘ
-          (AdicKoszul.moduleUniverseLift.{u,u} A).map g)).hom 0
-    simp only [map_zero]
+  induction x using TensorProduct.inductionOn with
   | tmul m n => rfl
   | add x y hx hy =>
-    show ((AdicKoszul.moduleUniverseLift.{u,u} A).map (f ⊗ₘ g) ≫
+    change ((AdicKoszul.moduleUniverseLift.{u,u} A).map (f ⊗ₘ g) ≫
         (moduleUniverseLiftTensorIso M' N').hom).hom (ULift.up x + ULift.up y) =
       ((moduleUniverseLiftTensorIso M N).hom ≫
         ((AdicKoszul.moduleUniverseLift.{u,u} A).map f ⊗ₘ
@@ -2815,7 +2756,6 @@ private theorem moduleUniverseLiftTensorIso_naturality {A : Type u} [CommRing A]
 end LiftTensor
 
 section LiftComplex
-set_option backward.isDefEq.respectTransparency false
 open CategoryTheory.MonoidalCategory
 private abbrev tensorBicomplex {A : Type u} [CommRing A]
     (M N : CochainComplex (ModuleCat.{u} A) ℤ) :=
@@ -2872,7 +2812,6 @@ private def complexUniverseLiftTensorIso {A : Type u} [CommRing A]
 end LiftComplex
 
 section LiftNatural
-set_option backward.isDefEq.respectTransparency false
 open CategoryTheory.MonoidalCategory
 
 private abbrev tensorBicomplexMap {A : Type u} [CommRing A]
@@ -2895,7 +2834,7 @@ private theorem moduleUniverseLiftTensorBicomplexIso_naturality
   intro p
   apply HomologicalComplex.hom_ext
   intro q
-  show (AdicKoszul.moduleUniverseLift.{u,u} A).map
+  change (AdicKoszul.moduleUniverseLift.{u,u} A).map
       ((f.f p ▷ N.X q) ≫ (M'.X p ◁ g.f q)) ≫ _ = _ ≫
     (((AdicKoszul.moduleUniverseLift.{u,u} A).map (f.f p) ▷
         (AdicKoszul.moduleUniverseLift.{u,u} A).obj (N.X q)) ≫
@@ -2923,7 +2862,7 @@ private theorem complexUniverseLiftTensorIso_naturality
   let e' := HomologicalComplex₂.TotalMap.totalIso (c₁₂ := .up ℤ) U (tensorBicomplex M' N')
   let b := moduleUniverseLiftTensorBicomplexIso M N
   let b' := moduleUniverseLiftTensorBicomplexIso M' N'
-  show UC.map (f ⊗ₘ g) ≫ e'.inv ≫ (HomologicalComplex₂.total.map b'.hom (.up ℤ)) =
+  change UC.map (f ⊗ₘ g) ≫ e'.inv ≫ (HomologicalComplex₂.total.map b'.hom (.up ℤ)) =
     (e.inv ≫ HomologicalComplex₂.total.map b.hom (.up ℤ)) ≫ (UC.map f ⊗ₘ UC.map g)
   apply (cancel_epi e.hom).mp
   simp only [Category.assoc, Iso.hom_inv_id_assoc]
@@ -2934,7 +2873,7 @@ private theorem complexUniverseLiftTensorIso_naturality
     e.hom ≫ UC.map (f ⊗ₘ g) at hn
   rw [← Category.assoc, ← hn]
   simp only [Category.assoc, Iso.hom_inv_id_assoc]
-  show HomologicalComplex₂.total.map _ (.up ℤ) ≫
+  change HomologicalComplex₂.total.map _ (.up ℤ) ≫
       HomologicalComplex₂.total.map b'.hom (.up ℤ) =
     HomologicalComplex₂.total.map b.hom (.up ℤ) ≫
       HomologicalComplex₂.total.map (tensorBicomplexMap (UC.map f) (UC.map g)) (.up ℤ)
@@ -2944,7 +2883,6 @@ private theorem complexUniverseLiftTensorIso_naturality
 end LiftNatural
 
 section LiftKoszul
-set_option backward.isDefEq.respectTransparency false
 
 private lemma isIso_mappingCone_map
     {C : Type*} [Category C] [Preadditive C] [HasBinaryBiproducts C]
@@ -3015,7 +2953,6 @@ private def complexUniverseLiftKoszulIso (A : Type u) [CommRing A] (f : A) :
 end LiftKoszul
 
 section ConeNatural
-set_option backward.isDefEq.respectTransparency false
 open CochainComplex CochainComplex.mappingCone CochainComplex.HomComplex
 
 private theorem mappingCone_map_f
@@ -3023,7 +2960,7 @@ private theorem mappingCone_map_f
     {K₁ L₁ K₂ L₂ : CochainComplex C ℤ} (φ₁ : K₁ ⟶ L₁) (φ₂ : K₂ ⟶ L₂)
     (a : K₁ ⟶ K₂) (b : L₁ ⟶ L₂) (h : φ₁ ≫ b = a ≫ φ₂) (p : ℤ) :
     (mappingCone.map φ₁ φ₂ a b h).f p =
-      (fst φ₁).1.v p (p + 1) rfl ≫ a.f (p + 1) ≫
+      (fst φ₁).val.v p (p + 1) rfl ≫ a.f (p + 1) ≫
         (inl φ₂).v (p + 1) p (by omega) +
       (snd φ₁).v p p (add_zero p) ≫ b.f p ≫ (inr φ₂).f p := by
   simp only [mappingCone.map, desc_f _ _ _ _ p (p + 1) rfl,
@@ -3053,10 +2990,10 @@ private theorem mappingCone_mapHomologicalComplexIso_naturality
     zero_comp, comp_zero, add_zero, zero_add,
     Functor.mapHomologicalComplex_map_f]
   have h11 : H.map ((inl φ₂).v (p + 1) p (by omega)) ≫
-      H.map ((fst φ₂).1.v p (p + 1) rfl) = 𝟙 _ := by
+      H.map ((fst φ₂).val.v p (p + 1) rfl) = 𝟙 _ := by
     rw [← H.map_comp, inl_v_fst_v, H.map_id]
   have h21 : H.map ((inr φ₂).f p) ≫
-      H.map ((fst φ₂).1.v p (p + 1) rfl) = 0 := by
+      H.map ((fst φ₂).val.v p (p + 1) rfl) = 0 := by
     rw [← H.map_comp, inr_f_fst_v, H.map_zero]
   have h12 : H.map ((inl φ₂).v (p + 1) p (by omega)) ≫
       H.map ((snd φ₂).v p p (add_zero p)) = 0 := by
@@ -3069,7 +3006,6 @@ private theorem mappingCone_mapHomologicalComplexIso_naturality
 end ConeNatural
 
 section LiftKoszulNatural
-set_option backward.isDefEq.respectTransparency false
 
 private theorem complexUniverseLiftKoszulConeIso_naturality (A : Type u) [CommRing A]
     (f g a b : A)
@@ -3098,7 +3034,6 @@ private theorem complexUniverseLiftKoszulConeIso_naturality (A : Type u) [CommRi
 end LiftKoszulNatural
 
 section CoefficientStage
-set_option backward.isDefEq.respectTransparency false
 open CategoryTheory.MonoidalCategory
 
 private def rightTensorUniverseLiftIso {A : Type u} [CommRing A]
@@ -3135,7 +3070,6 @@ end CoefficientStage
 
 
 section LiftTransition
-set_option backward.isDefEq.respectTransparency false
 
 private theorem scalarPowerSquare (A : Type u) [CommRing A] (f : A)
     (m n : ℕ) (h : n ≤ m) :
@@ -3196,7 +3130,6 @@ private theorem complexUniverseLiftKoszulIso_transition (A : Type u) [CommRing A
 end LiftTransition
 
 section CoefficientStageMap
-set_option backward.isDefEq.respectTransparency false
 open CategoryTheory.MonoidalCategory
 
 private theorem whiskeringRight_preimageIso_hom_app
@@ -3226,7 +3159,6 @@ end CoefficientStageMap
 
 
 section PrincipalTensorLift
-set_option backward.isDefEq.respectTransparency false
 open CategoryTheory.MonoidalCategory
 
 private def principalTensorUniverseLiftIso (A : Type u) [CommRing A] (f : A)
@@ -3333,7 +3265,6 @@ private def coefficientPrincipalKoszulTowerIso (A : Type u) [CommRing A] (f : A)
 end CoefficientTower
 
 section ReflectorAssembly
-set_option backward.isDefEq.respectTransparency false
 open CountableMilnorTower
 attribute [local instance] HasDerivedCategory.standard
 
@@ -3409,9 +3340,9 @@ private theorem milnorMap_isIso_of_tensorUnitComparison_isIso
           (milnor.mapIso targetIso).hom := by
     simp only [Functor.mapIso_inv, Functor.mapIso_hom, ← milnor.map_comp]
     rw [square, Iso.inv_hom_id_assoc]
-  show IsIso (milnor.map comparison)
+  change IsIso (milnor.map comparison)
   rw [equation]
-  show IsIso ((milnor.mapIso sourceIso).inv ≫
+  change IsIso ((milnor.mapIso sourceIso).inv ≫
     DerivedCategory.Q.map (countableMilnorFunctor.map
       (Functor.whiskerRight comparison (TleftCochain coefficient))) ≫
         (milnor.mapIso targetIso).hom)
@@ -3476,7 +3407,6 @@ private theorem kernelLift_quasiIso_of_singleFiber
 end LocalConverse
 
 section SingleFiberExactness
-set_option backward.isDefEq.respectTransparency false
 private theorem quasiIsoAt_mkHomFromSingle_of_exact
     {C : Type u} [Category.{v} C] [Abelian C]
     (K : CochainComplex C ℤ) (j : ℤ) (X : C) (ι : X ⟶ K.X j)
@@ -3533,7 +3463,7 @@ private theorem principalAugmentation_f_zero (A : Type u) [CommRing A] (f : A) (
   simp only [Iso.hom_inv_id_assoc]
   dsimp only [singleConeZeroIso]
   rw [Category.assoc]
-  show (HomologicalComplex.singleObjXSelf (.up ℤ) 0 (ModuleCat.of A A)).inv ≫
+  change (HomologicalComplex.singleObjXSelf (.up ℤ) 0 (ModuleCat.of A A)).inv ≫
     (CochainComplex.mappingCone.inr ((ProTorsion.single0 A).map
       (ProTorsion.smulMap A f n))).f 0 ≫ (ProTorsion.alphaCx A f n).f 0 = _
   rw [ProTorsion.alphaCx, CochainComplex.mappingCone.inr_f_desc_f]
@@ -3662,7 +3592,7 @@ private theorem tensorSingleInclusion_naturality {R : Type u} [CommRing R]
         (f.f n ▷ M) ≫ (L.X n ◁ 𝟙 M) ≫
           HomologicalComplex.ιTensorObj L
             ((CochainComplex.singleFunctor (ModuleCat.{u} R) 0).obj M) n 0 n (add_zero n) at h
-  show (f.f n ▷ M) ≫ HomologicalComplex.ιTensorObj L
+  change (f.f n ▷ M) ≫ HomologicalComplex.ιTensorObj L
       ((CochainComplex.singleFunctor (ModuleCat.{u} R) 0).obj M) n 0 n (add_zero n) =
     HomologicalComplex.ιTensorObj K
       ((CochainComplex.singleFunctor (ModuleCat.{u} R) 0).obj M) n 0 n (add_zero n) ≫
@@ -3793,7 +3723,6 @@ private theorem principalTorsionTowerKernelLift_quasiIso (A : Type u) [CommRing 
 end PrincipalFiberTower
 
 section FinsuppTensor
-set_option backward.isDefEq.respectTransparency false
 open CategoryTheory.MonoidalCategory
 open scoped TensorProduct
 
@@ -3823,7 +3752,6 @@ private def tensorRightFinsuppIso (R : Type u) [CommRing R] :
 end FinsuppTensor
 
 section PrincipalFiberMilnor
-set_option backward.isDefEq.respectTransparency false
 open CountableMilnorTower
 
 private theorem isZero_principalTorsionMilnor_of_isIso
@@ -3847,7 +3775,7 @@ private theorem isZero_principalTorsionMilnor_of_isIso
   let : PreservesFiniteLimits G := ⟨fun J ↦ by dsimp [G]; infer_instance⟩
   let : PreservesFiniteColimits G := ⟨fun J ↦ by dsimp [G]; infer_instance⟩
   have : IsIso (DerivedCategory.Q.map (countableMilnorFunctor.map (S.map G).g)) := by
-    show IsIso (DerivedCategory.Q.map (countableMilnorFunctor.map
+    change IsIso (DerivedCategory.Q.map (countableMilnorFunctor.map
       (Functor.whiskerRight (principalConeAugmentation A f) (F.mapHomologicalComplex (.up ℤ)))))
     infer_instance
   have hzero := isZero_milnor_of_shortExact_of_isIso (S.map G) (hS.map_of_exact G)
@@ -3855,14 +3783,13 @@ private theorem isZero_principalTorsionMilnor_of_isIso
     apply (map_quasiIso_and_milnor_triangle (A := A)).1
     intro n
     have := principalTorsionTowerKernelLift_quasiIso A f n
-    show QuasiIso ((F.mapHomologicalComplex (.up ℤ)).map (j.app (op n)))
+    change QuasiIso ((F.mapHomologicalComplex (.up ℤ)).map (j.app (op n)))
     infer_instance
   exact hzero.of_iso (asIso (DerivedCategory.Q.map (countableMilnorFunctor.map (G.map j))))
 
 end PrincipalFiberMilnor
 
 section PrincipalComparison
-set_option backward.isDefEq.respectTransparency false
 
 private abbrev principalComparison (A : Type u) [CommRing A] (f : A) :=
   (principalCompletionIso A f).hom ≫
@@ -3912,7 +3839,7 @@ private theorem principalComparison_milnorTriangles (A : Type u) [CommRing A] (f
     ((principalCompletionIso A f).app K).symm hp
   refine ⟨_, δ', q, ε, hp', hq, ?_⟩
   intro n
-  show ((principalCompletionIso A f).hom.app K ≫
+  change ((principalCompletionIso A f).hom.app K ≫
       (tensorKoszulQuotientComparison A generators).app K) ≫ q ≫ Pi.π _ n = _
   simp only [Category.assoc]
   rw [he n]
@@ -3994,7 +3921,6 @@ private theorem principalConeMilnor_isIso_of_comparison_isIso
 end PrincipalComparisonModels
 
 section PrincipalTorsionDetection
-set_option backward.isDefEq.respectTransparency false
 open CountableMilnorTower CategoryTheory.MonoidalCategory
 
 private theorem isIso_milnorEndo_of_towerIso

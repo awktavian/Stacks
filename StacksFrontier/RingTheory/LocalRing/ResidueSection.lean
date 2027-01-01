@@ -57,7 +57,7 @@ theorem exists_residueField_section_compatible
       ∀ (A' : Type v) [CommRing A'] [IsLocalRing A'] [Algebra A A']
         [IsLocalHom (algebraMap A A')],
         IsNilpotent (IsLocalRing.maximalIdeal A') →
-        Algebra.IsSeparableExtension (IsLocalRing.ResidueField A)
+        Algebra.IsTranscendentalSeparable (IsLocalRing.ResidueField A)
           (IsLocalRing.ResidueField A') →
         ∃ σ' : IsLocalRing.ResidueField A' →+* A',
           (IsLocalRing.residue A').comp σ' = RingHom.id _ ∧
@@ -68,8 +68,8 @@ theorem exists_residueField_section_compatible
   let : Algebra (ZMod p) (IsLocalRing.ResidueField A) :=
     ((IsLocalRing.residue A).comp (algebraMap (ZMod p) A)).toAlgebra
   let : Algebra.FormallySmooth (ZMod p) (IsLocalRing.ResidueField A) :=
-    (Algebra.FormallySmooth.iff_isSeparableExtension _ _).2
-      (Algebra.isSeparableExtension_of_perfectField _ _)
+    (Algebra.FormallySmooth.iff_isTranscendentalSeparable _ _).2
+      (Algebra.isTranscendentalSeparable_of_perfectField _ _)
   let q : A →ₐ[ZMod p] IsLocalRing.ResidueField A :=
     { IsLocalRing.residue A with
       commutes' := fun _ => rfl }
@@ -84,7 +84,7 @@ theorem exists_residueField_section_compatible
     ((algebraMap A A').comp s.toRingHom).toAlgebra
   let : Algebra.FormallySmooth (IsLocalRing.ResidueField A)
       (IsLocalRing.ResidueField A') :=
-    (Algebra.FormallySmooth.iff_isSeparableExtension _ _).2 hsep
+    (Algebra.FormallySmooth.iff_isTranscendentalSeparable _ _).2 hsep
   let q' : A' →ₐ[IsLocalRing.ResidueField A] IsLocalRing.ResidueField A' :=
     { IsLocalRing.residue A' with
       commutes' := fun x => by

@@ -751,8 +751,6 @@ section
 
 @[expose] public section
 
-set_option backward.isDefEq.respectTransparency false
-
 /-
 # Problem Description
 
@@ -1156,10 +1154,10 @@ theorem qhPlus_exists_injective_resolution [EnoughInjectives A] [HasDerivedCateg
       Nonempty ((derivedPlus A).ι.obj M ≅
         DerivedCategory.Qh.obj ((HomotopyCategory.quotient A (ComplexShape.up ℤ)).obj K)) := by
   -- `M` is bounded below: `(derivedPlus A) M.obj`, i.e. `∃ a, M.obj.IsGE a`.
-  obtain ⟨n, hn⟩ := M.2
+  obtain ⟨n, hn⟩ := M.property
   -- Step 1 (reduce to a complex): by `exists_iso_Q_obj_of_isGE`, `M.obj ≅ Q.obj P` for some
   -- bounded-below complex `P` (`P.IsStrictlyGE n`).
-  obtain ⟨P, hP, ⟨eP⟩⟩ := DerivedCategory.exists_iso_Q_obj_of_isGE (M.1) n
+  obtain ⟨P, hP, ⟨eP⟩⟩ := DerivedCategory.exists_iso_Q_obj_of_isGE (M.obj) n
   have := hP
   -- Step 2 (analytic kernel = 013K): resolve `P` by a bounded-below complex of injectives,
   -- a quasi-iso `ι : P ⟶ I` with `injPlus A I`.

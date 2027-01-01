@@ -62,12 +62,12 @@ private abbrev geometricPolynomial (r : R) (n : ℕ) : R[X] :=
 
 private lemma scaledVariable_coeff (r : R) (f : R[X]) (k : ℕ) :
     (scaledVariable r f).coeff k = f.coeff k * r ^ k := by
-  show (f.comp (r • X)).coeff k = _
+  change (f.comp (r • X)).coeff k = _
   rw [smul_eq_C_mul, comp_C_mul_X_coeff]
 
 private lemma geometricPolynomial_coeff (r : R) (n k : ℕ) :
     (geometricPolynomial r n).coeff k = if k < n then r ^ k else 0 := by
-  simp [geometricPolynomial, finsetSum_coeff, coeff_X_pow]
+  simp [geometricPolynomial, coeff_X_pow]
 
 private lemma mem_span_pow_smul_top_iff {M : Type*} [AddCommGroup M] [Module R M]
     (r : R) (n : ℕ) (x : M) :
@@ -80,7 +80,7 @@ private lemma coeff_sub_dvd_of_mk_eq (r : R) (n k : ℕ) {f g : R[X]}
     (h : Submodule.Quotient.mk (p := (Ideal.span {r}) ^ n • (⊤ : Submodule R R[X])) f =
       Submodule.Quotient.mk g) : r ^ n ∣ f.coeff k - g.coeff k := by
   obtain ⟨y, hy⟩ := (mem_span_pow_smul_top_iff r n _).mp (SModEq.sub_mem.mp h)
-  exact ⟨y.coeff k, by rw [← coeff_sub, ← hy, coeff_smul, smul_eq_mul]⟩
+  exact ⟨y.coeff k, by rw [← coeff_sub, ← hy, AddMonoidAlgebra.coeff_smul_apply, smul_eq_mul]⟩
 
 private lemma geometricPolynomial_smodEq (r : R) {m n : ℕ} (hmn : m ≤ n) :
     Submodule.Quotient.mk (p := (Ideal.span {r}) ^ m • (⊤ : Submodule R R[X]))
@@ -150,10 +150,10 @@ private lemma geometricCompletion_mk_mem_pow (r : R)
   let φ := (AdicCompletion.map I (scaledVariable r)).restrictScalars R
   let S := LinearMap.range φ
   let a := AdicCompletion.of I R[X] (∑ i ∈ Finset.range n, (X : R[X]) ^ i)
-  show S.mkQ z ∈ I ^ n • (⊤ : Submodule R (_ ⧸ S))
+  change S.mkQ z ∈ I ^ n • (⊤ : Submodule R (_ ⧸ S))
   have heval : z - φ a ∈ I ^ n • (⊤ : Submodule R (AdicCompletion I R[X])) := by
     rw [AdicCompletion.pow_smul_top_eq_ker_eval (Submodule.fg_span_singleton r)]
-    show z.val n - (AdicCompletion.map I (scaledVariable r)
+    change z.val n - (AdicCompletion.map I (scaledVariable r)
       (AdicCompletion.of I R[X] (∑ i ∈ Finset.range n, (X : R[X]) ^ i))).val n = 0
     rw [AdicCompletion.map_of, scaledVariable_geometricPolynomial, AdicCompletion.of_apply, hz]
     exact sub_self _
@@ -200,7 +200,7 @@ theorem scaledVariableCompletionCokernel_isDerivedComplete_not_isAdicComplete
   let I : Ideal A := Ideal.span {(p : A)}
   let φ := (AdicCompletion.map I (scaledVariable (p : A))).restrictScalars A
   let M := AdicCompletion I A[X] ⧸ φ.range
-  show IsDerivedCompleteModule I (ModuleCat.of A M) ∧
+  change IsDerivedCompleteModule I (ModuleCat.of A M) ∧
     ¬ IsAdicComplete I M ∧ ∃ z : AdicCompletion I A[X],
       (∀ n, z.val n = Submodule.Quotient.mk (geometricPolynomial (p : A) n)) ∧
       Submodule.Quotient.mk z ≠ (0 : M) ∧

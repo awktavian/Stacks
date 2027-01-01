@@ -65,11 +65,15 @@ with scalars restricted to `A` along `f`.
 
 The injective resolutions come from `Stacks.LargeModuleUniverse.enoughInjectives`, which is an
 instance at every module universe above the universe of the space; at `v = u` it is Mathlib's
-own. -/
+own. The abelian structure is Mathlib's, fed by `Stacks.LargeModuleUniverse.hasSheafify` and
+`Stacks.LargeModuleUniverse.wEqualsLocallyBijective`, supplied by name since Mathlib's plus
+construction does not reach the module universe `max u v`. -/
 @[ega "0 12.1.2" "special case"]
 def cohomologyOverBase (A : Type u) [CommRing A] {X : Scheme.{u}}
     (f : X ⟶ Spec (.of A)) (F : SheafOfModules.{max u v} X.ringCatSheaf) (p : ℕ) :
     ModuleCat.{max u v} A :=
+  haveI := Stacks.LargeModuleUniverse.hasSheafify.{v} X
+  haveI := Stacks.LargeModuleUniverse.wEqualsLocallyBijective.{v} X
   let E : SheafOfModules.{max u v} X.ringCatSheaf ⥤ ModuleCat.{max u v} Γ(X, ⊤) :=
     SheafOfModules.evaluation X.ringCatSheaf (op (⊤ : X.Opens))
   let : E.Additive := ⟨by intros; rfl⟩

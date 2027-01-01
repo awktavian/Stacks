@@ -318,7 +318,7 @@ theorem exists_comparison_eq_targetTransition (I : Ideal A) :
     refine (Submodule.Quotient.mk_eq_zero _).1 ?_
     have h1 : (I ^ (n + c) • (⊤ : Submodule A N)).mkQ (l (z j : Fin r → A)) =
         g (Fintype.linearCombination A s (z j : Fin r → A)) := LinearMap.congr_fun hlg _
-    have h2 : Fintype.linearCombination A s (z j : Fin r → A) = 0 := (z j).2
+    have h2 : Fintype.linearCombination A s (z j : Fin r → A) = 0 := (z j).property
     rw [h2, map_zero] at h1
     exact h1
   obtain ⟨l₀, hl₀, l₁, hl₁, hsum⟩ := Submodule.mem_sup.1 (hc n l hlz)

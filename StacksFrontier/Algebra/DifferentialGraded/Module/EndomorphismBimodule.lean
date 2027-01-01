@@ -92,14 +92,14 @@ def homogeneousMapToCochain {L M : DifferentialGradedModule.{u, v, w} B} {n : �
     (f : HomogeneousMap B L M n) :
     Cochain L.toCochainComplex M.toCochainComplex n :=
   Cochain.mk fun p q hpq => ModuleCat.ofHom
-    { toFun := fun x => (⟨f.1 x, hpq ▸ f.2.1 p x x.property⟩ : M.grading q)
-      map_add' := fun _ _ => Subtype.ext (f.1.map_add _ _)
-      map_smul' := fun r _ => Subtype.ext (f.1.map_smul r _) }
+    { toFun := fun x => (⟨f.val x, hpq ▸ f.property.1 p x x.property⟩ : M.grading q)
+      map_add' := fun _ _ => Subtype.ext (f.val.map_add _ _)
+      map_smul' := fun r _ => Subtype.ext (f.val.map_smul r _) }
 
 /-- Every component of the cochain attached to a homogeneous map is that map. -/
 theorem homogeneousMapToCochain_v {L M : DifferentialGradedModule.{u, v, w} B} {n : ℤ}
     (f : HomogeneousMap B L M n) (p q : ℤ) (hpq : p + n = q) (x : L.grading p) :
-    ((show M.grading q from (homogeneousMapToCochain B f).v p q hpq x) : M.M) = f.1 x :=
+    ((show M.grading q from (homogeneousMapToCochain B f).v p q hpq x) : M.M) = f.val x :=
   rfl
 
 /-- The cochain attached to a homogeneous map is induced by that map, so it is a right `B`-linear
@@ -166,10 +166,10 @@ theorem homogeneousMapToCochain_d {L M : DifferentialGradedModule.{u, v, w} B} {
   ext x
   let x' : L.grading p := x
   apply Subtype.ext
-  change M.d (f.1 (x' : L.M)) - DifferentialGraded.gradedSign R n • f.1 (L.d (x' : L.M)) =
+  change M.d (f.val (x' : L.M)) - DifferentialGraded.gradedSign R n • f.val (L.d (x' : L.M)) =
     ((show M.grading q from M.toCochainComplex.d (p + n) q
-      ⟨f.1 (x' : L.M), f.2.1 p (x' : L.M) x'.property⟩) : M.M) +
-      ((n + 1).negOnePow : ℤ) • f.1 (L.d (x' : L.M))
+      ⟨f.val (x' : L.M), f.property.1 p (x' : L.M) x'.property⟩) : M.M) +
+      ((n + 1).negOnePow : ℤ) • f.val (L.d (x' : L.M))
   rw [hd (p + n) q (by omega), Int.negOnePow_add, Int.negOnePow_one, mul_neg_one, Units.val_neg,
     neg_smul, sub_eq_add_neg, ← Int.cast_smul_eq_zsmul R, Int.coe_negOnePow R n]
   rfl
@@ -318,8 +318,8 @@ it: the identification `DifferentialGradedModule.endomorphismAlgebraHom_d` of th
 normalised to that shape. -/
 private theorem exists_d_eq_of_homogeneousMapDifferential (k : ℤ)
     (a b : (endomorphismDGA B Q).grading k) (c : HomogeneousMap B Q Q (k - 1))
-    (hc : (homogeneousMapDifferential B c).1 =
-      (endomorphismAlgebraHom B Q k a).1 - (endomorphismAlgebraHom B Q k b).1) :
+    (hc : (homogeneousMapDifferential B c).val =
+      (endomorphismAlgebraHom B Q k a).val - (endomorphismAlgebraHom B Q k b).val) :
     ∃ c' : (endomorphismDGA B Q).grading (k - 1),
       (a : (endomorphismDGA B Q).A) - b = (endomorphismDGA B Q).d c' := by
   generalize hk : k - 1 = l at c hc ⊢
@@ -374,7 +374,7 @@ theorem bijective_cohomologyEndomorphismComparison_endomorphism
       ((endomorphism B Q).cocycleAction_toFun k b)).1
         ((bijective_q_map_of_propertyP hQ (Q.shift k)).injective hxy)
     rw [endomorphism_leftMultiplication, endomorphism_leftMultiplication] at hc
-    exact Quotient.sound (exists_d_eq_of_homogeneousMapDifferential B Q k a.1 b.1 c hc)
+    exact Quotient.sound (exists_d_eq_of_homogeneousMapDifferential B Q k a.val b.val c hc)
   · obtain ⟨g, hg⟩ := (bijective_q_map_of_propertyP hQ (Q.shift k)).surjective f
     obtain ⟨a, ha⟩ := surjective_cocycleAction B Q k ((toHomotopyCategory B).preimage g)
     refine ⟨Quotient.mk _ a, ?_⟩

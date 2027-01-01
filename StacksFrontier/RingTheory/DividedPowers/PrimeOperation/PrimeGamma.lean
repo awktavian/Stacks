@@ -32,7 +32,7 @@ lemma primeGamma_factorial_mul {A : Type*} [CommRing A] {I : Ideal A} (p : ℕ)
     ∀ n (x : I), (n.factorial : A) * primeGamma p hp hA δ n x = (x : A) ^ n := by
   intro n
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
       intro x
       cases n with
       | zero => simp [primeGamma]
@@ -215,7 +215,7 @@ lemma primeGamma_mul_dpow {A : Type*} [CommRing A] {I : Ideal A}
       (m + n).choose m * primeGamma p hp hA δ (m + n) x := by
   intro m n x
   induction hmn : m + n using Nat.strong_induction_on generalizing m n x with
-  | h k ih =>
+  | ind k ih =>
       by_cases hm : m = 0
       · subst m
         have hk : k = n := by simpa using hmn.symm
@@ -359,7 +359,7 @@ lemma primeGamma_smul {A : Type*} [CommRing A] {I : Ideal A} (p : ℕ)
       primeGamma p hp hA δ n (a • x) = a ^ n * primeGamma p hp hA δ n x := by
   intro n
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
       intro a x
       cases n with
       | zero => simp [primeGamma]
@@ -407,7 +407,7 @@ lemma primeGamma_mem {A : Type*} [CommRing A] {I : Ideal A} (p : ℕ)
     ∀ (n : ℕ), n ≠ 0 → ∀ x : I, primeGamma p hp hA δ n x ∈ I := by
   intro n
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
       intro hn x
       cases n with
       | zero => exact (hn rfl).elim
@@ -454,7 +454,7 @@ lemma primeGamma_delta_comp {A : Type*} [CommRing A] {I : Ideal A} (p : ℕ)
         (Nat.uniformBell p n : A) * primeGamma p hp hA δ (p * n) x := by
   intro n
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
       intro hn x
       cases n with
       | zero => exact (hn rfl).elim

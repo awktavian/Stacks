@@ -55,8 +55,8 @@ variable (hL : ∀ s, s.Nonempty → Algebra.Etale R (L s).carrier)
 
 /-- A finite set of cardinality `p + 1` is nonempty. -/
 theorem nonempty_of_card_eq {p : ℕ} (u : {s : Finset (Fin k) // s.card = p + 1}) :
-    u.1.Nonempty :=
-  Finset.card_pos.mp (by simp [u.2])
+    u.val.Nonempty :=
+  Finset.card_pos.mp (by simp [u.property])
 
 /-- The family of the lifts `V_s`. -/
 abbrev XV (s : Finset (Fin k)) := (L s).carrier
@@ -80,11 +80,11 @@ abbrev Amb := S × H × FamTerm (XV N f S L) 1
 /-- The conditions defining the glued algebra. -/
 def GlueCond (x : Amb N f S H L) : Prop :=
   e (Ideal.Quotient.mk _ x.2.1) = algebraMap S (Sh f S) x.1 ∧
-  (∀ u, (L u.1).ψ (x.2.2 u) = algebraMap S (Sl f S u.1) x.1) ∧
-  (∀ u, rho N hN f S H e L hL u.1 (nonempty_of_card_eq u) (x.2.2 u) =
-    algebraMap H (Hl f H u.1) x.2.1) ∧
+  (∀ u, (L u.val).ψ (x.2.2 u) = algebraMap S (Sl f S u.val) x.1) ∧
+  (∀ u, rho N hN f S H e L hL u.val (nonempty_of_card_eq u) (x.2.2 u) =
+    algebraMap H (Hl f H u.val) x.2.1) ∧
   (∀ (T : {s : Finset (Fin k) // s.card = 2}) (u v : {s : Finset (Fin k) // s.card = 1})
-    (hu : u.1 ⊆ T.1) (hv : v.1 ⊆ T.1),
+    (hu : u.val ⊆ T.val) (hv : v.val ⊆ T.val),
     sig N hN f S L hL hu (nonempty_of_card_eq u) (x.2.2 u) =
       sig N hN f S L hL hv (nonempty_of_card_eq v) (x.2.2 v))
 
@@ -122,9 +122,9 @@ noncomputable def glued : Subalgebra R (Amb N f S H L) where
 theorem mem_glued (x : Amb N f S H L) :
     x ∈ glued N hN f S H e L hL ↔
       e (Ideal.Quotient.mk _ x.2.1) = algebraMap S (Sh f S) x.1 ∧
-      (∀ u, (L u.1).ψ (x.2.2 u) = algebraMap S (Sl f S u.1) x.1) ∧
-      (∀ u, rho N hN f S H e L hL u.1 (nonempty_of_card_eq u) (x.2.2 u) =
-        algebraMap H (Hl f H u.1) x.2.1) ∧
+      (∀ u, (L u.val).ψ (x.2.2 u) = algebraMap S (Sl f S u.val) x.1) ∧
+      (∀ u, rho N hN f S H e L hL u.val (nonempty_of_card_eq u) (x.2.2 u) =
+        algebraMap H (Hl f H u.val) x.2.1) ∧
       cechDiff (XV N f S L) (ιV N hN f S L hL) 1 x.2.2 = 0 := by
   rw [cechDiff_one_eq_zero_iff]
   simp only [ιV_apply N hN f S L hL _ (nonempty_of_card_eq _)]
@@ -143,30 +143,30 @@ noncomputable def prH : TT N hN f S H e L hL →ₐ[R] H :=
 
 /-- The projection `T → V_u`. -/
 noncomputable def prV (u : {s : Finset (Fin k) // s.card = 1}) :
-    TT N hN f S H e L hL →ₐ[R] (L u.1).carrier :=
-  ((Pi.evalAlgHom R (fun u : {s : Finset (Fin k) // s.card = 1} ↦ (L u.1).carrier) u).comp
+    TT N hN f S H e L hL →ₐ[R] (L u.val).carrier :=
+  ((Pi.evalAlgHom R (fun u : {s : Finset (Fin k) // s.card = 1} ↦ (L u.val).carrier) u).comp
     ((AlgHom.snd R _ _).comp (AlgHom.snd R _ _))).comp (glued N hN f S H e L hL).val
 
 /-- The projection `prS` sends `(s, h, v) ∈ T` to `s`. -/
-theorem prS_apply (x : TT N hN f S H e L hL) : prS N hN f S H e L hL x = x.1.1 := rfl
+theorem prS_apply (x : TT N hN f S H e L hL) : prS N hN f S H e L hL x = x.val.1 := rfl
 
 /-- The projection `prH` sends `(s, h, v) ∈ T` to `h`. -/
-theorem prH_apply (x : TT N hN f S H e L hL) : prH N hN f S H e L hL x = x.1.2.1 := rfl
+theorem prH_apply (x : TT N hN f S H e L hL) : prH N hN f S H e L hL x = x.val.2.1 := rfl
 
 /-- The projection `prV u` sends `(s, h, v) ∈ T` to `v_u`. -/
 theorem prV_apply (u : {s : Finset (Fin k) // s.card = 1}) (x : TT N hN f S H e L hL) :
-    prV N hN f S H e L hL u x = x.1.2.2 u := rfl
+    prV N hN f S H e L hL u x = x.val.2.2 u := rfl
 
 /-- For every `x` in `T`, the class of `prH x` modulo `N H`, mapped by `e` to `S^∧`, is the image
 of `prS x`. -/
 theorem compat (x : TT N hN f S H e L hL) :
     e (Ideal.Quotient.mk _ (prH N hN f S H e L hL x)) =
       algebraMap S (Sh f S) (prS N hN f S H e L hL x) :=
-  ((mem_glued N hN f S H e L hL x.1).mp x.2).1
+  ((mem_glued N hN f S H e L hL x.val).mp x.property).1
 
 /-- Two elements of `T` with equal components in `S`, `H` and `∏_i V_i` are equal. -/
-theorem ext_glued {x y : TT N hN f S H e L hL} (h1 : x.1.1 = y.1.1) (h2 : x.1.2.1 = y.1.2.1)
-    (h3 : x.1.2.2 = y.1.2.2) : x = y :=
+theorem ext_glued {x y : TT N hN f S H e L hL} (h1 : x.val.1 = y.val.1) (h2 : x.val.2.1 = y.val.2.1)
+    (h3 : x.val.2.2 = y.val.2.2) : x = y :=
   Subtype.ext (Prod.ext h1 (Prod.ext h2 h3))
 
 end Rig.SquareZeroLift

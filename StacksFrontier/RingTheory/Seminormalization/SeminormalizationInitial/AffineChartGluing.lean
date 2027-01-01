@@ -323,7 +323,7 @@ public noncomputable def relativeSeminormalization_localization_algHom
   let Eₛ := relativeSeminormalization Aₛ Bₛ hdomₛ
   let φ : E →+* Eₛ := ((algebraMap B Bₛ).comp E.val).codRestrict Eₛ (fun x =>
     relativeSeminormalization_localization_map_mem
-      A B Aₛ Bₛ S hdom hdomₛ x.2)
+      A B Aₛ Bₛ S hdom hdomₛ x.property)
   refine { toRingHom := φ, commutes' := ?_ }
   intro a
   apply Subtype.ext
@@ -446,9 +446,9 @@ public theorem relativeSeminormalization_localization_isLocalization
       (algebraMap Aₛ Eₛ).comp (algebraMap A Aₛ) :=
     relativeSeminormalization_localization_algHom_base
       A B Aₛ Bₛ S hdom hdomₛ
-  have hjunits : ∀ t : T, IsUnit (j t.1) := by
+  have hjunits : ∀ t : T, IsUnit (j t.val) := by
     intro t
-    obtain ⟨s, hs, ht⟩ := Submonoid.mem_map.mp t.2
+    obtain ⟨s, hs, ht⟩ := Submonoid.mem_map.mp t.property
     rw [← ht]
     rw [show j (algebraMap A E s) =
       algebraMap Aₛ Eₛ (algebraMap A Aₛ s) from congrArg (fun k : A →+* Eₛ => k s) hjbase]
@@ -488,16 +488,16 @@ public theorem relativeSeminormalization_localization_isLocalization
   have hφsurj : Function.Surjective φ := by
     intro x
     have hx := (mem_relativeSeminormalization_localization_iff
-      A B Aₛ Bₛ S hdom hdomₛ x.1).mp x.2
+      A B Aₛ Bₛ S hdom hdomₛ x.val).mp x.property
     obtain ⟨b, hb, s, hxEq⟩ := hx
-    let t : T := ⟨algebraMap A E s.1,
-      Submonoid.mem_map.mpr ⟨s.1, s.2, rfl⟩⟩
+    let t : T := ⟨algebraMap A E s.val,
+      Submonoid.mem_map.mpr ⟨s.val, s.property, rfl⟩⟩
     let tB : S.map (algebraMap A B) :=
-      ⟨algebraMap A B s.1, Submonoid.mem_map.mpr ⟨s.1, s.2, rfl⟩⟩
+      ⟨algebraMap A B s.val, Submonoid.mem_map.mpr ⟨s.val, s.property, rfl⟩⟩
     let y : Localization T := IsLocalization.mk' (Localization T) ⟨b, hb⟩ t
     refine ⟨y, ?_⟩
     apply Subtype.val_injective
-    change (Eₛ.val.toRingHom.comp φ) y = x.1
+    change (Eₛ.val.toRingHom.comp φ) y = x.val
     rw [← hq]
     calc
       q y = IsLocalization.mk' Bₛ b tB := by
@@ -505,7 +505,7 @@ public theorem relativeSeminormalization_localization_isLocalization
           (IsLocalization.mk' (Localization T) ⟨b, hb⟩ t) = _
         rw [IsLocalization.map_mk']
         rfl
-      _ = x.1 := hxEq.symm
+      _ = x.val := hxEq.symm
   have hLoc : IsLocalization T (Localization T) := inferInstance
   let φAlg : Localization T →ₐ[E] Eₛ :=
     { toRingHom := φ
@@ -551,31 +551,31 @@ public theorem relativeSeminormalization_localization_away
 chart algebra structures form scalar towers. -/
 private theorem basicOpen_chart_localization
     {Y X : Scheme.{u}} (f : Y ⟶ X) [QuasiCompact f] [QuasiSeparated f]
-    (U : X.AffineZariskiSite) (r : Γ(X, U.1)) :
-    let : Algebra Γ(X, U.1) Γ(Y, f ⁻¹ᵁ U.1) := (f.app U.1).hom.toAlgebra
-    let : Algebra Γ(X, U.1) Γ(X, (U.basicOpen r).1) := (X.presheaf.map
+    (U : X.AffineZariskiSite) (r : Γ(X, U.val)) :
+    let : Algebra Γ(X, U.val) Γ(Y, f ⁻¹ᵁ U.val) := (f.app U.val).hom.toAlgebra
+    let : Algebra Γ(X, U.val) Γ(X, (U.basicOpen r).val) := (X.presheaf.map
       (homOfLE (Scheme.AffineZariskiSite.toOpens_mono (U.basicOpen_le r))).op).hom.toAlgebra
-    let : Algebra Γ(Y, f ⁻¹ᵁ U.1) Γ(Y, f ⁻¹ᵁ (U.basicOpen r).1) := (Y.presheaf.map
+    let : Algebra Γ(Y, f ⁻¹ᵁ U.val) Γ(Y, f ⁻¹ᵁ (U.basicOpen r).val) := (Y.presheaf.map
       (homOfLE (f.preimage_mono
         (Scheme.AffineZariskiSite.toOpens_mono (U.basicOpen_le r)))).op).hom.toAlgebra
-    let : Algebra Γ(X, (U.basicOpen r).1) Γ(Y, f ⁻¹ᵁ (U.basicOpen r).1) :=
-      (f.app (U.basicOpen r).1).hom.toAlgebra
-    let : Algebra Γ(X, U.1) Γ(Y, f ⁻¹ᵁ (U.basicOpen r).1) :=
-      (f.appLE U.1 (f ⁻¹ᵁ (U.basicOpen r).1) (f.preimage_mono
+    let : Algebra Γ(X, (U.basicOpen r).val) Γ(Y, f ⁻¹ᵁ (U.basicOpen r).val) :=
+      (f.app (U.basicOpen r).val).hom.toAlgebra
+    let : Algebra Γ(X, U.val) Γ(Y, f ⁻¹ᵁ (U.basicOpen r).val) :=
+      (f.appLE U.val (f ⁻¹ᵁ (U.basicOpen r).val) (f.preimage_mono
         (Scheme.AffineZariskiSite.toOpens_mono (U.basicOpen_le r)))).hom.toAlgebra
-    IsLocalization.Away r Γ(X, (U.basicOpen r).1) ∧
-      IsLocalization.Away (algebraMap Γ(X, U.1) Γ(Y, f ⁻¹ᵁ U.1) r)
-        Γ(Y, f ⁻¹ᵁ (U.basicOpen r).1) ∧
-      IsScalarTower Γ(X, U.1) Γ(X, (U.basicOpen r).1) Γ(Y, f ⁻¹ᵁ (U.basicOpen r).1) := by
+    IsLocalization.Away r Γ(X, (U.basicOpen r).val) ∧
+      IsLocalization.Away (algebraMap Γ(X, U.val) Γ(Y, f ⁻¹ᵁ U.val) r)
+        Γ(Y, f ⁻¹ᵁ (U.basicOpen r).val) ∧
+      IsScalarTower Γ(X, U.val) Γ(X, (U.basicOpen r).val) Γ(Y, f ⁻¹ᵁ (U.basicOpen r).val) := by
   intro _ _ inst _ _
-  refine ⟨U.2.isLocalization_basicOpen r, ?_, ?_⟩
-  · let : Algebra Γ(Y, f ⁻¹ᵁ U.1) Γ(Y, Y.basicOpen ((f.app U.1) r)) :=
-      (Y.presheaf.map (homOfLE (Y.basicOpen_le ((f.app U.1) r))).op).hom.toAlgebra
+  refine ⟨U.property.isLocalization_basicOpen r, ?_, ?_⟩
+  · let : Algebra Γ(Y, f ⁻¹ᵁ U.val) Γ(Y, Y.basicOpen ((f.app U.val) r)) :=
+      (Y.presheaf.map (homOfLE (Y.basicOpen_le ((f.app U.val) r))).op).hom.toAlgebra
     dsimp +instances [inst, Scheme.AffineZariskiSite.basicOpen]
     rw! (castMode := .all) [f.preimage_basicOpen r]
     exact isLocalization_basicOpen_of_qcqs
-      (f.isCompact_preimage U.2.isCompact)
-      (f.isQuasiSeparated_preimage U.2.isQuasiSeparated) ((f.app U.1) r)
+      (f.isCompact_preimage U.property.isCompact)
+      (f.isQuasiSeparated_preimage U.property.isQuasiSeparated) ((f.app U.val) r)
   · apply IsScalarTower.of_algebraMap_eq'
     have hnat := f.naturality
       (homOfLE (Scheme.AffineZariskiSite.toOpens_mono (U.basicOpen_le r))).op
@@ -586,33 +586,33 @@ relative seminormalization subalgebra. -/
 public theorem relativeSeminormalization_restriction_mem
     {Y X : Scheme.{u}} (f : Y ⟶ X) [QuasiCompact f] [QuasiSeparated f]
     [IsDominant f] (U V : X.AffineZariskiSite) (i : V ≤ U) :
-    letI := (f.app U.1).hom.toAlgebra
-    let E := relativeSeminormalization Γ(X, U.1)
-      Γ(Y, f ⁻¹ᵁ U.1) (affineChart_app_isDominant f U.1 U.2)
-    letI := (f.app V.1).hom.toAlgebra
-    let E' := relativeSeminormalization Γ(X, V.1)
-      Γ(Y, f ⁻¹ᵁ V.1) (affineChart_app_isDominant f V.1 V.2)
+    letI := (f.app U.val).hom.toAlgebra
+    let E := relativeSeminormalization Γ(X, U.val)
+      Γ(Y, f ⁻¹ᵁ U.val) (affineChart_app_isDominant f U.val U.property)
+    letI := (f.app V.val).hom.toAlgebra
+    let E' := relativeSeminormalization Γ(X, V.val)
+      Γ(Y, f ⁻¹ᵁ V.val) (affineChart_app_isDominant f V.val V.property)
     ∀ b : E, (Y.presheaf.map (homOfLE (f.preimage_mono
-      (Scheme.AffineZariskiSite.toOpens_mono i))).op).hom b.1 ∈ E' := by
+      (Scheme.AffineZariskiSite.toOpens_mono i))).op).hom b.val ∈ E' := by
   intro E E' b
-  let := (f.app U.1).hom.toAlgebra
-  let := (f.app V.1).hom.toAlgebra
+  let := (f.app U.val).hom.toAlgebra
+  let := (f.app V.val).hom.toAlgebra
   obtain ⟨r, hr⟩ := i
   have hV : V = U.basicOpen r := Subtype.ext hr.symm
   subst V
-  let A := Γ(X, U.1)
-  let B := Γ(Y, f ⁻¹ᵁ U.1)
+  let A := Γ(X, U.val)
+  let B := Γ(Y, f ⁻¹ᵁ U.val)
   let Uₛ := U.basicOpen r
-  let Aₛ := Γ(X, Uₛ.1)
-  let Bₛ := Γ(Y, f ⁻¹ᵁ Uₛ.1)
-  let : Algebra A B := (f.app U.1).hom.toAlgebra
+  let Aₛ := Γ(X, Uₛ.val)
+  let Bₛ := Γ(Y, f ⁻¹ᵁ Uₛ.val)
+  let : Algebra A B := (f.app U.val).hom.toAlgebra
   let : Algebra A Aₛ := (X.presheaf.map
     (homOfLE (Scheme.AffineZariskiSite.toOpens_mono (U.basicOpen_le r))).op).hom.toAlgebra
   let inst : Algebra B Bₛ := (Y.presheaf.map
     (homOfLE (f.preimage_mono
       (Scheme.AffineZariskiSite.toOpens_mono (U.basicOpen_le r)))).op).hom.toAlgebra
-  let : Algebra Aₛ Bₛ := (f.app Uₛ.1).hom.toAlgebra
-  let : Algebra A Bₛ := (f.appLE U.1 (f ⁻¹ᵁ Uₛ.1)
+  let : Algebra Aₛ Bₛ := (f.app Uₛ.val).hom.toAlgebra
+  let : Algebra A Bₛ := (f.appLE U.val (f ⁻¹ᵁ Uₛ.val)
     (f.preimage_mono
       (Scheme.AffineZariskiSite.toOpens_mono (U.basicOpen_le r)))).hom.toAlgebra
   let := inst
@@ -621,8 +621,8 @@ public theorem relativeSeminormalization_restriction_mem
     simpa [Submonoid.map_powers] using hB
   let : IsScalarTower A B Bₛ := .of_algebraMap_eq' rfl
   exact relativeSeminormalization_localization_map_mem A B Aₛ Bₛ
-    (Submonoid.powers r) (affineChart_app_isDominant f U.1 U.2)
-    (affineChart_app_isDominant f Uₛ.1 Uₛ.2) b.2
+    (Submonoid.powers r) (affineChart_app_isDominant f U.val U.property)
+    (affineChart_app_isDominant f Uₛ.val Uₛ.property) b.property
 
 /-- The presheaf of relative-seminormalization algebras on the small affine
 site of the base. -/
@@ -631,20 +631,20 @@ public noncomputable def relativeSeminormalizationDiagram
     [IsDominant f] : X.AffineZariskiSiteᵒᵖ ⥤ CommRingCat where
   obj U :=
     let U := U.unop
-    letI := (f.app U.1).hom.toAlgebra
-    CommRingCat.of (relativeSeminormalization Γ(X, U.1)
-      Γ(Y, f ⁻¹ᵁ U.1) (affineChart_app_isDominant f U.1 U.2))
+    letI := (f.app U.val).hom.toAlgebra
+    CommRingCat.of (relativeSeminormalization Γ(X, U.val)
+      Γ(Y, f ⁻¹ᵁ U.val) (affineChart_app_isDominant f U.val U.property))
   map {i j} h :=
     let U := j.unop
     let V := i.unop
-    letI := (f.app V.1).hom.toAlgebra
-    letI := (f.app U.1).hom.toAlgebra
+    letI := (f.app V.val).hom.toAlgebra
+    letI := (f.app U.val).hom.toAlgebra
     CommRingCat.ofHom ((Y.presheaf.map (homOfLE (f.preimage_mono
       (Scheme.AffineZariskiSite.toOpens_mono h.unop.le))).op).hom.restrict
-        (relativeSeminormalization Γ(X, V.1) Γ(Y, f ⁻¹ᵁ V.1)
-          (affineChart_app_isDominant f V.1 V.2))
-        (relativeSeminormalization Γ(X, U.1) Γ(Y, f ⁻¹ᵁ U.1)
-          (affineChart_app_isDominant f U.1 U.2))
+        (relativeSeminormalization Γ(X, V.val) Γ(Y, f ⁻¹ᵁ V.val)
+          (affineChart_app_isDominant f V.val V.property))
+        (relativeSeminormalization Γ(X, U.val) Γ(Y, f ⁻¹ᵁ U.val)
+          (affineChart_app_isDominant f U.val U.property))
         (fun b hb => relativeSeminormalization_restriction_mem f _ _ h.unop.le ⟨b, hb⟩))
   map_id U := by simp; rfl
   map_comp i j := by
@@ -663,10 +663,10 @@ public noncomputable def relativeSeminormalizationDiagramMap
       relativeSeminormalizationDiagram f where
   app U :=
     let U := U.unop
-    letI := (f.app U.1).hom.toAlgebra
-    CommRingCat.ofHom (algebraMap Γ(X, U.1)
-      (relativeSeminormalization Γ(X, U.1)
-        Γ(Y, f ⁻¹ᵁ U.1) (affineChart_app_isDominant f U.1 U.2)))
+    letI := (f.app U.val).hom.toAlgebra
+    CommRingCat.ofHom (algebraMap Γ(X, U.val)
+      (relativeSeminormalization Γ(X, U.val)
+        Γ(Y, f ⁻¹ᵁ U.val) (affineChart_app_isDominant f U.val U.property)))
   naturality {U V} i := by
     ext a
     exact Subtype.ext congr($(f.naturality
@@ -680,27 +680,27 @@ public theorem relativeSeminormalizationDiagramMap_coequifibered
     (relativeSeminormalizationDiagramMap f).Coequifibered := by
   apply Scheme.AffineZariskiSite.coequifibered_iff_forall_isLocalizationAway.mpr
   intro U r
-  let A := Γ(X, U.1)
-  let B := Γ(Y, f ⁻¹ᵁ U.1)
+  let A := Γ(X, U.val)
+  let B := Γ(Y, f ⁻¹ᵁ U.val)
   let U' := U.basicOpen r
-  let A' := Γ(X, U'.1)
-  let B' := Γ(Y, f ⁻¹ᵁ U'.1)
-  let : Algebra A B := (f.app U.1).hom.toAlgebra
+  let A' := Γ(X, U'.val)
+  let B' := Γ(Y, f ⁻¹ᵁ U'.val)
+  let : Algebra A B := (f.app U.val).hom.toAlgebra
   let : Algebra A A' := (X.presheaf.map
     (homOfLE (Scheme.AffineZariskiSite.toOpens_mono (U.basicOpen_le r))).op).hom.toAlgebra
   let inst : Algebra B B' := (Y.presheaf.map
     (homOfLE (f.preimage_mono
       (Scheme.AffineZariskiSite.toOpens_mono (U.basicOpen_le r)))).op).hom.toAlgebra
-  let : Algebra A' B' := (f.app U'.1).hom.toAlgebra
-  let : Algebra A B' := (f.appLE U.1 (f ⁻¹ᵁ U'.1)
+  let : Algebra A' B' := (f.app U'.val).hom.toAlgebra
+  let : Algebra A B' := (f.appLE U.val (f ⁻¹ᵁ U'.val)
     (f.preimage_mono
       (Scheme.AffineZariskiSite.toOpens_mono (U.basicOpen_le r)))).hom.toAlgebra
   let := inst
   obtain ⟨_, _, _⟩ := basicOpen_chart_localization f U r
   let : IsScalarTower A B B' := .of_algebraMap_eq' rfl
   exact relativeSeminormalization_localization_away A B A' B' r
-    (affineChart_app_isDominant f U.1 U.2)
-    (affineChart_app_isDominant f U'.1 U'.2)
+    (affineChart_app_isDominant f U.val U.property)
+    (affineChart_app_isDominant f U'.val U'.property)
 
 /-- The scheme obtained by gluing the affine relative seminormalization charts. -/
 public noncomputable def relativeSeminormalizationGlueData

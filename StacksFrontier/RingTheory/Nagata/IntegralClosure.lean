@@ -90,7 +90,7 @@ private theorem finite_integralClosure_of_finite_tower {R A B : Type*} [CommRing
     Module.Finite R (integralClosure R B) := by
   have : Module.Finite R ↥(integralClosure A B) := Module.Finite.trans A _
   let ι : ↥(integralClosure R B) →ₗ[R] ↥(integralClosure A B) :=
-    { toFun := fun x => ⟨x, x.2.tower_top⟩
+    { toFun := fun x => ⟨x, x.property.tower_top⟩
       map_add' := fun _ _ => rfl
       map_smul' := fun _ _ => rfl }
   exact Module.Finite.of_injective ι fun _ _ hab =>
@@ -171,7 +171,7 @@ public theorem solution
   have : Finite (minimalPrimes S) := (minimalPrimes.finite_of_isNoetherianRing S).to_subtype
   -- a local instance, so that each `Frac(S ⧸ q)` below is a field
   have : ∀ q : minimalPrimes S, (q : Ideal S).IsPrime :=
-    fun q => (Minimal.prop (Set.mem_ofPred.mp q.2)).1
+    fun q => (Minimal.prop (Set.mem_ofPred.mp q.property)).1
   have : Module.Finite R (integralClosure R S) :=
     finite_integralClosure_of_forall_minimalPrimes fun _ => finite_integralClosure_field hR
   exact Module.Finite.equiv

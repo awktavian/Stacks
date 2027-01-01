@@ -153,7 +153,7 @@ private theorem adjoin_eq_top_of_image {K L : Type*} [Field K] [Field L] [Algebr
     rw [IntermediateField.adjoin_map, ht]
   ext z
   simp only [IntermediateField.mem_top, iff_true]
-  have h2 : (z : L) ∈ (IntermediateField.adjoin K t).map F.val := by rw [h1]; exact z.2
+  have h2 : (z : L) ∈ (IntermediateField.adjoin K t).map F.val := by rw [h1]; exact z.property
   obtain ⟨w, hw, hwz⟩ := h2
   have hw' : w ∈ IntermediateField.adjoin K t := hw
   exact Subtype.ext hwz ▸ hw'
@@ -248,7 +248,7 @@ private theorem exists_isDiscreteValuationRing_of_module_finite
   have : FaithfulSMul ↥R'.toSubring L := .trans ↥R'.toSubring K L
   have hinjBC : Function.Injective (algebraMap ↥R'.toSubring ↥C) :=
     injective_algebraMap_of_isScalarTower _ _ L
-  obtain ⟨Q, hQ⟩ := integral_overring_surjective (algebraMap ↥R'.toSubring ↥C)
+  obtain ⟨Q, hQ⟩ := RingHom.IsIntegral.comap_surjective (f := algebraMap ↥R'.toSubring ↥C)
     (fun w => Algebra.IsIntegral.isIntegral w) hinjBC
     ⟨maximalIdeal ↥R'.toSubring, inferInstance⟩
   have hcomap : Q.asIdeal.comap (algebraMap ↥R'.toSubring ↥C) = maximalIdeal ↥R'.toSubring :=
@@ -416,7 +416,7 @@ statement canonical rather than existentially quantified: the inclusion `R → A
 
 Domination is `IsLocalHom (algebraMap R ↥A)`. A ring homomorphism always carries units to units,
 so this single condition is equivalent to `𝔪_A ∩ R = 𝔪_R`, that is to
-`(maximalIdeal ↥A).comap (algebraMap R ↥A) = maximalIdeal R` by `IsLocalRing.local_hom_TFAE`,
+`(maximalIdeal ↥A).comap (algebraMap R ↥A) = maximalIdeal R` by `IsLocalRing.local_hom_tfae`,
 and that is domination as defined in the Stacks Project (Definition 00NO). It is the same
 condition as the one carried by Mathlib's order on `LocalSubring L` (`LocalSubring.le_def`), which
 is not used here because `R` is not given as a subring of `L`. Injectivity of `R → A` is not

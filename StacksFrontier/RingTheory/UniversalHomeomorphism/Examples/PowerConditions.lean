@@ -119,8 +119,8 @@ private theorem zsmul_mem_of_dvd {A : Type*} [CommRing A] {T : Subalgebra ℤ A}
 /-- For `0 < k ≤ p ^ a` and `p` prime, `p ^ (a - v_p k)` divides `(p ^ a).choose k`, where `v_p` is
 the `p`-adic valuation: the valuation of the binomial coefficient is exactly `a - v_p k`. -/
 @[sga "3 VIIA 8.5.1" "vanishing of binomial(p"]
-private theorem pow_sub_padicValNat_dvd_choose {p a k : ℕ} (hp : p.Prime) (hk : k ≠ 0)
-    (hka : k ≤ p ^ a) : p ^ (a - padicValNat p k) ∣ (p ^ a).choose k := by
+private theorem pow_sub_multiplicity_dvd_choose {p a k : ℕ} (hp : p.Prime) (hk : k ≠ 0)
+    (hka : k ≤ p ^ a) : p ^ (a - multiplicity p k) ∣ (p ^ a).choose k := by
   rw [← Nat.factorization_def _ hp, ← Nat.factorization_choose_prime_pow hp hka hk]
   exact Nat.ordProj_dvd _ p
 
@@ -136,8 +136,8 @@ private theorem pow_dvd_choose {p : ℕ} (hp : p.Prime) {n m a : ℕ} (hna : n �
   · simp [Nat.mod_eq_zero_of_dvd (pow_dvd_pow p hma)]
   rcases eq_or_lt_of_le hk with rfl | hklt
   · simp [Nat.mod_eq_zero_of_dvd (pow_dvd_pow p hna)]
-  set v := padicValNat p k with hv
-  have hpv : p ^ v ∣ k := pow_padicValNat_dvd
+  set v := multiplicity p k with hv
+  have hpv : p ^ v ∣ k := pow_multiplicity_dvd p k
   have hva : v < a := by
     by_contra hcon
     exact absurd (Nat.le_of_dvd hk₀ ((pow_dvd_pow p (not_lt.mp hcon)).trans hpv)) (by omega)
@@ -145,7 +145,7 @@ private theorem pow_dvd_choose {p : ℕ} (hp : p.Prime) {n m a : ℕ} (hna : n �
     Nat.mod_eq_zero_of_dvd ((pow_dvd_pow p h).trans hpv)
   have hr' : m ≤ v → (p ^ a - k) % p ^ m = 0 := fun h =>
     Nat.mod_eq_zero_of_dvd ((pow_dvd_pow p h).trans (Nat.dvd_sub (pow_dvd_pow p hva.le) hpv))
-  refine (pow_dvd_pow p ?_).trans (pow_sub_padicValNat_dvd_choose hp hk₀.ne' hk)
+  refine (pow_dvd_pow p ?_).trans (pow_sub_multiplicity_dvd_choose hp hk₀.ne' hk)
   have h₁ : n * (k % p ^ n) ≤ n * p ^ n :=
     Nat.mul_le_mul_left n (Nat.mod_lt _ (pow_pos hp.pos n)).le
   have h₂ : m * ((p ^ a - k) % p ^ m) ≤ m * p ^ m :=
@@ -209,7 +209,7 @@ private abbrev Subfield.powNsmulSet {K : Type*} [Field K] (k : Subfield K) (p : 
 /-- The image of a subfield under its inclusion into the ambient field is the subfield itself. -/
 private theorem Subfield.mem_range_algebraMap_iff {K : Type*} [Field K] {k : Subfield K} {x : K} :
     x ∈ (algebraMap k K).range ↔ x ∈ k :=
-  ⟨fun ⟨y, hy⟩ ↦ hy ▸ y.2, fun hx ↦ ⟨⟨x, hx⟩, rfl⟩⟩
+  ⟨fun ⟨y, hy⟩ ↦ hy ▸ y.property, fun hx ↦ ⟨⟨x, hx⟩, rfl⟩⟩
 
 /-- A subfield has the characteristic of the ambient field, hence also its exponential
 characteristic. -/
@@ -523,7 +523,7 @@ private lemma isAlgebraic_bot (p : ℕ) [Fact p.Prime] [CharP k' p]
   have hq : 0 < ringExpChar ↥(separableClosure k k') ^ e :=
     pow_pos (expChar_pos ↥(separableClosure k k') _) e
   exact IsAlgebraic.of_pow hq
-    (hu ▸ isAlgebraic_bot_of_isSeparable p h hxsep hxnot (mem_separableClosure_iff.mp u.2))
+    (hu ▸ isAlgebraic_bot_of_isSeparable p h hxsep hxnot (mem_separableClosure_iff.mp u.property))
 
 /-! ### Characteristic zero -/
 

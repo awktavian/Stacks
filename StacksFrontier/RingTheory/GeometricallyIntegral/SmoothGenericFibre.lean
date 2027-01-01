@@ -173,8 +173,8 @@ with the equivalence of separability and geometric reducedness of Stacks 030W. -
 @[ega "0 19.6.1" "Sufficiency", ega "0 21.5.1" "special case"]
 theorem FormallySmooth.of_isGeometricallyReduced (k L : Type u) [Field k] [Field L] [Algebra k L]
     [IsGeometricallyReduced k L] : FormallySmooth k L :=
-  (FormallySmooth.iff_isSeparableExtension k L).mpr
-    (((isSeparableExtension_tfae k L (ringExpChar k)).out 1 4).mpr ‹_›)
+  (FormallySmooth.iff_isTranscendentalSeparable k L).mpr
+    (((isTranscendentalSeparable_tfae k L (ringExpChar k)).out 1 4).mpr ‹_›)
 
 /-- **The smooth locus of a geometrically reduced algebra over a field is dense.** This is the
 affine form of the easy direction of Stacks 056V: every prime contains a minimal prime, the
@@ -205,7 +205,7 @@ theorem smoothLocus_eq_iUnion_basicOpen (R A : Type u) [CommRing R] [CommRing A]
       obtain ⟨g, hgp, hg⟩ := IsSmoothAt.exists_notMem_smooth R p.asIdeal
       exact Set.mem_iUnion.mpr ⟨⟨g, hg⟩, (mem_basicOpen g p).mpr hgp⟩)
     (Set.iUnion_subset fun g =>
-      basicOpen_subset_smoothLocus_iff_smooth.mpr g.2)
+      basicOpen_subset_smoothLocus_iff_smooth.mpr g.property)
 
 end DenseSmoothLocus
 
@@ -224,7 +224,7 @@ theorem eq_zero_of_forall_mul_eq_zero_of_dense {A : Type u} [CommRing A] [IsRedu
     (hz : ∀ i, g i * z = 0) : z = 0 := by
   by_contra hz0
   have hne : (basicOpen z : Set (PrimeSpectrum A)).Nonempty := by
-    refine Set.nonempty_iff_ne_empty.mpr fun h => hz0 ?_
+    refine Set.ne_empty_iff_nonempty.mp fun h => hz0 ?_
     exact IsReduced.eq_zero z (basicOpen_eq_bot_iff z |>.mp (TopologicalSpace.Opens.ext h))
   obtain ⟨p, hpz, hpU⟩ := hd.inter_open_nonempty _ (basicOpen z).isOpen hne
   obtain ⟨i, hpi⟩ := Set.mem_iUnion.mp hpU
@@ -297,7 +297,7 @@ theorem exists_smooth_away_dense_genericFibre (D T : Type u) [CommRing D] [IsDom
     rfl
   obtain ⟨t, ht⟩ := (TopologicalSpace.NoetherianSpace.isCompact _).elim_finite_subcover _
     (fun _ => (basicOpen _).isOpen) hcover.subset
-  refine ⟨t.card, fun j => (t.equivFin.symm j).1.1, fun j => (t.equivFin.symm j).1.2,
+  refine ⟨t.card, fun j => (t.equivFin.symm j).val.val, fun j => (t.equivFin.symm j).val.property,
     fun z hz => ?_⟩
   refine eq_zero_of_forall_mul_eq_zero_of_dense _
     ((dense_smoothLocus_of_isGeometricallyReduced (FractionRing D)

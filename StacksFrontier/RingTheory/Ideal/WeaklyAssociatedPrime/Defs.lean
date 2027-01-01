@@ -256,10 +256,6 @@ theorem weaklyAssociated_iff_localization_and_exists_radical_eq
           = IsLocalRing.maximalIdeal (Localization.AtPrime p)) :=
   ⟨weaklyAssociated_iff_localization p, weaklyAssociated_maximalIdeal_iff_exists_radical_eq⟩
 
-
-set_option linter.style.show false
-
-
 open Submodule Ideal
 
 /-- A prime ideal `q` of a commutative ring `R` is a *weakly associated prime* of an `R`-module `M`
@@ -285,7 +281,7 @@ def zeroDivisorsOn05C3 (R : Type*) [CommRing R]
 private lemma colon_bot_singleton_ne_top {R : Type*} [CommRing R] {M : Type*}
     [AddCommGroup M] [Module R M] {m : M} (hm : m ≠ 0) :
     ((⊥ : Submodule R M).colon {m}) ≠ ⊤ :=
-  fun h => hm (by simpa using (Submodule.colon_eq_top_iff_subset _).mp h (Set.mem_singleton m))
+  fun h => hm (by simpa using Submodule.colon_eq_top_iff_subset.mp h (Set.mem_singleton m))
 
 /-- Let `R` be a commutative ring and `M` an `R`-module. The union of the weakly associated primes
 of `M` is the set of zerodivisors on `M`. -/
@@ -378,6 +374,13 @@ def weakAss (R : Type*) [CommRing R] (M : Type*) [AddCommGroup M] [Module R M] :
   {p | ∃ m : M, p.asIdeal ∈ (Submodule.span R {m}).annihilator.minimalPrimes}
 
 variable {R : Type*} [CommRing R] {M : Type*} [AddCommGroup M] [Module R M]
+
+/-- `p` is weakly associated to `M` if and only if `p` is minimal over `Ann_R(m)` for some
+`m : M`. -/
+theorem mem_weakAss_iff {p : PrimeSpectrum R} :
+    p ∈ weakAss R M ↔ ∃ m : M, p.asIdeal ∈ (Submodule.span R {m}).annihilator.minimalPrimes :=
+  Iff.rfl
+
 variable (S : Submonoid R)
 
 /-- The canonical map `ι : Spec(S⁻¹R) → Spec(R)` induced by the localization ring map `R → S⁻¹R`.
@@ -437,17 +440,14 @@ theorem weakAss_localizedModule_eq_image :
     weakAss R (LocalizedModule S M) =
       localizationComap S '' (weakAss (Localization S) (LocalizedModule S M)) := by
   ext p
-  simp only [weakAss, Set.mem_ofPred_eq, Set.mem_image]
+  simp only [mem_weakAss_iff, Set.mem_image]
   constructor
   · rintro ⟨x, hx⟩
-    have hx : p.asIdeal ∈ (Submodule.span R {x}).annihilator.minimalPrimes := hx
     rw [minimalPrimes_annihilator_localizedModule] at hx
     obtain ⟨q, hq, hqp⟩ := hx
     exact ⟨⟨q, hq.left.left⟩, ⟨x, hq⟩, PrimeSpectrum.ext hqp⟩
   · rintro ⟨q, ⟨x, hx⟩, rfl⟩
     refine ⟨x, ?_⟩
-    show (localizationComap S q).asIdeal ∈
-      (Submodule.span R {x}).annihilator.minimalPrimes
     rw [minimalPrimes_annihilator_localizedModule]
     exact ⟨q.asIdeal, hx, rfl⟩
 

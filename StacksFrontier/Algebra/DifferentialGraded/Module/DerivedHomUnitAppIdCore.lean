@@ -205,6 +205,99 @@ theorem homologyMap_homEvaluationComparisonIso_gradedCohomologyIso (n : ℤ)
   · exact DifferentialGradedModule.homologyπ_gradedCohomologyIso_hom
       (DGCategory.representableModule (dgCategory A) K Y) n
 
+/-- The forgetful square of the Hom representation, as three factors, with its innermost one
+identified with the quotient comparison of the two routes to the homotopy category. A step of
+`CochainComplex.coreLHS_eq`. -/
+private theorem coreLHS_eq_hFS0 (Y : CochainComplex A ℤ) :
+    ((DGCategory.homRepresentation (dgCategory A) K).forgetSquareIso).hom.app Y =
+    (DifferentialGradedModule.derivedForget (endAlgebra A K)).map
+        ((DifferentialGradedModule.quasiIsomorphisms' (endAlgebra A K)).Q.map
+          ((homHomotopyFunctorQuotientIso A K).hom.app Y)) ≫
+      (DifferentialGradedModule.derivedForgetFactorization (endAlgebra A K)).hom.app
+          ((DifferentialGradedModule.toHomotopyCategory (endAlgebra A K)).obj
+            ((homComplexesFunctor A K).obj Y)) ≫
+        (DifferentialGradedModule.forgetHomotopyToDerivedCategoryIso (endAlgebra A K)).hom.app
+          ((homComplexesFunctor A K).obj Y) :=
+  (forgetSquareIso_hom_app A K Y).trans
+    (coreLHSEq_comp_left _ (congrArg (DifferentialGradedModule.derivedForget (endAlgebra A K)).map
+      (congrArg (DifferentialGradedModule.quasiIsomorphisms' (endAlgebra A K)).Q.map
+        (complexesQuotientSquareIso_inv_app_onComp A K Y))))
+
+/-- `H^n` of `CochainComplex.coreLHS_eq_hFS0`, with the first factor read as the composite functor
+the right-hand side uses. A step of `CochainComplex.coreLHS_eq`. -/
+private theorem coreLHS_eq_hFS (n : ℤ) (Y : CochainComplex A ℤ) :
+    (DerivedCategory.homologyFunctor (ModuleCat.{0} ℤ) n).map
+      (((DGCategory.homRepresentation (dgCategory A) K).forgetSquareIso).hom.app Y) =
+    ((DifferentialGradedModule.quasiIsomorphisms' (endAlgebra A K)).Q ⋙
+          DifferentialGradedModule.derivedForget (endAlgebra A K) ⋙
+          DerivedCategory.homologyFunctor (ModuleCat.{0} ℤ) n).map
+        ((homHomotopyFunctorQuotientIso A K).hom.app Y) ≫
+      (DerivedCategory.homologyFunctor (ModuleCat.{0} ℤ) n).map
+          ((DifferentialGradedModule.derivedForgetFactorization (endAlgebra A K)).hom.app
+            ((DifferentialGradedModule.toHomotopyCategory (endAlgebra A K)).obj
+              ((homComplexesFunctor A K).obj Y))) ≫
+        (DerivedCategory.homologyFunctor (ModuleCat.{0} ℤ) n).map
+          ((DifferentialGradedModule.forgetHomotopyToDerivedCategoryIso (endAlgebra A K)).hom.app
+            ((homComplexesFunctor A K).obj Y)) :=
+  (congrArg (DerivedCategory.homologyFunctor (ModuleCat.{0} ℤ) n).map
+      (coreLHS_eq_hFS0 A K Y)).trans
+    (((DerivedCategory.homologyFunctor (ModuleCat.{0} ℤ) n).map_comp _ _).trans
+      (coreLHSEq_comp_right _
+        ((DerivedCategory.homologyFunctor (ModuleCat.{0} ℤ) n).map_comp _ _)))
+
+/-- Tag 09LC's identification, as the same three factors followed by two more. A step of
+`CochainComplex.coreLHS_eq`. -/
+private theorem coreLHS_eq_hRHS (n : ℤ) (Y : CochainComplex A ℤ) :
+    (homologyGradedCohomologyIso A K n).hom.app Y =
+    ((DifferentialGradedModule.quasiIsomorphisms' (endAlgebra A K)).Q ⋙
+          DifferentialGradedModule.derivedForget (endAlgebra A K) ⋙
+          DerivedCategory.homologyFunctor (ModuleCat.{0} ℤ) n).map
+        ((homHomotopyFunctorQuotientIso A K).hom.app Y) ≫
+      ((DerivedCategory.homologyFunctor (ModuleCat.{0} ℤ) n).map
+            ((DifferentialGradedModule.derivedForgetFactorization (endAlgebra A K)).hom.app
+              ((DifferentialGradedModule.toHomotopyCategory (endAlgebra A K)).obj
+                ((homComplexesFunctor A K).obj Y))) ≫
+          (DerivedCategory.homologyFunctor (ModuleCat.{0} ℤ) n).map
+              ((DifferentialGradedModule.forgetHomotopyToDerivedCategoryIso
+                (endAlgebra A K)).hom.app
+                ((homComplexesFunctor A K).obj Y)) ≫
+            (DerivedCategory.homologyFunctorFactors (ModuleCat.{0} ℤ) n).hom.app
+              ((DifferentialGradedModule.forgetToCochainComplex (endAlgebra A K)).obj
+                ((homComplexesFunctor A K).obj Y))) ≫
+        (DifferentialGradedModule.gradedCohomologyFunctorIso (endAlgebra A K) n).hom.app
+          ((homComplexesFunctor A K).obj Y) :=
+  (homologyGradedCohomologyIso_hom_app A K n Y).trans
+    (coreLHSEq_comp_mid _ _
+      (DifferentialGradedModule.derivedForgetHomologyIso_hom_app (endAlgebra A K) n
+        ((homComplexesFunctor A K).obj Y)))
+
+/-- The naturality of the factorization of cohomology, at the degreewise comparison. A step of
+`CochainComplex.coreLHS_eq`. -/
+private theorem coreLHS_eq_hnat (n : ℤ) (Y : CochainComplex A ℤ) :
+    (DerivedCategory.homologyFunctor (ModuleCat.{0} ℤ) n).map
+        (DerivedCategory.Q.map ((homEvaluationComparisonIso A K).hom.app Y)) ≫
+      (DerivedCategory.homologyFunctorFactors (ModuleCat.{0} ℤ) n).hom.app
+        ((homEvaluationComplexFunctor A K).obj Y) =
+    (DerivedCategory.homologyFunctorFactors (ModuleCat.{0} ℤ) n).hom.app
+        ((DifferentialGradedModule.forgetToCochainComplex (endAlgebra A K)).obj
+          ((homComplexesFunctor A K).obj Y)) ≫
+      HomologicalComplex.homologyMap ((homEvaluationComparisonIso A K).hom.app Y) n :=
+  DerivedCategory.homologyFunctorFactors_hom_naturality _ n
+
+omit [HasDerivedCategory (ModuleCat ℤ)] in
+/-- `CochainComplex.homologyMap_homEvaluationComparisonIso_gradedCohomologyIso`, in the two
+spellings the two sides of `CochainComplex.coreLHS_eq` use. A step of that theorem. -/
+private theorem coreLHS_eq_hbr (n : ℤ) (Y : CochainComplex A ℤ) :
+    HomologicalComplex.homologyMap ((homEvaluationComparisonIso A K).hom.app Y) n ≫
+      (DGCategory.RightModule.gradedCohomologyIso
+        ((DGCategory.evaluationOnK (dgCategory A) K).obj
+          ((yonedaHomotopyFunctor A).obj
+            ((HomotopyCategory.quotient A (ComplexShape.up ℤ)).obj Y))) PUnit.unit n).hom =
+    (DifferentialGradedModule.gradedCohomologyFunctorIso (endAlgebra A K) n).hom.app
+        ((homComplexesFunctor A K).obj Y) ≫
+      ModuleCat.ofHom (homYonedaCohomologyEquiv A K Y n).toIntLinearEquiv.toLinearMap :=
+  homologyMap_homEvaluationComparisonIso_gradedCohomologyIso A K n Y
+
 /-- **The left-hand side of step 3's equation is [Tag 09LC]'s identification.** The comparison
 `ν⁻¹` of step 3, followed by the identification of the cohomology of the forgetful image with the
 explicit cohomology, *is* `CochainComplex.homologyGradedCohomologyIso` read across the degreewise
@@ -218,87 +311,10 @@ theorem coreLHS_eq (n : ℤ) (Y : CochainComplex A ℤ) :
             ((HomotopyCategory.quotient A (ComplexShape.up ℤ)).obj Y)) PUnit.unit n).hom =
       (homologyGradedCohomologyIso A K n).hom.app Y ≫
         ModuleCat.ofHom (homYonedaCohomologyEquiv A K Y n).toIntLinearEquiv.toLinearMap := by
-  -- The forgetful square of the Hom representation, as three factors, with its innermost one
-  -- identified with the quotient comparison of the two routes to the homotopy category.
-  have hFS0 : ((DGCategory.homRepresentation (dgCategory A) K).forgetSquareIso).hom.app Y =
-      (DifferentialGradedModule.derivedForget (endAlgebra A K)).map
-          ((DifferentialGradedModule.quasiIsomorphisms' (endAlgebra A K)).Q.map
-            ((homHomotopyFunctorQuotientIso A K).hom.app Y)) ≫
-        (DifferentialGradedModule.derivedForgetFactorization (endAlgebra A K)).hom.app
-            ((DifferentialGradedModule.toHomotopyCategory (endAlgebra A K)).obj
-              ((homComplexesFunctor A K).obj Y)) ≫
-          (DifferentialGradedModule.forgetHomotopyToDerivedCategoryIso (endAlgebra A K)).hom.app
-            ((homComplexesFunctor A K).obj Y) :=
-    (forgetSquareIso_hom_app A K Y).trans
-      (coreLHSEq_comp_left _ (congrArg (DifferentialGradedModule.derivedForget (endAlgebra A K)).map
-        (congrArg (DifferentialGradedModule.quasiIsomorphisms' (endAlgebra A K)).Q.map
-          (complexesQuotientSquareIso_inv_app_onComp A K Y))))
-  -- `H^n` of it, with the first factor read as the composite functor the right-hand side uses.
-  have hFS : (DerivedCategory.homologyFunctor (ModuleCat.{0} ℤ) n).map
-        (((DGCategory.homRepresentation (dgCategory A) K).forgetSquareIso).hom.app Y) =
-      ((DifferentialGradedModule.quasiIsomorphisms' (endAlgebra A K)).Q ⋙
-            DifferentialGradedModule.derivedForget (endAlgebra A K) ⋙
-            DerivedCategory.homologyFunctor (ModuleCat.{0} ℤ) n).map
-          ((homHomotopyFunctorQuotientIso A K).hom.app Y) ≫
-        (DerivedCategory.homologyFunctor (ModuleCat.{0} ℤ) n).map
-            ((DifferentialGradedModule.derivedForgetFactorization (endAlgebra A K)).hom.app
-              ((DifferentialGradedModule.toHomotopyCategory (endAlgebra A K)).obj
-                ((homComplexesFunctor A K).obj Y))) ≫
-          (DerivedCategory.homologyFunctor (ModuleCat.{0} ℤ) n).map
-            ((DifferentialGradedModule.forgetHomotopyToDerivedCategoryIso (endAlgebra A K)).hom.app
-              ((homComplexesFunctor A K).obj Y)) :=
-    (congrArg (DerivedCategory.homologyFunctor (ModuleCat.{0} ℤ) n).map hFS0).trans
-      (((DerivedCategory.homologyFunctor (ModuleCat.{0} ℤ) n).map_comp _ _).trans
-        (coreLHSEq_comp_right _
-          ((DerivedCategory.homologyFunctor (ModuleCat.{0} ℤ) n).map_comp _ _)))
-  -- Tag 09LC's identification, as the same three factors followed by two more.
-  have hRHS : (homologyGradedCohomologyIso A K n).hom.app Y =
-      ((DifferentialGradedModule.quasiIsomorphisms' (endAlgebra A K)).Q ⋙
-            DifferentialGradedModule.derivedForget (endAlgebra A K) ⋙
-            DerivedCategory.homologyFunctor (ModuleCat.{0} ℤ) n).map
-          ((homHomotopyFunctorQuotientIso A K).hom.app Y) ≫
-        ((DerivedCategory.homologyFunctor (ModuleCat.{0} ℤ) n).map
-              ((DifferentialGradedModule.derivedForgetFactorization (endAlgebra A K)).hom.app
-                ((DifferentialGradedModule.toHomotopyCategory (endAlgebra A K)).obj
-                  ((homComplexesFunctor A K).obj Y))) ≫
-            (DerivedCategory.homologyFunctor (ModuleCat.{0} ℤ) n).map
-                ((DifferentialGradedModule.forgetHomotopyToDerivedCategoryIso
-                  (endAlgebra A K)).hom.app
-                  ((homComplexesFunctor A K).obj Y)) ≫
-              (DerivedCategory.homologyFunctorFactors (ModuleCat.{0} ℤ) n).hom.app
-                ((DifferentialGradedModule.forgetToCochainComplex (endAlgebra A K)).obj
-                  ((homComplexesFunctor A K).obj Y))) ≫
-          (DifferentialGradedModule.gradedCohomologyFunctorIso (endAlgebra A K) n).hom.app
-            ((homComplexesFunctor A K).obj Y) :=
-    (homologyGradedCohomologyIso_hom_app A K n Y).trans
-      (coreLHSEq_comp_mid _ _
-        (DifferentialGradedModule.derivedForgetHomologyIso_hom_app (endAlgebra A K) n
-          ((homComplexesFunctor A K).obj Y)))
-  -- The naturality of the factorization of cohomology, at the degreewise comparison.
-  have hnat : (DerivedCategory.homologyFunctor (ModuleCat.{0} ℤ) n).map
-          (DerivedCategory.Q.map ((homEvaluationComparisonIso A K).hom.app Y)) ≫
-        (DerivedCategory.homologyFunctorFactors (ModuleCat.{0} ℤ) n).hom.app
-          ((homEvaluationComplexFunctor A K).obj Y) =
-      (DerivedCategory.homologyFunctorFactors (ModuleCat.{0} ℤ) n).hom.app
-          ((DifferentialGradedModule.forgetToCochainComplex (endAlgebra A K)).obj
-            ((homComplexesFunctor A K).obj Y)) ≫
-        HomologicalComplex.homologyMap ((homEvaluationComparisonIso A K).hom.app Y) n :=
-    DerivedCategory.homologyFunctorFactors_hom_naturality _ n
-  -- The intertwining, in the two spellings the two sides use.
-  have hbr : HomologicalComplex.homologyMap ((homEvaluationComparisonIso A K).hom.app Y) n ≫
-        (DGCategory.RightModule.gradedCohomologyIso
-          ((DGCategory.evaluationOnK (dgCategory A) K).obj
-            ((yonedaHomotopyFunctor A).obj
-              ((HomotopyCategory.quotient A (ComplexShape.up ℤ)).obj Y))) PUnit.unit n).hom =
-      (DifferentialGradedModule.gradedCohomologyFunctorIso (endAlgebra A K) n).hom.app
-          ((homComplexesFunctor A K).obj Y) ≫
-        ModuleCat.ofHom (homYonedaCohomologyEquiv A K Y n).toIntLinearEquiv.toLinearMap :=
-    homologyMap_homEvaluationComparisonIso_gradedCohomologyIso A K n Y
   refine (coreLHS_step2 A K n Y).trans ?_
-  refine Eq.trans (coreLHSEq_comp_left _ hFS) ?_
-  refine Eq.trans ?_ (congrArg (fun t => t ≫ ModuleCat.ofHom
-    (homYonedaCohomologyEquiv A K Y n).toIntLinearEquiv.toLinearMap) hRHS).symm
-  exact coreLHSEq_assemble _ _ _ _ _ _ _ _ _ _ hnat hbr
+  refine Eq.trans (coreLHSEq_comp_left _ (coreLHS_eq_hFS A K n Y)) ?_
+  rw [coreLHS_eq_hRHS A K n Y]
+  exact coreLHSEq_assemble _ _ _ _ _ _ _ _ _ _ (coreLHS_eq_hnat A K n Y) (coreLHS_eq_hbr A K n Y)
 
 omit [HasDerivedCategory (ModuleCat ℤ)] in
 /-- The hypothesis `hc` of `CochainComplex.coreRHS_mk`, for a cocycle of the Yoneda right module
@@ -310,10 +326,10 @@ private theorem hc_rightShift (n : ℤ) (Y : CochainComplex A ℤ) {j : ℤ} (h 
       (DGCategory.yonedaRightModule (dgCategory A) Y) K j))
     (γ : (dgCategory A).Hom K (((dgShiftAxiomBIso A).shiftFunctor n).obj Y) 0)
     (hγ : γ = HomComplex.Cochain.rightShift
-      (a.1 : HomComplex.Cochain K Y j) n 0 h) :
+      (a.val : HomComplex.Cochain K Y j) n 0 h) :
     (dgShiftAxiomBIso A).toShift n K Y 0
         ((DGCategory.RightModule.gradedCocyclesShiftEquiv'
-          (DGCategory.yonedaRightModule (dgCategory A) Y) n K h).symm a).1 = γ := by
+          (DGCategory.yonedaRightModule (dgCategory A) Y) n K h).symm a).val = γ := by
   subst h
   subst hγ
   rfl

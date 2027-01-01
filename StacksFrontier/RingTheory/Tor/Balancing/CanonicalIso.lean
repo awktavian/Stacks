@@ -301,8 +301,6 @@ noncomputable def HthirdMap {A B : DoubleCx R} (Ψ : DCxHom A B) (i : ℕ) :
     Hthird A i →ₗ[R] Hthird B i :=
   homologyMap (totChainHom Ψ) i
 
--- Without this option, `rw` does not find its pattern in this proof.
-set_option backward.isDefEq.respectTransparency false in
 /-- Naturality of the `R`-edge comparison: for `Ψ : A → B`, the square relating `cmpR A`,
 `cmpR B`, `HthirdMap Ψ` and `Ψ.RHomMap` commutes. -/
 theorem cmpR_natural {A B : DoubleCx R}

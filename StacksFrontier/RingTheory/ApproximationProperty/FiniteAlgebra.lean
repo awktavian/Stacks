@@ -187,7 +187,7 @@ theorem of_finite {A : Type u} [CommRing A] [IsLocalRing A] [IsNoetherianRing A]
     (hA : HasApproximationProperty A) {B : Type v} [CommRing B] [IsLocalRing B] [Algebra A B]
     [Module.Finite A B] : HasApproximationProperty B := by
   have : IsLocalHom (algebraMap A B) :=
-    ((IsLocalRing.local_hom_TFAE (algebraMap A B)).out 5 1).mp
+    ((IsLocalRing.local_hom_tfae (algebraMap A B)).out 5 1).mp
       (IsLocalRing.eq_maximalIdeal
         (Ideal.isMaximal_under_of_isIntegral_of_isMaximal (R := A) (maximalIdeal B)))
   obtain ⟨e⟩ := AdicCompletion.nonempty_algEquiv_tensorProduct_of_isLocalRing A B

@@ -127,8 +127,8 @@ a finite module over a local ring which is contained in `𝔪` times itself is z
 theorem eq_zero_of_top_le_maximalSmul [IsLocalRing R] [Module.Finite R M]
     (h : (⊤ : Submodule R M) ≤ maximalIdeal R • (⊤ : Submodule R M)) (m : M) : m = 0 := by
   have hbot : (⊤ : Submodule R M) = ⊥ :=
-    Submodule.eq_bot_of_le_smul_of_le_jacobson_bot (maximalIdeal R) ⊤ Module.Finite.fg_top h
-      (by rw [IsLocalRing.jacobson_eq_maximalIdeal (⊥ : Ideal R) bot_ne_top])
+    Submodule.eq_bot_of_le_smul_of_le_jacobson (maximalIdeal R) ⊤ Module.Finite.fg_top h
+      (IsLocalRing.ringJacobson_eq_maximalIdeal R).ge
   exact (Submodule.eq_bot_iff _).mp hbot m Submodule.mem_top
 
 end Algebra

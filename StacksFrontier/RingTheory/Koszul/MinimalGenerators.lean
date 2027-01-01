@@ -154,7 +154,7 @@ theorem length_eq_and_isRegular_of_ofList_eq_of_length_le [IsNoetherianRing A] [
     refine not_isWeaklyRegular_append_zero gs (List.replicate k (0 : A))
       (by rw [hspan]; exact ofList_ne_top_of_isRegular hreg) ?_
     rw [hfs, hk, List.replicate_succ] at hfsreg
-    exact hfsreg.1
+    exact hfsreg.toIsWeaklyRegular
   refine ⟨by omega, ?_⟩
   rwa [hfs, hm0, List.replicate_zero, List.append_nil] at hfsreg
 
@@ -297,7 +297,7 @@ theorem exists_isRegular_ofList_eq_of_injective_mapQ_maximalIdeal
   rw [← hrsJ, spanFinrank_eq_length_of_isRegular rs hrs] at hlen
   obtain ⟨-, hregfs⟩ := length_eq_and_isRegular_of_ofList_eq_of_length_le (xs ++ ys) rs
     hlen (hxysJ.trans hrsJ.symm) hrs
-  obtain ⟨hw1, hw2⟩ := (isWeaklyRegular_append_iff A xs ys).mp hregfs.1
+  obtain ⟨hw1, hw2⟩ := (isWeaklyRegular_append_iff A xs ys).mp hregfs.toIsWeaklyRegular
   have hmapJ : Ideal.ofList (ys.map (Ideal.Quotient.mk I)) = J.map (Ideal.Quotient.mk I) := by
     rw [← Ideal.map_ofList, ← hxysJ, Ideal.ofList_append, Ideal.map_sup, hxsI,
       Ideal.map_quotient_self, bot_sup_eq]

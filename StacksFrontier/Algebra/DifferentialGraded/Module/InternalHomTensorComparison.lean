@@ -114,24 +114,24 @@ def evalPair (T : Bimodule A B) {N : DifferentialGradedModule.{u, u, u} B} {q p 
 /-- `DifferentialGraded.Bimodule.evalPair` sends `t` to `y · f t`. -/
 theorem evalPair_apply (T : Bimodule A B) {N : DifferentialGradedModule.{u, u, u} B} {q p : ℤ}
     (y : N.grading q) (f : (homDualModule T).grading p) (t : T.rightModule.M) :
-    (evalPair T y f).1 t =
-      MulOpposite.op ((((homDualPresentation T).homogeneousEquiv p) f).1 t) • (y : N.M) := rfl
+    (evalPair T y f).val t =
+      MulOpposite.op ((((homDualPresentation T).homogeneousEquiv p) f).val t) • (y : N.M) := rfl
 
 /-- `DifferentialGraded.Bimodule.evalPair` is additive in the element of `S`. -/
 theorem evalPair_add_right (T : Bimodule A B) {N : DifferentialGradedModule.{u, u, u} B}
     {q p : ℤ} (y : N.grading q) (f g : (homDualModule T).grading p) :
     evalPair T y (f + g) = evalPair T y f + evalPair T y g := by
   have ht : ∀ t : T.rightModule.M,
-      ((((homDualPresentation T).homogeneousEquiv p) (f + g)).1 t : B.A) =
-        (((homDualPresentation T).homogeneousEquiv p) f).1 t +
-          (((homDualPresentation T).homogeneousEquiv p) g).1 t := fun t =>
-    congrArg (fun z : HomogeneousMap B T.rightModule (regularModule B) p => z.1 t)
+      ((((homDualPresentation T).homogeneousEquiv p) (f + g)).val t : B.A) =
+        (((homDualPresentation T).homogeneousEquiv p) f).val t +
+          (((homDualPresentation T).homogeneousEquiv p) g).val t := fun t =>
+    congrArg (fun z : HomogeneousMap B T.rightModule (regularModule B) p => z.val t)
       (((homDualPresentation T).homogeneousEquiv p).map_add f g)
   refine Subtype.ext (LinearMap.ext fun t => ?_)
-  change MulOpposite.op ((((homDualPresentation T).homogeneousEquiv p) (f + g)).1 t) •
+  change MulOpposite.op ((((homDualPresentation T).homogeneousEquiv p) (f + g)).val t) •
       (y : N.M) =
-    MulOpposite.op ((((homDualPresentation T).homogeneousEquiv p) f).1 t) • (y : N.M) +
-      MulOpposite.op ((((homDualPresentation T).homogeneousEquiv p) g).1 t) • (y : N.M)
+    MulOpposite.op ((((homDualPresentation T).homogeneousEquiv p) f).val t) • (y : N.M) +
+      MulOpposite.op ((((homDualPresentation T).homogeneousEquiv p) g).val t) • (y : N.M)
   rw [ht t, MulOpposite.op_add, add_smul]
 
 /-- `DifferentialGraded.Bimodule.evalPair` is `R`-linear in the element of `S`. -/
@@ -139,14 +139,14 @@ theorem evalPair_smul_right (T : Bimodule A B) {N : DifferentialGradedModule.{u,
     {q p : ℤ} (r : R) (y : N.grading q) (f : (homDualModule T).grading p) :
     evalPair T y (r • f) = r • evalPair T y f := by
   have ht : ∀ t : T.rightModule.M,
-      ((((homDualPresentation T).homogeneousEquiv p) (r • f)).1 t : B.A) =
-        r • (((homDualPresentation T).homogeneousEquiv p) f).1 t := fun t =>
-    congrArg (fun z : HomogeneousMap B T.rightModule (regularModule B) p => z.1 t)
+      ((((homDualPresentation T).homogeneousEquiv p) (r • f)).val t : B.A) =
+        r • (((homDualPresentation T).homogeneousEquiv p) f).val t := fun t =>
+    congrArg (fun z : HomogeneousMap B T.rightModule (regularModule B) p => z.val t)
       (((homDualPresentation T).homogeneousEquiv p).map_smul r f)
   refine Subtype.ext (LinearMap.ext fun t => ?_)
-  change MulOpposite.op ((((homDualPresentation T).homogeneousEquiv p) (r • f)).1 t) •
+  change MulOpposite.op ((((homDualPresentation T).homogeneousEquiv p) (r • f)).val t) •
       (y : N.M) =
-    r • MulOpposite.op ((((homDualPresentation T).homogeneousEquiv p) f).1 t) • (y : N.M)
+    r • MulOpposite.op ((((homDualPresentation T).homogeneousEquiv p) f).val t) • (y : N.M)
   rw [ht t, MulOpposite.op_smul, smul_assoc]
 
 /-- `DifferentialGraded.Bimodule.evalPair` is additive in the element of `N`. -/
@@ -154,10 +154,10 @@ theorem evalPair_add_left (T : Bimodule A B) {N : DifferentialGradedModule.{u, u
     {q p : ℤ} (y z : N.grading q) (f : (homDualModule T).grading p) :
     evalPair T (y + z) f = evalPair T y f + evalPair T z f := by
   refine Subtype.ext (LinearMap.ext fun t => ?_)
-  change MulOpposite.op ((((homDualPresentation T).homogeneousEquiv p) f).1 t) •
+  change MulOpposite.op ((((homDualPresentation T).homogeneousEquiv p) f).val t) •
       ((y : N.M) + (z : N.M)) =
-    MulOpposite.op ((((homDualPresentation T).homogeneousEquiv p) f).1 t) • (y : N.M) +
-      MulOpposite.op ((((homDualPresentation T).homogeneousEquiv p) f).1 t) • (z : N.M)
+    MulOpposite.op ((((homDualPresentation T).homogeneousEquiv p) f).val t) • (y : N.M) +
+      MulOpposite.op ((((homDualPresentation T).homogeneousEquiv p) f).val t) • (z : N.M)
   rw [smul_add]
 
 /-- `DifferentialGraded.Bimodule.evalPair` is `R`-linear in the element of `N`. -/
@@ -165,9 +165,9 @@ theorem evalPair_smul_left (T : Bimodule A B) {N : DifferentialGradedModule.{u, 
     {q p : ℤ} (r : R) (y : N.grading q) (f : (homDualModule T).grading p) :
     evalPair T (r • y) f = r • evalPair T y f := by
   refine Subtype.ext (LinearMap.ext fun t => ?_)
-  change MulOpposite.op ((((homDualPresentation T).homogeneousEquiv p) f).1 t) •
+  change MulOpposite.op ((((homDualPresentation T).homogeneousEquiv p) f).val t) •
       (r • (y : N.M)) =
-    r • MulOpposite.op ((((homDualPresentation T).homogeneousEquiv p) f).1 t) • (y : N.M)
+    r • MulOpposite.op ((((homDualPresentation T).homogeneousEquiv p) f).val t) • (y : N.M)
   exact smul_comm _ r _
 
 /-- The comparison on a pair of homogeneous pieces, as an `R`-bilinear map. -/
@@ -277,8 +277,8 @@ theorem homModule_val_ext (T : Bimodule A B) (N : DifferentialGradedModule.{u, u
     {i j : ℤ} (hij : i = j) (u : (homPresentation T N).module.grading i)
     (v : (homPresentation T N).module.grading j)
     (h : ∀ (k : ℤ) (t : T.rightModule.grading k),
-      ((((homPresentation T N).homogeneousEquiv i) u).1 (t : T.rightModule.M) : N.M) =
-        ((((homPresentation T N).homogeneousEquiv j) v).1 (t : T.rightModule.M) : N.M)) :
+      ((((homPresentation T N).homogeneousEquiv i) u).val (t : T.rightModule.M) : N.M) =
+        ((((homPresentation T N).homogeneousEquiv j) v).val (t : T.rightModule.M) : N.M)) :
     (u : (homPresentation T N).module.M) = (v : (homPresentation T N).module.M) := by
   subst hij
   rw [((homPresentation T N).homogeneousEquiv i).injective
@@ -313,9 +313,9 @@ theorem homogeneousEquiv_evalGraded (T : Bimodule A B)
 private theorem homogeneousEquiv_evalGraded_apply (T : Bimodule A B)
     {N : DifferentialGradedModule.{u, u, u} B} {q p : ℤ} (y : N.grading q)
     (f : (homDualModule T).grading p) (t : T.rightModule.M) :
-    ((((homPresentation T N).homogeneousEquiv (q + p)) (evalGraded T y f)).1 t : N.M) =
-      MulOpposite.op ((((homDualPresentation T).homogeneousEquiv p) f).1 t) • (y : N.M) :=
-  (congrArg (fun z : HomogeneousMap B T.rightModule N (q + p) => z.1 t)
+    ((((homPresentation T N).homogeneousEquiv (q + p)) (evalGraded T y f)).val t : N.M) =
+      MulOpposite.op ((((homDualPresentation T).homogeneousEquiv p) f).val t) • (y : N.M) :=
+  (congrArg (fun z : HomogeneousMap B T.rightModule N (q + p) => z.val t)
     (homogeneousEquiv_evalGraded T y f)).trans (evalPair_apply T y f t)
 
 /-- **The comparison adds degrees.** -/
@@ -362,7 +362,7 @@ theorem evalTotal_balance_graded (T : Bimodule A B) (N : DifferentialGradedModul
   intro k t
   rw [homogeneousEquiv_evalGraded_apply, homogeneousEquiv_evalGraded_apply,
     homDualBimodule_action_apply T n p k b f t]
-  change MulOpposite.op ((((homDualPresentation T).homogeneousEquiv p) f).1
+  change MulOpposite.op ((((homDualPresentation T).homogeneousEquiv p) f).val
       (t : T.rightModule.M)) • (MulOpposite.op (b : B.A) • (y : N.M)) = _
   rw [smul_smul, ← MulOpposite.op_mul]
 
@@ -399,31 +399,31 @@ theorem evalTotal_d_graded (T : Bimodule A B) (N : DifferentialGradedModule.{u, 
     refine ((homPresentation T N).homogeneousEquiv (q + p + 1)).injective
       (homogeneousMap_ext fun k t => ?_)
     have hL : ((((homPresentation T N).homogeneousEquiv (q + p + 1))
-          ((homPresentation T N).module.gradedDifferential (q + p) (evalGraded T x f))).1
+          ((homPresentation T N).module.gradedDifferential (q + p) (evalGraded T x f))).val
           (t : T.rightModule.M) : N.M) =
-        N.d (MulOpposite.op ((((homDualPresentation T).homogeneousEquiv p) f).1
+        N.d (MulOpposite.op ((((homDualPresentation T).homogeneousEquiv p) f).val
             (t : T.rightModule.M)) • (x : N.M)) -
           DifferentialGraded.gradedSign R (q + p) •
-            (MulOpposite.op ((((homDualPresentation T).homogeneousEquiv p) f).1
+            (MulOpposite.op ((((homDualPresentation T).homogeneousEquiv p) f).val
               (T.rightModule.d (t : T.rightModule.M))) • (x : N.M)) := by
       rw [(homPresentation T N).map_d (q + p) (evalGraded T x f), homogeneousEquiv_evalGraded]
       rfl
     have hW1 : ((((homPresentation T N).homogeneousEquiv (q + p + 1))
-          (⟨_, hmem1⟩ : (homPresentation T N).module.grading (q + p + 1))).1
+          (⟨_, hmem1⟩ : (homPresentation T N).module.grading (q + p + 1))).val
           (t : T.rightModule.M) : N.M) =
-        MulOpposite.op ((((homDualPresentation T).homogeneousEquiv p) f).1
+        MulOpposite.op ((((homDualPresentation T).homogeneousEquiv p) f).val
           (t : T.rightModule.M)) • N.d (x : N.M) := by
       refine (homogeneousEquiv_val_apply_congr (homPresentation T N)
         (show q + p + 1 = q + 1 + p by omega) _
         (evalGraded T (N.gradedDifferential q x) f) rfl t).trans
         (homogeneousEquiv_evalGraded_apply T (N.gradedDifferential q x) f t)
     have hW2 : ((((homPresentation T N).homogeneousEquiv (q + p + 1))
-          (⟨_, hmem2⟩ : (homPresentation T N).module.grading (q + p + 1))).1
+          (⟨_, hmem2⟩ : (homPresentation T N).module.grading (q + p + 1))).val
           (t : T.rightModule.M) : N.M) =
-        MulOpposite.op (B.d ((((homDualPresentation T).homogeneousEquiv p) f).1
+        MulOpposite.op (B.d ((((homDualPresentation T).homogeneousEquiv p) f).val
               (t : T.rightModule.M)) -
             DifferentialGraded.gradedSign R p •
-              ((((homDualPresentation T).homogeneousEquiv p) f).1
+              ((((homDualPresentation T).homogeneousEquiv p) f).val
                 (T.rightModule.d (t : T.rightModule.M)) : B.A)) • (x : N.M) := by
       refine (homogeneousEquiv_val_apply_congr (homPresentation T N)
         (show q + p + 1 = q + (p + 1) by omega) _
@@ -431,23 +431,23 @@ theorem evalTotal_d_graded (T : Bimodule A B) (N : DifferentialGradedModule.{u, 
       rw [homogeneousEquiv_evalGraded, evalPair_apply]
       exact congrArg (fun c : B.A => MulOpposite.op c • (x : N.M))
         (congrArg (fun z : HomogeneousMap B T.rightModule (regularModule B) (p + 1) =>
-          z.1 (t : T.rightModule.M)) ((homDualPresentation T).map_d p f))
+          z.val (t : T.rightModule.M)) ((homDualPresentation T).map_d p f))
     rw [hL]
     have hRsum : ((((homPresentation T N).homogeneousEquiv (q + p + 1))
           ((⟨_, hmem1⟩ : (homPresentation T N).module.grading (q + p + 1)) +
             (q.negOnePow : ℤ) •
-              (⟨_, hmem2⟩ : (homPresentation T N).module.grading (q + p + 1)))).1
+              (⟨_, hmem2⟩ : (homPresentation T N).module.grading (q + p + 1)))).val
           (t : T.rightModule.M) : N.M) =
         ((((homPresentation T N).homogeneousEquiv (q + p + 1))
-            (⟨_, hmem1⟩ : (homPresentation T N).module.grading (q + p + 1))).1
+            (⟨_, hmem1⟩ : (homPresentation T N).module.grading (q + p + 1))).val
             (t : T.rightModule.M) : N.M) +
           (q.negOnePow : ℤ) • ((((homPresentation T N).homogeneousEquiv (q + p + 1))
-            (⟨_, hmem2⟩ : (homPresentation T N).module.grading (q + p + 1))).1
+            (⟨_, hmem2⟩ : (homPresentation T N).module.grading (q + p + 1))).val
             (t : T.rightModule.M) : N.M) := by
       rw [map_add, map_zsmul]
       rfl
     rw [hRsum, hW1, hW2, N.leibniz_apply q (x : N.M) x.property
-      ((((homDualPresentation T).homogeneousEquiv p) f).1 (t : T.rightModule.M)),
+      ((((homDualPresentation T).homogeneousEquiv p) f).val (t : T.rightModule.M)),
       MulOpposite.op_sub, sub_smul, smul_sub, MulOpposite.op_smul, smul_assoc]
     simp only [← Int.cast_smul_eq_zsmul R (q.negOnePow : ℤ),
       DifferentialGraded.intCast_negOnePow]
@@ -546,7 +546,7 @@ theorem homModuleFunctor_map_evalTotal_graded (T : Bimodule A B)
     (q + p) (evalGraded T y f) t
   refine hpost.trans ((congrArg h.toFun (homogeneousEquiv_evalGraded_apply T y f t)).trans ?_)
   refine Eq.trans ?_ (homogeneousEquiv_evalGraded_apply T (h.gradedMap q y) f t).symm
-  exact h.map_smul (y : L.M) ((((homDualPresentation T).homogeneousEquiv p) f).1
+  exact h.map_smul (y : L.M) ((((homDualPresentation T).homogeneousEquiv p) f).val
     (t : T.rightModule.M))
 
 /-- The internal hom functor acts on the comparison by postcomposition. -/

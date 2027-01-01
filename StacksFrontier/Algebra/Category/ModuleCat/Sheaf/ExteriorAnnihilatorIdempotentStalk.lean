@@ -150,7 +150,7 @@ theorem smul_eq_zero_of_germ_smul_exteriorPower (k : ℕ) {W : Opens (X : Type u
     (Stacks.SheafOfModules.germ_zero (M := A.exteriorPower k) y hy).symm
   rw [A.germWedge_smul y k hy a w]
   exact ha y hy (A.germWedge y k hy w)
-    (A.exteriorPowerStalkEquiv k y (Stacks.SheafOfModules.germ (A.exteriorPower k) y hy w)).2
+    (A.exteriorPowerStalkEquiv k y (Stacks.SheafOfModules.germ (A.exteriorPower k) y hy w)).property
 
 /-- **The first retract condition of Tag 0FJN on a ringed space.** If the germs of `a` annihilate
 the degree-`(n+1)` part of the exterior algebra of every stalk over `W`, then `a • s` is exterior
@@ -444,7 +444,7 @@ theorem smul_eq_self_of_mem_exteriorAnnihilator_over (n : ℕ) (V : (Over U)ᵒ�
   have hann : A.IsExteriorAnnihilated n
       ((exteriorOverPieceIso A U B (n : ℤ)).inv.val.app V
         (y : ToType ((B.exteriorPower n).val.obj V))) :=
-    isExteriorAnnihilated_of_over A U B n _ ((mem_exteriorAnnihilator_obj B n _).mp y.2)
+    isExteriorAnnihilated_of_over A U B n _ ((mem_exteriorAnnihilator_obj B n _).mp y.property)
   have key := A.smul_eq_self_of_isExteriorAnnihilated n a ha
     ((exteriorOverPieceIso A U B (n : ℤ)).inv.val.app V
       (y : ToType ((B.exteriorPower n).val.obj V))) hann

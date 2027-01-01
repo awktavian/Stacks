@@ -126,7 +126,7 @@ theorem relation_classes_surjective {n m : ℕ}
   obtain ⟨y, rfl⟩ := Algebra.Extension.Cotangent.mk_surjective x
   have hy : (y : P.toExtension.Ring) ∈ Ideal.span (Set.range P.relation) := by
     rw [P.span_range_relation_eq_ker]
-    exact y.2
+    exact y.property
   obtain ⟨d, hd⟩ := Ideal.mem_span_range_iff_exists_fun.mp hy
   refine ⟨fun j ↦ algebraMap P.toExtension.Ring A (d j), ?_⟩
   rw [Fintype.linearCombination_apply]

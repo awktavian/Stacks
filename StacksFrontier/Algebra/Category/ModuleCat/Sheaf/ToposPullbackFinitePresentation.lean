@@ -92,8 +92,8 @@ theorem isFinitePresentation_of_locally_presented (M : _root_.SheafOfModules.{u}
     (Subtype.val (p := fun V : C => ∃ P : (M.over V).Presentation, P.IsFinite))
     (fun U => by
       obtain ⟨T, hT⟩ := hM U
-      exact J.superset_covering (fun Z g hg => ⟨⟨Z, hT Z g hg⟩, ⟨𝟙 Z⟩⟩) T.2)
-    (fun i => i.2)
+      exact J.superset_covering (fun Z g hg => ⟨⟨Z, hT Z g hg⟩, ⟨𝟙 Z⟩⟩) T.property)
+    (fun i => i.property)
 
 end Local
 
@@ -207,14 +207,14 @@ namespace Stacks.Sheaves.FinitePresentation
 
 /-! ### Pullback along a morphism of ringed topoi: the global statement -/
 
-section RingedTopos
+section RingedSite
 
 open AlgebraicGeometry Stacks.Sheaves.ToposPullback Stacks.Sheaves.ToposPushforward
 open Stacks.Sheaves.RingedToposModules
 
 universe v u v' u' w w'
 
-variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
+variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w'}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
   [X.J.HasSheafCompose (forget RingCat.{w})]
@@ -262,7 +262,7 @@ instance preservesColimitsOfSize_pullbackModules :
     PreservesColimitsOfSize.{w, w} (f.pullbackModules) :=
   (pullbackAdjPushforwardModules f).leftAdjoint_preservesColimits
 
-end RingedTopos
+end RingedSite
 
 /-! ### Extension of scalars and restriction to a slice site, at the level of presentations -/
 
@@ -361,7 +361,7 @@ open Stacks.Sheaves.RingedToposModules
 
 universe v u v' u' w
 
-variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w}}
+variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [X.J.HasSheafCompose (forget RingCat.{w})]
@@ -407,7 +407,7 @@ open Stacks.Sheaves.RingedToposModules
 
 universe v u v' u' w
 
-variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w}}
+variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [X.J.HasSheafCompose (forget RingCat.{w})]

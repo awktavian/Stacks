@@ -291,7 +291,7 @@ theorem charSMul_mem_dualCarrier (M : DifferentialGradedModule A) (a : A.A)
     rfl
   rw [key]
   exact Submodule.sum_mem _ (fun m _ =>
-    charSMul_mem_dualCarrier_of_mem M ((DirectSum.decompose A.grading a) m).2 hl)
+    charSMul_mem_dualCarrier_of_mem M ((DirectSum.decompose A.grading a) m).property hl)
 
 /-- The carrier of the graded dual, as a left `A`-submodule of the character module. -/
 def dualSub (M : DifferentialGradedModule A) : Submodule A.A (CharacterModule M.M) where

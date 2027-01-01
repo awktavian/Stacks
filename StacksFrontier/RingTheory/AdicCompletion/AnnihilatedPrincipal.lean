@@ -220,7 +220,7 @@ theorem exists_ringKrullDim_quotient_eq_and_le_depth_add {C : Type u} [CommRing 
       FlatLocalCatenary.algebraMap_quot_comp, ← Ideal.map_map, ← hmĈ,
       FlatLocalCatenary.map_maximalIdeal_quot]
   have : IsLocalHom (algebraMap (C ⧸ 𝔨) (Ĉ ⧸ K)) :=
-    ((IsLocalRing.local_hom_TFAE _).out 1 3).mpr (le_of_eq hmax)
+    ((IsLocalRing.local_hom_tfae _).out 1 3).mpr (le_of_eq hmax)
   have hdim : ringKrullDim (C ⧸ 𝔨) = ringKrullDim (Ĉ ⧸ K) :=
     Stacks.FlatLocalDimension.ringKrullDim_eq_of_flat_of_map_maximalIdeal_eq hmax
   have hCMD : Module.IsMaximalCohenMacaulay (C ⧸ 𝔨) (C ⧸ 𝔨) :=

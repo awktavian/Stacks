@@ -112,7 +112,7 @@ theorem range_gradedMap_eq_ker {K L M : LeftModule A} (i : K ⟶ L) (p : L ⟶ M
       DirectSum.gradedProjection_mem K.grading d z⟩, Subtype.ext ?_⟩
     change i.toFun (DirectSum.gradedProjection K.grading d z) = (x : L.M)
     rw [gradedProjection_comm K.grading L.grading i.toFun i.map_grading d z, hz,
-      DirectSum.gradedProjection_of_mem_same L.grading x.2]
+      DirectSum.gradedProjection_of_mem_same L.grading x.property]
 
 /-- A homogeneous character of `L` of degree `n` that kills the image of `i` is the pullback
 along `p` of a homogeneous character of `M` of degree `n`.
@@ -209,7 +209,7 @@ theorem dualMap_exact {K L M : LeftModule A} (i : K ⟶ L) (p : L ⟶ M)
     rw [← DirectSum.sum_support_decompose (dual L).grading y]
     refine Submodule.sum_mem _ (fun n _ => ?_)
     refine mem_range_dualMap_of_mem_grading i p hexact
-      (DirectSum.decompose (dual L).grading y n).2 ?_
+      (DirectSum.decompose (dual L).grading y n).property ?_
     change (dualMap i).toFun (DirectSum.gradedProjection (dual L).grading n y) = 0
     rw [gradedProjection_comm (dual L).grading (dual K).grading (dualMap i).toFun
       (dualMap i).map_grading n y, hy, map_zero]

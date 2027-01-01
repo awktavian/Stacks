@@ -1,8 +1,10 @@
 module
 
 public import Mathlib.Algebra.Category.Grp.AB
+public import Mathlib.CategoryTheory.Abelian.FreydMitchell
 public import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.Sheaf
 public import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.ModuleEmbedding.Opposite
+public import Mathlib.CategoryTheory.Generator.Abelian
 public import StacksFrontier.Homology.Injectives.Sheaf.EpiTopologyEmbedding
 import StacksCore.Tactic.StacksAttribute
 
@@ -30,9 +32,9 @@ Write `B = Ab(C)` for the abelian sheaves on the epimorphism site of `Aᵒᵖ` (
   projective generator and does cover the image of `i`.
 
 The result is `Stacks.Injectives.exists_projectiveSeparator_hom_fullyFaithful_exact`, which
-states the whole of the last display of Tag 05PR, and
-`Stacks.Injectives.exists_ring_moduleEmbedding`, the Freyd--Mitchell statement for an arbitrary
-abelian category obtained from it by replacing `A` with an equivalent small category.
+states the whole of the last display of Tag 05PR. The Freyd--Mitchell statement for an arbitrary
+abelian category, which Tag 05PR obtains from it by replacing `A` with an equivalent small
+category, is Mathlib's `CategoryTheory.Abelian.freyd_mitchell`; the tag is registered on it.
 
 ## Main definitions
 
@@ -54,7 +56,6 @@ abelian category obtained from it by replacing `A` with an equivalent small cate
 * `Stacks.Injectives.exists_projectiveSeparator_hom_fullyFaithful_exact`: there is a projective
   generator `P` of `D` for which `X ↦ Hom_D(P, X)` is a fully faithful exact functor
   `A ⥤ Mod_{Mor_D(P,P)}`.
-* `Stacks.Injectives.exists_ring_moduleEmbedding`: the Freyd--Mitchell embedding theorem.
 
 ## Implementation notes
 
@@ -186,23 +187,7 @@ theorem exists_projectiveSeparator_hom_fullyFaithful_exact :
 
 end Small
 
-/-- **The Freyd--Mitchell embedding theorem**, in the form Tag 05PR retrieves it: for every
-abelian category `A` there are a ring `R` and a fully faithful exact functor `A ⥤ Mod_R`.
-
-The functor produced here is `X ↦ Hom_D(P, X)` for a projective generator `P` of the opposite of
-the category of abelian sheaves on the epimorphism site of `Aᵒᵖ`, as in Tag 05PR. The conclusion
-is the same as Mathlib's `CategoryTheory.Abelian.freyd_mitchell`, which carries Tag 05PP and is
-proved instead through Gabriel--Popescu; what Tag 05PR asserts, and what this declaration
-records, is that the theorem is retrieved from Tag 05PN by the route above. -/
-@[stacks 05PR]
-theorem exists_ring_moduleEmbedding (A : Type u) [Category.{v} A] [Abelian A] :
-    ∃ (R : Type (max u v)) (_ : Ring R) (F : A ⥤ ModuleCat.{max u v} R),
-      F.Full ∧ F.Faithful ∧ PreservesFiniteLimits F ∧ PreservesFiniteColimits F := by
-  obtain ⟨P, _, _, hfull, hfaith, hlim, hcolim⟩ :=
-    exists_projectiveSeparator_hom_fullyFaithful_exact (AsSmall.{max u v} A)
-  exact ⟨(End P)ᵐᵒᵖ, inferInstance,
-    AsSmall.equiv.functor ⋙ oppEpiEmbedding (AsSmall.{max u v} A) ⋙ preadditiveCoyonedaObj P,
-    inferInstance, inferInstance, comp_preservesFiniteLimits _ _,
-    comp_preservesFiniteColimits _ _⟩
-
 end Stacks.Injectives
+
+add_to_stacks 05PR "the Freyd--Mitchell embedding theorem, which Tag 05PR retrieves from 05PN"
+  CategoryTheory.Abelian.freyd_mitchell

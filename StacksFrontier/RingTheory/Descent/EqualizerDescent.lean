@@ -139,7 +139,7 @@ noncomputable def equivDescended (hinj : Function.Injective ρ)
     (hmem : ∀ n : N, n ∈ d.descended ↔ n ∈ LinearMap.range ρ) : M ≃ₗ[R] d.descended :=
   LinearEquiv.ofBijective (LinearMap.codRestrict d.descended ρ fun m => (hmem (ρ m)).2 ⟨m, rfl⟩)
     ⟨fun _ _ h => hinj (congrArg Subtype.val h), fun n => by
-      obtain ⟨m, hm⟩ := (hmem n.1).1 n.2
+      obtain ⟨m, hm⟩ := (hmem n.val).1 n.property
       exact ⟨m, Subtype.ext hm⟩⟩
 
 /-- `Module.Descent.Datum.equivDescended` is `ρ` itself. -/

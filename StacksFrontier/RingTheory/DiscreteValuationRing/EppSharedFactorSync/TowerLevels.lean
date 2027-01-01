@@ -74,9 +74,9 @@ theorem familyTowerSolvable_of_forall_terminal (p : ℕ) [Fact p.Prime]
         D.IsWeakSolution := by
   classical
   obtain ⟨K₂, _, _, _, _, _, hsol⟩ :=
-    hprime {i : ι // Module.finrank (L i) (M i) ≠ 1} A K (fun j => B j.1) (fun j => C j.1)
-      (fun j => L j.1) (fun j => M j.1) (fun j => hweak j.1) (fun j => hepp j.1)
-      (fun j => (halt j.1).resolve_left j.2)
+    hprime {i : ι // Module.finrank (L i) (M i) ≠ 1} A K (fun j => B j.val) (fun j => C j.val)
+      (fun j => L j.val) (fun j => M j.val) (fun j => hweak j.val) (fun j => hepp j.val)
+      (fun j => (halt j.val).resolve_left j.property)
   refine ⟨K₂, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, ?_⟩
   intro i
   by_cases h1 : Module.finrank (L i) (M i) = 1
@@ -315,9 +315,9 @@ theorem familyTowerSolvable_of_forall_terminal_or_isWeaklyUnramified (p : ℕ) [
         D.IsWeakSolution := by
   classical
   obtain ⟨K₂, _, _, _, _, _, hsol⟩ :=
-    hprime {i : ι // ¬ IsWeaklyUnramified A (C i)} A K (fun j => B j.1) (fun j => C j.1)
-      (fun j => L j.1) (fun j => M j.1) (fun j => hweak j.1) (fun j => hepp j.1)
-      (fun j => (halt j.1).resolve_left j.2)
+    hprime {i : ι // ¬ IsWeaklyUnramified A (C i)} A K (fun j => B j.val) (fun j => C j.val)
+      (fun j => L j.val) (fun j => M j.val) (fun j => hweak j.val) (fun j => hepp j.val)
+      (fun j => (halt j.val).resolve_left j.property)
   refine ⟨K₂, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, ?_⟩
   intro i
   by_cases hw : IsWeaklyUnramified A (C i)

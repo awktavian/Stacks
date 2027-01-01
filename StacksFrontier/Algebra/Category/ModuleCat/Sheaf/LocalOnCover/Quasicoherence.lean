@@ -220,12 +220,12 @@ private theorem hasGlobalPresentation_iteratedSlice
   let F₀ := SheafOfModules.pushforward.{t} ψ
   let e₀ : SheafOfModules.{t} (R.over f.left) ≌ SheafOfModules.{t} ((R.over U).over f) :=
     SheafOfModules.pushforwardPushforwardEquivalence E (𝟙 _) ψ
-      (by ext : 2; exact R.1.map_id _) (by ext : 2; exact R.1.map_id _)
+      (by ext : 2; exact R.obj.map_id _) (by ext : 2; exact R.obj.map_id _)
   let F := SheafOfModules.pushforward.{max (max u v) v w t} ψ
   let eHi : SheafOfModules.{max (max u v) v w t} (R.over f.left) ≌
       SheafOfModules.{max (max u v) v w t} ((R.over U).over f) :=
     SheafOfModules.pushforwardPushforwardEquivalence E (𝟙 _) ψ
-      (by ext : 2; exact R.1.map_id _) (by ext : 2; exact R.1.map_id _)
+      (by ext : 2; exact R.obj.map_id _) (by ext : 2; exact R.obj.map_id _)
   let : F.IsLeftAdjoint := eHi.symm.isLeftAdjoint_functor
   let : F.PreservesZeroMorphisms := ⟨fun _ _ => rfl⟩
   have hη₁ : F.obj (SheafOfModules.uliftForPresentation.{max u v, v, w, w,
@@ -260,12 +260,12 @@ private theorem hasGlobalPresentation_iteratedSlice_symm
   let F₀ := SheafOfModules.pushforward.{t} φ
   let e₀ : SheafOfModules.{t} (R.over f.left) ≌ SheafOfModules.{t} ((R.over U).over f) :=
     SheafOfModules.pushforwardPushforwardEquivalence E φ (𝟙 _)
-      (by ext : 2; exact R.1.map_id _) (by ext : 2; exact R.1.map_id _)
+      (by ext : 2; exact R.obj.map_id _) (by ext : 2; exact R.obj.map_id _)
   let F := SheafOfModules.pushforward.{max (max u v) v w t} φ
   let eHi : SheafOfModules.{max (max u v) v w t} (R.over f.left) ≌
       SheafOfModules.{max (max u v) v w t} ((R.over U).over f) :=
     SheafOfModules.pushforwardPushforwardEquivalence E φ (𝟙 _)
-      (by ext : 2; exact R.1.map_id _) (by ext : 2; exact R.1.map_id _)
+      (by ext : 2; exact R.obj.map_id _) (by ext : 2; exact R.obj.map_id _)
   let : F.IsLeftAdjoint := eHi.isLeftAdjoint_functor
   let : F.PreservesZeroMorphisms := ⟨fun _ _ => rfl⟩
   have hη₁ : F.obj (SheafOfModules.uliftForPresentation.{max u v, v, w, w,
@@ -417,14 +417,14 @@ theorem isQuasicoherentOnSite_iff_exists_cover_isQuasicoherentOnSite'
     refine ⟨fun W => ?_⟩
     let S := Sieve.ofObjects Z W
     let A : Type (max u v) := {f : Over W // S f.hom}
-    let V : A → C := fun a => a.1.left
-    let g : ∀ a, V a ⟶ W := fun a => a.1.hom
+    let V : A → C := fun a => a.val.left
+    let g : ∀ a, V a ⟶ W := fun a => a.val.hom
     refine ⟨A, V, g, ?_, ?_⟩
     · refine J.superset_covering (fun X f hf => ?_) (hZ W)
       rw [Sieve.mem_ofArrows_iff]
       exact ⟨⟨Over.mk f, hf⟩, 𝟙 X, by simp [V, g]⟩
     · intro a
-      obtain ⟨k, ⟨b⟩⟩ := (Sieve.mem_ofObjects_iff Z a.1.hom).mp a.2
+      obtain ⟨k, ⟨b⟩⟩ := (Sieve.mem_ofObjects_iff Z a.val.hom).mp a.property
       exact hasGlobalPresentation_overMap M b (hpres' k)
 
 /-- **Stacks 03DN, quasi-coherence**, with the universe of the module sections independent of the
@@ -442,8 +442,8 @@ theorem isQuasicoherentOnSite_iff_exists_cover_hasGlobalPresentation'
   constructor
   · intro hM
     let T : Set C := {V | (M.over V).HasGlobalPresentation}
-    let U : T → C := fun i => i.1
-    refine ⟨T, U, ?_, fun i => i.2⟩
+    let U : T → C := fun i => i.val
+    refine ⟨T, U, ?_, fun i => i.property⟩
     intro W
     obtain ⟨I, V, f, hV, hP⟩ := hM.locally_hasGlobalPresentation W
     have hRange : Set.range V ⊆ Set.range U := by

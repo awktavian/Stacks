@@ -42,7 +42,6 @@ private noncomputable def localizedModuleFunctorIsoExtendScalars
       ModuleCat.extendScalars.{u, u, max v u} (algebraMap R (Localization S)) :=
   (exists_extendScalars_iso_localizedModuleFunctor.{u, v} S).some.symm
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Localizing a standard finite free module gives the standard finite free module of the same
 rank over the localized ring. -/
 private theorem localized_finite_free_iso {R : Type u} [CommRing R] (S : Submonoid R) (n : ℕ) :
@@ -200,7 +199,6 @@ private theorem exists_bounded_free_atPrime_model
   rw [← hr]
   exact hPX i
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The general form of [stacks 0BCD], for arbitrary total derived extension-of-scalars data: let
 `R` be a commutative ring, `p` a prime of `R` and `K` a perfect object of `D(R)`. The dimensions
 `dᵢ = dim_{κ(p)} Hⁱ(Dk.functor.obj K)` are finite and only finitely many of them are nonzero, and
@@ -564,7 +562,6 @@ private theorem finrank_homology_totalDerived_comp
   let := (hE.finiteFree i)
   exact finrank_extendScalars.{u, v} φ (Eψ.homology i)
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Extension of scalars carries the standard finite free module to the standard finite free
 module of the same rank: base change of the standard basis is a basis. -/
 theorem extendScalars_standard_free_iso {A B : Type u} [CommRing A] [CommRing B]
@@ -613,9 +610,6 @@ private theorem isPerfect_of_iso {A : Type u} [CommRing A]
   obtain ⟨P, l, r, h₁, h₂, h₃, h₄, ⟨eP⟩⟩ := hX
   exact ⟨P, l, r, h₁, h₂, h₃, h₄, ⟨e.symm ≪≫ eP⟩⟩
 
--- The proof threads six total derived extension-of-scalars data through three successive
--- localizations, and the resulting dependent instance goals exceed the default budget.
-set_option backward.isDefEq.respectTransparency false in
 /-- The general form of [stacks 0BYP], for arbitrary total derived extension-of-scalars data: let
 `R` be a commutative ring, `p` a prime of `R` and `K` a pseudo-coherent object of `D(R)` which is
 bounded below. Set `dᵢ = dim_{κ(p)} Hⁱ(Dk.functor.obj K)`. If `dᵢ = 0` for all `i < a`, then there
@@ -733,7 +727,7 @@ theorem exists_away_bounded_free_complex_representing_of_fibre_vanishing_below_o
   have hcomp : e.toRingEquiv.toRingHom.comp ((algebraMap Rf Lg).comp (algebraMap R Rf)) =
       algebraMap R Lh := by
     ext r
-    show e ((algebraMap Rf Lg) ((algebraMap R Rf) r)) = algebraMap R Lh r
+    change e ((algebraMap Rf Lg) ((algebraMap R Rf) r)) = algebraMap R Lh r
     rw [← IsScalarTower.algebraMap_apply R Rf Lg]
     exact e.commutes r
   have hDeIso : IsIso (De.comparison.app P) := De.comparison_isIso_of_projective P b'

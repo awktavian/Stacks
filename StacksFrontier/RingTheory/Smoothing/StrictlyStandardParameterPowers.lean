@@ -147,7 +147,7 @@ abbrev Vars (d : ℕ) {t : ℕ} (j₀ : Fin t) := Fin d × {j : Fin t // j ≠ j
 noncomputable def zval (d N : ℕ) {t : ℕ} (c : Fin t → K) (j₀ : Fin t) (i : Fin d) :
     MvPolynomial (Vars d j₀) K :=
   Ring.inverse (c j₀) • (X (Sum.inr i) ^ (2 * N) -
-    ∑ j : {j : Fin t // j ≠ j₀}, C (c j.1) * X (Sum.inl (i, j)))
+    ∑ j : {j : Fin t // j ≠ j₀}, C (c j.val) * X (Sum.inl (i, j)))
 
 /-- The substitution eliminating the variables `z_{i j₀}` and renaming the others. -/
 noncomputable def subst (d N : ℕ) {t : ℕ} (c : Fin t → K) (j₀ : Fin t) :
@@ -191,12 +191,12 @@ lemma fwdHom_C (d N : ℕ) {t : ℕ} (c : Fin t → K) (j₀ : Fin t) (r : K) :
 
 /-- A sum over `Fin t` with `j₀` erased is the sum over the subtype `{j // j ≠ j₀}`. -/
 lemma sum_erase_subtype {M : Type*} [AddCommMonoid M] {t : ℕ} (j₀ : Fin t) (f : Fin t → M) :
-    ∑ j ∈ Finset.univ.erase j₀, f j = ∑ j : {j : Fin t // j ≠ j₀}, f j.1 :=
+    ∑ j ∈ Finset.univ.erase j₀, f j = ∑ j : {j : Fin t // j ≠ j₀}, f j.val :=
   Finset.sum_subtype (p := fun j => j ≠ j₀) _ (by simp) f
 
 /-- A sum over `Fin t` splits as the term at `j₀` plus the sum over the indices `j ≠ j₀`. -/
 lemma sum_split (M : Type*) [AddCommMonoid M] {t : ℕ} (j₀ : Fin t) (f : Fin t → M) :
-    ∑ j, f j = f j₀ + ∑ j : {j : Fin t // j ≠ j₀}, f j.1 := by
+    ∑ j, f j = f j₀ + ∑ j : {j : Fin t // j ≠ j₀}, f j.val := by
   rw [← sum_erase_subtype j₀ f, ← Finset.add_sum_erase Finset.univ f (Finset.mem_univ j₀)]
 
 /-- When `c_{j₀}` is invertible, `fwdHom` kills each generator `x_i^{2N} - Σ_j c_j z_{ij}` of
@@ -208,9 +208,9 @@ lemma fwdHom_gen (d N : ℕ) {t : ℕ} (c : Fin t → K) (j₀ : Fin t) (hj : Is
   simp only [map_mul, fwdHom_C, fwdHom_X, subst_inl]
   rw [sum_split _ j₀ (fun j => C (c j) * subst d N c j₀ (Sum.inr (i, j))), subst_inr_self]
   have hre : ∀ j : {j : Fin t // j ≠ j₀},
-      C (c j.1) * subst d N c j₀ (Sum.inr (i, j.1)) = C (c j.1) * X (Sum.inl (i, j)) := by
+      C (c j.val) * subst d N c j₀ (Sum.inr (i, j.val)) = C (c j.val) * X (Sum.inl (i, j)) := by
     intro j
-    rw [subst_inr_of_ne d N c j₀ i j.2]
+    rw [subst_inr_of_ne d N c j₀ i j.property]
   rw [Finset.sum_congr rfl fun j _ => hre j, zval, smul_eq_C_mul, ← mul_assoc,
     ← C_mul, show c j₀ * Ring.inverse (c j₀) = 1 from by rw [Ring.mul_inverse_cancel _ hj],
     C_1, one_mul]
@@ -244,7 +244,7 @@ noncomputable def bwd (d N : ℕ) {t : ℕ} (c : Fin t → K) (j₀ : Fin t) :
     MvPolynomial (Vars d j₀) K →ₐ[K] parameterPowerAlgebra K d N c :=
   MvPolynomial.aeval (Sum.elim
     (fun p : Fin d × {j : Fin t // j ≠ j₀} =>
-      Ideal.Quotient.mk (parameterPowerIdeal d N c) (X (Sum.inr (p.1, p.2.1))))
+      Ideal.Quotient.mk (parameterPowerIdeal d N c) (X (Sum.inr (p.1, p.2.val))))
     (fun i : Fin d => Ideal.Quotient.mk (parameterPowerIdeal d N c) (X (Sum.inl i))))
 
 /-- `bwd` sends a constant `r` to its image in `B`. -/
@@ -258,7 +258,7 @@ lemma bwd_C (d N : ℕ) {t : ℕ} (c : Fin t → K) (j₀ : Fin t) (r : K) :
 lemma bwd_X_inl (d N : ℕ) {t : ℕ} (c : Fin t → K) (j₀ : Fin t)
     (p : Fin d × {j : Fin t // j ≠ j₀}) :
     bwd d N c j₀ (X (Sum.inl p)) =
-      Ideal.Quotient.mk (parameterPowerIdeal d N c) (X (Sum.inr (p.1, p.2.1))) :=
+      Ideal.Quotient.mk (parameterPowerIdeal d N c) (X (Sum.inr (p.1, p.2.val))) :=
   aeval_X _ _
 
 /-- `bwd` sends the variable `x_i` to the class of `x_i` in `B`. -/
@@ -274,7 +274,7 @@ lemma fwd_bwd (d N : ℕ) {t : ℕ} (c : Fin t → K) (j₀ : Fin t) (hj : IsUni
   refine MvPolynomial.algHom_ext fun v => ?_
   obtain ⟨i, j⟩ | i := v
   · change fwd d N c j₀ hj (bwd d N c j₀ (X (Sum.inl (i, j)))) = X (Sum.inl (i, j))
-    rw [bwd_X_inl, fwd_mk, fwdHom_X, subst_inr_of_ne d N c j₀ i j.2]
+    rw [bwd_X_inl, fwd_mk, fwdHom_X, subst_inr_of_ne d N c j₀ i j.property]
   · change fwd d N c j₀ hj (bwd d N c j₀ (X (Sum.inr i))) = X (Sum.inr i)
     rw [bwd_X_inr, fwd_mk, fwdHom_X, subst_inl]
 

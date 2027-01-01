@@ -252,17 +252,17 @@ private theorem exists_fin_span_eq_span_finset (s : Finset R) {k : ℕ} (hk : s.
       rintro _ ⟨i, rfl⟩
       dsimp only
       split_ifs with h
-      · exact Ideal.subset_span (s.equivFin.symm ⟨i, h⟩).2
+      · exact Ideal.subset_span (s.equivFin.symm ⟨i, h⟩).property
       · exact zero_mem _
     · rw [Ideal.span_le]
       intro x hx
       apply Ideal.subset_span
-      refine ⟨⟨s.equivFin ⟨x, hx⟩, lt_of_lt_of_le (s.equivFin ⟨x, hx⟩).2 hk⟩, ?_⟩
+      refine ⟨⟨s.equivFin ⟨x, hx⟩, lt_of_lt_of_le (s.equivFin ⟨x, hx⟩).isLt hk⟩, ?_⟩
       simp
   · intro i
     dsimp only
     split_ifs with h
-    · exact Or.inl (s.equivFin.symm ⟨i, h⟩).2
+    · exact Or.inl (s.equivFin.symm ⟨i, h⟩).property
     · exact Or.inr rfl
 
 /-- **Systems of parameters modulo an ideal.** If `I` is an ideal of a Noetherian local ring
@@ -465,7 +465,7 @@ private theorem span_eq_top_iff_le_span_coe {s : Set (maximalIdeal S)} :
     rw [eq_top_iff]
     intro m _
     have hm : (m : S) ∈ Submodule.map (maximalIdeal S).subtype (Submodule.span S s) :=
-      hmap ▸ h m.2
+      hmap ▸ h m.property
     obtain ⟨t, ht, hteq⟩ := hm
     rwa [show t = m from Subtype.ext hteq] at ht
 
@@ -543,7 +543,7 @@ private theorem spanFinrank_quotient_add_card_le [IsNoetherianRing S] {ι : Type
             ← Set.range_comp]
     · rw [Ideal.span_le, ← hmax]
       rintro _ ⟨j, rfl⟩
-      exact Ideal.mem_map_of_mem _ (z' j).2
+      exact Ideal.mem_map_of_mem _ (z' j).property
   rw [heq]
   calc (Ideal.span (Set.range (mk ∘ ((↑) : maximalIdeal S → S) ∘ z'))).spanFinrank + J.card
       ≤ Module.finrank K (CotangentSpace S ⧸ W) + J.card := by
@@ -578,7 +578,7 @@ private theorem exists_linearIndepOn_finrank_le [IsNoetherianRing S] {ι : Type*
   have hg : ∀ a, mk (g a) = a := Function.surjInv_eq Ideal.Quotient.mk_surjective
   have hgmem : ∀ a ∈ G, g a ∈ maximalIdeal S := fun a ha =>
     mem_maximalIdeal_of_mk_mem (by rw [hg]; exact hGspan ▸ Submodule.subset_span ha)
-  let φ : G → maximalIdeal S := fun a => ⟨g a, hgmem a a.2⟩
+  let φ : G → maximalIdeal S := fun a => ⟨g a, hgmem a a.property⟩
   have hmax : (maximalIdeal S).map mk = maximalIdeal (S ⧸ I) :=
     map_maximalIdeal_of_surjective mk Ideal.Quotient.mk_surjective
   have hrange : Set.range (mk ∘ fun a => (φ a : S)) = (G : Set (S ⧸ I)) := by
@@ -727,11 +727,11 @@ private theorem exists_mul_mem_iff_mem_map (P : Ideal R) [P.IsPrime] (A : Ideal 
     obtain ⟨⟨a, s⟩, hs⟩ := (IsLocalization.mem_map_algebraMap_iff P.primeCompl _).mp hx
     rw [← map_mul] at hs
     obtain ⟨c, hc⟩ := (IsLocalization.eq_iff_exists P.primeCompl _).mp hs
-    refine ⟨c * s, (P.primeCompl.mul_mem c.2 s.2 : (c * s : R) ∈ P.primeCompl), ?_⟩
+    refine ⟨c * s, (P.primeCompl.mul_mem c.property s.property : (c * s : R) ∈ P.primeCompl), ?_⟩
     have : (c * s : R) * x = c * a := by
       rw [← hc]
       ring
-    exact this ▸ Ideal.mul_mem_left _ _ a.2
+    exact this ▸ Ideal.mul_mem_left _ _ a.property
 
 /-- A relation `t q_j ∈ P² + (q_i : i ∈ J)` with `t ∉ P` says exactly that the class of `q_j` in
 the cotangent space of `R_P` lies in the span of the classes of the `q_i, i ∈ J`. -/

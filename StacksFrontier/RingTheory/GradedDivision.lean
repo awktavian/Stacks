@@ -130,7 +130,7 @@ theorem eq_of_pow_mul_eq (ψ χ : A →+* B) (w : ι → B) (hw : ∀ i, w i ∈
   refine RingHom.ext fun x => ?_
   rw [← DirectSum.sum_support_decompose 𝒜 x, map_sum, map_sum]
   refine Finset.sum_congr rfl fun i _ => ?_
-  exact (mul_cancel_left_mem_nonZeroDivisors (hw i)).mp (h i _ (DirectSum.decompose 𝒜 x i).2)
+  exact (mul_cancel_left_mem_nonZeroDivisors (hw i)).mp (h i _ (DirectSum.decompose 𝒜 x i).property)
 
 end Unique
 

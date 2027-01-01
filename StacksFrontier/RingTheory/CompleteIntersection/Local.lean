@@ -208,7 +208,7 @@ theorem IsLocalRing.exists_subset_span_eq_ncard_le {R M : Type*} [CommRing R] [I
     (hX : Submodule.span R X = N) :
     ∃ X' ⊆ X, Submodule.span R X' = N ∧ X'.ncard ≤ N.spanFinrank := by
   have hXN : X ⊆ N := hX ▸ Submodule.subset_span
-  let v : X → N := fun x ↦ ⟨x, hXN x.2⟩
+  let v : X → N := fun x ↦ ⟨x, hXN x.property⟩
   have hv : Submodule.span R (Set.range v) = ⊤ := by
     apply Submodule.map_injective_of_injective N.injective_subtype
     rw [Submodule.map_span, Submodule.map_top, Submodule.range_subtype, ← Set.range_comp]

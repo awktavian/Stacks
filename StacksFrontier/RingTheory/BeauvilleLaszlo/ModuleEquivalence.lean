@@ -216,22 +216,22 @@ private theorem submodule_prod_glueable
   apply Subtype.ext
   apply sub_eq_zero.mp
   let t : Submodule.torsion' R P (Submonoid.powers f) := x - y
-  have htensor : (t.1 : P) ⊗ₜ[R] (1 : S) = 0 := by
-    have h : (x.1 : P) ⊗ₜ[R] (1 : S) = y.1 ⊗ₜ[R] (1 : S) := congrArg Subtype.val hxy
-    change (x.1 - y.1) ⊗ₜ[R] (1 : S) = 0
+  have htensor : (t.val : P) ⊗ₜ[R] (1 : S) = 0 := by
+    have h : (x.val : P) ⊗ₜ[R] (1 : S) = y.val ⊗ₜ[R] (1 : S) := congrArg Subtype.val hxy
+    change (x.val - y.val) ⊗ₜ[R] (1 : S) = 0
     rw [TensorProduct.sub_tmul, h, sub_self]
-  have hp : t.1.1.1 = 0 := by
+  have hp : t.val.val.1 = 0 := by
     have h := congrArg
       (fun x ↦ extendScalarsMap (S := S) ((LinearMap.fst R A B).comp P.subtype)
         ((TensorProduct.comm R P S) x)) htensor
     simpa only [TensorProduct.comm_tmul, map_zero, extendScalarsMap_tmul, one_smul,
       LinearMap.comp_apply, LinearMap.fst_apply, Submodule.subtype_apply] using h
-  have hq : t.1.1.2 = 0 := by
-    obtain ⟨r, hr⟩ := t.2
+  have hq : t.val.val.2 = 0 := by
+    obtain ⟨r, hr⟩ := t.property
     let : IsLocalizedModule (Submonoid.powers f) (LinearMap.id : B →ₗ[R] B) :=
       isLocalizedModule_id (Submonoid.powers f) B (Localization.Away f)
     apply IsLocalizedModule.smul_injective (LinearMap.id : B →ₗ[R] B) r
-    have h := congrArg (fun m : P ↦ m.1.2) hr
+    have h := congrArg (fun m : P ↦ m.val.2) hr
     exact h.trans (smul_zero r).symm
   exact Subtype.ext (Prod.ext hp hq)
 
@@ -266,9 +266,9 @@ private noncomputable abbrev localProjection : kernel f α →ₗ[R] B :=
 
 omit [Module (Localization.Away f) B] [IsScalarTower R (Localization.Away f) B] in
 private theorem kernel_compatibility (m : kernel f α) :
-    LocalizedModule.mkLinearMap (Submonoid.powers (algebraMap R S f)) A m.1.1 =
-      α.symm (1 ⊗ₜ[R] m.1.2) :=
-  sub_eq_zero.mp m.2
+    LocalizedModule.mkLinearMap (Submonoid.powers (algebraMap R S f)) A m.val.1 =
+      α.symm (1 ⊗ₜ[R] m.val.2) :=
+  sub_eq_zero.mp m.property
 
 private theorem localProjection_isLocalizedModule :
     IsLocalizedModule (Submonoid.powers f) (localProjection f α) := by
@@ -289,8 +289,8 @@ private theorem localProjection_isLocalizedModule :
     exact (((α.symm.toLinearMap.restrictScalars R).comp
       (TensorProduct.mk R S B 1)).map_smul (s : R) b).symm
   · intro m n h
-    have he : g m.1.1 = g n.1.1 := by
-      change LocalizedModule.mkLinearMap _ A m.1.1 = LocalizedModule.mkLinearMap _ A n.1.1
+    have he : g m.val.1 = g n.val.1 := by
+      change LocalizedModule.mkLinearMap _ A m.val.1 = LocalizedModule.mkLinearMap _ A n.val.1
       rw [kernel_compatibility, kernel_compatibility]
       exact congrArg (fun b ↦ α.symm (1 ⊗ₜ[R] b)) h
     obtain ⟨s, hs⟩ := IsLocalizedModule.exists_of_eq (S := Submonoid.powers f) he
@@ -334,15 +334,15 @@ private theorem genericProjection_baseChange_bijective
     ext s m
     change l (s • genericProjection f α m) = α.symm (s ⊗ₜ[R] i (T.mkQ m))
     rw [hi]
-    change LocalizedModule.mkLinearMap _ A (s • m.1.1) = α.symm (s ⊗ₜ[R] m.1.2)
+    change LocalizedModule.mkLinearMap _ A (s • m.val.1) = α.symm (s ⊗ₜ[R] m.val.2)
     rw [map_smul]
     rw [kernel_compatibility f α m]
-    rw [show s ⊗ₜ[R] m.1.2 = s • (1 ⊗ₜ[R] m.1.2) by
+    rw [show s ⊗ₜ[R] m.val.2 = s • (1 ⊗ₜ[R] m.val.2) by
       rw [TensorProduct.smul_tmul', smul_eq_mul, mul_one], map_smul]
   have hT : Function.Surjective (fun t : T ↦ (1 : S) ⊗ₜ[R] t) := by
     have ht : ∀ t : T, ∃ n : ℕ, ∀ r ∈ (Ideal.span {f}) ^ n, r • t = 0 := by
       intro t
-      obtain ⟨⟨s, n, rfl⟩, hs⟩ := t.2
+      obtain ⟨⟨s, n, rfl⟩, hs⟩ := t.property
       exact ⟨n, fun r hr ↦ Subtype.ext (smul_eq_zero_of_mem_span_pow hs r hr)⟩
     have htensor :=
       ((_root_.tensorProduct_mk_bijective_of_ideal_power_torsion
@@ -363,10 +363,10 @@ private theorem genericProjection_baseChange_bijective
       exact hqx
     obtain ⟨z, rfl⟩ := hxrange
     obtain ⟨t, rfl⟩ := hT z
-    have hpz : genericProjection f α t.1 = 0 := by
+    have hpz : genericProjection f α t.val = 0 := by
       simpa only [p, LinearMap.lTensor_tmul, Submodule.subtype_apply,
         extendScalarsMap_tmul, one_smul] using hx
-    have ht := genericProjection_injective_on_torsion f α t.1 t.2 hpz
+    have ht := genericProjection_injective_on_torsion f α t.val t.property hpz
     simp only [LinearMap.lTensor_tmul, Submodule.subtype_apply, ht, TensorProduct.tmul_zero]
   · intro y
     have hl : ((LinearMap.range (LocalizedModule.mkLinearMap
@@ -563,17 +563,17 @@ private noncomputable def sectionsKernelEquiv
   letI : Module R (X.localPiece 0) :=
     Module.compHom _ (algebraMap R (Localization.Away f))
   refine
-    { toFun := fun m ↦ ⟨(m.1.1, m.1.2 0), ?_⟩
-      invFun := fun m ↦ ⟨(m.1.1, fun i ↦ ?_), ?_⟩
+    { toFun := fun m ↦ ⟨(m.val.1, m.val.2 0), ?_⟩
+      invFun := fun m ↦ ⟨(m.val.1, fun i ↦ ?_), ?_⟩
       left_inv := ?_
       right_inv := ?_
       map_add' := fun _ _ ↦ rfl
       map_smul' := fun _ _ ↦ rfl }
-  · change LocalizedModule.mkLinearMap _ X.generic m.1.1 -
-      (X.alpha 0).symm (1 ⊗ₜ[R] m.1.2 0) = 0
+  · change LocalizedModule.mkLinearMap _ X.generic m.val.1 -
+      (X.alpha 0).symm (1 ⊗ₜ[R] m.val.2 0) = 0
     rw [sub_eq_zero]
-    exact (X.alpha 0).eq_symm_apply.mpr (m.2.1 0)
-  · exact (show i = 0 from Subsingleton.elim _ _) ▸ m.1.2
+    exact (X.alpha 0).eq_symm_apply.mpr (m.property.1 0)
+  · exact (show i = 0 from Subsingleton.elim _ _) ▸ m.val.2
   · constructor
     · intro i
       have hi : i = 0 := Subsingleton.elim _ _
@@ -583,7 +583,7 @@ private noncomputable def sectionsKernelEquiv
       have hi : i = 0 := Subsingleton.elim _ _
       have hj : j = 0 := Subsingleton.elim _ _
       subst i; subst j
-      exact diagonal_overlap f X 0 m.1.2
+      exact diagonal_overlap f X 0 m.val.2
   · intro m
     apply Subtype.ext
     refine Prod.ext ?_ ?_
@@ -662,7 +662,7 @@ private theorem sectionsLocalEquiv_mk
       (localizationComparisons (fun _ : Fin 1 ↦ f))) (i : Fin 1)
     (m : (construction.{u, v, w} (S := S) f).sections.obj X) :
     sectionsLocalEquiv f X i
-        (canonicalLocalMk (fun _ : Fin 1 ↦ f) _ i m) = m.1.2 i := by
+        (canonicalLocalMk (fun _ : Fin 1 ↦ f) _ i m) = m.val.2 i := by
   have hi : i = 0 := Subsingleton.elim _ _
   subst i
   let := sectionsLocal_isLocalizedModule f X
@@ -700,12 +700,12 @@ private noncomputable def sectionsCounit
             (LocalizedModule.mkLinearMap (Submonoid.powers (algebraMap R S f)) (S ⊗[R] K))) := by
       apply TensorProduct.AlgebraTensorModule.ext
       intro s m
-      change X.alpha i (LocalizedModule.mkLinearMap _ _ (s • m.1.1)) =
+      change X.alpha i (LocalizedModule.mkLinearMap _ _ (s • m.val.1)) =
         (TensorProduct.AlgebraTensorModule.lTensor S S q)
           (canonicalAlpha S (fun _ : Fin 1 ↦ f) K i
             (LocalizedModule.mkLinearMap _ _ (s ⊗ₜ[R] m)))
-      rw [canonicalAlpha_mk, map_smul, map_smul, m.2.1 i]
-      change s • ((1 : S) ⊗ₜ[R] m.1.2 i) = s ⊗ₜ[R]
+      rw [canonicalAlpha_mk, map_smul, map_smul, m.property.1 i]
+      change s • ((1 : S) ⊗ₜ[R] m.val.2 i) = s ⊗ₜ[R]
         (sectionsLocalEquiv f X i (canonicalLocalMk (fun _ : Fin 1 ↦ f) K i m))
       rw [sectionsLocalEquiv_mk, TensorProduct.smul_tmul', smul_eq_mul, mul_one]
     exact DFunLike.congr_fun he t
@@ -746,8 +746,8 @@ private theorem sectionsCounit_naturality
     induction t using TensorProduct.inductionOn with
     | add x y hx hy => simp only [map_add, hx, hy]
     | tmul s m =>
-      change s • g.generic m.1.1 = g.generic (s • m.1.1)
-      exact (g.generic.hom.map_smul s m.1.1).symm
+      change s • g.generic m.val.1 = g.generic (s • m.val.1)
+      exact (g.generic.hom.map_smul s m.val.1).symm
   · funext i
     have hi : i = 0 := Subsingleton.elim _ _
     subst i
@@ -826,13 +826,13 @@ private theorem canonicalSectionsUnit_bijective
   · apply (injective_iff_map_eq_zero η).mpr
     intro m hm
     have hl : LocalizedModule.mkLinearMap (Submonoid.powers f) M m = 0 :=
-      congrArg (fun z ↦ z.1.2 0) hm
+      congrArg (fun z ↦ z.val.2 0) hm
     have ht : m ∈ modulePowerTorsion M f :=
       (IsLocalizedModule.eq_zero_iff (Submonoid.powers f)
         (LocalizedModule.mkLinearMap (Submonoid.powers f) M)).mp hl
     have hi := ((beauvilleLaszloModuleSequence_exactness_iff_powerTorsionMap.1
       R S M f hquot).2.2.2.2 hglue).mp hM
-    have hg : (1 : S) ⊗ₜ[R] m = 0 := congrArg (fun z ↦ z.1.1) hm
+    have hg : (1 : S) ⊗ₜ[R] m = 0 := congrArg (fun z ↦ z.val.1) hm
     have hz : tensorProductPowerTorsionMap (S := S) M f ⟨m, ht⟩ = 0 := by
       apply Subtype.ext
       change m ⊗ₜ[R] (1 : S) = 0
@@ -1072,9 +1072,9 @@ public theorem canonicalToSections_surjective
     ∃ g : M →ₗ[R] Mbar,
       (∀ m : M,
         let x := C.sectionsObj X (g m)
-        C.canonicalGeneric (ModuleCat.of R (ULift.{max u v w} M)) x.1.1 =
+        C.canonicalGeneric (ModuleCat.of R (ULift.{max u v w} M)) x.val.1 =
           1 ⊗ₜ[R] ULift.up m ∧
-          C.canonicalLocal (ModuleCat.of R (ULift.{max u v w} M)) 0 (x.1.2 0) =
+          C.canonicalLocal (ModuleCat.of R (ULift.{max u v w} M)) 0 (x.val.2 0) =
             LocalizedModule.mkLinearMap (Submonoid.powers f) (ULift M) (ULift.up m)) ∧
       glueableModules (S := S) f Mbar ∧
       Function.Bijective

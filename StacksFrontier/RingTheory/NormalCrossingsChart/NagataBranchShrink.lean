@@ -79,7 +79,7 @@ public theorem exists_notMem_forall_mul_mem_nilradical_eq_zero [IsNoetherianRing
     obtain ⟨k, hk⟩ := mem_nilradical.mp hg
     exact IsReduced.eq_zero _ ⟨k, by rw [← map_pow, hk, map_zero]⟩
   choose! m hm using hchoice
-  refine ⟨∏ g ∈ G, (m g : R), Submonoid.prod_mem _ fun g _ => (m g).2, ?_⟩
+  refine ⟨∏ g ∈ G, (m g : R), Submonoid.prod_mem _ fun g _ => (m g).property, ?_⟩
   intro n hn
   rw [← hG] at hn
   induction hn using Submodule.span_induction with
@@ -110,7 +110,7 @@ public theorem isReduced_localization_atPrime_of_forall_mul_eq_zero {s : R}
     rw [show ((v : R) * n) ^ (k + 1) = (v : R) ^ k * ((v : R) * n ^ (k + 1)) by ring, hv,
       mul_zero]
   refine (IsLocalization.mk'_eq_zero_iff n u).mpr
-    ⟨⟨s * (v : R), Submonoid.mul_mem _ (show s ∈ 𝔮.primeCompl from hs𝔮) v.2⟩, ?_⟩
+    ⟨⟨s * (v : R), Submonoid.mul_mem _ (show s ∈ 𝔮.primeCompl from hs𝔮) v.property⟩, ?_⟩
   change s * (v : R) * n = 0
   rw [mul_assoc]
   exact hs _ hnil

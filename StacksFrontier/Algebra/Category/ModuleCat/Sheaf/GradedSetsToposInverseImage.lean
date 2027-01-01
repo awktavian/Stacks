@@ -142,7 +142,7 @@ theorem map_ι_preservesCoproductIso_hom {D : Type*} [Category* D] {E : Type*} [
     F.map (Sigma.ι K i) ≫ (PreservesCoproduct.iso F K).hom =
       Sigma.ι (fun i => F.obj (K i)) i := by
   apply (cancel_mono (PreservesCoproduct.iso F K).inv).1
-  rw [Category.assoc, Iso.hom_inv_id, Category.comp_id, PreservesCoproduct.inv_hom,
+  rw [Category.assoc, Iso.hom_inv_id, Category.comp_id, PreservesCoproduct.iso_inv,
     ι_comp_sigmaComparison]
 
 /-! ### The constant sheaf of integers -/
@@ -242,23 +242,23 @@ theorem equalizerCongrIso_hom_comp_ι {D : Type*} [Category* D] {X Y X' Y' : D} 
 def eqFiber {F G : Sheaf J (Type m)} (a b : F ⟶ G) : Cᵒᵖ ⥤ Type m where
   obj U := { s : F.obj.obj U // a.hom.app U s = b.hom.app U s }
   map {U V} f := ↾fun s =>
-    ⟨F.obj.map f s.1, by
-      refine Eq.trans (a.hom.naturality_apply f s.1)
-        (Eq.trans ?_ (b.hom.naturality_apply f s.1).symm)
-      exact congrArg (G.obj.map f) s.2⟩
+    ⟨F.obj.map f s.val, by
+      refine Eq.trans (a.hom.naturality_apply f s.val)
+        (Eq.trans ?_ (b.hom.naturality_apply f s.val).symm)
+      exact congrArg (G.obj.map f) s.property⟩
   map_id U := by
     ext s
-    exact Functor.map_id_apply F.obj U s.1
+    exact Functor.map_id_apply F.obj U s.val
   map_comp f g := by
     ext s
-    exact Functor.map_comp_apply F.obj f g s.1
+    exact Functor.map_comp_apply F.obj f g s.val
 
 /-- The equation fibre, as a fork of the two morphisms in presheaves. -/
 noncomputable def eqFiberFork {F G : Sheaf J (Type m)} (a b : F ⟶ G) : Fork a.hom b.hom :=
   Fork.ofι (P := eqFiber a b)
-    { app U := ↾fun s => s.1
+    { app U := ↾fun s => s.val
       naturality _ _ _ := rfl }
-    (by ext U s; exact s.2)
+    (by ext U s; exact s.property)
 
 /-- The fork exhibiting the equation fibre is a limit fork. -/
 noncomputable def eqFiberForkIsLimit {F G : Sheaf J (Type m)} (a b : F ⟶ G) :
@@ -327,7 +327,7 @@ noncomputable def eqFiberι {F G : Sheaf J (Type m)} (a b : F ⟶ G) : eqFiberSh
 of the source sheaf. -/
 @[simp]
 theorem eqFiberι_app {F G : Sheaf J (Type m)} (a b : F ⟶ G) (U : Cᵒᵖ)
-    (s : (eqFiber a b).obj U) : (eqFiberι a b).hom.app U s = s.1 :=
+    (s : (eqFiber a b).obj U) : (eqFiberι a b).hom.app U s = s.val :=
   rfl
 
 /-- The comparison with the equalizer is compatible with the two inclusions. -/

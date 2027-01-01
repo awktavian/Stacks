@@ -154,7 +154,7 @@ filtered objects: the image of `F^i I` in `Coker(u)`, realised as `F^i I / F^i A
 `Coker(u) = I / A` by the map the inclusions `F^i A ⟶ A`, `F^i I ⟶ I` induce on cokernels. -/
 public noncomputable def cokernelStep {A I : FilteredObject 𝒜 ℤᵒᵖ} (u : A ⟶ I) (i : ℤᵒᵖ) :
     cokernel (u.natTrans.app i) ⟶ cokernel u.hom :=
-  cokernel.map _ _ (A.filtration.ι.app i) (I.filtration.ι.app i) (u.comm i)
+  cokernel.map _ _ (A.filtration.ι.app i) (I.filtration.ι.app i) (u.comm i).symm
 
 /-- Strictness of `u` at `i` is exactly what makes `F^i I / F^i A ⟶ I / A` a monomorphism: the
 square defining it is a pullback square. -/
@@ -167,7 +167,7 @@ public instance mono_cokernelStep {A I : FilteredObject 𝒜 ℤᵒᵖ} (u : A �
 public lemma cokernelStep_naturality {A I : FilteredObject 𝒜 ℤᵒᵖ} (u : A ⟶ I) {i j : ℤᵒᵖ}
     (f : i ⟶ j) :
     cokernel.map _ _ (A.filtration.diagram.map f) (I.filtration.diagram.map f)
-        (u.natTrans.naturality f).symm ≫ cokernelStep u j = cokernelStep u i := by
+        (u.natTrans.naturality f) ≫ cokernelStep u j = cokernelStep u i := by
   apply coequalizer.hom_ext
   simp only [cokernelStep, cokernel.π_desc_assoc, cokernel.π_desc, Category.assoc]
   rw [← Category.assoc, Filtration.diagram_map_comp_ι_app]
@@ -180,7 +180,7 @@ public noncomputable def cokernelFiltration {A I : FilteredObject 𝒜 ℤᵒᵖ
   obj i := MonoOver.mk (cokernelStep u i)
   map f := MonoOver.homMk
     (cokernel.map _ _ (A.filtration.diagram.map f) (I.filtration.diagram.map f)
-      (u.natTrans.naturality f).symm) (cokernelStep_naturality u f)
+      (u.natTrans.naturality f)) (cokernelStep_naturality u f)
   map_id _ := Subsingleton.elim _ _
   map_comp _ _ := Subsingleton.elim _ _
 

@@ -17,7 +17,7 @@ morphism out of the inverse image of a sheafified Yoneda object.
 
 ## Main definitions
 
-* `RingedTopos.ringedSite` views a ringed topos as its underlying ringed site.
+* `RingedTopos.ringedSite`: a ringed topos as a ringed site, which is the identity.
 * `IsPushforwardGradedAlgebra` specifies the direct-image multiplication and unit by the
   canonical product and terminal comparisons of the right adjoint.
 -/
@@ -32,14 +32,15 @@ namespace Stacks.Sheaves.GradedAlgebraPushforward
 
 universe u u' v v' w w' x x'
 
-/-- A ringed topos, viewed as its underlying ringed site. -/
-public abbrev RingedTopos.ringedSite (X : RingedTopos.{u, u, u}) :
+/-- A ringed topos as a ringed site: a ringed topos is the ringed site presenting it, so this is
+the identity. The statements below write the structure sheaf as `(RingedTopos.ringedSite X).O`. -/
+public abbrev RingedTopos.ringedSite (X : RingedSite.{u, u, u}) :
     RingedSite.{u, u, u} :=
-  { C := X.C, J := X.J, O := X.O }
+  X
 
 /-- The underlying sheaf of a homogeneous piece. -/
 public noncomputable abbrev underlyingPiece
-    {X : RingedTopos.{u, u, u}}
+    {X : RingedSite.{u, u, u}}
     (A : SheafOfModules.GradedAlgebra
       (Stacks.SheafOfModules.Tensor.ringSheaf (RingedTopos.ringedSite X).O)) (n : ℤ) :
     Sheaf X.J (Type u) :=
@@ -48,8 +49,8 @@ public noncomputable abbrev underlyingPiece
 /-- The canonical comparison between the underlying sheaf of a specified
 pushforward piece and the direct image of the source piece. -/
 public noncomputable def pieceComparison
-    {X : RingedTopos.{u, u, u}}
-    {Y : RingedTopos.{u', u', u'}}
+    {X : RingedSite.{u, u, u}}
+    {Y : RingedSite.{u', u', u'}}
     (f : RingedToposHom X Y)
     (A : SheafOfModules.GradedAlgebra
       (Stacks.SheafOfModules.Tensor.ringSheaf (RingedTopos.ringedSite X).O))
@@ -67,8 +68,8 @@ public noncomputable def pieceComparison
 /-- Multiplication and unit of a graded algebra are the canonical direct images
 of the corresponding operations, with the degreewise module identifications. -/
 public def IsPushforwardGradedAlgebra
-    {X : RingedTopos.{u, u, u}}
-    {Y : RingedTopos.{u', u', u'}}
+    {X : RingedSite.{u, u, u}}
+    {Y : RingedSite.{u', u', u'}}
     (f : RingedToposHom X Y)
     (A : SheafOfModules.GradedAlgebra
       (Stacks.SheafOfModules.Tensor.ringSheaf (RingedTopos.ringedSite X).O))
@@ -125,7 +126,7 @@ public def IsPushforwardGradedAlgebra
 /-- The multiplication of a graded algebra, as a morphism from the product of the underlying
 sheaves of sets of two homogeneous pieces to the underlying sheaf of sets of their sum. -/
 public noncomputable def multiplicationSheafMap
-    {X : RingedTopos.{u, u, u}}
+    {X : RingedSite.{u, u, u}}
     (A : SheafOfModules.GradedAlgebra
       (Stacks.SheafOfModules.Tensor.ringSheaf (RingedTopos.ringedSite X).O))
     (i j : ℤ) :
@@ -168,7 +169,7 @@ public noncomputable def multiplicationSheafMap
 /-- A global section of a sheaf of modules, as a map from the terminal sheaf of sets to the
 underlying sheaf of sets. -/
 noncomputable def moduleSectionSheafMap
-    {X : RingedTopos.{v, u, w}}
+    {X : RingedSite.{u, v, w}}
     [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
     [X.J.HasSheafCompose (forget AddCommGrpCat.{w})]
     (M : SheafOfModules ((Stacks.SheafOfModules.Tensor.ringSheaf (J := X.J)) X.O))
@@ -182,13 +183,13 @@ noncomputable def moduleSectionSheafMap
     exact (PresheafOfModules.sections_property s g).symm
 
 /-- The sheaf of sets with value `PUnit` is the terminal sheaf of sets. -/
-noncomputable def terminalPUnitIso {X : RingedTopos.{v, u, w}} :
+noncomputable def terminalPUnitIso {X : RingedSite.{u, v, w}} :
     Sheaf.terminal X.J Types.isTerminalPUnit ≅ ⊤_ (Sheaf X.J (Type w)) :=
   (Sheaf.isTerminalTerminal X.J Types.isTerminalPUnit).uniqueUpToIso
     (terminalIsTerminal (C := Sheaf X.J (Type w)))
 
 noncomputable def unitSheafMap
-    {X : RingedTopos.{u, u, u}}
+    {X : RingedSite.{u, u, u}}
     (A : SheafOfModules.GradedAlgebra
       (Stacks.SheafOfModules.Tensor.ringSheaf (RingedTopos.ringedSite X).O)) :
     (⊤_ (Sheaf X.J (Type u))) ⟶ underlyingPiece A 0 :=
@@ -197,7 +198,7 @@ noncomputable def unitSheafMap
 /-- The global section of a sheaf of modules given by a map from the terminal sheaf of sets to the
 underlying sheaf of sets. -/
 noncomputable def sectionOfUnderlyingMap
-    {X : RingedTopos.{v, u, w}}
+    {X : RingedSite.{u, v, w}}
     [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
     [X.J.HasSheafCompose (forget AddCommGrpCat.{w})]
     (M : SheafOfModules ((Stacks.SheafOfModules.Tensor.ringSheaf (J := X.J)) X.O))
@@ -220,7 +221,7 @@ noncomputable def sectionOfUnderlyingMap
 
 /-- `sectionOfUnderlyingMap` is a right inverse of `moduleSectionSheafMap`. -/
 lemma moduleSectionSheafMap_sectionOfUnderlyingMap
-    {X : RingedTopos.{v, u, w}}
+    {X : RingedSite.{u, v, w}}
     [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
     [X.J.HasSheafCompose (forget AddCommGrpCat.{w})]
     (M : SheafOfModules ((Stacks.SheafOfModules.Tensor.ringSheaf (J := X.J)) X.O))
@@ -251,7 +252,7 @@ lemma moduleSectionSheafMap_sectionOfUnderlyingMap
 
 /-- The direct image of sheaves of sets preserves binary products. -/
 noncomputable def pushforwardProductIso
-    {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
+    {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w'}}
     [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w'})]
     [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
     [Y.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
@@ -264,7 +265,7 @@ noncomputable def pushforwardProductIso
 
 /-- The direct image of sheaves of sets preserves the terminal object. -/
 noncomputable def pushforwardTerminalIso
-    {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
+    {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w'}}
     [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w'})]
     [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
     [Y.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
@@ -278,7 +279,7 @@ noncomputable def pushforwardTerminalIso
 projection. -/
 @[reassoc]
 lemma pushforwardProductIso_hom_fst
-    {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
+    {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w'}}
     [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w'})]
     [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
     [Y.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
@@ -292,7 +293,7 @@ lemma pushforwardProductIso_hom_fst
 projection. -/
 @[reassoc]
 lemma pushforwardProductIso_hom_snd
-    {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
+    {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w'}}
     [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w'})]
     [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
     [Y.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
@@ -303,8 +304,8 @@ lemma pushforwardProductIso_hom_snd
   simp [pushforwardProductIso]
 
 noncomputable def pushforwardMultiplicationMap
-    {X : RingedTopos.{u, u, u}}
-    {Y : RingedTopos.{u', u', u'}}
+    {X : RingedSite.{u, u, u}}
+    {Y : RingedSite.{u', u', u'}}
     (f : RingedToposHom X Y)
     (A : SheafOfModules.GradedAlgebra
       (Stacks.SheafOfModules.Tensor.ringSheaf (RingedTopos.ringedSite X).O)) (i j : ℤ) :
@@ -317,8 +318,8 @@ noncomputable def pushforwardMultiplicationMap
 /-- The underlying sheaf of sets of a direct image of sheaves of modules is the direct image of
 the underlying sheaf of sets. -/
 public noncomputable def pushedPieceUnderlyingIso
-    {X : RingedTopos.{u, u, u}}
-    {Y : RingedTopos.{u', u', u'}}
+    {X : RingedSite.{u, u, u}}
+    {Y : RingedSite.{u', u', u'}}
     (f : RingedToposHom X Y)
     (M : SheafOfModules ((Stacks.SheafOfModules.Tensor.ringSheaf (J := X.J)) X.O)) :
     Stacks.underlyingModuleSheaf Y.J
@@ -329,8 +330,8 @@ public noncomputable def pushedPieceUnderlyingIso
 
 
 noncomputable def pushedMultiplicationSheafMap
-    {X : RingedTopos.{u, u, u}}
-    {Y : RingedTopos.{u', u', u'}}
+    {X : RingedSite.{u, u, u}}
+    {Y : RingedSite.{u', u', u'}}
     (f : RingedToposHom X Y)
     (A : SheafOfModules.GradedAlgebra
       (Stacks.SheafOfModules.Tensor.ringSheaf (RingedTopos.ringedSite X).O)) (i j : ℤ) :
@@ -349,8 +350,8 @@ noncomputable def pushedMultiplicationSheafMap
     (pushedPieceUnderlyingIso f (A.piece (i + j))).inv
 
 private noncomputable def pushedMultiplicationAt
-    {X : RingedTopos.{u, u, u}}
-    {Y : RingedTopos.{u', u', u'}}
+    {X : RingedSite.{u, u, u}}
+    {Y : RingedSite.{u', u', u'}}
     (f : RingedToposHom X Y)
     (A : SheafOfModules.GradedAlgebra
       (Stacks.SheafOfModules.Tensor.ringSheaf (RingedTopos.ringedSite X).O)) (i j : ℤ)
@@ -371,8 +372,8 @@ private noncomputable def pushedMultiplicationAt
           (A.piece j))) U).inv (typeProductElement x y))
 
 noncomputable def pushforwardUnitMap
-    {X : RingedTopos.{u, u, u}}
-    {Y : RingedTopos.{u', u', u'}}
+    {X : RingedSite.{u, u, u}}
+    {Y : RingedSite.{u', u', u'}}
     (f : RingedToposHom X Y)
     (A : SheafOfModules.GradedAlgebra
       (Stacks.SheafOfModules.Tensor.ringSheaf (RingedTopos.ringedSite X).O)) :
@@ -385,8 +386,8 @@ noncomputable def pushforwardUnitMap
 obtained from the unit of the source algebra through the terminal-object comparison of the
 direct image. -/
 @[no_expose] public noncomputable def pushforwardUnitSection
-    {X : RingedTopos.{u, u, u}}
-    {Y : RingedTopos.{u', u', u'}}
+    {X : RingedSite.{u, u, u}}
+    {Y : RingedSite.{u', u', u'}}
     (f : RingedToposHom X Y)
     (A : SheafOfModules.GradedAlgebra
       (Stacks.SheafOfModules.Tensor.ringSheaf (RingedTopos.ringedSite X).O)) :
@@ -398,8 +399,8 @@ direct image. -/
         (A.piece 0))
 
 private lemma moduleSectionSheafMap_pushforwardUnitSection
-    {X : RingedTopos.{u, u, u}}
-    {Y : RingedTopos.{u', u', u'}}
+    {X : RingedSite.{u, u, u}}
+    {Y : RingedSite.{u', u', u'}}
     (f : RingedToposHom X Y)
     (A : SheafOfModules.GradedAlgebra
       (Stacks.SheafOfModules.Tensor.ringSheaf (RingedTopos.ringedSite X).O)) :
@@ -413,8 +414,8 @@ private lemma moduleSectionSheafMap_pushforwardUnitSection
   moduleSectionSheafMap_sectionOfUnderlyingMap (X := Y) _ _
 
 lemma pushforwardUnitSection_eval
-    {X : RingedTopos.{u, u, u}}
-    {Y : RingedTopos.{u', u', u'}}
+    {X : RingedSite.{u, u, u}}
+    {Y : RingedSite.{u', u', u'}}
     (f : RingedToposHom X Y)
     (A : SheafOfModules.GradedAlgebra
       (Stacks.SheafOfModules.Tensor.ringSheaf (RingedTopos.ringedSite X).O))
@@ -427,8 +428,8 @@ lemma pushforwardUnitSection_eval
     (moduleSectionSheafMap_pushforwardUnitSection f A)
 
 noncomputable def transportedMultiplicationMap
-    {X : RingedTopos.{u, u, u}}
-    {Y : RingedTopos.{u', u', u'}}
+    {X : RingedSite.{u, u, u}}
+    {Y : RingedSite.{u', u', u'}}
     (f : RingedToposHom X Y)
     (A : SheafOfModules.GradedAlgebra
       (Stacks.SheafOfModules.Tensor.ringSheaf (RingedTopos.ringedSite X).O))
@@ -443,8 +444,8 @@ noncomputable def transportedMultiplicationMap
     (pieceComparison f A B h (i + j)).inv
 
 lemma transportedMultiplicationMap_comp_pieceComparison
-    {X : RingedTopos.{u, u, u}}
-    {Y : RingedTopos.{u', u', u'}}
+    {X : RingedSite.{u, u, u}}
+    {Y : RingedSite.{u', u', u'}}
     (f : RingedToposHom X Y)
     (A : SheafOfModules.GradedAlgebra
       (Stacks.SheafOfModules.Tensor.ringSheaf (RingedTopos.ringedSite X).O))
@@ -464,8 +465,8 @@ lemma transportedMultiplicationMap_comp_pieceComparison
   simp [Category.assoc, Limits.prod.map]
 
 private noncomputable def transportedUnitMap
-    {X : RingedTopos.{u, u, u}}
-    {Y : RingedTopos.{u', u', u'}}
+    {X : RingedSite.{u, u, u}}
+    {Y : RingedSite.{u', u', u'}}
     (f : RingedToposHom X Y)
     (A : SheafOfModules.GradedAlgebra
       (Stacks.SheafOfModules.Tensor.ringSheaf (RingedTopos.ringedSite X).O))
@@ -478,8 +479,8 @@ private noncomputable def transportedUnitMap
   pushforwardUnitMap f A ≫ (pieceComparison f A B h 0).inv
 
 private lemma transportedUnitMap_comp_pieceComparison
-    {X : RingedTopos.{u, u, u}}
-    {Y : RingedTopos.{u', u', u'}}
+    {X : RingedSite.{u, u, u}}
+    {Y : RingedSite.{u', u', u'}}
     (f : RingedToposHom X Y)
     (A : SheafOfModules.GradedAlgebra
       (Stacks.SheafOfModules.Tensor.ringSheaf (RingedTopos.ringedSite X).O))
@@ -517,8 +518,8 @@ public lemma sheafSectionEquiv_comp
 the direct image of a sheaf of sets is the same thing as a morphism to that sheaf from the
 inverse image of the sheafified Yoneda object of `U`. -/
 public noncomputable def transposedSectionEquiv
-    {X : RingedTopos.{u, u, u}}
-    {Y : RingedTopos.{u', u', u'}}
+    {X : RingedSite.{u, u, u}}
+    {Y : RingedSite.{u', u', u'}}
     (f : RingedToposHom X Y) (U : Y.Cᵒᵖ) (M : Sheaf X.J (Type u)) :
     (f.toToposHom.pushforward.obj M).obj.obj U ≃
       (f.toToposHom.inverseImage.obj
@@ -528,8 +529,8 @@ public noncomputable def transposedSectionEquiv
 /-- The transposed identification of local sections of a direct image is natural in the
 sheaf. -/
 public lemma transposedSectionEquiv_comp
-    {X : RingedTopos.{u, u, u}}
-    {Y : RingedTopos.{u', u', u'}}
+    {X : RingedSite.{u, u, u}}
+    {Y : RingedSite.{u', u', u'}}
     (f : RingedToposHom X Y) (U : Y.Cᵒᵖ)
     {M N : Sheaf X.J (Type u)} (morphism : M ⟶ N)
     (element : (f.toToposHom.pushforward.obj M).obj.obj U) :
@@ -543,8 +544,8 @@ public lemma transposedSectionEquiv_comp
 of the direct image of a sheaf of modules is the same thing as a morphism from the inverse image
 of the sheafified Yoneda object of `U` to the underlying sheaf of sets of the module. -/
 public noncomputable def pushedSectionEquiv
-    {X : RingedTopos.{u, u, u}}
-    {Y : RingedTopos.{u', u', u'}}
+    {X : RingedSite.{u, u, u}}
+    {Y : RingedSite.{u', u', u'}}
     (f : RingedToposHom X Y)
     (M : SheafOfModules ((Stacks.SheafOfModules.Tensor.ringSheaf (J := X.J)) X.O)) (U : Y.Cᵒᵖ) :
     (f.pushforwardModules.obj M).val.obj U ≃

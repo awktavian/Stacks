@@ -127,7 +127,7 @@ public instance sectionsCommRing {J : Type u} [Category.{u} J]
 public def sectionsEval {J : Type u} [Category.{u} J]
     (F : J ⥤ DividedPowerRing.{u}) (j : J) :
     (F ⋙ DividedPowerRing.forget ⋙ CategoryTheory.forget CommRingCat).sections →+* F.obj j where
-  toFun x := x.1 j
+  toFun x := x.val j
   map_one' := rfl
   map_mul' _ _ := rfl
   map_zero' := rfl
@@ -137,7 +137,7 @@ public def sectionsEval {J : Type u} [Category.{u} J]
 public def sectionsIdeal {J : Type u} [Category.{u} J]
     (F : J ⥤ DividedPowerRing.{u}) :
     Ideal (F ⋙ DividedPowerRing.forget ⋙ CategoryTheory.forget CommRingCat).sections where
-  carrier := {x | ∀ j, x.1 j ∈ (F.obj j).ideal}
+  carrier := {x | ∀ j, x.val j ∈ (F.obj j).ideal}
   zero_mem' := by
     intro j
     exact (F.obj j).ideal.zero_mem
@@ -156,12 +156,12 @@ public noncomputable def sectionsDpow {J : Type u} [Category.{u} J]
     (F ⋙ DividedPowerRing.forget ⋙ CategoryTheory.forget CommRingCat).sections := by
   classical
   by_cases hx : x ∈ sectionsIdeal F
-  · refine ⟨fun j => (F.obj j).dividedPowers.dpow n (x.1 j), ?_⟩
+  · refine ⟨fun j => (F.obj j).dividedPowers.dpow n (x.val j), ?_⟩
     intro a b f
-    have h := (F.map f).dpow_comp (n := n) (x.1 a) (hx a)
-    change (F.map f) ((F.obj a).dividedPowers.dpow n (x.1 a)) =
-      (F.obj b).dividedPowers.dpow n (x.1 b)
-    rw [← show (F.map f) (x.1 a) = x.1 b from x.property f]
+    have h := (F.map f).dpow_comp (n := n) (x.val a) (hx a)
+    change (F.map f) ((F.obj a).dividedPowers.dpow n (x.val a)) =
+      (F.obj b).dividedPowers.dpow n (x.val b)
+    rw [← show (F.map f) (x.val a) = x.val b from x.property f]
     exact h.symm
   · exact 0
 
@@ -170,7 +170,7 @@ public lemma sectionsDpow_apply {J : Type u} [Category.{u} J]
     (F : J ⥤ DividedPowerRing.{u}) (n : ℕ)
     (x : (F ⋙ DividedPowerRing.forget ⋙ CategoryTheory.forget CommRingCat).sections)
     (hx : x ∈ sectionsIdeal F) (j : J) :
-    (sectionsDpow F n x).1 j = (F.obj j).dividedPowers.dpow n (x.1 j) := by
+    (sectionsDpow F n x).val j = (F.obj j).dividedPowers.dpow n (x.val j) := by
   simp [sectionsDpow, hx]
 
 /-- The divided power structure on `sectionsIdeal F`, computed objectwise. -/
@@ -201,7 +201,7 @@ public noncomputable def sectionsDividedPowers {J : Type u} [Category.{u} J]
     apply Subtype.ext
     funext j
     rw [sectionsDpow_apply F n (x + y) ((sectionsIdeal F).add_mem hx hy) j]
-    change (F.obj j).dividedPowers.dpow n (x.1 j + y.1 j) = _
+    change (F.obj j).dividedPowers.dpow n (x.val j + y.val j) = _
     rw [(F.obj j).dividedPowers.dpow_add (hx j) (hy j)]
     change _ = (sectionsEval F j)
       (∑ k ∈ Finset.antidiagonal n, sectionsDpow F k.1 x * sectionsDpow F k.2 y)
@@ -216,19 +216,19 @@ public noncomputable def sectionsDividedPowers {J : Type u} [Category.{u} J]
     apply Subtype.ext
     funext j
     rw [sectionsDpow_apply F n (a * x) ((sectionsIdeal F).mul_mem_left a hx) j]
-    change (F.obj j).dividedPowers.dpow n (a.1 j * x.1 j) = _
+    change (F.obj j).dividedPowers.dpow n (a.val j * x.val j) = _
     rw [(F.obj j).dividedPowers.dpow_mul (hx j)]
-    change ((sectionsEval F j) a) ^ n * (F.obj j).dividedPowers.dpow n (x.1 j) =
+    change ((sectionsEval F j) a) ^ n * (F.obj j).dividedPowers.dpow n (x.val j) =
       (sectionsEval F j) (a ^ n * sectionsDpow F n x)
     rw [map_mul, map_pow]
-    change _ = _ * (sectionsDpow F n x).1 j
+    change _ = _ * (sectionsDpow F n x).val j
     rw [sectionsDpow_apply F n x hx j]
   mul_dpow := by
     intro m n x hx
     apply Subtype.ext
     funext j
-    change (sectionsDpow F m x).1 j * (sectionsDpow F n x).1 j =
-      (↑(Nat.choose (m + n) m) * sectionsDpow F (m + n) x).1 j
+    change (sectionsDpow F m x).val j * (sectionsDpow F n x).val j =
+      (↑(Nat.choose (m + n) m) * sectionsDpow F (m + n) x).val j
     rw [sectionsDpow_apply F m x hx j, sectionsDpow_apply F n x hx j]
     change _ = (sectionsEval F j) ((Nat.choose (m + n) m : _) * sectionsDpow F (m + n) x)
     rw [map_mul, map_natCast]
@@ -244,8 +244,8 @@ public noncomputable def sectionsDividedPowers {J : Type u} [Category.{u} J]
       exact (F.obj j).dividedPowers.dpow_mem hn (hx j)
     apply Subtype.ext
     funext j
-    change (sectionsDpow F m (sectionsDpow F n x)).1 j =
-      (↑(Nat.uniformBell m n) * sectionsDpow F (m * n) x).1 j
+    change (sectionsDpow F m (sectionsDpow F n x)).val j =
+      (↑(Nat.uniformBell m n) * sectionsDpow F (m * n) x).val j
     rw [sectionsDpow_apply F m (sectionsDpow F n x) hnx j,
       sectionsDpow_apply F n x hx j]
     change _ = (sectionsEval F j) ((Nat.uniformBell m n : _) * sectionsDpow F (m * n) x)
@@ -308,7 +308,7 @@ public noncomputable def limitLift {J : Type u} [Category.{u} J]
   · intro n a ha
     apply Subtype.ext
     funext j
-    change (sectionsDpow F n (f a)).1 j = (f (c.pt.dividedPowers.dpow n a)).1 j
+    change (sectionsDpow F n (f a)).val j = (f (c.pt.dividedPowers.dpow n a)).val j
     rw [sectionsDpow_apply F n (f a)
       (fun k ↦ (c.π.app k).ideal_comp (Ideal.mem_map_of_mem _ ha)) j]
     exact (c.π.app j).dpow_comp a ha

@@ -68,7 +68,7 @@ once per declaration inside a defeq-tolerant `:=`. This is the discipline of
 `StacksFrontier.Algebra.Category.ModuleCat.Sheaf.PullbackSheafTensorMonoidal`, which does the same
 assembly for a morphism of ringed *spaces*, and the structure of this file mirrors it.
 
-**Universes.** `X : AlgebraicGeometry.RingedTopos.{v, u, w}` and `Y : RingedTopos.{v', u', w'}`:
+**Universes.** `X : AlgebraicGeometry.RingedSite.{u, v, w}` and `Y : RingedSite.{u', v', w'}`:
 the two sites and the two coefficient universes are **independent**, exactly as for
 `Stacks.SheafOfModules.pullbackTensorIso`, and the coefficient universes are tied to the
 respective ring universes only because Mathlib's monoidal structure on presheaves of modules is.
@@ -142,7 +142,7 @@ recorded three missing inputs, and that note is now out of date in all three:
 `rightUnitality` of
 `StacksFrontier.Algebra.Category.ModuleCat.Sheaf.RingedToposPullbackRightUnitality`, and assembled
 in `StacksFrontier.Algebra.Category.ModuleCat.Sheaf.RingedToposPullbackCoherence` at
-`X : RingedTopos.{v, u, w}` and `Y : RingedTopos.{v', u', w'}` with all four universes
+`X : RingedSite.{u, v, w}` and `Y : RingedSite.{u', v', w'}` with all four universes
 independent — no field restricts them.
 
 The associativity field uses the transport of *triple* pairings across
@@ -170,7 +170,7 @@ attribute [local instance] Stacks.SheafOfModules.Strict.monoidalUnderlyingRingSh
 
 namespace Stacks.SheafOfModules.RingedToposPullback
 
-variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
+variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w'}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w'})]

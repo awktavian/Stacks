@@ -39,8 +39,8 @@ universe v u w v' u' w' v'' u'' w'' v₃ u₃ w₃
 
 section Groupoid
 
-variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
-  {Z : RingedTopos.{v'', u'', w''}} {W : RingedTopos.{v₃, u₃, w₃}}
+variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w'}}
+  {Z : RingedSite.{u'', v'', w''}} {W : RingedSite.{u₃, v₃, w₃}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w'})]
   [Z.J.HasSheafCompose (forget RingCat.{w''})] [W.J.HasSheafCompose (forget RingCat.{w₃})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -65,9 +65,9 @@ section Paste
 
 universe vA uA wA vA' uA' wA' vA'' uA'' wA'' vB uB wB vB' uB' wB' vB'' uB'' wB''
 
-variable {A : RingedTopos.{vA, uA, wA}} {A' : RingedTopos.{vA', uA', wA'}}
-  {A'' : RingedTopos.{vA'', uA'', wA''}} {B : RingedTopos.{vB, uB, wB}}
-  {B' : RingedTopos.{vB', uB', wB'}} {B'' : RingedTopos.{vB'', uB'', wB''}}
+variable {A : RingedSite.{uA, vA, wA}} {A' : RingedSite.{uA', vA', wA'}}
+  {A'' : RingedSite.{uA'', vA'', wA''}} {B : RingedSite.{uB, vB, wB}}
+  {B' : RingedSite.{uB', vB', wB'}} {B'' : RingedSite.{uB'', vB'', wB''}}
   [A.J.HasSheafCompose (forget RingCat.{wA})] [A'.J.HasSheafCompose (forget RingCat.{wA'})]
   [A''.J.HasSheafCompose (forget RingCat.{wA''})] [B.J.HasSheafCompose (forget RingCat.{wB})]
   [B'.J.HasSheafCompose (forget RingCat.{wB'})] [B''.J.HasSheafCompose (forget RingCat.{wB''})]
@@ -103,8 +103,8 @@ end Paste
 
 section Modules
 
-variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
-  {Z : RingedTopos.{v'', u'', w''}}
+variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w'}}
+  {Z : RingedSite.{u'', v'', w''}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w'})]
   [Z.J.HasSheafCompose (forget RingCat.{w''})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -170,8 +170,6 @@ theorem pullbackModulesIso_trans {f g h : RingedToposHom X Y} (s : TwoIso f g)
   rw [Iso.trans_hom, ← conjugateEquiv_comp _ (pullbackAdjPushforwardModules g),
     conjugateEquiv_pullbackModulesIso_hom, conjugateEquiv_pullbackModulesIso_hom,
     conjugateEquiv_pullbackModulesIso_hom, pushforwardModulesIso_trans, Iso.trans_inv]
-
-variable [HasWeakSheafify Z.J AddCommGrpCat.{w''}] [Z.J.WEqualsLocallyBijective AddCommGrpCat.{w''}]
 
 /-- The composition isomorphism of pullbacks is natural in its first factor. For a
 2-isomorphism `s : f₁ ≅ f₂` and a morphism `g`, the square

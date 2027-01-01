@@ -58,8 +58,8 @@ contraction of `q`, read as a prime of the double quotient, along `DoubleQuot.qu
 and `DoubleQuot.quotQuotEquivComm` was built to carry one `quotQuotMk` to the other. -/
 theorem nestedQuotientZeroLocusHomeo_comap (I p : Ideal A)
     (q : ↥(zeroLocus ((I.map (Ideal.Quotient.mk p) : Ideal (A ⧸ p)) : Set (A ⧸ p)))) :
-    ((nestedQuotientZeroLocusHomeo I p q).1.asIdeal).comap (Ideal.Quotient.mk I) =
-      q.1.asIdeal.comap (Ideal.Quotient.mk p) := by
+    ((nestedQuotientZeroLocusHomeo I p q).val.asIdeal).comap (Ideal.Quotient.mk I) =
+      q.val.asIdeal.comap (Ideal.Quotient.mk p) := by
   obtain ⟨r, rfl⟩ :=
     (AlgebraicGeometry.ProEtale.zeroLocusHomeomorph (I.map (Ideal.Quotient.mk p))).surjective q
   simp only [nestedQuotientZeroLocusHomeo, Homeomorph.trans_apply, Homeomorph.symm_apply_apply]

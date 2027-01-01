@@ -43,8 +43,8 @@ theorem pow_add_factorial_eq_pow {R : Type*} [Monoid R] [Finite R] {M : ℕ}
   -- order the two exponents
   obtain ⟨a, b, hab, hbM, hpow⟩ : ∃ a b : ℕ, a < b ∧ b ≤ M ∧ r ^ a = r ^ b := by
     rcases lt_or_gt_of_ne (fun h => hij (Fin.ext h)) with h | h
-    · exact ⟨i, j, h, Nat.lt_succ_iff.1 j.2, heq⟩
-    · exact ⟨j, i, h, Nat.lt_succ_iff.1 i.2, heq.symm⟩
+    · exact ⟨i, j, h, Nat.lt_succ_iff.1 j.isLt, heq⟩
+    · exact ⟨j, i, h, Nat.lt_succ_iff.1 i.isLt, heq.symm⟩
   set d := b - a with hd
   have hd0 : 0 < d := by omega
   -- periodicity from the exponent `a` on

@@ -383,7 +383,7 @@ public theorem apply_extension_eq_zero_of_quadratic (D : Derivation k A A)
   -- and `A'` is `A + A t'`
   obtain ⟨a₀, a₁, hs⟩ : ∃ a₀ a₁ : A, s = algebraMap A ↥(integralClosure A L) a₀ +
       algebraMap A ↥(integralClosure A L) a₁ * t' := by
-    have hmem : (s : L) ∈ Algebra.adjoin A ({(t' : L)} : Set L) := by rw [hS]; exact s.2
+    have hmem : (s : L) ∈ Algebra.adjoin A ({(t' : L)} : Set L) := by rw [hS]; exact s.property
     have hrelL := coe_mul_self_eq_of_quadratic _ t' a c hrel
     obtain ⟨a₀, a₁, hz⟩ := exists_add_mul_of_mem_adjoin_of_quadratic (t' : L) a c hrelL hmem
     refine ⟨a₀, a₁, Subtype.ext ?_⟩
@@ -458,7 +458,7 @@ public theorem existsUnique_extend_integralClosure_apply_eq_zero_of_quadratic_co
     rw [map_add, map_mul, map_mul, hεα, h0, mul_zero, mul_zero, add_zero, map_one] at h
     exact zero_ne_one h
   obtain ⟨D', hD', huniq⟩ := existsUnique_extend_integralClosure_of_quadratic_conductor D
-    (t' : L) a c α β hS hrelL hcondL w₁.2 w₂.2 hcombL
+    (t' : L) a c α β hS hrelL hcondL w₁.property w₂.property hcombL
   have hεD : ∀ b : A, ε₁ (algebraMap A ↥(integralClosure A L) (D b)) = 0 :=
     apply_eq_zero_of_mul_eq D D' hD' t' ε₁ ε₂ hres hne hcondε
   have hεD₂ : ∀ b : A, ε₂ (algebraMap A ↥(integralClosure A L) (D b)) = 0 := by

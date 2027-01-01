@@ -708,7 +708,7 @@ theorem mapDomain_collision_transfer
       Finsupp.mapDomain w p = Finsupp.mapDomain ρ (Finsupp.mapDomain u p) := by
     intro p hp
     rw [← Finsupp.mapDomain_comp]
-    exact Finsupp.mapDomain_congr fun v hv => (hρu v (hp hv)).symm
+    exact Finsupp.mapDomain_congr rfl fun v hv => (hρu v (hp hv)).symm
   rw [key m hm, key m' hm', h]
 
 /-- A finite set of elements of a stage ring all dying in the colimit ring already dies at a

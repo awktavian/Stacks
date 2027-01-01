@@ -50,7 +50,7 @@ theorem exists_eq_unitMap_of_torsion {A A' : Type*} [CommRing A] [CommRing A'] [
     apply (TensorProduct.piLeft A A' (fun _ : s ↦ M)).symm.symm.injective
     rw [map_zero]
     funext i
-    have hc : c i ∈ J ^ m := hs ▸ Submodule.subset_span i.2
+    have hc : c i ∈ J ^ m := hs ▸ Submodule.subset_span i.property
     have h1 : ∀ w : M ⊗[A] A', TensorProduct.piLeft A A' (fun _ : s ↦ M) (φ.rTensor A' w) i =
         c i • w := by
       intro w
@@ -69,9 +69,9 @@ theorem exists_eq_unitMap_of_torsion {A A' : Type*} [CommRing A] [CommRing A'] [
     | add a b _ _ ha hb => rw [add_smul, ha, hb, add_zero]
     | smul a b _ hb => rw [smul_eq_mul, mul_smul, hb, smul_zero]
   have htors : IsIPowerTorsion A (LinearMap.ker φ) J :=
-    fun x ↦ ⟨m, hm, fun a ha ↦ Subtype.ext (key x.1 x.2 a ha)⟩
+    fun x ↦ ⟨m, hm, fun a ha ↦ Subtype.ext (key x.val x.property a ha)⟩
   obtain ⟨z, hz⟩ := (unitMap_bijective_of_torsion J hflat hq _ htors).2 w
-  refine ⟨z.1, key z.1 z.2, ?_⟩
+  refine ⟨z.val, key z.val z.property, ?_⟩
   rw [← hw, ← hz]
   simp [unitMap]
 
@@ -139,7 +139,7 @@ theorem prH_Lam (z : PS N S) :
 localization of `z`. -/
 theorem prV_Lam (u : {s : Finset (Fin k) // s.card = 1}) (z : PS N S) :
     prV N hN f S H e L hL u (Lam N hN f S H e L hL hNS hflat z) =
-      muV N hN f S L u.1 (LocalizedModule.mkLinearMap _ _ z) := by
+      muV N hN f S L u.val (LocalizedModule.mkLinearMap _ _ z) := by
   rw [muV_mk]
   exact map_Lam_eq_theta N hN f S H e L hL hNS hflat _ _ (mk_prV N hN f S H e L hL u) z
 
@@ -180,7 +180,7 @@ theorem Lam_smul (a : S) (z : PS N S) (t : TT N hN f S H e L hL)
 `Lam z = 0`. -/
 theorem Lam_eq_zero (z : PS N S) (hH : muH0 N hN f S H e (z ⊗ₜ 1) = 0)
     (hV : ∀ u : {s : Finset (Fin k) // s.card = 1},
-      LocalizedModule.mkLinearMap (cechSub (gS f S) u.1) (PS N S) z = 0) :
+      LocalizedModule.mkLinearMap (cechSub (gS f S) u.val) (PS N S) z = 0) :
     Lam N hN f S H e L hL hNS hflat z = 0 := by
   apply ext_glued N hN f S H e L hL
   · exact prS_Lam N hN f S H e L hL hNS hflat z
@@ -199,8 +199,7 @@ theorem finiteType_glued [Algebra.FiniteType R S] :
   have hmap : A.map (prS N hN f S H e L hL) = ⊤ := by
     rw [AlgHom.map_adjoin, ← hs]
     congr 1
-    ext y
-    simp [hlift]
+    simp only [Finset.coe_image, Set.image_image, hlift, Set.image_id']
   have hA : ∀ x, ∃ a ∈ A, prS N hN f S H e L hL a = prS N hN f S H e L hL x := fun x ↦
     Subalgebra.mem_map.mp (hmap ▸ Algebra.mem_top)
   have hsub : ∀ x a, prS N hN f S H e L hL a = prS N hN f S H e L hL x →

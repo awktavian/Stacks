@@ -109,12 +109,12 @@ theorem exists_prod_fin_eq_prod {κ : Type*} (n : ℕ) (d : {d : κ →₀ ℕ |
       ∏ i : Fin n, v (σ i) = (d : κ →₀ ℕ).prod fun i e => v i ^ e := by
   have hlen : (d : κ →₀ ℕ).toMultiset.toList.length = n := by
     rw [Multiset.length_toList, Finsupp.card_toMultiset]
-    exact d.2
+    exact d.property
   refine ⟨fun i => (d : κ →₀ ℕ).toMultiset.toList[(i.cast hlen.symm :
-    Fin (d : κ →₀ ℕ).toMultiset.toList.length).1], ?_⟩
+    Fin (d : κ →₀ ℕ).toMultiset.toList.length).val], ?_⟩
   intro A _ v
   rw [Fin.prod_congr' (fun i : Fin (d : κ →₀ ℕ).toMultiset.toList.length =>
-      v (d : κ →₀ ℕ).toMultiset.toList[i.1]) hlen.symm, ← Fin.prod_ofFn,
+      v (d : κ →₀ ℕ).toMultiset.toList[i.val]) hlen.symm, ← Fin.prod_ofFn,
     List.ofFn_getElem_eq_map, ← Multiset.prod_coe, ← Multiset.map_coe, Multiset.coe_toList,
     Finsupp.prod_map_toMultiset]
 

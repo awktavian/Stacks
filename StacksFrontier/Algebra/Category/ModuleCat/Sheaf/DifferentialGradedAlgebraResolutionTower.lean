@@ -175,7 +175,7 @@ noncomputable abbrev familyIndex (n : ℤ) (V : Cᵒᵖ) (y : (P n).val.obj V) :
 
 /-- The section of `P n` carried by a homogeneous local section of degree `n`. -/
 abbrev familyPair {V : Cᵒᵖ} (y : (familyGradedSets P).Index V) : (P y.1).val.obj V :=
-  y.2.1.pair y.1
+  y.2.val.pair y.1
 
 /-- The section carried by the homogeneous local section named by `y` is `y`. -/
 @[simp] theorem familyPair_familyIndex (n : ℤ) (V : Cᵒᵖ) (y : (P n).val.obj V) :

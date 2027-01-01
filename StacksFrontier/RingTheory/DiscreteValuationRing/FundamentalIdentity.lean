@@ -50,7 +50,7 @@ theorem ramificationIdx_mul_inertiaDeg_eq_finrank [IsLocalHom (algebraMap A B)]
   have hset := IsLocalRing.primesOver_eq B (IsDiscreteValuationRing.not_a_field A)
   let _ : Unique ((IsLocalRing.maximalIdeal A).primesOver B) :=
     { default := ⟨IsLocalRing.maximalIdeal B, by simp [hset]⟩
-      uniq q := Subtype.ext (by simpa [hset] using q.2) }
+      uniq q := Subtype.ext (by simpa [hset] using q.property) }
   have hdefault : ((default : (IsLocalRing.maximalIdeal A).primesOver B) : Ideal B) =
       IsLocalRing.maximalIdeal B := rfl
   simpa [hdefault] using Ideal.sum_ramification_inertia_eq_finrank (IsLocalRing.maximalIdeal A) B

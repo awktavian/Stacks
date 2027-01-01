@@ -160,7 +160,7 @@ noncomputable def eqSubmoduleEquiv : d.eqSubmodule ≃ₗ[S] N :=
   LinearEquiv.ofLinearMap (counit R S N ∘ₗ d.eqSubmodule.subtype)
     (LinearMap.codRestrict _ d.coaction d.coaction_mem)
     (by ext n; exact d.counit_coaction n)
-    (by ext x; simpa using d.coaction_counit x.2)
+    (by ext x; simpa using d.coaction_counit x.property)
 
 /-- `Module.Descent.Datum.eqSubmoduleEquiv` is induced by the counit. -/
 @[simp]
@@ -208,7 +208,7 @@ base. -/
 theorem span_descended_eq_top : Submodule.span S (d.descended : Set N) = ⊤ := by
   refine Submodule.eq_top_iff'.2 fun x => ?_
   induction x using d.isBaseChange.inductionOn with
-  | tmul m => exact Submodule.subset_span m.2
+  | tmul m => exact Submodule.subset_span m.property
   | smul s n h => exact Submodule.smul_mem _ s h
   | add n₁ n₂ h₁ h₂ => exact Submodule.add_mem _ h₁ h₂
 
@@ -239,7 +239,7 @@ theorem exists_fin_descended_span_eq_top [Module.Finite S N] :
     ∃ (n : ℕ) (g : Fin n → N), (∀ i, g i ∈ d.descended) ∧ Submodule.span S (Set.range g) = ⊤ := by
   have := d.finite_descended
   obtain ⟨n, s, hs⟩ := Module.Finite.exists_fin (R := R) (M := d.descended)
-  refine ⟨n, fun i => (s i : N), fun i => (s i).2, ?_⟩
+  refine ⟨n, fun i => (s i : N), fun i => (s i).property, ?_⟩
   have h₁ : d.descended = Submodule.span R (Set.range fun i => (s i : N)) := by
     conv_lhs => rw [← Submodule.map_subtype_top d.descended]
     rw [← hs, Submodule.map_span]
@@ -272,7 +272,7 @@ lemma map_mem_descended (hf : d.IsHom d' f) {n : N} (hn : n ∈ d.descended) :
 /-- The `R`-linear map between descended modules induced by a morphism of descent data. -/
 noncomputable def mapDescended (hf : d.IsHom d' f) : d.descended →ₗ[R] d'.descended :=
   LinearMap.codRestrict _ ((f.restrictScalars R) ∘ₗ d.descended.subtype)
-    fun n => map_mem_descended hf n.2
+    fun n => map_mem_descended hf n.property
 
 /-- `Module.Descent.Datum.mapDescended` is the restriction of the given map. -/
 @[simp]

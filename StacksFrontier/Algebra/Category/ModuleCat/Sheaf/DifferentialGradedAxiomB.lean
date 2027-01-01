@@ -731,14 +731,14 @@ lemma cochainOf_add
       ← cochainOf_comp A D (rfl : (0 : ℤ) + 0 = 0),
       B.inl_fst, B.inr_fst, cochainOf_zero]
     simp only [add_zero]
-    all_goals rfl
+    rfl
   have hcq : C.comp rfl q c = C.id M := by
     apply cochainOf_injective A D
     rw [cochainOf_comp, hc, Cochain.add_comp, ← cochainOf_comp A D (rfl : (0 : ℤ) + 0 = 0),
       ← cochainOf_comp A D (rfl : (0 : ℤ) + 0 = 0),
       B.inl_snd, B.inr_snd, cochainOf_zero]
     simp only [zero_add]
-    all_goals rfl
+    rfl
   have hc' : c = i + j := by
     apply biproduct_hom_ext_to C B
     · rw [C.comp_add_right, hcp, B.inl_fst, B.inr_fst, add_zero]

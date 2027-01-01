@@ -346,7 +346,7 @@ private lemma hasProjectiveDimensionLE_succ_iff_ker {A : Type u} [Ring A] {P M :
     {p : P →ₗ[A] M} (hp : Function.Surjective p) (n : ℕ) :
     HasProjectiveDimensionLE (ModuleCat.of A M) (n + 1) ↔
       HasProjectiveDimensionLE (ModuleCat.of A (LinearMap.ker p)) n := by
-  have hcomp : p.comp (LinearMap.ker p).subtype = 0 := by ext x; exact x.2
+  have hcomp : p.comp (LinearMap.ker p).subtype = 0 := by ext x; exact x.property
   have hSE : (ShortComplex.moduleCatMk (LinearMap.ker p).subtype p hcomp).ShortExact :=
     { exact := by
         rw [ShortComplex.moduleCat_exact_iff_range_eq_ker]

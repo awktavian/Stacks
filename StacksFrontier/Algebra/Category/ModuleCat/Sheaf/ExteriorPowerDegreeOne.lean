@@ -99,7 +99,7 @@ theorem mem_range_ι_of_exteriorAlgebraPieceVal_one (X : Cᵒᵖ)
       LinearMap.range (ExteriorAlgebra.ι ((O ⋙ forget₂ _ RingCat).obj X) :
         F.obj X →ₗ[(O ⋙ forget₂ _ RingCat).obj X] _) :=
   ExteriorAlgebra.intPiece_one ((O ⋙ forget₂ _ RingCat).obj X) (F.obj X) ▸
-    (z : ↥(ExteriorAlgebra.intPiece ((O ⋙ forget₂ _ RingCat).obj X) (F.obj X) 1)).2
+    (z : ↥(ExteriorAlgebra.intPiece ((O ⋙ forget₂ _ RingCat).obj X) (F.obj X) 1)).property
 
 /-- The degree-one generator of the sectionwise exterior algebra is surjective on sections. -/
 theorem exteriorAlgebraGen_surjective (X : Cᵒᵖ) :

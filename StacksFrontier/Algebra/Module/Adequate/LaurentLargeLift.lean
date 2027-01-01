@@ -14,7 +14,7 @@ public import StacksFrontier.RingTheory.Flat.UniversallyInjective
 This file re-proves the lifting criterion of Tag 06V5 for module-valued functors whose algebra
 carriers and whose values live in universes independent of the base ring: the algebras are
 objects of `CommAlgCat.{max u v} A` and the values lie in `Type (max u v w)`, so that the
-statement applies to `AdequateFunctor.ModuleValuedFunctor.{max u v w, v} A`.
+statement applies to `PresheafOfModules.{max u v w} (AdequateFunctor.algebraRingDiagram.{v} A)`.
 
 The mathematical content is unchanged.  An additive natural transformation of the underlying
 presheaves of abelian groups which is semilinear for *units* of the structure ring is already

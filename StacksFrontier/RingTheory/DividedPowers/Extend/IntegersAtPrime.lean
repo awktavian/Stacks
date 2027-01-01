@@ -75,23 +75,23 @@ private lemma isUnit_factorial_divMaxPow (p n : ℕ) [Fact p.Prime] :
 
 private lemma factorial_mul_primeCoefficient (p n : ℕ) [Fact p.Prime] :
     (n.factorial : IntegersAtPrime p) *
-        ((p : IntegersAtPrime p) ^ (n - padicValNat p n.factorial) *
+        ((p : IntegersAtPrime p) ^ (n - multiplicity p n.factorial) *
           (↑((isUnit_factorial_divMaxPow p n).unit⁻¹) : IntegersAtPrime p)) =
       (p : IntegersAtPrime p) ^ n := by
-  conv_lhs => lhs; rw [← Nat.pow_padicValNat_mul_divMaxPow p n.factorial]
+  conv_lhs => lhs; rw [← Nat.pow_multiplicity_mul_divMaxPow p n.factorial]
   push_cast
   calc
-    _ = (p : IntegersAtPrime p) ^ padicValNat p n.factorial *
-        (p : IntegersAtPrime p) ^ (n - padicValNat p n.factorial) *
+    _ = (p : IntegersAtPrime p) ^ multiplicity p n.factorial *
+        (p : IntegersAtPrime p) ^ (n - multiplicity p n.factorial) *
           ((n.factorial.divMaxPow p : IntegersAtPrime p) *
             (↑((isUnit_factorial_divMaxPow p n).unit⁻¹) : IntegersAtPrime p)) := by ring
     _ = _ := by
       rw [(isUnit_factorial_divMaxPow p n).mul_val_inv, mul_one, ← pow_add,
-        Nat.add_sub_of_le (padicValNat_factorial_le p n)]
+        Nat.add_sub_of_le (multiplicity_factorial_le p n)]
 
 private noncomputable abbrev primeCoefficient (p n : ℕ) [Fact p.Prime] :
     IntegersAtPrime p :=
-  (p : IntegersAtPrime p) ^ (n - padicValNat p n.factorial) *
+  (p : IntegersAtPrime p) ^ (n - multiplicity p n.factorial) *
     (↑((isUnit_factorial_divMaxPow p n).unit⁻¹) : IntegersAtPrime p)
 
 private lemma primeCoefficient_mem (p n : ℕ) [Fact p.Prime] (hn : n ≠ 0) :
@@ -99,7 +99,7 @@ private lemma primeCoefficient_mem (p n : ℕ) [Fact p.Prime] (hn : n ≠ 0) :
   rw [Ideal.mem_span_singleton]
   unfold primeCoefficient
   obtain ⟨k, hk'⟩ := Nat.exists_eq_succ_of_ne_zero
-    (Nat.sub_ne_zero_of_lt (padicValNat_factorial_lt_of_ne_zero p hn))
+    (Nat.sub_ne_zero_of_lt (multiplicity_factorial_lt_of_ne_zero p hn))
   rw [hk', pow_succ]
   refine ⟨(p : IntegersAtPrime p) ^ k *
     (↑((isUnit_factorial_divMaxPow p n).unit⁻¹) : IntegersAtPrime p), ?_⟩

@@ -128,7 +128,7 @@ def jacobianMinorOn (P : Presentation R A) (c : ℕ) (U : Finset (Fin P.n))
 `Presentation.selectedRelIdeal_firstRels`. -/
 def selectedRelIdeal (P : Presentation R A) (V : Finset (Fin P.m)) :
     Ideal (MvPolynomial (Fin P.n) R) :=
-  Ideal.span (Set.range (fun j : ↑V => P.f j.1))
+  Ideal.span (Set.range (fun j : ↑V => P.f j.val))
 
 /-- The set `{0, …, c-1}` of the first `c` relation indices. -/
 def firstRels (P : Presentation R A) (c : ℕ) (hcm : c ≤ P.m) : Finset (Fin P.m) :=
@@ -180,7 +180,7 @@ theorem selectedRelIdeal_firstRels (P : Presentation R A) (c : ℕ) (hcm : c ≤
 lift `ã` of `a`, the element `ã · f_{c+j}` lies in `(f_1,…,f_c) + I^2`. -/
 def StandardCond2 (P : Presentation R A) (a : A) (c : ℕ) (hcm : c ≤ P.m) : Prop :=
   ∀ (j : Fin (P.m - c)) (ã : MvPolynomial (Fin P.n) R), P.IsLift a ã →
-    ã * P.f ⟨c + j.1, by have := j.2; omega⟩ ∈ P.firstRelIdeal c hcm + (P.relIdeal) ^ 2
+    ã * P.f ⟨c + j.val, by have := j.isLt; omega⟩ ∈ P.firstRelIdeal c hcm + (P.relIdeal) ^ 2
 
 /-- `a` is *elementary standard with respect to the presentation `P` and parameter
 `c`* (Stacks 16.2.3.1 + 16.2.3.2): there is `a' ∈ A` with

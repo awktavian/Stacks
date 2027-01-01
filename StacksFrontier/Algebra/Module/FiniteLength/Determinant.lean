@@ -651,7 +651,6 @@ public noncomputable def charpoly {M : Type v} [AddCommGroup M] [Module R M]
     (hM : IsFiniteLength R M) (φ : Module.End R M) : (ResidueField R)[X] :=
   (smallValues R hM φ).characteristicPolynomial
 
-set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
 /-- The invariants on any zero module have their empty-product and empty-sum values. -/
 public theorem smallValues_subsingleton {M : Type v} [AddCommGroup M] [Module R M]
@@ -758,8 +757,6 @@ public theorem charpoly_exact (M₁ : Type v₁) (M₂ : Type v₂) (M₃ : Type
     charpoly R h₂ φ₂ = charpoly R h₁ φ₁ * charpoly R h₃ φ₃ :=
   (values_exact R M₁ M₂ M₃ h₁ h₂ h₃ φ₁ φ₂ φ₃ f g hf hexact hg hfφ hgφ).2.2
 
-set_option backward.isDefEq.respectTransparency false in
-set_option backward.isDefEq.respectTransparency.types false in
 /-- On a residue-field vector space, the composition-series construction agrees with
 ordinary linear algebra. -/
 public theorem smallValues_residue (V : Type v) [AddCommGroup V] [Module (ResidueField R) V]
@@ -955,14 +952,8 @@ section
 
 universe u v w
 
-set_option maxRecDepth 4096
-
 open scoped TensorProduct
 
-set_option maxRecDepth 4096
-
-set_option synthInstance.maxHeartbeats 200000 in
--- instance search for the module structures on the base-changed tensor products is slow
 private theorem finiteLength_baseChange
     {R : Type u} {S : Type v} [CommRing R] [CommRing S]
     [IsLocalRing R] [IsLocalRing S] [Algebra R S]
@@ -977,8 +968,6 @@ private theorem finiteLength_baseChange
   exact ne_of_lt (WithTop.mul_lt_top
     (lt_top_iff_ne_top.mpr (Module.length_ne_top_iff.mpr hM)) (ENat.natCast_lt_top m))
 
-set_option synthInstance.maxHeartbeats 200000 in
--- instance search for the module structures on the base-changed tensor products is slow
 private theorem det_congr
     {R : Type u} [CommRing R] [IsLocalRing R]
     {M : Type*} {N : Type*} [AddCommGroup M] [Module R M]
@@ -1003,8 +992,6 @@ private theorem det_congr
     e.injective hexact hg hφ hcomm
   simpa using h.symm
 
-set_option synthInstance.maxHeartbeats 200000 in
--- instance search for the module structures on the base-changed tensor products is slow
 private theorem det_exact_baseChange
     {R : Type u} {S : Type v} [CommRing R] [CommRing S]
     [IsLocalRing R] [IsLocalRing S] [Algebra R S]
@@ -1056,8 +1043,6 @@ open scoped TensorProduct
 open TensorProduct.AlgebraTensorModule
 open IsLocalRing
 
-set_option synthInstance.maxHeartbeats 200000 in
--- instance search for the module structures on the base-changed tensor products is slow
 private theorem finiteLength_of_exact
     {A : Type*} [Ring A] {L M N : Type*}
     [AddCommGroup L] [AddCommGroup M] [AddCommGroup N]
@@ -1069,8 +1054,6 @@ private theorem finiteLength_of_exact
   exact ne_of_lt (WithTop.add_lt_top.mpr ⟨(Module.length_ne_top_iff.mpr hL).lt_top,
     (Module.length_ne_top_iff.mpr hN).lt_top⟩)
 
-set_option synthInstance.maxHeartbeats 200000 in
--- instance search for the module structures on the base-changed tensor products is slow
 /-- `rTensor` along a `B`-linear map commutes with `lTensor` of an endomorphism of `V`. -/
 private theorem rTensor_comp_lTensor_restrictScalars
     {K S B V : Type*} [Field K] [CommRing S] [CommRing B] [Algebra S B] [Algebra K B]
@@ -1098,8 +1081,6 @@ variable {N V : Type*} [AddCommGroup N] [Module B N] [Module S N]
   [SMulCommClass K S N]
   [AddCommGroup V] [Module K V] [FiniteDimensional K V]
 
-set_option synthInstance.maxHeartbeats 200000 in
--- instance search for the module structures on the base-changed tensor products is slow
 private theorem det_tensor_simple
     (hSB : Function.Surjective (algebraMap S B)) [IsSimpleModule B N]
     (φ : Module.End K V) :
@@ -1125,9 +1106,6 @@ private theorem det_tensor_simple
     | tmul x y => rfl
     | add x y hx hy => simp only [map_add, hx, hy]
 
-set_option synthInstance.maxHeartbeats 200000 in
--- instance search for the module structures on the base-changed tensor products is slow
-set_option backward.isDefEq.respectTransparency false in
 private theorem det_tensor_finiteLength
     (hSB : Function.Surjective (algebraMap S B))
     (φ : Module.End K V) (N : Type*) [AddCommGroup N] [Module B N]
@@ -1186,9 +1164,6 @@ private theorem det_tensor_finiteLength
     · exact ENat.one_ne_top
 end Fibre
 
-set_option synthInstance.maxHeartbeats 200000 in
--- instance search for the module structures on the base-changed tensor products is slow
-set_option backward.isDefEq.respectTransparency false in
 private theorem det_baseChange_residue
     {R S : Type*} [CommRing R] [CommRing S] [IsLocalRing R] [IsLocalRing S]
     [Algebra R S] [IsLocalHom (algebraMap R S)]
@@ -1250,9 +1225,6 @@ private theorem det_baseChange_residue
 
 open Polynomial
 
-set_option synthInstance.maxHeartbeats 200000 in
--- instance search for the module structures on the base-changed tensor products is slow
-set_option backward.isDefEq.respectTransparency false in
 private theorem det_baseChange_simple
     {R S : Type*} [CommRing R] [CommRing S] [IsLocalRing R] [IsLocalRing S]
     [Algebra R S] [IsLocalHom (algebraMap R S)] [Module.Flat R S]
@@ -1279,9 +1251,6 @@ private theorem det_baseChange_simple
   rw [FiniteLengthEndomorphism.det_residue]
   exact hd
 
-set_option synthInstance.maxHeartbeats 200000 in
--- instance search for the module structures on the base-changed tensor products is slow
-set_option backward.isDefEq.respectTransparency false in
 private theorem det_baseChange_polynomial
     {R S : Type*} [CommRing R] [CommRing S] [IsLocalRing R] [IsLocalRing S]
     [Algebra R S] [IsLocalHom (algebraMap R S)] [Module.Flat R S]
@@ -1331,8 +1300,6 @@ private theorem det_baseChange_polynomial
         N.subtype_injective hex N.mkQ_surjective hfφ hgφ,
       map_mul, mul_pow]
 
-set_option synthInstance.maxHeartbeats 200000 in
--- instance search for the module structures on the base-changed tensor products is slow
 /-- **Stacks 0GT0.** Under a flat local homomorphism `R → S` whose closed fibre has finite
 length `m`, the determinant of a finite-length module endomorphism after scalar extension is the
 image in the residue field of `S` of the original determinant raised to the power `m`. -/
@@ -1372,8 +1339,6 @@ public theorem map_det_pow_eq_det_baseChange
   refine ⟨hMS, ?_⟩
   rw [hde, det_baseChange_polynomial m hm (Module.AEval' phi) hp hM', ← hd]
   exact map_pow _ _ _
-
-set_option maxRecDepth 4096
 
 open scoped TensorProduct
 

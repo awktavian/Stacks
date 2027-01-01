@@ -107,7 +107,7 @@ theorem Module.Flat.exists_finset_tmul_of_smul_eq_zero {R : Type u} [CommRing R]
   refine ⟨T.image fun x => (x.1, (x.2 : M)), ?_, ?_⟩
   · intro x hx
     obtain ⟨⟨n, k⟩, -, rfl⟩ := Finset.mem_image.mp hx
-    exact LinearMap.mem_ker.mp k.2
+    exact LinearMap.mem_ker.mp k.property
   · rw [← hy, hT, map_sum, Finset.sum_image hinj]
     exact Finset.sum_congr rfl fun x _ => by simp
 
@@ -227,7 +227,7 @@ private theorem exists_smul_pow_eq_zero_localizedModule_of_mem
       obtain ⟨s, hs⟩ := (IsLocalizedModule.eq_zero_iff p.primeCompl
         (LocalizedModule.mkLinearMap p.primeCompl M)).mp
         (show LocalizedModule.mkLinearMap p.primeCompl M x.2 = 0 from hall x hx)
-      exact ⟨s, s.2, hs⟩
+      exact ⟨s, s.property, hs⟩
     refine hkey a ha ?_
     rw [hTsum, Finset.smul_sum]
     refine Finset.sum_eq_zero fun x hx => ?_
@@ -338,7 +338,7 @@ theorem isWeaklyAssociatedPrime_comap_tensorProduct_of_fg
     rw [map_zero]
     funext i
     rw [TensorProduct.piRight_apply, hcomp, Pi.zero_apply]
-    exact hkill (i : R) i.2
+    exact hkill (i : R) i.property
   obtain ⟨w, hw⟩ := (Module.Flat.lTensor_exact N (LinearMap.exact_subtype_ker_map φ) (y • z)).mp hzφ
   obtain ⟨U, hU⟩ := TensorProduct.exists_finset w
   have hex : ∃ x ∈ U, (R ∙ ((x.2 : LinearMap.ker φ) : M)).annihilator ≤ p := by
@@ -356,7 +356,7 @@ theorem isWeaklyAssociatedPrime_comap_tensorProduct_of_fg
   have hker : ∀ i : {g // g ∈ s},
       ((i : R) ^ k (i : R)) • ((x.2 : LinearMap.ker φ) : M) = 0 := by
     intro i
-    have h0 : φ ((x.2 : LinearMap.ker φ) : M) = 0 := LinearMap.mem_ker.mp x.2.2
+    have h0 : φ ((x.2 : LinearMap.ker φ) : M) = 0 := LinearMap.mem_ker.mp x.2.property
     simpa [hφ] using congrFun h0 i
   have hrad : p ≤ (R ∙ ((x.2 : LinearMap.ker φ) : M)).annihilator.radical := by
     rw [← hs, Ideal.span_le]

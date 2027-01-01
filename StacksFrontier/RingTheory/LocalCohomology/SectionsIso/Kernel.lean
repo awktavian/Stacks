@@ -103,25 +103,25 @@ variable {R : Type u} [CommRing R] (f : Fin r → R) (M : ModuleCat.{v} R)
 
 /-- The component of a Čech cochain of degree `p` at a given `p`-element set of indices. -/
 abbrev cechComponent (p : ℕ) (t : {t : Finset (Fin r) // t.card = p}) :
-    Cech.cechTerm f (M : Type _) p →ₗ[R] Cech.cechMod f (M : Type _) t.1 :=
+    Cech.cechTerm f (M : Type _) p →ₗ[R] Cech.cechMod f (M : Type _) t.val :=
   DirectSum.component R {t : Finset (Fin r) // t.card = p}
-    (fun u => Cech.cechMod f (M : Type _) u.1) t
+    (fun u => Cech.cechMod f (M : Type _) u.val) t
 
 /-- The component of the inclusion of a summand at an index with the *same* underlying set of
 indices, which need not be the same term of the subtype: the two localizations are then the same,
 and the comparison is the transition map along an equality. -/
 theorem cechComponent_lof_of_eq {p : ℕ} (j t : {t : Finset (Fin r) // t.card = p})
-    (h : j.1 = t.1) (z : Cech.cechMod f (M : Type _) j.1) :
-    cechComponent f M p t (DirectSum.lof R _ (fun u => Cech.cechMod f (M : Type _) u.1) j z) =
+    (h : j.val = t.val) (z : Cech.cechMod f (M : Type _) j.val) :
+    cechComponent f M p t (DirectSum.lof R _ (fun u => Cech.cechMod f (M : Type _) u.val) j z) =
       Cech.cechι f (M : Type _) (le_of_eq h) z := by
   obtain rfl : j = t := Subtype.ext h
   rw [cechComponent, DirectSum.component.lof_self]
-  exact (LinearMap.congr_fun (Cech.cechι_rfl f (M : Type _) j.1) z).symm
+  exact (LinearMap.congr_fun (Cech.cechι_rfl f (M : Type _) j.val) z).symm
 
 /-- The component of the inclusion of a summand at a different set of indices vanishes. -/
 theorem cechComponent_lof_of_ne {p : ℕ} (j t : {t : Finset (Fin r) // t.card = p})
-    (h : j.1 ≠ t.1) (z : Cech.cechMod f (M : Type _) j.1) :
-    cechComponent f M p t (DirectSum.lof R _ (fun u => Cech.cechMod f (M : Type _) u.1) j z) =
+    (h : j.val ≠ t.val) (z : Cech.cechMod f (M : Type _) j.val) :
+    cechComponent f M p t (DirectSum.lof R _ (fun u => Cech.cechMod f (M : Type _) u.val) j z) =
       0 := by
   rw [cechComponent, DirectSum.component.of,
     dite_eq_right fun he => h (congrArg Subtype.val he)]
@@ -157,8 +157,8 @@ theorem cechComponentTwo_cechD_one {a b : Fin r} (hab : a ≠ b)
   obtain ⟨c, rfl⟩ := Finset.card_eq_one.mp hS
   rw [← DirectSum.lof_eq_of R, Cech.cechD_lof, map_sum]
   simp only [map_zsmul]
-  have hjc : ∀ j : {x : Fin r // x ∈ ({c} : Finset (Fin r))ᶜ}, j.1 ≠ c :=
-    fun j h => Finset.mem_compl.1 j.2 (Finset.mem_singleton.2 h)
+  have hjc : ∀ j : {x : Fin r // x ∈ ({c} : Finset (Fin r))ᶜ}, j.val ≠ c :=
+    fun j h => Finset.mem_compl.1 j.property (Finset.mem_singleton.2 h)
   have hmem : ∀ j p q : Fin r, ({j, c} : Finset (Fin r)) = {p, q} →
       (j = p ∨ j = q) ∧ (c = p ∨ c = q) := fun j p q h =>
     ⟨by simpa using (Finset.ext_iff.1 h j).1 (by simp),
@@ -171,7 +171,7 @@ theorem cechComponentTwo_cechD_one {a b : Fin r} (hab : a ≠ b)
     refine (Finset.sum_eq_single_of_mem ⟨b, Finset.mem_compl.2 fun h =>
       hab (Finset.mem_singleton.1 h).symm⟩ (Finset.mem_attach _ _) fun j _ hj => ?_).trans ?_
     · rw [cechComponent_lof_of_ne f M _ _ ?_, zsmul_zero]
-      exact fun he => hj (Subtype.ext ((hmem j.1 c b he).1.resolve_left (hjc j)))
+      exact fun he => hj (Subtype.ext ((hmem j.val c b he).1.resolve_left (hjc j)))
     · rw [cechComponent_lof_of_eq f M _ _ (Finset.pair_comm b c)]
       simp only [Cech.cechι_cechι]
   by_cases hcb : c = b
@@ -182,7 +182,7 @@ theorem cechComponentTwo_cechD_one {a b : Fin r} (hab : a ≠ b)
     refine (Finset.sum_eq_single_of_mem ⟨a, Finset.mem_compl.2 fun h =>
       hca (Finset.mem_singleton.1 h).symm⟩ (Finset.mem_attach _ _) fun j _ hj => ?_).trans ?_
     · rw [cechComponent_lof_of_ne f M _ _ ?_, zsmul_zero]
-      exact fun he => hj (Subtype.ext ((hmem j.1 a c he).1.resolve_right (hjc j)))
+      exact fun he => hj (Subtype.ext ((hmem j.val a c he).1.resolve_right (hjc j)))
     · rw [cechComponent_lof_of_eq f M _ _ rfl]
       simp only [Cech.cechι_cechι]
   rw [cechComponent_lof_of_ne f M _ _ fun he => hca (Finset.singleton_inj.mp he),
@@ -190,15 +190,15 @@ theorem cechComponentTwo_cechD_one {a b : Fin r} (hab : a ≠ b)
   simp only [map_zero, zsmul_zero, add_zero]
   refine Finset.sum_eq_zero fun j _ => ?_
   rw [cechComponent_lof_of_ne f M _ _ ?_, zsmul_zero]
-  exact fun he => ((hmem j.1 a b he).2).elim hca hcb
+  exact fun he => ((hmem j.val a b he).2).elim hca hcb
 
 /-! ### The kernel -/
 
 /-- The one-element subsets of `Fin r` are the elements of `Fin r`. -/
 def cardOneEquiv (r : ℕ) : {s : Finset (Fin r) // s.card = 1} ≃ Fin r where
-  toFun s := (Finset.card_eq_one.mp s.2).choose
+  toFun s := (Finset.card_eq_one.mp s.property).choose
   invFun i := ⟨{i}, Finset.card_singleton i⟩
-  left_inv s := Subtype.ext (Finset.card_eq_one.mp s.2).choose_spec.symm
+  left_inv s := Subtype.ext (Finset.card_eq_one.mp s.property).choose_spec.symm
   right_inv i :=
     (Finset.singleton_inj.mp (Finset.card_eq_one.mp (Finset.card_singleton i)).choose_spec).symm
 
@@ -207,9 +207,9 @@ the localizations at the individual elements. -/
 def cechTermOneEquiv :
     Cech.cechTerm f (M : Type _) 1 ≃ₗ[R] ∀ i : Fin r, Cech.cechMod f (M : Type _) {i} :=
   (DirectSum.linearEquivFunOnFintype R {s : Finset (Fin r) // s.card = 1}
-      (fun s => Cech.cechMod f (M : Type _) s.1)).trans
+      (fun s => Cech.cechMod f (M : Type _) s.val)).trans
     (LinearEquiv.piCongrLeft' R (fun s : {s : Finset (Fin r) // s.card = 1} =>
-      Cech.cechMod f (M : Type _) s.1) (cardOneEquiv r))
+      Cech.cechMod f (M : Type _) s.val) (cardOneEquiv r))
 
 /-- The coordinate of `cechTermOneEquiv f M x` at `i` is the component of `x` at the singleton
 `{i}`. -/
@@ -261,13 +261,13 @@ theorem mem_ker_cechD_one_iff (x : Cech.cechTerm f (M : Type _) 1) :
 /-- **The degree-one cocycles of the Čech complex are the Čech compatible families.** -/
 def kerCechDOneEquivCechCompatible :
     LinearMap.ker (Cech.cechD f (M : Type _) 1) ≃ₗ[R] cechCompatible f M where
-  toFun x := ⟨cechTermOneEquiv f M x.1, (mem_ker_cechD_one_iff f M x.1).1 x.2⟩
-  map_add' x y := Subtype.ext (map_add (cechTermOneEquiv f M) x.1 y.1)
-  map_smul' c x := Subtype.ext (map_smul (cechTermOneEquiv f M) c x.1)
-  invFun y := ⟨(cechTermOneEquiv f M).symm y.1,
+  toFun x := ⟨cechTermOneEquiv f M x.val, (mem_ker_cechD_one_iff f M x.val).1 x.property⟩
+  map_add' x y := Subtype.ext (map_add (cechTermOneEquiv f M) x.val y.val)
+  map_smul' c x := Subtype.ext (map_smul (cechTermOneEquiv f M) c x.val)
+  invFun y := ⟨(cechTermOneEquiv f M).symm y.val,
     (mem_ker_cechD_one_iff f M _).2 (by simp)⟩
-  left_inv x := Subtype.ext ((cechTermOneEquiv f M).symm_apply_apply x.1)
-  right_inv y := Subtype.ext ((cechTermOneEquiv f M).apply_symm_apply y.1)
+  left_inv x := Subtype.ext ((cechTermOneEquiv f M).symm_apply_apply x.val)
+  right_inv y := Subtype.ext ((cechTermOneEquiv f M).apply_symm_apply y.val)
 
 end Stacks.LocalCohomology
 

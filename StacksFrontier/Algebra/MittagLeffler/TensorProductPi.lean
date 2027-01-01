@@ -216,7 +216,7 @@ public theorem solution (R : Type u) [CommRing R] [Small.{v} R] (M : Type v) [Ad
   · intro H P _ _ _ f
     obtain ⟨P', _, _, _, f', g, hfg, key⟩ :=
       exists_factorization_forall_rTensor_eq_zero (fun α : relIndex f => stdFP R α.2.2.1)
-        (H (relIndex f) _) f (fun α => (α.2.2.2 : P ⊗[R] stdFP R α.2.2.1)) fun α => α.2.2.2.2
+        (H (relIndex f) _) f (fun α => (α.2.2.2 : P ⊗[R] stdFP R α.2.2.1)) fun α => α.2.2.2.property
     have hdom : f'.Dominates f := by
       rw [LinearMap.dominates_iff_forall_finitePresentation]
       intro Q _ _ _ z hz

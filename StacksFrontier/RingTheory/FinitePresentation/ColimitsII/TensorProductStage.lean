@@ -107,82 +107,83 @@ theorem Algebra.TensorProduct.exists_stage_of_directed_aux
   let _ : Algebra (R ⊗[A i₀] B₀) (R ⊗[A i₀] C₀) :=
     (Algebra.TensorProduct.map (AlgHom.id (A i₀) R) φ₀).toRingHom.toAlgebra
   let J := Tail i₀
-  let _ (j : J) : Algebra (A i₀) (A j.1) := (a i₀ j.1 j.2).toAlgebra
-  let fA (j k : J) (h : j ≤ k) : A j.1 →ₐ[A i₀] A k.1 :=
-    { a j.1 k.1 h with
-      commutes' := fun x => DirectedSystem.map_map' (fun i j h => a i j h) j.2 h x }
-  have : DirectedSystem (fun j : J => A j.1) fun j k h => fA j k h :=
+  let _ (j : J) : Algebra (A i₀) (A j.val) := (a i₀ j.val j.property).toAlgebra
+  let fA (j k : J) (h : j ≤ k) : A j.val →ₐ[A i₀] A k.val :=
+    { a j.val k.val h with
+      commutes' := fun x => DirectedSystem.map_map' (fun i j h => a i j h) j.property h x }
+  have : DirectedSystem (fun j : J => A j.val) fun j k h => fA j k h :=
     ⟨fun _ x => DirectedSystem.map_self' (fun i j h => a i j h) x,
       fun _ _ _ hjk hkl x => DirectedSystem.map_map' (fun i j h => a i j h) hjk hkl x⟩
-  let _ (j : J) : Algebra (A j.1 ⊗[A i₀] B₀) (A j.1 ⊗[A i₀] C₀) :=
-    (Algebra.TensorProduct.map (AlgHom.id (A i₀) (A j.1)) φ₀).toRingHom.toAlgebra
-  let aJ (j k : J) (h : j ≤ k) : A j.1 ⊗[A i₀] B₀ →+* A k.1 ⊗[A i₀] B₀ :=
+  let _ (j : J) : Algebra (A j.val ⊗[A i₀] B₀) (A j.val ⊗[A i₀] C₀) :=
+    (Algebra.TensorProduct.map (AlgHom.id (A i₀) (A j.val)) φ₀).toRingHom.toAlgebra
+  let aJ (j k : J) (h : j ≤ k) : A j.val ⊗[A i₀] B₀ →+* A k.val ⊗[A i₀] B₀ :=
     (Algebra.TensorProduct.map (fA j k h) (AlgHom.id (A i₀) B₀)).toRingHom
-  let bJ (j k : J) (h : j ≤ k) : A j.1 ⊗[A i₀] C₀ →+* A k.1 ⊗[A i₀] C₀ :=
+  let bJ (j k : J) (h : j ≤ k) : A j.val ⊗[A i₀] C₀ →+* A k.val ⊗[A i₀] C₀ :=
     (Algebra.TensorProduct.map (fA j k h) (AlgHom.id (A i₀) C₀)).toRingHom
-  have hself (P : Type v) [CommRing P] [Algebra (A i₀) P] (j : J) (x : A j.1 ⊗[A i₀] P) :
+  have hself (P : Type v) [CommRing P] [Algebra (A i₀) P] (j : J) (x : A j.val ⊗[A i₀] P) :
       Algebra.TensorProduct.map (fA j j le_rfl) (AlgHom.id (A i₀) P) x = x := by
     induction x using TensorProduct.inductionOn with
     | tmul x y => simp [fA, DirectedSystem.map_self' (fun i j h => a i j h)]
     | add x y hx hy => simp only [map_add, hx, hy]
   have hcomp (P : Type v) [CommRing P] [Algebra (A i₀) P] (j k l : J) (hjk : j ≤ k) (hkl : k ≤ l)
-      (x : A j.1 ⊗[A i₀] P) :
+      (x : A j.val ⊗[A i₀] P) :
       Algebra.TensorProduct.map (fA k l hkl) (AlgHom.id (A i₀) P)
         (Algebra.TensorProduct.map (fA j k hjk) (AlgHom.id (A i₀) P) x) =
       Algebra.TensorProduct.map (fA j l (hjk.trans hkl)) (AlgHom.id (A i₀) P) x :=
     map_id_apply_map_id _ _ _ (fun x => DirectedSystem.map_map' (fun i j h => a i j h) hjk hkl x) x
-  have : DirectedSystem (fun j : J => A j.1 ⊗[A i₀] B₀) fun j k h => aJ j k h :=
+  have : DirectedSystem (fun j : J => A j.val ⊗[A i₀] B₀) fun j k h => aJ j k h :=
     ⟨fun j x => hself B₀ j x, fun _ _ _ hjk hkl x => hcomp B₀ _ _ _ hjk hkl x⟩
-  have : DirectedSystem (fun j : J => A j.1 ⊗[A i₀] C₀) fun j k h => bJ j k h :=
+  have : DirectedSystem (fun j : J => A j.val ⊗[A i₀] C₀) fun j k h => bJ j k h :=
     ⟨fun j x => hself C₀ j x, fun _ _ _ hjk hkl x => hcomp C₀ _ _ _ hjk hkl x⟩
   have hab (j k : J) (h : j ≤ k) :
-      (bJ j k h).comp (algebraMap (A j.1 ⊗[A i₀] B₀) (A j.1 ⊗[A i₀] C₀)) =
-        (algebraMap (A k.1 ⊗[A i₀] B₀) (A k.1 ⊗[A i₀] C₀)).comp (aJ j k h) := by
+      (bJ j k h).comp (algebraMap (A j.val ⊗[A i₀] B₀) (A j.val ⊗[A i₀] C₀)) =
+        (algebraMap (A k.val ⊗[A i₀] B₀) (A k.val ⊗[A i₀] C₀)).comp (aJ j k h) := by
     exact map_id_comp_map_comm _ _
   -- the legs to the colimit
-  let gA (j : J) : A j.1 →ₐ[A i₀] R := { ρ j.1 with commutes' := fun x => hρ i₀ j.1 j.2 x }
-  let ρJ (j : J) : A j.1 ⊗[A i₀] B₀ →+* R ⊗[A i₀] B₀ :=
+  let gA (j : J) : A j.val →ₐ[A i₀] R :=
+    { ρ j.val with commutes' := fun x => hρ i₀ j.val j.property x }
+  let ρJ (j : J) : A j.val ⊗[A i₀] B₀ →+* R ⊗[A i₀] B₀ :=
     (Algebra.TensorProduct.map (gA j) (AlgHom.id (A i₀) B₀)).toRingHom
-  let σJ (j : J) : A j.1 ⊗[A i₀] C₀ →+* R ⊗[A i₀] C₀ :=
+  let σJ (j : J) : A j.val ⊗[A i₀] C₀ →+* R ⊗[A i₀] C₀ :=
     (Algebra.TensorProduct.map (gA j) (AlgHom.id (A i₀) C₀)).toRingHom
   have hleg (P : Type v) [CommRing P] [Algebra (A i₀) P] (j k : J) (h : j ≤ k)
-      (x : A j.1 ⊗[A i₀] P) :
+      (x : A j.val ⊗[A i₀] P) :
       Algebra.TensorProduct.map (gA k) (AlgHom.id (A i₀) P)
         (Algebra.TensorProduct.map (fA j k h) (AlgHom.id (A i₀) P) x) =
       Algebra.TensorProduct.map (gA j) (AlgHom.id (A i₀) P) x :=
-    map_id_apply_map_id _ _ _ (fun x => hρ j.1 k.1 h x) x
-  have hρσJ (j : J) : (σJ j).comp (algebraMap (A j.1 ⊗[A i₀] B₀) (A j.1 ⊗[A i₀] C₀)) =
+    map_id_apply_map_id _ _ _ (fun x => hρ j.val k.val h x) x
+  have hρσJ (j : J) : (σJ j).comp (algebraMap (A j.val ⊗[A i₀] B₀) (A j.val ⊗[A i₀] C₀)) =
       (algebraMap (R ⊗[A i₀] B₀) (R ⊗[A i₀] C₀)).comp (ρJ j) := by
     exact map_id_comp_map_comm _ _
   -- the colimit conditions, from "tensor products commute with directed colimits"
-  let _ (j : J) : Algebra (A j.1) R := (ρ j.1).toAlgebra
-  have _ (j : J) : IsScalarTower (A i₀) (A j.1) R :=
-    .of_algebraMap_eq fun x => (hρ i₀ j.1 j.2 x).symm
+  let _ (j : J) : Algebra (A j.val) R := (ρ j.val).toAlgebra
+  have _ (j : J) : IsScalarTower (A i₀) (A j.val) R :=
+    .of_algebraMap_eq fun x => (hρ i₀ j.val j.property x).symm
   have hcol (P : Type v) [CommRing P] [Algebra (A i₀) P] :=
     Stacks.ColimitPresentation.FPModules.isModuleColimit (J := J) (fun j k h => fA j k h)
-      (R := R) (fun j k h x => hρ j.1 k.1 h x)
+      (R := R) (fun j k h x => hρ j.val k.val h x)
       (fun r => let ⟨j, hj, x, hx⟩ := exists_ge_rep a ρ hρ hρs i₀ r; ⟨⟨j, hj⟩, x, hx⟩)
-      (fun j x hx => let ⟨k, hk, hk'⟩ := hρz j.1 x hx; ⟨⟨k, j.2.trans hk⟩, hk, hk'⟩) P
-  have hcan (P : Type v) [CommRing P] [Algebra (A i₀) P] (j : J) (y : A j.1 ⊗[A i₀] P) :
+      (fun j x hx => let ⟨k, hk, hk'⟩ := hρz j.val x hx; ⟨⟨k, j.property.trans hk⟩, hk, hk'⟩) P
+  have hcan (P : Type v) [CommRing P] [Algebra (A i₀) P] (j : J) (y : A j.val ⊗[A i₀] P) :
       Stacks.FinitePresentation.ColimitDescent.canonMod (fun j : J => IsScalarTower.toAlgHom (A i₀)
-        (A j.1) R) P j y =
+        (A j.val) R) P j y =
         Algebra.TensorProduct.map (gA j) (AlgHom.id (A i₀) P) y := by
     induction y using TensorProduct.inductionOn with
     | tmul x y => rfl
     | add x y hx hy => simp only [map_add, hx, hy]
   have htrans (P : Type v) [CommRing P] [Algebra (A i₀) P] (j k : J) (h : j ≤ k)
-      (y : A j.1 ⊗[A i₀] P) :
+      (y : A j.val ⊗[A i₀] P) :
       Stacks.FinitePresentation.ColimitDescent.transMod (fun j k (h : j ≤ k) => fA j k h) P h y =
         Algebra.TensorProduct.map (fA j k h) (AlgHom.id (A i₀) P) y := by
     induction y using TensorProduct.inductionOn with
     | tmul x y => rfl
     | add x y hx hy => simp only [map_add, hx, hy]
   have hs (P : Type v) [CommRing P] [Algebra (A i₀) P] (r : R ⊗[A i₀] P) :
-      ∃ (j : J) (x : A j.1 ⊗[A i₀] P),
+      ∃ (j : J) (x : A j.val ⊗[A i₀] P),
         Algebra.TensorProduct.map (gA j) (AlgHom.id (A i₀) P) x = r := by
     obtain ⟨j, y, hy⟩ := (hcol P).jointly_surjective r
     exact ⟨j, y, (hcan P j y).symm.trans hy⟩
-  have hz (P : Type v) [CommRing P] [Algebra (A i₀) P] (j : J) (x : A j.1 ⊗[A i₀] P)
+  have hz (P : Type v) [CommRing P] [Algebra (A i₀) P] (j : J) (x : A j.val ⊗[A i₀] P)
       (hx : Algebra.TensorProduct.map (gA j) (AlgHom.id (A i₀) P) x = 0) :
       ∃ (k : J) (h : j ≤ k), Algebra.TensorProduct.map (fA j k h) (AlgHom.id (A i₀) P) x = 0 := by
     obtain ⟨k, h, hk⟩ := (hcol P).exists_eq_of_canonMod_eq j x 0 (by
@@ -191,62 +192,65 @@ theorem Algebra.TensorProduct.exists_stage_of_directed_aux
   -- base change squares
   let _ : Algebra B₀ C₀ := φ₀.toRingHom.toAlgebra
   have : IsScalarTower (A i₀) B₀ C₀ := .of_algebraMap_eq fun x => (φ₀.commutes x).symm
-  let _ (j : J) : Algebra B₀ (A j.1 ⊗[A i₀] B₀) := Algebra.TensorProduct.rightAlgebra
-  let _ (j : J) : Algebra C₀ (A j.1 ⊗[A i₀] C₀) := Algebra.TensorProduct.rightAlgebra
-  let _ (j : J) : Algebra B₀ (A j.1 ⊗[A i₀] C₀) :=
-    ((algebraMap C₀ (A j.1 ⊗[A i₀] C₀)).comp (algebraMap B₀ C₀)).toAlgebra
-  have _ (j : J) : IsScalarTower B₀ C₀ (A j.1 ⊗[A i₀] C₀) := .of_algebraMap_eq fun _ => rfl
-  have _ (j : J) : IsScalarTower B₀ (A j.1 ⊗[A i₀] B₀) (A j.1 ⊗[A i₀] C₀) :=
+  let _ (j : J) : Algebra B₀ (A j.val ⊗[A i₀] B₀) := Algebra.TensorProduct.rightAlgebra
+  let _ (j : J) : Algebra C₀ (A j.val ⊗[A i₀] C₀) := Algebra.TensorProduct.rightAlgebra
+  let _ (j : J) : Algebra B₀ (A j.val ⊗[A i₀] C₀) :=
+    ((algebraMap C₀ (A j.val ⊗[A i₀] C₀)).comp (algebraMap B₀ C₀)).toAlgebra
+  have _ (j : J) : IsScalarTower B₀ C₀ (A j.val ⊗[A i₀] C₀) := .of_algebraMap_eq fun _ => rfl
+  have _ (j : J) : IsScalarTower B₀ (A j.val ⊗[A i₀] B₀) (A j.val ⊗[A i₀] C₀) :=
     .of_algebraMap_eq fun x => by
-      change (1 : A j.1) ⊗ₜ[A i₀] φ₀ x = Algebra.TensorProduct.map (AlgHom.id (A i₀) (A j.1)) φ₀
-        ((1 : A j.1) ⊗ₜ[A i₀] x)
+      change (1 : A j.val) ⊗ₜ[A i₀] φ₀ x = Algebra.TensorProduct.map (AlgHom.id (A i₀) (A j.val)) φ₀
+        ((1 : A j.val) ⊗ₜ[A i₀] x)
       simp
-  have hbc (j : J) : Algebra.IsPushout B₀ C₀ (A j.1 ⊗[A i₀] B₀) (A j.1 ⊗[A i₀] C₀) :=
+  have hbc (j : J) : Algebra.IsPushout B₀ C₀ (A j.val ⊗[A i₀] B₀) (A j.val ⊗[A i₀] C₀) :=
     Algebra.IsPushout.tensorProduct_map_id fun _ => rfl
-  have hfpJ (j : J) : Algebra.FinitePresentation (A j.1 ⊗[A i₀] B₀) (A j.1 ⊗[A i₀] C₀) := by
-    have : Algebra.IsPushout B₀ (A j.1 ⊗[A i₀] B₀) C₀ (A j.1 ⊗[A i₀] C₀) := (hbc j).symm
+  have hfpJ (j : J) : Algebra.FinitePresentation (A j.val ⊗[A i₀] B₀) (A j.val ⊗[A i₀] C₀) := by
+    have : Algebra.IsPushout B₀ (A j.val ⊗[A i₀] B₀) C₀ (A j.val ⊗[A i₀] C₀) := (hbc j).symm
     have : Algebra.FinitePresentation B₀ C₀ := hfp
     exact Algebra.FinitePresentation.equiv
-      (Algebra.IsPushout.equiv B₀ (A j.1 ⊗[A i₀] B₀) C₀ (A j.1 ⊗[A i₀] C₀))
+      (Algebra.IsPushout.equiv B₀ (A j.val ⊗[A i₀] B₀) C₀ (A j.val ⊗[A i₀] C₀))
   have hpushJ (j k : J) (h : j ≤ k) : CategoryTheory.IsPushout
       (CommRingCat.ofHom (aJ j k h))
-      (CommRingCat.ofHom (algebraMap (A j.1 ⊗[A i₀] B₀) (A j.1 ⊗[A i₀] C₀)))
-      (CommRingCat.ofHom (algebraMap (A k.1 ⊗[A i₀] B₀) (A k.1 ⊗[A i₀] C₀)))
+      (CommRingCat.ofHom (algebraMap (A j.val ⊗[A i₀] B₀) (A j.val ⊗[A i₀] C₀)))
+      (CommRingCat.ofHom (algebraMap (A k.val ⊗[A i₀] B₀) (A k.val ⊗[A i₀] C₀)))
       (CommRingCat.ofHom (bJ j k h)) := by
-    let : Algebra (A j.1 ⊗[A i₀] B₀) (A k.1 ⊗[A i₀] B₀) := (aJ j k h).toAlgebra
-    let : Algebra (A j.1 ⊗[A i₀] C₀) (A k.1 ⊗[A i₀] C₀) := (bJ j k h).toAlgebra
-    let : Algebra (A j.1 ⊗[A i₀] B₀) (A k.1 ⊗[A i₀] C₀) :=
-      ((bJ j k h).comp (algebraMap (A j.1 ⊗[A i₀] B₀) (A j.1 ⊗[A i₀] C₀))).toAlgebra
-    have : IsScalarTower (A j.1 ⊗[A i₀] B₀) (A k.1 ⊗[A i₀] B₀) (A k.1 ⊗[A i₀] C₀) :=
+    let : Algebra (A j.val ⊗[A i₀] B₀) (A k.val ⊗[A i₀] B₀) := (aJ j k h).toAlgebra
+    let : Algebra (A j.val ⊗[A i₀] C₀) (A k.val ⊗[A i₀] C₀) := (bJ j k h).toAlgebra
+    let : Algebra (A j.val ⊗[A i₀] B₀) (A k.val ⊗[A i₀] C₀) :=
+      ((bJ j k h).comp (algebraMap (A j.val ⊗[A i₀] B₀) (A j.val ⊗[A i₀] C₀))).toAlgebra
+    have : IsScalarTower (A j.val ⊗[A i₀] B₀) (A k.val ⊗[A i₀] B₀) (A k.val ⊗[A i₀] C₀) :=
       .of_algebraMap_eq' (hab j k h)
-    have : IsScalarTower (A j.1 ⊗[A i₀] B₀) (A j.1 ⊗[A i₀] C₀) (A k.1 ⊗[A i₀] C₀) :=
+    have : IsScalarTower (A j.val ⊗[A i₀] B₀) (A j.val ⊗[A i₀] C₀) (A k.val ⊗[A i₀] C₀) :=
       .of_algebraMap_eq fun _ => rfl
-    have : IsScalarTower B₀ (A j.1 ⊗[A i₀] C₀) (A k.1 ⊗[A i₀] C₀) := .of_algebraMap_eq fun x => by
-      change (1 : A k.1) ⊗ₜ[A i₀] φ₀ x = bJ j k h ((1 : A j.1) ⊗ₜ[A i₀] φ₀ x)
+    have : IsScalarTower B₀ (A j.val ⊗[A i₀] C₀)
+        (A k.val ⊗[A i₀] C₀) := .of_algebraMap_eq fun x => by
+      change (1 : A k.val) ⊗ₜ[A i₀] φ₀ x = bJ j k h ((1 : A j.val) ⊗ₜ[A i₀] φ₀ x)
       simp [bJ]
-    have : IsScalarTower C₀ (A j.1 ⊗[A i₀] C₀) (A k.1 ⊗[A i₀] C₀) := .of_algebraMap_eq fun x => by
-      change (1 : A k.1) ⊗ₜ[A i₀] x = bJ j k h ((1 : A j.1) ⊗ₜ[A i₀] x)
+    have : IsScalarTower C₀ (A j.val ⊗[A i₀] C₀)
+        (A k.val ⊗[A i₀] C₀) := .of_algebraMap_eq fun x => by
+      change (1 : A k.val) ⊗ₜ[A i₀] x = bJ j k h ((1 : A j.val) ⊗ₜ[A i₀] x)
       simp [bJ]
-    have : IsScalarTower B₀ (A j.1 ⊗[A i₀] B₀) (A k.1 ⊗[A i₀] B₀) := .of_algebraMap_eq fun x => by
-      change (1 : A k.1) ⊗ₜ[A i₀] x = aJ j k h ((1 : A j.1) ⊗ₜ[A i₀] x)
+    have : IsScalarTower B₀ (A j.val ⊗[A i₀] B₀)
+        (A k.val ⊗[A i₀] B₀) := .of_algebraMap_eq fun x => by
+      change (1 : A k.val) ⊗ₜ[A i₀] x = aJ j k h ((1 : A j.val) ⊗ₜ[A i₀] x)
       simp [aJ]
-    have : Algebra.IsPushout B₀ (A j.1 ⊗[A i₀] B₀) C₀ (A j.1 ⊗[A i₀] C₀) := (hbc j).symm
-    have h1 : Algebra.IsPushout (A j.1 ⊗[A i₀] B₀) (A k.1 ⊗[A i₀] B₀) (A j.1 ⊗[A i₀] C₀)
-        (A k.1 ⊗[A i₀] C₀) :=
-      (Algebra.IsPushout.comp_iff B₀ (A j.1 ⊗[A i₀] B₀) C₀ (T := A k.1 ⊗[A i₀] B₀)
-        (S' := A j.1 ⊗[A i₀] C₀) (T' := A k.1 ⊗[A i₀] C₀)).mp (hbc k).symm
+    have : Algebra.IsPushout B₀ (A j.val ⊗[A i₀] B₀) C₀ (A j.val ⊗[A i₀] C₀) := (hbc j).symm
+    have h1 : Algebra.IsPushout (A j.val ⊗[A i₀] B₀) (A k.val ⊗[A i₀] B₀) (A j.val ⊗[A i₀] C₀)
+        (A k.val ⊗[A i₀] C₀) :=
+      (Algebra.IsPushout.comp_iff B₀ (A j.val ⊗[A i₀] B₀) C₀ (T := A k.val ⊗[A i₀] B₀)
+        (S' := A j.val ⊗[A i₀] C₀) (T' := A k.val ⊗[A i₀] C₀)).mp (hbc k).symm
     exact CommRingCat.isPushout_iff_isPushout.mpr h1
   refine ⟨fun hR => ?_, fun hR => ?_⟩
   · obtain ⟨j, hj⟩ := Algebra.IsRelativeGlobalCompleteIntersection.exists_stage_of_directed
-      (A := fun j : J => A j.1 ⊗[A i₀] B₀) (B := fun j : J => A j.1 ⊗[A i₀] C₀) aJ bJ hab
+      (A := fun j : J => A j.val ⊗[A i₀] B₀) (B := fun j : J => A j.val ⊗[A i₀] C₀) aJ bJ hab
       (R := R ⊗[A i₀] B₀) (S := R ⊗[A i₀] C₀) ρJ σJ (fun j k h x => hleg B₀ j k h x)
       (fun j k h x => hleg C₀ j k h x) hρσJ (hs B₀) (hz B₀) (hs C₀) (hz C₀) hpushJ hfpJ
-    exact ⟨j.1, j.2, hj⟩
+    exact ⟨j.val, j.property, hj⟩
   · obtain ⟨j, hj⟩ := Algebra.Syntomic.exists_stage_of_directed
-      (A := fun j : J => A j.1 ⊗[A i₀] B₀) (B := fun j : J => A j.1 ⊗[A i₀] C₀) aJ bJ hab
+      (A := fun j : J => A j.val ⊗[A i₀] B₀) (B := fun j : J => A j.val ⊗[A i₀] C₀) aJ bJ hab
       (R := R ⊗[A i₀] B₀) (S := R ⊗[A i₀] C₀) ρJ σJ (fun j k h x => hleg B₀ j k h x)
       (fun j k h x => hleg C₀ j k h x) hρσJ (hs B₀) (hz B₀) (hs C₀) (hz C₀) hpushJ hfpJ
-    exact ⟨j.1, j.2, hj⟩
+    exact ⟨j.val, j.property, hj⟩
 
 /-- **Stacks 0C33, relative global complete intersections.** Let `A = colim_i A_i` be a directed
 colimit of rings, let `0 ≤ i` be an index and `φ₀ : B₀ → C₀` a map of `A₀`-algebras with `C₀` of

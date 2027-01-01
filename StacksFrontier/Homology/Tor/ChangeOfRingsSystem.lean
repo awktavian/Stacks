@@ -12,6 +12,7 @@ public import Mathlib.RingTheory.Flat.Basic
 public import Mathlib.RingTheory.RingHom.Flat
 public import Mathlib.RingTheory.TensorProduct.Maps
 import Mathlib.Algebra.Category.Grp.AB
+import Mathlib.Algebra.Category.ModuleCat.AB
 import Mathlib.Algebra.Category.ModuleCat.Descent
 import Mathlib.Algebra.Category.ModuleCat.FilteredColimits
 import Mathlib.Algebra.Category.ModuleCat.Monoidal.Adjunction
@@ -24,6 +25,7 @@ import Mathlib.CategoryTheory.Monoidal.Closed.Braided
 import Mathlib.CategoryTheory.Monoidal.Limits.Preserves
 import Mathlib.Combinatorics.Quiver.ReflQuiver
 import StacksFrontier.AlgebraicGeometry.RelativeProjSituation.RebaseBaseChange
+import StacksFrontier.Homology.HomologyColimit
 import StacksFrontier.RingTheory.Flat.Lazard
 import StacksCore.Tactic.EgaSgaAttribute
 
@@ -288,7 +290,6 @@ open CategoryTheory.Limits
 open scoped ChangeOfRings
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.defeqAttrib.useBackward true
 
 private lemma projectiveResolutions_additive (C : Type*) [Category* C] [Abelian C]
     [HasProjectiveResolutions C] : (projectiveResolutions C).Additive where
@@ -1084,8 +1085,9 @@ private lemma homologyClass_map {R : Type u} [CommRing R]
   apply (ModuleCat.mono_iff_injective T.iCycles).mp inferInstance
   have h' := congrArg (fun k : S.cycles ⟶ T.X₂ => k (S.moduleCatCyclesIso.inv ⟨x, hx⟩))
     (ShortComplex.cyclesMap_i f)
-  simp only [ModuleCat.comp_apply, ShortComplex.moduleCatCyclesIso_inv_iCycles_apply] at h' ⊢
-  exact h'
+  simp only [ModuleCat.comp_apply] at h'
+  exact h'.trans ((congrArg f.τ₂ (S.moduleCatCyclesIso_inv_iCycles_apply ⟨x, hx⟩)).trans
+    (T.moduleCatCyclesIso_inv_iCycles_apply ⟨f.τ₂ x, _⟩).symm)
 
 private lemma homologyClass_restrict {R S : Type u} [CommRing R] [CommRing S]
     (ρ : R →+* S) (K : ShortComplex (ModuleCat.{u} S))
@@ -1793,68 +1795,6 @@ private lemma leftDerived_preservesFilteredColimitsOfShape
   have : IsIso (colimit.post D (F.leftDerived i)) := h ▸ inferInstance
   exact preservesColimit_of_isIso_post (F.leftDerived i) D
 
-private def diagramComplex {J : Type u} [SmallCategory J]
-    {R : Type u} [Ring R] (D : J ⥤ ChainComplex (ModuleCat.{u} R) ℕ) :
-    ChainComplex (J ⥤ ModuleCat.{u} R) ℕ where
-  X n := D ⋙ HomologicalComplex.eval _ _ n
-  d n m := { app j := (D.obj j).d n m
-             naturality j k f := (D.map f).comm n m }
-  shape n m h := by
-    apply NatTrans.ext
-    funext j
-    exact (D.obj j).shape n m h
-  d_comp_d' n m k _ _ := by
-    apply NatTrans.ext
-    funext j
-    exact (D.obj j).d_comp_d n m k
-
-private def homologyDiagramIso {J : Type u} [SmallCategory J]
-    {R : Type u} [Ring R] (K : ChainComplex (J ⥤ ModuleCat.{u} R) ℕ) (i : ℕ) :
-    K.asFunctor ⋙ HomologicalComplex.homologyFunctor _ _ i ≅ K.homology i :=
-  NatIso.ofComponents (fun j => (K.sc i).mapHomologyIso ((evaluation _ _).obj j)) (by
-    intro j k g
-    have h := NatTrans.app_homology ((evaluation J (ModuleCat.{u} R)).map g) (K.sc i)
-    change (K.homology i).map g = _ at h
-    change ShortComplex.homologyMap ((K.sc i).mapNatTrans
-      ((evaluation J (ModuleCat.{u} R)).map g)) ≫ _ = _
-    rw [h, Iso.hom_inv_id_assoc])
-
-private lemma homology_preservesFilteredColimitsOfShape
-    (J : Type u) [SmallCategory J] [IsFiltered J]
-    (R : Type u) [Ring R] (i : ℕ) :
-    PreservesColimitsOfShape J
-      (HomologicalComplex.homologyFunctor (ModuleCat.{u} R) (ComplexShape.down ℕ) i) := by
-  let C : (J ⥤ ModuleCat.{u} R) ⥤ ModuleCat.{u} R := colim
-  let H := HomologicalComplex.homologyFunctor (ModuleCat.{u} R) (ComplexShape.down ℕ) i
-  refine ⟨fun {D} => ?_⟩
-  let K := diagramComplex D
-  let c : Cocone D :=
-    { pt := (C.mapHomologicalComplex _).obj K
-      ι := { app j := (NatTrans.mapHomologicalComplex (evaluationToColimit R j) _).app K
-             naturality j k f := by
-               apply HomologicalComplex.Hom.ext
-               funext n
-               exact colimit.w (K.X n) f } }
-  have hc : IsColimit c := HomologicalComplex.isColimitOfEval D c
-    (fun n => colimit.isColimit (K.X n))
-  have he : D = K.asFunctor := by rfl
-  let e : D ⋙ H ≅ K.homology i := (eqToIso (by rw [he])) ≪≫ homologyDiagramIso K i
-  let e' := (K.sc i).mapHomologyIso C
-  have h : IsColimit (H.mapCocone c) := by
-    let s := (Cocone.precompose e.hom).obj (colimit.cocone (K.homology i))
-    have hs : IsColimit s := (IsColimit.precomposeHomEquiv e _).symm (colimit.isColimit _)
-    let ec : H.mapCocone c ≅ s := Cocone.ext e' (by
-      intro j
-      have ht := NatTrans.app_homology (evaluationToColimit R j) (K.sc i)
-      change (H.map ((NatTrans.mapHomologicalComplex (evaluationToColimit R j) _).app K)) ≫
-        ((K.sc i).mapHomologyIso C).hom =
-        ((K.sc i).mapHomologyIso ((evaluation J (ModuleCat.{u} R)).obj j)).hom ≫
-          (evaluationToColimit R j).app (K.sc i).homology
-      rw [ht, Iso.hom_inv_id_assoc]
-      rfl)
-    exact IsColimit.ofIsoColimit hs ec.symm
-  exact preservesColimit_of_preserves_colimit_cocone hc h
-
 private def tensorComplexFunctor {R : Type u} [CommRing R]
     (P : ChainComplex (ModuleCat.{u} R) ℕ) :
     ModuleCat.{u} R ⥤ ChainComplex (ModuleCat.{u} R) ℕ where
@@ -1889,7 +1829,8 @@ private lemma tor_preservesFilteredColimits_left (R : Type u) [CommRing R]
     intro n
     change PreservesColimitsOfShape J (MonoidalCategory.tensorRight (P.complex.X n))
     infer_instance
-  let := homology_preservesFilteredColimitsOfShape J R i
+  have := Stacks.HomologyColimit.preservesColimitsOfShape_homologyFunctor
+    (A := ModuleCat.{u} R) (J := J) (ComplexShape.down ℕ) i
   exact preservesColimitsOfShape_of_natIso (torLeftIso N P i).symm
 
 @[sga "7 VIII 1.3" "special case"]
@@ -2509,13 +2450,13 @@ public def canonicalSystem (h : Nonempty { S : System // S.IsCanonical }) :
 
 /-- The coherence laws of the canonical change-of-rings system. -/
 public abbrev canonicalLaws (h : Nonempty { S : System // S.IsCanonical }) :
-    (canonicalSystem h).1.IsCanonical := (canonicalSystem h).2
+    (canonicalSystem h).val.IsCanonical := (canonicalSystem h).property
 
 /-- The canonical `A ⊗[R] B`-module structure on `Tor_i^R(A,B)`. -/
 public abbrev moduleStructure (h : Nonempty { S : System // S.IsCanonical })
     (R A B : Type u) [CommRing R] [CommRing A] [CommRing B]
     [Algebra R A] [Algebra R B] (i : ℕ) : Module (A ⊗[R] B) (torObj R i A B) :=
-  (canonicalSystem h).1.action R A B i
+  (canonicalSystem h).val.action R A B i
 
 /-- The canonical tensor-product action extends the original `R`-module structure on Tor. -/
 public instance moduleStructure_isScalarTower (h : Nonempty { S : System // S.IsCanonical })
@@ -2523,7 +2464,7 @@ public instance moduleStructure_isScalarTower (h : Nonempty { S : System // S.Is
     [CommRing R] [CommRing A] [CommRing B] [Algebra R A] [Algebra R B] (i : ℕ) :
     letI := moduleStructure h R A B i
     IsScalarTower R (A ⊗[R] B) (torObj R i A B) :=
-  (canonicalSystem h).1.action_tower R A B i
+  (canonicalSystem h).val.action_tower R A B i
 
 /-- The canonical change-of-rings map, semilinear over the induced map of tensor-product
 algebras. -/
@@ -2536,7 +2477,7 @@ public def changeMap (h : Nonempty { S : System // S.IsCanonical })
     letI := moduleStructure h R A B i
     letI := moduleStructure h R' A' B' i
     torObj R i A B →ₛₗ[tensorProductMap R R' A B A' B' fA fB] torObj R' i A' B' :=
-  (canonicalSystem h).1.map R R' A B A' B' i fA fB
+  (canonicalSystem h).val.map R R' A B A' B' i fA fB
 
 /-- The canonical change-of-rings map after extension of scalars to the target
 tensor-product algebra. -/
@@ -2551,7 +2492,7 @@ public def extensionMap (h : Nonempty { S : System // S.IsCanonical })
     (ModuleCat.extendScalars (tensorProductMap R R' A B A' B' fA fB)).obj
         (ModuleCat.of (A ⊗[R] B) (torObj R i A B)) ⟶
       ModuleCat.of (A' ⊗[R'] B') (torObj R' i A' B') :=
-  (canonicalSystem h).1.extensionMap R R' A B A' B' i fA fB
+  (canonicalSystem h).val.extensionMap R R' A B A' B' i fA fB
 
 /-- The canonical Tor comparison is invertible when both algebras are independently extended
 by flat maps over a fixed base ring. -/

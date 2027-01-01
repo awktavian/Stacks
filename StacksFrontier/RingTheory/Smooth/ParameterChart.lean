@@ -83,7 +83,7 @@ private theorem exists_differentialBasis_mvPolynomial
     refine (injective_iff_map_eq_zero _).2 fun x hx ↦ ?_
     obtain ⟨z, rfl⟩ := (Algebra.H1Cotangent.exact_δ_mapBaseChange R B P x).mp hx
     simp [Subsingleton.elim z 0]
-  let e := (hExact.splitSurjectiveEquiv hInj ⟨s, hs⟩).1.symm
+  let e := (hExact.splitSurjectiveEquiv hInj ⟨s, hs⟩).val.symm
   have he (x : (P ⊗[B] KaehlerDifferential R B) × KaehlerDifferential B P) :
       e x = f x.1 + s x.2 := rfl
   refine ⟨((b.baseChange P).prod bP).map e, fun k ↦ ?_, fun i ↦ ?_⟩
@@ -223,7 +223,7 @@ theorem formallySmooth_and_exists_differentialBasis_parameterChartAlgebra
     convert hliRel using 1
     exact funext hsd
   have hab : Codisjoint (Set.range a) (Set.range d) := by
-    simp only [codisjoint_iff, Set.sup_eq_union, Set.top_eq_univ]
+    simp only [codisjoint_iff, Set.top_eq_univ]
     ext k
     rcases k with (i | j) | i <;> simp [a, d]
   have hgQ (k) (hk : φ (v k) = v k) :

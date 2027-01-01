@@ -128,16 +128,6 @@ section Butterfly
 
 section ExactSequenceIso
 
--- `exactSequenceIsoData` composes `hS.homologyIso` with `cokernelIsoOfEq hlift`, where
--- `hS.H` is the cokernel the latter is about. That identification is a projection of
--- `LeftHomologyData.ofHasKernelOfHasCokernel`, which is semireducible, so the composite
--- is not type-correct at the `implicit` transparency level and the `simp only
--- [π_comp_cokernelIsoOfEq_hom_assoc]` below reports `simp made no progress`. Making that
--- one definition implicit-reducible is what the proof needs; the attribute is section
--- scoped so that it stays attached to the declaration that justifies it.
-attribute [local implicit_reducible]
-  CategoryTheory.ShortComplex.LeftHomologyData.ofHasKernelOfHasCokernel
-
 /-- In a diagram of three exact sequences the homology of the middle short complex is a
 quotient of two images, compatibly with the canonical projections. -/
 private noncomputable def exactSequenceIsoData
@@ -357,7 +347,7 @@ private noncomputable def filteredUncurryGrIso {D C : Type*} [Category D] [Categ
     (PreservesCokernel.iso ((evaluation D C).obj K) t).hom ≫
       cokernel.map (t.app K) (t.app L)
         ((F.filtration.obj (op (p + 1))).map φ) ((F.filtration.obj (op p)).map φ)
-        (t.naturality φ).symm
+        (t.naturality φ)
   apply (cancel_epi ((cokernel.π t).app K)).1
   rw [← Category.assoc, ← (cokernel.π t).naturality φ, Category.assoc]
   have hK := PreservesCokernel.π_iso_hom ((evaluation D C).obj K) t

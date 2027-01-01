@@ -139,8 +139,8 @@ theorem isWeakTriangulatedGenerator_uliftRegularModule {A : Type u} [CommRing A]
 /-- `D(Mod_{max v u}(A))` has coproducts indexed by the module universe, at every chosen model. -/
 theorem hasCoproducts_derivedCategory_moduleCat {A : Type u} [CommRing A]
     [HasDerivedCategory.{w} (ModuleCat.{max v u} A)] :
-    HasCoproducts.{max v u} (DerivedCategory (ModuleCat.{max v u} A)) := by
-  exact fun J => hasCoproductsOfShape_derivedCategory J
+    HasCoproducts.{max v u} (DerivedCategory (ModuleCat.{max v u} A)) :=
+  ⟨fun J => hasCoproductsOfShape_derivedCategory J⟩
 
 end StacksDraft.Perfect
 

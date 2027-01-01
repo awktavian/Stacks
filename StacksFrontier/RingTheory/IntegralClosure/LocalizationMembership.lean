@@ -124,7 +124,7 @@ public theorem mem_of_forall_maximal_mem_localized₀_algebra
   refine mem_of_forall_maximal_exists_smul_mem N x fun P hP => ?_
   obtain ⟨s, hs⟩ := exists_smul_mem_of_mem_localized₀ P.primeCompl
     (IsScalarTower.toAlgHom A L (Lp P)).toLinearMap N x (h P)
-  exact ⟨s, s.2, hs⟩
+  exact ⟨s, s.property, hs⟩
 
 /-- **If an element of an `A`-algebra `L` becomes integral over `A` after multiplication by
 something outside `P`, for every maximal ideal `P` of `A`, then it is integral over `A`.**

@@ -50,25 +50,25 @@ constituent objects of the bicomplex. -/
 noncomputable def totalCoordinates
     (A : HomologicalComplex₂ AddCommGrpCat 𝕀 𝕀) [A.HasTotal 𝕀] (n : ℤ) :
     (A.total 𝕀).X n ⟶ AddCommGrpCat.of
-      (DirectSum (diagonal n) (fun i => (A.X i.1.1).X i.1.2)) :=
+      (DirectSum (diagonal n) (fun i => (A.X i.val.1).X i.val.2)) :=
   A.totalDesc (fun p q hpq => AddCommGrpCat.ofHom
-    (DirectSum.of (fun i : diagonal n => (A.X i.1.1).X i.1.2) ⟨(p, q), hpq⟩))
+    (DirectSum.of (fun i : diagonal n => (A.X i.val.1).X i.val.2) ⟨(p, q), hpq⟩))
 
 /-- Assembling a family of coordinates on the diagonal back into a cochain of the total
 complex. -/
 noncomputable def totalSumDiag
     (A : HomologicalComplex₂ AddCommGrpCat 𝕀 𝕀) [A.HasTotal 𝕀] (n : ℤ) :
-    AddCommGrpCat.of (DirectSum (diagonal n) (fun i => (A.X i.1.1).X i.1.2)) ⟶
+    AddCommGrpCat.of (DirectSum (diagonal n) (fun i => (A.X i.val.1).X i.val.2)) ⟶
       (A.total 𝕀).X n :=
   AddCommGrpCat.ofHom (DirectSum.toAddMonoid (fun i : diagonal n =>
-    (A.ιTotal 𝕀 i.1.1 i.1.2 n i.2).hom))
+    (A.ιTotal 𝕀 i.val.1 i.val.2 n i.property).hom))
 
 /-- Assembling a single coordinate is the inclusion of the corresponding summand. -/
 lemma totalSumDiag_of
     (A : HomologicalComplex₂ AddCommGrpCat 𝕀 𝕀) [A.HasTotal 𝕀] (n : ℤ) (i : diagonal n)
-    (x : (A.X i.1.1).X i.1.2) :
-    totalSumDiag A n (DirectSum.of (fun i : diagonal n => (A.X i.1.1).X i.1.2) i x) =
-      A.ιTotal 𝕀 i.1.1 i.1.2 n i.2 x :=
+    (x : (A.X i.val.1).X i.val.2) :
+    totalSumDiag A n (DirectSum.of (fun i : diagonal n => (A.X i.val.1).X i.val.2) i x) =
+      A.ιTotal 𝕀 i.val.1 i.val.2 n i.property x :=
   DirectSum.toAddMonoid_of _ _ _
 
 /-- A cochain of a total complex is the sum of its coordinates. -/
@@ -86,7 +86,7 @@ noncomputable def totalProjectionDiag
     (A : HomologicalComplex₂ AddCommGrpCat 𝕀 𝕀) [A.HasTotal 𝕀]
     (p q n : ℤ) (hpq : p + q = n) : (A.total 𝕀).X n ⟶ (A.X p).X q :=
   totalCoordinates A n ≫ AddCommGrpCat.ofHom
-    (DFinsupp.evalAddMonoidHom (β := fun i : diagonal n => ↥((A.X i.1.1).X i.1.2)) ⟨(p,q), hpq⟩)
+    (DFinsupp.evalAddMonoidHom (β := fun i : diagonal n => ↥((A.X i.val.1).X i.val.2)) ⟨(p,q), hpq⟩)
 
 /-- The projection onto a bidegree reads off the corresponding coordinate. -/
 lemma totalProjectionDiag_apply
@@ -115,7 +115,7 @@ lemma inclusion_projection_ne
   ext x
   apply DirectSum.of_eq_of_ne
   intro he
-  exact hpr (congrArg (fun i : diagonal n => i.1.1) he).symm
+  exact hpr (congrArg (fun i : diagonal n => i.val.1) he).symm
 
 /-- Two cochains of a total complex with the same coordinates agree. -/
 lemma total_ext_elements
@@ -176,13 +176,13 @@ private lemma total_has_lower_bound
     ∃ k : ℕ, ∀ p q (hpq : p + q = n), p < -(k : ℤ) →
       totalProjectionDiag A p q n hpq x = 0 := by
   classical
-  have hb : ∀ s : Finset (diagonal n), ∃ a : ℤ, ∀ i ∈ s, a ≤ i.1.1 := by
+  have hb : ∀ s : Finset (diagonal n), ∃ a : ℤ, ∀ i ∈ s, a ≤ i.val.1 := by
     intro s
     induction s using Finset.induction_on with
     | empty => exact ⟨0, by simp⟩
     | @insert i s hi ih =>
       obtain ⟨a, ha⟩ := ih
-      refine ⟨min i.1.1 a, ?_⟩
+      refine ⟨min i.val.1 a, ?_⟩
       intro j hj
       rcases Finset.mem_insert.mp hj with rfl | hj
       · exact min_le_left _ _
@@ -244,10 +244,10 @@ lemma total_has_upper_bound
     [A.HasTotal 𝕀] (n : ℤ) (x : (A.total 𝕀).X n) :
     ∃ k : ℕ, ∀ p q (hpq : p + q = n), (k : ℤ) < p → totalProjectionDiag A p q n hpq x = 0 := by
   classical
-  refine ⟨(totalCoordinates A n x).support.sup (fun i => i.1.1.toNat), fun p q hpq hp => ?_⟩
+  refine ⟨(totalCoordinates A n x).support.sup (fun i => i.val.1.toNat), fun p q hpq hp => ?_⟩
   rw [totalProjectionDiag_apply]
   by_contra hn
-  have hm := Finset.le_sup (f := fun i : diagonal n => i.1.1.toNat)
+  have hm := Finset.le_sup (f := fun i : diagonal n => i.val.1.toNat)
     (DFinsupp.mem_support_iff.mpr hn)
   have he : p ≤ (p.toNat : ℤ) := Int.self_le_toNat p
   dsimp at hm
@@ -471,8 +471,8 @@ open CochainComplex HomComplex
 
 private lemma cone_ext {F G : CochainComplex AddCommGrpCat ℤ} (φ : F ⟶ G)
     (n : ℤ) (x y : (mappingCone φ).X n)
-    (h₁ : (mappingCone.fst φ).1.v n (n + 1) rfl x =
-      (mappingCone.fst φ).1.v n (n + 1) rfl y)
+    (h₁ : (mappingCone.fst φ).val.v n (n + 1) rfl x =
+      (mappingCone.fst φ).val.v n (n + 1) rfl y)
     (h₂ : (mappingCone.snd φ).v n n (add_zero n) x =
       (mappingCone.snd φ).v n n (add_zero n) y) : x = y := by
   have e₁ := ConcreteCategory.congr_hom (mappingCone.id_X φ n (n + 1) rfl) x
@@ -511,7 +511,7 @@ lemma mappingCone_g_exactAt
     (n : ℤ) :
     (CochainComplex.mappingCone g).ExactAt n := by
   refine exactAt_of_ab _ n fun x hx => ?_
-  let u := (mappingCone.fst g).1.v n (n + 1) rfl x
+  let u := (mappingCone.fst g).val.v n (n + 1) rfl x
   let z := (mappingCone.snd g).v n n (add_zero n) x
   have hz : (A.total 𝕀).d n (n + 1) z = g.f (n + 1) (-u) := by
     have e := congrArg ((mappingCone.snd g).v (n + 1) (n + 1) (add_zero _)) hx

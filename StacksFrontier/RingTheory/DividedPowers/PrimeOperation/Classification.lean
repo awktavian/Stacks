@@ -119,7 +119,7 @@ public lemma eq_iff_dpow_prime_eq {A : Type*} [CommRing A] {I : Ideal A} (p : �
     apply _root_.DividedPowers.ext
     intro n x hx
     induction n using Nat.strong_induction_on generalizing x with
-    | h n ih =>
+    | ind n ih =>
         by_cases hn0 : n = 0
         · subst n
           rw [γ.dpow_zero hx, γ'.dpow_zero hx]

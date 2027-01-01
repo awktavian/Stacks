@@ -412,7 +412,7 @@ private theorem addHom_ext_extensionPure_baseElt (K : CochainComplex (ModuleCat.
       f (extensionPure A K U (baseElt K p k) y) = g (extensionPure A K U (baseElt K p k) y)) :
     f = g := by
   refine tensorObj_addHom_ext_homogeneous _ _ _ _ fun p q x y => ?_
-  obtain ⟨k, hk⟩ := x.2
+  obtain ⟨k, hk⟩ := x.property
   rw [← hk]
   exact h p k y
 

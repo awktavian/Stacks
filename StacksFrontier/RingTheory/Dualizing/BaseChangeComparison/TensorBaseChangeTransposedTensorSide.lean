@@ -162,7 +162,7 @@ theorem tensorBaseChangeMor_eq_of_transposed_tensor_side
     letI : IsIso (comparison.app (tensorComplex.{uR, max uR uA uM} K L)) :=
       CochainComplex.DerivedExtensionScalars.isIso_comparison_app_of_kFlat.{uR, uA, uM} f F
         comparison (tensorComplex.{uR, max uR uA uM} K L)
-        (_root_.Stacks.DerivedHom.BaseChange.kFlat_tensorComplex.{uR, uA, uM} K L hK hL)
+        (_root_.Stacks.DerivedHom.BaseChange.kFlat_tensorComplex.{uR, max uM uA} K L hK hL)
     (∀ (w : ((ModuleCat.restrictScalars.{max uR uA uM}
             (ULift.ringEquiv : ULift.{max uR uA uM} R ≃+* R).toRingHom).mapHomologicalComplex
           (ComplexShape.up ℤ)).obj K ⟶
@@ -353,7 +353,7 @@ theorem tensorBaseChangeMor_eq_of_degreewise_unit
     letI : IsIso (comparison.app (tensorComplex.{uR, max uR uA uM} K L)) :=
       CochainComplex.DerivedExtensionScalars.isIso_comparison_app_of_kFlat.{uR, uA, uM} f F
         comparison (tensorComplex.{uR, max uR uA uM} K L)
-        (_root_.Stacks.DerivedHom.BaseChange.kFlat_tensorComplex.{uR, uA, uM} K L hK hL)
+        (_root_.Stacks.DerivedHom.BaseChange.kFlat_tensorComplex.{uR, max uM uA} K L hK hL)
     (∀ (w : ((ModuleCat.restrictScalars.{max uR uA uM}
             (ULift.ringEquiv : ULift.{max uR uA uM} R ≃+* R).toRingHom).mapHomologicalComplex
           (ComplexShape.up ℤ)).obj K ⟶
@@ -433,7 +433,7 @@ theorem tensorBaseChangeMor_eq_of_degreewise_unit
   have : IsIso (comparison.app (tensorComplex.{uR, max uR uA uM} K L)) :=
     CochainComplex.DerivedExtensionScalars.isIso_comparison_app_of_kFlat.{uR, uA, uM} f F
       comparison (tensorComplex.{uR, max uR uA uM} K L)
-      (_root_.Stacks.DerivedHom.BaseChange.kFlat_tensorComplex.{uR, uA, uM} K L hK hL)
+      (_root_.Stacks.DerivedHom.BaseChange.kFlat_tensorComplex.{uR, max uM uA} K L hK hL)
   refine tensorBaseChangeMor_eq_of_transposed_tensor_side.{uR, uA, uM} f F comparison D K L hK hL
     J I q n (fun w ha => ?_)
   exact (eq_comp_comp_inv_iff (derivedTensor_comparison.{uR, max uR uA uM} R K L hL)
@@ -470,7 +470,7 @@ theorem tensorBaseChangeMor_eq_iff_degreewise_unit
     letI : IsIso (comparison.app (tensorComplex.{uR, max uR uA uM} K L)) :=
       CochainComplex.DerivedExtensionScalars.isIso_comparison_app_of_kFlat.{uR, uA, uM} f F
         comparison (tensorComplex.{uR, max uR uA uM} K L)
-        (_root_.Stacks.DerivedHom.BaseChange.kFlat_tensorComplex.{uR, uA, uM} K L hK hL)
+        (_root_.Stacks.DerivedHom.BaseChange.kFlat_tensorComplex.{uR, max uM uA} K L hK hL)
     let X := DerivedCategory.Q.obj K
     let Y := DerivedCategory.Q.obj L
     let E := _root_.Stacks.DerivedHom.ScalarTransportedInternalHom.scalarEquivalence.{uR,

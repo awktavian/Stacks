@@ -457,7 +457,8 @@ theorem Invertible.isLocallyTrivial_of_locallyEitherUnit
     (hOloc : RingedSite.LocallyEitherUnit Osh) [IsInvertible Osh.obj hO L] :
     Invertible.IsLocallyTrivial L := by
   refine ⟨{W : C // Nonempty (L.over W ≅ SheafOfModules.unit
-      ((TensorSheafification.structureSheaf Osh.obj hO).over W))}, Subtype.val, ?_, fun i ↦ i.2⟩
+      ((TensorSheafification.structureSheaf Osh.obj hO).over W))}, Subtype.val, ?_,
+          fun i ↦ i.property⟩
   intro W
   obtain ⟨I, V, f, hcov, hiso⟩ := exists_cover_over_iso_unit Osh hO L hOloc W
   refine J.superset_covering ((Sieve.ofArrows_le_ofObjects V f).trans

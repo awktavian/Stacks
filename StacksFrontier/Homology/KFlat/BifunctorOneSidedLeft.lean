@@ -114,7 +114,7 @@ theorem totalToDerivedLeft_inverts :
       (totalToDerivedLeft F) := by
   intro L L' g hg
   let _ : ∀ Z, IsIso (((totalToDerivedLeft F).map g).app Z) := fun Z ↦
-    isIso_Qh_map_homotopyBifunctor_obj_map F Z.1 Z.2
+    isIso_Qh_map_homotopyBifunctor_obj_map F Z.obj Z.property
       ((HomotopyCategory.quotient B (ComplexShape.up ℤ)).map g)
       ((HomotopyCategory.quotient_map_mem_quasiIso_iff g).2 hg)
   exact NatIso.isIso_of_isIso_app _

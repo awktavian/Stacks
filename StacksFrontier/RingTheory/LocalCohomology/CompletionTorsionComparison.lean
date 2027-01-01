@@ -80,7 +80,7 @@ def extendScalarsLocalCohomologyIso (i : ℤ) :
       DerivedCategory.singleFunctor (ModuleCat.{u} R) 0 ⋙ D :=
     (E.mapDerivedCategorySingleFunctor 0).symm ≪≫
       Functor.isoWhiskerLeft _ (derivedExtensionScalarsIsoMapDerivedCategory.{u, u, u} f).symm
-  let e₁ := (derivedSectionsWithSupportInBaseChangeIso.{u, u, u} f hf T hT hR hA).1
+  let e₁ := (derivedSectionsWithSupportInBaseChangeIso.{u, u, u} f hf T hT hR hA).val
   Functor.isoWhiskerRight e₀ (derivedSectionsWithSupportIn.{u, u} A
       ((PrimeSpectrum.comap f) ⁻¹' T) ⋙ DerivedCategory.homologyFunctor (ModuleCat.{u} A) i) ≪≫
     Functor.isoWhiskerLeft (DerivedCategory.singleFunctor (ModuleCat.{u} R) 0)

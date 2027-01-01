@@ -182,7 +182,7 @@ private lemma exists_mem_primeCompl_smul_mem_of_smul_mk_mem (J : Ideal C) (Q : I
   rw [smul_mk] at he
   obtain ⟨u, hueq⟩ := LocalizedModule.mk_eq.mp he
   refine ⟨(u : C) * (t' : C) * r,
-    Q.primeCompl.mul_mem (Q.primeCompl.mul_mem (hpow u.2) (hpow t'.2)) hr, ?_⟩
+    Q.primeCompl.mul_mem (Q.primeCompl.mul_mem (hpow u.property) (hpow t'.property)) hr, ?_⟩
   have h2 : ((u : C) * (t' : C)) • (r • m) = ((u : C) * (t : C)) • n := by
     rw [mul_smul, mul_smul]
     simpa only [Submonoid.smul_def] using hueq

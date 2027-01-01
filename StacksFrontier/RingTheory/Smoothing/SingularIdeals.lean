@@ -68,11 +68,11 @@ noncomputable def jacobianMatrix (P : Presentation R A) (c : ℕ) (hcm : c ≤ P
 private theorem det_jacobianMatrix_submatrix (P : Presentation R A) (c : ℕ)
     (hcm : c ≤ P.m) (s : Finset (Fin P.n)) (hs : s.card = c) :
     Matrix.det ((jacobianMatrix P c hcm).submatrix
-      (fun i => (s.orderIsoOfFin hs i).1) id) = P.lift (P.jacobianMinor c hcm s hs) := by
+      (fun i => (s.orderIsoOfFin hs i).val) id) = P.lift (P.jacobianMinor c hcm s hs) := by
   let g : MvPolynomial (Fin P.n) R →+* A :=
     P.iso.symm.toRingHom.comp (Ideal.Quotient.mkₐ R (Ideal.span (Set.range P.f))).toRingHom
   let N : Matrix (Fin c) (Fin c) (MvPolynomial (Fin P.n) R) :=
-    fun j i => pderiv ((s.orderIsoOfFin hs i).1) (P.f (Fin.castLE hcm j))
+    fun j i => pderiv ((s.orderIsoOfFin hs i).val) (P.f (Fin.castLE hcm j))
   change Matrix.det (Matrix.transpose (N.map g)) = g (Matrix.det N)
   rw [Matrix.det_transpose]
   exact (RingHom.map_det g N).symm

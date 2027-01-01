@@ -288,13 +288,13 @@ structure ReesSystem (φ : A →+* R) (I : Ideal A) (M : ℕ → Type v) [∀ n,
   tr_of_eq : ∀ {m n : ℕ} (h : m ≤ n), n = m → ∀ x : M n, (⟨m, tr h x⟩ : Σ k, M k) = ⟨n, x⟩
   /-- Multiplication by a degree-zero element is the module action. -/
   mul_zero_eq_smul : ∀ (n : ℕ) (a : ↥(I ^ 0)) (x : M n),
-    (⟨0 + n, mul 0 n ⟨φ a, map_mem_map_pow φ I a.2⟩ x⟩ : Σ k, M k) = ⟨n, φ a • x⟩
+    (⟨0 + n, mul 0 n ⟨φ a, map_mem_map_pow φ I a.property⟩ x⟩ : Σ k, M k) = ⟨n, φ a • x⟩
   /-- The multiplication maps are associative. -/
   mul_mul : ∀ (k l n : ℕ) (a : ↥(I ^ k)) (b : ↥(I ^ l)) (c : ↥(I ^ (k + l))) (x : M n),
     (c : A) = (a : A) * (b : A) →
-    (⟨k + l + n, mul (k + l) n ⟨φ c, map_mem_map_pow φ I c.2⟩ x⟩ : Σ j, M j) =
-      ⟨k + (l + n), mul k (l + n) ⟨φ a, map_mem_map_pow φ I a.2⟩
-        (mul l n ⟨φ b, map_mem_map_pow φ I b.2⟩ x)⟩
+    (⟨k + l + n, mul (k + l) n ⟨φ c, map_mem_map_pow φ I c.property⟩ x⟩ : Σ j, M j) =
+      ⟨k + (l + n), mul k (l + n) ⟨φ a, map_mem_map_pow φ I a.property⟩
+        (mul l n ⟨φ b, map_mem_map_pow φ I b.property⟩ x)⟩
 
 namespace ReesSystem
 
@@ -307,14 +307,16 @@ theorem coe_symm_gMul {i i' : ℕ} (p : ↥(reesGrading I i)) (p' : ↥(reesGrad
         (GradedMonoid.GMul.mul (A := fun n ↦ ↥(reesGrading I n)) p p')) : A) =
       ((reesGradingEquivPow I i).symm p : A) * ((reesGradingEquivPow I i').symm p' : A) := by
   rw [coe_reesGradingEquivPow_symm, coe_reesGradingEquivPow_symm, coe_reesGradingEquivPow_symm,
-    SetLike.coe_gMul, Subalgebra.coe_mul, coe_eq_monomial I p.2, coe_eq_monomial I p'.2,
+    SetLike.coe_gMul, Subalgebra.coe_mul, coe_eq_monomial I p.property,
+        coe_eq_monomial I p'.property,
     Polynomial.monomial_mul_monomial]
   simp
 
 /-- The element of `(φ I)ⁱ` underlying a homogeneous element of degree `i` of the Rees
 algebra. -/
 def coeff {i : ℕ} (b : ↥(reesGrading I i)) : ↥((I.map φ) ^ i) :=
-  ⟨φ ((reesGradingEquivPow I i).symm b), map_mem_map_pow φ I ((reesGradingEquivPow I i).symm b).2⟩
+  ⟨φ ((reesGradingEquivPow I i).symm b),
+      map_mem_map_pow φ I ((reesGradingEquivPow I i).symm b).property⟩
 
 /-- The coefficient of the zero element of degree `i` is zero. -/
 @[simp]
@@ -341,7 +343,7 @@ def gmodule : DirectSum.Gmodule (fun n ↦ ↥(reesGrading I n)) M where
     refine (S.mul_zero_eq_smul j _ x).trans ?_
     dsimp only [GradedMonoid.fst_one, GradedMonoid.snd_one]
     rw [coe_reesGradingEquivPow_symm, SetLike.coe_gOne, OneMemClass.coe_one,
-      Polynomial.coeff_one_zero, map_one, one_smul]
+      AddMonoidAlgebra.coeff_one_zero, map_one, one_smul]
   mul_smul := by
     rintro ⟨i, p⟩ ⟨i', p'⟩ ⟨j, x⟩
     refine S.mul_mul i i' j _ _ _ x ?_

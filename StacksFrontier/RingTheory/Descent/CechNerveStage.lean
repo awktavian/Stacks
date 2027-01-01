@@ -326,21 +326,22 @@ theorem isNerveReduction_bot_of_le_nilradical (δ : C →ₐ[R] B) (e₁₃ e₂
     IsNerveReduction p₁ p₂ e₁₂ e₁₃ e₂₃ ⊥ := by
   let ι := {J : Ideal R // J.FG ∧ J ≤ I}
   have : IsDirected ι (· ≤ ·) := ⟨fun a b =>
-    ⟨⟨a.1 ⊔ b.1, Submodule.FG.sup a.2.1 b.2.1, sup_le a.2.2 b.2.2⟩, le_sup_left (a := a.1),
-      le_sup_right (a := a.1)⟩⟩
+    ⟨⟨a.val ⊔ b.val, Submodule.FG.sup a.property.1 b.property.1, sup_le a.property.2 b.property.2⟩,
+      le_sup_left (a := a.val),
+      le_sup_right (a := a.val)⟩⟩
   have : Nonempty ι := ⟨⟨⊥, Submodule.fg_bot, bot_le⟩⟩
-  have hsup : ⨆ J : ι, J.1.map (algebraMap R B) = I.map (algebraMap R B) := by
+  have hsup : ⨆ J : ι, J.val.map (algebraMap R B) = I.map (algebraMap R B) := by
     rw [← Ideal.map_iSup]
     congr 1
-    refine le_antisymm (iSup_le fun J => J.2.2) fun x hx => ?_
+    refine le_antisymm (iSup_le fun J => J.property.2) fun x hx => ?_
     exact Ideal.mem_iSup_of_mem (⟨Ideal.span {x}, Submodule.fg_span_singleton x,
       (Ideal.span_singleton_le_iff_mem I).2 hx⟩ : ι) (Ideal.subset_span rfl)
   obtain ⟨J, hJ⟩ := exists_isNerveReduction_of_iSup δ e₁₃ e₂₃ hδ₁ hδ₂ h₁₂₁₃ h₁₂₂₃ h₁₃₂₃ hp₁ hp₂
-    he₁₂ he₂₃ (fun J : ι => J.1.map (algebraMap R B)) (fun _ _ h => Ideal.map_mono h)
-    (fun J => map_algebraMap_invariant J.1) _
+    he₁₂ he₂₃ (fun J : ι => J.val.map (algebraMap R B)) (fun _ _ h => Ideal.map_mono h)
+    (fun J => map_algebraMap_invariant J.val) _
     (Ideal.map_le_nilradical_of_le_nilradical _ hI) hsup h
   exact isNerveReduction_bot_of_fg_of_le_nilradical δ e₁₃ e₂₃ hδ₁ hδ₂ h₁₂₁₃ h₁₂₂₃ h₁₃₂₃ hp₁ hp₂
-    he₁₂ he₂₃ J.1 J.2.1 (J.2.2.trans hI) hJ
+    he₁₂ he₂₃ J.val J.property.1 (J.property.2.trans hI) hJ
 
 end Nerve
 

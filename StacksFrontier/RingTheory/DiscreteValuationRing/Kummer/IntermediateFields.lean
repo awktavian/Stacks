@@ -132,7 +132,7 @@ theorem mk_eq_zero_of_associated_algebraMap [IsDomain (A' π n)] (hn : 2 ≤ n)
     push_cast
     ring
   have hsne : s.Nonempty := by
-    rw [Finset.nonempty_iff_ne_empty]
+    rw [← Finset.ne_empty_iff_nonempty]
     intro hse
     apply hmk0
     rw [hmksum, hsum_s, hse, Finset.sum_empty]
@@ -331,7 +331,7 @@ theorem finrank_adjoin_pow_piRoot [Fact (Irreducible (kummerPoly K π n))]
     (minpoly.eq_of_irreducible_of_monic hαirr hαaeval hmon).symm
   rw [IntermediateField.adjoin.finrank hαint, hminα]
   simp only [kummerPoly]
-  exact Polynomial.natDegree_X_pow_sub_C
+  exact Polynomial.natDegree_X_pow_sub_C _
 
 /-- Let `n` be prime to the residue characteristic of `A`, let `d` be a positive divisor of `n`
 and let `L` be an intermediate field of `K_1 / K` with `[K_1 : L] = n / d`. Then the `d`-th root
@@ -360,7 +360,7 @@ theorem pow_piRoot_mem_of_finrank_eq [Fact (Irreducible (kummerPoly K π n))]
     rw [h1, ← hπLcoe, Algebra.norm_algebraMap]
   set P : K1 K π n := (algebraMap L (K1 K π n)) (Algebra.norm L π') with hP
   have hPmem : P ∈ L := by
-    rw [hP]; exact (Algebra.norm L π').2
+    rw [hP]; exact (Algebra.norm L π').property
   have hAinj : Function.Injective (algebraMap A (K1 K π n)) := by
     rw [IsScalarTower.algebraMap_eq A K (K1 K π n)]
     exact (algebraMap K (K1 K π n)).injective.comp (IsFractionRing.injective A K)

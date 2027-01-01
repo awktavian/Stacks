@@ -338,7 +338,7 @@ theorem incl_tensorAlgebraDescAppLin (n : ℤ) (X : Cᵒᵖ) (x : (tensorAlgebra
   incl_proj_of_exists_incl D X _ (fun n => tensorAlgebraPieceVal n F X) (fun _ => rfl)
     (fun _ hn y => tensorAlgebraPiece_eq_zero_of_neg hn F X y)
     (fun k y => exists_incl_tensorAlgebraTotalLift F D lam X k
-      (y : ↥(TensorAlgebra.intPiece _ _ (k : ℤ))).2) n x
+      (y : ↥(TensorAlgebra.intPiece _ _ (k : ℤ))).property) n x
 
 /-- The degree-`n` component of the lift commutes with restriction along a morphism of the site. -/
 theorem tensorAlgebraDescAppLin_naturality (n : ℤ) {X Y : Cᵒᵖ} (f : X ⟶ Y)
@@ -462,7 +462,8 @@ theorem incl_unitalHom_tensorAlgebra_app_zero (X : Cᵒᵖ)
     D.incl 0 (PresheafOfModules.Hom.app (g.app 0) X y) =
       tensorAlgebraTotalLift F D lam X (tensorAlgebraPieceVal 0 F X y) :=
   incl_unitalHom_app_zero_of_pow_range F D X _ _ g (tensorAlgebraPieceVal 0 F X)
-    (tensorAlgebraPieceVal_injective _ F X) (fun y => (y : ↥(TensorAlgebra.intPiece _ _ 0)).2)
+    (tensorAlgebraPieceVal_injective _ F X)
+        (fun y => (y : ↥(TensorAlgebra.intPiece _ _ 0)).property)
     (fun r => by
       change r • tensorAlgebraPieceVal 0 F X ((tensorAlgebraOne F).eval X) = _
       rw [tensorAlgebraPieceVal_one, Algebra.algebraMap_eq_smul_one])
@@ -500,7 +501,7 @@ theorem incl_unitalHom_tensorAlgebra_app
   incl_unitalHom_app_of_pow_range F D X _ _ (tensorAlgebraGen F) g
     (fun n => tensorAlgebraPieceVal n F X) (fun n => tensorAlgebraPieceVal_injective n F X)
     (fun k v => ⟨fun hv => ⟨tensorAlgebraPieceMk F k X v hv, rfl⟩,
-      fun ⟨y, hy⟩ => hy ▸ (y : ↥(TensorAlgebra.intPiece _ _ (k : ℤ))).2⟩)
+      fun ⟨y, hy⟩ => hy ▸ (y : ↥(TensorAlgebra.intPiece _ _ (k : ℤ))).property⟩)
     (fun _ _ _ => rfl) (fun _ => rfl) (fun _ _ _ => rfl)
     (fun _ hn y => tensorAlgebraPiece_eq_zero_of_neg hn F X y)
     (incl_unitalHom_tensorAlgebra_app_zero F D lam g X)
@@ -658,7 +659,7 @@ theorem incl_exteriorAlgebraDescAppLin (n : ℤ) (X : Cᵒᵖ)
   incl_proj_of_exists_incl D X _ (fun n => exteriorAlgebraPieceVal n F X) (fun _ => rfl)
     (fun _ hn y => exteriorAlgebraPiece_eq_zero_of_neg hn F X y)
     (fun k y => exists_incl_exteriorAlgebraTotalLift F D lam hsq X k
-      (y : ↥(ExteriorAlgebra.intPiece _ _ (k : ℤ))).2) n x
+      (y : ↥(ExteriorAlgebra.intPiece _ _ (k : ℤ))).property) n x
 
 /-- The degree-`n` component of the lift commutes with restriction along a morphism of the site. -/
 theorem exteriorAlgebraDescAppLin_naturality (n : ℤ) {X Y : Cᵒᵖ} (f : X ⟶ Y)
@@ -720,7 +721,7 @@ theorem incl_unitalHom_exteriorAlgebra_app_zero (X : Cᵒᵖ)
       exteriorAlgebraTotalLift F D lam hsq X (exteriorAlgebraPieceVal 0 F X y) :=
   incl_unitalHom_app_zero_of_pow_range F D X _ _ g (exteriorAlgebraPieceVal 0 F X)
     (exteriorAlgebraPieceVal_injective _ F X)
-    (fun y => (y : ↥(ExteriorAlgebra.intPiece _ _ 0)).2)
+    (fun y => (y : ↥(ExteriorAlgebra.intPiece _ _ 0)).property)
     (fun r => by
       change r • exteriorAlgebraPieceVal 0 F X ((exteriorAlgebraOne F).eval X) = _
       rw [exteriorAlgebraPieceVal_one, Algebra.algebraMap_eq_smul_one])
@@ -758,7 +759,7 @@ theorem incl_unitalHom_exteriorAlgebra_app
   incl_unitalHom_app_of_pow_range F D X _ _ (exteriorAlgebraGen F) g
     (fun n => exteriorAlgebraPieceVal n F X) (fun n => exteriorAlgebraPieceVal_injective n F X)
     (fun k v => ⟨fun hv => ⟨exteriorAlgebraPieceMk F k X v hv, rfl⟩,
-      fun ⟨y, hy⟩ => hy ▸ (y : ↥(ExteriorAlgebra.intPiece _ _ (k : ℤ))).2⟩)
+      fun ⟨y, hy⟩ => hy ▸ (y : ↥(ExteriorAlgebra.intPiece _ _ (k : ℤ))).property⟩)
     (fun _ _ _ => rfl) (fun _ => rfl) (fun _ _ _ => rfl)
     (fun _ hn y => exteriorAlgebraPiece_eq_zero_of_neg hn F X y)
     (incl_unitalHom_exteriorAlgebra_app_zero F D lam hsq g X)
@@ -911,7 +912,7 @@ theorem incl_symmetricAlgebraDescAppLin (n : ℤ) (X : Cᵒᵖ)
   incl_proj_of_exists_incl D X _ (fun _ y => symPowIntVal y) (fun _ => rfl)
     (fun n hn y => symPowInt_eq_zero_of_neg n F hn X y)
     (fun k y => exists_incl_symmetricAlgebraTotalLift F D lam hcomm X k
-      (y : ↥(SymPow.symmetricPowerInt (k : ℤ) _ _)).2) n x
+      (y : ↥(SymPow.symmetricPowerInt (k : ℤ) _ _)).property) n x
 
 /-- The degree-`n` component of the lift commutes with restriction along a morphism of the site. -/
 theorem symmetricAlgebraDescAppLin_naturality (n : ℤ) {X Y : Cᵒᵖ} (f : X ⟶ Y)
@@ -975,7 +976,7 @@ theorem incl_unitalHom_symmetricAlgebra_app_zero (X : Cᵒᵖ)
       symmetricAlgebraTotalLift F D lam hcomm X (symPowIntVal y) :=
   incl_unitalHom_app_zero_of_pow_range F D X _ _ g symPowIntVal
     (fun _ _ h => symPowIntVal_injective _ F h)
-    (fun y => (y : ↥(SymPow.symmetricPowerInt 0 _ _)).2)
+    (fun y => (y : ↥(SymPow.symmetricPowerInt 0 _ _)).property)
     (fun r => by
       change r • symPowIntVal ((symPowIntOne F).eval X) = _
       rw [symPowIntVal_one, Algebra.algebraMap_eq_smul_one])
@@ -1013,7 +1014,7 @@ theorem incl_unitalHom_symmetricAlgebra_app
   incl_unitalHom_app_of_pow_range F D X _ _ (symPowIntGen F) g (fun _ y => symPowIntVal y)
     (fun n _ _ h => symPowIntVal_injective n F h)
     (fun k v => ⟨fun hv => ⟨symmetricAlgebraPieceMk F k X v hv, rfl⟩,
-      fun ⟨y, hy⟩ => hy ▸ (y : ↥(SymPow.symmetricPowerInt (k : ℤ) _ _)).2⟩)
+      fun ⟨y, hy⟩ => hy ▸ (y : ↥(SymPow.symmetricPowerInt (k : ℤ) _ _)).property⟩)
     (fun _ _ _ => rfl) (fun _ => rfl) (fun _ _ _ => rfl)
     (fun n hn y => symPowInt_eq_zero_of_neg n F hn X y)
     (incl_unitalHom_symmetricAlgebra_app_zero F D lam hcomm g X)

@@ -454,7 +454,7 @@ private lemma smooth_shift (X : Action (ModuleCat.{max u w} R) G) (g : G)
 
 private def smoothActionLinear (X : Action (ModuleCat.{max u w} R) G) (g : G) :
     smoothSubmodule R G X →ₗ[R] smoothSubmodule R G X where
-  toFun x := ⟨(X.ρ g).asHom.hom x.1, smooth_shift R G X g x.2⟩
+  toFun x := ⟨(X.ρ g).asHom.hom x.val, smooth_shift R G X g x.property⟩
   map_add' x y := by ext; simp
   map_smul' r x := by ext; simp
 
@@ -486,13 +486,13 @@ private lemma smoothAction_continuous (X : Action (ModuleCat.{max u w} R) G) :
   apply continuous_discrete_rng.2
   intro y
   have heq : ((fun g : G => ((smoothAction R G X).ρ g).asHom.hom x) ⁻¹' {y}) =
-      ((fun g : G => (X.ρ g).asHom.hom x.1) ⁻¹' {y.1}) := by
+      ((fun g : G => (X.ρ g).asHom.hom x.val) ⁻¹' {y.val}) := by
     ext g
     simp only [Set.mem_preimage, Set.mem_singleton_iff]
     dsimp [smoothAction, smoothActionLinear]
     exact Subtype.ext_iff
   rw [heq]
-  exact x.2.isOpen_preimage _ (isOpen_discrete _)
+  exact x.property.isOpen_preimage _ (isOpen_discrete _)
 
 omit [IsTopologicalGroup G] in
 private lemma smoothMap_preserves (X Y : Action (ModuleCat.{max u w} R) G)
@@ -506,7 +506,7 @@ private lemma smoothMap_preserves (X Y : Action (ModuleCat.{max u w} R) G)
 private def smoothActionMap {X Y : Action (ModuleCat.{max u w} R) G} (f : X ⟶ Y) :
     smoothAction R G X ⟶ smoothAction R G Y where
   hom := ModuleCat.ofHom {
-    toFun := fun x => ⟨f.hom.hom x.1, smoothMap_preserves R G X Y f x.2⟩
+    toFun := fun x => ⟨f.hom.hom x.val, smoothMap_preserves R G X Y f x.property⟩
     map_add' := by intro x y; ext; simp
     map_smul' := by intro r x; ext; simp
   }
@@ -515,8 +515,8 @@ private def smoothActionMap {X Y : Action (ModuleCat.{max u w} R) G} (f : X ⟶ 
     apply ModuleCat.hom_ext
     ext x
     apply Subtype.ext
-    change f.hom.hom ((X.ρ g).asHom.hom x.1) = (Y.ρ g).asHom.hom (f.hom.hom x.1)
-    exact ConcreteCategory.congr_hom (f.comm g) x.1
+    change f.hom.hom ((X.ρ g).asHom.hom x.val) = (Y.ρ g).asHom.hom (f.hom.hom x.val)
+    exact ConcreteCategory.congr_hom (f.comm g) x.val
 
 private def smoothActionCore :
     Action (ModuleCat.{max u w} R) G ⥤ Action (ModuleCat.{max u w} R) G where
@@ -583,7 +583,7 @@ private def liftSmoothHom (Y : DiscreteContAction (ModuleCat.{max u w} R) G)
 private def smoothSubactionι (X : Action (ModuleCat.{max u w} R) G) :
     smoothAction R G X ⟶ X where
   hom := ModuleCat.ofHom {
-    toFun := fun x => x.1
+    toFun := fun x => x.val
     map_add' := by intro x y; rfl
     map_smul' := by intro r x; rfl
   }
@@ -681,9 +681,9 @@ private theorem continuousModule_hasFunctorialInjectiveEmbeddings_sameUniverse
     apply ModuleCat.hom_ext
     ext x
     apply Subtype.ext
-    have hfgx := congrArg (fun h : X.V ⟶ Y.V => h x.1) hfg
+    have hfgx := congrArg (fun h : X.V ⟶ Y.V => h x.val) hfg
     dsimp [smoothActionCore, smoothActionMap]
-    change (f + g).hom.hom x.1 = f.hom.hom x.1 + g.hom.hom x.1
+    change (f + g).hom.hom x.val = f.hom.hom x.val + g.hom.hom x.val
     exact hfgx⟩
   let : (smoothActionContFunctor R G).Additive := ⟨by
     intro X Y f g

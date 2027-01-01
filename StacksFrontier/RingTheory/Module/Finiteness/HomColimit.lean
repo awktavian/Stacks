@@ -515,7 +515,8 @@ theorem homColimComparison_surjective
   have hqp (w) : Module.DirectLimit.of R ι G f i (q w) = ψ (p w) := LinearMap.congr_fun hcomp w
   obtain ⟨j, hij, hj⟩ := Module.DirectLimit.exists_forall_map_eq_zero i (fun v : t => q v)
     fun v => by
-      rw [hqp, (LinearMap.mem_ker.1 (ht ▸ Submodule.subset_span v.2 : v.1 ∈ p.ker)), map_zero]
+      rw [hqp, (LinearMap.mem_ker.1 (ht ▸ Submodule.subset_span v.property : v.val ∈ p.ker)),
+          map_zero]
   have hker : p.ker ≤ ((f i j hij).comp q).ker := by
     rw [← ht, Submodule.span_le]
     exact fun v hv => LinearMap.mem_ker.2 (hj ⟨v, hv⟩)
@@ -572,7 +573,7 @@ theorem reverse_finite
     simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.apply_symm_apply] at this
     have h := LinearMap.congr_fun (Module.fgSystem.equiv_comp_of P) (φ x)
     rw [LinearMap.comp_apply, LinearEquiv.coe_coe, this] at h
-    exact h ▸ (φ x).2
+    exact h ▸ (φ x).property
   exact Module.finite_def.mpr (hP ▸ P.property)
 
 /-- The quotients `F ⧸ S i` by a monotone family of submodules form a directed system under
@@ -634,7 +635,7 @@ theorem reverse_fg_ker
     (LinearMap.ker p).FG := by
   classical
   let S : {Q : Submodule R (LinearMap.ker p) // Q.FG} → Submodule R (Fin n →₀ R) :=
-    fun Q => Q.1.map (LinearMap.ker p).subtype
+    fun Q => Q.val.map (LinearMap.ker p).subtype
   have hS : Monotone S := fun _ _ h => Submodule.map_mono h
   have hSK Q : S Q ≤ LinearMap.ker p := Submodule.map_subtype_le _ _
   have := Submodule.directedSystem_factor hS
@@ -648,7 +649,7 @@ theorem reverse_fg_ker
   rw [comparisonMap_of] at hz
   have : Module.FinitePresentation R (_ ⧸ S Q) :=
     Module.finitePresentation_of_free_of_surjective (S Q).mkQ (S Q).mkQ_surjective
-      (by rw [Submodule.ker_mkQ]; exact Q.2.map _)
+      (by rw [Submodule.ker_mkQ]; exact Q.property.map _)
   have := Module.FinitePresentation.of_retract φ
     (e.toLinearMap ∘ₗ Submodule.factor (hSK Q)) <| by
       ext a

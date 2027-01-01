@@ -174,7 +174,7 @@ compatible with the morphisms of that category. This is the value at `x` of the 
 along `f` of a presheaf of modules `N`, as a subgroup of the product of all its values. -/
 def directImageSections (x : Dᵒᵖ) :
     AddSubgroup (∀ j : StructuredArrow x f.op, N.obj j.right) where
-  carrier s := ∀ ⦃j k : StructuredArrow x f.op⦄ (g : j ⟶ k), N.map g.right (s j) = s k
+  carrier := {s | ∀ ⦃j k : StructuredArrow x f.op⦄ (g : j ⟶ k), N.map g.right (s j) = s k}
   zero_mem' := by intro j k g; exact (N.map g.right).hom.map_zero
   add_mem' := by intro s t hs ht j k g; rw [Pi.add_apply, map_add, hs g, ht g]; rfl
   neg_mem' := by intro s hs j k g; rw [Pi.neg_apply, map_neg, hs g]; rfl

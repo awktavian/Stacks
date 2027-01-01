@@ -43,7 +43,7 @@ namespace Stacks.Sheaves.RingedToposModules
 
 section Identity
 
-variable (X : RingedTopos.{v, u, w})
+variable (X : RingedSite.{u, v, w})
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [X.J.HasSheafCompose (forget RingCat.{w})]
 
@@ -75,7 +75,7 @@ end Identity
 
 section Comparison
 
-variable {X : RingedTopos.{v, u, w}}
+variable {X : RingedSite.{u, v, w}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [X.J.HasSheafCompose (forget RingCat.{w})] [X.J.HasSheafCompose (forget AddCommGrpCat.{w})]
   (f : RingedToposHom X X)
@@ -252,7 +252,7 @@ end Generic
 
 section Monoidal
 
-variable {X : RingedTopos.{v, u, w}}
+variable {X : RingedSite.{u, v, w}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [X.J.HasSheafCompose (forget RingCat.{w})] [X.J.HasSheafCompose (forget AddCommGrpCat.{w})]
   [HasWeakSheafify X.J AddCommGrpCat.{w}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
@@ -341,7 +341,7 @@ end Monoidal
 
 section IdentityPushforward
 
-variable (X : RingedTopos.{v, u, w})
+variable (X : RingedSite.{u, v, w})
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [X.J.HasSheafCompose (forget RingCat.{w})] [X.J.HasSheafCompose (forget AddCommGrpCat.{w})]
 

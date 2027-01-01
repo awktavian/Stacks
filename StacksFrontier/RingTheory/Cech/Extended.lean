@@ -85,17 +85,17 @@ abbrev Idx (r p : ℕ) := { S : Finset (Fin r) // S.card = p }
 /-- The term `C^p(M)` of the complex: the product over `p`-element subsets `S ⊆ {1,...,r}` of
 the localizations `M_{f_S}`. -/
 abbrev cechTermPi (p : ℕ) :=
-  (S : Idx r p) → Cech.cechMod f M S.1
+  (S : Idx r p) → Cech.cechMod f M S.val
 
 /-- `T.erase k` viewed as an index of `cechTermPi p` (it has cardinality `p` when
 `T.card = p + 1` and `k ∈ T`). -/
-def Idx.erase {p : ℕ} (T : Idx r (p + 1)) (k : T.1) : Idx r p :=
-  ⟨T.1.erase k, by
-    have := T.2; rw [Finset.card_erase_of_mem k.2]; omega⟩
+def Idx.erase {p : ℕ} (T : Idx r (p + 1)) (k : T.val) : Idx r p :=
+  ⟨T.val.erase k, by
+    have := T.property; rw [Finset.card_erase_of_mem k.property]; omega⟩
 
 /-- The underlying finset of `T.erase k` is `T.1.erase k`. -/
 @[simp]
-theorem Idx.val_erase {p : ℕ} (T : Idx r (p + 1)) (k : T.1) : (T.erase k).1 = T.1.erase k :=
+theorem Idx.val_erase {p : ℕ} (T : Idx r (p + 1)) (k : T.val) : (T.erase k).val = T.val.erase k :=
   rfl
 
 /-- The differential `d^p : C^p(M) → C^{p+1}(M)`, whose component at a tuple
@@ -103,8 +103,8 @@ theorem Idx.val_erase {p : ℕ} (T : Idx r (p + 1)) (k : T.1) : (T.erase k).1 = 
 noncomputable def cechD (p : ℕ) : cechTermPi f M p →ₗ[R] cechTermPi f M (p + 1) :=
   LinearMap.pi
     (fun T =>
-      ∑ k ∈ T.1.attach,
-        Cech.cechSign T.1 k •
+      ∑ k ∈ T.val.attach,
+        Cech.cechSign T.val k •
           (Cech.cechι f M (Finset.erase_subset _ _)).comp
             (LinearMap.proj (T.erase k)))
 
@@ -112,8 +112,8 @@ noncomputable def cechD (p : ℕ) : cechTermPi f M p →ₗ[R] cechTermPi f M (p
 components `x_{T \ k}` under the localization maps. -/
 theorem cechD_apply {p : ℕ} (x : cechTermPi f M p) (T : Idx r (p + 1)) :
     cechD f M p x T =
-      ∑ k ∈ T.1.attach,
-        Cech.cechSign T.1 k •
+      ∑ k ∈ T.val.attach,
+        Cech.cechSign T.val k •
           Cech.cechι f M (Finset.erase_subset _ _) (x (T.erase k)) := by
   rw [cechD, LinearMap.pi_apply, LinearMap.coe_sum, Finset.sum_apply]
   rfl
@@ -146,7 +146,7 @@ theorem locUnitEquiv_symm_apply {S : Submonoid R} (hS : S ≤ IsUnit.submonoid R
 
 /-- The canonical `R`-linear identification `C^0(M) ≃ M`, coming from `M_{f_∅} = M_1 = M`. -/
 noncomputable def cechZeroEquiv : cechTermPi f M 0 ≃ₗ[R] M :=
-  (LinearEquiv.piUnique (R := R) (fun (S : Idx r 0) => Cech.cechMod f M S.1)).trans
+  (LinearEquiv.piUnique (R := R) (fun (S : Idx r 0) => Cech.cechMod f M S.val)).trans
     (locUnitEquiv M (hS := by
       rw [show ((default : Idx r 0) : Finset (Fin r)) = ∅ from rfl]
       exact Submonoid.powers_le.mpr
@@ -250,63 +250,64 @@ theorem cechSign_mul_swap (U : Finset (Fin r)) (l k : Fin r) (hl : l ∈ U) (hk 
 /-- The element `Cech.cechι f M hsub (x V)` depends only on `V`: if `V = V'` then
 `Cech.cechι f M hsub (x V) = Cech.cechι f M hsub' (x V')`. -/
 theorem cechι_apply_congr {p : ℕ} {W : Finset (Fin r)} (x : cechTermPi f M p)
-    {V V' : Idx r p} (hVV' : V = V') {hsub : V.1 ⊆ W} {hsub' : V'.1 ⊆ W} :
+    {V V' : Idx r p} (hVV' : V = V') {hsub : V.val ⊆ W} {hsub' : V'.val ⊆ W} :
     Cech.cechι f M hsub (x V) = Cech.cechι f M hsub' (x V') := by
   subst hVV'; rfl
 
 /-- The double alternating sum
 `∑_{l ∈ U} ∑_{k ∈ U \ l} cechSign U l • cechSign (U \ l) k • ι(x_{(U \ l) \ k})` vanishes. -/
 theorem sum_sum_cechSign_smul_cechι_eq_zero {p : ℕ} (U : Idx r (p + 1 + 1)) (x : cechTermPi f M p) :
-    ∑ l ∈ U.1.attach,
-        Cech.cechSign U.1 l.1 •
-          ∑ k ∈ (U.1.erase l).attach,
-            Cech.cechSign (U.1.erase l) k.1 •
+    ∑ l ∈ U.val.attach,
+        Cech.cechSign U.val l.val •
+          ∑ k ∈ (U.val.erase l).attach,
+            Cech.cechSign (U.val.erase l) k.val •
               Cech.cechι f M ((Finset.erase_subset _ _).trans (Finset.erase_subset _ _))
                 (x ((U.erase l).erase k)) =
       0 := by
   have hcomb :
-    ∀ l ∈ U.1.attach,
-      Cech.cechSign U.1 l.1 •
-          ∑ k ∈ (U.1.erase l).attach,
-            Cech.cechSign (U.1.erase l) k.1 •
+    ∀ l ∈ U.val.attach,
+      Cech.cechSign U.val l.val •
+          ∑ k ∈ (U.val.erase l).attach,
+            Cech.cechSign (U.val.erase l) k.val •
               Cech.cechι f M ((Finset.erase_subset _ _).trans (Finset.erase_subset _ _))
                 (x ((U.erase l).erase k)) =
-        ∑ k ∈ (U.1.erase l).attach,
-          (Cech.cechSign U.1 l.1 * Cech.cechSign (U.1.erase l) k.1) •
+        ∑ k ∈ (U.val.erase l).attach,
+          (Cech.cechSign U.val l.val * Cech.cechSign (U.val.erase l) k.val) •
             Cech.cechι f M ((Finset.erase_subset _ _).trans (Finset.erase_subset _ _))
               (x ((U.erase l).erase k)) :=
     fun l _ =>
-    (map_sum (zsmulAddGroupHom (Cech.cechSign U.1 l.1) :
-          Cech.cechMod f M U.1 →+ Cech.cechMod f M U.1) _ _).trans
+    (map_sum (zsmulAddGroupHom (Cech.cechSign U.val l.val) :
+          Cech.cechMod f M U.val →+ Cech.cechMod f M U.val) _ _).trans
       (Finset.sum_congr rfl (fun k _ => (mul_smul _ _ _).symm))
   rw [Finset.sum_congr rfl hcomb]
-  rw [Finset.sum_sigma' U.1.attach fun l => (U.1.erase l.1).attach]
+  rw [Finset.sum_sigma' U.val.attach fun l => (U.val.erase l.val).attach]
   refine
     Finset.sum_involution (g := fun a _ =>
-      (⟨⟨a.2.1, Finset.mem_of_mem_erase a.2.2⟩,
-          ⟨a.1.1,
+      (⟨⟨a.2.val, Finset.mem_of_mem_erase a.2.property⟩,
+          ⟨a.1.val,
             Finset.mem_erase.mpr
-              ⟨fun h => (Finset.ne_of_mem_erase a.2.2) (by simpa using h.symm), a.1.2⟩⟩⟩ :
-        (l : U.1) × (U.1.erase l.1)))
+              ⟨fun h => (Finset.ne_of_mem_erase a.2.property) (by simpa using h.symm),
+                a.1.property⟩⟩⟩ :
+        (l : U.val) × (U.val.erase l.val)))
       ?_ ?_ ?_ ?_
   · rintro ⟨l, k⟩ -
-    have hkl : k.1 ≠ l.1 := Finset.ne_of_mem_erase k.2
-    have hkU : k.1 ∈ U.1 := Finset.mem_of_mem_erase k.2
-    have hlk : l.1 ∈ U.1.erase k.1 := Finset.mem_erase.mpr ⟨hkl.symm, l.2⟩
+    have hkl : k.val ≠ l.val := Finset.ne_of_mem_erase k.property
+    have hkU : k.val ∈ U.val := Finset.mem_of_mem_erase k.property
+    have hlk : l.val ∈ U.val.erase k.val := Finset.mem_erase.mpr ⟨hkl.symm, l.property⟩
     have hidx :
-      (U.erase l).erase k = (U.erase ⟨k.1, hkU⟩).erase ⟨l.1, hlk⟩ :=
+      (U.erase l).erase k = (U.erase ⟨k.val, hkU⟩).erase ⟨l.val, hlk⟩ :=
       Subtype.ext Finset.erase_right_comm
-    have hsign := cechSign_mul_swap U.1 l.1 k.1 l.2 hkU hkl.symm
+    have hsign := cechSign_mul_swap U.val l.val k.val l.property hkU hkl.symm
     have hve :
       Cech.cechι f M ((Finset.erase_subset _ _).trans (Finset.erase_subset _ _))
           (x ((U.erase l).erase k)) =
         Cech.cechι f M ((Finset.erase_subset _ _).trans (Finset.erase_subset _ _))
-          (x ((U.erase ⟨k.1, hkU⟩).erase ⟨l.1, hlk⟩)) :=
+          (x ((U.erase ⟨k.val, hkU⟩).erase ⟨l.val, hlk⟩)) :=
       cechι_apply_congr f M x hidx
     rw [hve, ← add_smul, hsign, neg_add_cancel, zero_smul]
   · rintro ⟨l, k⟩ - -
     intro hfix
-    have hkl : k.1 ≠ l.1 := Finset.ne_of_mem_erase k.2
+    have hkl : k.val ≠ l.val := Finset.ne_of_mem_erase k.property
     simp only [Sigma.mk.injEq] at hfix
     exact hkl (by simpa using (Subtype.ext_iff.mp hfix.1))
   · rintro ⟨l, k⟩ -
@@ -320,13 +321,13 @@ theorem cechD_comp_cechD (p : ℕ) : (cechD f M (p + 1)).comp (cechD f M p) = 0 
   refine LinearMap.ext fun x => funext fun U => ?_
   rw [LinearMap.comp_apply, LinearMap.zero_apply, Pi.zero_apply, cechD_apply]
   have step1 :
-    ∀ l ∈ U.1.attach,
-      Cech.cechSign U.1 l.1 •
+    ∀ l ∈ U.val.attach,
+      Cech.cechSign U.val l.val •
           (Cech.cechι f M (Finset.erase_subset _ _))
             ((cechD f M p) x (U.erase l)) =
-        Cech.cechSign U.1 l.1 •
-          ∑ k ∈ (U.1.erase l).attach,
-            Cech.cechSign (U.1.erase l) k.1 •
+        Cech.cechSign U.val l.val •
+          ∑ k ∈ (U.val.erase l).attach,
+            Cech.cechSign (U.val.erase l) k.val •
               Cech.cechι f M ((Finset.erase_subset _ _).trans (Finset.erase_subset _ _))
                 (x ((U.erase l).erase k)) := by
     intro l _
@@ -488,7 +489,7 @@ theorem mlocREquiv_cechι (S T : Finset (Fin r)) (h : S ⊆ T) (x : Cech.cechMod
     ∀ y : Submonoid.powers (∏ i ∈ S, f i),
       IsUnit ((algebraMap R (Module.End R (cechRing f T))) (y : R)) := by
     intro y
-    obtain ⟨n, hn⟩ := y.2
+    obtain ⟨n, hn⟩ := y.property
     obtain ⟨c, hc⟩ : (y : R) ∣ (∏ i ∈ T, f i) ^ n := by
       rw [← hn]
       exact pow_dvd_pow_of_dvd (Finset.prod_dvd_prod_of_subset _ _ _ h) n

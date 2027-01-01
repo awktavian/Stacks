@@ -382,14 +382,14 @@ theorem isLocalizedModule_whiskerLeft_f (P : CochainComplex (ModuleCat.{u} R) �
   classical
   refine IsLocalizedModule.of_isColimit_cofan S (GradedObject.isColimitCofanMapObj _ _ n)
     (GradedObject.isColimitCofanMapObj _ _ n) ((P ◁ ℓ).f n)
-    (fun x => P.X x.1.1 ◁ ℓ.f x.1.2) (fun x => ?_) (fun x => ?_)
+    (fun x => P.X x.val.1 ◁ ℓ.f x.val.2) (fun x => ?_) (fun x => ?_)
   · have := HomologicalComplex.ι_mapBifunctorMap (𝟙 P) ℓ (curriedTensor (ModuleCat.{u} R))
-      (ComplexShape.up ℤ) x.1.1 x.1.2 n x.2
+      (ComplexShape.up ℤ) x.val.1 x.val.2 n x.property
     rw [HomologicalComplex.id_f, CategoryTheory.Functor.map_id, NatTrans.id_app,
       Category.id_comp] at this
     exact this
-  · have := h x.1.2
-    exact isLocalizedModule_lTensor S (P.X x.1.1) (ℓ.f x.1.2).hom
+  · have := h x.val.2
+    exact isLocalizedModule_lTensor S (P.X x.val.1) (ℓ.f x.val.2).hom
 
 end CochainComplex
 

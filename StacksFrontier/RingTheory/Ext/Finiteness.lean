@@ -386,7 +386,7 @@ theorem homologyMap_smul_id {M : ModuleCat.{u} R} (N : ModuleCat.{u} R) (i : ℕ
       (r • 𝟙 (P.complex.linearYonedaObj R N))
       = r • 𝟙 ((HomologicalComplex.shortComplexFunctor (ModuleCat R) (ComplexShape.up ℕ) i).obj
           (P.complex.linearYonedaObj R N)) := by
-    ext <;> simp <;> rfl
+    ext <;> simp
   rw [h, ShortComplex.homologyMap_smul, ShortComplex.homologyMap_id]
   rfl
 

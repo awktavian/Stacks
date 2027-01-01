@@ -314,10 +314,10 @@ noncomputable def shiftDownFamilyOfSections
 local sections of the shift down by one of `Q`. -/
 noncomputable def sectionsOfShiftDownFamily (μ : GradedGeneratorFamily S (gradedShiftDown Q))
     (i : ℤ) : degreeFiberSheaf S i ⟶ (toSetSheaf R).obj (Q.complex.X (i - 1)) :=
-  ⟨{ app U := ↾fun s => μ.app i U s.1 s.2
+  ⟨{ app U := ↾fun s => μ.app i U s.val s.property
      naturality {U V} r := by
        ext s
-       exact (μ.naturality i r s.1 s.2 (S.hasDegree_map r s.2)).symm }⟩
+       exact (μ.naturality i r s.val s.property (S.hasDegree_map r s.property)).symm }⟩
 
 omit [HasWeakSheafify J AddCommGrpCat.{m}] [J.WEqualsLocallyBijective AddCommGrpCat.{m}] in
 /-- The component of `sectionsOfShiftDownFamily μ i` at `U` sends a degree-`i` section `s` to the
@@ -325,7 +325,7 @@ section `μ.app i U s`. -/
 @[simp] theorem sectionsOfShiftDownFamily_app
     (μ : GradedGeneratorFamily S (gradedShiftDown Q)) (i : ℤ) (U : Cᵒᵖ)
     (s : (degreeFiber S i).obj U) :
-    (sectionsOfShiftDownFamily S D Q μ i).hom.app U s = μ.app i U s.1 s.2 :=
+    (sectionsOfShiftDownFamily S D Q μ i).hom.app U s = μ.app i U s.val s.property :=
   rfl
 
 /-- **The universal property of `C(𝟙_{D[S]})` in sheaves of sets**: a homomorphism of right
@@ -354,7 +354,7 @@ the section attached to `s` by `coneIdentityFamily h`. -/
 theorem coneIdentityHomEquiv_apply (h : cone (𝟙 (freeDGModule S D)) ⟶ Q) (i : ℤ) (U : Cᵒᵖ)
     (s : (degreeFiber S i).obj U) :
     (coneIdentityHomEquiv S D Q h i).hom.app U s =
-      (coneIdentityFamily S D Q h).app i U s.1 s.2 :=
+      (coneIdentityFamily S D Q h).app i U s.val s.property :=
   rfl
 
 /-- **The bijection is natural in `Q`.** The family a homomorphism out of the cone restricts to
@@ -366,11 +366,11 @@ theorem coneIdentityHomEquiv_comp {Q' : DifferentialGradedModule.{t, m, m} D}
       coneIdentityHomEquiv S D Q h i ≫
         (toSetSheaf R).map (k.toHomologicalComplex.f (i - 1)) := by
   refine hom_ext_sections fun U s => ?_
-  refine Eq.trans (coneIdentityFamily_app S D Q' (h ≫ k) i U s.1 s.2) ?_
+  refine Eq.trans (coneIdentityFamily_app S D Q' (h ≫ k) i U s.val s.property) ?_
   refine Eq.trans (congrArg (fun φ => homSections φ U _)
     ((conePackage (𝟙 (freeDGModule S D))).homotopyOfHom_comp h k (i - 1))) ?_
   exact congrArg (fun z => (k.toHomologicalComplex.f (i - 1)).val.app U z)
-    (coneIdentityFamily_app S D Q h i U s.1 s.2).symm
+    (coneIdentityFamily_app S D Q h i U s.val s.property).symm
 
 /-- The inverse of the bijection is natural in `Q`: a family composed degreewise with the
 degree-`(i-1)` component of `k` lifts to the homomorphism composed with `k`. -/
@@ -396,13 +396,13 @@ theorem freeDGModuleHomToClosed_comp_ι_inclusion (h : cone (𝟙 (freeDGModule 
   refine hom_ext_sections fun U z => ?_
   change ((Hom.toHomologicalComplex
         ((conePackage (𝟙 (freeDGModule S D))).inclusion ≫ h)).f i).val.app U
-      (freeGeneratorSection D.toGradedAlgebra S i U z.1 z.2) =
-    homSections (Q.complex.d (i - 1) i) U ((coneIdentityFamily S D Q h).app i U z.1 z.2)
+      (freeGeneratorSection D.toGradedAlgebra S i U z.val z.property) =
+    homSections (Q.complex.d (i - 1) i) U ((coneIdentityFamily S D Q h).app i U z.val z.property)
   refine Eq.trans (congrArg (fun φ : freeDGModule S D ⟶ Q =>
       ((Hom.toHomologicalComplex φ).f i).val.app U
-        (freeGeneratorSection D.toGradedAlgebra S i U z.1 z.2))
+        (freeGeneratorSection D.toGradedAlgebra S i U z.val z.property))
     (inclusion_comp_eq_dgLiftHom S D Q h)) ?_
-  exact coneIdentityInclusionHom_generator S D Q (coneIdentityFamily S D Q h) i U z.1 z.2
+  exact coneIdentityInclusionHom_generator S D Q (coneIdentityFamily S D Q h) i U z.val z.property
 
 end ConeIdentity
 

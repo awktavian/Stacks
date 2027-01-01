@@ -97,7 +97,7 @@ inclusion of the two subrings of `K₁`. -/
 def algebraIntegralClosureOfLocalizedBase :
     Algebra ↥(integralClosure R K₁) ↥(integralClosure A' K₁) :=
   (RingHom.codRestrict (algebraMap ↥(integralClosure R K₁) K₁) (integralClosure A' K₁)
-    fun x ↦ IsIntegral.tower_top x.2).toAlgebra
+    fun x ↦ IsIntegral.tower_top x.property).toAlgebra
 
 /-- The inclusion `integralClosure R K₁ → integralClosure A' K₁` is the identity on
 underlying elements of `K₁`. -/

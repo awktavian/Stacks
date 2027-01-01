@@ -85,7 +85,7 @@ Because the submodule is defined by a case distinction on `m₀ ≤ n`, and the 
 the defining map does not vary with `n`, the definition involves no transport along an equality
 of indices.
 
-*Where the general locus is.* Part (7) is registered here at `T = {𝔪}` over a Noetherian local
+*Where the general locus is.* Part (7) is proved here at `T = {𝔪}` over a Noetherian local
 ring, where the Mittag-Leffler condition is a theorem. At a general specialization-stable `T` the
 hypothesis of the main result — that `{Aₙ}` satisfies the Mittag-Leffler condition — is proved in
 `StacksFrontier/AlgebraicGeometry/Algebraization/BootstrapFirstDerivedLimitAnnihilation.lean`
@@ -93,7 +93,9 @@ directly from the stable-image assertion of [Stacks, Tag 0EFX], by the kernel de
 `{Aₙ}` together with the long exact sequence; so neither the truncated tower
 `n ↦ H^s_T(I^{m₀}M/IⁿM)` nor its identification with `{Aₙ}` is needed, and the source's appeal to
 part (3) and to Homology Lemma 12.31.3 is replaced. Part (7) at that locus is
-`Stacks.Algebraization.exists_smul_id_firstDerivedLimitLocalCohomologyAdicTower_eq_zero`.
+`Stacks.Algebraization.exists_smul_id_firstDerivedLimitLocalCohomologyAdicTower_eq_zero`, and the
+complete Tag 0EFY, all seven parts at one `m₀`, is
+`Stacks.Algebraization.exists_bound_adicLocalCohomologyComparisons`.
 
 The hypothesis is deliberately *not* the Mittag-Leffler condition for `{H^s_T(M/IⁿM)}` itself.
 Part (2) of the tag asserts that condition only in degrees `i < s`, and part (3) asserts it in
@@ -159,13 +161,13 @@ theorem mem_adicTowerCollapseKernel_iff {n : ℕ} (h : m₀ ≤ n)
     (x : (localCohomologyAdicTower.{u, v} A T I s M).obj (op n)) :
     x ∈ adicTowerCollapseKernel.{u, v} T I M s m₀ n ↔
       ((localCohomologyAdicTower.{u, v} A T I s M).map (homOfLE h).op).hom x = 0 := by
-  rw [adicTowerCollapseKernel, dif_pos h]
+  rw [adicTowerCollapseKernel, dite_eq_left h]
   exact LinearMap.mem_ker
 
 /-- Below level `m₀` the subsystem is zero. -/
 theorem adicTowerCollapseKernel_of_lt {n : ℕ} (h : ¬ m₀ ≤ n) :
     adicTowerCollapseKernel.{u, v} T I M s m₀ n = ⊥ := by
-  rw [adicTowerCollapseKernel, dif_neg h]
+  rw [adicTowerCollapseKernel, dite_eq_right h]
 
 /-- Two consecutive transition maps of the tower compose to the transition map between the
 extreme indices. -/
@@ -321,8 +323,8 @@ private theorem milnorDifference_naturality {F G : ℕᵒᵖ ⥤ ModuleCat.{max 
           Limits.Pi.π (fun n : ℕ ↦ G.obj (op n)) (n + 1) ≫
             G.map (homOfLE (Nat.le_succ n)).op := by
   refine Limits.Pi.hom_ext _ _ fun n ↦ ?_
-  simp only [Category.assoc, Limits.Pi.map_π, Limits.Pi.lift_π, Preadditive.sub_comp,
-    Preadditive.comp_sub, Limits.Pi.lift_π_assoc, Limits.Pi.map_π_assoc, NatTrans.naturality]
+  simp only [Category.assoc, Limits.Pi.map_π, Limits.Pi.lift_comp_π, Preadditive.sub_comp,
+    Preadditive.comp_sub, Limits.Pi.lift_comp_π_assoc, Limits.Pi.map_π_assoc, NatTrans.naturality]
 
 /-- Multiplication by `a ∈ I^{m₀}` on the product of the terms of the tower factors through the
 product of the terms of the subsystem. -/
@@ -356,7 +358,7 @@ theorem smul_id_firstDerivedLimitLocalCohomologyAdicTower_eq_zero_of_isMittagLef
     (hML : IsMittagLefflerCategorical (adicTowerCollapseKernelTower.{u, v} T I M s m₀))
     {a : A} (ha : a ∈ I ^ m₀) :
     a • 𝟙 (firstDerivedLimitLocalCohomologyAdicTower.{u, v} T I M s) = 0 := by
-  show a • 𝟙 (cokernel (milnorDifferenceLocalCohomologyAdicTower.{u, v} T I M s)) = 0
+  change a • 𝟙 (cokernel (milnorDifferenceLocalCohomologyAdicTower.{u, v} T I M s)) = 0
   have hepi : Epi (Limits.Pi.lift fun n : ℕ ↦
       Limits.Pi.π
           (fun n : ℕ ↦ (adicTowerCollapseKernelTower.{u, v} T I M s m₀).obj (op n)) n -
@@ -389,7 +391,8 @@ theorem smul_id_firstDerivedLimitLocalCohomologyAdicTower_eq_zero_of_isMittagLef
 section ClosedPoint
 
 /-- **Part (7) of [Stacks, Tag 0EFY] at `T = {𝔪}` over a Noetherian local ring.** Every element
-of `I^{m₀}` annihilates `R¹lim H^s_𝔪(M/IⁿM)`, for every `m₀` and every degree `s`.
+of `I^{m₀}` annihilates `R¹lim H^s_𝔪(M/IⁿM)`, for every `m₀` and every degree `s`; in fact
+every element of the ring does, which is how it is stated.
 
 The system `{H^s_𝔪(M/IⁿM)}` is itself Mittag-Leffler here, by
 `isMittagLefflerCategorical_localCohomologyAdicTower_closedPoint`, so its Milnor difference is an
@@ -403,11 +406,9 @@ Mittag-Leffler condition only for the subsystem `Aₙ` of part (3), and the cont
 then genuinely the annihilation and not a vanishing; that route is
 `smul_id_firstDerivedLimitLocalCohomologyAdicTower_eq_zero_of_isMittagLeffler` above, run on
 `Stacks.LocalCohomology.isMittagLefflerCategorical_adicTowerCollapseKernelTower_of_stableImage`. -/
-@[stacks 0EFY "part (7) at T = {𝔪} over a Noetherian local ring: I^{m₀} annihilates \
-R¹lim Hˢ_𝔪(M/IⁿM), for every m₀ and in every degree"]
 theorem smul_id_firstDerivedLimitLocalCohomologyAdicTower_eq_zero_closedPoint (A : Type u)
     [CommRing A] [IsLocalRing A] [IsNoetherianRing A] (J : Ideal A) (N : ModuleCat.{u} A)
-    [Module.Finite A N] (i : ℤ) (m₀ : ℕ) {a : A} (ha : a ∈ J ^ m₀) :
+    [Module.Finite A N] (i : ℤ) (a : A) :
     a • 𝟙 (firstDerivedLimitLocalCohomologyAdicTower.{u, u}
       {IsLocalRing.closedPoint A} J N i) = 0 := by
   have hepi : Epi (milnorDifferenceLocalCohomologyAdicTower.{u, u}
@@ -419,7 +420,7 @@ theorem smul_id_firstDerivedLimitLocalCohomologyAdicTower_eq_zero_closedPoint (A
     hepi.left_cancellation _ _ (by rw [cokernel.condition, comp_zero])
   have hid : 𝟙 (firstDerivedLimitLocalCohomologyAdicTower.{u, u}
       {IsLocalRing.closedPoint A} J N i) = 0 := by
-    show 𝟙 (cokernel (milnorDifferenceLocalCohomologyAdicTower.{u, u}
+    change 𝟙 (cokernel (milnorDifferenceLocalCohomologyAdicTower.{u, u}
       {IsLocalRing.closedPoint A} J N i)) = 0
     rw [← cancel_epi (cokernel.π (milnorDifferenceLocalCohomologyAdicTower.{u, u}
       {IsLocalRing.closedPoint A} J N i)), Category.comp_id, comp_zero, hπ]

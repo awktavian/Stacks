@@ -60,6 +60,8 @@ universe `u`, the setting of Tag 0FTZ.
 * [Stacks Project, Lemma 22.35.6 (Tag 09S6)](https://stacks.math.columbia.edu/tag/09S6)
 -/
 
+attribute [local instance] SheafOfModules.DifferentialGradedModule.Chaotic.qc_isStableUnderRetracts
+
 @[expose] public noncomputable section
 
 open CategoryTheory

@@ -74,7 +74,7 @@ theorem _root_.Derivation.exists_mul_mem_range_of_finite {R S L k : Type*} [Comm
   obtain ⟨G, hG⟩ := Module.Finite.fg_top (R := R) (M := S)
   obtain ⟨b, hb⟩ := IsLocalization.exist_integer_multiples_of_finset (nonZeroDivisors S)
     (G.image fun g ↦ δ (algebraMap S L g))
-  refine ⟨b, nonZeroDivisors.ne_zero b.2, fun y ↦ ?_⟩
+  refine ⟨b, nonZeroDivisors.ne_zero b.property, fun y ↦ ?_⟩
   have hy : y ∈ Submodule.span R (G : Set S) := hG ▸ Submodule.mem_top
   induction hy using Submodule.span_induction with
   | mem g hg =>
@@ -364,7 +364,7 @@ theorem mem_range_of_isIntegral (z : B) (hz : IsIntegral A∞ (algebraMap B L z)
     refine AtInfinity.eq_C_of_mem_range ⟨(minpoly A∞ zL).coeff i, ?_⟩
     rw [← coeff_map, ← e2, e1, coeff_map]
   have hPk : P = (P.map constantCoeff).map (algebraMap k k[X]) := by
-    ext1 i
+    ext i : 2
     obtain ⟨c, hc⟩ := hP i
     rw [coeff_map, coeff_map, hc, constantCoeff_apply, coeff_C_zero, algebraMap_eq]
   have hint : IsIntegral k zL := by

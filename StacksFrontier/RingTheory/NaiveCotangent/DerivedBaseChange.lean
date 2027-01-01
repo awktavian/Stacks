@@ -99,10 +99,10 @@ private lemma cotangent_baseChange_surjective
   let : Algebra S (T ⊗[R] S) := Algebra.TensorProduct.rightAlgebra
   intro x
   obtain ⟨x, rfl⟩ := Algebra.Extension.Cotangent.mk_surjective x
-  have hx : x.1 ∈ P.ker.map
+  have hx : x.val ∈ P.ker.map
       (Algebra.TensorProduct.includeRight : P.Ring →ₐ[R] T ⊗[R] P.Ring).toRingHom := by
     rw [← P.ker_baseChange T]
-    exact x.2
+    exact x.property
   obtain ⟨y, hy⟩ := P.ker.map_includeRight_eq.le hx
   induction y using TensorProduct.inductionOn generalizing x with
   | add y z iy iz =>
@@ -114,17 +114,17 @@ private lemma cotangent_baseChange_surjective
         ⟨(LinearMap.lTensor T (P.ker.restrictScalars R).subtype) z, by
           rw [P.ker_baseChange T]
           exact P.ker.map_includeRight_eq.ge ⟨z, rfl⟩⟩
-      obtain ⟨a, ha⟩ := iy xy (by rw [← P.ker_baseChange T]; exact xy.2) rfl
-      obtain ⟨b, hb⟩ := iz xz (by rw [← P.ker_baseChange T]; exact xz.2) rfl
+      obtain ⟨a, ha⟩ := iy xy (by rw [← P.ker_baseChange T]; exact xy.property) rfl
+      obtain ⟨b, hb⟩ := iz xz (by rw [← P.ker_baseChange T]; exact xz.property) rfl
       refine ⟨a + b, ?_⟩
       rw [map_add, ha, hb, ← map_add]
       congr 1
       apply Subtype.ext
       change (LinearMap.lTensor T (P.ker.restrictScalars R).subtype) y +
-        (LinearMap.lTensor T (P.ker.restrictScalars R).subtype) z = x.1
+        (LinearMap.lTensor T (P.ker.restrictScalars R).subtype) z = x.val
       simpa using hy
   | tmul t z =>
-      let z' : P.ker := ⟨z.1, z.2⟩
+      let z' : P.ker := ⟨z.val, z.property⟩
       let xt : (P.baseChange (T := T)).ker :=
         ⟨(LinearMap.lTensor T (P.ker.restrictScalars R).subtype) (t ⊗ₜ[R] z), by
           rw [P.ker_baseChange T]
@@ -142,7 +142,7 @@ private lemma cotangent_baseChange_surjective
       let r : P.baseChange.Ring := t ⊗ₜ[R] (1 : P.Ring)
       have hmul :
           (LinearMap.lTensor T (P.ker.restrictScalars R).subtype) (t ⊗ₜ[R] z) =
-            r * (P.toBaseChange T).toRingHom z.1 := by
+            r * (P.toBaseChange T).toRingHom z.val := by
         simp only [LinearMap.lTensor_tmul]
         change (t ⊗ₜ[R] (z : P.Ring)) =
           (t ⊗ₜ[R] (1 : P.Ring)) * (1 ⊗ₜ[R] (z : P.Ring))
@@ -150,8 +150,8 @@ private lemma cotangent_baseChange_surjective
       rw [LinearMap.lTensor_tmul] at hmul
       rw [hmul]
       change (P.baseChange.σ (t ⊗ₜ[R] (1 : S)) *
-        (P.toBaseChange T).toRingHom z.1 -
-        r * (P.toBaseChange T).toRingHom z.1) ∈ P.baseChange.ker ^ 2
+        (P.toBaseChange T).toRingHom z.val -
+        r * (P.toBaseChange T).toRingHom z.val) ∈ P.baseChange.ker ^ 2
       rw [← sub_mul, pow_two]
       apply Ideal.mul_mem_mul
       · change algebraMap P.baseChange.Ring (T ⊗[R] S)
@@ -162,7 +162,7 @@ private lemma cotangent_baseChange_surjective
             (IsScalarTower.toAlgHom R P.Ring S)) (t ⊗ₜ[R] (1 : P.Ring)) = 0
         simp
       · rw [P.ker_baseChange T]
-        exact Ideal.mem_map_of_mem _ z.2
+        exact Ideal.mem_map_of_mem _ z.property
 
 private lemma cotangent_map_surjective_of_ring_surjective
     {R S : Type*} [CommRing R] [CommRing S] [Algebra R S]
@@ -171,11 +171,11 @@ private lemma cotangent_map_surjective_of_ring_surjective
     Function.Surjective (Algebra.Extension.Cotangent.map f) := by
   intro x
   obtain ⟨x, rfl⟩ := Algebra.Extension.Cotangent.mk_surjective x
-  obtain ⟨y, hy⟩ := hf x.1
+  obtain ⟨y, hy⟩ := hf x.val
   have hyker : y ∈ P.ker := by
     change algebraMap P.Ring S y = 0
     have h := f.algebraMap_toRingHom y
-    have hx : algebraMap Q.Ring S x.1 = 0 := x.2
+    have hx : algebraMap Q.Ring S x.val = 0 := x.property
     rw [hy] at h
     simpa using h.symm.trans hx
   refine ⟨Algebra.Extension.Cotangent.mk ⟨y, hyker⟩, ?_⟩
@@ -184,7 +184,6 @@ private lemma cotangent_map_surjective_of_ring_surjective
   exact Subtype.ext hy
 
 set_option backward.isDefEq.respectTransparency false in
-set_option backward.isDefEq.respectTransparency.types false in
 set_option backward.defeqAttrib.useBackward true in
 /-- Base change of a presentation is bijective on cotangent spaces: both sides are free on the
 generators, compatibly. -/
@@ -239,7 +238,7 @@ private lemma cotangent_generators_baseChange_surjective
   have heq : (Algebra.Extension.Cotangent.map h).liftBaseChange S' =
       Algebra.Extension.Cotangent.map g ∘ₗ
         (Algebra.Extension.Cotangent.map (P.toExtension.toBaseChange T)).liftBaseChange S' := by
-    rw [LinearMap.liftBaseChange_comp, ← Algebra.Extension.Cotangent.map_comp]
+    rw [LinearMap.comp_liftBaseChange, ← Algebra.Extension.Cotangent.map_comp]
   change Function.Surjective ((Algebra.Extension.Cotangent.map h).liftBaseChange S')
   rw [heq]
   exact (cotangent_map_surjective_of_ring_surjective g
@@ -282,7 +281,6 @@ lemma cotangent_generators_baseChange_square
   exact cotangentComplex_comp_liftBaseChange _
 
 set_option backward.isDefEq.respectTransparency false in
-set_option backward.isDefEq.respectTransparency.types false in
 set_option backward.defeqAttrib.useBackward true in
 private lemma intrinsic_toKaehler_baseChange
     {R : Type u} {S : Type v} {T : Type w}
@@ -379,7 +377,6 @@ public lemma cotangent_maps_agree_on_tensored_cycles
   simpa only [LinearMap.sub_apply, LinearMap.comp_apply, hx, map_zero, sub_eq_zero] using
     DFunLike.congr_fun hmap x
 
-set_option backward.isDefEq.respectTransparency false in
 private lemma intrinsic_cycle_surjective
     {R : Type u} {S : Type v} {T : Type w}
     [CommRing R] [CommRing S] [CommRing T] [Algebra R S] [Algebra R T] :
@@ -414,17 +411,17 @@ private lemma intrinsic_cycle_surjective
   let yy : Pc'.toExtension.H1Cotangent := ⟨y, hy⟩
   let ee := Algebra.Generators.H1Cotangent.equiv G Pc'
   let zz := ee.symm yy
-  obtain ⟨x, hx, hfx⟩ := hp.2.2.2 zz.1 zz.2
+  obtain ⟨x, hx, hfx⟩ := hp.2.2.2 zz.val zz.property
   have heq : (Algebra.Extension.H1Cotangent.map q) zz = yy :=
     ee.apply_symm_apply yy
-  have hyq : (Algebra.Extension.Cotangent.map q) zz.1 = y :=
+  have hyq : (Algebra.Extension.Cotangent.map q) zz.val = y :=
     congrArg Subtype.val heq
   refine ⟨x, hx, ?_⟩
   calc
     fc₁ x = (Algebra.Extension.Cotangent.map (q.comp h)).liftBaseChange S' x :=
       cotangent_maps_agree_on_tensored_cycles hc (q.comp h) x hx
     _ = (Algebra.Extension.Cotangent.map q) (f₁ x) := by
-      rw [Algebra.Extension.Cotangent.map_comp, ← LinearMap.liftBaseChange_comp]
+      rw [Algebra.Extension.Cotangent.map_comp, ← LinearMap.comp_liftBaseChange]
       rfl
     _ = y := by rw [hfx, hyq]
 

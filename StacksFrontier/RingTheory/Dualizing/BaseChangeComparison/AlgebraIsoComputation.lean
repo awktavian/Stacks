@@ -57,8 +57,8 @@ spell the single complex as `HomologicalComplex.single _ (ComplexShape.up ℤ) 0
 left-hand side.
 
 The two `IsLeftDerivedFunctor` arguments are instance binders, as in
-`StacksFrontier.Homology.Tor.BaseChangeIndependence.ComparisonEquations` and for the same reason: the
-statements name `RingTheory.TorIndependence.derivedBaseChangeComparison`, whose signature takes
+`StacksFrontier.Homology.Tor.BaseChangeIndependence.ComparisonEquations` and for the same reason:
+the statements name `RingTheory.TorIndependence.derivedBaseChangeComparison`, whose signature takes
 them as instances.  The two `Functor.IsLeftAdjoint` side conditions of that signature are
 discharged by `ModuleCat.extendRestrictScalarsAdj`; they have to be supplied with their module
 universe written out, since universe unification does not solve `max uRp ?u =?= max v uR uA uRp`.
@@ -160,7 +160,7 @@ theorem derivedBaseChangeAlgebraIso_hom_eq_comparison :
             (algebraMap A (TensorProduct R A R')) (algebraMap R' (TensorProduct R A R'))
             ((IsScalarTower.algebraMap_eq R A (TensorProduct R A R')).symm.trans
               (IsScalarTower.algebraMap_eq R R' (TensorProduct R A R')))
-            baseChangeR baseChangeA comparisonR comparisonA).2.1.app
+            baseChangeR baseChangeA comparisonR comparisonA).2.val.app
           (DerivedCategory.Q.obj
             ((HomologicalComplex.single (ModuleCat.{max v uR uA uRp} A)
               (ComplexShape.up ℤ) 0).obj (ModuleCat.of A (ULift.{max v uR uA uRp} A)))) ≫

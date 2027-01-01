@@ -112,12 +112,12 @@ theorem compl_joinParts (s : Finset (Fin r)) (t : Finset (Fin m)) :
 /-- The pair of index sets attached to an index set of the concatenated family. This is the
 forward direction of `Cech.idxAppendEquiv`, as a reducible abbreviation. -/
 abbrev splitIdx (n : ℕ) (u : ExtendedAlternatingCech.Idx (r + m) n) : PairIdx r m n :=
-  ⟨(leftPart u.1, rightPart u.1), (card_leftPart_add_card_rightPart u.1).trans u.2⟩
+  ⟨(leftPart u.val, rightPart u.val), (card_leftPart_add_card_rightPart u.val).trans u.property⟩
 
 /-- The index set of the concatenated family attached to a pair of index sets. This is the inverse
 direction of `Cech.idxAppendEquiv`, as a reducible abbreviation. -/
 abbrev joinIdx (n : ℕ) (w : PairIdx r m n) : ExtendedAlternatingCech.Idx (r + m) n :=
-  ⟨joinParts w.1.1 w.1.2, (card_joinParts w.1.1 w.1.2).trans w.2⟩
+  ⟨joinParts w.val.1 w.val.2, (card_joinParts w.val.1 w.val.2).trans w.property⟩
 
 /-- `Cech.splitIdx` is the forward direction of `Cech.idxAppendEquiv`. -/
 theorem idxAppendEquiv_apply (n : ℕ) (u : ExtendedAlternatingCech.Idx (r + m) n) :
@@ -130,11 +130,11 @@ theorem idxAppendEquiv_symm_apply_eq (n : ℕ) (w : PairIdx r m n) :
 /-- Assembling the two parts of an index set recovers it. -/
 theorem joinIdx_splitIdx (n : ℕ) (u : ExtendedAlternatingCech.Idx (r + m) n) :
     joinIdx n (splitIdx n u) = u :=
-  Subtype.ext (joinParts_leftPart_rightPart u.1)
+  Subtype.ext (joinParts_leftPart_rightPart u.val)
 
 /-- Splitting an assembled index set recovers the pair. -/
 theorem splitIdx_joinIdx (n : ℕ) (w : PairIdx r m n) : splitIdx n (joinIdx n w) = w :=
-  Subtype.ext (Prod.ext (leftPart_joinParts w.1.1 w.1.2) (rightPart_joinParts w.1.1 w.1.2))
+  Subtype.ext (Prod.ext (leftPart_joinParts w.val.1 w.val.2) (rightPart_joinParts w.val.1 w.val.2))
 
 variable {R : Type u} [CommRing R]
 
@@ -166,10 +166,10 @@ theorem lof_splitCongr (f : Fin r → R) (g : Fin m → R) {p : ℕ}
     {U U' : Finset (Fin (r + m))} (hU : U = U') (hc : U.card = p) (hc' : U'.card = p)
     (z : cechMod f (cechMod g M (rightPart U)) (leftPart U)) :
     DirectSum.lof R (ExtendedAlternatingCech.Idx (r + m) p)
-        (fun u => cechMod f (cechMod g M (rightPart u.1)) (leftPart u.1)) ⟨U', hc'⟩
+        (fun u => cechMod f (cechMod g M (rightPart u.val)) (leftPart u.val)) ⟨U', hc'⟩
         (pairModCongr M f g (congrArg leftPart hU) (congrArg rightPart hU) z) =
       DirectSum.lof R (ExtendedAlternatingCech.Idx (r + m) p)
-        (fun u => cechMod f (cechMod g M (rightPart u.1)) (leftPart u.1)) ⟨U, hc⟩ z := by
+        (fun u => cechMod f (cechMod g M (rightPart u.val)) (leftPart u.val)) ⟨U, hc⟩ z := by
   subst hU; rfl
 
 /-- **Transporting a summand indexed by a pair of index sets.** -/
@@ -177,9 +177,9 @@ theorem lof_pairCongr (f : Fin r → R) (g : Fin m → R) {p : ℕ} {s s' : Fins
     (h : s = s') {t t' : Finset (Fin m)} (h' : t = t')
     (hc : s.card + t.card = p) (hc' : s'.card + t'.card = p)
     (y : cechMod f (cechMod g M t) s) :
-    DirectSum.lof R (PairIdx r m p) (fun w => cechMod f (cechMod g M w.1.2) w.1.1)
+    DirectSum.lof R (PairIdx r m p) (fun w => cechMod f (cechMod g M w.val.2) w.val.1)
         ⟨(s', t'), hc'⟩ (pairModCongr M f g h h' y) =
-      DirectSum.lof R (PairIdx r m p) (fun w => cechMod f (cechMod g M w.1.2) w.1.1)
+      DirectSum.lof R (PairIdx r m p) (fun w => cechMod f (cechMod g M w.val.2) w.val.1)
         ⟨(s, t), hc⟩ y := by
   subst h; subst h'; rfl
 
@@ -213,51 +213,51 @@ theorem appendModEquiv_joinParts (f : Fin r → R) (g : Fin m → R) (s : Finset
 `(p, q) ↦ C^p(f; C^q(g; M))`, in the flat indexing by pairs of index sets of total cardinality
 `n`. -/
 abbrev pairTerm (f : Fin r → R) (g : Fin m → R) (n : ℕ) : Type _ :=
-  DirectSum (PairIdx r m n) fun w => cechMod f (cechMod g M w.1.2) w.1.1
+  DirectSum (PairIdx r m n) fun w => cechMod f (cechMod g M w.val.2) w.val.1
 
 /-- The reindexing of the iterated direct sum from index sets of the concatenated family to pairs
 of index sets. In this direction it is transport-free: the summand indexed by `u` is literally the
 summand indexed by `Cech.splitIdx n u`. -/
 noncomputable def pairReindex (f : Fin r → R) (g : Fin m → R) (n : ℕ) :
     DirectSum (ExtendedAlternatingCech.Idx (r + m) n)
-        (fun u => cechMod f (cechMod g M (rightPart u.1)) (leftPart u.1)) →ₗ[R]
+        (fun u => cechMod f (cechMod g M (rightPart u.val)) (leftPart u.val)) →ₗ[R]
       pairTerm M f g n :=
   DirectSum.toModule R _ _ fun u =>
     DirectSum.lof R (PairIdx r m n)
-      (fun w => cechMod f (cechMod g M w.1.2) w.1.1) (splitIdx n u)
+      (fun w => cechMod f (cechMod g M w.val.2) w.val.1) (splitIdx n u)
 
 /-- The inverse reindexing, which transports each summand along `Cech.leftPart_joinParts` and
 `Cech.rightPart_joinParts`. -/
 noncomputable def pairUnreindex (f : Fin r → R) (g : Fin m → R) (n : ℕ) :
     pairTerm M f g n →ₗ[R]
       DirectSum (ExtendedAlternatingCech.Idx (r + m) n)
-        (fun u => cechMod f (cechMod g M (rightPart u.1)) (leftPart u.1)) :=
+        (fun u => cechMod f (cechMod g M (rightPart u.val)) (leftPart u.val)) :=
   DirectSum.toModule R _ _ fun w =>
     (DirectSum.lof R (ExtendedAlternatingCech.Idx (r + m) n)
-        (fun u => cechMod f (cechMod g M (rightPart u.1)) (leftPart u.1))
+        (fun u => cechMod f (cechMod g M (rightPart u.val)) (leftPart u.val))
         (joinIdx n w)).comp
-      (pairModCongr M f g (leftPart_joinParts w.1.1 w.1.2).symm
-        (rightPart_joinParts w.1.1 w.1.2).symm).toLinearMap
+      (pairModCongr M f g (leftPart_joinParts w.val.1 w.val.2).symm
+        (rightPart_joinParts w.val.1 w.val.2).symm).toLinearMap
 
 /-- The reindexing acts summandwise. -/
 @[simp] theorem pairReindex_lof (f : Fin r → R) (g : Fin m → R) (n : ℕ)
     (u : ExtendedAlternatingCech.Idx (r + m) n)
-    (z : cechMod f (cechMod g M (rightPart u.1)) (leftPart u.1)) :
+    (z : cechMod f (cechMod g M (rightPart u.val)) (leftPart u.val)) :
     pairReindex M f g n (DirectSum.lof R _
-        (fun v => cechMod f (cechMod g M (rightPart v.1)) (leftPart v.1)) u z) =
+        (fun v => cechMod f (cechMod g M (rightPart v.val)) (leftPart v.val)) u z) =
       DirectSum.lof R (PairIdx r m n)
-        (fun w => cechMod f (cechMod g M w.1.2) w.1.1) (splitIdx n u) z := by
+        (fun w => cechMod f (cechMod g M w.val.2) w.val.1) (splitIdx n u) z := by
   rw [pairReindex, DirectSum.toModule_lof]
 
 /-- The inverse reindexing acts summandwise. -/
 @[simp] theorem pairUnreindex_lof (f : Fin r → R) (g : Fin m → R) (n : ℕ) (w : PairIdx r m n)
-    (y : cechMod f (cechMod g M w.1.2) w.1.1) :
+    (y : cechMod f (cechMod g M w.val.2) w.val.1) :
     pairUnreindex M f g n (DirectSum.lof R (PairIdx r m n)
-        (fun w => cechMod f (cechMod g M w.1.2) w.1.1) w y) =
+        (fun w => cechMod f (cechMod g M w.val.2) w.val.1) w y) =
       DirectSum.lof R (ExtendedAlternatingCech.Idx (r + m) n)
-        (fun u => cechMod f (cechMod g M (rightPart u.1)) (leftPart u.1)) (joinIdx n w)
-        (pairModCongr M f g (leftPart_joinParts w.1.1 w.1.2).symm
-          (rightPart_joinParts w.1.1 w.1.2).symm y) := by
+        (fun u => cechMod f (cechMod g M (rightPart u.val)) (leftPart u.val)) (joinIdx n w)
+        (pairModCongr M f g (leftPart_joinParts w.val.1 w.val.2).symm
+          (rightPart_joinParts w.val.1 w.val.2).symm y) := by
   rw [pairUnreindex, DirectSum.toModule_lof, LinearMap.comp_apply, LinearEquiv.coe_coe]
 
 /-- The two reindexings are inverse to each other, in one direction. -/
@@ -281,7 +281,7 @@ theorem pairUnreindex_comp_pairReindex (f : Fin r → R) (g : Fin m → R) (n : 
 /-- The reindexing of the iterated direct sum, as an identification. -/
 noncomputable def pairReindexEquiv (f : Fin r → R) (g : Fin m → R) (n : ℕ) :
     DirectSum (ExtendedAlternatingCech.Idx (r + m) n)
-        (fun u => cechMod f (cechMod g M (rightPart u.1)) (leftPart u.1)) ≃ₗ[R]
+        (fun u => cechMod f (cechMod g M (rightPart u.val)) (leftPart u.val)) ≃ₗ[R]
       pairTerm M f g n :=
   LinearEquiv.ofLinearMap (pairReindex M f g n) (pairUnreindex M f g n)
     (pairReindex_comp_pairUnreindex M f g n) (pairUnreindex_comp_pairReindex M f g n)
@@ -295,11 +295,11 @@ noncomputable def pairTermEquiv (f : Fin r → R) (g : Fin m → R) (n : ℕ) :
 
 /-- **The degreewise identification acts summandwise**, in the index-set-primary spelling. -/
 @[simp] theorem pairTermEquiv_lof (f : Fin r → R) (g : Fin m → R) (n : ℕ)
-    (u : ExtendedAlternatingCech.Idx (r + m) n) (z : cechMod (Fin.append f g) M u.1) :
+    (u : ExtendedAlternatingCech.Idx (r + m) n) (z : cechMod (Fin.append f g) M u.val) :
     pairTermEquiv M f g n
-        (DirectSum.lof R _ (fun v => cechMod (Fin.append f g) M v.1) u z) =
-      DirectSum.lof R (PairIdx r m n) (fun w => cechMod f (cechMod g M w.1.2) w.1.1)
-        (splitIdx n u) (appendModEquiv M f g u.1 z) := by
+        (DirectSum.lof R _ (fun v => cechMod (Fin.append f g) M v.val) u z) =
+      DirectSum.lof R (PairIdx r m n) (fun w => cechMod f (cechMod g M w.val.2) w.val.1)
+        (splitIdx n u) (appendModEquiv M f g u.val z) := by
   rw [pairTermEquiv, LinearEquiv.trans_apply, appendTermEquiv_lof, pairReindexEquiv,
     LinearEquiv.coe_ofLinearMap, pairReindex_lof]
 
@@ -308,32 +308,32 @@ of `C^n(f ++ g; M)` indexed by `Cech.joinParts s t` is carried to the summand in
 by `Cech.pairModEquiv`, with no transport. This is the form the differential split is stated
 in. -/
 theorem pairTermEquiv_lof_join (f : Fin r → R) (g : Fin m → R) (n : ℕ) (w : PairIdx r m n)
-    (z : cechMod (Fin.append f g) M (joinParts w.1.1 w.1.2)) :
+    (z : cechMod (Fin.append f g) M (joinParts w.val.1 w.val.2)) :
     pairTermEquiv M f g n
-        (DirectSum.lof R _ (fun v => cechMod (Fin.append f g) M v.1) (joinIdx n w) z) =
-      DirectSum.lof R (PairIdx r m n) (fun w => cechMod f (cechMod g M w.1.2) w.1.1) w
-        (pairModEquiv M f g w.1.1 w.1.2 z) := by
+        (DirectSum.lof R _ (fun v => cechMod (Fin.append f g) M v.val) (joinIdx n w) z) =
+      DirectSum.lof R (PairIdx r m n) (fun w => cechMod f (cechMod g M w.val.2) w.val.1) w
+        (pairModEquiv M f g w.val.1 w.val.2 z) := by
   obtain ⟨⟨s, t⟩, hc⟩ := w
   rw [pairTermEquiv_lof, appendModEquiv_joinParts]
   exact lof_pairCongr M f g (leftPart_joinParts s t).symm (rightPart_joinParts s t).symm hc _ _
 
 /-- The inverse of the degreewise identification acts summandwise. -/
 theorem pairTermEquiv_symm_lof (f : Fin r → R) (g : Fin m → R) (n : ℕ) (w : PairIdx r m n)
-    (y : cechMod f (cechMod g M w.1.2) w.1.1) :
+    (y : cechMod f (cechMod g M w.val.2) w.val.1) :
     (pairTermEquiv M f g n).symm
         (DirectSum.lof R (PairIdx r m n)
-          (fun w => cechMod f (cechMod g M w.1.2) w.1.1) w y) =
-      DirectSum.lof R _ (fun v => cechMod (Fin.append f g) M v.1) (joinIdx n w)
-        ((pairModEquiv M f g w.1.1 w.1.2).symm y) := by
+          (fun w => cechMod f (cechMod g M w.val.2) w.val.1) w y) =
+      DirectSum.lof R _ (fun v => cechMod (Fin.append f g) M v.val) (joinIdx n w)
+        ((pairModEquiv M f g w.val.1 w.val.2).symm y) := by
   rw [LinearEquiv.symm_apply_eq, pairTermEquiv_lof_join, LinearEquiv.apply_symm_apply]
 
 /-- The degreewise identification on the canonical generator of a summand. -/
 theorem pairTermEquiv_lof_join_mk_one (f : Fin r → R) (g : Fin m → R) (n : ℕ)
     (w : PairIdx r m n) (x : M) :
     pairTermEquiv M f g n
-        (DirectSum.lof R _ (fun v => cechMod (Fin.append f g) M v.1) (joinIdx n w)
+        (DirectSum.lof R _ (fun v => cechMod (Fin.append f g) M v.val) (joinIdx n w)
           (LocalizedModule.mk x 1)) =
-      DirectSum.lof R (PairIdx r m n) (fun w => cechMod f (cechMod g M w.1.2) w.1.1) w
+      DirectSum.lof R (PairIdx r m n) (fun w => cechMod f (cechMod g M w.val.2) w.val.1) w
         (LocalizedModule.mk (LocalizedModule.mk x 1) 1) := by
   rw [pairTermEquiv_lof_join, pairModEquiv_mk_one]
 
@@ -353,30 +353,30 @@ theorem sum_compl_joinParts {T : Type*} [AddCommMonoid T] (s : Finset (Fin r))
 /-! ### Inserting a new index into one of the two blocks -/
 
 /-- Inserting a new index into the first index set raises the total cardinality by one. -/
-theorem card_insert_left {n : ℕ} (w : PairIdx r m n) {i : Fin r} (hi : i ∉ w.1.1) :
-    (insert i w.1.1).card + w.1.2.card = n + 1 := by
-  have hw := w.2
+theorem card_insert_left {n : ℕ} (w : PairIdx r m n) {i : Fin r} (hi : i ∉ w.val.1) :
+    (insert i w.val.1).card + w.val.2.card = n + 1 := by
+  have hw := w.property
   rw [Finset.card_insert_of_notMem hi]
   omega
 
 /-- Inserting a new index into the second index set raises the total cardinality by one. -/
-theorem card_insert_right {n : ℕ} (w : PairIdx r m n) {j : Fin m} (hj : j ∉ w.1.2) :
-    w.1.1.card + (insert j w.1.2).card = n + 1 := by
-  have hw := w.2
+theorem card_insert_right {n : ℕ} (w : PairIdx r m n) {j : Fin m} (hj : j ∉ w.val.2) :
+    w.val.1.card + (insert j w.val.2).card = n + 1 := by
+  have hw := w.property
   rw [Finset.card_insert_of_notMem hj]
   omega
 
 /-- Inserting a new index into the first index set of a pair, which raises the total cardinality
 by one. -/
-abbrev pairIdxInsertLeft {n : ℕ} (w : PairIdx r m n) {i : Fin r} (hi : i ∉ w.1.1) :
+abbrev pairIdxInsertLeft {n : ℕ} (w : PairIdx r m n) {i : Fin r} (hi : i ∉ w.val.1) :
     PairIdx r m (n + 1) :=
-  ⟨(insert i w.1.1, w.1.2), card_insert_left w hi⟩
+  ⟨(insert i w.val.1, w.val.2), card_insert_left w hi⟩
 
 /-- Inserting a new index into the second index set of a pair, which raises the total cardinality
 by one. -/
-abbrev pairIdxInsertRight {n : ℕ} (w : PairIdx r m n) {j : Fin m} (hj : j ∉ w.1.2) :
+abbrev pairIdxInsertRight {n : ℕ} (w : PairIdx r m n) {j : Fin m} (hj : j ∉ w.val.2) :
     PairIdx r m (n + 1) :=
-  ⟨(w.1.1, insert j w.1.2), card_insert_right w hj⟩
+  ⟨(w.val.1, insert j w.val.2), card_insert_right w hj⟩
 
 /-! ### Rewriting the target index set of a transition map -/
 
@@ -387,9 +387,9 @@ the device of `Cech.cechD_comp_cechD`. -/
 theorem lof_cechι_congr {q p : ℕ} (h : Fin q → R) {u T T' : Finset (Fin q)}
     (hT : T.card = p) (hT' : T'.card = p) (huT : u ⊆ T) (huT' : u ⊆ T') (hTT' : T = T')
     (z : cechMod h M u) :
-    DirectSum.lof R (ExtendedAlternatingCech.Idx q p) (fun v => cechMod h M v.1) ⟨T, hT⟩
+    DirectSum.lof R (ExtendedAlternatingCech.Idx q p) (fun v => cechMod h M v.val) ⟨T, hT⟩
         (cechι h M huT z) =
-      DirectSum.lof R (ExtendedAlternatingCech.Idx q p) (fun v => cechMod h M v.1) ⟨T', hT'⟩
+      DirectSum.lof R (ExtendedAlternatingCech.Idx q p) (fun v => cechMod h M v.val) ⟨T', hT'⟩
         (cechι h M huT' z) := by
   subst hTT'; rfl
 
@@ -402,11 +402,11 @@ second: the sum over `i ∉ s` of the transition map into the summand indexed by
 noncomputable def pairDLeft (f : Fin r → R) (g : Fin m → R) (n : ℕ) :
     pairTerm M f g n →ₗ[R] pairTerm M f g (n + 1) :=
   DirectSum.toModule R _ _ fun w =>
-    ∑ i ∈ w.1.1ᶜ.attach, cechSign w.1.1 i.1 •
+    ∑ i ∈ w.val.1ᶜ.attach, cechSign w.val.1 i.val •
       (DirectSum.lof R (PairIdx r m (n + 1))
-        (fun v => cechMod f (cechMod g M v.1.2) v.1.1)
-        (pairIdxInsertLeft w (by simpa using Finset.mem_compl.1 i.2))).comp
-        (cechι f (cechMod g M w.1.2) (Finset.subset_insert i.1 w.1.1))
+        (fun v => cechMod f (cechMod g M v.val.2) v.val.1)
+        (pairIdxInsertLeft w (by simpa using Finset.mem_compl.1 i.property))).comp
+        (cechι f (cechMod g M w.val.2) (Finset.subset_insert i.val w.val.1))
 
 /-- **The vertical differential of the total complex, with its Koszul sign.** On the summand
 indexed by `(s, t)` it is `(-1)^{#s}` times the Čech differential of the second family, localized
@@ -416,37 +416,37 @@ at the product over `s`: the sum over `j ∉ t` of the transition map into the s
 noncomputable def pairDRight (f : Fin r → R) (g : Fin m → R) (n : ℕ) :
     pairTerm M f g n →ₗ[R] pairTerm M f g (n + 1) :=
   DirectSum.toModule R _ _ fun w =>
-    ∑ j ∈ w.1.2ᶜ.attach, ((-1) ^ w.1.1.card * cechSign w.1.2 j.1) •
+    ∑ j ∈ w.val.2ᶜ.attach, ((-1) ^ w.val.1.card * cechSign w.val.2 j.val) •
       (DirectSum.lof R (PairIdx r m (n + 1))
-        (fun v => cechMod f (cechMod g M v.1.2) v.1.1)
-        (pairIdxInsertRight w (by simpa using Finset.mem_compl.1 j.2))).comp
-        (localizedCechι M f g w.1.1 (Finset.subset_insert j.1 w.1.2))
+        (fun v => cechMod f (cechMod g M v.val.2) v.val.1)
+        (pairIdxInsertRight w (by simpa using Finset.mem_compl.1 j.property))).comp
+        (localizedCechι M f g w.val.1 (Finset.subset_insert j.val w.val.2))
 
 /-- The horizontal differential on a generator. -/
 theorem pairDLeft_lof (f : Fin r → R) (g : Fin m → R) (n : ℕ) (w : PairIdx r m n)
-    (y : cechMod f (cechMod g M w.1.2) w.1.1) :
+    (y : cechMod f (cechMod g M w.val.2) w.val.1) :
     pairDLeft M f g n
         (DirectSum.lof R (PairIdx r m n)
-          (fun v => cechMod f (cechMod g M v.1.2) v.1.1) w y) =
-      ∑ i ∈ w.1.1ᶜ.attach, cechSign w.1.1 i.1 •
+          (fun v => cechMod f (cechMod g M v.val.2) v.val.1) w y) =
+      ∑ i ∈ w.val.1ᶜ.attach, cechSign w.val.1 i.val •
         DirectSum.lof R (PairIdx r m (n + 1))
-          (fun v => cechMod f (cechMod g M v.1.2) v.1.1)
-          (pairIdxInsertLeft w (by simpa using Finset.mem_compl.1 i.2))
-          (cechι f (cechMod g M w.1.2) (Finset.subset_insert i.1 w.1.1) y) := by
+          (fun v => cechMod f (cechMod g M v.val.2) v.val.1)
+          (pairIdxInsertLeft w (by simpa using Finset.mem_compl.1 i.property))
+          (cechι f (cechMod g M w.val.2) (Finset.subset_insert i.val w.val.1) y) := by
   rw [pairDLeft, DirectSum.toModule_lof]
   simp only [LinearMap.coe_sum, Finset.sum_apply, LinearMap.smul_apply, LinearMap.comp_apply]
 
 /-- The vertical differential on a generator. -/
 theorem pairDRight_lof (f : Fin r → R) (g : Fin m → R) (n : ℕ) (w : PairIdx r m n)
-    (y : cechMod f (cechMod g M w.1.2) w.1.1) :
+    (y : cechMod f (cechMod g M w.val.2) w.val.1) :
     pairDRight M f g n
         (DirectSum.lof R (PairIdx r m n)
-          (fun v => cechMod f (cechMod g M v.1.2) v.1.1) w y) =
-      ∑ j ∈ w.1.2ᶜ.attach, ((-1) ^ w.1.1.card * cechSign w.1.2 j.1) •
+          (fun v => cechMod f (cechMod g M v.val.2) v.val.1) w y) =
+      ∑ j ∈ w.val.2ᶜ.attach, ((-1) ^ w.val.1.card * cechSign w.val.2 j.val) •
         DirectSum.lof R (PairIdx r m (n + 1))
-          (fun v => cechMod f (cechMod g M v.1.2) v.1.1)
-          (pairIdxInsertRight w (by simpa using Finset.mem_compl.1 j.2))
-          (localizedCechι M f g w.1.1 (Finset.subset_insert j.1 w.1.2) y) := by
+          (fun v => cechMod f (cechMod g M v.val.2) v.val.1)
+          (pairIdxInsertRight w (by simpa using Finset.mem_compl.1 j.property))
+          (localizedCechι M f g w.val.1 (Finset.subset_insert j.val w.val.2) y) := by
   rw [pairDRight, DirectSum.toModule_lof]
   simp only [LinearMap.coe_sum, Finset.sum_apply, LinearMap.smul_apply, LinearMap.comp_apply]
 
@@ -466,71 +466,71 @@ theorem natAdd_notMem_joinParts {s : Finset (Fin r)} {t : Finset (Fin m)} {j : F
 
 /-- Inserting a new index into an assembled index set raises its cardinality by one. -/
 theorem card_insert_joinParts {n : ℕ} (w : PairIdx r m n) {k : Fin (r + m)}
-    (hk : k ∉ joinParts w.1.1 w.1.2) :
-    (insert k (joinParts w.1.1 w.1.2)).card = n + 1 := by
-  have hw := w.2
+    (hk : k ∉ joinParts w.val.1 w.val.2) :
+    (insert k (joinParts w.val.1 w.val.2)).card = n + 1 := by
+  have hw := w.property
   rw [Finset.card_insert_of_notMem hk, card_joinParts]
   omega
 
 /-- Inserting a new index of the first block into an assembled index set raises its cardinality by
 one. -/
-theorem card_insert_castAdd {n : ℕ} (w : PairIdx r m n) {i : Fin r} (hi : i ∉ w.1.1) :
-    (insert (Fin.castAdd m i) (joinParts w.1.1 w.1.2)).card = n + 1 :=
+theorem card_insert_castAdd {n : ℕ} (w : PairIdx r m n) {i : Fin r} (hi : i ∉ w.val.1) :
+    (insert (Fin.castAdd m i) (joinParts w.val.1 w.val.2)).card = n + 1 :=
   card_insert_joinParts w (castAdd_notMem_joinParts hi)
 
 /-- Inserting a new index of the second block into an assembled index set raises its cardinality
 by one. -/
-theorem card_insert_natAdd {n : ℕ} (w : PairIdx r m n) {j : Fin m} (hj : j ∉ w.1.2) :
-    (insert (Fin.natAdd r j) (joinParts w.1.1 w.1.2)).card = n + 1 :=
+theorem card_insert_natAdd {n : ℕ} (w : PairIdx r m n) {j : Fin m} (hj : j ∉ w.val.2) :
+    (insert (Fin.natAdd r j) (joinParts w.val.1 w.val.2)).card = n + 1 :=
   card_insert_joinParts w (natAdd_notMem_joinParts hj)
 
 /-- **One horizontal summand of the differential.** Inserting an index of the first block into an
 assembled index set produces, under the degreewise identification, the transition map of the Čech
 complex of the first family into the summand indexed by the enlarged pair. -/
 theorem pairTermEquiv_lof_insert_castAdd (f : Fin r → R) (g : Fin m → R) (n : ℕ)
-    (w : PairIdx r m n) {i : Fin r} (hi : i ∉ w.1.1)
-    (z : cechMod (Fin.append f g) M (joinParts w.1.1 w.1.2)) :
+    (w : PairIdx r m n) {i : Fin r} (hi : i ∉ w.val.1)
+    (z : cechMod (Fin.append f g) M (joinParts w.val.1 w.val.2)) :
     pairTermEquiv M f g (n + 1)
         (DirectSum.lof R (ExtendedAlternatingCech.Idx (r + m) (n + 1))
-          (fun v => cechMod (Fin.append f g) M v.1)
-          ⟨insert (Fin.castAdd m i) (joinParts w.1.1 w.1.2), card_insert_castAdd w hi⟩
+          (fun v => cechMod (Fin.append f g) M v.val)
+          ⟨insert (Fin.castAdd m i) (joinParts w.val.1 w.val.2), card_insert_castAdd w hi⟩
           (cechι (Fin.append f g) M
-            (Finset.subset_insert (Fin.castAdd m i) (joinParts w.1.1 w.1.2)) z)) =
-      DirectSum.lof R (PairIdx r m (n + 1)) (fun v => cechMod f (cechMod g M v.1.2) v.1.1)
+            (Finset.subset_insert (Fin.castAdd m i) (joinParts w.val.1 w.val.2)) z)) =
+      DirectSum.lof R (PairIdx r m (n + 1)) (fun v => cechMod f (cechMod g M v.val.2) v.val.1)
         (pairIdxInsertLeft w hi)
-        (cechι f (cechMod g M w.1.2) (Finset.subset_insert i w.1.1)
-          (pairModEquiv M f g w.1.1 w.1.2 z)) := by
+        (cechι f (cechMod g M w.val.2) (Finset.subset_insert i w.val.1)
+          (pairModEquiv M f g w.val.1 w.val.2 z)) := by
   rw [lof_cechι_congr (M := M) (Fin.append f g) (card_insert_castAdd w hi)
-      ((card_joinParts (insert i w.1.1) w.1.2).trans (card_insert_left w hi))
-      (Finset.subset_insert (Fin.castAdd m i) (joinParts w.1.1 w.1.2))
-      (joinParts_subset_left (Finset.subset_insert i w.1.1) w.1.2)
-      (joinParts_insert_left w.1.1 w.1.2 i).symm,
+      ((card_joinParts (insert i w.val.1) w.val.2).trans (card_insert_left w hi))
+      (Finset.subset_insert (Fin.castAdd m i) (joinParts w.val.1 w.val.2))
+      (joinParts_subset_left (Finset.subset_insert i w.val.1) w.val.2)
+      (joinParts_insert_left w.val.1 w.val.2 i).symm,
     pairTermEquiv_lof_join M f g (n + 1) (pairIdxInsertLeft w hi),
-    pairModEquiv_cechι_left M f g (Finset.subset_insert i w.1.1) w.1.2 z]
+    pairModEquiv_cechι_left M f g (Finset.subset_insert i w.val.1) w.val.2 z]
 
 /-- **One vertical summand of the differential.** Inserting an index of the second block produces,
 under the degreewise identification, the transition map of the Čech complex of the second family
 localized at the product over the first index set. -/
 theorem pairTermEquiv_lof_insert_natAdd (f : Fin r → R) (g : Fin m → R) (n : ℕ)
-    (w : PairIdx r m n) {j : Fin m} (hj : j ∉ w.1.2)
-    (z : cechMod (Fin.append f g) M (joinParts w.1.1 w.1.2)) :
+    (w : PairIdx r m n) {j : Fin m} (hj : j ∉ w.val.2)
+    (z : cechMod (Fin.append f g) M (joinParts w.val.1 w.val.2)) :
     pairTermEquiv M f g (n + 1)
         (DirectSum.lof R (ExtendedAlternatingCech.Idx (r + m) (n + 1))
-          (fun v => cechMod (Fin.append f g) M v.1)
-          ⟨insert (Fin.natAdd r j) (joinParts w.1.1 w.1.2), card_insert_natAdd w hj⟩
+          (fun v => cechMod (Fin.append f g) M v.val)
+          ⟨insert (Fin.natAdd r j) (joinParts w.val.1 w.val.2), card_insert_natAdd w hj⟩
           (cechι (Fin.append f g) M
-            (Finset.subset_insert (Fin.natAdd r j) (joinParts w.1.1 w.1.2)) z)) =
-      DirectSum.lof R (PairIdx r m (n + 1)) (fun v => cechMod f (cechMod g M v.1.2) v.1.1)
+            (Finset.subset_insert (Fin.natAdd r j) (joinParts w.val.1 w.val.2)) z)) =
+      DirectSum.lof R (PairIdx r m (n + 1)) (fun v => cechMod f (cechMod g M v.val.2) v.val.1)
         (pairIdxInsertRight w hj)
-        (localizedCechι M f g w.1.1 (Finset.subset_insert j w.1.2)
-          (pairModEquiv M f g w.1.1 w.1.2 z)) := by
+        (localizedCechι M f g w.val.1 (Finset.subset_insert j w.val.2)
+          (pairModEquiv M f g w.val.1 w.val.2 z)) := by
   rw [lof_cechι_congr (M := M) (Fin.append f g) (card_insert_natAdd w hj)
-      ((card_joinParts w.1.1 (insert j w.1.2)).trans (card_insert_right w hj))
-      (Finset.subset_insert (Fin.natAdd r j) (joinParts w.1.1 w.1.2))
-      (joinParts_subset_right w.1.1 (Finset.subset_insert j w.1.2))
-      (joinParts_insert_right w.1.1 w.1.2 j).symm,
+      ((card_joinParts w.val.1 (insert j w.val.2)).trans (card_insert_right w hj))
+      (Finset.subset_insert (Fin.natAdd r j) (joinParts w.val.1 w.val.2))
+      (joinParts_subset_right w.val.1 (Finset.subset_insert j w.val.2))
+      (joinParts_insert_right w.val.1 w.val.2 j).symm,
     pairTermEquiv_lof_join M f g (n + 1) (pairIdxInsertRight w hj),
-    pairModEquiv_cechι_right M f g w.1.1 (Finset.subset_insert j w.1.2) z]
+    pairModEquiv_cechι_right M f g w.val.1 (Finset.subset_insert j w.val.2) z]
 
 /-- **The differential of the Čech complex of a concatenated family splits into a horizontal and
 a vertical part.** On the summand indexed by a pair `(s, t)` of index sets, the differential of
@@ -543,49 +543,49 @@ This is the Koszul differential of the total complex of the double complex
 `Cech.cechSign_castAdd`, which has no extra factor, and the second contributes
 `Cech.cechSign_natAdd`, whose extra factor is `(-1)^{#s}`. -/
 theorem pairTermEquiv_cechD_lof (f : Fin r → R) (g : Fin m → R) (n : ℕ) (w : PairIdx r m n)
-    (z : cechMod (Fin.append f g) M (joinParts w.1.1 w.1.2)) :
+    (z : cechMod (Fin.append f g) M (joinParts w.val.1 w.val.2)) :
     pairTermEquiv M f g (n + 1)
         (cechD (Fin.append f g) M n
           (DirectSum.lof R (ExtendedAlternatingCech.Idx (r + m) n)
-            (fun v => cechMod (Fin.append f g) M v.1) (joinIdx n w) z)) =
+            (fun v => cechMod (Fin.append f g) M v.val) (joinIdx n w) z)) =
       pairDLeft M f g n
-          (DirectSum.lof R (PairIdx r m n) (fun v => cechMod f (cechMod g M v.1.2) v.1.1) w
-            (pairModEquiv M f g w.1.1 w.1.2 z)) +
+          (DirectSum.lof R (PairIdx r m n) (fun v => cechMod f (cechMod g M v.val.2) v.val.1) w
+            (pairModEquiv M f g w.val.1 w.val.2 z)) +
         pairDRight M f g n
-          (DirectSum.lof R (PairIdx r m n) (fun v => cechMod f (cechMod g M v.1.2) v.1.1) w
-            (pairModEquiv M f g w.1.1 w.1.2 z)) := by
+          (DirectSum.lof R (PairIdx r m n) (fun v => cechMod f (cechMod g M v.val.2) v.val.1) w
+            (pairModEquiv M f g w.val.1 w.val.2 z)) := by
   classical
   set G : Fin (r + m) → pairTerm M f g (n + 1) := fun k =>
-    if hk : (insert k (joinParts w.1.1 w.1.2)).card = n + 1 then
-      cechSign (joinParts w.1.1 w.1.2) k •
+    if hk : (insert k (joinParts w.val.1 w.val.2)).card = n + 1 then
+      cechSign (joinParts w.val.1 w.val.2) k •
         pairTermEquiv M f g (n + 1)
           (DirectSum.lof R (ExtendedAlternatingCech.Idx (r + m) (n + 1))
-            (fun v => cechMod (Fin.append f g) M v.1)
-            ⟨insert k (joinParts w.1.1 w.1.2), hk⟩
+            (fun v => cechMod (Fin.append f g) M v.val)
+            ⟨insert k (joinParts w.val.1 w.val.2), hk⟩
             (cechι (Fin.append f g) M
-              (Finset.subset_insert k (joinParts w.1.1 w.1.2)) z))
+              (Finset.subset_insert k (joinParts w.val.1 w.val.2)) z))
     else 0 with hG
   have hLHS : pairTermEquiv M f g (n + 1)
       (cechD (Fin.append f g) M n
         (DirectSum.lof R (ExtendedAlternatingCech.Idx (r + m) n)
-          (fun v => cechMod (Fin.append f g) M v.1) (joinIdx n w) z)) =
-      ∑ k ∈ (joinParts w.1.1 w.1.2)ᶜ, G k := by
-    rw [cechD_lof, map_sum, ← Finset.sum_attach (joinParts w.1.1 w.1.2)ᶜ G]
+          (fun v => cechMod (Fin.append f g) M v.val) (joinIdx n w) z)) =
+      ∑ k ∈ (joinParts w.val.1 w.val.2)ᶜ, G k := by
+    rw [cechD_lof, map_sum, ← Finset.sum_attach (joinParts w.val.1 w.val.2)ᶜ G]
     refine Finset.sum_congr rfl fun k _ => ?_
-    have hk := Finset.mem_compl.1 k.2
+    have hk := Finset.mem_compl.1 k.property
     rw [map_zsmul]
     simp only [hG, dite_eq_left (card_insert_joinParts w hk)]
   rw [hLHS, sum_compl_joinParts, pairDLeft_lof, pairDRight_lof,
-    ← Finset.sum_attach w.1.1ᶜ (fun i => G (Fin.castAdd m i)),
-    ← Finset.sum_attach w.1.2ᶜ (fun j => G (Fin.natAdd r j))]
+    ← Finset.sum_attach w.val.1ᶜ (fun i => G (Fin.castAdd m i)),
+    ← Finset.sum_attach w.val.2ᶜ (fun j => G (Fin.natAdd r j))]
   congr 1
   · refine Finset.sum_congr rfl fun i _ => ?_
-    have hi := Finset.mem_compl.1 i.2
+    have hi := Finset.mem_compl.1 i.property
     simp only [hG, dite_eq_left (card_insert_castAdd w hi)]
     rw [cechSign_castAdd, leftPart_joinParts,
       pairTermEquiv_lof_insert_castAdd M f g n w hi z]
   · refine Finset.sum_congr rfl fun j _ => ?_
-    have hj := Finset.mem_compl.1 j.2
+    have hj := Finset.mem_compl.1 j.property
     simp only [hG, dite_eq_left (card_insert_natAdd w hj)]
     rw [cechSign_natAdd, leftPart_joinParts, rightPart_joinParts,
       pairTermEquiv_lof_insert_natAdd M f g n w hj z]
@@ -609,7 +609,7 @@ theorem pairTermEquiv_comp_cechD (f : Fin r → R) (g : Fin m → R) (n : ℕ) :
           (pairTermEquiv M f g n).toLinearMap).comp
         (pairTermEquiv M f g n).symm.toLinearMap := by
     refine DirectSum.linearMap_ext R fun w => LinearMap.ext fun y => ?_
-    have h2 := pairTermEquiv_lof_join M f g n w ((pairModEquiv M f g w.1.1 w.1.2).symm y)
+    have h2 := pairTermEquiv_lof_join M f g n w ((pairModEquiv M f g w.val.1 w.val.2).symm y)
     simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, pairTermEquiv_symm_lof,
       LinearMap.add_apply]
     rw [pairTermEquiv_cechD_lof M f g n w, h2]

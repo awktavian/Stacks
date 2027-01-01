@@ -51,7 +51,7 @@ public noncomputable def tangentModuleMap
     rw [mem_tangentKernel]
     change G.map ((CommAlgCat.ofHom (squareZeroAugmentation A X)).op.op) (α.app _ x) = 0
     rw [← PresheafOfModules.naturality_apply α]
-    rw [show F.map ((CommAlgCat.ofHom (squareZeroAugmentation A X)).op.op) x = 0 from x.2]
+    rw [show F.map ((CommAlgCat.ofHom (squareZeroAugmentation A X)).op.op) x = 0 from x.property]
     change (α.app (Opposite.op (Opposite.op (CommAlgCat.of A X.algebra)))).hom
       (0 : F.obj (Opposite.op (Opposite.op (CommAlgCat.of A X.algebra)))) = 0
     exact (α.app (Opposite.op (Opposite.op (CommAlgCat.of A X.algebra)))).hom.map_zero⟩
@@ -103,7 +103,7 @@ private lemma tangentModuleMap_properties
       have hax : moduleValueMap A S.X₁ (squareZeroAugmentation A X) x = 0 := by
         apply PresheafOfModules.injective_of_mono S.f _
         change S.f.app _ _ = S.f.app _ 0
-        rw [← nat S.f x, hx, y.2, map_zero]
+        rw [← nat S.f x, hx, y.property, map_zero]
       exact ⟨⟨x, hax⟩, Subtype.ext hx⟩
     · rintro ⟨x, rfl⟩
       apply Subtype.ext
@@ -116,7 +116,7 @@ private lemma tangentModuleMap_properties
       (z : extensionValue A S.X₃ X)
     have hay : S.g.app _ (moduleValueMap A S.X₂ (squareZeroAugmentation A X) y) = 0 := by
       rw [← nat S.g y, hy]
-      exact z.2
+      exact z.property
     obtain ⟨x, hx⟩ := (exactAt
       (Opposite.op (Opposite.op (CommAlgCat.of A X.algebra))) _).mp hay
     let x' : extensionValue A S.X₁ X :=
@@ -467,14 +467,14 @@ private lemma pullbackShortComplex_shortExact
     · intro W k hk
       change W ⟶ pullback S.g f at k
       change k ≫ pullback.snd S.g f = 0 at hk
-      exact (KernelFork.IsLimit.lift' hS.fIsKernel (k ≫ pullback.fst S.g f) (hk₀ k hk)).1
+      exact (KernelFork.IsLimit.lift' hS.fIsKernel (k ≫ pullback.fst S.g f) (hk₀ k hk)).val
     · intro W k hk
       change W ⟶ pullback S.g f at k
       change k ≫ pullback.snd S.g f = 0 at hk
       have hk₁ := hk₀ k hk
-      let m : W ⟶ S.X₁ := (KernelFork.IsLimit.lift' hS.fIsKernel (k ≫ pullback.fst S.g f) hk₁).1
+      let m : W ⟶ S.X₁ := (KernelFork.IsLimit.lift' hS.fIsKernel (k ≫ pullback.fst S.g f) hk₁).val
       have hm : m ≫ S.f = k ≫ pullback.fst S.g f :=
-        (KernelFork.IsLimit.lift' hS.fIsKernel (k ≫ pullback.fst S.g f) hk₁).2
+        (KernelFork.IsLimit.lift' hS.fIsKernel (k ≫ pullback.fst S.g f) hk₁).property
       apply pullback.hom_ext
       · calc
           m ≫ i ≫ pullback.fst S.g f = m ≫ S.f := by simp [i]
@@ -492,8 +492,8 @@ private lemma pullbackShortComplex_shortExact
         m ≫ S.f = m ≫ i ≫ pullback.fst S.g f := by
           simp [i]
         _ = k ≫ pullback.fst S.g f := congrArg (fun x => x ≫ pullback.fst S.g f) hm
-        _ = (KernelFork.IsLimit.lift' hS.fIsKernel (k ≫ pullback.fst S.g f) hk₁).1 ≫ S.f :=
-          (KernelFork.IsLimit.lift' hS.fIsKernel (k ≫ pullback.fst S.g f) hk₁).2.symm
+        _ = (KernelFork.IsLimit.lift' hS.fIsKernel (k ≫ pullback.fst S.g f) hk₁).val ≫ S.f :=
+          (KernelFork.IsLimit.lift' hS.fIsKernel (k ≫ pullback.fst S.g f) hk₁).property.symm
   let : Epi S.g := hS.epi_g
   have : Epi (pullback.snd S.g f) := Abelian.epi_pullback_of_epi_f S.g f
   exact {

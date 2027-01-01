@@ -344,9 +344,9 @@ private lemma exists_finset_subfamily_radical_of_fg
         g i ^ exponent i ∈ Ideal.span (support i : Set R) :=
     Classical.choose_spec (Submodule.mem_span_finite_of_mem_span (hpower i))
   let label (i : Fin n) (y : support i) : ι :=
-    Classical.choose (Set.mem_range.mp ((hsupport i).1 y.2))
-  have hlabel (i : Fin n) (y : support i) : f (label i y) = y.1 :=
-    Classical.choose_spec (Set.mem_range.mp ((hsupport i).1 y.2))
+    Classical.choose (Set.mem_range.mp ((hsupport i).1 y.property))
+  have hlabel (i : Fin n) (y : support i) : f (label i y) = y.val :=
+    Classical.choose_spec (Set.mem_range.mp ((hsupport i).1 y.property))
   let indices (i : Fin n) : Finset ι := (support i).attach.image (label i)
   let allIndices := Finset.univ.biUnion indices
   have hsupportImage (i : Fin n) :
@@ -467,8 +467,8 @@ public theorem isRigSmooth_iff_hasJacobianCover
       (isRigSmooth_iff_cotangentFactorization B P).mp hrig
     let Q := {q : Ideal B.carrier // q.IsPrime ∧ ¬ B.adicIdeal ≤ q}
     choose localData localData_spec using fun q : Q =>
-      have : q.1.IsPrime := q.2.1
-      exists_jacobian_chart_away_prime B P hfactor q.1 q.2.2
+      have : q.val.IsPrime := q.property.1
+      exists_jacobian_chart_away_prime B P hfactor q.val q.property.2
     let fchart : Q → B.carrier := fun q => P.toAlgHom (localData q)
     have hrad : B.adicIdeal ≤ (Ideal.span (Set.range fchart)).radical := by
       rw [Ideal.radical_eq_sInf]

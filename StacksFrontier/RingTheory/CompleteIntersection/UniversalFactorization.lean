@@ -82,13 +82,13 @@ noncomputable def universalFactorizationMapBaseChangeAlgHomEquiv (K L : Type*) [
     letI := (universalFactorizationMap R n m k hn).toAlgebra
     (K ⊗[MvPolynomial (Fin n) R] (MvPolynomial (Fin m) R ⊗[R] MvPolynomial (Fin k) R) →ₐ[K] L) ≃
       {q : MonicDegreeEq L m × MonicDegreeEq L k //
-        q.1.1 * q.2.1 = (freeMonic R n).map (algebraMap (MvPolynomial (Fin n) R) L)} :=
+        q.1.val * q.2.val = (freeMonic R n).map (algebraMap (MvPolynomial (Fin n) R) L)} :=
   letI := (universalFactorizationMap R n m k hn).toAlgebra
   letI : Algebra R L := ((algebraMap (MvPolynomial (Fin n) R) L).comp (algebraMap R _)).toAlgebra
   haveI : IsScalarTower R (MvPolynomial (Fin n) R) L := .of_algebraMap_eq' rfl
   (AlgHom.liftEquiv _ K _ L).symm.trans <|
     ({ toFun g := ⟨g.restrictScalars R, AlgHom.ext fun x ↦ g.commutes x⟩
-       invFun f := { f.1 with commutes' := fun x ↦ congr($(f.2) x) }
+       invFun f := { f.val with commutes' := fun x ↦ congr($(f.property) x) }
        left_inv _ := rfl
        right_inv _ := rfl } :
       ((MvPolynomial (Fin m) R ⊗[R] MvPolynomial (Fin k) R) →ₐ[MvPolynomial (Fin n) R] L) ≃
@@ -107,7 +107,7 @@ theorem coe_fst_universalFactorizationMapBaseChangeAlgHomEquiv (K L : Type*) [Co
     [Algebra (MvPolynomial (Fin n) R) L] [IsScalarTower (MvPolynomial (Fin n) R) K L] :
     letI := (universalFactorizationMap R n m k hn).toAlgebra
     ∀ f : K ⊗[MvPolynomial (Fin n) R] (MvPolynomial (Fin m) R ⊗[R] MvPolynomial (Fin k) R) →ₐ[K] L,
-      ((universalFactorizationMapBaseChangeAlgHomEquiv R n m k hn K L f).1.1 : L[X]) =
+      ((universalFactorizationMapBaseChangeAlgHomEquiv R n m k hn K L f).val.1 : L[X]) =
         ((freeMonic R m).map Algebra.TensorProduct.includeLeftRingHom).map
           (f.toRingHom.comp Algebra.TensorProduct.includeRight.toRingHom) :=
   fun _ ↦ (Polynomial.map_map _ _ _).symm
@@ -120,7 +120,7 @@ theorem coe_snd_universalFactorizationMapBaseChangeAlgHomEquiv (K L : Type*) [Co
     [Algebra (MvPolynomial (Fin n) R) L] [IsScalarTower (MvPolynomial (Fin n) R) K L] :
     letI := (universalFactorizationMap R n m k hn).toAlgebra
     ∀ f : K ⊗[MvPolynomial (Fin n) R] (MvPolynomial (Fin m) R ⊗[R] MvPolynomial (Fin k) R) →ₐ[K] L,
-      ((universalFactorizationMapBaseChangeAlgHomEquiv R n m k hn K L f).1.2 : L[X]) =
+      ((universalFactorizationMapBaseChangeAlgHomEquiv R n m k hn K L f).val.2 : L[X]) =
         ((freeMonic R k).map Algebra.TensorProduct.includeRight.toRingHom).map
           (f.toRingHom.comp Algebra.TensorProduct.includeRight.toRingHom) :=
   fun _ ↦ (Polynomial.map_map _ _ _).symm
@@ -135,7 +135,7 @@ given degrees `m` and `k`. -/
 `x^{n+m} + α_1 x^{n+m-1} + … = (x^n + β_1 x^{n-1} + …)(x^m + γ_1 x^{m-1} + …)`; here for any
 polynomial over any field, with factor degrees `m` and `k`"]
 theorem finite_monicDegreeEq_mul_eq (L : Type*) [Field L] (m k : ℕ) (p : L[X]) :
-    Finite {q : MonicDegreeEq L m × MonicDegreeEq L k // q.1.1 * q.2.1 = p} := by
+    Finite {q : MonicDegreeEq L m × MonicDegreeEq L k // q.1.val * q.2.val = p} := by
   by_cases hp : p.coeff (m + k) = 1 ∧ ∀ i > m + k, p.coeff i = 0
   · obtain ⟨f, hf⟩ := (MvPolynomial.mapEquivMonic L L (m + k)).surjective ⟨p, hp⟩
     let := (MvPolynomial.universalFactorizationMap L (m + k) m k rfl).toAlgebra
@@ -149,10 +149,10 @@ theorem finite_monicDegreeEq_mul_eq (L : Type*) [Field L] (m k : ℕ) (p : L[X])
     exact .of_equiv _
       (MvPolynomial.universalFactorizationMapBaseChangeAlgHomEquiv L (m + k) m k rfl L L)
   · refine @Finite.of_subsingleton _ ⟨fun q _ ↦ (hp ?_).elim⟩
-    rw [← q.2]
-    exact (MonicDegreeEq.mk _ (q.1.1.monic.mul q.1.2.monic) (by
-      rw [q.1.1.monic.natDegree_mul q.1.2.monic, MonicDegreeEq.natDegree,
-        MonicDegreeEq.natDegree])).2
+    rw [← q.property]
+    exact (MonicDegreeEq.mk _ (q.val.1.monic.mul q.val.2.monic) (by
+      rw [q.val.1.monic.natDegree_mul q.val.2.monic, MonicDegreeEq.natDegree,
+        MonicDegreeEq.natDegree])).property
 
 end Polynomial
 

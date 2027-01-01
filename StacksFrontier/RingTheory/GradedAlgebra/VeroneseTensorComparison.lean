@@ -143,7 +143,7 @@ public def veroneseTensorMap (d : ℕ) :
   (TensorProduct.lift (veroneseTensorBilin 𝒜 ℳ 𝒩 d)).codRestrict _ (by
     intro z
     induction z using TensorProduct.inductionOn with
-    | tmul m n => exact tmul_mem_veroneseSubmodule 𝒜 ℳ 𝒩 d m.2 n.2
+    | tmul m n => exact tmul_mem_veroneseSubmodule 𝒜 ℳ 𝒩 d m.property n.property
     | add z t hz ht => simpa only [map_add] using add_mem hz ht)
 
 omit [AddSubgroupClass σ A] [GradedRing 𝒜] [DirectSum.Decomposition ℳ] [SetLike.GradedSMul 𝒜 ℳ]

@@ -258,8 +258,8 @@ lemma eq_zero_of_mul_eq_mul_of_degree_lt {n : ℕ} {f q r v : R[X]}
     · exact hqN k
     · exact hrN k
   have hW0 : W = ⊥ :=
-    Submodule.eq_bot_of_le_smul_of_le_jacobson_bot _ _ hWfg hWle
-      ((IsLocalRing.jacobson_eq_maximalIdeal ⊥ bot_ne_top).ge)
+    Submodule.eq_bot_of_le_smul_of_le_jacobson _ _ hWfg hWle
+      (IsLocalRing.ringJacobson_eq_maximalIdeal R).ge
   ext k
   have hk := hrW k
   rw [hW0] at hk

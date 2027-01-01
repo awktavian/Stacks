@@ -148,8 +148,8 @@ private theorem span_eq_top_of_perturb {R : Type*} [CommRing R] [IsLocalRing R]
     rw [hxi]
     exact (N ⊔ IsLocalRing.maximalIdeal R • (⊤ : Submodule R M)).add_mem
       (Submodule.mem_sup_left hyi) (Submodule.mem_sup_right (hxy i))
-  exact top_unique (Submodule.le_of_le_smul_of_le_jacobson_bot Module.Finite.fg_top
-    (IsLocalRing.maximalIdeal_le_jacobson ⊥) h)
+  exact top_unique (Submodule.le_of_le_smul_of_le_jacobson Module.Finite.fg_top
+    (IsLocalRing.ringJacobson_eq_maximalIdeal _).ge h)
 
 private theorem exists_generator_stable_ann {R : Type*} [CommRing R] [IsBezout R]
     [IsLocalRing R] {M : Type*} [AddCommGroup M] [Module R M]
@@ -278,7 +278,7 @@ private theorem cyclic_span_equiv_principal_quotient {R : Type*} [CommRing R]
   have hfg : I.FG := by
     change Submodule.FG I
     simpa using Module.FinitePresentation.fg_ker (I.mkQ : R →ₗ[R] R ⧸ I) I.mkQ_surjective
-  obtain ⟨f, hf⟩ := (IsBezout.isPrincipal_of_FG I hfg).1
+  obtain ⟨f, hf⟩ := (IsBezout.isPrincipal_of_FG I hfg).principal
   exact ⟨f, ⟨e.symm ≪≫ₗ Submodule.quotEquivOfEq I (Ideal.span {f}) hf⟩⟩
 
 private theorem quotient_span_generators {R : Type*} [CommRing R]
@@ -580,14 +580,14 @@ private lemma directSum_subtypeDomain_leftInverse
     [∀ j, DecidableEq (D j)]
     (s : Finset I) (z : ⨁ j, D j) (hz : ↑(DFinsupp.support z) ⊆ (s : Set I)) :
     (DirectSum.toModule R {j // j ∈ s} (⨁ j, D j)
-      (fun j => DirectSum.lof R I D j.1))
+      (fun j => DirectSum.lof R I D j.val))
       ((DFinsupp.subtypeDomainLinearMap R D (fun j => j ∈ s)) z) = z := by
   classical
-  let e : (⨁ j, D j) →ₗ[R] ⨁ j : {j // j ∈ s}, D j.1 :=
+  let e : (⨁ j, D j) →ₗ[R] ⨁ j : {j // j ∈ s}, D j.val :=
     DFinsupp.subtypeDomainLinearMap R D (fun j => j ∈ s)
-  let q : (⨁ j : {j // j ∈ s}, D j.1) →ₗ[R] ⨁ j, D j :=
+  let q : (⨁ j : {j // j ∈ s}, D j.val) →ₗ[R] ⨁ j, D j :=
     DirectSum.toModule R {j // j ∈ s} (⨁ j, D j)
-      (fun j => DirectSum.lof R I D j.1)
+      (fun j => DirectSum.lof R I D j.val)
   change q (e z) = z
   conv_rhs => rw [← DirectSum.sum_support_of z]
   nth_rewrite 1 [← DirectSum.sum_support_of z]
@@ -596,12 +596,12 @@ private lemma directSum_subtypeDomain_leftInverse
   intro j hj
   have hjs : j ∈ s := hz hj
   have he : e ((DirectSum.lof R I D j) (z j)) =
-      (DirectSum.lof R {j // j ∈ s} (fun j => D j.1) ⟨j, hjs⟩) (z j) := by
+      (DirectSum.lof R {j // j ∈ s} (fun j => D j.val) ⟨j, hjs⟩) (z j) := by
     apply DirectSum.ext
     intro k
-    change ((DirectSum.of D j) (z j)) k.1 =
-      ((DirectSum.of (fun j : {j // j ∈ s} => D j.1) ⟨j, hjs⟩) (z j)) k
-    by_cases h : j = k.1
+    change ((DirectSum.of D j) (z j)) k.val =
+      ((DirectSum.of (fun j : {j // j ∈ s} => D j.val) ⟨j, hjs⟩) (z j)) k
+    by_cases h : j = k.val
     · subst h
       simp
     · have hk : (⟨j, hjs⟩ : {j // j ∈ s}) ≠ k := fun heq => h (congrArg Subtype.val heq)
@@ -617,18 +617,18 @@ private lemma finite_summand_of_summand_directSum
     (p : (⨁ j, R ⧸ Ideal.span {f j}) →ₗ[R] M)
     (hpi : p.comp i = LinearMap.id) :
     ∃ (s : Finset I)
-      (i' : M →ₗ[R] ⨁ j : {j // j ∈ s}, R ⧸ Ideal.span {f j.1})
-      (p' : (⨁ j : {j // j ∈ s}, R ⧸ Ideal.span {f j.1}) →ₗ[R] M),
+      (i' : M →ₗ[R] ⨁ j : {j // j ∈ s}, R ⧸ Ideal.span {f j.val})
+      (p' : (⨁ j : {j // j ∈ s}, R ⧸ Ideal.span {f j.val}) →ₗ[R] M),
       p'.comp i' = LinearMap.id := by
   classical
   obtain ⟨g, hg⟩ := (Module.Finite.fg_top (R := R) (M := M))
   let s : Finset I := g.biUnion (fun m => DFinsupp.support (i m))
   let D : I → Type u := fun j => R ⧸ Ideal.span {f j}
-  let e : (⨁ j, D j) →ₗ[R] ⨁ j : {j // j ∈ s}, D j.1 :=
+  let e : (⨁ j, D j) →ₗ[R] ⨁ j : {j // j ∈ s}, D j.val :=
     DFinsupp.subtypeDomainLinearMap R D (fun j => j ∈ s)
-  let q : (⨁ j : {j // j ∈ s}, D j.1) →ₗ[R] ⨁ j, D j :=
+  let q : (⨁ j : {j // j ∈ s}, D j.val) →ₗ[R] ⨁ j, D j :=
     DirectSum.toModule R {j // j ∈ s} (⨁ j, D j)
-      (fun j => DirectSum.lof R I D j.1)
+      (fun j => DirectSum.lof R I D j.val)
   have hsupp (m : M) : ↑(DFinsupp.support (i m)) ⊆ (s : Set I) := by
     rw [DFinsupp.support_subset_iff]
     intro j hj
@@ -668,8 +668,8 @@ theorem finitePresentation_summand_fin_directSum_quotient_span_singleton
       exact ⟨φ, by simpa only [LinearMap.compRight_apply] using hφ⟩)
   obtain ⟨s, i', p', hpi'⟩ := finite_summand_of_summand_directSum f ι π hπι
   let e : (↑s : Type (max u v)) ≃ Fin (Fintype.card (↑s : Type (max u v))) := Fintype.equivFin _
-  let g : Fin (Fintype.card (↑s : Type (max u v))) → R := fun j => f (e.symm j).1
-  let E : (⨁ j : (↑s : Type (max u v)), R ⧸ Ideal.span {f j.1}) ≃ₗ[R]
+  let g : Fin (Fintype.card (↑s : Type (max u v))) → R := fun j => f (e.symm j).val
+  let E : (⨁ j : (↑s : Type (max u v)), R ⧸ Ideal.span {f j.val}) ≃ₗ[R]
       ⨁ j : Fin (Fintype.card (↑s : Type (max u v))), R ⧸ Ideal.span {g j} :=
     DirectSum.lequivCongrLeft R e
   refine ⟨Fintype.card (↑s : Type (max u v)), g,

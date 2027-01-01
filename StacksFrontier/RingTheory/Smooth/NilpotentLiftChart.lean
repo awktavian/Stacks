@@ -75,7 +75,7 @@ theorem exists_smooth_chart_of_isSmoothAt
   have : Algebra.HasGoingDown S₁ T := Algebra.HasGoingDown.of_flat
   have hopen : IsOpenMap (PrimeSpectrum.comap (algebraMap S₁ T)) :=
     PrimeSpectrum.isOpenMap_comap_of_hasGoingDown_of_finitePresentation
-  have hOopen := hopen _ (PrimeSpectrum.basicOpen σ).2
+  have hOopen := hopen _ (PrimeSpectrum.basicOpen σ).is_open'
   have h𝔵O : (⟨𝔵, inferInstance⟩ : PrimeSpectrum S₁) ∈
       PrimeSpectrum.comap (algebraMap S₁ T) '' (PrimeSpectrum.basicOpen σ : Set _) :=
     ⟨⟨𝔷, inferInstance⟩, hσ, PrimeSpectrum.ext h𝔷⟩

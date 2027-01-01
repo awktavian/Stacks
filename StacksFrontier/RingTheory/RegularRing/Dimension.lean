@@ -81,7 +81,7 @@ private theorem coheight_eq_one_of_isCoatom {α : Type*} [PartialOrder α] [Orde
 private theorem coheight_Iic_eq_one_of_covBy {α : Type*} [PartialOrder α] {a b : α} (h : a ⋖ b) :
     Order.coheight (⟨a, h.1.le⟩ : Set.Iic b) = 1 :=
   coheight_eq_one_of_isCoatom ⟨fun he => h.1.ne (congrArg Subtype.val he),
-    fun c hc => Subtype.ext (eq_of_le_of_not_lt c.2 (h.2 (Subtype.coe_lt_coe.mpr hc)))⟩
+    fun c hc => Subtype.ext (eq_of_le_of_not_lt c.property (h.2 (Subtype.coe_lt_coe.mpr hc)))⟩
 
 /-- A prime `𝔭 ≤ 𝔮` of `R` is disjoint from the multiplicative set `R ∖ 𝔮`. -/
 private theorem disjoint_primeCompl {R : Type*} [CommRing R] {p q : PrimeSpectrum R} (h : p ≤ q) :

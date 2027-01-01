@@ -66,7 +66,7 @@ theorem rid_lTensor_subtype_mem_map (I : Ideal A) (z : B ⊗[A] I) :
   induction z using TensorProduct.inductionOn with
   | tmul s k =>
     rw [AlgebraTensorModule.lTensor_tmul, TensorProduct.rid_tmul, Algebra.smul_def]
-    exact Ideal.mul_mem_right _ _ (Ideal.mem_map_of_mem _ k.2)
+    exact Ideal.mul_mem_right _ _ (Ideal.mem_map_of_mem _ k.property)
   | add x y hx hy =>
     rw [map_add, map_add]
     exact Ideal.add_mem _ hx hy

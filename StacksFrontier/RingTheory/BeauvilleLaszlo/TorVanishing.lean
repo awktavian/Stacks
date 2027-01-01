@@ -93,7 +93,7 @@ private theorem tensor_mk_bijective_of_annihilated
   let J := Ideal.map (algebraMap R S) (I ^ n)
   let : Module (R ⧸ I ^ n) M :=
     (show Module.IsTorsionBySet R M ((I ^ n : Ideal R) : Set R) from
-      fun {x} r ↦ hM x r.1 r.2).module
+      fun {x} r ↦ hM x r.val r.property).module
   let q : S →+* (R ⧸ I ^ n) :=
     e.symm.toRingEquiv.toRingHom.comp (Ideal.Quotient.mk J)
   let : Module S M := Module.compHom M q
@@ -212,8 +212,8 @@ public theorem isZero_Tor_one_ideal_pow_of_beauvilleLaszlo_shortExact
     funext i
     fin_cases i
     have hx := congrArg Subtype.val x.property
-    change f ^ n * x.1 0 = 0 at hx
-    change (f ^ n * a) * x.1 0 = 0
+    change f ^ n * x.val 0 = 0 at hx
+    change (f ^ n * a) * x.val 0 = 0
     rw [mul_assoc, mul_comm a, ← mul_assoc, hx, zero_mul]
   have hmk : Function.Bijective
       (fun x : K ↦ TensorProduct.mk R K S x (1 : S)) :=
@@ -247,10 +247,10 @@ public theorem isZero_Tor_one_ideal_pow_of_beauvilleLaszlo_shortExact
     apply Subtype.ext
     funext i
     fin_cases i
-    let tx : powerTorsion f := ⟨x.1 0, by
+    let tx : powerTorsion f := ⟨x.val 0, by
       refine ⟨⟨f ^ n, ⟨n, rfl⟩⟩, ?_⟩
       exact congrArg Subtype.val x.property⟩
-    let ty : powerTorsion f := ⟨y.1 0, by
+    let ty : powerTorsion f := ⟨y.val 0, by
       refine ⟨⟨f ^ n, ⟨n, rfl⟩⟩, ?_⟩
       exact congrArg Subtype.val y.property⟩
     have ht : tx = ty := hpow (by

@@ -145,7 +145,7 @@ theorem exists_commSubring_of_pairwise_commute {R : Type u} [Ring R] (xs : List 
     ∃ (A : Type u) (_ : CommRing A) (ι : A →+* R) (xs' : List A), xs'.map ι = xs := by
   have := Subring.isMulCommutative_closure (s := {a | a ∈ xs}) fun a ha b hb _ => hc a ha b hb
   refine ⟨Subring.closure {a | a ∈ xs}, inferInstance, (Subring.closure {a | a ∈ xs}).subtype,
-    xs.attach.map fun a => ⟨a.1, Subring.subset_closure a.2⟩, ?_⟩
+    xs.attach.map fun a => ⟨a.val, Subring.subset_closure a.property⟩, ?_⟩
   rw [List.map_map]
   exact List.attach_map_subtype_val xs
 

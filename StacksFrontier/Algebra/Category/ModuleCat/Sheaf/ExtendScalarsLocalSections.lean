@@ -1,7 +1,6 @@
 module
 
-public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.RingedToposModules
-public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.SheafificationTensor
+public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.ChangeOfRingsLocalIso
 
 /-!
 # A section of an extension of scalars is locally a sectionwise tensor
@@ -9,8 +8,9 @@ public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.SheafificationTens
 Let `θ : A₁ ⟶ A₂` be a morphism of presheaves of commutative rings on a site whose underlying
 presheaves of rings are sheaves, and let `L` be a sheaf of `A₁`-modules.  Extension of scalars
 `Stacks.Sheaves.RingedToposModules.extendScalars` is the *sheafification* of the sectionwise
-tensor product `V ↦ A₂(V) ⊗_{A₁(V)} L(V)`, so a section of `A₂ ⊗_{A₁} L` over an object `V` need
-not be a sectionwise tensor there; but it becomes one on a covering sieve of `V`, the
+tensor product `V ↦ A₂(V) ⊗_{A₁(V)} L(V)`, by the sealed sheafification
+`Stacks.SheafOfModules.Tensor.sheafification`, so a section of `A₂ ⊗_{A₁} L` over an object `V`
+need not be a sectionwise tensor there; but it becomes one on a covering sieve of `V`, the
 sheafification unit being locally surjective.
 
 ## Why this is here
@@ -41,12 +41,14 @@ it was not named.
 
 ## Implementation notes
 
-`CategoryTheory.PresheafOfModules.isLocallySurjective_sheafificationAdjunction_unit_app` has to be
-applied by hand rather than found by instance search: the sheaf of rings it is indexed by occurs
-in its statement only under a projection applied to the identity, so nothing determines it.  This
-is the same obstruction that forces `Stacks.SheafOfModules.isLocallySurjective_toSheafify` to
-exist as a separate name.  Restating the conclusion as an instance at the `extendScalars`
-spelling is what makes it available to the elementwise form below.
+The unit is that of `Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction`, the sealed
+sheafification with the plain forgetful functor as right adjoint: its target is the underlying
+presheaf of modules `.val` of the sealed sheafification itself, which is
+`((extendScalars J θ h₁ h₂).obj L).val` by unfolding definitions only, with no restriction of
+scalars along an identity to cross.  Its local surjectivity is the instance
+`Stacks.SheafOfModules.Tensor.isLocallySurjective_sheafificationForgetAdjunction_unit_app`, which
+`isLocallySurjective_toSheafifyExtendScalars` states at the `extendScalars` spelling used by the
+elementwise form below.
 
 ## References
 
@@ -68,20 +70,22 @@ variable {A₁ A₂ : Cᵒᵖ ⥤ CommRingCat.{w}} (θ : A₁ ⟶ A₂)
 variable (h₁ : Presheaf.IsSheaf J (ringPresheaf A₁)) (h₂ : Presheaf.IsSheaf J (ringPresheaf A₂))
 variable [HasWeakSheafify J AddCommGrpCat.{w}] [J.WEqualsLocallyBijective AddCommGrpCat.{w}]
 
-/-- **The sheafification unit of the sectionwise tensor product**, whose target is the extension
-of scalars of Stacks 03CZ by definition of
-`Stacks.Sheaves.RingedToposModules.extendScalars`. -/
+/-- **The sheafification unit of the sectionwise tensor product**, whose target is the underlying
+presheaf of modules of the extension of scalars of Stacks 03CZ by definition of
+`Stacks.Sheaves.RingedToposModules.extendScalars`: the unit of the sealed sheafification
+`Stacks.SheafOfModules.Tensor.sheafification`, with the forgetful functor as right adjoint
+(`Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction`). -/
 noncomputable abbrev toSheafifyExtendScalars
     (L : SheafOfModules.{w} (commRingSheaf J A₁ h₁)) :=
-  (PresheafOfModules.sheafificationAdjunction (R := commRingSheaf J A₂ h₂) (𝟙 _)).unit.app
-    ((changeOfRings θ).obj L.val)
+  (Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction
+    ⟨A₂, Presheaf.isSheaf_of_isSheaf_comp _ A₂ (forget₂ CommRingCat RingCat) h₂⟩).unit.app
+      ((changeOfRings θ).obj L.val)
 
 /-- **The sheafification unit `A₂ ⊗_{A₁} L ⟶ extendScalars L` is locally surjective.** -/
-instance isLocallySurjective_toSheafifyExtendScalars
+theorem isLocallySurjective_toSheafifyExtendScalars
     (L : SheafOfModules.{w} (commRingSheaf J A₁ h₁)) :
     PresheafOfModules.IsLocallySurjective J (toSheafifyExtendScalars J θ h₁ h₂ L) :=
-  PresheafOfModules.isLocallySurjective_sheafificationAdjunction_unit_app
-    (α := (𝟙 (commRingSheaf J A₂ h₂).obj)) _
+  Stacks.SheafOfModules.Tensor.isLocallySurjective_sheafificationForgetAdjunction_unit_app _ _
 
 /-- **A section of an extension of scalars is locally a sectionwise tensor.**  There is a covering
 sieve of `V` over each member `W` of which the restricted section is the image of a section of

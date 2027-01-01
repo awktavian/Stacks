@@ -207,13 +207,13 @@ theorem decompose_smul_mem (ℳ : ℤ → Submodule (𝒜 0) M) [DirectSum.Decom
   induction s using DirectSum.Decomposition.inductionOn 𝒜 with
   | zero => simp
   | @homogeneous k s =>
-    have hmem := hsmul k e s s.2 y hy
+    have hmem := hsmul k e s s.property y hy
     by_cases hkn : (k : ℤ) + e = n
     · rw [DirectSum.decompose_of_mem_same ℳ (hkn ▸ hmem), ite_eq_left (show 0 ≤ n - e by omega)]
       apply Submodule.mem_map_of_mem
       change (s : S) ∈ 𝒜 (n - e).toNat
       rw [show (n - e).toNat = k by omega]
-      exact s.2
+      exact s.property
     · rw [DirectSum.decompose_of_mem_ne ℳ hmem hkn]
       exact Submodule.zero_mem _
   | add a b ha hb =>

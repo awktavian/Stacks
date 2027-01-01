@@ -51,7 +51,7 @@ modules.
 
 ## Implementation notes
 
-The two ringed topoi live in the universes of a Stacks site, `RingedTopos.{w, w, w}`, which is
+The two ringed topoi live in the universes of a Stacks site, `RingedSite.{w, w, w}`, which is
 the generality Stacks 03CR — and hence the four 03DO lemmas the forward implications are — is
 available at; at those universes every sheafification hypothesis the argument uses is an
 instance, so none is assumed.  This is narrower than
@@ -94,7 +94,7 @@ namespace AlgebraicGeometry.RingedToposHom
 
 universe w
 
-variable {X Y : RingedTopos.{w, w, w}} (f : RingedToposHom X Y)
+variable {X Y : RingedSite.{w, w, w}} (f : RingedToposHom X Y)
   [f.toToposHom.pushforward.IsEquivalence] [IsIso f.fSharp]
   (F : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O))
 

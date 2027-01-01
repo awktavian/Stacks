@@ -98,7 +98,7 @@ theorem anticommutesAlong_cohomological {C D : DifferentialGradedAlgebra.{u, max
     (g : D.Hom (cohomologicalDifferentialGradedAlgebra R E φ)) :
     AnticommutesAlong C D (cohomologicalDifferentialGradedAlgebra R E φ) f g :=
   fun i j a b =>
-    cohomological_mul_comm R E (f.map_grading i a a.2) (g.map_grading j b b.2)
+    cohomological_mul_comm R E (f.map_grading i a a.property) (g.map_grading j b b.property)
 
 end GradedCommutativity
 

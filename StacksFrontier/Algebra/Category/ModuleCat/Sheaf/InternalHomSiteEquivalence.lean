@@ -320,8 +320,7 @@ end Stacks.SheafOfModules.InternalHom
 
 namespace Stacks.SheafOfModules.InternalHom
 
-attribute [local implicit_reducible] CategoryTheory.sheafCompose
-  CategoryTheory.Functor.sheafPushforwardContinuous
+attribute [local implicit_reducible] CategoryTheory.Functor.sheafPushforwardContinuous
 
 variable {X Y : RingedSite.{u, v, w}} (eqv : Y.C ≌ X.C)
   [eqv.functor.IsContinuous Y.J X.J] [eqv.inverse.IsContinuous X.J Y.J]

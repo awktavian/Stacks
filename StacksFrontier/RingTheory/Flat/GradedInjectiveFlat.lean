@@ -77,7 +77,7 @@ theorem range_rTensor_le_ker_gradedMulMap (n : ℕ) :
       LinearMap.ker (gradedMulMap 𝔪 M n) := by
   rw [LinearMap.range_le_ker_iff]
   refine TensorProduct.ext' fun w m => ?_
-  have hw : ((w : ↥(𝔪 ^ n)) : R) ∈ 𝔪 ^ (n + 1) := (mem_smul_top_pow_iff 𝔪 n _).1 w.2
+  have hw : ((w : ↥(𝔪 ^ n)) : R) ∈ 𝔪 ^ (n + 1) := (mem_smul_top_pow_iff 𝔪 n _).1 w.property
   change (𝔪 ^ (n + 1) • (⊤ : Submodule R M)).mkQ (((w : ↥(𝔪 ^ n)) : R) • m) = 0
   exact (Submodule.Quotient.mk_eq_zero _).2 (Submodule.smul_mem_smul hw Submodule.mem_top)
 
@@ -225,7 +225,7 @@ theorem flat_of_pow_eq_bot_of_mem_smul_top [IsNoetherianRing R] [𝔪.IsMaximal]
   -- replace `𝔪 • ⊤` by `𝔪ⁿ⁺¹`, the two being the same submodule of `𝔪ⁿ`
   have hsurj : Function.Surjective ((inclusionSmulTop 𝔪 n).rTensor M) :=
     LinearMap.rTensor_surjective M fun w =>
-      ⟨⟨((w : ↥(𝔪 ^ n)) : R), (mem_smul_top_pow_iff 𝔪 n _).1 w.2⟩,
+      ⟨⟨((w : ↥(𝔪 ^ n)) : R), (mem_smul_top_pow_iff 𝔪 n _).1 w.property⟩,
         Subtype.ext (Subtype.ext rfl)⟩
   have hcomp : ((𝔪 • (⊤ : Submodule R ↥(𝔪 ^ n))).subtype.rTensor M) ∘ₗ
       ((inclusionSmulTop 𝔪 n).rTensor M) =

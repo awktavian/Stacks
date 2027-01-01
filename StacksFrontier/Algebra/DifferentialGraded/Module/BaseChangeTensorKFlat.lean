@@ -481,7 +481,7 @@ theorem absUnbalance_mem (M : DifferentialGradedModule.{u, u, u} B) (p q : ℤ) 
       absUnbalance B C M (x : M.M) z ∈ absTensorGrading M C (p + q))
     (by rw [map_zero]; exact Submodule.zero_mem _)
     (fun z w hz hw => by rw [map_add]; exact Submodule.add_mem _ hz hw)
-    (fun r z hz => by rw [map_smul]; exact Submodule.smul_mem _ r hz) ?_ y.1 y.2
+    (fun r z hz => by rw [map_smul]; exact Submodule.smul_mem _ r hz) ?_ y.val y.property
   intro i j b c hb hc hij
   rw [absUnbalance_tmul]
   have h := absTmul_mem M C (p + i) j (MulOpposite.op b • (x : M.M)) c
@@ -543,7 +543,7 @@ def absUnbalanceBalanced (M : DifferentialGradedModule.{u, u, u} B) :
   map_d p x y := absUnbalance_d B C M p x y
   balance p q n x y a := by
     rw [baseChangeBimodule_leftAction]
-    exact absUnbalance_balance B C M x.1 a.1 y.1
+    exact absUnbalance_balance B C M x.val a.val y.val
   map_right x y c := by
     rw [baseChangeBimodule_op_smul]
     exact absUnbalance_smul B C M x y c
@@ -624,7 +624,7 @@ theorem absRelativePureBilinear_balance (M : DifferentialGradedModule.{u, u, u} 
       | zero => simp
       | add y y' hy hy' => simp only [map_add, mul_add, hy, hy']
       | @homogeneous q y =>
-        exact absRelativePureBilinear_balance_of_mem B C M p q n x.1 x.2 y.1 y.2 b
+        exact absRelativePureBilinear_balance_of_mem B C M p q n x.val x.property y.val y.property b
 
 /-- `x ⊗ c ↦ x ⊗ (1 ⊗ c)`, the inverse of the identification, as a linear map. -/
 def absBalanceInverseLinear (M : DifferentialGradedModule.{u, u, u} B) :

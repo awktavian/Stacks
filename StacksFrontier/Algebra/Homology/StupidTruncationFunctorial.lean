@@ -2,14 +2,15 @@ module
 
 public import Mathlib.Algebra.Homology.HomotopyCategory.DegreewiseSplit
 public import Mathlib.Algebra.Homology.HomotopyCategory.Shift
-public import StacksFrontier.Algebra.Homology.StupidTruncation
+public import StacksFrontier.Algebra.Homology.StupidTruncationSupplement
 
 /-!
 # The stupid filtration under a map from the image of a complex by an additive functor
 
 For an additive functor `G` and a map `ψ : G K ⟶ K'` of cochain complexes, this file
-constructs the induced maps on the stupid truncations `σ^{≥q}` and on the graded pieces
-`Kᵠ[-q]`, the canonical degreewise splittings of the short exact sequences
+relates the induced maps `stupidTruncGEMapOfHom` on the stupid truncations `σ^{≥q}` to the
+tower, constructs the induced maps on the graded pieces `Kᵠ[-q]`, the canonical degreewise
+splittings of the short exact sequences
 `σ^{≥q+1}K ⟶ σ^{≥q}K ⟶ Kᵠ[-q]`, and the resulting morphism from the image by `G` of the
 triangle of such a sequence to the triangle for `K'`.
 -/
@@ -22,16 +23,16 @@ namespace StacksDraft.StupidTruncation
 
 noncomputable section
 
-attribute [local instance] mono_ιStupidTrunc
 
 section Splitting
 
-variable {C : Type*} [Category* C] [Abelian C] (K : CochainComplex C ℤ)
+variable {C : Type*} [Category* C] [Preadditive C] [HasZeroObject C] (K : CochainComplex C ℤ)
 
 open Classical in
 /-- The canonical degreewise splitting of the short exact sequence
 `σ^{≥p+1}K ⟶ σ^{≥p}K ⟶ Kᵖ[-p]`: in degree `p` the first term vanishes and the projection is an
-isomorphism, in every other degree the first map is an isomorphism and the last term vanishes. -/
+isomorphism, in every other degree the first map is an isomorphism and the last term vanishes.
+Only the additive structure of `C` is used. -/
 def stupidTruncGESplitting (p n : ℤ) :
     ((stupidTruncGEShortComplex K p).map (eval C (.up ℤ) n)).Splitting :=
   if hn : n = p then
@@ -122,27 +123,13 @@ variable {C D : Type*} [Category* C] [Category* D] [Abelian C] [Abelian D] (G : 
   [G.Additive] {K : CochainComplex C ℤ} {K' : CochainComplex D ℤ}
   (ψ : (G.mapHomologicalComplex (.up ℤ)).obj K ⟶ K')
 
-/-- The map `G(σ^{≥q}K) ⟶ σ^{≥q}K'` induced on stupid truncations by a map `G K ⟶ K'`. -/
-def stupidTruncGELift (q : ℤ) :
-    (G.mapHomologicalComplex (.up ℤ)).obj (K.stupidTrunc (embeddingUpIntGE q)) ⟶
-      K'.stupidTrunc (embeddingUpIntGE q) :=
-  liftStupidTrunc K' (embeddingUpIntGE q)
-    ((G.mapHomologicalComplex (.up ℤ)).map (ιStupidTrunc K (embeddingUpIntGE q)) ≫ ψ)
-
-/-- The induced map on stupid truncations is compatible with the inclusions. -/
-@[reassoc]
-theorem stupidTruncGELift_ι (q : ℤ) :
-    stupidTruncGELift G ψ q ≫ ιStupidTrunc K' (embeddingUpIntGE q) =
-      (G.mapHomologicalComplex (.up ℤ)).map (ιStupidTrunc K (embeddingUpIntGE q)) ≫ ψ :=
-  liftStupidTrunc_ι _ _ _
-
 /-- The induced maps on stupid truncations are compatible with the comparisons of the tower. -/
-theorem map_stupidTruncGEMapLE_comp_stupidTruncGELift {a b : ℤ} (h : a ≤ b) :
-    (G.mapHomologicalComplex (.up ℤ)).map (stupidTruncGEMapLE K h) ≫ stupidTruncGELift G ψ a =
-      stupidTruncGELift G ψ b ≫ stupidTruncGEMapLE K' h := by
+theorem map_stupidTruncGEMapLE_comp_stupidTruncGEMapOfHom {a b : ℤ} (h : a ≤ b) :
+    (G.mapHomologicalComplex (.up ℤ)).map (stupidTruncGEMapLE K h) ≫ stupidTruncGEMapOfHom G ψ a =
+      stupidTruncGEMapOfHom G ψ b ≫ stupidTruncGEMapLE K' h := by
   apply (cancel_mono (ιStupidTrunc K' (embeddingUpIntGE a))).1
-  rw [Category.assoc, Category.assoc, stupidTruncGELift_ι, stupidTruncGEMapLE_ι,
-    stupidTruncGELift_ι, ← Functor.map_comp_assoc, stupidTruncGEMapLE_ι]
+  rw [Category.assoc, Category.assoc, stupidTruncGEMapOfHom_ι, stupidTruncGEMapLE_ι,
+    stupidTruncGEMapOfHom_ι, ← Functor.map_comp_assoc, stupidTruncGEMapLE_ι]
 
 /-- The map `G(Kᵖ[-p]) ⟶ K'ᵖ[-p]` induced on the graded pieces of the stupid filtrations. -/
 def stupidTruncGEGradedMap (p : ℤ) :
@@ -152,12 +139,12 @@ def stupidTruncGEGradedMap (p : ℤ) :
 
 /-- The induced maps on stupid truncations and on graded pieces are compatible with the
 projections. -/
-theorem stupidTruncGELift_comp_stupidTruncGEπ (p : ℤ) :
-    stupidTruncGELift G ψ p ≫ stupidTruncGEπ K' p =
+theorem stupidTruncGEMapOfHom_comp_stupidTruncGEπ (p : ℤ) :
+    stupidTruncGEMapOfHom G ψ p ≫ stupidTruncGEπ K' p =
       (G.mapHomologicalComplex (.up ℤ)).map (stupidTruncGEπ K
           p) ≫ stupidTruncGEGradedMap G ψ p := by
   apply to_single_hom_ext
-  have h := congrArg (fun φ => φ.f p) (stupidTruncGELift_ι G ψ p)
+  have h := congrArg (fun φ => φ.f p) (stupidTruncGEMapOfHom_ι G ψ p)
   dsimp only [HomologicalComplex.comp_f] at h
   rw [ιStupidTruncGE_f K' p p le_rfl] at h
   rw [HomologicalComplex.comp_f, HomologicalComplex.comp_f, stupidTruncGEπ_f, reassoc_of% h,
@@ -174,16 +161,16 @@ theorem stupidTruncGE_homOfDegreewiseSplit_comp (p : ℤ) :
     ((G.mapHomologicalComplex (.up ℤ)).map (CochainComplex.homOfDegreewiseSplit
         (stupidTruncGEShortComplex K p) (stupidTruncGESplitting K p)) ≫
         ((G.mapHomologicalComplex (.up ℤ)).commShiftIso (1 : ℤ)).hom.app _) ≫
-        (stupidTruncGELift G ψ (p + 1))⟦(1 : ℤ)⟧' =
+        (stupidTruncGEMapOfHom G ψ (p + 1))⟦(1 : ℤ)⟧' =
       stupidTruncGEGradedMap G ψ p ≫ CochainComplex.homOfDegreewiseSplit
         (stupidTruncGEShortComplex K' p) (stupidTruncGESplitting K' p) := by
   refine mapHomologicalComplex_homOfDegreewiseSplit_comp G (stupidTruncGEShortComplex K p)
     (stupidTruncGESplitting K p) (stupidTruncGEShortComplex K' p) (stupidTruncGESplitting K' p)
-    (stupidTruncGELift G ψ (p + 1)) (stupidTruncGELift G ψ p) (stupidTruncGEGradedMap G ψ p)
+    (stupidTruncGEMapOfHom G ψ (p + 1)) (stupidTruncGEMapOfHom G ψ p) (stupidTruncGEGradedMap G ψ p)
     (fun n => ?_) (fun n => ?_)
   · by_cases hn : n = p
     · subst hn
-      have hπ := congrArg (fun φ => φ.f n) (stupidTruncGELift_comp_stupidTruncGEπ G ψ n)
+      have hπ := congrArg (fun φ => φ.f n) (stupidTruncGEMapOfHom_comp_stupidTruncGEπ G ψ n)
       dsimp only [HomologicalComplex.comp_f, Functor.mapHomologicalComplex_map_f] at hπ
       have hs := (stupidTruncGESplitting K n n).s_g
       have hs' := (stupidTruncGESplitting K' n n).s_g
@@ -206,7 +193,7 @@ theorem stupidTruncGE_homOfDegreewiseSplit_comp (p : ℤ) :
       rw [stupidTruncGESplitting_r_self, stupidTruncGESplitting_r_self, G.map_zero, zero_comp,
         comp_zero]
     · have hle := congrArg (fun φ => φ.f n)
-        (map_stupidTruncGEMapLE_comp_stupidTruncGELift G ψ (show p ≤ p + 1 by omega))
+        (map_stupidTruncGEMapLE_comp_stupidTruncGEMapOfHom G ψ (show p ≤ p + 1 by omega))
       dsimp only [HomologicalComplex.comp_f, Functor.mapHomologicalComplex_map_f] at hle
       have hr' := (stupidTruncGESplitting K' p n).f_r
       have hrf := (stupidTruncGESplitting K p n).r_f
@@ -233,10 +220,11 @@ def stupidTruncGETriangleHom (p : ℤ) :
         (stupidTruncGEShortComplex K p) (stupidTruncGESplitting K p)) ⟶
       CochainComplex.triangleOfDegreewiseSplit (stupidTruncGEShortComplex K' p)
         (stupidTruncGESplitting K' p) :=
-  Pretriangulated.Triangle.homMk _ _ (stupidTruncGELift G ψ (p + 1)) (stupidTruncGELift G ψ p)
+  Pretriangulated.Triangle.homMk _ _ (stupidTruncGEMapOfHom G ψ (p + 1))
+    (stupidTruncGEMapOfHom G ψ p)
     (stupidTruncGEGradedMap G ψ p)
-    (map_stupidTruncGEMapLE_comp_stupidTruncGELift G ψ (show p ≤ p + 1 by omega))
-    (stupidTruncGELift_comp_stupidTruncGEπ G ψ p).symm
+    (map_stupidTruncGEMapLE_comp_stupidTruncGEMapOfHom G ψ (show p ≤ p + 1 by omega))
+    (stupidTruncGEMapOfHom_comp_stupidTruncGEπ G ψ p).symm
     (stupidTruncGE_homOfDegreewiseSplit_comp G ψ p)
 
 end Comparison

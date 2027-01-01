@@ -72,10 +72,12 @@ theorem nonempty_linearEquiv_self_of_natCard (hcard : Nat.card E = Nat.card Λ)
       obtain ⟨t, ht⟩ := exists_span_singleton_sup_smul_top_eq_top (E := E) (I P)
         (h P.asIdeal P.isMaximal)
       exact ⟨t, by rw [ht, sup_top_eq]⟩
-  have hJ : J ≤ Ideal.jacobson ⊥ := le_sInf fun 𝔪 h𝔪 =>
-    Ideal.prod_le_inf.trans (Finset.inf_le (Finset.mem_univ (⟨𝔪, h𝔪.2⟩ : MaximalSpectrum Λ)))
+  have hJ : J ≤ Ring.jacobson Λ := by
+    rw [Ring.jacobson_eq_sInf_isMaximal]
+    exact le_sInf fun 𝔪 h𝔪 =>
+      Ideal.prod_le_inf.trans (Finset.inf_le (Finset.mem_univ (⟨𝔪, h𝔪⟩ : MaximalSpectrum Λ)))
   have htop : Submodule.span Λ {t} = ⊤ := by
-    refine eq_top_iff.2 (Submodule.le_of_le_smul_of_le_jacobson_bot
+    refine eq_top_iff.2 (Submodule.le_of_le_smul_of_le_jacobson
       (Module.Finite.fg_top (R := Λ) (M := E)) hJ ?_)
     rw [sup_comm, ht]
   let φ : Λ →ₗ[Λ] E := LinearMap.toSpanSingleton Λ E t

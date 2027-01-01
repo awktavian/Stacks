@@ -328,7 +328,7 @@ private theorem single_generator_step_poly {A : Type u} [CommRing A]
           Ideal.mem_map_of_mem _ hx
         rw [hFbot] at this
         rw [← Ideal.Quotient.eq_zero_iff_mem]
-        simpa using this
+        exact Ideal.mem_bot.1 this
       exact le_antisymm hQle hPtilde_le
     rw [ht]
     exact const_fiber_residue_trdeg_pos P Q hQeq

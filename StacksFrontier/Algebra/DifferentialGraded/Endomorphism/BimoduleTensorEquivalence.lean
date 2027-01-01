@@ -140,7 +140,7 @@ theorem tensorActionApply_tmul (M : Bimodule A B) {m n p : ℤ}
     tensorActionApply A B M
         ((a : (oppAlgebra A).A) ᵍ⊗ₜ[R] (b : B.A) :
           (oppAlgebra A).grading ᵍ⊗[R] B.grading) x =
-      (m * p).negOnePow • leftActionTotal A B M.rightModule M.leftAction.1
+      (m * p).negOnePow • leftActionTotal A B M.rightModule M.leftAction.val
         ((DifferentialGradedAlgebra.opposite R A).equiv a)
         (MulOpposite.op (b : B.A) • (x : M.rightModule.M)) :=
   tensorAction_tmul_formula A B M a b x
@@ -149,16 +149,16 @@ theorem tensorActionApply_tmul (M : Bimodule A B) {m n p : ℤ}
 component of its action. -/
 private theorem leftActionTotal_apply_val (M : Bimodule A B) {m p : ℤ} (a : A.grading m)
     (x : M.rightModule.grading p) :
-    leftActionTotal A B M.rightModule M.leftAction.1 (a : A.A) (x : M.rightModule.M) =
+    leftActionTotal A B M.rightModule M.leftAction.val (a : A.A) (x : M.rightModule.M) =
       (M.rightModule.grading (p + m)).subtype
-        (((M.leftAction.1.action m a).v p (p + m) rfl).hom x) := by
+        (((M.leftAction.val.action m a).v p (p + m) rfl).hom x) := by
   rw [leftActionTotal_apply, DifferentialGradedModule.totalizeCochain_apply]
 
 /-- A homomorphism of bimodules commutes with the totalized left action. -/
 theorem Hom.map_leftActionTotal {M N : Bimodule A B} (f : M ⟶ N) (m : ℤ) (a : A.A)
     (ha : a ∈ A.grading m) (x : M.rightModule.M) :
-    f.rightHom.toFun (leftActionTotal A B M.rightModule M.leftAction.1 a x) =
-      leftActionTotal A B N.rightModule N.leftAction.1 a (f.rightHom.toFun x) := by
+    f.rightHom.toFun (leftActionTotal A B M.rightModule M.leftAction.val a x) =
+      leftActionTotal A B N.rightModule N.leftAction.val a (f.rightHom.toFun x) := by
   induction x using DirectSum.Decomposition.inductionOn M.rightModule.grading with
   | zero => simp
   | add x y hx hy => simp [hx, hy]
@@ -189,7 +189,7 @@ noncomputable def tensorMap {M N : Bimodule A B} (f : M ⟶ N) :
         have h : tensorActionApply A B N
             ((a : (oppAlgebra A).A) ᵍ⊗ₜ[R] (b : B.A) :
               (oppAlgebra A).grading ᵍ⊗[R] B.grading) (f.rightHom.toFun x) =
-            (m * p).negOnePow • leftActionTotal A B N.rightModule N.leftAction.1
+            (m * p).negOnePow • leftActionTotal A B N.rightModule N.leftAction.val
               ((DifferentialGradedAlgebra.opposite R A).equiv a)
               (MulOpposite.op (b : B.A) • f.rightHom.toFun x) :=
           tensorActionApply_tmul A B N a b (f.rightHom.gradedMap p x)
@@ -234,7 +234,7 @@ theorem tensorActionApply_includeLeft (M : Bimodule A B) {m p : ℤ}
     (a : (oppAlgebra A).grading m) (x : M.rightModule.grading p) :
     tensorActionApply A B M
         (GradedTensorProduct.includeLeft (oppAlgebra A).grading B.grading a) x =
-      (m * p).negOnePow • leftActionTotal A B M.rightModule M.leftAction.1
+      (m * p).negOnePow • leftActionTotal A B M.rightModule M.leftAction.val
         ((DifferentialGradedAlgebra.opposite R A).equiv a) x := by
   simpa only [MulOpposite.op_one, one_smul, GradedTensorProduct.includeLeft_apply] using
     tensorActionApply_tmul A B M a (⟨1, SetLike.one_mem_graded _⟩ : B.grading 0) x
@@ -279,38 +279,38 @@ noncomputable def tensorGradedPreimage {M N : Bimodule A B}
       (GradedTensorProduct.includeLeft (oppAlgebra A).grading B.grading c)
     have hM : tensorActionApply A B M
         (GradedTensorProduct.includeLeft (oppAlgebra A).grading B.grading c) x.val =
-        (m * p).negOnePow • leftActionTotal A B M.rightModule M.leftAction.1
+        (m * p).negOnePow • leftActionTotal A B M.rightModule M.leftAction.val
           ((DifferentialGradedAlgebra.opposite R A).equiv c) x.val :=
       tensorActionApply_includeLeft A B M c x
     have hN : tensorActionApply A B N
         (GradedTensorProduct.includeLeft (oppAlgebra A).grading B.grading c)
           (f.toFun x.val) =
-        (m * p).negOnePow • leftActionTotal A B N.rightModule N.leftAction.1
+        (m * p).negOnePow • leftActionTotal A B N.rightModule N.leftAction.val
           ((DifferentialGradedAlgebra.opposite R A).equiv c) (f.toFun x.val) :=
       tensorActionApply_includeLeft A B N c fx
     have h₂ : (m * p).negOnePow •
-          f.toFun (leftActionTotal A B M.rightModule M.leftAction.1
+          f.toFun (leftActionTotal A B M.rightModule M.leftAction.val
             ((DifferentialGradedAlgebra.opposite R A).equiv c) x.val) =
-        (m * p).negOnePow • leftActionTotal A B N.rightModule N.leftAction.1
+        (m * p).negOnePow • leftActionTotal A B N.rightModule N.leftAction.val
           ((DifferentialGradedAlgebra.opposite R A).equiv c) (f.toFun x.val) := by
       rw [← DifferentialGraded.map_units_smul, ← hM, ← hN]
       exact h
     have h' := smul_left_cancel (m * p).negOnePow h₂
     simp only [c, LinearEquiv.apply_symm_apply] at h'
-    rw [leftActionTotal_apply A B M.rightModule M.leftAction.1 m a,
-      leftActionTotal_apply A B N.rightModule N.leftAction.1 m a] at h'
+    rw [leftActionTotal_apply A B M.rightModule M.leftAction.val m a,
+      leftActionTotal_apply A B N.rightModule N.leftAction.val m a] at h'
     have hMv : DifferentialGradedModule.totalizeCochain B M.rightModule m
-        (M.leftAction.1.action m a) x.val =
+        (M.leftAction.val.action m a) x.val =
         (M.rightModule.grading (p + m)).subtype
-          (((M.leftAction.1.action m a).v p (p + m) rfl).hom x) :=
+          (((M.leftAction.val.action m a).v p (p + m) rfl).hom x) :=
       DifferentialGradedModule.totalizeCochain_apply B M.rightModule m p
-        (M.leftAction.1.action m a) x
+        (M.leftAction.val.action m a) x
     have hNv : DifferentialGradedModule.totalizeCochain B N.rightModule m
-        (N.leftAction.1.action m a) (f.toFun x.val) =
+        (N.leftAction.val.action m a) (f.toFun x.val) =
         (N.rightModule.grading (p + m)).subtype
-          (((N.leftAction.1.action m a).v p (p + m) rfl).hom fx) :=
+          (((N.leftAction.val.action m a).v p (p + m) rfl).hom fx) :=
       DifferentialGradedModule.totalizeCochain_apply B N.rightModule m p
-        (N.leftAction.1.action m a) fx
+        (N.leftAction.val.action m a) fx
     rw [hMv, hNv] at h'
     exact h'
 
@@ -334,7 +334,7 @@ theorem ofTensorModule_leftActionTotal_apply
     (x : (ofTensorModule A B N).rightModule.grading p) :
     letI : Module (MulOpposite (tensorAlgebra A B).A) (ofTensorModule A B N).rightModule.M :=
       N.rmodule
-    leftActionTotal A B (ofTensorModule A B N).rightModule (ofTensorModule A B N).leftAction.1
+    leftActionTotal A B (ofTensorModule A B N).rightModule (ofTensorModule A B N).leftAction.val
         a x =
       (m * p).negOnePow •
         ((MulOpposite.op (GradedTensorProduct.includeLeft (oppAlgebra A).grading B.grading
@@ -360,7 +360,8 @@ theorem tensorActionApply_ofTensorModule (N : DifferentialGradedModule (tensorAl
       let aa : A.grading m := ⟨(DifferentialGradedAlgebra.opposite R A).equiv a,
         ((DifferentialGradedAlgebra.opposite R A).mem_grading_iff m a).mp a.property⟩
       rw [tensorActionApply_tmul A B M a b x,
-        leftActionTotal_commutes A B M.rightModule M.leftAction.1 M.leftAction.2 aa b x.val,
+        leftActionTotal_commutes A B M.rightModule M.leftAction.val M.leftAction.property
+            aa b x.val,
         ofTensorModule_leftActionTotal_apply A B N aa x]
       change (m * p).negOnePow •
           ((MulOpposite.op (GradedTensorProduct.includeRight (oppAlgebra A).grading B.grading b) :
@@ -420,7 +421,7 @@ structure TensorEquivalence where
             (x : (equivalence.functor.obj M).M)) =
       (m * p).negOnePow •
         ((show M.rightModule.grading (p + n + m) from
-          (M.leftAction.1.action m
+          (M.leftAction.val.action m
             ⟨(DifferentialGradedAlgebra.opposite R A).equiv a,
               ((DifferentialGradedAlgebra.opposite R A).mem_grading_iff m a).mp a.property⟩).v
             (p + n) (p + n + m) (by omega)

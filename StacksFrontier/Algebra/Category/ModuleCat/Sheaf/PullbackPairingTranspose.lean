@@ -25,8 +25,8 @@ namespace Stacks.SheafOfModules
 
 universe w w' v u v' u'
 
-variable {X : AlgebraicGeometry.RingedTopos.{v, u, w}}
-  {Y : AlgebraicGeometry.RingedTopos.{v', u', w'}}
+variable {X : AlgebraicGeometry.RingedSite.{u, v, w}}
+  {Y : AlgebraicGeometry.RingedSite.{u', v', w'}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
   [X.J.HasSheafCompose (forget RingCat.{w})]
@@ -182,7 +182,7 @@ theorem pairingApp_pullbackTensorBilinEquiv_tensorTranspose [IsIso f.fSharpInver
           (t ≫ (((pullbackAdjPushforwardModules f).unit.app M ≫
             (pushforwardModules f).map h).val)),
           isBilinearPairing_pairingOfTensorHom
-            (hO := (Tensor.ringSheaf Y.O).property) _⟩).1 W a b =
+            (hO := (Tensor.ringSheaf Y.O).property) _⟩).val W a b =
       (sectionsFunctor X.J W).map
         (f.toToposHom.inverseImage.map
             (pairingOfTensorHom (hO := (Tensor.ringSheaf Y.O).property) t) ≫

@@ -279,7 +279,7 @@ private theorem rangeRestrict_comp_subtype_of_isIdempotentElem {p : Module.End R
     (hp : IsIdempotentElem p) :
     p.rangeRestrict ∘ₗ (LinearMap.range p).subtype = LinearMap.id :=
   LinearMap.ext fun x =>
-    Subtype.ext ((LinearMap.IsIdempotentElem.isProj_range p hp).map_id x.1 x.2)
+    Subtype.ext ((LinearMap.IsIdempotentElem.isProj_range p hp).map_id x.val x.property)
 
 /-- The image of an idempotent endomorphism of a projective module is projective. -/
 private theorem projective_range_of_isIdempotentElem [Module.Projective R F]
@@ -362,7 +362,7 @@ private theorem exists_isIdempotentElem_rangeQuotEquiv [Module.Projective (R ⧸
   have hsπ : ∀ q, π (s q) = q := LinearMap.congr_fun hs
   have hidem : IsIdempotentElem (s ∘ₗ π) := by
     refine LinearMap.ext fun x => ?_
-    simp only [Module.End.mul_apply, LinearMap.comp_apply, hsπ]
+    simp only [mul_apply_eq_comp, LinearMap.comp_apply, hsπ]
   -- which lifts to a projector of `F` because the kernel of the reduction is nil
   obtain ⟨p, hp, hpe⟩ := exists_isIdempotentElem_reduceEndHom_eq hnil hidem
   exact ⟨p, hp, ⟨rangeQuotEquivOfSplit hp s π hs hpe.symm⟩⟩
@@ -780,7 +780,7 @@ private theorem exists_section_mod_agree
   · -- The section property modulo `J`. Here `σJ x = s (mkQ_J x)`, and since `pr₂ ∘ q = pbar`
     -- and `pr₂ ∘ δ = id`, the `P̄`-component of `q (s (mkQ_J x)) = δ (mkQ_J x)` reads
     -- `pbar (σJ x) = mkQ_J x`, where `pbar = mapQ J p hpsubJ`.
-    exact fun x ↦ congrArg (fun t ↦ t.1.2) (LinearMap.congr_fun hs (Submodule.mkQ _ x))
+    exact fun x ↦ congrArg (fun t ↦ t.val.2) (LinearMap.congr_fun hs (Submodule.mkQ _ x))
   · -- Agreement modulo `I+J`. The `G`-component of `q (s (mkQ_J x)) = δ (mkQ_J x)` gives
     -- `etaF (σJ x) = delta1 (mkQ_J x) = etaFI (σI x)`. Choose any lifts `wJ` of `σJ x` and
     -- `wI` of `σI x`. Since `etaFI ∘ mkQ_I = etaF ∘ mkQ_J`, the equation
@@ -789,7 +789,7 @@ private theorem exists_section_mod_agree
     -- `wI - wJ ∈ I • ⊤ + J • ⊤`, the preimage of `Ī • (F/JF)` being `(I+J) • ⊤_F`.
     intro x
     have hGeq : etaF (σJ x) = etaFI (σI x) :=
-      congrArg (fun t ↦ t.1.1) (LinearMap.congr_fun hs (Submodule.mkQ _ x))
+      congrArg (fun t ↦ t.val.1) (LinearMap.congr_fun hs (Submodule.mkQ _ x))
     -- choose lifts
     obtain ⟨wJ, hwJ⟩ := Submodule.mkQ_surjective (J • (⊤ : Submodule R F)) (σJ x)
     obtain ⟨wI, hwI⟩ := Submodule.mkQ_surjective (I • (⊤ : Submodule R F)) (σI x)

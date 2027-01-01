@@ -118,8 +118,6 @@ theorem adicCompletion_shortExact {R : Type u} [CommRing R] [IsNoetherianRing R]
 
 section FlatLimit
 
-set_option maxRecDepth 4096
-
 open CategoryTheory CategoryTheory.Limits
 
 /-- Tensor a tower levelwise with a fixed module. -/
@@ -296,12 +294,12 @@ private noncomputable def fiberTower
     {A : Type u} [CommRing A] {F G : ℕᵒᵖ ⥤ ModuleCat.{u} A}
     (α : F ⟶ G) (g : (limit G : ModuleCat.{u} A)) : ℕᵒᵖ ⥤ Type u where
   obj i := {x : F.obj i // (α.app i) x = (limit.π G i) g}
-  map {i j} f := ↾fun x => ⟨(F.map f) x.1, by
+  map {i j} f := ↾fun x => ⟨(F.map f) x.val, by
     calc
-      (α.app j) ((F.map f) x.1) = (G.map f) ((α.app i) x.1) := by
-        have h := congrArg (fun k : F.obj i ⟶ G.obj j => k x.1) (α.naturality f)
+      (α.app j) ((F.map f) x.val) = (G.map f) ((α.app i) x.val) := by
+        have h := congrArg (fun k : F.obj i ⟶ G.obj j => k x.val) (α.naturality f)
         exact h
-      _ = (G.map f) ((limit.π G i) g) := by rw [x.2]
+      _ = (G.map f) ((limit.π G i) g) := by rw [x.property]
       _ = (limit.π G j) g := by
         have h := congrArg (fun k : (limit G : ModuleCat.{u} A) ⟶ G.obj j => k g)
           (limit.w G f)
@@ -339,13 +337,13 @@ private theorem fiberTower_successor_surjective
       (limit.w G f)
   have hy : (α.app (Opposite.op n)) ((F.map f) t) =
       (limit.π G (Opposite.op n)) g := by rw [hnat, ht, hw]
-  have hd : (α.app (Opposite.op n)) (x.1 - (F.map f) t) = 0 := by
-    rw [map_sub, x.2, hy, sub_self]
-  obtain ⟨z, hz0, hz⟩ := hkernel n (x.1 - (F.map f) t) hd
+  have hd : (α.app (Opposite.op n)) (x.val - (F.map f) t) = 0 := by
+    rw [map_sub, x.property, hy, sub_self]
+  obtain ⟨z, hz0, hz⟩ := hkernel n (x.val - (F.map f) t) hd
   refine ⟨⟨t + z, ?_⟩, ?_⟩
   · rw [map_add, ht, hz0, add_zero]
   · apply Subtype.ext
-    change (F.map f) (t + z) = x.1
+    change (F.map f) (t + z) = x.val
     rw [map_add, hz]
     abel
 
@@ -370,11 +368,11 @@ private theorem fiberTower_isMittagLeffler_of_prozero_kernel
   have hconst (x : (fiberTower α g).obj (Opposite.op m)) :
       ((fiberTower α g).map f) x = ((fiberTower α g).map f) a₀ := by
     apply Subtype.ext
-    change (F.map f) x.1 = (F.map f) a₀.1
-    have hd : (α.app (Opposite.op m)) (x.1 - a₀.1) = 0 := by
-      rw [map_sub, x.2, a₀.2, sub_self]
-    have hz := hzero (x.1 - a₀.1) hd
-    change (F.map f) (x.1 - a₀.1) = 0 at hz
+    change (F.map f) x.val = (F.map f) a₀.val
+    have hd : (α.app (Opposite.op m)) (x.val - a₀.val) = 0 := by
+      rw [map_sub, x.property, a₀.property, sub_self]
+    have hz := hzero (x.val - a₀.val) hd
+    change (F.map f) (x.val - a₀.val) = 0 at hz
     rwa [map_sub, sub_eq_zero] at hz
   have hrange : Set.range ((fiberTower α g).map f) =
       {((fiberTower α g).map f) a₀} := by
@@ -421,11 +419,11 @@ private theorem fiberTower_isMittagLeffler_of_prozero_homology
       (limit.π G (Opposite.op m)) g₀ :=
     congrArg (fun q : (limit G : ModuleCat.{u} A) ⟶ G.obj (Opposite.op m) => q g₀)
       (limit.w G g)
-  have hαw : (α.app (Opposite.op m)) ((F.map g) w.1) =
-      (limit.π G (Opposite.op m)) g₀ := by rw [hnatα, w.2, hw]
-  have hd : (α.app (Opposite.op m)) (x.1 - (F.map g) w.1) = 0 := by
-    rw [map_sub, x.2, hαw, sub_self]
-  obtain ⟨b, hb⟩ := hhom (x.1 - (F.map g) w.1) hd
+  have hαw : (α.app (Opposite.op m)) ((F.map g) w.val) =
+      (limit.π G (Opposite.op m)) g₀ := by rw [hnatα, w.property, hw]
+  have hd : (α.app (Opposite.op m)) (x.val - (F.map g) w.val) = 0 := by
+    rw [map_sub, x.property, hαw, sub_self]
+  obtain ⟨b, hb⟩ := hhom (x.val - (F.map g) w.val) hd
   have hk : i.unop ≤ k.unop := h.trans (leOfHom g.unop)
   have hs : Function.Surjective (H.map (g ≫ f)) := by
     rw [show g ≫ f = (homOfLE hk).op from Subsingleton.elim _ _]
@@ -436,10 +434,10 @@ private theorem fiberTower_isMittagLeffler_of_prozero_homology
   have hnatβ : (F.map (g ≫ f)) ((β.app k) c) =
       (β.app i) ((H.map (g ≫ f)) c) :=
     (congrArg (fun q : H.obj k ⟶ F.obj i => q c) (β.naturality (g ≫ f))).symm
-  refine ⟨⟨w.1 + (β.app k) c, ?_⟩, ?_⟩
-  · rw [map_add, w.2, hβzero, add_zero]
+  refine ⟨⟨w.val + (β.app k) c, ?_⟩, ?_⟩
+  · rw [map_add, w.property, hβzero, add_zero]
   · apply Subtype.ext
-    change (F.map (g ≫ f)) (w.1 + (β.app k) c) = (F.map f) x.1
+    change (F.map (g ≫ f)) (w.val + (β.app k) c) = (F.map f) x.val
     rw [map_add, hnatβ, hc, hb, map_sub, F.map_comp]
     simp only [comp_apply]
     abel

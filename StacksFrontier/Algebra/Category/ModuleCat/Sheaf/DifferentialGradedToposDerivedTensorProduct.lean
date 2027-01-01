@@ -63,7 +63,7 @@ theorem tensorHom_id_comp_whiskerLeft {C : Type*} [Category C] [MonoidalCategory
 
 section General
 
-variable {X : AlgebraicGeometry.RingedTopos.{u, u, u}}
+variable {X : AlgebraicGeometry.RingedSite.{u, u, u}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [X.J.HasSheafCompose (CategoryTheory.forget RingCat.{u})]
   [X.J.HasSheafCompose (CategoryTheory.forget AddCommGrpCat.{u})]
@@ -214,7 +214,7 @@ variable {A} {A' : DifferentialGradedAlgebra.{u, u} (toRingCat X.J X.O)}
 /-- The functor `M ↦ f^*M ⊗_A N` of Tag 0FTE along `(f, A ⟶ f_*A)` is `M ↦ M ⊗_A N`. -/
 def toposPullbackTensorIsoOfIso :
     toposPullbackTensor f (toposAlgebraHomOfIso f e A) (isUnital_toposAlgebraHomOfIso f e A) N ≅
-      pullbackTensorFunctor (idPullbackData (A := A)) (tensorData (X := X.toRingedSite) N) :=
+      pullbackTensorFunctor (idPullbackData (A := A)) (tensorData (X := X) N) :=
   Functor.isoWhiskerRight (toposDGPullbackIsoOfIso f e A) (toposPullbackTensorData N).functor
 
 /-- The same on homotopy categories. -/
@@ -222,10 +222,10 @@ def homotopyToposPullbackTensorIsoOfIso :
     homotopyToposPullbackTensor f (toposAlgebraHomOfIso f e A)
         (isUnital_toposAlgebraHomOfIso f e A) N ≅
       HomotopyCategory.pullbackTensor (idPullbackDataHomotopyExtension (A := A))
-        (tensorData (X := X.toRingedSite) N) :=
+        (tensorData (X := X) N) :=
   HomotopyCategory.descendNatIso (preservesHomotopic_toposPullbackTensor _ _ _ N)
     (preservesHomotopic_pullbackTensorFunctor (idPullbackDataHomotopyExtension (A := A))
-      (tensorData (X := X.toRingedSite) N))
+      (tensorData (X := X) N))
     (toposPullbackTensorIsoOfIso f e N)
 
 /-- The comparison map of the functor of Tag 0FTF along `(f, A ⟶ f_*A)`, followed by the
@@ -234,7 +234,7 @@ def derivedToposPullbackTensorCounitOfIso :
     toDerivedCategory A ⋙ derivedToposPullbackTensor f (toposAlgebraHomOfIso f e A)
         (isUnital_toposAlgebraHomOfIso f e A) N ⟶
       HomotopyCategory.pullbackTensor (idPullbackDataHomotopyExtension (A := A))
-          (tensorData (X := X.toRingedSite) N) ⋙ toDerivedCategory A' :=
+          (tensorData (X := X) N) ⋙ toDerivedCategory A' :=
   derivedToposPullbackTensorCounit _ _ _ N ≫
     Functor.whiskerRight (homotopyToposPullbackTensorIsoOfIso f e N).hom (toDerivedCategory A')
 
@@ -257,8 +257,8 @@ left derived functors of `M ↦ M ⊗_A N` followed by the localization. -/
 def derivedToposPullbackTensorIsoOfIso :
     derivedToposPullbackTensor f (toposAlgebraHomOfIso f e A)
         (isUnital_toposAlgebraHomOfIso f e A) N ≅
-      derivedTensorProduct (X := X.toRingedSite) N :=
-  derivedTensorProductIsoOfIsLeftDerivedFunctor (X := X.toRingedSite) N _
+      derivedTensorProduct (X := X) N :=
+  derivedTensorProductIsoOfIsLeftDerivedFunctor (X := X) N _
     (derivedToposPullbackTensorCounitOfIso f e N)
     (isLeftDerivedFunctor_derivedToposPullbackTensorCounitOfIso f e N)
 
@@ -266,11 +266,11 @@ def derivedToposPullbackTensorIsoOfIso :
 maps. -/
 theorem derivedToposPullbackTensorIsoOfIso_hom_fac :
     Functor.whiskerLeft (toDerivedCategory A) (derivedToposPullbackTensorIsoOfIso f e N).hom ≫
-        derivedTensorProductCounit (X := X.toRingedSite) N =
+        derivedTensorProductCounit (X := X) N =
       derivedToposPullbackTensorCounit _ _ _ N ≫
         Functor.whiskerRight (homotopyToposPullbackTensorIsoOfIso f e N).hom
           (toDerivedCategory A') :=
-  derivedTensorProductIsoOfIsLeftDerivedFunctor_hom_fac (X := X.toRingedSite) N _
+  derivedTensorProductIsoOfIsLeftDerivedFunctor_hom_fac (X := X) N _
     (derivedToposPullbackTensorCounitOfIso f e N)
     (isLeftDerivedFunctor_derivedToposPullbackTensorCounitOfIso f e N)
 
@@ -280,11 +280,11 @@ end General
 
 section Tags
 
-attribute [local instance] AlgebraicGeometry.RingedTopos.hasSheafCompose_forget₂_ringCat
-  AlgebraicGeometry.RingedTopos.hasSheafify_addCommGrpCat
-  AlgebraicGeometry.RingedTopos.wEqualsLocallyBijective_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.RingedSite.hasSheafCompose_forget₂_ringCat
+  AlgebraicGeometry.RingedSite.hasSheafify_addCommGrpCat
+  AlgebraicGeometry.RingedSite.wEqualsLocallyBijective_addCommGrpCat
 
-variable {X : AlgebraicGeometry.RingedTopos.{u, u, u}}
+variable {X : AlgebraicGeometry.RingedSite.{u, u, u}}
 
 /-- The direct image of sheaves of modules along the identity morphism of a ringed topos is the
 identity functor, at the `toRingCat` spelling of the structure sheaf. -/
@@ -322,7 +322,7 @@ abbrev homotopyToposPullbackTensorIdIso :
     homotopyToposPullbackTensor (RingedToposHom.id X) (toposIdAlgebraHom A)
         (isUnital_toposIdAlgebraHom A) N ≅
       HomotopyCategory.pullbackTensor (idPullbackDataHomotopyExtension (A := A))
-        (tensorData (X := X.toRingedSite) N) :=
+        (tensorData (X := X) N) :=
   homotopyToposPullbackTensorIsoOfIso (RingedToposHom.id X) toposDirectImageIdIso N
 
 /-- **The derived tensor product** `- ⊗^𝐋_A N : D(A, d) ⥤ D(A', d)`. Let `(Sh(C), O)` be a ringed
@@ -359,13 +359,13 @@ instance isLeftDerivedFunctor_derivedTensorProductTopos :
 `derivedTensorProductTopos N ≅ derivedTensorProduct N`, the two being left derived functors of
 isomorphic functors. -/
 def derivedTensorProductToposIso :
-    derivedTensorProductTopos N ≅ derivedTensorProduct (X := X.toRingedSite) N :=
+    derivedTensorProductTopos N ≅ derivedTensorProduct (X := X) N :=
   derivedToposPullbackTensorIsoOfIso (RingedToposHom.id X) toposDirectImageIdIso N
 
 /-- The isomorphism `derivedTensorProductToposIso` is compatible with the comparison maps. -/
 theorem derivedTensorProductToposIso_hom_fac :
     Functor.whiskerLeft (toDerivedCategory A) (derivedTensorProductToposIso N).hom ≫
-        derivedTensorProductCounit (X := X.toRingedSite) N =
+        derivedTensorProductCounit (X := X) N =
       derivedTensorProductToposCounit N ≫
         Functor.whiskerRight (homotopyToposPullbackTensorIdIso N).hom (toDerivedCategory A') :=
   derivedToposPullbackTensorIsoOfIso_hom_fac (RingedToposHom.id X) toposDirectImageIdIso N

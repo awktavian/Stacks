@@ -236,7 +236,7 @@ private lemma isLocalHom_directLimit_of [Nonempty Λ] [IsDirected Λ (· ≤ ·)
   have hunit : IsUnit (fR i l (hik.trans hkl) a) := by
     refine IsUnit.of_mul_eq_one (fR k l hkl (fR j k hjk y)) ?_
     rwa [← hdir.map_map hik hkl a]
-  exact (hloc i l (hik.trans hkl)).1 _ hunit
+  exact (hloc i l (hik.trans hkl)).map_nonunit _ hunit
 
 /-- The legs of the colimit cocone `sysCocone` are local homomorphisms; this is
 `isLocalHom_directLimit_of`, read on the legs. -/
@@ -415,8 +415,8 @@ attribute [local instance] tailFunctor_final
 public lemma isDirected_tail {Λ : Type u} [Preorder Λ] [IsDirected Λ (· ≤ ·)] (l : Λ) :
     IsDirected {x : Λ // l ≤ x} (· ≤ ·) := by
   refine ⟨fun a b => ?_⟩
-  obtain ⟨c, hac, hbc⟩ := directed_of (· ≤ ·) a.1 b.1
-  exact ⟨⟨c, a.2.trans hac⟩, hac, hbc⟩
+  obtain ⟨c, hac, hbc⟩ := directed_of (· ≤ ·) a.val b.val
+  exact ⟨⟨c, a.property.trans hac⟩, hac, hbc⟩
 
 /-!
 ### Descending a presentation of `M` to a stage
@@ -1006,13 +1006,13 @@ private theorem exists_module_system_of_isColimit
   classical
   -- a presentation `S^{⊕s} → S^{⊕n} → M → 0` of `M`, its relations indexed by a finite type
   obtain ⟨n, K, e, t, ht⟩ := Module.FinitePresentation.exists_fin S M
-  have hspan : Submodule.span S (Set.range (fun x : {x : Fin n → S // x ∈ t} => x.1)) = K := by
-    rw [show Set.range (fun x : {x : Fin n → S // x ∈ t} => x.1) = (↑t : Set (Fin n → S)) from
+  have hspan : Submodule.span S (Set.range (fun x : {x : Fin n → S // x ∈ t} => x.val)) = K := by
+    rw [show Set.range (fun x : {x : Fin n → S // x ∈ t} => x.val) = (↑t : Set (Fin n → S)) from
       by ext y; simp]
     exact ht
   -- the finitely many entries of the presentation matrix all come from one stage `l`
   obtain ⟨l, -, z, hz⟩ := exists_stage_lift σ₀ hσ₀
-    (fun p : {x : Fin n → S // x ∈ t} × Fin n => p.1.1 p.2) (Classical.arbitrary Λ₀)
+    (fun p : {x : Fin n → S // x ∈ t} × Fin n => p.1.val p.2) (Classical.arbitrary Λ₀)
   have : Nonempty {x : Λ₀ // l ≤ x} := ⟨⟨l, le_refl l⟩⟩
   have : IsDirected {x : Λ₀ // l ≤ x} (· ≤ ·) := isDirected_tail l
   -- the presentation matrix read at every stage of the tail
@@ -1021,26 +1021,27 @@ private theorem exists_module_system_of_isColimit
           ↑((tailFunctor l ⋙ B₀).obj i),
         ∀ (i : {x : Λ₀ // l ≤ x}) (k : {x : Fin n → S // x ∈ t}) (m : Fin n),
           rel i k m = ((tailFunctor l ⋙ B₀).map
-            (homOfLE (show (⟨l, le_refl l⟩ : {x : Λ₀ // l ≤ x}) ≤ i from i.2))).hom (z (k, m)) :=
+            (homOfLE
+                (show (⟨l, le_refl l⟩ : {x : Λ₀ // l ≤ x}) ≤ i from i.property))).hom (z (k, m)) :=
     ⟨_, fun _ _ _ => rfl⟩
   have hrel : ∀ {i j : {x : Λ₀ // l ≤ x}} (h : i ⟶ j)
       (k : {x : Fin n → S // x ∈ t}) (m : Fin n),
       ((tailFunctor l ⋙ B₀).map h).hom (rel i k m) = rel j k m := by
     intro i j h k m
     have hc : ((tailFunctor l ⋙ B₀).map
-          (homOfLE (show (⟨l, le_refl l⟩ : {x : Λ₀ // l ≤ x}) ≤ i from i.2)))
+          (homOfLE (show (⟨l, le_refl l⟩ : {x : Λ₀ // l ≤ x}) ≤ i from i.property)))
         ≫ ((tailFunctor l ⋙ B₀).map h)
         = (tailFunctor l ⋙ B₀).map
-          (homOfLE (show (⟨l, le_refl l⟩ : {x : Λ₀ // l ≤ x}) ≤ j from j.2)) := by
+          (homOfLE (show (⟨l, le_refl l⟩ : {x : Λ₀ // l ≤ x}) ≤ j from j.property)) := by
       rw [← Functor.map_comp]; rfl
     rw [hreldef, hreldef]
     exact congrArg (fun g => CommRingCat.Hom.hom g (z (k, m))) hc
   have hv : ∀ (i : {x : Λ₀ // l ≤ x}) (k : {x : Fin n → S // x ∈ t}) (m : Fin n),
-      legHom (Functor.whiskerLeft (tailFunctor l) σ₀) i (rel i k m) = k.1 m := by
+      legHom (Functor.whiskerLeft (tailFunctor l) σ₀) i (rel i k m) = k.val m := by
     intro i k m
     rw [hreldef]
     exact (legHom_map (Functor.whiskerLeft (tailFunctor l) σ₀)
-      (homOfLE (show (⟨l, le_refl l⟩ : {x : Λ₀ // l ≤ x}) ≤ i from i.2)) (z (k, m))).trans
+      (homOfLE (show (⟨l, le_refl l⟩ : {x : Λ₀ // l ≤ x}) ≤ i from i.property)) (z (k, m))).trans
       (hz (k, m))
   obtain ⟨N, instMod, hsmul, ν, hν, hsemi, hfin, hbc⟩ :=
     exists_module_system_aux (M := M) (tailFunctor l ⋙ B₀)
@@ -1113,8 +1114,8 @@ private theorem exists_isColimit_essFiniteType_module_of_ringSystem
     Functor.whiskerLeft (tailFunctor l) ρ₀, Functor.whiskerLeft (tailFunctor l) σ₀, ν,
     (Functor.Final.isColimitWhiskerEquiv (tailFunctor l) _).symm hρ₀,
     (Functor.Final.isColimitWhiskerEquiv (tailFunctor l) _).symm hσ₀, hν,
-    fun i => hcomm₀ i.1, hsemi, fun i => hAloc i.1, fun i => hBloc i.1,
-    fun i => hφloc i.1, fun i => hρloc i.1, fun i => hAess i.1, fun i => hφess i.1, hfin,
+    fun i => hcomm₀ i.val, hsemi, fun i => hAloc i.val, fun i => hBloc i.val,
+    fun i => hφloc i.val, fun i => hρloc i.val, fun i => hAess i.val, fun i => hφess i.val, hfin,
     fun {_ _} h => hcart₀ ((tailFunctor l).map h), hcart⟩
 
 /-- **The ring-side system of 00QX.** The first two steps of the source's proof of 00QX, which

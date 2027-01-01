@@ -171,6 +171,41 @@ variable {J : Type u₁} [Category.{v₁} J] {D : Type u₂} [Category.{v₂} D]
   [∀ X : D, PreservesColimitsOfShape (Discrete PEmpty.{1}) (tensorLeft X)]
   [∀ X : D, PreservesColimitsOfShape (Discrete PEmpty.{1}) (tensorRight X)]
 
+/-! The graded-object conditions on `J ⥤ D` that the monoidal structure of cochain complexes
+asks for (`HomologicalComplex.monoidalCategory`), named here: each is found by type class search,
+but assembled from its own instance arguments the resulting instance terms for the monoidal
+structures on `CochainComplex (J ⥤ D) ℤ`, on its homotopy category and on its K-flat objects
+exceed `synthInstance.maxSize`. -/
+
+/-- Graded objects of `J ⥤ D` have tensor products. -/
+instance hasTensor_functorCategory (X₁ X₂ : GradedObject ℤ (J ⥤ D)) : X₁.HasTensor X₂ :=
+  inferInstance
+
+/-- Tensoring on the left in `J ⥤ D` preserves the initial object. -/
+instance preservesColimit_empty_curriedTensor_obj_functorCategory (X₁ : J ⥤ D) :
+    PreservesColimit (Functor.empty.{0} (J ⥤ D)) ((curriedTensor (J ⥤ D)).obj X₁) :=
+  inferInstance
+
+/-- Tensoring on the right in `J ⥤ D` preserves the initial object. -/
+instance preservesColimit_empty_curriedTensor_flip_obj_functorCategory (X₂ : J ⥤ D) :
+    PreservesColimit (Functor.empty.{0} (J ⥤ D)) ((curriedTensor (J ⥤ D)).flip.obj X₂) :=
+  inferInstance
+
+/-- Fourfold tensor products of graded objects of `J ⥤ D` exist. -/
+instance hasTensor₄ObjExt_functorCategory (X₁ X₂ X₃ X₄ : GradedObject ℤ (J ⥤ D)) :
+    GradedObject.HasTensor₄ObjExt X₁ X₂ X₃ X₄ :=
+  inferInstance
+
+/-- Tensoring graded objects of `J ⥤ D` on the left is compatible with the tensor product. -/
+instance hasGoodTensor₁₂Tensor_functorCategory (X₁ X₂ X₃ : GradedObject ℤ (J ⥤ D)) :
+    GradedObject.HasGoodTensor₁₂Tensor X₁ X₂ X₃ :=
+  inferInstance
+
+/-- Tensoring graded objects of `J ⥤ D` on the right is compatible with the tensor product. -/
+instance hasGoodTensorTensor₂₃_functorCategory (X₁ X₂ X₃ : GradedObject ℤ (J ⥤ D)) :
+    GradedObject.HasGoodTensorTensor₂₃ X₁ X₂ X₃ :=
+  inferInstance
+
 /-- **Evaluation acts monoidally on homological complexes.**  This is
 `CategoryTheory.Functor.mapHomologicalComplexMonoidal` applied to the strong monoidal functor
 `CategoryTheory.Functor.evaluationMonoidal`; the graded-object conditions it requires for the

@@ -86,15 +86,15 @@ theorem ogoma_ker_eq_of_localization {A M : Type*} [CommRing A] [AddCommGroup M]
     have hgenmem : ∀ g ∈ gen, g ∈ LinearMap.ker f := by
       intro g hg; rw [← hgen]; exact Submodule.subset_span hg
     choose g hg using fun x (hx : x ∈ gen) => htor x (hgenmem x hx)
-    set s0 : A := ∏ x ∈ gen.attach, (g x.1 x.2 : A) with hs0
-    refine ⟨s0, Submonoid.prod_mem S (fun x _ => (g x.1 x.2).2), ?_⟩
+    set s0 : A := ∏ x ∈ gen.attach, (g x.val x.property : A) with hs0
+    refine ⟨s0, Submonoid.prod_mem S (fun x _ => (g x.val x.property).property), ?_⟩
     have hle : LinearMap.ker f ≤ LinearMap.ker (LinearMap.lsmul A M s0) := by
       rw [← hgen, Submodule.span_le]
       intro x hx
       simp only [SetLike.mem_coe, LinearMap.mem_ker, LinearMap.lsmul_apply]
       have hdvd : (g x hx : A) ∣ s0 := by
         rw [hs0]
-        exact Finset.dvd_prod_of_mem (fun (y : gen) => (g y.1 y.2 : A))
+        exact Finset.dvd_prod_of_mem (fun (y : gen) => (g y.val y.property : A))
           (Finset.mem_attach gen ⟨x, hx⟩)
       obtain ⟨c, hc⟩ := hdvd
       rw [hc, mul_comm, mul_smul, hg x hx, smul_zero]

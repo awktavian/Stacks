@@ -56,7 +56,7 @@ theorem exists_formallyEtale_away [Algebra.FinitePresentation R B] [Algebra.IsSe
       (Localization.AtPrime (⊥ : Ideal B)) L).restrictScalars R
   have : IsEtaleAt R (⊥ : Ideal B) := FormallyEtale.of_equiv e.symm
   obtain ⟨f, hf, H⟩ := exists_etale_of_isEtaleAt (R := R) (⊥ : Ideal B)
-  exact ⟨f, fun h => hf (h ▸ Submodule.zero_mem _), H.1⟩
+  exact ⟨f, fun h => hf (h ▸ Submodule.zero_mem _), H.formallyEtale⟩
 
 omit [FaithfulSMul R B] in
 include K L in

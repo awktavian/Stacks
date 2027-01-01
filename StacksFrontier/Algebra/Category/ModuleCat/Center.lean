@@ -94,7 +94,7 @@ def centerToCatCenter (a : Subalgebra.center R A) : CatCenter (ModuleCat.{u} A) 
           map_add' x y := smul_add _ x y
           map_smul' c m := by
             change (a : A) • c • m = c • (a : A) • m
-            rw [smul_smul, smul_smul, Subalgebra.mem_center_iff.1 a.2 c] }
+            rw [smul_smul, smul_smul, Subalgebra.mem_center_iff.1 a.property c] }
       naturality := fun _ _ f => by ext m; exact ((ModuleCat.Hom.hom f).map_smul _ _).symm }
 
 /-- The component of `ModuleCat.centerToCatCenter R A a` at `M` sends `m` to `a • m`. -/
@@ -121,7 +121,7 @@ def centerAlgEquiv : (Subalgebra.center R A) ≃ₐ[R] CatCenter (ModuleCat.{u} 
       rw [CatCenter.mul_app, centerToCatCenter_app_apply]
       change _ = ((centerToCatCenter R A b).app M).hom (((centerToCatCenter R A a).app M).hom m)
       rw [centerToCatCenter_app_apply, centerToCatCenter_app_apply, smul_smul]
-      exact congrArg (· • m) (Subalgebra.mem_center_iff.1 b.2 _))
+      exact congrArg (· • m) (Subalgebra.mem_center_iff.1 b.property _))
   map_add' a b :=
     CatCenter.ext _ _ fun M => ModuleCat.hom_ext (LinearMap.ext fun m => by
       rw [CatCenter.app_add, centerToCatCenter_app_apply]

@@ -148,7 +148,7 @@ private theorem injective_of_surjective_of_finrank_residueField_eq
   set p : N →ₗ[A] LinearMap.ker f := LinearMap.codRestrict _ π hmem with hp
   have hpi : p ∘ₗ (LinearMap.ker f).subtype = LinearMap.id :=
     LinearMap.ext fun y => Subtype.ext (by
-      simp [hp, hπ, LinearMap.codRestrict, LinearMap.mem_ker.mp y.2])
+      simp [hp, hπ, LinearMap.codRestrict, LinearMap.mem_ker.mp y.property])
   have : Module.Finite A (LinearMap.ker f) :=
     Module.Finite.of_surjective p fun y => ⟨y, LinearMap.congr_fun hpi y⟩
   have : Subsingleton (LinearMap.ker f) := by

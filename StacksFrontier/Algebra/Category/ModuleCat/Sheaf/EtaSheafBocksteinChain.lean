@@ -125,10 +125,6 @@ third, both of which are the same spelling bridge.
 
 @[expose] public section
 
-attribute [local instance_reducible] TopCat.Sheaf CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf
-  Stacks.SheafOfModules.TensorSheafification.structureSheaf
-
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
 
 universe u v w

@@ -30,9 +30,6 @@ locally injective and locally surjective, and show that it holds when `G` is coc
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Sheaf Opposite
   AlgebraicGeometry TopologicalSpace RingedSpaceModuleAdjunction
 
-attribute [local instance_reducible] CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf
-
 universe w t v u v' u'
 
 /-! ### Sheafification commutes with pushforward along a cocontinuous functor -/

@@ -160,7 +160,8 @@ public theorem exists_ge_flat_of_isColimit_of_rTensor_subtype_injective
     rw [← hw] at hvK
     obtain ⟨b, hb⟩ := (Submodule.mem_span_range_iff_exists_fun _).1 hvK
     exact ⟨b, fun k => by simpa using (congrFun hb k).symm⟩
-  have hmemI : ∀ k, ((ρ.app i (a k : ↑(A.obj i)) : R)) ∈ I := fun k => Ideal.mem_comap.mp (a k).2
+  have hmemI : ∀ k, ((ρ.app i (a k : ↑(A.obj i)) : R)) ∈ I :=
+    fun k => Ideal.mem_comap.mp (a k).property
   set P : Fin n → ↥I := fun k => ⟨(ρ.app i (a k : ↑(A.obj i)) : R), hmemI k⟩ with hP
   have hcore : ∀ q : Fin p, ∃ (jq : Λ) (hq : i ⟶ jq)
       (hmemq : ∀ k, A.map hq (a k : ↑(A.obj i)) ∈ I.comap (ρ.app jq).hom),
@@ -190,7 +191,7 @@ public theorem exists_ge_flat_of_isColimit_of_rTensor_subtype_injective
     refine Ideal.mem_comap.mpr ?_
     rw [show ((ρ.app j).hom (A.map hh x)) = (ρ.app j (A.map hh x) : R) from rfl, hrho]
     exact Ideal.mem_comap.mp hx
-  have hmemj : ∀ k, A.map hh (a k : ↑(A.obj i)) ∈ Jj := fun k => hJ _ (a k).2
+  have hmemj : ∀ k, A.map hh (a k : ↑(A.obj i)) ∈ Jj := fun k => hJ _ (a k).property
   have hvanj : ∀ q, ∑ k, (⟨A.map hh (a k : ↑(A.obj i)), hmemj k⟩ : ↥Jj)
       ⊗ₜ[↑(A.obj j)] (N.map hh (w q k)) = (0 : ↥Jj ⊗[↑(A.obj j)] ↑(N.obj j)) := fun q =>
     Ideal.tmul_eq_zero_of_mapOfSystem modA hsmulA I (hjq q) (homOfLE (hjqj q)) hh

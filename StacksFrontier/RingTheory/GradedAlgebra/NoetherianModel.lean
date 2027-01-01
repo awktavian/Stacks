@@ -94,7 +94,7 @@ variable {ι σ τ A : Type*} [DecidableEq ι] [AddMonoid ι] [Semiring A]
 /-- The componentwise map between two families of subobjects with equal carriers. -/
 def coeEqAddHom (𝒜 : ι → σ) (ℬ : ι → τ) (h : ∀ i, (ℬ i : Set A) = 𝒜 i) (i : ι) :
     𝒜 i →+ ℬ i where
-  toFun x := ⟨x.1, by rw [← SetLike.mem_coe, h i]; exact x.2⟩
+  toFun x := ⟨x.val, by rw [← SetLike.mem_coe, h i]; exact x.property⟩
   map_zero' := rfl
   map_add' _ _ := rfl
 
@@ -123,7 +123,7 @@ def gradedRingOfCoeEq (𝒜 : ι → σ) [GradedRing 𝒜] (ℬ : ι → τ)
       (DirectSum.decompose 𝒜).left_inv x
     simpa [DirectSum.decomposeAddEquiv, h2] using h1
   · refine DirectSum.addHom_ext fun i x => ?_
-    have hx : (x : A) ∈ 𝒜 i := (hmem i x).1 x.2
+    have hx : (x : A) ∈ 𝒜 i := (hmem i x).1 x.property
     simp [DirectSum.coeAddMonoidHom_of, DirectSum.decomposeAddEquiv,
       DirectSum.decompose_of_mem 𝒜 hx, DirectSum.map_of, coeEqAddHom]
 
@@ -167,7 +167,7 @@ theorem exists_finset_homogeneous_span {I : Ideal A} (hI : I.IsHomogeneous 𝒜)
   · intro y hy
     simp only [Finset.mem_biUnion, Finset.mem_image] at hy
     obtain ⟨x, -, i, -, rfl⟩ := hy
-    exact ⟨i, (DirectSum.decompose 𝒜 x i).2⟩
+    exact ⟨i, (DirectSum.decompose 𝒜 x i).property⟩
   · rw [← hs, Ideal.span_le]
     intro x hx
     rw [SetLike.mem_coe, ← DirectSum.sum_support_decompose 𝒜 x]
@@ -208,9 +208,9 @@ theorem exists_homogeneous_algebra_generators (𝒜 : ℕ → Submodule R A) [Gr
         Function.Surjective (MvPolynomial.aeval a : MvPolynomial σ R →ₐ[R] A) := by
   classical
   obtain ⟨s, hs⟩ := Algebra.FiniteType.out (R := R) (A := A)
-  refine ⟨Σ x : s, (DirectSum.decompose 𝒜 (x.1 : A)).support, inferInstance,
-    fun i => (i.2 : ℕ), fun i => ((DirectSum.decompose 𝒜 (i.1.1 : A)) i.2 : A),
-    fun i => (DirectSum.decompose 𝒜 _ _).2, surjective_aeval_of_adjoin_eq_top _ ?_⟩
+  refine ⟨Σ x : s, (DirectSum.decompose 𝒜 (x.val : A)).support, inferInstance,
+    fun i => (i.2 : ℕ), fun i => ((DirectSum.decompose 𝒜 (i.1.val : A)) i.2 : A),
+    fun i => (DirectSum.decompose 𝒜 _ _).property, surjective_aeval_of_adjoin_eq_top _ ?_⟩
   rw [← top_le_iff, ← hs, Algebra.adjoin_le_iff]
   intro x hx
   rw [← DirectSum.sum_support_decompose 𝒜 x]
@@ -488,8 +488,7 @@ theorem exists_noetherianGradedModel (𝒜 : ℕ → Submodule R A) [GradedAlgeb
     exact AlgHom.congr_fun hcomp p
   have hvu : ∀ x : TensorProduct R₀ R A₀, v (u x) = x := by
     intro x
-    induction x using TensorProduct.induction_on with
-    | zero => simp
+    induction x using TensorProduct.inductionOn with
     | tmul r y =>
         obtain ⟨p₀, rfl⟩ := Ideal.Quotient.mk_surjective y
         rw [hudef, Algebra.TensorProduct.lift_tmul]
@@ -501,11 +500,11 @@ theorem exists_noetherianGradedModel (𝒜 : ℕ → Submodule R A) [GradedAlgeb
   refine ⟨R₀, hFT, hNoeth, A₀, inferInstance, inferInstance, 𝒜₀, hgraded, hFTA₀, hNoethA₀, f,
     AlgEquiv.ofAlgHom u v (AlgHom.ext huv) (AlgHom.ext hvu), ?_, ?_⟩
   · intro r
-    show gA (algebraMap R₀ A₀ r) = algebraMap R A (r : R)
+    change gA (algebraMap R₀ A₀ r) = algebraMap R A (r : R)
     rw [AlgHom.commutes, IsScalarTower.algebraMap_apply R₀ R A]
     rfl
   · intro r x
-    show u (r ⊗ₜ[R₀] x) = r • gA x
+    change u (r ⊗ₜ[R₀] x) = r • gA x
     rw [hudef, Algebra.TensorProduct.lift_tmul, Algebra.ofId_apply, Algebra.smul_def]
 
 end Model

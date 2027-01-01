@@ -109,8 +109,8 @@ end
 /-- The class of distinguished triangles of the homotopy category of right differential graded
 `A`-modules: the triangles isomorphic to the cone triangle of a homomorphism. -/
 def distinguishedConeTriangles : Set (Triangle (HomotopyCategory.{u, v, w} A)) :=
-  fun T => ∃ (K L : DifferentialGradedModule.{u, v, w} A) (f : K ⟶ L),
-    Nonempty (T ≅ coneTriangle f)
+  {T | ∃ (K L : DifferentialGradedModule.{u, v, w} A) (f : K ⟶ L),
+    Nonempty (T ≅ coneTriangle f)}
 
 /-- A triangle isomorphic to a cone triangle is one. -/
 theorem isomorphic_mem_distinguishedConeTriangles

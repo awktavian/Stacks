@@ -101,7 +101,7 @@ theorem EqualizerTensorExact.self_of_residueField_of_isDiscreteValuationRing
     rw [(IsDiscreteValuationRing.irreducible_iff_uniformizer ϖ).mp hϖ]
     exact Submodule.smul_mem_smul (Ideal.mem_span_singleton_self ϖ) hy'K
   have hKN : K ≤ N :=
-    Submodule.le_of_le_smul_of_le_jacobson_bot hfin (maximalIdeal_le_jacobson _) hstep
+    Submodule.le_of_le_smul_of_le_jacobson hfin (ringJacobson_eq_maximalIdeal V).ge hstep
   refine ⟨?_, fun x hx => ?_⟩
   · -- injectivity of `n ↦ n ⊗ 1`
     intro a b hab

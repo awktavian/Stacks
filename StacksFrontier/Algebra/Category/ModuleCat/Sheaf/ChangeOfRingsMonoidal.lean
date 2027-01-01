@@ -23,7 +23,11 @@ sheafification is. That composite is change of rings followed by sheafification,
 `Stacks.PresheafOfModules.ChangeOfRings.changeOfRingsMonoidal` of Tag 03CU and by monoidality of
 sheafification; and the required lifting isomorphism
 `sheafification ⋙ extendScalars ≅ changeOfRings ⋙ sheafification` is
-`Stacks.Sheaves.RingedToposModules.extendScalarsSheafifyIso`, whose naturality is proved here.
+`Stacks.Sheaves.RingedToposModules.changeOfRingsCompSheafificationIso` inverted, the comparison
+of two left adjoints of restriction of scalars along `θ`. The localization is along Mathlib's
+sheafification `PresheafOfModules.sheafification`, whereas extension of scalars ends in the
+sealed sheafification `Stacks.SheafOfModules.Tensor.sheafification`; the comparison of two left
+adjoints needs no identification of the two sheafifications.
 
 The result is then transported to the *strict* monoidal structure of Tag 01CA, whose tensor
 product is `Stacks.SheafOfModules.TensorSheafification.tensorSheaf` on the nose, by the two
@@ -37,9 +41,10 @@ the graded-algebra machinery of
 * `Stacks.Sheaves.RingedToposModules.extendScalarsFunctor`: extension of scalars, retyped over
   the `Stacks.SheafOfModules.TensorSheafification.structureSheaf` spelling of the two sheaves of
   rings, which is the spelling the monoidal structures are named at.
-* `Stacks.Sheaves.RingedToposModules.sheafifyChangeOfRingsNatIso`: **extension of scalars
-  commutes with sheafification**, as a natural isomorphism of functors. This is the lifting
-  isomorphism of the localization.
+* `Stacks.Sheaves.RingedToposModules.extendScalarsLifting`: extension of scalars lifts change of
+  rings followed by sheafification, along sheafification. The lifting isomorphism is
+  `Stacks.Sheaves.RingedToposModules.changeOfRingsCompSheafificationIso` inverted, the
+  comparison of two left adjoints.
 * `Stacks.Sheaves.RingedToposModules.extendScalarsMonoidalLocalized`: **extension of scalars is
   monoidal** for the localized monoidal structure `Stacks.SheafOfModules.monoidalCategory`.
 * `Stacks.Sheaves.RingedToposModules.extendScalarsStrictMonoidal`: **extension of scalars is
@@ -48,16 +53,6 @@ the graded-algebra machinery of
 * `Stacks.Sheaves.RingedToposModules.extendScalarsFSharpMonoidal`: the same statement for the
   extension of scalars along the inverse-image form `f⁻¹O_D ⟶ O_C` of the structure map of a
   morphism of ringed topoi.
-
-## Main results
-
-* `Stacks.Sheaves.RingedToposModules.extendScalarsSheafifyIso_naturality`: the comparison
-  isomorphism of `extendScalarsSheafifyIso` is natural in the presheaf of modules. Both sides
-  are the sheafification of the change-of-rings image of a composite, and the two composites
-  agree by naturality of the sheafification unit.
-* `Stacks.Sheaves.RingedToposModules.sheafifyMap_changeOfRings_unit_square`: the same square
-  with every functor spelled out, which is where the work is done; the naturality statement is
-  that square read through the definitions.
 
 ## Implementation notes
 
@@ -129,66 +124,17 @@ noncomputable abbrev changeOfRingsCompSheafify :
       SheafOfModules.{w} (Stacks.SheafOfModules.TensorSheafification.structureSheaf A₂ h₂) :=
   changeOfRings θ ⋙ Stacks.SheafOfModules.sheafifyFunctor A₂ h₂
 
-/-- **The square of sheafified change-of-rings maps behind the naturality of
-`Stacks.Sheaves.RingedToposModules.extendScalarsSheafifyIso`.** Both sides are the sheafification
-of the change-of-rings image of a composite of two morphisms of presheaves of modules, and the
-two composites agree by naturality of the sheafification unit. Stated with every functor spelled
-out, so that no `rw` has to see through a composite. -/
-theorem sheafifyMap_changeOfRings_unit_square
-    {P Q : PresheafOfModules.{w} (ringPresheaf A₁)} (u : P ⟶ Q) :
-    (PresheafOfModules.sheafification (R := commRingSheaf J A₂ h₂) (𝟙 _)).map
-            ((changeOfRings θ).map u) ≫
-          (PresheafOfModules.sheafification (R := commRingSheaf J A₂ h₂) (𝟙 _)).map
-            ((changeOfRings θ).map ((PresheafOfModules.sheafificationAdjunction
-              (R := commRingSheaf J A₁ h₁) (𝟙 _)).unit.app Q)) =
-      (PresheafOfModules.sheafification (R := commRingSheaf J A₂ h₂) (𝟙 _)).map
-            ((changeOfRings θ).map ((PresheafOfModules.sheafificationAdjunction
-              (R := commRingSheaf J A₁ h₁) (𝟙 _)).unit.app P)) ≫
-          (PresheafOfModules.sheafification (R := commRingSheaf J A₂ h₂) (𝟙 _)).map
-            ((changeOfRings θ).map
-              (((PresheafOfModules.sheafification
-                (R := commRingSheaf J A₁ h₁) (𝟙 _)).map u).val)) := by
-  have h : u ≫ (PresheafOfModules.sheafificationAdjunction
-        (R := commRingSheaf J A₁ h₁) (𝟙 _)).unit.app Q =
-      (PresheafOfModules.sheafificationAdjunction
-          (R := commRingSheaf J A₁ h₁) (𝟙 _)).unit.app P ≫
-        ((PresheafOfModules.sheafification (R := commRingSheaf J A₁ h₁) (𝟙 _)).map u).val :=
-    (PresheafOfModules.sheafificationAdjunction
-      (R := commRingSheaf J A₁ h₁) (𝟙 _)).unit.naturality u
-  rw [← CategoryTheory.Functor.map_comp, ← CategoryTheory.Functor.map_comp,
-    ← CategoryTheory.Functor.map_comp]
-  exact congrArg
-    (fun m => (PresheafOfModules.sheafification (R := commRingSheaf J A₂ h₂) (𝟙 _)).map m)
-    ((congrArg (fun m => (changeOfRings θ).map m) h).trans
-      (CategoryTheory.Functor.map_comp (changeOfRings θ) _ _))
-
-/-- **The comparison isomorphism of `extendScalarsSheafifyIso` is natural.** This is
-`sheafifyMap_changeOfRings_unit_square`, read through the definitions of extension of scalars
-and of the comparison isomorphism. -/
-theorem extendScalarsSheafifyIso_naturality
-    {P Q : PresheafOfModules.{w} (ringPresheaf A₁)} (u : P ⟶ Q) :
-    (changeOfRingsCompSheafify θ h₂).map u ≫ (extendScalarsSheafifyIso θ h₁ h₂ Q).hom =
-      (extendScalarsSheafifyIso θ h₁ h₂ P).hom ≫
-        (extendScalarsFunctor θ h₁ h₂).map
-          ((Stacks.SheafOfModules.sheafifyFunctor A₁ h₁).map u) :=
-  sheafifyMap_changeOfRings_unit_square θ h₁ h₂ u
-
-/-- **Extension of scalars commutes with sheafification**, as a natural isomorphism
-`A₂ ⊗_{p,A₁} (-) ⋙ (-)^# ≅ (-)^# ⋙ A₂ ⊗_{A₁} (-)`. This is the lifting isomorphism of the
-localization. -/
-noncomputable def sheafifyChangeOfRingsNatIso :
-    changeOfRingsCompSheafify θ h₂ ≅
-      Stacks.SheafOfModules.sheafifyFunctor A₁ h₁ ⋙ extendScalarsFunctor θ h₁ h₂ :=
-  NatIso.ofComponents (fun P => extendScalarsSheafifyIso θ h₁ h₂ P)
-    fun {_ _} u => extendScalarsSheafifyIso_naturality θ h₁ h₂ u
-
 /-- Extension of scalars lifts change of rings followed by sheafification, along
-sheafification. -/
+sheafification. The lifting isomorphism is `changeOfRingsCompSheafificationIso` inverted, the
+comparison of two left adjoints of restriction of scalars along `θ`. -/
 noncomputable instance extendScalarsLifting :
     Localization.Lifting (Stacks.SheafOfModules.sheafifyFunctor A₁ h₁)
       (Stacks.SheafOfModules.localIso (J := J) A₁) (changeOfRingsCompSheafify θ h₂)
       (extendScalarsFunctor θ h₁ h₂) :=
-  ⟨(sheafifyChangeOfRingsNatIso θ h₁ h₂).symm⟩
+  -- `changeOfRingsCompSheafificationIso` is stated at the `commRingSheaf` spelling; the check of
+  -- `:=` reaches it by unfolding `Stacks.SheafOfModules.sheafifyFunctor` and the definitions
+  -- `TensorSheafification.sheafify` and `TensorSheafification.structureSheaf` behind it.
+  ⟨(changeOfRingsCompSheafificationIso θ h₁ h₂).symm⟩
 
 section Localized
 
@@ -257,13 +203,13 @@ end ExtendScalarsMonoidal
 
 /-! ## Extension of scalars along the structure map of a morphism of ringed topoi -/
 
-section RingedTopos
+section RingedSite
 
 universe w' v' u'
 
 open CategoryTheory.Sheaf AlgebraicGeometry Stacks.Sheaves.ToposPushforward
 
-variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
+variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w'}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w'})]
@@ -302,7 +248,7 @@ noncomputable def extendScalarsFSharpMonoidal :
     (inverseImageRingSheaf f.toToposHom (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)).property
     (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property
 
-end RingedTopos
+end RingedSite
 
 end Stacks.Sheaves.RingedToposModules
 

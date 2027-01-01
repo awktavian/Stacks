@@ -586,7 +586,7 @@ theorem exists_associatedPrime_quotient_gt {R : Type*} [CommRing R] [IsLocalRing
     (hp : p ∈ associatedPrimes R M) :
     ∃ q : Ideal R,
       ∃ hq : q ∈ associatedPrimes R (QuotSMulTop x M),
-        (⟨p, hp.1⟩ : PrimeSpectrum R) < (⟨q, hq.1⟩ : PrimeSpectrum R) := by
+        (⟨p, hp.toIsPrime⟩ : PrimeSpectrum R) < (⟨q, hq.toIsPrime⟩ : PrimeSpectrum R) := by
   -- Take a witness `y` with `Ann y = p`. Let `T` be the `p`-torsion submodule of `M`;
   -- `T ≠ 0` (it contains `y`) and `T` is finite, so by Nakayama `x • T ⊊ T`. Pick
   -- `y₀ ∈ T \ x • T`. Its image `ȳ₀` in `N = M/xM` is nonzero: if `y₀ = x • m`, then
@@ -692,7 +692,7 @@ theorem depthSup_le_coheight_of_depthSup_le {R : Type*} [CommRing R] [IsLocalRin
       Module.depthSup R (IsLocalRing.maximalIdeal R) M ≤ (n : ℕ∞) →
         ∀ (p : Ideal R) (hp : p ∈ associatedPrimes R M),
           (↑(Module.depthSup R (IsLocalRing.maximalIdeal R) M) : WithBot ℕ∞) ≤
-            (Order.coheight (⟨p, hp.1⟩ : PrimeSpectrum R) : WithBot ℕ∞) := by
+            (Order.coheight (⟨p, hp.toIsPrime⟩ : PrimeSpectrum R) : WithBot ℕ∞) := by
   induction n with
   | zero =>
     intro M _ _ _ hdepth p hp
@@ -756,7 +756,7 @@ theorem depthSup_le_coheight_of_mem_associatedPrimes {R : Type*} [CommRing R] [I
     {M : Type*} [AddCommGroup M] [Module R M] [Module.Finite R M] (p : Ideal R)
     (hp : p ∈ associatedPrimes R M) :
     (↑(Module.depthSup R (IsLocalRing.maximalIdeal R) M) : WithBot ℕ∞) ≤
-      (Order.coheight (⟨p, hp.1⟩ : PrimeSpectrum R) : WithBot ℕ∞) := by
+      (Order.coheight (⟨p, hp.toIsPrime⟩ : PrimeSpectrum R) : WithBot ℕ∞) := by
   obtain ⟨n, hn⟩ := WithTop.ne_top_iff_exists.mp (depth_ne_top (R := R) (M := M))
   exact depthSup_le_coheight_of_depthSup_le n (le_of_eq hn.symm) p hp
 
@@ -779,7 +779,8 @@ theorem supportDim_le_coheight_of_isCohenMacaulayModule {R : Type*} [CommRing R]
     [IsNoetherianRing R]
     {M : Type*} [AddCommGroup M] [Module R M] [Module.Finite R M] (hCM : IsCohenMacaulayModule R M)
     (p : Ideal R) (hp : p ∈ associatedPrimes R M) :
-    Module.supportDim R M ≤ (Order.coheight (⟨p, hp.1⟩ : PrimeSpectrum R) : WithBot ℕ∞) := by
+    Module.supportDim R M ≤ (Order.coheight (⟨p, hp.toIsPrime⟩ : PrimeSpectrum R) : WithBot
+        ℕ∞) := by
   rw [← depthSup_eq_supportDim_of_isCohenMacaulayModule hCM]
   exact depthSup_le_coheight_of_mem_associatedPrimes p hp
 

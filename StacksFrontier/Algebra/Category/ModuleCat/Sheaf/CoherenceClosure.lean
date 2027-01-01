@@ -266,7 +266,7 @@ theorem isCoherent_of_coversTop (M : SheafOfModules.{u} R) {I : Type u} (V : I �
       obtain ⟨i, ⟨h⟩⟩ := (Sieve.mem_ofObjects_iff _ ((Over.forget U).map g)).1 hg
       exact (Sieve.mem_ofObjects_iff _ g).2
         ⟨⟨Z, isFiniteType_kernel_over_of_isCoherentOn (hM i) U φ Z (leOfHom h)⟩, ⟨𝟙 Z⟩⟩
-    exact LocalKernel.isFiniteType_of_coversTop (kernel φ) Subtype.val hcover fun i => i.2
+    exact LocalKernel.isFiniteType_of_coversTop (kernel φ) Subtype.val hcover fun i => i.property
 
 /-- Coherence is *equivalent* to coherence on the members of a cover: `IsCoherentOn` is neither
 weaker nor stronger than what `IsCoherent` says locally. -/

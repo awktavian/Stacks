@@ -39,7 +39,7 @@ public lemma Module.exists_mem_isSMulRegular_of_depth_ne_zero
     (I : Ideal R) (h : Module.depth R I M ≠ 0) :
     ∃ x ∈ I, IsSMulRegular M x := by
   by_contra hc
-  refine h (le_zero_iff.mp ?_)
+  refine h (nonpos_iff_eq_zero.mp ?_)
   rw [Module.depth_eq_iSup_isWeaklyRegular_length]
   refine iSup₂_le fun rs hrs => ?_
   match rs with

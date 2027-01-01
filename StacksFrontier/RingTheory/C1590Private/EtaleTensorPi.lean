@@ -90,7 +90,7 @@ theorem isLocalizedModule_pi (ℓ : ∀ i, W i →ₗ[A] W' i)
     have key : ∀ i, ∃ z : W i, ℓ i z = y i := by
       intro i
       obtain ⟨⟨w, s⟩, hs⟩ := IsLocalizedModule.surj (.powers g) (ℓ i) (y i)
-      obtain ⟨k, hk⟩ := s.2
+      obtain ⟨k, hk⟩ := s.property
       simp only [Submonoid.smul_def, ← hk] at hs
       refine ⟨a i ^ k • w, ?_⟩
       refine ((Module.End.isUnit_iff _).mp (IsLocalizedModule.map_units (ℓ i)
@@ -318,20 +318,20 @@ theorem bijective_piRightHom_of_span (s : Set C) (hs : Ideal.span s = ⊤)
     (H : ∀ g ∈ s, Function.Bijective (piRightHom R R (Localization.Away g) V)) :
     Function.Bijective (piRightHom R R C V) := by
   choose d hd using hd
-  have : ∀ r : s, IsLocalizedModule.Away r.1 (LinearMap.pi fun i =>
-      AlgebraTensorModule.rTensor R (V i) (Algebra.linearMap C (Localization.Away r.1)) ∘ₗ
+  have : ∀ r : s, IsLocalizedModule.Away r.val (LinearMap.pi fun i =>
+      AlgebraTensorModule.rTensor R (V i) (Algebra.linearMap C (Localization.Away r.val)) ∘ₗ
         LinearMap.proj i) := fun r =>
-    isLocalizedModule_pi r.1 _ (d r.1 r.2) (hd r.1 r.2)
+    isLocalizedModule_pi r.val _ (d r.val r.property) (hd r.val r.property)
   rw [← coe_piRightHom R V C]
-  refine bijective_of_isLocalized_span s hs (fun r => Localization.Away r.1 ⊗[R] ∀ i, V i)
-    (fun r => AlgebraTensorModule.rTensor R _ (Algebra.linearMap C (Localization.Away r.1)))
-    (fun r => ∀ i, Localization.Away r.1 ⊗[R] V i)
+  refine bijective_of_isLocalized_span s hs (fun r => Localization.Away r.val ⊗[R] ∀ i, V i)
+    (fun r => AlgebraTensorModule.rTensor R _ (Algebra.linearMap C (Localization.Away r.val)))
+    (fun r => ∀ i, Localization.Away r.val ⊗[R] V i)
     (fun r => LinearMap.pi fun i =>
-      AlgebraTensorModule.rTensor R (V i) (Algebra.linearMap C (Localization.Away r.1)) ∘ₗ
+      AlgebraTensorModule.rTensor R (V i) (Algebra.linearMap C (Localization.Away r.val)) ∘ₗ
         LinearMap.proj i) (piRightHom R C C V) fun r => ?_
-  rw [map_piRightHom (Localization.Away r.1) (d r.1 r.2) (hd r.1 r.2),
+  rw [map_piRightHom (Localization.Away r.val) (d r.val r.property) (hd r.val r.property),
     LinearMap.coe_restrictScalars, coe_piRightHom R V]
-  exact H r.1 r.2
+  exact H r.val r.property
 
 end Span
 

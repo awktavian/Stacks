@@ -122,7 +122,7 @@ private lemma support_subset_of_finiteLength
           rw [← IsLocalRing.eq_maximalIdeal hSsimple.annihilator_isMaximal]
           exact (Module.mem_support_iff_of_finite (R := A) (M := S)).mp hp
         exact Set.mem_singleton_iff.mpr (PrimeSpectrum.ext
-          (le_antisymm (IsLocalRing.le_maximalIdeal p.2.ne_top) hple))
+          (le_antisymm (IsLocalRing.le_maximalIdeal p.isPrime.ne_top) hple))
       rw [Module.support_of_exact (LinearMap.exact_subtype_mkQ N) (Submodule.subtype_injective N)
         (Submodule.mkQ_surjective N)]
       exact Set.union_subset ih hSsupport
@@ -326,7 +326,7 @@ private lemma supportDim_ext_le_nonpos_of_neg
       supportDim_ext_quotient_add_one Q K hK.1 hf i
     _ ≤ Module.supportDim A (moduleExtInto (QuotSMulTop f Q) K (i + 1)) + 1 := by
       simpa [add_comm] using add_le_add_right
-        (Module.supportDim_le_of_injective emb.1 emb.2.1) 1
+        (Module.supportDim_le_of_injective emb.val emb.property.1) 1
     _ ≤ (((Int.toNat (-(i + 1)) : ℕ) : ℕ∞) : WithBot ℕ∞) + 1 := by
       simpa [add_comm] using
         add_le_add_right (ih d' hd' (QuotSMulTop f Q) hQfDim (i + 1) (by omega)) 1
@@ -345,7 +345,7 @@ private theorem supportDim_ext_le_nonpos
         ((DerivedCategory.singleFunctor (ModuleCat.{max v u} A) 0).obj (ModuleCat.of A M)) K i) ≤
       (((Int.toNat (-i) : ℕ) : ℕ∞) : WithBot ℕ∞) := by
   induction d using Nat.strong_induction_on generalizing M i with
-  | h d ih =>
+  | ind d ih =>
       obtain rfl | hiNeg := hi.eq_or_lt
       · simpa using supportDim_ext_zero_le_zero K hK M
       · exact supportDim_ext_le_nonpos_of_neg K hK d M hd i hiNeg ih

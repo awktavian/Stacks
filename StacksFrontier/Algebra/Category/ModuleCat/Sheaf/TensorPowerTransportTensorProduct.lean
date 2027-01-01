@@ -462,8 +462,9 @@ variable (X₁ : RingedSite.{u₁, v₁, w})
 /-- The object-level tensor comparison of `F`, read at the ring sheaves of the two ringed sites.
 This is `hten` itself; the ascription is what keeps every composite below in one spelling. -/
 noncomputable def tensorComparison
-    (hten : Picard.TensorIso X₁.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X₁.O).2 X₂.O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf X₂.O).2 F)
+    (hten : Picard.TensorIso X₁.O.obj
+        (Stacks.SheafOfModules.Tensor.ringSheaf X₁.O).property X₂.O.obj
+      (Stacks.SheafOfModules.Tensor.ringSheaf X₂.O).property F)
     (L N : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf X₁.O)) :
     F.obj (tensorSheafOfModules X₁ L N) ≅
       tensorSheafOfModules X₂ (F.obj L) (F.obj N) := hten L N
@@ -473,41 +474,45 @@ with the structure sheaves spelled as the monoidal units of Tag 01CA.  This is `
 the spelling matters, because `CategoryTheory.MonoidalCategory.tensorUnit` and
 `Stacks.SheafOfModules.unit` of the ring sheaf agree only at *default* transparency. -/
 noncomputable def unitComparison
-    (hunit : Picard.UnitIso X₁.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X₁.O).2 X₂.O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf X₂.O).2 F) :
+    (hunit : Picard.UnitIso X₁.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X₁.O).property X₂.O.obj
+      (Stacks.SheafOfModules.Tensor.ringSheaf X₂.O).property F) :
     F.obj (𝟙_ (SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf X₁.O))) ≅
       𝟙_ (SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf X₂.O)) := hunit
 
 /-- The transport of tensor powers along `F`, read at the ring sheaves of the two ringed sites.
 This is `Stacks.SheafOfModules.TensorPowerTransport.powerTransport` itself. -/
 noncomputable def tpowTransport
-    (hunit : Picard.UnitIso X₁.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X₁.O).2 X₂.O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf X₂.O).2 F)
-    (hten : Picard.TensorIso X₁.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X₁.O).2 X₂.O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf X₂.O).2 F)
+    (hunit : Picard.UnitIso X₁.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X₁.O).property X₂.O.obj
+      (Stacks.SheafOfModules.Tensor.ringSheaf X₂.O).property F)
+    (hten : Picard.TensorIso X₁.O.obj
+        (Stacks.SheafOfModules.Tensor.ringSheaf X₁.O).property X₂.O.obj
+      (Stacks.SheafOfModules.Tensor.ringSheaf X₂.O).property F)
     (L : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf X₁.O))
-      [IsInvertible X₁.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X₁.O).2 L]
-    [IsInvertible X₂.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X₂.O).2 (F.obj L)] (k : ℕ) :
+      [IsInvertible X₁.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X₁.O).property L]
+    [IsInvertible X₂.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X₂.O).property (F.obj L)]
+        (k : ℕ) :
     F.obj (tpow X₁ L k) ≅ tpow X₂ (F.obj L) k :=
-  powerTransport X₁.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X₁.O).2 X₂.O.obj
-    (Stacks.SheafOfModules.Tensor.ringSheaf X₂.O).2 F hunit hten L k
+  powerTransport X₁.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X₁.O).property X₂.O.obj
+    (Stacks.SheafOfModules.Tensor.ringSheaf X₂.O).property F hunit hten L k
 
 /-- The successor square for the transport, read at the ring sheaves of the two ringed sites.
 This is `Stacks.SheafOfModules.TensorPowerTransport.powerTransport_succ_comm`. -/
 theorem tpowTransport_succ_comm
-    (hunit : Picard.UnitIso X₁.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X₁.O).2 X₂.O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf X₂.O).2 F)
-    (hten : Picard.TensorIso X₁.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X₁.O).2 X₂.O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf X₂.O).2 F)
+    (hunit : Picard.UnitIso X₁.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X₁.O).property X₂.O.obj
+      (Stacks.SheafOfModules.Tensor.ringSheaf X₂.O).property F)
+    (hten : Picard.TensorIso X₁.O.obj
+        (Stacks.SheafOfModules.Tensor.ringSheaf X₁.O).property X₂.O.obj
+      (Stacks.SheafOfModules.Tensor.ringSheaf X₂.O).property F)
     (L : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf X₁.O))
-      [IsInvertible X₁.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X₁.O).2 L]
-    [IsInvertible X₂.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X₂.O).2 (F.obj L)] (k : ℕ) :
+      [IsInvertible X₁.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X₁.O).property L]
+    [IsInvertible X₂.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X₂.O).property (F.obj L)]
+        (k : ℕ) :
     (tensorComparison X₁ X₂ F hten (tpow X₁ L k) L).hom ≫
         ((tpowTransport X₁ X₂ F hunit hten L k).hom ⊗ₘ 𝟙 (F.obj L)) ≫
         (tpowSuccIso X₂ (F.obj L) k).hom =
       F.map (tpowSuccIso X₁ L k).hom ≫ (tpowTransport X₁ X₂ F hunit hten L (k + 1)).hom :=
-  powerTransport_succ_comm X₁.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X₁.O).2 X₂.O.obj
-    (Stacks.SheafOfModules.Tensor.ringSheaf X₂.O).2 F hunit hten L k
+  powerTransport_succ_comm X₁.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X₁.O).property X₂.O.obj
+    (Stacks.SheafOfModules.Tensor.ringSheaf X₂.O).property F hunit hten L k
 
 /-- **The square relating the transport of tensor powers to the tensor power of a tensor
 product**, with the invertibility of the images of `L`, `M` and `L ⊗ M` as instance arguments.
@@ -521,24 +526,29 @@ The proof is induction on `k`.  At `0` it is the compatibility with the right un
 interchange is moved across the comparison by `tensorComparison_tensorMu`, and the induction
 hypothesis is read inside a tensor product by `tensorMu_transport_step`. -/
 theorem tpowTransport_tensor
-    (hunit : Picard.UnitIso X₁.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X₁.O).2 X₂.O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf X₂.O).2 F)
-    (hten : Picard.TensorIso X₁.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X₁.O).2 X₂.O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf X₂.O).2 F)
-    (hnat : TensorIsoNatural X₁.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X₁.O).2 X₂.O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf X₂.O).2 F hten)
-    (hassoc : TensorIsoAssociator X₁.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X₁.O).2 X₂.O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf X₂.O).2 F hten)
-    (hbraid : TensorIsoBraiding X₁.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X₁.O).2 X₂.O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf X₂.O).2 F hten)
-    (hrunit : TensorIsoRightUnitor X₁.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X₁.O).2 X₂.O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf X₂.O).2 F hunit hten)
+    (hunit : Picard.UnitIso X₁.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X₁.O).property X₂.O.obj
+      (Stacks.SheafOfModules.Tensor.ringSheaf X₂.O).property F)
+    (hten : Picard.TensorIso X₁.O.obj
+        (Stacks.SheafOfModules.Tensor.ringSheaf X₁.O).property X₂.O.obj
+      (Stacks.SheafOfModules.Tensor.ringSheaf X₂.O).property F)
+    (hnat : TensorIsoNatural X₁.O.obj
+        (Stacks.SheafOfModules.Tensor.ringSheaf X₁.O).property X₂.O.obj
+      (Stacks.SheafOfModules.Tensor.ringSheaf X₂.O).property F hten)
+    (hassoc : TensorIsoAssociator X₁.O.obj
+        (Stacks.SheafOfModules.Tensor.ringSheaf X₁.O).property X₂.O.obj
+      (Stacks.SheafOfModules.Tensor.ringSheaf X₂.O).property F hten)
+    (hbraid : TensorIsoBraiding X₁.O.obj
+        (Stacks.SheafOfModules.Tensor.ringSheaf X₁.O).property X₂.O.obj
+      (Stacks.SheafOfModules.Tensor.ringSheaf X₂.O).property F hten)
+    (hrunit : TensorIsoRightUnitor X₁.O.obj
+        (Stacks.SheafOfModules.Tensor.ringSheaf X₁.O).property X₂.O.obj
+      (Stacks.SheafOfModules.Tensor.ringSheaf X₂.O).property F hunit hten)
     (L M : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf X₁.O))
-    [IsInvertible X₁.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X₁.O).2 L]
-      [IsInvertible X₁.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X₁.O).2 M]
-    [IsInvertible X₂.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X₂.O).2 (F.obj L)]
-    [IsInvertible X₂.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X₂.O).2 (F.obj M)]
-    [IsInvertible X₂.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X₂.O).2
+    [IsInvertible X₁.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X₁.O).property L]
+      [IsInvertible X₁.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X₁.O).property M]
+    [IsInvertible X₂.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X₂.O).property (F.obj L)]
+    [IsInvertible X₂.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X₂.O).property (F.obj M)]
+    [IsInvertible X₂.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X₂.O).property
       (F.obj (tensorSheafOfModules X₁ L M))] (k : ℕ) :
     F.map (tpowTensorIso X₁ L M k).hom ≫
         (tensorComparison X₁ X₂ F hten (tpow X₁ L k) (tpow X₁ M k)).hom ≫
@@ -729,53 +739,63 @@ associativity constraint, the symmetry constraint and the right unit constraint 
 explicit data, as is the naturality of the tensor comparison: see the discussion at the head of
 this file. -/
 theorem powerTransportIso_tensor
-    (hunit : Picard.UnitIso X₁.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X₁.O).2 X₂.O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf X₂.O).2 F)
-    (hten : Picard.TensorIso X₁.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X₁.O).2 X₂.O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf X₂.O).2 F)
-    (hnat : TensorIsoNatural X₁.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X₁.O).2 X₂.O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf X₂.O).2 F hten)
-    (hassoc : TensorIsoAssociator X₁.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X₁.O).2 X₂.O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf X₂.O).2 F hten)
-    (hbraid : TensorIsoBraiding X₁.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X₁.O).2 X₂.O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf X₂.O).2 F hten)
-    (hrunit : TensorIsoRightUnitor X₁.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X₁.O).2 X₂.O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf X₂.O).2 F hunit hten)
+    (hunit : Picard.UnitIso X₁.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X₁.O).property X₂.O.obj
+      (Stacks.SheafOfModules.Tensor.ringSheaf X₂.O).property F)
+    (hten : Picard.TensorIso X₁.O.obj
+        (Stacks.SheafOfModules.Tensor.ringSheaf X₁.O).property X₂.O.obj
+      (Stacks.SheafOfModules.Tensor.ringSheaf X₂.O).property F)
+    (hnat : TensorIsoNatural X₁.O.obj
+        (Stacks.SheafOfModules.Tensor.ringSheaf X₁.O).property X₂.O.obj
+      (Stacks.SheafOfModules.Tensor.ringSheaf X₂.O).property F hten)
+    (hassoc : TensorIsoAssociator X₁.O.obj
+        (Stacks.SheafOfModules.Tensor.ringSheaf X₁.O).property X₂.O.obj
+      (Stacks.SheafOfModules.Tensor.ringSheaf X₂.O).property F hten)
+    (hbraid : TensorIsoBraiding X₁.O.obj
+        (Stacks.SheafOfModules.Tensor.ringSheaf X₁.O).property X₂.O.obj
+      (Stacks.SheafOfModules.Tensor.ringSheaf X₂.O).property F hten)
+    (hrunit : TensorIsoRightUnitor X₁.O.obj
+        (Stacks.SheafOfModules.Tensor.ringSheaf X₁.O).property X₂.O.obj
+      (Stacks.SheafOfModules.Tensor.ringSheaf X₂.O).property F hunit hten)
     (L M : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf X₁.O))
-    [IsInvertible X₁.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X₁.O).2 L]
-      [IsInvertible X₁.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X₁.O).2 M]
+    [IsInvertible X₁.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X₁.O).property L]
+      [IsInvertible X₁.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X₁.O).property M]
     (k : ℕ) :
-    letI := isInvertible_obj X₁.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X₁.O).2 X₂.O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf X₂.O).2 F hunit hten L
-    letI := isInvertible_obj X₁.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X₁.O).2 X₂.O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf X₂.O).2 F hunit hten M
-    letI := isInvertible_obj X₁.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X₁.O).2 X₂.O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf X₂.O).2 F hunit hten
+    letI := isInvertible_obj X₁.O.obj
+        (Stacks.SheafOfModules.Tensor.ringSheaf X₁.O).property X₂.O.obj
+      (Stacks.SheafOfModules.Tensor.ringSheaf X₂.O).property F hunit hten L
+    letI := isInvertible_obj X₁.O.obj
+        (Stacks.SheafOfModules.Tensor.ringSheaf X₁.O).property X₂.O.obj
+      (Stacks.SheafOfModules.Tensor.ringSheaf X₂.O).property F hunit hten M
+    letI := isInvertible_obj X₁.O.obj
+        (Stacks.SheafOfModules.Tensor.ringSheaf X₁.O).property X₂.O.obj
+      (Stacks.SheafOfModules.Tensor.ringSheaf X₂.O).property F hunit hten
       (tensorSheafOfModules X₁ L M)
     letI := Stacks.SheafOfModules.isInvertible_tensorSheaf X₂.O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf X₂.O).2 (F.obj L) (F.obj M)
+      (Stacks.SheafOfModules.Tensor.ringSheaf X₂.O).property (F.obj L) (F.obj M)
     F.map (tpowTensorIso X₁ L M k).hom ≫
         (hten (tpow X₁ L k) (tpow X₁ M k)).hom ≫
         (tensorIsoOfModules X₂
-          (powerTransportIso X₁.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X₁.O).2 X₂.O.obj
-            (Stacks.SheafOfModules.Tensor.ringSheaf X₂.O).2 F hunit hten L k)
-          (powerTransportIso X₁.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X₁.O).2 X₂.O.obj
-            (Stacks.SheafOfModules.Tensor.ringSheaf X₂.O).2 F hunit hten
+          (powerTransportIso X₁.O.obj
+              (Stacks.SheafOfModules.Tensor.ringSheaf X₁.O).property X₂.O.obj
+            (Stacks.SheafOfModules.Tensor.ringSheaf X₂.O).property F hunit hten L k)
+          (powerTransportIso X₁.O.obj
+              (Stacks.SheafOfModules.Tensor.ringSheaf X₁.O).property X₂.O.obj
+            (Stacks.SheafOfModules.Tensor.ringSheaf X₂.O).property F hunit hten
             M k)).hom =
-      (powerTransportIso X₁.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X₁.O).2 X₂.O.obj
-        (Stacks.SheafOfModules.Tensor.ringSheaf X₂.O).2 F hunit hten
+      (powerTransportIso X₁.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X₁.O).property X₂.O.obj
+        (Stacks.SheafOfModules.Tensor.ringSheaf X₂.O).property F hunit hten
           (tensorSheafOfModules X₁ L M) k).hom ≫
         (powerMap X₂ (hten L M) k).hom ≫
         (tpowTensorIso X₂ (F.obj L) (F.obj M) k).hom := by
-  let := isInvertible_obj X₁.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X₁.O).2 X₂.O.obj
-    (Stacks.SheafOfModules.Tensor.ringSheaf X₂.O).2 F hunit hten L
-  let := isInvertible_obj X₁.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X₁.O).2 X₂.O.obj
-    (Stacks.SheafOfModules.Tensor.ringSheaf X₂.O).2 F hunit hten M
-  let := isInvertible_obj X₁.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X₁.O).2 X₂.O.obj
-    (Stacks.SheafOfModules.Tensor.ringSheaf X₂.O).2 F hunit hten
+  let := isInvertible_obj X₁.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X₁.O).property X₂.O.obj
+    (Stacks.SheafOfModules.Tensor.ringSheaf X₂.O).property F hunit hten L
+  let := isInvertible_obj X₁.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X₁.O).property X₂.O.obj
+    (Stacks.SheafOfModules.Tensor.ringSheaf X₂.O).property F hunit hten M
+  let := isInvertible_obj X₁.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X₁.O).property X₂.O.obj
+    (Stacks.SheafOfModules.Tensor.ringSheaf X₂.O).property F hunit hten
     (tensorSheafOfModules X₁ L M)
   let := Stacks.SheafOfModules.isInvertible_tensorSheaf X₂.O.obj
-    (Stacks.SheafOfModules.Tensor.ringSheaf X₂.O).2 (F.obj L) (F.obj M)
+    (Stacks.SheafOfModules.Tensor.ringSheaf X₂.O).property (F.obj L) (F.obj M)
   exact tpowTransport_tensor X₁ X₂ F hunit hten hnat hassoc hbraid hrunit L M k
 
 end RingedSites

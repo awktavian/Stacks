@@ -144,7 +144,7 @@ namespace Algebra.IsGeometricallyNormal.TensorProductOfNormal
 
 /-- The base change of a normal ring to a geometrically reduced field extension is normal: over a
 finitely generated subextension `F/k`, separable by Lemma 030W, `F` is the fraction field of a
-smooth `k`-algebra (Lemma 0CBM's source, `Algebra.IsSeparableExtension.tfae_exists_smooth`). -/
+smooth `k`-algebra (Lemma 0CBM's source, `Algebra.IsTranscendentalSeparable.tfae_exists_smooth`). -/
 @[ega "0 23.1.7" "partial", ega "IV 21.14.4" "special case", ega "IV 6.7.6" "partial"]
 private theorem isNormalRing_tensorProduct_of_isGeometricallyReduced (k K B : Type*) [Field k]
     [Field K] [CommRing B] [Algebra k K] [Algebra k B] [Algebra.IsGeometricallyReduced k K]
@@ -154,9 +154,9 @@ private theorem isNormalRing_tensorProduct_of_isGeometricallyReduced (k K B : Ty
   have : Algebra.IsGeometricallyReduced k F :=
     Algebra.IsGeometricallyReduced.of_injective F.val F.val.injective
   obtain ⟨p, hp⟩ := ExpChar.exists k
-  have : Algebra.IsSeparableExtension k F :=
-    ((Algebra.isSeparableExtension_tfae k F p).out 1 4).mpr ‹_›
-  obtain ⟨R, _, _⟩ := ((Algebra.IsSeparableExtension.tfae_exists_smooth k F).out 1 2).mp ‹_›
+  have : Algebra.IsTranscendentalSeparable k F :=
+    ((Algebra.isTranscendentalSeparable_tfae k F p).out 1 4).mpr ‹_›
+  obtain ⟨R, _, _⟩ := ((Algebra.IsTranscendentalSeparable.tfae_exists_smooth k F).out 1 2).mp ‹_›
   exact IsNormalRing.congr (Algebra.TensorProduct.comm k B F).toRingEquiv
     (Algebra.isNormalRing_tensorProduct_of_smooth_of_isLocalization k B R F hB
       (nonZeroDivisors R))
@@ -387,7 +387,7 @@ private theorem exists_fg_normal_subalgebra_of_finiteType {k C : Type u} {B : Ty
   let j : N →ₐ[k] FractionRing B := g.comp (N.val.restrictScalars k)
   have hjmem (z : N) : j z ∈ i.range :=
     (isIntegrallyClosed_iff (FractionRing B)).mp ‹IsIntegrallyClosed B›
-      (IsIntegral.map_of_comp_eq f.toRingHom g.toRingHom (by ext c; exact (hg c).symm) z.2)
+      (IsIntegral.map_of_comp_eq f.toRingHom g.toRingHom (by ext c; exact (hg c).symm) z.property)
   let e := AlgEquiv.ofInjective i (IsFractionRing.injective B (FractionRing B))
   let l : N →ₐ[k] B := e.symm.toAlgHom.comp (j.codRestrict i.range hjmem)
   have hl (z : N) : i (l z) = j z :=
@@ -430,7 +430,8 @@ private theorem isNormalRing_tensorProduct_of_isDomain {k : Type u} {A : Type v}
     obtain ⟨S, hS, hN, _⟩ := exists_fg_normal_subalgebra (⊥ : Subalgebra k B) Subalgebra.fg_bot
     exact ⟨⟨S, hS, hN⟩⟩
   have : IsDirectedOrder I := ⟨fun S T ↦ by
-    obtain ⟨U, hU, hN, hle⟩ := exists_fg_normal_subalgebra (S.1 ⊔ T.1) (S.2.1.sup T.2.1)
+    obtain ⟨U, hU, hN, hle⟩ :=
+      exists_fg_normal_subalgebra (S.val ⊔ T.val) (S.property.1.sup T.property.1)
     exact ⟨⟨U, hU, hN⟩, le_sup_left.trans hle, le_sup_right.trans hle⟩⟩
   let f (S : Subalgebra k B) : A ⊗[k] S →ₐ[k] A ⊗[k] B :=
     Algebra.TensorProduct.map (AlgHom.id k A) S.val
@@ -440,10 +441,9 @@ private theorem isNormalRing_tensorProduct_of_isDomain {k : Type u} {A : Type v}
       ext a <;> simp [f]
     rw [← heq]
     exact AlgHom.range_comp_le_range _ _
-  refine isNormalRing_of_directedUnion (ι := I) (fun S ↦ (f S.1).range.toSubring)
+  refine isNormalRing_of_directedUnion (ι := I) (fun S ↦ (f S.val).range.toSubring)
     (fun _ _ h ↦ hmono h) (fun x ↦ ?_) (fun S ↦ ?_)
   · induction x with
-    | zero => exact ⟨Classical.arbitrary I, zero_mem _⟩
     | tmul a b =>
       obtain ⟨S, hS, hN, hle⟩ := exists_fg_normal_subalgebra (Algebra.adjoin k {b})
         ⟨{b}, by rw [Finset.coe_singleton]⟩
@@ -454,11 +454,11 @@ private theorem isNormalRing_tensorProduct_of_isDomain {k : Type u} {A : Type v}
       obtain ⟨T, hT⟩ := hy
       obtain ⟨U, hSU, hTU⟩ := exists_ge_ge S T
       exact ⟨U, add_mem (hmono hSU hS) (hmono hTU hT)⟩
-  · have : Algebra.FiniteType k S.1 := (Subalgebra.fg_iff_finiteType _).mp S.2.1
-    have hi : Function.Injective (f S.1) := TensorProduct.map_injective_of_flat_flat
-      (LinearMap.id : A →ₗ[k] A) S.1.val.toLinearMap Function.injective_id Subtype.val_injective
-    exact IsNormalRing.congr (AlgEquiv.ofInjective (f S.1) hi).toRingEquiv
-      (isNormalRing_tensorProduct_of_isDomain_of_finiteType S.2.2)
+  · have : Algebra.FiniteType k S.val := (Subalgebra.fg_iff_finiteType _).mp S.property.1
+    have hi : Function.Injective (f S.val) := TensorProduct.map_injective_of_flat_flat
+      (LinearMap.id : A →ₗ[k] A) S.val.val.toLinearMap Function.injective_id Subtype.val_injective
+    exact IsNormalRing.congr (AlgEquiv.ofInjective (f S.val) hi).toRingEquiv
+      (isNormalRing_tensorProduct_of_isDomain_of_finiteType S.property.2)
 
 end Algebra.IsGeometricallyNormal.TensorProductOfNormal
 

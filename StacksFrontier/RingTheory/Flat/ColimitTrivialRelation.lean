@@ -300,7 +300,7 @@ public theorem _root_.TensorProduct.exists_sum_tmul_of_span_eq {R M : Type*} [Co
       have hx : (x : R) ∈ Submodule.span R (Set.range fun k => (a k : R)) := by
         rw [show Submodule.span R (Set.range fun k => (a k : R))
           = (I : Submodule R R) from hspan]
-        exact x.2
+        exact x.property
       obtain ⟨r, hr⟩ := (Submodule.mem_span_range_iff_exists_fun R).1 hx
       refine ⟨fun k => r k • m, ?_⟩
       have hxe : x = ∑ k, r k • a k := Subtype.ext (by simpa using hr.symm)
@@ -535,7 +535,7 @@ public theorem _root_.Ideal.exists_tmul_vanishing_certificate
     rw [Submodule.map_span, Submodule.map_top, Submodule.range_subtype]
     refine le_antisymm (Submodule.span_le.mpr ?_) ?_
     · rintro _ ⟨_, ⟨i, rfl⟩, rfl⟩
-      exact (mm i).2
+      exact (mm i).property
     · refine le_trans (le_of_eq hgQ.symm) (Submodule.span_le.mpr ?_)
       rintro _ ⟨b, rfl⟩
       exact Submodule.subset_span ⟨mm (Sum.inr b), ⟨Sum.inr b, rfl⟩, rfl⟩
@@ -546,7 +546,7 @@ public theorem _root_.Ideal.exists_tmul_vanishing_certificate
     rw [hzr, add_zero, ← htQ, map_sum]
     exact Finset.sum_congr rfl fun k _ => rfl
   obtain ⟨κ, aa, Y, h1, h2⟩ := TensorProduct.vanishesTrivially_of_sum_tmul_eq_zero R hspan hsum
-  refine ⟨n', κ, fun b => ((gQ b : ↥I) : R), fun b => (gQ b).2, Y,
+  refine ⟨n', κ, fun b => ((gQ b : ↥I) : R), fun b => (gQ b).property, Y,
     fun k l => aa (Sum.inl k) l, fun b l => aa (Sum.inr b) l, fun k => h1 (Sum.inl k),
     fun b => (h1 (Sum.inr b)).symm, fun l => ?_⟩
   have e : (I.subtype ∘ₗ Q.subtype) (∑ i, aa i l • mm i) = 0 := by rw [h2 l, map_zero]
@@ -594,7 +594,7 @@ public theorem _root_.Ideal.exists_hom_tmul_eq_zero_of_isColimit
   classical
   -- the finitary certificate of the vanishing, over `R`
   obtain ⟨n', m, g, hgI, Y, c, d, h1, h2, h3⟩ :=
-    I.exists_tmul_vanishing_certificate (fun k => ((p k : R))) (fun k => (p k).2) u hzero
+    I.exists_tmul_vanishing_certificate (fun k => ((p k : R))) (fun k => (p k).property) u hzero
   -- lift every witness of the certificate to a common stage `j₁ ≥ i`
   choose jg _hjg gg hgg using fun b : Fin n' => Concrete.exists_hom_ι_eq_of_isColimit A hR (g b) i
   choose jY _hjY yy hyy using fun l : Fin m => Concrete.exists_hom_ι_eq_of_isColimit N hM (Y l) i
@@ -673,7 +673,7 @@ public theorem _root_.Ideal.exists_hom_tmul_eq_zero_of_isColimit
     have hv : (ρ.app j (A.map hh (a k)) : R) = ((p k : R)) :=
       (app_map_const ρ hh (a k)).trans (hp k).symm
     rw [show ((ρ.app j).hom (A.map hh (a k))) = (ρ.app j (A.map hh (a k)) : R) from rfl, hv]
-    exact (p k).2
+    exact (p k).property
   have hmemG : ∀ b, A.map g₁ (G b) ∈ I.comap (ρ.app j).hom := by
     intro b
     refine Ideal.mem_comap.mpr ?_
@@ -763,7 +763,7 @@ public theorem _root_.Ideal.tmul_eq_zero_of_mapOfSystem
     fun x => by
       rw [Ideal.mem_comap, show ((ρ.app j').hom (A.map g (x : A.obj j)))
         = (ρ.app j' (A.map g (x : A.obj j)) : R) from rfl, app_map_const ρ]
-      exact x.2
+      exact x.property
   set ι' : ↥(I.comap (ρ.app j).hom) →+ ↥(I.comap (ρ.app j').hom) :=
     { toFun := fun x => ⟨A.map g (x : A.obj j), hpush x⟩
       map_zero' := Subtype.ext (by simp)

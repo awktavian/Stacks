@@ -255,7 +255,8 @@ private lemma formallyUnramified_baseChange_iff {B C : Type*} [CommRing B] [Comm
     (by rw [RingHom.algebraMap_toAlgebra])
   rw [show (Algebra.TensorProduct.map (AlgHom.id R S)
       (IsScalarTower.toAlgHom R B C)).toRingHom.FormallyUnramified ↔
-      Subsingleton Ω[(S ⊗[R] C)⁄(S ⊗[R] B)] from ⟨fun h => h.1, fun h => ⟨h⟩⟩]
+      Subsingleton Ω[(S ⊗[R] C)⁄(S ⊗[R] B)] from
+        ⟨fun h => h.subsingleton_kaehlerDifferential, fun h => ⟨h⟩⟩]
   exact subsingleton_kaehlerDifferential_iff S
 
 section Spread

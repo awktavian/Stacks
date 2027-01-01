@@ -158,12 +158,12 @@ private lemma mem_of_map_eq {f : A →ₗ[R] B} {a : Submodule R A} {b : Submodu
 private noncomputable def grMap (f : A →ₗ[R] B) {a₁ a₂ : Submodule R A} {b₁ b₂ : Submodule R B}
     (h₁ : ∀ x ∈ a₁, f x ∈ b₁) (h₂ : ∀ x ∈ a₂, f x ∈ b₂) :
     (↥a₁ ⧸ a₂.submoduleOf a₁) →ₗ[R] (↥b₁ ⧸ b₂.submoduleOf b₁) :=
-  Submodule.mapQ _ _ (f.restrict h₁) (fun x hx => h₂ x.1 hx)
+  Submodule.mapQ _ _ (f.restrict h₁) (fun x hx => h₂ x.val hx)
 
 private lemma grMap_mk (f : A →ₗ[R] B) {a₁ a₂ : Submodule R A} {b₁ b₂ : Submodule R B}
     (h₁ : ∀ x ∈ a₁, f x ∈ b₁) (h₂ : ∀ x ∈ a₂, f x ∈ b₂) (x : ↥a₁) :
     grMap f h₁ h₂ (Submodule.Quotient.mk x) =
-      Submodule.Quotient.mk ⟨f x, h₁ x x.2⟩ := rfl
+      Submodule.Quotient.mk ⟨f x, h₁ x x.property⟩ := rfl
 
 /-- `grMap f` is surjective as soon as `f` carries `a₁` onto `b₁`. -/
 private lemma grMap_surjective (f : A →ₗ[R] B) {a₁ a₂ : Submodule R A} {b₁ b₂ : Submodule R B}
@@ -171,7 +171,7 @@ private lemma grMap_surjective (f : A →ₗ[R] B) {a₁ a₂ : Submodule R A} {
     Function.Surjective (grMap f h₁ h₂) := by
   intro q
   obtain ⟨y, rfl⟩ := Submodule.mkQ_surjective _ q
-  obtain ⟨z, hz, hfz⟩ := show (y : B) ∈ a₁.map f from hb₁ ▸ y.2
+  obtain ⟨z, hz, hfz⟩ := show (y : B) ∈ a₁.map f from hb₁ ▸ y.property
   refine ⟨Submodule.Quotient.mk ⟨z, hz⟩, ?_⟩
   rw [grMap_mk, Submodule.mkQ_apply]
   exact congrArg _ (Subtype.ext hfz)
@@ -186,7 +186,7 @@ private lemma grMap_injective (f : A →ₗ[R] B) {a₁ a₂ : Submodule R A} {b
   obtain ⟨x, rfl⟩ := Submodule.mkQ_surjective _ q
   rw [LinearMap.mem_ker, Submodule.mkQ_apply, grMap_mk, Submodule.Quotient.mk_eq_zero] at hq
   rw [Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero]
-  exact hinj _ x.2 hq
+  exact hinj _ x.property hq
 
 /-- The graded pieces of `Ker f` are exactly the kernel of the map on graded pieces induced by
 `f`: an `x ∈ a₁` with `f x ∈ b₂ = f(a₂)` differs from an element of `a₂` by an element of
@@ -202,7 +202,7 @@ private lemma grMap_ker_subtype_exact (f : A →ₗ[R] B) {a₁ a₂ : Submodule
     rw [Submodule.mkQ_apply, grMap_mk, Submodule.Quotient.mk_eq_zero] at hq
     obtain ⟨z, hz, hfz⟩ := show f (x : A) ∈ a₂.map f from hb₂ ▸ hq
     have hker : (x : A) - z ∈ LinearMap.ker f := by simp [LinearMap.mem_ker, hfz]
-    refine ⟨Submodule.Quotient.mk ⟨⟨(x : A) - z, hker⟩, sub_mem x.2 (h21 hz)⟩, ?_⟩
+    refine ⟨Submodule.Quotient.mk ⟨⟨(x : A) - z, hker⟩, sub_mem x.property (h21 hz)⟩, ?_⟩
     rw [grMap_mk, Submodule.mkQ_apply]
     refine (Submodule.Quotient.eq _).2 ?_
     change ((x : A) - z) - (x : A) ∈ a₂
@@ -212,7 +212,7 @@ private lemma grMap_ker_subtype_exact (f : A →ₗ[R] B) {a₁ a₂ : Submodule
     rw [Submodule.mkQ_apply, grMap_mk, grMap_mk]
     refine (Submodule.Quotient.mk_eq_zero _).2 ?_
     change f ((y : ↥(LinearMap.ker f)) : A) ∈ b₂
-    rw [LinearMap.mem_ker.1 y.1.2]
+    rw [LinearMap.mem_ker.1 y.val.property]
     exact zero_mem _
 
 /-- The graded pieces of the filtration induced on `Ker f` by a pair of nested submodules
@@ -248,9 +248,9 @@ section Chain
 variable {E : Type w} [LinearOrder E] {A : Type v} [AddCommGroup A] [Module R A]
 
 private lemma biSup_lt_eq_iSup_subtype (N : E → Submodule R A) (e : E) :
-    (⨆ e' < e, N e') = ⨆ i : {e' : E // e' < e}, N i.1 :=
-  le_antisymm (iSup₂_le fun e' he' => le_iSup (fun i : {e' : E // e' < e} => N i.1) ⟨e', he'⟩)
-    (iSup_le fun i => le_iSup₂_of_le i.1 i.2 le_rfl)
+    (⨆ e' < e, N e') = ⨆ i : {e' : E // e' < e}, N i.val :=
+  le_antisymm (iSup₂_le fun e' he' => le_iSup (fun i : {e' : E // e' < e} => N i.val) ⟨e', he'⟩)
+    (iSup_le fun i => le_iSup₂_of_le i.val i.property le_rfl)
 
 /-- An element of `⨆ e' < e, N e'`, for a chain `N`, lies in a single `N e'` with `e' < e` —
 unless it is zero and no index is `< e`. -/
@@ -263,9 +263,9 @@ private lemma mem_biSup_lt {N : E → Submodule R A} (hN : Monotone N) {e : E} {
     exact hx
   · right
     obtain ⟨i, hi⟩ := (Submodule.mem_iSup_of_directed _
-      (Monotone.directed_le (f := fun i : {e' : E // e' < e} => N i.1)
+      (Monotone.directed_le (f := fun i : {e' : E // e' < e} => N i.val)
         (fun a c hac => hN hac))).1 hx
-    exact ⟨i.1, i.2, hi⟩
+    exact ⟨i.val, i.property, hi⟩
 
 private lemma submoduleOf_biSup_lt {N : E → Submodule R A} (hN : Monotone N)
     (q : Submodule R A) (e : E) :
@@ -346,7 +346,7 @@ private lemma projective_quotient_of_retraction {a c : Submodule R F}
     Submodule.liftQ_apply, LinearMap.id_coe, id_eq]
   refine (Submodule.Quotient.eq _).2 ?_
   change ρ (x : F) - (x : F) ∈ c
-  simpa using neg_mem (hρid _ x.2)
+  simpa using neg_mem (hρid _ x.property)
 
 /-- For a basis `b` and subsets `s`, `t` of the index type, the quotient of the span of the basis
 vectors indexed by `s` by the span of those indexed by `t` is projective: it is free on `s \ t`. -/
@@ -355,7 +355,7 @@ private lemma projective_quotient_span_image {ι : Type*} (b : Module.Basis ι R
       (Submodule.span R (b '' t)).submoduleOf (Submodule.span R (b '' s))) := by
   classical
   have : Module.Projective R ↥(Submodule.span R (b '' s)) := by
-    have hli : LinearIndependent R (fun i : ↥s => b i.1) :=
+    have hli : LinearIndependent R (fun i : ↥s => b i.val) :=
       b.linearIndependent.comp _ Subtype.val_injective
     rw [Set.image_eq_range]
     exact Module.Projective.of_basis (Module.Basis.span hli)
@@ -404,7 +404,7 @@ private lemma injective_toModule_of_mem_biSup_lt {P : E → Type v} [∀ e, AddC
   rw [LinearMap.mem_ker] at hx
   by_contra hx0
   have hs : x.support.Nonempty := by
-    rw [Finset.nonempty_iff_ne_empty]
+    rw [← Finset.ne_empty_iff_nonempty]
     simpa [DFinsupp.support_eq_empty] using hx0
   set em := x.support.max' hs with hem
   have hemmem : em ∈ x.support := x.support.max'_mem hs
@@ -446,7 +446,7 @@ private lemma projective_of_iSup_eq_top {N : E → Submodule R A}
       DirectSum.toModule R E A τ (DirectSum.lof R E _ e q) = τ e q := fun e q =>
     DirectSum.toModule_lof (M := fun e => ↥(N e) ⧸ (⨆ e' < e, N e').submoduleOf (N e)) R e q
   have hinj : Function.Injective (DirectSum.toModule R E A τ) :=
-    injective_toModule_of_mem_biSup_lt τ (fun e q => (σ e q).2) fun e q hq => by
+    injective_toModule_of_mem_biSup_lt τ (fun e q => (σ e q).property) fun e q hq => by
       rw [← hmkσ e q, Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero]; exact hq
   have hsurj : Function.Surjective (DirectSum.toModule R E A τ) := by
     rw [← LinearMap.range_eq_top, eq_top_iff, ← htop]

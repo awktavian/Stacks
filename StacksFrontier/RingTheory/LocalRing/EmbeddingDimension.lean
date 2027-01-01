@@ -213,7 +213,7 @@ private theorem isPrincipal_of_free {R : Type*} [CommRing R] (I : Ideal R)
       rw [Fintype.sum_unique, hsub default i] at hsum
       simpa using hsum
     · rw [Submodule.span_le, Set.singleton_subset_iff]
-      exact (b i).2
+      exact (b i).property
 
 variable {R : Type u} [CommRing R] [IsLocalRing R] [IsNoetherianRing R]
 
@@ -294,7 +294,7 @@ private theorem hasProjectiveDimensionLE_quotSMulTop {x : R} (hx : IsSMulRegular
       rw [Submodule.Quotient.mk_eq_zero] at ha ⊢
       obtain ⟨f, -, hf⟩ := (Submodule.mem_smul_pointwise_iff_exists _ x _).mp ha
       have h0 : x • π f = x • (0 : M) := by
-        rw [smul_zero, ← map_smul, hf]; exact a'.2
+        rw [smul_zero, ← map_smul, hf]; exact a'.property
       exact (Submodule.mem_smul_pointwise_iff_exists _ x _).mpr
         ⟨⟨f, hxM h0⟩, trivial, Subtype.ext hf⟩
     have hsur : Function.Surjective g' := QuotSMulTop.map_surjective x hπ
@@ -328,7 +328,7 @@ private theorem exists_surjective_forall_mem_maximalIdeal_of_mem_ker
   induction N with
   | zero =>
     intro g hg
-    refine ⟨0, Fintype.linearCombination R g, ?_, fun a _ i => absurd i.2 (by omega)⟩
+    refine ⟨0, Fintype.linearCombination R g, ?_, fun a _ i => absurd i.isLt (by omega)⟩
     rw [← LinearMap.range_eq_top, Fintype.range_linearCombination, hg]
   | succ N ih =>
     intro g hg
@@ -393,7 +393,7 @@ private theorem free_of_hasProjectiveDimensionLE_of_mul_eq_zero
       obtain ⟨i⟩ := b.index_nonempty
       have hz : y • b i = 0 := by
         refine Subtype.ext (funext fun j => ?_)
-        have hmj : ((b i : Fin m → R)) j ∈ maximalIdeal R := hker _ (b i).2 j
+        have hmj : ((b i : Fin m → R)) j ∈ maximalIdeal R := hker _ (b i).property j
         change y * ((b i : Fin m → R)) j = 0
         rw [mul_comm]
         exact hann _ hmj
@@ -426,9 +426,9 @@ private theorem exists_isSMulRegular_notMem_sq (n : ℕ) (hm : maximalIdeal R �
     · exact hI.isPrime
   have hnotmem : maximalIdeal R ∉ S := by
     rintro (heq | hass)
-    · exact hm (Submodule.eq_bot_of_le_smul_of_le_jacobson_bot (maximalIdeal R) _
+    · exact hm (Submodule.eq_bot_of_le_smul_of_le_jacobson (maximalIdeal R) _
         (IsNoetherian.noetherian _) (by rw [smul_eq_mul, ← pow_two]; exact heq.le)
-        (by rw [IsLocalRing.jacobson_eq_maximalIdeal ⊥ bot_ne_top]))
+        (IsLocalRing.ringJacobson_eq_maximalIdeal R).ge)
     · obtain ⟨-, y, hy⟩ := isAssociatedPrime_iff.mp hass
       have hy0 : y ≠ 0 := by
         rintro rfl

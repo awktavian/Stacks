@@ -152,7 +152,7 @@ This is `DifferentialGraded.baseChangeBimodule_leftAction`, read through
 theorem baseChangeBimodule_leftActionTotal {n q : ℤ} (b : B.grading n)
     (y : (baseChangeBimodule B C).rightModule.grading q) :
     leftActionTotal B C (baseChangeBimodule B C).rightModule
-        (baseChangeBimodule B C).leftAction.1 (b : B.A)
+        (baseChangeBimodule B C).leftAction.val (b : B.A)
         (y : (baseChangeBimodule B C).rightModule.M) =
       ((b : B.A) ᵍ⊗ₜ[R] (1 : C.A) : B.grading ᵍ⊗[R] C.grading) *
         (show B.grading ᵍ⊗[R] C.grading from (y : (baseChangeBimodule B C).rightModule.M)) :=
@@ -167,18 +167,18 @@ theorem oppTensorEquiv_leftActionTotal_homogeneous {n q : ℤ} (b : B.grading n)
     oppTensorEquiv B C
         (leftActionTotal B C
           (ofTensorModule B C (regularModule (tensorAlgebra B C))).rightModule
-          (ofTensorModule B C (regularModule (tensorAlgebra B C))).leftAction.1 (b : B.A) y) =
+          (ofTensorModule B C (regularModule (tensorAlgebra B C))).leftAction.val (b : B.A) y) =
       leftActionTotal B C (baseChangeBimodule B C).rightModule
-        (baseChangeBimodule B C).leftAction.1 (b : B.A) (oppTensorEquiv B C y) := by
+        (baseChangeBimodule B C).leftAction.val (b : B.A) (oppTensorEquiv B C y) := by
   have hleft : leftActionTotal B C
         (ofTensorModule B C (regularModule (tensorAlgebra B C))).rightModule
-        (ofTensorModule B C (regularModule (tensorAlgebra B C))).leftAction.1 (b : B.A) y =
+        (ofTensorModule B C (regularModule (tensorAlgebra B C))).leftAction.val (b : B.A) y =
       (n * q).negOnePow •
         ((show (oppAlgebra B).grading ᵍ⊗[R] C.grading from y) *
           ((oppGradingElem B b : (oppAlgebra B).A) ᵍ⊗ₜ[R] (1 : C.A))) :=
     ofTensorModule_leftActionTotal_apply B C (regularModule (tensorAlgebra B C)) b ⟨y, hy⟩
   have hright : leftActionTotal B C (baseChangeBimodule B C).rightModule
-        (baseChangeBimodule B C).leftAction.1 (b : B.A) (oppTensorEquiv B C y) =
+        (baseChangeBimodule B C).leftAction.val (b : B.A) (oppTensorEquiv B C y) =
       ((b : B.A) ᵍ⊗ₜ[R] (1 : C.A) : B.grading ᵍ⊗[R] C.grading) *
         (show B.grading ᵍ⊗[R] C.grading from oppTensorEquiv B C y) :=
     baseChangeBimodule_leftActionTotal B C b
@@ -194,9 +194,9 @@ theorem oppTensorEquiv_leftActionTotal (b : B.A)
     oppTensorEquiv B C
         (leftActionTotal B C
           (ofTensorModule B C (regularModule (tensorAlgebra B C))).rightModule
-          (ofTensorModule B C (regularModule (tensorAlgebra B C))).leftAction.1 b y) =
+          (ofTensorModule B C (regularModule (tensorAlgebra B C))).leftAction.val b y) =
       leftActionTotal B C (baseChangeBimodule B C).rightModule
-        (baseChangeBimodule B C).leftAction.1 b (oppTensorEquiv B C y) := by
+        (baseChangeBimodule B C).leftAction.val b (oppTensorEquiv B C y) := by
   induction b using DirectSum.Decomposition.inductionOn B.grading with
   | zero =>
     simp only [map_zero, LinearMap.zero_apply]

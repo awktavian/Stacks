@@ -320,7 +320,7 @@ private theorem shortComplex_quasiIso_of_criterion
   have hKmem : ∀ x : LinearMap.ker S.g.hom,
       φ.τ₂.hom (x : S.X₂) ∈ LinearMap.ker T.g.hom := by
     intro x
-    rw [LinearMap.mem_ker, hcomm, show S.g.hom (x : S.X₂) = 0 from x.2, map_zero]
+    rw [LinearMap.mem_ker, hcomm, show S.g.hom (x : S.X₂) = 0 from x.property, map_zero]
   let φKmap : ↥(LinearMap.ker S.g.hom) →ₗ[R] ↥(LinearMap.ker T.g.hom) :=
     (φ.τ₂.hom ∘ₗ (LinearMap.ker S.g.hom).subtype).codRestrict _ hKmem
   have hφKrange : LinearMap.range S.moduleCatToCycles ≤
@@ -337,10 +337,10 @@ private theorem shortComplex_quasiIso_of_criterion
   rw [γ.quasiIso_iff, ConcreteCategory.isIso_iff_bijective]
   change Function.Bijective (Submodule.mapQ _ _ φKmap hφKrange)
   refine mapQ_bijective _ _ (fun y => ?_) (fun x hx => ?_)
-  · obtain ⟨x, hx, w, hw⟩ := hsurj (y : T.X₂) y.2
+  · obtain ⟨x, hx, w, hw⟩ := hsurj (y : T.X₂) y.property
     exact ⟨⟨x, hx⟩, ⟨w, Subtype.ext hw⟩⟩
   · obtain ⟨w, hw⟩ := hx
-    obtain ⟨v, hv⟩ := hinj (x : S.X₂) x.2 ⟨w, congrArg Subtype.val hw⟩
+    obtain ⟨v, hv⟩ := hinj (x : S.X₂) x.property ⟨w, congrArg Subtype.val hw⟩
     exact ⟨v, Subtype.ext hv⟩
 
 /-- The cycle-and-boundary criterion implies that the underlying cochain map of a homomorphism
@@ -357,12 +357,12 @@ theorem quasiIso_of_isQuasiIsomorphism {M N : DifferentialGradedModule.{u, v, w}
       HomologicalComplex.shortComplexFunctor'_map_τ₂, Hom.toCochainMap_f]
   · intro y hy
     obtain ⟨x, hx, hdx, z, hz, hzeq⟩ :=
-      (hf (m + 1)).1 y.1 y.2 (congrArg Subtype.val hy)
+      (hf (m + 1)).1 y.val y.property (congrArg Subtype.val hy)
     refine ⟨⟨x, hx⟩, Subtype.ext hdx, ⟨-z, by simpa using neg_mem hz⟩, Subtype.ext ?_⟩
     exact (map_neg _ _).trans (by rw [hzeq, neg_sub]; rfl)
   · rintro x hx ⟨w, hw⟩
-    obtain ⟨z, hz, hzeq⟩ := (hf (m + 1)).2 x.1 x.2 (congrArg Subtype.val hx)
-      ⟨w.1, by simpa using w.2, congrArg Subtype.val hw⟩
+    obtain ⟨z, hz, hzeq⟩ := (hf (m + 1)).2 x.val x.property (congrArg Subtype.val hx)
+      ⟨w.val, by simpa using w.property, congrArg Subtype.val hw⟩
     exact ⟨⟨z, by simpa using hz⟩, Subtype.ext hzeq⟩
 
 /-! ### Existence of property-(P) resolutions -/

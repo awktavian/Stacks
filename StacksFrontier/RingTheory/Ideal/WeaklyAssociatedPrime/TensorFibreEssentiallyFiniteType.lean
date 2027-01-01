@@ -71,7 +71,7 @@ theorem isLocalizedModule_comp_of_le
   surj y := by
     obtain ⟨⟨y₁, w⟩, hw⟩ := IsLocalizedModule.surj W g y
     obtain ⟨⟨x, u⟩, hu⟩ := IsLocalizedModule.surj U f y₁
-    refine ⟨⟨x, ⟨(u : R) * (w : R), mul_mem (hUW u.2) w.2⟩⟩, ?_⟩
+    refine ⟨⟨x, ⟨(u : R) * (w : R), mul_mem (hUW u.property) w.property⟩⟩, ?_⟩
     simp only [Submonoid.smul_def, LinearMap.coe_comp, Function.comp_apply] at hw hu ⊢
     rw [mul_smul, hw, ← map_smul, hu]
   exists_of_eq {x₁ x₂} heq := by
@@ -83,7 +83,7 @@ theorem isLocalizedModule_comp_of_le
         rw [map_smul, map_smul]
         exact hw)
     simp only [Submonoid.smul_def] at hu
-    exact ⟨⟨(u : R) * (w : R), mul_mem (hUW u.2) w.2⟩, by
+    exact ⟨⟨(u : R) * (w : R), mul_mem (hUW u.property) w.property⟩, by
       simp only [Submonoid.smul_def]
       rw [mul_smul, mul_smul, hu]⟩
 
@@ -372,7 +372,7 @@ theorem isWeaklyAssociatedPrime_tensorProduct_iff_fibre_of_finiteTypeModel
   let : p.IsPrime := Ideal.IsPrime.comap _
   have hp : qA.comap (algebraMap R A) = p := by
     ext r
-    show algebraMap A S (algebraMap R A r) ∈ q ↔ algebraMap R S r ∈ q
+    change algebraMap A S (algebraMap R A r) ∈ q ↔ algebraMap R S r ∈ q
     rw [← IsScalarTower.algebraMap_apply R A S]
   have hdisj : Disjoint (V : Set S) (q : Set S) :=
     Set.disjoint_left.mpr fun s hs hq => hV hs hq
@@ -433,7 +433,7 @@ theorem isWeaklyAssociatedPrime_tensorProduct_iff_fibre_of_essentiallyOfFiniteTy
   let : Module R N₀ := Module.compHom N₀ (algebraMap R A)
   let : IsScalarTower R A N₀ := IsScalarTower.of_algebraMap_smul fun _ _ => rfl
   let : IsScalarTower R S N₀ := IsScalarTower.of_algebraMap_smul fun r m => by
-    show algebraMap R S r • m = algebraMap A S (algebraMap R A r) • m
+    change algebraMap R S r • m = algebraMap A S (algebraMap R A r) • m
     rw [← hcomp]
     rfl
   let : IsLocalizedModule U φ := hφ
@@ -494,7 +494,7 @@ theorem weaklyAssociatedPrimes_tensorProduct_eq_fibrewise_assStacks_of_small
     have heq : (TensorProduct.AlgebraTensorModule.map (LinearMap.id : N →ₗ[S] N)
         M'.subtype).restrictScalars R = M'.subtype.lTensor N :=
       TensorProduct.ext' fun _ _ => rfl
-    show Function.Injective ((TensorProduct.AlgebraTensorModule.map
+    change Function.Injective ((TensorProduct.AlgebraTensorModule.map
       (LinearMap.id : N →ₗ[S] N) M'.subtype).restrictScalars R)
     rw [heq]
     exact Module.Flat.lTensor_preserves_injective_linearMap M'.subtype M'.injective_subtype

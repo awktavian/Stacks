@@ -135,7 +135,7 @@ variable {R : Type*} [CommSemiring R] {M : Type*} [AddCommMonoid M] [Module R M]
 /-- The ordered tensor of `n` vectors, as a multilinear map into the tensor algebra: `v` goes
 to the ordered product `ι(v 0) ⋯ ι(v (n-1))`. -/
 noncomputable def ιMulti (R : Type*) [CommSemiring R] (n : ℕ) {M : Type*} [AddCommMonoid M]
-    [Module R M] : MultilinearMap R (fun _ : Fin n => M) (TensorAlgebra R M) :=
+    [Module R M] : (Fin n → M) →ₘₗ[R] TensorAlgebra R M :=
   (MultilinearMap.mkPiAlgebraFin R n (TensorAlgebra R M)).compLinearMap fun _ =>
     TensorAlgebra.ι R
 
@@ -193,7 +193,7 @@ theorem ιMulti_mem_gradedPiece (n : ℕ) (v : Fin n → M) : ιMulti R n v ∈ 
 /-- The ordered tensor of `n` vectors, as an element of the degree-`n` tensor power: the
 corestriction of `TensorAlgebra.ιMulti` along `TensorAlgebra.ιMulti_mem_gradedPiece`. -/
 noncomputable def ιMultiPow (R : Type*) [CommSemiring R] (n : ℕ) {M : Type*} [AddCommMonoid M]
-    [Module R M] : MultilinearMap R (fun _ : Fin n => M) (gradedPiece R n M) :=
+    [Module R M] : (Fin n → M) →ₘₗ[R] gradedPiece R n M :=
   (ιMulti R n).codRestrict (gradedPiece R n M) (ιMulti_mem_gradedPiece n)
 
 /-- The value of `ιMultiPow` in the tensor algebra is `ιMulti`. -/
@@ -298,17 +298,17 @@ noncomputable def tensorAlgStalkCocone :
     (TensorAlgebra ↑(R.stalk x) ↑(TopCat.Presheaf.stalk F.presheaf x))
   ι :=
     { app := fun U => RingCat.ofHom
-        (TensorAlgebra.mapₛₗ (R.germ U.unop.1 x U.unop.2).hom
-          (germₛₗ F x U.unop.1 U.unop.2))
+        (TensorAlgebra.mapₛₗ (R.germ U.unop.val x U.unop.property).hom
+          (germₛₗ F x U.unop.val U.unop.property))
       naturality := fun U V f => by
         refine RingCat.hom_ext (RingHom.ext fun y => ?_)
         exact (TensorAlgebra.mapₛₗ_eq_comp
           (F.restrictₛₗ ((OpenNhds.inclusion x).op.map f))
-          (germₛₗ F x V.unop.1 V.unop.2) (germₛₗ F x U.unop.1 U.unop.2)
+          (germₛₗ F x V.unop.val V.unop.property) (germₛₗ F x U.unop.val U.unop.property)
           (fun r => (TopCat.Presheaf.germ_res_apply' R
-            ((OpenNhds.inclusion x).op.map f) x V.unop.2 r).symm)
+            ((OpenNhds.inclusion x).op.map f) x V.unop.property r).symm)
           (fun m => (TopCat.Presheaf.germ_res_apply' F.presheaf
-            ((OpenNhds.inclusion x).op.map f) x V.unop.2 m).symm) y).symm }
+            ((OpenNhds.inclusion x).op.map f) x V.unop.property m).symm) y).symm }
 
 /-- Base change of the tensor algebra along the germ maps, out of the stalk of the presheaf of
 sectionwise tensor algebras. -/
@@ -425,24 +425,24 @@ noncomputable def ιTensorStalkCocone :
   pt := AddCommGrpCat.of ↑((tensorAlg F).stalk x)
   ι :=
     { app := fun U => AddCommGrpCat.ofHom
-        (((tensorAlg F).germ U.unop.1 x U.unop.2).hom.toAddMonoidHom.comp
+        (((tensorAlg F).germ U.unop.val x U.unop.property).hom.toAddMonoidHom.comp
           (TensorAlgebra.ι
-            ((R ⋙ forget₂ CommRingCat.{u} RingCat.{u}).obj (op U.unop.1))
-            (M := F.obj (op U.unop.1))).toAddMonoidHom)
+            ((R ⋙ forget₂ CommRingCat.{u} RingCat.{u}).obj (op U.unop.val))
+            (M := F.obj (op U.unop.val))).toAddMonoidHom)
       naturality := fun U V f => by
         refine AddCommGrpCat.hom_ext (AddMonoidHom.ext fun m => ?_)
         exact Eq.trans
           (congrArg (fun z : TensorAlgebra
-              ((R ⋙ forget₂ CommRingCat.{u} RingCat.{u}).obj (op V.unop.1))
-              (F.obj (op V.unop.1)) => (tensorAlg F).germ V.unop.1 x V.unop.2 z)
+              ((R ⋙ forget₂ CommRingCat.{u} RingCat.{u}).obj (op V.unop.val))
+              (F.obj (op V.unop.val)) => (tensorAlg F).germ V.unop.val x V.unop.property z)
             (TensorAlgebra.mapₛₗ_ι
               ((R ⋙ forget₂ CommRingCat.{u} RingCat.{u}).map
                 ((OpenNhds.inclusion x).op.map f)).hom
               (F.restrictₛₗ ((OpenNhds.inclusion x).op.map f)) m).symm)
           (TopCat.Presheaf.germ_res_apply' (tensorAlg F)
-            ((OpenNhds.inclusion x).op.map f) x V.unop.2
-            (TensorAlgebra.ι ((R ⋙ forget₂ CommRingCat.{u} RingCat.{u}).obj (op U.unop.1))
-              (M := F.obj (op U.unop.1)) m)) }
+            ((OpenNhds.inclusion x).op.map f) x V.unop.property
+            (TensorAlgebra.ι ((R ⋙ forget₂ CommRingCat.{u} RingCat.{u}).obj (op U.unop.val))
+              (M := F.obj (op U.unop.val)) m)) }
 
 /-- The additive map from the stalk of `F` to the stalk of the presheaf of sectionwise tensor
 algebras, sending the germ of a section to the germ of its degree-one image. -/
@@ -634,17 +634,17 @@ noncomputable def tensorPowStalkCocone (n : ℕ) :
     (TensorAlgebra.gradedPiece ↑(R.stalk x) n ↑(TopCat.Presheaf.stalk F.presheaf x))
   ι :=
     { app := fun U => AddCommGrpCat.ofHom
-        (TensorAlgebra.powMapₛₗ n (R.germ U.unop.1 x U.unop.2).hom
-          (germₛₗ F x U.unop.1 U.unop.2)).toAddMonoidHom
+        (TensorAlgebra.powMapₛₗ n (R.germ U.unop.val x U.unop.property).hom
+          (germₛₗ F x U.unop.val U.unop.property)).toAddMonoidHom
       naturality := fun U V f => by
         refine AddCommGrpCat.hom_ext (AddMonoidHom.ext fun y => Subtype.ext ?_)
         exact (TensorAlgebra.mapₛₗ_eq_comp
           (F.restrictₛₗ ((OpenNhds.inclusion x).op.map f))
-          (germₛₗ F x V.unop.1 V.unop.2) (germₛₗ F x U.unop.1 U.unop.2)
+          (germₛₗ F x V.unop.val V.unop.property) (germₛₗ F x U.unop.val U.unop.property)
           (fun r => (TopCat.Presheaf.germ_res_apply' R
-            ((OpenNhds.inclusion x).op.map f) x V.unop.2 r).symm)
+            ((OpenNhds.inclusion x).op.map f) x V.unop.property r).symm)
           (fun m => (TopCat.Presheaf.germ_res_apply' F.presheaf
-            ((OpenNhds.inclusion x).op.map f) x V.unop.2 m).symm) _).symm }
+            ((OpenNhds.inclusion x).op.map f) x V.unop.property m).symm) _).symm }
 
 /-- Base change of the `n`-th tensor power along the germ maps, out of the stalk of the presheaf
 of sectionwise tensor powers. -/
@@ -775,7 +775,7 @@ theorem tensorPowStalkL_surjective (n : ℕ) : Function.Surjective (tensorPowSta
     exact congrArg (TensorAlgebra.ιMulti ↑(R.stalk x) n) (funext fun i =>
       (TopCat.Presheaf.germ_res_apply F.presheaf (homOfLE (iInf_le U i)) x hW (t i)).trans (ht i))
   intro z
-  obtain ⟨w, hw, hwz⟩ := hle (by rw [TensorAlgebra.span_range_ιMulti]; exact z.2 :
+  obtain ⟨w, hw, hwz⟩ := hle (by rw [TensorAlgebra.span_range_ιMulti]; exact z.property :
     (z : TensorAlgebra ↑(R.stalk x) ↑(TopCat.Presheaf.stalk F.presheaf x)) ∈ _)
   obtain ⟨v, hv⟩ := hw
   exact ⟨v, Subtype.ext ((congrArg Subtype.val hv).trans hwz)⟩
@@ -1129,7 +1129,6 @@ cannot bridge them. Raising the projection's transparency for these two declarat
 repair; the statements are untouched. The search fails because the sheaf of rings of a ringed
 space is an `instance_reducible` definition rather than a `reducible` one, and the budget cannot be
 raised here since this project forbids `set_option`. -/
-attribute [local implicit_reducible] AlgebraicGeometry.SheafedSpace.sheaf
 
 /-- For the chosen package `SheafOfModules.ringedSpaceAlgebras` of the three algebras of
 Section 17.21, the stalk of the degree-`n` tensor power of a sheaf of modules on a ringed space is

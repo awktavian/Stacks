@@ -103,8 +103,7 @@ theorem exists_surjective_algHom_reduction_tensor
   refine ⟨f, ?_, hfmk⟩
   intro z
   obtain ⟨t, rfl⟩ := Ideal.Quotient.mk_surjective z
-  induction t using TensorProduct.induction_on with
-  | zero => exact ⟨0, by simp⟩
+  induction t using TensorProduct.inductionOn with
   | tmul c s => exact ⟨Ideal.Quotient.mk _ c ⊗ₜ[R] s, hfmk c s⟩
   | add x y hx hy =>
     obtain ⟨a, ha⟩ := hx
@@ -140,7 +139,7 @@ theorem ramificationIdx_eq_finrank_of_totallyRamified_under
   have hmP : m.IsPrime := hm.isPrime
   have hintS : Algebra.IsIntegral R S := IsIntegralClosure.isIntegral_algebra R K₂
   have hmaxdown : (m.under R).IsMaximal :=
-    Ideal.isMaximal_comap_of_isIntegral_of_isMaximal (R := R) (hI := hm) m
+    Ideal.isMaximal_under_of_isIntegral_of_isMaximal (R := R) m
   have hlo : m.LiesOver (IsLocalRing.maximalIdeal R) :=
     ⟨(IsLocalRing.eq_maximalIdeal hmaxdown).symm⟩
   have hRK₂ : Function.Injective (algebraMap R K₂) := by
@@ -175,7 +174,7 @@ theorem ramificationIdx_le_finrank_fiber
       Module.finrank (q.under R).ResidueField ((q.under R).Fiber S) := by
     rw [← Ideal.sum_ramification_inertia_eq_finrank_fiber (q.under R) S]
     exact Finset.single_le_sum
-      (f := fun r : (q.under R).primesOver S => r.1.ramificationIdx R * r.1.inertiaDeg R)
+      (f := fun r : (q.under R).primesOver S => r.val.ramificationIdx R * r.val.inertiaDeg R)
       (fun _ _ => Nat.zero_le _) (Finset.mem_univ (Ideal.primesOver.mk (q.under R) q))
   exact (Nat.le_mul_of_pos_right _ (q.inertiaDeg_pos R)).trans hterm
 
@@ -224,7 +223,7 @@ theorem isWeakSolution_of_totallyRamified_of_ramificationIdx_le
     exact Module.finrank_pos
   · intro q' hq'
     have : q'.IsPrime := hq'.isPrime
-    exact Ideal.ramificationIdx_pos q' D₁.B₁
+    exact Ideal.ramificationIdx_pos D₁.B₁ q'
   · intro q' hq'
     rw [hAside q' hq']
     exact hle q' hq'

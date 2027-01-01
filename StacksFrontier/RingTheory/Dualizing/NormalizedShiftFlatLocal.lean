@@ -68,7 +68,7 @@ public theorem isNormalizedDualizingComplex_totalDerivedExtensionScalars_shift
   have : IsNoetherianRing Ap := IsLocalization.isNoetherianRing p.primeCompl Ap inferInstance
   have hunit : ∀ s : p.primeCompl, IsUnit (algebraMap A R s) := fun s => by
     by_contra hs
-    exact s.2 (hp ▸ ((mem_maximalIdeal (algebraMap A R s)).mpr hs :
+    exact s.property (hp ▸ ((mem_maximalIdeal (algebraMap A R s)).mpr hs :
       (s : A) ∈ (maximalIdeal R).comap (algebraMap A R)))
   let g : Ap →+* R := IsLocalization.lift hunit
   have hg : g.comp (algebraMap A Ap) = algebraMap A R := IsLocalization.lift_comp hunit

@@ -154,7 +154,7 @@ theorem localize_isLocalized_union {M L : Type*} [AddCommGroup M] [Module R M]
     obtain ⟨⟨y, b⟩, hb⟩ := IsLocalizedModule.surj (cechSub f t)
       (LocalizedModule.mkLinearMap (cechSub f t) _) x
     obtain ⟨⟨m, a⟩, ha⟩ := IsLocalizedModule.surj (Submonoid.closure (f '' (↑s : Set (Fin r)))) l y
-    refine ⟨⟨m, ⟨a * b, mul_mem_closure_union f s t a.2 b.2⟩⟩, ?_⟩
+    refine ⟨⟨m, ⟨a * b, mul_mem_closure_union f s t a.property b.property⟩⟩, ?_⟩
     change ((a : R) * b) • x = _
     rw [mul_smul]
     change (a : R) • (b • x) = _
@@ -168,7 +168,7 @@ theorem localize_isLocalized_union {M L : Type*} [AddCommGroup M] [Module R M]
       (show l (b • _) =
         l (b • _) by
         simpa only [Submonoid.smul_def, map_smul] using hb)
-    refine ⟨⟨a * b, mul_mem_closure_union f s t a.2 b.2⟩, ?_⟩
+    refine ⟨⟨a * b, mul_mem_closure_union f s t a.property b.property⟩, ?_⟩
     simpa only [Submonoid.smul_def, mul_smul] using ha
 
 /-- The composite of the localization maps at `s` and then at `t` is a localization at the
@@ -403,13 +403,13 @@ public noncomputable def compatibleSectionsMap
     {X Y : ModuleGlueingDatum.{u, v, w} S f comparison}
     (g : ModuleGlueingMap S f comparison X Y) :
     compatibleSections S f comparison X →ₗ[R] compatibleSections S f comparison Y where
-  toFun x := ⟨⟨g.generic x.1.1, fun i ↦ g.localPiece i (x.1.2 i)⟩, by
+  toFun x := ⟨⟨g.generic x.val.1, fun i ↦ g.localPiece i (x.val.2 i)⟩, by
     constructor
     · intro i
-      rw [g.alpha_compatibility, x.2.1]
+      rw [g.alpha_compatibility, x.property.1]
       rfl
     · intro i j
-      rw [g.alphaIJ_compatibility, x.2.2, localizedMap_mk]
+      rw [g.alphaIJ_compatibility, x.property.2, localizedMap_mk]
       rfl⟩
   map_add' x y := Subtype.ext (Prod.ext (map_add _ _ _) (funext fun i ↦ map_add _ _ _))
   map_smul' a x := Subtype.ext (Prod.ext
@@ -590,7 +590,7 @@ public noncomputable def canonicalDatum (M : ModuleCat.{max u v w} R) :
         ⟨a, cechSub_le_closure f (t := {k} ∪ ({j} ∪ {i})) (by
           intro x hx
           simp only [Finset.mem_union, Finset.mem_singleton] at *
-          tauto) a.2⟩
+          tauto) a.property⟩
     apply IsLocalizedModule.ext (cechSub f ({j} ∪ {k}))
       (LocalizedModule.mkLinearMap (cechSub f ({j} ∪ {k})) _) hu
     have hi : ∀ a : Submonoid.powers (f i),
@@ -604,7 +604,7 @@ public noncomputable def canonicalDatum (M : ModuleCat.{max u v w} R) :
           (canonicalLocalMk f M k))
         ⟨a, ?_⟩
       apply cechSub_le_closure f (s := {i}) (t := {k} ∪ ({j} ∪ {i})) (by simp)
-      simpa only [cechSub, Finset.prod_singleton] using a.2
+      simpa only [cechSub, Finset.prod_singleton] using a.property
     apply IsLocalizedModule.ext (Submonoid.powers (f i)) (canonicalLocalMk f M i) hi
     ext m
     simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, iterated_symm_mk,
@@ -659,7 +659,7 @@ public noncomputable def canonicalDatumMap {M N : ModuleCat.{max u v w} R} (g : 
     apply IsLocalizedModule.ext (Submonoid.powers (f i)) (canonicalLocalMk f M i)
       (fun a ↦ IsLocalizedModule.map_units (S := cechSub f {i})
         (LocalizedModule.mkLinearMap (cechSub f {i}) _)
-        ⟨a, by simpa only [cechSub, Finset.prod_singleton] using a.2⟩)
+        ⟨a, by simpa only [cechSub, Finset.prod_singleton] using a.property⟩)
     ext m
     change canonicalAlphaIJ f N i j (LocalizedModule.mkLinearMap _ _
       (canonicalLocalMap f g i (canonicalLocalMk f M i m))) = _

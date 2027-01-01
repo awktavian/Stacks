@@ -105,9 +105,8 @@ noncomputable def tensorStructureSheafIso (O : Sheaf J CommRingCat.{w})
     (M : _root_.SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf O)) :
     ((Stacks.SheafOfModules.Tensor.sheafTensor (J := J) (O)).obj M).obj
         (_root_.SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf O)) ≅ M :=
-  (PresheafOfModules.sheafification (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf O).obj)).mapIso (ρ_ M.val) ≪≫
-    (asIso (PresheafOfModules.sheafificationAdjunction
-      (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf O).obj)).counit).app M
+  (Stacks.SheafOfModules.Tensor.sheafification O).mapIso (ρ_ M.val) ≪≫
+    (asIso (Stacks.SheafOfModules.Tensor.sheafificationAdjunction O).counit).app M
 
 /-- **The tensor product of two sheaves of modules, read as a functor of its first variable.**
 `TensorColimits.tensorLeft J O G` fixes `G` as the *left* factor, so its value at `F` is
@@ -118,10 +117,10 @@ noncomputable def tensorSwapTensorLeftIso (O : Sheaf J CommRingCat.{w})
     ((Stacks.SheafOfModules.Tensor.sheafTensor O).obj F).obj G ≅
       ((Stacks.SheafOfModules.Tensor.sheafTensor (J := J) (O)).obj G).obj F :=
   letI : SymmetricCategory (PresheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf O).obj) :=
-    PresheafOfModules.symmetricCategory (R := O.obj)
-  (PresheafOfModules.sheafification
-    (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf O).obj)).mapIso (β_ F.val G.val)
+    PresheafOfModulesOfCommRing.symmetricCategory (R := O.obj)
+  (Stacks.SheafOfModules.Tensor.sheafification O).mapIso (β_ F.val G.val)
 
+omit [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})] in
 /-- **The tensor product of a coherent sheaf of modules with a free sheaf of modules of finite
 rank is coherent.**  Tensoring on the left by `G` preserves the coproduct of copies of the
 structure sheaf that defines `SheafOfModules.free ι`, and each factor becomes `G` by
@@ -142,6 +141,7 @@ theorem isCoherentOnSite_tensorLeft_free (O : Sheaf J CommRingCat.{w})
         (fun _ => (tensorStructureSheafIso O G).symm)).symm)
     (isCoherentOnSite_sigma (fun _ : ι => G) (fun _ => hG))
 
+omit [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})] in
 /-- **The tensor product of a globally finitely presented sheaf of modules with a coherent sheaf
 of modules is coherent.**
 

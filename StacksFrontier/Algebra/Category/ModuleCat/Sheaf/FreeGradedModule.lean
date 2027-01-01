@@ -219,7 +219,7 @@ variable {S}
 
 /-- Restriction of indices along a morphism of the site. -/
 abbrev Index.map {U V : Cᵒᵖ} (f : U ⟶ V) (p : S.Index U) : S.Index V :=
-  ⟨p.1, S.sheaf.obj.map f p.2.1, S.hasDegree_map f p.2.2⟩
+  ⟨p.1, S.sheaf.obj.map f p.2.val, S.hasDegree_map f p.2.property⟩
 
 /-- Two indices of the same degree agree as soon as their sections do. -/
 theorem Index.mk_eq {U : Cᵒᵖ} {i : ℤ} {s s' : S.sheaf.obj.obj U} (hs : S.HasDegree U s i)
@@ -652,12 +652,12 @@ noncomputable def presActComp (n i : ℤ) (U : Cᵒᵖ) (p : S.Index U) :
       ((A.piece i).val.obj U →+ freeSections A S (n + i) U) :=
   AddMonoidHom.mk'
     (fun x => AddMonoidHom.mk'
-      (fun b => freeOf A S (n + i) U p.1 p.2.1 p.2.2
+      (fun b => freeOf A S (n + i) U p.1 p.2.val p.2.property
         (castHom A.piece (freeDeg n i p.1) U ((A.mul (n - p.1) i).app U x b)))
       (fun b b' => by rw [map_add, map_add, freeOf_add]))
     (fun x x' => by
       ext b : 1
-      change freeOf A S (n + i) U p.1 p.2.1 p.2.2
+      change freeOf A S (n + i) U p.1 p.2.val p.2.property
           (castHom A.piece (freeDeg n i p.1) U ((A.mul (n - p.1) i).app U (x + x') b)) = _
       rw [(A.mul (n - p.1) i).map_add_left, map_add, freeOf_add]
       rfl)
@@ -808,7 +808,7 @@ noncomputable def liftAdd (n : ℤ) (U : Cᵒᵖ) :
   _root_.DirectSum.toAddMonoid fun p =>
     AddMonoidHom.mk'
       (fun x => castHom N.piece (freeDegAdd n p.1) U
-        (N.smul p.1 (n - p.1) U (g.app p.1 U p.2.1 p.2.2) x))
+        (N.smul p.1 (n - p.1) U (g.app p.1 U p.2.val p.2.property) x))
       (fun x y => by rw [map_add, map_add])
 
 /-- The lift of a generator family `g` sends the summand `s · x` to `g s` acted on by `x`. -/
@@ -905,7 +905,8 @@ noncomputable def dPres (n : ℤ) (U : Cᵒᵖ) :
     freeSections D.toGradedAlgebra S n U →+ freeSections D.toGradedAlgebra S (n + 1) U :=
   _root_.DirectSum.toAddMonoid fun p =>
     AddMonoidHom.mk'
-      (fun x => (Int.negOnePow p.1 : ℤ) • freeOf D.toGradedAlgebra S (n + 1) U p.1 p.2.1 p.2.2
+      (fun x => (Int.negOnePow p.1 : ℤ) •
+          freeOf D.toGradedAlgebra S (n + 1) U p.1 p.2.val p.2.property
         (castHom D.toGradedAlgebra.piece (dDeg n p.1) U
           (homSections (D.complex.d (n - p.1) (n - p.1 + 1)) U x)))
       (fun x y => by rw [map_add, map_add, freeOf_add, smul_add])

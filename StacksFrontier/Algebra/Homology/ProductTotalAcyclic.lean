@@ -194,9 +194,9 @@ private lemma exists_productTotal_primitive :
   choose b hb₁ hb₂ using carried_step hK n x hx
   let Y : ∀ p : ℕ, {a : (K.X p).X (n - (p : ℤ)) // Carried K n x p a} := fun p =>
     Nat.rec (motive := fun p => {a : (K.X p).X (n - (p : ℤ)) // Carried K n x p a})
-      ⟨a₀, hI₀⟩ (fun p a => ⟨b p a.1 a.2, hb₂ p a.1 a.2⟩) p
-  let y : K.productTotalX n := fun i => ((K.X i.1.1).XIsoOfEq
-    (show n - (i.1.1 : ℤ) = i.1.2 by have := i.2; omega)).hom (Y i.1.1).1
+      ⟨a₀, hI₀⟩ (fun p a => ⟨b p a.val a.property, hb₂ p a.val a.property⟩) p
+  let y : K.productTotalX n := fun i => ((K.X i.val.1).XIsoOfEq
+    (show n - (i.val.1 : ℤ) = i.val.2 by have := i.property; omega)).hom (Y i.val.1).val
   refine ⟨y, ?_⟩
   funext ⟨⟨p, q⟩, h⟩
   rcases p with _ | p
@@ -204,18 +204,19 @@ private lemma exists_productTotal_primitive :
     rw [K.productTotalD_apply_zero_left n y (n + 1 - ((0 : ℕ) : ℤ)) (n - ((0 : ℕ) : ℤ))
       (by ring) h (by push_cast; ring)]
     change (K.X 0).d (n - ((0 : ℕ) : ℤ)) (n + 1 - ((0 : ℕ) : ℤ))
-      (((K.X 0).XIsoOfEq (by push_cast; ring)).hom (Y 0).1) = _
+      (((K.X 0).XIsoOfEq (by push_cast; ring)).hom (Y 0).val) = _
     simp only [HomologicalComplex.XIsoOfEq_rfl, Iso.refl_hom, ConcreteCategory.id_apply]
     exact ha₀
   · obtain rfl : q = n - (p : ℤ) := by push_cast at h ⊢; omega
     rw [K.productTotalD_apply_succ n y p (n - (p : ℤ)) (n - ((p + 1 : ℕ) : ℤ))
       (by push_cast; ring) h (by push_cast; ring)]
     change (K.d p (p + 1)).f (n - (p : ℤ))
-        (((K.X p).XIsoOfEq (by ring)).hom (Y p).1) +
+        (((K.X p).XIsoOfEq (by ring)).hom (Y p).val) +
       ((-1 : ℤ) ^ (p + 1)) • (K.X (p + 1)).d (n - ((p + 1 : ℕ) : ℤ)) (n - (p : ℤ))
-        (((K.X (p + 1)).XIsoOfEq (by push_cast; ring)).hom (Y (p + 1)).1) = _
+        (((K.X (p + 1)).XIsoOfEq (by push_cast; ring)).hom (Y (p + 1)).val) = _
     simp only [HomologicalComplex.XIsoOfEq_rfl, Iso.refl_hom, ConcreteCategory.id_apply]
-    rw [show (Y (p + 1)).1 = b p (Y p).1 (Y p).2 from rfl, hb₁ p (Y p).1 (Y p).2,
+    rw [show (Y (p + 1)).val = b p (Y p).val (Y p).property from rfl,
+        hb₁ p (Y p).val (Y p).property,
       sign_sq_smul]
     abel
 

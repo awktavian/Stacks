@@ -236,7 +236,7 @@ theorem polyGradedHom_map (I : Ideal A) (x : Fin c → A) (hx : ∀ i, x i ∈ I
     Ideal.mul_mem_left _ _ (prod_pow_mem_pow_of_sum_eq I x hx e
       (Stacks.RegularLocalRing.Domain.qrMdeg_eq_of_mem_support hP he))
   have hsum : (∑ e ∈ P.support.attach,
-        (⟨P.coeff e.1 * ∏ i, x i ^ e.1 i, hterm e.1 e.2⟩ : ↥(I ^ n)))
+        (⟨P.coeff e.val * ∏ i, x i ^ e.val i, hterm e.val e.property⟩ : ↥(I ^ n)))
       = ⟨MvPolynomial.eval x P, eval_mem_pow_of_isHomogeneous I x hx hP⟩ := by
     refine Subtype.ext ?_
     rw [AddSubmonoidClass.coe_finsetSum,
@@ -244,17 +244,19 @@ theorem polyGradedHom_map (I : Ideal A) (x : Fin c → A) (hx : ∀ i, x i ∈ I
     exact (MvPolynomial.eval_eq' x P).symm
   calc polyGradedHom I x hx (P.map (Ideal.Quotient.mk I))
       = ∑ e ∈ P.support.attach,
-          classOfPow I n ⟨P.coeff e.1 * ∏ i, x i ^ e.1 i, hterm e.1 e.2⟩ := by
+          classOfPow I n ⟨P.coeff e.val * ∏ i, x i ^ e.val i, hterm e.val e.property⟩ := by
         conv_lhs => rw [P.as_sum]
         simp only [map_sum]
         rw [← Finset.sum_attach P.support fun e => polyGradedHom I x hx
           (MvPolynomial.map (Ideal.Quotient.mk I) (MvPolynomial.monomial e (P.coeff e)))]
         refine Finset.sum_congr rfl fun e _ => ?_
         rw [MvPolynomial.map_monomial]
-        exact polyGradedHom_monomial I x hx e.1 (P.coeff e.1)
-          (Stacks.RegularLocalRing.Domain.qrMdeg_eq_of_mem_support hP e.2) (hterm e.1 e.2)
+        exact polyGradedHom_monomial I x hx e.val (P.coeff e.val)
+          (Stacks.RegularLocalRing.Domain.qrMdeg_eq_of_mem_support hP e.property) (hterm e.val
+              e.property)
     _ = classOfPow I n (∑ e ∈ P.support.attach,
-          ⟨P.coeff e.1 * ∏ i, x i ^ e.1 i, hterm e.1 e.2⟩) := (map_sum (classOfPow I n) _ _).symm
+          ⟨P.coeff e.val * ∏ i, x i ^ e.val i, hterm e.val e.property⟩) := (map_sum (classOfPow I n)
+              _ _).symm
     _ = classOfPow I n ⟨MvPolynomial.eval x P, eval_mem_pow_of_isHomogeneous I x hx hP⟩ := by
         rw [hsum]
 
@@ -291,9 +293,9 @@ private theorem exists_isHomogeneous_polyGradedHom_eq (I : Ideal A) (x : Fin c �
   | _ z =>
     obtain ⟨P, hPhom, hPev⟩ :=
       (Ideal.mem_span_pow_iff_exists_isHomogeneous x (z : A)).1
-        (by rw [hI]; simpa only [ring_power_eq] using z.2)
+        (by rw [hI]; simpa only [ring_power_eq] using z.property)
     refine ⟨P.map (Ideal.Quotient.mk I), hPhom.map _, ?_⟩
-    have hz' : (z : A) ∈ I ^ n := by simpa only [ring_power_eq] using z.2
+    have hz' : (z : A) ∈ I ^ n := by simpa only [ring_power_eq] using z.property
     have hstep : classOfPow I n ⟨MvPolynomial.eval x P,
         eval_mem_pow_of_isHomogeneous I x hx hPhom⟩ = classOfPow I n ⟨(z : A), hz'⟩ :=
       classOfPow_congr I rfl hPev

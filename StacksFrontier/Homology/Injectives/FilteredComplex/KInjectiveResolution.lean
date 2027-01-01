@@ -75,7 +75,7 @@ noncomputable def filtrationQuotientMap
     {K J : CochainComplex.Filtered A} (f : K ⟶ J) (p : ℤ) :
     cokernel (K.filtration.ι.app (op p)) ⟶
       cokernel (J.filtration.ι.app (op p)) :=
-  cokernel.map _ _ (f.natTrans.app (op p)) f.hom (f.comm (op p)).symm
+  cokernel.map _ _ (f.natTrans.app (op p)) f.hom (f.comm (op p))
 
 /-- The quotient map of a filtered complex is natural: composing with the
 projection onto `K/F^pK` agrees with the map on the underlying complexes. -/
@@ -93,7 +93,7 @@ noncomputable def filtrationSubquotientMap
     cokernel (K.filtration.diagram.map (opHomOfLE h)) ⟶
       cokernel (J.filtration.diagram.map (opHomOfLE h)) :=
   cokernel.map _ _ (f.natTrans.app (op p')) (f.natTrans.app (op p))
-    (f.natTrans.naturality (opHomOfLE h))
+    (f.natTrans.naturality (opHomOfLE h)).symm
 
 /-- The subquotient map of a filtered complex is natural: composing with the
 projection onto `F^pK/F^{p'}K` agrees with the map on the `p`-th steps. -/
@@ -389,7 +389,7 @@ private noncomputable abbrev correctionTail [IsGrothendieckAbelian.{w'} A]
     (K : CochainComplex.Filtered A)
     (R : FunctorialKInjectiveResolution A) (p : ℤ) :
     CochainComplex A ℤ :=
-  ∏ᶜ fun q : {q : ℤ // p < q} => (stepData K R q.1).E
+  ∏ᶜ fun q : {q : ℤ // p < q} => (stepData K R q.val).E
 
 /-- The second coordinate of the `p`-th graph: into the envelope at index `q` it
 is the composite through the transition map when `q ≤ p`, and the projection
@@ -407,7 +407,7 @@ private noncomputable def stepCorrectionMap [IsGrothendieckAbelian.{w'} A]
           (stepData K R q).t
     else
       (biprod.snd : _ ⟶ correctionTail K R p) ≫
-        Pi.π (fun r : {r : ℤ // p < r} => (stepData K R r.1).E)
+        Pi.π (fun r : {r : ℤ // p < r} => (stepData K R r.val).E)
           ⟨q, lt_of_not_ge h⟩)
 
 /-- The `p`-th step of the resolved filtration, as a map into the ambient
@@ -432,7 +432,7 @@ private lemma stepCorrectionMap_π_self [IsGrothendieckAbelian.{w'} A]
         (stepData K R p).t := by
   classical
   unfold stepCorrectionMap correctionTail correctionProduct
-  rw [Pi.lift_π]
+  rw [Pi.lift_comp_π]
   simp only [dite_eq_left le_rfl]
   have h : (opHomOfLE (le_refl p) : op p ⟶ op p) = 𝟙 _ := Subsingleton.elim _ _
   simp [h]
@@ -449,7 +449,7 @@ private lemma stepCorrectionMap_π_le [IsGrothendieckAbelian.{w'} A]
           (stepData K R q).t := by
   classical
   unfold stepCorrectionMap correctionTail correctionProduct
-  rw [Pi.lift_π]
+  rw [Pi.lift_comp_π]
   simp only [dite_eq_left h]
 
 /-- The `q`-th component of the `p`-th correction map for `p < q`. -/
@@ -460,10 +460,10 @@ private lemma stepCorrectionMap_π_gt [IsGrothendieckAbelian.{w'} A]
     stepCorrectionMap K R p ≫
         Pi.π (fun r : ℤ => (stepData K R r).E) q =
       (biprod.snd : _ ⟶ correctionTail K R p) ≫
-        Pi.π (fun r : {r : ℤ // p < r} => (stepData K R r.1).E) ⟨q, h⟩ := by
+        Pi.π (fun r : {r : ℤ // p < r} => (stepData K R r.val).E) ⟨q, h⟩ := by
   classical
   unfold stepCorrectionMap correctionTail correctionProduct
-  rw [Pi.lift_π]
+  rw [Pi.lift_comp_π]
   simp [not_le.mpr h]
 
 /-- Evaluating the tail product in a fixed degree is again a product. -/
@@ -472,10 +472,10 @@ private noncomputable def correctionTailEvalIsLimit [IsGrothendieckAbelian.{w'} 
     (R : FunctorialKInjectiveResolution A) (p n : ℤ) :
     IsLimit (Fan.mk ((correctionTail K R p).X n)
       (fun q : {q : ℤ // p < q} =>
-        (Pi.π (fun r : {r : ℤ // p < r} => (stepData K R r.1).E) q).f n)) := by
+        (Pi.π (fun r : {r : ℤ // p < r} => (stepData K R r.val).E) q).f n)) := by
   unfold correctionTail
   exact Stacks.Injectives.KInjectiveProduct.productEvalIsLimit
-    (fun r : {r : ℤ // p < r} => (stepData K R r.1).E) n
+    (fun r : {r : ℤ // p < r} => (stepData K R r.val).E) n
 
 /-- The `p`-th correction map is degreewise monic. -/
 private lemma stepCorrectionMap_mono_f [IsGrothendieckAbelian.{w'} A]
@@ -493,11 +493,11 @@ private lemma stepCorrectionMap_mono_f [IsGrothendieckAbelian.{w'} A]
     exact congrArg (fun f => f.f n) (stepCorrectionMap_π_self K R p)
   have htail (q : {q : ℤ // p < q}) :
       (stepCorrectionMap K R p).f n ≫
-        (Pi.π (fun r : ℤ => (stepData K R r).E) q.1).f n =
+        (Pi.π (fun r : ℤ => (stepData K R r).E) q.val).f n =
         (biprod.snd : S ⊞ correctionTail K R p ⟶ correctionTail K R p).f n ≫
-          (Pi.π (fun r : {r : ℤ // p < r} => (stepData K R r.1).E) q).f n := by
+          (Pi.π (fun r : {r : ℤ // p < r} => (stepData K R r.val).E) q).f n := by
     rw [← HomologicalComplex.comp_f, ← HomologicalComplex.comp_f]
-    exact congrArg (fun f => f.f n) (stepCorrectionMap_π_gt K R q.2)
+    exact congrArg (fun f => f.f n) (stepCorrectionMap_π_gt K R q.property)
   constructor
   intro X f g hfg
   apply HomologicalComplex.biprodX_ext_to
@@ -507,14 +507,14 @@ private lemma stepCorrectionMap_mono_f [IsGrothendieckAbelian.{w'} A]
       (by simpa only [Category.assoc] using h)
   · apply (correctionTailEvalIsLimit K R p n).hom_ext
     rintro ⟨q⟩
-    have h := hfg =≫ (Pi.π (fun r : ℤ => (stepData K R r).E) q.1).f n
+    have h := hfg =≫ (Pi.π (fun r : ℤ => (stepData K R r).E) q.val).f n
     simp only [Category.assoc, htail q] at h
-    show (f ≫ (biprod.snd : S ⊞ correctionTail K R p ⟶
+    change (f ≫ (biprod.snd : S ⊞ correctionTail K R p ⟶
         correctionTail K R p).f n) ≫
-        (Pi.π (fun r : {r : ℤ // p < r} => (stepData K R r.1).E) q).f n =
+        (Pi.π (fun r : {r : ℤ // p < r} => (stepData K R r.val).E) q).f n =
       (g ≫ (biprod.snd : S ⊞ correctionTail K R p ⟶
         correctionTail K R p).f n) ≫
-        (Pi.π (fun r : {r : ℤ // p < r} => (stepData K R r.1).E) q).f n
+        (Pi.π (fun r : {r : ℤ // p < r} => (stepData K R r.val).E) q).f n
     simpa only [Category.assoc] using h
 
 /-- The `p`-th step of the resolved filtration is degreewise monic. -/
@@ -530,8 +530,8 @@ private lemma correctionTail_contractible [IsGrothendieckAbelian.{w'} A]
     (R : FunctorialKInjectiveResolution A) (p : ℤ) :
     Nonempty (Homotopy (𝟙 (correctionTail K R p)) 0) :=
   product_contractible
-    (fun q : {q : ℤ // p < q} => (stepData K R q.1).E)
-    (fun q => (stepData K R q.1).contractible_E)
+    (fun q : {q : ℤ // p < q} => (stepData K R q.val).E)
+    (fun q => (stepData K R q.val).contractible_E)
 
 /-- The tail product of acyclic envelopes has injective terms. -/
 private lemma correctionTail_terms_injective [IsGrothendieckAbelian.{w'} A]
@@ -539,8 +539,8 @@ private lemma correctionTail_terms_injective [IsGrothendieckAbelian.{w'} A]
     (R : FunctorialKInjectiveResolution A) (p : ℤ) :
     ∀ n, Injective ((correctionTail K R p).X n) :=
   product_terms_injective
-    (fun q : {q : ℤ // p < q} => (stepData K R q.1).E)
-    (fun q n => (stepData K R q.1).injective_E n)
+    (fun q : {q : ℤ // p < q} => (stepData K R q.val).E)
+    (fun q n => (stepData K R q.val).injective_E n)
 
 /-- The source of the `p`-th step of the resolved filtration is K-injective. -/
 private lemma stepGraph_source_isKInjective [IsGrothendieckAbelian.{w'} A]
@@ -577,7 +577,7 @@ private noncomputable def stepGraphTransition [IsGrothendieckAbelian.{w'} A]
     (Pi.lift (fun q : {q : ℤ // p < q} =>
       stepGraph K R p' ≫
         (biprod.snd : ambient K R ⟶ correctionProduct K R) ≫
-          Pi.π (fun r : ℤ => (stepData K R r).E) q.1))
+          Pi.π (fun r : ℤ => (stepData K R r).E) q.val))
 
 /-- The first coordinate of the `p`-th step of the resolved filtration. -/
 private lemma stepGraph_fst [IsGrothendieckAbelian.{w'} A]
@@ -616,13 +616,13 @@ private lemma stepGraphTransition_tail_π [IsGrothendieckAbelian.{w'} A]
     {p p' : ℤ} (h : p ≤ p') (q : {q : ℤ // p < q}) :
     stepGraphTransition K R h ≫
         (biprod.snd : _ ⟶ correctionTail K R p) ≫
-          Pi.π (fun r : {r : ℤ // p < r} => (stepData K R r.1).E) q =
+          Pi.π (fun r : {r : ℤ // p < r} => (stepData K R r.val).E) q =
       stepGraph K R p' ≫
         (biprod.snd : ambient K R ⟶ correctionProduct K R) ≫
-          Pi.π (fun r : ℤ => (stepData K R r).E) q.1 := by
+          Pi.π (fun r : ℤ => (stepData K R r).E) q.val := by
   rw [← Category.assoc]
   unfold stepGraphTransition
-  rw [biprod.lift_snd, Pi.lift_π]
+  rw [biprod.lift_snd, Pi.lift_comp_π]
 
 /-- The transition maps are compatible with the inclusions into the ambient
 complex, so the steps really do form a filtration. -/
@@ -756,7 +756,7 @@ private noncomputable def stepComparison [IsGrothendieckAbelian.{w'} A]
     (Pi.lift (fun q : {q : ℤ // p < q} =>
       K.filtration.ι.app (op p) ≫ ambientMap K R ≫
         (biprod.snd : ambient K R ⟶ correctionProduct K R) ≫
-          Pi.π (fun r : ℤ => (stepData K R r).E) q.1))
+          Pi.π (fun r : ℤ => (stepData K R r).E) q.val))
 
 /-- The `q`-th correction component of the ambient comparison map. -/
 private lemma ambientMap_correction_π [IsGrothendieckAbelian.{w'} A]
@@ -770,7 +770,7 @@ private lemma ambientMap_correction_π [IsGrothendieckAbelian.{w'} A]
     (biprod.snd : ambient K R ⟶ correctionProduct K R)
     (Pi.π (fun r : ℤ => (stepData K R r).E) q)]
   unfold ambientMap
-  rw [biprod.lift_snd, Category.assoc, Pi.lift_π]
+  rw [biprod.lift_snd, Category.assoc, Pi.lift_comp_π]
 
 /-- The first coordinate of the step comparison map. -/
 private lemma stepComparison_fst [IsGrothendieckAbelian.{w'} A]
@@ -788,14 +788,14 @@ private lemma stepComparison_tail_π [IsGrothendieckAbelian.{w'} A]
     {p q : ℤ} (h : p < q) :
     stepComparison K R p ≫
         (biprod.snd : _ ⟶ correctionTail K R p) ≫
-          Pi.π (fun r : {r : ℤ // p < r} => (stepData K R r.1).E)
+          Pi.π (fun r : {r : ℤ // p < r} => (stepData K R r.val).E)
             ⟨q, h⟩ =
       K.filtration.ι.app (op p) ≫ ambientMap K R ≫
         (biprod.snd : ambient K R ⟶ correctionProduct K R) ≫
           Pi.π (fun r : ℤ => (stepData K R r).E) q := by
   rw [← Category.assoc]
   unfold stepComparison
-  rw [biprod.lift_snd, Pi.lift_π]
+  rw [biprod.lift_snd, Pi.lift_comp_π]
 
 /-- The step comparison maps are compatible with the inclusions of the
 filtration steps, so they assemble into a morphism of filtered complexes. -/
@@ -930,14 +930,14 @@ quasi-isomorphism on cokernels. -/
 private lemma quasiIso_cokernel_map
     {X Y X' Y' : CochainComplex A ℤ}
     (f : X ⟶ Y) (g : X' ⟶ Y') [Mono f] [Mono g]
-    (a : X ⟶ X') (b : Y ⟶ Y') (w : f ≫ b = a ≫ g)
+    (a : X ⟶ X') (b : Y ⟶ Y') (w : a ≫ g = f ≫ b)
     [QuasiIso a] [QuasiIso b] :
     QuasiIso (cokernel.map f g a b w) := by
   let φ : cokernelShortComplex f ⟶ cokernelShortComplex g :=
     { τ₁ := a
       τ₂ := b
       τ₃ := cokernel.map f g a b w
-      comm₁₂ := w.symm
+      comm₁₂ := w
       comm₂₃ := by simp }
   exact HomologicalComplex.HomologySequence.quasiIso_τ₃ φ
     (cokernelShortComplex_shortExact f) (cokernelShortComplex_shortExact g)
@@ -1001,7 +1001,7 @@ theorem exists_filtered_quasiIso_isKInjective [IsGrothendieckAbelian.{w'} A]
     let : QuasiIso j.hom := ambientMap_quasiIso K R
     exact quasiIso_cokernel_map
       (K.filtration.ι.app (op p)) (J.filtration.ι.app (op p))
-      (j.natTrans.app (op p)) j.hom (j.comm (op p)).symm
+      (j.natTrans.app (op p)) j.hom (j.comm (op p))
   · intro p p' h
     let : QuasiIso (j.natTrans.app (op p')) := stepComparison_quasiIso K R p'
     let : QuasiIso (j.natTrans.app (op p)) := stepComparison_quasiIso K R p
@@ -1009,6 +1009,6 @@ theorem exists_filtered_quasiIso_isKInjective [IsGrothendieckAbelian.{w'} A]
       (K.filtration.diagram.map (opHomOfLE h))
       (J.filtration.diagram.map (opHomOfLE h))
       (j.natTrans.app (op p')) (j.natTrans.app (op p))
-      (j.natTrans.naturality (opHomOfLE h))
+      (j.natTrans.naturality (opHomOfLE h)).symm
 
 end Stacks.Injectives

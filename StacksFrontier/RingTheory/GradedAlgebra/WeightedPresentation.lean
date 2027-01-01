@@ -119,7 +119,7 @@ theorem exists_fin_homogeneous_adjoin_eq_top (grading : ℕ → Submodule k P)
   let b : Module.Basis (Fin (Module.finrank k (grading 0))) k (grading 0) :=
     Module.finBasis k (grading 0)
   let ι := Sum {y : P // y ∈ s} (Fin (Module.finrank k (grading 0)))
-  let w : ι → P := Sum.elim (fun y => y.1) (fun j => (b j : grading 0))
+  let w : ι → P := Sum.elim (fun y => y.val) (fun j => (b j : grading 0))
   let T : Subalgebra k P := Algebra.adjoin k (Set.range w)
   have hzero : ∀ y : grading 0, (y : P) ∈ T := by
     intro y
@@ -139,9 +139,9 @@ theorem exists_fin_homogeneous_adjoin_eq_top (grading : ℕ → Submodule k P)
     | mul z₁ z₂ _ _ ih₁ ih₂ => exact T.mul_mem ih₁ ih₂
   have hgen : Algebra.adjoin k (Set.range w) = ⊤ :=
     eq_top_iff.mpr fun y _ => hcontains y (by rw [hsgen]; exact Set.mem_univ y)
-  let chooseDeg : (y : {y : P // y ∈ s}) → ℕ := fun y => Classical.choose (hshom y.1 y.2)
-  have chooseDeg_spec (y : {y : P // y ∈ s}) : y.1 ∈ grading (chooseDeg y) :=
-    Classical.choose_spec (hshom y.1 y.2)
+  let chooseDeg : (y : {y : P // y ∈ s}) → ℕ := fun y => Classical.choose (hshom y.val y.property)
+  have chooseDeg_spec (y : {y : P // y ∈ s}) : y.val ∈ grading (chooseDeg y) :=
+    Classical.choose_spec (hshom y.val y.property)
   let dg : ι → ℕ := Sum.elim chooseDeg fun _ => 0
   have hw : ∀ i : ι, w i ∈ grading (dg i) := by
     rintro (y | j)
@@ -197,7 +197,7 @@ theorem exists_weightedGradedPresentation (grading : ℕ → Submodule k P)
     fun _ _ hF => aeval_mem_grading_of_isWeightedHomogeneous grading hx hF,
     S.card, fun j => ((eqv.symm j : ℕ × MvPolynomial (Fin n) k)).1,
     fun j => ((eqv.symm j : ℕ × MvPolynomial (Fin n) k)).2, fun j => ?_, ?_⟩
-  · exact hShom _ (eqv.symm j).2
+  · exact hShom _ (eqv.symm j).property
   · rw [← hSspan]
     congr 1
     ext p
@@ -205,7 +205,7 @@ theorem exists_weightedGradedPresentation (grading : ℕ → Submodule k P)
     · rintro ⟨q, hq, rfl⟩
       exact ⟨eqv ⟨q, hq⟩, by simp⟩
     · rintro ⟨j, rfl⟩
-      exact ⟨_, (eqv.symm j).2, rfl⟩
+      exact ⟨_, (eqv.symm j).property, rfl⟩
 
 end GradedAlgebra
 

@@ -114,10 +114,10 @@ private theorem mem_associatedPrimes_of_annihilator_span_singleton_squeeze {R N 
       (⟨q, hq.isPrime⟩ : PrimeSpectrum R) := by
     refine ⟨Module.mem_support_iff_of_finite.mpr (hle.trans hq.le), fun P hP hPq => ?_⟩
     have hPJ := Module.mem_support_iff_of_finite.mp hP
-    refine hq.2 ⟨P.2, ?_⟩ hPq
+    refine hq.2 ⟨P.isPrime, ?_⟩ hPq
     rw [Ideal.add_eq_sup, sup_le_iff]
     exact ⟨hp.trans hPJ,
-      (Ideal.span_singleton_le_iff_mem _).mpr (P.2.mem_of_pow_mem n (hPJ hxn))⟩
+      (Ideal.span_singleton_le_iff_mem _).mpr (P.isPrime.mem_of_pow_mem n (hPJ hxn))⟩
   exact associatedPrimes.subset_of_injective (f := (Submodule.span R {y}).subtype)
     (Submodule.injective_subtype _) (Module.mem_associatedPrimes_of_minimal_mem_support hmin)
 

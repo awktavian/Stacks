@@ -66,7 +66,7 @@ public lemma span_smul_pairs (f : A →+* R) (K : Ideal A) :
       Ideal.map f K • (⊤ : Submodule R M) := by
   refine le_antisymm (Submodule.span_le.2 ?_) (Submodule.smul_le.2 fun r hr m _ => ?_)
   · rintro _ ⟨p, rfl⟩
-    exact Submodule.smul_mem_smul (Ideal.mem_map_of_mem _ p.1.2) Submodule.mem_top
+    exact Submodule.smul_mem_smul (Ideal.mem_map_of_mem _ p.1.property) Submodule.mem_top
   · refine Submodule.span_induction ?_ ?_ ?_ ?_
       (show r ∈ Ideal.span (f '' (K : Set A)) from hr)
     · rintro x ⟨g, hg, rfl⟩
@@ -101,7 +101,7 @@ public lemma linearMap_ext_of_smul (f : A →+* R) (K : Ideal A)
     | mem w hw =>
         intro hw'
         obtain ⟨p, rfl⟩ := hw
-        exact h (p.1 : A) p.1.2 p.2 hw'
+        exact h (p.1 : A) p.1.property p.2 hw'
     | zero =>
         intro h0
         rw [show (⟨(0 : M), h0⟩ :
@@ -169,13 +169,13 @@ public theorem exists_linearMap_of_kills_relations (f : A →+* R) (K : Ideal A)
       rw [Finsupp.linearCombination_apply, Finsupp.sum]
       exact Finset.sum_congr rfl fun p _ => smul_comm _ _ _
     exact (hcomb fun p => lam p.1).trans (kills_relations_finset (M := M) f K lam hk c.support
-      (fun p => (p.1 : A)) (fun p => p.1.2) (fun p => c p • p.2)
+      (fun p => (p.1 : A)) (fun p => p.1.property) (fun p => c p • p.2)
       ((hcomb fun p => (p.1 : A)).symm.trans hc))
   let α' : (↥K × M →₀ R) →ₗ[R] ↥S :=
     α.codRestrict S fun c => hrange.le (LinearMap.mem_range_self α c)
   have hsurj : Function.Surjective α' := by
     intro y
-    obtain ⟨c, hc⟩ := hrange.ge y.2
+    obtain ⟨c, hc⟩ := hrange.ge y.property
     exact ⟨c, Subtype.ext hc⟩
   have hker' : LinearMap.ker α' ≤ LinearMap.ker β := by
     rw [show LinearMap.ker α' = LinearMap.ker α from LinearMap.ker_codRestrict S α _]

@@ -308,7 +308,8 @@ theorem oppLeftBridgeEquiv_smul (x : (oppAlgebra A).grading ᵍ⊗[R] C.grading)
         (tensorProduct (oppAlgebra A) C).grading with
       | zero => simp
       | add x y hX hY => rw [add_mul, map_add, hX, hY, map_add, add_mul]
-      | @homogeneous n x => exact oppLeftBridgeEquiv_smul_of_mem A C x.1 x.2 a.1 a.2
+      | @homogeneous n x =>
+        exact oppLeftBridgeEquiv_smul_of_mem A C x.val x.property a.val a.property
 
 /-- The identification preserves the grading. -/
 theorem oppLeftBridgeEquiv_mem_grading (n : ℤ) (x : (oppAlgebra A).grading ᵍ⊗[R] C.grading)

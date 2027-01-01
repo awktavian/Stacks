@@ -87,7 +87,7 @@ noncomputable def liftRingEquiv (X : AlgebraicGeometry.RingedSite.{u, v, w}) (V 
       ULift.{max u v} ((Stacks.SheafOfModules.Tensor.ringSheaf X.O).obj.obj V) :=
   RingEquiv.refl _
 
-attribute [local implicit_reducible] liftRingedSite CategoryTheory.sheafCompose
+attribute [local implicit_reducible] liftRingedSite
 
 /-- The sectionwise `ULift` of a sheaf of modules, over the lifted structure sheaf. -/
 noncomputable def liftModule (X : AlgebraicGeometry.RingedSite.{u, v, w})

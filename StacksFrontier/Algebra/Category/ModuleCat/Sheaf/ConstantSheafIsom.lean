@@ -247,7 +247,7 @@ noncomputable def constantIsomNatTrans :
 sheaves induced by its underlying morphism of modules. -/
 theorem constantIsomNatTrans_app_apply (X : Cᵒᵖ)
     (e : (M : Type (max u v x)) ≃ₗ[Λ] (N : Type (max u v x))) :
-    ((constantIsomNatTrans J Λ M N).app X e).1 =
+    ((constantIsomNatTrans J Λ M N).app X e).val =
       (J.overPullback (ModuleCat.{max u v x} Λ) X.unop).map
         ((constantSheaf J (ModuleCat.{max u v x} Λ)).map (ModuleCat.ofHom e.toLinearMap)) :=
   rfl
@@ -498,8 +498,8 @@ def moduleSheafIsomMap {F F' G G' : Sheaf J (ModuleCat.{max u v x} Λ)}
     (u : F' ⟶ F) (w : G ⟶ G') [IsIso u] [IsIso w] :
     moduleSheafIsom J Λ F G ⟶ moduleSheafIsom J Λ F' G' :=
   ⟨{ app X := ↾fun s =>
-       ⟨(moduleSheafHomMap J Λ u w).hom.app X s.1,
-         isIso_moduleSheafHomMap_app J Λ u w X s.1 s.2⟩
+       ⟨(moduleSheafHomMap J Λ u w).hom.app X s.val,
+         isIso_moduleSheafHomMap_app J Λ u w X s.val s.property⟩
      naturality _ _ _ := ConcreteCategory.hom_ext _ _ fun _ => Subtype.ext rfl }⟩
 
 /-- **`Isom_{Λ̲}(F, G)` transported along isomorphisms of its two arguments.** -/
@@ -510,10 +510,10 @@ noncomputable def moduleSheafIsomMapIso {F F' G G' : Sheaf J (ModuleCat.{max u v
   inv := moduleSheafIsomMap J Λ eF.hom eG.inv
   hom_inv_id := Sheaf.hom_ext <| NatTrans.ext <| funext fun X =>
     ConcreteCategory.hom_ext _ _ fun s =>
-      Subtype.ext (map_hom_comp_map_inv_conj J Λ eF eG X.unop s.1)
+      Subtype.ext (map_hom_comp_map_inv_conj J Λ eF eG X.unop s.val)
   inv_hom_id := Sheaf.hom_ext <| NatTrans.ext <| funext fun X =>
     ConcreteCategory.hom_ext _ _ fun s =>
-      Subtype.ext (map_hom_comp_map_inv_conj J Λ eF.symm eG.symm X.unop s.1)
+      Subtype.ext (map_hom_comp_map_inv_conj J Λ eF.symm eG.symm X.unop s.val)
 
 end Functoriality
 
@@ -549,8 +549,8 @@ noncomputable def moduleSheafIsomOverPullbackNatTrans :
     ((J.overPullback (Type (max u v x)) X).obj (moduleSheafIsom J Λ F G)).obj ⟶
       (moduleSheafIsom (J.over X) Λ ((J.overPullback (ModuleCat.{max u v x} Λ) X).obj F)
         ((J.overPullback (ModuleCat.{max u v x} Λ) X).obj G)).obj where
-  app R := ↾fun s => ⟨moduleSheafHomSliceSection J Λ X F G R.unop s.1,
-    (isIso_moduleSheafHomSliceSection_iff J Λ X F G R.unop s.1).2 s.2⟩
+  app R := ↾fun s => ⟨moduleSheafHomSliceSection J Λ X F G R.unop s.val,
+    (isIso_moduleSheafHomSliceSection_iff J Λ X F G R.unop s.val).2 s.property⟩
   naturality _ _ _ := ConcreteCategory.hom_ext _ _ fun _ => Subtype.ext rfl
 
 /-- Each component of `Stacks.ConstantSheaf.moduleSheafIsomOverPullbackNatTrans` is bijective: the
@@ -562,11 +562,11 @@ theorem bijective_moduleSheafIsomOverPullbackNatTrans_app (R : (Over X)ᵒᵖ) :
   have hb := bijective_moduleSheafHomOverPullbackNatTrans_app J Λ X F G R
   refine ⟨fun s t hst => Subtype.ext (hb.injective (congrArg Subtype.val hst)), ?_⟩
   intro β
-  obtain ⟨α, hα⟩ := hb.surjective β.1
+  obtain ⟨α, hα⟩ := hb.surjective β.val
   refine ⟨⟨α, (isIso_moduleSheafHomSliceSection_iff J Λ X F G R.unop α).1 ?_⟩,
     Subtype.ext hα⟩
-  rw [show moduleSheafHomSliceSection J Λ X F G R.unop α = β.1 from hα]
-  exact β.2
+  rw [show moduleSheafHomSliceSection J Λ X F G R.unop α = β.val from hα]
+  exact β.property
 
 /-- Each component of `Stacks.ConstantSheaf.moduleSheafIsomOverPullbackNatTrans` is an
 isomorphism. -/

@@ -104,7 +104,7 @@ theorem isIntegral_mul_sum_Ico {x : L} {a : ℕ → R} {n : ℕ}
     induction hy using Submodule.span_induction with
     | mem y hy =>
       obtain ⟨i, rfl⟩ := hy
-      exact hzx i i.2
+      exact hzx i i.isLt
     | zero => simp
     | add y y' _ _ hy hy' =>
       rw [smul_add]
@@ -235,7 +235,7 @@ theorem mem_or_inv_mem_integralClosure_of_henselian (x : L) :
     have hw' : t k * (w : L) = 1 := congrArg Subtype.val hw
     have : x = (x * t k) * w := by rw [mul_assoc, hw', mul_one]
     rw [this]
-    exact mul_mem (hint k) w.2
+    exact mul_mem (hint k) w.property
   · right
     obtain ⟨w, hw⟩ := h.exists_right_inv
     have hw' : (1 - t k) * (w : L) = 1 := congrArg Subtype.val hw
@@ -245,7 +245,7 @@ theorem mem_or_inv_mem_integralClosure_of_henselian (x : L) :
       rw [← hw']
       ring
     rw [hinv]
-    exact neg_mem (mul_mem (htmem _) w.2)
+    exact neg_mem (mul_mem (htmem _) w.property)
 
 /-- **The integral closure of a henselian valuation ring in an algebraic extension**, as a
 valuation subring of the extension. -/

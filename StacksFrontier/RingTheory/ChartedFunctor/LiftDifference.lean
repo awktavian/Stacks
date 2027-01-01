@@ -56,14 +56,14 @@ variable {π}
 
 /-- A derivation along a lift takes values in the kernel of `π`. -/
 lemma LiftDer.map_eq_zero {σ : C ⟶ Q.obj} (δ : LiftDer π σ) (c : C) :
-    BoundedAlg.toAlgHom π (δ.1 c) = 0 := δ.2.1 c
+    BoundedAlg.toAlgHom π (δ.val c) = 0 := δ.property.1 c
 
 /-- The Leibniz rule `δ(c c') = σ(c) δ(c') + σ(c') δ(c)` for a derivation along `σ`. -/
 lemma LiftDer.leibniz {σ : C ⟶ Q.obj} (δ : LiftDer π σ) (c c' : C) :
-    δ.1 (c * c') = σ.hom c * δ.1 c' + σ.hom c' * δ.1 c := δ.2.2 c c'
+    δ.val (c * c') = σ.hom c * δ.val c' + σ.hom c' * δ.val c := δ.property.2 c c'
 
 /-- A derivation along a lift vanishes at `1`. -/
-lemma LiftDer.map_one_eq_zero {σ : C ⟶ Q.obj} (δ : LiftDer π σ) : δ.1 1 = 0 := by
+lemma LiftDer.map_one_eq_zero {σ : C ⟶ Q.obj} (δ : LiftDer π σ) : δ.val 1 = 0 := by
   have h := LiftDer.leibniz δ 1 1
   simp only [mul_one, map_one, one_mul] at h
   linear_combination -h
@@ -92,7 +92,7 @@ include hπ
 /-- **The translate of a lift by a derivation along it.** -/
 def addLift (σ : C ⟶ Q.obj) (δ : LiftDer π σ) : C ⟶ Q.obj :=
   CommAlgCat.ofHom
-    { toFun := fun c => σ.hom c + δ.1 c
+    { toFun := fun c => σ.hom c + δ.val c
       map_one' := by simp [LiftDer.map_one_eq_zero δ]
       map_mul' := fun c c' => by
         have := hπ.mul_eq_zero (LiftDer.map_eq_zero δ c) (LiftDer.map_eq_zero δ c')
@@ -102,20 +102,20 @@ def addLift (σ : C ⟶ Q.obj) (δ : LiftDer π σ) : C ⟶ Q.obj :=
       map_add' := fun c c' => by simp only [map_add]; ring
       commutes' := fun r => by
         simp only [AlgHom.commutes]
-        have : δ.1 (algebraMap R C r) = 0 := by
+        have : δ.val (algebraMap R C r) = 0 := by
           rw [Algebra.algebraMap_eq_smul_one, LinearMap.map_smul, LiftDer.map_one_eq_zero δ,
             smul_zero]
         rw [this, add_zero] }
 
 /-- The translate `σ + δ` sends `c` to `σ(c) + δ(c)`. -/
 lemma addLift_apply (σ : C ⟶ Q.obj) (δ : LiftDer π σ) (c : C) :
-    (addLift hπ σ δ).hom c = σ.hom c + δ.1 c := rfl
+    (addLift hπ σ δ).hom c = σ.hom c + δ.val c := rfl
 
 /-- The translate of a lift has the same reduction. -/
 lemma addLift_comp (σ : C ⟶ Q.obj) (δ : LiftDer π σ) :
     addLift hπ σ δ ≫ π.hom = σ ≫ π.hom := by
   ext c
-  change BoundedAlg.toAlgHom π (σ.hom c + δ.1 c) = BoundedAlg.toAlgHom π (σ.hom c)
+  change BoundedAlg.toAlgHom π (σ.hom c + δ.val c) = BoundedAlg.toAlgHom π (σ.hom c)
   rw [map_add, LiftDer.map_eq_zero δ, add_zero]
 
 /-- **The difference of two lifts with the same reduction**, as a derivation along the first. -/
@@ -135,7 +135,7 @@ def liftSub (σ₁ σ₂ : C ⟶ Q.obj) (h : σ₁ ≫ π.hom = σ₂ ≫ π.hom
 
 /-- The difference of two lifts `σ₁` and `σ₂` sends `c` to `σ₂(c) - σ₁(c)`. -/
 lemma liftSub_apply (σ₁ σ₂ : C ⟶ Q.obj) (h : σ₁ ≫ π.hom = σ₂ ≫ π.hom) (c : C) :
-    (liftSub hπ σ₁ σ₂ h).1 c = σ₂.hom c - σ₁.hom c := rfl
+    (liftSub hπ σ₁ σ₂ h).val c = σ₂.hom c - σ₁.hom c := rfl
 
 /-- Translating by the difference recovers the second lift. -/
 lemma addLift_liftSub (σ₁ σ₂ : C ⟶ Q.obj) (h : σ₁ ≫ π.hom = σ₂ ≫ π.hom) :
@@ -148,14 +148,14 @@ lemma addLift_liftSub (σ₁ σ₂ : C ⟶ Q.obj) (h : σ₁ ≫ π.hom = σ₂ 
 lemma liftSub_addLift (σ : C ⟶ Q.obj) (δ : LiftDer π σ) :
     liftSub hπ σ (addLift hπ σ δ) (addLift_comp hπ σ δ).symm = δ := by
   ext c
-  change σ.hom c + δ.1 c - σ.hom c = δ.1 c
+  change σ.hom c + δ.val c - σ.hom c = δ.val c
   ring
 
 /-- Two lifts with the same reduction are equal exactly when their difference vanishes. -/
 lemma eq_of_liftSub_eq_zero (σ₁ σ₂ : C ⟶ Q.obj) (h : σ₁ ≫ π.hom = σ₂ ≫ π.hom)
     (h0 : liftSub hπ σ₁ σ₂ h = 0) : σ₁ = σ₂ := by
   ext c
-  have := congrArg (fun δ : LiftDer π σ₁ => δ.1 c) h0
+  have := congrArg (fun δ : LiftDer π σ₁ => δ.val c) h0
   simp only [liftSub_apply, ZeroMemClass.coe_zero, LinearMap.zero_apply] at this
   exact (sub_eq_zero.1 this).symm
 

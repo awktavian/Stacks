@@ -309,7 +309,7 @@ lemma limitLeg_objects_eventually_equal [IsFiltered Index]
     exact eq_of_heq (Sigma.mk.inj_iff.mp pair_eq).2
   subst otherObject
   refine ⟨IsFiltered.coeq firstArrow secondArrow, IsFiltered.coeqHom firstArrow secondArrow, ?_⟩
-  show Presentation.mk origin
+  change Presentation.mk origin
       (firstArrow ≫ IsFiltered.coeqHom firstArrow secondArrow) object =
     Presentation.mk origin (secondArrow ≫ IsFiltered.coeqHom firstArrow secondArrow) object
   rw [IsFiltered.coeq_condition]
@@ -335,8 +335,6 @@ lemma cone_comparison_transport {source target : Index}
   subst alternate
   simp
 
-set_option linter.flexible false in
--- the rewrites below act on the goal `simp` has just unfolded
 /-- If `cone.comparison` along identities is the leg of the unit isomorphism of `diagram`, then
 the isomorphisms `canonicalLegIso` are compatible with the cocone condition of
 `strictCocone diagram cone`, with `canonicalTransitionIso` and with `cone.comparison`. -/
@@ -361,10 +359,16 @@ lemma canonicalLeg_compatibility
         (cone.leg target).map ((canonicalTransitionIso diagram arrow).hom.app object) ≫
         (cone.comparison arrow).hom.app object := by
   dsimp only
-  simp [canonicalLegIso, canonicalStageEquivalence, canonicalUnitIso, canonicalInverse,
-    strictCocone, limitLeg, canonicalTransitionIso_hom_app, unit, eqToHom_map,
-    ← Functor.map_comp]
-  simp [strictDiagram, push, pushObject]
+  simp only [strictCocone, limitLeg, Functor.comp_obj, Functor.const_obj_obj, Cat.of_α,
+    Functor.toCatHom_toFunctor, canonicalStageEquivalence, canonicalInverse, canonicalUnitIso,
+    Functor.id_obj, inducedFunctor_obj, Cat.Hom.id_toFunctor, inducedFunctor_map,
+    InducedCategory.homMk_hom, eqToIso.hom, eqToHom_app, eqToHom_refl, InducedCategory.id_hom,
+    canonicalLegIso, NatIso.ofComponents_hom_app, Iso.refl_hom, Category.comp_id,
+    InducedCategory.isoMk_hom, Iso.symm_hom, Iso.app_inv, Cat.Hom.toNatIso_inv, Functor.comp_map,
+    Quiver.Hom.id_toLoc, unit, ← Functor.map_comp, Cat.Hom.inv_hom_id_toNatTrans_app,
+    CategoryTheory.Functor.map_id, canonicalTransitionIso_hom_app, eqToHom_map, Category.id_comp]
+  simp only [strictDiagram, push, pushObject, inducedFunctor_obj, Cat.of_α,
+    Functor.toCatHom_toFunctor, Quiver.Hom.comp_toLoc, Quiver.Hom.id_toLoc]
   exact (cone_comparison_transport diagram cone (Category.id_comp arrow) object).symm
 
 end Strictification
@@ -405,8 +409,6 @@ open CategoryTheory CategoryTheory.Limits CategoryTheory.Nerve Opposite
 namespace Strictification
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.defeqAttrib.useBackward true
-set_option linter.unusedSectionVars false
 
 universe uIndex vIndex uCat
 
@@ -440,6 +442,7 @@ lemma arrowEquiv_mk₁ {category : Type uCat} [Category.{uCat} category]
 
 variable (diagram : Index ⥤ Cat.{uCat, uCat}) (cone : Cocone diagram)
 
+omit [IsFiltered Index] in
 /-- The action on simplices of the transition functor along a composite is the composite of the
 actions. -/
 lemma nerveLevel_map_comp (degree : ℕ) {source middle target : Index}
@@ -451,6 +454,7 @@ lemma nerveLevel_map_comp (degree : ℕ) {source middle target : Index}
   rw [diagram.map_comp, Functor.map_comp]
   rfl
 
+omit [IsFiltered Index] in
 /-- The action on simplices of a transition functor followed by the leg of `cone` at its target is
 that of the leg at its source. -/
 lemma nerveLevel_leg_map (degree : ℕ) {source target : Index}
@@ -459,11 +463,12 @@ lemma nerveLevel_leg_map (degree : ℕ) {source target : Index}
     (nerveLevel degree).map (cone.ι.app target)
         ((nerveLevel degree).map (diagram.map arrow) simplex) =
       (nerveLevel degree).map (cone.ι.app source) simplex := by
-  show ((nerveLevel degree).map (diagram.map arrow) ≫
+  change ((nerveLevel degree).map (diagram.map arrow) ≫
     (nerveLevel degree).map (cone.ι.app target)) simplex = _
   rw [← Functor.map_comp, cone.w arrow]
   rfl
 
+omit [IsFiltered Index] in
 /-- If the objects of the apex of `cone` are the colimit of the objects of the stages, every
 0-simplex of the apex comes from some stage. -/
 lemma nerveLevel_zero_surjective
@@ -519,7 +524,7 @@ lemma nerveLevel_two_eventually_equal
       ((nerveLevel 1).map (diagram.map firstArrow)
         (ComposableArrows.mk₁ (second.map' 1 2)))).mp
       (by
-        show (nerveLevel 1).map (cone.ι.app middle) _ = (nerveLevel 1).map (cone.ι.app middle) _
+        change (nerveLevel 1).map (cone.ι.app middle) _ = (nerveLevel 1).map (cone.ι.app middle) _
         rw [nerveLevel_leg_map, nerveLevel_leg_map]
         exact rightEquality)
   change (nerveLevel 1).map (diagram.map firstArrow) _ =
@@ -567,7 +572,7 @@ lemma nerveLevel_two_surjective
       (congrArg (cone.ι.app later).toFunctor.obj middleEq)
       ((cone.ι.app later).toFunctor.map ((diagram.map arrow).toFunctor.map secondModel.hom))
     have equality' := congrArg ComposableArrows.arrowEquiv transport
-    show Arrow.mk second = Arrow.mk ((cone.ι.app later).toFunctor.map secondLater)
+    change Arrow.mk second = Arrow.mk ((cone.ι.app later).toFunctor.map secondLater)
     simpa only [secondLater, Functor.map_comp, eqToHom_map, arrowEquiv_mk₁] using
       (congrArg ComposableArrows.arrowEquiv equality).symm.trans equality'.symm
 
@@ -760,7 +765,7 @@ lemma strictCocone_arrows_surjective
   obtain ⟨later, arrow, model, equality⟩ := descent.surjective stage source target morphism
   refine ⟨later, ComposableArrows.mk₁ model, ?_⟩
   rw [nerveLevel_map_mk₁]
-  show ComposableArrows.mk₁ morphism =
+  change ComposableArrows.mk₁ morphism =
     ComposableArrows.mk₁ ((limitLeg diagram cone later).map model)
   rw [equality]
 
@@ -786,7 +791,7 @@ lemma strictCocone_arrows_eventually_equal_of_objects_equal
     descent.eventually_injective stage source target firstMorphism secondMorphism homEquality
   refine ⟨later, arrow, ?_⟩
   rw [nerveLevel_map_mk₁, nerveLevel_map_mk₁]
-  show ComposableArrows.mk₁ ((push diagram arrow).map firstMorphism) =
+  change ComposableArrows.mk₁ ((push diagram arrow).map firstMorphism) =
     ComposableArrows.mk₁ ((push diagram arrow).map secondMorphism)
   exact congrArg ComposableArrows.mk₁ equality
 

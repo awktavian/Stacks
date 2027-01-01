@@ -235,10 +235,12 @@ theorem graded_silly_finset {ι : Type*} (p : ι → HomogeneousIdeal 𝒜)
       · obtain ⟨b, hbI, ⟨e, he, hbmem⟩, hbavoid, hbk⟩ :=
           cross_witness 𝒜 p I hI s k (hp k hk) (hIp k hk) fun i hi hik => hincl i hi k hk hik
         obtain ⟨hxdeg, hxavoid⟩ :=
-          add_pow_avoid 𝒜 (fun j : {i // i ∈ s} => p j.1) (fun j => hp j.1 j.2) x₀ b d₀ e hd₀
+          add_pow_avoid 𝒜 (fun j : {i // i ∈ s} => p j.val) (fun j => hp j.val j.property) x₀
+            b d₀ e hd₀
             he hx₀mem hbmem ⟨k, hk⟩ hx₀k hbk fun j hj =>
-              have hjk : j.1 ≠ k := fun h => hj (Subtype.ext h)
-              ⟨hx₀avoid j.1 (Finset.mem_erase.mpr ⟨hjk, j.2⟩), hbavoid j.1 j.2 hjk⟩
+              have hjk : j.val ≠ k := fun h => hj (Subtype.ext h)
+              ⟨hx₀avoid j.val (Finset.mem_erase.mpr ⟨hjk, j.property⟩),
+                  hbavoid j.val j.property hjk⟩
         exact ⟨x₀ ^ e + b ^ d₀, Ideal.add_mem _ (Ideal.pow_mem_of_mem _ hx₀I _ he)
           (Ideal.pow_mem_of_mem _ hbI _ hd₀),
           ⟨d₀ * e, Nat.one_le_iff_ne_zero.mpr (Nat.mul_ne_zero (by omega) (by omega)), hxdeg⟩,

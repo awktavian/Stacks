@@ -106,10 +106,6 @@ private theorem mapC_lt {R : Type*} [CommRing R] (p : Ideal R) [p.IsMaximal]
   exact Polynomial.not_isField (R ⧸ p)
     (MulEquiv.isField hfield (Ideal.polynomialQuotientEquivQuotientPolynomial p).toMulEquiv)
 
--- needed: `jacobson_induction_step` leaves unsolved goals without it — the `LTSeries` endpoint
--- goals close only when `Ideal.comap Polynomial.C M` and `RelSeries.last c` are
--- identified up to non-transparent unfolding.
-set_option backward.isDefEq.respectTransparency false in
 private theorem jacobson_induction_step {R : Type*} [CommRing R] [IsJacobsonRing R] (n : ℕ)
     (M : Ideal (Polynomial R)) (hM : M.IsMaximal)
     (g : Fin n → R) (hg : Ideal.span (Set.range g) = M.comap Polynomial.C)

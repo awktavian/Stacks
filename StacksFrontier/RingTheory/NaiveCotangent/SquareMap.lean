@@ -158,17 +158,17 @@ include h in
 /-- The map of polynomial rings induced by the square carries the kernel of `R[S] → S` into the
 kernel of `R'[S'] → S'`. -/
 theorem selfRingHomOfSquare_mem_ker (p : (Generators.self R S).toExtension.ker) :
-    selfRingHomOfSquare fR fS p.1 ∈ (Generators.self R' S').toExtension.ker := by
-  have hp : MvPolynomial.aeval (R := R) (S₁ := S) _root_.id p.1 = 0 := p.2
-  change MvPolynomial.aeval (R := R') (S₁ := S') _root_.id (selfRingHomOfSquare fR fS p.1) = 0
-  exact (aeval_selfRingHomOfSquare fR fS h (p.1 : (Generators.self R S).Ring)).trans
+    selfRingHomOfSquare fR fS p.val ∈ (Generators.self R' S').toExtension.ker := by
+  have hp : MvPolynomial.aeval (R := R) (S₁ := S) _root_.id p.val = 0 := p.property
+  change MvPolynomial.aeval (R := R') (S₁ := S') _root_.id (selfRingHomOfSquare fR fS p.val) = 0
+  exact (aeval_selfRingHomOfSquare fR fS h (p.val : (Generators.self R S).Ring)).trans
     ((congrArg fS hp).trans (map_zero fS))
 
 /-- **The map on conormal modules, on generators.**  The class of a polynomial `p` in the kernel
 of `R[S] → S` goes to the class of its image under the map of polynomial rings. -/
 theorem cotangentMapOfSquare_mk (p : (Generators.self R S).toExtension.ker) :
     cotangentMapOfSquare fR fS h (Extension.Cotangent.mk p) =
-      Extension.Cotangent.mk ⟨selfRingHomOfSquare fR fS p.1,
+      Extension.Cotangent.mk ⟨selfRingHomOfSquare fR fS p.val,
         selfRingHomOfSquare_mem_ker fR fS h p⟩ := by
   let := fR.toAlgebra
   let := fS.toAlgebra
@@ -184,7 +184,7 @@ theorem cotangentMapOfSquare_mk (p : (Generators.self R S).toExtension.ker) :
 /-- The underlying element of the conormal module of the image of a class of `H₁` is the image of
 its underlying element. -/
 theorem h1CotangentMapOfSquare_val (x : H1Cotangent R S) :
-    (h1CotangentMapOfSquare fR fS h x).1 = cotangentMapOfSquare fR fS h x.1 :=
+    (h1CotangentMapOfSquare fR fS h x).val = cotangentMapOfSquare fR fS h x.val :=
   rfl
 
 /-- **The maps commute with the differentials.** -/
@@ -229,9 +229,9 @@ theorem h1Cotangent_map_eq_h1CotangentMapOfSquare (x : H1Cotangent R S) :
     H1Cotangent.map R R' S S' x =
       h1CotangentMapOfSquare (algebraMap R R') (algebraMap S S') algebraMap_square x := by
   apply Subtype.ext
-  obtain ⟨p, hp⟩ := Extension.Cotangent.mk_surjective x.1
-  change Extension.Cotangent.map (Generators.defaultHom _ _).toExtensionHom x.1 =
-    cotangentMapOfSquare (algebraMap R R') (algebraMap S S') algebraMap_square x.1
+  obtain ⟨p, hp⟩ := Extension.Cotangent.mk_surjective x.val
+  change Extension.Cotangent.map (Generators.defaultHom _ _).toExtensionHom x.val =
+    cotangentMapOfSquare (algebraMap R R') (algebraMap S S') algebraMap_square x.val
   rw [← hp, Extension.Cotangent.map_mk, cotangentMapOfSquare_mk]
   congr 2
 
@@ -259,7 +259,7 @@ theorem cotangentMapOfSquare_comp (x : (Generators.self R S).toExtension.Cotange
   obtain ⟨p, rfl⟩ := Extension.Cotangent.mk_surjective x
   rw [cotangentMapOfSquare_mk, cotangentMapOfSquare_mk, cotangentMapOfSquare_mk]
   congr 2
-  exact DFunLike.congr_fun (selfRingHomOfSquare_comp fR fS gR gS) p.1
+  exact DFunLike.congr_fun (selfRingHomOfSquare_comp fR fS gR gS) p.val
 
 include h h' in
 /-- **Pasting squares, on first homology.** -/
@@ -267,7 +267,7 @@ theorem h1CotangentMapOfSquare_comp (x : H1Cotangent R S) :
     h1CotangentMapOfSquare gR gS h' (h1CotangentMapOfSquare fR fS h x) =
       h1CotangentMapOfSquare (gR.comp fR) (gS.comp fS)
         (fun r => by simp only [RingHom.comp_apply, h, h']) x :=
-  Subtype.ext (cotangentMapOfSquare_comp fR fS h gR gS h' x.1)
+  Subtype.ext (cotangentMapOfSquare_comp fR fS h gR gS h' x.val)
 
 end Comp
 
@@ -288,12 +288,12 @@ theorem cotangentMapOfSquare_id (x : (Generators.self R S).toExtension.Cotangent
   obtain ⟨p, rfl⟩ := Extension.Cotangent.mk_surjective x
   rw [cotangentMapOfSquare_mk]
   congr 2
-  exact MvPolynomial.eval₂_eta p.1
+  exact MvPolynomial.eval₂_eta p.val
 
 /-- The identity square induces the identity on first homology. -/
 theorem h1CotangentMapOfSquare_id (x : H1Cotangent R S) :
     h1CotangentMapOfSquare (RingHom.id R) (RingHom.id S) (fun _ => rfl) x = x :=
-  Subtype.ext (cotangentMapOfSquare_id x.1)
+  Subtype.ext (cotangentMapOfSquare_id x.val)
 
 end Stacks.NaiveCotangent
 

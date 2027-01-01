@@ -57,14 +57,14 @@ theorem depth_eq_add_depth_quotient_of_isBaseChange (i : M₀ →ₗ[R₀] N) (h
   set P := (maximalIdeal T).comap (algebraMap R₀ T) with hP
   have := IsLocalization.AtPrime.isLocalRing Rp P
   have hunit : ∀ y : P.primeCompl, IsUnit (algebraMap R₀ T y) := fun y =>
-    (IsLocalRing.notMem_maximalIdeal).1 y.2
+    (IsLocalRing.notMem_maximalIdeal).1 y.property
   let : Algebra Rp T := (IsLocalization.lift (M := P.primeCompl) hunit).toAlgebra
   have : IsScalarTower R₀ Rp T := IsScalarTower.of_algebraMap_eq fun x =>
     (IsLocalization.lift_eq (M := P.primeCompl) hunit x).symm
   have hmax : maximalIdeal Rp = P.map (algebraMap R₀ Rp) :=
     (IsLocalization.AtPrime.map_eq_maximalIdeal P Rp).symm
   have : IsLocalHom (algebraMap Rp T) := by
-    refine ((IsLocalRing.local_hom_TFAE (algebraMap Rp T)).out 1 4).2 ?_
+    refine ((IsLocalRing.local_hom_tfae (algebraMap Rp T)).out 1 4).2 ?_
     rw [hmax, Ideal.map_le_iff_le_comap, Ideal.comap_comap, ← IsScalarTower.algebraMap_eq]
   have : IsNoetherianRing Rp := IsLocalization.isNoetherianRing P.primeCompl Rp inferInstance
   have : Module.Flat Rp T := by

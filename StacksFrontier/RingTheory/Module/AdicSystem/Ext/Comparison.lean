@@ -119,15 +119,15 @@ private def powerMap {n m : ℕ+}
     (f : underlying E m →ₗ[A] underlying E n) (a : ℕ) :
     powerPart E m a →ₗ[A] powerPart E n a :=
   (f.comp (powerPart E m a).subtype).codRestrict _
-    (fun x => map_powerPart_mem (I ^ a) f x x.2)
+    (fun x => map_powerPart_mem (I ^ a) f x x.property)
 
 private theorem powerMap_surjective {n m : ℕ+}
     (f : underlying E m →ₗ[A] underlying E n) (hf : Function.Surjective f) (a : ℕ) :
     Function.Surjective (powerMap f a) := by
   intro x
-  have hx : x.1 ∈ (powerPart E m a).map f := by
+  have hx : x.val ∈ (powerPart E m a).map f := by
     rw [powerPart, Submodule.map_smul'', Submodule.map_top, LinearMap.range_eq_top.mpr hf]
-    exact x.2
+    exact x.property
   obtain ⟨y, hy, hxy⟩ := hx
   exact ⟨⟨y, hy⟩, Subtype.ext hxy⟩
 
@@ -148,8 +148,8 @@ private theorem exists_cross_map
         underlying F n ⧸ torsionPart F n (s.delay + r.delay),
       (∀ (z : powerPart F m (s.delay + r.delay)) (y : powerPart E m r.delay),
         s.map m ((Nat.le_add_right _ _).trans (hn.trans hnm))
-          ⟨z, powerPart_add_le_left F m s.delay r.delay z.2⟩ =
-          (torsionPart E m s.delay).mkQ y.1 →
+          ⟨z, powerPart_add_le_left F m s.delay r.delay z.property⟩ =
+          (torsionPart E m s.delay).mkQ y.val →
         g z = quotientTransitionOfLE F n (Nat.le_add_left _ _)
           (r.map n ((Nat.le_add_left _ _).trans hn) (powerMap f r.delay y))) ∧
       (powerPart F m (n : ℕ)).comap (powerPart F m (s.delay + r.delay)).subtype ≤ g.ker := by
@@ -158,17 +158,17 @@ private theorem exists_cross_map
     (powerMap f r.delay)
   have hkt : k.ker ≤ t.ker := by
     intro y hy
-    have hy' : y.1 ∈ torsionPart E m s.delay :=
+    have hy' : y.val ∈ torsionPart E m s.delay :=
       (Submodule.Quotient.mk_eq_zero _).mp (LinearMap.mem_ker.mp hy)
-    have hfy : f y.1 ∈ torsionPart E n s.delay := map_mem_torsion f (I ^ s.delay) hy'
+    have hfy : f y.val ∈ torsionPart E n s.delay := map_mem_torsion f (I ^ s.delay) hy'
     exact composite_kernel_le r n ((Nat.le_add_left _ _).trans hn) s.delay
       ((Submodule.Quotient.mk_eq_zero _).mpr hfy)
   obtain ⟨l, hl⟩ := Stacks.AdicModuleSystem.IsomorphismCriterion.exists_factor_range k t hkt
   let g := l.comp (compositeRangeMap s r m (hn.trans hnm))
   have hg (z : powerPart F m (s.delay + r.delay)) (y : powerPart E m r.delay)
       (hy : s.map m ((Nat.le_add_right _ _).trans (hn.trans hnm))
-        ⟨z, powerPart_add_le_left F m s.delay r.delay z.2⟩ =
-        (torsionPart E m s.delay).mkQ y.1) :
+        ⟨z, powerPart_add_le_left F m s.delay r.delay z.property⟩ =
+        (torsionPart E m s.delay).mkQ y.val) :
       g z = quotientTransitionOfLE F n (Nat.le_add_left _ _)
         (r.map n ((Nat.le_add_left _ _).trans hn) (powerMap f r.delay y)) := by
     have hz : compositeRangeMap s r m (hn.trans hnm) z =
@@ -180,17 +180,17 @@ private theorem exists_cross_map
   have hs : s.delay ≤ (n : ℕ) := (Nat.le_add_right _ _).trans hn
   have hsum : s.delay + ((n : ℕ) - s.delay) = n := Nat.add_sub_of_le hs
   let z' : powerPart F m (s.delay + ((n : ℕ) - s.delay)) :=
-    ⟨z, by simpa only [hsum] using (show z.1 ∈ powerPart F m (n : ℕ) from hz)⟩
+    ⟨z, by simpa only [hsum] using (show z.val ∈ powerPart F m (n : ℕ) from hz)⟩
   obtain ⟨y, hy⟩ := composite_lift s ((n : ℕ) - s.delay) m
     (by simpa only [hsum] using (show (n : ℕ) ≤ (m : ℕ) from hnm)) z'
   have ha : r.delay ≤ (n : ℕ) - s.delay := by omega
-  let y' : powerPart E m r.delay := ⟨y, powerPart_antitone E m ha y.2⟩
+  let y' : powerPart E m r.delay := ⟨y, powerPart_antitone E m ha y.property⟩
   have hgy := hg z y' hy
   rw [LinearMap.mem_ker, hgy]
   apply composite_kernel_le r n ((Nat.le_add_left _ _).trans hn) s.delay
   apply (Submodule.Quotient.mk_eq_zero _).mpr
   apply powerPart_le_torsionPart E n ((n : ℕ) - s.delay) s.delay (by omega)
-  exact map_powerPart_mem (I ^ ((n : ℕ) - s.delay)) f y y.2
+  exact map_powerPart_mem (I ^ ((n : ℕ) - s.delay)) f y y.property
 
 private theorem smul_mem_map_power_of_cokernel_torsion
     {X Y : Type*} [AddCommGroup X] [Module A X] [AddCommGroup Y] [Module A Y]
@@ -255,16 +255,16 @@ private theorem smul_mem_of_cross_eq_zero
         (s.map m ((Nat.le_add_right _ _).trans (hn.trans hnm))).range) (↑(I ^ k) : Set A))
     (z : powerPart F m (s.delay + r.delay)) (y : powerPart E m r.delay)
     (hy : s.map m ((Nat.le_add_right _ _).trans (hn.trans hnm))
-      ⟨z, powerPart_add_le_left F m s.delay r.delay z.2⟩ =
-      (torsionPart E m s.delay).mkQ y.1)
+      ⟨z, powerPart_add_le_left F m s.delay r.delay z.property⟩ =
+      (torsionPart E m s.delay).mkQ y.val)
     (hz : quotientTransitionOfLE F n (Nat.le_add_left r.delay s.delay)
       (r.map n ((Nat.le_add_left _ _).trans hn) (powerMap f r.delay y)) = 0)
     (a : A) (ha : a ∈ I ^ ((k + k) + (k + (s.delay + r.delay)))) :
-    a • z.1 ∈ powerPart F m (n : ℕ) := by
+    a • z.val ∈ powerPart F m (n : ℕ) := by
   let R := r.map n ((Nat.le_add_left _ _).trans hn)
   let S := s.map m ((Nat.le_add_right _ _).trans (hn.trans hnm))
-  let x : powerPart F m s.delay := ⟨z, powerPart_add_le_left F m s.delay r.delay z.2⟩
-  have hzero (t : A) (ht : t ∈ I ^ (k + (s.delay + r.delay))) : t • f y.1 = 0 := by
+  let x : powerPart F m s.delay := ⟨z, powerPart_add_le_left F m s.delay r.delay z.property⟩
+  have hzero (t : A) (ht : t ∈ I ^ (k + (s.delay + r.delay))) : t • f y.val = 0 := by
     rw [pow_add] at ht
     refine smul_mem_of_mul_smul_mem ⊥ (fun b hb c hc => ?_) ht
     have hR : R (c • powerMap f r.delay y) = 0 := by
@@ -277,7 +277,7 @@ private theorem smul_mem_of_cross_eq_zero
     exact (Submodule.mem_bot A).2 (congrArg Subtype.val he)
   rw [pow_add] at ha
   refine smul_mem_of_mul_smul_mem _ (fun b hb c hc => ?_) ha
-  have hym : c • y.1 ∈ powerPart E m (n : ℕ) := by
+  have hym : c • y.val ∈ powerPart E m (n : ℕ) := by
     apply hf
     rw [LinearMap.mem_ker, map_smul]
     exact hzero c hc
@@ -303,8 +303,8 @@ private theorem smul_mem_range_cross
       underlying F n ⧸ torsionPart F n (s.delay + r.delay))
     (hg : ∀ (z : powerPart F m (s.delay + r.delay)) (y : powerPart E m r.delay),
       s.map m ((Nat.le_add_right _ _).trans (hn.trans hnm))
-        ⟨z, powerPart_add_le_left F m s.delay r.delay z.2⟩ =
-        (torsionPart E m s.delay).mkQ y.1 →
+        ⟨z, powerPart_add_le_left F m s.delay r.delay z.property⟩ =
+        (torsionPart E m s.delay).mkQ y.val →
       g z = quotientTransitionOfLE F n (Nat.le_add_left _ _)
         (r.map n ((Nat.le_add_left _ _).trans hn) (powerMap f r.delay y)))
     (z : underlying F n ⧸ torsionPart F n (s.delay + r.delay))
@@ -321,11 +321,11 @@ private theorem smul_mem_range_cross
     obtain ⟨y', hy'⟩ := powerMap_surjective f hf r.delay y
     rw [pow_add] at hb
     refine smul_mem_of_mul_smul_mem g.range (fun d hd e he => ?_) hb
-    obtain ⟨x, hx⟩ := hS ((torsionPart E m s.delay).mkQ y'.1) e he
+    obtain ⟨x, hx⟩ := hS ((torsionPart E m s.delay).mkQ y'.val) e he
     let x' : powerPart F m (s.delay + r.delay) :=
-      ⟨d • x.1, by rw [powerPart_add_eq_smul]; exact Submodule.smul_mem_smul hd x.2⟩
-    have hxy : S ⟨x', powerPart_add_le_left F m s.delay r.delay x'.2⟩ =
-        (torsionPart E m s.delay).mkQ (d • e • y').1 := by
+      ⟨d • x.val, by rw [powerPart_add_eq_smul]; exact Submodule.smul_mem_smul hd x.property⟩
+    have hxy : S ⟨x', powerPart_add_le_left F m s.delay r.delay x'.property⟩ =
+        (torsionPart E m s.delay).mkQ (d • e • y').val := by
       change S (d • x) = _
       rw [map_smul, hx]
       simp only [Submodule.coe_smul_of_tower, map_smul]
@@ -346,8 +346,8 @@ private theorem exists_cross_quotient
         underlying F n ⧸ torsionPart F n (s.delay + r.delay),
       ∀ (z : powerPart F m (s.delay + r.delay)) (y : powerPart E m r.delay),
         s.map m ((Nat.le_add_right _ _).trans (hn.trans hnm))
-          ⟨z, powerPart_add_le_left F m s.delay r.delay z.2⟩ =
-          (torsionPart E m s.delay).mkQ y.1 →
+          ⟨z, powerPart_add_le_left F m s.delay r.delay z.property⟩ =
+          (torsionPart E m s.delay).mkQ y.val →
         g (Quotient.mk _ z) = quotientTransitionOfLE F n (Nat.le_add_left _ _)
           (r.map n ((Nat.le_add_left _ _).trans hn) (powerMap f r.delay y)) := by
   obtain ⟨g, hg, hk⟩ := exists_cross_map r s n m hn hnm f
@@ -374,8 +374,8 @@ private theorem cross_quotient_torsion
         underlying F n ⧸ torsionPart F n (s.delay + r.delay))
     (hg : ∀ (z : powerPart F m (s.delay + r.delay)) (y : powerPart E m r.delay),
       s.map m ((Nat.le_add_right _ _).trans (hn.trans hnm))
-        ⟨z, powerPart_add_le_left F m s.delay r.delay z.2⟩ =
-        (torsionPart E m s.delay).mkQ y.1 →
+        ⟨z, powerPart_add_le_left F m s.delay r.delay z.property⟩ =
+        (torsionPart E m s.delay).mkQ y.val →
       g (Quotient.mk _ z) = quotientTransitionOfLE F n (Nat.le_add_left _ _)
         (r.map n ((Nat.le_add_left _ _).trans hn) (powerMap f r.delay y))) :
     Module.IsTorsionBySet A g.ker (↑(I ^ (6 * k + 2 * (s.delay + r.delay))) : Set A) ∧
@@ -387,9 +387,9 @@ private theorem cross_quotient_torsion
       (↑(I ^ ((k + k) + (k + (s.delay + r.delay)))) : Set A) := by
     intro x ⟨a, ha⟩
     apply Subtype.ext
-    change a • x.1 = 0
-    obtain ⟨z, hz⟩ := T.mkQ_surjective x.1
-    have hx := LinearMap.mem_ker.mp x.2
+    change a • x.val = 0
+    obtain ⟨z, hz⟩ := T.mkQ_surjective x.val
+    have hx := LinearMap.mem_ker.mp x.property
     rw [← hz] at hx ⊢
     obtain ⟨y, hy⟩ := composite_lift s r.delay m (hn.trans hnm) z
     change g (Quotient.mk _ z) = 0 at hx
@@ -466,10 +466,15 @@ maps from `I ^ c Ext_{A_m}^i(M_m,N_m) / I ^ n Ext_{A_m}^i(M_m,N_m)` to
 by `I ^ d`. The displayed factorization characterizes these maps in terms of mutually
 inverse representatives of the isomorphism of Tag 0EGY.
 
-The source's single exponent is split: maps are defined on I^c-multiples, and their
-kernel/cokernel are annihilated by some possibly larger power I^d; with one exponent the
-claim fails, e.g. for A = k[x,y,z,w]/(xy), I = (x,y,z,w), M = N = A/(x), i = 2. -/
-@[stacks 0EGZ]
+This is the corrected form of the remark. As printed, Stacks asks for one exponent `c` that
+both defines the maps and annihilates their kernels and cokernels; that is false, for any
+choice of maps (see `errata.md`): for `A = k[x, y, z]`, `I = (x, y, z)`, `M = A / (x)`,
+`N = A / (x²)` and `i = 0` it is refuted by
+`ExtComparisonCounterexample.not_exists_extOfAdicQuotients_comparison_one_exponent`.
+Here the maps live on `I ^ c`-multiples with `c` the total delay of the two representatives,
+and their kernels and cokernels are annihilated by a possibly larger power `I ^ d`. -/
+@[stacks 0EGZ "corrected: the maps are defined on I^c-multiples and their kernels and \
+cokernels are killed by a possibly larger power I^d; the single exponent claimed by Stacks fails"]
 public theorem exists_eventually_extOfAdicQuotients_comparison (I : Ideal A) (M N : Type v)
     [AddCommGroup M] [Module A M] [Module.Finite A M]
     [AddCommGroup N] [Module A N] [Module.Finite A N] (i : ℕ) :
@@ -494,8 +499,8 @@ public theorem exists_eventually_extOfAdicQuotients_comparison (I : Ideal A) (M 
                 (yₙ : AdicModuleSystem.powerPart E n r.delay),
                 s.map m (le_trans (Nat.le_add_right s.delay r.delay)
                     (le_trans hn (mod_cast hnm)))
-                    ⟨z, AdicModuleSystem.powerPart_add_le_left F m s.delay r.delay z.2⟩ =
-                  (AdicModuleSystem.torsionPart E m s.delay).mkQ yₘ.1 ∧
+                    ⟨z, AdicModuleSystem.powerPart_add_le_left F m s.delay r.delay z.property⟩ =
+                  (AdicModuleSystem.torsionPart E m s.delay).mkQ yₘ.val ∧
                 extAdicQuotientTransition I M N i hnm yₘ = yₙ ∧
                 comparison n m hn hnm
                     (Quotient.mk _ z) =

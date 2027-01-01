@@ -125,7 +125,7 @@ public theorem inf_finiteVariableStageSubmodule_insert_le
   let instC : IsStrictlyGradedComm Sᵢ := cS
   suffices hb : ∃ b : finiteVariableStage γ ι h.generator S, x = b by
     obtain ⟨b, rfl⟩ := hb
-    exact ⟨hx0, b.2⟩
+    exact ⟨hx0, b.property⟩
   rcases Nat.even_or_odd (j.1 + 1) with heven | hodd
   · let instFact : Fact (Even (j.1 + 1)) := ⟨heven⟩
     obtain ⟨e, hcoeff, -, hgrade, -⟩ := hevenBr heven

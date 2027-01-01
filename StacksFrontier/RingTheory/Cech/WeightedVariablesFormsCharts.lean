@@ -179,8 +179,8 @@ theorem mem_iSup_of_map_mem_iSup {M N : Type*} [AddCommGroup M] [AddCommGroup N]
     rw [hzsum, map_sum, DirectSum.decompose_sum, DFinsupp.finsetSum_apply,
       AddSubmonoidClass.coe_finsetSum,
       Finset.sum_eq_single_of_mem e he fun e' _ hne =>
-        DirectSum.decompose_of_mem_ne 𝓝 (hΦ e' _ (DirectSum.decompose 𝓜 z e').2) hne,
-      DirectSum.decompose_of_mem_same 𝓝 (hΦ e _ (DirectSum.decompose 𝓜 z e).2)] at h
+        DirectSum.decompose_of_mem_ne 𝓝 (hΦ e' _ (DirectSum.decompose 𝓜 z e').property) hne,
+      DirectSum.decompose_of_mem_same 𝓝 (hΦ e _ (DirectSum.decompose 𝓜 z e).property)] at h
     exact hinj (h.trans (map_zero Φ).symm)
   rw [hzsum]
   refine AddSubgroup.sum_mem _ fun e he => ?_
@@ -189,7 +189,7 @@ theorem mem_iSup_of_map_mem_iSup {M N : Type*} [AddCommGroup M] [AddCommGroup N]
     exact zero_mem _
   · refine AddSubgroup.mem_iSup_of_mem (e - 1).toNat ?_
     rw [show ((e - 1).toNat : ℤ) + 1 = e by omega]
-    exact (DirectSum.decompose 𝓜 z e).2
+    exact (DirectSum.decompose 𝓜 z e).property
 
 /-- **The positive part of the localized forms is the space of forms of positive weight on the
 Laurent model.** -/

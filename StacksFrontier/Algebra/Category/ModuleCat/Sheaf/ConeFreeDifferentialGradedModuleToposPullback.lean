@@ -350,7 +350,7 @@ end ToposPullback
 
 section Predicate
 
-variable {Y : AlgebraicGeometry.RingedTopos.{v₂, u₂, w}}
+variable {Y : AlgebraicGeometry.RingedSite.{u₂, v₂, w}}
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (CategoryTheory.forget RingCat.{w})]
   [Y.J.HasSheafCompose (CategoryTheory.forget AddCommGrpCat.{w})]

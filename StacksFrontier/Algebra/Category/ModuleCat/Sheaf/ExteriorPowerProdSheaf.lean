@@ -158,7 +158,7 @@ theorem prodEquivDirectSum_symm_lof_ιMulti {M N : Type*}
     (a : Fin p → M) (b : Fin q → N) :
     (exteriorPower.prodEquivDirectSum (R := R) (M := M) (N := N) (p + q)).symm
         (DirectSum.lof R {pq : ℕ × ℕ // pq.1 + pq.2 = p + q}
-          (fun pq => TensorProduct R (⋀[R]^pq.1.1 M) (⋀[R]^pq.1.2 N)) ⟨(p, q), rfl⟩
+          (fun pq => TensorProduct R (⋀[R]^pq.val.1 M) (⋀[R]^pq.val.2 N)) ⟨(p, q), rfl⟩
           (exteriorPower.ιMulti R p a ⊗ₜ[R] exteriorPower.ιMulti R q b)) =
       exteriorPower.ιMulti R (p + q)
         (Fin.append (fun i => LinearMap.inl R M N (a i)) fun j => LinearMap.inr R M N (b j)) := by
@@ -178,7 +178,7 @@ theorem prodEquivDirectSum_ιMulti_append {M N : Type*}
         (exteriorPower.ιMulti R (p + q)
           (Fin.append (fun i => LinearMap.inl R M N (a i)) fun j => LinearMap.inr R M N (b j))) =
       DirectSum.lof R {pq : ℕ × ℕ // pq.1 + pq.2 = p + q}
-        (fun pq => TensorProduct R (⋀[R]^pq.1.1 M) (⋀[R]^pq.1.2 N)) ⟨(p, q), rfl⟩
+        (fun pq => TensorProduct R (⋀[R]^pq.val.1 M) (⋀[R]^pq.val.2 N)) ⟨(p, q), rfl⟩
         (exteriorPower.ιMulti R p a ⊗ₜ[R] exteriorPower.ιMulti R q b) := by
   rw [← prodEquivDirectSum_symm_lof_ιMulti p q a b, LinearEquiv.apply_symm_apply]
 
@@ -213,18 +213,18 @@ theorem exteriorPowerProdDirectSum_ιMulti {MF MG MH : Type*} [AddCommGroup MF] 
     (zF : SF p) (hzF : eF p zF = exteriorPower.ιMulti R p a)
     (zG : SG q) (hzG : eG q zG = exteriorPower.ιMulti R q b) :
     DFinsupp.mapRange.linearEquiv (fun pq : {pq : ℕ × ℕ // pq.1 + pq.2 = p + q} =>
-        TensorProduct.congr (eF pq.1.1).symm (eG pq.1.2).symm)
+        TensorProduct.congr (eF pq.val.1).symm (eG pq.val.2).symm)
         (exteriorPower.prodEquivDirectSum (p + q)
           (exteriorPowerCongr (p + q) e₀ (exteriorPower.ιMulti R (p + q) w))) =
       DirectSum.lof R {pq : ℕ × ℕ // pq.1 + pq.2 = p + q}
-        (fun pq => TensorProduct R (SF pq.1.1) (SG pq.1.2)) ⟨(p, q), rfl⟩ (zF ⊗ₜ[R] zG) := by
+        (fun pq => TensorProduct R (SF pq.val.1) (SG pq.val.2)) ⟨(p, q), rfl⟩ (zF ⊗ₜ[R] zG) := by
   rw [exteriorPowerCongr_ιMulti, hw, prodEquivDirectSum_ιMulti_append]
   refine Eq.trans (mapRange_linearEquiv_lof
     (fun pq : {pq : ℕ × ℕ // pq.1 + pq.2 = p + q} =>
-      TensorProduct R ↥(⋀[R]^pq.1.1 MF) ↥(⋀[R]^pq.1.2 MG))
+      TensorProduct R ↥(⋀[R]^pq.val.1 MF) ↥(⋀[R]^pq.val.2 MG))
     (fun pq : {pq : ℕ × ℕ // pq.1 + pq.2 = p + q} =>
-      TensorProduct R (SF pq.1.1) (SG pq.1.2))
-    (fun pq => TensorProduct.congr (eF pq.1.1).symm (eG pq.1.2).symm) ⟨(p, q), rfl⟩
+      TensorProduct R (SF pq.val.1) (SG pq.val.2))
+    (fun pq => TensorProduct.congr (eF pq.val.1).symm (eG pq.val.2).symm) ⟨(p, q), rfl⟩
     (exteriorPower.ιMulti R p a ⊗ₜ[R] exteriorPower.ιMulti R q b)) ?_
   rw [TensorProduct.congr_tmul, ← hzF, ← hzG, LinearEquiv.symm_apply_apply,
     LinearEquiv.symm_apply_apply]
@@ -466,9 +466,9 @@ theorem span_germWedgeSet_eq_top (p : ℕ) (x : ↥X) :
     | mem w hw =>
         obtain ⟨v, rfl⟩ := hw
         exact Submodule.subset_span (symm_ιMulti_mem_germWedgeSet AF p x v)
-    | zero => rw [map_zero]; exact Submodule.zero_mem _
-    | add a b _ _ ha hb => rw [map_add]; exact Submodule.add_mem _ ha hb
-    | smul r a _ ha => rw [map_smul]; exact Submodule.smul_mem _ r ha
+    | zero => rw [LinearEquiv.map_zero]; exact Submodule.zero_mem _
+    | add a b _ _ ha hb => rw [LinearEquiv.map_add]; exact Submodule.add_mem _ ha hb
+    | smul r a _ ha => rw [LinearEquiv.map_smul]; exact Submodule.smul_mem _ r ha
   have hz := hspan (AF.exteriorPowerStalkEquiv p x z)
     (by rw [exteriorPower.ιMulti_span]; exact Submodule.mem_top)
   rwa [LinearEquiv.symm_apply_apply] at hz
@@ -646,8 +646,8 @@ theorem exteriorPowerStalkEquivDirectSumOfSplit_apply (n : ℕ) (x : ↥X)
     exteriorPowerStalkEquivDirectSumOfSplit AF AG A n x iF pF iG pG hF hG hFG hGF
         htot z =
       DFinsupp.mapRange.linearEquiv (fun pq : {pq : ℕ × ℕ // pq.1 + pq.2 = n} =>
-          TensorProduct.congr (AF.exteriorPowerStalkEquiv pq.1.1 x).symm
-            (AG.exteriorPowerStalkEquiv pq.1.2 x).symm)
+          TensorProduct.congr (AF.exteriorPowerStalkEquiv pq.val.1 x).symm
+            (AG.exteriorPowerStalkEquiv pq.val.2 x).symm)
         (exteriorPower.prodEquivDirectSum n
           (exteriorPowerCongr n
             (stalkProdEquivOfSplit x iF pF iG pG hF hG hFG hGF htot)
@@ -703,8 +703,8 @@ theorem exteriorPowerStalkEquivDirectSumOfSplit_stalkMapL_prodWedgeHom_germ (p q
               fun j => AG.exteriorGenerator.val.app (op U) (t j)))) =
       DirectSum.lof ↑(TopCat.Presheaf.stalk Osharp.obj x) {pq : ℕ × ℕ // pq.1 + pq.2 = p + q}
         (fun pq => TensorProduct ↑(TopCat.Presheaf.stalk Osharp.obj x)
-          ↑(TopCat.Presheaf.stalk (AF.exteriorPower pq.1.1).val.presheaf x)
-          ↑(TopCat.Presheaf.stalk (AG.exteriorPower pq.1.2).val.presheaf x))
+          ↑(TopCat.Presheaf.stalk (AF.exteriorPower pq.val.1).val.presheaf x)
+          ↑(TopCat.Presheaf.stalk (AG.exteriorPower pq.val.2).val.presheaf x))
         ⟨(p, q), rfl⟩
         (TopCat.Presheaf.germ (AF.exteriorPower p).val.presheaf U x hx
             (AF.exterior.toPresheafGradedAlgebra.homogeneousProd (op U) p
@@ -737,8 +737,8 @@ theorem exteriorPowerStalkEquivDirectSumOfSplit_stalkMapL_prodWedgeHom_germ (p q
     hF hG hFG hGF htot _) ?_
   refine Eq.trans (congrArg (fun y => DFinsupp.mapRange.linearEquiv
       (fun pq : {pq : ℕ × ℕ // pq.1 + pq.2 = p + q} =>
-        TensorProduct.congr (AF.exteriorPowerStalkEquiv pq.1.1 x).symm
-          (AG.exteriorPowerStalkEquiv pq.1.2 x).symm)
+        TensorProduct.congr (AF.exteriorPowerStalkEquiv pq.val.1 x).symm
+          (AG.exteriorPowerStalkEquiv pq.val.2 x).symm)
       (exteriorPower.prodEquivDirectSum (p + q)
         (exteriorPowerCongr (p + q)
           (stalkProdEquivOfSplit x iF pF iG pG hF hG hFG hGF htot) y)))
@@ -777,8 +777,8 @@ theorem exteriorPowerStalkEquivDirectSumOfSplit_stalkMapL_prodWedgeHom_tmul (p q
                   fun j => AG.exteriorGenerator.val.app (op V) (t j))))) =
       DirectSum.lof ↑(TopCat.Presheaf.stalk Osharp.obj x) {pq : ℕ × ℕ // pq.1 + pq.2 = p + q}
         (fun pq => TensorProduct ↑(TopCat.Presheaf.stalk Osharp.obj x)
-          ↑(TopCat.Presheaf.stalk (AF.exteriorPower pq.1.1).val.presheaf x)
-          ↑(TopCat.Presheaf.stalk (AG.exteriorPower pq.1.2).val.presheaf x)) ⟨(p, q), rfl⟩
+          ↑(TopCat.Presheaf.stalk (AF.exteriorPower pq.val.1).val.presheaf x)
+          ↑(TopCat.Presheaf.stalk (AG.exteriorPower pq.val.2).val.presheaf x)) ⟨(p, q), rfl⟩
         (TopCat.Presheaf.germ (AF.exteriorPower p).val.presheaf U x hxU
             (AF.exterior.toPresheafGradedAlgebra.homogeneousProd (op U) p
               fun i => AF.exteriorGenerator.val.app (op U) (s i)) ⊗ₜ
@@ -796,8 +796,8 @@ theorem exteriorPowerStalkEquivDirectSumOfSplit_stalkMapL_prodWedgeHom_tmul (p q
   exact congrArg (DirectSum.lof ↑(TopCat.Presheaf.stalk Osharp.obj x)
       {pq : ℕ × ℕ // pq.1 + pq.2 = p + q}
       (fun pq => TensorProduct ↑(TopCat.Presheaf.stalk Osharp.obj x)
-        ↑(TopCat.Presheaf.stalk (AF.exteriorPower pq.1.1).val.presheaf x)
-        ↑(TopCat.Presheaf.stalk (AG.exteriorPower pq.1.2).val.presheaf x)) ⟨(p, q), rfl⟩)
+        ↑(TopCat.Presheaf.stalk (AF.exteriorPower pq.val.1).val.presheaf x)
+        ↑(TopCat.Presheaf.stalk (AG.exteriorPower pq.val.2).val.presheaf x)) ⟨(p, q), rfl⟩)
     (congrArg₂ (fun y z => y ⊗ₜ z) (germ_homogeneousProd_res AF p x hWU hxU hxW s).symm
       (germ_homogeneousProd_res AG q x hWV hxV hxW t).symm)
 
@@ -815,8 +815,8 @@ theorem stalkMapL_prodWedgeHom (p q : ℕ) (x : ↥X)
         (PresheafOfModules.stalkMapL x (prodWedgeHom AF AG A iF iG p q).val z) =
       DirectSum.lof ↑(TopCat.Presheaf.stalk Osharp.obj x) {pq : ℕ × ℕ // pq.1 + pq.2 = p + q}
         (fun pq => TensorProduct ↑(TopCat.Presheaf.stalk Osharp.obj x)
-          ↑(TopCat.Presheaf.stalk (AF.exteriorPower pq.1.1).val.presheaf x)
-          ↑(TopCat.Presheaf.stalk (AG.exteriorPower pq.1.2).val.presheaf x)) ⟨(p, q), rfl⟩
+          ↑(TopCat.Presheaf.stalk (AF.exteriorPower pq.val.1).val.presheaf x)
+          ↑(TopCat.Presheaf.stalk (AG.exteriorPower pq.val.2).val.presheaf x)) ⟨(p, q), rfl⟩
         (PresheafOfModules.tensorSheafStalkEquiv Osharp (AF.exteriorPower p)
           (AG.exteriorPower q) x z) := by
   refine Stacks.apply_of_comp_symm_eq (PresheafOfModules.tensorSheafStalkEquiv Osharp
@@ -826,8 +826,8 @@ theorem stalkMapL_prodWedgeHom (p q : ℕ) (x : ↥X)
       (PresheafOfModules.stalkMapL x (prodWedgeHom AF AG A iF iG p q).val))
     (DirectSum.lof ↑(TopCat.Presheaf.stalk Osharp.obj x) {pq : ℕ × ℕ // pq.1 + pq.2 = p + q}
       (fun pq => TensorProduct ↑(TopCat.Presheaf.stalk Osharp.obj x)
-        ↑(TopCat.Presheaf.stalk (AF.exteriorPower pq.1.1).val.presheaf x)
-        ↑(TopCat.Presheaf.stalk (AG.exteriorPower pq.1.2).val.presheaf x)) ⟨(p, q), rfl⟩) ?_ z
+        ↑(TopCat.Presheaf.stalk (AF.exteriorPower pq.val.1).val.presheaf x)
+        ↑(TopCat.Presheaf.stalk (AG.exteriorPower pq.val.2).val.presheaf x)) ⟨(p, q), rfl⟩) ?_ z
   refine Stacks.TensorProduct.linearMap_ext_of_span₂ (span_germWedgeSet_eq_top AF p x)
     (span_germWedgeSet_eq_top AG q x) _ _ ?_
   rintro ξ ⟨U, hxU, s, rfl⟩ η ⟨V, hxV, t, rfl⟩
@@ -843,8 +843,8 @@ lifted into the universe of the space. -/
 noncomputable abbrev exteriorPowerProdSummand (n : ℕ)
     (i : ULift.{u} {pq : ℕ × ℕ // pq.1 + pq.2 = n}) :
     SheafOfModules.{u} (toRingCat (Opens.grothendieckTopology ↥X) Osharp) :=
-  ((Stacks.SheafOfModules.Tensor.sheafTensor Osharp).obj (AF.exteriorPower i.down.1.1)).obj
-      (AG.exteriorPower i.down.1.2)
+  ((Stacks.SheafOfModules.Tensor.sheafTensor Osharp).obj (AF.exteriorPower i.down.val.1)).obj
+      (AG.exteriorPower i.down.val.2)
 
 /-- The wedge-product component `⋀ᵖ F ⊗ ⋀^q G ⟶ ⋀ⁿ H` for `p + q = n`: the morphism
 `SheafOfModules.prodWedgeHom`, with its target transported along `p + q = n`. -/
@@ -863,7 +863,7 @@ theorem prodWedgeHomOfEq_rfl (p q : ℕ) :
 `SheafOfModules.prodWedgeHom`. -/
 noncomputable def exteriorPowerProdHom (n : ℕ) :
     (∐ exteriorPowerProdSummand AF AG n) ⟶ A.exteriorPower n :=
-  Sigma.desc fun i => prodWedgeHomOfEq AF AG A iF iG i.down.1.1 i.down.1.2 n i.down.2
+  Sigma.desc fun i => prodWedgeHomOfEq AF AG A iF iG i.down.val.1 i.down.val.2 n i.down.property
 
 /-- `SheafOfModules.stalkMapL_prodWedgeHom`, transported along `p + q = n`. -/
 theorem stalkMapL_prodWedgeHomOfEq (p q n : ℕ) (h : p + q = n) (x : ↥X)
@@ -873,8 +873,8 @@ theorem stalkMapL_prodWedgeHomOfEq (p q n : ℕ) (h : p + q = n) (x : ↥X)
         (PresheafOfModules.stalkMapL x (prodWedgeHomOfEq AF AG A iF iG p q n h).val z) =
       DirectSum.lof ↑(TopCat.Presheaf.stalk Osharp.obj x) {pq : ℕ × ℕ // pq.1 + pq.2 = n}
         (fun pq => TensorProduct ↑(TopCat.Presheaf.stalk Osharp.obj x)
-          ↑(TopCat.Presheaf.stalk (AF.exteriorPower pq.1.1).val.presheaf x)
-          ↑(TopCat.Presheaf.stalk (AG.exteriorPower pq.1.2).val.presheaf x)) ⟨(p, q), h⟩
+          ↑(TopCat.Presheaf.stalk (AF.exteriorPower pq.val.1).val.presheaf x)
+          ↑(TopCat.Presheaf.stalk (AG.exteriorPower pq.val.2).val.presheaf x)) ⟨(p, q), h⟩
         (PresheafOfModules.tensorSheafStalkEquiv Osharp (AF.exteriorPower p)
           (AG.exteriorPower q) x z) := by
   subst h
@@ -894,10 +894,10 @@ theorem exteriorPowerStalkEquivDirectSumOfSplit_comp_stalkCoprodEquiv (n : ℕ) 
       Stacks.directSumUliftComparison
         (gamma := fun pq : {pq : ℕ × ℕ // pq.1 + pq.2 = n} =>
           TensorProduct ↑(TopCat.Presheaf.stalk Osharp.obj x)
-            ↑(TopCat.Presheaf.stalk (AF.exteriorPower pq.1.1).val.presheaf x)
-            ↑(TopCat.Presheaf.stalk (AG.exteriorPower pq.1.2).val.presheaf x))
+            ↑(TopCat.Presheaf.stalk (AF.exteriorPower pq.val.1).val.presheaf x)
+            ↑(TopCat.Presheaf.stalk (AG.exteriorPower pq.val.2).val.presheaf x))
         (fun i => PresheafOfModules.tensorSheafStalkEquiv Osharp
-          (AF.exteriorPower i.down.1.1) (AG.exteriorPower i.down.1.2) x) := by
+          (AF.exteriorPower i.down.val.1) (AG.exteriorPower i.down.val.2) x) := by
   refine DirectSum.linearMap_ext _ fun i => LinearMap.ext fun t => ?_
   have h1 : (stalkCoprodEquiv (exteriorPowerProdSummand AF AG n) x)
         (DirectSum.lof ↑(TopCat.Presheaf.stalk Osharp.obj x)
@@ -910,24 +910,24 @@ theorem exteriorPowerStalkEquivDirectSumOfSplit_comp_stalkCoprodEquiv (n : ℕ) 
   have h2 : PresheafOfModules.stalkMapL x (exteriorPowerProdHom AF AG A iF iG n).val
         (PresheafOfModules.stalkMapL x (Sigma.ι (exteriorPowerProdSummand AF AG n) i).val t) =
       PresheafOfModules.stalkMapL x
-        (prodWedgeHomOfEq AF AG A iF iG i.down.1.1 i.down.1.2 n i.down.2).val t :=
+        (prodWedgeHomOfEq AF AG A iF iG i.down.val.1 i.down.val.2 n i.down.property).val t :=
     LinearMap.congr_fun (stalkMapL_comp_of_comp_eq_comp x
       (Sigma.ι (exteriorPowerProdSummand AF AG n) i)
-      (exteriorPowerProdHom AF AG A iF iG n) _ (Sigma.ι_desc _ i)) t
+      (exteriorPowerProdHom AF AG A iF iG n) _ (Sigma.ι_comp_desc _ i)) t
   refine Eq.trans (congrArg (fun y =>
     exteriorPowerStalkEquivDirectSumOfSplit AF AG A n x iF pF iG pG hF hG hFG hGF htot
       (PresheafOfModules.stalkMapL x (exteriorPowerProdHom AF AG A iF iG n).val y)) h1) ?_
   refine Eq.trans (congrArg (fun y =>
     exteriorPowerStalkEquivDirectSumOfSplit AF AG A n x iF pF iG pG hF hG hFG hGF htot y) h2) ?_
   refine Eq.trans (stalkMapL_prodWedgeHomOfEq AF AG A iF pF iG pG hF hG hFG hGF htot
-    i.down.1.1 i.down.1.2 n i.down.2 x t) ?_
+    i.down.val.1 i.down.val.2 n i.down.property x t) ?_
   exact (Stacks.directSumUliftComparison_lof
         (gamma := fun pq : {pq : ℕ × ℕ // pq.1 + pq.2 = n} =>
           TensorProduct ↑(TopCat.Presheaf.stalk Osharp.obj x)
-            ↑(TopCat.Presheaf.stalk (AF.exteriorPower pq.1.1).val.presheaf x)
-            ↑(TopCat.Presheaf.stalk (AG.exteriorPower pq.1.2).val.presheaf x))
+            ↑(TopCat.Presheaf.stalk (AF.exteriorPower pq.val.1).val.presheaf x)
+            ↑(TopCat.Presheaf.stalk (AG.exteriorPower pq.val.2).val.presheaf x))
         (fun i => PresheafOfModules.tensorSheafStalkEquiv Osharp
-          (AF.exteriorPower i.down.1.1) (AG.exteriorPower i.down.1.2) x) i t).symm
+          (AF.exteriorPower i.down.val.1) (AG.exteriorPower i.down.val.2) x) i t).symm
 
 include pF pG hF hG hFG hGF htot in
 /-- **The stalk map of the comparison morphism is bijective at every point.** -/

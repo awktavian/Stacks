@@ -175,7 +175,7 @@ theorem d_top_eq_zero_iff (f : Fin (m + 1) → R) (x : ⋀[R]^(m + 1) (Fin (m + 
     have hcoe : Koszul.contraction (Koszul.seqDual f) (x : ExteriorAlgebra R (Fin (m + 1) → R))
         = 0 := by
       rw [← Koszul.d_apply_coe (Koszul.seqDual f) m x, hd, Submodule.coe_zero]
-    have hid := ι_mul_contraction_of_mem_top (Koszul.seqDual f) (Pi.single i (1 : R)) x.2
+    have hid := ι_mul_contraction_of_mem_top (Koszul.seqDual f) (Pi.single i (1 : R)) x.property
     rw [hcoe, mul_zero, Koszul.seqDual_single] at hid
     have hx : f i • x = 0 := Subtype.ext (by rw [Submodule.coe_smul, ← hid, Submodule.coe_zero])
     have := congrArg (topEquiv R (m + 1)) hx

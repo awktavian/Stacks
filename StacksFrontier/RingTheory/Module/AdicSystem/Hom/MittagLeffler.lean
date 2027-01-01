@@ -296,7 +296,7 @@ private lemma homSystem_uniform_approximation
       rw [Module.mem_annihilator]
       intro z
       obtain ⟨x, hx⟩ := Submodule.mkQ_surjective
-        (I ^ n • (⊤ : Submodule A (M →ₗ[A] N))) z.1
+        (I ^ n • (⊤ : Submodule A (M →ₗ[A] N))) z.val
       have hx0 : comparison I n (Submodule.Quotient.mk x) = 0 := by
         change comparison I n ((I ^ n • (⊤ : Submodule A (M →ₗ[A] N))).mkQ x) = 0
         rw [hx]
@@ -308,7 +308,7 @@ private lemma homSystem_uniform_approximation
         have hz := LinearMap.congr_fun hx0 (Submodule.Quotient.mk (f r))
         simpa [comparison_apply_mk, ι] using hz
       apply Subtype.ext
-      change a • z.1 = 0
+      change a • z.val = 0
       rw [← hx]
       change (Submodule.Quotient.mk (a • x) :
         (M →ₗ[A] N) ⧸ I ^ n • (⊤ : Submodule A (M →ₗ[A] N))) = 0
@@ -638,7 +638,7 @@ public theorem hom_isom_quotient_systems_mittagLeffler_and_completion
             (AdicCompletion I M ≃ₗ[AdicCompletion I A] AdicCompletion I N),
         ∀ (e : { e : ∀ n, E n // ∀ n, isoTransition n (e (n + 1)) = e n })
           (n : ℕ) (m : M),
-          e.1 n (Submodule.Quotient.mk m) =
+          e.val n (Submodule.Quotient.mk m) =
             AdicCompletion.eval I N n
               (isoLimitEquiv e (AdicCompletion.of I M m)) := by
   dsimp only

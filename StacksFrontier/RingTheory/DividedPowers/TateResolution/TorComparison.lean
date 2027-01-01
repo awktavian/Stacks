@@ -71,9 +71,12 @@ homology algebra that carries the `n`-th summand onto the degree-`n` graded piec
 Tag 09PQ asks for the divided power structure *on* `⨁ n, Tor_n^R(S, T)`. The comparisons here
 are its input; the transport itself is
 `DividedPowers.TateResolution.exists_dividedPowerStructure_torDirectSum` in
-`StacksFrontier.RingTheory.DividedPowers.TateResolution.TorDividedPowerAlgebra`, which carries the
-tag. Nothing in this file does, the comparisons being statements about homology and `Tor` and
-not about divided powers.
+`StacksFrontier.RingTheory.DividedPowers.TateResolution.TorDividedPowerAlgebra`, and the tag, with
+the independence of the Tate resolution, is carried by
+`DividedPowers.TateResolution.exists_dividedPowerStructure_torDirectSum_forall_resolution` in
+`StacksFrontier.RingTheory.DividedPowers.TateResolution.TorIndependence`. Nothing in this file
+carries it, the comparisons being statements about homology and `Tor` and not about divided
+powers.
 
 The transport does not go through `torDirectSumEquivHomology` as an isomorphism of rings. It
 cannot: `DividedPowers.TateResolution.HasInducedDividedPowers` quantifies the ring and algebra
@@ -259,10 +262,10 @@ variable {R : Type u} {A : Type v} [CommRing R] [Ring A] [Algebra R A]
 submodule of the algebra are the same module. -/
 public def gradeCyclesEquivCoefficientCycles (n : ℕ) :
     ↥(gradeCycles 𝒜 d n) ≃ₗ[R] ↥(coefficientCycles 𝒜 d h0 n) where
-  toFun x := ⟨((x : ↥(𝒜 n)) : A), (x : ↥(𝒜 n)).2, (mem_gradeCycles_iff 𝒜 d).mp x.2⟩
+  toFun x := ⟨((x : ↥(𝒜 n)) : A), (x : ↥(𝒜 n)).property, (mem_gradeCycles_iff 𝒜 d).mp x.property⟩
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
-  invFun y := ⟨⟨(y : A), y.2.1⟩, (mem_gradeCycles_iff 𝒜 d).mpr y.2.2⟩
+  invFun y := ⟨⟨(y : A), y.property.1⟩, (mem_gradeCycles_iff 𝒜 d).mpr y.property.2⟩
   left_inv _ := rfl
   right_inv _ := rfl
 

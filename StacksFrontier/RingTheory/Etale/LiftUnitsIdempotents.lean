@@ -385,7 +385,7 @@ theorem exists_etale_lift_of_finite_disjoint_open_cover
       have hej : e j ∉ p.asIdeal := by simpa [hUe j] using hj
       have hz : e j * (1 - s) = 0 := by
         rw [mul_sub, mul_one, heO.mul_sum_of_mem (Finset.mem_univ j), sub_self]
-      exact hp ((p.2.mem_or_mem (hz ▸ p.asIdeal.zero_mem)).resolve_left hej)
+      exact hp ((p.isPrime.mem_or_mem (hz ▸ p.asIdeal.zero_mem)).resolve_left hej)
     exact (sub_eq_zero.mp (hs.one_sub.eq_zero_of_isNilpotent hn)).symm
   cases isEmpty_or_nonempty J with
   | inl hJ =>
@@ -404,15 +404,15 @@ theorem exists_etale_lift_of_finite_disjoint_open_cover
       (Ideal.Quotient.mk (Ideal.map f I)) (q ∘ e) d (heC.map q) hd
         (fun j ↦ (hlift j).symm)
     refine ⟨A', inst, f, fun j ↦ PrimeSpectrum.basicOpen (e' j), hf, hq,
-      fun j ↦ (PrimeSpectrum.basicOpen (e' j)).2, ?_, ?_, ?_⟩
+      fun j ↦ (PrimeSpectrum.basicOpen (e' j)).is_open', ?_, ?_, ?_⟩
     · exact fun i j hij ↦ Set.disjoint_left.mpr fun p hi hj ↦
-        hj ((p.2.mem_or_mem (by simp [he'.mul_eq, hij])).resolve_left hi)
+        hj ((p.isPrime.mem_or_mem (by simp [he'.mul_eq, hij])).resolve_left hi)
     · refine Set.eq_univ_of_forall fun p ↦ ?_
       by_contra hp
       simp only [Set.mem_iUnion, not_exists] at hp
       have : (1 : A') ∈ p.asIdeal := he'.complete ▸ p.asIdeal.sum_mem fun j _ ↦ by
         simpa [PrimeSpectrum.mem_basicOpen] using hp j
-      exact p.2.ne_top ((Ideal.eq_top_iff_one p.asIdeal).mpr this)
+      exact p.isPrime.ne_top ((Ideal.eq_top_iff_one p.asIdeal).mpr this)
     · intro j
       rw [hUe j, preimage_basicOpen_comap, preimage_basicOpen_comap]
       simp only [Function.comp_apply] at he'lift

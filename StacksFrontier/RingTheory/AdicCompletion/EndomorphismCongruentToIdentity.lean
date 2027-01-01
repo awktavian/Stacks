@@ -47,11 +47,11 @@ theorem surjective_of_residue_surjective_of_cotangent_span
     (hfm : ∀ x : P, x ∈ maximalIdeal P → f x ∈ maximalIdeal P)
     (hcot : Submodule.span (ResidueField P)
       ((maximalIdeal P).toCotangent ''
-        Set.range (fun x : maximalIdeal P => (⟨f x, hfm x x.2⟩ : maximalIdeal P))) = ⊤)
+        Set.range (fun x : maximalIdeal P => (⟨f x, hfm x x.property⟩ : maximalIdeal P))) = ⊤)
     (hquot : Function.Surjective ((Ideal.Quotient.mk (maximalIdeal P)).comp f)) :
     Function.Surjective f := by
   let m := maximalIdeal P
-  let s : Set m := Set.range (fun x : m => (⟨f x, hfm x x.2⟩ : m))
+  let s : Set m := Set.range (fun x : m => (⟨f x, hfm x x.property⟩ : m))
   have hspan : Submodule.span P s = ⊤ :=
     IsLocalRing.CotangentSpace.span_image_eq_top_iff.mp hcot
   have hmap_le : Ideal.map f m ≤ m :=
@@ -63,7 +63,7 @@ theorem surjective_of_residue_surjective_of_cotangent_span
     have hs_le : Submodule.span P s ≤ M :=
       Submodule.span_le.mpr (by
         rintro y ⟨z, rfl⟩
-        exact Ideal.mem_map_of_mem f z.2)
+        exact Ideal.mem_map_of_mem f z.property)
     have htop : M = ⊤ := top_unique (hspan ▸ hs_le)
     exact (htop.symm ▸ Submodule.mem_top : (⟨x, hx⟩ : m) ∈ M)
   have hmap : Ideal.map f m = m := le_antisymm hmap_le hmap_ge
@@ -86,10 +86,10 @@ theorem surjective_of_sub_id_mem_maximalIdeal_sq
   refine surjective_of_residue_surjective_of_cotangent_span P f hfm ?_ ?_
   · refine top_unique fun z _ => ?_
     obtain ⟨x, rfl⟩ := m.toCotangent_surjective z
-    have heq : m.toCotangent (⟨f x, hfm x x.2⟩ : m) = m.toCotangent x :=
+    have heq : m.toCotangent (⟨f x, hfm x x.property⟩ : m) = m.toCotangent x :=
       (Ideal.toCotangent_eq m).mpr (hf x)
     rw [← heq]
-    exact Submodule.subset_span ⟨⟨f x, hfm x x.2⟩, ⟨x, rfl⟩, rfl⟩
+    exact Submodule.subset_span ⟨⟨f x, hfm x x.property⟩, ⟨x, rfl⟩, rfl⟩
   · intro y
     obtain ⟨x, rfl⟩ := Ideal.Quotient.mk_surjective y
     exact ⟨x, Ideal.Quotient.eq.mpr (hp (hf x))⟩

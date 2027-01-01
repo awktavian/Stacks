@@ -101,7 +101,7 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C} {R : Sheaf J
 read through the inclusion. This is `Subtype.property`, isolated so that the subtype structure
 of the sections is not exposed where a factorization through the submodule is being built. -/
 theorem ι_val_app_mem {M : SheafOfModules.{w} R} (N : M.Submodule) (X : Cᵒᵖ)
-    (y : N.toSheafOfModules.val.obj X) : N.ι.val.app X y ∈ N.obj X := y.2
+    (y : N.toSheafOfModules.val.obj X) : N.ι.val.app X y ∈ N.obj X := y.property
 
 /-- **A morphism into a sheaf of modules whose values lie *locally* in a submodule factors
 through that submodule.** Membership in a `SheafOfModules.Submodule` is a local condition — that

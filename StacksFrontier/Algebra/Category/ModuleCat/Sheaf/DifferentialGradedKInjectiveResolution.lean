@@ -12,6 +12,7 @@ public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.DifferentialGraded
 public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.DifferentialGradedSetOfMonos
 public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.GradedModuleAbelian
 public import StacksFrontier.Homology.Injectives.Size.SmallWithRespectToInjections
+public import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.Monomorphisms
 
 /-!
 # Graded injective K-injective resolutions of differential graded modules

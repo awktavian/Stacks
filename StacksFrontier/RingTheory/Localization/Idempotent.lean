@@ -786,7 +786,7 @@ theorem IsLocalization.Away.map_bijective_of_bijective_at_generators {A C C' : T
     rw [hb]
     exact IsLocalization.Away.algebraMap_isUnit (S := R) f
   refine bijective_of_isLocalization_of_span_eq_top hb_top
-    (fun r => Localization.Away r.1) (fun r => Localization.Away (lamf r.1)) lamf ?_
+    (fun r => Localization.Away r.val) (fun r => Localization.Away (lamf r.val)) lamf ?_
   rintro ⟨_, g, hg, rfl⟩
   -- `A_{gf}` and `(C × C')_{gf}` are the localizations of `A_f`, `(C × C')_f` at `g/1`.
   have hAgf_R : IsLocalization.Away (algebraMap A R g) (Localization.Away (b g)) := by

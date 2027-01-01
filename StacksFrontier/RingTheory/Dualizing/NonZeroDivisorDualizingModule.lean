@@ -123,7 +123,7 @@ theorem isSMulRegular_of_isDualizingComplex_single (M : ModuleCat.{u} A) (n : �
     by_contra hcon
     exact hreg ((isSMulRegular_iff_forall_notMem_associatedPrimes t).mpr
       fun q hq htq => hcon ⟨q, hq, htq⟩)
-  let : p.IsPrime := hp.1
+  let : p.IsPrime := hp.toIsPrime
   -- `M_p` is a dualizing module over `A_p`, and the maximal ideal is one of its associated primes.
   have hdual := isDualizingComplex_single_localizedModule M
     (isDualizingComplex_single_zero_of_isDualizingComplex_single M n hM) p

@@ -216,21 +216,21 @@ theorem exists_fin_isWeightedHomogeneous_span_ker [Finite ι] [IsNoetherianRing 
   obtain ⟨s, hs⟩ := (isNoetherian_def.mp (inferInstance : IsNoetherian _ _) K)
   -- the finite index set of all weighted homogeneous components of all chosen generators
   set T : {p : MvPolynomial ι R // p ∈ s} → Finset ℕ :=
-    fun p ↦ Finset.image (Finsupp.weight d) (p.1).support with hT
+    fun p ↦ Finset.image (Finsupp.weight d) (p.val).support with hT
   set ι₀ := Σ p : {p : MvPolynomial ι R // p ∈ s}, {n : ℕ // n ∈ T p} with hι₀
-  have hmemK : ∀ p : {p : MvPolynomial ι R // p ∈ s}, p.1 ∈ K := by
+  have hmemK : ∀ p : {p : MvPolynomial ι R // p ∈ s}, p.val ∈ K := by
     intro p
     rw [← hs]
-    exact Submodule.subset_span p.2
+    exact Submodule.subset_span p.property
   set F₀ : ι₀ → MvPolynomial ι R :=
-    fun z ↦ weightedHomogeneousComponent d z.2.1 z.1.1 with hF₀
-  set e₀ : ι₀ → ℕ := fun z ↦ z.2.1 with he₀
+    fun z ↦ weightedHomogeneousComponent d z.2.val z.1.val with hF₀
+  set e₀ : ι₀ → ℕ := fun z ↦ z.2.val with he₀
   have hhom : ∀ z, (F₀ z).IsWeightedHomogeneous d (e₀ z) := fun z ↦
     weightedHomogeneousComponent_isWeightedHomogeneous _ _
   have hspan : Ideal.span (Set.range F₀) = K := by
     refine le_antisymm (Ideal.span_le.2 ?_) ?_
     · rintro _ ⟨z, rfl⟩
-      exact aeval_weightedHomogeneousComponent_eq_zero 𝒜 x d hx (hmemK z.1) z.2.1
+      exact aeval_weightedHomogeneousComponent_eq_zero 𝒜 x d hx (hmemK z.1) z.2.val
     · rw [← hs, Submodule.span_le]
       intro p hp
       have hsum := sum_weightedHomogeneousComponent_support d p
@@ -320,7 +320,7 @@ the degree-`e j` pieces. -/
 noncomputable def jacobian :
     (∀ i, 𝒜 (P.varDegree i)) →ₗ[R] (∀ j, 𝒜 (P.relDegree j)) where
   toFun p j := ⟨∑ i, (p i : S) * P.pderivVal j i,
-    sum_mem fun i _ ↦ P.mul_pderivVal_mem j i (p i).2⟩
+    sum_mem fun i _ ↦ P.mul_pderivVal_mem j i (p i).property⟩
   map_add' p q := by
     ext j
     simp [add_mul, Finset.sum_add_distrib]

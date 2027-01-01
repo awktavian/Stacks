@@ -134,7 +134,7 @@ theorem IsNormalRing.eqLocus_of_flat {P Q : Type u} [CommRing P] [CommRing Q]
     intro s hs
     obtain ⟨e, he, hes, hse⟩ :=
       hP.exists_isIdempotentElem_mul_eq_zero_add_mem_nonZeroDivisors hPmin (s : P)
-    have hsE : ρ (s : P) = σ (s : P) := s.2
+    have hsE : ρ (s : P) = σ (s : P) := s.property
     have hρe : ρ e = σ e := by
       refine eq_of_isIdempotentElem_of_mul_eq_zero (x := ρ s) (he.map ρ) (he.map σ) ?_ ?_
         ?_ ?_
@@ -164,16 +164,16 @@ theorem IsNormalRing.eqLocus_of_flat {P Q : Type u} [CommRing P] [CommRing Q]
       rw [Polynomial.eval₂_map, ← hf, ← Polynomial.hom_eval₂, hp, map_zero]
     obtain ⟨b, hb⟩ := (isIntegrallyClosed_iff (FractionRing P)).mp hP.isIntegrallyClosed hint
     have hfx : f (IsLocalization.mk' (FractionRing E) a s) =
-        IsLocalization.mk' (FractionRing P) (a : P) ⟨(s : P), hle s.2⟩ :=
+        IsLocalization.mk' (FractionRing P) (a : P) ⟨(s : P), hle s.property⟩ :=
       IsLocalization.map_mk' _ _ _
     rw [hfx, IsLocalization.eq_mk'_iff_mul_eq] at hb
     have hbs : b * (s : P) = a := IsFractionRing.injective P (FractionRing P) (by rwa [map_mul])
     have hbE : ρ b = σ b := by
       have h1 : ρ b * ρ s = σ b * ρ s := by
-        rw [← map_mul, hbs, show ρ (s : P) = σ (s : P) from s.1.2, ← map_mul, hbs]
-        exact a.2
+        rw [← map_mul, hbs, show ρ (s : P) = σ (s : P) from s.val.property, ← map_mul, hbs]
+        exact a.property
       have h2 : (ρ b - σ b) * ρ s = 0 := by rw [sub_mul, h1, sub_self]
-      exact sub_eq_zero.mp ((mem_nonZeroDivisors_iff_right.mp (hnzd s.1 s.2).2) _ h2)
+      exact sub_eq_zero.mp ((mem_nonZeroDivisors_iff_right.mp (hnzd s.val s.property).2) _ h2)
     refine ⟨⟨b, hbE⟩, ?_⟩
     rw [IsLocalization.eq_mk'_iff_mul_eq, ← map_mul]
     congr 1

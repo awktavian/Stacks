@@ -341,7 +341,7 @@ private theorem isZero_homology_single_of_pow_smul_top_eq_bot {R' : Type u} {R :
       refine le_antisymm (Submodule.smul_le.2 ?_) bot_le
       intro r hr x _
       rw [Submodule.mem_bot]
-      have hx : r • (x : (N : Type w)) ∈ I ^ (n + 1) • P := Submodule.smul_mem_smul hr x.2
+      have hx : r • (x : (N : Type w)) ∈ I ^ (n + 1) • P := Submodule.smul_mem_smul hr x.property
       have hPeq : I ^ (n + 1) • P = ⊥ := by
         rw [hP, ← Submodule.mul_smul, ← pow_succ, hN]
       exact Submodule.coe_eq_zero.mp ((Submodule.mem_bot R').mp (hPeq.le hx))

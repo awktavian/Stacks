@@ -98,15 +98,10 @@ between the two invertibility predicates.
 /- Three spellings of the structure sheaf of rings of `X` meet in this file: `TopCat.Sheaf
 RingCat` (the spelling of `Oₓ`), `Sheaf (Opens.grothendieckTopology X) RingCat` (the spelling the
 tensor-sheafification calculus of Tag 05NA is stated over) and the ring presheaf
-`structureRingPresheaf`, which is what indexes `PresheafOfModules`. They are the same object, but
-the definitions between them are not reducible, so unification below instance transparency does
-not see through them. Making them locally unfoldable, as here, is necessary but not sufficient:
-every declaration below that computes with the sheafification adjunction at presheaf level, or
-that composes the tensor-power calculus across two of the spellings, needs unification at full
-transparency, and each such declaration carries that option on its own rather than the file
-imposing it globally. -/
-attribute [local instance_reducible] TopCat.Sheaf CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf Stacks.SheafOfModules.TensorSheafification.structureSheaf
+`structureRingPresheaf`, which is what indexes `PresheafOfModules`. They are the same object.
+`AlgebraicGeometry.SheafedSpace.sheaf` is `[implicit_reducible]`, so type class search does not
+see through `X.sheaf.obj` to `X.presheaf`; the invertibility hypotheses below are therefore stated
+at the spelling `X.sheaf.obj`, as in `EtaSheaf.lean`. -/
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits TopologicalSpace
 
@@ -114,7 +109,8 @@ open Stacks.SheafOfModules.Invertible ( tensorRightFunctor_isEquivalence
   tensorPowerEquivalence powSuccIso powSuccIso_natural
   tensorProductRightUnitor)
 
-open Stacks.SheafOfModules.TensorSheafification (structureRingPresheaf sheafify sheafifyAdjunction toSheafify isIso_sheafify_map_whiskerRight isIso_sheafify_map_toSheafify)
+open Stacks.SheafOfModules.TensorSheafification (structureRingPresheaf
+  isIso_sheafify_map_whiskerRight)
 
 universe u v w
 
@@ -168,9 +164,19 @@ local notation "Osh" => (Stacks.SheafOfModules.Tensor.ringSheaf
   (ObjectProperty.FullSubcategory.mk O
     (Presheaf.isSheaf_of_isSheaf_comp _ O (forget₂ CommRingCat RingCat) hO)))
 
+local notation "Rsh" => (ObjectProperty.FullSubcategory.mk O
+    (Presheaf.isSheaf_of_isSheaf_comp _ O (forget₂ CommRingCat RingCat) hO) :
+      Sheaf J CommRingCat)
+
+/- The sealed sheafification of presheaves of modules over `Osh` (the last factor of
+`sheafTensor`), and its adjunction with the forgetful functor. -/
+local notation "Ssh" => Stacks.SheafOfModules.Tensor.sheafification Rsh
+
+local notation "Asf" => Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction Rsh
+
 /- The two maps below are the sheafification unit and the ideal map, each given a *declared*
-type at the spelling the tensor calculus needs: `toSheafify O hO P` lands in the right adjoint
-of the sheafification adjunction applied to `P^#`, while the monoidal calculus wants
+type at the spelling the tensor calculus needs: the unit of `P` for the sealed sheafification
+adjunction lands in the forgetful functor applied to `P^#`, while the monoidal calculus wants
 `(P^#).val`, and `i.val` lands in `(SheafOfModules.unit Osh).val` while it wants the monoidal
 unit. Each pair agrees definitionally but not at `implicit` transparency, and a type ascription
 does not help: the mismatched spelling sits in an *implicit* argument of `◁`/`▷`, which is
@@ -179,14 +185,14 @@ inferred from the argument's own type. Only a declared type reaches it. -/
 /-- The sheafification unit, with its target spelled as the underlying presheaf of modules of
 the sheafification. -/
 private noncomputable def unitVal (P : PresheafOfModules.{w} (Osh).obj) :
-    P ⟶ (((PresheafOfModules.sheafification.{w} (R := Osh) (𝟙 (Osh).obj))).obj P).val :=
-  ((PresheafOfModules.sheafificationAdjunction.{w} (R := Osh) (𝟙 (Osh).obj)).unit.app) P
+    P ⟶ ((Ssh).obj P).val :=
+  ((Asf).unit.app) P
 
 /-- The sheafification counit, with its source spelled as the sheafification of the underlying
 presheaf of modules. -/
 private noncomputable def counitVal (P : SheafOfModules.{w} Osh) :
-    ((PresheafOfModules.sheafification.{w} (R := Osh) (𝟙 (Osh).obj))).obj P.val ⟶ P :=
-  ((PresheafOfModules.sheafificationAdjunction.{w} (R := Osh) (𝟙 (Osh).obj))).counit.app P
+    (Ssh).obj P.val ⟶ P :=
+  (Asf).counit.app P
 
 /-- A map to the unit sheaf of modules, with its target spelled as the monoidal unit of
 presheaves of modules. -/
@@ -196,28 +202,37 @@ private def idealUnit {I : SheafOfModules.{w} Osh} (i : I ⟶ SheafOfModules.uni
 
 /-- The sheafification unit is natural. -/
 private lemma toSheafify_natural {P Q : PresheafOfModules.{w} (Osh).obj} (f : P ⟶ Q) :
-    f ≫ ((PresheafOfModules.sheafificationAdjunction.{w} (R := Osh) (𝟙 (Osh).obj)).unit.app) Q = ((PresheafOfModules.sheafificationAdjunction.{w} (R := Osh) (𝟙 (Osh).obj)).unit.app) P ≫ (((PresheafOfModules.sheafification.{w} (R := Osh) (𝟙 (Osh).obj))).map f).val := by
-  have h := ((PresheafOfModules.sheafificationAdjunction.{w} (R := Osh) (𝟙 (Osh).obj))).unit.naturality f
+    f ≫ ((Asf).unit.app) Q = ((Asf).unit.app) P ≫ ((Ssh).map f).val := by
+  have h := (Asf).unit.naturality f
   convert h using 1
   rfl
 
-attribute [local implicit_reducible] Stacks.SheafOfModules.TensorSheafification.toSheafify in
+/-- The sealed sheafification inverts its unit. -/
+private lemma isIso_sheafification_map_unitVal (P : PresheafOfModules.{w} (Osh).obj) :
+    IsIso ((Ssh).map (unitVal O hO P)) :=
+  isIso_of_comp_hom_eq_id ((Asf).counit.app ((Ssh).obj P)) ((Asf).left_triangle_components P)
+
+set_option maxHeartbeats 1600000 in
+-- unfolding the sheafified tensor comparison by `rfl` times out at the default limit
+-- since Lean v4.35.0 / Mathlib v4.35.0
 /-- Sheafifying a twofold presheaf tensor product agrees with two successive sheaf tensor
 products. -/
 private noncomputable def tensorRightPairIso (I L : SheafOfModules.{w} Osh) :
     SheafOfModules.forget Osh ⋙ tensorRight I.val ⋙ tensorRight L.val ⋙
-      (PresheafOfModules.sheafification.{w, v, w, u}
-        (R₀ := (Osh).obj) (R := Osh) (𝟙 (Osh).obj)) ≅
-      (Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, w, w, w} ⟨O, Presheaf.isSheaf_of_isSheaf_comp _ O (forget₂ CommRingCat RingCat) hO⟩).flip.obj I ⋙ (Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, w, w, w} ⟨O, Presheaf.isSheaf_of_isSheaf_comp _ O (forget₂ CommRingCat RingCat) hO⟩).flip.obj L := by
-  let S := PresheafOfModules.sheafification.{w, v, w, u}
-    (R₀ := (Osh).obj) (R := Osh) (𝟙 (Osh).obj)
+      (Ssh) ≅
+      (Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, w, w, w}
+        ⟨O, Presheaf.isSheaf_of_isSheaf_comp _ O (forget₂ CommRingCat RingCat) hO⟩).flip.obj I ⋙
+      (Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, w, w, w}
+        ⟨O, Presheaf.isSheaf_of_isSheaf_comp _ O (forget₂ CommRingCat RingCat) hO⟩).flip.obj L := by
+  let S := Ssh
   refine NatIso.ofComponents (fun moduleSheaf => ?_) ?_
   · exact @asIso _ _ _ _
       (S.map (unitVal O hO (moduleSheaf.val ⊗ I.val) ▷ L.val))
-      (isIso_sheafify_map_whiskerRight O hO
-        (unitVal O hO (moduleSheaf.val ⊗ I.val)) L.val
-      (isIso_sheafify_map_toSheafify O hO
-        (moduleSheaf.val ⊗ I.val)))
+      ((Stacks.SheafOfModules.Tensor.isIso_sheafification_map_iff _).mpr
+        (isIso_sheafify_map_whiskerRight O hO
+          (unitVal O hO (moduleSheaf.val ⊗ I.val)) L.val
+          ((Stacks.SheafOfModules.Tensor.isIso_sheafification_map_iff _).mp
+            (isIso_sheafification_map_unitVal O hO (moduleSheaf.val ⊗ I.val)))))
   · intro source target map
     let liftedTensor : PresheafOfModules.{w} (Osh).obj ⥤ SheafOfModules.{w} Osh :=
       tensorRight L.val ⋙ S
@@ -230,15 +245,21 @@ private noncomputable def tensorRightPairIso (I L : SheafOfModules.{w} Osh) :
 /-- Tensoring by `I` and tensoring by `L` commute, by the braiding of the tensor product. -/
 @[no_expose]
 public noncomputable def tensorRightCommuteIso (I L : SheafOfModules.{w} Osh) :
-    (Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, w, w, w} ⟨O, Presheaf.isSheaf_of_isSheaf_comp _ O (forget₂ CommRingCat RingCat) hO⟩).flip.obj I ⋙ (Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, w, w, w} ⟨O, Presheaf.isSheaf_of_isSheaf_comp _ O (forget₂ CommRingCat RingCat) hO⟩).flip.obj L ≅
-      (Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, w, w, w} ⟨O, Presheaf.isSheaf_of_isSheaf_comp _ O (forget₂ CommRingCat RingCat) hO⟩).flip.obj L ⋙ (Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, w, w, w} ⟨O, Presheaf.isSheaf_of_isSheaf_comp _ O (forget₂ CommRingCat RingCat) hO⟩).flip.obj I := by
+    (Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, w, w, w}
+      ⟨O, Presheaf.isSheaf_of_isSheaf_comp _ O (forget₂ CommRingCat RingCat) hO⟩).flip.obj I ⋙
+      (Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, w, w, w}
+      ⟨O, Presheaf.isSheaf_of_isSheaf_comp _ O (forget₂ CommRingCat RingCat) hO⟩).flip.obj L ≅
+      (Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, w, w, w}
+        ⟨O, Presheaf.isSheaf_of_isSheaf_comp _ O (forget₂ CommRingCat RingCat) hO⟩).flip.obj L ⋙
+        (Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, w, w, w}
+        ⟨O, Presheaf.isSheaf_of_isSheaf_comp _ O (forget₂ CommRingCat RingCat) hO⟩).flip.obj I := by
   exact (tensorRightPairIso O hO I L).symm ≪≫
     Functor.isoWhiskerRight
       (Functor.isoWhiskerLeft (SheafOfModules.forget Osh)
         ((tensorRightTensor I.val L.val).symm ≪≫
           (curriedTensor _).flip.mapIso (β_ I.val L.val) ≪≫
           tensorRightTensor L.val I.val))
-      ((PresheafOfModules.sheafification.{w} (R := Osh) (𝟙 (Osh).obj))) ≪≫ tensorRightPairIso O hO L I
+      (Ssh) ≪≫ tensorRightPairIso O hO L I
 
 /-- The interchange of the two outer tensor factors of `(M ⊗ I) ⊗ L`, with source and target
 spelled through the functors that `tensorRightPairIso` is stated over. The braiding is taken as
@@ -253,28 +274,28 @@ private noncomputable def swapMap (I L M : SheafOfModules.{w} Osh)
 /-- Multiplication `M ⊗ I ⟶ M` by the ideal, induced by `i : I ⟶ O`. -/
 private noncomputable def rightMultiply (I : SheafOfModules.{w} Osh)
     (i : I ⟶ SheafOfModules.unit Osh) (M : SheafOfModules.{w} Osh) :
-    ((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, w, w, w} ⟨O, Presheaf.isSheaf_of_isSheaf_comp _ O (forget₂ CommRingCat RingCat) hO⟩).flip.obj I).obj M ⟶ M := by
-  change ((PresheafOfModules.sheafification.{w} (R := Osh) (𝟙 (Osh).obj))).obj (M.val ⊗ I.val) ⟶ M
-  exact ((PresheafOfModules.sheafification.{w} (R := Osh) (𝟙 (Osh).obj))).map ((M.val ◁ i.val) ≫ (ρ_ M.val).hom) ≫
-    ((PresheafOfModules.sheafificationAdjunction.{w} (R := Osh) (𝟙 (Osh).obj))).counit.app M
+    ((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, w, w, w}
+      ⟨O, Presheaf.isSheaf_of_isSheaf_comp _ O (forget₂ CommRingCat RingCat) hO⟩).flip.obj I).obj
+      M ⟶ M :=
+  (Ssh).map ((M.val ◁ i.val) ≫ (ρ_ M.val).hom) ≫ (Asf).counit.app M
 
 /-- Multiplication by the ideal is the sheafification of the presheaf multiplication, followed
 by the sheafification counit. -/
 private lemma rightMultiply_eq (I : SheafOfModules.{w} Osh)
     (i : I ⟶ SheafOfModules.unit Osh) (M : SheafOfModules.{w} Osh) :
     rightMultiply O hO I i M =
-      ((PresheafOfModules.sheafification.{w} (R := Osh) (𝟙 (Osh).obj))).map ((M.val ◁ i.val) ≫ (ρ_ M.val).hom) ≫
-        ((PresheafOfModules.sheafificationAdjunction.{w} (R := Osh) (𝟙 (Osh).obj))).counit.app M :=
+      (Ssh).map ((M.val ◁ i.val) ≫ (ρ_ M.val).hom) ≫
+        (Asf).counit.app M :=
   rfl
 
 /-- On sections of the presheaf tensor product, multiplication by the ideal is the presheaf
 multiplication. -/
 private lemma toSheafify_rightMultiply (I : SheafOfModules.{w} Osh)
     (i : I ⟶ SheafOfModules.unit Osh) (M : SheafOfModules.{w} Osh) :
-    ((PresheafOfModules.sheafificationAdjunction.{w} (R := Osh) (𝟙 (Osh).obj)).unit.app) (M.val ⊗ I.val : PresheafOfModules.{w} (Osh).obj) ≫
+    ((Asf).unit.app) (M.val ⊗ I.val : PresheafOfModules.{w} (Osh).obj) ≫
         (rightMultiply O hO I i M).val =
       (M.val ◁ i.val) ≫ (ρ_ M.val).hom := by
-  have h := (((PresheafOfModules.sheafificationAdjunction.{w} (R := Osh) (𝟙 (Osh).obj))).homEquiv
+  have h := ((Asf).homEquiv
     (M.val ⊗ I.val : PresheafOfModules.{w} (Osh).obj) M).apply_symm_apply
     ((M.val ◁ i.val) ≫ (ρ_ M.val).hom)
   exact h
@@ -282,72 +303,78 @@ private lemma toSheafify_rightMultiply (I : SheafOfModules.{w} Osh)
 /-- Multiplication by the ideal is natural in the module. -/
 private lemma rightMultiply_natural (I : SheafOfModules.{w} Osh)
     (i : I ⟶ SheafOfModules.unit Osh) {M N : SheafOfModules.{w} Osh} (f : M ⟶ N) :
-    ((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, w, w, w} ⟨O, Presheaf.isSheaf_of_isSheaf_comp _ O (forget₂ CommRingCat RingCat) hO⟩).flip.obj I).map f ≫ rightMultiply O hO I i N =
+    ((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, w, w, w}
+      ⟨O, Presheaf.isSheaf_of_isSheaf_comp _ O (forget₂ CommRingCat RingCat) hO⟩).flip.obj I).map
+      f ≫ rightMultiply O hO I i N =
       rightMultiply O hO I i M ≫ f := by
   -- The presheaf-level content: braiding `f` past the ideal and then multiplying is
   -- multiplying first and then applying `f`. Stated separately, inside the monoidal category
   -- of presheaves of modules, where every object has a single spelling.
   have hmon := multiply_naturality I.val i.val f.val
   -- The rest is the adjunction. Each step is a ground equation fed to `congrArg`, because the
-  -- composite `toSheafify … ≫ (…).val` is type-correct only at default transparency: the
-  -- unit lands in the right adjoint applied to the sheafification, and `.val` reads the
+  -- composite `unit … ≫ (…).val` is type-correct only at default transparency: the
+  -- unit lands in the forgetful functor applied to the sheafification, and `.val` reads the
   -- underlying presheaf of modules, which are the same object spelled differently.
-  apply (((PresheafOfModules.sheafificationAdjunction.{w} (R := Osh) (𝟙 (Osh).obj))).homEquiv
+  apply ((Asf).homEquiv
     (M.val ⊗ I.val : PresheafOfModules.{w} (Osh).obj) N).injective
-  show ((PresheafOfModules.sheafificationAdjunction.{w} (R := Osh) (𝟙 (Osh).obj)).unit.app) (M.val ⊗ I.val : PresheafOfModules.{w} (Osh).obj) ≫
-      ((((PresheafOfModules.sheafification.{w} (R := Osh) (𝟙 (Osh).obj))).map (f.val ▷ I.val)).val ≫ (rightMultiply O hO I i N).val) =
-    ((PresheafOfModules.sheafificationAdjunction.{w} (R := Osh) (𝟙 (Osh).obj)).unit.app) (M.val ⊗ I.val : PresheafOfModules.{w} (Osh).obj) ≫
+  change ((Asf).unit.app) (M.val ⊗ I.val : PresheafOfModules.{w} (Osh).obj) ≫
+      (((Ssh).map (f.val ▷ I.val)).val ≫ (rightMultiply O hO I i N).val) =
+    ((Asf).unit.app) (M.val ⊗ I.val : PresheafOfModules.{w} (Osh).obj) ≫
       ((rightMultiply O hO I i M).val ≫ f.val)
-  calc ((PresheafOfModules.sheafificationAdjunction.{w} (R := Osh) (𝟙 (Osh).obj)).unit.app) (M.val ⊗ I.val : PresheafOfModules.{w} (Osh).obj) ≫
-        ((((PresheafOfModules.sheafification.{w} (R := Osh) (𝟙 (Osh).obj))).map (f.val ▷ I.val)).val ≫ (rightMultiply O hO I i N).val)
-      = (((PresheafOfModules.sheafificationAdjunction.{w} (R := Osh) (𝟙 (Osh).obj)).unit.app) (M.val ⊗ I.val : PresheafOfModules.{w} (Osh).obj) ≫
-          (((PresheafOfModules.sheafification.{w} (R := Osh) (𝟙 (Osh).obj))).map (f.val ▷ I.val)).val) ≫ (rightMultiply O hO I i N).val :=
+  calc ((Asf).unit.app) (M.val ⊗ I.val : PresheafOfModules.{w} (Osh).obj) ≫
+        (((Ssh).map (f.val ▷ I.val)).val ≫ (rightMultiply O hO I i N).val)
+      = (((Asf).unit.app) (M.val ⊗ I.val : PresheafOfModules.{w} (Osh).obj) ≫
+          ((Ssh).map (f.val ▷ I.val)).val) ≫ (rightMultiply O hO I i N).val :=
         (Category.assoc _ _ _).symm
     _ = ((f.val ▷ I.val) ≫
-          ((PresheafOfModules.sheafificationAdjunction.{w} (R := Osh) (𝟙 (Osh).obj)).unit.app) (N.val ⊗ I.val : PresheafOfModules.{w} (Osh).obj)) ≫
+          ((Asf).unit.app) (N.val ⊗ I.val : PresheafOfModules.{w} (Osh).obj)) ≫
           (rightMultiply O hO I i N).val :=
         congrArg (fun k => k ≫ (rightMultiply O hO I i N).val)
           (toSheafify_natural O hO (f.val ▷ I.val)).symm
     _ = (f.val ▷ I.val) ≫
-          (((PresheafOfModules.sheafificationAdjunction.{w} (R := Osh) (𝟙 (Osh).obj)).unit.app) (N.val ⊗ I.val : PresheafOfModules.{w} (Osh).obj) ≫
+          (((Asf).unit.app) (N.val ⊗ I.val : PresheafOfModules.{w} (Osh).obj) ≫
             (rightMultiply O hO I i N).val) := Category.assoc _ _ _
     _ = (f.val ▷ I.val) ≫ ((N.val ◁ i.val) ≫ (ρ_ N.val).hom) :=
         congrArg (fun k => (f.val ▷ I.val) ≫ k) (toSheafify_rightMultiply O hO I i N)
     _ = ((M.val ◁ i.val) ≫ (ρ_ M.val).hom) ≫ f.val := hmon
-    _ = (((PresheafOfModules.sheafificationAdjunction.{w} (R := Osh) (𝟙 (Osh).obj)).unit.app) (M.val ⊗ I.val : PresheafOfModules.{w} (Osh).obj) ≫
+    _ = (((Asf).unit.app) (M.val ⊗ I.val : PresheafOfModules.{w} (Osh).obj) ≫
           (rightMultiply O hO I i M).val) ≫ f.val :=
         congrArg (fun k => k ≫ f.val) (toSheafify_rightMultiply O hO I i M).symm
-    _ = ((PresheafOfModules.sheafificationAdjunction.{w} (R := Osh) (𝟙 (Osh).obj)).unit.app) (M.val ⊗ I.val : PresheafOfModules.{w} (Osh).obj) ≫
+    _ = ((Asf).unit.app) (M.val ⊗ I.val : PresheafOfModules.{w} (Osh).obj) ≫
           ((rightMultiply O hO I i M).val ≫ f.val) := Category.assoc _ _ _
 
 /-- The components of the comparison of a twofold tensor product. -/
 private lemma tensorRightPairIso_hom_app (I L M : SheafOfModules.{w} Osh) :
     (tensorRightPairIso O hO I L).hom.app M =
-      ((PresheafOfModules.sheafification.{w} (R := Osh) (𝟙 (Osh).obj))).map
-        (((PresheafOfModules.sheafificationAdjunction.{w} (R := Osh) (𝟙 (Osh).obj)).unit.app) (M.val ⊗ I.val : PresheafOfModules.{w} (Osh).obj) ▷ L.val) := rfl
+      (Ssh).map
+        (((Asf).unit.app) (M.val ⊗ I.val : PresheafOfModules.{w} (Osh).obj) ▷ L.val) := rfl
 
 /-- The left triangle identity of the sheafification adjunction. -/
 private lemma sheafify_toSheafify_counit (P : PresheafOfModules.{w} (Osh).obj) :
-    ((PresheafOfModules.sheafification.{w} (R := Osh) (𝟙 (Osh).obj))).map (((PresheafOfModules.sheafificationAdjunction.{w} (R := Osh) (𝟙 (Osh).obj)).unit.app) P) ≫
-      ((PresheafOfModules.sheafificationAdjunction.{w} (R := Osh) (𝟙 (Osh).obj))).counit.app (((PresheafOfModules.sheafification.{w} (R := Osh) (𝟙 (Osh).obj))).obj P) = 𝟙 _ :=
-  ((PresheafOfModules.sheafificationAdjunction.{w} (R := Osh) (𝟙 (Osh).obj))).left_triangle_components P
+    (Ssh).map (((Asf).unit.app) P) ≫
+      (Asf).counit.app ((Ssh).obj P) = 𝟙 _ :=
+  (Asf).left_triangle_components P
 
 /-- The left triangle identity of the sheafification adjunction, in the `unitVal`/`counitVal`
 spelling. -/
 private lemma sheafify_unitVal_counitVal (P : PresheafOfModules.{w} (Osh).obj) :
-    ((PresheafOfModules.sheafification.{w} (R := Osh) (𝟙 (Osh).obj))).map (unitVal O hO P) ≫ counitVal O hO (((PresheafOfModules.sheafification.{w} (R := Osh) (𝟙 (Osh).obj))).obj P) = 𝟙 _ :=
-  ((PresheafOfModules.sheafificationAdjunction.{w} (R := Osh) (𝟙 (Osh).obj))).left_triangle_components P
+    (Ssh).map (unitVal O hO P) ≫ counitVal O hO ((Ssh).obj P) = 𝟙 _ :=
+  (Asf).left_triangle_components P
 
+set_option maxHeartbeats 1600000 in
+-- unfolding the sheafified tensor comparison by `rfl` times out at the default limit
+-- since Lean v4.35.0 / Mathlib v4.35.0
 /-- Multiplying by the ideal after the comparison of a twofold tensor product is the
 sheafification of the presheaf multiplication on `M ⊗ L`. -/
 private lemma tensorRightPairIso_multiply (I L M : SheafOfModules.{w} Osh)
     (i : I ⟶ SheafOfModules.unit Osh) :
     (tensorRightPairIso O hO L I).hom.app M ≫
-      rightMultiply O hO I i (((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, w, w, w} ⟨O, Presheaf.isSheaf_of_isSheaf_comp _ O (forget₂ CommRingCat RingCat) hO⟩).flip.obj L).obj M) =
-    ((PresheafOfModules.sheafification.{w} (R := Osh) (𝟙 (Osh).obj))).map (((M.val ⊗ L.val) ◁ i.val) ≫ (ρ_ (M.val ⊗ L.val)).hom) := by
+      rightMultiply O hO I i (((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, w, w, w}
+        ⟨O, Presheaf.isSheaf_of_isSheaf_comp _ O (forget₂ CommRingCat RingCat) hO⟩).flip.obj L).obj
+        M) =
+    (Ssh).map (((M.val ⊗ L.val) ◁ i.val) ≫ (ρ_ (M.val ⊗ L.val)).hom) := by
   let sheafification : PresheafOfModules.{w} (Osh).obj ⥤ SheafOfModules.{w} Osh :=
-    PresheafOfModules.sheafification.{w, v, w, u}
-      (R₀ := (Osh).obj) (R := Osh) (𝟙 (Osh).obj)
+    Ssh
   let presheaf : PresheafOfModules.{w} (Osh).obj := M.val ⊗ L.val
   let unit : presheaf ⟶ (sheafification.obj presheaf).val := unitVal O hO presheaf
   let counit : sheafification.obj (sheafification.obj presheaf).val ⟶
@@ -363,12 +390,14 @@ private lemma tensorRightPairIso_multiply (I L M : SheafOfModules.{w} Osh)
   refine (congrArg (fun comparison => comparison ≫
     rightMultiply O hO I i
       (((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, w, w, w}
-        ⟨O, Presheaf.isSheaf_of_isSheaf_comp _ O (forget₂ CommRingCat RingCat) hO⟩).flip.obj L).obj M))
+        ⟨O, Presheaf.isSheaf_of_isSheaf_comp _ O (forget₂ CommRingCat RingCat) hO⟩).flip.obj L).obj
+          M))
     (tensorRightPairIso_hom_app O hO L I M)).trans ?_
   refine (congrArg (sheafification.map (unit ▷ I.val) ≫ ·)
     (rightMultiply_eq O hO I i
       (((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, w, w, w}
-        ⟨O, Presheaf.isSheaf_of_isSheaf_comp _ O (forget₂ CommRingCat RingCat) hO⟩).flip.obj L).obj M))).trans ?_
+        ⟨O, Presheaf.isSheaf_of_isSheaf_comp _ O (forget₂ CommRingCat RingCat) hO⟩).flip.obj L).obj
+          M))).trans ?_
   exact (Category.assoc (sheafification.map (unit ▷ I.val))
     (sheafification.map sheafifiedMultiplication) counit).symm.trans
       ((congrArg (fun morphism => morphism ≫ counit)
@@ -382,26 +411,32 @@ private lemma tensorRightPairIso_multiply (I L M : SheafOfModules.{w} Osh)
                       (sheafify_unitVal_counitVal O hO presheaf)).trans
                         (Category.comp_id _))))))
 
+set_option maxHeartbeats 1600000 in
+-- unfolding the sheafified tensor comparison by `rfl` times out at the default limit
+-- since Lean v4.35.0 / Mathlib v4.35.0
 /-- Interchanging the two tensor factors carries multiplication by the ideal on `M ⊗ L` to
 multiplication by the ideal on `M`, tensored by `L`. -/
 private lemma tensorRightCommuteIso_multiply (I L M : SheafOfModules.{w} Osh)
     (i : I ⟶ SheafOfModules.unit Osh) :
     (tensorRightCommuteIso O hO I L).hom.app M ≫
-      rightMultiply O hO I i (((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, w, w, w} ⟨O, Presheaf.isSheaf_of_isSheaf_comp _ O (forget₂ CommRingCat RingCat) hO⟩).flip.obj L).obj M) =
-    ((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, w, w, w} ⟨O, Presheaf.isSheaf_of_isSheaf_comp _ O (forget₂ CommRingCat RingCat) hO⟩).flip.obj L).map (rightMultiply O hO I i M) := by
+      rightMultiply O hO I i (((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, w, w, w}
+        ⟨O, Presheaf.isSheaf_of_isSheaf_comp _ O (forget₂ CommRingCat RingCat) hO⟩).flip.obj L).obj
+        M) =
+    ((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, w, w, w}
+      ⟨O, Presheaf.isSheaf_of_isSheaf_comp _ O (forget₂ CommRingCat RingCat) hO⟩).flip.obj L).map
+      (rightMultiply O hO I i M) := by
   -- `swapMap` is the same composite, but with a *declared* type at the spelling of the
   -- functors `tensorRightPairIso` is stated over; without that the goal produced by `rw [hc]`
   -- is type-correct only at default transparency and nothing below can fire.
   have hc : (tensorRightCommuteIso O hO I L).hom.app M =
       (tensorRightPairIso O hO I L).inv.app M ≫
-        ((PresheafOfModules.sheafification.{w} (R := Osh) (𝟙 (Osh).obj))).map (swapMap O hO I L M (β_ I.val L.val).hom) ≫
+        (Ssh).map (swapMap O hO I L M (β_ I.val L.val).hom) ≫
         (tensorRightPairIso O hO L I).hom.app M := by rfl
   apply (cancel_epi ((tensorRightPairIso O hO I L).hom.app M)).mp
   rw [hc]
   simp only [Category.assoc, Iso.hom_inv_id_app_assoc]
   rw [tensorRightPairIso_multiply, tensorRightPairIso_hom_app]
-  let sheafification := PresheafOfModules.sheafification.{w, v, w, u}
-    (R₀ := (Osh).obj) (R := Osh) (𝟙 (Osh).obj)
+  let sheafification := Ssh
   have presheafEquation : swapMap O hO I L M (β_ I.val L.val).hom ≫
       ((M.val ⊗ L.val) ◁ idealUnit O hO i ≫ (ρ_ (M.val ⊗ L.val)).hom) =
       (unitVal O hO (M.val ⊗ I.val) ▷ L.val) ≫
@@ -493,18 +528,18 @@ end
 /-- Multiplication by the ideal vanishes on `N` exactly when every local section of the ideal
 annihilates every local section of `N`. -/
 private lemma rightMultiply_eq_zero_iff (I N : SheafOfModules.{u} Oₓ) (i : I ⟶ 𝒪) :
-    rightMultiply X.presheaf (Oₓ).property I i N = 0 ↔
+    rightMultiply X.sheaf.obj (Oₓ).property I i N = 0 ↔
       ∀ (U : (Opens X)ᵒᵖ) (s : N.val.obj U) (a : I.val.obj U),
         (N.val.obj U).isModule.toSMul.smul (idealSection X i U a) s = 0 := by
-  let sheafification := PresheafOfModules.sheafification.{u} (R := Oₓ) (𝟙 (Oₓ).obj)
-  let adjunction := PresheafOfModules.sheafificationAdjunction.{u} (R := Oₓ) (𝟙 (Oₓ).obj)
+  let sheafification := Stacks.SheafOfModules.Tensor.sheafification X.sheaf
+  let adjunction := Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction X.sheaf
   let multiplication : N.val ⊗ I.val ⟶ N.val := (N.val ◁ i.val) ≫ (ρ_ N.val).hom
-  have evaluation : rightMultiply X.presheaf (Oₓ).property I i N =
+  have evaluation : rightMultiply X.sheaf.obj (Oₓ).property I i N =
       (adjunction.homEquiv (N.val ⊗ I.val) N).symm multiplication := rfl
   have zeroEvaluation : (adjunction.homEquiv (N.val ⊗ I.val) N).symm 0 = 0 :=
     (congrArg (fun morphism => morphism ≫ adjunction.counit.app N)
       (Functor.map_zero sheafification (N.val ⊗ I.val) N.val)).trans zero_comp
-  have ht : rightMultiply X.presheaf (Oₓ).property I i N = 0 ↔
+  have ht : rightMultiply X.sheaf.obj (Oₓ).property I i N = 0 ↔
       (N.val ◁ i.val) ≫ (ρ_ N.val).hom = 0 := by
     constructor
     · intro h
@@ -536,7 +571,7 @@ zero. -/
 private lemma mono_eq_zero_of_torsionFree (I : SheafOfModules.{u} Oₓ) (i : I ⟶ 𝒪)
     {N M : SheafOfModules.{u} Oₓ} (f : N ⟶ M) [Mono f]
     (hM : IsIdealTorsionFree X i M)
-    (hN : rightMultiply X.presheaf (Oₓ).property I i N = 0) :
+    (hN : rightMultiply X.sheaf.obj (Oₓ).property I i N = 0) :
     f = 0 := by
   have hk := (rightMultiply_eq_zero_iff X I N i).mp hN
   have hle : monoRange f ≤ idealPowerAnnihilatorSubsheaf X i M 1 := by
@@ -572,26 +607,27 @@ private lemma mono_eq_zero_of_torsionFree (I : SheafOfModules.{u} Oₓ) (i : I �
 
 /-- Tensoring by an invertible module is an equivalence. -/
 private instance tensorRight_isEquivalence (L : SheafOfModules.{u} Oₓ)
-    [Stacks.SheafOfModules.IsInvertible X.presheaf (Oₓ).property L] :
+    [Stacks.SheafOfModules.IsInvertible X.sheaf.obj (Oₓ).property L] :
     ((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.sheaf).flip.obj L).IsEquivalence :=
-  tensorRightFunctor_isEquivalence X.presheaf (Oₓ).property L
+  tensorRightFunctor_isEquivalence X.sheaf.obj (Oₓ).property L
 
 private instance tensorRight_full (L : SheafOfModules.{u} Oₓ)
-    [Stacks.SheafOfModules.IsInvertible X.presheaf (Oₓ).property L] :
+    [Stacks.SheafOfModules.IsInvertible X.sheaf.obj (Oₓ).property L] :
     ((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.sheaf).flip.obj L).Full :=
   Functor.IsEquivalence.full
 
 private instance tensorRight_faithful (L : SheafOfModules.{u} Oₓ)
-    [Stacks.SheafOfModules.IsInvertible X.presheaf (Oₓ).property L] :
+    [Stacks.SheafOfModules.IsInvertible X.sheaf.obj (Oₓ).property L] :
     ((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.sheaf).flip.obj L).Faithful :=
   Functor.IsEquivalence.faithful
 
 /-- An `I`-torsion-free module stays `I`-torsion-free after tensoring by an invertible module. -/
 private lemma torsionFree_tensor (I : SheafOfModules.{u} Oₓ) (i : I ⟶ 𝒪)
     (L M : SheafOfModules.{u} Oₓ)
-    [Stacks.SheafOfModules.IsInvertible X.presheaf (Oₓ).property L]
+    [Stacks.SheafOfModules.IsInvertible X.sheaf.obj (Oₓ).property L]
     (hM : IsIdealTorsionFree X i M) :
-    IsIdealTorsionFree X i (((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.sheaf).flip.obj L).obj M) := by
+    IsIdealTorsionFree X i (((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u}
+      X.sheaf).flip.obj L).obj M) := by
   let G := (Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.sheaf).flip.obj L
   have : G.EssSurj := Functor.IsEquivalence.essSurj (F := G)
   have : G.Additive := Functor.flip_obj_additive
@@ -600,14 +636,14 @@ private lemma torsionFree_tensor (I : SheafOfModules.{u} Oₓ) (i : I ⟶ 𝒪)
   let idealTensor := (Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u}
     X.sheaf).flip.obj I
   let commute : idealTensor ⋙ G ≅ G ⋙ idealTensor :=
-    tensorRightCommuteIso X.presheaf (Oₓ).property I L
+    tensorRightCommuteIso X.sheaf.obj (Oₓ).property I L
   let lattice : CompleteLattice (G.obj M).Submodule :=
     SheafOfModules.Submodule.instCompleteLattice
   change idealPowerAnnihilatorSubsheaf X i (G.obj M) 1 = lattice.bot
   apply @le_antisymm _ lattice.toPartialOrder _ _
   · apply @sSup_le _ lattice.toCompleteSemilatticeSup _ _
     intro N hN
-    have hk : rightMultiply X.presheaf (Oₓ).property I i N.toSheafOfModules = 0 := by
+    have hk : rightMultiply X.sheaf.obj (Oₓ).property I i N.toSheafOfModules = 0 := by
       apply (rightMultiply_eq_zero_iff X I N.toSheafOfModules i).mpr
       intro U s a
       have hz := hN U s.val s.property (unop U) le_rfl (fun _ => a)
@@ -622,20 +658,20 @@ private lemma torsionFree_tensor (I : SheafOfModules.{u} Oₓ) (i : I ⟶ 𝒪)
     let f : Q ⟶ M := G.preimage (e.hom ≫ N.ι)
     have hf : G.map f = e.hom ≫ N.ι := G.map_preimage _
     have : Mono f := G.mono_of_mono_map (by rw [hf]; infer_instance)
-    have hq : rightMultiply X.presheaf (Oₓ).property I i Q = 0 := by
-      let multiplication : idealTensor.obj Q ⟶ Q := rightMultiply X.presheaf (Oₓ).property I i Q
+    have hq : rightMultiply X.sheaf.obj (Oₓ).property I i Q = 0 := by
+      let multiplication : idealTensor.obj Q ⟶ Q := rightMultiply X.sheaf.obj (Oₓ).property I i Q
       have mappedZero : G.map (0 : idealTensor.obj Q ⟶ Q) = 0 :=
         G.map_zero (idealTensor.obj Q) Q
       apply G.map_injective
       change G.map multiplication = G.map (0 : idealTensor.obj Q ⟶ Q)
-      have hge : rightMultiply X.presheaf (Oₓ).property I i (G.obj Q) = 0 := by
+      have hge : rightMultiply X.sheaf.obj (Oₓ).property I i (G.obj Q) = 0 := by
         apply (cancel_mono e.hom).mp
-        exact (rightMultiply_natural X.presheaf (Oₓ).property I i e.hom).symm.trans
+        exact (rightMultiply_natural X.sheaf.obj (Oₓ).property I i e.hom).symm.trans
           ((congrArg (idealTensor.map e.hom ≫ ·) hk).trans
             ((comp_zero).trans (zero_comp).symm))
-      have coherence : commute.hom.app Q ≫ rightMultiply X.presheaf (Oₓ).property I i (G.obj Q) =
+      have coherence : commute.hom.app Q ≫ rightMultiply X.sheaf.obj (Oₓ).property I i (G.obj Q) =
           G.map multiplication :=
-        tensorRightCommuteIso_multiply X.presheaf (Oₓ).property I L Q i
+        tensorRightCommuteIso_multiply X.sheaf.obj (Oₓ).property I L Q i
       exact coherence.symm.trans
         ((congrArg (commute.hom.app Q ≫ ·)
           hge).trans ((comp_zero).trans mappedZero.symm))
@@ -735,73 +771,74 @@ end CoherentPowers
 `I`-torsion-freeness. -/
 public theorem idealTorsionFree_tensorInvertible
     (I : SheafOfModules.{u} Oₓ) (ι : I ⟶ 𝒪) [Mono ι]
-    [Stacks.SheafOfModules.IsInvertible X.presheaf (Oₓ).property I]
+    [Stacks.SheafOfModules.IsInvertible X.sheaf.obj (Oₓ).property I]
     (L M : SheafOfModules.{u} Oₓ)
-    [Stacks.SheafOfModules.IsInvertible X.presheaf (Oₓ).property L]
+    [Stacks.SheafOfModules.IsInvertible X.sheaf.obj (Oₓ).property L]
     (hM : IsIdealTorsionFree X ι M) :
-    IsIdealTorsionFree X ι (((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.sheaf).flip.obj L).obj M) :=
+    IsIdealTorsionFree X ι (((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u}
+      X.sheaf).flip.obj L).obj M) :=
   torsionFree_tensor X I ι L M hM
 
 /-- The successor comparison `I^{⊗ n} ⊗ - ⊗ I ≅ I^{⊗ (n+1)} ⊗ -` as a natural isomorphism. -/
 public noncomputable def idealPowerSuccNatIso (I : SheafOfModules.{u} Oₓ)
-    [Stacks.SheafOfModules.IsInvertible X.presheaf (Oₓ).property I] (n : ℤ) :
-    (tensorPowerEquivalence X.presheaf (Oₓ).property I n).functor ⋙
+    [Stacks.SheafOfModules.IsInvertible X.sheaf.obj (Oₓ).property I] (n : ℤ) :
+    (tensorPowerEquivalence X.sheaf.obj (Oₓ).property I n).functor ⋙
         (Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.sheaf).flip.obj I ≅
-      (tensorPowerEquivalence X.presheaf (Oₓ).property I (n + 1)).functor :=
+      (tensorPowerEquivalence X.sheaf.obj (Oₓ).property I (n + 1)).functor :=
   NatIso.ofComponents
     (powSuccIso (@Functor.asEquivalence _ _ _ _
       ((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.sheaf).flip.obj I)
-      (tensorRightFunctor_isEquivalence X.presheaf (Oₓ).property I)) n)
+      (tensorRightFunctor_isEquivalence X.sheaf.obj (Oₓ).property I)) n)
     (fun f => powSuccIso_natural
       (@Functor.asEquivalence _ _ _ _
         ((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.sheaf).flip.obj I)
-        (tensorRightFunctor_isEquivalence X.presheaf (Oₓ).property I)) n f)
+        (tensorRightFunctor_isEquivalence X.sheaf.obj (Oₓ).property I)) n f)
 
 /-- Interchange of tensoring by `L` with an arbitrary integer ideal power. -/
 private noncomputable def idealPowerCommuteNatIso (I L : SheafOfModules.{u} Oₓ)
-    [Stacks.SheafOfModules.IsInvertible X.presheaf (Oₓ).property I] (n : ℤ) :
+    [Stacks.SheafOfModules.IsInvertible X.sheaf.obj (Oₓ).property I] (n : ℤ) :
     (Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.sheaf).flip.obj L ⋙
-        (tensorPowerEquivalence X.presheaf (Oₓ).property I n).functor ≅
-      (tensorPowerEquivalence X.presheaf (Oₓ).property I n).functor ⋙
+        (tensorPowerEquivalence X.sheaf.obj (Oₓ).property I n).functor ≅
+      (tensorPowerEquivalence X.sheaf.obj (Oₓ).property I n).functor ⋙
         (Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.sheaf).flip.obj L := by
   exact commuteInt ((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.sheaf).flip.obj I)
     ((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.sheaf).flip.obj L)
-    (fun degree => (tensorPowerEquivalence X.presheaf (Oₓ).property I degree).functor)
-    (idealPowerSuccNatIso X I) (tensorRightCommuteIso X.presheaf (Oₓ).property I L) (Iso.refl _) n
+    (fun degree => (tensorPowerEquivalence X.sheaf.obj (Oₓ).property I degree).functor)
+    (idealPowerSuccNatIso X I) (tensorRightCommuteIso X.sheaf.obj (Oₓ).property I L) (Iso.refl _) n
 
 /-- The ideal-power inclusion is the successor comparison followed by multiplication by the
 ideal. -/
 private lemma idealPowerIncl_eq_multiply (I : SheafOfModules.{u} Oₓ) (ι : I ⟶ 𝒪)
-    [Stacks.SheafOfModules.IsInvertible X.presheaf (Oₓ).property I]
+    [Stacks.SheafOfModules.IsInvertible X.sheaf.obj (Oₓ).property I]
     (n : ℤ) (M : SheafOfModules.{u} Oₓ) :
     idealPowerIncl X I ι n M =
       (idealPowerSuccNatIso X I n).inv.app M ≫
-        rightMultiply X.presheaf (Oₓ).property I ι (idealPowerTerm X I n M) := by
+        rightMultiply X.sheaf.obj (Oₓ).property I ι (idealPowerTerm X I n M) := by
   -- What is left is the identity `𝟙 A ⊗ₘ ι = A ◁ ι` under `sheafify`, reassociated past the
   -- counit. The composite `(A ◁ ι.val) ≫ (ρ_ A).hom` is type-correct only at default
   -- transparency — `ι.val` lands in the unit *sheaf* and `ρ_` expects the monoidal unit — so
   -- the two steps are assembled as terms, where that is exactly the transparency used.
-  have hA := ((PresheafOfModules.sheafification.{u} (R := Oₓ) (𝟙 (Oₓ).obj))).map_comp
+  have hA := (Stacks.SheafOfModules.Tensor.sheafification X.sheaf).map_comp
     ((idealPowerTerm X I n M).val ◁ ι.val) (ρ_ (idealPowerTerm X I n M).val).hom
   have hcounit := (congrArg (fun k => k ≫
-      ((PresheafOfModules.sheafificationAdjunction.{u} (R := Oₓ) (𝟙 (Oₓ).obj))).counit.app
+      (Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction X.sheaf).counit.app
         (idealPowerTerm X I n M)) hA).trans
     ((Category.assoc _ _ _).trans
-      (congrArg (fun k => ((PresheafOfModules.sheafification.{u} (R := Oₓ) (𝟙 (Oₓ).obj))).map k ≫
-          (((PresheafOfModules.sheafification.{u} (R := Oₓ) (𝟙 (Oₓ).obj))).map
+      (congrArg (fun k => (Stacks.SheafOfModules.Tensor.sheafification X.sheaf).map k ≫
+          ((Stacks.SheafOfModules.Tensor.sheafification X.sheaf).map
               (ρ_ (idealPowerTerm X I n M).val).hom ≫
-            ((PresheafOfModules.sheafificationAdjunction.{u} (R := Oₓ) (𝟙 (Oₓ).obj))).counit.app
+            (Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction X.sheaf).counit.app
               (idealPowerTerm X I n M)))
         (id_tensorHom (idealPowerTerm X I n M).val ι.val).symm))
   refine congrArg ((idealPowerSuccNatIso X I n).inv.app M ≫ ·) ?_
   refine (congrArg (fun morphism => morphism ≫
-    (tensorProductRightUnitor X.presheaf (Oₓ).property (idealPowerTerm X I n M)).hom)
+    (tensorProductRightUnitor X.sheaf.obj (Oₓ).property (idealPowerTerm X I n M)).hom)
     (Stacks.SheafOfModules.Tensor.sheafTensor_uncurry_map X.sheaf
       (𝟙 (idealPowerTerm X I n M)) ι)).trans ?_
   refine Eq.trans ?_ hcounit.symm
   apply congrArg (fun morphism => morphism ≫
-    (tensorProductRightUnitor X.presheaf (Oₓ).property (idealPowerTerm X I n M)).hom)
-  apply congrArg (PresheafOfModules.sheafification.{u} (R := Oₓ) (𝟙 (Oₓ).obj)).map
+    (tensorProductRightUnitor X.sheaf.obj (Oₓ).property (idealPowerTerm X I n M)).hom)
+  apply congrArg (Stacks.SheafOfModules.Tensor.sheafification X.sheaf).map
   apply PresheafOfModules.hom_ext
   intro siteObject
   apply ModuleCat.hom_ext
@@ -813,16 +850,18 @@ private lemma idealPowerIncl_eq_multiply (I : SheafOfModules.{u} Oₓ) (ι : I �
 module, with the ideal power kept in the first tensor factor. -/
 @[no_expose]
 public noncomputable def idealPowerTensorIso (I L M : SheafOfModules.{u} Oₓ)
-    [Stacks.SheafOfModules.IsInvertible X.presheaf (Oₓ).property I]
-    [Stacks.SheafOfModules.IsInvertible X.presheaf (Oₓ).property L] (n : ℤ) :
-    idealPowerTerm X I n (((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.sheaf).flip.obj L).obj M) ≅
-      ((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.sheaf).flip.obj L).obj (idealPowerTerm X I n M) :=
+    [Stacks.SheafOfModules.IsInvertible X.sheaf.obj (Oₓ).property I]
+    [Stacks.SheafOfModules.IsInvertible X.sheaf.obj (Oₓ).property L] (n : ℤ) :
+    idealPowerTerm X I n (((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u}
+      X.sheaf).flip.obj L).obj M) ≅
+      ((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.sheaf).flip.obj L).obj
+        (idealPowerTerm X I n M) :=
   (idealPowerCommuteNatIso X I L n).app M
 
 /-- At the zeroth ideal power the interchange is the identity. -/
 public theorem idealPowerTensorIso_zero (I L M : SheafOfModules.{u} Oₓ)
-    [Stacks.SheafOfModules.IsInvertible X.presheaf (Oₓ).property I]
-    [Stacks.SheafOfModules.IsInvertible X.presheaf (Oₓ).property L] :
+    [Stacks.SheafOfModules.IsInvertible X.sheaf.obj (Oₓ).property I]
+    [Stacks.SheafOfModules.IsInvertible X.sheaf.obj (Oₓ).property L] :
     (idealPowerTensorIso X I L M 0).hom = 𝟙 _ := by
   -- The integer recursion starts at degree `0` with `Iso.refl`; `commuteInt_zero` evaluates it
   -- there, so nothing has to be unfolded through the structure-sheaf spellings.
@@ -833,11 +872,12 @@ public theorem idealPowerTensorIso_zero (I L M : SheafOfModules.{u} Oₓ)
 
 /-- The interchange is natural in the module. -/
 public theorem idealPowerTensorIso_natural (I L : SheafOfModules.{u} Oₓ)
-    [Stacks.SheafOfModules.IsInvertible X.presheaf (Oₓ).property I]
-    [Stacks.SheafOfModules.IsInvertible X.presheaf (Oₓ).property L]
+    [Stacks.SheafOfModules.IsInvertible X.sheaf.obj (Oₓ).property I]
+    [Stacks.SheafOfModules.IsInvertible X.sheaf.obj (Oₓ).property L]
     (n : ℤ) {M N : SheafOfModules.{u} Oₓ} (a : M ⟶ N) :
     (idealPowerTensorIso X I L M n).hom ≫
-        ((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.sheaf).flip.obj L).map (idealPowerMap X I n a) =
+        ((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.sheaf).flip.obj L).map
+          (idealPowerMap X I n a) =
       idealPowerMap X I n
           (((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.sheaf).flip.obj L).map a) ≫
         (idealPowerTensorIso X I L N n).hom :=
@@ -845,46 +885,49 @@ public theorem idealPowerTensorIso_natural (I L : SheafOfModules.{u} Oₓ)
 
 /-- The interchange respects the inclusion of consecutive ideal powers. -/
 public theorem idealPowerTensorIso_incl (I : SheafOfModules.{u} Oₓ) (ι : I ⟶ 𝒪)
-    [Stacks.SheafOfModules.IsInvertible X.presheaf (Oₓ).property I]
+    [Stacks.SheafOfModules.IsInvertible X.sheaf.obj (Oₓ).property I]
     (L M : SheafOfModules.{u} Oₓ)
-    [Stacks.SheafOfModules.IsInvertible X.presheaf (Oₓ).property L] (n : ℤ) :
-    idealPowerIncl X I ι n (((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.sheaf).flip.obj L).obj M) ≫
+    [Stacks.SheafOfModules.IsInvertible X.sheaf.obj (Oₓ).property L] (n : ℤ) :
+    idealPowerIncl X I ι n (((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u}
+      X.sheaf).flip.obj L).obj M) ≫
       (idealPowerTensorIso X I L M n).hom =
     (idealPowerTensorIso X I L M (n + 1)).hom ≫
-        ((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.sheaf).flip.obj L).map (idealPowerIncl X I ι n M) := by
+        ((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.sheaf).flip.obj L).map
+          (idealPowerIncl X I ι n M) := by
   let E := (Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.sheaf).flip.obj I
   let G := (Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.sheaf).flip.obj L
   let a : E ⟶ 𝟭 _ :=
-    { app := rightMultiply X.presheaf (Oₓ).property I ι
-      naturality := fun {M N} f => rightMultiply_natural X.presheaf (Oₓ).property I ι f }
+    { app := rightMultiply X.sheaf.obj (Oₓ).property I ι
+      naturality := fun {M N} f => rightMultiply_natural X.sheaf.obj (Oₓ).property I ι f }
   rw [idealPowerIncl_eq_multiply, idealPowerIncl_eq_multiply]
   exact commuteInt_incl E G _ (idealPowerSuccNatIso X I)
-    (tensorRightCommuteIso X.presheaf (Oₓ).property I L) (Iso.refl _) a (fun N => by
-      let interchange : E ⋙ G ≅ G ⋙ E := tensorRightCommuteIso X.presheaf (Oₓ).property I L
+    (tensorRightCommuteIso X.sheaf.obj (Oₓ).property I L) (Iso.refl _) a (fun N => by
+      let interchange : E ⋙ G ≅ G ⋙ E := tensorRightCommuteIso X.sheaf.obj (Oₓ).property I L
       have multiplication : interchange.hom.app N ≫ a.app (G.obj N) = G.map (a.app N) :=
-        tensorRightCommuteIso_multiply X.presheaf (Oₓ).property I L N ι
+        tensorRightCommuteIso_multiply X.sheaf.obj (Oₓ).property I L N ι
       exact (congrArg (interchange.inv.app N ≫ ·) multiplication.symm).trans
         (Iso.inv_hom_id_app_assoc interchange N (a.app (G.obj N)))) n M
 
 /-- The interchange is the component of the natural interchange built by integer recursion. -/
 private lemma idealPowerTensorIso_hom (I L M : SheafOfModules.{u} Oₓ)
-    [Stacks.SheafOfModules.IsInvertible X.presheaf (Oₓ).property I]
-    [Stacks.SheafOfModules.IsInvertible X.presheaf (Oₓ).property L] (n : ℤ) :
+    [Stacks.SheafOfModules.IsInvertible X.sheaf.obj (Oₓ).property I]
+    [Stacks.SheafOfModules.IsInvertible X.sheaf.obj (Oₓ).property L] (n : ℤ) :
     (idealPowerTensorIso X I L M n).hom = (idealPowerCommuteNatIso X I L n).hom.app M := rfl
 
 /-- The natural interchange in degree `n + 1` is the one transported from degree `n`. -/
 private lemma idealPowerCommuteNatIso_succ (I L : SheafOfModules.{u} Oₓ)
-    [Stacks.SheafOfModules.IsInvertible X.presheaf (Oₓ).property I] (n : ℤ) :
+    [Stacks.SheafOfModules.IsInvertible X.sheaf.obj (Oₓ).property I] (n : ℤ) :
     idealPowerCommuteNatIso X I L (n + 1) =
       commuteSucc ((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.sheaf).flip.obj I)
-        ((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.sheaf).flip.obj L) _ (idealPowerSuccNatIso X I)
-        (tensorRightCommuteIso X.presheaf (Oₓ).property I L) n
+        ((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.sheaf).flip.obj L) _
+          (idealPowerSuccNatIso X I)
+        (tensorRightCommuteIso X.sheaf.obj (Oₓ).property I L) n
         (idealPowerCommuteNatIso X I L n) := by
   exact commuteInt_succ
     ((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.sheaf).flip.obj I)
     ((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.sheaf).flip.obj L)
-    (fun degree => (tensorPowerEquivalence X.presheaf (Oₓ).property I degree).functor)
-    (idealPowerSuccNatIso X I) (tensorRightCommuteIso X.presheaf (Oₓ).property I L)
+    (fun degree => (tensorPowerEquivalence X.sheaf.obj (Oₓ).property I degree).functor)
+    (idealPowerSuccNatIso X I) (tensorRightCommuteIso X.sheaf.obj (Oₓ).property I L)
     (Iso.refl _) n
 
 /-- A degreewise interchange of the integer ideal powers of `I` with tensoring by `L`: a map in
@@ -892,12 +935,14 @@ every integer degree which is the identity in degree `0` and in each degree is t
 the previous one along the successor comparison of ideal powers and the interchange of the two
 tensor factors. -/
 public structure IdealPowerTensorComparison (I L : SheafOfModules.{u} Oₓ)
-    [Stacks.SheafOfModules.IsInvertible X.presheaf (Oₓ).property I]
-    [Stacks.SheafOfModules.IsInvertible X.presheaf (Oₓ).property L] where
+    [Stacks.SheafOfModules.IsInvertible X.sheaf.obj (Oₓ).property I]
+    [Stacks.SheafOfModules.IsInvertible X.sheaf.obj (Oₓ).property L] where
   /-- The interchange in degree `n`, at the module `M`. -/
   map : ∀ (n : ℤ) (M : SheafOfModules.{u} Oₓ),
-    idealPowerTerm X I n (((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.sheaf).flip.obj L).obj M) ⟶
-      ((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.sheaf).flip.obj L).obj (idealPowerTerm X I n M)
+    idealPowerTerm X I n (((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u}
+      X.sheaf).flip.obj L).obj M) ⟶
+      ((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.sheaf).flip.obj L).obj
+        (idealPowerTerm X I n M)
   /-- In degree `0` the interchange is the identity. -/
   zero : ∀ M : SheafOfModules.{u} Oₓ, map 0 M = 𝟙 _
   /-- Degree `n + 1` is transported from degree `n`. -/
@@ -910,18 +955,19 @@ public structure IdealPowerTensorComparison (I L : SheafOfModules.{u} Oₓ)
             (((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.sheaf).flip.obj L).obj M))
           (Y := ((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.sheaf).flip.obj L).obj
             (idealPowerTerm X I n M)) (map n M) ≫
-          (tensorRightCommuteIso X.presheaf (Oₓ).property I L).inv.app
+          (tensorRightCommuteIso X.sheaf.obj (Oₓ).property I L).inv.app
             (idealPowerTerm X I n M) ≫
           ((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.sheaf).flip.obj L).map
-            (X := ((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.sheaf).flip.obj I).obj
+            (X := ((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.sheaf).flip.obj
+              I).obj
               (idealPowerTerm X I n M))
             (Y := idealPowerTerm X I (n + 1) M)
             ((idealPowerSuccNatIso X I n).hom.app M)
 
 /-- `idealPowerTensorIso` is such a comparison. -/
 public noncomputable def idealPowerTensorComparison (I L : SheafOfModules.{u} Oₓ)
-    [Stacks.SheafOfModules.IsInvertible X.presheaf (Oₓ).property I]
-    [Stacks.SheafOfModules.IsInvertible X.presheaf (Oₓ).property L] :
+    [Stacks.SheafOfModules.IsInvertible X.sheaf.obj (Oₓ).property I]
+    [Stacks.SheafOfModules.IsInvertible X.sheaf.obj (Oₓ).property L] :
     IdealPowerTensorComparison X I L where
   map n M := (idealPowerTensorIso X I L M n).hom
   zero M := idealPowerTensorIso_zero X I L M
@@ -931,8 +977,8 @@ public noncomputable def idealPowerTensorComparison (I L : SheafOfModules.{u} O�
     rfl
 
 @[simp] public theorem idealPowerTensorComparison_map (I L M : SheafOfModules.{u} Oₓ)
-    [Stacks.SheafOfModules.IsInvertible X.presheaf (Oₓ).property I]
-    [Stacks.SheafOfModules.IsInvertible X.presheaf (Oₓ).property L] (n : ℤ) :
+    [Stacks.SheafOfModules.IsInvertible X.sheaf.obj (Oₓ).property I]
+    [Stacks.SheafOfModules.IsInvertible X.sheaf.obj (Oₓ).property L] (n : ℤ) :
     (idealPowerTensorComparison X I L).map n M = (idealPowerTensorIso X I L M n).hom := rfl
 
 /-- Any two such comparisons agree in **every** integer degree, negative ones included: the
@@ -940,8 +986,8 @@ degree-`0` normalization starts the recursion, and the recursion runs downwards 
 upwards because tensoring by `I` is an equivalence, hence faithful. -/
 @[stacks 0F9W "uniqueness of the degreewise interchange"]
 public theorem IdealPowerTensorComparison.map_eq (I L : SheafOfModules.{u} Oₓ)
-    [Stacks.SheafOfModules.IsInvertible X.presheaf (Oₓ).property I]
-    [Stacks.SheafOfModules.IsInvertible X.presheaf (Oₓ).property L]
+    [Stacks.SheafOfModules.IsInvertible X.sheaf.obj (Oₓ).property I]
+    [Stacks.SheafOfModules.IsInvertible X.sheaf.obj (Oₓ).property L]
     (c d : IdealPowerTensorComparison X I L) (n : ℤ) (M : SheafOfModules.{u} Oₓ) :
     c.map n M = d.map n M := by
   let idealTensor := (Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.sheaf).flip.obj I
@@ -956,7 +1002,7 @@ public theorem IdealPowerTensorComparison.map_eq (I L : SheafOfModules.{u} Oₓ)
     let successor : idealTensor.obj degreeTerm ≅ nextTerm := (idealPowerSuccNatIso X I k).app M
     let interchange : idealTensor.obj (moduleTensor.obj degreeTerm) ≅
         moduleTensor.obj (idealTensor.obj degreeTerm) :=
-      ((tensorRightCommuteIso X.presheaf (Oₓ).property I L).app degreeTerm).symm
+      ((tensorRightCommuteIso X.sheaf.obj (Oₓ).property I L).app degreeTerm).symm
     let lastStep := interchange ≪≫ moduleTensor.mapIso successor
     have comparison : firstStep.inv ≫ idealTensor.map
         (X := idealPowerTerm X I k (moduleTensor.obj M)) (Y := moduleTensor.obj degreeTerm)
@@ -980,17 +1026,19 @@ public theorem IdealPowerTensorComparison.map_eq (I L : SheafOfModules.{u} Oₓ)
 identified: tensoring by `L` is an equivalence, hence preserves the fibre product, and the
 diagrams are identified by the interchange of ideal powers. -/
 private noncomputable def etaTermTensorIso (I : SheafOfModules.{u} Oₓ) (ι : I ⟶ 𝒪)
-    [Stacks.SheafOfModules.IsInvertible X.presheaf (Oₓ).property I]
+    [Stacks.SheafOfModules.IsInvertible X.sheaf.obj (Oₓ).property I]
     (L : SheafOfModules.{u} Oₓ)
-    [Stacks.SheafOfModules.IsInvertible X.presheaf (Oₓ).property L]
+    [Stacks.SheafOfModules.IsInvertible X.sheaf.obj (Oₓ).property L]
     (F : CochainComplex (SheafOfModules.{u} Oₓ) ℤ) (n : ℤ) :
     etaTerm X I ι
-        ((((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.sheaf).flip.obj L).mapHomologicalComplex
+        ((((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.sheaf).flip.obj
+          L).mapHomologicalComplex
           (ComplexShape.up ℤ)).obj F) n ≅
-      ((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.sheaf).flip.obj L).obj (etaTerm X I ι F n) := by
+      ((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.sheaf).flip.obj L).obj
+        (etaTerm X I ι F n) := by
   let G : SheafOfModules.{u} Oₓ ⥤ SheafOfModules.{u} Oₓ :=
     (Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.sheaf).flip.obj L
-  have : G.IsEquivalence := tensorRightFunctor_isEquivalence X.presheaf (Oₓ).property L
+  have : G.IsEquivalence := tensorRightFunctor_isEquivalence X.sheaf.obj (Oₓ).property L
   change pullback (idealPowerMap X I n (G.map (F.d n (n + 1))))
     (idealPowerIncl X I ι n (G.obj (F.X (n + 1)))) ≅ G.obj (etaTerm X I ι F n)
   let leftComparison : idealPowerTerm X I n (G.obj (F.X n)) ≅
@@ -1030,9 +1078,9 @@ private noncomputable def etaTermTensorIso (I : SheafOfModules.{u} Oₓ) (ι : I
 
 /-- The first projection of the degreewise comparison. -/
 private theorem etaTermTensorIso_fst (I : SheafOfModules.{u} Oₓ) (ι : I ⟶ 𝒪)
-    [Stacks.SheafOfModules.IsInvertible X.presheaf (Oₓ).property I]
+    [Stacks.SheafOfModules.IsInvertible X.sheaf.obj (Oₓ).property I]
     (L : SheafOfModules.{u} Oₓ)
-    [Stacks.SheafOfModules.IsInvertible X.presheaf (Oₓ).property L]
+    [Stacks.SheafOfModules.IsInvertible X.sheaf.obj (Oₓ).property L]
     (F : CochainComplex (SheafOfModules.{u} Oₓ) ℤ) (n : ℤ) :
     (etaTermTensorIso X I ι L F n).hom ≫
       ((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.sheaf).flip.obj L).map
@@ -1045,9 +1093,9 @@ private theorem etaTermTensorIso_fst (I : SheafOfModules.{u} Oₓ) (ι : I ⟶ �
 
 /-- The second projection of the degreewise comparison. -/
 private theorem etaTermTensorIso_snd (I : SheafOfModules.{u} Oₓ) (ι : I ⟶ 𝒪)
-    [Stacks.SheafOfModules.IsInvertible X.presheaf (Oₓ).property I]
+    [Stacks.SheafOfModules.IsInvertible X.sheaf.obj (Oₓ).property I]
     (L : SheafOfModules.{u} Oₓ)
-    [Stacks.SheafOfModules.IsInvertible X.presheaf (Oₓ).property L]
+    [Stacks.SheafOfModules.IsInvertible X.sheaf.obj (Oₓ).property L]
     (F : CochainComplex (SheafOfModules.{u} Oₓ) ℤ) (n : ℤ) :
     (etaTermTensorIso X I ι L F n).hom ≫
       ((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.sheaf).flip.obj L).map
@@ -1060,7 +1108,7 @@ private theorem etaTermTensorIso_snd (I : SheafOfModules.{u} Oₓ) (ι : I ⟶ �
 
 /-- The differential of the décalage is killed by the second projection one degree up. -/
 private theorem etaDifferentialData_d_comp_snd (I : SheafOfModules.{u} Oₓ) (ι : I ⟶ 𝒪)
-    [Stacks.SheafOfModules.IsInvertible X.presheaf (Oₓ).property I]
+    [Stacks.SheafOfModules.IsInvertible X.sheaf.obj (Oₓ).property I]
     (F : CochainComplex (SheafOfModules.{u} Oₓ) ℤ)
     (D : EtaDifferentialData X I ι F) (n : ℤ) :
     D.d n ≫ pullback.snd (idealPowerMap X I (n + 1) (F.d (n + 1) ((n + 1) + 1)))
@@ -1072,20 +1120,22 @@ invertible module: the décalage of `F ⊗ L` is canonically isomorphic to the d
 tensored by `L`. -/
 @[stacks 0F9W, no_expose]
 public noncomputable def etaTensorInvertible (I : SheafOfModules.{u} Oₓ) (ι : I ⟶ 𝒪) [Mono ι]
-    [Stacks.SheafOfModules.IsInvertible X.presheaf (Oₓ).property I]
+    [Stacks.SheafOfModules.IsInvertible X.sheaf.obj (Oₓ).property I]
     (L : SheafOfModules.{u} Oₓ)
-    [Stacks.SheafOfModules.IsInvertible X.presheaf (Oₓ).property L]
+    [Stacks.SheafOfModules.IsInvertible X.sheaf.obj (Oₓ).property L]
     (F : CochainComplex (SheafOfModules.{u} Oₓ) ℤ)
     (hF : ∀ n : ℤ, IsIdealTorsionFree X ι (F.X n)) :
     etaObj X I ι
-          ((((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.sheaf).flip.obj L).mapHomologicalComplex
+          ((((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.sheaf).flip.obj
+            L).mapHomologicalComplex
             (ComplexShape.up ℤ)).obj F)
           (fun n => idealTorsionFree_tensorInvertible X I ι L (F.X n) (hF n)) ≅
-        (((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.sheaf).flip.obj L).mapHomologicalComplex
+        (((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.sheaf).flip.obj
+          L).mapHomologicalComplex
           (ComplexShape.up ℤ)).obj (etaObj X I ι F hF) := by
   let G : SheafOfModules.{u} Oₓ ⥤ SheafOfModules.{u} Oₓ :=
     (Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.sheaf).flip.obj L
-  have : G.IsEquivalence := tensorRightFunctor_isEquivalence X.presheaf (Oₓ).property L
+  have : G.IsEquivalence := tensorRightFunctor_isEquivalence X.sheaf.obj (Oₓ).property L
   let F' : CochainComplex (SheafOfModules.{u} Oₓ) ℤ :=
     (G.mapHomologicalComplex (ComplexShape.up ℤ)).obj F
   let D := etaDifferentialData X I ι F hF
@@ -1117,9 +1167,9 @@ public noncomputable def etaTensorInvertible (I : SheafOfModules.{u} Oₓ) (ι :
 interchange of the `n`-th ideal power with the invertible tensor factor. -/
 @[stacks 0F9W "first degreewise projection"]
 public theorem etaTensorInvertible_fst (I : SheafOfModules.{u} Oₓ) (ι : I ⟶ 𝒪) [Mono ι]
-    [Stacks.SheafOfModules.IsInvertible X.presheaf (Oₓ).property I]
+    [Stacks.SheafOfModules.IsInvertible X.sheaf.obj (Oₓ).property I]
     (L : SheafOfModules.{u} Oₓ)
-    [Stacks.SheafOfModules.IsInvertible X.presheaf (Oₓ).property L]
+    [Stacks.SheafOfModules.IsInvertible X.sheaf.obj (Oₓ).property L]
     (F : CochainComplex (SheafOfModules.{u} Oₓ) ℤ)
     (hF : ∀ n : ℤ, IsIdealTorsionFree X ι (F.X n)) (n : ℤ) :
     (etaTensorInvertible X I ι L F hF).hom.f n ≫
@@ -1134,9 +1184,9 @@ public theorem etaTensorInvertible_fst (I : SheafOfModules.{u} Oₓ) (ι : I ⟶
 interchange of the `(n+1)`-st ideal power with the invertible tensor factor. -/
 @[stacks 0F9W "second degreewise projection"]
 public theorem etaTensorInvertible_snd (I : SheafOfModules.{u} Oₓ) (ι : I ⟶ 𝒪) [Mono ι]
-    [Stacks.SheafOfModules.IsInvertible X.presheaf (Oₓ).property I]
+    [Stacks.SheafOfModules.IsInvertible X.sheaf.obj (Oₓ).property I]
     (L : SheafOfModules.{u} Oₓ)
-    [Stacks.SheafOfModules.IsInvertible X.presheaf (Oₓ).property L]
+    [Stacks.SheafOfModules.IsInvertible X.sheaf.obj (Oₓ).property L]
     (F : CochainComplex (SheafOfModules.{u} Oₓ) ℤ)
     (hF : ∀ n : ℤ, IsIdealTorsionFree X ι (F.X n)) (n : ℤ) :
     (etaTensorInvertible X I ι L F hF).hom.f n ≫

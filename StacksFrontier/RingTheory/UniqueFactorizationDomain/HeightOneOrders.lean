@@ -79,10 +79,7 @@ theorem ordFrac_ringEquiv
     (z : K) : Ring.ordFrac S z = Ring.ordFrac R z := by
   have h (a : R) : Ring.ordFrac S (algebraMap R K a) =
       Ring.ordFrac R (algebraMap R K a) := by
-    by_cases ha : a = 0
-    · simp [ha]
-    · rw [← he a, Ring.ordFrac_eq_ord S ((map_ne_zero_iff e e.injective).mpr ha),
-        he a, Ring.ordFrac_eq_ord R ha, ordMonoidWithZeroHom_ringEquiv]
+    rw [← he a, Ring.ordFrac_eq_ord S, he a, Ring.ordFrac_eq_ord R, ordMonoidWithZeroHom_ringEquiv]
   obtain ⟨a, b, hb, rfl⟩ := IsFractionRing.div_surjective R z
   simp only [map_div₀, h]
 

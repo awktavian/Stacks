@@ -53,6 +53,14 @@ the unit of `Stacks.Sheaves.RingedToposModules.extendRestrictScalarsAdjunction` 
 sections (`Stacks.Sheaves.RingedToposModules.forget_map_extendRestrictScalarsAdjunction_unit_app`),
 while its counit is characterised only by the universal property of sheafification.
 
+Extension of scalars ends in the sealed sheafification
+`Stacks.SheafOfModules.Tensor.sheafification`, and the unit above is the unit of that sealed
+sheafification, while the interchange is built from the stalk of Mathlib's sheafification unit
+followed by the stalk of the comparison
+`Stacks.Sheaves.RingedToposModules.commRingSheafificationIso`. The unit square compares the two on
+sections, through `Stacks.Sheaves.RingedToposModules.unit_comp_commRingSheafificationIso_hom_app`,
+without unfolding the seal.
+
 ## References
 
 * [Stacks Project, Tag 03CZ](https://stacks.math.columbia.edu/tag/03CZ)
@@ -185,7 +193,11 @@ def restrictScalarsSheafStalkNatIso :
     fun f => restrictScalarsStalkHom_naturality Φ θ f.val
 
 /-- The interchange, read backwards, is the stalkwise comparison for the sectionwise tensor
-product followed by the stalk of the sheafification unit. -/
+product, followed by the stalk of Mathlib's sheafification unit and the stalk of the comparison
+`Stacks.Sheaves.RingedToposModules.commRingSheafificationIso` with the sealed sheafification that
+extension of scalars ends with. The last two compose to the unit of the sealed sheafification
+(`Stacks.Sheaves.RingedToposModules.unit_comp_commRingSheafificationIso_hom_app`); they are kept
+apart here because this is how the interchange is built, so the identity holds by definition. -/
 theorem extendScalarsSheafStalkNatIso_inv_app
     (N : SheafOfModules.{w} (commRingSheaf J A₁ h₁)) :
     (extendScalarsSheafStalkNatIso Φ θ h₁ h₂).inv.app N =
@@ -193,51 +205,57 @@ theorem extendScalarsSheafStalkNatIso_inv_app
         (Stacks.presheafModuleFiberOfCommRing Φ A₂).map
           ((PresheafOfModules.sheafificationAdjunction
               (R := commRingSheaf J A₂ h₂) (𝟙 _)).unit.app
-            ((changeOfRings θ).obj N.val)) :=
+            ((changeOfRings θ).obj N.val)) ≫
+        (sheafStalk Φ A₂ h₂).map
+          ((commRingSheafificationIso J A₂ h₂).hom.app ((changeOfRings θ).obj N.val)) :=
   rfl
 
 /-- The interchange, read backwards, carries `1 ⊗ m` to the image of `m` under the canonical map
-`N_Φ → (A₂ ⊗_{A₁} N)_Φ` followed by the stalk of the sheafification unit. -/
+`N_Φ → (A₂ ⊗_{A₁} N)_Φ`, followed by the stalk of Mathlib's sheafification unit and the stalk of
+`Stacks.Sheaves.RingedToposModules.commRingSheafificationIso`. -/
 theorem extendScalarsSheafStalkNatIso_inv_app_one_tmul
     (N : SheafOfModules.{w} (commRingSheaf J A₁ h₁)) (m : Stacks.moduleFiber Φ A₁ N.val) :
     (extendScalarsSheafStalkNatIso Φ θ h₁ h₂).inv.app N
         ((1 : Stacks.ringFiber Φ A₂) ⊗ₜ[Stacks.ringFiber Φ A₁,
             SitePointBaseChange.stalkRingHom θ Φ] m) =
-      (Stacks.presheafModuleFiberOfCommRing Φ A₂).map
+      (sheafStalk Φ A₂ h₂).map
+        ((commRingSheafificationIso J A₂ h₂).hom.app ((changeOfRings θ).obj N.val))
+        ((Stacks.presheafModuleFiberOfCommRing Φ A₂).map
+          ((PresheafOfModules.sheafificationAdjunction
+              (R := commRingSheaf J A₂ h₂) (𝟙 _)).unit.app
+            ((changeOfRings θ).obj N.val))
+          (SitePointBaseChange.toStalkAdd θ N.val Φ m)) :=
+  (congrArg (fun g => g.hom ((1 : Stacks.ringFiber Φ A₂) ⊗ₜ[Stacks.ringFiber Φ A₁,
+      SitePointBaseChange.stalkRingHom θ Φ] m))
+    (extendScalarsSheafStalkNatIso_inv_app Φ θ h₁ h₂ N)).trans
+  (congrArg (fun t => (sheafStalk Φ A₂ h₂).map
+      ((commRingSheafificationIso J A₂ h₂).hom.app ((changeOfRings θ).obj N.val))
+      ((Stacks.presheafModuleFiberOfCommRing Φ A₂).map
         ((PresheafOfModules.sheafificationAdjunction
-            (R := commRingSheaf J A₂ h₂) (𝟙 _)).unit.app
-          ((changeOfRings θ).obj N.val))
-        (SitePointBaseChange.toStalkAdd θ N.val Φ m) :=
-  congrArg (fun t => (Stacks.presheafModuleFiberOfCommRing Φ A₂).map
-      ((PresheafOfModules.sheafificationAdjunction
-          (R := commRingSheaf J A₂ h₂) (𝟙 _)).unit.app ((changeOfRings θ).obj N.val)) t)
-    (SitePointBaseChange.extendScalarsStalkObjIso_hom_one_tmul θ N.val Φ m)
+            (R := commRingSheaf J A₂ h₂) (𝟙 _)).unit.app ((changeOfRings θ).obj N.val)) t))
+    (SitePointBaseChange.extendScalarsStalkObjIso_hom_one_tmul θ N.val Φ m))
 
 omit [LocallySmall.{w} C] in
 /-- **The unit of Stacks 03CZ on sections**: a section `s` of `N` over `U` goes to the image of
-`1 ⊗ s` under the sheafification unit. -/
+`1 ⊗ s` under the unit of the sealed sheafification. -/
 theorem forget_map_unit_app_apply (N : SheafOfModules.{w} (commRingSheaf J A₁ h₁)) (U : C)
     (s : N.val.obj (op U)) :
     ((SheafOfModules.forget (commRingSheaf J A₁ h₁)).map
         ((extendRestrictScalarsAdjunction J θ h₁ h₂).unit.app N)).app (op U) s =
-      ((PresheafOfModules.sheafificationAdjunction
-          (R := commRingSheaf J A₂ h₂) (𝟙 _)).unit.app
-        ((changeOfRings θ).obj N.val)).app (op U)
-        (SitePointBaseChange.cofTmul θ N.val U 1 s) := by
+      ((commRingSheafificationAdjunction J A₂ h₂).unit.app ((changeOfRings θ).obj N.val)).app
+        (op U) (SitePointBaseChange.cofTmul θ N.val U 1 s) := by
   rw [forget_map_extendRestrictScalarsAdjunction_unit_app]
   rfl
 
 /-- The stalk of the unit of Stacks 03CZ carries the germ of a section `s` to the germ of the
-image of `1 ⊗ s` under the sheafification unit. -/
+image of `1 ⊗ s` under the unit of the sealed sheafification. -/
 theorem sheafStalk_map_unit_app_germ (N : SheafOfModules.{w} (commRingSheaf J A₁ h₁)) (U : C)
     (x : Φ.fiber.obj U) (s : N.val.obj (op U)) :
     (sheafStalk Φ A₁ h₁).map ((extendRestrictScalarsAdjunction J θ h₁ h₂).unit.app N)
         (Stacks.germ Φ A₁ N.val U x s) =
       Stacks.germ Φ A₂ ((extendScalars J θ h₁ h₂).obj N).val U x
-        (((PresheafOfModules.sheafificationAdjunction
-            (R := commRingSheaf J A₂ h₂) (𝟙 _)).unit.app
-          ((changeOfRings θ).obj N.val)).app (op U)
-          (SitePointBaseChange.cofTmul θ N.val U 1 s)) :=
+        (((commRingSheafificationAdjunction J A₂ h₂).unit.app ((changeOfRings θ).obj N.val)).app
+          (op U) (SitePointBaseChange.cofTmul θ N.val U 1 s)) :=
   (Stacks.germ_naturality Φ A₁ N.val
       ((SheafOfModules.forget (commRingSheaf J A₁ h₁)).map
         ((extendRestrictScalarsAdjunction J θ h₁ h₂).unit.app N)) U x s).trans
@@ -256,9 +274,15 @@ theorem unit_square_app (N : SheafOfModules.{w} (commRingSheaf J A₁ h₁))
           ((extendRestrictScalarsAdjunction J θ h₁ h₂).unit.app N) m) := by
   obtain ⟨U, x, s, rfl⟩ := Stacks.germ_jointly_surjective (O := A₁) (M := N.val) m
   rw [extendScalarsSheafStalkNatIso_inv_app_one_tmul, SitePointBaseChange.toStalkAdd_germ,
-    Stacks.germ_naturality Φ A₂ (SitePointBaseChange.cof θ N.val) _ U x _,
-    sheafStalk_map_unit_app_germ]
-  rfl
+    Stacks.germ_naturality Φ A₂ (SitePointBaseChange.cof θ N.val) _ U x _]
+  exact (Stacks.germ_naturality Φ A₂ _
+      ((commRingSheafificationIso J A₂ h₂).hom.app ((changeOfRings θ).obj N.val)).val U x _).trans
+    ((congrArg (Stacks.germ Φ A₂ ((extendScalars J θ h₁ h₂).obj N).val U x)
+      (PresheafOfModules.hom_congr_apply'
+        (unit_comp_commRingSheafificationIso_hom_app J A₂ h₂ ((changeOfRings θ).obj N.val)) (op U)
+        (SitePointBaseChange.cofTmul θ N.val U 1 s))).trans
+    (congrArg (restrictScalarsStalkHom Φ θ ((extendScalars J θ h₁ h₂).obj N).val)
+      (sheafStalk_map_unit_app_germ Φ θ h₁ h₂ N U x s)).symm)
 
 /-- **The unit square.**  The unit of `ModuleCat.extendRestrictScalarsAdj` followed by the
 interchange read backwards is the stalk of the unit of Stacks 03CZ followed by the

@@ -121,7 +121,7 @@ theorem isZero_localCohomologyModule_of_supportDim_lt_of_bound
   have hi0 : 0 < i := by
     by_contra hi0
     refine hzero ((Module.supportDim_eq_bot_iff_subsingleton A M).mp ?_)
-    refine (WithBot.lt_zero_iff_eq_bot _).mp ?_
+    refine WithBot.lt_zero_iff_eq_bot.mp ?_
     simpa [Int.toNat_of_nonpos (by omega : i ≤ 0)] using hi
   set J := Module.annihilator A M with hJdef
   set B := A ⧸ J with hBdef

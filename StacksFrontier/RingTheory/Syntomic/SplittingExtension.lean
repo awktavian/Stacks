@@ -147,7 +147,7 @@ private lemma exists_aux {A : Type u} [CommRing A] {P : A[X]} (hP : P.Monic) :
     ∃ (A' : Type u) (_ : CommRing A') (_ : Algebra A A') (_ : Module.Finite A A')
       (_ : Module.Free A A') (_ : Module.FaithfullyFlat A A') (β : Fin P.natDegree → A'),
       HasSquarePresentation A A' ∧ P.map (algebraMap A A') = ∏ i, (X - C (β i)) := by
-  induction hn : P.natDegree using Nat.strong_induction_on generalizing A with | h n IH =>
+  induction hn : P.natDegree using Nat.strong_induction_on generalizing A with | ind n IH =>
   by_cases hpu : IsUnit P
   · obtain rfl := hP.eq_one_of_isUnit hpu
     obtain rfl : n = 0 := by simpa using hn.symm

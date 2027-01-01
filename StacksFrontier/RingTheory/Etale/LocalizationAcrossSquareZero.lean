@@ -118,7 +118,7 @@ theorem isLocalization_away_of_squareZero
       b * algebraMap A' B' a ^ n - algebraMap A' B' y ∈ RingHom.ker q := by
     intro b
     obtain ⟨⟨x₀, s⟩, hs⟩ := IsLocalization.surj (M := Submonoid.powers (p a)) (q b)
-    obtain ⟨n, hn⟩ := s.2
+    obtain ⟨n, hn⟩ := s.property
     have hn' : p a ^ n = (s : A) := hn
     obtain ⟨y, hy⟩ := hp x₀
     refine ⟨n, y, RingHom.mem_ker.mpr ?_⟩
@@ -186,7 +186,7 @@ theorem isLocalization_away_of_squareZero
         = algebraMap A' (Localization.Away a) y := by
     intro c hc
     obtain ⟨⟨y₀, s⟩, hs⟩ := IsLocalization.surj (M := Submonoid.powers a) c
-    obtain ⟨n, hn⟩ := s.2
+    obtain ⟨n, hn⟩ := s.property
     have hn' : a ^ n = (s : A') := hn
     have hs' : c * algebraMap A' (Localization.Away a) a ^ n
         = algebraMap A' (Localization.Away a) y₀ := by
@@ -198,7 +198,7 @@ theorem isLocalization_away_of_squareZero
       exact hcong.symm
     have h1 : algebraMap A B (p y₀) = 0 := by rw [← hpq, h0, map_zero]
     obtain ⟨m', hm'⟩ := (IsLocalization.map_eq_zero_iff (Submonoid.powers (p a)) B (p y₀)).mp h1
-    obtain ⟨k, hk⟩ := m'.2
+    obtain ⟨k, hk⟩ := m'.property
     have hk' : p a ^ k = (m' : A) := hk
     refine ⟨n + k, a ^ k * y₀, RingHom.mem_ker.mpr ?_, ?_⟩
     · rwa [map_mul, map_pow, hk']

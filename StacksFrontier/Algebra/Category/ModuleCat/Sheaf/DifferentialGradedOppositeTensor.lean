@@ -97,7 +97,7 @@ variable {B : GradedAlgebra.{t, m} (toRingCat J Osharp)} (F : GradedModule.{t, m
 /-- A local section of the relative tensor product takes an integer multiple in its second
 factor to an integer multiple. -/
 theorem tmul_zsmul_right (n : ℤ) (p : TensorIndex n) (X : Cᵒᵖ) (ε : ℤ)
-    (u : (F.piece p.1.1).val.obj X) (w : (G.piece p.1.2).val.obj X) :
+    (u : (F.piece p.val.1).val.obj X) (w : (G.piece p.val.2).val.obj X) :
     tmul F G n p X u (ε • w) = ε • tmul F G n p X u w :=
   ((tmulBalanced F G n).app p).app_zsmul_right ε X u w
 
@@ -135,20 +135,20 @@ read as the graded tensor products they are: it sends `u ⊗ w` to
 `du ⊗ w + (-1)^{deg u} u ⊗ dw`. -/
 theorem dgTensorD_tmul (P : DifferentialGradedModule.{t, m, m} A)
     (N : LeftDifferentialGradedModule.{t, m, m} A) (n : ℤ) (p : TensorIndex n) (X : Cᵒᵖ)
-    (u : ((gP P).piece p.1.1).val.obj X) (w : ((gN N).piece p.1.2).val.obj X) :
+    (u : ((gP P).piece p.val.1).val.obj X) (w : ((gN N).piece p.val.2).val.obj X) :
     PresheafOfModules.Hom.app (dgTensorD P N n).val X (tmul (gP P) (gN N) n p X u w) =
       tmul (gP P) (gN N) (n + 1) (tensorIndexShiftLeft p) X
-          ((P.complex.d p.1.1 (p.1.1 + 1)).val.app X u) w +
-        (Int.negOnePow p.1.1 : ℤ) •
+          ((P.complex.d p.val.1 (p.val.1 + 1)).val.app X u) w +
+        (Int.negOnePow p.val.1 : ℤ) •
           tmul (gP P) (gN N) (n + 1) (tensorIndexShiftRight p) X u
-            ((N.complex.d p.1.2 (p.1.2 + 1)).val.app X w) :=
+            ((N.complex.d p.val.2 (p.val.2 + 1)).val.app X w) :=
   dgTensor_d_tmul P N n p X u w
 
 /-! ### The interchange -/
 
 /-- The interchanged summand index. -/
 abbrev swapIndex {n : ℤ} (q : TensorIndex n) : TensorIndex n :=
-  ⟨(q.1.2, q.1.1), (Int.add_comm q.1.2 q.1.1).trans q.2⟩
+  ⟨(q.val.2, q.val.1), (Int.add_comm q.val.2 q.val.1).trans q.property⟩
 
 variable (M : DifferentialGradedModule.{t, m, m} A)
   (P : DifferentialGradedModule.{t, m, m} A.op)
@@ -160,7 +160,7 @@ noncomputable def opSwapBalanced (n : ℤ) :
     Balanced (gP P) (gN M.opLeft) (gradedTensor (gP M) (gN P.unopLeft) n).val n where
   app q :=
     (((tmulBalanced (gP M) (gN P.unopLeft) n).app (swapIndex q)).flip).intSmul
-      (Int.negOnePow (q.1.1 * q.1.2))
+      (Int.negOnePow (q.val.1 * q.val.2))
   balanced := by
     rintro ⟨⟨r, s, t⟩, hrst⟩ X u α w
     have hrst' : r + s + t = n := hrst
@@ -182,7 +182,7 @@ noncomputable def opSwapBalanced (n : ℤ) :
           ((M.opLeftMul s t).app X α w) u
     rw [M.opLeftMul_app, tmul_cast_left, tmul_zsmul_left, hbal, P.unopLeftMul_app,
       tmul_cast_right, tmul_zsmul_right, smul_smul, smul_smul, hsign]
-    all_goals omega
+    omega
 
 omit [J.WEqualsLocallyBijective AddCommGrpCat] [HasSheafify J AddCommGrpCat] in
 /-- A morphism of sheaves of modules is additive on local sections. -/
@@ -222,7 +222,7 @@ noncomputable def opUnswapBalanced (n : ℤ) :
     Balanced (gP M) (gN P.unopLeft) (gradedTensor (gP P) (gN M.opLeft) n).val n where
   app q :=
     (((tmulBalanced (gP P) (gN M.opLeft) n).app (swapIndex q)).flip).intSmul
-      (Int.negOnePow (q.1.1 * q.1.2))
+      (Int.negOnePow (q.val.1 * q.val.2))
   balanced := by
     rintro ⟨⟨r, s, t⟩, hrst⟩ X x α y
     have hrst' : r + s + t = n := hrst
@@ -244,7 +244,7 @@ noncomputable def opUnswapBalanced (n : ℤ) :
           ((P.unopLeftMul s t).app X α y) x
     rw [P.unopLeftMul_app, tmul_cast_left, tmul_zsmul_left, hbal, M.opLeftMul_app,
       tmul_cast_right, tmul_zsmul_right, smul_smul, smul_smul, hsign]
-    all_goals omega
+    omega
 
 /-- **The interchange in one degree**, from the relative tensor product over `A.op` to the
 relative tensor product over `A`. -/
@@ -259,18 +259,18 @@ noncomputable def opUnswap (n : ℤ) :
 
 /-- The interchange on a local section: it sends `u ⊗ w` to `(-1)^{p q} w ⊗ u`. -/
 theorem opSwap_tmul (n : ℤ) (q : TensorIndex n) (X : Cᵒᵖ)
-    (u : ((gP P).piece q.1.1).val.obj X) (w : ((gN M.opLeft).piece q.1.2).val.obj X) :
+    (u : ((gP P).piece q.val.1).val.obj X) (w : ((gN M.opLeft).piece q.val.2).val.obj X) :
     PresheafOfModules.Hom.app (opSwap M P n).val X (tmul (gP P) (gN M.opLeft) n q X u w) =
-      (Int.negOnePow (q.1.1 * q.1.2) : ℤ) •
+      (Int.negOnePow (q.val.1 * q.val.2) : ℤ) •
         tmul (gP M) (gN P.unopLeft) n (swapIndex q) X w u :=
   Balanced.desc_tmul (gP P) (gN M.opLeft) (opSwapBalanced M P n) q X u w
 
 /-- The interchange in the other direction on a local section: it sends `x ⊗ y` to
 `(-1)^{p q} y ⊗ x`. -/
 theorem opUnswap_tmul (n : ℤ) (q : TensorIndex n) (X : Cᵒᵖ)
-    (x : ((gP M).piece q.1.1).val.obj X) (y : ((gN P.unopLeft).piece q.1.2).val.obj X) :
+    (x : ((gP M).piece q.val.1).val.obj X) (y : ((gN P.unopLeft).piece q.val.2).val.obj X) :
     PresheafOfModules.Hom.app (opUnswap M P n).val X (tmul (gP M) (gN P.unopLeft) n q X x y) =
-      (Int.negOnePow (q.1.1 * q.1.2) : ℤ) •
+      (Int.negOnePow (q.val.1 * q.val.2) : ℤ) •
         tmul (gP P) (gN M.opLeft) n (swapIndex q) X y x :=
   Balanced.desc_tmul (gP M) (gN P.unopLeft) (opUnswapBalanced M P n) q X x y
 
@@ -280,7 +280,7 @@ theorem opSwap_opUnswap (n : ℤ) : opSwap M P n ≫ opUnswap M P n = 𝟙 _ := 
   change PresheafOfModules.Hom.app (opUnswap M P n).val X
       (PresheafOfModules.Hom.app (opSwap M P n).val X
         (tmul (gP P) (gN M.opLeft) n q X u w)) = tmul (gP P) (gN M.opLeft) n q X u w
-  rw [opSwap_tmul, hom_val_app_zsmul, opUnswap_tmul, smul_smul, Int.mul_comm q.1.2 q.1.1,
+  rw [opSwap_tmul, hom_val_app_zsmul, opUnswap_tmul, smul_smul, Int.mul_comm q.val.2 q.val.1,
     negOnePow_mul_negOnePow, one_smul]
 
 /-- The two interchanges are inverse to one another. -/
@@ -289,22 +289,23 @@ theorem opUnswap_opSwap (n : ℤ) : opUnswap M P n ≫ opSwap M P n = 𝟙 _ := 
   change PresheafOfModules.Hom.app (opSwap M P n).val X
       (PresheafOfModules.Hom.app (opUnswap M P n).val X
         (tmul (gP M) (gN P.unopLeft) n q X x y)) = tmul (gP M) (gN P.unopLeft) n q X x y
-  rw [opUnswap_tmul, hom_val_app_zsmul, opSwap_tmul, smul_smul, Int.mul_comm q.1.2 q.1.1,
+  rw [opUnswap_tmul, hom_val_app_zsmul, opSwap_tmul, smul_smul, Int.mul_comm q.val.2 q.val.1,
     negOnePow_mul_negOnePow, one_smul]
 
 /-- **The interchange commutes with the differentials.** -/
 theorem opSwap_comm_d (n : ℤ) :
     opSwap M P n ≫ dgTensorD M P.unopLeft n = dgTensorD P M.opLeft n ≫ opSwap M P (n + 1) := by
   refine gradedTensor_hom_ext (gP P) (gN M.opLeft) fun q X u w ↦ ?_
-  have hsign₁ : (Int.negOnePow (q.1.1 * q.1.2) : ℤ) * (Int.negOnePow q.1.2 : ℤ) =
-      (Int.negOnePow ((q.1.1 + 1) * q.1.2) : ℤ) := by
+  have hsign₁ : (Int.negOnePow (q.val.1 * q.val.2) : ℤ) * (Int.negOnePow q.val.2 : ℤ) =
+      (Int.negOnePow ((q.val.1 + 1) * q.val.2) : ℤ) := by
     rw [← Units.val_mul, ← Int.negOnePow_add]
     congr 2
     ring
-  have hsign₂ : (Int.negOnePow q.1.1 : ℤ) * (Int.negOnePow (q.1.1 * (q.1.2 + 1)) : ℤ) =
-      (Int.negOnePow (q.1.1 * q.1.2) : ℤ) := by
+  have hsign₂ : (Int.negOnePow q.val.1 : ℤ) * (Int.negOnePow (q.val.1 * (q.val.2 + 1)) : ℤ) =
+      (Int.negOnePow (q.val.1 * q.val.2) : ℤ) := by
     rw [← Units.val_mul, ← Int.negOnePow_add,
-      show q.1.1 + q.1.1 * (q.1.2 + 1) = q.1.1 * q.1.2 + 2 * q.1.1 by ring, Int.negOnePow_add,
+      show q.val.1 + q.val.1 * (q.val.2 + 1) = q.val.1 * q.val.2 + 2 * q.val.1 by ring,
+          Int.negOnePow_add,
       Int.negOnePow_two_mul, _root_.mul_one]
   change PresheafOfModules.Hom.app (dgTensorD M P.unopLeft n).val X
       (PresheafOfModules.Hom.app (opSwap M P n).val X

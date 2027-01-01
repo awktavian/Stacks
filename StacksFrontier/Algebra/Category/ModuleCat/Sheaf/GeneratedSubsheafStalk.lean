@@ -188,12 +188,12 @@ noncomputable def subsheafStalkSubmodule (G : F.Submodule) (x : X) :
     have hxZ : x ∈ Z := ⟨hxV, hxW⟩
     let av : G.obj (op Z) := ⟨F.val.map iV.op a, G.map_mem iV.op ha⟩
     let bw : G.obj (op Z) := ⟨F.val.map iW.op b, G.map_mem iW.op hb⟩
-    have h₁ : germSection Z x hxZ av.1 = germSection V x hxV a :=
+    have h₁ : germSection Z x hxZ av.val = germSection V x hxV a :=
       germSection_res iV x hxZ a
-    have h₂ : germSection Z x hxZ bw.1 = germSection W x hxW b :=
+    have h₂ : germSection Z x hxZ bw.val = germSection W x hxW b :=
       germSection_res iW x hxZ b
     refine ⟨Z, hxZ, ↑(av + bw), (av + bw).property, ?_⟩
-    change germSection Z x hxZ (av.1 + bw.1) = _
+    change germSection Z x hxZ (av.val + bw.val) = _
     rw [germSection_add, h₁, h₂]
   smul_mem' := by
     intro r t ht
@@ -208,10 +208,10 @@ noncomputable def subsheafStalkSubmodule (G : F.Submodule) (x : X) :
     let qz : R.obj.obj (op Z) := R.obj.map iW.op q
     have h₁ : (show X.Presheaf RingCat from R.obj).germ Z x hxZ qz = r :=
       (TopCat.Presheaf.germ_res_apply R.obj iW x hxZ q).trans hq
-    have h₂ : germSection Z x hxZ av.1 = germSection V x hxV a :=
+    have h₂ : germSection Z x hxZ av.val = germSection V x hxV a :=
       germSection_res iV x hxZ a
     refine ⟨Z, hxZ, ↑(qz • av), (qz • av).property, ?_⟩
-    change germSection Z x hxZ (qz • av.1) = _
+    change germSection Z x hxZ (qz • av.val) = _
     rw [germSection_smul, h₁, h₂]
 
 /-- A section over an open containing `x` lies in `stalkSpanSubmodule U x P` exactly when its

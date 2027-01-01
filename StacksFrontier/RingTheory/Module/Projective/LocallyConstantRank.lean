@@ -282,7 +282,7 @@ private theorem exists_free_away [IsReduced R] [Module.Finite R M]
   have hgen : ∀ m : M, ∃ n : ℕ, (f * g) ^ n • m ∈ Submodule.span R (Set.range x) := fun m ↦ by
     obtain ⟨t, ht⟩ := (Submodule.span_image_eq_top_iff (Localization (Submonoid.powers f))
       (Submonoid.powers f) (LocalizedModule.mkLinearMap (Submonoid.powers f) M) _).1 hfspan m
-    obtain ⟨n, hn⟩ : ∃ n : ℕ, f ^ n = (t : R) := t.2
+    obtain ⟨n, hn⟩ : ∃ n : ℕ, f ^ n = (t : R) := t.property
     exact ⟨n, by rw [mul_pow, mul_comm, mul_smul, hn]; exact Submodule.smul_mem _ _ ht⟩
   refine ⟨f * g, fun hmem ↦ ?_, free_localizedModule_away x hgen fun 𝔮 hmem ↦ hVU ?_⟩
   · rcases h𝔪.isPrime.mul_mem_iff_mem_or_mem.1 hmem with hh | hh
@@ -312,10 +312,10 @@ public theorem solution (R : Type u) [CommRing R] [IsReduced R] (M : Type v) [Ad
         (fun g ↦ Module.Free (Localization.Away g) (LocalizedModule.Away g M))
         fun 𝔪 h𝔪 ↦ have := h𝔪; exists_free_away hlc 𝔪
     have : Module.FinitePresentation R M := Module.FinitePresentation.of_localizationSpan s hs
-      fun g ↦ have := hfree g.1 g.2; Module.finitePresentation_of_projective _ _
+      fun g ↦ have := hfree g.val g.property; Module.finitePresentation_of_projective _ _
     have : Module.Flat R M := Module.flat_of_localized_span R M s hs fun g ↦
-      have := hfree g.1 g.2
-      Module.Flat.trans R (Localization.Away g.1) (LocalizedModule.Away g.1 M)
+      have := hfree g.val g.property
+      Module.Flat.trans R (Localization.Away g.val) (LocalizedModule.Away g.val M)
     exact Module.Flat.projective_of_finitePresentation
 
 end Stacks.FiniteProjective.ConstantFibreRank

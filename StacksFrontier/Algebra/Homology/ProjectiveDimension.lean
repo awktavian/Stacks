@@ -484,7 +484,7 @@ public noncomputable def πZero {Y : C} (F : ProjectiveResolution Y) : F.complex
 
 public lemma d_comp_πZero {Y : C} (F : ProjectiveResolution Y) :
     F.complex.d 1 0 ≫ πZero F = 0 :=
-  (ChainComplex.toSingle₀Equiv F.complex Y F.π).2
+  (ChainComplex.toSingle₀Equiv F.complex Y F.π).property
 
 public lemma epi_πZero {Y : C} (F : ProjectiveResolution Y) : Epi (πZero F) :=
   inferInstanceAs (Epi (F.π.f 0))

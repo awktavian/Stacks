@@ -79,10 +79,10 @@ variable {A : Type u} [CommRing A] {ι : Type w} (f : ι → A)
 /-- A family of elements generating the unit ideal has a subfamily, indexed by a finite set of
 indices, which still generates the unit ideal. -/
 theorem exists_finite_index_set_span_eq_top (hspan : Ideal.span (Set.range f) = ⊤) :
-    ∃ s : Set ι, s.Finite ∧ Ideal.span (Set.range fun i : s => f i.1) = ⊤ := by
+    ∃ s : Set ι, s.Finite ∧ Ideal.span (Set.range fun i : s => f i.val) = ⊤ := by
   classical
   obtain ⟨t, hsub, htop⟩ := (Ideal.span_eq_top_iff_finite (Set.range f)).mp hspan
-  have hchoice : ∀ x : (t : Set A), ∃ i : ι, f i = x.1 := fun x => hsub x.2
+  have hchoice : ∀ x : (t : Set A), ∃ i : ι, f i = x.val := fun x => hsub x.property
   choose idx hidx using hchoice
   refine ⟨Set.range idx, Set.finite_range idx, top_unique ?_⟩
   rw [← htop]
@@ -126,8 +126,8 @@ theorem isPseudoCoherent_of_localizations (hspan : Ideal.span (Set.range f) = �
   obtain ⟨s, hsfin, hspan'⟩ := exists_finite_index_set_span_eq_top f hspan
   have : Finite s := hsfin
   refine (StacksDraft.PseudoCoherence.isPseudoCoherentFrom_and_isPseudoCoherent_of_localizationAux
-    (fun i : s => f i.1) hspan' K 0).2 fun i => ?_
-  exact isPseudoCoherent_of_isDualizingComplex _ (hK i.1)
+    (fun i : s => f i.val) hspan' K 0).2 fun i => ?_
+  exact isPseudoCoherent_of_isDualizingComplex _ (hK i.val)
 
 /-- **Finiteness of the cohomology glues**, condition (2) of [stacks 0A7B] in [stacks 0A7H]. If
 the derived localization of `K` at every member of a family generating the unit ideal is a
@@ -152,15 +152,15 @@ theorem isGE_and_isLE_of_localizations (hspan : Ideal.span (Set.range f) = ⊤)
   classical
   obtain ⟨s, hsfin, hspan'⟩ := exists_finite_index_set_span_eq_top f hspan
   have : Finite s := hsfin
-  choose a b hab using fun i : s => (hK i.1).finiteInjectiveDimension
+  choose a b hab using fun i : s => (hK i.val).finiteInjectiveDimension
   obtain ⟨a', ha'⟩ := Finite.bddBelow_range a
   obtain ⟨b', hb'⟩ := Finite.bddAbove_range b
   refine ⟨a', b', (DerivedCategory.isGE_iff K a').2 fun n hn => ?_,
     (DerivedCategory.isLE_iff K b').2 fun n hn => ?_⟩
-  · refine isZero_homology_of_localizations (fun i : s => f i.1) hspan' K n fun i => ?_
+  · refine isZero_homology_of_localizations (fun i : s => f i.val) hspan' K n fun i => ?_
     exact isZero_homology_of_hasInjectiveAmplitude (hab i) n
       (Or.inl (lt_of_lt_of_le hn (ha' ⟨i, rfl⟩)))
-  · refine isZero_homology_of_localizations (fun i : s => f i.1) hspan' K n fun i => ?_
+  · refine isZero_homology_of_localizations (fun i : s => f i.val) hspan' K n fun i => ?_
     exact isZero_homology_of_hasInjectiveAmplitude (hab i) n
       (Or.inr (lt_of_le_of_lt (hb' ⟨i, rfl⟩) hn))
 

@@ -56,10 +56,6 @@ countable products (Stacks 07KC).
 -/
 
 
-section
-
-set_option maxRecDepth 4096
-
 @[expose] public noncomputable section
 
 open CategoryTheory Limits DerivedCategory
@@ -113,12 +109,6 @@ public theorem derivedEvaluationSystem_map (K : DerivedCategory Rlim.InvSystemAb
 end Rlim
 end
 
-end
-
-
-section
-
-set_option maxRecDepth 4096
 
 @[expose] public noncomputable section
 
@@ -381,12 +371,6 @@ end Rlim
 
 end
 
-end
-
-
-section
-
-set_option maxRecDepth 4096
 
 @[expose] public noncomputable section
 
@@ -395,8 +379,6 @@ open CategoryTheory Limits DerivedCategory
 namespace Rlim
 
 universe v v' u u'
-
-set_option backward.isDefEq.respectTransparency false
 
 noncomputable local instance : (lim : Functor Rlim.InvSystemAb Ab.{0}).Additive :=
   Functor.additive_of_preserves_binary_products _
@@ -670,7 +652,5 @@ public theorem derivedLimit_iso_rightDerivedLimit_and_homology_shortExact
         (ShortComplex.mk i₀ q₀ w).ShortExact from ⟨w₀, hshort⟩)
 
 end Rlim
-
-end
 
 end

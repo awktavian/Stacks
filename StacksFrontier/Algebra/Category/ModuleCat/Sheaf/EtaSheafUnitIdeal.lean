@@ -71,12 +71,6 @@ the same functor to `D(O_X)` out of complexes of `I`-torsion-free modules, so th
 
 @[expose] public noncomputable section
 
-/- The same locally-unfoldable links as in
-`StacksFrontier.Algebra.Category.ModuleCat.Sheaf.EtaSheafDerived`: without them instance search
-does not see through the spelling `structureSheaf X.sheaf` of the structure sheaf of rings. -/
-attribute [local instance_reducible] TopCat.Sheaf CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf Stacks.SheafOfModules.TensorSheafification.structureSheaf
-
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
 
 open Stacks.SheafOfModules.Invertible ( tensorRightFunctor_isEquivalence

@@ -227,9 +227,9 @@ private noncomputable def residueFieldSocleEquiv
     (ModuleCat.mono_iff_injective i).mp inferInstance (congrArg Subtype.val hxy)
   have hsurj : Function.Surjective f := by
     intro x
-    by_cases hx0 : x.1 = 0
+    by_cases hx0 : x.val = 0
     · exact ⟨0, by ext; simp [hx0]⟩
-    · let V : Submodule R E := Submodule.span R {x.1}
+    · let V : Submodule R E := Submodule.span R {x.val}
       let q : ModuleCat.of R V ⟶ ModuleCat.of R E := ModuleCat.ofHom V.subtype
       have : Mono q := (ModuleCat.mono_iff_injective q).2 V.subtype_injective
       let so := ModuleCat.subobjectModule (ModuleCat.of R E)
@@ -238,7 +238,7 @@ private noncomputable def residueFieldSocleEquiv
       have hq : Subobject.mk q ≠ ⊥ := by
         intro h
         have hv : V = ⊥ := by rw [← hqRange, h, so.map_bot]
-        have hxV : x.1 ∈ V := Submodule.mem_span_singleton_self _
+        have hxV : x.val ∈ V := Submodule.mem_span_singleton_self _
         rw [hv] at hxV
         exact hx0 (by simpa using hxV)
       have hess := hi.2 (Subobject.mk q) hq
@@ -261,12 +261,12 @@ private noncomputable def residueFieldSocleEquiv
         simpa using hxax
       have hau : IsUnit a := IsLocalRing.notMem_maximalIdeal.mp haNot
       obtain ⟨u, rfl⟩ := hau
-      have hxI : x.1 ∈ LinearMap.range i.hom := by
-        have hzu : (↑(u⁻¹) : R) • (u • x.1) = x.1 := by
+      have hxI : x.val ∈ LinearMap.range i.hom := by
+        have hzu : (↑(u⁻¹) : R) • (u • x.val) = x.val := by
           calc
-            (↑(u⁻¹) : R) • ((u : R) • x.1) =
-                ((↑(u⁻¹) : R) * (u : R)) • x.1 := by rw [smul_smul]
-            _ = x.1 := by rw [Units.inv_mul, one_smul]
+            (↑(u⁻¹) : R) • ((u : R) • x.val) =
+                ((↑(u⁻¹) : R) * (u : R)) • x.val := by rw [smul_smul]
+            _ = x.val := by rw [Units.inv_mul, one_smul]
         rw [← hzu]
         exact (LinearMap.range i.hom).smul_mem _ hzI
       obtain ⟨y, hy⟩ := hxI
@@ -346,8 +346,8 @@ private noncomputable def torsionByIdealTensorEquiv
     · intro hx
       simp [g, ltf, hx]
   let eKer : LinearMap.ker ltf ≃ₗ[B] LinearMap.ker g :=
-    { toFun := fun x => ⟨x.1, (hkerEq x.1).2 x.2⟩
-      invFun := fun x => ⟨x.1, (hkerEq x.1).1 x.2⟩
+    { toFun := fun x => ⟨x.val, (hkerEq x.val).2 x.property⟩
+      invFun := fun x => ⟨x.val, (hkerEq x.val).1 x.property⟩
       left_inv := by intro x; rfl
       right_inv := by intro x; rfl
       map_add' := by intro x y; rfl
@@ -379,15 +379,15 @@ private noncomputable def torsionByIdealTensorEquiv
       rw [hg_apply]
       exact h
   let eKS : LinearMap.ker f ≃ₗ[A] S :=
-    { toFun := fun x => ⟨x.1, hfker ▸ x.2⟩
-      invFun := fun x => ⟨x.1, hfker.symm ▸ x.2⟩
+    { toFun := fun x => ⟨x.val, hfker ▸ x.property⟩
+      invFun := fun x => ⟨x.val, hfker.symm ▸ x.property⟩
       left_inv := by intro x; rfl
       right_inv := by intro x; rfl
       map_add' := by intro x y; rfl
       map_smul' := by intro r x; rfl }
   let eGT : LinearMap.ker g ≃ₗ[B] T :=
-    { toFun := fun x => ⟨x.1, hgker ▸ x.2⟩
-      invFun := fun x => ⟨x.1, hgker.symm ▸ x.2⟩
+    { toFun := fun x => ⟨x.val, hgker ▸ x.property⟩
+      invFun := fun x => ⟨x.val, hgker.symm ▸ x.property⟩
       left_inv := by intro x; rfl
       right_inv := by intro x; rfl
       map_add' := by intro x y; rfl
@@ -870,7 +870,7 @@ theorem exists_isInjectiveHull_tensorProduct
     intro y
     obtain ⟨n, hyn⟩ := exists_mem_maximalIdealPowTorsion B E' j' hEHull y
     obtain ⟨x, hx⟩ := hLayerSurj n ⟨y, hyn⟩
-    exact ⟨x.1, congrArg Subtype.val hx⟩
+    exact ⟨x.val, congrArg Subtype.val hx⟩
   let e : N ≃ₗ[B] E' := LinearEquiv.ofBijective f ⟨hf, hfSurj⟩
   let j : ModuleCat.of B (IsLocalRing.ResidueField B) ⟶ ModuleCat.of B N :=
     ModuleCat.ofHom (e.symm.toLinearMap.comp j'.hom)

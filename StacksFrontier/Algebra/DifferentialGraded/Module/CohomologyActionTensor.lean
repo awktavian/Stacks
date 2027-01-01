@@ -129,13 +129,13 @@ first is the homogeneous right `B`-linear map induced by a component of the left
 the second is the assembly of all those components along the grading. -/
 theorem leftMultiplication_eq_leftActionTotal (N : Bimodule A B) (k : ℤ) (a : A.grading k)
     (x : N.rightModule.M) :
-    (N.leftMultiplication k a).1 x =
-      leftActionTotal A B N.rightModule N.leftAction.1 (a : A.A) x := by
+    (N.leftMultiplication k a).val x =
+      leftActionTotal A B N.rightModule N.leftAction.val (a : A.A) x := by
   induction x using DirectSum.Decomposition.inductionOn N.rightModule.grading with
   | zero => simp
   | @homogeneous p x =>
-    rw [leftMultiplication_apply, leftActionTotal_apply A B N.rightModule N.leftAction.1 k a,
-      totalizeCochain_apply B N.rightModule k p (N.leftAction.1.action k a) x]
+    rw [leftMultiplication_apply, leftActionTotal_apply A B N.rightModule N.leftAction.val k a,
+      totalizeCochain_apply B N.rightModule k p (N.leftAction.val.action k a) x]
     rfl
   | add x y hx hy => simp only [map_add, hx, hy]
 
@@ -151,14 +151,14 @@ On a pure tensor `b ⊗ y` both sides are `a (b y)`: the left-hand side sends `b
 `(ab) ⊗ y` and then to `(ab) y`, the right-hand side to `b y` and then to `a (b y)`. -/
 theorem tensorCompFunctor_map_regularCocycleHom (N : Bimodule A B) (k : ℤ) (a : A.Cocycle k) :
     (tensorCompFunctor N).map (regularCocycleHom A k a) ≫ (tensorShiftRegularIso N k).hom =
-      (tensorRegularIso N).1.hom ≫ N.cocycleAction k a := by
+      (tensorRegularIso N).val.hom ≫ N.cocycleAction k a := by
   refine tensorObj_hom_ext' N (regularModule A) _ _ fun x y => ?_
   have h : (tensorShiftRegularIso N k).hom.toFun
         (((tensorCompFunctor N).map (regularCocycleHom A k a)).toFun
           (((tensorDGFunctor N).pure (regularModule A)).toLinearMap x y)) =
-      (N.cocycleAction k a).toFun ((tensorRegularIso N).1.hom.toFun
+      (N.cocycleAction k a).toFun ((tensorRegularIso N).val.hom.toFun
         (((tensorDGFunctor N).pure (regularModule A)).toLinearMap x y)) := by
-    rw [tensorCompFunctor_map_pure', tensorShiftRegularIso_hom_pure, (tensorRegularIso N).2,
+    rw [tensorCompFunctor_map_pure', tensorShiftRegularIso_hom_pure, (tensorRegularIso N).property,
       regularCocycleHom_toFun, cocycleAction_toFun, regularHomogeneousMul_val_apply,
       leftMultiplication_eq_leftActionTotal, leftActionTotal_mul_apply]
   exact h
@@ -257,7 +257,7 @@ theorem derivedTensorFunctor_map_regularCocycleHom (N : Bimodule A B) (k : ℤ) 
           (tensorShiftRegularIso N k)).hom =
       (derivedTensorIsoOfLeftOrthogonal N (regularModule A)
           (leftOrthogonal_acyclic_toHomotopyCategory_regularModule A)
-          (tensorRegularIso N).1).hom ≫
+          (tensorRegularIso N).val).hom ≫
         (toHomotopyCategory B ⋙ (quasiIsomorphisms' B).Q).map (N.cocycleAction k a) :=
   derivedTensorIsoOfLeftOrthogonal_hom_naturality N (regularCocycleHom A k a) _ _ _ _ _
     (tensorCompFunctor_map_regularCocycleHom N k a)
@@ -276,7 +276,7 @@ theorem derivedTensorFunctor_map_cohomologyToDerivedCategory (N : Bimodule A B) 
           (tensorShiftRegularIso N k)).hom =
       (derivedTensorIsoOfLeftOrthogonal N (regularModule A)
           (leftOrthogonal_acyclic_toHomotopyCategory_regularModule A)
-          (tensorRegularIso N).1).hom ≫ N.cohomologyEndomorphismComparison k x := by
+          (tensorRegularIso N).val).hom ≫ N.cohomologyEndomorphismComparison k x := by
   induction x using Quotient.inductionOn with
   | h a => exact derivedTensorFunctor_map_regularCocycleHom N k a
 
@@ -303,7 +303,7 @@ theorem bijective_cohomologyEndomorphismComparison_iff (N : Bimodule A B) (k : �
   refine bijective_iff_of_eq_equiv_comp _ _
     (Iso.homCongr
         (derivedTensorIsoOfLeftOrthogonal N (regularModule A)
-          (leftOrthogonal_acyclic_toHomotopyCategory_regularModule A) (tensorRegularIso N).1)
+          (leftOrthogonal_acyclic_toHomotopyCategory_regularModule A) (tensorRegularIso N).val)
         (derivedTensorIsoOfLeftOrthogonal N ((regularModule A).shift k)
           (leftOrthogonal_acyclic_toHomotopyCategory_shift_regularModule A k)
           (tensorShiftRegularIso N k))) (cohomologyEquivDerivedHom A k) ?_

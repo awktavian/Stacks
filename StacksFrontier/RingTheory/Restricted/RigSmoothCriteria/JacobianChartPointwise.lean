@@ -62,7 +62,7 @@ private def inclT : ({i : Fin n // i ∉ Set.range T} → R) →ₗ[R] (Fin n �
 
 /-- Restrict a tuple to the coordinates outside `T`. -/
 private def restrT : (Fin n → R) →ₗ[R] ({i : Fin n // i ∉ Set.range T} → R) :=
-  LinearMap.pi fun i ↦ LinearMap.proj i.1
+  LinearMap.pi fun i ↦ LinearMap.proj i.val
 
 private lemma inclT_apply_of_notMem (y : {i : Fin n // i ∉ Set.range T} → R) {i : Fin n}
     (h : i ∉ Set.range T) : inclT T y i = y ⟨i, h⟩ := by
@@ -81,7 +81,7 @@ private lemma inclT_apply_of_mem (y : {i : Fin n // i ∉ Set.range T} → R) {i
 private lemma restrT_inclT (y : {i : Fin n // i ∉ Set.range T} → R) :
     restrT T (inclT T y) = y := by
   funext i
-  exact inclT_apply_of_notMem T y i.2
+  exact inclT_apply_of_notMem T y i.property
 
 private lemma inclT_injective : Function.Injective (inclT (R := R) T) :=
   Function.LeftInverse.injective (restrT_inclT T)
@@ -222,7 +222,7 @@ public theorem nonempty_linearEquiv_localizedQuotient_of_jacobianMinor
     simp only [Function.uncurry_apply_pair] at hw ⊢
     rw [LinearMap.mem_ker, hPhi_mk', IsLocalizedModule.mk'_eq_zero'] at hw
     obtain ⟨s', hs'⟩ := hw
-    obtain ⟨k, hk⟩ := s'.2
+    obtain ⟨k, hk⟩ := s'.property
     set z : Fin n → R := inclT T y with hzdef
     have hzcoord : coord z = 0 := by
       funext i

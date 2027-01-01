@@ -17,9 +17,6 @@ open TensorProduct
 
 universe u
 
--- needed: `geomIrred_atom_sepClosed_isDomain`'s `rw [AdjoinRoot.liftAlgHom_root]` after the
--- `change` only matches once defeq unfolds `AdjoinRoot`'s quotient wrapper.
-set_option backward.isDefEq.respectTransparency false in
 /-- **[ATOM-NI] Natural-irrationalities half of the atom.** If `K` is *separably algebraically
 closed in* the field extension `M/K` (every `x : M` integral over `K` with separable minimal
 polynomial lies in `K`, i.e. in the bottom subalgebra) and `E/K` is finite separable, then
@@ -645,7 +642,7 @@ theorem geomIrred_cmp_P3
   have hunits : ∀ y : (Algebra.algebraMapSubmonoid (MvPolynomial σ L ⊗[L] F)
       (nonZeroDivisors (MvPolynomial σ L))), IsUnit (mygD (y : MvPolynomial σ L ⊗[L] F)) := by
     intro y
-    refine isUnit_iff_ne_zero.mpr fun h0 => nonZeroDivisors.coe_ne_zero ⟨_, hMDle y.2⟩
+    refine isUnit_iff_ne_zero.mpr fun h0 => nonZeroDivisors.coe_ne_zero ⟨_, hMDle y.property⟩
       (hmygD_inj (by rw [h0, map_zero]))
   let gLoc : ((MvPolynomial σ L ⊗[L] F) ⊗[MvPolynomial σ L] K) →+* MvRatFunc σ F :=
     IsLocalization.lift (S := (MvPolynomial σ L ⊗[L] F) ⊗[MvPolynomial σ L] K) hunits

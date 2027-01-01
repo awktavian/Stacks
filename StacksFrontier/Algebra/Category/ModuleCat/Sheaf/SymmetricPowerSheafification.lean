@@ -347,8 +347,8 @@ noncomputable def symMapₛₗ {R S : Type*} [CommRing R] [CommRing S]
     (n : ℕ) (φ : R →+* S) (u : M →ₛₗ[φ] N) :
     SymPow.symmetricPower n R M →ₛₗ[φ] SymPow.symmetricPower n S N where
   toFun x := ⟨SymmetricAlgebra.mapₛₗ φ u x,
-    SymmetricAlgebra.mapₛₗ_mem_symmetricPower φ u n x.2⟩
-  map_add' x y := Subtype.ext (map_add (SymmetricAlgebra.mapₛₗ φ u) x.1 y.1)
+    SymmetricAlgebra.mapₛₗ_mem_symmetricPower φ u n x.property⟩
+  map_add' x y := Subtype.ext (map_add (SymmetricAlgebra.mapₛₗ φ u) x.val y.val)
   map_smul' r x := Subtype.ext (SymmetricAlgebra.mapₛₗ_smul φ u r x)
 
 /-- The underlying element of `symMapₛₗ n φ u x` in the symmetric algebra is
@@ -491,7 +491,7 @@ theorem ext_of_prod_ι {R S : Type*} [CommRing R] [CommRing S] {M : Type*} [AddC
             SymPow.symmetricPower n R M)) =
           fun s : Fin n → M => ∏ i : Fin n, SymmetricAlgebra.ι R M (s i) from rfl,
       ← SymmetricAlgebra.symmetricPower_eq_span_prod_ι]
-    exact x.2
+    exact x.property
   obtain ⟨z, hz, hzx⟩ := himg
   exact Subtype.ext hzx ▸ hz
 

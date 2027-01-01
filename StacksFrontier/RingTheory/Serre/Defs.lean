@@ -192,7 +192,7 @@ public lemma depth_eq_zero_iff_maximalIdeal_mem_associatedPrimes {S : Type*} [Co
 private lemma mem_support_of_asIdeal_mem_associatedPrimes {S : Type*} [CommRing S]
     {N : Type*} [AddCommGroup N] [Module S N] {q : PrimeSpectrum S}
     (hq : q.asIdeal ∈ associatedPrimes S N) : q ∈ Module.support S N := by
-  obtain ⟨x, hx⟩ := hq.2
+  obtain ⟨x, hx⟩ := hq.eq_radical_colon
   rw [Submodule.bot_colon'] at hx
   exact Module.mem_support_iff_exists_annihilator.mpr ⟨x, hx ▸ Ideal.le_radical⟩
 
@@ -205,7 +205,7 @@ private lemma exists_minimal_mem_support_le {S : Type*} [CommRing S]
     (Module.mem_support_iff_of_finite.mp hq)
   refine ⟨⟨z, hz.isPrime⟩, ⟨Module.mem_support_iff_of_finite.mpr hz.1.2, ?_⟩, hzq⟩
   intro w hw hwz
-  exact hz.2 ⟨w.2, Module.mem_support_iff_of_finite.mp hw⟩ hwz
+  exact hz.2 ⟨w.isPrime, Module.mem_support_iff_of_finite.mp hw⟩ hwz
 
 /-- Over a Noetherian local ring the support of a finite module has dimension at least `1`
 exactly when one of its associated primes is strictly contained in the maximal ideal. -/
@@ -217,11 +217,11 @@ private lemma zero_lt_supportDim_iff_exists_mem_associatedPrimes_lt {S : Type*} 
   rw [Module.supportDim, Order.krullDim_pos_iff]
   constructor
   · rintro ⟨x, y, hxy⟩
-    obtain ⟨z, hzmin, hzx⟩ := exists_minimal_mem_support_le x.2
+    obtain ⟨z, hzmin, hzx⟩ := exists_minimal_mem_support_le x.property
     refine ⟨z.asIdeal, ((Set.ext_iff.mp
       Module.setOf_minimal_support_eq_setOf_minimal_associatedPrimes z).mp hzmin).1,
       lt_of_le_of_lt hzx (lt_of_lt_of_le (Subtype.coe_lt_coe.mpr hxy)
-        (IsLocalRing.le_maximalIdeal_of_isPrime y.1.asIdeal))⟩
+        (IsLocalRing.le_maximalIdeal_of_isPrime y.val.asIdeal))⟩
   · rintro ⟨q, hq, hqm⟩
     have hqp : q.IsPrime := hq.isPrime
     have hqs : (⟨q, hqp⟩ : PrimeSpectrum S) ∈ Module.support S N :=
@@ -562,7 +562,8 @@ public theorem associatedPrimes_minimal_and_height_eq_one_and_iInf_localization_
           Minimal (· ∈ associatedPrimes R
               (R ⧸ ((Submodule.span R {x}).comap (Algebra.linearMap R K) : Ideal R))) p ∧
             p.height = 1) := by
-  refine ⟨fun a ha p hp => minimal_and_height_eq_one (fun q hq =>
+  refine ⟨fun a ha p hp => minimal_and_height_eq_one
+      (S := associatedPrimes R (R ⧸ Ideal.span {a})) (fun q hq =>
       ⟨hq.isPrime, height_eq_one_of_mem_associatedPrimes ha hq⟩) hp, ?_, ?_⟩
   · refine bot_unique fun z hz => mem_bot_of_forall_height_eq_one K fun P hPp hPh => ?_
     obtain ⟨m, s, hs, hzs⟩ := Algebra.mem_iInf.mp (Algebra.mem_iInf.mp hz ⟨P, hPp⟩) hPh
@@ -584,8 +585,8 @@ public theorem associatedPrimes_minimal_and_height_eq_one_and_iInf_localization_
     have hinj : Function.Injective (((Submodule.span R {algebraMap R K n / algebraMap R K d}).comap
         (Algebra.linearMap R K) : Ideal R).liftQ _ hker.ge) :=
       LinearMap.ker_eq_bot.mp (Submodule.ker_liftQ_eq_bot _ _ _ hker.le)
-    exact minimal_and_height_eq_one (fun q hq => ⟨hq.isPrime,
-      height_eq_one_of_mem_associatedPrimes hn0
-        (associatedPrimes.subset_of_injective hinj hq)⟩) hp
+    refine minimal_and_height_eq_one (fun q hq => ?_) hp
+    exact ⟨hq.isPrime, height_eq_one_of_mem_associatedPrimes hn0
+      (associatedPrimes.subset_of_injective hinj hq)⟩
 
 end

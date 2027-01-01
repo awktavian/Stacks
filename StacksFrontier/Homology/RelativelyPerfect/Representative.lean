@@ -28,8 +28,10 @@ import StacksFrontier.AlgebraicGeometry.Modules.AlternatingCechModuleFlat
 Let `R → A` be flat. If `K` is pseudo-coherent and `L` has finite Tor-dimension over `R`, then
 `K` and `L` admit representatives `P` and `F` such that `P` is bounded above with finite free
 terms and `F` is bounded with terms flat over `R`. The complex `Homᴬ(P, F)` is bounded below,
-termwise flat over `R`, computes derived Hom, and continues to do so after arbitrary base change
-on `R`.
+termwise flat over `R` and computes derived Hom; after an arbitrary base change on `R` it is the
+Hom complex of the base-changed representatives, which again computes derived Hom. That these
+base-changed representatives are the derived base changes of `K` and `L` is proved in
+`StacksFrontier/Homology/RelativelyPerfect/RepresentativeBaseChange.lean`.
 
 ## Main definitions
 
@@ -39,9 +41,13 @@ on `R`.
 
 ## Main results
 
-* `StacksDraft.RelativelyPerfect.exists_homComplex_representation` (Stacks 0E1U): simultaneous
-  choice of the two representatives, computation of derived Hom, compatibility with arbitrary
-  base change, and the finite-presentation refinement for a relatively perfect second argument.
+* `StacksDraft.RelativelyPerfect.exists_homComplex_representation`: simultaneous choice of the
+  two representatives, computation of derived Hom, the canonical identification of the base
+  changed Hom complex, and the finite-presentation refinement for a relatively perfect second
+  argument. The complete Stacks 0E1U, which also identifies the base-changed representatives
+  with the derived base changes, is
+  `StacksDraft.RelativelyPerfect.relativeHomComplex_represents_RHom` in
+  `StacksFrontier/Homology/RelativelyPerfect/RepresentativeBaseChange.lean`.
 
 ## Implementation notes
 
@@ -187,7 +193,7 @@ private lemma hom_flat_of_finiteFree
   let eR := ((ModuleCat.restrictScalars f).mapIso e.toModuleIso).toLinearEquiv
   have : Module.Flat R ((ModuleCat.restrictScalars f).obj
       (ModuleCat.of A (Module.Free.ChooseBasisIndex A M → N))) := by
-    show Module.Flat R (Module.Free.ChooseBasisIndex A M →
+    change Module.Flat R (Module.Free.ChooseBasisIndex A M →
       ((ModuleCat.restrictScalars f).obj N))
     exact flat_pi_of_finite _
   exact Module.Flat.of_linearEquiv eR.symm
@@ -212,7 +218,7 @@ private lemma homComplexR_flat
   have : Module.Flat R ((ModuleCat.restrictScalars f).obj (ModuleCat.of A
       ((t : {t : CochainComplex.HomComplex.Triplet n // a ≤ t.q ∧ t.q ≤ b}) →
         (P.X t.val.p ⟶ F.X t.val.q)))) := by
-    show Module.Flat R
+    change Module.Flat R
       ((t : {t : CochainComplex.HomComplex.Triplet n // a ≤ t.q ∧ t.q ≤ b}) →
         ((ModuleCat.restrictScalars f).obj
           (ModuleCat.of A (P.X t.val.p ⟶ F.X t.val.q))))
@@ -234,9 +240,9 @@ lemma homCochainBaseChange_tmul
         (b ⊗ₜ[A, f] x) = (a * b) ⊗ₜ[A, f] ((z.v p q hpq).hom x) := by
   let := f.toAlgebra
   simp only [homCochainBaseChange]
-  show ((a • (z.map (ModuleCat.extendScalars f))).v p q hpq).hom
+  change ((a • (z.map (ModuleCat.extendScalars f))).v p q hpq).hom
     (b ⊗ₜ[A] x) = _
-  show a • (b ⊗ₜ[A] (z.v p q hpq).hom x) = _
+  change a • (b ⊗ₜ[A] (z.v p q hpq).hom x) = _
   exact TensorProduct.smul_tmul' a b _
 
 /-- A canonical base-change isomorphism of Hom complexes is unique. -/
@@ -259,8 +265,7 @@ private lemma canonicalHomComplexBaseChangeIso_unique
   apply ModuleCat.hom_ext
   apply LinearMap.ext
   intro t
-  induction t using TensorProduct.induction_on with
-  | zero => erw [map_zero, map_zero]
+  induction t using TensorProduct.inductionOn with
   | add t t' ht ht' => erw [map_add, map_add, ht, ht']
   | tmul a z =>
     apply CochainComplex.HomComplex.Cochain.ext
@@ -268,8 +273,7 @@ private lemma canonicalHomComplexBaseChangeIso_unique
     apply ModuleCat.hom_ext
     apply LinearMap.ext
     intro t
-    induction t using TensorProduct.induction_on with
-    | zero => erw [map_zero, map_zero]
+    induction t using TensorProduct.inductionOn with
     | add t t' ht ht' => erw [map_add, map_add, ht, ht']
     | tmul b x =>
       exact (h₁ n p q hpq a b z x).trans (h₂ n p q hpq a b z x).symm
@@ -313,7 +317,7 @@ private lemma homComplex_baseChange_represents_RHom
   let := f.toAlgebra
   let Ext := (ModuleCat.extendScalars.{u, v, w} f).mapHomologicalComplex (.up ℤ)
   have (i : ℤ) : Module.Free B ((Ext.obj P).X i) := by
-    show Module.Free B (B ⊗[A] (P.X i))
+    change Module.Free B (B ⊗[A] (P.X i))
     infer_instance
   have (i : ℤ) : Projective ((Ext.obj P).X i) := inferInstance
   exact homComplex_represents_RHom (Ext.obj P) (Ext.obj F) d n
@@ -566,13 +570,18 @@ private lemma exists_bounded_flat_with_finitePresentation
 
 /-! ### The main statement -/
 
-/-- **Stacks 0E1U.** For a flat map `R → A`, a pseudo-coherent complex `K` and a
-complex `L` of finite Tor-dimension over `R` admit representatives `P` and `F` for which
-`Homᴬ(P, F)` is a bounded-below complex of `R`-flat `A`-modules computing derived Hom.
-The construction commutes with every base change `R → R'`. If `A` is finitely presented
-over `R` and `L` is perfect relative to `R`, the terms of `F` and of the Hom complex may moreover
-be chosen finitely presented over `A`. -/
-@[stacks 0E1U]
+/-- For a flat map `R → A`, a pseudo-coherent complex `K` and a complex `L` of finite
+Tor-dimension over `R` admit representatives `P` and `F` for which `Homᴬ(P, F)` is a bounded-below
+complex of `R`-flat `A`-modules computing derived Hom. For every `R → R'`, the termwise base change
+of `Homᴬ(P, F)` along `A → A ⊗[R] R'` is canonically the Hom complex of the termwise base changes,
+which computes derived Hom between those. If `A` is finitely presented over `R` and `L` is perfect
+relative to `R`, the terms of `F` and of the Hom complex may moreover be chosen finitely presented
+over `A`.
+
+This is the existence half of Stacks 0E1U, in independent universes. It does not identify the
+base-changed representatives with the derived base changes `K ⊗ᴸ_A A'` and `L ⊗ᴸ_A A'`, and it
+speaks of one choice of `P` and `F` only. The full statement, for every choice and with those
+identifications, is `StacksDraft.RelativelyPerfect.relativeHomComplex_represents_RHom`. -/
 public theorem exists_homComplex_representation
     (R : Type uR) (A : Type uA) [CommRing R] [CommRing A] [Algebra R A] [Module.Flat R A]
     (K L : CochainComplex (ModuleCat.{max uR uA uM} A) ℤ) :

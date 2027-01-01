@@ -60,7 +60,7 @@ theorem fg_maximalIdeal_of_le_span_sup_sq [IsAdicComplete (maximalIdeal R) R] (T
           simp only [Set.mem_image, Set.mem_preimage, Submodule.coe_subtype, T']
           exact ⟨fun ⟨z, hz, hzy⟩ => hzy ▸ hz, fun hy => ⟨⟨y, hTm hy⟩, hy, rfl⟩⟩
         have : (x : R) ∈ Submodule.map m.subtype (Submodule.span R T' ⊔ m • ⊤) :=
-          hmap ▸ h x.2
+          hmap ▸ h x.property
         obtain ⟨y, hy, hyx⟩ := this
         rwa [Subtype.val_injective hyx] at hy
       have : Module.Finite R (m ⧸ m • (⊤ : Submodule R m)) := by

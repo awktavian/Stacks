@@ -158,9 +158,9 @@ theorem zeroLocus_eq_univ_of_isLocalRing_of_ringKrullDim_nonpos
   obtain ⟨p₀, hp₀⟩ := hne
   have hclosed : ∀ q : PrimeSpectrum A, q = IsLocalRing.closedPoint A := fun q =>
     le_antisymm
-      (show q ≤ IsLocalRing.closedPoint A from IsLocalRing.le_maximalIdeal q.2.1)
+      (show q ≤ IsLocalRing.closedPoint A from IsLocalRing.le_maximalIdeal q.isPrime.ne_top')
       (Order.krullDim_nonpos_iff_forall_isMin.mp hd (IsLocalRing.closedPoint A)
-        (IsLocalRing.le_maximalIdeal q.2.1))
+        (IsLocalRing.le_maximalIdeal q.isPrime.ne_top'))
   have hIm : (I : Set A) ⊆ (IsLocalRing.closedPoint A).asIdeal := by
     rw [← hclosed p₀]
     exact hp₀

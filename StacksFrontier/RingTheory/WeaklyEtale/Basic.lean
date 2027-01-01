@@ -16,8 +16,8 @@ universe u₁ u₂ u₃
 
 For a commutative `R`-algebra `S`, `Algebra.MulFlat R S` is flatness of the multiplication map
 `S ⊗[R] S → S`, the second of the two conditions defining a weakly étale ring map
-(`Algebra.WeaklyEtale`). This file shows that flatness of the multiplication map, and weak
-étaleness, are stable under base change and under composition.
+(`Algebra.WeaklyEtale`). This file shows that flatness of the multiplication map is stable
+under base change and under composition.
 
 ## Main definitions
 
@@ -27,10 +27,11 @@ For a commutative `R`-algebra `S`, `Algebra.MulFlat R S` is flatness of the mult
 
 * `mulFlat_baseChange`: if the multiplication map of `A → B` is flat, so is that of
   `A' → A' ⊗[A] B`.
-* `weaklyEtale_baseChange`: if `A → B` is weakly étale, so is `A' → A' ⊗[A] B`.
 * `mulFlat_comp`: if the multiplication maps of `A → B` and `B → C` are flat, so is that of
   `A → C`.
-* `weaklyEtale_comp`: if `A → B` and `B → C` are weakly étale, so is `A → C`.
+
+The statements for weak étaleness itself, parts (2) of Stacks 092H and 092J, are Mathlib's
+base-change instance `Algebra.WeaklyEtale T (T ⊗[R] S)` and `Algebra.WeaklyEtale.trans`.
 
 ## Implementation notes
 
@@ -117,17 +118,6 @@ theorem mulFlat_baseChange (A : Type u₁) (B : Type u₂) (A' : Type u₃)
     Algebra.MulFlat A' (A' ⊗[A] B) := by
   exact Algebra.MulFlat.baseChange h
 
-/-- If `A → B` is weakly étale, then `A' → B'` is weakly étale, where `B' = A' ⊗[A] B` is the
-base change. This is Mathlib's base-change instance for `Algebra.WeaklyEtale`. -/
-@[stacks 092H "(2)"]
-theorem weaklyEtale_baseChange (A : Type u₁) (B : Type u₂) (A' : Type u₃)
-    [CommRing A] [CommRing B] [CommRing A']
-    [Algebra A B] [Algebra A A']
-    (h : Algebra.WeaklyEtale A B) :
-    Algebra.WeaklyEtale A' (A' ⊗[A] B) :=
-  have := h
-  inferInstance
-
 /-- If the multiplication maps `μ_{B/A}` and `μ_{C/B}` are both flat, then the multiplication
 map `μ_{C/A}` is flat.
 
@@ -139,14 +129,3 @@ theorem mulFlat_comp (A : Type u₁) (B : Type u₂) (C : Type u₃) [CommRing A
     [CommRing C] [Algebra A B] [Algebra B C] [Algebra A C] [IsScalarTower A B C]
     (hAB : Algebra.MulFlat A B) (hBC : Algebra.MulFlat B C) : Algebra.MulFlat A C := by
   exact Algebra.MulFlat.trans A B C hAB hBC
-
-/-- If `A → B` and `B → C` are both weakly étale, then the composite `A → C` is weakly étale.
-This is Mathlib's `Algebra.WeaklyEtale.trans`. -/
-@[stacks 092J "(2)"]
-theorem weaklyEtale_comp (A B C : Type*) [CommRing A] [CommRing B] [CommRing C]
-    [Algebra A B] [Algebra B C] [Algebra A C] [IsScalarTower A B C]
-    (hAB : Algebra.WeaklyEtale A B) (hBC : Algebra.WeaklyEtale B C) :
-    Algebra.WeaklyEtale A C :=
-  have := hAB
-  have := hBC
-  Algebra.WeaklyEtale.trans A B C

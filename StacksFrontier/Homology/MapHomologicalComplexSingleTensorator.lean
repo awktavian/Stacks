@@ -132,10 +132,9 @@ lemma mu_mapHomologicalComplex_single (X Y : C) :
       eqToIso.inv, Category.assoc, eqToHom_trans]
     change (𝟙 (F.obj X) ⊗ₘ 𝟙 (F.obj Y)) ≫
         Functor.LaxMonoidal.μ F X Y ≫ F.map (𝟙 X ⊗ₘ 𝟙 Y) =
-      (𝟙 (F.obj X) ⊗ₘ 𝟙 (F.obj Y)) ≫ 𝟙 (F.obj X ⊗ F.obj Y) ≫
+      𝟙 (F.obj X) ▷ F.obj Y ≫ F.obj X ◁ 𝟙 (F.obj Y) ≫ 𝟙 (F.obj X ⊗ F.obj Y) ≫
         Functor.LaxMonoidal.μ F X Y ≫ 𝟙 (F.obj (X ⊗ Y))
-    rw [MonoidalCategory.id_tensorHom_id, MonoidalCategory.id_tensorHom_id, Functor.map_id,
-      Category.comp_id, Category.id_comp, Category.id_comp]
+    simp
   · exact (HomologicalComplex.isZero_obj_obj_single_obj_X (curriedTensor D) (F.obj X) (F.obj Y)
       p q (not_and_or.1 h)).eq_of_src _ _
 

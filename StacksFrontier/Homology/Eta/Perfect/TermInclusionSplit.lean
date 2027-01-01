@@ -37,15 +37,15 @@ variable {A : Type u} [CommRing A]
 def termInclusion (f : A) (K : Complex.{u, u} A) (n : ℤ) :
     term f K n →ₗ[A] EtaPow.fpowSub f (K.X n) n × EtaPow.fpowSub f (K.X (n + 1)) (n + 1) :=
   LinearMap.prod
-    (LinearMap.codRestrict _ (term f K n).subtype (fun x => x.2.1))
+    (LinearMap.codRestrict _ (term f K n).subtype (fun x => x.property.1))
     (LinearMap.codRestrict _ ((EtaPow.fLoc f (K.d n (n + 1)).hom).comp (term f K n).subtype)
-      (fun x => x.2.2))
+      (fun x => x.property.2))
 
 /-- The localization of a map, restricted to the power submodules. -/
 def fpowSubMap (f : A) {M N : Type u} [AddCommGroup M] [Module A M] [AddCommGroup N]
     [Module A N] (g : M →ₗ[A] N) (n : ℤ) :
     EtaPow.fpowSub f M n →ₗ[A] EtaPow.fpowSub f N n :=
-  ((EtaPow.fLoc f g).domRestrict _).codRestrict _ (fun x => localizedMap_mem_power f g n x.2)
+  ((EtaPow.fLoc f g).domRestrict _).codRestrict _ (fun x => localizedMap_mem_power f g n x.property)
 
 /-- The term inclusion is natural: it intertwines the map of décalage terms induced by
 `e : K ⟶ L` with the product of the induced maps on power submodules. -/

@@ -71,9 +71,9 @@ open TensorProduct CategoryTheory IsLocalRing CommAlgCat
 
 /-- An idempotent in the Jacobson radical vanishes. -/
 private lemma idem_eq_zero_of_mem_jacobson {T : Type*} [CommRing T] {x : T}
-    (hx : IsIdempotentElem x) (hmem : x ∈ Ideal.jacobson (⊥ : Ideal T)) : x = 0 := by
+    (hx : IsIdempotentElem x) (hmem : x ∈ Ring.jacobson T) : x = 0 := by
   have hu : IsUnit (1 - x) :=
-    Ideal.isUnit_of_sub_one_mem_jacobson_bot _ (by simpa using neg_mem hmem)
+    Ideal.isUnit_of_sub_one_mem_jacobson _ (by simpa using neg_mem hmem)
   have h0 : x * (1 - x) = 0 := by rw [mul_sub, mul_one, hx.eq, sub_self]
   simpa using (hu.mul_left_eq_zero).mp h0
 
@@ -121,7 +121,8 @@ private lemma algHom_ext_of_residue (R : Type u) [CommRing R] [IsLocalRing R] {S
   have hδmem : δ ∈ KaehlerDifferential.ideal R S := by
     rw [hspan]; exact Ideal.mem_span_singleton_self _
   have hHδ : H δ = 0 := by
-    refine idem_eq_zero_of_mem_jacobson (hδ.map H) (map_maximalIdeal_le_jacobson R T ?_)
+    refine idem_eq_zero_of_mem_jacobson (hδ.map H)
+      ((map_maximalIdeal_le_jacobson R T).trans_eq Ideal.jacobson_bot ?_)
     have hcong := AlgHom.congr_fun key δ
     simp only [AlgHom.comp_apply] at hcong
     rw [show (Algebra.TensorProduct.lmul' R (S := S)) δ = 0 from hδmem] at hcong
@@ -135,19 +136,6 @@ private lemma algHom_ext_of_residue (R : Type u) [CommRing R] [IsLocalRing R] {S
   rw [map_sub, hH] at hz
   simp only [Algebra.TensorProduct.lift_tmul, map_one, mul_one, one_mul, sub_eq_zero] at hz
   exact hz
-
-/-! ### Lifting units and idempotents from the closed fibre -/
-
-/-- If `J` is contained in the Jacobson radical, a unit modulo `J` is a unit. -/
-private lemma isUnit_of_isUnit_quotient {A : Type*} [CommRing A] {J : Ideal A}
-    (hJ : J ≤ Ideal.jacobson (⊥ : Ideal A)) {x : A} (h : IsUnit (Ideal.Quotient.mk J x)) :
-    IsUnit x := by
-  obtain ⟨u, hu⟩ := h
-  obtain ⟨y, hy⟩ := Ideal.Quotient.mk_surjective ((u⁻¹ : (A ⧸ J)ˣ) : A ⧸ J)
-  have hxy : Ideal.Quotient.mk J (x * y - 1) = 0 := by
-    rw [map_sub, map_mul, hy, ← hu, map_one, u.mul_inv, sub_self]
-  exact isUnit_of_mul_isUnit_left
-    (Ideal.isUnit_of_sub_one_mem_jacobson_bot _ (hJ (Ideal.Quotient.eq_zero_iff_mem.mp hxy)))
 
 /-! ### A monogenic étale algebra
 
@@ -271,7 +259,8 @@ private lemma exists_finiteEtale_of_isSeparable (R : Type u) [CommRing R] [IsLoc
     have := hfibre.map E.symm
     simpa [hE] using this
   have hunit : IsUnit (Polynomial.aeval (AdjoinRoot.root f) (Polynomial.derivative f)) := by
-    refine isUnit_of_isUnit_quotient (map_maximalIdeal_le_jacobson R (AdjoinRoot f)) ?_
+    refine (isLocalHom_of_le_jacobson ((map_maximalIdeal_le_jacobson R (AdjoinRoot f)).trans_eq
+      Ideal.jacobson_bot)).map_nonunit _ ?_
     set Q := Algebra.TensorProduct.quotIdealMapEquivQuotTensor (AdjoinRoot f) (maximalIdeal R) with
       hQ
     have hx :
@@ -357,7 +346,7 @@ finite étale `T`-algebra with `algebraMap T V` bijective — surjective by Naka
 (`LinearMap.surjective_of_surjective_comp_mkQ`), and injective because its kernel `K` is
 idempotent (`Algebra.FormallyEtale.iff_of_surjective`), contained in `𝔪T`, and finitely generated
 (`Algebra.FinitePresentation.ker_fG_of_surjective`), so that `K = K·K ⊆ 𝔪T·K` and Nakayama
-applies again (`Submodule.eq_bot_of_le_smul_of_le_jacobson_bot`, `map_maximalIdeal_le_jacobson`).
+applies again (`Submodule.eq_bot_of_le_smul_of_le_jacobson`, `map_maximalIdeal_le_jacobson`).
 Inverting it gives `σ`. -/
 @[sga "3 X 4.5" "special case"]
 private lemma exists_algHom_of_retraction (R : Type u) [CommRing R] [HenselianLocalRing R]
@@ -486,7 +475,8 @@ private lemma exists_algHom_of_retraction (R : Type u) [CommRing R] [HenselianLo
   have hsurj : Function.Surjective (algebraMap T (U ⧸ J)) := by
     refine
       LinearMap.surjective_of_surjective_comp_mkQ (Algebra.linearMap T (U ⧸ J))
-        ((maximalIdeal R).map (algebraMap R T)) (map_maximalIdeal_le_jacobson R T) ?_
+        ((maximalIdeal R).map (algebraMap R T))
+        ((map_maximalIdeal_le_jacobson R T).trans_eq Ideal.jacobson_bot) ?_
     intro y
     obtain ⟨v, rfl⟩ := Submodule.mkQ_surjective _ y
     obtain ⟨u, rfl⟩ := Ideal.Quotient.mk_surjective v
@@ -516,7 +506,7 @@ private lemma exists_algHom_of_retraction (R : Type u) [CommRing R] [HenselianLo
     have hk3 : (RingHom.ker (algebraMap T (U ⧸ J))).FG :=
       Algebra.FinitePresentation.ker_fG_of_surjective (Algebra.ofId T (U ⧸ J)) hsurj
     have hbot :=
-      Submodule.eq_bot_of_le_smul_of_le_jacobson_bot ((maximalIdeal R).map (algebraMap R T))
+      Submodule.eq_bot_of_le_smul_of_le_jacobson ((maximalIdeal R).map (algebraMap R T))
         (RingHom.ker (algebraMap T (U ⧸ J))) hk3
         (by
           calc
@@ -527,7 +517,7 @@ private lemma exists_algHom_of_retraction (R : Type u) [CommRing R] [HenselianLo
               Ideal.mul_mono hk2 le_rfl
             _ = (maximalIdeal R).map (algebraMap R T) • RingHom.ker (algebraMap T (U ⧸ J)) :=
               (Ideal.smul_eq_mul _ _).symm)
-        (map_maximalIdeal_le_jacobson R T)
+        ((map_maximalIdeal_le_jacobson R T).trans_eq Ideal.jacobson_bot)
     exact (RingHom.injective_iff_ker_eq_bot _).mpr hbot
   -- Invert and read off the retraction.
   set E : T ≃ₐ[T] (U ⧸ J) := AlgEquiv.ofBijective (Algebra.ofId T (U ⧸ J)) ⟨hinj, hsurj⟩ with hEdef

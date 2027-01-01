@@ -407,7 +407,8 @@ private lemma extVanishesAbove_quotient_prime (I : Ideal R)
         Linear.smul_comp, Linear.comp_smul, Category.assoc, h₁₂]
     rw [hz]
     exact Submodule.smul_mem_smul hfI Submodule.mem_top
-  have := Submodule.eq_bot_of_le_smul_of_le_jacobson_bot I ⊤ Module.Finite.fg_top htop hI
+  have := Submodule.eq_bot_of_le_smul_of_le_jacobson I ⊤ Module.Finite.fg_top htop
+    (hI.trans_eq Ideal.jacobson_bot)
   exact ⟨fun x y => by
     have hx : x ∈ (⊥ : Submodule R (Q ⟶ L⟦i⟧)) := this ▸ Submodule.mem_top
     have hy : y ∈ (⊥ : Submodule R (Q ⟶ L⟦i⟧)) := this ▸ Submodule.mem_top
@@ -438,7 +439,7 @@ private lemma quotient_ext_vanishing_of_le_jacobson
           ((DerivedCategory.singleFunctor (ModuleCat.{v} R) 0).obj
             (ModuleCat.of R (Shrink.{v} (R ⧸ J))))
           (DerivedCategory.Plus.ι.obj K) i) := by
-  obtain ⟨a, ha⟩ := K.2
+  obtain ⟨a, ha⟩ := K.property
   have : (DerivedCategory.Plus.ι.obj K).IsGE a := ha
   refine ⟨b, fun J => ?_⟩
   refine extVanishesAbove_of_quotient_prime _ b ⊥ (fun q hq _ => ?_) _ bot_le
@@ -471,7 +472,7 @@ public lemma hasFiniteInjectiveDimension_iff_quotient_ext_vanishing
         L a b).1.1 hab
         (ModuleCat.of R (Shrink.{v} (R ⧸ J))) i (Or.inr hi)
   · rintro ⟨b, hb⟩
-    obtain ⟨a, ha⟩ := K.2
+    obtain ⟨a, ha⟩ := K.property
     obtain ⟨c, hc⟩ := quotient_ext_vanishing_of_le_jacobson I hI K hK b hb
     refine ⟨a, c, ?_⟩
     apply

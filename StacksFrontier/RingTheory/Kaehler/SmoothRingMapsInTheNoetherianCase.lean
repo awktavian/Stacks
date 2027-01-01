@@ -158,7 +158,7 @@ private theorem exists_surjective_linearMap_ker {P : Type*} [CommRing P] {b c J 
       ∀ x : J, (ψ x : P ⧸ b) = Ideal.Quotient.mk b (x : P) := by
   have hmem : ∀ x : J, Ideal.Quotient.mk b (x : P) ∈ RingHom.ker F := fun x => by
     rw [RingHom.mem_ker, hF, Ideal.Quotient.eq_zero_iff_mem]
-    exact hJc x.2
+    exact hJc x.property
   refine ⟨{ toFun := fun x => ⟨_, hmem x⟩
             map_add' := fun x y => by ext; simp
             map_smul' := fun r x => by ext; simp [Algebra.smul_def, Ideal.Quotient.algebraMap_eq] },
@@ -166,7 +166,7 @@ private theorem exists_surjective_linearMap_ker {P : Type*} [CommRing P] {b c J 
   obtain ⟨p, hp⟩ := Ideal.Quotient.mk_surjective (y : P ⧸ b)
   have hpc : p ∈ c := by
     rw [← Ideal.Quotient.eq_zero_iff_mem, ← hF, hp]
-    exact y.2
+    exact y.property
   obtain ⟨j, hj, z, hz, hjz⟩ := Submodule.mem_sup.mp (hc hpc)
   refine ⟨⟨j, hj⟩, Subtype.ext ?_⟩
   change Ideal.Quotient.mk b j = (y : P ⧸ b)
@@ -266,7 +266,7 @@ private theorem exists_algHom_comp_eq_of_lift_smallExtension
   have hunits : ∀ y : q.primeCompl, IsUnit (g' (y : S)) := fun y =>
     isUnit_of_map_unit (f : B' →+* B) _ <| by
       rw [RingHom.coe_coe, ← AlgHom.comp_apply, hg']
-      exact notMem_maximalIdeal.1 fun hy => y.2 (hq.le hy)
+      exact notMem_maximalIdeal.1 fun hy => y.property (hq.le hy)
   refine ⟨IsLocalization.liftAlgHom (M := q.primeCompl) hunits, AlgHom.toRingHom_injective ?_⟩
   refine IsLocalization.ringHom_ext q.primeCompl (RingHom.ext fun s => ?_)
   simp only [RingHom.coe_comp, Function.comp_apply, RingHom.coe_coe, AlgHom.comp_apply]
@@ -285,7 +285,7 @@ private theorem exists_derivation_restrict_eq_of_lift_smallExtension
     {P : Type max u v} [CommRing P] [Algebra R P] [Algebra P A] [IsScalarTower R P A]
     [IsLocalRing P] [IsNoetherianRing P] (hsurj : Function.Surjective (algebraMap P A))
     (u : RingHom.ker (algebraMap P A) →ₗ[P] ResidueField A) :
-    ∃ D : Derivation R P (ResidueField A), ∀ x : RingHom.ker (algebraMap P A), D x.1 = u x := by
+    ∃ D : Derivation R P (ResidueField A), ∀ x : RingHom.ker (algebraMap P A), D x.val = u x := by
   revert u
   set J : Ideal P := RingHom.ker (algebraMap P A)
   intro u
@@ -345,7 +345,7 @@ private theorem exists_derivation_restrict_eq_of_lift_smallExtension
     have hz : ψ x = 0 ↔ (x : P) ∈ b := by
       rw [← Subtype.coe_inj, ZeroMemClass.coe_zero, hψcoe, Ideal.Quotient.eq_zero_iff_mem]
     rw [LinearMap.mem_ker, LinearMap.mem_ker, ← ha x, hz]
-    exact ⟨fun hx => hinf.le ⟨x.2, hx⟩, fun hx => le_sup_left.trans hbdef.ge hx⟩
+    exact ⟨fun hx => hinf.le ⟨x.property, hx⟩, fun hx => le_sup_left.trans hbdef.ge hx⟩
   obtain ⟨w, hw⟩ := exists_linearEquiv_of_ker_eq hψsurj husurj hkerψ
   have hkerfsimple : IsSimpleModule (P ⧸ b) (RingHom.ker (f : (P ⧸ b) →+* (P ⧸ c))) :=
     (isSimpleModule_iff_isSimpleModule_of_algebraMap_surjective
@@ -364,7 +364,8 @@ private theorem exists_derivation_restrict_eq_of_lift_smallExtension
   refine ⟨w.compDer (derivationOfSubOfSqZero hsq β hβmem), fun x => ?_⟩
   have hδ : derivationOfSubOfSqZero hsq β hβmem (x : P) = ψ x := by
     ext
-    rw [derivationOfSubOfSqZero_apply, hβp, RingHom.mem_ker.mp x.2, map_zero, sub_zero, hψcoe,
+    rw [derivationOfSubOfSqZero_apply, hβp, RingHom.mem_ker.mp x.property, map_zero,
+        sub_zero, hψcoe,
       Ideal.Quotient.algebraMap_eq]
   change w (derivationOfSubOfSqZero hsq β hβmem (x : P)) = u x
   rw [hδ, hw]
@@ -415,7 +416,7 @@ private theorem isSmoothAt_of_lift_smallExtension_residueField
   let fP : P →ₐ[R] Localization.AtPrime q := IsLocalization.liftAlgHom (M := M')
       (f := (IsScalarTower.toAlgHom R S (Localization.AtPrime q)).comp f₀) fun x ↦ by
     simpa using IsLocalization.map_units (M := q.primeCompl) (Localization.AtPrime q)
-      ⟨f₀ x.1, x.2⟩
+      ⟨f₀ x.val, x.property⟩
   have hf₁ : Function.Surjective fP := by
     intro x
     obtain ⟨x, ⟨s, hs⟩, rfl⟩ := IsLocalization.exists_mk'_eq q.primeCompl x
@@ -501,7 +502,7 @@ theorem isSmoothAt_tfae {R : Type u} {S : Type v} [CommRing R] [IsNoetherianRing
   tfae_have 1 → 2 := by
     intro h B' B _ _ _ _ _ _ f hf hker g hq
     have hunits : ∀ y : q.primeCompl, IsUnit (g (y : S)) :=
-      fun y => IsLocalRing.notMem_maximalIdeal.1 fun hy => y.2 (le_of_eq hq hy)
+      fun y => IsLocalRing.notMem_maximalIdeal.1 fun hy => y.property (le_of_eq hq hy)
     have hnil : IsNilpotent (RingHom.ker f) := ⟨2, by rwa [RingHom.ker_coe_toRingHom] at hker⟩
     refine ⟨(Algebra.FormallySmooth.liftOfSurjective
         (IsLocalization.liftAlgHom hunits) f hf hnil).comp

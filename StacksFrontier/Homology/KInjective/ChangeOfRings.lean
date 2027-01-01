@@ -6,7 +6,7 @@ public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRings
 public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRingsExact
 public import Mathlib.Algebra.Homology.HomotopyCategory.KInjective
 public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
-public import Mathlib.Data.Int.ConditionallyCompleteOrder
+public import Mathlib.Order.Int.ConditionallyCompleteOrder
 public import Mathlib.RingTheory.RingHom.Flat
 public import StacksFrontier.Algebra.Homology.DerivedCategory.KInjective
 public import StacksFrontier.Algebra.Homology.KFlat
@@ -85,7 +85,6 @@ universe u₁ u₂ v w
 /-! ### Restriction of scalars along a flat ring map -/
 
 section Flat
-set_option backward.isDefEq.respectTransparency false
 
 /-- **Stacks Tag 0915.** Let `f : R → S` be a flat ring map of commutative rings. If `I` is a
 K-injective complex of `S`-modules, then its restriction of scalars `res_f I` is a K-injective

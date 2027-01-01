@@ -120,7 +120,7 @@ viewed as a submodule of `↥(M (succ α))`). -/
 @[stacks 058V]
 theorem devissage_iso (D : DirectSumDevissage.{u} R N) :
     Nonempty (N ≃ₗ[R] DirectSum {α : Ordinal.{u} // Order.succ α < D.S}
-      (fun a => (D.M (Order.succ a.1)) ⧸ (D.M a.1).submoduleOf (D.M (Order.succ a.1)))) := by
+      (fun a => (D.M (Order.succ a.val)) ⧸ (D.M a.val).submoduleOf (D.M (Order.succ a.val)))) := by
   classical
   -- The index type of the direct sum.
   set T := {α : Ordinal.{u} // Order.succ α < D.S}
@@ -438,12 +438,12 @@ private lemma isKaplanskyDevissage_iSup_typein_lt {R : Type*} {M : Type*} [Ring 
       exists_countable_sup_span_eq_succ := ?_ }
   · rw [← hsup]
     exact iSup_le fun i =>
-      (hle i _ (typein_lt_type r i)).trans (le_biSup F (lt_add_one (type r)))
+      le_iSup₂_of_le (type r) (lt_add_one (type r)) (hle i _ (typein_lt_type r i))
   · intro α _ hlim
     refine le_antisymm (iSup_le fun i => iSup_le fun hi => ?_) (iSup₂_le fun β hβ => hmono hβ.le)
     have h1 : typein r i + 1 < α := by
       simpa only [Order.succ_eq_add_one] using hlim.succ_lt hi
-    exact (hle i _ (lt_add_one _)).trans (le_biSup F h1)
+    exact le_iSup₂_of_le (typein r i + 1) h1 (hle i _ (lt_add_one _))
   · exact fun α hα => ⟨A (enum r ⟨α, hlt α hα⟩), hdisj α (hlt α hα), hsucc α (hlt α hα)⟩
   · intro α hα
     obtain ⟨t, ht, hts⟩ := hcount (enum r ⟨α, hlt α hα⟩)
@@ -461,7 +461,7 @@ public theorem solution (R : Type v) (M : Type u) [Ring R] [AddCommGroup M] [Mod
   · rintro ⟨S, hindep, hsup, hcount⟩
     refine ⟨_, _, isKaplanskyDevissage_iSup_typein_lt
       (WellOrderingRel : ↥S → ↥S → Prop) (fun N => (N : Submodule R M))
-      ((sSupIndep_iff S).1 hindep) ?_ fun N => hcount N N.2⟩
+      ((sSupIndep_iff S).1 hindep) ?_ fun N => hcount N N.property⟩
     rw [← hsup, sSup_eq_iSup']
   · rintro ⟨s, N, h⟩
     choose! P hP₁ hP₂ using h.exists_disjoint_sup_eq_succ

@@ -246,7 +246,7 @@ private noncomputable def projectiveQuotientSplit
     Classical.choose_spec (Module.projective_lifting_property p LinearMap.id hp)
   have hsp (x : M) : p (s x) = x := DFunLike.congr_fun hs x
   refine
-    { toFun := fun x => s x.1 + x.2.1
+    { toFun := fun x => s x.1 + x.2.val
       invFun := fun x => (p x, ⟨x - s (p x), by
         change p (x - s (p x)) = 0
         rw [map_sub, hsp]
@@ -256,22 +256,22 @@ private noncomputable def projectiveQuotientSplit
       left_inv := ?_
       right_inv := ?_ }
   · intro x y
-    change s (x.1 + y.1) + (x.2.1 + y.2.1) =
-      (s x.1 + x.2.1) + (s y.1 + y.2.1)
+    change s (x.1 + y.1) + (x.2.val + y.2.val) =
+      (s x.1 + x.2.val) + (s y.1 + y.2.val)
     simp only [map_add]
     abel
   · intro r x
-    change s (r • x.1) + (r • x.2.1) = r • (s x.1 + x.2.1)
+    change s (r • x.1) + (r • x.2.val) = r • (s x.1 + x.2.val)
     rw [map_smul]
-    exact (smul_add r (s x.1) x.2.1).symm
+    exact (smul_add r (s x.1) x.2.val).symm
   · rintro ⟨m, k⟩
     apply Prod.ext
-    · change p (s m + k.1) = m
-      rw [map_add, hsp, k.2]
+    · change p (s m + k.val) = m
+      rw [map_add, hsp, k.property]
       simp
     · apply Subtype.ext
-      change s m + k.1 - s (p (s m + k.1)) = k.1
-      rw [map_add, hsp, k.2]
+      change s m + k.val - s (p (s m + k.val)) = k.val
+      rw [map_add, hsp, k.property]
       abel_nf
   · intro x
     change s (p x) + (x - s (p x)) = x
@@ -405,7 +405,7 @@ private lemma localized_presentation_differentials_equiv
     constructor
     · exact fun x y hxy => hBaseD (congrArg Subtype.val hxy)
     · intro x
-      obtain ⟨y, hy⟩ := (hExact x.1).mp x.2
+      obtain ⟨y, hy⟩ := (hExact x.val).mp x.property
       exact ⟨y, Subtype.ext hy⟩
   let eKer := LinearEquiv.ofBijective dK hdK
   let : Module.Projective L (KaehlerDifferential R L) :=

@@ -125,7 +125,7 @@ def mulByF : A →ₗ[A] (LinearMap.ker (quotMap f)) where
 theorem mulByF_surjective : Function.Surjective (mulByF f) := by
   intro y
   have hy : (y : A) ∈ Ideal.span {f} :=
-    (Submodule.Quotient.mk_eq_zero _).mp (show (quotMap f) (y : A) = 0 from y.2)
+    (Submodule.Quotient.mk_eq_zero _).mp (show (quotMap f) (y : A) = 0 from y.property)
   obtain ⟨b, hb⟩ := Ideal.mem_span_singleton.mp hy
   exact ⟨b, Subtype.ext hb.symm⟩
 
@@ -152,9 +152,9 @@ theorem isIPowerTorsion_ker :
   refine ⟨1, Nat.one_pos, fun a ha ↦ ?_⟩
   rw [pow_one, Ideal.mem_span_singleton] at ha
   obtain ⟨c, rfl⟩ := ha
-  have hm : f * (m : A) = 0 := congrArg Subtype.val m.2
+  have hm : f * (m : A) = 0 := congrArg Subtype.val m.property
   apply Subtype.ext
-  show (f * c) * (m : A) = 0
+  change (f * c) * (m : A) = 0
   rw [mul_comm f c, mul_assoc, hm, mul_zero]
 
 /-- `M = A/(f)`, as an object of the category of `(f)`-power-torsion modules. -/

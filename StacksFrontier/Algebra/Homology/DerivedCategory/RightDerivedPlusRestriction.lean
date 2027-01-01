@@ -191,7 +191,7 @@ theorem isIso_boundedUnitBig_app
       ((InjectiveObject.ι A).mapHomotopyCategoryPlus.obj Z)) := by
   obtain ⟨n, hn⟩ := (HomotopyCategory.plus_quotient_obj_iff
     ((InjectiveObject.ι A).mapHomotopyCategoryPlus.obj Z).obj.as).1
-    ((InjectiveObject.ι A).mapHomotopyCategoryPlus.obj Z).2
+    ((InjectiveObject.ι A).mapHomotopyCategoryPlus.obj Z).property
   have := hn
   have hKI : CochainComplex.IsKInjective
       ((InjectiveObject.ι A).mapHomotopyCategoryPlus.obj Z).obj.as :=

@@ -34,7 +34,11 @@ the way its own construction allows.
 * **Sheafification.**  `Stacks.GradedAlgebra.pairwiseCommutes_sheafifyGen` already transfers
   commutativity on the image of a degree-one generator to the sheafification.  Taking the
   generator to be the identity of the degree-one piece turns it into the transfer of plain
-  commutativity, because the sheafification of the identity is the identity.
+  commutativity, because the sheafification of the identity is the identity.  The extension of
+  scalars of a sheaf of graded algebras is that sheafification transported onto the extensions of
+  scalars of the pieces by `SheafOfModules.GradedAlgebra.ofPieceIso`, whose multiplication is the
+  conjugate one, so commutativity passes through the transport as well
+  (`SheafOfModules.GradedAlgebra.ofPieceIso_mul_comm`).
 
 ## Main results
 
@@ -262,7 +266,8 @@ variable {C : Type u} [Category.{v} C] {O₁ O₂ : Cᵒᵖ ⥤ CommRingCat.{w}}
 
 /-- **Extension of scalars inherits commutativity of the degree-`(1,1)` multiplication.**  At the
 presheaf level the multiplication is the base change `(a ⊗ x)(c ⊗ y) = ac ⊗ xy`, which is
-symmetric; sheafification preserves that. -/
+symmetric; sheafification preserves that, and so does the transport
+`SheafOfModules.GradedAlgebra.ofPieceIso` onto the extensions of scalars of the pieces. -/
 public theorem extendScalarsGradedAlgebra_mul_one_one_comm
     (B : SheafOfModules.GradedAlgebra.{w, w} (commRingSheaf J O₁ h₁))
     (hc : ∀ (X : Cᵒᵖ) (x y : (B.piece 1).val.obj X),
@@ -270,10 +275,14 @@ public theorem extendScalarsGradedAlgebra_mul_one_one_comm
     (U : Cᵒᵖ) (s u : ((extendScalarsGradedAlgebra θ J h₁ h₂ B).piece 1).val.obj U) :
     ((extendScalarsGradedAlgebra θ J h₁ h₂ B).mul 1 1).app U s u =
       ((extendScalarsGradedAlgebra θ J h₁ h₂ B).mul 1 1).app U u s :=
-  Stacks.GradedAlgebra.sheafify_mul_one_one_comm
-    (𝟙 (commRingSheaf J O₂ h₂).obj)
-    (changeOfRingsGradedAlgebra θ (forgetSheaf J h₁ B))
-    (fun X x y ↦ cofBil_app_comm θ (B.mul 1 1) hc X x y) U s u
+  SheafOfModules.GradedAlgebra.ofPieceIso_mul_comm
+    ((changeOfRingsGradedAlgebra θ (forgetSheaf J h₁ B)).sheafify
+      (𝟙 (commRingSheaf J O₂ h₂).obj))
+    (fun n => (extendScalarsIsoSheafification θ J h₁ h₂).app (B.piece n)) 1
+    (Stacks.GradedAlgebra.sheafify_mul_one_one_comm
+      (𝟙 (commRingSheaf J O₂ h₂).obj)
+      (changeOfRingsGradedAlgebra θ (forgetSheaf J h₁ B))
+      (fun X x y ↦ cofBil_app_comm θ (B.mul 1 1) hc X x y)) U s u
 
 end Stacks.Sheaves.GradedAlgebraExtendScalars
 
@@ -283,7 +292,7 @@ namespace Stacks.Sheaves.GradedAlgebraPullback
 
 universe w v u
 
-variable {X Y : RingedTopos.{v, u, w}}
+variable {X Y : RingedSite.{u, v, w}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w})]

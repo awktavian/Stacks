@@ -79,7 +79,7 @@ theorem exists_kernel_cokernel_iso_homology_map_singleFunctor_of_distTriang {G N
   have i₃ : IsIso e₃'.hom := ⟨⟨e₃'.inv, e₃'.hom_inv_id, e₃'.inv_hom_id⟩⟩
   exact ⟨u' ≫ e₃'.hom, ⟨e₁.symm ≪≫ eK ≪≫
       (@kernelCompMono C _ _ _ _ _ u' e₃'.hom _ (@IsIso.mono_of_iso _ _ _ _ _ i₃)).symm⟩,
-    ⟨e₂.symm ≪≫ eC ≪≫ (@cokernelCompIsIso C _ _ _ _ _ u' e₃'.hom _ i₃).symm⟩⟩
+    ⟨e₂.symm ≪≫ eC ≪≫ (@cokernelCompIsIso C _ _ _ _ _ e₃'.hom u' i₃ _).symm⟩⟩
 
 end Stacks.DerivedCategoryPlus
 

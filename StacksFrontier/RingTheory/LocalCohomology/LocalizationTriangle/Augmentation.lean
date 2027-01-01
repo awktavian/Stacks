@@ -58,9 +58,9 @@ theorem cechModEmptyEquiv_naturality (g : M ⟶ N)
 /-- On the summand indexed by the empty set, the identification of the degree-zero term of the
 Čech complex with `M` is the identification of the localization at the empty subset. -/
 theorem cechTermZeroEquiv_lof
-    (x : Cech.cechMod f M (default : ExtendedAlternatingCech.Idx r 0).1) :
+    (x : Cech.cechMod f M (default : ExtendedAlternatingCech.Idx r 0).val) :
     cechTermZeroEquiv f M (DirectSum.lof R (ExtendedAlternatingCech.Idx r 0)
-        (fun s => Cech.cechMod f M s.1) default x) =
+        (fun s => Cech.cechMod f M s.val) default x) =
       Stacks.CechBaseChange.cechModEmptyEquiv f M x := by
   simp [cechTermZeroEquiv]
 

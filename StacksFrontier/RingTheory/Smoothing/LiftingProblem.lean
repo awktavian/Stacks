@@ -133,7 +133,7 @@ private theorem exists_sum_mul_algebraMap_of_mem_map {A B : Type*} [CommRing A] 
       (∀ j, k j ∈ K) ∧ x = ∑ j, c j * algebraMap A B (k j) := by
   obtain ⟨m, c, y, hy⟩ := Submodule.mem_span_set'.mp
     (show x ∈ Submodule.span B (algebraMap A B '' (K : Set A)) from hx)
-  choose k hkmem hkeq using fun j : Fin m => (y j).2
+  choose k hkmem hkeq using fun j : Fin m => (y j).property
   refine ⟨m, c, k, hkmem, ?_⟩
   rw [← hy]
   exact Finset.sum_congr rfl fun j _ => by rw [hkeq j]; rfl
@@ -365,7 +365,7 @@ private theorem exists_finitePresentation_quotientEquiv
         RingHom.coe_coe, MvPolynomial.aeval_X]
       exact hlam i
   have hgker : ∀ x : {x // x ∈ s}, π (x : MvPolynomial (Fin n) (A ⧸ K)) = 0 := fun x =>
-    RingHom.mem_ker.mp (hs ▸ Ideal.subset_span x.2)
+    RingHom.mem_ker.mp (hs ▸ Ideal.subset_span x.property)
   have hvanish : ∀ x : {x // x ∈ s},
       (MvPolynomial.aeval lam : MvPolynomial (Fin n) A →ₐ[A] Λ) (g x) ∈
         K.map (algebraMap A Λ) := by

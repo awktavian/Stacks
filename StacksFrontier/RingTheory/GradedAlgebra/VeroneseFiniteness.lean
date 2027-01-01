@@ -82,7 +82,7 @@ public lemma finite_veroneseSubring {r : ℕ} (f : Fin r → A) (deg : Fin r →
       Algebra.adjoin_induction (p := fun x _ => x ∈ Algebra.adjoin V (Set.range f))
       (fun _ hx => Algebra.subset_adjoin hx)
       (fun (a : gradeZero 𝒜) => (Algebra.adjoin V (Set.range f)).algebraMap_mem
-        ⟨a, gradeZero_le_veroneseSubring 𝒜 d a.2⟩)
+        ⟨a, gradeZero_le_veroneseSubring 𝒜 d a.property⟩)
       (fun _ _ _ _ hx hy => add_mem hx hy) (fun _ _ _ _ hx hy => mul_mem hx hy)
       (by simp [hgen])
   have := Algebra.finite_adjoin_of_finite_of_isIntegral
@@ -106,8 +106,8 @@ public lemma isNoetherianRing_veroneseSubring [IsNoetherianRing A]
     (GradedRing.isNoetherianRing_iff_isNoetherianRing_gradeZero_and_irrelevant_fg 𝒜).mp
       ‹IsNoetherianRing A› |>.1
   let e : R ≃+* 𝒜 0 :=
-    { toFun := fun x => ⟨x.1, x.2⟩
-      invFun := fun x => ⟨x.1, x.2⟩
+    { toFun := fun x => ⟨x.val, x.property⟩
+      invFun := fun x => ⟨x.val, x.property⟩
       left_inv _ := rfl
       right_inv _ := rfl
       map_mul' _ _ := rfl

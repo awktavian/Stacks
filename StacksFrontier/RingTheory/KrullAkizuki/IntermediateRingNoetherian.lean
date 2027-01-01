@@ -145,7 +145,7 @@ lemma exists_nonzero_mem_of_ne_bot
       rw [Polynomial.coeff_map, hcontra, map_zero]
     have hb0 : algebraMap R K b ≠ 0 := by
       simpa using (FaithfulSMul.algebraMap_injective R K).ne (nonZeroDivisors.ne_zero hbM)
-    rw [hbspec, Polynomial.coeff_smul, Algebra.smul_def] at hmap0
+    rw [hbspec, AddMonoidAlgebra.coeff_smul_apply, Algebra.smul_def] at hmap0
     exact (mul_eq_zero.mp hmap0).elim hb0 hc0
   -- aeval a q = 0 in ↥A (pull back from L via injectivity)
   have haevalA : (Polynomial.aeval a) q = 0 := by
@@ -543,7 +543,7 @@ lemma exists_smul_mem_of_mem_span_fraction (F : Submodule R V) {v : V}
   | smul c w _ h =>
       obtain ⟨s, hs, hsw⟩ := h
       obtain ⟨t, a, ha⟩ := IsLocalization.exists_integer_multiple (nonZeroDivisors R) c
-      refine ⟨(t : R) * s, mul_mem t.2 hs, ?_⟩
+      refine ⟨(t : R) * s, mul_mem t.property hs, ?_⟩
       have e1 : (t : R) • (c • w) = a • w :=
         calc (t : R) • (c • w) = (algebraMap R K (t : R)) • (c • w) :=
               (algebraMap_smul K _ _).symm

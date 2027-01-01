@@ -88,24 +88,25 @@ def regularHomogeneousMul (k : ℤ) (a : A.grading k) :
 
 /-- Left multiplication acts by multiplication. -/
 @[simp] theorem regularHomogeneousMul_val_apply (k : ℤ) (a : A.grading k) (b : A.A) :
-    (regularHomogeneousMul A k a).1 b = (a : A.A) * b :=
+    (regularHomogeneousMul A k a).val b = (a : A.A) * b :=
   rfl
 
 /-- Left multiplication by `a` sends the unit to `a`. -/
 @[simp] theorem regularHomogeneousMul_val_one (k : ℤ) (a : A.grading k) :
-    (regularHomogeneousMul A k a).1 1 = a :=
+    (regularHomogeneousMul A k a).val 1 = a :=
   mul_one _
 
 /-- The value at the unit of a degree-`k` homogeneous endomorphism of the regular module: a
 homogeneous element of degree `k`. -/
 def regularValueAtOne (k : ℤ) (f : HomogeneousMap A (regularModule A) (regularModule A) k) :
     A.grading k :=
-  ⟨f.1 1, by simpa only [zero_add] using f.2.1 0 (1 : A.A) (SetLike.one_mem_graded A.grading)⟩
+  ⟨f.val 1,
+      by simpa only [zero_add] using f.property.1 0 (1 : A.A) (SetLike.one_mem_graded A.grading)⟩
 
 /-- The underlying element of the value at the unit is the value at the unit. -/
 @[simp] theorem regularValueAtOne_val (k : ℤ)
     (f : HomogeneousMap A (regularModule A) (regularModule A) k) :
-    (regularValueAtOne A k f : A.A) = f.1 1 :=
+    (regularValueAtOne A k f : A.A) = f.val 1 :=
   rfl
 
 /-- A homogeneous endomorphism of the regular module is left multiplication by its value at the
@@ -114,9 +115,9 @@ theorem regularHomogeneousMul_regularValueAtOne (k : ℤ)
     (f : HomogeneousMap A (regularModule A) (regularModule A) k) :
     regularHomogeneousMul A k (regularValueAtOne A k f) = f := by
   refine Subtype.ext (LinearMap.ext fun b => ?_)
-  have h := f.2.2 b (1 : A.A)
+  have h := f.property.2 b (1 : A.A)
   simp only [MulOpposite.smul_eq_mul_unop, MulOpposite.unop_op, one_mul] at h
-  change (f.1 (1 : A.A)) * b = f.1 b
+  change (f.val (1 : A.A)) * b = f.val b
   exact h.symm
 
 /-- The value at the unit of left multiplication by `a` is `a`. -/
@@ -128,14 +129,14 @@ theorem regularValueAtOne_regularHomogeneousMul (k : ℤ) (a : A.grading k) :
 unit, is the differential of its value at the unit. -/
 theorem homogeneousMapDifferential_val_apply_one (k : ℤ)
     (f : HomogeneousMap A (regularModule A) (regularModule A) k) :
-    (homogeneousMapDifferential A f).1 1 = A.d (f.1 1) := by
+    (homogeneousMapDifferential A f).val 1 = A.d (f.val 1) := by
   have hd : (regularModule A).d (1 : A.A) = 0 := algebraDifferential_one A
   simp only [homogeneousMapDifferential_val, LinearMap.sub_apply, LinearMap.comp_apply,
     LinearMap.smul_apply, hd, map_zero, smul_zero, sub_zero]
 
 /-- Left multiplication intertwines the differential of the algebra with the Hom differential. -/
 theorem homogeneousMapDifferential_regularHomogeneousMul (k : ℤ) (a : A.grading k) (b : A.A) :
-    (homogeneousMapDifferential A (regularHomogeneousMul A k a)).1 b = A.d (a : A.A) * b := by
+    (homogeneousMapDifferential A (regularHomogeneousMul A k a)).val b = A.d (a : A.A) * b := by
   induction b using DirectSum.Decomposition.inductionOn A.grading with
   | zero => simp
   | @homogeneous m b =>
@@ -148,26 +149,26 @@ theorem homogeneousMapDifferential_regularHomogeneousMul (k : ℤ) (a : A.gradin
 
 /-- The action of a cocycle is closed for the Hom differential. -/
 theorem homogeneousMapDifferential_regularHomogeneousMul_eq_zero (k : ℤ) (a : A.Cocycle k) :
-    homogeneousMapDifferential A (regularHomogeneousMul A k a.1) = 0 := by
+    homogeneousMapDifferential A (regularHomogeneousMul A k a.val) = 0 := by
   refine Subtype.ext (LinearMap.ext fun b => ?_)
-  refine (homogeneousMapDifferential_regularHomogeneousMul A k a.1 b).trans ?_
-  change A.d (a.1 : A.A) * b = (0 : A.A)
-  rw [a.2, zero_mul]
+  refine (homogeneousMapDifferential_regularHomogeneousMul A k a.val b).trans ?_
+  change A.d (a.val : A.A) * b = (0 : A.A)
+  rw [a.property, zero_mul]
 
 /-- The homomorphism `A ⟶ A[k]` of differential graded modules given by left multiplication by a
 degree-`k` cocycle of the algebra. -/
 def regularCocycleHom (k : ℤ) (a : A.Cocycle k) :
     regularModule A ⟶ (regularModule A).shift k :=
   ((homogeneousMapDifferential_eq_zero_iff_exists_hom_shift A _ _ k
-    (regularHomogeneousMul A k a.1)).mp
+    (regularHomogeneousMul A k a.val)).mp
       (homogeneousMapDifferential_regularHomogeneousMul_eq_zero A k a)).choose
 
 /-- The homomorphism attached to a cocycle has left multiplication by it as its underlying
 linear map. -/
 theorem regularCocycleHom_toFun (k : ℤ) (a : A.Cocycle k) :
-    (regularCocycleHom A k a).toFun = (regularHomogeneousMul A k a.1).1 :=
+    (regularCocycleHom A k a).toFun = (regularHomogeneousMul A k a.val).val :=
   ((homogeneousMapDifferential_eq_zero_iff_exists_hom_shift A _ _ k
-    (regularHomogeneousMul A k a.1)).mp
+    (regularHomogeneousMul A k a.val)).mp
       (homogeneousMapDifferential_regularHomogeneousMul_eq_zero A k a)).choose_spec
 
 /-- Two cocycles act by the same morphism of the homotopy category exactly when they are
@@ -175,24 +176,25 @@ cohomologous. -/
 theorem toHomotopyCategory_map_regularCocycleHom_eq_iff (k : ℤ) (a b : A.Cocycle k) :
     (toHomotopyCategory A).map (regularCocycleHom A k a) =
         (toHomotopyCategory A).map (regularCocycleHom A k b) ↔
-      ∃ c : A.grading (k - 1), (a.1 : A.A) - b.1 = A.d c := by
+      ∃ c : A.grading (k - 1), (a.val : A.A) - b.val = A.d c := by
   refine (toHomotopyCategory_map_eq_iff_exists_homogeneousMapDifferential A
-    (f := regularHomogeneousMul A k a.1) (g := regularHomogeneousMul A k b.1)
+    (f := regularHomogeneousMul A k a.val) (g := regularHomogeneousMul A k b.val)
     (regularCocycleHom_toFun A k a) (regularCocycleHom_toFun A k b)).trans ?_
   constructor
   · rintro ⟨c, hc⟩
     refine ⟨regularValueAtOne A (k - 1) c, ?_⟩
     have h := LinearMap.congr_fun hc (1 : A.A)
     rw [homogeneousMapDifferential_val_apply_one] at h
-    have h3 : ((regularHomogeneousMul A k a.1).1 - (regularHomogeneousMul A k b.1).1) (1 : A.A) =
-        (a.1 : A.A) - b.1 := by
-      change (a.1 : A.A) * 1 - (b.1 : A.A) * 1 = _
+    have h3 : ((regularHomogeneousMul A k a.val).val - (regularHomogeneousMul A k b.val).val)
+        (1 : A.A) =
+        (a.val : A.A) - b.val := by
+      change (a.val : A.A) * 1 - (b.val : A.A) * 1 = _
       rw [mul_one, mul_one]
     exact h3.symm.trans h.symm
   · rintro ⟨c, hc⟩
     refine ⟨regularHomogeneousMul A (k - 1) c, LinearMap.ext fun x => ?_⟩
     refine (homogeneousMapDifferential_regularHomogeneousMul A (k - 1) c x).trans ?_
-    change A.d (c : A.A) * x = (a.1 : A.A) * x - (b.1 : A.A) * x
+    change A.d (c : A.A) * x = (a.val : A.A) * x - (b.val : A.A) * x
     rw [← sub_mul, ← hc]
 
 /-- The canonical map from the degree-`k` cohomology of `A` to the morphisms of the homotopy

@@ -53,7 +53,7 @@ theorem isUnit_algebraMap_restrictedLoc (φ : A →+* B) (f : Fin r → A) (g : 
       (ModuleCat.of B (Cech.cechMod (mapFamily φ g) B V)))) (y : A)) := by
   have hB := Cech.isUnit_locTarget_cechSub (mapFamily φ f) (mapFamily φ g) α
     (mapFamily_dvd φ f g α hα) B hU
-    (⟨φ (y : A), mem_cechSub_mapFamily φ f y.2⟩ : Cech.cechSub (mapFamily φ f) U)
+    (⟨φ (y : A), mem_cechSub_mapFamily φ f y.property⟩ : Cech.cechSub (mapFamily φ f) U)
   rw [Module.End.isUnit_iff] at hB ⊢; assumption
 
 /-- Two linear maps out of a localization of `A` agree if they agree on the image of `A`, provided
@@ -89,8 +89,8 @@ theorem modMap_locLift (φ : A →+* B) (f : Fin r → A) (g : Fin s → A) (α 
 /-- The components of the change-of-rings map on the terms of the complex. -/
 theorem termMap_component (φ : A →+* B) (f : Fin r → A) (p : ℕ) (x : Cech.cechTerm f A p)
     (U : Idx r p) :
-    DirectSum.component B (Idx r p) (fun U => Cech.cechMod (mapFamily φ f) B U.1) U
-      (termMap φ f p x) = modMap φ f U.1 (x U) := by
+    DirectSum.component B (Idx r p) (fun U => Cech.cechMod (mapFamily φ f) B U.val) U
+      (termMap φ f p x) = modMap φ f U.val (x U) := by
   induction x using DirectSum.induction_on with
   | zero =>
       have h0 : termMap φ f p 0 = 0 := map_zero _
@@ -101,21 +101,21 @@ theorem termMap_component (φ : A →+* B) (f : Fin r → A) (p : ℕ) (x : Cech
       by_cases h : U' = U
       · subst h
         have h1 : DirectSum.component B (Idx r p)
-              (fun t : Idx r p => Cech.cechMod (mapFamily φ f) B t.1) U'
+              (fun t : Idx r p => Cech.cechMod (mapFamily φ f) B t.val) U'
               (DirectSum.lof B (Idx r p)
-                (fun t : Idx r p => Cech.cechMod (mapFamily φ f) B t.1) U'
-                (modMap φ f U'.1 y)) = modMap φ f U'.1 y :=
+                (fun t : Idx r p => Cech.cechMod (mapFamily φ f) B t.val) U'
+                (modMap φ f U'.val y)) = modMap φ f U'.val y :=
           DirectSum.component.lof_self B U' _
-        have h2 : (DirectSum.lof A (Idx r p) (fun t : Idx r p => Cech.cechMod f A t.1) U' y) U'
+        have h2 : (DirectSum.lof A (Idx r p) (fun t : Idx r p => Cech.cechMod f A t.val) U' y) U'
             = y := by
           rw [DirectSum.apply_eq_component (R := A)]
           exact DirectSum.component.lof_self (R := A) (ι := Idx r p)
-            (M := fun t : Idx r p => Cech.cechMod f A t.1) U' y
+            (M := fun t : Idx r p => Cech.cechMod f A t.val) U' y
         simp only [← DirectSum.lof_eq_of A, hlof, h1, h2]
         rfl
       · have h1 := DirectSum.component.of (R := B) (ι := Idx r p)
-          (M := fun t : Idx r p => Cech.cechMod (mapFamily φ f) B t.1) U U' (modMap φ f U'.1 y)
-        have h2 : (DirectSum.lof A (Idx r p) (fun t : Idx r p => Cech.cechMod f A t.1) U' y) U
+          (M := fun t : Idx r p => Cech.cechMod (mapFamily φ f) B t.val) U U' (modMap φ f U'.val y)
+        have h2 : (DirectSum.lof A (Idx r p) (fun t : Idx r p => Cech.cechMod f A t.val) U' y) U
             = 0 := by
           rw [DirectSum.apply_eq_component (R := A), DirectSum.component.of, dite_eq_right h]
         simp only [← DirectSum.lof_eq_of A, hlof, h1, h2, dite_eq_right h, map_zero]
@@ -123,11 +123,11 @@ theorem termMap_component (φ : A →+* B) (f : Fin r → A) (p : ℕ) (x : Cech
   | add u v hu hv =>
       have hadd : termMap φ f p (u + v) = termMap φ f p u + termMap φ f p v := map_add _ _ _
       have hca : DirectSum.component B (Idx r p)
-            (fun U => Cech.cechMod (mapFamily φ f) B U.1) U
+            (fun U => Cech.cechMod (mapFamily φ f) B U.val) U
             (termMap φ f p u + termMap φ f p v)
-          = DirectSum.component B (Idx r p) (fun U => Cech.cechMod (mapFamily φ f) B U.1) U
+          = DirectSum.component B (Idx r p) (fun U => Cech.cechMod (mapFamily φ f) B U.val) U
               (termMap φ f p u)
-            + DirectSum.component B (Idx r p) (fun U => Cech.cechMod (mapFamily φ f) B U.1) U
+            + DirectSum.component B (Idx r p) (fun U => Cech.cechMod (mapFamily φ f) B U.val) U
               (termMap φ f p v) := map_add _ _ _
       simp only [hadd, hca, hu, hv, DirectSum.add_apply, map_add]
       rfl
@@ -140,26 +140,26 @@ theorem termMap_comp_genTerm (φ : A →+* B) (f : Fin r → A) (g : Fin s → A
         (mapFamily_dvd φ f g α hα) B p))).comp (termMap φ f p) =
       (termMap φ g p).comp (Cech.genTerm f g α hα A p) := by
   refine LinearMap.ext fun x => DirectSum.ext_component B fun V => ?_
-  have hL : DirectSum.component B (Idx s p) (fun V => Cech.cechMod (mapFamily φ g) B V.1) V
+  have hL : DirectSum.component B (Idx s p) (fun V => Cech.cechMod (mapFamily φ g) B V.val) V
         ((restrictHom φ (ModuleCat.ofHom (Cech.genTerm (mapFamily φ f) (mapFamily φ g) α
           (mapFamily_dvd φ f g α hα) B p))).comp (termMap φ f p) x)
-      = if h : (V.1.image α).card = p then
-          Cech.invSign α V.1 • Cech.locLift (mapFamily φ f) (mapFamily φ g) α
-            (mapFamily_dvd φ f g α hα) B (V.1.image α) V.1 Finset.Subset.rfl
-            (DirectSum.component B (Idx r p) (fun U => Cech.cechMod (mapFamily φ f) B U.1)
-              ⟨V.1.image α, h⟩ (termMap φ f p x))
+      = if h : (V.val.image α).card = p then
+          Cech.invSign α V.val • Cech.locLift (mapFamily φ f) (mapFamily φ g) α
+            (mapFamily_dvd φ f g α hα) B (V.val.image α) V.val Finset.Subset.rfl
+            (DirectSum.component B (Idx r p) (fun U => Cech.cechMod (mapFamily φ f) B U.val)
+              ⟨V.val.image α, h⟩ (termMap φ f p x))
         else 0 :=
     Cech.genTerm_apply (mapFamily φ f) (mapFamily φ g) α (mapFamily_dvd φ f g α hα) B p
       (termMap φ f p x) V
-  have hR : DirectSum.component B (Idx s p) (fun V => Cech.cechMod (mapFamily φ g) B V.1) V
+  have hR : DirectSum.component B (Idx s p) (fun V => Cech.cechMod (mapFamily φ g) B V.val) V
         ((termMap φ g p).comp (Cech.genTerm f g α hα A p) x)
-      = modMap φ g V.1 (Cech.genTerm f g α hα A p x V) :=
+      = modMap φ g V.val (Cech.genTerm f g α hα A p x V) :=
     termMap_component φ g p (Cech.genTerm f g α hα A p x) V
   rw [hL, hR, Cech.genTerm_apply]
-  by_cases hV : (V.1.image α).card = p
-  · have hc := termMap_component φ f p x ⟨V.1.image α, hV⟩
-    have hml := modMap_locLift φ f g α hα (U := V.1.image α) (V := V.1) Finset.Subset.rfl
-      (x ⟨V.1.image α, hV⟩)
+  by_cases hV : (V.val.image α).card = p
+  · have hc := termMap_component φ f p x ⟨V.val.image α, hV⟩
+    have hml := modMap_locLift φ f g α hα (U := V.val.image α) (V := V.val) Finset.Subset.rfl
+      (x ⟨V.val.image α, hV⟩)
     simp only [dite_eq_left hV, hc, hml, map_zsmul]
     rfl
   · simp only [dite_eq_right hV, map_zero]
@@ -181,8 +181,8 @@ theorem modMap_id (f : Fin r → A) (U : Finset (Fin r)) :
 theorem termMap_id (f : Fin r → A) (p : ℕ) : termMap (RingHom.id A) f p = LinearMap.id := by
   refine DirectSum.linearMap_ext A fun U => LinearMap.ext fun y => ?_
   change termMap (RingHom.id A) f p
-      (DirectSum.lof A (Idx r p) (fun U => Cech.cechMod f A U.1) U y) =
-    DirectSum.lof A (Idx r p) (fun U => Cech.cechMod f A U.1) U y
+      (DirectSum.lof A (Idx r p) (fun U => Cech.cechMod f A U.val) U y) =
+    DirectSum.lof A (Idx r p) (fun U => Cech.cechMod f A U.val) U y
   rw [termMap_lof, modMap_id]
   rfl
 
@@ -252,14 +252,14 @@ theorem cechGenRingMap_congr (φ : A →+* B) (f : Fin r → A) (g : Fin s → B
 summand indexed by the empty set to the class of `φ a`. -/
 theorem genRingTerm_lof_zero (φ : A →+* B) (f : Fin r → A) (g : Fin s → B) (α : Fin s → Fin r)
     (hα : ∀ j : Fin s, ∃ n : ℕ, φ (f (α j)) ∣ g j ^ n) (a : A) :
-    genRingTerm φ f g α hα 0 (DirectSum.lof A (Idx r 0) (fun U => cechMod f A U.1) default
+    genRingTerm φ f g α hα 0 (DirectSum.lof A (Idx r 0) (fun U => cechMod f A U.val) default
         (LocalizedModule.mkLinearMap (cechSub f (∅ : Finset (Fin r))) A a)) =
-      DirectSum.lof B (Idx s 0) (fun V => cechMod g B V.1) default
+      DirectSum.lof B (Idx s 0) (fun V => cechMod g B V.val) default
         (LocalizedModule.mkLinearMap (cechSub g (∅ : Finset (Fin s))) B (φ a)) := by
   have h1 := termMap_lof φ f 0 (default : Idx r 0)
     (LocalizedModule.mkLinearMap (cechSub f (∅ : Finset (Fin r))) A a)
   have h2 := congrArg
-    (fun z => DirectSum.lof B (Idx r 0) (fun U => cechMod (mapFamily φ f) B U.1) default z)
+    (fun z => DirectSum.lof B (Idx r 0) (fun U => cechMod (mapFamily φ f) B U.val) default z)
     (modMap_mkLinearMap φ f (∅ : Finset (Fin r)) a)
   have h3 := genTerm_lof_zero (mapFamily φ f) g α hα B (φ a)
   exact (congrArg (fun z => genTerm (mapFamily φ f) g α hα B 0 z) (h1.trans h2)).trans h3

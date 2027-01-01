@@ -91,11 +91,11 @@ theorem exists_surjective_adicCompletionMap
   let A := Localization.AtPrime p
   let P := AdicCompletion (maximalIdeal A) A
   let g : A →+* R := IsLocalization.lift (M := p.primeCompl) (g := f.toRingHom)
-    fun x => IsLocalRing.notMem_maximalIdeal.mp fun h => x.2 (hp ▸ h)
+    fun x => IsLocalRing.notMem_maximalIdeal.mp fun h => x.property (hp ▸ h)
   have hg : g.comp (algebraMap (MvPolynomial (Fin s) Λ) A) = f.toRingHom :=
     IsLocalization.lift_comp (M := p.primeCompl) (g := f.toRingHom) _
   have hglocal : IsLocalHom g := by
-    apply ((IsLocalRing.local_hom_TFAE g).out 4 1).mp
+    apply ((IsLocalRing.local_hom_tfae g).out 4 1).mp
     rw [← IsLocalization.AtPrime.map_eq_maximalIdeal p A, Ideal.map_le_iff_le_comap,
       Ideal.comap_comap, hg, hp]
   have hgz (z : MvPolynomial (Fin s) Λ) : g (algebraMap _ A z) = f z := RingHom.congr_fun hg z
@@ -112,7 +112,7 @@ theorem exists_surjective_adicCompletionMap
     rw [hgz, Ideal.Quotient.mk_eq_mk_iff_sub_mem]
     exact Ideal.pow_le_self (by simp) hz
   have hmap : Ideal.map g (maximalIdeal A) ≤ maximalIdeal R :=
-    ((IsLocalRing.local_hom_TFAE g).out 1 3).mp hglocal
+    ((IsLocalRing.local_hom_tfae g).out 1 3).mp hglocal
   have hφ : ∃ φ : P →+* R, φ.comp (algebraMap A P) = g := by
     have hle : ∀ n : ℕ, (maximalIdeal A) ^ n ≤
         ((maximalIdeal R) ^ n).comap g := fun n =>
@@ -154,7 +154,7 @@ theorem exists_surjective_adicCompletionMap
     exact DFunLike.congr_fun (h₁.trans h₂.symm) x
   obtain ⟨φ, hφ⟩ := hφ
   have hφlocal : IsLocalHom φ := by
-    apply ((IsLocalRing.local_hom_TFAE φ).out 4 1).mp
+    apply ((IsLocalRing.local_hom_tfae φ).out 4 1).mp
     rw [AdicCompletion.maximalIdeal_eq_map, Ideal.map_le_iff_le_comap]
     change maximalIdeal A ≤ Ideal.comap (φ.comp (algebraMap A P)) (maximalIdeal R)
     rw [hφ]
@@ -187,9 +187,9 @@ theorem exists_surjective_adicCompletionMap
               ((maximalIdeal R) ^ 2 : Submodule R R))
     simpa [Ideal.smul_eq_mul, pow_two] using hySup
   have hmap_ge : maximalIdeal R ≤ Ideal.map g (maximalIdeal A) := by
-    apply Submodule.le_of_le_smul_of_le_jacobson_bot
+    apply Submodule.le_of_le_smul_of_le_jacobson
       (Ideal.fg_of_isNoetherianRing (maximalIdeal R))
-      (maximalIdeal_le_jacobson (⊥ : Ideal R))
+      (ringJacobson_eq_maximalIdeal R).ge
     simpa [Ideal.smul_eq_mul, pow_two] using hmsub
   have hmap_eq : Ideal.map g (maximalIdeal A) = maximalIdeal R :=
     le_antisymm hmap hmap_ge
@@ -214,7 +214,7 @@ theorem exists_surjective_adicCompletionMap
   have : IsScalarTower A P P := self_scalarTower (maximalIdeal A)
   have hmAfg : (maximalIdeal A).FG := Ideal.fg_of_isNoetherianRing (maximalIdeal A)
   have hmapψ : Ideal.map ψ (maximalIdeal P) ≤ maximalIdeal R :=
-    ((IsLocalRing.local_hom_TFAE ψ).out 1 3).mp hψlocal
+    ((IsLocalRing.local_hom_tfae ψ).out 1 3).mp hψlocal
   obtain ⟨a, ha⟩ := Ideal.Quotient.mk_surjective
     (AdicCompletion.evalₐ (maximalIdeal A) n x)
   have heval : AdicCompletion.evalₐ (maximalIdeal A) n x =

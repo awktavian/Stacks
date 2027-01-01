@@ -244,7 +244,6 @@ universe u v
 variable {R : Type u} [CommRing R] {M : Type v} [AddCommGroup M] [Module R M]
 variable {r : ℕ} {f : Fin r → R}
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Reindexing the list of a finite family does not change its canonical map. -/
 private theorem bijective_canonicalMap_of_isQuasiRegular
     (h : RingTheory.Sequence.IsQuasiRegular M (List.ofFn f)) :

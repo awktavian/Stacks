@@ -1,6 +1,7 @@
 module
 
 public import StacksFrontier.RingTheory.MvPowerSeries.LowDegree
+public import Mathlib.LinearAlgebra.Dimension.OrzechProperty
 
 /-!
 # The cotangent space of a power-series ring, with the variables as a basis
@@ -77,7 +78,7 @@ theorem span_range_toCotangent_X_eq_top :
   obtain ⟨f, rfl⟩ := m.toCotangent_surjective ξ
   set c : Fin n → K := fun i => MvPowerSeries.coeff (Finsupp.single i 1) (f : A) with hc
   have hf0 : MvPowerSeries.constantCoeff (f : A) = (0 : K) :=
-    (mem_maximalIdeal_iff_constantCoeff_eq_zero_field _).1 f.2
+    (mem_maximalIdeal_iff_constantCoeff_eq_zero_field _).1 f.property
   set w : A := ∑ i : Fin n, MvPowerSeries.C (a := c i) * MvPowerSeries.X i with hw
   have hw0 : MvPowerSeries.constantCoeff w = (0 : K) := by
     rw [hw, map_sum]

@@ -48,7 +48,7 @@ theorem linearEquivOfGrade_apply_of_mem (e : ∀ i, 𝒜 i ≃ₗ[R] ℬ i) {i :
 are multiplicative on homogeneous elements and send `1` to `1`. -/
 def algEquivOfGrade (e : ∀ i, 𝒜 i ≃ₗ[R] ℬ i)
     (hmul : ∀ i j (a : 𝒜 i) (b : 𝒜 j),
-      (e (i + j) ⟨a * b, SetLike.GradedMul.mul_mem a.2 b.2⟩ : B) = e i a * e j b)
+      (e (i + j) ⟨a * b, SetLike.GradedMul.mul_mem a.property b.property⟩ : B) = e i a * e j b)
     (hone : (e 0 ⟨1, SetLike.GradedOne.one_mem⟩ : B) = 1) : A ≃ₐ[R] B :=
   AlgEquiv.ofLinearEquiv (linearEquivOfGrade e)
     (by rw [linearEquivOfGrade_apply_of_mem e SetLike.GradedOne.one_mem, hone])
@@ -62,9 +62,10 @@ def algEquivOfGrade (e : ∀ i, 𝒜 i ≃ₗ[R] ℬ i)
         | zero => simp
         | add y y' hy hy' => simp only [mul_add, map_add, hy, hy']
         | homogeneous hy =>
-          rw [linearEquivOfGrade_apply_of_mem e (SetLike.GradedMul.mul_mem hx.2 hy.2),
-            linearEquivOfGrade_apply_of_mem e hx.2, linearEquivOfGrade_apply_of_mem e hy.2]
-          exact hmul _ _ ⟨_, hx.2⟩ ⟨_, hy.2⟩)
+          rw [linearEquivOfGrade_apply_of_mem e (SetLike.GradedMul.mul_mem hx.property hy.property),
+            linearEquivOfGrade_apply_of_mem e hx.property,
+            linearEquivOfGrade_apply_of_mem e hy.property]
+          exact hmul _ _ ⟨_, hx.property⟩ ⟨_, hy.property⟩)
 
 /-- On an element `a ∈ 𝒜ᵢ`, the assembled algebra isomorphism `algEquivOfGrade e hmul hone` is
 `eᵢ`. -/
@@ -79,11 +80,11 @@ theorem map_algEquivOfGrade (e : ∀ i, 𝒜 i ≃ₗ[R] ℬ i) (hmul) (hone) (i
   constructor
   · rintro ⟨a, ha, rfl⟩
     rw [AlgEquiv.toLinearMap_apply, algEquivOfGrade_apply_of_mem e hmul hone ha]
-    exact (e i ⟨a, ha⟩).2
+    exact (e i ⟨a, ha⟩).property
   · intro hb
     obtain ⟨a, ha⟩ := (e i).surjective ⟨b, hb⟩
-    refine ⟨a, a.2, ?_⟩
-    rw [AlgEquiv.toLinearMap_apply, algEquivOfGrade_apply_of_mem e hmul hone a.2, ha]
+    refine ⟨a, a.property, ?_⟩
+    rw [AlgEquiv.toLinearMap_apply, algEquivOfGrade_apply_of_mem e hmul hone a.property, ha]
 
 end GradedAlgebra
 

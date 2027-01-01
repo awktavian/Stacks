@@ -106,7 +106,7 @@ theorem IsLocalization.integralClosure_of_isIntegralClosure
   apply IsLocalization.of_ringEquiv_left e.symm.toRingEquiv hmap
   intro c
   apply Subtype.val_injective
-  change algebraMap D E (algebraMap C D c) = (e.symm c).1
+  change algebraMap D E (algebraMap C D c) = (e.symm c).val
   rw [← IsScalarTower.algebraMap_apply C D E]
   exact (IsIntegralClosure.algebraMap_equiv B C E C₀ c).symm
 
@@ -245,7 +245,7 @@ private theorem isExtension_localization_atPrime
     exact (IsLocalization.injective _ n.primeCompl_le_nonZeroDivisors).comp
       (FaithfulSMul.algebraMap_injective A C))
   toIsLocalHom := by
-    apply ((local_hom_TFAE (algebraMap A (Localization.AtPrime n))).out 5 1).mp
+    apply ((local_hom_tfae (algebraMap A (Localization.AtPrime n))).out 5 1).mp
     rw [IsScalarTower.algebraMap_eq A C (Localization.AtPrime n), ← Ideal.comap_comap]
     change ((IsLocalRing.maximalIdeal (Localization.AtPrime n)).under C).under A = _
     rw [IsLocalization.AtPrime.under_maximalIdeal (Localization.AtPrime n) n,
@@ -263,10 +263,10 @@ theorem formallyUnramified_of_formallySmoothNAdic
     [Algebra.IsAlgebraic (ResidueField A) (ResidueField T)]
     (h : RingHom.FormallySmoothNAdic.{max u v} (algebraMap A T) (IsLocalRing.maximalIdeal T)) :
     Algebra.FormallyUnramified A T := by
-  obtain ⟨he, _⟩ := (formallySmooth_iff_weaklyUnramified_and_isSeparableExtension A T).mp h
+  obtain ⟨he, _⟩ := (formallySmooth_iff_weaklyUnramified_and_isTranscendentalSeparable A T).mp h
   have : Algebra.IsSeparable (ResidueField A) (ResidueField T) :=
-    Stacks.AlgebraicGeometry.ProperSectionsGeom.isSeparable_of_isSeparableExtension_of_isAlgebraic
-      _ _
+    (Algebra.isSeparable_iff_isTranscendentalSeparable_and_isAlgebraic _ _).mpr
+      ⟨inferInstance, inferInstance⟩
   apply Algebra.FormallyUnramified.of_map_maximalIdeal
   obtain ⟨_, hpow, _, _⟩ := ramificationIndex_characterization A T
   change ramificationIndex A T = 1 at he
@@ -290,7 +290,7 @@ theorem ramificationIndex_eq_and_tame_of_isLocalization_atPrime
     ramificationIndex A R = Ideal.ramificationIdx' (IsLocalRing.maximalIdeal A) m ∧
       (ringChar (ResidueField A) = 0 ∨
         Nat.Coprime (ringChar (ResidueField A)) (ramificationIndex A R) ∧
-          Algebra.IsSeparableExtension (ResidueField A) (ResidueField R)) := by
+          Algebra.IsTranscendentalSeparable (ResidueField A) (ResidueField R)) := by
   let B := integralClosure A L
   have : IsDedekindDomain B := integralClosure.isDedekindDomain A K L
   have : Module.Finite A B := IsIntegralClosure.finite A K L B
@@ -324,7 +324,7 @@ theorem ramificationIndex_eq_and_tame_of_isLocalization_atPrime
       (show Function.Surjective (algebraMap A (ResidueField A)) from residue_surjective)
   have : Algebra.IsSeparable (ResidueField A) (ResidueField R) :=
     Algebra.IsSeparable.of_algHom _ (B ⧸ m) e.symm.toAlgHom
-  exact Stacks.Curves.isSeparableExtension_of_isSeparable
+  exact inferInstance
 
 /-- **Abhyankar's lemma at a field factor.** Let `A → B` be an extension of discrete valuation
 rings with fraction fields `K → L` which is tame in the sense of Abhyankar's lemma, let `F / K` be
@@ -349,7 +349,7 @@ theorem exists_formallySmoothNAdic_localization_of_tensorProduct_quotient
     (htF : ∀ f : F, t (1 ⊗ₜ[K] f) = algebraMap F E f)
     (htame : ringChar (ResidueField A) = 0 ∨
       Nat.Coprime (ringChar (ResidueField A)) (ramificationIndex A B) ∧
-        Algebra.IsSeparableExtension (ResidueField A) (ResidueField B))
+        Algebra.IsTranscendentalSeparable (ResidueField A) (ResidueField B))
     (f : integralClosure A F →+* integralClosure B E)
     (hf : ∀ z : integralClosure A F, (f z : E) = algebraMap F E (z : F))
     (p : Ideal (integralClosure A F)) [p.IsMaximal]
@@ -486,7 +486,7 @@ theorem formallyUnramified_localization_of_tensorProduct_quotient_of_isLocalizat
     [Algebra R E] [IsScalarTower R L E]
     (hRtame : ringChar (ResidueField A) = 0 ∨
       Nat.Coprime (ringChar (ResidueField A)) (ramificationIndex A R) ∧
-        Algebra.IsSeparableExtension (ResidueField A) (ResidueField R))
+        Algebra.IsTranscendentalSeparable (ResidueField A) (ResidueField R))
     (hdivR : ramificationIndex A R ∣
       (IsLocalRing.maximalIdeal (integralClosure A F)).ramificationIdx A) :
     Algebra.FormallyUnramified (integralClosure A F) (Localization.AtPrime n) := by

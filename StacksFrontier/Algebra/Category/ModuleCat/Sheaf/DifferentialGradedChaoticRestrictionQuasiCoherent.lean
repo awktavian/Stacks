@@ -56,6 +56,8 @@ the conclusion becomes: derived restriction of scalars `D(B, d) ⥤ D(A, d)` pre
 * [Stacks Project, Example 22.33.2 (Tag 0BYX)](https://stacks.math.columbia.edu/tag/0BYX)
 -/
 
+attribute [local instance] SheafOfModules.DifferentialGradedModule.Chaotic.qc_isStableUnderRetracts
+
 @[expose] public noncomputable section
 
 open CategoryTheory

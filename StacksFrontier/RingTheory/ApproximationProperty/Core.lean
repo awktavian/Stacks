@@ -326,8 +326,8 @@ theorem isRegularLocalRing_localization_of_presentation
     · rw [Ideal.span_le]
       rintro _ ⟨i, rfl⟩
       exact hpn_q n i
-    · refine Submodule.le_of_le_smul_of_le_jacobson_bot (IsNoetherian.noetherian (RingHom.ker ρ))
-        (IsLocalRing.maximalIdeal_le_jacobson _) (hq'.symm.le.trans (Ideal.span_le.2 ?_))
+    · refine Submodule.le_of_le_smul_of_le_jacobson (IsNoetherian.noetherian (RingHom.ker ρ))
+        (IsLocalRing.ringJacobson_eq_maximalIdeal _).ge (hq'.symm.le.trans (Ideal.span_le.2 ?_))
       rintro _ ⟨i, rfl⟩
       have hd : q i - pn n (.Q (.inl i)) ∈ maximalIdeal R ^ n ⊓ (RingHom.ker ρ) := by
         refine ⟨?_, (RingHom.ker ρ).sub_mem (hqker i) (hpn_q n i)⟩
@@ -431,11 +431,12 @@ theorem isRegularLocalRing_localization_of_presentation
   -- Pigeonhole: infinitely many approximations give the same prime.
   have : Finite J'.minimalPrimes := hfin.to_subtype
   have : Infinite {n : ℕ // N₀ ≤ n} := Set.infinite_coe_iff.2 (Set.Ici_infinite N₀)
-  let f : {n : ℕ // N₀ ≤ n} → J'.minimalPrimes := fun n => ⟨𝔓 n.1 n.2, h𝔓min n.1 n.2⟩
+  let f : {n : ℕ // N₀ ≤ n} → J'.minimalPrimes := fun n =>
+    ⟨𝔓 n.val n.property, h𝔓min n.val n.property⟩
   obtain ⟨𝔓', hinf⟩ := Finite.exists_infinite_fiber f
   have hinf' : (Subtype.val '' (f ⁻¹' {𝔓'})).Infinite :=
     (Set.infinite_coe_iff.1 hinf).image Subtype.val_injective.injOn
-  have h𝔓'prime : (𝔓' : Ideal R).IsPrime := 𝔓'.2.1.1
+  have h𝔓'prime : (𝔓' : Ideal R).IsPrime := 𝔓'.property.1.1
   -- Every generator of `𝔭` lies in `𝔓' + 𝔪ⁿ` for infinitely many `n`, hence in `𝔓'`.
   have hle : 𝔭 ≤ 𝔓' := by
     rw [← hp₀span, Ideal.span_le]

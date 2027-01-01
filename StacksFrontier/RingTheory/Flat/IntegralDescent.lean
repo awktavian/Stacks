@@ -620,9 +620,6 @@ private lemma exists_fg_subalgebra_isIntegral
     IsScalarTower.of_algebraMap_eq fun _ ↦ rfl
   exact (hit ⟨z, hz⟩).tower_top
 
-set_option maxHeartbeats 1600000 in
--- The proof threads one module through six successive base changes, and both the descent datum
--- and the `ULift` of the integral extension force large unification problems.
 /-- Flatness descends along an injective integral ring map for a module finitely presented over
 an `R`-algebra `T` of finite presentation: if `S ⊗[R] M` is flat over `S`, then `M` is flat over
 `R`. The datum `(R → T, M)` first descends to a subring `A` of `R` of finite type over `ℤ`
@@ -687,8 +684,10 @@ private lemma flat_of_flat_baseChange_of_finitePresentation
       (hDle s).trans (Algebra.adjoin_le_iff.mpr fun z hz ↦ Algebra.subset_adjoin hz)
     let d : D s →ₐ[A] (Algebra.adjoin R₁ (s : Set S')) := Subalgebra.inclusion hDC
     let : Algebra (D s) (Algebra.adjoin R₁ (s : Set S')) := d.toAlgebra
-    have : IsScalarTower A (D s) (Algebra.adjoin R₁ (s : Set S')) :=
-      IsScalarTower.of_algebraMap_eq fun z ↦ (d.commutes z).symm
+    -- Stated through `IsScalarTower.of_algebraMap_eq`, whose scalar actions are the
+    -- `Algebra.toSMul` ones: searching for `SMul A` on the adjoined subalgebra directly times out.
+    have := IsScalarTower.of_algebraMap_eq (R := A) (S := D s)
+      (A := Algebra.adjoin R₁ (s : Set S')) fun z ↦ (d.commutes z).symm
     have := hs
     exact flat_baseChange_tower (A := A) (R := D s)
       (S := Algebra.adjoin R₁ (s : Set S')) (P := P)

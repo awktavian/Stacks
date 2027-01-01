@@ -214,7 +214,7 @@ private lemma isZero_homology_derivedTensor_iff
     exact ⟨n, fun j hj => G.map_isZero (hn j hj)⟩
   have hf' : ∀ j : ℤ, Module.Flat (ULift.{v} R) (P'.X j) := by
     intro j
-    show Module.Flat (ULift.{v} R) (P.X j)
+    change Module.Flat (ULift.{v} R) (P.X j)
     rw [Module.Flat.ulift_left_iff]
     exact hflat j
   have hcounit := isIso_termwiseDerivedCounit_app_of_flat (G.obj N) P' hb' hf'
@@ -419,7 +419,7 @@ private lemma finite_coproduct_of_isZero {ι : Type} (F : ι → ModuleCat.{max 
     apply Sigma.hom_ext
     intro j
     by_cases hj : j ∈ s
-    · simpa only [f, Category.assoc, Sigma.ι_desc_assoc] using
+    · simpa only [f, Category.assoc, Sigma.ι_comp_desc_assoc] using
         congrArg (fun k => Sigma.ι G ⟨j, hj⟩ ≫ k) heq
     · exact (hs j hj).eq_of_src _ _
   exact Module.Finite.of_surjective f.hom ((ModuleCat.epi_iff_surjective f).mp inferInstance)
@@ -438,35 +438,35 @@ private lemma tensorLeftLarge_finiteFree
   let _ := ModuleCat.liftedModuleMonoidalStruct.{u, v} (R := A)
   let _ := ModuleCat.liftedModuleMonoidal.{u, v} (R := A)
   let F : {pq : ℤ × ℤ // pq.1 + pq.2 = i} → ModuleCat.{max u v} A :=
-    fun pq => E.X pq.1.1 ⊗ X.X pq.1.2
+    fun pq => E.X pq.val.1 ⊗ X.X pq.val.2
   have : ∀ j, Module.Finite A (F j) := fun j => by
-    have := (hE j.1.1).1
-    have := (hX j.1.2).1
+    have := (hE j.val.1).1
+    have := (hX j.val.2).1
     exact Module.Finite.tensorProduct A _ _
   have : ∀ j, Module.Free A (F j) := fun j => by
-    have := (hE j.1.1).2
-    have := (hX j.1.2).2
-    show Module.Free A (TensorProduct A (E.X j.1.1) (X.X j.1.2))
+    have := (hE j.val.1).2
+    have := (hX j.val.2).2
+    change Module.Free A (TensorProduct A (E.X j.val.1) (X.X j.val.2))
     infer_instance
-  show Module.Finite A (∐ F : ModuleCat.{max u v} A) ∧
+  change Module.Finite A (∐ F : ModuleCat.{max u v} A) ∧
     Module.Free A (∐ F : ModuleCat.{max u v} A)
   refine ⟨?_, Module.Free.of_equiv (ModuleCat.coprodIsoDirectSum F).symm.toLinearEquiv⟩
   let s : Finset {pq : ℤ × ℤ // pq.1 + pq.2 = i} :=
     (Finset.Icc (i - b) a).map
-      ⟨fun p => ⟨(p, i - p), by omega⟩, fun p q h => congrArg (fun z => z.1.1) h⟩
+      ⟨fun p => ⟨(p, i - p), by omega⟩, fun p q h => congrArg (fun z => z.val.1) h⟩
   apply finite_coproduct_of_isZero F s
   intro j hj
-  have hj' : ¬(i - b ≤ j.1.1 ∧ j.1.1 ≤ a) := by
+  have hj' : ¬(i - b ≤ j.val.1 ∧ j.val.1 ≤ a) := by
     intro h
     apply hj
     apply Finset.mem_map.mpr
-    refine ⟨j.1.1, Finset.mem_Icc.mpr h, ?_⟩
+    refine ⟨j.val.1, Finset.mem_Icc.mpr h, ?_⟩
     apply Subtype.ext
-    exact Prod.ext rfl (show i - j.1.1 = j.1.2 by have := j.2; omega)
-  by_cases hp : a < j.1.1
+    exact Prod.ext rfl (show i - j.val.1 = j.val.2 by have := j.property; omega)
+  by_cases hp : a < j.val.1
   · exact isZero_tensorObj_of_left_or_right (Or.inl (E.isZero_of_isStrictlyLE a _ hp))
   · exact isZero_tensorObj_of_left_or_right
-      (Or.inr (X.isZero_of_isStrictlyLE b _ (by have := j.2; omega)))
+      (Or.inr (X.isZero_of_isStrictlyLE b _ (by have := j.property; omega)))
 
 end TensorComplex
 
@@ -492,8 +492,7 @@ private lemma flat_tensorProduct {R A : Type*} [CommRing R] [CommRing A] [Algebr
       (g.lTensor P).restrictScalars R ∘ₗ eX.toLinearMap.restrictScalars R := by
     apply TensorProduct.ext'
     intro z x
-    induction z using TensorProduct.induction_on with
-    | zero => simp
+    induction z using TensorProduct.inductionOn with
     | tmul p q => rfl
     | add z z' hz hz' =>
         simpa only [map_add, TensorProduct.add_tmul] using congrArg₂ (· + ·) hz hz'
@@ -660,12 +659,12 @@ private lemma tensorLeftLarge_flat_restrictScalars
   let _ := ModuleCat.liftedModuleMonoidal.{v, max u w} (R := A)
   let U := ModuleCat.restrictScalars (algebraMap R A)
   let F : {pq : ℤ × ℤ // pq.1 + pq.2 = i} → ModuleCat.{max u v w} A :=
-    fun pq => E.X pq.1.1 ⊗ X.X pq.1.2
+    fun pq => E.X pq.val.1 ⊗ X.X pq.val.2
   have hFflat : ∀ j, Module.Flat R (U.obj (F j)) := by
     intro j
-    have := hE j.1.1
-    exact flat_restrictScalars_tensorProduct (E.X j.1.1) (X.X j.1.2) (hX j.1.2)
-  show Module.Flat R (U.obj (∐ F : ModuleCat.{max u v w} A))
+    have := hE j.val.1
+    exact flat_restrictScalars_tensorProduct (E.X j.val.1) (X.X j.val.2) (hX j.val.2)
+  change Module.Flat R (U.obj (∐ F : ModuleCat.{max u v w} A))
   have hds : Module.Flat R
       (U.obj (ModuleCat.of A (DirectSum _ fun j => (F j : Type (max u v w))))) := by
     have : Module.Flat R (DirectSum _ fun j => (U.obj (F j) : Type (max u v w))) :=

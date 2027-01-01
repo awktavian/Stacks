@@ -109,6 +109,12 @@ open DifferentialGradedModule Stacks
 
 section HomEquiv
 
+/- Since Lean v4.35.0 instance search reaches `HasWeakSheafify J (Type u)` through the section
+variable `[HasSheafify J (Type u)]` (via `instHasWeakSheafifyOfHasSheafify`), which would make
+that variable a hypothesis of the declarations below. With the bridge erased here, the global
+instance is found instead, as before the bump. -/
+attribute [-instance] instHasWeakSheafifyOfHasSheafify
+
 variable {C : Type u} [Category.{u} C] {J : GrothendieckTopology C}
   [J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [HasSheafify J AddCommGrpCat.{u}]
@@ -167,7 +173,8 @@ noncomputable def extensionByZeroRegularHomEquiv (Q : DifferentialGradedModule.{
     (Stacks.Sheaves.GradedAlgebraPushforward.sheafSectionEquiv J (op U)
       (closedSectionSheaf Q 0))
 
-omit [HasSheafify J (Type u)] [(J.over U).HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
+omit [J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] [HasSheafify J (Type u)]
+  [(J.over U).HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [HasSheafify (J.over U) AddCommGrpCat.{u}]
   [(J.over U).WEqualsLocallyBijective AddCommGrpCat.{u}] in
 /-- **The bijection is natural in `Q`.** -/
@@ -206,7 +213,7 @@ end HomEquiv
 
 section Good
 
-variable {Y : AlgebraicGeometry.RingedTopos.{u, u, u}}
+variable {Y : AlgebraicGeometry.RingedSite.{u, u, u}}
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (CategoryTheory.forget RingCat.{u})]
   [Y.J.HasSheafCompose (CategoryTheory.forget AddCommGrpCat.{u})]

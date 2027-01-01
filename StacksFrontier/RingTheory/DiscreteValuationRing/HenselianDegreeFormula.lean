@@ -255,7 +255,7 @@ theorem ramificationIdx_integralClosure_dvd (J : IntermediateField K L)
     rw [← IsScalarTower.algebraMap_apply A (integralClosure A (J : Type u)) (J : Type u),
       ← IsScalarTower.algebraMap_apply A (J : Type u) L]
   · exact IsIntegrallyClosed.isIntegral_iff.mp
-      (IsIntegral.tower_top (R := A) (x.2.map (IsScalarTower.toAlgHom A (J : Type u) L)))
+      (IsIntegral.tower_top (R := A) (x.property.map (IsScalarTower.toAlgHom A (J : Type u) L)))
 
 include A B' K L in
 /-- **The finiteness step.**

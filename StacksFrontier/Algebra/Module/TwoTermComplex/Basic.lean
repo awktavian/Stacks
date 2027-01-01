@@ -106,11 +106,11 @@ noncomputable def kerEquiv : LinearMap.ker δ ≃ₗ[R] LinearMap.ker d :=
       have h0 : φ₀ ((x : K₀) - y) = 0 := by
         rw [map_sub, sub_eq_zero]; exact congrArg Subtype.val hxy
       have h1 : δ ((x : K₀) - y) = 0 := by
-        rw [map_sub, LinearMap.mem_ker.mp x.2, LinearMap.mem_ker.mp y.2, sub_zero]
+        rw [map_sub, LinearMap.mem_ker.mp x.property, LinearMap.mem_ker.mp y.property, sub_zero]
       exact Subtype.ext (sub_eq_zero.mp (h.eq_zero_of_eq_zero h1 h0)),
     fun c => by
       obtain ⟨x, hx, hc⟩ := h.exists_of_eq (k := 0) (c := c)
-        (by rw [map_zero, LinearMap.mem_ker.mp c.2])
+        (by rw [map_zero, LinearMap.mem_ker.mp c.property])
       exact ⟨⟨x, hx⟩, Subtype.ext hc⟩⟩
 
 /-- `kerEquiv` acts as `φ₀` on underlying elements. -/

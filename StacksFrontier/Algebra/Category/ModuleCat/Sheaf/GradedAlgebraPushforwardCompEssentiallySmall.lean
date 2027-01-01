@@ -8,7 +8,7 @@ public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.RingedToposPushfor
 
 This is `Stacks.Sheaves.GradedAlgebraPushforwardComp` with the objects, the morphisms and the
 sections of the structure sheaf of the ringed topos in unrelated universes, so that it applies to
-`AlgebraicGeometry.Space.smallEtaleRingedTopos`, a `AlgebraicGeometry.RingedTopos.{u, u + 1, u}`.
+`AlgebraicGeometry.Space.smallEtaleRingedTopos`, a `AlgebraicGeometry.RingedSite.{u + 1, u, u}`.
 The hypotheses are the original ones together with `CategoryTheory.EssentiallySmall.{w}` on the
 sites the direct images are taken to.
 
@@ -54,8 +54,8 @@ universe v v' u₁ u₁' w w'
 
 section ProductComparison
 
-variable {X : AlgebraicGeometry.RingedTopos.{v, u₁, w}}
-  {Y : AlgebraicGeometry.RingedTopos.{v', u₁', w'}}
+variable {X : AlgebraicGeometry.RingedSite.{u₁, v, w}}
+  {Y : AlgebraicGeometry.RingedSite.{u₁', v', w'}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w'})]
@@ -121,8 +121,8 @@ end ProductComparison
 
 section Transpose
 
-variable {X : AlgebraicGeometry.RingedTopos.{v, u₁, w}}
-  {Y : AlgebraicGeometry.RingedTopos.{v', u₁', w'}}
+variable {X : AlgebraicGeometry.RingedSite.{u₁, v, w}}
+  {Y : AlgebraicGeometry.RingedSite.{u₁', v', w'}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w'})]
@@ -197,7 +197,7 @@ end Transpose
 
 section TransposeComp
 
-variable {X Y Z : AlgebraicGeometry.RingedTopos.{v, u₁, w}}
+variable {X Y Z : AlgebraicGeometry.RingedSite.{u₁, v, w}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Z.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -276,7 +276,7 @@ end TransposeComp
 
 section CompIso
 
-variable {X Y Z : AlgebraicGeometry.RingedTopos.{v, u₁, w}}
+variable {X Y Z : AlgebraicGeometry.RingedSite.{u₁, v, w}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Z.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -390,7 +390,7 @@ end CompIso
 
 section Pullback
 
-variable {X Y Z : AlgebraicGeometry.RingedTopos.{v, u₁, w}}
+variable {X Y Z : AlgebraicGeometry.RingedSite.{u₁, v, w}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Z.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]

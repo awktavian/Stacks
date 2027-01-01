@@ -58,7 +58,6 @@ variable {C : Type uu} [Category.{vv} C] {D : Type uu'} [Category.{vv'} D]
   [J.HasSheafCompose (forget₂ CommRingCat.{ww} RingCat.{ww})]
   [J.HasSheafCompose (forget RingCat.{ww})]
   [K.HasSheafCompose (forget RingCat.{ww})]
-  [K.HasSheafCompose (forget₂ CommRingCat.{ww} RingCat.{ww})]
   (G : C ⥤ D) [G.IsContinuous J K] (O : Sheaf K CommRingCat.{ww})
 
 omit [J.HasSheafCompose (forget₂ CommRingCat.{ww} RingCat.{ww})]
@@ -96,7 +95,7 @@ namespace AlgebraicGeometry.RingedToposHom
 
 universe w v u v' u'
 
-variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w}}
+variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w}}
   [X.J.HasSheafCompose (forget RingCat.{w})]
   [Y.J.HasSheafCompose (forget RingCat.{w})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]

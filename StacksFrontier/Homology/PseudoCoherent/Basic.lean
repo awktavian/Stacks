@@ -60,9 +60,6 @@ degree, the zero-complex witness, and the single-degree witnesses.
 
 @[expose] public section
 
--- Needed so that the mapping-cone and single-complex normalisations below close by `rfl`.
-set_option backward.isDefEq.respectTransparency false
-
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
 open scoped ZeroObject
 
@@ -669,7 +666,7 @@ private lemma exists_next_approximation
     refine ⟨r, CochainComplex.mappingCone.inr_f_snd_v δ i, ?_⟩
     have hz := P.isZero_of_isStrictlyLE n (i + 1) (by omega)
     have hh := CochainComplex.mappingCone.id_X δ i (i + 1) rfl
-    have hzero : (CochainComplex.mappingCone.fst δ).1.v i (i + 1) rfl = 0 :=
+    have hzero : (CochainComplex.mappingCone.fst δ).val.v i (i + 1) rfl = 0 :=
       hz.eq_of_tgt _ _
     simpa only [hzero, HasZeroMorphisms.zero_comp, zero_add] using hh
   · intro i hi
@@ -981,9 +978,8 @@ private lemma finite_homology_of_boundedAbove_finiteProjective
     change Module.Finite R (LinearMap.ker (E.d m ((ComplexShape.up ℤ).next m)).hom)
     rw [show (ComplexShape.up ℤ).next m = m + 1 by simp]
     exact hk
-  have hh : Module.Finite R (E.sc m).moduleCatLeftHomologyData.H := by
-    dsimp [ShortComplex.moduleCatLeftHomologyData]
-    infer_instance
+  have hh : Module.Finite R (E.sc m).moduleCatLeftHomologyData.H :=
+    Module.Finite.quotient R _
   exact Module.Finite.equiv (E.sc m).moduleCatHomologyIso.symm.toLinearEquiv
 
 /-- A bounded-above complex of finite projective modules has finite cone cohomology. -/

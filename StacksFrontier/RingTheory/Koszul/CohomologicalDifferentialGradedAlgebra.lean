@@ -203,7 +203,7 @@ theorem cohomologicalDecompose_coe (y : ⨁ n : ℤ, cohomologicalExteriorGrade 
     refine DirectSum.addHom_ext fun n x => ?_
     simp only [AddMonoidHom.coe_comp, Function.comp_apply, DirectSum.coeAddMonoidHom_of,
       AddMonoidHom.id_apply]
-    rcases exists_or_eq_zero_of_mem_cohomologicalExteriorGrade R E x.2 with
+    rcases exists_or_eq_zero_of_mem_cohomologicalExteriorGrade R E x.property with
       ⟨k, rfl, hx⟩ | h0
     · have hdec : DirectSum.decompose (exteriorGrade R E) (x : ExteriorAlgebra R E) =
           DirectSum.of _ k (⟨(x : ExteriorAlgebra R E), hx⟩ : exteriorGrade R E k) :=

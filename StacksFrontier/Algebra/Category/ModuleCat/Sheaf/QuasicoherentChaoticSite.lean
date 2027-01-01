@@ -616,11 +616,12 @@ private theorem presentation_of_baseChange_isIso (hX : X.J = ⊥)
   let K := {x : P.val.obj (Opposite.op T) // b.val.app (Opposite.op T) x = 0}
   let Q : _root_.SheafOfModules.{max w m} (Stacks.SheafOfModules.Tensor.ringSheaf X.O) :=
     ∐ (fun _ : K => A)
-  let a : Q ⟶ P := Sigma.desc (fun x => terminalSectionHom X T hT P x.1)
+  let a : Q ⟶ P := Sigma.desc (fun x => terminalSectionHom X T hT P x.val)
   have hab : a ≫ b = 0 := by
     apply Sigma.hom_ext
     intro x
-    rw [Sigma.ι_comp_desc_assoc, terminalSectionHom_comp, x.2, terminalSectionHom_zero, comp_zero]
+    rw [Sigma.ι_comp_desc_assoc, terminalSectionHom_comp, x.property, terminalSectionHom_zero,
+        comp_zero]
   let E := siteEvaluation.{u,v,w,m} X (Opposite.op T)
   have hb : Function.Surjective (E.map b).hom := by
     intro x

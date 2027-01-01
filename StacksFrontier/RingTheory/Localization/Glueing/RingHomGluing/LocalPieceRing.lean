@@ -174,8 +174,8 @@ theorem genericCompare_mul (j : Fin r)
     IsLocalizedModule.surj (Submonoid.powers (x j)) (canonicalLocalMk x (liftedBase A) j) y
   obtain ⟨⟨b, s'⟩, hsy' : (s' : A) • y' = canonicalLocalMk x (liftedBase.{u, max v w} A) j b⟩ :=
     IsLocalizedModule.surj (Submonoid.powers (x j)) (canonicalLocalMk x (liftedBase A) j) y'
-  obtain ⟨k, hk : x j ^ k = (s : A)⟩ := s.2
-  obtain ⟨k', hk' : x j ^ k' = (s' : A)⟩ := s'.2
+  obtain ⟨k, hk : x j ^ k = (s : A)⟩ := s.property
+  obtain ⟨k', hk' : x j ^ k' = (s' : A)⟩ := s'.property
   refine injective_pow_smul_localizedModule.{u, v, w} m x j (k + k') ?_
   have hprod : (x j ^ (k + k') : A) • (y * y') =
       canonicalLocalMk x (liftedBase.{u, max v w} A) j (a * b) := by

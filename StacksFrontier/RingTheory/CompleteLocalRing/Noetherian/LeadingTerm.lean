@@ -62,7 +62,8 @@ theorem pow_maximalIdeal_eq_span_monomials
     {t : ℕ} (ω : Fin t → R) (hω : IsLocalRing.maximalIdeal R = Ideal.span (Set.range ω))
     (n : ℕ) :
     (IsLocalRing.maximalIdeal R ^ n : Ideal R)
-      = Ideal.span (Set.range (fun e : {e : Fin t → ℕ // ∑ j, e j = n} => ∏ j, ω j ^ (e.1 j))) := by
+      = Ideal.span (Set.range
+          (fun e : {e : Fin t → ℕ // ∑ j, e j = n} => ∏ j, ω j ^ (e.val j))) := by
   classical
   rw [hω]
   have hsplit : ∀ (e : Fin t → ℕ) (k : Fin t),

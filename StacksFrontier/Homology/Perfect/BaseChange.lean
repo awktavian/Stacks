@@ -242,10 +242,10 @@ theorem isPerfect_derivedExtensionScalars_of_comparison
   refine ⟨((ModuleCat.extendScalars.{uA, uB, max v uA uB} f).mapHomologicalComplex
     (ComplexShape.up ℤ)).obj P, a, b, hGE, hLE, ?_, ?_, ⟨F.mapIso e ≪≫ asIso (c.app P)⟩⟩
   · intro i
-    show Module.Finite B (TensorProduct A B (P.X i))
+    change Module.Finite B (TensorProduct A B (P.X i))
     infer_instance
   · intro i
-    show Module.Projective B (TensorProduct A B (P.X i))
+    change Module.Projective B (TensorProduct A B (P.X i))
     infer_instance
 
 end ExtendScalars
@@ -265,7 +265,7 @@ theorem isPerfect_derivedExtensionScalars (f : A →+* B)
   let : (ModuleCat.extendScalars.{uA, uB, max v uA uB} f).IsLeftAdjoint :=
     (ModuleCat.extendRestrictScalarsAdj.{max uA v, uA, uB} f).isLeftAdjoint
   let : (ModuleCat.extendScalars.{uA, uB, max v uA uB} f).Additive :=
-    CategoryTheory.rightExactFunctor_le_additiveFunctor _ _ _
+    CategoryTheory.preservesFiniteColimits_le_additiveFunctor _ _ _
       (by change PreservesFiniteColimits _; infer_instance)
   let D := CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{uA, uB, v} f
   exact isPerfect_derivedExtensionScalars_of_comparison.{uA, uB, v} f D.functor D.comparison

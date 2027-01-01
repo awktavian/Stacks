@@ -146,8 +146,8 @@ private lemma algebraMap_notMem_span_mul_self {R : Type*} [CommRing R] (p : Idea
     simpa [map_mul] using (IsLocalization.mk'_eq_iff_eq_mul.mp hnum)
   have hmul : (c : R) * ((s : R) - x * r) ∈ p := hann _ <| by linear_combination -hc
   have hdiff := (‹p.IsPrime›.mem_or_mem hmul).resolve_left
-    (by simpa [Ideal.primeCompl, Set.mem_compl_iff] using c.2)
-  exact (show (s : R) ∉ p by simpa [Ideal.primeCompl, Set.mem_compl_iff] using s.2)
+    (by simpa [Ideal.primeCompl, Set.mem_compl_iff] using c.property)
+  exact (show (s : R) ∉ p by simpa [Ideal.primeCompl, Set.mem_compl_iff] using s.property)
     (by simpa using p.add_mem hdiff (p.mul_mem_right r hx))
 
 private lemma not_smoothAt_of_all_y_mem (z : PrimeSpectrum (quotientRing k))

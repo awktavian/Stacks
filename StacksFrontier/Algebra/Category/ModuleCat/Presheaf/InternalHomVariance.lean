@@ -250,10 +250,10 @@ private noncomputable def internalHomSectionsCocone
     Cocone (K.leftOp ⋙ restrFun O U) where
   pt := (restrFun O U).obj G
   ι :=
-    { app := fun i ↦ s.1 (unop i)
+    { app := fun i ↦ s.val (unop i)
       naturality := fun {i j} f ↦ by
-        change (restrFun O U).map ((K.leftOp).map f) ≫ s.1 (unop j) = s.1 (unop i)
-        exact s.2 (unop f) }
+        change (restrFun O U).map ((K.leftOp).map f) ≫ s.val (unop j) = s.val (unop i)
+        exact s.property (unop f) }
 
 /-- Over a limit cone, the sections of the evaluated internal-Hom diagram are small: such a
 family of compatible morphisms is determined by the single morphism it descends to. -/
@@ -287,7 +287,7 @@ private theorem internalHomSections_small
       (((K ⋙ (internalHomFunctor O G).leftOp) ⋙
         _root_.PresheafOfModules.evaluation (Oforget O) (op U)) ⋙
         forget (ModuleCat ((Oforget O).obj (op U))))) :
-      d.ι.app (op i) ≫ hd.desc (internalHomSectionsCocone O G U I K s) = s.1 i :=
+      d.ι.app (op i) ≫ hd.desc (internalHomSectionsCocone O G U I K s) = s.val i :=
     hd.fac _ _
   exact (key s).symm.trans ((congrArg (d.ι.app (op i) ≫ ·) h).trans (key t))
 

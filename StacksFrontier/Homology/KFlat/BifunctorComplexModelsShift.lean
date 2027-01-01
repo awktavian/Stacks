@@ -119,14 +119,14 @@ Mathlib's instance. -/
 def kFlatQuotient_commShift : (kFlatQuotient F).CommShift ℤ :=
   Functor.CommShift.ofComp ((kFlatObjects F).liftCompιIso
     ((kFlatComplexes F).ι ⋙ HomotopyCategory.quotient B (ComplexShape.up ℤ))
-    (fun K ↦ K.2)) ℤ
+    (fun K ↦ K.property)) ℤ
 
 /-- The mirror of `kFlatQuotient_commShift` in the first variable of `F`. -/
 @[instance_reducible]
 def kFlatQuotientLeft_commShift : (kFlatQuotientLeft F).CommShift ℤ :=
   Functor.CommShift.ofComp ((kFlatObjectsLeft F).liftCompιIso
     ((kFlatComplexesLeft F).ι ⋙ HomotopyCategory.quotient A (ComplexShape.up ℤ))
-    (fun K ↦ K.2)) ℤ
+    (fun K ↦ K.property)) ℤ
 
 /-- The identification of the homotopy quotient composed with the inclusion of the K-flat
 objects with the inclusion of the K-flat complexes composed with the homotopy quotient is
@@ -135,7 +135,7 @@ theorem kFlatQuotientCompι_commShift :
     letI := kFlatQuotient_commShift F
     NatTrans.CommShift ((kFlatObjects F).liftCompιIso
       ((kFlatComplexes F).ι ⋙ HomotopyCategory.quotient B (ComplexShape.up ℤ))
-      (fun K ↦ K.2)).hom ℤ :=
+      (fun K ↦ K.property)).hom ℤ :=
   Functor.CommShift.ofComp_compatibility _ _
 
 /-- **Every K-flat object of the homotopy category is the homotopy class of a K-flat cochain
@@ -168,7 +168,7 @@ def kFlatQuotientCompQIsoAssoc :
   (Functor.associator (kFlatQuotient F) (kFlatObjects F).ι DerivedCategory.Qh).symm ≪≫
     Functor.isoWhiskerRight ((kFlatObjects F).liftCompιIso
         ((kFlatComplexes F).ι ⋙ HomotopyCategory.quotient B (ComplexShape.up ℤ))
-        (fun K ↦ K.2)) DerivedCategory.Qh ≪≫
+        (fun K ↦ K.property)) DerivedCategory.Qh ≪≫
       Functor.associator (kFlatComplexes F).ι
           (HomotopyCategory.quotient B (ComplexShape.up ℤ)) DerivedCategory.Qh ≪≫
         Functor.isoWhiskerLeft (kFlatComplexes F).ι (DerivedCategory.quotientCompQhIso B)
@@ -181,7 +181,7 @@ theorem kFlatQuotientCompQIsoAssoc_eq :
   ext K
   have h : ((kFlatObjects F).liftCompιIso
       ((kFlatComplexes F).ι ⋙ HomotopyCategory.quotient B (ComplexShape.up ℤ))
-      (fun K ↦ K.2)).hom.app K = 𝟙 _ := rfl
+      (fun K ↦ K.property)).hom.app K = 𝟙 _ := rfl
   simp [kFlatQuotientCompQIsoAssoc, kFlatQuotientCompQIso, h]
 
 omit [HasDerivedCategory A] [HasDerivedCategory D] in

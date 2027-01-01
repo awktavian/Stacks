@@ -34,6 +34,7 @@ public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
 import StacksCore.Tactic.EgaSgaAttribute
+import StacksCore.Tactic.StacksAttribute
 
 /-!
 # Essentially of finite type and of finite presentation are stable under composition
@@ -250,13 +251,10 @@ theorem essFP_reuniverse
       IsLocalization U' T :=
   essFP_reuniverse_aux C U
 
-/-- **Statement 1.** The class of ring maps essentially of finite type is
-preserved under composition (Stacks Tag 07DS, first assertion). -/
-@[stacks 07DS "(1)", ega "IV 1.3.9"]
-theorem essFiniteType_comp {R : Type u} {S : Type v} {T : Type w}
-    [CommRing R] [CommRing S] [CommRing T] {f : R →+* S} {g : S →+* T}
-    (hf : f.EssFiniteType) (hg : g.EssFiniteType) : (g.comp f).EssFiniteType :=
-  hf.comp hg
+-- **Statement 1.** The class of ring maps essentially of finite type is preserved under
+-- composition (Stacks Tag 07DS, first assertion): Mathlib's `RingHom.EssFiniteType.comp`.
+add_to_stacks 07DS "(1)" RingHom.EssFiniteType.comp
+add_to_ega "IV 1.3.9" RingHom.EssFiniteType.comp
 
 /-- **Statement 2.** The class of ring maps essentially of finite presentation
 is preserved under composition (Stacks Tag 07DS, second assertion).

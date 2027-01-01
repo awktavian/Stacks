@@ -51,7 +51,7 @@ private theorem isLocalHom_of_atPrime_le {R A B : Type*} [CommRing R] [CommRing 
     [IsLocalRing A] [IsLocalRing B] [Algebra R A] (p : Ideal R) [p.IsPrime]
     [IsLocalization.AtPrime A p] (φ : A →+* B)
     (h : p ≤ (maximalIdeal B).comap (φ.comp (algebraMap R A))) : IsLocalHom φ := by
-  apply ((local_hom_TFAE φ).out 1 4).mpr
+  apply ((local_hom_tfae φ).out 1 4).mpr
   rwa [← IsLocalization.AtPrime.map_eq_maximalIdeal p A, Ideal.map_le_iff_le_comap,
     Ideal.comap_comap]
 
@@ -63,7 +63,7 @@ private theorem exists_algebra_atPrime {A B : Type*} [CommRing A] [CommRing B] [
     ∃ _ : Algebra Aq B,
       IsLocalHom (algebraMap Aq B) ∧ (algebraMap Aq B).comp (algebraMap A Aq) = g := by
   have hu : ∀ y : Q.primeCompl, IsUnit (g y) := fun y =>
-    notMem_maximalIdeal.mp fun hy => y.2 (hQ ▸ hy)
+    notMem_maximalIdeal.mp fun hy => y.property (hQ ▸ hy)
   refine ⟨(IsLocalization.lift hu).toAlgebra, ?_, IsLocalization.lift_comp hu⟩
   exact isLocalHom_of_atPrime_le Q (IsLocalization.lift hu)
     (by rw [IsLocalization.lift_comp hu]; exact hQ.le)

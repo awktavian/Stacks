@@ -51,7 +51,7 @@ theorem isLocalizedModule_restrictScalars_of_algebraMapSubmonoid
     [IsLocalizedModule (Algebra.algebraMapSubmonoid A S) f] :
     IsLocalizedModule S (f.restrictScalars R) := by
   have hmem : ∀ s : S, (algebraMap R A s) ∈ Algebra.algebraMapSubmonoid A S :=
-    fun s ↦ ⟨s, s.2, rfl⟩
+    fun s ↦ ⟨s, s.property, rfl⟩
   have hsmulN : ∀ (s : R) (x : N), s • x = (algebraMap R A s) • x :=
     fun s x ↦ (IsScalarTower.algebraMap_smul A s x).symm
   have hsmulM : ∀ (s : R) (x : M), s • x = (algebraMap R A s) • x :=
@@ -69,7 +69,7 @@ theorem isLocalizedModule_restrictScalars_of_algebraMapSubmonoid
       rwa [hsmulN (s : R)]
   · intro y
     obtain ⟨⟨m, t⟩, ht⟩ := IsLocalizedModule.surj (Algebra.algebraMapSubmonoid A S) f y
-    obtain ⟨s, hs, hst⟩ := t.2
+    obtain ⟨s, hs, hst⟩ := t.property
     refine ⟨⟨m, ⟨s, hs⟩⟩, ?_⟩
     simp only [LinearMap.restrictScalars_apply]
     change (s : R) • y = f m
@@ -77,7 +77,7 @@ theorem isLocalizedModule_restrictScalars_of_algebraMapSubmonoid
   · intro m₁ m₂ h
     simp only [LinearMap.restrictScalars_apply] at h
     obtain ⟨c, hc⟩ := (IsLocalizedModule.eq_iff_exists (Algebra.algebraMapSubmonoid A S) f).1 h
-    obtain ⟨s, hs, hst⟩ := c.2
+    obtain ⟨s, hs, hst⟩ := c.property
     refine ⟨⟨s, hs⟩, ?_⟩
     change (s : R) • m₁ = (s : R) • m₂
     rwa [hsmulM s, hsmulM s, hst]
@@ -211,7 +211,7 @@ theorem span_range_choose_eq_top (I : Ideal R)
     (hI : IsQuasiregularIdeal I) :
     Ideal.span
         (Set.range fun p : {p : PrimeSpectrum R // I ≤ p.asIdeal} =>
-          algebraMap R (R ⧸ I) (hI p.1 p.2).choose) = ⊤ := by
+          algebraMap R (R ⧸ I) (hI p.val p.property).choose) = ⊤ := by
   by_contra h
   obtain ⟨m, hm_max, hm_le⟩ := Ideal.exists_le_maximal _ h
   have : m.IsPrime := hm_max.isPrime
@@ -222,7 +222,7 @@ theorem span_range_choose_eq_top (I : Ideal R)
     rw [hp₀, Ideal.mem_comap, Ideal.Quotient.eq_zero_iff_mem.mpr hx]
     exact m.zero_mem
   set p : {p : PrimeSpectrum R // I ≤ p.asIdeal} := ⟨⟨p₀, inferInstance⟩, hIp₀⟩
-  have hg : (hI p.1 p.2).choose ∉ p.1.asIdeal := (hI p.1 p.2).choose_spec.1
+  have hg : (hI p.val p.property).choose ∉ p.val.asIdeal := (hI p.val p.property).choose_spec.1
   exact hg (hm_le (Ideal.subset_span (Set.mem_range_self p)))
 
 /-- For `J = (f_1, ..., f_r)` in `R_g`, the graded piece `J R_g / J^2 R_g` is `R_g`-linearly
@@ -555,7 +555,7 @@ theorem cotangentMapAway_isLocalizedModule (I : Ideal R) (g : R)
     refine ⟨⟨(algebraMap R (Module.End R J.Cotangent)) (g^n), e, ?_, ?_⟩,
         rfl⟩
     · ext m
-      simp only [Module.End.mul_apply, Module.End.one_apply]
+      simp only [mul_apply_eq_comp, one_apply_eq_self]
       change ((algebraMap R (Module.End R J.Cotangent)) (g^n))
           ((↑u⁻¹ : Localization.Away g) • m) = m
       rw [Module.algebraMap_end_apply,
@@ -564,7 +564,7 @@ theorem cotangentMapAway_isLocalizedModule (I : Ideal R) (g : R)
           (IsScalarTower.algebraMap_smul _ _ _).symm,
         map_pow, ← hu, smul_smul, ← Units.val_mul, mul_inv_cancel, Units.val_one, one_smul]
     · ext m
-      simp only [Module.End.mul_apply, Module.End.one_apply]
+      simp only [mul_apply_eq_comp, one_apply_eq_self]
       change (↑u⁻¹ : Localization.Away g)
           • ((algebraMap R (Module.End R J.Cotangent)) (g^n)) m = m
       rw [Module.algebraMap_end_apply,
@@ -694,7 +694,7 @@ theorem nonempty_cotangent_localizedAway_semilinearEquiv (I : Ideal R) (g : R)
       = ((t:R)) • (C ((Ideal.Quotient.mk J) s) • eR x) := by
     rw [hLHS, hRHS]
   have hunit : IsUnit (algebraMap R (Localization.Away (algebraMap R (R ⧸ I) g)) (t:R)) := by
-    obtain ⟨n, hn⟩ := t.2
+    obtain ⟨n, hn⟩ := t.property
     rw [← hn, map_pow,
       IsScalarTower.algebraMap_apply R (R ⧸ I) (Localization.Away (algebraMap R (R ⧸ I) g)) g]
     exact (IsLocalization.Away.algebraMap_isUnit (algebraMap R (R ⧸ I) g)).pow n
@@ -780,21 +780,21 @@ theorem cotangent_finite (I : Ideal R)
     (hI : IsQuasiregularIdeal I) : Module.Finite (R ⧸ I) I.Cotangent := by
   refine Module.Finite.of_localizationSpan
     (Set.range fun p : {p : PrimeSpectrum R // I ≤ p.asIdeal} ↦
-      algebraMap R (R ⧸ I) (hI p.1 p.2).choose)
+      algebraMap R (R ⧸ I) (hI p.val p.property).choose)
     (span_range_choose_eq_top I hI) ?_
   rintro ⟨g, p, rfl⟩
-  exact cotangent_localizedAway_finite I hI p.1 p.2
+  exact cotangent_localizedAway_finite I hI p.val p.property
 
 /-- If `I` is a quasi-regular ideal, then `I/I²` is a finitely presented `R/I`-module. -/
 @[sga "6 VII 1.6" "partial"]
 theorem cotangent_finitePresentation (I : Ideal R)
     (hI : IsQuasiregularIdeal I) : Module.FinitePresentation (R ⧸ I) I.Cotangent := by
   set f : {p : PrimeSpectrum R // I ≤ p.asIdeal} → R ⧸ I :=
-    fun p ↦ algebraMap R (R ⧸ I) (hI p.1 p.2).choose
+    fun p ↦ algebraMap R (R ⧸ I) (hI p.val p.property).choose
   have hcov : Ideal.span (Set.range f) = ⊤ := span_range_choose_eq_top I hI
   refine Module.FinitePresentation.of_localizationSpan_range f hcov fun p ↦ ?_
-  have := cotangent_localizedAway_isFree I hI p.1 p.2
-  have := cotangent_localizedAway_finite I hI p.1 p.2
+  have := cotangent_localizedAway_isFree I hI p.val p.property
+  have := cotangent_localizedAway_finite I hI p.val p.property
   exact Module.finitePresentation_of_projective _ _
 
 /-- If `I` is a quasi-regular ideal, then `I/I²` is a projective `R/I`-module. -/
@@ -804,13 +804,13 @@ theorem cotangent_projective (I : Ideal R)
   have : Module.FinitePresentation (R ⧸ I) I.Cotangent := cotangent_finitePresentation I hI
   rw [← Module.freeLocus_eq_univ_iff]
   set f : {p : PrimeSpectrum R // I ≤ p.asIdeal} → R ⧸ I :=
-    fun p ↦ algebraMap R (R ⧸ I) (hI p.1 p.2).choose
+    fun p ↦ algebraMap R (R ⧸ I) (hI p.val p.property).choose
   have hsub : ∀ p, (↑(PrimeSpectrum.basicOpen (f p)) : Set (PrimeSpectrum (R ⧸ I)))
       ⊆ Module.freeLocus (R ⧸ I) I.Cotangent := by
     intro p
     refine (Module.basicOpen_subset_freeLocus_iff).mpr ?_
     have : Module.Free (Localization.Away (f p)) (LocalizedModule.Away (f p) I.Cotangent) :=
-      cotangent_localizedAway_isFree I hI p.1 p.2
+      cotangent_localizedAway_isFree I hI p.val p.property
     exact Module.Projective.of_free
   have htop : (⨆ p, PrimeSpectrum.basicOpen (f p)) = ⊤ :=
     (PrimeSpectrum.iSup_basicOpen_eq_top_iff).mpr (span_range_choose_eq_top I hI)
@@ -853,6 +853,6 @@ theorem isQuasiregularIdeal_fg {I : Ideal R} (hI : IsQuasiregularIdeal' I) : I.F
     obtain ⟨m, hm, hsub⟩ := Ideal.exists_le_maximal _ hne
     obtain ⟨g, hgt, hgm⟩ := hcover ⟨m, hm.isPrime⟩
     exact hgm (hsub (Ideal.subset_span hgt))
-  exact Ideal.fg_of_localizationSpan _ hspan_top fun g ↦ g.2
+  exact Ideal.fg_of_localizationSpan _ hspan_top fun g ↦ g.property
 
 end Quasiregular

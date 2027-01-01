@@ -491,7 +491,7 @@ theorem kerIota_val_app {X Y : SheafOfModules.{m} R} (g : X ⟶ Y) (U : Cᵒᵖ)
 /-- The inclusion of the kernel is annihilated by the morphism. -/
 theorem kerIota_comp {X Y : SheafOfModules.{m} R} (g : X ⟶ Y) : kerIota g ≫ g = 0 := by
   ext U z
-  exact z.2
+  exact z.property
 
 /-- The factorization of a morphism annihilated by `g` through the kernel of `g`. -/
 noncomputable def kerLift {X Y Z : SheafOfModules.{m} R} {g : X ⟶ Y} (h : Z ⟶ X)
@@ -530,7 +530,7 @@ theorem smul_mem_ker {M N : GradedModule.{t, a, m} A} (f : M ⟶ N) (n i : ℤ) 
     (x : (kerObj (f.app n)).val.obj U) (y : (A.piece i).val.obj U) :
     M.smul n i U x.val y ∈ (kerSubmodule (f.app (n + i))).obj U := by
   rw [mem_kerSubmodule, f.map_smul,
-    (mem_kerSubmodule (f.app n) U x.val).mp x.2, map_zero, AddMonoidHom.zero_apply]
+    (mem_kerSubmodule (f.app n) U x.val).mp x.property, map_zero, AddMonoidHom.zero_apply]
 
 /-- The degreewise kernel of a homomorphism of graded modules, with the restricted action. -/
 noncomputable def ker {M N : GradedModule.{t, a, m} A} (f : M ⟶ N) :
@@ -1524,6 +1524,10 @@ instance hasCoproducts : HasColimitsOfShape (Discrete ι) (GradedModule.{t, a, m
     have : HasColimit (Discrete.functor (F.obj ∘ Discrete.mk)) :=
       HasColimit.mk ⟨_, directSumIsColimit (F.obj ∘ Discrete.mk)⟩
     exact hasColimit_of_iso Discrete.natIsoFunctor
+
+/-- Graded modules over a sheaf of graded algebras have all direct sums indexed by types in the
+universe of their sections, by `SheafOfModules.GradedModule.hasCoproducts`. -/
+instance : HasCoproducts.{m} (GradedModule.{t, a, m} A) where
 
 /-- **Taking a fixed homogeneous component commutes with set-indexed direct sums.** -/
 @[stacks 0FR0 "direct_sums"]

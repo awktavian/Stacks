@@ -57,7 +57,7 @@ theorem ringKrullDim_quotient_span_singleton_lt_of_avoidsTopMinimalPrimes
   obtain ⟨r, hrmin, hrle⟩ := Ideal.exists_minimalPrimes_le
     (I := (⊥ : Ideal A)) (J := q.head.asIdeal) bot_le
   have hfmem : f ∈ q.head.asIdeal :=
-    (PrimeSpectrum.mem_zeroLocus _ _).mp p.head.2 (Ideal.subset_span (Set.mem_singleton f))
+    (PrimeSpectrum.mem_zeroLocus _ _).mp p.head.property (Ideal.subset_span (Set.mem_singleton f))
   rcases eq_or_ne r q.head.asIdeal with rfl | heq
   · let t : LTSeries (PrimeSpectrum.zeroLocus (q.head.asIdeal : Set A)) :=
       { length := q.length
@@ -98,6 +98,6 @@ theorem Module.supportDim_quotSMulTop_lt_of_avoidsTopMinimalPrimes
     (ringKrullDim_quotient_span_singleton_lt_of_avoidsTopMinimalPrimes A d hd f hf)
   rw [← Module.supportDim_quotient_eq_ringKrullDim (Ideal.span {f})]
   exact Order.krullDim_le_of_strictMono (fun p : Module.support A (QuotSMulTop f M) =>
-    (⟨p.1, hsupp p.2⟩ : Module.support A (A ⧸ Ideal.span {f}))) fun _ _ h => h
+    (⟨p.val, hsupp p.property⟩ : Module.support A (A ⧸ Ideal.span {f}))) fun _ _ h => h
 
 end

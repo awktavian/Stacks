@@ -45,8 +45,8 @@ the limit through `AdicCompletion.liftRingHom` gives `A^ → B^` directly.
 * `IsDiscreteValuationRing.adicCompletionFractionFieldMap` and
   `algebraAdicCompletionFractionFieldMap`: the horizontal map `K^ → L^` of fraction fields, the one
   map of the square that is not definitional.
-* `IsDiscreteValuationRing.isSeparableExtension_residueField_adicCompletionMap`: separability of
-  the residue extension survives completion.
+* `IsDiscreteValuationRing.isTranscendentalSeparable_residueField_adicCompletionMap`: separability
+  of the residue extension survives completion.
 * `IsDiscreteValuationRing.charP_residueField_adicCompletion` and
   `perfectField_residueField_adicCompletion`: the residue characteristic and perfectness of the
   residue field survive completion. These are what let a theorem stated over a perfect residue
@@ -153,7 +153,7 @@ The maximal ideal of `A^` is extended from `A`, so its image under `A^ → B^` i
 `maximalIdeal A` along `A → B → B^` by the commuting square, and that lands in `maximalIdeal B^`
 because `A → B` is local and `maximalIdeal B^` is extended from `B`. -/
 theorem isLocalHom_adicCompletionMap : IsLocalHom (adicCompletionMap A B) := by
-  refine ((IsLocalRing.local_hom_TFAE (adicCompletionMap A B)).out 1 3 rfl rfl).mpr ?_
+  refine ((IsLocalRing.local_hom_tfae (adicCompletionMap A B)).out 1 3 rfl rfl).mpr ?_
   rw [AdicCompletion.maximalIdeal_eq_map, Ideal.map_map, adicCompletionMap_comp_algebraMap,
     ← Ideal.map_map, AdicCompletion.maximalIdeal_eq_map]
   exact Ideal.map_mono (IsLocalRing.map_maximalIdeal_le (algebraMap A B))
@@ -462,12 +462,12 @@ The transport is through formal smoothness, which is where the two halves of the
 separately: `κ_B ≃ₐ[κ_A] κ_{B^}` moves formal smoothness *over `κ_A`* to the completed target, and
 then `κ_A → κ_{A^}` being an isomorphism — hence formally unramified — lets
 `Algebra.FormallySmooth.of_restrictScalars` move the base up as well. -/
-theorem isSeparableExtension_residueField_adicCompletionMap
-    (hsep : Algebra.IsSeparableExtension (ResidueField A) (ResidueField B)) :
+theorem isTranscendentalSeparable_residueField_adicCompletionMap
+    (hsep : Algebra.IsTranscendentalSeparable (ResidueField A) (ResidueField B)) :
     letI := algebraAdicCompletion A B
     letI : IsLocalHom (algebraMap (AdicCompletion (maximalIdeal A) A)
       (AdicCompletion (maximalIdeal B) B)) := isLocalHom_adicCompletionMap A B
-    Algebra.IsSeparableExtension (ResidueField (AdicCompletion (maximalIdeal A) A))
+    Algebra.IsTranscendentalSeparable (ResidueField (AdicCompletion (maximalIdeal A) A))
       (ResidueField (AdicCompletion (maximalIdeal B) B)) := by
   let := algebraAdicCompletion A B
   let : IsLocalHom (algebraMap (AdicCompletion (maximalIdeal A) A)
@@ -476,7 +476,7 @@ theorem isSeparableExtension_residueField_adicCompletionMap
   let := isLocalHom_algebraMap_adicCompletion A B
   let := isScalarTower_adicCompletion A B
   let : Algebra.FormallySmooth (ResidueField A) (ResidueField B) :=
-    (Algebra.FormallySmooth.iff_isSeparableExtension _ _).mpr hsep
+    (Algebra.FormallySmooth.iff_isTranscendentalSeparable _ _).mpr hsep
   let : Algebra.FormallySmooth (ResidueField A)
       (ResidueField (AdicCompletion (maximalIdeal B) B)) :=
     Algebra.FormallySmooth.of_equiv (AlgEquiv.ofBijective
@@ -494,7 +494,7 @@ theorem isSeparableExtension_residueField_adicCompletionMap
     Algebra.FormallySmooth.of_restrictScalars (ResidueField A)
       (ResidueField (AdicCompletion (maximalIdeal A) A))
       (ResidueField (AdicCompletion (maximalIdeal B) B))
-  exact (Algebra.FormallySmooth.iff_isSeparableExtension _ _).mp hfs
+  exact (Algebra.FormallySmooth.iff_isTranscendentalSeparable _ _).mp hfs
 
 /-- **The tame hypothesis survives completion.**
 
@@ -502,19 +502,19 @@ This is the disjunction that `exists_finite_extension_isWeakSolution_of_tame_or_
 `A → B`, transported to `A^ → B^`: the residue characteristic is unchanged
 (`ringChar_residueField_adicCompletion`), the ramification index is unchanged
 (`ramificationIdx_adicCompletionMap`), and the residue extension stays separable
-(`isSeparableExtension_residueField_adicCompletionMap`). It is what lets the complete case of Epp's
-theorem be applied to the completed square. -/
+(`isTranscendentalSeparable_residueField_adicCompletionMap`). It is what lets the complete case of
+Epp's theorem be applied to the completed square. -/
 theorem tame_adicCompletionMap
     (htame : ringChar (ResidueField A) = 0 ∨
       Nat.Coprime (ringChar (ResidueField A)) (ramificationIndex A B) ∧
-        Algebra.IsSeparableExtension (ResidueField A) (ResidueField B)) :
+        Algebra.IsTranscendentalSeparable (ResidueField A) (ResidueField B)) :
     letI := algebraAdicCompletion A B
     letI := isExtension_adicCompletionMap A B
     ringChar (ResidueField (AdicCompletion (maximalIdeal A) A)) = 0 ∨
       Nat.Coprime (ringChar (ResidueField (AdicCompletion (maximalIdeal A) A)))
           (ramificationIndex (AdicCompletion (maximalIdeal A) A)
             (AdicCompletion (maximalIdeal B) B)) ∧
-        Algebra.IsSeparableExtension (ResidueField (AdicCompletion (maximalIdeal A) A))
+        Algebra.IsTranscendentalSeparable (ResidueField (AdicCompletion (maximalIdeal A) A))
           (ResidueField (AdicCompletion (maximalIdeal B) B)) := by
   let := algebraAdicCompletion A B
   let := isExtension_adicCompletionMap A B
@@ -524,7 +524,7 @@ theorem tame_adicCompletionMap
   rw [ringChar_residueField_adicCompletion A, he]
   rcases htame with h | ⟨hcop, hsep⟩
   · exact Or.inl h
-  · exact Or.inr ⟨hcop, isSeparableExtension_residueField_adicCompletionMap A B hsep⟩
+  · exact Or.inr ⟨hcop, isTranscendentalSeparable_residueField_adicCompletionMap A B hsep⟩
 
 end ResidueSquare
 

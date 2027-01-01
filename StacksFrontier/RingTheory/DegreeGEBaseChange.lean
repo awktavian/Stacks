@@ -76,7 +76,7 @@ variable (A B) in
 /-- **The comparison map `𝔪ⁿ ⟶ 𝔪ⁿ_B`**, `A`-linear, given by `map (algebraMap A B)` on
 coefficients. -/
 def degreeGEMap (n : ℕ) : degreeGE σ A n →ₗ[A] degreeGE σ B n where
-  toFun p := ⟨map (algebraMap A B) (p : MvPolynomial σ A), map_mem_degreeGE σ p.2⟩
+  toFun p := ⟨map (algebraMap A B) (p : MvPolynomial σ A), map_mem_degreeGE σ p.property⟩
   map_add' _ _ := Subtype.ext (map_add (MvPolynomial.map (algebraMap A B)) _ _)
   map_smul' a p := Subtype.ext
     ((mapAlgHom (R := A) (σ := σ) (Algebra.ofId A B)).toLinearMap.map_smul a

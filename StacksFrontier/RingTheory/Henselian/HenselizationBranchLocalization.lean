@@ -104,12 +104,12 @@ theorem isReduced_quotient_map_localizationAtPrime_of_isReduced_fiber
   let α := PrimeSpectrum.preimageEquivFiber R S (⟨p, ‹p.IsPrime›⟩ : PrimeSpectrum R)
   let qbar : PrimeSpectrum (p.Fiber S) := α ⟨⟨q, ‹q.IsPrime›⟩, hq⟩
   have hunder : Ideal.comap (Algebra.TensorProduct.includeRight.toRingHom) qbar.asIdeal = q := by
-    change (α.invFun qbar).1.asIdeal = q
+    change (α.invFun qbar).val.asIdeal = q
     simpa [qbar, α, PrimeSpectrum.preimageEquivFiber] using
       congrArg
         (fun z : {r : PrimeSpectrum S //
             PrimeSpectrum.comap (algebraMap R S) r = (⟨p, ‹p.IsPrime›⟩ : PrimeSpectrum R)} =>
-          z.1.asIdeal)
+          z.val.asIdeal)
         (α.left_inv ⟨⟨q, ‹q.IsPrime›⟩, hq⟩)
   have : IsReduced (p.Fiber S) := hred
   have : IsReduced (Localization.AtPrime qbar.asIdeal) :=

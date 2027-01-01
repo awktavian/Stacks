@@ -187,13 +187,13 @@ theorem eq_zero_of_mem_span_of_sum_lt {r : ℕ} (f : Fin r → S) (deg : Fin r �
     rw [hsum, coe_decompose_sum 𝒨]
     refine Finset.sum_eq_zero fun k _ => ?_
     have hmem : ((DirectSum.decompose 𝒮 (cf j) k : S)) • y j ∈ 𝒨 ((k : ℤ) + c j) :=
-      SetLike.GradedSMul.smul_mem (DirectSum.decompose 𝒮 (cf j) k).2 (hy j)
+      SetLike.GradedSMul.smul_mem (DirectSum.decompose 𝒮 (cf j) k).property (hy j)
     by_cases hkn : (k : ℤ) + c j = n
     · have hlt : ∑ i, N i j * deg i < k := by
         have hnj := hn j
         omega
       rw [smul_eq_zero_of_mem_grade 𝒮 f deg hfdeg hgen (y j) (fun i => N i j)
-        (fun i => hN i j) hlt (DirectSum.decompose 𝒮 (cf j) k).2]
+        (fun i => hN i j) hlt (DirectSum.decompose 𝒮 (cf j) k).property]
       simp
     · rw [DirectSum.decompose_of_mem_ne 𝒨 hmem hkn]
   -- so the degree-`n` component of `x` vanishes, and `x` is its own degree-`n` component

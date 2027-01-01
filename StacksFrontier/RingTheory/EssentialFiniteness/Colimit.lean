@@ -206,7 +206,7 @@ noncomputable def psiMap (R S : Type u) [CommRing R] [CommRing S]
     locAt R A →+* locAt S B :=
   IsLocalization.lift (M := ((IsLocalRing.maximalIdeal R).comap A.val).primeCompl)
     (g := (algebraMap B (locAt S B)).comp
-      ((φ.comp A.val).codRestrict B fun x => (hc x x.2 : φ.comp A.val x ∈ B)))
+      ((φ.comp A.val).codRestrict B fun x => (hc x x.property : φ.comp A.val x ∈ B)))
     fun y => by
       rw [RingHom.comp_apply]
       exact IsLocalization.map_units (M := ((IsLocalRing.maximalIdeal S).comap B.val).primeCompl)
@@ -222,7 +222,7 @@ variable (R S : Type u) [CommRing R] [CommRing S] [IsLocalRing R] [IsLocalRing S
 @[simp]
 theorem psiMap_algebraMap (x : A) :
     psiMap R S φ A B hc (algebraMap A (locAt R A) x) =
-      algebraMap B (locAt S B) ⟨φ x, hc x x.2⟩ := by
+      algebraMap B (locAt S B) ⟨φ x, hc x x.property⟩ := by
   rw [psiMap, IsLocalization.lift_eq]; rfl
 
 /-- `psiMap` is a local homomorphism. -/
@@ -671,7 +671,7 @@ noncomputable abbrev Sgens {R S : Type} [CommRing R] [CommRing S] [Algebra R S]
 
 /-- The target generating set in `S` for index `A`: the images `φ '' A` of `A`
 together with the fixed essential-finite-type generators `xᵢ`. -/
-def Sset {R S : Type} [CommRing R] [CommRing S] [Algebra R S]
+noncomputable def Sset {R S : Type} [CommRing R] [CommRing S] [Algebra R S]
     (hft : Algebra.EssFiniteType R S) (A : Finset R) : Set S :=
   (algebraMap R S) '' (↑A : Set R) ∪ (↑(Sgens hft) : Set S)
 
@@ -918,9 +918,6 @@ lemma Rleg_map {A B : Idx R} (h : A ⟶ B) (y : Localization.AtPrime (RA A)) :
     Rleg R B ((ConcreteCategory.hom ((Rfun R).map h)) y) = Rleg R A y :=
   cocone_leg_map (Rcocone R) h y
 
--- needed: without it `Rdesc_injective` fails: Tactic `rewrite` failed: Did not find an occurrence
--- of the pat…
-set_option backward.isDefEq.respectTransparency false in
 /-- The map `colimit (Rfun R) → R` induced by the cocone `Rcocone` is injective. -/
 lemma Rdesc_injective :
     Function.Injective (ConcreteCategory.hom (colimit.desc (Rfun R) (Rcocone R))) :=
@@ -931,8 +928,6 @@ lemma Rdesc_bijective :
     Function.Bijective (ConcreteCategory.hom (colimit.desc (Rfun R) (Rcocone R))) :=
   ⟨Rdesc_injective R, Rdesc_surjective R⟩
 
--- needed: without it `Rcolimit_desc_iso` fails: failed to synthesize instance of type class
-set_option backward.isDefEq.respectTransparency false in
 /-- The colimit of `Rfun R` is isomorphic to `R`, compatibly with the legs `Rleg`. -/
 lemma Rcolimit_desc_iso :
     ∃ iR : colimit (Rfun R) ≅ CommRingCat.of R,
@@ -978,9 +973,6 @@ lemma Sleg_injective (R S : Type) [CommRing R] [CommRing S] [Algebra R S]
   lift_injective_of_injective (S := Localization.AtPrime (SA hft A)) (M := (SA hft A).primeCompl) _
     Subtype.val_injective
 
--- needed: without it `Sleg_map` fails: Tactic `rewrite` failed: Did not find an occurrence of the
--- pat…
-set_option backward.isDefEq.respectTransparency false in
 /-- The cocone legs are compatible with the transition maps of `Sfun R S hft`. -/
 lemma Sleg_map (R S : Type) [CommRing R] [CommRing S] [Algebra R S]
     [IsLocalRing R] [IsLocalRing S] (hft : Algebra.EssFiniteType R S)
@@ -1059,9 +1051,6 @@ lemma Sdesc_surjective (R S : Type) [CommRing R] [CommRing S] [Algebra R S]
     Function.Surjective (ConcreteCategory.hom (colimit.desc (Sfun R S hft) (Scocone R S hft))) :=
   colimit_desc_surjective _ _ (Sleg_surj R S hft)
 
--- needed: without it `Sdesc_injective` fails: Tactic `rewrite` failed: Did not find an occurrence
--- of the pat…
-set_option backward.isDefEq.respectTransparency false in
 /-- The map `colimit (Sfun R S hft) → S` induced by the cocone `Scocone` is injective. -/
 lemma Sdesc_injective (R S : Type) [CommRing R] [CommRing S] [Algebra R S]
     [IsLocalRing R] [IsLocalRing S] (hft : Algebra.EssFiniteType R S) :
@@ -1074,8 +1063,6 @@ lemma Sdesc_bijective (R S : Type) [CommRing R] [CommRing S] [Algebra R S]
     Function.Bijective (ConcreteCategory.hom (colimit.desc (Sfun R S hft) (Scocone R S hft))) :=
   ⟨Sdesc_injective R S hft, Sdesc_surjective R S hft⟩
 
--- needed: without it `Scolimit_desc_iso` fails: failed to synthesize instance of type class
-set_option backward.isDefEq.respectTransparency false in
 /-- The colimit of `Sfun` is `CommRingCat.of S`, via the legs `Sleg`.
 Same shape as for `Rfun`, but the surjectivity half is harder: it uses `EssFiniteType.cond`
 (`S` is the localization of `adjoin R (Sgens hft)` at the units-submonoid), the
@@ -1332,7 +1319,7 @@ lemma localizationOfQuotient_holds (hft : Algebra.EssFiniteType R S) (i j : Idx 
     | add x y hx hy ihx ihy =>
         have heq : (⟨x + y, Subalgebra.add_mem _ hx hy⟩ : Algebra.adjoin ℤ (Sset hft j))
             = ⟨x, hx⟩ + ⟨y, hy⟩ := rfl
-        rw [heq, map_add]
+        rw [heq, RingHom.map_add]
         exact Subring.add_mem _ ihx ihy
     | mul x y hx hy ihx ihy =>
         have heq : (⟨x * y, Subalgebra.mul_mem _ hx hy⟩ : Algebra.adjoin ℤ (Sset hft j))

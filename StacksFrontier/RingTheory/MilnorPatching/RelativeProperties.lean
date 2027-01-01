@@ -158,15 +158,15 @@ public theorem relativelyFlatModulesEquivalenceOverFibreProduct
           compatiblePairsModule.{u} s.toD s.toC' s.DtoC s.C'toC s.relativeSquare_comm X)
       (adj : E ⊣ F),
       (∀ (L : ModuleCat.{u} D') (X) (h : L ⟶ F.obj X) (l : L),
-          (e X (h l)).1.1 =
+          (e X (h l)).val.1 =
               ((adj.homEquiv L X).symm h).fst
                 ((1 : s.D) ⊗ₜ[D',s.toD] l) ∧
-            (e X (h l)).1.2 =
+            (e X (h l)).val.2 =
               ((adj.homEquiv L X).symm h).snd
                 ((1 : s.C') ⊗ₜ[D',s.toC'] l)) ∧
         (∀ {X Y} (f : X ⟶ Y) (p : F.obj X),
-          (e Y (F.map f p)).1.1 = f.fst (e X p).1.1 ∧
-            (e Y (F.map f p)).1.2 = f.snd (e X p).1.2) ∧
+          (e Y (F.map f p)).val.1 = f.fst (e X p).val.1 ∧
+            (e Y (F.map f p)).val.2 = f.snd (e X p).val.2) ∧
         IsIso adj.counit ∧
         (∀ X, flatTarget X → flatSource (F.obj X)) ∧
         (∀ L, flatSource L → IsIso (adj.unit.app L)) ∧
@@ -208,8 +208,8 @@ public theorem relativelyFlatModulesEquivalenceOverFibreProduct
           (1 : s.C') ⊗ₜ[D',s.toC'] x := by
       simpa only [map_one] using s.restrictionSquareIso_inv_snd_tmul (F_r.obj X) 1 x
     have hcoord (x : F_r.obj X) :
-        (e_b (R.obj X) (h x)).1.1 = (e_r X x).1.1 ∧
-        (e_b (R.obj X) (h x)).1.2 = (e_r X x).1.2 := by
+        (e_b (R.obj X) (h x)).val.1 = (e_r X x).val.1 ∧
+        (e_b (R.obj X) (h x)).val.2 = (e_r X x).val.2 := by
       have hb := form_b (S.obj (F_r.obj X)) (R.obj X) h x
       have hr := form_r (F_r.obj X) X (𝟙 _) x
       have hzx : (adj_b.homEquiv (S.obj (F_r.obj X)) (R.obj X)).symm h = z :=
@@ -221,20 +221,20 @@ public theorem relativelyFlatModulesEquivalenceOverFibreProduct
         change (adj_r.counit.app X).fst
           ((α.inv.app (F_r.obj X)).fst
             ((1 : B) ⊗ₜ[base.fibreProduct,base.pullbackCone.fst.hom]
-              (show S.obj (F_r.obj X) from x))) = (e_r X x).1.1
+              (show S.obj (F_r.obj X) from x))) = (e_r X x).val.1
         rw [αfst_unit_inv]
         have hr1 := hr.1
-        change (e_r X x).1.1 = (adj_r.counit.app X).fst
+        change (e_r X x).val.1 = (adj_r.counit.app X).fst
           ((1 : s.D) ⊗ₜ[D',s.toD] x) at hr1
         exact hr1.symm
       · rw [hb.2]
         change (adj_r.counit.app X).snd
           ((α.inv.app (F_r.obj X)).snd
             ((1 : A') ⊗ₜ[base.fibreProduct,base.pullbackCone.snd.hom]
-              (show S.obj (F_r.obj X) from x))) = (e_r X x).1.2
+              (show S.obj (F_r.obj X) from x))) = (e_r X x).val.2
         rw [αsnd_unit_inv]
         have hr2 := hr.2
-        change (e_r X x).1.2 = (adj_r.counit.app X).snd
+        change (e_r X x).val.2 = (adj_r.counit.app X).snd
           ((1 : s.C') ⊗ₜ[D',s.toC'] x) at hr2
         exact hr2.symm
     have hinj : Function.Injective (h : S.obj (F_r.obj X) → F_b.obj (R.obj X)) := by
@@ -242,18 +242,18 @@ public theorem relativelyFlatModulesEquivalenceOverFibreProduct
       apply (e_r X).injective
       apply Subtype.ext
       apply Prod.ext
-      · have hz := congrArg (fun t => (e_b (R.obj X) t).1.1) hxy
+      · have hz := congrArg (fun t => (e_b (R.obj X) t).val.1) hxy
         exact (hcoord x).1.symm.trans (hz.trans (hcoord y).1)
-      · have hz := congrArg (fun t => (e_b (R.obj X) t).1.2) hxy
+      · have hz := congrArg (fun t => (e_b (R.obj X) t).val.2) hxy
         exact (hcoord x).2.symm.trans (hz.trans (hcoord y).2)
     have hsurj : Function.Surjective
         (h : S.obj (F_r.obj X) → F_b.obj (R.obj X)) := by
       intro y
       let p := e_b (R.obj X) y
-      have hp : X.iso.hom ((1 : s.C) ⊗ₜ[s.D,s.DtoC] (show X.fst from p.1.1)) =
-          (1 : s.C) ⊗ₜ[s.C',s.C'toC] (show X.snd from p.1.2) :=
-        (compatiblePairs_restrictScalars_iff s X p.1.1 p.1.2).mpr p.2
-      let pr : CompatiblePairs s.DtoC s.C'toC X := ⟨p.1, hp⟩
+      have hp : X.iso.hom ((1 : s.C) ⊗ₜ[s.D,s.DtoC] (show X.fst from p.val.1)) =
+          (1 : s.C) ⊗ₜ[s.C',s.C'toC] (show X.snd from p.val.2) :=
+        (compatiblePairs_restrictScalars_iff s X p.val.1 p.val.2).mpr p.property
+      let pr : CompatiblePairs s.DtoC s.C'toC X := ⟨p.val, hp⟩
       let x : F_r.obj X := (e_r X).symm pr
       refine ⟨x, ?_⟩
       apply (e_b (R.obj X)).injective
@@ -400,11 +400,11 @@ public theorem finite_relativeRightAdjoint_obj_of_finite_components
   let : Algebra base.fibreProduct A :=
     (RelativeModuleFibreProductSituation.toA (base := base)).toAlgebra
   have he_fst (z : F₀.obj X) :
-      (e X z).1.1 = (adj₀.counit.app X).fst ((1 : s.D) ⊗ₜ[D',s.toD] z) := by
+      (e X z).val.1 = (adj₀.counit.app X).fst ((1 : s.D) ⊗ₜ[D',s.toD] z) := by
     rw [← adj₀.homEquiv_symm_id X]
     exact (he (F₀.obj X) X (𝟙 _) z).1
   have he_snd (z : F₀.obj X) :
-      (e X z).1.2 = (adj₀.counit.app X).snd ((1 : s.C') ⊗ₜ[D',s.toC'] z) := by
+      (e X z).val.2 = (adj₀.counit.app X).snd ((1 : s.C') ⊗ₜ[D',s.toC'] z) := by
     rw [← adj₀.homEquiv_symm_id X]
     exact (he (F₀.obj X) X (𝟙 _) z).2
   let cB0 : (ModuleCat.extendScalars s.toD).obj (F₀.obj X) ≃ₗ[s.D] X.fst :=
@@ -416,10 +416,10 @@ public theorem finite_relativeRightAdjoint_obj_of_finite_components
   have cB_apply (w) : cB w = (adj₀.counit.app X).fst w := rfl
   have cC_apply (w) : cC w = (adj₀.counit.app X).snd w := rfl
   have coord_fst (w : F₀.obj X) :
-      cB ((1 : s.D) ⊗ₜ[D'] w) = (e X w).1.1 :=
+      cB ((1 : s.D) ⊗ₜ[D'] w) = (e X w).val.1 :=
     (cB_apply _).trans (he_fst w).symm
   have coord_snd (w : F₀.obj X) :
-      cC ((1 : s.C') ⊗ₜ[D'] w) = (e X w).1.2 :=
+      cC ((1 : s.C') ⊗ₜ[D'] w) = (e X w).val.2 :=
     (cC_apply _).trans (he_snd w).symm
   have hXfst : Module.Finite s.D ((𝟭 _).obj X).fst := hN
   have hXsnd : Module.Finite s.C' ((𝟭 _).obj X).snd := hM
@@ -505,7 +505,7 @@ public theorem finite_relativeRightAdjoint_obj_of_finite_components
       rw [show (RelativeModuleFibreProductSituation.toB (base := base)) j = 0
         from hj, TensorProduct.tmul_zero]
     exact hle hd
-  have lift_fst (n : X.fst) : ∃ p ∈ P, (e X p).1.1 = n := by
+  have lift_fst (n : X.fst) : ∃ p ∈ P, (e X p).val.1 = n := by
     have hn : cB.symm n ∈ Submodule.span s.D
         (Set.range (show Fin r → (ModuleCat.extendScalars s.toD).obj (F₀.obj X) from y)) := by
       rw [hy]; trivial
@@ -527,7 +527,7 @@ public theorem finite_relativeRightAdjoint_obj_of_finite_components
       rw [TensorProduct.smul_tmul', restrictScalars_smul_one s.toD, hd]
       congr 1
   have lift_smul_snd (t : s.C') (ht : s.C'toC t = 0) (m : X.snd) :
-      ∃ z ∈ Q, (e X z).1.1 = 0 ∧ (e X z).1.2 = t • m := by
+      ∃ z ∈ Q, (e X z).val.1 = 0 ∧ (e X z).val.2 = t • m := by
     have hm : cC.symm m ∈ Submodule.span s.C'
         (Set.range (show Fin q → (ModuleCat.extendScalars s.toC').obj (F₀.obj X) from x)) := by
       rw [hx]; trivial
@@ -563,9 +563,9 @@ public theorem finite_relativeRightAdjoint_obj_of_finite_components
   have hPQ : P ⊔ Q = ⊤ := by
     apply top_unique
     intro z _
-    obtain ⟨p, hpP, hp⟩ := lift_fst (e X z).1.1
+    obtain ⟨p, hpP, hp⟩ := lift_fst (e X z).val.1
     let d := z - p
-    have hd_fst : (e X d).1.1 = 0 := by
+    have hd_fst : (e X d).val.1 = 0 := by
       rw [he_fst]
       change cB ((1 : s.D) ⊗ₜ[D'] (z - p)) = 0
       rw [TensorProduct.tmul_sub, map_sub]
@@ -575,12 +575,12 @@ public theorem finite_relativeRightAdjoint_obj_of_finite_components
         exact hp
       rw [hp', sub_self]
     let M' := X.snd
-    let θ : M' := (e X d).1.2
+    let θ : M' := (e X d).val.2
     have hθ : θ ∈ RingHom.ker s.C'toC • (⊤ : Submodule s.C' M') := by
       let : Algebra s.C' s.C := s.C'toC.toAlgebra
       rw [← ker_tensorProductMk_of_surjective s.C'toC hC'surj]
       change (1 : s.C) ⊗ₜ[s.C',s.C'toC] θ = 0
-      have hc := (e X d).2
+      have hc := (e X d).property
       rw [hd_fst, TensorProduct.tmul_zero, map_zero] at hc
       exact hc.symm
     have hθ' : θ ∈ RingHom.ker s.C'toC •
@@ -593,7 +593,7 @@ public theorem finite_relativeRightAdjoint_obj_of_finite_components
       lift_smul_snd (a m) (RingHom.mem_ker.mp (haI m)) m
     let vSum : F₀.obj X := ∑ m ∈ a.support, v m
     have hvSumQ : vSum ∈ Q := Submodule.sum_mem _ fun m _ ↦ hvQ m
-    have hvSum_fst : (e X vSum).1.1 = 0 := by
+    have hvSum_fst : (e X vSum).val.1 = 0 := by
       rw [he_fst]
       change cB ((1 : s.D) ⊗ₜ[D'] (∑ m ∈ a.support, v m)) = 0
       rw [cB.map_eq_zero_iff]
@@ -602,7 +602,7 @@ public theorem finite_relativeRightAdjoint_obj_of_finite_components
       intro m _
       rw [← cB.map_eq_zero_iff, coord_fst]
       exact hvfst m
-    have hvSum_snd : (e X vSum).1.2 = θ := by
+    have hvSum_snd : (e X vSum).val.2 = θ := by
       rw [he_snd]
       change cC ((1 : s.C') ⊗ₜ[D'] (∑ m ∈ a.support, v m)) = θ
       simp_rw [TensorProduct.tmul_sum, map_sum, coord_snd, hvsnd]
@@ -667,7 +667,6 @@ private noncomputable def extendScalarsAlgebraMapEquiv
       simp only [smul_tmul', eT, TensorProduct.congr_tmul, LinearEquiv.refl_apply]
       rfl
 
-set_option backward.isDefEq.respectTransparency false in
 private noncomputable def restrictScalarsAlgebraMapEquiv
     (R S M : Type*) [CommRing R] [CommRing S] [Algebra R S]
     [AddCommGroup M] [Module R M] [Module S M] [IsScalarTower R S M] :
@@ -927,7 +926,6 @@ private theorem tensorRestrictScalarsEquiv_tmul (p : P) (t : T) (m : M) :
       (1 ⊗ₜ[R] t) ⊗ₜ[S] (p • m) := by
   simp [tensorRestrictScalarsEquiv, tensorBaseChangeEquiv]
 
-set_option backward.isDefEq.respectTransparency false in
 private noncomputable def tensorRestrictScalarsLinearEquiv :
     ((P ⊗[R] T) ⊗[P] M) ≃ₗ[P ⊗[R] T]
       (ModuleCat.restrictScalars
@@ -1036,7 +1034,6 @@ private theorem finite_of_flat_of_finite_components
     ((((adjG.rightAdjointUniq adjF).app (E.obj L)).toLinearEquiv.symm)
       ≪≫ₗ (asIso (adjG.unit.app L)).toLinearEquiv.symm)
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem finitePresentation_of_flat_of_finitePresentation_components
     (hS : @Module.Flat base.fibreProduct D' _ _ (Module.compHom D' s.toD'))
     (L : ModuleCat.{u} D')
@@ -1096,7 +1093,6 @@ private theorem finitePresentation_of_flat_of_finitePresentation_components
         (R := D') (S := s.C') (ModuleCat.of D' (LinearMap.ker f))).symm)
   exact Module.finitePresentation_of_free_of_surjective f hf (Module.Finite.iff_fg.mp this)
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem finitePresentation_of_flat_of_finitePresentation_tensor
     (hS : @Module.Flat base.fibreProduct D' _ _ (Module.compHom D' s.toD'))
     (L : ModuleCat.{u} D')
@@ -1121,7 +1117,6 @@ private theorem finitePresentation_of_flat_of_finitePresentation_tensor
   · exact .of_equiv (extendScalarsAlgebraMapEquiv (R := D') (S := s.D) L).symm
   · exact .of_equiv (extendScalarsAlgebraMapEquiv (R := D') (S := s.C') L).symm
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem finitePresentation_of_flat_of_finitePresentation_tensor_large
     {E : Type v} [CommRing E]
     (t : RelativeModuleFibreProductSituation (D' := E) base)
@@ -1207,7 +1202,6 @@ private theorem finitePresentation_of_flat_of_finitePresentation_tensor_large
     finitePresentation_of_flat_of_finitePresentation_tensor t0 hE0 L0 hM0 hB0 hA0
   exact finitePresentation_of_semilinearEquiv eE em
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem finitePresentation_of_factorization
     {D'' : Type v} [CommRing D'']
     (L : ModuleCat.{u} D')

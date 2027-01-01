@@ -188,7 +188,7 @@ theorem baseChangeAct_mul (z w : (A.baseChange R').A) :
     | tmul a' s' =>
       refine TensorProduct.ext' fun m t => ?_
       rw [baseChange_tmul_mul_tmul]
-      rw [Module.End.mul_apply, baseChangeAct_tmul, baseChangeAct_tmul, baseChangeAct_tmul,
+      rw [mul_apply_eq_comp, baseChangeAct_tmul, baseChangeAct_tmul, baseChangeAct_tmul,
         MulOpposite.op_mul, mul_smul, mul_assoc]
 
 /-- The right action of `A' = A ⊗_R R'` on `M ⊗_R R'`, as a ring homomorphism from the opposite
@@ -382,7 +382,7 @@ by `a ⊗ 1`. -/
 theorem baseChange_leftAction (n q : ℤ) (a : A.grading n)
     (y : (baseChange A R').rightModule.grading q) :
     ((show (baseChange A R').rightModule.grading (q + n) from
-      ((baseChange A R').leftAction.1.action n a).v q (q + n) (by omega) y) :
+      ((baseChange A R').leftAction.val.action n a).v q (q + n) (by omega) y) :
         (baseChange A R').rightModule.M) =
       (((a : A.A) ᵍ⊗ₜ[R] (1 : R')) : A.grading ᵍ⊗[R] (degreeZero R R').grading) *
         (show A.grading ᵍ⊗[R] (degreeZero R R').grading from
@@ -443,7 +443,7 @@ theorem baseChangePureBilinear_balance (a : A.A) (x : M.M)
       | zero => simp
       | add y y' hy hy' => simp only [map_add, mul_add, hy, hy']
       | @homogeneous q y =>
-        exact baseChangePureBilinear_balance_of_mem A R' M p q n x.1 x.2 y.1 y.2 a
+        exact baseChangePureBilinear_balance_of_mem A R' M p q n x.val x.property y.val y.property a
 
 /-- **The right `A'`-action on `M ⊗_R R'` is the one the canonical map transports**: unbalancing
 a pure tensor and then acting by `b` is unbalancing the pure tensor multiplied by `b`. -/
@@ -465,11 +465,11 @@ theorem absUnbalance_mul (x : M.M) (y b : A.grading ᵍ⊗[R] (degreeZero R R').
 def baseChangeUnbalanceBalanced :
     Bimodule.BalancedBilinearMap M (baseChange A R') (baseChangeAbsoluteTensor M R') where
   toLinearMap := absUnbalance A (degreeZero R R') M
-  map_grading p q x y := absUnbalance_mem A (degreeZero R R') M p q x ⟨y.1, y.2⟩
+  map_grading p q x y := absUnbalance_mem A (degreeZero R R') M p q x ⟨y.val, y.property⟩
   map_d p x y := absUnbalance_d A (degreeZero R R') M p x y
   balance p q n x y a := by
     rw [baseChange_leftAction]
-    exact absUnbalance_balance A (degreeZero R R') M x.1 a.1 y.1
+    exact absUnbalance_balance A (degreeZero R R') M x.val a.val y.val
   map_right x y b := by
     rw [baseChange_op_smul]
     exact absUnbalance_mul A R' M x y b

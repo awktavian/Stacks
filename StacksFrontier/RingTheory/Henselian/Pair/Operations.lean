@@ -70,7 +70,7 @@ section
 
 private def mapIdempotents {R S : Type*} [CommRing R] [CommRing S] (f : R →+* S) :
     {e : R // IsIdempotentElem e} → {e : S // IsIdempotentElem e} :=
-  fun e ↦ ⟨f e, e.2.map f⟩
+  fun e ↦ ⟨f e, e.property.map f⟩
 
 private lemma mapIdempotents_bijective_of_surjective_of_ker_isNilpotent
     {R S : Type*} [CommRing R] [CommRing S] (f : R →+* S)
@@ -144,10 +144,10 @@ private def idemEquiv {R S : Type*} [CommRing R] [CommRing S] (e : R ≃+* S) :
     {x : R // IsIdempotentElem x} ≃ {x : S // IsIdempotentElem x} where
   toFun x := ⟨e x, by
     unfold IsIdempotentElem at x ⊢
-    rw [← map_mul, x.2]⟩
+    rw [← map_mul, x.property]⟩
   invFun x := ⟨e.symm x, by
     unfold IsIdempotentElem at x ⊢
-    rw [← map_mul, x.2]⟩
+    rw [← map_mul, x.property]⟩
   left_inv x := Subtype.ext (e.symm_apply_apply x)
   right_inv x := Subtype.ext (e.apply_symm_apply x)
 
@@ -169,7 +169,7 @@ private lemma inducesBijectionOnIdempotents_trans {R : Type*} [CommRing R]
   have he (x : {x : R // IsIdempotentElem x}) :
       idemEquiv e (idemMap (J.map (Ideal.Quotient.mk I)) (idemMap I x)) = idemMap J x := by
     apply Subtype.ext
-    change e (Ideal.Quotient.mk _ (Ideal.Quotient.mk I x.1)) = Ideal.Quotient.mk J x.1
+    change e (Ideal.Quotient.mk _ (Ideal.Quotient.mk I x.val)) = Ideal.Quotient.mk J x.val
     simp [e, e₀, q]
   have hfun : (idemEquiv e : _ → _) ∘ idemMap (J.map (Ideal.Quotient.mk I)) ∘ idemMap I =
       idemMap J := funext he
@@ -286,7 +286,7 @@ theorem isConnected_zeroLocus_add {A : Type u} [CommRing A] (I p : Ideal A)
   have hCidem : ∀ e : C, IsIdempotentElem e → e = 0 ∨ e = 1 := by
     intro e he
     obtain ⟨d, hd⟩ := hbij.2 ⟨e, he⟩
-    rcases IsIdempotentElem.iff_eq_zero_or_one.mp d.2 with hd0 | hd1
+    rcases IsIdempotentElem.iff_eq_zero_or_one.mp d.property with hd0 | hd1
     · left
       simpa [idemMap, hd0] using (congrArg Subtype.val hd).symm
     · right

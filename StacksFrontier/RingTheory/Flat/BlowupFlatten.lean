@@ -308,7 +308,7 @@ theorem exists_common_denominator {n t : ℕ} (γ : Fin t → MvPolynomial (Fin 
   obtain ⟨b, hb⟩ := IsLocalization.exist_integer_multiples (M := nonZeroDivisors R) (S := K)
     (Finset.univ.biUnion fun i : Fin t => (γ i).support.image (Sigma.mk i))
     fun p : (i : Fin t) × (Fin n →₀ ℕ) => (((γ p.1).coeff p.2 : valRing A) : K)
-  refine ⟨(b : R), nonZeroDivisors.ne_zero b.2, fun i => ?_⟩
+  refine ⟨(b : R), nonZeroDivisors.ne_zero b.property, fun i => ?_⟩
   have key : ∀ d : Fin n →₀ ℕ, ∃ y : R, d ∈ (γ i).support →
       (algebraMap R (valRing A)) y = (b : R) • (γ i).coeff d := by
     intro d

@@ -128,7 +128,7 @@ private theorem isUnit_algebraMap_of_notMem_comap {S : Type u} [CommRing S] {S' 
   rw [IsScalarTower.algebraMap_apply S S' T']
   refine IsLocalization.map_units T' (⟨algebraMap S S' (b : S), ?_⟩ : q'.primeCompl)
   intro hmem
-  exact b.2 ((SetLike.ext_iff.mp hq _).mpr (Ideal.mem_comap.mpr hmem))
+  exact b.property ((SetLike.ext_iff.mp hq _).mpr (Ideal.mem_comap.mpr hmem))
 
 /-- **A localization at a prime over `q` is a local extension of the localization at `q`.**
 If `q` is the contraction of `q'` along `S → S'`, then the induced map from the localization of
@@ -168,7 +168,7 @@ theorem isLocalHom_of_isLocalization_of_comap {S : Type u} [CommRing S] {S' : Ty
     refine (Ideal.unit_mul_mem_iff_mem _ hbunit).mp ?_
     rw [heq]
     exact hamem
-  exact ((IsLocalRing.local_hom_TFAE (algebraMap T T')).out 4 1).mp key
+  exact ((IsLocalRing.local_hom_tfae (algebraMap T T')).out 4 1).mp key
 
 /-- **The flat local extension over which a finite flat module becomes finitely presented,
 granted the spreading out.**
@@ -278,7 +278,7 @@ theorem RingHom.EssentiallyOfFinitePresentation.exists_isLocalization_atPrime
       fun _ hr => IsLocalRing.notMem_maximalIdeal.mp hr
   have hcomap : q.comap (algebraMap R A) = IsLocalRing.maximalIdeal R := by
     rw [hqdef, Ideal.comap_comap, ← IsScalarTower.algebraMap_eq R A T]
-    exact ((IsLocalRing.local_hom_TFAE φ).out 1 5).mp ‹IsLocalHom φ›
+    exact ((IsLocalRing.local_hom_tfae φ).out 1 5).mp ‹IsLocalHom φ›
   exact ⟨A, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, q, hqp,
     hloc, hcomap⟩
 
@@ -341,7 +341,7 @@ theorem exists_flatLocalExtension_finitePresentation_of_existsSpreadOut
   let : Module A M := Module.compHom M (algebraMap A T)
   have htAT : IsScalarTower A T M := IsScalarTower.of_algebraMap_smul fun _ _ => rfl
   have htRA : IsScalarTower R A M := IsScalarTower.of_algebraMap_smul fun r x => by
-    show algebraMap A T (algebraMap R A r) • x = φ r • x
+    change algebraMap A T (algebraMap R A r) • x = φ r • x
     rw [← IsScalarTower.algebraMap_apply R A T]
     rfl
   obtain ⟨N, hNfg, hNloc⟩ :=

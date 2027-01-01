@@ -122,7 +122,7 @@ theorem contraction_ιMulti (φ : Module.Dual R E) (q : ℕ) (v : Fin (q + 1) �
 `Koszul.contraction φ` to exterior powers. -/
 noncomputable def d (φ : Module.Dual R E) (n : ℕ) : (⋀[R]^(n + 1) E) →ₗ[R] (⋀[R]^n E) :=
   LinearMap.codRestrict _ (contraction φ ∘ₗ (⋀[R]^(n + 1) E).subtype)
-    (fun x => contraction_mem φ n x.2)
+    (fun x => contraction_mem φ n x.property)
 
 /-- As an element of `⋀(E)`, the Koszul differential of `x` is the contraction of `x` by `φ`. -/
 @[simp]

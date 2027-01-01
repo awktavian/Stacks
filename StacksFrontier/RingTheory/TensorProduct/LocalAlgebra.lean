@@ -240,7 +240,6 @@ private lemma specComap_bijective_of_surjective_of_ker_le_nilradical
   change Ideal.comap f (Ideal.map f x.asIdeal) = x.asIdeal
   rw [Ideal.comap_map_of_surjective' f hf, sup_eq_left.mpr hkx]
 
--- large elaboration; raise heartbeats
 /-- **Fibre over the residue field (Stacks 092Y, step 4+5 core).** Let `RA`, `RB`,
 `F` be fields and `Cb` a commutative ring with `RA`-algebra structures, and let
 `ψ : Cb →ₐ[RA] F` be a surjective map whose kernel is contained in the nilradical
@@ -292,7 +291,6 @@ private lemma fibre_unique_prime_core
     uniquePrime_of_specBijective' _ hbij hcomm1
   exact uniquePrime_of_ringEquiv (Algebra.TensorProduct.comm RA RB Cb).toRingEquiv htens
 
--- large elaboration; raise heartbeats
 /-- **Fibre uniqueness (Stacks 092Y, steps 3+4+5).** The fibre ring
 `D / (m_B · D)` of `D = B ⊗[A] C` over `B` has a unique prime ideal.
 
@@ -416,7 +414,7 @@ lemma existsUnique_isPrime_fibre
   have hBC' : ∃! P : Ideal ((B ⧸ maximalIdeal B) ⊗[A] C), P.IsPrime := by
     have hprop : (∃! P : Ideal ((ResidueField B) ⊗[A] C), P.IsPrime)
         = (∃! P : Ideal ((B ⧸ maximalIdeal B) ⊗[A] C), P.IsPrime) := by
-      set_option backward.isDefEq.respectTransparency true in rfl
+      rfl
     exact hprop ▸ hBC
   -- Final transport along `eDJ.symm : D/(m_B·D) ≃+* (B ⧸ m_B) ⊗[A] C`, inlined so that the goal's
   -- `Ideal` instance on `D/(m_B·D)` drives elaboration (avoiding the `Ideal.Quotient.semiring`
@@ -443,7 +441,6 @@ lemma existsUnique_isPrime_fibre
   rw [← heq]
   exact hbk.symm
 
--- large elaboration; raise heartbeats
 /-- Helper for Stacks 092Y part (c): if `A → C` is an integral local homomorphism of
 local rings, then every element `x` of the maximal ideal of `C` becomes nilpotent in
 `C / (m_A · C)`, i.e. `x ^ k ∈ m_A · C` for some `k`. (The fibre `C / m_A·C` is local
@@ -488,7 +485,6 @@ private lemma mc_pow_mem {A C : Type*} [CommRing A] [CommRing C] [IsLocalRing A]
   obtain ⟨k, hk⟩ := hxmem
   exact ⟨k, Ideal.Quotient.eq_zero_iff_mem.mp ((map_pow (Ideal.Quotient.mk N) x k).trans hk)⟩
 
--- large elaboration; raise heartbeats
 /-- **Stacks Tag 092Y.** Let `A → B` and `A → C` be local homomorphisms of local
 rings, with `A → C` integral and at least one of the induced residue field
 extensions `κ(m_C)/κ(m_A)`, `κ(m_B)/κ(m_A)` purely inseparable. Then
@@ -514,13 +510,13 @@ theorem isLocalRing_tensorProduct_of_isIntegral
   have hloc : IsLocalRing (TensorProduct A B C) :=
     isLocalRing_of_integral_fibre_unique_prime (existsUnique_isPrime_fibre A B C hins)
   have hB : IsLocalHom (algebraMap B (TensorProduct A B C)) :=
-    ((IsLocalRing.local_hom_TFAE (algebraMap B (TensorProduct A B C))).out 1 5).mpr
+    ((IsLocalRing.local_hom_tfae (algebraMap B (TensorProduct A B C))).out 1 5).mpr
       (IsLocalRing.eq_maximalIdeal
         (Ideal.isMaximal_under_of_isIntegral_of_isMaximal (maximalIdeal (TensorProduct A B C))))
   refine ⟨hloc, hB, ?_⟩
   set D := TensorProduct A B C
   set ir : C →+* D := (Algebra.TensorProduct.includeRight : C →ₐ[A] D).toRingHom with hir
-  apply (IsLocalRing.local_hom_TFAE ir).out 4 1 |>.mp
+  apply (IsLocalRing.local_hom_tfae ir).out 4 1 |>.mp
   have hcomp : ir.comp (algebraMap A C) = algebraMap A D := by ext a; simp [hir]
   have hcomp2 : algebraMap A D = (algebraMap B D).comp (algebraMap A B) := by
     ext a

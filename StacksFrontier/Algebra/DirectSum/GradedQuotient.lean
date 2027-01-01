@@ -85,7 +85,7 @@ public theorem isInternal_of_eq_zero_of_exists_sum {ι : Type v} [DecidableEq ι
     rw [DFinsupp.zero_apply]
     by_cases hi : i ∈ DFinsupp.support ζ
     · refine Subtype.ext (hindep (DFinsupp.support ζ) (fun i => ((ζ i : V)))
-        (fun i _ => (ζ i).2) ?_ i hi)
+        (fun i _ => (ζ i).property) ?_ i hi)
       rwa [← hval ζ]
     · exact DFinsupp.notMem_support_iff.1 hi
   · intro x
@@ -121,7 +121,8 @@ public theorem coe_decompose_apply_of_mem_graded (f : V →+ V')
     ((DirectSum.decompose 𝒱' (f x) d : V')) = f ((DirectSum.decompose 𝒱 x d : V)) := by
   classical
   rw [← DirectSum.sum_support_decompose 𝒱 x, map_sum,
-    coe_decompose_sum_of_mem_graded 𝒱' _ _ id fun i _ => hf i _ (DirectSum.decompose 𝒱 x i).2]
+    coe_decompose_sum_of_mem_graded 𝒱' _ _ id fun i _ =>
+        hf i _ (DirectSum.decompose 𝒱 x i).property]
   simp only [id, Finset.sum_ite_eq', DirectSum.sum_support_decompose]
   split_ifs with hd
   · rfl
@@ -133,7 +134,7 @@ public theorem exists_mem_graded_eq_of_surjective (f : V →+ V')
     (hf : ∀ (d : ι) (x : V), x ∈ 𝒱 d → f x ∈ 𝒱' d) (hsurj : Function.Surjective f)
     {d : ι} {y : V'} (hy : y ∈ 𝒱' d) : ∃ x ∈ 𝒱 d, f x = y := by
   obtain ⟨x, rfl⟩ := hsurj y
-  exact ⟨(DirectSum.decompose 𝒱 x d : V), (DirectSum.decompose 𝒱 x d).2,
+  exact ⟨(DirectSum.decompose 𝒱 x d : V), (DirectSum.decompose 𝒱 x d).property,
     (coe_decompose_apply_of_mem_graded 𝒱 𝒱' f hf d x).symm.trans
       (DirectSum.decompose_of_mem_same 𝒱' hy)⟩
 
@@ -160,7 +161,7 @@ public theorem coe_decompose_smul_of_mem_graded
   classical
   rw [← DirectSum.sum_support_decompose 𝒴 y, Finset.smul_sum,
     coe_decompose_sum_of_mem_graded 𝒴 _ _ (fun e => (i : ℤ) + e)
-      fun e _ => h𝒴 i e a _ ha (DirectSum.decompose 𝒴 y e).2]
+      fun e _ => h𝒴 i e a _ ha (DirectSum.decompose 𝒴 y e).property]
   simp only [add_right_inj, Finset.sum_ite_eq', DirectSum.sum_support_decompose]
   split_ifs with hd
   · rfl
@@ -189,7 +190,7 @@ public theorem mem_graded_of_smul_mem_graded
     have hbsum : b = ∑ i ∈ (DirectSum.decompose 𝒜 b).support,
         ((DirectSum.decompose 𝒜 b i : A)) := (DirectSum.sum_support_decompose 𝒜 b).symm
     rw [hbsum, Finset.sum_smul]
-    exact Finset.sum_eq_zero fun i _ => hhom i _ (DirectSum.decompose 𝒜 b i).2 (hJ i hb)
+    exact Finset.sum_eq_zero fun i _ => hhom i _ (DirectSum.decompose 𝒜 b i).property (hJ i hb)
   have hyd : y = ((DirectSum.decompose 𝒴 y d : Y)) := by
     conv_lhs => rw [← DirectSum.sum_support_decompose 𝒴 y]
     by_cases hd : d ∈ (DirectSum.decompose 𝒴 y).support
@@ -197,7 +198,7 @@ public theorem mem_graded_of_smul_mem_graded
     · rw [DFinsupp.notMem_support_iff.1 hd, ZeroMemClass.coe_zero]
       exact Finset.sum_eq_zero fun e he => hzero e fun h => hd (h ▸ he)
   rw [hyd]
-  exact (DirectSum.decompose 𝒴 y d).2
+  exact (DirectSum.decompose 𝒴 y d).property
 
 end TorsionFree
 
@@ -253,7 +254,7 @@ public theorem isHomogeneous_smul_top
     rw [← DirectSum.sum_support_decompose 𝒜 a, ← DirectSum.sum_support_decompose ℳ x,
       Finset.sum_smul_sum, ← Finset.sum_product',
       coe_decompose_sum_of_mem_graded ℳ _ _ (fun p => (p.1 : ℤ) + p.2) fun p _ =>
-        hℳ _ _ _ _ (DirectSum.decompose 𝒜 a p.1).2 (DirectSum.decompose ℳ x p.2).2]
+        hℳ _ _ _ _ (DirectSum.decompose 𝒜 a p.1).property (DirectSum.decompose ℳ x p.2).property]
     refine Submodule.sum_mem _ fun p _ => ?_
     split_ifs with hd
     · exact Submodule.smul_mem_smul (hJ p.1 ha) Submodule.mem_top
@@ -309,7 +310,8 @@ public theorem isInternal_gradedQuotientPiece {K : Submodule A M} (hK : K.IsHomo
   · intro z
     obtain ⟨x, rfl⟩ := K.mkQ_surjective z
     refine ⟨(DirectSum.decompose ℳ x).support, fun d => K.mkQ ((DirectSum.decompose ℳ x d : M)),
-      fun d => mkQ_mem_gradedQuotientPiece ℳ (DirectSum.decompose ℳ x d).2, fun d hd => ?_, ?_⟩
+      fun d => mkQ_mem_gradedQuotientPiece ℳ (DirectSum.decompose ℳ x d).property,
+          fun d hd => ?_, ?_⟩
     · change K.mkQ ((DirectSum.decompose ℳ x d : M)) = 0
       rw [DFinsupp.notMem_support_iff.1 hd, ZeroMemClass.coe_zero, map_zero]
     · rw [← map_sum, DirectSum.sum_support_decompose ℳ x]

@@ -119,7 +119,7 @@ theorem universallyExactFrom_step [∀ n, Module.Flat R (M n)] (n : ℕ)
     · intro h
       exact ⟨⟨y, LinearMap.mem_ker.2 (congrArg Subtype.val h)⟩, rfl⟩
     · rintro ⟨z, rfl⟩
-      exact Subtype.ext (LinearMap.mem_ker.1 z.2)
+      exact Subtype.ext (LinearMap.mem_ker.1 z.property)
   refine ⟨flat_of_exact (ker (d n)).subtype dn (ker (d n)).injective_subtype hsurj hexact,
     fun P _ _ => ?_⟩
   obtain ⟨hP, hinj, hrange⟩ := ih P

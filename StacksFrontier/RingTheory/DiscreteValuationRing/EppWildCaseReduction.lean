@@ -209,7 +209,7 @@ theorem exists_isWeaklyUnramified_residueField_algHom_fieldRange_eq {A : Type u}
   simp only [RingHom.mem_fieldRange, IntermediateField.mem_toSubfield]
   refine ⟨?_, fun hx => ⟨e.symm ⟨x, hx⟩, by simp⟩⟩
   rintro ⟨z, rfl⟩
-  exact (e z).2
+  exact (e z).property
 
 end Stacks.EppTheorem
 

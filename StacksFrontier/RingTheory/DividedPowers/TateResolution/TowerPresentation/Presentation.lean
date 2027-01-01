@@ -96,7 +96,7 @@ private theorem codRestrict_bijective_of_leftInverse {A B : Type*} [Ring A] [Rin
     (k : A →+* B) (V : Subring B) (hk : ∀ x, k x ∈ V) {ρ : B → A} (hρ : ∀ x, ρ (k x) = x)
     (hsurj : V ≤ k.range) : Function.Bijective (k.codRestrict V hk) := by
   refine ⟨fun x y h => Function.LeftInverse.injective hρ (congrArg Subtype.val h), fun y => ?_⟩
-  obtain ⟨x, hx⟩ := RingHom.mem_range.1 (hsurj y.2)
+  obtain ⟨x, hx⟩ := RingHom.mem_range.1 (hsurj y.property)
   exact ⟨x, Subtype.ext hx⟩
 
 attribute [local implicit_reducible] TwistedModule
@@ -205,9 +205,10 @@ private theorem stage_successor_odd (hmap : HasVariableMappingProperty δ ι T)
     rw [← OddVariableExtension.inclusion_fst_add_inclusion_snd_mul_generator
       (stageGrade δ ι T S) (j₀.1 + 1) x, map_add, map_mul, hk.1, hk.1, hk.2.1]
     refine Subring.add_mem _ ?_ (Subring.mul_mem _ ?_ ?_)
-    · exact finiteVariableStage_le_of_subset δ ι T (fun kk hkk => (hU kk).2 (Or.inr hkk)) x.fst.2
     · exact finiteVariableStage_le_of_subset δ ι T (fun kk hkk => (hU kk).2 (Or.inr hkk))
-        (show finiteVariableStage δ ι T S from x.snd).2
+        x.fst.property
+    · exact finiteVariableStage_le_of_subset δ ι T (fun kk hkk => (hU kk).2 (Or.inr hkk))
+        (show finiteVariableStage δ ι T S from x.snd).property
     · exact mem_finiteVariableStage_generator δ ι T ((hU j₀).2 (Or.inl rfl))
   have hsurj : finiteVariableStage δ ι T (U) ≤ k.range := by
     refine Subring.closure_le.2 ?_
@@ -367,7 +368,8 @@ private theorem stage_successor_even (hmap : HasVariableMappingProperty δ ι T)
         refine Subring.add_mem _ ?_ hx
         rw [hmon n a, map_mul, hk.1, hk.2.1]
         refine Subring.mul_mem _
-          (finiteVariableStage_le_of_subset δ ι T (fun kk hkk => (hU kk).2 (Or.inr hkk)) a.2) ?_
+          (finiteVariableStage_le_of_subset δ ι T (fun kk hkk => (hU kk).2 (Or.inr hkk))
+              a.property) ?_
         exact mem_finiteVariableStage_dpow_generator δ ι T ((hU j₀).2 (Or.inl rfl)) n
   have hsurj : finiteVariableStage δ ι T (U) ≤ k.range := by
     refine Subring.closure_le.2 ?_

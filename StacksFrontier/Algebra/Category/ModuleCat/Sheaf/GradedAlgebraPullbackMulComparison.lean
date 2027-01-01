@@ -106,7 +106,7 @@ end Transport
 
 section Pullback
 
-variable {X Y : RingedTopos.{v, u, w}}
+variable {X Y : RingedSite.{u, v, w}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w})]
@@ -162,35 +162,27 @@ theorem extendScalarsUnit_mul (i j : ℤ) (V : X.Cᵒᵖ)
     (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property
     (inverseImageGradedAlgebra f.toToposHom (Stacks.SheafOfModules.Tensor.ringSheaf Y.O) B) i j V
     (1 : X.O.obj.obj V) (1 : X.O.obj.obj V) u v
-  have hforget := congrArg (fun φ => PresheafOfModules.Hom.app φ V
-      (((inverseImageGradedAlgebra f.toToposHom
-        (Stacks.SheafOfModules.Tensor.ringSheaf Y.O) B).mul i j).app V u v))
-    (forget_map_extendRestrictScalarsAdjunction_unit_app X.J (fSharpCommRing f)
-      (inverseImageRingSheaf f.toToposHom (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)).property
-      (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property
-      ((inverseImageModules f.toToposHom
-        (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)).obj (B.piece (i + j))))
-  refine Eq.trans hforget ?_
+  have hunit := fun n => extendRestrictScalarsAdjunction_unit_app_val_app_apply X.J
+    (fSharpCommRing f)
+    (inverseImageRingSheaf f.toToposHom (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)).property
+    (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property
+    ((inverseImageModules f.toToposHom
+      (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)).obj (B.piece n)) V
+  refine Eq.trans (hunit (i + j) _) ?_
+  refine Eq.trans ?_ (congrArg₂ (fun a b => ((toposPullbackGradedAlgebra f B).mul i j).app V a b)
+    (hunit i u) (hunit j v)).symm
   refine Eq.trans ?_ hmul.symm
-  refine Eq.trans ?_ (congrArg
+  exact congrArg
     (fun r => PresheafOfModules.Hom.app
-      (PresheafOfModules.sheafifyUnit (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf X.O).obj)
+      ((commRingSheafificationAdjunction X.J X.O.obj
+          (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property).unit.app
         ((changeOfRings (fSharpCommRing f)).obj
           ((inverseImageGradedAlgebra f.toToposHom
             (Stacks.SheafOfModules.Tensor.ringSheaf Y.O) B).piece (i + j)).val)) V
       (r ⊗ₜ[(inverseImageStructureCommRing f).obj V]
         (((inverseImageGradedAlgebra f.toToposHom
           (Stacks.SheafOfModules.Tensor.ringSheaf Y.O) B).mul i j).app V u v)))
-    (one_mul (1 : X.O.obj.obj V)).symm)
-  exact congrArg
-    (fun t => PresheafOfModules.Hom.app
-      (PresheafOfModules.sheafifyUnit (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf X.O).obj)
-        ((changeOfRings (fSharpCommRing f)).obj
-          ((inverseImageModules f.toToposHom
-            (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)).obj (B.piece (i + j))).val)) V t)
-    (changeOfRingsAdjunction_unit_app_apply (fSharpCommRing f)
-      ((inverseImageModules f.toToposHom
-        (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)).obj (B.piece (i + j))).val V _)
+    (one_mul (1 : X.O.obj.obj V)).symm
 
 /-- The multiplication of `f^*B` as a morphism out of the tensor product sheaf, on the
 sheafification-unit image of a pure tensor, at the spelling of the chain of Tag 03EL. -/
@@ -200,16 +192,17 @@ theorem mulSheaf_toposPullback_val_app_unit_tmul (i j : ℤ) (V : X.Cᵒᵖ)
     (b : ((extendScalarsFSharp f).obj ((inverseImageModules f.toToposHom
       (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)).obj (B.piece j))).val.obj V) :
     (SheafOfModules.GradedAlgebra.mulSheaf (toposPullbackGradedAlgebra f B) i j).val.app V
-        (((PresheafOfModules.sheafificationAdjunction
-            (R := commRingSheaf X.J X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property)
-            (𝟙 _)).unit.app
+        (((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction X.O).unit.app
           (((extendScalarsFSharp f).obj ((inverseImageModules f.toToposHom
               (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)).obj (B.piece i))).val ⊗
             ((extendScalarsFSharp f).obj ((inverseImageModules f.toToposHom
               (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)).obj (B.piece j))).val)).app V
           (a ⊗ₜ[(ringPresheaf X.O.obj).obj V] b)) =
-      ((toposPullbackGradedAlgebra f B).mul i j).app V a b :=
-  SheafOfModules.GradedAlgebra.mulSheaf_unit (toposPullbackGradedAlgebra f B) i j V a b
+      ((toposPullbackGradedAlgebra f B).mul i j).app V a b := by
+  refine Eq.trans ?_
+    (SheafOfModules.GradedAlgebra.mulSheaf_unit (toposPullbackGradedAlgebra f B) i j V a b)
+  exact congrArg _
+    (Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction_unit_app_app_apply X.O _ V _)
 
 /-- **The pairing identity upstairs.** The pairing at the bottom of the chain of Tag 03EL,
 followed by the multiplication of the pullback `f^*B`, is the multiplication of the inverse
@@ -221,7 +214,7 @@ tensor `η(x) ⊗ η(s)`, the multiplication of `f^*B` on it is `η(x) · η(s)`
 theorem bottomPairing_comp_mulSheaf (i j : ℤ) :
     ((pullbackTensorStep4 f (B.piece i) (B.piece j)
             (pullbackTensorTarget f (B.piece i) (B.piece j))).symm
-          (pullbackTensorBottomHom f (B.piece i) (B.piece j))).1 ≫
+          (pullbackTensorBottomHom f (B.piece i) (B.piece j))).val ≫
         (Sheaf.moduleSheafFunctor
             (inverseImageRingSheaf f.toToposHom (Stacks.SheafOfModules.Tensor.ringSheaf Y.O))).map
           ((SheafOfModules.restrictScalars f.fSharpInverseImage).map
@@ -236,7 +229,7 @@ theorem bottomPairing_comp_mulSheaf (i j : ℤ) :
         (inverseImageRingSheaf f.toToposHom (Stacks.SheafOfModules.Tensor.ringSheaf Y.O))
         (((pullbackTensorStep4 f (B.piece i) (B.piece j)
             (pullbackTensorTarget f (B.piece i) (B.piece j))).symm
-          (pullbackTensorBottomHom f (B.piece i) (B.piece j))).1 ≫
+          (pullbackTensorBottomHom f (B.piece i) (B.piece j))).val ≫
         (Sheaf.moduleSheafFunctor
             (inverseImageRingSheaf f.toToposHom (Stacks.SheafOfModules.Tensor.ringSheaf Y.O))).map
           ((SheafOfModules.restrictScalars f.fSharpInverseImage).map
@@ -317,7 +310,7 @@ theorem prodComparison_comp_bottomPairing_comp_mulSheaf (i j : ℤ) :
           (Sheaf.moduleSheaf (Stacks.SheafOfModules.Tensor.ringSheaf Y.O) (B.piece j)) ≫
         ((pullbackTensorStep4 f (B.piece i) (B.piece j)
             (pullbackTensorTarget f (B.piece i) (B.piece j))).symm
-          (pullbackTensorBottomHom f (B.piece i) (B.piece j))).1 ≫
+          (pullbackTensorBottomHom f (B.piece i) (B.piece j))).val ≫
         (Sheaf.moduleSheafFunctor
             (inverseImageRingSheaf f.toToposHom (Stacks.SheafOfModules.Tensor.ringSheaf Y.O))).map
           ((SheafOfModules.restrictScalars f.fSharpInverseImage).map
@@ -344,7 +337,7 @@ theorem adjUnit_comp_pushforward_mulSheaf (i j : ℤ) :
               (Sheaf.moduleSheaf (Stacks.SheafOfModules.Tensor.ringSheaf Y.O) (B.piece j)) ≫
             ((pullbackTensorStep4 f (B.piece i) (B.piece j)
                 (pullbackTensorTarget f (B.piece i) (B.piece j))).symm
-              (pullbackTensorBottomHom f (B.piece i) (B.piece j))).1 ≫
+              (pullbackTensorBottomHom f (B.piece i) (B.piece j))).val ≫
             (Sheaf.moduleSheafFunctor
                 (inverseImageRingSheaf f.toToposHom
                   (Stacks.SheafOfModules.Tensor.ringSheaf Y.O))).map

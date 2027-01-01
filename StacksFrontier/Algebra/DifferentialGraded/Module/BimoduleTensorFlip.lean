@@ -113,7 +113,7 @@ theorem flipUnderlying_action (V : Bimodule A (degreeZero R R)) {m n : ℤ}
     {a : (oppAlgebra A).A} (ha : a ∈ (oppAlgebra A).grading m)
     {x : (flipModule V).M} (hx : x ∈ (flipModule V).grading n) :
     flipUnderlying V (MulOpposite.op a • x) =
-      (m * n).negOnePow • leftActionTotal A (degreeZero R R) V.rightModule V.leftAction.1
+      (m * n).negOnePow • leftActionTotal A (degreeZero R R) V.rightModule V.leftAction.val
         ((opposite R A).equiv a) (flipUnderlying V x) :=
   (leftRightEquivalence R A).action _ m n a x ha hx
 
@@ -121,22 +121,22 @@ theorem flipUnderlying_action (V : Bimodule A (degreeZero R R)) {m n : ℤ}
 is the component in degree `q` of the cochain map by which `a` acts. -/
 theorem leftActionTotal_eq_action_v (V : Bimodule A (degreeZero R R)) {n q : ℤ} (a : A.grading n)
     (y : V.rightModule.grading q) :
-    leftActionTotal A (degreeZero R R) V.rightModule V.leftAction.1 (a : A.A)
+    leftActionTotal A (degreeZero R R) V.rightModule V.leftAction.val (a : A.A)
         (y : V.rightModule.M) =
       ((show V.rightModule.grading (q + n) from
-        (V.leftAction.1.action n a).v q (q + n) (by omega) y) : V.rightModule.M) := by
-  rw [leftActionTotal_apply A (degreeZero R R) V.rightModule V.leftAction.1 n a,
+        (V.leftAction.val.action n a).v q (q + n) (by omega) y) : V.rightModule.M) := by
+  rw [leftActionTotal_apply A (degreeZero R R) V.rightModule V.leftAction.val n a,
     totalizeCochain_apply_of_eq (degreeZero R R) V.rightModule n q (q + n) (by omega)
-      (V.leftAction.1.action n a) y]
+      (V.leftAction.val.action n a) y]
   rfl
 
 /-- The left action of an element of degree `n` of `A` on an element of degree `q` of `V` has
 degree `q + n`. -/
 theorem leftActionTotal_mem (V : Bimodule A (degreeZero R R)) {n q : ℤ} (a : A.grading n)
     (y : V.rightModule.grading q) :
-    leftActionTotal A (degreeZero R R) V.rightModule V.leftAction.1 (a : A.A)
+    leftActionTotal A (degreeZero R R) V.rightModule V.leftAction.val (a : A.A)
         (y : V.rightModule.M) ∈ V.rightModule.grading (q + n) :=
-  leftActionTotal_apply_mem A (degreeZero R R) V.rightModule V.leftAction.1 a y
+  leftActionTotal_apply_mem A (degreeZero R R) V.rightModule V.leftAction.val a y
 
 /-! ### Signs -/
 
@@ -187,7 +187,7 @@ theorem flipUnderlying_action' (V : Bimodule A (degreeZero R R)) {m n : ℤ}
     {x : (flipModule V).M} (hx : x ∈ (flipModule V).grading n) :
     flipUnderlying V (MulOpposite.op a • x) =
       (((m * n).negOnePow : ℤ) : R) •
-        leftActionTotal A (degreeZero R R) V.rightModule V.leftAction.1
+        leftActionTotal A (degreeZero R R) V.rightModule V.leftAction.val
           ((opposite R A).equiv a) (flipUnderlying V x) := by
   rw [flipUnderlying_action V ha hx, Units.smul_def, ← Int.cast_smul_eq_zsmul R]
 
@@ -251,7 +251,7 @@ across costs the Koszul sign on each side, and the two agree up to the signs of 
 theorem flipTensorPure_balance {p q n : ℤ} {x : M.M} (hx : x ∈ M.grading p)
     {y : V.rightModule.M} (hy : y ∈ V.rightModule.grading q) (a : A.grading n) :
     (((n * q).negOnePow : ℤ) : R) • flipTensorPure V M x
-        (leftActionTotal A (degreeZero R R) V.rightModule V.leftAction.1 (a : A.A) y) =
+        (leftActionTotal A (degreeZero R R) V.rightModule V.leftAction.val (a : A.A) y) =
       (((n * p).negOnePow : ℤ) : R) •
         flipTensorPure V M (MulOpposite.op (a : A.A) • x) y := by
   have hab : (opposite R A).equiv ((opposite R A).equiv.symm (a : A.A)) = (a : A.A) :=
@@ -264,21 +264,21 @@ theorem flipTensorPure_balance {p q n : ℤ} {x : M.M} (hx : x ∈ M.grading p)
   have hl : MulOpposite.op ((opposite R A).equiv.symm (a : A.A)) •
         ((flipUnderlying V).symm y) =
       (((n * q).negOnePow : ℤ) : R) • (flipUnderlying V).symm
-        (leftActionTotal A (degreeZero R R) V.rightModule V.leftAction.1 (a : A.A) y) := by
+        (leftActionTotal A (degreeZero R R) V.rightModule V.leftAction.val (a : A.A) y) := by
     apply (flipUnderlying V).injective
     rw [flipUnderlying_action' V habar (flipUnderlying_symm_grading V hy), hab,
       LinearEquiv.apply_symm_apply, map_smul, LinearEquiv.apply_symm_apply]
   have hr : ((show (flip M).rightModule.grading (p + n) from
-          ((flip M).leftAction.1.action n ⟨_, habar⟩).v p (p + n) (by omega) ⟨x, hx⟩) :
+          ((flip M).leftAction.val.action n ⟨_, habar⟩).v p (p + n) (by omega) ⟨x, hx⟩) :
         (flip M).rightModule.M) =
       (((n * p).negOnePow : ℤ) : R) • (MulOpposite.op (a : A.A) • x) := by
     rw [flip_leftAction M ⟨_, habar⟩ ⟨x, hx⟩, oppLeftActionRingHom_apply_mem M habar hx, hab]
   rw [hl, hr] at hbal
   calc (((n * q).negOnePow : ℤ) : R) • flipTensorPure V M x
-          (leftActionTotal A (degreeZero R R) V.rightModule V.leftAction.1 (a : A.A) y)
+          (leftActionTotal A (degreeZero R R) V.rightModule V.leftAction.val (a : A.A) y)
       = ((tensorDGFunctor (flip M)).pure (flipModule V)).toLinearMap
           ((((n * q).negOnePow : ℤ) : R) • (flipUnderlying V).symm
-            (leftActionTotal A (degreeZero R R) V.rightModule V.leftAction.1 (a : A.A) y)) x := by
+            (leftActionTotal A (degreeZero R R) V.rightModule V.leftAction.val (a : A.A) y)) x := by
         rw [map_smul]
         exact (LinearMap.smul_apply _ _ x).symm
     _ = ((tensorDGFunctor (flip M)).pure (flipModule V)).toLinearMap
@@ -293,7 +293,7 @@ degree `n` across costs the sign `(-1)^{n q} (-1)^{n p}`. -/
 theorem flipTensorPure_balance' {p q n : ℤ} {x : M.M} (hx : x ∈ M.grading p)
     {y : V.rightModule.M} (hy : y ∈ V.rightModule.grading q) (a : A.grading n) :
     flipTensorPure V M x
-        (leftActionTotal A (degreeZero R R) V.rightModule V.leftAction.1 (a : A.A) y) =
+        (leftActionTotal A (degreeZero R R) V.rightModule V.leftAction.val (a : A.A) y) =
       ((((n * q).negOnePow : ℤ) : R) * (((n * p).negOnePow : ℤ) : R)) •
         flipTensorPure V M (MulOpposite.op (a : A.A) • x) y := by
   rw [← smul_smul, ← flipTensorPure_balance V M hx hy a, smul_smul, negOnePowR_self_mul,

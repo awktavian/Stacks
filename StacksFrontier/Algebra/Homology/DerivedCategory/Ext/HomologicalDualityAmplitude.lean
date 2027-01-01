@@ -98,7 +98,7 @@ variable (K : DerivedCategory.Plus B) (a : ℤ)
 /-- `τ_{≤ a} K` for `K` in `D⁺(ℬ)`, as an object of `D⁺(ℬ)`. -/
 def plusTruncLT : DerivedCategory.Plus B :=
   ⟨(t.truncLT (a + 1)).obj (DerivedCategory.Plus.ι.obj K), by
-    obtain ⟨n, hn⟩ := K.2
+    obtain ⟨n, hn⟩ := K.property
     have : (DerivedCategory.Plus.ι.obj K).IsGE n := hn
     exact ⟨n, isGE_truncLT _ (a + 1) n⟩⟩
 

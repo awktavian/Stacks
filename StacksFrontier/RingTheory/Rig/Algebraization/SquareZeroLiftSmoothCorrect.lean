@@ -35,36 +35,36 @@ variable {W : ∀ i : Fin k, NilLift R N (Sl f S {i})}
 
 /-- The `i`-th smallest element of a finite set of indices with `p` elements. -/
 noncomputable def srt {p : ℕ} (T : {s : Finset (Fin k) // s.card = p}) (i : Fin p) : Fin k :=
-  T.1.orderEmbOfFin T.2 i
+  T.val.orderEmbOfFin T.property i
 
 /-- The `i`-th smallest element of `T` lies in `T`. -/
-theorem srt_mem {p : ℕ} (T : {s : Finset (Fin k) // s.card = p}) (i : Fin p) : srt T i ∈ T.1 :=
+theorem srt_mem {p : ℕ} (T : {s : Finset (Fin k) // s.card = p}) (i : Fin p) : srt T i ∈ T.val :=
   Finset.orderEmbOfFin_mem _ _ i
 
 /-- The map `srt T` is strictly increasing. -/
 theorem srt_lt {p : ℕ} (T : {s : Finset (Fin k) // s.card = p}) {i j : Fin p} (h : i < j) :
     srt T i < srt T j :=
-  (T.1.orderEmbOfFin T.2).strictMono h
+  (T.val.orderEmbOfFin T.property).strictMono h
 
 /-- A strictly increasing map `Fin p → Fin k` with values in `T` is `srt T`. -/
 theorem srt_eq {p : ℕ} (T : {s : Finset (Fin k) // s.card = p}) (g : Fin p → Fin k)
-    (hg : StrictMono g) (hgT : ∀ i, g i ∈ T.1) (i : Fin p) : srt T i = g i := by
-  rw [srt, ← Finset.orderEmbOfFin_unique T.2 hgT hg]
+    (hg : StrictMono g) (hgT : ∀ i, g i ∈ T.val) (i : Fin p) : srt T i = g i := by
+  rw [srt, ← Finset.orderEmbOfFin_unique T.property hgT hg]
 
 /-- If `T = {a, b}` with `a < b`, then the elements of `T` in increasing order are `a`, `b`. -/
 theorem srt_pair (T : {s : Finset (Fin k) // s.card = 2}) {a b : Fin k} (hab : a < b)
-    (hT : T.1 = {a, b}) : srt T 0 = a ∧ srt T 1 = b := by
+    (hT : T.val = {a, b}) : srt T 0 = a ∧ srt T 1 = b := by
   have hg : StrictMono ![a, b] := fun i j hij ↦ by fin_cases i <;> fin_cases j <;> simp_all
-  have hgT : ∀ i, ![a, b] i ∈ T.1 := fun i ↦ by rw [hT]; fin_cases i <;> simp
+  have hgT : ∀ i, ![a, b] i ∈ T.val := fun i ↦ by rw [hT]; fin_cases i <;> simp
   exact ⟨srt_eq T _ hg hgT 0, srt_eq T _ hg hgT 1⟩
 
 /-- If `T = {a, b, c}` with `a < b < c`, then the elements of `T` in increasing order are `a`, `b`,
 `c`. -/
 theorem srt_triple (T : {s : Finset (Fin k) // s.card = 3}) {a b c : Fin k} (hab : a < b)
-    (hbc : b < c) (hT : T.1 = {a, b, c}) : srt T 0 = a ∧ srt T 1 = b ∧ srt T 2 = c := by
+    (hbc : b < c) (hT : T.val = {a, b, c}) : srt T 0 = a ∧ srt T 1 = b ∧ srt T 2 = c := by
   have hg : StrictMono ![a, b, c] := fun i j hij ↦ by
     fin_cases i <;> fin_cases j <;> simp_all [hab.trans hbc]
-  have hgT : ∀ i, ![a, b, c] i ∈ T.1 := fun i ↦ by rw [hT]; fin_cases i <;> simp
+  have hgT : ∀ i, ![a, b, c] i ∈ T.val := fun i ↦ by rw [hT]; fin_cases i <;> simp
   exact ⟨srt_eq T _ hg hgT 0, srt_eq T _ hg hgT 1, srt_eq T _ hg hgT 2⟩
 
 /-- A set `{x, y, z}` with `x < y < z` has three elements. -/
@@ -97,40 +97,40 @@ theorem EV_congr {a b c a' b' c' : Fin k} (ha' : a = a') (hb' : b = b') (hc' : c
 
 /-- The defect cochain `D` on the pairs of indices. -/
 noncomputable def Dfam : FamTerm (derH N f S) 2 := fun T ↦
-  C.DH hN hflat (srt T 0) (srt T 1) (srt_lt T (by decide)) T.1 (srt_mem T 0) (srt_mem T 1)
+  C.DH hN hflat (srt T 0) (srt T 1) (srt_lt T (by decide)) T.val (srt_mem T 0) (srt_mem T 1)
 
 /-- The defect cochain `E` on the triples of indices. -/
 noncomputable def Efam : FamTerm (derV N f S) 3 := fun T ↦
-  C.EV hN (srt T 0) (srt T 1) (srt T 2) (srt_lt T (by decide)) (srt_lt T (by decide)) T.1
+  C.EV hN (srt T 0) (srt T 1) (srt T 2) (srt_lt T (by decide)) (srt_lt T (by decide)) T.val
     (srt_mem T 0) (srt_mem T 1) (srt_mem T 2)
 
 omit hW in
 /-- The value of `C.Dfam` on `T = {a, b}` with `a < b` is the defect `C.DH` at `a`, `b`. -/
 theorem Dfam_eq (T : {s : Finset (Fin k) // s.card = 2}) {a b : Fin k} (hab : a < b)
-    (hT : T.1 = {a, b}) (ha : a ∈ T.1) (hb : b ∈ T.1) :
-    C.Dfam hN hflat T = C.DH hN hflat a b hab T.1 ha hb := by
+    (hT : T.val = {a, b}) (ha : a ∈ T.val) (hb : b ∈ T.val) :
+    C.Dfam hN hflat T = C.DH hN hflat a b hab T.val ha hb := by
   obtain ⟨h0, h1⟩ := srt_pair T hab hT
   exact C.DH_congr hN hflat h0 h1 _ _ _ _ _ _ _
 
 /-- The value of `C.Efam` on `T = {a, b, c}` with `a < b < c` is the defect `C.EV` at `a`, `b`,
 `c`. -/
 theorem Efam_eq (T : {s : Finset (Fin k) // s.card = 3}) {a b c : Fin k} (hab : a < b)
-    (hbc : b < c) (hT : T.1 = {a, b, c}) (ha : a ∈ T.1) (hb : b ∈ T.1) (hc : c ∈ T.1) :
-    C.Efam hN T = C.EV hN a b c hab hbc T.1 ha hb hc := by
+    (hbc : b < c) (hT : T.val = {a, b, c}) (ha : a ∈ T.val) (hb : b ∈ T.val) (hc : c ∈ T.val) :
+    C.Efam hN T = C.EV hN a b c hab hbc T.val ha hb hc := by
   obtain ⟨h0, h1, h2⟩ := srt_triple T hab hbc hT
   exact C.EV_congr hN h0 h1 h2 _ _ _ _ _ _ _ _ _ _ _
 
 /-- The Čech differential of `C.Dfam` on a triple `T` is the image of `C.Efam T` under `derT`. -/
 theorem cechDiff_Dfam (T : {s : Finset (Fin k) // s.card = 3}) :
-    cechDiff (derH N f S) (derιH N f S) 2 (C.Dfam hN hflat) T = derT N f S T.1 (C.Efam hN T) := by
+    cechDiff (derH N f S) (derιH N f S) 2 (C.Dfam hN hflat) T = derT N f S T.val (C.Efam hN T) := by
   obtain ⟨a, b, c, hab, hbc, hT⟩ := exists_sorted_triple T
   have hac := hab.trans hbc
-  have ha : a ∈ T.1 := by simp [hT]
-  have hb : b ∈ T.1 := by simp [hT]
-  have hc : c ∈ T.1 := by simp [hT]
-  have s1 : ({b, c} : Finset (Fin k)) ⊆ T.1 := pair_subset_of_mem hb hc
-  have s2 : ({a, c} : Finset (Fin k)) ⊆ T.1 := pair_subset_of_mem ha hc
-  have s3 : ({a, b} : Finset (Fin k)) ⊆ T.1 := pair_subset_of_mem ha hb
+  have ha : a ∈ T.val := by simp [hT]
+  have hb : b ∈ T.val := by simp [hT]
+  have hc : c ∈ T.val := by simp [hT]
+  have s1 : ({b, c} : Finset (Fin k)) ⊆ T.val := pair_subset_of_mem hb hc
+  have s2 : ({a, c} : Finset (Fin k)) ⊆ T.val := pair_subset_of_mem ha hc
+  have s3 : ({a, b} : Finset (Fin k)) ⊆ T.val := pair_subset_of_mem ha hb
   rw [cechDiff_two_apply (derH N f S) (derιH N f S) _ T hab hbc hT
     ⟨{b, c}, Finset.card_pair (ne_of_lt hbc)⟩ ⟨{a, c}, Finset.card_pair (ne_of_lt hac)⟩
     ⟨{a, b}, Finset.card_pair (ne_of_lt hab)⟩ rfl rfl rfl s1 s2 s3,
@@ -139,18 +139,18 @@ theorem cechDiff_Dfam (T : {s : Finset (Fin k) // s.card = 3}) :
     C.Dfam_eq hN hflat _ hab rfl (mem_pair_left a b) (mem_pair_right a b),
     C.DH_loc hN hflat b c hbc s1, C.DH_loc hN hflat a c hac s2, C.DH_loc hN hflat a b hab s3,
     C.Efam_eq hN T hab hbc hT ha hb hc]
-  exact C.DH_cocycle hN hflat a b c hab hbc T.1 ha hb hc
+  exact C.DH_cocycle hN hflat a b c hab hbc T.val ha hb hc
 
 /-- The Čech differential of `C.Efam` vanishes. -/
 theorem cechDiff_Efam (T : {s : Finset (Fin k) // s.card = 4}) :
     cechDiff (derV N f S) (derιV N f S) 3 (C.Efam hN) T = 0 := by
   obtain ⟨a, b, c, d, hab, hbc, hcd, hT⟩ := exists_sorted_quadruple T
-  have ha : a ∈ T.1 := by simp [hT]
-  have hb : b ∈ T.1 := by simp [hT]
-  have hc : c ∈ T.1 := by simp [hT]
-  have hd : d ∈ T.1 := by simp [hT]
-  have sub3 : ∀ {x y z : Fin k}, x ∈ T.1 → y ∈ T.1 → z ∈ T.1 →
-      ({x, y, z} : Finset (Fin k)) ⊆ T.1 := fun hx hy hz ↦
+  have ha : a ∈ T.val := by simp [hT]
+  have hb : b ∈ T.val := by simp [hT]
+  have hc : c ∈ T.val := by simp [hT]
+  have hd : d ∈ T.val := by simp [hT]
+  have sub3 : ∀ {x y z : Fin k}, x ∈ T.val → y ∈ T.val → z ∈ T.val →
+      ({x, y, z} : Finset (Fin k)) ⊆ T.val := fun hx hy hz ↦
     Finset.insert_subset_iff.mpr ⟨hx, pair_subset_of_mem hy hz⟩
   have m1 : ∀ x y z : Fin k, x ∈ ({x, y, z} : Finset (Fin k)) := by simp
   have m2 : ∀ x y z : Fin k, y ∈ ({x, y, z} : Finset (Fin k)) := by simp
@@ -165,7 +165,7 @@ theorem cechDiff_Efam (T : {s : Finset (Fin k) // s.card = 4}) :
     C.Efam_eq hN _ hab (hbc.trans hcd) rfl (m1 a b d) (m2 a b d) (m3 a b d),
     C.Efam_eq hN _ hab hbc rfl (m1 a b c) (m2 a b c) (m3 a b c),
     C.EV_loc hN, C.EV_loc hN, C.EV_loc hN, C.EV_loc hN]
-  exact C.EV_cocycle hN a b c d hab hbc hcd T.1 ha hb hc hd
+  exact C.EV_cocycle hN a b c d hab hbc hcd T.val ha hb hc hd
 
 end ChartData
 
@@ -362,7 +362,7 @@ theorem γc_thetaE (C₀ : ChartData N f S H e W) (a b : Fin k) (hab : a < b) (s
 open FormalGlueing in
 /-- After the correction, the defect `D` vanishes. -/
 theorem DH_correct_eq_zero (y : FamTerm (derH N f S) 1) (x : FamTerm (derV N f S) 2)
-    (hy : ∀ T, cechDiff (derH N f S) (derιH N f S) 1 y T - derT N f S T.1 (x T) =
+    (hy : ∀ T, cechDiff (derH N f S) (derιH N f S) 1 y T - derT N f S T.val (x T) =
       C.Dfam hN hflat T)
     (a b : Fin k) (hab : a < b) :
     (C.correct hN hflat y x).DH hN hflat a b hab {a, b} (mem_pair_left a b)
@@ -371,7 +371,7 @@ theorem DH_correct_eq_zero (y : FamTerm (derH N f S) 1) (x : FamTerm (derV N f S
   have := flat_Hl f H hflat {a, b} ⟨a, mem_pair_left a b⟩
   ext v
   apply thetaE_injective N hN (lamXHEquiv N f S H e {a, b})
-  rw [Derivation.zero_apply, map_zero]
+  rw [zero_apply, map_zero]
   obtain ⟨w, hw⟩ := (Wc N f S W b {a, b} (mem_pair_right a b)).surj (algebraMap S _ v)
   let T : {s : Finset (Fin k) // s.card = 2} := ⟨{a, b}, Finset.card_pair (ne_of_lt hab)⟩
   have hT := hy T
@@ -380,7 +380,7 @@ theorem DH_correct_eq_zero (y : FamTerm (derH N f S) 1) (x : FamTerm (derV N f S
     C.Dfam_eq hN hflat T hab rfl (mem_pair_left a b) (mem_pair_right a b)] at hT
   have e1 := congrArg
     (fun D : derH N f S {a, b} ↦ thetaE N hN (lamXHEquiv N f S H e {a, b}) (D v)) hT
-  simp only [Derivation.sub_apply, map_sub] at e1
+  simp only [sub_apply, map_sub] at e1
   have hw' : (Wc N f S W a {a, b} (mem_pair_left a b)).ψ
       (C'.γc a b hab {a, b} (mem_pair_left a b) (mem_pair_right a b) w) = algebraMap S _ v :=
     (C'.psi_γc a b hab {a, b} _ _ w).trans hw
@@ -408,7 +408,7 @@ theorem EV_correct_eq_zero (y : FamTerm (derH N f S) 1) (x : FamTerm (derV N f S
   have hac := hab.trans hbc
   ext v
   apply thetaE_injective N hN ((Wc N f S W a {a, b, c} ha).qe N).symm
-  rw [Derivation.zero_apply, map_zero]
+  rw [zero_apply, map_zero]
   obtain ⟨w, hw⟩ := (Wc N f S W c {a, b, c} hc).surj (algebraMap S _ v)
   let T : {s : Finset (Fin k) // s.card = 3} := ⟨{a, b, c}, card_triple_of_lt hab hbc⟩
   have hT := hx T
@@ -419,7 +419,7 @@ theorem EV_correct_eq_zero (y : FamTerm (derH N f S) 1) (x : FamTerm (derV N f S
     C.Efam_eq hN T hab hbc rfl ha hb hc] at hT
   have e1 := congrArg (fun D : derV N f S {a, b, c} ↦
     thetaE N hN ((Wc N f S W a {a, b, c} ha).qe N).symm (D v)) hT
-  simp only [Derivation.add_apply, Derivation.sub_apply, Derivation.neg_apply, map_add, map_sub,
+  simp only [add_apply, sub_apply, neg_apply, map_add, map_sub,
     map_neg] at e1
   have hwb : (Wc N f S W b {a, b, c} hb).ψ (C.γc b c hbc {a, b, c} hb hc w) = algebraMap S _ v :=
     (C.psi_γc b c hbc _ hb hc w).trans hw

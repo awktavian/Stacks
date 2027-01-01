@@ -69,7 +69,7 @@ theorem injective_linearCombination_of_smul_basis_eq {R T N ι : Type*} [CommRin
   have h2 := (Fintype.linearIndependent_iff.mp b.linearIndependent) _ h1.symm
   funext i
   have h3 := hinjR ((h2 i).trans (map_zero _).symm)
-  exact (mul_eq_zero.mp h3).resolve_right fun h0 => (s i).2 (h0 ▸ Q.zero_mem)
+  exact (mul_eq_zero.mp h3).resolve_right fun h0 => (s i).property (h0 ▸ Q.zero_mem)
 
 /-- If `f : T → N` is a localization at `Q` and `e i ∈ T` lift multiples `s i • b i` of a basis `b`
 of `N` over `R_Q` (with `s i ∉ Q`), every element of `T` has a multiple outside `Q` in the
@@ -88,7 +88,7 @@ theorem exists_smul_mem_range_linearCombination_of_smul_basis_eq {R T N ι : Typ
   choose a ha using hint
   have hsum : f u = ∑ i, b.repr (f u) i • b i := (b.sum_repr (f u)).symm
   set S : R := ∏ i, (s i : R)
-  have hS : S ∈ Q.primeCompl := Q.primeCompl.prod_mem fun i _ => (s i).2
+  have hS : S ∈ Q.primeCompl := Q.primeCompl.prod_mem fun i _ => (s i).property
   let r : ι → R := fun i => a i (Finset.mem_univ i) * ∏ j ∈ Finset.univ.erase i, (s j : R)
   have heq : f ((S * σ) • u) = f (φ r) := by
     rw [map_smul, hsum, Finset.smul_sum, Fintype.linearCombination_apply, map_sum]
@@ -110,7 +110,7 @@ theorem exists_smul_mem_range_linearCombination_of_smul_basis_eq {R T N ι : Typ
     simp only [r, map_mul]
     ring
   obtain ⟨w, hw⟩ := IsLocalizedModule.exists_of_eq (S := Q.primeCompl) heq
-  refine ⟨w * (S * σ), Q.primeCompl.mul_mem w.2 (Q.primeCompl.mul_mem hS hσ), ?_⟩
+  refine ⟨w * (S * σ), Q.primeCompl.mul_mem w.property (Q.primeCompl.mul_mem hS hσ), ?_⟩
   refine ⟨(w : R) • r, ?_⟩
   rw [map_smul]
   have hw' : (w : R) • (S * σ) • u = (w : R) • φ r := hw

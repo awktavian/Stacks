@@ -175,7 +175,7 @@ theorem phi_mapsTo (A : Finset R) :
 /-- The (co)restriction `φ_A : R_A → S_A` of `φ`, as a `ℤ`-algebra hom. -/
 noncomputable def phiA (A : Finset R) : (RAsub A) →ₐ[ℤ] (SAsub φ gen A) :=
   ((φ.toIntAlgHom.comp (RAsub A).val).codRestrict (SAsub φ gen A)
-    (fun x => phi_mapsTo φ gen A ⟨x, x.2, rfl⟩))
+    (fun x => phi_mapsTo φ gen A ⟨x, x.property, rfl⟩))
 
 /-- The underlying value of `φ_A x` is `φ` of the underlying value of `x`. -/
 theorem phiA_coe (A : Finset R) (x : RAsub A) :

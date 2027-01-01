@@ -66,7 +66,7 @@ abbrev cofanExtend {J : Type*} (f : J → C) (S : Set J) [DecidablePred (· ∈ 
 def isColimitCofanExtend {J : Type*} (f : J → C) (S : Set J) [DecidablePred (· ∈ S)]
     (hz : ∀ j ∉ S, IsZero (f j)) {c : Cofan fun s : S => f s} (hc : IsColimit c) :
     IsColimit (cofanExtend f S c) :=
-  Cofan.IsColimit.mk _ (fun s => Cofan.IsColimit.desc hc fun x => s.inj x.1)
+  Cofan.IsColimit.mk _ (fun s => Cofan.IsColimit.desc hc fun x => s.inj x.val)
     (fun s j => by
       by_cases h : j ∈ S
       · simp only [cofanExtend, cofan_mk_inj, dite_eq_left h]
@@ -75,8 +75,8 @@ def isColimitCofanExtend {J : Type*} (f : J → C) (S : Set J) [DecidablePred (�
         exact (hz j h).eq_of_src _ _)
     (fun s m hm => Cofan.IsColimit.hom_ext hc _ _ fun x => by
       rw [Cofan.IsColimit.fac]
-      have := hm x.1
-      simp only [cofanExtend, cofan_mk_inj, dite_eq_left x.2] at this
+      have := hm x.val
+      simp only [cofanExtend, cofan_mk_inj, dite_eq_left x.property] at this
       exact this)
 
 variable {D : Type*} [Category D] [HasZeroMorphisms D]
@@ -172,23 +172,23 @@ lemma isIso_totalMapf_of_preservesColimit (n : I₁₂)
     (isColimitOfPreserves Φ
       (K.toGradedObject.isColimitCofanMapObj (ComplexShape.π c₁ c₂ c₁₂) n))
   let ι' : ∀ i : ↥(ComplexShape.π c₁ c₂ c₁₂ ⁻¹' {n}),
-      Φ.obj ((K.X i.1.1).X i.1.2) ⟶ ((mapBicomplex Φ K).total c₁₂).X n :=
-    fun i => (mapBicomplex Φ K).ιTotal c₁₂ i.1.1 i.1.2 n i.2
+      Φ.obj ((K.X i.val.1).X i.val.2) ⟶ ((mapBicomplex Φ K).total c₁₂).X n :=
+    fun i => (mapBicomplex Φ K).ιTotal c₁₂ i.val.1 i.val.2 n i.property
   let ψ : Φ.obj ((K.total c₁₂).X n) ⟶ ((mapBicomplex Φ K).total c₁₂).X n :=
     Cofan.IsColimit.desc hc ι'
   have hψ : ∀ i : ↥(ComplexShape.π c₁ c₂ c₁₂ ⁻¹' {n}),
-      Φ.map (K.ιTotal c₁₂ i.1.1 i.1.2 n i.2) ≫ ψ =
-        (mapBicomplex Φ K).ιTotal c₁₂ i.1.1 i.1.2 n i.2 :=
+      Φ.map (K.ιTotal c₁₂ i.val.1 i.val.2 n i.property) ≫ ψ =
+        (mapBicomplex Φ K).ιTotal c₁₂ i.val.1 i.val.2 n i.property :=
     fun i => Cofan.IsColimit.fac hc _ i
   refine ⟨ψ, ?_, ?_⟩
   · refine HomologicalComplex₂.total.hom_ext c₁₂ (fun i₁ i₂ h => ?_)
     rw [Category.comp_id, ι_totalMapf_assoc]
     exact hψ ⟨(i₁, i₂), h⟩
   · refine Cofan.IsColimit.hom_ext hc _ _ (fun i => ?_)
-    change Φ.map (K.ιTotal c₁₂ i.1.1 i.1.2 n i.2) ≫ ψ ≫ totalMapf Φ K n =
-      Φ.map (K.ιTotal c₁₂ i.1.1 i.1.2 n i.2) ≫ 𝟙 _
+    change Φ.map (K.ιTotal c₁₂ i.val.1 i.val.2 n i.property) ≫ ψ ≫ totalMapf Φ K n =
+      Φ.map (K.ιTotal c₁₂ i.val.1 i.val.2 n i.property) ≫ 𝟙 _
     rw [← Category.assoc, hψ i, Category.comp_id]
-    exact ι_totalMapf Φ K n _ _ i.2
+    exact ι_totalMapf Φ K n _ _ i.property
 
 /-- `HomologicalComplex₂.totalIso` with the preservation asked for only of the coproducts which
 actually occur. -/
@@ -260,14 +260,14 @@ lemma preservesColimit_matrixAction (K : CochainComplex C ℤ)
           (ComplexShape.π (ComplexShape.up ℤ) (ComplexShape.up ℤ) (ComplexShape.up ℤ)) n)) G := by
   classical
   let S : Set ↥(ComplexShape.π (ComplexShape.up ℤ) (ComplexShape.up ℤ) (ComplexShape.up ℤ) ⁻¹'
-      {n}) := {i | a ≤ i.1.2 ∧ i.1.2 ≤ b}
+      {n}) := {i | a ≤ i.val.2 ∧ i.val.2 ≤ b}
   have hS : S.Finite := by
     refine ((Set.finite_Icc a b).preimage (f := fun i : ↥(ComplexShape.π (ComplexShape.up ℤ)
-        (ComplexShape.up ℤ) (ComplexShape.up ℤ) ⁻¹' {n}) => i.1.2) ?_).subset fun i hi => hi
+        (ComplexShape.up ℤ) (ComplexShape.up ℤ) ⁻¹' {n}) => i.val.2) ?_).subset fun i hi => hi
     intro i _ j _ hij
-    have hi : i.1.1 + i.1.2 = n := i.2
-    have hj : j.1.1 + j.1.2 = n := j.2
-    have hij' : i.1.2 = j.1.2 := hij
+    have hi : i.val.1 + i.val.2 = n := i.property
+    have hj : j.val.1 + j.val.2 = n := j.property
+    have hij' : i.val.2 = j.val.2 := hij
     exact Subtype.ext (Prod.ext (by omega) hij')
   have : Finite S := hS.to_subtype
   exact preservesColimit_discrete_of_isZero _ S (fun i hi => isZero_matrixAction_X_X A K Q a b

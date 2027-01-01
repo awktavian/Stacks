@@ -96,7 +96,6 @@ theorem isIso_of_isIso_app_freeYoneda [HasDerivedCategory.{u} (Cᵒᵖ ⥤ D)]
     (hτ : ∀ (X : C) (i : ι), IsIso (τ.app ((DerivedCategory.singleFunctor (Cᵒᵖ ⥤ D) 0).obj
       (Presheaf.freeYoneda X (S i))))) : IsIso τ := by
   classical
-  let : HasCoproducts.{u} D := fun J ↦ inferInstance
   have : HasCoproducts.{u} (DerivedCategory (Cᵒᵖ ⥤ D)) :=
     Stacks.Injectives.hasCoproducts_derivedCategory_diagrams C D
   have hproj : ∀ p : C × ι, Projective (Presheaf.freeYoneda p.1 (S p.2)) := fun p ↦

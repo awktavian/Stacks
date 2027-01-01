@@ -72,9 +72,9 @@ theorem isFinitePresentation_over (M : _root_.SheafOfModules.{w} R)
   refine ⟨({ I := { Z : Over U // ∃ P : ((M.over U).over Z).Presentation, P.IsFinite }
              X := Subtype.val
              coversTop := hcover
-             presentation := fun i => i.2.choose } :
+             presentation := fun i => i.property.choose } :
             (M.over U).QuasicoherentData).shrink, ?_⟩
-  exact ⟨fun j => j.2.choose.2.choose_spec⟩
+  exact ⟨fun j => j.property.choose.property.choose_spec⟩
 
 end Stacks.SheafOfModules
 

@@ -94,8 +94,8 @@ def sliceModulesEquiv (O : Sheaf J RingCat.{u}) (U : C) (V : Over U) :
   let φ : S ⟶ (E.functor.sheafPushforwardContinuous RingCat _ _).obj R := 𝟙 _
   let ψ : R ⟶ (E.inverse.sheafPushforwardContinuous RingCat _ _).obj S := 𝟙 _
   exact _root_.SheafOfModules.pushforwardPushforwardEquivalence E φ ψ
-    (by ext : 2; exact O.1.map_id _)
-    (by ext : 2; exact O.1.map_id _)
+    (by ext : 2; exact O.obj.map_id _)
+    (by ext : 2; exact O.obj.map_id _)
 
 /-- `O'`, viewed as a sheaf of `O`-modules along `φ`. -/
 abbrev unitAsModule (φ : O ⟶ O') : _root_.SheafOfModules.{u} O :=

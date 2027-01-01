@@ -159,7 +159,7 @@ def canonicalTensorLifting :
       (kFlatTensorSource R) (canonicalDerivedTensorProduct R).tensor where
   iso := NatIso.ofComponents
     (fun X ↦ NatIso.ofComponents
-      (fun Y ↦ (canonicalDerivedTensorProduct R).comparison X.1 Y.1 X.2 Y.2)
+      (fun Y ↦ (canonicalDerivedTensorProduct R).comparison X.obj Y.obj X.property Y.property)
       (fun g ↦ canonicalComparison_naturality_right R _ g.hom _ _ _))
     (fun f ↦ by ext Y; exact canonicalComparison_naturality_left R f.hom _ _ _)
 
@@ -177,7 +177,8 @@ def derivedBifunctorLifting :
       (KFlatBifunctor.derivedBifunctor (curriedTensor (ModuleCat.{u} R))) where
   iso := NatIso.ofComponents
     (fun X ↦ NatIso.ofComponents
-      (fun Y ↦ KFlatBifunctor.comparisonRight (curriedTensor (ModuleCat.{u} R)) X.1 Y.1 Y.2)
+      (fun Y ↦
+        KFlatBifunctor.comparisonRight (curriedTensor (ModuleCat.{u} R)) X.obj Y.obj Y.property)
       (fun g ↦ derivedComparison_naturality_right R _ g.hom _ _))
     (fun f ↦ by ext Y; exact derivedComparison_naturality_left R f.hom _)
 

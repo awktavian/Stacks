@@ -152,19 +152,19 @@ variable (B : Type*) [AddCommGroup B] [Module R B]
 
 variable {ρ M} in
 /-- A derivation along `ρ` vanishes at `1`. -/
-lemma along_map_one (d : along ρ M) : d.1 1 = 0 := by
-  have h := d.2 1 1
+lemma along_map_one (d : along ρ M) : d.val 1 = 0 := by
+  have h := d.property 1 1
   simp only [mul_one, map_one, one_smul] at h
-  have h2 : d.1 1 + d.1 1 = d.1 1 + 0 := by rw [← h, add_zero]
+  have h2 : d.val 1 + d.val 1 = d.val 1 + 0 := by rw [← h, add_zero]
   exact add_left_cancel h2
 
 /-- For a derivation `d` along `ρ` valued in `M` and `b : B`, the map `c ↦ d(c) ⊗ b` is a
 derivation along `ρ` valued in `M ⊗_R B`. -/
 lemma along_rTensor_mem (d : along ρ M) (b : B) :
-    ((AlgebraTensorModule.mk R A M B).flip b).restrictScalars R ∘ₗ d.1 ∈ along ρ (M ⊗[R] B) := by
+    ((AlgebraTensorModule.mk R A M B).flip b).restrictScalars R ∘ₗ d.val ∈ along ρ (M ⊗[R] B) := by
   intro c c'
-  change d.1 (c * c') ⊗ₜ b = ρ c • (d.1 c' ⊗ₜ[R] b) + ρ c' • (d.1 c ⊗ₜ[R] b)
-  rw [d.2 c c', add_tmul, smul_tmul', smul_tmul']
+  change d.val (c * c') ⊗ₜ b = ρ c • (d.val c' ⊗ₜ[R] b) + ρ c' • (d.val c ⊗ₜ[R] b)
+  rw [d.property c c', add_tmul, smul_tmul', smul_tmul']
 
 /-- The map `Der_ρ(C, M) ⊗_R B → Der_ρ(C, M ⊗_R B)`, `d ⊗ b ↦ (c ↦ d(c) ⊗ b)`. -/
 def alongRTensorHom : along ρ M ⊗[R] B →ₗ[R] along ρ (M ⊗[R] B) :=
@@ -179,7 +179,7 @@ def alongRTensorHom : along ρ M ⊗[R] B →ₗ[R] along ρ (M ⊗[R] B) :=
 /-- `alongRTensorHom` sends `d ⊗ b` to the derivation along `ρ` given by `c ↦ d(c) ⊗ b`. -/
 @[simp]
 lemma alongRTensorHom_tmul_apply (d : along ρ M) (b : B) (c : C) :
-    (alongRTensorHom ρ M B (d ⊗ₜ b)).1 c = d.1 c ⊗ₜ b := rfl
+    (alongRTensorHom ρ M B (d ⊗ₜ b)).val c = d.val c ⊗ₜ b := rfl
 
 /-- **Derivations along `ρ` into `M ⊗_R B`**, for finite projective differentials: the map
 `Der_ρ(C, M) ⊗_R B → Der_ρ(C, M ⊗_R B)` is bijective. -/
@@ -194,16 +194,16 @@ theorem bijective_alongRTensorHom [Module.Finite C Ω[C⁄R]] [Module.Projective
     | add s t hs ht => rw [smul_add, smul_add, hs, ht]
     | tmul m b => rfl
   let e₁ : along ρ M ≃ₗ[R] Derivation R C M :=
-    { toFun := fun d => ⟨d.1, along_map_one d, fun c c' => d.2 c c'⟩
+    { toFun := fun d => ⟨d.val, along_map_one d, fun c c' => d.property c c'⟩
       invFun := fun D => ⟨D.toLinearMap, fun c c' => D.leibniz c c'⟩
       map_add' := fun d d' => rfl
       map_smul' := fun r d => rfl
       left_inv := fun d => rfl
       right_inv := fun D => rfl }
   let e₂ : along ρ (M ⊗[R] B) ≃ₗ[R] Derivation R C (M ⊗[R] B) :=
-    { toFun := fun d => ⟨d.1, along_map_one d, fun c c' => by
-        change d.1 (c * c') = c • d.1 c' + c' • d.1 c
-        rw [d.2 c c', hsmul, hsmul]⟩
+    { toFun := fun d => ⟨d.val, along_map_one d, fun c c' => by
+        change d.val (c * c') = c • d.val c' + c' • d.val c
+        rw [d.property c c', hsmul, hsmul]⟩
       invFun := fun D => ⟨D.toLinearMap, fun c c' => by
         change D (c * c') = ρ c • D c' + ρ c' • D c
         rw [D.leibniz, hsmul, hsmul]⟩

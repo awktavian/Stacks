@@ -94,7 +94,7 @@ theorem zeroGradedD_zeroGradedD (m : ℕ)
 
 /-- The de Rham differential restricted to the `k`-th step. -/
 noncomputable def stepD (k n : ℕ) : F k n →ₗ[R] F k (n + 1) where
-  toFun x := ⟨deRhamDifferential (A := R) n x, deRhamDifferential_mem_wedgeStep R A B x.2⟩
+  toFun x := ⟨deRhamDifferential (A := R) n x, deRhamDifferential_mem_wedgeStep R A B x.property⟩
   map_add' _ _ := Subtype.ext (map_add _ _ _)
   map_smul' r x := Subtype.ext (map_smul (deRhamDifferential (A := R) n) r (x : ⋀[B]^n (Ω[B⁄R])))
 
@@ -121,7 +121,7 @@ noncomputable def gradedD (k n : ℕ) :
         a • deRhamDifferential (A := R) n (y : ⋀[B]^n (Ω[B⁄R])) ∈ _
       rw [Submodule.coe_smul_of_tower, ← algebraMap_smul B a (y : ⋀[B]^n (Ω[B⁄R])),
         ← algebraMap_smul B a]
-      exact deRhamDifferential_smul_sub_mem R A B a y.2
+      exact deRhamDifferential_smul_sub_mem R A B a y.property
 
 /-- The differential of `gr^k` sends the class of `y` to the class of `d y`. -/
 @[simp]

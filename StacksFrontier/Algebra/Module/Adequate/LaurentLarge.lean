@@ -22,7 +22,7 @@ the weight decomposition in that generality.
 
 The development is carried out for a base ring `A : Type u`, an algebra universe `uB` and a
 value universe `uM`, all three unrelated; the shape wanted by `Defs.lean`, namely
-`AdequateFunctor.ModuleValuedFunctor.{max u v w, v} A`, is the instance
+`PresheafOfModules.{max u v w} (AdequateFunctor.algebraRingDiagram.{v} A)`, is the instance
 `uB = max u v`, `uM = max u v w`, recorded at the end of the file.
 
 ## References
@@ -195,17 +195,12 @@ open scoped DirectSum TensorProduct
 universe u uB uM
 
 /-- The structure-ring functor on the double opposite of the category of commutative
-`A`-algebras with carriers in an arbitrary universe `uB`. -/
+`A`-algebras with carriers in an arbitrary universe `uB`. A module-valued functor on these
+algebras with values in an unrelated universe `uM` is a `PresheafOfModules.{uM}` over it. -/
 public abbrev ringDiagram (A : Type u) [CommRing A] :
     (CommAlgCat.{uB} A)ᵒᵖᵒᵖ ⥤ RingCat.{uB} :=
   unopUnop (CommAlgCat.{uB} A) ⋙ forget₂ (CommAlgCat.{uB} A) CommRingCat.{uB} ⋙
     forget₂ CommRingCat.{uB} RingCat.{uB}
-
-set_option linter.checkUnivs false in
-/-- A module-valued functor on commutative `A`-algebras whose algebra universe `uB` and
-value universe `uM` are unrelated to each other and to the universe of `A`. -/
-public abbrev ModuleValuedFunctor (A : Type u) [CommRing A] :=
-  PresheafOfModules.{uM} (ringDiagram.{u, uB} A)
 
 /-- The constant-polynomial algebra map `B → B[T,T⁻¹]`. -/
 public noncomputable def constantLaurentMap (A : Type u) (B : Type uB) [CommRing A]
@@ -249,7 +244,7 @@ public noncomputable def gradedLaurentMap (A : Type u) (B : Type uB) [CommRing A
 /-- The weight-`k` part of `F(B)` consists of those elements whose images under the constant
 and grading maps differ by multiplication by `T k`. -/
 public def weightSpace (A : Type u) (B : Type uB) [CommRing A] [CommRing B] [Algebra A B]
-    (F : ModuleValuedFunctor.{u, uB, uM} A) (𝒜 : ℕ → Submodule A B) [GradedAlgebra 𝒜]
+    (F : PresheafOfModules.{uM} (ringDiagram.{u, uB} A)) (𝒜 : ℕ → Submodule A B) [GradedAlgebra 𝒜]
     (k : ℤ) : Set (F.obj (Opposite.op (Opposite.op (CommAlgCat.of A B)))) :=
   {ξ | (LaurentPolynomial.T k : LaurentPolynomial B) •
       F.map ((CommAlgCat.ofHom (constantLaurentMap A B)).op.op) ξ =
@@ -259,7 +254,7 @@ public def weightSpace (A : Type u) (B : Type uB) [CommRing A] [CommRing B] [Alg
 scalars is an isomorphism.  The displayed condition on pure tensors identifies the isomorphism
 with the canonical one. -/
 public def PreservesFlatBaseChange (A : Type u) [CommRing A]
-    (F : ModuleValuedFunctor.{u, uB, uM} A) : Prop :=
+    (F : PresheafOfModules.{uM} (ringDiagram.{u, uB} A)) : Prop :=
   ∀ (B C : Type uB) [CommRing B] [CommRing C] [Algebra A B] [Algebra A C]
     (f : B →ₐ[A] C),
     letI : Algebra B C := f.toRingHom.toAlgebra
@@ -322,7 +317,7 @@ private lemma opop_comp (A : Type u) [CommRing A] (X Y Z : Type uB) [CommRing X]
 /-- Applying the restriction along `q` after the one along `p` is the identity when
 `q ∘ p = id`. -/
 private lemma map_map_of_comp_eq_id (A : Type u) [CommRing A] (X Y : Type uB) [CommRing X]
-    [CommRing Y] [Algebra A X] [Algebra A Y] (F : ModuleValuedFunctor.{u, uB, uM} A)
+    [CommRing Y] [Algebra A X] [Algebra A Y] (F : PresheafOfModules.{uM} (ringDiagram.{u, uB} A))
     (p : X →ₐ[A] Y) (q : Y →ₐ[A] X) (h : q.comp p = AlgHom.id A X)
     (x : F.obj (Opposite.op (Opposite.op (CommAlgCat.of A X)))) :
     F.map (CommAlgCat.ofHom q).op.op (F.map (CommAlgCat.ofHom p).op.op x) = x := by
@@ -333,7 +328,7 @@ private lemma map_map_of_comp_eq_id (A : Type u) [CommRing A] (X Y : Type uB) [C
 /-- Two composites of restriction maps agree when the composites of algebra maps do. -/
 private lemma map_map_eq_of_comp_eq (A : Type u) [CommRing A] (X Y Y' Z : Type uB)
     [CommRing X] [CommRing Y] [CommRing Y'] [CommRing Z] [Algebra A X] [Algebra A Y]
-    [Algebra A Y'] [Algebra A Z] (F : ModuleValuedFunctor.{u, uB, uM} A)
+    [Algebra A Y'] [Algebra A Z] (F : PresheafOfModules.{uM} (ringDiagram.{u, uB} A))
     (p : X →ₐ[A] Y) (q : Y →ₐ[A] Z) (p' : X →ₐ[A] Y') (q' : Y' →ₐ[A] Z)
     (h : q.comp p = q'.comp p') (x : F.obj (Opposite.op (Opposite.op (CommAlgCat.of A X)))) :
     F.map (CommAlgCat.ofHom q).op.op (F.map (CommAlgCat.ofHom p).op.op x) =
@@ -345,7 +340,7 @@ private instance laurentFlat (B : Type uB) [CommRing B] :
 
 private lemma flatBaseChange_tmul (A : Type u) (B C : Type uB) [CommRing A] [CommRing B]
     [CommRing C] [Algebra A B] [Algebra A C] [Algebra B C]
-    (F : ModuleValuedFunctor.{u, uB, uM} A) (f : B →ₐ[A] C) :
+    (F : PresheafOfModules.{uM} (ringDiagram.{u, uB} A)) (f : B →ₐ[A] C) :
     ∀ (e : (C ⊗[B] F.obj (Opposite.op (Opposite.op (CommAlgCat.of A B)))) ≃ₗ[C]
       F.obj (Opposite.op (Opposite.op (CommAlgCat.of A C)))),
       (∀ x, e (1 ⊗ₜ[B] x) = F.map ((CommAlgCat.ofHom f).op.op) x) →
@@ -417,7 +412,7 @@ private lemma laurentTensorTransport_symm_tmul (A : Type u) (B : Type uB) (M : T
     (laurentAddCommMonoid_eq B) (laurentModule_heq A B) p m
 
 private lemma laurentBaseChange (A : Type u) (B : Type uB) [CommRing A] [CommRing B]
-    [Algebra A B] (F : ModuleValuedFunctor.{u, uB, uM} A)
+    [Algebra A B] (F : PresheafOfModules.{uM} (ringDiagram.{u, uB} A))
     (hF : PreservesFlatBaseChange A F) :
     letI : AddCommMonoid (LaurentPolynomial B) :=
       (inferInstance : CommRing (LaurentPolynomial B)).toCommSemiring.toAddCommMonoid
@@ -437,7 +432,7 @@ private lemma laurentBaseChange (A : Type u) (B : Type uB) [CommRing A] [CommRin
   exact hF B (LaurentPolynomial B) (constantLaurentMap A B) hflat
 
 private lemma laurentBaseChangeCanonical (A : Type u) (B : Type uB) [CommRing A]
-    [CommRing B] [Algebra A B] (F : ModuleValuedFunctor.{u, uB, uM} A)
+    [CommRing B] [Algebra A B] (F : PresheafOfModules.{uM} (ringDiagram.{u, uB} A))
     (hF : PreservesFlatBaseChange A F) :
     ∃ e : (LaurentPolynomial B ⊗[B]
         F.obj (Opposite.op (Opposite.op (CommAlgCat.of A B)))) ≃ₗ[LaurentPolynomial B]
@@ -488,7 +483,7 @@ private lemma laurentBaseChangeCanonical (A : Type u) (B : Type uB) [CommRing A]
   exact ⟨eₚ, he'⟩
 
 private lemma laurentBaseChange_weightedSum (A : Type u) (B : Type uB) [CommRing A]
-    [CommRing B] [Algebra A B] (F : ModuleValuedFunctor.{u, uB, uM} A)
+    [CommRing B] [Algebra A B] (F : PresheafOfModules.{uM} (ringDiagram.{u, uB} A))
     (e : (LaurentPolynomial B ⊗[B]
       F.obj (Opposite.op (Opposite.op (CommAlgCat.of A B)))) ≃ₗ[LaurentPolynomial B]
       F.obj (Opposite.op (Opposite.op (CommAlgCat.of A (LaurentPolynomial B)))))
@@ -505,7 +500,7 @@ private lemma laurentBaseChange_weightedSum (A : Type u) (B : Type uB) [CommRing
     (constantLaurentMap A B) e he (LaurentPolynomial.T k) (y k)
 
 private lemma laurentBaseChange_eval_tmul_T (A : Type u) (B : Type uB) [CommRing A]
-    [CommRing B] [Algebra A B] (F : ModuleValuedFunctor.{u, uB, uM} A)
+    [CommRing B] [Algebra A B] (F : PresheafOfModules.{uM} (ringDiagram.{u, uB} A))
     (e : (LaurentPolynomial B ⊗[B]
       F.obj (Opposite.op (Opposite.op (CommAlgCat.of A B)))) ≃ₗ[LaurentPolynomial B]
       F.obj (Opposite.op (Opposite.op (CommAlgCat.of A (LaurentPolynomial B)))))
@@ -530,7 +525,7 @@ private lemma laurentBaseChange_eval_tmul_T (A : Type u) (B : Type uB) [CommRing
   exact map_map_of_comp_eq_id A B (LaurentPolynomial B) F _ _ (evalLaurentOne_comp_constant A B) m
 
 private lemma laurentBaseChange_eval (A : Type u) (B : Type uB) [CommRing A]
-    [CommRing B] [Algebra A B] (F : ModuleValuedFunctor.{u, uB, uM} A)
+    [CommRing B] [Algebra A B] (F : PresheafOfModules.{uM} (ringDiagram.{u, uB} A))
     (e : (LaurentPolynomial B ⊗[B]
       F.obj (Opposite.op (Opposite.op (CommAlgCat.of A B)))) ≃ₗ[LaurentPolynomial B]
       F.obj (Opposite.op (Opposite.op (CommAlgCat.of A (LaurentPolynomial B)))))
@@ -548,7 +543,7 @@ private lemma laurentBaseChange_eval (A : Type u) (B : Type uB) [CommRing A]
     (laurentCounit_tmul_T B _ k (y k)).symm
 
 private lemma laurentBaseChange_eval_graded (A : Type u) (B : Type uB) [CommRing A]
-    [CommRing B] [Algebra A B] (F : ModuleValuedFunctor.{u, uB, uM} A)
+    [CommRing B] [Algebra A B] (F : PresheafOfModules.{uM} (ringDiagram.{u, uB} A))
     (𝒜 : ℕ → Submodule A B) [GradedAlgebra 𝒜]
     (e : (LaurentPolynomial B ⊗[B]
       F.obj (Opposite.op (Opposite.op (CommAlgCat.of A B)))) ≃ₗ[LaurentPolynomial B]
@@ -716,7 +711,7 @@ private lemma gradedOuter_comp_constant (A : Type u) (B : Type uB) [CommRing A] 
   AlgHom.ext fun b ↦ gradedOuterLaurentMap_C A B 𝒜 b
 
 private lemma map_gradedOuter_weightedTerm (A : Type u) (B : Type uB) [CommRing A]
-    [CommRing B] [Algebra A B] (F : ModuleValuedFunctor.{u, uB, uM} A)
+    [CommRing B] [Algebra A B] (F : PresheafOfModules.{uM} (ringDiagram.{u, uB} A))
     (𝒜 : ℕ → Submodule A B) [GradedAlgebra 𝒜] (k : ℤ)
     (m : F.obj (Opposite.op (Opposite.op (CommAlgCat.of A B)))) :
     F.map ((CommAlgCat.ofHom (gradedOuterLaurentMap A B 𝒜)).op.op)
@@ -740,7 +735,7 @@ private lemma map_gradedOuter_weightedTerm (A : Type u) (B : Type uB) [CommRing 
   exact map_map_eq_of_comp_eq A _ _ _ _ F _ _ _ _ (gradedOuter_comp_constant A B 𝒜) m
 
 private lemma map_diagonal_weightedTerm (A : Type u) (B : Type uB) [CommRing A]
-    [CommRing B] [Algebra A B] (F : ModuleValuedFunctor.{u, uB, uM} A) (k : ℤ)
+    [CommRing B] [Algebra A B] (F : PresheafOfModules.{uM} (ringDiagram.{u, uB} A)) (k : ℤ)
     (m : F.obj (Opposite.op (Opposite.op (CommAlgCat.of A B)))) :
     F.map ((CommAlgCat.ofHom (diagonalLaurentMap A B)).op.op)
       ((LaurentPolynomial.T k : LaurentPolynomial B) •
@@ -775,7 +770,7 @@ private lemma map_diagonal_weightedTerm (A : Type u) (B : Type uB) [CommRing A]
     (LaurentPolynomial.C (LaurentPolynomial.T k)) m''
 
 private lemma outerBaseChange_gradedTerm (A : Type u) (B : Type uB) [CommRing A]
-    [CommRing B] [Algebra A B] (F : ModuleValuedFunctor.{u, uB, uM} A)
+    [CommRing B] [Algebra A B] (F : PresheafOfModules.{uM} (ringDiagram.{u, uB} A))
     (𝒜 : ℕ → Submodule A B) [GradedAlgebra 𝒜]
     (e : (LaurentPolynomial (LaurentPolynomial B) ⊗[LaurentPolynomial B]
       F.obj (Opposite.op (Opposite.op
@@ -801,7 +796,7 @@ private lemma outerBaseChange_gradedTerm (A : Type u) (B : Type uB) [CommRing A]
   exact (map_gradedOuter_weightedTerm A B F 𝒜 k m).symm
 
 private lemma outerBaseChange_diagonalTerm (A : Type u) (B : Type uB) [CommRing A]
-    [CommRing B] [Algebra A B] (F : ModuleValuedFunctor.{u, uB, uM} A)
+    [CommRing B] [Algebra A B] (F : PresheafOfModules.{uM} (ringDiagram.{u, uB} A))
     (e : (LaurentPolynomial (LaurentPolynomial B) ⊗[LaurentPolynomial B]
       F.obj (Opposite.op (Opposite.op
         (CommAlgCat.of A (LaurentPolynomial B))))) ≃ₗ[LaurentPolynomial (LaurentPolynomial B)]
@@ -829,7 +824,7 @@ private lemma outerBaseChange_diagonalTerm (A : Type u) (B : Type uB) [CommRing 
 
 /-- Termwise comparison of `e` with a restriction map gives the comparison of the sums. -/
 private lemma outerBaseChange_sum (A : Type u) (B : Type uB) [CommRing A]
-    [CommRing B] [Algebra A B] (F : ModuleValuedFunctor.{u, uB, uM} A)
+    [CommRing B] [Algebra A B] (F : PresheafOfModules.{uM} (ringDiagram.{u, uB} A))
     (P : LaurentPolynomial B →ₐ[A] LaurentPolynomial (LaurentPolynomial B))
     (e : (LaurentPolynomial (LaurentPolynomial B) ⊗[LaurentPolynomial B]
       F.obj (Opposite.op (Opposite.op
@@ -868,7 +863,7 @@ private lemma outerBaseChange_sum (A : Type u) (B : Type uB) [CommRing A]
 abstractly: at independent universes the kernel cannot afford to verify this shape with the
 three Laurent-polynomial algebras substituted in. -/
 private lemma map_eq_of_comp_eq (A : Type u) [CommRing A]
-    (F : ModuleValuedFunctor.{u, uB, uM} A)
+    (F : PresheafOfModules.{uM} (ringDiagram.{u, uB} A))
     {X Y Z : (CommAlgCat.{uB} A)ᵒᵖᵒᵖ} (g : X ⟶ Y) (f d : Y ⟶ Z) (h : g ≫ f = g ≫ d)
     (x : F.obj X) : F.map f (F.map g x) = F.map d (F.map g x) :=
   (F.map_comp_apply g f x).symm.trans
@@ -879,7 +874,7 @@ between `restrictₛₗ` and `map` is definitional but not syntactic, so it is d
 where `F`, the morphisms and the element are all variables: performing it with the three
 Laurent-polynomial algebras substituted in is what times the kernel out. -/
 private lemma restrictₛₗ_eq_of_comp_eq (A : Type u) [CommRing A]
-    (F : ModuleValuedFunctor.{u, uB, uM} A)
+    (F : PresheafOfModules.{uM} (ringDiagram.{u, uB} A))
     {X Y Z : (CommAlgCat.{uB} A)ᵒᵖᵒᵖ} (g : X ⟶ Y) (f d : Y ⟶ Z) (h : g ≫ f = g ≫ d)
     (x : F.obj X) :
     F.restrictₛₗ f (F.map g x) = F.restrictₛₗ d (F.map g x) :=
@@ -903,7 +898,7 @@ private lemma gradedOuter_comp_eq (A : Type u) (B : Type uB) [CommRing A] [CommR
 named abstract steps so that no implicit argument has to be recovered by unifying against the
 concrete triple composite. -/
 private lemma gradedOuter_eq_diagonal_map (A : Type u) (B : Type uB) [CommRing A]
-    [CommRing B] [Algebra A B] (F : ModuleValuedFunctor.{u, uB, uM} A)
+    [CommRing B] [Algebra A B] (F : PresheafOfModules.{uM} (ringDiagram.{u, uB} A))
     (𝒜 : ℕ → Submodule A B) [GradedAlgebra 𝒜]
     (x : F.obj (Opposite.op (Opposite.op (CommAlgCat.of A B)))) :
     F.restrictₛₗ ((CommAlgCat.ofHom (gradedOuterLaurentMap A B 𝒜)).op.op)
@@ -914,7 +909,7 @@ private lemma gradedOuter_eq_diagonal_map (A : Type u) (B : Type uB) [CommRing A
 
 /-- The coefficient comparison normalizes two nested Laurent tensor expansions. -/
 private lemma weightCoefficients_of_expansion (A : Type u) (B : Type uB) [CommRing A]
-    [CommRing B] [Algebra A B] (F : ModuleValuedFunctor.{u, uB, uM} A)
+    [CommRing B] [Algebra A B] (F : PresheafOfModules.{uM} (ringDiagram.{u, uB} A))
     (𝒜 : ℕ → Submodule A B) [GradedAlgebra 𝒜]
     (e : (LaurentPolynomial (LaurentPolynomial B) ⊗[LaurentPolynomial B]
       F.obj (Opposite.op (Opposite.op
@@ -988,7 +983,7 @@ private lemma weightCoefficients_of_expansion (A : Type u) (B : Type uB) [CommRi
     y (fun _ m ↦ gradedValue m) weightedValue hz₁ hz₂ hs k).symm
 
 private lemma map_sum_of_weights (A : Type u) (B : Type uB) [CommRing A] [CommRing B]
-    [Algebra A B] (F : ModuleValuedFunctor.{u, uB, uM} A)
+    [Algebra A B] (F : PresheafOfModules.{uM} (ringDiagram.{u, uB} A))
     (𝒜 : ℕ → Submodule A B) [GradedAlgebra 𝒜]
     (y : ℤ →₀ F.obj (Opposite.op (Opposite.op (CommAlgCat.of A B))))
     (hy : ∀ k, y k ∈ weightSpace A B F 𝒜 k) :
@@ -1000,7 +995,7 @@ private lemma map_sum_of_weights (A : Type u) (B : Type uB) [CommRing A] [CommRi
   exact Finset.sum_congr rfl fun k _ ↦ (hy k).symm
 
 private lemma weightDecomposition_unique (A : Type u) (B : Type uB) [CommRing A]
-    [CommRing B] [Algebra A B] (F : ModuleValuedFunctor.{u, uB, uM} A)
+    [CommRing B] [Algebra A B] (F : PresheafOfModules.{uM} (ringDiagram.{u, uB} A))
     (𝒜 : ℕ → Submodule A B) [GradedAlgebra 𝒜]
     (e : (LaurentPolynomial B ⊗[B]
       F.obj (Opposite.op (Opposite.op (CommAlgCat.of A B)))) ≃ₗ[LaurentPolynomial B]
@@ -1025,7 +1020,7 @@ graded algebra has a unique finite decomposition into elements of its integer we
 This is Tag 06UZ (1) with the algebra universe `uB` and the value universe `uM` independent
 of one another and of the universe of the base ring. -/
 public lemma existsUnique_finsupp_weightSpace_eq_aux (A : Type u) (B : Type uB) [CommRing A]
-    [CommRing B] [Algebra A B] (F : ModuleValuedFunctor.{u, uB, uM} A)
+    [CommRing B] [Algebra A B] (F : PresheafOfModules.{uM} (ringDiagram.{u, uB} A))
     (hF : PreservesFlatBaseChange A F)
     (𝒜 : ℕ → Submodule A B) [GradedAlgebra 𝒜]
     (x : F.obj (Opposite.op (Opposite.op (CommAlgCat.of A B)))) :
@@ -1077,7 +1072,7 @@ Every element of `F(B)` has a unique finitely supported decomposition into eleme
 integer weight spaces of a grading of `B`. -/
 public lemma existsUnique_finsupp_weightSpace_eq_large (A : Type u) (B : Type (max u v))
     [CommRing A] [CommRing B] [Algebra A B]
-    (F : AdequateFunctor.ModuleValuedFunctor.{max u v w, v} A)
+    (F : PresheafOfModules.{max u v w} (AdequateFunctor.algebraRingDiagram.{v} A))
     (hF : PreservesFlatBaseChange.{u, max u v, max u v w} A F)
     (𝒜 : ℕ → Submodule A B) [GradedAlgebra 𝒜]
     (x : F.obj (Opposite.op (Opposite.op (CommAlgCat.of A B)))) :

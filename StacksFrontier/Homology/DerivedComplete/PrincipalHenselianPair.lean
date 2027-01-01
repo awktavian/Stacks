@@ -86,7 +86,7 @@ private theorem exists_root_lift
     obtain ⟨v, rfl⟩ := hφ w
     rw [isUnit_iff_exists_inv]
     refine ⟨Ideal.Quotient.mk _ v, ?_⟩
-    show Ideal.Quotient.mk _ (p.derivative.eval z * v) = Ideal.Quotient.mk _ 1
+    change Ideal.Quotient.mk _ (p.derivative.eval z * v) = Ideal.Quotient.mk _ 1
     rw [Ideal.Quotient.eq, RingHom.mem_ker, map_sub, map_mul, map_one, ← eval_map_apply,
       ← derivative_map, hw, sub_self]
   obtain ⟨y, hy, hyz⟩ := HenselianRing.is_henselian p hp z hz hq
@@ -105,11 +105,11 @@ private theorem henselianRing_of_surjective_of_ker_le_nilradical
     HenselianRing R I where
   jac := by
     intro x hx
-    rw [Ideal.mem_jacobson_bot]
+    rw [Ring.mem_jacobson_iff]
     intro y
     apply isUnit_of_map_of_surjective_of_ker_le_nilradical φ hφ hk
     simpa only [map_mul, map_add, map_one] using
-      Ideal.mem_jacobson_bot.mp (HenselianRing.jac (Ideal.mem_map_of_mem φ hx)) (φ y)
+      Ring.mem_jacobson_iff.mp (HenselianRing.jac (Ideal.mem_map_of_mem φ hx)) (φ y)
   is_henselian := by
     intro p hp a₀ hpa hdu
     let q : R ⧸ I →+* S ⧸ I.map φ := Ideal.Quotient.lift I
@@ -125,7 +125,7 @@ private theorem henselianRing_of_surjective_of_ker_le_nilradical
       (φ a₀) hpmem hdq
     have hdb : IsUnit ((p.map φ).derivative.eval b) := by
       let : IsLocalHom (Ideal.Quotient.mk (I.map φ)) :=
-        isLocalHom_of_le_jacobson_bot _ HenselianRing.jac
+        isLocalHom_of_le_jacobson HenselianRing.jac
       apply IsUnit.of_map (Ideal.Quotient.mk (I.map φ))
       rwa [show Ideal.Quotient.mk (I.map φ) ((p.map φ).derivative.eval b) =
           Ideal.Quotient.mk (I.map φ) ((p.map φ).derivative.eval (φ a₀)) by

@@ -147,7 +147,7 @@ lemma isAdicComplete_quotient {R : Type*} [CommRing R] [IsNoetherianRing R] (J :
     IsAdicComplete (J.map (Ideal.Quotient.mk b)) (R ⧸ b) :=
   (IsAdicComplete.map_algebraMap_iff (S := R ⧸ b) J (R ⧸ b)).mpr
     (isAdicComplete_of_iInf_smul_eq_bot J
-      (IsHausdorff.of_le_jacobson J (R ⧸ b) (IsAdicComplete.le_jacobson_bot J)).iInf_pow_smul)
+      (IsHausdorff.of_le_jacobson J (R ⧸ b) (IsAdicComplete.le_jacobson J)).iInf_pow_smul)
 
 namespace RingHom
 

@@ -123,7 +123,7 @@ public theorem comap_le_ker_maximalIdealToTensorKaehler :
   obtain ⟨b, hb, hba⟩ :=
     (show (maximalIdeal R).map (algebraMap R A) + maximalIdeal A ^ 2 ≤
       (LinearMap.ker d).map J.subtype from sup_le hIP hJP) ha
-  have hab : (⟨(b : A), hJm.le b.2⟩ : maximalIdeal A) = a := Subtype.ext hba
+  have hab : (⟨(b : A), hJm.le b.property⟩ : maximalIdeal A) = a := Subtype.ext hba
   change maximalIdealToTensorKaehler R A a = 0
   rw [← hab, maximalIdealToTensorKaehler_apply, ← hd b]
   exact hb
@@ -238,7 +238,7 @@ public theorem bijective_relativeCotangentSpaceToTensorKaehler :
     obtain ⟨a, rfl⟩ := P.mkQ_surjective z
     refine (Submodule.Quotient.mk_eq_zero P).2 ?_
     change (a : A) ∈ (maximalIdeal R).map (algebraMap R A) + maximalIdeal A ^ 2
-    exact mem_map_maximalIdeal_add_sq_of_tmul_D_eq_zero R A a.2
+    exact mem_map_maximalIdeal_add_sq_of_tmul_D_eq_zero R A a.property
       (relativeCotangentSpaceToTensorKaehler_mk R A a ▸ hz)
   · have : Algebra.FormallyUnramified R (ResidueField R) :=
       Algebra.FormallyUnramified.of_surjective (Algebra.ofId R (ResidueField R))
@@ -253,7 +253,7 @@ public theorem bijective_relativeCotangentSpaceToTensorKaehler :
     obtain ⟨w, hw⟩ := (exact_kerCotangentToTensor_mapBaseChange R A (ResidueField A)
       IsLocalRing.residue_surjective z).mp (Subsingleton.elim _ _)
     obtain ⟨a, rfl⟩ := Ideal.toCotangent_surjective _ w
-    exact ⟨Submodule.Quotient.mk ⟨(a : A), IsLocalRing.ker_residue.le a.2⟩, hw⟩
+    exact ⟨Submodule.Quotient.mk ⟨(a : A), IsLocalRing.ker_residue.le a.property⟩, hw⟩
 
 end KaehlerDifferential
 

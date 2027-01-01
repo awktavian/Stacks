@@ -213,7 +213,7 @@ public theorem isLocalHom {R : Type u} [CommRing R] [IsLocalRing R]
     {Rh : Type w} [CommRing Rh] [IsLocalRing Rh] [Algebra R Rh]
     [IsHenselization R L Rh] : IsLocalHom (algebraMap R Rh) := by
   obtain ⟨e, he⟩ := exists_residueFieldEquiv (R := R) (L := L) (Rh := Rh)
-  apply ((local_hom_TFAE (algebraMap R Rh)).out 4 1).mp
+  apply ((local_hom_tfae (algebraMap R Rh)).out 4 1).mp
   intro x hx
   apply (residue_eq_zero_iff _).mp
   rw [← he x, (residue_eq_zero_iff _).mpr hx, map_zero, map_zero]
@@ -347,7 +347,7 @@ private theorem exists_mul_mem_map_maximalIdeal {R : Type u} {A : Type w}
     [q.LiesOver (maximalIdeal R)] {y : A} (hy : y ∈ q) :
     ∃ g ∉ q, g * y ∈ (maximalIdeal R).map (algebraMap R A) := by
   have hlocal : IsLocalHom (algebraMap R (Localization.AtPrime q)) := by
-    refine ((local_hom_TFAE (algebraMap R (Localization.AtPrime q))).out 4 1).1 fun r hr => ?_
+    refine ((local_hom_tfae (algebraMap R (Localization.AtPrime q))).out 4 1).1 fun r hr => ?_
     rw [Ideal.mem_comap, IsScalarTower.algebraMap_apply R A (Localization.AtPrime q)]
     exact (IsLocalization.AtPrime.to_map_mem_maximal_iff _ q _).2
       ((Ideal.mem_of_liesOver q (maximalIdeal R) r).1 hr)

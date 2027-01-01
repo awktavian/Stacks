@@ -269,7 +269,7 @@ private lemma exists_fg_le_lTensor_mkQ_eq_zero {N P : Type*} [AddCommGroup N] [M
   refine ⟨K, ?_, Submodule.fg_span (S.finite_toSet.image _), ?_⟩
   · rw [hK, Submodule.span_le]
     rintro _ ⟨p, -, rfl⟩
-    exact p.2.2
+    exact p.2.property
   · rw [← lTensor_comp_apply, hS, map_sum]
     exact Finset.sum_eq_zero fun p hp ↦ by
       simp [(Submodule.Quotient.mk_eq_zero _).mpr (hmem p hp)]

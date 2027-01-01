@@ -149,7 +149,7 @@ def gradingZeroAlgEquivCocycleZero (A : DifferentialGradedAlgebra R)
     (hA : ∀ n : ℤ, 0 < n → A.grading n = ⊥) : ↥(A.grading 0) ≃ₐ[R] A.Cocycle 0 where
   toFun a := ⟨a, (Submodule.mem_bot R).mp
     (hA 1 (by norm_num) ▸ A.d_mem 0 (a : A.A) a.property)⟩
-  invFun a := a.1
+  invFun a := a.val
   left_inv _ := rfl
   right_inv _ := rfl
   map_mul' _ _ := rfl
@@ -159,7 +159,7 @@ def gradingZeroAlgEquivCocycleZero (A : DifferentialGradedAlgebra R)
 /-- The identification `A^0 = Z^0(A)` is the identity on underlying elements. -/
 @[simp] theorem gradingZeroAlgEquivCocycleZero_apply (A : DifferentialGradedAlgebra R)
     (hA : ∀ n : ℤ, 0 < n → A.grading n = ⊥) (a : A.grading 0) :
-    ((A.gradingZeroAlgEquivCocycleZero hA a).1 : A.grading 0) = a :=
+    ((A.gradingZeroAlgEquivCocycleZero hA a).val : A.grading 0) = a :=
   rfl
 
 /-! ### The map induced by a homomorphism of differential graded algebras -/
@@ -397,8 +397,8 @@ theorem regularEndAlgEquiv_cohomologyZeroAlgEquiv
   induction x using Quotient.ind with | _ a => ?_
   rw [cohomologyZeroRegularEndAlgEquiv_apply, cohomologyZeroEquivRegularEnd_mk]
   change End.of ((toHomotopyCategory A ⋙ (quasiIsomorphisms' A).Q).map
-    (regularMulLeft A (degreeZeroCocycle A hA (a.1 : A.A)))) = _
-  rw [show degreeZeroCocycle A hA (a.1 : A.A) = a from Subtype.ext (Subtype.ext rfl)]
+    (regularMulLeft A (degreeZeroCocycle A hA (a.val : A.A)))) = _
+  rw [show degreeZeroCocycle A hA (a.val : A.A) = a from Subtype.ext (Subtype.ext rfl)]
 
 end DifferentialGradedModule
 
@@ -428,32 +428,33 @@ left multiplication by a product is left multiplication by the right factor foll
 multiplication by the left factor. This is the `LeftAction.map_mul` law of the left action, read
 through `DifferentialGraded.Bimodule.leftMultiplication_apply`. -/
 theorem leftMultiplication_cocycleMul (a b : A.Cocycle 0) (x : N.rightModule.M) :
-    (N.leftMultiplication 0 (a * b).1).1 x =
-      (N.leftMultiplication 0 a.1).1 ((N.leftMultiplication 0 b.1).1 x) := by
-  have key : N.leftAction.1.action 0 (a * b).1 =
-      (N.leftAction.1.action 0 b.1).comp (N.leftAction.1.action 0 a.1) (by omega) :=
-    N.leftAction.1.map_mul 0 0 a.1 b.1
+    (N.leftMultiplication 0 (a * b).val).val x =
+      (N.leftMultiplication 0 a.val).val ((N.leftMultiplication 0 b.val).val x) := by
+  have key : N.leftAction.val.action 0 (a * b).val =
+      (N.leftAction.val.action 0 b.val).comp (N.leftAction.val.action 0 a.val) (by omega) :=
+    N.leftAction.val.map_mul 0 0 a.val b.val
   have hcomponent (i j : ℤ) (hij : i + 0 = j) (c : A.grading 0)
       (y : N.rightModule.grading i) :
       ((show N.rightModule.grading j from
-        (N.leftAction.1.action 0 c).v i j hij y) : N.rightModule.M) =
-        (N.leftMultiplication 0 c).1 y := by
+        (N.leftAction.val.action 0 c).v i j hij y) : N.rightModule.M) =
+        (N.leftMultiplication 0 c).val y := by
     subst j
     exact (leftMultiplication_apply N 0 i c y).symm
   refine N.linearMap_apply_eq_of_forall_homogeneous
-    (g := (N.leftMultiplication 0 a.1).1 ∘ₗ (N.leftMultiplication 0 b.1).1) (fun p x => ?_) x
-  rw [LinearMap.comp_apply, leftMultiplication_apply N 0 p (a * b).1 x, key,
+    (g := (N.leftMultiplication 0 a.val).val ∘ₗ (N.leftMultiplication 0 b.val).val)
+        (fun p x => ?_) x
+  rw [LinearMap.comp_apply, leftMultiplication_apply N 0 p (a * b).val x, key,
     Cochain.comp_v _ _ _ p (p + 0) (p + 0) (by omega) (by omega),
-    ← hcomponent p (p + 0) (by omega) b.1 x]
-  exact hcomponent (p + 0) (p + 0) (by omega) a.1 _
+    ← hcomponent p (p + 0) (by omega) b.val x]
+  exact hcomponent (p + 0) (p + 0) (by omega) a.val _
 
 /-- **The unit cocycle acts on a bimodule as the identity.** This is the `LeftAction.map_one` law
 of the left action. -/
 theorem leftMultiplication_cocycleOne (x : N.rightModule.M) :
-    (N.leftMultiplication 0 (1 : A.Cocycle 0).1).1 x = x := by
-  have key : N.leftAction.1.action 0 (1 : A.Cocycle 0).1 =
+    (N.leftMultiplication 0 (1 : A.Cocycle 0).val).val x = x := by
+  have key : N.leftAction.val.action 0 (1 : A.Cocycle 0).val =
       Cochain.ofHom (𝟙 N.rightModule.toCochainComplex) :=
-    N.leftAction.1.map_one
+    N.leftAction.val.map_one
   have hone (i j : ℤ) (hij : i + 0 = j) (y : N.rightModule.grading i) :
       ((show N.rightModule.grading j from
         (Cochain.ofHom (𝟙 N.rightModule.toCochainComplex)).v i j hij y) :
@@ -462,7 +463,7 @@ theorem leftMultiplication_cocycleOne (x : N.rightModule.M) :
     rw [Cochain.ofHom_v]
     rfl
   refine N.linearMap_apply_eq_of_forall_homogeneous (g := LinearMap.id) (fun p x => ?_) x
-  rw [leftMultiplication_apply N 0 p (1 : A.Cocycle 0).1 x, key]
+  rw [leftMultiplication_apply N 0 p (1 : A.Cocycle 0).val x, key]
   exact hone p (p + 0) (by omega) x
 
 /-- The action of a degree-zero cocycle of `A` on a differential graded `(A, B)`-bimodule, as an
@@ -474,7 +475,7 @@ def cocycleActionZero (a : A.Cocycle 0) : N.rightModule ⟶ N.rightModule :=
 
 /-- The action of a degree-zero cocycle is left multiplication by it. -/
 theorem cocycleActionZero_toFun_apply (a : A.Cocycle 0) (x : N.rightModule.M) :
-    (N.cocycleActionZero a).toFun x = (N.leftMultiplication 0 a.1).1 x := by
+    (N.cocycleActionZero a).toFun x = (N.leftMultiplication 0 a.val).val x := by
   change (shiftZeroHom B N.rightModule).toFun ((N.cocycleAction 0 a).toFun x) = _
   rw [N.cocycleAction_toFun 0 a]
   rfl
@@ -508,7 +509,7 @@ action records the action of the degree-`k` part by an `R`-linear family of coch
 theorem leftMultiplication_smul (k : ℤ) (r : R) (a : A.grading k) :
     N.leftMultiplication k (r • a) = r • N.leftMultiplication k a := by
   refine Subtype.ext (LinearMap.ext (N.linearMap_apply_eq_of_forall_homogeneous fun p x => ?_))
-  change (N.leftMultiplication k (r • a)).1 x = r • (N.leftMultiplication k a).1 x
+  change (N.leftMultiplication k (r • a)).val x = r • (N.leftMultiplication k a).val x
   simp only [leftMultiplication_apply, map_smul, Cochain.smul_v]
   rfl
 
@@ -531,7 +532,7 @@ theorem leftMultiplication_add (k : ℤ) (a b : A.grading k) :
 /-- **The zero cocycle acts by zero.** -/
 theorem cocycleActionZero_zero : N.cocycleActionZero 0 = 0 := by
   refine DifferentialGradedModule.Hom.ext (LinearMap.ext fun x => ?_)
-  rw [cocycleActionZero_toFun_apply, show ((0 : A.Cocycle 0).1 : A.grading 0) = 0 from rfl,
+  rw [cocycleActionZero_toFun_apply, show ((0 : A.Cocycle 0).val : A.grading 0) = 0 from rfl,
     leftMultiplication_zero]
   rfl
 
@@ -540,7 +541,7 @@ theorem cocycleActionZero_add (a b : A.Cocycle 0) :
     N.cocycleActionZero (a + b) = N.cocycleActionZero a + N.cocycleActionZero b := by
   refine DifferentialGradedModule.Hom.ext (LinearMap.ext fun x => ?_)
   rw [cocycleActionZero_toFun_apply,
-    show ((a + b).1 : A.grading 0) = a.1 + b.1 from rfl, leftMultiplication_add,
+    show ((a + b).val : A.grading 0) = a.val + b.val from rfl, leftMultiplication_add,
     DifferentialGradedModule.Hom.hom_add_toFun, LinearMap.add_apply,
     cocycleActionZero_toFun_apply, cocycleActionZero_toFun_apply]
   rfl
@@ -549,7 +550,7 @@ theorem cocycleActionZero_add (a b : A.Cocycle 0) :
 theorem cocycleActionZero_smul (r : R) (a : A.Cocycle 0) :
     N.cocycleActionZero (r • a) = r • N.cocycleActionZero a := by
   refine DifferentialGradedModule.Hom.ext (LinearMap.ext fun x => ?_)
-  rw [cocycleActionZero_toFun_apply, show ((r • a).1 : A.grading 0) = r • a.1 from rfl,
+  rw [cocycleActionZero_toFun_apply, show ((r • a).val : A.grading 0) = r • a.val from rfl,
     leftMultiplication_smul, DifferentialGradedModule.Hom.smul_toFun, LinearMap.smul_apply,
     cocycleActionZero_toFun_apply]
   rfl

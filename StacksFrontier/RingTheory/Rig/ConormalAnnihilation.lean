@@ -294,12 +294,12 @@ public theorem exists_pow_smul_conormal_eq_bot_of_hzeroComparison
     intro a ha y
     obtain ⟨h, hh⟩ := hcB a ha
     have hd : (completedNaiveCotangentComplex B
-        (zeroCombinedPresentation T B hsurj P)).differential y.1 = 0 :=
-      LinearMap.mem_ker.mp y.2
-    have hval : (algebraMap A B.carrier a) • y.1 = 0 := by
+        (zeroCombinedPresentation T B hsurj P)).differential y.val = 0 :=
+      LinearMap.mem_ker.mp y.property
+    have hval : (algebraMap A B.carrier a) • y.val = 0 := by
       have hy : h ((completedNaiveCotangentComplex B
-            (zeroCombinedPresentation T B hsurj P)).differential y.1) =
-          (algebraMap A B.carrier a) • y.1 := LinearMap.congr_fun hh y.1
+            (zeroCombinedPresentation T B hsurj P)).differential y.val) =
+          (algebraMap A B.carrier a) • y.val := LinearMap.congr_fun hh y.val
       rw [hd, map_zero] at hy
       exact hy.symm
     exact Subtype.ext hval

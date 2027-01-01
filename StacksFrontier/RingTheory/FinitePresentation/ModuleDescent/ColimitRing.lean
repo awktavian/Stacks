@@ -166,8 +166,8 @@ private lemma residueField_tensor_nontrivial
   -- Nakayama: 𝔪 • ⊤ ≠ ⊤
   have hnak : (IsLocalRing.maximalIdeal Bp) • (⊤ : Submodule Bp Mp) ≠ ⊤ := by
     intro h
-    have hbot := Submodule.eq_bot_of_le_smul_of_le_jacobson_bot _ ⊤ Module.Finite.fg_top h.ge
-      (IsLocalRing.jacobson_eq_maximalIdeal (⊥ : Ideal Bp) bot_ne_top).ge
+    have hbot := Submodule.eq_bot_of_le_smul_of_le_jacobson _ ⊤ Module.Finite.fg_top h.ge
+      (IsLocalRing.ringJacobson_eq_maximalIdeal Bp).ge
     rw [Submodule.eq_bot_iff] at hbot
     obtain ⟨a, b, hab⟩ := (exists_pair_ne Mp)
     exact hab (by rw [hbot a (Submodule.mem_top), hbot b (Submodule.mem_top)])
@@ -216,7 +216,7 @@ lemma nakayama_descent
   have hsupp : Module.support B Q ≠ ∅ := by
     rw [Ne, Module.support_eq_empty_iff]
     exact not_subsingleton_iff_nontrivial.mpr hQ
-  obtain ⟨𝔭, h𝔭⟩ := Set.nonempty_iff_ne_empty.mpr hsupp
+  obtain ⟨𝔭, h𝔭⟩ := Set.ne_empty_iff_nonempty.mp hsupp
   -- Q is finite (quotient of finite P)
   have : Module.Finite B Q := Module.Finite.of_surjective f hf
   -- nonzero localized module of Q

@@ -90,12 +90,12 @@ localized summands. -/
 theorem cechTermMap_eq_lmap {M N : ModuleCat.{u} A} (q : M ⟶ N) (p : ℕ) :
     cechTermMap g q p =
       DirectSum.lmap (ι := {s : Finset (Fin r) // s.card = p})
-        (M := fun s => _root_.Cech.cechMod g M s.1) (N := fun s => _root_.Cech.cechMod g N s.1)
-        (fun s => cechModMap g q s.1) := by
+        (M := fun s => _root_.Cech.cechMod g M s.val) (N := fun s => _root_.Cech.cechMod g N s.val)
+        (fun s => cechModMap g q s.val) := by
   classical
   refine DirectSum.linearMap_ext A fun s => LinearMap.ext fun x => ?_
-  show cechTermMap g q p (DirectSum.lof A _ (fun s => _root_.Cech.cechMod g M s.1) s x) =
-    DirectSum.lmap _ (DirectSum.lof A _ (fun s => _root_.Cech.cechMod g M s.1) s x)
+  change cechTermMap g q p (DirectSum.lof A _ (fun s => _root_.Cech.cechMod g M s.val) s x) =
+    DirectSum.lmap _ (DirectSum.lof A _ (fun s => _root_.Cech.cechMod g M s.val) s x)
   rw [cechTermMap_lof, DirectSum.lmap_lof]
 
 /-- The map induced on a term of the Čech complex by a surjection is surjective. -/

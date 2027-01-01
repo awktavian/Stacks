@@ -278,7 +278,7 @@ private theorem free_quotient_of_degrees {σ B : Type*} [CommRing B] [LinearOrde
         (fun b : {p : MvPolynomial σ B | p ∈ J ∧ IsUnit (degLex.leadingCoeff p)} =>
           (b : MvPolynomial σ B)) g ∈ J := by
       rw [Finsupp.linearCombination_apply]
-      exact Submodule.sum_mem _ fun b _ => Ideal.mul_mem_left _ _ b.2.1
+      exact Submodule.sum_mem _ fun b _ => Ideal.mul_mem_left _ _ b.property.1
     have hrq : Ideal.Quotient.mk J q = π r := by
       rw [hqr, map_add, Ideal.Quotient.eq_zero_iff_mem.mpr hgJ, zero_add]; rfl
     have hrStd : ↑r.support ⊆ Std := fun ν hν μ hμD => by
@@ -324,7 +324,7 @@ private theorem exists_ne_zero_free_quotient_map {R : Type u} [CommRing R] [IsDo
     obtain ⟨⟨⟨y, hyI⟩, s⟩, hs⟩ :=
       (IsLocalization.mem_map_algebraMap_iff (M := N.map (MvPolynomial.C (σ := Fin d)))
         (S := MvPolynomial (Fin d) B)).mp hq
-    obtain ⟨c, hcN, hcs⟩ := s.2
+    obtain ⟨c, hcN, hcs⟩ := s.property
     have hcunit : IsUnit (algebraMap R B c) := IsLocalization.map_units B (⟨c, hcN⟩ : N)
     have halg : ∀ z : MvPolynomial (Fin d) R,
         algebraMap (MvPolynomial (Fin d) R) (MvPolynomial (Fin d) B) z =

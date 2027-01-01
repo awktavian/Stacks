@@ -169,8 +169,7 @@ theorem range_rTensorFunctor_map_le_smul (M : ModuleCat.{u} R) {P Q : ModuleCat.
       I • (⊤ : Submodule R ((rTensorFunctor M).obj Q)) := by
   rintro z ⟨w, rfl⟩
   change LinearMap.rTensor M φ.hom w ∈ I • (⊤ : Submodule R (Q ⊗[R] M))
-  induction w using TensorProduct.induction_on with
-  | zero => simp
+  induction w using TensorProduct.inductionOn with
   | tmul p m =>
       rw [LinearMap.rTensor_tmul]
       exact linearMap_mem_ideal_smul_top I ((TensorProduct.mk R Q M).flip m) (h ⟨p, rfl⟩)
@@ -289,7 +288,6 @@ private theorem eq_zero_of_pOpcycles_eq_zero {C : ChainComplex (ModuleCat.{u} R)
   obtain ⟨w, hw⟩ := (pOpcycles_eq_zero_iff_mem_range y).1 hy
   rw [← hw, hC]
   simp only [ModuleCat.hom_zero, LinearMap.zero_apply]
-  rfl
 
 /-- A map of chain complexes onto a complex with zero differential into degree zero which is an
 isomorphism on opcycles in degree zero is surjective in degree zero. -/

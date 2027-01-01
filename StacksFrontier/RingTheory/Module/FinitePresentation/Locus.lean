@@ -87,7 +87,7 @@ public theorem solution
     ((IsLocalizedModule.map_bijective_iff_localizedModuleMap_bijective _ _).mpr hp)
   exact ⟨PrimeSpectrum.basicOpen g, fun q hq ↦ map_bijective_of_le
     (Submonoid.powers_le.mpr ((PrimeSpectrum.mem_basicOpen g q).mp hq)) φ hbij,
-    (PrimeSpectrum.basicOpen g).2, (PrimeSpectrum.mem_basicOpen g p).mpr hg⟩
+    (PrimeSpectrum.basicOpen g).is_open', (PrimeSpectrum.mem_basicOpen g p).mpr hg⟩
 
 end Stacks.FinitePresentation.BijectiveLocus
 

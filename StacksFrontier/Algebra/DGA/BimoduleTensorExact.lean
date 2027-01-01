@@ -130,7 +130,7 @@ theorem tensorCompFunctor_map_pure (N : Bimodule A B)
     {M P : DifferentialGradedModule.{u, u, u} A} (g : M ⟶ P) (x : M.M) (y : N.rightModule.M) :
     ((tensorCompFunctor N).map g).toFun ((tensorPure N M).toLinearMap x y) =
       (tensorPure N P).toLinearMap (g.toFun x) y :=
-  (tensorDGFunctor N).map_pure (cocycleOfHom A g).1 x y
+  (tensorDGFunctor N).map_pure (cocycleOfHom A g).val x y
 
 /-! ### The tensor functor commutes with the shift -/
 
@@ -139,7 +139,7 @@ Tag 0FQN. -/
 noncomputable def tensorShiftBack (N : Bimodule A B) (M : DifferentialGradedModule.{u, u, u} A)
     (k : ℤ) :
     tensorObj N (shift M k) ⟶ shift (tensorObj N M) k :=
-  (tensorShiftIso N M k).1.inv
+  (tensorShiftIso N M k).val.inv
 
 /-- The comparison `M[k] ⊗_A N ⟶ (M ⊗_A N)[k]` is the identity on pure tensors. -/
 theorem tensorShiftBack_pure (N : Bimodule A B) (M : DifferentialGradedModule.{u, u, u} A)
@@ -147,8 +147,8 @@ theorem tensorShiftBack_pure (N : Bimodule A B) (M : DifferentialGradedModule.{u
     (tensorShiftBack N M k).toFun
         ((tensorPure N (shift M k)).toLinearMap x y) =
       (tensorPure N M).toLinearMap x y := by
-  rw [← (tensorShiftIso N M k).2 x y]
-  exact hom_toFun_congr (tensorShiftIso N M k).1.hom_inv_id _
+  rw [← (tensorShiftIso N M k).property x y]
+  exact hom_toFun_congr (tensorShiftIso N M k).val.hom_inv_id _
 
 /-- The naturality square of the comparison of Tag 0FQN, with both sides written as
 homomorphisms out of `M[k] ⊗_A N`. -/
@@ -172,7 +172,7 @@ noncomputable def tensorCompCommShiftIso (N : Bimodule A B) (k : ℤ) :
     CategoryTheory.shiftFunctor (DifferentialGradedModule.{u, u, u} A) k ⋙ tensorCompFunctor N ≅
       tensorCompFunctor N ⋙
         CategoryTheory.shiftFunctor (DifferentialGradedModule.{u, u, u} B) k :=
-  NatIso.ofComponents (fun M => (tensorShiftIso N M k).1.symm)
+  NatIso.ofComponents (fun M => (tensorShiftIso N M k).val.symm)
     (fun g => tensorShiftBack_naturality N g k)
 
 /-- The component at `M` of the shift isomorphism of the tensor functor is the comparison of
@@ -298,14 +298,14 @@ noncomputable def tensorConeBilinear (N : Bimodule A B) (f : K ⟶ L) :
     BalancedBilinearMap (coneObject f) N (coneObject (tensorModuleMap N f)) where
   toLinearMap := coneBilinearMap N f
   map_grading p q x y := by
-    obtain ⟨hx1, hx2⟩ := (coneGrading_mem p x.val).mp x.2
+    obtain ⟨hx1, hx2⟩ := (coneGrading_mem p x.val).mp x.property
     refine (coneGrading_mem (p + q) _).mpr ?_
     rw [coneBilinearMap_apply]
     refine ⟨(tensorPure N L).map_grading p q ⟨x.val.1, hx1⟩ y, ?_⟩
     have h := (tensorPure N K).map_grading (p + 1) q ⟨x.val.2, hx2⟩ y
     rwa [show p + q + 1 = p + 1 + q by omega]
   map_d p x y := by
-    obtain ⟨hx1, hx2⟩ := (coneGrading_mem p x.val).mp x.2
+    obtain ⟨hx1, hx2⟩ := (coneGrading_mem p x.val).mp x.property
     have hL : (tensorObj N L).d ((tensorPure N L).toLinearMap x.val.1 y) =
         (tensorPure N L).toLinearMap (L.d x.val.1) y +
           ((p.negOnePow : ℤ)) •
@@ -343,7 +343,7 @@ noncomputable def tensorConeBilinear (N : Bimodule A B) (f : K ⟶ L) :
       rw [hK, hsign, hz, map_neg, LinearMap.neg_apply]
       abel
   balance p q n x y a := by
-    obtain ⟨hx1, hx2⟩ := (coneGrading_mem p x.val).mp x.2
+    obtain ⟨hx1, hx2⟩ := (coneGrading_mem p x.val).mp x.property
     have hL := (tensorPure N L).balance p q n ⟨x.val.1, hx1⟩ y a
     have hK := (tensorPure N K).balance (p + 1) q n ⟨x.val.2, hx2⟩ y a
     change coneBilinearMap N f (MulOpposite.op (a : A.A) • x.val) y =
@@ -389,7 +389,7 @@ private theorem gradedSign_neg_one : DifferentialGraded.gradedSign R (-1 : ℤ) 
 
 /-- The graded section of the cone sends `k` to `(0, k)`. -/
 @[simp] theorem coneSection_val (f : K ⟶ L) (x : K.M) :
-    (coneSection f).1 x = ((0 : L.M), x) := rfl
+    (coneSection f).val x = ((0 : L.M), x) := rfl
 
 /-- The differential of the graded section of the cone, in the Hom-complex of the differential
 graded category: it is the inclusion of `L` precomposed with `f`. The sign `(-1)` of degree `-1`
@@ -398,7 +398,7 @@ cancel. -/
 theorem coneSection_d (f : K ⟶ L) :
     (dgCategory.{u, u, u} A).d (coneSection f) =
       (dgCategory.{u, u, u} A).comp (show (0 : ℤ) + 0 = -1 + 1 by norm_num)
-        (cocycleOfHom A (coneIncl f)).1 (cocycleOfHom A f).1 := by
+        (cocycleOfHom A (coneIncl f)).val (cocycleOfHom A f).val := by
   apply Subtype.ext
   rw [dgCategory_d_val, dgCategory_comp_val]
   refine LinearMap.ext fun x => ?_
@@ -414,7 +414,7 @@ theorem coneSection_d (f : K ⟶ L) :
 /-- The image under the tensor functor of the graded section of the cone, as a linear map. -/
 noncomputable def tensorConeSectionMap (N : Bimodule A B) (f : K ⟶ L) :
     (tensorObj N K).M →ₗ[R] (tensorObj N (coneObject f)).M :=
-  ((tensorDGFunctor N).functor.map (coneSection f)).1
+  ((tensorDGFunctor N).functor.map (coneSection f)).val
 
 /-- The image of the graded section of the cone on a pure tensor: `k ⊗ y ↦ (0, k) ⊗ y`. -/
 theorem tensorConeSectionMap_pure (N : Bimodule A B) (f : K ⟶ L) (x : K.M)
@@ -427,14 +427,14 @@ theorem tensorConeSectionMap_pure (N : Bimodule A B) (f : K ⟶ L) (x : K.M)
 theorem tensorConeSectionMap_grading (N : Bimodule A B) (f : K ⟶ L) (i : ℤ)
     (z : (tensorObj N K).M) (hz : z ∈ (tensorObj N K).grading i) :
     tensorConeSectionMap N f z ∈ (tensorObj N (coneObject f)).grading (i + -1) :=
-  ((tensorDGFunctor N).functor.map (coneSection f)).2.1 i z hz
+  ((tensorDGFunctor N).functor.map (coneSection f)).property.1 i z hz
 
 /-- The image of the graded section of the cone is compatible with the right action of `B`. -/
 theorem tensorConeSectionMap_smul (N : Bimodule A B) (f : K ⟶ L) (b : B.A)
     (z : (tensorObj N K).M) :
     tensorConeSectionMap N f (MulOpposite.op b • z) =
       MulOpposite.op b • tensorConeSectionMap N f z :=
-  ((tensorDGFunctor N).functor.map (coneSection f)).2.2 b z
+  ((tensorDGFunctor N).functor.map (coneSection f)).property.2 b z
 
 /-- The defect of the image of the graded section from being a chain map: it is the composite of
 the tensored morphism with the tensored inclusion of `L`. This is the image under the tensor
@@ -448,11 +448,11 @@ theorem tensorConeSectionMap_d (N : Bimodule A B) (f : K ⟶ L) (v : (tensorObj 
   have hc := congrArg (tensorDGFunctor N).functor.map (coneSection_d f)
   have hcomp := (tensorDGFunctor N).functor.map_comp
     (show (0 : ℤ) + 0 = -1 + 1 by norm_num)
-    (cocycleOfHom A (coneIncl f)).1 (cocycleOfHom A f).1
+    (cocycleOfHom A (coneIncl f)).val (cocycleOfHom A f).val
   have key : ((dgCategory.{u, u, u} B).d
-      ((tensorDGFunctor N).functor.map (coneSection f))).1 =
-      ((tensorDGFunctor N).functor.map (cocycleOfHom A (coneIncl f)).1).1 ∘ₗ
-        ((tensorDGFunctor N).functor.map (cocycleOfHom A f).1).1 := by
+      ((tensorDGFunctor N).functor.map (coneSection f))).val =
+      ((tensorDGFunctor N).functor.map (cocycleOfHom A (coneIncl f)).val).val ∘ₗ
+        ((tensorDGFunctor N).functor.map (cocycleOfHom A f).val).val := by
     rw [← hd, hc, hcomp, dgCategory_comp_val]
   have h := LinearMap.congr_fun key v
   rw [dgCategory_d_val, gradedSign_neg_one] at h

@@ -152,21 +152,21 @@ private noncomputable def fixedPolynomialMap
         MvPolynomial.map (FixedPoints.subring R G).subtype p
       ext m
       simp only [MvPolynomial.coeff_map]
-      exact (p.coeff m).2 g)
+      exact (p.coeff m).property g)
 
 private lemma fixedPolynomialMap_surjective
     (R G σ : Type*) [CommRing R] [Group G] [MulSemiringAction G R] :
     Function.Surjective (fixedPolynomialMap R G σ) := by
   intro p
-  have hp : (p.1.coeffs : Set R) ⊆ Set.range (FixedPoints.subring R G).subtype := by
+  have hp : (p.val.coeffs : Set R) ⊆ Set.range (FixedPoints.subring R G).subtype := by
     intro c hc
     rw [Finset.mem_coe] at hc
     rw [MvPolynomial.mem_coeffs_iff] at hc
     obtain ⟨m, -, rfl⟩ := hc
-    refine ⟨⟨p.1.coeff m, ?_⟩, rfl⟩
+    refine ⟨⟨p.val.coeff m, ?_⟩, rfl⟩
     intro g
-    have h := p.2 g
-    change MvPolynomial.map (MulSemiringAction.toRingHom G R g) p.1 = p.1 at h
+    have h := p.property g
+    change MvPolynomial.map (MulSemiringAction.toRingHom G R g) p.val = p.val at h
     have h' := congrArg (fun q : MvPolynomial σ R => q.coeff m) h
     simpa only [MvPolynomial.coeff_map, MulSemiringAction.toRingHom_apply] using h'
   obtain ⟨q, hq⟩ := MvPolynomial.mem_range_map_iff_coeffs_subset.mpr hp
@@ -343,7 +343,7 @@ private lemma baseChangePresentation_fixed
     (R G A : Type*) [CommRing R] [Group G] [MulSemiringAction G R]
     [CommRing A] [Algebra (FixedPoints.subring R G) A]
     (p : FixedPoints.subring (MvPolynomial A R) G) :
-    baseChangePresentation (FixedPoints.subring R G) R A p.1 =
+    baseChangePresentation (FixedPoints.subring R G) R A p.val =
       (Algebra.TensorProduct.includeLeft :
         A →ₐ[(FixedPoints.subring R G)] A ⊗[(FixedPoints.subring R G)] R)
         (fixedPolynomialEval R G A p) := by
@@ -426,7 +426,7 @@ theorem exists_monic_polynomial_and_pow_eq_of_invariant_tensorProduct
   constructor
   · intro b
     obtain ⟨x, hx⟩ :=
-      baseChangePresentation_surjective (FixedPoints.subring R G) R A b.1
+      baseChangePresentation_surjective (FixedPoints.subring R G) R A b.val
     let Q := Stacks.Invariant.QuotientComparison.charpolyFixed G x
     refine ⟨Polynomial.map (fixedPolynomialEval R G A) Q,
       (Stacks.Invariant.QuotientComparison.charpolyFixed_monic x).map _, ?_⟩
@@ -437,7 +437,7 @@ theorem exists_monic_polynomial_and_pow_eq_of_invariant_tensorProduct
           (b : A ⊗[(FixedPoints.subring R G)] R) := by
       rw [baseChangePresentation_map_smul (FixedPoints.subring R G) R A G
         smul_tmul g x, hx]
-      exact b.2 g
+      exact b.property g
     calc
       Polynomial.map (FixedPoints.subring
           (A ⊗[(FixedPoints.subring R G)] R) G).subtype
@@ -583,7 +583,7 @@ theorem canonicalMap_to_invariants_bijective_of_flat_and_isIntegral_isHomeomorph
         FixedPoints.subring R G →ₗ[FixedPoints.subring R G] LinearMap.eqLocus f d)
       ⟨fun x y h => Subtype.ext (by
           simpa using congrArg (fun z : LinearMap.eqLocus f d => (z : R)) h), fun x => by
-        refine ⟨⟨x.1, fun g => ?_⟩, Subtype.ext rfl⟩
+        refine ⟨⟨x.val, fun g => ?_⟩, Subtype.ext rfl⟩
         exact congrFun x.property g⟩
   constructor
   · intro a₁ a₂ h
@@ -602,15 +602,15 @@ theorem canonicalMap_to_invariants_bijective_of_flat_and_isIntegral_isHomeomorph
         (fun _ : G => R)).injective ?_
       ext g
       have hf : (TensorProduct.piRight (R := FixedPoints.subring R G) (S := A) A
-          (fun _ : G => R)) ((TensorProduct.AlgebraTensorModule.lTensor A A f) b.1) g =
-          g • b.1 := by
-        induction b.1 using TensorProduct.inductionOn with
+          (fun _ : G => R)) ((TensorProduct.AlgebraTensorModule.lTensor A A f) b.val) g =
+          g • b.val := by
+        induction b.val using TensorProduct.inductionOn with
         | tmul a r => simpa [f] using (smul_tmul g a r).symm
         | add x y hx hy => simpa [smul_add] using congrArg₂ (fun x y => x + y) hx hy
       have hd : (TensorProduct.piRight (R := FixedPoints.subring R G) (S := A) A
-          (fun _ : G => R)) ((TensorProduct.AlgebraTensorModule.lTensor A A d) b.1) g =
-          b.1 := by
-        induction b.1 using TensorProduct.inductionOn with
+          (fun _ : G => R)) ((TensorProduct.AlgebraTensorModule.lTensor A A d) b.val) g =
+          b.val := by
+        induction b.val using TensorProduct.inductionOn with
         | tmul a r => simp [d]
         | add x y hx hy => simpa using congrArg₂ (fun x y => x + y) hx hy
       rw [hf, hd]

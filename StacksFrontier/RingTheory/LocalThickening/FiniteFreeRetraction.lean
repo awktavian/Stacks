@@ -148,26 +148,26 @@ theorem mul_eq_zero_of_mem {a b : A'} (ha : a ∈ RingHom.ker (algebraMap A' A))
 /-- An element of the fibre product has second coordinate congruent modulo `I B'` to the image
 of any lift of its first coordinate. -/
 theorem sub_mem_extendedIdeal (e : fibreProduct hsurj (B' := B')) {a : A'}
-    (ha : algebraMap A' A a = e.1.1) :
-    e.1.2 - algebraMap A' B' a ∈ extendedIdeal A' A B' := by
+    (ha : algebraMap A' A a = e.val.1) :
+    e.val.2 - algebraMap A' B' a ∈ extendedIdeal A' A B' := by
   rw [← Ideal.Quotient.eq]
-  have he : quotientStructureMap hsurj (B' := B') e.1.1 =
-      Ideal.Quotient.mk (extendedIdeal A' A B') e.1.2 := e.2
+  have he : quotientStructureMap hsurj (B' := B') e.val.1 =
+      Ideal.Quotient.mk (extendedIdeal A' A B') e.val.2 := e.property
   rw [← he, ← ha, quotientStructureMap_algebraMap]
 
 include hπ hI in
 /-- The retraction is multiplicative on the fibre product. -/
 theorem retraction_map_mul (e e' : fibreProduct hsurj (B' := B')) :
-    π ((e * e').1.2) = π e.1.2 * π e'.1.2 := by
-  obtain ⟨a, ha⟩ := hsurj e.1.1
-  obtain ⟨a', ha'⟩ := hsurj e'.1.1
-  set y := e.1.2 - algebraMap A' B' a with hy
-  set y' := e'.1.2 - algebraMap A' B' a' with hy'
+    π ((e * e').val.2) = π e.val.2 * π e'.val.2 := by
+  obtain ⟨a, ha⟩ := hsurj e.val.1
+  obtain ⟨a', ha'⟩ := hsurj e'.val.1
+  set y := e.val.2 - algebraMap A' B' a with hy
+  set y' := e'.val.2 - algebraMap A' B' a' with hy'
   have hyI : y ∈ extendedIdeal A' A B' := sub_mem_extendedIdeal hsurj e ha
   have hy'I : y' ∈ extendedIdeal A' A B' := sub_mem_extendedIdeal hsurj e' ha'
-  have he : e.1.2 = algebraMap A' B' a + y := by rw [hy]; ring
-  have he' : e'.1.2 = algebraMap A' B' a' + y' := by rw [hy']; ring
-  have hmul : (e * e').1.2 = e.1.2 * e'.1.2 := rfl
+  have he : e.val.2 = algebraMap A' B' a + y := by rw [hy]; ring
+  have he' : e'.val.2 = algebraMap A' B' a' + y' := by rw [hy']; ring
+  have hmul : (e * e').val.2 = e.val.2 * e'.val.2 := rfl
   have hyy : y * y' = 0 := mul_eq_zero_of_mem_extendedIdeal hI hyI hy'I
   have hpp : π y * π y' = 0 :=
     mul_eq_zero_of_mem hI (map_mem_of_mem_extendedIdeal π hyI)
@@ -185,17 +185,17 @@ theorem retraction_map_mul (e e' : fibreProduct hsurj (B' := B')) :
 `A' ⟶ A` with square-zero kernel `I`, the restriction of `π` to the fibre product
 `A ×_{B' ⧸ I B'} B'`, through its second projection, is a ring map. -/
 noncomputable def retraction : fibreProduct hsurj (B' := B') →+* A' where
-  toFun e := π e.1.2
+  toFun e := π e.val.2
   map_one' := hπ
   map_mul' e e' := retraction_map_mul π hπ hsurj hI e e'
   map_zero' := by simp
   map_add' e e' := by
-    change π (e.1.2 + e'.1.2) = _
+    change π (e.val.2 + e'.val.2) = _
     rw [map_add]
 
 /-- The retraction is `π` applied to the second component of an element of the fibre product. -/
 theorem retraction_apply (e : fibreProduct hsurj (B' := B')) :
-    retraction π hπ hsurj hI e = π e.1.2 := rfl
+    retraction π hπ hsurj hI e = π e.val.2 := rfl
 
 /-- The diagonal map `A' ⟶ A ×_{B' ⧸ I B'} B'`. -/
 noncomputable def diag : A' →+* fibreProduct hsurj (B' := B') :=
@@ -210,8 +210,8 @@ theorem retraction_comp_diag : (retraction π hπ hsurj hI).comp (diag hsurj) = 
 
 /-- Followed by `A' ⟶ A`, the retraction is the first projection. -/
 theorem algebraMap_retraction (e : fibreProduct hsurj (B' := B')) :
-    algebraMap A' A (retraction π hπ hsurj hI e) = e.1.1 := by
-  obtain ⟨a, ha⟩ := hsurj e.1.1
+    algebraMap A' A (retraction π hπ hsurj hI e) = e.val.1 := by
+  obtain ⟨a, ha⟩ := hsurj e.val.1
   have hy := sub_mem_extendedIdeal hsurj e ha
   have hπy := map_mem_of_mem_extendedIdeal π hy
   rw [map_sub, map_algebraMap_eq π hπ, RingHom.mem_ker, map_sub, sub_eq_zero] at hπy
@@ -433,7 +433,8 @@ theorem isNilpotent_jacobson_and_finite_maximalSpectrum_of_finite (R A : Type u)
     Module.Finite.of_restrictScalars_finite R _ _
   have : IsArtinianRing (A ⧸ N) := IsArtinianRing.of_finite (R ⧸ maximalIdeal R) (A ⧸ N)
   refine ⟨?_, ?_⟩
-  · obtain ⟨n, hn⟩ := IsArtinianRing.isNilpotent_jacobson_bot (R := A ⧸ N)
+  · obtain ⟨n, hn⟩ := IsArtinianRing.isNilpotent_jacobson (A ⧸ N)
+    rw [← Ideal.jacobson_bot] at hn
     obtain ⟨k, hk⟩ := hNnil
     refine ⟨n * k, ?_⟩
     have hle : (⊥ : Ideal A).jacobson ^ n ≤ N := by
@@ -714,7 +715,7 @@ theorem exists_linearMap_retraction_of_free {R C : Type u} [CommRing R] [IsLocal
     by_contra hi
     have hu : IsUnit (b.repr 1 i) := by
       by_contra h; exact hi h
-    refine hno (hu.unit⁻¹.1 • (b.coord i)) ?_
+    refine hno (hu.unit⁻¹.val • (b.coord i)) ?_
     simp [Module.Basis.coord_apply]
   have h1 : (1 : C) ∈ (maximalIdeal R) • (⊤ : Submodule R C) := by
     rw [← b.sum_repr 1]
@@ -726,8 +727,8 @@ theorem exists_linearMap_retraction_of_free {R C : Type u} [CommRing R] [IsLocal
   have htop : (⊤ : Submodule R C) ≤ (maximalIdeal R) • ⊤ := by
     rw [Ideal.smul_top_eq_map, hmap]
     exact le_rfl
-  have hbot := Submodule.eq_bot_of_le_smul_of_le_jacobson_bot (maximalIdeal R) ⊤
-    Module.Finite.fg_top htop (by rw [IsLocalRing.jacobson_eq_maximalIdeal ⊥ bot_ne_top])
+  have hbot := Submodule.eq_bot_of_le_smul_of_le_jacobson (maximalIdeal R) ⊤
+    Module.Finite.fg_top htop (IsLocalRing.ringJacobson_eq_maximalIdeal R).ge
   exact top_ne_bot hbot
 
 

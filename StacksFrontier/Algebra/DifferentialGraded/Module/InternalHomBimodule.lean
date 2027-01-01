@@ -111,10 +111,10 @@ def leftMulRegular {n : ℤ} (b : B.grading n) :
 /-- Left multiplication by a homogeneous element on the regular module is left
 multiplication. -/
 theorem leftMulRegular_apply {n : ℤ} (b : B.grading n) (y : B.A) :
-    (leftMulRegular b).1 y = (b : B.A) * y := by
-  change leftActionTotal B B (regularModule B) (regularBimoduleStructure B.idHom).1 (b : B.A) y =
+    (leftMulRegular b).val y = (b : B.A) * y := by
+  change leftActionTotal B B (regularModule B) (regularBimoduleStructure B.idHom).val (b : B.A) y =
     (b : B.A) * y
-  rw [leftActionTotal_apply B B (regularModule B) (regularBimoduleStructure B.idHom).1 n b]
+  rw [leftActionTotal_apply B B (regularModule B) (regularBimoduleStructure B.idHom).val n b]
   induction y using DirectSum.Decomposition.inductionOn B.grading with
   | zero => rw [map_zero, mul_zero]
   | add y z hy hz => rw [map_add, hy, hz, mul_add]
@@ -263,7 +263,7 @@ def homDualBimodule (T : Bimodule A B) : Bimodule B A where
 /-- The left differential graded `B`-action carried by the bimodule of Tag 0BZ0 is the one
 constructed above. -/
 theorem homDualBimodule_leftAction (T : Bimodule A B) :
-    (homDualBimodule T).leftAction.1 = homDualLeftAction T := rfl
+    (homDualBimodule T).leftAction.val = homDualLeftAction T := rfl
 
 /-- The action of a homogeneous `b ∈ B^n` on a homogeneous element of `S = Hom^•_B(T, B)`, as an
 element of the degree-shifted graded piece. -/
@@ -276,12 +276,12 @@ right-`B`-linear map `T → B` attached to the action of a homogeneous `b ∈ B^
 element `f` of `S` is `t ↦ b * f t`. -/
 theorem homDualBimodule_action_apply (T : Bimodule A B) (n p q : ℤ) (b : B.grading n)
     (f : (homDualModule T).grading p) (x : T.rightModule.grading q) :
-    ((((homDualPresentation T).homogeneousEquiv (p + n)) (homDualSmul T b f)).1
+    ((((homDualPresentation T).homogeneousEquiv (p + n)) (homDualSmul T b f)).val
           (x : T.rightModule.M) : B.A) =
-      (b : B.A) * ((((homDualPresentation T).homogeneousEquiv p) f).1
+      (b : B.A) * ((((homDualPresentation T).homogeneousEquiv p) f).val
         (x : T.rightModule.M) : B.A) := by
   set v : (homDualModule T).M :=
-    (homDualActionHomogeneous T b).1 (f : (homDualModule T).M) with hv
+    (homDualActionHomogeneous T b).val (f : (homDualModule T).M) with hv
   set g : HomogeneousMap B T.rightModule (regularModule B) (n + p) :=
     homogeneousMapComp B (rfl : n + p = n + p) (leftMulRegular b)
       ((homDualPresentation T).homogeneousEquiv p f) with hg
@@ -296,7 +296,7 @@ theorem homDualBimodule_action_apply (T : Bimodule A B) (n p q : ℤ) (b : B.gra
   refine (homogeneousEquiv_val_apply_congr (homDualPresentation T)
     (show p + n = n + p by omega) ⟨v, hplus⟩
     (⟨v, hcomm⟩ : (homDualModule T).grading (n + p)) rfl x).trans ?_
-  have hpost : v = (((homDualPresentation T).homogeneousEquiv (n + p)).symm g).1 :=
+  have hpost : v = (((homDualPresentation T).homogeneousEquiv (n + p)).symm g).val :=
     homPostcompHomogeneousMap_apply A B T.rightModule T.leftAction
       (homDualPresentation T) (homDualPresentation T) n p (leftMulRegular b) f
   rw [show (⟨v, hcomm⟩ : (homDualModule T).grading (n + p)) =

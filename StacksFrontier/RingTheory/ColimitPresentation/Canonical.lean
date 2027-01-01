@@ -264,8 +264,8 @@ private lemma isFiltered_costructuredArrow (A : Under R) :
     have := algebra_finitePresentation X
     obtain ⟨g, hg⟩ := Algebra.FiniteType.out (R := (R : Type u)) (A := (X.left.obj : Type u))
     obtain ⟨Z, f, hf⟩ := exists_hom_forall_map_eq (Y := Y)
-      (x := fun i : g ↦ homAlgHom σ i.1) (y := fun i : g ↦ homAlgHom τ i.1)
-      fun i ↦ (hom_homAlgHom σ i.1).trans (hom_homAlgHom τ i.1).symm
+      (x := fun i : g ↦ homAlgHom σ i.val) (y := fun i : g ↦ homAlgHom τ i.val)
+      fun i ↦ (hom_homAlgHom σ i.val).trans (hom_homAlgHom τ i.val).symm
     exact ⟨Z, f, hom_ext <| by
       rw [homAlgHom_comp, homAlgHom_comp]
       exact AlgHom.ext_of_adjoin_eq_top hg fun z hz ↦ hf ⟨z, hz⟩⟩

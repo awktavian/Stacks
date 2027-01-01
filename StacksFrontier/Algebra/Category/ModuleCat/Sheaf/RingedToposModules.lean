@@ -1,13 +1,15 @@
 module
 
-public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.ToposPushforward
-public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.ToposPushforwardModules.HasSheafComposeForget
-public import StacksFrontier.CategoryTheory.Sites.Modules.RingedTopos
-public import StacksFrontier.Algebra.Category.ModuleCat.Presheaf.ChangeOfRingsAdjunction
 public import Mathlib.Algebra.Category.ModuleCat.Presheaf.Sheafification
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.ChangeOfRings
+public import Mathlib.CategoryTheory.Adjunction.Additive
 public import StacksCore.Tactic.StacksAttribute
+public import StacksFrontier.Algebra.Category.ModuleCat.Presheaf.ChangeOfRingsAdjunction
+public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.SealedSheafification
+public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.ToposPushforward
+public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.ToposPushforwardModules.HasSheafComposeForget
 public import StacksFrontier.CategoryTheory.Sites.Modules.RingedSite
+public import StacksFrontier.CategoryTheory.Sites.Modules.RingedTopos
 
 /-!
 # Pullback and pushforward of sheaves of modules on ringed topoi
@@ -38,6 +40,12 @@ arbitrary morphism of topoi.
   as an isomorphism of functors.
 * `Stacks.Sheaves.RingedToposModules.commRingSheaf`, `extendScalars`: extension of scalars
   for sheaves of modules along a morphism of sheaves of commutative rings on a site.
+* `Stacks.Sheaves.RingedToposModules.commRingSheafification`,
+  `commRingSheafificationAdjunction` and `commRingSheafificationIso`: the sealed sheafification
+  `Stacks.SheafOfModules.Tensor.sheafification`, its adjunction and its comparison with Mathlib's
+  sheafification, spelled at `commRingSheaf J A h`; extension of scalars ends with it.
+* `Stacks.Sheaves.RingedToposModules.extendScalarsIsoSheafification`: extension of scalars,
+  compared with the sectionwise change of rings followed by Mathlib's sheafification.
 * `Stacks.Sheaves.RingedToposModules.inverseImageCommRingPresheaf`: the inverse image of a
   sheaf of commutative rings along a morphism of topoi, as a presheaf of commutative rings.
 * `Stacks.Sheaves.RingedToposModules.RingedToposHom`: a morphism of ringed topoi.
@@ -79,12 +87,33 @@ rings; the adjunct of the identity of `f⁻¹O` is exactly that unit
 transports to the restricted one.
 
 Extension of scalars is built from the presheaf-level tensor product of Stacks 03CU followed
-by Mathlib's sheafification of presheaves of modules, and the sheaf-level adjunction is
-obtained from the presheaf-level one by
-`CategoryTheory.Adjunction.restrictFullyFaithful` along the fully faithful inclusion of
-sheaves of modules into presheaves of modules. Mathlib's own change-of-rings left adjoint for
-sheaves of modules is available only for small sites whose objects, morphisms and sections all
-lie in one universe, because it is obtained from
+by the sealed sheafification of presheaves of modules
+`Stacks.SheafOfModules.Tensor.sheafification`, the one the tensor product of sheaves of modules
+`Stacks.SheafOfModules.Tensor.sheafTensor` ends with, and the sheaf-level adjunction is
+obtained from the presheaf-level one, composed with the adjunction of the sealed sheafification,
+by `CategoryTheory.Adjunction.restrictFullyFaithful` along the fully faithful inclusion of
+sheaves of modules into presheaves of modules. Mathlib's `PresheafOfModules.sheafification` is a
+transparent definition, and a pulled-back sheaf of modules met in two spellings would otherwise be
+unfolded by the kernel down to the sheafification of the underlying presheaf of abelian groups,
+with the change-of-rings tensor product inside it; the seal is compared by its arguments only, and
+sharing it with the tensor product means that no comparison between the two sheafifications is
+needed where extension of scalars meets a tensor product sheaf.
+
+The sealed sheafification is entered through `commRingSheafification J A h`, a definition whose
+value is `Stacks.SheafOfModules.Tensor.sheafification ⟨A, _⟩` and whose type is stated at
+`commRingSheaf J A h`, the sheaf of rings extension of scalars is stated at. The sheaf of rings of
+the seal, `Stacks.SheafOfModules.Tensor.ringSheaf ⟨A, _⟩`, is `commRingSheaf J A h` only after
+unfolding a definition, and for the pullback along a morphism of ringed topoi it is the
+`Stacks.SheafOfModules.Tensor.ringSheaf` of an eta-expanded structure sheaf rather than of the
+structure sheaf itself. With the seal written directly into `extendScalars`, every sheaf of modules
+produced by extension of scalars would carry that third spelling of its sheaf of rings, and the
+unifier would have to reconcile it with the other two at each comparison of such sheaves of
+modules, which measurably slows down the elaboration of the pullback-monoidal files. The alias
+carries its own interface, `commRingSheafificationIso` and the unit lemmas next to it, so that
+consumers do not cross between it and the `Stacks.SheafOfModules.Tensor` names by unfolding it.
+
+Mathlib's own change-of-rings left adjoint for sheaves of modules is available only for small
+sites whose objects, morphisms and sections all lie in one universe, because it is obtained from
 `PresheafOfModules.pullbackObjIsDefined_eq_top`; no such restriction is imposed here. Stacks
 03CU is stated for presheaves of *commutative* rings, so the inverse-image ring has to be
 produced as a presheaf of commutative rings: `inverseImageCommRingPresheaf` transports the
@@ -401,8 +430,8 @@ noncomputable def homEquivSubtype :
           prod.map (𝟙 (Sheaf.ringSheaf R)) s ≫ Sheaf.moduleSMulHom R N} where
   toFun α := ⟨(Sheaf.moduleSheafFunctor R).map α,
     moduleAddHom_comp_moduleSheafFunctor_map α, moduleSMulHom_comp_moduleSheafFunctor_map α⟩
-  invFun s := ofSheafHom s.1 ((moduleAddHom_comp_iff _).mp s.2.1)
-    ((moduleSMulHom_comp_iff _).mp s.2.2)
+  invFun s := ofSheafHom s.val ((moduleAddHom_comp_iff _).mp s.property.1)
+    ((moduleSMulHom_comp_iff _).mp s.property.2)
   left_inv _ := hom_ext_moduleSheafFunctor rfl
   right_inv _ := Subtype.ext rfl
 
@@ -412,7 +441,7 @@ lemma moduleSheafFunctor_map_homEquivSubtype_symm
       Sheaf.moduleAddHom R M ≫ s = prod.map s s ≫ Sheaf.moduleAddHom R N ∧
         Sheaf.moduleSMulHom R M ≫ s =
           prod.map (𝟙 (Sheaf.ringSheaf R)) s ≫ Sheaf.moduleSMulHom R N}) :
-    (Sheaf.moduleSheafFunctor R).map (homEquivSubtype.symm s) = s.1 := rfl
+    (Sheaf.moduleSheafFunctor R).map (homEquivSubtype.symm s) = s.val := rfl
 
 end ModuleHom
 
@@ -676,53 +705,165 @@ def commRingSheafMap : commRingSheaf J A₁ h₁ ⟶ commRingSheaf J A₂ h₂ :
 
 variable [HasWeakSheafify J AddCommGrpCat.{w}] [J.WEqualsLocallyBijective AddCommGrpCat.{w}]
 
+/-- The sealed sheafification `Stacks.SheafOfModules.Tensor.sheafification` of presheaves of
+modules over `commRingSheaf J A h`, with its source and target spelled at `commRingSheaf J A h`,
+the spelling extension of scalars is stated at: the sealed sheafification over
+`⟨A, Presheaf.isSheaf_of_isSheaf_comp _ A (forget₂ CommRingCat RingCat) h⟩`, whose sheaf of rings
+`Stacks.SheafOfModules.Tensor.ringSheaf ⟨A, _⟩` is `commRingSheaf J A h` only after unfolding a
+definition. -/
+noncomputable def commRingSheafification (A : Cᵒᵖ ⥤ CommRingCat.{w})
+    (h : Presheaf.IsSheaf J (Stacks.PresheafOfModules.ChangeOfRings.ringPresheaf A)) :
+    PresheafOfModules.{w} (commRingSheaf J A h).obj ⥤ SheafOfModules.{w} (commRingSheaf J A h) :=
+  Stacks.SheafOfModules.Tensor.sheafification
+    ⟨A, Presheaf.isSheaf_of_isSheaf_comp _ A (forget₂ CommRingCat RingCat) h⟩
+
+/-- The adjunction of `commRingSheafification J A h` with the forgetful functor followed by
+restriction of scalars along the identity: `Stacks.SheafOfModules.Tensor.sheafificationAdjunction`,
+at the spelling of `commRingSheafification`. -/
+noncomputable def commRingSheafificationAdjunction (A : Cᵒᵖ ⥤ CommRingCat.{w})
+    (h : Presheaf.IsSheaf J (Stacks.PresheafOfModules.ChangeOfRings.ringPresheaf A)) :
+    commRingSheafification J A h ⊣ SheafOfModules.forget.{w} (commRingSheaf J A h) ⋙
+      PresheafOfModules.restrictScalars (𝟙 (commRingSheaf J A h).obj) :=
+  Stacks.SheafOfModules.Tensor.sheafificationAdjunction
+    ⟨A, Presheaf.isSheaf_of_isSheaf_comp _ A (forget₂ CommRingCat RingCat) h⟩
+
+/-- Mathlib's sheafification of presheaves of modules over `commRingSheaf J A h` is the sealed one,
+`commRingSheafification J A h`: the comparison `Stacks.SheafOfModules.Tensor.sheafificationIso`,
+at the spelling of `commRingSheafification`. -/
+noncomputable def commRingSheafificationIso (A : Cᵒᵖ ⥤ CommRingCat.{w})
+    (h : Presheaf.IsSheaf J (Stacks.PresheafOfModules.ChangeOfRings.ringPresheaf A)) :
+    PresheafOfModules.sheafification (R := commRingSheaf J A h) (𝟙 (commRingSheaf J A h).obj) ≅
+      commRingSheafification J A h :=
+  Stacks.SheafOfModules.Tensor.sheafificationIso
+    ⟨A, Presheaf.isSheaf_of_isSheaf_comp _ A (forget₂ CommRingCat RingCat) h⟩
+
+section CommRingSheafificationUnit
+
+variable (A : Cᵒᵖ ⥤ CommRingCat.{w})
+  (h : Presheaf.IsSheaf J (Stacks.PresheafOfModules.ChangeOfRings.ringPresheaf A))
+  (P : PresheafOfModules.{w} (commRingSheaf J A h).obj)
+
+/-- The unit of `commRingSheafificationAdjunction J A h` is the unit of the sealed sheafification
+adjunction `Stacks.SheafOfModules.Tensor.sheafificationAdjunction`. -/
+theorem commRingSheafificationAdjunction_unit_app :
+    (commRingSheafificationAdjunction J A h).unit.app P =
+      (Stacks.SheafOfModules.Tensor.sheafificationAdjunction
+        ⟨A, Presheaf.isSheaf_of_isSheaf_comp _ A (forget₂ CommRingCat RingCat) h⟩).unit.app P :=
+  rfl
+
+/-- Mathlib's sheafification unit followed by `commRingSheafificationIso J A h` is the unit of
+`commRingSheafificationAdjunction J A h`. -/
+theorem unit_comp_commRingSheafificationIso_hom_app :
+    (PresheafOfModules.sheafificationAdjunction (𝟙 (commRingSheaf J A h).obj)).unit.app P ≫
+        (SheafOfModules.forget (commRingSheaf J A h) ⋙
+          PresheafOfModules.restrictScalars (𝟙 (commRingSheaf J A h).obj)).map
+          ((commRingSheafificationIso J A h).hom.app P) =
+      (commRingSheafificationAdjunction J A h).unit.app P :=
+  Stacks.SheafOfModules.Tensor.unit_comp_sheafificationIso_hom_app
+    ⟨A, Presheaf.isSheaf_of_isSheaf_comp _ A (forget₂ CommRingCat RingCat) h⟩ P
+
+/-- The unit of `commRingSheafificationAdjunction J A h` followed by the inverse of
+`commRingSheafificationIso J A h` is Mathlib's sheafification unit. -/
+theorem unit_comp_commRingSheafificationIso_inv_app :
+    (commRingSheafificationAdjunction J A h).unit.app P ≫
+        (SheafOfModules.forget (commRingSheaf J A h) ⋙
+          PresheafOfModules.restrictScalars (𝟙 (commRingSheaf J A h).obj)).map
+          ((commRingSheafificationIso J A h).inv.app P) =
+      (PresheafOfModules.sheafificationAdjunction (𝟙 (commRingSheaf J A h).obj)).unit.app P :=
+  Stacks.SheafOfModules.Tensor.unit_comp_sheafificationIso_inv_app
+    ⟨A, Presheaf.isSheaf_of_isSheaf_comp _ A (forget₂ CommRingCat RingCat) h⟩ P
+
+/-- On sections, the unit of `commRingSheafificationAdjunction J A h` is the unit of the
+adjunction of the sealed sheafification with the plain forgetful functor,
+`Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction`. -/
+theorem commRingSheafificationAdjunction_unit_app_app_apply (X : Cᵒᵖ) (x : P.obj X) :
+    PresheafOfModules.Hom.app ((commRingSheafificationAdjunction J A h).unit.app P) X x =
+      PresheafOfModules.Hom.app ((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction
+        ⟨A, Presheaf.isSheaf_of_isSheaf_comp _ A (forget₂ CommRingCat RingCat) h⟩).unit.app P)
+        X x :=
+  (Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction_unit_app_app_apply
+    ⟨A, Presheaf.isSheaf_of_isSheaf_comp _ A (forget₂ CommRingCat RingCat) h⟩ P X x).symm
+
+/-- The unit of `commRingSheafificationAdjunction J A h` is locally surjective on underlying
+presheaves of abelian groups. -/
+theorem isLocallySurjective_commRingSheafificationAdjunction_unit_app :
+    Presheaf.IsLocallySurjective J
+      ((PresheafOfModules.toPresheaf (commRingSheaf J A h).obj).map
+        ((commRingSheafificationAdjunction J A h).unit.app P)) :=
+  Stacks.SheafOfModules.Tensor.isLocallySurjective_sheafificationAdjunction_unit_app
+    ⟨A, Presheaf.isSheaf_of_isSheaf_comp _ A (forget₂ CommRingCat RingCat) h⟩ P
+
+/-- The unit of `commRingSheafificationAdjunction J A h` is locally injective on underlying
+presheaves of abelian groups. -/
+theorem isLocallyInjective_commRingSheafificationAdjunction_unit_app :
+    Presheaf.IsLocallyInjective J
+      ((PresheafOfModules.toPresheaf (commRingSheaf J A h).obj).map
+        ((commRingSheafificationAdjunction J A h).unit.app P)) :=
+  Stacks.SheafOfModules.Tensor.isLocallyInjective_sheafificationAdjunction_unit_app
+    ⟨A, Presheaf.isSheaf_of_isSheaf_comp _ A (forget₂ CommRingCat RingCat) h⟩ P
+
+end CommRingSheafificationUnit
+
 /-- Extension of scalars for sheaves of modules along a morphism of sheaves of commutative
-rings: the sectionwise tensor product `A₂ ⊗[A₁] -`, sheafified. This is the functor
-`Mod(O₁) ⟶ Mod(O₂)` of Stacks 03CZ. -/
+rings: the sectionwise tensor product `A₂ ⊗[A₁] -`, sheafified by the sealed sheafification
+`Stacks.SheafOfModules.Tensor.sheafification`, through its spelling `commRingSheafification`.
+This is the functor `Mod(O₁) ⟶ Mod(O₂)` of Stacks 03CZ. -/
 noncomputable def extendScalars :
     SheafOfModules.{w} (commRingSheaf J A₁ h₁) ⥤ SheafOfModules.{w} (commRingSheaf J A₂ h₂) :=
   SheafOfModules.forget (commRingSheaf J A₁ h₁) ⋙
-    Stacks.PresheafOfModules.ChangeOfRings.changeOfRings θ ⋙
-    PresheafOfModules.sheafification (R := commRingSheaf J A₂ h₂) (𝟙 _)
+    Stacks.PresheafOfModules.ChangeOfRings.changeOfRings θ ⋙ commRingSheafification J A₂ h₂
 
 /-- **Stacks 03CZ**: extension of scalars is left adjoint to restriction of scalars.
 
 Built from the explicit presheaf-level adjunction
-  `Stacks.PresheafOfModules.ChangeOfRings.changeOfRingsAdjunction`, so that
-the sections of the unit are computable; see
-`Stacks.Sheaves.RingedToposModules.extendRestrictScalarsAdjunction_unit_app_val_app_apply`. -/
+`Stacks.PresheafOfModules.ChangeOfRings.changeOfRingsAdjunction` and the adjunction
+`commRingSheafificationAdjunction` of the sealed sheafification, so that the sections of the unit
+are computable; see
+`Stacks.Sheaves.RingedToposModules.extendRestrictScalarsAdjunction_unit_app_val_app_apply`.
+
+The two comparison isomorphisms that `CategoryTheory.Adjunction.restrictFullyFaithful` takes have
+identity components (`CategoryTheory.NatIso.ofComponents` of `CategoryTheory.Iso.refl`), since the
+functors they compare agree on objects by definition; naturality is left to `cat_disch`. Each
+component reduces at once, whereas an `eqToIso` of an equation of functors makes the unifier and
+the kernel decide that equation again whenever they compute a component of the unit or the counit.
+Unlike `Iso.refl` of the whole functor, `NatIso.ofComponents` takes the two functors from the
+expected type, so only their values on objects have to agree by definition. -/
 noncomputable def extendRestrictScalarsAdjunction :
     extendScalars J θ h₁ h₂ ⊣ SheafOfModules.restrictScalars (commRingSheafMap J θ h₁ h₂) :=
   Adjunction.restrictFullyFaithful
     ((Stacks.PresheafOfModules.ChangeOfRings.changeOfRingsAdjunction θ).comp
-      (PresheafOfModules.sheafificationAdjunction (R := commRingSheaf J A₂ h₂) (𝟙 _)))
+      (commRingSheafificationAdjunction J A₂ h₂))
     (SheafOfModules.fullyFaithfulForget (commRingSheaf J A₁ h₁))
-    (Functor.FullyFaithful.id _)
-    (eqToIso (Functor.comp_id (extendScalars J θ h₁ h₂)).symm) (eqToIso (Functor.id_comp _))
+    (Functor.FullyFaithful.id (SheafOfModules.{w} (commRingSheaf J A₂ h₂)))
+    (NatIso.ofComponents (fun _ ↦ Iso.refl _)) (NatIso.ofComponents (fun _ ↦ Iso.refl _))
 
 /-- The unit of `extendRestrictScalarsAdjunction`, as a morphism of presheaves of modules, is
-the unit of the presheaf-level change of rings followed by the unit of sheafification. -/
+the unit of the presheaf-level change of rings followed by the unit of the sealed
+sheafification. -/
 theorem forget_map_extendRestrictScalarsAdjunction_unit_app
     (L : SheafOfModules.{w} (commRingSheaf J A₁ h₁)) :
     (SheafOfModules.forget (commRingSheaf J A₁ h₁)).map
         ((extendRestrictScalarsAdjunction J θ h₁ h₂).unit.app L) =
       (Stacks.PresheafOfModules.ChangeOfRings.changeOfRingsAdjunction θ).unit.app L.val ≫
         (Stacks.PresheafOfModules.ChangeOfRings.restrictScalars θ).map
-          ((PresheafOfModules.sheafificationAdjunction
-              (R := commRingSheaf J A₂ h₂) (𝟙 _)).unit.app
+          ((commRingSheafificationAdjunction J A₂ h₂).unit.app
             ((Stacks.PresheafOfModules.ChangeOfRings.changeOfRings θ).obj L.val)) := by
-  rw [extendRestrictScalarsAdjunction, Adjunction.map_restrictFullyFaithful_unit_app,
-    Adjunction.comp_unit_app]
+  refine Eq.trans (Adjunction.map_restrictFullyFaithful_unit_app _ _ _ _ _ L) ?_
   rfl
 
 /-- The sections of the unit of `extendRestrictScalarsAdjunction` over an object `V`: a section
-`x` of `L` is sent to the image of `1 ⊗ x` under the map to the sheafification. -/
+`x` of `L` is sent to the image of `1 ⊗ x` under the unit of the sealed sheafification
+(`commRingSheafificationAdjunction`, which is
+`Stacks.SheafOfModules.Tensor.sheafificationAdjunction` at another spelling). Through
+`unit_comp_commRingSheafificationIso_hom_app` that unit is Mathlib's sheafification unit, whose
+sections are `CategoryTheory.toSheafify`, followed by the comparison
+`commRingSheafificationIso`. -/
 theorem extendRestrictScalarsAdjunction_unit_app_val_app_apply
     (L : SheafOfModules.{w} (commRingSheaf J A₁ h₁)) (V : Cᵒᵖ) (x : L.val.obj V) :
     (((extendRestrictScalarsAdjunction J θ h₁ h₂).unit.app L).val.app V).hom x =
       letI := (θ.app V).hom.toAlgebra
-      (CategoryTheory.toSheafify J ((Stacks.PresheafOfModules.ChangeOfRings.changeOfRings θ).obj
-        L.val).presheaf).app V
+      ((commRingSheafificationAdjunction J A₂ h₂).unit.app
+        ((Stacks.PresheafOfModules.ChangeOfRings.changeOfRings θ).obj L.val)).app V
         ((1 : A₂.obj V) ⊗ₜ[A₁.obj V] x) := by
   rw [show ((extendRestrictScalarsAdjunction J θ h₁ h₂).unit.app L).val
       = (SheafOfModules.forget (commRingSheaf J A₁ h₁)).map
@@ -732,6 +873,67 @@ theorem extendRestrictScalarsAdjunction_unit_app_val_app_apply
     Stacks.PresheafOfModules.ChangeOfRings.changeOfRingsAdjunction_unit_app_apply]
 
 end ChangeOfRings
+
+/-! ## Extension of scalars, compared with Mathlib's sheafification -/
+
+section SheafificationComparison
+
+universe w v u
+
+variable {C : Type u} [Category.{v} C] {A₁ A₂ : Cᵒᵖ ⥤ CommRingCat.{w}} (θ : A₁ ⟶ A₂)
+  (J : GrothendieckTopology C)
+  (h₁ : Presheaf.IsSheaf J (Stacks.PresheafOfModules.ChangeOfRings.ringPresheaf A₁))
+  (h₂ : Presheaf.IsSheaf J (Stacks.PresheafOfModules.ChangeOfRings.ringPresheaf A₂))
+  [HasWeakSheafify J AddCommGrpCat.{w}] [J.WEqualsLocallyBijective AddCommGrpCat.{w}]
+
+/-- **Extension of scalars, compared with Mathlib's sheafification.** Extension of scalars is
+the sectionwise change of rings followed by the sealed sheafification
+`commRingSheafification J A₂ h₂`; this is its isomorphism with the sectionwise change of rings
+followed by Mathlib's `PresheafOfModules.sheafification`, the comparison
+`commRingSheafificationIso J A₂ h₂` of the two sheafifications, whiskered. -/
+noncomputable def extendScalarsIsoSheafification :
+    extendScalars J θ h₁ h₂ ≅
+      (SheafOfModules.forget (commRingSheaf J A₁ h₁) ⋙
+          Stacks.PresheafOfModules.ChangeOfRings.changeOfRings θ) ⋙
+        PresheafOfModules.sheafification (𝟙 (commRingSheaf J A₂ h₂).obj) :=
+  Functor.isoWhiskerLeft
+    (SheafOfModules.forget (commRingSheaf J A₁ h₁) ⋙
+      Stacks.PresheafOfModules.ChangeOfRings.changeOfRings θ)
+    (commRingSheafificationIso J A₂ h₂).symm
+
+/-- On local sections, `extendScalarsIsoSheafification` carries the image of a section under the
+unit of the sealed sheafification to its image under Mathlib's sheafification unit: this is
+`unit_comp_commRingSheafificationIso_inv_app`, read on sections. -/
+theorem extendScalarsIsoSheafification_hom_app_unit
+    (M : SheafOfModules.{w} (commRingSheaf J A₁ h₁)) (X : Cᵒᵖ)
+    (t : ((Stacks.PresheafOfModules.ChangeOfRings.changeOfRings θ).obj M.val).obj X) :
+    ((extendScalarsIsoSheafification θ J h₁ h₂).hom.app M).val.app X
+        (PresheafOfModules.Hom.app ((commRingSheafificationAdjunction J A₂ h₂).unit.app
+          ((Stacks.PresheafOfModules.ChangeOfRings.changeOfRings θ).obj M.val)) X t) =
+      PresheafOfModules.Hom.app
+        ((PresheafOfModules.sheafificationAdjunction (𝟙 (commRingSheaf J A₂ h₂).obj)).unit.app
+          ((Stacks.PresheafOfModules.ChangeOfRings.changeOfRings θ).obj M.val)) X t :=
+  PresheafOfModules.hom_congr_apply'
+    (unit_comp_commRingSheafificationIso_inv_app J A₂ h₂
+      ((Stacks.PresheafOfModules.ChangeOfRings.changeOfRings θ).obj M.val)) X t
+
+/-- On local sections, the inverse of `extendScalarsIsoSheafification` carries the image of a
+section under Mathlib's sheafification unit to its image under the unit of the sealed
+sheafification: this is `unit_comp_commRingSheafificationIso_hom_app`, read on sections. -/
+theorem extendScalarsIsoSheafification_inv_app_unit
+    (M : SheafOfModules.{w} (commRingSheaf J A₁ h₁)) (X : Cᵒᵖ)
+    (t : ((Stacks.PresheafOfModules.ChangeOfRings.changeOfRings θ).obj M.val).obj X) :
+    ((extendScalarsIsoSheafification θ J h₁ h₂).inv.app M).val.app X
+        (PresheafOfModules.Hom.app
+          ((PresheafOfModules.sheafificationAdjunction (𝟙 (commRingSheaf J A₂ h₂).obj)).unit.app
+            ((Stacks.PresheafOfModules.ChangeOfRings.changeOfRings θ).obj M.val)) X t) =
+      PresheafOfModules.Hom.app ((commRingSheafificationAdjunction J A₂ h₂).unit.app
+        ((Stacks.PresheafOfModules.ChangeOfRings.changeOfRings θ).obj M.val)) X t :=
+  PresheafOfModules.hom_congr_apply'
+    (unit_comp_commRingSheafificationIso_hom_app J A₂ h₂
+      ((Stacks.PresheafOfModules.ChangeOfRings.changeOfRings θ).obj M.val)) X t
+
+end SheafificationComparison
 
 /-! ## The inverse image of a sheaf of commutative rings -/
 
@@ -746,7 +948,6 @@ variable {D : Type u'} [Category.{v'} D] {K : GrothendieckTopology D}
   (hcomm : ∀ (X : Dᵒᵖ) (a b : (Sheaf.sectionsFunctor K X).obj (Sheaf.ringSheaf O)),
     a * b = b * a)
 
-set_option synthInstance.maxHeartbeats 400000 in
 /- Instance search for this binary product otherwise times out exploring limits in
 `Dᵒᵖ ⥤ RingCat`. -/
 local instance : HasBinaryProducts (Sheaf K (Type w')) := inferInstance
@@ -860,7 +1061,7 @@ end InverseImageCommRing
 
 /-! ## Morphisms of ringed topoi, and pullback and pushforward of their modules -/
 
-section RingedTopos
+section RingedSite
 
 universe w w' v u v' u'
 
@@ -868,7 +1069,7 @@ open CategoryTheory.Functor CategoryTheory.Sheaf AlgebraicGeometry
 open Stacks.Sheaves.ToposPullback Stacks.Sheaves.ToposPushforward
 
 /-- The sections of the structure sheaf of a ringed topos commute. -/
-lemma ringSheaf_mul_comm (X : RingedTopos.{v, u, w})
+lemma ringSheaf_mul_comm (X : RingedSite.{u, v, w})
     [X.J.HasSheafCompose (forget RingCat.{w})] (Z : X.Cᵒᵖ)
     (a b : (Sheaf.sectionsFunctor X.J Z).obj
       (Sheaf.ringSheaf (Stacks.SheafOfModules.Tensor.ringSheaf X.O))) :
@@ -879,7 +1080,7 @@ lemma ringSheaf_mul_comm (X : RingedTopos.{v, u, w})
 underlying topoi together with the map of structure sheaves, recorded in both its
 direct-image form `f♯ : O_D ⟶ f_*O_C` and its inverse-image form `f⁻¹O_D ⟶ O_C`, the two
 being required to correspond under the adjunction `f⁻¹ ⊣ f_*`. -/
-structure RingedToposHom (X : RingedTopos.{v, u, w}) (Y : RingedTopos.{v', u', w'})
+structure RingedToposHom (X : RingedSite.{u, v, w}) (Y : RingedSite.{u', v', w'})
     [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
     [Y.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
     [X.J.HasSheafCompose (forget RingCat.{w})]
@@ -900,7 +1101,7 @@ structure RingedToposHom (X : RingedTopos.{v, u, w}) (Y : RingedTopos.{v', u', w
         (Sheaf.ringSheaf (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
         ((sheafCompose X.J (forget RingCat.{w})).map fSharpInverseImage)
 
-variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
+variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w'}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w'})]
@@ -1070,6 +1271,36 @@ noncomputable def pullbackAdjPushforwardModules :
       (inverseImageRingSheaf f.toToposHom (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)).property
       (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property)
 
-end RingedTopos
+end RingedSite
 
 end Stacks.Sheaves.RingedToposModules
+
+@[expose] public section
+open CategoryTheory CategoryTheory.Limits
+open Stacks.Sheaves.RingedToposModules (extendScalars extendRestrictScalarsAdjunction)
+noncomputable section
+universe d d₀ v' u u'
+namespace Deformation.ComplexLift
+variable {C : Type u'} [Category.{v'} C] {J : GrothendieckTopology C}
+variable [J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
+variable [HasSheafify J AddCommGrpCat.{u}] [J.WEqualsLocallyBijective AddCommGrpCat.{u}]
+variable {O O₀ : Sheaf J CommRingCat.{u}}
+
+/-- Extension of scalars along `f`, over the sheaves of rings
+`Deformation.ComplexLift.ringSheafOf` that the lift statements of Tags 0DIY and 0DIZ are written
+with. This is `Stacks.Sheaves.RingedToposModules.extendScalars` of Stacks 03CZ, whose module
+universe is already independent of the site. -/
+abbrev extensionOfScalars (f : O ⟶ O₀) :
+    SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf O) ⥤
+      SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf O₀) :=
+  extendScalars J f.hom (Stacks.SheafOfModules.Tensor.ringSheaf O).property
+    (Stacks.SheafOfModules.Tensor.ringSheaf O₀).property
+
+/-- Extension of scalars is additive, being a left adjoint. -/
+instance additive_extensionOfScalars (f : O ⟶ O₀) : (extensionOfScalars f).Additive :=
+  (extendRestrictScalarsAdjunction J f.hom (Stacks.SheafOfModules.Tensor.ringSheaf O).property
+    (Stacks.SheafOfModules.Tensor.ringSheaf O₀).property).left_adjoint_additive
+
+end Deformation.ComplexLift
+end
+end

@@ -237,7 +237,7 @@ public theorem injective_stageRingHom (γ : DividedPowerStructure 𝒜) (ι : P 
 public theorem stageRingHom_mem (γ : DividedPowerStructure 𝒜) (ι : P →ₐ[R] A) {J : Type z}
     (T : J → A) (U : Finset J) (e : B ≃+* finiteVariableStage γ ι T U) (x : B) :
     stageRingHom γ ι T U e x ∈ finiteVariableStageSubmodule γ ι T U :=
-  (e x).2
+  (e x).property
 
 /-- A successor equivalence read in the ambient algebra is onto the stage. -/
 public theorem exists_stageRingHom_eq (γ : DividedPowerStructure 𝒜) (ι : P →ₐ[R] A) {J : Type z}
@@ -307,7 +307,7 @@ public theorem linearIndepOn_preimage_of_injective (f : B →ₗ[R] A) (hf : Fun
     LinearIndepOn R id (f ⁻¹' s) := by
   refine LinearIndepOn.of_comp f ?_
   have hg : Function.Injective
-      (fun x : (f ⁻¹' s : Set B) => (⟨f x, x.2⟩ : (s : Set A))) :=
+      (fun x : (f ⁻¹' s : Set B) => (⟨f x, x.property⟩ : (s : Set A))) :=
     fun _ _ h => Subtype.ext (hf (Subtype.ext_iff.mp h))
   exact hs.comp _ hg
 

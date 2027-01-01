@@ -72,12 +72,6 @@ open CategoryTheory CategoryTheory.Limits AlgebraicGeometry TopologicalSpace
 
 universe u
 
--- The structure sheaf of rings of a ringed space is one definition whose body stops at an
--- explicit-constructor projection, so reaching `toRingCat J X.sheaf` from it needs these two
--- Mathlib definitions unfoldable in the file.
-attribute [local instance_reducible] CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf
-
 namespace Stacks.SheafOfModules
 
 /-- **A finite presentation of a sheaf of modules on a ringed space presents every symmetric

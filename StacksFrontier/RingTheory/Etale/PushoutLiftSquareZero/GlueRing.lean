@@ -587,9 +587,9 @@ theorem exists_reduction (σ : Setup J f B₀)
       (algebraMap B₀ (C ⧸ J.map (algebraMap A C))) Ideal.le_comap_map))
     (x : glueRing C σ) :
     ∃ b : B₀, algebraMap B₀ (C ⧸ J.map (algebraMap A C)) b =
-        Ideal.Quotient.mk (J.map (algebraMap A C)) x.1.1 ∧
+        Ideal.Quotient.mk (J.map (algebraMap A C)) x.val.1 ∧
       ∀ i, algebraMap B₀ (locB J f B₀ {i}) b =
-        liftEπ σ {i} (Finset.singleton_nonempty i) (x.1.2 i) := by
+        liftEπ σ {i} (Finset.singleton_nonempty i) (x.val.2 i) := by
   have h₁ : ∀ i, IsLocalization (Submonoid.powers (genB J f B₀ i)) (locB J f B₀ {i}) :=
     fun i ↦ isLocalization_locB_singleton J f B₀ i
   have h₂ : ∀ i, IsLocalizedModule (Submonoid.powers (genB J f B₀ i))
@@ -609,18 +609,18 @@ theorem exists_reduction (σ : Setup J f B₀)
     (fun i j ↦ LinearMap.ext fun b ↦ locBRes_algebraMap J f B₀ (singleton_subset_pair_right i j) b)
     (fun i ↦ locBCLin C {i})
     (fun i ↦ LinearMap.ext fun b ↦ locBC_algebraMap C {i} b)
-    (Ideal.Quotient.mk _ x.1.1) (fun i ↦ liftEπ σ {i} (Finset.singleton_nonempty i) (x.1.2 i))
+    (Ideal.Quotient.mk _ x.val.1) (fun i ↦ liftEπ σ {i} (Finset.singleton_nonempty i) (x.val.2 i))
     (fun i ↦ by
       change algebraMap (C ⧸ J.map (algebraMap A C)) (locC₀ J f C {i})
-          (Ideal.Quotient.mk (J.map (algebraMap A C)) x.1.1) =
-        locBC C {i} (liftEπ σ {i} (Finset.singleton_nonempty i) (x.1.2 i))
-      rw [← redC_psi, x.2.1 i, redC_algebraMap])
+          (Ideal.Quotient.mk (J.map (algebraMap A C)) x.val.1) =
+        locBC C {i} (liftEπ σ {i} (Finset.singleton_nonempty i) (x.val.2 i))
+      rw [← redC_psi, x.property.1 i, redC_algebraMap])
     (fun i j _ ↦ by
       change locBRes J f B₀ (singleton_subset_pair_left i j)
-          (liftEπ σ {i} (Finset.singleton_nonempty i) (x.1.2 i)) =
+          (liftEπ σ {i} (Finset.singleton_nonempty i) (x.val.2 i)) =
         locBRes J f B₀ (singleton_subset_pair_right i j)
-          (liftEπ σ {j} (Finset.singleton_nonempty j) (x.1.2 j))
-      rw [← liftEπ_resE, ← liftEπ_resE, x.2.2 i j])
+          (liftEπ σ {j} (Finset.singleton_nonempty j) (x.val.2 j))
+      rw [← liftEπ_resE, ← liftEπ_resE, x.property.2 i j])
   exact ⟨b, hb₁, hb₂⟩
 
 omit [Algebra A B₀] [IsScalarTower A (A ⧸ J) B₀]

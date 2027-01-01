@@ -433,7 +433,7 @@ public noncomputable def singleFil (j : ℤ) :
     { X := (HomologicalComplex.single 𝒜 (ComplexShape.up ℤ) j).obj A.X
       filtration := ⟨A.filtration.toMonoOver ⋙ MonoOver.lift
         (Over.post (HomologicalComplex.single 𝒜 (ComplexShape.up ℤ) j))
-        (fun f => by have := f.2; dsimp [Over.post]; infer_instance)⟩ }
+        (fun f => by have := f.property; dsimp [Over.post]; infer_instance)⟩ }
   map {A B} f := FilteredObject.homMk
       ((HomologicalComplex.single 𝒜 (ComplexShape.up ℤ) j).map f.hom)
       (fun i => (HomologicalComplex.single 𝒜 (ComplexShape.up ℤ) j).map (f.natTrans.app i))
@@ -519,12 +519,12 @@ public lemma gradedPieceSingleFilIso_inv_naturality (j p : ℤ) {A B : FilteredO
         (gr p).map ((singleFil j).map f) =
       (HomologicalComplex.single 𝒜 (ComplexShape.up ℤ) j).map ((gr p).map f) ≫
         (gradedPieceSingleFilIso j p B).inv :=
-  preserves_cokernel_iso_comp_cokernel_map
+  preservesCokernelIso_comp_cokernelMap
     (G := HomologicalComplex.single 𝒜 (ComplexShape.up ℤ) j)
-    (f := A.filtration.diagram.map (homOfLE (Int.le_add_one le_rfl) : (p : ℤ) ⟶ p + 1).op)
-    (g := B.filtration.diagram.map (homOfLE (Int.le_add_one le_rfl) : (p : ℤ) ⟶ p + 1).op)
-    (p := f.natTrans.app (op (p + 1))) (q := f.natTrans.app (op p))
-    (hpq := f.natTrans.naturality _)
+    (f := B.filtration.diagram.map (homOfLE (Int.le_add_one le_rfl) : (p : ℤ) ⟶ p + 1).op)
+    (g := A.filtration.diagram.map (homOfLE (Int.le_add_one le_rfl) : (p : ℤ) ⟶ p + 1).op)
+    (p := f.natTrans.app (op p)) (q := f.natTrans.app (op (p + 1)))
+    (hpq := (f.natTrans.naturality _).symm)
 
 /-- `gradedPieceSingleFilIso` is natural in `A`: the square of a morphism `f : A ⟶ B` commutes. -/
 public lemma gradedPieceSingleFilIso_naturality (j p : ℤ) {A B : FilteredObject 𝒜 ℤᵒᵖ}
@@ -605,12 +605,12 @@ private lemma evalGradedPieceIso_hom_naturality {K L : FilteredObject (CochainCo
     (γ : K ⟶ L) (p n : ℤ) :
     (evalGradedPieceIso K p n).hom ≫ (gr p).map (evalHom γ n) =
       ((gr p).map γ).f n ≫ (evalGradedPieceIso L p n).hom :=
-  preserves_cokernel_iso_comp_cokernel_map
+  preservesCokernelIso_comp_cokernelMap
     (G := HomologicalComplex.eval 𝒜 (ComplexShape.up ℤ) n)
-    (f := K.filtration.diagram.map (homOfLE (Int.le_add_one le_rfl) : (p : ℤ) ⟶ p + 1).op)
-    (g := L.filtration.diagram.map (homOfLE (Int.le_add_one le_rfl) : (p : ℤ) ⟶ p + 1).op)
-    (p := γ.natTrans.app (op (p + 1))) (q := γ.natTrans.app (op p))
-    (hpq := γ.natTrans.naturality _)
+    (f := L.filtration.diagram.map (homOfLE (Int.le_add_one le_rfl) : (p : ℤ) ⟶ p + 1).op)
+    (g := K.filtration.diagram.map (homOfLE (Int.le_add_one le_rfl) : (p : ℤ) ⟶ p + 1).op)
+    (p := γ.natTrans.app (op p)) (q := γ.natTrans.app (op (p + 1)))
+    (hpq := (γ.natTrans.naturality _).symm)
 
 private lemma evalGradedPieceIso_inv_naturality {K L : FilteredObject (CochainComplex 𝒜 ℤ) ℤᵒᵖ}
     (γ : K ⟶ L) (p n : ℤ) :

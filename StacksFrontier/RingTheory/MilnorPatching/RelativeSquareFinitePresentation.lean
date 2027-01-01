@@ -91,8 +91,8 @@ theorem IsRelativeSquare.finitePresentation_of_flat
     RingHom.codRestrict (σ.prod σ') (RingHom.pullback τ π)
       (fun x => DFunLike.congr_fun h.fibre.comm x)
   have hκ : Function.Bijective κ₀ := ⟨fun x y hxy => h.fibre.injective x y
-    (congrArg (fun z : base.fibreProduct => z.1.1) hxy)
-    (congrArg (fun z : base.fibreProduct => z.1.2) hxy), h.fibre.surjective_toPullback⟩
+    (congrArg (fun z : base.fibreProduct => z.val.1) hxy)
+    (congrArg (fun z : base.fibreProduct => z.val.2) hxy), h.fibre.surjective_toPullback⟩
   let eκ : B' ≃+* base.fibreProduct := RingEquiv.ofBijective κ₀ hκ
   let s : RelativeModuleFibreProductSituation (D' := D') base := ⟨ρ.comp eκ.symm.toRingHom⟩
   obtain ⟨F, -, adj, -, -, hcounit, -, hunit, q, ⟨eq⟩, -⟩ :=

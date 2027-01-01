@@ -44,9 +44,9 @@ theorem span_range_coeff_mul_eq_top {R : Type*} [CommRing R] {n m : ℕ} {P Q : 
   obtain ⟨M, hM, hle⟩ := Ideal.exists_le_maximal _ h
   let := Ideal.Quotient.field M
   have hP0 : P.map (Ideal.Quotient.mk M) ≠ 0 := fun h0 => by
-    simpa [ha] using congrArg (coeff · a) h0
+    simpa [ha] using congrArg (·.coeff a) h0
   have hQ0 : Q.map (Ideal.Quotient.mk M) ≠ 0 := fun h0 => by
-    simpa [hb] using congrArg (coeff · b) h0
+    simpa [hb] using congrArg (·.coeff b) h0
   have hkle : ((P * Q).map (Ideal.Quotient.mk M)).natDegree < n + m + 1 :=
     Nat.lt_succ_of_le (natDegree_map_le.trans (natDegree_mul_le.trans (add_le_add hP hQ)))
   refine leadingCoeff_ne_zero.2 ((Polynomial.map_mul _).trans_ne (mul_ne_zero hP0 hQ0)) ?_

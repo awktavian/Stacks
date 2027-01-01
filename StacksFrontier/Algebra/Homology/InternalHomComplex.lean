@@ -395,7 +395,6 @@ section Tensor
 
 variable [HasZeroObject A]
   [∀ (X₁ X₂ : GradedObject ℤ A), GradedObject.HasTensor X₁ X₂]
-  [∀ X₁, PreservesColimit (Functor.empty.{0} A) ((curriedTensor A).obj X₁)]
   [∀ X₂, PreservesColimit (Functor.empty.{0} A) ((curriedTensor A).flip.obj X₂)]
   [∀ (X₁ X₂ X₃ : GradedObject ℤ A), GradedObject.HasGoodTensor₁₂Tensor X₁ X₂ X₃]
   [∀ (X₁ X₂ X₃ : GradedObject ℤ A), GradedObject.HasGoodTensorTensor₂₃ X₁ X₂ X₃]

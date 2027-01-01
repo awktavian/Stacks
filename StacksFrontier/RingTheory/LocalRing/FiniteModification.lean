@@ -139,7 +139,7 @@ private lemma exists_isSMulRegular (R : Type u) [CommRing R] [IsNoetherianRing R
     (h : maximalIdeal R ∉ associatedPrimes R M) : ∃ x ∈ maximalIdeal R, IsSMulRegular M x :=
   (Ideal.exists_mem_isSMulRegular_iff_forall_associatedPrimes_not_le (maximalIdeal R) M
     (associatedPrimes.finite R M)).2 fun _q hq hle =>
-      h (((maximalIdeal.isMaximal R).eq_of_le hq.1.ne_top hle) ▸ hq)
+      h (((maximalIdeal.isMaximal R).eq_of_le hq.toIsPrime.ne_top hle) ▸ hq)
 
 /-- Over a Noetherian local ring, if `𝔪` is not an associated prime of the nonzero finite module
 `M` then `𝔪` contains a one-term `M`-regular sequence. -/
@@ -258,7 +258,7 @@ private lemma maximalIdeal_mem_associatedPrimes (R : Type u) [CommRing R] [IsNoe
     [IsLocalRing R] [IsArtinianRing R] (M : Type*) [AddCommGroup M] [Module R M] [Nontrivial M] :
     maximalIdeal R ∈ associatedPrimes R M := by
   obtain ⟨q, hq⟩ := associatedPrimes.nonempty R M
-  have : q.IsPrime := hq.1
+  have : q.IsPrime := hq.toIsPrime
   exact IsLocalRing.eq_maximalIdeal (IsArtinianRing.isMaximal_of_isPrime q) ▸ hq
 
 private lemma not_hasSmallFiniteExtension_of_isArtinianRing (R : Type u) [CommRing R]
@@ -540,7 +540,7 @@ private lemma hasSmallFiniteExtension_of_mul_maximalIdeal_le (R : Type u) [CommR
     rw [pow_one]
     refine Submodule.smul_le.2 fun m hm w _ => ?_
     obtain ⟨m₁, hm₁, hme⟩ :=
-      (hmemN _).1 (mem_mulStabilizer_iff.1 w.2 _ ((hmemN _).2 ⟨m, hm, rfl⟩))
+      (hmemN _).1 (mem_mulStabilizer_iff.1 w.property _ ((hmemN _).2 ⟨m, hm, rfl⟩))
     refine ⟨m₁, Subtype.ext ?_⟩
     change ι m₁ = ((m • w : R') : S)
     rw [hme, SetLike.val_smul, Algebra.smul_def, hι]

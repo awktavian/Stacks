@@ -374,7 +374,7 @@ theorem factorSolutions_of_tame
     (∀ i, (ringChar (IsLocalRing.ResidueField R) = 0 ∨
         Nat.Coprime (ringChar (IsLocalRing.ResidueField R))
             (IsDiscreteValuationRing.ramificationIndex R (integralClosure B (E i))) ∧
-          Algebra.IsSeparableExtension (IsLocalRing.ResidueField R)
+          Algebra.IsTranscendentalSeparable (IsLocalRing.ResidueField R)
             (IsLocalRing.ResidueField (integralClosure B (E i)))) ∧
         ∀ q : Ideal (integralClosure R K₂), q.IsMaximal →
           IsDiscreteValuationRing.ramificationIndex R (integralClosure B (E i)) ∣
@@ -577,7 +577,7 @@ theorem factorSolutions_of_forall_isWeaklyUnramified_or_tame
         ((ringChar (IsLocalRing.ResidueField R) = 0 ∨
             Nat.Coprime (ringChar (IsLocalRing.ResidueField R))
                 (IsDiscreteValuationRing.ramificationIndex R (integralClosure B (E i))) ∧
-              Algebra.IsSeparableExtension (IsLocalRing.ResidueField R)
+              Algebra.IsTranscendentalSeparable (IsLocalRing.ResidueField R)
                 (IsLocalRing.ResidueField (integralClosure B (E i)))) ∧
           ∀ q : Ideal (integralClosure R K₂), q.IsMaximal →
             IsDiscreteValuationRing.ramificationIndex R (integralClosure B (E i)) ∣

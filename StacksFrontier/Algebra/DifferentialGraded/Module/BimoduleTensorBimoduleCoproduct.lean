@@ -101,11 +101,11 @@ Koszul sign, since a coprojection of a homogeneous element has the degree of tha
 theorem bimoduleDirectSumLeftActionTotal_lof (n q : ℤ) (b : B.grading n) (j : ι)
     {z : (Y j).M} (hz : z ∈ (Y j).grading q) :
     leftActionTotal B C (ofTensorModule B C (directSumObj Y)).rightModule
-        (ofTensorModule B C (directSumObj Y)).leftAction.1 (b : B.A)
+        (ofTensorModule B C (directSumObj Y)).leftAction.val (b : B.A)
         (DirectSum.lof R ι (fun i => (Y i).M) j z) =
       DirectSum.lof R ι (fun i => (Y i).M) j
         (leftActionTotal B C (ofTensorModule B C (Y j)).rightModule
-          (ofTensorModule B C (Y j)).leftAction.1 (b : B.A) z) :=
+          (ofTensorModule B C (Y j)).leftAction.val (b : B.A) z) :=
   calc _ = ((n * q).negOnePow : ℤ) • (MulOpposite.op (bimoduleDirectSumIncludeLeft B C b) •
           DirectSum.lof R ι (fun i => (Y i).M) j z) :=
         ofTensorModule_leftActionTotal_apply B C (directSumObj Y) b
@@ -212,7 +212,7 @@ theorem bimoduleDirectSumBalancedLinear_balance (p q n : ℤ) (x : W.grading p) 
     {y : ⨁ i, (Y i).M} (hy : y ∈ (directSumObj Y).grading q)
     {w : (ofTensorModule B C (directSumObj Y)).rightModule.M}
     (hw : w = leftActionTotal B C (ofTensorModule B C (directSumObj Y)).rightModule
-      (ofTensorModule B C (directSumObj Y)).leftAction.1 (b : B.A) y) :
+      (ofTensorModule B C (directSumObj Y)).leftAction.val (b : B.A) y) :
     bimoduleDirectSumBalancedLinear B C W Y g (MulOpposite.op (b : B.A) • (x : W.M)) y =
       bimoduleDirectSumBalancedLinear B C W Y g x w := by
   subst hw
@@ -221,7 +221,7 @@ theorem bimoduleDirectSumBalancedLinear_balance (p q n : ℤ) (x : W.grading p) 
         (MulOpposite.op (b : B.A) • (x : W.M)) y =
       bimoduleDirectSumBalancedLinear B C W Y g x
         (leftActionTotal B C (ofTensorModule B C (directSumObj Y)).rightModule
-          (ofTensorModule B C (directSumObj Y)).leftAction.1 (b : B.A) y)) ?_ ?_ ?_ y hy
+          (ofTensorModule B C (directSumObj Y)).leftAction.val (b : B.A) y)) ?_ ?_ ?_ y hy
   · simp only [map_zero]
   · intro j z hz
     have hb := (tensorPure (ofTensorModule B C (Y j)) W).balance p q n x ⟨z, hz⟩ b

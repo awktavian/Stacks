@@ -69,15 +69,15 @@ exact sequence makes `κ ⊗_L Ω_{L/k} → Ω_{κ/k}` surjective; and `Ω_{L/k}
 the differentials of its generators. The source states equality; the inequality is what is used
 and it needs no freeness.
 
-Five steps of that argument are not in Mathlib, so they are
+Four steps of that argument are not in Mathlib, so they are
 proved here as private lemmas: `finrank_le_add_of_exact` above;
 `KaehlerDifferential.span_image_D_of_adjoin_eq_top`, that `Ω_{S/R}` is spanned by the differentials
 of any set of algebra generators of `S`; `KaehlerDifferential.span_range_map_D_adjoin_eq_top`, the
 same statement for the intermediate field `k(s)`, which is the fraction field of `k[s]`, so that
-differentials localize; `finrank_kaehlerDifferential_le_of_isSeparable`, that differentials do not
-grow along a separable algebraic extension; and `Algebra.IsSeparablyGenerated.of_algEquiv`, which
-transports a separating transcendence basis along an isomorphism of extensions and so upgrades
-separable generation of the subextension `⊤` to separable generation of `K` itself.
+differentials localize; and `finrank_kaehlerDifferential_le_of_isSeparable`, that differentials do
+not grow along a separable algebraic extension. Mathlib's `AlgEquiv.isSeparablyGenerated`, which
+transports a separating transcendence basis along an isomorphism of extensions, upgrades separable
+generation of the subextension `⊤` to separable generation of `K` itself.
 
 ## References
 
@@ -174,15 +174,16 @@ private theorem KaehlerDifferential.span_range_map_D_adjoin_eq_top
     Submodule.span (IntermediateField.adjoin k s)
       (Set.range fun x : s => KaehlerDifferential.map k k (Algebra.adjoin k s)
         (IntermediateField.adjoin k s)
-          (KaehlerDifferential.D k (Algebra.adjoin k s) ⟨(x : K), Algebra.subset_adjoin x.2⟩)) =
+          (KaehlerDifferential.D k (Algebra.adjoin k s)
+            ⟨(x : K), Algebra.subset_adjoin x.property⟩)) =
       ⊤ := by
   set A := Algebra.adjoin k s
   set L := IntermediateField.adjoin k s
-  have hι : (Set.range fun x : s ↦ (⟨(x : K), Algebra.subset_adjoin x.2⟩ : A))
+  have hι : (Set.range fun x : s ↦ (⟨(x : K), Algebra.subset_adjoin x.property⟩ : A))
       = ((↑) : A → K) ⁻¹' s :=
-    Set.eq_of_subset_of_subset (fun _ ⟨x, hx⟩ ↦ hx ▸ x.2) fun a ha ↦ ⟨⟨a, ha⟩, rfl⟩
+    Set.eq_of_subset_of_subset (fun _ ⟨x, hx⟩ ↦ hx ▸ x.property) fun a ha ↦ ⟨⟨a, ha⟩, rfl⟩
   rw [show (Set.range fun x : s ↦ KaehlerDifferential.map k k A L
-        (KaehlerDifferential.D k A ⟨(x : K), Algebra.subset_adjoin x.2⟩))
+        (KaehlerDifferential.D k A ⟨(x : K), Algebra.subset_adjoin x.property⟩))
       = KaehlerDifferential.map k k A L '' (KaehlerDifferential.D k A '' (((↑) : A → K) ⁻¹' s)) by
     rw [← hι, ← Set.range_comp, ← Set.range_comp]; rfl]
   exact _root_.span_eq_top_of_isLocalizedModule L (nonZeroDivisors A) _
@@ -228,33 +229,18 @@ private theorem finrank_kaehlerDifferential_le_trdeg_of_isTranscendenceBasis
       Cardinal.toENat_eq_top.mpr (Cardinal.infinite_iff.mp hinf.to_subtype)]
     exact le_top
 
-/-- Separable generation, Definition 030O (1), only depends on the extension up to isomorphism:
-a separating transcendence basis transports along an isomorphism `K ≃ₐ[k] K'`. -/
-private theorem Algebra.IsSeparablyGenerated.of_algEquiv {k K K' : Type*} [Field k] [Field K]
-    [Field K'] [Algebra k K] [Algebra k K'] [Algebra.IsSeparablyGenerated k K] (e : K ≃ₐ[k] K') :
-    Algebra.IsSeparablyGenerated k K' := by
-  obtain ⟨s, hs, hsep⟩ :=
-    Algebra.IsSeparablyGenerated.isSeparable (k := k) (K := K)
-  have hmap : (IntermediateField.adjoin k s).map (e : K →ₐ[k] K')
-      = IntermediateField.adjoin k (e '' s) := IntermediateField.adjoin_map k s _
-  refine ⟨e '' s, (e.isTranscendenceBasis hs).to_subtype_range'
-    (by rw [Set.range_comp, Subtype.range_coe]), ?_⟩
-  exact Algebra.IsSeparable.of_equiv_equiv
-    ((IntermediateField.intermediateFieldMap e (IntermediateField.adjoin k s)).trans
-      (IntermediateField.equivOfEq hmap)).toRingEquiv e.toRingEquiv (by ext x; rfl)
-
 /-- For a finitely generated separable field extension `K/k` — separability in the sense of
 Definition 030O (2) — the module of differentials has dimension at most the transcendence degree.
 The extension is one of its own finitely generated subextensions, so separable generation of `⊤`
 transports to `K`. -/
 private theorem finrank_kaehlerDifferential_le_trdeg (k K : Type*) [Field k] [Field K]
-    [Algebra k K] [Algebra.EssFiniteType k K] [Algebra.IsSeparableExtension k K] :
+    [Algebra k K] [Algebra.EssFiniteType k K] [Algebra.IsTranscendentalSeparable k K] :
     (finrank K Ω[K⁄k] : ℕ∞) ≤ Cardinal.toENat (Algebra.trdeg k K) := by
   have : Algebra.EssFiniteType k (⊤ : IntermediateField k K) :=
     (Algebra.EssFiniteType.iff_of_algEquiv
       (IntermediateField.topEquiv (F := k) (E := K))).mpr inferInstance
   have : Algebra.IsSeparablyGenerated k K :=
-    .of_algEquiv (IntermediateField.topEquiv (F := k) (E := K))
+    (IntermediateField.topEquiv (F := k) (E := K)).isSeparablyGenerated
   obtain ⟨s, hs, hsep⟩ :=
     Algebra.IsSeparablyGenerated.isSeparable (k := k) (K := K)
   exact finrank_kaehlerDifferential_le_trdeg_of_isTranscendenceBasis hs hsep
@@ -265,7 +251,7 @@ private theorem finrank_kaehlerDifferential_le_trdeg (k K : Type*) [Field k] [Fi
 dimension `dim_𝔮 S`, so this is the second condition of Lemma 00TT. -/
 private theorem finrank_tensor_kaehlerDifferential_le_height_add_trdeg
     {k S : Type*} [Field k] [CommRing S] [Algebra k S] [Algebra.FiniteType k S] (I : Ideal S)
-    [I.IsPrime] [Algebra.IsSeparableExtension k I.ResidueField]
+    [I.IsPrime] [Algebra.IsTranscendentalSeparable k I.ResidueField]
     (hreg : IsRegularLocalRing (Localization.AtPrime I)) :
     (finrank I.ResidueField (I.ResidueField ⊗[S] Ω[S⁄k]) : ℕ∞)
       ≤ I.height + Cardinal.toENat (Algebra.trdeg k I.ResidueField) := by
@@ -297,7 +283,7 @@ separable over `k`. Then `S` is smooth over `k` at `q` if and only if the locali
 regular local ring. -/
 public theorem solution
     {k S : Type*} [Field k] [CommRing S] [Algebra k S] [Algebra.FiniteType k S]
-    (q : Ideal S) [q.IsPrime] [Algebra.IsSeparableExtension k q.ResidueField]
+    (q : Ideal S) [q.IsPrime] [Algebra.IsTranscendentalSeparable k q.ResidueField]
     (Sq : Type*) [CommRing Sq] [Algebra S Sq] [IsLocalization.AtPrime Sq q] :
     Algebra.IsSmoothAt k q ↔ IsRegularLocalRing Sq := by
   obtain ⟨x, rfl⟩ : ∃ x : PrimeSpectrum S, x.asIdeal = q := ⟨⟨q, ‹q.IsPrime›⟩, rfl⟩
@@ -341,7 +327,7 @@ Without separability the implication from regularity to smoothness fails: for `k
 
 ## Implementation notes
 
-Separability of `κ(𝔮)/k` is `Algebra.IsSeparableExtension k κ(𝔮)`, Definition 030O (2): every
+Separability of `κ(𝔮)/k` is `Algebra.IsTranscendentalSeparable k κ(𝔮)`, Definition 030O (2): every
 subextension of `κ(𝔮)/k` that is finitely generated over `k` admits a transcendence basis over
 which it is separable algebraic. It is *not* Mathlib's `Algebra.IsSeparable k κ(𝔮)`, which is
 separability of an *algebraic* extension and would exclude the transcendental primes that are the
@@ -395,8 +381,8 @@ a field, let `S` be a finite type `k`-algebra, let `𝔮 ⊆ S` be a prime whose
 is separable over `k`, and let `Sq` be a model of `S_𝔮`. Then `S` is smooth at `𝔮` over `k` if and
 only if `S_𝔮` is a regular local ring. -/
 @[stacks 00TV "`κ(𝔮)` is `Ideal.ResidueField q`, and its separability over `k` is
-`Algebra.IsSeparableExtension`, Definition 030O (2); that does not presuppose algebraicity, so it
-is not `Algebra.IsSeparable`. `S_𝔮` is an arbitrary model `Sq`, pinned by
+`Algebra.IsTranscendentalSeparable`, Definition 030O (2); that does not presuppose algebraicity, so
+it is not `Algebra.IsSeparable`. `S_𝔮` is an arbitrary model `Sq`, pinned by
 `IsLocalization.AtPrime Sq q`; regularity is `IsRegularLocalRing` (Definition 00KU) and smoothness
 at `𝔮` is `Algebra.IsSmoothAt`. The two-item enumeration is an `Iff`. Finite generation of
 `κ(𝔮)/k` is not assumed, being a consequence of `Algebra.FiniteType k S`. See the module
@@ -408,7 +394,7 @@ docstring.",
   sga "1 II 5.3" "regular ⇒ smooth", sga "1 II 5.9" "(i) <=> smooth in (ii)", ega "IV 17.15.9" "a)"]
 public theorem Algebra.isSmoothAt_iff_isRegularLocalRing
     {k S : Type*} [Field k] [CommRing S] [Algebra k S] [Algebra.FiniteType k S]
-    (q : Ideal S) [q.IsPrime] [Algebra.IsSeparableExtension k q.ResidueField]
+    (q : Ideal S) [q.IsPrime] [Algebra.IsTranscendentalSeparable k q.ResidueField]
     (Sq : Type*) [CommRing Sq] [Algebra S Sq] [IsLocalization.AtPrime Sq q] :
     Algebra.IsSmoothAt k q ↔ IsRegularLocalRing Sq := by apply
         Stacks.Smooth.SeparableResidueRegular.solution

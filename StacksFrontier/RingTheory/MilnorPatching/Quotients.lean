@@ -114,33 +114,33 @@ private lemma exists_lift_compatibleTensorPair {R S T U : Type u} [CommRing R] [
     (L : ModuleCat.{u} R)
     (p : CompatiblePairs h k
       ((extensionOfScalarsToPullback f g h k comm).obj L)) :
-    ∃ l : L, p.1.1 = (1 : S) ⊗ₜ[R,f] l ∧ p.1.2 = (1 : T) ⊗ₜ[R,g] l := by
+    ∃ l : L, p.val.1 = (1 : S) ⊗ₜ[R,f] l ∧ p.val.2 = (1 : T) ⊗ₜ[R,g] l := by
   let : Module R S := Module.compHom S f
   let : Module R T := Module.compHom T g
   let : Module R U := Module.compHom U (k.comp g)
   let : Module T U := Module.compHom U k
-  obtain ⟨l₀, hl₀⟩ := tensorUnit_surjective f hf L p.1.1
+  obtain ⟨l₀, hl₀⟩ := tensorUnit_surjective f hf L p.val.1
   let p₀ : CompatiblePairs h k
       ((extensionOfScalarsToPullback f g h k comm).obj L) :=
     ⟨((1 : S) ⊗ₜ[R,f] l₀, (1 : T) ⊗ₜ[R,g] l₀),
       extension_iso_one_tmul f g h k comm L l₀⟩
-  have hp₀B : p₀.1.1 = (1 : S) ⊗ₜ[R,f] l₀ := rfl
-  have hp₀T : p₀.1.2 = (1 : T) ⊗ₜ[R,g] l₀ := rfl
+  have hp₀B : p₀.val.1 = (1 : S) ⊗ₜ[R,f] l₀ := rfl
+  have hp₀T : p₀.val.2 = (1 : T) ⊗ₜ[R,g] l₀ := rfl
   let z : (extensionOfScalarsToPullback f g h k comm).obj L |>.snd :=
-    p.1.2 - p₀.1.2
+    p.val.2 - p₀.val.2
   have hzouter : (1 : U) ⊗ₜ[T,k] z = 0 := by
-    have hsame : (1 : U) ⊗ₜ[T,k] p.1.2 =
-        (1 : U) ⊗ₜ[T,k] p₀.1.2 := by
+    have hsame : (1 : U) ⊗ₜ[T,k] p.val.2 =
+        (1 : U) ⊗ₜ[T,k] p₀.val.2 := by
       calc
         _ = ((extensionOfScalarsToPullback f g h k comm).obj L).iso.hom
-              ((1 : U) ⊗ₜ[S,h] p.1.1) := p.2.symm
+              ((1 : U) ⊗ₜ[S,h] p.val.1) := p.property.symm
         _ = ((extensionOfScalarsToPullback f g h k comm).obj L).iso.hom
-              ((1 : U) ⊗ₜ[S,h] p₀.1.1) :=
+              ((1 : U) ⊗ₜ[S,h] p₀.val.1) :=
             congrArg (fun x : ((extensionOfScalarsToPullback f g h k comm).obj L).fst =>
               ((extensionOfScalarsToPullback f g h k comm).obj L).iso.hom
                 ((1 : U) ⊗ₜ[S,h] x)) (hl₀.symm.trans hp₀B.symm)
-        _ = _ := p₀.2
-    change (1 : U) ⊗ₜ[T,k] (p.1.2 - p₀.1.2) = 0
+        _ = _ := p₀.property
+    change (1 : U) ⊗ₜ[T,k] (p.val.2 - p₀.val.2) = 0
     rw [TensorProduct.tmul_sub, hsame, sub_self]
   have hzker : (LinearMap.rTensor L (tensorRingMapLinear g k)) z = 0 := by
     have hc := extendScalarsComp_rTensor g k L z
@@ -170,12 +170,12 @@ private lemma compatiblePairs_map_surjective
     (f : X ⟶ Y) (hf : Function.Surjective f.fst) (hg : Function.Surjective f.snd)
     (p : CompatiblePairs h k Y) :
     ∃ q : CompatiblePairs h k X,
-      f.fst q.1.1 = p.1.1 ∧ f.snd q.1.2 = p.1.2 := by
+      f.fst q.val.1 = p.val.1 ∧ f.snd q.val.2 = p.val.2 := by
   let : Algebra T U := k.toAlgebra
-  obtain ⟨n, hn⟩ := hf p.1.1
+  obtain ⟨n, hn⟩ := hf p.val.1
   obtain ⟨m, hm⟩ := tensorUnit_surjective k hk X.snd
     (X.iso.hom ((1 : U) ⊗ₜ[S,h] n))
-  have hc : (1 : U) ⊗ₜ[T,k] (f.snd m) = (1 : U) ⊗ₜ[T,k] p.1.2 := by
+  have hc : (1 : U) ⊗ₜ[T,k] (f.snd m) = (1 : U) ⊗ₜ[T,k] p.val.2 := by
     have H := ConcreteCategory.congr_hom f.w ((1 : U) ⊗ₜ[S,h] n)
     change Y.iso.hom ((1 : U) ⊗ₜ[S,h] (f.fst n)) =
       (ModuleCat.extendScalars k).map f.snd (X.iso.hom ((1 : U) ⊗ₜ[S,h] n)) at H
@@ -184,9 +184,9 @@ private lemma compatiblePairs_map_surjective
       (1 : U) ⊗ₜ[T,k] (f.snd m) at H
     rw [hn] at H
     exact H.symm.trans p.property
-  have hj : p.1.2 - f.snd m ∈ (RingHom.ker k • (⊤ : Submodule T Y.snd)) := by
+  have hj : p.val.2 - f.snd m ∈ (RingHom.ker k • (⊤ : Submodule T Y.snd)) := by
     rw [← ker_tensorProductMk_of_surjective k hk]
-    change (1 : U) ⊗ₜ[T,k] (p.1.2 - f.snd m) = 0
+    change (1 : U) ⊗ₜ[T,k] (p.val.2 - f.snd m) = 0
     rw [TensorProduct.tmul_sub, hc, sub_self]
   have hi : RingHom.ker k • (⊤ : Submodule T Y.snd) ≤
       Submodule.map f.snd.hom (RingHom.ker k • (⊤ : Submodule T X.snd)) := by
@@ -202,7 +202,7 @@ private lemma compatiblePairs_map_surjective
   · change X.iso.hom ((1 : U) ⊗ₜ[S,h] n) = (1 : U) ⊗ₜ[T,k] (m + j)
     rw [TensorProduct.tmul_add, hj0, add_zero]
     exact hm.symm
-  · change f.snd (m + j) = p.1.2
+  · change f.snd (m + j) = p.val.2
     rw [map_add, hfj]
     abel
 
@@ -217,8 +217,8 @@ private lemma surjective_homEquiv_of_surjective_components
     (e : ∀ X, F.obj X ≃ CompatiblePairs h k X)
     (adj : extensionOfScalarsToPullback f g h k comm ⊣ F)
     (he : ∀ (M : ModuleCat.{u} R) X (a : M ⟶ F.obj X) (m : M),
-      (e X (a m)).1.1 = ((adj.homEquiv M X).symm a).fst ((1 : S) ⊗ₜ[R,f] m) ∧
-      (e X (a m)).1.2 = ((adj.homEquiv M X).symm a).snd ((1 : T) ⊗ₜ[R,g] m))
+      (e X (a m)).val.1 = ((adj.homEquiv M X).symm a).fst ((1 : S) ⊗ₜ[R,f] m) ∧
+      (e X (a m)).val.2 = ((adj.homEquiv M X).symm a).snd ((1 : T) ⊗ₜ[R,g] m))
     (L : ModuleCat.{u} R) (X)
     (a : (extensionOfScalarsToPullback f g h k comm).obj L ⟶ X)
     (ha : Function.Surjective a.fst) (hb : Function.Surjective a.snd) :
@@ -249,7 +249,7 @@ private lemma isIso_counit_of_surjective_pullback
     compatiblePairsRightAdjoint_counit_isIso_of_surjective h k f g comm hk
       (by
         intro p
-        obtain ⟨r, hr, hr'⟩ := hlift p.1.1 p.1.2 p.property
+        obtain ⟨r, hr, hr'⟩ := hlift p.val.1 p.val.2 p.property
         exact ⟨r, Subtype.ext (Prod.ext hr hr')⟩)
   have : IsIso adjG.counit := hcG
   rw [← adj.rightAdjointUniq_hom_counit adjG]
@@ -349,10 +349,10 @@ public theorem relativeFlatFinitelyPresentedQuotientsEquivalence
           ∃ glueEquiv : (e.inverse.obj q).obj.right ≃
               RelativeCompatiblePairs s q.obj.right,
             ∀ l : L,
-              (glueEquiv ((e.inverse.obj q).obj.hom l)).1.1 =
+              (glueEquiv ((e.inverse.obj q).obj.hom l)).val.1 =
                   q.obj.hom.fst
                     ((ModuleCat.extendRestrictScalarsAdj s.toD).unit.app L l) ∧
-                (glueEquiv ((e.inverse.obj q).obj.hom l)).1.2 =
+                (glueEquiv ((e.inverse.obj q).obj.hom l)).val.2 =
                   q.obj.hom.snd
                     ((ModuleCat.extendRestrictScalarsAdj s.toC').unit.app L l) := by
   let : Algebra base.fibreProduct D' := s.toD'.toAlgebra
@@ -375,7 +375,7 @@ public theorem relativeFlatFinitelyPresentedQuotientsEquivalence
       ∃ r : D', s.toD r = b ∧ s.toC' r = a := by
     intro b a ha
     obtain ⟨r, hr⟩ := s.toRelativePullback_surjective ⟨(b, a), ha⟩
-    exact ⟨r, congrArg (fun x => x.1.1) hr, congrArg (fun x => x.1.2) hr⟩
+    exact ⟨r, congrArg (fun x => x.val.1) hr, congrArg (fun x => x.val.2) hr⟩
   have : IsIso adj.counit := isIso_counit_of_surjective_pullback
     s.toD s.toC' s.DtoC s.C'toC s.relativeSquare_comm F adj hk hlift
   have hf : Function.Surjective s.toD := by
@@ -426,8 +426,8 @@ public theorem relativeFlatFinitelyPresentedQuotientsEquivalence
   rw [hi q]
   refine ⟨(glue q.obj.right).toEquiv, ?_⟩
   intro l
-  change (glue q.obj.right ((adj.unit.app L ≫ F.map q.obj.hom) l)).1.1 = _ ∧
-    (glue q.obj.right ((adj.unit.app L ≫ F.map q.obj.hom) l)).1.2 = _
+  change (glue q.obj.right ((adj.unit.app L ≫ F.map q.obj.hom) l)).val.1 = _ ∧
+    (glue q.obj.right ((adj.unit.app L ≫ F.map q.obj.hom) l)).val.2 = _
   have H := hglue L q.obj.right ((adj.homEquiv L q.obj.right) q.obj.hom) l
   rw [Equiv.symm_apply_apply] at H
   have hhom := adj.homEquiv_apply L q.obj.right q.obj.hom

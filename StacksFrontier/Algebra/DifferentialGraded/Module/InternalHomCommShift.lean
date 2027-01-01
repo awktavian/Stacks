@@ -155,12 +155,12 @@ theorem isShiftComparison_shiftZeroCompare (P : DifferentialGradedModule.{u, u, 
       (homModulePresentation A B N L (shift P 0)) (shiftZeroCompare A B N L P) := by
   intro n p f x
   let v : ((homModuleFunctor A B N L).obj P).grading n :=
-    ⟨f.1, mem_grading_congr (show n + 0 = n by omega) f.property⟩
+    ⟨f.val, mem_grading_congr (show n + 0 = n by omega) f.property⟩
   let h := (shiftFunctorZero (DifferentialGradedModule B) ℤ).inv.app P
-  have hval : (shiftZeroCompare A B N L P).toFun f.1 =
-      (((homModuleFunctor A B N L).map h).gradedMap n v).1 :=
+  have hval : (shiftZeroCompare A B N L P).toFun f.val =
+      (((homModuleFunctor A B N L).map h).gradedMap n v).val :=
     congrArg ((homModuleFunctor A B N L).map h).toFun
-      (shiftFunctorZero_hom_toFun' ((homModuleFunctor A B N L).obj P) f.1)
+      (shiftFunctorZero_hom_toFun' ((homModuleFunctor A B N L).obj P) f.val)
   refine Eq.trans (homogeneousEquiv_val_apply_congr
     (homModulePresentation A B N L (shift P 0)) (rfl : n = n) _
     (((homModuleFunctor A B N L).map h).gradedMap n v) hval x) ?_
@@ -193,14 +193,14 @@ theorem isShiftComparison_shiftAddCompare (P : DifferentialGradedModule.{u, u, u
   set φ₂ := (homPresentationShiftIso A B N L (shift P a) b).hom
   let addInv := (shiftFunctorAdd (DifferentialGradedModule B) a b).inv.app P
   let f1 : (homModulePresentation A B N L P).module.grading (n + b + a) :=
-    ⟨f.1, mem_grading_congr (show n + (a + b) = n + b + a by omega) f.property⟩
+    ⟨f.val, mem_grading_congr (show n + (a + b) = n + b + a by omega) f.property⟩
   let f2 : (homModulePresentation A B N L (shift P a)).module.grading (n + b) :=
-    ⟨φ₁.toFun f1.1, φ₁.map_grading (n + b) f1.1 f1.property⟩
+    ⟨φ₁.toFun f1.val, φ₁.map_grading (n + b) f1.val f1.property⟩
   let w : (homModulePresentation A B N L (shift (shift P a) b)).module.grading n :=
-    ⟨φ₂.toFun f2.1, φ₂.map_grading n f2.1 f2.property⟩
-  have hval : (shiftAddCompare A B N L P a b).toFun f.1 = ((F.map addInv).gradedMap n w).1 :=
+    ⟨φ₂.toFun f2.val, φ₂.map_grading n f2.val f2.property⟩
+  have hval : (shiftAddCompare A B N L P a b).toFun f.val = ((F.map addInv).gradedMap n w).val :=
     congrArg (fun z => (F.map addInv).toFun (φ₂.toFun (φ₁.toFun z)))
-      (shiftFunctorAdd_hom_toFun' (F.obj P) a b f.1)
+      (shiftFunctorAdd_hom_toFun' (F.obj P) a b f.val)
   refine Eq.trans (homogeneousEquiv_val_apply_congr
     (homModulePresentation A B N L (shift P (a + b))) (rfl : n = n) _
     ((F.map addInv).gradedMap n w) hval x) ?_
@@ -353,10 +353,10 @@ def connectingHomogeneous (c : CompatibleSplittings B f g) : HomogeneousMap B Z 
 /-- Its underlying linear map is the connecting homomorphism. -/
 theorem connectingHomogeneous_val (hfg : IsAdmissibleShortExact f g)
     (c : CompatibleSplittings B f g) (x : Z.M) :
-    (connectingHomogeneous B c).1 x =
+    (connectingHomogeneous B c).val x =
       (connectingHom f g hfg c.s c.π c.hs c.hπ c.hker).val.toFun x := by
   refine Eq.trans ?_ ((connectingHom f g hfg c.s c.π c.hs c.hπ c.hker).property x).symm
-  change c.π.toFun (((dgCategory B).d c.s.toHomogeneousMap).1 x) = _
+  change c.π.toFun (((dgCategory B).d c.s.toHomogeneousMap).val x) = _
   rw [dgCategory_d_val]
   simp only [LinearMap.sub_apply, LinearMap.comp_apply, DifferentialGraded.gradedSign_zero,
     one_smul, map_sub]
@@ -374,7 +374,7 @@ category, read on the underlying linear maps. -/
 theorem homPostcompMap_d {X Y : DifferentialGradedModule.{u, u, u} B} {n : ℤ}
     (u : HomogeneousMap B X Y n) :
     homPostcompMap A B N L ((dgCategory B).d u) =
-      ((dgCategory A).d ((homDGFunctor A B N L).map u)).1 :=
+      ((dgCategory A).d ((homDGFunctor A B N L).map u)).val :=
   congrArg Subtype.val ((homDGFunctor A B N L).map_d u)
 
 section Connecting2
@@ -399,11 +399,11 @@ theorem homPostcomp_connectingHom_toFun (hfg : IsAdmissibleShortExact f g)
   change c'.π.toFun ((homModulePresentation A B N L Y).module.d (c'.s.toFun z)) =
     homPostcompMap A B N L c.π.toHomogeneousMap
       (((homDGFunctor A B N L).obj Y).d
-          (((homDGFunctor A B N L).map c.s.toHomogeneousMap).1 z) -
-        ((homDGFunctor A B N L).map c.s.toHomogeneousMap).1
+          (((homDGFunctor A B N L).map c.s.toHomogeneousMap).val z) -
+        ((homDGFunctor A B N L).map c.s.toHomogeneousMap).val
           (((homDGFunctor A B N L).obj Z).d z))
   have hz : homPostcompMap A B N L c.π.toHomogeneousMap
-      (((homDGFunctor A B N L).map c.s.toHomogeneousMap).1
+      (((homDGFunctor A B N L).map c.s.toHomogeneousMap).val
         (((homDGFunctor A B N L).obj Z).d z)) = 0 :=
     homPostcomp_retraction_section A B N L c _
   exact ((LinearMap.map_sub (homPostcompMap A B N L c.π.toHomogeneousMap) _ _).trans
@@ -429,9 +429,9 @@ theorem homPostcomp_connectingHom (hfg : IsAdmissibleShortExact f g)
   have hid : ∀ w, e.inv.toFun (e.hom.toFun w) = w := fun w =>
     LinearMap.congr_fun (congrArg DifferentialGradedModule.Hom.toFun e.hom_inv_id) w
   set w1 : (homModulePresentation A B N L X).module.grading (p + 1) :=
-    ⟨homPostcompMap A B N L (connectingHomogeneous B c) u.1,
-      ((homDGFunctor A B N L).map (connectingHomogeneous B c)).2.1 p u.1 u.property⟩
-  have hEq : (⟨e.hom.toFun w1.1, e.hom.map_grading p w1.1 w1.property⟩ :
+    ⟨homPostcompMap A B N L (connectingHomogeneous B c) u.val,
+      ((homDGFunctor A B N L).map (connectingHomogeneous B c)).property.1 p u.val u.property⟩
+  have hEq : (⟨e.hom.toFun w1.val, e.hom.map_grading p w1.val w1.property⟩ :
       (homModulePresentation A B N L (shift X 1)).module.grading p) =
       ((homModuleFunctor A B N L).map δ).gradedMap p u := by
     refine ((homModulePresentation A B N L (shift X 1)).homogeneousEquiv p).injective
@@ -441,15 +441,15 @@ theorem homPostcomp_connectingHom (hfg : IsAdmissibleShortExact f g)
     set g0 := homogeneousMapComp B (rfl : 1 + p = 1 + p) (connectingHomogeneous B c)
       ((homModulePresentation A B N L Z).homogeneousEquiv p u)
     set v0 := ((homModulePresentation A B N L X).homogeneousEquiv (1 + p)).symm g0 with hv0
-    have hval : w1.1 = v0.1 :=
+    have hval : w1.val = v0.val :=
       homPostcompHomogeneousMap_apply A B N L (homModulePresentation A B N L Z)
         (homModulePresentation A B N L X) 1 p (connectingHomogeneous B c) u
     refine Eq.trans (homogeneousEquiv_val_apply_congr (homModulePresentation A B N L X)
       (show p + 1 = 1 + p by omega) w1 v0 hval y) ?_
     rw [hv0, LinearEquiv.apply_symm_apply]
     exact connectingHomogeneous_val B hfg c _
-  exact (homPostcomp_connectingHom_toFun A B N L hfg c u.1).trans
-    ((hid w1.1).symm.trans (congrArg e.inv.toFun (congrArg Subtype.val hEq)))
+  exact (homPostcomp_connectingHom_toFun A B N L hfg c u.val).trans
+    ((hid w1.val).symm.trans (congrArg e.inv.toFun (congrArg Subtype.val hEq)))
 
 end Connecting2
 

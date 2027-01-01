@@ -151,11 +151,11 @@ private theorem exists_unique_representative {C : Type c} [Category.{c'} C]
   obtain ⟨Q, hQsmall, hQP, hPQ⟩ := ObjectProperty.EssentiallySmall.exists_small_le P
   have := hQsmall
   let s : Setoid (Subtype Q) :=
-    { r := fun A B => Nonempty (A.1 ≅ B.1)
+    { r := fun A B => Nonempty (A.val ≅ B.val)
       iseqv := ⟨fun _ => ⟨Iso.refl _⟩, fun ⟨e⟩ => ⟨e.symm⟩, fun ⟨e⟩ ⟨e'⟩ => ⟨e ≪≫ e'⟩⟩ }
   have : Small.{a} (Quotient s) := small_of_surjective Quotient.mk_surjective
-  let K : Quotient s → C := fun q => q.out.1
-  have hKP (q : Quotient s) : P (K q) := hQP _ q.out.2
+  let K : Quotient s → C := fun q => q.out.val
+  have hKP (q : Quotient s) : P (K q) := hQP _ q.out.property
   have hKinj (q q' : Quotient s) (h : Nonempty (K q ≅ K q')) : q = q' :=
     Quotient.out_equiv_out.1 (show s q.out q'.out from h)
   have hKex (M : C) (hM : P M) : ∃ q, Nonempty (M ≅ K q) := by

@@ -153,7 +153,7 @@ ambient module. -/
 theorem ι_injective : Function.Injective (S.ι).toFun := fun _ _ h => Subtype.ext h
 
 /-- An element of a differential graded submodule lies in it, read in the ambient module. -/
-theorem ι_mem (x : ↥S.carrier) : (S.ι).toFun x ∈ S.carrier := x.2
+theorem ι_mem (x : ↥S.carrier) : (S.ι).toFun x ∈ S.carrier := x.property
 
 /-- **Homogeneity in a differential graded submodule is homogeneity in the ambient module.** -/
 theorem mem_obj_grading {n : ℤ} {x : S.obj.M} :

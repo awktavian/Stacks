@@ -79,7 +79,7 @@ include hbij in
 /-- The class in `B₀` of an element of the equalizer lies in the image of `A₀`. -/
 lemma mk_mem_range (a : eqLocus s) :
     Ideal.Quotient.mk J (a : B) ∈ (algebraMap A₀ (B ⧸ J)).range :=
-  mem_range_of_eq (s₀ s J hinv) hcomp hbij (by rw [s₀_mk, t₀_mk, a.2])
+  mem_range_of_eq (s₀ s J hinv) hcomp hbij (by rw [s₀_mk, t₀_mk, a.property])
 
 omit [Module (B ⧸ J) J] [IsScalarTower B (B ⧸ J) J] [Module A₀ J] [IsScalarTower A₀ (B ⧸ J) J]
   [Module (C ⧸ extJ C J) (extJ C J)] [IsScalarTower C (C ⧸ extJ C J) (extJ C J)]
@@ -135,7 +135,7 @@ lemma mem_ker_smul_top {j : B} (hj : j ∈ J) :
     j ∈ (RingHom.ker (toA₀ s J hinv hcomp hbij)) • (⊤ : Submodule (eqLocus s) B) := by
   set d := datum s J hJ hinv hcomp hbij σ hσ m hms hmt e hes het
   have hJ₀ : ∀ i : d.descended, s (i : J) = algebraMap B C (i : J) := fun i =>
-    (mem_descended_iff s J hJ hinv hcomp hbij σ hσ m hms hmt e hes het i).mp i.2
+    (mem_descended_iff s J hJ hinv hcomp hbij σ hσ m hms hmt e hes het i).mp i.property
   obtain ⟨z, hz⟩ := (d.isBaseChange).equiv.surjective ⟨j, hj⟩
   have key : ∀ z : (B ⧸ J) ⊗[A₀] d.descended, (((d.isBaseChange).equiv z : J) : B) ∈
       (RingHom.ker (toA₀ s J hinv hcomp hbij)) • (⊤ : Submodule (eqLocus s) B) := by
@@ -148,7 +148,7 @@ lemma mem_ker_smul_top {j : B} (hj : j ∈ J) :
       change ((Ideal.Quotient.mk J b • (i : J) : J) : B) ∈ _
       rw [mk_smul_of_tower, Submodule.coe_smul_of_tower, smul_eq_mul, mul_comm]
       have hi : (⟨((i : J) : B), hJ₀ i⟩ : eqLocus s) ∈ RingHom.ker (toA₀ s J hinv hcomp hbij) :=
-        (mem_ker_toA₀ s J hinv hcomp hbij _).mpr (i : J).2
+        (mem_ker_toA₀ s J hinv hcomp hbij _).mpr (i : J).property
       exact Submodule.smul_mem_smul hi Submodule.mem_top
   simpa [hz] using key z
 
@@ -191,7 +191,7 @@ lemma tmul_eq_zero_of_mem_J (i : I₀ s J hinv hcomp hbij) {b : B} (hb : b ∈ J
     (fun a ha b _ => ?_) (fun x y hx hy => ?_)
   · rw [← TensorProduct.smul_tmul]
     have : (a • i : I₀ s J hinv hcomp hbij) = 0 :=
-      Subtype.ext (mul_eq_zero_of_sq_eq_bot (I₀_sq s J hJ hinv hcomp hbij) ha i.2)
+      Subtype.ext (mul_eq_zero_of_sq_eq_bot (I₀_sq s J hJ hinv hcomp hbij) ha i.property)
     rw [this, TensorProduct.zero_tmul]
   · rw [TensorProduct.tmul_add, hx, hy, add_zero]
 
@@ -208,8 +208,8 @@ lemma tmul_eq_tmul_of_mk_eq (i : I₀ s J hinv hcomp hbij) {x y : B}
 def toI : (datum s J hJ hinv hcomp hbij σ hσ m hms hmt e hes het).descended →+
     I₀ s J hinv hcomp hbij where
   toFun i := ⟨⟨((i : J) : B),
-      (mem_descended_iff s J hJ hinv hcomp hbij σ hσ m hms hmt e hes het _).mp i.2⟩,
-    (mem_ker_toA₀ s J hinv hcomp hbij _).mpr (i : J).2⟩
+      (mem_descended_iff s J hJ hinv hcomp hbij σ hσ m hms hmt e hes het _).mp i.property⟩,
+    (mem_ker_toA₀ s J hinv hcomp hbij _).mpr (i : J).property⟩
   map_zero' := rfl
   map_add' _ _ := rfl
 
@@ -274,8 +274,9 @@ noncomputable def κinv :
 /-- The inclusion `I₀ → J₀`. -/
 def toJ₀ : I₀ s J hinv hcomp hbij →
     (datum s J hJ hinv hcomp hbij σ hσ m hms hmt e hes het).descended := fun i =>
-  ⟨⟨(i : B), (mem_ker_toA₀ s J hinv hcomp hbij _).mp i.2⟩,
-    (mem_descended_iff s J hJ hinv hcomp hbij σ hσ m hms hmt e hes het _).mpr (i : eqLocus s).2⟩
+  ⟨⟨(i : B), (mem_ker_toA₀ s J hinv hcomp hbij _).mp i.property⟩,
+    (mem_descended_iff s J hJ hinv hcomp hbij σ hσ m hms hmt e hes het _).mpr
+        (i : eqLocus s).property⟩
 
 /-- The reduction `I₀ ⊗[A] B → B₀ ⊗[A₀] J₀`, `i ⊗ b ↦ b̄ ⊗ i`, at a fixed `i`. -/
 noncomputable def ρAt (i : I₀ s J hinv hcomp hbij) :
@@ -481,7 +482,7 @@ lemma mk_smul_eqLocus (a : eqLocus s) (b : B) :
 omit [Module.Flat B C] in
 /-- The compatibility of `s` and `t` on the equalizer. -/
 lemma eqLocus_comp (a : eqLocus s) :
-    s (algebraMap (eqLocus s) B a) = algebraMap B C (algebraMap (eqLocus s) B a) := a.2
+    s (algebraMap (eqLocus s) B a) = algebraMap B C (algebraMap (eqLocus s) B a) := a.property
 
 /-- The reduction `B ⊗[A] B → B₀ ⊗[A₀] B₀`. -/
 noncomputable def red : B ⊗[eqLocus s] B →+ (B ⧸ J) ⊗[A₀] (B ⧸ J) :=
@@ -543,13 +544,15 @@ noncomputable def κJ : (B ⧸ J) ⊗[A₀] J →+ B ⊗[eqLocus s] B :=
       map_zero' := by
         ext j
         change (j : B) ⊗ₜ lift0 J 0 = 0
-        exact tmul_eq_zero_of_mem_J_eqLocus s J hJ hinv hcomp hbij σ hσ m hms hmt e hes het j.2
+        exact tmul_eq_zero_of_mem_J_eqLocus s J hJ hinv hcomp hbij σ hσ m hms hmt e hes het
+          j.property
           (Ideal.Quotient.eq_zero_iff_mem.mp (mk_lift0 J 0))
       map_add' := fun x y => by
         ext j
         change (j : B) ⊗ₜ lift0 J (x + y) = (j : B) ⊗ₜ lift0 J x + (j : B) ⊗ₜ lift0 J y
         rw [← TensorProduct.tmul_add, ← sub_eq_zero, ← TensorProduct.tmul_sub]
-        refine tmul_eq_zero_of_mem_J_eqLocus s J hJ hinv hcomp hbij σ hσ m hms hmt e hes het j.2 ?_
+        refine tmul_eq_zero_of_mem_J_eqLocus s J hJ hinv hcomp hbij σ hσ m hms hmt e hes het
+          j.property ?_
         rw [← Ideal.Quotient.eq_zero_iff_mem, map_sub, map_add, mk_lift0, mk_lift0, mk_lift0,
           sub_self] }
     (fun a₀ β j => by
@@ -558,7 +561,8 @@ noncomputable def κJ : (B ⧸ J) ⊗[A₀] J →+ B ⊗[eqLocus s] B :=
         ((toA₀ s J hinv hcomp hbij a • j : J) : B) ⊗ₜ lift0 J β
       rw [toA₀_smul, Submodule.coe_smul_of_tower, TensorProduct.smul_tmul, ← sub_eq_zero,
         ← TensorProduct.tmul_sub]
-      refine tmul_eq_zero_of_mem_J_eqLocus s J hJ hinv hcomp hbij σ hσ m hms hmt e hes het j.2 ?_
+      refine tmul_eq_zero_of_mem_J_eqLocus s J hJ hinv hcomp hbij σ hσ m hms hmt e hes het
+        j.property ?_
       rw [← Ideal.Quotient.eq_zero_iff_mem, map_sub, mk_lift0, mk_smul_eqLocus s J hinv hcomp hbij,
         mk_lift0, sub_self])
 
@@ -568,7 +572,7 @@ lemma κJ_tmul (b : B) (j : J) :
       (j : B) ⊗ₜ b := by
   change (j : B) ⊗ₜ lift0 J (Ideal.Quotient.mk J b) = _
   rw [← sub_eq_zero, ← TensorProduct.tmul_sub]
-  refine tmul_eq_zero_of_mem_J_eqLocus s J hJ hinv hcomp hbij σ hσ m hms hmt e hes het j.2 ?_
+  refine tmul_eq_zero_of_mem_J_eqLocus s J hJ hinv hcomp hbij σ hσ m hms hmt e hes het j.property ?_
   rw [← Ideal.Quotient.eq_zero_iff_mem, map_sub, mk_lift0, sub_self]
 
 /-- The comparison `B ⊗[A] B → C` composed with `κJ` is `α`. -/

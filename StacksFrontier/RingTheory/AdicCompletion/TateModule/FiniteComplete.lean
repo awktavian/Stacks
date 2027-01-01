@@ -15,7 +15,7 @@ that the proof of Stacks 0EII uses: the first term of the sequence
 
 Both halves of completeness are available over a Noetherian ring. Injectivity of `M → M^∧` is the
 Hausdorff property, which Mathlib's `AdicCompletion.IsHausdorff.of_le_jacobson` supplies for a
-finite module from `I ≤ jacobson ⊥`, itself a consequence of completeness of `R`. Surjectivity
+finite module from `I ≤ Ring.jacobson R`, itself a consequence of completeness of `R`. Surjectivity
 comes from `AdicCompletion.ofTensorProduct_bijective_of_finite_of_isNoetherian`: it identifies
 `R^∧ ⊗_R M` with `M^∧`, and because `R` is complete every element of `R^∧` is `of I R a` for some
 `a : R`, so every element of `R^∧ ⊗_R M` is `1 ⊗ x`, whose image is `of I M x`.
@@ -84,7 +84,7 @@ public theorem isAdicComplete_of_finite_of_isNoetherianRing {R : Type u} [CommRi
     [Module R M] [Module.Finite R M] :
     IsAdicComplete I M := by
   refine of_bijective_iff.mp
-    ⟨of_injective_iff.mpr (IsHausdorff.of_le_jacobson I M (IsAdicComplete.le_jacobson_bot I)),
+    ⟨of_injective_iff.mpr (IsHausdorff.of_le_jacobson I M (IsAdicComplete.le_jacobson I)),
       fun y ↦ ?_⟩
   obtain ⟨t, ht⟩ := (ofTensorProduct_bijective_of_finite_of_isNoetherian I M).surjective y
   obtain ⟨x, rfl⟩ := exists_one_tmul I t

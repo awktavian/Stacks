@@ -234,102 +234,102 @@ theorem exists_flat_quotient_of_directed (a : ∀ i j, i ≤ j → Ar i →+* Ar
     RingHom.ext fun x ↦ DirectedSystem.map_self' (fun i j h ↦ a i j h) x
   have hρc : ∀ (i j : ι) (h : i ≤ j), (ρ j).comp (a i j h) = ρ i :=
     fun i j h ↦ RingHom.ext (hρ i j h)
-  let gen : ∀ i : {j : ι // i₀ ≤ j}, Fin m → (Fin r → MvPolynomial (Fin n) (Ar i.1)) :=
-    fun i x ↦ vecMap n r (a i₀ i.1 i.2) (k x)
+  let gen : ∀ i : {j : ι // i₀ ≤ j}, Fin m → (Fin r → MvPolynomial (Fin n) (Ar i.val)) :=
+    fun i x ↦ vecMap n r (a i₀ i.val i.property) (k x)
   let gent : Fin m → (Fin r → MvPolynomial (Fin n) Rr) := fun x ↦ vecMap n r (ρ i₀) (k x)
   let Qf : ∀ i : {j : ι // i₀ ≤ j},
-      Submodule (MvPolynomial (Fin n) (Ar i.1)) (Fin r → MvPolynomial (Fin n) (Ar i.1)) :=
+      Submodule (MvPolynomial (Fin n) (Ar i.val)) (Fin r → MvPolynomial (Fin n) (Ar i.val)) :=
     fun i ↦ Submodule.span _ (Set.range (gen i))
   let Qt : Submodule (MvPolynomial (Fin n) Rr) (Fin r → MvPolynomial (Fin n) Rr) :=
     Submodule.span _ (Set.range gent)
   have hgen : ∀ (i j : {j : ι // i₀ ≤ j}) (h : i ≤ j) (x : Fin m),
-      vecMap n r (a i.1 j.1 h) (gen i x) = gen j x := by
+      vecMap n r (a i.val j.val h) (gen i x) = gen j x := by
     intro i j h x
-    change vecMap n r (a i.1 j.1 h) (vecMap n r (a i₀ i.1 i.2) (k x)) = _
+    change vecMap n r (a i.val j.val h) (vecMap n r (a i₀ i.val i.property) (k x)) = _
     rw [vecMap_vecMap, hcomp]
   have hgent : ∀ (i : {j : ι // i₀ ≤ j}) (x : Fin m),
-      vecMap n r (ρ i.1) (gen i x) = gent x := by
+      vecMap n r (ρ i.val) (gen i x) = gent x := by
     intro i x
-    change vecMap n r (ρ i.1) (vecMap n r (a i₀ i.1 i.2) (k x)) = _
+    change vecMap n r (ρ i.val) (vecMap n r (a i₀ i.val i.property) (k x)) = _
     rw [vecMap_vecMap, hρc]
-  have hAsys : DirectedSystem (fun i : {j : ι // i₀ ≤ j} ↦ Ar i.1)
-      (fun i j h ↦ (a i.1 j.1 h : Ar i.1 →+* Ar j.1)) := by
+  have hAsys : DirectedSystem (fun i : {j : ι // i₀ ≤ j} ↦ Ar i.val)
+      (fun i j h ↦ (a i.val j.val h : Ar i.val →+* Ar j.val)) := by
     refine ⟨?_, ?_⟩
     · intro i x
       exact DirectedSystem.map_self' (fun i j h ↦ a i j h) x
     · intro l j i hij hjl x
       exact DirectedSystem.map_map' (fun i j h ↦ a i j h) hij hjl x
   have hBsys : DirectedSystem
-      (fun i : {j : ι // i₀ ≤ j} ↦ MvPolynomial (Fin n) (Ar i.1))
-      (fun i j h ↦ (MvPolynomial.map (a i.1 j.1 h) :
-        MvPolynomial (Fin n) (Ar i.1) →+* MvPolynomial (Fin n) (Ar j.1))) := by
+      (fun i : {j : ι // i₀ ≤ j} ↦ MvPolynomial (Fin n) (Ar i.val))
+      (fun i j h ↦ (MvPolynomial.map (a i.val j.val h) :
+        MvPolynomial (Fin n) (Ar i.val) →+* MvPolynomial (Fin n) (Ar j.val))) := by
     refine ⟨?_, ?_⟩
     · intro i p
-      change MvPolynomial.map (a i.1 i.1 le_rfl) p = p
+      change MvPolynomial.map (a i.val i.val le_rfl) p = p
       rw [hself]
       exact MvPolynomial.map_id p
     · intro l j i hij hjl p
-      change MvPolynomial.map (a j.1 l.1 hjl) (MvPolynomial.map (a i.1 j.1 hij) p) = _
+      change MvPolynomial.map (a j.val l.val hjl) (MvPolynomial.map (a i.val j.val hij) p) = _
       rw [MvPolynomial.map_map, hcomp]
   have hQle : ∀ (i j : {j : ι // i₀ ≤ j}) (h : i ≤ j),
-      Qf i ≤ Submodule.comap (vecMap n r (a i.1 j.1 h)) (Qf j) := fun i j h ↦
+      Qf i ≤ Submodule.comap (vecMap n r (a i.val j.val h)) (Qf j) := fun i j h ↦
     span_range_le_comap_span _ _ _ (hgen i j h)
-  have hνle : ∀ i : {j : ι // i₀ ≤ j}, Qf i ≤ Submodule.comap (vecMap n r (ρ i.1)) Qt := fun i ↦
+  have hνle : ∀ i : {j : ι // i₀ ≤ j}, Qf i ≤ Submodule.comap (vecMap n r (ρ i.val)) Qt := fun i ↦
     span_range_le_comap_span _ _ _ (hgent i)
   let nv : ∀ (i j : {j : ι // i₀ ≤ j}) (h : i ≤ j),
-      ((Fin r → MvPolynomial (Fin n) (Ar i.1)) ⧸ Qf i)
-        →ₛₗ[MvPolynomial.map (a i.1 j.1 h)]
-      ((Fin r → MvPolynomial (Fin n) (Ar j.1)) ⧸ Qf j) :=
-    fun i j h ↦ Submodule.mapQ _ _ (vecMap n r (a i.1 j.1 h)) (hQle i j h)
+      ((Fin r → MvPolynomial (Fin n) (Ar i.val)) ⧸ Qf i)
+        →ₛₗ[MvPolynomial.map (a i.val j.val h)]
+      ((Fin r → MvPolynomial (Fin n) (Ar j.val)) ⧸ Qf j) :=
+    fun i j h ↦ Submodule.mapQ _ _ (vecMap n r (a i.val j.val h)) (hQle i j h)
   let νv : ∀ i : {j : ι // i₀ ≤ j},
-      ((Fin r → MvPolynomial (Fin n) (Ar i.1)) ⧸ Qf i)
-        →ₛₗ[MvPolynomial.map (ρ i.1)]
+      ((Fin r → MvPolynomial (Fin n) (Ar i.val)) ⧸ Qf i)
+        →ₛₗ[MvPolynomial.map (ρ i.val)]
       ((Fin r → MvPolynomial (Fin n) Rr) ⧸ Qt) :=
-    fun i ↦ Submodule.mapQ _ _ (vecMap n r (ρ i.1)) (hνle i)
+    fun i ↦ Submodule.mapQ _ _ (vecMap n r (ρ i.val)) (hνle i)
   have hNsys : DirectedSystem
-      (fun i : {j : ι // i₀ ≤ j} ↦ (Fin r → MvPolynomial (Fin n) (Ar i.1)) ⧸ Qf i)
+      (fun i : {j : ι // i₀ ≤ j} ↦ (Fin r → MvPolynomial (Fin n) (Ar i.val)) ⧸ Qf i)
       (fun i j h ↦ nv i j h) := by
     refine ⟨?_, ?_⟩
     · intro i x
       obtain ⟨p, rfl⟩ := Submodule.Quotient.mk_surjective _ x
-      change Submodule.Quotient.mk (vecMap n r (a i.1 i.1 le_rfl) p) = _
+      change Submodule.Quotient.mk (vecMap n r (a i.val i.val le_rfl) p) = _
       rw [hself, vecMap_id]
     · intro l j i hij hjl x
       obtain ⟨p, rfl⟩ := Submodule.Quotient.mk_surjective _ x
       change Submodule.Quotient.mk
-        (vecMap n r (a j.1 l.1 hjl) (vecMap n r (a i.1 j.1 hij) p)) = _
+        (vecMap n r (a j.val l.val hjl) (vecMap n r (a i.val j.val hij) p)) = _
       rw [vecMap_vecMap, hcomp]
       rfl
-  have hσ : ∀ (i j : {j : ι // i₀ ≤ j}) (h : i ≤ j) (x : MvPolynomial (Fin n) (Ar i.1)),
-      MvPolynomial.map (ρ j.1) (MvPolynomial.map (a i.1 j.1 h) x)
-        = MvPolynomial.map (ρ i.1) x := fun i j h x ↦ by
+  have hσ : ∀ (i j : {j : ι // i₀ ≤ j}) (h : i ≤ j) (x : MvPolynomial (Fin n) (Ar i.val)),
+      MvPolynomial.map (ρ j.val) (MvPolynomial.map (a i.val j.val h) x)
+        = MvPolynomial.map (ρ i.val) x := fun i j h x ↦ by
     rw [MvPolynomial.map_map, hρc]
   have hν : ∀ (i j : {j : ι // i₀ ≤ j}) (h : i ≤ j) (x), νv j (nv i j h x) = νv i x := by
     intro i j h x
     obtain ⟨p, rfl⟩ := Submodule.Quotient.mk_surjective _ x
-    change Submodule.Quotient.mk (vecMap n r (ρ j.1) (vecMap n r (a i.1 j.1 h) p)) = _
+    change Submodule.Quotient.mk (vecMap n r (ρ j.val) (vecMap n r (a i.val j.val h) p)) = _
     rw [vecMap_vecMap, hρc]
     rfl
-  have hρs' : ∀ x : Rr, ∃ i : {j : ι // i₀ ≤ j}, ∃ y : Ar i.1, ρ i.1 y = x := by
+  have hρs' : ∀ x : Rr, ∃ i : {j : ι // i₀ ≤ j}, ∃ y : Ar i.val, ρ i.val y = x := by
     intro x
     obtain ⟨i, u, hu⟩ := hρs x
     obtain ⟨d, h1, h2⟩ := exists_ge_ge i₀ i
     exact ⟨⟨d, h1⟩, a i d h2 u, (hρ i d h2 u).trans hu⟩
-  have hρz : ∀ (i : {j : ι // i₀ ≤ j}) (x : Ar i.1),
-      ρ i.1 x = 0 → ∃ j, ∃ h : i ≤ j, a i.1 j.1 h x = 0 := fun i x hx ↦
-    ⟨i, le_rfl, by rw [hρi i.1 (hx.trans (map_zero _).symm), map_zero]⟩
+  have hρz : ∀ (i : {j : ι // i₀ ≤ j}) (x : Ar i.val),
+      ρ i.val x = 0 → ∃ j, ∃ h : i ≤ j, a i.val j.val h x = 0 := fun i x hx ↦
+    ⟨i, le_rfl, by rw [hρi i.val (hx.trans (map_zero _).symm), map_zero]⟩
   have hσs : ∀ s : MvPolynomial (Fin n) Rr,
-      ∃ i : {j : ι // i₀ ≤ j}, ∃ x : MvPolynomial (Fin n) (Ar i.1),
-        MvPolynomial.map (ρ i.1) x = s := by
+      ∃ i : {j : ι // i₀ ≤ j}, ∃ x : MvPolynomial (Fin n) (Ar i.val),
+        MvPolynomial.map (ρ i.val) x = s := by
     intro s
     obtain ⟨c, hc, q, hq⟩ :=
       exists_stage_map_eq_family a ρ hρ hρs (κ := Unit) i₀ fun _ ↦ s
     exact ⟨⟨c, hc⟩, q (), hq ()⟩
-  have hσz : ∀ (i : {j : ι // i₀ ≤ j}) (x : MvPolynomial (Fin n) (Ar i.1)),
-      MvPolynomial.map (ρ i.1) x = 0 →
-        ∃ j, ∃ h : i ≤ j, MvPolynomial.map (a i.1 j.1 h) x = 0 := fun i x hx ↦
+  have hσz : ∀ (i : {j : ι // i₀ ≤ j}) (x : MvPolynomial (Fin n) (Ar i.val)),
+      MvPolynomial.map (ρ i.val) x = 0 →
+        ∃ j, ∃ h : i ≤ j, MvPolynomial.map (a i.val j.val h) x = 0 := fun i x hx ↦
     ⟨i, le_rfl, by
-      rw [MvPolynomial.map_injective _ (hρi i.1) (hx.trans (map_zero _).symm), map_zero]⟩
+      rw [MvPolynomial.map_injective _ (hρi i.val) (hx.trans (map_zero _).symm), map_zero]⟩
   have hνs : ∀ x : (Fin r → MvPolynomial (Fin n) Rr) ⧸ Qt, ∃ i y, νv i y = x := by
     intro x
     obtain ⟨p, rfl⟩ := Submodule.Quotient.mk_surjective _ x
@@ -342,84 +342,84 @@ theorem exists_flat_quotient_of_directed (a : ∀ i j, i ≤ j → Ar i →+* Ar
       νv i x = 0 → ∃ j, ∃ h : i ≤ j, nv i j h x = 0 := by
     intro i x hx
     obtain ⟨p, rfl⟩ := Submodule.Quotient.mk_surjective _ x
-    have hx' : Submodule.Quotient.mk (p := Qt) (vecMap n r (ρ i.1) p) = 0 := hx
+    have hx' : Submodule.Quotient.mk (p := Qt) (vecMap n r (ρ i.val) p) = 0 := hx
     have hmem := (Submodule.Quotient.mk_eq_zero _).mp hx'
     rw [Submodule.mem_span_range_iff_exists_fun] at hmem
     obtain ⟨lam, hlam⟩ := hmem
-    obtain ⟨c, hic, mu, hmu⟩ := exists_stage_map_eq_family a ρ hρ hρs i.1 lam
-    refine ⟨⟨c, i.2.trans hic⟩, hic, ?_⟩
-    have hkey : vecMap n r (a i.1 c hic) p = ∑ z, mu z • gen ⟨c, i.2.trans hic⟩ z := by
+    obtain ⟨c, hic, mu, hmu⟩ := exists_stage_map_eq_family a ρ hρ hρs i.val lam
+    refine ⟨⟨c, i.property.trans hic⟩, hic, ?_⟩
+    have hkey : vecMap n r (a i.val c hic) p = ∑ z, mu z • gen ⟨c, i.property.trans hic⟩ z := by
       apply vecMap_injective n r (ρ c) (hρi c)
       rw [vecMap_vecMap, hρc, map_sum, ← hlam]
       refine Finset.sum_congr rfl fun z _ ↦ ?_
-      rw [map_smulₛₗ, hmu z, hgent ⟨c, i.2.trans hic⟩ z]
-    change Submodule.Quotient.mk (vecMap n r (a i.1 c hic) p) = 0
+      rw [map_smulₛₗ, hmu z, hgent ⟨c, i.property.trans hic⟩ z]
+    change Submodule.Quotient.mk (vecMap n r (a i.val c hic) p) = 0
     rw [Submodule.Quotient.mk_eq_zero, hkey]
     exact Submodule.sum_mem _ fun z _ ↦
       Submodule.smul_mem _ _ (Submodule.subset_span ⟨z, rfl⟩)
   have hab : ∀ (i j : {j : ι // i₀ ≤ j}) (h : i ≤ j),
-      (MvPolynomial.map (σ := Fin n) (a i.1 j.1 h)).comp
-          (algebraMap (Ar i.1) (MvPolynomial (Fin n) (Ar i.1)))
-        = (algebraMap (Ar j.1) (MvPolynomial (Fin n) (Ar j.1))).comp (a i.1 j.1 h) :=
+      (MvPolynomial.map (σ := Fin n) (a i.val j.val h)).comp
+          (algebraMap (Ar i.val) (MvPolynomial (Fin n) (Ar i.val)))
+        = (algebraMap (Ar j.val) (MvPolynomial (Fin n) (Ar j.val))).comp (a i.val j.val h) :=
     fun _ _ _ ↦ MvPolynomial.map_comp_C _
   have hρσ : ∀ i : {j : ι // i₀ ≤ j},
-      (MvPolynomial.map (σ := Fin n) (ρ i.1)).comp
-          (algebraMap (Ar i.1) (MvPolynomial (Fin n) (Ar i.1)))
-        = (algebraMap Rr (MvPolynomial (Fin n) Rr)).comp (ρ i.1) :=
+      (MvPolynomial.map (σ := Fin n) (ρ i.val)).comp
+          (algebraMap (Ar i.val) (MvPolynomial (Fin n) (Ar i.val)))
+        = (algebraMap Rr (MvPolynomial (Fin n) Rr)).comp (ρ i.val) :=
     fun _ ↦ MvPolynomial.map_comp_C _
   have hpush : ∀ (i j : {j : ι // i₀ ≤ j}) (h : i ≤ j),
-      CategoryTheory.IsPushout (CommRingCat.ofHom (a i.1 j.1 h))
-        (CommRingCat.ofHom (algebraMap (Ar i.1) (MvPolynomial (Fin n) (Ar i.1))))
-        (CommRingCat.ofHom (algebraMap (Ar j.1) (MvPolynomial (Fin n) (Ar j.1))))
-        (CommRingCat.ofHom (MvPolynomial.map (σ := Fin n) (a i.1 j.1 h))) := by
+      CategoryTheory.IsPushout (CommRingCat.ofHom (a i.val j.val h))
+        (CommRingCat.ofHom (algebraMap (Ar i.val) (MvPolynomial (Fin n) (Ar i.val))))
+        (CommRingCat.ofHom (algebraMap (Ar j.val) (MvPolynomial (Fin n) (Ar j.val))))
+        (CommRingCat.ofHom (MvPolynomial.map (σ := Fin n) (a i.val j.val h))) := by
     intro i j h
-    let : Algebra (Ar i.1) (Ar j.1) := (a i.1 j.1 h).toAlgebra
-    let : Algebra (MvPolynomial (Fin n) (Ar i.1)) (MvPolynomial (Fin n) (Ar j.1)) :=
+    let : Algebra (Ar i.val) (Ar j.val) := (a i.val j.val h).toAlgebra
+    let : Algebra (MvPolynomial (Fin n) (Ar i.val)) (MvPolynomial (Fin n) (Ar j.val)) :=
       MvPolynomial.algebraMvPolynomial
     exact CommRingCat.isPushout_iff_isPushout.mpr MvPolynomial.instIsPushout
   have hQspan : ∀ (i j : {j : ι // i₀ ≤ j}) (h : i ≤ j),
-      Qf j = Submodule.span (MvPolynomial (Fin n) (Ar j.1))
-        ((fun (p : Fin r → MvPolynomial (Fin n) (Ar i.1)) (z : Fin r) ↦
-          MvPolynomial.map (a i.1 j.1 h) (p z)) '' Qf i) :=
+      Qf j = Submodule.span (MvPolynomial (Fin n) (Ar j.val))
+        ((fun (p : Fin r → MvPolynomial (Fin n) (Ar i.val)) (z : Fin r) ↦
+          MvPolynomial.map (a i.val j.val h) (p z)) '' Qf i) :=
     fun i j h ↦
-      (span_image_span_range (vecMap n r (a i.1 j.1 h)) (gen i) (gen j) (hgen i j h)).symm
+      (span_image_span_range (vecMap n r (a i.val j.val h)) (gen i) (gen j) (hgen i j h)).symm
   have hfpN : ∀ i : {j : ι // i₀ ≤ j},
-      Module.FinitePresentation (MvPolynomial (Fin n) (Ar i.1))
-        ((Fin r → MvPolynomial (Fin n) (Ar i.1)) ⧸ Qf i) := fun i ↦
+      Module.FinitePresentation (MvPolynomial (Fin n) (Ar i.val))
+        ((Fin r → MvPolynomial (Fin n) (Ar i.val)) ⧸ Qf i) := fun i ↦
     finitePresentation_quotient_span_range _
   have hfpM : Module.FinitePresentation (MvPolynomial (Fin n) Rr)
       ((Fin r → MvPolynomial (Fin n) Rr) ⧸ Qt) := finitePresentation_quotient_span_range _
   have hflat' : Module.Flat Rr ((Fin r → MvPolynomial (Fin n) Rr) ⧸ Qt) := hflat
   have hbc : ∀ (i j : {j : ι // i₀ ≤ j}) (h : i ≤ j),
-      let algI : Algebra (MvPolynomial (Fin n) (Ar i.1)) (MvPolynomial (Fin n) (Ar j.1)) :=
-        (MvPolynomial.map (σ := Fin n) (a i.1 j.1 h)).toAlgebra
-      let modI : Module (MvPolynomial (Fin n) (Ar i.1))
-          ((Fin r → MvPolynomial (Fin n) (Ar j.1)) ⧸ Qf j) :=
-        Module.compHom _ (MvPolynomial.map (a i.1 j.1 h))
-      @IsBaseChange (MvPolynomial (Fin n) (Ar i.1)) _ _
-        (MvPolynomial (Fin n) (Ar j.1)) _ _ _ _ algI _ modI _
+      let algI : Algebra (MvPolynomial (Fin n) (Ar i.val)) (MvPolynomial (Fin n) (Ar j.val)) :=
+        (MvPolynomial.map (σ := Fin n) (a i.val j.val h)).toAlgebra
+      let modI : Module (MvPolynomial (Fin n) (Ar i.val))
+          ((Fin r → MvPolynomial (Fin n) (Ar j.val)) ⧸ Qf j) :=
+        Module.compHom _ (MvPolynomial.map (a i.val j.val h))
+      @IsBaseChange (MvPolynomial (Fin n) (Ar i.val)) _ _
+        (MvPolynomial (Fin n) (Ar j.val)) _ _ _ _ algI _ modI _
         (IsScalarTower.of_algebraMap_smul fun _ _ ↦ rfl)
         ⟨(nv i j h).toAddHom, (nv i j h).map_smulₛₗ⟩ :=
     fun i j h ↦ isBaseChange_quotient_gate _ _ _ (hQspan i j h) _ fun _ ↦ rfl
   obtain ⟨i, hi⟩ := Module.Flat.eventually_flat_of_directed
       (R := Rr) (S := MvPolynomial (Fin n) Rr)
       ((Fin r → MvPolynomial (Fin n) Rr) ⧸ Qt)
-      (A := fun i : {j : ι // i₀ ≤ j} ↦ Ar i.1)
-      (B := fun i : {j : ι // i₀ ≤ j} ↦ MvPolynomial (Fin n) (Ar i.1))
-      (N := fun i : {j : ι // i₀ ≤ j} ↦ (Fin r → MvPolynomial (Fin n) (Ar i.1)) ⧸ Qf i)
-      (fun i j h ↦ a i.1 j.1 h) (fun i j h ↦ MvPolynomial.map (a i.1 j.1 h))
-      nv hab (fun i ↦ ρ i.1) (fun i ↦ MvPolynomial.map (ρ i.1)) νv
-      (fun i j h x ↦ hρ i.1 j.1 h x) hσ hν hρσ hρs' hρz hσs hσz hνs hνz hpush hbc
+      (A := fun i : {j : ι // i₀ ≤ j} ↦ Ar i.val)
+      (B := fun i : {j : ι // i₀ ≤ j} ↦ MvPolynomial (Fin n) (Ar i.val))
+      (N := fun i : {j : ι // i₀ ≤ j} ↦ (Fin r → MvPolynomial (Fin n) (Ar i.val)) ⧸ Qf i)
+      (fun i j h ↦ a i.val j.val h) (fun i j h ↦ MvPolynomial.map (a i.val j.val h))
+      nv hab (fun i ↦ ρ i.val) (fun i ↦ MvPolynomial.map (ρ i.val)) νv
+      (fun i j h x ↦ hρ i.val j.val h x) hσ hν hρσ hρs' hρz hσs hσz hνs hνz hpush hbc
       (fun _ ↦ inferInstance) hfpN
-  refine ⟨i.1, i.2, ?_⟩
-  have hmod : Module.compHom ((Fin r → MvPolynomial (Fin n) (Ar i.1)) ⧸ Qf i)
-      (algebraMap (Ar i.1) (MvPolynomial (Fin n) (Ar i.1)))
-      = (inferInstance : Module (Ar i.1) _) :=
+  refine ⟨i.val, i.property, ?_⟩
+  have hmod : Module.compHom ((Fin r → MvPolynomial (Fin n) (Ar i.val)) ⧸ Qf i)
+      (algebraMap (Ar i.val) (MvPolynomial (Fin n) (Ar i.val)))
+      = (inferInstance : Module (Ar i.val) _) :=
     Module.ext' _ _ fun x y ↦
-      IsScalarTower.algebraMap_smul (MvPolynomial (Fin n) (Ar i.1)) x y
-  have hi' : @Module.Flat (Ar i.1)
-      ((Fin r → MvPolynomial (Fin n) (Ar i.1)) ⧸ Qf i) _ _
-      (Module.compHom _ (algebraMap (Ar i.1) (MvPolynomial (Fin n) (Ar i.1)))) := hi i le_rfl
+      IsScalarTower.algebraMap_smul (MvPolynomial (Fin n) (Ar i.val)) x y
+  have hi' : @Module.Flat (Ar i.val)
+      ((Fin r → MvPolynomial (Fin n) (Ar i.val)) ⧸ Qf i) _ _
+      (Module.compHom _ (algebraMap (Ar i.val) (MvPolynomial (Fin n) (Ar i.val)))) := hi i le_rfl
   rwa [hmod] at hi'
 
 end Descent

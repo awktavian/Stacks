@@ -37,6 +37,11 @@ induces an exact functor `K(A) ⥤ K(A')` of triangulated categories.
 * [Stacks Project, Lemma 24.30.1 (Tag 0FTF)](https://stacks.math.columbia.edu/tag/0FTF)
 -/
 
+attribute [local instance] SheafOfModules.DifferentialGradedModule.chaoticHomotopyHasShift
+attribute [local instance] SheafOfModules.DifferentialGradedModule.chaoticHomotopyPretriangulated
+attribute [local instance]
+  SheafOfModules.DifferentialGradedModule.chaoticHomotopyShiftFunctorAdditive
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Sheaf CochainComplex.HomComplex
@@ -76,28 +81,32 @@ def pullbackHomogeneous {k : ℤ} (c : Cochain M.complex N.complex k)
   (DifferentialGraded.Bimodule.tensorDGFunctor (pullbackBimodule φ U')).functor.map
     (sectionHomogeneous c hc (F.op.obj U'))
 
+omit [(⊥ : GrothendieckTopology C).HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
+  [(⊥ : GrothendieckTopology C').HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] in
 /-- The pullback of a cochain on a pure tensor: `x ⊗ b ↦ c(x) ⊗ b`. -/
 theorem pullbackHomogeneous_pure {k : ℤ} (c : Cochain M.complex N.complex k)
     (hc : IsActionLinear (X := ⟨C, ⊥, Osharp⟩) A c) (U' : C'ᵒᵖ)
     (x : (M.sectionModule (F.op.obj U')).M) (y : (pullbackBimodule φ U').rightModule.M) :
-    (pullbackHomogeneous φ c hc U').1 (pullbackPure φ M U' x y) =
-      pullbackPure φ N U' ((sectionHomogeneous c hc (F.op.obj U')).1 x) y :=
+    (pullbackHomogeneous φ c hc U').val (pullbackPure φ M U' x y) =
+      pullbackPure φ N U' ((sectionHomogeneous c hc (F.op.obj U')).val x) y :=
   (DifferentialGraded.Bimodule.tensorDGFunctor (pullbackBimodule φ U')).map_pure _ x y
 
+omit [(⊥ : GrothendieckTopology C).HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
+  [(⊥ : GrothendieckTopology C').HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] in
 /-- **The pullbacks of a cochain commute with restriction.** -/
 theorem pullbackHomogeneous_naturality {k : ℤ} (c : Cochain M.complex N.complex k)
     (hc : IsActionLinear (X := ⟨C, ⊥, Osharp⟩) A c) {U' V' : C'ᵒᵖ} (a : V' ⟶ U')
     (z : (pullbackSections φ M V').M) :
-    (pullbackRestr φ N a).toFun ((pullbackHomogeneous φ c hc V').1 z) =
-      (pullbackHomogeneous φ c hc U').1 ((pullbackRestr φ M a).toFun z) := by
+    (pullbackRestr φ N a).toFun ((pullbackHomogeneous φ c hc V').val z) =
+      (pullbackHomogeneous φ c hc U').val ((pullbackRestr φ M a).toFun z) := by
   have key : (pullbackRestr φ N a).toFun.toAddMonoidHom.comp
-      (pullbackHomogeneous φ c hc V').1.toAddMonoidHom =
-      (pullbackHomogeneous φ c hc U').1.toAddMonoidHom.comp
+      (pullbackHomogeneous φ c hc V').val.toAddMonoidHom =
+      (pullbackHomogeneous φ c hc U').val.toAddMonoidHom.comp
         (pullbackRestr φ M a).toFun.toAddMonoidHom := by
     refine tensorObj_addHom_ext _ _ _ _ fun x y => ?_
-    show (pullbackRestr φ N a).toFun ((pullbackHomogeneous φ c hc V').1
+    change (pullbackRestr φ N a).toFun ((pullbackHomogeneous φ c hc V').val
         (pullbackPure φ M V' x y)) =
-      (pullbackHomogeneous φ c hc U').1 ((pullbackRestr φ M a).toFun (pullbackPure φ M V' x y))
+      (pullbackHomogeneous φ c hc U').val ((pullbackRestr φ M a).toFun (pullbackPure φ M V' x y))
     rw [pullbackHomogeneous_pure, pullbackRestr_pure, pullbackRestr_pure,
       pullbackHomogeneous_pure]
     exact congrArg (fun p => pullbackPure φ N U' p
@@ -170,6 +179,8 @@ def pullbackConcreteDGFunctor :
       (DifferentialGraded.Bimodule.tensorDGFunctor (pullbackBimodule φ U')).functor.map
       (sectionHomogeneous_ofHom f _ (F.op.obj U'))).trans rfl
 
+omit [(⊥ : GrothendieckTopology C).HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
+  [(⊥ : GrothendieckTopology C').HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] in
 /-- The functor of homotopy categories induced by `pullbackConcreteDGFunctor` is the pullback on
 the homotopy categories. -/
 theorem pullbackConcreteDGFunctor_homotopyFunctor :

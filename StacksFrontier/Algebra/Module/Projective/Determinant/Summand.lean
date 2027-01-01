@@ -85,7 +85,7 @@ def gradeProj (n : ℕ) : ExteriorAlgebra R M →ₗ[R] ExteriorAlgebra R M :=
 
 /-- The degree-`n` projection lands in the degree-`n` exterior power. -/
 lemma gradeProj_mem (n : ℕ) (x : ExteriorAlgebra R M) : gradeProj n x ∈ ⋀[R]^n M :=
-  (DirectSum.decompose (fun i : ℕ => ⋀[R]^i M) x n).2
+  (DirectSum.decompose (fun i : ℕ => ⋀[R]^i M) x n).property
 
 /-- The degree-`n` projection is the identity on the degree-`n` exterior power. -/
 lemma gradeProj_of_mem_same {n : ℕ} {x : ExteriorAlgebra R M} (hx : x ∈ ⋀[R]^n M) :
@@ -112,7 +112,7 @@ line**, namely multiplication by the rank-`n` idempotent. -/
 def componentProj (n : ℕ) : ↥(⋀[R]^n M) →ₗ[R] ↥(component (R := R) (M := M) n) :=
   LinearMap.codRestrict _
     (rankIdempotent (R := R) (M := M) n • (⋀[R]^n M).subtype)
-    fun x => rankIdempotent_smul_mem_component x.2
+    fun x => rankIdempotent_smul_mem_component x.property
 
 /-- **Each rank-stratum summand of the determinant line is a direct summand of the exterior
 power containing it.** The projection is multiplication by the rank-`n` idempotent, which is the
@@ -125,7 +125,7 @@ def componentRetract (n : ℕ) :
     refine ModuleCat.hom_ext (LinearMap.ext fun x => Subtype.ext ?_)
     change rankIdempotent (R := R) (M := M) n • (x : ExteriorAlgebra R M) =
       (x : ExteriorAlgebra R M)
-    exact rankIdempotent_smul_eq_self_of_mem_component x.2
+    exact rankIdempotent_smul_eq_self_of_mem_component x.property
 
 /-- The projection of the exterior algebra onto the `n`-th rank-stratum summand: project to
 degree `n`, then multiply by the rank-`n` idempotent. -/
@@ -148,8 +148,8 @@ def componentRetractExteriorAlgebra (n : ℕ) :
     refine ModuleCat.hom_ext (LinearMap.ext fun x => Subtype.ext ?_)
     change rankIdempotent (R := R) (M := M) n • gradeProj n (x : ExteriorAlgebra R M) =
       (x : ExteriorAlgebra R M)
-    rw [gradeProj_of_mem_same (component_le_exteriorPower n x.2)]
-    exact rankIdempotent_smul_eq_self_of_mem_component x.2
+    rw [gradeProj_of_mem_same (component_le_exteriorPower n x.property)]
+    exact rankIdempotent_smul_eq_self_of_mem_component x.property
 
 /-! ### The determinant line inside the exterior algebra -/
 
@@ -203,7 +203,7 @@ lemma submoduleProjAux_of_mem {x : ExteriorAlgebra R M} (hx : x ∈ submodule (R
   refine Submodule.iSup_induction _ (motive := fun y => submoduleProjAux y = y) hx ?_
     (map_zero _) ?_
   · intro n z hz
-    rw [submoduleProjAux_apply, Finset.sum_eq_single_of_mem (n : ℕ) n.2]
+    rw [submoduleProjAux_apply, Finset.sum_eq_single_of_mem (n : ℕ) n.property]
     · rw [gradeProj_of_mem_same (component_le_exteriorPower _ hz)]
       exact rankIdempotent_smul_eq_self_of_mem_component hz
     · intro m _ hmn
@@ -226,7 +226,7 @@ def submoduleRetract :
   r := ModuleCat.ofHom submoduleProj
   retract := by
     refine ModuleCat.hom_ext (LinearMap.ext fun x => Subtype.ext ?_)
-    exact submoduleProjAux_of_mem x.2
+    exact submoduleProjAux_of_mem x.property
 
 end ProjectiveDeterminant
 

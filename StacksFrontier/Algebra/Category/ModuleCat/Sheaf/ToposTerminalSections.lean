@@ -70,7 +70,7 @@ noncomputable def terminalHomEquivSections (E : Sheaf J (Type w)) :
     (⊤_ (Sheaf J (Type w)) ⟶ E) ≃ E.obj.sections where
   toFun α :=
     ⟨fun X ↦ α.hom.app X (terminalSheafSection J X), fun g ↦ map_terminalSheafSection_app α g⟩
-  invFun s := constHom s.1 (fun g ↦ s.2 g)
+  invFun s := constHom s.val (fun g ↦ s.property g)
   left_inv α := hom_ext_sections fun X p ↦ by
     rw [sectionsFunctor_map_constHom]
     exact congrArg _ (eq_terminalSheafSection p).symm
@@ -79,7 +79,7 @@ noncomputable def terminalHomEquivSections (E : Sheaf J (Type w)) :
 /-- The morphism out of the terminal sheaf attached to a global section `s` is the constant
 morphism with components `s`. -/
 lemma terminalHomEquivSections_symm_apply (E : Sheaf J (Type w)) (s : E.obj.sections) :
-    (terminalHomEquivSections E).symm s = constHom s.1 (fun g ↦ s.2 g) :=
+    (terminalHomEquivSections E).symm s = constHom s.val (fun g ↦ s.property g) :=
   rfl
 
 /-- `terminalHomEquivSections` is natural: postcomposing a global section with a morphism of

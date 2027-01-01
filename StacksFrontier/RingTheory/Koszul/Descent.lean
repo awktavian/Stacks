@@ -250,7 +250,7 @@ private lemma le_span_sup_sq_of_span_cotangent_eq_top
     convert this using 1
     simp only [K, Submodule.map_span, ← Set.range_comp, Function.comp_def,
       Submodule.subtype_apply]
-  · rw [← Ideal.toCotangent_eq_zero I ⟨x - y, I.sub_mem hx y.2⟩]
+  · rw [← Ideal.toCotangent_eq_zero I ⟨x - y, I.sub_mem hx y.property⟩]
     change I.toCotangent (⟨x, hx⟩ - y) = 0
     rw [map_sub, hxy, sub_self]
 
@@ -282,7 +282,7 @@ private lemma exists_notMem_generators_of_free_cotangent
     simpa only [hv] using b.span_eq
   obtain ⟨g, hg, he⟩ := exists_notMem_and_map_eq_of_le_sup_sq I
     (Ideal.span (Set.range fun i => (v i : R))) hI
-    (Ideal.span_le.mpr (Set.range_subset_iff.mpr fun i => (v i).2))
+    (Ideal.span_le.mpr (Set.range_subset_iff.mpr fun i => (v i).property))
     (le_span_sup_sq_of_span_cotangent_eq_top I v hspan) p hp
   refine ⟨g, hg, _, v, ⟨b, hv⟩, ?_⟩
   simpa only [map_span_range] using he
@@ -495,7 +495,7 @@ private lemma subsingleton_of_localizations_on_support
     have hz : TensorProduct.mk R (Localization.Away g) M 1 m = 0 := hs.elim _ _
     obtain ⟨s, hs⟩ := (IsLocalizedModule.eq_zero_iff (Submonoid.powers g)
       (TensorProduct.mk R (Localization.Away g) M 1)).mp hz
-    obtain ⟨n, hn⟩ := s.2
+    obtain ⟨n, hn⟩ := s.property
     have hsp : (s : R) ∈ p := hKp ((Submodule.mem_colon_singleton).mpr hs)
     exact hg (hp.isPrime.mem_of_pow_mem n (by simpa only [← hn] using hsp))
   have hm : (1 : R) ∈ K := hK ▸ Submodule.mem_top
@@ -1155,14 +1155,14 @@ private abbrev UpperTriangularIndex (n : ℕ) := {ij : Fin n × Fin n // ij.1 �
 
 private def upperTriangularIndexSuccEquiv (n : ℕ) :
     UpperTriangularIndex (n + 1) ≃ UpperTriangularIndex n ⊕ Fin (n + 1) where
-  toFun p := if h : p.1.1 = 0 then Sum.inr p.1.2 else
-    Sum.inl ⟨(p.1.1.pred h, p.1.2.pred (by intro hj; have := p.2; simp_all)),
-      by simpa using p.2⟩
+  toFun p := if h : p.val.1 = 0 then Sum.inr p.val.2 else
+    Sum.inl ⟨(p.val.1.pred h, p.val.2.pred (by intro hj; have := p.property; simp_all)),
+      by simpa using p.property⟩
   invFun p := match p with
-    | Sum.inl q => ⟨(q.1.1.succ, q.1.2.succ), by simpa using q.2⟩
+    | Sum.inl q => ⟨(q.val.1.succ, q.val.2.succ), by simpa using q.property⟩
     | Sum.inr j => ⟨(0, j), Fin.zero_le _⟩
   left_inv p := by
-    by_cases h : p.1.1 = 0
+    by_cases h : p.val.1 = 0
     · simp only [h, dite_true]
       apply Subtype.ext
       exact Prod.ext h.symm rfl

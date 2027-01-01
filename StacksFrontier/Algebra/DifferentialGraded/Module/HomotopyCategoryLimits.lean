@@ -81,7 +81,7 @@ private theorem prodMap_mem {T : DifferentialGradedModule.{u, v, w} A}
     rw [Finset.sum_apply, ← map_sum, DirectSum.sum_support_decompose]
   rw [heq]
   exact Submodule.sum_mem _ fun n _ => Submodule.mem_iSup_of_mem (d n)
-    ((mem_prodPn ..).2 fun i => hg i n _ ((DirectSum.decompose T.grading t) n).2)
+    ((mem_prodPn ..).2 fun i => hg i n _ ((DirectSum.decompose T.grading t) n).property)
 
 end Product
 
@@ -233,7 +233,7 @@ private theorem homotopyGenSum_subset {I : Type w} {N : DifferentialGradedModule
 /-- The support of an element of the direct sum lies in the chosen finite support set. -/
 private theorem coprodSub_support_subset {I : Type w}
     (f : I → DifferentialGradedModule.{u, v, w} A) (x : ↥(coprodSub f)) :
-    {i | (x : ∀ j, (f j).M) i ≠ 0} ⊆ ↑(coprodSub_finite f (x : ∀ j, (f j).M) x.2).toFinset :=
+    {i | (x : ∀ j, (f j).M) i ≠ 0} ⊆ ↑(coprodSub_finite f (x : ∀ j, (f j).M) x.property).toFinset :=
   (Set.Finite.coe_toFinset _).ge
 
 private noncomputable def homotopyDescent0 {I : Type w}
@@ -241,13 +241,13 @@ private noncomputable def homotopyDescent0 {I : Type w}
     {N : DifferentialGradedModule.{u, v, w} A}
     (h : ∀ i, (f i).M →ₗ[MulOpposite A.A] N.M) : ↥(coprodSub f) →ₗ[MulOpposite A.A] N.M where
   toFun x := homotopyGenSum f h
-    (coprodSub_finite f (x : ∀ i, (f i).M) x.2).toFinset (x : ∀ i, (f i).M)
+    (coprodSub_finite f (x : ∀ i, (f i).M) x.property).toFinset (x : ∀ i, (f i).M)
   map_add' := by
     intro x y
     classical
-    let sx := (coprodSub_finite f (x : ∀ i, (f i).M) x.2).toFinset
-    let sy := (coprodSub_finite f (y : ∀ i, (f i).M) y.2).toFinset
-    let sxy := (coprodSub_finite f (x + y : ∀ i, (f i).M) (x + y).2).toFinset
+    let sx := (coprodSub_finite f (x : ∀ i, (f i).M) x.property).toFinset
+    let sy := (coprodSub_finite f (y : ∀ i, (f i).M) y.property).toFinset
+    let sxy := (coprodSub_finite f (x + y : ∀ i, (f i).M) (x + y).property).toFinset
     let s := sx ∪ (sy ∪ sxy)
     have hx := homotopyGenSum_subset f h _ sx s (coprodSub_support_subset f x)
       Finset.subset_union_left
@@ -266,8 +266,8 @@ private noncomputable def homotopyDescent0 {I : Type w}
   map_smul' := by
     intro c x
     classical
-    let sx := (coprodSub_finite f (x : ∀ i, (f i).M) x.2).toFinset
-    let scx := (coprodSub_finite f (c • x : ∀ i, (f i).M) (c • x).2).toFinset
+    let sx := (coprodSub_finite f (x : ∀ i, (f i).M) x.property).toFinset
+    let scx := (coprodSub_finite f (c • x : ∀ i, (f i).M) (c • x).property).toFinset
     let s := sx ∪ scx
     have hx := homotopyGenSum_subset f h _ sx s (coprodSub_support_subset f x)
       Finset.subset_union_left
@@ -289,8 +289,8 @@ private theorem homotopyDescent0_eq_genSum {I : Type w}
     homotopyDescent0 f h x = homotopyGenSum f h s (x : ∀ j, (f j).M) := by
   classical
   change homotopyGenSum f h
-      (coprodSub_finite f (x : ∀ j, (f j).M) x.2).toFinset (x : ∀ j, (f j).M) = _
-  let sf := (coprodSub_finite f (x : ∀ j, (f j).M) x.2).toFinset
+      (coprodSub_finite f (x : ∀ j, (f j).M) x.property).toFinset (x : ∀ j, (f j).M) = _
+  let sf := (coprodSub_finite f (x : ∀ j, (f j).M) x.property).toFinset
   have hsf := coprodSub_support_subset f x
   by_cases hle : sf ⊆ s
   · exact (homotopyGenSum_subset f h _ sf s hsf hle).symm
@@ -336,7 +336,7 @@ private noncomputable def homotopyIntoCoproduct {I : Type w}
   · intro x
     classical
     let w : ↥(coprodSub f) := x
-    let s := (coprodSub_finite f (w : ∀ i, (f i).M) w.2).toFinset
+    let s := (coprodSub_finite f (w : ∀ i, (f i).M) w.property).toFinset
     have hsx := coprodSub_support_subset f w
     have hdcoord (i : I) : ((coprodD f w : ↥(coprodSub f)) : ∀ j, (f j).M) i =
         (f i).d ((w : ∀ j, (f j).M) i) := by

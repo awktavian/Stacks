@@ -87,7 +87,7 @@ public def limitCohomologyCone : Cone (levelCohomologySystem T i) where
     (fun n => by
       ext a
       simp only [Functor.const_obj_obj, Functor.const_obj_map, levelCohomologySystem_map_succ]
-      exact (a.2 n).symm)
+      exact (a.property n).symm)
 
 /-- The projection of `limitCohomologyCone` at `n` is the projection `Hⁱ_∞ → Hⁱ(Kₙ)`. -/
 @[simp]

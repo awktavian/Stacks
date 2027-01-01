@@ -52,7 +52,7 @@ abbrev Cocycle (A : DifferentialGradedAlgebra R) (k : ℤ) := {a : A.grading k /
 /-- Two degree-`k` cocycles of a differential graded algebra are cohomologous when their
 difference is the differential of a homogeneous element of degree `k - 1`. -/
 def cohomologySetoid (A : DifferentialGradedAlgebra R) (k : ℤ) : Setoid (A.Cocycle k) where
-  r a b := ∃ c : A.grading (k - 1), (a.1 : A.A) - b.1 = A.d c
+  r a b := ∃ c : A.grading (k - 1), (a.val : A.A) - b.val = A.d c
   iseqv :=
     { refl := fun a => ⟨0, by simp⟩
       symm := by
@@ -72,7 +72,7 @@ abbrev Cohomology (A : DifferentialGradedAlgebra R) (k : ℤ) := Quotient (A.coh
 coboundary. -/
 theorem Cohomology.mk_eq_mk_iff (A : DifferentialGradedAlgebra R) (k : ℤ) (a b : A.Cocycle k) :
     (Quotient.mk _ a : A.Cohomology k) = Quotient.mk _ b ↔
-      ∃ c : A.grading (k - 1), (a.1 : A.A) - b.1 = A.d c :=
+      ∃ c : A.grading (k - 1), (a.val : A.A) - b.val = A.d c :=
   Quotient.eq
 
 end DifferentialGradedAlgebra

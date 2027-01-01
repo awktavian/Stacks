@@ -411,7 +411,7 @@ lemma δ_actionMid (hw : RespectsFiltration F M w)
     (hw' : RespectsFiltration F M (δ p (p + 1) w)) (k k' : ℤ) (hk : k + p = k') :
     δ 0 1 (actionMid hw k k' hk) =
       (Cochain.ofHom (grShortComplexFunctorMap F M k).g).comp
-        ((Cocycle.equivHomShift (actionDefect hw' k k' hk)).1.comp
+        ((Cocycle.equivHomShift (actionDefect hw' k k' hk)).val.comp
           (Cochain.ofHom ((grShortComplexFunctorMap F M k').f⟦p⟧')) (add_zero 1)) (zero_add 1) := by
   ext n m hnm
   obtain rfl : m = n + 1 := by omega

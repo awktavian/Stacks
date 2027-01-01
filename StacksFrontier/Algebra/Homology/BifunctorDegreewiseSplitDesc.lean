@@ -160,12 +160,6 @@ theorem πStupidTruncLESection_of_le (i : ℤ) (h : i ≤ p) :
 theorem πStupidTruncLESection_of_lt (i : ℤ) (h : p < i) : πStupidTruncLESection K p i = 0 :=
   dite_eq_right (by omega)
 
-/-- In degrees `i ≤ p`, the projection `K ⟶ σ^{≤p}K` is the inverse of the identification
-`stupidTruncLEXIso K p i h`. -/
-theorem πStupidTruncLE_f_of_le (i : ℤ) (h : i ≤ p) :
-    (K.πStupidTrunc (embeddingUpIntLE p)).f i = (stupidTruncLEXIso K p i h).inv :=
-  πStupidTrunc_f K (embeddingUpIntLE p) _
-
 /-- `πStupidTruncLESection K p i` is a section of the projection `K^i ⟶ (σ^{≤p}K)^i`. -/
 theorem πStupidTruncLESection_comp (i : ℤ) :
     πStupidTruncLESection K p i ≫ (K.πStupidTrunc (embeddingUpIntLE p)).f i = 𝟙 _ := by

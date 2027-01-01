@@ -234,11 +234,11 @@ public noncomputable def determinantEquivOfSurjectiveQuasiIso
       exact Subtype.ext <| sub_eq_zero.mp <| congrArg Subtype.val
         (hqa.1.1 (show a.hMinus z' = a.hMinus 0 by simpa using hminus))
     · intro z
-      have hzq : a.hZero (Submodule.Quotient.mk z.1) = 0 := by
-        change Submodule.Quotient.mk (a.zero z.1) = 0
+      have hzq : a.hZero (Submodule.Quotient.mk z.val) = 0 := by
+        change Submodule.Quotient.mk (a.zero z.val) = 0
         rw [z.property]
         rfl
-      have hzK : Submodule.Quotient.mk z.1 = (0 : K₀ ⧸ K.range) :=
+      have hzK : Submodule.Quotient.mk z.val = (0 : K₀ ⧸ K.range) :=
         hqa.2.1 (hzq.trans (map_zero a.hZero).symm)
       rw [Submodule.Quotient.mk_eq_zero] at hzK
       obtain ⟨x, hx⟩ := hzK
@@ -321,8 +321,7 @@ public noncomputable def determinantEquivOfSurjectiveQuasiIso
     apply tensorEquiv.injective
     apply LinearMap.ext
     intro z
-    induction z using TensorProduct.induction_on with
-    | zero => simp
+    induction z using TensorProduct.inductionOn with
     | tmul x y =>
         apply kz.injective
         rw [tensorEquiv_apply, tensorEquiv_apply]

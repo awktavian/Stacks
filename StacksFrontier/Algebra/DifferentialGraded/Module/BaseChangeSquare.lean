@@ -339,7 +339,7 @@ theorem tensorSquareMap_comp_apply (z : ((tensorCompFunctor (regular ψ₁)).obj
       (compRestrict θ g θ' g')).toFun.restrictScalars R) (fun p x c => ?_) z
   exact (congrArg (tensorSquareMap θ' ψ₂ ψ₃ χ' h' g').toFun
     (tensorSquareMap_pure θ ψ₁ ψ₂ χ h g p x c)).trans
-    ((tensorSquareMap_pure θ' ψ₂ ψ₃ χ' h' g' p ⟨g.toFun x, g.map_grading p x x.2⟩
+    ((tensorSquareMap_pure θ' ψ₂ ψ₃ χ' h' g' p ⟨g.toFun x, g.map_grading p x x.property⟩
       (χ.toAlgebraHom c)).trans
       (tensorSquareMap_pure (θ'.comp θ) ψ₁ ψ₃ (χ'.comp χ) (comp_square θ ψ₁ ψ₂ χ h θ' ψ₃ χ' h')
         (compRestrict θ g θ' g') p x c).symm)
@@ -420,7 +420,7 @@ theorem tensorSquareMap_comp_plainTranspose (θ : B.Hom B') (ψ : B.Hom D) (ψ' 
       ((tensorPure (regular ψ) X).toLinearMap (x : X.M) c)) =
     (plainTranspose ψ k).toFun ((tensorPure (regular ψ) X).toLinearMap (x : X.M) c)
   refine (congrArg (plainTranspose ψ' k').toFun (tensorSquareMap_pure θ ψ ψ' _ h r p x c)).trans ?_
-  refine (plainTranspose_pure ψ' k' p ⟨r.toFun x, r.map_grading p x x.2⟩ _).trans ?_
+  refine (plainTranspose_pure ψ' k' p ⟨r.toFun x, r.map_grading p x x.property⟩ _).trans ?_
   refine Eq.trans ?_ (plainTranspose_pure ψ k p x c).symm
   exact congrArg (fun z => @HSMul.hSMul D.Aᵐᵒᵖ Y.M Y.M _ (MulOpposite.op c) z) (hk x)
 
@@ -521,7 +521,7 @@ theorem unitHom_tensorInverseHom (z : ((tensorCompFunctor (regular ψ)).obj X).M
     let d' : D.A := (d : (regular ψ).rightModule.M)
     refine (congrArg (unitHom ψ X).toFun (plainTranspose_pure ψ _ p x d')).trans ?_
     refine (unitHom_apply ψ X _).trans ?_
-    let a : B.grading q := ⟨ψ'.toAlgebraHom d', ψ'.map_grading q _ d.2⟩
+    let a : B.grading q := ⟨ψ'.toAlgebraHom d', ψ'.map_grading q _ d.property⟩
     let one : (regular ψ).rightModule.grading 0 := ⟨(1 : D.A), SetLike.one_mem_graded D.grading⟩
     refine ((tensorPure (regular ψ) X).balance p 0 q x one a).trans ?_
     refine congrArg ((tensorPure (regular ψ) X).toLinearMap (x : X.M))

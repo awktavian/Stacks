@@ -114,7 +114,7 @@ theorem Scheme.mem_of_mem_genericPoints_of_dense (X : Scheme.{u}) [IsLocallyNoet
     rw [V.ι.isOpenEmbedding.isOpenMap.preimage_closure_eq_closure_preimage V.ι.continuous]
     congr 1
     ext z
-    exact ⟨fun h => congrArg (fun t : V => t.1) h, fun h => Subtype.ext h⟩
+    exact ⟨fun h => congrArg (fun t : V => t.val) h, fun h => Subtype.ext h⟩
   exact NoetherianSpace.mem_of_mem_genericPoints_of_dense (hD.preimage V.ι.continuous)
     (hd.preimage V.ι.isOpenEmbedding.isOpenMap) hv
 
@@ -141,7 +141,7 @@ theorem isIrreducible_preimage_val_of_subset {T : Type*} [TopologicalSpace T] {s
   have he : Set.inclusion h '' (Set.univ : Set s) = (Subtype.val : t → T) ⁻¹' s := by
     ext x
     simp only [Set.mem_image, Set.mem_univ, true_and, Set.mem_preimage]
-    exact ⟨fun ⟨y, hy⟩ => hy ▸ y.2, fun hx => ⟨⟨x.1, hx⟩, Subtype.ext rfl⟩⟩
+    exact ⟨fun ⟨y, hy⟩ => hy ▸ y.property, fun hx => ⟨⟨x.val, hx⟩, Subtype.ext rfl⟩⟩
   rw [← he]
   exact IrreducibleSpace.isIrreducible_univ s |>.image _ (by fun_prop)
 
@@ -154,10 +154,10 @@ theorem topologicalKrullDim_irreducibleCloseds_eq_height {X : Type*} [Topologica
     topologicalKrullDim (Z : Set X) = (Order.height Z : WithBot ℕ∞) := by
   let e₁ : Set.Iic Z ↪o IrreducibleCloseds (Z : Set X) :=
     OrderEmbedding.ofMapLEIff
-      (fun W ↦ ⟨Subtype.val ⁻¹' (W.1 : Set X),
-        isIrreducible_preimage_val_of_subset W.1.isIrreducible W.2,
-        W.1.isClosed.preimage continuous_subtype_val⟩)
-      (fun A B ↦ ⟨fun h x hx => h (show (⟨x, A.2 hx⟩ : (Z : Set X)) ∈ _ from hx),
+      (fun W ↦ ⟨Subtype.val ⁻¹' (W.val : Set X),
+        isIrreducible_preimage_val_of_subset W.val.isIrreducible W.property,
+        W.val.isClosed.preimage continuous_subtype_val⟩)
+      (fun A B ↦ ⟨fun h x hx => h (show (⟨x, A.property hx⟩ : (Z : Set X)) ∈ _ from hx),
         fun h _ hx => h hx⟩)
   let e₂ : IrreducibleCloseds (Z : Set X) ↪o Set.Iic Z :=
     OrderEmbedding.ofMapLEIff
@@ -165,7 +165,7 @@ theorem topologicalKrullDim_irreducibleCloseds_eq_height {X : Type*} [Topologica
         ⟨⟨Subtype.val '' (W : Set (Z : Set X)), W.isIrreducible'.image _
             continuous_subtype_val.continuousOn,
           Z.isClosed'.isClosedEmbedding_subtypeVal.isClosedMap _ W.isClosed'⟩,
-          Set.image_subset_iff.mpr fun x _ ↦ x.2⟩)
+          Set.image_subset_iff.mpr fun x _ ↦ x.property⟩)
       (by
         intro A B
         change (Subtype.val '' (A : Set (Z : Set X)) ⊆ Subtype.val '' (B : Set (Z : Set X))) ↔

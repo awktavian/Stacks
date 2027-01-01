@@ -149,7 +149,7 @@ theorem exists_generators_of_generatingSections {N : SheafOfModules.{w} R}
       ∑ i : Fin n, b (e.symm i) • (G.s (e.symm i)).eval (op W) :=
     (Fintype.sum_equiv e.symm _ _ fun _ ↦ rfl).symm
   have hsec : ∀ i : Fin n, N.val.restrictₛₗ (g ≫ f).op ((G.s (e.symm i)).eval (op U)) =
-      (G.s (e.symm i)).eval (op W) := fun i ↦ (G.s (e.symm i)).2 (g ≫ f).op
+      (G.s (e.symm i)).eval (op W) := fun i ↦ (G.s (e.symm i)).property (g ≫ f).op
   rw [hval, hreindex]
   exact (Finset.sum_congr rfl fun i _ ↦ by rw [hsec i]).symm
 

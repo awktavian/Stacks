@@ -1,5 +1,6 @@
 module
 
+public import Mathlib.Algebra.Category.Grp.FilteredColimits
 public import Mathlib.Topology.Sheaves.Abelian
 public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.Abelian
 public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.EpiLocallySurjective

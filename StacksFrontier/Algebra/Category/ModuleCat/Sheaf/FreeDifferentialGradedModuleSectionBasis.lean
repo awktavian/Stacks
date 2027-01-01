@@ -117,7 +117,7 @@ variable (S : SheafOfGradedSets.{m} (⊥ : GrothendieckTopology C))
 the generator of `D[S]` of that section, in the summand of its degree. -/
 def freeSectionGenerator (p : S.Index U) : ((freeDGModule S D).sectionModule U).M :=
   DirectSum.of ((freeDGModule S D).sectionsPiece U) p.1
-    (freeGeneratorSection D.toGradedAlgebra S p.1 U p.2.1 p.2.2)
+    (freeGeneratorSection D.toGradedAlgebra S p.1 U p.2.val p.2.property)
 
 /-- The coordinates of a section of the presentation of `D[S]` in degree `n`: the summand
 `s · a` goes to the family which is `a` at the generator of `s` and zero elsewhere. -/
@@ -184,11 +184,11 @@ theorem basisMap_freeSectionGenerator_of_of (p : S.Index U) (j : ℤ)
           (DirectSum.of (D.toGradedAlgebra.sectionsPiece U) j a)) =
       DirectSum.of ((freeDGModule S D).sectionsPiece U) (p.1 + j)
         ((freeActBilin D.toGradedAlgebra S p.1 j).app U
-          (freeGeneratorSection D.toGradedAlgebra S p.1 U p.2.1 p.2.2) a) := by
+          (freeGeneratorSection D.toGradedAlgebra S p.1 U p.2.val p.2.property) a) := by
   refine (DifferentialGradedModule.basisMap_of _ _ p _).trans ?_
   exact (congrArg (fun f => f (DirectSum.of (D.toGradedAlgebra.sectionsPiece U) j a))
       (DifferentialGradedModule.act_of (freeDGModule S D) U p.1
-        (freeGeneratorSection D.toGradedAlgebra S p.1 U p.2.1 p.2.2))).trans
+        (freeGeneratorSection D.toGradedAlgebra S p.1 U p.2.val p.2.property))).trans
     (DifferentialGradedModule.actOn_of (freeDGModule S D) U p.1 j _ a)
 
 /-- **The coordinates are a left inverse of the basis map.** -/
@@ -259,9 +259,9 @@ theorem isClosedBasis_freeSectionGenerator :
   mem p := Stacks.ExternalGrading.of_mem_intSummand _ _ _
   d_eq_zero p :=
     (DifferentialGradedModule.sectionModule_d_of (freeDGModule S D) U p.1
-      (freeGeneratorSection D.toGradedAlgebra S p.1 U p.2.1 p.2.2)).trans
+      (freeGeneratorSection D.toGradedAlgebra S p.1 U p.2.val p.2.property)).trans
     ((congrArg (DirectSum.of ((freeDGModule S D).sectionsPiece U) (p.1 + 1))
-      (freeDGModule_d_freeGenerator S D p.1 U p.2.1 p.2.2)).trans (map_zero _))
+      (freeDGModule_d_freeGenerator S D p.1 U p.2.val p.2.property)).trans (map_zero _))
   bijective := ⟨Function.LeftInverse.injective (freeSectionCoeff_basisMap S D U),
     basisMap_freeSectionGenerator_surjective S D U⟩
   mem_of_mem n z hz p := by

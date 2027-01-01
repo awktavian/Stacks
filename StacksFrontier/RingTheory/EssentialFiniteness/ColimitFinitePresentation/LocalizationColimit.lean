@@ -13,11 +13,9 @@ isomorphism `T_i ⊗_{R_i} R_j ≅ T_j` (`Descent.baseChangeQuotient`). Split fr
 
 @[expose] public section
 
-set_option linter.unusedSectionVars false
-set_option linter.unusedVariables false
+-- `show` unfolds definitions in several proofs below; replacing it by `change` needs `rfl`
+-- characterisation lemmas for those definitions, which are not written yet.
 set_option linter.style.show false
-set_option linter.style.multiGoal false
-set_option linter.style.cdot false
 
 open scoped TensorProduct
 
@@ -83,6 +81,7 @@ instance Sobj'_isLocalization (i : Λ) :
   inferInstanceAs (IsLocalization (qcon fR lam0 hbot n m frel q πT i).primeCompl
     (Localization.AtPrime (qcon fR lam0 hbot n m frel q πT i)))
 
+omit [Nonempty Λ] [IsDirected Λ fun x1 x2 ↦ x1 ≤ x2] [∀ (i : Λ), IsLocalRing (Robj i)] hq in
 /-- Compatibility of the contracted primes: `q_i = (fT i j) ⁻¹ q_j`, from
 `πT j ∘ fT i j = πT i`. -/
 lemma qcon_compat
@@ -105,6 +104,7 @@ noncomputable def fSmap
     (qcon fR lam0 hbot n m frel q πT j) (fT i j hij)
     (qcon_compat fR lam0 hbot n m frel q πT fT hπcompat i j hij)
 
+omit [Nonempty Λ] [IsDirected Λ fun x1 x2 ↦ x1 ≤ x2] [∀ (i : Λ), IsLocalRing (Robj i)] in
 /-- `fSmap` sends `algebraMap x` to `algebraMap (fT x)`. -/
 private theorem fSmap_algebraMap
     (fT : ∀ i j, i ≤ j → Tobj fR lam0 hbot n m frel i →+* Tobj fR lam0 hbot n m frel j)
@@ -124,6 +124,7 @@ noncomputable def psiS (i : Λ) :
       (Localization.AtPrime (qcon fR lam0 hbot n m frel q πT i))).comp
     (RtoT fR lam0 hbot n m frel i)
 
+omit [Nonempty Λ] [IsDirected Λ fun x1 x2 ↦ x1 ≤ x2] [∀ (i : Λ), IsLocalRing (Robj i)] in
 /-- The commuting square `fS i j ∘ ψ i = ψ j ∘ fR i j`, from the analogous `T`-side square
 `fT i j ∘ RtoT i = RtoT j ∘ fR i j` and functoriality of `Localization.localRingHom`. -/
 lemma psiS_comm
@@ -159,6 +160,7 @@ private theorem localRingHom_congr {A B : Type*} [CommRing A] [CommRing B] (I : 
   subst h
   rfl
 
+omit [Nonempty Λ] [IsDirected Λ fun x1 x2 ↦ x1 ≤ x2] [∀ (i : Λ), IsLocalRing (Robj i)] in
 /-- The S-side `DirectedSystem`. -/
 lemma Sobj'_directedSystem
     (fT : ∀ i j, i ≤ j → Tobj fR lam0 hbot n m frel i →+* Tobj fR lam0 hbot n m frel j)
@@ -205,6 +207,7 @@ lemma Sobj'_directedSystem
         (localRingHom_congr _ _ _ _ hfT)
     exact congrFun (congrArg DFunLike.coe hmm) x
 
+omit [Nonempty Λ] [IsDirected Λ fun x1 x2 ↦ x1 ≤ x2] [∀ (i : Λ), IsLocalRing (Robj i)] in
 /-- The S-side transition maps are local. -/
 lemma fSmap_isLocalHom
     (fT : ∀ i j, i ≤ j → Tobj fR lam0 hbot n m frel i →+* Tobj fR lam0 hbot n m frel j)
@@ -214,6 +217,7 @@ lemma fSmap_isLocalHom
   unfold fSmap
   exact Localization.isLocalHom_localRingHom _ _ _ _
 
+omit [Nonempty Λ] [IsDirected Λ fun x1 x2 ↦ x1 ≤ x2] in
 /-- `ψ_i` is local. -/
 lemma psiS_isLocalHom (hφ : IsLocalHom φ) (hφalg : φ = algebraMap R S)
     (hqS : IsLocalization q.primeCompl S)
@@ -231,13 +235,13 @@ lemma psiS_isLocalHom (hφ : IsLocalHom φ) (hφalg : φ = algebraMap R S)
     simpa [Ideal.under] using IsLocalization.AtPrime.under_maximalIdeal S q
   have hRT : Ideal.comap (algebraMap R T) q = IsLocalRing.maximalIdeal R := by
     rw [← hAtQ, Ideal.comap_comap, ← IsScalarTower.algebraMap_eq R T S, ← hφalg]
-    exact ((IsLocalRing.local_hom_TFAE φ).out 1 5).mp hφ
+    exact ((IsLocalRing.local_hom_tfae φ).out 1 5).mp hφ
   have : IsLocalization.AtPrime Si qc :=
     inferInstanceAs (IsLocalization qc.primeCompl (Localization.AtPrime qc))
   have hAtQc : Ideal.comap (algebraMap (Tobj fR lam0 hbot n m frel i) Si)
       (IsLocalRing.maximalIdeal Si) = qc := by
     simpa [Ideal.under] using IsLocalization.AtPrime.under_maximalIdeal Si qc
-  apply ((IsLocalRing.local_hom_TFAE _).out 5 1).mp
+  apply ((IsLocalRing.local_hom_tfae _).out 5 1).mp
   calc Ideal.comap ((algebraMap (Tobj fR lam0 hbot n m frel i) Si).comp
           (RtoT fR lam0 hbot n m frel i)) (IsLocalRing.maximalIdeal Si)
       = Ideal.comap (RtoT fR lam0 hbot n m frel i)
@@ -245,8 +249,9 @@ lemma psiS_isLocalHom (hφ : IsLocalHom φ) (hφalg : φ = algebraMap R S)
             (IsLocalRing.maximalIdeal Si)) := by rw [← Ideal.comap_comap]
     _ = IsLocalRing.maximalIdeal (Robj i) := by
       rw [hAtQc, hqcdef, Ideal.comap_comap, hπR i, ← Ideal.comap_comap, hRT]
-      exact ((IsLocalRing.local_hom_TFAE (RtoR fR eR i)).out 1 5).mp (heR i)
+      exact ((IsLocalRing.local_hom_tfae (RtoR fR eR i)).out 1 5).mp (heR i)
 
+omit [Nonempty Λ] [IsDirected Λ fun x1 x2 ↦ x1 ≤ x2] [∀ (i : Λ), IsLocalRing (Robj i)] in
 /-- `ψ_i` is essentially of finite type (cond 3): `S_i = (T_i)_{q_i}` is a localization
 of the finite-type `R_i`-algebra `T_i`. -/
 lemma psiS_essFiniteType (i : Λ) :
@@ -284,6 +289,8 @@ lemma psiS_essFiniteType (i : Λ) :
   exact (Algebra.EssFiniteType.comp_iff (Robj i) (Tobj fR lam0 hbot n m frel i)
     (Sobj' fR lam0 hbot n m frel q πT i)).mpr hTS
 
+omit [IsLocalRing S] [Nonempty Λ] [IsDirected Λ fun x1 x2 ↦ x1 ≤ x2]
+  [∀ (i : Λ), IsLocalRing (Robj i)] in
 /-- The composite `T_i → T → S` sends `(qcon i).primeCompl` into units of `S`. -/
 lemma sigmaS_units (hqS : IsLocalization q.primeCompl S) (i : Λ)
     (y : (qcon fR lam0 hbot n m frel q πT i).primeCompl) :
@@ -300,6 +307,8 @@ noncomputable def sigmaS (hqS : IsLocalization q.primeCompl S) (i : Λ) :
     (S := Sobj' fR lam0 hbot n m frel q πT i)
     (g := (algebraMap T S).comp (πT i)) (sigmaS_units fR lam0 hbot n m frel q πT hqS i)
 
+omit [IsLocalRing S] [Nonempty Λ] [IsDirected Λ fun x1 x2 ↦ x1 ≤ x2]
+  [∀ (i : Λ), IsLocalRing (Robj i)] in
 /-- `sigmaS` on `algebraMap` images. -/
 lemma sigmaS_algebraMap (hqS : IsLocalization q.primeCompl S) (i : Λ)
     (x : Tobj fR lam0 hbot n m frel i) :
@@ -310,12 +319,15 @@ lemma sigmaS_algebraMap (hqS : IsLocalization q.primeCompl S) (i : Λ)
   rw [sigmaS]
   exact IsLocalization.lift_eq (sigmaS_units fR lam0 hbot n m frel q πT hqS i) x
 
+omit [Nonempty Λ] [IsDirected Λ fun x1 x2 ↦ x1 ≤ x2] [∀ (i : Λ), IsLocalRing (Robj i)] in
 /-- Membership: `y ∈ (qcon i).primeCompl ⟹ πT i y ∈ q.primeCompl`. -/
 lemma piT_mem_primeCompl (i : Λ)
     {y : Tobj fR lam0 hbot n m frel i} (hy : y ∈ (qcon fR lam0 hbot n m frel q πT i).primeCompl) :
     (πT i) y ∈ q.primeCompl :=
   fun hmem => hy hmem
 
+omit [IsLocalRing S] [Nonempty Λ] [IsDirected Λ fun x1 x2 ↦ x1 ≤ x2]
+  [∀ (i : Λ), IsLocalRing (Robj i)] in
 /-- `sigmaS i` sends `mk' xt y` to `mk' S (πT i xt) (πT i y)`. -/
 lemma sigmaS_mk' (hqS : IsLocalization q.primeCompl S) (i : Λ)
     (xt : Tobj fR lam0 hbot n m frel i) (y : (qcon fR lam0 hbot n m frel q πT i).primeCompl) :
@@ -323,7 +335,7 @@ lemma sigmaS_mk' (hqS : IsLocalization q.primeCompl S) (i : Λ)
         (IsLocalization.mk' (Sobj' fR lam0 hbot n m frel q πT i) xt y)
       = IsLocalization.mk' S ((πT i) xt)
           (⟨(πT i) (y : Tobj fR lam0 hbot n m frel i),
-            piT_mem_primeCompl fR lam0 hbot n m frel q πT i y.2⟩ : q.primeCompl) := by
+            piT_mem_primeCompl fR lam0 hbot n m frel q πT i y.property⟩ : q.primeCompl) := by
   rw [IsLocalization.eq_mk'_iff_mul_eq]
   have hspec : IsLocalization.mk' (Sobj' fR lam0 hbot n m frel q πT i) xt y
         * (algebraMap (Tobj fR lam0 hbot n m frel i)
@@ -351,6 +363,8 @@ lemma sigmaS_mk' (hqS : IsLocalization q.primeCompl S) (i : Λ)
     _ = (algebraMap T S) ((πT i) xt) :=
           sigmaS_algebraMap fR lam0 hbot n m frel q πT hqS i xt
 
+omit [IsLocalRing S] [Nonempty Λ] [IsDirected Λ fun x1 x2 ↦ x1 ≤ x2]
+  [∀ (i : Λ), IsLocalRing (Robj i)] in
 /-- Compatibility of the `sigmaS` maps with the S-side transition maps. -/
 lemma sigmaS_compat (hqS : IsLocalization q.primeCompl S)
     (fT : ∀ i j, i ≤ j → Tobj fR lam0 hbot n m frel i →+* Tobj fR lam0 hbot n m frel j)
@@ -385,6 +399,8 @@ noncomputable def iotaS (hqS : IsLocalization q.primeCompl S)
     (fun i j hij x => DFunLike.congr_fun
       (sigmaS_compat fR lam0 hbot n m frel q πT hqS fT hπcompat i j hij) x)
 
+omit [IsLocalRing S] [Nonempty Λ] [IsDirected Λ fun x1 x2 ↦ x1 ≤ x2]
+  [∀ (i : Λ), IsLocalRing (Robj i)] in
 /-- `iotaS` restricted along the `i`-th structural map of the colimit is `sigmaS i`. -/
 lemma iotaS_of (hqS : IsLocalization q.primeCompl S)
     (fT : ∀ i j, i ≤ j → Tobj fR lam0 hbot n m frel i →+* Tobj fR lam0 hbot n m frel j)
@@ -395,6 +411,7 @@ lemma iotaS_of (hqS : IsLocalization q.primeCompl S)
       = sigmaS fR lam0 hbot n m frel q πT hqS i x :=
    Ring.DirectLimit.lift_of _ _ _ _ _
 
+omit [Nonempty Λ] [IsDirected Λ fun x1 x2 ↦ x1 ≤ x2] [∀ (i : Λ), IsLocalRing (Robj i)] in
 /-- `πT k x = eT (of k x)`. -/
 lemma piT_eq_eT
     (fT : ∀ i j, i ≤ j → Tobj fR lam0 hbot n m frel i →+* Tobj fR lam0 hbot n m frel j)
@@ -406,6 +423,7 @@ lemma piT_eq_eT
     (πT k) x = eT (Ring.DirectLimit.of _ _ k x) :=
   (DFunLike.congr_fun (heT k) x).symm
 
+omit [∀ (i : Λ), IsLocalRing (Robj i)] in
 /-- Every `t : T` lifts to some `T_k` with `i ≤ k`. -/
 private theorem exists_piT_eq
     (fT : ∀ i j, i ≤ j → Tobj fR lam0 hbot n m frel i →+* Tobj fR lam0 hbot n m frel j)
@@ -421,6 +439,7 @@ private theorem exists_piT_eq
   rw [← RingHom.comp_apply, hπcompat j k hjk, piT_eq_eT fR lam0 hbot n m frel πT fT eT heT j x, hx,
     eT.apply_symm_apply]
 
+omit [IsLocalRing S] [∀ (i : Λ), IsLocalRing (Robj i)] in
 /-- `iotaS` is surjective. -/
 lemma iotaS_surjective (hqS : IsLocalization q.primeCompl S)
     (fT : ∀ i j, i ≤ j → Tobj fR lam0 hbot n m frel i →+* Tobj fR lam0 hbot n m frel j)
@@ -448,9 +467,11 @@ lemma iotaS_surjective (hqS : IsLocalization q.primeCompl S)
       = u := Subtype.ext hpiXU
   rw [hpiXT, hden]
 
+omit [Nonempty Λ] [IsDirected Λ fun x1 x2 ↦ x1 ≤ x2] [∀ (i : Λ), IsLocalRing (Robj i)]
+  [IsLocalRing S] in
 /-- If `algebraMap (T_K)(S_K) (fT i K xt) = 0` at some later stage `K`, then
 `of i (algebraMap (T_i)(S_i) xt) = 0` in `colim S_i`. -/
-lemma algMap_of_zero_of_stage (hqS : IsLocalization q.primeCompl S)
+lemma algMap_of_zero_of_stage (_hqS : IsLocalization q.primeCompl S)
     (fT : ∀ i j, i ≤ j → Tobj fR lam0 hbot n m frel i →+* Tobj fR lam0 hbot n m frel j)
     (hπcompat : ∀ i j (hij : i ≤ j), (πT j).comp (fT i j hij) = πT i)
     (i K : Λ) (hiK : i ≤ K) (xt : Tobj fR lam0 hbot n m frel i)
@@ -474,6 +495,7 @@ lemma algMap_of_zero_of_stage (hqS : IsLocalization q.primeCompl S)
           (Sobj' fR lam0 hbot n m frel q πT i)) xt)) = 0
   rw [fSmap_algebraMap, hz, map_zero]
 
+omit [IsLocalRing S] [∀ (i : Λ), IsLocalRing (Robj i)] in
 /-- `iotaS` is injective. -/
 lemma iotaS_injective (hqS : IsLocalization q.primeCompl S)
     (fT : ∀ i j, i ≤ j → Tobj fR lam0 hbot n m frel i →+* Tobj fR lam0 hbot n m frel j)
@@ -542,10 +564,11 @@ lemma iotaS_injective (hqS : IsLocalization q.primeCompl S)
       (IsLocalization.mk' (Sobj' fR lam0 hbot n m frel q πT i) xt xu) = 0
   rw [IsLocalization.mk'_eq_mul_mk'_one, map_mul, hofSzero, zero_mul]
 
+omit [IsLocalRing S] [∀ (i : Λ), IsLocalRing (Robj i)] [IsLocalRing R] in
 /-- Condition (1): the colimit of the `S_i = (T_i)_{q_i}` recovers `S`, compatibly with `φ` and
 `eR`. This says that localization commutes with the filtered colimit,
 `S = T_q = (colim T_i)_q ≅ colim (T_i)_{q_i}`. -/
-lemma colimLocalization (hφ : IsLocalHom φ) (hφalg : φ = algebraMap R S)
+lemma colimLocalization (_hφ : IsLocalHom φ) (hφalg : φ = algebraMap R S)
     (hqS : IsLocalization q.primeCompl S)
     (fT : ∀ i j, i ≤ j → Tobj fR lam0 hbot n m frel i →+* Tobj fR lam0 hbot n m frel j)
     (hTdir : DirectedSystem (Tobj fR lam0 hbot n m frel)
@@ -589,6 +612,7 @@ lemma colimLocalization (hφ : IsLocalHom φ) (hφalg : φ = algebraMap R S)
     ← IsScalarTower.algebraMap_apply R T S, hφalg]
   rfl
 
+omit [Nonempty Λ] [IsDirected Λ fun x1 x2 ↦ x1 ≤ x2] [∀ (i : Λ), IsLocalRing (Robj i)] in
 /-- Linchpin: `Irel j = Ideal.map (map (fR i j)) (Irel i)`. -/
 lemma Irel_map_eq
     (hRdir : DirectedSystem Robj (fun i j h => (fR i j h : Robj i → Robj j)))
@@ -602,6 +626,7 @@ lemma Irel_map_eq
 
 -- `Tobj` is only defeq to the quotient it names, so relax type-transparency for `rw`.
 set_option backward.isDefEq.respectTransparency.types false in
+omit [Nonempty Λ] [IsDirected Λ fun x1 x2 ↦ x1 ≤ x2] [∀ (i : Λ), IsLocalRing (Robj i)] in
 /-- For `i ≤ j`, the canonical base-change isomorphism `T_i ⊗_{R_i} R_j ≃ₐ[R_i] T_j`, where the
 `R_i`-algebra structure on `R_j` is supplied by the instance binder `[Algebra (Robj i) (Robj j)]`
 together with the hypothesis `halg` pinning its `algebraMap` to the transition map `fR i j hij`.

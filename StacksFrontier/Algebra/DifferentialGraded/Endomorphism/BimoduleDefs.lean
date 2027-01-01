@@ -66,9 +66,9 @@ structure Hom (M N : Bimodule A B) where
   map_left (n p : ℤ) (a : A.grading n) (x : M.rightModule.grading p) :
     rightHom.toFun
         ((show M.rightModule.grading (p + n) from
-          (M.leftAction.1.action n a).v p (p + n) (by omega) x) : M.rightModule.M) =
+          (M.leftAction.val.action n a).v p (p + n) (by omega) x) : M.rightModule.M) =
       ((show N.rightModule.grading (p + n) from
-        (N.leftAction.1.action n a).v p (p + n) (by omega) (rightHom.gradedMap p x)) :
+        (N.leftAction.val.action n a).v p (p + n) (by omega) (rightHom.gradedMap p x)) :
           N.rightModule.M)
 
 /-- The identity homomorphism of a differential graded bimodule. -/

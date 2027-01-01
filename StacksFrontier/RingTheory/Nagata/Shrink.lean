@@ -82,8 +82,8 @@ theorem Module.Finite.integralClosure_of_ringEquiv {R : Type u} {S : Type v} {L 
   have hmem : ∀ x : L, x ∈ integralClosure R L ↔ x ∈ integralClosure S L := fun x => by
     simpa only [mem_integralClosure_iff] using RingEquiv.isIntegral_iff e hcomp x
   let e₂ : ↥(integralClosure R L) ≃+* ↥(integralClosure S L) :=
-    { toFun := fun z => ⟨z.1, (hmem z.1).mp z.2⟩
-      invFun := fun z => ⟨z.1, (hmem z.1).mpr z.2⟩
+    { toFun := fun z => ⟨z.val, (hmem z.val).mp z.property⟩
+      invFun := fun z => ⟨z.val, (hmem z.val).mpr z.property⟩
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl
       map_mul' := fun _ _ => rfl

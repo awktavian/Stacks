@@ -148,7 +148,7 @@ theorem localCohomologyModule_isZero_of_supportDim_lt
     have hpos : 1 ≤ i.toNat := by
       rcases Nat.eq_zero_or_pos i.toNat with h | h
       · rw [h] at hi
-        exact absurd ((WithBot.lt_zero_iff_eq_bot _).mp (by simpa using hi)) hne
+        exact absurd (WithBot.lt_zero_iff_eq_bot.mp (by simpa using hi)) hne
       · omega
     have hdim : ringKrullDim (A ⧸ Module.annihilator A M) ≤ ((i.toNat - 1 : ℕ) : WithBot ℕ∞) := by
       refine withBotENat_le_of_lt_succ _ _ ?_

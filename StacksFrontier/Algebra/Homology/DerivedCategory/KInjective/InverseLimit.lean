@@ -61,8 +61,6 @@ section
 
 @[expose] public section
 
-set_option backward.isDefEq.respectTransparency false
-
 /-
 # Problem Description
 
@@ -174,8 +172,8 @@ private lemma exists_cochain_delta_eq_ofHom (I : CochainComplex A ℤ) (hI : I.I
     (M : CochainComplex A ℤ) (hM : M.Acyclic) (f : M ⟶ I) :
     ∃ z : Cochain M I (-1), δ (-1) 0 z = Cochain.ofHom f := by
   obtain ⟨H⟩ := hI.nonempty_homotopy_zero f hM
-  refine ⟨(Cochain.equivHomotopy f 0 H).1, ?_⟩
-  have hp := (Cochain.equivHomotopy f 0 H).2
+  refine ⟨(Cochain.equivHomotopy f 0 H).val, ?_⟩
+  have hp := (Cochain.equivHomotopy f 0 H).property
   simp only [Cochain.ofHom_zero, add_zero] at hp
   rw [← hp]
 
@@ -290,9 +288,10 @@ lemma exists_compatible_cochain_family
   let seq : (n : ℕ) → { H : Cochain M (F.obj (op n)) (-1) //
       δ (-1) 0 H = Cochain.ofHom (f ≫ limit.π F (op n)) } :=
     fun n => Nat.rec ⟨H0, hH0⟩
-      (fun n prev => ⟨Hsucc n prev.1 prev.2, hHsucc_δ n prev.1 prev.2⟩) n
+      (fun n prev => ⟨Hsucc n prev.val prev.property, hHsucc_δ n prev.val prev.property⟩) n
   -- `seq (n+1) = ⟨Hsucc n (seq n).1 (seq n).2, _⟩` definitionally; compat from `hHsucc_compat`.
-  exact ⟨fun n => (seq n).1, fun n => (seq n).2, fun n => hHsucc_compat n (seq n).1 (seq n).2⟩
+  exact ⟨fun n => (seq n).val, fun n => (seq n).property,
+      fun n => hHsucc_compat n (seq n).val (seq n).property⟩
 
 /-- **Compatibility of `cylinder.desc` with postcomposition.** If two null-homotopies arise
 from cochains `z₀, z₁` with `z₀.comp (ofHom p) = z₁` and `φ₀ ≫ p = φ₁`, then the descended
@@ -311,8 +310,8 @@ lemma cylinder_desc_postcomp_compat
     (H₀ : Homotopy φ₀ 0) (H₁ : Homotopy φ₁ 0)
     (hz : z₀.comp (Cochain.ofHom p) (by ring) = z₁)
     (hφ : φ₀ ≫ p = φ₁)
-    (hH₀ : (Cochain.equivHomotopy φ₀ 0 H₀).1 = z₀)
-    (hH₁ : (Cochain.equivHomotopy φ₁ 0 H₁).1 = z₁) :
+    (hH₀ : (Cochain.equivHomotopy φ₀ 0 H₀).val = z₀)
+    (hH₁ : (Cochain.equivHomotopy φ₁ 0 H₁).val = z₁) :
     cylinder.desc φ₀ 0 H₀ ≫ p = cylinder.desc φ₁ 0 H₁ := by
   -- SANITY CHECK PASSED (lean-sanity-check: statement TRUE; no counterexample. The cochain
   -- naturality `cochain(H.compRight p) = cochain(H).comp (ofHom p)` was machine-verified with
@@ -337,14 +336,14 @@ lemma cylinder_desc_postcomp_compat
   have desc_congr : ∀ (ψ₀ ψ₀' ψ₁ ψ₁' : M ⟶ J),
       ψ₀ = ψ₀' → ψ₁ = ψ₁' →
       ∀ (H : Homotopy ψ₀ ψ₁) (H' : Homotopy ψ₀' ψ₁'),
-      (Cochain.equivHomotopy ψ₀ ψ₁ H).1 = (Cochain.equivHomotopy ψ₀' ψ₁' H').1 →
+      (Cochain.equivHomotopy ψ₀ ψ₁ H).val = (Cochain.equivHomotopy ψ₀' ψ₁' H').val →
       cylinder.desc ψ₀ ψ₁ H = cylinder.desc ψ₀' ψ₁' H' := by
     intro ψ₀ ψ₀' ψ₁ ψ₁' h0 h1 H H' hc
     subst h0 h1
     rw [(Cochain.equivHomotopy ψ₀ ψ₁).injective (Subtype.ext hc)]
   -- Step 3: the cochain naturality fact `cochain(H₀.compRight p) = cochain(H₀).comp (ofHom p)`.
-  have hcochain : (Cochain.equivHomotopy (φ₀ ≫ p) ((0:M⟶I) ≫ p) (H₀.compRight p)).1
-      = ((Cochain.equivHomotopy φ₀ 0 H₀).1).comp (Cochain.ofHom p) (by ring) := by
+  have hcochain : (Cochain.equivHomotopy (φ₀ ≫ p) ((0:M⟶I) ≫ p) (H₀.compRight p)).val
+      = ((Cochain.equivHomotopy φ₀ 0 H₀).val).comp (Cochain.ofHom p) (by ring) := by
     rw [Cochain.equivHomotopy_apply_coe, Cochain.equivHomotopy_apply_coe]
     apply Cochain.ext
     intro i j hij
@@ -462,9 +461,9 @@ theorem exists_compatible_homotopy_family
   let homot : (n : ℕ) → Homotopy (fc n) 0 := fun n =>
     (Cochain.equivHomotopy (fc n) 0).symm ⟨H n, by rw [hHδ n]; simp [hfc]⟩
   -- The underlying cochain of `homot n` is exactly `H n`.
-  have hHomot : ∀ n, (Cochain.equivHomotopy (fc n) 0 (homot n)).1 = H n := by
+  have hHomot : ∀ n, (Cochain.equivHomotopy (fc n) 0 (homot n)).val = H n := by
     intro n
-    change (Cochain.equivHomotopy (fc n) 0 ((Cochain.equivHomotopy (fc n) 0).symm _)).1 = H n
+    change (Cochain.equivHomotopy (fc n) 0 ((Cochain.equivHomotopy (fc n) 0).symm _)).val = H n
     rw [Equiv.apply_symm_apply]
   -- The cone identity `f_{n+1} ≫ pₙ = fₙ` (`limit.w`).
   have hcone : ∀ n, fc (n + 1) ≫ F.map (homOfLE (Nat.le_succ n)).op = fc n := by

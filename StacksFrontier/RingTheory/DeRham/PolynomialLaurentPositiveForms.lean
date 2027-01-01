@@ -96,15 +96,15 @@ theorem isInternal_weightGrading : DirectSum.IsInternal (weightGrading R A) := b
   · rw [injective_iff_map_eq_zero]
     intro x hx
     refine DFinsupp.ext fun n => ?_
-    obtain ⟨c, hc⟩ := (x n).2
-    have hcoeff : ∀ k, coeff ((x k : A[X])) n = if k = n then c else 0 := by
+    obtain ⟨c, hc⟩ := (x n).property
+    have hcoeff : ∀ k, (x k : A[X]).coeff n = if k = n then c else 0 := by
       intro k
-      obtain ⟨c', hc'⟩ := (x k).2
+      obtain ⟨c', hc'⟩ := (x k).property
       by_cases hk : k = n
       · subst hk
-        rw [ite_eq_left rfl, ← hc, coeff_monomial, ite_eq_left rfl]
-      · rw [ite_eq_right hk, ← hc', coeff_monomial, ite_eq_right hk]
-    have h := congrArg (fun q : A[X] => coeff q n) hx
+        rw [ite_eq_left rfl, ← hc, coeff_monomial_apply, ite_eq_left rfl]
+      · rw [ite_eq_right hk, ← hc', coeff_monomial_apply, ite_eq_right hk]
+    have h := congrArg (fun q : A[X] => q.coeff n) hx
     simp only [DirectSum.coeAddMonoidHom_eq_dfinsuppSum, coeff_zero] at h
     rw [DFinsupp.sum, finsetSum_coeff] at h
     simp only [hcoeff, Finset.sum_ite_eq'] at h
@@ -112,8 +112,8 @@ theorem isInternal_weightGrading : DirectSum.IsInternal (weightGrading R A) := b
       by_cases hn : n ∈ DFinsupp.support x
       · rwa [ite_eq_left hn] at h
       · rw [DFinsupp.notMem_support_iff] at hn
-        have := congrArg (fun z : weightGrading R A n => coeff (z : A[X]) n) hn
-        simp only [← hc, coeff_monomial, ZeroMemClass.coe_zero, coeff_zero] at this
+        have := congrArg (fun z : weightGrading R A n => (z : A[X]).coeff n) hn
+        simp only [← hc, coeff_monomial_same, ZeroMemClass.coe_zero, coeff_zero] at this
         exact this
     exact Subtype.ext (by rw [← hc, hc0, map_zero]; rfl)
   · refine ⟨∑ n ∈ q.support, DirectSum.of (fun n => weightGrading R A n) n
@@ -193,7 +193,7 @@ theorem formsₛₗ_evalZero_eq_zero_of_pos {n p : ℕ} (hn : 0 < n) {x : ⋀[E[
       have : ∑ i, degree i = 0 := Finset.sum_eq_zero fun i _ => Nat.le_zero.1 (h i)
       omega
     have hev : evalZeroAlg R E (a i : E[X]) = 0 := by
-      obtain ⟨c, hc⟩ := (a i).2
+      obtain ⟨c, hc⟩ := (a i).property
       change (aeval (0 : E)) (a i : E[X]) = 0
       rw [← hc]
       simp [zero_pow hi.ne']
@@ -216,7 +216,7 @@ theorem exists_sum_weightComponent (p : ℕ) (x : ⋀[E[X]]^p (Ω[E[X]⁄R])) :
       (∀ n, y n ∈ weightComponent R E n p) ∧ x = ∑ n ∈ s, y n := by
   classical
   obtain ⟨ξ, hξ⟩ := (isInternal_weightComponent R E p).2 x
-  refine ⟨DFinsupp.support ξ, fun n => (ξ n : ⋀[E[X]]^p (Ω[E[X]⁄R])), fun n => (ξ n).2, ?_⟩
+  refine ⟨DFinsupp.support ξ, fun n => (ξ n : ⋀[E[X]]^p (Ω[E[X]⁄R])), fun n => (ξ n).property, ?_⟩
   rw [← hξ, DirectSum.coeAddMonoidHom_eq_dfinsuppSum]
   rfl
 

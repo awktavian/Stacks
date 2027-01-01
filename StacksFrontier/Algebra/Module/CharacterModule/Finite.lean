@@ -70,7 +70,7 @@ lemma natCard_torsion_le (n : ℕ) (hn : 0 < n) :
   have hsurj : Function.Surjective (fun m : Fin n ↦
       (⟨((m : ℚ) / n * 1 : ℚ), by
         rw [Set.mem_ofPred_eq, AddCircle.nsmul_eq_zero_iff hn]
-        exact ⟨m, m.2, rfl⟩⟩ : {x : AddCircle (1 : ℚ) | n • x = 0})) := by
+        exact ⟨m, m.isLt, rfl⟩⟩ : {x : AddCircle (1 : ℚ) | n • x = 0})) := by
     rintro ⟨x, hx⟩
     obtain ⟨m, hm, rfl⟩ := (AddCircle.nsmul_eq_zero_iff hn).mp hx
     exact ⟨⟨m, hm⟩, rfl⟩
@@ -121,8 +121,8 @@ theorem natCard_le [Finite A] : Nat.card (CharacterModule A) ≤ Nat.card A := b
       map_add' := fun _ _ ↦ rfl }
   -- a character vanishing on `C` is a character of `A ⧸ C`
   let toQ : res.ker → CharacterModule (A ⧸ C) := fun c ↦
-    QuotientAddGroup.lift C c.1 (fun x hx ↦ by
-      have := DFunLike.congr_fun c.2 ⟨x, hx⟩
+    QuotientAddGroup.lift C c.val (fun x hx ↦ by
+      have := DFunLike.congr_fun c.property ⟨x, hx⟩
       exact this)
   have htoQ : Function.Injective toQ := by
     intro c c' hcc'

@@ -57,10 +57,10 @@ to the degree one started in is the module action of `a` (`tr_mul_self`, the sta
 [Stacks, Tag 02OA] run on. -/
 structure IsTrMulCompatible : Prop where
   tr_mul : ∀ (k n m : ℕ) (h : m ≤ n) (a : ↥(I ^ k)) (x : M n),
-    S.tr (Nat.add_le_add_left h k) (S.mul k n ⟨φ a, map_mem_map_pow φ I a.2⟩ x) =
-      S.mul k m ⟨φ a, map_mem_map_pow φ I a.2⟩ (S.tr h x)
+    S.tr (Nat.add_le_add_left h k) (S.mul k n ⟨φ a, map_mem_map_pow φ I a.property⟩ x) =
+      S.mul k m ⟨φ a, map_mem_map_pow φ I a.property⟩ (S.tr h x)
   tr_mul_self : ∀ (k n : ℕ) (a : ↥(I ^ k)) (x : M n),
-    S.tr (Nat.le_add_left n k) (S.mul k n ⟨φ a, map_mem_map_pow φ I a.2⟩ x) = φ a • x
+    S.tr (Nat.le_add_left n k) (S.mul k n ⟨φ a, map_mem_map_pow φ I a.property⟩ x) = φ a • x
 
 /-- **The identity law.** A transition map between equal degrees is the identity. This is the
 field `tr_of_eq` with its index equality discharged. -/
@@ -82,8 +82,8 @@ theorem tr_congr_sigma {i i' m : ℕ} {y : M i} {y' : M i'}
 theorem tr_tr_mul (hS : S.IsTrMulCompatible) {k n m j : ℕ} (hm : m ≤ n) (hj : j ≤ k + m)
     (a : ↥(I ^ k)) (x : M n) :
     S.tr (hj.trans (Nat.add_le_add_left hm k))
-        (S.mul k n ⟨φ a, map_mem_map_pow φ I a.2⟩ x) =
-      S.tr hj (S.mul k m ⟨φ a, map_mem_map_pow φ I a.2⟩ (S.tr hm x)) := by
+        (S.mul k n ⟨φ a, map_mem_map_pow φ I a.property⟩ x) =
+      S.tr hj (S.mul k m ⟨φ a, map_mem_map_pow φ I a.property⟩ (S.tr hm x)) := by
   rw [← S.tr_tr hj (Nat.add_le_add_left hm k), hS.tr_mul]
 
 /-- **The multiples of `Mₘ` by `Iᵏ`**, read in a degree `n ≤ k + m`: the `R`-submodule of `Mₙ`
@@ -92,11 +92,11 @@ of [Stacks, Tag 02OA] is that `mulSpan (n - c) c n` is everything for `n ≥ c`,
 surjectivity of the multiplication map `Iⁿ⁻ᶜ ⊗ M_c → Mₙ`. -/
 def mulSpan (k m n : ℕ) (h : n ≤ k + m) : Submodule R (M n) :=
   Submodule.span R (Set.range fun q : ↥(I ^ k) × M m ↦
-    S.tr h (S.mul k m ⟨φ q.1, map_mem_map_pow φ I q.1.2⟩ q.2))
+    S.tr h (S.mul k m ⟨φ q.1, map_mem_map_pow φ I q.1.property⟩ q.2))
 
 /-- A single product lies in the span of the products. -/
 theorem mem_mulSpan {k m n : ℕ} (h : n ≤ k + m) (a : ↥(I ^ k)) (y : M m) :
-    S.tr h (S.mul k m ⟨φ a, map_mem_map_pow φ I a.2⟩ y) ∈ S.mulSpan k m n h :=
+    S.tr h (S.mul k m ⟨φ a, map_mem_map_pow φ I a.property⟩ y) ∈ S.mulSpan k m n h :=
   Submodule.subset_span ⟨(a, y), rfl⟩
 
 /-- The span of the products depends on the source degree only through its value. -/
@@ -133,7 +133,7 @@ most `c` generate the system, then `Iⁿ⁻ᶜ · M_c = Mₙ` for every `n ≥ c
 theorem mulSpan_eq_top {t : ℕ} {d : Fin t → ℕ} {x : ∀ i, M (d i)}
     (hgen : ∀ (n : ℕ) (z : M n), ∃ a : ∀ i : Fin t, ↥(I ^ (n - d i)),
       z = ∑ i, S.tr (show n ≤ n - d i + d i by omega)
-        (S.mul (n - d i) (d i) ⟨φ (a i), map_mem_map_pow φ I (a i).2⟩ (x i)))
+        (S.mul (n - d i) (d i) ⟨φ (a i), map_mem_map_pow φ I (a i).property⟩ (x i)))
     {c : ℕ} (hc : ∀ i, d i ≤ c) (n : ℕ) (hn : c ≤ n) :
     S.mulSpan (n - c) c n (show n ≤ n - c + c by omega) = ⊤ := by
   refine eq_top_iff.2 fun z _ ↦ ?_
@@ -143,10 +143,10 @@ theorem mulSpan_eq_top {t : ℕ} {d : Fin t → ℕ} {x : ∀ i, M (d i)}
   have hdi : d i ≤ c := hc i
   have hmem : ((a i : A)) ∈ I ^ (n - c) * I ^ (c - d i) := by
     rw [← pow_add, show (n - c) + (c - d i) = n - d i by omega]
-    exact (a i).2
+    exact (a i).property
   have hle : n ≤ (n - c) + ((c - d i) + d i) := by omega
   have hin := S.tr_mul_mem_mulSpan (k := n - c) (l := c - d i) (j := n - d i) (m := d i)
-    (by omega) (show n ≤ n - d i + d i by omega) hle (x i) (a i) hmem (a i).2
+    (by omega) (show n ≤ n - d i + d i by omega) hle (x i) (a i) hmem (a i).property
   rwa [S.mulSpan_congr (show (c - d i) + d i = c by omega) hle
     (show n ≤ n - c + c by omega)] at hin
 
@@ -157,7 +157,7 @@ the commutation `tr ∘ mul = mul ∘ tr` and the law `tr_mul_self`. -/
 theorem range_tr_le (hS : S.IsTrMulCompatible) {t : ℕ} {d : Fin t → ℕ} {x : ∀ i, M (d i)}
     (hgen : ∀ (n : ℕ) (z : M n), ∃ a : ∀ i : Fin t, ↥(I ^ (n - d i)),
       z = ∑ i, S.tr (show n ≤ n - d i + d i by omega)
-        (S.mul (n - d i) (d i) ⟨φ (a i), map_mem_map_pow φ I (a i).2⟩ (x i)))
+        (S.mul (n - d i) (d i) ⟨φ (a i), map_mem_map_pow φ I (a i).property⟩ (x i)))
     {c : ℕ} (hc : ∀ i, d i ≤ c) (n m : ℕ) (hnm : c ≤ n + m) :
     LinearMap.range (S.tr (Nat.le_add_right n m)) ≤
       (I.map φ) ^ (m - (c - n)) • (⊤ : Submodule R (M n)) := by
@@ -174,7 +174,7 @@ theorem range_tr_le (hS : S.IsTrMulCompatible) {t : ℕ} {d : Fin t → ℕ} {x 
     rw [S.tr_tr (Nat.le_add_right n m) hle,
       S.tr_tr_mul hS (le_max_left n c) (Nat.le_add_left n (n + m - max n c)) u y,
       hS.tr_mul_self, ← hk]
-    exact Submodule.smul_mem_smul (map_mem_map_pow φ I u.2) Submodule.mem_top
+    exact Submodule.smul_mem_smul (map_mem_map_pow φ I u.property) Submodule.mem_top
   rintro w ⟨z, rfl⟩
   exact key (by rw [S.mulSpan_eq_top hgen hc'gen (n + m) hc'le]; exact Submodule.mem_top)
 
@@ -186,7 +186,7 @@ theorem exists_pow_generators [IsNoetherianRing A] (hfin : S.IsReesFinite) :
     ∃ (t : ℕ) (d : Fin t → ℕ) (x : ∀ i, M (d i)),
       ∀ (n : ℕ) (z : M n), ∃ a : ∀ i : Fin t, ↥(I ^ (n - d i)),
         z = ∑ i, S.tr (show n ≤ n - d i + d i by omega)
-          (S.mul (n - d i) (d i) ⟨φ (a i), map_mem_map_pow φ I (a i).2⟩ (x i)) := by
+          (S.mul (n - d i) (d i) ⟨φ (a i), map_mem_map_pow φ I (a i).property⟩ (x i)) := by
   let inst := S.gmodule
   have hfin' : Module.Finite (⨁ n, ↥(reesGrading I n)) (⨁ n, M n) := hfin
   have hnoeth : IsNoetherianRing (⨁ n, ↥(reesGrading I n)) :=

@@ -190,7 +190,7 @@ private lemma exists_isIntegral_smul_of_isIntegral_algebraMap {R S T : Type*} [C
     rw [← Polynomial.aeval_algebraMap_apply]; exact hPe
   obtain ⟨c, hc⟩ :=
     (IsLocalization.map_eq_zero_iff (Algebra.algebraMapSubmonoid S M) T _).mp h0
-  obtain ⟨w, hwM, hwc⟩ := c.2
+  obtain ⟨w, hwM, hwc⟩ := c.property
   rw [← hwc] at hc
   refine ⟨⟨w, hwM⟩, ?_⟩
   change IsIntegral R (algebraMap R S w * y)
@@ -305,7 +305,7 @@ public theorem solution {R S : Type*} [CommRing R] [CommRing S] [Algebra R S]
     (Sₘ := Localization (Algebra.algebraMapSubmonoid S 𝔭.primeCompl)) 𝔭.primeCompl x
   obtain ⟨s, hs⟩ := ‹Algebra.FiniteType R S›.out
   -- One denominator per generator; their product is the `g` of the statement.
-  refine ⟨∏ x ∈ s, (w x : R), Submonoid.prod_mem _ fun x _ => (w x).2,
+  refine ⟨∏ x ∈ s, (w x : R), Submonoid.prod_mem _ fun x _ => (w x).property,
     fun Rg Sg _ _ _ _ _ _ =>
       finite_awayMap_of_isIntegral_smul hs s.finite_toSet _ (fun x hx => ?_) Rg Sg⟩
   rw [← Finset.prod_erase_mul s _ hx, mul_smul]

@@ -124,7 +124,7 @@ theorem isFractionRing_adjoinRoot (hq : q = p.map (algebraMap R K)) (e : A ≃+*
   let := isDomain_of_ringEquiv K hq e hp
   refine ⟨⟨fun y => ?_, fun z => ?_, fun {_ _} h => ⟨1, by rw [hinj h]⟩⟩⟩
   · exact isUnit_iff_ne_zero.mpr fun hy =>
-      nonZeroDivisors.ne_zero y.2 (hinj (by rw [hy, map_zero]))
+      nonZeroDivisors.ne_zero y.property (hinj (by rw [hy, map_zero]))
   · obtain ⟨g, rfl⟩ := AdjoinRoot.mk_surjective z
     obtain ⟨b, hb, hbg⟩ := IsLocalization.integerNormalization_spec (nonZeroDivisors R) g
     have hbne : algebraMap R K b ≠ 0 :=

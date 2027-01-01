@@ -51,14 +51,14 @@ variable {C : Type uu} [Category.{vv} C] {D : Type uu'} [Category.{vv'} D]
 underlying sheaf of sets. -/
 def globalSectionHom (a : Stacks.Cohomology.SiteModules.GlobalSectionRing O) :
     ⊤_ (Sheaf K (Type ww')) ⟶ ringSheaf O :=
-  constHom (E := ringSheaf O) (fun X ↦ a.1 X) (fun g ↦ a.2 g)
+  constHom (E := ringSheaf O) (fun X ↦ a.val X) (fun g ↦ a.property g)
 
 /-- Over `X`, the morphism `globalSectionHom O a` sends the section of the terminal sheaf to the
 value of `a` over `X`. -/
 @[simp]
 lemma sectionsFunctor_map_globalSectionHom (a : Stacks.Cohomology.SiteModules.GlobalSectionRing O)
     (X : Dᵒᵖ) (p : (sectionsFunctor K X).obj (⊤_ (Sheaf K (Type ww')))) :
-    (sectionsFunctor K X).map (globalSectionHom O a) p = a.1 X := rfl
+    (sectionsFunctor K X).map (globalSectionHom O a) p = a.val X := rfl
 
 /-- The section over `X` of `Φ O` obtained by applying `Φ` to a global section of `O`. -/
 def pullbackGlobalSectionApp (a : Stacks.Cohomology.SiteModules.GlobalSectionRing O) (X : Cᵒᵖ) :
@@ -80,14 +80,9 @@ omit [J.HasSheafCompose (forget RingCat.{ww})] in
 terminal sheaf under `Φ (globalSectionHom O a)`. -/
 lemma pullbackGlobalSection_apply (a : Stacks.Cohomology.SiteModules.GlobalSectionRing O)
     (X : Cᵒᵖ) :
-    (pullbackGlobalSection J Φ O a).1 X =
+    (pullbackGlobalSection J Φ O a).val X =
       (Φ ⋙ sectionsFunctor J X).map (globalSectionHom O a) default := rfl
 
-set_option synthInstance.maxHeartbeats 400000 in
--- instance search for `HasLimitsOfShape (Discrete _) (Dᵒᵖ ⥤ RingCat)` on the sections functor
--- unfolds the site modules and exceeds the default limit
-set_option maxHeartbeats 1600000 in
--- the closing `rfl` unfolds the site modules and times out at `isDefEq` under the default limit
 /-- The morphism of a product of global sections `a * b` is the pairing of the morphisms of `a`
 and `b` followed by the multiplication of `O`. -/
 lemma globalSectionHom_mul (a b : Stacks.Cohomology.SiteModules.GlobalSectionRing O) :
@@ -97,11 +92,6 @@ lemma globalSectionHom_mul (a b : Stacks.Cohomology.SiteModules.GlobalSectionRin
   rw [Functor.map_comp_apply, map_lift_apply, sectionsFunctor_map_ringMulHom]
   rfl
 
-set_option synthInstance.maxHeartbeats 400000 in
--- instance search for `HasLimitsOfShape (Discrete _) (Dᵒᵖ ⥤ RingCat)` on the sections functor
--- unfolds the site modules and exceeds the default limit
-set_option maxHeartbeats 1600000 in
--- the closing `rfl` unfolds the site modules and times out at `isDefEq` under the default limit
 /-- The morphism of a sum of global sections `a + b` is the pairing of the morphisms of `a` and
 `b` followed by the addition of `O`. -/
 lemma globalSectionHom_add (a b : Stacks.Cohomology.SiteModules.GlobalSectionRing O) :

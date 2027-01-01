@@ -308,7 +308,7 @@ private noncomputable def isColimit_moduleExtensionAddGroupCocone {A : Type u} [
           (map_add _ x y).symm
 
 private noncomputable def adequateKernelEmbedding {A : Type u} [CommRing A]
-    (F : AdequateFunctor.ModuleValuedFunctor.{w, v} A)
+    (F : PresheafOfModules.{w} (AdequateFunctor.algebraRingDiagram.{v} A))
     {M N : ModuleCat.{max u v w} A} (f : M ⟶ N)
     (e :
       (AdequateFunctor.presheafOfModulesUliftFunctor.{max u v}
@@ -322,7 +322,7 @@ private noncomputable def adequateKernelEmbedding {A : Type u} [CommRing A]
     ((eX.hom.toAddMonoidHom).comp (AddEquiv.ulift.symm.toAddMonoidHom))
 
 private theorem adequateKernelEmbedding_naturality {A : Type u} [CommRing A]
-    (F : AdequateFunctor.ModuleValuedFunctor.{w, v} A)
+    (F : PresheafOfModules.{w} (AdequateFunctor.algebraRingDiagram.{v} A))
     {M N : ModuleCat.{max u v w} A} (f : M ⟶ N)
     (e :
       (AdequateFunctor.presheafOfModulesUliftFunctor.{max u v}
@@ -362,7 +362,7 @@ private theorem exists_kernel_ι_app_eq {C : Type i} [Category.{j} C] {R : Cᵒ�
   rfl
 
 private theorem adequateKernelEmbedding_injective {A : Type u} [CommRing A]
-    (F : AdequateFunctor.ModuleValuedFunctor.{w, v} A)
+    (F : PresheafOfModules.{w} (AdequateFunctor.algebraRingDiagram.{v} A))
     {M N : ModuleCat.{max u v w} A} (f : M ⟶ N)
     (e : (AdequateFunctor.presheafOfModulesUliftFunctor.{max u v}
       (AdequateFunctor.algebraRingDiagram A)).obj F ≅
@@ -407,7 +407,7 @@ private theorem adequateKernelEmbedding_injective {A : Type u} [CommRing A]
   exact ULift.up_injective (he (hK h))
 
 private theorem adequate_exists_stage_preimage {A : Type u} [CommRing A]
-    (F : AdequateFunctor.ModuleValuedFunctor.{w, v} A)
+    (F : PresheafOfModules.{w} (AdequateFunctor.algebraRingDiagram.{v} A))
     {I : Type i} [Category.{j} I] [IsFiltered I]
     [UnivLE.{i, max u v}] [UnivLE.{j, max u v}]
     (D : I ⥤ ((CommAlgCat.{max u v} A)ᵒᵖ)ᵒᵖ) {c : Cocone D} (hc : IsColimit c)
@@ -536,7 +536,7 @@ private theorem adequate_exists_stage_preimage {A : Type u} [CommRing A]
   simpa [z] using htransport
 
 private theorem adequate_exists_stage_eq {A : Type u} [CommRing A]
-    (F : AdequateFunctor.ModuleValuedFunctor.{w, v} A)
+    (F : PresheafOfModules.{w} (AdequateFunctor.algebraRingDiagram.{v} A))
     {I : Type i} [Category.{j} I] [IsFiltered I]
     [UnivLE.{i, max u v}] [UnivLE.{j, max u v}]
     {D : I ⥤ ((CommAlgCat.{max u v} A)ᵒᵖ)ᵒᵖ} {c : Cocone D} (hc : IsColimit c)
@@ -600,7 +600,7 @@ private theorem adequate_exists_stage_eq {A : Type u} [CommRing A]
 its underlying additive groups. -/
 @[stacks 06UU]
 public theorem isColimit_mapCocone_of_isAdequate
-    {A : Type u} [CommRing A] (F : AdequateFunctor.ModuleValuedFunctor.{w, v} A)
+    {A : Type u} [CommRing A] (F : PresheafOfModules.{w} (AdequateFunctor.algebraRingDiagram.{v} A))
     (hF : AdequateFunctor.IsAdequate (𝟭 _) F)
     {I : Type i} [Category.{j} I] [IsFiltered I]
     [UnivLE.{i, max u v}] [UnivLE.{j, max u v}]
@@ -736,19 +736,17 @@ private noncomputable def diagramHLinear
     (Fin d.m → A) →ₗ[A] N :=
   (Pi.basisFun A (Fin d.m)).constr A d.h
 
-set_option linter.checkUnivs false in
 private noncomputable def liftFreeMap
     {A : Type u} [CommRing A] (n m : ℕ)
     (f : (Fin n → A) →ₗ[A] (Fin m → A)) :
-  AdequateFunctor.finiteFreeModule.{max u v w} A n ⟶
-      AdequateFunctor.finiteFreeModule.{max u v w} A m :=
-  (ModuleCat.uliftFunctor.{max u v w, u} A).map (ModuleCat.ofHom f)
+  AdequateFunctor.finiteFreeModule.{max u v} A n ⟶
+      AdequateFunctor.finiteFreeModule.{max u v} A m :=
+  (ModuleCat.uliftFunctor.{max u v, u} A).map (ModuleCat.ofHom f)
 
-set_option linter.checkUnivs false in
 private noncomputable def liftFreeToModule
-    {A : Type u} [CommRing A] {M : ModuleCat.{max u v w} A} (n : ℕ)
+    {A : Type u} [CommRing A] {M : ModuleCat.{max u v} A} (n : ℕ)
     (f : (Fin n → A) →ₗ[A] M) :
-    AdequateFunctor.finiteFreeModule.{max u v w} A n ⟶ M :=
+    AdequateFunctor.finiteFreeModule.{max u v} A n ⟶ M :=
   ModuleCat.ofHom (f.comp ULift.moduleEquiv.toLinearMap)
 
 private noncomputable def diagramQ
@@ -759,7 +757,7 @@ private noncomputable def diagramQ
         (AdequateFunctor.moduleExtensionFunctor.{max u v w, v} A).obj
           (AdequateFunctor.finiteFreeModule.{max u v w} A d.m) :=
   (AdequateFunctor.moduleExtensionFunctor.{max u v w, v} A).map
-    (liftFreeMap.{u, v, w} (A := A) d.n d.m
+    (liftFreeMap.{u, max v w} (A := A) d.n d.m
       (diagramQLinear.{u, max u v w} M N φ d))
 
 private noncomputable def diagramG
@@ -769,7 +767,7 @@ private noncomputable def diagramG
       (AdequateFunctor.finiteFreeModule.{max u v w} A d.n) ⟶
         (AdequateFunctor.moduleExtensionFunctor.{max u v w, v} A).obj M :=
   (AdequateFunctor.moduleExtensionFunctor.{max u v w, v} A).map
-    (liftFreeToModule.{u, v, w} (A := A) d.n
+    (liftFreeToModule.{u, max v w} (A := A) d.n
       (diagramGLinear.{u, max u v w} M N φ d))
 
 private noncomputable def diagramH
@@ -779,12 +777,12 @@ private noncomputable def diagramH
       (AdequateFunctor.finiteFreeModule.{max u v w} A d.m) ⟶
         (AdequateFunctor.moduleExtensionFunctor.{max u v w, v} A).obj N :=
   (AdequateFunctor.moduleExtensionFunctor.{max u v w, v} A).map
-    (liftFreeToModule.{u, v, w} (A := A) d.m
+    (liftFreeToModule.{u, max v w} (A := A) d.m
       (diagramHLinear.{u, max u v w} M N φ d))
 
 private noncomputable def finiteKernelDiagramMap
     {A : Type u} [CommRing A] [Small.{max u v w} A] {M N : ModuleCat.{max u v w} A}
-    {φ : M ⟶ N} (F : AdequateFunctor.ModuleValuedFunctor.{w, v} A)
+    {φ : M ⟶ N} (F : PresheafOfModules.{w} (AdequateFunctor.algebraRingDiagram.{v} A))
     (e : (AdequateFunctor.presheafOfModulesUliftFunctor.{max u v, w}
       (AdequateFunctor.algebraRingDiagram.{v} A)).obj F ≅
         kernel ((AdequateFunctor.moduleExtensionFunctor.{max u v w, v} A).map φ))
@@ -799,11 +797,11 @@ private noncomputable def finiteKernelDiagramMap
     ext i
     simp [diagramQLinear, diagramGLinear, diagramHLinear, d.comm]
   have hraw :
-      liftFreeMap.{u, v, w} (A := A) d.n d.m
+      liftFreeMap.{u, max v w} (A := A) d.n d.m
           (diagramQLinear.{u, max u v w} M N φ d) ≫
-        liftFreeToModule.{u, v, w} (A := A) d.m
+        liftFreeToModule.{u, max v w} (A := A) d.m
           (diagramHLinear.{u, max u v w} M N φ d) =
-      liftFreeToModule.{u, v, w} (A := A) d.n
+      liftFreeToModule.{u, max v w} (A := A) d.n
         (diagramGLinear.{u, max u v w} M N φ d) ≫ φ := by
     ext p
     let down : ULift.{max u v w} (Fin d.n → A) ≃ₗ[A] (Fin d.n → A) :=
@@ -823,7 +821,7 @@ private noncomputable def finiteKernelDiagramMap
 
 private lemma exists_diagram_tensor_preimage
     {A : Type u} [CommRing A] [Small.{max u v w} A] {M N : ModuleCat.{max u v w} A}
-    {φ : M ⟶ N} (F : AdequateFunctor.ModuleValuedFunctor.{w, v} A)
+    {φ : M ⟶ N} (F : PresheafOfModules.{w} (AdequateFunctor.algebraRingDiagram.{v} A))
     (e : (AdequateFunctor.presheafOfModulesUliftFunctor.{max u v, w}
       (AdequateFunctor.algebraRingDiagram.{v} A)).obj F ≅
         kernel ((AdequateFunctor.moduleExtensionFunctor.{max u v w, v} A).map φ))
@@ -1052,11 +1050,11 @@ private lemma exists_diagram_tensor_preimage
     simpa [castN] using hGLright j
   refine ⟨d, z, ?_, ?_⟩
   · change (((AdequateFunctor.moduleExtensionFunctor.{max u v w, v} A).map
-      (liftFreeMap.{u, v, w} (A := A) d.n d.m
+      (liftFreeMap.{u, max v w} (A := A) d.n d.m
           (diagramQLinear.{u, max u v w} M N φ d))).app X).hom z = 0
     rw [show z = zLeft + zRight by rfl]
     rw [(((AdequateFunctor.moduleExtensionFunctor.{max u v w, v} A).map
-      (liftFreeMap.{u, v, w} (A := A) d.n d.m
+      (liftFreeMap.{u, max v w} (A := A) d.n d.m
         (diagramQLinear.{u, max u v w} M N φ d))).app X).hom.map_add zLeft zRight,
       map_sum, map_sum]
     change (∑ i : Fin r, b i ⊗ₜ[A]
@@ -1101,11 +1099,11 @@ private lemma exists_diagram_tensor_preimage
     rw [hneg]
     exact add_neg_cancel _
   · change (((AdequateFunctor.moduleExtensionFunctor.{max u v w, v} A).map
-      (liftFreeToModule.{u, v, w} (A := A) d.n (diagramGLinear.{u, max u v w} M N φ d))).app X).hom
-        z = w₀
+      (liftFreeToModule.{u, max v w} (A := A) d.n
+        (diagramGLinear.{u, max u v w} M N φ d))).app X).hom z = w₀
     rw [show z = zLeft + zRight by rfl]
     rw [(((AdequateFunctor.moduleExtensionFunctor.{max u v w, v} A).map
-      (liftFreeToModule.{u, v, w} (A := A) d.n
+      (liftFreeToModule.{u, max v w} (A := A) d.n
         (diagramGLinear.{u, max u v w} M N φ d))).app X).hom.map_add zLeft zRight,
       map_sum, map_sum]
     change (∑ i : Fin r, b i ⊗ₜ[A]
@@ -1137,10 +1135,10 @@ linearly adequate functors. -/
 @[stacks 06UX]
 public lemma exists_coproduct_linearlyAdequate_surjective
     {A : Type u} [CommRing A]
-    (F : AdequateFunctor.ModuleValuedFunctor.{w, v} A)
+    (F : PresheafOfModules.{w} (AdequateFunctor.algebraRingDiagram.{v} A))
     (hF : AdequateFunctor.IsAdequate (𝟭 _) F) :
     ∃ (ι : Type (max u v w))
-      (L : ι → AdequateFunctor.ModuleValuedFunctor.{max u v w, v} A),
+      (L : ι → PresheafOfModules.{max u v w} (AdequateFunctor.algebraRingDiagram.{v} A)),
       (∀ i, AdequateFunctor.IsLinearlyAdequate (𝟭 _) (L i)) ∧
         ∃ (f : (∐ L) ⟶
           (AdequateFunctor.presheafOfModulesUliftFunctor.{max u v, w}
@@ -1154,8 +1152,8 @@ public lemma exists_coproduct_linearlyAdequate_surjective
       change U.obj F ≅ kernel ((AdequateFunctor.moduleExtensionFunctor.{max u v w, v} A).map φ) at e
       let ι : Type (max u v w) :=
         FiniteKernelDiagram.{u, max u v w} M N φ
-      let L : ι → AdequateFunctor.ModuleValuedFunctor.{max u v w, v} A := fun d =>
-        kernel (diagramQ.{u, v, w} d)
+      let L : ι → PresheafOfModules.{max u v w} (AdequateFunctor.algebraRingDiagram.{v} A) :=
+        fun d => kernel (diagramQ.{u, v, w} d)
       have hL (d : ι) : AdequateFunctor.IsLinearlyAdequate (𝟭 _) (L d) :=
         (AdequateFunctor.isLinearlyAdequate_iff (A := A) (F := L d)).2
           ⟨d.n, d.m, diagramQ.{u, v, w} d, ⟨Iso.refl _⟩⟩

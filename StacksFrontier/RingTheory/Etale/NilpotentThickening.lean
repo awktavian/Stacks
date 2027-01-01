@@ -120,7 +120,7 @@ theorem isBaseChange_ker_of_isBaseChange
   have hL : ∀ (b : B') (i : RingHom.ker (algebraMap A' A)), L (b ⊗ₜ i) = b • f i := fun b i ↦ by
     simp [L, LinearMap.liftBaseChange_tmul]
   have hIN : ∀ (i : RingHom.ker (algebraMap A' A)) (n : N), (i : A') • n = 0 := fun i n ↦ by
-    rw [← algebraMap_smul A, show algebraMap A' A i = 0 from i.2, zero_smul]
+    rw [← algebraMap_smul A, show algebraMap A' A i = 0 from i.property, zero_smul]
   have hspan : ∀ (m : M) (j : RingHom.ker (algebraMap B' B)), Φ j = m →
       j ∈ Submodule.span B' (Set.range f) := by
     intro m
@@ -165,7 +165,7 @@ theorem isBaseChange_ker_of_isBaseChange
     obtain ⟨y, rfl⟩ := (hex x).1 hx
     clear hx
     induction y using TensorProduct.inductionOn with
-    | tmul j n => simpa using hJN ⟨j, j.2⟩ n
+    | tmul j n => simpa using hJN ⟨j, j.property⟩ n
     | add y z hy hz => rw [map_add, hy, hz, add_zero]
   have hcommute : ∀ x, hres.equiv (κ₃ (κ₂ (κ₁ x))) = Φ (L x) := by
     intro x
@@ -200,7 +200,7 @@ theorem isBaseChange_ker_of_isBaseChange_of_glue
     IsBaseChange B' f := by
   classical
   have hI : RingHom.ker (algebraMap A' A) ^ 2 = ⊥ :=
-    sq_eq_bot_of_injective_of_map_mem hinj (fun x hx ↦ hf ⟨x, hx⟩ ▸ (f ⟨x, hx⟩).2) hJ
+    sq_eq_bot_of_injective_of_map_mem hinj (fun x hx ↦ hf ⟨x, hx⟩ ▸ (f ⟨x, hx⟩).property) hJ
   have hex : ∀ i : RingHom.ker (algebraMap A' A), ∃ n, res n = Φ (f i) := fun i ↦
     (hEq (f i)).1 ⟨i, (hf i).symm⟩
   let g : RingHom.ker (algebraMap A' A) → N := fun i ↦ (hex i).choose
@@ -227,7 +227,7 @@ theorem isBaseChange_ker_of_isBaseChange_of_glue
       rw [RingHom.mem_ker]
       apply hAB
       rw [hAB', ha, map_zero]
-      exact (Φ.symm (res n)).2
+      exact (Φ.symm (res n)).property
     refine ⟨⟨a, hak⟩, hresinj ?_⟩
     change res (g _) = res n
     rw [hg, show f ⟨a, hak⟩ = Φ.symm (res n) from Subtype.ext ((hf _).trans ha),
@@ -329,7 +329,7 @@ variable {A' B' C' A B E : Type u} [CommRing A'] [CommRing B'] [CommRing C'] [Co
 def kerRestrict : RingHom.ker (algebraMap A' A) →ₗ[A'] RingHom.ker (algebraMap B' B) where
   toFun x := ⟨algebraMap A' B' x, by
     rw [RingHom.mem_ker, ← IsScalarTower.algebraMap_apply, IsScalarTower.algebraMap_apply A' A B,
-      show algebraMap A' A x = 0 from x.2, map_zero]⟩
+      show algebraMap A' A x = 0 from x.property, map_zero]⟩
   map_add' x y := Subtype.ext (map_add _ _ _)
   map_smul' a x := Subtype.ext (by simp [Algebra.smul_def])
 
@@ -367,7 +367,7 @@ theorem etale_and_bijective_lift_of_isBaseChange [Algebra.Etale A B]
   classical
   set I := RingHom.ker (algebraMap A' A)
   set J := RingHom.ker (algebraMap B' B)
-  have hIJ : ∀ x ∈ I, algebraMap A' B' x ∈ J := fun x hx ↦ (kerRestrict ⟨x, hx⟩).2
+  have hIJ : ∀ x ∈ I, algebraMap A' B' x ∈ J := fun x hx ↦ (kerRestrict ⟨x, hx⟩).property
   have hI : I ^ 2 = ⊥ := sq_eq_bot_of_injective_of_map_mem hinj hIJ hJ
   have hInil : IsNilpotent I := ⟨2, by rw [hI, Ideal.zero_eq_bot]⟩
   have het : Algebra.Etale A' B' :=
@@ -393,7 +393,7 @@ theorem etale_and_bijective_lift_of_isBaseChange [Algebra.Etale A B]
       refine le_antisymm (fun j hj ↦ ?_) (Ideal.map_le_iff_le_comap.2 fun x hx ↦ hIJ x hx)
       refine hbc.inductionOn (⟨j, hj⟩ : J)
         (motive := fun y : J ↦ (y : B') ∈ I.map (algebraMap A' B'))
-        (fun m ↦ Ideal.mem_map_of_mem _ m.2) (fun b y hy ↦ ?_) (fun y z hy hz ↦ ?_)
+        (fun m ↦ Ideal.mem_map_of_mem _ m.property) (fun b y hy ↦ ?_) (fun y z hy hz ↦ ?_)
       · exact Ideal.mul_mem_left _ b hy
       · exact add_mem hy hz
     let iso := (CommRingCat.isPushout_tensorProduct A B B).isoIsPushout _ _ hpo

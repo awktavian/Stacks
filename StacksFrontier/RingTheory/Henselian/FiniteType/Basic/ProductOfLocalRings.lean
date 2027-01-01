@@ -31,13 +31,11 @@ the decomposition of a finite type algebra as `(Π i, Aᵢ) × B` (Stacks Tag 04
 
 universe u v
 
-/-- An element lying in every maximal ideal lies in the Jacobson radical of `⊥`. -/
-private theorem mem_jacobson_bot_of_forall_isMaximal {S : Type*} [CommRing S] {x : S}
-    (h : ∀ M : Ideal S, M.IsMaximal → x ∈ M) : x ∈ (⊥ : Ideal S).jacobson := by
-  rw [Ideal.jacobson, Submodule.mem_sInf]
-  intro M hM
-  simp only [Set.mem_ofPred_eq] at hM
-  exact h M hM.right
+/-- An element lying in every maximal ideal lies in the Jacobson radical. -/
+private theorem mem_jacobson_of_forall_isMaximal {S : Type*} [CommRing S] {x : S}
+    (h : ∀ M : Ideal S, M.IsMaximal → x ∈ M) : x ∈ Ring.jacobson S := by
+  rw [Ring.jacobson_eq_sInf_isMaximal, Submodule.mem_sInf]
+  exact h
 
 /-- An idempotent of the closed fibre is the join of the primitive idempotents at the finitely
 many primes it avoids, so it lifts as soon as those primitives do. For `A` module-finite over the
@@ -254,11 +252,11 @@ lemma fibre_idempotent_lift_of_primitive
       rw [heq] at hd
       simpa using (Ideal.neg_mem_iff p).mp hd
   have hsub_mem_jac : (π e - ex) ∈
-      (⊥ : Ideal (A ⧸ (IsLocalRing.maximalIdeal R).map (algebraMap R A))).jacobson := by
-    exact mem_jacobson_bot_of_forall_isMaximal hsub_all_max
+      Ring.jacobson (A ⧸ (IsLocalRing.maximalIdeal R).map (algebraMap R A)) := by
+    exact mem_jacobson_of_forall_isMaximal hsub_all_max
   have hnil : IsNilpotent (π e - ex) := by
-    obtain ⟨k, hk⟩ := (IsArtinianRing.isNilpotent_jacobson_bot
-      (R := A ⧸ (IsLocalRing.maximalIdeal R).map (algebraMap R A)))
+    obtain ⟨k, hk⟩ := (IsArtinianRing.isNilpotent_jacobson
+      (A ⧸ (IsLocalRing.maximalIdeal R).map (algebraMap R A)))
     exact ⟨k, by
       have hmem := Ideal.pow_mem_pow hsub_mem_jac k
       rw [hk] at hmem
@@ -371,10 +369,9 @@ lemma henselian_lift_coi_of_single
     · have hsmul : (⊤ : Submodule R A) ≤ (IsLocalRing.maximalIdeal R) • ⊤ := by
         rw [Ideal.smul_top_eq_map, ← hI, htop]; intro x _; trivial
       have hfg : (⊤ : Submodule R A).FG := Module.Finite.fg_top
-      have hjac : (IsLocalRing.maximalIdeal R) ≤ (⊥ : Ideal R).jacobson := by
-        rw [IsLocalRing.jacobson_eq_maximalIdeal ⊥ bot_ne_top]
       have hbot : (⊤ : Submodule R A) = ⊥ :=
-        Submodule.eq_bot_of_le_smul_of_le_jacobson_bot _ _ hfg hsmul hjac
+        Submodule.eq_bot_of_le_smul_of_le_jacobson _ _ hfg hsmul
+          (IsLocalRing.ringJacobson_eq_maximalIdeal R).ge
       exact (Submodule.subsingleton_iff R).mp (subsingleton_iff_bot_eq_top.mp hbot.symm)
   -- complete orthogonal lift (mirror `CompleteOrthogonalIdempotents.lift_of_isNilpotent_ker_aux`)
   have coiLift : ∀ {m : ℕ} {e : Fin m → A ⧸ I}, CompleteOrthogonalIdempotents e →
@@ -488,18 +485,18 @@ lemma lifted_factor_isLocalRing
       exact IsLocalRing.eq_maximalIdeal
         (Ideal.isMaximal_under_of_isIntegral_of_isMaximal (R := R) M)
     rw [Ideal.map_le_iff_le_comap, hcomap]
-  -- mkS of an element of 𝔪A lands in jacobson ⊥
+  -- mkS of an element of 𝔪A lands in the Jacobson radical
   have hmkSjac : ∀ m ∈ (IsLocalRing.maximalIdeal R).map (algebraMap R A),
-      mkS m ∈ (⊥ : Ideal (A ⧸ I1)).jacobson := by
+      mkS m ∈ Ring.jacobson (A ⧸ I1) := by
     intro m hm
     have hmem : mkS m ∈ (IsLocalRing.maximalIdeal R).map (algebraMap R (A ⧸ I1)) := by
       have hmapmap : ((IsLocalRing.maximalIdeal R).map (algebraMap R A)).map mkS
           = (IsLocalRing.maximalIdeal R).map (algebraMap R (A ⧸ I1)) := by
         rw [Ideal.map_map, hmkS]; rfl
       rw [← hmapmap]; exact Ideal.mem_map_of_mem mkS hm
-    exact mem_jacobson_bot_of_forall_isMaximal fun M hM => hmax M hM hmem
-  -- kernel of g sits in jacobson ⊥
-  have hkerjac : ∀ x ∈ RingHom.ker g, x ∈ (⊥ : Ideal (A ⧸ I1)).jacobson := by
+    exact mem_jacobson_of_forall_isMaximal fun M hM => hmax M hM hmem
+  -- kernel of g sits in the Jacobson radical
+  have hkerjac : ∀ x ∈ RingHom.ker g, x ∈ Ring.jacobson (A ⧸ I1) := by
     intro x hx
     rw [RingHom.mem_ker] at hx
     obtain ⟨t, rfl⟩ : ∃ t, mkS t = x := by rw [hmkS]; exact Ideal.Quotient.mk_surjective x
@@ -539,7 +536,7 @@ lemma lifted_factor_isLocalRing
       rw [RingHom.mem_ker, map_sub, hab, map_one, sub_self]
     have hunit : IsUnit (a * b) := by
       have hj := hkerjac _ hker
-      have := (Ideal.mem_jacobson_bot.mp hj) 1
+      have := (Ring.mem_jacobson_iff.mp hj) 1
       simpa using this
     exact isUnit_of_mul_isUnit_left hunit
   rcases IsLocalRing.isUnit_or_isUnit_one_sub_self (g a) with h | h

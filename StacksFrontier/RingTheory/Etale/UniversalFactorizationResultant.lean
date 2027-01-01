@@ -105,7 +105,7 @@ theorem isUnit_jacobian_of_formallyUnramified [Finite σ] [FormallyUnramified R 
     intro v
     obtain ⟨c, rfl⟩ := haux v
     obtain ⟨x, rfl⟩ := Extension.Cotangent.mk_surjective c
-    obtain ⟨w, hw⟩ := key x.1 (P.span_range_relation_eq_ker ▸ x.2)
+    obtain ⟨w, hw⟩ := key x.val (P.span_range_relation_eq_ker ▸ x.property)
     exact ⟨w, hw.trans (funext fun i ↦ (P.cotangentComplexAux_apply x i).symm)⟩
   rw [isUnit_jacobian_iff_aevalDifferential_bijective]
   exact OrzechProperty.bijective_of_surjective_endomorphism _ hsurj

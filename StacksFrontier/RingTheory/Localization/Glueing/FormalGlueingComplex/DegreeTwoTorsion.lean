@@ -329,8 +329,9 @@ theorem exists_pow_smul_eq_glueingDifferential_of_cocycle
     rw [← hx j hij, map_smul, map_smul, smul_smul, ← pow_add, Nat.sub_add_cancel (heE j hij)]
   -- the degree-one term with components `x'`
   let w : GlueingTerm f M 1 := fun s ↦
-    cechι f M (show {(Finset.card_eq_one.mp s.2).choose} ⊆ s.val from
-      (Finset.card_eq_one.mp s.2).choose_spec.symm.le) (x' (Finset.card_eq_one.mp s.2).choose)
+    cechι f M (show {(Finset.card_eq_one.mp s.property).choose} ⊆ s.val from
+      (Finset.card_eq_one.mp s.property).choose_spec.symm.le) (x'
+          (Finset.card_eq_one.mp s.property).choose)
   have hw : ∀ j : Fin r, w (singletonIndex j) = x' j := by
     intro j
     have key : ∀ (k : Fin r) (hk : k = j) (h : ({k} : Finset (Fin r)) ⊆ {j}),
@@ -338,7 +339,7 @@ theorem exists_pow_smul_eq_glueingDifferential_of_cocycle
       rintro k rfl h
       rw [cechι_rfl, LinearMap.id_apply]
     exact key _ (Finset.singleton_inj.mp
-      (Finset.card_eq_one.mp (singletonIndex j).2).choose_spec.symm) _
+      (Finset.card_eq_one.mp (singletonIndex j).property).choose_spec.symm) _
   -- on each pair, the defect is killed by a power of `f i`
   have hpair : ∀ s : {s : Finset (Fin r) // s.card = 2}, ∃ m : ℕ,
       f i ^ m • (glueingDifferential f M 1 w s - f i ^ E • z s) = 0 := by

@@ -103,9 +103,9 @@ noncomputable def quotientSpanAlgHomEquiv (s : Set L) :
   toFun f := ⟨f.comp (Ideal.Quotient.mkₐ A _), fun x hx => by
     rw [AlgHom.comp_apply, Ideal.Quotient.mkₐ_eq_mk,
       Ideal.Quotient.eq_zero_iff_mem.2 (Ideal.subset_span hx), map_zero]⟩
-  invFun φ := Ideal.Quotient.liftₐ _ φ.1 fun a ha =>
-    RingHom.mem_ker.1 ((Ideal.span_le (I := RingHom.ker (φ.1 : L →+* R))).2
-      (fun x hx => RingHom.mem_ker.2 (φ.2 x hx)) ha)
+  invFun φ := Ideal.Quotient.liftₐ _ φ.val fun a ha =>
+    RingHom.mem_ker.1 ((Ideal.span_le (I := RingHom.ker (φ.val : L →+* R))).2
+      (fun x hx => RingHom.mem_ker.2 (φ.property x hx)) ha)
   left_inv f := Ideal.Quotient.algHom_ext A (Ideal.Quotient.liftₐ_comp _ _ _)
   right_inv φ := Subtype.ext (Ideal.Quotient.liftₐ_comp _ _ _)
 

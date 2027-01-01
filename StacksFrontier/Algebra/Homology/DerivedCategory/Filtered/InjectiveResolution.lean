@@ -167,14 +167,14 @@ private lemma mono_mapMap_of_isZero_of_notMem {I J : Type*} {X Y : GradedObject 
     · have := hX i hi h
       simp [huX, this.eq_zero_of_src (X.ιMapObj p i j hi)]
   have : IsSplitMono uX := ⟨⟨_, hsplit⟩⟩
-  have : Mono (biproduct.map (fun s : S => φ s.1)) := by
+  have : Mono (biproduct.map (fun s : S => φ s.val)) := by
     rw [Preadditive.mono_iff_cancel_zero]
     intro Z g hg
     refine biproduct.hom_ext _ _ (fun s => ?_)
-    have := hφ s.1
-    rw [← cancel_mono (φ s.1)]
+    have := hφ s.val
+    rw [← cancel_mono (φ s.val)]
     simpa using congrArg (fun t => t ≫ biproduct.π _ s) hg
-  have hsq : GradedObject.mapMap φ p j ≫ uY = uX ≫ biproduct.map (fun s : S => φ s.1) := by
+  have hsq : GradedObject.mapMap φ p j ≫ uY = uX ≫ biproduct.map (fun s : S => φ s.val) := by
     apply GradedObject.mapObj_ext
     intro i hi
     by_cases h : i ∈ S
@@ -684,7 +684,7 @@ private noncomputable def mapObjIsoBiproduct {I J : Type*} [HasFiniteBiproducts 
     classical
     exact X.descMapObj p
       (fun i _ => if h : i ∈ S then biproduct.ι (fun s : S => X s) ⟨i, h⟩ else 0)
-  inv := biproduct.desc (fun s => X.ιMapObj p s j (hS s s.2))
+  inv := biproduct.desc (fun s => X.ιMapObj p s j (hS s s.property))
   hom_inv_id := by
     classical
     apply GradedObject.mapObj_ext
@@ -696,7 +696,7 @@ private noncomputable def mapObjIsoBiproduct {I J : Type*} [HasFiniteBiproducts 
   inv_hom_id := by
     classical
     refine biproduct.hom_ext' _ _ (fun s => ?_)
-    simp [s.2]
+    simp [s.property]
 
 /-- A morphism of graded objects which is a monomorphism in each degree meets each summand of the
 coproduct over a degree `j` in the corresponding summand of its source, provided source and target
@@ -1161,7 +1161,7 @@ private lemma isPullback_diagram_map (b : B ⟶ M) (hB : ∀ n : ℤ, n ≠ 0 �
   have hq₂ : QuasiIso (b.natTrans.app j) :=
     CochainComplex.quasiIso_natTrans_app_of_filteredQuasiIso b hb hBfin hMfin j
   have hτ₃ : QuasiIso (cokernel.map (B.filtration.diagram.map f) (M.filtration.diagram.map f)
-      (b.natTrans.app i) (b.natTrans.app j) (b.natTrans.naturality f)) :=
+      (b.natTrans.app i) (b.natTrans.app j) (b.natTrans.naturality f).symm) :=
     HomologicalComplex.HomologySequence.quasiIso_τ₃ (stepShortComplexMap f b)
       (stepShortComplex_shortExact f B) (stepShortComplex_shortExact f M) hq₁ hq₂
   have hzB : ∀ n : ℤ, n ≠ 0 → IsZero ((cokernel (B.filtration.diagram.map f)).X n) := fun n hn =>

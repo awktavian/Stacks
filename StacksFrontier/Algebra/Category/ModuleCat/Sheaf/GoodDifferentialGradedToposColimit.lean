@@ -89,7 +89,7 @@ namespace SheafOfModules
 
 open DifferentialGradedModule
 
-variable {Y : AlgebraicGeometry.RingedTopos.{v₂, u₂, w}}
+variable {Y : AlgebraicGeometry.RingedSite.{u₂, v₂, w}}
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (CategoryTheory.forget RingCat.{w})]
   [Y.J.HasSheafCompose (CategoryTheory.forget AddCommGrpCat.{w})]
@@ -121,7 +121,7 @@ corepresenting object is isomorphic to it by
 isomorphism. -/
 theorem isGoodToposBaseChange_of_isColimit {D : Type w} [Category.{w} D]
     [HasExactColimitsOfShape D (SheafOfModules.{w} (toRingCat Y.J Y.O))]
-    (hD : ∀ (X : AlgebraicGeometry.RingedTopos.{v₁, u₁, w})
+    (hD : ∀ (X : AlgebraicGeometry.RingedSite.{u₁, v₁, w})
       [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
       [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}] [HasSheafify X.J AddCommGrpCat.{w}],
       HasExactColimitsOfShape D (SheafOfModules.{w} (toRingCat X.J X.O)))

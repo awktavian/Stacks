@@ -189,7 +189,7 @@ theorem exists_sub_eq_of_cocycle [Module.FaithfullyFlat A B]
       counit_coaction := fun k => by rw [hcounit, hco, hΔ₁]
       coassoc := fun k => hP (by rw [hρco, hρmk, hco, hγα₁]) }
   have hdes : ∀ m : d.descended, co (m : K) = (1 : B) ⊗ₜ (m : K) :=
-    fun m => (d.mem_descended_iff).1 m.2
+    fun m => (d.mem_descended_iff).1 m.property
   -- Effectivity: `K = B ⊗[A] M` for the invariants `M`.
   let e : B ⊗[A] d.descended ≃ₗ[B] K := d.equivBaseChange
   have he : ∀ (b : B) (m : d.descended), e (b ⊗ₜ m) = b • (m : K) :=

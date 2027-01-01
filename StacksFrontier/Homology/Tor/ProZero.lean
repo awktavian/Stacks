@@ -103,7 +103,7 @@ theorem lTensor_factor_eq_zero_of_rTensor_subtype_eq_zero
     have h1 : (1 : A ⧸ I ^ n) = (Ideal.Quotient.mk (I ^ n)) 1 := rfl
     rw [K.subtype_apply, h1, TensorProduct.tensorQuotEquivQuotSMul_tmul_mk, one_smul] at hco
     rwa [Submodule.Quotient.mk_eq_zero] at hco
-  have hxm : (x : P) ∈ (I ^ m • K : Submodule A P) := hAR ⟨x.2, hxn⟩
+  have hxm : (x : P) ∈ (I ^ m • K : Submodule A P) := hAR ⟨x.property, hxn⟩
   have hxmK : x ∈ (I ^ m • ⊤ : Submodule A (↥K)) := by
     have hmap : (I ^ m • ⊤ : Submodule A (↥K)).map K.subtype = (I ^ m • K : Submodule A P) := by
       rw [Submodule.map_smul'', Submodule.map_top, Submodule.range_subtype]

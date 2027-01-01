@@ -100,14 +100,14 @@ private def equivIccErase (a b : ℤ) (hab : a ≤ b) :
       {j : ((Finset.Icc a b : Finset ℤ)) //
         j ≠ ⟨b, by simp only [Finset.mem_Icc]; omega⟩} where
   toFun i :=
-    ⟨⟨i.1, by have := Finset.mem_Icc.mp i.2; simp only [Finset.mem_Icc]; omega⟩, by
-      have := Finset.mem_Icc.mp i.2
+    ⟨⟨i.val, by have := Finset.mem_Icc.mp i.property; simp only [Finset.mem_Icc]; omega⟩, by
+      have := Finset.mem_Icc.mp i.property
       simp only [ne_eq, Subtype.mk.injEq]
       omega⟩
   invFun j :=
-    ⟨j.1.1, by
-      have h₁ := Finset.mem_Icc.mp j.1.2
-      have h₂ : (j.1 : ℤ) ≠ b := by simpa only [ne_eq, Subtype.ext_iff] using j.2
+    ⟨j.val.val, by
+      have h₁ := Finset.mem_Icc.mp j.val.property
+      have h₂ : (j.val : ℤ) ≠ b := by simpa only [ne_eq, Subtype.ext_iff] using j.property
       simp only [Finset.mem_Icc]
       omega⟩
   left_inv _ := rfl
@@ -115,20 +115,20 @@ private def equivIccErase (a b : ℤ) (hab : a ≤ b) :
 
 /-- Splitting off the summand of index `b` from a biproduct indexed by `Finset.Icc a b`. -/
 private noncomputable def biproductIccIso (F : ℤ → D) (a b : ℤ) (hab : a ≤ b) :
-    (⨁ fun i : (Finset.Icc a b : Finset ℤ) => F i.1) ≅
-      (⨁ fun i : (Finset.Icc a (b - 1) : Finset ℤ) => F i.1) ⊞ F b :=
+    (⨁ fun i : (Finset.Icc a b : Finset ℤ) => F i.val) ≅
+      (⨁ fun i : (Finset.Icc a (b - 1) : Finset ℤ) => F i.val) ⊞ F b :=
   biproductIsoBiprodRestrict _ ⟨b, by simp only [Finset.mem_Icc]; omega⟩ ≪≫
     biprod.mapIso (biproduct.whiskerEquiv
-      (g := fun i : (Finset.Icc a (b - 1) : Finset ℤ) => F i.1)
+      (g := fun i : (Finset.Icc a (b - 1) : Finset ℤ) => F i.val)
       (equivIccErase a b hab).symm fun _ => Iso.refl _) (Iso.refl _)
 
 omit [HasBinaryBiproducts D] in
 /-- A biproduct indexed by an empty `Finset.Icc a b` is a zero object. -/
 private lemma isZero_biproductIcc (F : ℤ → D) (a b : ℤ) (hab : b < a) :
-    IsZero (⨁ fun i : (Finset.Icc a b : Finset ℤ) => F i.1) := by
+    IsZero (⨁ fun i : (Finset.Icc a b : Finset ℤ) => F i.val) := by
   rw [IsZero.iff_id_eq_zero]
   refine biproduct.hom_ext _ _ fun j => ?_
-  have := Finset.mem_Icc.mp j.2
+  have := Finset.mem_Icc.mp j.property
   omega
 
 end
@@ -296,7 +296,7 @@ private lemma nonempty_iso_biproduct_aux (n : ℕ) :
         ∀ f : (singleFunctor C i).obj ((homologyFunctor C i).obj K) ⟶
           (singleFunctor C k).obj ((homologyFunctor C j).obj K), f = 0) →
       Nonempty (K ≅ ⨁ fun i : (Finset.Icc a b : Finset ℤ) =>
-        (singleFunctor C i.1).obj ((homologyFunctor C i.1).obj K)) := by
+        (singleFunctor C i.val).obj ((homologyFunctor C i.val).obj K)) := by
   induction n with
   | zero =>
       intro a b K hab _ _ _
@@ -325,8 +325,8 @@ private lemma nonempty_iso_biproduct_aux (n : ℕ) :
             (isZero_of_isLE _ (b - 1) i (by omega))).eq_of_src _ _
       obtain ⟨e₂⟩ := ih a (b - 1) ((TStructure.t.truncLT b).obj K) (by omega) hypL
       exact ⟨e₁ ≪≫ biprod.mapIso (e₂ ≪≫ biproduct.mapIso fun i =>
-          (singleFunctor C i.1).mapIso
-            (homologyTruncLTIso K i.1 b (by have := Finset.mem_Icc.mp i.2; omega)))
+          (singleFunctor C i.val).mapIso
+            (homologyTruncLTIso K i.val b (by have := Finset.mem_Icc.mp i.property; omega)))
           (eM ≪≫ (singleFunctor C b).mapIso (homologyTruncGEIso K b)) ≪≫
         (biproductIccIso (fun i => (singleFunctor C i).obj ((homologyFunctor C i).obj K)) a b
           hba).symm⟩
@@ -368,7 +368,7 @@ public theorem nonempty_iso_biproduct_singleFunctor_obj_homology_of_forall_ext_e
       ∀ e : Abelian.Ext.{w'} ((homologyFunctor C i).obj K) ((homologyFunctor C j).obj K) p,
         e = 0) :
     Nonempty (K ≅ ⨁ fun i : Finset.Icc a b =>
-      (singleFunctor C i.1).obj ((homologyFunctor C i.1).obj K)) :=
+      (singleFunctor C i.val).obj ((homologyFunctor C i.val).obj K)) :=
   nonempty_iso_biproduct_aux (b + 1 - a).toNat a b K (by omega) fun i j k hij hkj f =>
     hom_eq_zero_of_forall_ext_eq_zero _ _ i k (i - k).toNat (by omega)
       (h i j (i - k).toNat hij (by omega)) f
@@ -414,7 +414,7 @@ public theorem nonempty_iso_biproduct_singleFunctor_obj_homology_of_forall_ext_t
     (K : DerivedCategory C) (a b : ℤ) [K.IsGE a] [K.IsLE b]
     (h : ∀ (A B : C) (e : Abelian.Ext.{w'} B A 2), e = 0) :
     Nonempty (K ≅ ⨁ fun i : Finset.Icc a b =>
-      (singleFunctor C i.1).obj ((homologyFunctor C i.1).obj K)) :=
+      (singleFunctor C i.val).obj ((homologyFunctor C i.val).obj K)) :=
   DerivedCategory.nonempty_iso_biproduct_singleFunctor_obj_homology_of_forall_ext_eq_zero
     K a b fun _ _ _ _ hp e => ext_eq_zero_of_forall_forall_ext_eq_zero h hp e
 

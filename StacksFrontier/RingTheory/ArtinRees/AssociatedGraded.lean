@@ -73,7 +73,6 @@ private noncomputable def piecePresentation
   exact (Submodule.quotEquivOfEq _ _ hker.symm).trans (F.quotKerEquivOfSurjective
     ((Submodule.mkQ_surjective _).comp hsurjφ))
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem piecePresentation_mk
     {A : Type u} [CommRing A] (I : Ideal A) {N : Type x}
     [AddCommGroup N] [Module A N] (R : Submodule A N) (n : ℕ)
@@ -155,7 +154,6 @@ public noncomputable def pieceEquiv
   (piecePresentation I R n).symm |>.trans <|
     (Submodule.quotEquivOfEq _ _ h).trans (piecePresentation I S n)
 
-set_option backward.isDefEq.respectTransparency false in
 /-- `pieceEquiv` is induced by the identity of `N`: it carries the class of `z ∈ I^n N` modulo
 `R` to the class of the same `z` modulo `S`. -/
 public theorem pieceEquiv_mk

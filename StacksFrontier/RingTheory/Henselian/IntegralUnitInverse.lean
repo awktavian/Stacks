@@ -80,7 +80,7 @@ theorem isLocalHom_of_isIntegral [IsLocalRing R] [IsLocalRing C]
     exact eq_maximalIdeal
       (Ideal.isMaximal_of_isIntegral_of_isMaximal_under (R := R)
         ((maximalIdeal C).comap (g : E →+* C)) hR)
-  exact ((local_hom_TFAE (g : E →+* C)).out 5 1 rfl rfl).mp hcomap
+  exact ((local_hom_tfae (g : E →+* C)).out 5 1 rfl rfl).mp hcomap
 
 /-- **The inverse of a unit integral over a henselian local ring is integral.** Let `R` be a
 henselian local ring and let `C` be a local ring which is a domain, with `R → C` local. If the

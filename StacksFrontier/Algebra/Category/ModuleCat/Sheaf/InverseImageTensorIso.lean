@@ -94,7 +94,7 @@ universe w w' v u v' u'
 
 section InverseImageChain
 
-variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
+variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w'}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w'})]
@@ -264,10 +264,10 @@ lemma inverseImageTensorStep2_naturality
           (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)).obj M) (k : M ⟶ M') :
     inverseImageTensorStep2 f F G M'
         (t ≫ (directImageModules f.toToposHom (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)).map k) =
-      ⟨(inverseImageTensorStep2 f F G M t).1 ≫
+      ⟨(inverseImageTensorStep2 f F G M t).val ≫
           (moduleSheafFunctor (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)).map
             ((directImageModules f.toToposHom (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)).map k),
-        (inverseImageTensorStep2 f F G M t).2.comp
+        (inverseImageTensorStep2 f F G M t).property.comp
           ((directImageModules f.toToposHom (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)).map k)⟩ :=
   bilinearEquivTensorSheafHom_symm_naturality
     (hA := (Stacks.SheafOfModules.Tensor.ringSheaf Y.O).property) t
@@ -283,14 +283,14 @@ lemma inverseImageTensorStep3_naturality
           ((directImageModules f.toToposHom (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)).obj M) //
       IsBilinearPairing (Stacks.SheafOfModules.Tensor.ringSheaf Y.O) q }) (k : M ⟶ M') :
     inverseImageTensorStep3 f F G M'
-        ⟨p.1 ≫ (moduleSheafFunctor (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)).map
+        ⟨p.val ≫ (moduleSheafFunctor (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)).map
             ((directImageModules f.toToposHom (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)).map k),
-          p.2.comp ((directImageModules f.toToposHom
+          p.property.comp ((directImageModules f.toToposHom
               (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)).map k)⟩ =
-      ⟨(inverseImageTensorStep3 f F G M p).1 ≫
+      ⟨(inverseImageTensorStep3 f F G M p).val ≫
           (moduleSheafFunctor (inverseImageRingSheaf f.toToposHom
               (Stacks.SheafOfModules.Tensor.ringSheaf Y.O))).map k,
-        (inverseImageTensorStep3 f F G M p).2.comp k⟩ :=
+        (inverseImageTensorStep3 f F G M p).property.comp k⟩ :=
   inverseImageBilinearEquiv_symm_naturality f.toToposHom
       (Stacks.SheafOfModules.Tensor.ringSheaf Y.O) p k
 
@@ -309,9 +309,9 @@ lemma inverseImageTensorStep4_naturality
           (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)) q })
     (k : M ⟶ M') :
     inverseImageTensorStep4 f F G M'
-        ⟨q.1 ≫ (moduleSheafFunctor
+        ⟨q.val ≫ (moduleSheafFunctor
             (inverseImageRingSheaf f.toToposHom
-                (Stacks.SheafOfModules.Tensor.ringSheaf Y.O))).map k, q.2.comp k⟩ =
+                (Stacks.SheafOfModules.Tensor.ringSheaf Y.O))).map k, q.property.comp k⟩ =
       inverseImageTensorStep4 f F G M q ≫ k :=
   bilinearEquivTensorSheafHom_naturality (hA := isSheaf_inverseImageStructureCommRing f) q k
 
@@ -357,8 +357,8 @@ lemma inverseImageTensorStep2_precomp (u : F ⟶ F') (v : G ⟶ G')
         (((Functor.uncurry.obj (Stacks.SheafOfModules.Tensor.sheafTensor Y.O))).map (u, v) ≫ t) =
       ⟨prod.map ((moduleSheafFunctor (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)).map u)
             ((moduleSheafFunctor (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)).map v) ≫
-          (inverseImageTensorStep2 f F' G' M t).1,
-        (inverseImageTensorStep2 f F' G' M t).2.precomp u v⟩ :=
+          (inverseImageTensorStep2 f F' G' M t).val,
+        (inverseImageTensorStep2 f F' G' M t).property.precomp u v⟩ :=
   by
   rw [Stacks.SheafOfModules.Tensor.sheafTensor_uncurry_map]
   exact bilinearEquivTensorSheafHom_symm_precomp
@@ -378,7 +378,8 @@ lemma inverseImageTensorStep3_precomp (u : F ⟶ F') (v : G ⟶ G')
     inverseImageTensorStep3 f F G M
         ⟨prod.map ((moduleSheafFunctor (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)).map u)
             ((moduleSheafFunctor
-                (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)).map v) ≫ p.1, p.2.precomp u v⟩ =
+                (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)).map v) ≫ p.val,
+                    p.property.precomp u v⟩ =
       ⟨prod.map ((moduleSheafFunctor
               (inverseImageRingSheaf f.toToposHom (Stacks.SheafOfModules.Tensor.ringSheaf Y.O))).map
             ((inverseImageModules f.toToposHom (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)).map u))
@@ -386,8 +387,8 @@ lemma inverseImageTensorStep3_precomp (u : F ⟶ F') (v : G ⟶ G')
               (inverseImageRingSheaf f.toToposHom (Stacks.SheafOfModules.Tensor.ringSheaf Y.O))).map
               ((inverseImageModules f.toToposHom
                   (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)).map v)) ≫
-          (inverseImageTensorStep3 f F' G' M p).1,
-        (inverseImageTensorStep3 f F' G' M p).2.precomp _ _⟩ :=
+          (inverseImageTensorStep3 f F' G' M p).val,
+        (inverseImageTensorStep3 f F' G' M p).property.precomp _ _⟩ :=
   inverseImageBilinearEquiv_symm_precomp f.toToposHom
       (Stacks.SheafOfModules.Tensor.ringSheaf Y.O) u v p
 
@@ -413,8 +414,8 @@ lemma inverseImageTensorStep4_precomp (u : F ⟶ F') (v : G ⟶ G')
             ((moduleSheafFunctor
               (inverseImageRingSheaf f.toToposHom (Stacks.SheafOfModules.Tensor.ringSheaf Y.O))).map
               ((inverseImageModules f.toToposHom
-                  (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)).map v)) ≫ q.1,
-          q.2.precomp _ _⟩ =
+                  (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)).map v)) ≫ q.val,
+          q.property.precomp _ _⟩ =
       (Functor.prod (inverseImageModules f.toToposHom (Stacks.SheafOfModules.Tensor.ringSheaf Y.O))
             (inverseImageModules f.toToposHom (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)) ⋙
           inverseImageTensorBifunctor f).map ((u, v) : ((F, G) : _ × _) ⟶ (F', G')) ≫

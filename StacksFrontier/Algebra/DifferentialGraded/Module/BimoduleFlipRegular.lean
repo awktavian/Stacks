@@ -172,7 +172,7 @@ theorem leftActionTotal_restrictRight_regular {m n : ℤ} {a : A.A} (ha : a ∈ 
     {y : A₀.A} (hy : y ∈ A₀.grading n) :
     leftActionTotal A (degreeZero R R)
         (Bimodule.restrictRight (baseHom A₀) (Bimodule.regular φ)).rightModule
-        (Bimodule.restrictRight (baseHom A₀) (Bimodule.regular φ)).leftAction.1 a y =
+        (Bimodule.restrictRight (baseHom A₀) (Bimodule.regular φ)).leftAction.val a y =
       φ.toAlgebraHom a * y :=
   (leftActionTotal_eq_action_v (Bimodule.restrictRight (baseHom A₀) (Bimodule.regular φ))
     (⟨a, ha⟩ : A.grading m) ⟨y, hy⟩).trans
@@ -185,7 +185,7 @@ theorem unflipRestrictedRegular_leftAction_of_mem {m n : ℤ} {a : A.A} (ha : a 
     {y : (restrictedRegularOpp ψ).M} (hy : y ∈ (restrictedRegularOpp ψ).grading n) :
     (opposite R A₀).equiv (leftActionTotal A (degreeZero R R)
         (unflip (restrictedRegularOpp ψ)).rightModule
-        (unflip (restrictedRegularOpp ψ)).leftAction.1 a y) =
+        (unflip (restrictedRegularOpp ψ)).leftAction.val a y) =
       φ.toAlgebraHom a * (opposite R A₀).equiv y := by
   have hy' : (opposite R A₀).equiv y ∈ A₀.grading n := ((opposite R A₀).mem_grading_iff n y).1 hy
   have hb : (oppHom ψ).toAlgebraHom ((opposite R A).equiv.symm a) ∈
@@ -209,10 +209,10 @@ include hψφ in
 theorem unflipRestrictedRegular_leftAction_comp (a : A.A) :
     (unflipRestrictedRegularHom ψ φ).toFun ∘ₗ leftActionTotal A (degreeZero R R)
         (unflip (restrictedRegularOpp ψ)).rightModule
-        (unflip (restrictedRegularOpp ψ)).leftAction.1 a =
+        (unflip (restrictedRegularOpp ψ)).leftAction.val a =
       leftActionTotal A (degreeZero R R)
         (Bimodule.restrictRight (baseHom A₀) (Bimodule.regular φ)).rightModule
-        (Bimodule.restrictRight (baseHom A₀) (Bimodule.regular φ)).leftAction.1 a ∘ₗ
+        (Bimodule.restrictRight (baseHom A₀) (Bimodule.regular φ)).leftAction.val a ∘ₗ
         (unflipRestrictedRegularHom ψ φ).toFun := by
   induction a using DirectSum.Decomposition.inductionOn A.grading with
   | zero => rw [map_zero, map_zero, LinearMap.comp_zero, LinearMap.zero_comp]

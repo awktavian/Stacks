@@ -67,7 +67,7 @@ the value is a product with at least one factor in `I`, `S` being nonempty. -/
 theorem famFun_mem_of_span_eq {S : F.GenSet V} {I : Ideal (R.obj V)}
     (h : ∀ x ∈ S.carrier, Ideal.span (Set.range x.elts) = I) (c : Idx S) : famFun S c ∈ I := by
   obtain ⟨x, hx⟩ := S.nonempty'
-  obtain ⟨d, hd⟩ := Finset.dvd_prod_of_mem (fun z : {y // y ∈ S.carrier} => z.1.elts (c z))
+  obtain ⟨d, hd⟩ := Finset.dvd_prod_of_mem (fun z : {y // y ∈ S.carrier} => z.val.elts (c z))
     (Finset.mem_univ (⟨x, hx⟩ : {y // y ∈ S.carrier}))
   rw [famFun, hd]
   refine Ideal.mul_mem_right _ _ ?_
@@ -82,8 +82,8 @@ theorem exists_forall_elts_mem_of_famFun_mem {S : F.GenSet V} {p : Ideal (R.obj 
     ∃ x ∈ S.carrier, ∀ i : Fin x.arity, x.elts i ∈ p := by
   by_contra hcon
   simp only [not_exists, not_and, not_forall] at hcon
-  have hchoice : ∀ z : {y // y ∈ S.carrier}, ∃ i : Fin z.1.arity, z.1.elts i ∉ p :=
-    fun z => hcon z.1 z.2
+  have hchoice : ∀ z : {y // y ∈ S.carrier}, ∃ i : Fin z.val.arity, z.val.elts i ∉ p :=
+    fun z => hcon z.val z.property
   obtain ⟨c, hc⟩ := Classical.axiomOfChoice hchoice
   have hmem : ∏ z : {y // y ∈ S.carrier}, (z : F.Gen V).elts (c z) ∈ p := h c
   obtain ⟨z, -, hz⟩ := (Ideal.IsPrime.prod_mem_iff (hp := hp)).1 hmem

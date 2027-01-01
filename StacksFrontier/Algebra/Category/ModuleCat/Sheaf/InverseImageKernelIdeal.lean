@@ -204,7 +204,7 @@ theorem kerIdeal_ι_comp_structureSharpModuleMap [IsIso η]
     (_root_.SheafOfModules.kerIdeal σ).ι ≫ structureSharpModuleMap J Φ α η = 0 :=
   _root_.SheafOfModules.hom_ext (PresheafOfModules.hom_ext fun V ↦
     ModuleCat.hom_ext (LinearMap.ext fun z ↦
-      (mem_kerIdeal_iff J Φ α η σ hσ V z.1).1 z.2))
+      (mem_kerIdeal_iff J Φ α η σ hσ V z.val).1 z.property))
 
 omit [J.HasSheafCompose (CategoryTheory.forget RingCat.{ww})]
   [J.HasSheafCompose (CategoryTheory.forget AddCommGrpCat.{ww})] in
@@ -266,9 +266,9 @@ theorem exists_mem_kerIdeal_map_idealι_val_app (V : Cᵒᵖ)
       ((_root_.SheafOfModules.restrictScalars α).obj N)).val.obj V) :
     ∃ r : R.obj.obj V, (σ.hom.app V) r = 0 ∧
       ((transport J Φ η).map (idealι J Φ α η σ μ)).val.app V t = (η.hom.app V) r := by
-  refine ⟨(μ.inv.val.app V t).1, ?_, ?_⟩
+  refine ⟨(μ.inv.val.app V t).val, ?_, ?_⟩
   · exact RingHom.mem_ker.1
-      ((_root_.SheafOfModules.mem_kerIdeal σ V _).1 (μ.inv.val.app V t).2)
+      ((_root_.SheafOfModules.mem_kerIdeal σ V _).1 (μ.inv.val.app V t).property)
   · exact val_app_apply_congr
       ((map_idealι J Φ α η σ μ).trans (transportedIdealι_eq J Φ α η σ μ)) V t
 

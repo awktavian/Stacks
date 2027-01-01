@@ -347,7 +347,8 @@ private theorem injective_lTensor_of_flat_quotient_of_subsingleton_ker
   let algRfK : Algebra (Localization.Away f) K :=
     (IsLocalization.lift (M := Submonoid.powers f) (S := Localization.Away f)
       (g := algebraMap A K)
-      (fun y => by obtain ⟨n, hn⟩ := y.2; rw [← hn]; simpa [map_pow] using hunit.pow n)).toAlgebra
+      (fun y => by
+        obtain ⟨n, hn⟩ := y.property; rw [← hn]; simpa [map_pow] using hunit.pow n)).toAlgebra
   have : IsScalarTower A (Localization.Away f) K := IsScalarTower.of_algebraMap_eq fun x =>
     (IsLocalization.lift_eq _ x).symm
   refine injective_lTensor_of_injective_lTensor_baseChange
@@ -377,7 +378,7 @@ private theorem exists_ne_zero_smul_eq_zero_of_injective_lTensor_fractionRing
   obtain ⟨c, hc⟩ := IsLocalizedModule.exists_of_eq
     (S := nonZeroDivisors A) (f := TensorProduct.mk A (FractionRing A) M 1)
     (x₁ := x) (x₂ := 0) (by rw [h0, map_zero])
-  exact ⟨(c : A), nonZeroDivisors.ne_zero c.2, by simpa [Submonoid.smul_def] using hc⟩
+  exact ⟨(c : A), nonZeroDivisors.ne_zero c.property, by simpa [Submonoid.smul_def] using hc⟩
 
 variable {A B M N : Type u} [CommRing A] [IsDomain A] [CommRing B] [Algebra A B]
   [Algebra.FiniteType A B]
@@ -403,7 +404,7 @@ theorem exists_ne_zero_smul_ker_eq_zero [IsNoetherianRing A] [Module.Finite B M]
   obtain ⟨s, hs⟩ := (IsNoetherian.noetherian (LinearMap.ker φ) : (LinearMap.ker φ).FG)
   have hmem : ∀ x : {y // y ∈ s}, φ (x : M) = 0 := by
     intro x
-    have hx : (x : M) ∈ LinearMap.ker φ := hs ▸ Submodule.subset_span x.2
+    have hx : (x : M) ∈ LinearMap.ker φ := hs ▸ Submodule.subset_span x.property
     exact hx
   have hchoice : ∀ x : {y // y ∈ s}, ∃ c : A, c ≠ 0 ∧ c • (x : M) = 0 :=
     fun x => key x (hmem x)
@@ -452,7 +453,7 @@ theorem exists_ne_zero_forall_injective_lTensor_of_smul_ker_eq_zero [Module.Fini
   have hsub : Subsingleton
       (Localization.Away (a * b) ⊗[A] (LinearMap.ker (φ.restrictScalars A))) :=
     subsingleton_tensorProduct_of_smul_eq_zero a haRf
-      fun x => Subtype.ext (hakill (x : M) x.2)
+      fun x => Subtype.ext (hakill (x : M) x.property)
   intro K _ _ hunit
   exact injective_lTensor_of_flat_quotient_of_subsingleton_ker φ hflatQ hsub K hunit
 
@@ -579,7 +580,7 @@ theorem exists_pow_smul_eq_zero_of_flat_baseChange {A M : Type u} [CommRing A] [
   obtain ⟨s, hs⟩ := IsLocalizedModule.exists_of_eq
     (S := Submonoid.powers f) (f := TensorProduct.mk A (Localization.Away f) M 1)
     (x₁ := x) (x₂ := 0) (by rw [hz, map_zero])
-  obtain ⟨n, hn⟩ := s.2
+  obtain ⟨n, hn⟩ := s.property
   refine ⟨n, ?_⟩
   have hsn : (f : A) ^ n = (s : A) := hn
   rw [hsn]
@@ -642,7 +643,7 @@ theorem exists_ne_zero_forall_injective_lTensor_of_forall_exists_smul_eq_zero
   have hsub : Subsingleton
       (Localization.Away (b * c) ⊗[A] (LinearMap.ker (φ.restrictScalars A))) := by
     refine subsingleton_tensorProduct_of_forall_exists_smul_eq_zero fun x => ?_
-    obtain ⟨d, hd0, hdx⟩ := htors (x : M) x.2
+    obtain ⟨d, hd0, hdx⟩ := htors (x : M) x.property
     obtain ⟨n, hn⟩ := exists_pow_smul_eq_zero_of_flat_baseChange (M := M)
       (mul_ne_zero hb0 hc0) hflatM hd0 hdx
     exact ⟨(b * c) ^ n, by simpa [map_pow] using hRfunit.pow n, Subtype.ext hn⟩

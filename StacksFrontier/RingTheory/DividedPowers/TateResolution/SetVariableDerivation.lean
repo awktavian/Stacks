@@ -630,13 +630,15 @@ section SubringMk
 variable {C : Type z} [Ring C]
 
 private theorem mk_coe_zero {P Q : Subring C} (h : P ≤ Q) :
-    (⟨((0 : P) : C), h (0 : P).2⟩ : Q) = 0 := rfl
+    (⟨((0 : P) : C), h (0 : P).property⟩ : Q) = 0 := rfl
 
 private theorem mk_coe_add {P Q : Subring C} (h : P ≤ Q) (y z : P) :
-    (⟨((y + z : P) : C), h (y + z).2⟩ : Q) = ⟨(y : C), h y.2⟩ + ⟨(z : C), h z.2⟩ := rfl
+    (⟨((y + z : P) : C), h (y + z).property⟩ : Q) = ⟨(y : C), h y.property⟩ + ⟨(z : C),
+        h z.property⟩ := rfl
 
 private theorem mk_coe_mul {P Q : Subring C} (h : P ≤ Q) (y z : P) :
-    (⟨((y * z : P) : C), h (y * z).2⟩ : Q) = ⟨(y : C), h y.2⟩ * ⟨(z : C), h z.2⟩ := rfl
+    (⟨((y * z : P) : C), h (y * z).property⟩ : Q) = ⟨(y : C), h y.property⟩ * ⟨(z : C),
+        h z.property⟩ := rfl
 
 end SubringMk
 
@@ -714,26 +716,27 @@ private theorem IsStageDerivation.eq_of_subset
     {D₁ : finiteVariableStage δ ι T S →+ C} {D₂ : finiteVariableStage δ ι T U →+ C}
     (h₁ : IsStageDerivation ι T dA ev S D₁) (h₂ : IsStageDerivation ι T dA ev U D₂)
     (x : finiteVariableStage δ ι T S) :
-    D₁ x = D₂ ⟨(x : C), finiteVariableStage_le_of_subset δ ι T hSU x.2⟩ := by
+    D₁ x = D₂ ⟨(x : C), finiteVariableStage_le_of_subset δ ι T hSU x.property⟩ := by
   set hle := finiteVariableStage_le_of_subset δ ι T hSU with hledef
   have hadd : ∀ y z : finiteVariableStage δ ι T S,
-      D₁ (y + z) - D₂ ⟨((y + z : finiteVariableStage δ ι T S) : C), hle (y + z).2⟩ =
-        (D₁ y - D₂ ⟨(y : C), hle y.2⟩) + (D₁ z - D₂ ⟨(z : C), hle z.2⟩) := by
+      D₁ (y + z) - D₂ ⟨((y + z : finiteVariableStage δ ι T S) : C), hle (y + z).property⟩ =
+        (D₁ y - D₂ ⟨(y : C), hle y.property⟩) + (D₁ z - D₂ ⟨(z : C), hle z.property⟩) := by
     intro y z
     rw [mk_coe_add hle, map_add, map_add]
     abel
   have hsub : AddMonoidHom.mk'
-      (fun y : finiteVariableStage δ ι T S => D₁ y - D₂ ⟨(y : C), hle y.2⟩) hadd = 0 := by
+      (fun y : finiteVariableStage δ ι T S => D₁ y - D₂ ⟨(y : C), hle y.property⟩) hadd = 0 := by
     refine addHom_eq_zero_of_graded_leibniz hC S _ ?_ ?_ ?_ ?_ ?_
     · intro y hy
-      change D₁ y - D₂ ⟨(y : C), hle y.2⟩ = 0
+      change D₁ y - D₂ ⟨(y : C), hle y.property⟩ = 0
       rw [h₁.grade_zero y hy, h₂.grade_zero _ hy, sub_zero]
     · intro i k y z hy hz
-      change D₁ (y * z) - D₂ ⟨((y * z : finiteVariableStage δ ι T S) : C), hle (y * z).2⟩ =
-        (D₁ y - D₂ ⟨(y : C), hle y.2⟩) * (z : C) +
-          (-1 : R) ^ i • ((y : C) * (D₁ z - D₂ ⟨(z : C), hle z.2⟩))
+      change D₁ (y * z) - D₂ ⟨((y * z : finiteVariableStage δ ι T S) : C), hle (y * z).property⟩ =
+        (D₁ y - D₂ ⟨(y : C), hle y.property⟩) * (z : C) +
+          (-1 : R) ^ i • ((y : C) * (D₁ z - D₂ ⟨(z : C), hle z.property⟩))
       rw [mk_coe_mul hle, h₁.leibniz i k y z hy hz,
-        h₂.leibniz i k ⟨(y : C), hle y.2⟩ ⟨(z : C), hle z.2⟩ hy hz, sub_mul, mul_sub, smul_sub]
+        h₂.leibniz i k ⟨(y : C), hle y.property⟩ ⟨(z : C), hle z.property⟩ hy hz, sub_mul, mul_sub,
+            smul_sub]
       abel
     · intro a
       change D₁ ⟨ι a, _⟩ - D₂ ⟨_, _⟩ = 0
@@ -747,7 +750,7 @@ private theorem IsStageDerivation.eq_of_subset
   have := DFunLike.congr_fun hsub x
   rw [AddMonoidHom.zero_apply] at this
   exact sub_eq_zero.mp (by
-    change D₁ x - D₂ ⟨(x : C), hle x.2⟩ = 0
+    change D₁ x - D₂ ⟨(x : C), hle x.property⟩ = 0
     exact this)
 
 end StageDerivation
@@ -800,7 +803,7 @@ private theorem exists_isStageDerivation_empty
   have hbij : Function.Bijective coeffHom := by
     refine ⟨fun p q hpq => hC.coefficient_injective (congrArg Subtype.val hpq), ?_⟩
     intro x
-    obtain ⟨p, hp⟩ := hsurj x.1 x.2
+    obtain ⟨p, hp⟩ := hsurj x.val x.property
     exact ⟨p, Subtype.ext hp⟩
   let coeffEquiv := RingEquiv.ofBijective coeffHom hbij
   have hce : ∀ p : A, coeffEquiv p =
@@ -1025,7 +1028,7 @@ private theorem isStageDerivation_compatible (δS : DividedPowerStructure Sᵢ)
   intro n b hn hb
   have hbC : (b : C) ∈ positiveEvenPart Cᵢ := mem_positiveEvenPart_of_mem_stage Sᵢ hSmem b hb
   have h1 : ((δS.dpow n b : finiteVariableStage δ ι T S) : C) = δ.dpow n (b : C) := hδ n b hb
-  have hmem : δ.dpow n (b : C) ∈ finiteVariableStage δ ι T S := h1 ▸ (δS.dpow n b).2
+  have hmem : δ.dpow n (b : C) ∈ finiteVariableStage δ ι T S := h1 ▸ (δS.dpow n b).property
   refine Subtype.ext ?_
   rw [Subring.coe_mul, hδ (n - 1) b hb, gradedDerivationToLinearMap_apply,
     gradedDerivationToLinearMap_apply, ← stageCoe_apply D (δS.dpow n b), ← stageCoe_apply D b,

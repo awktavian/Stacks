@@ -146,7 +146,7 @@ private theorem isLeast_span_range_piScalarRightHom (R : Type u) [CommRing R] [I
     rw [hF', Submodule.span_le]
     rintro _ ⟨α, rfl⟩
     rw [← hy, piScalarRightHom_rTensor_apply]
-    exact (piScalarRightHom R R (↥N) A y α).2
+    exact (piScalarRightHom R R (↥N) A y α).property
 
 /-- Let `R` be a Noetherian ring and `A` a set. Then `M = R^A`, the `R`-module of functions
 `A → R`, is a flat and Mittag-Leffler `R`-module.

@@ -108,7 +108,7 @@ theorem exists_eq_tmul_of_rTensor_eq_zero (f : A₀ →ₗ[k] A₁) (one : A₀)
   clear hy
   induction w using TensorProduct.inductionOn with
   | tmul a n =>
-    obtain ⟨c, hc⟩ := hker a.1 a.2
+    obtain ⟨c, hc⟩ := hker a.val a.property
     exact ⟨c • n, by simp [hc, TensorProduct.smul_tmul]⟩
   | add w₁ w₂ h₁ h₂ =>
     obtain ⟨n₁, hn₁⟩ := h₁

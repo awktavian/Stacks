@@ -16,6 +16,10 @@ public import StacksFrontier.Algebra.Homology.DerivedCategory.Coproducts
 public import StacksFrontier.Homology.HomologyColimit
 public import StacksFrontier.Homology.KFlat.Resolution
 public import StacksCore.Tactic.StacksAttribute
+public import Mathlib.Algebra.Category.Grp.FilteredColimits
+public import Mathlib.CategoryTheory.Abelian.FunctorCategory
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
+public import Mathlib.CategoryTheory.Limits.Preserves.Filtered
 
 @[expose] public section
 
@@ -139,7 +143,6 @@ structure SplitFilteredFreeResolution {R : Type u} [Ring R] [Small.{v} R]
     (DerivedCategory.Q.map (beta ≫ f)) delta ∈ distinguishedTriangles
 
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem property_of_iso
     {C : Type*} [Category* C] [HasZeroObject C] [HasShift C ℤ] [Preadditive C]
     [∀ n : ℤ, (CategoryTheory.shiftFunctor C n).Additive] [Pretriangulated C]
@@ -184,8 +187,6 @@ private theorem property_map_coproduct
 
 namespace CoproductBridge
 
-set_option backward.isDefEq.respectTransparency false
-
 universe t
 
 /-- `A` has exact coproducts indexed by the types of a universe: all such coproducts exist, and
@@ -204,7 +205,7 @@ structure HasExactCoproducts.{t₁, u₁, v₁}
   /-- Each coproduct functor is exact: it preserves finite limits as well as the finite colimits
   it preserves formally, being a left adjoint. -/
   exact_colim : ∀ (J : Type t₁) ,
-    haveI : HasCoproductsOfShape J A := hasCoproducts J
+    haveI : HasCoproductsOfShape J A := hasCoproducts.hasColimitsOfShape_discrete J
     PreservesFiniteLimits (colim (J := Discrete J) (C := A)) ∧
     PreservesFiniteColimits (colim (J := Discrete J) (C := A))
 
@@ -231,141 +232,14 @@ private theorem homotopyCategory_hasCoproductsOfShape
   exact hasColimit_of_iso (F := Discrete.functor (fun j => F.obj ⟨j⟩))
     (Discrete.natIso (fun ⟨j⟩ => Iso.refl _))
 
-namespace L3Aux
-
-private noncomputable def homπ (J : Type t) :
-    (ShortComplex.functorEquivalence (Discrete J) A).inverse ⋙ ShortComplex.homologyFunctor
-        (Discrete J ⥤ A)
-      ≅ (Functor.whiskeringRight (Discrete J) (ShortComplex A) A).obj (ShortComplex.homologyFunctor
-          A) :=
-  NatIso.ofComponents
-    (fun K => NatIso.ofComponents
-      (fun j => (ShortComplex.homologyFunctorIso ((evaluation (Discrete J) A).obj j)).symm.app
-        ((ShortComplex.functorEquivalence (Discrete J) A).inverse.obj K))
-      (by rintro ⟨i⟩ ⟨j⟩ f
-          obtain rfl : i = j := Discrete.eq_of_hom f
-          obtain rfl : f = 𝟙 _ := by subsingleton
-          simp))
-    (by intro X Y f; ext ⟨j⟩
-        dsimp [ShortComplex.homologyFunctorIso]
-        exact ShortComplex.mapHomologyIso_inv_naturality
-          ((ShortComplex.functorEquivalence (Discrete J) A).inverse.map f)
-          ((evaluation (Discrete J) A).obj ⟨j⟩))
-
-omit [HasDerivedCategory A] in
-private lemma homπ_inv_app_app (J : Type t) (K : Discrete J ⥤ ShortComplex A) (j : Discrete J) :
-    ((homπ A J).app K).inv.app j
-      = (ShortComplex.homologyFunctorIso ((evaluation (Discrete J) A).obj j)).hom.app
-          ((ShortComplex.functorEquivalence (Discrete J) A).inverse.obj K) := by
-  simp [homπ]
-
-private noncomputable def termCofan (J : Type t) [HasCoproductsOfShape J A]
-    (K : Discrete J ⥤ ShortComplex A) : Cocone K where
-  pt := (colim (J:=Discrete J) (C:=A)).mapShortComplex.obj
-      ((ShortComplex.functorEquivalence (Discrete J) A).inverse.obj K)
-  ι := {
-    app := fun j => ShortComplex.homMk (colimit.ι (K ⋙ ShortComplex.π₁) j)
-      (colimit.ι (K ⋙ ShortComplex.π₂) j) (colimit.ι (K ⋙ ShortComplex.π₃) j)
-      (ι_colimMap _ _) (ι_colimMap _ _)
-    naturality := by
-      rintro ⟨i⟩ ⟨j⟩ f
-      obtain rfl : i = j := Discrete.eq_of_hom f
-      obtain rfl : f = 𝟙 _ := by subsingleton
-      ext <;> simp }
-
-private noncomputable def termIsColimit (J : Type t) [HasCoproductsOfShape J A]
-    (K : Discrete J ⥤ ShortComplex A) : IsColimit (termCofan A J K) := by
-  refine ShortComplex.isColimitOfIsColimitπ _ ?_ ?_ ?_
-  · exact (colimit.isColimit (K ⋙ ShortComplex.π₁)).ofIsoColimit
-      (Cocone.ext (Iso.refl _) (by intro j; simp [termCofan]))
-  · exact (colimit.isColimit (K ⋙ ShortComplex.π₂)).ofIsoColimit
-      (Cocone.ext (Iso.refl _) (by intro j; simp [termCofan]))
-  · exact (colimit.isColimit (K ⋙ ShortComplex.π₃)).ofIsoColimit
-      (Cocone.ext (Iso.refl _) (by intro j; simp [termCofan]))
-
-omit [HasDerivedCategory A] in
-private lemma legEq (J : Type t) [HasCoproductsOfShape J A]
-    [(colim (J := Discrete J) (C := A)).PreservesHomology] (K : Discrete J ⥤ ShortComplex A) (j :
-        Discrete J) :
-    (ShortComplex.homologyFunctorIso ((evaluation (Discrete J) A).obj j)).hom.app
-        ((ShortComplex.functorEquivalence (Discrete J) A).inverse.obj K) ≫
-      colimit.ι ((ShortComplex.homologyFunctor (Discrete J ⥤ A)).obj
-          ((ShortComplex.functorEquivalence (Discrete J) A).inverse.obj K)) j ≫
-        ((ShortComplex.homologyFunctorIso (colim (J:=Discrete J) (C:=A))).app
-            ((ShortComplex.functorEquivalence (Discrete J) A).inverse.obj K)).inv
-      = (ShortComplex.homologyFunctor A).map
-          (((ShortComplex.functorEquivalence (Discrete J) A).inverse.obj K).mapNatTrans
-            (Limits.colim.ι (J:=Discrete J) (C:=A) j)) := by
-  rw [ShortComplex.homologyFunctor_map, ShortComplex.homologyMap_mapNatTrans]
-  simp only [ShortComplex.homologyFunctorIso, NatIso.ofComponents_hom_app,
-    NatIso.ofComponents_inv_app, Iso.app_inv]
-  rfl
-
-private noncomputable def pointIso (J : Type t) [HasCoproductsOfShape J A]
-    [(colim (J := Discrete J) (C := A)).PreservesHomology] (K : Discrete J ⥤ ShortComplex A) :
-    (ShortComplex.homologyFunctor A).obj
-        ((colim (J:=Discrete J) (C:=A)).mapShortComplex.obj
-          ((ShortComplex.functorEquivalence (Discrete J) A).inverse.obj K))
-      ≅ colimit (K ⋙ ShortComplex.homologyFunctor A) :=
-  ((ShortComplex.homologyFunctorIso (colim (J:=Discrete J) (C:=A))).app
-      ((ShortComplex.functorEquivalence (Discrete J) A).inverse.obj K)) ≪≫
-    (colim (J:=Discrete J) (C:=A)).mapIso ((homπ A J).app K)
-
-private noncomputable def mappedIsColimit (J : Type t) [HasCoproductsOfShape J A]
-    [(colim (J := Discrete J) (C := A)).PreservesHomology] (K : Discrete J ⥤ ShortComplex A) :
-    IsColimit ((ShortComplex.homologyFunctor A).mapCocone (termCofan A J K)) :=
-  (colimit.isColimit (K ⋙ ShortComplex.homologyFunctor A)).ofIsoColimit
-    (Cocone.ext (pointIso A J K).symm (by
-      intro j
-      have hleg : (termCofan A J K).ι.app j
-          = ((ShortComplex.functorEquivalence (Discrete J) A).inverse.obj K).mapNatTrans
-              (Limits.colim.ι (J:=Discrete J) (C:=A) j) := by
-        ext <;> rfl
-      simp only [pointIso, Iso.symm_hom, Iso.trans_inv, Functor.mapIso_inv,
-        Functor.mapCocone_ι_app, colimit.cocone_ι]
-      rw [colim_map]
-      simp only [ι_colimMap_assoc]
-      rw [homπ_inv_app_app, hleg]
-      exact legEq A J K j))
-
-end L3Aux
-
-omit [HasDerivedCategory A] in
-private theorem shortComplex_homologyFunctor_preservesCoproducts
-    (h : HasExactCoproducts.{t} A) (J : Type t)
-    [HasCoproductsOfShape J A] :
-    PreservesColimitsOfShape (Discrete J) (ShortComplex.homologyFunctor A) := by
-  obtain ⟨hpl, hpc⟩ := h.exact_colim J
-  have := hpl
-  have := hpc
-  have : (colim (J := Discrete J) (C := A)).PreservesHomology := inferInstance
-  exact
-    { preservesColimit := fun {K} =>
-        preservesColimit_of_preserves_colimit_cocone (L3Aux.termIsColimit A J K)
-          (L3Aux.mappedIsColimit A J K) }
-
 omit [HasDerivedCategory A] in
 private theorem homologicalComplex_homologyFunctor_preservesCoproducts
     (h : HasExactCoproducts.{t} A) (J : Type t)
     [HasCoproductsOfShape J A] (n : ℤ) :
     PreservesColimitsOfShape (Discrete J)
-      (HomologicalComplex.homologyFunctor A (ComplexShape.up ℤ) n) := by
-  have : PreservesColimitsOfShape (Discrete J)
-      (HomologicalComplex.shortComplexFunctor A (ComplexShape.up ℤ) n) :=
-    ⟨fun {K} => preservesColimit_of_preserves_colimit_cocone (colimit.isColimit K)
-      (ShortComplex.isColimitOfIsColimitπ _
-        (isColimitOfPreserves (HomologicalComplex.eval A (ComplexShape.up ℤ)
-          ((ComplexShape.up ℤ).prev n)) (colimit.isColimit K))
-        (isColimitOfPreserves (HomologicalComplex.eval A (ComplexShape.up ℤ) n)
-          (colimit.isColimit K))
-        (isColimitOfPreserves (HomologicalComplex.eval A (ComplexShape.up ℤ)
-          ((ComplexShape.up ℤ).next n)) (colimit.isColimit K)))⟩
-  have := shortComplex_homologyFunctor_preservesCoproducts A h J
-  have : PreservesColimitsOfShape (Discrete J)
-      (HomologicalComplex.shortComplexFunctor A (ComplexShape.up ℤ) n ⋙
-        ShortComplex.homologyFunctor A) := inferInstance
-  exact preservesColimitsOfShape_of_natIso
-    (HomologicalComplex.homologyFunctorIso A (ComplexShape.up ℤ) n).symm
+      (HomologicalComplex.homologyFunctor A (ComplexShape.up ℤ) n) :=
+  have : HasExactColimitsOfShape (Discrete J) A := ⟨(h.exact_colim J).1⟩
+  Stacks.HomologyColimit.preservesColimitsOfShape_homologyFunctor _ n
 
 omit [HasDerivedCategory A] in
 private theorem homotopyCategory_quotient_preservesCoproducts
@@ -402,7 +276,7 @@ omit [HasDerivedCategory A] in
 private theorem homotopyCategory_quasiIso_stableUnderCoproducts
     (h : HasExactCoproducts.{t} A) (J : Type t) :
     (HomotopyCategory.quasiIso A (ComplexShape.up ℤ)).IsStableUnderCoproductsOfShape J := by
-  have : HasCoproductsOfShape J A := h.hasCoproducts J
+  have : HasCoproductsOfShape J A := h.hasCoproducts.hasColimitsOfShape_discrete J
   have hpres : ∀ n, PreservesColimitsOfShape (Discrete J)
       (HomotopyCategory.homologyFunctor A (ComplexShape.up ℤ) n) :=
     fun n => homotopyCategory_homologyFunctor_preservesCoproducts A h J n
@@ -744,7 +618,7 @@ is used. -/
 theorem derivedCategory_Q_preservesCoproductsOfShape
     (h : HasExactCoproducts.{t} A) (J : Type t) :
     PreservesColimitsOfShape (Discrete J) (DerivedCategory.Q (C := A)) := by
-  have : HasCoproductsOfShape J A := h.hasCoproducts J
+  have : HasCoproductsOfShape J A := h.hasCoproducts.hasColimitsOfShape_discrete J
   have : HasCoproductsOfShape J (HomotopyCategory A (ComplexShape.up ℤ)) :=
     homotopyCategory_hasCoproductsOfShape A J
   have := homotopyCategory_quotient_preservesCoproducts A J
@@ -930,7 +804,7 @@ private noncomputable def bottom (M : CochainComplex (ModuleCat.{v} R) ℤ) :
     CochainComplex (ModuleCat.{v} R) ℤ := ∐ fun z : Cycles M => cell (R := R) z.1
 
 private noncomputable def bottomMap (M : CochainComplex (ModuleCat.{v} R) ℤ) : bottom M ⟶ M :=
-  Sigma.desc fun z : Cycles M => fromCell z.1 z.2.1 z.2.2
+  Sigma.desc fun z : Cycles M => fromCell z.1 z.2.val z.2.property
 
 private structure Attachment {F M : CochainComplex (ModuleCat.{v} R) ℤ} (f : F ⟶ M) where
   n : ℤ
@@ -975,14 +849,6 @@ private noncomputable def nextInclusion {F M : CochainComplex (ModuleCat.{v} R) 
 @[local simp] private lemma nextInclusion_nextMap
     {F M : CochainComplex (ModuleCat.{v} R) ℤ} (f : F ⟶ M) :
     nextInclusion f ≫ nextMap f = f := by simp [nextInclusion, nextMap]
-
-section HomologyColimit
-
-open Limits
-
-variable {A : Type*} [Category A] [Abelian A]
-
-end HomologyColimit
 
 private theorem moduleCat_exactColimits_nat (R : Type u) [Ring R] :
     HasExactColimitsOfShape ℕ (ModuleCat.{v} R) := by
@@ -1192,13 +1058,6 @@ private theorem colimit_exhaustive (M : CochainComplex (ModuleCat.{v} R) ℤ) (n
 private noncomputable def cellIso (n : ℤ) :
     cell (R := R) n ≅ (cell (R := R) 0)⟦-n⟧ :=
   ((singleFunctors (ModuleCat.{v} R)).shiftIso (-n) n 0 (neg_add_cancel n)).symm.app _
-
-/-- Coproducts of cochain complexes of modules, stated directly: instance search no longer
-finds them within the default budget. -/
-private local instance hasCoproductsCochainComplex :
-    HasCoproducts.{v} (CochainComplex (ModuleCat.{v} R) ℤ) := fun J => by
-  have : HasColimitsOfShape (Discrete J) (ModuleCat.{v} R) := inferInstance
-  exact ⟨fun F => ⟨⟨⟨_, HomologicalComplex.isColimitCoconeOfHasColimitEval F⟩⟩⟩⟩
 
 private noncomputable def cellsIso {I : Type v} (n : I → ℤ) :
     (∐ fun i => cell (R := R) (n i)) ≅ ∐ fun i => (cell (R := R) 0)⟦-n i⟧ :=

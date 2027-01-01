@@ -173,7 +173,7 @@ theorem isConcentratedIn_pow_gradedShift {x : (n : ℕ) → V n} {d : ℕ} (hx :
     (j : Fin r) (e : ℕ) : IsConcentratedIn ((gradedShift ψ j ^ e) x) (d + e) := by
   induction e with
   | zero => simpa using hx
-  | succ e ih => rw [pow_succ', Module.End.mul_apply]; exact isConcentratedIn_gradedShift ih j
+  | succ e ih => rw [pow_succ', mul_apply_eq_comp]; exact isConcentratedIn_gradedShift ih j
 
 /-- The constant polynomial `1` acts as the identity. -/
 private theorem gradedPolyAct_one : gradedPolyAct ψ hψ 1 = 1 := by
@@ -198,7 +198,7 @@ theorem isConcentratedIn_gradedPolyAct_monomial {x : (n : ℕ) → V n} {d : ℕ
     intro n hn
     simp [hx n (by simpa using hn)]
   | single_add j e α hj he ih =>
-    rw [MvPolynomial.monomial_single_add, gradedPolyAct_mul, Module.End.mul_apply,
+    rw [MvPolynomial.monomial_single_add, gradedPolyAct_mul, mul_apply_eq_comp,
       gradedPolyAct_pow, gradedPolyAct_X]
     have := isConcentratedIn_pow_gradedShift ψ (ih hx) j e
     convert this using 1
@@ -234,7 +234,7 @@ theorem gradedPolyAct_prod_X_single {n : ℕ} (w : Fin n → Fin r) (z : V 0) :
     rw [Finset.univ_eq_empty, Finset.prod_empty, gradedPolyAct_one]
     rfl
   | succ n ih =>
-    rw [Fin.prod_univ_castSucc, mul_comm, gradedPolyAct_mul, Module.End.mul_apply,
+    rw [Fin.prod_univ_castSucc, mul_comm, gradedPolyAct_mul, mul_apply_eq_comp,
       gradedPolyAct_X]
     have := ih (Fin.init w)
     simp only [Fin.init] at this
@@ -297,7 +297,7 @@ theorem gradedEval_polySmul (y : Fin q → V 0) (p : MvPolynomial (Fin r) Λ)
     (f : Fin q → MvPolynomial (Fin r) Λ) :
     gradedEval ψ hψ y (p • f) = gradedPolyAct ψ hψ p (gradedEval ψ hψ y f) := by
   simp only [gradedEval_apply, Pi.smul_apply, smul_eq_mul, gradedPolyAct_mul, map_sum,
-    Module.End.mul_apply]
+    mul_apply_eq_comp]
 
 /-- The kernel of `gradedEval`, a submodule over the polynomial ring. -/
 def gradedKernel (y : Fin q → V 0) :
@@ -362,7 +362,7 @@ theorem gradedPolyAct_naturality (p : MvPolynomial (Fin r) Λ) (x : (n : ℕ) �
     simp only [gradedPolyAct_add, LinearMap.add_apply, Pi.add_apply, map_add] at h1 h2 ⊢
     rw [h1, h2]
   | mul_X p j hp =>
-    rw [gradedPolyAct_mul, gradedPolyAct_mul, Module.End.mul_apply, Module.End.mul_apply,
+    rw [gradedPolyAct_mul, gradedPolyAct_mul, mul_apply_eq_comp, mul_apply_eq_comp,
       gradedPolyAct_X, gradedPolyAct_X, hp]
     congr 1
     funext n

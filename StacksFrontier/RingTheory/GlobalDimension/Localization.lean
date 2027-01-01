@@ -191,10 +191,11 @@ public theorem solution {R : Type u} [CommRing R] [IsNoetherianRing R] (n : ℕ)
         (hasProjectiveDimensionLE_localization 𝔪.primeCompl n hR)) M
   · refine hasProjectiveDimensionLE_of_forall_hasInjectiveDimensionLE R n fun Y => ?_
     refine (ModuleCat.hasInjectiveDimensionLE_iff_forall_maximalSpectrum n Y).mpr fun m => ?_
-    have := m.2
+    have := m.isMaximal
     exact forall_hasInjectiveDimensionLE_of_ringEquiv
-      (IsLocalization.algEquiv m.1.primeCompl (Rₘ m.1) (Localization m.1.primeCompl)).toRingEquiv n
-      (h m.1) _
+      (IsLocalization.algEquiv m.asIdeal.primeCompl (Rₘ m.asIdeal)
+          (Localization m.asIdeal.primeCompl)).toRingEquiv n
+      (h m.asIdeal) _
 
 end Stacks.GlobalDimension.LocalGlobal
 

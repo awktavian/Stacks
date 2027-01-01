@@ -35,8 +35,6 @@ allows the cocycle cover to be combined with the surjective cover.
 
 @[expose] public section
 
-set_option backward.isDefEq.respectTransparency false
-
 namespace DifferentialGraded.NativeCover
 
 universe u v w w' w₁ w₂ w₃ t
@@ -57,10 +55,10 @@ def deg (c : Idx PM) : ℤ := c.1
 def elt (c : Idx PM) : M := (c.2 : M)
 
 /-- The cocycle indexed by `c` is homogeneous of degree `deg c`. -/
-theorem elt_grade (c : Idx PM) : elt PM c ∈ PM.grading (deg PM c) := c.2.2.2
+theorem elt_grade (c : Idx PM) : elt PM c ∈ PM.grading (deg PM c) := c.2.property.2
 
 /-- The element indexed by `c` is a cocycle. -/
-theorem elt_cocycle (c : Idx PM) : PM.d (elt PM c) = 0 := c.2.2.1
+theorem elt_cocycle (c : Idx PM) : PM.d (elt PM c) = 0 := c.2.property.1
 
 /-- Shift witness: `A[-deg c]`. -/
 def k (c : Idx PM) : ℤ := -deg PM c

@@ -34,7 +34,7 @@ namespace Stacks.Sheaves.GradedAlgebraEssentiallySmall
 
 universe v u₁ w
 
-variable {X Y Z : AlgebraicGeometry.RingedTopos.{v, u₁, w}}
+variable {X Y Z : AlgebraicGeometry.RingedSite.{u₁, v, w}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Z.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]

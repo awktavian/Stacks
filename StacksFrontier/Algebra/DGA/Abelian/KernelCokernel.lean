@@ -41,7 +41,8 @@ private theorem comp_of_graded {ι : Type t} [DecidableEq ι]
     | zero => simp
     | of j y =>
         rw [DirectSum.decompose_symm_of,
-          show f (y : M₀) = ((⟨f y, hf j y y.2⟩ : gN j) : N₀) from rfl, DirectSum.decompose_coe,
+          show f (y : M₀) = ((⟨f y, hf j y y.property⟩ : gN j) : N₀) from rfl,
+              DirectSum.decompose_coe,
           DirectSum.of_apply, DirectSum.of_apply]
         by_cases h : j = i
         · subst h; simp
@@ -174,7 +175,7 @@ private theorem kernelι_comp {M N : DifferentialGradedModule.{u, v, w} A} (f : 
   ext x
   change f.toFun ((kernelι f).toFun x) = (0 : kernelObj f ⟶ N).toFun x
   rw [kernelι_toFun_apply, Hom.hom_zero_toFun]
-  exact x.2
+  exact x.property
 
 /-- The factorization of a morphism `g` with `g ≫ f = 0` through the kernel. -/
 private def kernelLift {M N : DifferentialGradedModule.{u, v, w} A} (f : Hom M N)
@@ -545,7 +546,8 @@ private theorem mem_grading_of_decompose_eq_zero {M₀ : Type w} [AddCommGroup M
     · rw [DirectSum.of_apply, dite_eq_right (fun hh ↦ hi hh.symm)]
       apply Subtype.ext
       exact h i hi
-  have hmem : ((DirectSum.decompose g y n : ↥(g n)) : M₀) ∈ g n := (DirectSum.decompose g y n).2
+  have hmem : ((DirectSum.decompose g y n : ↥(g n)) : M₀) ∈ g n :=
+      (DirectSum.decompose g y n).property
   have hy : y = ((DirectSum.decompose g y n : ↥(g n)) : M₀) := by
     have h2 := DirectSum.decompose_of_mem g hmem
     have hinj : Function.Injective (DirectSum.decompose g) := (DirectSum.decompose g).injective
@@ -694,7 +696,7 @@ instance instIsNormalEpiCategory : IsNormalEpiCategory (DifferentialGradedModule
         intro n y hy
         obtain ⟨x', rfl⟩ := hsurj y
         set x : M.M := (DirectSum.decompose M.grading x' n : M.M) with hxdef
-        have hxmem : x ∈ M.grading n := (DirectSum.decompose M.grading x' n).2
+        have hxmem : x ∈ M.grading n := (DirectSum.decompose M.grading x' n).property
         have hfx : f.toFun x = f.toFun x' := by
           have hcg := comp_of_graded M.grading N.grading f.toFun
             f.map_grading x' n

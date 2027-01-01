@@ -67,9 +67,8 @@ from a descending chain of submodules in the order dual, which is what the versi
 `StacksFrontier/RingTheory/OrderOfVanishing/Norm.lean` needs a
 `backward.isDefEq.respectTransparency`
 escape for. The residue degree is spelled `Module.finrank (ResidueField A) (ResidueField B_𝔮)`
-rather than `Ideal.inertiaDeg'`, which is deprecated and whose uses in that file are behind a
-`linter.deprecated` option; the two agree, and the `finrank` spelling is the one the norm of an
-element of `κ(𝔪)` is computed with.
+rather than `Ideal.inertiaDeg`, which that file uses; the two agree, and the `finrank` spelling is
+the one the norm of an element of `κ(𝔪)` is computed with.
 
 ## References
 
@@ -113,7 +112,7 @@ theorem subsingleton_localizedModule_localizedModule
     obtain ⟨k, β, hβ⟩ : ∃ (k : ℕ) (β : B), s ^ k • c = β • (s ^ (k + 1) • c) := by
       obtain ⟨k, y, hy⟩ := IsArtinian.exists_pow_succ_smul_dvd (M := (Submodule.span B {c}))
         s ⟨c, Submodule.mem_span_singleton_self c⟩
-      obtain ⟨β, hβ⟩ := Submodule.mem_span_singleton.mp y.2
+      obtain ⟨β, hβ⟩ := Submodule.mem_span_singleton.mp y.property
       refine ⟨k, β, ?_⟩
       have hy' : s ^ (k + 1) • (y : M) = s ^ k • c := congrArg Subtype.val hy
       rw [← hy', ← hβ, smul_comm]
@@ -254,7 +253,7 @@ theorem finite_maximalSpectrum : Finite (MaximalSpectrum B) := by
 of `B_𝔮` contracts to `𝔮` in `B` and `𝔮` contracts to `𝔪` in `A`. -/
 theorem isLocalHom_algebraMap_localization (q : MaximalSpectrum B) :
     IsLocalHom (algebraMap A (Localization.AtPrime q.asIdeal)) := by
-  apply ((local_hom_TFAE (algebraMap A (Localization.AtPrime q.asIdeal))).out 5 1).mp
+  apply ((local_hom_tfae (algebraMap A (Localization.AtPrime q.asIdeal))).out 5 1).mp
   rw [IsScalarTower.algebraMap_eq A B (Localization.AtPrime q.asIdeal), ← Ideal.comap_comap,
     show Ideal.comap (algebraMap B (Localization.AtPrime q.asIdeal))
       (maximalIdeal (Localization.AtPrime q.asIdeal)) = q.asIdeal from

@@ -73,15 +73,15 @@ public structure EvaluationAtOneData (φ : A.Hom B) where
   differential : ∀ (N : DifferentialGradedModule.{u, v, v} B) (n : ℤ)
       (f : (hom N).grading n),
     (homogeneousEquiv N (n + 1)
-      ⟨(hom N).d f, (hom N).d_mem n f f.property⟩).1 =
-      N.d ∘ₗ (homogeneousEquiv N n f).1 -
-        DifferentialGraded.gradedSign R n • ((homogeneousEquiv N n f).1 ∘ₗ (regularModule B).d)
+      ⟨(hom N).d f, (hom N).d_mem n f f.property⟩).val =
+      N.d ∘ₗ (homogeneousEquiv N n f).val -
+        DifferentialGraded.gradedSign R n • ((homogeneousEquiv N n f).val ∘ₗ (regularModule B).d)
   evaluation : ∀ N : DifferentialGradedModule.{u, v, v} B,
     Hom (hom N) (restrictScalars φ N)
   evaluation_apply : ∀ (N : DifferentialGradedModule.{u, v, v} B)
       (n : ℤ) (f : (hom N).grading n),
     (evaluation N).toFun f =
-      ((homogeneousEquiv N n f).1 : B.A →ₗ[R] N.M) (1 : B.A)
+      ((homogeneousEquiv N n f).val : B.A →ₗ[R] N.M) (1 : B.A)
   evaluation_bijective : ∀ N : DifferentialGradedModule.{u, v, v} B,
     Function.Bijective (evaluation N).toFun
   evaluation_natural : ∀ {N N' : DifferentialGradedModule.{u, v, v} B}
@@ -134,15 +134,15 @@ public noncomputable def evaluationAtOne (φ : A.Hom B) :
         exact SMulCommClass.smul_comm (MulOpposite.op b) r (x : N.M)
     }
     let fromMaps : homogeneousMapSubmodule B (regularModule B) N n →ₗ[R] N.grading n := {
-      toFun f := ⟨f.1 1, by
-        simpa [zero_add] using f.2.1 0 1 (SetLike.one_mem_graded B.grading)⟩
+      toFun f := ⟨f.val 1, by
+        simpa [zero_add] using f.property.1 0 1 (SetLike.one_mem_graded B.grading)⟩
       map_add' := by intro f g; apply Subtype.ext; rfl
       map_smul' := by intro r f; apply Subtype.ext; rfl
     }
     exact LinearEquiv.ofLinearMap toMaps fromMaps (by
       ext f b
-      have h := f.2.2 b 1
-      change MulOpposite.op b • f.1 1 = f.1 b
+      have h := f.property.2 b 1
+      change MulOpposite.op b • f.val 1 = f.val b
       have hunit : MulOpposite.op b • (1 : B.A) = b := by
         simp [MulOpposite.smul_eq_mul_unop]
       rw [hunit] at h; exact h.symm) (by

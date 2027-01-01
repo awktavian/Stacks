@@ -329,8 +329,8 @@ omit [IsNoetherianRing S] in
 of `M` to the Čech differential of the family `derV`. -/
 theorem isoV_glueingDifferential (p : ℕ) (hp : 0 < p) (x : GlueingTerm (gS f S) (derM N S) p)
     (T : {s : Finset (Fin k) // s.card = p + 1}) :
-    isoV N f S T.1 (glueingDifferential (gS f S) (derM N S) p x T) =
-      cechDiff (derV N f S) (derιV N f S) p (fun u ↦ isoV N f S u.1 (x u)) T := by
+    isoV N f S T.val (glueingDifferential (gS f S) (derM N S) p x T) =
+      cechDiff (derV N f S) (derιV N f S) p (fun u ↦ isoV N f S u.val (x u)) T := by
   rw [glueingDifferential_eq_cechDiff]
   exact cechDiff_natural (cechMod (gS f S) (derM N S))
     (fun h ↦ (cechι (gS f S) (derM N S) h).toAddMonoidHom) (derιV N f S)
@@ -342,8 +342,8 @@ of `M ⊗[S] S^∧` to the Čech differential of the family `derH`. -/
 theorem isoH_glueingDifferential (p : ℕ) (hp : 0 < p)
     (x : GlueingTerm (gS f S) (derM N S ⊗[S] Sh f S) p)
     (T : {s : Finset (Fin k) // s.card = p + 1}) :
-    isoH N f S T.1 (glueingDifferential (gS f S) (derM N S ⊗[S] Sh f S) p x T) =
-      cechDiff (derH N f S) (derιH N f S) p (fun u ↦ isoH N f S u.1 (x u)) T := by
+    isoH N f S T.val (glueingDifferential (gS f S) (derM N S ⊗[S] Sh f S) p x T) =
+      cechDiff (derH N f S) (derιH N f S) p (fun u ↦ isoH N f S u.val (x u)) T := by
   rw [glueingDifferential_eq_cechDiff]
   exact cechDiff_natural (cechMod (gS f S) (derM N S ⊗[S] Sh f S))
     (fun h ↦ (cechι (gS f S) (derM N S ⊗[S] Sh f S) h).toAddMonoidHom) (derιH N f S)
@@ -353,9 +353,9 @@ theorem isoH_glueingDifferential (p : ℕ) (hp : 0 < p)
 /-- The identifications `isoV` and `isoH` carry `localizationTensorMap` to `derT`. -/
 theorem isoH_localizationTensorMap (p : ℕ) (x : GlueingTerm (gS f S) (derM N S) p)
     (T : {s : Finset (Fin k) // s.card = p}) :
-    isoH N f S T.1 (localizationTensorMap (Sh f S) (gS f S) (derM N S) p x T) =
-      derT N f S T.1 (isoV N f S T.1 (x T)) :=
-  isoH_map N f S T.1 (x T)
+    isoH N f S T.val (localizationTensorMap (Sh f S) (gS f S) (derM N S) p x T) =
+      derT N f S T.val (isoV N f S T.val (x T)) :=
+  isoH_map N f S T.val (x T)
 
 /-- **The Čech correction of the smooth square-zero lifting step.** Let `D` be a family of
 `S^∧`-side derivations on the pairs of indices and `E` a family of `S`-side derivations on the
@@ -364,27 +364,28 @@ on the pairs with `d y - x ⊗ 1 = D` and `d x = -E`. This is the exactness of t
 of `Derivation R S (S ⊗[R] N)` at its fourth term, `FormalGlueing.glueingComplex_exact_fourth`,
 read through the identifications `isoV`, `isoH`. -/
 theorem exists_family_correction (D : FamTerm (derH N f S) 2) (E : FamTerm (derV N f S) 3)
-    (h1 : ∀ T, cechDiff (derH N f S) (derιH N f S) 2 D T = derT N f S T.1 (E T))
+    (h1 : ∀ T, cechDiff (derH N f S) (derιH N f S) 2 D T = derT N f S T.val (E T))
     (h2 : ∀ T, cechDiff (derV N f S) (derιV N f S) 3 E T = 0) :
     ∃ (y : FamTerm (derH N f S) 1) (x : FamTerm (derV N f S) 2),
-      (∀ T, cechDiff (derH N f S) (derιH N f S) 1 y T - derT N f S T.1 (x T) = D T) ∧
+      (∀ T, cechDiff (derH N f S) (derιH N f S) 1 y T - derT N f S T.val (x T) = D T) ∧
       (∀ T, cechDiff (derV N f S) (derιV N f S) 2 x T = -E T) := by
-  let D' : GlueingTerm (gS f S) (derM N S ⊗[S] Sh f S) 2 := fun T ↦ (isoH N f S T.1).symm (D T)
-  let E' : GlueingTerm (gS f S) (derM N S) 3 := fun T ↦ (isoV N f S T.1).symm (E T)
-  have hD : (fun u : {s : Finset (Fin k) // s.card = 2} ↦ isoH N f S u.1 (D' u)) = D :=
+  let D' : GlueingTerm (gS f S) (derM N S ⊗[S] Sh f S) 2 := fun T ↦ (isoH N f S T.val).symm (D T)
+  let E' : GlueingTerm (gS f S) (derM N S) 3 := fun T ↦ (isoV N f S T.val).symm (E T)
+  have hD : (fun u : {s : Finset (Fin k) // s.card = 2} ↦ isoH N f S u.val (D' u)) = D :=
     funext fun u ↦ LinearEquiv.apply_symm_apply _ _
-  have hE : (fun u : {s : Finset (Fin k) // s.card = 3} ↦ isoV N f S u.1 ((-E') u)) = -E :=
+  have hE : (fun u : {s : Finset (Fin k) // s.card = 3} ↦ isoV N f S u.val ((-E') u)) = -E :=
     funext fun u ↦ by simp [E']
   have hdelta : glueingDelta (Sh f S) (gS f S) (derM N S) (D', -E') = 0 := by
     refine Prod.ext (funext fun T ↦ ?_) (funext fun T ↦ ?_)
-    · apply (isoH N f S T.1).injective
-      change isoH N f S T.1 (glueingDifferential (gS f S) (derM N S ⊗[S] Sh f S) 2 D' T +
-        localizationTensorMap (Sh f S) (gS f S) (derM N S) 3 (-E') T) = isoH N f S T.1 0
+    · apply (isoH N f S T.val).injective
+      change isoH N f S T.val (glueingDifferential (gS f S) (derM N S ⊗[S] Sh f S) 2 D' T +
+        localizationTensorMap (Sh f S) (gS f S) (derM N S) 3 (-E') T) = isoH N f S T.val 0
       rw [map_add, isoH_glueingDifferential N f S 2 (by norm_num), isoH_localizationTensorMap,
         hD, h1, map_zero]
       simp [E']
-    · apply (isoV N f S T.1).injective
-      change isoV N f S T.1 (glueingDifferential (gS f S) (derM N S) 3 (-E') T) = isoV N f S T.1 0
+    · apply (isoV N f S T.val).injective
+      change isoV N f S T.val (glueingDifferential (gS f S) (derM N S) 3 (-E')
+          T) = isoV N f S T.val 0
       rw [isoV_glueingDifferential N f S 3 (by norm_num), hE, map_zero, cechDiff_neg, Pi.neg_apply,
         h2, neg_zero]
   obtain ⟨⟨y', x'⟩, hz⟩ := glueingComplex_exact_fourth S (Sh f S) (gS f S) (derM N S)
@@ -394,9 +395,9 @@ theorem exists_family_correction (D : FamTerm (derH N f S) 2) (E : FamTerm (derV
     simpa [glueingGamma] using congrArg Prod.fst hz
   have hz2 : glueingDifferential (gS f S) (derM N S) 2 x' = -E' := by
     simpa [glueingGamma] using congrArg Prod.snd hz
-  refine ⟨fun u ↦ isoH N f S u.1 (y' u), fun u ↦ isoV N f S u.1 (x' u), fun T ↦ ?_, fun T ↦ ?_⟩
+  refine ⟨fun u ↦ isoH N f S u.val (y' u), fun u ↦ isoV N f S u.val (x' u), fun T ↦ ?_, fun T ↦ ?_⟩
   · rw [← isoH_glueingDifferential N f S 1 one_pos, ← isoH_localizationTensorMap, ← map_sub]
-    change isoH N f S T.1 ((glueingDifferential (gS f S) (derM N S ⊗[S] Sh f S) 1 y' -
+    change isoH N f S T.val ((glueingDifferential (gS f S) (derM N S ⊗[S] Sh f S) 1 y' -
       localizationTensorMap (Sh f S) (gS f S) (derM N S) 2 x') T) = D T
     rw [hz1]
     exact LinearEquiv.apply_symm_apply _ _

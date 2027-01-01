@@ -193,9 +193,8 @@ omit [HasDerivedCategory A] [HasColimitsOfShape ℕ A] [HasExactColimitsOfShape 
 lemma stupidTruncMap_stupidTruncGEMapLE {a b : ℤ} (h : a ≤ b) :
     stupidTruncMap f (embeddingUpIntGE b) ≫ stupidTruncGEMapLE L h =
       stupidTruncGEMapLE K h ≫ stupidTruncMap f (embeddingUpIntGE a) := by
-  have := mono_ιStupidTrunc L (embeddingUpIntGE a)
   refine (cancel_mono (ιStupidTrunc L (embeddingUpIntGE a))).1 ?_
-  simp only [Category.assoc, stupidTruncGEMapLE_ι, stupidTruncMap_ιStupidTrunc]
+  simp only [Category.assoc, stupidTruncGEMapLE_ι, ιStupidTrunc_naturality]
   rw [← Category.assoc (stupidTruncGEMapLE K h), stupidTruncGEMapLE_ι]
 
 omit [HasDerivedCategory A] [HasColimitsOfShape ℕ A] [HasExactColimitsOfShape ℕ A] in
@@ -309,7 +308,7 @@ theorem isIso_map_Q_map_of_isStrictlyLE (hA : HasExactCountableDirectSums A) :
   refine colimit.hom_ext fun m => ?_
   rw [colim_map, ι_colimMap_assoc, colimit.isoColimitCocone_ι_hom]
   erw [colimit.isoColimitCocone_ι_hom_assoc]
-  exact (stupidTruncMap_ιStupidTrunc (embeddingUpIntGE (-((m : ℤ) - (b + 1)))) f).symm
+  exact (ιStupidTrunc_naturality f (embeddingUpIntGE (-((m : ℤ) - (b + 1))))).symm
 
 end Bounded
 

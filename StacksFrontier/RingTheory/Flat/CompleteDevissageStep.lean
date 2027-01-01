@@ -218,7 +218,7 @@ public theorem mapQ_injective_of_residue_injective
   have hu (s : q.primeCompl) : IsUnit (algebraMap S (Module.End S (K ⊗[S] N)) s) := by
     have hs : IsUnit (algebraMap S K s) := by
       apply isUnit_iff_ne_zero.mpr
-      simpa [K] using fun h => s.2 (hpq h)
+      simpa [K] using fun h => s.property (hpq h)
     apply (Module.End.isUnit_iff _).mpr
     change Function.Bijective (fun z : K ⊗[S] N => (s : S) • z)
     have he : (fun z : K ⊗[S] N => (s : S) • z) =
@@ -366,7 +366,7 @@ public theorem flat_localizedModule_tfae_of_projective
       obtain ⟨s, hs⟩ := (IsLocalizedModule.eq_zero_iff p.primeCompl
         (LocalizedModule.mkLinearMap p.primeCompl (Fin r → S))).mp hx
       funext i
-      apply mul_injective_of_notMem_closedFiber R S p rfl s s.2
+      apply mul_injective_of_notMem_closedFiber R S p rfl s s.property
       simpa [Submonoid.smul_def, smul_eq_mul] using congrFun hs i
     have hinj : Function.Injective alpha := by
       intro x y hxy

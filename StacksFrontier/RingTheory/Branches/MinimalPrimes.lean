@@ -50,8 +50,6 @@ presented as a filtered colimit of etale algebras or by an integral closure of a
 
 universe u v w
 
-set_option maxRecDepth 4096
-
 open Topology
 open scoped TensorProduct
 
@@ -89,8 +87,6 @@ theorem integral_tensorProduct_right (R : Type u) (S : Type v) (T : Type w)
       Algebra.TensorProduct.tmul_mul_tmul, mul_one, one_mul] using
       hs.mul (isIntegral_algebraMap (R := T) (A := S ⊗[R] T) (x := t))
   | add x y hx hy => exact hx.add hy
-
-set_option backward.isDefEq.respectTransparency false
 
 /-- The residue fields at the maximal ideals have the same map as the residue fields of the
 local rings. In particular, a residue field isomorphism is also an isomorphism at these points. -/
@@ -169,7 +165,7 @@ theorem bijOn_maximalIdeals_tensorProduct
     let Q := Ideal.fiberIsoOfBijectiveResidueField (R := R) (R' := Rh) (S := B)
       hF (⟨q, inferInstance, inferInstance⟩)
     have hQmax : (Q : Ideal B).IsMaximal := by
-      exact (isMaximal_iff_liesOver_maximalIdeal R B Q.1).mpr Q.2.2
+      exact (isMaximal_iff_liesOver_maximalIdeal R B Q.val).mpr Q.property.2
     have hQeq : (Q : Ideal B) = P.comap Algebra.TensorProduct.includeLeftRingHom :=
       (Ideal.comap_fiberIsoOfBijectiveResidueField_apply hF
         (⟨q, inferInstance, inferInstance⟩)).trans (comap_tensor_comm_right R B Rh P)
@@ -199,14 +195,14 @@ theorem bijOn_maximalIdeals_tensorProduct
       (isMaximal_iff_liesOver_maximalIdeal R B p).mp hp
     let Q := (Ideal.fiberIsoOfBijectiveResidueField (R := R) (R' := Rh) (S := B) hF).symm
       (⟨p, inferInstance, inferInstance⟩)
-    let P : Ideal (B ⊗[R] Rh) := Q.1.comap e.toRingHom
+    let P : Ideal (B ⊗[R] Rh) := Q.val.comap e.toRingHom
     have hQmax : (Q : Ideal (Rh ⊗[R] B)).IsMaximal := by
-      exact (isMaximal_iff_liesOver_maximalIdeal Rh (Rh ⊗[R] B) Q.1).mpr Q.2.2
+      exact (isMaximal_iff_liesOver_maximalIdeal Rh (Rh ⊗[R] B) Q.val).mpr Q.property.2
     have hPmax : P.IsMaximal :=
       Ideal.comap_isMaximal_of_surjective e.toRingHom e.surjective
     refine ⟨P, hPmax, ?_⟩
-    have hPQ : P.comap e.symm.toRingHom = Q.1 := by
-      change Ideal.comap e.symm.toRingHom (Ideal.comap e.toRingHom Q.1) = Q.1
+    have hPQ : P.comap e.symm.toRingHom = Q.val := by
+      change Ideal.comap e.symm.toRingHom (Ideal.comap e.toRingHom Q.val) = Q.val
       rw [Ideal.comap_comap]
       have he : e.toRingHom.comp e.symm.toRingHom = RingHom.id _ := by
         apply RingHom.ext
@@ -473,9 +469,6 @@ noncomputable def directLimitTensorProductAlgEquiv
         rfl
     | add z₁ z₂ hz₁ hz₂ => rw [map_add, map_add, hz₁, hz₂]
 
-set_option backward.isDefEq.respectTransparency false in
-set_option maxHeartbeats 0 in
--- The two direct-limit presentations require substantial typeclass normalization.
 /-- If `N ⊗[R] F i` is normal for every `i` of a directed diagram `F` of `R`-algebras, then
 `N ⊗[R] c.pt` is normal for a colimit cocone `c` of `F`. -/
 theorem isNormalRing_tensorProduct_of_isColimit_directed
@@ -664,7 +657,7 @@ theorem isNormalRing_integralClosure_pi
     (K : ι → Type w) [∀ i, Field (K i)] [∀ i, Algebra R (K i)] :
     IsNormalRing (integralClosure R (∀ i, K i)) := by
   let f : integralClosure R (∀ i, K i) →ₐ[R] (∀ i, integralClosure R (K i)) :=
-    { toFun := fun x i => ⟨x.1 i, (isIntegral_pi_iff_of_finite R K x.1).mp x.2 i⟩
+    { toFun := fun x i => ⟨x.val i, (isIntegral_pi_iff_of_finite R K x.val).mp x.property i⟩
       map_one' := rfl
       map_mul' := fun _ _ => rfl
       map_zero' := rfl
@@ -676,8 +669,8 @@ theorem isNormalRing_integralClosure_pi
       apply Subtype.ext
       exact funext fun i => congrArg Subtype.val (congrFun h i)
     · intro y
-      exact ⟨⟨fun i => (y i).1,
-        (isIntegral_pi_iff_of_finite R K _).mpr (fun i => (y i).2)⟩, rfl⟩
+      exact ⟨⟨fun i => (y i).val,
+        (isIntegral_pi_iff_of_finite R K _).mpr (fun i => (y i).property)⟩, rfl⟩
   apply IsNormalRing.congr (AlgEquiv.ofBijective f hf).symm.toRingEquiv
   apply isNormalRing_pi
   intro i
@@ -707,13 +700,13 @@ theorem isNormalRing_integralClosure_fractionRing_reduction
   let : IsReduced R := (Ideal.isRadical_iff_quotient_reduced _).mp (Ideal.radical_isRadical _)
   have hR : (minimalPrimes R).Finite := finite_minimalPrimes_quotient_nilradical A hmin
   let : Finite (minimalPrimes R) := hR
-  let (p : minimalPrimes R) : p.1.IsPrime := p.2.isPrime
-  let K (p : minimalPrimes R) := @Localization.AtPrime R _ p.1 p.2.isPrime
+  let (p : minimalPrimes R) : p.val.IsPrime := p.property.isPrime
+  let K (p : minimalPrimes R) := @Localization.AtPrime R _ p.val p.property.isPrime
   let (p : minimalPrimes R) : Field (K p) :=
-    (isField_localizationAtPrime_of_minimal R p.1 p.2).toField
+    (isField_localizationAtPrime_of_minimal R p.val p.property).toField
   let : IsLocalization (nonZeroDivisors R) (∀ p, K p) :=
-    isLocalization_pi_localization_atPrime (fun p : minimalPrimes R => p.1)
-      (fun p => p.2) Subtype.val_injective (fun p hp => ⟨⟨p, hp⟩, rfl⟩)
+    isLocalization_pi_localization_atPrime (fun p : minimalPrimes R => p.val)
+      (fun p => p.property) Subtype.val_injective (fun p hp => ⟨⟨p, hp⟩, rfl⟩)
   let e : FractionRing R ≃ₐ[A] (∀ p, K p) :=
     (IsLocalization.algEquiv (nonZeroDivisors R) (FractionRing R) (∀ p, K p)).restrictScalars A
   let e' : integralClosure A (FractionRing R) ≃ₐ[A] integralClosure A (∀ p, K p) :=
@@ -775,7 +768,7 @@ theorem bijOn_minimalPrimes_tensorProduct_subalgebra_localization
       surj := by
         intro z
         obtain ⟨⟨c, s⟩, hs⟩ := IsLocalization.surj MC z
-        refine ⟨⟨algebraMap C T c, ⟨algebraMap C T s, s, s.2, rfl⟩⟩, ?_⟩
+        refine ⟨⟨algebraMap C T c, ⟨algebraMap C T s, s, s.property, rfl⟩⟩, ?_⟩
         simpa only [Subtype.coe_mk, ← IsScalarTower.algebraMap_apply C T U] using hs
       exists_of_eq := by
         intro x y hxy
@@ -858,16 +851,14 @@ noncomputable def integralClosureRestrictScalarsEquiv
     [Algebra A R] [Algebra R Q] [Algebra A Q] [IsScalarTower A R Q]
     [Algebra.IsIntegral A R] :
     integralClosure A Q ≃ₐ[A] (integralClosure R Q) where
-  toFun x := ⟨x.1, x.2.tower_top⟩
-  invFun x := ⟨x.1, isIntegral_trans (A := R) x.1 x.2⟩
+  toFun x := ⟨x.val, x.property.tower_top⟩
+  invFun x := ⟨x.val, isIntegral_trans (A := R) x.val x.property⟩
   left_inv _ := rfl
   right_inv _ := rfl
   map_mul' _ _ := rfl
   map_add' _ _ := rfl
   commutes' _ := rfl
 
-set_option maxHeartbeats 400000 in
--- Fixing the ring structures avoids expensive normalization of localization instances.
 /-- Flat base change of normalization induces a bijection on minimal primes. -/
 theorem bijOn_minimalPrimes_integralClosure_tensorProduct
     (A : Type u) (C : Type v) [CommRing A] [CommRing C] [Algebra A C] [Module.Flat A C] :

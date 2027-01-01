@@ -139,35 +139,35 @@ public noncomputable def tensorHomEquiv {A B : Mon (ModuleCat.{u} R)}
   let forward : rightLinearMaps (M.tensorBimod N) P →ₗ[R]
       balancedRightLinearMaps M N P :=
     { toFun := fun f =>
-        ⟨e.symm (f.1.comp π), by
+        ⟨e.symm (f.val.comp π), by
           constructor
           · intro m a n
             dsimp [e]
-            exact congrArg f.1 (congrArg (fun k => k.hom ((m ⊗ₜ[R] a) ⊗ₜ[R] n))
+            exact congrArg f.val (congrArg (fun k => k.hom ((m ⊗ₜ[R] a) ⊗ₜ[R] n))
               (CategoryTheory.Limits.coequalizer.condition
                 (M.actRight ▷ N.X) ((α_ M.X A.X N.X).hom ≫ (M.X ◁ N.actLeft))))
           · intro m n b
             dsimp [e]
-            exact (congrArg f.1 (congrArg (fun k => k.hom ((m ⊗ₜ[R] n) ⊗ₜ[R] b))
+            exact (congrArg f.val (congrArg (fun k => k.hom ((m ⊗ₜ[R] n) ⊗ₜ[R] b))
               (Bimod.TensorBimod.π_tensor_id_actRight M N))).symm.trans
-                (f.2 (π (m ⊗ₜ[R] n)) b)⟩
+                (f.property (π (m ⊗ₜ[R] n)) b)⟩
       map_add' := by intros; ext z x; rfl
       map_smul' := by intros; ext z x; rfl }
   let condition (g : balancedRightLinearMaps M N P) :
-      (M.actRight ▷ N.X) ≫ ModuleCat.ofHom (TensorProduct.lift g.1) =
+      (M.actRight ▷ N.X) ≫ ModuleCat.ofHom (TensorProduct.lift g.val) =
         ((α_ M.X A.X N.X).hom ≫ (M.X ◁ N.actLeft)) ≫
-          ModuleCat.ofHom (TensorProduct.lift g.1) := by
+          ModuleCat.ofHom (TensorProduct.lift g.val) := by
     apply ModuleCat.hom_ext
     ext x
     induction x using TensorProduct.inductionOn with
     | tmul ma n =>
       induction ma using TensorProduct.inductionOn with
-      | tmul m a => exact g.2.1 m a n
+      | tmul m a => exact g.property.1 m a n
       | add x y hx hy => simpa only [TensorProduct.add_tmul, map_add] using congrArg₂ (· + ·) hx hy
     | add x y hx hy => simpa only [TensorProduct.tmul_add, map_add] using congrArg₂ (· + ·) hx hy
   let q (g : balancedRightLinearMaps M N P) :=
     CategoryTheory.Limits.coequalizer.desc
-      (ModuleCat.ofHom (TensorProduct.lift g.1)) (condition g)
+      (ModuleCat.ofHom (TensorProduct.lift g.val)) (condition g)
   let backward : balancedRightLinearMaps M N P →ₗ[R]
       rightLinearMaps (M.tensorBimod N) P :=
     { toFun := fun g =>
@@ -176,10 +176,10 @@ public noncomputable def tensorHomEquiv {A B : Mon (ModuleCat.{u} R)}
           obtain ⟨z, rfl⟩ := (ModuleCat.epi_iff_surjective
             (CategoryTheory.Limits.coequalizer.π
               (M.actRight ▷ N.X) ((α_ M.X A.X N.X).hom ≫ (M.X ◁ N.actLeft)))).mp inferInstance x
-          have qπ : ∀ w : M.X ⊗[R] N.X, (q g).hom (π w) = TensorProduct.lift g.1 w :=
+          have qπ : ∀ w : M.X ⊗[R] N.X, (q g).hom (π w) = TensorProduct.lift g.val w :=
             fun w => congrArg (fun k => k.hom w)
               (CategoryTheory.Limits.coequalizer.π_desc
-                (ModuleCat.ofHom (TensorProduct.lift g.1)) (condition g))
+                (ModuleCat.ofHom (TensorProduct.lift g.val)) (condition g))
           have h := congrArg (fun k => k.hom (z ⊗ₜ[R] b))
             (Bimod.TensorBimod.π_tensor_id_actRight M N)
           change (M.tensorBimod N).actRight.hom (π z ⊗ₜ[R] b) =
@@ -190,9 +190,9 @@ public noncomputable def tensorHomEquiv {A B : Mon (ModuleCat.{u} R)}
           clear h
           induction z using TensorProduct.inductionOn with
           | tmul m n =>
-            change TensorProduct.lift g.1 (m ⊗ₜ[R] N.actRight.hom (n ⊗ₜ[R] b)) =
-              P.actRight.hom (TensorProduct.lift g.1 (m ⊗ₜ[R] n) ⊗ₜ[R] b)
-            exact g.2.2 m n b
+            change TensorProduct.lift g.val (m ⊗ₜ[R] N.actRight.hom (n ⊗ₜ[R] b)) =
+              P.actRight.hom (TensorProduct.lift g.val (m ⊗ₜ[R] n) ⊗ₜ[R] b)
+            exact g.property.2 m n b
           | add u v hu hv =>
             rw [TensorProduct.add_tmul, map_add, map_add, map_add, TensorProduct.add_tmul,
               map_add]
@@ -227,7 +227,7 @@ public noncomputable def tensorHomEquiv {A B : Mon (ModuleCat.{u} R)}
       intro f
       apply Subtype.ext
       exact congrArg ModuleCat.Hom.hom (CategoryTheory.Limits.coequalizer.hom_ext
-        (k := q (forward f)) (l := ModuleCat.ofHom f.1) (by
+        (k := q (forward f)) (l := ModuleCat.ofHom f.val) (by
           rw [CategoryTheory.Limits.coequalizer.π_desc]
           apply ModuleCat.hom_ext
           ext z
@@ -240,7 +240,7 @@ public noncomputable def tensorHomEquiv {A B : Mon (ModuleCat.{u} R)}
       ext m n
       exact congrArg (fun k => k.hom (m ⊗ₜ[R] n))
         (CategoryTheory.Limits.coequalizer.π_desc
-          (ModuleCat.ofHom (TensorProduct.lift g.1)) (condition g))
+          (ModuleCat.ofHom (TensorProduct.lift g.val)) (condition g))
     exact ⟨hleft.injective, hright.surjective⟩)
 
 /-- The forward tensor-hom correspondence is evaluation on pure tensors. -/
@@ -249,8 +249,8 @@ public theorem tensorHomEquiv_apply {A B : Mon (ModuleCat.{u} R)}
     (M : Bimod (𝟙_ (Mon (ModuleCat.{u} R))) A) (N : Bimod A B)
     (P : Bimod (𝟙_ (Mon (ModuleCat.{u} R))) B)
     (f : rightLinearMaps (M.tensorBimod N) P) (m : M.X) (n : N.X) :
-    (tensorHomEquiv M N P f).1 m n =
-      f.1 (CategoryTheory.Limits.coequalizer.π
+    (tensorHomEquiv M N P f).val m n =
+      f.val (CategoryTheory.Limits.coequalizer.π
         (M.actRight ▷ N.X) ((α_ M.X A.X N.X).hom ≫ (M.X ◁ N.actLeft)) |>.hom
         (m ⊗ₜ[R] n)) :=
   rfl

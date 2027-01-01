@@ -598,6 +598,180 @@ private lemma finite_separable_residueExtension_of_eq
   cases hp
   simpa using finite_separable_residueExtension (G := G) q
 
+/-- **An element of `G` fixing the choice function `f` lies in the inertia group of `qS`.**
+Here `S` is an `R'`-algebra on which `G` acts fixing `R'`, `e` is a finite family in `S`, `qS` is a
+prime of `S` over the prime `p'` of `R'` avoiding the refined idempotent `inertiaRefinement e f`,
+and in every factor `S[1/e i]` the prime `r i` is the only one over `p'` and has purely
+inseparable residue extension over `p'`. -/
+private lemma mem_inertia_of_inertiaRefinementIndexShift_eq {R' S : Type*} [CommRing R']
+    [CommRing S] [Algebra R' S] [Group G] [Fintype G] [MulSemiringAction G S]
+    [SMulCommClass G R' S]
+    (hleft_smul : ∀ (g : G) (x : R'), g • algebraMap R' S x = algebraMap R' S x)
+    {p' : Ideal R'} [p'.IsPrime] {n : ℕ} (e : Fin n → S)
+    (r : (i : Fin n) → Ideal (Localization.Away (e i))) [∀ i, (r i).IsPrime]
+    [∀ i, (r i).LiesOver p']
+    (hUniquePrime : ∀ (i : Fin n) (q : Ideal (Localization.Away (e i))),
+      q.IsPrime → q.LiesOver p' → q = r i)
+    (hPure : ∀ i : Fin n,
+      letI := Localization.AtPrime.algebraOfLiesOver p' (r i)
+      IsPurelyInseparable p'.ResidueField (r i).ResidueField)
+    (f : G → Fin n) (qS : Ideal S) [qS.IsPrime] [hqS_over : qS.LiesOver p']
+    (hf : inertiaRefinement (G := G) e f ∉ qS) (h : G)
+    (hh : inertiaRefinementIndexShift h f = f) : h ∈ qS.inertia G := by
+  classical
+  let e' : (G → Fin n) → S := fun f => inertiaRefinement (G := G) e f
+  let i : Fin n := f 1
+  have hrefine_mem (P : Ideal S) [P.IsPrime] (hi : e i ∈ P) : e' f ∈ P := by
+    have hprod : (∏ g : G, g • e (f g)) ∈ P := by
+      apply (Ideal.IsPrime.prod_mem_iff).2
+      exact ⟨1, Finset.mem_univ _, by simpa using hi⟩
+    simpa [e', inertiaRefinement] using hprod
+  have hi_factor : e i ∉ qS := by
+    exact fun hi => hf (hrefine_mem qS hi)
+  let qi : Ideal (Localization.Away (e i)) :=
+    qS.map (algebraMap S (Localization.Away (e i)))
+  obtain ⟨hqi_prime, hqi_under⟩ : qi.IsPrime ∧ qi.under S = qS :=
+    isPrime_and_under_map_localization_away qS (e i) hi_factor
+  have hqiOver : qi.LiesOver p' := by
+    let : qi.LiesOver qS := ⟨hqi_under.symm⟩
+    exact Ideal.LiesOver.trans qi qS p'
+  have hqi_eq : qi = r i := hUniquePrime i qi hqi_prime hqiOver
+  let : qi.IsPrime := hqi_prime
+  let : qi.LiesOver p' := hqiOver
+  let : Algebra (Localization.AtPrime p') (Localization.AtPrime qi) :=
+    Localization.AtPrime.algebraOfLiesOver p' qi
+  let : IsScalarTower R' (Localization.AtPrime p') (Localization.AtPrime qi) := inferInstance
+  let : Algebra (Localization.AtPrime p') (Localization.AtPrime (r i)) :=
+    Localization.AtPrime.algebraOfLiesOver p' (r i)
+  let : IsScalarTower R' (Localization.AtPrime p') (Localization.AtPrime (r i)) := inferInstance
+  have hpureQi : IsPurelyInseparable p'.ResidueField qi.ResidueField := by
+    clear_value qi
+    cases hqi_eq
+    exact hPure i
+  let ρ : S →+* Localization.Away (e i) := algebraMap S _
+  have hqScomap : qS = qi.comap ρ := hqi_under.symm
+  have hres_bij : Function.Bijective (Ideal.ResidueField.map qS qi ρ hqScomap) :=
+    RingHom.SurjectiveOnStalks.residueFieldMap_bijective
+      (RingHom.surjectiveOnStalks_of_isLocalization
+        (Submonoid.powers (e i)) (Localization.Away (e i)))
+      qS qi hqScomap
+  let eRes : qS.ResidueField ≃+* qi.ResidueField :=
+    RingEquiv.ofBijective (Ideal.ResidueField.map qS qi ρ hqScomap) hres_bij
+  let : Algebra (Localization.AtPrime p') (Localization.AtPrime qS) :=
+    Localization.AtPrime.algebraOfLiesOver p' qS
+  let : IsScalarTower R' (Localization.AtPrime p') (Localization.AtPrime qS) := inferInstance
+  let : Algebra p'.ResidueField qS.ResidueField := inferInstance
+  have hqSover : p' = qS.comap (algebraMap R' S) := hqS_over.over
+  have hqiover : p' = qi.comap (ρ.comp (algebraMap R' S)) := by
+    change p' = qi.under R'
+    exact hqiOver.over
+  let βS : p'.ResidueField →+* qS.ResidueField :=
+    Ideal.ResidueField.map p' qS (algebraMap R' S) hqSover
+  let βi : p'.ResidueField →+* qi.ResidueField :=
+    Ideal.ResidueField.map p' qi (ρ.comp (algebraMap R' S)) hqiover
+  let : Algebra R' qS.ResidueField :=
+    ((algebraMap p'.ResidueField qS.ResidueField).comp
+      (algebraMap R' p'.ResidueField)).toAlgebra
+  let : Algebra R' qi.ResidueField :=
+    ((algebraMap p'.ResidueField qi.ResidueField).comp
+      (algebraMap R' p'.ResidueField)).toAlgebra
+  let : IsScalarTower R' p'.ResidueField qS.ResidueField :=
+    IsScalarTower.of_algebraMap_eq' rfl
+  let : IsScalarTower R' p'.ResidueField qi.ResidueField :=
+    IsScalarTower.of_algebraMap_eq' rfl
+  have hβ : (Ideal.ResidueField.map qS qi ρ hqScomap).comp βS = βi := by
+    apply IsFractionRing.ringHom_ext (A := R' ⧸ p')
+    intro x
+    obtain ⟨x, rfl⟩ := Ideal.Quotient.mk_surjective x
+    simp [βS, βi, Ideal.ResidueField.map_algebraMap]
+  have hβS_alg : βS = algebraMap p'.ResidueField qS.ResidueField := rfl
+  have hβi_alg : βi = algebraMap p'.ResidueField qi.ResidueField := rfl
+  let eResAlg : qS.ResidueField ≃ₐ[p'.ResidueField] qi.ResidueField :=
+    { toRingEquiv := eRes
+      commutes' := fun x => by
+        rw [← hβS_alg, ← hβi_alg]
+        have hx := congrArg (fun φ : p'.ResidueField →+* qi.ResidueField => φ x) hβ
+        change Ideal.ResidueField.map qS qi ρ hqScomap (βS x) = βi x
+        simpa only [RingHom.comp_apply] using hx }
+  have hpureQS : IsPurelyInseparable p'.ResidueField qS.ResidueField :=
+    eResAlg.symm.isPurelyInseparable
+  intro x
+  have he_fixed : h • e' f = e' f := by
+    calc
+      h • e' f = e' (h • f) := inertiaRefinement_smul_indexShift (G := G) e h f
+      _ = e' f := congrArg e' hh
+  have hpres : h • qS = qS := by
+    have hselected_not : e' f ∉ h • qS := by
+      intro he
+      have hx : h⁻¹ • e' f ∈ qS :=
+        Ideal.mem_pointwise_smul_iff_inv_smul_mem.mp he
+      apply hf
+      have he_inv_fixed : h⁻¹ • e' f = e' f := by
+        calc
+          h⁻¹ • e' f = h⁻¹ • (h • e' f) := congrArg (fun z => h⁻¹ • z) he_fixed.symm
+          _ = e' f := by simp
+      simpa [he_inv_fixed] using hx
+    have hi_not : e i ∉ h • qS := by
+      intro hi
+      exact hselected_not (hrefine_mem (h • qS) hi)
+    let qh : Ideal (Localization.Away (e i)) :=
+      (h • qS).map (algebraMap S (Localization.Away (e i)))
+    obtain ⟨hqh_prime, hqh_under⟩ : qh.IsPrime ∧ qh.under S = h • qS :=
+      isPrime_and_under_map_localization_away (h • qS) (e i) hi_not
+    have hqhOver : qh.LiesOver p' := by
+      have hunder : (h • qS).under R' = p' := by
+        rw [Ideal.under_smul]
+        exact hqS_over.over.symm
+      let : qh.LiesOver (h • qS) := ⟨hqh_under.symm⟩
+      have : qh.LiesOver ((h • qS).under R') := inferInstance
+      simpa [hunder] using this
+    have hqh_eq : qh = r i := hUniquePrime i qh hqh_prime hqhOver
+    calc
+      h • qS = qh.under S := hqh_under.symm
+      _ = qi.under S := congrArg (Ideal.under S) (hqh_eq.trans hqi_eq.symm)
+      _ = qS := hqi_under
+  have hinvpres : h⁻¹ • qS = qS := inv_smul_eq_iff.mpr hpres.symm
+  have hcomap : qS = qS.comap (MulSemiringAction.toRingHom G S h) := by
+    ext y
+    change y ∈ qS ↔ h • y ∈ qS
+    constructor
+    · intro hy
+      have hy' : h • y ∈ h • qS := Ideal.smul_mem_pointwise_smul h y qS hy
+      simpa [hpres] using hy'
+    · intro hy
+      have hy' : h⁻¹ • (h • y) ∈ h⁻¹ • qS :=
+        Ideal.smul_mem_pointwise_smul h⁻¹ (h • y) qS hy
+      simpa [hinvpres] using hy'
+  let γ : qS.ResidueField →+* qS.ResidueField :=
+    Ideal.ResidueField.map qS qS (MulSemiringAction.toRingHom G S h) hcomap
+  have hγβ : γ.comp βS = βS := by
+    apply IsFractionRing.ringHom_ext (A := R' ⧸ p')
+    intro y
+    obtain ⟨y, rfl⟩ := Ideal.Quotient.mk_surjective y
+    simp [γ, βS, Ideal.ResidueField.map_algebraMap, hleft_smul]
+  let γAlg : qS.ResidueField →ₐ[p'.ResidueField] qS.ResidueField :=
+    { toRingHom := γ
+      commutes' := by
+        intro y
+        rw [← hβS_alg]
+        have hy := congrArg (fun φ : p'.ResidueField →+* qS.ResidueField => φ y) hγβ
+        change γ (βS y) = βS y
+        simpa only [RingHom.comp_apply] using hy }
+  have hγid : γAlg = AlgHom.id _ _ := Subsingleton.elim _ _
+  have hγfix (z : qS.ResidueField) : γ z = z := by
+    have h := congrArg (fun φ : qS.ResidueField →ₐ[p'.ResidueField] qS.ResidueField => φ z)
+      hγid
+    simpa [γAlg] using h
+  have hmap (y : S) :
+      γ (algebraMap S qS.ResidueField y) = algebraMap S qS.ResidueField (h • y) := by
+    simp [γ, Ideal.ResidueField.map_algebraMap]
+  have hres : algebraMap S qS.ResidueField (h • x) =
+      algebraMap S qS.ResidueField x := by
+    simpa only [hmap] using hγfix (algebraMap S qS.ResidueField x)
+  change h • x - x ∈ qS
+  rw [← Ideal.algebraMap_residueField_eq_zero, map_sub, hres]
+  simp
+
 end
 
 variable {R G : Type*} [CommRing R] [Group G] [Finite G] [MulSemiringAction G R]
@@ -813,163 +987,8 @@ public theorem exists_etale_away_fixedPoints_inertia (q : Ideal R) [q.IsPrime] :
     apply Subtype.ext
     change algebraMap R' S c' * algebraMap R' S c' = algebraMap R' S c'
     rw [hc'_map, hc_idem]
-  let i : Fin n := f 1
-  have hrefine_mem (P : Ideal S) [P.IsPrime] (hi : e i ∈ P) : e' f ∈ P := by
-    have hprod : (∏ g : G, g • e (f g)) ∈ P := by
-      apply (Ideal.IsPrime.prod_mem_iff).2
-      exact ⟨1, Finset.mem_univ _, by simpa using hi⟩
-    simpa [e', inertiaRefinement] using hprod
-  have hi_factor : e i ∉ qS := by
-    exact fun hi => hf (hrefine_mem qS hi)
-  let qi : Ideal (Localization.Away (e i)) :=
-    qS.map (algebraMap S (Localization.Away (e i)))
-  obtain ⟨hqi_prime, hqi_under⟩ : qi.IsPrime ∧ qi.under S = qS :=
-    isPrime_and_under_map_localization_away qS (e i) hi_factor
-  have hqiOver : qi.LiesOver p' := by
-    let : qi.LiesOver qS := ⟨hqi_under.symm⟩
-    exact Ideal.LiesOver.trans qi qS p'
-  have hqi_eq : qi = r i := hUniquePrime i qi hqi_prime hqiOver
-  let : p'.IsPrime := hp'_prime
-  let : qi.IsPrime := hqi_prime
-  let : qi.LiesOver p' := hqiOver
-  let : Algebra (Localization.AtPrime p') (Localization.AtPrime qi) :=
-    Localization.AtPrime.algebraOfLiesOver p' qi
-  let : IsScalarTower R' (Localization.AtPrime p') (Localization.AtPrime qi) := inferInstance
-  let : (r i).IsPrime := hrPrime i
-  let : (r i).LiesOver p' := hrLiesOver i
-  let : Algebra (Localization.AtPrime p') (Localization.AtPrime (r i)) :=
-    Localization.AtPrime.algebraOfLiesOver p' (r i)
-  let : IsScalarTower R' (Localization.AtPrime p') (Localization.AtPrime (r i)) := inferInstance
-  have hpureQi : IsPurelyInseparable p'.ResidueField qi.ResidueField := by
-    clear_value qi
-    cases hqi_eq
-    exact hPure i
-  let ρ : S →+* Localization.Away (e i) := algebraMap S _
-  have hqScomap : qS = qi.comap ρ := hqi_under.symm
-  have hres_bij : Function.Bijective (Ideal.ResidueField.map qS qi ρ hqScomap) :=
-    RingHom.SurjectiveOnStalks.residueFieldMap_bijective
-      (RingHom.surjectiveOnStalks_of_isLocalization
-        (Submonoid.powers (e i)) (Localization.Away (e i)))
-      qS qi hqScomap
-  let eRes : qS.ResidueField ≃+* qi.ResidueField :=
-    RingEquiv.ofBijective (Ideal.ResidueField.map qS qi ρ hqScomap) hres_bij
-  let : qS.IsPrime := hqS_prime
-  let : qS.LiesOver p' := hqS_over
-  let : Algebra (Localization.AtPrime p') (Localization.AtPrime qS) :=
-    Localization.AtPrime.algebraOfLiesOver p' qS
-  let : IsScalarTower R' (Localization.AtPrime p') (Localization.AtPrime qS) := inferInstance
-  let : Algebra p'.ResidueField qS.ResidueField := inferInstance
-  have hqSover : p' = qS.comap (algebraMap R' S) := hqS_over.over
-  have hqiover : p' = qi.comap (ρ.comp (algebraMap R' S)) := by
-    change p' = qi.under R'
-    exact hqiOver.over
-  let βS : p'.ResidueField →+* qS.ResidueField :=
-    Ideal.ResidueField.map p' qS (algebraMap R' S) hqSover
-  let βi : p'.ResidueField →+* qi.ResidueField :=
-    Ideal.ResidueField.map p' qi (ρ.comp (algebraMap R' S)) hqiover
-  let : Algebra R' qS.ResidueField :=
-    ((algebraMap p'.ResidueField qS.ResidueField).comp
-      (algebraMap R' p'.ResidueField)).toAlgebra
-  let : Algebra R' qi.ResidueField :=
-    ((algebraMap p'.ResidueField qi.ResidueField).comp
-      (algebraMap R' p'.ResidueField)).toAlgebra
-  let : IsScalarTower R' p'.ResidueField qS.ResidueField :=
-    IsScalarTower.of_algebraMap_eq' rfl
-  let : IsScalarTower R' p'.ResidueField qi.ResidueField :=
-    IsScalarTower.of_algebraMap_eq' rfl
-  have hβ : (Ideal.ResidueField.map qS qi ρ hqScomap).comp βS = βi := by
-    apply IsFractionRing.ringHom_ext (A := R' ⧸ p')
-    intro x
-    obtain ⟨x, rfl⟩ := Ideal.Quotient.mk_surjective x
-    simp [βS, βi, Ideal.ResidueField.map_algebraMap]
-  have hβS_alg : βS = algebraMap p'.ResidueField qS.ResidueField := rfl
-  have hβi_alg : βi = algebraMap p'.ResidueField qi.ResidueField := rfl
-  let eResAlg : qS.ResidueField ≃ₐ[p'.ResidueField] qi.ResidueField :=
-    { toRingEquiv := eRes
-      commutes' := fun x => by
-        rw [← hβS_alg, ← hβi_alg]
-        have hx := congrArg (fun φ : p'.ResidueField →+* qi.ResidueField => φ x) hβ
-        change Ideal.ResidueField.map qS qi ρ hqScomap (βS x) = βi x
-        simpa only [RingHom.comp_apply] using hx }
-  have hpureQS : IsPurelyInseparable p'.ResidueField qS.ResidueField :=
-    eResAlg.symm.isPurelyInseparable
-  have stabilizer_le_inertia : ∀ h : G, h • f = f → h ∈ qS.inertia G := by
-    intro h hh x
-    have he_fixed : h • e' f = e' f := by
-      calc
-        h • e' f = e' (h • f) := inertiaRefinement_smul_indexShift (G := G) e h f
-        _ = e' f := congrArg e' hh
-    have hpres : h • qS = qS := by
-      have hselected_not : e' f ∉ h • qS := by
-        intro he
-        have hx : h⁻¹ • e' f ∈ qS :=
-          Ideal.mem_pointwise_smul_iff_inv_smul_mem.mp he
-        apply hf
-        have he_inv_fixed : h⁻¹ • e' f = e' f := by
-          calc
-            h⁻¹ • e' f = h⁻¹ • (h • e' f) := congrArg (fun z => h⁻¹ • z) he_fixed.symm
-            _ = e' f := by simp
-        simpa [he_inv_fixed] using hx
-      have hi_not : e i ∉ h • qS := by
-        intro hi
-        exact hselected_not (hrefine_mem (h • qS) hi)
-      let qh : Ideal (Localization.Away (e i)) :=
-        (h • qS).map (algebraMap S (Localization.Away (e i)))
-      obtain ⟨hqh_prime, hqh_under⟩ : qh.IsPrime ∧ qh.under S = h • qS :=
-        isPrime_and_under_map_localization_away (h • qS) (e i) hi_not
-      have hqhOver : qh.LiesOver p' := by
-        have hunder : (h • qS).under R' = p' := by
-          rw [Ideal.under_smul]
-          exact hqS_over.over.symm
-        let : qh.LiesOver (h • qS) := ⟨hqh_under.symm⟩
-        have : qh.LiesOver ((h • qS).under R') := inferInstance
-        simpa [hunder] using this
-      have hqh_eq : qh = r i := hUniquePrime i qh hqh_prime hqhOver
-      calc
-        h • qS = qh.under S := hqh_under.symm
-        _ = qi.under S := congrArg (Ideal.under S) (hqh_eq.trans hqi_eq.symm)
-        _ = qS := hqi_under
-    have hinvpres : h⁻¹ • qS = qS := inv_smul_eq_iff.mpr hpres.symm
-    have hcomap : qS = qS.comap (MulSemiringAction.toRingHom G S h) := by
-      ext y
-      change y ∈ qS ↔ h • y ∈ qS
-      constructor
-      · intro hy
-        have hy' : h • y ∈ h • qS := Ideal.smul_mem_pointwise_smul h y qS hy
-        simpa [hpres] using hy'
-      · intro hy
-        have hy' : h⁻¹ • (h • y) ∈ h⁻¹ • qS :=
-          Ideal.smul_mem_pointwise_smul h⁻¹ (h • y) qS hy
-        simpa [hinvpres] using hy'
-    let γ : qS.ResidueField →+* qS.ResidueField :=
-      Ideal.ResidueField.map qS qS (MulSemiringAction.toRingHom G S h) hcomap
-    have hγβ : γ.comp βS = βS := by
-      apply IsFractionRing.ringHom_ext (A := R' ⧸ p')
-      intro y
-      obtain ⟨y, rfl⟩ := Ideal.Quotient.mk_surjective y
-      simp [γ, βS, Ideal.ResidueField.map_algebraMap, hleft_smul]
-    let γAlg : qS.ResidueField →ₐ[p'.ResidueField] qS.ResidueField :=
-      { toRingHom := γ
-        commutes' := by
-          intro y
-          rw [← hβS_alg]
-          have hy := congrArg (fun φ : p'.ResidueField →+* qS.ResidueField => φ y) hγβ
-          change γ (βS y) = βS y
-          simpa only [RingHom.comp_apply] using hy }
-    have hγid : γAlg = AlgHom.id _ _ := Subsingleton.elim _ _
-    have hγfix (z : qS.ResidueField) : γ z = z := by
-      have h := congrArg (fun φ : qS.ResidueField →ₐ[p'.ResidueField] qS.ResidueField => φ z)
-        hγid
-      simpa [γAlg] using h
-    have hmap (y : S) :
-        γ (algebraMap S qS.ResidueField y) = algebraMap S qS.ResidueField (h • y) := by
-      simp [γ, Ideal.ResidueField.map_algebraMap]
-    have hres : algebraMap S qS.ResidueField (h • x) =
-        algebraMap S qS.ResidueField x := by
-      simpa only [hmap] using hγfix (algebraMap S qS.ResidueField x)
-    change h • x - x ∈ qS
-    rw [← Ideal.algebraMap_residueField_eq_zero, map_sub, hres]
-    simp
+  have stabilizer_le_inertia : ∀ h : G, h • f = f → h ∈ qS.inertia G := fun h hh =>
+    mem_inertia_of_inertiaRefinementIndexShift_eq hleft_smul e r hUniquePrime hPure f qS hf h hh
   have hstabilizer : MulAction.stabilizer G f = q.inertia G := by
     ext h
     change h • f = f ↔ h ∈ q.inertia G

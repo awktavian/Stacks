@@ -100,7 +100,7 @@ public theorem counitIso_inv_comp_functor_map_unit_tensor_eq_iff
     letI : IsIso (comparison.app (tensorComplex.{uR, max uR uA uM} K L)) :=
       isIso_comparison_app_of_kFlat.{uR, uA, uM} f F comparison
         (tensorComplex.{uR, max uR uA uM} K L)
-        (kFlat_tensorComplex.{uR, uA, uM} K L hK hL)
+        (kFlat_tensorComplex.{uR, max uM uA} K L hK hL)
     let E := _root_.Stacks.DerivedHom.ScalarTransportedInternalHom.scalarEquivalence.{uR,
       max uR uA uM} R
     let U := (ModuleCat.restrictScalars.{max uR uA uM} f).mapDerivedCategory
@@ -132,7 +132,7 @@ public theorem counitIso_inv_comp_functor_map_unit_tensor_eq_iff
   have : IsIso (comparison.app (tensorComplex.{uR, max uR uA uM} K L)) :=
     isIso_comparison_app_of_kFlat.{uR, uA, uM} f F comparison
       (tensorComplex.{uR, max uR uA uM} K L)
-      (kFlat_tensorComplex.{uR, uA, uM} K L hK hL)
+      (kFlat_tensorComplex.{uR, max uM uA} K L hK hL)
   refine eq_comm.trans ((E.inverse_map_comp_unitIso_inv_eq_iff rhs
     ((derivedExtensionScalarsAdjunction.{uR, uA, uM} f F comparison).unit.app W)).symm.trans ?_)
   rw [derivedExtensionScalarsAdjunction_unit_app_tensor_kFlat.{uR, uA, uM} f F comparison

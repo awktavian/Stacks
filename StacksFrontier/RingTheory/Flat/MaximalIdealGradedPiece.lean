@@ -128,7 +128,7 @@ def inclusionSmulTop :
     ↥(𝔪 ^ (n + 1)) →ₗ[R] ↥(𝔪 • (⊤ : Submodule R ↥(𝔪 ^ n))) :=
   LinearMap.codRestrict _
     (Submodule.inclusion (Ideal.pow_le_pow_right n.le_succ : 𝔪 ^ (n + 1) ≤ 𝔪 ^ n))
-    fun x => (mem_smul_top_pow_iff 𝔪 n _).2 x.2
+    fun x => (mem_smul_top_pow_iff 𝔪 n _).2 x.property
 
 /-- The composite `𝔪ⁿ ⊗ M → M → M/𝔪ⁿ⁺¹M`. Its range is `𝔪ⁿ · (M/𝔪ⁿ⁺¹M)` and, for `M` flat, its
 kernel is the image of `𝔪ⁿ⁺¹ ⊗ M`. -/
@@ -168,7 +168,7 @@ theorem ker_gradedMulMap [Module.Flat R M] :
     exact (congrArg (fun f => f y) hcomp).trans hy
   · rw [LinearMap.range_le_ker_iff]
     refine TensorProduct.ext' fun w m => ?_
-    have hw : ((w : ↥(𝔪 ^ n)) : R) ∈ 𝔪 ^ (n + 1) := (mem_smul_top_pow_iff 𝔪 n _).1 w.2
+    have hw : ((w : ↥(𝔪 ^ n)) : R) ∈ 𝔪 ^ (n + 1) := (mem_smul_top_pow_iff 𝔪 n _).1 w.property
     change (𝔪 ^ (n + 1) • (⊤ : Submodule R M)).mkQ (((w : ↥(𝔪 ^ n)) : R) • m) = 0
     exact (Submodule.Quotient.mk_eq_zero _).2 (Submodule.smul_mem_smul hw Submodule.mem_top)
 
@@ -266,11 +266,11 @@ elements, and this turns that equality of elements into an equivalence of module
 def restrictScalarsSubmoduleEquiv {A : Type u} [CommRing A] {B : Type v} [CommRing B]
     [Algebra A B] {N : Type w} [AddCommGroup N] [Module A N] [Module B N] [IsScalarTower A B N]
     (P : Submodule B N) (P' : Submodule A N) (h : P.restrictScalars A = P') : ↥P ≃ₗ[A] ↥P' where
-  toFun x := ⟨x.1, by rw [← h]; exact x.2⟩
+  toFun x := ⟨x.val, by rw [← h]; exact x.property⟩
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
-  invFun x := ⟨x.1, by
-    have hx : (x : N) ∈ P.restrictScalars A := by rw [h]; exact x.2
+  invFun x := ⟨x.val, by
+    have hx : (x : N) ∈ P.restrictScalars A := by rw [h]; exact x.property
     exact hx⟩
   left_inv _ := rfl
   right_inv _ := rfl
@@ -370,7 +370,7 @@ theorem ker_towerGradedMulMap [Module.Flat R M] :
         injective_towerIdealMulMap M T (𝔪 ^ n) ((congrArg (fun f => f y) hcomp).trans hy)⟩
   · rw [LinearMap.range_le_ker_iff]
     refine TensorProduct.AlgebraTensorModule.ext fun m w => ?_
-    have hw : ((w : ↥(𝔪 ^ n)) : R) ∈ 𝔪 ^ (n + 1) := (mem_smul_top_pow_iff 𝔪 n _).1 w.2
+    have hw : ((w : ↥(𝔪 ^ n)) : R) ∈ 𝔪 ^ (n + 1) := (mem_smul_top_pow_iff 𝔪 n _).1 w.property
     change ((𝔪.map (algebraMap R T)) ^ (n + 1) • (⊤ : Submodule T M)).mkQ
         (((w : ↥(𝔪 ^ n)) : R) • m) = 0
     refine (Submodule.Quotient.mk_eq_zero _).2 ?_
@@ -619,7 +619,7 @@ theorem exists_lift_basis_smul_of_flat_tower [IsNoetherianRing R] [𝔪.IsMaxima
   choose x hx using fun i : Fin k =>
     Submodule.Quotient.mk_surjective (𝔪 • (⊤ : Submodule R ↥(𝔪 ^ n)))
       (e.symm (Pi.single i (1 : R ⧸ 𝔪)))
-  exact ⟨k, fun i => (x i : R), fun i => (x i).2,
+  exact ⟨k, fun i => (x i : R), fun i => (x i).property,
     fun m hm i => mem_smul_top_of_sum_smul_mem 𝔪 M T n e x (fun j => (hx j).symm) m hm i,
     fun _ hu => exists_sum_smul_sub_mem 𝔪 M T n e x (fun j => (hx j).symm) hu⟩
 

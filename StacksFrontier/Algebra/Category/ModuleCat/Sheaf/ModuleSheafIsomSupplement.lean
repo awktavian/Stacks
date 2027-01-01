@@ -43,8 +43,8 @@ theorem nonempty_overPullback_iso_of_mem {F G : Sheaf J A} {W : C}
     obtain ⟨e⟩ := h hf
     exact ⟨⟨e.hom, (inferInstance : IsIso e.hom)⟩, rfl⟩
   obtain ⟨s, -⟩ := hW (Sheaf.toImage φ) inferInstance ⟨PUnit.unit, hmem⟩
-  have : IsIso s.1 := s.2
-  exact ⟨asIso s.1⟩
+  have : IsIso s.val := s.property
+  exact ⟨asIso s.val⟩
 
 
 end Isom

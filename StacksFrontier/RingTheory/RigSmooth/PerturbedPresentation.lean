@@ -341,7 +341,7 @@ public theorem map_algebraMap_le_jacobson_bot :
     rw [← hmap]
     exact AdicCompletion.isAdicComplete_self _
       (Ideal.fg_of_isNoetherianRing (I.map (MvPolynomial.C : A →+* MvPolynomial (Fin r) A)))
-  exact IsAdicComplete.le_jacobson_bot _
+  exact (IsAdicComplete.le_jacobson _).trans Ideal.jacobson_bot.ge
 
 /-- **Step (B) of Stacks 0GAR over `P = A[x₁, …, x_r]^∧`.** Given a resolution
 `P^⊕t --K--> P^⊕m --(g₁, …, g_m)--> P → B → 0`, there is an integer `n₀` such that for every

@@ -137,10 +137,10 @@ noncomputable def RelativeTensor.Balanced.restrictAlongUnit
     RelativeTensor.Balanced (J := J.over U) (Osharp := O.over U) M (N.over U)
       (K.over U).val n where
   app p := (bilinearOver (β.app p) U).compLeft
-    ((extendSheafAdjunction.{m} O U).unit.app (M.piece p.1.1)).val
+    ((extendSheafAdjunction.{m} O U).unit.app (M.piece p.val.1)).val
   balanced i V x a y :=
     ((β.app (RelativeTensor.leftIndex i)).congr_left (op V.unop.left)
-        (gradedExtendedAction_unit.{m} O U A M i.1.1 i.1.2.1 V x a).symm y).trans
+        (gradedExtendedAction_unit.{m} O U A M i.val.1 i.val.2.1 V x a).symm y).trans
       (β.balanced i (op V.unop.left) _ a y)
 
 /-- Extension by zero of a balanced family. -/
@@ -151,20 +151,20 @@ noncomputable def RelativeTensor.Balanced.extendByZero
   app p := extendBilinear.{m, w, v, u} O U (β.app p)
   balanced i V x a y := by
     refine eq_of_heq (extendedTrilinear_hext.{m, w, v, u} O U rfl
-      (trilinearCompLeft (gradedExtendedAction.{m} O U A M i.1.1 i.1.2.1)
+      (trilinearCompLeft (gradedExtendedAction.{m} O U A M i.val.1 i.val.2.1)
         (extendBilinear.{m, w, v, u} O U (β.app (RelativeTensor.leftIndex i))))
       (trilinearCompRight
         (extendBilinear.{m, w, v, u} O U (β.app (RelativeTensor.rightIndex i)))
-        (N.actionBilinear i.1.2.1 i.1.2.2)) ?_ V x a y)
+        (N.actionBilinear i.val.2.1 i.val.2.2)) ?_ V x a y)
     intro W z c d
     refine heq_of_eq (Eq.trans
       ((extendBilinear.{m, w, v, u} O U (β.app (RelativeTensor.leftIndex i))).congr_left
-        (op W.unop.left) (gradedExtendedAction_unit.{m} O U A M i.1.1 i.1.2.1 W z c) d) ?_)
+        (op W.unop.left) (gradedExtendedAction_unit.{m} O U A M i.val.1 i.val.2.1 W z c) d) ?_)
     refine Eq.trans (extendBilinear_unit.{m, w, v, u} O U
-      (β.app (RelativeTensor.leftIndex i)) W (M.smul i.1.1 i.1.2.1 W z c) d) ?_
+      (β.app (RelativeTensor.leftIndex i)) W (M.smul i.val.1 i.val.2.1 W z c) d) ?_
     exact (β.balanced i W z c d).trans
       (extendBilinear_unit.{m, w, v, u} O U (β.app (RelativeTensor.rightIndex i)) W z
-        (N.smul i.1.2.1 i.1.2.2 (op W.unop.left) c d)).symm
+        (N.smul i.val.2.1 i.val.2.2 (op W.unop.left) c d)).symm
 
 section Iso
 
@@ -214,12 +214,12 @@ noncomputable def extendTensorInv (n : ℤ) :
 
 /-- `extendTensorHom` on the local section `j_!x ⊗ y`. -/
 theorem extendTensorHom_tmul_unit (n : ℤ) (p : TensorIndex n)
-    (V : (Over U)ᵒᵖ) (z : (M.piece p.1.1).val.obj V)
-    (y : (N.piece p.1.2).val.obj (op V.unop.left)) :
+    (V : (Over U)ᵒᵖ) (z : (M.piece p.val.1).val.obj V)
+    (y : (N.piece p.val.2).val.obj (op V.unop.left)) :
     PresheafOfModules.Hom.app (extendTensorHom.{m} O U A M N n).val (op V.unop.left)
         (RelativeTensor.tmul (gradedExtensionByZero.{m} O U A M) N n p (op V.unop.left)
           (PresheafOfModules.Hom.app
-            ((extendSheafAdjunction.{m} O U).unit.app (M.piece p.1.1)).val V z) y) =
+            ((extendSheafAdjunction.{m} O U).unit.app (M.piece p.val.1)).val V z) y) =
       PresheafOfModules.Hom.app
         ((extendSheafAdjunction.{m} O U).unit.app (sliceTensor.{m} O U A M N n)).val V
         (RelativeTensor.tmul (J := J.over U) (Osharp := O.over U) M (N.over U) n p V z y) :=
@@ -243,13 +243,13 @@ theorem extendTensorInv_unit (n : ℤ) (V : (Over U)ᵒᵖ)
 
 /-- The adjoint transpose of the inverse comparison on the local section `x ⊗ y`. -/
 theorem extendTensorInvTranspose_tmul (n : ℤ) (p : TensorIndex n)
-    (V : (Over U)ᵒᵖ) (z : (M.piece p.1.1).val.obj V)
-    (y : (N.piece p.1.2).val.obj (op V.unop.left)) :
+    (V : (Over U)ᵒᵖ) (z : (M.piece p.val.1).val.obj V)
+    (y : (N.piece p.val.2).val.obj (op V.unop.left)) :
     PresheafOfModules.Hom.app (extendTensorInvTranspose.{m} O U A M N n).val V
         (RelativeTensor.tmul (J := J.over U) (Osharp := O.over U) M (N.over U) n p V z y) =
       RelativeTensor.tmul (gradedExtensionByZero.{m} O U A M) N n p (op V.unop.left)
         (PresheafOfModules.Hom.app
-          ((extendSheafAdjunction.{m} O U).unit.app (M.piece p.1.1)).val V z) y :=
+          ((extendSheafAdjunction.{m} O U).unit.app (M.piece p.val.1)).val V z) y :=
   RelativeTensor.Balanced.desc_tmul (J := J.over U) (Osharp := O.over U) M (N.over U)
     ((RelativeTensor.tmulBalanced (gradedExtensionByZero.{m} O U A M) N n).restrictAlongUnit
       O U A (extendTensor.{m} O U A M N n)) p V z y
@@ -329,9 +329,9 @@ theorem extendTensorHom_naturality_right {N' : LeftGradedModule.{w, max u v m, m
   have hl := RelativeTensor.gradedTensorMap_tmul (gradedExtensionByZero.{m} O U A M) f n p
     (op V.unop.left)
     (PresheafOfModules.Hom.app
-      ((extendSheafAdjunction.{m} O U).unit.app (M.piece p.1.1)).val V z) y'
+      ((extendSheafAdjunction.{m} O U).unit.app (M.piece p.val.1)).val V z) y'
   have hl2 := extendTensorHom_tmul_unit.{m} O U A M N' n p V z
-    (PresheafOfModules.Hom.app (f.app p.1.2).val (op V.unop.left) y')
+    (PresheafOfModules.Hom.app (f.app p.val.2).val (op V.unop.left) y')
   have hr := extendTensorHom_tmul_unit.{m} O U A M N n p V z y'
   have hr2 : PresheafOfModules.Hom.app ((extendSheaf.{m} O U).map
         (RelativeTensor.gradedTensorMap (J := J.over U) (Osharp := O.over U) M
@@ -384,20 +384,20 @@ theorem extendTensorHom_naturality_left {M' : GradedModule.{w, max u v m, max u 
           (N.over U) n)).val) ?_ X x y
   intro V z y'
   have hu : PresheafOfModules.Hom.app
-        ((extendSheaf.{m} O U).map (h.app p.1.1)).val (op V.unop.left)
+        ((extendSheaf.{m} O U).map (h.app p.val.1)).val (op V.unop.left)
         (PresheafOfModules.Hom.app
-          ((extendSheafAdjunction.{m} O U).unit.app (M.piece p.1.1)).val V z) =
+          ((extendSheafAdjunction.{m} O U).unit.app (M.piece p.val.1)).val V z) =
       PresheafOfModules.Hom.app
-        ((extendSheafAdjunction.{m} O U).unit.app (M'.piece p.1.1)).val V
-        (PresheafOfModules.Hom.app (h.app p.1.1).val V z) :=
+        ((extendSheafAdjunction.{m} O U).unit.app (M'.piece p.val.1)).val V
+        (PresheafOfModules.Hom.app (h.app p.val.1).val V z) :=
     (congrArg (fun s => PresheafOfModules.Hom.app s.val V z)
-      ((extendSheafAdjunction.{m} O U).unit.naturality (h.app p.1.1))).symm
+      ((extendSheafAdjunction.{m} O U).unit.naturality (h.app p.val.1))).symm
   have hl := RelativeTensor.gradedTensorMapRight_tmul
     (gradedExtensionByZeroMap.{m} O U A h) N n p (op V.unop.left)
     (PresheafOfModules.Hom.app
-      ((extendSheafAdjunction.{m} O U).unit.app (M.piece p.1.1)).val V z) y'
+      ((extendSheafAdjunction.{m} O U).unit.app (M.piece p.val.1)).val V z) y'
   have hl2 := extendTensorHom_tmul_unit.{m} O U A M' N n p V
-    (PresheafOfModules.Hom.app (h.app p.1.1).val V z) y'
+    (PresheafOfModules.Hom.app (h.app p.val.1).val V z) y'
   have hr := extendTensorHom_tmul_unit.{m} O U A M N n p V z y'
   have hr2 : PresheafOfModules.Hom.app ((extendSheaf.{m} O U).map
         (RelativeTensor.gradedTensorMapRight (J := J.over U) (Osharp := O.over U) h

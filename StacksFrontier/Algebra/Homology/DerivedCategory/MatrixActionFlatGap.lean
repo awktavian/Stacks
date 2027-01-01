@@ -75,7 +75,7 @@ lemma isIso_homologyMap_tot_ιStupidTrunc (P : CochainComplex C ℤ) (b : ℤ) [
       (R.ιStupidTrunc (ComplexShape.embeddingUpIntGE k)) (matrixAction A)
         (ComplexShape.up ℤ)) i) :=
   by
-  refine StacksDraft.StupidTruncation.isIso_homologyMap_of_isIso_f_prev_next _ i ?_ ?_ ?_ <;>
+  refine HomologicalComplex.isIso_homologyMap_of_isIso_f _ i ?_ ?_ ?_ <;>
     exact isIso_tot_ιStupidTrunc_f A P b R k _ (by (try simp); omega)
 
 end Truncation

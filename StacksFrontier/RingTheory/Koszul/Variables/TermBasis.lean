@@ -136,7 +136,7 @@ noncomputable def variableKoszulTermBasis
 noncomputable def variableKoszulMultidegree
     {E : Type v} (j : ℕ) (p : (E →₀ ℕ) × {s : Finset E // s.card = j}) : E →₀ ℕ := by
   classical
-  exact p.1 + ∑ e ∈ p.2.1, Finsupp.single e 1
+  exact p.1 + ∑ e ∈ p.2.val, Finsupp.single e 1
 
 /-- The contraction of the basis element indexed by `(m, s)`. Let `e` be the smallest variable
 in the support of its multidegree. This is zero if the multidegree is zero or `e ∈ s`, and
@@ -154,11 +154,11 @@ noncomputable def variableKoszulContractBasis
       by_contra h
       exact hα (Finsupp.support_eq_empty.mp (Finset.not_nonempty_iff_eq_empty.mp h))
     let e := α.support.min' hsupport
-    by_cases he : e ∈ p.2.1
+    by_cases he : e ∈ p.2.val
     · exact 0
     · let t : {s : Finset E // s.card = j + 1} :=
-        ⟨insert e p.2.1, by simp [Finset.card_insert_of_notMem he, p.2.2]⟩
-      exact (-1 : A) ^ (p.2.1.filter (· < e)).card •
+        ⟨insert e p.2.val, by simp [Finset.card_insert_of_notMem he, p.2.property]⟩
+      exact (-1 : A) ^ (p.2.val.filter (· < e)).card •
         variableKoszulTermBasis A E (j + 1) (p.1 - Finsupp.single e 1, t)
 
 /-- The `A`-linear map `⋀^j → ⋀^(j+1)` sending each element of `variableKoszulTermBasis` to
@@ -226,10 +226,10 @@ lemma variableExteriorBasis_apply
     (s : {s : Finset E // s.card = j}) :
     (Finsupp.basisSingleOne (R := MvPolynomial E A) (ι := E)).exteriorPower j s =
       ⟨ExteriorAlgebra.ιMulti (MvPolynomial E A) j
-        (fun k ↦ Finsupp.single (s.1.orderEmbOfFin s.2 k) 1),
+        (fun k ↦ Finsupp.single (s.val.orderEmbOfFin s.property k) 1),
         Koszul.ιMulti_mem j _⟩ := by
   change (Finsupp.basisSingleOne (R := MvPolynomial E A) (ι := E)).exteriorPower j
-    (⟨s.1, s.2⟩ : Set.powersetCard E j) = _
+    (⟨s.val, s.property⟩ : Set.powersetCard E j) = _
   rw [exteriorPower.basis_apply]
   apply Subtype.ext
   simp [exteriorPower.ιMulti_family,
@@ -256,8 +256,8 @@ smallest element. -/
 abbrev variableEraseIndex {E : Type v} [LinearOrder E] {q : ℕ}
     (s : {s : Finset E // s.card = q + 1}) (k : Fin (q + 1)) :
     {s : Finset E // s.card = q} :=
-  ⟨s.1.erase (s.1.orderEmbOfFin s.2 k), by
-    rw [Finset.card_erase_of_mem (s.1.orderEmbOfFin_mem s.2 k), s.2]
+  ⟨s.val.erase (s.val.orderEmbOfFin s.property k), by
+    rw [Finset.card_erase_of_mem (s.val.orderEmbOfFin_mem s.property k), s.property]
     omega⟩
 
 /-- The Koszul differential of `φ` on the wedge `e_s` of the basis vectors at the elements of
@@ -270,7 +270,7 @@ lemma variableKoszul_d_exteriorBasis
       ((Finsupp.basisSingleOne (R := MvPolynomial E A) (ι := E)).exteriorPower (q + 1) s) =
       ∑ k : Fin (q + 1),
         ((-1 : MvPolynomial E A) ^ k.val *
-            φ (Finsupp.single (s.1.orderEmbOfFin s.2 k) 1)) •
+            φ (Finsupp.single (s.val.orderEmbOfFin s.property k) 1)) •
           (Finsupp.basisSingleOne (R := MvPolynomial E A) (ι := E)).exteriorPower q
             (variableEraseIndex s k) := by
   apply Subtype.ext
@@ -297,7 +297,7 @@ element indexed by `s`. -/
 lemma variableCoordinate_d_exteriorBasis_eq_zero
     (A : Type u) [CommRing A] (E : Type v) [LinearOrder E]
     (e : E) (q : ℕ) (s : {s : Finset E // s.card = q + 1})
-    (he : e ∉ s.1) :
+    (he : e ∉ s.val) :
     Koszul.d (variableCoordinateDual A E e) q
       ((Finsupp.basisSingleOne (R := MvPolynomial E A) (ι := E)).exteriorPower
         (q + 1) s) = 0 := by
@@ -305,7 +305,8 @@ lemma variableCoordinate_d_exteriorBasis_eq_zero
   rw [variableKoszul_d_exteriorBasis]
   apply Finset.sum_eq_zero
   intro k _
-  have hne : e ≠ s.1.orderEmbOfFin s.2 k := fun h => he (h ▸ s.1.orderEmbOfFin_mem s.2 k)
+  have hne : e ≠ s.val.orderEmbOfFin s.property k :=
+    fun h => he (h ▸ s.val.orderEmbOfFin_mem s.property k)
   rw [variableCoordinateDual_single, ite_eq_right hne]
   simp
 
@@ -314,7 +315,7 @@ lemma variableCoordinate_d_exteriorBasis_eq_zero
 lemma variableCoordinate_d_wedge_exteriorBasis_of_not_mem
     (A : Type u) [CommRing A] (E : Type v) [LinearOrder E]
     (e : E) (q : ℕ) (s : {s : Finset E // s.card = q + 1})
-    (he : e ∉ s.1) :
+    (he : e ∉ s.val) :
     Koszul.d (variableCoordinateDual A E e) (q + 1)
       (koszulWedge (Finsupp.single e 1) (q + 1)
         ((Finsupp.basisSingleOne (R := MvPolynomial E A) (ι := E)).exteriorPower
@@ -332,8 +333,8 @@ at `e` sends `e_s` to `(-1) ^ k • e_(s ∖ {e})`. -/
 lemma variableCoordinate_d_exteriorBasis_of_mem
     (A : Type u) [CommRing A] (E : Type v) [LinearOrder E]
     (e : E) (q : ℕ) (s : {s : Finset E // s.card = q + 1})
-    (he : e ∈ s.1) :
-    let k := (s.1.orderIsoOfFin s.2).symm ⟨e, he⟩
+    (he : e ∈ s.val) :
+    let k := (s.val.orderIsoOfFin s.property).symm ⟨e, he⟩
     Koszul.d (variableCoordinateDual A E e) q
       ((Finsupp.basisSingleOne (R := MvPolynomial E A) (ι := E)).exteriorPower
         (q + 1) s) =
@@ -341,13 +342,13 @@ lemma variableCoordinate_d_exteriorBasis_of_mem
         (Finsupp.basisSingleOne (R := MvPolynomial E A) (ι := E)).exteriorPower q
           (variableEraseIndex s k) := by
   classical
-  let k : Fin (q + 1) := (s.1.orderIsoOfFin s.2).symm ⟨e, he⟩
-  have hk := orderEmbOfFin_orderIsoOfFin_symm s.2 he
+  let k : Fin (q + 1) := (s.val.orderIsoOfFin s.property).symm ⟨e, he⟩
+  have hk := orderEmbOfFin_orderIsoOfFin_symm s.property he
   rw [variableKoszul_d_exteriorBasis, Finset.sum_eq_single k]
   · rw [variableCoordinateDual_single, ite_eq_left hk.symm, mul_one]
   · intro k' hk' hne
-    have hne' : e ≠ s.1.orderEmbOfFin s.2 k' := fun h =>
-      hne ((s.1.orderEmbOfFin s.2).injective (h.symm.trans hk.symm))
+    have hne' : e ≠ s.val.orderEmbOfFin s.property k' := fun h =>
+      hne ((s.val.orderEmbOfFin s.property).injective (h.symm.trans hk.symm))
     rw [variableCoordinateDual_single, ite_eq_right hne']
     simp
   · exact fun h => (h (Finset.mem_univ k)).elim
@@ -356,31 +357,31 @@ lemma variableCoordinate_d_exteriorBasis_of_mem
 lemma variableWedge_exteriorBasis_eq_zero_of_mem
     (A : Type u) [CommRing A] (E : Type v) [LinearOrder E]
     (e : E) (q : ℕ) (s : {s : Finset E // s.card = q + 1})
-    (he : e ∈ s.1) :
+    (he : e ∈ s.val) :
     koszulWedge (Finsupp.single e 1) (q + 1)
       ((Finsupp.basisSingleOne (R := MvPolynomial E A) (ι := E)).exteriorPower
         (q + 1) s) = 0 := by
   classical
-  have hk := orderEmbOfFin_orderIsoOfFin_symm s.2 he
+  have hk := orderEmbOfFin_orderIsoOfFin_symm s.property he
   apply Subtype.ext
   rw [variableExteriorBasis_apply]
   change ExteriorAlgebra.ι (MvPolynomial E A)
       (Finsupp.single e (1 : MvPolynomial E A)) *
       ExteriorAlgebra.ιMulti (MvPolynomial E A) (q + 1)
-        (fun i ↦ Finsupp.single (s.1.orderEmbOfFin s.2 i)
+        (fun i ↦ Finsupp.single (s.val.orderEmbOfFin s.property i)
           (1 : MvPolynomial E A)) = 0
   rw [ExteriorAlgebra.ιMulti_apply]
   simpa only [hk] using
     (ExteriorAlgebra.ι_mul_prod_list (R := MvPolynomial E A)
-      (fun i : Fin (q + 1) ↦ Finsupp.single (s.1.orderEmbOfFin s.2 i)
-        (1 : MvPolynomial E A)) ((s.1.orderIsoOfFin s.2).symm ⟨e, he⟩))
+      (fun i : Fin (q + 1) ↦ Finsupp.single (s.val.orderEmbOfFin s.property i)
+        (1 : MvPolynomial E A)) ((s.val.orderIsoOfFin s.property).symm ⟨e, he⟩))
 
 /-- If `e ∈ s`, then `e ∧ d e_s = e_s`, where `d` is the Koszul differential of the coordinate
 functional at `e`. -/
 lemma variableWedge_coordinate_d_exteriorBasis_of_mem
     (A : Type u) [CommRing A] (E : Type v) [LinearOrder E]
     (e : E) (q : ℕ) (s : {s : Finset E // s.card = q + 1})
-    (he : e ∈ s.1) :
+    (he : e ∈ s.val) :
     koszulWedge (Finsupp.single e 1) q
       (Koszul.d (variableCoordinateDual A E e) q
         ((Finsupp.basisSingleOne (R := MvPolynomial E A) (ι := E)).exteriorPower
@@ -397,8 +398,8 @@ lemma variableWedge_coordinate_d_exteriorBasis_of_mem
 lemma variableWedge_exteriorBasis_erase
     (A : Type u) [CommRing A] (E : Type v) [LinearOrder E]
     (e : E) (q : ℕ) (s : {s : Finset E // s.card = q + 1})
-    (he : e ∈ s.1) :
-    let k := (s.1.orderIsoOfFin s.2).symm ⟨e, he⟩
+    (he : e ∈ s.val) :
+    let k := (s.val.orderIsoOfFin s.property).symm ⟨e, he⟩
     (-1 : MvPolynomial E A) ^ k.val •
       koszulWedge (Finsupp.single e 1) q
         ((Finsupp.basisSingleOne (R := MvPolynomial E A)
@@ -429,7 +430,7 @@ lemma variableKoszul_d_termBasis
       ∑ k : Fin (q + 1),
         (-1 : A) ^ k.val •
           variableKoszulTermBasis A E q
-            (p.1 + Finsupp.single (p.2.1.orderEmbOfFin p.2.2 k) 1,
+            (p.1 + Finsupp.single (p.2.val.orderEmbOfFin p.2.property k) 1,
               variableEraseIndex p.2 k) := by
   classical
   rw [variableKoszulTermBasis_apply, map_smul]
@@ -450,28 +451,22 @@ lemma variableKoszulMultidegree_d
     {E : Type v} [LinearOrder E] {q : ℕ}
     (p : (E →₀ ℕ) × {s : Finset E // s.card = q + 1}) (k : Fin (q + 1)) :
     variableKoszulMultidegree q
-      (p.1 + Finsupp.single (p.2.1.orderEmbOfFin p.2.2 k) 1,
+      (p.1 + Finsupp.single (p.2.val.orderEmbOfFin p.2.property k) 1,
         variableEraseIndex p.2 k) =
       variableKoszulMultidegree (q + 1) p := by
   classical
   unfold variableKoszulMultidegree
-  rw [← Finset.sum_erase_add (s := p.2.1)
-    (a := p.2.1.orderEmbOfFin p.2.2 k)
+  rw [← Finset.sum_erase_add (s := p.2.val)
+    (a := p.2.val.orderEmbOfFin p.2.property k)
     (f := fun e : E ↦ Finsupp.single e 1)
-    (p.2.1.orderEmbOfFin_mem p.2.2 k)]
+    (p.2.val.orderEmbOfFin_mem p.2.property k)]
   simp [add_left_comm, add_comm]
-
-/-- If `m e ≠ 0`, then `m - single e 1 + single e 1 = m`. -/
-lemma variableExponent_sub_single_add {E : Type v}
-    (m : E →₀ ℕ) (e : E) (he : m e ≠ 0) :
-    m - Finsupp.single e 1 + Finsupp.single e 1 = m :=
-  tsub_add_cancel_of_le (Finsupp.single_le_iff.mpr (Nat.one_le_iff_ne_zero.mpr he))
 
 /-- If `m e ≠ 0`, the degree of `m - single e 1` is one less than the degree of `m`. -/
 lemma variableExponent_degree_sub_single {E : Type v}
     (m : E →₀ ℕ) (e : E) (he : m e ≠ 0) :
     (m - Finsupp.single e 1).degree + 1 = m.degree := by
-  have h := congrArg Finsupp.degree (variableExponent_sub_single_add m e he)
+  have h := congrArg Finsupp.degree (Finsupp.sub_add_single_one_cancel he)
   simpa only [map_add, Finsupp.degree_single] using h
 
 /-- For `e ≠ f`, subtracting `single e 1` commutes with adding `single f 1`. -/
@@ -503,7 +498,7 @@ lemma variableMonomial_div_X
     calc
       _ = MvPolynomial.monomial
           (m - Finsupp.single e 1 + Finsupp.single e 1) (1 : A) := by
-            rw [variableExponent_sub_single_add m e he]
+            rw [Finsupp.sub_add_single_one_cancel he]
       _ = MvPolynomial.monomial (m - Finsupp.single e 1) (1 : A) *
           MvPolynomial.X e := by simp only [MvPolynomial.monomial_add_single, pow_one]
       _ = _ := mul_comm _ _

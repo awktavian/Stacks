@@ -102,8 +102,8 @@ subset of the index type. -/
 private lemma exists_factorization_through_finite_cofan [Preadditive D] [HasFiniteCoproducts D]
     {J : Type u} (G : J → D) (c : Cocone (Discrete.functor G)) (hS : IsColimit c)
     {E : D} (hE : IsCompactObject.{u} E) (f : E ⟶ c.pt) :
-    ∃ (s : Finset J) (g : E ⟶ ∐ fun j : s => G j.1),
-      g ≫ Limits.Sigma.desc (fun j : s => c.ι.app (Discrete.mk j.1)) = f := by
+    ∃ (s : Finset J) (g : E ⟶ ∐ fun j : s => G j.val),
+      g ≫ Limits.Sigma.desc (fun j : s => c.ι.app (Discrete.mk j.val)) = f := by
   classical
   let c' : Cofan G := Cofan.mk c.pt (fun j => c.ι.app (Discrete.mk j))
   have hc' : IsColimit c' := by
@@ -118,7 +118,7 @@ private lemma exists_factorization_through_finite_cofan [Preadditive D] [HasFini
     rw [map_sum]
     exact Finset.sum_congr rfl fun j _ => DirectSum.toAddMonoid_of _ _ _
   refine ⟨DFinsupp.support d, ∑ j ∈ (DFinsupp.support d).attach,
-    d j.1 ≫ Limits.Sigma.ι (fun j : (DFinsupp.support d) => G j.1) j, ?_⟩
+    d j.val ≫ Limits.Sigma.ι (fun j : (DFinsupp.support d) => G j.val) j, ?_⟩
   rw [hsum, Preadditive.sum_comp]
   conv_rhs => rw [← Finset.sum_attach (DFinsupp.support d)
     fun j => d j ≫ c.ι.app (Discrete.mk j)]
@@ -129,19 +129,19 @@ variable [HasZeroMorphisms D] [HasCoproducts.{u} D]
 /-- The projection of a direct sum onto the subsum indexed by the complement of a finite subset
 of the index type. -/
 noncomputable def finiteComplementProjection {J : Type u} (G : J → D) (s : Finset J) :
-    (∐ G) ⟶ ∐ fun j : {j : J // j ∉ s} => G j.1 := by
+    (∐ G) ⟶ ∐ fun j : {j : J // j ∉ s} => G j.val := by
   classical
   exact Limits.Sigma.desc fun j => if hj : j ∈ s then 0 else
-    Limits.Sigma.ι (fun j : {j : J // j ∉ s} => G j.1) ⟨j, hj⟩
+    Limits.Sigma.ι (fun j : {j : J // j ∉ s} => G j.val) ⟨j, hj⟩
 
 /-- The projection of the subsum on the complement of `s` onto the subsum on the complement of a
 larger finite subset `t`. -/
 noncomputable def finiteComplementMap {J : Type u} (G : J → D) {s t : Finset J} :
-    (∐ fun j : {j : J // j ∉ s} => G j.1) ⟶
-      ∐ fun j : {j : J // j ∉ t} => G j.1 := by
+    (∐ fun j : {j : J // j ∉ s} => G j.val) ⟶
+      ∐ fun j : {j : J // j ∉ t} => G j.val := by
   classical
-  exact Limits.Sigma.desc fun j => if hj : j.1 ∈ t then 0 else
-    Limits.Sigma.ι (fun j : {j : J // j ∉ t} => G j.1) ⟨j.1, hj⟩
+  exact Limits.Sigma.desc fun j => if hj : j.val ∈ t then 0 else
+    Limits.Sigma.ι (fun j : {j : J // j ∉ t} => G j.val) ⟨j.val, hj⟩
 
 /-- The complementary projections are compatible with enlarging the finite subset. -/
 lemma finiteComplementProjection_comp_map {J : Type u} (G : J → D) {s t : Finset J}
@@ -155,13 +155,13 @@ lemma finiteComplementProjection_comp_map {J : Type u} (G : J → D) {s t : Fins
 
 /-- The subsum on a finite subset is killed by the complementary projection. -/
 lemma finiteCoproduct_inclusion_comp_complement {J : Type u} (G : J → D) (s : Finset J) :
-    Limits.Sigma.desc (fun j : s => Limits.Sigma.ι G j.1) ≫
+    Limits.Sigma.desc (fun j : s => Limits.Sigma.ι G j.val) ≫
         finiteComplementProjection G s = 0 := by
   refine Limits.Sigma.hom_ext _ _ fun j => ?_
   rw [← Category.assoc, Sigma.ι_comp_desc, comp_zero]
   dsimp [finiteComplementProjection]
   rw [Sigma.ι_comp_desc]
-  simp [j.2]
+  simp [j.property]
 
 /-- The complementary projection has the inclusion of the complementary subsum as a section. -/
 lemma finiteComplementProjection_has_section {J : Type u} (G : J → D) (s : Finset J) :
@@ -247,11 +247,11 @@ private lemma isAdmissibleShortExact_kernelι {M N : DifferentialGradedModule.{u
   refine ⟨fun x y hxy => Subtype.ext hxy, fun y => ⟨s.toFun y, hs y⟩, ?_, ⟨r, ?_⟩, ⟨s, hs⟩⟩
   · ext y
     change (∃ x : (Hom.kernelObj q).M, (Hom.kernelι q).toFun x = y) ↔ q.toFun y = 0
-    exact ⟨fun ⟨x, hx⟩ => hx ▸ x.2, fun hy => ⟨⟨y, hy⟩, rfl⟩⟩
+    exact ⟨fun ⟨x, hx⟩ => hx ▸ x.property, fun hy => ⟨⟨y, hy⟩, rfl⟩⟩
   · intro x
     apply Subtype.ext
     change a x.val = x.val
-    have hx : q.toFun x.val = 0 := x.2
+    have hx : q.toFun x.val = 0 := x.property
     simp [a, hx]
 
 /-- A surjection whose kernel is exactly the image of a given map identifies the categorical
@@ -755,16 +755,16 @@ lemma exists_factorization_through_finite_coproduct_in_derived {I : Type u}
     [IsCompactObject.{u} E]
     (f : E ⟶ (toHomotopyCategory A ⋙ (quasiIsomorphisms' A).Q).obj (∐ G)) :
     ∃ (s : Finset I) (g : E ⟶ (toHomotopyCategory A ⋙ (quasiIsomorphisms' A).Q).obj
-        (∐ fun j : s => G j.1)),
+        (∐ fun j : s => G j.val)),
       g ≫ (toHomotopyCategory A ⋙ (quasiIsomorphisms' A).Q).map
-        (Limits.Sigma.desc fun j : s => Limits.Sigma.ι G j.1) = f := by
+        (Limits.Sigma.desc fun j : s => Limits.Sigma.ι G j.val) = f := by
   classical
   let Q := toHomotopyCategory A ⋙ (quasiIsomorphisms' A).Q
   obtain ⟨s, g, hg⟩ := exists_factorization_through_finite_cofan
     (fun j => Q.obj (G j)) (Cofan.mk _ fun j => Q.map (Limits.Sigma.ι G j))
     (isColimitOfHasCoproductOfPreservesColimit Q G) ‹IsCompactObject.{u} E› f
-  refine ⟨s, g ≫ (PreservesCoproduct.iso Q (fun j : s => G j.1)).inv, ?_⟩
-  rw [Category.assoc, PreservesCoproduct.inv_hom, sigmaComparison_map_desc]
+  refine ⟨s, g ≫ (PreservesCoproduct.iso Q (fun j : s => G j.val)).inv, ?_⟩
+  rw [Category.assoc, PreservesCoproduct.iso_inv, sigmaComparison_map_desc]
   exact hg
 
 end DifferentialGradedModule

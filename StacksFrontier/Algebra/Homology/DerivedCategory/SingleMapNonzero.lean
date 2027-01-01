@@ -71,10 +71,9 @@ theorem derivedMap_mkHomFromSingle_ne_zero [HasDerivedCategory C]
     (mkHomFromSingle (f ≫ H.iCycles p) (fun k _ => by simp))
   dsimp at hn
   rw [h, Functor.map_zero, zero_comp] at hn
-  have hb := zero_of_epi_comp
+  exact zero_of_epi_comp
     ((DerivedCategory.homologyFunctorFactors C p).hom.app
       ((HomologicalComplex.single C (ComplexShape.up ℤ) p).obj A)) hn.symm
-  rwa [HomologicalComplex.homologyFunctor_map] at hb
 
 end HomologicalComplex
 

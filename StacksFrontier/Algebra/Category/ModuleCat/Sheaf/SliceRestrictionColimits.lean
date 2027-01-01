@@ -178,7 +178,7 @@ noncomputable def sliceEquiv {C : Type u} [Category.{v} C] {J : GrothendieckTopo
     SheafOfModules.{w} (R.over V.left) ≌ SheafOfModules.{w} ((R.over U).over V) :=
   SheafOfModules.pushforwardPushforwardEquivalence (Over.iteratedSliceEquiv V)
     (S := (R.over U).over V) (R := R.over V.left) (𝟙 _) (𝟙 _)
-    (by ext : 2; exact R.1.map_id _) (by ext : 2; exact R.1.map_id _)
+    (by ext : 2; exact R.obj.map_id _) (by ext : 2; exact R.obj.map_id _)
 
 /-- Under `sliceEquiv`, the restriction of `M` to the slice over `V.left` corresponds to its
 restriction to the iterated slice over `V`.  Both have the same sections. -/

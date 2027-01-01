@@ -99,7 +99,7 @@ variable {R A : Type u} [CommRing R] [CommRing A] [Algebra R A]
 /-- A prime of the fibre `κ(P) ⊗_R A` contracts to a prime of `A` lying over `P`. -/
 theorem under_comap_includeRight (P : Ideal R) [P.IsPrime] (Q : Ideal (P.Fiber A)) [Q.IsPrime] :
     (Q.comap (Algebra.TensorProduct.includeRight : A →ₐ[R] P.Fiber A).toRingHom).under R = P :=
-  (((PrimeSpectrum.primesOverOrderIsoFiber R A P).symm ⟨Q, inferInstance⟩).2.2.over).symm
+  (((PrimeSpectrum.primesOverOrderIsoFiber R A P).symm ⟨Q, inferInstance⟩).property.2.over).symm
 
 /-- Two primes of the fibre `κ(P) ⊗_R A` with the same contraction to `A` are equal. -/
 theorem eq_of_comap_includeRight_eq (P : Ideal R) [P.IsPrime] (Q Q' : Ideal (P.Fiber A))
@@ -179,7 +179,7 @@ theorem exists_minimal_le_le_relativeDimensionAt [Algebra.FiniteType R A] (q : I
     obtain ⟨Q', hQ'p, hQ'⟩ := Ideal.Fiber.exists_comap_includeRight_eq z' P (hz'P.trans hP0)
     have hle : (⟨Q', hQ'p⟩ : PrimeSpectrum (P.Fiber A)) ≤ Q₀ :=
       (PrimeSpectrum.primesOverOrderIsoFiber R A P).symm.le_iff_le.mp <| by
-        show Q'.comap ι ≤ Q₀.asIdeal.comap ι
+        change Q'.comap ι ≤ Q₀.asIdeal.comap ι
         exact hQ'.le.trans hz'le
     rw [← hQ']
     exact congrArg (fun T : PrimeSpectrum (P.Fiber A) => T.asIdeal.comap ι) (hQ₀min.eq_of_le hle)

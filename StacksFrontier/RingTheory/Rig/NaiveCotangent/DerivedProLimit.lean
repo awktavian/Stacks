@@ -518,7 +518,7 @@ public theorem isAdicComplete_of_finite [IsNoetherianRing A]
     IsAdicComplete B.adicIdeal M := by
   have hB : IsAdicComplete B.adicIdeal B.carrier := B.isAdicallyComplete
   have hhaus : IsHausdorff B.adicIdeal M :=
-    IsHausdorff.of_le_jacobson _ _ (IsAdicComplete.le_jacobson_bot _)
+    IsHausdorff.of_le_jacobson _ _ (IsAdicComplete.le_jacobson _)
   exact isAdicComplete_of_iInf_smul_eq_bot B.adicIdeal hhaus.iInf_pow_smul
 
 end AdicFiniteTypeAlgebra

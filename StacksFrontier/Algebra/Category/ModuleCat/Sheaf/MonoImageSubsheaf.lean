@@ -71,7 +71,7 @@ lemma toImage_ι (f : M ⟶ N) : toImage f ≫ (imageSubmodule f).ι = f :=
 
 /-- On sections, the factorisation through the image subsheaf is the original morphism. -/
 lemma toImage_app_coe (f : M ⟶ N) (X : Cᵒᵖ) (m : M.val.obj X) :
-    (((toImage f).val.app X m).1 : N.val.obj X) = f.val.app X m :=
+    (((toImage f).val.app X m).val : N.val.obj X) = f.val.app X m :=
   _root_.PresheafOfModules.Submodule.factorThru_app_val _ _ _ _ _
 
 /-- **A section lying locally in the range of a monomorphism lies in its range.**  The local

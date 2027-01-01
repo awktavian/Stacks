@@ -248,7 +248,7 @@ functor of the same functor on complexes. -/
 public instance isLeftDerived_compositeCounit (T : DerivedTensorChangeOfRings f N) :
     (T.B ⋙ T.G).IsLeftDerivedFunctor T.compositeCounit
       (HomologicalComplex.quasiIso (ModuleCat.{max v uR uA} R) (ComplexShape.up ℤ)) :=
-  (Functor.isLeftDerivedFunctor_iff_of_iso (T.B ⋙ T.G) T.F T.directCounit T.compositeCounit
+  (Functor.isLeftDerivedFunctor_iff_of_iso T.directCounit T.compositeCounit
     (HomologicalComplex.quasiIso (ModuleCat.{max v uR uA} R) (ComplexShape.up ℤ))
     T.changeOfRings T.changeOfRings_fac).mp inferInstance
 
@@ -338,7 +338,7 @@ private lemma ι_tleftCochain_map
     (i j n : ℤ) (h : i + j = n) :
     HomologicalComplex.ιTensorObj N K i j n h ≫ ((TleftCochain N).map g).f n =
       (N.X i ◁ g.f j) ≫ HomologicalComplex.ιTensorObj N L i j n h := by
-  show HomologicalComplex.ιMapBifunctor N K (curriedTensor C) (ComplexShape.up ℤ) i j n h ≫
+  change HomologicalComplex.ιMapBifunctor N K (curriedTensor C) (ComplexShape.up ℤ) i j n h ≫
     (HomologicalComplex.mapBifunctorMap (𝟙 N) g (curriedTensor C)
       (ComplexShape.up ℤ)).f n = _
   rw [HomologicalComplex.ι_mapBifunctorMap]
@@ -410,7 +410,6 @@ public lemma exists_kFlat_resolution_homotopy
     (HomotopyCategory.quotient _ _).map s,
     (HomotopyCategory.quotient_map_mem_quasiIso_iff s).2 hs⟩
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Right tensoring, read on the homotopy category and followed by localization, inverts a
 quasi-isomorphism between K-flat complexes. -/
 private lemma isIso_tright_map_of_kFlat
@@ -513,7 +512,7 @@ private lemma exists_exact_leftDerivedTensor
         ((TleftCochain K).map r))) :=
       (DerivedCategory.isIso_Qh_map_iff _).2
         ((HomotopyCategory.quotient_map_mem_quasiIso_iff _).2 ht)
-    show IsIso (e.hom.app ((HomotopyCategory.quotient _ _).obj K) ≫
+    change IsIso (e.hom.app ((HomotopyCategory.quotient _ _).obj K) ≫
       DerivedCategory.Qh.map ((HomotopyCategory.quotient _ _).map ((TleftCochain K).map r)))
     infer_instance
   refine ⟨G, cG, hG, α, ?_, hα⟩
@@ -621,8 +620,6 @@ universe uR uA v
 
 variable {R : Type uR} {R' : Type uA} [CommRing R] [CommRing R']
 
-set_option maxHeartbeats 1000000 in
--- The projection formula comparison is assembled degreewise.
 /-- The underlying complex of `R`-modules of the `A`-valued direct tensor construction is the
 ordinary total tensor product over `R`: the comparison combines the two signed tensor
 symmetries with the chain-level projection formula. -/
@@ -674,8 +671,6 @@ private lemma isIso_compositeCounit_app
 
 universe uR uA v wR wA
 
-set_option maxHeartbeats 2000000 in
--- The construction assembles three universal properties at independent ring universes.
 /-- The exact derived tensor construction, normalized by its three counits. -/
 private noncomputable def derivedTensorChangeOfRingsOfKFlatResolution
     {R : Type uR} {A : Type uA} [CommRing R] [CommRing A] (f : R →+* A)

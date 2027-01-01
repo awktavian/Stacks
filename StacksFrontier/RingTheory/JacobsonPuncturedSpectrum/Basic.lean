@@ -67,10 +67,10 @@ private theorem jacobsonSpace_compl_zeroLocus_aux
   let U (f : I) : TopologicalSpace.Opens s :=
     ⟨Set.range (map f), (he f).isOpen_range⟩
   have hcover : TopologicalSpace.IsOpenCover U := by
-    apply TopologicalSpace.IsOpenCover.of_sets (fun f => (U f).2)
+    apply TopologicalSpace.IsOpenCover.of_sets (fun f => (U f).is_open')
     ext p
     simp only [Set.mem_iUnion, Set.mem_univ, iff_true]
-    obtain ⟨f, hfI, hfp⟩ := Set.not_subset.mp p.2
+    obtain ⟨f, hfI, hfp⟩ := Set.not_subset.mp p.property
     obtain ⟨q, hq⟩ := (hr f).superset ((PrimeSpectrum.mem_basicOpen _ _).mpr hfp)
     exact ⟨⟨f, hfI⟩, q, Subtype.ext hq⟩
   apply hcover.jacobsonSpace_iff.mpr

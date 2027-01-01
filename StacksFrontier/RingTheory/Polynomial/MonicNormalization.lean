@@ -113,8 +113,8 @@ theorem eval_shear (a : R) (f : MvPolynomial (Fin 2) R) (x : Fin 2 → R) :
 /-- The shear commutes with mapping the coefficients along a ring homomorphism `φ`. -/
 theorem map_shear {S : Type*} [CommRing S] (φ : R →+* S) (a : R) (f : MvPolynomial (Fin 2) R) :
     map φ (shear a f) = shear (φ a) (map φ f) := by
-  rw [shear_apply, shear_apply, aeval_eq_bind₁, aeval_eq_bind₁, map_bind₁]
-  refine congrArg (fun s => bind₁ s (map φ f)) (funext fun i => ?_)
+  rw [shear_apply, shear_apply, map_aeval_eq_aeval_map_map]
+  refine congrArg (fun s => aeval s (map φ f)) (funext fun i => ?_)
   fin_cases i <;> simp
 
 /-- The chain rule for the shear: `∂/∂y (f (x + a y, y)) = (a ∂f/∂x + ∂f/∂y) (x + a y, y)`. -/

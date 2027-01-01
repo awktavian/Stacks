@@ -141,9 +141,9 @@ def homogeneousMapCochain (C : DifferentialGradedAlgebra.{u, v} R)
     (T : DifferentialGradedModule.{u, v, w} C) (n : ℤ) (f : HomogeneousMap C T T n) :
     Cochain T.toCochainComplex T.toCochainComplex n :=
   Cochain.mk fun p q hpq => ModuleCat.ofHom
-    { toFun := fun x => ⟨f.1 (x : T.M), by rw [← hpq]; exact f.2.1 p (x : T.M) x.2⟩
-      map_add' := fun x y => Subtype.ext (f.1.map_add (x : T.M) (y : T.M))
-      map_smul' := fun r x => Subtype.ext (f.1.map_smul r (x : T.M)) }
+    { toFun := fun x => ⟨f.val (x : T.M), by rw [← hpq]; exact f.property.1 p (x : T.M) x.property⟩
+      map_add' := fun x y => Subtype.ext (f.val.map_add (x : T.M) (y : T.M))
+      map_smul' := fun r x => Subtype.ext (f.val.map_smul r (x : T.M)) }
 
 /-- On a homogeneous element, the cochain of a homogeneous right-linear endomorphism is that
 endomorphism. -/
@@ -151,7 +151,7 @@ theorem homogeneousMapCochain_v (C : DifferentialGradedAlgebra.{u, v} R)
     (T : DifferentialGradedModule.{u, v, w} C) (n : ℤ) (f : HomogeneousMap C T T n)
     (p q : ℤ) (hpq : p + n = q) (x : T.grading p) :
     ((show T.grading q from ((homogeneousMapCochain C T n f).v p q hpq).hom x) : T.M) =
-      f.1 (x : T.M) := rfl
+      f.val (x : T.M) := rfl
 
 /-- `DifferentialGradedModule.homogeneousMapCochain_v`, with the cochain component applied
 through the concrete-category coercion. -/
@@ -159,12 +159,12 @@ theorem homogeneousMapCochain_v' (C : DifferentialGradedAlgebra.{u, v} R)
     (T : DifferentialGradedModule.{u, v, w} C) (n : ℤ) (f : HomogeneousMap C T T n)
     (p q : ℤ) (hpq : p + n = q) (x : T.grading p) :
     ((show T.grading q from ((homogeneousMapCochain C T n f).v p q hpq) x) : T.M) =
-      f.1 (x : T.M) := rfl
+      f.val (x : T.M) := rfl
 
 /-- Assembling the cochain of a homogeneous right-linear endomorphism recovers it. -/
 theorem totalizeCochain_homogeneousMapCochain (C : DifferentialGradedAlgebra.{u, v} R)
     (T : DifferentialGradedModule.{u, v, w} C) (n : ℤ) (f : HomogeneousMap C T T n) :
-    totalizeCochain C T n (homogeneousMapCochain C T n f) = f.1 := by
+    totalizeCochain C T n (homogeneousMapCochain C T n f) = f.val := by
   ext x
   induction x using DirectSum.Decomposition.inductionOn T.grading with
   | zero => simp [totalizeCochain]
@@ -255,37 +255,37 @@ variable {R : Type u} [CommRing R] {A B C : DifferentialGradedAlgebra.{u, u} R}
 underlying right differential graded `B`-module. -/
 def leftMulHomogeneous (N : Bimodule A B) {n : ℤ} (a : A.grading n) :
     HomogeneousMap B N.rightModule N.rightModule n :=
-  ⟨leftActionTotal A B N.rightModule N.leftAction.1 (a : A.A), by
+  ⟨leftActionTotal A B N.rightModule N.leftAction.val (a : A.A), by
     rw [mem_homogeneousMapSubmodule]
-    refine ⟨fun i x hx => leftActionTotal_apply_mem A B N.rightModule N.leftAction.1 a
+    refine ⟨fun i x hx => leftActionTotal_apply_mem A B N.rightModule N.leftAction.val a
       (⟨x, hx⟩ : N.rightModule.grading i), fun b x => ?_⟩
     induction b using DirectSum.Decomposition.inductionOn B.grading with
     | zero => simp
     | @homogeneous q b =>
-      exact leftActionTotal_commutes A B N.rightModule N.leftAction.1 N.leftAction.2 a b x
+      exact leftActionTotal_commutes A B N.rightModule N.leftAction.val N.leftAction.property a b x
     | add b c hb hc => simp only [MulOpposite.op_add, add_smul, map_add, hb, hc]⟩
 
 /-- The underlying `R`-linear endomorphism of `leftMulHomogeneous N a` is the total left action
 of `a`. -/
 @[simp] theorem leftMulHomogeneous_val (N : Bimodule A B) {n : ℤ} (a : A.grading n) :
-    (leftMulHomogeneous N a).1 = leftActionTotal A B N.rightModule N.leftAction.1 (a : A.A) :=
+    (leftMulHomogeneous N a).val = leftActionTotal A B N.rightModule N.leftAction.val (a : A.A) :=
   rfl
 
 /-- Left multiplication by a sum is the sum of the left multiplications. -/
 theorem leftMulHomogeneous_add (N : Bimodule A B) {n : ℤ} (a b : A.grading n) :
     leftMulHomogeneous N (a + b) = leftMulHomogeneous N a + leftMulHomogeneous N b :=
-  Subtype.ext (map_add (leftActionTotal A B N.rightModule N.leftAction.1) (a : A.A) b)
+  Subtype.ext (map_add (leftActionTotal A B N.rightModule N.leftAction.val) (a : A.A) b)
 
 /-- Left multiplication by a scalar multiple is the scalar multiple of the left multiplication. -/
 theorem leftMulHomogeneous_smul (N : Bimodule A B) {n : ℤ} (r : R) (a : A.grading n) :
     leftMulHomogeneous N (r • a) = r • leftMulHomogeneous N a :=
-  Subtype.ext (map_smul (leftActionTotal A B N.rightModule N.leftAction.1) r (a : A.A))
+  Subtype.ext (map_smul (leftActionTotal A B N.rightModule N.leftAction.val) r (a : A.A))
 
 /-- The unit of `A` acts as the identity. -/
 theorem leftMulHomogeneous_one (N : Bimodule A B) :
     leftMulHomogeneous N (⟨1, SetLike.one_mem_graded A.grading⟩ : A.grading 0) =
       (dgCategory B).id N.rightModule :=
-  Subtype.ext (leftActionTotal_one A B N.rightModule N.leftAction.1)
+  Subtype.ext (leftActionTotal_one A B N.rightModule N.leftAction.val)
 
 /-- A product of homogeneous elements acts as the composite of their actions. -/
 theorem leftMulHomogeneous_mul (N : Bimodule A B) {n m : ℤ} (a : A.grading n) (b : A.grading m) :
@@ -296,9 +296,9 @@ theorem leftMulHomogeneous_mul (N : Bimodule A B) {n m : ℤ} (a : A.grading n) 
         (leftMulHomogeneous N b) :=
   Subtype.ext (by
     rw [dgCategory_comp_val, leftMulHomogeneous_val, leftMulHomogeneous_val,
-      leftMulHomogeneous_val, leftActionTotal_mul A B N.rightModule N.leftAction.1 a b,
-      leftActionTotal_apply A B N.rightModule N.leftAction.1 n a,
-      leftActionTotal_apply A B N.rightModule N.leftAction.1 m b, Module.End.mul_eq_comp])
+      leftMulHomogeneous_val, leftActionTotal_mul A B N.rightModule N.leftAction.val a b,
+      leftActionTotal_apply A B N.rightModule N.leftAction.val n a,
+      leftActionTotal_apply A B N.rightModule N.leftAction.val m b, Module.End.mul_eq_comp])
 
 /-- The differential of `A` acts by the differential of the differential graded category. -/
 theorem leftMulHomogeneous_d (N : Bimodule A B) {n : ℤ} (a : A.grading n) :
@@ -307,11 +307,11 @@ theorem leftMulHomogeneous_d (N : Bimodule A B) {n : ℤ} (a : A.grading n) :
   Subtype.ext (by
     rw [dgCategory_d_val]
     ext x
-    have h := leftActionTotal_leibniz A B N.rightModule N.leftAction.1 a x
+    have h := leftActionTotal_leibniz A B N.rightModule N.leftAction.val a x
     simp only [LinearMap.sub_apply, LinearMap.comp_apply, LinearMap.smul_apply,
       leftMulHomogeneous_val]
     rw [← Int.cast_smul_eq_zsmul R, DifferentialGraded.intCast_negOnePow] at h
-    change leftActionTotal A B N.rightModule N.leftAction.1 (A.d (a : A.A)) x = _
+    change leftActionTotal A B N.rightModule N.leftAction.val (A.d (a : A.A)) x = _
     rw [h]
     abel)
 
@@ -375,11 +375,11 @@ theorem compTensor_rightModule (N : Bimodule A B) (N' : Bimodule B C) :
 on the left factor. -/
 theorem compTensor_leftActionTotal_tensorPure (N : Bimodule A B) (N' : Bimodule B C) {n : ℤ}
     (a : A.grading n) (x : N.rightModule.M) (y : N'.rightModule.M) :
-    leftActionTotal A C (compTensor N N').rightModule (compTensor N N').leftAction.1 (a : A.A)
+    leftActionTotal A C (compTensor N N').rightModule (compTensor N N').leftAction.val (a : A.A)
         ((tensorPure N' N.rightModule).toLinearMap x y) =
       (tensorPure N' N.rightModule).toLinearMap
-        (leftActionTotal A B N.rightModule N.leftAction.1 (a : A.A) x) y := by
-  rw [leftActionTotal_apply A C (compTensor N N').rightModule (compTensor N N').leftAction.1 n a]
+        (leftActionTotal A B N.rightModule N.leftAction.val (a : A.A) x) y := by
+  rw [leftActionTotal_apply A C (compTensor N N').rightModule (compTensor N N').leftAction.val n a]
   change totalizeCochain C (tensorObj N' N.rightModule) n
     (compAction N N' n a) _ = _
   rw [compAction_apply, totalizeCochain_homogeneousMapCochain]

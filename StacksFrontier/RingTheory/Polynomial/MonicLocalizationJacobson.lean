@@ -275,7 +275,7 @@ theorem isJacobsonRing_of_isLocalization_monicSubmonoid (R : Type*) [CommRing R]
       change z * ι h = ι g at hz
       obtain ⟨c, hc⟩ : X ∣ reflect h.natDegree h - 1 := by
         rw [X_dvd_iff, coeff_sub, coeff_reflect, revAt_le (Nat.zero_le _), Nat.sub_zero,
-          coeff_one_zero]
+          AddMonoidAlgebra.coeff_one_zero]
         exact sub_eq_zero.mpr (mem_monicSubmonoid.mp hh)
       refine ⟨⟨X ^ h.natDegree * reflect g.natDegree g,
         ⟨X ^ g.natDegree * reflect h.natDegree h, g.natDegree, c, by rw [← hc]; ring⟩⟩, ?_⟩

@@ -114,8 +114,8 @@ public lemma map_eq_span_of_mul_mem_span_add_sq {R : Type u} [CommRing R] [IsNoe
         J.map (algebraMap R (Localization.AtPrime q)) := by
     rw [Ideal.smul_eq_mul, pow_two]
     exact Ideal.mul_mono_left hNmax
-  exact Submodule.le_of_le_smul_of_le_jacobson_bot (Ideal.fg_of_isNoetherianRing _)
-    (IsLocalRing.maximalIdeal_le_jacobson ⊥) (hNle.trans (sup_le_sup_left hsq _))
+  exact Submodule.le_of_le_smul_of_le_jacobson (Ideal.fg_of_isNoetherianRing _)
+    (IsLocalRing.ringJacobson_eq_maximalIdeal _).ge (hNle.trans (sup_le_sup_left hsq _))
 
 /-- **The Jacobian chart of a rig-smooth presentation at a prime of the generic fibre.**  Let `B`
 be rig-smooth over `(A, I)` with completed polynomial presentation `P` and let `𝔮` be a prime of
@@ -168,7 +168,7 @@ public theorem exists_jacobianChart_map_eq_span_atPrime
     exact (hmem _).mp (not_not.mp fun h ↦ hall ⟨l, h⟩)
   obtain ⟨m, T, f, hdvd, hrel⟩ := hchart l
   have hfJ : ∀ j, (f j : P.completedPolynomialRing) ∈ P.ideal := fun j ↦
-    P.ker_eq_ideal.le (f j).2
+    P.ker_eq_ideal.le (f j).property
   refine ⟨m, T, fun j ↦ (f j : P.completedPolynomialRing), hfJ, ?_, ?_⟩
   · have hd : (Matrix.det fun i j : Fin m ↦
         (completedNaiveCotangentComplex B P).partialDeriv (T i)

@@ -114,7 +114,7 @@ public theorem span_range_cotangentMk_eq_top (B : AdicFiniteTypeAlgebra.{u, v} A
         (Set.range fun j => Algebra.Extension.Cotangent.mk (g j)) = ⊤ := by
   refine top_unique fun x _ => ?_
   obtain ⟨y, rfl⟩ := Algebra.Extension.Cotangent.mk_surjective x
-  obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun _).mp (hg y.2)
+  obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun _).mp (hg y.property)
   have hy : y = ∑ j, c j • g j := Subtype.ext (by simpa using hc.symm)
   rw [hy, map_sum]
   refine Submodule.sum_mem _ fun j _ => ?_

@@ -169,7 +169,7 @@ theorem prod_le_prod_filter_one_lt (u : Fin n → ℝ) (hu : ∀ j, 0 ≤ u j) (
       exact this.ne heq
     have hempty : S.filter (fun j => ¬ 1 < u j) = ∅ := by
       by_contra hne
-      obtain ⟨j, hj⟩ := Finset.nonempty_iff_ne_empty.2 hne
+      obtain ⟨j, hj⟩ := Finset.ne_empty_iff_nonempty.1 hne
       have : ∏ j ∈ S.filter (fun j => ¬ 1 < u j), u j < 1 := by
         rw [← Finset.mul_prod_erase _ _ hj]
         calc u j * ∏ x ∈ (S.filter fun j => ¬ 1 < u j).erase j, u x ≤ u j * 1 :=
@@ -321,7 +321,7 @@ theorem forall_eq_of_normCount_eq (s : ℝ) (hs : 1 < s) (u : Fin n → ℝ) (hu
     exact le_antisymm h₁ (one_le_pow₀ hs.le)
   have hQe : Q = ∅ := by
     by_contra hne
-    obtain ⟨j, hj⟩ := Finset.nonempty_iff_ne_empty.2 hne
+    obtain ⟨j, hj⟩ := Finset.ne_empty_iff_nonempty.1 hne
     have hj' : 1 < v j := by simpa [Q] using hj
     have hujlt : u j < 1 := by
       simp only [v, ite_eq_right (hQadm j hj)] at hj'
@@ -382,7 +382,7 @@ theorem forall_eq_of_normCount_eq (s : ℝ) (hs : 1 < s) (u : Fin n → ℝ) (hu
       exact this
     have herase : T.erase j = ∅ := by
       by_contra hne
-      obtain ⟨x, hx⟩ := Finset.nonempty_iff_ne_empty.2 hne
+      obtain ⟨x, hx⟩ := Finset.ne_empty_iff_nonempty.1 hne
       have : 1 < ∏ y ∈ T.erase j, u y := by
         rw [← Finset.mul_prod_erase _ u hx]
         exact one_lt_mul_of_lt_of_le (hP1 x (hTP (Finset.mem_of_mem_erase hx)))
@@ -406,7 +406,7 @@ theorem forall_eq_of_normCount_eq (s : ℝ) (hs : 1 < s) (u : Fin n → ℝ) (hu
       (∏ j ∈ S, u j = ρ2 → ∃ j ∈ P, u j = μ ∧ S = P.erase j) := by
     intro S hSP hne
     have hTne : (P \ S).Nonempty := by
-      rw [Finset.nonempty_iff_ne_empty, Ne, Finset.sdiff_eq_empty_iff_subset]
+      rw [← Finset.ne_empty_iff_nonempty, Ne, Finset.sdiff_eq_empty_iff_subset]
       exact fun h => hne (le_antisymm hSP h)
     obtain ⟨hle, heq⟩ := hT (P \ S) Finset.sdiff_subset hTne
     have hTpos : 0 < ∏ j ∈ P \ S, u j := hμpos.trans_le hle
@@ -807,7 +807,7 @@ theorem norm_eq_sqrt_of_functional_eq (q : ℕ) (hq : 2 ≤ q) (γ : ℕ) {r : �
       constructor
       · intro hS
         by_contra hne
-        have hpos : 0 < S.card := Finset.card_pos.2 (Finset.nonempty_iff_ne_empty.2 hne)
+        have hpos : 0 < S.card := Finset.card_pos.2 (Finset.ne_empty_iff_nonempty.1 hne)
         have hSc : S.card ≤ 2 * γ := (Finset.card_le_univ S).trans (by simpa using hr)
         have hn := congrArg norm hS
         simp only [L, z₀, norm_mul, norm_pow, hqC] at hn
@@ -848,7 +848,7 @@ theorem norm_eq_sqrt_of_functional_eq (q : ℕ) (hq : 2 ≤ q) (γ : ℕ) {r : �
   refine ⟨hr', fun i => le_antisymm (hle i) ?_⟩
   by_contra hlt
   push Not at hlt
-  have hr1 : r = r - 1 + 1 := by have := i.2; omega
+  have hr1 : r = r - 1 + 1 := by have := i.isLt; omega
   have : ∏ j, ‖α j‖ < sq ^ (r - 1 + 1) := by
     rw [← Finset.mul_prod_erase univ _ (Finset.mem_univ i), pow_succ, mul_comm (sq ^ (r - 1))]
     have hrest : ∏ j ∈ univ.erase i, ‖α j‖ ≤ sq ^ (r - 1) := by

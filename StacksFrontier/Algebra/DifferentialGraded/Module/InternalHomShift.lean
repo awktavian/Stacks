@@ -72,8 +72,8 @@ def IsShiftComparison (k : ℤ) (H : HomModuleData A B N P L)
     (Hk : HomModuleData A B N (shift P k) L) (φ : shift H.module k ⟶ Hk.module) : Prop :=
   ∀ (n p : ℤ) (f : H.module.grading (n + k)) (x : N.grading p),
     ((Hk.homogeneousEquiv n
-        ⟨φ.toFun (f : H.module.M), φ.map_grading n _ f.property⟩).1 x : P.M) =
-      (H.homogeneousEquiv (n + k) f).1 x
+        ⟨φ.toFun (f : H.module.M), φ.map_grading n _ f.property⟩).val x : P.M) =
+      (H.homogeneousEquiv (n + k) f).val x
 
 /-- At most one homomorphism compares the shift of a presentation of `Hom^•_B(N, P)` with a
 presentation of `Hom^•_B(N, P[k])`. -/
@@ -86,7 +86,7 @@ theorem shiftComparison_unique {k : ℤ} {H : HomModuleData A B N P L}
   induction x using DirectSum.Decomposition.inductionOn (shift H.module k).grading with
   | zero => simp
   | @homogeneous n f =>
-    let f' : H.module.grading (n + k) := ⟨f.1, f.property⟩
+    let f' : H.module.grading (n + k) := ⟨f.val, f.property⟩
     have h : (⟨φ.toFun (f' : H.module.M), φ.map_grading n _ f'.property⟩ :
           Hk.module.grading n) =
         ⟨ψ.toFun (f' : H.module.M), ψ.map_grading n _ f'.property⟩ := by
@@ -125,7 +125,7 @@ theorem isShiftComparison_shiftComparisonOf {k : ℤ} {H₀ : HomModuleData A B 
       ⟨e.hom.toFun ((compareGraded H H₀ (n + k) f : H₀.module.M)),
         e.hom.map_grading n _ (compareGraded H H₀ (n + k) f).property⟩,
     he n p (compareGraded H H₀ (n + k) f) x]
-  exact congrArg (fun g : HomogeneousMap B N P (n + k) => (g.1 : N.M →ₗ[R] P.M) (x : N.M))
+  exact congrArg (fun g : HomogeneousMap B N P (n + k) => (g.val : N.M →ₗ[R] P.M) (x : N.M))
     (homogeneousEquiv_compareGraded H H₀ (n + k) f)
 
 /-- The comparison between the `k`-shift of any presentation of `Hom^•_B(N, P)` and any

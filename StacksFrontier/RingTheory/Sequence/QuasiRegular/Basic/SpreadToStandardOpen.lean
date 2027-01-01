@@ -142,11 +142,11 @@ private theorem isLocalizedModule_dfinsupp {ι : Type*} {N N' : ι → Type*} [�
         rfl⟩
     · refine LinearMap.ext fun x => DFinsupp.ext fun i => ?_
       have h1 : (algebraMap R (Module.End R (N' i)) (t : R)) (((u i)⁻¹).val (x i)) = x i := by
-        rw [← hu i, ← Module.End.mul_apply, Units.mul_inv, Module.End.one_apply]
+        rw [← hu i, ← mul_apply_eq_comp, Units.mul_inv, one_apply_eq_self]
       simpa [Module.algebraMap_end_apply, DFinsupp.mapRange_apply] using h1
     · refine LinearMap.ext fun x => DFinsupp.ext fun i => ?_
       have h1 : ((u i)⁻¹).val ((algebraMap R (Module.End R (N' i)) (t : R)) (x i)) = x i := by
-        rw [← hu i, ← Module.End.mul_apply, Units.inv_mul, Module.End.one_apply]
+        rw [← hu i, ← mul_apply_eq_comp, Units.inv_mul, one_apply_eq_self]
       simpa [Module.algebraMap_end_apply, DFinsupp.mapRange_apply] using h1
   · intro y
     induction y using DirectSum.induction_on with
@@ -170,7 +170,7 @@ private theorem isLocalizedModule_dfinsupp {ι : Type*} {N N' : ι → Type*} [�
       have hgi : g i ((x₁ - x₂) i) = g i 0 := by
         rw [map_zero, ← happ, hx]; rfl
       obtain ⟨c, hc⟩ := IsLocalizedModule.exists_of_eq (S := T) (f := g i) hgi
-      exact ⟨c, c.2, by simpa only [Submonoid.smul_def, smul_zero] using hc⟩
+      exact ⟨c, c.property, by simpa only [Submonoid.smul_def, smul_zero] using hc⟩
     refine ⟨⟨t, ht⟩, ?_⟩
     have hfin := sub_eq_zero.1 (by simpa only [smul_sub] using hzero)
     simpa only [Submonoid.smul_def] using hfin
@@ -325,7 +325,7 @@ private theorem exists_smul_eq_zero_of_tgtMap (x : Target M f) (h : tgtMap R' f 
         (fun n => map_zero (tgtMapComp R' f l n)) x n
     rw [← hn, h]
     rfl)
-  exact ⟨t, t.2, ht⟩
+  exact ⟨t, t.property, ht⟩
 
 end Comparison
 
@@ -353,7 +353,7 @@ private theorem bijective_quasiRegularCanonicalMap_localization_iff {R : Type*} 
       refine hbij.1 ?_
       rw [hsq, LinearMap.mem_ker.1 hk, map_zero, map_zero]
     obtain ⟨t, ht⟩ := (IsLocalizedModule.eq_zero_iff T (srcMap R' f l)).1 h0
-    exact ⟨t, t.2, ht⟩
+    exact ⟨t, t.property, ht⟩
   · intro hK
     refine ⟨IsLocalizedModule.injective_of_map_zero (S := T) (srcMap R' f l) (g :=
       (quasiRegularCanonicalMap (M := M') (fun i => algebraMap R R' (f i))).restrictScalars R)

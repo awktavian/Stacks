@@ -8,7 +8,6 @@ public import StacksFrontier.Homology.Perfect.Local
 public import StacksFrontier.Homology.ExtendScalars.DerivedHomology
 public import StacksFrontier.Homology.PseudoCoherent.BaseChange
 public import StacksFrontier.Homology.TorAmplitude.Local
-import all StacksFrontier.Homology.TorAmplitude.Local
 
 /-!
 # A Tor-amplitude bound for a module descends along a flat algebra
@@ -29,9 +28,8 @@ Tor-amplitude bound over the *localisation* `A_p` — to [stacks 068X], which re
 ## Implementation notes
 
 The descent is `StacksDraft.TorAmplitude.hasTorAmplitude_restrictScalars_of_flat`, which is
-stated for the projective-resolution Tor amplitude of [stacks 0DJF] and is `private` where it is
-proved, so it is reached by `import all`. The passage between that rendering and the canonical
-one of [stacks 0652] is
+stated for the projective-resolution Tor amplitude of [stacks 0DJF]. The passage between that
+rendering and the canonical one of [stacks 0652] is
 `AlgebraicGeometry.AffineRelativeTorAmplitude.hasTorAmplitudeCanonical_iff_hasTorAmplitude0DJF`,
 which assumes no bound on the complex, and the single complex of the restricted module is the
 restriction of the single complex by `HomologicalComplex.singleMapHomologicalComplex`.

@@ -367,7 +367,7 @@ variable {R : Type u} [CommRing R] {r : ℕ} (f : Fin r → R)
 def cechComplexShrinkXAsDirectSum (p : ℕ) :
     (Cech.cechComplexShrink.{w} f M).X p ≅
       ModuleCat.of R (DirectSum {s : Finset (Fin r) // s.card = p}
-        fun s => (Cech.cechModCatShrink.{w} f M s.1 : Type w)) :=
+        fun s => (Cech.cechModCatShrink.{w} f M s.val : Type w)) :=
   Iso.refl _
 
 /-- In degree `p : ℕ` the integer-indexed small Čech complex is the small Čech complex. -/
@@ -412,8 +412,8 @@ theorem subsingleton_hom_singleFunctorShrink_extendedCechComplexShrink_X
       rw [← hIf, Finset.coe_image, Finset.coe_univ, Set.image_univ]
     have hWloc := (Dualizing.derivedPowerTorsionProperty_iff_isZero_mapDerivedCategory
       I hI _ hgen W).mp hW
-    have hne : ∀ s : {s : Finset (Fin r) // s.card = p}, s.1.Nonempty := fun s =>
-      Finset.card_pos.mp (s.2.symm ▸ hp)
+    have hne : ∀ s : {s : Finset (Fin r) // s.card = p}, s.val.Nonempty := fun s =>
+      Finset.card_pos.mp (s.property.symm ▸ hp)
     refine subsingleton_hom_of_iso
       ((DerivedCategory.singleFunctor (ModuleCat.{w} R) q).mapIso
         (extendedCechComplexShrinkXIso.{w} f M p).symm) ?_
@@ -422,7 +422,7 @@ theorem subsingleton_hom_singleFunctorShrink_extendedCechComplexShrink_X
         (cechComplexShrinkXAsDirectSum.{w} f M p).symm) ?_
     refine subsingleton_hom_singleFunctorShrink_directSum.{w}
       (fun s : {s : Finset (Fin r) // s.card = p} => f (hne s).choose)
-      (fun s => Cech.cechModCatShrink.{w} f M s.1) W (fun s => ?_) (fun s => ?_) q
+      (fun s => Cech.cechModCatShrink.{w} f M s.val) W (fun s => ?_) (fun s => ?_) q
     · exact hWloc _ (Finset.mem_image.mpr ⟨(hne s).choose, Finset.mem_univ _, rfl⟩)
     · exact Cech.isUnit_algebraMap_cechModCatShrink.{w} f M (hne s).choose_spec
 

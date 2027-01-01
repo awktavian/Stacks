@@ -66,13 +66,13 @@ theorem exists_polynomial_localizedModule_linearEquiv {A : Type u} {B : Type v} 
     · intro hb
       exact ⟨s.equivFin ⟨b, hb⟩, by simp⟩
     · rintro ⟨i, rfl⟩
-      exact (s.equivFin.symm i).2
+      exact (s.equivFin.symm i).property
   let : Algebra R B := g.toRingHom.toAlgebra
   have : IsScalarTower A R B := IsScalarTower.of_algebraMap_eq fun a => (g.commutes a).symm
   let : Module R N := Module.compHom N (algebraMap R B)
   have : IsScalarTower R B N := IsScalarTower.of_compHom R B N
   have : IsScalarTower A R N := IsScalarTower.of_algebraMap_smul fun a y => by
-    show algebraMap R B (algebraMap A R a) • y = a • y
+    change algebraMap R B (algebraMap A R a) • y = a • y
     rw [← IsScalarTower.algebraMap_apply, IsScalarTower.algebraMap_smul]
   have hfrac : ∀ b : B, ∃ t c : R, IsUnit (algebraMap R B t) ∧
       b * algebraMap R B t = algebraMap R B c := by
@@ -103,13 +103,13 @@ theorem exists_polynomial_localizedModule_linearEquiv {A : Type u} {B : Type v} 
     ⟨Finsupp.single i 1, by simp [κ]⟩
   have hfN : IsLocalizedModule q.primeCompl fN := by
     refine ⟨fun t => ?_, fun y => ?_, fun {m₁ m₂} h => ⟨1, ?_⟩⟩
-    · obtain ⟨u, hu⟩ := IsLocalRing.notMem_maximalIdeal.mp t.2
+    · obtain ⟨u, hu⟩ := IsLocalRing.notMem_maximalIdeal.mp t.property
       rw [Module.End.isUnit_iff]
       refine ⟨fun y₁ y₂ h => ?_, fun y => ⟨(↑u⁻¹ : B) • y, ?_⟩⟩
       · have h' : (algebraMap R B t) • y₁ = (algebraMap R B t) • y₂ := h
         rw [← hu] at h'
         simpa [smul_smul] using congrArg (fun z => (↑u⁻¹ : B) • z) h'
-      · show (algebraMap R B t) • ((↑u⁻¹ : B) • y) = y
+      · change (algebraMap R B t) • ((↑u⁻¹ : B) • y) = y
         rw [← hu, smul_smul, Units.mul_inv, one_smul]
     · -- every element of `N` has a multiple, by an element outside `q`, in `M₀`
       have key : ∀ y : N, ∃ t : q.primeCompl, (t : R) • y ∈ M₀ := by
@@ -137,7 +137,7 @@ theorem exists_polynomial_localizedModule_linearEquiv {A : Type u} {B : Type v} 
           rw [Submonoid.coe_mul, mul_smul]
           have : (t : R) • b • y = b • ((t : R) • y) := smul_comm _ _ _
           rw [this]
-          show algebraMap R B t' • b • ((t : R) • y) ∈ M₀
+          change algebraMap R B t' • b • ((t : R) • y) ∈ M₀
           rw [smul_smul, mul_comm, hbt']
           exact M₀.smul_mem c' ht
       obtain ⟨t, ht⟩ := key y

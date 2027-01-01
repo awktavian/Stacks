@@ -208,7 +208,7 @@ public theorem isRigEtale_iff_exists_annihilator_cohomology
         (algebraMap A B.carrier a) (hc a ha)
       refine Module.mem_annihilator.mpr fun z => ?_
       have hzero : (algebraMap A B.carrier) a • (z : P.extension.Cotangent) = 0 := by
-        rw [← hσd z.1, LinearMap.mem_ker.mp z.2, map_zero]
+        rw [← hσd z.val, LinearMap.mem_ker.mp z.property, map_zero]
       exact Subtype.ext (by simpa using hzero)
     · obtain ⟨σ, -, hdσ⟩ := exists_differential_section_of_smul_id_eq_zero B P
         (algebraMap A B.carrier a) (hc a ha)

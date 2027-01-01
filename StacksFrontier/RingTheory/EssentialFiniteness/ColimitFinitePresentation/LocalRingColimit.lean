@@ -70,11 +70,9 @@ used here yields a localization at a prime of `S_λ ⊗_{R_λ} R_μ` itself.
 
 @[expose] public section
 
-set_option linter.unusedSectionVars false
-set_option linter.unusedVariables false
+-- `show` unfolds definitions in several proofs below; replacing it by `change` needs `rfl`
+-- characterisation lemmas for those definitions, which are not written yet.
 set_option linter.style.show false
-set_option linter.style.multiGoal false
-set_option linter.style.cdot false
 
 open scoped TensorProduct
 
@@ -302,6 +300,7 @@ instance Robj_isLocalization (s : Finset R) :
     IsLocalization (Pcon R s).primeCompl (Robj R s) :=
   inferInstanceAs (IsLocalization (Pcon R s).primeCompl (Localization.AtPrime (Pcon R s)))
 
+omit [IsLocalRing R] in
 /-- The inclusion `A_s ↪ A_t` is compatible with the ambient inclusions into `R`. -/
 lemma Ainc_apply_coe {s t : Finset R} (h : s ≤ t) (a : Asub R s) :
     ((Ainc R h a : Asub R t) : R) = (a : R) := by
@@ -357,7 +356,7 @@ lemma gR_injective (s : Finset R) : Function.Injective (gR R s) := by
 noncomputable def Phi :
     Ring.DirectLimit (Robj R) (fun s t h => (fR R h : Robj R s → Robj R t)) →+* R :=
   Ring.DirectLimit.lift (Robj R) (fun s t h => (fR R h : Robj R s → Robj R t)) R (gR R)
-    (fun s t h x => congrFun (congrArg DFunLike.coe (gR_compat R h)) x)
+    (fun _ _ h x => congrFun (congrArg DFunLike.coe (gR_compat R h)) x)
 
 /-- `Φ ∘ (of s) = g_s`. -/
 lemma Phi_of (s : Finset R) (x : Robj R s) :

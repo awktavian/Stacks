@@ -144,11 +144,11 @@ theorem exactAt_succ (c : Cone K)
   obtain ⟨y₀, hy₀⟩ := hexact 0 p (zₙ 0) (hzₙ 0)
   let Y : ∀ n, { y : (K.obj (op n)).X p // (K.obj (op n)).d p (p + 1) y = zₙ n } := fun n ↦
     Nat.rec (motive := fun n ↦ { y : (K.obj (op n)).X p // (K.obj (op n)).d p (p + 1) y = zₙ n })
-      ⟨y₀, hy₀⟩ (fun n ih ↦ ⟨Z n ih.1 ih.2, hZ₁ n ih.1 ih.2⟩) n
-  obtain ⟨x, hx⟩ := hlift p (fun n ↦ (Y n).1) (fun n ↦ hZ₂ n (Y n).1 (Y n).2)
+      ⟨y₀, hy₀⟩ (fun n ih ↦ ⟨Z n ih.val ih.property, hZ₁ n ih.val ih.property⟩) n
+  obtain ⟨x, hx⟩ := hlift p (fun n ↦ (Y n).val) (fun n ↦ hZ₂ n (Y n).val (Y n).property)
   refine ⟨x, hinj (p + 1) _ _ fun n ↦ ?_⟩
   change (c.π.app (op n)).f (p + 1) (c.pt.d p (p + 1) x) = zₙ n
-  rw [π_d_apply, hx, (Y n).2]
+  rw [π_d_apply, hx, (Y n).property]
 
 /-- The projections of a cone which is a limit cone in degree `p` are jointly injective. -/
 theorem injective_of_isLimit (c : Cone K) (p : ℕ)

@@ -181,7 +181,7 @@ theorem assStacks_tensor_eq_image [IsNoetherianRing A] :
       {Q : Ideal B | Q.IsPrime ∧ ∃ w : B ⧸ (p.map (algebraMap A B) • (⊤ : Submodule B B)),
         (⊥ : Submodule B (B ⧸ (p.map (algebraMap A B) • (⊤ : Submodule B B)))).colon {w} = Q}
         = {p.map (algebraMap A B)} :=
-    fun p hp => assStacks_quotient_eq_singleton (hmap p hp.1) (by simp)
+    fun p hp => assStacks_quotient_eq_singleton (hmap p (IsAssociatedPrime.isPrime hp)) (by simp)
   ext q
   refine ⟨fun hq => ?_, ?_⟩
   · obtain ⟨p, hp, hq⟩ := Set.mem_iUnion₂.mp hq
@@ -294,7 +294,7 @@ theorem mem_associatedPrimes_laurentPolynomial_iff [IsNoetherianRing A]
   rw [associatedPrimes_laurentPolynomial_tensor_eq_image M]
   refine ⟨?_, fun ⟨h1, h2⟩ => ⟨_, h1, h2.symm⟩⟩
   rintro ⟨p, hp, rfl⟩
-  have : p.IsPrime := hp.1
+  have : p.IsPrime := (IsAssociatedPrime.isPrime hp)
   rw [comap_map_algebraMap_laurentPolynomial p]
   exact ⟨hp, rfl⟩
 

@@ -74,7 +74,7 @@ theorem PowerSeries.isPSpannedBy_X {κ : Type*} [Field κ] (p : ℕ) [hp : Fact 
     split_ifs with h1 h2
     · refine absurd (Fin.ext (show (b : ℕ) = r from ?_)) hb
       have hmod : (b : ℕ) % p = n % p := (Nat.modEq_iff_dvd' h1).mpr h2
-      rw [Nat.mod_eq_of_lt b.2] at hmod
+      rw [Nat.mod_eq_of_lt b.isLt] at hmod
       have hnr : n % p = r := by
         rw [hn, Nat.add_comm, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hr]
       omega

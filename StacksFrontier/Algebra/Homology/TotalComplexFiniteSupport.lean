@@ -55,7 +55,7 @@ lemma isZero_total_X_of_isZero (n : I₁₂)
     IsZero ((K.total c₁₂).X n) :=
   StacksDraft.TotalComplexQuasiIso.isZero_cofan_pt _
     (K.toGradedObject.isColimitCofanMapObj (ComplexShape.π c₁ c₂ c₁₂) n)
-    (fun i => h i.1.1 i.1.2 i.2)
+    (fun i => h i.val.1 i.val.2 i.property)
 
 end HomologicalComplex₂
 
@@ -77,9 +77,9 @@ lemma isIso_totalMapf_of_finite (n : I₁₂)
     (hfin : {pq : I₁ × I₂ | ComplexShape.π c₁ c₂ c₁₂ pq = n ∧
       ¬ IsZero ((K.X pq.1).X pq.2)}.Finite) :
     IsIso (totalMapf (c₁₂ := c₁₂) G K n) := by
-  let S : Set ↥(ComplexShape.π c₁ c₂ c₁₂ ⁻¹' {n}) := {i | ¬ IsZero (K.toGradedObject i.1)}
+  let S : Set ↥(ComplexShape.π c₁ c₂ c₁₂ ⁻¹' {n}) := {i | ¬ IsZero (K.toGradedObject i.val)}
   have hS : S.Finite :=
-    (hfin.preimage Subtype.val_injective.injOn).subset (fun i hi => ⟨i.2, hi⟩)
+    (hfin.preimage Subtype.val_injective.injOn).subset (fun i hi => ⟨i.property, hi⟩)
   have : Finite ↥S := hS.to_subtype
   exact isIso_totalMapf_of_isColimit G K n
     (StacksDraft.TotalComplexQuasiIso.isColimitMapCofan _

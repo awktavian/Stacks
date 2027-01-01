@@ -72,8 +72,8 @@ private theorem module_finite_projective [Module.Finite R M] [Module.Projective 
   classical
   have hfinite : Module.Finite R (module (R := R) (M := M)) := by
     obtain ⟨s, hs⟩ := exists_finset_rankLocus_cover (R := R) (M := M)
-    have : ∀ n : s, Module.Finite R (component (R := R) (M := M) n.1) :=
-      fun n => (component_finite_projective n.1).1
+    have : ∀ n : s, Module.Finite R (component (R := R) (M := M) n.val) :=
+      fun n => (component_finite_projective n.val).1
     change Module.Finite R (↥(submodule (R := R) (M := M)))
     rw [submodule_eq_iSup_finset_cover hs]
     infer_instance
@@ -238,7 +238,7 @@ private theorem idempotent_localization_eq_zero_of_mem {R : Type*} [CommRing R]
       have h1 : (1 : R) ∈ p.asIdeal := by
         convert p.asIdeal.add_mem hh hp using 1
         ring
-      exact p.2.ne_top ((Ideal.eq_top_iff_one p.asIdeal).mpr h1)
+      exact p.isPrime.ne_top ((Ideal.eq_top_iff_one p.asIdeal).mpr h1)
     have hu : IsUnit ((algebraMap R (Localization.AtPrime p.asIdeal)) (1 - e)) :=
       IsLocalization.map_units (M := p.asIdeal.primeCompl) _
         ⟨1 - e, Ideal.mem_primeCompl_iff.mpr hc⟩
@@ -325,8 +325,8 @@ private theorem rankAtStalk_range_smul_id_of_mem {R N : Type*} [CommRing R]
     LocalizedModule.map_injective S i (Submodule.subtype_injective P)
   have hfix : f.comp i = i := by
     ext x
-    rcases x.2 with ⟨y, hy⟩
-    change e • x.1 = x.1
+    rcases x.property with ⟨y, hy⟩
+    change e • x.val = x.val
     rw [← hy]
     change e • (e • y) = e • y
     rw [← mul_smul, he]
@@ -361,10 +361,10 @@ private noncomputable def componentEquivRange {R M : Type*} [CommRing R]
   let f : W →ₗ[R] W := e • LinearMap.id
   let P := LinearMap.range f
   let j : W →ₗ[R] ExteriorAlgebra R M := W.subtype
-  have hm (x : P) : j x.1 ∈ ProjectiveDeterminant.component (R := R) (M := M) n := by
-    rcases x.2 with ⟨y, hy⟩
+  have hm (x : P) : j x.val ∈ ProjectiveDeterminant.component (R := R) (M := M) n := by
+    rcases x.property with ⟨y, hy⟩
     rw [← hy]
-    exact Submodule.mem_map.mpr ⟨j y, y.2, by simp [f, j, e]⟩
+    exact Submodule.mem_map.mpr ⟨j y, y.property, by simp [f, j, e]⟩
   let g : P →ₗ[R] ProjectiveDeterminant.component (R := R) (M := M) n :=
     (j.comp P.subtype).codRestrict _ hm
   have hgi : Function.Injective g := by
@@ -375,14 +375,13 @@ private noncomputable def componentEquivRange {R M : Type*} [CommRing R]
     exact hv
   have hgs : Function.Surjective g := by
     intro x
-    rcases Submodule.mem_map.mp x.2 with ⟨z, hz, hx⟩
+    rcases Submodule.mem_map.mp x.property with ⟨z, hz, hx⟩
     let w : W := ⟨z, hz⟩
     refine ⟨⟨f w, ⟨w, rfl⟩⟩, ?_⟩
     apply Subtype.ext
     exact hx
   exact LinearEquiv.ofBijective g ⟨hgi, hgs⟩
 
-set_option backward.isDefEq.respectTransparency false in
 /-- A determinant component has stalk rank one on its own stratum and zero elsewhere. -/
 private theorem component_rankAtStalk {R M : Type*} [CommRing R]
     [AddCommGroup M] [Module R M] [Module.Finite R M] [Module.Projective R M]

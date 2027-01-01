@@ -137,19 +137,19 @@ private theorem injective_quotientMap_pow_localizationAway {g : C}
   rw [Ideal.Quotient.mk_eq_mk_iff_sub_mem]
   obtain ⟨⟨c, s⟩, hcs⟩ :=
     (IsLocalization.mem_map_algebraMap_iff (Submonoid.powers g) (Localization.Away g)).mp hw
-  obtain ⟨i, hi⟩ := (Submonoid.mem_powers_iff (s : C) g).mp s.2
+  obtain ⟨i, hi⟩ := (Submonoid.mem_powers_iff (s : C) g).mp s.property
   have hzero : algebraMap C (Localization.Away g) ((x - y) * (s : C) - (c : C)) = 0 := by
     rw [map_sub, map_mul, hcs, sub_self]
   obtain ⟨m, hm⟩ := (IsLocalization.map_eq_zero_iff (Submonoid.powers g)
     (Localization.Away g) ((x - y) * (s : C) - (c : C))).mp hzero
-  obtain ⟨j, hj⟩ := (Submonoid.mem_powers_iff (m : C) g).mp m.2
+  obtain ⟨j, hj⟩ := (Submonoid.mem_powers_iff (m : C) g).mp m.property
   refine mem_pow_of_pow_mul_mem I hg (k := i + j) ?_
   have hexp : g ^ (i + j) * (x - y) = (m : C) * ((x - y) * (s : C) - (c : C))
       + (m : C) * (c : C) := by
     rw [← hi, ← hj]
     ring
   rw [hexp, hm, zero_add]
-  exact Ideal.mul_mem_left _ _ c.2
+  exact Ideal.mul_mem_left _ _ c.property
 
 /-- For `g - 1 ∈ IC` the canonical map `C/(IC)ⁿ → C_g/(IC)ⁿ C_g` is surjective. -/
 private theorem surjective_quotientMap_pow_localizationAway {g : C}
@@ -208,7 +208,7 @@ public theorem nonempty_algEquiv_adicCompletion_localizationAway {g : C}
     ((I.map (algebraMap A C)).map (algebraMap C (Localization.Away g))) le_rfl)
     (algebraMap A C a)
   simp only [RingHom.comp_apply] at hcomm
-  show adicCompletionMap (algebraMap C (Localization.Away g)) (I.map (algebraMap A C))
+  change adicCompletionMap (algebraMap C (Localization.Away g)) (I.map (algebraMap A C))
       ((I.map (algebraMap A C)).map (algebraMap C (Localization.Away g))) le_rfl
       (algebraMap A (AdicCompletion (I.map (algebraMap A C)) C) a) = _
   rw [IsScalarTower.algebraMap_apply A C (AdicCompletion (I.map (algebraMap A C)) C), hcomm,

@@ -370,7 +370,7 @@ theorem defect_add (a b c : L.carrier →ₐ[R] B)
   ext v
   obtain ⟨w, hw⟩ := L.surj (algebraMap S _ v)
   apply thetaE_injective N hN lam
-  rw [Derivation.add_apply, map_add, thetaE_defect N hN f S lam L μ hμ _ _ _ _ v w hw,
+  rw [add_apply, map_add, thetaE_defect N hN f S lam L μ hμ _ _ _ _ v w hw,
     thetaE_defect N hN f S lam L μ hμ _ _ _ _ v w hw,
     thetaE_defect N hN f S lam L μ hμ _ _ _ _ v w hw]
   ring
@@ -382,7 +382,7 @@ theorem defect_self (a : L.carrier →ₐ[R] B)
   ext v
   obtain ⟨w, hw⟩ := L.surj (algebraMap S _ v)
   apply thetaE_injective N hN lam
-  rw [thetaE_defect N hN f S lam L μ hμ _ _ _ _ v w hw, sub_self, Derivation.zero_apply, map_zero]
+  rw [thetaE_defect N hN f S lam L μ hμ _ _ _ _ v w hw, sub_self, zero_apply, map_zero]
 
 /-- Exchanging the two lifts negates the defect. -/
 theorem defect_swap (a b : L.carrier →ₐ[R] B)
@@ -446,7 +446,7 @@ theorem eq_of_defect_eq_zero (hB : IsUnit (algebraMap R B (rs f s)))
   obtain ⟨n, c, hc⟩ := IsLocalization.Away.surj (algebraMap R S (rs f s)) (L.ψ w)
   obtain ⟨w', hw'⟩ := L.surj (algebraMap S _ c)
   have h0 : a w' - b w' = 0 := by
-    rw [← thetaE_defect N hN f S lam L μ hμ a b ha hb c w' hw', h, Derivation.zero_apply,
+    rw [← thetaE_defect N hN f S lam L μ hμ a b ha hb c w' hw', h, zero_apply,
       map_zero]
   have hmem := sub_mem_map_of_psi_eq N L (w := w * algebraMap R L.carrier (rs f s ^ n)) (w' := w')
     (by rw [map_mul, AlgHom.commutes, hw', ← hc, map_pow,

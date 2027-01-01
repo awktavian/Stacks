@@ -235,7 +235,7 @@ private lemma algHom_ext_of_graded (𝒜 : ℕ → Submodule A B) [GradedAlgebra
   refine AlgHom.ext fun b ↦ ?_
   induction b using DirectSum.Decomposition.inductionOn 𝒜 with
   | zero => simp
-  | homogeneous m => exact h _ _ m.2
+  | homogeneous m => exact h _ _ m.property
   | add m m' hm hm' => rw [map_add, map_add, hm, hm']
 
 private lemma evalLaurentOne_comp_graded (𝒜 : ℕ → Submodule A B) [GradedAlgebra 𝒜] :

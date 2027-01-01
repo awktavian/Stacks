@@ -112,7 +112,7 @@ private theorem rightAction_leibniz (M : DifferentialGradedModule.{u, u, u} B) (
   | add y z hy hz =>
     simp only [MulOpposite.op_add, add_smul, map_add, hy, hz, smul_add]
     abel
-  | @homogeneous q y => exact M.leibniz p q (x : M.M) y.1 x.property y.property
+  | @homogeneous q y => exact M.leibniz p q (x : M.M) y.val x.property y.property
 
 /-- The right action of `B` on `M`, as a balanced bilinear map out of `M` and the regular
 bimodule into the restriction `M|_C`. This is the universal source of the unitor `M ⊗_B B ≅ M`.
@@ -120,11 +120,11 @@ bimodule into the restriction `M|_C`. This is the universal source of the unitor
 private def rightUnitorBilinear (ψ : C.Hom B) (M : DifferentialGradedModule.{u, u, u} B) :
     BalancedBilinearMap M (regularRight ψ) ((restrictScalarsFunctor ψ).obj M) where
   toLinearMap := DifferentialGradedModule.rightActionBilinear M
-  map_grading p q x y := M.smul_mem p q x.1 y.1 x.property y.property
+  map_grading p q x y := M.smul_mem p q x.val y.val x.property y.property
   map_d p x y := rightAction_leibniz M p x y
   balance p q n x y a :=
-    (op_smul_op_smul M x.1 a.1 y.1).trans
-      (congrArg (fun w : B.A => MulOpposite.op w • x.1)
+    (op_smul_op_smul M x.val a.val y.val).trans
+      (congrArg (fun w : B.A => MulOpposite.op w • x.val)
         (regularBimoduleStructure_action (idHom B) n q a y).symm)
   map_right x y b := by
     exact (op_smul_op_smul M x y (ψ.toAlgebraHom b)).symm

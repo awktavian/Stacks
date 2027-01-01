@@ -120,7 +120,7 @@ theorem isLocalization_primeCompl_of_etale_retraction {A : Type u} {R' : Type v}
     by_contra hcon
     have hy : (y : R') ∈ Ideal.comap σ.toRingHom (maximalIdeal A) :=
       Ideal.mem_comap.mpr ((mem_maximalIdeal _).mpr hcon)
-    exact y.2 (hσ ▸ hy)
+    exact y.property (hσ ▸ hy)
   · obtain ⟨r, hr⟩ := hsurj z
     exact ⟨⟨r, 1⟩, by rw [hmap, hmap, hr]; simp⟩
   · have hsub : x - y ∈ RingHom.ker σ.toRingHom := by

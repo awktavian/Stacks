@@ -178,7 +178,7 @@ private noncomputable def coneShiftHom :
 composition of the projection cocycle of the cone with `g`. -/
 private lemma ofHom_coneShiftHom_rightUnshift :
     (Cochain.ofHom (coneShiftHom φ g)).rightUnshift 1 (by omega)
-      = -((mappingCone.fst φ).1.comp (Cochain.ofHom g) (add_zero 1)) := by
+      = -((mappingCone.fst φ).val.comp (Cochain.ofHom g) (add_zero 1)) := by
   ext p q hpq
   subst hpq
   rw [Cochain.rightUnshift_v _ 1 (by omega) p (p + 1) rfl p (add_zero p)]
@@ -204,7 +204,7 @@ private lemma unshiftCochain_v (h : Homotopy (coneShiftHom φ g) 0) (n : ℤ) :
 complexes and the homotopy identity. -/
 private lemma δ_unshiftCochain (h : Homotopy (coneShiftHom φ g) 0) :
     δ 0 1 (unshiftCochain φ g h)
-      = -((mappingCone.fst φ).1.comp (Cochain.ofHom g) (add_zero 1)) := by
+      = -((mappingCone.fst φ).val.comp (Cochain.ofHom g) (add_zero 1)) := by
   rw [unshiftCochain, δ_neg, Cochain.δ_rightUnshift _ 0 (by omega) 1 0 (by omega),
     δ_ofHomotopy]
   simp [ofHom_coneShiftHom_rightUnshift]
@@ -240,7 +240,7 @@ private noncomputable def descShiftHomotopy (h : Homotopy (coneShiftHom φ g) 0)
       rw [δ_comp_zero_cochain _ _ 0 (by omega), δ_unshiftCochain, mappingCone.δ_inl,
         Cochain.comp_neg]
       have h1 : (mappingCone.inl φ).comp
-            ((mappingCone.fst φ).1.comp (Cochain.ofHom g) (add_zero 1)) (by omega)
+            ((mappingCone.fst φ).val.comp (Cochain.ofHom g) (add_zero 1)) (by omega)
           = Cochain.ofHom g := by
         rw [← Cochain.comp_assoc_of_third_is_zero_cochain _ _ _ (neg_add_cancel 1),
           mappingCone.inl_fst, ← Cochain.ofHom_comp, Category.id_comp]
@@ -412,9 +412,9 @@ private lemma shortExact_coneGr (α : K ⟶ L) (p : ℤ) :
       τ₃ := (mappingCone.inl ((gr p).map α)).v (n + 1) n (by omega)
       comm₁₂ := mappingCone.inl_v_map_f _ _ _ _ ((α.natTrans.naturality _).symm) n
       comm₂₃ := mappingCone.inl_v_map_f _ _ _ _ (gradedPiece_comm α p) n }
-    { τ₁ := (mappingCone.fst (α.natTrans.app (op (p + 1)))).1.v n (n + 1) rfl
-      τ₂ := (mappingCone.fst (α.natTrans.app (op p))).1.v n (n + 1) rfl
-      τ₃ := (mappingCone.fst ((gr p).map α)).1.v n (n + 1) rfl
+    { τ₁ := (mappingCone.fst (α.natTrans.app (op (p + 1)))).val.v n (n + 1) rfl
+      τ₂ := (mappingCone.fst (α.natTrans.app (op p))).val.v n (n + 1) rfl
+      τ₃ := (mappingCone.fst ((gr p).map α)).val.v n (n + 1) rfl
       comm₁₂ := (mappingCone.map_f_fst_v _ _ _ _ ((α.natTrans.naturality _).symm) n).symm
       comm₂₃ := (mappingCone.map_f_fst_v _ _ _ _ (gradedPiece_comm α p) n).symm }
     { τ₁ := (mappingCone.inr (α.natTrans.app (op (p + 1)))).f n

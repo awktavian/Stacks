@@ -4,7 +4,7 @@ public import Mathlib.Algebra.Category.ModuleCat.AB
 public import Mathlib.Algebra.Category.ModuleCat.Limits
 public import Mathlib.Algebra.Homology.Bifunctor
 public import Mathlib.Algebra.Homology.Embedding.CochainComplex
-public import Mathlib.Algebra.Homology.Embedding.StupidTrunc
+public import StacksFrontier.Algebra.Homology.StupidTruncation
 public import Mathlib.Algebra.Homology.Embedding.TruncGE
 public import Mathlib.Algebra.Homology.HomologicalComplexLimits
 public import Mathlib.Algebra.Homology.HomologySequenceLemmas
@@ -113,8 +113,8 @@ private lemma preservesColimit_totalFunctor_eval
         (ComplexShape.up ℤ) ⥤ ModuleCat.{u} R) :=
     fun i => HomologicalComplex.eval
       (HomologicalComplex (ModuleCat.{u} R) (ComplexShape.up ℤ))
-      (ComplexShape.up ℤ) i.1.1 ⋙
-      HomologicalComplex.eval (ModuleCat.{u} R) (ComplexShape.up ℤ) i.1.2
+      (ComplexShape.up ℤ) i.val.1 ⋙
+      HomologicalComplex.eval (ModuleCat.{u} R) (ComplexShape.up ℤ) i.val.2
   let B : HomologicalComplex₂ (ModuleCat.{u} R) (ComplexShape.up ℤ)
       (ComplexShape.up ℤ) ⥤
       (Discrete (↑(π ⁻¹' {n})) ⥤ ModuleCat.{u} R) := (Discrete.functor ev).flip
@@ -133,7 +133,7 @@ private lemma preservesColimit_totalFunctor_eval
     obtain ⟨⟨pq, hpq⟩⟩ := j
     have hBmap : (B.map f).app ⟨⟨pq, hpq⟩⟩ = (f.f pq.1).f pq.2 := rfl
     simp only [Functor.comp_map, Iso.trans_hom, colim_map,
-      Category.assoc, ι_colimMap_assoc, HasColimit.isoOfNatIso_ι_hom_assoc,
+      Category.assoc, ι_colimMap_assoc, HasColimit.ι_isoOfNatIso_hom_assoc,
       colimit.isoColimitCocone_ι_hom, colimit.isoColimitCocone_ι_hom_assoc,
       Discrete.natIso_hom_app, Iso.refl_hom, Category.id_comp, hBmap]
     change (f.f pq.1).f pq.2 ≫ L.toGradedObject.ιMapObj π pq n hpq
@@ -179,8 +179,7 @@ private lemma tensorComplexLeftFunctor_eq_TleftCochain {R : Type u} [CommRing R]
     (K : CochainComplex (ModuleCat.{u} R) ℤ) :
     tensorComplexLeftFunctor K = TleftCochain K := by
   apply CategoryTheory.Functor.ext
-  · intro L
-    intro M f
+  · intro L M f
     let B := (curriedTensor (ModuleCat.{u} R)).mapBifunctorHomologicalComplex
       (ComplexShape.up ℤ) (ComplexShape.up ℤ)
     change (HomologicalComplex₂.totalFunctor (ModuleCat.{u} R) (ComplexShape.up ℤ)
@@ -340,148 +339,24 @@ private lemma acyclic_tensor_bounded {R : Type u} [CommRing R]
   exact acyclic_total_of_bounded_acyclic_columns Z a b hbound
     fun p ↦ acyclic_tensor_left_module K hK (L.X p)
 
-private lemma stupidTrunc_d_eq {R : Type u} [CommRing R]
-    (L : CochainComplex (ModuleCat.{u} R) ℤ)
-    (e : (ComplexShape.up ℕ).Embedding (ComplexShape.up ℤ)) [e.IsRelIff]
-    {i j : ℕ} {i' j' : ℤ} (hi : e.f i = i') (hj : e.f j = j') :
-    (L.stupidTrunc e).d i' j' =
-      (L.stupidTruncXIso e hi).hom ≫ L.d i' j' ≫
-        (L.stupidTruncXIso e hj).inv := by
-  subst hi hj
-  have h₁ : ∀ {Z : ModuleCat.{u} R}
-      (h : (L.restriction e).X i = L.X (e.f i)) (g : L.X (e.f i) ⟶ Z),
-      eqToHom h ≫ g = g := fun _ g => Category.id_comp g
-  have h₂ : ∀ {Z : ModuleCat.{u} R}
-      (h : L.X (e.f j) = (L.restriction e).X j)
-      (g : (L.restriction e).X j ⟶ Z), eqToHom h ≫ g = g :=
-    fun _ g => Category.id_comp g
-  simp [HomologicalComplex.stupidTrunc, HomologicalComplex.stupidTruncXIso,
-    (L.restriction e).extend_d_eq e rfl rfl, h₁, h₂]
-  rfl
-
-open Classical in
-private noncomputable def ιStupidTruncf {R : Type u} [CommRing R]
-    (L : CochainComplex (ModuleCat.{u} R) ℤ)
-    (e : (ComplexShape.up ℕ).Embedding (ComplexShape.up ℤ)) [e.IsRelIff]
-    (i' : ℤ) : (L.stupidTrunc e).X i' ⟶ L.X i' :=
-  if hi' : ∃ i, e.f i = i' then (L.stupidTruncXIso e hi'.choose_spec).hom else 0
-
-private lemma ιStupidTruncf_eq {R : Type u} [CommRing R]
-    (L : CochainComplex (ModuleCat.{u} R) ℤ)
-    (e : (ComplexShape.up ℕ).Embedding (ComplexShape.up ℤ)) [e.IsRelIff]
-    {i : ℕ} {i' : ℤ} (hi' : e.f i = i') :
-    ιStupidTruncf L e i' = (L.stupidTruncXIso e hi').hom := by
-  have h : ∃ k, e.f k = i' := ⟨i, hi'⟩
-  have : h.choose = i := e.injective_f (by rw [h.choose_spec, hi'])
-  grind [ιStupidTruncf]
-
-private noncomputable def ιStupidTrunc {R : Type u} [CommRing R]
-    (L : CochainComplex (ModuleCat.{u} R) ℤ)
-    (e : (ComplexShape.up ℕ).Embedding (ComplexShape.up ℤ)) [e.IsTruncGE] :
-    L.stupidTrunc e ⟶ L where
-  f i' := ιStupidTruncf L e i'
-  comm' i' j' hij' := by
-    by_cases hi' : ∃ i, e.f i = i'
-    · obtain ⟨i, hi⟩ := hi'
-      obtain ⟨j, hj⟩ := e.mem_next (by rw [hi]; exact hij')
-      rw [ιStupidTruncf_eq L e hi, ιStupidTruncf_eq L e hj,
-        stupidTrunc_d_eq L e hi hj]
-      simp
-    · exact (L.isZero_stupidTrunc_X e i' (by simpa using hi')).eq_of_src _ _
-
-private lemma isIso_ιStupidTrunc_f {R : Type u} [CommRing R]
-    (L : CochainComplex (ModuleCat.{u} R) ℤ)
-    (e : (ComplexShape.up ℕ).Embedding (ComplexShape.up ℤ)) [e.IsTruncGE]
-    {i : ℕ} {i' : ℤ} (hi' : e.f i = i') :
-    IsIso ((ιStupidTrunc L e).f i') := by
-  change IsIso (ιStupidTruncf L e i')
-  rw [ιStupidTruncf_eq L e hi']
-  infer_instance
-
 private noncomputable abbrev lowerTrunc {R : Type u} [CommRing R]
     (L : CochainComplex (ModuleCat.{u} R) ℤ) (n : ℕ) :=
   L.stupidTrunc (ComplexShape.embeddingUpIntGE (-(n : ℤ)))
 
-private lemma lowerMapSucc_hasLift {R : Type u} [CommRing R]
-    (L : CochainComplex (ModuleCat.{u} R) ℤ) (n : ℕ) :
-    (ComplexShape.embeddingUpIntGE (-((n + 1 : ℕ) : ℤ))).HasLift
-      (HomologicalComplex.restrictionMap
-        (ιStupidTrunc L (ComplexShape.embeddingUpIntGE (-(n : ℤ))))
-        (ComplexShape.embeddingUpIntGE (-((n + 1 : ℕ) : ℤ)))) := by
-  let e := ComplexShape.embeddingUpIntGE (-((n + 1 : ℕ) : ℤ))
-  let φ := HomologicalComplex.restrictionMap
-    (ιStupidTrunc L (ComplexShape.embeddingUpIntGE (-(n : ℤ)))) e
-  change e.HasLift φ
-  intro j hj i' hij'
-  obtain rfl : j = 0 := (ComplexShape.boundaryGE_embeddingUpIntGE_iff _ _).1 hj
-  have hz : IsZero ((lowerTrunc L n).X (e.f 0)) := by
-    apply L.isZero_stupidTrunc_X
-    intro k
-    simp only [e, ComplexShape.embeddingUpIntGE_f, Nat.cast_zero, add_zero]
-    omega
-  rw [hz.eq_of_tgt ((lowerTrunc L n).d i' (e.f 0)) 0]
-  exact zero_comp
-
-set_option backward.isDefEq.respectTransparency false in
-private noncomputable def lowerMapSucc {R : Type u} [CommRing R]
-    (L : CochainComplex (ModuleCat.{u} R) ℤ) (n : ℕ) :
-    lowerTrunc L n ⟶ lowerTrunc L (n + 1) :=
-  (ComplexShape.embeddingUpIntGE (-((n + 1 : ℕ) : ℤ))).liftExtend
-    (HomologicalComplex.restrictionMap
-      (ιStupidTrunc L (ComplexShape.embeddingUpIntGE (-(n : ℤ))))
-      (ComplexShape.embeddingUpIntGE (-((n + 1 : ℕ) : ℤ))))
-    (lowerMapSucc_hasLift L n)
-
-set_option backward.isDefEq.respectTransparency false in
-private lemma lowerMapSucc_comp_ι {R : Type u} [CommRing R]
-    (L : CochainComplex (ModuleCat.{u} R) ℤ) (n : ℕ) :
-    lowerMapSucc L n ≫
-      ιStupidTrunc L (ComplexShape.embeddingUpIntGE (-((n + 1 : ℕ) : ℤ))) =
-      ιStupidTrunc L (ComplexShape.embeddingUpIntGE (-(n : ℤ))) := by
-  let e₀ := ComplexShape.embeddingUpIntGE (-(n : ℤ))
-  let e₁ := ComplexShape.embeddingUpIntGE (-((n + 1 : ℕ) : ℤ))
-  refine HomologicalComplex.Hom.ext (funext fun i ↦ ?_)
-  by_cases hi : i < -(n : ℤ)
-  · exact (L.isZero_stupidTrunc_X e₀ i
-      (by
-        intro k
-        change -(n : ℤ) + (k : ℤ) ≠ i
-        omega)).eq_of_src _ _
-  · let j : ℕ := (i + ((n + 1 : ℕ) : ℤ)).toNat
-    have hj : e₁.f j = i := by
-      change -((n + 1 : ℕ) : ℤ) + (j : ℤ) = i
-      dsimp [j]
-      omega
-    change (lowerMapSucc L n).f i ≫ (ιStupidTrunc L e₁).f i =
-      (ιStupidTrunc L e₀).f i
-    rw [show (ιStupidTrunc L e₁).f i = (L.stupidTruncXIso e₁ hj).hom from
-      ιStupidTruncf_eq L e₁ hj]
-    change
-      (e₁.liftExtend
-          (HomologicalComplex.restrictionMap (ιStupidTrunc L e₀) e₁)
-          (lowerMapSucc_hasLift L n)).f i ≫
-        ((L.restriction e₁).extendXIso e₁ hj).hom ≫
-          (L.restrictionXIso e₁ hj).hom = ιStupidTruncf L e₀ i
-    rw [ComplexShape.Embedding.liftExtend_f (hi := hj),
-      HomologicalComplex.restrictionMap_f' (hi := hj)]
-    simp only [Category.assoc, Iso.inv_hom_id_assoc]
-    rw [Iso.inv_hom_id, Category.comp_id]
-    rfl
-
 private noncomputable def lowerSequence {R : Type u} [CommRing R]
     (L : CochainComplex (ModuleCat.{u} R) ℤ) :
     ℕ ⥤ CochainComplex (ModuleCat.{u} R) ℤ :=
-  Functor.ofSequence (lowerMapSucc L)
+  Functor.ofSequence (X := lowerTrunc L) fun n ↦
+    StacksDraft.StupidTruncation.stupidTruncGEMapLE L (by omega)
 
-set_option backward.isDefEq.respectTransparency false in
 private noncomputable def lowerCocone {R : Type u} [CommRing R]
     (L : CochainComplex (ModuleCat.{u} R) ℤ) : Cocone (lowerSequence L) :=
   Cocone.mk L
     (NatTrans.ofSequence (F := lowerSequence L)
       (G := (Functor.const ℕ).obj L)
-      (fun n => ιStupidTrunc L (ComplexShape.embeddingUpIntGE (-(n : ℤ))))
+      (fun n => L.ιStupidTrunc (ComplexShape.embeddingUpIntGE (-(n : ℤ))))
       (fun n => by
-        simpa [lowerSequence] using lowerMapSucc_comp_ι L n))
+        simpa [lowerSequence] using StacksDraft.StupidTruncation.stupidTruncGEMapLE_ι L _))
 
 private noncomputable def lowerCocone_isColimit {R : Type u} [CommRing R]
     (L : CochainComplex (ModuleCat.{u} R) ℤ) :
@@ -489,13 +364,8 @@ private noncomputable def lowerCocone_isColimit {R : Type u} [CommRing R]
   apply isColimit_of_eventually_iso_components
   intro i
   refine ⟨(-i).toNat, fun n hn ↦ ?_⟩
-  let j : ℕ := (i + (n : ℤ)).toNat
-  have hj : (ComplexShape.embeddingUpIntGE (-(n : ℤ))).f j = i := by
-    change -(n : ℤ) + (j : ℤ) = i
-    dsimp [j]
-    have h := Int.self_le_toNat (-i)
-    omega
-  exact isIso_ιStupidTrunc_f L _ hj
+  have h := Int.self_le_toNat (-i)
+  exact L.isIso_ιStupidTrunc_embeddingUpIntGE_f (-(n : ℤ)) i (by omega)
 
 private lemma exactNatColimitsModuleCat {R : Type u} [CommRing R] :
     HasExactColimitsOfShape ℕ (ModuleCat.{u} R) := by

@@ -47,6 +47,10 @@ and the adjunction restricts to the equivalence.
 * [Stacks Project, Definition 24.33.1 (Tag 0GZ9)](https://stacks.math.columbia.edu/tag/0GZ9)
 -/
 
+attribute [local instance] SheafOfModules.DifferentialGradedModule.Chaotic.qc_isStableUnderRetracts
+attribute [local instance]
+  SheafOfModules.DifferentialGradedModule.chaoticQuasiIsomorphismsHasRightCalculusOfFractions
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Sheaf CategoryTheory.Functor
@@ -98,6 +102,7 @@ abbrev homotopyAdjunction : homotopyExtension F A ⊣ homotopyRestriction F A :=
 /-! ### Restriction on the derived categories -/
 
 
+omit [∀ U : C, IsCofiltered (StructuredArrow U F)] in
 /-- Restriction followed by the localization `K(A') ⥤ D(A', d)` inverts quasi-isomorphisms. -/
 theorem quasiIsomorphisms_isInvertedBy_restriction :
     (quasiIsomorphisms.{u, u, u} A).IsInvertedBy
@@ -324,6 +329,7 @@ theorem isIso_derivedAdjunction_counit_app (K : derivedCategory.{u, u, u} A)
 
 /-! ### Quasi-coherence -/
 
+omit [∀ U : C, IsCofiltered (StructuredArrow U F)] in
 /-- **Restriction preserves quasi-coherence.** -/
 theorem qc_derivedRestriction (K : derivedCategory.{u, u, u} A) (hK : Chaotic.QC A K) :
     Chaotic.QC (A.restrict F) ((derivedRestriction F A).obj K) := by

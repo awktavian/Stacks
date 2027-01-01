@@ -75,8 +75,8 @@ modules become an `R`-module is the one of the structure sheaf: at every prime o
 `a ↦ a / 1`. -/
 theorem imageTopScalars_apply_coe (a : R) (x : ↥((complementZeroLocus R I).ι ''ᵁ ⊤)) :
     (imageTopScalars I a :
-        StructureSheaf.sectionsSubalgebra R ((complementZeroLocus R I).ι ''ᵁ ⊤)).1 x =
-      algebraMap R (StructureSheaf.Localizations R x.1) a := by
+        StructureSheaf.sectionsSubalgebra R ((complementZeroLocus R I).ι ''ᵁ ⊤)).val x =
+      algebraMap R (StructureSheaf.Localizations R x.val) a := by
   rw [imageTopScalars_eq]
   rfl
 
@@ -95,8 +95,8 @@ theorem complementGlobalSections_smul (a : R)
         (show imageTopSections I M from s) := rfl
   refine Subtype.ext (funext fun x => ?_)
   refine Eq.symm ((congrFun (congrArg Subtype.val h1) x).trans ?_)
-  exact (congrArg (fun c : StructureSheaf.Localizations R x.1 => c • s.1 x)
-    (imageTopScalars_apply_coe I a x)).trans (algebraMap_smul _ a (s.1 x))
+  exact (congrArg (fun c : StructureSheaf.Localizations R x.val => c • s.val x)
+    (imageTopScalars_apply_coe I a x)).trans (algebraMap_smul _ a (s.val x))
 
 /-- **The sections over `ι ''ᵁ ⊤` are the global sections on `U` of the restricted sheaf**, as
 `R`-modules: the underlying sets are the same and the two `R`-actions agree by

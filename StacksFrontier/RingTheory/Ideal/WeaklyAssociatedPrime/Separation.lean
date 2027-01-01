@@ -101,7 +101,7 @@ private theorem annihilator_span_singleton_le_iff_map_ne_zero {R : Type*} [CommS
     (R ∙ x).annihilator ≤ p.asIdeal ↔ f x ≠ 0 := by
   rw [Ne, IsLocalizedModule.eq_zero_iff p.asIdeal.primeCompl f, not_exists]
   simp only [IsConcreteLE.le_iff, Submodule.mem_annihilator_span_singleton]
-  exact ⟨fun h s hs => s.2 (h hs), fun h r hr => by_contra fun hrp => h ⟨r, hrp⟩ hr⟩
+  exact ⟨fun h s hs => s.property (h hs), fun h r hr => by_contra fun hrp => h ⟨r, hrp⟩ hr⟩
 
 /-- A nonzero element `x` of `M` has a weakly associated prime of `M` containing `Ann(x)`: the
 annihilator of `x` is a proper ideal, so some prime `𝔭` is minimal among the primes containing it,
@@ -112,7 +112,7 @@ The conclusion is phrased over the primes indexing the product of `solution`, wh
 private theorem exists_weaklyAssociatedPrime_annihilator_le (R : Type*) [CommSemiring R]
     {M : Type*} [AddCommMonoid M] [Module R M] {x : M} (hx : x ≠ 0) :
     ∃ q : {p : PrimeSpectrum R // ∃ m : M, p.asIdeal ∈ (R ∙ m).annihilator.minimalPrimes},
-      (R ∙ x).annihilator ≤ q.1.asIdeal := by
+      (R ∙ x).annihilator ≤ q.val.asIdeal := by
   obtain ⟨⟨p, hp⟩⟩ := Ideal.nonempty_minimalPrimes
     (mt Submodule.annihilator_eq_top_iff.1 (by simpa using hx) : (R ∙ x).annihilator ≠ ⊤)
   exact ⟨⟨⟨p, hp.1.1⟩, x, hp⟩, hp.1.2⟩
@@ -121,7 +121,7 @@ public theorem solution
     {R : Type*} [CommRing R] {M : Type*} [AddCommGroup M] [Module R M]
     {Mₚ : {p : PrimeSpectrum R // ∃ m : M, p.asIdeal ∈ (R ∙ m).annihilator.minimalPrimes} → Type*}
     [∀ p, AddCommMonoid (Mₚ p)] [∀ p, Module R (Mₚ p)] (f : ∀ p, M →ₗ[R] Mₚ p)
-    [∀ p, IsLocalizedModule.AtPrime p.1.asIdeal (f p)] :
+    [∀ p, IsLocalizedModule.AtPrime p.val.asIdeal (f p)] :
     Function.Injective (LinearMap.pi f) := by
   refine (injective_iff_map_eq_zero (LinearMap.pi f)).2 fun x hx => ?_
   by_contra hx0
@@ -198,7 +198,7 @@ public theorem Module.injective_pi_localization_weaklyAssociatedPrimes
     {R : Type*} [CommRing R] {M : Type*} [AddCommGroup M] [Module R M]
     {Mₚ : {p : PrimeSpectrum R // ∃ m : M, p.asIdeal ∈ (R ∙ m).annihilator.minimalPrimes} → Type*}
     [∀ p, AddCommMonoid (Mₚ p)] [∀ p, Module R (Mₚ p)] (f : ∀ p, M →ₗ[R] Mₚ p)
-    [∀ p, IsLocalizedModule.AtPrime p.1.asIdeal (f p)] :
+    [∀ p, IsLocalizedModule.AtPrime p.val.asIdeal (f p)] :
     Function.Injective (LinearMap.pi f) := by apply
                                                 Stacks.WeaklyAssociatedPrimes.Separation.solution
 

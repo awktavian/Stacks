@@ -220,7 +220,7 @@ private theorem shrinkFirstFactor
         rw [Submodule.mem_bot]
         have hjx : j x = 0 := by
           have hmem : j x ∈ (⊥ : Submodule R (F × P)) :=
-            hcompl.1.le_bot ⟨hx.1, hx.2⟩
+            hcompl.disjoint.le_bot ⟨hx.1, hx.2⟩
           simpa using hmem
         apply Prod.ext
         · apply Subtype.ext
@@ -231,7 +231,7 @@ private theorem shrinkFirstFactor
       apply top_unique
       intro x _
       rw [Submodule.mem_sup]
-      have hjmem : j x ∈ K₁ ⊔ K₁' := by rw [hcompl.2.eq_top]; trivial
+      have hjmem : j x ∈ K₁ ⊔ K₁' := by rw [hcompl.codisjoint.eq_top]; trivial
       rw [Submodule.mem_sup] at hjmem
       obtain ⟨k, hk, l, hl, hsum⟩ := hjmem
       have hkA : k.1 ∈ A := (hKle hk).1
@@ -648,8 +648,8 @@ theorem exists_mem_add_unimodular
   have hmem : φ (s + m) - 1 ∈ I := by
     apply (Ideal.Quotient.eq_zero_iff_mem).mp
     rw [map_sub, hφ, map_one, sub_self]
-  obtain ⟨u, hu⟩ := Ideal.isUnit_of_sub_one_mem_jacobson_bot
-    (φ (s + m)) hmem
+  obtain ⟨u, hu⟩ := Ideal.isUnit_of_sub_one_mem_jacobson
+    (φ (s + m)) (Ideal.jacobson_bot.le hmem)
   refine ⟨m, hm, (↑u⁻¹ : R) • φ, ?_⟩
   change (↑u⁻¹ : R) * φ (s + m) = 1
   rw [← hu]
@@ -853,24 +853,24 @@ private theorem nonempty_prod_ker_equiv {R P A N : Type*} [CommRing R]
   have h_one_p : h (1, p₀) = 0 := h1
   let M : Submodule R P := LinearMap.ker (h.comp (LinearMap.inr R R P))
   let j : R × M →ₗ[R] (R × P) :=
-    { toFun := fun z ↦ (z.1, z.2.1 + z.1 • p₀)
+    { toFun := fun z ↦ (z.1, z.2.val + z.1 • p₀)
       map_add' := by
         intro x y
         apply Prod.ext
         · rfl
-        · change (x.2.1 + y.2.1) + (x.1 + y.1) • p₀ =
-            (x.2.1 + x.1 • p₀) + (y.2.1 + y.1 • p₀)
+        · change (x.2.val + y.2.val) + (x.1 + y.1) • p₀ =
+            (x.2.val + x.1 • p₀) + (y.2.val + y.1 • p₀)
           rw [add_smul]
           abel
       map_smul' := by
         intro r x
         apply Prod.ext
         · rfl
-        · change r • x.2.1 + (r * x.1) • p₀ = r • (x.2.1 + x.1 • p₀)
+        · change r • x.2.val + (r * x.1) • p₀ = r • (x.2.val + x.1 • p₀)
           rw [smul_add, mul_smul] }
   have hj : ∀ z, h (j z) = 0 := by
     intro z
-    have hpair : j z = z.1 • (1, p₀) + (0, z.2.1) := by
+    have hpair : j z = z.1 • (1, p₀) + (0, z.2.val) := by
       apply Prod.ext
       · simp [j]
       · simp [j, add_comm]
@@ -885,7 +885,7 @@ private theorem nonempty_prod_ker_equiv {R P A N : Type*} [CommRing R]
     · exact hfst
     · apply Subtype.ext
       have h := congrArg Prod.snd hjxy
-      change x.2.1 + x.1 • p₀ = y.2.1 + y.1 • p₀ at h
+      change x.2.val + x.1 • p₀ = y.2.val + y.1 • p₀ at h
       rw [hfst] at h
       exact add_right_cancel h
   have htsurj : Function.Surjective t := by

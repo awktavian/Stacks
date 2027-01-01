@@ -188,12 +188,12 @@ theorem map_reduceForms_logSubmodule (I : Ideal R) (k : ℕ) :
           (KaehlerDifferential.range_kerCotangentToTensor A R (R ⧸ I)
             (Ideal.Quotient.mk_surjective)).ge
             (show (u : (R ⧸ I) ⊗[R] Ω[R⁄A]) ∈
-              Submodule.restrictScalars R (LinearMap.ker f) from u.2)
+              Submodule.restrictScalars R (LinearMap.ker f) from u.property)
         obtain ⟨x, rfl⟩ := Ideal.toCotangent_surjective _ c
         obtain ⟨η, rfl⟩ := surjective_reduceForms (A := A) I k ξ
         have hxI : (x : R) ∈ I := Ideal.Quotient.eq_zero_iff_mem.mp <| by
           rw [← Ideal.Quotient.algebraMap_eq]
-          exact RingHom.mem_ker.mp x.2
+          exact RingHom.mem_ker.mp x.property
         refine ⟨exteriorPower.wedgeLeft (KaehlerDifferential.D A R (x : R)) k η,
           Submodule.mem_sup_left (Submodule.subset_span ⟨(x : R), hxI, η, rfl⟩), ?_⟩
         rw [reduceForms_wedgeLeft]

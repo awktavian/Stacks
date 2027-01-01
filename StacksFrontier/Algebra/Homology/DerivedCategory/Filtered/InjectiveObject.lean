@@ -74,7 +74,7 @@ theorem hgm_lemma {J : Type} [Finite J] (f : J → 𝒜) [HasFiniteBiproducts �
   apply biproduct.hom_ext'
   intro k
   rw [← Category.assoc, biproduct.ι_fromSubtype]
-  exact aux_map f Pp k.1 (himp k.1 k.2)
+  exact aux_map f Pp k.val (himp k.val k.property)
 
 /-- The canonical inclusion `⨁_{Qp} → ⨁_{Pp}` (for `Qp ⊆ Pp`) is, up to a reindexing
 isomorphism of the source, the sub-biproduct inclusion `fromSubtype` of the restricted
@@ -83,18 +83,18 @@ theorem reindex_g {J : Type} [Finite J] (f : J → 𝒜) [HasFiniteBiproducts �
     (Pp Qp : J → Prop)
     (himp : ∀ j, Qp j → Pp j) :
     ∃ (R : (⨁ Subtype.restrict Qp f)
-        ≅ (⨁ Subtype.restrict (fun j : Subtype Pp => Qp j.1) (Subtype.restrict Pp f))),
+        ≅ (⨁ Subtype.restrict (fun j : Subtype Pp => Qp j.val) (Subtype.restrict Pp f))),
       biproduct.fromSubtype f Qp ≫ biproduct.toSubtype f Pp
         = R.hom ≫ biproduct.fromSubtype (Subtype.restrict Pp f)
-            (fun j : Subtype Pp => Qp j.1) := by
+            (fun j : Subtype Pp => Qp j.val) := by
   classical
-  let e : Subtype Qp ≃ Subtype (fun j : Subtype Pp => Qp j.1) :=
-  { toFun := fun k => ⟨⟨k.1, himp k.1 k.2⟩, k.2⟩
-    invFun := fun j => ⟨j.1.1, j.2⟩
+  let e : Subtype Qp ≃ Subtype (fun j : Subtype Pp => Qp j.val) :=
+  { toFun := fun k => ⟨⟨k.val, himp k.val k.property⟩, k.property⟩
+    invFun := fun j => ⟨j.val.val, j.property⟩
     left_inv := fun k => rfl
     right_inv := fun j => rfl }
   let w : (k : Subtype Qp) →
-      (Subtype.restrict (fun j : Subtype Pp => Qp j.1) (Subtype.restrict Pp f)) (e k)
+      (Subtype.restrict (fun j : Subtype Pp => Qp j.val) (Subtype.restrict Pp f)) (e k)
         ≅ (Subtype.restrict Qp f) k :=
     fun k => eqToIso rfl
   refine ⟨biproduct.whiskerEquiv e w, ?_⟩
@@ -102,12 +102,12 @@ theorem reindex_g {J : Type} [Finite J] (f : J → 𝒜) [HasFiniteBiproducts �
   intro k
   have lhs : biproduct.ι (Subtype.restrict Qp f) k ≫
       (biproduct.fromSubtype f Qp ≫ biproduct.toSubtype f Pp)
-      = biproduct.ι (Subtype.restrict Pp f) ⟨k.1, himp k.1 k.2⟩ := by
+      = biproduct.ι (Subtype.restrict Pp f) ⟨k.val, himp k.val k.property⟩ := by
     rw [← Category.assoc, biproduct.ι_fromSubtype]
-    exact aux_iotosub f Pp k.1 (himp k.1 k.2)
+    exact aux_iotosub f Pp k.val (himp k.val k.property)
   have rhs : biproduct.ι (Subtype.restrict Qp f) k ≫ (biproduct.whiskerEquiv e w).hom ≫
-      biproduct.fromSubtype (Subtype.restrict Pp f) (fun j : Subtype Pp => Qp j.1)
-      = biproduct.ι (Subtype.restrict Pp f) ⟨k.1, himp k.1 k.2⟩ := by
+      biproduct.fromSubtype (Subtype.restrict Pp f) (fun j : Subtype Pp => Qp j.val)
+      = biproduct.ι (Subtype.restrict Pp f) ⟨k.val, himp k.val k.property⟩ := by
     rw [← Category.assoc, biproduct.whiskerEquiv_hom, biproduct.ι_desc, Category.assoc,
       biproduct.ι_fromSubtype]
     exact Category.id_comp _
@@ -122,13 +122,13 @@ def cokernelFromSubtypeIso {K : Type} [Fintype K] [DecidableEq K] (f' : K → �
     ext j k
     simp only [biproduct.ι_fromSubtype_assoc, Category.assoc, biproduct.toSubtype_π, zero_comp,
       comp_zero]
-    have hne : (↑k : K) ≠ (↑j : K) := fun h => j.2 (h ▸ k.2)
+    have hne : (↑k : K) ≠ (↑j : K) := fun h => j.property (h ▸ k.property)
     exact biproduct.ι_π_ne f' hne
   have cross2 : biproduct.fromSubtype f' (fun j => ¬ q' j) ≫ biproduct.toSubtype f' q' = 0 := by
     ext j k
     simp only [biproduct.ι_fromSubtype_assoc, Category.assoc, biproduct.toSubtype_π, zero_comp,
       comp_zero]
-    have hne : (↑k : K) ≠ (↑j : K) := fun h => k.2 (h ▸ j.2)
+    have hne : (↑k : K) ≠ (↑j : K) := fun h => k.property (h ▸ j.property)
     exact biproduct.ι_π_ne f' hne
   let D : (⨁ f') ≅ (⨁ Subtype.restrict q' f') ⊞ (⨁ Subtype.restrict (fun j => ¬ q' j) f') :=
   { hom := biprod.lift (biproduct.toSubtype f' q') (biproduct.toSubtype f' (fun j => ¬ q' j))
@@ -168,10 +168,10 @@ term is the sub-biproduct `⨁_{n ≥ p, a ≤ n ≤ b} I_n`, the supremum of th
 inclusions `I_n → ⨁` over the indices `n ≥ p`. -/
 def stdFil (a b : ℤ) (Inj : ℤ → 𝒜) (p : ℤ) :
     haveI : HasFiniteBiproducts 𝒜 := HasFiniteBiproducts.of_hasFiniteProducts
-    Subobject (⨁ (fun n : (Finset.Icc a b) => Inj n.1)) :=
+    Subobject (⨁ (fun n : (Finset.Icc a b) => Inj n.val)) :=
   haveI : HasFiniteBiproducts 𝒜 := HasFiniteBiproducts.of_hasFiniteProducts
   Finset.sup (Finset.univ.filter (fun n : (Finset.Icc a b) => p ≤ (n : ℤ)))
-    (fun n => Subobject.mk (biproduct.ι (fun n : (Finset.Icc a b) => Inj n.1) n))
+    (fun n => Subobject.mk (biproduct.ι (fun n : (Finset.Icc a b) => Inj n.val) n))
 
 /-- The filtration `stdFil a b Inj` is decreasing: `stdFil a b Inj q ≤ stdFil a b Inj p`
 whenever `p ≤ q`. -/
@@ -204,16 +204,17 @@ private theorem isIso_toSubtype_of_forall {J : Type} [Finite J] [HasFiniteBiprod
 inclusion `fromSubtype` for the predicate `n ↦ p ≤ n`. -/
 theorem stdFil_eq_mk (a b : ℤ) (Inj : ℤ → 𝒜) (p : ℤ) :
     haveI : HasFiniteBiproducts 𝒜 := HasFiniteBiproducts.of_hasFiniteProducts
-    haveI hM : Mono (biproduct.fromSubtype (fun n : (Finset.Icc a b) => Inj n.1)
+    haveI hM : Mono (biproduct.fromSubtype (fun n : (Finset.Icc a b) => Inj n.val)
         (fun n => p ≤ (n:ℤ))) :=
       ⟨fun {Z} g h H => by
-        have := H =≫ biproduct.toSubtype (fun n : (Finset.Icc a b) => Inj n.1) (fun n => p ≤ (n:ℤ))
+        have := H =≫ biproduct.toSubtype (fun n : (Finset.Icc a b) => Inj n.val)
+            (fun n => p ≤ (n:ℤ))
         simpa [biproduct.fromSubtype_toSubtype] using this⟩
     stdFil a b Inj p = Subobject.mk (biproduct.fromSubtype
-      (fun n : (Finset.Icc a b) => Inj n.1) (fun n => p ≤ (n:ℤ))) := by
+      (fun n : (Finset.Icc a b) => Inj n.val) (fun n => p ≤ (n:ℤ))) := by
   classical
   have : HasFiniteBiproducts 𝒜 := HasFiniteBiproducts.of_hasFiniteProducts
-  set f : (Finset.Icc a b) → 𝒜 := fun n => Inj n.1 with hf
+  set f : (Finset.Icc a b) → 𝒜 := fun n => Inj n.val with hf
   set P : (Finset.Icc a b) → Prop := fun n => p ≤ (n:ℤ) with hP
   have hM := mono_fromSubtype f P
   have hle : ∀ (j : Subtype P), Subobject.mk (biproduct.ι f ↑j) ≤ stdFil a b Inj p := by
@@ -221,7 +222,7 @@ theorem stdFil_eq_mk (a b : ℤ) (Inj : ℤ → 𝒜) (p : ℤ) :
     unfold stdFil
     apply Finset.le_sup (f := fun n => Subobject.mk (biproduct.ι f n))
     simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-    exact j.2
+    exact j.property
   apply le_antisymm
   · unfold stdFil
     rw [Finset.sup_le_iff]
@@ -246,7 +247,7 @@ theorem stdFil_eq_of_not_mem (a b : ℤ) (Inj : ℤ → 𝒜) (p : ℤ) (hp : p 
   apply Finset.filter_congr
   intro n _
   simp only [Finset.mem_Icc] at hp
-  have hn := n.2
+  have hn := n.property
   simp only [Finset.mem_Icc] at hn
   refine ⟨fun h => by omega, fun h => ?_⟩
   have : (n:ℤ) ≠ p := by intro he; rw [he] at hn; omega
@@ -260,7 +261,7 @@ theorem stdFil_gr_injective (a b : ℤ) (Inj : ℤ → 𝒜) (hInj : ∀ n, Inje
       (stdFil_antitone a b Inj (by omega : p ≤ p + 1)))) := by
   classical
   have : HasFiniteBiproducts 𝒜 := HasFiniteBiproducts.of_hasFiniteProducts
-  set f : (Finset.Icc a b) → 𝒜 := fun n => Inj n.1 with hf
+  set f : (Finset.Icc a b) → 𝒜 := fun n => Inj n.val with hf
   set Pp : (Finset.Icc a b) → Prop := fun n => p ≤ (n:ℤ) with hPp
   set Qp : (Finset.Icc a b) → Prop := fun n => p+1 ≤ (n:ℤ) with hQp
   have himp : ∀ j, Qp j → Pp j := by intro j hj; simp only [hQp, hPp] at *; omega
@@ -272,16 +273,16 @@ theorem stdFil_gr_injective (a b : ℤ) (Inj : ℤ → 𝒜) (hInj : ∀ n, Inje
   by_cases hmem : p ∈ Finset.Icc a b
   · obtain ⟨R, hR⟩ := reindex_g f Pp Qp himp
     have : ∀ j, Injective
-        ((Subtype.restrict (fun j : Subtype Pp => ¬ (fun j : Subtype Pp => Qp j.1) j)
+        ((Subtype.restrict (fun j : Subtype Pp => ¬ (fun j : Subtype Pp => Qp j.val) j)
         (Subtype.restrict Pp f)) j) := fun j => hInj _
     have hcompInj : Injective
-        (⨁ (Subtype.restrict (fun j : Subtype Pp => ¬ (fun j : Subtype Pp => Qp j.1) j)
+        (⨁ (Subtype.restrict (fun j : Subtype Pp => ¬ (fun j : Subtype Pp => Qp j.val) j)
           (Subtype.restrict Pp f))) := inferInstance
     refine Injective.of_iso (?_ : _ ≅ cokernel _) hcompInj
-    refine (cokernelFromSubtypeIso (Subtype.restrict Pp f) (fun j : Subtype Pp => Qp j.1)).symm
+    refine (cokernelFromSubtypeIso (Subtype.restrict Pp f) (fun j : Subtype Pp => Qp j.val)).symm
       ≪≫ ?_
     refine (cokernel.mapIso (biproduct.fromSubtype (Subtype.restrict Pp f)
-        (fun j : Subtype Pp => Qp j.1))
+        (fun j : Subtype Pp => Qp j.val))
       (biproduct.fromSubtype f Qp ≫ biproduct.toSubtype f Pp) R.symm (Iso.refl _) ?_) ≪≫ ?_
     · simp only [Iso.symm_hom, Iso.refl_hom, Category.comp_id]
       rw [hR, ← Category.assoc, Iso.inv_hom_id, Category.id_comp]
@@ -364,7 +365,7 @@ theorem stdFil_eq_bot (a b : ℤ) (Inj : ℤ → 𝒜) (p : ℤ) (hp : b < p) :
   convert Finset.sup_empty
   rw [Finset.filter_eq_empty_iff]
   intro n _
-  have := n.2
+  have := n.property
   simp only [Finset.mem_Icc] at this
   omega
 
@@ -375,11 +376,11 @@ theorem stdFil_eq_top (a b : ℤ) (Inj : ℤ → 𝒜) {p : ℤ} (hp : p ≤ a) 
   classical
   have : HasFiniteBiproducts 𝒜 := HasFiniteBiproducts.of_hasFiniteProducts
   have hfull : ∀ n : (Finset.Icc a b), p ≤ (n : ℤ) := fun n => by
-    have := n.2
+    have := n.property
     simp only [Finset.mem_Icc] at this
     omega
-  have := mono_fromSubtype (fun n : (Finset.Icc a b) => Inj n.1) (fun n => p ≤ (n : ℤ))
-  have := isIso_toSubtype_of_forall (fun n : (Finset.Icc a b) => Inj n.1)
+  have := mono_fromSubtype (fun n : (Finset.Icc a b) => Inj n.val) (fun n => p ≤ (n : ℤ))
+  have := isIso_toSubtype_of_forall (fun n : (Finset.Icc a b) => Inj n.val)
     (fun n => p ≤ (n : ℤ)) hfull
   rw [stdFil_eq_mk, ← Subobject.isIso_iff_mk_eq_top]
   exact IsIso.of_isIso_fac_right (biproduct.fromSubtype_toSubtype _ _)
@@ -418,17 +419,17 @@ If the composite `F^{p + 1} ⟶ X ⟶ ⨁_{n ≥ p + 1} gr^n` is an isomorphism,
 composite `F^p ⟶ X ⟶ ⨁_{n ≥ p} gr^n`. -/
 theorem psi_step (hI : ∀ p, Injective (grSub F hF p)) (a b : ℤ)
     (g : X ⟶ (haveI : HasFiniteBiproducts 𝒜 := HasFiniteBiproducts.of_hasFiniteProducts
-      ⨁ (fun n : (Finset.Icc a b) => grSub F hF n.1)))
+      ⨁ (fun n : (Finset.Icc a b) => grSub F hF n.val)))
     (hg_π : haveI : HasFiniteBiproducts 𝒜 := HasFiniteBiproducts.of_hasFiniteProducts
-      ∀ (n : Finset.Icc a b), g ≫ biproduct.π (fun n : (Finset.Icc a b) => grSub F hF n.1) n
-        = gext F hF hI n.1)
+      ∀ (n : Finset.Icc a b), g ≫ biproduct.π (fun n : (Finset.Icc a b) => grSub F hF n.val) n
+        = gext F hF hI n.val)
     (p : ℤ) (hmem : p ∈ Finset.Icc a b)
     (hIH : haveI : HasFiniteBiproducts 𝒜 := HasFiniteBiproducts.of_hasFiniteProducts
       IsIso (((F (p+1)).arrow ≫ g) ≫ biproduct.toSubtype
-        (fun n : (Finset.Icc a b) => grSub F hF n.1) (fun n => p + 1 ≤ (n:ℤ)))) :
+        (fun n : (Finset.Icc a b) => grSub F hF n.val) (fun n => p + 1 ≤ (n:ℤ)))) :
     haveI : HasFiniteBiproducts 𝒜 := HasFiniteBiproducts.of_hasFiniteProducts
     IsIso (((F p).arrow ≫ g) ≫ biproduct.toSubtype
-      (fun n : (Finset.Icc a b) => grSub F hF n.1) (fun n => p ≤ (n:ℤ))) := by
+      (fun n : (Finset.Icc a b) => grSub F hF n.val) (fun n => p ≤ (n:ℤ))) := by
   classical
   have : HasFiniteBiproducts 𝒜 := HasFiniteBiproducts.of_hasFiniteProducts
   set j : ((F (p+1) : 𝒜)) ⟶ ((F p : 𝒜)) :=
@@ -445,41 +446,43 @@ theorem psi_step (hI : ∀ p, Injective (grSub F hF p)) (a b : ℤ)
     omega
   have hPp_p : Pp ⟨p, hmem⟩ := le_refl p
   set kp : Subtype Pp := ⟨⟨p, hmem⟩, hPp_p⟩ with hkp
-  set e : Subtype Qp → Subtype Pp := fun n => ⟨n.1, himp n.1 n.2⟩ with he_def
+  set e : Subtype Qp → Subtype Pp := fun n => ⟨n.val, himp n.val n.property⟩ with he_def
   have he_inj : Function.Injective e := fun n n' h =>
     Subtype.ext (congrArg (fun x : Subtype Pp => (x : Finset.Icc a b)) h)
   have he_ne_kp : ∀ n, e n ≠ kp := fun n h => by
-    have h₁ : (n.1 : ℤ) = p := congrArg (fun x : Subtype Pp => (x.1 : ℤ)) h
-    have h₂ : p + 1 ≤ (n.1 : ℤ) := n.2
+    have h₁ : (n.val : ℤ) = p := congrArg (fun x : Subtype Pp => (x.val : ℤ)) h
+    have h₂ : p + 1 ≤ (n.val : ℤ) := n.property
     omega
   have he_cov : ∀ jj : Subtype Pp, jj ≠ kp → ∃ n, e n = jj := fun jj hjj => by
-    refine ⟨⟨jj.1, ?_⟩, rfl⟩
-    have h₁ : p ≤ (jj.1 : ℤ) := jj.2
-    change p + 1 ≤ (jj.1 : ℤ)
+    refine ⟨⟨jj.val, ?_⟩, rfl⟩
+    have h₁ : p ≤ (jj.val : ℤ) := jj.property
+    change p + 1 ≤ (jj.val : ℤ)
     by_contra hQ
-    exact hjj (Subtype.ext (Subtype.ext (by change (jj.1 : ℤ) = p; omega)))
-  set Sf : (⨁ (Subtype.restrict Qp (fun n : (Finset.Icc a b) => grSub F hF n.1))) ⟶
-      (⨁ (Subtype.restrict Pp (fun n : (Finset.Icc a b) => grSub F hF n.1))) :=
+    exact hjj (Subtype.ext (Subtype.ext (by change (jj.val : ℤ) = p; omega)))
+  set Sf : (⨁ (Subtype.restrict Qp (fun n : (Finset.Icc a b) => grSub F hF n.val))) ⟶
+      (⨁ (Subtype.restrict Pp (fun n : (Finset.Icc a b) => grSub F hF n.val))) :=
     biproduct.desc
       (fun n => biproduct.ι
-        (Subtype.restrict Pp (fun n : (Finset.Icc a b) => grSub F hF n.1)) (e n))
+        (Subtype.restrict Pp (fun n : (Finset.Icc a b) => grSub F hF n.val)) (e n))
       with hSf
-  set Sg : (⨁ (Subtype.restrict Pp (fun n : (Finset.Icc a b) => grSub F hF n.1))) ⟶ grSub F hF p :=
-    biproduct.π (Subtype.restrict Pp (fun n : (Finset.Icc a b) => grSub F hF n.1)) kp with hSg
+  set Sg : (⨁ (Subtype.restrict Pp (fun n : (Finset.Icc a b) => grSub F hF n.val))) ⟶
+      grSub F hF p :=
+    biproduct.π (Subtype.restrict Pp (fun n : (Finset.Icc a b) => grSub F hF n.val)) kp with hSg
   have hSfg : Sf ≫ Sg = 0 := by
     apply biproduct.hom_ext'
     intro n
     rw [← Category.assoc, hSf, biproduct.ι_desc, hSg, comp_zero]
     exact biproduct.ι_π_ne _ (he_ne_kp n)
   set S₂ : ShortComplex 𝒜 := ShortComplex.mk Sf Sg hSfg with hS₂
-  set rB : (⨁ (Subtype.restrict Pp (fun n : (Finset.Icc a b) => grSub F hF n.1))) ⟶
-      (⨁ (Subtype.restrict Qp (fun n : (Finset.Icc a b) => grSub F hF n.1))) :=
+  set rB : (⨁ (Subtype.restrict Pp (fun n : (Finset.Icc a b) => grSub F hF n.val))) ⟶
+      (⨁ (Subtype.restrict Qp (fun n : (Finset.Icc a b) => grSub F hF n.val))) :=
     biproduct.lift
       (fun n => biproduct.π
-        (Subtype.restrict Pp (fun n : (Finset.Icc a b) => grSub F hF n.1)) (e n))
+        (Subtype.restrict Pp (fun n : (Finset.Icc a b) => grSub F hF n.val)) (e n))
       with hrB
-  set sB : grSub F hF p ⟶ (⨁ (Subtype.restrict Pp (fun n : (Finset.Icc a b) => grSub F hF n.1))) :=
-    biproduct.ι (Subtype.restrict Pp (fun n : (Finset.Icc a b) => grSub F hF n.1)) kp with hsB
+  set sB : grSub F hF p ⟶
+      (⨁ (Subtype.restrict Pp (fun n : (Finset.Icc a b) => grSub F hF n.val))) :=
+    biproduct.ι (Subtype.restrict Pp (fun n : (Finset.Icc a b) => grSub F hF n.val)) kp with hsB
   have hf_r : Sf ≫ rB = 𝟙 _ := by
     apply biproduct.hom_ext'
     intro n
@@ -491,14 +494,14 @@ theorem psi_step (hI : ∀ p, Injective (grSub F hF p)) (a b : ℤ)
     · subst h
       rw [biproduct.ι_π_self]
       exact (biproduct.ι_π_self
-        (Subtype.restrict Qp (fun n : (Finset.Icc a b) => grSub F hF n.1)) n).symm
+        (Subtype.restrict Qp (fun n : (Finset.Icc a b) => grSub F hF n.val)) n).symm
     · rw [biproduct.ι_π_ne _ (fun hh => h (he_inj hh)), biproduct.ι_π_ne _ h]
   have hs_g : sB ≫ Sg = 𝟙 _ := by
     rw [hsB, hSg]
-    exact biproduct.ι_π_self (Subtype.restrict Pp (fun n : (Finset.Icc a b) => grSub F hF n.1)) kp
+    exact biproduct.ι_π_self (Subtype.restrict Pp (fun n : (Finset.Icc a b) => grSub F hF n.val)) kp
   have hid : rB ≫ Sf + Sg ≫ sB = 𝟙 _ := by
     rw [hrB, hSf, hSg, hsB]
-    exact biproduct_total_split (Subtype.restrict Pp (fun n : (Finset.Icc a b) => grSub F hF n.1))
+    exact biproduct_total_split (Subtype.restrict Pp (fun n : (Finset.Icc a b) => grSub F hF n.val))
       e he_inj kp he_ne_kp he_cov
   let splB : S₂.Splitting :=
   { r := rB
@@ -508,39 +511,41 @@ theorem psi_step (hI : ∀ p, Injective (grSub F hF p)) (a b : ℤ)
     id := hid }
   have hS₂exact : S₂.ShortExact := splB.shortExact
   set τ₁ : ((F (p+1) : 𝒜)) ⟶
-      (⨁ (Subtype.restrict Qp (fun n : (Finset.Icc a b) => grSub F hF n.1))) :=
+      (⨁ (Subtype.restrict Qp (fun n : (Finset.Icc a b) => grSub F hF n.val))) :=
     ((F (p+1)).arrow ≫ g) ≫
-      biproduct.toSubtype (fun n : (Finset.Icc a b) => grSub F hF n.1) Qp with hτ₁
-  set τ₂ : ((F p : 𝒜)) ⟶ (⨁ (Subtype.restrict Pp (fun n : (Finset.Icc a b) => grSub F hF n.1))) :=
-    ((F p).arrow ≫ g) ≫ biproduct.toSubtype (fun n : (Finset.Icc a b) => grSub F hF n.1) Pp with hτ₂
+      biproduct.toSubtype (fun n : (Finset.Icc a b) => grSub F hF n.val) Qp with hτ₁
+  set τ₂ : ((F p : 𝒜)) ⟶ (⨁ (Subtype.restrict Pp (fun n : (Finset.Icc a b) => grSub F hF n.val))) :=
+    ((F p).arrow ≫ g) ≫
+        biproduct.toSubtype (fun n : (Finset.Icc a b) => grSub F hF n.val) Pp with hτ₂
   have hcomm₂₃ : τ₂ ≫ Sg = cokernel.π j ≫ 𝟙 (cokernel j) := by
     rw [Category.comp_id, hτ₂, hSg, Category.assoc, biproduct.toSubtype_π]
     change ((F p).arrow ≫ g) ≫
-      biproduct.π (fun n : (Finset.Icc a b) => grSub F hF n.1) ⟨p, hmem⟩ = _
+      biproduct.π (fun n : (Finset.Icc a b) => grSub F hF n.val) ⟨p, hmem⟩ = _
     rw [Category.assoc, hg_π ⟨p, hmem⟩]
     exact gext_spec F hF hI p
   have hsfπ : ∀ m : Subtype Pp,
-      biproduct.toSubtype (fun n : (Finset.Icc a b) => grSub F hF n.1) Qp ≫ Sf
-          ≫ biproduct.π (Subtype.restrict Pp (fun n : (Finset.Icc a b) => grSub F hF n.1)) m
-        = if Qp m.1 then biproduct.π (fun n : (Finset.Icc a b) => grSub F hF n.1) m.1 else 0 := by
+      biproduct.toSubtype (fun n : (Finset.Icc a b) => grSub F hF n.val) Qp ≫ Sf
+          ≫ biproduct.π (Subtype.restrict Pp (fun n : (Finset.Icc a b) => grSub F hF n.val)) m
+        = if Qp m.val then biproduct.π (fun n : (Finset.Icc a b) => grSub F hF n.val)
+            m.val else 0 := by
     intro m
     apply biproduct.hom_ext'
     intro k
     rw [← Category.assoc, biproduct.ι_toSubtype]
     by_cases hQk : Qp k
     · rw [dite_eq_left hQk, ← Category.assoc, hSf, biproduct.ι_desc]
-      have hekm : (e ⟨k, hQk⟩ = m) ↔ ((k : Finset.Icc a b) = m.1) :=
+      have hekm : (e ⟨k, hQk⟩ = m) ↔ ((k : Finset.Icc a b) = m.val) :=
         ⟨fun h => congrArg (fun x : Subtype Pp => (x : Finset.Icc a b)) h, fun h => Subtype.ext h⟩
-      by_cases hk : (k : Finset.Icc a b) = m.1
-      · have hQm : Qp m.1 := hk ▸ hQk
+      by_cases hk : (k : Finset.Icc a b) = m.val
+      · have hQm : Qp m.val := hk ▸ hQk
         rw [ite_eq_left hQm, biproduct.ι_π, biproduct.ι_π, dite_eq_left (hekm.2 hk),
             dite_eq_left hk]
       · rw [biproduct.ι_π_ne _ (fun h => hk (hekm.1 h))]
-        by_cases hQm : Qp m.1
+        by_cases hQm : Qp m.val
         · rw [ite_eq_left hQm, biproduct.ι_π_ne _ hk]
         · rw [ite_eq_right hQm, comp_zero]
     · rw [dite_eq_right hQk, zero_comp]
-      by_cases hQm : Qp m.1
+      by_cases hQm : Qp m.val
       · rw [ite_eq_left hQm, biproduct.ι_π_ne _ (fun h => hQk (by rw [h]; exact hQm))]
       · rw [ite_eq_right hQm, comp_zero]
   have hcomm₁₂ : τ₁ ≫ Sf = j ≫ τ₂ := by
@@ -548,19 +553,19 @@ theorem psi_step (hI : ∀ p, Injective (grSub F hF p)) (a b : ℤ)
     intro m
     rw [hτ₁, hτ₂, hj]
     have hRHS : ((F (p+1)).ofLE (F p) (hF (by omega : p ≤ p+1))
-        ≫ ((F p).arrow ≫ g) ≫ biproduct.toSubtype (fun n : (Finset.Icc a b) => grSub F hF n.1) Pp)
-          ≫ biproduct.π (Subtype.restrict Pp (fun n : (Finset.Icc a b) => grSub F hF n.1)) m
-        = (F (p+1)).arrow ≫ gext F hF hI m.1 := by
+        ≫ ((F p).arrow ≫ g) ≫ biproduct.toSubtype (fun n : (Finset.Icc a b) => grSub F hF n.val) Pp)
+          ≫ biproduct.π (Subtype.restrict Pp (fun n : (Finset.Icc a b) => grSub F hF n.val)) m
+        = (F (p+1)).arrow ≫ gext F hF hI m.val := by
       rw [Category.assoc, Category.assoc, biproduct.toSubtype_π, ← Category.assoc,
-        ← Category.assoc, Subobject.ofLE_arrow, Category.assoc, hg_π m.1]
+        ← Category.assoc, Subobject.ofLE_arrow, Category.assoc, hg_π m.val]
     rw [hRHS, Category.assoc, Category.assoc, hsfπ m]
-    by_cases hQm : Qp m.1
-    · rw [ite_eq_left hQm, Category.assoc, hg_π m.1]
+    by_cases hQm : Qp m.val
+    · rw [ite_eq_left hQm, Category.assoc, hg_π m.val]
     · rw [ite_eq_right hQm, comp_zero]
-      have hPm : Pp m.1 := m.2
-      have hm1 : (m.1 : ℤ) = p := by simp only [hQp, hPp] at hQm hPm; omega
-      have hvanish : (F (p+1)).arrow ≫ gext F hF hI m.1 = 0 :=
-        gext_vanish F hF hI m.1 (p+1) (by omega)
+      have hPm : Pp m.val := m.property
+      have hm1 : (m.val : ℤ) = p := by simp only [hQp, hPp] at hQm hPm; omega
+      have hvanish : (F (p+1)).arrow ≫ gext F hF hI m.val = 0 :=
+        gext_vanish F hF hI m.val (p+1) (by omega)
       rw [hvanish]
   have hτ₁iso : IsIso τ₁ := hIH
   exact ShortComplex.isIso₂_of_shortExact_of_isIso₁₃
@@ -574,7 +579,7 @@ theorem exists_filtered_iso_of_injective (hI : ∀ p, Injective (grSub F hF p))
     (hex : ∃ a : ℤ, ∀ p ≤ a, F p = ⊤) (hsep : ∃ b : ℤ, ∀ p ≥ b, F p = ⊥) :
     ∃ (a b : ℤ), a ≤ b ∧ ∃ (Inj : ℤ → 𝒜), (∀ n, Injective (Inj n)) ∧
       haveI : HasFiniteBiproducts 𝒜 := HasFiniteBiproducts.of_hasFiniteProducts
-      ∃ (e : X ≅ ⨁ (fun n : (Finset.Icc a b) => Inj n.1)),
+      ∃ (e : X ≅ ⨁ (fun n : (Finset.Icc a b) => Inj n.val)),
         ∀ p : ℤ, (Subobject.map e.hom).obj (F p) = stdFil a b Inj p := by
   classical
   have : HasFiniteBiproducts 𝒜 := HasFiniteBiproducts.of_hasFiniteProducts
@@ -586,37 +591,37 @@ theorem exists_filtered_iso_of_injective (hI : ∀ p, Injective (grSub F hF p))
   have hFb : ∀ p, b < p → F p = ⊥ := fun p hp => hb₀ p (by simp only [hb_def] at hp ⊢; omega)
   set Inj : ℤ → 𝒜 := fun n => grSub F hF n with hInj_def
   refine ⟨a, b, hab, Inj, hI, ?_⟩
-  set M : 𝒜 := ⨁ (fun n : (Finset.Icc a b) => Inj n.1) with hM_def
-  set g : X ⟶ M := biproduct.lift (fun n : (Finset.Icc a b) => gext F hF hI n.1) with hg_def
-  have hg_π : ∀ (n : Finset.Icc a b), g ≫ biproduct.π _ n = gext F hF hI n.1 :=
+  set M : 𝒜 := ⨁ (fun n : (Finset.Icc a b) => Inj n.val) with hM_def
+  set g : X ⟶ M := biproduct.lift (fun n : (Finset.Icc a b) => gext F hF hI n.val) with hg_def
+  have hg_π : ∀ (n : Finset.Icc a b), g ≫ biproduct.π _ n = gext F hF hI n.val :=
     fun _ => biproduct.lift_π _ _
   set P : ℤ → ((Finset.Icc a b) → Prop) := fun p n => p ≤ (n : ℤ) with hP_def
   set φ : ∀ p : ℤ, ((F p : 𝒜)) ⟶ M := fun p => (F p).arrow ≫ g with hφ_def
   have hφ_factor : ∀ p : ℤ, φ p =
-      (φ p ≫ biproduct.toSubtype (fun n : (Finset.Icc a b) => Inj n.1) (P p))
-        ≫ biproduct.fromSubtype (fun n : (Finset.Icc a b) => Inj n.1) (P p) := by
+      (φ p ≫ biproduct.toSubtype (fun n : (Finset.Icc a b) => Inj n.val) (P p))
+        ≫ biproduct.fromSubtype (fun n : (Finset.Icc a b) => Inj n.val) (P p) := by
     intro p
-    refine factor_through_fromSubtype (fun n : (Finset.Icc a b) => Inj n.1) (P p) (φ p) ?_
+    refine factor_through_fromSubtype (fun n : (Finset.Icc a b) => Inj n.val) (P p) (φ p) ?_
     intro n hn
     have hlt : (n : ℤ) + 1 ≤ p := by simp only [hP_def, not_le] at hn; omega
     change ((F p).arrow ≫ g) ≫ biproduct.π _ n = 0
     rw [Category.assoc, hg_π]
-    exact gext_vanish F hF hI n.1 p hlt
+    exact gext_vanish F hF hI n.val p hlt
   have hbase : ∀ p : ℤ, b < p → IsIso (φ p ≫ biproduct.toSubtype
-      (fun n : (Finset.Icc a b) => Inj n.1) (P p)) := by
+      (fun n : (Finset.Icc a b) => Inj n.val) (P p)) := by
     intro p hp
     have hSrc : IsZero ((F p : 𝒜)) := by
       rw [hFb p hp]; exact Subobject.botCoeIsoZero.isZero_iff.2 (Limits.isZero_zero _)
-    have hTgt : IsZero (⨁ (Subtype.restrict (P p) (fun n : (Finset.Icc a b) => Inj n.1))) := by
+    have hTgt : IsZero (⨁ (Subtype.restrict (P p) (fun n : (Finset.Icc a b) => Inj n.val))) := by
       rw [IsZero.iff_id_eq_zero]
       apply biproduct.hom_ext
       rintro ⟨n, hn⟩
-      have hnb : (n : ℤ) ≤ b := by have := n.2; simp only [Finset.mem_Icc] at this; omega
+      have hnb : (n : ℤ) ≤ b := by have := n.property; simp only [Finset.mem_Icc] at this; omega
       simp only [hP_def] at hn
       omega
     refine ⟨0, hSrc.eq_of_tgt _ _, hTgt.eq_of_tgt _ _⟩
   have hge : ∀ (k : ℕ) (p : ℤ), a ≤ p → (b + 1 - p).toNat = k →
-      IsIso (φ p ≫ biproduct.toSubtype (fun n : (Finset.Icc a b) => Inj n.1) (P p)) := by
+      IsIso (φ p ≫ biproduct.toSubtype (fun n : (Finset.Icc a b) => Inj n.val) (P p)) := by
     intro k
     induction k with
     | zero =>
@@ -632,35 +637,35 @@ theorem exists_filtered_iso_of_injective (hI : ∀ p, Injective (grSub F hF p))
       by_cases hpb : p ≤ b
       · have hmem : p ∈ Finset.Icc a b := by simp only [Finset.mem_Icc]; exact ⟨hpa, hpb⟩
         have hIH : IsIso (((F (p+1)).arrow ≫ g) ≫ biproduct.toSubtype
-            (fun n : (Finset.Icc a b) => grSub F hF n.1) (fun n => p + 1 ≤ (n:ℤ))) :=
+            (fun n : (Finset.Icc a b) => grSub F hF n.val) (fun n => p + 1 ≤ (n:ℤ))) :=
           ih (p+1) (by omega) (by omega)
         exact psi_step F hF hI a b g hg_π p hmem hIH
       · exact hbase p (by omega)
   have hψ_ge : ∀ p : ℤ, a ≤ p → IsIso (φ p ≫ biproduct.toSubtype
-      (fun n : (Finset.Icc a b) => Inj n.1) (P p)) :=
+      (fun n : (Finset.Icc a b) => Inj n.val) (P p)) :=
     fun p hpa => hge ((b + 1 - p).toNat) p hpa rfl
   have hfull : ∀ p : ℤ, p ≤ a → ∀ n : (Finset.Icc a b), P p n := by
     intro p hpa n
-    have := n.2
+    have := n.property
     simp only [Finset.mem_Icc] at this
     simp only [hP_def]
     omega
   have hg_iso : IsIso g := by
-    have := isIso_toSubtype_of_forall (fun n : (Finset.Icc a b) => Inj n.1) (P a) (hfull a le_rfl)
+    have := isIso_toSubtype_of_forall (fun n : (Finset.Icc a b) => Inj n.val) (P a) (hfull a le_rfl)
     have : IsIso (F a).arrow := by
       rw [Subobject.isIso_arrow_iff_eq_top]; exact ha₀ a le_rfl
     have hψa := hψ_ge a le_rfl
     rw [hφ_def, Category.assoc] at hψa
-    have : IsIso (g ≫ biproduct.toSubtype (fun n : (Finset.Icc a b) => Inj n.1) (P a)) :=
+    have : IsIso (g ≫ biproduct.toSubtype (fun n : (Finset.Icc a b) => Inj n.val) (P a)) :=
       IsIso.of_isIso_comp_left (F a).arrow _
     exact IsIso.of_isIso_comp_right g
-      (biproduct.toSubtype (fun n : (Finset.Icc a b) => Inj n.1) (P a))
+      (biproduct.toSubtype (fun n : (Finset.Icc a b) => Inj n.val) (P a))
   have hψ_iso : ∀ p : ℤ, IsIso (φ p ≫ biproduct.toSubtype
-      (fun n : (Finset.Icc a b) => Inj n.1) (P p)) := by
+      (fun n : (Finset.Icc a b) => Inj n.val) (P p)) := by
     intro p
     by_cases hpa : a ≤ p
     · exact hψ_ge p hpa
-    · have := isIso_toSubtype_of_forall (fun n : (Finset.Icc a b) => Inj n.1) (P p)
+    · have := isIso_toSubtype_of_forall (fun n : (Finset.Icc a b) => Inj n.val) (P p)
         (hfull p (by omega))
       have : IsIso (F p).arrow := by
         rw [Subobject.isIso_arrow_iff_eq_top]; exact ha₀ p (by omega)
@@ -673,11 +678,11 @@ theorem exists_filtered_iso_of_injective (hI : ∀ p, Injective (grSub F hF p))
   rw [stdFil_eq_mk a b Inj p]
   conv_lhs => rw [← Subobject.mk_arrow (F p)]
   rw [Subobject.map_mk]
-  have hMono := mono_fromSubtype (fun n : (Finset.Icc a b) => Inj n.1) (P p)
+  have hMono := mono_fromSubtype (fun n : (Finset.Icc a b) => Inj n.val) (P p)
   refine Subobject.mk_eq_mk_of_comm _ _
-    (asIso (φ p ≫ biproduct.toSubtype (fun n : (Finset.Icc a b) => Inj n.1) (P p))) ?_
-  change (φ p ≫ biproduct.toSubtype (fun n : (Finset.Icc a b) => Inj n.1) (P p))
-      ≫ biproduct.fromSubtype (fun n : (Finset.Icc a b) => Inj n.1) (P p)
+    (asIso (φ p ≫ biproduct.toSubtype (fun n : (Finset.Icc a b) => Inj n.val) (P p))) ?_
+  change (φ p ≫ biproduct.toSubtype (fun n : (Finset.Icc a b) => Inj n.val) (P p))
+      ≫ biproduct.fromSubtype (fun n : (Finset.Icc a b) => Inj n.val) (P p)
       = (F p).arrow ≫ (asIso g).hom
   exact (hφ_factor p).symm
 
@@ -734,7 +739,7 @@ variable {𝒜 : Type*} [Category 𝒜] [Abelian 𝒜]
 @[implicit_reducible]
 noncomputable def stdBiprod (a b : ℤ) (Inj : ℤ → 𝒜) : FilteredObject 𝒜 ℤᵒᵖ where
   X := haveI : HasFiniteBiproducts 𝒜 := HasFiniteBiproducts.of_hasFiniteProducts
-    ⨁ fun n : Finset.Icc a b => Inj n.1
+    ⨁ fun n : Finset.Icc a b => Inj n.val
   filtration := Filtration.ofAntitone (stdFil a b Inj) (stdFil_antitone a b Inj)
 
 /-- The `p`-th step of `stdBiprod a b Inj` is the sub-biproduct `⨁_{n ≥ p} I_n`. -/

@@ -93,8 +93,8 @@ theorem LocalizationTriangleData.moduleSectionsEquiv_restriction_eq
       (D.restriction.app M)
         ((DerivedCategory.singleFunctorCompHomologyFunctorIso
           (ModuleCat.{v} A) 0).inv.app M m)) =
-      ⟨fun x ↦ LocalizedModule.mk m (1 : x.1.asIdeal.primeCompl),
-        fun x ↦ ⟨_, x.2, 𝟙 _, m, 1, fun y ↦ ⟨by simp [Ideal.IsPrime.one_notMem], rfl⟩⟩⟩ := by
+      ⟨fun x ↦ LocalizedModule.mk m (1 : x.val.asIdeal.primeCompl),
+        fun x ↦ ⟨_, x.property, 𝟙 _, m, 1, fun y ↦ ⟨by simp [Ideal.IsPrime.one_notMem], rfl⟩⟩⟩ := by
   refine Subtype.ext (funext fun y => ?_)
   exact congrFun (congrArg Subtype.val (D.restriction_eq M m)) _
 

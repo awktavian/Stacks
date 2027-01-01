@@ -144,35 +144,35 @@ theorem exists_greatest_weaklyEtale_subalgebra
   let : Nonempty ι := ⟨⟨⊥, hbot⟩⟩
   let : IsDirected ι (· ≤ ·) := by
     refine ⟨fun B₁ B₂ ↦ ?_⟩
-    let f : TensorProduct K (B₁.1) (B₂.1) →ₐ[K] A :=
-      Algebra.TensorProduct.productMap B₁.1.val B₂.1.val
-    have ht : Algebra.WeaklyEtale K (TensorProduct K (B₁.1) (B₂.1)) := by
-      rcases structure_of_weaklyEtale_over_field K B₁.1 B₁.2 with
+    let f : TensorProduct K (B₁.val) (B₂.val) →ₐ[K] A :=
+      Algebra.TensorProduct.productMap B₁.val.val B₂.val.val
+    have ht : Algebra.WeaklyEtale K (TensorProduct K (B₁.val) (B₂.val)) := by
+      rcases structure_of_weaklyEtale_over_field K B₁.val B₁.property with
         ⟨_, _, _, _, _, ht⟩
-      exact ht B₂.1 B₂.2
+      exact ht B₂.val B₂.property
     refine ⟨⟨f.range, weaklyEtale_range ht f⟩, ?_, ?_⟩
     · intro x hx
-      show x ∈ f.range
-      rw [← B₁.1.range_val] at hx
+      change x ∈ f.range
+      rw [← B₁.val.range_val] at hx
       rw [Algebra.TensorProduct.productMap_range]
-      exact (le_sup_left : B₁.1.val.range ≤ B₁.1.val.range ⊔ B₂.1.val.range) hx
+      exact (le_sup_left : B₁.val.val.range ≤ B₁.val.val.range ⊔ B₂.val.val.range) hx
     · intro x hx
-      show x ∈ f.range
-      rw [← B₂.1.range_val] at hx
+      change x ∈ f.range
+      rw [← B₂.val.range_val] at hx
       rw [Algebra.TensorProduct.productMap_range]
-      exact (le_sup_right : B₂.1.val.range ≤ B₁.1.val.range ⊔ B₂.1.val.range) hx
-  have hdir : Directed (· ≤ ·) (fun i : ι ↦ i.1) := fun i j ↦ directed_of (· ≤ ·) i j
+      exact (le_sup_right : B₂.val.val.range ≤ B₁.val.val.range ⊔ B₂.val.val.range) hx
+  have hdir : Directed (· ≤ ·) (fun i : ι ↦ i.val) := fun i j ↦ directed_of (· ≤ ·) i j
   let F : ι ⥤ CommAlgCat.{v} K :=
-    { obj := fun B ↦ CommAlgCat.of K B.1
+    { obj := fun B ↦ CommAlgCat.of K B.val
       map := fun f ↦ CommAlgCat.ofHom (Subalgebra.inclusion f.le)
       map_id := by intros; ext; rfl
       map_comp := by intros; ext; rfl }
-  let S : Subalgebra K A := ⨆ i : ι, i.1
+  let S : Subalgebra K A := ⨆ i : ι, i.val
   let c : Cocone F :=
     Cocone.mk (CommAlgCat.of K S)
-      { app := fun B ↦ CommAlgCat.ofHom (Subalgebra.inclusion (le_iSup (fun i : ι ↦ i.1) B))
+      { app := fun B ↦ CommAlgCat.ofHom (Subalgebra.inclusion (le_iSup (fun i : ι ↦ i.val) B))
         naturality := by intros; ext; rfl }
-  have hcompat (s : Cocone F) (i j : ι) (h : i.1 ≤ j.1) :
+  have hcompat (s : Cocone F) (i j : ι) (h : i.val ≤ j.val) :
       (s.ι.app i).hom = (s.ι.app j).hom.comp (Subalgebra.inclusion h) := by
     ext x
     have hn := s.ι.naturality (homOfLE h)
@@ -180,44 +180,43 @@ theorem exists_greatest_weaklyEtale_subalgebra
   have hc : IsColimit c := by
     refine IsColimit.mk
       (fun s ↦ CommAlgCat.ofHom <|
-        Subalgebra.iSupLift (fun i : ι ↦ i.1) hdir
+        Subalgebra.iSupLift (fun i : ι ↦ i.val) hdir
           (fun i ↦ (s.ι.app i).hom) (hcompat s) S le_rfl) ?_ ?_
     · intro s i
       exact CommAlgCat.hom_ext <| Subalgebra.iSupLift_comp_inclusion
-        (K := fun i : ι ↦ i.1) (dir := hdir)
+        (K := fun i : ι ↦ i.val) (dir := hdir)
         (hf := hcompat s)
-        (i := i) (h := le_iSup (fun i : ι ↦ i.1) i)
+        (i := i) (h := le_iSup (fun i : ι ↦ i.val) i)
     · intro s m hm
       apply CommAlgCat.hom_ext
       apply AlgHom.ext
       intro x
-      have hx : (x : A) ∈ ⨆ i : ι, i.1 := x.2
+      have hx : (x : A) ∈ ⨆ i : ι, i.val := x.property
       rw [← SetLike.mem_coe,
-        Subalgebra.coe_iSup_of_directed (K := fun i : ι ↦ i.1) hdir] at hx
+        Subalgebra.coe_iSup_of_directed (K := fun i : ι ↦ i.val) hdir] at hx
       obtain ⟨i, hi⟩ := Set.mem_iUnion.mp hx
-      let y : i.1 := ⟨x, hi⟩
+      let y : i.val := ⟨x, hi⟩
       have he := congrArg CommAlgCat.Hom.hom (hm i)
       have hev := DFunLike.congr_fun he y
-      show (m.hom x) =
-        Subalgebra.iSupLift (fun i : ι ↦ i.1) hdir (fun i ↦ (s.ι.app i).hom)
+      change (m.hom x) =
+        Subalgebra.iSupLift (fun i : ι ↦ i.val) hdir (fun i ↦ (s.ι.app i).hom)
           (hcompat s) S le_rfl x
-      rw [Subalgebra.iSupLift_of_mem (K := fun i : ι ↦ i.1) (i := i) (hx := hi)]
+      rw [Subalgebra.iSupLift_of_mem (K := fun i : ι ↦ i.val) (i := i) (hx := hi)]
       calc
         m.hom x = m.hom ((c.ι.app i).hom y) := rfl
         _ = (s.ι.app i).hom y := by simpa using hev
   have hS : Algebra.WeaklyEtale K S :=
     (weaklyEtale_of_isLocalization_etale_filteredColimit.{u, v, v} K).2.2
-      ι F c hc (fun B ↦ B.2)
+      ι F c hc (fun B ↦ B.property)
   refine ⟨S, hS, ?_⟩
   intro B hB x hx
   let i : ι := ⟨B, hB⟩
-  exact le_iSup (fun i : ι ↦ i.1) i hx
+  exact le_iSup (fun i : ι ↦ i.val) i hx
 
 end GreatestSubalgebra
 
 section MaximalSubalgebraFunctor
 
-set_option backward.defeqAttrib.useBackward true
 set_option backward.isDefEq.respectTransparency false
 
 open CategoryTheory CategoryTheory.Limits TensorProduct
@@ -337,9 +336,9 @@ private lemma weaklyEtale_of_localizations
     [∀ i, Algebra.WeaklyEtale R (T i)] :
     Algebra.WeaklyEtale R S := by
   classical
-  let idx : Set.range s → ι := fun r ↦ r.2.choose
-  have hidx (r : Set.range s) : s (idx r) = r.1 := r.2.choose_spec
-  have hloc : ∀ r : Set.range s, IsLocalization.Away r.1 (T (idx r)) := fun r =>
+  let idx : Set.range s → ι := fun r ↦ r.property.choose
+  have hidx (r : Set.range s) : s (idx r) = r.val := r.property.choose_spec
+  have hloc : ∀ r : Set.range s, IsLocalization.Away r.val (T (idx r)) := fun r =>
     hidx r ▸ (inferInstance : IsLocalization.Away (s (idx r)) (T (idx r)))
   refine ⟨?_, ?_⟩
   · exact Module.flat_of_isLocalized_span S S (Set.range s) hs
@@ -416,7 +415,7 @@ private lemma preserves_finite_products (K : Type u) [Field K]
     intro x
     apply Subtype.ext
     let h : s.pt →ₐ[K] P := AlgHom.pi (fun k : J ↦ (s.π.app ⟨k⟩).hom)
-    show (c.π.app j) (g (h x)) =
+    change (c.π.app j) (g (h x)) =
       ((maxSubalgebra K (F.obj j)).val) ((s.π.app j) x)
     exact DFunLike.congr_fun (congrArg CommAlgCat.Hom.hom (hc.fac t j)) (h x)
   refine IsLimit.mk (fun s ↦ CommAlgCat.ofHom
@@ -430,7 +429,7 @@ private lemma preserves_finite_products (K : Type u) [Field K]
       (DFunLike.congr_fun (congrArg CommAlgCat.Hom.hom (hfac s j)) x)
     change (c.π.app j) (Subtype.val (m x)) = Subtype.val ((s.π.app j) x) at hmx
     change (c.π.app j) (Subtype.val (L x)) = Subtype.val ((s.π.app j) x) at hLx
-    show (c.π.app j) (Subtype.val (m x)) = (c.π.app j) (Subtype.val (L x))
+    change (c.π.app j) (Subtype.val (m x)) = (c.π.app j) (Subtype.val (L x))
     exact hmx.trans hLx.symm
   apply CommAlgCat.hom_ext
   apply AlgHom.ext
@@ -461,7 +460,7 @@ private lemma reduction_iso (K : Type u) [Field K]
       have hnil : IsNilpotent ((x - y : maxSubalgebra K A₀) : A₀) := by
         apply (mem_nilradical).mp
         apply (Ideal.Quotient.eq_zero_iff_mem).mp
-        show q ((x : A₀) - (y : A₀)) = 0
+        change q ((x : A₀) - (y : A₀)) = 0
         rw [map_sub, sub_eq_zero]
         exact hq
       have hnil' : IsNilpotent (x - y : maxSubalgebra K A₀) := by
@@ -483,9 +482,9 @@ private lemma reduction_iso (K : Type u) [Field K]
         ⟨t ⟨y, hy⟩, map_mem_maxSubalgebra_of_weaklyEtale K inferInstance A₀ t _⟩
       refine ⟨z, ?_⟩
       apply Subtype.ext
-      show q (t ⟨y, hy⟩) = (y : R₀)
+      change q (t ⟨y, hy⟩) = (y : R₀)
       exact DFunLike.congr_fun ht (⟨y, hy⟩ : S)
-  show IsIso (CommAlgCat.ofHom f)
+  change IsIso (CommAlgCat.ofHom f)
   exact (CommAlgCat.isoMk (AlgEquiv.ofBijective f hf)).isIso_hom
 
 variable {K : Type u} [Field K] {J : Type v} [SmallCategory J] [IsFiltered J]
@@ -575,11 +574,11 @@ private lemma exists_stage_fin (F : J ⥤ CommAlgCat.{v} K)
       refine ⟨j, y, ?_⟩
       intro i
       refine Fin.cases ?_ ?_ i
-      · show c.ι.app j (F.map f y₀) = x 0
+      · change c.ι.app j (F.map f y₀) = x 0
         rw [← ConcreteCategory.comp_apply, c.w f]
         exact hy₀
       · intro i
-        show c.ι.app j (F.map g (y₁ i)) = x i.succ
+        change c.ι.app j (F.map g (y₁ i)) = x i.succ
         rw [← ConcreteCategory.comp_apply, c.w g]
         exact hy₁ i
 
@@ -635,7 +634,7 @@ private lemma finitePresentation_exists_lift (F : J ⥤ CommAlgCat.{v} K)
     rw [← hr]
     apply Ideal.span_le.mpr
     rintro p ⟨i, rfl⟩
-    show ψ' (r i) = 0
+    change ψ' (r i) = 0
     exact hf i
   let φ : MvPolynomial (Fin n) K ⧸ RingHom.ker π.toRingHom →ₐ[K] F.obj k :=
     Ideal.Quotient.liftₐ (RingHom.ker π.toRingHom) ψ' hkerle
@@ -648,10 +647,10 @@ private lemma finitePresentation_exists_lift (F : J ⥤ CommAlgCat.{v} K)
   intro p
   have heval : e (π p) = (Ideal.Quotient.mkₐ K (RingHom.ker π.toRingHom)) p :=
     Ideal.quotientKerAlgEquivOfSurjective_symm_apply hπ p
-  show c.ι.app k (φ (e (π p))) = g (π p)
+  change c.ι.app k (φ (e (π p))) = g (π p)
   rw [heval]
-  show c.ι.app k (ψ' p) = g (π p)
-  show c.ι.app k (F.map f (ψ p)) = g (π p)
+  change c.ι.app k (ψ' p) = g (π p)
+  change c.ι.app k (F.map f (ψ p)) = g (π p)
   rw [← ConcreteCategory.comp_apply, c.w f]
   exact DFunLike.congr_fun hcomp p
 
@@ -747,20 +746,20 @@ theorem exists_maximalWeaklyEtaleSubalgebraFunctor
     fun A ↦ reduction_iso K A, fun J _ ↦ preserves_finite_products K J, max_connected K⟩
   · intro A S hS
     let f : S →ₐ[K] maxSubalgebra K A :=
-      S.val.codRestrict _ (fun x ↦ le_maxSubalgebra K A S hS x.2)
+      S.val.codRestrict _ (fun x ↦ le_maxSubalgebra K A S hS x.property)
     refine ⟨CommAlgCat.ofHom f, ?_⟩
     apply CommAlgCat.hom_ext
     apply AlgHom.ext
     intro x
     rfl
   · intro A' A f hf x
-    show (∃ b : maxSubalgebra K A', (b : A') = x) ↔
+    change (∃ b : maxSubalgebra K A', (b : A') = x) ↔
       ∃ b : maxSubalgebra K A, (b : A) = f x
     constructor
     · rintro ⟨b, rfl⟩
       exact ⟨⟨_, map_mem_maxSubalgebra K A' A f b⟩, rfl⟩
     · rintro ⟨b, hb⟩
-      exact ⟨⟨x, (mem_maxSubalgebra_iff_of_injective K A' A f hf x).mpr (hb ▸ b.2)⟩, rfl⟩
+      exact ⟨⟨x, (mem_maxSubalgebra_iff_of_injective K A' A f hf x).mpr (hb ▸ b.property)⟩, rfl⟩
 
 end MaximalSubalgebraFunctor
 
@@ -775,7 +774,7 @@ private lemma tensorProduct_map_subalgebra_injective
     Function.Injective
       (Algebra.TensorProduct.map (AlgHom.id K L) B.val :
         L ⊗[K] B →ₐ[K] L ⊗[K] A) := by
-  show Function.Injective (TensorProduct.map LinearMap.id B.val.toLinearMap)
+  change Function.Injective (TensorProduct.map LinearMap.id B.val.toLinearMap)
   exact Module.Flat.lTensor_preserves_injective_linearMap B.val.toLinearMap
     (fun _ _ h ↦ Subtype.ext h)
 
@@ -822,7 +821,7 @@ private lemma isIdempotentElem_mem_of_isGreatest_weaklyEtale
         ring
       commutes' := by
         intro r
-        show algebraMap K R r * e + algebraMap K R r * (1 - e) = algebraMap K R r
+        change algebraMap K R r * e + algebraMap K R r * (1 - e) = algebraMap K R r
         ring }
   exact hmax f.range (weaklyEtale_range inferInstance f) ⟨![1, 0], by simp [f]⟩
 
@@ -839,8 +838,7 @@ private lemma traceTensor_eq_sum
     [FiniteDimensional K L] [IsGalois K L] (x : L ⊗[K] A) :
     1 ⊗ₜ[K] ((TensorProduct.lid K A) (TensorProduct.map (Algebra.trace K L) LinearMap.id x)) =
       ∑ σ : L ≃ₐ[K] L, Algebra.TensorProduct.map σ.toAlgHom (AlgHom.id K A) x := by
-  induction x using TensorProduct.induction_on with
-  | zero => simp
+  induction x using TensorProduct.inductionOn with
   | add x y hx hy => simp [TensorProduct.tmul_add, hx, hy, Finset.sum_add_distrib]
   | tmul l a =>
     simp only [TensorProduct.map_tmul, LinearMap.id_apply, TensorProduct.lid_tmul,
@@ -858,8 +856,7 @@ private lemma traceTensor_basis_sum
   have hb (l : L) (i : ι) : Algebra.trace K L (b.traceDual i * l) = b.repr l i := by
     conv_rhs => rw [← b.traceDual_traceDual]
     rw [Module.Basis.traceDual_repr_apply, Algebra.traceForm_apply, mul_comm]
-  induction x using TensorProduct.induction_on with
-  | zero => simp
+  induction x using TensorProduct.inductionOn with
   | add x y hx hy => simp [smul_add, TensorProduct.tmul_add, Finset.sum_add_distrib, hx, hy]
   | tmul l a =>
     simp only [TensorProduct.smul_tmul', smul_eq_mul, TensorProduct.map_tmul,
@@ -894,8 +891,8 @@ private lemma isIdempotentElem_mem_range_tensorProduct_of_isGalois
     have hf : Function.Injective f :=
       Algebra.TensorProduct.includeRight_injective (algebraMap K L).injective
     apply hBmax (D.comap f) (weaklyEtale_comap D hD f hf)
-    show 1 ⊗ₜ[K] t z ∈ D
-    show (1 : L) ⊗ₜ[K] ((TensorProduct.lid K A)
+    change 1 ⊗ₜ[K] t z ∈ D
+    change (1 : L) ⊗ₜ[K] ((TensorProduct.lid K A)
       (TensorProduct.map (Algebra.trace K L) LinearMap.id z)) ∈ D
     rw [traceTensor_eq_sum z]
     exact D.sum_mem fun σ _ ↦ map_mem_of_isGreatest_weaklyEtale D hD hDmax
@@ -914,8 +911,7 @@ private lemma tensorProduct_map_val_comm
       (Algebra.TensorProduct.map f (AlgHom.id K B) x) =
     Algebra.TensorProduct.map f (AlgHom.id K A)
       (Algebra.TensorProduct.map (AlgHom.id K L) B.val x) := by
-  induction x using TensorProduct.induction_on with
-  | zero => simp
+  induction x using TensorProduct.inductionOn with
   | tmul a b => simp
   | add x y hx hy => simp [hx, hy]
 
@@ -934,7 +930,7 @@ private lemma isIdempotentElem_mem_range_tensorProduct_of_isGalois_infinite
   let f : N ⊗[K] A →ₐ[K] L ⊗[K] A :=
     Algebra.TensorProduct.map N.toIntermediateField.val (AlgHom.id K A)
   have hf : Function.Injective f := by
-    show Function.Injective (TensorProduct.map N.toIntermediateField.val.toLinearMap LinearMap.id)
+    change Function.Injective (TensorProduct.map N.toIntermediateField.val.toLinearMap LinearMap.id)
     exact TensorProduct.map_injective_of_flat_flat _ _ Subtype.val_injective Function.injective_id
   have hz : f z = ∑ i, l i ⊗ₜ[K] a i := by simp [f, z, l']
   have hzi : IsIdempotentElem z := by
@@ -945,8 +941,6 @@ private lemma isIdempotentElem_mem_range_tensorProduct_of_isGalois_infinite
   rw [tensorProduct_map_val_comm, hy]
   exact hz
 
-set_option backward.isDefEq.respectTransparency false in
--- Nested tensor products with restricted scalars require additional instance-search reduction.
 private lemma isIdempotentElem_mem_range_tensorProduct_of_isAlgClosed
     {K L A : Type*} [Field K] [Field L] [CommRing A] [Algebra K L] [Algebra K A]
     [IsAlgClosed L] (B : Subalgebra K A)
@@ -966,18 +960,17 @@ private lemma isIdempotentElem_mem_range_tensorProduct_of_isAlgClosed
   have he (z : E ⊗[K] A) :
       e (algebraMap (E ⊗[K] A) ((E ⊗[K] A) ⊗[E] L) z) =
         Algebra.TensorProduct.map E.val (AlgHom.id K A) z := by
-    induction z using TensorProduct.induction_on with
-    | zero => simp
+    induction z using TensorProduct.inductionOn with
     | add z w hz hw =>
       rw [(algebraMap (E ⊗[K] A) ((E ⊗[K] A) ⊗[E] L)).map_add z w,
         e.map_add, hz, hw, map_add]
     | tmul a b =>
-      show e ((a ⊗ₜ[K] b) ⊗ₜ[E] (1 : L)) = (a : L) ⊗ₜ[K] b
-      simp only [e, RingEquiv.trans_apply, AlgEquiv.coe_ringEquiv]
+      change e ((a ⊗ₜ[K] b) ⊗ₜ[E] (1 : L)) = (a : L) ⊗ₜ[K] b
+      simp only [e, RingEquiv.trans_apply, AlgEquiv.coe_toRingEquiv]
       rw [Algebra.TensorProduct.comm_tmul, Algebra.TensorProduct.cancelBaseChange_tmul]
       simp [Algebra.smul_def]
   have hxi : IsIdempotentElem (e.symm x) := by
-    show e.symm x * e.symm x = e.symm x
+    change e.symm x * e.symm x = e.symm x
     rw [← map_mul, hx.eq]
   obtain ⟨z, hz, hzx⟩ :=
     (Algebra.TensorProduct.bijOn_isIdempotentElem_and_bijective_connectedComponentsMap
@@ -995,7 +988,7 @@ private lemma range_le_of_isIdempotentElem_mem
   rintro _ ⟨x, rfl⟩
   have hφ (i : ι) : φ (Pi.single i 1) ∈ D := by
     apply hD
-    show φ (Pi.single i 1) * φ (Pi.single i 1) = φ (Pi.single i 1)
+    change φ (Pi.single i 1) * φ (Pi.single i 1) = φ (Pi.single i 1)
     rw [← map_mul]
     congr 1
     ext j
@@ -1006,7 +999,7 @@ private lemma range_le_of_isIdempotentElem_mem
   rw [← hs, map_sum]
   apply D.sum_mem
   intro i _
-  show φ ((x i) • Pi.single i 1) ∈ D
+  change φ ((x i) • Pi.single i 1) ∈ D
   rw [map_smul]
   exact D.smul_mem (hφ i) _
 
@@ -1057,13 +1050,11 @@ private lemma mem_range_tensorProduct_of_map_mem_range
   have hnat (y : E ⊗[K] B) :
       pA (Algebra.TensorProduct.map (AlgHom.id K E) B.val y) =
         Algebra.TensorProduct.map (AlgHom.id K L) B.val (pB y) := by
-    induction y using TensorProduct.induction_on with
-    | zero => simp
+    induction y using TensorProduct.inductionOn with
     | tmul a b => simp [pA, pB]
     | add x y hx hy => simp only [map_add, hx, hy]
   have hid (z : L ⊗[K] A) : pA (Algebra.TensorProduct.map j (AlgHom.id K A) z) = z := by
-    induction z using TensorProduct.induction_on with
-    | zero => simp
+    induction z using TensorProduct.inductionOn with
     | tmul a b => simp [pA, hp']
     | add x y hx hy => simp only [map_add, hx, hy]
   obtain ⟨y, hy⟩ := hx
@@ -1075,8 +1066,7 @@ private lemma cancelBaseChange_one_tmul
     (x : L ⊗[K] A) :
     Algebra.TensorProduct.cancelBaseChange K L E E A ((1 : E) ⊗ₜ[L] x) =
       Algebra.TensorProduct.map (IsScalarTower.toAlgHom K L E) (AlgHom.id K A) x := by
-  induction x using TensorProduct.induction_on with
-  | zero => simp
+  induction x using TensorProduct.inductionOn with
   | add x y hx hy => simp only [TensorProduct.tmul_add, map_add, hx, hy]
   | tmul a b => simp [Algebra.smul_def]
 
@@ -1107,7 +1097,7 @@ theorem maximalWeaklyEtaleSubalgebra_baseChange
     ⟨g ((1 : E) ⊗ₜ[L] x), ⟨(1 : E) ⊗ₜ[L] x, rfl⟩⟩
   apply mem_range_tensorProduct_of_map_mem_range (IsScalarTower.toAlgHom K L E) B x
   refine ⟨y, hy.trans ?_⟩
-  show g ((1 : E) ⊗ₜ[L] x) =
+  change g ((1 : E) ⊗ₜ[L] x) =
     Algebra.TensorProduct.map (IsScalarTower.toAlgHom K L E) (AlgHom.id K A) x
   simp only [g, AlgHom.comp_apply, Algebra.TensorProduct.map_tmul, AlgHom.id_apply,
     AlgEquiv.coe_toAlgHom]

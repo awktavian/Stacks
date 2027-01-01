@@ -186,8 +186,8 @@ instance (i : ι) : Nonempty (Tail i) := ⟨⟨i, le_rfl⟩⟩
 
 /-- The tail `Tail i` of a directed preorder is directed. -/
 instance (i : ι) : IsDirected (Tail i) (· ≤ ·) :=
-  ⟨fun j k => let ⟨l, hjl, hkl⟩ := exists_ge_ge j.1 k.1
-    ⟨⟨l, j.2.trans hjl⟩, hjl, hkl⟩⟩
+  ⟨fun j k => let ⟨l, hjl, hkl⟩ := exists_ge_ge j.val k.val
+    ⟨⟨l, j.property.trans hjl⟩, hjl, hkl⟩⟩
 
 /-- The algebra structure of a later stage `A j` over `A i`. -/
 abbrev algebraA {i j : ι} (h : i ≤ j) : Algebra (A i) (A j) := (a i j h).toAlgebra
@@ -202,25 +202,25 @@ abbrev algebraAB {i j : ι} (h : i ≤ j) : Algebra (A i) (B j) :=
 /-- Restricting a directed system to a tail, along maps that agree with the original ones. -/
 private theorem directedSystem_tail {κ : Type*} [Preorder κ] {G : κ → Type*}
     {f : ∀ ⦃i j⦄, i ≤ j → G i → G j} [DirectedSystem G f] {i : κ}
-    {F : ∀ ⦃j k : Tail i⦄, j ≤ k → G j.1 → G k.1} (hF : ∀ j k (h : j ≤ k) x, F h x = f h x) :
-    DirectedSystem (fun j : Tail i => G j.1) F :=
+    {F : ∀ ⦃j k : Tail i⦄, j ≤ k → G j.val → G k.val} (hF : ∀ j k (h : j ≤ k) x, F h x = f h x) :
+    DirectedSystem (fun j : Tail i => G j.val) F :=
   ⟨fun _ x => by rw [hF]; exact (‹DirectedSystem G f›).map_self x,
     fun _ _ _ hjk hkl x => by rw [hF, hF, hF]; exact (‹DirectedSystem G f›).map_map hjk hkl x⟩
 
 /-- Every element is represented by a stage in the tail, given representatives above `i`. -/
 private theorem exists_tail_rep {κ : Type*} [Preorder κ] {G : κ → Type*} {X : Type*}
     {φ : ∀ i, G i → X} {i : κ} {r : X} (h : ∃ j, i ≤ j ∧ ∃ x, φ j x = r) :
-    ∃ (j : Tail i) (x : G j.1), φ j.1 x = r :=
+    ∃ (j : Tail i) (x : G j.val), φ j.val x = r :=
   let ⟨j, hij, x, hx⟩ := h
   ⟨⟨j, hij⟩, x, hx⟩
 
 /-- An element of a stage in the tail which dies in the limit dies at a later stage of the tail. -/
 private theorem exists_tail_zero {κ : Type*} [Preorder κ] {G : κ → Type*} {X : Type*} [Zero X]
     [∀ i, Zero (G i)] {φ : ∀ i, G i → X} {f : ∀ i j, i ≤ j → G i → G j} {i : κ}
-    (hz : ∀ i x, φ i x = 0 → ∃ j, ∃ h : i ≤ j, f i j h x = 0) (j : Tail i) (x : G j.1)
-    (hx : φ j.1 x = 0) : ∃ (k : Tail i) (h : j ≤ k), f j.1 k.1 h x = 0 :=
-  let ⟨k, hk, hk'⟩ := hz j.1 x hx
-  ⟨⟨k, j.2.trans hk⟩, hk, hk'⟩
+    (hz : ∀ i x, φ i x = 0 → ∃ j, ∃ h : i ≤ j, f i j h x = 0) (j : Tail i) (x : G j.val)
+    (hx : φ j.val x = 0) : ∃ (k : Tail i) (h : j ≤ k), f j.val k.val h x = 0 :=
+  let ⟨k, hk, hk'⟩ := hz j.val x hx
+  ⟨⟨k, j.property.trans hk⟩, hk, hk'⟩
 
 section Ring
 
@@ -259,31 +259,32 @@ theorem isPushout_colimit
     DFunLike.congr_fun (hab j k h) x
   have hρσ' (j : ι) (x : A j) : σ j (algebraMap (A j) (B j) x) = algebraMap R S (ρ j x) :=
     DFunLike.congr_fun (hρσ j) x
-  let (j : Tail i) : Algebra (A i) (A j.1) := algebraA a j.2
-  let (j : Tail i) : Algebra (B i) (B j.1) := algebraB b j.2
-  let (j : Tail i) : Algebra (A i) (B j.1) := algebraAB a j.2
-  have (j : Tail i) : IsScalarTower (A i) (A j.1) (B j.1) := .of_algebraMap_eq' rfl
-  have (j : Tail i) : IsScalarTower (A i) (B i) (B j.1) := .of_algebraMap_eq' (hab i j.1 j.2).symm
-  have (j : Tail i) : Algebra.IsPushout (A i) (A j.1) (B i) (B j.1) :=
-    CommRingCat.isPushout_iff_isPushout.mp (hpush i j.1 j.2)
-  let f (j k : Tail i) (h : j ≤ k) : A j.1 →ₐ[A i] A k.1 :=
-    { a j.1 k.1 h with
+  let (j : Tail i) : Algebra (A i) (A j.val) := algebraA a j.property
+  let (j : Tail i) : Algebra (B i) (B j.val) := algebraB b j.property
+  let (j : Tail i) : Algebra (A i) (B j.val) := algebraAB a j.property
+  have (j : Tail i) : IsScalarTower (A i) (A j.val) (B j.val) := .of_algebraMap_eq' rfl
+  have (j : Tail i) : IsScalarTower (A i) (B i) (B j.val) := .of_algebraMap_eq'
+    (hab i j.val j.property).symm
+  have (j : Tail i) : Algebra.IsPushout (A i) (A j.val) (B i) (B j.val) :=
+    CommRingCat.isPushout_iff_isPushout.mp (hpush i j.val j.property)
+  let f (j k : Tail i) (h : j ≤ k) : A j.val →ₐ[A i] A k.val :=
+    { a j.val k.val h with
       commutes' := fun x => by
         rw [RingHom.algebraMap_toAlgebra, RingHom.algebraMap_toAlgebra]
-        exact DirectedSystem.map_map' (fun i j h => a i j h) j.2 h x }
-  let g (j : Tail i) : A j.1 →ₐ[A i] R :=
-    { ρ j.1 with
+        exact DirectedSystem.map_map' (fun i j h => a i j h) j.property h x }
+  let g (j : Tail i) : A j.val →ₐ[A i] R :=
+    { ρ j.val with
       commutes' := fun x => by
         rw [RingHom.algebraMap_toAlgebra, hA]
-        exact hρ i j.1 j.2 x }
+        exact hρ i j.val j.property x }
   let c := Algebra.TensorProduct.productLeftAlgHom (Algebra.ofId R S)
     (IsScalarTower.toAlgHom (A i) (B i) S)
   have hbij : Function.Bijective c := by
-    refine TensorProduct.bijective_of_directed f g (fun j k h x => hρ j.1 k.1 h x)
-      (fun r => ?_) (fun j k h => (b j.1 k.1 h).toAddMonoidHom)
-      (fun j => (σ j.1).toAddMonoidHom) (fun s => ?_) (fun j x hx => ?_)
-      (fun j => (Algebra.IsPushout.equiv (A i) (A j.1) (B i) (B j.1)).toAddMonoidHom)
-      (fun j => (Algebra.IsPushout.equiv (A i) (A j.1) (B i) (B j.1)).bijective)
+    refine TensorProduct.bijective_of_directed f g (fun j k h x => hρ j.val k.val h x)
+      (fun r => ?_) (fun j k h => (b j.val k.val h).toAddMonoidHom)
+      (fun j => (σ j.val).toAddMonoidHom) (fun s => ?_) (fun j x hx => ?_)
+      (fun j => (Algebra.IsPushout.equiv (A i) (A j.val) (B i) (B j.val)).toAddMonoidHom)
+      (fun j => (Algebra.IsPushout.equiv (A i) (A j.val) (B i) (B j.val)).bijective)
       (fun j k h x => ?_) c.toRingHom.toAddMonoidHom (fun j x => ?_)
     · exact exists_tail_rep (exists_ge_rep a ρ hρ hρs i r)
     · exact exists_tail_rep (exists_ge_rep b σ hσ hσs i s)
@@ -342,25 +343,26 @@ theorem isBaseChange_colimit
     (hB : algebraMap (B i) S = σ i) :
     IsBaseChange S (legLinear (ν i) hB) := by
   classical
-  let (j : Tail i) : Algebra (B i) (B j.1) := algebraB b j.2
-  let (j : Tail i) : Module (B i) (N j.1) := Module.compHom (N j.1) (b i j.1 j.2)
-  have (j : Tail i) : IsScalarTower (B i) (B j.1) (N j.1) := .of_algebraMap_smul fun _ _ => rfl
-  have hbc' (j : Tail i) : IsBaseChange (B j.1) (transLinear b n j.2) := hbc i j.1 j.2
-  let f (j k : Tail i) (h : j ≤ k) : B j.1 →ₐ[B i] B k.1 :=
-    { b j.1 k.1 h with
+  let (j : Tail i) : Algebra (B i) (B j.val) := algebraB b j.property
+  let (j : Tail i) : Module (B i) (N j.val) := Module.compHom (N j.val) (b i j.val j.property)
+  have (j : Tail i) : IsScalarTower (B i) (B j.val) (N j.val) := .of_algebraMap_smul fun _ _ => rfl
+  have hbc' (j : Tail i) : IsBaseChange (B j.val) (transLinear b n j.property) :=
+    hbc i j.val j.property
+  let f (j k : Tail i) (h : j ≤ k) : B j.val →ₐ[B i] B k.val :=
+    { b j.val k.val h with
       commutes' := fun x => by
         rw [RingHom.algebraMap_toAlgebra, RingHom.algebraMap_toAlgebra]
-        exact DirectedSystem.map_map' (fun i j h => b i j h) j.2 h x }
-  let g (j : Tail i) : B j.1 →ₐ[B i] S :=
-    { σ j.1 with
+        exact DirectedSystem.map_map' (fun i j h => b i j h) j.property h x }
+  let g (j : Tail i) : B j.val →ₐ[B i] S :=
+    { σ j.val with
       commutes' := fun x => by
         rw [RingHom.algebraMap_toAlgebra, hB]
-        exact hσ i j.1 j.2 x }
+        exact hσ i j.val j.property x }
   let c := (legLinear (ν i) hB).liftBaseChange S
   have hbij : Function.Bijective c := by
-    refine TensorProduct.bijective_of_directed f g (fun j k h x => hσ j.1 k.1 h x)
-      (fun s => ?_) (fun j k h => (n j.1 k.1 h).toAddMonoidHom)
-      (fun j => (ν j.1).toAddMonoidHom) (fun m => ?_) (fun j x hx => ?_)
+    refine TensorProduct.bijective_of_directed f g (fun j k h x => hσ j.val k.val h x)
+      (fun s => ?_) (fun j k h => (n j.val k.val h).toAddMonoidHom)
+      (fun j => (ν j.val).toAddMonoidHom) (fun m => ?_) (fun j x hx => ?_)
       (fun j => (hbc' j).equiv.toLinearMap.toAddMonoidHom) (fun j => (hbc' j).equiv.bijective)
       (fun j k h x => ?_) c.toAddMonoidHom (fun j x => ?_)
     · exact exists_tail_rep (exists_ge_rep b σ hσ hσs i s)
@@ -447,23 +449,23 @@ theorem exists_lift_stage {i₀ : ι} (T : Type*) [CommRing T] [Algebra (A i₀)
   have hρσ' (j : ι) (x : A j) : σ j (algebraMap (A j) (B j) x) = algebraMap R S (ρ j x) :=
     DFunLike.congr_fun (hρσ j) x
   -- Step 2: the structure map `T → S` factors through some `B i₁`.
-  let (j : Tail i₀) : Algebra (A i₀) (B j.1) := algebraAB (B := B) a j.2
-  let fB (j k : Tail i₀) (h : j ≤ k) : B j.1 →ₐ[A i₀] B k.1 :=
-    { b j.1 k.1 h with
+  let (j : Tail i₀) : Algebra (A i₀) (B j.val) := algebraAB (B := B) a j.property
+  let fB (j k : Tail i₀) (h : j ≤ k) : B j.val →ₐ[A i₀] B k.val :=
+    { b j.val k.val h with
       commutes' := fun x => by
         simp [RingHom.algebraMap_toAlgebra, hab', DirectedSystem.map_map' (fun i j h => a i j h)] }
-  let gB (j : Tail i₀) : B j.1 →ₐ[A i₀] S :=
-    { σ j.1 with
+  let gB (j : Tail i₀) : B j.val →ₐ[A i₀] S :=
+    { σ j.val with
       commutes' := fun x => by
         rw [RingHom.algebraMap_toAlgebra, RingHom.comp_apply, hAS]
-        exact (hρσ' j.1 _).trans (congrArg _ (hρ i₀ j.1 j.2 x)) }
-  have : DirectedSystem (fun j : Tail i₀ => B j.1) fun j k h => ⇑(fB j k h) :=
+        exact (hρσ' j.val _).trans (congrArg _ (hρ i₀ j.val j.property x)) }
+  have : DirectedSystem (fun j : Tail i₀ => B j.val) fun j k h => ⇑(fB j k h) :=
     directedSystem_tail (f := fun i j h => b i j h) fun _ _ _ _ => rfl
   obtain ⟨i₁, χ, hχ⟩ := AlgHom.exists_comp_eq_of_finitePresentation fB gB
-    (fun j k h x => hσ j.1 k.1 h x)
+    (fun j k h x => hσ j.val k.val h x)
     (fun s => exists_tail_rep (exists_ge_rep b σ hσ hσs i₀ s)) (exists_tail_zero hσz)
     (IsScalarTower.toAlgHom (A i₀) T S)
-  refine ⟨i₁.1, i₁.2, χ.toRingHom, RingHom.ext fun t => DFunLike.congr_fun hχ t,
+  refine ⟨i₁.val, i₁.property, χ.toRingHom, RingHom.ext fun t => DFunLike.congr_fun hχ t,
     RingHom.ext fun x => ?_⟩
   simp [RingHom.algebraMap_toAlgebra]
 
@@ -481,23 +483,23 @@ theorem exists_lTensor_bijective (hρs : ∀ r, ∃ i x, ρ i x = r)
     ∃ μ, ∃ h : i₁ ≤ μ, letI := algebraA a h
       Function.Bijective (Algebra.TensorProduct.lTensor (S := A μ) (A μ) u) := by
   let : Algebra (A i₁) R := (ρ i₁).toAlgebra
-  let (j : Tail i₁) : Algebra (A i₁) (A j.1) := algebraA a j.2
-  let fA (j k : Tail i₁) (h : j ≤ k) : A j.1 →ₐ[A i₁] A k.1 :=
-    { a j.1 k.1 h with
+  let (j : Tail i₁) : Algebra (A i₁) (A j.val) := algebraA a j.property
+  let fA (j k : Tail i₁) (h : j ≤ k) : A j.val →ₐ[A i₁] A k.val :=
+    { a j.val k.val h with
       commutes' := fun x => by
         simp [RingHom.algebraMap_toAlgebra, DirectedSystem.map_map' (fun i j h => a i j h)] }
-  let gA (j : Tail i₁) : A j.1 →ₐ[A i₁] R :=
-    { ρ j.1 with
+  let gA (j : Tail i₁) : A j.val →ₐ[A i₁] R :=
+    { ρ j.val with
       commutes' := fun x => by simp [RingHom.algebraMap_toAlgebra, hρ] }
-  have : DirectedSystem (fun j : Tail i₁ => A j.1) fun j k h => ⇑(fA j k h) :=
+  have : DirectedSystem (fun j : Tail i₁ => A j.val) fun j k h => ⇑(fA j k h) :=
     directedSystem_tail (f := fun i j h => a i j h) fun _ _ _ _ => rfl
-  have hgA (j k : Tail i₁) (h : j ≤ k) (x : A j.1) : gA k (fA j k h x) = gA j x :=
-    hρ j.1 k.1 h x
+  have hgA (j k : Tail i₁) (h : j ≤ k) (x : A j.val) : gA k (fA j k h x) = gA j x :=
+    hρ j.val k.val h x
   have hR := DirectLimit.Algebra.bijective_lift_of_directed fA gA hgA
     (fun r => exists_tail_rep (exists_ge_rep a ρ hρ hρs i₁ r)) (exists_tail_zero hρz)
   obtain ⟨μ, hμ⟩ := (Algebra.TensorProduct.exists_of_directLimit fA gA hgA hR).2.2.2
     inferInstance inferInstance u hL
-  exact ⟨μ.1, μ.2, hμ⟩
+  exact ⟨μ.val, μ.property, hμ⟩
 
 omit [Nonempty ι] [DirectedSystem N fun i j h => n i j h] in
 include hσ hσs hσz in
@@ -509,35 +511,35 @@ theorem exists_baseChange_bijective (hfpN : ∀ i, Module.FinitePresentation (B 
     (hS : letI := (σ ν₁).toAlgebra; Function.Bijective (LinearMap.baseChange S uM)) :
     ∃ ν, ∃ h : ν₁ ≤ ν, letI := algebraB b h
       Function.Bijective (LinearMap.baseChange (B ν) uM) := by
-  let (j : Tail ν₁) : Algebra (B ν₁) (B j.1) := algebraB b j.2
-  let (j : Tail ν₁) : Algebra (B j.1) S := (σ j.1).toAlgebra
+  let (j : Tail ν₁) : Algebra (B ν₁) (B j.val) := algebraB b j.property
+  let (j : Tail ν₁) : Algebra (B j.val) S := (σ j.val).toAlgebra
   let : Algebra (B ν₁) S := (σ ν₁).toAlgebra
-  have (j : Tail ν₁) : IsScalarTower (B ν₁) (B j.1) S :=
-    .of_algebraMap_eq fun x => (hσ ν₁ j.1 j.2 x).symm
-  let fN (j k : Tail ν₁) (h : j ≤ k) : B j.1 →ₐ[B ν₁] B k.1 :=
-    { b j.1 k.1 h with
+  have (j : Tail ν₁) : IsScalarTower (B ν₁) (B j.val) S :=
+    .of_algebraMap_eq fun x => (hσ ν₁ j.val j.property x).symm
+  let fN (j k : Tail ν₁) (h : j ≤ k) : B j.val →ₐ[B ν₁] B k.val :=
+    { b j.val k.val h with
       commutes' := fun x => by
         simp [RingHom.algebraMap_toAlgebra, DirectedSystem.map_map' (fun i j h => b i j h)] }
-  have : DirectedSystem (fun j : Tail ν₁ => B j.1) fun j k h => ⇑(fN j k h) :=
+  have : DirectedSystem (fun j : Tail ν₁ => B j.val) fun j k h => ⇑(fN j k h) :=
     directedSystem_tail (f := fun i j h => b i j h) fun _ _ _ _ => rfl
-  have hfN (j k : Tail ν₁) (h : j ≤ k) (x : B j.1) :
-      algebraMap (B k.1) S (fN j k h x) = algebraMap (B j.1) S x := hσ j.1 k.1 h x
-  have hsN (s : S) : ∃ (j : Tail ν₁) (x : B j.1), algebraMap (B j.1) S x = s :=
+  have hfN (j k : Tail ν₁) (h : j ≤ k) (x : B j.val) :
+      algebraMap (B k.val) S (fN j k h x) = algebraMap (B j.val) S x := hσ j.val k.val h x
+  have hsN (s : S) : ∃ (j : Tail ν₁) (x : B j.val), algebraMap (B j.val) S x = s :=
     exists_tail_rep (exists_ge_rep b σ hσ hσs ν₁ s)
-  have hzN (j : Tail ν₁) (x : B j.1) (hx : algebraMap (B j.1) S x = 0) :
+  have hzN (j : Tail ν₁) (x : B j.val) (hx : algebraMap (B j.val) S x = 0) :
       ∃ (k : Tail ν₁) (h : j ≤ k), fN j k h x = 0 :=
     exists_tail_zero hσz j x hx
   have := hfpN ν₁
   obtain ⟨ν, hν⟩ := Stacks.FinitePresentation.ColimitDescent.statement_four (fun j k (h : j ≤ k) =>
     fN j k h)
-    (fun j => IsScalarTower.toAlgHom (B ν₁) (B j.1) S)
+    (fun j => IsScalarTower.toAlgHom (B ν₁) (B j.val) S)
     ⟨fun _ x => DirectedSystem.map_self' (fun i j h => b i j h) x,
       fun _ _ _ hjk hkl x => DirectedSystem.map_map' (fun i j h => b i j h) hjk hkl x⟩
     (fun j k h x => hfN j k h x)
     (Stacks.ColimitPresentation.FPModules.isModuleColimit fN hfN hsN hzN _)
     (Stacks.ColimitPresentation.FPModules.isModuleColimit fN hfN hsN hzN _)
     inferInstance inferInstance uM hS
-  exact ⟨ν.1, ν.2, hν⟩
+  exact ⟨ν.val, ν.property, hν⟩
 
 omit [Nonempty ι] [DirectedSystem N fun i j h => n i j h] in
 include hab hρ hσ hρσ hσs hσz in
@@ -687,47 +689,47 @@ theorem exists_flat_of_isStageModel {M : Type*} [AddCommGroup M] [Module S M]
     DFunLike.congr_fun hχA x
   -- Step 1: the map `P → M` factors through some `N ν₁`.
   have hTS (t : T) : σ μ (χ t) = algebraMap T S t := DFunLike.congr_fun hχS t
-  let (j : Tail μ) : Algebra T (B j.1) :=
-    ((b μ j.1 j.2).comp (algebraMap T (B μ))).toAlgebra
-  let (j : Tail μ) : Module T (N j.1) := Module.compHom (N j.1) (algebraMap T (B j.1))
-  have (j : Tail μ) : IsScalarTower T (B j.1) (N j.1) := .of_algebraMap_smul fun _ _ => rfl
+  let (j : Tail μ) : Algebra T (B j.val) :=
+    ((b μ j.val j.property).comp (algebraMap T (B μ))).toAlgebra
+  let (j : Tail μ) : Module T (N j.val) := Module.compHom (N j.val) (algebraMap T (B j.val))
+  have (j : Tail μ) : IsScalarTower T (B j.val) (N j.val) := .of_algebraMap_smul fun _ _ => rfl
   have hTB (j k : Tail μ) (h : j ≤ k) (t : T) :
-      b j.1 k.1 h (algebraMap T (B j.1) t) = algebraMap T (B k.1) t := by
+      b j.val k.val h (algebraMap T (B j.val) t) = algebraMap T (B k.val) t := by
     simp [RingHom.algebraMap_toAlgebra, DirectedSystem.map_map' (fun i j h => b i j h)]
-  let qN (j k : Tail μ) (h : j ≤ k) : N j.1 →ₗ[T] N k.1 :=
-    { toFun := n j.1 k.1 h
+  let qN (j k : Tail μ) (h : j ≤ k) : N j.val →ₗ[T] N k.val :=
+    { toFun := n j.val k.val h
       map_add' := map_add _
       map_smul' := fun t x => by
-        rw [← algebraMap_smul (B j.1) t x, map_smulₛₗ, hTB, RingHom.id_apply,
+        rw [← algebraMap_smul (B j.val) t x, map_smulₛₗ, hTB, RingHom.id_apply,
           algebraMap_smul] }
-  let νT (j : Tail μ) : N j.1 →ₗ[T] M :=
-    { toFun := ν j.1
+  let νT (j : Tail μ) : N j.val →ₗ[T] M :=
+    { toFun := ν j.val
       map_add' := map_add _
       map_smul' := fun t x => by
-        rw [← algebraMap_smul (B j.1) t x, map_smulₛₗ, RingHom.id_apply, ← algebraMap_smul S t]
+        rw [← algebraMap_smul (B j.val) t x, map_smulₛₗ, RingHom.id_apply, ← algebraMap_smul S t]
         congr 1
         simp [RingHom.algebraMap_toAlgebra, hσ, hTS] }
-  have : DirectedSystem (fun j : Tail μ => N j.1) fun j k h => ⇑(qN j k h) :=
+  have : DirectedSystem (fun j : Tail μ => N j.val) fun j k h => ⇑(qN j k h) :=
     directedSystem_tail (f := fun i j h => n i j h) fun _ _ _ _ => rfl
   obtain ⟨ν₁, ψ, hψ⟩ := LinearMap.exists_comp_eq_of_finitePresentation qN νT
-    (fun j k h x => hν j.1 k.1 h x)
+    (fun j k h x => hν j.val k.val h x)
     (fun m => let ⟨j, x, hx⟩ := hνs m; let ⟨k, hμk, hjk⟩ := exists_ge_ge μ j
       ⟨⟨k, hμk⟩, n j k hjk x, (hν j k hjk x).trans hx⟩)
     (exists_tail_zero hνz) f
   -- Step 2: `B ν₁ ⊗_T P → N ν₁` is an isomorphism over `S`, hence over some `B ν` (05LI).
-  let uM : B ν₁.1 ⊗[T] P →ₗ[B ν₁.1] N ν₁.1 := ψ.liftBaseChange (B ν₁.1)
-  let : Algebra (B ν₁.1) S := (σ ν₁.1).toAlgebra
-  let : Module (B ν₁.1) M := Module.compHom M (algebraMap (B ν₁.1) S)
-  have : IsScalarTower (B ν₁.1) S M := .of_algebraMap_smul fun _ _ => rfl
-  have : IsScalarTower T (B ν₁.1) S := .of_algebraMap_eq fun t => by
+  let uM : B ν₁.val ⊗[T] P →ₗ[B ν₁.val] N ν₁.val := ψ.liftBaseChange (B ν₁.val)
+  let : Algebra (B ν₁.val) S := (σ ν₁.val).toAlgebra
+  let : Module (B ν₁.val) M := Module.compHom M (algebraMap (B ν₁.val) S)
+  have : IsScalarTower (B ν₁.val) S M := .of_algebraMap_smul fun _ _ => rfl
+  have : IsScalarTower T (B ν₁.val) S := .of_algebraMap_eq fun t => by
     simp [RingHom.algebraMap_toAlgebra, hσ, hTS]
   have hS := LinearMap.baseChange_liftBaseChange_bijective ψ hf
-    (isBaseChange_colimit b n hbc σ ν hσ hν hσs hνs hνz ν₁.1 rfl)
+    (isBaseChange_colimit b n hbc σ ν hσ hν hσs hνs hνz ν₁.val rfl)
     (fun x => LinearMap.congr_fun hψ x)
   obtain ⟨ν, hν1, hν'⟩ := exists_baseChange_bijective b σ hσ hσs hσz hfpN P uM hS
   -- Step 3: `N ν = B ν ⊗_T P = A ν ⊗_{A i₀} P` is flat over `A ν`.
-  have hμν : μ ≤ ν := ν₁.2.trans hν1
-  let : Algebra (B ν₁.1) (B ν) := algebraB b hν1
+  have hμν : μ ≤ ν := ν₁.property.trans hν1
+  let : Algebra (B ν₁.val) (B ν) := algebraB b hν1
   refine ⟨ν, ?_⟩
   let : Algebra (A μ) (A ν) := algebraA a hμν
   let : Algebra (B μ) (B ν) := algebraB b hμν
@@ -751,14 +753,14 @@ theorem exists_flat_of_isStageModel {M : Type*} [AddCommGroup M] [Module S M]
     (Algebra.IsPushout.comp_iff (A i₀) (A μ) T (B μ)).mpr inferInstance
   let : Module (A ν) (N ν) := Module.compHom (N ν) (algebraMap (A ν) (B ν))
   have : IsScalarTower (A ν) (B ν) (N ν) := .of_algebraMap_smul fun _ _ => rfl
-  let : Module (B ν₁.1) (N ν) := Module.compHom (N ν) (b ν₁.1 ν hν1)
-  have : IsScalarTower (B ν₁.1) (B ν) (N ν) := .of_algebraMap_smul fun _ _ => rfl
-  have : IsScalarTower T (B ν₁.1) (B ν) := .of_algebraMap_eq fun t => by
+  let : Module (B ν₁.val) (N ν) := Module.compHom (N ν) (b ν₁.val ν hν1)
+  have : IsScalarTower (B ν₁.val) (B ν) (N ν) := .of_algebraMap_smul fun _ _ => rfl
+  have : IsScalarTower T (B ν₁.val) (B ν) := .of_algebraMap_eq fun t => by
     simp [RingHom.algebraMap_toAlgebra, DirectedSystem.map_map' (fun i j h => b i j h)]
   let e : N ν ≃ₗ[B ν] B ν ⊗[T] P :=
-    (hbc ν₁.1 ν hν1).equiv.symm ≪≫ₗ
+    (hbc ν₁.val ν hν1).equiv.symm ≪≫ₗ
       (LinearEquiv.ofBijective (LinearMap.baseChange (B ν) uM) hν').symm ≪≫ₗ
-      TensorProduct.AlgebraTensorModule.cancelBaseChange T (B ν₁.1) (B ν) (B ν) P
+      TensorProduct.AlgebraTensorModule.cancelBaseChange T (B ν₁.val) (B ν) (B ν) P
   exact Module.Flat.of_linearEquiv ((e.restrictScalars (A ν)).trans
     (Algebra.IsPushout.cancelBaseChange (A i₀) (A ν) T (B ν) P))
 

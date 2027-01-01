@@ -192,16 +192,35 @@ private def notExactRingPresheaf : Boolᵒᵖ ⥤ RingCat.{0} where
 private def notExactRing : Sheaf notExactBig RingCat.{0} :=
   ⟨notExactRingPresheaf, Presheaf.isSheaf_bot _⟩
 
-private instance : HasSheafify notExactBig AddCommGrpCat.{0} :=
+/-- Not an instance: instance search finds this through Mathlib's plus construction
+(`CategoryTheory.instHasSheafifyOfPreservesLimitsForgetOfHasFiniteLimitsOfSmallOppositeCover`
+and the generic `WEqualsLocallyBijective` instance), so that the abelian structures built on it
+have one elaborated form; use it by name only where a term is wanted. -/
+private theorem hasSheafify_notExactBig : HasSheafify notExactBig AddCommGrpCat.{0} :=
   GrothendieckTopology.hasSheafify_addCommGrpCat.{0} _
 
-private instance : HasSheafify (⊥ : GrothendieckTopology PUnit.{1}) AddCommGrpCat.{0} :=
+/-- Not an instance: instance search finds this through Mathlib's plus construction
+(`CategoryTheory.instHasSheafifyOfPreservesLimitsForgetOfHasFiniteLimitsOfSmallOppositeCover`
+and the generic `WEqualsLocallyBijective` instance), so that the abelian structures built on it
+have one elaborated form; use it by name only where a term is wanted. -/
+private theorem hasSheafify_bot_punit :
+    HasSheafify (⊥ : GrothendieckTopology PUnit.{1}) AddCommGrpCat.{0} :=
   GrothendieckTopology.hasSheafify_addCommGrpCat.{0} _
 
-private instance : notExactBig.WEqualsLocallyBijective AddCommGrpCat.{0} :=
+/-- Not an instance: instance search finds this through Mathlib's plus construction
+(`CategoryTheory.instHasSheafifyOfPreservesLimitsForgetOfHasFiniteLimitsOfSmallOppositeCover`
+and the generic `WEqualsLocallyBijective` instance), so that the abelian structures built on it
+have one elaborated form; use it by name only where a term is wanted. -/
+private theorem wEqualsLocallyBijective_notExactBig :
+    notExactBig.WEqualsLocallyBijective AddCommGrpCat.{0} :=
   GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat.{0} _
 
-private instance : (⊥ : GrothendieckTopology PUnit.{1}).WEqualsLocallyBijective AddCommGrpCat.{0} :=
+/-- Not an instance: instance search finds this through Mathlib's plus construction
+(`CategoryTheory.instHasSheafifyOfPreservesLimitsForgetOfHasFiniteLimitsOfSmallOppositeCover`
+and the generic `WEqualsLocallyBijective` instance), so that the abelian structures built on it
+have one elaborated form; use it by name only where a term is wanted. -/
+private theorem wEqualsLocallyBijective_bot_punit :
+    (⊥ : GrothendieckTopology PUnit.{1}).WEqualsLocallyBijective AddCommGrpCat.{0} :=
   GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat.{0} _
 
 /-- The restriction of the structure sheaf to the source site: the sheaf of rings with value `ℤ`

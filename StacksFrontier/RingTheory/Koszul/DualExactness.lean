@@ -78,7 +78,7 @@ def wedgePairing {a b : ℕ} (hab : a + b = n) :
     (⋀[R]^b (Fin n → R)) →ₗ[R] Module.Dual R (⋀[R]^a (Fin n → R)) :=
   LinearMap.mk₂ R
     (fun ω α => topEquiv R n ⟨(α : ExteriorAlgebra R (Fin n → R)) * ω, by
-      have h := ExteriorAlgebra.mul_mem_exteriorPower α.2 ω.2
+      have h := ExteriorAlgebra.mul_mem_exteriorPower α.property ω.property
       rwa [hab] at h⟩)
     (fun ω₁ ω₂ α => by rw [← map_add]; congr 1; ext; simp [mul_add])
     (fun c ω α => by rw [← map_smul]; congr 1; ext; simp)
@@ -101,10 +101,10 @@ theorem wedgePairing_d {a b : ℕ} (h₁ : a + (b + 1) = n) (h₂ : a + 1 + b = 
     (ω : ⋀[R]^(b + 1) (Fin n → R)) :
     wedgePairing h₁ ω (d φ a β) = (-1) ^ a * wedgePairing h₂ (d φ b ω) β := by
   have hz : (β : ExteriorAlgebra R (Fin n → R)) * ω = 0 := by
-    have h := ExteriorAlgebra.mul_mem_exteriorPower β.2 ω.2
+    have h := ExteriorAlgebra.mul_mem_exteriorPower β.property ω.property
     rw [show a + 1 + (b + 1) = n + 1 by omega] at h
     exact eq_zero_of_mem_exteriorPower_succ h
-  have hc := contraction_mul_of_mem φ (a + 1) β.2 (ω : ExteriorAlgebra R (Fin n → R))
+  have hc := contraction_mul_of_mem φ (a + 1) β.property (ω : ExteriorAlgebra R (Fin n → R))
   rw [hz, map_zero, pow_succ, mul_neg_one, neg_smul, eq_comm, add_neg_eq_zero] at hc
   rw [← smul_eq_mul, ← map_smul]
   refine wedgePairing_apply_of_mul_eq h₁ ω _ (?_ : _ = (((-1 : R) ^ a • β :
@@ -213,7 +213,7 @@ theorem dual_d_zero_eq_zero {n : ℕ} (f : Fin n → R) (hf : IsKoszulRegular f)
   obtain ⟨ω, rfl⟩ := (wedgePairing_bijective h₀).2 φ
   obtain ⟨η, rfl⟩ := exists_d_eq_of_isKoszulRegular hf m ω
     (d_eq_zero_of_wedgePairing_comp_d_eq_zero h₀ (by omega) (seqDual f) ω h)
-  obtain rfl : η = 0 := Subtype.ext (eq_zero_of_mem_exteriorPower_succ η.2)
+  obtain rfl : η = 0 := Subtype.ext (eq_zero_of_mem_exteriorPower_succ η.property)
   rw [map_zero, map_zero]
 
 /-- **The dual Koszul complex is exact in degrees `1, …, n - 1`.** For a Koszul-regular
@@ -258,7 +258,8 @@ theorem mem_span_iff_exists_dual_d_eq {m : ℕ} (f : Fin (m + 1) → R)
       ⟨ExteriorAlgebra.ι R c, ι_mem_one c⟩, LinearMap.ext fun x => ?_⟩
     rw [LinearMap.comp_apply, LinearMap.flip_apply,
       wedgePairing_apply_of_mul_eq _ _ _ (y := seqDual f c • x)
-        (by rw [Submodule.coe_smul, d_apply_coe]; exact ι_mul_contraction_of_mem_top _ _ x.2),
+        (by
+          rw [Submodule.coe_smul, d_apply_coe]; exact ι_mul_contraction_of_mem_top _ _ x.property),
       map_smul, smul_eq_mul, seqDual_apply, hc]
     conv_rhs => rw [eq_smul_topGen x, map_smul, smul_eq_mul]
     exact mul_comm _ _

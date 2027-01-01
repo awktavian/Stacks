@@ -439,7 +439,6 @@ public theorem dualNumber_residueField_infinite_injectiveDimension (k : Type u) 
     periodicQ_quasiIso k, ?_, ?_, ?_⟩, residueInfiniteDimension k⟩
   · rw [periodicQ_f_zero]
     simp [periodicE, periodicX]
-    rfl
   · intro i hi
     change (periodicE k i (by omega)).hom ≫
       ModuleCat.ofHom (LinearMap.mulLeft (DualNumber k) (DualNumber.eps : DualNumber k)) =
@@ -471,8 +470,8 @@ public theorem dedekindDomain_ideal_projective_and_bounded_complex_splitting
         Subsingleton (Abelian.Ext M N i)) ∧
       ∀ (K : DerivedCategory (ModuleCat.{v} R)) (a b : ℤ), K.IsGE a → K.IsLE b →
         Nonempty (K ≅ ⨁ fun i : Finset.Icc a b =>
-          (DerivedCategory.singleFunctor (ModuleCat.{v} R) i.1).obj
-            ((DerivedCategory.homologyFunctor (ModuleCat.{v} R) i.1).obj K)) := by
+          (DerivedCategory.singleFunctor (ModuleCat.{v} R) i.val).obj
+            ((DerivedCategory.homologyFunctor (ModuleCat.{v} R) i.val).obj K)) := by
   have hIdeal : ∀ I : Ideal R, Module.Finite R I ∧ Module.Projective R I := fun I => by
     have : Module.Finite R I := inferInstance
     exact ⟨inferInstance, _root_.projective_of_finite_isTorsionFree R I⟩

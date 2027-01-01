@@ -53,13 +53,13 @@ private theorem bijective_algebraMap_atPrime {R : Type u} [CommRing R] (𝔭 : I
   exact (IsLocalization.atUnits R 𝔭.primeCompl hle).bijective
 
 /-- Separability of a field extension passes to a subextension. -/
-private theorem isSeparableExtension_of_algHom {k K L : Type*} [Field k] [Field K] [Field L]
-    [Algebra k K] [Algebra k L] (f : K →ₐ[k] L) [Algebra.IsSeparableExtension k L] :
-    Algebra.IsSeparableExtension k K := by
+private theorem isTranscendentalSeparable_of_algHom {k K L : Type*} [Field k] [Field K] [Field L]
+    [Algebra k K] [Algebra k L] (f : K →ₐ[k] L) [Algebra.IsTranscendentalSeparable k L] :
+    Algebra.IsTranscendentalSeparable k K := by
   have : Algebra.IsGeometricallyReduced k L :=
-    ((Algebra.isSeparableExtension_tfae k L (ringExpChar k)).out 1 4).mp
-      (show Algebra.IsSeparableExtension k L from inferInstance)
-  exact ((Algebra.isSeparableExtension_tfae k K (ringExpChar k)).out 4 1).mp
+    ((Algebra.isTranscendentalSeparable_tfae k L (ringExpChar k)).out 1 4).mp
+      (show Algebra.IsTranscendentalSeparable k L from inferInstance)
+  exact ((Algebra.isTranscendentalSeparable_tfae k K (ringExpChar k)).out 4 1).mp
     (Algebra.IsGeometricallyReduced.of_injective f f.injective)
 
 /-- A ring homomorphism out of a field is flat. -/
@@ -113,7 +113,7 @@ private theorem formallySmooth_primePowerQuotient_of_ringKrullDim_eq_zero (k : T
     (hn : 1 ≤ n) : Algebra.FormallySmooth k (primePowerQuotient 𝔮 n) := by
   have hmaxQ := maximalIdeal_atPrime_eq_bot_of_ringKrullDim_eq_zero k 𝔮 hdim
   have : Algebra.FormallySmooth k 𝔮.ResidueField :=
-    (Algebra.FormallySmooth.iff_isSeparableExtension k 𝔮.ResidueField).2
+    (Algebra.FormallySmooth.iff_isTranscendentalSeparable k 𝔮.ResidueField).2
       (zeroDimensionalSeparableResidue k Λ 𝔮 hdim)
   have : IsScalarTower k (Localization.AtPrime 𝔮) 𝔮.ResidueField :=
     IsScalarTower.of_algebraMap_eq fun _ => rfl
@@ -168,8 +168,8 @@ private theorem exists_subring_factorization_of_formallySmooth {F K : Type u} [F
   let : Algebra F K := u.toAlgebra
   have hua : algebraMap F K = u := RingHom.algebraMap_toAlgebra u
   have : Algebra.FormallySmooth F K := hu.toAlgebra
-  have : Algebra.IsSeparableExtension F K :=
-    (Algebra.FormallySmooth.iff_isSeparableExtension _ _).1 this
+  have : Algebra.IsTranscendentalSeparable F K :=
+    (Algebra.FormallySmooth.iff_isTranscendentalSeparable _ _).1 this
   let L : IntermediateField F K := IntermediateField.adjoin F (E : Set K)
   let D : Subring K := L.toSubalgebra.toSubring
   let : Field ↥D := inferInstanceAs (Field ↥L)
@@ -180,8 +180,8 @@ private theorem exists_subring_factorization_of_formallySmooth {F K : Type u} [F
   have hES : (algebraMap F ↥L).IsEssentiallySmooth := by
     refine ⟨isEssentiallyOfFinitePresentation_of_essFiniteType, ?_⟩
     rw [toAlgebra_algebraMap]
-    exact (Algebra.FormallySmooth.iff_isSeparableExtension _ _).2
-      (isSeparableExtension_of_algHom L.val)
+    exact (Algebra.FormallySmooth.iff_isTranscendentalSeparable _ _).2
+      (isTranscendentalSeparable_of_algHom L.val)
   exact ⟨D, (algebraMap F ↥L : F →+* ↥D), RingHom.ext fun _ => by rw [← hua]; rfl,
     fun e he => Subalgebra.mem_toSubring.mpr
       (IntermediateField.subset_adjoin _ _ (Finset.mem_coe.mpr he)),
@@ -196,7 +196,7 @@ private theorem formallySmooth_of_bijective_algebraMap {k F K : Type u} [CommRin
     (hk : Function.Bijective (algebraMap k F)) : u.FormallySmooth := by
   let ek : k ≃+* F := RingEquiv.ofBijective _ hk
   have hcomp : u = (algebraMap k K).comp ek.symm.toRingHom := RingHom.ext fun x => by
-    show u x = algebraMap k K (ek.symm x)
+    change u x = algebraMap k K (ek.symm x)
     rw [← hu]
     exact congrArg u (ek.apply_symm_apply x).symm
   rw [hcomp]

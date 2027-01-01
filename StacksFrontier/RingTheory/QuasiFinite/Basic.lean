@@ -125,14 +125,16 @@ is an open neighbourhood of `x` whose image `f '' (f ⁻¹' V)` is a subspace of
 private lemma krullDimAt_eq_of_isOpenEmbedding {f : X → Y} (hf : Topology.IsOpenEmbedding f)
     (x : X) : topologicalKrullDimAt Y (f x) = topologicalKrullDimAt X x := by
   refine le_antisymm
-    (le_iInf fun U ↦ iInf_le_of_le ⟨f '' U.1, ⟨x, U.2.1, rfl⟩, hf.isOpenMap _ U.2.2⟩ ?_)
-    (le_iInf fun V ↦ iInf_le_of_le ⟨f ⁻¹' V.1, V.2.1, V.2.2.preimage hf.continuous⟩ ?_)
+    (le_iInf fun U ↦
+      iInf_le_of_le ⟨f '' U.val, ⟨x, U.property.1, rfl⟩, hf.isOpenMap _ U.property.2⟩ ?_)
+    (le_iInf fun V ↦
+      iInf_le_of_le ⟨f ⁻¹' V.val, V.property.1, V.property.2.preimage hf.continuous⟩ ?_)
   · exact (IsHomeomorph.topologicalKrullDim_eq _
-      (hf.isEmbedding.homeomorphImage U.1).isHomeomorph).ge
+      (hf.isEmbedding.homeomorphImage U.val).isHomeomorph).ge
   · refine (IsHomeomorph.topologicalKrullDim_eq _
-      (hf.isEmbedding.homeomorphImage (f ⁻¹' V.1)).isHomeomorph).trans_le ?_
+      (hf.isEmbedding.homeomorphImage (f ⁻¹' V.val)).isHomeomorph).trans_le ?_
     exact Topology.IsInducing.topologicalKrullDim_le
-      (Topology.IsEmbedding.inclusion (Set.image_preimage_subset f V.1)).isInducing
+      (Topology.IsEmbedding.inclusion (Set.image_preimage_subset f V.val)).isInducing
 
 /-- The Krull dimension at a point is a homeomorphism invariant: the pointwise form of
 `IsHomeomorph.topologicalKrullDim_eq`. -/
@@ -333,7 +335,8 @@ private lemma isOpen_singleton_fiberPoint_iff [Algebra.FiniteType R S] :
     have hset : {fiberPoint 𝔭 𝔮}
         = Subtype.val ⁻¹' (PrimeSpectrum.basicOpen g : Set (PrimeSpectrum S)) := by
       ext y
-      have hy : y.1.asIdeal ∈ 𝔭.primesOver S := ⟨y.1.2, ⟨congr($(y.2).asIdeal).symm⟩⟩
+      have hy : y.val.asIdeal ∈ 𝔭.primesOver S :=
+        ⟨y.val.isPrime, ⟨congr($(y.property).asIdeal).symm⟩⟩
       simp only [Set.mem_singleton_iff, Set.mem_preimage, SetLike.mem_coe,
         PrimeSpectrum.mem_basicOpen]
       exact ⟨fun hyq ↦ hyq ▸ hg,
@@ -516,14 +519,12 @@ end
 
 /-! ### Stacks 00PM
 
-Stacks 00PM — a finite type ring map `R → S` is quasi-finite iff every residue-field fibre
-`S ⊗_R κ(p)` is finite over `κ(p)` — is Mathlib's `Algebra.quasiFinite_iff`, which already
-carries the tag upstream (and which needs no finite-type hypothesis). -/
+Stacks 00PM — a finite type ring map `R → S` is quasi-finite (00PL: quasi-finite at every prime
+of `S`) iff every residue-field fibre `S ⊗_R κ(p)` is finite over `κ(p)` — is
+`forall_quasiFiniteAt_iff_forall_finite_fiber` below, at the end of this file. Mathlib's tag on
+`Algebra.quasiFinite_iff` only unfolds the definition of `Algebra.QuasiFinite`. -/
 
 @[expose] public section
-set_option linter.unusedVariables false
-set_option linter.style.show false
-
 
 open scoped TensorProduct
 
@@ -585,10 +586,7 @@ theorem four_rings_quasiFiniteAt
       P.comap (Algebra.TensorProduct.includeRight (R := R) (A := R') (B := S)).toRingHom := by
     -- Both sides equal `q'.comap (algebraMap S S')`.
     -- `P.comap includeRight = q'.comap (f' ∘ includeRight) = q'.comap (algebraMap S S')`.
-    show q'.comap (algebraMap S S') =
-      (q'.comap f'.toRingHom).comap
-        (Algebra.TensorProduct.includeRight (R := R) (A := R') (B := S)).toRingHom
-    rw [Ideal.comap_comap]
+    simp only [P, Ideal.under_def, Ideal.comap_comap]
     congr 1
     ext s
     simp [f', Algebra.TensorProduct.includeRight_apply,
@@ -1077,5 +1075,95 @@ theorem moduleFinite_fiber_iff_finite_primeSpectrum
     rw [← Algebra.QuasiFinite.iff_of_isArtinianRing (R := p.ResidueField),
         Algebra.QuasiFinite.iff_finite_comap_preimage_singleton]
     exact fun _ => Set.toFinite _
+
+/-- **Stacks 00PM.** Let `R → S` be a finite type ring map. Then `R → S` is quasi-finite, i.e.
+quasi-finite at every prime `q` of `S` (Stacks 00PL), if and only if for every prime `p` of `R`
+the fibre ring `S ⊗_R κ(p)` is finite over `κ(p)`. -/
+@[stacks 00PM "Quasi-finiteness at `q` is `Algebra.QuasiFiniteAt R q`, which for a finite type
+map is the 00PK condition `q̄` isolated in its fibre
+(`quasiFiniteAt_comap_includeRight_iff_isOpen_singleton`); `S ⊗_R κ(p)` is `p.Fiber S`.
+The source's finite type ring map is `[Algebra.FiniteType R S]`, which is also the finite type
+part of 00PL's definition. Proved from 0H8X fibre by fibre."]
+theorem forall_quasiFiniteAt_iff_forall_finite_fiber
+    {R S : Type*} [CommRing R] [CommRing S] [Algebra R S] [Algebra.FiniteType R S] :
+    (∀ (q : Ideal S) [q.IsPrime], Algebra.QuasiFiniteAt R q) ↔
+      ∀ (p : Ideal R) [p.IsPrime], Module.Finite p.ResidueField (p.Fiber S) := by
+  refine ⟨fun H p _ ↦ (quasiFiniteAt_forall_iff_finite_fiber p).mp fun q _ _ ↦ H q,
+    fun H q _ ↦ (quasiFiniteAt_forall_iff_finite_fiber (q.comap (algebraMap R S))).mpr
+      (H _) q rfl⟩
+
+/-- For a finite type ring map `R → S`, being quasi-finite at every prime of `S` is Mathlib's
+`Algebra.QuasiFinite R S` (Stacks 00PM together with `Algebra.quasiFinite_iff`). -/
+theorem forall_quasiFiniteAt_iff_quasiFinite
+    {R S : Type*} [CommRing R] [CommRing S] [Algebra R S] [Algebra.FiniteType R S] :
+    (∀ (q : Ideal S) [q.IsPrime], Algebra.QuasiFiniteAt R q) ↔ Algebra.QuasiFinite R S :=
+  forall_quasiFiniteAt_iff_forall_finite_fiber.trans (Algebra.quasiFinite_iff R S).symm
+
+end
+
+/-! ### Stacks 00PL
+
+Definition 00PL: let `R → S` be of finite type and `𝔮` a prime of `S`. (1) `R → S` is
+*quasi-finite at `𝔮`* when the equivalent conditions of Lemma 00PK hold, the first of which is
+that `𝔮` is an isolated point of its fibre. (2) A ring map `A → B` is *quasi-finite* when it is
+of finite type and quasi-finite at every prime of `B`.
+
+Mathlib's `Algebra.QuasiFinite R S`, which carries the tag upstream, asks instead that every
+fibre `κ(𝔭) ⊗_R S` be finite over `κ(𝔭)` and does not ask that `S` be of finite type over `R`;
+Mathlib's `Algebra.QuasiFiniteAt R 𝔮` asks that `S_𝔮` be quasi-finite over `R`, which is the
+source's notion (1) for `S` of finite type: that is Mathlib's
+`Algebra.quasiFiniteAt_iff_isOpen_singleton_fiber`, registered here for (1). For (2),
+`Algebra.finiteType_and_forall_isOpen_singleton_fiber_iff` states the source's condition (finite
+type, and every prime isolated in its fibre) and identifies it with finite type together with
+Mathlib's `Algebra.QuasiFinite`. Lemma 00PM, for (2) in the form "quasi-finite at every prime", is
+`forall_quasiFiniteAt_iff_forall_finite_fiber` above.
+
+The fibre is the subspace `comap (algebraMap R S) ⁻¹' {𝔭}` of `Spec S`, homeomorphic to
+`Spec (κ(𝔭) ⊗_R S)` by `PrimeSpectrum.preimageHomeomorphFiber`, as in
+`Algebra.isOpen_singleton_fiber_tfae_of_finiteType` (Lemma 00PK), whose condition (1) is the
+source's condition for quasi-finiteness at `𝔮`; the other five conditions of 00PK are equivalent
+to it by that lemma.
+-/
+
+@[expose] public section
+
+add_to_stacks 00PL "(1), for `R → S` of finite type: the source's condition, `𝔮` isolated in
+  its fibre `comap (algebraMap R S) ⁻¹' {𝔮 ∩ R}` (00PK (1)), is Mathlib's
+  `Algebra.QuasiFiniteAt R 𝔮`." Algebra.quasiFiniteAt_iff_isOpen_singleton_fiber
+
+namespace Algebra
+
+variable (R : Type*) (S : Type*) [CommRing R] [CommRing S] [Algebra R S]
+
+/-- **Stacks 00PL (2), bridge.** A ring map `R → S` is quasi-finite in the source's sense, that is,
+of finite type and quasi-finite at every prime `𝔮` of `S` (`𝔮` isolated in its fibre), iff it is
+of finite type and quasi-finite in Mathlib's sense (every fibre `κ(𝔭) ⊗_R S` finite over
+`κ(𝔭)`). -/
+@[stacks 00PL "(2). The left-hand side is the source's definition: finite type, and every prime
+`𝔮` isolated in its fibre (condition (1)). It is finite type together with Mathlib's
+`Algebra.QuasiFinite R S`, which does not include finite type."]
+theorem finiteType_and_forall_isOpen_singleton_fiber_iff :
+    (Algebra.FiniteType R S ∧ ∀ q : PrimeSpectrum S,
+      IsOpen (X := PrimeSpectrum.comap (algebraMap R S) ⁻¹' {q.comap (algebraMap R S)})
+        {⟨q, rfl⟩}) ↔
+      Algebra.FiniteType R S ∧ Algebra.QuasiFinite R S := by
+  refine ⟨fun ⟨hft, h⟩ ↦ ⟨hft, ?_⟩, fun ⟨hft, _⟩ ↦ ⟨hft, fun q ↦ ?_⟩⟩
+  · -- Every point of each fibre is isolated, so each fibre is discrete; it is quasi-compact,
+    -- being homeomorphic to the spectrum of `κ(𝔭) ⊗_R S`; hence each fibre is finite.
+    rw [QuasiFinite.iff_finite_comap_preimage_singleton]
+    intro x
+    have : DiscreteTopology (PrimeSpectrum.comap (algebraMap R S) ⁻¹' {x}) := by
+      refine discreteTopology_iff_isOpen_singleton.mpr ?_
+      rintro ⟨q, hq⟩
+      obtain rfl : q.comap (algebraMap R S) = x := hq
+      exact h q
+    have : CompactSpace (PrimeSpectrum.comap (algebraMap R S) ⁻¹' {x}) :=
+      (PrimeSpectrum.preimageHomeomorphFiber R S x).symm.compactSpace
+    have : Finite (PrimeSpectrum.comap (algebraMap R S) ⁻¹' {x}) := finite_of_compact_of_discrete
+    exact Set.toFinite _
+  · -- Quasi-finiteness passes to the localization `S_𝔮`, which is `Algebra.QuasiFiniteAt`.
+    exact (quasiFiniteAt_iff_isOpen_singleton_fiber q).mp inferInstance
+
+end Algebra
 
 end

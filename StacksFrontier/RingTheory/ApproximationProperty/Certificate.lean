@@ -150,7 +150,7 @@ noncomputable def rel (p : Var s → A) : Rel s → A
       (∑ j, p (.Gv i j) * p (.Q (vIdx s j)) + ∑ j, p (.Hv i j) * p (.Lv j))
   | .T J => p .T * p (.Q (qIdx s (s.pick J))) -
       (∑ σ, ∑ τ, p (.A J σ τ) * (p (.Q σ) * p (.Q τ)) +
-        ∑ i ∈ J.1.erase (s.pick J), p (.CJ J i) * p (.Q (qIdx s i)))
+        ∑ i ∈ J.val.erase (s.pick J), p (.CJ J i) * p (.Q (qIdx s i)))
   | .Z i => algebraMap R₀ A (y i) ^ s.N -
       (∑ σ, p (.Gz i σ) * p (.Q σ) + p (.Hz i) * (p .T * p .C) + ∑ j, p (.Kz i j) * p (.Lz j))
 

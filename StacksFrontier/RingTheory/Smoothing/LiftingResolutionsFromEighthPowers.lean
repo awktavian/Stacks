@@ -1136,7 +1136,7 @@ private theorem canBeResolved_of_quotient_eighthPowerIdeal_aux
   classical
   revert S hr π hπq hannR hannΛ hstandard hresolve
   induction r using Nat.strong_induction_on with
-  | h r ih =>
+  | ind r ih =>
       intro S hr π hπq hannR hannΛ hstandard hresolve
       cases r with
       | zero => omega

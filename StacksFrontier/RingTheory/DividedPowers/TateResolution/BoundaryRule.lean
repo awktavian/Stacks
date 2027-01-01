@@ -93,7 +93,7 @@ needs it: those variables are to kill cycles, and which elements are cycles depe
 boundary already chosen. -/
 public def RungState (k : ℕ) : Type (max u v w + 1) :=
   Σ f : {g : ℕ → Type (max u v w) // ∀ n : ℕ, k ≤ n → IsEmpty (g n)},
-    HomogeneousBoundary.{u, v, w} R P f.1
+    HomogeneousBoundary.{u, v, w} R P f.val
 
 end State
 
@@ -148,7 +148,7 @@ public noncomputable def updateBdry (f : ℕ → Type (max u v w)) (k : ℕ) (hf
             (Function.update_self k τ f)) j.2))
       else
         (chosenPresentation.{u, v, w} R P f).comparison _ (updateEmbed f k hf τ)
-          (β.1 ⟨j.1, cast (Function.update_of_ne h τ f) j.2⟩),
+          (β.val ⟨j.1, cast (Function.update_of_ne h τ f) j.2⟩),
     by
       intro j
       dsimp only
@@ -158,7 +158,7 @@ public noncomputable def updateBdry (f : ℕ → Type (max u v w)) (k : ℕ) (hf
           (IndexedPresentation.comparison_mem_grade _ _ _ _ _ (hnb _))
       · rw [dite_eq_right h]
         exact IndexedPresentation.comparison_mem_grade _ _ _ _ _
-          (β.2 ⟨j.1, cast (Function.update_of_ne h τ f) j.2⟩)⟩
+          (β.property ⟨j.1, cast (Function.update_of_ne h τ f) j.2⟩)⟩
 
 end Update
 section Recursion
@@ -202,7 +202,7 @@ public noncomputable def mkRungState (k : ℕ) (f : ℕ → Type (max u v w))
       rw [Function.update_of_ne (by omega : n ≠ k)]
       exact hf n (by omega)⟩,
     updateBdry R P f k (hf k le_rfl) β (ULift.{max u v w} (Fin m))
-      (fun x => nb x.down.1) (fun x => hnb x.down.1)⟩
+      (fun x => nb x.down.val) (fun x => hnb x.down.val)⟩
 
 variable (ρ : BoundaryRule.{u, v, w} R P)
 
@@ -213,25 +213,25 @@ public noncomputable def rungState : (k : ℕ) → RungState.{u, v, w} R P k :=
         fun _ _ => (inferInstance : IsEmpty (PEmpty : Type (max u v w)))⟩,
       ⟨fun j => (inferInstance : IsEmpty (PEmpty : Type (max u v w))).elim j.2,
         fun j => (inferInstance : IsEmpty (PEmpty : Type (max u v w))).elim j.2⟩⟩
-    (fun k s => mkRungState.{u, v, w} R P k s.1.1 s.1.2 s.2
-      (ρ.bdry s.1.1 s.2.1 s.2.2 k) (ρ.bdry_mem s.1.1 s.2.1 s.2.2 k)
-      (ρ.size s.1.1 s.2.1 s.2.2 k))
+    (fun k s => mkRungState.{u, v, w} R P k s.1.val s.1.property s.2
+      (ρ.bdry s.1.val s.2.val s.2.property k) (ρ.bdry_mem s.1.val s.2.val s.2.property k)
+      (ρ.size s.1.val s.2.val s.2.property k))
 
 /-- One more rung of the recursion: the state after `k + 1` rungs is the state after `k`
 extended by the variables the rule adjoins in degree `k + 1`. -/
 public theorem rungState_succ (k : ℕ) :
     rungState R P ρ (k + 1) =
-      mkRungState.{u, v, w} R P k (rungState R P ρ k).1.1 (rungState R P ρ k).1.2
+      mkRungState.{u, v, w} R P k (rungState R P ρ k).1.val (rungState R P ρ k).1.property
         (rungState R P ρ k).2
-        (ρ.bdry _ (rungState R P ρ k).2.1 (rungState R P ρ k).2.2 k)
-        (ρ.bdry_mem _ (rungState R P ρ k).2.1 (rungState R P ρ k).2.2 k)
-        (ρ.size _ (rungState R P ρ k).2.1 (rungState R P ρ k).2.2 k) := rfl
+        (ρ.bdry _ (rungState R P ρ k).2.val (rungState R P ρ k).2.property k)
+        (ρ.bdry_mem _ (rungState R P ρ k).2.val (rungState R P ρ k).2.property k)
+        (ρ.size _ (rungState R P ρ k).2.val (rungState R P ρ k).2.property k) := rfl
 
 /-- The family rule the state recursion induces, for the existing tower to run. It ignores the
 family it is handed: the number of variables to adjoin is read off the state, and they are
 indexed by a type depending on nothing else. -/
 public noncomputable def ruleIdx (_f : ℕ → Type (max u v w)) (k : ℕ) : Type (max u v w) :=
-  ULift.{max u v w} (Fin (ρ.size _ (rungState R P ρ k).2.1 (rungState R P ρ k).2.2 k))
+  ULift.{max u v w} (Fin (ρ.size _ (rungState R P ρ k).2.val (rungState R P ρ k).2.property k))
 
 /-- The boundary rule the state recursion induces, for the existing tower to run. It needs nothing
 from the state: the index is a natural number, and the rule's boundary is applied to the family
@@ -240,7 +240,7 @@ public noncomputable def ruleBdry (f : ℕ → Type (max u v w))
     (b : (Σ n : ℕ, f n) → (chosenPresentation.{u, v, w} R P f).A)
     (hb : ∀ j, b j ∈ (chosenPresentation.{u, v, w} R P f).grade j.1) (k : ℕ)
     (x : ruleIdx R P ρ f k) : (chosenPresentation.{u, v, w} R P f).A :=
-  ρ.bdry f b hb k x.down.1
+  ρ.bdry f b hb k x.down.val
 
 /-- The boundary `ruleBdry` assigns to each new variable has degree `k`. -/
 public theorem ruleBdry_mem (f : ℕ → Type (max u v w))
@@ -248,7 +248,7 @@ public theorem ruleBdry_mem (f : ℕ → Type (max u v w))
     (hb : ∀ j, b j ∈ (chosenPresentation.{u, v, w} R P f).grade j.1) (k : ℕ)
     (x : ruleIdx R P ρ f k) :
     ruleBdry R P ρ f b hb k x ∈ (chosenPresentation.{u, v, w} R P f).grade k :=
-  ρ.bdry_mem f b hb k x.down.1
+  ρ.bdry_mem f b hb k x.down.val
 
 /-- Every rung adjoins finitely many variables, whatever the rule says. -/
 public instance finite_ruleIdx (f : ℕ → Type (max u v w)) (k : ℕ) :
@@ -273,11 +273,12 @@ public theorem rungState_eq : ∀ k : ℕ,
         (mkRungState.{u, v, w} R P k (towerIndices (ruleIdx R P ρ) k)
           (fun _ hn => isEmpty_towerIndices hn)
           (towerBdryFull R P _ _ (ruleBdry_mem R P ρ) k)
-          (ρ.bdry _ (towerBdryFull R P _ _ (ruleBdry_mem R P ρ) k).1
-            (towerBdryFull R P _ _ (ruleBdry_mem R P ρ) k).2 k)
-          (ρ.bdry_mem _ (towerBdryFull R P _ _ (ruleBdry_mem R P ρ) k).1
-            (towerBdryFull R P _ _ (ruleBdry_mem R P ρ) k).2 k))
-        (congrArg (fun s : RungState.{u, v, w} R P k => ρ.size s.1.1 s.2.1 s.2.2 k) ih).symm
+          (ρ.bdry _ (towerBdryFull R P _ _ (ruleBdry_mem R P ρ) k).val
+            (towerBdryFull R P _ _ (ruleBdry_mem R P ρ) k).property k)
+          (ρ.bdry_mem _ (towerBdryFull R P _ _ (ruleBdry_mem R P ρ) k).val
+            (towerBdryFull R P _ _ (ruleBdry_mem R P ρ) k).property k))
+        (congrArg
+            (fun s : RungState.{u, v, w} R P k => ρ.size s.1.val s.2.val s.2.property k) ih).symm
 
 /-- The number of variables the rung-`k` rule adjoins, computed from the family and boundary the
 existing tower has after `k` rungs, is the number computed from the state. This is the only thing
@@ -286,8 +287,8 @@ public theorem size_towerBoundary (k : ℕ) :
     ρ.size (towerIndices (ruleIdx R P ρ) k)
         (towerBoundary R P (ruleIdx R P ρ) (ruleBdry R P ρ) (ruleBdry_mem R P ρ) k)
         (towerBoundary_mem R P (ruleIdx R P ρ) (ruleBdry R P ρ) (ruleBdry_mem R P ρ) k) k =
-      ρ.size _ (rungState R P ρ k).2.1 (rungState R P ρ k).2.2 k :=
-  (congrArg (fun s : RungState.{u, v, w} R P k => ρ.size s.1.1 s.2.1 s.2.2 k)
+      ρ.size _ (rungState R P ρ k).2.val (rungState R P ρ k).2.property k :=
+  (congrArg (fun s : RungState.{u, v, w} R P k => ρ.size s.1.val s.2.val s.2.property k)
     (rungState_eq R P ρ k)).symm
 
 end Recursion

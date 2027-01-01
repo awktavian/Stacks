@@ -62,8 +62,8 @@ theorem exists_mem_maximalIdeal_notMem_sq (S : Type w) [CommRing S] [IsLocalRing
     intro x hx
     have := hcon x hx
     rwa [pow_two] at this
-  exact Submodule.eq_bot_of_le_smul_of_le_jacobson_bot (maximalIdeal S) (maximalIdeal S)
-    (IsNoetherian.noetherian _) hle (maximalIdeal_le_jacobson ⊥)
+  exact Submodule.eq_bot_of_le_smul_of_le_jacobson (maximalIdeal S) (maximalIdeal S)
+    (IsNoetherian.noetherian _) hle (ringJacobson_eq_maximalIdeal S).ge
 
 /-- **Nakayama induction along a regular local ring.** -/
 theorem induction_isRegularLocalRing {R : Type w} [CommRing R] [Algebra A R]

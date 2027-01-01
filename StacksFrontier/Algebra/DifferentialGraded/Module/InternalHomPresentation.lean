@@ -59,7 +59,7 @@ variable {R : Type u} [CommRing R] {A B : DifferentialGradedAlgebra R}
 /-- A homogeneous right-`B`-linear map out of `N` is determined by its values on homogeneous
 elements of `N`. -/
 theorem homogeneousMap_ext {n : ℤ} {f g : HomogeneousMap B N P n}
-    (h : ∀ (p : ℤ) (x : N.grading p), f.1 x = g.1 x) : f = g := by
+    (h : ∀ (p : ℤ) (x : N.grading p), f.val x = g.val x) : f = g := by
   refine Subtype.ext (LinearMap.ext fun x => ?_)
   induction x using DirectSum.Decomposition.inductionOn N.grading with
   | zero => simp

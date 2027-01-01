@@ -148,7 +148,7 @@ private theorem homComplex_precomp_postcomp_naturality
   intro z
   apply Cochain.ext
   intro p r hpr
-  show (((Cochain.ofHom a).comp z (zero_add n)).comp (Cochain.ofHom b)
+  change (((Cochain.ofHom a).comp z (zero_add n)).comp (Cochain.ofHom b)
       (add_zero n) |>.comp (Cochain.ofHom q') (add_zero n)).v p r hpr =
     (((Cochain.ofHom a).comp (z.comp (Cochain.ofHom q) (add_zero n)) (zero_add n)).comp
       (Cochain.ofHom c) (add_zero n)).v p r hpr
@@ -158,7 +158,6 @@ private theorem homComplex_precomp_postcomp_naturality
   change b.f r ≫ q'.f r = q.f r ≫ c.f r at hr
   rw [hr]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The change-of-rings comparison is natural in all representative maps. -/
 private theorem homComplexChangeOfRingsMap_naturality
     {R : Type uR} {A : Type uA} [CommRing R] [CommRing A] (f : R →+* A)
@@ -273,7 +272,7 @@ private lemma complexHomToDerived_inverts (R : Type u) [CommRing R] :
   apply (NatIso.isIso_map_iff
     (currying.counitIso.app
       (StacksDraft.DerivedHom.Model.homComplexFunctor R ⋙ DerivedCategory.Q)) (f, g)).2
-  show IsIso (DerivedCategory.Q.map
+  change IsIso (DerivedCategory.Q.map
     (Stacks.HomComplex.TensorHomMap.precomp R K'.unop K.unop I f.unop ≫
       Stacks.HomComplex.TensorHomMap.postcomp R K'.unop I I' g))
   infer_instance
@@ -358,7 +357,7 @@ private theorem homComplexChangeOfRingsMap_naturality_localized
     ← Category.assoc, hn, Category.assoc,
     DerivedCategory.Q.map_comp (homComplexExtendRestrictScalarsMap f K J) _]
   rw [← homComplexFunctor_map_id_left K' q', ← homComplexFunctor_map_id_left K q]
-  show DerivedCategory.Q.map (homComplexExtendRestrictScalarsMap f K J) ≫
+  change DerivedCategory.Q.map (homComplexExtendRestrictScalarsMap f K J) ≫
       DerivedCategory.Q.map (H.map
         (CategoryTheory.Prod.mkHom a.op ((CochainComplex.restrictScalarsLarge f).map b))) ≫
       DerivedCategory.Q.map (H.map (CategoryTheory.Prod.mkHom (𝟙 (Opposite.op K')) q')) =
@@ -370,7 +369,7 @@ private theorem homComplexChangeOfRingsMap_naturality_localized
   simpa only [Functor.map_comp] using congrArg
     (fun z => DerivedCategory.Q.map (homComplexExtendRestrictScalarsMap f K J) ≫ z)
     (homComplex_map_eq_of_homotopy (Homotopy.refl a) h)
-set_option backward.isDefEq.respectTransparency false in
+
 private theorem homModelIso_naturality
     {R : Type u} [CommRing R] {X X' Y Y' : DerivedCategory (ModuleCat.{u} R)}
     {K K' I I' : C R} [I.IsKInjective] [I'.IsKInjective]
@@ -426,7 +425,6 @@ public abbrev homRestrictTarget :=
   F.op.prod (Functor.id (DerivedCategory (ModuleCat.{u} A))) ⋙
     DerivedInternalHom.Model.hom A ⋙ (ModuleCat.restrictScalars.{u,u,u} f).mapDerivedCategory
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem modelIso_inv_naturality
     {K K' : C R} {J J' : C A} {I I' : C R}
     [J.IsKInjective] [J'.IsKInjective] [I.IsKInjective] [I'.IsKInjective]
@@ -530,20 +528,19 @@ private theorem homotopyModelsIso_naturality {X Y : HomotopyModels R A} (g : X �
           (DerivedCategory.Q.map g.1.unop.hom.out).op (DerivedCategory.Q.map g.2.hom.out)) := by
   apply Prod.ext
   · apply Quiver.Hom.unop_inj
-    show (DerivedCategory.quotientCompQhIso _).inv.app Y.1.unop.obj.as ≫
+    change (DerivedCategory.quotientCompQhIso _).inv.app Y.1.unop.obj.as ≫
         DerivedCategory.Qh.map g.1.unop.hom =
       DerivedCategory.Q.map g.1.unop.hom.out ≫
         (DerivedCategory.quotientCompQhIso _).inv.app X.1.unop.obj.as
     simpa only [Functor.comp_map, HomotopyCategory.quotient_map_out] using
       ((DerivedCategory.quotientCompQhIso (ModuleCat.{u} R)).inv.naturality g.1.unop.hom.out).symm
-  · show DerivedCategory.Qh.map g.2.hom ≫
+  · change DerivedCategory.Qh.map g.2.hom ≫
         (DerivedCategory.quotientCompQhIso _).hom.app Y.2.obj.as =
       (DerivedCategory.quotientCompQhIso _).hom.app X.2.obj.as ≫
         DerivedCategory.Q.map g.2.hom.out
     simpa only [Functor.comp_map, HomotopyCategory.quotient_map_out] using
       (DerivedCategory.quotientCompQhIso (ModuleCat.{u} A)).hom.naturality g.2.hom.out
 
--- Elaborating the two-variable localization diagram requires a larger heartbeat budget.
 /-- The scalar-adjunction comparison descends in both derived variables. -/
 public noncomputable def modelRestrictScalarsNatIso :
     homRestrictSource f ≅ homRestrictTarget f F := by
@@ -581,7 +578,6 @@ public noncomputable def modelRestrictScalarsNatIso :
     (homotopyModelsQ R A ⋙ homRestrictSource f) (homRestrictTarget f F)
     (homRestrictSource f) E).symm
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The representative comparison does not depend on the chosen K-injective target. -/
 public theorem derivedHomChangeOfRingsModelIso_hom_eq
     (K : CochainComplex (ModuleCat.{u} R) ℤ) (J : CochainComplex (ModuleCat.{u} A) ℤ)
@@ -607,7 +603,6 @@ public theorem derivedHomChangeOfRingsModelIso_hom_eq
   rw [← Iso.inv_eq_inv]
   exact h'.symm
 
-set_option backward.isDefEq.respectTransparency false in
 /-- On a K-flat representative and a K-injective representative, the descended comparison is
 the canonical comparison of Hom complexes, for any K-injective resolution of the restriction. -/
 public theorem modelRestrictScalarsNatIso_hom_app
@@ -636,7 +631,6 @@ public theorem modelRestrictScalarsNatIso_hom_app
     (CochainComplex.exists_quasiIso_isKInjective ((CochainComplex.restrictScalarsLarge f).obj J)))
   exact derivedHomChangeOfRingsModelIso_hom_eq f F α K J _ I _ q hK
 
-set_option backward.isDefEq.respectTransparency false in
 /-- On a K-flat representative and a K-injective representative, the descended comparison is
 the Hom-complex localization formula: the canonical representative isomorphism, the inverse of
 the localized scalar-adjunction comparison, the inverse restriction factor, and the restricted

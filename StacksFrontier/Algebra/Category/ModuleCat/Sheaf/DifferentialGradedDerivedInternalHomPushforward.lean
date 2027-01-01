@@ -52,9 +52,9 @@ namespace SheafOfModules.DifferentialGradedModule
 open Stacks.Sheaves.RingedToposModules
 
 attribute [local instance] Stacks.TensorSheafWorld.monoidalCategory
-  AlgebraicGeometry.RingedTopos.hasSheafify_addCommGrpCat
-  AlgebraicGeometry.RingedTopos.wEqualsLocallyBijective_addCommGrpCat
-  AlgebraicGeometry.RingedTopos.hasSheafCompose_forget₂_ringCat
+  AlgebraicGeometry.RingedSite.hasSheafify_addCommGrpCat
+  AlgebraicGeometry.RingedSite.wEqualsLocallyBijective_addCommGrpCat
+  AlgebraicGeometry.RingedSite.hasSheafCompose_forget₂_ringCat
 
 /-- **Stacks Project, Tag 0FTP (1): the derived internal hom.** Let `(C, O)` be a ringed site, let
 `𝒜`, `ℬ` be sheaves of differential graded `O`-algebras and let `𝒩` be a differential graded
@@ -81,7 +81,7 @@ is the right derived functor of the pushforward `K(f_*) : K(Mod(𝒜, d)) ⥤ K(
 the localization, and its value on a graded injective K-injective module `ℐ` is `f_*ℐ`. -/
 @[stacks 0FTP "(2) derived pushforward"]
 theorem derivedToposPushforward_isRightDerivedFunctor
-    {X Y : AlgebraicGeometry.RingedTopos.{u, u, u}} (f : RingedToposHom X Y)
+    {X Y : AlgebraicGeometry.RingedSite.{u, u, u}} (f : RingedToposHom X Y)
     (A : DifferentialGradedAlgebra.{u, u} (toRingCat X.J X.O))
     (B : DifferentialGradedAlgebra.{u, u} (toRingCat Y.J Y.O))
     (φ : B ⟶ toposPushforwardAlgebra (Osharp := X.O) (Psharp := Y.O)

@@ -64,7 +64,7 @@ variable {A : Type u} [CommRing A]
 ring `⨁ₖ Iᵏ/Iᵏ⁺¹`. -/
 def classOfPow (I : Ideal A) (n : ℕ) : ↥(I ^ n) →+ gradedRing I where
   toFun a := DirectSum.of (fun j => piece (M := A) I j) n
-    (mk I n ⟨a.1, by simpa only [ring_power_eq] using a.2⟩)
+    (mk I n ⟨a.val, by simpa only [ring_power_eq] using a.property⟩)
   map_zero' := by
     change DirectSum.of _ n (0 : piece (M := A) I n) = 0
     exact map_zero _
@@ -75,7 +75,8 @@ def classOfPow (I : Ideal A) (n : ℕ) : ↥(I ^ n) →+ gradedRing I where
 /-- Multiplying the classes of `a ∈ Iⁱ` and `b ∈ Iʲ` gives the class of `a * b` in degree
 `i + j`. -/
 theorem classOfPow_mul (I : Ideal A) (i j : ℕ) (a : ↥(I ^ i)) (b : ↥(I ^ j)) :
-    classOfPow I (i + j) ⟨a.1 * b.1, by simpa only [pow_add] using Ideal.mul_mem_mul a.2 b.2⟩ =
+    classOfPow I (i + j) ⟨a.val * b.val,
+        by simpa only [pow_add] using Ideal.mul_mem_mul a.property b.property⟩ =
       classOfPow I i a * classOfPow I j b := by
   dsimp [classOfPow]
   rw [of_mul_of, homogeneousSMul_mk]
@@ -105,7 +106,7 @@ theorem classOfPow_mem_span_degree_one (I : Ideal A) (n : ℕ) (hn : 0 < n) (a :
           ⟨y, by simpa only [pow_add] using hy⟩) ∈ _
       rw [map_add]
       exact Submodule.add_mem _ ihx ihy
-  exact h a.1 (by simpa only [← pow_add] using a.2)
+  exact h a.val (by simpa only [← pow_add] using a.property)
 
 /-- The degree-`n` homogeneous part of an element of a direct sum, viewed again as an element of
 the direct sum. -/
@@ -182,20 +183,20 @@ public theorem exists_finset_ideal_span_smul_eq {R : Type u} [CommRing R] {M : T
     (hfg : (Ideal.span s • N).FG) :
     ∃ t : Finset R, ↑t ⊆ s ∧ Ideal.span s • N = Ideal.span (↑t : Set R) • N := by
   classical
-  have heq : Ideal.span s • N = ⨆ x : s, Ideal.span {x.1} • N := by
+  have heq : Ideal.span s • N = ⨆ x : s, Ideal.span {x.val} • N := by
     rw [ideal_span_smul_eq_iSup, ← iSup_subtype'' s (fun x => Ideal.span {x} • N)]
   obtain ⟨t, ht⟩ := IsCompactElement.exists_finset_of_le_iSup
-    ((Submodule.fg_iff_compact _).mp hfg) (fun x : s => Ideal.span {x.1} • N) heq.le
+    ((Submodule.fg_iff_compact _).mp hfg) (fun x : s => Ideal.span {x.val} • N) heq.le
   refine ⟨t.image Subtype.val, ?_, le_antisymm ?_ ?_⟩
   · simp only [Finset.coe_image, Set.image_subset_iff]
-    exact fun x _ => x.2
+    exact fun x _ => x.property
   · refine ht.trans <| iSup_le fun x => iSup_le fun hx => ?_
     exact Submodule.smul_mono
       (Submodule.span_mono (Set.singleton_subset_iff.mpr
         (Finset.mem_image.mpr ⟨x, hx, rfl⟩))) le_rfl
   · apply Submodule.smul_mono (Submodule.span_mono ?_) le_rfl
     simp only [Finset.coe_image, Set.image_subset_iff]
-    exact fun x _ => x.2
+    exact fun x _ => x.property
 
 /-- Above a uniform degree, every homogeneous part of an element of a finitely generated graded
 submodule lies in the multiple of that submodule by the ideal of degree-one classes. -/
@@ -234,7 +235,7 @@ theorem homogeneousPart_mem_span_degree_one_smul (I : Ideal A) {B : ℕ → Type
     | of k a =>
       induction a using Quotient.inductionOn with
       | _ a =>
-        let a' : ↥(I ^ k) := ⟨a.1, by simpa only [ring_power_eq] using a.2⟩
+        let a' : ↥(I ^ k) := ⟨a.val, by simpa only [ring_power_eq] using a.property⟩
         change ∀ n, c < n → homogeneousPart B n (classOfPow I k a' • x) ∈ J • E
         intro n hn
         by_cases hk : k = 0
@@ -287,7 +288,7 @@ theorem exists_eventual_degree_one_generators (I : Ideal A) {B : ℕ → Type v}
     (IsNoetherian.noetherian E) hhom
   obtain ⟨s, hs, heq⟩ := exists_finset_ideal_span_smul_eq
     (Set.range (classOfPow I 1)) E (IsNoetherian.noetherian (J • E))
-  have hrepr : ∀ i : s, ∃ a : ↥(I ^ 1), classOfPow I 1 a = i.1 := fun i => hs i.2
+  have hrepr : ∀ i : s, ∃ a : ↥(I ^ 1), classOfPow I 1 a = i.val := fun i => hs i.property
   choose a ha using hrepr
   refine ⟨s, a, c, ?_⟩
   intro n hn x hx
@@ -299,21 +300,21 @@ theorem exists_eventual_degree_one_generators (I : Ideal A) {B : ℕ → Type v}
     (fun y => Ideal.span {y} • E) _).mp hxJ
   have : SMulCommClass (gradedRing I) (gradedRing I) (⨁ j, B j) :=
     ⟨fun b d x => by rw [smul_smul, smul_smul, mul_comm b d]⟩
-  have hμ' (b : gradedRing I) : ∃ y ∈ E, b • y = (μ b).1 := by
+  have hμ' (b : gradedRing I) : ∃ y ∈ E, b • y = (μ b).val := by
     apply (Submodule.mem_smul_pointwise_iff_exists _ b E).mp
-    simpa only [Submodule.ideal_span_singleton_smul b E] using (μ b).2
+    simpa only [Submodule.ideal_span_singleton_smul b E] using (μ b).property
   choose y hy hyμ using hμ'
-  refine ⟨fun i => y i.1 n, fun i => hhom n (y i.1) (hy i.1), ?_⟩
-  have hsum : (∑ i : s, (μ i.1).1) = DirectSum.of B (n + 1) x :=
-    (Finset.sum_coe_sort s (fun b => (μ b).1)).trans hμ
+  refine ⟨fun i => y i.val n, fun i => hhom n (y i.val) (hy i.val), ?_⟩
+  have hsum : (∑ i : s, (μ i.val).val) = DirectSum.of B (n + 1) x :=
+    (Finset.sum_coe_sort s (fun b => (μ b).val)).trans hμ
   have hproj := congrArg (homogeneousPart B (n + 1)) hsum
   rw [map_sum, homogeneousPart_of_self] at hproj
   rw [← hproj]
   refine Finset.sum_congr rfl fun i _ => ?_
-  rw [← hyμ i.1, ha i]
-  have he := homogeneousPart_smul_of (classOfPow I 1 (a i)) 1 (hgraded 1 (a i)) n (y i.1)
-  change homogeneousPart B (1 + n) (classOfPow I 1 (a i) • y i.1) =
-    classOfPow I 1 (a i) • DirectSum.of B n (y i.1 n) at he
+  rw [← hyμ i.val, ha i]
+  have he := homogeneousPart_smul_of (classOfPow I 1 (a i)) 1 (hgraded 1 (a i)) n (y i.val)
+  change homogeneousPart B (1 + n) (classOfPow I 1 (a i) • y i.val) =
+    classOfPow I 1 (a i) • DirectSum.of B n (y i.val n) at he
   simpa only [Nat.add_comm 1 n, ha i] using he
 
 /-- A degreewise family of subgroups closed under the graded action, as a submodule of the
@@ -349,7 +350,7 @@ def homogeneousSubmodule (I : Ideal A) {B : ℕ → Type v} [∀ n, AddCommGroup
   | of k a =>
     induction a using Quotient.inductionOn with
     | _ a =>
-      let a' : ↥(I ^ k) := ⟨a.1, by simpa only [ring_power_eq] using a.2⟩
+      let a' : ↥(I ^ k) := ⟨a.val, by simpa only [ring_power_eq] using a.property⟩
       change classOfPow I k a' • x ∈ E
       have he : (∑ n ∈ x.support, DirectSum.of B n (x n)) = x := DFinsupp.sum_single
       rw [← he, Finset.smul_sum]

@@ -161,8 +161,8 @@ theorem exists_open_isNowhereDense_fiber_of_isReduced {X Y : Scheme.{u}} (f : X 
     ∃ W : Set Y, IsOpen W ∧ W.Nonempty ∧ ∀ y ∈ W, IsNowhereDense ((f.fiberι y) ⁻¹' Z) := by
   obtain ⟨U, V, hU, hV, hflatF, hfpF, hflatG, hfpG⟩ :=
     exists_dense_opens_flat_source_and_closed f Z hZ
-  have hηU : η ∈ U := hη.mem_of_isOpen_of_dense U.2 hU
-  have hηV : η ∈ V := hη.mem_of_isOpen_of_dense V.2 hV
+  have hηU : η ∈ U := hη.mem_of_isOpen_of_dense U.is_open' hU
+  have hηV : η ∈ V := hη.mem_of_isOpen_of_dense V.is_open' hV
   let I : X.IdealSheafData := Scheme.IdealSheafData.vanishingIdeal ⟨Z, hZ⟩
   let i : I.subscheme ⟶ X := I.subschemeι
   let g : I.subscheme ⟶ Y := i ≫ f
@@ -190,7 +190,7 @@ theorem exists_open_isNowhereDense_fiber_of_isReduced {X Y : Scheme.{u}} (f : X 
   have : LocallyOfFinitePresentation fU := by rw [hfacF]; infer_instance
   have : Flat gV := by rw [hfacG]; infer_instance
   have : LocallyOfFinitePresentation gV := by rw [hfacG]; infer_instance
-  refine ⟨(U : Set Y) ∩ (V : Set Y), U.2.inter V.2, ⟨η, Set.mem_inter hηU hηV⟩, ?_⟩
+  refine ⟨(U : Set Y) ∩ (V : Set Y), U.is_open'.inter V.is_open', ⟨η, Set.mem_inter hηU hηV⟩, ?_⟩
   intro y hy
   obtain ⟨hyU, hyV⟩ := hy
   let A : Set (f.fiber y) := (f.fiberι y) ⁻¹' Z
@@ -218,7 +218,7 @@ theorem exists_open_isNowhereDense_fiber_of_isReduced {X Y : Scheme.{u}} (f : X 
   let xU : (↑UX) := ⟨x, hxU⟩
   have hxUval : jX xU = x := rfl
   have hbaseX : fU xU = y := by
-    show (jX ≫ f) xU = f x
+    change (jX ≫ f) xU = f x
     rw [Scheme.Hom.comp_apply, hxUval]
   have hbasePX : f x = fU xU := by simpa [y] using hbaseX.symm
   have hmapX : f.fiberMap jX (fU xU) (fU.asFiber xU) = f.asFiberAt x (fU xU) hbasePX := by
@@ -244,12 +244,12 @@ theorem exists_open_isNowhereDense_fiber_of_isReduced {X Y : Scheme.{u}} (f : X 
     rw [hmapT]
     exact f.mem_genericPoints_fiberPt x (g t) hxfBase hpgenX
   have htV : t ∈ TV := by
-    show g t ∈ V
+    change g t ∈ V
     rw [hgt]
     exact hyV
   let tV : (↑TV) := ⟨t, htV⟩
   have hbaseT : gV tV = y := by
-    show (jT ≫ g) tV = f x
+    change (jT ≫ g) tV = f x
     rw [Scheme.Hom.comp_apply]
     exact hgt
   have htVval : jT tV = t := rfl
@@ -272,7 +272,7 @@ theorem exists_open_isNowhereDense_fiber_of_isReduced {X Y : Scheme.{u}} (f : X 
   let xη : X := i tη
   have hxηbase : f xη = η := by simpa [g, i, xη, htηbase] using htηbase
   have hxηU : xη ∈ UX := by
-    show f xη ∈ U
+    change f xη ∈ U
     rw [hxηbase]
     exact hηU
   let xηU : (↑UX) := ⟨xη, hxηU⟩
@@ -408,7 +408,7 @@ theorem exists_open_isNowhereDense_fiber_of_isReduced {X Y : Scheme.{u}} (f : X 
     exact (not_lt_of_ge hCdimle) (hDdim ▸ hstrict)
   have hDsubsetZ : D ⊆ (f.fiberι (f xη)) ⁻¹' Z := by
     rintro z ⟨z', hz', rfl⟩
-    show f.fiberι (f xη) (φ z') ∈ Z
+    change f.fiberι (f xη) (φ z') ∈ Z
     rw [show f.fiberι (f xη) (φ z') = i ((i ≫ f).fiberι (f xη) z') from
       f.fiberι_fiberMap i (f xη) z']
     have hrange : i ((i ≫ f).fiberι (f xη) z') ∈ Set.range i := ⟨_, rfl⟩
@@ -418,14 +418,14 @@ theorem exists_open_isNowhereDense_fiber_of_isReduced {X Y : Scheme.{u}} (f : X 
   let c : genericPoints (f.fiber (f xη)) := genericPoints.ofComponent ⟨C, hC⟩
   obtain ⟨O, hO, hOne, hOC⟩ :=
     NoetherianSpace.exists_isOpen_nonempty_subset_irreducibleComponent
-      (closure ({c.1} : Set (f.fiber (f xη)))) c.2
-  have hc : closure ({c.1} : Set (f.fiber (f xη))) = C :=
+      (closure ({c.val} : Set (f.fiber (f xη)))) c.property
+  have hc : closure ({c.val} : Set (f.fiber (f xη))) = C :=
     (genericPoints.isGenericPoint_ofComponent ⟨C, hC⟩).def
   have hOA : O ⊆ (f.fiberι (f xη)) ⁻¹' Z := by
     rw [← hc] at hCsubsetZ
     exact hOC.trans hCsubsetZ
   obtain ⟨z, hz⟩ := hOne
-  refine (Set.nonempty_iff_ne_empty.mp ⟨z, (hO.subset_interior_iff.mpr hOA) hz⟩) ?_
+  refine (Set.ne_empty_iff_nonempty.mpr ⟨z, (hO.subset_interior_iff.mpr hOA) hz⟩) ?_
   have hηZ' := isNowhereDense_fiberι_preimage_congr f η (f xη) hxηbase.symm Z hηZ
   rw [IsNowhereDense, (hZ.preimage (f.fiberι (f xη)).continuous).closure_eq] at hηZ'
   exact hηZ'
@@ -459,7 +459,7 @@ theorem exists_open_isNowhereDense_fiber {X Y : Scheme.{u}} (f : X ⟶ Y) [Irred
   have hb : IsHomeomorph r := hr.universally_isHomeomorph _ _ _ IsPullback.of_id_snd
   let eY : Y.nilradical.subscheme ≃ₜ Y := hb.homeomorph r
   have hη' : IsGenericPoint (eY.symm η) Set.univ := by
-    show closure ({eY.symm η} : Set Y.nilradical.subscheme) = Set.univ
+    change closure ({eY.symm η} : Set Y.nilradical.subscheme) = Set.univ
     calc
       closure ({eY.symm η} : Set Y.nilradical.subscheme) = eY.symm '' closure ({η} : Set Y) := by
         rw [eY.symm.image_closure]
@@ -468,10 +468,10 @@ theorem exists_open_isNowhereDense_fiber {X Y : Scheme.{u}} (f : X ⟶ Y) [Irred
   have : IsReduced Y.nilradical.subscheme := isReduced_nilradical_subscheme Y
   have : IrreducibleSpace Y.nilradical.subscheme := eY.irreducibleSpace_iff.mpr inferInstance
   have : LocallyOfFiniteType g := by
-    show LocallyOfFiniteType (pullback.snd f r)
+    change LocallyOfFiniteType (pullback.snd f r)
     infer_instance
   have : QuasiCompact g := by
-    show QuasiCompact (pullback.snd f r)
+    change QuasiCompact (pullback.snd f r)
     infer_instance
   have hcomm (z : P) : f (a z) = r (g z) := congrArg (fun k : P ⟶ Y => k z) pullback.condition
   have hηZ' : IsNowhereDense ((g.fiberι (eY.symm η)) ⁻¹' (a ⁻¹' Z)) := by

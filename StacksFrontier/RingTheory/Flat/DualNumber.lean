@@ -108,7 +108,7 @@ private lemma exists_tmul_epsGen (t : ↥(Ideal.span {(ε : K[ε])}) ⊗[K[ε]] 
     ∃ m : M, t = epsGen K ⊗ₜ[K[ε]] m := by
   induction t with
   | tmul x m =>
-      obtain ⟨c, hc⟩ := Ideal.mem_span_singleton.mp x.2
+      obtain ⟨c, hc⟩ := Ideal.mem_span_singleton.mp x.property
       refine ⟨c • m, ?_⟩
       rw [← TensorProduct.smul_tmul]
       exact congrArg (· ⊗ₜ[K[ε]] m) (Subtype.ext (hc.trans (mul_comm _ _)))

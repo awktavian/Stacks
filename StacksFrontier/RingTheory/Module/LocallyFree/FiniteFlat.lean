@@ -117,7 +117,7 @@ private lemma isOpen_rankAtStalk_le (M : Type v) [AddCommGroup M] [Module R M]
   rw [IsLocalizedModule.map_surjective_iff_localizedModuleMap_surjective f g] at hφps
   obtain ⟨a, hap, hφas⟩ :=
     Module.exists_localizedMap_away_surjective_of_localizedMap_atPrime_surjective p.asIdeal φ hφps
-  refine ⟨(basicOpen a : Set (PrimeSpectrum R)), ?_, (basicOpen a).2, by simpa using hap⟩
+  refine ⟨(basicOpen a : Set (PrimeSpectrum R)), ?_, (basicOpen a).is_open', by simpa using hap⟩
   intro q hq
   rw [LinearMap.localizedMap_surjective_iff_subsingleton_localized_coker,
     LocalizedModule.subsingleton_iff_support_subset] at hφas
@@ -149,7 +149,7 @@ private lemma finitePresentation_of_forall_maximal {A : Type w} [CommRing A] (N 
     Module.FinitePresentation A N := by
   refine Module.FinitePresentation.of_localizationSpan
     {a : A | Module.FinitePresentation (Localization.Away a) (LocalizedModule.Away a N)} ?_
-    fun g => g.2
+    fun g => g.property
   by_contra hs
   obtain ⟨P, hP, hle⟩ := Ideal.exists_le_maximal _ hs
   obtain ⟨a, haP, ha⟩ := h P hP
@@ -311,7 +311,8 @@ private lemma flat_quotient_of_isPure (I : Ideal R)
         exact I.add_mem (I.mul_mem_right b ha) hb }
   have : IsLocalization S (R ⧸ I) := by
     refine ⟨fun y => ?_, fun z => ?_, fun {x y} hxy => ?_⟩
-    · have hy : (algebraMap R (R ⧸ I)) (y : R) = 1 := (Ideal.Quotient.mk_eq_one_iff_sub_mem _).2 y.2
+    · have hy : (algebraMap R (R ⧸ I)) (y : R) = 1 :=
+        (Ideal.Quotient.mk_eq_one_iff_sub_mem _).2 y.property
       exact hy ▸ isUnit_one
     · obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective z
       exact ⟨⟨a, 1⟩, by simp⟩

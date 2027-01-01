@@ -199,7 +199,7 @@ theorem surjective_syzygyProj (h : P.IsExact) (n : ℕ) :
   | zero => exact h.1
   | succ m =>
     intro y
-    obtain ⟨x, hx⟩ := (h.range_delta_succ m).ge y.2
+    obtain ⟨x, hx⟩ := (h.range_delta_succ m).ge y.property
     exact ⟨x, Subtype.ext hx⟩
 
 /-- **The short exact sequences of a resolution.** For an exact resolution

@@ -94,7 +94,7 @@ noncomputable def cokernelIsoCokernelOfLE (a : U ⟶ T) (b : V ⟶ T)
     apply (cancel_mono (imageSubobject b).arrow).1
     simp only [Category.assoc, hi, hf, Subobject.ofLE_arrow, imageSubobject_arrow_comp]
   exact cokernel.mapIso f _ (Iso.refl _) i (by simpa using hfi) ≪≫
-    cokernelEpiComp (factorThruImageSubobject a) (Subobject.ofLE _ _ h)
+    cokernelEpiComp (Subobject.ofLE _ _ h) (factorThruImageSubobject a)
 
 /-- **Equal subobjects have the same quotient.**  A congruence lemma for
 `cokernel (Subobject.ofLE _ _ _)` in its two subobject arguments; the inclusion proofs are

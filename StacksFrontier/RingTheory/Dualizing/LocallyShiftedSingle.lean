@@ -421,7 +421,7 @@ private theorem exists_homology_map_bijective_on_multiples
     map_add' := by intro x y; rfl
     map_smul' := by
       intro a x
-      show (algebraMap A B a) • x.down = a • x.down
+      change (algebraMap A B a) • x.down = a • x.down
       rw [smul_eq_mul, Algebra.smul_def]
   }
   let gA : A →ₗ[A] ↑N' :=
@@ -516,17 +516,17 @@ theorem IsDualizingComplex.exists_isLocalized_iso_shift_single
   let rfun : {i : ℤ // i ∈ Sbad} → A := fun i => Classical.choose (hbad i i.property)
   let q : A := T.prod rfun
   have hq : q ∈ p.primeCompl :=
-    Submonoid.prod_mem _ fun i _ ↦ (Classical.choose_spec (hbad i.1 i.2)).1
+    Submonoid.prod_mem _ fun i _ ↦ (Classical.choose_spec (hbad i.val i.property)).1
   obtain ⟨r₀, hr₀, φ, hbijAll⟩ := exists_homology_map_bijective_on_multiples
     p K n (hK.finiteCohomology n) eHp.some
   let f : A := r₀ * q
   have hf : f ∉ p := p.primeCompl.mul_mem hr₀ hq
   have hbadAway (i : {i : ℤ // i ∈ Sbad}) :
       Subsingleton (LocalizedModule.Away f
-        ((DerivedCategory.homologyFunctor (ModuleCat.{v} A) i.1).obj K)) := by
+        ((DerivedCategory.homologyFunctor (ModuleCat.{v} A) i.val).obj K)) := by
     let ri := rfun i
     have hri : ri ∣ q := Finset.dvd_prod_of_mem _ (Finset.mem_attach _ i)
-    exact (Classical.choose_spec (hbad i.1 i.2)).2 f (dvd_mul_of_dvd_right hri r₀)
+    exact (Classical.choose_spec (hbad i.val i.property)).2 f (dvd_mul_of_dvd_right hri r₀)
   let B := Localization.Away f
   let Kf := (StacksDraft.PseudoCoherence.derivedExtensionScalars
     (algebraMap A B)).obj K

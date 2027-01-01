@@ -121,7 +121,7 @@ theorem exists_invariant_dvd_of_notMem (q : Ideal (integralClosure A L)) [hq : q
   · intro hmem
     obtain ⟨y, hyT, hyq⟩ := hq.prod_mem_iff_exists_mem T |>.mp hmem
     obtain ⟨σ, rfl⟩ := (hmemT y).mp hyT
-    exact notMem_smul_of_notMem A K L (hH σ σ.2) hs hyq
+    exact notMem_smul_of_notMem A K L (hH σ σ.property) hs hyq
 
 omit [IsDomain A] [IsIntegrallyClosed A] in
 variable (A K L) in
@@ -174,9 +174,9 @@ theorem exists_inertia_invariant_num_den (q : Ideal (integralClosure A L)) [q.Is
     MulAction.mem_stabilizer_iff.mp (q.inertia_le_stabilizer hσ)
   rw [show (∀ σ ∈ q.inertia Gal(L/K), σ x = x)
       ↔ ∀ σ : q.inertia Gal(L/K), (σ : Gal(L/K)) x = x from
-    ⟨fun h σ => h σ σ.2, fun h σ hσ => h ⟨σ, hσ⟩⟩,
+    ⟨fun h σ => h σ σ.property, fun h σ hσ => h ⟨σ, hσ⟩⟩,
     exists_invariant_num_den A K L q (q.inertia Gal(L/K)) hH x]
   exact ⟨fun ⟨c, t, hcinv, htinv, htq, hxt⟩ => ⟨⟨c, hcinv⟩, ⟨t, htinv⟩, htq, hxt⟩,
-    fun ⟨c, t, htq, hxt⟩ => ⟨c, t, c.2, t.2, htq, hxt⟩⟩
+    fun ⟨c, t, htq, hxt⟩ => ⟨c, t, c.property, t.property, htq, hxt⟩⟩
 
 end IsIntegralClosure

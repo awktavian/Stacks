@@ -68,15 +68,15 @@ def sectionsMap {T : ℕ → Type v} {U : ℕ → Type w} (t : ∀ n, T (n + 1) 
     (hψ : ∀ (n : ℕ) (x : T (n + 1)), ψ n (t n x) = u n (ψ (n + 1) x))
     (x : { x : ∀ n, T n // ∀ n, t n (x (n + 1)) = x n }) :
     { y : ∀ n, U n // ∀ n, u n (y (n + 1)) = y n } :=
-  ⟨fun n => ψ n (x.1 n),
-    fun n => (hψ n (x.1 (n + 1))).symm.trans (congrArg (ψ n) (x.2 n))⟩
+  ⟨fun n => ψ n (x.val n),
+    fun n => (hψ n (x.val (n + 1))).symm.trans (congrArg (ψ n) (x.property n))⟩
 
 /-- The terms of the induced map of compatible sequences. -/
 theorem sectionsMap_apply {T : ℕ → Type v} {U : ℕ → Type w} (t : ∀ n, T (n + 1) → T n)
     (u : ∀ n, U (n + 1) → U n) (ψ : ∀ n, T n → U n)
     (hψ : ∀ (n : ℕ) (x : T (n + 1)), ψ n (t n x) = u n (ψ (n + 1) x))
     (x : { x : ∀ n, T n // ∀ n, t n (x (n + 1)) = x n }) (n : ℕ) :
-    (sectionsMap t u ψ hψ x).1 n = ψ n (x.1 n) := rfl
+    (sectionsMap t u ψ hψ x).val n = ψ n (x.val n) := rfl
 
 /-! ### The equivalence induced by a levelwise equivalence of towers -/
 
@@ -92,15 +92,15 @@ def sectionsCongr {T : ℕ → Type v} {U : ℕ → Type w} (t : ∀ n, T (n + 1
     (((e n).apply_symm_apply (u n y)).trans
       ((congrArg (u n) ((e (n + 1)).apply_symm_apply y)).symm.trans
         (he n ((e (n + 1)).symm y)).symm))
-  left_inv x := Subtype.ext (funext fun n => (e n).symm_apply_apply (x.1 n))
-  right_inv y := Subtype.ext (funext fun n => (e n).apply_symm_apply (y.1 n))
+  left_inv x := Subtype.ext (funext fun n => (e n).symm_apply_apply (x.val n))
+  right_inv y := Subtype.ext (funext fun n => (e n).apply_symm_apply (y.val n))
 
 /-- The terms of `Stacks.SuccTower.sectionsCongr`. -/
 theorem sectionsCongr_apply {T : ℕ → Type v} {U : ℕ → Type w} (t : ∀ n, T (n + 1) → T n)
     (u : ∀ n, U (n + 1) → U n) (e : ∀ n, T n ≃ U n)
     (he : ∀ (n : ℕ) (x : T (n + 1)), e n (t n x) = u n (e (n + 1) x))
     (x : { x : ∀ n, T n // ∀ n, t n (x (n + 1)) = x n }) (n : ℕ) :
-    (sectionsCongr t u e he x).1 n = e n (x.1 n) := rfl
+    (sectionsCongr t u e he x).val n = e n (x.val n) := rfl
 
 /-- **Bijectivity of the map of compatible sequences transports across a levelwise equivalence
 of towers.**  The two maps of towers are intertwined levelwise by the equivalences `a` of the
@@ -119,7 +119,7 @@ theorem bijective_sectionsMap_of_congr {T : ℕ → Type v} {U : ℕ → Type w}
     Function.Bijective (sectionsMap t u ψ hψ) := by
   have key : (sectionsCongr u u' b hb) ∘ (sectionsMap t u ψ hψ) =
       (sectionsMap t' u' ψ' hψ') ∘ (sectionsCongr t t' a ha) :=
-    funext fun x => Subtype.ext (funext fun n => hsq n (x.1 n))
+    funext fun x => Subtype.ext (funext fun n => hsq n (x.val n))
   have hcomp : Function.Bijective
       ((sectionsCongr u u' b hb) ∘ (sectionsMap t u ψ hψ)) := by
     rw [key]
@@ -135,15 +135,15 @@ the shifted sequence, through the transition map `t n`. -/
 def sectionsShift {T : ℕ → Type v} (t : ∀ n, T (n + 1) → T n) :
     { x : ∀ n, T n // ∀ n, t n (x (n + 1)) = x n } ≃
       { y : ∀ n, T (n + 1) // ∀ n, t (n + 1) (y (n + 1)) = y n } where
-  toFun x := ⟨fun n => x.1 (n + 1), fun n => x.2 (n + 1)⟩
-  invFun y := ⟨fun n => t n (y.1 n), fun n => congrArg (t n) (y.2 n)⟩
-  left_inv x := Subtype.ext (funext fun n => x.2 n)
-  right_inv y := Subtype.ext (funext fun n => y.2 n)
+  toFun x := ⟨fun n => x.val (n + 1), fun n => x.property (n + 1)⟩
+  invFun y := ⟨fun n => t n (y.val n), fun n => congrArg (t n) (y.property n)⟩
+  left_inv x := Subtype.ext (funext fun n => x.property n)
+  right_inv y := Subtype.ext (funext fun n => y.property n)
 
 /-- The terms of `Stacks.SuccTower.sectionsShift`. -/
 theorem sectionsShift_apply {T : ℕ → Type v} (t : ∀ n, T (n + 1) → T n)
     (x : { x : ∀ n, T n // ∀ n, t n (x (n + 1)) = x n }) (n : ℕ) :
-    (sectionsShift t x).1 n = x.1 (n + 1) := rfl
+    (sectionsShift t x).val n = x.val (n + 1) := rfl
 
 end Stacks.SuccTower
 

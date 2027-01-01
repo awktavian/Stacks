@@ -68,7 +68,7 @@ def centralSMul (M : DifferentialGradedModule.{u, v, w} E) : M ⟶ M where
     change MulOpposite.op c • M.d x = M.d (MulOpposite.op c • x)
     refine DirectSum.Decomposition.inductionOn M.grading (by simp) (fun {i} y => ?_)
       (fun y y' hy hy' => by rw [map_add, smul_add, hy, hy', smul_add, map_add]) x
-    rw [M.leibniz i 0 y c y.2 hc.mem, hc.d_eq, MulOpposite.op_zero, zero_smul, smul_zero,
+    rw [M.leibniz i 0 y c y.property hc.mem, hc.d_eq, MulOpposite.op_zero, zero_smul, smul_zero,
       add_zero]
 
 /-- The endomorphism `centralSMul hc M` sends `x` to `x c`. -/

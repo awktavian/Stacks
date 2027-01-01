@@ -178,14 +178,14 @@ theorem cohomologicalGradeDecompose_coe [GradedRing 𝒜] (y : ⨁ n : ℤ, coho
     · obtain ⟨k, rfl⟩ := Int.exists_eq_neg_ofNat hn
       have hx : (x : A) ∈ 𝒜 k := by
         rw [← cohomologicalGrade_neg_natCast 𝒜 k]
-        exact x.2
+        exact x.property
       have hdec : DirectSum.decompose 𝒜 (x : A) =
           DirectSum.of _ k (⟨(x : A), hx⟩ : 𝒜 k) :=
         DirectSum.decompose_coe 𝒜 (⟨(x : A), hx⟩ : 𝒜 k)
       rw [cohomologicalGradeDecompose_apply, hdec, toCohomologicalGradeDirectSum_of]
       exact congrArg (fun z => DirectSum.of _ (-(k : ℤ)) z) (Subtype.ext rfl)
     · have hx0 : x = 0 :=
-        Subtype.ext (eq_zero_of_mem_cohomologicalGrade_of_pos 𝒜 (by omega) x.2)
+        Subtype.ext (eq_zero_of_mem_cohomologicalGrade_of_pos 𝒜 (by omega) x.property)
       rw [hx0]
       simp
   exact DFunLike.congr_fun h y

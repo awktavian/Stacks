@@ -242,8 +242,8 @@ theorem injective_onH₁_baseChange_of_flat {f : ChainMap A B}
     rw [ker_baseChange_eq_range_baseChange_subtype T A] at h2
     exact LinearMap.mem_range.mp h2
   intro ξ η hξη
-  obtain ⟨w, hw⟩ := hsub ξ.1 ξ.2
-  obtain ⟨w', hw'⟩ := hsub η.1 η.2
+  obtain ⟨w, hw⟩ := hsub ξ.val ξ.property
+  obtain ⟨w', hw'⟩ := hsub η.val η.property
   have key : LinearMap.baseChange T (H₁ B).subtype (LinearMap.baseChange T f.onH₁ w) =
       LinearMap.baseChange T (H₁ B).subtype (LinearMap.baseChange T f.onH₁ w') := by
     rw [← baseChange_f₁_baseChange_subtype T f, ← baseChange_f₁_baseChange_subtype T f, hw, hw']
@@ -322,6 +322,7 @@ homotopic.  Stacks 07D4 gives injectivity of the whole degree-`1` component for 
 `β.comp α` induced by the canonical presentation `α` of `B` over `A` and a finite presentation
 `β` of `C` over `B`; the comparison of that presentation with the canonical presentation of `C`
 over `A` is a quasi-isomorphism by Stacks 00S1 (4), and injectivity on `H₁` is inherited. -/
+@[stacks 07D4 "the zero on the left of the 00S2 sequence, over the canonical presentations"]
 theorem injective_onH₁_nlExtensionBaseChangeMap_of_isLocalCompleteIntersection
     (h : RingHom.IsLocalCompleteIntersection (algebraMap B C))
     (hom : (Generators.self A B).toExtension.Hom (Generators.self A C).toExtension) :

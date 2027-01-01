@@ -33,7 +33,7 @@ This file is the one line that puts them together, and the monoidal structures t
 `PullbackCoherence` is a `Prop`, so the assembly is a theorem and its three fields are the three
 named proofs with no transport: each of them is stated character for character as the
 corresponding field, at the structure's own four independent universes
-(`X : RingedTopos.{v, u, w}`, `Y : RingedTopos.{v', u', w'}`).
+(`X : RingedSite.{u, v, w}`, `Y : RingedSite.{u', v', w'}`).
 
 `pushforwardModulesLaxMonoidal` is an **instance**; `pullbackMonoidal` is not. The pushforward
 carries no other lax monoidal structure that instance search can find, and consumers of the
@@ -59,7 +59,7 @@ attribute [local instance] Stacks.SheafOfModules.Strict.monoidalUnderlyingRingSh
 
 namespace Stacks.SheafOfModules.RingedToposPullback
 
-variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
+variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w'}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w'})]

@@ -148,31 +148,27 @@ variable [HasWeakSheafify J AddCommGrpCat.{w}] [J.WEqualsLocallyBijective AddCom
 /-- **The unit `M ⟶ A₂ ⊗_{A₁} M` of the extension/restriction of scalars adjunction of Stacks
 03CZ is locally injective** when `θ` is locally faithfully flat.
 
-The unit is the presheaf-level change-of-rings unit followed by a sheafification unit
+The unit is the presheaf-level change-of-rings unit followed by the unit of the sealed
+sheafification `Stacks.SheafOfModules.Tensor.sheafification`
 (`Stacks.Sheaves.RingedToposModules.forget_map_extendRestrictScalarsAdjunction_unit_app`); the
 first factor is locally injective by
 `Stacks.Sheaves.RingedToposModules.isLocallyInjective_changeOfRingsAdjunction_unit_app` and the
-second unconditionally. -/
+second unconditionally, by
+`Stacks.Sheaves.RingedToposModules.isLocallyInjective_commRingSheafificationAdjunction_unit_app`. -/
 public theorem isLocallyInjective_extendScalars_unit_app (hθ : LocallyFaithfullyFlat J θ)
     (M : SheafOfModules.{w} (commRingSheaf J A₁ h₁)) :
     PresheafOfModules.IsLocallyInjective J
       ((SheafOfModules.forget (commRingSheaf J A₁ h₁)).map
         ((extendRestrictScalarsAdjunction J θ h₁ h₂).unit.app M)) := by
-  set u₂ := (PresheafOfModules.sheafificationAdjunction
-    (R := commRingSheaf J A₂ h₂) (𝟙 _)).unit.app ((changeOfRings θ).obj M.val)
   have h2 : Presheaf.IsLocallyInjective J
-      ((PresheafOfModules.toPresheaf (ringPresheaf A₁)).map ((restrictScalars θ).map u₂)) :=
-    inferInstanceAs (Presheaf.IsLocallyInjective J
-      ((PresheafOfModules.toPresheaf (ringPresheaf A₂)).map u₂))
-  have fac : (PresheafOfModules.toPresheaf (ringPresheaf A₁)).map
-        ((changeOfRingsAdjunction θ).unit.app M.val) ≫
-      (PresheafOfModules.toPresheaf (ringPresheaf A₁)).map ((restrictScalars θ).map u₂) =
-      (PresheafOfModules.toPresheaf (ringPresheaf A₁)).map
-        ((SheafOfModules.forget (commRingSheaf J A₁ h₁)).map
-          ((extendRestrictScalarsAdjunction J θ h₁ h₂).unit.app M)) := by
-    rw [forget_map_extendRestrictScalarsAdjunction_unit_app]
-    exact ((PresheafOfModules.toPresheaf (ringPresheaf A₁)).map_comp _ _).symm
-  exact (Presheaf.isLocallyInjective_iff_of_fac J fac).2
+      ((PresheafOfModules.toPresheaf (ringPresheaf A₁)).map ((restrictScalars θ).map
+        ((commRingSheafificationAdjunction J A₂ h₂).unit.app ((changeOfRings θ).obj M.val)))) :=
+    isLocallyInjective_commRingSheafificationAdjunction_unit_app J A₂ h₂
+      ((changeOfRings θ).obj M.val)
+  exact (Presheaf.isLocallyInjective_iff_of_fac J
+    (((PresheafOfModules.toPresheaf (ringPresheaf A₁)).map_comp _ _).symm.trans
+      (congrArg (PresheafOfModules.toPresheaf (ringPresheaf A₁)).map
+        (forget_map_extendRestrictScalarsAdjunction_unit_app J θ h₁ h₂ M).symm))).2
     (isLocallyInjective_changeOfRingsAdjunction_unit_app J θ hθ M.val)
 
 end Sheaves

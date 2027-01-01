@@ -167,7 +167,7 @@ theorem exists_eq_prod_one_sub_C_mul_X {K : Type*} [Field K] [IsAlgClosed K] (P 
     rw [coeff_reflect, revAt_le (le_refl N), Nat.sub_self, h0]
   have hle : (reflect N P).natDegree ≤ N := by
     refine natDegree_le_iff_coeff_eq_zero.2 fun m hm => ?_
-    rw [coeff_reflect, revAt_of_lt hm]
+    rw [coeff_reflect, revAt_eq_self_of_lt hm]
     exact coeff_eq_zero_of_natDegree_lt hm
   have hdegeq : (reflect N P).natDegree = N :=
     le_antisymm hle (le_natDegree_of_ne_zero (by simp [hcoeffN]))
@@ -175,10 +175,10 @@ theorem exists_eq_prod_one_sub_C_mul_X {K : Type*} [Field K] [IsAlgClosed K] (P 
   set s := (reflect N P).roots
   have hcard : s.card = N := by rw [IsAlgClosed.card_roots_eq_natDegree, hdegeq]
   have hlen : s.toList.length = N := by rw [Multiset.length_toList, hcard]
-  set α : Fin N → K := fun i => s.toList[i.1]'(by rw [hlen]; exact i.2)
+  set α : Fin N → K := fun i => s.toList[i.val]'(by rw [hlen]; exact i.isLt)
   have hprod : ∏ i, (X - C (α i)) = reflect N P := by
     rw [← prod_multiset_X_sub_C_of_monic_of_roots_card_eq hmonic (by rw [hcard, hdegeq])]
-    have h1 : ∏ i : Fin s.toList.length, (X - C (s.toList[i.1])) =
+    have h1 : ∏ i : Fin s.toList.length, (X - C (s.toList[i.val])) =
         (s.toList.map fun a => X - C a).prod := by
       rw [← List.prod_ofFn]
       congr 1

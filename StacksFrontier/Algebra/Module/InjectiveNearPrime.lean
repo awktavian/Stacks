@@ -94,8 +94,8 @@ theorem exists_notMem_injective_baseChange_of_injective_residueField
     (h ∘ₗ b) ((s : R) • LinearMap.id) hcomp
   refine ⟨(t : R) * s, fun hmem => ?_, fun B _ _ hunit => ?_⟩
   · rcases (Ideal.IsPrime.mem_or_mem ‹p.IsPrime› hmem) with h' | h'
-    · exact t.2 h'
-    · exact s.2 h'
+    · exact t.property h'
+    · exact s.property h'
   · intro x y hxy
     have key : ∀ z : B ⊗[R] M, (((t : R) * s : R) • z) =
         (t : R) • ((h.baseChange B) ((b.baseChange B) z)) := by

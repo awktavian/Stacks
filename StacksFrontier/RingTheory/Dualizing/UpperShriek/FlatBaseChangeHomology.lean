@@ -106,7 +106,7 @@ private theorem homologicalHomologyFunctor_linear {R : Type u} [CommRing R] (i :
     Functor.Linear R
       (HomologicalComplex.homologyFunctor (ModuleCat.{w} R) (ComplexShape.up ℤ) i) where
   map_smul f r := by
-    show ShortComplex.homologyMap
+    change ShortComplex.homologyMap
       ((HomologicalComplex.shortComplexFunctor (ModuleCat.{w} R) (ComplexShape.up ℤ) i).map
         (r • f)) = _
     rw [show (HomologicalComplex.shortComplexFunctor (ModuleCat.{w} R)
@@ -143,7 +143,7 @@ theorem coextendScalars_map_smul_id (a : A) (M : ModuleCat.{max v uA uB} A) :
     (ModuleCat.coextendScalars.{uA, uB, max v uA uB} f).map (a • 𝟙 M) = f a • 𝟙 _ := by
   ext φ x
   let x' : B := x
-  show a • φ x = φ (x' * f a)
+  change a • φ x = φ (x' * f a)
   rw [mul_comm]
   exact (φ.map_smul a x).symm
 
@@ -188,12 +188,9 @@ theorem derivedHom_map_smul_id (a : A)
     dsimp only [Functor.comp_map] at hn
     rw [h1, ← hn, Functor.mapHomotopyCategory_map, h2]
     simp only [Functor.map_smul, CategoryTheory.Functor.map_id, Linear.comp_smul]
-    have h3 : ∀ X : HomotopyCategory (ModuleCat.{max v uA uB} B) (.up ℤ),
-        DerivedCategory.Qh.map (f a • 𝟙 X) = f a • 𝟙 (DerivedCategory.Qh.obj X) := fun X =>
-      functor_map_smul_id _ _ _
-    refine (congrArg (fun t => t ≫ (derivedHomComparison.{uA, uB, v} f).app _) (h3 _)).trans ?_
-    simp only [Linear.smul_comp, Category.id_comp]
-    exact congrArg (fun t => f a • t) (Category.comp_id _).symm
+    rw [Linear.smul_comp]
+    congr 1
+    erw [CategoryTheory.Functor.map_id, Category.id_comp, Category.comp_id]
   exact congrArg (fun γ : I ⟶ I => γ.app Y) key
 
 /-- Derived restriction of scalars carries multiplication by `f a` to multiplication by `a`. -/
@@ -337,18 +334,7 @@ theorem homology_map_adj_counit (n : ℤ) (V : DerivedCategory (ModuleCat.{max v
       at hc hQ hR hE hN hnat hcancel hcore ⊢
     rw [hc, Functor.map_comp, Functor.map_comp, hQ, hR]
     simp only [Functor.map_comp, Category.assoc, Category.id_comp]
-    simp only [reassoc_of% hN, hE, Category.assoc]
-    have hnat2 : (E g).map (cR ≫ (Rs g).map (hS.inv.app K)) ≫
-        adj₀.counit.app (H.obj (DerivedCategory.Q.obj K)) =
-        (E g).map cR ≫ adj₀.counit.app (K.homology n) ≫ hS.inv.app K :=
-      (congrArg (fun t => t ≫ adj₀.counit.app (H.obj (DerivedCategory.Q.obj K)))
-        ((E g).map_comp cR ((Rs g).map (hS.inv.app K)))).trans
-          ((Category.assoc _ _ _).trans (congrArg (fun t => (E g).map cR ≫ t) hnat))
-    refine whisker_eq _ (whisker_eq _ (whisker_eq _ ?_))
-    refine (Category.assoc _ _ _).trans (Eq.trans ?_ (Category.assoc _ _ _).symm)
-    refine whisker_eq cE ?_
-    exact (Category.assoc _ _ _).trans (hnat2.symm.trans ((Category.id_comp _).symm.trans
-      ((congrArg (fun t => t ≫ _) hcancel.symm).trans (Category.assoc _ _ _))))
+    simp only [reassoc_of% hN, hE, Category.assoc, reassoc_of% hcancel, hnat]
   have := NatTrans.congr_app key V
   dsimp only [NatTrans.comp_app, Functor.whiskerLeft_app, Functor.whiskerRight_app,
     Functor.associator_hom_app, Functor.associator_inv_app, Functor.comp_obj,
@@ -412,7 +398,8 @@ theorem isIso_of_homEquiv_eq_comp {X : DerivedCategory (ModuleCat.{max v u} R)}
   have hφφ' : (Rs g).map φ' = φ := rfl
   have hiso : IsIso φ' := by
     have : IsIso φ := by simp only [φ]; infer_instance
-    rwa [ConcreteCategory.isIso_iff_bijective] at this ⊢
+    rw [ConcreteCategory.isIso_iff_bijective] at this ⊢
+    exact this
   have hf₁ : f₁ = ((adj g).homEquiv _ _).symm ((adj g).homEquiv _ _ f₂ ≫ θ) := by
     rw [← h, Equiv.symm_apply_apply]
   have key : H.map f₁ = H.map f₂ ≫ φ' := by
@@ -424,7 +411,7 @@ theorem isIso_of_homEquiv_eq_comp {X : DerivedCategory (ModuleCat.{max v u} R)}
     dsimp only [Functor.comp_map, Functor.id_map] at hc
     simp only [Functor.map_comp, Category.assoc]
     refine whisker_eq _ (whisker_eq _ ?_)
-    show (E g).map (HR.map θ) ≫ (E g).map e.hom ≫ _ = (E g).map e.hom ≫ _ ≫ φ'
+    change (E g).map (HR.map θ) ≫ (E g).map e.hom ≫ _ = (E g).map e.hom ≫ _ ≫ φ'
     rw [← hc, hφφ', ← Functor.map_comp_assoc, hθe, Functor.map_comp_assoc]
   rw [key]
   infer_instance

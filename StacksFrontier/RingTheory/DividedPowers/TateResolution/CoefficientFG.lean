@@ -233,7 +233,7 @@ public theorem exists_insert_gradeStageModule_eq
     refine ⟨fun n => ((e (EvenVariableAlgebra.monomial n 1) :
       finiteVariableStage γ ι h.generator U) : A), fun m => ?_⟩
     refine gradeStageModule_eq_sup_of_decomposition h hPA S U (j.1 + 1) (Nat.succ_pos j.1) hSU _
-      (fun n => ?_) (fun n => (e _).2) (fun m' x hx0 hxU => ?_) m
+      (fun n => ?_) (fun n => (e _).property) (fun m' x hx0 hxU => ?_) m
     · have hmon : EvenVariableAlgebra.monomial n (1 : finiteVariableStage γ ι h.generator S) ∈
           EvenVariableAlgebra.grade Sᵢ (j.1 + 1) (n * (j.1 + 1)) := by
         rw [EvenVariableAlgebra.monomial_mem_grade_iff, ite_eq_left (le_refl (n * (j.1 + 1))),
@@ -253,7 +253,7 @@ public theorem exists_insert_gradeStageModule_eq
         exact (Finsupp.mem_support_iff.mp hn) hzn
       refine ⟨z.coeff.support,
         fun n => ((z.coeff n : finiteVariableStage γ ι h.generator S) : A), hle,
-        fun n hn => ⟨hcoe _ _ ?_, (z.coeff n).2⟩, ?_⟩
+        fun n hn => ⟨hcoe _ _ ?_, (z.coeff n).property⟩, ?_⟩
       · have := hzg n
         rwa [ite_eq_left (hle n hn)] at this
       · rw [← hzx]

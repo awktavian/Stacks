@@ -179,7 +179,8 @@ instance hasColimitsOfShape_discrete_nat_derivedCategory :
     HasColimitsOfShape (Discrete ℕ) (derivedCategory.{u, v, max u v w} A) :=
   haveI : HasColimitsOfShape (Discrete (ULift.{max u v w} ℕ))
       (derivedCategory.{u, v, max u v w} A) :=
-    (derivedCategory_hasProducts_and_hasCoproducts.{u, v, w} A).2 (ULift.{max u v w} ℕ)
+    (derivedCategory_hasProducts_and_hasCoproducts.{u, v, w} A).2.hasColimitsOfShape_discrete
+      (ULift.{max u v w} ℕ)
   hasColimitsOfShape_of_equivalence (Discrete.equivalence (Equiv.ulift.{max u v w, 0}))
 
 /-- **Tag 0FT9, part (2)** in the form a derived colimit consumes: the localization functor

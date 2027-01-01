@@ -60,7 +60,6 @@ variable
               f).mapHomologicalComplex (.up ℤ)).obj P) ≫
           (extensionOfScalarsComplexComp.{max uR uA, uM} f g).inv.app P)
 
-set_option backward.isDefEq.respectTransparency false in
 include hcomp in
 private def relativelyPerfectPseudofunctor
     {R₀ : Type uR} [CommRing R₀]
@@ -139,7 +138,6 @@ private def relativelyPerfectDiagramTransition
     smallSplitPseudofunctorMapIso.{uI, uJ, max uR uA uM + 1, max uR uA uM + 1, max uI uJ} E f
   exact h.symm.inverseCompIso (G := ei)
 
-set_option backward.isDefEq.respectTransparency false in
 include hcomp in
 private def relativelyPerfectLimitPseudofunctor
     {R₀ : Type uR} [CommRing R₀]
@@ -266,7 +264,7 @@ private lemma isIso_stageMap_comparison_app_of_flat
       ((ModuleCat.restrictScalars
         (algebraMap (diagram.obj ⟨PUnit.unit⟩) (stageAlgebra diagram A₀ ⟨PUnit.unit⟩))).obj
           (complex.X degree)) := by
-    show Module.Flat (F.obj source) ((ModuleCat.restrictScalars
+    change Module.Flat (F.obj source) ((ModuleCat.restrictScalars
       (algebraMap (F.obj source) (stageAlgebra F A₀ source))).obj (complex.X degree))
     infer_instance
   exact isIso_stage_comparison_app_of_flat cone A₀ ⟨PUnit.unit⟩ complex bound
@@ -766,21 +764,22 @@ lemma canonicalTransitionObject {source target : Index} (arrow : source ⟶ targ
       ((strictDiagram diagram).map arrow).toFunctor ⋙
       (canonicalStageEquivalence diagram target).functor).obj object =
         (diagram.map arrow.toLoc).toFunctor.obj object := by
-  show (diagram.map (𝟙 source ≫ arrow).toLoc).toFunctor.obj object = _
+  change (diagram.map (𝟙 source ≫ arrow).toLoc).toFunctor.obj object = _
   simp
 
-set_option linter.flexible false in
--- the rewrites below act on the goal `simp` has just unfolded
 /-- The components of `canonicalTransitionIso` are the `eqToHom` of the equalities
 `canonicalTransitionObject`. -/
 lemma canonicalTransitionIso_hom_app {source target : Index} (arrow : source ⟶ target)
     (object : diagram.obj ⟨source⟩) :
     (canonicalTransitionIso diagram arrow).hom.app object =
       eqToHom (canonicalTransitionObject diagram arrow object) := by
-  simp [canonicalTransitionIso, canonicalStageEquivalence, canonicalInverse,
-    pushEvaluationIso, comparison, Cat.Hom.toNatIso,
-    diagram.mapComp_id_left_hom_app, Strict.leftUnitor_eqToIso,
-    PrelaxFunctor.map₂_eqToHom]
+  simp only [canonicalStageEquivalence, canonicalInverse, inducedFunctor_obj, inducedFunctor_map,
+    InducedCategory.homMk_hom, Cat.Hom.toNatIso, Functor.comp_obj, canonicalTransitionIso,
+    pushEvaluationIso, Iso.trans_hom, Functor.isoWhiskerLeft_hom, Functor.isoWhiskerRight_hom,
+    NatTrans.comp_app, Functor.whiskerLeft_app, NatIso.ofComponents_hom_app, comparison,
+    Quiver.Hom.id_toLoc, Cat.Hom.comp_toFunctor, Iso.app_hom, diagram.mapComp_id_left_hom_app,
+    Strict.leftUnitor_eqToIso, eqToIso.hom, PrelaxFunctor.map₂_eqToHom, Cat.Hom₂.eqToHom_toNatTrans,
+    eqToHom_app, Cat.Hom.id_toFunctor, Functor.id_obj, Functor.whiskerRight_app, Category.assoc]
   rw [← Functor.map_comp]
   simp
 
@@ -794,8 +793,6 @@ lemma canonicalTransition_eq {source target : Index} (arrow : source ⟶ target)
   CategoryTheory.Functor.ext_of_iso (canonicalTransitionIso diagram arrow)
     (canonicalTransitionObject diagram arrow) (canonicalTransitionIso_hom_app diagram arrow)
 
-set_option linter.flexible false in
--- the subsequent `rw` rewrites in the goal `simp` has just unfolded
 /-- The unit coherence of `canonicalTransitionIso`: at the identity of `stage` it is the composite
 of the identity transport of `strictDiagram diagram`, the counit of `canonicalStageEquivalence`
 and the inverse unit isomorphism of `diagram`. -/
@@ -810,7 +807,10 @@ lemma canonicalTransition_id (stage : Index) (object : diagram.obj ⟨stage⟩) 
         (canonicalTransitionIso diagram (𝟙 stage)).hom.app object := by
   dsimp only
   rw [canonicalTransitionIso_hom_app]
-  simp [canonicalStageEquivalence, canonicalInverse]
+  simp only [canonicalStageEquivalence, canonicalInverse, inducedFunctor_obj, inducedFunctor_map,
+    InducedCategory.homMk_hom, Functor.id_obj, eqToIso.hom, eqToHom_app, Cat.Hom.toNatIso_hom,
+    Cat.Hom.id_toFunctor, Cat.Hom.hom_inv_id_toNatTrans_app, Category.comp_id, Functor.comp_obj,
+    Quiver.Hom.id_toLoc]
   rw [induced_eqToHom]
 
 /-- Conjugating the transport along an equality `first = alternate` by the composition
@@ -829,8 +829,6 @@ lemma mapComp_hom_transport {source middle target : LocallyDiscrete Index}
   subst alternate
   simp
 
-set_option linter.flexible false in
--- the rewrites below act on the goal `simp` has just unfolded
 /-- The composition coherence of `canonicalTransitionIso`: along `first ≫ second` it is the
 composite of the composition transport of `strictDiagram diagram`, the unit of
 `canonicalStageEquivalence`, the isomorphisms along `second` and `first`, and the inverse
@@ -856,10 +854,16 @@ lemma canonicalTransition_comp {source middle target : Index}
         (canonicalTransitionIso diagram (first ≫ second)).hom.app object := by
   dsimp only
   simp only [canonicalTransitionIso_hom_app]
-  simp [canonicalStageEquivalence, canonicalInverse, canonicalUnitIso,
-    strictDiagram, push, comparison, Cat.Hom.toNatIso,
-    diagram.mapComp_id_left_inv_app, Strict.leftUnitor_eqToIso,
-    PrelaxFunctor.map₂_eqToHom, Category.assoc, ← Functor.map_comp_assoc]
+  simp only [canonicalStageEquivalence, canonicalInverse, canonicalUnitIso, Functor.id_obj,
+    Functor.comp_obj, inducedFunctor_obj, Cat.Hom.id_toFunctor, Cat.Hom.toNatIso,
+    inducedFunctor_map, InducedCategory.homMk_hom, strictDiagram, push, comparison,
+    Cat.Hom.comp_toFunctor, Iso.app_hom, Iso.app_inv, Cat.of_α, Quiver.Hom.comp_toLoc,
+    Functor.toCatHom_toFunctor, eqToIso.hom, eqToHom_app, InducedCategory.eqToHom_hom,
+    NatIso.ofComponents_hom_app, InducedCategory.isoMk_hom, Iso.symm_hom, Quiver.Hom.id_toLoc,
+    diagram.mapComp_id_left_inv_app, Strict.leftUnitor_eqToIso, eqToIso.inv,
+    PrelaxFunctor.map₂_eqToHom, Cat.Hom₂.eqToHom_toNatTrans, ← Functor.map_comp_assoc,
+    Cat.Hom.inv_hom_id_toNatTrans_app, CategoryTheory.Functor.map_id, Category.id_comp,
+    eqToHom_naturality, Category.comp_id, Category.assoc, eqToHom_trans_assoc, eqToHom_refl]
   rw [mapComp_hom_transport diagram (Strict.id_comp first.toLoc) second.toLoc object]
   simp
 

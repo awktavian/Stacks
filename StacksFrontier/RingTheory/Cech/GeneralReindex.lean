@@ -550,7 +550,7 @@ include hα in
 `U ⊆ α(V)`. -/
 theorem isUnit_locTarget_cechSub {U : Finset (Fin r)} {V : Finset (Fin s)} (hU : U ⊆ V.image α)
     (y : cechSub f U) : IsUnit ((algebraMap R (Module.End R (cechMod g M V))) (y : R)) :=
-  isUnit_locTarget f g α hα M hU (cechSub_le_closure f le_rfl y.2)
+  isUnit_locTarget f g α hα M hU (cechSub_le_closure f le_rfl y.property)
 
 /-- **The localization lift.** For `U ⊆ α(V)` the unique `R`-linear map
 `M_{∏ i ∈ U, f i} → M_{∏ j ∈ V, g j}` compatible with the two localization maps out of `M`. -/
@@ -559,7 +559,7 @@ def locLift (U : Finset (Fin r)) (V : Finset (Fin s)) (hU : U ⊆ V.image α) :
   IsLocalizedModule.lift (Submonoid.closure (f '' (U : Set (Fin r))))
     (LocalizedModule.mkLinearMap (cechSub f U) M)
     (LocalizedModule.mkLinearMap (cechSub g V) M)
-    fun y => isUnit_locTarget f g α hα M hU y.2
+    fun y => isUnit_locTarget f g α hα M hU y.property
 
 /-- The localization lift extends the localization map of `M`. -/
 theorem locLift_mkLinearMap (U : Finset (Fin r)) (V : Finset (Fin s)) (hU : U ⊆ V.image α)
@@ -570,7 +570,7 @@ theorem locLift_mkLinearMap (U : Finset (Fin r)) (V : Finset (Fin s)) (hU : U �
     (Submonoid.closure (f '' (U : Set (Fin r))))
     (LocalizedModule.mkLinearMap (cechSub f U) M)
     (LocalizedModule.mkLinearMap (cechSub g V) M)
-    fun y => isUnit_locTarget f g α hα M hU y.2) m
+    fun y => isUnit_locTarget f g α hα M hU y.property) m
 
 /-- The localization lift fixes a fraction with denominator one. -/
 @[simp] theorem locLift_mk_one (U : Finset (Fin r)) (V : Finset (Fin s)) (hU : U ⊆ V.image α)
@@ -617,21 +617,21 @@ in which case the image has fewer than `p` elements and the component is zero. -
 def genTerm (p : ℕ) : cechTerm f M p →ₗ[R] cechTerm g M p :=
   (DirectSum.linearEquivFunOnFintype R _ _).symm.toLinearMap.comp
     (LinearMap.pi fun V : Idx s p =>
-      if h : (V.1.image α).card = p then
-        invSign α V.1 • (locLift f g α hα M (V.1.image α) V.1 Finset.Subset.rfl).comp
-          (DirectSum.component R (Idx r p) (fun U => cechMod f M U.1) ⟨V.1.image α, h⟩)
+      if h : (V.val.image α).card = p then
+        invSign α V.val • (locLift f g α hα M (V.val.image α) V.val Finset.Subset.rfl).comp
+          (DirectSum.component R (Idx r p) (fun U => cechMod f M U.val) ⟨V.val.image α, h⟩)
       else 0)
 
 /-- The components of the comparison map. -/
 @[simp] theorem genTerm_apply (p : ℕ) (x : cechTerm f M p) (V : Idx s p) :
     genTerm f g α hα M p x V =
-      if h : (V.1.image α).card = p then
-        invSign α V.1 •
-          locLift f g α hα M (V.1.image α) V.1 Finset.Subset.rfl (x ⟨V.1.image α, h⟩)
+      if h : (V.val.image α).card = p then
+        invSign α V.val •
+          locLift f g α hα M (V.val.image α) V.val Finset.Subset.rfl (x ⟨V.val.image α, h⟩)
       else 0 := by
-  change (if h : (V.1.image α).card = p then
-      invSign α V.1 • (locLift f g α hα M (V.1.image α) V.1 Finset.Subset.rfl).comp
-        (DirectSum.component R (Idx r p) (fun U => cechMod f M U.1) ⟨V.1.image α, h⟩)
+  change (if h : (V.val.image α).card = p then
+      invSign α V.val • (locLift f g α hα M (V.val.image α) V.val Finset.Subset.rfl).comp
+        (DirectSum.component R (Idx r p) (fun U => cechMod f M U.val) ⟨V.val.image α, h⟩)
       else 0) x = _
   split_ifs <;> rfl
 
@@ -644,21 +644,21 @@ theorem genTerm_congr_proof (hα' : ∀ j : Fin s, ∃ n : ℕ, f (α j) ∣ g j
 /-- The summand of the Čech differential of the comparison map belonging to an index `k` of `T`
 at which `α` is injective off `k`: it is the component of `x` at the image of `T ∖ k`, carried
 over by the localization lift. -/
-theorem genTerm_summand (p : ℕ) (x : cechTerm f M p) (T : Idx s (p + 1)) (k : T.1)
-    (A : Finset (Fin r)) (hA : (T.1.erase k.1).image α = A) (hAcard : A.card = p)
-    (hAsub : A ⊆ T.1.image α) :
-    cechSign T.1 k.1 • cechι g M (Finset.erase_subset k.1 T.1)
+theorem genTerm_summand (p : ℕ) (x : cechTerm f M p) (T : Idx s (p + 1)) (k : T.val)
+    (A : Finset (Fin r)) (hA : (T.val.erase k.val).image α = A) (hAcard : A.card = p)
+    (hAsub : A ⊆ T.val.image α) :
+    cechSign T.val k.val • cechι g M (Finset.erase_subset k.val T.val)
         (genTerm f g α hα M p x (idxErase T k)) =
-      (cechSign T.1 k.1 * invSign α (T.1.erase k.1)) •
-        locLift f g α hα M A T.1 hAsub (x ⟨A, hAcard⟩) := by
+      (cechSign T.val k.val * invSign α (T.val.erase k.val)) •
+        locLift f g α hα M A T.val hAsub (x ⟨A, hAcard⟩) := by
   subst hA
   rw [genTerm_apply, dite_eq_left hAcard, map_zsmul, cechι_locLift, smul_smul]
 
 /-- A summand of the Čech differential of the comparison map vanishes at an index `k` of `T` at
 which `α` is not injective off `k`. -/
-theorem genTerm_summand_zero (p : ℕ) (x : cechTerm f M p) (T : Idx s (p + 1)) (k : T.1)
-    (hk : ¬ ((T.1.erase k.1).image α).card = p) :
-    cechSign T.1 k.1 • cechι g M (Finset.erase_subset k.1 T.1)
+theorem genTerm_summand_zero (p : ℕ) (x : cechTerm f M p) (T : Idx s (p + 1)) (k : T.val)
+    (hk : ¬ ((T.val.erase k.val).image α).card = p) :
+    cechSign T.val k.val • cechι g M (Finset.erase_subset k.val T.val)
       (genTerm f g α hα M p x (idxErase T k)) = 0 := by
   rw [genTerm_apply, dite_eq_right hk, map_zero]
   exact zsmul_zero _
@@ -672,68 +672,71 @@ theorem genTerm_comm (p : ℕ) (x : cechTerm f M p) :
   refine DirectSum.ext_component R fun T => ?_
   change genTerm f g α hα M (p + 1) (cechD f M p x) T
     = cechD g M p (genTerm f g α hα M p x) T
-  have hecard : ∀ k : T.1, (T.1.erase k.1).card = p := fun k => by
-    rw [Finset.card_erase_of_mem k.2, T.2]
+  have hecard : ∀ k : T.val, (T.val.erase k.val).card = p := fun k => by
+    rw [Finset.card_erase_of_mem k.property, T.property]
     omega
   rw [genTerm_apply]
-  by_cases hT : (T.1.image α).card = p + 1
+  by_cases hT : (T.val.image α).card = p + 1
   · rw [dite_eq_left hT]
-    have hinj : Set.InjOn α ↑T.1 := Finset.card_image_iff.mp (by rw [hT, T.2])
+    have hinj : Set.InjOn α ↑T.val := Finset.card_image_iff.mp (by rw [hT, T.property])
     simp only [cechD_component, map_sum, map_zsmul]
     rw [@Finset.smul_sum ℤ _ _ _ (AddCommGroup.toIntModule _).toDistribMulAction.toDistribSMul]
     simp only [smul_smul, locLift_cechι]
     symm
     refine Finset.sum_bij
-      (fun (k : ↥T.1) _ => (⟨α k.1, Finset.mem_image_of_mem α k.2⟩ : ↥(T.1.image α)))
+      (fun (k : ↥T.val) _ => (⟨α k.val, Finset.mem_image_of_mem α k.property⟩ : ↥(T.val.image α)))
       (fun k _ => Finset.mem_univ _) (fun a _ b _ hab => ?_) (fun b _ => ?_) (fun k _ => ?_)
-    · exact Subtype.ext (hinj a.2 b.2 (congrArg Subtype.val hab))
-    · obtain ⟨j, hj, hjb⟩ := Finset.mem_image.mp b.2
+    · exact Subtype.ext (hinj a.property b.property (congrArg Subtype.val hab))
+    · obtain ⟨j, hj, hjb⟩ := Finset.mem_image.mp b.property
       exact ⟨⟨j, hj⟩, Finset.mem_univ _, Subtype.ext hjb⟩
-    · rw [genTerm_summand f g α hα M p x T k ((T.1.image α).erase (α k.1))
-          (image_erase_of_injOn hinj k.2)
-          (by rw [Finset.card_erase_of_mem (Finset.mem_image_of_mem α k.2), hT]; omega)
+    · rw [genTerm_summand f g α hα M p x T k ((T.val.image α).erase (α k.val))
+          (image_erase_of_injOn hinj k.property)
+          (by rw [Finset.card_erase_of_mem (Finset.mem_image_of_mem α k.property), hT]; omega)
           (Finset.erase_subset _ _),
-        cechSign_mul_invSign_erase α k.2 hinj]
+        cechSign_mul_invSign_erase α k.property hinj]
   · rw [dite_eq_right hT]
-    have hdeg : (T.1.image α).card < T.1.card := by
-      have h1 : (T.1.image α).card ≤ T.1.card := Finset.card_image_le
-      rw [T.2] at h1 ⊢
+    have hdeg : (T.val.image α).card < T.val.card := by
+      have h1 : (T.val.image α).card ≤ T.val.card := Finset.card_image_le
+      rw [T.property] at h1 ⊢
       omega
     rw [cechD_component]
     symm
     refine Finset.sum_involution
-      (fun (k : ↥T.1) _ => (⟨pairSwap α T.1 k.1, pairSwap_mem k.2⟩ : ↥T.1)) ?_ ?_ ?_ ?_
+      (fun (k : ↥T.val) _ => (⟨pairSwap α T.val k.val, pairSwap_mem k.property⟩ : ↥T.val))
+      ?_ ?_ ?_ ?_
     · intro k _
-      by_cases hk : ((T.1.erase k.1).image α).card = (T.1.erase k.1).card
-      · have hkc : ((T.1.erase k.1).image α).card = p := by rw [hk, hecard k]
-        have hm : pairSwap α T.1 k.1 ∈ T.1 := pairSwap_mem k.2
-        have hmc : ((T.1.erase (pairSwap α T.1 k.1)).image α).card
-            = (T.1.erase (pairSwap α T.1 k.1)).card := by
+      by_cases hk : ((T.val.erase k.val).image α).card = (T.val.erase k.val).card
+      · have hkc : ((T.val.erase k.val).image α).card = p := by rw [hk, hecard k]
+        have hm : pairSwap α T.val k.val ∈ T.val := pairSwap_mem k.property
+        have hmc : ((T.val.erase (pairSwap α T.val k.val)).image α).card
+            = (T.val.erase (pairSwap α T.val k.val)).card := by
           rw [pairSwap_of_card hk]
-          exact coincidenceMate_card k.2 hdeg hk
-        have himg1 : (T.1.erase k.1).image α = T.1.image α := image_erase_eq_image k.2 hdeg hk
-        have himg2 : (T.1.erase (pairSwap α T.1 k.1)).image α = T.1.image α :=
+          exact coincidenceMate_card k.property hdeg hk
+        have himg1 : (T.val.erase k.val).image α = T.val.image α :=
+          image_erase_eq_image k.property hdeg hk
+        have himg2 : (T.val.erase (pairSwap α T.val k.val)).image α = T.val.image α :=
           image_erase_eq_image hm hdeg hmc
-        have hpcard : (T.1.image α).card = p := by rwa [← himg1]
-        rw [genTerm_summand f g α hα M p x T k (T.1.image α) himg1 hpcard Finset.Subset.rfl,
-          genTerm_summand f g α hα M p x T ⟨pairSwap α T.1 k.1, pairSwap_mem k.2⟩
-            (T.1.image α) himg2 hpcard Finset.Subset.rfl, ← add_smul,
-          pairSwap_sign k.2 hdeg hk, zero_smul]
-      · have hk' : ¬ ((T.1.erase k.1).image α).card = p := by rwa [hecard k] at hk
-        have hk2 : ¬ ((T.1.erase (pairSwap α T.1 k.1)).image α).card = p := by
+        have hpcard : (T.val.image α).card = p := by rwa [← himg1]
+        rw [genTerm_summand f g α hα M p x T k (T.val.image α) himg1 hpcard Finset.Subset.rfl,
+          genTerm_summand f g α hα M p x T ⟨pairSwap α T.val k.val, pairSwap_mem k.property⟩
+            (T.val.image α) himg2 hpcard Finset.Subset.rfl, ← add_smul,
+          pairSwap_sign k.property hdeg hk, zero_smul]
+      · have hk' : ¬ ((T.val.erase k.val).image α).card = p := by rwa [hecard k] at hk
+        have hk2 : ¬ ((T.val.erase (pairSwap α T.val k.val)).image α).card = p := by
           rw [pairSwap_of_not_card hk]
           exact hk'
         rw [genTerm_summand_zero f g α hα M p x T k hk',
-          genTerm_summand_zero f g α hα M p x T ⟨pairSwap α T.1 k.1, pairSwap_mem k.2⟩ hk2]
+          genTerm_summand_zero f g α hα M p x T
+              ⟨pairSwap α T.val k.val, pairSwap_mem k.property⟩ hk2]
         exact add_zero 0
     · intro k _ hne
-      by_cases hk : ((T.1.erase k.1).image α).card = (T.1.erase k.1).card
+      by_cases hk : ((T.val.erase k.val).image α).card = (T.val.erase k.val).card
       · intro he
-        exact pairSwap_ne k.2 hdeg hk (congrArg Subtype.val he)
+        exact pairSwap_ne k.property hdeg hk (congrArg Subtype.val he)
       · exact absurd
           (genTerm_summand_zero f g α hα M p x T k (by rwa [hecard k] at hk)) hne
     · exact fun k _ => Finset.mem_univ _
-    · exact fun k _ => Subtype.ext (pairSwap_pairSwap k.2 hdeg)
+    · exact fun k _ => Subtype.ext (pairSwap_pairSwap k.property hdeg)
 
 /-! ### The comparison map of complexes -/
 
@@ -755,8 +758,8 @@ def cechGenMap : cechComplex f M ⟶ cechComplex g M where
 /-- The component of the comparison map depends on the index set only through its value, not
 through the proof that the value has the right cardinality. -/
 theorem locLift_component_congr {p : ℕ} {U U' : Idx r p} (hUU : U = U') (V : Finset (Fin s))
-    (hU : U.1 ⊆ V.image α) (hU' : U'.1 ⊆ V.image α) (x : cechTerm f M p) :
-    locLift f g α hα M U.1 V hU (x U) = locLift f g α hα M U'.1 V hU' (x U') := by
+    (hU : U.val ⊆ V.image α) (hU' : U'.val ⊆ V.image α) (x : cechTerm f M p) :
+    locLift f g α hα M U.val V hU (x U) = locLift f g α hα M U'.val V hU' (x U') := by
   subst hUU
   rfl
 
@@ -781,25 +784,25 @@ theorem cechGenMap_congr_proof (hα' : ∀ j : Fin s, ∃ n : ℕ, f (α j) ∣ 
 single summand indexed by the empty set, which is `M` itself.  This is what makes the comparison
 compatible with the augmentations of the two Čech complexes. -/
 theorem genTerm_lof_zero (m : M) :
-    genTerm f g α hα M 0 (DirectSum.lof R (Idx r 0) (fun U => cechMod f M U.1) default
+    genTerm f g α hα M 0 (DirectSum.lof R (Idx r 0) (fun U => cechMod f M U.val) default
         (LocalizedModule.mkLinearMap (cechSub f (∅ : Finset (Fin r))) M m)) =
-      DirectSum.lof R (Idx s 0) (fun V => cechMod g M V.1) default
+      DirectSum.lof R (Idx s 0) (fun V => cechMod g M V.val) default
         (LocalizedModule.mkLinearMap (cechSub g (∅ : Finset (Fin s))) M m) := by
   refine DirectSum.ext_component R fun V => ?_
   obtain rfl : V = default := Subsingleton.elim _ _
   rw [DirectSum.component.lof_self, ← DirectSum.apply_eq_component, genTerm_apply]
-  have hempty : (default : Idx s 0).1 = (∅ : Finset (Fin s)) := rfl
-  have h0 : ((default : Idx s 0).1.image α).card = 0 := by
+  have hempty : (default : Idx s 0).val = (∅ : Finset (Fin s)) := rfl
+  have h0 : ((default : Idx s 0).val.image α).card = 0 := by
     rw [hempty, Finset.image_empty, Finset.card_empty]
   rw [dite_eq_left h0]
-  have h1 : (DirectSum.lof R (Idx r 0) (fun U => cechMod f M U.1) default
+  have h1 : (DirectSum.lof R (Idx r 0) (fun U => cechMod f M U.val) default
         (LocalizedModule.mkLinearMap (cechSub f (∅ : Finset (Fin r))) M m))
-      ⟨(default : Idx s 0).1.image α, h0⟩ = LocalizedModule.mk m 1 := by
-    rw [Subsingleton.elim (⟨(default : Idx s 0).1.image α, h0⟩ : Idx r 0) default,
+      ⟨(default : Idx s 0).val.image α, h0⟩ = LocalizedModule.mk m 1 := by
+    rw [Subsingleton.elim (⟨(default : Idx s 0).val.image α, h0⟩ : Idx r 0) default,
       DirectSum.apply_eq_component (R := R)]
     exact (DirectSum.component.lof_self R (default : Idx r 0) _).trans
       (LocalizedModule.mkLinearMap_apply _ _ m)
-  have h2 : invSign α (default : Idx s 0).1 = 1 := by rw [hempty, invSign_empty]
+  have h2 : invSign α (default : Idx s 0).val = 1 := by rw [hempty, invSign_empty]
   rw [h1, h2, locLift_mk_one, one_zsmul, LocalizedModule.mkLinearMap_apply]
 
 /-! ### Functoriality -/
@@ -823,30 +826,30 @@ theorem genTerm_comp {t : ℕ} (h : Fin t → R) (β : Fin t → Fin s)
     (genTerm g h β hβ M p).comp (genTerm f g α hα M p) = genTerm f h (α ∘ β) hαβ M p := by
   refine LinearMap.ext fun x => DirectSum.ext_component R fun W => ?_
   change genTerm g h β hβ M p (genTerm f g α hα M p x) W = genTerm f h (α ∘ β) hαβ M p x W
-  have himage : (W.1.image β).image α = W.1.image (α ∘ β) := Finset.image_image
+  have himage : (W.val.image β).image α = W.val.image (α ∘ β) := Finset.image_image
   rw [genTerm_apply, genTerm_apply]
-  by_cases hW : (W.1.image β).card = p
+  by_cases hW : (W.val.image β).card = p
   · rw [dite_eq_left hW, genTerm_apply]
-    by_cases hA : ((W.1.image β).image α).card = p
-    · have hC : (W.1.image (α ∘ β)).card = p := by rwa [← himage]
+    by_cases hA : ((W.val.image β).image α).card = p
+    · have hC : (W.val.image (α ∘ β)).card = p := by rwa [← himage]
       rw [dite_eq_left hA, dite_eq_left hC, map_zsmul, smul_smul,
         locLift_locLift f g α hα M h β hβ hαβ Finset.Subset.rfl Finset.Subset.rfl
           (le_of_eq himage),
         locLift_component_congr f h (α ∘ β) hαβ M
-          (show (⟨(W.1.image β).image α, hA⟩ : Idx r p) = ⟨W.1.image (α ∘ β), hC⟩ from
-            Subtype.ext himage) W.1 _ _ x,
-        invSign_comp α β W.1 (Finset.card_image_iff.mp (by rw [hW, W.2]))
+          (show (⟨(W.val.image β).image α, hA⟩ : Idx r p) = ⟨W.val.image (α ∘ β), hC⟩ from
+            Subtype.ext himage) W.val _ _ x,
+        invSign_comp α β W.val (Finset.card_image_iff.mp (by rw [hW, W.property]))
           (Finset.card_image_iff.mp (by rw [hA, hW]))]
-    · have hC : ¬ (W.1.image (α ∘ β)).card = p := by rwa [← himage]
+    · have hC : ¬ (W.val.image (α ∘ β)).card = p := by rwa [← himage]
       rw [dite_eq_right hA, dite_eq_right hC, map_zero]
       exact zsmul_zero _
-  · have hle : (W.1.image β).card ≤ p := by
-      have h1 : (W.1.image β).card ≤ W.1.card := Finset.card_image_le
-      rw [W.2] at h1
+  · have hle : (W.val.image β).card ≤ p := by
+      have h1 : (W.val.image β).card ≤ W.val.card := Finset.card_image_le
+      rw [W.property] at h1
       omega
-    have hC : ¬ (W.1.image (α ∘ β)).card = p := by
+    have hC : ¬ (W.val.image (α ∘ β)).card = p := by
       rw [← himage]
-      have h2 : ((W.1.image β).image α).card ≤ (W.1.image β).card := Finset.card_image_le
+      have h2 : ((W.val.image β).image α).card ≤ (W.val.image β).card := Finset.card_image_le
       omega
     rw [dite_eq_right hW, dite_eq_right hC]
 
@@ -877,13 +880,13 @@ theorem genTerm_id (hf : ∀ j : Fin r, ∃ n : ℕ, f (id j) ∣ f j ^ n) (p : 
     genTerm f f id hf M p = LinearMap.id := by
   refine LinearMap.ext fun x => DirectSum.ext_component R fun V => ?_
   change genTerm f f id hf M p x V = x V
-  have himage : V.1.image (id : Fin r → Fin r) = V.1 := Finset.image_id
-  have hcard : (V.1.image (id : Fin r → Fin r)).card = p := by rw [himage]; exact V.2
+  have himage : V.val.image (id : Fin r → Fin r) = V.val := Finset.image_id
+  have hcard : (V.val.image (id : Fin r → Fin r)).card = p := by rw [himage]; exact V.property
   rw [genTerm_apply, dite_eq_left hcard,
     locLift_component_congr f f id hf M
-      (show (⟨V.1.image (id : Fin r → Fin r), hcard⟩ : Idx r p) = V from Subtype.ext himage)
-      V.1 Finset.Subset.rfl (by rw [himage]) x,
-    locLift_id f M hf V.1, invSign_id, one_zsmul, LinearMap.id_apply]
+      (show (⟨V.val.image (id : Fin r → Fin r), hcard⟩ : Idx r p) = V from Subtype.ext himage)
+      V.val Finset.Subset.rfl (by rw [himage]) x,
+    locLift_id f M hf V.val, invSign_id, one_zsmul, LinearMap.id_apply]
 
 /-- **Along the identity reindexing the comparison map of complexes is the identity.** -/
 theorem cechGenMap_id (hf : ∀ j : Fin r, ∃ n : ℕ, f (id j) ∣ f j ^ n) :

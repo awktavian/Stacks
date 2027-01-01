@@ -357,8 +357,9 @@ noncomputable def integralClosureRingEquivOfSquare (eR : R ≃+* R') (eE : E ≃
     apply eE.injective
     rw [eE.apply_symm_apply, hsq (eR.symm y), eR.apply_symm_apply]
   exact
-    { toFun := fun x => ⟨eE x.1, isIntegral_ringEquiv_square eR eE hsq x.2⟩
-      invFun := fun y => ⟨eE.symm y.1, isIntegral_ringEquiv_square eR.symm eE.symm hsq' y.2⟩
+    { toFun := fun x => ⟨eE x.val, isIntegral_ringEquiv_square eR eE hsq x.property⟩
+      invFun :=
+        fun y => ⟨eE.symm y.val, isIntegral_ringEquiv_square eR.symm eE.symm hsq' y.property⟩
       left_inv := fun x => Subtype.ext (by simp)
       right_inv := fun y => Subtype.ext (by simp)
       map_mul' := fun x y => Subtype.ext (by simp)

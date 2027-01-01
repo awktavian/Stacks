@@ -43,6 +43,11 @@ inverse-image sheaf of rings is the sheaf of rings underlying a presheaf of comm
 by `Stacks.Sheaves.RingedToposModules.pullbackRingSheaf_eq_commRingSheaf`, and because the
 structure sheaf of rings of the source is the one underlying its presheaf of commutative rings.
 
+The canonical local sections `pullbackGeneratorSection` are read on the unit of
+`Stacks.Sheaves.RingedToposModules.commRingSheafificationAdjunction`, the sealed sheafification in
+which extension of scalars ends, so the induced multiplication and unit of the pullback are the
+ones that `extendScalarsGradedAlgebra_mul_unit` and `extendScalarsGradedAlgebra_one_eval` give.
+
 ## References
 
 * [Stacks Project, Tag 03D6](https://stacks.math.columbia.edu/tag/03D6)
@@ -63,7 +68,7 @@ namespace Stacks.Sheaves.GradedAlgebraPullback
 
 universe w v u
 
-variable {X Y : RingedTopos.{v, u, w}}
+variable {X Y : RingedSite.{u, v, w}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w})]
@@ -135,7 +140,13 @@ pure tensor of a local section of the inverse image of a homogeneous piece, carr
 sheafification unit of the extension of scalars and then along the identification of the
 specified pullback with the module pullback. Extension of scalars is a sheafified tensor
 product, so these sections generate the pullback locally, and the multiplication and the unit
-of a pullback are pinned down by their values on them. -/
+of a pullback are pinned down by their values on them.
+
+The sheafification unit is the unit of
+`Stacks.Sheaves.RingedToposModules.commRingSheafificationAdjunction`, the sealed sheafification in
+which extension of scalars ends. On sections,
+`Stacks.Sheaves.RingedToposModules.extendScalarsIsoSheafification_hom_app_unit` compares it with
+Mathlib's sheafification unit. -/
 public noncomputable def pullbackGeneratorSection
     (A : SheafOfModules.GradedAlgebra.{w, w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
     (B : SheafOfModules.GradedAlgebra.{w, w} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O))
@@ -144,7 +155,8 @@ public noncomputable def pullbackGeneratorSection
     (A.piece n).val.obj U :=
   (eqToHom (h n).symm).val.app U
     (PresheafOfModules.Hom.app
-      (PresheafOfModules.sheafifyUnit (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf X.O).obj)
+      ((commRingSheafificationAdjunction X.J X.O.obj
+          (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property).unit.app
         ((changeOfRings (fSharpCommRing f)).obj (inverseImagePiece f B n).val)) U t)
 
 /-- **The multiplication of a specified pullback is the one induced by the original

@@ -102,7 +102,7 @@ theorem comp (S T : Submonoid R) (f : M →ₗ[R] M') (g : M' →ₗ[R] M'')
     [IsLocalizedModule S f] [IsLocalizedModule T g] :
     IsLocalizedModule (S ⊔ T) (g ∘ₗ f) where
   map_units x := by
-    obtain ⟨s, hs, t, ht, hst⟩ := Submonoid.mem_sup.mp x.2
+    obtain ⟨s, hs, t, ht, hst⟩ := Submonoid.mem_sup.mp x.property
     rw [← hst, map_mul]
     exact (isUnit_algebraMap_end_of_isLocalizedModule T g
       (IsLocalizedModule.map_units f ⟨s, hs⟩)).mul (IsLocalizedModule.map_units g ⟨t, ht⟩)
@@ -110,8 +110,8 @@ theorem comp (S T : Submonoid R) (f : M →ₗ[R] M') (g : M' →ₗ[R] M'')
     obtain ⟨⟨m', t⟩, e⟩ := IsLocalizedModule.surj T g y
     obtain ⟨⟨m, s⟩, e'⟩ := IsLocalizedModule.surj S f m'
     rw [Submonoid.smul_def] at e e'
-    refine ⟨⟨m, ⟨(s : R) * (t : R), Submonoid.mul_mem _ (Submonoid.mem_sup_left s.2)
-      (Submonoid.mem_sup_right t.2)⟩⟩, ?_⟩
+    refine ⟨⟨m, ⟨(s : R) * (t : R), Submonoid.mul_mem _ (Submonoid.mem_sup_left s.property)
+      (Submonoid.mem_sup_right t.property)⟩⟩, ?_⟩
     rw [Submonoid.smul_def]
     change ((s : R) * (t : R)) • y = g (f m)
     rw [mul_smul, e, ← map_smul, e']
@@ -120,8 +120,8 @@ theorem comp (S T : Submonoid R) (f : M →ₗ[R] M') (g : M' →ₗ[R] M'')
     rw [Submonoid.smul_def, Submonoid.smul_def, ← map_smul, ← map_smul] at ht
     obtain ⟨s, hs⟩ := IsLocalizedModule.exists_of_eq (S := S) (f := f) ht
     rw [Submonoid.smul_def, Submonoid.smul_def, smul_comm, smul_comm (s : R)] at hs
-    refine ⟨⟨(t : R) * (s : R), Submonoid.mul_mem _ (Submonoid.mem_sup_right t.2)
-      (Submonoid.mem_sup_left s.2)⟩, ?_⟩
+    refine ⟨⟨(t : R) * (s : R), Submonoid.mul_mem _ (Submonoid.mem_sup_right t.property)
+      (Submonoid.mem_sup_left s.property)⟩, ?_⟩
     rw [Submonoid.smul_def]
     change ((t : R) * (s : R)) • x₁ = ((t : R) * (s : R)) • x₂
     rw [mul_smul, mul_smul, hs]

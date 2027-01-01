@@ -198,7 +198,7 @@ private def tensorRestrictInvPairing :
                 ((SheafOfModules.restrictScalars a).obj G)))) //
       IsBilinearPairing (commRingSheaf J A₂ h₂) q } :=
   ⟨_, ((tensorSheafUniversalPairing ((SheafOfModules.restrictScalars a).obj F)
-      ((SheafOfModules.restrictScalars a).obj G)).2.restrictScalars (inv a)).precomp
+      ((SheafOfModules.restrictScalars a).obj G)).property.restrictScalars (inv a)).precomp
     ((restrictBackIso a).inv.app F) ((restrictBackIso a).inv.app G)⟩
 
 /-- **The inverse of the comparison of the two tensor products**, for an isomorphism `a` of
@@ -228,7 +228,7 @@ private lemma tensorSheafRestrictScalarsHom_comp_inv :
         ((SheafOfModules.restrictScalars a).obj G)))) (𝟙 _)
   have hpair := prod_map_compIso_inv_app_comp a (inv a) (IsIso.inv_hom_id a) F G
     (tensorSheafUniversalPairing ((SheafOfModules.restrictScalars a).obj F)
-      ((SheafOfModules.restrictScalars a).obj G)).1 _ _
+      ((SheafOfModules.restrictScalars a).obj G)).val _ _
     (comp_of_eq_id _ _ (moduleSheafFunctor_map_compIso_hom_app (inv a) a (IsIso.hom_inv_id a)
       ((((Stacks.SheafOfModules.Tensor.sheafTensor ⟨A₁, Presheaf.isSheaf_of_isSheaf_comp _ A₁
           (forget₂ CommRingCat RingCat) h₁⟩).obj ((SheafOfModules.restrictScalars a).obj F)).obj
@@ -258,10 +258,10 @@ the comparison is the morphism that pairing determines, and the inverse of the u
 property is natural in the sheaf of values. -/
 private lemma universalPairing_comp_tensorSheafRestrictScalarsHom :
     (tensorSheafUniversalPairing ((SheafOfModules.restrictScalars a).obj F)
-          ((SheafOfModules.restrictScalars a).obj G)).1 ≫
+          ((SheafOfModules.restrictScalars a).obj G)).val ≫
         (Sheaf.moduleSheafFunctor (commRingSheaf J A₁ h₁)).map
           (tensorSheafRestrictScalarsHom a F G) =
-      (tensorSheafUniversalPairing F G).1 :=
+      (tensorSheafUniversalPairing F G).val :=
   (congrArg Subtype.val
       (((congrArg (bilinearEquivTensorSheafHom (hA := h₁)
             (F := (SheafOfModules.restrictScalars a).obj F)
@@ -295,12 +295,12 @@ private lemma universalPairing_comp_moduleSheafFunctor_map
           ((SheafOfModules.restrictScalars a).obj G))) ≫
         tensorSheafRestrictScalarsHom a F G) :
     (tensorSheafUniversalPairing ((SheafOfModules.restrictScalars a).obj F)
-          ((SheafOfModules.restrictScalars a).obj G)).1 ≫
+          ((SheafOfModules.restrictScalars a).obj G)).val ≫
         (Sheaf.moduleSheafFunctor (commRingSheaf J A₂ h₂)).map k =
-      (tensorSheafUniversalPairing F G).1 := by
+      (tensorSheafUniversalPairing F G).val := by
   refine Eq.trans (congrArg (fun m ↦ (tensorSheafUniversalPairing
       ((SheafOfModules.restrictScalars a).obj F)
-      ((SheafOfModules.restrictScalars a).obj G)).1 ≫ m)
+      ((SheafOfModules.restrictScalars a).obj G)).val ≫ m)
     ((moduleSheafFunctor_map_restrictScalars_map a k).symm.trans
       ((congrArg (Sheaf.moduleSheafFunctor (commRingSheaf J A₁ h₁)).map hk).trans
         ((Sheaf.moduleSheafFunctor (commRingSheaf J A₁ h₁)).map_comp _ _)))) ?_
@@ -310,7 +310,7 @@ private lemma universalPairing_comp_moduleSheafFunctor_map
         ((SheafOfModules.restrictScalars a).obj G))) _
     (moduleSheafFunctor_map_compIso_hom_app (inv a) a (IsIso.hom_inv_id a) _)
     (tensorSheafUniversalPairing ((SheafOfModules.restrictScalars a).obj F)
-      ((SheafOfModules.restrictScalars a).obj G)).1 _) ?_
+      ((SheafOfModules.restrictScalars a).obj G)).val _) ?_
   exact universalPairing_comp_tensorSheafRestrictScalarsHom a F G
 
 /-- The inverse of the comparison of the two tensor products followed by the comparison is the

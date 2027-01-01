@@ -262,7 +262,7 @@ theorem edge_app_eq (n : ℕ) {X : A} (I : InjectiveResolution X)
       HomologicalComplex.homologyMap
         ((Q.mapHomologicalComplex (ComplexShape.up ℕ)).map φ) n ≫
       (I.isoRightDerivedObj (P ⋙ Q) n).inv := by
-  show (edge P Q n).app X = (J.isoRightDerivedObj Q n).hom ≫
+  change (edge P Q n).app X = (J.isoRightDerivedObj Q n).hom ≫
     (HomologicalComplex.homologyFunctor D (ComplexShape.up ℕ) n).map
       ((Q.mapHomologicalComplex (ComplexShape.up ℕ)).map φ) ≫
     (isoRightDerivedObjComp P Q I n).inv
@@ -333,9 +333,9 @@ theorem rightDerived_map_comp_edge_app (P : A ⥤ A) [P.Additive] [P.PreservesIn
     exact homologyMap_map_eq_of_aug Q I (injective_mapHomologicalComplex_obj P _ I.injective)
       (ψ ≫ φ) ((NatTrans.mapHomologicalComplex η (ComplexShape.up ℕ)).app I.cocomplex)
       ((congrArg (fun z => I.ι.f 0 ≫ z) (HomologicalComplex.comp_f ψ φ 0)).trans
-        (((reassoc_of% h) (φ.f 0)).trans ((Category.assoc _ _ _).trans
+        (((reassoc_of% h) (φ.f 0)).trans
           ((congrArg (fun z => η.app X ≫ z) (ι_f_zero_comp_resolutionComparison P X)).trans
-            (η.naturality (I.ι.f 0)).symm)))) n
+            (η.naturality (I.ι.f 0)).symm))) n
   have h : (HomologicalComplex.homologyMap ((Q.mapHomologicalComplex (ComplexShape.up ℕ)).map ψ) n ≫
         (J.isoRightDerivedObj Q n).inv) ≫ (J.isoRightDerivedObj Q n).hom ≫
         HomologicalComplex.homologyMap ((Q.mapHomologicalComplex (ComplexShape.up ℕ)).map φ) n ≫

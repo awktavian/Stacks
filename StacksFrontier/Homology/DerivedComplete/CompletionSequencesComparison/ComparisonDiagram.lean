@@ -56,12 +56,9 @@ private theorem homologyFunctorFactors_inv_commShift_shiftIso
       ((homologyFunctor (ModuleCat.{v} A) 0).shiftIso m b b' hb).hom.app (Q.obj X) =
     ((HomologicalComplex.homologyFunctor (ModuleCat.{v} A) (ComplexShape.up ℤ) 0).shiftIso
       m b b' hb).hom.app X ≫ (homologyFunctorFactors (ModuleCat.{v} A) b').inv.app X := by
-  set_option backward.isDefEq.respectTransparency false in
   rw [homologyShiftIso_hom_app_Q_obj]
   simp only [Iso.inv_hom_id_app_assoc]
 
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
 private theorem milnorConnecting_shift
     {A : Type u} [CommRing A] (f : A)
     {P : ObjectProperty (DerivedCategory (ModuleCat.{v} A))}
@@ -177,8 +174,6 @@ private theorem coneHomologyBoundary_shift
   simp only [Iso.inv_hom_id_app_assoc]
   rfl
 
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
 private theorem homologyMap_truncLEι_isIso
     {C : Type u} [Category.{v} C] [Abelian C] [HasDerivedCategory C]
     (K : DerivedCategory C) (p a : ℤ) (ha : a ≤ p) :
@@ -186,7 +181,7 @@ private theorem homologyMap_truncLEι_isIso
   let T := (TStructure.t.triangleLEGE p (p + 1) rfl).obj K
   have ht := TStructure.t.triangleLEGE_distinguished p (p + 1) rfl K
   have : T.obj₃.IsGE (p + 1) := by
-    show ((TStructure.t.truncGE (p + 1)).obj K).IsGE (p + 1)
+    change ((TStructure.t.truncGE (p + 1)).obj K).IsGE (p + 1)
     infer_instance
   have hz : IsZero ((homologyFunctor C a).obj T.obj₃) :=
     DerivedCategory.isZero_of_isGE T.obj₃ (p + 1) a (by omega)
@@ -199,8 +194,6 @@ private theorem homologyMap_truncLEι_isIso
       T ht (a - 1) a (by omega)).2 (hz'.eq_of_src _ _)
   exact isIso_of_mono_of_epi ((homologyFunctor C a).map T.mor₁)
 
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
 private theorem piMap_epi
     {C : Type*} [Category C] [Abelian C] [HasProductsOfShape ℕ C]
     [HasExactLimitsOfShape (Discrete ℕ) C]
@@ -208,11 +201,9 @@ private theorem piMap_epi
   let α : Discrete.functor X ⟶ Discrete.functor Y := Discrete.natTrans (fun n ↦ f n.as)
   have : ∀ n : Discrete ℕ, Epi (α.app n) := fun n ↦ inferInstanceAs (Epi (f n.as))
   have : Epi α := NatTrans.epi_of_epi_app α
-  show Epi (lim.map α)
+  change Epi (lim.map α)
   infer_instance
 
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
 private theorem homologyProductMap_epi
     {A : Type u} [CommRing A]
     {E D : ℕᵒᵖ ⥤ CochainComplex (ModuleCat.{v} A) ℤ}
@@ -325,7 +316,7 @@ private theorem milnorConnecting_single_shift
   have hr : (H p).map (F.map e.hom) ≫ (s.singleIso M p p 0 (by omega)).hom =
       (H p).map (F.map ((Q.commShiftIso (-p)).hom.app C) ≫ (s.iso (Q.obj C) (-p)).hom) ≫
       ((H 0).shiftIso (-p) p 0 (by omega)).hom.app (F.obj (Q.obj C)) := by
-    show (H p).map (F.map (((Q.commShiftIso (-p)).hom.app C) ≫ d.hom)) ≫
+    change (H p).map (F.map (((Q.commShiftIso (-p)).hom.app C) ≫ d.hom)) ≫
       (H p).map (F.map d.inv ≫ (s.iso (Q.obj C) (-p)).hom) ≫ _ = _
     simp only [Functor.map_comp, Category.assoc]
     simp only [← Functor.map_comp_assoc, d.hom_inv_id]
@@ -487,7 +478,6 @@ private theorem milnorConnecting_truncation
   rw [reassoc_of% milnorConnecting_naturality f c gD φD hcD' (p - 1) p (by omega)]
   exact congrArg (milnorConnecting f c CL (p - 1) p (by omega) ≫ ·) hu.symm
 
-set_option backward.defeqAttrib.useBackward true in
 set_option backward.isDefEq.respectTransparency false in
 private theorem principalCompletionDiagramSolution
     (A : Type u) [CommRing A]
@@ -603,7 +593,7 @@ private theorem principalCompletionDiagramSolution
   let topIn := limMap termIn
   let topOut := limMap termOut
   have htop : topIn ≫ topOut = 0 := by
-    show lim.map termIn ≫ lim.map termOut = 0
+    change lim.map termIn ≫ lim.map termOut = 0
     rw [← Functor.map_comp, htermZero, Functor.map_zero]
   have htopExact : (ShortComplex.mk topIn topOut htop).ShortExact :=
     ShortComplex.shortExact_map_lim_of_isMittagLeffler
@@ -629,7 +619,7 @@ private theorem principalCompletionDiagramSolution
       K) f))
     (Limits.Pi.map (fun n : ℕ ↦ previousOut.app ⟨n⟩))
     (Limits.Pi.map (fun n : ℕ ↦ previousOut.app ⟨n⟩))
-    (moduleDifference_naturality previousOut)
+    (moduleDifference_naturality previousOut).symm
   have : IsIso b := firstDerivedLimit_map_isIso
     (ShortComplex.mk previousIn previousOut hpreviousZero) hpreviousExact
   let bottom := (asIso b).symm
@@ -646,18 +636,18 @@ private theorem principalCompletionDiagramSolution
     intro n
     exact limMap_π termOut ⟨n⟩
   case columnConnecting =>
-    show productIso.hom ≫ cokernel.π (CompletionSequences.moduleDifference A (V (p - 1))) ≫
+    change productIso.hom ≫ cokernel.π (CompletionSequences.moduleDifference A (V (p - 1))) ≫
       (milnorIn ≫ (H p).map e.inv) = _
     erw [← Category.assoc _ milnorIn, ← Category.assoc productIso.hom,
       hmilnorIn]
   case bottomNormalization =>
-    show cokernel.π (CompletionSequences.moduleDifference A (V (p - 1))) ≫ b = _
+    change cokernel.π (CompletionSequences.moduleDifference A (V (p - 1))) ≫ b = _
     dsimp only [b]
     rw [cokernel.map, cokernel.π_desc]
     congr 1
   case columnProjection =>
     intro n
-    show ((H p).map e.hom ≫ milnorOut) ≫ limit.π (V p) ⟨n⟩ = _
+    change ((H p).map e.hom ≫ milnorOut) ≫ limit.π (V p) ⟨n⟩ = _
     erw [Category.assoc, hmilnorOut]
     exact (Functor.map_comp _ _ _).symm
   case leftSquare =>
@@ -711,13 +701,13 @@ private theorem principalCompletionDiagramSolution
       erw [reassoc_of% hproduct n]
     have ht := milnorConnecting_truncation f adj S.comparison S.shift K p
       (S.truncation K p) (S.moduleSequence ((H p).obj K)) C eK qK hqK
-    show inv b ≫ columnIn = _
+    change inv b ≫ columnIn = _
     apply (cancel_epi b).1
     simp only [IsIso.hom_inv_id_assoc]
     apply (cancel_epi (cokernel.π (CompletionSequences.moduleDifference A (V (p - 1))))).1
     apply (cancel_epi productIso.hom).1
     simp only
-    show productIso.hom ≫ cokernel.π (CompletionSequences.moduleDifference A (V (p - 1))) ≫
+    change productIso.hom ≫ cokernel.π (CompletionSequences.moduleDifference A (V (p - 1))) ≫
         milnorIn ≫ (H p).map e.inv = _
     erw [reassoc_of% hmilnorIn]
     have hb : cokernel.π (CompletionSequences.moduleDifference A (V (p - 1))) ≫ b =

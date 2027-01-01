@@ -544,7 +544,6 @@ public lemma homComplex_shortExact_of_degreewiseSplit
 
 end Model
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The concrete construction data for the derived tensor--Hom adjunction. This is the
 auxiliary construction `ch15-aux-derived-tensor-hom`, not the assertion of Tag 0A63.
 
@@ -599,7 +598,6 @@ public structure DerivedHomData (R : Type u) [CommRing R]
             𝟙 (DerivedCategory.Q.obj M)))
 
 namespace DerivedHomData
-set_option backward.isDefEq.respectTransparency false
 variable {R : Type u} [CommRing R] [HasDerivedCategory.{w} (ModuleCat.{u} R)] (d : DerivedHomData R)
 /-- The component of the natural tensor comparison at a K-flat second representative. -/
 def tensorIso (K L : Model.Complex R) (hL : L.KFlat) :
@@ -790,22 +788,21 @@ private noncomputable abbrev kFlatTensorToDerived (R : Type u) [CommRing R]
       (homotopyTensor R ⋙ (Functor.whiskeringRight _ _ _).obj
         (DerivedCategory.Qh (C := ModuleCat.{u} R))))
 
-set_option backward.isDefEq.respectTransparency false in
 private lemma kFlatTensorToDerived_inverts {R : Type u} [CommRing R]
     [HasDerivedCategory.{w} (ModuleCat.{u} R)]
     [SymmetricCategory (C R)] :
     MorphismProperty.IsInvertedBy₂ (KFlatQuasiIso R) (KFlatQuasiIso R)
       (kFlatTensorToDerived R) := by
   rintro ⟨K, L⟩ ⟨K', L'⟩ ⟨f, g⟩ ⟨hf, hg⟩
-  have h₁ := homotopyTensor_right_preserves_quasiIso L.1 L.2 f.hom hf
+  have h₁ := homotopyTensor_right_preserves_quasiIso L.obj L.property f.hom hf
   have h₁' : IsIso ((DerivedCategory.Qh (C := ModuleCat.{u} R)).map
-      (((homotopyTensor R).flip.obj L.1).map f.hom)) :=
+      (((homotopyTensor R).flip.obj L.obj).map f.hom)) :=
     (homotopy_quasiIso_iff_isIso_Qh _).1 h₁
-  have h₂ := homotopyTensor_right_preserves_quasiIso K'.1 K'.2 g.hom hg
+  have h₂ := homotopyTensor_right_preserves_quasiIso K'.obj K'.property g.hom hg
   have h₂' : IsIso ((DerivedCategory.Qh (C := ModuleCat.{u} R)).map
-      (((homotopyTensor R).flip.obj K'.1).map g.hom)) :=
+      (((homotopyTensor R).flip.obj K'.obj).map g.hom)) :=
     (homotopy_quasiIso_iff_isIso_Qh _).1 h₂
-  have h₃ := (NatIso.isIso_map_iff (isoWhiskerRight ((homotopyTensorBraiding R).app K'.1)
+  have h₃ := (NatIso.isIso_map_iff (isoWhiskerRight ((homotopyTensorBraiding R).app K'.obj)
     (DerivedCategory.Qh (C := ModuleCat.{u} R))) g.hom).2 h₂'
   exact IsIso.comp_isIso' h₁' h₃
 
@@ -866,7 +863,7 @@ private lemma mixedTensorToDerived_inverts (R : Type u) [CommRing R]
   have h (L : (KFlatObjects R).FullSubcategory) :
       IsIso (((mixedTensorToDerived R).map f).app L) :=
     (DerivedCategory.isIso_Qh_map_iff _).2
-      (homotopyTensor_right_preserves_quasiIso L.1 L.2 f hf)
+      (homotopyTensor_right_preserves_quasiIso L.obj L.property f hf)
   exact NatIso.isIso_of_isIso_app _
 
 private noncomputable def mixedTensor (R : Type u) [CommRing R]
@@ -902,7 +899,7 @@ private noncomputable abbrev kFlatQuotient (R : Type u) [CommRing R] :
     (Model.KFlatComplexes R).FullSubcategory ⥤ (KFlatObjects R).FullSubcategory :=
   (KFlatObjects R).lift
     ((Model.KFlatComplexes R).ι ⋙ HomotopyCategory.quotient _ _)
-    (fun K => K.2)
+    (fun K => K.property)
 
 private noncomputable def mixedModelComparison (R : Type u) [CommRing R]
     [HasDerivedCategory.{w} (ModuleCat.{u} R)] [SymmetricCategory (C R)] :
@@ -970,19 +967,17 @@ private noncomputable def derivedTensorBraiding (R : Type u) [CommRing R]
     (derivedTensor R) (derivedTensor R).flip e
 
 
-set_option backward.isDefEq.respectTransparency false in
 private lemma derivedTensorBraiding_app {R : Type u} [CommRing R]
     [HasDerivedCategory.{w} (ModuleCat.{u} R)]
     [SymmetricCategory (C R)] (K L : (KFlatObjects R).FullSubcategory) :
     ((derivedTensorBraiding R).hom.app ((kFlatQ R).obj K)).app ((kFlatQ R).obj L) =
       ((derivedTensorComparisonIso R).hom.app K).app L ≫
-        DerivedCategory.Qh.map (((homotopyTensorBraiding R).hom.app K.1).app L.1) ≫
+        DerivedCategory.Qh.map (((homotopyTensorBraiding R).hom.app K.obj).app L.obj) ≫
         ((derivedTensorComparisonIso R).inv.app L).app K := by
   dsimp only [derivedTensorBraiding, Localization.lift₂NatIso]
   rw [Localization.lift₂NatTrans_app_app]
   rfl
 
-set_option backward.isDefEq.respectTransparency false in
 @[reassoc]
 private lemma derivedTensorBraiding_naturality {R : Type u} [CommRing R]
     [HasDerivedCategory.{w} (ModuleCat.{u} R)]
@@ -999,7 +994,6 @@ private lemma derivedTensorBraiding_naturality {R : Type u} [CommRing R]
   rw [((derivedTensor R).map g).naturality f] at h
   exact h
 
-set_option backward.isDefEq.respectTransparency false in
 private lemma derivedTensorComparison_braiding {R : Type u} [CommRing R]
     [HasDerivedCategory.{w} (ModuleCat.{u} R)]
     [SymmetricCategory (C R)] (K L : C R) (hK : K.KFlat) (hL : L.KFlat) :
@@ -2385,6 +2379,30 @@ private lemma chain_internalCurry {R : Type u} [CommRing R] (P K T L M : C R)
     simp only [sub_eq_add_neg, Int.negOnePow_add, Int.negOnePow_neg,
       Int.negOnePow_mul_self]
 
+/-- **Stacks 0A61**.
+The canonical map `Tot(Hom^•(L, M) ⊗ K) ⟶ Hom^•(Hom^•(K, L), M)` of Stacks 0A60 obtained from
+the symmetric monoidal structure agrees with the direct construction `chainEvaluation`: it is the
+transpose, under the tensor–Hom adjunction of Stacks 0A5Y, of the arrow
+`Hom^•(L, M) ⊗ K ⊗ Hom^•(K, L) ⟶ M` that swaps the last two factors with the Koszul sign and then
+applies the evaluation maps `Hom^•(K, L) ⊗ K ⟶ L` and `Hom^•(L, M) ⊗ L ⟶ M`. -/
+@[stacks 0A61 "the monoidal construction of the evaluation map of 0A60 (Koszul swap of the last \
+two factors, two evaluations, transpose) equals chainEvaluation"]
+theorem _root_.ChainEvaluation.chainEvaluation_eq_tensorHomEquiv_symm {R : Type u} [CommRing R]
+    (K L M : CochainComplex (ModuleCat.{u} R) ℤ) :
+    ChainEvaluation.chainEvaluation K L M =
+      (Stacks.HomComplex.MonoidalClosed.tensorHomEquiv (HomComplexR R L M ⊗ K)
+        (HomComplexR R K L) M).symm
+        ((α_ (HomComplexR R L M) K (HomComplexR R K L)).hom ≫
+          (HomComplexR R L M ◁ (Model.complexSwap R K (HomComplexR R K L)).hom) ≫
+          (HomComplexR R L M ◁
+            Stacks.HomComplex.MonoidalClosed.tensorHomEquiv (HomComplexR R K L) K L (𝟙 _)) ≫
+          Stacks.HomComplex.MonoidalClosed.tensorHomEquiv (HomComplexR R L M) L M (𝟙 _)) := by
+  rw [Equiv.eq_symm_apply]
+  have h := chain_internalCurry (HomComplexR R L M) K (HomComplexR R K L) L M (𝟙 _) (𝟙 _)
+  simp only [MonoidalCategory.id_whiskerRight, Category.id_comp,
+    Stacks.HomComplex.TensorHomMap.precomp_id, Category.comp_id] at h
+  exact h
+
 
 private lemma internalCurry_test {R : Type u} [CommRing R]
     [HasDerivedCategory.{w} (ModuleCat.{u} R)] (d : DerivedHomAdjunction R)
@@ -3173,7 +3191,6 @@ private theorem curryIso_naturality_right (d : DerivedHomData R)
   simp only [Category.id_comp] at h
   rw [h, d.homEquiv_naturality_right, Category.assoc]
 
-set_option backward.isDefEq.respectTransparency false in
 private def modelCurryIso (d : DerivedHomData R)
     (K L I : CochainComplex (ModuleCat R) ℤ) (hL : L.KFlat) [I.IsKInjective] :
     d.hom.obj (Opposite.op (DerivedCategory.Q.obj K),
@@ -3187,7 +3204,6 @@ private def modelCurryIso (d : DerivedHomData R)
     (d.homIso (K ⊗ L) I).symm ≪≫
     d.hom.mapIso ((d.tensorIso K L hL).op.prod (Iso.refl _))
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem modelCurryIso_comparison (d : DerivedHomData R)
     (K L I : CochainComplex (ModuleCat R) ℤ) (hL : L.KFlat) [I.IsKInjective] :
     letI := homComplex_isKInjective_of_kFlat L I hL

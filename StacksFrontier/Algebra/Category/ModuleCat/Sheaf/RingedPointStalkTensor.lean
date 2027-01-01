@@ -65,7 +65,7 @@ namespace Stacks.Sheaves.RingedPoint.RingedPointSituation
 
 universe v u w vₚ uₚ
 
-variable {X : RingedTopos.{v, u, w}}
+variable {X : RingedSite.{u, v, w}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [X.J.HasSheafCompose (forget RingCat.{w})]
   [X.J.HasSheafCompose (forget AddCommGrpCat.{w})]

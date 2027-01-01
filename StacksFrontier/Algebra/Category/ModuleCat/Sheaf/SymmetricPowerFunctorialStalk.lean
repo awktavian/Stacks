@@ -154,7 +154,7 @@ theorem span_germProdSet_eq_top (n : ℕ) (x : ↥X) :
             ↑(TopCat.Presheaf.stalk M.val.presheaf x) (v i)) := by
     rw [← SymmetricAlgebra.symmetricPower_eq_span_prod_ι
       ↑(TopCat.Presheaf.stalk Osharp.obj x) ↑(TopCat.Presheaf.stalk M.val.presheaf x) n]
-    exact (symmetricPowerStalkEquiv A gen hA n x z).2
+    exact (symmetricPowerStalkEquiv A gen hA n x z).property
   obtain ⟨t, htS, ht⟩ := hle hmem
   have hz : t = z := by
     refine (symmetricPowerStalkEquiv A gen hA n x).injective (Subtype.ext ?_)

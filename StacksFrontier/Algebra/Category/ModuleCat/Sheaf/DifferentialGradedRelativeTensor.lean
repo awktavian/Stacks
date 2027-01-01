@@ -98,8 +98,8 @@ theorem tensorSumι_cast_right {p q q' n : ℤ} (hq : q = q') (h : p + q = n) (X
 
 /-- The balance map on the inclusion of a summand of the direct sum of relations. -/
 theorem balanceMap_relationSumι_apply {n : ℤ} (i : RelationIndex n) (X : Cᵒᵖ)
-    (x : (P.piece i.1.1).val.obj X) (a : (A.piece i.1.2.1).val.obj X)
-    (y : (N.piece i.1.2.2).val.obj X) :
+    (x : (P.piece i.val.1).val.obj X) (a : (A.piece i.val.2.1).val.obj X)
+    (y : (N.piece i.val.2.2).val.obj X) :
     PresheafOfModules.Hom.app (balanceMap P N n) X
         (PresheafOfModules.Hom.app (relationSumι P N i) X (x ⊗ₜ (a ⊗ₜ y))) =
       leftTerm P N i X x a y - rightTerm P N i X x a y := by
@@ -114,29 +114,29 @@ variable {A : DifferentialGradedAlgebra.{t, m} (toRingCat J Osharp)}
 
 /-- The summand index `(p + 1, q)` in degree `n + 1`. -/
 abbrev tensorIndexShiftLeft {n : ℤ} (p : TensorIndex n) : TensorIndex (n + 1) :=
-  ⟨(p.1.1 + 1, p.1.2), by change p.1.1 + 1 + p.1.2 = n + 1; have := p.2; omega⟩
+  ⟨(p.val.1 + 1, p.val.2), by change p.val.1 + 1 + p.val.2 = n + 1; have := p.property; omega⟩
 
 /-- The summand index `(p, q + 1)` in degree `n + 1`. -/
 abbrev tensorIndexShiftRight {n : ℤ} (p : TensorIndex n) : TensorIndex (n + 1) :=
-  ⟨(p.1.1, p.1.2 + 1), by change p.1.1 + (p.1.2 + 1) = n + 1; have := p.2; omega⟩
+  ⟨(p.val.1, p.val.2 + 1), by change p.val.1 + (p.val.2 + 1) = n + 1; have := p.property; omega⟩
 
 /-- The relation index `(r + 1, s, t)` in degree `n + 1`. -/
 abbrev relationIndexShift₁ {n : ℤ} (i : RelationIndex n) : RelationIndex (n + 1) :=
-  ⟨(i.1.1 + 1, i.1.2.1, i.1.2.2), by
-    change i.1.1 + 1 + i.1.2.1 + i.1.2.2 = n + 1
-    have := i.2; omega⟩
+  ⟨(i.val.1 + 1, i.val.2.1, i.val.2.2), by
+    change i.val.1 + 1 + i.val.2.1 + i.val.2.2 = n + 1
+    have := i.property; omega⟩
 
 /-- The relation index `(r, s + 1, t)` in degree `n + 1`. -/
 abbrev relationIndexShift₂ {n : ℤ} (i : RelationIndex n) : RelationIndex (n + 1) :=
-  ⟨(i.1.1, i.1.2.1 + 1, i.1.2.2), by
-    change i.1.1 + (i.1.2.1 + 1) + i.1.2.2 = n + 1
-    have := i.2; omega⟩
+  ⟨(i.val.1, i.val.2.1 + 1, i.val.2.2), by
+    change i.val.1 + (i.val.2.1 + 1) + i.val.2.2 = n + 1
+    have := i.property; omega⟩
 
 /-- The relation index `(r, s, t + 1)` in degree `n + 1`. -/
 abbrev relationIndexShift₃ {n : ℤ} (i : RelationIndex n) : RelationIndex (n + 1) :=
-  ⟨(i.1.1, i.1.2.1, i.1.2.2 + 1), by
-    change i.1.1 + i.1.2.1 + (i.1.2.2 + 1) = n + 1
-    have := i.2; omega⟩
+  ⟨(i.val.1, i.val.2.1, i.val.2.2 + 1), by
+    change i.val.1 + i.val.2.1 + (i.val.2.2 + 1) = n + 1
+    have := i.property; omega⟩
 
 /-- The underlying right graded module of `P`. -/
 noncomputable abbrev gP : GradedModule.{t, m, m} A.toGradedAlgebra :=
@@ -158,8 +158,8 @@ theorem gN_smul (i n : ℤ) (U : Cᵒᵖ) : (gN N).smul i n U = (N.mul i n).app 
 degree `n + 1`: it sends `x ⊗ y` to `dx ⊗ y + (-1)^p x ⊗ dy`. -/
 noncomputable def dgTensorSummandDiff {n : ℤ} (p : TensorIndex n) :
     tensorSummand (gP P) (gN N) p ⟶ tensorSum (gP P) (gN N) (n + 1) :=
-  PresheafOfModules.tensorSignedDiff (Int.negOnePow p.1.1 : ℤ)
-    (P.complex.d p.1.1 (p.1.1 + 1)).val (N.complex.d p.1.2 (p.1.2 + 1)).val
+  PresheafOfModules.tensorSignedDiff (Int.negOnePow p.val.1 : ℤ)
+    (P.complex.d p.val.1 (p.val.1 + 1)).val (N.complex.d p.val.2 (p.val.2 + 1)).val
     (tensorSumι (gP P) (gN N) (tensorIndexShiftLeft p))
     (tensorSumι (gP P) (gN N) (tensorIndexShiftRight p))
 
@@ -170,13 +170,13 @@ noncomputable def dgTensorSumDiff (n : ℤ) :
 
 /-- The signed differential on a summand sends `u ⊗ w` to `du ⊗ w + (-1)^p u ⊗ dw`. -/
 theorem dgTensorSummandDiff_tmul {n : ℤ} (p : TensorIndex n) (X : Cᵒᵖ)
-    (u : (P.complex.X p.1.1).val.obj X) (w : (N.complex.X p.1.2).val.obj X) :
+    (u : (P.complex.X p.val.1).val.obj X) (w : (N.complex.X p.val.2).val.obj X) :
     PresheafOfModules.Hom.app (dgTensorSummandDiff P N p) X (u ⊗ₜ w) =
       PresheafOfModules.Hom.app (tensorSumι (gP P) (gN N) (tensorIndexShiftLeft p)) X
-          ((P.complex.d p.1.1 (p.1.1 + 1)).val.app X u ⊗ₜ w) +
-        (Int.negOnePow p.1.1 : ℤ) •
+          ((P.complex.d p.val.1 (p.val.1 + 1)).val.app X u ⊗ₜ w) +
+        (Int.negOnePow p.val.1 : ℤ) •
           PresheafOfModules.Hom.app (tensorSumι (gP P) (gN N) (tensorIndexShiftRight p)) X
-            (u ⊗ₜ (N.complex.d p.1.2 (p.1.2 + 1)).val.app X w) :=
+            (u ⊗ₜ (N.complex.d p.val.2 (p.val.2 + 1)).val.app X w) :=
   PresheafOfModules.tensorSignedDiff_tmul _ _ _ _ _ X u w
 
 /-- The signed differential on the direct sum restricts on each summand to the signed
@@ -188,14 +188,14 @@ theorem tensorSumι_dgTensorSumDiff {n : ℤ} (p : TensorIndex n) :
 /-- The signed differential on the direct sum, applied to the image of `u ⊗ w` under the
 inclusion of a summand, is `du ⊗ w + (-1)^p u ⊗ dw`. -/
 theorem dgTensorSumDiff_tensorSumι_apply {n : ℤ} (p : TensorIndex n) (X : Cᵒᵖ)
-    (u : ((gP P).piece p.1.1).val.obj X) (w : ((gN N).piece p.1.2).val.obj X) :
+    (u : ((gP P).piece p.val.1).val.obj X) (w : ((gN N).piece p.val.2).val.obj X) :
     PresheafOfModules.Hom.app (dgTensorSumDiff P N n) X
         (PresheafOfModules.Hom.app (tensorSumι (gP P) (gN N) p) X (u ⊗ₜ w)) =
       PresheafOfModules.Hom.app (tensorSumι (gP P) (gN N) (tensorIndexShiftLeft p)) X
-          ((P.complex.d p.1.1 (p.1.1 + 1)).val.app X u ⊗ₜ w) +
-        (Int.negOnePow p.1.1 : ℤ) •
+          ((P.complex.d p.val.1 (p.val.1 + 1)).val.app X u ⊗ₜ w) +
+        (Int.negOnePow p.val.1 : ℤ) •
           PresheafOfModules.Hom.app (tensorSumι (gP P) (gN N) (tensorIndexShiftRight p)) X
-            (u ⊗ₜ (N.complex.d p.1.2 (p.1.2 + 1)).val.app X w) := by
+            (u ⊗ₜ (N.complex.d p.val.2 (p.val.2 + 1)).val.app X w) := by
   refine (PresheafOfModules.hom_congr_apply'
     (Sigma.ι_comp_desc (f := fun p : TensorIndex n ↦ tensorSummand (gP P) (gN N) p)
       (fun p ↦ dgTensorSummandDiff P N p) p) X (u ⊗ₜ w)).trans ?_
@@ -205,10 +205,10 @@ theorem dgTensorSumDiff_tensorSumι_apply {n : ℤ} (p : TensorIndex n) (X : C�
 with values in the direct sum of relations of degree `n + 1`. -/
 noncomputable def relationSummandDiff {n : ℤ} (i : RelationIndex n) :
     relationSummand (gP P) (gN N) i ⟶ relationSum (gP P) (gN N) (n + 1) :=
-  PresheafOfModules.tensorSignedDiff₃ (Int.negOnePow i.1.1 : ℤ)
-    (Int.negOnePow (i.1.1 + i.1.2.1) : ℤ)
-    (P.complex.d i.1.1 (i.1.1 + 1)).val (A.complex.d i.1.2.1 (i.1.2.1 + 1)).val
-    (N.complex.d i.1.2.2 (i.1.2.2 + 1)).val
+  PresheafOfModules.tensorSignedDiff₃ (Int.negOnePow i.val.1 : ℤ)
+    (Int.negOnePow (i.val.1 + i.val.2.1) : ℤ)
+    (P.complex.d i.val.1 (i.val.1 + 1)).val (A.complex.d i.val.2.1 (i.val.2.1 + 1)).val
+    (N.complex.d i.val.2.2 (i.val.2.2 + 1)).val
     (relationSumι (gP P) (gN N) (relationIndexShift₁ i))
     (relationSumι (gP P) (gN N) (relationIndexShift₂ i))
     (relationSumι (gP P) (gN N) (relationIndexShift₃ i))
@@ -216,19 +216,19 @@ noncomputable def relationSummandDiff {n : ℤ} (i : RelationIndex n) :
 /-- The signed differential on a summand of the direct sum of relations sends `x ⊗ a ⊗ y` to
 `dx ⊗ a ⊗ y + (-1)^r x ⊗ da ⊗ y + (-1)^{r + s} x ⊗ a ⊗ dy`. -/
 theorem relationSumDiff_relationSumι_apply_aux {n : ℤ} (i : RelationIndex n) (X : Cᵒᵖ)
-    (x : ((gP P).piece i.1.1).val.obj X) (a : (A.complex.X i.1.2.1).val.obj X)
-    (y : ((gN N).piece i.1.2.2).val.obj X) :
+    (x : ((gP P).piece i.val.1).val.obj X) (a : (A.complex.X i.val.2.1).val.obj X)
+    (y : ((gN N).piece i.val.2.2).val.obj X) :
     PresheafOfModules.Hom.app (relationSummandDiff P N i) X (x ⊗ₜ (a ⊗ₜ y)) =
       PresheafOfModules.Hom.app (relationSumι (gP P) (gN N) (relationIndexShift₁ i)) X
-          ((P.complex.d i.1.1 (i.1.1 + 1)).val.app X x ⊗ₜ (a ⊗ₜ y)) +
-        ((Int.negOnePow i.1.1 : ℤ) •
+          ((P.complex.d i.val.1 (i.val.1 + 1)).val.app X x ⊗ₜ (a ⊗ₜ y)) +
+        ((Int.negOnePow i.val.1 : ℤ) •
             PresheafOfModules.Hom.app
               (relationSumι (gP P) (gN N) (relationIndexShift₂ i)) X
-              (x ⊗ₜ ((A.complex.d i.1.2.1 (i.1.2.1 + 1)).val.app X a ⊗ₜ y)) +
-          (Int.negOnePow (i.1.1 + i.1.2.1) : ℤ) •
+              (x ⊗ₜ ((A.complex.d i.val.2.1 (i.val.2.1 + 1)).val.app X a ⊗ₜ y)) +
+          (Int.negOnePow (i.val.1 + i.val.2.1) : ℤ) •
             PresheafOfModules.Hom.app
               (relationSumι (gP P) (gN N) (relationIndexShift₃ i)) X
-              (x ⊗ₜ (a ⊗ₜ (N.complex.d i.1.2.2 (i.1.2.2 + 1)).val.app X y))) :=
+              (x ⊗ₜ (a ⊗ₜ (N.complex.d i.val.2.2 (i.val.2.2 + 1)).val.app X y))) :=
   PresheafOfModules.tensorSignedDiff₃_tmul _ _ _ _ _ _ _ _ X x a y
 
 /-- The signed differential on the direct sum of relations. -/
@@ -245,55 +245,55 @@ theorem relationSumι_relationSumDiff {n : ℤ} (i : RelationIndex n) :
 /-- The signed differential applied to the local section `xa ⊗ y`, expanded by the Leibniz rule
 for the right action on `P`. -/
 theorem dgTensorSumDiff_leftTerm {n : ℤ} (i : RelationIndex n) (X : Cᵒᵖ)
-    (x : (P.complex.X i.1.1).val.obj X) (a : (A.complex.X i.1.2.1).val.obj X)
-    (y : (N.complex.X i.1.2.2).val.obj X) :
+    (x : (P.complex.X i.val.1).val.obj X) (a : (A.complex.X i.val.2.1).val.obj X)
+    (y : (N.complex.X i.val.2.2).val.obj X) :
     PresheafOfModules.Hom.app (dgTensorSumDiff P N n) X (leftTerm (gP P) (gN N) i X x a y) =
       (leftTerm (gP P) (gN N) (relationIndexShift₁ i) X
-            ((P.complex.d i.1.1 (i.1.1 + 1)).val.app X x) a y +
-          (Int.negOnePow i.1.1 : ℤ) • leftTerm (gP P) (gN N) (relationIndexShift₂ i) X x
-            ((A.complex.d i.1.2.1 (i.1.2.1 + 1)).val.app X a) y) +
-        (Int.negOnePow (i.1.1 + i.1.2.1) : ℤ) •
+            ((P.complex.d i.val.1 (i.val.1 + 1)).val.app X x) a y +
+          (Int.negOnePow i.val.1 : ℤ) • leftTerm (gP P) (gN N) (relationIndexShift₂ i) X x
+            ((A.complex.d i.val.2.1 (i.val.2.1 + 1)).val.app X a) y) +
+        (Int.negOnePow (i.val.1 + i.val.2.1) : ℤ) •
           leftTerm (gP P) (gN N) (relationIndexShift₃ i) X x a
-            ((N.complex.d i.1.2.2 (i.1.2.2 + 1)).val.app X y) := by
+            ((N.complex.d i.val.2.2 (i.val.2.2 + 1)).val.app X y) := by
   refine (dgTensorSumDiff_tensorSumι_apply P N (leftIndex i) X
-    ((P.mul i.1.1 i.1.2.1).app X x a) y).trans ?_
+    ((P.mul i.val.1 i.val.2.1).app X x a) y).trans ?_
   refine congrArg₂ (fun v w ↦ v + w) ?_ rfl
   refine (congrArg (fun v ↦ PresheafOfModules.Hom.app
       (tensorSumι (gP P) (gN N) (tensorIndexShiftLeft (leftIndex i))) X (v ⊗ₜ y))
-    (P.leibniz i.1.1 i.1.2.1 X x a)).trans ?_
+    (P.leibniz i.val.1 i.val.2.1 X x a)).trans ?_
   refine (PresheafOfModules.app_tmul_add_left _ X _ _ y).trans ?_
   refine congrArg₂ (fun v w ↦ v + w)
-    (tensorSumι_cast_left (gP P) (gN N) (add_right_comm i.1.1 1 i.1.2.1) _ X _ y) ?_
+    (tensorSumι_cast_left (gP P) (gN N) (add_right_comm i.val.1 1 i.val.2.1) _ X _ y) ?_
   refine (PresheafOfModules.app_tmul_zsmul_left _ X _ _ y).trans ?_
-  exact congrArg (fun v ↦ (Int.negOnePow i.1.1 : ℤ) • v)
-    (tensorSumι_cast_left (gP P) (gN N) (add_assoc i.1.1 i.1.2.1 1).symm _ X _ y)
+  exact congrArg (fun v ↦ (Int.negOnePow i.val.1 : ℤ) • v)
+    (tensorSumι_cast_left (gP P) (gN N) (add_assoc i.val.1 i.val.2.1 1).symm _ X _ y)
 
 /-- The signed differential applied to the local section `x ⊗ ay`, expanded by the Leibniz rule
 for the left action on `N`. -/
 theorem dgTensorSumDiff_rightTerm {n : ℤ} (i : RelationIndex n) (X : Cᵒᵖ)
-    (x : (P.complex.X i.1.1).val.obj X) (a : (A.complex.X i.1.2.1).val.obj X)
-    (y : (N.complex.X i.1.2.2).val.obj X) :
+    (x : (P.complex.X i.val.1).val.obj X) (a : (A.complex.X i.val.2.1).val.obj X)
+    (y : (N.complex.X i.val.2.2).val.obj X) :
     PresheafOfModules.Hom.app (dgTensorSumDiff P N n) X (rightTerm (gP P) (gN N) i X x a y) =
       rightTerm (gP P) (gN N) (relationIndexShift₁ i) X
-          ((P.complex.d i.1.1 (i.1.1 + 1)).val.app X x) a y +
-        (Int.negOnePow i.1.1 : ℤ) •
+          ((P.complex.d i.val.1 (i.val.1 + 1)).val.app X x) a y +
+        (Int.negOnePow i.val.1 : ℤ) •
           (rightTerm (gP P) (gN N) (relationIndexShift₂ i) X x
-              ((A.complex.d i.1.2.1 (i.1.2.1 + 1)).val.app X a) y +
-            (Int.negOnePow i.1.2.1 : ℤ) •
+              ((A.complex.d i.val.2.1 (i.val.2.1 + 1)).val.app X a) y +
+            (Int.negOnePow i.val.2.1 : ℤ) •
               rightTerm (gP P) (gN N) (relationIndexShift₃ i) X x a
-                ((N.complex.d i.1.2.2 (i.1.2.2 + 1)).val.app X y)) := by
+                ((N.complex.d i.val.2.2 (i.val.2.2 + 1)).val.app X y)) := by
   refine (dgTensorSumDiff_tensorSumι_apply P N (rightIndex i) X x
-    ((N.mul i.1.2.1 i.1.2.2).app X a y)).trans ?_
-  refine congrArg₂ (fun v w ↦ v + w) rfl (congrArg (fun v ↦ (Int.negOnePow i.1.1 : ℤ) • v) ?_)
+    ((N.mul i.val.2.1 i.val.2.2).app X a y)).trans ?_
+  refine congrArg₂ (fun v w ↦ v + w) rfl (congrArg (fun v ↦ (Int.negOnePow i.val.1 : ℤ) • v) ?_)
   refine (congrArg (fun v ↦ PresheafOfModules.Hom.app
       (tensorSumι (gP P) (gN N) (tensorIndexShiftRight (rightIndex i))) X (x ⊗ₜ v))
-    (N.leibniz i.1.2.1 i.1.2.2 X a y)).trans ?_
+    (N.leibniz i.val.2.1 i.val.2.2 X a y)).trans ?_
   refine (PresheafOfModules.app_tmul_add_right _ X x _ _).trans ?_
   refine congrArg₂ (fun v w ↦ v + w)
-    (tensorSumι_cast_right (gP P) (gN N) (add_right_comm i.1.2.1 1 i.1.2.2) _ X x _) ?_
+    (tensorSumι_cast_right (gP P) (gN N) (add_right_comm i.val.2.1 1 i.val.2.2) _ X x _) ?_
   refine (PresheafOfModules.app_tmul_zsmul_right _ X _ x _).trans ?_
-  exact congrArg (fun v ↦ (Int.negOnePow i.1.2.1 : ℤ) • v)
-    (tensorSumι_cast_right (gP P) (gN N) (add_assoc i.1.2.1 i.1.2.2 1).symm _ X x _)
+  exact congrArg (fun v ↦ (Int.negOnePow i.val.2.1 : ℤ) • v)
+    (tensorSumι_cast_right (gP P) (gN N) (add_assoc i.val.2.1 i.val.2.2 1).symm _ X x _)
 
 /-- The signed differential of the direct sums is compatible with the balance maps: this is the
 two Leibniz rules, and it is what makes the differential descend to `P ⊗_A N`. -/
@@ -314,14 +314,14 @@ theorem dgTensorSumDiff_balance (n : ℤ) :
     (dgTensorSumDiff_rightTerm P N i X x a y)).trans ?_
   refine Eq.trans ?_ (congrArg₂ (fun v w ↦ v + w)
     (balanceMap_relationSumι_apply (gP P) (gN N) (relationIndexShift₁ i) X
-      ((P.complex.d i.1.1 (i.1.1 + 1)).val.app X x) a y)
+      ((P.complex.d i.val.1 (i.val.1 + 1)).val.app X x) a y)
     (congrArg₂ (fun v w ↦ v + w)
-      (congrArg (fun v ↦ (Int.negOnePow i.1.1 : ℤ) • v)
+      (congrArg (fun v ↦ (Int.negOnePow i.val.1 : ℤ) • v)
         (balanceMap_relationSumι_apply (gP P) (gN N) (relationIndexShift₂ i) X x
-          ((A.complex.d i.1.2.1 (i.1.2.1 + 1)).val.app X a) y))
-      (congrArg (fun v ↦ (Int.negOnePow (i.1.1 + i.1.2.1) : ℤ) • v)
+          ((A.complex.d i.val.2.1 (i.val.2.1 + 1)).val.app X a) y))
+      (congrArg (fun v ↦ (Int.negOnePow (i.val.1 + i.val.2.1) : ℤ) • v)
         (balanceMap_relationSumι_apply (gP P) (gN N) (relationIndexShift₃ i) X x a
-          ((N.complex.d i.1.2.2 (i.1.2.2 + 1)).val.app X y))))).symm
+          ((N.complex.d i.val.2.2 (i.val.2.2 + 1)).val.app X y))))).symm
   simp only [Int.negOnePow_add, Units.val_mul, smul_smul, smul_sub, smul_add]
   abel
 
@@ -332,25 +332,25 @@ theorem dgTensorSumDiff_comp (n : ℤ) :
   refine Sigma.hom_ext _ _ fun p ↦ ?_
   rw [← Category.assoc, tensorSumι_dgTensorSumDiff, comp_zero]
   refine PresheafOfModules.tensorObj_hom_ext fun X u w ↦ ?_
-  have hP : (P.complex.d (p.1.1 + 1) (p.1.1 + 1 + 1)).val.app X
-      ((P.complex.d p.1.1 (p.1.1 + 1)).val.app X u) = 0 :=
+  have hP : (P.complex.d (p.val.1 + 1) (p.val.1 + 1 + 1)).val.app X
+      ((P.complex.d p.val.1 (p.val.1 + 1)).val.app X u) = 0 :=
     congrArg (fun φ ↦ (SheafOfModules.Hom.val φ).app X u)
-      (P.complex.d_comp_d p.1.1 (p.1.1 + 1) (p.1.1 + 1 + 1))
-  have hN : (N.complex.d (p.1.2 + 1) (p.1.2 + 1 + 1)).val.app X
-      ((N.complex.d p.1.2 (p.1.2 + 1)).val.app X w) = 0 :=
+      (P.complex.d_comp_d p.val.1 (p.val.1 + 1) (p.val.1 + 1 + 1))
+  have hN : (N.complex.d (p.val.2 + 1) (p.val.2 + 1 + 1)).val.app X
+      ((N.complex.d p.val.2 (p.val.2 + 1)).val.app X w) = 0 :=
     congrArg (fun φ ↦ (SheafOfModules.Hom.val φ).app X w)
-      (N.complex.d_comp_d p.1.2 (p.1.2 + 1) (p.1.2 + 1 + 1))
+      (N.complex.d_comp_d p.val.2 (p.val.2 + 1) (p.val.2 + 1 + 1))
   have z1 : PresheafOfModules.Hom.app
       (tensorSumι (gP P) (gN N) (tensorIndexShiftLeft (tensorIndexShiftLeft p))) X
-      ((P.complex.d (p.1.1 + 1) (p.1.1 + 1 + 1)).val.app X
-        ((P.complex.d p.1.1 (p.1.1 + 1)).val.app X u) ⊗ₜ w) = 0 :=
+      ((P.complex.d (p.val.1 + 1) (p.val.1 + 1 + 1)).val.app X
+        ((P.complex.d p.val.1 (p.val.1 + 1)).val.app X u) ⊗ₜ w) = 0 :=
     (congrArg (fun v ↦ PresheafOfModules.Hom.app
       (tensorSumι (gP P) (gN N) (tensorIndexShiftLeft (tensorIndexShiftLeft p))) X
         (v ⊗ₜ w)) hP).trans (PresheafOfModules.app_tmul_zero_left _ X w)
   have z2 : PresheafOfModules.Hom.app
       (tensorSumι (gP P) (gN N) (tensorIndexShiftRight (tensorIndexShiftRight p))) X
-      (u ⊗ₜ (N.complex.d (p.1.2 + 1) (p.1.2 + 1 + 1)).val.app X
-        ((N.complex.d p.1.2 (p.1.2 + 1)).val.app X w)) = 0 :=
+      (u ⊗ₜ (N.complex.d (p.val.2 + 1) (p.val.2 + 1 + 1)).val.app X
+        ((N.complex.d p.val.2 (p.val.2 + 1)).val.app X w)) = 0 :=
     (congrArg (fun v ↦ PresheafOfModules.Hom.app
       (tensorSumι (gP P) (gN N) (tensorIndexShiftRight (tensorIndexShiftRight p))) X
         (u ⊗ₜ v)) hN).trans (PresheafOfModules.app_tmul_zero_right _ X u)
@@ -366,9 +366,9 @@ theorem dgTensorSumDiff_comp (n : ℤ) :
     (dgTensorSummandDiff_tmul P N p X u w)).trans ?_
   rw [map_add, map_zsmul,
     dgTensorSumDiff_tensorSumι_apply P N (tensorIndexShiftLeft p) X
-      ((P.complex.d p.1.1 (p.1.1 + 1)).val.app X u) w,
+      ((P.complex.d p.val.1 (p.val.1 + 1)).val.app X u) w,
     dgTensorSumDiff_tensorSumι_apply P N (tensorIndexShiftRight p) X u
-      ((N.complex.d p.1.2 (p.1.2 + 1)).val.app X w),
+      ((N.complex.d p.val.2 (p.val.2 + 1)).val.app X w),
     z1, z2]
   dsimp only [tensorIndexShiftLeft, tensorIndexShiftRight]
   rw [Int.negOnePow_succ, Units.val_neg, neg_smul]
@@ -468,25 +468,25 @@ theorem tensorSumMapRight_dgTensorSumDiff (h : P ⟶ P') (n : ℤ) :
       dgTensorSumDiff P N n ≫ tensorSumMapRight (gMap h) (gN N) (n + 1) := by
   refine Sigma.hom_ext _ _ fun p ↦ ?_
   refine PresheafOfModules.tensorObj_hom_ext fun X u w ↦ ?_
-  have hd : PresheafOfModules.Hom.app ((gMap h).app (p.1.1 + 1)).val X
-        ((P.complex.d p.1.1 (p.1.1 + 1)).val.app X u) =
-      (P'.complex.d p.1.1 (p.1.1 + 1)).val.app X
-        (PresheafOfModules.Hom.app ((gMap h).app p.1.1).val X u) :=
-    (congrArg (fun φ : P.complex.X p.1.1 ⟶ P'.complex.X (p.1.1 + 1) ↦
+  have hd : PresheafOfModules.Hom.app ((gMap h).app (p.val.1 + 1)).val X
+        ((P.complex.d p.val.1 (p.val.1 + 1)).val.app X u) =
+      (P'.complex.d p.val.1 (p.val.1 + 1)).val.app X
+        (PresheafOfModules.Hom.app ((gMap h).app p.val.1).val X u) :=
+    (congrArg (fun φ : P.complex.X p.val.1 ⟶ P'.complex.X (p.val.1 + 1) ↦
       (SheafOfModules.Hom.val φ).app X u)
-        (h.toHomologicalComplex.comm p.1.1 (p.1.1 + 1))).symm
+        (h.toHomologicalComplex.comm p.val.1 (p.val.1 + 1))).symm
   have hLHS : PresheafOfModules.Hom.app (dgTensorSumDiff P' N n) X
         (PresheafOfModules.Hom.app (tensorSumMapRight (gMap h) (gN N) n) X
           (PresheafOfModules.Hom.app (tensorSumι (gP P) (gN N) p) X (u ⊗ₜ w))) =
       PresheafOfModules.Hom.app
             (tensorSumι (gP P') (gN N) (tensorIndexShiftLeft p)) X
-            ((P'.complex.d p.1.1 (p.1.1 + 1)).val.app X
-              (PresheafOfModules.Hom.app ((gMap h).app p.1.1).val X u) ⊗ₜ w) +
-        (Int.negOnePow p.1.1 : ℤ) •
+            ((P'.complex.d p.val.1 (p.val.1 + 1)).val.app X
+              (PresheafOfModules.Hom.app ((gMap h).app p.val.1).val X u) ⊗ₜ w) +
+        (Int.negOnePow p.val.1 : ℤ) •
           PresheafOfModules.Hom.app
             (tensorSumι (gP P') (gN N) (tensorIndexShiftRight p)) X
-            (PresheafOfModules.Hom.app ((gMap h).app p.1.1).val X u ⊗ₜ
-              (N.complex.d p.1.2 (p.1.2 + 1)).val.app X w) :=
+            (PresheafOfModules.Hom.app ((gMap h).app p.val.1).val X u ⊗ₜ
+              (N.complex.d p.val.2 (p.val.2 + 1)).val.app X w) :=
     (congrArg (fun v ↦ PresheafOfModules.Hom.app (dgTensorSumDiff P' N n) X v)
       (tensorSumMapRight_tensorSumι_apply (gMap h) (gN N) p X u w)).trans
         (dgTensorSumDiff_tensorSumι_apply P' N p X _ w)
@@ -495,13 +495,13 @@ theorem tensorSumMapRight_dgTensorSumDiff (h : P ⟶ P') (n : ℤ) :
           (PresheafOfModules.Hom.app (tensorSumι (gP P) (gN N) p) X (u ⊗ₜ w))) =
       PresheafOfModules.Hom.app
             (tensorSumι (gP P') (gN N) (tensorIndexShiftLeft p)) X
-            (PresheafOfModules.Hom.app ((gMap h).app (p.1.1 + 1)).val X
-              ((P.complex.d p.1.1 (p.1.1 + 1)).val.app X u) ⊗ₜ w) +
-        (Int.negOnePow p.1.1 : ℤ) •
+            (PresheafOfModules.Hom.app ((gMap h).app (p.val.1 + 1)).val X
+              ((P.complex.d p.val.1 (p.val.1 + 1)).val.app X u) ⊗ₜ w) +
+        (Int.negOnePow p.val.1 : ℤ) •
           PresheafOfModules.Hom.app
             (tensorSumι (gP P') (gN N) (tensorIndexShiftRight p)) X
-            (PresheafOfModules.Hom.app ((gMap h).app p.1.1).val X u ⊗ₜ
-              (N.complex.d p.1.2 (p.1.2 + 1)).val.app X w) := by
+            (PresheafOfModules.Hom.app ((gMap h).app p.val.1).val X u ⊗ₜ
+              (N.complex.d p.val.2 (p.val.2 + 1)).val.app X w) := by
     refine (congrArg (fun v ↦ PresheafOfModules.Hom.app
       (tensorSumMapRight (gMap h) (gN N) (n + 1)) X v)
         (dgTensorSumDiff_tensorSumι_apply P N p X u w)).trans ?_
@@ -509,7 +509,7 @@ theorem tensorSumMapRight_dgTensorSumDiff (h : P ⟶ P') (n : ℤ) :
     refine congrArg₂ (fun v v' ↦ v + v')
       (tensorSumMapRight_tensorSumι_apply (gMap h) (gN N) (tensorIndexShiftLeft p) X _ w) ?_
     refine (map_zsmul _ _ _).trans ?_
-    exact congrArg (fun v ↦ (Int.negOnePow p.1.1 : ℤ) • v)
+    exact congrArg (fun v ↦ (Int.negOnePow p.val.1 : ℤ) • v)
       (tensorSumMapRight_tensorSumι_apply (gMap h) (gN N) (tensorIndexShiftRight p) X u _)
   refine hLHS.trans (Eq.trans ?_ hRHS.symm)
   exact congrArg₂ (fun v v' ↦ v + v')

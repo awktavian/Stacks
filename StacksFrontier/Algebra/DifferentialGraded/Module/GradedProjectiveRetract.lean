@@ -163,7 +163,7 @@ theorem surjective_freeCoverHom (hA : ∀ i : ℤ, i ≠ 0 → A.grading i = ⊥
   induction z using DirectSum.Decomposition.inductionOn P.grading with
   | zero => exact ⟨0, map_zero _⟩
   | @homogeneous n z =>
-      obtain ⟨i, hi⟩ := hcov n (z : P.M) z.2
+      obtain ⟨i, hi⟩ := hcov n (z : P.M) z.property
       obtain ⟨w, hw⟩ := hgen i
       exact ⟨w, hw.trans hi⟩
   | add z z' hz hz' =>
@@ -246,7 +246,7 @@ theorem exists_retract_coproduct_shift_q_regularModule_of_isProjective
   refine ⟨Σ n : ℤ, (P.grading n), fun c => -c.1, ?_⟩
   obtain ⟨s, hs⟩ := exists_section_freeCoverHom_of_isProjectiveAsGradedModule hA hPd hproj
     (fun c : Σ n : ℤ, (P.grading n) => -c.1) (fun c => (c.2 : P.M))
-    (fun c => mem_grading_congr (neg_neg c.1).symm c.2.2)
+    (fun c => mem_grading_congr (neg_neg c.1).symm c.2.property)
     (fun n z hz => ⟨⟨n, ⟨z, hz⟩⟩, rfl⟩)
   refine ⟨Retract.trans
     { i := Q.map s

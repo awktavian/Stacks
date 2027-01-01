@@ -141,12 +141,12 @@ private def sectionsLiftCanonical (M : ModuleCat.{max u v w} R)
         TensorProduct.map _ _ (canonicalAlpha S f M i
           (LocalizedModule.mkLinearMap _ _ (s ⊗ₜ[R] m)))
       rw [map_smul, map_smul, canonicalAlpha_mk, TensorProduct.map_tmul]
-      change s • (X.alpha i (LocalizedModule.mkLinearMap _ _ (g m).1.1)) =
+      change s • (X.alpha i (LocalizedModule.mkLinearMap _ _ (g m).val.1)) =
         s ⊗ₜ[R] (show restrictFromAway f i (X.localPiece i) from
           sectionsLiftAway f M i (X.localPiece i) _ (canonicalLocalMk f M i m))
-      rw [(g m).2.1 i, sectionsLiftAway_mk]
-      change s • ((1 : S) ⊗ₜ[R] (show restrictFromAway f i (X.localPiece i) from (g m).1.2 i)) =
-        s ⊗ₜ[R] (show restrictFromAway f i (X.localPiece i) from (g m).1.2 i)
+      rw [(g m).property.1 i, sectionsLiftAway_mk]
+      change s • ((1 : S) ⊗ₜ[R] (show restrictFromAway f i (X.localPiece i) from (g m).val.2 i)) =
+        s ⊗ₜ[R] (show restrictFromAway f i (X.localPiece i) from (g m).val.2 i)
       rw [TensorProduct.smul_tmul']
       change (s * 1) ⊗ₜ[R] _ = s ⊗ₜ[R] _
       rw [mul_one]
@@ -170,7 +170,7 @@ private def sectionsLiftCanonical (M : ModuleCat.{max u v w} R)
       exact IsLocalizedModule.map_units (S := cechSub f {i})
         (LocalizedModule.mkLinearMap (cechSub f {i})
           (restrictFromAway f j (X.localPiece j)))
-        ⟨s, by simpa only [cechSub, Finset.prod_singleton] using s.2⟩
+        ⟨s, by simpa only [cechSub, Finset.prod_singleton] using s.property⟩
     · ext n
       simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, canonicalAlphaIJ_mk,
         localizedMap_mk]
@@ -179,7 +179,7 @@ private def sectionsLiftCanonical (M : ModuleCat.{max u v w} R)
           LocalizedModule.mkLinearMap (cechSub f {i}) (restrictFromAway f j (X.localPiece j))
             (sectionsLiftAway f M j (X.localPiece j) _ (canonicalLocalMk f M j n))
       rw [sectionsLiftAway_mk, sectionsLiftAway_mk]
-      exact (g n).2.2 i j
+      exact (g n).property.2 i j
 
 attribute [local instance] moduleGlueingCategory
 
@@ -211,7 +211,7 @@ private def sectionsCanonicalHomEquiv (M : ModuleCat.{max u v w} R)
     ext m
     apply Subtype.ext
     apply Prod.ext
-    · change (1 : S) • (g m).1.1 = (g m).1.1
+    · change (1 : S) • (g m).val.1 = (g m).val.1
       exact one_smul _ _
     · funext i
       exact sectionsLiftAway_mk f M i (X.localPiece i) _ m
@@ -311,7 +311,7 @@ private def compatibleMaps
     (c : LocalizationComparisons.{u, max u v w} f)
     (X Y : ModuleGlueingDatum.{u, v, w} S f c) :
     AddSubgroup ((X.generic ⟶ Y.generic) × ∀ i, X.localPiece i ⟶ Y.localPiece i) where
-  carrier a :=
+  carrier := {a |
     (∀ i (m : restrictFromTarget (R := R) S X.generic),
       Y.alpha i (LocalizedModule.mkLinearMap _ _ (a.1 m)) =
         TensorProduct.map LinearMap.id
@@ -321,7 +321,7 @@ private def compatibleMaps
       Y.alphaIJ i j (LocalizedModule.mkLinearMap (cechSub f {j}) _ (a.2 i m)) =
         localizedMap f {i}
           (((ModuleCat.restrictScalars (algebraMap R (Localization.Away (f j)))).map (a.2 j)).hom)
-          (X.alphaIJ i j (LocalizedModule.mkLinearMap (cechSub f {j}) _ m)))
+          (X.alphaIJ i j (LocalizedModule.mkLinearMap (cechSub f {j}) _ m)))}
   zero_mem' := by
     constructor
     · intro i m
@@ -368,7 +368,7 @@ private def compatibleMapsEquiv
     (X Y : ModuleGlueingDatum.{u, v, w} S f c) :
     (X ⟶ Y) ≃ compatibleMaps S f c X Y where
   toFun a := ⟨⟨a.generic, a.localPiece⟩, a.alpha_compatibility, a.alphaIJ_compatibility⟩
-  invFun a := ⟨a.1.1, a.1.2, a.2.1, a.2.2⟩
+  invFun a := ⟨a.val.1, a.val.2, a.property.1, a.property.2⟩
   left_inv _ := rfl
   right_inv _ := rfl
 

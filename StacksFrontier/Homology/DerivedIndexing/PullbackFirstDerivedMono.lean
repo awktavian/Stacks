@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.CategoryTheory.Abelian.CommSq
+public import Mathlib.CategoryTheory.Abelian.Exact
 public import StacksFrontier.Homology.DerivedIndexing.Basic
 
 /-!
@@ -63,7 +64,7 @@ theorem mono_rightDerived_one_map_of_isPullback {M M' N N' : C} {ι : M ⟶ M'} 
     Mono ((F.rightDerived 1).map ι) := by
   let Δ := rightDerivedDeltaFunctorOfEnoughInjectives F
   have : (F.rightDerived 0).Additive := Δ.additive 0
-  let m : cokernel ι ⟶ cokernel κ := cokernel.map ι κ P P' sq.w
+  let m : cokernel ι ⟶ cokernel κ := cokernel.map ι κ P P' sq.w.symm
   have : Mono m := Abelian.mono_cokernel_map_of_isPullback sq
   have : Epi ((F.rightDerived 0).map (cokernel.π κ)) :=
     (Δ.exact_δ₁ (shortExact_cokernel_sequence κ) 0).epi_f (hN.eq_of_tgt _ _)

@@ -246,7 +246,7 @@ theorem range_constantSections_map_eq_ker_of_injective (U : C) {A B D : ModuleCa
   have hmem (a : A) : α.hom a ∈ LinearMap.ker β.hom := h ▸ LinearMap.mem_range_self _ a
   have hbij : Function.Bijective (LinearMap.codRestrict (LinearMap.ker β.hom) α.hom hmem) := by
     refine ⟨fun a a' hh => hα (congrArg Subtype.val hh), fun z => ?_⟩
-    obtain ⟨a, ha⟩ : (z : B) ∈ LinearMap.range α.hom := by rw [h]; exact z.2
+    obtain ⟨a, ha⟩ : (z : B) ∈ LinearMap.range α.hom := by rw [h]; exact z.property
     exact ⟨a, Subtype.ext ha⟩
   let eiso : A ≅ ModuleCat.of R (LinearMap.ker β.hom) :=
     (LinearEquiv.ofBijective _ hbij).toModuleIso
@@ -306,7 +306,7 @@ module `N`, taking sections over `U` of the constant sheaf on `Hom_R(M, N)` give
 This is not tagged `@[stacks 093T]`; see the implementation notes of this file. -/
 theorem bijective_homComparison (M : ModuleCat.{y} R) [Module.FinitePresentation R (M : Type y)]
     (N E : ModuleCat.{x} R) (e : ((M : Type y) →ₗ[R] (N : Type x)) ≃ₗ[R] E) (U : C) :
-    Function.Bijective (homComparison J M N E e U).1 := by
+    Function.Bijective (homComparison J M N E e U).val := by
   classical
   obtain ⟨n, k, ψ, a, hψ, hexact⟩ := Module.FinitePresentation.exists_fin' R (M : Type y)
   -- the presentation of `Hom_R(M, N)` as a kernel, transported to the chosen representative `E`
@@ -341,7 +341,7 @@ theorem bijective_homComparison (M : ModuleCat.{y} R) [Module.FinitePresentation
       presentationRelPi_apply]
   -- the comparison square: reading the comparison on the generators of `M` is `Γ(U, α̲)`
   have hsq : ∀ s, presentationHomPi ψ ((constantSections J U).obj N : Type x)
-      ((homComparison J M N E e U).1 s) =
+      ((homComparison J M N E e U).val s) =
         constantSectionsPiEquiv J U n N (((constantSections J U).map α).hom s) := by
     intro s
     funext i
@@ -351,7 +351,7 @@ theorem bijective_homComparison (M : ModuleCat.{y} R) [Module.FinitePresentation
       change (e.symm t) (ψ (Pi.single i 1)) = presentationHomPi ψ (N : Type x) (e.symm t) i
       rw [presentationHomPi_apply]
     rw [presentationHomPi_apply, constantSectionsPiEquiv_apply,
-      (homComparison J M N E e U).2 s (ψ (Pi.single i 1)), hmor,
+      (homComparison J M N E e U).property s (ψ (Pi.single i 1)), hmor,
       CategoryTheory.Functor.map_comp, ModuleCat.comp_apply]
   refine ⟨fun s s' hss => ?_, fun g => ?_⟩
   · exact injective_constantSections_map J α hαinj U

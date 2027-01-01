@@ -100,7 +100,7 @@ public noncomputable def finiteStageMap (A : Type u) [CommRing A] {W : Type w}
     {E F : Finset W} (h : E ⊆ F) :
     DividedPowerAlgebra A (E →₀ A) →ₐ[A] DividedPowerAlgebra A (F →₀ A) :=
   DividedPowerAlgebra.map A (Finsupp.lmapDomain A A
-    (fun e : E => (⟨e.1, h e.2⟩ : F)))
+    (fun e : E => (⟨e.val, h e.property⟩ : F)))
 
 /-- The canonical map from a finite-variable algebra into the set-indexed algebra. -/
 @[stacks 07H6 "set_indexed_divided_power_polynomial_algebra"]
@@ -108,20 +108,20 @@ public noncomputable def finiteStageInclusion (A : Type u) [CommRing A] {W : Typ
     (E : Finset W) :
     DividedPowerAlgebra A (E →₀ A) →ₐ[A]
       setIndexedDividedPowerPolynomialAlgebra A W :=
-  DividedPowerAlgebra.map A (Finsupp.lmapDomain A A (fun e : E => e.1))
+  DividedPowerAlgebra.map A (Finsupp.lmapDomain A A (fun e : E => e.val))
 
 /-- A transition map preserves divided power monomials in every variable. -/
 public theorem finiteStageMap_dp (A : Type u) [CommRing A] {W : Type w}
     {E F : Finset W} (h : E ⊆ F) (e : E) (n : ℕ) :
     finiteStageMap A h (dividedPowerPolynomialVariableMonomial A e n) =
-      dividedPowerPolynomialVariableMonomial A (⟨e.1, h e.2⟩ : F) n := by
+      dividedPowerPolynomialVariableMonomial A (⟨e.val, h e.property⟩ : F) n := by
   simp [finiteStageMap, dividedPowerPolynomialVariableMonomial]
 
 /-- A finite-stage inclusion preserves divided power monomials in every variable. -/
 public theorem finiteStageInclusion_dp (A : Type u) [CommRing A] {W : Type w}
     (E : Finset W) (e : E) (n : ℕ) :
     finiteStageInclusion A E (dividedPowerPolynomialVariableMonomial A e n) =
-      dividedPowerPolynomialVariableMonomial A (e.1 : W) n := by
+      dividedPowerPolynomialVariableMonomial A (e.val : W) n := by
   simp [finiteStageInclusion, dividedPowerPolynomialVariableMonomial]
 
 /-- Induced maps of divided power algebras on free modules compose like the index maps. -/
@@ -154,7 +154,7 @@ public noncomputable def restrictToStage {A : Type u} [CommRing A] {W : Type w}
 /-- Restricting to a stage containing the support is a section of the stage embedding. -/
 public theorem stageEmbedding_restrict {A : Type u} [CommRing A] {W : Type w}
     (E : Finset W) (x : W →₀ A) (hx : x.support ⊆ E) :
-    Finsupp.lmapDomain A A (fun e : E => e.1) (restrictToStage E x hx) = x := by
+    Finsupp.lmapDomain A A (fun e : E => e.val) (restrictToStage E x hx) = x := by
   rw [Finsupp.lmapDomain_apply]
   exact Finsupp.mapDomain_comapDomain (f := Subtype.val) Subtype.val_injective x
     fun y hy => ⟨⟨y, hx hy⟩, rfl⟩
@@ -162,11 +162,11 @@ public theorem stageEmbedding_restrict {A : Type u} [CommRing A] {W : Type w}
 /-- Restriction to a stage is compatible with the transition maps. -/
 private theorem restrict_transition {A : Type u} [CommRing A] {W : Type w}
     {E F : Finset W} (hEF : E ⊆ F) (x : W →₀ A) (hx : x.support ⊆ E) :
-    Finsupp.lmapDomain A A (fun e : E => (⟨e.1, hEF e.2⟩ : F))
+    Finsupp.lmapDomain A A (fun e : E => (⟨e.val, hEF e.property⟩ : F))
       (restrictToStage E x hx) = restrictToStage F x (hx.trans hEF) := by
   apply Finsupp.mapDomain_injective (f := Subtype.val) Subtype.val_injective
-  change ((Finsupp.lmapDomain A A (fun z : F => z.1)).comp
-    (Finsupp.lmapDomain A A (fun e : E => (⟨e.1, hEF e.2⟩ : F))))
+  change ((Finsupp.lmapDomain A A (fun z : F => z.val)).comp
+    (Finsupp.lmapDomain A A (fun e : E => (⟨e.val, hEF e.property⟩ : F))))
     (restrictToStage E x hx) = _
   rw [← Finsupp.lmapDomain_comp]
   simpa [Function.comp_def, stageEmbedding_restrict E x hx] using
@@ -206,7 +206,7 @@ public theorem finiteStageInclusion_existsUnique_lift (A : Type u) [CommRing A]
       have hres : restrictToStage x.support (a • x) hs =
           a • restrictToStage x.support x (by simp) := by
         ext y
-        change (a • x) y.1 = a * x y.1
+        change (a • x) y.val = a * x y.val
         simp [Finsupp.smul_apply]
       rw [hres, DividedPowerAlgebra.dp_smul]
       simp [map_smul])
@@ -232,9 +232,9 @@ public theorem finiteStageInclusion_existsUnique_lift (A : Type u) [CommRing A]
       rw [map_mul, ← q_stage k x E hx, ← q_stage l y E hy])
   have hφ (E : Finset W) : φ.comp (finiteStageInclusion A E) = f E := by
     refine DividedPowerAlgebra.algHom_ext fun n m => ?_
-    have hx : (Finsupp.lmapDomain A A (fun e : E => e.1) m).support ⊆ E := by
+    have hx : (Finsupp.lmapDomain A A (fun e : E => e.val) m).support ⊆ E := by
       rw [Finsupp.lmapDomain_apply]
-      exact Finsupp.mapDomain_support.trans (Finset.image_subset_iff.mpr fun e _ => e.2)
+      exact Finsupp.mapDomain_support.trans (Finset.image_subset_iff.mpr fun e _ => e.property)
     rw [AlgHom.comp_apply, finiteStageInclusion, DividedPowerAlgebra.map_apply_dp]
     simp only [φ, DividedPowerAlgebra.lift'_apply_dp]
     rw [q_stage n _ E hx]

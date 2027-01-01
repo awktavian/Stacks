@@ -44,9 +44,6 @@ powers, and any two such identifications differ by a twist in the sense of
 
 @[expose] public noncomputable section
 
-attribute [local instance_reducible] TopCat.Sheaf CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf Stacks.SheafOfModules.TensorSheafification.structureSheaf
-
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
 
 open Stacks.RingedSpace (pullbackFunctor)

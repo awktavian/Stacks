@@ -80,8 +80,6 @@ property (P).
 * [The Stacks Project, Tag 09KK](https://stacks.math.columbia.edu/tag/09KK)
 -/
 
-set_option backward.isDefEq.respectTransparency false
-
 namespace Stacks.DifferentialGraded
 
 universe u v w w₀ w₁ wq
@@ -233,7 +231,7 @@ def DGSubmodule.grading {M : DGModule A} (K : DGSubmodule M) (n : ℤ) :
 `R`-linear map. -/
 noncomputable def DGSubmodule.dHom {M : DGModule A} (K : DGSubmodule M) :
     K.toSubmodule →ₗ[R] K.toSubmodule where
-  toFun := fun x => ⟨M.d x, K.d_stable x x.2⟩
+  toFun := fun x => ⟨M.d x, K.d_stable x x.property⟩
   map_add' := by intro x y; apply Subtype.ext; simp
   map_smul' r x := by
     apply Subtype.ext

@@ -165,7 +165,7 @@ private theorem map_mem_iSup_of_decompose {R S M N : Type*} [Semiring R] [Semiri
   classical
   rw [← DirectSum.sum_support_decompose 𝒜 t, map_sum]
   exact Submodule.sum_mem _ fun n _ =>
-    Submodule.mem_iSup_of_mem (d n) (hF n _ (DirectSum.decompose 𝒜 t n).2)
+    Submodule.mem_iSup_of_mem (d n) (hF n _ (DirectSum.decompose 𝒜 t n).property)
 
 /-- Right multiplication by an arbitrary `a : A.A` sends `Pⁿ` into `⨆ₖ Pᵏ`, by decomposing `a`
 into its homogeneous components. -/

@@ -74,8 +74,8 @@ lemma sheaf_hom_heq_of_pointwise
 /-- Over equal degrees, two local sections of the direct image of the pieces of a graded algebra
 are heterogeneously equal if the corresponding maps agree on every section. -/
 private lemma heq_of_pushedSectionEquiv_hom_app_heq
-    {X : RingedTopos.{u, u, u}}
-    {Y : RingedTopos.{u', u', u'}}
+    {X : RingedSite.{u, u, u}}
+    {Y : RingedSite.{u', u', u'}}
     (f : RingedToposHom X Y)
     (A : SheafOfModules.GradedAlgebra
       (Stacks.SheafOfModules.Tensor.ringSheaf (RingedTopos.ringedSite X).O))
@@ -96,8 +96,8 @@ private lemma heq_of_pushedSectionEquiv_hom_app_heq
 
 /-- The multiplication of the direct image of a graded algebra is associative. -/
 public lemma transposedMultiplicationAt_assoc
-    {X : RingedTopos.{u, u, u}}
-    {Y : RingedTopos.{u', u', u'}}
+    {X : RingedSite.{u, u, u}}
+    {Y : RingedSite.{u', u', u'}}
     (f : RingedToposHom X Y)
     (A : SheafOfModules.GradedAlgebra
       (Stacks.SheafOfModules.Tensor.ringSheaf (RingedTopos.ringedSite X).O))
@@ -121,8 +121,8 @@ public lemma transposedMultiplicationAt_assoc
   exact A.mul_assoc i j k V _ _ _
 
 private lemma pushedUnitSection_apply
-    {X : RingedTopos.{u, u, u}}
-    {Y : RingedTopos.{u', u', u'}}
+    {X : RingedSite.{u, u, u}}
+    {Y : RingedSite.{u', u', u'}}
     (f : RingedToposHom X Y)
     (A : SheafOfModules.GradedAlgebra
       (Stacks.SheafOfModules.Tensor.ringSheaf (RingedTopos.ringedSite X).O))
@@ -149,8 +149,8 @@ private lemma pushedUnitSection_apply
 
 /-- The unit of the direct image of a graded algebra is a left identity. -/
 public lemma transposedMultiplicationAt_one_mul
-    {X : RingedTopos.{u, u, u}}
-    {Y : RingedTopos.{u', u', u'}}
+    {X : RingedSite.{u, u, u}}
+    {Y : RingedSite.{u', u', u'}}
     (f : RingedToposHom X Y)
     (A : SheafOfModules.GradedAlgebra
       (Stacks.SheafOfModules.Tensor.ringSheaf (RingedTopos.ringedSite X).O))
@@ -167,8 +167,8 @@ public lemma transposedMultiplicationAt_one_mul
 
 /-- The unit of the direct image of a graded algebra is a right identity. -/
 public lemma transposedMultiplicationAt_mul_one
-    {X : RingedTopos.{u, u, u}}
-    {Y : RingedTopos.{u', u', u'}}
+    {X : RingedSite.{u, u, u}}
+    {Y : RingedSite.{u', u', u'}}
     (f : RingedToposHom X Y)
     (A : SheafOfModules.GradedAlgebra
       (Stacks.SheafOfModules.Tensor.ringSheaf (RingedTopos.ringedSite X).O))
@@ -187,8 +187,8 @@ public lemma transposedMultiplicationAt_mul_one
 pieces are the direct images of the homogeneous pieces of the source, on the nose, and its
 multiplication and unit are the induced ones. -/
 public noncomputable def pushforwardGradedAlgebra
-    {X : RingedTopos.{u, u, u}}
-    {Y : RingedTopos.{u', u', u'}}
+    {X : RingedSite.{u, u, u}}
+    {Y : RingedSite.{u', u', u'}}
     (f : RingedToposHom X Y)
     (A : SheafOfModules.GradedAlgebra
       (Stacks.SheafOfModules.Tensor.ringSheaf (RingedTopos.ringedSite X).O)) :
@@ -204,8 +204,8 @@ public noncomputable def pushforwardGradedAlgebra
 /-- The homogeneous pieces of the direct image of a graded algebra are the direct images of the
 homogeneous pieces of the source. -/
 public theorem pushforwardGradedAlgebra_piece
-    {X : RingedTopos.{u, u, u}}
-    {Y : RingedTopos.{u', u', u'}}
+    {X : RingedSite.{u, u, u}}
+    {Y : RingedSite.{u', u', u'}}
     (f : RingedToposHom X Y)
     (A : SheafOfModules.GradedAlgebra
       (Stacks.SheafOfModules.Tensor.ringSheaf (RingedTopos.ringedSite X).O)) (n : ℤ) :
@@ -215,8 +215,8 @@ public theorem pushforwardGradedAlgebra_piece
 /-- The multiplication of the direct image of a graded algebra, on local sections, is
 `transposedMultiplicationAt`. -/
 public theorem pushforwardGradedAlgebra_mul_app
-    {X : RingedTopos.{u, u, u}}
-    {Y : RingedTopos.{u', u', u'}}
+    {X : RingedSite.{u, u, u}}
+    {Y : RingedSite.{u', u', u'}}
     (f : RingedToposHom X Y)
     (A : SheafOfModules.GradedAlgebra
       (Stacks.SheafOfModules.Tensor.ringSheaf (RingedTopos.ringedSite X).O))
@@ -230,8 +230,8 @@ public theorem pushforwardGradedAlgebra_mul_app
 /-- **The direct image of a graded algebra satisfies its direct-image specification**: its
 pieces and operations are the canonical direct images of those of the source. -/
 public theorem isPushforwardGradedAlgebra_pushforwardGradedAlgebra
-    {X : RingedTopos.{u, u, u}}
-    {Y : RingedTopos.{u', u', u'}}
+    {X : RingedSite.{u, u, u}}
+    {Y : RingedSite.{u', u', u'}}
     (f : RingedToposHom X Y)
     (A : SheafOfModules.GradedAlgebra
       (Stacks.SheafOfModules.Tensor.ringSheaf (RingedTopos.ringedSite X).O)) :
@@ -262,8 +262,8 @@ public theorem isPushforwardGradedAlgebra_pushforwardGradedAlgebra
 of those of the source exists. -/
 @[stacks 0FQX "graded_algebra_pushforward"]
 public theorem exists_pushforwardGradedAlgebra
-    {X : RingedTopos.{u, u, u}}
-    {Y : RingedTopos.{u', u', u'}}
+    {X : RingedSite.{u, u, u}}
+    {Y : RingedSite.{u', u', u'}}
     (f : RingedToposHom X Y)
     (A : SheafOfModules.GradedAlgebra
       (Stacks.SheafOfModules.Tensor.ringSheaf (RingedTopos.ringedSite X).O)) :
@@ -275,8 +275,8 @@ public theorem exists_pushforwardGradedAlgebra
 /-- A graded algebra together with its direct-image specification. -/
 @[stacks 0FQX "graded_algebra_pushforward"]
 public noncomputable def pushforwardGradedAlgebraData
-    {X : RingedTopos.{u, u, u}}
-    {Y : RingedTopos.{u', u', u'}}
+    {X : RingedSite.{u, u, u}}
+    {Y : RingedSite.{u', u', u'}}
     (f : RingedToposHom X Y)
     (A : SheafOfModules.GradedAlgebra
       (Stacks.SheafOfModules.Tensor.ringSheaf (RingedTopos.ringedSite X).O)) :
@@ -291,8 +291,8 @@ public noncomputable def pushforwardGradedAlgebraData
 sheaf of sets, because the underlying sheaf of sets of a direct image of sheaves of modules *is*
 the direct image of the underlying sheaf of sets. -/
 public theorem pushedSectionEquiv_eq_transposedSectionEquiv
-    {X : RingedTopos.{u, u, u}}
-    {Y : RingedTopos.{u', u', u'}}
+    {X : RingedSite.{u, u, u}}
+    {Y : RingedSite.{u', u', u'}}
     (f : RingedToposHom X Y)
     (M : SheafOfModules ((Stacks.SheafOfModules.Tensor.ringSheaf (J := X.J)) X.O)) (U : Y.Cᵒᵖ)
     (x : (f.pushforwardModules.obj M).val.obj U) :
@@ -303,8 +303,8 @@ public theorem pushedSectionEquiv_eq_transposedSectionEquiv
 /-- **The transposed description of local sections of a direct image is natural in the sheaf of
 modules.** -/
 public theorem pushedSectionEquiv_map
-    {X : RingedTopos.{u, u, u}}
-    {Y : RingedTopos.{u', u', u'}}
+    {X : RingedSite.{u, u, u}}
+    {Y : RingedSite.{u', u', u'}}
     (f : RingedToposHom X Y)
     {M N : SheafOfModules ((Stacks.SheafOfModules.Tensor.ringSheaf (J := X.J)) X.O)} (g : M ⟶ N)
     (U : Y.Cᵒᵖ)

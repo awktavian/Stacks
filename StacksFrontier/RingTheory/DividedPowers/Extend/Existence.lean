@@ -397,12 +397,12 @@ private lemma flatTerm_product_eq_one_of_relation
 
 private def flatEval {R S : Type*} [CommRing R] [CommRing S]
     {I : Ideal R} (f : R →+* S) (p : I →₀ S) : S :=
-  p.sum fun x b ↦ b * f x.1
+  p.sum fun x b ↦ b * f x.val
 
 private noncomputable def flatExp {R S : Type*} [CommRing R] [CommRing S]
     {I : Ideal R} (γ : _root_.DividedPowers I) (f : R →+* S)
     (p : I →₀ S) : PowerSeries S :=
-  p.prod fun x b ↦ flatTerm γ f x.1 b
+  p.prod fun x b ↦ flatTerm γ f x.val b
 
 private lemma flatEval_add {R S : Type*} [CommRing R] [CommRing S]
     {I : Ideal R} (f : R →+* S) (p q : I →₀ S) :
@@ -434,13 +434,13 @@ private lemma flatExp_eq_one_of_eval_eq_zero {R S : Type*} [CommRing R] [CommRin
     (p : I →₀ S) (hp : flatEval f p = 0) : flatExp γ f p = 1 := by
   classical
   let s := p.support
-  have hrel : ∑ i : s, p i.1 * f i.1.1 = 0 := by
-    change (∑ i ∈ p.support, p i * f i.1) = 0 at hp
-    exact (Finset.sum_attach p.support (fun i : I ↦ p i * f i.1)).trans hp
-  change (∏ i ∈ p.support, flatTerm γ f i.1 (p i)) = 1
-  exact (Finset.prod_attach p.support (fun i : I ↦ flatTerm γ f i.1 (p i))).symm.trans
+  have hrel : ∑ i : s, p i.val * f i.val.val = 0 := by
+    change (∑ i ∈ p.support, p i * f i.val) = 0 at hp
+    exact (Finset.sum_attach p.support (fun i : I ↦ p i * f i.val)).trans hp
+  change (∏ i ∈ p.support, flatTerm γ f i.val (p i)) = 1
+  exact (Finset.prod_attach p.support (fun i : I ↦ flatTerm γ f i.val (p i))).symm.trans
     (flatTerm_product_eq_one_of_relation γ f hf
-      (fun i : s ↦ i.1.1) (fun i ↦ i.1.2) (fun i : s ↦ p i.1) hrel)
+      (fun i : s ↦ i.val.val) (fun i ↦ i.val.property) (fun i : s ↦ p i.val) hrel)
 
 private lemma flatExp_eq_of_eval_eq {R S : Type*} [CommRing R] [CommRing S]
     {I : Ideal R} (γ : _root_.DividedPowers I) (f : R →+* S) (hf : f.Flat)
@@ -466,7 +466,7 @@ private lemma flatExp_eq_of_eval_eq {R S : Type*} [CommRing R] [CommRing S]
 
 private lemma map_eq_span_range {R S : Type*} [CommRing R] [CommRing S]
     {I : Ideal R} (f : R →+* S) :
-    I.map f = Ideal.span (Set.range (fun x : I ↦ f x.1)) := by
+    I.map f = Ideal.span (Set.range (fun x : I ↦ f x.val)) := by
   apply le_antisymm
   · rw [Ideal.map_le_iff_le_comap]
     intro x hx
@@ -511,12 +511,12 @@ private lemma flatDpow_eq_coeff {R S : Type*} [CommRing R] [CommRing S]
 private lemma flatExp_single {R S : Type*} [CommRing R] [CommRing S]
     {I : Ideal R} (γ : _root_.DividedPowers I) (f : R →+* S)
     (x : I) (b : S) :
-    flatExp γ f (Finsupp.single x b) = flatTerm γ f x.1 b :=
+    flatExp γ f (Finsupp.single x b) = flatTerm γ f x.val b :=
   Finsupp.prod_single_index (flatTerm_zero γ f x.property)
 
 private lemma flatEval_single {R S : Type*} [CommRing R] [CommRing S]
     {I : Ideal R} (f : R →+* S) (x : I) (b : S) :
-    flatEval f (Finsupp.single x b) = b * f x.1 := by
+    flatEval f (Finsupp.single x b) = b * f x.val := by
   simp [flatEval]
 
 private lemma flatExp_coeff_zero {R S : Type*} [CommRing R] [CommRing S]
@@ -588,7 +588,7 @@ private lemma flatExp_smul {R S : Type*} [CommRing R] [CommRing S]
       rw [smul_add, flatExp_add, hp, hq, flatExp_add, map_mul]
   | single x b =>
       rw [Finsupp.smul_single, flatExp_single, flatExp_single]
-      exact flatTerm_rescale γ f x.1 a b
+      exact flatTerm_rescale γ f x.val a b
 
 private lemma flatExp_coeff_mem {R S : Type*} [CommRing R] [CommRing S]
     {I : Ideal R} (γ : _root_.DividedPowers I) (f : R →+* S)
@@ -681,7 +681,7 @@ private lemma flatDividedPowers_exists {R S : Type*} [CommRing R] [CommRing S]
     ∃ δ : _root_.DividedPowers (I.map f),
       ∀ (n : ℕ) {y : S}, y ∈ I.map f → δ.dpow n y = flatDpow γ f hf n y := by
   apply exists_dividedPowers_of_axioms_on_generators
-    (I.map f) (flatDpow γ f hf) (Set.range (fun x : I ↦ f x.1)) (map_eq_span_range f)
+    (I.map f) (flatDpow γ f hf) (Set.range (fun x : I ↦ f x.val)) (map_eq_span_range f)
   · intro y hy
     exact flatDpow_zero γ f hf hy
   · intro y hy

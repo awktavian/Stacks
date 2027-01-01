@@ -332,17 +332,17 @@ theorem exists_uniform_degree_kernel_generators
     (φ : 𝒜 →+*ᵍ ℬ) (S : Finset (Σ n : ℕ, 𝒜 n))
     (hS : ∀ x ∈ S, 0 < x.1)
     (hfg : ∀ x ∈ S,
-      (RingHom.ker (HomogeneousLocalization.Away.map φ x.2.1)).FG) :
+      (RingHom.ker (HomogeneousLocalization.Away.map φ x.2.val)).FG) :
     ∃ D : ℕ, 0 < D ∧ ∀ x : S, ∃ e : ℕ, D = e * x.val.1 ∧
-      ∃ (t : Finset (HomogeneousLocalization.Away 𝒜 x.val.2.1)) (a : t → A)
+      ∃ (t : Finset (HomogeneousLocalization.Away 𝒜 x.val.2.val)) (a : t → A)
         (ha : ∀ y, a y ∈ 𝒜 (e • x.val.1)),
         (∀ y, φ (a y) = 0) ∧
-        (∀ y, HomogeneousLocalization.Away.mk 𝒜 x.val.2.2 e (a y) (ha y) = y.val) ∧
-        Ideal.span (t : Set (HomogeneousLocalization.Away 𝒜 x.val.2.1)) =
-          RingHom.ker (HomogeneousLocalization.Away.map φ x.val.2.1) := by
+        (∀ y, HomogeneousLocalization.Away.mk 𝒜 x.val.2.property e (a y) (ha y) = y.val) ∧
+        Ideal.span (t : Set (HomogeneousLocalization.Away 𝒜 x.val.2.val)) =
+          RingHom.ker (HomogeneousLocalization.Away.map φ x.val.2.val) := by
   classical
   have hlocal (x : S) := exists_common_degree_kernel_generators
-    𝒜 ℬ φ x.val.2.2 (hfg x.val x.property)
+    𝒜 ℬ φ x.val.2.property (hfg x.val x.property)
   choose N t a ha hN hφ hmk hspan using hlocal
   obtain ⟨D, hD, hmultiple⟩ := exists_common_multiple_ge Finset.univ
     (fun x : S => x.val.1) N (fun x _ => hS x.val x.property)
@@ -351,15 +351,15 @@ theorem exists_uniform_degree_kernel_generators
   choose e he hde using hm
   refine ⟨D, hD, ?_⟩
   intro x
-  let b : t x → A := fun y => a x y * (x.val.2.1 : A) ^ (e x - N x)
+  let b : t x → A := fun y => a x y * (x.val.2.val : A) ^ (e x - N x)
   have hb (y : t x) : b y ∈ 𝒜 (e x • x.val.1) :=
-    mul_pow_sub_mem_graded 𝒜 x.val.2.2 (he x) (ha x y)
+    mul_pow_sub_mem_graded 𝒜 x.val.2.property (he x) (ha x y)
   refine ⟨e x, by simpa only [mul_comm] using hde x,
     t x, b, hb, ?_, ?_, hspan x⟩
   · intro y
     simp only [b, map_mul, map_pow, hφ x y, zero_mul]
   · intro y
-    exact (awayMk_mul_pow_sub 𝒜 x.val.2.2 (he x) (a x y) (ha x y)).trans (hmk x y)
+    exact (awayMk_mul_pow_sub 𝒜 x.val.2.property (he x) (a x y) (ha x y)).trans (hmk x y)
 
 /-- **Every multiple of a working degree works again.** The same statement as
 `exists_uniform_degree_kernel_generators`, but asserted for every positive multiple `D'` of the
@@ -373,14 +373,14 @@ theorem exists_uniform_degree_kernel_generators_multiple
     (φ : 𝒜 →+*ᵍ ℬ) (S : Finset (Σ n : ℕ, 𝒜 n))
     (hS : ∀ x ∈ S, 0 < x.1)
     (hfg : ∀ x ∈ S,
-      (RingHom.ker (HomogeneousLocalization.Away.map φ x.2.1)).FG) :
+      (RingHom.ker (HomogeneousLocalization.Away.map φ x.2.val)).FG) :
     ∃ D : ℕ, 0 < D ∧ ∀ D' : ℕ, D ∣ D' → 0 < D' → ∀ x : S, ∃ e : ℕ, D' = e * x.val.1 ∧
-      ∃ (t : Finset (HomogeneousLocalization.Away 𝒜 x.val.2.1)) (a : t → A)
+      ∃ (t : Finset (HomogeneousLocalization.Away 𝒜 x.val.2.val)) (a : t → A)
         (ha : ∀ y, a y ∈ 𝒜 (e • x.val.1)),
         (∀ y, φ (a y) = 0) ∧
-        (∀ y, HomogeneousLocalization.Away.mk 𝒜 x.val.2.2 e (a y) (ha y) = y.val) ∧
-        Ideal.span (t : Set (HomogeneousLocalization.Away 𝒜 x.val.2.1)) =
-          RingHom.ker (HomogeneousLocalization.Away.map φ x.val.2.1) := by
+        (∀ y, HomogeneousLocalization.Away.mk 𝒜 x.val.2.property e (a y) (ha y) = y.val) ∧
+        Ideal.span (t : Set (HomogeneousLocalization.Away 𝒜 x.val.2.val)) =
+          RingHom.ker (HomogeneousLocalization.Away.map φ x.val.2.val) := by
   classical
   obtain ⟨D, hD, hdata⟩ :=
     exists_uniform_degree_kernel_generators 𝒜 ℬ φ S hS hfg
@@ -397,14 +397,14 @@ theorem exists_uniform_degree_kernel_generators_multiple
     · simp [h, hde] at hD
     · exact h
   have hle : e ≤ c * e := Nat.le_mul_of_pos_left e hcpos
-  have hmem (y : t) : a y * (x.val.2.1 : A) ^ (c * e - e) ∈ 𝒜 ((c * e) • x.val.1) :=
-    mul_pow_sub_mem_graded 𝒜 x.val.2.2 hle (ha y)
+  have hmem (y : t) : a y * (x.val.2.val : A) ^ (c * e - e) ∈ 𝒜 ((c * e) • x.val.1) :=
+    mul_pow_sub_mem_graded 𝒜 x.val.2.property hle (ha y)
   refine ⟨c * e, by rw [hc, hde]; ring, t,
-    fun y => a y * (x.val.2.1 : A) ^ (c * e - e), hmem, ?_, ?_, hspan⟩
+    fun y => a y * (x.val.2.val : A) ^ (c * e - e), hmem, ?_, ?_, hspan⟩
   · intro y
     simp only [map_mul, map_pow, hφ y, zero_mul]
   · intro y
-    exact (awayMk_mul_pow_sub 𝒜 x.val.2.2 hle (a y) (ha y)).trans (hmk y)
+    exact (awayMk_mul_pow_sub 𝒜 x.val.2.property hle (a y) (ha y)).trans (hmk y)
 
 /-- **Packaging a finite set of homogeneous elements with their degrees.** A finite set of ring
 elements, each homogeneous of some positive degree, is the image of a finite set of
@@ -419,10 +419,10 @@ theorem exists_homogeneous_finset_lift
       (∀ f ∈ t, ∃ x ∈ S, (x.2 : A) = f) ∧
       (∀ x ∈ S, (x.2 : A) ∈ t) := by
   classical
-  have h : ∀ f : t, ∃ n : ℕ, 0 < n ∧ (f.1 : A) ∈ 𝒜 n :=
-    fun f => ht f.1 f.2
+  have h : ∀ f : t, ∃ n : ℕ, 0 < n ∧ (f.val : A) ∈ 𝒜 n :=
+    fun f => ht f.val f.property
   choose n hn hmem using h
-  let lift (f : t) : Σ n : ℕ, 𝒜 n := ⟨n f, ⟨f.1, hmem f⟩⟩
+  let lift (f : t) : Σ n : ℕ, 𝒜 n := ⟨n f, ⟨f.val, hmem f⟩⟩
   refine ⟨Finset.univ.image lift, ?_, ?_, ?_⟩
   · rintro x hx
     obtain ⟨f, _, rfl⟩ := Finset.mem_image.mp hx
@@ -432,7 +432,7 @@ theorem exists_homogeneous_finset_lift
       ⟨⟨f, hf⟩, Finset.mem_univ _, rfl⟩, rfl⟩
   · rintro x hx
     obtain ⟨f, _, rfl⟩ := Finset.mem_image.mp hx
-    exact f.2
+    exact f.property
 
 end Stacks.RingTheory.UniformDegreeKernel
 

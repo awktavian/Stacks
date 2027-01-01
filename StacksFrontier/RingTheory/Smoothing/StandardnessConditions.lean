@@ -364,7 +364,7 @@ theorem isStandardSmooth_localizationAway_of_isElementaryStandard
     rintro _ ⟨j, rfl⟩
     change ψ (P.f j) ∈ (Ideal.span (Set.range (fun j : Fin P.m => ψ (P.f j)))) ^ 2
     by_cases hj : (j : ℕ) < c
-    · let k : Fin c := ⟨j.1, hj⟩
+    · let k : Fin c := ⟨j.val, hj⟩
       have hj' : Fin.castLE hcm k = j := by
         ext
         simp [k]
@@ -373,8 +373,8 @@ theorem isStandardSmooth_localizationAway_of_isElementaryStandard
         exact Ideal.subset_span ⟨k, rfl⟩
       rw [show ψ (P.f j) = 0 from hJker hmem]
       exact Ideal.zero_mem _
-    · let k : Fin (P.m - c) := ⟨j.1 - c, by omega⟩
-      have hj' : (⟨c + k.1, by omega⟩ : Fin P.m) = j := by
+    · let k : Fin (P.m - c) := ⟨j.val - c, by omega⟩
+      have hj' : (⟨c + k.val, by omega⟩ : Fin P.m) = j := by
         ext
         simp [k]
         omega

@@ -187,7 +187,7 @@ private theorem depth_eq_zero_of_isAssociatedPrime (hq : IsAssociatedPrime q N) 
     change (algebraMap S Sₘ a) ^ k • g m = (algebraMap S Sₘ a) ^ k • (0 : Nₘ)
     rw [smul_zero, ← map_pow, algebraMap_smul, ← map_smul, hk, map_zero]
   obtain ⟨t, ht⟩ := (IsLocalizedModule.eq_zero_iff q.primeCompl g).mp hzero
-  exact t.2 (hcol (Submodule.mem_colon_singleton.mpr (Submodule.mem_bot S |>.mpr ht)))
+  exact t.property (hcol (Submodule.mem_colon_singleton.mpr (Submodule.mem_bot S |>.mpr ht)))
 
 end AssociatedPrime
 

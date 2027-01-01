@@ -430,12 +430,12 @@ public theorem ringKrullDim_closedFiber_add_trdeg_eq_trdeg
     rw [← Ideal.under_under (A := V) (B := D),
       IsLocalization.AtPrime.under_maximalIdeal L q]
     exact hqV
-  have : IsLocalHom (algebraMap V L) := ((IsLocalRing.local_hom_TFAE _).out 5 1).mp hVL
+  have : IsLocalHom (algebraMap V L) := ((IsLocalRing.local_hom_tfae _).out 5 1).mp hVL
   have hBL : (IsLocalRing.maximalIdeal L).under B = IsLocalRing.maximalIdeal B := by
     rw [← Ideal.under_under (A := B) (B := D),
       IsLocalization.AtPrime.under_maximalIdeal L q]
     exact hqB
-  have : IsLocalHom (algebraMap B L) := ((IsLocalRing.local_hom_TFAE _).out 5 1).mp hBL
+  have : IsLocalHom (algebraMap B L) := ((IsLocalRing.local_hom_tfae _).out 5 1).mp hBL
   have : Module.FaithfullyFlat A B := Module.FaithfullyFlat.of_flat_of_isLocalHom
   have : FaithfulSMul V D := (faithfulSMul_iff_algebraMap_injective V D).mpr (by
     intro x y h

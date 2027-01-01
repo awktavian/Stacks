@@ -318,7 +318,7 @@ theorem isFiniteType_pushforward [HasPullbacks C] [HasPullbacks D]
     localGeneratorsDataPushforward_isFiniteType G φ η h P
   refine { exists_localGeneratorsData := ?_ }
   exact Exists.intro (localGeneratorsDataPushforward G φ η h P).shrink
-    ⟨fun i => hQ.isFiniteType i.2.choose⟩
+    ⟨fun i => hQ.isFiniteType i.property.choose⟩
 
 end Transport
 
@@ -349,7 +349,7 @@ private theorem isFiniteType_of_coversTop_generatingSections
     { I := { V : C // ∃ ρ : (M.over V).GeneratingSections, Finite ρ.I }
       X := Subtype.val
       coversTop := hcover
-      generators := fun i => i.2.choose } ⟨fun i => ⟨i.2.choose_spec⟩⟩
+      generators := fun i => i.property.choose } ⟨fun i => ⟨i.property.choose_spec⟩⟩
 
 section Sheafify
 
@@ -445,7 +445,7 @@ noncomputable def overOverEquivalence (U : C) (Z : Over U) :
     SheafOfModules.{t} (R.over Z.left) ≌ SheafOfModules.{t} ((R.over U).over Z) :=
   SheafOfModules.pushforwardPushforwardEquivalence (Over.iteratedSliceEquiv Z)
     (S := (R.over U).over Z) (R := R.over Z.left) (𝟙 _) (𝟙 _)
-    (by ext : 2; exact R.1.map_id _) (by ext : 2; exact R.1.map_id _)
+    (by ext : 2; exact R.obj.map_id _) (by ext : 2; exact R.obj.map_id _)
 
 /-- Restricting `M` first to `U` and then to `Z` is restricting it to `Z.left`, read through
 `overOverEquivalence`. -/
@@ -1113,7 +1113,7 @@ theorem isCoherent_of_coversTop (M : SheafOfModules.{t} R) {I : Type u} (V : I �
       have := hM i
       exact (Sieve.mem_ofObjects_iff _ g).2
         ⟨⟨Z, isFiniteType_kernel_over_of_hom U φ Z h⟩, ⟨𝟙 Z⟩⟩
-    exact LocalKernel.isFiniteType_of_coversTop (kernel φ) Subtype.val hcover fun i => i.2
+    exact LocalKernel.isFiniteType_of_coversTop (kernel φ) Subtype.val hcover fun i => i.property
 
 omit [HasBinaryProducts C]
   [HasSheafify J AddCommGrpCat.{t}]
@@ -1155,10 +1155,10 @@ topological space `IsCoherent` is `Stacks.SheafOfModules.IsCoherent`: the two cl
 literally the same two fields, so the comparison is field-by-field. -/
 theorem isCoherent_iff_isCoherent_opens {M : SheafOfModules.{u} R} :
     IsCoherent.{u, u, u} M ↔ Stacks.SheafOfModules.IsCoherent M := by
-  refine ⟨fun h => ⟨h.1, h.2⟩, fun h => ?_⟩
+  refine ⟨fun h => ⟨h.isFiniteType, h.kernel_isFiniteType⟩, fun h => ?_⟩
   constructor
-  · exact h.1
-  · exact h.2
+  · exact h.isFiniteType
+  · exact h.kernel_isFiniteType
 
 /-- **`IsCoherentOn M W` is coherence on the slice site at `W`.** This is the identification that
 the implementation notes of

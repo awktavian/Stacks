@@ -115,10 +115,10 @@ along `b` is the kernel of `X ⟶ Y ⟶ Y/Q`, which the monomorphy of `X/P ⟶ Y
 kernel of `X ⟶ X/P`, namely `P`. -/
 public lemma isPullback_of_mono_cokernel_map {P Q X Y : 𝒜} {t : P ⟶ Q} {l : P ⟶ X} {r : Q ⟶ Y}
     {b : X ⟶ Y} [Mono l] [Mono r] (w : l ≫ b = t ≫ r)
-    (hn : Mono (cokernel.map l r t b w)) : IsPullback t l r b := by
+    (hn : Mono (cokernel.map l r t b w.symm)) : IsPullback t l r b := by
   have hzero : ∀ s : PullbackCone r b, s.snd ≫ cokernel.π l = 0 := by
     intro s
-    refine (cancel_mono (cokernel.map l r t b w)).mp ?_
+    refine (cancel_mono (cokernel.map l r t b w.symm)).mp ?_
     rw [zero_comp, Category.assoc, cokernel.π_desc, ← Category.assoc, ← s.condition,
       Category.assoc, cokernel.condition, comp_zero]
   refine IsPullback.of_isLimit (PullbackCone.IsLimit.mk w.symm
@@ -133,7 +133,7 @@ public lemma isPullback_of_mono_cokernel_map {P Q X Y : 𝒜} {t : P ⟶ Q} {l :
 Mathlib's exact sequence `0 → Ker u → Ker (u ≫ v) → Ker v → Coker u → Coker (u ≫ v) → Coker v → 0`
 the connecting map is `-Ker(v) ⟶ Coker(u)`, which vanishes because `Ker(v) = 0`. -/
 private lemma mono_cokernelMap_id_left {X Y Z : 𝒜} {u : X ⟶ Y} {v : Y ⟶ Z} [Mono v] {w : X ⟶ Z}
-    (h : u ≫ v = 𝟙 X ≫ w) : Mono (cokernel.map u w (𝟙 X) v h) := by
+    (h : u ≫ v = 𝟙 X ≫ w) : Mono (cokernel.map u w (𝟙 X) v h.symm) := by
   have hw : u ≫ v = w := by rw [h, Category.id_comp]
   subst hw
   have h0 : kernel.ι v = 0 := by rw [← cancel_mono v, zero_comp]; exact kernel.condition v
@@ -145,7 +145,8 @@ private lemma mono_cokernelMap_id_left {X Y Z : 𝒜} {u : X ⟶ Y} {v : Y ⟶ Z
 of Mathlib's exact sequence for a composite. -/
 private lemma exact_cokernelComp {X Y Z : 𝒜} {u : X ⟶ Y} {v : Y ⟶ Z} {w : X ⟶ Z}
     (h₁ : u ≫ v = 𝟙 X ≫ w) (h₂ : w ≫ 𝟙 Z = u ≫ v) {h₃ : _} :
-    (ShortComplex.mk (cokernel.map u w (𝟙 X) v h₁) (cokernel.map w v u (𝟙 Z) h₂) h₃).Exact := by
+    (ShortComplex.mk (cokernel.map u w (𝟙 X) v h₁.symm) (cokernel.map w v u (𝟙 Z) h₂.symm)
+      h₃).Exact := by
   have hw : u ≫ v = w := by rw [h₁, Category.id_comp]
   subst hw
   exact (kernelCokernelCompSequence_exact u v).exact 3
@@ -171,7 +172,7 @@ noncomputable abbrev grMap {C : Type u} [Category.{v} C] [Abelian C]
     {K L : FilteredObject C ℤᵒᵖ} (f : K ⟶ L) (p : ℤ) :
     grObj K p ⟶ grObj L p :=
   cokernel.map _ _ (f.natTrans.app (op (p + 1))) (f.natTrans.app (op p))
-    (f.natTrans.naturality _)
+    (f.natTrans.naturality _).symm
 
 /-- `grMap f p` is `(FilteredObject.gr p).map f`. -/
 private lemma mono_grMap_of_mono {K L : FilteredObject 𝒜 ℤᵒᵖ} (f : K ⟶ L) (p : ℤ)
@@ -181,18 +182,18 @@ private lemma mono_grMap_of_mono {K L : FilteredObject 𝒜 ℤᵒᵖ} (f : K �
 private noncomputable def grToQuot (K : FilteredObject 𝒜 ℤᵒᵖ) (p : ℤ) :
     grObj K p ⟶ cokernel (K.filtration.ι.app (op (p + 1))) :=
   cokernel.map _ _ (𝟙 _) (K.filtration.ι.app (op p))
-    (by rw [Category.id_comp]; exact fstep_comp_ι K p)
+    (by rw [Category.id_comp]; exact (fstep_comp_ι K p).symm)
 
 /-- The map `K/F^{p + 1} K ⟶ K/F^p K`. -/
 private noncomputable def quotStep (K : FilteredObject 𝒜 ℤᵒᵖ) (p : ℤ) :
     cokernel (K.filtration.ι.app (op (p + 1))) ⟶ cokernel (K.filtration.ι.app (op p)) :=
-  cokernel.map _ _ (fstep K p) (𝟙 _) (by rw [Category.comp_id]; exact (fstep_comp_ι K p).symm)
+  cokernel.map _ _ (fstep K p) (𝟙 _) (by rw [Category.comp_id]; exact fstep_comp_ι K p)
 
 /-- The map `K/F^p K ⟶ L/F^p L` induced by a morphism of filtered objects. Strictness at `p` is
 exactly the monomorphy of this map. -/
 private noncomputable def quotMap {K L : FilteredObject 𝒜 ℤᵒᵖ} (f : K ⟶ L) (p : ℤ) :
     cokernel (K.filtration.ι.app (op p)) ⟶ cokernel (L.filtration.ι.app (op p)) :=
-  cokernel.map _ _ (f.natTrans.app (op p)) f.hom (f.comm (op p)).symm
+  cokernel.map _ _ (f.natTrans.app (op p)) f.hom (f.comm (op p))
 
 private lemma π_grToQuot (K : FilteredObject 𝒜 ℤᵒᵖ) (p : ℤ) :
     cokernel.π (fstep K p) ≫ grToQuot K p =

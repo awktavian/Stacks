@@ -184,7 +184,7 @@ theorem toposDegreeStep_apply (Q : DifferentialGradedModule.{w, w, w} B) (i : �
       f.adj.homEquiv (degreeFiberSheaf S i) (closedSectionSheaf Q i)
           ((inverseImageDegreeFiberIso f S i).hom ≫ F) ≫
         (closedSectionToposPushforwardIso G f ν ψ hψ Q i).hom := by
-  show (Iso.refl (degreeFiberSheaf S i)).inv ≫
+  change (Iso.refl (degreeFiberSheaf S i)).inv ≫
       (f.adj.homEquiv (degreeFiberSheaf S i) (closedSectionSheaf Q i)
         ((inverseImageDegreeFiberIso f S i).hom ≫ F ≫
           (Iso.refl (closedSectionSheaf Q i)).inv)) ≫
@@ -320,7 +320,7 @@ end ToposPullback
 
 section Predicate
 
-variable {Y : AlgebraicGeometry.RingedTopos.{v₂, u₂, w}}
+variable {Y : AlgebraicGeometry.RingedSite.{u₂, v₂, w}}
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (CategoryTheory.forget RingCat.{w})]
   [Y.J.HasSheafCompose (CategoryTheory.forget AddCommGrpCat.{w})]
@@ -332,7 +332,7 @@ attribute [local instance] Stacks.TensorSheafWorld.monoidalCategory
 
 section DirectImage
 
-variable {X : AlgebraicGeometry.RingedTopos.{v₁, u₁, w}}
+variable {X : AlgebraicGeometry.RingedSite.{u₁, v₁, w}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [X.J.HasSheafCompose (CategoryTheory.forget RingCat.{w})]
   [X.J.HasSheafCompose (CategoryTheory.forget AddCommGrpCat.{w})]
@@ -345,7 +345,7 @@ of rings spelled `CategoryTheory.Sheaf.toRingCat`.** This is
 ascription is what lets the differential graded transport of
 `DifferentialGradedToposDirectImage.lean`, which is typed at the `toRingCat` spelling, be applied
 to it. -/
-@[sga "4 V 5.0" "special case", sga "4 Vbis 1.3.6" "special case"]
+@[sga "4 V 5.0" "special case", sga "4 Vbis 1.3.6" "special case", elab_without_expected_type]
 noncomputable def toposDirectImageModules (f : RingedToposHom X Y) :
     SheafOfModules.{w} (toRingCat X.J X.O) ⥤ SheafOfModules.{w} (toRingCat Y.J Y.O) :=
   pushforwardModules f
@@ -427,11 +427,11 @@ and this is not it. Second, the coefficient universe `w` is common to the two ri
 from the differential graded transport and is recorded in
 `DifferentialGradedToposDirectImage.lean`. Neither restriction is a hypothesis on a functor
 between the two underlying categories — there is none — and neither is a smallness assumption. -/
-@[stacks 0FSA]
+@[stacks 0FSA, elab_without_expected_type]
 def IsGoodToposBaseChange (P : DifferentialGradedModule.{w, w, w} A) : Prop :=
   RelativeTensor.IsGradedFlat (GradedModule.ofDifferentialGraded P) ∧
     RelativeTensor.IsKFlat P ∧
-      ∀ {X : AlgebraicGeometry.RingedTopos.{v₁, u₁, w}}
+      ∀ {X : AlgebraicGeometry.RingedSite.{u₁, v₁, w}}
         [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
         [X.J.HasSheafCompose (CategoryTheory.forget RingCat.{w})]
         [X.J.HasSheafCompose (CategoryTheory.forget AddCommGrpCat.{w})]
@@ -470,7 +470,7 @@ omit [HasSheafify Y.J (Type w)] in
 right differential graded module exists, as an object corepresenting `Q ↦ Hom_A(P, f_{*,ψ}Q)`,
 and every such object is flat as a graded module and K-flat. -/
 theorem baseChange (hP : IsGoodToposBaseChange.{w, v₁, u₁} P)
-    {X : AlgebraicGeometry.RingedTopos.{v₁, u₁, w}}
+    {X : AlgebraicGeometry.RingedSite.{u₁, v₁, w}}
     [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
     [X.J.HasSheafCompose (CategoryTheory.forget RingCat.{w})]
     [X.J.HasSheafCompose (CategoryTheory.forget AddCommGrpCat.{w})]

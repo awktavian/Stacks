@@ -1,6 +1,6 @@
 module
 
-public import Mathlib.Data.Int.ConditionallyCompleteOrder
+public import Mathlib.Order.Int.ConditionallyCompleteOrder
 public import StacksCore.Tactic.StacksAttribute
 public import StacksFrontier.RingTheory.LocalCohomology.LowDegree.ExactSequence
 public import StacksFrontier.RingTheory.LocalCohomology.VanishingTFAE.FiniteCohomologicalDimension
@@ -78,7 +78,8 @@ theorem cohomologicalDimension_le
 theorem isLocalCohomologyBound_cohomologicalDimension
     (A : Type u) [CommRing A] (I : Ideal A) (hI : I.FG) :
     IsLocalCohomologyBound A I hI (cohomologicalDimension A I hI) :=
-  Int.csInf_mem (exists_localCohomologyBound A I hI) ⟨-1, fun _ he ↦ he.1⟩
+  Int.csInf_mem (s := {d : ℤ | IsLocalCohomologyBound A I hI d})
+    (exists_localCohomologyBound A I hI) ⟨-1, fun _ he ↦ he.1⟩
 
 /-- A degree is the cohomological dimension precisely when it is a least vanishing bound. -/
 theorem cohomologicalDimension_eq_iff

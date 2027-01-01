@@ -95,15 +95,15 @@ def gradedDerivations : Submodule k (Derivation k P (P ⊗[k] V)) where
     D x ∈ LinearMap.range (TensorProduct.map (grading d).subtype (LinearMap.id : V →ₗ[k] V))}
   zero_mem' := by
     intro d x _
-    rw [Derivation.zero_apply]
+    rw [zero_apply]
     exact Submodule.zero_mem _
   add_mem' := by
     intro D E hD hE d x hx
-    rw [Derivation.add_apply]
+    rw [add_apply]
     exact Submodule.add_mem _ (hD d x hx) (hE d x hx)
   smul_mem' := by
     intro r D hD d x hx
-    rw [Derivation.smul_apply]
+    rw [smul_apply]
     exact Submodule.smul_mem _ r (hD d x hx)
 
 variable {V} {W : Type w} [AddCommGroup W] [Module k W]
@@ -120,8 +120,8 @@ theorem lTensor_mem_range_map_subtype (f : V →ₗ[k] W) (d : ℕ) {y : P ⊗[k
 `P`-linear map `P ⊗ V → P ⊗ W`. -/
 def gradedDerivationsMap (f : V →ₗ[k] W) :
     gradedDerivations grading V →ₗ[k] gradedDerivations grading W where
-  toFun D := ⟨(AlgebraTensorModule.lTensor P P f).compDer D.1,
-    fun d x hx => lTensor_mem_range_map_subtype grading f d (D.2 d x hx)⟩
+  toFun D := ⟨(AlgebraTensorModule.lTensor P P f).compDer D.val,
+    fun d x hx => lTensor_mem_range_map_subtype grading f d (D.property d x hx)⟩
   map_add' D E := by
     ext x
     simp
@@ -132,7 +132,7 @@ def gradedDerivationsMap (f : V →ₗ[k] W) :
 /-- The pushforward of `D` along `f` sends `x` to `(P ⊗ f) (D x)`. -/
 @[simp]
 theorem gradedDerivationsMap_apply (f : V →ₗ[k] W) (D : gradedDerivations grading V) (x : P) :
-    (gradedDerivationsMap grading f D).1 x = f.lTensor P (D.1 x) := rfl
+    (gradedDerivationsMap grading f D).val x = f.lTensor P (D.val x) := rfl
 
 end Derivations
 
@@ -154,8 +154,8 @@ instance : (gradedDerivationFunctor grading).Additive where
   map_add := by
     intro V V' f g
     refine ModuleCat.hom_ext (LinearMap.ext fun D => Subtype.ext (Derivation.ext fun x => ?_))
-    change (f + g).hom.hom.lTensor P (D.1 x) =
-      f.hom.hom.lTensor P (D.1 x) + g.hom.hom.lTensor P (D.1 x)
+    change (f + g).hom.hom.lTensor P (D.val x) =
+      f.hom.hom.lTensor P (D.val x) + g.hom.hom.lTensor P (D.val x)
     rw [show (f + g).hom = f.hom + g.hom from ModuleCat.hom_ext rfl, ModuleCat.hom_add,
       LinearMap.lTensor_add, LinearMap.add_apply]
 
@@ -164,7 +164,7 @@ instance : (gradedDerivationFunctor grading).Linear k where
   map_smul := by
     intro V V' f r
     refine ModuleCat.hom_ext (LinearMap.ext fun D => Subtype.ext (Derivation.ext fun x => ?_))
-    change (r • f).hom.hom.lTensor P (D.1 x) = r • f.hom.hom.lTensor P (D.1 x)
+    change (r • f).hom.hom.lTensor P (D.val x) = r • f.hom.hom.lTensor P (D.val x)
     rw [show (r • f).hom = r • f.hom from ModuleCat.hom_ext rfl, ModuleCat.hom_smul,
       LinearMap.lTensor_smul, LinearMap.smul_apply]
 
@@ -180,11 +180,11 @@ theorem finiteDimensional_gradedDerivationFunctor_obj [GradedAlgebra grading]
   obtain ⟨n, v, d, v_mem, hgen⟩ := exists_fin_homogeneous_adjoin_eq_top grading
   let E : gradedDerivations grading V →ₗ[k] ((i : Fin n) →
       LinearMap.range (TensorProduct.map (grading (d i)).subtype (LinearMap.id : V →ₗ[k] V))) :=
-    { toFun := fun D i => ⟨D.1 (v i), D.2 (d i) (v i) (v_mem i)⟩
+    { toFun := fun D i => ⟨D.val (v i), D.property (d i) (v i) (v_mem i)⟩
       map_add' _ _ := rfl
       map_smul' _ _ := rfl }
   refine FiniteDimensional.of_injective E fun D F h => Subtype.ext <|
-    Derivation.ext_of_adjoin_eq_top (D1 := D.1) (D2 := F.1) (Set.range v) hgen ?_
+    Derivation.ext_of_adjoin_eq_top (D1 := D.val) (D2 := F.val) (Set.range v) hgen ?_
   rintro x ⟨i, rfl⟩
   exact congrArg Subtype.val (congrFun h i)
 
@@ -356,7 +356,7 @@ theorem derivationOfAlgHom_apply
       (TensorProduct.map (LinearMap.id : TrivSqZeroExt k V →ₗ[k] TrivSqZeroExt k V)
         (grading d).subtype))
     (hred : ∀ x : P, trivSqZeroExtTensorReduction k P V (σ (1 ⊗ₜ x)) = 1 ⊗ₜ x) (x : P) :
-    (derivationOfAlgHom grading V σ hgr hred : gradedDerivations grading V).1 x =
+    (derivationOfAlgHom grading V σ hgr hred : gradedDerivations grading V).val x =
       trivSqZeroExtTensorSnd k P V (σ (1 ⊗ₜ x)) := rfl
 
 /-- **An automorphism of the trivial deformation is determined by its derivation.** A
@@ -380,7 +380,7 @@ theorem derivationOfAlgHom_injective
   · refine AlgHom.ext fun x => ?_
     have h₂ : trivSqZeroExtTensorSnd k P V (σ (1 ⊗ₜ x)) =
         trivSqZeroExtTensorSnd k P V (τ (1 ⊗ₜ x)) :=
-      congrArg (fun D : gradedDerivations grading V => D.1 x) h
+      congrArg (fun D : gradedDerivations grading V => D.val x) h
     simp only [AlgHom.comp_apply, AlgHom.coe_restrictScalars',
       Algebra.TensorProduct.includeRight_apply]
     exact trivSqZeroExtTensor_ext V

@@ -122,7 +122,7 @@ The resolution is taken this way rather than from
 second time at the flipped bifunctor and is stated on a small site with all four universes
 equal.  Routing through the unflipped resolution and the braiding instead leaves the object
 universe `u`, the morphism universe `v` and the module universe `w` independent, so this
-reaches an `AlgebraicGeometry.RingedTopos.{u, u + 1, u}`. -/
+reaches an `AlgebraicGeometry.RingedSite.{u + 1, u, u}`. -/
 theorem acyclic_tensorComplex_of_kFlat_of_acyclic
     {K : CochainComplex
       (SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf.{u, v, w} R)) ℤ}

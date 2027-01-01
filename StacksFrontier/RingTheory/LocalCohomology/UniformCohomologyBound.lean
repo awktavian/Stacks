@@ -92,7 +92,7 @@ functions in `baseIdeal A I f`. -/
 @[simp]
 lemma baseIdealSheaf_ideal (U : X.affineOpens) :
     (baseIdealSheaf A I f).ideal U =
-      Ideal.map (X.presheaf.map (homOfLE (le_top (a := U.1))).op).hom (baseIdeal A I f) :=
+      Ideal.map (X.presheaf.map (homOfLE (le_top (a := U.val))).op).hom (baseIdeal A I f) :=
   Scheme.IdealSheafData.ofIdealTop_ideal _ _
 
 /-- A global function in the image of `I` lies in `baseIdeal A I f`. -/

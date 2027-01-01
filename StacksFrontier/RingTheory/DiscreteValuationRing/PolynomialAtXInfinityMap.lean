@@ -147,7 +147,7 @@ theorem liftInvX_algebraMap_mem_range
       Set.range (algebraMap A K') := by
   obtain ⟨⟨r, s⟩, rfl⟩ := IsLocalization.mk'_surjective (Ideal.span {(X : k[X])}).primeCompl a
   have hs : (s : k[X]).coeff 0 ≠ 0 := fun h =>
-    s.2 (Ideal.mem_span_singleton.2 (X_dvd_iff.2 h))
+    s.property (Ideal.mem_span_singleton.2 (X_dvd_iff.2 h))
   obtain ⟨u, hu⟩ := evalInvX_mem_range hA (s : k[X])
   obtain ⟨v, hv⟩ := evalInvX_mem_range hA r
   have hU := isUnit_of_algebraMap_eq_evalInvX hA hs hu

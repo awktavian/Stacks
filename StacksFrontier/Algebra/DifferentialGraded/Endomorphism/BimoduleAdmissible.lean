@@ -66,9 +66,9 @@ structure GradedHom (M N : Bimodule A B) where
   map_left (n p : ℤ) (a : A.grading n) (x : M.rightModule.grading p) :
     rightHom.toFun
         ((show M.rightModule.grading (p + n) from
-          (M.leftAction.1.action n a).v p (p + n) (by omega) x) : M.rightModule.M) =
+          (M.leftAction.val.action n a).v p (p + n) (by omega) x) : M.rightModule.M) =
       ((show N.rightModule.grading (p + n) from
-        (N.leftAction.1.action n a).v p (p + n) (by omega)
+        (N.leftAction.val.action n a).v p (p + n) (by omega)
           ⟨rightHom.toFun x, rightHom.map_grading p x x.property⟩) : N.rightModule.M)
 
 /-- Forget compatibility with the differentials. -/

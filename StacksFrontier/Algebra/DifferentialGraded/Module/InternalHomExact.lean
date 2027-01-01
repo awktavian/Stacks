@@ -73,7 +73,7 @@ def GradedHom.toHomogeneousMap {X Y : DifferentialGradedModule B} (u : GradedHom
 
 /-- The homogeneous map of a graded homomorphism has the same underlying linear map. -/
 @[simp] theorem GradedHom.toHomogeneousMap_val {X Y : DifferentialGradedModule B}
-    (u : GradedHom X Y) : (u.toHomogeneousMap).1 = u.toFun := rfl
+    (u : GradedHom X Y) : (u.toHomogeneousMap).val = u.toFun := rfl
 
 /-- In an admissible short exact sequence, the composite `g ∘ f` is zero. -/
 private theorem comp_eq_zero_of_isAdmissibleShortExact {X Y Z : DifferentialGradedModule B}
@@ -118,7 +118,7 @@ categories. -/
 abbrev homPostcompMap {X Y : DifferentialGradedModule B} {n : ℤ} (u : HomogeneousMap B X Y n) :
     (homModulePresentation A B N L X).module.M →ₗ[R]
       (homModulePresentation A B N L Y).module.M :=
-  ((homDGFunctor A B N L).map u).1
+  ((homDGFunctor A B N L).map u).val
 
 /-- Postcomposition with a composite is the composite of the postcompositions. -/
 theorem homPostcompMap_comp {X Y Z : DifferentialGradedModule B} {m n k : ℤ}
@@ -159,7 +159,7 @@ def homPostcompHom {X Y : DifferentialGradedModule B} (u : Hom X Y) :
 /-- The underlying linear map of `homPostcompHom` is postcomposition with the cocycle of the
 homomorphism. -/
 @[simp] theorem homPostcompHom_toFun {X Y : DifferentialGradedModule B} (u : Hom X Y) :
-    (homPostcompHom A B N L u).toFun = homPostcompMap A B N L (cocycleOfHom B u).1 := rfl
+    (homPostcompHom A B N L u).toFun = homPostcompMap A B N L (cocycleOfHom B u).val := rfl
 
 /-- The action of the internal hom functor on a graded homomorphism of differential graded
 modules. -/
@@ -167,11 +167,11 @@ def homPostcompGradedHom {X Y : DifferentialGradedModule B} (u : GradedHom X Y) 
     GradedHom (homModulePresentation A B N L X).module
       (homModulePresentation A B N L Y).module :=
   { toFun := homPostcompMap A B N L u.toHomogeneousMap
-    map_smul := fun x a => ((homDGFunctor A B N L).map u.toHomogeneousMap).2.2 a x
+    map_smul := fun x a => ((homDGFunctor A B N L).map u.toHomogeneousMap).property.2 a x
     map_grading := fun i x hx => by
       have h : homPostcompMap A B N L u.toHomogeneousMap x ∈
           (homModulePresentation A B N L Y).module.grading (i + 0) :=
-        ((homDGFunctor A B N L).map u.toHomogeneousMap).2.1 i x hx
+        ((homDGFunctor A B N L).map u.toHomogeneousMap).property.1 i x hx
       rwa [add_zero] at h }
 
 /-- The underlying linear map of `homPostcompGradedHom` is postcomposition with the associated
@@ -191,7 +191,7 @@ include c
 theorem homPostcomp_retraction (x : (homModulePresentation A B N L X).module.M) :
     (homPostcompGradedHom A B N L c.π).toFun ((homPostcompHom A B N L f).toFun x) = x := by
   have key : homogeneousMapComp B (add_zero (0 : ℤ)) c.π.toHomogeneousMap
-      (cocycleOfHom B f).1 = homogeneousMapId B X :=
+      (cocycleOfHom B f).val = homogeneousMapId B X :=
     Subtype.ext (LinearMap.ext fun x => c.hπ x)
   simpa [homPostcompMap_comp, homPostcompMap_id] using
     homPostcompMap_apply_congr A B N L key x
@@ -199,7 +199,7 @@ theorem homPostcomp_retraction (x : (homModulePresentation A B N L X).module.M) 
 /-- The postcomposed section is a section of the postcomposed projection. -/
 theorem homPostcomp_section (x : (homModulePresentation A B N L Z).module.M) :
     (homPostcompHom A B N L g).toFun ((homPostcompGradedHom A B N L c.s).toFun x) = x := by
-  have key : homogeneousMapComp B (add_zero (0 : ℤ)) (cocycleOfHom B g).1
+  have key : homogeneousMapComp B (add_zero (0 : ℤ)) (cocycleOfHom B g).val
       c.s.toHomogeneousMap = homogeneousMapId B Z :=
     Subtype.ext (LinearMap.ext fun x => c.hs x)
   simpa [homPostcompMap_comp, homPostcompMap_id] using
@@ -220,8 +220,8 @@ omit c in
 theorem homPostcomp_comp_eq_zero (hfg : IsAdmissibleShortExact f g)
     (x : (homModulePresentation A B N L X).module.M) :
     (homPostcompHom A B N L g).toFun ((homPostcompHom A B N L f).toFun x) = 0 := by
-  have key : homogeneousMapComp B (add_zero (0 : ℤ)) (cocycleOfHom B g).1
-      (cocycleOfHom B f).1 = 0 :=
+  have key : homogeneousMapComp B (add_zero (0 : ℤ)) (cocycleOfHom B g).val
+      (cocycleOfHom B f).val = 0 :=
     Subtype.ext (LinearMap.ext (comp_eq_zero_of_isAdmissibleShortExact hfg))
   simpa [homPostcompMap_comp, homPostcompMap_zero] using
     homPostcompMap_apply_congr A B N L key x
@@ -232,10 +232,10 @@ theorem homPostcomp_split (hfg : IsAdmissibleShortExact f g)
     (homPostcompHom A B N L f).toFun ((homPostcompGradedHom A B N L c.π).toFun y) +
         (homPostcompGradedHom A B N L c.s).toFun
           ((homPostcompHom A B N L g).toFun y) = y := by
-  have key : homogeneousMapComp B (add_zero (0 : ℤ)) (cocycleOfHom B f).1
+  have key : homogeneousMapComp B (add_zero (0 : ℤ)) (cocycleOfHom B f).val
         c.π.toHomogeneousMap +
       homogeneousMapComp B (add_zero (0 : ℤ)) c.s.toHomogeneousMap
-        (cocycleOfHom B g).1 = homogeneousMapId B Y :=
+        (cocycleOfHom B g).val = homogeneousMapId B Y :=
     Subtype.ext (LinearMap.ext fun y => c.comp_add_comp hfg y)
   simpa [homPostcompMap_add, homPostcompMap_comp, homPostcompMap_id] using
     homPostcompMap_apply_congr A B N L key y

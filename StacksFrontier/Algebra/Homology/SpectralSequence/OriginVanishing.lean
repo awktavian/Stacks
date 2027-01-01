@@ -187,17 +187,17 @@ Then `H⁰(H⁰(K)[0] ⊗^L L) = 0`. -/
 @[stacks 0ECC "the cohomological step: the tensor spectral sequence at the origin"]
 theorem isZero_derivedTensorHomology_zero_singleHomology_zero
     (K L : DerivedCategory.Minus (ModuleCat.{u} A))
-    (habut : IsZero (derivedTensorHomology A K.1 L.1 0))
+    (habut : IsZero (derivedTensorHomology A K.obj L.obj 0))
     (hneg : ∀ q : ℤ, q < 0 →
-      IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{u} A) q).obj K.1))
+      IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{u} A) q).obj K.obj))
     (hTor : ∀ r : ℤ, 2 ≤ r →
-      IsZero (derivedTensorHomology A (singleHomology A K.1 (r - 1)) L.1 (-r))) :
-    IsZero (derivedTensorHomology A (singleHomology A K.1 0) L.1 0) := by
+      IsZero (derivedTensorHomology A (singleHomology A K.obj (r - 1)) L.obj (-r))) :
+    IsZero (derivedTensorHomology A (singleHomology A K.obj 0) L.obj 0) := by
   obtain ⟨P, Q, bP, bQ, hPb, hPproj, hQb, hQproj, hPflat, hQflat, eK, eL, _E, E', rest⟩ :=
     CochainComplex.DerivedTensorSpectralSequence.exists_derived_tensor_spectral_sequences A K L
   obtain ⟨_, _, _, _, abutmentIso, _, _, _, secondDerivedE₂Iso, _, _, _, _, _⟩ := rest
   have hOut : ∀ r : ℤ, 2 ≤ r → IsZero ((E'.spectralSequence.page 2).X (r, 1 - r)) :=
-    fun r hr ↦ (isZero_derivedTensorHomology_singleHomology A K.1 L.1 (1 - r)
+    fun r hr ↦ (isZero_derivedTensorHomology_singleHomology A K.obj L.obj (1 - r)
       (hneg (1 - r) (by lia)) r).of_iso (secondDerivedE₂Iso r (1 - r))
   have hIn : ∀ r : ℤ, 2 ≤ r → IsZero ((E'.spectralSequence.page 2).X (-r, r - 1)) :=
     fun r hr ↦ (hTor r hr).of_iso (secondDerivedE₂Iso (-r) (r - 1))

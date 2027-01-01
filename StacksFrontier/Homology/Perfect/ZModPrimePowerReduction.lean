@@ -69,10 +69,9 @@ theorem flat_of_isPowExact {M : Type*} [AddCommGroup M] [Module (ZMod (p ^ m)) M
   have hgen : ∀ t : TensorProduct (ZMod (p ^ m)) (Ideal.span {g}) M,
       ∃ x : M, t = (⟨g, hg⟩ : Ideal.span {g}) ⊗ₜ x := by
     intro t
-    induction t using TensorProduct.induction_on with
-    | zero => exact ⟨0, by rw [TensorProduct.tmul_zero]⟩
+    induction t using TensorProduct.inductionOn with
     | tmul i x =>
-      obtain ⟨r, hr⟩ := Ideal.mem_span_singleton'.1 i.2
+      obtain ⟨r, hr⟩ := Ideal.mem_span_singleton'.1 i.property
       refine ⟨r • x, ?_⟩
       have : i = r • (⟨g, hg⟩ : Ideal.span {g}) := Subtype.ext (by simp [← hr])
       rw [this, TensorProduct.smul_tmul]
@@ -97,7 +96,7 @@ theorem flat_of_isPowExact {M : Type*} [AddCommGroup M] [Module (ZMod (p ^ m)) M
       _ = _ := by rw [← Nat.cast_smul_eq_nsmul (ZMod (p ^ m)), smul_comm, Nat.cast_pow]
   have hzero : (p ^ (m - a) : ZMod (p ^ m)) • (⟨g, hg⟩ : Ideal.span {g}) = 0 := by
     ext
-    show (p : ZMod (p ^ m)) ^ (m - a) * g = 0
+    change (p : ZMod (p ^ m)) ^ (m - a) * g = 0
     rw [hgu, ← mul_assoc, ← pow_add, Nat.sub_add_cancel ha]
     have : ((p : ZMod (p ^ m)) ^ m) = 0 := by exact_mod_cast ZMod.natCast_self (p ^ m)
     rw [this, zero_mul]
@@ -135,17 +134,17 @@ def torsionComplex (c : ℕ) : CochainComplex (ModuleCat.{v} R) ℤ where
   X i := ModuleCat.of R (torsionSubmodule p J c i)
   d i j := ModuleCat.ofHom ((J.d i j).hom.restrict (fun _ hx => d_mem_torsionSubmodule j hx))
   shape i j h := ModuleCat.hom_ext (LinearMap.ext fun x => Subtype.ext (by
-    change J.d i j x.1 = 0
+    change J.d i j x.val = 0
     rw [J.shape i j h]
     rfl))
   d_comp_d' i j k _ _ := ModuleCat.hom_ext (LinearMap.ext fun x => Subtype.ext (by
-    change J.d j k (J.d i j x.1) = 0
+    change J.d j k (J.d i j x.val) = 0
     rw [← ModuleCat.comp_apply, J.d_comp_d]
     rfl))
 
 /-- The differential of `torsionComplex p J c` is the restriction of the differential of `J`. -/
 lemma torsionComplex_d_apply (c : ℕ) (i j : ℤ) (x : torsionSubmodule p J c i) :
-    (((torsionComplex p J c).d i j).hom x).1 = J.d i j x.1 := rfl
+    (((torsionComplex p J c).d i j).hom x).val = J.d i j x.val := rfl
 
 variable {p J} in
 /-- The `p^c`-torsion submodule is contained in the `p^{c+1}`-torsion submodule. -/
@@ -174,22 +173,22 @@ def torsionComplexPow (c : ℕ) :
   f i := ModuleCat.ofHom (((p ^ c) • LinearMap.id : J.X i →ₗ[R] J.X i).restrict
     (fun _ hx => pow_smul_mem_torsionSubmodule_one c hx))
   comm' i j _ := ModuleCat.hom_ext (LinearMap.ext fun x => Subtype.ext (by
-    change J.d i j (p ^ c • x.1) = p ^ c • J.d i j x.1
-    exact map_nsmul (J.d i j).hom (p ^ c) x.1))
+    change J.d i j (p ^ c • x.val) = p ^ c • J.d i j x.val
+    exact map_nsmul (J.d i j).hom (p ^ c) x.val))
 
 /-- The components of `torsionComplexPow p J c` are multiplication by `p^c`. -/
 lemma torsionComplexPow_f_apply (c : ℕ) (i : ℤ) (x : torsionSubmodule p J (c + 1) i) :
-    (((torsionComplexPow p J c).f i).hom x).1 = p ^ c • x.1 := rfl
+    (((torsionComplexPow p J c).f i).hom x).val = p ^ c • x.val := rfl
 
 /-- The components of `torsionComplexInclusion p J c` are the submodule inclusions. -/
 lemma torsionComplexInclusion_f_apply (c : ℕ) (i : ℤ) (x : torsionSubmodule p J c i) :
-    (((torsionComplexInclusion p J c).f i).hom x).1 = x.1 := rfl
+    (((torsionComplexInclusion p J c).f i).hom x).val = x.val := rfl
 
 /-- The short complex `0 → J[p^c] → J[p^{c+1}] --p^c--> J[p] → 0`. -/
 def torsionShortComplex (c : ℕ) : ShortComplex (CochainComplex (ModuleCat.{v} R) ℤ) :=
   ShortComplex.mk (torsionComplexInclusion p J c) (torsionComplexPow p J c) (by
     ext i x
-    exact Subtype.ext x.2)
+    exact Subtype.ext x.property)
 
 /-- **A complex mapping injectively onto the `p^c`-torsion of `J` is `J[p^c]`.** -/
 noncomputable def torsionComplexIsoOfRange {c : ℕ} {A : CochainComplex (ModuleCat.{v} R) ℤ}
@@ -227,7 +226,7 @@ theorem torsionShortComplex_shortExact (hJ : ∀ i, IsPowExact p m (J.X i)) {c :
   refine ShortComplex.ShortExact.mk' ?_ ?_ ?_
   · rw [ShortComplex.moduleCat_exact_iff]
     intro x hx
-    refine ⟨⟨x.1, ?_⟩, rfl⟩
+    refine ⟨⟨x.val, ?_⟩, rfl⟩
     have := congrArg Subtype.val hx
     exact this
   · rw [ModuleCat.mono_iff_injective]
@@ -236,11 +235,11 @@ theorem torsionShortComplex_shortExact (hJ : ∀ i, IsPowExact p m (J.X i)) {c :
     exact Subtype.ext this
   · rw [ModuleCat.epi_iff_surjective]
     intro x
-    obtain ⟨y, hy⟩ := hJ i 1 (by omega) x.1 x.2
+    obtain ⟨y, hy⟩ := hJ i 1 (by omega) x.val x.property
     refine ⟨⟨p ^ (m - 1 - c) • y, ?_⟩, Subtype.ext ?_⟩
-    · show p ^ (c + 1) • p ^ (m - 1 - c) • y = 0
+    · change p ^ (c + 1) • p ^ (m - 1 - c) • y = 0
       rw [smul_smul, ← pow_add, show c + 1 + (m - 1 - c) = m by omega, pow_nsmul_eq_zero]
-    · show p ^ c • p ^ (m - 1 - c) • y = x.1
+    · change p ^ c • p ^ (m - 1 - c) • y = x.val
       rw [smul_smul, ← pow_add, show c + (m - 1 - c) = m - 1 by omega, hy]
 
 /-- `J[p^m] = J`. -/
@@ -278,7 +277,7 @@ lemma exactAt_torsionComplex_zero (i : ℤ) : (torsionComplex p J 0).ExactAt i :
   rw [exactAt_iff_mem]
   intro x _
   refine ⟨0, Subtype.ext ?_⟩
-  have hx : x.1 = 0 := by simpa using x.2
+  have hx : x.val = 0 := by simpa using x.property
   rw [map_zero, hx]
   rfl
 
@@ -303,7 +302,7 @@ lemma finite_X₂_of_exact {R : Type*} [CommRing R] [IsNoetherianRing R]
   have hex : Function.Exact S.f.hom S.g.hom.rangeRestrict := by
     intro y
     have h := hS.moduleCat_range_eq_ker
-    show S.g.hom.rangeRestrict y = 0 ↔ y ∈ Set.range S.f.hom
+    change S.g.hom.rangeRestrict y = 0 ↔ y ∈ Set.range S.f.hom
     rw [← LinearMap.coe_range, h]
     exact ⟨fun h' => congrArg Subtype.val h', fun h' => Subtype.ext h'⟩
   have := h₁
@@ -345,22 +344,22 @@ theorem isPowExact_ker_d (hJ : ∀ i, IsPowExact p m (J.X i)) (b k : ℤ) (hk : 
     (hb : ∀ c ≤ m, (torsionComplex p J c).ExactAt k) :
     IsPowExact p m (LinearMap.ker (J.d b k).hom) := by
   intro a ha x hx
-  have hx' : p ^ a • x.1 = 0 := congrArg Subtype.val hx
-  obtain ⟨y, hy⟩ := hJ b a ha x.1 hx'
+  have hx' : p ^ a • x.val = 0 := congrArg Subtype.val hx
+  obtain ⟨y, hy⟩ := hJ b a ha x.val hx'
   have hdy : J.d b k y ∈ torsionSubmodule p J (m - a) k := by
     rw [mem_torsionSubmodule, ← map_nsmul, hy]
-    exact x.2
+    exact x.property
   obtain ⟨z, hz⟩ := (exactAt_iff_mem' _ b k (k + 1) hk rfl).1 (hb (m - a) (Nat.sub_le m a))
     ⟨_, hdy⟩ (Subtype.ext (by
-      show J.d k (k + 1) (J.d b k y) = 0
+      change J.d k (k + 1) (J.d b k y) = 0
       rw [← ModuleCat.comp_apply, J.d_comp_d]
       rfl))
-  have hz' : J.d b k z.1 = J.d b k y := congrArg Subtype.val hz
-  refine ⟨⟨y - z.1, ?_⟩, Subtype.ext ?_⟩
-  · show J.d b k (y - z.1) = 0
+  have hz' : J.d b k z.val = J.d b k y := congrArg Subtype.val hz
+  refine ⟨⟨y - z.val, ?_⟩, Subtype.ext ?_⟩
+  · change J.d b k (y - z.val) = 0
     rw [map_sub, hz', sub_self]
-  · show p ^ (m - a) • (y - z.1) = x.1
-    have hz0 : p ^ (m - a) • z.1 = 0 := z.2
+  · change p ^ (m - a) • (y - z.val) = x.val
+    have hz0 : p ^ (m - a) • z.val = 0 := z.property
     rw [smul_sub, hz0, sub_zero, hy]
 
 /-- **Perfectness from the reduction modulo `p`.**  Let `J` be a bounded below complex of flat

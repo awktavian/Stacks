@@ -13,6 +13,8 @@ public import StacksFrontier.Homology.HomologyColimit
 public import StacksFrontier.RingTheory.Cech.KoszulColimit
 public import StacksFrontier.RingTheory.Koszul.Functoriality
 public import StacksFrontier.RingTheory.Koszul.Regular
+public import Mathlib.CategoryTheory.Abelian.FunctorCategory
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # The extended alternating Čech complex of a Koszul-regular sequence
@@ -124,57 +126,6 @@ private theorem isKoszulRegular_pow {R : Type u} [CommRing R] {r : ℕ}
         simpa only [heq] using hq
   simpa using step Finset.univ
 
-private lemma preservesColimits_shortComplexHomology {R : Type u} [CommRing R] :
-    PreservesColimitsOfShape ℕ (ShortComplex.homologyFunctor (ModuleCat.{u} R)) := by
-  let : HasFilteredColimitsOfSize.{0, 0} (ModuleCat.{u} R) :=
-    hasFilteredColimitsOfSize_shrink
-  let : AB5OfSize.{0, 0} (ModuleCat.{u} R) :=
-    AB5OfSize_shrink.{0, 0, u, u} (ModuleCat.{u} R)
-  let : HasExactColimitsOfShape ℕ (ModuleCat.{u} R) := AB5OfSize.ofShape ℕ
-  have hPFL : PreservesFiniteLimits (colim (J := ℕ) (C := ModuleCat.{u} R)) := inferInstance
-  have hPC : PreservesColimitsOfSize.{u, u} (colim (J := ℕ) (C := ModuleCat.{u} R)) :=
-    inferInstance
-  let : (colim (J := ℕ) (C := ModuleCat.{u} R)).PreservesHomology :=
-    { preservesKernels := fun {X Y} f ↦ inferInstance
-      preservesCokernels := fun {X Y} f ↦ inferInstance }
-  refine ⟨fun {E} ↦ preservesColimit_of_preserves_colimit_cocone
-    (ShortComplex.isColimitColimitCocone E) ?_⟩
-  refine IsColimit.ofIsoColimit
-    ((IsColimit.precomposeHomEquiv (Stacks.HomologyColimit.compHomologyFunctorIso E)
-      (colimit.cocone
-        ((ShortComplex.FunctorEquivalence.inverse ℕ (ModuleCat.{u} R)).obj E).homology)).symm
-      (colimit.isColimit _))
-    (Cocone.ext
-      (((ShortComplex.FunctorEquivalence.inverse ℕ (ModuleCat.{u} R)).obj E).mapHomologyIso
-      (colim : Functor (Functor ℕ (ModuleCat.{u} R)) (ModuleCat.{u} R))).symm (fun j ↦ ?_))
-  set T := (ShortComplex.FunctorEquivalence.inverse ℕ (ModuleCat.{u} R)).obj E
-  let ι : (evaluation ℕ (ModuleCat.{u} R)).obj j ⟶
-      (colim : Functor (Functor ℕ (ModuleCat.{u} R)) (ModuleCat.{u} R)) :=
-    { app := fun X ↦ colimit.ι X j
-      naturality := fun X Y f ↦ by simp }
-  have key : ι.app T.homology = (T.mapHomologyIso ((evaluation ℕ (ModuleCat.{u} R)).obj j)).inv ≫
-      ShortComplex.homologyMap (T.mapNatTrans ι) ≫ (T.mapHomologyIso colim).hom :=
-    NatTrans.app_homology ι T
-  change ((T.mapHomologyIso ((evaluation ℕ (ModuleCat.{u} R)).obj j)).hom ≫ ι.app T.homology) ≫
-      (T.mapHomologyIso
-        (colim : Functor (Functor ℕ (ModuleCat.{u} R)) (ModuleCat.{u} R))).inv =
-    ShortComplex.homologyMap (T.mapNatTrans ι)
-  rw [key]
-  simp
-
-private theorem homologyFunctor_preservesColimits (R : Type u) [CommRing R] (p : ℕ) :
-    PreservesColimitsOfShape ℕ
-      (HomologicalComplex.homologyFunctor (ModuleCat.{u} R) (ComplexShape.up ℕ) p) := by
-  have : PreservesColimitsOfShape ℕ
-      (HomologicalComplex.shortComplexFunctor (ModuleCat.{u} R) (ComplexShape.up ℕ) p) :=
-    ⟨fun {_} ↦ ⟨fun hs ↦ ⟨ShortComplex.isColimitOfIsColimitπ _
-      (isColimitOfPreserves (HomologicalComplex.eval _ _ _) hs)
-      (isColimitOfPreserves (HomologicalComplex.eval _ _ _) hs)
-      (isColimitOfPreserves (HomologicalComplex.eval _ _ _) hs)⟩⟩⟩
-  have := preservesColimits_shortComplexHomology (R := R)
-  exact preservesColimitsOfShape_of_natIso
-    (HomologicalComplex.homologyFunctorIso (ModuleCat.{u} R) (ComplexShape.up ℕ) p).symm
-
 private theorem seqComplex_X_isZero_of_lt {R : Type u} [CommRing R] {r : ℕ}
     (f : Fin r → R) (q : ℕ) (hq : r < q) : IsZero ((Koszul.seqComplex f).X q) := by
   let b := Pi.basisFun R (Fin r)
@@ -236,7 +187,10 @@ public theorem cechComplex_homology_isZero_of_isKoszulRegular
     CategoryTheory.Limits.IsZero ((Cech.cechComplex f R).homology p) := by
   obtain ⟨σ, _, ι, hι, _, ⟨hc⟩⟩ := cechComplex_isColimit_koszulPowerComplexes f
   let H := HomologicalComplex.homologyFunctor (ModuleCat.{u} R) (ComplexShape.up ℕ) p
-  let := homologyFunctor_preservesColimits R p
+  have : HasExactColimitsOfShape ℕ (ModuleCat.{u} R) :=
+    (AB5OfSize_of_univLE.{0, 0, u, u} (ModuleCat.{u} R)).ofShape ℕ
+  have := Stacks.HomologyColimit.preservesColimitsOfShape_homologyFunctor
+    (A := ModuleCat.{u} R) (J := ℕ) (ComplexShape.up ℕ) p
   exact (isColimitOfPreserves H hc).isZero_pt
     ((koszulPowerDiagram f σ ⋙ H).isZero
       (fun n ↦ koszulPowerHomology_isZero f hf n p hp))

@@ -132,11 +132,11 @@ theorem exists_hom_of_cohomologyZeroAlgEquiv (A E : DifferentialGradedAlgebra R)
     have hfun : (A.cohomologyZeroEquiv hA) ∘ (θ.cohomologyMap 0) = Φ := by
       funext x
       induction x using Quotient.ind with | _ a => ?_
-      change θ.toAlgebraHom (a.1 : E.A) = Φ (Quotient.mk _ a)
-      rw [hθ0 a.1]
-      change Φ (cohomologyZeroMk E (E.gradingZeroAlgEquivCocycleZero hE a.1)) = _
+      change θ.toAlgebraHom (a.val : E.A) = Φ (Quotient.mk _ a)
+      rw [hθ0 a.val]
+      change Φ (cohomologyZeroMk E (E.gradingZeroAlgEquivCocycleZero hE a.val)) = _
       rw [cohomologyZeroMk_apply,
-        show E.gradingZeroAlgEquivCocycleZero hE a.1 = a from Subtype.ext rfl]
+        show E.gradingZeroAlgEquivCocycleZero hE a.val = a from Subtype.ext rfl]
     rw [← Equiv.comp_bijective _ (A.cohomologyZeroEquiv hA), hfun]
     exact Φ.bijective
   · have := hsub k hk

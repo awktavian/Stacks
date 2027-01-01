@@ -23,7 +23,7 @@ namespace Stacks.SheafOfModules.CoherentLift
 
 universe u v w
 
-attribute [local implicit_reducible] liftRingedSite CategoryTheory.sheafCompose
+attribute [local implicit_reducible] liftRingedSite
 
 /-- The sectionwise `ULift` of a morphism of sheaves of modules, as a morphism of the universe
 lifts. -/

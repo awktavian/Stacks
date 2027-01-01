@@ -228,7 +228,7 @@ private theorem maximalIdeal_mem_associatedPrimes_of_forall_lt {f : A} (hf : f �
     obtain ⟨⟨a, s⟩, h1⟩ := IsLocalization.surj P.primeCompl y
     have h2 := congrArg (algebraMap (Localization.AtPrime P) (FractionRing A)) h1
     rw [map_mul, hy, ← IsScalarTower.algebraMap_apply, ← IsScalarTower.algebraMap_apply] at h2
-    refine s.2 (hle (mem_denominators.mpr ⟨a, ?_⟩))
+    refine s.property (hle (mem_denominators.mpr ⟨a, ?_⟩))
     rw [Algebra.smul_def, mul_comm]
     exact h2.symm
   -- Step 3: `f` is nilpotent modulo the denominators of `x`.
@@ -318,7 +318,7 @@ private theorem mem_span_singleton_map_iff {q : Ideal R} [q.IsPrime] {f y : R} :
   · intro h
     obtain ⟨d, hd⟩ := Ideal.mem_span_singleton.mp h
     obtain ⟨⟨e, t⟩, ht⟩ := IsLocalization.surj q.primeCompl d
-    refine ⟨(t : R), t.2, Ideal.mem_span_singleton.mpr ⟨e, ?_⟩⟩
+    refine ⟨(t : R), t.property, Ideal.mem_span_singleton.mpr ⟨e, ?_⟩⟩
     refine IsLocalization.injective (Localization.AtPrime q)
       q.primeCompl_le_nonZeroDivisors ?_
     rw [map_mul, map_mul, hd, ← ht]

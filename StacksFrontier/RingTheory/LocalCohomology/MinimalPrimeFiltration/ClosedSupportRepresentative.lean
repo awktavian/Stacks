@@ -65,7 +65,7 @@ theorem exists_closedSupport_representative (A : Type u) [CommRing A] [IsNoether
     (x : localCohomologyWithSupportIn A T K i) :
     ∃ (J : ClosedSupportIdeal A T)
       (y : localCohomologyWithSupportIn A (ClosedSupportIdeal.support A J) K i),
-      (changeOfSupport A (OrderDual.ofDual J).2 K i).hom y = x :=
+      (changeOfSupport A (OrderDual.ofDual J).property K i).hom y = x :=
   Concrete.isColimit_exists_rep _ (isColimit_closedSupportCocone.{u, v} A T hT i K) x
 
 /-- A class with closed support `V(I) ⊆ T` which vanishes in local cohomology with support in
@@ -74,10 +74,10 @@ theorem exists_closedSupport_map_eq_zero (A : Type u) [CommRing A] [IsNoetherian
     (T : Set (PrimeSpectrum A)) (hT : StableUnderSpecialization T)
     (K : DerivedCategory (ModuleCat.{max u v} A)) (i : ℤ) (J : ClosedSupportIdeal A T)
     (y : localCohomologyWithSupportIn A (ClosedSupportIdeal.support A J) K i)
-    (hy : (changeOfSupport A (OrderDual.ofDual J).2 K i).hom y = 0) :
+    (hy : (changeOfSupport A (OrderDual.ofDual J).property K i).hom y = 0) :
     ∃ (L : ClosedSupportIdeal A T) (h : J ≤ L),
       (changeOfSupport A (PrimeSpectrum.zeroLocus_anti_mono_ideal h) K i).hom y = 0 := by
-  have hzero : (changeOfSupport.{u, v} A (OrderDual.ofDual J).2 K i).hom
+  have hzero : (changeOfSupport.{u, v} A (OrderDual.ofDual J).property K i).hom
       (0 : localCohomologyWithSupportIn A (ClosedSupportIdeal.support A J) K i) = 0 := map_zero _
   obtain ⟨L, f, g, h⟩ :=
     (Concrete.isColimit_rep_eq_iff_exists _ (isColimit_closedSupportCocone.{u, v} A T hT i K)
@@ -97,13 +97,13 @@ theorem exists_closedSupport_representative_annihilated (A : Type u) [CommRing A
     (x : localCohomologyWithSupportIn A T K i) (D : Ideal A) (hD : ∀ a ∈ D, a • x = 0) :
     ∃ (J : ClosedSupportIdeal A T)
       (y : localCohomologyWithSupportIn A (ClosedSupportIdeal.support A J) K i),
-      (changeOfSupport A (OrderDual.ofDual J).2 K i).hom y = x ∧ ∀ a ∈ D, a • y = 0 := by
+      (changeOfSupport A (OrderDual.ofDual J).property K i).hom y = x ∧ ∀ a ∈ D, a • y = 0 := by
   classical
   obtain ⟨s, hs⟩ := Ideal.fg_of_isNoetherianRing D
   have hfinite : ∀ t : Finset A, (∀ a ∈ t, a • x = 0) →
       ∃ (J : ClosedSupportIdeal A T)
         (y : localCohomologyWithSupportIn A (ClosedSupportIdeal.support A J) K i),
-        (changeOfSupport A (OrderDual.ofDual J).2 K i).hom y = x ∧ ∀ a ∈ t, a • y = 0 := by
+        (changeOfSupport A (OrderDual.ofDual J).property K i).hom y = x ∧ ∀ a ∈ t, a • y = 0 := by
     intro t
     induction t using Finset.induction_on with
     | empty =>
@@ -113,7 +113,7 @@ theorem exists_closedSupport_representative_annihilated (A : Type u) [CommRing A
     | @insert a t ha ih =>
       intro hx
       obtain ⟨J, y, hy, hyt⟩ := ih fun b hb => hx b (Finset.mem_insert_of_mem hb)
-      have hay : (changeOfSupport.{u, v} A (OrderDual.ofDual J).2 K i).hom (a • y) = 0 := by
+      have hay : (changeOfSupport.{u, v} A (OrderDual.ofDual J).property K i).hom (a • y) = 0 := by
         rw [map_smul, hy]
         exact hx a (Finset.mem_insert_self _ _)
       obtain ⟨L, hJL, haL⟩ := exists_closedSupport_map_eq_zero.{u, v} A T hT K i J (a • y) hay
@@ -121,7 +121,7 @@ theorem exists_closedSupport_representative_annihilated (A : Type u) [CommRing A
         (PrimeSpectrum.zeroLocus_anti_mono_ideal hJL) K i).hom y, ?_, ?_⟩
       · refine Eq.trans ?_ hy
         exact congrArg (fun φ => (ModuleCat.Hom.hom φ) y) (changeOfSupport_trans.{u, v} A
-          (PrimeSpectrum.zeroLocus_anti_mono_ideal hJL) (OrderDual.ofDual L).2 K i)
+          (PrimeSpectrum.zeroLocus_anti_mono_ideal hJL) (OrderDual.ofDual L).property K i)
       · intro b hb
         refine (map_smul _ b y).symm.trans ?_
         rcases Finset.mem_insert.mp hb with rfl | hb
@@ -145,7 +145,7 @@ theorem finite_minimalSupportPrimes_in_closedSupport {A : Type u} [CommRing A]
       p ∈ PrimeSpectrum.zeroLocus (I : Set A)}.Finite := by
   classical
   let toSpectrum : {q : Ideal A // q ∈ I.minimalPrimes} → PrimeSpectrum A := fun q =>
-    ⟨q.1, Ideal.IsMinimalPrime.isPrime q.2⟩
+    ⟨q.val, Ideal.IsMinimalPrime.isPrime q.property⟩
   have hfin : Finite {q : Ideal A // q ∈ I.minimalPrimes} :=
     (Ideal.finite_minimalPrimes_of_isNoetherianRing A I).to_subtype
   refine (Set.finite_range toSpectrum).subset ?_

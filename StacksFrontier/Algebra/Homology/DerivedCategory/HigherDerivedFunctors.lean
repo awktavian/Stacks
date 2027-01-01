@@ -212,7 +212,7 @@ include `K⁺(A) ↪ K(A)`, apply `F` termwise, and corestrict back into `K⁺(B
 noncomputable def mapPlus : HomotopyCategory.Plus A ⥤ HomotopyCategory.Plus B :=
   (HomotopyCategory.plus B).lift
     (HomotopyCategory.Plus.ι A ⋙ F.mapHomotopyCategory shape)
-    (fun X => mapHomotopyCategory_preserves_plus F X.1 X.2)
+    (fun X => mapHomotopyCategory_preserves_plus F X.obj X.property)
 
 /-- The functor `F : K⁺(A) ⥤ D⁺(B)` to be derived in the bounded-below setting: restrict
 `F` to `K⁺(A) ⥤ K⁺(B)` (`mapPlus F`), then localize `K⁺(B) ⥤ D⁺(B)` (`QPlus B`). -/

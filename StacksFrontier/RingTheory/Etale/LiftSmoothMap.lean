@@ -268,8 +268,8 @@ theorem Module.exists_finite_projective_complement
       simpa using congrArg (fun y : P => f x - y) h)
   have hr : r.comp K.subtype = LinearMap.id := by
     refine LinearMap.ext fun x => Subtype.ext ?_
-    change x.1 - g (f x.1) = x.1
-    simp [LinearMap.mem_ker.mp x.2]
+    change x.val - g (f x.val) = x.val
+    simp [LinearMap.mem_ker.mp x.property]
   have hKproj : Module.Projective R K := Module.Projective.of_split K.subtype r hr
   let e : (Fin n → R) →ₗ[R] P × K := f.prod r
   have he : Function.Bijective e := by
@@ -282,15 +282,15 @@ theorem Module.exists_finite_projective_complement
       have hy : y = g (f y) + (r y : Fin n → R) := by simp [r]
       rw [hx, hy, hfx, hrx]
     · intro ⟨p, k⟩
-      refine ⟨g p + k.1, ?_⟩
+      refine ⟨g p + k.val, ?_⟩
       apply Prod.ext
-      · change f (g p + k.1) = p
-        rw [map_add, LinearMap.mem_ker.mp k.2, add_zero]
+      · change f (g p + k.val) = p
+        rw [map_add, LinearMap.mem_ker.mp k.property, add_zero]
         exact LinearMap.congr_fun hfg p
       · apply Subtype.ext
-        change (g p + k.1) - g (f (g p + k.1)) = k.1
+        change (g p + k.val) - g (f (g p + k.val)) = k.val
         have h : f (g p) = p := LinearMap.congr_fun hfg p
-        rw [map_add, LinearMap.mem_ker.mp k.2, add_zero, h]
+        rw [map_add, LinearMap.mem_ker.mp k.property, add_zero, h]
         simp
   exact ⟨n, K, inferInstance, inferInstance, hKfin, hKproj,
     ⟨LinearEquiv.ofBijective e he⟩⟩
@@ -429,7 +429,6 @@ private theorem smooth_enlargement_free_differentials
   rw [AlgHom.commutes]
   rfl
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Equations whose differentials form a basis cut out an étale quotient. -/
 private theorem etale_quotient_of_exact_differential_basis
     {A : Type u} {S : Type v} [CommRing A] [CommRing S] [Algebra A S]
@@ -525,10 +524,10 @@ private theorem exact_differential_frame_near_section
   let bbar := basis.baseChange (A ⧸ I)
   choose c hc using fun i => hc (bbar i)
   choose v hv using fun i => (RingHom.ker (algebraMap S (A ⧸ I))).toCotangent_surjective (c i)
-  have hvD (i) : (1 : A ⧸ I) ⊗ₜ[S] KaehlerDifferential.D A S (v i).1 = bbar i := by
+  have hvD (i) : (1 : A ⧸ I) ⊗ₜ[S] KaehlerDifferential.D A S (v i).val = bbar i := by
     rw [← KaehlerDifferential.kerCotangentToTensor_toCotangent, hv]
     exact hc i
-  let d : ι → KaehlerDifferential A S := fun i => KaehlerDifferential.D A S (v i).1
+  let d : ι → KaehlerDifferential A S := fun i => KaehlerDifferential.D A S (v i).val
   let g := basis.det d
   have hg : σ g = 1 := by
     change algebraMap S (A ⧸ I) (basis.det d) = 1
@@ -536,7 +535,7 @@ private theorem exact_differential_frame_near_section
     have heq : (fun i => (1 : A ⧸ I) ⊗ₜ[S] d i) = bbar := funext hvD
     rw [heq]
     exact bbar.det_self
-  refine ⟨g, hg ▸ isUnit_one, fun i => (v i).1, fun i => (v i).2, ?_⟩
+  refine ⟨g, hg ▸ isUnit_one, fun i => (v i).val, fun i => (v i).property, ?_⟩
   let L := Localization.Away g
   let bL := basis.baseChange L
   let dL : ι → L ⊗[S] KaehlerDifferential A S := fun i => 1 ⊗ₜ[S] d i

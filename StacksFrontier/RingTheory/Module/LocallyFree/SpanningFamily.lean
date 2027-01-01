@@ -50,10 +50,10 @@ theorem Module.IsFiniteLocallyFreeOfRank.linearIndependent_of_span_eq_top {A : T
     rwa [← LinearMap.range_eq_top, Fintype.range_linearCombination]
   have hinj : Function.Injective φ := by
     refine injective_of_isLocalized_span (Set.range f) hspan
-      (fun r ↦ LocalizedModule (Submonoid.powers r.1) (Fin d → A))
-      (fun r ↦ LocalizedModule.mkLinearMap (Submonoid.powers r.1) (Fin d → A))
-      (fun r ↦ LocalizedModule (Submonoid.powers r.1) M)
-      (fun r ↦ LocalizedModule.mkLinearMap (Submonoid.powers r.1) M) φ ?_
+      (fun r ↦ LocalizedModule (Submonoid.powers r.val) (Fin d → A))
+      (fun r ↦ LocalizedModule.mkLinearMap (Submonoid.powers r.val) (Fin d → A))
+      (fun r ↦ LocalizedModule (Submonoid.powers r.val) M)
+      (fun r ↦ LocalizedModule.mkLinearMap (Submonoid.powers r.val) M) φ ?_
     rintro ⟨r, i, rfl⟩
     let S := Submonoid.powers (f i)
     let b := (hb i).some

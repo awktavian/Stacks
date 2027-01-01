@@ -123,7 +123,7 @@ theorem exists_etale_divisor_of_locally_isStandardSmooth [IsDomain A] [IsNoether
       hsmK P.asIdeal)
   -- clear the denominator of `t₁`
   obtain ⟨⟨t, m⟩, ht⟩ := IsLocalization.surj (Algebra.algebraMapSubmonoid B (nonZeroDivisors A)) t₁
-  obtain ⟨s, hs, hsm'⟩ := m.2
+  obtain ⟨s, hs, hsm'⟩ := m.property
   set σ : K := algebraMap A K s with hσdef
   have hσ : σ ≠ 0 := IsFractionRing.to_map_ne_zero_of_mem_nonZeroDivisors hs
   set t' : BK := algebraMap B BK t with ht'def
@@ -442,7 +442,7 @@ theorem exists_etale_divisor_of_locally_isStandardSmooth [IsDomain A] [IsNoether
     obtain ⟨y₀, rfl⟩ := Ideal.Quotient.mk_surjective y
     obtain ⟨⟨x, m⟩, hx⟩ := IsLocalization.surj (Algebra.algebraMapSubmonoid B
       (Submonoid.powers a)) y₀
-    obtain ⟨_, ⟨k, rfl⟩, hm⟩ := m.2
+    obtain ⟨_, ⟨k, rfl⟩, hm⟩ := m.property
     have hx' : algebraMap B' T' y₀ * algebraMap A' T' (algebraMap A A' a ^ k) = ψT x := by
       have := congrArg (algebraMap B' T') hx
       rw [map_mul] at this

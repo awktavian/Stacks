@@ -104,8 +104,8 @@ theorem nonempty_algEquiv_integralClosure_fractionRing_tensorProduct [IsArtinian
     rw [integralClosure_eq_restrictScalars_of_isIntegral O (O ⊗[A] B)
       ((F ⊗[K] L) ⧸ nilradical (F ⊗[K] L)), Subalgebra.mem_restrictScalars]
   exact ⟨e.mapIntegralClosure.trans
-    { toFun := fun x ↦ ⟨x.1, (hmem x.1).mp x.2⟩
-      invFun := fun x ↦ ⟨x.1, (hmem x.1).mpr x.2⟩
+    { toFun := fun x ↦ ⟨x.val, (hmem x.val).mp x.property⟩
+      invFun := fun x ↦ ⟨x.val, (hmem x.val).mpr x.property⟩
       left_inv := fun _ ↦ rfl
       right_inv := fun _ ↦ rfl
       map_mul' := fun _ _ ↦ rfl

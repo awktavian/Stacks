@@ -54,10 +54,10 @@ theorem nonempty_linearEquiv_cechTerm_tensor_flat {A : Type u} [CommRing A] {r :
     ∃ (N : Type u) (_ : AddCommGroup N) (_ : Module A N) (_ : Module.Flat A N),
       Nonempty (TensorProduct A M N ≃ₗ[A] Cech.cechTerm g M p) := by
   refine ⟨DirectSum {s : Finset (Fin r) // s.card = p}
-      fun s => Localization (Cech.cechSub g s.1), inferInstance, inferInstance, inferInstance,
+      fun s => Localization (Cech.cechSub g s.val), inferInstance, inferInstance, inferInstance,
     ⟨(TensorProduct.directSumRight A A M fun s : {s : Finset (Fin r) // s.card = p} =>
-        Localization (Cech.cechSub g s.1)).trans
-      (DirectSum.congrLinearEquiv fun s => linearEquivTensorLocalization (Cech.cechSub g s.1) M)⟩⟩
+        Localization (Cech.cechSub g s.val)).trans
+      (DirectSum.congrLinearEquiv fun s => linearEquivTensorLocalization (Cech.cechSub g s.val) M)⟩⟩
 
 /-- Over a Noetherian ring, derived `I`-adic completion of the degree-`p` term of the Čech complex
 of a finite module, placed in degree zero, is its ordinary `I`-adic completion placed in degree

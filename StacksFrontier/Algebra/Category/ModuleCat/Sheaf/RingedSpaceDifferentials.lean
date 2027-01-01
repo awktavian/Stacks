@@ -330,7 +330,7 @@ attached to a commutative diagram of morphisms of ringed spaces
 It is the morphism adjoint to `pushforwardDifferentialMap`, and
 `differentialMap_isDifferentialMap` together with `differentialMap_unique` say that it is
 the unique morphism carrying the pullback of `d a` to `d (f^♯ a)` on local sections. -/
-@[stacks 08RU]
+@[stacks 08RU "the canonical map c_f : f^*Omega_{X/S} -> Omega_{X'/S'}"]
 noncomputable def differentialMap :
     (RingedSpaceModuleAdjunction.modulePullback f).obj (moduleOfDifferentials h) ⟶
       moduleOfDifferentials h' :=
@@ -606,9 +606,9 @@ theorem mem_derivationConstantsSubring {U : Eᵒᵖ} (a : R₂.obj U) :
 def derivationConstants : Eᵒᵖ ⥤ CommRingCat.{v} where
   obj U := CommRingCat.of (derivationConstantsSubring D U)
   map {U V} i := CommRingCat.ofHom
-    { toFun a := ⟨(R₂.map i) a.1, by
-        have h := D.d_map i a.1
-        rw [show D.d a.1 = 0 from a.2, map_zero] at h
+    { toFun a := ⟨(R₂.map i) a.val, by
+        have h := D.d_map i a.val
+        rw [show D.d a.val = 0 from a.property, map_zero] at h
         exact h⟩
       map_one' := Subtype.ext (by simp)
       map_mul' a b := Subtype.ext (by simp)
@@ -616,10 +616,10 @@ def derivationConstants : Eᵒᵖ ⥤ CommRingCat.{v} where
       map_add' a b := Subtype.ext (by simp) }
   map_id U := by
     ext a
-    exact congrArg (fun g => (ConcreteCategory.hom g) a.1) (R₂.map_id U)
+    exact congrArg (fun g => (ConcreteCategory.hom g) a.val) (R₂.map_id U)
   map_comp {U V W} i j := by
     ext a
-    exact congrArg (fun g => (ConcreteCategory.hom g) a.1) (R₂.map_comp i j)
+    exact congrArg (fun g => (ConcreteCategory.hom g) a.val) (R₂.map_comp i j)
 
 /-- The inclusion of the presheaf of sections annihilated by a derivation. -/
 @[simps]
@@ -645,21 +645,21 @@ form a sheaf of rings. -/
 theorem derivationConstants_isSheaf : TopCat.Presheaf.IsSheaf (derivationConstants D) := by
   rw [TopCat.Presheaf.isSheaf_iff_isSheafUniqueGluing]
   intro ι U sf hsf
-  have hsf' : IsCompatible X.presheaf U (fun i => (sf i).1) := fun i j =>
+  have hsf' : IsCompatible X.presheaf U (fun i => (sf i).val) := fun i j =>
     congrArg Subtype.val (hsf i j)
-  obtain ⟨s, hs, huniq⟩ := X.IsSheaf.isSheafUniqueGluing U (fun i => (sf i).1) hsf'
+  obtain ⟨s, hs, huniq⟩ := X.IsSheaf.isSheafUniqueGluing U (fun i => (sf i).val) hsf'
   have hD : D.d s = 0 := by
     refine TopCat.Presheaf.IsSheaf.section_ext hM ?_
     intro x hx
     obtain ⟨i, hi⟩ := Opens.mem_iSup.mp hx
     refine ⟨U i, le_iSup U i, hi, ?_⟩
     have h1 := D.d_map (homOfLE (le_iSup U i)).op s
-    have h2 : (X.presheaf.map (homOfLE (le_iSup U i)).op) s = (sf i).1 := hs i
+    have h2 : (X.presheaf.map (homOfLE (le_iSup U i)).op) s = (sf i).val := hs i
     refine Eq.trans ?_ (map_zero _).symm
-    exact h1.symm.trans ((congrArg D.d h2).trans (sf i).2)
+    exact h1.symm.trans ((congrArg D.d h2).trans (sf i).property)
   refine ⟨⟨s, hD⟩, fun i => Subtype.ext (hs i), ?_⟩
   intro t ht
-  exact Subtype.ext (huniq t.1 (fun i => congrArg Subtype.val (ht i)))
+  exact Subtype.ext (huniq t.val (fun i => congrArg Subtype.val (ht i)))
 
 end Sheaf
 
@@ -728,7 +728,7 @@ theorem derivation_d_inverseImageStructureMap_eq_zero
   obtain ⟨σ, hσ⟩ : ∃ σ : inverseImageSheaf f ⟶ derivationConstantsSheaf hM D,
       σ ≫ derivationConstantsSheafι hM D = inverseImageStructureMap f := ⟨_, key⟩
   have h3 := congrArg (fun (g : inverseImageSheaf f ⟶ X.sheaf) => (g.hom.app U).hom a) hσ
-  exact (congrArg D.d h3.symm).trans ((σ.hom.app U).hom a).2
+  exact (congrArg D.d h3.symm).trans ((σ.hom.app U).hom a).property
 
 end Crux
 

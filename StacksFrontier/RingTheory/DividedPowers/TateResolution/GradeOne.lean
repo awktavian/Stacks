@@ -114,7 +114,7 @@ public theorem inf_finiteVariableStageSubmodule_one_insert_le
     have hmem := (hgrade 0 (OddVariableExtension.inclusionLinearMap Sᵢ 1 b0)).mp
       (OddVariableExtension.inclusion_mem_grade Sᵢ 1 0 hb0)
     rwa [hincl0] at hmem
-  obtain ⟨p, hp0⟩ := inf_finiteVariableStageSubmodule_le_range h S ⟨hb0A, b0.2⟩
+  obtain ⟨p, hp0⟩ := inf_finiteVariableStageSubmodule_le_range h S ⟨hb0A, b0.property⟩
   have hp : ι p = (b0 : A) := hp0
   have hmul : ((e (OddVariableExtension.generatorMulLinearMap Sᵢ 1 b0) :
       finiteVariableStage γ ι h.generator U) : A) = (b0 : A) * h.generator ⟨0, j0⟩ := by
@@ -125,7 +125,7 @@ public theorem inf_finiteVariableStageSubmodule_one_insert_le
   have hxeq : x = (b1 : A) + ι p * h.generator ⟨0, j0⟩ := by
     rw [← hzx, ← hsum, map_add, AddMemClass.coe_add, hincl1, hmul, hp]
   rw [hxeq]
-  exact Submodule.add_mem_sup ⟨hb1A, b1.2⟩ (Submodule.subset_span ⟨p, rfl⟩)
+  exact Submodule.add_mem_sup ⟨hb1A, b1.property⟩ (Submodule.subset_span ⟨p, rfl⟩)
 
 /-- **The degree-one part of a finite variable stage whose variables all have degree one is
 spanned by the coefficients and the coefficient multiples of those variables.** The induction is

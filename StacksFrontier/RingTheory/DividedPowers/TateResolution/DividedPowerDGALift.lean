@@ -900,7 +900,7 @@ public theorem exists_dividedPowerDGAMap_lift
     intro n s
     let t := s.1
     let f := s.2.1
-    have hs : Props n t f := s.2.2.1
+    have hs : Props n t f := s.2.2.val
     have ht := hs.1
     have hcoeff := hs.2.1
     have hgen := hs.2.2.1
@@ -1043,7 +1043,7 @@ public theorem exists_dividedPowerDGAMap_lift
     fun j => (stages (j.1 + 1)).1 j
   have htFinal : ∀ j, tFinal j ∈ ℬ (j.1 + 1) := by
     intro j
-    have hs := (stages (j.1 + 1)).2.2.1.1 j
+    have hs := (stages (j.1 + 1)).2.2.val.1 j
     simpa [tFinal] using hs
   obtain ⟨φ, ⟨hφcoeff, hφgen, hφgrade, hφdpow⟩, _⟩ :=
     existsUnique_gradedDividedPowerPolynomial_map
@@ -1052,7 +1052,7 @@ public theorem exists_dividedPowerDGAMap_lift
       (ha : a ∈ 𝒜 k) : φ a = (stages n).2.1 a := by
     let fₙ := (stages n).2.1
     let tₙ := (stages n).1
-    have hn := (stages n).2.2.1
+    have hn := (stages n).2.2.val
     rcases hn with ⟨htₙ, hcoeffₙ, hgenₙ, hgradeₙ, hdpowₙ, hchainₙ⟩
     refine gradedAlgHom_eq_on_grade 𝒜 ℬ γA γB ι hA φ fₙ
       (fun p => by rw [hφcoeff p, hcoeffₙ p]) hφgrade hgradeₙ hφdpow hdpowₙ k
@@ -1065,7 +1065,7 @@ public theorem exists_dividedPowerDGAMap_lift
       dB (φ (hA.generator j)) = φ (dA (hA.generator j)) := by
     intro j
     let n := j.1 + 1
-    have hs := (stages n).2.2.1
+    have hs := (stages n).2.2.val
     rcases hs with ⟨htₙ, hcoeffₙ, hgenₙ, hgradeₙ, hdpowₙ, hchainₙ⟩
     have hgenGrade : hA.generator j ∈ 𝒜 n := by
       simpa [n] using hA.generator_mem j

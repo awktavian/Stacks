@@ -57,8 +57,6 @@ range of `valueGroupHom` a statement about `valueGroupMap`.
 
 @[expose] public section
 
-set_option maxRecDepth 4096
-
 universe u v w
 
 open IsLocalRing ValuationRing
@@ -697,7 +695,7 @@ private theorem localize_etale_stage
   have hunit : ∀ y : m.primeCompl, IsUnit (f.hom (y : B)) := by
     intro y
     apply notMem_maximalIdeal.mp
-    exact y.2
+    exact y.property
   let g : Localization.AtPrime m →ₐ[R] S :=
     IsLocalization.liftAlgHom (M := m.primeCompl) (f := f.hom) hunit
   refine ⟨m, hm, hover, g, fun b => ?_⟩

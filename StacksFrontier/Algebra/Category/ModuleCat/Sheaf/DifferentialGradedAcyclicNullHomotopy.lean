@@ -389,10 +389,10 @@ private lemma partialNullHomotopy_chain_upperBound
   let _ : Small.{max u v w} J₀ := inferInstance
   let J := Shrink.{max u v w} J₀
   let e : J₀ ≃ J := equivShrink.{max u v w} J₀
-  let SAt : J → Subobject M := fun j => (e.symm j).1
-  let base : J → PartialNullHomotopy A M I f := fun j => Classical.choose (e.symm j).2
-  have base_mem (j : J) : base j ∈ c := (Classical.choose_spec (e.symm j).2).1
-  have base_sub (j : J) : (base j).S = SAt j := (Classical.choose_spec (e.symm j).2).2
+  let SAt : J → Subobject M := fun j => (e.symm j).val
+  let base : J → PartialNullHomotopy A M I f := fun j => Classical.choose (e.symm j).property
+  have base_mem (j : J) : base j ∈ c := (Classical.choose_spec (e.symm j).property).1
+  have base_sub (j : J) : (base j).S = SAt j := (Classical.choose_spec (e.symm j).property).2
   have hbaseLE {i j : J} (hij : SAt i ≤ SAt j) : base i ≤ base j := by
     by_cases heq : base i = base j
     · simp [heq]

@@ -219,7 +219,7 @@ private theorem dualHomChar_eq_zero_of_d_eq_zero (hN : N.toCochainComplex.Acycli
     (DirectSum.sum_support_decompose N.grading z).symm, map_sum]
   refine Finset.sum_eq_zero fun n _ => ?_
   have hmem : ((DirectSum.decompose N.grading z) n : N.M) ∈ N.grading n :=
-    ((DirectSum.decompose N.grading z) n).2
+    ((DirectSum.decompose N.grading z) n).property
   by_cases hn : n = -k
   · subst hn
     have hdz : N.d ((DirectSum.decompose N.grading z) (-k) : N.M) = 0 := by
@@ -244,7 +244,7 @@ private theorem exists_primitive (hN : N.toCochainComplex.Acyclic)
       CharacterModule.dual (R := R) (LinearMap.ker N.d).subtype (dualHomChar k f) = 0 := by
     refine CharacterModule.ext _ fun z => ?_
     change dualHomChar k f (z : N.M) = 0
-    exact dualHomChar_eq_zero_of_d_eq_zero k hN f z.2
+    exact dualHomChar_eq_zero_of_d_eq_zero k hN f z.property
   obtain ⟨nu, hnu⟩ :=
     (CharacterModule.dual_exact (R := R) (LinearMap.ker N.d).subtype N.d hexact
       (dualHomChar k f)).mp hvanish
@@ -257,12 +257,12 @@ private theorem exists_primitive (hN : N.toCochainComplex.Acyclic)
         by_cases hj : j = -k
         · subst hj
           rw [DirectSum.gradedProjection_of_mem_same N.grading
-            (show N.d (x : N.M) ∈ N.grading (-k + 1) from N.d_mem (-k) _ x.2)]
+            (show N.d (x : N.M) ∈ N.grading (-k + 1) from N.d_mem (-k) _ x.property)]
           exact DFunLike.congr_fun hnu (x : N.M)
         · rw [DirectSum.gradedProjection_of_mem_ne N.grading
-            (show N.d (x : N.M) ∈ N.grading (j + 1) from N.d_mem j _ x.2)
+            (show N.d (x : N.M) ∈ N.grading (j + 1) from N.d_mem j _ x.property)
             (by omega), map_zero]
-          exact (dualHomChar_eq_zero_of_mem k f x.2 hj).symm
+          exact (dualHomChar_eq_zero_of_mem k f x.property hj).symm
     | add x y hx hy => simp only [map_add, hx, hy]
   · intro q z hz hq
     rw [charProj_apply, DirectSum.gradedProjection_of_mem_ne N.grading hz hq, map_zero]
@@ -312,7 +312,7 @@ private theorem homotopyFun_mem_dualCarrier (nu : CharacterModule N.M)
       rw [homotopyFun_zero]
       exact Submodule.zero_mem _
   | @homogeneous j x =>
-      exact Submodule.mem_iSup_of_mem (j + k - 1) (homotopyFun_mem k nu hnu x.2)
+      exact Submodule.mem_iSup_of_mem (j + k - 1) (homotopyFun_mem k nu hnu x.property)
   | add x y hx hy =>
       rw [homotopyFun_add]
       exact Submodule.add_mem _ hx hy
@@ -376,7 +376,7 @@ theorem homotopic_zero_of_acyclic_hom_dualShift (A : DifferentialGradedAlgebra.{
         have hlhs : dualVal (f.toFun (x : N.M)) a
             = nu (op a • N.d (x : N.M))
               + ((j.negOnePow : ℤ) • nu (op (A.d a) • (x : N.M))) := by
-          rw [dualVal_apply_eq k f (x : N.M) a, ← hnud, leibniz_apply N j (x : N.M) x.2 a,
+          rw [dualVal_apply_eq k f (x : N.M) a, ← hnud, leibniz_apply N j (x : N.M) x.property a,
             map_add, map_zsmul]
         have hrhs : dualVal ((shift (dualRegularModule A) k).d
               (homotopyElt k nu hnu (x : N.M))) a
@@ -397,7 +397,7 @@ theorem homotopic_zero_of_acyclic_hom_dualShift (A : DifferentialGradedAlgebra.{
               push_cast
               ring
             rw [hsign]
-          · rw [hnu _ _ (N.smul_mem j (p + 1) (x : N.M) (A.d a) x.2 (A.d_mem p a ha)) hdeg,
+          · rw [hnu _ _ (N.smul_mem j (p + 1) (x : N.M) (A.d a) x.property (A.d_mem p a ha)) hdeg,
               smul_zero, smul_zero]
         rw [hlhs, hrhs, dualVal_homotopyElt, hcancel]
         abel

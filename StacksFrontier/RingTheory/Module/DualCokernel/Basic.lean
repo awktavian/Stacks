@@ -110,7 +110,7 @@ theorem injective_of_surjective_of_dual_equiv {Q : Type*} [AddCommGroup Q] [Modu
   have h1 : (A.det • (LinearMap.proj i : Dual S (Fin r → S))) = π.dualMap (e.symm w) :=
     c.injective ((map_smul c _ _).trans hw.symm)
   have h2 := congrArg (fun φ : Dual S (Fin r → S) => φ x) h1
-  simp only [smul_apply, proj_apply, dualMap_apply, mem_ker.1 hx, map_zero, smul_eq_mul] at h2
+  simp only [dualMap_apply, mem_ker.1 hx, map_zero] at h2
   exact (mem_nonZeroDivisors_iff_right.1 hdet) _ (by rwa [mul_comm])
 
 section BaseChange
@@ -211,8 +211,8 @@ theorem nonempty_baseChange_dualCoker_equiv_of_isLocalRing [IsLocalRing T] (d : 
     rw [← LinearMap.range_eq_top, Fintype.range_linearCombination, eq_top_iff, ← hspan]
     refine Submodule.span_mono ?_
     rintro _ ⟨i, rfl⟩
-    refine ⟨⟨i, lt_of_lt_of_le i.2 h⟩, ?_⟩
-    simp [w, i.2]
+    refine ⟨⟨i, lt_of_lt_of_le i.isLt h⟩, ?_⟩
+    simp [w, i.isLt]
   exact ⟨(LinearEquiv.ofBijective π ⟨injective_of_surjective_of_dual_equiv π hπ
     ((dualBaseChangeDualCokerEquivKer T d).trans e), hπ⟩).symm⟩
 

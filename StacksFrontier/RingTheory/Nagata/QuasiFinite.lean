@@ -66,10 +66,10 @@ quotient `S ⧸ q` is N-2 by Tag 032I applied to the injective quasi-finite map 
 public theorem solution {R S : Type u} [CommRing R] [CommRing S] [Algebra R S]
     [Algebra.FiniteType R S] [Algebra.QuasiFinite R S] (hR : IsNagataRing R) :
     IsNagataRing S := by
-  have : IsNoetherianRing R := hR.1
+  have : IsNoetherianRing R := hR.isNoetherianRing
   refine ⟨Algebra.FiniteType.isNoetherianRing R S, fun q _ ↦ ?_⟩
   have := algebra_quasiFinite_of_liesOver q (q.under R)
-  exact isJapaneseRing_of_quasiFinite (hR.2 (q.under R))
+  exact isJapaneseRing_of_quasiFinite (hR.isJapaneseRing_quotient (q.under R))
 
 end Stacks.Nagata.QuasiFiniteAscent
 

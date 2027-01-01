@@ -37,8 +37,6 @@ maps from a `t`-coconnective to a `t`-connective object.
 * [The Stacks Project, Lemma 15.86.8 (0G9I)](https://stacks.math.columbia.edu/tag/0G9I)
 -/
 
-set_option backward.isDefEq.respectTransparency false
-
 open CategoryTheory CategoryTheory.Pretriangulated CategoryTheory.Triangulated
 
 namespace TwoTermComplex
@@ -46,8 +44,6 @@ namespace TwoTermComplex
 universe u v
 
 attribute [local instance] HasDerivedCategory.standard
-
-set_option backward.isDefEq.respectTransparency false
 
 /-- **Stacks 0AJT.** Let `K₁, K₂, K₃` be objects of `D(R)` with cohomology in degrees `-1` and
 `0`, and let `φ : K₁ ⟶ K₂`, `ψ : K₂ ⟶ K₃`. If `H⁰(φ) = 0` and `H⁻¹(ψ) = 0`, then `φ ≫ ψ = 0`. -/

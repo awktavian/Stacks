@@ -87,7 +87,7 @@ theorem range_cotangentToQuotSq :
   refine le_antisymm ?_ fun q => Submodule.Quotient.induction_on _ q fun a hq => ?_
   · rintro _ ⟨c, rfl⟩
     obtain ⟨b, rfl⟩ := Ideal.toCotangent_surjective (maximalIdeal R) c
-    exact (Ideal.Quotient.eq_zero_iff_mem.2 b.2 : residue R (b : R) = 0)
+    exact (Ideal.Quotient.eq_zero_iff_mem.2 b.property : residue R (b : R) = 0)
   · have h0 : residue R a = 0 := hq
     exact ⟨Ideal.toCotangent _ ⟨a, Ideal.Quotient.eq_zero_iff_mem.1 h0⟩, rfl⟩
 

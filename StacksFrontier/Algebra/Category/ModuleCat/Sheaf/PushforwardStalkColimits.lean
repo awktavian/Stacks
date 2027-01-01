@@ -45,8 +45,8 @@ open AlgebraicGeometry.SheafOfModules Stacks.Sheaves.RingedToposModules
 
 universe w v u v' u'
 
-variable {X : AlgebraicGeometry.RingedTopos.{v, u, w}}
-  {Y : AlgebraicGeometry.RingedTopos.{v', u', w}}
+variable {X : AlgebraicGeometry.RingedSite.{u, v, w}}
+  {Y : AlgebraicGeometry.RingedSite.{u', v', w}}
   [LocallySmall.{w} X.C] [LocallySmall.{w} Y.C]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -112,8 +112,8 @@ def pushforwardStalkPiNatTrans :
       fun i => (pushforwardStalkNatTrans f (Φ i) Ψ (e i)).app N
   naturality N N' g := by
     refine Limits.Pi.hom_ext _ _ fun i => ?_
-    rw [Category.assoc, Category.assoc, Limits.Pi.lift_π, piObjFunctor_map, Limits.Pi.map_π,
-      Limits.Pi.lift_π_assoc]
+    rw [Category.assoc, Category.assoc, Limits.Pi.lift_comp_π, piObjFunctor_map, Limits.Pi.map_π,
+      Limits.Pi.lift_comp_π_assoc]
     exact (pushforwardStalkNatTrans f (Φ i) Ψ (e i)).naturality g
 
 /-- The `i`-th component of `pushforwardStalkPiNatTrans` is `pushforwardStalkNatTrans` at `Φ i`.
@@ -124,10 +124,7 @@ lemma pushforwardStalkPiNatTrans_app_π
     (pushforwardStalkPiNatTrans f Ψ Φ e).app N ≫
         Pi.π (fun i => (abelianStalk (Φ i) (Stacks.SheafOfModules.Tensor.ringSheaf X.O)).obj N) i =
       (pushforwardStalkNatTrans f (Φ i) Ψ (e i)).app N :=
-  Pi.lift_π _ _
-
-variable [HasWeakSheafify X.J AddCommGrpCat.{w}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
-  [HasWeakSheafify Y.J AddCommGrpCat.{w}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
+  Pi.lift_comp_π _ _
 
 /-- **The stalk of `f_*` at `Ψ` is the product of the stalks at the `Φ i`**, as functors, when
 this holds for sheaves of sets and the family is finite. -/

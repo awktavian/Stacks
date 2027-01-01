@@ -71,7 +71,7 @@ open Stacks Stacks.SheafOfGradedSets DifferentialGradedModule DifferentialGraded
 
 section General
 
-variable {Y : AlgebraicGeometry.RingedTopos.{v₂, u₂, w}}
+variable {Y : AlgebraicGeometry.RingedSite.{u₂, v₂, w}}
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (CategoryTheory.forget RingCat.{w})]
   [Y.J.HasSheafCompose (CategoryTheory.forget AddCommGrpCat.{w})]
@@ -125,10 +125,10 @@ theorem isGoodToposBaseChange_filtLT_of_lt (w : Colex (I →₀ ℕ)) (v₀ : Co
       (ofComplex (filtComplex Y.O 𝒮 δ hδ htri (isWeightLower_weightLT w))) := by
   have : Nonempty {v : Colex (I →₀ ℕ) // v < w} := ⟨⟨v₀, hv₀⟩⟩
   exact isGoodToposBaseChange_filt_of_union 𝒮 δ hδ htri
-    (fun v : {v : Colex (I →₀ ℕ) // v < w} => weightLE v.1)
-    (fun _ _ h => weightLE_mono h) (fun v => isWeightLower_weightLE v.1) (weightLT w)
-    (isWeightLower_weightLT w) (fun v => weightLE_subset_weightLT v.2)
-    (fun u hu => ⟨⟨toColex u, hu⟩, mem_weightLE_self u⟩) (fun v => ih v.1 v.2)
+    (fun v : {v : Colex (I →₀ ℕ) // v < w} => weightLE v.val)
+    (fun _ _ h => weightLE_mono h) (fun v => isWeightLower_weightLE v.val) (weightLT w)
+    (isWeightLower_weightLT w) (fun v => weightLE_subset_weightLT v.property)
+    (fun u hu => ⟨⟨toColex u, hu⟩, mem_weightLE_self u⟩) (fun v => ih v.val v.property)
 
 /-- **Every stage `F_w` of the weight filtration is good**, by well-founded induction over the
 weights. -/
@@ -174,9 +174,9 @@ section Tag
 
 universe u
 
-attribute [local instance] AlgebraicGeometry.RingedTopos.hasSheafCompose_forget₂_ringCat
+attribute [local instance] AlgebraicGeometry.RingedSite.hasSheafCompose_forget₂_ringCat
 
-variable {X : AlgebraicGeometry.RingedTopos.{u, u, u}} {I : Type u} [LinearOrder I]
+variable {X : AlgebraicGeometry.RingedSite.{u, u, u}} {I : Type u} [LinearOrder I]
   [WellFoundedLT I] [Nonempty I]
   (𝒮 : I → SheafOfGradedSets.{u} X.J) (δ : DerivationDatum (J := X.J) 𝒮 X.O)
   (hδ : ∀ (U : X.Cᵒᵖ) (x : Letter (C := X.C) 𝒮 U),

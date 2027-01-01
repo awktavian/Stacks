@@ -106,12 +106,12 @@ algebra homomorphism. -/
 public theorem exists_residueField_algHom_section
     {k : Type*} {A : Type*} [Field k] [CommRing A] [IsLocalRing A] [Algebra k A]
     [IsAdicComplete (IsLocalRing.maximalIdeal A) A]
-    (hsep : Algebra.IsSeparableExtension k (IsLocalRing.ResidueField A)) :
+    (hsep : Algebra.IsTranscendentalSeparable k (IsLocalRing.ResidueField A)) :
     ∃ σ : IsLocalRing.ResidueField A →ₐ[k] A,
       (Ideal.Quotient.mkₐ k (IsLocalRing.maximalIdeal A)).comp σ =
         AlgHom.id k (IsLocalRing.ResidueField A) := by
   let _ : Algebra.FormallySmooth k (IsLocalRing.ResidueField A) :=
-    ((Algebra.isSeparableExtension_of_charZero_and_tfae k
+    ((Algebra.isTranscendentalSeparable_of_charZero_and_tfae k
       (IsLocalRing.ResidueField A)).2.out 1 6).mp hsep
   exact Algebra.FormallySmooth.exists_mkₐ_comp_eq_of_isAdicComplete
     (AlgHom.id k (IsLocalRing.ResidueField A))
@@ -144,7 +144,7 @@ power series ring over its residue field. -/
 public theorem exists_algEquiv_mvPowerSeries_residueField
     {k : Type u} {A : Type v} [Field k] [CommRing A] [Algebra k A]
     [IsRegularLocalRing A] [IsAdicComplete (IsLocalRing.maximalIdeal A) A]
-    (hsep : Algebra.IsSeparableExtension k (IsLocalRing.ResidueField A)) :
+    (hsep : Algebra.IsTranscendentalSeparable k (IsLocalRing.ResidueField A)) :
     Nonempty
       (A ≃ₐ[k] MvPowerSeries
         (Fin (Module.finrank (IsLocalRing.ResidueField A) (IsLocalRing.CotangentSpace A)))
@@ -239,11 +239,11 @@ private theorem formallySmoothTop_comp_ringEquiv.{u, v, w, z}
   refine ⟨g.comp e.symm.toRingHom, hg.comp he', ?_, ?_⟩
   · ext x
     have hx := congrArg (fun h : R →+* D => h x) hgq
-    show g (e.symm (e (f x))) = q x
+    change g (e.symm (e (f x))) = q x
     simpa only [RingHom.comp_apply, RingEquiv.symm_apply_apply] using hx
   · ext x
     have hx := congrArg (fun h : S →+* D ⧸ J => h (e.symm x)) hgg
-    show (Ideal.Quotient.mk J) (g (e.symm x)) = gbar x
+    change (Ideal.Quotient.mk J) (g (e.symm x)) = gbar x
     change (Ideal.Quotient.mk J) (g (e.symm x)) = gbar (e (e.symm x)) at hx
     simpa only [RingEquiv.apply_symm_apply] using hx
 
@@ -301,7 +301,7 @@ private theorem isFormallySmooth_mvPolynomial_idealOfVars.{u, v, w, z}
     (k : Type v) (K : Type w) (σ : Type z)
     [Field k] [Field K] [Algebra k K]
     [TopologicalSpace k] [DiscreteTopology k]
-    (hsep : Algebra.IsSeparableExtension k K) :
+    (hsep : Algebra.IsTranscendentalSeparable k K) :
     @IsFormallySmooth.{u} k (MvPolynomial σ K) _ _ _ _ _
       (MvPolynomial.idealOfVars σ K).adicTopology
       (MvPolynomial.idealOfVars σ K).ringFilterBasis.isTopologicalRing
@@ -313,7 +313,7 @@ private theorem isFormallySmooth_mvPolynomial_idealOfVars.{u, v, w, z}
   let : TopologicalSpace k := ⊥
   let : DiscreteTopology k := ⟨rfl⟩
   let : Algebra.FormallySmooth k K :=
-    (Algebra.FormallySmooth.iff_isSeparableExtension k K).2 hsep
+    (Algebra.FormallySmooth.iff_isTranscendentalSeparable k K).2 hsep
   let : Algebra.FormallySmooth k (MvPolynomial σ K) :=
     Algebra.FormallySmooth.comp k K (MvPolynomial σ K)
   let J := MvPolynomial.idealOfVars σ K
@@ -352,7 +352,7 @@ private theorem idealOfVars_isMaximal (K : Type*) (σ : Type*) [Field K] :
   let J := MvPolynomial.idealOfVars σ K
   have hker : J = RingHom.ker (MvPolynomial.constantCoeff : MvPolynomial σ K →+* K) := by
     ext p
-    show p ∈ J ↔ MvPolynomial.constantCoeff p = 0
+    change p ∈ J ↔ MvPolynomial.constantCoeff p = 0
     rw [← pow_one J, MvPolynomial.mem_pow_idealOfVars_iff']
     constructor
     · intro hp
@@ -361,7 +361,7 @@ private theorem idealOfVars_isMaximal (K : Type*) (σ : Type*) [Field K] :
       have hdegree0 : Finsupp.degree x = 0 := by lia
       have hx0 : x = 0 := (Finsupp.degree_eq_zero_iff x).mp hdegree0
       simpa [hx0, MvPolynomial.constantCoeff_eq] using hp
-  show J.IsMaximal
+  change J.IsMaximal
   rw [hker]
   exact RingHom.ker_isMaximal_of_surjective _ (fun x =>
     ⟨MvPolynomial.C x, MvPolynomial.constantCoeff_C σ x⟩)
@@ -416,7 +416,7 @@ private theorem map_completionIdeal_mvPowerSeries_maximalIdeal
   let c := (MvPowerSeries.toAdicCompletionAlgEquiv σ K).toRingEquiv
   let e : UniformSpace.Completion P ≃+* MvPowerSeries σ K := b.trans c.symm
   have : J.IsMaximal := idealOfVars_isMaximal K σ
-  have hfg : J.FG := MvPolynomial.idealOfVars_fg σ K
+  have hfg : J.FG := MvPolynomial.fg_idealOfVars σ K
   have : (J.map (algebraMap P C)).IsMaximal :=
     AdicCompletion.isMaximal_map_of_le J J le_rfl hfg
   have : IsAdicComplete (J.map (algebraMap P C)) C :=
@@ -425,7 +425,7 @@ private theorem map_completionIdeal_mvPowerSeries_maximalIdeal
     (J.map (algebraMap P C))
   have hC : J.map (algebraMap P C) = IsLocalRing.maximalIdeal C :=
     IsLocalRing.eq_maximalIdeal ‹(J.map (algebraMap P C)).IsMaximal›
-  show Jhat.map e.toRingHom = IsLocalRing.maximalIdeal (MvPowerSeries σ K)
+  change Jhat.map e.toRingHom = IsLocalRing.maximalIdeal (MvPowerSeries σ K)
   have hecomp : e.toRingHom = c.symm.toRingHom.comp b.toRingHom := by
     ext x
     rfl
@@ -451,7 +451,7 @@ private theorem isFormallySmooth_completion_mvPolynomial.{u, v, w, z}
     (k : Type v) (K : Type w) (σ : Type z)
     [Field k] [Field K] [Algebra k K] [Finite σ]
     [TopologicalSpace k] [DiscreteTopology k]
-    (hsep : Algebra.IsSeparableExtension k K) :
+    (hsep : Algebra.IsTranscendentalSeparable k K) :
     @IsFormallySmooth.{u} k
       (UniformSpace.Completion (MvPolynomial σ K)) _ _ _ _ _
       (adicTopologyCompletionMvPolynomial K σ)
@@ -484,7 +484,7 @@ private theorem isFormallySmooth_completion_mvPolynomial.{u, v, w, z}
       (algebraMap k P)).2 (⊥ : Ideal k) J hcont).2
       (isFormallySmooth_mvPolynomial_idealOfVars k K σ hsep)
   have hhat := (isFormallySmooth_iff_adicCompletion
-    (⊥ : Ideal k) J Submodule.fg_bot (MvPolynomial.idealOfVars_fg σ K)
+    (⊥ : Ideal k) J Submodule.fg_bot (MvPolynomial.fg_idealOfVars σ K)
     (algebraMap k P) hcont).1.mp hpol
   have hcontHat : @Continuous k (UniformSpace.Completion P)
       (⊥ : Ideal k).adicTopology Jhat.adicTopology
@@ -497,7 +497,7 @@ private theorem isFormallySmooth_mvPowerSeries_maximalIdeal.{u, v, w, z}
     (k : Type v) (K : Type w) (σ : Type z)
     [Field k] [Field K] [Algebra k K] [Finite σ]
     [TopologicalSpace k] [DiscreteTopology k]
-    (hsep : Algebra.IsSeparableExtension k K) :
+    (hsep : Algebra.IsTranscendentalSeparable k K) :
     @IsFormallySmooth.{u} k (MvPowerSeries σ K) _ _ _ _ _
       (IsLocalRing.maximalIdeal (MvPowerSeries σ K)).adicTopology
       (IsLocalRing.maximalIdeal (MvPowerSeries σ K)).ringFilterBasis.isTopologicalRing
@@ -520,25 +520,25 @@ private theorem isFormallySmooth_mvPowerSeries_maximalIdeal.{u, v, w, z}
     map_completionIdeal_mvPowerSeries_maximalIdeal K σ
   have hecoe (p : P) : e (p : U) = algebraMap P B p := by
     apply ca.injective
-    show ca (ca.symm (b (p : U))) = ca (algebraMap P B p)
+    change ca (ca.symm (b (p : U))) = ca (algebraMap P B p)
     rw [ca.apply_symm_apply, ca.commutes, AdicCompletionBridge.adicCompletionRingEquiv_coe]
     rfl
   have hmap : e.toRingHom.comp
       (UniformSpace.Completion.coeRingHom.comp (algebraMap k P)) = algebraMap k B := by
     apply RingHom.ext
     intro x
-    show e (↑(algebraMap k P x)) = algebraMap k B x
+    change e (↑(algebraMap k P x)) = algebraMap k B x
     rw [hecoe, MvPolynomial.algebraMap_apply, MvPowerSeries.algebraMap_apply]
     exact MvPolynomial.coe_C _
   exact isFormallySmooth_adic_congr_target
     (UniformSpace.Completion.coeRingHom.comp (algebraMap k P)) e Jhat m _ he hmap
     (isFormallySmooth_completion_mvPolynomial k K σ hsep)
 
-private theorem isSeparableExtension_residueField_adicCompletion
+private theorem isTranscendentalSeparable_residueField_adicCompletion
     {k : Type*} {A : Type*} [Field k] [CommRing A] [Algebra k A]
     [IsRegularLocalRing A]
-    (hsep : Algebra.IsSeparableExtension k (IsLocalRing.ResidueField A)) :
-    Algebra.IsSeparableExtension k
+    (hsep : Algebra.IsTranscendentalSeparable k (IsLocalRing.ResidueField A)) :
+    Algebra.IsTranscendentalSeparable k
       (IsLocalRing.ResidueField (AdicCompletion (IsLocalRing.maximalIdeal A) A)) := by
   let m := IsLocalRing.maximalIdeal A
   let C := AdicCompletion m A
@@ -554,10 +554,10 @@ private theorem isSeparableExtension_residueField_adicCompletion
           IsScalarTower.algebraMap_apply k C (IsLocalRing.ResidueField C),
           IsScalarTower.algebraMap_apply k A C] }
   have : Algebra.FormallySmooth k (IsLocalRing.ResidueField A) :=
-    (Algebra.FormallySmooth.iff_isSeparableExtension k _).2 hsep
+    (Algebra.FormallySmooth.iff_isTranscendentalSeparable k _).2 hsep
   have : Algebra.FormallySmooth k (IsLocalRing.ResidueField C) :=
     Algebra.FormallySmooth.of_equiv e
-  exact (Algebra.FormallySmooth.iff_isSeparableExtension k _).1 inferInstance
+  exact (Algebra.FormallySmooth.iff_isTranscendentalSeparable k _).1 inferInstance
 
 /-- A regular local algebra over a field whose residue field is separable over
 the base field is formally smooth for its maximal-ideal adic topology. -/
@@ -565,7 +565,7 @@ the base field is formally smooth for its maximal-ideal adic topology. -/
 public theorem isFormallySmooth_maximalIdeal_of_isRegularLocalRing.{u, v, w}
     {k : Type v} {A : Type w} [Field k] [CommRing A] [Algebra k A]
     [IsRegularLocalRing A]
-    (hsep : Algebra.IsSeparableExtension k (IsLocalRing.ResidueField A)) :
+    (hsep : Algebra.IsTranscendentalSeparable k (IsLocalRing.ResidueField A)) :
     FormallySmoothDiscreteMaximalIdeal.{u, v, w} (algebraMap k A) := by
   let : TopologicalSpace k := ⊥
   let : DiscreteTopology k := ⟨rfl⟩
@@ -575,8 +575,8 @@ public theorem isFormallySmooth_maximalIdeal_of_isRegularLocalRing.{u, v, w}
   let : WithIdeal A := ⟨m⟩
   let U := UniformSpace.Completion A
   let mU : Ideal U := m.map UniformSpace.Completion.coeRingHom
-  have hsepC : Algebra.IsSeparableExtension k (IsLocalRing.ResidueField C) :=
-    isSeparableExtension_residueField_adicCompletion hsep
+  have hsepC : Algebra.IsTranscendentalSeparable k (IsLocalRing.ResidueField C) :=
+    isTranscendentalSeparable_residueField_adicCompletion hsep
   have : IsRegularLocalRing C :=
     (isRegularLocalRing_iff_adicCompletion_maximalIdeal).mp inferInstance
   let σ := Fin (Module.finrank (IsLocalRing.ResidueField C) (IsLocalRing.CotangentSpace C))
@@ -625,7 +625,7 @@ public theorem isFormallySmooth_maximalIdeal_of_isRegularLocalRing.{u, v, w}
       (algebraMap k C) b.symm mC mU _ hb' ?_ hC
     apply RingHom.ext
     intro x
-    show b.symm ((algebraMap k C) x) =
+    change b.symm ((algebraMap k C) x) =
       (↑(algebraMap k A x) : U)
     rw [← b.symm_apply_apply (↑(algebraMap k A x) : U)]
     congr 1
@@ -679,7 +679,7 @@ public theorem smoothAt_iff_formallySmoothNAdic_localization.{u, v}
         (maximalIdeal (Localization.AtPrime q)) := by
   let : Algebra (Localization.AtPrime p) (Localization.AtPrime q) :=
     Localization.AtPrime.algebraOfLiesOver p q
-  let : Localization.AtPrime.IsLiesOverAlgebra p q := inferInstance
+  let : IsScalarTower A (Localization.AtPrime p) (Localization.AtPrime q) := inferInstance
   constructor
   · intro h
     let : Algebra.FinitePresentation A B :=
@@ -707,7 +707,7 @@ public theorem smoothAt_iff_formallySmoothNAdic_localization.{u, v}
       let : IsLocalHom (φ : B' →+* C) :=
         IsLocalHom.of_surjective (φ : B' →+* C) hφ
       have hg_units : ∀ y : q.primeCompl, IsUnit (g (y : B)) := fun y =>
-        IsLocalRing.notMem_maximalIdeal.1 fun hy => y.2 (hq ▸ hy)
+        IsLocalRing.notMem_maximalIdeal.1 fun hy => y.property (hq ▸ hy)
       let gq : Localization.AtPrime q →ₐ[A] C := IsLocalization.liftAlgHom hg_units
       have hA_units : ∀ y : p.primeCompl, IsUnit (algebraMap A B' (y : A)) := by
         intro y
@@ -715,7 +715,7 @@ public theorem smoothAt_iff_formallySmoothNAdic_localization.{u, v}
           (a := algebraMap A B' (y : A)) <|
           IsLocalRing.notMem_maximalIdeal.1 <| by
             intro hy
-            apply y.2
+            apply y.property
             have hmaps : φ (algebraMap A B' (y : A)) =
                 g (algebraMap A B (y : A)) :=
               (φ.commutes (y : A)).trans (g.commutes (y : A)).symm
@@ -739,7 +739,7 @@ public theorem smoothAt_iff_formallySmoothNAdic_localization.{u, v}
         ext x
         apply e.injective
         simp only [RingHom.comp_apply]
-        show e (e.symm (gq ((algebraMap (Localization.AtPrime p)
+        change e (e.symm (gq ((algebraMap (Localization.AtPrime p)
           (Localization.AtPrime q)) (algebraMap A (Localization.AtPrime p) x)))) =
           e (Ideal.Quotient.mk _ (fp (algebraMap A (Localization.AtPrime p) x)))
         rw [e.apply_symm_apply, hmk, ← IsScalarTower.algebraMap_apply A (Localization.AtPrime p)
@@ -760,16 +760,16 @@ public theorem smoothAt_iff_formallySmoothNAdic_localization.{u, v}
           rw [← IsLocalization.AtPrime.map_eq_maximalIdeal q,
             Ideal.map_map, Ideal.map_le_iff_le_comap]
           intro x hx
-          show gq (algebraMap B (Localization.AtPrime q) x) ∈ maximalIdeal C
+          change gq (algebraMap B (Localization.AtPrime q) x) ∈ maximalIdeal C
           rw [IsLocalization.liftAlgHom_apply, IsLocalization.lift_eq]
-          show x ∈ Ideal.comap (g : B →+* C) (maximalIdeal C)
+          change x ∈ Ideal.comap (g : B →+* C) (maximalIdeal C)
           rw [hq]
           exact hx
         refine ⟨k, Nat.one_le_iff_ne_zero.mpr hk0, ?_⟩
         intro x hx
         rw [RingHom.mem_ker]
         apply e.injective
-        show e (e.symm (gq x)) = e 0
+        change e (e.symm (gq x)) = e 0
         rw [e.apply_symm_apply, map_zero]
         have hx' : gq x ∈ maximalIdeal C ^ k := (pow_le_pow_left' hmap k) (by
           rw [← Ideal.map_pow]
@@ -797,7 +797,7 @@ public theorem smoothAt_iff_formallySmoothNAdic_localization.{u, v}
       refine ⟨liftA, ?_⟩
       apply AlgHom.ext
       intro x
-      show φ (lift (algebraMap B (Localization.AtPrime q) x)) = g x
+      change φ (lift (algebraMap B (Localization.AtPrime q) x)) = g x
       have hx := congrArg e (DFunLike.congr_fun hlift
         (algebraMap B (Localization.AtPrime q) x))
       change e (Ideal.Quotient.mk _ (lift (algebraMap B

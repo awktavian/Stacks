@@ -84,7 +84,7 @@ variable {B B₀ : Type*} [CommRing B] [CommRing B₀] {q : B →+* B₀} (hq : 
 def moduleOfKerSMul (Q : Type*) [AddCommGroup Q] [Module B Q]
     (hQ : ∀ j ∈ RingHom.ker q, ∀ x : Q, j • x = 0) : Module B₀ Q :=
   letI : Module (B ⧸ RingHom.ker q) Q :=
-    Module.IsTorsionBySet.module (I := RingHom.ker q) fun x j => hQ j j.2 x
+    Module.IsTorsionBySet.module (I := RingHom.ker q) fun x j => hQ j j.property x
   Module.compHom Q (RingHom.quotientKerEquivOfSurjective hq).symm.toRingHom
 
 /-- In the module structure `moduleOfKerSMul`, `q b • x = b • x`. -/
@@ -93,7 +93,7 @@ lemma moduleOfKerSMul_smul (Q : Type*) [AddCommGroup Q] [Module B Q]
     letI := moduleOfKerSMul hq Q hQ
     q b • x = b • x := by
   let : Module (B ⧸ RingHom.ker q) Q :=
-    Module.IsTorsionBySet.module (I := RingHom.ker q) fun x j => hQ j j.2 x
+    Module.IsTorsionBySet.module (I := RingHom.ker q) fun x j => hQ j j.property x
   change ((RingHom.quotientKerEquivOfSurjective hq).symm (q b)) • x = b • x
   have : (RingHom.quotientKerEquivOfSurjective hq).symm (q b) = Ideal.Quotient.mk _ b :=
     (RingHom.quotientKerEquivOfSurjective hq).symm_apply_eq.mpr rfl
@@ -264,7 +264,7 @@ variable {B B₀ E E₀ : Type*} [CommRing B] [CommRing B₀] [CommRing E] [Comm
 /-- The restriction `ker qB → ker qE` of a ring map `g` carrying `ker qB` into `ker qE`. -/
 def kerHom (hmap : ∀ j ∈ RingHom.ker qB, g j ∈ RingHom.ker qE) :
     RingHom.ker qB →+ RingHom.ker qE where
-  toFun j := ⟨g (j : B), hmap j j.2⟩
+  toFun j := ⟨g (j : B), hmap j j.property⟩
   map_zero' := Subtype.ext (by simp)
   map_add' x y := Subtype.ext (by simp)
 
@@ -352,7 +352,7 @@ theorem bijective_liftBaseChange_kerLinearMap (hqB : Function.Surjective qB) (hf
       obtain ⟨j, hj, rfl⟩ := hy
       exact ⟨1 ⊗ₜ ⟨j, hj⟩, by simp [gB]⟩
     intro k
-    obtain ⟨x, hx⟩ := key k (hK ▸ k.2)
+    obtain ⟨x, hx⟩ := key k (hK ▸ k.property)
     exact ⟨x, Subtype.ext hx⟩
   -- the reduction map `E ⊗[B] ker qB → E₀ ⊗[B₀] ker qB`
   let π : E ⊗[B] RingHom.ker qB →+ E₀ ⊗[B₀] RingHom.ker qB :=
@@ -499,8 +499,8 @@ theorem ker_eq_map_of_comp_eq (hqB : Function.Surjective qB) :
       rw [LinearMap.liftBaseChange_tmul, Submodule.subtype_apply, hJs, Submodule.coe_smul,
         smul_eq_mul]
       refine Ideal.mul_mem_left _ b (Ideal.mem_map_of_mem A.subtype (x :=
-        ⟨((m : RingHom.ker qB) : B), (hN m).mp m.2⟩) ?_)
-      exact (mem_ker_iff_of_comp_eq hφ hφψ _).mpr (RingHom.mem_ker.mp (m : RingHom.ker qB).2)
+        ⟨((m : RingHom.ker qB) : B), (hN m).mp m.property⟩) ?_)
+      exact (mem_ker_iff_of_comp_eq hφ hφψ _).mpr (RingHom.mem_ker.mp (m : RingHom.ker qB).property)
   simpa [ht] using key t
 
 include hφ hφψ hJs hN hdesc in
@@ -516,7 +516,7 @@ theorem etale_subtype_of_comp_eq [Algebra.Etale A₀ B₀] (hqB : Function.Surje
   have : IsScalarTower A A₀ B₀ := IsScalarTower.of_algebraMap_eq fun a =>
     (RingHom.congr_fun hφψ a).symm
   have : IsScalarTower A B B₀ := IsScalarTower.of_algebraMap_eq fun a => rfl
-  have hker (x : RingHom.ker (algebraMap A A₀)) := (mem_ker_iff_of_comp_eq hφ hφψ x).mp x.2
+  have hker (x : RingHom.ker (algebraMap A A₀)) := (mem_ker_iff_of_comp_eq hφ hφψ x).mp x.property
   let f : RingHom.ker (algebraMap A A₀) →ₗ[A] RingHom.ker (algebraMap B B₀) :=
     { toFun := fun x => ⟨((x : A) : B), RingHom.mem_ker.mpr (hker x)⟩
       map_add' := fun x y => rfl
@@ -528,9 +528,9 @@ theorem etale_subtype_of_comp_eq [Algebra.Etale A₀ B₀] (hqB : Function.Surje
       (fun j => by
         rw [hN]
         refine ⟨fun h => ⟨⟨⟨(j : B), h⟩, (mem_ker_iff_of_comp_eq hφ hφψ _).mpr
-          (RingHom.mem_ker.mp j.2)⟩, rfl⟩, ?_⟩
+          (RingHom.mem_ker.mp j.property)⟩, rfl⟩, ?_⟩
         rintro ⟨x, rfl⟩
-        exact x.1.2)
+        exact x.val.property)
       hdesc
   exact Algebra.Etale.of_ker_sq_eq_bot_of_isBaseChange hψ hqB
     (ker_sq_eq_bot_of_comp_eq hφ hφψ hJ) f (fun x => rfl) hbc
@@ -904,7 +904,7 @@ theorem surjective_of_comp_eq (hL₂ : RingHom.ker qD = Ideal.map e₂ (RingHom.
     h02 h12 hC hD hβ hL₂ hfe₂ b ⟨a₀, hb.symm⟩
   refine ⟨⟨b - j, hj⟩, hφ ((RingHom.congr_fun hφψ _).trans ?_)⟩
   change qB (b - j) = _
-  rw [map_sub, RingHom.mem_ker.mp j.2, sub_zero, hb]
+  rw [map_sub, RingHom.mem_ker.mp j.property, sub_zero, hb]
 
 end SquareZeroEqualizerDescent
 
@@ -957,15 +957,15 @@ theorem RingHom.eqLocus_etale_faithfullyFlat_isPushout {A₀ B B₀ C C₀ D D�
   have : Module.FaithfullyFlat A₀ B₀ := hφff
   have : Algebra.Etale A₀ B₀ := hφe
   let : Module B₀ (RingHom.ker qB) := RingHom.moduleOfKerSMul hqB _
-    fun j hj x => Subtype.ext (Ideal.mul_eq_zero_of_sq_eq_bot hJ hj x.2)
+    fun j hj x => Subtype.ext (Ideal.mul_eq_zero_of_sq_eq_bot hJ hj x.property)
   let : Module A₀ (RingHom.ker qB) := Module.compHom _ φ
   have : IsScalarTower A₀ B₀ (RingHom.ker qB) := ⟨fun r s j => mul_smul (φ r) s j⟩
   let : Module C₀ (RingHom.ker qC) := RingHom.moduleOfKerSMul hqC _
-    fun j hj x => Subtype.ext (Ideal.mul_eq_zero_of_sq_eq_bot hK hj x.2)
+    fun j hj x => Subtype.ext (Ideal.mul_eq_zero_of_sq_eq_bot hK hj x.property)
   let : Module A₀ (RingHom.ker qC) := Module.compHom _ (d₀'.comp φ)
   have : IsScalarTower A₀ C₀ (RingHom.ker qC) := ⟨fun r s j => mul_smul (d₀' (φ r)) s j⟩
   let : Module D₀ (RingHom.ker qD) := RingHom.moduleOfKerSMul hqD _
-    fun j hj x => Subtype.ext (Ideal.mul_eq_zero_of_sq_eq_bot hL hj x.2)
+    fun j hj x => Subtype.ext (Ideal.mul_eq_zero_of_sq_eq_bot hL hj x.property)
   have hJs : ∀ (b : B) (j : RingHom.ker qB), qB b • j = b • j :=
     RingHom.moduleOfKerSMul_smul hqB _ _
   have hKs : ∀ (c : C) (k : RingHom.ker qC), qC c • k = c • k :=
@@ -981,7 +981,7 @@ theorem RingHom.eqLocus_etale_faithfullyFlat_isPushout {A₀ B B₀ C C₀ D D�
     refine RingHom.mem_range_of_isPushout_of_faithfullyFlat φ hφff d₀' d₁' hC ?_
     change d₀' (qB a) = d₁' (qB a)
     rw [← RingHom.comp_apply, ← hd₀, ← RingHom.comp_apply, ← hd₁]
-    exact congrArg qC a.2
+    exact congrArg qC a.property
   obtain ⟨ψ, hφψ⟩ := RingHom.exists_comp_eq_of_forall_mem_range hφff.injective _ hrange
   have hψ := SquareZeroEqualizerDescent.surjective_of_comp_eq hqB hqC hqD hJs hKs hLs hAC hd₀ hd₁
     he₀ he₁ he₂ h01 h02 h12 hC hD hβ hL₂ hfe₂ hφff.injective hφψ
@@ -994,6 +994,6 @@ theorem RingHom.eqLocus_etale_faithfullyFlat_isPushout {A₀ B B₀ C C₀ D D�
       hφff fun x hx => ⟨2, ?_⟩
     simpa [hsq] using Ideal.pow_mem_pow hx 2
   · exact CommRingCat.isPushout_of_isPushout_reduction A.subtype hιf d₀ d₁
-      (RingHom.ext fun a => a.2) hfd₀ qB qC hqB ψ hψ φ hφψ hsq
+      (RingHom.ext fun a => a.property) hfd₀ qB qC hqB ψ hψ φ hφψ hsq
       (SquareZeroEqualizerDescent.ker_eq_map_of_comp_eq hφff.injective hφψ hJs _ hN hdesc hqB)
       d₀' d₁' hd₀ hd₁ hC hK₀

@@ -79,7 +79,7 @@ theorem isIso_sigmaComparison_of_isGE_isLE_of_weakSerre
           (DerivedCategory.singleFunctorCompHomologyFunctorIso A a).app (N j)) (hE j a)
     have hpres : PreservesColimit
         (Discrete.functor fun j ↦ (DerivedCategory.singleFunctor A a).obj (N j)) R :=
-      preservesColimit_discreteFunctor_of_isIso_sigmaComparison _ _ (hsingle a N hN𝒜)
+      PreservesCoproduct.of_iso_comparison _ _ (i := hsingle a N hN𝒜)
     have hdiag : (Discrete.functor fun j ↦ (DerivedCategory.singleFunctor A a).obj (N j))
         ≅ Discrete.functor E :=
       Discrete.natIso fun i ↦ ((hN i.as).some).symm
@@ -220,14 +220,14 @@ theorem isIso_sigmaComparison_singleFunctor_of_rightDerived
       hres a m n hn
     have hRn : IsIso (sigmaComparison (F.rightDerived n) M) := by
       rcases Nat.eq_zero_or_pos n with rfl | hpos
-      · have := preservesColimit_discreteFunctor_of_isIso_sigmaComparison F M h0
+      · have := PreservesCoproduct.of_iso_comparison F M (i := h0)
         exact isIso_sigmaComparison_of_preservesColimit _ M
           (preservesColimit_of_natIso _ F.rightDerivedZeroIsoSelf.symm)
       · exact Stacks.Duality.DerivedPushforward.isIso_of_isZero_of_isZero
           (Stacks.Duality.isZero_sigmaObj _ (hvan n hpos).1) (hvan n hpos).2 _
     have h₁ : IsIso (sigmaComparison (DerivedCategory.singleFunctor A a ⋙
         (RF ⋙ DerivedCategory.homologyFunctor C m)) M) :=
-      have := preservesColimit_discreteFunctor_of_isIso_sigmaComparison _ M hRn
+      have := PreservesCoproduct.of_iso_comparison _ M (i := hRn)
       isIso_sigmaComparison_of_preservesColimit _ M (preservesColimit_of_natIso _ e.symm)
     rw [sigmaComparison_comp] at h₁
     have h₂ : IsIso (sigmaComparison (DerivedCategory.singleFunctor A a) M) :=

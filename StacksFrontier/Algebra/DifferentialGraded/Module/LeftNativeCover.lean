@@ -161,7 +161,7 @@ theorem induction_cocycle {N : LeftModule A} {p : N.M → Prop} (x : N.M) (hx : 
     DirectSum.sum_support_decompose N.grading x
   rw [← hsum]
   exact Finset.sum_induction _ p hadd hzero fun n _ =>
-    hhom n _ (DirectSum.decompose N.grading x n).2 (hcomp n)
+    hhom n _ (DirectSum.decompose N.grading x n).property (hcomp n)
 
 /-- A degree-zero map of graded left `A`-modules, not required to commute with the
 differentials. -/
@@ -928,17 +928,17 @@ theorem exists_cover (A : DifferentialGradedAlgebra R) (N : LeftModule A) :
   let I : Type u := H ⊕ Z
   let k : I → ℤ := Sum.elim (fun c : H => c.1) (fun c : Z => c.1)
   let b : I → Bool := Sum.elim (fun _ : H => false) (fun _ : Z => true)
-  let v : I → N.M := Sum.elim (fun c : H => (c.2 : N.M)) (fun c : Z => (c.2.1 : N.M))
+  let v : I → N.M := Sum.elim (fun c : H => (c.2 : N.M)) (fun c : Z => (c.2.val : N.M))
   have hv : ∀ i : I, v i ∈ N.grading (k i) := by
     intro i
     cases i with
-    | inl c => exact c.2.2
-    | inr c => exact c.2.1.2
+    | inl c => exact c.2.property
+    | inr c => exact c.2.val.property
   have hb : ∀ i : I, b i = true → N.d (v i) = 0 := by
     intro i hi
     cases i with
     | inl c => exact absurd hi (by simp [b])
-    | inr c => exact c.2.2
+    | inr c => exact c.2.property
   have hhom : ∀ (m : ℤ) (y : N.M), y ∈ N.grading m → N.d y = 0 →
       ∃ q : (twoCellSum A k b).M, q ∈ (twoCellSum A k b).grading m ∧
         (twoCellSum A k b).d q = 0 ∧ (freeCover N v k hv b hb).toFun q = y := by

@@ -202,7 +202,7 @@ instance pi : GradedRing (piGrade 𝒜) where
     (LinearMap.ext (coeLinearMap_piDecompose 𝒜))
     (linearMap_ext R fun n ↦ LinearMap.ext fun x ↦ by
       rw [LinearMap.comp_apply, LinearMap.comp_apply, lof_eq_of R ℤ (fun n ↦ piGrade 𝒜 n),
-        coeLinearMap_of, piDecompose_of_mem 𝒜 x.2]
+        coeLinearMap_of, piDecompose_of_mem 𝒜 x.property]
       rfl)
 
 end GradedAlgebra

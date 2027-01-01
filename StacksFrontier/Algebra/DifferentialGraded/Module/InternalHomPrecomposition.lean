@@ -73,20 +73,20 @@ def homogeneousMapPrecompₗ {X Y P : DifferentialGradedModule B}
 linear maps. -/
 @[simp] theorem homogeneousMapPrecompₗ_val {X Y P : DifferentialGradedModule B}
     (φ : HomogeneousMap B X Y 0) (n : ℤ) (g : HomogeneousMap B Y P n) :
-    (homogeneousMapPrecompₗ (P := P) φ n g).1 = g.1 ∘ₗ φ.1 := rfl
+    (homogeneousMapPrecompₗ (P := P) φ n g).val = g.val ∘ₗ φ.val := rfl
 
 /-- Precomposition with a homomorphism of differential graded modules commutes with the
 differential of the Hom complex: the homomorphism is closed of degree zero, so no sign
 intervenes. -/
 theorem homogeneousMapPrecompₗ_differential {X Y P : DifferentialGradedModule B}
     (φ : X ⟶ Y) (n : ℤ) (g : HomogeneousMap B Y P n) :
-    homogeneousMapDifferential B (homogeneousMapPrecompₗ (P := P) (cocycleOfHom B φ).1 n g) =
-      homogeneousMapPrecompₗ (P := P) (cocycleOfHom B φ).1 (n + 1)
+    homogeneousMapDifferential B (homogeneousMapPrecompₗ (P := P) (cocycleOfHom B φ).val n g) =
+      homogeneousMapPrecompₗ (P := P) (cocycleOfHom B φ).val (n + 1)
         (homogeneousMapDifferential B g) := by
   refine Subtype.ext (LinearMap.ext fun x => ?_)
   simp only [homogeneousMapDifferential_val, homogeneousMapPrecompₗ_val,
     LinearMap.sub_apply, LinearMap.comp_apply, LinearMap.smul_apply]
-  rw [show (cocycleOfHom B φ).1.1 (X.d x) = Y.d ((cocycleOfHom B φ).1.1 x) from
+  rw [show (cocycleOfHom B φ).val.val (X.d x) = Y.d ((cocycleOfHom B φ).val.val x) from
     LinearMap.congr_fun φ.map_d x]
 
 end DifferentialGradedModule
@@ -105,7 +105,7 @@ variable {R : Type u} [CommRing R] {A B : DifferentialGradedAlgebra R}
 presentation of `Hom^•_B(M, P)`. -/
 def precompGraded (n : ℤ) : HN.module.grading n →ₗ[R] HM.module.grading n :=
   (HM.homogeneousEquiv n).symm.toLinearMap ∘ₗ
-    homogeneousMapPrecompₗ (P := P) (cocycleOfHom B f.rightHom).1 n ∘ₗ
+    homogeneousMapPrecompₗ (P := P) (cocycleOfHom B f.rightHom).val n ∘ₗ
       (HN.homogeneousEquiv n).toLinearMap
 
 /-- The homogeneous map attached to the image of `g` under `precompGraded` is the composite with
@@ -113,13 +113,13 @@ def precompGraded (n : ℤ) : HN.module.grading n →ₗ[R] HM.module.grading n 
 @[simp] theorem homogeneousEquiv_precompGraded (n : ℤ) (g : HN.module.grading n) :
     HM.homogeneousEquiv n (precompGraded f HN HM n g) =
       homogeneousMapComp B (add_zero n) (HN.homogeneousEquiv n g)
-        (cocycleOfHom B f.rightHom).1 :=
+        (cocycleOfHom B f.rightHom).val :=
   (HM.homogeneousEquiv n).apply_symm_apply _
 
 /-- The value of the homogeneous map attached to the image of `g` under precomposition. -/
 theorem precompGraded_apply (n : ℤ) (g : HN.module.grading n) (z : M.rightModule.M) :
-    (HM.homogeneousEquiv n (precompGraded f HN HM n g)).1 z =
-      (HN.homogeneousEquiv n g).1 (f.rightHom.toFun z) := by
+    (HM.homogeneousEquiv n (precompGraded f HN HM n g)).val z =
+      (HN.homogeneousEquiv n g).val (f.rightHom.toFun z) := by
   rw [homogeneousEquiv_precompGraded]
   rfl
 
@@ -144,7 +144,7 @@ composite with `f` of the one attached to `x`. -/
 private theorem precompLinearMap_eq_of_homogeneousEquiv {n : ℤ} (x : HN.module.grading n)
     (y : HM.module.grading n)
     (h : HM.homogeneousEquiv n y = homogeneousMapComp B (add_zero n) (HN.homogeneousEquiv n x)
-      (cocycleOfHom B f.rightHom).1) :
+      (cocycleOfHom B f.rightHom).val) :
     precompLinearMap f HN HM (x : HN.module.M) = (y : HM.module.M) := by
   rw [precompLinearMap_apply_grading]
   exact congrArg Subtype.val
@@ -218,7 +218,7 @@ theorem precompHom_homogeneousEquiv (n : ℤ) (g : HN.module.grading n) :
     HM.homogeneousEquiv n ⟨(precompHom f HN HM).toFun (g : HN.module.M),
         (precompHom f HN HM).map_grading n _ g.property⟩ =
       homogeneousMapComp B (add_zero n) (HN.homogeneousEquiv n g)
-        (cocycleOfHom B f.rightHom).1 := by
+        (cocycleOfHom B f.rightHom).val := by
   rw [show (⟨(precompHom f HN HM).toFun (g : HN.module.M),
       (precompHom f HN HM).map_grading n _ g.property⟩ : HM.module.grading n) =
       precompGraded f HN HM n g from Subtype.ext (precompHom_apply_grading f HN HM n g)]
@@ -229,7 +229,7 @@ theorem precompHom_unique (φ : HN.module ⟶ HM.module)
     (hφ : ∀ (n : ℤ) (g : HN.module.grading n),
       HM.homogeneousEquiv n ⟨φ.toFun (g : HN.module.M), φ.map_grading n _ g.property⟩ =
         homogeneousMapComp B (add_zero n) (HN.homogeneousEquiv n g)
-          (cocycleOfHom B f.rightHom).1) :
+          (cocycleOfHom B f.rightHom).val) :
     φ = precompHom f HN HM := by
   refine DifferentialGradedModule.Hom.ext (LinearMap.ext fun x => ?_)
   induction x using DirectSum.Decomposition.inductionOn HN.module.grading with

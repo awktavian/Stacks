@@ -158,7 +158,7 @@ sections `homologySection L q` is an isomorphism, provided `Hᑫ(L) = 0` for `q 
 theorem isIso_biproduct_desc_homologySection
     (hZ : ∀ q, q ∉ I → IsZero ((homologyFunctor C q).obj L)) :
     IsIso (biproduct.desc (f := homologySummand L I)
-      fun q : I ↦ @homologySection _ _ _ _ L q (hP q q.2)) := by
+      fun q : I ↦ @homologySection _ _ _ _ L q (hP q q.property)) := by
   classical
   rw [isIso_iff]
   intro n
@@ -171,7 +171,7 @@ theorem isIso_biproduct_desc_homologySection
     rw [map_biproduct_desc_eq_of_forall_ne (homologyFunctor C n) (homologySummand L I) ⟨n, hn⟩ hz]
     infer_instance
   · have hX := isZero_map_biproduct_of_forall (homologyFunctor C n) (homologySummand L I)
-      fun j ↦ isZero_homologyFunctor_singleFunctor_obj _ fun h ↦ hn (h ▸ j.2)
+      fun j ↦ isZero_homologyFunctor_singleFunctor_obj _ fun h ↦ hn (h ▸ j.property)
     exact ⟨⟨0, hX.eq_of_src _ _, (hZ n hn).eq_of_src _ _⟩⟩
 
 /-- **The splitting** `L ≅ ⨁_{q ∈ I} Hᑫ(L)[-q]` of a bounded below complex whose cohomology is
@@ -181,6 +181,6 @@ def homologySplitting
     L ≅ ⨁ homologySummand L I :=
   have := isIso_biproduct_desc_homologySection L I hP hZ
   (asIso (biproduct.desc (f := homologySummand L I)
-    fun q : I ↦ @homologySection _ _ _ _ L q (hP q q.2))).symm
+    fun q : I ↦ @homologySection _ _ _ _ L q (hP q q.property))).symm
 
 end DerivedCategory.Plus

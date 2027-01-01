@@ -357,10 +357,6 @@ private theorem map_maximalIdeal_atPrime_eq_map
 
 open scoped TensorProduct in
 open Algebra TensorProduct in
--- needed: in `property_Rk_of_flat_of_fibre_of_base` the final `hreg.of_ringEquiv
--- hiso.toRingEquiv` only synthesizes its `CommRing`/local-ring instances if defeq unfolds the
--- `Localization.AtPrime` abbreviations behind `fibreAlgEquivAux₂`.
-set_option backward.isDefEq.respectTransparency false in
 /-- Let `φ : R → S` be a flat ring map between Noetherian rings and fix `k ≥ 0`. If every
 fibre ring `S ⊗[R] κ(p)` has property `(R_k)` and `R` has property `(R_k)`, then `S` has
 property `(R_k)`. -/

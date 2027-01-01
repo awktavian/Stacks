@@ -611,7 +611,7 @@ public lemma one_tmul_mem_primaryComponent
     {R : Type u} {S : Type v} [CommRing R] [CommRing S] [Algebra R S]
     (I : Ideal R) {M : Type w} [AddCommGroup M] [Module R M]
     (x : Ideal.primaryComponent M I) :
-    (1 : S) ⊗ₜ[R] x.1 ∈
+    (1 : S) ⊗ₜ[R] x.val ∈
       Ideal.primaryComponent (TensorProduct R S M) (I.map (algebraMap R S)) := by
   have hx := x.property
   rw [Ideal.primaryComponent_mem] at hx ⊢
@@ -621,18 +621,18 @@ public lemma one_tmul_mem_primaryComponent
   rintro ⟨b, hb⟩
   rw [← Ideal.map_pow] at hb
   let J : Ideal S := {
-    carrier := {c | c • ((1 : S) ⊗ₜ[R] x.1) = 0}
+    carrier := {c | c • ((1 : S) ⊗ₜ[R] x.val) = 0}
     zero_mem' := by simp
     add_mem' := by
       intro a b ha hb
-      change (a + b) • ((1 : S) ⊗ₜ[R] x.1) = 0
+      change (a + b) • ((1 : S) ⊗ₜ[R] x.val) = 0
       rw [add_smul, ha, hb, add_zero]
     smul_mem' := by intro a b hb; simpa [smul_smul, mul_comm] using congrArg (a • ·) hb }
   have hle : (I ^ n).map (algebraMap R S) ≤ J := by
     rw [Ideal.map_le_iff_le_comap]
     intro a ha
-    change algebraMap R S a • ((1 : S) ⊗ₜ[R] x.1) = 0
-    change (algebraMap R S a * 1) ⊗ₜ[R] x.1 = 0
+    change algebraMap R S a • ((1 : S) ⊗ₜ[R] x.val) = 0
+    change (algebraMap R S a * 1) ⊗ₜ[R] x.val = 0
     rw [mul_one, show algebraMap R S a = a • (1 : S) by simp [Algebra.smul_def],
       TensorProduct.smul_tmul,
       hn ⟨a, ha⟩, TensorProduct.tmul_zero]
@@ -665,13 +665,13 @@ public lemma primaryComponent_baseChange_equiv
     (M : Type (max u v w)) [AddCommGroup M] [Module R M] :
     ∃ e : Ideal.primaryComponent M I ≃ₗ[R]
         Ideal.primaryComponent (TensorProduct R S M) (I.map (algebraMap R S)),
-      ∀ x, (e x : TensorProduct R S M) = (1 : S) ⊗ₜ[R] x.1 := by
+      ∀ x, (e x : TensorProduct R S M) = (1 : S) ⊗ₜ[R] x.val := by
   let P := Ideal.primaryComponent M I
   let η : M →ₗ[R] TensorProduct R S M := TensorProduct.mk R S M 1
   let e0 : P →ₗ[R] Ideal.primaryComponent (TensorProduct R S M)
       (I.map (algebraMap R S)) := {
-    toFun x := ⟨η x.1, one_tmul_mem_primaryComponent I x⟩
-    map_add' x y := by ext; exact map_add η x.1 y.1
+    toFun x := ⟨η x.val, one_tmul_mem_primaryComponent I x⟩
+    map_add' x y := by ext; exact map_add η x.val y.val
     map_smul' r x := by ext; simp [η] }
   have hunit :=
     (baseChange_bijective_iff_quotientMap_bijective R S I hflat).2 hq
@@ -694,13 +694,13 @@ public lemma primaryComponent_baseChange_equiv
     exact torsionBySet_baseChange_eq_bot I hI hQ0
   have he0surj : Function.Surjective e0 := by
     intro y
-    have hty : tq y.1 ∈ Ideal.primaryComponent
+    have hty : tq y.val ∈ Ideal.primaryComponent
         (TensorProduct R S (M ⧸ (Ideal.primaryComponent M I)))
         (I.map (algebraMap R S)) :=
       Ideal.primaryComponent_map_mem _ tq y
     rw [Ideal.primaryComponent_mem] at hty
     obtain ⟨n, hn⟩ := hty
-    have hz : tq y.1 = 0 := by
+    have hz : tq y.val = 0 := by
       have hpow : Submodule.torsionBySet S
           (TensorProduct R S (M ⧸ (Ideal.primaryComponent M I)))
           (((I.map (algebraMap R S)) ^ n : Ideal S) : Set S) = ⊥ := by
@@ -711,15 +711,15 @@ public lemma primaryComponent_baseChange_equiv
       rw [hpow] at hn
       exact hn
     have hex := Module.Flat.lTensor_exact S (LinearMap.exact_subtype_mkQ P)
-    have hyrange : y.1 ∈ LinearMap.range (P.subtype.lTensor S) := by
+    have hyrange : y.val ∈ LinearMap.range (P.subtype.lTensor S) := by
       rw [← hex.linearMap_ker_eq]
-      change (q.lTensor S) y.1 = 0
+      change (q.lTensor S) y.val = 0
       exact hz
     obtain ⟨z, hz⟩ := hyrange
     obtain ⟨x, hx⟩ := (hunit P (primaryComponent_isIPowerTorsion I)).2
       ((TensorProduct.comm R S P) z)
     refine ⟨x, Subtype.ext ?_⟩
-    change η x.1 = y.1
+    change η x.val = y.val
     rw [← hz]
     apply (TensorProduct.comm R S M).injective
     rw [← LinearMap.rTensor_comm, ← hx]
@@ -734,7 +734,7 @@ public lemma mem_primaryComponent_of_isIPowerTorsion
     m ∈ Ideal.primaryComponent M I := by
   obtain ⟨n, _, hn⟩ := hM m
   exact (Ideal.primaryComponent_mem M I m).mpr
-    ⟨n, (Submodule.mem_torsionBySet_iff _ _).mpr fun a ↦ hn a.1 a.2⟩
+    ⟨n, (Submodule.mem_torsionBySet_iff _ _).mpr fun a ↦ hn a.val a.property⟩
 
 /-- A module all of whose elements lie in the `I`-primary component is `I`-power torsion. -/
 public lemma isIPowerTorsion_of_mem_primaryComponent
@@ -835,7 +835,7 @@ public lemma hom_baseChange_bijective
     refine ⟨f, ?_⟩
     ext m
     change (1 : S) ⊗ₜ[R] f m = g ((1 : S) ⊗ₜ[R] m)
-    change (1 : S) ⊗ₜ[R] (eN.symm (z m)).1 = (z m).1
+    change (1 : S) ⊗ₜ[R] (eN.symm (z m)).val = (z m).val
     rw [← heN, LinearEquiv.apply_symm_apply]
 
 /-- The counit of the extension/restriction adjunction is bijective on every `IS`-power torsion
@@ -1004,7 +1004,7 @@ theorem baseChange_equiv_of_quotientMap_bijective
     (∀ (M : Type (max u v w)) [AddCommGroup M] [Module R M],
       ∃ e : Ideal.primaryComponent M I ≃ₗ[R]
           (Ideal.primaryComponent (TensorProduct R S M) (I.map (algebraMap R S))),
-        ∀ x, (e x : TensorProduct R S M) = (1 : S) ⊗ₜ[R] x.1) ∧
+        ∀ x, (e x : TensorProduct R S M) = (1 : S) ⊗ₜ[R] x.val) ∧
     (∀ (M N : Type (max u v w)) [AddCommGroup M] [Module R M]
       [AddCommGroup N] [Module R N],
       (IsIPowerTorsion R M I ∨ IsIPowerTorsion R N I) →
@@ -1035,7 +1035,7 @@ theorem baseChange_equiv_of_quotientMap_bijective
     have hF : ∀ X : P.FullSubcategory, Q ((P.ι ⋙ B).obj X) := by
       intro X
       let e := tensorModuleCatEquiv (S := S) X.obj
-      have ht := extension_isIPowerTorsion I X.2 (hunit X.obj X.2)
+      have ht := extension_isIPowerTorsion I X.property (hunit X.obj X.property)
       intro z
       obtain ⟨n, hn, han⟩ := ht (e.symm z)
       refine ⟨n, hn, ?_⟩
@@ -1050,14 +1050,14 @@ theorem baseChange_equiv_of_quotientMap_bijective
       apply ObjectProperty.hom_ext
       apply ModuleCat.homEquiv.injective
       apply (moduleCatHom_baseChange_bijective I hI hflat hq
-        X.obj Y.obj (Or.inl X.2)).1
+        X.obj Y.obj (Or.inl X.property)).1
       exact congrArg (fun z : F.obj X ⟶ F.obj Y => z.hom) hfg
     have hfull : F.Full := by
       constructor
       intro X Y g
       obtain ⟨f, hf⟩ :=
         (moduleCatHom_baseChange_bijective I hI hflat hq
-          X.obj Y.obj (Or.inl X.2)).2 g.hom
+          X.obj Y.obj (Or.inl X.property)).2 g.hom
       refine ⟨ObjectProperty.homMk (ModuleCat.ofHom f), ?_⟩
       apply ObjectProperty.hom_ext
       exact hf
@@ -1065,12 +1065,12 @@ theorem baseChange_equiv_of_quotientMap_bijective
       constructor
       intro Y
       let N := (ModuleCat.restrictScalars (algebraMap R S)).obj Y.obj
-      have hN : P N := isIPowerTorsion_restrictScalars I Y.2
+      have hN : P N := isIPowerTorsion_restrictScalars I Y.property
       let X : P.FullSubcategory := ⟨N, hN⟩
       let c := (ModuleCat.extendRestrictScalarsAdj.{max u w, u, v}
         (algebraMap R S)).counit.app Y.obj
       have : IsIso c := (ConcreteCategory.isIso_iff_bijective c).2
-        (extendRestrictScalarsAdj_counit_app_bijective I hflat hq Y.obj Y.2)
+        (extendRestrictScalarsAdj_counit_app_bijective I hflat hq Y.obj Y.property)
       exact ⟨X, ⟨ObjectProperty.isoMk Q (asIso c)⟩⟩
     let : F.IsEquivalence := ⟨hfaithful, hfull, hess⟩
     exact ⟨F.asEquivalence, ⟨Q.liftCompιIso (P.ι ⋙ B) hF⟩⟩

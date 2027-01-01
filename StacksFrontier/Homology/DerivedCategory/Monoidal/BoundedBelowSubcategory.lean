@@ -109,7 +109,8 @@ variable (A : Type u) [Category.{v} A] [Abelian A] [MonoidalCategory A]
 
 /-! ### The degreewise bound -/
 
-omit [∀ X₁ X₂ X₃ X₄ : GradedObject ℤ A, GradedObject.HasTensor₄ObjExt X₁ X₂ X₃ X₄] in
+omit [∀ X₁ : A, PreservesColimit (Functor.empty.{0} A) ((curriedTensor A).obj X₁)]
+  [∀ X₁ X₂ X₃ X₄ : GradedObject ℤ A, GradedObject.HasTensor₄ObjExt X₁ X₂ X₃ X₄] in
 /-- **The total tensor complex of a complex vanishing below `a` and a complex vanishing below `b`
 vanishes below `a + b`.**  Each summand `K.X p ⊗ L.X q` of the term in a degree `i < a + b` has
 `p < a` or `q < n`, so one of its factors vanishes and the summand vanishes with it. -/

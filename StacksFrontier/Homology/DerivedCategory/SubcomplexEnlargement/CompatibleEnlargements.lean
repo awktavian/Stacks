@@ -126,8 +126,8 @@ private lemma exists_boundedCompatiblePairs_containing
     ∃ P : BoundedCompatiblePairs
         ((ModuleCat.extendScalars.{u, v, max v (max u w)} f).mapHomologicalComplex
           (ComplexShape.up ℤ)) b (rangeFamily m₁) (rangeFamily n₁) κ,
-      (∀ i, s i ⊆ (P.1.1.1 i : Set (M.X i))) ∧
-      (∀ i, t i ⊆ (P.1.2.1 i : Set (N.X i))) := by
+      (∀ i, s i ⊆ (P.val.1.val i : Set (M.X i))) ∧
+      (∀ i, t i ⊆ (P.val.2.val i : Set (N.X i))) := by
   obtain ⟨M₂, N₂, m₂, n₂, hm₂, hn₂, m₁₂, n₁₂, hm₁₂, hn₁₂, b₂,
     hmf, hnf, hb, hms, hns, hsize⟩ :=
     exists_compatible_enlargement_cardinal_le f M M₁ N N₁ m₁ n₁ b s t hm₁ hn₁
@@ -169,14 +169,14 @@ private lemma boundedCompatiblePairs_directed
         (ComplexShape.up ℤ)) b (rangeFamily m₁) (rangeFamily n₁) κ
     ∀ s : Set J, #s ≤ κ → ∃ k, ∀ j ∈ s, j ≤ k := by
   intro J s hs
-  let sM (i : ℤ) : Set (M.X i) := Set.range (m₁.f i) ∪ ⋃ p : s, (p.1.1.1.1 i : Set (M.X i))
-  let sN (i : ℤ) : Set (N.X i) := Set.range (n₁.f i) ∪ ⋃ p : s, (p.1.1.2.1 i : Set (N.X i))
+  let sM (i : ℤ) : Set (M.X i) := Set.range (m₁.f i) ∪ ⋃ p : s, (p.val.val.1.val i : Set (M.X i))
+  let sN (i : ℤ) : Set (N.X i) := Set.range (n₁.f i) ∪ ⋃ p : s, (p.val.val.2.val i : Set (N.X i))
   have hsM (i : ℤ) : #(sM i) ≤ κ := by
     exact (mk_union_le _ _).trans (add_le_of_le hκ ((mk_range_le (f := m₁.f i)).trans (hM₁ i))
-      (mk_iUnion_le_of_le hκ hs _ fun p => (mk_term_le_mk_sum_left i).trans p.1.2.2.2.2))
+      (mk_iUnion_le_of_le hκ hs _ fun p => (mk_term_le_mk_sum_left i).trans p.val.property.2.2.2))
   have hsN (i : ℤ) : #(sN i) ≤ κ := by
     exact (mk_union_le _ _).trans (add_le_of_le hκ ((mk_range_le (f := n₁.f i)).trans (hN₁ i))
-      (mk_iUnion_le_of_le hκ hs _ fun p => (mk_term_le_mk_sum_right i).trans p.1.2.2.2.2))
+      (mk_iUnion_le_of_le hκ hs _ fun p => (mk_term_le_mk_sum_right i).trans p.val.property.2.2.2))
   obtain ⟨P, hPM, hPN⟩ := exists_boundedCompatiblePairs_containing f M M₁ N N₁ m₁ n₁ b
     sM sN (fun i x => Or.inl ⟨x, rfl⟩) (fun i x => Or.inl ⟨x, rfl⟩) hκ hA hB hsM hsN
   refine ⟨P, fun j hj => ⟨?_, ?_⟩⟩
@@ -213,8 +213,8 @@ private lemma boundedCompatiblePairs_cover
     let J := BoundedCompatiblePairs
       ((ModuleCat.extendScalars.{u, v, max v (max u w)} f).mapHomologicalComplex
         (ComplexShape.up ℤ)) b (rangeFamily m₁) (rangeFamily n₁) κ
-    (∀ i (x : M.X i), ∃ P : J, x ∈ P.1.1.1 i) ∧
-      (∀ i (x : N.X i), ∃ P : J, x ∈ P.1.2.1 i) := by
+    (∀ i (x : M.X i), ∃ P : J, x ∈ P.val.1.val i) ∧
+      (∀ i (x : N.X i), ∃ P : J, x ∈ P.val.2.val i) := by
   classical
   intro J
   constructor
@@ -276,7 +276,7 @@ private lemma exists_stage_all_degrees_killing_kernel_and_covering_image
   refine ⟨l, p', ?_, ?_⟩
   · intro i x hx
     rw [hp i, (F i).map_comp]
-    show ((F i).map (q i)) (((F i).map (p i)) x) = 0
+    change ((F i).map (q i)) (((F i).map (p i)) x) = 0
     rw [hk i x hx, map_zero]
   · intro i y
     obtain ⟨x, hx⟩ := hsurj i y
@@ -345,18 +345,18 @@ variable {A : Type u} {B : Type v} [Ring A] [Ring B]
 /-- The restricted map attached to a bounded compatible pair. -/
 private noncomputable def pairComparison {P₀ : SubcomplexFamily M} {Q₀ : SubcomplexFamily N}
     (P : BoundedCompatiblePairs E b P₀ Q₀ κ) :
-    E.obj P.1.1.toComplex ⟶ P.1.2.toComplex := P.2.2.2.1.choose
+    E.obj P.val.1.toComplex ⟶ P.val.2.toComplex := P.property.2.2.1.choose
 
 private lemma pairComparison_ι {P₀ : SubcomplexFamily M} {Q₀ : SubcomplexFamily N}
     (P : BoundedCompatiblePairs E b P₀ Q₀ κ) :
-    E.map P.1.1.ι ≫ b = pairComparison P ≫ P.1.2.ι := P.2.2.2.1.choose_spec
+    E.map P.val.1.ι ≫ b = pairComparison P ≫ P.val.2.ι := P.property.2.2.1.choose_spec
 
 private lemma pairComparison_naturality {P₀ : SubcomplexFamily M} {Q₀ : SubcomplexFamily N}
     {P Q : BoundedCompatiblePairs E b P₀ Q₀ κ}
     (h : P ≤ Q) :
     E.map (SubcomplexFamily.map h.1) ≫ pairComparison Q =
       pairComparison P ≫ SubcomplexFamily.map h.2 := by
-  rw [← cancel_mono Q.1.2.ι, Category.assoc, ← pairComparison_ι,
+  rw [← cancel_mono Q.val.2.ι, Category.assoc, ← pairComparison_ι,
     ← Category.assoc, ← E.map_comp, SubcomplexFamily.map_ι,
     Category.assoc, SubcomplexFamily.map_ι, pairComparison_ι]
 
@@ -451,8 +451,8 @@ public theorem exists_enlargements_killing_kernel_and_covering_image
   have : IsFiltered J := isFiltered_of_bounded_directed hκ hdir
   obtain ⟨hcoverM, hcoverN⟩ :=
     boundedCompatiblePairs_cover f M M₁ N N₁ m₁ n₁ b hκ hA hB hM₁ hN₁
-  let P (j : J) := j.1.1
-  let Q (j : J) := j.1.2
+  let P (j : J) := j.val.1
+  let Q (j : J) := j.val.2
   have hP : Monotone P := fun _ _ h => h.1
   have hQ : Monotone Q := fun _ _ h => h.2
   let DM := familyDiagram P hP
@@ -478,7 +478,7 @@ public theorem exists_enlargements_killing_kernel_and_covering_image
     { app := fun j => (H i).map (α.app (P j).toComplex ≫ QB.map (pairComparison j))
       naturality := by
         intro j k p
-        show (H i).map ((QA ⋙ T).map (SubcomplexFamily.map (leOfHom p).1)) ≫ _ =
+        change (H i).map ((QA ⋙ T).map (SubcomplexFamily.map (leOfHom p).1)) ≫ _ =
           _ ≫ (H i).map (QB.map (SubcomplexFamily.map (leOfHom p).2))
         rw [← (H i).map_comp, ← (H i).map_comp]
         exact congrArg (H i).map (comparison_square α
@@ -489,7 +489,7 @@ public theorem exists_enlargements_killing_kernel_and_covering_image
   have : ∀ i, IsIso (g i) := fun i => by dsimp [g]; infer_instance
   have hg (i : ℤ) (j : J) :
       (cF i).ι.app j ≫ g i = (γ i).app j ≫ (cG i).ι.app j := by
-    show (H i).map ((QA ⋙ T).map (P j).ι) ≫ _ = _ ≫ (H i).map (QB.map (Q j).ι)
+    change (H i).map ((QA ⋙ T).map (P j).ι) ≫ _ = _ ≫ (H i).map (QB.map (Q j).ι)
     rw [← (H i).map_comp, ← (H i).map_comp]
     exact congrArg (H i).map (comparison_square α (P j).ι (Q j).ι
       (pairComparison j) b (pairComparison_ι j))
@@ -498,12 +498,12 @@ public theorem exists_enlargements_killing_kernel_and_covering_image
     (mk_sum_rangeFamily_le m₁ n₁).trans hsize₁⟩
   have hF₀ (i : ℤ) : #((F i).obj j₀) ≤ κ :=
     mk_derivedBaseChange_homology_le_ulift f T α (P j₀).toComplex hκ hA hB
-      (fun j => (mk_term_le_mk_sum_left j).trans j₀.2.2.2.2) i
+      (fun j => (mk_term_le_mk_sum_left j).trans j₀.property.2.2.2) i
   have hG₀ (i : ℤ) : #((G i).obj j₀) ≤ κ := by
     have e := (DerivedCategory.homologyFunctorFactors (ModuleCat.{max u v w} B) i).app
       (Q j₀).toComplex
     exact (mk_congr e.toLinearEquiv.toEquiv).le.trans
-      ((mk_homology_le_mk_term _ i).trans ((mk_term_le_mk_sum_right i).trans j₀.2.2.2.2))
+      ((mk_homology_le_mk_term _ i).trans ((mk_term_le_mk_sum_right i).trans j₀.property.2.2.2))
   obtain ⟨k, p, hkill, hlift⟩ :=
     exists_stage_all_degrees_killing_kernel_and_covering_image F G γ cF cG hcF hcG g hg
       hκ hdir j₀ hF₀ hG₀
@@ -522,7 +522,7 @@ public theorem exists_enlargements_killing_kernel_and_covering_image
     exact hcomm
   refine ⟨(P k).toComplex, (Q k).toComplex, (P k).ι, (Q k).ι, inferInstance, inferInstance,
     m₁₂, n₁₂, mono_of_mono_fac hmfac, mono_of_mono_fac hnfac, pairComparison k,
-    hmfac, hnfac, pairComparison_ι k, ?_, ?_, k.2.2.2.2⟩
+    hmfac, hnfac, pairComparison_ι k, ?_, ?_, k.property.2.2.2⟩
   · intro i
     apply kernel_comp_eq_zero_of_forall
     intro x hx
@@ -540,7 +540,7 @@ public theorem exists_enlargements_killing_kernel_and_covering_image
             (fun q : (H i).obj (T.obj (QA.obj M₁)) ⟶
               (H i).obj (QB.obj (Q j₀).toComplex) => q x) hsq
         _ = 0 := by rw [hx, map_zero]
-    show ((H i).map (T.map (QA.map m₁₂))) x = 0
+    change ((H i).map (T.map (QA.map m₁₂))) x = 0
     dsimp only [m₁₂]
     rw [QA.map_comp, T.map_comp, (H i).map_comp]
     exact hkill i _ hz
@@ -549,7 +549,7 @@ public theorem exists_enlargements_killing_kernel_and_covering_image
     intro y
     obtain ⟨x, hx⟩ := hlift i (((H i).map (QB.map n₀₁)) y)
     refine ⟨x, ?_⟩
-    show ((γ i).app k) x = ((H i).map (QB.map n₁₂)) y
+    change ((γ i).app k) x = ((H i).map (QB.map n₁₂)) y
     dsimp only [n₁₂]
     rw [QB.map_comp, (H i).map_comp]
     exact hx

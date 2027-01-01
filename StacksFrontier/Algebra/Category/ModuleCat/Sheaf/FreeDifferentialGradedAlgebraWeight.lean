@@ -136,7 +136,7 @@ variable (𝒮) in
 /-- A presentation element **has weights in `D`** when every word of its support has weight in
 `D`. -/
 def IsPresIn (D : Set (I →₀ ℕ)) {n : ℤ} {U : Cᵒᵖ} (a : algSections Osharp 𝒮 n U) : Prop :=
-  ∀ w ∈ a.support, wordWt w.1 ∈ D
+  ∀ w ∈ a.support, wordWt w.val ∈ D
 
 omit [HasWeakSheafify J AddCommGrpCat.{t}] [J.WEqualsLocallyBijective AddCommGrpCat.{t}] in
 /-- A presentation element has weights in `D` if and only if it is supported on the words of
@@ -144,7 +144,7 @@ weight in `D`. -/
 theorem isPresIn_iff_mem_supported (D : Set (I →₀ ℕ)) {n : ℤ} {U : Cᵒᵖ}
     (a : algSections Osharp 𝒮 n U) :
     IsPresIn 𝒮 D a ↔ a ∈ Finsupp.supported (secRing Osharp U) (secRing Osharp U)
-      {w : WordIdx 𝒮 n U | wordWt w.1 ∈ D} := by
+      {w : WordIdx 𝒮 n U | wordWt w.val ∈ D} := by
   rw [Finsupp.mem_supported]
   exact ⟨fun h w hw => h w hw, fun h w hw => h hw⟩
 
@@ -180,7 +180,7 @@ theorem mono {D E : Set (I →₀ ℕ)} (hDE : D ⊆ E) {n : ℤ} {U : Cᵒᵖ}
 omit [HasWeakSheafify J AddCommGrpCat.{t}] [J.WEqualsLocallyBijective AddCommGrpCat.{t}] in
 /-- A multiple of a single word of weight in `D` has weights in `D`. -/
 theorem algOf {D : Set (I →₀ ℕ)} {n : ℤ} {U : Cᵒᵖ} (w : WordIdx 𝒮 n U)
-    (hw : wordWt w.1 ∈ D) (r : secRing Osharp U) :
+    (hw : wordWt w.val ∈ D) (r : secRing Osharp U) :
     IsPresIn 𝒮 D (SheafOfModules.algOf (Osharp := Osharp) 𝒮 n w r) := by
   classical
   intro w' hw'
@@ -211,7 +211,7 @@ theorem algRestrict {D : Set (I →₀ ℕ)} {n : ℤ} {U V : Cᵒᵖ} (f : U �
   rw [eq_sum a, map_sum]
   refine sum _ _ fun w hw => ?_
   rw [algRestrict_algOf]
-  exact algOf _ ((wordWt_wordMap f w.1).symm ▸ ha w hw) _
+  exact algOf _ ((wordWt_wordMap f w.val).symm ▸ ha w hw) _
 
 omit [HasWeakSheafify J AddCommGrpCat.{t}] [J.WEqualsLocallyBijective AddCommGrpCat.{t}] in
 /-- Transporting a presentation element along an equality of degrees preserves its weights. -/
@@ -234,7 +234,7 @@ theorem mulAdd {D E : Set (I →₀ ℕ)} {n i : ℤ} {U : Cᵒᵖ} {a : algSect
   rw [eq_sum b, map_sum]
   refine sum _ _ fun w' hw' => ?_
   rw [mulAdd_algOf]
-  exact algOf _ (show wordWt (w.1 ++ w'.1) ∈ addSet D E from
+  exact algOf _ (show wordWt (w.val ++ w'.val) ∈ addSet D E from
     ⟨_, ha w hw, _, hb w' hw', wordWt_append _ _⟩) _
 
 end IsPresIn
@@ -405,7 +405,7 @@ theorem algD_isLocallyIn (htri : DerivationDatum.IsTriangular 𝒮 δ) {D : Set 
   refine IsLocallyIn.sum _ _ fun w hw => ?_
   rw [algDAdd_apply, algDHom_algOf]
   refine IsLocallyIn.smul _ (IsLocallyIn.castHom _ (IsLocallyIn.mono ?_
-    (wordD_isLocallyIn δ htri w.1)))
+    (wordD_isLocallyIn δ htri w.val)))
   intro v hv
   exact ⟨_, ha w hw, hv⟩
 

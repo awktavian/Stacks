@@ -149,7 +149,7 @@ public theorem mem_coefficientBoundaries {n : ℕ} {x : A} :
     Submodule.coe_subtype]
   constructor
   · rintro ⟨z, ⟨y, rfl⟩, rfl⟩
-    exact ⟨(y : A), y.2, rfl⟩
+    exact ⟨(y : A), y.property, rfl⟩
   · rintro ⟨y, hy, rfl⟩
     exact ⟨coefficientDifferential Aᵢ d h0 n ⟨y, hy⟩, ⟨⟨y, hy⟩, rfl⟩, rfl⟩
 
@@ -173,9 +173,9 @@ differential of `A`; in degree zero the differential of `A` vanishes anyway. -/
 public theorem mem_coefficientCycles_of_d_eq_zero (n : ℕ) (x : ↥(coefficientGrade Aᵢ h0 n))
     (hx : ∀ j : ℕ, (gradedChainComplex Aᵢ d h0).d n j x = 0) :
     (x : A) ∈ coefficientCycles Aᵢ d h0 n := by
-  refine ⟨x.2, ?_⟩
+  refine ⟨x.property, ?_⟩
   match n with
-  | 0 => exact IsDifferentialGradedAlgebra.d_grade_zero (𝒜 := Aᵢ) (d := d) x.2
+  | 0 => exact IsDifferentialGradedAlgebra.d_grade_zero (𝒜 := Aᵢ) (d := d) x.property
   | m + 1 =>
       have h : coefficientDifferential Aᵢ d h0 m x = 0 := by
         rw [coefficientDifferential_eq_gradedChainComplex_d_apply Aᵢ d h0 m x]
@@ -195,7 +195,7 @@ public theorem coefficientCyclesInclusion_comp_d (n j : ℕ) :
   by_cases h : j + 1 = n
   · subst h
     rw [gradedChainComplex_d]
-    exact ModuleCat.hom_ext (LinearMap.ext fun x => Subtype.ext x.2.2)
+    exact ModuleCat.hom_ext (LinearMap.ext fun x => Subtype.ext x.property.2)
   · rw [gradedChainComplex_d_eq_zero Aᵢ d h0 h, comp_zero]
 
 /-- The degree-`n` cycles of `A`, mapped into the cycles of the complex. -/
@@ -298,7 +298,7 @@ public theorem coefficientCyclesToHomology_eq_zero_iff (n : ℕ)
         (gradedChainComplex Aᵢ d h0).toCycles (n + 1) n y =
           toCyclesGradedChainComplex Aᵢ d h0 n z :=
       (ShortComplex.moduleCat_exact_iff S).1 hS (toCyclesGradedChainComplex Aᵢ d h0 n z) hz
-    exact (mem_coefficientBoundaries Aᵢ d h0).2 ⟨(y : A), y.2, congrArg Subtype.val
+    exact (mem_coefficientBoundaries Aᵢ d h0).2 ⟨(y : A), y.property, congrArg Subtype.val
       ((toCycles_eq_toCyclesGradedChainComplex_iff Aᵢ d h0 n y z).1 hy)⟩
   · intro hz
     obtain ⟨y, hy, hdy⟩ := (mem_coefficientBoundaries Aᵢ d h0).1 hz

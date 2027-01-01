@@ -85,8 +85,8 @@ factors through a submodule exactly when that submodule contains the image. -/
 theorem exists_factorThru_iff_imageSubmodule_le (f : M ⟶ N) {P : N.Submodule} :
     (∃ g : M ⟶ P.toSheafOfModules, g ≫ P.ι = f) ↔ imageSubmodule f ≤ P := by
   refine ⟨fun ⟨g, hg⟩ ↦ imageSubmodule_le f fun X m ↦ ?_, fun h ↦ ?_⟩
-  · have : f.val.app X m = (g.val.app X m).1 := by rw [← hg]; rfl
-    exact this ▸ (g.val.app X m).2
+  · have : f.val.app X m = (g.val.app X m).val := by rw [← hg]; rfl
+    exact this ▸ (g.val.app X m).property
   · have h' := (imageSubmodule_le_iff f).1 h
     exact ⟨P.factorThru f h', P.factorThru_ι f h'⟩
 
@@ -198,7 +198,7 @@ theorem isLocallySurjective_toImage (f : M ⟶ N) :
     Presheaf.IsLocallySurjective J
       ((PresheafOfModules.toPresheaf R.obj).map (toImage f).val) where
   imageSieve_mem {U} s := by
-    refine J.superset_covering ?_ s.2
+    refine J.superset_covering ?_ s.property
     rintro V g ⟨m, hm⟩
     exact ⟨m, Subtype.ext hm⟩
 

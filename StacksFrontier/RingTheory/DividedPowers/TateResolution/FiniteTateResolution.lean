@@ -329,7 +329,7 @@ public theorem finiteResolutionAugmentation_differential_variable
   | 0 =>
       refine (finiteResolutionAugmentation_base φ s₀
         (finiteTateCycle (finiteResolutionBase s₀) 0 j)).trans ?_
-      exact hs₀ _ j.2
+      exact hs₀ _ j.property
   | m + 1 =>
       refine finiteResolutionAugmentation_positive φ s₀ (Nat.succ_ne_zero m) ?_
       exact (finiteTateInclusion (finiteResolutionBase s₀) (m + 1)).map_grade (m + 1) _

@@ -469,7 +469,7 @@ theorem exists_isUnit_derivation_of_isElementaryStandard {a : A} {e : ℕ}
       have : (i' : ℕ) = c := by
         have := congrArg Fin.val hcon
         simpa [hk] using this
-      exact absurd this (Nat.ne_of_lt i'.2)
+      exact absurd this (Nat.ne_of_lt i'.isLt)
     have hζk : ζ k = 1 := by
       rw [hζ]
       have h0 : ∀ i' : Fin c, (if Fin.castLE hcn i' = k then z i' else 0) = 0 := fun i' => by
@@ -523,7 +523,7 @@ theorem exists_isUnit_derivation_of_isElementaryStandard {a : A} {e : ℕ}
         simp only
         omega
       have hmem := hcond2 ⟨(j : ℕ) - c, hjm⟩ α hα
-      rw [show (⟨c + (⟨(j : ℕ) - c, hjm⟩ : Fin (P.m - c)).1, by omega⟩ : Fin P.m) = j from hjj]
+      rw [show (⟨c + (⟨(j : ℕ) - c, hjm⟩ : Fin (P.m - c)).val, by omega⟩ : Fin P.m) = j from hjj]
         at hmem
       obtain ⟨y, hy, w, hw, hsum⟩ := Submodule.mem_sup.mp hmem
       have hgradsum : presentationGrad P F (α * P.f j) ∈ firstGradSpan P F c hcm := by
@@ -681,7 +681,7 @@ theorem nodeAlg_adjoin_eq_top : Algebra.adjoin ℚ ({nodeX, nodeY} : Set nodeAlg
   obtain ⟨q, hq⟩ : ∃ q : ℚ[X], (v : ℚ[X]) - C ((v : ℚ[X]).eval 1) = (X ^ 2 - 1) * q := by
     have h1 : ((v : ℚ[X]) - C ((v : ℚ[X]).eval 1)).eval 1 = 0 := by simp
     have h2 : ((v : ℚ[X]) - C ((v : ℚ[X]).eval 1)).eval (-1) = 0 := by
-      have hv := (mem_nodeAlg.mp v.2).symm
+      have hv := (mem_nodeAlg.mp v.property).symm
       simp [hv]
     obtain ⟨q₁, hq₁⟩ := Polynomial.dvd_iff_isRoot.mpr h1
     have h3 : q₁.eval (-1) = 0 := by
@@ -751,7 +751,7 @@ instance isLocalizationAway_nodeX : IsLocalization.Away nodeX nodeLoc := by
   rw [IsLocalization.Away, isLocalization_iff]
   refine ⟨?_, ?_, ?_⟩
   · intro y
-    obtain ⟨k, hk⟩ := y.2
+    obtain ⟨k, hk⟩ := y.property
     have hval : ((y : nodeAlg) : ℚ[X]) = (X ^ 2 - 1) ^ k := by
       rw [← hk]
       push_cast
@@ -760,7 +760,7 @@ instance isLocalizationAway_nodeX : IsLocalization.Away nodeX nodeLoc := by
     exact (IsLocalization.Away.algebraMap_isUnit (X ^ 2 - 1 : ℚ[X])).pow k
   · intro z
     obtain ⟨⟨p, m⟩, hpm⟩ := IsLocalization.surj (Submonoid.powers (X ^ 2 - 1 : ℚ[X])) z
-    obtain ⟨k, hk⟩ := m.2
+    obtain ⟨k, hk⟩ := m.property
     refine ⟨⟨⟨(X ^ 2 - 1) * p, mul_mem_nodeAlg p⟩, ⟨nodeX ^ (k + 1), ⟨k + 1, rfl⟩⟩⟩, ?_⟩
     have hval : ((nodeX ^ (k + 1) : nodeAlg) : ℚ[X]) = (X ^ 2 - 1) ^ (k + 1) := by
       push_cast
@@ -941,7 +941,7 @@ theorem not_isUnit_nodeDeriv (v : nodeAlg) : ¬ IsUnit (nodeDeriv v) := by
     have h4 := heval (-1)
     rw [map_one] at h3
     rw [map_neg, map_one] at h4
-    rw [h3, h4, mem_nodeAlg.mp v.2]
+    rw [h3, h4, mem_nodeAlg.mp v.property]
   obtain ⟨ξ, hξ, hderiv⟩ := exists_deriv_eq_zero (f := fun x => pR.eval x)
     (by norm_num : (-1 : ℝ) < 1) pR.continuousOn hends
   rw [pR.deriv] at hderiv

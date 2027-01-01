@@ -111,7 +111,7 @@ theorem coeff_coe_homogeneousSubmoduleEquivFinsupp_symm
       ((homogeneousSubmoduleEquivFinsupp σ R n).apply_symm_apply f) ⟨e, h⟩
   · rw [dite_eq_right h]
     exact ((mem_homogeneousSubmodule _ _).1
-      ((homogeneousSubmoduleEquivFinsupp σ R n).symm f).2).coeff_eq_zero h
+      ((homogeneousSubmoduleEquivFinsupp σ R n).symm f).property).coeff_eq_zero h
 
 /-- **The monomial basis of the degree-`n` homogeneous part of a polynomial ring, evaluated at a
 multidegree.** `MvPolynomial.basisHomogeneousSubmodule σ R n` is transported from the standard

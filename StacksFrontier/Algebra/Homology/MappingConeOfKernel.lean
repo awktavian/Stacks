@@ -108,8 +108,8 @@ lemma inr_f_comp_map_f (p : ℤ) :
 /-- The morphism of cones induced by a commutative square, followed by the first projection. -/
 @[reassoc]
 lemma map_f_comp_fst_v (p q : ℤ) (hpq : p + 1 = q) :
-    (map φ₁ φ₂ α β comm).f p ≫ (fst φ₂).1.v p q hpq =
-      (fst φ₁).1.v p q hpq ≫ α.f q := by
+    (map φ₁ φ₂ α β comm).f p ≫ (fst φ₂).val.v p q hpq =
+      (fst φ₁).val.v p q hpq ≫ α.f q := by
   refine ext_from φ₁ q p hpq ?_ ?_
   · simp [inl_v_comp_map_f_assoc]
   · simp [inr_f_comp_map_f_assoc]
@@ -160,7 +160,7 @@ lemma inl_v_mapFromZero_f (a : Z ⟶ K) (φ : K ⟶ L) (h : a ≫ φ = 0)
 second summand of that cone is a zero object, so the second term of
 `CochainComplex.mappingCone.id_X` vanishes. -/
 theorem fst_v_zero_comp_inl_v (p q : ℤ) (hpq : p + 1 = q) (hqp : q + (-1) = p) :
-    (fst (0 : Z ⟶ (0 : CochainComplex C ℤ))).1.v p q hpq ≫
+    (fst (0 : Z ⟶ (0 : CochainComplex C ℤ))).val.v p q hpq ≫
       (inl (0 : Z ⟶ (0 : CochainComplex C ℤ))).v q p hqp = 𝟙 _ := by
   have h := id_X (0 : Z ⟶ (0 : CochainComplex C ℤ)) p q hpq
   rwa [(isZero_zero_X p).eq_of_tgt
@@ -231,18 +231,18 @@ def isLimitKernelForkMapFromZero (hab : a ≫ b = 0) (p : ℤ)
   intro T k hk
   have hsnd : k ≫ (snd (b ≫ u)).v p p (add_zero p) = 0 := by
     simpa [map_f_comp_snd_v] using hk =≫ (snd u).v p p (add_zero p)
-  have hfst : (k ≫ (fst (b ≫ u)).1.v p (p + 1) rfl) ≫ b.f (p + 1) = 0 := by
-    simpa [map_f_comp_fst_v] using hk =≫ (fst u).1.v p (p + 1) rfl
+  have hfst : (k ≫ (fst (b ≫ u)).val.v p (p + 1) rfl) ≫ b.f (p + 1) = 0 := by
+    simpa [map_f_comp_fst_v] using hk =≫ (fst u).val.v p (p + 1) rfl
   obtain ⟨w, hw⟩ := KernelFork.IsLimit.lift' hker _ hfst
   refine ⟨w ≫ (inl (0 : Z ⟶ (0 : CochainComplex C ℤ))).v (p + 1) p
     (add_neg_cancel_right p 1), ?_⟩
-  have hid : (fst (b ≫ u)).1.v p (p + 1) rfl ≫
+  have hid : (fst (b ≫ u)).val.v p (p + 1) rfl ≫
       (inl (b ≫ u)).v (p + 1) p (add_neg_cancel_right p 1) =
       𝟙 _ - (snd (b ≫ u)).v p p (add_zero p) ≫ (inr (b ≫ u)).f p := by
     rw [eq_sub_iff_add_eq]
     exact id_X _ p (p + 1) rfl
   rw [Category.assoc, inl_v_mapFromZero_f, ← Category.assoc,
-    show w ≫ a.f (p + 1) = k ≫ (fst (b ≫ u)).1.v p (p + 1) rfl from hw, Category.assoc,
+    show w ≫ a.f (p + 1) = k ≫ (fst (b ≫ u)).val.v p (p + 1) rfl from hw, Category.assoc,
     hid, Preadditive.comp_sub, Category.comp_id, ← Category.assoc, hsnd, zero_comp,
     sub_zero]
 

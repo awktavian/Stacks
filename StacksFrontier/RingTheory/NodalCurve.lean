@@ -221,7 +221,7 @@ public theorem comap_span_X_eq_comap_span_X_sub_one :
       = Ideal.comap (algebraMap (nodeRing k) (Polynomial k))
           (Ideal.span {(X - 1 : Polynomial k)}) := by
   ext a
-  have ha := (mem_nodeRing_iff (a : Polynomial k)).1 a.2
+  have ha := (mem_nodeRing_iff (a : Polynomial k)).1 a.property
   simp only [Ideal.mem_comap]
   rw [show algebraMap (nodeRing k) (Polynomial k) a = (a : Polynomial k) from rfl,
     mem_span_X_iff, mem_span_X_sub_one_iff, ha]

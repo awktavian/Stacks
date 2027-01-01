@@ -197,7 +197,7 @@ omit [Fintype ι] [DecidableEq ι] in
 theorem gradedTransport_mk (k a : ℕ) {m : ℕ} (t : Fin (m + 1) → ι)
     (y : (filtration D EP).step k a t) :
     gradedTransport D EP k a t (Submodule.Quotient.mk y) =
-      Submodule.Quotient.mk ⟨EP.e a t y, y.2⟩ :=
+      Submodule.Quotient.mk ⟨EP.e a t y, y.property⟩ :=
   rfl
 
 omit [Fintype ι] [DecidableEq ι] in

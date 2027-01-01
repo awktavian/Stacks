@@ -15,11 +15,9 @@ Condition (4), that the base-change maps `S_i ⊗_{R_i} R_j → S_j` are localiz
 
 @[expose] public section
 
-set_option linter.unusedSectionVars false
-set_option linter.unusedVariables false
+-- `show` unfolds definitions in several proofs below; replacing it by `change` needs `rfl`
+-- characterisation lemmas for those definitions, which are not written yet.
 set_option linter.style.show false
-set_option linter.style.multiGoal false
-set_option linter.style.cdot false
 
 open scoped TensorProduct
 
@@ -43,6 +41,8 @@ variable (q : Ideal T) [hq : q.IsPrime]
 variable (πT : ∀ i, Tobj fR lam0 hbot n m frel i →+* T)
 
 -- this proof's elaboration needs more than the default heartbeat budget
+omit [Nonempty Λ] [IsDirected Λ fun x1 x2 ↦ x1 ≤ x2] [∀ (i : Λ), IsLocalRing (Robj i)]
+  [IsLocalRing S] in
 /-- Given the base-change isomorphism `T_i ⊗_{R_i} R_j ≅ T_j` as the hypothesis `hbc`, conclude
 condition (4): the canonical base-change map exhibits `S_j` as a localization of
 `S_i ⊗_{R_i} R_j` at a prime.
@@ -50,14 +50,14 @@ condition (4): the canonical base-change map exhibits `S_j` as a localization of
 This combines base change of the localization with the localization-of-localization identity; the
 compatibility `q_i = fT⁻¹ q_j` of `qcon_compat` gives `fT (q_i.primeCompl) ⊆ q_j.primeCompl`, and
 the witness prime is the contraction of `𝔪_{S_j}` along the base-change map. -/
-lemma cond4_fromBaseChange (hqS : IsLocalization q.primeCompl S)
+lemma cond4_fromBaseChange (_hqS : IsLocalization q.primeCompl S)
     (hRdir : DirectedSystem Robj (fun i j h => (fR i j h : Robj i → Robj j)))
     (fT : ∀ i j, i ≤ j → Tobj fR lam0 hbot n m frel i →+* Tobj fR lam0 hbot n m frel j)
     (hπcompat : ∀ i j (hij : i ≤ j), (πT j).comp (fT i j hij) = πT i)
     (hfTR : ∀ i j (hij : i ≤ j),
       (fT i j hij).comp (RtoT fR lam0 hbot n m frel i)
         = (RtoT fR lam0 hbot n m frel j).comp (fR i j hij))
-    (hfT : ∀ i j (hij : i ≤ j),
+    (_hfT : ∀ i j (hij : i ≤ j),
       fT i j hij = fTmap fR lam0 hbot n m frel hRdir i j hij)
     (i j : Λ) (hij : i ≤ j)
     (hbc : letI : Algebra (Robj i) (Robj j) := (fR i j hij).toAlgebra
@@ -257,6 +257,8 @@ lemma cond4_fromBaseChange (hqS : IsLocalization q.primeCompl S)
     (Sobj' fR lam0 hbot n m frel q πT j)
     (IsLocalRing.maximalIdeal (Sobj' fR lam0 hbot n m frel q πT j))
 
+omit [Nonempty Λ] [IsDirected Λ fun x1 x2 ↦ x1 ≤ x2] [∀ (i : Λ), IsLocalRing (Robj i)]
+  [IsLocalRing S] in
 /-- Condition (4): for `i ≤ j`, the canonical base-change map exhibits `S_j` as a localization of
 `S_i ⊗_{R_i} R_j` at a prime. It combines `baseChangeQuotient` (`T_i ⊗_{R_i} R_j ≅ T_j`) with
 base change of the localization and localization of a localization. -/
@@ -296,12 +298,12 @@ The pointed hypothesis `hbot : ∀ i, lam0 ≤ i` ensures that every index is `�
 relations descend canonically to every `T_i` and condition (4) is available for all `i ≤ j`. -/
 lemma descendSPointedBundle
     (φ : R →+* S) (hφ : IsLocalHom φ) (hφalg : φ = algebraMap R S)
-    (hTfp : Algebra.FinitePresentation R T)
-    (Mmon : Submonoid T) (hM : IsLocalization Mmon S)
+    (_hTfp : Algebra.FinitePresentation R T)
+    (Mmon : Submonoid T) (_hM : IsLocalization Mmon S)
     (fR : ∀ i j, i ≤ j → Robj i →+* Robj j)
     (hRdir : DirectedSystem Robj (fun i j h => (fR i j h : Robj i → Robj j)))
-    (hRloc : ∀ i j (hij : i ≤ j), IsLocalHom (fR i j hij))
-    (hRess : ∀ i, Algebra.EssFiniteType ℤ (Robj i))
+    (_hRloc : ∀ i j (hij : i ≤ j), IsLocalHom (fR i j hij))
+    (_hRess : ∀ i, Algebra.EssFiniteType ℤ (Robj i))
     (eR : Ring.DirectLimit Robj (fun i j h => (fR i j h : Robj i → Robj j)) ≃+* R)
     (heR : ∀ i, IsLocalHom ((eR.toRingHom).comp (Ring.DirectLimit.of Robj _ i)))
     (lam0 : Λ) (hbot : ∀ i, lam0 ≤ i)

@@ -86,7 +86,7 @@ private theorem isLocalization_primeCompl_comap_of_injective {S : Type*} {B : Ty
       (algebraMap S B)).primeCompl ↔ IsUnit (algebraMap S B s) := fun s =>
     IsLocalRing.notMem_maximalIdeal
   rw [isLocalization_iff]
-  refine ⟨fun y => (hmem y).mp y.2, fun z => ?_, fun {x y} hxy => ⟨1, by rw [hinj hxy]⟩⟩
+  refine ⟨fun y => (hmem y).mp y.property, fun z => ?_, fun {x y} hxy => ⟨1, by rw [hinj hxy]⟩⟩
   obtain ⟨x, s, hs, hz⟩ := hsurj z
   exact ⟨⟨x, s, (hmem s).mpr hs⟩, hz⟩
 
@@ -128,7 +128,7 @@ private theorem exists_atPrime_presentation (A : Type u) (B : Type v) [CommRing 
         (e.apply_symm_apply y)
     refine ⟨e.symm x₀, e.symm s₀, ?_, ?_⟩
     · rw [hval]
-      exact s₀.2
+      exact s₀.property
     · rw [hval, hval]
       simpa using hz
   have hfp : Algebra.FinitePresentation A (MvPolynomial (Fin n) A ⧸ RingHom.ker f) :=

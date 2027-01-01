@@ -59,7 +59,7 @@ variable [HasDerivedCategory.{w} A] [SymmetricCategory (CochainComplex A ℤ)]
 
 attribute [local instance] homotopyMonoidal homotopySymmetric
 
-attribute [local implicit_reducible] HomotopyCategory.quotient
+attribute [local implicit_reducible]
   CochainComplex.KFlatBifunctor.KFlat CategoryTheory.LocalizedMonoidal
   CategoryTheory.Localization.Monoidal.toMonoidalCategory
   CategoryTheory.Localization.instCategoryLocalizedMonoidal
@@ -81,7 +81,7 @@ omit [HasDerivedCategory A] in
 /-- The braiding of the full monoidal subcategory of K-flat objects of `K(A)` is the braiding
 of `K(A)`. -/
 theorem ι_map_braiding (X Y : (kFlatObjects (curriedTensor A)).FullSubcategory) :
-    (kFlatObjects (curriedTensor A)).ι.map (β_ X Y).hom = (β_ X.1 Y.1).hom :=
+    (kFlatObjects (curriedTensor A)).ι.map (β_ X Y).hom = (β_ X.obj Y.obj).hom :=
   rfl
 
 /-- The braiding of `D(A)` at the images of two K-flat objects of `K(A)`. -/
@@ -89,8 +89,8 @@ theorem derived_braiding_hom (X Y : (kFlatObjects (curriedTensor A)).FullSubcate
     letI := kFlatQ_isLocalization (curriedTensor A) hres
     letI := derivedMonoidal A hres
     letI := derivedSymmetric A hres
-    (β_ ((DerivedCategory.Qh (C := A)).obj X.1)
-          ((DerivedCategory.Qh (C := A)).obj Y.1)).hom =
+    (β_ ((DerivedCategory.Qh (C := A)).obj X.obj)
+          ((DerivedCategory.Qh (C := A)).obj Y.obj)).hom =
       (Localization.Monoidal.μ (kFlatQ (curriedTensor A)) (kFlatQuasiIso (curriedTensor A))
             (Iso.refl ((kFlatQ (curriedTensor A)).obj (𝟙_ _))) X Y).hom ≫
         (kFlatQ (curriedTensor A)).map (β_ X Y).hom ≫

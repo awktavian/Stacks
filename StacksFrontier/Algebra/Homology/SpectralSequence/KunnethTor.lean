@@ -773,8 +773,8 @@ private lemma isLE_mapHomologicalComplex
 /-- Negating both coordinates identifies the index sets of the two Künneth direct sums. -/
 private def negPairEquiv (q : ℤ) :
     {ij : ℤ × ℤ // ij.1 + ij.2 = -q} ≃ {ij : ℤ × ℤ // ij.1 + ij.2 = q} where
-  toFun ij := ⟨(-ij.1.1, -ij.1.2), by have := ij.2; dsimp; omega⟩
-  invFun ij := ⟨(-ij.1.1, -ij.1.2), by have := ij.2; dsimp; omega⟩
+  toFun ij := ⟨(-ij.val.1, -ij.val.2), by have := ij.property; dsimp; omega⟩
+  invFun ij := ⟨(-ij.val.1, -ij.val.2), by have := ij.property; dsimp; omega⟩
   left_inv ij := by ext <;> simp
   right_inv ij := by ext <;> simp
 
@@ -938,18 +938,18 @@ private lemma nonempty_kunnethReindex_page_two_iso_tor
     (E : CohomologicalSpectralSequence (ModuleCat R) 0)
     (hE1 : ∀ p q : ℤ, Nonempty ((E.page 1 (by omega)).X (p, q) ≅
       ∐ fun ij : {ij : ℤ × ℤ // ij.1 + ij.2 = p} ↦
-        (((FilteredObject.gr ij.1.1).obj P) ⊗
-          ((FilteredObject.gr ij.1.2).obj Q)).homology (p + q)))
+        (((FilteredObject.gr ij.val.1).obj P) ⊗
+          ((FilteredObject.gr ij.val.2).obj Q)).homology (p + q)))
     (p q : ℤ) (hp : p ≤ 0) :
     Nonempty (((kunnethReindex E).page 2).X (p, q) ≅
       ∐ fun ij : {ij : ℤ × ℤ // ij.1 + ij.2 = q} ↦
-        ((Tor' (ModuleCat R) (-p).toNat).obj (K.homology ij.1.1)).obj
-          (L.homology ij.1.2)) := by
+        ((Tor' (ModuleCat R) (-p).toNat).obj (K.homology ij.val.1)).obj
+          (L.homology ij.val.2)) := by
   obtain ⟨e₁⟩ := hE1 (-q) (p + 2 * q)
   refine ⟨e₁ ≪≫ Sigma.whiskerEquiv (negPairEquiv q) (fun ij ↦ ?_)⟩
   have h := nonempty_gradedPiece_tensor_homology_iso_tor K L P Q f g hfgr hggr hQgr
-    ij.1.1 ij.1.2 (-q + (p + 2 * q)) (by have := ij.2; omega)
-  rw [show -(-q + (p + 2 * q) + ij.1.1 + ij.1.2) = -p by have := ij.2; omega] at h
+    ij.val.1 ij.val.2 (-q + (p + 2 * q)) (by have := ij.property; omega)
+  rw [show -(-q + (p + 2 * q) + ij.val.1 + ij.val.2) = -p by have := ij.property; omega] at h
   exact h.some.symm
 
 /-- **The second page of the reindexed sequence vanishes below the diagonal.** In the half-plane
@@ -966,14 +966,14 @@ private lemma isZero_kunnethReindex_page_two
     (E : CohomologicalSpectralSequence (ModuleCat R) 0)
     (hE1 : ∀ p q : ℤ, Nonempty ((E.page 1 (by omega)).X (p, q) ≅
       ∐ fun ij : {ij : ℤ × ℤ // ij.1 + ij.2 = p} ↦
-        (((FilteredObject.gr ij.1.1).obj P) ⊗
-          ((FilteredObject.gr ij.1.2).obj Q)).homology (p + q)))
+        (((FilteredObject.gr ij.val.1).obj P) ⊗
+          ((FilteredObject.gr ij.val.2).obj Q)).homology (p + q)))
     (p q : ℤ) (hp : 0 < p) :
     IsZero (((kunnethReindex E).page 2).X (p, q)) := by
   obtain ⟨e₁⟩ := hE1 (-q) (p + 2 * q)
   refine IsZero.of_iso (isZero_sigma_of_isZero _ fun ij ↦ ?_) e₁
   exact isZero_gradedPiece_tensor_homology K L P Q f g hfgr hggr hQgr
-    ij.1.1 ij.1.2 _ (by have := ij.2; omega)
+    ij.val.1 ij.val.2 _ (by have := ij.property; omega)
 
 /-! ### The Künneth spectral sequence -/
 
@@ -1021,8 +1021,8 @@ public theorem exists_kunneth_spectral_sequence
       (∀ p q : ℤ, p ≤ 0 →
         Nonempty ((E.page 2).X (p, q) ≅
           ∐ fun ij : {ij : ℤ × ℤ // ij.1 + ij.2 = q} ↦
-            ((Tor' (ModuleCat S) (-p).toNat).obj (K'.homology ij.1.1)).obj
-              (L'.homology ij.1.2))) ∧
+            ((Tor' (ModuleCat S) (-p).toNat).obj (K'.homology ij.val.1)).obj
+              (L'.homology ij.val.2))) ∧
       (∀ p q : ℤ, 0 < p → IsZero ((E.page 2).X (p, q))) ∧
       (∀ n : ℤ, {p : ℤ | ¬ IsZero ((E.page 2).X (p, n - p))}.Finite) ∧
       (∀ n : ℤ, ∃ a b : ℤ, a ≤ b ∧ FH n a = ⊤ ∧ FH n b = ⊥) ∧
@@ -1352,8 +1352,8 @@ public theorem tor_isZero_and_exists_kunneth_shortExact
               Z (r - 1) (-q) (p + q))))
         (e₂ : ∀ (p q : ℤ) (_hp : p ≤ 0), (E.page 2).X (p, q) ≅
           ∐ fun ij : {ij : ℤ × ℤ // ij.1 + ij.2 = q} ↦
-            ((Tor' (ModuleCat S) (-p).toNat).obj (K'.homology ij.1.1)).obj
-              (L'.homology ij.1.2)),
+            ((Tor' (ModuleCat S) (-p).toNat).obj (K'.homology ij.val.1)).obj
+              (L'.homology ij.val.2)),
         (∀ p n : ℤ, F p n = Subobject.mk ((T.filtration.ι.app (op p)).f n)) ∧
         (∀ r p n : ℤ, Z r p n =
           F p n ⊓ (Subobject.pullback (T.X.d n (n + 1))).obj (F (p + r) (n + 1))) ∧
@@ -1401,31 +1401,31 @@ public theorem tor_isZero_and_exists_kunneth_shortExact
           ∃ (torZeroTensor :
               (∐ fun ij : {ij : ℤ × ℤ // ij.1 + ij.2 = n} ↦
                 ((Tor' (ModuleCat S) (-0 : ℤ).toNat).obj
-                  (K'.homology ij.1.1)).obj (L'.homology ij.1.2)) ≅
+                  (K'.homology ij.val.1)).obj (L'.homology ij.val.2)) ≅
               ∐ fun ij : {ij : ℤ × ℤ // ij.1 + ij.2 = n} ↦
-                K'.homology ij.1.1 ⊗ L'.homology ij.1.2)
+                K'.homology ij.val.1 ⊗ L'.homology ij.val.2)
             (torOne :
               (∐ fun ij : {ij : ℤ × ℤ // ij.1 + ij.2 = n + 1} ↦
                 ((Tor' (ModuleCat S) (-(-1 : ℤ)).toNat).obj
-                  (K'.homology ij.1.1)).obj (L'.homology ij.1.2)) ≅
+                  (K'.homology ij.val.1)).obj (L'.homology ij.val.2)) ≅
               ∐ fun ij : {ij : ℤ × ℤ // ij.1 + ij.2 = n + 1} ↦
-                ((Tor' (ModuleCat S) 1).obj (K'.homology ij.1.1)).obj
-                  (L'.homology ij.1.2))
+                ((Tor' (ModuleCat S) 1).obj (K'.homology ij.val.1)).obj
+                  (L'.homology ij.val.2))
             (eTensor : (E.page 2).X (0, n) ≅
               ∐ fun ij : {ij : ℤ × ℤ // ij.1 + ij.2 = n} ↦
-                K'.homology ij.1.1 ⊗ L'.homology ij.1.2)
+                K'.homology ij.val.1 ⊗ L'.homology ij.val.2)
             (eTor : (E.page 2).X (-1, n + 1) ≅
               ∐ fun ij : {ij : ℤ × ℤ // ij.1 + ij.2 = n + 1} ↦
-                ((Tor' (ModuleCat S) 1).obj (K'.homology ij.1.1)).obj
-                  (L'.homology ij.1.2))
+                ((Tor' (ModuleCat S) 1).obj (K'.homology ij.val.1)).obj
+                  (L'.homology ij.val.2))
             (e₀ : (E.page 2).X (0, n) ≅ (FH n (-n) : ModuleCat S))
             (e₁ : (E.page 2).X (-1, n + 1) ≅ cokernel (FH n (-n)).arrow)
             (ι : (∐ fun ij : {ij : ℤ × ℤ // ij.1 + ij.2 = n} ↦
-                K'.homology ij.1.1 ⊗ L'.homology ij.1.2) ⟶ (P ⊗ Q).homology n)
+                K'.homology ij.val.1 ⊗ L'.homology ij.val.2) ⟶ (P ⊗ Q).homology n)
             (π : (P ⊗ Q).homology n ⟶
               ∐ fun ij : {ij : ℤ × ℤ // ij.1 + ij.2 = n + 1} ↦
-                ((Tor' (ModuleCat S) 1).obj (K'.homology ij.1.1)).obj
-                  (L'.homology ij.1.2))
+                ((Tor' (ModuleCat S) 1).obj (K'.homology ij.val.1)).obj
+                  (L'.homology ij.val.2))
             (h : ι ≫ π = 0),
             eTensor = (e₂ 0 n (by omega)).trans torZeroTensor ∧
             eTor = (e₂ (-1) (n + 1) (by omega)).trans torOne ∧
@@ -1527,16 +1527,16 @@ public theorem tor_isZero_and_exists_kunneth_shortExact
   refine ⟨hlo, hhi, ?_⟩
   let torZeroTensor :
       (∐ fun ij : {ij : ℤ × ℤ // ij.1 + ij.2 = n} =>
-        ((Tor' (ModuleCat S) (-0 : ℤ).toNat).obj (K'.homology ij.1.1)).obj
-          (L'.homology ij.1.2)) ≅
+        ((Tor' (ModuleCat S) (-0 : ℤ).toNat).obj (K'.homology ij.val.1)).obj
+          (L'.homology ij.val.2)) ≅
       ∐ fun ij : {ij : ℤ × ℤ // ij.1 + ij.2 = n} =>
-        K'.homology ij.1.1 ⊗ L'.homology ij.1.2 :=
+        K'.homology ij.val.1 ⊗ L'.homology ij.val.2 :=
     Sigma.mapIso (fun ij =>
-      (((tensoringRight (ModuleCat S)).obj (L'.homology ij.1.2)).leftDerivedZeroIsoSelf).app
-        (K'.homology ij.1.1))
+      (((tensoringRight (ModuleCat S)).obj (L'.homology ij.val.2)).leftDerivedZeroIsoSelf).app
+        (K'.homology ij.val.1))
   let torOne := Iso.refl
     (∐ fun ij : {ij : ℤ × ℤ // ij.1 + ij.2 = n + 1} =>
-      ((Tor' (ModuleCat S) 1).obj (K'.homology ij.1.1)).obj (L'.homology ij.1.2))
+      ((Tor' (ModuleCat S) 1).obj (K'.homology ij.val.1)).obj (L'.homology ij.val.2))
   let eTensor := e₂ 0 n (by omega) ≪≫ torZeroTensor
   let eTor := e₂ (-1) (n + 1) (by omega) ≪≫ torOne
   have e₀' : Nonempty ((E.page 2).X (0, n) ≅

@@ -83,7 +83,7 @@ private lemmas here, each stated for an arbitrary index rather than for the ring
   `Ideal.spanFinrank_le_spanFinrank_map_quotient_add_one`, that `f` together with lifts of a
   minimal system of generators of `J/(f)` generates `J`; with the Krull dimension dropping by one,
   these give `isRegularLocalRing_of_isRegularLocalRing_quotient_span_singleton`.
-* `Algebra.isSeparableExtension_of_perfectField`, that every extension of a perfect field is
+* `Algebra.isTranscendentalSeparable_of_perfectField`, that every extension of a perfect field is
   separable in the sense of Definition 030O (2).
 
 ## References
@@ -167,9 +167,9 @@ private lemma exists_mem_maximalIdeal_notMem_sq {R : Type*} [CommRing R] [IsLoca
     ∃ f ∈ maximalIdeal R, f ∉ maximalIdeal R ^ 2 := by
   by_contra hc
   push Not at hc
-  exact hm (Submodule.eq_bot_of_le_smul_of_le_jacobson_bot (maximalIdeal R) (maximalIdeal R)
+  exact hm (Submodule.eq_bot_of_le_smul_of_le_jacobson (maximalIdeal R) (maximalIdeal R)
     (IsNoetherian.noetherian _) (fun a ha => by simpa [Ideal.smul_eq_mul, pow_two] using hc a ha)
-    (IsLocalRing.jacobson_eq_maximalIdeal ⊥ bot_ne_top).ge)
+    (IsLocalRing.ringJacobson_eq_maximalIdeal R).ge)
 
 /-- A functional taking the value `1` at `x` splits `R ∙ x` off as a direct summand, with
 complement its kernel. -/
@@ -329,14 +329,14 @@ surjection onto a field `κ` which is a finitely generated separable extension o
 has nonzero class in `𝔪/𝔪²`, then `1 ⊗ d f` is nonzero in the fibre `κ ⊗_R Ω_{R/k}`. -/
 private lemma one_tmul_D_ne_zero_of_notMem_sq (k R κ : Type*) [Field k] [CommRing R] [Algebra k R]
     [IsLocalRing R] [Field κ] [Algebra R κ] [Algebra k κ] [IsScalarTower k R κ]
-    [Algebra.EssFiniteType k κ] [Algebra.IsSeparableExtension k κ]
+    [Algebra.EssFiniteType k κ] [Algebra.IsTranscendentalSeparable k κ]
     (hsurj : Function.Surjective (algebraMap R κ)) {f : R} (hfm : f ∈ maximalIdeal R)
     (hfm2 : f ∉ maximalIdeal R ^ 2) : (1 : κ) ⊗ₜ[R] D k R f ≠ 0 := by
   have hker := IsLocalRing.ker_eq_maximalIdeal _ hsurj
   have hfk : f ∈ RingHom.ker (algebraMap R κ) := hker ▸ hfm
   intro hc
   have h0 : (RingHom.ker (algebraMap R κ)).toCotangent ⟨f, hfk⟩ = 0 := by
-    refine KaehlerDifferential.kerCotangentToTensor_injective_of_isSeparableExtension
+    refine KaehlerDifferential.kerCotangentToTensor_injective_of_isTranscendentalSeparable
       k R κ hsurj ?_
     rw [map_zero, kerCotangentToTensor_toCotangent]
     exact hc
@@ -421,7 +421,8 @@ private lemma isRegularLocalRing_of_free_kaehlerDifferential
   induction n using Nat.strong_induction_on with
   | _ n ih =>
   intro R _ _ _ _ _ _ _ _ hsurj hn
-  have : Algebra.IsSeparableExtension k κ := Algebra.isSeparableExtension_of_perfectField k κ
+  have : Algebra.IsTranscendentalSeparable k κ :=
+    Algebra.isTranscendentalSeparable_of_perfectField k κ
   by_cases hm : maximalIdeal R = ⊥
   · have hfield : IsField R := IsLocalRing.isField_iff_maximalIdeal_eq.mpr hm
     let _ := hfield.toField
@@ -477,8 +478,8 @@ public theorem solution
   have : Algebra.EssFiniteType k Sq := Algebra.EssFiniteType.comp k S Sq
   have : Algebra.EssFiniteType k (ResidueField Sq) :=
     Algebra.EssFiniteType.comp k Sq (ResidueField Sq)
-  have : Algebra.IsSeparableExtension k q.ResidueField :=
-    Algebra.isSeparableExtension_of_perfectField k q.ResidueField
+  have : Algebra.IsTranscendentalSeparable k q.ResidueField :=
+    Algebra.isTranscendentalSeparable_of_perfectField k q.ResidueField
   tfae_have 1 → 2 := fun h => by
     have : Algebra.FormallySmooth k Sq := Algebra.FormallySmooth.of_equiv
       ((IsLocalization.algEquiv q.primeCompl (Localization.AtPrime q) Sq).restrictScalars k)

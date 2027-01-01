@@ -344,7 +344,7 @@ public theorem smul_mem_range_differential [IsNoetherianRing A]
     rwa [hker, sub_zero] at himg
   have hbot := Ideal.iInf_pow_smul_eq_bot_of_le_jacobson
     (M := (Fin P.variableCount → B.carrier) ⧸ LinearMap.range K.differential)
-    B.adicIdeal (IsAdicComplete.le_jacobson_bot B.adicIdeal)
+    B.adicIdeal (IsAdicComplete.le_jacobson B.adicIdeal)
   exact (Submodule.Quotient.mk_eq_zero _).mp
     (Submodule.mem_bot _ |>.mp (hbot.le (Submodule.mem_iInf _ |>.mpr hmem)))
 

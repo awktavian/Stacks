@@ -47,7 +47,7 @@ private theorem exists_pullback_exact {P A B Nn : Type*}
       Function.Surjective (s ∘ₗ LinearMap.fst R P A - ι ∘ₗ LinearMap.snd R P A) := by
   have hsp : ∀ y, q (s y) = p y := LinearMap.congr_fun hs
   have hcod : ∀ k : LinearMap.ker p, s k ∈ LinearMap.range ι := fun k =>
-    (hιq _).mp (by rw [hsp]; exact LinearMap.mem_ker.mp k.2)
+    (hιq _).mp (by rw [hsp]; exact LinearMap.mem_ker.mp k.property)
   set σ : LinearMap.ker p →ₗ[R] A := (LinearEquiv.ofInjective ι hι).symm.toLinearMap ∘ₗ
     ((s ∘ₗ (LinearMap.ker p).subtype).codRestrict (LinearMap.range ι) hcod) with hσdef
   have hσ : ι ∘ₗ σ = s ∘ₗ (LinearMap.ker p).subtype := by

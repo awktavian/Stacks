@@ -238,7 +238,7 @@ public theorem quotient_isAdicFiniteType {A : Type u} [CommRing A] [IsNoetherian
   let _ : IsAdicComplete K B.carrier := B.isAdicallyComplete
   have hQcomplete : IsAdicComplete K Q :=
     isAdicComplete_of_iInf_smul_eq_bot (R := B.carrier) K (M := Q)
-      (IsHausdorff.of_le_jacobson K Q (IsAdicComplete.le_jacobson_bot K)).iInf_pow_smul
+      (IsHausdorff.of_le_jacobson K Q (IsAdicComplete.le_jacobson K)).iInf_pow_smul
   have hmap : L = K.map (algebraMap B.carrier Q) := by
     exact (map_map_algebraMap_algHom (IsScalarTower.toAlgHom A B.carrier Q) I).symm
   have hQcompleteRing : IsAdicComplete L Q := by

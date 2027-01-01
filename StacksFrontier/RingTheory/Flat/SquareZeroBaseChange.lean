@@ -103,7 +103,7 @@ private theorem tmul_eq_zero_of_mem_smul_top {I : Ideal A} (hI : I * I = ⊥) (i
   refine Submodule.smul_induction_on hy ?_ fun y z hy hz => ?_
   · intro a ha m _
     rw [← TensorProduct.smul_tmul]
-    have h0 : a • i = 0 := Subtype.ext (by simpa [hI] using Ideal.mul_mem_mul ha i.2)
+    have h0 : a • i = 0 := Subtype.ext (by simpa [hI] using Ideal.mul_mem_mul ha i.property)
     rw [h0, TensorProduct.zero_tmul]
   · rw [TensorProduct.tmul_add, hy, hz, add_zero]
 
@@ -126,7 +126,7 @@ theorem bijective_lTensor_of_mul_self_eq_bot (h : IsBaseChange B f)
   rw [← LinearMap.ker_eq_bot, hexact.linearMap_ker_eq, LinearMap.range_eq_bot]
   refine TensorProduct.ext' fun i x => ?_
   rw [LinearMap.lTensor_tmul]
-  exact tmul_eq_zero_of_mem_smul_top hI i ((h.ker_eq_ker_algebraMap_smul_top hs).le x.2)
+  exact tmul_eq_zero_of_mem_smul_top hI i ((h.ker_eq_ker_algebraMap_smul_top hs).le x.property)
 
 /-- The kernel of a flat base change along a surjection `A → B` with square-zero kernel `I` is
 canonically `I ⊗[A] N`, a module built from the extension of scalars alone.

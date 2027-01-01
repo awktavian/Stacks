@@ -63,12 +63,12 @@ private lemma dependentLocus_isClosed
     IsClosed {y : ClosedPointSpace R | ¬LinearIndependent (ClosedPointResidueField y)
       (fun i ↦ (canonicalKernel M y).mkQ (sectionAt y (sections i)))} := by
   apply isOpen_compl_iff.mp
-  have hopen (f : R) : IsOpen {y : ClosedPointSpace R | f ∉ y.1.asIdeal} :=
+  have hopen (f : R) : IsOpen {y : ClosedPointSpace R | f ∉ y.val.asIdeal} :=
     (PrimeSpectrum.basicOpen f).isOpen.preimage continuous_subtype_val
   have heq : {y : ClosedPointSpace R | LinearIndependent (ClosedPointResidueField y)
       (fun i ↦ (canonicalKernel M y).mkQ (sectionAt y (sections i)))} =
       ⋃ f : {f : R // SplitsAfterInverting f sections},
-        {y : ClosedPointSpace R | f.1 ∉ y.1.asIdeal} := by
+        {y : ClosedPointSpace R | f.val ∉ y.val.asIdeal} := by
     ext y
     simp only [Set.mem_ofPred_eq, Set.mem_iUnion]
     exact ((canonical_exact_and_splits_iff_linearIndependent y).2.2.2 h sections).symm.trans
@@ -80,7 +80,7 @@ private lemma dependentLocus_isClosed
     ext y
     simp
   rw [hcomp, heq]
-  exact isOpen_iUnion fun f ↦ hopen f.1
+  exact isOpen_iUnion fun f ↦ hopen f.val
 
 /-- An irreducible set contained in a finite union of closed sets lies in one of them. -/
 private lemma exists_mem_subset_of_subset_sUnion {X : Type u} [TopologicalSpace X]
@@ -208,21 +208,21 @@ private lemma valueAt_add {R : Type u} [CommRing R] {M : Type v}
 
 private lemma valueAt_smul {R : Type u} [CommRing R] {M : Type v}
     [AddCommGroup M] [Module R M] (x : ClosedPointSpace R) (f : R) (s : M) :
-    valueAt x (f • s) = Ideal.Quotient.mk x.1.asIdeal f • valueAt x s := by
+    valueAt x (f • s) = Ideal.Quotient.mk x.val.asIdeal f • valueAt x s := by
   change (canonicalKernel M x).mkQ (Submodule.Quotient.mk (f • s)) =
-    Ideal.Quotient.mk x.1.asIdeal f •
+    Ideal.Quotient.mk x.val.asIdeal f •
       (canonicalKernel M x).mkQ (Submodule.Quotient.mk s)
-  rw [← Module.Quotient.mk_smul_mk M x.1.asIdeal f s, map_smul]
+  rw [← Module.Quotient.mk_smul_mk M x.val.asIdeal f s, map_smul]
 
 private lemma valueAt_smul_of_one {R : Type u} [CommRing R] {M : Type v}
     [AddCommGroup M] [Module R M] (x : ClosedPointSpace R) (f : R) (s : M)
-    (hf : Ideal.Quotient.mk x.1.asIdeal f = 1) :
+    (hf : Ideal.Quotient.mk x.val.asIdeal f = 1) :
     valueAt x (f • s) = valueAt x s := by
   rw [valueAt_smul, hf, one_smul]
 
 private lemma valueAt_smul_of_zero {R : Type u} [CommRing R] {M : Type v}
     [AddCommGroup M] [Module R M] (x : ClosedPointSpace R) (f : R) (s : M)
-    (hf : Ideal.Quotient.mk x.1.asIdeal f = 0) :
+    (hf : Ideal.Quotient.mk x.val.asIdeal f = 0) :
     valueAt x (f • s) = 0 := by
   rw [valueAt_smul, hf, zero_smul]
 
@@ -292,15 +292,15 @@ private lemma exists_scalar_values
     {R : Type u} [CommRing R] {ι : Type v} [Finite ι]
     (x : ι → ClosedPointSpace R) (hx : Function.Injective x)
     (a : ∀ i, ClosedPointResidueField (x i)) :
-    ∃ f : R, ∀ i, Ideal.Quotient.mk (x i).1.asIdeal f = a i := by
+    ∃ f : R, ∀ i, Ideal.Quotient.mk (x i).val.asIdeal f = a i := by
   classical
   let _ := Fintype.ofFinite ι
-  have hmax (i : ι) : (x i).1.asIdeal.IsMaximal :=
-    (PrimeSpectrum.isClosed_singleton_iff_isMaximal (x i).1).mp (x i).2
-  have hcoprime : Pairwise fun i j ↦ IsCoprime (x i).1.asIdeal (x j).1.asIdeal := by
+  have hmax (i : ι) : (x i).val.asIdeal.IsMaximal :=
+    (PrimeSpectrum.isClosed_singleton_iff_isMaximal (x i).val).mp (x i).property
+  have hcoprime : Pairwise fun i j ↦ IsCoprime (x i).val.asIdeal (x j).val.asIdeal := by
     intro i j hij
-    have _ : (x i).1.asIdeal.IsMaximal := hmax i
-    have _ : (x j).1.asIdeal.IsMaximal := hmax j
+    have _ : (x i).val.asIdeal.IsMaximal := hmax i
+    have _ : (x j).val.asIdeal.IsMaximal := hmax j
     exact Ideal.isCoprime_of_isMaximal (fun h ↦
       hij (hx (Subtype.ext (PrimeSpectrum.ext h))))
   obtain ⟨f, hf⟩ := Ideal.pi_quotient_surjective hcoprime a
@@ -391,12 +391,13 @@ theorem exists_section_dependentLocus_subset_union_of_card_add_le_finrank
         exact hZ.1)
       let : Fintype KG := hKGf.fintype
       let yg : KG → ClosedPointSpace R := fun Z ↦
-        Classical.choose (exists_point_unique_to_component hG hF Z.1 Z.2.1 Z.2.2)
-      have hyg (Z : KG) : yg Z ∈ (Z.1 : Set (ClosedPointSpace R)) ∧
+        Classical.choose (exists_point_unique_to_component hG hF Z.val Z.property.1 Z.property.2)
+      have hyg (Z : KG) : yg Z ∈ (Z.val : Set (ClosedPointSpace R)) ∧
           yg Z ∉ F ∧ ∀ W : IrreducibleCloseds (ClosedPointSpace R),
             Maximal (fun T : IrreducibleCloseds (ClosedPointSpace R) ↦
-              (T : Set (ClosedPointSpace R)) ⊆ G) W → W ≠ Z.1 → yg Z ∉ W :=
-        Classical.choose_spec (exists_point_unique_to_component hG hF Z.1 Z.2.1 Z.2.2)
+              (T : Set (ClosedPointSpace R)) ⊆ G) W → W ≠ Z.val → yg Z ∉ W :=
+        Classical.choose_spec (exists_point_unique_to_component hG hF Z.val Z.property.1
+            Z.property.2)
       have hLI (Z : KG) : LinearIndependent (ClosedPointResidueField (yg Z))
           (fun i ↦ valueAt (yg Z) (sections i)) := by
         by_contra hn
@@ -443,15 +444,15 @@ theorem exists_section_dependentLocus_subset_union_of_card_add_le_finrank
             by_cases hZW : eG j = eG l
             · exact congrArg Sum.inr (eG.injective hZW)
             · exfalso
-              have hneq : (eG l).1 ≠ (eG j).1 := by
+              have hneq : (eG l).val ≠ (eG j).val := by
                 intro h
                 exact hZW (Subtype.ext h.symm)
-              apply (hyg (eG j)).2.2 (eG l).1 (eG l).2.1 hneq
+              apply (hyg (eG j)).2.2 (eG l).val (eG l).property.1 hneq
               exact hab.symm ▸ (hyg (eG l)).1
       have hx'FG (a : Sum ι J) : x' a ∈ F ∪ G := by
         cases a with
         | inl i => exact Or.inl (hxF i)
-        | inr j => exact Or.inr ((eG j).2.1.prop (hyg (eG j)).1)
+        | inr j => exact Or.inr ((eG j).property.1.prop (hyg (eG j)).1)
       let v' : ∀ a : Sum ι J, CanonicalQuotient M (x' a) := fun a ↦
         match a with
         | .inl _ => 0
@@ -473,13 +474,13 @@ theorem exists_section_dependentLocus_subset_union_of_card_add_le_finrank
       let : Fintype KH := hKHf.fintype
       let zh : KH → ClosedPointSpace R := fun Z ↦
         Classical.choose
-          (exists_point_unique_to_component hH (hF.union hG) Z.1 Z.2.1 Z.2.2)
-      have hzh (Z : KH) : zh Z ∈ (Z.1 : Set (ClosedPointSpace R)) ∧
+          (exists_point_unique_to_component hH (hF.union hG) Z.val Z.property.1 Z.property.2)
+      have hzh (Z : KH) : zh Z ∈ (Z.val : Set (ClosedPointSpace R)) ∧
           zh Z ∉ F ∪ G ∧ ∀ W : IrreducibleCloseds (ClosedPointSpace R),
             Maximal (fun T : IrreducibleCloseds (ClosedPointSpace R) ↦
-              (T : Set (ClosedPointSpace R)) ⊆ H) W → W ≠ Z.1 → zh Z ∉ W :=
+              (T : Set (ClosedPointSpace R)) ⊆ H) W → W ≠ Z.val → zh Z ∉ W :=
         Classical.choose_spec
-          (exists_point_unique_to_component hH (hF.union hG) Z.1 Z.2.1 Z.2.2)
+          (exists_point_unique_to_component hH (hF.union hG) Z.val Z.property.1 Z.property.2)
       let L := Fin (Fintype.card KH)
       let eH : L ≃ KH := (Fintype.equivFin KH).symm
       have hyinj : Function.Injective (yg ∘ eG) := by
@@ -491,10 +492,10 @@ theorem exists_section_dependentLocus_subset_union_of_card_add_le_finrank
         change zh (eH j) = zh (eH l) at hab
         apply eH.injective
         by_contra hneq
-        have hne : (eH l).1 ≠ (eH j).1 := by
+        have hne : (eH l).val ≠ (eH j).val := by
           intro heq
           exact hneq (Subtype.ext heq.symm)
-        exact (hzh (eH j)).2.2 (eH l).1 (eH l).2.1 hne
+        exact (hzh (eH j)).2.2 (eH l).val (eH l).property.1 hne
           (hab.symm ▸ (hzh (eH l)).1)
       let q : Sum J L → ClosedPointSpace R :=
         Sum.elim (yg ∘ eG) (zh ∘ eH)
@@ -507,14 +508,14 @@ theorem exists_section_dependentLocus_subset_union_of_card_add_le_finrank
           | inr l =>
             exfalso
             change yg (eG j) = zh (eH l) at hab
-            have hyG : yg (eG j) ∈ G := (eG j).2.1.prop (hyg (eG j)).1
+            have hyG : yg (eG j) ∈ G := (eG j).property.1.prop (hyg (eG j)).1
             exact (hzh (eH l)).2.1 (Or.inr (hab.symm ▸ hyG))
         | inr j =>
           cases b with
           | inl l =>
             exfalso
             change zh (eH j) = yg (eG l) at hab
-            have hyG : yg (eG l) ∈ G := (eG l).2.1.prop (hyg (eG l)).1
+            have hyG : yg (eG l) ∈ G := (eG l).property.1.prop (hyg (eG l)).1
             exact (hzh (eH j)).2.1 (Or.inr (hab ▸ hyG))
           | inr l => exact congrArg Sum.inr (hzinj hab)
       let a : ∀ p : Sum J L, ClosedPointResidueField (q p) := fun p ↦
@@ -542,9 +543,9 @@ theorem exists_section_dependentLocus_subset_union_of_card_add_le_finrank
         rw [Fin.comp_snoc, Fin.comp_snoc] at hraw
         have hLI' := independent_snoc_add_smul
           (fun i ↦ valueAt y (sections i)) (valueAt y u) (valueAt y t)
-          (Ideal.Quotient.mk y.1.asIdeal f) hraw
+          (Ideal.Quotient.mk y.val.asIdeal f) hraw
         have hs_y : valueAt y s = valueAt y u +
-            Ideal.Quotient.mk y.1.asIdeal f • valueAt y t := by
+            Ideal.Quotient.mk y.val.asIdeal f • valueAt y t := by
           change valueAt y (u + f • t) = _
           rw [valueAt_add, valueAt_smul]
         have hLI_s : LinearIndependent (ClosedPointResidueField y)
@@ -569,7 +570,7 @@ theorem exists_section_dependentLocus_subset_union_of_card_add_le_finrank
             have hyZ : yg (eG j) ∈ Z := by
               rw [hj]
               exact (hyg ZG).1
-            have hfj : Ideal.Quotient.mk (yg (eG j)).1.asIdeal f = 1 :=
+            have hfj : Ideal.Quotient.mk (yg (eG j)).val.asIdeal f = 1 :=
               hf (Sum.inl j)
             have htj : valueAt (yg (eG j)) t = w (eG j) := ht (Sum.inr j)
             have hsv : valueAt (yg (eG j)) s =
@@ -593,7 +594,7 @@ theorem exists_section_dependentLocus_subset_union_of_card_add_le_finrank
             have hzZ : zh (eH l) ∈ Z := by
               rw [hl]
               exact (hzh ZH).1
-            have hfl : Ideal.Quotient.mk (zh (eH l)).1.asIdeal f = 0 :=
+            have hfl : Ideal.Quotient.mk (zh (eH l)).val.asIdeal f = 0 :=
               hf (Sum.inr l)
             have hsv : valueAt (zh (eH l)) s = valueAt (zh (eH l)) u := by
               change valueAt (zh (eH l)) (u + f • t) = _
@@ -644,14 +645,14 @@ private lemma closed_eq_empty_of_components_codimension_gt
 private lemma card_le_finrank_of_local_retraction
     {R : Type*} [CommRing R] {M : Type*} [AddCommGroup M] [Module R M]
     [Module.FinitePresentation R M] (x : ClosedPointSpace R) (r : ℕ)
-    (s : Fin r → LocalizedModule x.1.asIdeal.primeCompl M)
-    (p : LocalizedModule x.1.asIdeal.primeCompl M →ₗ[Localization x.1.asIdeal.primeCompl]
-      (Fin r → Localization x.1.asIdeal.primeCompl))
-    (hp : p.comp (Fintype.linearCombination (Localization x.1.asIdeal.primeCompl) s) =
+    (s : Fin r → LocalizedModule x.val.asIdeal.primeCompl M)
+    (p : LocalizedModule x.val.asIdeal.primeCompl M →ₗ[Localization x.val.asIdeal.primeCompl]
+      (Fin r → Localization x.val.asIdeal.primeCompl))
+    (hp : p.comp (Fintype.linearCombination (Localization x.val.asIdeal.primeCompl) s) =
       LinearMap.id) :
     r ≤ Module.finrank (ClosedPointResidueField x) (CanonicalQuotient M x) := by
   classical
-  let S := x.1.asIdeal.primeCompl
+  let S := x.val.asIdeal.primeCompl
   let L := Localization S
   have hpij (i j : Fin r) : p (s j) i = if i = j then 1 else 0 := by
     have h := congrFun (LinearMap.congr_fun hp (Pi.single j 1)) i
@@ -669,40 +670,40 @@ private lemma card_le_finrank_of_local_retraction
   choose phi t ht using hex
   choose mu hu using fun j ↦ IsLocalizedModule.surj S
     (LocalizedModule.mkLinearMap S M) (s j)
-  let q : R →+* ClosedPointResidueField x := Ideal.Quotient.mk x.1.asIdeal
-  have hunit (y : S) : IsUnit (q y.1) :=
-    isUnit_iff_ne_zero.mpr fun hy ↦ y.2 (Ideal.Quotient.eq_zero_iff_mem.mp hy)
+  let q : R →+* ClosedPointResidueField x := Ideal.Quotient.mk x.val.asIdeal
+  have hunit (y : S) : IsUnit (q y.val) :=
+    isUnit_iff_ne_zero.mpr fun hy ↦ y.property (Ideal.Quotient.eq_zero_iff_mem.mp hy)
   let rho : L →+* ClosedPointResidueField x := IsLocalization.lift hunit
   have hrho (a : R) : rho (algebraMap R L a) = q a := IsLocalization.lift_eq hunit a
   have heval (i j : Fin r) :
-      q (phi i (mu j).1) = q (t i).1 * q (mu j).2.1 * (if i = j then 1 else 0) := by
+      q (phi i (mu j).1) = q (t i).val * q (mu j).2.val * (if i = j then 1 else 0) := by
     have h := congrArg rho (LinearMap.congr_fun (ht i) (mu j).1)
     simp only [LinearMap.comp_apply, Algebra.linearMap_apply, ell, LinearMap.coe_restrictScalars,
       LinearMap.proj_apply, LinearMap.smul_apply, Submonoid.smul_def] at h
     rw [Algebra.smul_def, map_mul, hrho, hrho] at h
     have hp' : rho (p (LocalizedModule.mkLinearMap S M (mu j).1) i) =
-        q (mu j).2.1 * (if i = j then 1 else 0) := by
+        q (mu j).2.val * (if i = j then 1 else 0) := by
       rw [← hu j, LinearMap.map_smul_of_tower, Pi.smul_apply, Submonoid.smul_def, Algebra.smul_def,
         map_mul, hrho, hpij]
       split <;> simp
     rw [h, hp']
     ring
   let vec (j : Fin r) : CanonicalQuotient M x :=
-    (q (mu j).2.1)⁻¹ • (canonicalKernel M x).mkQ (sectionAt x (mu j).1)
+    (q (mu j).2.val)⁻¹ • (canonicalKernel M x).mkQ (sectionAt x (mu j).1)
   let dual (i : Fin r) : Module.Dual (ClosedPointResidueField x) (CanonicalQuotient M x) :=
-    (q (t i).1)⁻¹ • (canonicalKernel M x).liftQ (fiberFunctional x (phi i))
+    (q (t i).val)⁻¹ • (canonicalKernel M x).liftQ (fiberFunctional x (phi i))
       fun y hy ↦ (mem_canonicalKernel_iff x y).mp hy (phi i)
   have hli : LinearIndependent (ClosedPointResidueField x) vec := by
     apply LinearIndependent.of_pairwise_dual_eq_zero_one _ dual
     · intro i j hij
       simp only [dual, vec, LinearMap.smul_apply, map_smul]
-      change (q (mu j).2.1)⁻¹ * ((q (t i).1)⁻¹ *
+      change (q (mu j).2.val)⁻¹ * ((q (t i).val)⁻¹ *
         fiberFunctional x (phi i) (sectionAt x (mu j).1)) = 0
       rw [fiberFunctional_sectionAt, heval]
       simp [hij]
     · intro i
       simp only [dual, vec, LinearMap.smul_apply, map_smul]
-      change (q (mu i).2.1)⁻¹ * ((q (t i).1)⁻¹ *
+      change (q (mu i).2.val)⁻¹ * ((q (t i).val)⁻¹ *
         fiberFunctional x (phi i) (sectionAt x (mu i).1)) = 1
       rw [fiberFunctional_sectionAt, heval]
       simp [(hunit (t i)).ne_zero, (hunit (mu i).2).ne_zero]
@@ -719,10 +720,10 @@ theorem exists_linearEquiv_prod_of_local_free_summand_rank_gt_dimension
     (d : ℕ) (hdim : topologicalKrullDim (ClosedPointSpace R) ≤ (d : WithBot ℕ∞))
     (hlocal : ∀ x : ClosedPointSpace R,
       ∃ r : ℕ, d < r ∧
-        ∃ s : Fin r → LocalizedModule x.1.asIdeal.primeCompl M,
-          ∃ p : LocalizedModule x.1.asIdeal.primeCompl M →ₗ[Localization x.1.asIdeal.primeCompl]
-              (Fin r → Localization x.1.asIdeal.primeCompl),
-            p.comp (Fintype.linearCombination (Localization x.1.asIdeal.primeCompl) s) =
+        ∃ s : Fin r → LocalizedModule x.val.asIdeal.primeCompl M,
+          ∃ p : LocalizedModule x.val.asIdeal.primeCompl M →ₗ[Localization x.val.asIdeal.primeCompl]
+              (Fin r → Localization x.val.asIdeal.primeCompl),
+            p.comp (Fintype.linearCombination (Localization x.val.asIdeal.primeCompl) s) =
               LinearMap.id) :
     ∃ N : Submodule R M, Nonempty (M ≃ₗ[R] R × N) := by
   classical

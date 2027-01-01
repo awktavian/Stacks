@@ -142,7 +142,7 @@ theorem exists_finset_sup_eq (g : Idem C) (Q : Idem C → Prop)
     induction hz using Submodule.span_induction with
     | mem z hz =>
       by_cases hz' : z = 1 - (g : C)
-      · rw [hz', ← mul_assoc, sub_mul, one_mul, g.2.eq, sub_self, zero_mul]
+      · rw [hz', ← mul_assoc, sub_mul, one_mul, g.property.eq, sub_self, zero_mul]
       · have : z ∈ ((↑) : Idem C → C) '' (s : Set (Idem C)) := by
           rw [← Finset.coe_image, hs]
           exact Finset.mem_coe.mpr (Finset.mem_erase.mpr ⟨hz', hz⟩)
@@ -328,10 +328,11 @@ abbrev germIncl : GermIdx P ⥤ (Idem C)ᵒᵈ := Monotone.functor (f := Subtype
 /-- Two idempotents not in `𝔭` are both refined by their product, which is again not in `𝔭`
 since `𝔭` is prime. -/
 instance : IsDirected (GermIdx P) (· ≤ ·) :=
-  ⟨fun a b => ⟨⟨toDual (ofDual a.1 ⊓ ofDual b.1), fun h => by
+  ⟨fun a b => ⟨⟨toDual (ofDual a.val ⊓ ofDual b.val), fun h => by
     rcases Ideal.IsPrime.mem_or_mem ‹_› h with h | h
-    exacts [a.2 h, b.2 h]⟩, show ofDual a.1 ⊓ ofDual b.1 ≤ ofDual a.1 from inf_le_left,
-    show ofDual a.1 ⊓ ofDual b.1 ≤ ofDual b.1 from inf_le_right⟩⟩
+    exacts [a.property h, b.property h]⟩,
+    show ofDual a.val ⊓ ofDual b.val ≤ ofDual a.val from inf_le_left,
+    show ofDual a.val ⊓ ofDual b.val ≤ ofDual b.val from inf_le_right⟩⟩
 
 /-- The idempotent `1` is not in the prime `𝔭`. -/
 instance : Nonempty (GermIdx P) :=
@@ -342,7 +343,7 @@ instance : IsFiltered (GermIdx P) := inferInstance
 
 /-- A colimit cocone over the germs sends an element to the same value as its restriction. -/
 private theorem germ_ι_app_res {P : Ideal C} {F : (Idem C)ᵒᵈ ⥤ AddCommGrpCat.{w}}
-    {c : Cocone (germIncl P ⋙ F)} {e e' : GermIdx P} (h : e ≤ e') (x : F.obj e.1) :
+    {c : Cocone (germIncl P ⋙ F)} {e e' : GermIdx P} (h : e ≤ e') (x : F.obj e.val) :
     c.ι.app e' (res F h x) = c.ι.app e x :=
   ConcreteCategory.congr_hom (c.w (homOfLE h)) x
 
@@ -351,7 +352,7 @@ variable [UnivLE.{u, w}] {M N : (Idem C)ᵒᵈ ⥤ AddCommGrpCat.{w}}
 /-- Two elements have the same image in a colimit of germs iff they agree on a smaller
 idempotent not in `𝔭`. -/
 private theorem germ_ι_eq_iff {F : (Idem C)ᵒᵈ ⥤ AddCommGrpCat.{w}}
-    {c : Cocone (germIncl P ⋙ F)} (hc : IsColimit c) (e : GermIdx P) (x y : F.obj e.1) :
+    {c : Cocone (germIncl P ⋙ F)} (hc : IsColimit c) (e : GermIdx P) (x y : F.obj e.val) :
     c.ι.app e x = c.ι.app e y ↔ ∃ (e' : GermIdx P) (h : e ≤ e'), res F h x = res F h y := by
   have := preservesFilteredColimitsOfSize_of_univLE.{w, w, u, u} (forget AddCommGrpCat.{w})
   rw [Concrete.isColimit_rep_eq_iff_exists _ hc]
@@ -369,13 +370,13 @@ and only if `φ` is bijective on germs at `𝔭`. -/
 theorem bijective_desc_iff_isBijectiveAt (φ : M ⟶ N)
     {cM : Cocone (germIncl P ⋙ M)} (hcM : IsColimit cM)
     {cN : Cocone (germIncl P ⋙ N)} (hcN : IsColimit cN) (ψ : cM.pt ⟶ cN.pt)
-    (hψ : ∀ j, cM.ι.app j ≫ ψ = φ.app j.1 ≫ cN.ι.app j) :
+    (hψ : ∀ j, cM.ι.app j ≫ ψ = φ.app j.val ≫ cN.ι.app j) :
     Function.Bijective ψ ↔ IsBijectiveAt φ P := by
   have := preservesFilteredColimitsOfSize_of_univLE.{w, w, u, u}
     (forget AddCommGrpCat.{w})
-  have hψa : ∀ j x, ψ (cM.ι.app j x) = cN.ι.app j (φ.app j.1 x) := fun j x => by
+  have hψa : ∀ j x, ψ (cM.ι.app j x) = cN.ι.app j (φ.app j.val x) := fun j x => by
     rw [← ConcreteCategory.comp_apply, hψ, ConcreteCategory.comp_apply]
-  have hzeroM : ∀ (e : GermIdx P) (x : M.obj e.1), cM.ι.app e x = 0 ↔
+  have hzeroM : ∀ (e : GermIdx P) (x : M.obj e.val), cM.ι.app e x = 0 ↔
       ∃ (e' : GermIdx P) (h : e ≤ e'), res M h x = 0 := fun e x => by
     have := germ_ι_eq_iff P hcM e x 0
     rw [map_zero] at this
@@ -388,22 +389,22 @@ theorem bijective_desc_iff_isBijectiveAt (φ : M ⟶ N)
         rw [hψa, map_zero]
         exact (show φ.app (toDual e) m = 0 from hm) ▸ map_zero _)
       obtain ⟨e', h, h0⟩ := (hzeroM ⟨toDual e, he⟩ m).mp this
-      exact ⟨ofDual e'.1, h, e'.2, h0⟩
+      exact ⟨ofDual e'.val, h, e'.property, h0⟩
     · obtain ⟨z, hz⟩ := hsurj (cN.ι.app ⟨toDual e, he⟩ n)
       obtain ⟨j, y, rfl⟩ := Concrete.isColimit_exists_rep _ hcM z
       obtain ⟨k, hke, hkj⟩ := (inferInstance : IsDirected (GermIdx P) (· ≤ ·)).directed
         (⟨toDual e, he⟩ : GermIdx P) j
-      have h1 : cN.ι.app k (φ.app k.1 (res M hkj y)) = cN.ι.app k (res N hke n) := by
-        calc cN.ι.app k (φ.app k.1 (res M hkj y))
+      have h1 : cN.ι.app k (φ.app k.val (res M hkj y)) = cN.ι.app k (res N hke n) := by
+        calc cN.ι.app k (φ.app k.val (res M hkj y))
             = ψ (cM.ι.app k (res M hkj y)) := (hψa _ _).symm
           _ = ψ (cM.ι.app j y) := congrArg ψ (germ_ι_app_res hkj y)
           _ = cN.ι.app ⟨toDual e, he⟩ n := hz
           _ = cN.ι.app k (res N hke n) := (germ_ι_app_res hke n).symm
       obtain ⟨k', hk', hk'eq⟩ := (germ_ι_eq_iff P hcN k _ _).mp h1
-      refine ⟨ofDual k'.1, hke.trans hk', k'.2, res M (hkj.trans hk') y, ?_⟩
+      refine ⟨ofDual k'.val, hke.trans hk', k'.property, res M (hkj.trans hk') y, ?_⟩
       have h2 : res M (hkj.trans hk') y = res M hk' (res M hkj y) := (res_res M _ _ y).symm
       have h3 : res N (hke.trans hk') n = res N hk' (res N hke n) := (res_res N _ _ n).symm
-      have h4 := naturality_apply φ (e := ofDual k'.1) (f := ofDual k.1) hk' (res M hkj y)
+      have h4 := naturality_apply φ (e := ofDual k'.val) (f := ofDual k.val) hk' (res M hkj y)
       refine (congrArg _ h2).trans (h4.trans ?_)
       exact hk'eq.trans h3.symm
   · rintro ⟨hinj, hsurj⟩
@@ -411,14 +412,14 @@ theorem bijective_desc_iff_isBijectiveAt (φ : M ⟶ N)
     · obtain ⟨j, y, rfl⟩ := Concrete.isColimit_exists_rep _ hcM z
       rw [hψa] at hz
       obtain ⟨e', h, h0⟩ := (germ_ι_eq_iff P hcN j _ 0).mp (hz.trans (map_zero _).symm)
-      rw [show res N h (0 : N.obj j.1) = 0 from map_zero _] at h0
-      have h0'' : φ.app (toDual (ofDual e'.1)) (res M h y) = 0 :=
-        (naturality_apply φ (e := ofDual e'.1) (f := ofDual j.1) h y).trans h0
-      obtain ⟨e'', h', he'', h0'⟩ := hinj (ofDual e'.1) e'.2 _ h0''
+      rw [show res N h (0 : N.obj j.val) = 0 from map_zero _] at h0
+      have h0'' : φ.app (toDual (ofDual e'.val)) (res M h y) = 0 :=
+        (naturality_apply φ (e := ofDual e'.val) (f := ofDual j.val) h y).trans h0
+      obtain ⟨e'', h', he'', h0'⟩ := hinj (ofDual e'.val) e'.property _ h0''
       exact (hzeroM j y).mpr ⟨⟨toDual e'', he''⟩, h'.trans h,
         (res_res M h' h y).symm.trans h0'⟩
     · obtain ⟨j, y, rfl⟩ := Concrete.isColimit_exists_rep _ hcN z
-      obtain ⟨e', h, he', m, hm⟩ := hsurj (ofDual j.1) j.2 y
+      obtain ⟨e', h, he', m, hm⟩ := hsurj (ofDual j.val) j.property y
       refine ⟨cM.ι.app ⟨toDual e', he'⟩ m, ?_⟩
       rw [hψa]
       change cN.ι.app ⟨toDual e', he'⟩ _ = _

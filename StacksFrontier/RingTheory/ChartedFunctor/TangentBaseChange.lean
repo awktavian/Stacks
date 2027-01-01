@@ -126,12 +126,12 @@ def Tan.chartAlong (c : EtaleChart F) {ρ₀ : c.C ⟶ (quot P J).obj}
 @[simp]
 lemma Tan.chartAlong_apply (c : EtaleChart F) {ρ₀ : c.C ⟶ (quot P J).obj}
     (h : c.α.app (quot P J) ρ₀ = x) (w : Tan F P J x) (y : c.C) :
-    (Tan.chartAlong c h w).1 y = Tan.chartVec c h w y := rfl
+    (Tan.chartAlong c h w).val y = Tan.chartVec c h w y := rfl
 
 /-- Two derivations along an algebra map are equal iff they agree at every point. -/
 private lemma along_eq_iff {C A M : Type*} [CommRing C] [Algebra R C] [CommRing A]
     [Algebra R A] [AddCommGroup M] [Module A M] [Module R M] [IsScalarTower R A M]
-    {ρ : C →ₐ[R] A} {d d' : Derivation.along ρ M} : d = d' ↔ ∀ y, d.1 y = d'.1 y :=
+    {ρ : C →ₐ[R] A} {d d' : Derivation.along ρ M} : d = d' ↔ ∀ y, d.val y = d'.val y :=
   ⟨fun h _ => by rw [h], fun h => Subtype.ext (LinearMap.ext h)⟩
 
 /-- The chart description `Tan.chartAlong c h` of tangent vectors as derivations along the
@@ -140,7 +140,7 @@ lemma Tan.bijective_chartAlong (c : EtaleChart F) {ρ₀ : c.C ⟶ (quot P J).ob
     (h : c.α.app (quot P J) ρ₀ = x) : Function.Bijective (Tan.chartAlong c h) := by
   refine ⟨fun w w' hw => Tan.chartVec_injective c h ?_, fun d => ?_⟩
   · exact funext fun y => along_eq_iff.1 hw y
-  · obtain ⟨w, hw⟩ := Tan.exists_chartVec_eq c h d.1 d.2
+  · obtain ⟨w, hw⟩ := Tan.exists_chartVec_eq c h d.val d.property
     exact ⟨w, along_eq_iff.2 fun y => congrFun hw y⟩
 
 /-- **Base change of the tangent.** If the linearised map of conormal modules is bijective, so
@@ -162,21 +162,21 @@ theorem Tan.bijective_linMap (hμ : Function.Bijective (conormalLinMap f hJ N g)
       rw [conormalLinMap_tmul, conormalLinMap_tmul, mapCotangent_smul, smul_comm]
   let comp : Derivation.along ρ₀.hom (J.Cotangent ⊗[R] N) →ₗ[R]
       Derivation.along (ρ₀ ≫ (quotMap f hJ).hom).hom J'.Cotangent :=
-    { toFun := fun d => ⟨μ.toLinearMap ∘ₗ d.1, fun y y' => by
+    { toFun := fun d => ⟨μ.toLinearMap ∘ₗ d.val, fun y y' => by
         simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_coe]
-        rw [d.2 y y', _root_.map_add, hμs, hμs]
+        rw [d.property y y', _root_.map_add, hμs, hμs]
         rfl⟩
       map_add' := fun d d' => by ext y; simp
       map_smul' := fun r d => by ext y; simp }
   have hcomp : Function.Bijective comp := by
     refine ⟨fun d d' hd => ?_, fun d => ?_⟩
     · exact along_eq_iff.2 fun y => μ.injective (along_eq_iff.1 hd y)
-    · refine ⟨⟨μ.symm.toLinearMap ∘ₗ d.1, fun y y' => ?_⟩, ?_⟩
+    · refine ⟨⟨μ.symm.toLinearMap ∘ₗ d.val, fun y y' => ?_⟩, ?_⟩
       · simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_coe]
         apply μ.injective
         rw [μ.apply_symm_apply, _root_.map_add, hμs, hμs, μ.apply_symm_apply, μ.apply_symm_apply]
-        exact d.2 y y'
-      · exact along_eq_iff.2 fun y => μ.apply_symm_apply (d.1 y)
+        exact d.property y y'
+      · exact along_eq_iff.2 fun y => μ.apply_symm_apply (d.val y)
   have key : (Tan.chartAlong c h') ∘ₗ (Tan.linMap f hJ hx N g) =
       comp ∘ₗ (Derivation.alongRTensorHom ρ₀.hom J.Cotangent N) ∘ₗ
         (LinearMap.rTensor N (Tan.chartAlong c h)) := by

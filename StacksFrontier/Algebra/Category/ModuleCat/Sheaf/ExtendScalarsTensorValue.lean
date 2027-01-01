@@ -10,33 +10,29 @@ public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.PullbackTensor
 `A₂ ⊗_{A₁} (F ⊗_{A₁} G) ≅ (A₂ ⊗_{A₁} F) ⊗_{A₂} (A₂ ⊗_{A₁} G)`
 
 of base change along `θ : A₁ ⟶ A₂` with a tensor product of sheaves of modules. It is **step 6 of
-the chain of six bijections of Tag 03EL**, `Stacks.SheafOfModules.pullbackTensorHomEquiv`, and
-until now it was the one step of that chain accompanied by no formula: it is a three-fold
-composite of isomorphisms of sheaves of modules, and its first factor is used *inverted*, so
-nothing could be evaluated through it.
+the chain of six bijections of Tag 03EL**, `Stacks.SheafOfModules.pullbackTensorHomEquiv`. It is a
+three-fold composite of isomorphisms of sheaves of modules, and its first factor is used
+*inverted*, so nothing can be evaluated through it as it stands.
 
 This file removes that inversion. The first factor is
 `Stacks.Sheaves.RingedToposModules.extendScalarsSheafifyIso`, which is by construction the
 sheafification of `Stacks.PresheafOfModules.ChangeOfRings.changeOfRingsUnit`; composing the
 comparison with *that morphism* instead of inverting it leaves an identity in which the inverse
-does not appear, and whose right-hand side is a single `sheafification.map` of a morphism of
-**presheaves** of modules. That presheaf-level morphism does have a formula on sections: its
-first factor is `Stacks.PresheafOfModules.ChangeOfRings.changeOfRingsTensorObjIso`, whose
-components are `TensorProduct.AlgebraTensorModule.distribBaseChange` by
-`changeOfRingsTensorObjIso_hom_app`, carrying `a ⊗ₜ (x ⊗ₜ y)` to `(a ⊗ₜ x) ⊗ₜ (1 ⊗ₜ y)`, and its
-second is the tensor of the two sheafification units.
+does not appear, and whose right-hand side is a single sheafification of a morphism of
+**presheaves** of modules. That presheaf-level morphism does have a formula on sections: its first
+factor is `Stacks.PresheafOfModules.ChangeOfRings.changeOfRingsTensorObjIso`, whose components are
+`TensorProduct.AlgebraTensorModule.distribBaseChange` by `changeOfRingsTensorObjIso_hom_app`,
+carrying `a ⊗ₜ (x ⊗ₜ y)` to `(a ⊗ₜ x) ⊗ₜ (1 ⊗ₜ y)`, and its second is the tensor of two units of
+the sealed sheafification `Stacks.SheafOfModules.Tensor.sheafification`, which extension of
+scalars and the tensor product sheaf share.
 
 ## Main results
 
-* `Stacks.Sheaves.RingedToposModules.extendScalarsTensorIso_hom_eq`: the comparison as its three
+* `Stacks.Sheaves.RingedToposModules.extendScalarsTensorIso_hom_eq`: the comparison as its
   factors.
-* `Stacks.Sheaves.RingedToposModules.extendScalarsSheafifyIso_hom_eq`: the first factor is the
-  sheafification of `changeOfRingsUnit`.
-* `Stacks.Sheaves.RingedToposModules.extendScalarsSheafifyIso_hom_comp_extendScalarsTensorIso_hom`:
-  **the inverse eliminated.**
 * `Stacks.Sheaves.RingedToposModules.changeOfRingsUnit_comp_extendScalarsTensorIso_hom`: **the
-  value formula for step 6**, with the whole right-hand side one `sheafification.map` of an
-  explicit morphism of presheaves of modules.
+  value formula for step 6**, with the right-hand side one sheafification of an explicit morphism
+  of presheaves of modules.
 
 ## Implementation notes
 
@@ -44,9 +40,17 @@ second is the tensor of the two sheafification units.
 `e.hom ≫ e.inv ≫ h`, and `CategoryTheory.Iso.hom_inv_id_assoc` nevertheless does not apply by
 `rw`: the two occurrences of `e` are produced by different elaborations and agree only at
 *default* transparency, while `rw` unifies at `reducible`. The cancellation is therefore supplied
-as a term, which is the discipline this directory prescribes for the seams of a composite — the
-same reason `Stacks.Sheaves.DerivedPullback.pullbackTensorComparisonHom` exists at all. The last
-step of `changeOfRingsUnit_comp_extendScalarsTensorIso_hom` is a term for the same reason.
+as a term — it is `extendScalarsSheafifyIso_hom_comp_extendScalarsTensorIso_hom_cancelInv` of
+`StacksFrontier.Algebra.Category.ModuleCat.Sheaf.PullbackTensor` — and so is the last step of
+`changeOfRingsUnit_comp_extendScalarsTensorIso_hom`, which is the
+discipline this directory prescribes for the seams of a composite, the same reason
+`Stacks.Sheaves.DerivedPullback.pullbackTensorComparisonHom` exists at all.
+
+**Why the first factor of `changeOfRingsUnit_comp_extendScalarsTensorIso_hom` is ascribed.** The
+sheafification of `changeOfRingsUnit` lands in the sheafification of a change-of-rings presheaf,
+which is the extension of scalars of a sheafification only after unfolding
+`Stacks.Sheaves.RingedToposModules.extendScalars`. The ascription states that target, so that its
+composite with the comparison elaborates without unfolding.
 
 ## What this file does not contain
 
@@ -99,42 +103,22 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
 
 omit [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})] in
-/-- **The comparison of a base change with a tensor product, as its three factors**: the
+/-- **The comparison of a base change with a tensor product, as its factors**: the
 sheafification comparison of `extendScalarsSheafifyIso` inverted, the sheafification of the
-presheaf-level comparison of Tag 03CU, and the comparison of Tag 05NA. This is the definition,
+presheaf-level comparison of Tag 03CU, and the comparison
+`Stacks.SheafOfModules.Tensor.sheafificationTensorUnitIso` of Tag 05NA. This is the definition,
 restated so that a consumer need not unfold it. -/
 theorem extendScalarsTensorIso_hom_eq (F G : SheafOfModules.{w} (commRingSheaf J A₁ h₁)) :
     (extendScalarsTensorIso θ h₁ h₂ F G).hom =
       (extendScalarsSheafifyIso θ h₁ h₂ (F.val ⊗ G.val)).inv ≫
-        ((PresheafOfModules.sheafification (R := commRingSheaf J A₂ h₂) (𝟙 _)).map
-            (changeOfRingsTensorObjIso θ F.val G.val).hom ≫
-          (Stacks.SheafOfModules.TensorSheafification.tensorSheafifyIso A₂ h₂
-            ((changeOfRings θ).obj F.val) ((changeOfRings θ).obj G.val)).hom) :=
-  rfl
-
-omit [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})] in
-/-- **The sheafification comparison for a base change is the sheafification of
-`changeOfRingsUnit`.** `extendScalarsSheafifyIso` is by construction `asIso` of that morphism, so
-this is its defining equation, needed because the comparison of a tensor product uses it
-*inverted*. -/
-theorem extendScalarsSheafifyIso_hom_eq (P : PresheafOfModules.{w} (ringPresheaf A₁)) :
-    (extendScalarsSheafifyIso θ h₁ h₂ P).hom =
-      (PresheafOfModules.sheafification (R := commRingSheaf J A₂ h₂) (𝟙 _)).map
-        (changeOfRingsUnit θ h₁ P) :=
-  rfl
-
-omit [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})] in
-/-- **The inverse eliminated**: composing the comparison with the sheafification comparison —
-rather than inverting the latter — leaves the two factors which are not inverses of anything. -/
-theorem extendScalarsSheafifyIso_hom_comp_extendScalarsTensorIso_hom
-    (F G : SheafOfModules.{w} (commRingSheaf J A₁ h₁)) :
-    (extendScalarsSheafifyIso θ h₁ h₂ (F.val ⊗ G.val)).hom ≫
-        (extendScalarsTensorIso θ h₁ h₂ F G).hom =
-      (PresheafOfModules.sheafification (R := commRingSheaf J A₂ h₂) (𝟙 _)).map
+        (Stacks.SheafOfModules.Tensor.sheafification
+          ⟨A₂, Presheaf.isSheaf_of_isSheaf_comp _ A₂ (forget₂ CommRingCat RingCat) h₂⟩).map
           (changeOfRingsTensorObjIso θ F.val G.val).hom ≫
-        (Stacks.SheafOfModules.TensorSheafification.tensorSheafifyIso A₂ h₂
+        (Stacks.SheafOfModules.Tensor.sheafificationTensorUnitIso
+          ⟨A₂, Presheaf.isSheaf_of_isSheaf_comp _ A₂ (forget₂ CommRingCat RingCat) h₂⟩
           ((changeOfRings θ).obj F.val) ((changeOfRings θ).obj G.val)).hom :=
-  (extendScalarsSheafifyIso θ h₁ h₂ (F.val ⊗ G.val)).hom_inv_id_assoc _
+  (Iso.eq_inv_comp (extendScalarsSheafifyIso θ h₁ h₂ (F.val ⊗ G.val))).2
+    (extendScalarsSheafifyIso_hom_comp_extendScalarsTensorIso_hom_cancelInv θ h₁ h₂ F G)
 
 omit [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})] in
 /-- **The value formula for step 6 of the chain of Tag 03EL.** The comparison
@@ -143,29 +127,38 @@ omit [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})] in
 
 composed with the sheafification of `changeOfRingsUnit` is the sheafification of a single
 morphism of **presheaves** of modules: the presheaf-level base change comparison of Tag 03CU
-followed by the tensor of the two sheafification units.
+followed by the tensor of the two units of the sealed sheafification with the forgetful functor
+as right adjoint (`Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction`).
 
-This is what step 6 was missing. Both factors on the right have a formula on sections — the first
-is `TensorProduct.AlgebraTensorModule.distribBaseChange` in each component by
+This is what step 6 was missing. Both factors of the presheaf-level morphism have a formula on
+sections — the first is `TensorProduct.AlgebraTensorModule.distribBaseChange` in each component by
 `Stacks.PresheafOfModules.ChangeOfRings.changeOfRingsTensorObjIso_hom_app`, carrying
-`a ⊗ₜ (x ⊗ₜ y)` to `(a ⊗ₜ x) ⊗ₜ (1 ⊗ₜ y)`, and the second is a tensor of sheafification units —
-so an identity of morphisms out of a base-changed tensor product can now be checked past step 6.
-The left-hand side carries the comparison, the right-hand side does not. -/
+`a ⊗ₜ (x ⊗ₜ y)` to `(a ⊗ₜ x) ⊗ₜ (1 ⊗ₜ y)`, and the second is a tensor of sheafification units — so
+an identity of morphisms out of a base-changed tensor product can now be checked past step 6. The
+left-hand side carries the comparison, the right-hand side does not. -/
 theorem changeOfRingsUnit_comp_extendScalarsTensorIso_hom
     (F G : SheafOfModules.{w} (commRingSheaf J A₁ h₁)) :
-    (PresheafOfModules.sheafification (R := commRingSheaf J A₂ h₂) (𝟙 _)).map
-          (changeOfRingsUnit θ h₁ (F.val ⊗ G.val)) ≫
+    ((Stacks.SheafOfModules.Tensor.sheafification
+          ⟨A₂, Presheaf.isSheaf_of_isSheaf_comp _ A₂ (forget₂ CommRingCat RingCat) h₂⟩).map
+          (changeOfRingsUnit θ h₁ (F.val ⊗ G.val)) : _ ⟶ (extendScalars J θ h₁ h₂).obj
+            ((Stacks.SheafOfModules.Tensor.sheafification
+              ⟨A₁, Presheaf.isSheaf_of_isSheaf_comp _ A₁ (forget₂ CommRingCat RingCat) h₁⟩).obj
+              (F.val ⊗ G.val))) ≫
         (extendScalarsTensorIso θ h₁ h₂ F G).hom =
-      (PresheafOfModules.sheafification (R := commRingSheaf J A₂ h₂) (𝟙 _)).map
-        ((changeOfRingsTensorObjIso θ F.val G.val).hom ≫
-          ((PresheafOfModules.sheafificationAdjunction
-              (R := commRingSheaf J A₂ h₂) (𝟙 _)).unit.app ((changeOfRings θ).obj F.val) ⊗ₘ
-            (PresheafOfModules.sheafificationAdjunction
-              (R := commRingSheaf J A₂ h₂) (𝟙 _)).unit.app ((changeOfRings θ).obj G.val))) := by
-  refine (extendScalarsSheafifyIso_hom_comp_extendScalarsTensorIso_hom θ h₁ h₂ F G).trans ?_
-  rw [Stacks.SheafOfModules.TensorSheafification.tensorSheafifyIso_hom_eq]
-  exact ((PresheafOfModules.sheafification
-    (R := commRingSheaf J A₂ h₂) (𝟙 _)).map_comp _ _).symm
+      (Stacks.SheafOfModules.Tensor.sheafification
+          ⟨A₂, Presheaf.isSheaf_of_isSheaf_comp _ A₂ (forget₂ CommRingCat RingCat) h₂⟩).map
+          ((changeOfRingsTensorObjIso θ F.val G.val).hom ≫
+            PresheafOfModules.tensorHom (O := A₂)
+              ((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction
+                ⟨A₂, Presheaf.isSheaf_of_isSheaf_comp _ A₂ (forget₂ CommRingCat RingCat)
+                  h₂⟩).unit.app ((changeOfRings θ).obj F.val))
+              ((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction
+                ⟨A₂, Presheaf.isSheaf_of_isSheaf_comp _ A₂ (forget₂ CommRingCat RingCat)
+                  h₂⟩).unit.app ((changeOfRings θ).obj G.val))) :=
+  (extendScalarsSheafifyIso_hom_comp_extendScalarsTensorIso_hom_cancelInv θ h₁ h₂ F G).trans
+    ((Stacks.SheafOfModules.Tensor.sheafification
+      ⟨A₂, Presheaf.isSheaf_of_isSheaf_comp _ A₂ (forget₂ CommRingCat RingCat) h₂⟩).map_comp
+        _ _).symm
 
 end ExtendScalarsValue
 

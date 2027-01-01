@@ -37,7 +37,7 @@ Stacks 07FH (`Stacks.Smoothing.exists_mvPolynomial_flat_localization`), so the h
 are available. What the result says is that the subring `D'` wanted by clauses (2)–(3) cannot be
 obtained by making its residue field large: a subring whose residues exhaust `κ(𝔮)` is the whole
 of `T`, and `k[y]_𝔭/𝔭^n → Λ_𝔮/𝔮^nΛ_𝔮` is not essentially smooth in general — that is the content
-of `Stacks.Smoothing.perfectClosure_le_of_isSeparableExtension`, which forbids `κ(𝔮)/κ(𝔭)` from
+of `Stacks.Smoothing.perfectClosure_le_of_isTranscendentalSeparable`, which forbids `κ(𝔮)/κ(𝔭)` from
 being separable. So the residue field `L` of `D'` is a *proper* subfield of `κ(𝔮)` and the
 containment `E ⊆ D'` of clause (3) is a genuine condition on the coordinates of the elements of
 `E`, not a consequence of their residues lying in `L`.

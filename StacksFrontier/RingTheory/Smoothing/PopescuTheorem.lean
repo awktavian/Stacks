@@ -53,8 +53,8 @@ section Field
 
 /-- Over a field of characteristic zero every field extension is separable: the base is perfect,
 so each finitely generated subextension is separably generated. -/
-private theorem isSeparableExtension_of_ringChar_eq_zero (k K : Type u) [Field k] [Field K]
-    [Algebra k K] (h : ringChar k = 0) : Algebra.IsSeparableExtension k K := by
+private theorem isTranscendentalSeparable_of_ringChar_eq_zero (k K : Type u) [Field k] [Field K]
+    [Algebra k K] (h : ringChar k = 0) : Algebra.IsTranscendentalSeparable k K := by
   let : CharP k 0 := h ▸ inferInstanceAs (CharP k (ringChar k))
   let : CharZero k := CharP.charP_to_charZero k
   refine ⟨fun F _ ↦ ⟨?_⟩⟩
@@ -142,9 +142,9 @@ private theorem exists_smooth_factorization_of_isGeometricallyRegular
           -- Lemma `07FE` applies.
           let : IsRegularLocalRing (Localization.AtPrime q) :=
             IsRegularRing.isRegularLocalRing_of_isLocalization q (Localization.AtPrime q)
-          let : Algebra.IsSeparableExtension k q.ResidueField :=
-            isSeparableExtension_of_ringChar_eq_zero k q.ResidueField hchar
-          exact canBeResolved_of_isRegularLocalRing_of_isSeparableExtension k A Λ q hqRad
+          let : Algebra.IsTranscendentalSeparable k q.ResidueField :=
+            isTranscendentalSeparable_of_ringChar_eq_zero k q.ResidueField hchar
+          exact canBeResolved_of_isRegularLocalRing_of_isTranscendentalSeparable k A Λ q hqRad
         · -- Characteristic `p > 0`: this is Lemma `07FJ`.
           exact canBeResolvedInPositiveCharacteristic k A Λ (ringChar k)
             (Nat.pos_of_ne_zero hchar) q hqRad

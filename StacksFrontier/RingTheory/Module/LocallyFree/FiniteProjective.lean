@@ -71,7 +71,7 @@ private theorem span_image_mkLinearMap_away_mul (a b : R) (s : Set M)
   rw [Submodule.span_image_eq_top_iff _ (Submonoid.powers (a * b)) _ s]
   intro m
   obtain ⟨t, ht⟩ := h m
-  obtain ⟨n, hn⟩ := t.2
+  obtain ⟨n, hn⟩ := t.property
   have hn' : (a : R) ^ n = (t : R) := hn
   refine ⟨⟨(a * b) ^ n, n, rfl⟩, ?_⟩
   change ((a * b) ^ n : R) • m ∈ _
@@ -245,7 +245,7 @@ public theorem solution (R : Type u) [CommRing R] (M : Type v)
       exists_free_away_of_flat_of_finitePresentation 𝔪 h𝔪.isPrime
   tfae_have 7 → 6 := by
     rintro ⟨s, hs, h⟩
-    exact ⟨Module.Finite.of_localizationSpan s hs fun g ↦ (h g g.2).2, s, hs,
+    exact ⟨Module.Finite.of_localizationSpan s hs fun g ↦ (h g g.property).2, s, hs,
       fun g hg ↦ (h g hg).1⟩
   tfae_have 6 → 7 := by
     rintro ⟨_, s, hs, h⟩
@@ -254,12 +254,12 @@ public theorem solution (R : Type u) [CommRing R] (M : Type v)
     rintro ⟨s, hs, h⟩
     have : Module.FinitePresentation R M :=
       Module.FinitePresentation.of_localizationSpan s hs fun g ↦ by
-        have := (h g g.2).1
-        have := (h g g.2).2
+        have := (h g g.property).1
+        have := (h g g.property).2
         exact Module.finitePresentation_of_projective _ _
     refine ⟨inferInstance, Module.flat_of_localized_span R M s hs fun g ↦ ?_⟩
-    have := (h g g.2).1
-    exact (flat_iff_flat_localization (Submonoid.powers g.1) (Localization.Away g.1) _).2
+    have := (h g g.property).1
+    exact (flat_iff_flat_localization (Submonoid.powers g.val) (Localization.Away g.val) _).2
       inferInstance
   tfae_have 1 → 8 := by
     rintro ⟨_, _⟩

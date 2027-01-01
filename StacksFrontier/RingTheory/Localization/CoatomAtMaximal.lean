@@ -74,7 +74,7 @@ theorem eq_of_localized₀_le_of_smul_top_le {N P : Submodule A X}
   refine le_antisymm hNP fun x hx => ?_
   obtain ⟨t, ht⟩ := exists_smul_mem_of_mem_localized₀ 𝔪.primeCompl f
     (h (map_le_localized₀ 𝔪.primeCompl f P (mem_map_of_mem hx)))
-  obtain ⟨y, i, hi, hyi⟩ := (‹𝔪.IsMaximal›).exists_inv t.2
+  obtain ⟨y, i, hi, hyi⟩ := (‹𝔪.IsMaximal›).exists_inv t.property
   have hsplit : x = y • ((t : A) • x) + i • x := by
     rw [smul_smul, ← add_smul, hyi, one_smul]
   exact hsplit ▸ N.add_mem (N.smul_mem _ ht) (hsmul (smul_mem_smul hi mem_top))

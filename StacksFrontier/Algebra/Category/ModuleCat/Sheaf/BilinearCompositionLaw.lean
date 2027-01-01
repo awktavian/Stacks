@@ -143,7 +143,7 @@ theorem inverseImageBilinearEquiv_comp
           ((inverseImageModules (ψ.comp φ) O).obj G) ⟶
           moduleSheaf (inverseImageRingSheaf (ψ.comp φ) O) N //
       IsBilinearPairing (inverseImageRingSheaf (ψ.comp φ) O) q }) :
-    (inverseImageBilinearEquiv (ψ.comp φ) O F G N q).1 =
+    (inverseImageBilinearEquiv (ψ.comp φ) O F G N q).val =
       ψ.adj.homEquiv (moduleSheaf O F ⨯ moduleSheaf O G)
           (φ.pushforward.obj (moduleSheaf (inverseImageRingSheaf (ψ.comp φ) O) N))
         (prodComparison ψ.inverseImage (moduleSheaf O F) (moduleSheaf O G) ≫
@@ -151,8 +151,8 @@ theorem inverseImageBilinearEquiv_comp
               ψ.inverseImage.obj (moduleSheaf O G))
               (moduleSheaf (inverseImageRingSheaf (ψ.comp φ) O) N)
             (prodComparison φ.inverseImage (ψ.inverseImage.obj (moduleSheaf O F))
-              (ψ.inverseImage.obj (moduleSheaf O G)) ≫ q.1)) :=
-  inverseImagePairingEquiv_comp φ ψ O F G N q.1
+              (ψ.inverseImage.obj (moduleSheaf O G)) ≫ q.val)) :=
+  inverseImagePairingEquiv_comp φ ψ O F G N q.val
 
 end Comp
 

@@ -221,7 +221,7 @@ theorem algClosedBase_isIntegral_of_relation (Ω : Type*) [Field Ω] (Ebar : Typ
   refine ⟨∑ j ∈ Finset.range (d+1), Polynomial.C (c j) * Polynomial.X ^ j, ?_, ?_⟩
   · intro hp
     apply hcd
-    have := congrArg (fun q => Polynomial.coeff q d) hp
+    have := congrArg (fun q : Polynomial Ω => q.coeff d) hp
     simpa [Polynomial.finsetSum_coeff, Polynomial.coeff_C_mul, Polynomial.coeff_X_pow,
       Finset.sum_ite_eq'] using this
   · rw [map_sum, ← hroot]

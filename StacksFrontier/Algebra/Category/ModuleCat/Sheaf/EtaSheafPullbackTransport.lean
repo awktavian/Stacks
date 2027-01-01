@@ -49,9 +49,6 @@ cannot match `Category.assoc` in them; such squares are assembled by `Eq.trans`.
 
 @[expose] public noncomputable section
 
-attribute [local instance_reducible] TopCat.Sheaf CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf Stacks.SheafOfModules.TensorSheafification.structureSheaf
-
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
 
 open Stacks.RingedSpace (pullbackFunctor)

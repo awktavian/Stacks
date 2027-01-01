@@ -372,7 +372,7 @@ include hag ht in
 an extension datum into the range of `b`. -/
 theorem map_mem_range_of_mem_extSubmodule (z : extSubmodule a t) :
     g (z : T) ∈ LinearMap.range b := by
-  obtain ⟨c, l, h⟩ := (mem_extSubmodule a t).1 z.2
+  obtain ⟨c, l, h⟩ := (mem_extSubmodule a t).1 z.property
   exact ⟨∑ j, l j • y j, h ▸ (apply_add_sum_smul_eq a t g b y hag ht c l).symm⟩
 
 variable (hb : Function.Injective b)
@@ -422,7 +422,7 @@ theorem exists_extInl_eq_of_extProj_eq_zero {p : ℕ} (κ : Fin p → (Fin m →
     (x : Fin p → M) (hx : ∀ i, a (x i) = ∑ j, κ i j • t j)
     (z : extSubmodule a t) (hz : extProj a t g b y hag ht hb z = 0) :
     ∃ c : M, extInl a t c = z := by
-  obtain ⟨c, l, hcl⟩ := (mem_extSubmodule a t).1 z.2
+  obtain ⟨c, l, hcl⟩ := (mem_extSubmodule a t).1 z.property
   have hl0 : (Fintype.linearCombination Λ y) l = 0 := by
     refine hb ?_
     have h1 : b ((Fintype.linearCombination Λ y) l) = g (z : T) := by
@@ -580,7 +580,7 @@ theorem isConstantFGOver_X₂_of_lifts (hS : S.ShortExact) {Z : C}
     (ModuleCat.ofHom (extSubmodule aL t).subtype)
   have hθ' : ∀ z : extSubmodule aL t,
       (θ.hom.app (op (Over.mk (𝟙 Z)))).hom
-        ((sliceUnit J Λ Z (ModuleCat.of Λ (extSubmodule aL t))).hom z) = z.1 := fun z =>
+        ((sliceUnit J Λ Z (ModuleCat.of Λ (extSubmodule aL t))).hom z) = z.val := fun z =>
     ConcreteCategory.congr_hom hθ z
   -- the two squares
   have hc₁ : α.hom ≫ (J.overPullback (ModuleCat.{max u v w} Λ) Z).map S.f =
@@ -682,7 +682,7 @@ theorem trivSieve_X₂_mem (hS : S.ShortExact) {Y₀ : C}
   have hgz : ∀ i : Fin p,
       (S.g.hom.app (op Z₁)).hom (∑ j, ((κ' i : Fin m → Λ) j) • t j) = 0 := by
     intro i
-    have h2 : (Fintype.linearCombination Λ y) (κ' i : Fin m → Λ) = 0 := (κ' i).2
+    have h2 : (Fintype.linearCombination Λ y) (κ' i : Fin m → Λ) = 0 := (κ' i).property
     rw [Fintype.linearCombination_apply] at h2
     calc (S.g.hom.app (op Z₁)).hom (∑ j, ((κ' i : Fin m → Λ) j) • t j)
         = ∑ j, ((κ' i : Fin m → Λ) j) • (trivSection β (Over.mk ww)).hom (y j) := by

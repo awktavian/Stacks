@@ -254,8 +254,8 @@ theorem mk_one_mem_range (n : N) :
     rw [coe_baseRingHom, ← e.symm_apply_apply t, het, ← map_mul, ← map_add, ← Algebra.smul_def,
       ← map_smul, ← map_add, S.j_p_add_q_smul]
   have hmem : (baseRingHom 𝒜 e he (S.q n) : A) * t ∈ 𝒜 (1 • 1) := by
-    simpa using SetLike.mul_mem_graded (baseRingHom 𝒜 e he (S.q n)).2 ht
-  rw [← away_mk_mul_self 𝒜 ht _ (baseRingHom 𝒜 e he (S.q n)).2 hmem]
+    simpa using SetLike.mul_mem_graded (baseRingHom 𝒜 e he (S.q n)).property ht
+  rw [← away_mk_mul_self 𝒜 ht _ (baseRingHom 𝒜 e he (S.q n)).property hmem]
   exact (away_mk_eq_add 𝒜 ht _ _ _ hsplit).symm
 
 include het in

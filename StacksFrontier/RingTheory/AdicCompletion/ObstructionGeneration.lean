@@ -129,7 +129,7 @@ theorem exists_eventual_sum_shift_of_adicCompletion [IsNoetherianRing A]
   let B := AdicCompletion I A
   let N : ℕ → Type w := fun n => P n
   let ν : L → ∀ n, N n →ₗ[B] N (n + 1) := fun l n =>
-    ((μ l n).comp (P n).subtype).codRestrict (P (n + 1)) fun x => hPμ l n x x.2
+    ((μ l n).comp (P n).subtype).codRestrict (P (n + 1)) fun x => hPμ l n x x.property
   let DB : ∀ n, Submodule B (O n) := fun n =>
     { carrier := D n
       add_mem' := (D n).add_mem
@@ -140,7 +140,7 @@ theorem exists_eventual_sum_shift_of_adicCompletion [IsNoetherianRing A]
   obtain ⟨c, hc⟩ := Stacks.CommutingShifts.exists_eventual_sum_shift (A := B) (N := N) ν
     (fun l l' n x => Subtype.ext (hcomm l l' n x))
     (fun n x => by
-      obtain ⟨y, hy, hsum⟩ := hPgen n x x.2
+      obtain ⟨y, hy, hsum⟩ := hPgen n x x.property
       refine ⟨fun l => ⟨y l, hy l⟩, Subtype.ext ?_⟩
       rw [hsum, Submodule.coe_sum]
       rfl)
@@ -196,7 +196,7 @@ omit [IsNoetherianRing A] [Fintype L] in
 /-- The completed shifts carry `P_n` into `P_{n+1}`. -/
 theorem map_mem_obstructionSpan (hfI : ∀ l, f l ∈ I)
     (hρμ : ∀ l n (a : ↥(I ^ (n + 1))), (ρ l n).comp (μ n a) =
-      μ (n + 1) ⟨f l * a, by rw [pow_succ']; exact Ideal.mul_mem_mul (hfI l) a.2⟩)
+      μ (n + 1) ⟨f l * a, by rw [pow_succ']; exact Ideal.mul_mem_mul (hfI l) a.property⟩)
     (l : L) (n : ℕ) {x : AdicCompletion I (E n)} (hx : x ∈ obstructionSpan μ n) :
     AdicCompletion.map I (ρ l n) x ∈ obstructionSpan μ (n + 1) := by
   refine Submodule.iSup_induction _ (motive := fun x => AdicCompletion.map I (ρ l n) x ∈
@@ -215,7 +215,7 @@ theorem exists_eq_sum_map_of_mem_obstructionSpan (hf : I = Ideal.span (Set.range
     (hρμ : ∀ l n (a : ↥(I ^ (n + 1))), (ρ l n).comp (μ n a) =
       μ (n + 1) ⟨f l * a, by
         rw [pow_succ']
-        exact Ideal.mul_mem_mul (hf ▸ Ideal.subset_span ⟨l, rfl⟩) a.2⟩)
+        exact Ideal.mul_mem_mul (hf ▸ Ideal.subset_span ⟨l, rfl⟩) a.property⟩)
     (n : ℕ) {x : AdicCompletion I (E (n + 1))} (hx : x ∈ obstructionSpan μ (n + 1)) :
     ∃ y : L → AdicCompletion I (E n), (∀ l, y l ∈ obstructionSpan μ n) ∧
       x = ∑ l, AdicCompletion.map I (ρ l n) (y l) := by
@@ -247,7 +247,7 @@ theorem exists_eq_sum_map_of_mem_obstructionSpan (hf : I = Ideal.span (Set.range
   rintro _ ⟨v, rfl⟩
   have ha : (a : A) ∈ I ^ (n + 1) • Submodule.span A (Set.range f) := by
     rw [← Ideal.span, ← hf, Ideal.smul_eq_mul, ← pow_succ]
-    exact a.2
+    exact a.property
   obtain ⟨c, hc, hsum⟩ := (Submodule.mem_ideal_smul_span_iff_exists_sum _ _ _).mp ha
   have hdecomp : a = ∑ l, (⟨f l * c l, by
       rw [pow_succ']
@@ -281,7 +281,7 @@ theorem finite_obstructionSpan_zero [Finite L] (hf : I = Ideal.span (Set.range f
     rintro _ ⟨v, rfl⟩
     have ha : (a : A) ∈ Submodule.span A (Set.range f) := by
       rw [← Ideal.span, ← hf]
-      simpa using a.2
+      simpa using a.property
     obtain ⟨c, hc⟩ := Submodule.mem_span_range_iff_exists_fun A |>.mp ha
     have hdecomp : a = ∑ l, c l • (⟨f l, hf1 l⟩ : ↥(I ^ (0 + 1))) := by
       apply Subtype.ext
@@ -303,7 +303,7 @@ theorem exists_eventual_sum_shift_of_obstructionSpan (hf : I = Ideal.span (Set.r
     (hρμ : ∀ l n (a : ↥(I ^ (n + 1))), (ρ l n).comp (μ n a) =
       μ (n + 1) ⟨f l * a, by
         rw [pow_succ']
-        exact Ideal.mul_mem_mul (hf ▸ Ideal.subset_span ⟨l, rfl⟩) a.2⟩)
+        exact Ideal.mul_mem_mul (hf ▸ Ideal.subset_span ⟨l, rfl⟩) a.property⟩)
     (hρcomm : ∀ l l' n, (ρ l (n + 1)).comp (ρ l' n) = (ρ l' (n + 1)).comp (ρ l n))
     (D : ∀ n, Submodule A (AdicCompletion I (E n)))
     (hDP : ∀ n, D n ≤ (obstructionSpan μ n).restrictScalars A)

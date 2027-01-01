@@ -176,7 +176,7 @@ def leftMulAlong (φ : A.Hom B) {n : ℤ} (a : A.grading n) :
 
 /-- The underlying map of `leftMulAlong φ a` sends `x` to `φ a * x`. -/
 @[simp] theorem leftMulAlong_val_apply (φ : A.Hom B) {n : ℤ} (a : A.grading n) (x : B.A) :
-    (leftMulAlong φ a).1 x = φ.toAlgebraHom (a : A.A) * x := rfl
+    (leftMulAlong φ a).val x = φ.toAlgebraHom (a : A.A) * x := rfl
 
 /-- The left differential graded action of `A` on the complex underlying the regular right
 differential graded `B`-module, by multiplication through `φ`. -/
@@ -209,7 +209,7 @@ def regularBimoduleStructure (φ : A.Hom B) : BimoduleStructure A B (regularModu
 theorem regularBimoduleStructure_action (φ : A.Hom B) (n p : ℤ) (a : A.grading n)
     (x : (regularModule B).grading p) :
     ((show (regularModule B).grading (p + n) from
-      ((regularBimoduleStructure φ).1.action n a).v p (p + n) (by omega) x) :
+      ((regularBimoduleStructure φ).val.action n a).v p (p + n) (by omega) x) :
         (regularModule B).M) = φ.toAlgebraHom (a : A.A) * (x : B.A) :=
   regularLeftActionCochain_apply φ n p a x
 
@@ -239,28 +239,28 @@ def regularHomogeneousMapₗ (P : DifferentialGradedModule B) (n : ℤ) :
 /-- The homogeneous map attached to `x` sends `b` to `x b`. -/
 @[simp] theorem regularHomogeneousMapₗ_apply (P : DifferentialGradedModule B) (n : ℤ)
     (x : P.grading n) (b : B.A) :
-    (regularHomogeneousMapₗ P n x).1 b = MulOpposite.op b • (x : P.M) := rfl
+    (regularHomogeneousMapₗ P n x).val b = MulOpposite.op b • (x : P.M) := rfl
 
 /-- Evaluation at the unit of `B`, from the degree-`n` homogeneous right `B`-linear maps out of
 the regular module to the degree-`n` part of the target. -/
 def regularEvaluationₗ (P : DifferentialGradedModule B) (n : ℤ) :
     HomogeneousMap B (regularModule B) P n →ₗ[R] P.grading n where
-  toFun f := ⟨f.1 1, by
-    simpa only [zero_add] using f.2.1 0 1 (SetLike.one_mem_graded B.grading)⟩
+  toFun f := ⟨f.val 1, by
+    simpa only [zero_add] using f.property.1 0 1 (SetLike.one_mem_graded B.grading)⟩
   map_add' _ _ := Subtype.ext rfl
   map_smul' _ _ := Subtype.ext rfl
 
 /-- `regularEvaluationₗ P n f` is the value of `f` at the unit of `B`. -/
 @[simp] theorem regularEvaluationₗ_apply (P : DifferentialGradedModule B) (n : ℤ)
     (f : HomogeneousMap B (regularModule B) P n) :
-    (regularEvaluationₗ P n f : P.M) = f.1 1 := rfl
+    (regularEvaluationₗ P n f : P.M) = f.val 1 := rfl
 
 /-- A homogeneous right `B`-linear map out of the regular module is multiplication of its value
 at the unit: `f b = f(1) b`. -/
 theorem regularHomogeneousMap_eq_smul_one (P : DifferentialGradedModule B) (n : ℤ)
     (f : HomogeneousMap B (regularModule B) P n) (b : B.A) :
-    f.1 b = MulOpposite.op b • f.1 1 := by
-  have h := f.2.2 b (1 : B.A)
+    f.val b = MulOpposite.op b • f.val 1 := by
+  have h := f.property.2 b (1 : B.A)
   rwa [show MulOpposite.op b • (1 : (regularModule B).M) = b by
     rw [MulOpposite.smul_eq_mul_unop, MulOpposite.unop_op, one_mul]] at h
 
@@ -280,12 +280,12 @@ def regularHomogeneousEquiv (P : DifferentialGradedModule B) (n : ℤ) :
 /-- The homogeneous map `regularHomogeneousEquiv P n x` sends `b` to `x b`. -/
 @[simp] theorem regularHomogeneousEquiv_apply (P : DifferentialGradedModule B) (n : ℤ)
     (x : P.grading n) (b : B.A) :
-    (regularHomogeneousEquiv P n x).1 b = MulOpposite.op b • (x : P.M) := rfl
+    (regularHomogeneousEquiv P n x).val b = MulOpposite.op b • (x : P.M) := rfl
 
 /-- The inverse of `regularHomogeneousEquiv P n` is evaluation at the unit of `B`. -/
 @[simp] theorem regularHomogeneousEquiv_symm_apply (P : DifferentialGradedModule B) (n : ℤ)
     (f : HomogeneousMap B (regularModule B) P n) :
-    ((regularHomogeneousEquiv P n).symm f : P.M) = f.1 1 := rfl
+    ((regularHomogeneousEquiv P n).symm f : P.M) = f.val 1 := rfl
 
 /-! ### Restriction of scalars as a functor, and its descent to the derived category -/
 
@@ -469,8 +469,8 @@ def regularHomModuleData (φ : A.Hom B) (P : DifferentialGradedModule B) :
   map_d n f :=
     Subtype.ext (LinearMap.ext fun b => op_smul_d_eq_sub_gradedSign P n f.property b)
   map_smul n m p f a x :=
-    (op_smul_op_smul_eq_op_mul φ P f.1 (a : A.A) (x : B.A)).trans
-      (congrArg ((regularHomogeneousEquiv P n) f).1
+    (op_smul_op_smul_eq_op_mul φ P f.val (a : A.A) (x : B.A)).trans
+      (congrArg ((regularHomogeneousEquiv P n) f).val
         (regularBimoduleStructure_action φ m p a x).symm)
 
 /-- The chosen presentation of the internal hom out of the regular differential graded
@@ -496,8 +496,8 @@ def homModuleRegularIso (φ : A.Hom B) (P : DifferentialGradedModule B) :
 the value at `1` of the homogeneous map it presents. -/
 theorem homModuleRegularIso_hom_apply (φ : A.Hom B) (P : DifferentialGradedModule B) (n : ℤ)
     (g : (regularHomPresentation φ P).module.grading n) :
-    ((regularHomPresentation φ P).homogeneousEquiv n g).1 1 =
-      (homModuleRegularIso φ P).hom.toFun g.1 :=
+    ((regularHomPresentation φ P).homogeneousEquiv n g).val 1 =
+      (homModuleRegularIso φ P).hom.toFun g.val :=
   (HomModuleData.compareHom_apply_grading (regularHomPresentation φ P)
     (regularHomModuleData φ P) n g).symm
 
@@ -505,23 +505,23 @@ theorem homModuleRegularIso_hom_apply (φ : A.Hom B) (P : DifferentialGradedModu
 theorem regularHomFunctor_map_apply_grading (φ : A.Hom B)
     {P P' : DifferentialGradedModule B} (f : P ⟶ P') (n : ℤ)
     (g : (regularHomPresentation φ P).module.grading n) :
-    ((regularHomFunctor φ).map f).toFun g.1 =
+    ((regularHomFunctor φ).map f).toFun g.val =
       (((regularHomPresentation φ P').homogeneousEquiv (0 + n)).symm
-        (homogeneousMapComp B (rfl : (0 : ℤ) + n = 0 + n) (cocycleOfHom B f).1
-          ((regularHomPresentation φ P).homogeneousEquiv n g))).1 :=
+        (homogeneousMapComp B (rfl : (0 : ℤ) + n = 0 + n) (cocycleOfHom B f).val
+          ((regularHomPresentation φ P).homogeneousEquiv n g))).val :=
   homPostcompHomogeneousMap_apply A B (regularModule B) (regularBimoduleStructure φ)
-    (regularHomPresentation φ P) (regularHomPresentation φ P') 0 n (cocycleOfHom B f).1 g
+    (regularHomPresentation φ P) (regularHomPresentation φ P') 0 n (cocycleOfHom B f).val g
 
 /-- Evaluation at one turns the action of the internal hom functor into the action of `f`:
 `(f ∘ g)(1) = f(g(1))`. -/
 theorem homModuleRegularIso_hom_map (φ : A.Hom B) {P P' : DifferentialGradedModule B}
     (f : P ⟶ P') (n : ℤ) (g : (regularHomPresentation φ P).module.grading n) :
-    (homModuleRegularIso φ P').hom.toFun (((regularHomFunctor φ).map f).toFun g.1) =
-      f.toFun ((homModuleRegularIso φ P).hom.toFun g.1) := by
+    (homModuleRegularIso φ P').hom.toFun (((regularHomFunctor φ).map f).toFun g.val) =
+      f.toFun ((homModuleRegularIso φ P).hom.toFun g.val) := by
   rw [regularHomFunctor_map_apply_grading φ f n g,
     ← homModuleRegularIso_hom_apply φ P' (0 + n)
       (((regularHomPresentation φ P').homogeneousEquiv (0 + n)).symm
-        (homogeneousMapComp B (rfl : (0 : ℤ) + n = 0 + n) (cocycleOfHom B f).1
+        (homogeneousMapComp B (rfl : (0 : ℤ) + n = 0 + n) (cocycleOfHom B f).val
           ((regularHomPresentation φ P).homogeneousEquiv n g))),
     LinearEquiv.apply_symm_apply, homogeneousMapComp_val, cocycleOfHom_val]
   exact congrArg f.toFun (homModuleRegularIso_hom_apply φ P n g)
@@ -532,7 +532,8 @@ theorem homModuleRegularIso_hom_map (φ : A.Hom B) {P P' : DifferentialGradedMod
 def homModuleFunctorRegularIso (φ : A.Hom B) :
     regularHomFunctor φ ≅ restrictScalarsFunctor φ :=
   NatIso.ofComponents (fun P => homModuleRegularIso φ P)
-    (fun {_ _} f => Hom.ext_of_grading fun n g => homModuleRegularIso_hom_map φ f n ⟨g.1, g.2⟩)
+    (fun {_ _} f => Hom.ext_of_grading fun n g =>
+        homModuleRegularIso_hom_map φ f n ⟨g.val, g.property⟩)
 
 /-! ### Evaluation at one on homotopy categories, and derived restriction -/
 

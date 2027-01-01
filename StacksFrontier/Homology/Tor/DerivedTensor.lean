@@ -404,10 +404,10 @@ private lemma kFlatTensorToDerived_inverts {R : Type u} [CommRing R]
     MorphismProperty.IsInvertedBy₂ (KFlatQuasiIso R) (KFlatQuasiIso R)
       (kFlatTensorToDerived R) := by
   rintro ⟨K, L⟩ ⟨K', L'⟩ ⟨f, g⟩ ⟨hf, hg⟩
-  have h₁ := homotopyTensor_right_preserves_quasiIso L.1 L.2 f.hom hf
-  have h₂ := homotopyTensor_right_preserves_quasiIso K'.1 K'.2 g.hom hg
+  have h₁ := homotopyTensor_right_preserves_quasiIso L.obj L.property f.hom hf
+  have h₂ := homotopyTensor_right_preserves_quasiIso K'.obj K'.property g.hom hg
   exact IsIso.comp_isIso' ((homotopy_quasiIso_iff_isIso_Qh _).1 h₁)
-    ((NatIso.isIso_map_iff (isoWhiskerRight ((homotopyTensorBraiding R).app K'.1)
+    ((NatIso.isIso_map_iff (isoWhiskerRight ((homotopyTensorBraiding R).app K'.obj)
       (DerivedCategory.Qh (C := ModuleCat.{u} R))) g.hom).2
         ((homotopy_quasiIso_iff_isIso_Qh _).1 h₂))
 
@@ -493,13 +493,13 @@ private lemma kFlatTensorToDerived_exact_left {R : Type u} [CommRing R]
     (K : (KFlatObjects R).FullSubcategory) :
     ∃ s : ((kFlatTensorToDerived R).flip.obj K).CommShift ℤ,
       letI := s; ((kFlatTensorToDerived R).flip.obj K).IsTriangulated := by
-  obtain ⟨s, hs⟩ := TotalTensorComplex.tright_isTriangulated K.1.as
+  obtain ⟨s, hs⟩ := TotalTensorComplex.tright_isTriangulated K.obj.as
   let := s
   have := hs
-  let e : (KFlatObjects R).ι ⋙ Tright K.1.as ⋙ DerivedCategory.Qh ≅
+  let e : (KFlatObjects R).ι ⋙ Tright K.obj.as ⋙ DerivedCategory.Qh ≅
       (kFlatTensorToDerived R).flip.obj K :=
     isoWhiskerLeft (KFlatObjects R).ι
-      (isoWhiskerRight (homotopyTensorRightIso K.1.as).symm DerivedCategory.Qh)
+      (isoWhiskerRight (homotopyTensorRightIso K.obj.as).symm DerivedCategory.Qh)
   exact exists_commShift_isTriangulated_of_iso e
 
 private lemma derivedTensor_exact_left {R : Type u} [CommRing R]
@@ -549,7 +549,7 @@ private noncomputable abbrev kFlatQuotient (R : Type u) [CommRing R] :
     (KFlatComplexes R).FullSubcategory ⥤ (KFlatObjects R).FullSubcategory :=
   (KFlatObjects R).lift
     ((KFlatComplexes R).ι ⋙ HomotopyCategory.quotient (ModuleCat.{u} R) (ComplexShape.up ℤ))
-    (fun K => K.2)
+    (fun K => K.property)
 
 private noncomputable abbrev kFlatComplexQ (R : Type u) [CommRing R]
     [HasDerivedCategory (ModuleCat.{u} R)] :=
@@ -665,7 +665,7 @@ private lemma derivedTensorRightUnitorCore_app {R : Type u} [CommRing R]
     (derivedTensorRightUnitorCore R).hom.app ((kFlatQ R).obj K) =
       ((derivedTensorComparisonIso R).hom.app K).app
           ⟨(HomotopyCategory.quotient _ _).obj (𝟙_ (C R)), kFlat_unit⟩ ≫
-        DerivedCategory.Qh.map ((homotopyTensorRightUnitor R).hom.app K.1) := by
+        DerivedCategory.Qh.map ((homotopyTensorRightUnitor R).hom.app K.obj) := by
   dsimp only [derivedTensorRightUnitorCore, Localization.liftNatIso]
   rw [Localization.liftNatTrans_app]
   simp [derivedTensorComparisonIso]
@@ -707,7 +707,7 @@ private lemma derivedTensorBraiding_app {R : Type u} [CommRing R]
     [SymmetricCategory (C R)] (K L : (KFlatObjects R).FullSubcategory) :
     ((derivedTensorBraiding R).hom.app ((kFlatQ R).obj K)).app ((kFlatQ R).obj L) =
       ((derivedTensorComparisonIso R).hom.app K).app L ≫
-        DerivedCategory.Qh.map (((homotopyTensorBraiding R).hom.app K.1).app L.1) ≫
+        DerivedCategory.Qh.map (((homotopyTensorBraiding R).hom.app K.obj).app L.obj) ≫
         ((derivedTensorComparisonIso R).inv.app L).app K := by
   dsimp only [derivedTensorBraiding, Localization.lift₂NatIso]
   rw [Localization.lift₂NatTrans_app_app]
@@ -826,7 +826,6 @@ attribute [local instance] kFlatComplexes_isMonoidal
 private abbrev kFlatQuotient₃ (R : Type u) [CommRing R] :=
   (kFlatQuotient R).prod ((kFlatQuotient R).prod (kFlatQuotient R))
 
-set_option backward.isDefEq.respectTransparency false in
 private def kFlatQuotient₃WhiskeringFullyFaithful (R : Type u) [CommRing R]
     (E : Type*) [Category* E] :
     ((whiskeringLeft _ _ E).obj (kFlatQuotient₃ R)).FullyFaithful where
@@ -956,7 +955,6 @@ private lemma whiskeringLeft_preimageIso_hom_app
     (h.preimageIso e).hom.app (L.obj X) = e.hom.app X :=
   congrArg (fun τ => τ.app X) (h.map_preimage e.hom)
 
-set_option backward.isDefEq.respectTransparency false in
 private lemma derivedAssociator_comparison {R : Type u} [CommRing R]
     [HasDerivedCategory (ModuleCat.{u} R)]
     (T : DerivedTensorProduct R)
@@ -1054,7 +1052,6 @@ public theorem derivedAssociatorIso_naturality {R : Type u} [CommRing R]
   · rw [Functor.map_comp]
     exact congrArg (fun z => _ ≫ z) (Category.assoc _ _ _)
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Stacks 0BYJ.** The derived tensor product is associative up to a canonical isomorphism,
 functorial in all three complexes. On K-flat representatives this is the standard associator
 of tensor products of complexes. -/

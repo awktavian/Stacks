@@ -72,11 +72,11 @@ differ only in whether compatibility is imposed for the successor transitions al
 them, and `Stacks.ProZero.towerSections_apply_le` says that is the same condition. -/
 def adicTowerSectionsEquiv :
     towerSections (adicTower I M) (adicTowerTransition I M) ≃ₗ[A] AdicCompletion I M where
-  toFun x := ⟨x.1, fun {m n} h ↦
-    (congrArg (fun φ : adicTower I M n ⟶ adicTower I M m ↦ φ (x.1 n))
+  toFun x := ⟨x.val, fun {m n} h ↦
+    (congrArg (fun φ : adicTower I M n ⟶ adicTower I M m ↦ φ (x.val n))
         (towerMapLE_adicTower I M h)).symm.trans
       (towerSections_apply_le (adicTower I M) (adicTowerTransition I M) x h)⟩
-  invFun y := ⟨y.1, fun n ↦ y.property (Nat.le_succ n)⟩
+  invFun y := ⟨y.val, fun n ↦ y.property (Nat.le_succ n)⟩
   left_inv _ := Subtype.ext rfl
   right_inv _ := Subtype.ext rfl
   map_add' _ _ := Subtype.ext rfl

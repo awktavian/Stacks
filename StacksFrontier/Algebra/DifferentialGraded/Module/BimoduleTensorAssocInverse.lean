@@ -88,9 +88,9 @@ theorem compPure_d (N : Bimodule A B) (N' : Bimodule B C) {q : ℤ}
 pure tensor: `a (y ⊗ y') = (a y) ⊗ y'`. -/
 theorem compPure_leftActionTotal (N : Bimodule A B) (N' : Bimodule B C) {n : ℤ}
     (a : A.grading n) (y : N.rightModule.M) (y' : N'.rightModule.M) :
-    leftActionTotal A C (compTensor N N').rightModule (compTensor N N').leftAction.1 (a : A.A)
+    leftActionTotal A C (compTensor N N').rightModule (compTensor N N').leftAction.val (a : A.A)
         (compPure N N' y y') =
-      compPure N N' (leftActionTotal A B N.rightModule N.leftAction.1 (a : A.A) y) y' :=
+      compPure N N' (leftActionTotal A B N.rightModule N.leftAction.val (a : A.A) y) y' :=
   compTensor_leftActionTotal_tensorPure N N' a y y'
 
 /-! ### The pure tensors of a relative tensor product, balanced through the total action -/
@@ -101,7 +101,7 @@ theorem tensorPure_balance_total (T : Bimodule A C) (M : DifferentialGradedModul
     {n : ℤ} (a : A.grading n) (x : M.M) (z : T.rightModule.M) :
     (tensorPure T M).toLinearMap (MulOpposite.op (a : A.A) • x) z =
       (tensorPure T M).toLinearMap x
-        (leftActionTotal A C T.rightModule T.leftAction.1 (a : A.A) z) := by
+        (leftActionTotal A C T.rightModule T.leftAction.val (a : A.A) z) := by
   induction x using DirectSum.Decomposition.inductionOn M.grading with
   | zero => simp
   | add x x' hx hx' =>
@@ -112,10 +112,10 @@ theorem tensorPure_balance_total (T : Bimodule A C) (M : DifferentialGradedModul
     | add z z' hz hz' => simp only [map_add, hz, hz']
     | @homogeneous q z =>
       rw [(tensorPure T M).balance p q n x z a,
-        leftActionTotal_apply A C T.rightModule T.leftAction.1 n a]
+        leftActionTotal_apply A C T.rightModule T.leftAction.val n a]
       exact congrArg (fun w => (tensorPure T M).toLinearMap (x : M.M) w)
         (totalizeCochain_apply_of_eq C T.rightModule n q (q + n) rfl
-          (T.leftAction.1.action n a) z).symm
+          (T.leftAction.val.action n a) z).symm
 
 /-- The pure tensors of `N ⊗_B N'` are balanced over `B` for a homogeneous `b ∈ B` acting
 through the total left action on `N'`: `(y b) ⊗ y' = y ⊗ (b y')`. -/
@@ -123,7 +123,7 @@ theorem compPure_balance_total (N : Bimodule A B) (N' : Bimodule B C) {m' : ℤ}
     (b : B.grading m') (y : N.rightModule.M) (y' : N'.rightModule.M) :
     compPure N N' (MulOpposite.op (b : B.A) • y) y' =
       compPure N N' y
-        (leftActionTotal B C N'.rightModule N'.leftAction.1 (b : B.A) y') :=
+        (leftActionTotal B C N'.rightModule N'.leftAction.val (b : B.A) y') :=
   tensorPure_balance_total N' N.rightModule b y y'
 
 /-! ### The pairing `(x, y) ↦ (y' ↦ x ⊗ (y ⊗ y'))` -/
@@ -233,7 +233,7 @@ theorem assocEval_apply (N : Bimodule A B) (N' : Bimodule B C)
     (M : DifferentialGradedModule.{u, u, u} A) (m : ℤ)
     (z : (assocHomPresentation N N' M).module.M)
     (hz : z ∈ (assocHomPresentation N N' M).module.grading m) :
-    assocEval N N' M z = ((assocHomPresentation N N' M).homogeneousEquiv m ⟨z, hz⟩).1 := by
+    assocEval N N' M z = ((assocHomPresentation N N' M).homogeneousEquiv m ⟨z, hz⟩).val := by
   change (DirectSum.toModule R ℤ _ (assocEvalComponent N N' M))
     ((DirectSum.decomposeLinearEquiv (assocHomPresentation N N' M).module.grading)
       ((⟨z, hz⟩ : (assocHomPresentation N N' M).module.grading m) :
@@ -285,7 +285,7 @@ theorem assocEval_op_smul (N : Bimodule A B) (N' : Bimodule B C)
     (y' : N'.rightModule.M) :
     assocEval N N' M (MulOpposite.op (b : B.A) • z) y' =
       assocEval N N' M z
-        (leftActionTotal B C N'.rightModule N'.leftAction.1 (b : B.A) y') := by
+        (leftActionTotal B C N'.rightModule N'.leftAction.val (b : B.A) y') := by
   have hzb : MulOpposite.op (b : B.A) • z ∈
       (assocHomPresentation N N' M).module.grading (m + m') :=
     (assocHomPresentation N N' M).module.smul_mem m m' z (b : B.A) hz b.property
@@ -294,11 +294,11 @@ theorem assocEval_op_smul (N : Bimodule A B) (N' : Bimodule B C)
   | zero => simp
   | add y' y'' hy' hy'' => simp only [map_add, hy', hy'']
   | @homogeneous s y' =>
-    rw [leftActionTotal_apply B C N'.rightModule N'.leftAction.1 m' b]
+    rw [leftActionTotal_apply B C N'.rightModule N'.leftAction.val m' b]
     refine ((assocHomPresentation N N' M).map_smul m m' s ⟨z, hz⟩ b y').trans
-      (congrArg (fun w => ((assocHomPresentation N N' M).homogeneousEquiv m ⟨z, hz⟩).1 w) ?_)
+      (congrArg (fun w => ((assocHomPresentation N N' M).homogeneousEquiv m ⟨z, hz⟩).val w) ?_)
     exact (totalizeCochain_apply_of_eq C N'.rightModule m' s (s + m') rfl
-      (N'.leftAction.1.action m' b) y').symm
+      (N'.leftAction.val.action m' b) y').symm
 
 /-! ### The pairing as a balanced bilinear map into the internal hom -/
 
@@ -528,36 +528,36 @@ def assocInvBalanced (N : Bimodule A B) (N' : Bimodule B C)
         y.property
       exact h
     · have h := assocInvTotal_mem' N N' M (x : M.M) x.property
-        (leftActionTotal A B N.rightModule N.leftAction.1 (a : A.A) (y : N.rightModule.M))
+        (leftActionTotal A B N.rightModule N.leftAction.val (a : A.A) (y : N.rightModule.M))
         (by
-          rw [leftActionTotal_apply A B N.rightModule N.leftAction.1 n a,
+          rw [leftActionTotal_apply A B N.rightModule N.leftAction.val n a,
             totalizeCochain_apply_of_eq B N.rightModule n q (q + n) rfl
-              (N.leftAction.1.action n a) y]
-          exact ((N.leftAction.1.action n a).v q (q + n) (by omega) y).property)
+              (N.leftAction.val.action n a) y]
+          exact ((N.leftAction.val.action n a).v q (q + n) (by omega) y).property)
       rw [show p + (q + n) = p + n + q from by ring] at h
-      have he : leftActionTotal A B N.rightModule N.leftAction.1 (a : A.A)
+      have he : leftActionTotal A B N.rightModule N.leftAction.val (a : A.A)
             (y : N.rightModule.M) =
           ((show N.rightModule.grading (q + n) from
-            (N.leftAction.1.action n a).v q (q + n) (by omega) y) : N.rightModule.M) := by
-        rw [leftActionTotal_apply A B N.rightModule N.leftAction.1 n a]
+            (N.leftAction.val.action n a).v q (q + n) (by omega) y) : N.rightModule.M) := by
+        rw [leftActionTotal_apply A B N.rightModule N.leftAction.val n a]
         exact totalizeCochain_apply_of_eq B N.rightModule n q (q + n) rfl
-          (N.leftAction.1.action n a) y
+          (N.leftAction.val.action n a) y
       rwa [he] at h
-    · have he : leftActionTotal A B N.rightModule N.leftAction.1 (a : A.A)
+    · have he : leftActionTotal A B N.rightModule N.leftAction.val (a : A.A)
             (y : N.rightModule.M) =
           ((show N.rightModule.grading (q + n) from
-            (N.leftAction.1.action n a).v q (q + n) (by omega) y) : N.rightModule.M) := by
-        rw [leftActionTotal_apply A B N.rightModule N.leftAction.1 n a]
+            (N.leftAction.val.action n a).v q (q + n) (by omega) y) : N.rightModule.M) := by
+        rw [leftActionTotal_apply A B N.rightModule N.leftAction.val n a]
         exact totalizeCochain_apply_of_eq B N.rightModule n q (q + n) rfl
-          (N.leftAction.1.action n a) y
+          (N.leftAction.val.action n a) y
       rw [← he,
         assocEval_assocInvTotal' N N' M (MulOpposite.op (a : A.A) • (x : M.M))
           (M.smul_mem p n (x : M.M) (a : A.A) x.property a.property) (y : N.rightModule.M)
           y.property y',
         assocEval_assocInvTotal' N N' M (x : M.M) x.property
-          (leftActionTotal A B N.rightModule N.leftAction.1 (a : A.A) (y : N.rightModule.M))
+          (leftActionTotal A B N.rightModule N.leftAction.val (a : A.A) (y : N.rightModule.M))
           (by rw [he]
-              exact ((N.leftAction.1.action n a).v q (q + n) (by omega) y).property) y',
+              exact ((N.leftAction.val.action n a).v q (q + n) (by omega) y).property) y',
         ← compPure_leftActionTotal N N' a (y : N.rightModule.M) y',
         ← tensorPure_balance_total (compTensor N N') M a (x : M.M)
           (compPure N N' (y : N.rightModule.M) y')]

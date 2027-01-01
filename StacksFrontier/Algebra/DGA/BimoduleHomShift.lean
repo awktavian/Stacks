@@ -100,10 +100,10 @@ public structure HomDGModulePresentation
       (x : N.grading p) :
     ((homogeneousEquiv (n + m)
         ⟨MulOpposite.op (a : A.A) • (f : module.M),
-          module.smul_mem n m (f : module.M) (a : A.A) f.property a.property⟩).1 x) =
-      (homogeneousEquiv n f).1
+          module.smul_mem n m (f : module.M) (a : A.A) f.property a.property⟩).val x) =
+      (homogeneousEquiv n f).val
         ((show N.grading (p + m) from
-          (L.1.action m a).v p (p + m) (by omega) x) : N.M)
+          (L.val.action m a).v p (p + m) (by omega) x) : N.M)
 
 private abbrev homDegree (B : DifferentialGradedAlgebra.{u, v'} R)
     (N P : DifferentialGradedModule.{u, v', max u w} B) (n : ℤ) :=
@@ -221,28 +221,28 @@ private theorem cochainDifferentialIncl_apply (n : ℤ)
 private def bimoduleActionTotal (m : ℤ) (a : A.grading m) : N.M →ₗ[R] N.M :=
   (DirectSum.toModule R ℤ N.M (fun p =>
     (N.grading (p + m)).subtype.comp
-      (((L.1.action m a).v p (p + m) (by omega)).hom))).comp
+      (((L.val.action m a).v p (p + m) (by omega)).hom))).comp
     (DirectSum.decomposeLinearEquiv N.grading).toLinearMap
 
 private theorem bimoduleActionTotal_apply (m p : ℤ) (a : A.grading m)
     (x : N.grading p) :
     bimoduleActionTotal A B N L m a (x : N.M) =
       (N.grading (p + m)).subtype
-        (((L.1.action m a).v p (p + m) (by omega)).hom x) := by
+        (((L.val.action m a).v p (p + m) (by omega)).hom x) := by
   change (DirectSum.toModule R ℤ N.M (fun q =>
     (N.grading (q + m)).subtype.comp
-      (((L.1.action m a).v q (q + m) (by omega)).hom)))
+      (((L.val.action m a).v q (q + m) (by omega)).hom)))
       ((DirectSum.decomposeLinearEquiv N.grading) (x : N.M)) = _
   rw [DirectSum.decomposeLinearEquiv_apply_coe]
   change (DirectSum.toModule R ℤ N.M (fun q =>
     (N.grading (q + m)).subtype.comp
-      (((L.1.action m a).v q (q + m) (by omega)).hom)))
+      (((L.val.action m a).v q (q + m) (by omega)).hom)))
       (DirectSum.lof R ℤ (fun q => N.grading q) p x) =
     (((N.grading (p + m)).subtype.comp
-      (((L.1.action m a).v p (p + m) (by omega)).hom)) x)
+      (((L.val.action m a).v p (p + m) (by omega)).hom)) x)
   exact DirectSum.toModule_lof R
     (φ := fun q => (N.grading (q + m)).subtype.comp
-      (((L.1.action m a).v q (q + m) (by omega)).hom)) p x
+      (((L.val.action m a).v q (q + m) (by omega)).hom)) p x
 
 attribute [local simp] bimoduleActionTotal_apply
 
@@ -250,7 +250,7 @@ private theorem bimoduleActionTotal_apply_cochain (m p : ℤ) (a : A.grading m)
     (x : N.grading p) :
     bimoduleActionTotal A B N L m a (x : N.M) =
       cochainGradeIncl B N (p + m)
-        (((L.1.action m a).v p (p + m) (by omega)).hom x) := by
+        (((L.val.action m a).v p (p + m) (by omega)).hom x) := by
   rw [bimoduleActionTotal_apply, cochainGradeIncl_apply]
   cases cochainCarrierEq B N (p + m)
   rfl
@@ -265,13 +265,13 @@ private theorem bimoduleActionTotal_mem (m p : ℤ) (a : A.grading m)
 
 private theorem bimoduleActionTotal_eq (m : ℤ) (a : A.grading m) :
     ∃ g : homDegree B N N m,
-      bimoduleActionTotal A B N L m a = g.1 := by
-  obtain ⟨g, hg⟩ := L.2 m a
+      bimoduleActionTotal A B N L m a = g.val := by
+  obtain ⟨g, hg⟩ := L.property m a
   refine ⟨g, ?_⟩
   apply DirectSum.decompose_lhom_ext N.grading
   intro p
   ext x
-  change bimoduleActionTotal A B N L m a (x : N.M) = g.1 (x : N.M)
+  change bimoduleActionTotal A B N L m a (x : N.M) = g.val (x : N.M)
   rw [bimoduleActionTotal_apply]
   exact hg p x
 
@@ -292,19 +292,19 @@ private theorem bimoduleActionTotal_mul (m n : ℤ) (a : A.grading m)
     ⟨(a : A.A) * (b : A.A), SetLike.mul_mem_graded a.property b.property⟩ x'
   have h₂ := bimoduleActionTotal_apply A B N L n p b x'
   have h₃ := bimoduleActionTotal_apply A B N L m (p + n) a y
-  have hcomp : ((L.1.action (m + n)
+  have hcomp : ((L.val.action (m + n)
       ⟨(a : A.A) * (b : A.A), SetLike.mul_mem_graded a.property b.property⟩).v
       p (p + (m + n)) (by omega)).hom x =
-    ((L.1.action m a).v (p + n) (p + (m + n)) (by omega)).hom
-      (((L.1.action n b).v p (p + n) (by omega)).hom x) := by
+    ((L.val.action m a).v (p + n) (p + (m + n)) (by omega)).hom
+      (((L.val.action n b).v p (p + n) (by omega)).hom x) := by
     have h := congrArg
       (fun c : CochainComplex.HomComplex.Cochain N.toCochainComplex N.toCochainComplex
           (m + n) => (c.v p (p + (m + n)) (by omega)).hom x)
-      (L.1.map_mul m n a b)
-    rwa [CochainComplex.HomComplex.Cochain.comp_v (L.1.action n b) (L.1.action m a)
+      (L.val.map_mul m n a b)
+    rwa [CochainComplex.HomComplex.Cochain.comp_v (L.val.action n b) (L.val.action m a)
       (show n + m = m + n by omega) p (p + n) (p + (m + n)) rfl
       (by omega), ModuleCat.hom_comp] at h
-  have hy : ((L.1.action n b).v p (p + n) (by omega)).hom x = y := Subtype.ext h₂.symm
+  have hy : ((L.val.action n b).v p (p + n) (by omega)).hom x = y := Subtype.ext h₂.symm
   change bimoduleActionTotal A B N L (m + n)
       ⟨(a : A.A) * (b : A.A), SetLike.mul_mem_graded a.property b.property⟩
       (x : N.M) =
@@ -312,17 +312,17 @@ private theorem bimoduleActionTotal_mul (m n : ℤ) (a : A.grading m)
       (bimoduleActionTotal A B N L n b (x : N.M))
   calc
     _ = (N.grading (p + (m + n))).subtype
-          (((L.1.action (m + n)
+          (((L.val.action (m + n)
         ⟨(a : A.A) * (b : A.A), SetLike.mul_mem_graded a.property b.property⟩).v
           p (p + (m + n)) (by omega)).hom x) := h₁
     _ = (N.grading (p + (m + n))).subtype
-          (((L.1.action m a).v (p + n) (p + (m + n)) (by omega)).hom
-            (((L.1.action n b).v p (p + n) (by omega)).hom x)) :=
+          (((L.val.action m a).v (p + n) (p + (m + n)) (by omega)).hom
+            (((L.val.action n b).v p (p + n) (by omega)).hom x)) :=
         congrArg (N.grading (p + (m + n))).subtype hcomp
     _ = (N.grading (p + (m + n))).subtype
-          (((L.1.action m a).v (p + n) (p + (m + n)) (by omega)).hom y) := by
+          (((L.val.action m a).v (p + n) (p + (m + n)) (by omega)).hom y) := by
         rw [hy]
-    _ = _ := (h₃.trans (cochain_hom_apply_val_irrel (B := B) (N := N) (L.1.action m a)
+    _ = _ := (h₃.trans (cochain_hom_apply_val_irrel (B := B) (N := N) (L.val.action m a)
         (p + n) (p + n + m) (p + (m + n)) (by omega) (by omega) y)).symm
 
 private def bimoduleActionTotalLinear (m : ℤ) :
@@ -350,18 +350,18 @@ private def bimoduleActionTotalLinear (m : ℤ) :
 
 private def homPrecompPiece (n m : ℤ) (a : A.grading m) :
     homDegree B N P n →ₗ[R] homDegree B N P (n + m) where
-  toFun f := ⟨f.1.comp (bimoduleActionTotal A B N L m a), by
+  toFun f := ⟨f.val.comp (bimoduleActionTotal A B N L m a), by
     constructor
     · intro i x hx
-      change f.1 (bimoduleActionTotal A B N L m a x) ∈ P.grading (i + (n + m))
+      change f.val (bimoduleActionTotal A B N L m a x) ∈ P.grading (i + (n + m))
       have hmem := bimoduleActionTotal_mem A B N L m i a x hx
       have hdeg : (i + m) + n = i + (n + m) := by omega
-      simpa only [hdeg] using f.2.1 (i + m) _ hmem
+      simpa only [hdeg] using f.property.1 (i + m) _ hmem
     · intro b x
       obtain ⟨g, hg⟩ := bimoduleActionTotal_eq A B N L m a
-      change f.1 (bimoduleActionTotal A B N L m a (MulOpposite.op b • x)) =
-        MulOpposite.op b • f.1 (bimoduleActionTotal A B N L m a x)
-      rw [hg, g.2.2, f.2.2]⟩
+      change f.val (bimoduleActionTotal A B N L m a (MulOpposite.op b • x)) =
+        MulOpposite.op b • f.val (bimoduleActionTotal A B N L m a x)
+      rw [hg, g.property.2, f.property.2]⟩
   map_add' f g := by
     apply Subtype.ext
     ext x
@@ -379,13 +379,13 @@ private def homPrecompPieceLinear (n m : ℤ) :
     intro f
     apply Subtype.ext
     ext x
-    change f.1 (bimoduleActionTotal A B N L m (a + b) x) =
-      f.1 (bimoduleActionTotal A B N L m a x) +
-        f.1 (bimoduleActionTotal A B N L m b x)
-    have h := congrArg (fun T : N.M →ₗ[R] N.M => f.1 (T x))
+    change f.val (bimoduleActionTotal A B N L m (a + b) x) =
+      f.val (bimoduleActionTotal A B N L m a x) +
+        f.val (bimoduleActionTotal A B N L m b x)
+    have h := congrArg (fun T : N.M →ₗ[R] N.M => f.val (T x))
       (LinearMap.map_add (bimoduleActionTotalLinear A B N L m) a b)
     calc
-      _ = f.1 ((bimoduleActionTotal A B N L m a +
+      _ = f.val ((bimoduleActionTotal A B N L m a +
           bimoduleActionTotal A B N L m b) x) := h
       _ = _ := by simp
   map_smul' r a := by
@@ -393,12 +393,12 @@ private def homPrecompPieceLinear (n m : ℤ) :
     intro f
     apply Subtype.ext
     ext x
-    change f.1 (bimoduleActionTotal A B N L m (r • a) x) =
-      r • f.1 (bimoduleActionTotal A B N L m a x)
-    have h := congrArg (fun T : N.M →ₗ[R] N.M => f.1 (T x))
+    change f.val (bimoduleActionTotal A B N L m (r • a) x) =
+      r • f.val (bimoduleActionTotal A B N L m a x)
+    have h := congrArg (fun T : N.M →ₗ[R] N.M => f.val (T x))
       (LinearMap.map_smul (bimoduleActionTotalLinear A B N L m) r a)
     calc
-      _ = f.1 ((r • bimoduleActionTotal A B N L m a) x) := h
+      _ = f.val ((r • bimoduleActionTotal A B N L m a) x) := h
       _ = _ := by simp
 
 private def homActionOnTotal (m : ℤ) (a : A.grading m) :
@@ -487,15 +487,15 @@ private theorem homActionTotalAll_of (m : ℤ) (a : A.grading m) :
 
 private def homDegreeCast {m n : ℤ} (h : m = n) :
     homDegree B N P m ≃ₗ[R] homDegree B N P n where
-  toFun f := ⟨f.1, h ▸ f.2⟩
-  invFun f := ⟨f.1, h.symm ▸ f.2⟩
+  toFun f := ⟨f.val, h ▸ f.property⟩
+  invFun f := ⟨f.val, h.symm ▸ f.property⟩
   left_inv f := by cases h; rfl
   right_inv f := by cases h; rfl
   map_add' f g := by apply Subtype.ext; rfl
   map_smul' r f := by apply Subtype.ext; rfl
 
 private theorem homDegreeCast_val {m n : ℤ} (h : m = n)
-    (f : homDegree B N P m) : (homDegreeCast B N P h f : N.M →ₗ[R] P.M) = f.1 := rfl
+    (f : homDegree B N P m) : (homDegreeCast B N P h f : N.M →ₗ[R] P.M) = f.val := rfl
 
 attribute [local simp] homDegreeCast_val
 
@@ -515,20 +515,20 @@ private theorem bimoduleActionTotal_one :
   rw [bimoduleActionTotal_apply]
   have h := congrArg
     (fun c : CochainComplex.HomComplex.Cochain N.toCochainComplex N.toCochainComplex 0 =>
-      (c.v p p (add_zero p)).hom x) L.1.map_one
+      (c.v p p (add_zero p)).hom x) L.val.map_one
   calc
-    _ = (((L.1.action 0 ⟨1, SetLike.one_mem_graded A.grading⟩).v
+    _ = (((L.val.action 0 ⟨1, SetLike.one_mem_graded A.grading⟩).v
         p (p + 0) (by omega)).hom x).val := rfl
-    _ = (((L.1.action 0 ⟨1, SetLike.one_mem_graded A.grading⟩).v
+    _ = (((L.val.action 0 ⟨1, SetLike.one_mem_graded A.grading⟩).v
         p p (add_zero p)).hom x).val :=
       cochain_hom_apply_val_irrel (B := B) (N := N)
-        (L.1.action 0 ⟨1, SetLike.one_mem_graded A.grading⟩)
+        (L.val.action 0 ⟨1, SetLike.one_mem_graded A.grading⟩)
         p (p + 0) p (by omega) (by simp) x
     _ = (x : N.M) := congrArg (fun y : N.grading p => (y : N.M)) h
 
 private theorem homDegree_heq_of_val_eq {m n : ℤ}
     (h : m = n) (f : homDegree B N P m) (g : homDegree B N P n)
-    (hv : f.1 = g.1) : HEq f g := by
+    (hv : f.val = g.val) : HEq f g := by
   cases h
   exact heq_of_eq (Subtype.ext hv)
 
@@ -547,7 +547,7 @@ private theorem homActionTotalAll_one :
       apply Sigma.ext hidx
       let x' := homPrecompPiece A B N P L n 0
         ⟨1, SetLike.one_mem_graded A.grading⟩ f
-      have hval : x'.1 = f.1 := by
+      have hval : x'.val = f.val := by
         ext x
         simp [x', homPrecompPiece, bimoduleActionTotal_one]
       exact homDegree_heq_of_val_eq (B := B) (N := N) (P := P)
@@ -575,10 +575,10 @@ private theorem homActionTotalAll_mul_homogeneous (m n : ℤ)
       apply homDegree_heq_of_val_eq (B := B) (N := N) (P := P) hidx
       apply LinearMap.ext
       intro x
-      change (f.1.comp (bimoduleActionTotal A B N L (m + n)
+      change (f.val.comp (bimoduleActionTotal A B N L (m + n)
           ⟨(a : A.A) * (b : A.A),
             SetLike.mul_mem_graded a.property b.property⟩)) x =
-        ((f.1.comp (bimoduleActionTotal A B N L m a)).comp
+        ((f.val.comp (bimoduleActionTotal A B N L m a)).comp
           (bimoduleActionTotal A B N L n b)) x
       rw [bimoduleActionTotal_mul]
       simp [LinearMap.comp_assoc]
@@ -653,8 +653,8 @@ private theorem bimoduleActionTotal_d (m : ℤ) (a : A.grading m) :
   have hMap := congrArg
     (fun c : CochainComplex.HomComplex.Cochain N.toCochainComplex N.toCochainComplex (m + 1) =>
       c.v p ((p + m) + 1) (by omega))
-    (L.1.map_d m a)
-  rw [CochainComplex.HomComplex.δ_v m (m + 1) (by omega) (L.1.action m a)
+    (L.val.map_d m a)
+  rw [CochainComplex.HomComplex.δ_v m (m + 1) (by omega) (L.val.action m a)
     p ((p + m) + 1) (by omega) (p + m) (p + 1) (by omega) rfl] at hMap
   have hsign : ((m + 1).negOnePow : R) = -
       DifferentialGraded.gradedSign
@@ -677,24 +677,24 @@ private theorem bimoduleActionTotal_d (m : ℤ) (a : A.grading m) :
       (cochainGradeIncl B N (p + m + 1)).hom y) hMapEval
   change _ = (cochainGradeIncl B N (p + m + 1)).hom
     (((ModuleCat.Hom.hom
-        ((L.1.action m a).v p (p + m) (by omega) ≫
+        ((L.val.action m a).v p (p + m) (by omega) ≫
           N.toCochainComplex.d (p + m) (p + m + 1))) x) +
       (-DifferentialGraded.gradedSign
         R m) •
         ((ModuleCat.Hom.hom
           (N.toCochainComplex.d p (p + 1) ≫
-            (L.1.action m a).v (p + 1) (p + m + 1) (by omega))) x)) at hMapInclEval
+            (L.val.action m a).v (p + 1) (p + m + 1) (by omega))) x)) at hMapInclEval
   rw [LinearMap.map_add, LinearMap.map_smul] at hMapInclEval
   have hpart1 :
       (cochainGradeIncl B N (p + m + 1)).hom
           ((ModuleCat.Hom.hom
-            ((L.1.action m a).v p (p + m) (by omega) ≫
+            ((L.val.action m a).v p (p + m) (by omega) ≫
               N.toCochainComplex.d (p + m) (p + m + 1))) x) =
         N.d ((cochainGradeIncl B N (p + m)).hom
-          (((L.1.action m a).v p (p + m) (by omega)).hom x)) := by
+          (((L.val.action m a).v p (p + m) (by omega)).hom x)) := by
     rw [ModuleCat.hom_comp]
     exact cochainDifferentialIncl_apply B N (p + m)
-      (((L.1.action m a).v p (p + m) (by omega)).hom x)
+      (((L.val.action m a).v p (p + m) (by omega)).hom x)
   have hdxX : (N.toCochainComplex.d p (p + 1)).hom x =
       (cochainCarrierEq B N (p + 1)).mpr dx := by
     rw [N.toCochainComplex_d]
@@ -706,13 +706,13 @@ private theorem bimoduleActionTotal_d (m : ℤ) (a : A.grading m) :
       (cochainGradeIncl B N (p + m + 1)).hom
           ((ModuleCat.Hom.hom
             (N.toCochainComplex.d p (p + 1) ≫
-              (L.1.action m a).v (p + 1) (p + m + 1) (by omega))) x) =
+              (L.val.action m a).v (p + 1) (p + m + 1) (by omega))) x) =
         (cochainGradeIncl B N (p + m + 1)).hom
-          (((L.1.action m a).v (p + 1) (p + m + 1) (by omega)).hom dx) := by
+          (((L.val.action m a).v (p + 1) (p + m + 1) (by omega)).hom dx) := by
     rw [ModuleCat.hom_comp]
     exact congrArg
       (fun y => (cochainGradeIncl B N (p + m + 1)).hom
-        (((L.1.action m a).v (p + 1) (p + m + 1) (by omega)).hom y)) hdxX
+        (((L.val.action m a).v (p + 1) (p + m + 1) (by omega)).hom y)) hdxX
   rw [hpart1, hpart2] at hMapInclEval
   rw [← hdx]
   rw [bimoduleActionTotal_apply_cochain (A := A) (B := B) (N := N) (L := L)
@@ -725,21 +725,21 @@ private theorem bimoduleActionTotal_d (m : ℤ) (a : A.grading m) :
   have hidx' : p + m + 1 = p + 1 + m := by omega
   have hleft :
       (cochainGradeIncl B N (p + m + 1)).hom
-          (((L.1.action (m + 1)
+          (((L.val.action (m + 1)
             ⟨A.d a, A.d_mem m a a.property⟩).v p (p + m + 1) (by omega)).hom x) =
         (cochainGradeIncl B N (p + (m + 1))).hom
-          (((L.1.action (m + 1)
+          (((L.val.action (m + 1)
             ⟨A.d a, A.d_mem m a a.property⟩).v p (p + (m + 1)) (by omega)).hom x) := by
     exact cochainGradeIncl_hom_apply_irrel (B := B) (N := N)
-      (L.1.action (m + 1) ⟨A.d a, A.d_mem m a a.property⟩)
+      (L.val.action (m + 1) ⟨A.d a, A.d_mem m a a.property⟩)
       p (p + m + 1) (p + (m + 1)) (by omega) (by omega) x
   have hright :
       (cochainGradeIncl B N (p + m + 1)).hom
-          (((L.1.action m a).v (p + 1) (p + m + 1) (by omega)).hom dx) =
+          (((L.val.action m a).v (p + 1) (p + m + 1) (by omega)).hom dx) =
         (cochainGradeIncl B N (p + 1 + m)).hom
-          (((L.1.action m a).v (p + 1) (p + 1 + m) (by omega)).hom dx) := by
+          (((L.val.action m a).v (p + 1) (p + 1 + m) (by omega)).hom dx) := by
     exact cochainGradeIncl_hom_apply_irrel (B := B) (N := N)
-      (L.1.action m a) (p + 1) (p + m + 1) (p + 1 + m)
+      (L.val.action m a) (p + 1) (p + m + 1) (p + 1 + m)
       (by omega) (by omega) dx
   rw [hleft, hright] at hMapInclEval
   convert hMapInclEval using 1
@@ -761,14 +761,14 @@ private theorem homPrecompPiece_homD (n m : ℤ) (a : A.grading m)
               ⟨A.d a, A.d_mem m a a.property⟩ f) := by
   apply Subtype.ext
   ext x
-  change P.d (f.1 (bimoduleActionTotal A B N L m a x)) -
+  change P.d (f.val (bimoduleActionTotal A B N L m a x)) -
       DifferentialGraded.gradedSign
-        R (n + m) • f.1 (bimoduleActionTotal A B N L m a (N.d x)) =
-    (P.d (f.1 (bimoduleActionTotal A B N L m a x)) -
+        R (n + m) • f.val (bimoduleActionTotal A B N L m a (N.d x)) =
+    (P.d (f.val (bimoduleActionTotal A B N L m a x)) -
       DifferentialGraded.gradedSign
-        R n • f.1 (N.d (bimoduleActionTotal A B N L m a x))) +
+        R n • f.val (N.d (bimoduleActionTotal A B N L m a x))) +
       DifferentialGraded.gradedSign
-        R n • f.1 (bimoduleActionTotal A B N L (m + 1)
+        R n • f.val (bimoduleActionTotal A B N L (m + 1)
           ⟨A.d a, A.d_mem m a a.property⟩ x)
   have hAction := congrArg (fun T : N.M →ₗ[R] N.M => T x)
     (bimoduleActionTotal_d A B N L m a)
@@ -782,22 +782,22 @@ homogeneous maps into `P`, given by the identity on underlying linear maps. -/
 private def shiftHomEquiv (k n : ℤ) :
     DifferentialGradedModule.HomogeneousMap
         B N (DifferentialGradedModule.shift P k) n ≃ₗ[R] homDegree B N P (n + k) where
-  toFun f := ⟨f.1, by
+  toFun f := ⟨f.val, by
     constructor
     · intro i x hx
-      have h := f.2.1 i x hx
-      change f.1 x ∈ P.grading (i + n + k) at h
+      have h := f.property.1 i x hx
+      change f.val x ∈ P.grading (i + n + k) at h
       simpa only [add_assoc] using h
     · intro a x
-      exact f.2.2 a x⟩
-  invFun f := ⟨f.1, by
+      exact f.property.2 a x⟩
+  invFun f := ⟨f.val, by
     constructor
     · intro i x hx
-      have h := f.2.1 i x hx
-      change f.1 x ∈ (DifferentialGradedModule.shift P k).grading (i + n)
+      have h := f.property.1 i x hx
+      change f.val x ∈ (DifferentialGradedModule.shift P k).grading (i + n)
       simpa only [DifferentialGradedModule.shift_grading, add_assoc] using h
     · intro a x
-      exact f.2.2 a x⟩
+      exact f.property.2 a x⟩
   left_inv f := by
     apply Subtype.ext
     rfl
@@ -814,13 +814,13 @@ private def shiftHomEquiv (k n : ℤ) :
 private theorem shiftHomEquiv_val (k n : ℤ)
     (f : DifferentialGradedModule.HomogeneousMap
       B N (DifferentialGradedModule.shift P k) n) :
-    (shiftHomEquiv B N P k n f : N.M →ₗ[R] P.M) = f.1 := rfl
+    (shiftHomEquiv B N P k n f : N.M →ₗ[R] P.M) = f.val := rfl
 
 attribute [local simp] shiftHomEquiv_val
 
 private theorem shiftHomEquiv_symm_val (k n : ℤ)
     (f : homDegree B N P (n + k)) :
-    ((shiftHomEquiv B N P k n).symm f).1 = f.1 := rfl
+    ((shiftHomEquiv B N P k n).symm f).val = f.val := rfl
 
 attribute [local simp] shiftHomEquiv_symm_val
 
@@ -838,11 +838,11 @@ private theorem shiftHomEquiv_homD (k n : ℤ)
           (shiftHomEquiv B N P k n f)) := by
   apply Subtype.ext
   change
-    (DifferentialGradedModule.homogeneousMapDifferential B f).1 =
+    (DifferentialGradedModule.homogeneousMapDifferential B f).val =
       DifferentialGraded.gradedSign
         R k •
         (DifferentialGradedModule.homogeneousMapDifferential B
-          (shiftHomEquiv B N P k n f)).1
+          (shiftHomEquiv B N P k n f)).val
   ext x
   simp only [DifferentialGradedModule.homogeneousMapDifferential_val,
     LinearMap.smul_apply, LinearMap.sub_apply, LinearMap.comp_apply,
@@ -874,7 +874,7 @@ private theorem shiftHomEquiv_homD (k n : ℤ)
 
 private theorem homDegree_intCast_smul {k : ℤ} (z : ℤ) (f : homDegree B N P k) :
     (z : R) • f = z • f :=
-  Subtype.ext (LinearMap.ext fun x => Int.cast_smul_eq_zsmul R z (f.1 x))
+  Subtype.ext (LinearMap.ext fun x => Int.cast_smul_eq_zsmul R z (f.val x))
 
 private theorem homTotal_leibniz_of (n m : ℤ) (f : homDegree B N P n)
     (a : A.grading m) :
@@ -1042,8 +1042,8 @@ private theorem lof_homTotalGradeEquiv (n : ℤ) (f : homTotalGrade B N P n) :
 
 private theorem homogeneousEquiv_val_eq
     (H : HomDGModulePresentation A B N P L) {i j : ℤ} (h : i = j)
-    (f : H.module.grading i) (g : H.module.grading j) (hfg : f.1 = g.1) :
-    (H.homogeneousEquiv i f).1 = (H.homogeneousEquiv j g).1 := by
+    (f : H.module.grading i) (g : H.module.grading j) (hfg : f.val = g.val) :
+    (H.homogeneousEquiv i f).val = (H.homogeneousEquiv j g).val := by
   subst j
   have : f = g := Subtype.ext hfg
   subst g
@@ -1095,16 +1095,16 @@ private noncomputable def homDGModulePresentation :
     change (homTotalGradeEquiv B N P (n + m)
         ⟨MulOpposite.op (a : A.A) • (f : homTotal B N P),
           (homDGMModule A B N P L).smul_mem n m (f : homTotal B N P)
-            (a : A.A) f.property a.property⟩).1 x =
-      (homTotalGradeEquiv B N P n f).1
+            (a : A.A) f.property a.property⟩).val x =
+      (homTotalGradeEquiv B N P n f).val
         ((show N.grading (p + m) from
-          (L.1.action m a).v p (p + m) (by omega) x) : N.M)
+          (L.val.action m a).v p (p + m) (by omega) x) : N.M)
     rw [hsmul]
-    change (homTotalGradeEquiv B N P n f).1
+    change (homTotalGradeEquiv B N P n f).val
         (bimoduleActionTotal A B N L m a (x : N.M)) =
-      (homTotalGradeEquiv B N P n f).1
+      (homTotalGradeEquiv B N P n f).val
         ((show N.grading (p + m) from
-          (L.1.action m a).v p (p + m) (by omega) x) : N.M)
+          (L.val.action m a).v p (p + m) (by omega) x) : N.M)
     rw [bimoduleActionTotal_apply_cochain]
     rfl
 
@@ -1119,10 +1119,10 @@ public theorem shiftHomIso (k : ℤ) :
       (e : DifferentialGradedModule.shift H.module k ≅ Hk.module),
       ∀ (n p : ℤ) (f : (DifferentialGradedModule.shift H.module k).grading n)
         (x : N.grading p),
-        ((Hk.homogeneousEquiv n (e.hom.gradedMap n f)).1 x : P.M) =
+        ((Hk.homogeneousEquiv n (e.hom.gradedMap n f)).val x : P.M) =
           (H.homogeneousEquiv (n + k)
-            ⟨(f.1 : H.module.M), by
-              simpa only [DifferentialGradedModule.shift_grading] using f.property⟩).1 x :=
+            ⟨(f.val : H.module.M), by
+              simpa only [DifferentialGradedModule.shift_grading] using f.property⟩).val x :=
   by
     classical
     let H : HomDGModulePresentation A B N P L := homDGModulePresentation A B N P L
@@ -1143,21 +1143,21 @@ public theorem shiftHomIso (k : ℤ) :
         rw [LinearEquiv.apply_symm_apply]
         apply Subtype.ext
         change (H.homogeneousEquiv (n + 1 + k)
-            ⟨k.negOnePow • H.module.d f, _⟩).1 =
+            ⟨k.negOnePow • H.module.d f, _⟩).val =
           (DifferentialGraded.gradedSign
             R k •
             DifferentialGradedModule.homogeneousMapDifferential B
-              (H.homogeneousEquiv (n + k) f)).1
+              (H.homogeneousEquiv (n + k) f)).val
         calc
           _ = (H.homogeneousEquiv (n + k + 1)
-              ((k.negOnePow : ℤ) • H.module.gradedDifferential (n + k) f)).1 := by
+              ((k.negOnePow : ℤ) • H.module.gradedDifferential (n + k) f)).val := by
             apply homogeneousEquiv_val_eq A B N P L H (by omega)
             rfl
           _ = _ := by
             rw [map_zsmul, H.map_d]
             change (k.negOnePow : ℤ) •
                 (DifferentialGradedModule.homogeneousMapDifferential B
-                  (H.homogeneousEquiv (n + k) f)).1 = _
+                  (H.homogeneousEquiv (n + k) f)).val = _
             rw [← Int.cast_smul_eq_zsmul R, Int.coe_negOnePow]
             rfl
       map_smul := by
@@ -1169,15 +1169,15 @@ public theorem shiftHomIso (k : ℤ) :
                 (by
                   simpa [add_assoc, add_comm, add_left_comm] using
                     H.module.smul_mem (n + k) m (f : H.module.M) (a : A.A)
-                      f.property a.property)⟩)).1 x =
-          ((shiftHomEquiv B N P k n).symm (H.homogeneousEquiv (n + k) f)).1
+                      f.property a.property)⟩)).val x =
+          ((shiftHomEquiv B N P k n).symm (H.homogeneousEquiv (n + k) f)).val
             ((show N.grading (p + m) from
-              (L.1.action m a).v p (p + m) (by omega) x) : N.M)
+              (L.val.action m a).v p (p + m) (by omega) x) : N.M)
         simp only [shiftHomEquiv_symm_val]
         calc
           _ = (H.homogeneousEquiv (n + k + m)
               ⟨MulOpposite.op (a : A.A) • (f : H.module.M),
-                H.module.smul_mem (n + k) m _ _ f.property a.property⟩).1 x := by
+                H.module.smul_mem (n + k) m _ _ f.property a.property⟩).val x := by
             congr 1
             apply homogeneousEquiv_val_eq A B N P L H (by omega)
             rfl
@@ -1185,10 +1185,10 @@ public theorem shiftHomIso (k : ℤ) :
     refine ⟨H, Hk, Iso.refl _, ?_⟩
     intro n p f x
     change (Hk.homogeneousEquiv n
-        ((Iso.refl (DifferentialGradedModule.shift H.module k)).hom.gradedMap n f)).1 x =
+        ((Iso.refl (DifferentialGradedModule.shift H.module k)).hom.gradedMap n f)).val x =
       (H.homogeneousEquiv (n + k)
-        ⟨(f.1 : H.module.M), by
-          simpa only [DifferentialGradedModule.shift_grading] using f.property⟩).1 x
+        ⟨(f.val : H.module.M), by
+          simpa only [DifferentialGradedModule.shift_grading] using f.property⟩).val x
     simp only [Hk, LinearEquiv.trans_apply, shiftHomEquiv_symm_val]
     rfl
 
@@ -1228,9 +1228,9 @@ public theorem homComplex_smul (n m p : ℤ) (f : (homComplex A B N P L).grading
     ((homComplexHomogeneousEquiv A B N P L (n + m)
         ⟨MulOpposite.op (a : A.A) • (f : (homComplex A B N P L).M),
           (homComplex A B N P L).smul_mem n m (f : (homComplex A B N P L).M)
-            (a : A.A) f.property a.property⟩).1 x) =
-      (homComplexHomogeneousEquiv A B N P L n f).1
-        ((show N.grading (p + m) from (L.1.action m a).v p (p + m) (by omega) x) : N.M) :=
+            (a : A.A) f.property a.property⟩).val x) =
+      (homComplexHomogeneousEquiv A B N P L n f).val
+        ((show N.grading (p + m) from (L.val.action m a).v p (p + m) (by omega) x) : N.M) :=
   (homComplexPresentation A B N P L).map_smul n m p f a x
 
 end DifferentialGradedModule

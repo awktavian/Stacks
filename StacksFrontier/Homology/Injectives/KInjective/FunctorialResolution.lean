@@ -17,6 +17,7 @@ public import StacksFrontier.Homology.Injectives.KInjective.Criterion
 public import StacksFrontier.Homology.Injectives.KInjective.SmallAcyclicComplexes
 import Mathlib.CategoryTheory.Preadditive.Injective.LiftingProperties
 import StacksCore.Tactic.StacksAttribute
+public import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.Monomorphisms
 
 /-!
 # Functorial K-injective resolutions in Grothendieck abelian categories
@@ -663,10 +664,10 @@ theorem exists_small_complex_representatives (lam : Cardinal.{w}) :
     essentiallySmall_subobject_cardinality_le lam
   obtain ⟨Q, hQ, hQP, hPQ⟩ := ObjectProperty.EssentiallySmall.exists_small_le P
   let I : Type w := Shrink.{w} (Subtype Q)
-  let R : I → CochainComplex C ℤ := fun i => ((equivShrink.{w} (Subtype Q)).symm i).1
+  let R : I → CochainComplex C ℤ := fun i => ((equivShrink.{w} (Subtype Q)).symm i).val
   refine ⟨I, R, ?_, ?_⟩
   · intro i
-    exact hQP _ ((equivShrink.{w} (Subtype Q)).symm i).2
+    exact hQP _ ((equivShrink.{w} (Subtype Q)).symm i).property
   · intro K hK
     obtain ⟨q, hq, ⟨e⟩⟩ := hPQ K hK
     refine ⟨equivShrink.{w} (Subtype Q) ⟨q, hq⟩, ?_⟩
@@ -687,10 +688,10 @@ theorem exists_small_boundedAbove_acyclic_representatives
   let lam : Cardinal.{w} := Cardinal.prod (fun _ : ℤ => κ)
   obtain ⟨I₀, R, hR, hcover⟩ := exists_small_complex_representatives C lam
   let I := {i : I₀ // (R i).Acyclic}
-  let K : I → CochainComplex C ℤ := fun i => R i.1
+  let K : I → CochainComplex C ℤ := fun i => R i.val
   refine ⟨lam, I, K, ?_, ?_⟩
   · intro i
-    exact ⟨i.2, hR i.1⟩
+    exact ⟨i.property, hR i.val⟩
   · intro M hM hMtop hMsize
     have hsub := complexSubobject_cardinality_le C M κ hMsize
     have hMcard : Cardinal.lift.{w} (Cardinal.mk (Subobject M)) ≤

@@ -203,7 +203,7 @@ theorem dualMap_mem_coboundariesₛ {M' M : RightModule A} (φ : RightModuleHom 
 `Z^k(M^vee) -> Z^k((M')^vee)`. -/
 noncomputable def cocyclesMap {M' M : RightModule A} (φ : RightModuleHom M' M) (k : ℤ) :
     M.cocycles k →+ M'.cocycles k where
-  toFun := fun f => ⟨dualMap φ k (f : M.dualSpace k), dualMap_mem_cocyclesₛ φ k f.2⟩
+  toFun := fun f => ⟨dualMap φ k (f : M.dualSpace k), dualMap_mem_cocyclesₛ φ k f.property⟩
   map_zero' := by ext; simp [RightModule.cocycles]
   map_add' f g := by ext; simp [RightModule.cocycles]
 
@@ -361,7 +361,7 @@ theorem cohomologyMap_eq_zero_of_homotopy {M' M : RightModule A}
   | _ f =>
     rw [cohomologyMap_mk, AddMonoidHom.zero_apply, QuotientAddGroup.eq_zero_iff,
       AddSubgroup.mem_addSubgroupOf]
-    exact dualMap_nullhomotopic_mem_coboundariesₛ H k f.2
+    exact dualMap_nullhomotopic_mem_coboundariesₛ H k f.property
 
 /-- `cocyclesMap` is additive in the morphism `phi`. -/
 theorem cocyclesMap_add {M' M : RightModule A} (φ χ : RightModuleHom M' M) (k : ℤ)

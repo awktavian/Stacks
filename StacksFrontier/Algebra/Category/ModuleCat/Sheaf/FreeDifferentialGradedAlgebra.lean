@@ -436,14 +436,14 @@ noncomputable def wordDNat (n : ℤ) :
     wordPresheaf 𝒮 n ⟶
       (algPiece (Osharp := Osharp) 𝒮 (n + 1)).val.presheaf ⋙ CategoryTheory.forget _ where
   app U := ↾fun w =>
-    castHom (algPiece (Osharp := Osharp) 𝒮) (congrArg (fun z => z + 1) w.2) U
-      (wordD 𝒮 δ w.1)
+    castHom (algPiece (Osharp := Osharp) 𝒮) (congrArg (fun z => z + 1) w.property) U
+      (wordD 𝒮 δ w.val)
   naturality {U V} f := by
     ext w
     refine Eq.symm ?_
     change Stacks.sectionRestrict (algPiece (Osharp := Osharp) 𝒮 (n + 1)).val f
-        (castHom (algPiece (Osharp := Osharp) 𝒮) (congrArg (fun z => z + 1) w.2) U
-          (wordD 𝒮 δ w.1)) = _
+        (castHom (algPiece (Osharp := Osharp) 𝒮) (congrArg (fun z => z + 1) w.property) U
+          (wordD 𝒮 δ w.val)) = _
     rw [sectionRestrict_castHom (algPiece (Osharp := Osharp) 𝒮) _ f, wordD_naturality,
       Cofree.castHom_castHom]
     exact Cofree.castHom_eq_castHom _ _ V (HEq.refl _)
@@ -458,16 +458,16 @@ noncomputable def algDHom (n : ℤ) :
 of `δ` on that word. -/
 theorem algDHom_word (n : ℤ) (U : Cᵒᵖ) (w : WordIdx 𝒮 n U) :
     (algDHom 𝒮 δ n).app U (algOf 𝒮 n w 1) =
-      castHom (algPiece (Osharp := Osharp) 𝒮) (congrArg (fun z => z + 1) w.2) U
-        (wordD 𝒮 δ w.1) :=
+      castHom (algPiece (Osharp := Osharp) 𝒮) (congrArg (fun z => z + 1) w.property) U
+        (wordD 𝒮 δ w.val) :=
   ModuleCat.freeDesc_apply ((wordDNat 𝒮 δ n).app U) w
 
 /-- The morphism `algDHom` sends `r` times the basis element of a word of degree `n` to `r` times
 the Leibniz extension of `δ` on that word. -/
 theorem algDHom_algOf (n : ℤ) (U : Cᵒᵖ) (w : WordIdx 𝒮 n U) (r : secRing Osharp U) :
     (algDHom 𝒮 δ n).app U (algOf 𝒮 n w r) =
-      r • castHom (algPiece (Osharp := Osharp) 𝒮) (congrArg (fun z => z + 1) w.2) U
-        (wordD 𝒮 δ w.1) := by
+      r • castHom (algPiece (Osharp := Osharp) 𝒮) (congrArg (fun z => z + 1) w.property) U
+        (wordD 𝒮 δ w.val) := by
   rw [algOf_eq_smul]
   exact ((((algDHom 𝒮 δ n).app U).hom.map_smul r _).trans
     (congrArg (fun z => r • z) (algDHom_word 𝒮 δ n U w)))
@@ -646,43 +646,44 @@ theorem algDAdd_mulAdd (n i : ℤ) (U : Cᵒᵖ) (h₁ : n + 1 + i = n + i + 1)
         mulAt_add_right, mulAt_add_right, smul_add]
       abel
     | hof w' s =>
-      have e : wordDeg w.1 = n := w.2
-      have e' : wordDeg w'.1 = i := w'.2
-      have dw : wordDeg w.1 + 1 = n + 1 := by omega
-      have dw' : wordDeg w'.1 + 1 = i + 1 := by omega
-      have ea : wordDeg (w.1 ++ w'.1) = wordDeg w.1 + wordDeg w'.1 := wordDeg_append w.1 w'.1
-      have WA : wordDeg (w.1 ++ w'.1) + 1 = n + i + 1 := by omega
-      have P1 : wordDeg w.1 + 1 + wordDeg w'.1 = wordDeg (w.1 ++ w'.1) + 1 := by omega
-      have P2 : wordDeg w.1 + (wordDeg w'.1 + 1) = wordDeg (w.1 ++ w'.1) + 1 := by omega
-      have Q1 : wordDeg w.1 + 1 + wordDeg w'.1 = n + i + 1 := by omega
-      have Q2 : wordDeg w.1 + (wordDeg w'.1 + 1) = n + i + 1 := by omega
-      have hsign : (Int.negOnePow (wordDeg w.1) : ℤ) = (Int.negOnePow n : ℤ) := by rw [e]
-      have hAp : wordD (Osharp := Osharp) 𝒮 δ (w.1 ++ w'.1) =
-          mulAt 𝒮 P1 U (wordD 𝒮 δ w.1) (algSec 𝒮 w'.1)
-            + (Int.negOnePow (wordDeg w.1) : ℤ) •
-              mulAt 𝒮 P2 U (algSec 𝒮 w.1) (wordD 𝒮 δ w'.1) :=
-        wordD_append 𝒮 δ w.1 w'.1
+      have e : wordDeg w.val = n := w.property
+      have e' : wordDeg w'.val = i := w'.property
+      have dw : wordDeg w.val + 1 = n + 1 := by omega
+      have dw' : wordDeg w'.val + 1 = i + 1 := by omega
+      have ea : wordDeg (w.val ++ w'.val) = wordDeg w.val + wordDeg w'.val :=
+          wordDeg_append w.val w'.val
+      have WA : wordDeg (w.val ++ w'.val) + 1 = n + i + 1 := by omega
+      have P1 : wordDeg w.val + 1 + wordDeg w'.val = wordDeg (w.val ++ w'.val) + 1 := by omega
+      have P2 : wordDeg w.val + (wordDeg w'.val + 1) = wordDeg (w.val ++ w'.val) + 1 := by omega
+      have Q1 : wordDeg w.val + 1 + wordDeg w'.val = n + i + 1 := by omega
+      have Q2 : wordDeg w.val + (wordDeg w'.val + 1) = n + i + 1 := by omega
+      have hsign : (Int.negOnePow (wordDeg w.val) : ℤ) = (Int.negOnePow n : ℤ) := by rw [e]
+      have hAp : wordD (Osharp := Osharp) 𝒮 δ (w.val ++ w'.val) =
+          mulAt 𝒮 P1 U (wordD 𝒮 δ w.val) (algSec 𝒮 w'.val)
+            + (Int.negOnePow (wordDeg w.val) : ℤ) •
+              mulAt 𝒮 P2 U (algSec 𝒮 w.val) (wordD 𝒮 δ w'.val) :=
+        wordD_append 𝒮 δ w.val w'.val
       have hcomm : ∀ (k : ℤ) (z : (algPiece (Osharp := Osharp) 𝒮 (n + i + 1)).val.obj U),
           (r * s) • (k • z) = k • ((r * s) • z) := fun k z =>
         map_zsmul (AddMonoidHom.mk' (fun z => (r * s) • z) (smul_add (r * s))) k z
       have hLHS : algDAdd 𝒮 δ (n + i) U
             (mulAdd 𝒮 n i U (algOf 𝒮 n w r) (algOf 𝒮 i w' s)) =
-          (r * s) • (mulAt 𝒮 Q1 U (wordD 𝒮 δ w.1) (algSec 𝒮 w'.1)
+          (r * s) • (mulAt 𝒮 Q1 U (wordD 𝒮 δ w.val) (algSec 𝒮 w'.val)
             + (Int.negOnePow n : ℤ) •
-              mulAt 𝒮 Q2 U (algSec 𝒮 w.1) (wordD 𝒮 δ w'.1)) := by
+              mulAt 𝒮 Q2 U (algSec 𝒮 w.val) (wordD 𝒮 δ w'.val)) := by
         rw [mulAdd_algOf, algDAdd_apply, algDHom_algOf]
         change (r * s) • castHom (algPiece (Osharp := Osharp) 𝒮) WA U
-            (wordD 𝒮 δ (w.1 ++ w'.1)) = _
+            (wordD 𝒮 δ (w.val ++ w'.val)) = _
         rw [hAp, castHom_add_zsmul_mulAt 𝒮 WA P1 P2 Q1 Q2, hsign]
       have hR1 : mulAt 𝒮 h₁ U (algDAdd 𝒮 δ n U (algOf 𝒮 n w r))
             (algToSheafAdd 𝒮 i U (algOf 𝒮 i w' s)) =
-          (r * s) • mulAt 𝒮 Q1 U (wordD 𝒮 δ w.1) (algSec 𝒮 w'.1) := by
+          (r * s) • mulAt 𝒮 Q1 U (wordD 𝒮 δ w.val) (algSec 𝒮 w'.val) := by
         rw [algDAdd_apply, algToSheafAdd_apply, algDHom_algOf,
           algToSheaf_algOf]
         exact mulAt_smul_castHom_smul_castHom 𝒮 h₁ Q1 dw e' U r s _ _
       have hR2 : mulAt 𝒮 h₂ U (algToSheafAdd 𝒮 n U (algOf 𝒮 n w r))
             (algDAdd 𝒮 δ i U (algOf 𝒮 i w' s)) =
-          (r * s) • mulAt 𝒮 Q2 U (algSec 𝒮 w.1) (wordD 𝒮 δ w'.1) := by
+          (r * s) • mulAt 𝒮 Q2 U (algSec 𝒮 w.val) (wordD 𝒮 δ w'.val) := by
         rw [algDAdd_apply, algToSheafAdd_apply, algToSheaf_algOf, algDHom_algOf]
         exact mulAt_smul_castHom_smul_castHom 𝒮 h₂ Q2 e dw' U r s _ _
       rw [hR1, hR2, hLHS, smul_add, hcomm]
@@ -886,14 +887,14 @@ theorem algD_algDAdd (n : ℤ) (U : Cᵒᵖ) (a : algSections Osharp 𝒮 n U) :
   | hzero => rw [map_zero (algDAdd 𝒮 δ n U)]; exact map_zero _
   | hadd a a' ha ha' => rw [map_add (algDAdd 𝒮 δ n U), map_add, ha, ha', add_zero]
   | hof w r =>
-    have e : wordDeg w.1 = n := w.2
-    have dw : wordDeg w.1 + 1 = n + 1 := by omega
-    have dw' : wordDeg w.1 + 1 + 1 = n + 1 + 1 := by omega
+    have e : wordDeg w.val = n := w.property
+    have dw : wordDeg w.val + 1 = n + 1 := by omega
+    have dw' : wordDeg w.val + 1 + 1 = n + 1 + 1 := by omega
     rw [algDAdd_apply, algDHom_algOf]
     change (algD 𝒮 δ (n + 1)).val.app U
-        (r • castHom (algPiece (Osharp := Osharp) 𝒮) dw U (wordD 𝒮 δ w.1)) = 0
+        (r • castHom (algPiece (Osharp := Osharp) 𝒮) dw U (wordD 𝒮 δ w.val)) = 0
     rw [((algD 𝒮 δ (n + 1)).val.app U).hom.map_smul r, algD_castHom_arg 𝒮 δ dw dw',
-      algD_wordD 𝒮 δ hδ w.1, Cofree.castHom_zero, smul_zero]
+      algD_wordD 𝒮 δ hδ w.val, Cofree.castHom_zero, smul_zero]
 
 /-- **The differential of `O⟨S⟩` squares to zero** when every prescribed value `δ(x)` is closed. -/
 theorem algD_algD (n : ℤ) (U : Cᵒᵖ) (z : (algPiece (Osharp := Osharp) 𝒮 n).val.obj U) :

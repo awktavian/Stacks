@@ -82,12 +82,12 @@ private theorem isIPowerTorsion_ker_comp_equiv
     (hg : IsIPowerTorsion R (LinearMap.ker g) I) :
     IsIPowerTorsion R (LinearMap.ker (g.comp e.toLinearMap)) I := by
   intro x
-  have hx : e x.1 ∈ LinearMap.ker g := x.2
-  obtain ⟨n, hn, hkill⟩ := hg ⟨e x.1, hx⟩
+  have hx : e x.val ∈ LinearMap.ker g := x.property
+  obtain ⟨n, hn, hkill⟩ := hg ⟨e x.val, hx⟩
   refine ⟨n, hn, fun a ha => ?_⟩
   apply Subtype.ext
   apply e.injective
-  have h0 : a • e x.1 = 0 := congrArg Subtype.val (hkill a ha)
+  have h0 : a • e x.val = 0 := congrArg Subtype.val (hkill a ha)
   simpa using h0
 
 /-! ### Finiteness of the codescended module -/

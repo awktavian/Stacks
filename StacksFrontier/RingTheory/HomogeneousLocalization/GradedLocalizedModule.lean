@@ -101,7 +101,7 @@ theorem exists_pow_smul_eq_zero_of_mk_eq_zero {f : S} {n : ℕ} {x : M}
     ∃ k : ℕ, (f ^ k) • x = 0 := by
   rw [← LocalizedModule.zero_mk (⟨f ^ n, ⟨n, rfl⟩⟩ : Submonoid.powers f)] at h
   obtain ⟨u, hu⟩ := LocalizedModule.mk_eq.1 h
-  obtain ⟨j, hj⟩ := u.2
+  obtain ⟨j, hj⟩ := u.property
   refine ⟨j + n, ?_⟩
   have hu' : ((u : S)) • ((f ^ n) • x) = 0 := by
     simpa [Submonoid.smul_def] using hu
@@ -363,16 +363,16 @@ theorem isInternal_gradedPiece {f : S} {d : ℕ} (hf : f ∈ 𝒜 d) :
     by_cases he : e ∈ DFinsupp.support ξ
     · refine Subtype.ext (eq_zero_of_sum_eq_zero 𝒜 𝒨 hf (DFinsupp.support ξ)
         (fun e => ((ξ e : LocalizedModule.Away (R := S) f M)))
-        (fun e _ => (ξ e).2) ?_ he)
+        (fun e _ => (ξ e).property) ?_ he)
       rwa [← hval ξ]
     · exact DFinsupp.notMem_support_iff.1 he
   · refine LocalizedModule.induction_on ?_
     intro x s
-    obtain ⟨n, hn⟩ := s.2
+    obtain ⟨n, hn⟩ := s.property
     obtain rfl : s = (⟨f ^ n, ⟨n, rfl⟩⟩ : Submonoid.powers f) := Subtype.ext hn.symm
     have hmem (j : ℤ) : LocalizedModule.mk (((decompose 𝒨 x) j : M))
         (⟨f ^ n, ⟨n, rfl⟩⟩ : Submonoid.powers f) ∈ gradedPiece 𝒜 𝒨 f (j - n • (d : ℤ)) :=
-      mk_mem_gradedPiece 𝒜 𝒨 hf (by rw [sub_add_cancel]; exact ((decompose 𝒨 x) j).2)
+      mk_mem_gradedPiece 𝒜 𝒨 hf (by rw [sub_add_cancel]; exact ((decompose 𝒨 x) j).property)
     refine ⟨∑ j ∈ DFinsupp.support (decompose 𝒨 x),
       DirectSum.of _ (j - n • (d : ℤ)) ⟨_, hmem j⟩, ?_⟩
     rw [map_sum, Finset.sum_congr rfl fun j _ =>

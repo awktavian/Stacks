@@ -979,8 +979,8 @@ private theorem ncard_minimalPrimes_span_singleton_le_length_of_isSystemOfParame
   let e : {q : Ideal S // q ∈ minimalPrimes S ∧
       ringKrullDim (S ⧸ q) = ringKrullDim S} ≃
       {q : Ideal S // q ∈ minimalPrimes S} :=
-    { toFun := fun q => ⟨q.1, q.2.1⟩
-      invFun := fun q => ⟨q.1, q.2, hfull q.1 q.2⟩
+    { toFun := fun q => ⟨q.val, q.property.1⟩
+      invFun := fun q => ⟨q.val, q.property, hfull q.val q.property⟩
       left_inv := fun q => Subtype.ext rfl
       right_inv := fun q => Subtype.ext rfl }
   calc
@@ -1259,25 +1259,25 @@ private theorem exists_locally_simple_perturbation
     height_eq_one_of_mem_minimalPrimes_span_singleton hg0 hp
   have : Finite S := hS.to_subtype
   let p : S → Ideal R := Subtype.val
-  have (i : S) : (p i).IsPrime := hprime (p i) i.2
+  have (i : S) : (p i).IsPrime := hprime (p i) i.property
   obtain ⟨y, hy, hyout⟩ := exists_mem_pow_notMem_primes S hS hprime hnmax N
   have hexA (i : S) : ∃ a ∈ p i, ∀ q ∈ S, q ≠ p i → a ∉ q :=
-    exists_mem_notMem_other_of_finite_prime_antichain S hS hprime hanti (p i) i.2
+    exists_mem_notMem_other_of_finite_prime_antichain S hS hprime hanti (p i) i.property
   choose a ha haout using hexA
   have hexB (i : S) : ∃ b ∈ J ⊓ p i,
       algebraMap R (Localization.AtPrime (p i)) b ∉
         maximalIdeal (Localization.AtPrime (p i)) ^ 2 := by
     have hI0 : J ⊓ p i ≠ ⊥ := by
       intro heq
-      have hmem : g ∈ J ⊓ p i := ⟨hgJ, i.2.le (Ideal.mem_span_singleton_self g)⟩
+      have hmem : g ∈ J ⊓ p i := ⟨hgJ, i.property.le (Ideal.mem_span_singleton_self g)⟩
       rw [heq] at hmem
       exact hg0 hmem
     exact exists_mem_notMem_local_maximalIdeal_sq (J ⊓ p i) (p i)
-      (hJ.inf (hprime (p i) i.2).isRadical) hI0 (hheight (p i) i.2)
+      (hJ.inf (hprime (p i) i.property).isRadical) hI0 (hheight (p i) i.property)
   choose b hb hb2 using hexB
   obtain ⟨h, hhN, hhJ, hlocal⟩ := exists_perturbation_mem_notMem_local_sq p J N g y a b
-    (fun i => i.2.le (Ideal.mem_span_singleton_self g)) hy (fun i => hyout (p i) i.2)
-    ha (fun i j hij => haout i (p j) j.2 (fun heq => hij (Subtype.ext heq.symm)))
+    (fun i => i.property.le (Ideal.mem_span_singleton_self g)) hy (fun i => hyout (p i) i.property)
+    ha (fun i j hij => haout i (p j) j.property (fun heq => hij (Subtype.ext heq.symm)))
     (fun i => (hb i).1) (fun i => (hb i).2) hb2
   have hgne : g + h ≠ 0 := by
     obtain ⟨q, hq, _⟩ := Ideal.exists_minimalPrimes_le

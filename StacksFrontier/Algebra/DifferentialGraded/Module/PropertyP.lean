@@ -512,7 +512,7 @@ private theorem shortComplex_quasiIso_of_criterion
   have hKmem : ∀ x : LinearMap.ker S.g.hom,
       φ.τ₂.hom (x : S.X₂) ∈ LinearMap.ker T.g.hom := by
     intro x
-    rw [LinearMap.mem_ker, hcomm, show S.g.hom (x : S.X₂) = 0 from x.2, map_zero]
+    rw [LinearMap.mem_ker, hcomm, show S.g.hom (x : S.X₂) = 0 from x.property, map_zero]
   let φKmap : ↥(LinearMap.ker S.g.hom) →ₗ[R] ↥(LinearMap.ker T.g.hom) :=
     (φ.τ₂.hom ∘ₗ (LinearMap.ker S.g.hom).subtype).codRestrict _ (fun x => hKmem x)
   have hφKrange : LinearMap.range S.moduleCatToCycles ≤
@@ -529,10 +529,10 @@ private theorem shortComplex_quasiIso_of_criterion
   rw [γ.quasiIso_iff, ConcreteCategory.isIso_iff_bijective]
   change Function.Bijective (Submodule.mapQ _ _ φKmap hφKrange)
   refine mapQ_bijective _ _ (fun y => ?_) (fun x hx => ?_)
-  · obtain ⟨x, hx, w, hw⟩ := hsurj (y : T.X₂) y.2
+  · obtain ⟨x, hx, w, hw⟩ := hsurj (y : T.X₂) y.property
     exact ⟨⟨x, hx⟩, ⟨w, Subtype.ext hw⟩⟩
   · obtain ⟨w, hw⟩ := hx
-    obtain ⟨v, hv⟩ := hinj (x : S.X₂) x.2 ⟨w, congrArg Subtype.val hw⟩
+    obtain ⟨v, hv⟩ := hinj (x : S.X₂) x.property ⟨w, congrArg Subtype.val hw⟩
     exact ⟨v, Subtype.ext hv⟩
 
 /-- The short complex `X^m ⟶ X^{m+1} ⟶ X^{m+2}` of modules underlying a differential graded
@@ -546,7 +546,7 @@ private abbrev forgetShortComplex (X : DifferentialGradedModule.{u, u, u} A) (m 
 it is a cocycle. -/
 private theorem forget_g_eq_zero_iff {X : DifferentialGradedModule.{u, u, u} A}
     {m : ℤ} (x : (forgetShortComplex X m).X₂) :
-    (forgetShortComplex X m).g.hom x = 0 ↔ X.d x.1 = 0 := by
+    (forgetShortComplex X m).g.hom x = 0 ↔ X.d x.val = 0 := by
   refine Subtype.ext_iff.trans ?_
   simp only [forget_obj, HomologicalComplex.shortComplexFunctor'_obj_g, toCochainComplex_d]
   rfl
@@ -554,7 +554,7 @@ private theorem forget_g_eq_zero_iff {X : DifferentialGradedModule.{u, u, u} A}
 /-- The first map of `forgetShortComplex X m` sends `w` to `u` exactly when `d w = u`. -/
 private theorem forget_f_eq_iff {X : DifferentialGradedModule.{u, u, u} A} {m : ℤ}
     {w : (forgetShortComplex X m).X₁} {u : (forgetShortComplex X m).X₂} :
-    (forgetShortComplex X m).f.hom w = u ↔ X.d w.1 = u.1 := by
+    (forgetShortComplex X m).f.hom w = u ↔ X.d w.val = u.val := by
   refine Subtype.ext_iff.trans ?_
   simp only [forget_obj, HomologicalComplex.shortComplexFunctor'_obj_f, toCochainComplex_d]
   rfl
@@ -569,14 +569,14 @@ theorem quasiIso_of_isQuasiIsomorphism {M N : DifferentialGradedModule.{u, u, u}
   rw [quasiIsoAt_iff' _ m (m + 1) (m + 1 + 1) (by simp) (by simp)]
   refine shortComplex_quasiIso_of_criterion _ (fun y hy => ?_) (fun x hx hb => ?_)
   · obtain ⟨x, hx, hdx, z, hz, hzeq⟩ :=
-      (hf (m + 1)).1 y.1 y.2 ((forget_g_eq_zero_iff y).1 hy)
+      (hf (m + 1)).1 y.val y.property ((forget_g_eq_zero_iff y).1 hy)
     refine ⟨⟨x, hx⟩, (forget_g_eq_zero_iff (X := M) ⟨x, hx⟩).2 hdx,
       ⟨-z, by simpa using neg_mem hz⟩, forget_f_eq_iff.2 ?_⟩
     rw [map_neg, hzeq, neg_sub]
     rfl
   · obtain ⟨w, hw⟩ := hb
-    obtain ⟨z, hz, hzeq⟩ := (hf (m + 1)).2 x.1 x.2 ((forget_g_eq_zero_iff x).1 hx)
-      ⟨w.1, by simpa using w.2, forget_f_eq_iff.1 hw⟩
+    obtain ⟨z, hz, hzeq⟩ := (hf (m + 1)).2 x.val x.property ((forget_g_eq_zero_iff x).1 hx)
+      ⟨w.val, by simpa using w.property, forget_f_eq_iff.1 hw⟩
     exact ⟨⟨z, by simpa using hz⟩, forget_f_eq_iff.2 hzeq⟩
 
 /-! ### Existence of property-(P) resolutions -/

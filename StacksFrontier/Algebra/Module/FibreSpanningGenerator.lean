@@ -68,7 +68,7 @@ theorem span_of_subsingleton_tensor_quotient (s : M) (p : PrimeSpectrum A)
   obtain ⟨w, rfl⟩ := (hex z).1 (Subsingleton.elim _ _)
   induction w using TensorProduct.inductionOn with
   | tmul c n =>
-    obtain ⟨a, ha⟩ := Submodule.mem_span_singleton.1 n.2
+    obtain ⟨a, ha⟩ := Submodule.mem_span_singleton.1 n.property
     rw [LinearMap.lTensor_tmul, Submodule.subtype_apply, ← ha, TensorProduct.tmul_smul]
     refine Submodule.smul_of_tower_mem _ a ?_
     rw [show c ⊗ₜ[A] s = c • ((1 : κ) ⊗ₜ[A] s) by
@@ -124,7 +124,7 @@ theorem injective_smul_of_fibres [Module.Finite A M] [Module.Projective A M] (s 
       LinearMap.comp_apply, ← LinearMap.comp_apply φ σ, hσ, LinearMap.id_apply, sub_self]
   have hψ : ∀ x : K, ψ x = x := fun x => Subtype.ext (by
     change (x : A) - σ (φ x) = x
-    rw [x.2, map_zero, sub_zero])
+    rw [x.property, map_zero, sub_zero])
   have : Module.Finite A K := Module.Finite.of_surjective ψ fun x => ⟨x, hψ x⟩
   have hK : Subsingleton K := by
     refine subsingleton_of_forall_residueField (A := A) fun p => ?_
@@ -146,7 +146,7 @@ theorem injective_smul_of_fibres [Module.Finite A M] [Module.Projective A M] (s 
         LinearMap.id_apply]
     have hcomp : (φ.baseChange κ) ((K.subtype.baseChange κ) z) = 0 := by
       rw [← LinearMap.comp_apply, ← LinearMap.baseChange_comp,
-        show φ ∘ₗ K.subtype = 0 from LinearMap.ext fun x => x.2, LinearMap.baseChange_zero,
+        show φ ∘ₗ K.subtype = 0 from LinearMap.ext fun x => x.property, LinearMap.baseChange_zero,
         LinearMap.zero_apply]
     rw [← hret, hinj (hcomp.trans (map_zero _).symm), map_zero]
   intro a b hab

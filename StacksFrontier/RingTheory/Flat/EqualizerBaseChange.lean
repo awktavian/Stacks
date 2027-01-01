@@ -79,7 +79,7 @@ theorem bijective_liftBaseChange_of_equalizer (i : N →ₗ[A] P) (a b : P →�
     rw [← hcomp, ← hcomp, hxy]
   · obtain ⟨z, hz⟩ := hθP.2 (i' m)
     have hz0 : (a - b).baseChange A' z = 0 := hθQ <| by
-      rw [baseChange_sub, sub_apply, map_sub, map_zero, ← ha, ← hb, hz, sub_eq_zero]
+      rw [baseChange_sub, LinearMap.sub_apply, map_sub, map_zero, ← ha, ← hb, hz, sub_eq_zero]
       exact LinearMap.congr_fun hab' m
     obtain ⟨w, rfl⟩ := (hexactA z).mp hz0
     refine ⟨w, hi' ?_⟩

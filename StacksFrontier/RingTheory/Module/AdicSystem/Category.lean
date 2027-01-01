@@ -179,8 +179,8 @@ public def IsCanonicalComposite {E F G : AdicModuleSystem.{u, v} A I}
       (x : powerPart E n (r.delay + s.delay)),
       ∃ y : powerPart F n s.delay,
         r.map n (le_trans (Nat.le_add_right r.delay s.delay) h)
-            ⟨x, powerPart_add_le_left E n r.delay s.delay x.2⟩ =
-          (torsionPart F n r.delay).mkQ y.1 ∧
+            ⟨x, powerPart_add_le_left E n r.delay s.delay x.property⟩ =
+          (torsionPart F n r.delay).mkQ y.val ∧
         t.map n (hdelay ▸ h) (hdelay ▸ x) = hdelay.symm ▸
           quotientTransitionOfLE G n (Nat.le_add_left s.delay r.delay) (
             s.map n (le_trans (Nat.le_add_left s.delay r.delay) h) y)
@@ -255,7 +255,7 @@ multiple in the original module. -/
 public theorem mem_map_mkQ_powerPart
     {M : Type v} [AddCommGroup M] [Module A M] (T : Submodule A M)
     (J : Ideal A) (x : M ⧸ T) (hx : x ∈ J • (⊤ : Submodule A (M ⧸ T))) :
-    ∃ y : (J • (⊤ : Submodule A M) : Submodule A M), T.mkQ y.1 = x := by
+    ∃ y : (J • (⊤ : Submodule A M) : Submodule A M), T.mkQ y.val = x := by
   refine Submodule.smul_induction_on hx ?_ ?_
   · intro a ha z _
     obtain ⟨z, rfl⟩ := T.mkQ_surjective z
@@ -264,7 +264,7 @@ public theorem mem_map_mkQ_powerPart
     obtain ⟨x, hx⟩ := hx
     obtain ⟨y, hy⟩ := hy
     refine ⟨x + y, ?_⟩
-    change T.mkQ (x.1 + y.1) = _
+    change T.mkQ (x.val + y.val) = _
     rw [map_add, hx, hy]
 
 /-- A linear map sends the ideal multiple `J M` into the ideal multiple `J N`. -/
@@ -285,7 +285,7 @@ formed inside `P` itself. -/
 public theorem mem_smul_subtype_top
     {M : Type v} [AddCommGroup M] [Module A M]
     (P : Submodule A M) (J : Ideal A) (x : M) (hx : x ∈ J • P) :
-    ∃ y : (J • (⊤ : Submodule A P) : Submodule A P), (y.1 : M) = x := by
+    ∃ y : (J • (⊤ : Submodule A P) : Submodule A P), (y.val : M) = x := by
   refine Submodule.smul_induction_on hx ?_ ?_
   · intro a ha z hz
     refine ⟨⟨a • (⟨z, hz⟩ : P), Submodule.smul_mem_smul ha Submodule.mem_top⟩, rfl⟩
@@ -432,20 +432,20 @@ public theorem composite_lift
     (h : r.delay + d ≤ (n : ℕ)) (x : powerPart E n (r.delay + d)) :
     ∃ y : powerPart F n d,
       r.map n (le_trans (Nat.le_add_right r.delay d) h)
-        ⟨x, powerPart_add_le_left E n r.delay d x.2⟩ =
-        (torsionPart F n r.delay).mkQ y.1 := by
+        ⟨x, powerPart_add_le_left E n r.delay d x.property⟩ =
+        (torsionPart F n r.delay).mkQ y.val := by
   have hx : (x : underlying E n) ∈ I ^ d • powerPart E n r.delay := by
     rw [← powerPart_add_eq_smul]
-    exact x.2
+    exact x.property
   obtain ⟨y, hy⟩ := mem_smul_subtype_top (powerPart E n r.delay) (I ^ d) _ hx
-  have hxy : (⟨x, powerPart_add_le_left E n r.delay d x.2⟩ :
-      powerPart E n r.delay) = y.1 := Subtype.ext hy.symm
+  have hxy : (⟨x, powerPart_add_le_left E n r.delay d x.property⟩ :
+      powerPart E n r.delay) = y.val := Subtype.ext hy.symm
   have hmap : r.map n (le_trans (Nat.le_add_right r.delay d) h)
-      ⟨x, powerPart_add_le_left E n r.delay d x.2⟩ ∈
+      ⟨x, powerPart_add_le_left E n r.delay d x.property⟩ ∈
       I ^ d • (⊤ : Submodule A (underlying F n ⧸ torsionPart F n r.delay)) := by
     rw [hxy]
     exact map_powerPart_mem (I ^ d)
-      (r.map n (le_trans (Nat.le_add_right r.delay d) h)) y.1 y.2
+      (r.map n (le_trans (Nat.le_add_right r.delay d) h)) y.val y.property
   obtain ⟨z, hz⟩ := mem_map_mkQ_powerPart
     (torsionPart F n r.delay) (I ^ d) _ hmap
   exact ⟨z, hz.symm⟩
@@ -506,8 +506,8 @@ public theorem canonicalCompositeMap_apply_lift
     (x : powerPart E n (r.delay + s.delay))
     (y : powerPart F n s.delay)
     (hy : r.map n (le_trans (Nat.le_add_right r.delay s.delay) h)
-        ⟨x, powerPart_add_le_left E n r.delay s.delay x.2⟩ =
-      (torsionPart F n r.delay).mkQ y.1) :
+        ⟨x, powerPart_add_le_left E n r.delay s.delay x.property⟩ =
+      (torsionPart F n r.delay).mkQ y.val) :
     canonicalCompositeMap r s n h x =
       quotientTransitionOfLE G n (Nat.le_add_left s.delay r.delay)
         (s.map n (le_trans (Nat.le_add_left s.delay r.delay) h) y) := by
@@ -609,7 +609,7 @@ public theorem succMap_apply
     r.succ.map n h x =
       quotientTransitionOfLE F n (Nat.le_succ r.delay)
         (r.map n (le_trans (Nat.le_succ r.delay) h)
-          ⟨x, HomRepresentative.powerPart_succ_le E n r.delay x.2⟩) :=
+          ⟨x, HomRepresentative.powerPart_succ_le E n r.delay x.property⟩) :=
   rfl
 
 /-- The submodule annihilated by `I ^ 0` is zero. -/
@@ -633,8 +633,8 @@ public theorem representativeComp_identity_left
   have hy : (identityRepresentative E).map n
       (le_trans (Nat.le_add_right (identityRepresentative E).delay r.delay) hr)
       ⟨x, powerPart_add_le_left E n
-        (identityRepresentative E).delay r.delay x.2⟩ =
-      (torsionPart E n (identityRepresentative E).delay).mkQ y.1 := by
+        (identityRepresentative E).delay r.delay x.property⟩ =
+      (torsionPart E n (identityRepresentative E).delay).mkQ y.val := by
     simp only [identityRepresentative, hv]
     rfl
   have heval := canonicalCompositeMap_apply_lift
@@ -655,7 +655,7 @@ public theorem representativeComp_identity_right
   have hv : (x : underlying E n) = y :=
     powerPart_val_eq_of_heq E n hd x y hxy
   have hxy' : (⟨x, powerPart_add_le_left E n r.delay
-      (identityRepresentative F).delay x.2⟩ : powerPart E n r.delay) = y :=
+      (identityRepresentative F).delay x.property⟩ : powerPart E n r.delay) = y :=
     Subtype.ext hv
   obtain ⟨z, hz⟩ := (torsionPart F n r.delay).mkQ_surjective (r.map n hs y)
   let z₀ : powerPart F n (identityRepresentative F).delay :=
@@ -665,8 +665,8 @@ public theorem representativeComp_identity_right
   have hy : r.map n
       (le_trans (Nat.le_add_right r.delay (identityRepresentative F).delay) hr)
       ⟨x, powerPart_add_le_left E n r.delay
-        (identityRepresentative F).delay x.2⟩ =
-      (torsionPart F n r.delay).mkQ z₀.1 := by
+        (identityRepresentative F).delay x.property⟩ =
+      (torsionPart F n r.delay).mkQ z₀.val := by
     rw [hxy']
     exact hz.symm
   have heval := canonicalCompositeMap_apply_lift
@@ -700,13 +700,13 @@ private theorem representativeComp_succ_map_eq
     (y₀ : powerPart E n (r.delay + s.delay)) (hy : (y₀ : underlying E n) = y)
     (z : powerPart F n s.delay)
     (hz : r.map n (le_trans (Nat.le_add_right r.delay s.delay) hbase)
-      ⟨y₀, powerPart_add_le_left E n r.delay s.delay y₀.2⟩ =
-        (torsionPart F n r.delay).mkQ z.1) :
+      ⟨y₀, powerPart_add_le_left E n r.delay s.delay y₀.property⟩ =
+        (torsionPart F n r.delay).mkQ z.val) :
     (representativeComp r s).succ.map n hr y =
       quotientTransitionOfLE G n
         ((Nat.le_add_left s.delay r.delay).trans (Nat.le_succ (r.delay + s.delay)))
         (s.map n (le_trans (Nat.le_add_left s.delay r.delay) hbase) z) := by
-  have hy₀ : y₀ = ⟨y, HomRepresentative.powerPart_succ_le E n _ y.2⟩ := Subtype.ext hy
+  have hy₀ : y₀ = ⟨y, HomRepresentative.powerPart_succ_le E n _ y.property⟩ := Subtype.ext hy
   change quotientTransitionOfLE G n (Nat.le_succ (r.delay + s.delay))
     (canonicalCompositeMap r s n hbase ⟨y, _⟩) = _
   rw [← hy₀, canonicalCompositeMap_apply_lift r s n hbase y₀ z hz]
@@ -730,22 +730,22 @@ public theorem representativeComp_succ_left
     dsimp [representativeComp, HomRepresentative.succ] at this
     omega
   let y₀ : powerPart E n (r.delay + s.delay) :=
-    ⟨y, HomRepresentative.powerPart_succ_le E n (r.delay + s.delay) y.2⟩
+    ⟨y, HomRepresentative.powerPart_succ_le E n (r.delay + s.delay) y.property⟩
   obtain ⟨z, hz⟩ := composite_lift r s.delay n hbase y₀
   let x₁ : powerPart E n (r.delay + 1) :=
-    ⟨x, powerPart_add_le_left E n (r.delay + 1) s.delay x.2⟩
+    ⟨x, powerPart_add_le_left E n (r.delay + 1) s.delay x.property⟩
   let x₀ : powerPart E n r.delay :=
-    ⟨x₁, HomRepresentative.powerPart_succ_le E n r.delay x₁.2⟩
+    ⟨x₁, HomRepresentative.powerPart_succ_le E n r.delay x₁.property⟩
   let y₁ : powerPart E n r.delay :=
-    ⟨y₀, powerPart_add_le_left E n r.delay s.delay y₀.2⟩
+    ⟨y₀, powerPart_add_le_left E n r.delay s.delay y₀.property⟩
   have hxy₁ : x₀ = y₁ := Subtype.ext hv
   have hleftlift : r.succ.map n
       (le_trans (Nat.le_add_right (r.delay + 1) s.delay) hl) x₁ =
-      (torsionPart F n (r.delay + 1)).mkQ z.1 := by
+      (torsionPart F n (r.delay + 1)).mkQ z.val := by
     change quotientTransitionOfLE F n (Nat.le_succ r.delay)
       (r.map n _ x₀) = _
     rw [hxy₁, hz]
-    exact quotientTransitionOfLE_mkQ F n (Nat.le_succ r.delay) z.1
+    exact quotientTransitionOfLE_mkQ F n (Nat.le_succ r.delay) z.val
   have hleft := canonicalCompositeMap_apply_lift r.succ s n hl x z hleftlift
   exact heq_of_quotientTransitionOfLE_eq G n hd hleft
     (representativeComp_succ_map_eq r s n hr hbase y y₀ rfl z hz)
@@ -767,17 +767,17 @@ public theorem representativeComp_succ_right
     dsimp [representativeComp, HomRepresentative.succ] at this
     omega
   let y₀ : powerPart E n (r.delay + s.delay) :=
-    ⟨y, HomRepresentative.powerPart_succ_le E n (r.delay + s.delay) y.2⟩
+    ⟨y, HomRepresentative.powerPart_succ_le E n (r.delay + s.delay) y.property⟩
   obtain ⟨z, hz⟩ := composite_lift r (s.delay + 1) n hl x
   let z₀ : powerPart F n s.delay :=
-    ⟨z, HomRepresentative.powerPart_succ_le F n s.delay z.2⟩
+    ⟨z, HomRepresentative.powerPart_succ_le F n s.delay z.property⟩
   let x₁ : powerPart E n r.delay :=
-    ⟨x, powerPart_add_le_left E n r.delay (s.delay + 1) x.2⟩
+    ⟨x, powerPart_add_le_left E n r.delay (s.delay + 1) x.property⟩
   let y₁ : powerPart E n r.delay :=
-    ⟨y₀, powerPart_add_le_left E n r.delay s.delay y₀.2⟩
+    ⟨y₀, powerPart_add_le_left E n r.delay s.delay y₀.property⟩
   have hxy₁ : x₁ = y₁ := Subtype.ext hv
   have hy : r.map n (le_trans (Nat.le_add_right r.delay s.delay) hbase) y₁ =
-      (torsionPart F n r.delay).mkQ z₀.1 := by
+      (torsionPart F n r.delay).mkQ z₀.val := by
     rwa [← hxy₁]
   have hleft := canonicalCompositeMap_apply_lift r s.succ n hl x z hz
   have hsucc : s.succ.map n
@@ -821,25 +821,25 @@ public theorem representativeComp_assoc
     dsimp [representativeComp] at this
     omega
   let x₀ : powerPart E n (r.delay + s.delay) :=
-    ⟨x, powerPart_add_le_left E n (r.delay + s.delay) t.delay x.2⟩
+    ⟨x, powerPart_add_le_left E n (r.delay + s.delay) t.delay x.property⟩
   obtain ⟨v, hvLift⟩ := composite_lift r (s.delay + t.delay) n hr y
   let v₀ : powerPart F n s.delay :=
-    ⟨v, powerPart_add_le_left F n s.delay t.delay v.2⟩
+    ⟨v, powerPart_add_le_left F n s.delay t.delay v.property⟩
   let xr : powerPart E n r.delay :=
-    ⟨x₀, powerPart_add_le_left E n r.delay s.delay x₀.2⟩
+    ⟨x₀, powerPart_add_le_left E n r.delay s.delay x₀.property⟩
   let yr : powerPart E n r.delay :=
-    ⟨y, powerPart_add_le_left E n r.delay (s.delay + t.delay) y.2⟩
+    ⟨y, powerPart_add_le_left E n r.delay (s.delay + t.delay) y.property⟩
   have hxr : xr = yr := Subtype.ext hv
   have hrv : r.map n (le_trans (Nat.le_add_right r.delay s.delay) hrs) xr =
-      (torsionPart F n r.delay).mkQ v₀.1 := by
+      (torsionPart F n r.delay).mkQ v₀.val := by
     rwa [hxr]
   obtain ⟨w, hw⟩ := composite_lift s t.delay n hst v
   have hcompRS := canonicalCompositeMap_apply_lift r s n hrs x₀ v₀ hrv
   have hcompRS' : canonicalCompositeMap r s n hrs x₀ =
-      (torsionPart G n (r.delay + s.delay)).mkQ w.1 := by
+      (torsionPart G n (r.delay + s.delay)).mkQ w.val := by
     rw [hcompRS, hw]
     exact quotientTransitionOfLE_mkQ G n
-      (Nat.le_add_left s.delay r.delay) w.1
+      (Nat.le_add_left s.delay r.delay) w.val
   have hleft := canonicalCompositeMap_apply_lift
     (representativeComp r s) t n hl x w hcompRS'
   have hcompST := canonicalCompositeMap_apply_lift s t n hst v w hw
@@ -1125,7 +1125,7 @@ theorem iteratedSucc_eq_raiseDelay (r : HomRepresentative E F) (k : ℕ) :
 private theorem hom_eq_identity_of_map (r : HomRepresentative E E) (d : ℕ)
     (hd : r.delay ≤ d)
     (hm : ∀ (n : ℕ+) (hn : d ≤ (n : ℕ)) (x : powerPart E n d),
-      (raiseDelay r d hd).map n hn x = (torsionPart E n d).mkQ x.1) :
+      (raiseDelay r d hd).map n hn x = (torsionPart E n d).mkQ x.val) :
     homOfRepresentative r = homOfRepresentative (identityRepresentative E) := by
   have he : raiseDelay r d hd = raiseDelay (identityRepresentative E) d (Nat.zero_le d) :=
     representative_ext rfl fun n hr _ => heq_of_eq <| LinearMap.ext (hm n hr)
@@ -1138,7 +1138,7 @@ theorem exists_map_eq_identity (r : HomRepresentative E E)
     (h : homOfRepresentative r = homOfRepresentative (identityRepresentative E)) :
     ∃ d, ∃ hd : r.delay ≤ d,
       ∀ (n : ℕ+) (hn : d ≤ (n : ℕ)) (x : powerPart E n d),
-        (raiseDelay r d hd).map n hn x = (torsionPart E n d).mkQ x.1 := by
+        (raiseDelay r d hd).map n hn x = (torsionPart E n d).mkQ x.val := by
   obtain ⟨k, l, hkl⟩ := (homOfRepresentative_eq_iff_exists_iteratedSucc_eq _ _).mp h
   have hd : r.delay + k = l := by
     simpa [identityRepresentative] using congrArg HomRepresentative.delay hkl
@@ -1151,7 +1151,7 @@ theorem exists_map_eq_identity (r : HomRepresentative E E)
 
 private theorem hom_eq_identity_of_components (r : HomRepresentative E E)
     (hm : ∀ (n : ℕ+) (hn : r.delay ≤ (n : ℕ)) (x : powerPart E n r.delay),
-      r.map n hn x = (torsionPart E n r.delay).mkQ x.1) :
+      r.map n hn x = (torsionPart E n r.delay).mkQ x.val) :
     homOfRepresentative r = homOfRepresentative (identityRepresentative E) :=
   hom_eq_identity_of_map r r.delay le_rfl fun n hn x =>
     (quotientTransitionOfLE_refl E n r.delay _).trans (hm n hn x)
@@ -1176,18 +1176,18 @@ private theorem exists_inverse_component (r : HomRepresentative E F) (d : ℕ)
       (↑(I ^ d) : Set A)) :
     ∃ s : powerPart F n d →ₗ[A] underlying E n ⧸ torsionPart E n d,
       (∀ x : powerPart F n d, ∃ y, r.map n hn y =
-        (torsionPart F n r.delay).mkQ x.1) ∧
+        (torsionPart F n r.delay).mkQ x.val) ∧
       ∀ (x : powerPart F n d) (y : powerPart E n r.delay),
-        r.map n hn y = (torsionPart F n r.delay).mkQ x.1 →
-          s x = (torsionPart E n d).mkQ y.1 := by
+        r.map n hn y = (torsionPart F n r.delay).mkQ x.val →
+          s x = (torsionPart E n d).mkQ y.val := by
   let f := r.map n hn
   let g := (torsionPart E n d).mkQ.comp (powerPart E n r.delay).subtype
   have hker : f.ker ≤ g.ker := fun y hy =>
     (Submodule.Quotient.mk_eq_zero _).mpr <| (Submodule.mem_torsionBySet_iff _ _).mpr fun a =>
-      congrArg (fun z : f.ker => (z.1 : underlying E n)) (@hk ⟨y, hy⟩ a)
+      congrArg (fun z : f.ker => (z.val : underlying E n)) (@hk ⟨y, hy⟩ a)
   obtain ⟨t, ht⟩ := exists_factor_range f g hker
-  have hmem (x : powerPart F n d) : (torsionPart F n r.delay).mkQ x.1 ∈ f.range := by
-    have hx := map_powerPart_mem (I ^ d) (torsionPart F n r.delay).mkQ x.1 x.2
+  have hmem (x : powerPart F n d) : (torsionPart F n r.delay).mkQ x.val ∈ f.range := by
+    have hx := map_powerPart_mem (I ^ d) (torsionPart F n r.delay).mkQ x.val x.property
     have hc' := (Module.isTorsionBySet_quotient_iff f.range _).mp hc
     exact Submodule.smul_induction_on hx (fun a ha z _ => hc' z a ha)
       fun _ _ => f.range.add_mem
@@ -1202,11 +1202,11 @@ private theorem composite_eq_identity_of_inverse_components
     (r : HomRepresentative E F) (s : HomRepresentative F E)
     (hr : r.delay ≤ s.delay)
     (hlift : ∀ (n : ℕ+) (hn : s.delay ≤ (n : ℕ)) (x : powerPart F n s.delay),
-      ∃ y, r.map n (hr.trans hn) y = (torsionPart F n r.delay).mkQ x.1)
+      ∃ y, r.map n (hr.trans hn) y = (torsionPart F n r.delay).mkQ x.val)
     (hs : ∀ (n : ℕ+) (hn : s.delay ≤ (n : ℕ))
       (x : powerPart F n s.delay) (y : powerPart E n r.delay),
-      r.map n (hr.trans hn) y = (torsionPart F n r.delay).mkQ x.1 →
-        s.map n hn x = (torsionPart E n s.delay).mkQ y.1) :
+      r.map n (hr.trans hn) y = (torsionPart F n r.delay).mkQ x.val →
+        s.map n hn x = (torsionPart E n s.delay).mkQ y.val) :
     homOfRepresentative (representativeComp r s) =
       homOfRepresentative (identityRepresentative E) ∧
     homOfRepresentative (representativeComp s r) =
@@ -1218,22 +1218,22 @@ private theorem composite_eq_identity_of_inverse_components
     rw [show (representativeComp r s).map n hn x = _ from
       canonicalCompositeMap_apply_lift r s n hn x y hy,
       hs n (le_trans (Nat.le_add_left s.delay r.delay) hn) y
-      ⟨x, powerPart_add_le_left E n r.delay s.delay x.2⟩ hy]
+      ⟨x, powerPart_add_le_left E n r.delay s.delay x.property⟩ hy]
     rfl
   · apply hom_eq_identity_of_components
     intro n hn x
     have hsn : s.delay ≤ (n : ℕ) := (Nat.le_add_right _ _).trans hn
     have hrn : r.delay ≤ (n : ℕ) := hr.trans hsn
     let x₀ : powerPart F n s.delay :=
-      ⟨x, powerPart_add_le_left F n s.delay r.delay x.2⟩
+      ⟨x, powerPart_add_le_left F n s.delay r.delay x.property⟩
     obtain ⟨y, hy⟩ := composite_lift s r.delay n hn x
-    have hsy : s.map n hsn x₀ = (torsionPart E n s.delay).mkQ y.1 := hy
+    have hsy : s.map n hsn x₀ = (torsionPart E n s.delay).mkQ y.val := hy
     obtain ⟨w, hw⟩ := hlift n hsn x₀
     have hsw := hs n hsn x₀ w hw
     have hyw : y - w ∈ LinearMap.ker
         ((torsionPart E n s.delay).mkQ.comp (powerPart E n r.delay).subtype) := by
       rw [LinearMap.mem_ker]
-      change (torsionPart E n s.delay).mkQ (y.1 - w.1) = 0
+      change (torsionPart E n s.delay).mkQ (y.val - w.val) = 0
       rw [map_sub, ← hsy, ← hsw, sub_self]
     have hdiff := composite_kernel_le r n hrn s.delay hyw
     rw [LinearMap.mem_ker, LinearMap.comp_apply, map_sub, map_sub, sub_eq_zero] at hdiff
@@ -1251,18 +1251,18 @@ public theorem exists_composite_identity_formula
       ∀ (n : ℕ+) (hn : d ≤ (n : ℕ)) (x : powerPart E n d)
         (y : powerPart F n s.delay),
         r.map n ((Nat.le_add_right _ _).trans (hd.trans hn))
-          ⟨x, powerPart_antitone E n ((Nat.le_add_right _ _).trans hd) x.2⟩ =
-          (torsionPart F n r.delay).mkQ y.1 →
+          ⟨x, powerPart_antitone E n ((Nat.le_add_right _ _).trans hd) x.property⟩ =
+          (torsionPart F n r.delay).mkQ y.val →
         quotientTransitionOfLE E n ((Nat.le_add_left _ _).trans hd)
           (s.map n ((Nat.le_add_left _ _).trans (hd.trans hn)) y) =
-          (torsionPart E n d).mkQ x.1 := by
+          (torsionPart E n d).mkQ x.val := by
   obtain ⟨d, hd, hm⟩ := exists_map_eq_identity (representativeComp r s) h
   refine ⟨d, hd, ?_⟩
   intro n hn x y hy
   have he := hm n hn x
   change quotientTransitionOfLE E n hd
     (canonicalCompositeMap r s n (hd.trans hn)
-      ⟨x, powerPart_antitone E n hd x.2⟩) = _ at he
+      ⟨x, powerPart_antitone E n hd x.property⟩) = _ at he
   rw [canonicalCompositeMap_apply_lift r s n (hd.trans hn) _ y hy] at he
   exact (quotientTransitionOfLE_comp E n (Nat.le_add_left _ _) hd _).symm.trans he
 
@@ -1279,20 +1279,20 @@ public theorem kernel_torsion_of_composite_eq_identity
   intro n hn hr z ⟨t, ht⟩
   apply Subtype.ext
   apply Subtype.ext
-  change t • (z.1 : underlying E n) = 0
+  change t • (z.val : underlying E n) = 0
   refine (Submodule.mem_bot A).mp
-    (smul_mem_of_mul_smul_mem ⊥ d d z.1.1 (fun a ha b hb => ?_) t ht)
+    (smul_mem_of_mul_smul_mem ⊥ d d z.val.val (fun a ha b hb => ?_) t ht)
   rw [Submodule.mem_bot]
   let x : powerPart E n d :=
-    ⟨b • (z.1 : underlying E n), Submodule.smul_mem_smul hb Submodule.mem_top⟩
+    ⟨b • (z.val : underlying E n), Submodule.smul_mem_smul hb Submodule.mem_top⟩
   have hx : r.map n hr
-      ⟨x, powerPart_antitone E n ((Nat.le_add_right _ _).trans hd) x.2⟩ =
+      ⟨x, powerPart_antitone E n ((Nat.le_add_right _ _).trans hd) x.property⟩ =
       (torsionPart F n r.delay).mkQ (0 : underlying F n) := by
-    change r.map n hr (b • z.1) = _
-    rw [map_smul, (LinearMap.mem_ker.mp z.2), smul_zero, map_zero]
+    change r.map n hr (b • z.val) = _
+    rw [map_smul, (LinearMap.mem_ker.mp z.property), smul_zero, map_zero]
   have he := hm n hn x 0 hx
   simp only [map_zero] at he
-  have hxt : x.1 ∈ torsionPart E n d := (Submodule.Quotient.mk_eq_zero _).mp he.symm
+  have hxt : x.val ∈ torsionPart E n d := (Submodule.Quotient.mk_eq_zero _).mp he.symm
   simpa only [mul_smul] using (Submodule.mem_torsionBySet_iff _ _).mp hxt ⟨a, ha⟩
 
 /-- Two elements with the same image under the quotient transition agree after multiplication
@@ -1332,11 +1332,11 @@ public theorem cokernel_torsion_of_composite_eq_identity
     let x : powerPart F n d :=
       ⟨b • z, Submodule.smul_mem_smul hb Submodule.mem_top⟩
     let x₀ : powerPart F n (s.delay + r.delay) :=
-      ⟨x, powerPart_antitone F n hd x.2⟩
+      ⟨x, powerPart_antitone F n hd x.property⟩
     obtain ⟨y, hy⟩ := composite_lift s r.delay n (hd.trans hn) x₀
     have he := hm n hn x y hy
     have hae := smul_eq_of_quotientTransition_eq F n
-      ((Nat.le_add_left _ _).trans hd) (r.map n hr y) x.1 he a ha
+      ((Nat.le_add_left _ _).trans hd) (r.map n hr y) x.val he a ha
     refine ⟨a • y, ?_⟩
     rw [map_smul, hae]
     change (torsionPart F n r.delay).mkQ (a • (b • z)) =
@@ -1391,10 +1391,10 @@ public theorem exists_inverse_of_eventually_torsion (r : HomRepresentative E F)
   have hcomponents (n : ℕ+) (hn : d ≤ (n : ℕ)) :
       ∃ s : powerPart F n d →ₗ[A] underlying E n ⧸ torsionPart E n d,
         (∀ x : powerPart F n d, ∃ y, r.map n (hrd.trans hn) y =
-          (torsionPart F n r.delay).mkQ x.1) ∧
+          (torsionPart F n r.delay).mkQ x.val) ∧
         ∀ (x : powerPart F n d) (y : powerPart E n r.delay),
-          r.map n (hrd.trans hn) y = (torsionPart F n r.delay).mkQ x.1 →
-            s x = (torsionPart E n d).mkQ y.1 := by
+          r.map n (hrd.trans hn) y = (torsionPart F n r.delay).mkQ x.val →
+            s x = (torsionPart E n d).mkQ y.val := by
     have hNn : N ≤ n := by
       change (N : ℕ) ≤ (n : ℕ)
       dsimp [d] at hn

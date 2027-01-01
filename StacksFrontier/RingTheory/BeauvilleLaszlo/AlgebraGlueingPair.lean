@@ -266,7 +266,7 @@ theorem exists_glued_of_cartesianDatum
           Cardinal.mul_le_max _ _
       _ = max Cardinal.aleph0 (max (Cardinal.mk A') (Cardinal.mk A₁)) := max_comm _ _
   · intro a
-    have ha : θ (a : A' × A₁).1 = (1 : R') ⊗ₜ[R] (a : A' × A₁).2 := a.2
+    have ha : θ (a : A' × A₁).1 = (1 : R') ⊗ₜ[R] (a : A' × A₁).2 := a.property
     refine eC.injective ?_
     rw [heC_apply]
     exact (hθ_apply (a : A' × A₁).1).symm.trans ha

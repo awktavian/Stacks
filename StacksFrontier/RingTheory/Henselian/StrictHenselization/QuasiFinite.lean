@@ -64,7 +64,7 @@ private theorem field_key {κp κq κ₁ κ₂ : Type*} [Field κp] [Field κq] 
   refine ⟨hfin, hpi, fun A hA => ?_⟩
   have hLtop : L = ⊤ := eq_top_iff.mpr fun x _ => by
     obtain ⟨y, rfl⟩ := hbij.2 x
-    exact y.2
+    exact y.property
   have hadj : Algebra.adjoin κ₁ t = ⊤ :=
     (IntermediateField.adjoin_eq_top_iff_of_isAlgebraic
       fun x _ => Algebra.IsAlgebraic.isAlgebraic x).mp (hL.symm.trans hLtop)
@@ -129,8 +129,8 @@ private theorem exists_away_factorization {A B P : Type u} [CommRing A] [CommRin
     ⟨IsLocalization.Away.liftAlgHom (f := Algebra.ofId A B) g hunit,
       IsLocalization.Away.lift_eq g hunit⟩
   have hBunit : IsUnit (algebraMap A B (d : A)) :=
-    (IsLocalization.AtPrime.isUnit_to_map_iff B 𝔭 (d : A)).mpr d.2
-  obtain ⟨μ₀, hμ₀alg⟩ := hlift d d.2
+    (IsLocalization.AtPrime.isUnit_to_map_iff B 𝔭 (d : A)).mpr d.property
+  obtain ⟨μ₀, hμ₀alg⟩ := hlift d d.property
   have hcomp : μ₀.comp θ₀ = φ.comp ψ := by
     refine MvPolynomial.algHom_ext fun i => ?_
     rw [AlgHom.comp_apply, AlgHom.comp_apply, hθ₀, MvPolynomial.aeval_X, map_mul, hμ₀alg]
@@ -145,7 +145,7 @@ private theorem exists_away_factorization {A B P : Type u} [CommRing A] [CommRin
     .of_algebraMap_eq fun x => (hμ₀alg x).symm
   have hple : Submonoid.powers (d : A) ≤ 𝔭.primeCompl := by
     rintro _ ⟨k, rfl⟩
-    exact pow_mem d.2 k
+    exact pow_mem d.property k
   have _ : IsLocalization (𝔭.primeCompl.map (algebraMap A (Localization.Away (d : A)))) B :=
     IsLocalization.isLocalization_of_submonoid_le (Localization.Away (d : A)) B
       (Submonoid.powers (d : A)) 𝔭.primeCompl hple
@@ -154,7 +154,7 @@ private theorem exists_away_factorization {A B P : Type u} [CommRing A] [CommRin
       algebraMap A (Localization.Away (d : A)) t * θ₀ (r : MvPolynomial (Fin n) A) = 0 := by
     intro r
     have hmem : (r : MvPolynomial (Fin n) A) ∈ RingHom.ker ψ.toRingHom :=
-      hsset ▸ Ideal.subset_span r.2
+      hsset ▸ Ideal.subset_span r.property
     have hr0 : algebraMap (Localization.Away (d : A)) B (θ₀ (r : MvPolynomial (Fin n) A))
         = algebraMap (Localization.Away (d : A)) B 0 := by
       rw [map_zero]
@@ -163,12 +163,12 @@ private theorem exists_away_factorization {A B P : Type u} [CommRing A] [CommRin
         show ψ (r : MvPolynomial (Fin n) A) = 0 from RingHom.mem_ker.mp hmem, map_zero]
     obtain ⟨c, hc⟩ := IsLocalization.exists_of_eq
       (M := 𝔭.primeCompl.map (algebraMap A (Localization.Away (d : A)))) hr0
-    obtain ⟨t, ht, hct⟩ := c.2
+    obtain ⟨t, ht, hct⟩ := c.property
     exact ⟨t, ht, by rw [hct]; simpa using hc⟩
   choose t ht hts using hkill
   set u : A := ∏ r : {x // x ∈ sset}, t r
   have hu' : u ∈ 𝔭.primeCompl := Submonoid.prod_mem _ fun r _ => ht r
-  have hgmem : (d : A) * u ∈ 𝔭.primeCompl := mul_mem d.2 hu'
+  have hgmem : (d : A) * u ∈ 𝔭.primeCompl := mul_mem d.property hu'
   -- the second-stage localization, away from `d * u`
   have hgunit : IsUnit (algebraMap A (Localization.Away ((d : A) * u)) ((d : A) * u)) :=
     IsLocalization.map_units _
@@ -373,7 +373,7 @@ private theorem strictHenselization_aux
     rw [← RingHom.comp_apply, hπRsh, RingHom.comp_apply, (residue_eq_zero_iff _).mpr ha, map_zero]
   -- the residue field of `Ssh` is `κ₂`
   have hunit : ∀ y : (RingHom.ker π).primeCompl, IsUnit (π y) := fun y =>
-    isUnit_iff_ne_zero.mpr fun h => y.2 (RingHom.mem_ker.mpr h)
+    isUnit_iff_ne_zero.mpr fun h => y.property (RingHom.mem_ker.mpr h)
   let φ : Ssh →+* κ₂ := IsLocalization.lift (g := π) hunit
   have hφ : ∀ x : T, φ (algebraMap T Ssh x) = π x := fun x => IsLocalization.lift_eq _ x
   have hφsurj : Function.Surjective φ := fun z => by

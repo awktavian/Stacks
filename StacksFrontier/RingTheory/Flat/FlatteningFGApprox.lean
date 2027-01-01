@@ -150,28 +150,29 @@ theorem exists_fg_isFlatAtPrimesOver {R : Type u} {Sr : Type v} {M : Type w} [Co
       (I₀.map (Ideal.Quotient.mk K)) := by
   have : Nonempty {L : Ideal R // L ≤ I ∧ L.FG} := ⟨⟨⊥, bot_le, Submodule.fg_bot⟩⟩
   have : IsDirectedOrder {L : Ideal R // L ≤ I ∧ L.FG} :=
-    ⟨fun x y ↦ ⟨⟨x.1 ⊔ y.1, sup_le x.2.1 y.2.1, Submodule.FG.sup x.2.2 y.2.2⟩,
-      (le_sup_left : x.1 ≤ x.1 ⊔ y.1), (le_sup_right : y.1 ≤ x.1 ⊔ y.1)⟩⟩
-  have hK : Monotone (fun l : {L : Ideal R // L ≤ I ∧ L.FG} ↦ l.1) := fun _ _ h ↦ h
-  have hle : ∀ l : {L : Ideal R // L ≤ I ∧ L.FG}, l.1 ≤ I := fun l ↦ l.2.1
-  have hsup : ∀ a ∈ I, ∃ l : {L : Ideal R // L ≤ I ∧ L.FG}, a ∈ l.1 := fun a ha ↦
+    ⟨fun x y ↦ ⟨⟨x.val ⊔ y.val, sup_le x.property.1 y.property.1,
+        Submodule.FG.sup x.property.2 y.property.2⟩,
+      (le_sup_left : x.val ≤ x.val ⊔ y.val), (le_sup_right : y.val ≤ x.val ⊔ y.val)⟩⟩
+  have hK : Monotone (fun l : {L : Ideal R // L ≤ I ∧ L.FG} ↦ l.val) := fun _ _ h ↦ h
+  have hle : ∀ l : {L : Ideal R // L ≤ I ∧ L.FG}, l.val ≤ I := fun l ↦ l.property.1
+  have hsup : ∀ a ∈ I, ∃ l : {L : Ideal R // L ≤ I ∧ L.FG}, a ∈ l.val := fun a ha ↦
     ⟨⟨Ideal.span {a}, (Ideal.span_singleton_le_iff_mem I).mpr ha, Submodule.fg_span_singleton a⟩,
       Ideal.mem_span_singleton_self a⟩
   have := Ideal.preservesColimit_forget_quotientDiagram
-    (fun l : {L : Ideal R // L ≤ I ∧ L.FG} ↦ l.1) hK I hle hsup
+    (fun l : {L : Ideal R // L ≤ I ∧ L.FG} ↦ l.val) hK I hle hsup
   have hsupeq : ((⨆ l : {L : Ideal R // L ≤ I ∧ L.FG},
-      Ideal.map (Ideal.Quotient.factor (hle l)) (I₀.map (Ideal.Quotient.mk l.1))) :
+      Ideal.map (Ideal.Quotient.factor (hle l)) (I₀.map (Ideal.Quotient.mk l.val))) :
         Ideal (R ⧸ I)) = I₀.map (Ideal.Quotient.mk I) :=
     le_antisymm (iSup_le fun l ↦ le_of_eq (Ideal.map_factor_map_quotient_mk (hle l) I₀))
       (le_iSup_of_le ⟨⊥, bot_le, Submodule.fg_bot⟩
         (le_of_eq (Ideal.map_factor_map_quotient_mk (hle _) I₀).symm))
   obtain ⟨l, hl⟩ := Module.exists_isFlatAtPrimesOver_of_isColimit (R := R) (S := Sr) (M := M) J hS
-    (Ideal.quotientDiagram (fun l : {L : Ideal R // L ≤ I ∧ L.FG} ↦ l.1) hK)
+    (Ideal.quotientDiagram (fun l : {L : Ideal R // L ≤ I ∧ L.FG} ↦ l.val) hK)
     (Ideal.quotientCocone _ hK I hle)
     (Ideal.isColimitQuotientCocone _ hK I hle hsup)
-    (fun l ↦ I₀.map (Ideal.Quotient.mk l.1)) (fun {_ _} f ↦
+    (fun l ↦ I₀.map (Ideal.Quotient.mk l.val)) (fun {_ _} f ↦
       le_of_eq (Ideal.map_factor_map_quotient_mk (hK (leOfHom f)) I₀)) (hsupeq ▸ hflat)
-  exact ⟨l.1, l.2.1, l.2.2, hl⟩
+  exact ⟨l.val, l.property.1, l.property.2, hl⟩
 
 namespace FlatAtPointSituation
 

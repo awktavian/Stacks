@@ -44,7 +44,7 @@ of Tag 0FT0 are constructed. The sheafification and topology conditions under wh
 categories of modules are formed hold in that setting and are discharged by instance search, and
 the condition that the forgetful functor from commutative rings to rings is compatible with
 sheaves is an instance argument, as throughout the ringed-topos files, and it holds on every
-ringed topos by `AlgebraicGeometry.RingedTopos.hasSheafCompose_forget₂_ringCat`.
+ringed topos by `AlgebraicGeometry.RingedSite.hasSheafCompose_forget₂_ringCat`.
 
 ## References
 
@@ -58,27 +58,21 @@ open CategoryTheory CategoryTheory.Sheaf
 
 universe v u w
 
-namespace AlgebraicGeometry.RingedTopos
-
-/-- The forgetful functor from commutative rings to rings is compatible with sheaves on the site
-of a ringed topos. -/
-theorem hasSheafCompose_forget₂_ringCat (X : RingedTopos.{v, u, w}) :
-    X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w}) :=
-  X.toRingedSite.hasSheafCompose_forget₂_ringCat
+namespace AlgebraicGeometry.RingedSite
 
 /-- Sheaves of abelian groups on the site of a ringed topos in one universe admit
 sheafification. -/
-theorem hasSheafify_addCommGrpCat (X : RingedTopos.{u, u, u}) :
+theorem hasSheafify_addCommGrpCat (X : RingedSite.{u, u, u}) :
     HasSheafify X.J AddCommGrpCat.{u} :=
   inferInstance
 
 /-- On the site of a ringed topos in one universe, sheafification of abelian groups inverts
 exactly the locally bijective morphisms. -/
-theorem wEqualsLocallyBijective_addCommGrpCat (X : RingedTopos.{u, u, u}) :
+theorem wEqualsLocallyBijective_addCommGrpCat (X : RingedSite.{u, u, u}) :
     X.J.WEqualsLocallyBijective AddCommGrpCat.{u} :=
   inferInstance
 
-end AlgebraicGeometry.RingedTopos
+end AlgebraicGeometry.RingedSite
 
 namespace SheafOfModules.DifferentialGradedModule
 
@@ -86,7 +80,7 @@ open Stacks.Sheaves.RingedToposModules
 
 attribute [local instance] Stacks.TensorSheafWorld.monoidalCategory
 
-variable {X Y : AlgebraicGeometry.RingedTopos.{u, u, u}}
+variable {X Y : AlgebraicGeometry.RingedSite.{u, u, u}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   (f : Stacks.Sheaves.RingedToposModules.RingedToposHom X Y)
@@ -105,14 +99,14 @@ unital homomorphism `φ : B ⟶ f_*A`: the right derived extension of the direct
 categories followed by the localization. -/
 def derivedToposPushforward :
     derivedCategory.{u, u, u} A ⥤ derivedCategory.{u, u, u} B :=
-  rightDerivedExtension.{u, u, u} (X := X.toRingedSite) (A := A)
+  rightDerivedExtension.{u, u, u} (X := X) (A := A)
     (toposPushforwardToDerived f A B φ hφ)
 
 /-- The comparison map `K(f_*) ⋙ Q_B ⟶ Q_A ⋙ Rf_*` of the derived pushforward. -/
 def derivedToposPushforwardUnit :
     toposPushforwardToDerived f A B φ hφ ⟶
       toDerivedCategory A ⋙ derivedToposPushforward f A B φ hφ :=
-  rightDerivedExtensionUnit.{u, u, u} (X := X.toRingedSite) (A := A)
+  rightDerivedExtensionUnit.{u, u, u} (X := X) (A := A)
     (toposPushforwardToDerived f A B φ hφ)
 
 /-- The derived pushforward, with its comparison map, is the right derived functor of the direct
@@ -120,7 +114,7 @@ image on homotopy categories followed by the localization. -/
 instance isRightDerivedFunctor_derivedToposPushforward :
     (derivedToposPushforward f A B φ hφ).IsRightDerivedFunctor
       (derivedToposPushforwardUnit f A B φ hφ) (quasiIsomorphisms.{u, u, u} A) :=
-  isRightDerivedFunctor_rightDerivedExtension.{u, u, u} (X := X.toRingedSite) (A := A)
+  isRightDerivedFunctor_rightDerivedExtension.{u, u, u} (X := X) (A := A)
     (toposPushforwardToDerived f A B φ hφ)
 
 /-- The comparison map of the derived pushforward is invertible at a graded injective
@@ -129,7 +123,7 @@ image. -/
 theorem isIso_derivedToposPushforwardUnit_app {I : DifferentialGradedModule.{u, u, u} A}
     (hI : IsDGInjective I) :
     IsIso ((derivedToposPushforwardUnit f A B φ hφ).app ((HomotopyCategory.quotient A).obj I)) :=
-  isIso_rightDerivedExtensionUnit_app.{u, u, u} (X := X.toRingedSite) (A := A)
+  isIso_rightDerivedExtensionUnit_app.{u, u, u} (X := X) (A := A)
     (toposPushforwardToDerived f A B φ hφ) hI
 
 end SheafOfModules.DifferentialGradedModule

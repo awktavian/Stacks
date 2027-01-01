@@ -351,8 +351,9 @@ noncomputable def stalkCoconeApp {U : Opens X} (φ : F.over U ⟶ G.over U) {x :
     ((OpenNhds.inclusion x).op ⋙ (commVal (Rc := Rc) F).presheaf).obj W ⟶ modStalk G x :=
   (commVal (Rc := Rc) F).presheaf.map (homOfLE (inf_le_left (b := U))).op ≫
     (forget₂ (ModuleCat _) Ab).map (φ.val.app (op (Over.mk (homOfLE (inf_le_right
-      (a := W.unop.1) (b := U)))))) ≫
-    TopCat.Presheaf.germ (commVal (Rc := Rc) G).presheaf (W.unop.1 ⊓ U) x (mem_inf W.unop.2 hxU)
+      (a := W.unop.val) (b := U)))))) ≫
+    TopCat.Presheaf.germ (commVal (Rc := Rc) G).presheaf (W.unop.val ⊓ U) x
+        (mem_inf W.unop.property hxU)
 
 /-- The cocone on the diagram computing `F_x`, with vertex `G_x`, induced by a homomorphism
 `φ : F|_U ⟶ G|_U` and a point `x ∈ U`. -/
@@ -364,7 +365,7 @@ noncomputable def stalkCocone {U : Opens X} (φ : F.over U ⟶ G.over U) {x : X}
       naturality := by
         intro W W' f
         ext t
-        exact germ_appAt_res_inf f.unop.le W'.unop.2 hxU φ t }
+        exact germ_appAt_res_inf f.unop.le W'.unop.property hxU φ t }
 
 /-- The map on stalks at `x` induced by a homomorphism `φ : F|_U ⟶ G|_U` of `O_U`-modules, for a
 point `x ∈ U`. -/
@@ -463,9 +464,9 @@ noncomputable def sheafHomCoconeApp (H : SheafHom Rc F G) {x : X} (U : (OpenNhds
     ((OpenNhds.inclusion x).op ⋙ (commVal (Rc := Rc) H.obj).presheaf).obj U ⟶
       AddCommGrpCat.of (modStalk F x →ₗ[ringStalk Rc x] modStalk G x) :=
   AddCommGrpCat.ofHom (AddMonoidHom.mk'
-    (fun s ↦ stalkLinearMap (H.sectionsEquiv U.unop.1 s) U.unop.2)
-    (fun s s' ↦ (congrArg (fun φ ↦ stalkLinearMap φ U.unop.2)
-      ((H.sectionsEquiv U.unop.1).map_add s s')).trans (stalkLinearMap_add _ _ U.unop.2)))
+    (fun s ↦ stalkLinearMap (H.sectionsEquiv U.unop.val s) U.unop.property)
+    (fun s s' ↦ (congrArg (fun φ ↦ stalkLinearMap φ U.unop.property)
+      ((H.sectionsEquiv U.unop.val).map_add s s')).trans (stalkLinearMap_add _ _ U.unop.property)))
 
 /-- The cocone on the diagram computing the stalk of the internal hom, with vertex the module of
 `O_{X,x}`-linear maps `F_x →ₗ G_x`. -/
@@ -477,7 +478,7 @@ noncomputable def sheafHomCocone (H : SheafHom Rc F G) (x : X) :
       naturality := by
         intro U V f
         ext s
-        exact stalkLinearMap_restrict H f.unop.le V.unop.2 s }
+        exact stalkLinearMap_restrict H f.unop.le V.unop.property s }
 
 /-- The canonical additive map from the stalk at `x` of the internal hom
 `SheafHom_{O_X}(F, G)` to the module of `O_{X,x}`-linear maps `F_x →ₗ G_x`. -/
@@ -1005,7 +1006,8 @@ lemma exists_factor_of_epi {V : Opens X} {ι : Type v}
     ∃ φ : F.over V ⟶ G.over V, π ≫ φ = β :=
   let hck : IsColimit (CokernelCofork.ofπ π (kernel.condition π)) :=
     Abelian.epiIsCokernelOfKernel _ (limit.isLimit _)
-  ⟨(CokernelCofork.IsColimit.desc' hck β hκ).1, (CokernelCofork.IsColimit.desc' hck β hκ).2⟩
+  ⟨(CokernelCofork.IsColimit.desc' hck β hκ).val,
+      (CokernelCofork.IsColimit.desc' hck β hκ).property⟩
 
 /-- Sections of `G` satisfying every relation of a local presentation of `F` define a
 homomorphism `F|_V ⟶ G|_V`: the presentation exhibits `F|_V` as the cokernel of a map of finite

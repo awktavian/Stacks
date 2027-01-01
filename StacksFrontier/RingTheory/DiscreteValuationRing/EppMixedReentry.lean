@@ -186,7 +186,8 @@ theorem surjective_residueField_map_of_totallyRamified
   have : Module.Free (A ⧸ IsLocalRing.maximalIdeal A) (S ⧸ IsLocalRing.maximalIdeal S) :=
     Module.Free.of_divisionRing _ _
   have hfmax : Module.finrank (A ⧸ IsLocalRing.maximalIdeal A)
-      (S ⧸ IsLocalRing.maximalIdeal S) = 1 := by simpa using hf
+      (S ⧸ IsLocalRing.maximalIdeal S) = 1 := by
+    simpa [Ideal.inertiaDeg_eq_of_isMaximal (IsLocalRing.maximalIdeal A)] using hf
   exact (Algebra.finrank_eq_one_iff_bijective_algebraMap.mp hfmax).2
 
 /-! ### Weak unramifiedness -/

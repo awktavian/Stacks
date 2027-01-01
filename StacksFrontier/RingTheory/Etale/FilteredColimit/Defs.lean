@@ -243,16 +243,13 @@ def Kdiagram (D : KData R) : KObj D ⥤ CommAlgCat.{u} R where
   map_id := by intro k; rfl
   map_comp := by intro a b c f g; rfl
 
--- needed: `Kcocone`'s `simp only [Category.comp_id]` argument only fires with defeq
--- ignoring transparency.
-set_option backward.isDefEq.respectTransparency false in
 /-- The structure cocone `Φ` on `H` with apex `T`, legs the maps `φ`. -/
 def Kcocone (D : KData R) : Cocone (Kdiagram D) where
   pt := D.T
   ι := { app := Kphi
          naturality := by
            intro k k' f
-           simp only [Functor.const_obj_obj, Functor.const_obj_map, Category.comp_id]
+           simp only [Functor.const_obj_obj, Functor.const_obj_map]
            exact f.w }
 
 /-- Hypotheses on `D : KData R`: `I` and the `J i` are filtered; `dcocone` is a colimit of a

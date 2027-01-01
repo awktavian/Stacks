@@ -64,7 +64,7 @@ standard open `D(f_i)` of the cover, and the `D(f_i)` cover `U`. -/
 theorem kerCechDOneEquivComplementGlobalSections_moduleSectionsMk
     (hIf : Ideal.span (Set.range f) = I) (m : M)
     (x : LinearMap.ker (Cech.cechD f (M : Type _) 1))
-    (hx : ∀ i : Fin r, cechTermOneEquiv f M x.1 i =
+    (hx : ∀ i : Fin r, cechTermOneEquiv f M x.val i =
       LocalizedModule.mkLinearMap (Cech.cechSub f {i}) (M : Type _) m) :
     kerCechDOneEquivComplementGlobalSections I M f hIf x =
       complementGlobalSectionsEquiv I M
@@ -72,7 +72,7 @@ theorem kerCechDOneEquivComplementGlobalSections_moduleSectionsMk
   refine Subtype.ext (funext fun p => ?_)
   obtain ⟨i, hi⟩ := Opens.mem_iSup.mp
     ((complementZeroLocus_eq_iSup_cechBasicOpen f I hIf).le
-      ((Scheme.Opens.ι_image_top (complementZeroLocus R I)).le p.2))
+      ((Scheme.Opens.ι_image_top (complementZeroLocus R I)).le p.property))
   have hL := cechSectionsEquiv_restrict_kerCechDOneEquiv f I hIf x i
   rw [hx i] at hL
   have hR := (congrArg (cechSectionsEquiv f M {i}) (LinearMap.congr_fun
@@ -80,7 +80,7 @@ theorem kerCechDOneEquivComplementGlobalSections_moduleSectionsMk
         (cechBasicOpen_le_ι_image_top f I hIf i)) m)).trans
     (cechSectionsEquiv_moduleSectionsMk f M {i} m)
   exact congrFun (congrArg Subtype.val
-    ((cechSectionsEquiv f M {i}).injective (hL.trans hR.symm))) ⟨p.1, hi⟩
+    ((cechSectionsEquiv f M {i}).injective (hL.trans hR.symm))) ⟨p.val, hi⟩
 
 end Free
 
@@ -107,7 +107,7 @@ def localizationTriangleDataOfCechHomologyComparison (hI : I.FG)
           ((DerivedCategory.homologyFunctor (ModuleCat.{max u v} R) 0).map
             ((cechRestriction.{v} f).app M)
               ((DerivedCategory.singleFunctorCompHomologyFunctorIso
-                (ModuleCat.{max u v} R) 0).inv.app M m))).1 i =
+                (ModuleCat.{max u v} R) 0).inv.app M m))).val i =
         LocalizedModule.mkLinearMap (Cech.cechSub f {i}) (M : Type _) m) :
     LocalizationTriangleData.{u, max u v} R I hI :=
   localizationTriangleDataOfSectionsIso f I hI hIf (fun M => cechSectionsIso I M f hIf)

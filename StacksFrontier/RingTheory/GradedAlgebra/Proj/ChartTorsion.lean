@@ -174,11 +174,11 @@ theorem map_decompose (φ : M →ₗ[A] N) (hφ : ∀ (e : ℤ) (x : M), x ∈ �
   | zero => simp
   | homogeneous x =>
       rename_i j
-      have hφx : φ (x : M) ∈ 𝓝 j := hφ j x x.2
+      have hφx : φ (x : M) ∈ 𝓝 j := hφ j x x.property
       by_cases hn : j = e
       · subst hn
-        rw [DirectSum.decompose_of_mem_same 𝓜 x.2, DirectSum.decompose_of_mem_same 𝓝 hφx]
-      · rw [DirectSum.decompose_of_mem_ne 𝓜 x.2 hn, DirectSum.decompose_of_mem_ne 𝓝 hφx hn,
+        rw [DirectSum.decompose_of_mem_same 𝓜 x.property, DirectSum.decompose_of_mem_same 𝓝 hφx]
+      · rw [DirectSum.decompose_of_mem_ne 𝓜 x.property hn, DirectSum.decompose_of_mem_ne 𝓝 hφx hn,
           map_zero]
   | add x y hx hy =>
       rw [DirectSum.decompose_add, DirectSum.add_apply, AddMemClass.coe_add, map_add, hx, hy,
@@ -214,7 +214,7 @@ private theorem exists_mk_decompose_eq_smul_of_map_eq_zero (hc : c ∈ 𝒜 (m +
           ((chartUnit hcb ^ j : (Localization.Away g)ˣ) : Localization.Away g) • z := by
   classical
   obtain ⟨j, z, hz, heq⟩ := exists_mk_one_eq_chartUnit_zpow_smul hc hb hcb
-    (DirectSum.decompose 𝓜 x e).2
+    (DirectSum.decompose 𝓜 x e).property
   have hmap : LocalizedModule.map (Submonoid.powers g) φ
       (LocalizedModule.mk (DirectSum.decompose 𝓜 x e : M) 1) = 0 := by
     rw [LocalizedModule.map_mk, hx, LocalizedModule.zero_mk]
@@ -257,7 +257,7 @@ theorem exists_pow_smul_mem_range (hc : c ∈ 𝒜 (m + 1)) (hb : b ∈ 𝒜 m)
       (1 : Submonoid.powers g) ∈ LinearMap.range (LocalizedModule.map (Submonoid.powers g) φ) := by
     intro e
     obtain ⟨j, z, hz, heq⟩ := exists_mk_one_eq_chartUnit_zpow_smul (𝓜 := 𝓝) hc hb hcb
-      (DirectSum.decompose 𝓝 y e).2
+      (DirectSum.decompose 𝓝 y e).property
     obtain ⟨w, -, hw⟩ := hsurj z hz
     rw [heq, ← hw, ← LinearMap.map_smul]
     exact LinearMap.mem_range_self _ _
@@ -351,7 +351,7 @@ theorem exists_pow_smul_pow_smul_eq_zero (hc : c ∈ 𝒜 (m + 1)) (hb : b ∈ �
       (1 : Submonoid.powers g) = 0 := by
     intro e
     obtain ⟨j, z, hz, heq⟩ := exists_mk_one_eq_chartUnit_zpow_smul hc hb hcb
-      (DirectSum.decompose 𝓜 y e).2
+      (DirectSum.decompose 𝓜 y e).property
     have hsmul : LocalizedModule.mk (f ^ k • (DirectSum.decompose 𝓜 y e : M))
         (1 : Submonoid.powers g) =
           (algebraMap A (Localization.Away g) f) ^ k •

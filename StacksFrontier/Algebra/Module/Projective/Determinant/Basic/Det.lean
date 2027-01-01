@@ -83,7 +83,7 @@ public theorem map_mem [Module.Finite R M] [Module.Projective R M]
       (ExteriorAlgebra.map f).toLinearMap ≤ _
     rw [Submodule.map_iSup]
     exact iSup_le fun n => (hcomp n).trans (component_le_submodule n)
-  exact hsub (Submodule.mem_map_of_mem x.2)
+  exact hsub (Submodule.mem_map_of_mem x.property)
 
 /-- The determinant map induced by a linear map between finite projective modules having
 equal rank at every prime. -/
@@ -116,8 +116,8 @@ public theorem map_comp {P : Type*} [AddCommGroup P] [Module R P]
   apply LinearMap.ext
   intro x
   apply Subtype.ext
-  change ExteriorAlgebra.map (g.comp f) x.1 =
-    ExteriorAlgebra.map g (ExteriorAlgebra.map f x.1)
+  change ExteriorAlgebra.map (g.comp f) x.val =
+    ExteriorAlgebra.map g (ExteriorAlgebra.map f x.val)
   rw [← ExteriorAlgebra.map_comp_map]
   rfl
 
@@ -137,13 +137,13 @@ public theorem map_bijective [Module.Finite R M] [Module.Projective R M]
   have hGF (x : module (R := R) (M := M)) : G (F x) = x := by
     apply Subtype.ext
     change ExteriorAlgebra.map e.symm.toLinearMap
-      (ExteriorAlgebra.map e.toLinearMap x.1) = x.1
+      (ExteriorAlgebra.map e.toLinearMap x.val) = x.val
     rw [← AlgHom.comp_apply, ExteriorAlgebra.map_comp_map]
     simp
   have hFG (y : module (R := R) (M := N)) : F (G y) = y := by
     apply Subtype.ext
     change ExteriorAlgebra.map e.toLinearMap
-      (ExteriorAlgebra.map e.symm.toLinearMap y.1) = y.1
+      (ExteriorAlgebra.map e.symm.toLinearMap y.val) = y.val
     rw [← AlgHom.comp_apply, ExteriorAlgebra.map_comp_map]
     simp
   exact ⟨fun x y h => (hGF x).symm.trans ((congrArg G h).trans (hGF y)),

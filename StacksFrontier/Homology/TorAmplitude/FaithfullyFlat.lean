@@ -242,7 +242,7 @@ noncomputable def restrictTensorLeftExtendComponentsIso (R A : Type u)
       ((CochainComplex.restrictScalars (algebraMap R A)).obj K).X).obj P.X
   exact IsColimit.coconePointsIsoOfNatIso (isColimitOfPreserves F (Z.isColimitCofanMapObj p j))
     (Z'.isColimitCofanMapObj p j) (Discrete.natIso fun x =>
-      restrictTensorLeftExtendSummandIso R A K P x.as.1.1 x.as.1.2)
+      restrictTensorLeftExtendSummandIso R A K P x.as.val.1 x.as.val.2)
 
 /-- **Colimit-injection interaction for the component iso.** The component iso `.hom`
 (built as `IsColimit.coconePointsIsoOfNatIso` of the antidiagonal-fiber coproduct cofans)
@@ -270,7 +270,7 @@ theorem restrictTensorLeftExtendComponentsIso_ι (R A : Type u) [CommRing R] [Co
     ((((GradedObject.mapBifunctor (curriedTensor (ModuleCat.{u} R)) ℤ ℤ).obj
         ((CochainComplex.restrictScalars (algebraMap R A)).obj K).X).obj P.X).isColimitCofanMapObj
           (fun x => x.1 + x.2) j)
-    (Discrete.natIso (fun x => restrictTensorLeftExtendSummandIso R A K P x.as.1.1 x.as.1.2))
+    (Discrete.natIso (fun x => restrictTensorLeftExtendSummandIso R A K P x.as.val.1 x.as.val.2))
     (Discrete.mk (⟨(i₁, i₂), h⟩ : ((fun x : ℤ × ℤ => x.1 + x.2) ⁻¹' {j})))
   rw [Discrete.natIso_hom_app] at key
   exact key
@@ -608,7 +608,7 @@ noncomputable def extendTensorLeftComponentsIso (A B : Type u) [CommRing A] [Com
         ((CochainComplex.extendScalars (algebraMap A B)).obj Q).X
   exact IsColimit.coconePointsIsoOfNatIso (isColimitOfPreserves G (Z.isColimitCofanMapObj p j))
     (Z'.isColimitCofanMapObj p j) (Discrete.natIso fun x =>
-      (Functor.Monoidal.μIso G (K.X x.as.1.1) (Q.X x.as.1.2)).symm)
+      (Functor.Monoidal.μIso G (K.X x.as.val.1) (Q.X x.as.val.2)).symm)
 
 /-- Colimit-injection interaction for the component iso (analogue of
 `restrictTensorLeftExtendComponentsIso_ι`). -/
@@ -635,7 +635,7 @@ theorem extendTensorLeftComponentsIso_ι (A B : Type u) [CommRing A] [CommRing B
           ((CochainComplex.extendScalars (algebraMap A B)).obj Q).X).isColimitCofanMapObj
           (fun x => x.1 + x.2) j)
     (Discrete.natIso (fun x => (Functor.Monoidal.μIso (ModuleCat.extendScalars (algebraMap A B))
-      (K.X x.as.1.1) (Q.X x.as.1.2)).symm))
+      (K.X x.as.val.1) (Q.X x.as.val.2)).symm))
     (Discrete.mk (⟨(i₁, i₂), h⟩ : ((fun x : ℤ × ℤ => x.1 + x.2) ⁻¹' {j})))
   rw [Discrete.natIso_hom_app] at key
   exact key
@@ -841,7 +841,7 @@ theorem isZero_single_tensorLeft_summand {R : Type u} [CommRing R] (N : ModuleCa
 degreewise complex `(tensorLeft N).mapHomologicalComplex C`. -/
 theorem single_tensorLeft_mapObjFun_eq {R : Type u} [CommRing R] (N : ModuleCat.{u} R)
     (C : CochainComplex (ModuleCat.{u} R) ℤ) (j : ℤ)
-    (b : ↑((fun x : ℤ × ℤ => x.1 + x.2) ⁻¹' {j})) (hi : b.1.1 = 0) :
+    (b : ↑((fun x : ℤ × ℤ => x.1 + x.2) ⁻¹' {j})) (hi : b.val.1 = 0) :
     (((GradedObject.mapBifunctor (curriedTensor (ModuleCat.{u} R)) ℤ ℤ).obj
       ((CochainComplex.singleFunctor (ModuleCat.{u} R) 0).obj N).X).obj C.X).mapObjFun
         (fun x => x.1 + x.2) j b
@@ -869,7 +869,7 @@ noncomputable def singleTensorLeftComponentsIso {R : Type u} [CommRing R]
   have iLHS : IsColimit (Z.cofanMapObj p j) := Z.isColimitCofanMapObj p j
   have h0 : p (0, j) = j := by change (0:ℤ) + j = j; ring
   let injFn : (b : ↑(p ⁻¹' {j})) → Z.mapObjFun p j b ⟶ RHS :=
-    fun b => if hi : b.1.1 = 0 then eqToHom (single_tensorLeft_mapObjFun_eq N C j b hi) else 0
+    fun b => if hi : b.val.1 = 0 then eqToHom (single_tensorLeft_mapObjFun_eq N C j b hi) else 0
   refine
     { hom := Cofan.IsColimit.desc iLHS injFn
       inv := Z.ιMapObj p (0, j) j h0
@@ -879,7 +879,7 @@ noncomputable def singleTensorLeftComponentsIso {R : Type u} [CommRing R]
     intro b
     rw [← Category.assoc, Cofan.IsColimit.fac iLHS injFn b]
     erw [Category.comp_id]
-    by_cases hi : b.1.1 = 0
+    by_cases hi : b.val.1 = 0
     · obtain ⟨⟨i₁, i₂⟩, hb⟩ := b
       simp only [Set.mem_preimage, Set.mem_singleton_iff] at hb
       dsimp only [p] at hb
@@ -892,7 +892,7 @@ noncomputable def singleTensorLeftComponentsIso {R : Type u} [CommRing R]
       rw [show (eqToHom (single_tensorLeft_mapObjFun_eq N C i₂ ⟨(0,i₂), hb⟩ rfl)) = 𝟙 _ from rfl,
           Category.id_comp]
       rfl
-    · exact (isZero_single_tensorLeft_summand N C b.1.1 b.1.2 hi).eq_of_src _ _
+    · exact (isZero_single_tensorLeft_summand N C b.val.1 b.val.2 hi).eq_of_src _ _
   · rw [show Z.ιMapObj p (0, j) j h0 = (Z.cofanMapObj p j).inj ⟨(0,j), h0⟩ from rfl,
       Cofan.IsColimit.fac iLHS injFn ⟨(0,j), h0⟩]
     change injFn ⟨(0,j), h0⟩ = 𝟙 RHS
@@ -915,7 +915,7 @@ theorem singleTensorLeftComponentsIso_comm {R : Type u} [CommRing R] (N : Module
     ((GradedObject.mapBifunctor (curriedTensor (ModuleCat.{u} R)) ℤ ℤ).obj
       ((CochainComplex.singleFunctor (ModuleCat.{u} R) 0).obj N).X).obj C.X
   refine Cofan.IsColimit.hom_ext (Z.isColimitCofanMapObj p i) _ _ fun b => ?_
-  by_cases hi : b.1.1 = 0
+  by_cases hi : b.val.1 = 0
   · obtain ⟨⟨i₁, i₂⟩, hb⟩ := b
     simp only [Set.mem_preimage, Set.mem_singleton_iff] at hb
     dsimp only [p] at hb
@@ -964,7 +964,7 @@ theorem singleTensorLeftComponentsIso_comm {R : Type u} [CommRing R] (N : Module
         from (singleTensorLeftComponentsIso N C (i₂+1)).inv_hom_id,
       Category.comp_id]
     rfl
-  · exact (isZero_single_tensorLeft_summand N C b.1.1 b.1.2 hi).eq_of_src _ _
+  · exact (isZero_single_tensorLeft_summand N C b.val.1 b.val.2 hi).eq_of_src _ _
 
 /-- Tensoring a complex `C` on the left with the module `N` placed in degree `0` is isomorphic
 to applying `N ⊗ -` to `C` degreewise. -/

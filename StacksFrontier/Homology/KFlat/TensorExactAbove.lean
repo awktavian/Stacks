@@ -49,7 +49,7 @@ theorem flat_ker_of_surjective {R : Type u} [CommRing R] {A B : Type v} [AddComm
   let S : ShortComplex (ModuleCat.{v} R) :=
     ShortComplex.mk (ModuleCat.ofHom (LinearMap.ker f).subtype) (ModuleCat.ofHom f) (by
       ext x
-      exact x.2)
+      exact x.property)
   have hS : S.ShortExact :=
     { exact := (ShortComplex.ShortExact.moduleCat_exact_iff_function_exact S).2
         (LinearMap.exact_subtype_ker_map f)
@@ -172,7 +172,7 @@ theorem kFlat_of_rTensor_exact (C : CochainComplex (ModuleCat.{max u v} R) ℤ)
     C.KFlat := by
   have hseq : ∀ k : ℕ, ((truncLEFromSequence C (m + 1)).obj k).KFlat := by
     intro k
-    show (C.truncLE (m + 1 + k)).KFlat
+    change (C.truncLE (m + 1 + k)).KFlat
     have : ∀ i, Module.Flat R ((C.truncLE (m + 1 + k)).X i) :=
       flat_truncLE_X_of_rTensor_exact C (m + 1 + k)
         (fun M _ _ => hC M (m + 1 + k) (by omega))

@@ -139,14 +139,14 @@ public lemma u_naturality (S : Setup C) {M N : CochainComplex.Plus C} (f : M ⟶
 /-- The projection to a cokernel composed with a map of cokernels. -/
 @[simp, reassoc (attr := simp)]
 private lemma π_cokernelMap {X Y X' Y' : C} (f : X ⟶ Y) (g : X' ⟶ Y') (α : X ⟶ X') (β : Y ⟶ Y')
-    (w : f ≫ β = α ≫ g) :
+    (w : α ≫ g = f ≫ β) :
     cokernel.π f ≫ cokernel.map f g α β w = β ≫ cokernel.π g :=
   cokernel.π_desc _ _ _
 
 /-- The differential of the degreewise cokernel of the embedding. -/
 public noncomputable def cokd (S : Setup C) (M : CochainComplex.Plus C) (p p' : ℤ) :
     cokernel (S.u M p) ⟶ cokernel (S.u M p') :=
-  cokernel.map _ _ (M.obj.d p p') ((S.fn.obj M).obj.d p p') (S.u_comm M p p')
+  cokernel.map _ _ (M.obj.d p p') ((S.fn.obj M).obj.d p p') (S.u_comm M p p').symm
 
 @[simp, reassoc (attr := simp)]
 private lemma π_cokd (S : Setup C) (M : CochainComplex.Plus C) (p p' : ℤ) :
@@ -179,7 +179,7 @@ private lemma cokComplex_d (S : Setup C) (M : CochainComplex.Plus C) (p p' : ℤ
 /-- The morphism of degreewise cokernels induced by a morphism of complexes, in one degree. -/
 public noncomputable def cokMapf (S : Setup C) {M N : CochainComplex.Plus C} (f : M ⟶ N)
     (p : ℤ) : cokernel (S.u M p) ⟶ cokernel (S.u N p) :=
-  cokernel.map _ _ (f.hom.f p) ((S.fn.map f).hom.f p) (S.u_naturality f p)
+  cokernel.map _ _ (f.hom.f p) ((S.fn.map f).hom.f p) (S.u_naturality f p).symm
 
 @[simp, reassoc (attr := simp)]
 private lemma π_cokMapf (S : Setup C) {M N : CochainComplex.Plus C} (f : M ⟶ N) (p : ℤ) :
@@ -939,7 +939,7 @@ private lemma exists_injectiveEmbedding_preservesZeroMorphisms (J : C ⥤ Inject
     ∃ (J' : C ⥤ InjectiveObject C) (η' : 𝟭 C ⟶ J' ⋙ InjectiveObject.ι C),
       (∀ A, Mono (η'.app A)) ∧ (J' ⋙ InjectiveObject.ι C).PreservesZeroMorphisms := by
   have h : ∀ A, isInjective C ((redFunctor (J ⋙ InjectiveObject.ι C)).obj A) := fun A ↦ by
-    have : Injective ((J ⋙ InjectiveObject.ι C).obj A) := (J.obj A).2
+    have : Injective ((J ⋙ InjectiveObject.ι C).obj A) := (J.obj A).property
     exact injective_redFunctor_obj _ A
   refine ⟨(isInjective C).lift _ h, ?_⟩
   rw [show ((isInjective C).lift (redFunctor (J ⋙ InjectiveObject.ι C)) h) ⋙

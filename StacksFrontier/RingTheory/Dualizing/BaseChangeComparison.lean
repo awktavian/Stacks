@@ -154,12 +154,12 @@ noncomputable def derivedBaseChangeAlgebraIso
       isLeftDerivedA X hX
   let c := RingTheory.TorIndependence.derivedBaseChangeComparison f (algebraMap R R') h i sq
     baseChangeR baseChangeA comparisonR comparisonA
-  have hc : IsIso c.2.1 :=
+  have hc : IsIso c.2.val :=
     RingTheory.TorIndependence.derivedBaseChangeComparison_isIso_of_torIndependent
       hTor baseChangeR baseChangeA comparisonR comparisonA
   exact baseChangeR.mapIso
       (((ModuleCat.restrictScalars f).mapDerivedCategorySingleFunctor 0).app UA).symm ≪≫
-    asIso (c.2.1.app ((DerivedCategory.singleFunctor
+    asIso (c.2.val.app ((DerivedCategory.singleFunctor
       (ModuleCat.{max v uR uA uRp} A) 0).obj UA)) ≪≫
     (ModuleCat.restrictScalars i).mapDerivedCategory.mapIso
       (asIso (comparisonA.app X) ≪≫

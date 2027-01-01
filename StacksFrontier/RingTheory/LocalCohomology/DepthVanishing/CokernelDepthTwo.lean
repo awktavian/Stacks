@@ -225,7 +225,7 @@ theorem isZero_localCohomology_le_one_of_forall_two_le_depth (T : Set (PrimeSpec
   refine IsZero.of_iso ?_ (asIso ((colimitClosedSupportComparison.{u, v} A T i).app K)).symm
   rw [IsZero.iff_id_eq_zero]
   exact colimit.hom_ext fun J => (isZero_localCohomology_zeroLocus_le_one_of_forall_two_le_depth T
-    (OrderDual.ofDual J).1 (OrderDual.ofDual J).2 N hdepth i hi).eq_of_src _ _
+    (OrderDual.ofDual J).val (OrderDual.ofDual J).property N hdepth i hi).eq_of_src _ _
 
 /-! ### Degree zero on modules supported in `T` -/
 

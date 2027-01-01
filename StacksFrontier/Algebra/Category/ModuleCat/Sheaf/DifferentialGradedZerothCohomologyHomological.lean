@@ -114,7 +114,7 @@ private theorem moduleCochain_add {M N : DifferentialGradedModule.{u, v, w} A} {
 that morphism, read on the underlying complexes. -/
 private theorem moduleCochain_cocycleOfHom {M N : DifferentialGradedModule.{u, v, w} A}
     (f : M ⟶ N) :
-    moduleCochain.{u, v, w} A (cocycleOfHom A (dgCategoryData.{u, v, w} A) f).1 =
+    moduleCochain.{u, v, w} A (cocycleOfHom A (dgCategoryData.{u, v, w} A) f).val =
       Cochain.ofHom f.toHomologicalComplex :=
   congrArg Subtype.val
     ((Equiv.cast ((dgCategoryData.{u, v, w} A).homs M N 0)).apply_symm_apply _)

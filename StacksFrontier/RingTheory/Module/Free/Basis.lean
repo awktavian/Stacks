@@ -97,10 +97,8 @@ theorem eq_top_of_sup_smul_top_eq_top
     have h2 := congrArg (Submodule.map P.mkQ) h
     rwa [Submodule.map_sup, Submodule.map_smul'', hmaptop, Submodule.mkQ_map_self,
       bot_sup_eq] at h2
-  have key : (⊤ : Submodule S (M ⧸ P)) = ⊥ := by
-    apply Submodule.eq_bot_of_le_smul_of_le_jacobson_bot J ⊤ Module.Finite.fg_top
-    · rw [hJtop]
-    · rwa [Ideal.jacobson_bot]
+  have key : (⊤ : Submodule S (M ⧸ P)) = ⊥ :=
+    Submodule.eq_bot_of_le_smul_of_le_jacobson J ⊤ Module.Finite.fg_top hJtop.ge hJ
   rw [Submodule.eq_top_iff']
   intro x
   have hx : P.mkQ x ∈ (⊤ : Submodule S (M ⧸ P)) := trivial
@@ -134,7 +132,7 @@ private theorem aux_span_iff_det {K : Type*} [Field K] {n : ℕ} (v : Fin n → 
         exact h.span_eq_top_of_card_eq_finrank hcard
   rw [hli]
   have hrow : LinearIndependent K v ↔ LinearIndependent K (Matrix.of v).row := Iff.rfl
-  rw [hrow, Matrix.linearIndependent_rows_iff_isUnit, Matrix.isUnit_iff_isUnit_det,
+  rw [hrow, Matrix.linearIndependent_row_iff_isUnit, Matrix.isUnit_iff_isUnit_det,
     isUnit_iff_ne_zero]
 
 open MvPolynomial Matrix in
@@ -383,9 +381,6 @@ noncomputable def aux_piEquiv {ι : Type*} [Fintype ι] (Sbar : Type*) [CommRing
     left_inv := fun f => by funext a; simp
     right_inv := fun g => by funext i a; simp }
 
--- needed: `exists_gens_mod_jacobson_pi` transports spans across `aux_piEquiv`, and the
--- semilinear coordinate maps only apply with defeq unfolding past the default transparency
-set_option backward.isDefEq.respectTransparency false in
 /-- Let `J` be an ideal of `S` and `e : S ⧸ J ≃+* ∀ i, K i` an isomorphism with a finite
 product of fields, each a `k`-algebra for `k` the residue field of `R`, such that `e` carries the
 image of `r ∈ R` to the image of the residue of `r` in every factor. Then there are
@@ -443,7 +438,7 @@ private theorem exists_gens_mod_jacobson_pi
       map_smul' := by
         intro c p
         obtain ⟨s, rfl⟩ := hsurj c
-        show (TensorProduct.quotTensorEquivQuotSMul M J) ((algebraMap S Sbar s) • p)
+        change (TensorProduct.quotTensorEquivQuotSMul M J) ((algebraMap S Sbar s) • p)
           = (algebraMap S Sbar s) • (TensorProduct.quotTensorEquivQuotSMul M J) p
         rw [algebraMap_smul, algebraMap_smul, map_smul] } with heqT
   set bMbar : Module.Basis (Fin n) Sbar Mbar := B.map eqT with hbMbar
@@ -512,7 +507,7 @@ private theorem exists_gens_mod_jacobson_pi
     apply Finset.sum_congr rfl
     intro j _
     rw [map_smulₛₗ]
-    show (e (Submodule.Quotient.mk (algebraMap R S (r a j)))) i • (Φ (π (x j))) i = _
+    change (e (Submodule.Quotient.mk (algebraMap R S (r a j)))) i • (Φ (π (x j))) i = _
     rw [he i (r a j), hr a j]
   rw [Submodule.map_span]
   have hrange_v : ⇑π '' Set.range v = Set.range (fun a => π (v a)) := by

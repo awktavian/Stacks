@@ -219,7 +219,7 @@ theorem kernel_universallyExact
   obtain ⟨i, rfl⟩ : ∃ j : ℤ, j + 1 + 1 = i := ⟨i - 2, by omega⟩
   refine ⟨Subtype.val_injective, ?_, ?_, ?_⟩
   · intro x
-    obtain ⟨y, hy⟩ := (h.exact (i + 1 + 1) x.1).mp x.2
+    obtain ⟨y, hy⟩ := (h.exact (i + 1 + 1) x.val).mp x.property
     exact ⟨y, Subtype.ext hy⟩
   · rw [LinearMap.exact_iff, show LinearMap.ker (toNextKernel d h (i + 1 + 1)) =
         LinearMap.ker (d (i + 1 + 1)) from LinearMap.ker_codRestrict _ _ _]

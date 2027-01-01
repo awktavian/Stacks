@@ -6,8 +6,6 @@ import all StacksFrontier.Algebra.DGA.Abelian.ProductCoproduct
 
 @[expose] public section
 
-set_option backward.isDefEq.respectTransparency false
-
 /-!
 # The category of differential graded modules is abelian, complete and cocomplete
 
@@ -32,58 +30,46 @@ namespace DifferentialGradedModule
 
 /-- The category `Mod_(A, d)` has all products indexed by types in the universe of the carriers. -/
 instance instHasProducts : HasProducts.{w} (DifferentialGradedModule.{u, v, w} A) := by
-  intro I
-  have hP : ∀ (f : I → DifferentialGradedModule.{u, v, w} A), HasProduct f := by
-    intro f
-    apply HasLimit.mk
-    refine ⟨Fan.mk (prodObj f) (prodπ f), ?_⟩
-    refine Fan.IsLimit.mk _ (fun s ↦ prodLift f (fun i ↦ s.proj i)) ?_ ?_
-    · intro s j
-      apply Hom.ext
-      ext t
-      rfl
-    · intro s m hm
-      apply Hom.ext
-      apply LinearMap.ext
-      intro t
-      apply Subtype.ext
-      funext i
-      exact LinearMap.congr_fun (congrArg Hom.toFun (hm i)) t
-  exact ⟨fun {F} ↦ hasLimit_of_iso (Discrete.natIsoFunctor (F := F)).symm⟩
+  refine hasProducts_of_limit_fans (fun f ↦ Fan.mk (prodObj f) (prodπ f)) fun f ↦ ?_
+  refine Fan.IsLimit.mk _ (fun s ↦ prodLift f (fun i ↦ s.proj i)) ?_ ?_
+  · intro s j
+    apply Hom.ext
+    ext t
+    rfl
+  · intro s m hm
+    apply Hom.ext
+    apply LinearMap.ext
+    intro t
+    apply Subtype.ext
+    funext i
+    exact LinearMap.congr_fun (congrArg Hom.toFun (hm i)) t
 
 /-- The category `Mod_(A, d)` has all coproducts indexed by types in the universe of the
 carriers. -/
 instance instHasCoproducts : HasCoproducts.{w} (DifferentialGradedModule.{u, v, w} A) := by
-  intro I
-  have hC : ∀ (f : I → DifferentialGradedModule.{u, v, w} A), HasCoproduct f := by
-    intro f
-    apply HasColimit.mk
-    refine ⟨Cofan.mk (coprodObj f) (coprodι f), ?_⟩
-    refine Cofan.IsColimit.mk _ (fun t ↦ coprodDesc f (fun i ↦ t.inj i)) ?_ ?_
-    · intro t j
-      apply Hom.ext
-      ext y
-      change coprodDescent0 f (fun i ↦ t.inj i) ((coprodι f j).toFun y) = (t.inj j).toFun y
-      exact coprodDescent0_incl f (fun i ↦ t.inj i) j y
-    · intro t m hm
-      apply Hom.ext
-      ext x
-      classical
-      let w : ↥(coprodSub f) := x
-      set s := (coprodSub_finite f (w : ∀ j, (f j).M) w.2).toFinset with hs_def
-      have hsx : {i | (w : ∀ j, (f j).M) i ≠ 0} ⊆ (↑s : Set I) := by
-        rw [hs_def, Set.Finite.coe_toFinset]
-      have hrepr := coprodSub_repr f w s hsx
-      change m.toFun w = (coprodDesc f (fun i ↦ t.inj i)).toFun w
-      rw [hrepr, map_sum, map_sum]
-      apply Finset.sum_congr rfl
-      intro i _
-      have hmi := LinearMap.congr_fun (congrArg Hom.toFun (hm i)) ((w : ∀ j, (f j).M) i)
-      change m.toFun ((coprodι f i).toFun _) = (coprodDesc f (fun i ↦ t.inj i)).toFun
-          ((coprodι f i).toFun _)
-      rw [coprodDesc_toFun_apply, coprodDescent0_incl f (fun i ↦ t.inj i) i]
-      exact hmi
-  exact ⟨fun {F} ↦ hasColimit_of_iso (Discrete.natIsoFunctor (F := F))⟩
+  refine hasCoproducts_of_colimit_cofans (fun f ↦ Cofan.mk (coprodObj f) (coprodι f))
+    fun {I} f ↦ ?_
+  refine Cofan.IsColimit.mk _ (fun t ↦ coprodDesc f (fun i ↦ t.inj i)) ?_ ?_
+  · intro t j
+    apply Hom.ext
+    ext y
+    change coprodDescent0 f (fun i ↦ t.inj i) ((coprodι f j).toFun y) = (t.inj j).toFun y
+    exact coprodDescent0_incl f (fun i ↦ t.inj i) j y
+  · intro t m hm
+    apply Hom.ext
+    ext x
+    classical
+    let w : ↥(coprodSub f) := x
+    set s := (coprodSub_finite f (w : ∀ j, (f j).M) w.property).toFinset with hs_def
+    have hsx : {i | (w : ∀ j, (f j).M) i ≠ 0} ⊆ (↑s : Set I) := by
+      rw [hs_def, Set.Finite.coe_toFinset]
+    have hrepr := coprodSub_repr f w s hsx
+    change m.toFun w = (coprodDesc f (fun i ↦ t.inj i)).toFun w
+    rw [hrepr, map_sum, map_sum]
+    apply Finset.sum_congr rfl
+    intro i _
+    have hmi := LinearMap.congr_fun (congrArg Hom.toFun (hm i)) ((w : ∀ j, (f j).M) i)
+    exact hmi.trans (coprodDescent0_incl f (fun i ↦ t.inj i) i _).symm
 
 end DifferentialGradedModule
 

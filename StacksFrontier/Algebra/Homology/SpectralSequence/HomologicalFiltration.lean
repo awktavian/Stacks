@@ -576,7 +576,7 @@ private theorem homologyFiltration_eq_top {b n : ℤ} (hb : F.step b n = ⊤) :
     Submodule.comap_top, Submodule.map_top, LinearMap.range_eq_top.mpr hsurj]
 
 private theorem cycleClass_eq_zero_iff (p n : ℤ) (z : F.filteredCycles p n) :
-    F.cycleClass p n z = 0 ↔ X.homologyπ (-n) z.1 ∈ F.homologyFiltration (p - 1) n := by
+    F.cycleClass p n z = 0 ↔ X.homologyπ (-n) z.val ∈ F.homologyFiltration (p - 1) n := by
   change Submodule.mkQ _ _ = 0 ↔ _
   rw [Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero, Submodule.mem_comap]
   rfl
@@ -618,7 +618,7 @@ private theorem TorFiltrationData.differential'
 
 private theorem TorFiltrationData.projection_eq_zero
     (S : TorFiltrationData E F axis) (r : ℤ) (hr : s ≤ r) (p n : ℤ)
-    (x : F.pageCycles r p n) (hx : x.1 ∈ F.pageRelations r p n) :
+    (x : F.pageCycles r p n) (hx : x.val ∈ F.pageRelations r p n) :
     S.projection r hr p n x = 0 := by
   have : x ∈ LinearMap.ker (S.projection r hr p n).hom := by
     rw [S.kernel]
@@ -653,8 +653,8 @@ private theorem cyclesToPageCycles_bijective (r p n : ℤ) (h : F.step (p - r) (
 
 private theorem mem_pageRelations_iff_of_large (r p n : ℤ) (hbot : F.step (p - r) (n - 1) = ⊥)
     (htop : F.step (p + r - 1) (n + 1) = ⊤) (z : F.filteredCycles p n) :
-    X.iCycles (-n) z.1 ∈ F.pageRelations r p n ↔
-      X.homologyπ (-n) z.1 ∈ F.homologyFiltration (p - 1) n := by
+    X.iCycles (-n) z.val ∈ F.pageRelations r p n ↔
+      X.homologyπ (-n) z.val ∈ F.homologyFiltration (p - 1) n := by
   constructor
   · intro hx
     obtain ⟨y, hy, w', hw', hyw⟩ := Submodule.mem_sup.mp hx
@@ -663,13 +663,13 @@ private theorem mem_pageRelations_iff_of_large (r p n : ℤ) (hbot : F.step (p -
       (by rwa [show p - 1 - (r - 1) = p - r by omega]) y hy
     obtain ⟨yc, hyc⟩ := exists_iCycles_eq X (-n) (-(n - 1)) (by omega) y hdy
     refine ⟨yc, by change X.iCycles (-n) yc ∈ F.step (p - 1) n; rw [hyc]; exact hy.1, ?_⟩
-    change X.homologyπ (-n) yc = X.homologyπ (-n) z.1
+    change X.homologyπ (-n) yc = X.homologyπ (-n) z.val
     rw [← sub_eq_zero, ← map_sub, homologyπ_eq_zero_iff X (-(n + 1)) (-n) (by omega)]
     refine ⟨-w, ?_⟩
     rw [map_sub, hyc, ← hyw, map_neg]
     abel
   · rintro ⟨yc, hyc, hyz⟩
-    have hyz' : X.homologyπ (-n) (z.1 - yc) = 0 := by
+    have hyz' : X.homologyπ (-n) (z.val - yc) = 0 := by
       rw [map_sub, sub_eq_zero]
       exact hyz.symm
     obtain ⟨w, hw⟩ := (homologyπ_eq_zero_iff X (-(n + 1)) (-n) (by omega) _).mp hyz'
@@ -682,7 +682,7 @@ private theorem mem_pageRelations_iff_of_large (r p n : ℤ) (hbot : F.step (p -
       exact zero_mem _
     · change X.d (-(n + 1)) (-(n + 1 - 1)) w ∈ F.step (p + r - 1 - (r - 1)) (n + 1 - 1)
       rw [show n + 1 - 1 = n by omega, show p + r - 1 - (r - 1) = p by omega, hw]
-      exact Submodule.sub_mem _ z.2 (F.monotone n (show p - 1 ≤ p by omega) hyc)
+      exact Submodule.sub_mem _ z.property (F.monotone n (show p - 1 ≤ p by omega) hyc)
     · rw [hw]
       abel
 
@@ -702,7 +702,7 @@ private theorem exists_comparison
     ext y
     obtain ⟨z, rfl⟩ := e.surjective y
     rw [S.kernel, LinearMap.mem_ker, Submodule.mem_comap]
-    change X.iCycles (-n) z.1 ∈ F.pageRelations r p n ↔ F.cycleClass p n (e.symm (e z)) = 0
+    change X.iCycles (-n) z.val ∈ F.pageRelations r p n ↔ F.cycleClass p n (e.symm (e z)) = 0
     rw [LinearEquiv.symm_apply_apply, cycleClass_eq_zero_iff,
       mem_pageRelations_iff_of_large F r p n hbot htop]
   let comp := ((LinearMap.quotKerEquivOfSurjective _ hπ).symm.trans
@@ -809,8 +809,8 @@ private noncomputable def subobjectIso {M : ModuleCat.{v} R} (P : Subobject M) :
 
 private theorem subobjectIso_hom_arrow {M : ModuleCat.{v} R} (P : Subobject M)
     (x : ModuleCat.subobjectModule M P) :
-    P.arrow ((subobjectIso P).hom x) = x.1 := by
-  change P.arrow.hom ((LinearEquiv.ofInjective P.arrow.hom _).symm x) = x.1
+    P.arrow ((subobjectIso P).hom x) = x.val := by
+  change P.arrow.hom ((LinearEquiv.ofInjective P.arrow.hom _).symm x) = x.val
   exact LinearEquiv.ofInjective_symm_apply _ x
 
 private theorem ker_cokernel_π {M N : ModuleCat.{v} R} (f : M ⟶ N) :
@@ -897,21 +897,21 @@ private theorem pageClass_ker (r : ℤ) (hr : 0 ≤ r) (pq : ℤ × ℤ) (n : �
         (cokernel.π (den X G r pq.1 n) ((subobjectIso _).hom x)) = 0
       rw [hx', map_zero]
   rw [hmem, ker_cokernel_π, Submodule.mem_comap]
-  change _ ↔ x.1 ∈ bdySub X G r pq.1 n
+  change _ ↔ x.val ∈ bdySub X G r pq.1 n
   have hZinj := (ModuleCat.mono_iff_injective (cycles X G r pq.1 n).arrow).mp inferInstance
   constructor
   · rintro ⟨y, hy⟩
-    have hval : (boundaries X G r pq.1 n ⊓ cycles X G r pq.1 n).arrow y = x.1 := by
+    have hval : (boundaries X G r pq.1 n ⊓ cycles X G r pq.1 n).arrow y = x.val := by
       rw [← subobjectIso_hom_arrow (cycles X G r pq.1 n) x, ← hy,
         ← ConcreteCategory.comp_apply, Subobject.ofLE_arrow]
     rw [← hval]
     exact (ModuleCat.subobjectModule (X.X n)).monotone
       (inf_le_left : boundaries X G r pq.1 n ⊓ cycles X G r pq.1 n ≤ _) ⟨y, rfl⟩
   · intro hx
-    have hmem2 : x.1 ∈ ModuleCat.subobjectModule (X.X n)
+    have hmem2 : x.val ∈ ModuleCat.subobjectModule (X.X n)
         (boundaries X G r pq.1 n ⊓ cycles X G r pq.1 n) := by
       rw [OrderIso.map_inf]
-      exact ⟨hx, x.2⟩
+      exact ⟨hx, x.property⟩
     obtain ⟨y, hy⟩ := hmem2
     refine ⟨y, hZinj ?_⟩
     change (cycles X G r pq.1 n).arrow ((den X G r pq.1 n) y) = _
@@ -930,7 +930,7 @@ theorem den_π_eIso_inv_comp_d (r : ℤ) (hr : 0 ≤ r) (p q n : ℤ) (hn : n = 
     Category.assoc]
 
 private theorem pageClass_d (r : ℤ) (hr : 0 ≤ r) (p q n : ℤ) (hn : n = p + q)
-    (x : cycSub X G r p n) (hdx : X.d n (n + 1) x.1 ∈ cycSub X G r (p + r) (n + 1)) :
+    (x : cycSub X G r p n) (hdx : X.d n (n + 1) x.val ∈ cycSub X G r (p + r) (n + 1)) :
     ((spectralSequence X G hanti).page r hr).d (p, q) (p + r, q - r + 1)
         (pageClass X G hanti r hr (p, q) n hn x) =
       pageClass X G hanti r hr (p + r, q - r + 1) (n + 1) (by omega) ⟨_, hdx⟩ := by
@@ -1000,15 +1000,15 @@ private theorem spectralSequence_iso_hom (r : ℤ) (hr : 0 ≤ r) (pq : ℤ × �
       (pageHomologyIso X G hanti r pq).hom := rfl
 
 private theorem pageClass_next (r : ℤ) (hr : 0 ≤ r) (p q : ℤ)
-    (x : cycSub X G r p (p + q)) (hx : x.1 ∈ cycSub X G (r + 1) p (p + q))
+    (x : cycSub X G r p (p + q)) (hx : x.val ∈ cycSub X G (r + 1) p (p + q))
     (z : ((spectralSequence X G hanti).page r hr).cycles (p, q))
     (hz : ((spectralSequence X G hanti).page r hr).iCycles (p, q) z =
       pageClass X G hanti r hr (p, q) (p + q) rfl x) :
     ((spectralSequence X G hanti).iso r (r + 1) (p, q) rfl hr).hom
         (((spectralSequence X G hanti).page r hr).homologyπ (p, q) z) =
-      pageClass X G hanti (r + 1) (by omega) (p, q) (p + q) rfl ⟨x.1, hx⟩ := by
+      pageClass X G hanti (r + 1) (by omega) (p, q) (p + q) rfl ⟨x.val, hx⟩ := by
   set x' : (cycles X G (r + 1) p (p + q) : ModuleCat.{v} R) :=
-    (subobjectIso (cycles X G (r + 1) p (p + q))).hom ⟨x.1, hx⟩ with hx'def
+    (subobjectIso (cycles X G (r + 1) p (p + q))).hom ⟨x.val, hx⟩ with hx'def
   have harrow : (Subobject.ofLE _ _ (cycles_succ_le X G hanti r p (p + q))) x' =
       (subobjectIso (cycles X G r p (p + q))).hom x := by
     apply (ModuleCat.mono_iff_injective (cycles X G r p (p + q)).arrow).mp inferInstance
@@ -1031,7 +1031,7 @@ private theorem pageClass_next (r : ℤ) (hr : 0 ≤ r) (p q : ℤ)
 private theorem pageClass_d' (r : ℤ) (hr : 0 ≤ r) (pq pq' : ℤ × ℤ) (m m' : ℤ)
     (hm : m = pq.1 + pq.2) (hm' : m' = pq'.1 + pq'.2)
     (h1 : pq.1 + r = pq'.1) (h2 : pq.2 - r + 1 = pq'.2)
-    (x : cycSub X G r pq.1 m) (hdx : X.d m m' x.1 ∈ cycSub X G r pq'.1 m') :
+    (x : cycSub X G r pq.1 m) (hdx : X.d m m' x.val ∈ cycSub X G r pq'.1 m') :
     ((spectralSequence X G hanti).page r hr).d pq pq'
         (pageClass X G hanti r hr pq m hm x) =
       pageClass X G hanti r hr pq' m' hm' ⟨_, hdx⟩ := by
@@ -1043,13 +1043,13 @@ private theorem pageClass_d' (r : ℤ) (hr : 0 ≤ r) (pq pq' : ℤ × ℤ) (m m
   exact pageClass_d X G hanti r hr a b (a + b) rfl x hdx
 
 private theorem pageClass_next' (r : ℤ) (hr : 0 ≤ r) (pq : ℤ × ℤ) (m : ℤ)
-    (hm : m = pq.1 + pq.2) (x : cycSub X G r pq.1 m) (hx : x.1 ∈ cycSub X G (r + 1) pq.1 m)
+    (hm : m = pq.1 + pq.2) (x : cycSub X G r pq.1 m) (hx : x.val ∈ cycSub X G (r + 1) pq.1 m)
     (z : ((spectralSequence X G hanti).page r hr).cycles pq)
     (hz : ((spectralSequence X G hanti).page r hr).iCycles pq z =
       pageClass X G hanti r hr pq m hm x) :
     ((spectralSequence X G hanti).iso r (r + 1) pq rfl hr).hom
         (((spectralSequence X G hanti).page r hr).homologyπ pq z) =
-      pageClass X G hanti (r + 1) (by omega) pq m hm ⟨x.1, hx⟩ := by
+      pageClass X G hanti (r + 1) (by omega) pq m hm ⟨x.val, hx⟩ := by
   obtain ⟨a, b⟩ := pq
   dsimp only at hm x hx z hz ⊢
   subst hm
@@ -1102,7 +1102,7 @@ private theorem modelProjection_apply (axis : Bool) (s : ℤ) (hs : 0 ≤ s) (r 
       pageClass X G hanti r (hs.trans hr)
         (reverseBidegree axis (filtrationBidegree axis p n)) (-n)
         (reverseBidegree_filtrationBidegree_sum axis p n)
-        ⟨x.1, (modelFiltration_pageCycles_rev X G hanti hd axis r p n).le x.2⟩ := by
+        ⟨x.val, (modelFiltration_pageCycles_rev X G hanti hd axis r p n).le x.property⟩ := by
   change (torIndexedSpectralSequence_pageIso (spectralSequence X G hanti) axis s hs r hr
     (filtrationBidegree axis p n)).hom
       ((torIndexedSpectralSequence_pageIso (spectralSequence X G hanti) axis s hs r hr

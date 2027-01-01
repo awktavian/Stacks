@@ -260,8 +260,8 @@ def tensorSheafRestrictScalarsHom :
     (G := (SheafOfModules.restrictScalars a).obj G)
     (N := (SheafOfModules.restrictScalars a).obj ((((Stacks.SheafOfModules.Tensor.sheafTensor
       ⟨A₂, Presheaf.isSheaf_of_isSheaf_comp _ A₂ (forget₂ CommRingCat RingCat) h₂⟩).obj F).obj G)))
-    ⟨(tensorSheafUniversalPairing F G).1,
-      (tensorSheafUniversalPairing F G).2.restrictScalars a⟩
+    ⟨(tensorSheafUniversalPairing F G).val,
+      (tensorSheafUniversalPairing F G).property.restrictScalars a⟩
 
 /-- **The universal property of the tensor product sheaf is compatible with restriction of
 scalars.** Let `a : A₁ ⟶ A₂` be a morphism of sheaves of rings, let `F`, `G` and `N` be sheaves
@@ -281,7 +281,7 @@ theorem bilinearEquivTensorSheafHom_restrictScalars
         (F := (SheafOfModules.restrictScalars a).obj F)
         (G := (SheafOfModules.restrictScalars a).obj G)
         (N := (SheafOfModules.restrictScalars a).obj N)
-        ⟨q.1, q.2.restrictScalars a⟩ := by
+        ⟨q.val, q.property.restrictScalars a⟩ := by
   have hk := bilinearEquivTensorSheafHom_symm_naturality (hA := h₂) (F := F) (G := G)
     (N := (((Stacks.SheafOfModules.Tensor.sheafTensor ⟨A₂, Presheaf.isSheaf_of_isSheaf_comp _ A₂
       (forget₂ CommRingCat RingCat) h₂⟩).obj F).obj G)) (N' := N)
@@ -301,8 +301,8 @@ theorem bilinearEquivTensorSheafHom_restrictScalars
     (N := (SheafOfModules.restrictScalars a).obj ((((Stacks.SheafOfModules.Tensor.sheafTensor
       ⟨A₂, Presheaf.isSheaf_of_isSheaf_comp _ A₂ (forget₂ CommRingCat RingCat) h₂⟩).obj F).obj G)))
     (N' := (SheafOfModules.restrictScalars a).obj N)
-    ⟨(tensorSheafUniversalPairing F G).1,
-      (tensorSheafUniversalPairing F G).2.restrictScalars a⟩
+    ⟨(tensorSheafUniversalPairing F G).val,
+      (tensorSheafUniversalPairing F G).property.restrictScalars a⟩
     ((SheafOfModules.restrictScalars a).map (bilinearEquivTensorSheafHom (hA := h₂) q))).symm ?_
   exact congrArg (bilinearEquivTensorSheafHom (hA := h₁)
       (F := (SheafOfModules.restrictScalars a).obj F)

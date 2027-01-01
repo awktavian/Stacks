@@ -137,7 +137,7 @@ theorem exists_top_degree {x : A} (hx : x ≠ 0) :
     ∃ q : ℕ, proj 𝒜 q x ≠ 0 ∧ ∀ i : ℕ, q < i → proj 𝒜 i x = 0 := by
   classical
   have hsne : (decompose 𝒜 x).support.Nonempty := by
-    rw [Finset.nonempty_iff_ne_empty]
+    rw [← Finset.ne_empty_iff_nonempty]
     intro he
     exact hx (by rw [← DirectSum.sum_support_decompose 𝒜 x, he, Finset.sum_empty])
   refine ⟨(decompose 𝒜 x).support.max' hsne,

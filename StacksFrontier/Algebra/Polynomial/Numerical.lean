@@ -369,7 +369,7 @@ public theorem sum_neg_one_pow_mul_eval_indicator_eq_coeff_one {d : ℕ}
     · subst hT; simp
     · rw [ite_eq_right hT]
       exact_mod_cast Finset.sum_powerset_neg_one_pow_card_of_nonempty
-        (Finset.nonempty_iff_ne_empty.2 hT)
+        (Finset.ne_empty_iff_nonempty.1 hT)
   have hinner : ∀ T : Finset (Fin d),
       ∑ S : Finset (Fin d), (-1 : ℚ) ^ (d - S.card) * (if T ⊆ S then 1 else 0) =
         if T = Finset.univ then 1 else 0 := by

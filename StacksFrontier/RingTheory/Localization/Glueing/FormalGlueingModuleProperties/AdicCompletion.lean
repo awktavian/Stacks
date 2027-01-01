@@ -318,8 +318,6 @@ private abbrev HasCanonicalTensorGlueingEquivalence (R S T V : Type u)
         ⟨extendScalarsOfAlgebra R S, extendScalarsOfAlgebra R T, e⟩).IsEquivalence
 
 
-set_option backward.isDefEq.respectTransparency false in
-set_option backward.defeqAttrib.useBackward true in
 /-- **Stacks 05ET.** Over a Noetherian ring, finitely generated modules are equivalent to
 finitely generated modules on the adic completion and on the complementary principal open,
 identified over their common localization. -/

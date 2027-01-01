@@ -70,20 +70,20 @@ theorem small_nonzero_index_of_isColimitCofan {ι : Type w} (E : ι → derivedC
       isColimitCofanMkObjOfIsColimit
         (CategoryTheory.shiftFunctor (derivedCategory.{u, v, v} A) n) E j hc
     refine small_of_injective
-      (f := fun x : {i : ι // ∃ f : K ⟶ (E i)⟦n⟧, f ≠ 0} => x.2.choose ≫ (j x.1)⟦n⟧')
+      (f := fun x : {i : ι // ∃ f : K ⟶ (E i)⟦n⟧, f ≠ 0} => x.property.choose ≫ (j x.val)⟦n⟧')
       fun a b hab => Subtype.ext ?_
     by_contra hne
-    have hof : DirectSum.of (fun i => (K ⟶ (E i)⟦n⟧)) a.1 a.2.choose
-        = DirectSum.of (fun i => (K ⟶ (E i)⟦n⟧)) b.1 b.2.choose :=
+    have hof : DirectSum.of (fun i => (K ⟶ (E i)⟦n⟧)) a.val a.property.choose
+        = DirectSum.of (fun i => (K ⟶ (E i)⟦n⟧)) b.val b.property.choose :=
       injective_cofanMap K (fun i => (j i)⟦n⟧') hcs (by rwa [cofanMap_of, cofanMap_of])
-    have h := DFunLike.congr_fun hof a.1
+    have h := DFunLike.congr_fun hof a.val
     rw [DirectSum.of_eq_same, DirectSum.of_eq_of_ne _ _ _ hne] at h
-    exact a.2.choose_spec h
+    exact a.property.choose_spec h
   choose nn ff hff using fun x : {i : ι // ¬ IsZero (E i)} =>
-    exists_hom_q_regularModule_ne_zero_of_not_isZero A x.2
+    exists_hom_q_regularModule_ne_zero_of_not_isZero A x.property
   exact small_of_injective
     (f := fun x : {i : ι // ¬ IsZero (E i)} =>
-      (⟨nn x, ⟨x.1, ff x, hff x⟩⟩ : Σ n : ℤ, {i : ι // ∃ f : K ⟶ (E i)⟦n⟧, f ≠ 0}))
+      (⟨nn x, ⟨x.val, ff x, hff x⟩⟩ : Σ n : ℤ, {i : ι // ∃ f : K ⟶ (E i)⟦n⟧, f ≠ 0}))
     fun a b hab => Subtype.ext (congrArg
       (fun x : (Σ n : ℤ, {i : ι // ∃ f : K ⟶ (E i)⟦n⟧, f ≠ 0}) => (x.2 : ι)) hab)
 

@@ -703,10 +703,10 @@ public theorem solution
     (f : List S) :
     IsOpen {q : ↥(PrimeSpectrum.zeroLocus (Ideal.ofList f : Set S)) |
       RingTheory.Sequence.IsRegular
-        (Localization.AtPrime q.1.asIdeal ⧸
-          (q.1.asIdeal.under R).map (algebraMap R (Localization.AtPrime q.1.asIdeal)))
-        (f.map (algebraMap S (Localization.AtPrime q.1.asIdeal ⧸
-          (q.1.asIdeal.under R).map (algebraMap R (Localization.AtPrime q.1.asIdeal)))))} := by
+        (Localization.AtPrime q.val.asIdeal ⧸
+          (q.val.asIdeal.under R).map (algebraMap R (Localization.AtPrime q.val.asIdeal)))
+        (f.map (algebraMap S (Localization.AtPrime q.val.asIdeal ⧸
+          (q.val.asIdeal.under R).map (algebraMap R (Localization.AtPrime q.val.asIdeal)))))} := by
   have hsurj : Function.Surjective (Ideal.Quotient.mk (Ideal.ofList f)) :=
     Ideal.Quotient.mk_surjective
   have hemb : Topology.IsClosedEmbedding
@@ -721,10 +721,10 @@ public theorem solution
   rw [← e.isOpen_preimage]
   have hset : (e ⁻¹' {q : ↥(PrimeSpectrum.zeroLocus (Ideal.ofList f : Set S)) |
       RingTheory.Sequence.IsRegular
-        (Localization.AtPrime q.1.asIdeal ⧸
-          (q.1.asIdeal.under R).map (algebraMap R (Localization.AtPrime q.1.asIdeal)))
-        (f.map (algebraMap S (Localization.AtPrime q.1.asIdeal ⧸
-          (q.1.asIdeal.under R).map (algebraMap R (Localization.AtPrime q.1.asIdeal)))))}) =
+        (Localization.AtPrime q.val.asIdeal ⧸
+          (q.val.asIdeal.under R).map (algebraMap R (Localization.AtPrime q.val.asIdeal)))
+        (f.map (algebraMap S (Localization.AtPrime q.val.asIdeal ⧸
+          (q.val.asIdeal.under R).map (algebraMap R (Localization.AtPrime q.val.asIdeal)))))}) =
       {Q : PrimeSpectrum (S ⧸ Ideal.ofList f) |
         Algebra.relativeDimensionAt R Q.asIdeal + (f.length : WithBot ℕ∞) ≤
           (d : WithBot ℕ∞)} := by
@@ -869,10 +869,10 @@ public theorem isOpen_setOf_isRegular_fiber_of_isMaximalCohenMacaulay_of_equidim
     (f : List S) :
     IsOpen {q : ↥(PrimeSpectrum.zeroLocus (Ideal.ofList f : Set S)) |
       RingTheory.Sequence.IsRegular
-        (Localization.AtPrime q.1.asIdeal ⧸
-          (q.1.asIdeal.under R).map (algebraMap R (Localization.AtPrime q.1.asIdeal)))
-        (f.map (algebraMap S (Localization.AtPrime q.1.asIdeal ⧸
-          (q.1.asIdeal.under R).map (algebraMap R (Localization.AtPrime q.1.asIdeal)))))} :=
+        (Localization.AtPrime q.val.asIdeal ⧸
+          (q.val.asIdeal.under R).map (algebraMap R (Localization.AtPrime q.val.asIdeal)))
+        (f.map (algebraMap S (Localization.AtPrime q.val.asIdeal ⧸
+          (q.val.asIdeal.under R).map (algebraMap R (Localization.AtPrime q.val.asIdeal)))))} :=
             by apply Stacks.RegularSequence.FibrewiseLocus.solution <;> assumption
 
 end Algebra

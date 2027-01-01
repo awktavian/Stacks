@@ -649,14 +649,14 @@ theorem eq_zero_of_evalPow_eq_zero (f : MonoidAlgebra ℤ Kˣ)
     simp only [MonoidHom.coe_comp, Function.comp_apply, Units.coeHom_apply, powMonoidHom_apply,
       zsmul_eq_mul]
     ring
-  let χ : f.coeff.support → (Multiplicative ℕ →* K) := fun g => powersHom K (g.1 : K)
+  let χ : f.coeff.support → (Multiplicative ℕ →* K) := fun g => powersHom K (g.val : K)
   have hχinj : Function.Injective χ := fun g g' e => by
     have := congrArg (fun F : Multiplicative ℕ →* K => F (Multiplicative.ofAdd 1)) e
     simp only [χ, powersHom_apply, toAdd_ofAdd, pow_one] at this
     exact Subtype.ext (Units.ext this)
   have hli : LinearIndependent K fun g : f.coeff.support => (χ g : Multiplicative ℕ → K) :=
     (linearIndependent_monoidHom (Multiplicative ℕ) K).comp χ hχinj
-  have hcoef := Fintype.linearIndependent_iff.1 hli (fun g => (f.coeff g.1 : K) * g.1)
+  have hcoef := Fintype.linearIndependent_iff.1 hli (fun g => (f.coeff g.val : K) * g.val)
     (funext fun m => by
       simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Pi.zero_apply, χ, powersHom_apply]
       rw [← hsum (Multiplicative.toAdd m)]

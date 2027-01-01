@@ -56,7 +56,6 @@ private def tensorModuleFunctor {R : Type u} [CommRing R]
     ext s m
     rfl
 
-set_option backward.isDefEq.respectTransparency false in
 private def isColimit_tensorModuleFunctor_of_isColimit_forget {R : Type u} [CommRing R]
     {I : Type uI} [Category.{uJ} I] [IsFiltered I]
     {F : I ⥤ CommAlgCat.{w} R} {c : Cocone F}
@@ -183,17 +182,17 @@ private theorem exists_directed_stage_complex_operators {R₀ : Type uR} [CommRi
     | none => d
     | some n => e n
   let := fun l : {l : K // k ≤ l} ↦
-    (stageDirectedMap F A₀ G k l.1 l.2).toRingHom.toAlgebra
-  let := fun l : {l : K // k ≤ l} ↦ (stageToLimitMap c A₀ (G.obj l.1)).toAlgebra
+    (stageDirectedMap F A₀ G k l.val l.property).toRingHom.toAlgebra
+  let := fun l : {l : K // k ≤ l} ↦ (stageToLimitMap c A₀ (G.obj l.val)).toAlgebra
   obtain ⟨htower, hmap, -⟩ :=
     stage_above_finitePresentation_baseChange hc A₀ G k
   let := htower
   obtain ⟨l, ψ, hψ⟩ := exists_endomorphism_family_baseChange (hmap M (T → M)) α φ
-  let Ml := B l.1 ⊗[B k] M
-  let αl : R ⊗[B l.1] Ml ≃ₗ[R] N :=
-    (TensorProduct.AlgebraTensorModule.cancelBaseChange (B k) (B l.1) R R M).trans α
-  let el : ℤ → Ml →ₗ[B l.1] Ml := fun n ↦ if hn : n ∈ s then ψ (some ⟨n, hn⟩) else 0
-  let dl : Ml →ₗ[B l.1] Ml := ψ none
+  let Ml := B l.val ⊗[B k] M
+  let αl : R ⊗[B l.val] Ml ≃ₗ[R] N :=
+    (TensorProduct.AlgebraTensorModule.cancelBaseChange (B k) (B l.val) R R M).trans α
+  let el : ℤ → Ml →ₗ[B l.val] Ml := fun n ↦ if hn : n ∈ s then ψ (some ⟨n, hn⟩) else 0
+  let dl : Ml →ₗ[B l.val] Ml := ψ none
   have hel : ∀ n, (el n).baseChange R = αl.symm.conj (e n) := by
     intro n
     by_cases hn : n ∈ s
@@ -204,7 +203,7 @@ private theorem exists_directed_stage_complex_operators {R₀ : Type uR} [CommRi
   have hel' : ∀ n, IsIdempotentElem ((el n).baseChange R) := by
     intro n
     rw [hel]
-    show αl.symm.conj (e n) ∘ₗ αl.symm.conj (e n) = αl.symm.conj (e n)
+    change αl.symm.conj (e n) ∘ₗ αl.symm.conj (e n) = αl.symm.conj (e n)
     rw [← LinearEquiv.conj_comp]
     exact congrArg αl.symm.conj (he n)
   have hdel : ∀ n, dl.baseChange R ∘ₗ (el n).baseChange R =
@@ -213,21 +212,21 @@ private theorem exists_directed_stage_complex_operators {R₀ : Type uR} [CommRi
     rw [hel, hel, hdl, ← LinearEquiv.conj_comp, ← LinearEquiv.conj_comp, hd]
   have hddl : dl.baseChange R ∘ₗ dl.baseChange R = 0 := by
     rw [hdl, ← LinearEquiv.conj_comp, hdd, map_zero]
-  let := fun m : {m : K // l.1 ≤ m} ↦
-    (stageDirectedMap F A₀ G l.1 m.1 m.2).toRingHom.toAlgebra
-  let := fun m : {m : K // l.1 ≤ m} ↦ (stageToLimitMap c A₀ (G.obj m.1)).toAlgebra
+  let := fun m : {m : K // l.val ≤ m} ↦
+    (stageDirectedMap F A₀ G l.val m.val m.property).toRingHom.toAlgebra
+  let := fun m : {m : K // l.val ≤ m} ↦ (stageToLimitMap c A₀ (G.obj m.val)).toAlgebra
   obtain ⟨htower', -, heq⟩ :=
-    stage_above_finitePresentation_baseChange hc A₀ G l.1
+    stage_above_finitePresentation_baseChange hc A₀ G l.val
   let := htower'
   obtain ⟨m, hem, hdm, hddm⟩ :=
     exists_baseChange_complex_relations (heq Ml) s el dl hsel hel' hdel hddl
-  let : IsScalarTower (B l.1) (B m.1) R := htower' m
-  let Mm := B m.1 ⊗[B l.1] Ml
-  let em := fun n ↦ (el n).baseChange (B m.1)
-  let dm := dl.baseChange (B m.1)
-  let αm : R ⊗[B m.1] Mm ≃ₗ[R] N :=
-    (TensorProduct.AlgebraTensorModule.cancelBaseChange (B l.1) (B m.1) R R Ml).trans αl
-  refine ⟨m.1, Mm, inferInstance, inferInstance, em, dm, inferInstance,
+  let : IsScalarTower (B l.val) (B m.val) R := htower' m
+  let Mm := B m.val ⊗[B l.val] Ml
+  let em := fun n ↦ (el n).baseChange (B m.val)
+  let dm := dl.baseChange (B m.val)
+  let αm : R ⊗[B m.val] Mm ≃ₗ[R] N :=
+    (TensorProduct.AlgebraTensorModule.cancelBaseChange (B l.val) (B m.val) R R Ml).trans αl
+  refine ⟨m.val, Mm, inferInstance, inferInstance, em, dm, inferInstance,
     (fun n hn ↦ by simp [em, hsel n hn]), hem, hdm, hddm, αm, ?_, ?_⟩
   · exact fun n ↦ baseChange_cancelBaseChange_equivariant αl (el n) (e n) fun x ↦ by
       rw [hel]; simp [LinearEquiv.conj_apply_apply]
@@ -399,7 +398,7 @@ private theorem exists_stage_bounded_flat_finitePresentation_complex
           (stageToLimitMap c A₀ i)).isLeftAdjoint
       letI : (ModuleCat.extendScalars.{max uR uA, max uR uA, max uR uA uM}
         (stageToLimitMap c A₀ i)).Additive :=
-        CategoryTheory.rightExactFunctor_le_additiveFunctor _ _ _
+        CategoryTheory.preservesFiniteColimits_le_additiveFunctor _ _ _
           (by change PreservesFiniteColimits _; infer_instance)
       Q.IsStrictlyGE a ∧ Q.IsStrictlyLE b ∧
       (∀ n, Module.Flat (F.obj i) ((ModuleCat.restrictScalars
@@ -439,7 +438,7 @@ private theorem exists_stage_bounded_flat_finitePresentation_complex
       (stageToLimitMap c A₀ i)).isLeftAdjoint
   let : (ModuleCat.extendScalars.{max uR uA, max uR uA, max uR uA uM}
     (stageToLimitMap c A₀ i)).Additive :=
-    CategoryTheory.rightExactFunctor_le_additiveFunctor _ _ _
+    CategoryTheory.preservesFiniteColimits_le_additiveFunctor _ _ _
       (by change PreservesFiniteColimits _; infer_instance)
   refine ⟨i, complexOfIdempotents M e d hd hdd, ?_, ?_, ?_, ?_⟩
   · exact isStrictlyGE_complexOfIdempotents hd hdd a fun n hn ↦
@@ -470,7 +469,7 @@ private lemma isIso_of_mapDerivedCategory_map
   rw [DerivedCategory.isIso_iff]
   intro n
   have hi : IsIso ((F.mapDerivedCategory ⋙ DerivedCategory.homologyFunctor D n).map f) := by
-    show IsIso ((DerivedCategory.homologyFunctor D n).map (F.mapDerivedCategory.map f))
+    change IsIso ((DerivedCategory.homologyFunctor D n).map (F.mapDerivedCategory.map f))
     infer_instance
   have : IsIso (F.map ((DerivedCategory.homologyFunctor C n).map f)) :=
     (NatIso.isIso_map_iff
@@ -547,17 +546,16 @@ private lemma isIso_baseChangeComparison_app
     ((τ.app M).hom.toAddMonoidHom.comp u.symm.toAddEquiv.toAddMonoidHom)
   have hψ : (ψ : _ → _) = ⇑e := by
     funext x
-    induction x using TensorProduct.induction_on with
-    | zero => simp
+    induction x using TensorProduct.inductionOn with
     | tmul s m =>
-      show w (τ.app M (s ⊗ₜ[R,algebraMap R S] m)) = e (s ⊗ₜ[R] m)
+      change w (τ.app M (s ⊗ₜ[R,algebraMap R S] m)) = e (s ⊗ₜ[R] m)
       rw [hτ]
       exact (Algebra.IsPushout.cancelBaseChange_symm_tmul R S A B M s m).symm
     | add x y hx hy => simpa only [map_add] using congrArg₂ (· + ·) hx hy
   apply (ConcreteCategory.isIso_iff_bijective (τ.app M)).mpr
   have he : (τ.app M : _ → _) = w.symm ∘ ψ ∘ u := by
     funext x
-    show τ.app M x = w.symm (w (τ.app M (u.symm (u x))))
+    change τ.app M x = w.symm (w (τ.app M (u.symm (u x))))
     rw [LinearEquiv.symm_apply_apply, LinearEquiv.symm_apply_apply]
   rw [he]
   exact w.symm.bijective.comp ((hψ.symm ▸ e.bijective).comp u.bijective)
@@ -610,10 +608,10 @@ private lemma isIso_comparison_app_of_torIndependent
   let : (ModuleCat.extendScalars.{uR, uS, max v uR uA uS uB} (algebraMap R S)).IsLeftAdjoint :=
     (ModuleCat.extendRestrictScalarsAdj.{max v uR uA uS uB, uR, uS} _).isLeftAdjoint
   let : (ModuleCat.extendScalars.{uA, uB, max v uR uA uS uB} (algebraMap A B)).Additive :=
-    CategoryTheory.rightExactFunctor_le_additiveFunctor _ _ _
+    CategoryTheory.preservesFiniteColimits_le_additiveFunctor _ _ _
       (by change PreservesFiniteColimits _; infer_instance)
   let : (ModuleCat.extendScalars.{uR, uS, max v uR uA uS uB} (algebraMap R S)).Additive :=
-    CategoryTheory.rightExactFunctor_le_additiveFunctor _ _ _
+    CategoryTheory.preservesFiniteColimits_le_additiveFunctor _ _ _
       (by change PreservesFiniteColimits _; infer_instance)
   let sq : (algebraMap A B).comp (algebraMap R A) =
       (algebraMap S B).comp (algebraMap R S) :=
@@ -621,16 +619,16 @@ private lemma isIso_comparison_app_of_torIndependent
   let τ := RingTheory.TorIndependence.derivedBaseChangeComparison.{uR, uA, uS, uB, v}
     (algebraMap R A) (algebraMap R S) (algebraMap A B) (algebraMap S B) sq
     LR LA αR αA
-  have : IsIso τ.2.1 :=
+  have : IsIso τ.2.val :=
     RingTheory.TorIndependence.derivedBaseChangeComparison_isIso_of_torIndependent.{uR,
       uA, uS, uB, v} hTor LR LA αR αA
   let : Algebra.IsPushout R S A B := Algebra.IsPushout.symm inferInstance
-  have : ∀ M, IsIso (τ.1.app M) := fun M ↦ isIso_baseChangeComparison_app τ.1 τ.2.2.1 M
+  have : ∀ M, IsIso (τ.1.app M) := fun M ↦ isIso_baseChangeComparison_app τ.1 τ.2.property.1 M
   have : IsIso τ.1 := NatIso.isIso_of_isIso_app τ.1
   have : IsIso ((NatTrans.mapHomologicalComplex τ.1 (.up ℤ)).app P) := by
-    show IsIso ((NatIso.mapHomologicalComplex (asIso τ.1) (.up ℤ)).hom.app P)
+    change IsIso ((NatIso.mapHomologicalComplex (asIso τ.1) (.up ℤ)).hom.app P)
     infer_instance
-  have hh := congrArg (fun α ↦ α.app P) τ.2.2.2
+  have hh := congrArg (fun α ↦ α.app P) τ.2.property.2
   dsimp only [Functor.whiskerLeft_app, NatTrans.comp_app, Functor.associator_hom_app,
     Functor.associator_inv_app, Functor.whiskerRight_app] at hh
   simp only [Category.id_comp] at hh
@@ -661,14 +659,16 @@ lemma isIso_stage_comparison_app_of_flat
     IsScalarTower.of_algebraMap_eq fun x ↦ ((c.ι.app i).hom.commutes x).symm
   let : Algebra A B := (stageToLimitMap c A₀ i).toAlgebra
   let : IsScalarTower Ri A B := IsScalarTower.of_algebraMap_eq fun x ↦ by
-    show (c.ι.app i).hom x ⊗ₜ[R₀] 1 = stageToLimitMap c A₀ i (x ⊗ₜ[R₀] 1)
+    change (c.ι.app i).hom x ⊗ₜ[R₀] 1 = stageToLimitMap c A₀ i (x ⊗ₜ[R₀] 1)
     simp [stageToLimitMap]
   have hp : Algebra.IsPushout Ri c.pt A B :=
     @Algebra.IsPushout.tensorProduct_tensorProduct R₀ A₀ Ri c.pt
       _ _ _ _ _ _ _ _ _ ((stageToLimitMap c A₀ i).toAlgebra) inferInstance (by
         ext x
-        show stageToLimitMap c A₀ i (1 ⊗ₜ[R₀] x) = 1 ⊗ₜ[R₀] x
-        simp [stageToLimitMap])
+        change stageToLimitMap c A₀ i (1 ⊗ₜ[R₀] x) = 1 ⊗ₜ[R₀] x
+        simp only [stageToLimitMap, Functor.const_obj_obj, AlgHom.toRingHom_eq_coe, RingHom.coe_coe,
+          Algebra.TensorProduct.map_tmul, AlgHom.coe_id, id_eq]
+        exact congrArg (· ⊗ₜ[R₀] x) (c.ι.app i).hom.map_one')
   let : Algebra.IsPushout Ri A c.pt B := Algebra.IsPushout.symm hp
   let DR := totalDerivedExtensionScalars.{uR, uR, max uA uM} (algebraMap Ri c.pt)
   let DA := totalDerivedExtensionScalars.{max uR uA, max uR uA, uM} (stageToLimitMap c A₀ i)

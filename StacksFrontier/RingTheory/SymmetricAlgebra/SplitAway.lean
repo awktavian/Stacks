@@ -181,7 +181,7 @@ def setOne (hps : p s = 1) :
 /-- `setOne` sends `ι k` to `ι k` for `k ∈ ker p`. -/
 @[simp] theorem setOne_ι_coe (hps : p s = 1) (k : LinearMap.ker p) :
     setOne p s hps (ι A M (k : M)) = ι A (LinearMap.ker p) k := by
-  have hk : p (k : M) = 0 := k.2
+  have hk : p (k : M) = 0 := k.property
   have h0 : splitProj p s hps (k : M) = k := Subtype.ext (by simp [hk])
   rw [setOne_ι, h0, hk, map_zero, add_zero]
 

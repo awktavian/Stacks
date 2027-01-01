@@ -136,7 +136,7 @@ theorem exists_small_acyclic_family (A : DifferentialGradedAlgebra.{t, a} R) :
           (¬ IsZero M.complex → ∃ (s : S) (f : Ms s ⟶ M), Mono f)) :=
   ⟨ULift.{max t a m u v + 1}
       {N : DifferentialGradedModule.{t, a, m} A // N.complex.Acyclic ∧ ¬ IsZero N.complex},
-    fun s => s.down.1, fun s => s.down.2,
+    fun s => s.down.val, fun s => s.down.property,
     fun M hM hM₀ => ⟨⟨⟨M, hM, hM₀⟩⟩, 𝟙 M, inferInstance⟩⟩
 
 /-! ### From a size estimate to a family indexed in the module universe -/
@@ -180,12 +180,12 @@ theorem exists_small_acyclic_family_of_essentiallySmall
   have := hP
   obtain ⟨Q, hQs, hQle⟩ := ObjectProperty.EssentiallySmall.exists_small_le' P
   have := hQs
-  let Acy : Subtype Q → Prop := fun x => x.1.complex.Acyclic ∧ ¬ IsZero x.1.complex
+  let Acy : Subtype Q → Prop := fun x => x.val.complex.Acyclic ∧ ¬ IsZero x.val.complex
   have : Small.{m} (Subtype Acy) :=
-    small_of_injective (f := fun x : Subtype Acy => x.1) fun _ _ h => Subtype.ext h
+    small_of_injective (f := fun x : Subtype Acy => x.val) fun _ _ h => Subtype.ext h
   refine ⟨Shrink.{m} (Subtype Acy),
-    fun s => ((equivShrink (Subtype Acy)).symm s).1.1,
-    fun s => ((equivShrink (Subtype Acy)).symm s).2, ?_⟩
+    fun s => ((equivShrink (Subtype Acy)).symm s).val.val,
+    fun s => ((equivShrink (Subtype Acy)).symm s).property, ?_⟩
   intro M hM hM₀
   obtain ⟨N, f, hf, hN, hN₀, hPN⟩ := hsub M hM hM₀
   obtain ⟨Y, hY, ⟨e⟩⟩ := hQle N hPN
@@ -193,7 +193,7 @@ theorem exists_small_acyclic_family_of_essentiallySmall
   have hY₀ : ¬ IsZero Y.complex := fun hz => hN₀ (hz.of_iso (complexIso e))
   refine ⟨equivShrink (Subtype Acy) ⟨⟨Y, hY⟩, hYa, hY₀⟩, ?_⟩
   have hrep : ((equivShrink (Subtype Acy)).symm
-      (equivShrink (Subtype Acy) ⟨⟨Y, hY⟩, hYa, hY₀⟩)).1.1 = Y := by
+      (equivShrink (Subtype Acy) ⟨⟨Y, hY⟩, hYa, hY₀⟩)).val.val = Y := by
     rw [Equiv.symm_apply_apply]
   have := hf
   exact ⟨eqToHom hrep ≫ e.inv ≫ f, inferInstance⟩

@@ -70,8 +70,8 @@ theorem Matrix.eq_zero_of_forall_exists_mem_ker_map {B K : Type*} [CommRing B] [
     have := Submodule.add_mem_sup hv hdiff
     rwa [add_sub_cancel] at this
   have htop : (⊤ : Submodule B (Fin n → B)) ≤ K' :=
-    Submodule.le_of_le_smul_of_le_jacobson_bot (Module.Finite.fg_top)
-      (IsLocalRing.maximalIdeal_le_jacobson ⊥) hle
+    Submodule.le_of_le_smul_of_le_jacobson (Module.Finite.fg_top)
+      (IsLocalRing.ringJacobson_eq_maximalIdeal B).ge hle
   ext i j
   have hj : Pi.single j 1 ∈ K' := htop Submodule.mem_top
   rw [LinearMap.mem_ker, Matrix.mulVecLin_apply, Matrix.mulVec_single_one] at hj

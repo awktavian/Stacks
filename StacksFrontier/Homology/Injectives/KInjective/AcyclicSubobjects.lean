@@ -3,9 +3,11 @@ module
 public import Mathlib.Algebra.Homology.HomologicalComplexLimits
 public import Mathlib.Algebra.Homology.HomologySequence
 public import Mathlib.Algebra.Homology.HomotopyCategory.Acyclic
+public import Mathlib.CategoryTheory.Abelian.FunctorCategory
 public import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.Colim
 public import Mathlib.CategoryTheory.Functor.ReflectsIso.Exact
 public import Mathlib.CategoryTheory.Subobject.Limits
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Acyclicity along short exact sequences, subobject preimages, and filtered colimits

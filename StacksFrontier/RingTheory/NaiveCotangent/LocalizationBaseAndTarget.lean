@@ -86,12 +86,12 @@ theorem bijective_onH₁_of_bijOn (f : ChainMap A B)
     (h : Set.BijOn f.f₁ (LinearMap.ker A.d) (LinearMap.ker B.d)) :
     Function.Bijective f.onH₁ := by
   refine ⟨fun x y hxy => ?_, fun y => ?_⟩
-  · have hx : (x : A.X₁) ∈ LinearMap.ker A.d := x.2
-    have hy : (y : A.X₁) ∈ LinearMap.ker A.d := y.2
+  · have hx : (x : A.X₁) ∈ LinearMap.ker A.d := x.property
+    have hy : (y : A.X₁) ∈ LinearMap.ker A.d := y.property
     have : f.f₁ (x : A.X₁) = f.f₁ (y : A.X₁) := by
       simpa only [onH₁_apply_coe] using congrArg Subtype.val hxy
     exact Subtype.ext (h.injOn hx hy this)
-  · obtain ⟨x, hx, hfx⟩ := h.surjOn (show (y : B.X₁) ∈ LinearMap.ker B.d from y.2)
+  · obtain ⟨x, hx, hfx⟩ := h.surjOn (show (y : B.X₁) ∈ LinearMap.ker B.d from y.property)
     exact ⟨⟨x, hx⟩, Subtype.ext (by simpa only [onH₁_apply_coe] using hfx)⟩
 
 /-- **`H₀` from a bijection between two presentations of the cokernels.**  Suppose the cokernels

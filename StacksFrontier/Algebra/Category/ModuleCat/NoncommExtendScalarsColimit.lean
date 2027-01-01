@@ -243,7 +243,7 @@ lemma eq_zero_of_mem_tensorRel {Q : Type*} [AddCommGroup Q] (h : (B ⊗[ℤ] N) 
   obtain ⟨n, cf, gf, hsum⟩ := Submodule.mem_span_set'.1 hx'
   rw [← hsum, map_sum]
   refine Finset.sum_eq_zero fun i _ => ?_
-  obtain ⟨b, a, m, hb⟩ := (gf i).2
+  obtain ⟨b, a, m, hb⟩ := (gf i).property
   have hstep : cf i • ((gf i : B ⊗[ℤ] N)) =
       (cf i * b * f a) ⊗ₜ[ℤ] m - (cf i * b) ⊗ₜ[ℤ] (a • m) := by
     rw [hb, smul_sub, mul_assoc]

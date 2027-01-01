@@ -79,7 +79,8 @@ private theorem exists_notMem_forall_mul_pow_eq_zero {Λ : Type*} [CommRing Λ] 
       (Finset.single_le_sum (f := n) (fun _ _ => Nat.zero_le _) (Finset.mem_univ i)) (hn i)
   choose d hd using fun i =>
     (IsLocalization.map_eq_zero_iff q.primeCompl (Localization.AtPrime q) _).1 (hpow i)
-  refine ⟨∑ j, n j, ((∏ j, d j : q.primeCompl) : Λ), (∏ j, d j : q.primeCompl).2, fun i => ?_⟩
+  refine ⟨∑ j, n j, ((∏ j, d j : q.primeCompl) : Λ), (∏ j, d j : q.primeCompl).property,
+      fun i => ?_⟩
   have hfactor : ((∏ j, d j : q.primeCompl) : Λ) =
       (d i : Λ) * ∏ j ∈ Finset.univ.erase i, (d j : Λ) := by
     simpa using (Finset.mul_prod_erase Finset.univ (fun j => (d j : Λ)) (Finset.mem_univ i)).symm
@@ -467,7 +468,7 @@ private theorem smooth_localization_away_auxSmulY [Finite vars] [Finite rels]
   let valI : Wi → L := fun k => match k with
     | Sum.inl j => qL (X (Sum.inl j))
     | Sum.inr (Sum.inl k) => qL (X (Sum.inr (Sum.inl k)))
-    | Sum.inr (Sum.inr (k, j)) => qL (X (Sum.inr (Sum.inr (Sum.inr (k.1, j)))))
+    | Sum.inr (Sum.inr (k, j)) => qL (X (Sum.inr (Sum.inr (Sum.inr (k.val, j)))))
   let uToL : Ui →ₐ[A] L := MvPolynomial.aevalTower aaToL valI
   have huy : uToL yi = qL (X (Sum.inr (Sum.inl i))) :=
     MvPolynomial.aevalTower_X aaToL valI (Sum.inr (Sum.inl i))
@@ -490,7 +491,7 @@ private theorem smooth_localization_away_auxSmulY [Finite vars] [Finite rels]
     rw [htU]
     exact MvPolynomial.aevalTower_X aaToL valI (Sum.inr (Sum.inl k))
   have hmodelT : ∀ (k : {k : ι // k ≠ i}) (j : rels), tToL (modelT k j) =
-      qL (X (Sum.inr (Sum.inr (Sum.inr (k.1, j))))) := fun k j => by
+      qL (X (Sum.inr (Sum.inr (Sum.inr (k.val, j))))) := fun k j => by
     change tToL (algebraMap Ui Ti (X (Sum.inr (Sum.inr (k, j))))) = _
     rw [htU]
     exact MvPolynomial.aevalTower_X aaToL valI (Sum.inr (Sum.inr (k, j)))

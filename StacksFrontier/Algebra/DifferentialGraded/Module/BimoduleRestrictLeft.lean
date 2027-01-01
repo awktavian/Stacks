@@ -109,8 +109,8 @@ restricted along a homomorphism `φ : A' → A`: the homogeneous multiplications
 ones, so they are still right `B`-linear. -/
 def BimoduleStructure.restrictLeft (φ : A'.Hom A) {M : DifferentialGradedModule.{u, u, u} B}
     (L : BimoduleStructure A B M) : BimoduleStructure A' B M :=
-  ⟨DifferentialGradedAlgebra.LeftAction.restrictAlong φ L.1,
-    fun n a => L.2 n (φ.gradingMap n a)⟩
+  ⟨DifferentialGradedAlgebra.LeftAction.restrictAlong φ L.val,
+    fun n a => L.property n (φ.gradingMap n a)⟩
 
 end DifferentialGradedModule
 
@@ -135,8 +135,8 @@ def Bimodule.restrictLeft (φ : A'.Hom A) (N : Bimodule A B) : Bimodule A' B whe
 at `φ a`. -/
 theorem Bimodule.restrictLeft_action (φ : A'.Hom A) (N : Bimodule A B) (n : ℤ)
     (a : A'.grading n) :
-    (Bimodule.restrictLeft φ N).leftAction.1.action n a =
-      N.leftAction.1.action n (φ.gradingMap n a) := rfl
+    (Bimodule.restrictLeft φ N).leftAction.val.action n a =
+      N.leftAction.val.action n (φ.gradingMap n a) := rfl
 
 end DifferentialGraded
 

@@ -38,14 +38,14 @@ finite type subalgebras.** The finitely generated `k`-subalgebras of a geometric
 theorem exists_directed_fg_subalgebras (hS : Algebra.IsGeometricallyIrreducible k S) :
     ∃ (ι : Type u) (A : ι → Subalgebra k S), Directed (· ≤ ·) A ∧ (⨆ i, A i) = ⊤ ∧
       ∀ i, Algebra.FiniteType k (A i) ∧ Algebra.IsGeometricallyIrreducible k (A i) := by
-  refine ⟨{A : Subalgebra k S // A.FG}, fun A => A.1, ?_, ?_, fun A => ⟨?_, ?_⟩⟩
+  refine ⟨{A : Subalgebra k S // A.FG}, fun A => A.val, ?_, ?_, fun A => ⟨?_, ?_⟩⟩
   · rintro ⟨A, hA⟩ ⟨B, hB⟩
     exact ⟨⟨A ⊔ B, hA.sup hB⟩, le_sup_left, le_sup_right⟩
   · refine Algebra.eq_top_iff.mpr fun x => ?_
     have hfg : (Algebra.adjoin k {x}).FG := ⟨{x}, by simp⟩
-    exact (le_iSup (fun A : {A : Subalgebra k S // A.FG} => A.1) ⟨_, hfg⟩)
+    exact (le_iSup (fun A : {A : Subalgebra k S // A.FG} => A.val) ⟨_, hfg⟩)
       (Algebra.self_mem_adjoin_singleton k x)
-  · exact (Subalgebra.fg_iff_finiteType A.1).mp A.2
-  · exact isGeometricallyIrreducible_of_subalgebra k S hS A.1
+  · exact (Subalgebra.fg_iff_finiteType A.val).mp A.property
+  · exact isGeometricallyIrreducible_of_subalgebra k S hS A.val
 
 end Algebra.IsGeometricallyIrreducible

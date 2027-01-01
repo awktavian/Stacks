@@ -177,7 +177,7 @@ instance intDecomposition : DirectSum.Decomposition (intSummand T) where
     induction x using DirectSum.induction_on with
     | zero => simp [intDecomposeHom]
     | of i y =>
-        obtain ⟨z, hz⟩ := y.2
+        obtain ⟨z, hz⟩ := y.property
         rw [DirectSum.coeAddMonoidHom_of, ← hz, intDecomposeHom_of]
         exact congrArg _ (Subtype.ext hz)
     | add x y hx hy => rw [map_add, map_add, hx, hy]

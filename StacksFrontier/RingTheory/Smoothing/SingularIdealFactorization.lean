@@ -91,7 +91,7 @@ variable {K : Type*} [CommRing K] {ι : Type*} [Fintype ι] [DecidableEq ι]
 /-- The value to which `X j` is sent in the eliminated polynomial ring:
 `c j⁻¹ (1 - ∑_{i ≠ j} c i X i)`. -/
 noncomputable def xjval (j : ι) (c : ι → K) : MvPolynomial {i // i ≠ j} K :=
-  (Ring.inverse (c j)) • (1 - ∑ i : {i // i ≠ j}, MvPolynomial.C (c i.1) * MvPolynomial.X i)
+  (Ring.inverse (c j)) • (1 - ∑ i : {i // i ≠ j}, MvPolynomial.C (c i.val) * MvPolynomial.X i)
 
 /-- The substitution `X i ↦ xjval` (for `i = j`) or `X i ↦ X ⟨i, _⟩` (for `i ≠ j`). -/
 noncomputable def gmap (j : ι) (c : ι → K) : ι → MvPolynomial {i // i ≠ j} K :=
@@ -120,11 +120,13 @@ theorem fwdHom_rel (j : ι) (c : ι → K) (hj : IsUnit (c j)) : fwdHom j c (rel
   rw [dite_eq_left rfl]
   have hsum_erase : ∑ x ∈ Finset.univ.erase j, (algebraMap K (MvPolynomial {i // i ≠ j} K)) (c x) *
       (if h : x = j then xjval j c else X ⟨x, h⟩)
-      = ∑ i : {i // i ≠ j}, C (c i.1) * X i := by
+      = ∑ i : {i // i ≠ j}, C (c i.val) * X i := by
     rw [← Finset.sum_attach (Finset.univ.erase j)]
-    apply Finset.sum_nbij' (i := fun x => (⟨x.1, (Finset.mem_erase.mp x.2).1⟩ : {i // i ≠ j}))
+    apply Finset.sum_nbij' (i :=
+        fun x => (⟨x.val, (Finset.mem_erase.mp x.property).1⟩ : {i // i ≠ j}))
       (j := fun (i : {i // i ≠ j}) =>
-        (⟨i.1, Finset.mem_erase.mpr ⟨i.2, Finset.mem_univ _⟩⟩ : {x // x ∈ Finset.univ.erase j}))
+        (⟨i.val,
+          Finset.mem_erase.mpr ⟨i.property, Finset.mem_univ _⟩⟩ : {x // x ∈ Finset.univ.erase j}))
     · intro a ha; simp
     · intro a ha; simp
     · intro a ha; rfl
@@ -154,7 +156,7 @@ noncomputable def fwd (j : ι) (c : ι → K) (hj : IsUnit (c j)) :
 noncomputable def bwd (j : ι) (c : ι → K) :
     MvPolynomial {i // i ≠ j} K →ₐ[K] Quo c :=
   MvPolynomial.aeval
-    (fun i : {i // i ≠ j} => Ideal.Quotient.mk (Ideal.span {rel c}) (MvPolynomial.X i.1))
+    (fun i : {i // i ≠ j} => Ideal.Quotient.mk (Ideal.span {rel c}) (MvPolynomial.X i.val))
 
 omit [DecidableEq ι] in
 /-- The relation `rel c` vanishes in the quotient `Quo c`. -/
@@ -172,14 +174,14 @@ theorem fwd_bwd (j : ι) (c : ι → K) (hj : IsUnit (c j)) :
   change fwd j c hj (bwd j c (X i)) = X i
   unfold bwd
   rw [aeval_X]
-  change fwd j c hj (Ideal.Quotient.mk _ (X i.1)) = X i
+  change fwd j c hj (Ideal.Quotient.mk _ (X i.val)) = X i
   unfold fwd
   rw [Ideal.Quotient.liftₐ_apply, Ideal.Quotient.lift_mk]
-  change fwdHom j c (X i.1) = X i
+  change fwdHom j c (X i.val) = X i
   unfold fwdHom
   rw [aeval_X]
   unfold gmap
-  rw [dite_eq_right i.2]
+  rw [dite_eq_right i.property]
 
 open MvPolynomial in
 /-- The backward map is a left inverse of the forward map: `bwd ∘ fwd` is the identity of
@@ -212,20 +214,22 @@ theorem bwd_fwd (j : ι) (c : ι → K) (hj : IsUnit (c j)) :
     simp only [map_mul, aeval_C, aeval_X]
     have hsplit : ∑ k, algebraMap K (Quo c) (c k) * Mk (X k)
         = algebraMap K (Quo c) (c i) * Mk (X i) +
-          ∑ x : {x // x ≠ i}, algebraMap K (Quo c) (c x.1) * Mk (X x.1) := by
+          ∑ x : {x // x ≠ i}, algebraMap K (Quo c) (c x.val) * Mk (X x.val) := by
       rw [← Finset.add_sum_erase Finset.univ _ (Finset.mem_univ i)]
       congr 1
       rw [← Finset.sum_attach (Finset.univ.erase i)]
-      apply Finset.sum_nbij' (i := fun x => (⟨x.1, (Finset.mem_erase.mp x.2).1⟩ : {x // x ≠ i}))
+      apply Finset.sum_nbij' (i :=
+          fun x => (⟨x.val, (Finset.mem_erase.mp x.property).1⟩ : {x // x ≠ i}))
         (j := fun (y : {x // x ≠ i}) =>
-          (⟨y.1, Finset.mem_erase.mpr ⟨y.2, Finset.mem_univ _⟩⟩ : {x // x ∈ Finset.univ.erase i}))
+          (⟨y.val,
+            Finset.mem_erase.mpr ⟨y.property, Finset.mem_univ _⟩⟩ : {x // x ∈ Finset.univ.erase i}))
       · intro a ha; simp
       · intro a ha; simp
       · intro a ha; rfl
       · intro a ha; rfl
       · intro a ha; rfl
     rw [hsplit] at hrel
-    have key : (1 : Quo c) - ∑ x : {x // x ≠ i}, algebraMap K (Quo c) (c x.1) * Mk (X x.1)
+    have key : (1 : Quo c) - ∑ x : {x // x ≠ i}, algebraMap K (Quo c) (c x.val) * Mk (X x.val)
         = algebraMap K (Quo c) (c i) * Mk (X i) := by
       rw [← hrel]; ring
     rw [key, Algebra.smul_def (A := Quo c), ← mul_assoc, ← map_mul,
@@ -412,7 +416,8 @@ theorem exists_smooth_factorization_of_singularIdeal_map_eq_top
   have h2 : (1 : Λ) ∈ Submodule.span Λ (⇑(algebraMap A Λ) '' ↑(singularIdeal R A)) := h1
   rw [Submodule.mem_span_set] at h2
   obtain ⟨c, hcsub, hcsum⟩ := h2
-  have hpre : ∀ y : {x // x ∈ c.support}, ∃ a, a ∈ singularIdeal R A ∧ algebraMap A Λ a = y.1 := by
+  have hpre : ∀ y : {x // x ∈ c.support}, ∃ a,
+      a ∈ singularIdeal R A ∧ algebraMap A Λ a = y.val := by
     rintro ⟨y, hy⟩
     obtain ⟨a, ha, hay⟩ := hcsub (Finset.mem_coe.2 hy)
     exact ⟨a, ha, hay⟩
@@ -424,7 +429,7 @@ theorem exists_smooth_factorization_of_singularIdeal_map_eq_top
   set J : Ideal P := Ideal.span {w} with hJ
   set B := P ⧸ J with hB
   -- The A-algebra map P → Λ sending `X i ↦ c i` kills `w`.
-  let φ : P →ₐ[A] Λ := MvPolynomial.aeval (fun i => c i.1)
+  let φ : P →ₐ[A] Λ := MvPolynomial.aeval (fun i => c i.val)
   have hφw : φ w = 0 := by
     rw [hw]
     simp only [map_sub, map_sum, map_mul, map_one, φ]

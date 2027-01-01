@@ -112,7 +112,7 @@ theorem nonempty_algEquiv_tensorProduct_of_isLocalRing
     Nonempty (A' ⊗[A] AdicCompletion (maximalIdeal A) A ≃ₐ[A']
       AdicCompletion (maximalIdeal A') A') := by
   let := IsLocalRing.isLocalization_atPrime_maximalIdeal A
-  let : ∀ q : (maximalIdeal A).primesOver A', IsLocalization.AtPrime A' q.1 := fun q => by
+  let : ∀ q : (maximalIdeal A).primesOver A', IsLocalization.AtPrime A' q.val := fun q => by
     obtain rfl := Unique.eq_default q
     exact IsLocalRing.isLocalization_atPrime_maximalIdeal A'
   obtain ⟨e⟩ := AdicCompletion.nonempty_algEquiv_pi_primesOver (R := A) (S := A')
@@ -150,7 +150,7 @@ theorem isLocalRing_integralClosure_of_isPurelyInseparable
   have key : ∀ x : B, ∃ (n : ℕ) (a : A), x ^ q ^ n = algebraMap A B a := by
     intro x
     obtain ⟨n, c, hc⟩ := IsPurelyInseparable.pow_mem K q (x : K')
-    have hxint : IsIntegral A ((x : K') ^ q ^ n) := x.2.pow _
+    have hxint : IsIntegral A ((x : K') ^ q ^ n) := x.property.pow _
     have h1 : IsIntegral A (algebraMap K K' c) := by rw [hc]; exact hxint
     obtain ⟨a, ha⟩ := IsIntegrallyClosed.isIntegral_iff.mp
       (IsIntegral.tower_bot (algebraMap K K').injective h1)

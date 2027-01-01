@@ -396,7 +396,7 @@ theorem range_constantSections_map_eq_ker (U : C) {A B D : ModuleCat.{x} R}
     ext a
     rfl
   have hsurj : Function.Surjective α₀.hom := fun y => by
-    obtain ⟨a, ha⟩ : (y : B) ∈ LinearMap.range α.hom := by rw [h]; exact y.2
+    obtain ⟨a, ha⟩ : (y : B) ∈ LinearMap.range α.hom := by rw [h]; exact y.property
     exact ⟨a, Subtype.ext ha⟩
   rw [← hfac, (constantSections J U (R := R)).map_comp,
     range_comp_of_surjective _ _ (surjective_constantSections_map J α₀ hsurj U)]
@@ -560,11 +560,11 @@ sections of a constant sheaf: the canonical comparison is bijective. -/
 theorem bijective_tensorComparison (M : ModuleCat.{x} R) (Q : ModuleCat.{y} R)
     [Module.FinitePresentation R Q] (N : ModuleCat.{x} R)
     (e : TensorProduct R M Q ≃ₗ[R] N) (U : C) :
-    Function.Bijective (tensorComparison J M Q N e U).1 := by
+    Function.Bijective (tensorComparison J M Q N e U).val := by
   classical
   obtain ⟨n, m, ψ, a, hψ, hexact⟩ := Module.FinitePresentation.exists_fin' R (Q : Type y)
   set T := constantSections J U (R := R) with hTdef
-  set θ := (tensorComparison J M Q N e U).1 with hθdef
+  set θ := (tensorComparison J M Q N e U).val with hθdef
   -- the chosen generators of `Q` and the relations among them
   set q : Fin n → Q := fun i => ψ (Pi.single i 1) with hqdef
   set A : Fin m → Fin n → R := fun j => a (Pi.single j 1) with hAdef
@@ -630,7 +630,7 @@ theorem bijective_tensorComparison (M : ModuleCat.{x} R) (Q : ModuleCat.{y} R)
     intro s
     rw [map_sum, hggsum, CategoryTheory.Functor.map_sum, ModuleCat.hom_sum, LinearMap.sum_apply]
     refine Finset.sum_congr rfl fun i _ => ?_
-    rw [(tensorComparison J M Q N e U).2 (s i) (q i), CategoryTheory.Functor.map_comp]
+    rw [(tensorComparison J M Q N e U).property (s i) (q i), CategoryTheory.Functor.map_comp]
     rw [ModuleCat.comp_apply, constantSections_piProj_sum]
   -- every element of `Γ(U, M̲) ⊗ Q` is a combination of the chosen generators
   have hgen : ∀ ξ : TensorProduct R (T.obj M) Q,
@@ -721,8 +721,8 @@ instance flat_constantSections [IsCoherentRing R] (M : ModuleCat.{x} R) [Module.
   set NI := ModuleCat.of R (Shrink.{x} (TensorProduct R M QI))
   set eI : TensorProduct R M QI ≃ₗ[R] NI := (Shrink.linearEquiv R _).symm
   set eR : TensorProduct R M (ModuleCat.of R R) ≃ₗ[R] M := TensorProduct.rid R M with heR
-  set θI := (tensorComparison J M QI NI eI U).1
-  set θR := (tensorComparison J M (ModuleCat.of R R) M eR U).1
+  set θI := (tensorComparison J M QI NI eI U).val
+  set θR := (tensorComparison J M (ModuleCat.of R R) M eR U).val
   -- the morphism `M ⊗ I → M` of modules, read through the chosen representative
   set u : NI ⟶ M := ModuleCat.ofHom
     ((TensorProduct.rid R M).toLinearMap ∘ₗ LinearMap.lTensor (M : Type x)
@@ -744,8 +744,8 @@ instance flat_constantSections [IsCoherentRing R] (M : ModuleCat.{x} R) [Module.
       intro b
       simp [hu, heR, LinearMap.lTensor_tmul]
     rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.lTensor_tmul,
-      (tensorComparison J M (ModuleCat.of R R) M eR U).2 s ((I : Submodule R R).subtype ι),
-      (tensorComparison J M QI NI eI U).2 s ι, ← ModuleCat.comp_apply,
+      (tensorComparison J M (ModuleCat.of R R) M eR U).property s ((I : Submodule R R).subtype ι),
+      (tensorComparison J M QI NI eI U).property s ι, ← ModuleCat.comp_apply,
       ← CategoryTheory.Functor.map_comp, ← hmor]
   -- conclude
   have hinj : Function.Injective

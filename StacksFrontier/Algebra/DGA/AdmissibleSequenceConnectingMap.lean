@@ -41,8 +41,6 @@ import StacksCore.Tactic.EgaSgaAttribute
 
 @[expose] public section
 
-set_option backward.isDefEq.respectTransparency false
-
 /-!
 # The connecting morphism of a degreewise split sequence of cochain complexes
 
@@ -125,9 +123,6 @@ theorem main_theorem_delta_components
   rw [CochainComplex.homOfDegreewiseSplit_f, cocycleOfDegreewiseSplit_v_eq]
   rfl
 
--- Works around the Lean isDefEq-transparency change (types compared at default, not implicit).
-set_option backward.isDefEq.respectTransparency.types false in
-set_option backward.isDefEq.respectTransparency true in
 /-- Let `z : T ⟶ (A⟦1⟧)^n` be a cycle and `z' : T ⟶ A^{n+1}` its image under the
 identification `A.shiftFunctorObjXIso 1 n (n + 1) : (A⟦1⟧)^n ≅ A^{n+1}`. The shift isomorphism
 `H^n(A⟦1⟧) ≅ H^{n+1}(A)` sends the cohomology class of `z` to the cohomology class of `z'`. -/
@@ -161,8 +156,6 @@ theorem cohomologyShiftIso_inv_homologyπ
   erw [HomologicalComplex.liftCycles_i]
   exact hτ
 
--- Works around the Lean isDefEq-transparency change (types compared at default, not implicit).
-set_option backward.isDefEq.respectTransparency.types false in
 /-- For a short exact sequence `E.S` split in each degree, the map
 `H^n(C) → H^n(A⟦1⟧)` induced by `CochainComplex.homOfDegreewiseSplit E.S E.σ`, followed by the
 shift isomorphism `H^n(A⟦1⟧) ≅ H^{n+1}(A)`, is the connecting homomorphism

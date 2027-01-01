@@ -62,7 +62,8 @@ private lemma range_smulOfTensor : LinearMap.range (smulOfTensor I (X := X)) = I
   apply le_antisymm
   · rintro _ ⟨y, rfl⟩
     induction y using TensorProduct.inductionOn with
-    | tmul i x => exact smulOfTensor_tmul I i x ▸ Submodule.smul_mem_smul i.2 Submodule.mem_top
+    | tmul i x =>
+      exact smulOfTensor_tmul I i x ▸ Submodule.smul_mem_smul i.property Submodule.mem_top
     | add a b ha hb => simpa using Submodule.add_mem _ ha hb
   · rw [Submodule.smul_le]
     intro r hr x _
@@ -288,8 +289,8 @@ public theorem injective_of_fg_ker_of_injective_mapQ_maximalIdeal [Module.Flat R
         (smul_le_restrictScalars_maximalIdeal_smul (LinearMap.ker u) h1)
   rw [← LinearMap.ker_eq_bot]
   exact
-    Submodule.eq_bot_of_le_smul_of_le_jacobson_bot (maximalIdeal S) (LinearMap.ker u) hfg hK
-      (le_of_eq (IsLocalRing.jacobson_eq_maximalIdeal (⊥ : Ideal S) bot_ne_top).symm)
+    Submodule.eq_bot_of_le_smul_of_le_jacobson (maximalIdeal S) (LinearMap.ker u) hfg hK
+      (IsLocalRing.ringJacobson_eq_maximalIdeal S).ge
 
 end Nakayama
 

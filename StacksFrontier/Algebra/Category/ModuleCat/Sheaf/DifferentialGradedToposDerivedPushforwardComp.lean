@@ -69,14 +69,14 @@ namespace SheafOfModules.DifferentialGradedModule
 open Stacks.Sheaves.RingedToposModules
 
 attribute [local instance] Stacks.TensorSheafWorld.monoidalCategory
-  AlgebraicGeometry.RingedTopos.hasSheafify_addCommGrpCat
-  AlgebraicGeometry.RingedTopos.wEqualsLocallyBijective_addCommGrpCat
+  AlgebraicGeometry.RingedSite.hasSheafify_addCommGrpCat
+  AlgebraicGeometry.RingedSite.wEqualsLocallyBijective_addCommGrpCat
 
 /-! ### Objects local for the quasi-isomorphisms between good modules -/
 
 section Local
 
-variable {Y : AlgebraicGeometry.RingedTopos.{u, u, u}}
+variable {Y : AlgebraicGeometry.RingedSite.{u, u, u}}
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   {B : DifferentialGradedAlgebra.{u, u} (toRingCat Y.J Y.O)}
 
@@ -106,8 +106,8 @@ quasi-isomorphisms, and every object has a quasi-isomorphism into a graded injec
 module. -/
 theorem localResolutions_topos :
     (quasiIsomorphisms.{u, u, u} B).LocalResolutions (fun Z => IsKInjective Z.as) :=
-  localResolutions.{u, u, u} (X := Y.toRingedSite) (A := B)
-    (hasKInjectiveResolutions_dg.{u, u, u} (X := Y.toRingedSite) B)
+  localResolutions.{u, u, u} (X := Y) (A := B)
+    (hasKInjectiveResolutions_dg.{u, u, u} (X := Y) B)
 
 /-- A K-injective module is local for all quasi-isomorphisms, and in particular good-local. -/
 theorem isGoodLocal_of_isKInjective {I : DifferentialGradedModule.{u, u, u} B}
@@ -117,12 +117,12 @@ theorem isGoodLocal_of_isKInjective {I : DifferentialGradedModule.{u, u, u} B}
 /-- The quasi-isomorphisms of the homotopy category admit a right calculus of fractions. -/
 theorem quasiIsomorphisms_hasRightCalculusOfFractions_topos :
     (quasiIsomorphisms.{u, u, u} B).HasRightCalculusOfFractions :=
-  quasiIsomorphisms_hasRightCalculusOfFractions.{u, u, u} (X := Y.toRingedSite) B
+  quasiIsomorphisms_hasRightCalculusOfFractions.{u, u, u} (X := Y) B
 
 /-- The quasi-isomorphisms of the homotopy category are multiplicative. -/
 theorem quasiIsomorphisms_isMultiplicative_topos :
     (quasiIsomorphisms.{u, u, u} B).IsMultiplicative :=
-  quasiIsomorphisms_isMultiplicative'.{u, u, u} (X := Y.toRingedSite) B
+  quasiIsomorphisms_isMultiplicative'.{u, u, u} (X := Y) B
 
 /-- **Morphisms from a good module into a good-local object** are the morphisms of the derived
 category. -/
@@ -151,7 +151,7 @@ end Local
 
 section Transfer
 
-variable {X Y : AlgebraicGeometry.RingedTopos.{u, u, u}}
+variable {X Y : AlgebraicGeometry.RingedSite.{u, u, u}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   (f : Stacks.Sheaves.RingedToposModules.RingedToposHom X Y)
@@ -222,8 +222,8 @@ theorem homotopyHomEquiv_baseChangeHom_comp {P P' : DifferentialGradedModule.{u,
 
 /-- **The base change of a quasi-isomorphism of good modules is a quasi-isomorphism of good
 modules**: its cone corepresents the base change of the cone, which is good and acyclic. -/
-theorem quasiIso_baseChangeHom (hgood : BaseChangeIsGood f φ hφ)
-    (hacyc : BaseChangeIsAcyclic f φ hφ) {P P' : DifferentialGradedModule.{u, u, u} B}
+theorem quasiIso_baseChangeHom (hacyc : BaseChangeIsAcyclic f φ hφ)
+    {P P' : DifferentialGradedModule.{u, u, u} B}
     {T T' : DifferentialGradedModule.{u, u, u} A}
     (e : (toposPushforward (toposDirectImageModules f) φ hφ ⋙
       coyoneda.obj (Opposite.op P)).CorepresentableBy T)
@@ -250,7 +250,7 @@ theorem isGoodLocal_homotopyToposPushforward (hgood : BaseChangeIsGood f φ hφ)
   have hs₀ : QuasiIso s₀.toHomologicalComplex := (quasiIsomorphisms_quotient_map_iff s₀).1 hs
   obtain ⟨T, ⟨e⟩⟩ := (hK.baseChange f A φ hφ).1
   obtain ⟨T', ⟨e'⟩⟩ := (hL.baseChange f A φ hφ).1
-  have ht := quasiIso_baseChangeHom hgood hacyc e e' s₀ hs₀ hK hL
+  have ht := quasiIso_baseChangeHom hacyc e e' s₀ hs₀ hK hL
   have hb := hM (Y := (HomotopyCategory.quotient A).obj T)
     (X := (HomotopyCategory.quotient A).obj T')
     ((HomotopyCategory.quotient A).map (baseChangeHom (toposDirectImageModules f) φ hφ e e' s₀))
@@ -265,7 +265,7 @@ end Transfer
 
 section Computed
 
-variable {X Y : AlgebraicGeometry.RingedTopos.{u, u, u}}
+variable {X Y : AlgebraicGeometry.RingedSite.{u, u, u}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   {f : Stacks.Sheaves.RingedToposModules.RingedToposHom X Y}
@@ -303,7 +303,7 @@ theorem isIso_derivedToposPushforwardUnit_app_of_isGoodLocal
     {M : HomotopyCategory.{u, u, u} A} (hM : IsGoodLocal M) :
     IsIso ((derivedToposPushforwardUnit f A B φ hφ).app M) := by
   obtain ⟨I, s₀, hs₀, hGI, hKI⟩ :=
-    hasKInjectiveResolutions_dg.{u, u, u} (X := X.toRingedSite) A M.as
+    hasKInjectiveResolutions_dg.{u, u, u} (X := X) A M.as
   let s : M ⟶ (HomotopyCategory.quotient A).obj I := (HomotopyCategory.quotient A).map s₀
   have hs : quasiIsomorphisms.{u, u, u} A s := (quasiIsomorphisms_quotient_map_iff s₀).2 hs₀
   have h₁ : IsIso ((derivedToposPushforwardUnit f A B φ hφ).app
@@ -330,7 +330,7 @@ end Computed
 
 section Composite
 
-variable {X : AlgebraicGeometry.RingedTopos.{u, u, u}}
+variable {X : AlgebraicGeometry.RingedSite.{u, u, u}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
 
 variable (X) in
@@ -341,7 +341,7 @@ theorem exists_quasiIso_isDGInjective_topos
     (K : HomotopyCategory.{u, u, u} A) :
     ∃ (I : HomotopyCategory.{u, u, u} A) (s : K ⟶ I),
       quasiIsomorphisms.{u, u, u} A s ∧ (IsKInjective I.as ∧ GradedInjective I.as) :=
-  exists_quasiIso_isDGInjective.{u, u, u} (X := X.toRingedSite) A K
+  exists_quasiIso_isDGInjective.{u, u, u} (X := X) A K
 
 /-- **Tag 0FT8 in the homotopy category of a ringed topos**: the localization is bijective on
 morphisms into a K-injective module. -/
@@ -350,10 +350,10 @@ theorem bijective_toDerivedCategory_map_topos
     (I : HomotopyCategory.{u, u, u} A) (hI : IsKInjective I.as ∧ GradedInjective I.as)
     (K : HomotopyCategory.{u, u, u} A) :
     Function.Bijective ((toDerivedCategory A).map : (K ⟶ I) → _) :=
-  bijective_toDerivedCategory_map_of_isKInjective.{u, u, u} (X := X.toRingedSite) (A := A)
-    (hasKInjectiveResolutions_dg.{u, u, u} (X := X.toRingedSite) A) K hI.1
+  bijective_toDerivedCategory_map_of_isKInjective.{u, u, u} (X := X) (A := A)
+    (hasKInjectiveResolutions_dg.{u, u, u} (X := X) A) K hI.1
 
-variable {Y Z : AlgebraicGeometry.RingedTopos.{u, u, u}}
+variable {Y Z : AlgebraicGeometry.RingedSite.{u, u, u}}
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Z.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   {f : Stacks.Sheaves.RingedToposModules.RingedToposHom X Y}
@@ -387,7 +387,7 @@ end Composite
 
 section Assembly
 
-variable {X Y Z : AlgebraicGeometry.RingedTopos.{u, u, u}}
+variable {X Y Z : AlgebraicGeometry.RingedSite.{u, u, u}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Z.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
@@ -472,7 +472,7 @@ end Assembly
 
 section OfBaseChange
 
-variable {X Y Z : AlgebraicGeometry.RingedTopos.{u, u, u}}
+variable {X Y Z : AlgebraicGeometry.RingedSite.{u, u, u}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Z.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
@@ -548,7 +548,7 @@ end OfBaseChange
 
 section Literal
 
-variable {X Y Z : AlgebraicGeometry.RingedTopos.{u, u, u}}
+variable {X Y Z : AlgebraicGeometry.RingedSite.{u, u, u}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Z.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
@@ -593,9 +593,9 @@ end Literal
 
 section Tag
 
-attribute [local instance] AlgebraicGeometry.RingedTopos.hasSheafCompose_forget₂_ringCat
+attribute [local instance] AlgebraicGeometry.RingedSite.hasSheafCompose_forget₂_ringCat
 
-variable {X Y Z : AlgebraicGeometry.RingedTopos.{u, u, u}}
+variable {X Y Z : AlgebraicGeometry.RingedSite.{u, u, u}}
 
 /-- **Stacks Tag 0FTU.** Let `(f, f♯) : (Sh(C), O) ⟶ (Sh(C'), O')` and
 `(g, g♯) : (Sh(C'), O') ⟶ (Sh(C''), O'')` be morphisms of ringed topoi. Let `A`, `A'` and `A''`

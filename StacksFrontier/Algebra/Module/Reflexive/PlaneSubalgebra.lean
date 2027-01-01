@@ -69,9 +69,10 @@ The double dual of `m ⊗_R k[x, y]` is computed by `nonempty_dual_dual_tensor_e
 stated over an abstract commutative ring.  Doing the construction generically keeps every
 intermediate module of linear maps out of this concrete setting, where writing one of them down
 would start a typeclass search through the coercions of the subalgebra and of its ideal.  The
-one such type that does occur, `m ⊗_R k[x, y]`, is given a named `Module` instance,
-`instModuleTensorGeneratorIdealPlane`; it is `TensorProduct.instModule` and exists only so that
-the search terminates on a syntactic match.
+two such types that do occur, `m` and `m ⊗_R k[x, y]`, are given named `Module` instances,
+`instModuleGeneratorIdeal` and `instModuleTensorGeneratorIdealPlane`; they are `Submodule.module`
+and `TensorProduct.instModule` and exist only so that the search terminates on a syntactic
+match.
 
 The construction goes through the endomorphism module of `k[x, y]` rather than that of `m`,
 commuting the tensor factors first, so that `endEquiv` can be reused.
@@ -116,7 +117,7 @@ variable (k : Type u) [Field k]
 abbrev plane : Type u := MvPolynomial (Fin 2) k
 
 /-- The four elements `y`, `x²`, `xy` and `x³` of `k[x, y]`. -/
-def generators : Set (plane k) :=
+noncomputable def generators : Set (plane k) :=
   {MvPolynomial.X (1 : Fin 2), MvPolynomial.X (0 : Fin 2) ^ 2,
     MvPolynomial.X (0 : Fin 2) * MvPolynomial.X (1 : Fin 2),
     MvPolynomial.X (0 : Fin 2) ^ 3}
@@ -412,6 +413,13 @@ theorem endEquiv_mul_apply (f : Module.End (adjoinGenerators k) (plane k)) (a : 
   simpa [endEquiv] using end_apply_eq_mul k f a
 
 /-! ### The double dual of `m ⊗_R k[x, y]` -/
+
+/-- The `R`-module structure on the ideal `m`.  This is `Submodule.module`, exactly the instance
+typeclass search produces, under a name: search tries `Subalgebra.moduleLeft` first, and the
+resulting search for a `k[x, y]`-module structure on `m` costs more than the default budget. -/
+noncomputable instance instModuleGeneratorIdeal :
+    Module (adjoinGenerators k) (generatorIdeal k) :=
+  Submodule.module _
 
 /-- The `R`-module structure on `m ⊗_R k[x, y]`.  This is `TensorProduct.instModule`, exactly
 the instance typeclass search produces, under a name.  Search has to find it by unifying the

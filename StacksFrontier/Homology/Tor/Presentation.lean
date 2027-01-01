@@ -227,10 +227,6 @@ theorem torOneCxSES_shortExact (M : ModuleCat A) {t : ℕ} (φ : (Fin t → A) �
     Limits.preservesFiniteColimits_of_natIso (BraidedCategory.tensorLeftIsoTensorRight X)
   exact (torBaseSES_shortExact M φ hφ).map_of_exact (MonoidalCategory.tensorRight X)
 
--- Works around the stricter isDefEq-transparency change: the `tensoringLeft`
--- object types in the left-derived / homology identifications are only defeq,
--- not syntactically equal.
-set_option backward.isDefEq.respectTransparency.types false in
 open CategoryTheory.Limits in
 /-- **`Tor₁(M, N) ≅ kernel ((torBaseNT M φ).app N)`.** For a surjection `φ : Aᵗ → M` with kernel
 `K`, the connecting map of the homology sequence of the degreewise tensor product of

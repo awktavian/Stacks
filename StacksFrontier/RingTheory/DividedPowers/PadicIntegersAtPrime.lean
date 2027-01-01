@@ -41,7 +41,7 @@ def padicIntAlgebraAtPrime (p : ℕ) [Fact p.Prime] : Algebra (IntegersAtPrime p
   refine RingHom.toAlgebra (IsLocalization.lift (M := (Ideal.span ({(p : ℤ)} : Set ℤ)).primeCompl)
     (g := Int.castRingHom ℤ_[p]) ?_)
   intro y
-  have hy : ¬ ((p : ℤ) ∣ (y : ℤ)) := fun hdvd ↦ y.2 (Ideal.mem_span_singleton.mpr hdvd)
+  have hy : ¬ ((p : ℤ) ∣ (y : ℤ)) := fun hdvd ↦ y.property (Ideal.mem_span_singleton.mpr hdvd)
   rw [PadicInt.isUnit_iff]
   change ‖((y : ℤ) : ℤ_[p])‖ = 1
   refine le_antisymm (PadicInt.norm_le_one _) (not_lt.mp ?_)

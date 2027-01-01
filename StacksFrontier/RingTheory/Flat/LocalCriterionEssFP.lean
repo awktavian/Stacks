@@ -194,7 +194,7 @@ private lemma sum_tmul_eq_zero_of_equiv {R : Type u} {M : Type w} {R' : Type x} 
     {n : ℕ} (p : Fin n → ↥(I.comap (eR : R' →+* R))) (u : Fin n → M')
     (hrel : ∑ k, HSMul.hSMul (α := R') (β := M') (p k : R') (u k) = 0) :
     ∑ k, (p k) ⊗ₜ[R'] (u k) = (0 : ↥(I.comap (eR : R' →+* R)) ⊗[R'] M') := by
-  have hmem : ∀ k, eR (p k : R') ∈ I := fun k => Ideal.mem_comap.mp (p k).2
+  have hmem : ∀ k, eR (p k : R') ∈ I := fun k => Ideal.mem_comap.mp (p k).property
   have hrelR : ∑ k, HSMul.hSMul (α := R) (β := M) (eR (p k : R')) (eM (u k)) = 0 := by
     have hsum : eM (∑ k, HSMul.hSMul (α := R') (β := M') (p k : R') (u k))
         = ∑ k, HSMul.hSMul (α := R) (β := M) (eR (p k : R')) (eM (u k)) := by

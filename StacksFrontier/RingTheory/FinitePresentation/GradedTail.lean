@@ -63,7 +63,7 @@ theorem Algebra.FinitePresentation.of_subalgebra_of_quotient {R A : Type*} [Comm
     ext x
     simp only [Submodule.restrictScalars_mem, LinearMap.mem_range, Algebra.linearMap_apply,
       Subalgebra.mem_toSubmodule, N]
-    exact ⟨fun ⟨c, hc⟩ => hc ▸ c.2, fun hx => ⟨⟨x, hx⟩, rfl⟩⟩
+    exact ⟨fun ⟨c, hc⟩ => hc ▸ c.property, fun hx => ⟨⟨x, hx⟩, rfl⟩⟩
   have : Module.FinitePresentation R (A ⧸ N) :=
     Module.FinitePresentation.of_equiv
       ((Submodule.quotEquivOfEq _ _ hN.symm).trans
@@ -98,9 +98,9 @@ theorem surjective_bandProj (e : ℕ) : Function.Surjective (bandProj 𝒜 e) :=
   refine ⟨∑ i : Fin (e - 1), (y i : A), funext fun j => Subtype.ext ?_⟩
   rw [bandProj_apply, decompose_sum, DFinsupp.finsetSum_apply, Submodule.coe_sum,
     Finset.sum_eq_single j]
-  · exact decompose_of_mem_same 𝒜 (y j).2
+  · exact decompose_of_mem_same 𝒜 (y j).property
   · intro i _ hij
-    refine decompose_of_mem_ne 𝒜 (y i).2 fun h => hij (Fin.ext ?_)
+    refine decompose_of_mem_ne 𝒜 (y i).property fun h => hij (Fin.ext ?_)
     omega
   · intro h
     exact absurd (Finset.mem_univ j) h
@@ -155,7 +155,7 @@ variable {R₀ B : Type*} [CommRing R₀] [CommRing B] [Algebra R₀ B]
 /-- The degree-`n` component `ℬ n → 𝒜 n` of a graded `R₀`-algebra map `φ : B → A`. -/
 noncomputable def pieceMap (φ : B →ₐ[R₀] A) (hφ : ∀ n, ∀ b ∈ ℬ n, φ b ∈ 𝒜 n) (n : ℕ) :
     ℬ n →ₗ[R₀] 𝒜 n where
-  toFun b := ⟨φ b, hφ n b b.2⟩
+  toFun b := ⟨φ b, hφ n b b.property⟩
   map_add' x y := Subtype.ext (map_add φ (x : B) y)
   map_smul' r x := Subtype.ext (φ.toLinearMap.map_smul r x)
 
@@ -236,7 +236,7 @@ theorem finitePresentation_of_isBaseChange [Algebra.FinitePresentation R₀ B] (
     intro n hn hne s
     induction s using TensorProduct.inductionOn with
     | tmul r b =>
-      rw [show b = 0 from Subtype.ext (hBband n hn hne b b.2), TensorProduct.tmul_zero]
+      rw [show b = 0 from Subtype.ext (hBband n hn hne b b.property), TensorProduct.tmul_zero]
     | add s s' hs hs' => rw [hs, hs', add_zero]
   -- Beyond the band, `ψ n` is the base change equivalence.
   have heq : ∀ n (hn : e ≤ n) t, ψ n t = (hbc n hn).equiv t := by
@@ -252,7 +252,7 @@ theorem finitePresentation_of_isBaseChange [Algebra.FinitePresentation R₀ B] (
         intro t
         induction t using TensorProduct.inductionOn with
         | tmul r b =>
-          obtain ⟨s, hs⟩ := hB0 b b.2
+          obtain ⟨s, hs⟩ := hB0 b b.property
           refine ⟨s • r, ?_⟩
           rw [TensorProduct.smul_tmul]
           congr 1

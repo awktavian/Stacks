@@ -163,13 +163,13 @@ private theorem sectionsBaseEquiv_tmul
     {c : FormalGlueing.LocalizationComparisons.{u, max u v x w} f}
     (X : FormalGlueing.ModuleGlueingDatum.{u, v, max u v x w} S f c)
     (b : B) (z : FormalGlueing.compatibleSections S f c X) :
-    (sectionsBaseEquiv.{u, v, x, w} S B f X (b ⊗ₜ[R] z)).1 =
-      ((genericBaseEquiv S B X.generic).symm (b ⊗ₜ[R] z.1.1),
-        fun i => (awayTensorEquiv B (f i) (X.localPiece i)).symm (b ⊗ₜ[R] z.1.2 i)) := by
+    (sectionsBaseEquiv.{u, v, x, w} S B f X (b ⊗ₜ[R] z)).val =
+      ((genericBaseEquiv S B X.generic).symm (b ⊗ₜ[R] z.val.1),
+        fun i => (awayTensorEquiv B (f i) (X.localPiece i)).symm (b ⊗ₜ[R] z.val.2 i)) := by
   dsimp only [sectionsBaseEquiv, LinearEquiv.trans_apply]
   simp only [LinearEquiv.coe_ofEq_apply, AlgebraTensorModule.congr_tmul, LinearEquiv.refl_apply,
     flatKernelEquiv_tmul]
-  exact ambientBaseEquiv_symm_tmul.{u, v, x, w} S B f X b z.1
+  exact ambientBaseEquiv_symm_tmul.{u, v, x, w} S B f X b z.val
 
 private theorem sectionsBaseEquiv_naturality
     {R : Type u} (S : Type v) (B : Type x)
@@ -185,16 +185,16 @@ private theorem sectionsBaseEquiv_naturality
         (b ⊗ₜ[R] FormalGlueing.compatibleSectionsMap S f g z) := by
   apply Subtype.ext
   change ((baseChangeMap.{u, v, x, w} S B f g).generic
-      (sectionsBaseEquiv.{u, v, x, w} S B f X (b ⊗ₜ[R] z)).1.1,
+      (sectionsBaseEquiv.{u, v, x, w} S B f X (b ⊗ₜ[R] z)).val.1,
     fun i => (baseChangeMap.{u, v, x, w} S B f g).localPiece i
-      ((sectionsBaseEquiv.{u, v, x, w} S B f X (b ⊗ₜ[R] z)).1.2 i)) = _
+      ((sectionsBaseEquiv.{u, v, x, w} S B f X (b ⊗ₜ[R] z)).val.2 i)) = _
   rw [sectionsBaseEquiv_tmul, sectionsBaseEquiv_tmul]
   apply Prod.ext
   · dsimp only [Prod.fst]
     rw [genericBaseEquiv_symm_tmul, genericBaseEquiv_symm_tmul]
     rfl
   · funext i
-    exact awayTensorEquiv_symm_map B (f i) (g.localPiece i) b (z.1.2 i)
+    exact awayTensorEquiv_symm_map B (f i) (g.localPiece i) b (z.val.2 i)
 
 private noncomputable def sectionsBaseChangeIso
     {R : Type u} (S : Type v) (B : Type x)
@@ -385,7 +385,7 @@ private noncomputable def canonicalBaseChangeMap
     apply IsLocalizedModule.ext (Submonoid.powers (fB i)) (FormalGlueing.canonicalLocalMk fB MB i)
       (fun a => IsLocalizedModule.map_units (S := Cech.cechSub fB {i})
         (LocalizedModule.mkLinearMap (Cech.cechSub fB {i}) _)
-        ⟨a, by simpa only [Cech.cechSub, Finset.prod_singleton] using a.2⟩)
+        ⟨a, by simpa only [Cech.cechSub, Finset.prod_singleton] using a.property⟩)
     apply LinearMap.ext
     intro n
     change baseChangeAlphaIJ S B f (FormalGlueing.canonicalDatum.{u, v, max u v x w} S f M) i j
@@ -731,8 +731,8 @@ private theorem genericCounit_injective (hflat : Module.Flat R S)
     ⟨(z, 0), fun i ↦ (canonicalAlpha_eq_zero_of_genericCounit_eq_zero S f X z hz i).trans
       (by simp; rfl), fun i j ↦ by simp⟩
   obtain ⟨h, hh⟩ := (canonicalSectionsUnit_bijective S f hflat hq H).2 t
-  have hg : (1 : S) ⊗ₜ[R] h = z := congrArg (fun x ↦ x.1.1) hh
-  have hl i : canonicalLocalMk f H i h = 0 := congrArg (fun x ↦ x.1.2 i) hh
+  have hg : (1 : S) ⊗ₜ[R] h = z := congrArg (fun x ↦ x.val.1) hh
+  have hl i : canonicalLocalMk f H i h = 0 := congrArg (fun x ↦ x.val.2 i) hh
   have h0 : h = 0 := by
     apply Subtype.ext
     apply Prod.ext
@@ -783,7 +783,7 @@ private theorem genericCounit_pow_smul_mem_range
   | h z s =>
     rw [LinearMap.restrictScalars_apply, LocalizedModule.map_mk] at hy
     obtain ⟨t, ht⟩ := LocalizedModule.mk_eq.mp hy
-    obtain ⟨n, hn⟩ := (t * s).2
+    obtain ⟨n, hn⟩ := (t * s).property
     refine ⟨n, ⟨(t : S) • z, ?_⟩⟩
     rw [map_smul]
     have ht' : (t : S) • FormalGlueing.sectionsGenericCounit S f X z = ((t : S) * s) • x := by

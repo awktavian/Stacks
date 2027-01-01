@@ -73,7 +73,7 @@ def kerCechDOneSubtype (M : ModuleCat.{max u v} R) :
 /-- The inclusion of the cocycles is the coercion of a subtype. -/
 @[simp] theorem kerCechDOneSubtype_apply (M : ModuleCat.{max u v} R)
     (x : LinearMap.ker (Cech.cechD f (M : Type _) 1)) :
-    kerCechDOneSubtype f M x = x.1 :=
+    kerCechDOneSubtype f M x = x.val :=
   rfl
 
 /-- The inclusion of the degree-one cocycles is a monomorphism. -/
@@ -190,7 +190,6 @@ theorem singleFunctorCompHomologyFunctorIso_inv_app :
           ((CochainComplex.singleFunctor (ModuleCat.{max u v} R) 0).obj M) := by
   simp [DerivedCategory.singleFunctorCompHomologyFunctorIso,
     DerivedCategory.singleFunctorsPostcompQIso]
-  rfl
 
 /-- The restriction map of the localization triangle is the canonical inclusion of the module,
 placed in degree zero, into the cone of the Čech augmentation. -/
@@ -249,9 +248,7 @@ theorem restriction_comp_cechComplementHomologyZeroIsoCycles_hom_comp_iCycles :
         ((Stacks.MappingCone.homologyIsoCycles (extendedCechAugmentation f M) 0
             (isZero_single_X M (by omega))
             (isZero_single_X M (by omega))).hom ≫ (extendedCechComplex f M).iCycles 1))).trans
-      (by
-        simp only [Iso.inv_hom_id_app_assoc, HomologicalComplex.homologyFunctor_map]
-        rfl)
+      (by simp only [Iso.inv_hom_id_app_assoc, HomologicalComplex.homologyFunctor_map])
   have hstep : (HomologicalComplex.singleObjHomologySelfIso (ComplexShape.up ℤ) 0 M).inv ≫
         HomologicalComplex.homologyMap
             (CochainComplex.mappingCone.inr (extendedCechAugmentation f M)) 0 ≫
@@ -320,8 +317,8 @@ theorem cechComponentOne_cechD_zero (m : M) (i : Fin r) :
     ?_
   · rw [map_zsmul, cechComponent_lof_of_ne f M _ _ ?_, zsmul_zero]
     refine fun he => hj (Subtype.ext ?_)
-    have he' : insert j.1 (∅ : Finset (Fin r)) = {i} := he
-    exact Finset.mem_singleton.1 (he' ▸ Finset.mem_insert_self j.1 ∅)
+    have he' : insert j.val (∅ : Finset (Fin r)) = {i} := he
+    exact Finset.mem_singleton.1 (he' ▸ Finset.mem_insert_self j.val ∅)
   · rw [map_zsmul, cechComponent_lof_of_eq f M _ _
       (show insert i (∅ : Finset (Fin r)) = {i} by simp), Cech.cechι_cechι,
       Cech.cechι_mk f (M : Type _) (Finset.empty_subset ({i} : Finset (Fin r))) m]

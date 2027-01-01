@@ -475,14 +475,14 @@ noncomputable def homBicomplexTotalHomologyAddEquivCohomologyClass
     {C : Type u} [Category.{v} C] [Abelian C] (K I : CochainComplex C ℤ)
     (hK : CochainComplex.minus C K) (hI : CochainComplex.plus C I) (n : ℤ) :
     (homBicomplexTotal K I hK hI).homology n ≃+ HomComplex.CohomologyClass K I n :=
-  let : K.IsStrictlyLE ((CochainComplex.minus_iff K).1 hK).choose :=
-    ((CochainComplex.minus_iff K).1 hK).choose_spec
+  let : K.IsStrictlyLE ((CochainComplex.minus_iff _ K).1 hK).choose :=
+    ((CochainComplex.minus_iff _ K).1 hK).choose_spec
   let : I.IsStrictlyGE ((CochainComplex.plus_iff C I).1 hI).choose :=
     ((CochainComplex.plus_iff C I).1 hI).choose_spec
   let : (homBicomplex K I).HasTotal (ComplexShape.up ℤ) :=
     HomologicalComplex₂.hasTotal_of_finite _ _ (homBicomplex_finite_diagonals K I hK hI)
   HomBicomplex.totalHomologyAddEquivCohomologyClass K I
-    ((CochainComplex.minus_iff K).1 hK).choose ((CochainComplex.plus_iff C I).1 hI).choose n
+    ((CochainComplex.minus_iff _ K).1 hK).choose ((CochainComplex.plus_iff C I).1 hI).choose n
 
 section Ext
 

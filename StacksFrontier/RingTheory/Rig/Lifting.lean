@@ -533,30 +533,30 @@ public theorem exists_limit_algHom
   let State := {p : ℕ × (Rs →ₐ[A] C) //
     2 * c < p.1 ∧ Good p.2 ∧ ∀ g ∈ Jid, p.2 g ∈ JC ^ p.1}
   have hstep : ∀ s : State, ∃ t : State,
-      t.1.1 = 2 * (s.1.1 - c) ∧ ∀ g, t.1.2 g - s.1.2 g ∈ JC ^ (s.1.1 - c) := by
+      t.val.1 = 2 * (s.val.1 - c) ∧ ∀ g, t.val.2 g - s.val.2 g ∈ JC ^ (s.val.1 - c) := by
     intro s
-    obtain ⟨ψ', hgood, hJ, hdiff⟩ := step s.1.1 s.1.2 s.2.1 s.2.2.1 s.2.2.2
-    exact ⟨⟨(2 * (s.1.1 - c), ψ'), by have := s.2.1; omega, hgood, hJ⟩, rfl, hdiff⟩
+    obtain ⟨ψ', hgood, hJ, hdiff⟩ := step s.val.1 s.val.2 s.property.1 s.property.2.1 s.property.2.2
+    exact ⟨⟨(2 * (s.val.1 - c), ψ'), by have := s.property.1; omega, hgood, hJ⟩, rfl, hdiff⟩
   choose nextS hnextlev hnextdiff using hstep
   let s₀ : State := ⟨(n, ψ₀), hn, h0, h0J⟩
   let S : ℕ → State := fun k => Nat.rec s₀ (fun _ s => nextS s) k
   have hS0 : S 0 = s₀ := rfl
   have hSsucc : ∀ k, S (k + 1) = nextS (S k) := fun _ => rfl
-  have hlev : ∀ k, 2 * c + k + 1 ≤ (S k).1.1 := by
+  have hlev : ∀ k, 2 * c + k + 1 ≤ (S k).val.1 := by
     intro k
     induction k with
     | zero => simpa [hS0, s₀] using hn
     | succ k ih =>
       rw [hSsucc k, hnextlev (S k)]
       omega
-  have hmonoLev' : Monotone (fun k => (S k).1.1) := by
+  have hmonoLev' : Monotone (fun k => (S k).val.1) := by
     refine monotone_nat_of_le_succ fun k => ?_
-    exact show (S k).1.1 ≤ (S (k + 1)).1.1 by
+    exact show (S k).val.1 ≤ (S (k + 1)).val.1 by
       rw [hSsucc k, hnextlev (S k)]
       have := hlev k
       omega
-  have hmonoLev : ∀ k l : ℕ, k ≤ l → (S k).1.1 ≤ (S l).1.1 := fun k l h => hmonoLev' h
-  have htel : ∀ k l, k ≤ l → ∀ g, (S l).1.2 g - (S k).1.2 g ∈ JC ^ ((S k).1.1 - c) := by
+  have hmonoLev : ∀ k l : ℕ, k ≤ l → (S k).val.1 ≤ (S l).val.1 := fun k l h => hmonoLev' h
+  have htel : ∀ k l, k ≤ l → ∀ g, (S l).val.2 g - (S k).val.2 g ∈ JC ^ ((S k).val.1 - c) := by
     intro k l hkl
     induction l with
     | zero =>
@@ -568,19 +568,19 @@ public theorem exists_limit_algHom
       rcases Nat.lt_or_ge k (l + 1) with h | h
       · have hkl' : k ≤ l := by omega
         have h1 := ih hkl' g
-        have h2 : (S (l + 1)).1.2 g - (S l).1.2 g ∈ JC ^ ((S k).1.1 - c) := by
+        have h2 : (S (l + 1)).val.2 g - (S l).val.2 g ∈ JC ^ ((S k).val.1 - c) := by
           refine Ideal.pow_le_pow_right ?_ (by rw [hSsucc l]; exact hnextdiff (S l) g)
           have := hmonoLev k l hkl'
           omega
-        have h3 := Ideal.add_mem (JC ^ ((S k).1.1 - c)) h2 h1
+        have h3 := Ideal.add_mem (JC ^ ((S k).val.1 - c)) h2 h1
         simpa using h3
       · obtain rfl : k = l + 1 := by omega
         simp
-  have hNle : ∀ k, k ≤ (S k).1.1 - c := by
+  have hNle : ∀ k, k ≤ (S k).val.1 - c := by
     intro k
     have := hlev k
     omega
-  have hcauchy : ∀ g, CauchySeq (fun k => (S k).1.2 g) := by
+  have hcauchy : ∀ g, CauchySeq (fun k => (S k).val.2 g) := by
     intro g
     rw [cauchySeq_iff, uniformity_eq_comap_nhds_zero]
     intro V hV
@@ -594,29 +594,29 @@ public theorem exists_limit_algHom
   choose F hF using fun g => cauchySeq_tendsto_of_complete (hcauchy g)
   have hFconst : ∀ x : C, Filter.Tendsto (fun _ : ℕ => x) Filter.atTop (nhds x) :=
     fun x => tendsto_const_nhds
-  have hdiff : ∀ k g, F g - (S k).1.2 g ∈ JC ^ ((S k).1.1 - c) := fun k g => by
-    refine (isClosed_pow_adicTopology JC ((S k).1.1 - c)).mem_of_tendsto
-      ((hF g).sub (hFconst ((S k).1.2 g))) ?_
+  have hdiff : ∀ k g, F g - (S k).val.2 g ∈ JC ^ ((S k).val.1 - c) := fun k g => by
+    refine (isClosed_pow_adicTopology JC ((S k).val.1 - c)).mem_of_tendsto
+      ((hF g).sub (hFconst ((S k).val.2 g))) ?_
     filter_upwards [Filter.eventually_ge_atTop k] with l hl
     exact htel k l hl g
   refine ⟨{ toFun := F
             map_one' := tendsto_nhds_unique (hF 1)
-              ((hFconst (1 : C)).congr fun k => (map_one ((S k).1.2)).symm)
+              ((hFconst (1 : C)).congr fun k => (map_one ((S k).val.2)).symm)
             map_mul' := fun x y => tendsto_nhds_unique (hF (x * y))
-              (((hF x).mul (hF y)).congr fun k => (map_mul ((S k).1.2) x y).symm)
+              (((hF x).mul (hF y)).congr fun k => (map_mul ((S k).val.2) x y).symm)
             map_zero' := tendsto_nhds_unique (hF 0)
-              ((hFconst (0 : C)).congr fun k => (map_zero ((S k).1.2)).symm)
+              ((hFconst (0 : C)).congr fun k => (map_zero ((S k).val.2)).symm)
             map_add' := fun x y => tendsto_nhds_unique (hF (x + y))
-              (((hF x).add (hF y)).congr fun k => (map_add ((S k).1.2) x y).symm)
+              (((hF x).add (hF y)).congr fun k => (map_add ((S k).val.2) x y).symm)
             commutes' := fun b => tendsto_nhds_unique (hF (algebraMap A Rs b))
               ((hFconst (algebraMap A C b)).congr
-                fun k => (((S k).1.2).commutes b).symm) }, ?_, ?_⟩
+                fun k => (((S k).val.2).commutes b).symm) }, ?_, ?_⟩
   · intro g hg
-    have hmem : ∀ k, F g ∈ JC ^ ((S k).1.1 - c) := by
+    have hmem : ∀ k, F g ∈ JC ^ ((S k).val.1 - c) := by
       intro k
-      have hval : (S k).1.2 g ∈ JC ^ ((S k).1.1 - c) :=
-        Ideal.pow_le_pow_right (by omega) ((S k).2.2.2 g hg)
-      simpa using Ideal.add_mem (JC ^ ((S k).1.1 - c)) (hdiff k g) hval
+      have hval : (S k).val.2 g ∈ JC ^ ((S k).val.1 - c) :=
+        Ideal.pow_le_pow_right (by omega) ((S k).property.2.2 g hg)
+      simpa using Ideal.add_mem (JC ^ ((S k).val.1 - c)) (hdiff k g) hval
     refine IsHausdorff.haus' (I := JC) (F g) fun m => ?_
     rw [SModEq.sub_mem]
     simpa using Ideal.pow_le_pow_right (hNle m) (hmem m)

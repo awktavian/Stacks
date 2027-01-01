@@ -78,7 +78,7 @@ public def gradeZeroSubringEquivAway (hf : f ∈ 𝒜 d) :
       rw [HomogeneousLocalization.algebraMap_apply, HomogeneousLocalization.algebraMap_apply] at h'
       exact HomogeneousLocalization.val_injective _ h',
       fun z => by
-        obtain ⟨c, hc⟩ := exists_away_of_mem_twistAway_zero 𝒜 hf z.2
+        obtain ⟨c, hc⟩ := exists_away_of_mem_twistAway_zero 𝒜 hf z.property
         exact ⟨c, Subtype.ext hc⟩⟩
 
 /-- The image of `c : A₍f₎` under `gradeZeroSubringEquivAway`, viewed in `A[1/f]`, is the

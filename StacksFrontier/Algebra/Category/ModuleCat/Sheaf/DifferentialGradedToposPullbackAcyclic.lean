@@ -40,6 +40,13 @@ The comparison of direct images is `toposPushforwardRestrictCoeffIso`.
 * [Stacks Project, Tag 0FSI](https://stacks.math.columbia.edu/tag/0FSI)
 -/
 
+attribute [local instance]
+  SheafOfModules.DifferentialGradedModule.hasSheafify_inverseImageRingedTopos_addCommGrpCat
+attribute [local instance]
+  Stacks.Sheaves.RingedToposModules.RingedToposHom.hasWeakSheafify_inverseImageRingedTopos
+attribute [local instance]
+  Stacks.Sheaves.RingedToposModules.RingedToposHom.wEqualsLocallyBijective_inverseImageRingedTopos
+
 @[expose] public section
 
 open CategoryTheory MonoidalCategory CategoryTheory.Sheaf
@@ -49,13 +56,13 @@ universe v₁ u₁ v₂ u₂
 
 namespace SheafOfModules.DifferentialGradedModule
 
-variable {Y : AlgebraicGeometry.RingedTopos.{v₂, u₂, max u₁ v₁}}
+variable {Y : AlgebraicGeometry.RingedSite.{u₂, v₂, max u₁ v₁}}
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{max u₁ v₁} RingCat.{max u₁ v₁})]
   [Y.J.HasSheafCompose (CategoryTheory.forget RingCat.{max u₁ v₁})]
   [Y.J.HasSheafCompose (CategoryTheory.forget AddCommGrpCat.{max u₁ v₁})]
   [Y.J.WEqualsLocallyBijective AddCommGrpCat.{max u₁ v₁}]
   [HasSheafify Y.J AddCommGrpCat.{max u₁ v₁}]
-  {X : AlgebraicGeometry.RingedTopos.{v₁, u₁, max u₁ v₁}}
+  {X : AlgebraicGeometry.RingedSite.{u₁, v₁, max u₁ v₁}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{max u₁ v₁} RingCat.{max u₁ v₁})]
   [X.J.HasSheafCompose (CategoryTheory.forget RingCat.{max u₁ v₁})]
   [X.J.HasSheafCompose (CategoryTheory.forget AddCommGrpCat.{max u₁ v₁})]
@@ -65,11 +72,6 @@ variable {Y : AlgebraicGeometry.RingedTopos.{v₂, u₂, max u₁ v₁}}
 attribute [local instance] Stacks.TensorSheafWorld.monoidalCategory
 
 variable (f : RingedToposHom X Y)
-
-/-- Sheafification of sheaves of sets on `(Sh(C'), f⁻¹O)` is that on `X`. -/
-instance hasSheafify_inverseImageRingedTopos_type :
-    HasSheafify (inverseImageRingedTopos f).J (Type (max u₁ v₁)) :=
-  inferInstanceAs (HasSheafify X.J (Type (max u₁ v₁)))
 
 variable {A : DifferentialGradedAlgebra.{max u₁ v₁, max u₁ v₁} (toRingCat Y.J Y.O)}
 

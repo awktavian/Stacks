@@ -83,7 +83,7 @@ abbrev totTensorIndex (n : ℕ) : Type := {pq : ℕ × ℕ // pq.1 + pq.2 = n}
 total complex of the tensor product of the Koszul complexes on a sequence of length `r` and a
 sequence of length `s`. -/
 abbrev totTensorSummand (R : Type*) [CommRing R] (r s n : ℕ) (pq : totTensorIndex n) : Type _ :=
-  TensorProduct R (⋀[R]^pq.1.1 (Fin r → R)) (⋀[R]^pq.1.2 (Fin s → R))
+  TensorProduct R (⋀[R]^pq.val.1 (Fin r → R)) (⋀[R]^pq.val.2 (Fin s → R))
 
 /-! ### The isomorphism -/
 
@@ -206,16 +206,16 @@ theorem d_append_symm_lof_coe {r s : ℕ} (f : Fin r → R) (g : Fin s → R)
   set δ := seqDual (Fin.append f g) with hδ
   rw [d_apply_coe, exteriorPower_append_equiv_directSum_symm_lof_coe r s (n+1) p q h a b]
   have ha : ExteriorAlgebra.map ιV (a : ExteriorAlgebra R (Fin r → R))
-      ∈ (LinearMap.range (ExteriorAlgebra.ι R)) ^ p := map_mem_extPow_aux _ _ _ a.2
+      ∈ (LinearMap.range (ExteriorAlgebra.ι R)) ^ p := map_mem_extPow_aux _ _ _ a.property
   rw [contractLeft_graded_leibniz δ p
     (ExteriorAlgebra.map ιV (a : ExteriorAlgebra R (Fin r → R))) ha]
   congr 1
   · congr 1
-    rw [← map_contractLeft_pow ιV δ p (a : ExteriorAlgebra R (Fin r → R)) a.2]
+    rw [← map_contractLeft_pow ιV δ p (a : ExteriorAlgebra R (Fin r → R)) a.property]
     congr 2
     rw [hδ, hιV, seqDual_append_comp_jVAppend]
   · congr 2
-    rw [← map_contractLeft_pow ιW δ q (b : ExteriorAlgebra R (Fin s → R)) b.2]
+    rw [← map_contractLeft_pow ιW δ q (b : ExteriorAlgebra R (Fin s → R)) b.property]
     congr 2
     rw [hδ, hιW, seqDual_append_comp_jWAppend]
 
@@ -266,7 +266,7 @@ theorem d_append_directSum_comm_lof_tmul {r s : ℕ} (f : Fin r → R) (g : Fin 
     intro p₁ q₁ hpq A B W hW
     have mem : ExteriorAlgebra.map (jVAppend r s) (A : ExteriorAlgebra R (Fin r → R))
         * ExteriorAlgebra.map (jWAppend r s) (B : ExteriorAlgebra R (Fin s → R))
-        ∈ (⋀[R]^n ((Fin r → R) × (Fin s → R))) := hW ▸ W.2
+        ∈ (⋀[R]^n ((Fin r → R) × (Fin s → R))) := hW ▸ W.property
     have : W = ⟨ExteriorAlgebra.map (jVAppend r s) (A : ExteriorAlgebra R (Fin r → R))
         * ExteriorAlgebra.map (jWAppend r s) (B : ExteriorAlgebra R (Fin s → R)), mem⟩ :=
       Subtype.ext hW
@@ -314,9 +314,9 @@ theorem d_append_directSum_comm_lof_tmul {r s : ℕ} (f : Fin r → R) (g : Fin 
     · simp only [totDiffDirectSumSummand, add_zero,
         LinearMap.comp_apply, TensorProduct.map_tmul, LinearMap.id_coe, id_eq]
   · set W₁ : ⋀[R]^n ((Fin r → R) × (Fin s → R)) :=
-      ⟨_, hmem p' (q' + 1) (by omega) _ _ (contraction_mem (seqDual f) p' a.2) b.2⟩
+      ⟨_, hmem p' (q' + 1) (by omega) _ _ (contraction_mem (seqDual f) p' a.property) b.property⟩
     set W₂ : ⋀[R]^n ((Fin r → R) × (Fin s → R)) :=
-      ⟨_, hmem (p' + 1) q' (by omega) _ _ a.2 (contraction_mem (seqDual g) q' b.2)⟩
+      ⟨_, hmem (p' + 1) q' (by omega) _ _ a.property (contraction_mem (seqDual g) q' b.property)⟩
     have hsplit : exteriorPowerCongr n e (d δ n Y) = W₁ + ((-1 : R) ^ (p' + 1)) • W₂ := by
       apply Subtype.ext
       rw [Submodule.coe_add, Submodule.coe_smul, exteriorPowerCongr_coe, hZ, map_add, map_smul,
@@ -392,7 +392,7 @@ theorem totTensor_ιMapObj_hom {r s : ℕ} (f : Fin r → R) (g : Fin s → R) (
         (ComplexShape.down ℕ) (ComplexShape.down ℕ)).obj (seqComplex f)).obj
         (seqComplex g)).toGradedObject).ιMapObj
         (ComplexShape.π (ComplexShape.down ℕ) (ComplexShape.down ℕ) (ComplexShape.down ℕ))
-        pq.1 n pq.2
+        pq.val n pq.property
       ≫ (totTensorXIsoDirectSum f g n).hom
       = ModuleCat.ofHom (DirectSum.lof R (totTensorIndex n) (totTensorSummand R r s n) pq) := by
   obtain ⟨pq, h⟩ := pq

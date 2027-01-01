@@ -664,11 +664,11 @@ public def baseChangeCotangentMap :
 the base-change map of completed polynomial algebras. -/
 @[simp] public theorem baseChangeCotangentMap_mk
     (z : (ofGenerators B₁ r g hI₁ hgen).extension.ker)
-    (hz : polynomialBaseChange hmap r z.1 ∈
+    (hz : polynomialBaseChange hmap r z.val ∈
       (baseChangePresentation (B₁ := B₁) hI₂ hc hmap hspan r g hgen).extension.ker) :
     baseChangeCotangentMap hI₁ hI₂ hc hmap hspan r g hgen
         (Algebra.Extension.Cotangent.mk z) =
-      Algebra.Extension.Cotangent.mk ⟨polynomialBaseChange hmap r z.1, hz⟩ :=
+      Algebra.Extension.Cotangent.mk ⟨polynomialBaseChange hmap r z.val, hz⟩ :=
   Algebra.Extension.Cotangent.map_mk
     (baseChangeExtensionHom hI₁ hI₂ hc hmap hspan r g hgen) z
 
@@ -703,15 +703,15 @@ public theorem baseChange_differential
   have hD := polynomialBaseChange_derivation hmap r i (K₁.partialDeriv i) (K₂.partialDeriv i)
     (K₁.partialDeriv_continuous i) (K₂.partialDeriv_continuous i)
     (K₁.partialDeriv_polynomial i) (K₂.partialDeriv_polynomial i)
-    (z.1 : completedPolynomialAlgebra I₁ r)
+    (z.val : completedPolynomialAlgebra I₁ r)
   calc (baseChangePresentation (B₁ := B₁) hI₂ hc hmap hspan r g hgen).toAlgHom
-        (K₂.partialDeriv i (polynomialBaseChange hmap r z.1))
+        (K₂.partialDeriv i (polynomialBaseChange hmap r z.val))
       = (baseChangePresentation (B₁ := B₁) hI₂ hc hmap hspan r g hgen).toAlgHom
-          (polynomialBaseChange hmap r (K₁.partialDeriv i z.1)) :=
+          (polynomialBaseChange hmap r (K₁.partialDeriv i z.val)) :=
         congrArg (fun w ↦ (baseChangePresentation (B₁ := B₁) hI₂ hc hmap hspan r g
           hgen).toAlgHom w) hD.symm
     _ = algebraMap B₁.carrier B₂.carrier
-          ((ofGenerators B₁ r g hI₁ hgen).toAlgHom (K₁.partialDeriv i z.1)) := by
+          ((ofGenerators B₁ r g hI₁ hgen).toAlgHom (K₁.partialDeriv i z.val)) := by
         rw [baseChangePresentation_toAlgHom, ofGenerators_toAlgHom]
         exact completedAeval_polynomialBaseChange hI₁ hmap r g _
 

@@ -98,11 +98,11 @@ private theorem injective_of_associatedPrimes {R : Type u} [CommRing R] (I : Ide
     rwa [hrestrict] at hn
   -- It dies in every localization at an associated prime.
   have hlocal : ∀ p : associatedPrimes S M,
-      LocalizedModule.mkLinearMap p.1.primeCompl M (x - y) = 0 := by
+      LocalizedModule.mkLinearMap p.val.primeCompl M (x - y) = 0 := by
     intro p
-    have hp : IsAssociatedPrimeStacks S M p.1 :=
-      isAssociatedPrimeStacks_iff_mem_associatedPrimes.mpr p.2
-    obtain ⟨q, hqmax, hpq⟩ := Ideal.exists_le_maximal (J ⊔ p.1) (h p.1 hp)
+    have hp : IsAssociatedPrimeStacks S M p.val :=
+      isAssociatedPrimeStacks_iff_mem_associatedPrimes.mpr p.property
+    obtain ⟨q, hqmax, hpq⟩ := Ideal.exists_le_maximal (J ⊔ p.val) (h p.val hp)
     have : q.IsPrime := hqmax.isPrime
     obtain ⟨f, hfq, hloc⟩ :=
       exists_notMem_localized_krullIntersection_eq_bot (M := M) J q (le_sup_left.trans hpq)
@@ -119,7 +119,7 @@ private theorem injective_of_associatedPrimes {R : Type u} [CommRing R] (I : Ide
       simpa [hloc] using hmem
     obtain ⟨r, hrpow, hr⟩ := LocalizedModule.mem_ker_mkLinearMap_iff.mp
       (LinearMap.mem_ker.mpr ((Submodule.mem_bot _).mp hmem'))
-    refine (LinearMap.mem_ker (f := LocalizedModule.mkLinearMap p.1.primeCompl M)).mp
+    refine (LinearMap.mem_ker (f := LocalizedModule.mkLinearMap p.val.primeCompl M)).mp
       (LocalizedModule.mem_ker_mkLinearMap_iff.mpr ⟨r, fun hrp => ?_, hr⟩)
     obtain ⟨n, hn⟩ := (Submonoid.mem_powers_iff r f).mp hrpow
     exact hfq (le_sup_right.trans hpq (hp.1.mem_of_pow_mem n (hn ▸ hrp)))
@@ -147,7 +147,7 @@ private theorem exists_fg_le_of_mem_range_lTensor {R : Type u} [CommRing R] {N Q
   induction x using TensorProduct.inductionOn with
   | tmul m k =>
       refine ⟨Submodule.span R {(k : Q)}, ?_, Submodule.fg_span_singleton _, ?_⟩
-      · exact Submodule.span_le.mpr (Set.singleton_subset_iff.mpr k.2)
+      · exact Submodule.span_le.mpr (Set.singleton_subset_iff.mpr k.property)
       · exact ⟨m ⊗ₜ ⟨k, Submodule.mem_span_singleton_self _⟩, by simp⟩
   | add x y hx hy =>
       obtain ⟨K₁, hK₁, hfg₁, h₁⟩ := hx
@@ -266,7 +266,7 @@ private theorem proper_of_fibre_associatedPrimes {R S N : Type*} [CommRing R] [C
   intro Q _ _ q hq
   have hqa : q ∈ associatedPrimes S (N ⊗[R] Q) :=
     isAssociatedPrimeStacks_iff_mem_associatedPrimes.mp hq
-  let qs : PrimeSpectrum S := ⟨q, (AssociatedPrimes.mem_iff.mp hqa).1⟩
+  let qs : PrimeSpectrum S := ⟨q, (AssociatedPrimes.mem_iff.mp hqa).toIsPrime⟩
   have hq' : qs ∈ (⋃ p ∈ {p : PrimeSpectrum R | p.asIdeal ∈ associatedPrimes R Q},
       PrimeSpectrum.comap (algebraMap S (S ⊗[R] p.asIdeal.ResidueField)) ''
         {Q' | Q'.asIdeal ∈ associatedPrimes (S ⊗[R] p.asIdeal.ResidueField)

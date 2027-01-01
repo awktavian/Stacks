@@ -1046,11 +1046,11 @@ private lemma eq_zero_of_map_eq_zero (hP : CoversEpis P)
 private lemma faithful_minus_mapDerivedCategory (hP : CoversEpis P) :
     (Minus.ι ⋙ P.ι.mapDerivedCategory).Faithful where
   map_injective {X Y φ ψ} h := by
-    obtain ⟨n, hn⟩ := X.2
+    obtain ⟨n, hn⟩ := X.property
     have := hn
     apply Minus.ι.map_injective
     rw [← sub_eq_zero]
-    refine eq_zero_of_map_eq_zero P hP (X := X.1) (Y := Y.1) n _ ?_
+    refine eq_zero_of_map_eq_zero P hP (X := X.obj) (Y := Y.obj) n _ ?_
     rw [Functor.map_sub, sub_eq_zero]
     exact h
 
@@ -1058,12 +1058,12 @@ private lemma faithful_minus_mapDerivedCategory (hP : CoversEpis P) :
 private lemma full_minus_mapDerivedCategory (hP : CoversEpis P) :
     (Minus.ι ⋙ P.ι.mapDerivedCategory).Full where
   map_surjective {X Y} ψ := by
-    obtain ⟨n₁, hn₁⟩ := X.2
-    obtain ⟨n₂, hn₂⟩ := Y.2
+    obtain ⟨n₁, hn₁⟩ := X.property
+    obtain ⟨n₂, hn₂⟩ := Y.property
     have := hn₁
     have := hn₂
-    obtain ⟨U, hU, ⟨eX⟩⟩ := X.1.exists_iso_Q_obj_of_isLE n₁
-    obtain ⟨V, hV, ⟨eY⟩⟩ := Y.1.exists_iso_Q_obj_of_isLE n₂
+    obtain ⟨U, hU, ⟨eX⟩⟩ := X.obj.exists_iso_Q_obj_of_isLE n₁
+    obtain ⟨V, hV, ⟨eY⟩⟩ := Y.obj.exists_iso_Q_obj_of_isLE n₂
     have hUA : CochainComplex.IsStrictlyLE
         ((P.ι.mapHomologicalComplex (ComplexShape.up ℤ)).obj U) n₁ :=
       (CochainComplex.isStrictlyLE_mapHomologicalComplex_obj_iff U P.ι n₁).2 hU
@@ -1118,12 +1118,12 @@ public theorem full_faithful_essImage_minus_mapDerivedCategory
   refine ⟨full_minus_mapDerivedCategory P hP, faithful_minus_mapDerivedCategory P hP,
     fun X ↦ ⟨?_, ?_⟩⟩
   · rintro ⟨Y, ⟨e⟩⟩
-    obtain ⟨n, hn⟩ := Y.2
+    obtain ⟨n, hn⟩ := Y.property
     dsimp at e
     have := hn
-    have := isLE_mapDerivedCategory_obj P.ι Y.1 n
+    have := isLE_mapDerivedCategory_obj P.ι Y.obj n
     refine ⟨⟨n, TStructure.t.isLE_of_iso e n⟩, fun i ↦ P.prop_of_iso
-      ((homologyFunctor A i).mapIso e) (prop_homology_mapDerivedCategory_obj P Y.1 i)⟩
+      ((homologyFunctor A i).mapIso e) (prop_homology_mapDerivedCategory_obj P Y.obj i)⟩
   · rintro ⟨⟨n, hn⟩, hX⟩
     exact essImage_of_isLE_of_prop_homology P hP X n hn hX
 
@@ -1134,8 +1134,6 @@ end CategoryTheory.ObjectProperty
 section
 
 @[expose] public section
-
-set_option backward.isDefEq.respectTransparency false
 
 /-
 # Problem Description

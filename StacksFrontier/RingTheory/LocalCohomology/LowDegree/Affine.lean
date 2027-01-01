@@ -73,7 +73,7 @@ theorem exists_fin_span_range (hI : I.FG) :
   refine Eq.trans (congrArg Ideal.span ?_) hs
   ext x
   simp only [Set.mem_range, Finset.mem_coe]
-  exact ⟨fun ⟨i, hi⟩ => hi ▸ (s.equivFin.symm i).2, fun hx => ⟨s.equivFin ⟨x, hx⟩, by simp⟩⟩
+  exact ⟨fun ⟨i, hi⟩ => hi ▸ (s.equivFin.symm i).property, fun hx => ⟨s.equivFin ⟨x, hx⟩, by simp⟩⟩
 
 /-- **A finitely generated ideal admits the localization triangle data.** Choosing a finite family
 of generators of `I` and applying
@@ -108,8 +108,9 @@ theorem exists_lowDegreeLocalizationExactSequence (hI : I.FG) (M : ModuleCat.{ma
     ∃ (res : M →ₗ[R] complementGlobalSections R I F)
       (bd : complementGlobalSections R I F →ₗ[R] localCohomologyModule R I hI M 1),
       (∀ m : M, res m = e.inv.val.app (op ⊤)
-          ⟨fun x ↦ LocalizedModule.mk m (1 : x.1.asIdeal.primeCompl),
-            fun x ↦ ⟨_, x.2, 𝟙 _, m, 1, fun y ↦ ⟨by simp [Ideal.IsPrime.one_notMem], rfl⟩⟩⟩) ∧
+          ⟨fun x ↦ LocalizedModule.mk m (1 : x.val.asIdeal.primeCompl),
+            fun x ↦
+              ⟨_, x.property, 𝟙 _, m, 1, fun y ↦ ⟨by simp [Ideal.IsPrime.one_notMem], rfl⟩⟩⟩) ∧
         Function.Injective (localCohomologyZeroToModule R I hI M).hom ∧
         Function.Exact (localCohomologyZeroToModule R I hI M) res ∧
         Function.Exact res bd ∧ Function.Surjective bd :=

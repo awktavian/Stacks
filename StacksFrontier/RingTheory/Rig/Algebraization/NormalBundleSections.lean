@@ -247,6 +247,8 @@ def Eb0 : Matrix (Fin Pres.variableCount) (Fin Pres.variableCount) (B0 Pres) :=
 /-- `β` sends the entries of `E` over `B₀` to the entries of `E` over `Ĉ`. -/
 theorem β_Eb0 (i j : Fin Pres.variableCount) : D.β (D.Eb0 i j) = D.Eb i j := rfl
 
+set_option synthInstance.maxHeartbeats 200000 in
+-- instance synthesis over the quotient ring `B0 Pres` in the matrix rewrites below
 /-- `E² = aᶜ E` over `B₀`. -/
 theorem Eb0_mul_Eb0 : D.Eb0 * D.Eb0 = algebraMap A (B0 Pres) (a ^ D.c) • D.Eb0 := by
   ext i j
@@ -435,15 +437,12 @@ theorem s_β (b : B0 Pres) : D.s (D.β b) = b := D.ev_β _ _ b
 identity of `Ĉ` factors as `β ∘ s`. -/
 theorem ker_s_le : RingHom.ker D.s ≤ Ideal.span (Set.range D.Tb) := by
   set K := Ideal.span (Set.range D.Tb)
-  have hjac : Ideal.span {algebraMap A (D.obj.carrier ⧸ K) a} ≤ Ideal.jacobson ⊥ := by
-    rw [Ideal.span_le, Set.singleton_subset_iff, SetLike.mem_coe, Ideal.mem_jacobson_bot]
-    intro q
-    obtain ⟨q, rfl⟩ := Ideal.Quotient.mk_surjective q
-    have hα : algebraMap A (D.obj.carrier ⧸ K) a =
-        Ideal.Quotient.mk K (algebraMap A D.obj.carrier a) := rfl
-    rw [hα, ← map_mul, ← map_one (Ideal.Quotient.mk K), ← map_add]
-    exact (Ideal.mem_jacobson_bot.mp (IsAdicComplete.le_jacobson_bot
-      (I := Ideal.span {algebraMap A D.obj.carrier a}) (Ideal.mem_span_singleton_self _)) q).map _
+  have hjac : Ideal.span {algebraMap A (D.obj.carrier ⧸ K) a} ≤
+      Ring.jacobson (D.obj.carrier ⧸ K) := by
+    rw [Ideal.span_le, Set.singleton_subset_iff, SetLike.mem_coe]
+    exact Ring.le_comap_jacobson (Ideal.Quotient.mk K)
+      (IsAdicComplete.le_jacobson (Ideal.span {algebraMap A D.obj.carrier a})
+        (Ideal.mem_span_singleton_self _))
   have : IsHausdorff (Ideal.span {algebraMap A (D.obj.carrier ⧸ K) a}) (D.obj.carrier ⧸ K) :=
     IsHausdorff.of_le_jacobson _ _ hjac
   set q := Ideal.Quotient.mkₐ A K

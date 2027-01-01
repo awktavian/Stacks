@@ -9,7 +9,7 @@ public import StacksFrontier.CategoryTheory.Sites.Modules.RingedSite
 This is the counit half of the graded pullback-pushforward adjunction, and part (3) of Stacks 0FQX,
 with the objects, the morphisms and the sections of the structure sheaf of the ringed topos in
 three unrelated universes, so that it applies to
-`AlgebraicGeometry.Space.smallEtaleRingedTopos`, a `AlgebraicGeometry.RingedTopos.{u, u + 1, u}`.
+`AlgebraicGeometry.Space.smallEtaleRingedTopos`, a `AlgebraicGeometry.RingedSite.{u + 1, u, u}`.
 The hypotheses are the original ones together with `CategoryTheory.EssentiallySmall.{w} Y.C`,
 which is what the identification of local sections of a direct image needs.
 
@@ -60,7 +60,7 @@ namespace Stacks.Sheaves.GradedAlgebraEssentiallySmall
 
 universe v u₁ w
 
-variable {X Y : RingedTopos.{v, u₁, w}}
+variable {X Y : RingedSite.{u₁, v, w}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w})]
@@ -673,7 +673,7 @@ the Stacks 03D7 adjunction for sheaves of modules; everything else is
 public noncomputable def gradedAlgebraPullbackPushforwardAdjunction :
     Σ G : SheafOfModules.GradedAlgebra.{w, w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O) ⥤
         SheafOfModules.GradedAlgebra.{w, w} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O),
-      { _adj : (gradedAlgebraPullbackSpecification f.toRingedToposModulesHom).1 ⊣ G //
+      { _adj : (gradedAlgebraPullbackSpecification f.toRingedToposModulesHom).val ⊣ G //
         ∀ A, G.obj A = pushforwardGradedAlgebra f A } :=
   adjunctionOfGradedUnitCounit f (unitApp f)
     (counitApp f) (fun _ _ => rfl) (fun _ _ => rfl)

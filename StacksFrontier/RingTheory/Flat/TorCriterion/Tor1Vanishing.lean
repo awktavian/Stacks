@@ -243,7 +243,6 @@ noncomputable def augX (Pr : ProjectiveResolution (ModuleCat.of R M)) (X : Modul
     ((torPhi Pr.complex).obj X).X 0 ⟶ ModuleCat.of R (X ⊗[R] M) :=
   ModuleCat.ofHom (LinearMap.lTensor X (ModuleCat.Hom.hom (Pr.π.f 0)))
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Right-exactness of `X ⊗ –`: the tensored sequence
 `X ⊗ Pr.X 1 → X ⊗ Pr.X 0 → X ⊗ M` is exact (the augmentation tensored). -/
 theorem augX_exact (Pr : ProjectiveResolution (ModuleCat.of R M)) (X : ModuleCat.{u} R) :
@@ -561,7 +560,6 @@ theorem finsuppLeft_lTensor_sq (ι : Type u) [DecidableEq ι] (S : Type u)
   rw [LinearEquiv.apply_symm_apply] at key
   rw [← key, LinearEquiv.symm_apply_apply]
 
-set_option backward.isDefEq.respectTransparency false in
 open Tor1VanishesAux in
 /-- Exactness in degree `1` of the tensored complex passes to direct sums: if `S ⊗ Pr` is exact at
 degree `1`, so is `(ι →₀ S) ⊗ Pr`. -/
@@ -641,7 +639,7 @@ theorem exists_free_presentation_of_smul_eq_bot
   have htor : Module.IsTorsionBySet R N (I : Set R) := by
     intro n r
     have : (r:R) • (n:N) ∈ I • (⊤ : Submodule R N) :=
-      Submodule.smul_mem_smul r.2 Submodule.mem_top
+      Submodule.smul_mem_smul r.property Submodule.mem_top
     rw [hN] at this; simpa using this
   let hRI : Module (R ⧸ I) N := htor.module
   have hST : IsScalarTower R (R ⧸ I) N := by

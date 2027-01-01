@@ -307,7 +307,7 @@ residue facts mod `mB` that pin `e` to the rank-1 simple-root factor — namely
 faithful `∀ r, r·e = 0 → r = 0`.
 
 This is the Nakayama content: `mA_le_jacobson` together with
-`Submodule.le_of_le_smul_of_le_jacobson_bot` for the cyclic half, and projective-summand
+`Submodule.le_of_le_smul_of_le_jacobson` for the cyclic half, and projective-summand
 splitting together with the bottom form of Nakayama for the faithful half. The mod-`mB`
 hypotheses genuinely encode the rank-1 residue structure, and they fail for `e = 1` with
 `g = X²` over `𝔽₂`, where `ē·B̄ = B̄` has rank 2 so cyclic-mod-`mB` fails. -/
@@ -350,7 +350,7 @@ theorem rootlift_rank1_cyclic_faithful (R : Type) [CommRing R] [IsLocalRing R] (
   set N : Submodule A (AdjoinRoot g) := LinearMap.range p with hN
   have he_in_N : e ∈ N := ⟨1, by simp [hp]⟩
   have hpfix : ∀ n ∈ N, p n = n := (LinearMap.IsIdempotentElem.isProj_range p hpidem).map_id
-  have hIjac : I ≤ Ideal.jacobson (⊥ : Ideal A) := mA_le_jacobson R A
+  have hIjac : I ≤ Ring.jacobson A := (mA_le_jacobson R A).trans_eq Ideal.jacobson_bot
   ----------------------------------------------------------------------------
   -- CYCLIC
   ----------------------------------------------------------------------------
@@ -409,7 +409,7 @@ theorem rootlift_rank1_cyclic_faithful (R : Type) [CommRing R] [IsLocalRing R] (
       rw [hsplit]
       exact Submodule.add_mem _ (Submodule.mem_sup_left hre) (Submodule.mem_sup_right hcIN)
     have hNfg : N.FG := Submodule.fg_range p
-    have hNM : N ≤ M := Submodule.le_of_le_smul_of_le_jacobson_bot hNfg hIjac hkey
+    have hNM : N ≤ M := Submodule.le_of_le_smul_of_le_jacobson hNfg hIjac hkey
     intro y
     have hy : y * e ∈ M := hNM ⟨y, hpe y⟩
     rw [hM, Submodule.mem_span_singleton] at hy
@@ -496,7 +496,7 @@ theorem rootlift_rank1_cyclic_faithful (R : Type) [CommRing R] [IsLocalRing R] (
     rw [hjp_fix k hk] at hmap
     rw [hKeq]
     exact hmap
-  have hKbot : K = ⊥ := Submodule.eq_bot_of_le_smul_of_le_jacobson_bot I K hKfg hKIK hIjac
+  have hKbot : K = ⊥ := Submodule.eq_bot_of_le_smul_of_le_jacobson I K hKfg hKIK hIjac
   intro r hr
   have hrK : r ∈ K := by
     change ψ r = 0; rw [hψa, Algebra.smul_def]; exact hr
@@ -814,22 +814,12 @@ theorem henselian_pair_mA (R : Type) [CommRing R] [HenselianLocalRing R] (A : Ty
     [Algebra R A] [Module.Finite R A] :
     HenselianRing A ((IsLocalRing.maximalIdeal R).map (algebraMap R A)) := by
   -- `HenselianRing.mk` of its two fields:
-  --   `jac` (mA ≤ Jac A) — proved inline by integral lying-over: every maximal Q of A
+  --   `jac` (mA ≤ Jac A) — integral lying-over, `mA_le_jacobson`: every maximal Q of A
   --     contracts to the maximal m of R, so mA ⊆ Q for all maximal Q, hence mA ⊆ Jac A;
   --   `is_henselian` — the standalone lemma `henselian_pair_root_lift`, derived from
   --     `hensel_factorization_over_R`.
   -- Both henselianness and locality of R are load-bearing.
-  refine ⟨?_, henselian_pair_root_lift R A⟩
-  have hint : Algebra.IsIntegral R A := Algebra.IsIntegral.of_finite R A
-  rw [show (⊥ : Ideal A).jacobson = sInf {J : Ideal A | J.IsMaximal} from by
-      rw [Ideal.jacobson]; congr 1; ext J; simp [bot_le]]
-  apply le_sInf
-  intro Q hQ
-  simp only [Set.mem_ofPred_eq] at hQ
-  rw [Ideal.map_le_iff_le_comap]
-  have hmax : (Q.comap (algebraMap R A)).IsMaximal :=
-    Ideal.isMaximal_under_of_isIntegral_of_isMaximal (R := R) Q
-  rw [IsLocalRing.eq_maximalIdeal hmax]
+  exact ⟨(mA_le_jacobson R A).trans_eq Ideal.jacobson_bot, henselian_pair_root_lift R A⟩
 
 /-- **The henselian-pair property in quadratic form.** Single-root Hensel lifting for
 `(A, mA)` in the form needed below: for the monic quadratic `f(T) = T² + b·T + d ∈ A[T]` with

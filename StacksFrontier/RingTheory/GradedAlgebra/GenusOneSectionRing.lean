@@ -299,7 +299,7 @@ theorem mem_orders {m v : ℕ} : v ∈ D.orders m ↔ ∃ a ∈ 𝒜 m, D.ord a 
 
 /-- The dimension of `𝒜 m` is the number of orders of its nonzero elements. -/
 theorem finrank_eq_card_orders (m : ℕ) : Module.finrank k (𝒜 m) = (D.orders m).card := by
-  choose w hw hwo using fun v : D.orders m ↦ D.mem_orders.1 v.2
+  choose w hw hwo using fun v : D.orders m ↦ D.mem_orders.1 v.property
   have hli : LinearIndependent k w := D.linearIndependent_of_ord w (fun _ ↦ m) hw
     (fun v ↦ D.ne_zero_of_ord_eq (hwo v))
     (fun i j _ h ↦ Subtype.ext (by rw [hwo, hwo] at h; exact_mod_cast h))
@@ -465,7 +465,7 @@ theorem aeval_surjective (D : Data 𝒜 3) {x y : A} (hx : x ∈ 𝒜 1) (hxo : 
   intro a
   induction a using DirectSum.Decomposition.inductionOn 𝒜 with
   | zero => exact ⟨0, map_zero _⟩
-  | homogeneous b => exact hdeg _ _ b.2
+  | homogeneous b => exact hdeg _ _ b.property
   | add a b ha hb =>
     obtain ⟨p, rfl⟩ := ha
     obtain ⟨q, rfl⟩ := hb
@@ -478,16 +478,16 @@ theorem linearIndependent_aeval_monomial (D : Data 𝒜 3) {x y : A} (hx : x ∈
     LinearIndependent k fun s : {s : Fin 3 →₀ ℕ // s 0 ≤ 2} ↦
       aeval ![x, y, D.Z] (monomial (s : Fin 3 →₀ ℕ) (1 : k)) := by
   simp only [aeval_monomial_fin_three]
-  refine D.linearIndependent_of_ord _ (fun s ↦ s.1 0 + s.1 1 + s.1 2)
+  refine D.linearIndependent_of_ord _ (fun s ↦ s.val 0 + s.val 1 + s.val 2)
     (fun s ↦ D.mono_mem hx hy _ _ _) (fun s ↦ D.ne_zero_of_ord_eq (D.ord_mono hx hxo hy hyo _ _ _))
     fun s t hdeg hord ↦ ?_
   rw [D.ord_mono hx hxo hy hyo, D.ord_mono hx hxo hy hyo] at hord
-  have hord' : s.1 0 + 3 * s.1 2 = t.1 0 + 3 * t.1 2 := by exact_mod_cast hord
-  have hs := s.2
-  have ht := t.2
-  have h0 : s.1 0 = t.1 0 := by omega
-  have h2 : s.1 2 = t.1 2 := by omega
-  have h1 : s.1 1 = t.1 1 := by omega
+  have hord' : s.val 0 + 3 * s.val 2 = t.val 0 + 3 * t.val 2 := by exact_mod_cast hord
+  have hs := s.property
+  have ht := t.property
+  have h0 : s.val 0 = t.val 0 := by omega
+  have h2 : s.val 2 = t.val 2 := by omega
+  have h1 : s.val 1 = t.val 1 := by omega
   refine Subtype.ext (Finsupp.ext fun i ↦ ?_)
   fin_cases i
   exacts [h0, h1, h2]
@@ -499,7 +499,7 @@ theorem eq_zero_of_aeval_eq_zero (D : Data 𝒜 3) {x y : A} (hx : x ∈ 𝒜 1)
     (hr : ∀ s ∈ r.support, s 0 ≤ 2) (h : aeval ![x, y, D.Z] r = 0) : r = 0 := by
   classical
   have hli := linearIndependent_iff'.1 (linearIndependent_aeval_monomial D hx hxo hy hyo)
-    (r.support.subtype fun s ↦ s 0 ≤ 2) (fun s ↦ r.coeff s.1) (by
+    (r.support.subtype fun s ↦ s 0 ≤ 2) (fun s ↦ r.coeff s.val) (by
       rw [Finset.sum_subtype_of_mem (fun s ↦ r.coeff s • aeval ![x, y, D.Z] (monomial s (1 : k)))
         hr, ← h]
       conv_rhs => rw [r.as_sum]

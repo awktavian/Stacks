@@ -566,7 +566,7 @@ lemma l3_uniformizer [IsDomain (Localization.AtPrime p)]
       rw [← hxgenp, Ideal.map_span, Set.image_singleton, Ideal.span_le, Set.singleton_subset_iff,
         SetLike.mem_coe, show φ (algebraMap R Rp x) = algebraMap R L x from hφeq x, ← hxgenL]
       exact Ideal.mem_span_singleton_self _
-    exact (IsLocalRing.local_hom_TFAE φ).out 3 1 |>.mp hmap
+    exact (IsLocalRing.local_hom_tfae φ).out 3 1 |>.mp hmap
   -- A flat local hom of local rings is faithfully flat, hence injective.
   have : Module.FaithfullyFlat Rp L := Module.FaithfullyFlat.of_flat_of_isLocalHom
   have hinj : Function.Injective (algebraMap Rp L) := FaithfulSMul.algebraMap_injective Rp L

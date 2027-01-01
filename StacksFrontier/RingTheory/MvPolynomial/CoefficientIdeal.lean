@@ -208,7 +208,7 @@ theorem flat_quotientGrading (hK : Monotone K)
     have h2 : g q = 0 ↔ ∀ d, (q : MvPolynomial σ R).coeff d ∈ K' d :=
       coefficientQuotientMap_eq_zero_iff K'
     simp only [LinearMap.mem_ker, h1, h2]
-    exact hmem _ q.2
+    exact hmem _ q.property
   have hgsurj : Function.Surjective g :=
     coefficientQuotientMap_comp_subtype_surjective K' n fun d hd => by rw [hK' d, ite_eq_right hd]
   have hrange : LinearMap.range h = quotientGrading 𝒜 J n := by

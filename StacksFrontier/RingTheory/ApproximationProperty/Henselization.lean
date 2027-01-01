@@ -113,7 +113,7 @@ private theorem exists_aeval_eq_mul {Λ L σ : Type*} [CommRing Λ] [CommRing L]
   suffices ∃ P' : MvPolynomial σ Λ,
       MvPolynomial.map (algebraMap Λ L) P' = C (algebraMap Λ L b) * P by
     obtain ⟨P', hP⟩ := this
-    refine ⟨b, b.2, P', fun w => ?_⟩
+    refine ⟨b, b.property, P', fun w => ?_⟩
     rw [← aeval_map_algebraMap L, hP, map_mul, aeval_C, ← IsScalarTower.algebraMap_apply]
   rw [← Set.mem_range, mem_range_map_iff_coeffs_subset]
   intro c hc
@@ -210,7 +210,7 @@ private theorem hasApproximationProperty_of_ringEquiv
   have hGy : ∀ l : S, aeval y (l : MvPolynomial (Fin s) L) = 0 := by
     intro l
     have hl : (l : MvPolynomial (Fin s) L) ∈ RingHom.ker π.toRingHom :=
-      hS ▸ Ideal.subset_span l.2
+      hS ▸ Ideal.subset_span l.property
     rw [← hψ]
     change φ (π l) = 0
     rw [show π l = 0 from hl, map_zero]

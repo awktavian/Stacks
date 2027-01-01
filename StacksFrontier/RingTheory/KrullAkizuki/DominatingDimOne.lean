@@ -230,7 +230,7 @@ lemma exists_subring_finiteType_height_one_prime
     (IsLocalRing.maximalIdeal R).FG)
   -- G nonempty
   have hGne : G.Nonempty :=
-    Finset.nonempty_iff_ne_empty.mpr fun hGe => hm (by simp [← hG, hGe])
+    Finset.ne_empty_iff_nonempty.mp fun hGe => hm (by simp [← hG, hGe])
   -- argmax
   obtain ⟨x, hxG, hxmax⟩ :=
     Finset.exists_max_image G (fun g => V.valuation (algebraMap R K g)) hGne
@@ -307,7 +307,7 @@ lemma range_le_ofPrime_of_comap_eq_maximalIdeal
     rwa [← h]
   -- Hence `R → S_q` is a local ring homomorphism.
   have hlocalg : IsLocalHom (algebraMap R Sq) :=
-    ((IsLocalRing.local_hom_TFAE (algebraMap R Sq)).out 4 1).mp hcomapSq.ge
+    ((IsLocalRing.local_hom_tfae (algebraMap R Sq)).out 4 1).mp hcomapSq.ge
   -- Unfold the domination relation: an inclusion of subrings plus locality.
   rw [LocalSubring.le_def]
   refine ⟨hincl, ⟨fun x hx => ?_⟩⟩

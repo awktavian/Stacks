@@ -147,7 +147,7 @@ noncomputable instance decomposition : DirectSum.Decomposition (summand A) where
     induction x using DirectSum.induction_on with
     | zero => simp
     | of i a =>
-        obtain ⟨b, hb⟩ := a.2
+        obtain ⟨b, hb⟩ := a.property
         rw [DirectSum.coeAddMonoidHom_of, ← hb, decomposeHom_of]
         exact congrArg _ (Subtype.ext hb)
     | add x y hx hy => rw [map_add, map_add, hx, hy]

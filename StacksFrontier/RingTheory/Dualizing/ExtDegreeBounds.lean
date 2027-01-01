@@ -202,7 +202,7 @@ private lemma finiteLength_of_supportDim_zero
     refine ⟨n, ?_⟩
     rw [Submodule.mem_torsionBySet_iff]
     intro a
-    exact Module.mem_annihilator.mp (hn a.2) x
+    exact Module.mem_annihilator.mp (hn a.property) x
   exact (isFiniteLength_maximalIdealPowerTorsion A M).of_surjective (f := T.subtype)
     fun x => ⟨⟨x, by simp [hTtop]⟩, rfl⟩
 
@@ -358,7 +358,7 @@ private theorem positive_ext_subsingleton
     Subsingleton (DerivedCategory.Ext
       ((DerivedCategory.singleFunctor (ModuleCat.{max v u} A) 0).obj (ModuleCat.of A M)) K i) := by
   induction d using Nat.strong_induction_on generalizing M i with
-  | h d ih =>
+  | ind d ih =>
     by_cases hd0 : d = 0
     · subst d
       exact finiteLength_ext_subsingleton_of_ne_zero K hK
@@ -393,7 +393,7 @@ private theorem ext_lower_bound_of_nontrivial
       ((DerivedCategory.singleFunctor (ModuleCat.{max v u} A) 0).obj (ModuleCat.of A M)) K i)) :
     -(d : ℤ) ≤ i := by
   induction d using Nat.strong_induction_on generalizing M i with
-  | h d ih =>
+  | ind d ih =>
     by_cases hi0 : i = 0
     · omega
     by_cases hd0 : d = 0

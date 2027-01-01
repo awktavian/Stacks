@@ -41,7 +41,7 @@ why both are needed — and it is the one that *composes*
 (`AlgebraicGeometry.RingedToposHom.comp`). Since Stacks 04IC's 2-morphisms are used precisely to
 say that a diagram of composites commutes, the second half of this file gives Stacks 04IC for
 that structure, with the compatibility equation written against
-`AlgebraicGeometry.RingedTopos.forgetRing`, which forgets from `CommRingCat`, the level at which
+`AlgebraicGeometry.RingedSite.forgetRing`, which forgets from `CommRingCat`, the level at which
 the canonical structure map lives.
 
 A 2-morphism of topoi is a transformation of the direct-image functors, and those act on sheaves
@@ -68,7 +68,7 @@ universe v u w v' u' w'
 
 namespace Stacks.Sheaves.RingedToposModules
 
-variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
+variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w'}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
   [X.J.HasSheafCompose (forget RingCat.{w})]
@@ -125,7 +125,7 @@ open Stacks.Sheaves.ToposPushforward
 
 universe v₁ u₁ w₁ v₂ u₂ w₂ v₃ u₃ w₃ v₄ u₄ w₄
 
-variable {A : RingedTopos.{v₁, u₁, w₁}} {B : RingedTopos.{v₂, u₂, w₂}}
+variable {A : RingedSite.{u₁, v₁, w₁}} {B : RingedSite.{u₂, v₂, w₂}}
   [A.J.HasSheafCompose (forget RingCat.{w₁})]
   [B.J.HasSheafCompose (forget RingCat.{w₂})]
   [A.J.HasSheafCompose (forget₂ CommRingCat.{w₁} RingCat.{w₁})]
@@ -264,7 +264,7 @@ either way. -/
 
 section Whiskering
 
-variable {C : RingedTopos.{v₃, u₃, w₃}} {D : RingedTopos.{v₄, u₄, w₄}}
+variable {C : RingedSite.{u₃, v₃, w₃}} {D : RingedSite.{u₄, v₄, w₄}}
   [C.J.HasSheafCompose (forget RingCat.{w₃})]
   [D.J.HasSheafCompose (forget RingCat.{w₄})]
   [C.J.HasSheafCompose (forget₂ CommRingCat.{w₃} RingCat.{w₃})]

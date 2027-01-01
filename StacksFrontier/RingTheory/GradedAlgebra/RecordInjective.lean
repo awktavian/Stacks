@@ -73,7 +73,7 @@ theorem comparison_mem_smul_top (π : Q →+* P) (I : Ideal A) (θ : (↥I) ⊗[
   | tmul b m =>
       obtain ⟨y, rfl⟩ := hπsurj m
       rw [hθ b y]
-      exact Submodule.smul_mem_smul b.2 Submodule.mem_top
+      exact Submodule.smul_mem_smul b.property Submodule.mem_top
   | add ξ η hξ hη => rw [map_add]; exact Submodule.add_mem _ hξ hη
 
 end Comparison
@@ -228,7 +228,7 @@ theorem exists_algEquiv_of_squareZeroRecord_eq (gradingP : ℕ → Submodule k P
     obtain ⟨θdi, hcompat, -, -⟩ := exists_addMonoidHom_tmul_smul_grading gradingP gradingQ
       (TrivSqZeroExt.fstHom k k M) π _ hIsq hIker hπmem hπsmul hπsurj hπker θ hθ (d i)
     rw [← hcompat]
-    exact (θdi (p i)).2
+    exact (θdi (p i)).property
   have hptop : ∀ i, θ (LinearMap.lTensor _ (gradingP (d i)).subtype (p i)) ∈
       RingHom.ker (TrivSqZeroExt.fstHom k k M) • (⊤ : Submodule (TrivSqZeroExt k M) Q) :=
     fun i => comparison_mem_smul_top π _ θ hθ hπsurj _

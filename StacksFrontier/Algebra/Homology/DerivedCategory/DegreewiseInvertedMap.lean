@@ -54,16 +54,14 @@ section Naturality
 variable {C : Type*} [Category* C] [HasZeroMorphisms C] [HasZeroObject C]
   {K L : CochainComplex C ℤ} (φ : K ⟶ L)
 
-attribute [local instance] mono_ιStupidTrunc
-
 /-- **The comparisons of the stupid filtration are natural in the complex.** Both composites are
 determined by their composites with the monomorphism `σ^{≥a}L ⟶ L`. -/
 lemma stupidTruncMap_stupidTruncGEMapLE {a b : ℤ} (h : a ≤ b) :
     stupidTruncMap φ (embeddingUpIntGE b) ≫ stupidTruncGEMapLE L h =
       stupidTruncGEMapLE K h ≫ stupidTruncMap φ (embeddingUpIntGE a) := by
   apply (cancel_mono (ιStupidTrunc L (embeddingUpIntGE a))).1
-  rw [Category.assoc, stupidTruncGEMapLE_ι, stupidTruncMap_ιStupidTrunc, Category.assoc,
-    stupidTruncMap_ιStupidTrunc, ← Category.assoc, stupidTruncGEMapLE_ι]
+  rw [Category.assoc, stupidTruncGEMapLE_ι, ιStupidTrunc_naturality, Category.assoc,
+    ιStupidTrunc_naturality, ← Category.assoc, stupidTruncGEMapLE_ι]
 
 /-- **The projection of the stupid filtration onto its bottom term is natural in the complex.** -/
 lemma stupidTruncMap_stupidTruncGEπ (p : ℤ) :
@@ -120,8 +118,6 @@ variable {A : Type*} [Category* A] [Abelian A] [HasDerivedCategory A]
   {D : Type*} [Category* D] [HasZeroObject D] [Preadditive D] [HasShift D ℤ]
   [∀ n : ℤ, (shiftFunctor D n).Additive] [Pretriangulated D]
   (Φ : DerivedCategory A ⥤ D) [Φ.CommShift ℤ] [Φ.IsTriangulated]
-
-attribute [local instance] mono_ιStupidTrunc
 
 /-- The morphism of distinguished triangles of the `p`-th stupid filtration step induced by a
 morphism of complexes. -/
@@ -203,7 +199,7 @@ theorem isIso_map_Q_map_of_isIso_map_singleFunctor_map {K L : CochainComplex A �
     absurd ((min_le_right aK aL).trans (haL h)) (by omega)
   have hsq : φ = inv (ιStupidTrunc K (embeddingUpIntGE a)) ≫
       stupidTruncMap φ (embeddingUpIntGE a) ≫ ιStupidTrunc L (embeddingUpIntGE a) := by
-    rw [stupidTruncMap_ιStupidTrunc, IsIso.inv_hom_id_assoc]
+    rw [ιStupidTrunc_naturality, IsIso.inv_hom_id_assoc]
   have htr := trunc ((b - a).toNat + 1) a (by omega)
   rw [hsq, DerivedCategory.Q.map_comp, DerivedCategory.Q.map_comp, Φ.map_comp, Φ.map_comp]
   have h1 : IsIso (Φ.map (DerivedCategory.Q.map

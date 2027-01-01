@@ -257,7 +257,7 @@ lemma existsUnique_extendOfFactors (β : BilinearMap M N P) (hfac : Factors α �
   set S := Presheaf.imageSieve φ a
   have hSmem : S ∈ J X.unop := Presheaf.imageSieve_mem J φ a
   have hPtype : Presheaf.IsSheaf J (P.presheaf ⋙ forget AddCommGrpCat.{w₃}) :=
-    ((sheafCompose J (forget AddCommGrpCat.{w₃})).obj ⟨P.presheaf, hP⟩).2
+    ((sheafCompose J (forget AddCommGrpCat.{w₃})).obj ⟨P.presheaf, hP⟩).property
   choose m hm using fun (Y : C) (f : Y ⟶ X.unop) (hf : S f) => imageSieve_apply α a f hf
   have hfam : Presieve.FamilyOfElements.Compatible
       (P := P.presheaf ⋙ forget AddCommGrpCat.{w₃}) (R := S.arrows)

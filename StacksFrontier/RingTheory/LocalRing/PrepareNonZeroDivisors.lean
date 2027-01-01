@@ -177,7 +177,7 @@ theorem exists_isRegular_span_singleton_eq_of_invertible
         apply e.injective
         simp
       simpa [smul_eq_mul, mul_comm] using congrArg (fun z : I => (z : S)) hy
-    · exact (by simpa using hx : x = (e.symm 1 : S)) ▸ (e.symm 1).2
+    · exact (by simpa using hx : x = (e.symm 1 : S)) ▸ (e.symm 1).property
 
 /-- Dividing the common generator out of a pair. If `a` and `b` are regular and together generate
 the same ideal as a single element `t`, then `t` is regular, `a = t * a'` and `b = t * b'` with

@@ -92,15 +92,15 @@ def homologyLinearEquivHcohom (hf : IsRegular f) (j : ℤ) :
         constructor
         · rintro ⟨y, ⟨z, hz⟩, rfl⟩
           refine ⟨z, ?_⟩
-          change (M.d j).mulVecLin z = y.1
+          change (M.d j).mulVecLin z = y.val
           rwa [← toCochainComplex_d_hom]
         · rintro ⟨z, hz⟩
-          refine ⟨⟨x.1, ?_⟩, ⟨z, ?_⟩, rfl⟩
-          · have h := x.2
-            change (M.d (j + 1)).mulVecLin x.1 = 0 at h
-            change (M.toCochainComplex.d (j + 1) (j + 1 + 1)).hom x.1 = 0
+          refine ⟨⟨x.val, ?_⟩, ⟨z, ?_⟩, rfl⟩
+          · have h := x.property
+            change (M.d (j + 1)).mulVecLin x.val = 0 at h
+            change (M.toCochainComplex.d (j + 1) (j + 1 + 1)).hom x.val = 0
             rwa [toCochainComplex_d_hom]
-          · change (M.toCochainComplex.d j (j + 1)).hom z = x.1
+          · change (M.toCochainComplex.d j (j + 1)).hom z = x.val
             rwa [toCochainComplex_d_hom])))
 
 /-- The décalage terms of the cochain complex of a bounded complex are the décalage terms of the
@@ -113,21 +113,21 @@ theorem term_toCochainComplex_eq (i : ℤ) :
 def etaCyclesEquivZeta (hf : IsRegular f) (j : ℤ) :
     LinearMap.ker ((etaObject f M.toCochainComplex).sc' j (j + 1) (j + 1 + 1)).g.hom ≃ₗ[A]
       Zeta (boundedFTFComplex M hf) j where
-  toFun x := ⟨x.1.1, by
-    refine ⟨term_toCochainComplex_eq M (j + 1) ▸ x.1.2, ?_⟩
-    have h := x.2
-    change ((etaObject f M.toCochainComplex).d (j + 1) (j + 1 + 1)).hom x.1 = 0 at h
+  toFun x := ⟨x.val.val, by
+    refine ⟨term_toCochainComplex_eq M (j + 1) ▸ x.val.property, ?_⟩
+    have h := x.property
+    change ((etaObject f M.toCochainComplex).d (j + 1) (j + 1 + 1)).hom x.val = 0 at h
     rw [etaObject_d] at h
     have h' := congrArg Subtype.val h
-    change EtaPow.fLoc f (M.toCochainComplex.d (j + 1) (j + 1 + 1)).hom x.1.1 = 0 at h'
+    change EtaPow.fLoc f (M.toCochainComplex.d (j + 1) (j + 1 + 1)).hom x.val.val = 0 at h'
     rwa [toCochainComplex_d_hom] at h'⟩
-  invFun z := ⟨⟨z.1, (term_toCochainComplex_eq M (j + 1)).symm ▸ z.2.1⟩, by
+  invFun z := ⟨⟨z.val, (term_toCochainComplex_eq M (j + 1)).symm ▸ z.property.1⟩, by
     change ((etaObject f M.toCochainComplex).d (j + 1) (j + 1 + 1)).hom _ = 0
     rw [etaObject_d]
     refine Subtype.ext ?_
-    change EtaPow.fLoc f (M.toCochainComplex.d (j + 1) (j + 1 + 1)).hom z.1 = 0
+    change EtaPow.fLoc f (M.toCochainComplex.d (j + 1) (j + 1 + 1)).hom z.val = 0
     rw [toCochainComplex_d_hom]
-    exact z.2.2⟩
+    exact z.property.2⟩
   left_inv _ := rfl
   right_inv _ := rfl
   map_add' _ _ := rfl
@@ -147,19 +147,19 @@ def etaHomologyLinearEquivHeta (hf : IsRegular f) (j : ℤ) :
           Submodule.subtype_apply, LinearMap.mem_range, LinearEquiv.coe_coe]
         constructor
         · rintro ⟨y, ⟨w, hw⟩, rfl⟩
-          refine ⟨w.1, (term_toCochainComplex_eq M j) ▸ w.2, ?_⟩
+          refine ⟨w.val, (term_toCochainComplex_eq M j) ▸ w.property, ?_⟩
           have h := congrArg Subtype.val hw
-          change (((etaObject f M.toCochainComplex).d j (j + 1)).hom w).1 = _ at h
+          change (((etaObject f M.toCochainComplex).d j (j + 1)).hom w).val = _ at h
           rw [etaObject_d] at h
-          change EtaPow.fLoc f (M.toCochainComplex.d j (j + 1)).hom w.1 = _ at h
+          change EtaPow.fLoc f (M.toCochainComplex.d j (j + 1)).hom w.val = _ at h
           rwa [toCochainComplex_d_hom] at h
         · rintro ⟨w, hw, hwx⟩
           refine ⟨(etaCyclesEquivZeta M hf j).symm x,
             ⟨⟨w, (term_toCochainComplex_eq M j).symm ▸ hw⟩, Subtype.ext ?_⟩,
             LinearEquiv.apply_symm_apply _ _⟩
-          change (((etaObject f M.toCochainComplex).d j (j + 1)).hom _).1 = x.1
+          change (((etaObject f M.toCochainComplex).d j (j + 1)).hom _).val = x.val
           rw [etaObject_d]
-          change EtaPow.fLoc f (M.toCochainComplex.d j (j + 1)).hom w = x.1
+          change EtaPow.fLoc f (M.toCochainComplex.d j (j + 1)).hom w = x.val
           rwa [toCochainComplex_d_hom])))
 
 /-- A surjective linear map whose kernel is killed by `f` becomes bijective after localizing at a

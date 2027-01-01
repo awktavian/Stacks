@@ -102,7 +102,7 @@ public noncomputable def component (𝒜 : ℕ → Submodule R A) [GradedAlgebra
 /-- The degree-`m` component of `x` lies in `𝒜 m`. -/
 public theorem component_mem (𝒜 : ℕ → Submodule R A) [GradedAlgebra 𝒜] (m : ℕ) (x : A) :
     component 𝒜 m x ∈ 𝒜 m :=
-  (DirectSum.decompose 𝒜 x m).2
+  (DirectSum.decompose 𝒜 x m).property
 
 /-- Taking the degree-`m` component is additive. -/
 public theorem component_add (𝒜 : ℕ → Submodule R A) [GradedAlgebra 𝒜] (m : ℕ) (x y : A) :
@@ -175,9 +175,9 @@ public theorem component_map (𝒜 : ℕ → Submodule R A) [GradedAlgebra 𝒜]
   | @homogeneous n y =>
       by_cases hmn : m = n
       · subst hmn
-        rw [component_of_mem_same ℬ y.2, component_of_mem_same 𝒜 (hE m y y.2)]
-      · rw [component_of_mem_ne ℬ y.2 hmn, map_zero,
-          component_of_mem_ne 𝒜 (hE n y y.2) hmn]
+        rw [component_of_mem_same ℬ y.property, component_of_mem_same 𝒜 (hE m y y.property)]
+      · rw [component_of_mem_ne ℬ y.property hmn, map_zero,
+          component_of_mem_ne 𝒜 (hE n y y.property) hmn]
   | add y y' hy hy' =>
       rw [component_add, map_add, map_add, component_add, hy, hy']
 
@@ -356,13 +356,13 @@ private theorem mem_grade_zero_of_mem_stage_empty (γ : DividedPowerStructure A�
 private noncomputable def stageEmptyFun (γ : DividedPowerStructure Aᵢ) (ι : P →ₐ[R] A)
     (f : P →ₐ[R] D) {J : Type w} (T : J → A)
     (x : finiteVariableStage γ ι T (∅ : Finset J)) : D :=
-  f (exists_coefficient_of_mem_stage_empty γ ι T x.2).choose
+  f (exists_coefficient_of_mem_stage_empty γ ι T x.property).choose
 
 private theorem stageEmptyFun_eq (γ : DividedPowerStructure Aᵢ) {ι : P →ₐ[R] A}
     (hinj : Function.Injective ι) (f : P →ₐ[R] D) {J : Type w} (T : J → A)
     (x : finiteVariableStage γ ι T (∅ : Finset J)) {p : P} (hp : ι p = (x : A)) :
     stageEmptyFun γ ι f T x = f p := by
-  have hc := (exists_coefficient_of_mem_stage_empty γ ι T x.2).choose_spec
+  have hc := (exists_coefficient_of_mem_stage_empty γ ι T x.property).choose_spec
   exact congrArg f (hinj (hc.trans hp.symm))
 
 /-- The lift over the empty stage: the stage is the image of the coefficient algebra, so the
@@ -377,15 +377,15 @@ private noncomputable def stageEmptyLift (γ : DividedPowerStructure Aᵢ) {ι :
     rw [stageEmptyFun_eq γ hinj f T _ (p := 0) (by rw [map_zero]; rfl), map_zero]
   map_mul' := by
     intro x y
-    obtain ⟨p, hp⟩ := exists_coefficient_of_mem_stage_empty γ ι T x.2
-    obtain ⟨q, hq⟩ := exists_coefficient_of_mem_stage_empty γ ι T y.2
+    obtain ⟨p, hp⟩ := exists_coefficient_of_mem_stage_empty γ ι T x.property
+    obtain ⟨q, hq⟩ := exists_coefficient_of_mem_stage_empty γ ι T y.property
     rw [stageEmptyFun_eq γ hinj f T x hp, stageEmptyFun_eq γ hinj f T y hq,
       stageEmptyFun_eq γ hinj f T (x * y) (p := p * q)
         (by rw [map_mul, hp, hq]; rfl), map_mul]
   map_add' := by
     intro x y
-    obtain ⟨p, hp⟩ := exists_coefficient_of_mem_stage_empty γ ι T x.2
-    obtain ⟨q, hq⟩ := exists_coefficient_of_mem_stage_empty γ ι T y.2
+    obtain ⟨p, hp⟩ := exists_coefficient_of_mem_stage_empty γ ι T x.property
+    obtain ⟨q, hq⟩ := exists_coefficient_of_mem_stage_empty γ ι T y.property
     rw [stageEmptyFun_eq γ hinj f T x hp, stageEmptyFun_eq γ hinj f T y hq,
       stageEmptyFun_eq γ hinj f T (x + y) (p := p + q)
         (by rw [map_add, hp, hq]; rfl), map_add]
@@ -398,7 +398,7 @@ private theorem isStageLift_stageEmptyLift (γ : DividedPowerStructure Aᵢ) {ι
   refine ⟨fun p hp => stageEmptyFun_eq γ hinj f T ⟨ι p, hp⟩ rfl, ?_, ?_, ?_⟩
   · exact fun j _ hjS => absurd hjS (Finset.notMem_empty j)
   · intro m x hx
-    obtain ⟨p, hp⟩ := exists_coefficient_of_mem_stage_empty γ ι T x.2
+    obtain ⟨p, hp⟩ := exists_coefficient_of_mem_stage_empty γ ι T x.property
     have hval : stageEmptyLift γ hinj f T x = f p := stageEmptyFun_eq γ hinj f T x hp
     rw [hval]
     by_cases hm : m = 0
@@ -411,7 +411,7 @@ private theorem isStageLift_stageEmptyLift (γ : DividedPowerStructure Aᵢ) {ι
       rw [hp0, map_zero]
       exact Submodule.zero_mem _
   · intro n x y hx hy
-    have h0 : (x : A) ∈ Aᵢ 0 := mem_grade_zero_of_mem_stage_empty γ ι hι T x.2
+    have h0 : (x : A) ∈ Aᵢ 0 := mem_grade_zero_of_mem_stage_empty γ ι hι T x.property
     have hx0 : (x : A) = 0 := by
       rcases positiveEven_homogeneous_eq_zero_or_grade Aᵢ h0 hx with hz | ⟨k, hk⟩
       · exact hz
@@ -611,7 +611,7 @@ public theorem existsUnique_restrictedStageGradedDividedPowerPolynomial_map
       (y : finiteVariableStage γ ι h.generator U), (x : A) = (y : A) → F S x = F U y := by
     intro S U x y hxy
     have hxV : (x : A) ∈ finiteVariableStage γ ι h.generator (S ∪ U) :=
-      finiteVariableStage_le_of_subset γ ι h.generator Finset.subset_union_left x.2
+      finiteVariableStage_le_of_subset γ ι h.generator Finset.subset_union_left x.property
     have h1 := isStageLift_agree γ ι δ f h.generator t
       (Finset.subset_union_left (s₂ := U)) (hF S) (hF (S ∪ U)) x ⟨(x : A), hxV⟩ rfl
     have h2 := isStageLift_agree γ ι δ f h.generator t

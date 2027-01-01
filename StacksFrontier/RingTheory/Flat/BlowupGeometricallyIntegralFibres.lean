@@ -574,7 +574,7 @@ private theorem mkLinearMap_atPrime_eq_zero_of_atExtended_eq_zero {R S : Type u}
   obtain ⟨s, hsx⟩ := (IsLocalizedModule.eq_zero_iff
     (Ideal.map (algebraMap R S) p).primeCompl
     (LocalizedModule.mkLinearMap (Ideal.map (algebraMap R S) p).primeCompl S)).mp hx
-  have hinj := Module.Projective.injective_lsmul_localizedModule p hdom (s := (s : S)) s.2
+  have hinj := Module.Projective.injective_lsmul_localizedModule p hdom (s := (s : S)) s.property
   have hmap : (LocalizedModule.map p.primeCompl
       ((LinearMap.lsmul S S (s : S)).restrictScalars R))
         (LocalizedModule.mkLinearMap p.primeCompl S x) =
@@ -617,7 +617,7 @@ private theorem mkLinearMap_away_eq_zero_of_atPrime_eq_zero {R M : Type*} [CommR
   have _ : p.IsPrime := hp
   obtain ⟨s, hsx⟩ := (IsLocalizedModule.eq_zero_iff p.primeCompl
     (LocalizedModule.mkLinearMap p.primeCompl M)).mp (h p hp hf)
-  exact s.2 (hIp ((Submodule.mem_annihilator_span_singleton x s.1).mpr hsx))
+  exact s.property (hIp ((Submodule.mem_annihilator_span_singleton x s.val).mpr hsx))
 
 /-- **The lower Fitting ideal of `M` is `f`-power torsion.**  Under the hypotheses of Stacks
 Tag 0810, every element of `Fit_{r-1}(M)` dies in the localization of `S` away from `f`. -/

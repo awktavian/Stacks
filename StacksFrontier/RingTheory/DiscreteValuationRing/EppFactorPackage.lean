@@ -139,7 +139,7 @@ factor. -/
 theorem isIntegral_algebraMap_factor (x : integralClosure A K₁) :
     IsIntegral B (algebraMap K₁ E (x : K₁)) :=
   IsIntegral.map_of_comp_eq (algebraMap A B) (algebraMap K₁ E)
-    (algebraMap_factor_comp_eq A B K₁ E) x.2
+    (algebraMap_factor_comp_eq A B K₁ E) x.property
 
 /-- **The horizontal map of the per-factor package.**
 

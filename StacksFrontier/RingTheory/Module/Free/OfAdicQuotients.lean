@@ -123,8 +123,8 @@ theorem mem_of_sum_smul_eq_zero
       rw [Submodule.comap_map_mkQ, Submodule.comap_top, sup_comm] at hc
       exact hc.ge
     refine hmin j (le_antisymm le_top ?_)
-    refine Submodule.le_of_le_smul_of_le_jacobson_bot (I := IsLocalRing.maximalIdeal R)
-      Module.Finite.fg_top (IsLocalRing.maximalIdeal_le_jacobson ⊥) (hsup.trans ?_)
+    refine Submodule.le_of_le_smul_of_le_jacobson (I := IsLocalRing.maximalIdeal R)
+      Module.Finite.fg_top (IsLocalRing.ringJacobson_eq_maximalIdeal R).ge (hsup.trans ?_)
     exact sup_le_sup_left (Submodule.smul_mono_left (IsLocalRing.le_maximalIdeal hJ)) _
   have hli' : LinearIndependent (R ⧸ J) v' :=
     linearIndependent_of_free_of_minimal_span_eq_top v' hsp' hmin'

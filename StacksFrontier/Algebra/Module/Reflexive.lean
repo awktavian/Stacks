@@ -46,9 +46,6 @@ public import StacksFrontier.Algebra.Module.DepthRegularElement
 
 @[expose] public section
 
-set_option backward.isDefEq.respectTransparency false
-set_option maxRecDepth 4096
-
 universe u v w x
 
 /-!
@@ -244,7 +241,7 @@ private lemma finite_lift_of_isLocalizedModule_of_injective
     LinearMap.range_eq_top.mp (by rw [Finsupp.range_linearCombination, Subtype.range_val, ← hσ])
   choose q hq using IsLocalizedModule.surj S f
   let i : σ → N := fun x ↦
-    (∏ j ∈ σ.erase x.1, (q (g j)).2) • (q (g x)).1
+    (∏ j ∈ σ.erase x.val, (q (g j)).2) • (q (g x)).1
   let s₀ := ∏ j ∈ σ, (q (g j)).2
   have hi : f ∘ₗ Finsupp.linearCombination R i = (s₀ • g) ∘ₗ π := by
     ext j
@@ -377,7 +374,7 @@ private lemma dualEval_isTorsion_and_injective_iff
     have hbx : b x = 0 :=
       eq_zero_of_dualMap_dualMap_eval_eq_zero b (Module.eval_apply_injective R)
         (by rw [hx, map_zero])
-    have h := LinearMap.congr_fun hab x.1
+    have h := LinearMap.congr_fun hab x.val
     rw [LinearMap.comp_apply, hbx, map_zero, LinearMap.smul_apply] at h
     exact h.symm
   have hcoker : ∀ x : Module.Dual R (Module.Dual R M),
@@ -923,7 +920,7 @@ private lemma depth_localized_eq_zero_iff_mem_associatedPrimes
         associatedPrimes (Localization.AtPrime p) (LocalizedModule p.primeCompl M) by
       constructor
       · rintro ⟨q, hq, hqle⟩
-        exact ((IsLocalRing.maximalIdeal.isMaximal _).eq_of_le hq.1.ne_top hqle) ▸ hq
+        exact ((IsLocalRing.maximalIdeal.isMaximal _).eq_of_le hq.toIsPrime.ne_top hqle) ▸ hq
       · intro hq
         exact ⟨_, hq, le_rfl⟩]
   exact maximalIdeal_mem_associatedPrimes_localized_iff p
@@ -967,7 +964,7 @@ private theorem bijective_of_local_depth_of_finite_target
   by_contra hQ
   have : Nontrivial Q := not_subsingleton_iff_nontrivial.mp hQ
   obtain ⟨p, hpQ⟩ := associatedPrimes.nonempty R Q
-  have hp : p.IsPrime := hpQ.1
+  have hp : p.IsPrime := hpQ.toIsPrime
   let Rp := Localization.AtPrime p
   let Mp := LocalizedModule p.primeCompl M
   let Np := LocalizedModule p.primeCompl N
@@ -1111,7 +1108,7 @@ private lemma depth_localized_eq_zero_of_isAssociatedPrime
     rw [← (LocalizedModule.mkLinearMap p.primeCompl M).map_smul, hk, map_zero]
   obtain ⟨t, ht⟩ := (IsLocalizedModule.eq_zero_iff p.primeCompl
     (LocalizedModule.mkLinearMap p.primeCompl M)).mp hzero
-  exact t.2 (hcol (Submodule.mem_colon_singleton.mpr (Submodule.mem_bot R |>.mpr ht)))
+  exact t.property (hcol (Submodule.mem_colon_singleton.mpr (Submodule.mem_bot R |>.mpr ht)))
 
 /-- **Stacks Tag 0AV9.** A map from a finite nonzero module to a torsion-free module over a
 Noetherian domain is bijective if, at every prime, either its localization is bijective or the
@@ -1146,7 +1143,7 @@ theorem bijective_of_bijective_localized_or_depth_two_of_isTorsionFree
           (LocalizedModule.mkLinearMap (⊥ : Ideal R).primeCompl M)).mp heq
         exact hm ((smul_eq_zero.mp ht).resolve_left (by
           intro ht0
-          exact t.2 (Ideal.mem_bot.mpr ht0)))⟩⟩
+          exact t.property (Ideal.mem_bot.mpr ht0)))⟩⟩
     have hzero : Module.depth (Localization.AtPrime (⊥ : Ideal R))
         (IsLocalRing.maximalIdeal (Localization.AtPrime (⊥ : Ideal R)))
         (LocalizedModule (⊥ : Ideal R).primeCompl M) = 0 := by
@@ -1752,9 +1749,6 @@ reflexive `(S₂)` module over it. -/
 
 open scoped Pointwise
 
-set_option synthInstance.maxHeartbeats 400000 in
--- Instances for the subalgebra `k[1, y, x², xy, x³]` and for its ideals unfold through
--- several coercion layers, which exhausts the default instance-search budget.
 /-- The subalgebra `k[1, y, x², xy, x³]` of `k[x, y]` is Noetherian. -/
 private theorem adjoin_isNoetherianRing (k : Type u) [Field k] :
     IsNoetherianRing
@@ -1774,9 +1768,6 @@ private theorem adjoin_isNoetherianRing (k : Type u) [Field k] :
   rw [← hs]
   exact isNoetherianRing_of_fg (Subalgebra.fg_adjoin_finset s)
 
-set_option synthInstance.maxHeartbeats 400000 in
--- Instances for the subalgebra `k[1, y, x², xy, x³]` and for its ideals unfold through
--- several coercion layers, which exhausts the default instance-search budget.
 /-- The polynomial ring `k[x, y]` is a finite module over the subalgebra
 `k[1, y, x², xy, x³]`. -/
 private theorem adjoin_polynomial_finite (k : Type u) [Field k] :
@@ -1820,9 +1811,6 @@ private theorem adjoin_polynomial_finite (k : Type u) [Field k] :
         · exact hq.mul hyi
   · exact hfin
 
-set_option synthInstance.maxHeartbeats 400000 in
--- Instances for the subalgebra `k[1, y, x², xy, x³]` and for its ideals unfold through
--- several coercion layers, which exhausts the default instance-search budget.
 /-- The polynomial ring is spanned over the subalgebra by `1` and `x`. -/
 private theorem adjoin_polynomial_span (k : Type u) [Field k] :
     let P := MvPolynomial (Fin 2) k
@@ -1867,9 +1855,6 @@ private theorem adjoin_polynomial_span (k : Type u) [Field k] :
       · exact hmulx q hq
       · exact hmuly q hq
 
-set_option synthInstance.maxHeartbeats 400000 in
--- Instances for the subalgebra `k[1, y, x², xy, x³]` and for its ideals unfold through
--- several coercion layers, which exhausts the default instance-search budget.
 /-- An `R`-linear functional on the polynomial ring is multiplication by its value at `1`.
 The relation `x² · x = x³ · 1` forces the same relation on its values. -/
 private theorem dual_adjoin_polynomial_mul_apply (k : Type u) [Field k] :
@@ -1920,9 +1905,6 @@ private theorem dual_adjoin_polynomial_mul_apply (k : Type u) [Field k] :
     (f q : P) = (a : P) * (f 1 : P) + (b : P) * (f x : P) := hfq
     _ = (f 1 : P) * q := by rw [← hab', hfx]; ring
 
-set_option synthInstance.maxHeartbeats 400000 in
--- Instances for the subalgebra `k[1, y, x², xy, x³]` and for its ideals unfold through
--- several coercion layers, which exhausts the default instance-search budget.
 /-- Every element of the subalgebra has vanishing `x`-derivative at the origin. -/
 private theorem pderiv_constantCoeff_eq_zero_of_mem_adjoin (k : Type u) [Field k] :
     let P := MvPolynomial (Fin 2) k
@@ -1949,9 +1931,6 @@ private theorem pderiv_constantCoeff_eq_zero_of_mem_adjoin (k : Type u) [Field k
   · intro a b _ _ hda hdb
     simp [map_add, map_mul, hda, hdb]
 
-set_option synthInstance.maxHeartbeats 400000 in
--- Instances for the subalgebra `k[1, y, x², xy, x³]` and for its ideals unfold through
--- several coercion layers, which exhausts the default instance-search budget.
 /-- Every element of the subalgebra differs from its constant coefficient by an element of the
 ideal generated by `y`, `x²`, `xy` and `x³`. -/
 private theorem sub_constantCoeff_mem_adjoinMaxIdeal (k : Type u) [Field k] :
@@ -2022,9 +2001,6 @@ private theorem sub_constantCoeff_mem_adjoinMaxIdeal (k : Type u) [Field k] :
       exact m.add_mem (m.mul_mem_right _ hda) (m.mul_mem_left _ hdb)
   exact hpre r r.property
 
-set_option synthInstance.maxHeartbeats 400000 in
--- Instances for the subalgebra `k[1, y, x², xy, x³]` and for its ideals unfold through
--- several coercion layers, which exhausts the default instance-search budget.
 /-- The ideal generated by `y`, `x²`, `xy` and `x³` consists of the elements of the subalgebra
 with vanishing constant coefficient. -/
 private theorem mem_adjoinMaxIdeal_iff_constantCoeff_eq_zero (k : Type u) [Field k] :
@@ -2057,9 +2033,6 @@ private theorem mem_adjoinMaxIdeal_iff_constantCoeff_eq_zero (k : Type u) [Field
     rw [hr, map_zero, sub_zero] at hs
     exact hs
 
-set_option synthInstance.maxHeartbeats 400000 in
--- Instances for the subalgebra `k[1, y, x², xy, x³]` and for its ideals unfold through
--- several coercion layers, which exhausts the default instance-search budget.
 /-- An element of the subalgebra is carried into it by multiplication by `x` exactly when it lies
 in the ideal generated by `y`, `x²`, `xy` and `x³`. -/
 private theorem mul_x_mem_adjoin_iff_mem_adjoinMaxIdeal (k : Type u) [Field k] :
@@ -2111,9 +2084,6 @@ private theorem mul_x_mem_adjoin_iff_mem_adjoinMaxIdeal (k : Type u) [Field k] :
         rw [h]
         exact R.mul_mem c.property iha
 
-set_option synthInstance.maxHeartbeats 400000 in
--- Instances for the subalgebra `k[1, y, x², xy, x³]` and for its ideals unfold through
--- several coercion layers, which exhausts the default instance-search budget.
 /-- Multiplication by an element of the ideal generated by `y`, `x²`, `xy` and `x³` carries the
 whole polynomial ring into the subalgebra. -/
 private theorem mul_mem_adjoin_of_mem_adjoinMaxIdeal (k : Type u) [Field k] :
@@ -2140,16 +2110,13 @@ private theorem mul_mem_adjoin_of_mem_adjoinMaxIdeal (k : Type u) [Field k] :
   have hbc' : (b : P) + (c : P) * x = q := by
     simpa only [Algebra.smul_def, Subalgebra.algebraMap_apply, mul_one] using hbc
   rw [← hbc']
-  have hab : (↑(↑a : R) : P) * (b : P) ∈ R := R.mul_mem a.1.property b.property
+  have hab : (↑(↑a : R) : P) * (b : P) ∈ R := R.mul_mem a.val.property b.property
   have hac : (↑(↑a : R) : P) * ((c : P) * x) ∈ R := by
     convert R.mul_mem c.property hax using 1
     ring
   convert R.add_mem hab hac using 1
   ring
 
-set_option synthInstance.maxHeartbeats 400000 in
--- Instances for the subalgebra `k[1, y, x², xy, x³]` and for its ideals unfold through
--- several coercion layers, which exhausts the default instance-search budget.
 /-- The `R`-dual of `k[x, y]` is the ideal generated by `y`, `x²`, `xy` and `x³`. -/
 private noncomputable def dualPolynomialEquivAdjoinMaxIdeal (k : Type u) [Field k] :
     let P := MvPolynomial (Fin 2) k
@@ -2283,7 +2250,7 @@ private noncomputable def dualAdjoinMaxIdealEquivPolynomial (k : Type u) [Field 
             ring
           _ = _ := map_smul g _ _
       simpa only [Subalgebra.coe_mul] using congrArg (fun r : R => (r : P)) h
-    have hyprime : Prime y := MvPolynomial.X_prime
+    have hyprime : Prime y := MvPolynomial.prime_X
     have hyx : ¬ y ∣ x := by
       intro hd
       exact (by decide : (1 : Fin 2) ≠ 0) ((MvPolynomial.X_dvd_X).mp hd)
@@ -2306,9 +2273,6 @@ private noncomputable def dualAdjoinMaxIdealEquivPolynomial (k : Type u) [Field 
     apply Subtype.ext
     exact (hg a).symm
 
-set_option synthInstance.maxHeartbeats 400000 in
--- Instances for the subalgebra `k[1, y, x², xy, x³]` and for its ideals unfold through
--- several coercion layers, which exhausts the default instance-search budget.
 /-- The first dual identification sends a functional to its multiplication coefficient. -/
 private theorem dualPolynomialEquivAdjoinMaxIdeal_mul_apply (k : Type u) [Field k] :
     let P := MvPolynomial (Fin 2) k
@@ -2321,9 +2285,6 @@ private theorem dualPolynomialEquivAdjoinMaxIdeal_mul_apply (k : Type u) [Field 
   change (↑(f 1) : P) * q = (↑(f q) : P)
   exact (dual_adjoin_polynomial_mul_apply k f q).symm
 
-set_option synthInstance.maxHeartbeats 400000 in
--- Instances for the subalgebra `k[1, y, x², xy, x³]` and for its ideals unfold through
--- several coercion layers, which exhausts the default instance-search budget.
 /-- The inverse of the second dual identification is multiplication on the conductor. -/
 private theorem dualAdjoinMaxIdealEquivPolynomial_symm_apply (k : Type u) [Field k] :
     let P := MvPolynomial (Fin 2) k
@@ -2336,9 +2297,6 @@ private theorem dualAdjoinMaxIdealEquivPolynomial_symm_apply (k : Type u) [Field
   intro P x y R _m q a
   rfl
 
-set_option synthInstance.maxHeartbeats 400000 in
--- Instances for the subalgebra `k[1, y, x², xy, x³]` and for its ideals unfold through
--- several coercion layers, which exhausts the default instance-search budget.
 /-- The polynomial ring is a reflexive module over the subalgebra. -/
 private theorem adjoin_polynomial_isReflexive (k : Type u) [Field k] :
     let P := MvPolynomial (Fin 2) k
@@ -2375,9 +2333,6 @@ private theorem adjoin_polynomial_isReflexive (k : Type u) [Field k] :
     rw [heval]
     exact e₁.dualMap.bijective.comp e₂.symm.bijective⟩
 
-set_option synthInstance.maxHeartbeats 400000 in
--- Instances for the subalgebra `k[1, y, x², xy, x³]` and for its ideals unfold through
--- several coercion layers, which exhausts the default instance-search budget.
 /-- The ideal generated by `y`, `x²`, `xy` and `x³` is a maximal ideal of the subalgebra. -/
 private theorem adjoinMaxIdeal_isMaximal (k : Type u) [Field k] :
     let P := MvPolynomial (Fin 2) k
@@ -2404,9 +2359,6 @@ private theorem adjoinMaxIdeal_isMaximal (k : Type u) [Field k] :
   rw [hm]
   exact RingHom.ker_isMaximal_of_surjective ε hε
 
-set_option synthInstance.maxHeartbeats 400000 in
--- Instances for the subalgebra `k[1, y, x², xy, x³]` and for its ideals unfold through
--- several coercion layers, which exhausts the default instance-search budget.
 /-- The origin has a nonzero prime strictly below it. -/
 private theorem exists_prime_between_zero_and_adjoinMaxIdeal (k : Type u) [Field k] :
     let P := MvPolynomial (Fin 2) k
@@ -2423,7 +2375,7 @@ private theorem exists_prime_between_zero_and_adjoinMaxIdeal (k : Type u) [Field
   let m : Ideal R := Ideal.span {r | (r : P) ∈ ({y, x ^ 2, x * y, x ^ 3} : Set P)}
   let q : Ideal R := Ideal.comap R.subtype (Ideal.span {x})
   have : (Ideal.span ({x} : Set P)).IsPrime :=
-    Ideal.isPrime_span_singleton_of_prime MvPolynomial.X_prime
+    Ideal.isPrime_span_singleton_of_prime MvPolynomial.prime_X
   have hq : q.IsPrime :=
     Ideal.comap_isPrime R.subtype (Ideal.span {x})
   have hx2 : x ^ 2 ∈ R := Algebra.subset_adjoin (by simp)
@@ -2457,9 +2409,6 @@ private theorem exists_prime_between_zero_and_adjoinMaxIdeal (k : Type u) [Field
   intro he
   exact hy_not_q (he ▸ hy_m)
 
-set_option synthInstance.maxHeartbeats 400000 in
--- Instances for the subalgebra `k[1, y, x², xy, x³]` and for its ideals unfold through
--- several coercion layers, which exhausts the default instance-search budget.
 /-- The maximal ideal at the origin has height at least two. -/
 private theorem adjoinMaxIdeal_height_ge_two (k : Type u) [Field k] :
     let P := MvPolynomial (Fin 2) k
@@ -2535,7 +2484,7 @@ private lemma moduleDepth_localization_le_one_of_conductor {R B : Type*}
   have hj0 {s : R} (hs : s ∉ p) : j s ≠ 0 := by
     intro he
     exact hs (hj (he.trans (map_zero j).symm) ▸ p.zero_mem)
-  have hu : ∀ s : p.primeCompl, IsUnit (j s) := fun s => isUnit_iff_ne_zero.mpr (hj0 s.2)
+  have hu : ∀ s : p.primeCompl, IsUnit (j s) := fun s => isUnit_iff_ne_zero.mpr (hj0 s.property)
   let f : A →+* K := IsLocalization.lift hu
   have hf : Function.Injective f := by
     apply IsLocalization.injective_of_map_algebraMap_zero (M := p.primeCompl) A f
@@ -2555,13 +2504,13 @@ private lemma moduleDepth_localization_le_one_of_conductor {R B : Type*}
       change j s * algebraMap B K z = j r
       rw [← ha, mul_comm]
       exact hspec r s)
-    exact hz s s.2 ⟨r, hr.symm⟩
+    exact hz s s.property ⟨r, hr.symm⟩
   · intro a ha
     obtain ⟨r, s, rfl⟩ := IsLocalization.exists_mk'_eq p.primeCompl a
     have hr : r ∈ p := (IsLocalization.AtPrime.mk'_mem_maximal_iff A p r s).mp ha
     obtain ⟨b, hb⟩ := hcon r hr
     refine ⟨IsLocalization.mk' A b s, ?_⟩
-    apply mul_right_cancel₀ (hj0 s.2)
+    apply mul_right_cancel₀ (hj0 s.property)
     rw [hspec b s]
     calc
       j b = j r * algebraMap B K z := by
@@ -2571,9 +2520,6 @@ private lemma moduleDepth_localization_le_one_of_conductor {R B : Type*}
         rw [← hspec r s]
         ring
 
-set_option synthInstance.maxHeartbeats 400000 in
--- Instances for the subalgebra `k[1, y, x², xy, x³]` and for its ideals unfold through
--- several coercion layers, which exhausts the default instance-search budget.
 /-- The subalgebra `k[1, y, x², xy, x³]` does not satisfy Serre's condition `(S₂)`. -/
 private theorem adjoin_not_propertySkRing (k : Type u) [Field k] :
     let P := MvPolynomial (Fin 2) k
@@ -2662,7 +2608,7 @@ private lemma algebraMap_localization_bijective_of_conductor
   intro b
   obtain ⟨t, s, rfl⟩ := IsLocalization.exists_mk'_eq
     (Algebra.algebraMapSubmonoid S p.primeCompl) b
-  obtain ⟨r, hr, hrs⟩ := s.2
+  obtain ⟨r, hr, hrs⟩ := s.property
   obtain ⟨a, ha⟩ := hcon t
   let d : p.primeCompl := ⟨c * r, p.primeCompl.mul_mem hc hr⟩
   refine ⟨IsLocalization.mk' A a d, ?_⟩
@@ -2740,9 +2686,6 @@ private lemma min_two_le_moduleDepth_localized_of_conductor
     moduleDepth_eq_of_linearEquiv eN]
   exact min_two_le_moduleDepth_of_isIntegrallyClosed A
 
-set_option synthInstance.maxHeartbeats 400000 in
--- Instances for the subalgebra `k[1, y, x², xy, x³]` and for its ideals unfold through
--- several coercion layers, which exhausts the default instance-search budget.
 set_option maxSynthPendingDepth 1 in
 /-- The polynomial ring satisfies Serre's condition `(S₂)` as a module over the subalgebra. -/
 private theorem adjoin_polynomial_propertySkModule (k : Type u) [Field k] :
@@ -2767,9 +2710,9 @@ private theorem adjoin_polynomial_propertySkModule (k : Type u) [Field k] :
     have hregP : RingTheory.Sequence.IsWeaklyRegular P [yr, x2r] := by
       apply (RingTheory.Sequence.isWeaklyRegular_map_algebraMap_iff P P [yr, x2r]).mp
       change RingTheory.Sequence.IsWeaklyRegular P [y, x ^ 2]
-      apply isWeaklyRegular_pair_of_prime MvPolynomial.X_prime
+      apply isWeaklyRegular_pair_of_prime MvPolynomial.prime_X
       intro hdiv
-      have hd : y ∣ x := (show Prime y from MvPolynomial.X_prime).dvd_of_dvd_pow hdiv
+      have hd : y ∣ x := (show Prime y from MvPolynomial.prime_X).dvd_of_dvd_pow hdiv
       exact (by decide : (1 : Fin 2) ≠ 0) (MvPolynomial.X_dvd_X.mp hd)
     have hmem : ∀ r ∈ [yr, x2r], r ∈ m := by
       intro r hr
@@ -2799,9 +2742,6 @@ private theorem adjoin_polynomial_propertySkModule (k : Type u) [Field k] :
     intro t
     exact ⟨⟨(c : P) * t, mul_mem_adjoin_of_mem_adjoinMaxIdeal k ⟨c, hcm⟩ t⟩, rfl⟩
 
-set_option synthInstance.maxHeartbeats 400000 in
--- Instances for the subalgebra `k[1, y, x², xy, x³]` and for its ideals unfold through
--- several coercion layers, which exhausts the default instance-search budget.
 /-- **Stacks Tag 0EBB.** The subalgebra `R = k[1, y, x², xy, x³]` of `k[x, y]` is a
 Noetherian domain which is not `(S₂)`.  Both `R` and `k[x, y]` are reflexive as
 `R`-modules, while `k[x, y]` is `(S₂)`.  Moreover, if

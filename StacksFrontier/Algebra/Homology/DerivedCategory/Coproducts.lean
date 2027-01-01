@@ -7,6 +7,9 @@ public import Mathlib.Algebra.Homology.ShortComplex.FunctorEquivalence
 public import Mathlib.CategoryTheory.Localization.FiniteProducts
 public import StacksFrontier.Algebra.Homology.DerivedCategory.DerivedLimits
 import StacksCore.Tactic.EgaSgaAttribute
+import StacksFrontier.Homology.HomologyColimit
+public import Mathlib.CategoryTheory.Abelian.FunctorCategory
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Countable direct sums in the derived category
@@ -94,7 +97,7 @@ structure HasExactCountableDirectSums (A : Type*) [Category A] [Abelian A] : Pro
   `HasCoproductsOfShape J A` instance needed to state this is derived from `hasCoproducts`
   rather than assumed separately. -/
   exact_colim : ∀ (J : Type) [Countable J],
-    haveI : HasCoproductsOfShape J A := hasCoproducts.1 J
+    haveI : HasCoproductsOfShape J A := hasCoproducts.out J
     PreservesFiniteLimits (colim (J := Discrete J) (C := A)) ∧
     PreservesFiniteColimits (colim (J := Discrete J) (C := A))
 
@@ -291,173 +294,17 @@ theorem preservesColimitsOfShape_discrete_of_essSurj_comp
     preservesColimit_of_preserves_colimit_cocone hFcC (isColimitOfPreserves (F ⋙ G) hcC)
   exact preservesColimit_of_iso_diagram G α
 
-namespace L3Aux
-
-/-- Pointwise-homology natural iso: the homology of a short complex in the functor
-category `Discrete J ⥤ A` is computed objectwise.  Concretely, identifying
-`ShortComplex (Discrete J ⥤ A)` with `Discrete J ⥤ ShortComplex A` via
-`ShortComplex.functorEquivalence`, taking homology equals taking homology pointwise.
-The objectwise iso is `ShortComplex.homologyFunctorIso (evaluation j)` (each evaluation
-functor preserves homology); naturality in `j` is trivial since `Discrete J` has only
-identity morphisms, and naturality in the diagram is `mapHomologyIso_inv_naturality`. -/
-noncomputable def homπ (J : Type) :
-    (ShortComplex.functorEquivalence (Discrete J) A).inverse ⋙ ShortComplex.homologyFunctor
-        (Discrete J ⥤ A)
-      ≅ (Functor.whiskeringRight (Discrete J) (ShortComplex A) A).obj (ShortComplex.homologyFunctor
-          A) :=
-  NatIso.ofComponents
-    (fun K => NatIso.ofComponents
-      (fun j => (ShortComplex.homologyFunctorIso ((evaluation (Discrete J) A).obj j)).symm.app
-        ((ShortComplex.functorEquivalence (Discrete J) A).inverse.obj K))
-      (by rintro ⟨i⟩ ⟨j⟩ f
-          obtain rfl : i = j := Discrete.eq_of_hom f
-          obtain rfl : f = 𝟙 _ := by subsingleton
-          simp))
-    (by intro X Y f; ext ⟨j⟩
-        dsimp [ShortComplex.homologyFunctorIso]
-        exact ShortComplex.mapHomologyIso_inv_naturality
-          ((ShortComplex.functorEquivalence (Discrete J) A).inverse.map f)
-          ((evaluation (Discrete J) A).obj ⟨j⟩))
-
 omit [HasDerivedCategory A] in
-/-- The components of the inverse of `homπ`. -/
-lemma homπ_inv_app_app (J : Type) (K : Discrete J ⥤ ShortComplex A) (j : Discrete J) :
-    ((homπ A J).app K).inv.app j
-      = (ShortComplex.homologyFunctorIso ((evaluation (Discrete J) A).obj j)).hom.app
-          ((ShortComplex.functorEquivalence (Discrete J) A).inverse.obj K) := by
-  simp [homπ]
-
-/-- The termwise coproduct cocone of a `Discrete J`-family of short complexes: the
-coproduct in `ShortComplex A` computed termwise (= `colim.mapShortComplex` of the family
-viewed as a short complex of `Discrete J ⥤ A`). -/
-noncomputable def termCofan (J : Type) [Countable J] [HasCoproductsOfShape J A]
-    (K : Discrete J ⥤ ShortComplex A) : Cocone K where
-  pt := (colim (J:=Discrete J) (C:=A)).mapShortComplex.obj
-      ((ShortComplex.functorEquivalence (Discrete J) A).inverse.obj K)
-  ι := {
-    app := fun j => ShortComplex.homMk (colimit.ι (K ⋙ ShortComplex.π₁) j)
-      (colimit.ι (K ⋙ ShortComplex.π₂) j) (colimit.ι (K ⋙ ShortComplex.π₃) j)
-      (ι_colimMap _ _) (ι_colimMap _ _)
-    naturality := by
-      rintro ⟨i⟩ ⟨j⟩ f
-      obtain rfl : i = j := Discrete.eq_of_hom f
-      obtain rfl : f = 𝟙 _ := by subsingleton
-      ext <;> simp }
-
-/-- The termwise coproduct cocone is a colimit: checked componentwise via
-`ShortComplex.isColimitOfIsColimitπ`, each component being the colimit cocone of
-`K ⋙ πᵢ`. -/
-noncomputable def termIsColimit (J : Type) [Countable J] [HasCoproductsOfShape J A]
-    (K : Discrete J ⥤ ShortComplex A) : IsColimit (termCofan A J K) := by
-  refine ShortComplex.isColimitOfIsColimitπ _ ?_ ?_ ?_
-  · exact (colimit.isColimit (K ⋙ ShortComplex.π₁)).ofIsoColimit
-      (Cocone.ext (Iso.refl _) (by intro j; simp [termCofan]))
-  · exact (colimit.isColimit (K ⋙ ShortComplex.π₂)).ofIsoColimit
-      (Cocone.ext (Iso.refl _) (by intro j; simp [termCofan]))
-  · exact (colimit.isColimit (K ⋙ ShortComplex.π₃)).ofIsoColimit
-      (Cocone.ext (Iso.refl _) (by intro j; simp [termCofan]))
-
-omit [HasDerivedCategory A] in
-/-- The leg-compatibility identity: `homologyFunctorIso colim` together with pointwise
-homology (`homπ`) turns the termwise coproduct legs into the colimit injections of the
-homology family.  This is the homology naturality `homologyMap_mapNatTrans` applied to the
-colimit-cocone natural transformation `colim.ι j : evaluation j ⟶ colim`. -/
-lemma legEq (J : Type) [Countable J] [HasCoproductsOfShape J A]
-    [(colim (J := Discrete J) (C := A)).PreservesHomology] (K : Discrete J ⥤ ShortComplex A) (j :
-        Discrete J) :
-    (ShortComplex.homologyFunctorIso ((evaluation (Discrete J) A).obj j)).hom.app
-        ((ShortComplex.functorEquivalence (Discrete J) A).inverse.obj K) ≫
-      colimit.ι ((ShortComplex.homologyFunctor (Discrete J ⥤ A)).obj
-          ((ShortComplex.functorEquivalence (Discrete J) A).inverse.obj K)) j ≫
-        ((ShortComplex.homologyFunctorIso (colim (J:=Discrete J) (C:=A))).app
-            ((ShortComplex.functorEquivalence (Discrete J) A).inverse.obj K)).inv
-      = (ShortComplex.homologyFunctor A).map
-          (((ShortComplex.functorEquivalence (Discrete J) A).inverse.obj K).mapNatTrans
-            (Limits.colim.ι (J:=Discrete J) (C:=A) j)) := by
-  rw [ShortComplex.homologyFunctor_map, ShortComplex.homologyMap_mapNatTrans]
-  simp only [ShortComplex.homologyFunctorIso, NatIso.ofComponents_hom_app,
-    NatIso.ofComponents_inv_app, Iso.app_inv]
-  rfl
-
-/-- The point isomorphism `H(∐ⱼ Sⱼ) ≅ ∐ⱼ H(Sⱼ)`, assembled from `homologyFunctorIso colim`
-(homology commutes with the exact coproduct functor) and pointwise homology (`homπ`). -/
-noncomputable def pointIso (J : Type) [Countable J] [HasCoproductsOfShape J A]
-    [(colim (J := Discrete J) (C := A)).PreservesHomology] (K : Discrete J ⥤ ShortComplex A) :
-    (ShortComplex.homologyFunctor A).obj
-        ((colim (J:=Discrete J) (C:=A)).mapShortComplex.obj
-          ((ShortComplex.functorEquivalence (Discrete J) A).inverse.obj K))
-      ≅ colimit (K ⋙ ShortComplex.homologyFunctor A) :=
-  ((ShortComplex.homologyFunctorIso (colim (J:=Discrete J) (C:=A))).app
-      ((ShortComplex.functorEquivalence (Discrete J) A).inverse.obj K)) ≪≫
-    (colim (J:=Discrete J) (C:=A)).mapIso ((homπ A J).app K)
-
-/-- `homologyFunctor` carries the termwise coproduct colimit cocone to a colimit cocone. -/
-noncomputable def mappedIsColimit (J : Type) [Countable J] [HasCoproductsOfShape J A]
-    [(colim (J := Discrete J) (C := A)).PreservesHomology] (K : Discrete J ⥤ ShortComplex A) :
-    IsColimit ((ShortComplex.homologyFunctor A).mapCocone (termCofan A J K)) :=
-  (colimit.isColimit (K ⋙ ShortComplex.homologyFunctor A)).ofIsoColimit
-    (Cocone.ext (pointIso A J K).symm (by
-      intro j
-      have hleg : (termCofan A J K).ι.app j
-          = ((ShortComplex.functorEquivalence (Discrete J) A).inverse.obj K).mapNatTrans
-              (Limits.colim.ι (J:=Discrete J) (C:=A) j) := by
-        ext <;> rfl
-      simp only [pointIso, Iso.symm_hom, Iso.trans_inv, Functor.mapIso_inv,
-        Functor.mapCocone_ι_app, colimit.cocone_ι]
-      rw [colim_map, ι_colimMap_assoc, homπ_inv_app_app, hleg]
-      exact legEq A J K j))
-
-end L3Aux
-
-omit [HasDerivedCategory A] in
-/-- **`ShortComplex.homologyFunctor` commutes with `J`-coproducts** — the analytic heart of the
-lemma, and the only place exactness is used.  The `Discrete J`-coproduct functor
-`colim : (Discrete J ⥤ A) ⥤ A` is additive and, by `h.exact_colim J`, preserves finite
-limits and finite colimits, hence has `Functor.PreservesHomology` (`inferInstance`).
-`ShortComplex.homologyFunctorIso colim` then gives the natural iso
-`colim.mapShortComplex ⋙ homologyFunctor ≅ homologyFunctor ⋙ colim`, which, reindexed via
-`ShortComplex (Discrete J ⥤ A) ≃ Discrete J ⥤ ShortComplex A` and termwise coproducts in
-`ShortComplex A`, is exactly the coproduct-comparison map for `ShortComplex.homologyFunctor`. -/
-theorem shortComplex_homologyFunctor_preservesCoproducts
-    (h : HasExactCountableDirectSums A) (J : Type) [Countable J]
-    [HasCoproductsOfShape J A] :
-    PreservesColimitsOfShape (Discrete J) (ShortComplex.homologyFunctor A) := by
-  obtain ⟨hpl, hpc⟩ := h.exact_colim J
-  have := hpl
-  have := hpc
-  have : (colim (J := Discrete J) (C := A)).PreservesHomology := inferInstance
-  exact
-    { preservesColimit := fun {K} =>
-        preservesColimit_of_preserves_colimit_cocone (L3Aux.termIsColimit A J K)
-          (L3Aux.mappedIsColimit A J K) }
-
-omit [HasDerivedCategory A] in
-/-- **`Hⁿ` on `C(A)` preserves `J`-coproducts.**  Via
-`HomologicalComplex.homologyFunctorIso`, `Hⁿ` is the degreewise short complex
-`Kⁿ⁻¹ ⟶ Kⁿ ⟶ Kⁿ⁺¹` followed by `ShortComplex.homologyFunctor`; the first factor preserves
-`J`-coproducts because coproducts of complexes are degreewise, and the second by
-`shortComplex_homologyFunctor_preservesCoproducts`. -/
+/-- **`Hⁿ` on `C(A)` preserves `J`-coproducts**, the only place exactness is used: the direct
+sum functor of `J` preserving finite limits is `HasExactColimitsOfShape (Discrete J) A`, under
+which `Stacks.HomologyColimit.preservesColimitsOfShape_homologyFunctor` applies. -/
 theorem homologicalComplex_homologyFunctor_preservesCoproducts
     (h : HasExactCountableDirectSums A) (J : Type) [Countable J]
     [HasCoproductsOfShape J A] (n : ℤ) :
     PreservesColimitsOfShape (Discrete J)
-      (HomologicalComplex.homologyFunctor A (ComplexShape.up ℤ) n) := by
-  have : PreservesColimitsOfShape (Discrete J)
-      (HomologicalComplex.shortComplexFunctor A (ComplexShape.up ℤ) n) :=
-    ⟨fun {K} => preservesColimit_of_preserves_colimit_cocone (colimit.isColimit K)
-      (ShortComplex.isColimitOfIsColimitπ _
-        (isColimitOfPreserves (HomologicalComplex.eval A (ComplexShape.up ℤ)
-          ((ComplexShape.up ℤ).prev n)) (colimit.isColimit K))
-        (isColimitOfPreserves (HomologicalComplex.eval A (ComplexShape.up ℤ) n)
-          (colimit.isColimit K))
-        (isColimitOfPreserves (HomologicalComplex.eval A (ComplexShape.up ℤ)
-          ((ComplexShape.up ℤ).next n)) (colimit.isColimit K)))⟩
-  have := shortComplex_homologyFunctor_preservesCoproducts A h J
-  have : PreservesColimitsOfShape (Discrete J)
-      (HomologicalComplex.shortComplexFunctor A (ComplexShape.up ℤ) n ⋙
-        ShortComplex.homologyFunctor A) := inferInstance
-  exact preservesColimitsOfShape_of_natIso
-    (HomologicalComplex.homologyFunctorIso A (ComplexShape.up ℤ) n).symm
+      (HomologicalComplex.homologyFunctor A (ComplexShape.up ℤ) n) :=
+  have : HasExactColimitsOfShape (Discrete J) A := ⟨(h.exact_colim J).1⟩
+  Stacks.HomologyColimit.preservesColimitsOfShape_homologyFunctor _ n
 
 omit [HasDerivedCategory A] in
 /-- **The homotopy quotient preserves `J`-coproducts**: it carries the termwise direct-sum cofan,
@@ -502,7 +349,7 @@ isomorphisms. -/
 theorem homotopyCategory_quasiIso_stableUnderCoproducts
     (h : HasExactCountableDirectSums A) (J : Type) [Countable J] :
     (HomotopyCategory.quasiIso A (ComplexShape.up ℤ)).IsStableUnderCoproductsOfShape J := by
-  have : HasCoproductsOfShape J A := (h.hasCoproducts).1 J
+  have : HasCoproductsOfShape J A := (h.hasCoproducts).out J
   have hpres : ∀ n, PreservesColimitsOfShape (Discrete J)
       (HomotopyCategory.homologyFunctor A (ComplexShape.up ℤ) n) :=
     fun n => homotopyCategory_homologyFunctor_preservesCoproducts A h J n
@@ -997,7 +844,7 @@ exact countable direct sums then `Q : C(A) ⥤ D(A)` preserves countable coprodu
 theorem derivedCategory_Q_preservesCoproductsOfShape
     (h : HasExactCountableDirectSums A) (J : Type) [Countable J] :
     PreservesColimitsOfShape (Discrete J) (DerivedCategory.Q (C := A)) := by
-  have : HasCoproductsOfShape J A := h.hasCoproducts.1 J
+  have : HasCoproductsOfShape J A := h.hasCoproducts.out J
   have : HasCoproductsOfShape J (HomotopyCategory A (ComplexShape.up ℤ)) :=
     homotopyCategory_hasCoproductsOfShape A J
   have := homotopyCategory_quotient_preservesCoproducts A J

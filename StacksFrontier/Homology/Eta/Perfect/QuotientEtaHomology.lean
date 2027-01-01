@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRings
+public import Mathlib.Algebra.Homology.HomologicalComplexAbelian
 public import Mathlib.Algebra.Homology.HomologySequence
 public import Mathlib.Algebra.Homology.Linear
 public import Mathlib.Algebra.Homology.ShortComplex.Linear
@@ -94,7 +95,7 @@ theorem shortExact_reduce (M : ModuleCat.{u} A) (hM : IsSMulRegular M f) :
     intro x hx
     have hx' : (Submodule.Quotient.mk x : M ⧸ (Ideal.span {f} • (⊤ : Submodule A M))) = 0 := by
       rw [← reduceEquiv_reduceUnit]
-      show reduceEquiv f M (reduceUnit f M x) = 0
+      change reduceEquiv f M (reduceUnit f M x) = 0
       rw [show reduceUnit f M x = 0 from hx, map_zero]
     rw [Submodule.Quotient.mk_eq_zero, Submodule.ideal_span_singleton_smul] at hx'
     obtain ⟨y, -, rfl⟩ := hx'
@@ -131,7 +132,7 @@ theorem homologyMap_smul_id (P : CochainComplex (ModuleCat.{u} A) ℤ) (n : ℤ)
   rw [HomologicalComplex.homologyMap]
   have h : (HomologicalComplex.shortComplexFunctor (ModuleCat A) (.up ℤ) n).map (f • 𝟙 P) =
       f • 𝟙 ((HomologicalComplex.shortComplexFunctor (ModuleCat A) (.up ℤ) n).obj P) := by
-    ext <;> simp <;> rfl
+    ext <;> simp
   rw [h, ShortComplex.homologyMap_smul, ShortComplex.homologyMap_id]
   rfl
 
@@ -148,7 +149,7 @@ theorem surjective_and_ker_homologyMap_reduceComplexUnit
   have hδ : hS.δ n (n + 1) rfl = 0 := by
     have h1 := hS.homology_exact₁ n (n + 1) rfl
     have hmono : Mono (HomologicalComplex.homologyMap (reduceShortComplex f P).f (n + 1)) := by
-      show Mono (HomologicalComplex.homologyMap (f • 𝟙 P) (n + 1))
+      change Mono (HomologicalComplex.homologyMap (f • 𝟙 P) (n + 1))
       rw [homologyMap_smul_id, ModuleCat.mono_iff_injective]
       exact hH
     exact (ShortComplex.Exact.mono_g_iff h1).mp hmono
@@ -157,15 +158,15 @@ theorem surjective_and_ker_homologyMap_reduceComplexUnit
   refine ⟨fun y => ?_, ?_⟩
   · rw [ShortComplex.moduleCat_exact_iff] at h3
     exact h3 y (by
-      show (hS.δ n (n + 1) rfl) y = 0
+      change (hS.δ n (n + 1) rfl) y = 0
       rw [hδ]
       rfl)
   · rw [ShortComplex.moduleCat_exact_iff_range_eq_ker] at h2
     change _ = LinearMap.ker (HomologicalComplex.homologyMap (reduceShortComplex f P).g n).hom
       at h2
-    show LinearMap.ker (HomologicalComplex.homologyMap (reduceShortComplex f P).g n).hom = _
+    change LinearMap.ker (HomologicalComplex.homologyMap (reduceShortComplex f P).g n).hom = _
     rw [← h2, Submodule.ideal_span_singleton_smul]
-    show LinearMap.range (HomologicalComplex.homologyMap (f • 𝟙 P) n).hom = _
+    change LinearMap.range (HomologicalComplex.homologyMap (f • 𝟙 P) n).hom = _
     rw [homologyMap_smul_id]
     ext x
     simp only [LinearMap.mem_range, Submodule.mem_smul_pointwise_iff_exists]
@@ -253,12 +254,12 @@ def homologyEtaEquivHeta (N : CochainComplex (ModuleCat.{u} A) ℤ)
     rw [EtaComplex.etaObject_d]
     rfl
   let e : LinearMap.ker S.g.hom ≃ₗ[A] Zeta (toFTFComplex N htf) j :=
-    { toFun z := ⟨z.1.1, z.1.2, LinearMap.mem_ker.mpr
-        ((EtaComplex.etaDifferential_val f N (j + 1) z.1).symm.trans
-          (congrArg Subtype.val ((hg z.1).symm.trans (LinearMap.mem_ker.mp z.2))))⟩
-      invFun w := ⟨⟨w.1, w.2.1⟩, LinearMap.mem_ker.mpr ((hg ⟨w.1, w.2.1⟩).trans
-        (Subtype.ext ((EtaComplex.etaDifferential_val f N (j + 1) ⟨w.1, w.2.1⟩).trans
-          (LinearMap.mem_ker.mp w.2.2))))⟩
+    { toFun z := ⟨z.val.val, z.val.property, LinearMap.mem_ker.mpr
+        ((EtaComplex.etaDifferential_val f N (j + 1) z.val).symm.trans
+          (congrArg Subtype.val ((hg z.val).symm.trans (LinearMap.mem_ker.mp z.property))))⟩
+      invFun w := ⟨⟨w.val, w.property.1⟩, LinearMap.mem_ker.mpr ((hg ⟨w.val, w.property.1⟩).trans
+        (Subtype.ext ((EtaComplex.etaDifferential_val f N (j + 1) ⟨w.val, w.property.1⟩).trans
+          (LinearMap.mem_ker.mp w.property.2))))⟩
       left_inv _ := rfl
       right_inv _ := rfl
       map_add' _ _ := rfl
@@ -270,7 +271,7 @@ def homologyEtaEquivHeta (N : CochainComplex (ModuleCat.{u} A) ℤ)
     Submodule.mem_comap, Submodule.subtype_apply]
   constructor
   · rintro ⟨_, ⟨y, rfl⟩, rfl⟩
-    exact ⟨y.1, y.2, (EtaComplex.etaDifferential_val f N j y).symm.trans
+    exact ⟨y.val, y.property, (EtaComplex.etaDifferential_val f N j y).symm.trans
       (congrArg Subtype.val (hf y).symm)⟩
   · rintro ⟨y, hy, hyw⟩
     refine ⟨e.symm w, ⟨⟨y, hy⟩, Subtype.ext (Subtype.ext ?_)⟩, e.apply_symm_apply w⟩
@@ -290,7 +291,7 @@ theorem nonempty_homology_etaObject_equiv (N : CochainComplex (ModuleCat.{u} A) 
       (homologyEquivHcohom N htf j).symm.injective ?_
     rw [map_zero]
     apply hH
-    show f • (homologyEquivHcohom N htf j).symm ξ = f • 0
+    change f • (homologyEquivHcohom N htf j).symm ξ = f • 0
     rw [smul_zero, ← map_smul, (hker ξ).mp hξ, map_zero]
   exact ⟨(homologyEtaEquivHeta N htf j).trans (e.symm.trans
     ((Submodule.quotEquivOfEqBot _ hbot).trans (homologyEquivHcohom N htf j).symm))⟩

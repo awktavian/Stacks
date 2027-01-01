@@ -123,7 +123,7 @@ theorem derivedBaseChangeComparison_fst_app_tmul
     (derivedBaseChangeComparison.{uR, uA, uRp, uAp, v} f g h i sq
       L_g L_h alpha_g alpha_h).1.app M (r' ⊗ₜ[R,g] m) = (i r') ⊗ₜ[A,h] m :=
   (derivedBaseChangeComparison.{uR, uA, uRp, uAp, v} f g h i sq
-    L_g L_h alpha_g alpha_h).2.2.1 M r' m
+    L_g L_h alpha_g alpha_h).2.property.1 M r' m
 
 variable {R : Type uR} {A : Type uA} {R' : Type uRp} {A' : Type uAp}
   [CommRing R] [CommRing A] [CommRing R'] [CommRing A']
@@ -199,7 +199,7 @@ theorem derivedBaseChangeComparison_fst_app_eq_unit_comp_counit
     L_g L_h alpha_g alpha_h M 1 m
   rw [map_one] at hR
   refine Eq.trans ?_ hR.symm
-  show (ModuleCat.extendScalars.{uA, uAp, max v uR uA uRp uAp} h).map
+  change (ModuleCat.extendScalars.{uA, uAp, max v uR uA uRp uAp} h).map
       ((ModuleCat.extendRestrictScalarsAdj.{max v uR uA uRp uAp, uR, uA} f).counit.app M)
         (mu ((ModuleCat.extendRestrictScalarsAdj.{max v uR uA uRp uAp, uRp, uAp} i).unit.app
           ((ModuleCat.extendScalars.{uR, uRp, max v uR uA uRp uAp} g).obj
@@ -213,6 +213,8 @@ theorem derivedBaseChangeComparison_fst_app_eq_unit_comp_counit
   rw [hmu m]
   exact congrArg (fun y => (1 : A') ⊗ₜ[A,h] y) hc
 
+omit [(ModuleCat.extendScalars.{uR, uRp, max v uR uA uRp uAp} g).IsLeftAdjoint]
+  [(ModuleCat.extendScalars.{uA, uAp, max v uR uA uRp uAp} h).IsLeftAdjoint] in
 /-- **The counit compatibility of the derived base-change comparison, at an object.** Composing
 the comparison at `K` with the counit of derived extension of scalars along `A → A'`, restricted
 along `R' → A'`, is the same as the counit of derived extension of scalars along `R → R'` at the
@@ -222,7 +224,7 @@ characterize it. -/
 theorem derivedBaseChangeComparison_snd_app_comp_counit
     (K : CochainComplex (ModuleCat.{max v uR uA uRp uAp} A) ℤ) :
     (derivedBaseChangeComparison.{uR, uA, uRp, uAp, v} f g h i sq
-          L_g L_h alpha_g alpha_h).2.1.app (DerivedCategory.Q.obj K) ≫
+          L_g L_h alpha_g alpha_h).2.val.app (DerivedCategory.Q.obj K) ≫
         (ModuleCat.restrictScalars.{max v uR uA uRp uAp} i).mapDerivedCategory.map
           (alpha_h.app K) ≫
         (ModuleCat.restrictScalars.{max v uR uA uRp uAp} i).mapDerivedCategoryFactors.hom.app
@@ -238,7 +240,7 @@ theorem derivedBaseChangeComparison_snd_app_comp_counit
             L_g L_h alpha_g alpha_h).1 (ComplexShape.up ℤ)).app K) := by
   have hfac := congr_app
     (derivedBaseChangeComparison.{uR, uA, uRp, uAp, v} f g h i sq
-      L_g L_h alpha_g alpha_h).2.2.2 K
+      L_g L_h alpha_g alpha_h).2.property.2 K
   simp only [NatTrans.comp_app, Functor.whiskerLeft_app, Functor.whiskerRight_app,
     Functor.associator_hom_app, Functor.associator_inv_app, Category.assoc,
     show ∀ (X : CochainComplex (ModuleCat.{max v uR uA uRp uAp} A) ℤ),
@@ -256,13 +258,15 @@ theorem derivedBaseChangeComparison_snd_app_comp_counit
     Functor.comp_obj, Category.comp_id, Category.id_comp] at hfac
   exact hfac
 
+omit [(ModuleCat.extendScalars.{uR, uRp, max v uR uA uRp uAp} g).IsLeftAdjoint]
+  [(ModuleCat.extendScalars.{uA, uAp, max v uR uA uRp uAp} h).IsLeftAdjoint] in
 /-- **The derived base-change comparison, computed.** Wherever the counit of derived extension of
 scalars along `A → A'` is invertible — which it is at every K-flat complex — the counit
 compatibility determines the comparison outright. -/
 theorem derivedBaseChangeComparison_snd_app_eq
     (K : CochainComplex (ModuleCat.{max v uR uA uRp uAp} A) ℤ) [IsIso (alpha_h.app K)] :
     (derivedBaseChangeComparison.{uR, uA, uRp, uAp, v} f g h i sq
-        L_g L_h alpha_g alpha_h).2.1.app (DerivedCategory.Q.obj K) =
+        L_g L_h alpha_g alpha_h).2.val.app (DerivedCategory.Q.obj K) =
       (L_g.map
           ((ModuleCat.restrictScalars.{max v uR uA uRp uAp} f).mapDerivedCategoryFactors.hom.app
             K) ≫
@@ -279,6 +283,8 @@ theorem derivedBaseChangeComparison_snd_app_eq
   rw [IsIso.eq_comp_inv]
   exact derivedBaseChangeComparison_snd_app_comp_counit f g h i sq L_g L_h alpha_g alpha_h K
 
+omit [(ModuleCat.extendScalars.{uR, uRp, max v uR uA uRp uAp} g).IsLeftAdjoint]
+  [(ModuleCat.extendScalars.{uA, uAp, max v uR uA uRp uAp} h).IsLeftAdjoint] in
 /-- **The derived base-change comparison is the unique solution of its counit equation.** A
 transformation from derived base change over `R` to derived base change over `A` that satisfies
 the counit compatibility of `derivedBaseChangeComparison_snd_app_comp_counit` at every K-flat
@@ -304,7 +310,7 @@ theorem derivedBaseChangeComparison_snd_eq
             (derivedBaseChangeComparison.{uR, uA, uRp, uAp, v} f g h i sq
               L_g L_h alpha_g alpha_h).1 (ComplexShape.up ℤ)).app K)) :
     tau = (derivedBaseChangeComparison.{uR, uA, uRp, uAp, v} f g h i sq
-      L_g L_h alpha_g alpha_h).2.1 := by
+      L_g L_h alpha_g alpha_h).2.val := by
   refine natTrans_eq_of_left_resolutions DerivedCategory.Q
     (HomologicalComplex.quasiIso (ModuleCat.{max v uR uA uRp uAp} A) (ComplexShape.up ℤ))
     (fun K => CochainComplex.KFlat.{uA, max v uR uRp uAp} K) ?_ tau _ ?_

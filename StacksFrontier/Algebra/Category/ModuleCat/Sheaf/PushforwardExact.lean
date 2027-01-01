@@ -159,7 +159,8 @@ public theorem isLocallyInjective_toPlus_of_univLE (P : Cᵒᵖ ⥤ Type w) :
   equalizerSieve_mem {X} a b h := by
     rw [toPlus_eq_mk, toPlus_eq_mk, eq_mk_iff_exists] at h
     obtain ⟨W, h₁, h₂, eq⟩ := h
-    exact J.superset_covering (fun Y f hf => congr_fun (congr_arg Subtype.val eq) ⟨Y, f, hf⟩) W.2
+    exact J.superset_covering (fun Y f hf => congr_fun (congr_arg Subtype.val eq) ⟨Y, f, hf⟩)
+        W.property
 
 open GrothendieckTopology.Plus in
 /-- The map to the plus construction of a presheaf of types is locally surjective, for values
@@ -169,12 +170,12 @@ public theorem isLocallySurjective_toPlus_of_univLE (P : Cᵒᵖ ⥤ Type w) :
     Presheaf.IsLocallySurjective J (J.toPlus P) where
   imageSieve_mem a := by
     obtain ⟨S, a, rfl⟩ := exists_rep a
-    refine J.superset_covering (fun Y f hf => ⟨a.1 ⟨Y, f, hf⟩, ?_⟩) S.2
+    refine J.superset_covering (fun Y f hf => ⟨a.val ⟨Y, f, hf⟩, ?_⟩) S.property
     rw [toPlus_eq_mk, res_mk_eq_mk_pullback, eq_mk_iff_exists]
     refine ⟨S.pullback f, homOfLE le_top, 𝟙 _, ?_⟩
     ext ⟨Z, g, hg⟩
     simpa using!
-      a.2 { fst.hf := hf, snd.hf := S.1.downward_closed hf g, r.g₁ := g, r.g₂ := 𝟙 Z, .. }
+      a.property { fst.hf := hf, snd.hf := S.val.downward_closed hf g, r.g₁ := g, r.g₂ := 𝟙 Z, .. }
 
 /-- The plus-plus map `J.toSheafify` is the composite of the two `J.toPlus` maps it is defined
 to be, with the second one rewritten by `GrothendieckTopology.plusMap_toPlus`. -/

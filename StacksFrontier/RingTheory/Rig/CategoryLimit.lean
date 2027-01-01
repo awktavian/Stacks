@@ -105,12 +105,12 @@ public def limitCarrier : Type v := X.limitSubring
 public instance : CommRing X.limitCarrier := inferInstanceAs (CommRing X.limitSubring)
 
 /-- The compatible family underlying an element of the limit. -/
-public def limitVal (f : X.limitCarrier) (n : ℕ) : X.B n := (f : X.limitSubring).1 n
+public def limitVal (f : X.limitCarrier) (n : ℕ) : X.B n := (f : X.limitSubring).val n
 
 /-- The components of an element of the limit are a compatible family. -/
 public theorem transition_limitVal (f : X.limitCarrier) (n : ℕ) :
     X.transition n (X.limitVal f (n + 1)) = X.limitVal f n :=
-  (f : X.limitSubring).2 n
+  (f : X.limitSubring).property n
 
 /-- An element of the limit is determined by its components. -/
 @[ext] public theorem limit_ext {f g : X.limitCarrier}
@@ -225,7 +225,7 @@ private def shiftEquiv : X.limitCarrier ≃ₗ[A] X.shiftSystem.limit where
     cases n with
     | zero => exact X.shiftType_zero_eq _ _
     | succ n => rfl
-  invFun g := ⟨fun n => g.1 (n + 1), fun n => g.2 (n + 1)⟩
+  invFun g := ⟨fun n => g.val (n + 1), fun n => g.property (n + 1)⟩
   left_inv f := by ext n; rfl
   right_inv g := by
     refine Subtype.ext (funext fun n => ?_)

@@ -56,7 +56,7 @@ instance algebraLocalizationAtXFractionRing : Algebra (LocalizationAtX k) (Fract
   (IsLocalization.lift (M := (Ideal.span {(X : k[X])}).primeCompl) (S := LocalizationAtX k)
     (g := algebraMap k[X] (FractionRing k[X])) fun s =>
       IsUnit.mk0 _ ((map_ne_zero_iff _ (IsFractionRing.injective k[X] (FractionRing k[X]))).2
-        fun h => s.2 (h ▸ Ideal.zero_mem _))).toAlgebra
+        fun h => s.property (h ▸ Ideal.zero_mem _))).toAlgebra
 
 /-- The maps `k[X] → k[X]_(X) → Frac k[X]` form a scalar tower. -/
 instance isScalarTower_localizationAtX :

@@ -123,7 +123,7 @@ theorem glueRingHom_eq_zero_notMem
     rw [← RingHom.comp_apply, ← hcomp, RingHom.comp_apply, ha, map_zero]
   obtain ⟨s, hs⟩ := (IsLocalization.map_eq_zero_iff (m i).primeCompl
     (Localization.AtPrime (m i)) a).1 (hfinj (h2.trans (map_zero (f i)).symm))
-  exact ⟨s, s.2, hs⟩
+  exact ⟨s, s.property, hs⟩
 
 /-- **The injectivity clause of Stacks 0EAE for the glued ring.** -/
 theorem injective_glueRingHom (hx : Ideal.span (Set.range x) = ⨅ j, m j)

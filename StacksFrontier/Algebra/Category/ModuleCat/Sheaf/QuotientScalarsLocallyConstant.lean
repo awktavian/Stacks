@@ -129,7 +129,7 @@ theorem isFiniteTypeLocallyConstantModuleSheaf_of_restrictQuotientScalars
     change (Ideal.Quotient.mk I a) • _ = (0 : H.obj.obj (op (V i)))
     rw [Ideal.Quotient.eq_zero_iff_mem.2 ha]
     exact zero_smul (Λ ⧸ I) _
-  have htors : Module.IsTorsionBySet Λ E I := fun x a => hsec a a.2 x
+  have htors : Module.IsTorsionBySet Λ E I := fun x a => hsec a a.property x
   let : Module (Λ ⧸ I) E := htors.module
   let E' : ModuleCat.{max u v w r} (Λ ⧸ I) := ModuleCat.of (Λ ⧸ I) E
   let eE : (ModuleCat.restrictScalars (Ideal.Quotient.mk I)).obj E' ≅ E :=

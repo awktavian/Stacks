@@ -127,7 +127,7 @@ private theorem trdeg_quotient_under_eq_zero
   have : Algebra.IsAlgebraic (A ⧸ Ideal.under A r) (C ⧸ r) := by
     refine ⟨fun y => ?_⟩
     obtain ⟨c, rfl⟩ := Ideal.Quotient.mk_surjective y
-    obtain ⟨P, hP0, hP⟩ := halg.1 c
+    obtain ⟨P, hP0, hP⟩ := halg.isAlgebraic c
     refine ⟨P.map (Ideal.Quotient.mk (Ideal.under A r)), ?_, ?_⟩
     · simpa [Polynomial.map_eq_zero_iff hinj] using hP0
     · rw [Polynomial.aeval_def, Polynomial.eval₂_map,
@@ -201,9 +201,9 @@ theorem _root_.ringKrullDim_quotient_map_maximalIdeal_add_one_le
     rw [hqbh] at hn
     obtain ⟨s, hslast, hslen⟩ := Order.exists_series_of_le_height _ hn
     let s' : LTSeries (PrimeSpectrum C) :=
-      s.map (fun x => x.1) (fun _ _ h => h)
+      s.map (fun x => x.val) (fun _ _ h => h)
     have hJhead : J ≤ s'.head.asIdeal := by
-      have := s.head.2
+      have := s.head.property
       rw [PrimeSpectrum.mem_zeroLocus] at this
       exact this
     obtain ⟨p, hp, hple⟩ :=

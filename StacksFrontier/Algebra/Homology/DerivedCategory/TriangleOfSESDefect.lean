@@ -65,8 +65,8 @@ namespace TriangleOfSESDefect
 /-- The first component `fst ∘ φ₁ - snd ∘ S.g ∘ h` of the comparison of mapping cones, a
 degree-one cocycle `cone(S.f) ⟶ T₁`. -/
 noncomputable def coneFst : Cocycle (mappingCone S.f) T.X₁ 1 :=
-  Cocycle.mk ((mappingCone.fst S.f).1.comp (Cochain.ofHom φ₁) (add_zero 1) -
-      (mappingCone.snd S.f).comp ((Cochain.ofHom S.g).comp h.1 (zero_add 1)) (zero_add 1))
+  Cocycle.mk ((mappingCone.fst S.f).val.comp (Cochain.ofHom φ₁) (add_zero 1) -
+      (mappingCone.snd S.f).comp ((Cochain.ofHom S.g).comp h.val (zero_add 1)) (zero_add 1))
     2 (by norm_num) (by
       rw [δ_sub, δ_comp_ofHom, Cocycle.δ_eq_zero, Cochain.zero_comp,
         δ_comp (mappingCone.snd S.f) _ (zero_add 1) 1 2 2 (by norm_num) (zero_add 1)
@@ -84,9 +84,9 @@ omit [HasDerivedCategory C] in
 theorem coneFst_eq
     (h₁₂ : (Cochain.ofHom S.f).comp φ₂ (zero_add 0) = Cochain.ofHom (φ₁ ≫ T.f))
     (hδ : δ 0 1 φ₂ =
-      (Cochain.ofHom S.g).comp (h.1.comp (Cochain.ofHom T.f) (add_zero 1)) (zero_add 1)) :
+      (Cochain.ofHom S.g).comp (h.val.comp (Cochain.ofHom T.f) (add_zero 1)) (zero_add 1)) :
     δ 0 1 ((mappingCone.snd S.f).comp φ₂ (zero_add 0)) +
-      (coneFst φ₁ h).1.comp (Cochain.ofHom T.f) (add_zero 1) = 0 := by
+      (coneFst φ₁ h).val.comp (Cochain.ofHom T.f) (add_zero 1) = 0 := by
   rw [δ_comp (mappingCone.snd S.f) φ₂ (zero_add 0) 1 1 1 (zero_add 1) (zero_add 1) (zero_add 1),
     hδ, mappingCone.δ_snd]
   simp only [coneFst, Cocycle.mk_coe, Int.negOnePow_zero, one_smul, Cochain.neg_comp,
@@ -95,7 +95,7 @@ theorem coneFst_eq
     Cochain.comp_assoc _ (Cochain.ofHom φ₁) _ (add_zero 1) (zero_add 0) (by norm_num),
     ← Cochain.ofHom_comp,
     Cochain.comp_assoc (mappingCone.snd S.f) _ _ (zero_add 1) (add_zero 1) (by norm_num),
-    Cochain.comp_assoc (Cochain.ofHom S.g) h.1 _ (zero_add 1) (add_zero 1) (by norm_num)]
+    Cochain.comp_assoc (Cochain.ofHom S.g) h.val _ (zero_add 1) (add_zero 1) (by norm_num)]
   abel
 
 /-- **The comparison of mapping cones** `cone(S.f) ⟶ cone(T.f)` attached to a map of short exact
@@ -103,7 +103,7 @@ sequences with a Leibniz defect. -/
 noncomputable def coneMap
     (h₁₂ : (Cochain.ofHom S.f).comp φ₂ (zero_add 0) = Cochain.ofHom (φ₁ ≫ T.f))
     (hδ : δ 0 1 φ₂ =
-      (Cochain.ofHom S.g).comp (h.1.comp (Cochain.ofHom T.f) (add_zero 1)) (zero_add 1)) :
+      (Cochain.ofHom S.g).comp (h.val.comp (Cochain.ofHom T.f) (add_zero 1)) (zero_add 1)) :
     mappingCone S.f ⟶ mappingCone T.f :=
   mappingCone.lift T.f (coneFst φ₁ h) ((mappingCone.snd S.f).comp φ₂ (zero_add 0))
     (coneFst_eq h₁₂ hδ)
@@ -114,7 +114,7 @@ theorem coneMap_descShortComplex
     (h₁₂ : (Cochain.ofHom S.f).comp φ₂ (zero_add 0) = Cochain.ofHom (φ₁ ≫ T.f))
     (h₂₃ : φ₂.comp (Cochain.ofHom T.g) (zero_add 0) = Cochain.ofHom (S.g ≫ φ₃))
     (hδ : δ 0 1 φ₂ =
-      (Cochain.ofHom S.g).comp (h.1.comp (Cochain.ofHom T.f) (add_zero 1)) (zero_add 1)) :
+      (Cochain.ofHom S.g).comp (h.val.comp (Cochain.ofHom T.f) (add_zero 1)) (zero_add 1)) :
     coneMap h₁₂ hδ ≫ mappingCone.descShortComplex T =
       mappingCone.descShortComplex S ≫ φ₃ := by
   refine Cochain.ofHom_injective ?_
@@ -131,7 +131,7 @@ triangles up to the defect `h`. -/
 theorem coneMap_triangle_mor₃
     (h₁₂ : (Cochain.ofHom S.f).comp φ₂ (zero_add 0) = Cochain.ofHom (φ₁ ≫ T.f))
     (hδ : δ 0 1 φ₂ =
-      (Cochain.ofHom S.g).comp (h.1.comp (Cochain.ofHom T.f) (add_zero 1)) (zero_add 1)) :
+      (Cochain.ofHom S.g).comp (h.val.comp (Cochain.ofHom T.f) (add_zero 1)) (zero_add 1)) :
     coneMap h₁₂ hδ ≫ Cocycle.equivHomShift.symm (-mappingCone.fst T.f) =
       Cocycle.equivHomShift.symm (-mappingCone.fst S.f) ≫ φ₁⟦(1 : ℤ)⟧' +
         mappingCone.descShortComplex S ≫ Cocycle.equivHomShift.symm h := by
@@ -139,9 +139,9 @@ theorem coneMap_triangle_mor₃
     ← Cocycle.equivHomShift_symm_precomp, ← map_add]
   congr 1
   refine Cocycle.ext ?_
-  change (Cochain.ofHom (coneMap h₁₂ hδ)).comp (-(mappingCone.fst T.f).1) (zero_add 1) =
-    (-(mappingCone.fst S.f).1).comp (Cochain.ofHom φ₁) (add_zero 1) +
-      (Cochain.ofHom (mappingCone.descShortComplex S)).comp h.1 (zero_add 1)
+  change (Cochain.ofHom (coneMap h₁₂ hδ)).comp (-(mappingCone.fst T.f).val) (zero_add 1) =
+    (-(mappingCone.fst S.f).val).comp (Cochain.ofHom φ₁) (add_zero 1) +
+      (Cochain.ofHom (mappingCone.descShortComplex S)).comp h.val (zero_add 1)
   rw [Cochain.comp_neg, Cochain.neg_comp]
   simp only [coneMap, mappingCone.ofHom_lift, mappingCone.liftCochain_fst, coneFst,
     Cocycle.mk_coe, mappingCone.descShortComplex, mappingCone.ofHom_desc,
@@ -165,7 +165,7 @@ theorem map_triangleOfSESδ_of_defect (hS : S.ShortExact) (hT : T.ShortExact)
     (h₁₂ : (Cochain.ofHom S.f).comp φ₂ (zero_add 0) = Cochain.ofHom (φ₁ ≫ T.f))
     (h₂₃ : φ₂.comp (Cochain.ofHom T.g) (zero_add 0) = Cochain.ofHom (S.g ≫ φ₃))
     (hδ : δ 0 1 φ₂ =
-      (Cochain.ofHom S.g).comp (h.1.comp (Cochain.ofHom T.f) (add_zero 1)) (zero_add 1)) :
+      (Cochain.ofHom S.g).comp (h.val.comp (Cochain.ofHom T.f) (add_zero 1)) (zero_add 1)) :
     Q.map φ₃ ≫ triangleOfSESδ hT =
       triangleOfSESδ hS ≫ (Q.map φ₁)⟦(1 : ℤ)⟧' +
         (Q.map (Cocycle.equivHomShift.symm h) ≫ (Q.commShiftIso (1 : ℤ)).hom.app T.X₁ :

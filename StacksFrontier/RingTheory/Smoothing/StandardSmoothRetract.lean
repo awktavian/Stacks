@@ -82,8 +82,7 @@ private lemma addGenAux_X_inr (w : ρ → MvPolynomial ι R) (i : ι) :
 
 private lemma addGenAux_rename (w : ρ → MvPolynomial ι R) (p : MvPolynomial ι R) :
     addGenAux w (rename Sum.inr p) = p := by
-  rw [addGenAux, aeval_rename]
-  simp
+  rw [addGenAux, aeval_rename, Sum.elim_comp_inr, aeval_X_left_apply]
 
 private lemma addGenAux_surjective (w : ρ → MvPolynomial ι R) :
     Function.Surjective (addGenAux w) :=

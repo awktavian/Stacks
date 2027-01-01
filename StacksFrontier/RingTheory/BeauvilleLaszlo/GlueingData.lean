@@ -226,7 +226,7 @@ public theorem exists_exact_quotient_powerTorsion
     let T := Submodule.torsion' R M (Submonoid.powers f)
     let q := (Submodule.mkQ (LinearMap.range g)).comp h
     ∃ i : (M ⧸ T) →ₗ[R] B,
-      (∀ m : M, i (Submodule.mkQ T m) = m.1.2) ∧
+      (∀ m : M, i (Submodule.mkQ T m) = m.val.2) ∧
         Function.Injective i ∧ LinearMap.range i = LinearMap.ker q ∧
           Function.Surjective q := by
   dsimp only
@@ -247,12 +247,12 @@ public theorem exists_exact_quotient_powerTorsion
     apply le_antisymm
     · intro m hm
       rw [LinearMap.mem_ker] at hm
-      change m.1.2 = 0 at hm
+      change m.val.2 = 0 at hm
       rw [Submodule.mem_torsion'_iff]
       obtain ⟨s, hs⟩ := IsLocalizedModule.exists_of_eq (S := Submonoid.powers f)
-        (f := g) (show g m.1.1 = g 0 by
-          have hmM := m.2
-          change g m.1.1 - h m.1.2 = 0 at hmM
+        (f := g) (show g m.val.1 = g 0 by
+          have hmM := m.property
+          change g m.val.1 - h m.val.2 = 0 at hmM
           simpa [p, hm] using hmM)
       exact ⟨s, by
         apply Subtype.ext
@@ -262,20 +262,20 @@ public theorem exists_exact_quotient_powerTorsion
     · intro m hm
       rw [Submodule.mem_torsion'_iff] at hm
       obtain ⟨s, hs⟩ := hm
-      obtain ⟨n, hn⟩ := s.2
+      obtain ⟨n, hn⟩ := s.property
       rw [LinearMap.mem_ker]
       apply hf_pow n
-      simpa [p, hn, Submonoid.smul_def] using congr_arg (fun z : M ↦ z.1.2) hs
+      simpa [p, hn, Submonoid.smul_def] using congr_arg (fun z : M ↦ z.val.2) hs
   have hpq : LinearMap.range p = LinearMap.ker q := by
     ext b
     constructor
     · rintro ⟨m, rfl⟩
       rw [LinearMap.mem_ker]
-      change Submodule.mkQ (LinearMap.range g) (h m.1.2) = 0
+      change Submodule.mkQ (LinearMap.range g) (h m.val.2) = 0
       rw [Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero]
-      refine ⟨m.1.1, ?_⟩
-      have hm := m.2
-      change g m.1.1 - h m.1.2 = 0 at hm
+      refine ⟨m.val.1, ?_⟩
+      have hm := m.property
+      change g m.val.1 - h m.val.2 = 0 at hm
       simpa [p] using sub_eq_zero.mp hm
     · intro hb
       rw [LinearMap.mem_ker] at hb
@@ -506,7 +506,7 @@ public theorem gluingDatum_baseChange_localizationQuotient_shortExact
         (LocalizedModule.mkLinearMap
           (Submonoid.powers (algebraMap R S f)) M')).mkQ).restrictScalars R
     ∃ i : (M ⧸ T) →ₗ[R] M₁,
-      (∀ m : M, i (Submodule.mkQ T m) = m.1.2) ∧
+      (∀ m : M, i (Submodule.mkQ T m) = m.val.2) ∧
         let iS :=
           (TensorProduct.map (LinearMap.id (R := R) (M := S)) i).comp
             (TensorProduct.comm R (M ⧸ T) S).toLinearMap
@@ -527,7 +527,7 @@ public theorem gluingDatum_baseChange_localizationQuotient_shortExact
     ((LinearMap.range (LocalizedModule.mkLinearMap
       (Submonoid.powers (algebraMap R S f)) M')).mkQ).restrictScalars R
   change ∃ i : (M ⧸ T) →ₗ[R] M₁,
-    (∀ m : M, i (Submodule.mkQ T m) = m.1.2) ∧
+    (∀ m : M, i (Submodule.mkQ T m) = m.val.2) ∧
       Function.Injective ((α.symm.toLinearMap.restrictScalars R).comp
         ((TensorProduct.map (LinearMap.id (R := R) (M := S)) i).comp
           (TensorProduct.comm R (M ⧸ T) S).toLinearMap)) ∧
@@ -551,7 +551,7 @@ public theorem gluingDatum_baseChange_localizationQuotient_shortExact
   obtain ⟨i, hi, hii, hir, hqs⟩ :=
     exists_exact_quotient_powerTorsion f loc h hd hf
   change (M ⧸ T) →ₗ[R] M₁ at i
-  change ∀ m : M, i (Submodule.mkQ T m) = m.1.2 at hi
+  change ∀ m : M, i (Submodule.mkQ T m) = m.val.2 at hi
   let locS : M' →ₗ[S] LocalizedModule.Away (algebraMap R S f) M' :=
     LocalizedModule.mkLinearMap (Submonoid.powers (algebraMap R S f)) M'
   have hRange : LinearMap.range loc = (LinearMap.range locS).restrictScalars R := by

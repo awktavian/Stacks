@@ -76,8 +76,8 @@ source cone: on the first summand the projections are identities, and on the sec
 composites vanish. -/
 @[reassoc]
 theorem map_comp_fst_v :
-    (mappingCone.map φ₁ φ₂ a b comm).f n ≫ (mappingCone.fst φ₂).1.v n (n + 1) rfl =
-      (mappingCone.fst φ₁).1.v n (n + 1) rfl ≫ a.f (n + 1) := by
+    (mappingCone.map φ₁ φ₂ a b comm).f n ≫ (mappingCone.fst φ₂).val.v n (n + 1) rfl =
+      (mappingCone.fst φ₁).val.v n (n + 1) rfl ≫ a.f (n + 1) := by
   rw [mappingCone.ext_from_iff _ (n + 1) n rfl]
   exact ⟨by simp [mappingCone.map], by simp [mappingCone.map]⟩
 

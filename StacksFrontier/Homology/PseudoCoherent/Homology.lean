@@ -11,9 +11,6 @@ import StacksCore.Tactic.EgaSgaAttribute
 
 @[expose] public section
 
--- Needed so the `HomologicalComplex.sc`/`sc'` normalisations below close by `rfl`.
-set_option backward.isDefEq.respectTransparency false
-
 /-
 # Problem Description
 

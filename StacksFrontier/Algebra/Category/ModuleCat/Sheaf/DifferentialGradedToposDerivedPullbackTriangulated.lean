@@ -46,14 +46,14 @@ universe u
 namespace SheafOfModules.DifferentialGradedModule
 
 attribute [local instance] Stacks.TensorSheafWorld.monoidalCategory
-  AlgebraicGeometry.RingedTopos.hasSheafify_addCommGrpCat
-  AlgebraicGeometry.RingedTopos.wEqualsLocallyBijective_addCommGrpCat
+  AlgebraicGeometry.RingedSite.hasSheafify_addCommGrpCat
+  AlgebraicGeometry.RingedSite.wEqualsLocallyBijective_addCommGrpCat
 
 /-! ### The derived category over the site of a ringed topos -/
 
 section Instances
 
-variable {X : AlgebraicGeometry.RingedTopos.{u, u, u}}
+variable {X : AlgebraicGeometry.RingedSite.{u, u, u}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   (A : DifferentialGradedAlgebra.{u, u} (toRingCat X.J X.O))
 
@@ -61,25 +61,25 @@ variable {X : AlgebraicGeometry.RingedTopos.{u, u, u}}
 multiplicative. -/
 instance toposQuasiIsomorphismsIsMultiplicative :
     (quasiIsomorphisms.{u, u, u} A).IsMultiplicative :=
-  quasiIsomorphisms_isMultiplicative' (X := X.toRingedSite) A
+  quasiIsomorphisms_isMultiplicative' (X := X) A
 
 /-- The quasi-isomorphisms of differential graded `A`-modules over the site of a ringed topos admit
 a left calculus of fractions. -/
 instance toposQuasiIsomorphismsHasLeftCalculusOfFractions :
     (quasiIsomorphisms.{u, u, u} A).HasLeftCalculusOfFractions :=
-  quasiIsomorphisms_hasLeftCalculusOfFractions (X := X.toRingedSite) A
+  quasiIsomorphisms_hasLeftCalculusOfFractions (X := X) A
 
 /-- The quasi-isomorphisms of differential graded `A`-modules over the site of a ringed topos admit
 a right calculus of fractions. -/
 instance toposQuasiIsomorphismsHasRightCalculusOfFractions :
     (quasiIsomorphisms.{u, u, u} A).HasRightCalculusOfFractions :=
-  quasiIsomorphisms_hasRightCalculusOfFractions (X := X.toRingedSite) A
+  quasiIsomorphisms_hasRightCalculusOfFractions (X := X) A
 
 /-- The quasi-isomorphisms are compatible with the triangulation (Tag 0FT4), over the site of a
 ringed topos; this puts the triangulated structure on `D(A, d)`. -/
 instance toposQuasiIsomorphismsIsCompatibleWithTriangulation :
     (quasiIsomorphisms.{u, u, u} A).IsCompatibleWithTriangulation :=
-  quasiIsomorphisms_isCompatibleWithTriangulation (X := X.toRingedSite) A
+  quasiIsomorphisms_isCompatibleWithTriangulation (X := X) A
 
 variable {A}
 
@@ -89,14 +89,14 @@ theorem toposShiftFunctor_obj (M : DifferentialGradedModule.{u, u, u} A) :
     (shiftFunctor (HomotopyCategory.{u, u, u} A) (1 : ℤ)).obj
         ((HomotopyCategory.quotient A).obj M) =
       (HomotopyCategory.quotient A).obj (shift M) :=
-  HomotopyCategory.shiftFunctor_obj (X := X.toRingedSite) A M
+  HomotopyCategory.shiftFunctor_obj (X := X) A M
 
 /-- The triangle of the cone sequence is distinguished (Tag 09QU), over the site of a ringed
 topos. -/
 theorem toposConeRotatedTriangle_distinguished {K L : DifferentialGradedModule.{u, u, u} A}
     (f : K ⟶ L) :
-    coneRotatedTriangle (X := X.toRingedSite) f ∈ distTriang (HomotopyCategory.{u, u, u} A) :=
-  coneRotatedTriangle_distinguished (X := X.toRingedSite) f
+    coneRotatedTriangle (X := X) f ∈ distTriang (HomotopyCategory.{u, u, u} A) :=
+  coneRotatedTriangle_distinguished (X := X) f
 
 /-- **The triangle `K ⟶ L ⟶ C(f) ⟶ K[1]` of a homomorphism**, in the homotopy category over the
 site of a ringed topos. -/
@@ -146,7 +146,7 @@ end Instances
 
 section Exact
 
-variable {X Y : AlgebraicGeometry.RingedTopos.{u, u, u}}
+variable {X Y : AlgebraicGeometry.RingedSite.{u, u, u}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [X.J.HasSheafCompose (CategoryTheory.forget RingCat.{u})]
@@ -210,9 +210,9 @@ end Exact
 
 section Tags
 
-attribute [local instance] AlgebraicGeometry.RingedTopos.hasSheafCompose_forget₂_ringCat
+attribute [local instance] AlgebraicGeometry.RingedSite.hasSheafCompose_forget₂_ringCat
 
-variable {X Y : AlgebraicGeometry.RingedTopos.{u, u, u}} (f : RingedToposHom X Y)
+variable {X Y : AlgebraicGeometry.RingedSite.{u, u, u}} (f : RingedToposHom X Y)
   {A A' : DifferentialGradedAlgebra.{u, u} (toRingCat X.J X.O)}
   {B : DifferentialGradedAlgebra.{u, u} (toRingCat Y.J Y.O)}
   (φ : B ⟶ toposPushforwardAlgebra (Osharp := X.O) (Psharp := Y.O)

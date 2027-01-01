@@ -135,12 +135,12 @@ variable {R : Type u} [CommRing R] {A B : DifferentialGradedAlgebra R}
 again homogeneous of degree `k`, and killed by the differential because the homomorphism commutes
 with the differentials. -/
 def Hom.cocycleMap (φ : A.Hom B) (k : ℤ) (a : A.Cocycle k) : B.Cocycle k :=
-  ⟨⟨φ.toAlgebraHom a.1, φ.map_grading k a.1 a.1.property⟩, by
-    change B.d (φ.toAlgebraHom (a.1 : A.A)) = 0
-    rw [← φ.map_d, show A.d (a.1 : A.A) = 0 from a.2, map_zero]⟩
+  ⟨⟨φ.toAlgebraHom a.val, φ.map_grading k a.val a.val.property⟩, by
+    change B.d (φ.toAlgebraHom (a.val : A.A)) = 0
+    rw [← φ.map_d, show A.d (a.val : A.A) = 0 from a.property, map_zero]⟩
 
 @[simp] theorem Hom.cocycleMap_val (φ : A.Hom B) (k : ℤ) (a : A.Cocycle k) :
-    ((φ.cocycleMap k a).1 : B.A) = φ.toAlgebraHom a.1 :=
+    ((φ.cocycleMap k a).val : B.A) = φ.toAlgebraHom a.val :=
   rfl
 
 /-- **The map induced on cohomology by a homomorphism of differential graded algebras.** A
@@ -150,7 +150,7 @@ def Hom.cohomologyMap (φ : A.Hom B) (k : ℤ) : A.Cohomology k → B.Cohomology
   Quotient.map (φ.cocycleMap k) (by
     rintro a b ⟨c, hc⟩
     refine ⟨⟨φ.toAlgebraHom c, φ.map_grading (k - 1) c c.property⟩, ?_⟩
-    change φ.toAlgebraHom (a.1 : A.A) - φ.toAlgebraHom (b.1 : A.A) =
+    change φ.toAlgebraHom (a.val : A.A) - φ.toAlgebraHom (b.val : A.A) =
       B.d (φ.toAlgebraHom (c : A.A))
     rw [← map_sub, ← φ.map_d, hc])
 
@@ -167,10 +167,10 @@ the product is homogeneous of degree `k + l` because the grading is multiplicati
 by the differential by the Leibniz rule. -/
 def cocycleMul {A : DifferentialGradedAlgebra R} {k l : ℤ} (a : A.Cocycle k) (b : A.Cocycle l) :
     A.Cocycle (k + l) :=
-  ⟨⟨(a.1 : A.A) * b.1, SetLike.mul_mem_graded a.1.property b.1.property⟩, by
-    change A.d ((a.1 : A.A) * (b.1 : A.A)) = 0
-    rw [A.leibniz k l _ _ a.1.property b.1.property,
-      show A.d (a.1 : A.A) = 0 from a.2, show A.d (b.1 : A.A) = 0 from b.2]
+  ⟨⟨(a.val : A.A) * b.val, SetLike.mul_mem_graded a.val.property b.val.property⟩, by
+    change A.d ((a.val : A.A) * (b.val : A.A)) = 0
+    rw [A.leibniz k l _ _ a.val.property b.val.property,
+      show A.d (a.val : A.A) = 0 from a.property, show A.d (b.val : A.A) = 0 from b.property]
     simp⟩
 
 /-- A homomorphism of differential graded algebras carries the product of two cocycles to the
@@ -179,8 +179,8 @@ theorem Hom.cocycleMap_cocycleMul (φ : A.Hom B) {k l : ℤ} (a : A.Cocycle k) (
     φ.cocycleMap (k + l) (cocycleMul a b) =
       cocycleMul (φ.cocycleMap k a) (φ.cocycleMap l b) := by
   refine Subtype.ext (Subtype.ext ?_)
-  change φ.toAlgebraHom ((a.1 : A.A) * (b.1 : A.A)) =
-    φ.toAlgebraHom (a.1 : A.A) * φ.toAlgebraHom (b.1 : A.A)
+  change φ.toAlgebraHom ((a.val : A.A) * (b.val : A.A)) =
+    φ.toAlgebraHom (a.val : A.A) * φ.toAlgebraHom (b.val : A.A)
   exact map_mul _ _ _
 
 /-- A homomorphism of differential graded algebras carries the unit cocycle to the unit

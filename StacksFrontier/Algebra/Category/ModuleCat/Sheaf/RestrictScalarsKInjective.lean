@@ -58,14 +58,19 @@ variable {C : Type u} [SmallCategory C] (J : GrothendieckTopology C)
 
 /-- **Extension of scalars along a flat morphism of sheaves of commutative rings is left
 exact**, for the abstract extension of scalars `Stacks.Sheaves.ModuleAdjunction.extendScalars`,
-the left adjoint of restriction of scalars. -/
+the left adjoint of restriction of scalars. It is
+`Stacks.Sheaves.RingedToposModules.extendScalars_preservesFiniteLimits`, for the sheafified
+sectionwise tensor product, read through the comparison
+`Stacks.SheafOfModules.ChangeOfRings.extendScalarsIsoTensor` of the two left adjoints. -/
 theorem preservesFiniteLimits_extendScalars_of_isFlatMap (f : O ⟶ O') (hf : IsFlatMap f) :
     PreservesFiniteLimits (Stacks.Sheaves.ModuleAdjunction.extendScalars.{u}
       ((sheafCompose J (forget₂ CommRingCat.{u} RingCat.{u})).map f)) :=
   have hu : IsFlatMapULift.{u, u, u} f :=
     (AlgebraicGeometry.SheafOfModules.isFlatMapULift_iff_isFlatMap f).2 hf
   @preservesFiniteLimits_of_natIso _ _ _ _ _ _
-    (Stacks.Sheaves.DerivedPullback.FlatExtendScalars.extendScalarsIsoChangeOfRings f).symm
+    (Stacks.SheafOfModules.ChangeOfRings.extendScalarsIsoTensor (J := J) f.hom
+      (Stacks.SheafOfModules.Tensor.ringSheaf O).property
+      (Stacks.SheafOfModules.Tensor.ringSheaf O').property).symm
     (Stacks.Sheaves.RingedToposModules.extendScalars_preservesFiniteLimits J f hu)
 
 /-- **Stacks Tag 093Y for change of rings.** If `f : 𝒪 ⟶ 𝒪'` is a flat morphism of sheaves of

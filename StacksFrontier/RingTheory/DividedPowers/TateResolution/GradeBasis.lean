@@ -148,8 +148,8 @@ public theorem grade_eq_sup_map (Aᵢ : ℕ → Submodule R A) [GradedAlgebra A�
 
 /-- The odd step's basis family: the old basis in degree `m`, together with the old basis in
 degree `m - d` multiplied by the new variable. -/
-public def oddStepBasis (Aᵢ : ℕ → Submodule R A) [GradedAlgebra Aᵢ] (b : ℕ → Set A) (d m : ℕ) :
-    Set (OddVariableExtension Aᵢ d) :=
+public noncomputable def oddStepBasis (Aᵢ : ℕ → Submodule R A) [GradedAlgebra Aᵢ] (b : ℕ → Set A)
+    (d m : ℕ) : Set (OddVariableExtension Aᵢ d) :=
   inclusionLinearMap Aᵢ d '' b m ∪
     generatorMulLinearMap Aᵢ d '' (if d ≤ m then b (m - d) else ∅)
 
@@ -259,7 +259,7 @@ public theorem coeffZeroOutside_mono {s t : Set ℕ} (h : s ⊆ t) :
 /-- The divided-power monomial map and its linear version have the same image. -/
 public theorem image_monomialLinearMap (n : ℕ) (s : Set A) :
     monomialLinearMap (R := R) n '' s = monomial n '' s :=
-  Set.image_congr' (fun _ => rfl)
+  Set.image_congr' rfl fun _ => rfl
 
 /-- The span of a set of divided-power monomials is the image of the span. -/
 public theorem span_monomial_image (n : ℕ) (s : Set A) :
@@ -289,7 +289,7 @@ public theorem grade_eq_iSup_map (𝒜 : ℕ → Submodule R A) (d m : ℕ) :
 
 /-- The even step's basis family: the old basis in degree `m - n * d` multiplied by the `n`-th
 divided power of the new variable, for every `n` with `n * d ≤ m`. -/
-public def evenStepBasis (b : ℕ → Set A) (d m : ℕ) : Set (EvenVariableAlgebra A) :=
+public noncomputable def evenStepBasis (b : ℕ → Set A) (d m : ℕ) : Set (EvenVariableAlgebra A) :=
   ⋃ n : ℕ, monomial n '' (if n * d ≤ m then b (m - n * d) else ∅)
 
 /-- The even step's basis family spans the homogeneous pieces of the extension. -/

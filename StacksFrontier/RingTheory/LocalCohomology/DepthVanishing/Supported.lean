@@ -97,7 +97,6 @@ lemma homologyMap_smul {K L : CochainComplex (ModuleCat.{max u v} A) ℤ} (φ : 
       r • (HomologicalComplex.shortComplexFunctor (ModuleCat.{max u v} A)
         (ComplexShape.up ℤ) n).map φ from rfl,
     ShortComplex.homologyMap_smul]
-  rfl
 
 /-- The homology functor on the derived category of `A`-modules is `A`-linear. -/
 instance derivedHomologyFunctor_linear (n : ℤ) :

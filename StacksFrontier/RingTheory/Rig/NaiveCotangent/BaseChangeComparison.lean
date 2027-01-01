@@ -84,7 +84,7 @@ private theorem surjective_onH₁_of_surjective_f₁ (F : NaiveCotangent.ChainMa
   obtain ⟨x, hx⟩ := h₁ (y : Y.X₁)
   refine ⟨⟨x, h₀ ?_⟩, Subtype.ext hx⟩
   rw [map_zero, ← NaiveCotangent.ChainMap.comm_apply, hx]
-  exact y.2
+  exact y.property
 
 /-- A chain map of two-term complexes which is surjective in degree `1` and injective in
 degree `0` is injective on `H₀ = coker d`. -/

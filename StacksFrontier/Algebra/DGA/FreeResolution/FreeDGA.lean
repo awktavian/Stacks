@@ -686,7 +686,7 @@ private theorem freeWordMap_injective {S T : Type (max u v)}
   have hα' : Function.Injective α' := by
     intro w w' h
     change w.toMul = w'.toMul
-    apply FreeMonoid.toList.injective
+    apply FreeMonoid.ext
     have hh := congrArg
       (fun z : Additive (FreeMonoid T) => FreeMonoid.toList z.toMul) h
     exact (List.map_injective_iff.mpr hα) hh

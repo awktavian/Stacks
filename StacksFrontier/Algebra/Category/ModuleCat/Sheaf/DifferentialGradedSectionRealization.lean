@@ -302,7 +302,7 @@ through the scalars `r · 1` of `A(U)`. -/
 @[instance_reducible]
 def pieceModule (U : Cᵒᵖ) (n : ℤ) :
     Module ((Stacks.SheafOfModules.Tensor.ringSheaf Osharp).obj.obj U) ((X.obj U).grading n) where
-  smul r x := ⟨A.sectionScalarOp U r • (x : (X.obj U).M), X.scalar_smul_mem U n r x.2⟩
+  smul r x := ⟨A.sectionScalarOp U r • (x : (X.obj U).M), X.scalar_smul_mem U n r x.property⟩
   one_smul x := Subtype.ext (by
     change A.sectionScalarOp U 1 • (x : (X.obj U).M) = x
     rw [map_one, one_smul])
@@ -355,7 +355,7 @@ theorem restrFun_add {U V : Cᵒᵖ} (a : V ⟶ U) (x y : (X.obj V).M) :
 /-- Restriction of a homogeneous element along a morphism of `Cᵒᵖ`. -/
 def restrictPiece {U V : Cᵒᵖ} (a : V ⟶ U) (n : ℤ) :
     (X.obj V).grading n →+ (X.obj U).grading n where
-  toFun x := ⟨(X.restr a).toFun x, (X.restr a).map_grading n x x.2⟩
+  toFun x := ⟨(X.restr a).toFun x, (X.restr a).map_grading n x x.property⟩
   map_zero' := Subtype.ext (map_zero (X.restr a).toFun)
   map_add' x y := Subtype.ext (map_add (X.restr a).toFun (x : (X.obj V).M) y)
 
@@ -440,7 +440,7 @@ theorem d_scalar_smul (U : Cᵒᵖ) (n : ℤ)
 
 /-- The differential of `X(U)` on the degree-`n` part. -/
 def dPiece (U : Cᵒᵖ) (n : ℤ) : (X.obj U).grading n →+ (X.obj U).grading (n + 1) where
-  toFun x := ⟨(X.obj U).d x, (X.obj U).d_mem n x x.2⟩
+  toFun x := ⟨(X.obj U).d x, (X.obj U).d_mem n x x.property⟩
   map_zero' := Subtype.ext (map_zero (X.obj U).d)
   map_add' x y := Subtype.ext (map_add (X.obj U).d (x : (X.obj U).M) y)
 
@@ -459,7 +459,7 @@ def dPresheaf (n : ℤ) : X.piecePresheaf n ⟶ X.piecePresheaf (n + 1) where
 /-- **The differential of the realization.** -/
 def dSheaf (n : ℤ) : X.pieceSheaf n ⟶ X.pieceSheaf (n + 1) :=
   ⟨PresheafOfModules.homMk (X.dPresheaf n)
-    (fun U r x => Subtype.ext (X.d_scalar_smul U n r (X.pieceElt x).2))⟩
+    (fun U r x => Subtype.ext (X.d_scalar_smul U n r (X.pieceElt x).property))⟩
 
 /-- On sections over `U`, the differential of the realization is the differential of `X(U)`. -/
 @[simp] theorem dSheaf_val_app_apply (n : ℤ) (U : Cᵒᵖ) (x : (X.pieceSheaf n).val.obj U) :
@@ -543,7 +543,7 @@ def mulPiece (U : Cᵒᵖ) (n i : ℤ) :
   AddMonoidHom.mk'
     (fun x => AddMonoidHom.mk'
       (fun p => ⟨MulOpposite.op (A.sectionOf U i p) • (x : (X.obj U).M),
-        (X.obj U).smul_mem n i x _ x.2 (A.sectionOf_mem U i p)⟩)
+        (X.obj U).smul_mem n i x _ x.property (A.sectionOf_mem U i p)⟩)
       (fun p q => Subtype.ext (by
         change MulOpposite.op (A.sectionOf U i (p + q)) • (x : (X.obj U).M) =
           MulOpposite.op (A.sectionOf U i p) • (x : (X.obj U).M) +
@@ -609,7 +609,7 @@ abbrev realize : DifferentialGradedModule.{t, m, m} A where
     apply X.cElt_injective
     rw [X.coe_cElt_d, X.coe_cElt_mul, X.coe_cElt_add, X.coe_cElt_zsmul, X.coe_cElt_gradedCast,
       X.coe_cElt_gradedCast, X.coe_cElt_mul, X.coe_cElt_mul, X.coe_cElt_d,
-      (X.obj U).leibniz n i _ _ (X.cElt x).2 (A.sectionOf_mem U i p),
+      (X.obj U).leibniz n i _ _ (X.cElt x).property (A.sectionOf_mem U i p),
       A.sectionAlgebra_d_sectionOf]
 
 /-- The underlying complex of the realization is `complex`. -/
@@ -688,7 +688,7 @@ def sectionsHom (U : Cᵒᵖ) : (X.realize.sectionModule U).Hom (X.obj U) where
     rintro n x ⟨p, rfl⟩
     change X.sectionsAddEquiv U (DirectSum.of (X.realize.sectionsPiece U) n p) ∈ _
     rw [sectionsAddEquiv_of]
-    exact (X.cElt p).2
+    exact (X.cElt p).property
   map_d := DFunLike.ext _ _ fun x => by
     change X.sectionsAddEquiv U (X.realize.sectionD U x) = (X.obj U).d (X.sectionsAddEquiv U x)
     induction x using DirectSum.induction_on with
@@ -783,7 +783,7 @@ variable {X} {Y Z : SectionSystem A}
 
 /-- A morphism of presheaves of section modules on the degree-`n` part over `U`. -/
 def appPiece (f : X ⟶ Y) (U : Cᵒᵖ) (n : ℤ) : (X.obj U).grading n →+ (Y.obj U).grading n where
-  toFun x := ⟨(f.app U).toFun x, (f.app U).map_grading n x x.2⟩
+  toFun x := ⟨(f.app U).toFun x, (f.app U).map_grading n x x.property⟩
   map_zero' := Subtype.ext (map_zero (f.app U).toFun)
   map_add' x y := Subtype.ext (map_add (f.app U).toFun (x : (X.obj U).M) y)
 
@@ -889,7 +889,7 @@ variable {f g : X ⟶ Y} (h : Homotopy f g)
 
 /-- A homotopy on the degree-`n` part over `U`. -/
 def appPiece (U : Cᵒᵖ) (n : ℤ) : (X.obj U).grading n →+ (Y.obj U).grading (n - 1) where
-  toFun x := ⟨(h.app U).toLinearMap x, (h.app U).map_grading n x x.2⟩
+  toFun x := ⟨(h.app U).toLinearMap x, (h.app U).map_grading n x x.property⟩
   map_zero' := Subtype.ext (map_zero (h.app U).toLinearMap)
   map_add' x y := Subtype.ext (map_add (h.app U).toLinearMap (x : (X.obj U).M) y)
 

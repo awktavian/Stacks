@@ -100,19 +100,19 @@ theorem cechTerm_tensor_isZero (f : Fin r → A) (p : ℕ) (hp : 0 < p)
       (TensorProduct A (Cech.cechTerm f (ULift.{v} A) p) M)) := by
   classical
   have h (s : {s : Finset (Fin r) // s.card = p}) :
-      Subsingleton (TensorProduct A (Cech.cechMod f (ULift.{v} A) s.1) M) := by
+      Subsingleton (TensorProduct A (Cech.cechMod f (ULift.{v} A) s.val) M) := by
     apply (ModuleCat.isZero_iff_subsingleton (M := ModuleCat.of A
-      (TensorProduct A (Cech.cechMod f (ULift.{v} A) s.1) M))).mp
-    apply (localizedTensor_isZero_iff (Cech.cechSub f s.1) M).2
+      (TensorProduct A (Cech.cechMod f (ULift.{v} A) s.val) M))).mp
+    apply (localizedTensor_isZero_iff (Cech.cechSub f s.val) M).2
     intro x
     obtain ⟨n, _, hn⟩ := hM x
-    obtain ⟨j, hj⟩ := Finset.card_pos.mp (s.2 ▸ hp)
-    exact ⟨⟨(∏ j ∈ s.1, f j) ^ n, ⟨n, rfl⟩⟩,
+    obtain ⟨j, hj⟩ := Finset.card_pos.mp (s.property ▸ hp)
+    exact ⟨⟨(∏ j ∈ s.val, f j) ^ n, ⟨n, rfl⟩⟩,
       hn _ (Ideal.pow_mem_pow
         (Ideal.prod_mem _ hj (Ideal.subset_span (Set.mem_range_self j))) n)⟩
   exact ModuleCat.isZero_iff_subsingleton.mpr (TensorProduct.directSumLeft A A
     (fun s : {s : Finset (Fin r) // s.card = p} =>
-      Cech.cechMod f (ULift.{v} A) s.1) M).injective.subsingleton
+      Cech.cechMod f (ULift.{v} A) s.val) M).injective.subsingleton
 
 /-- **The derived form.** For `X` with `I`-power-torsion cohomology, the derived tensor product of
 `X` with a positive-degree Čech term, placed in any degree, vanishes. The term is flat, so

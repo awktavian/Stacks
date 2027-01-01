@@ -17,14 +17,24 @@ Its value is the sheaf denoted `O₂ ⊗[O₁] G` in the source.
 ## Main definitions
 
 * `Stacks.Sheaves.ChangeOfRings.changeOfRings`: the extension-of-scalars functor.
+* `Stacks.Sheaves.ChangeOfRings.changeOfRingsRestrictScalarsAdjunction`: it is left adjoint to
+  restriction of scalars.
 
 ## Implementation notes
 
 The module universe is left independent of the universe of the ring sections, so that this
 applies to sheaves of modules whose carriers are larger than the structure sheaf's sections.
-`Stacks.Sheaves.RingedToposModules.extendScalars` is the same construction with the two
-universes identified, and is the form in which tag 03CZ is registered; it cannot be used where
-the universes must differ.
+`Stacks.Sheaves.RingedToposModules.extendScalars` is the same sectionwise tensor product with the
+two universes identified, sheafified by the sealed `Stacks.SheafOfModules.Tensor.sheafification`
+instead of Mathlib's; the two are compared through `Stacks.SheafOfModules.Tensor.sheafificationIso`
+(`Stacks.Sheaves.RingedToposModules.extendScalarsIsoSheafification`). The sealed one is the form
+in which tag 03CZ is registered; it cannot be used where the universes must differ.
+
+The adjunction `changeOfRingsRestrictScalarsAdjunction` is assembled as
+`Stacks.Sheaves.RingedToposModules.extendRestrictScalarsAdjunction` is, from the presheaf-level
+adjunction `Stacks.PresheafOfModules.ChangeOfRings.changeOfRingsAdjunction` of Tag 03CU composed
+with a sheafification adjunction and restricted to sheaves of modules, but with Mathlib's
+sheafification adjunction, the sheafification `changeOfRings` ends with.
 
 The index sheaf of rings is `Stacks.Sheaves.Differentials.ringSheaf`, the composite of the sheaf of
 commutative rings with `forget₂ CommRingCat RingCat`.
@@ -58,6 +68,36 @@ noncomputable def changeOfRings
   exact SheafOfModules.forget (Stacks.Sheaves.Differentials.ringSheaf O₁) ⋙
     Stacks.PresheafOfModules.ChangeOfRings.changeOfRings.{u, v', u, max u v} f.hom ⋙ S
 
+variable [HasWeakSheafify J AddCommGrpCat.{max u v}]
+  [J.WEqualsLocallyBijective AddCommGrpCat.{max u v}]
+
+/-- **Extension of scalars `changeOfRings J f` is left adjoint to restriction of scalars** along
+`f`. The unit is the presheaf-level unit `x ↦ 1 ⊗ x` of Tag 03CU followed by Mathlib's
+sheafification unit (`changeOfRingsRestrictScalarsAdjunction_unit_app`); the two comparison
+isomorphisms that `CategoryTheory.Adjunction.restrictFullyFaithful` takes are identities. -/
+noncomputable def changeOfRingsRestrictScalarsAdjunction :
+    changeOfRings.{v} J f ⊣
+      SheafOfModules.restrictScalars.{max u v}
+        ((sheafCompose J (forget₂ CommRingCat.{u} RingCat.{u})).map f) :=
+  Adjunction.restrictFullyFaithful
+    ((Stacks.PresheafOfModules.ChangeOfRings.changeOfRingsAdjunction f.hom).comp
+      (PresheafOfModules.sheafificationAdjunction
+        (R := Stacks.Sheaves.Differentials.ringSheaf O₂) (𝟙 _)))
+    (SheafOfModules.fullyFaithfulForget _)
+    (Functor.FullyFaithful.id _)
+    (Iso.refl _) (Iso.refl _)
+
+/-- The unit of `changeOfRingsRestrictScalarsAdjunction J f` at a sheaf of modules `L` is the
+presheaf-level unit `Stacks.PresheafOfModules.ChangeOfRings.unitHom` of Mathlib's sheafification
+unit at the sectionwise extension of scalars of `L`. -/
+theorem changeOfRingsRestrictScalarsAdjunction_unit_app
+    (L : SheafOfModules.{max u v} (Stacks.Sheaves.Differentials.ringSheaf O₁)) :
+    (changeOfRingsRestrictScalarsAdjunction.{v} J f).unit.app L =
+      ⟨Stacks.PresheafOfModules.ChangeOfRings.unitHom f.hom
+        ((PresheafOfModules.sheafificationAdjunction
+          (R := Stacks.Sheaves.Differentials.ringSheaf O₂) (𝟙 _)).unit.app _)⟩ :=
+  rfl
+
 end Stacks.Sheaves.ChangeOfRings
 
 /-!
@@ -75,13 +115,16 @@ bijection `Hom_{O₁}(G, F|_{O₁}) ≃ Hom_{O₂}(O₂ ⊗_{O₁} G, F)` and it
 
 ## Implementation notes
 
-Both the functor and the adjunction are constructed in
+The functor and the adjunction registered here are constructed in
 `StacksFrontier.Algebra.Category.ModuleCat.Sheaf.RingedToposModules`, by the route the source
 prescribes: the presheaf-level change-of-rings adjunction of Stacks 03CU
-(`Stacks.PresheafOfModules.ChangeOfRings.changeOfRingsAdjunction`) composed with the
-sheafification adjunction for presheaves of modules, restricted along the fully faithful
-inclusion of sheaves of modules into presheaves of modules. This part of the file only attaches
-the tag, so that the development does not acquire a second extension-of-scalars functor.
+(`Stacks.PresheafOfModules.ChangeOfRings.changeOfRingsAdjunction`) composed with the adjunction of
+the sealed sheafification `Stacks.SheafOfModules.Tensor.sheafification`, restricted along the fully
+faithful inclusion of sheaves of modules into presheaves of modules. This part of the file only
+attaches the tag. `Stacks.Sheaves.ChangeOfRings.changeOfRingsRestrictScalarsAdjunction` above is
+the same construction with Mathlib's sheafification adjunction, for the functor
+`Stacks.Sheaves.ChangeOfRings.changeOfRings`, which is isomorphic to the registered one through
+`Stacks.Sheaves.RingedToposModules.extendScalarsIsoSheafification`.
 
 A second construction of the same adjunction, specialised to a small site whose objects,
 morphisms and ring sections all lie in one universe, is

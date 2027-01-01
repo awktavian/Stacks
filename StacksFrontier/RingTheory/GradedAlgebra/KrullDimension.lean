@@ -540,6 +540,24 @@ private lemma ringKrullDim_eq_height_irrelevant (k' : Type*) [Field k'] [Algebra
     (PrimeSpectrum.localKrullDim_eq_iSup_irreducibleComponents_and_eq_iInf_height k' x).2, hset]
   simp [hx]
 
+/-- **Stacks 00P6 (3), the point `x`.** For a graded algebra of finite type over a field whose
+irrelevant ideal `m` is maximal, the local dimension `dim_x Spec(S)` at the closed point `x` given
+by `m` is the height of `m`: by Stacks 00OT it is the smallest height of a maximal ideal containing
+`m`, and no maximal ideal other than `m` contains it. -/
+private lemma localKrullDim_irrelevant_eq_height (k' : Type*) [Field k'] [Algebra k' S]
+    [Algebra.FiniteType k' S] (hm : (𝒜₊).toIdeal.IsMaximal) :
+    TopologicalSpace.localKrullDim (PrimeSpectrum S) ⟨(𝒜₊).toIdeal, hm.isPrime⟩ =
+      (𝒜₊).toIdeal.height := by
+  have hset : {𝔪 : Ideal S | 𝔪.IsMaximal ∧ (𝒜₊).toIdeal ≤ 𝔪} = {(𝒜₊).toIdeal} := by
+    ext 𝔪
+    refine ⟨fun h => (hm.eq_of_le h.1.ne_top h.2).symm, ?_⟩
+    rintro rfl
+    exact ⟨hm, le_rfl⟩
+  rw [(PrimeSpectrum.localKrullDim_eq_iSup_irreducibleComponents_and_eq_iInf_height k' _).2]
+  dsimp only
+  rw [hset]
+  simp
+
 /-! ### The Hilbert function of the localization at the irrelevant ideal -/
 
 section Localized
@@ -555,12 +573,13 @@ private lemma mem_pow_of_algebraMap_mem_map_pow (h0 : 𝒜 0 = 1) {a : S} {N : �
   rw [← Ideal.map_pow, IsLocalization.mem_map_algebraMap_iff (𝒜₊).toIdeal.primeCompl R] at h
   obtain ⟨x, hx⟩ := h
   obtain ⟨y, hy, t, htc, hx'⟩ : ∃ y : S, y ∈ (𝒜₊).toIdeal ^ N ∧ ∃ t : S, t ∉ (𝒜₊).toIdeal ∧
-      algebraMap S R a * algebraMap S R t = algebraMap S R y := ⟨x.1, x.1.2, x.2, x.2.2, hx⟩
+      algebraMap S R a * algebraMap S R t = algebraMap S R y := ⟨x.1, x.1.property, x.2,
+          x.2.property, hx⟩
   rw [← map_mul] at hx'
   obtain ⟨u, hu⟩ := (IsLocalization.eq_iff_exists (𝒜₊).toIdeal.primeCompl R).1 hx'
   refine mem_pow_of_mul_mem_pow 𝒜 h0 (t := (u : S) * t) (fun hmem => ?_) ?_
   · rcases hpr.mem_or_mem hmem with h' | h'
-    · exact u.2 h'
+    · exact u.property h'
     · exact htc h'
   · rw [show (u : S) * t * a = (u : S) * (a * t) by ring, hu]
     exact Ideal.mul_mem_left _ _ hy
@@ -572,7 +591,7 @@ private lemma exists_sub_algebraMap_mem_map_pow (h0 : 𝒜 0 = 1) (r : R) (N : �
     ∃ a : S, r - algebraMap S R a ∈ Ideal.map (algebraMap S R) (𝒜₊).toIdeal ^ N := by
   obtain ⟨x, hx⟩ := IsLocalization.surj (𝒜₊).toIdeal.primeCompl r
   obtain ⟨y, t, htc, hx'⟩ : ∃ y t : S, t ∉ (𝒜₊).toIdeal ∧
-      r * algebraMap S R t = algebraMap S R y := ⟨x.1, x.2, x.2.2, hx⟩
+      r * algebraMap S R t = algebraMap S R y := ⟨x.1, x.2, x.2.property, hx⟩
   obtain ⟨c, hc0, hc⟩ := exists_ne_zero_sub_algebraMap_mem_irrelevant 𝒜 h0 htc
   set u : S := algebraMap k S c⁻¹ * (t - algebraMap k S c) with hu
   have hum : u ∈ (𝒜₊).toIdeal := Ideal.mul_mem_left _ _ hc
@@ -608,7 +627,7 @@ private lemma smul_eq_zero_of_mem_map_irrelevant (d : ℕ) {s : R}
   have hmem : ((s • y : ↥(Ideal.map (algebraMap S R) (𝒜₊).toIdeal ^ d)) : R)
       ∈ Ideal.map (algebraMap S R) (𝒜₊).toIdeal ^ (d + 1) := by
     rw [Submodule.coe_smul, smul_eq_mul, pow_succ']
-    exact Ideal.mul_mem_mul hs y.2
+    exact Ideal.mul_mem_mul hs y.property
   exact hmem
 
 /-- **Stacks 00P6 (4).** The Hilbert function of the localization at the irrelevant ideal is the
@@ -628,7 +647,7 @@ private lemma length_quot_map_pow_eq_finrank (h0 : 𝒜 0 = 1) [Module.Finite k 
     exact Ideal.mem_map_of_mem _ (grade_le_pow_irrelevant 𝒜 h0 hgen le_rfl hy)
   set I : Ideal R := Ideal.map (algebraMap S R) (𝒜₊).toIdeal with hI
   let g : ↥(𝒜 d) →ₗ[k] ↥(I ^ d) :=
-    { toFun := fun y => ⟨algebraMap S R (y : S), hmemI y y.2⟩
+    { toFun := fun y => ⟨algebraMap S R (y : S), hmemI y y.property⟩
       map_add' := fun y z => by
         refine Subtype.ext ?_
         simp only [Submodule.coe_add, map_add]
@@ -644,14 +663,14 @@ private lemma length_quot_map_pow_eq_finrank (h0 : 𝒜 0 = 1) [Module.Finite k 
     rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
     intro y hy
     rw [LinearMap.comp_apply, hπg, Submodule.Quotient.mk_eq_zero] at hy
-    exact Subtype.ext (eq_zero_of_mem_pow_of_lt 𝒜 h0 hgen (Nat.lt_succ_self d) y.2
+    exact Subtype.ext (eq_zero_of_mem_pow_of_lt 𝒜 h0 hgen (Nat.lt_succ_self d) y.property
       (mem_pow_of_algebraMap_mem_map_pow 𝒜 h0 hy))
   have hsurj : Function.Surjective (π ∘ₗ g) := by
     intro x
     obtain ⟨z, rfl⟩ := Submodule.Quotient.mk_surjective _ x
     obtain ⟨a, ha⟩ := exists_sub_algebraMap_mem_map_pow 𝒜 h0 (z : R) (d + 1)
     have haId : algebraMap S R a ∈ I ^ d := by
-      simpa using Submodule.sub_mem (I ^ d) z.2 (Ideal.pow_le_pow_right (Nat.le_succ d) ha)
+      simpa using Submodule.sub_mem (I ^ d) z.property (Ideal.pow_le_pow_right (Nat.le_succ d) ha)
     have ham : a ∈ (𝒜₊).toIdeal ^ d := mem_pow_of_algebraMap_mem_map_pow 𝒜 h0 haId
     refine ⟨⟨proj 𝒜 d a, proj_mem 𝒜 d a⟩, ?_⟩
     rw [LinearMap.comp_apply, hπg, Submodule.Quotient.eq]
@@ -725,7 +744,7 @@ private lemma length_quotient_map_pow_eq_sum (h0 : 𝒜 0 = 1) [Module.Finite k 
           obtain ⟨y, rfl⟩ := Submodule.Quotient.mk_surjective _ z
           rw [LinearMap.comp_apply, hf, hg, LinearMap.zero_apply,
             Submodule.Quotient.mk_eq_zero]
-          exact y.2
+          exact y.property
       rw [Module.length_eq_add_of_exact f g hfinj hgsurj hex, ih,
         length_quot_map_pow_eq_finrank 𝒜 h0 hgen n, Finset.sum_range_succ, Nat.cast_add, add_comm]
 
@@ -864,8 +883,10 @@ field and so is unaffected by the localization.
 
 ## Main results
 
-* `GradedAlgebra.irrelevant_isMaximal_and_ringKrullDim_eq_natDegree_add_one`: items (1)–(4) of
-  the source, as a single conjunction.
+* `GradedAlgebra.irrelevant_isMaximal_and_ringKrullDim_eq_localKrullDim`:
+  items (1)–(4) of the source, as a single conjunction, with `dim_x Spec(S)` the local dimension.
+* `GradedAlgebra.irrelevant_isMaximal_and_ringKrullDim_eq_natDegree_add_one`: the same with
+  `dim_x Spec(S)` read as the height of the irrelevant ideal.
 
 ## Implementation notes
 
@@ -887,7 +908,9 @@ existence is Tag 00K1. The source's convention `deg(0) = -1` is unfolded into th
 absorbs `+ 1` and would force `dim(S) = ⊥`, a value `ringKrullDim` takes only on the zero ring.
 
 The local dimension `dim_x Spec(S)` at the closed point `x` corresponding to `m = S_+` is
-`Ideal.height m`: for a prime `m` the height is the Krull dimension of `S_m`
+`TopologicalSpace.localKrullDim (PrimeSpectrum S) x` (Topology Definition 0055 (4)), and the
+registered statement shows that `dim(S)` equals both it and `Ideal.height m`: for a prime `m`
+the height is the Krull dimension of `S_m`
 (`IsLocalization.AtPrime.ringKrullDim_eq_height`), which is what `dim_x Spec(S)` equals for a
 closed point of the spectrum of a finite type algebra over a field (Tag 00OU, a special case of
 Tag 00OT). Item (4) is stated for the concrete local ring `Localization.AtPrime m`, with its
@@ -936,10 +959,12 @@ generated over `k` by finitely many elements of degree `1`. Let `P ∈ ℚ[T]` b
 with `deg(0) = -1`, and this equals the dimension `dim_x Spec(S) = dim(S_m) = height(m)` of
 `Spec(S)` at the closed point `x` given by `m`; (4) the Hilbert function
 `d ↦ length_{S_m} (m^d S_m / m^{d + 1} S_m)` of the local ring `S_m` is the Hilbert function
-`d ↦ dim_k S_d` of `S`. -/
-@[stacks 00P6 "Items (1)-(4). `dim_x Spec(S)` is the height of the irrelevant ideal, and the
-convention `deg 0 = -1` is unfolded into the cases `P = 0`, `P ≠ 0`. See the module docstring.",
-  ega "IV 6.10.5" "special case"]
+`d ↦ dim_k S_d` of `S`.
+
+Here `dim_x Spec(S)` is read as `height(m)`; the registered form of the tag,
+`GradedAlgebra.irrelevant_isMaximal_and_ringKrullDim_eq_localKrullDim`, also
+states `dim(S) = dim_x Spec(S)` with `dim_x` the local dimension
+`TopologicalSpace.localKrullDim`. -/
 public theorem GradedAlgebra.irrelevant_isMaximal_and_ringKrullDim_eq_natDegree_add_one
     {k S : Type*} [Field k] [CommRing S] [Nontrivial S] [Algebra k S]
     (𝒜 : ℕ → Submodule k S) [GradedAlgebra 𝒜] (h0 : 𝒜 0 = 1)
@@ -957,3 +982,45 @@ public theorem GradedAlgebra.irrelevant_isMaximal_and_ringKrullDim_eq_natDegree_
               (IsLocalRing.maximalIdeal (Localization.AtPrime (𝒜₊).toIdeal) ^ d))
         = Module.finrank k ↥(𝒜 d) :=
           by apply Stacks.GradedAlgebra.HilbertDimension.solution <;> assumption
+
+open HomogeneousIdeal Polynomial in
+/-- **Stacks 00P6.** Let `k` be a field and let `S` be a graded `k`-algebra with `S_0 = k` that is
+generated over `k` by finitely many elements of degree `1`. Let `P ∈ ℚ[T]` be the polynomial with
+`dim_k S_d = P(d)` for all `d ≫ 0`. Then: (1) the irrelevant ideal `m = S_+` is maximal;
+(2) every minimal prime of `S` is homogeneous and contained in `S_+`; (3) `dim(S) = deg(P) + 1`,
+with `deg(0) = -1`, and `dim(S) = dim_x Spec(S)`, the local dimension of `Spec(S)` at the closed
+point `x` given by `m`, which is also `height(m) = dim(S_m)`; (4) the Hilbert function
+`d ↦ length_{S_m} (m^d S_m / m^{d + 1} S_m)` of the local ring `S_m` is the Hilbert function
+`d ↦ dim_k S_d` of `S`.
+
+The source's `S_0 = k` is `𝒜 0 = 1` together with `Nontrivial S`: `𝒜 0 = 1` alone says that
+`𝒜 0` is the image of `k`, which the zero ring also satisfies, and `Nontrivial S` makes `k → S`
+injective, so that `S_0 ≅ k`. -/
+@[stacks 00P6 "Items (1)-(4). `S_0 = k` is `𝒜 0 = 1` with `Nontrivial S`; `dim_x Spec(S)` is
+`TopologicalSpace.localKrullDim` at the point given by `S_+`, also shown equal to its height
+`dim(S_m)`; the convention `deg 0 = -1` is unfolded into the cases `P = 0`, `P ≠ 0`. See the
+module docstring.",
+  ega "IV 6.10.5" "special case"]
+public theorem GradedAlgebra.irrelevant_isMaximal_and_ringKrullDim_eq_localKrullDim
+    {k S : Type*} [Field k] [CommRing S] [Nontrivial S] [Algebra k S]
+    (𝒜 : ℕ → Submodule k S) [GradedAlgebra 𝒜] (h0 : 𝒜 0 = 1)
+    [Module.Finite k ↥(𝒜 1)] (hgen : Algebra.adjoin k (𝒜 1 : Set S) = ⊤)
+    (P : ℚ[X]) (hP : ∀ᶠ d : ℕ in Filter.atTop, P.eval (d : ℚ) = Module.finrank k ↥(𝒜 d)) :
+    ∃ hm : 𝒜₊.toIdeal.IsMaximal,
+      letI := hm.isPrime
+      (∀ p ∈ minimalPrimes S, Ideal.IsHomogeneous 𝒜 p ∧ p ≤ 𝒜₊.toIdeal) ∧
+      (P = 0 → ringKrullDim S = 0) ∧
+      (P ≠ 0 → ringKrullDim S = (P.natDegree + 1 : ℕ)) ∧
+      ringKrullDim S = TopologicalSpace.localKrullDim (PrimeSpectrum S) ⟨𝒜₊.toIdeal, hm.isPrime⟩ ∧
+      ringKrullDim S = 𝒜₊.toIdeal.height ∧
+      ∀ d : ℕ, Module.length (Localization.AtPrime (𝒜₊).toIdeal)
+          (↥(IsLocalRing.maximalIdeal (Localization.AtPrime (𝒜₊).toIdeal) ^ d) ⧸
+            (IsLocalRing.maximalIdeal (Localization.AtPrime (𝒜₊).toIdeal) ^ (d + 1)).submoduleOf
+              (IsLocalRing.maximalIdeal (Localization.AtPrime (𝒜₊).toIdeal) ^ d))
+        = Module.finrank k ↥(𝒜 d) := by
+  obtain ⟨hm, h2, h3, h3', hdim, hHilb⟩ :=
+    Stacks.GradedAlgebra.HilbertDimension.solution 𝒜 h0 hgen P hP
+  have : Algebra.FiniteType k S :=
+    Stacks.GradedAlgebra.HilbertDimension.finiteType_of_adjoin_eq_top 𝒜 hgen
+  refine ⟨hm, h2, h3, h3', ?_, hdim, hHilb⟩
+  rw [hdim, Stacks.GradedAlgebra.HilbertDimension.localKrullDim_irrelevant_eq_height 𝒜 k hm]

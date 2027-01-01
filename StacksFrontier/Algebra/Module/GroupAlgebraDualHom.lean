@@ -48,7 +48,7 @@ variable (n : ℕ) {H : Type} [Group H] {Λ : Type*} [Ring Λ] {M : Type*} [AddC
 def zmodRep : Representation (ZMod n) H M where
   toFun g := (ρ g).toAddMonoidHom.toZModLinearMap n
   map_one' := by ext m; simp
-  map_mul' g h := by ext m; simp [Module.End.mul_apply]
+  map_mul' g h := by ext m; simp [mul_apply_eq_comp]
 
 /-- `zmodRep n ρ g` acts on `M` as `ρ g`. -/
 @[simp]
@@ -84,7 +84,7 @@ lemma toForm_single_smul (g : H) (a : ZMod n) (φ : Dual n ρ) (m : M) :
 /-- A scalar `a ∈ ℤ/n ⊆ (ℤ/n)[H]` acts on `M^*` by multiplication by `a`. -/
 lemma toForm_zmod_smul (a : ZMod n) (φ : Dual n ρ) (m : M) :
     toForm ((single (1 : H) a : MonoidAlgebra (ZMod n) H) • φ) m = a * toForm φ m := by
-  rw [toForm_single_smul, inv_one, map_one, Module.End.one_apply]
+  rw [toForm_single_smul, inv_one, map_one, one_apply_eq_self]
 
 /-- Multiplication by `λ` as a `ℤ/n`-linear map. -/
 def smulZ (l : Λ) : M →ₗ[ZMod n] M := (DistribSMul.toAddMonoidHom M l).toZModLinearMap n
@@ -138,7 +138,7 @@ def ofM (m : M) : Dual n ρ →ₗ[MonoidAlgebra (ZMod n) H] MonoidAlgebra (ZMod
         (fun y => single y (toForm (single k a • φ) (ρ y m)))).symm.trans
         (Finset.sum_congr rfl fun g _ => ?_)
       simp only [Equiv.coe_mulLeft]
-      rw [toForm_single_smul, ← Module.End.mul_apply, ← map_mul, inv_mul_cancel_left]
+      rw [toForm_single_smul, ← mul_apply_eq_comp, ← map_mul, inv_mul_cancel_left]
 
 /-- `ofM m φ = ∑_g φ(g m) g`. -/
 lemma ofM_apply (m : M) (φ : Dual n ρ) :
@@ -158,7 +158,7 @@ lemma ofM_rho (h : H) (m : M) (φ : Dual n ρ) :
     ofM (ρ h m) φ = ofM m φ * single h⁻¹ 1 := by
   ext g
   rw [coeff_ofM, coeff_mul_single_apply, coeff_ofM, inv_inv, mul_one, map_mul,
-    Module.End.mul_apply]
+    mul_apply_eq_comp]
 
 /-- `ofM` is `Λ`-linear for the right action of `Λ` on `M^*`. -/
 lemma ofM_smul (l : Λ) (m : M) (φ : Dual n ρ) :
@@ -179,7 +179,7 @@ lemma ofM_injective : Function.Injective (ofM (n := n) (ρ := ρ)) := by
   refine (ZMod.evalEquiv n M).injective (LinearMap.ext fun φ₀ => ?_)
   let φ : Dual n ρ := (zmodRep n ρ).dual.asModuleEquiv.symm φ₀
   have := congrArg (fun ψ => (ψ φ).coeff 1) h
-  simp only [coeff_ofM, map_one, Module.End.one_apply] at this
+  simp only [coeff_ofM, map_one, one_apply_eq_self] at this
   exact this
 
 /-- For a finite `ℤ/n`-module `M`, every `(ℤ/n)[H]`-linear map `M^* → (ℤ/n)[H]` is of the form

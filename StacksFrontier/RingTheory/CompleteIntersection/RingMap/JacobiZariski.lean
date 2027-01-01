@@ -89,7 +89,6 @@ universe w w' u₁ u₂ u₃ u₄ u₅
 open Algebra TensorProduct MvPolynomial
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.defeqAttrib.useBackward true
 
 noncomputable section
 
@@ -111,7 +110,7 @@ private theorem cotangentMk_liftBaseChange_injective
       Extension.Cotangent.mk_eq_zero_iff, Submodule.inclusion_apply] using hx
   have hiIJ : (i : E.Ring) ∈ I * E.ker := by
     rw [← hsq]
-    exact ⟨i.2, hiSq⟩
+    exact ⟨i.property, hiSq⟩
   rw [Ideal.mul_comm] at hiIJ
   refine Submodule.smul_induction_on' (p := fun z (hz : z ∈ E.ker * I) ↦
     (1 : C) ⊗ₜ[E.Ring] (⟨z, Ideal.mul_le_right hz⟩ : I) = 0) (hx := hiIJ) ?_ ?_
@@ -244,7 +243,7 @@ conormal/differential diagram and the Jacobi--Zariski exactness lemmas, this giv
 sequence
 `0 → H₁(NL_{B/A} ⊗_B C) → H₁(L_{C/A}) → H₁(L_{C/B}) →
 C ⊗_B Ω[B⁄A] → Ω[C⁄A] → Ω[C⁄B] → 0`. -/
-@[stacks 07D4]
+@[stacks 07D4 "the injectivity of C ⊗_B I/I² → K/K²"]
 public theorem cotangentMap_toComp_injective_of_isLocalCompleteIntersection
     {A : Type u₁} {B : Type u₂} [CommRing A] [CommRing B] [Algebra A B]
     {C : Type u₃} [CommRing C] [Algebra A C] [Algebra B C] [IsScalarTower A B C]
@@ -505,11 +504,11 @@ private abbrev sourcePullback (i : J) : Subring (D × sys.R i) :=
 
 private def sourcePullbackMap {i j : J} (hij : i ≤ j) :
     sourcePullback sys eB q i →+* sourcePullback sys eB q j where
-  toFun x := ⟨(x.1.1, sys.fR hij x.1.2), by
-    change q x.1.1 = eB (sys.toRinf j (sys.fR hij x.1.2))
-    rw [show sys.toRinf j (sys.fR hij x.1.2) = sys.toRinf i x.1.2 from
-      Ring.DirectLimit.of_f hij x.1.2]
-    exact x.2⟩
+  toFun x := ⟨(x.val.1, sys.fR hij x.val.2), by
+    change q x.val.1 = eB (sys.toRinf j (sys.fR hij x.val.2))
+    rw [show sys.toRinf j (sys.fR hij x.val.2) = sys.toRinf i x.val.2 from
+      Ring.DirectLimit.of_f hij x.val.2]
+    exact x.property⟩
   map_one' := by ext <;> simp
   map_mul' x y := by ext <;> simp
   map_zero' := by ext <;> simp
@@ -529,7 +528,7 @@ private def pullbackSystem : RingMapSystemUnbundled.{max uD u} J where
   fS_comp := fun {_ _ _} hij hjk x ↦ by ext; exact sys.fS_comp hij hjk x.down
   g i := ULift.ringEquiv.symm.toRingHom.comp
     ((sys.g i).comp ((RingHom.snd D (sys.R i)).comp (sourcePullback sys eB q i).subtype))
-  square := fun {_ _} hij x ↦ by ext; exact sys.square hij x.1.2
+  square := fun {_ _} hij x ↦ by ext; exact sys.square hij x.val.2
 
 private def pullbackToSource (i : J) : (pullbackSystem sys eB q).R i →+* D :=
   (RingHom.fst D (sys.R i)).comp (sourcePullback sys eB q i).subtype
@@ -548,7 +547,7 @@ private def pullbackSourceHom : (pullbackSystem sys eB q).Rinf →+* D :=
     (fun _ _ _ _ ↦ rfl)
 
 private theorem pullbackSourceHom_of (i : J) (x : (pullbackSystem sys eB q).R i) :
-    pullbackSourceHom sys eB q ((pullbackSystem sys eB q).toRinf i x) = x.1.1 :=
+    pullbackSourceHom sys eB q ((pullbackSystem sys eB q).toRinf i x) = x.val.1 :=
   Ring.DirectLimit.lift_of ..
 
 private theorem pullbackSourceHom_bijective [IsDirectedOrder J] [Nonempty J] :
@@ -559,12 +558,12 @@ private theorem pullbackSourceHom_bijective [IsDirectedOrder J] [Nonempty J] :
   · rw [injective_iff_map_eq_zero]
     intro x hx
     obtain ⟨i, x, rfl⟩ := Ring.DirectLimit.exists_of (G := (pullbackSystem sys eB q).R) x
-    have hfst : x.1.1 = 0 := by
+    have hfst : x.val.1 = 0 := by
       change pullbackSourceHom sys eB q ((pullbackSystem sys eB q).toRinf i x) = 0 at hx
       rwa [pullbackSourceHom_of] at hx
-    have hsnd : sys.toRinf i x.1.2 = 0 := by
+    have hsnd : sys.toRinf i x.val.2 = 0 := by
       apply eB.injective
-      rw [map_zero, ← show q x.1.1 = eB (sys.toRinf i x.1.2) from x.2, hfst, map_zero]
+      rw [map_zero, ← show q x.val.1 = eB (sys.toRinf i x.val.2) from x.property, hfst, map_zero]
     obtain ⟨j, hij, hj⟩ := Ring.DirectLimit.of.zero_exact (f' := fun _ _ h ↦ sys.fR h) hsnd
     have hz : (pullbackSystem sys eB q).fR hij x = 0 := by
       apply Subtype.ext
@@ -607,11 +606,11 @@ private theorem pullback_comm
       ((pullbackSystem sys eB q).gInf ((pullbackSystem sys eB q).toRinf i x))) =
     g (q (pullbackSourceHom sys eB q ((pullbackSystem sys eB q).toRinf i x)))
   rw [← RingMapSystemUnbundled.toSinf_g, pullbackTargetEquiv_of, pullbackSourceHom_of]
-  change eE (sys.toSinf i (sys.g i x.1.2)) = g (q x.1.1)
+  change eE (sys.toSinf i (sys.g i x.val.2)) = g (q x.val.1)
   rw [sys.toSinf_g]
-  have hc := DFunLike.congr_fun hcomm (sys.toRinf i x.1.2)
-  change eE (sys.gInf (sys.toRinf i x.1.2)) = g (eB (sys.toRinf i x.1.2)) at hc
-  rw [hc, ← show q x.1.1 = eB (sys.toRinf i x.1.2) from x.2]
+  have hc := DFunLike.congr_fun hcomm (sys.toRinf i x.val.2)
+  change eE (sys.gInf (sys.toRinf i x.val.2)) = g (eB (sys.toRinf i x.val.2)) at hc
+  rw [hc, ← show q x.val.1 = eB (sys.toRinf i x.val.2) from x.property]
 
 private abbrev pullbackPolynomial (i : J) :
     MvPolynomial ((pullbackSystem sys eB q).S i) ((pullbackSystem sys eB q).R i) →+*
@@ -621,7 +620,7 @@ private abbrev pullbackPolynomial (i : J) :
       (polynomialCocone (pullbackSystem sys eB q) i)
 
 private theorem pullbackPolynomial_C (i : J) (x : (pullbackSystem sys eB q).R i) :
-    pullbackPolynomial sys eB q eE i (C x) = C x.1.1 := by
+    pullbackPolynomial sys eB q eE i (C x) = C x.val.1 := by
   change polynomialEquiv _ _ _ (polynomialCocone _ i (C x)) = _
   simp only [polynomialCocone, RingHom.comp_apply, map_C, rename_C,
     AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom, polynomialEquiv_C]
@@ -652,9 +651,9 @@ private theorem pullbackIdeal_map_le (i : J) :
   change pullbackPolynomial sys eB q eE i (C x) ∈ (RingHom.ker q).map C
   rw [pullbackPolynomial_C]
   apply Ideal.mem_map_of_mem
-  change q x.1.1 = 0
-  have hx : x.1.2 = 0 := hx
-  rw [show q x.1.1 = eB (sys.toRinf i x.1.2) from x.2, hx, map_zero, map_zero]
+  change q x.val.1 = 0
+  have hx : x.val.2 = 0 := hx
+  rw [show q x.val.1 = eB (sys.toRinf i x.val.2) from x.property, hx, map_zero, map_zero]
 
 omit [IsDirectedOrder J] [Nonempty J] in
 private theorem pullbackIdeal_transition_le {i j : J} (hij : i ≤ j) :
@@ -666,8 +665,8 @@ private theorem pullbackIdeal_transition_le {i j : J} (hij : i ≤ j) :
   simp only [polynomialTransition, RingHom.comp_apply, map_C, rename_C,
     AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom]
   apply Ideal.mem_map_of_mem
-  change sys.fR hij x.1.2 = 0
-  rw [show x.1.2 = 0 from hx, map_zero]
+  change sys.fR hij x.val.2 = 0
+  rw [show x.val.2 = 0 from hx, map_zero]
 
 private theorem pullbackIdeal_surjective {x : MvPolynomial E D}
     (hx : x ∈ (RingHom.ker q).map C) :
@@ -787,7 +786,9 @@ the directed system's colimit map with `B → C`. For presentations `α : A[x_s]
 and `β : B[y_t] → C`, the canonical map
 `C ⊗_B (I / I²) → K / K²` from the conormal module of `α` to that of the induced
 presentation `β.comp α` is injective. -/
-@[stacks 07D5]
+@[stacks 07D5 "The conormal form: injectivity of `C ⊗_B I/I² → K/K²`, the one assertion of the
+source beyond Stacks 00S2. The complete statement, both exact rows and the seven-term sequence, is
+`RingHom.jacobiZariski_exact_of_isFilteredColimit_isLocalCompleteIntersection`."]
 public theorem cotangentMap_toComp_injective_of_isFilteredColimit_isLocalCompleteIntersection
     {A : Type u₁} {B : Type u₂} [CommRing A] [CommRing B] [Algebra A B]
     {C : Type u₃} [CommRing C] [Algebra A C] [Algebra B C] [IsScalarTower A B C]

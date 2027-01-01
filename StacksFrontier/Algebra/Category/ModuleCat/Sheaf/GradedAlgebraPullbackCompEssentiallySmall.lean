@@ -9,7 +9,7 @@ public import StacksFrontier.CategoryTheory.Sites.Modules.RingedSite
 This is `Stacks.Sheaves.GradedAlgebraPullbackComp` with the objects, the morphisms and the
 sections of the structure sheaf of the ringed topos in three unrelated universes, so that it
 applies to `AlgebraicGeometry.Space.smallEtaleRingedTopos`, a
-`AlgebraicGeometry.RingedTopos.{u, u + 1, u}`. The hypotheses are the original ones together
+`AlgebraicGeometry.RingedSite.{u + 1, u, u}`. The hypotheses are the original ones together
 with `CategoryTheory.EssentiallySmall.{w} Y.C` and `CategoryTheory.EssentiallySmall.{w} Z.C` on
 the two sites the direct images are taken to.
 
@@ -51,7 +51,7 @@ namespace Stacks.Sheaves.GradedAlgebraEssentiallySmall
 
 universe v u₁ w
 
-variable {X Y Z : AlgebraicGeometry.RingedTopos.{v, u₁, w}}
+variable {X Y Z : AlgebraicGeometry.RingedSite.{u₁, v, w}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Z.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -69,7 +69,7 @@ adjoint it is: part (2) of Stacks 0FQX. -/
 public noncomputable abbrev gradedPull (f : AlgebraicGeometry.RingedToposHom X Y) :
     SheafOfModules.GradedAlgebra.{w, w} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O) ⥤
       SheafOfModules.GradedAlgebra.{w, w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O) :=
-  (gradedAlgebraPullbackSpecification f.toRingedToposModulesHom).1
+  (gradedAlgebraPullbackSpecification f.toRingedToposModulesHom).val
 
 /-- The direct image of sheaves of graded algebras along a morphism of ringed topoi, as the
 right adjoint produced by part (3) of Stacks 0FQX. Its values on objects are the direct-image
@@ -83,14 +83,14 @@ public noncomputable abbrev gradedPush (f : AlgebraicGeometry.RingedToposHom X Y
 direct image. -/
 public noncomputable abbrev gradedAdj (f : AlgebraicGeometry.RingedToposHom X Y) :
     gradedPull f ⊣ gradedPush f :=
-  (gradedAlgebraPullbackPushforwardAdjunction f).2.1
+  (gradedAlgebraPullbackPushforwardAdjunction f).2.val
 
 omit [HasWeakSheafify Y.J AddCommGrpCat.{w}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{w}] in
 /-- The right adjoint has the direct-image graded algebras as its values on objects. -/
 public theorem gradedPush_obj (f : AlgebraicGeometry.RingedToposHom X Y)
     (A : SheafOfModules.GradedAlgebra.{w, w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) :
     (gradedPush f).obj A = pushforwardGradedAlgebra f A :=
-  (gradedAlgebraPullbackPushforwardAdjunction f).2.2 A
+  (gradedAlgebraPullbackPushforwardAdjunction f).2.property A
 
 /-- **The multiplicative composition comparison for pullbacks of sheaves of graded algebras.**
 Let `f : X ⟶ Y` and `g : Y ⟶ Z` be morphisms of ringed topoi, let `h : X ⟶ Z` play the role of

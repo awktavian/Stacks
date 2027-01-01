@@ -474,9 +474,9 @@ private def mapReesAlgebra {A R : Type*} [CommRing A] [CommRing R]
     [Algebra A R] (J : Ideal A) (K : Ideal R)
     (h : ∀ n, Ideal.map (algebraMap A R) (J ^ n) ≤ K ^ n) :
     reesAlgebra J →ₐ[A] reesAlgebra K := {
-  toFun := fun p => ⟨Polynomial.map (algebraMap A R) p.1, fun n => by
+  toFun := fun p => ⟨Polynomial.map (algebraMap A R) p.val, fun n => by
     rw [Polynomial.coeff_map]
-    exact h n (Ideal.mem_map_of_mem (algebraMap A R) (p.2 n))⟩
+    exact h n (Ideal.mem_map_of_mem (algebraMap A R) (p.property n))⟩
   map_one' := by ext n; simp
   map_mul' := fun _ _ => Subtype.ext (by simp)
   map_zero' := by ext n; simp
@@ -754,7 +754,7 @@ private lemma moduleExtension_smul_apply (I : Ideal A) {r : ℕ} (c : ℕ)
     by_cases hqn : q = n
     · subst q
       simp
-    · rw [Polynomial.coeff_monomial, ite_eq_right (Ne.symm hqn)]
+    · rw [Polynomial.coeff_monomial_of_ne _ hqn]
       exact hp q hqn
   have hsource : reesFromPiece I c n ⟨_, hx⟩ =
       mapReesAlgebra (I ^ c) _ (map_pow_pow_le I c) p *

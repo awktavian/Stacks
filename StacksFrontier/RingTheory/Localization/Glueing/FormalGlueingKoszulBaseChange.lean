@@ -314,15 +314,15 @@ private noncomputable def cechTermCongr
     {A : Type*} [CommRing A] {r : ℕ} (f : Fin r → A)
     {M N : Type*} [AddCommGroup M] [Module A M] [AddCommGroup N] [Module A N]
     (e : M ≃ₗ[A] N) (p : ℕ) : Cech.cechTerm f M p ≃ₗ[A] Cech.cechTerm f N p :=
-  DirectSum.congrLinearEquiv fun s => localizedModuleCongr (Cech.cechSub f s.1) e
+  DirectSum.congrLinearEquiv fun s => localizedModuleCongr (Cech.cechSub f s.val) e
 
 private lemma cechTermCongr_lof
     {A : Type*} [CommRing A] {r : ℕ} (f : Fin r → A)
     {M N : Type*} [AddCommGroup M] [Module A M] [AddCommGroup N] [Module A N]
     (e : M ≃ₗ[A] N) (p : ℕ) (s : {t : Finset (Fin r) // t.card = p})
-    (x : Cech.cechMod f M s.1) :
+    (x : Cech.cechMod f M s.val) :
     cechTermCongr f e p (DirectSum.lof A _ _ s x) =
-      DirectSum.lof A _ _ s (localizedModuleCongr (Cech.cechSub f s.1) e x) := by
+      DirectSum.lof A _ _ s (localizedModuleCongr (Cech.cechSub f s.val) e x) := by
   simp [cechTermCongr, DirectSum.coe_congrLinearEquiv, DirectSum.lmap_lof]
 
 private lemma cechTermCongr_comm_d
@@ -395,11 +395,11 @@ private lemma baseChangeR_mk
         (Stacks.CechBaseChange.baseChangeR f R S s (LocalizedModule.mk x y)) =
       LocalizedModule.mk (algebraMap R S x)
         ⟨algebraMap R S y, by
-          obtain ⟨n, hn⟩ := y.2
+          obtain ⟨n, hn⟩ := y.property
           exact ⟨n, by rw [← hn, map_pow, map_prod]⟩⟩ := by
   let g := fun i => algebraMap R S (f i)
   let y' : Cech.cechSub g s := ⟨algebraMap R S y, by
-    obtain ⟨n, hn⟩ := y.2
+    obtain ⟨n, hn⟩ := y.property
     exact ⟨n, by rw [← hn, map_pow, map_prod]⟩⟩
   apply IsLocalizedModule.smul_injective (LocalizedModule.mkLinearMap (Cech.cechSub g s) S) y'
   change (y' : S) • (localizedModuleCongr (Cech.cechSub g s) (AlgebraTensorModule.rid R S S)
@@ -452,16 +452,16 @@ public theorem quasiIso_koszulSeq_and_cechComplex_baseChange
           ((ModuleCat.restrictScalars.{max uR uS} (algebraMap R S)).mapHomologicalComplex
             (ComplexShape.up ℕ)).obj cechS,
         (∀ (p : ℕ) (s : {t : Finset (Fin r) // t.card = p}) (x : R)
-            (y : Cech.cechSub f s.1),
+            (y : Cech.cechSub f s.val),
             c.f p
                 (ULift.up (DirectSum.lof R {t : Finset (Fin r) // t.card = p}
-                  (fun t => Cech.cechMod f R t.1) s
+                  (fun t => Cech.cechMod f R t.val) s
                   (LocalizedModule.mk x y))) =
               ULift.up (DirectSum.lof S {t : Finset (Fin r) // t.card = p}
-                (fun t => Cech.cechMod (fun i => algebraMap R S (f i)) S t.1) s
+                (fun t => Cech.cechMod (fun i => algebraMap R S (f i)) S t.val) s
                 (LocalizedModule.mk (algebraMap R S x)
                   ⟨algebraMap R S y, by
-                    obtain ⟨n, hn⟩ := y.2
+                    obtain ⟨n, hn⟩ := y.property
                     exact ⟨n, by rw [← hn, map_pow, map_prod]⟩⟩))) ∧
         QuasiIso c := by
   dsimp only
@@ -496,7 +496,7 @@ public theorem quasiIso_koszulSeq_and_cechComplex_baseChange
     change ULift.up (cechTermCongr (fun i => algebraMap R S (f i))
       (AlgebraTensorModule.rid R S S) p
       (DirectSum.lof S _ _ s
-        (Stacks.CechBaseChange.baseChangeR f R S s.1 (LocalizedModule.mk x y)))) = _
+        (Stacks.CechBaseChange.baseChangeR f R S s.val (LocalizedModule.mk x y)))) = _
     rw [cechTermCongr_lof, baseChangeR_mk]
 
 end FormalGlueing

@@ -20,7 +20,6 @@ open IsLocalRing IsDiscreteValuationRing
 
 universe u
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Epp's theorem when all input types lie in one universe. -/
 @[stacks 09F9]
 theorem exists_finite_extension_isWeakSolution

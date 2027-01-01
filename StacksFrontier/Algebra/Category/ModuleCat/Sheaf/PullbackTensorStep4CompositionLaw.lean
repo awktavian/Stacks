@@ -101,8 +101,8 @@ universe w w' w'' v u v' u' v'' u''
 
 section Step4
 
-variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
-  {Z : RingedTopos.{v'', u'', w''}}
+variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w'}}
+  {Z : RingedSite.{u'', v'', w''}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
   [Z.J.HasSheafCompose (forget₂ CommRingCat.{w''} RingCat.{w''})]
@@ -195,7 +195,7 @@ theorem pullbackTensorStep4_comp
           (step4CompSource φ ψ G))
         (N := (SheafOfModules.restrictScalars (step4CompRingHom φ ψ)).obj
           (step3CompValues φ ψ N))
-        ⟨q.1, q.2.restrictScalars (step4CompRingHom φ ψ)⟩ :=
+        ⟨q.val, q.property.restrictScalars (step4CompRingHom φ ψ)⟩ :=
   bilinearEquivTensorSheafHom_restrictScalars (step4CompRingHom φ ψ) (step4CompSource φ ψ F)
     (step4CompSource φ ψ G) q
 

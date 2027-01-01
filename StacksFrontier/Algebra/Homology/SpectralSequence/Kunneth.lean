@@ -22,6 +22,8 @@ public import StacksFrontier.CategoryTheory.Subobject.Butterfly
 public import StacksFrontier.Homology.KFlat.FilteredResolution
 public import StacksFrontier.Homology.KFlat.QuasiIso
 public import StacksFrontier.Homology.TensorComplex.Monoidal
+public import Mathlib.CategoryTheory.Abelian.FunctorCategory
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # The Kunneth spectral sequence of two filtered complexes
@@ -284,8 +286,8 @@ private lemma tensorConvolution_le_iff (p n : ℤ)
     (Q : Subobject ((K.X ⊗ L.X).X n)) :
     Subobject.mk (((tensorConvolution K L).filtration.ι.app (op p)).f n) ≤ Q ↔
       ∀ ij : {ij : ℤ × ℤ // ij.1 + ij.2 = p},
-        imageSubobject (((K.filtration.ι.app (op ij.1.1)) ⊗ₘ
-          (L.filtration.ι.app (op ij.1.2))).f n) ≤ Q := by
+        imageSubobject (((K.filtration.ι.app (op ij.val.1)) ⊗ₘ
+          (L.filtration.ι.app (op ij.val.2))).f n) ≤ Q := by
   change Subobject.mk ((HomologicalComplex.eval _ _ n).map
     (imageSubobject (tensorFiltrationSumι K L p)).arrow) ≤ Q ↔ _
   have heq : Subobject.mk ((HomologicalComplex.eval _ _ n).map
@@ -417,14 +419,13 @@ private lemma exists_filteredComplex_spectralSequence
 /-- Reindexing a morphism of graded objects by coproducts is the coproduct of its components. -/
 private lemma graded_mapMap_eq_sigma_map {I J C : Type*} [Category C] [Abelian C]
     {X Y : GradedObject I C} (f : X ⟶ Y) (p : I → J) [X.HasMap p] [Y.HasMap p] (j : J) :
-    GradedObject.mapMap f p j = Limits.Sigma.map (fun i : p ⁻¹' {j} => f i.1) := by
+    GradedObject.mapMap f p j = Limits.Sigma.map (fun i : p ⁻¹' {j} => f i.val) := by
   apply Sigma.hom_ext
   rintro ⟨i, hi⟩
   set_option backward.isDefEq.respectTransparency false in
   simpa only [GradedObject.ιMapObj, GradedObject.mapObjFun, Sigma.ι_map] using
     (GradedObject.ι_mapMap f p i j hi)
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Reindexing a graded family by coproducts preserves componentwise monomorphisms. -/
 private lemma graded_mapMap_mono {I J C : Type*} [Category C] [Abelian C]
     {X Y : GradedObject I C} (f : X ⟶ Y) (p : I → J)
@@ -436,7 +437,7 @@ private lemma graded_mapMap_mono {I J C : Type*} [Category C] [Abelian C]
     (J := Discrete (p ⁻¹' {j})) (C := C)
   rw [graded_mapMap_eq_sigma_map]
   let t : Discrete.functor (X.mapObjFun p j) ⟶ Discrete.functor (Y.mapObjFun p j) :=
-    Discrete.natTrans (fun i => f i.as.1)
+    Discrete.natTrans (fun i => f i.as.val)
   have : ∀ i, Mono (t.app i) := fun i => by dsimp [t]; infer_instance
   have : Mono t := NatTrans.mono_of_mono_app t
   change Mono (colim.map t)
@@ -664,7 +665,6 @@ private lemma lTensor_filtration_step_injective
   have : Module.Flat R ((cokernel f).X n) := hflat i n
   exact LinearMap.lTensor_injective_of_exact_of_flat _ hsurj _ hinj hex M
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Every finite composite of the step inclusions stays monic after tensoring. -/
 private lemma lTensor_filtration_map_injective
     (hflat : ∀ i n : ℤ, Module.Flat R (((FilteredObject.gr i).obj K).X n))
@@ -749,7 +749,6 @@ private lemma tensorFiltrationInterval_mono (p : ℤ) {s t s' t' : ℤ}
     tensorFiltrationInterval K L p s t ≤ tensorFiltrationInterval K L p s' t' :=
   Finset.sup_mono (Finset.Icc_subset_Icc hs ht)
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The convolution step is the supremum of the finite, symmetric tensor intervals. -/
 private lemma tensorFiltrationSumι_image_eq_iSup (p : ℤ) :
     imageSubobject (tensorFiltrationSumι K L p) =
@@ -901,22 +900,6 @@ private lemma tensorConvolution_acyclic_of_intervals (p : ℤ)
   rw [heq] at hz
   exact hz
 
-section
-
-variable {A : Type*} [Category A] [Abelian A]
-
-/-- Passing to three consecutive terms preserves colimits. -/
-public lemma preservesColimitsOfShape_shortComplexFunctor {J : Type*} [Category J]
-    [HasColimitsOfShape J A] (i : ℤ) :
-    PreservesColimitsOfShape J
-      (HomologicalComplex.shortComplexFunctor A (ComplexShape.up ℤ) i) :=
-  ⟨fun {_} => ⟨fun hs => ⟨ShortComplex.isColimitOfIsColimitπ _
-    (isColimitOfPreserves (HomologicalComplex.eval A (ComplexShape.up ℤ) _) hs)
-    (isColimitOfPreserves (HomologicalComplex.eval A (ComplexShape.up ℤ) _) hs)
-    (isColimitOfPreserves (HomologicalComplex.eval A (ComplexShape.up ℤ) _) hs)⟩⟩⟩
-
-end
-
 /-- Cohomology of a coproduct of module complexes is the coproduct of their cohomologies. -/
 private noncomputable abbrev homologyCoproductIso {I : Type*} [Small.{u} I]
     (X : I → CochainComplex (ModuleCat.{u} R) ℤ) (n : ℤ) :
@@ -1017,7 +1000,6 @@ private lemma cochain_isPullback_of_f
   intro n
   exact (isLimitMapConePullbackConeEquiv _ _).symm (h n).isLimit
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Exact coproducts preserve componentwise pullback squares of graded objects. -/
 private lemma graded_mapMap_isPullback {I J C : Type*} [Category C] [Abelian C]
     {P X Y Z : GradedObject I C} (t : P ⟶ X) (l : P ⟶ Y)
@@ -1032,16 +1014,16 @@ private lemma graded_mapMap_isPullback {I J C : Type*} [Category C] [Abelian C]
     (J := Discrete (p ⁻¹' {j})) (C := C)
   simp only [graded_mapMap_eq_sigma_map]
   let t' : Discrete.functor (P.mapObjFun p j) ⟶ Discrete.functor (X.mapObjFun p j) :=
-    Discrete.natTrans (fun i => t i.as.1)
+    Discrete.natTrans (fun i => t i.as.val)
   let l' : Discrete.functor (P.mapObjFun p j) ⟶ Discrete.functor (Y.mapObjFun p j) :=
-    Discrete.natTrans (fun i => l i.as.1)
+    Discrete.natTrans (fun i => l i.as.val)
   let r' : Discrete.functor (X.mapObjFun p j) ⟶ Discrete.functor (Z.mapObjFun p j) :=
-    Discrete.natTrans (fun i => r i.as.1)
+    Discrete.natTrans (fun i => r i.as.val)
   let b' : Discrete.functor (Y.mapObjFun p j) ⟶ Discrete.functor (Z.mapObjFun p j) :=
-    Discrete.natTrans (fun i => b i.as.1)
+    Discrete.natTrans (fun i => b i.as.val)
   exact IsPullback.map (colim : (Discrete (p ⁻¹' {j}) ⥤ C) ⥤ C)
     (IsPullback.of_forall_isPullback_app (f₁ := t') (f₂ := l') (f₃ := r') (f₄ := b')
-      (fun i => h i.as.1))
+      (fun i => h i.as.val))
 
 /-- The tensor square of monomorphisms is a pullback when its first cokernel is flat. -/
 private lemma moduleCat_tensor_isPullback
@@ -1236,7 +1218,6 @@ private lemma tensorConvolution_acyclic_of_add_lt
 
 section
 variable {C : Type*} [Category C] [Abelian C]
-set_option backward.isDefEq.respectTransparency false in
 private lemma quasiIso_biprod_map {A B A' B' : CochainComplex C ℤ}
     (f : A ⟶ A') (g : B ⟶ B') [QuasiIso f] [QuasiIso g] :
     QuasiIso (biprod.map f g) := by
@@ -1531,7 +1512,6 @@ private lemma quasiIso_iSup_of_filtered
     change (H.map (Subobject.ofLE (P.obj j) Q (le_iSup _ j)) ≫ H.map Q.arrow) y = x
     rwa [hfac]
 
-set_option backward.isDefEq.respectTransparency false in
 private lemma tensorConvolution_quasiIso_of_lt
     (hK : ∀ n, Module.Flat R (K.X.X n))
     (hFK : ∀ i n, Module.Flat R ((K.filtration.obj (op i)).X n))
@@ -1579,18 +1559,18 @@ private lemma preservesColimitsOfShape_cochain_tensorRight
         (GradedObject.mapObjFun
           (fun ij : ℤ × ℤ => (X.X ij.1 ⊗ P.X ij.2 : ModuleCat.{u} R))
           (fun ij => ij.1 + ij.2) n)
-      map f := Discrete.natTrans (fun ij => f.f ij.as.1.1 ▷ P.X ij.as.1.2)
+      map f := Discrete.natTrans (fun ij => f.f ij.as.val.1 ▷ P.X ij.as.val.2)
       map_id X := by ext ij; simp
       map_comp f g := by ext ij; simp }
   have hD : PreservesColimitsOfShape J D := by
     apply preservesColimitsOfShape_of_evaluation
     intro ij
-    have : PreservesColimitsOfShape J (tensorRight (P.X ij.as.1.2)) := ⟨inferInstance⟩
+    have : PreservesColimitsOfShape J (tensorRight (P.X ij.as.val.2)) := ⟨inferInstance⟩
     have : PreservesColimitsOfShape J
-        (HomologicalComplex.eval (ModuleCat.{u} R) (ComplexShape.up ℤ) ij.as.1.1) :=
+        (HomologicalComplex.eval (ModuleCat.{u} R) (ComplexShape.up ℤ) ij.as.val.1) :=
       ⟨inferInstance⟩
     exact inferInstanceAs (PreservesColimitsOfShape J
-      (HomologicalComplex.eval _ _ ij.as.1.1 ⋙ tensorRight (P.X ij.as.1.2)))
+      (HomologicalComplex.eval _ _ ij.as.val.1 ⋙ tensorRight (P.X ij.as.val.2)))
   let e : tensorRight P ⋙ HomologicalComplex.eval _ _ n ≅ D ⋙ colim :=
     NatIso.ofComponents (fun X => Iso.refl _) (by
       intro X Y f
@@ -1609,7 +1589,7 @@ private lemma preservesColimitsOfShape_cochain_tensorRight
             (f := GradedObject.mapObjFun
               (fun ij : ℤ × ℤ => (Y.X ij.1 ⊗ P.X ij.2 : ModuleCat.{u} R))
               (fun ij => ij.1 + ij.2) n)
-            (fun ij => f.f ij.1.1 ▷ P.X ij.1.2)
+            (fun ij => f.f ij.val.1 ▷ P.X ij.val.2)
       exact graded_mapMap_eq_sigma_map _ _ _)
   exact preservesColimitsOfShape_of_natIso e.symm
 
@@ -1627,18 +1607,18 @@ private lemma preservesColimitsOfShape_cochain_tensorLeft
         (GradedObject.mapObjFun
           (fun ij : ℤ × ℤ => (P.X ij.1 ⊗ X.X ij.2 : ModuleCat.{u} R))
           (fun ij => ij.1 + ij.2) n)
-      map f := Discrete.natTrans (fun ij => P.X ij.as.1.1 ◁ f.f ij.as.1.2)
+      map f := Discrete.natTrans (fun ij => P.X ij.as.val.1 ◁ f.f ij.as.val.2)
       map_id X := by ext ij; simp
       map_comp f g := by ext ij; simp }
   have hD : PreservesColimitsOfShape J D := by
     apply preservesColimitsOfShape_of_evaluation
     intro ij
-    have : PreservesColimitsOfShape J (tensorLeft (P.X ij.as.1.1)) := ⟨inferInstance⟩
+    have : PreservesColimitsOfShape J (tensorLeft (P.X ij.as.val.1)) := ⟨inferInstance⟩
     have : PreservesColimitsOfShape J
-        (HomologicalComplex.eval (ModuleCat.{u} R) (ComplexShape.up ℤ) ij.as.1.2) :=
+        (HomologicalComplex.eval (ModuleCat.{u} R) (ComplexShape.up ℤ) ij.as.val.2) :=
       ⟨inferInstance⟩
     exact inferInstanceAs (PreservesColimitsOfShape J
-      (HomologicalComplex.eval _ _ ij.as.1.2 ⋙ tensorLeft (P.X ij.as.1.1)))
+      (HomologicalComplex.eval _ _ ij.as.val.2 ⋙ tensorLeft (P.X ij.as.val.1)))
   let e : tensorLeft P ⋙ HomologicalComplex.eval _ _ n ≅ D ⋙ colim :=
     NatIso.ofComponents (fun X => Iso.refl _) (by
       intro X Y f
@@ -1657,7 +1637,7 @@ private lemma preservesColimitsOfShape_cochain_tensorLeft
             (f := GradedObject.mapObjFun
               (fun ij : ℤ × ℤ => (P.X ij.1 ⊗ Y.X ij.2 : ModuleCat.{u} R))
               (fun ij => ij.1 + ij.2) n)
-            (fun ij => P.X ij.1.1 ◁ f.f ij.1.2)
+            (fun ij => P.X ij.val.1 ◁ f.f ij.val.2)
       exact graded_mapMap_eq_sigma_map _ _ _)
   exact preservesColimitsOfShape_of_natIso e.symm
 
@@ -1869,7 +1849,6 @@ private lemma tensorStepQuotient_right (i j : ℤ) :
   change (𝟙 _ ⊗ₘ _) ≫ (_ ⊗ₘ _) = 0
   rw [tensorHom_comp_tensorHom, cokernel.condition, cochain_tensor_zero]
 
-set_option backward.isDefEq.respectTransparency false in
 private lemma tensorStepQuotient_universal (i j : ℤ)
     {Y : CochainComplex (ModuleCat.{u} R) ℤ}
     (f : K.filtration.obj (op i) ⊗ L.filtration.obj (op j) ⟶ Y)
@@ -2032,9 +2011,6 @@ private lemma tensorStepImageQuotient_epi
   have := tensorStepQuotient_epi K L i j
   exact epi_of_epi_fac (factor_tensorStepImageQuotient K L hK hFL i j)
 
-set_option maxHeartbeats 800000 in
--- Both universal-property constructions elaborate diagrams of tensor-image subobjects.
-set_option backward.isDefEq.respectTransparency false in
 private lemma tensorConvolution_gradedPieceIso
     (hK : ∀ n, Module.Flat R (K.X.X n))
     (hFK : ∀ i n, Module.Flat R ((K.filtration.obj (op i)).X n))
@@ -2146,20 +2122,20 @@ private lemma tensorConvolution_graded_homologyIso
     (hFL : ∀ j n, Module.Flat R ((L.filtration.obj (op j)).X n)) (p q : ℤ) :
     Nonempty ((((FilteredObject.gr p).obj (tensorConvolution K L)).homology (p + q)) ≅
       ∐ fun ij : {ij : ℤ × ℤ // ij.1 + ij.2 = p} =>
-        (((FilteredObject.gr ij.1.1).obj K) ⊗
-          ((FilteredObject.gr ij.1.2).obj L)).homology (p + q)) := by
+        (((FilteredObject.gr ij.val.1).obj K) ⊗
+          ((FilteredObject.gr ij.val.2).obj L)).homology (p + q)) := by
   obtain ⟨e⟩ := tensorConvolution_gradedPieceIso K L hK hFK hgrK hFL p
   let ei : ℤ ≃ {ij : ℤ × ℤ // ij.1 + ij.2 = p} :=
     { toFun i := ⟨(i, p - i), by omega⟩
-      invFun ij := ij.1.1
+      invFun ij := ij.val.1
       left_inv _ := rfl
-      right_inv ij := by ext <;> dsimp ; have := ij.2 ; omega }
+      right_inv ij := by ext <;> dsimp ; have := ij.property ; omega }
   exact ⟨(HomologicalComplex.homologyFunctor _ _ (p + q)).mapIso e ≪≫
     homologyCoproductIso (fun i : ℤ => (FilteredObject.gr i).obj K ⊗
       (FilteredObject.gr (p - i)).obj L) (p + q) ≪≫
     Limits.Sigma.reindex ei (fun ij =>
-      (((FilteredObject.gr ij.1.1).obj K) ⊗
-        ((FilteredObject.gr ij.1.2).obj L)).homology (p + q))⟩
+      (((FilteredObject.gr ij.val.1).obj K) ⊗
+        ((FilteredObject.gr ij.val.2).obj L)).homology (p + q))⟩
 
 /-- For decreasingly filtered complexes `K` and `L` satisfying the flatness and K-flatness
 assumptions of the Künneth construction, there is a convolution-filtered tensor product `T` and an
@@ -2188,8 +2164,8 @@ public theorem exists_kunneth_convolution_spectral_sequence
       (∀ p n : ℤ, ∀ Q : Subobject (T.X.X n),
         Subobject.mk ((T.filtration.ι.app (op p)).f n) ≤ Q ↔
           ∀ ij : {ij : ℤ × ℤ // ij.1 + ij.2 = p},
-            imageSubobject ((((K.filtration.ι.app (op ij.1.1)) ⊗ₘ
-              (L.filtration.ι.app (op ij.1.2))) ≫ eT.hom).f n) ≤ Q) ∧
+            imageSubobject ((((K.filtration.ι.app (op ij.val.1)) ⊗ₘ
+              (L.filtration.ι.app (op ij.val.2))) ≫ eT.hom).f n) ≤ Q) ∧
       ∃ (F : ∀ (_p n : ℤ), Subobject (T.X.X n))
         (Z : ∀ (_r _p n : ℤ), Subobject (T.X.X n))
         (D : ∀ (_r _p n : ℤ), Subobject (T.X.X n))
@@ -2206,8 +2182,8 @@ public theorem exists_kunneth_convolution_spectral_sequence
         imageSubobject (HomologicalComplex.homologyMap (T.filtration.ι.app (op p)) n)) ∧
       (∀ p q : ℤ, Nonempty ((E.page 1 (by omega)).X (p, q) ≅
         ∐ fun ij : {ij : ℤ × ℤ // ij.1 + ij.2 = p} ↦
-          (((FilteredObject.gr ij.1.1).obj K) ⊗
-            ((FilteredObject.gr ij.1.2).obj L)).homology (p + q))) ∧
+          (((FilteredObject.gr ij.val.1).obj K) ⊗
+            ((FilteredObject.gr ij.val.2).obj L)).homology (p + q))) ∧
       (((K.filtration.IsFinite ∧ L.filtration.IsFinite) ∨
           ∃ a b : ℤ, a < b ∧
             (∀ i : ℤ, b < i → (K.filtration.obj (op i)).Acyclic) ∧
@@ -2257,16 +2233,16 @@ public theorem exists_kunneth_convolution_spectral_sequence
         (Category.comp_id (K.filtration.ι.app (op i) ⊗ₘ L.filtration.ι.app (op j)))
     constructor
     · intro h ij
-      change imageSubobject (((K.filtration.ι.app (op ij.1.1) ⊗ₘ
-        L.filtration.ι.app (op ij.1.2)) ≫ 𝟙 (K.X ⊗ L.X)).f n) ≤ Q
+      change imageSubobject (((K.filtration.ι.app (op ij.val.1) ⊗ₘ
+        L.filtration.ι.app (op ij.val.2)) ≫ 𝟙 (K.X ⊗ L.X)).f n) ≤ Q
       rw [hcomp]
       exact (tensorConvolution_le_iff K L p n Q).mp h ij
     · intro h
       apply (tensorConvolution_le_iff K L p n Q).mpr
       intro ij
       have hij := h ij
-      change imageSubobject (((K.filtration.ι.app (op ij.1.1) ⊗ₘ
-        L.filtration.ι.app (op ij.1.2)) ≫ 𝟙 (K.X ⊗ L.X)).f n) ≤ Q at hij
+      change imageSubobject (((K.filtration.ι.app (op ij.val.1) ⊗ₘ
+        L.filtration.ι.app (op ij.val.2)) ≫ 𝟙 (K.X ⊗ L.X)).f n) ≤ Q at hij
       rwa [hcomp] at hij
   · intro p q
     obtain ⟨e⟩ := hOne p q
@@ -2343,8 +2319,8 @@ public theorem exists_kunneth_filtered_complex
       (∀ p n : ℤ, ∀ U : Subobject (T.X.X n),
         Subobject.mk ((T.filtration.ι.app (op p)).f n) ≤ U ↔
           ∀ ij : {ij : ℤ × ℤ // ij.1 + ij.2 = p},
-            imageSubobject ((((P.filtration.ι.app (op ij.1.1)) ⊗ₘ
-              (Q.filtration.ι.app (op ij.1.2))) ≫ eT.hom).f n) ≤ U) ∧
+            imageSubobject ((((P.filtration.ι.app (op ij.val.1)) ⊗ₘ
+              (Q.filtration.ι.app (op ij.val.2))) ≫ eT.hom).f n) ≤ U) ∧
       ∃ (F : ∀ (_p n : ℤ), Subobject (T.X.X n))
         (Z : ∀ (_r _p n : ℤ), Subobject (T.X.X n))
         (D : ∀ (_r _p n : ℤ), Subobject (T.X.X n))
@@ -2362,8 +2338,8 @@ public theorem exists_kunneth_filtered_complex
           imageSubobject (HomologicalComplex.homologyMap (T.filtration.ι.app (op p)) n)) ∧
         (∀ p q : ℤ, Nonempty ((E.page 1 (by omega)).X (p, q) ≅
           ∐ fun ij : {ij : ℤ × ℤ // ij.1 + ij.2 = p} ↦
-            (((FilteredObject.gr ij.1.1).obj P) ⊗
-              ((FilteredObject.gr ij.1.2).obj Q)).homology (p + q))) ∧
+            (((FilteredObject.gr ij.val.1).obj P) ⊗
+              ((FilteredObject.gr ij.val.2).obj Q)).homology (p + q))) ∧
         (((∃ b : ℤ, ∀ i : ℤ, b < i → (K.filtration.obj (op i)).Acyclic) ∧
           (∃ a : ℤ, ∀ i : ℤ, i < a → QuasiIso (K.filtration.ι.app (op i))) ∧
           (∃ b : ℤ, ∀ j : ℤ, b < j → (L.filtration.obj (op j)).Acyclic) ∧

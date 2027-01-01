@@ -122,8 +122,8 @@ lemma moduleCat_eq_zero_of_range_subsingleton {M N : ModuleCat.{v} R} (f : M ⟶
 lemma moduleCat_length_range_eq_zero {M N : ModuleCat.{v} R} (f : M ⟶ N) (h : f = 0) :
     Module.length R (LinearMap.range f.hom) = 0 := by
   refine Module.length_eq_zero_iff.2 ⟨fun a b => Subtype.ext ?_⟩
-  obtain ⟨x, hx⟩ := a.2
-  obtain ⟨y, hy⟩ := b.2
+  obtain ⟨x, hx⟩ := a.property
+  obtain ⟨y, hy⟩ := b.property
   rw [← hx, ← hy, h]
   rfl
 
@@ -177,7 +177,8 @@ lemma length_eq_zero_iff_isZero (M : ModuleCat.{v} R) :
 /-- A module no longer than a zero module is zero. -/
 private lemma isZero_of_length_le {M N : ModuleCat.{v} R}
     (h : Module.length R M ≤ Module.length R N) (hN : IsZero N) : IsZero M :=
-  (length_eq_zero_iff_isZero M).1 (le_zero_iff.1 (h.trans ((length_eq_zero_iff_isZero N).2 hN).le))
+  (length_eq_zero_iff_isZero M).1
+    (nonpos_iff_eq_zero.1 (h.trans ((length_eq_zero_iff_isZero N).2 hN).le))
 
 /-- In a finite family of lengths that is termwise bounded by a second one with a finite sum no
 larger than the first one's, the two families agree. -/

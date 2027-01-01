@@ -209,8 +209,8 @@ private noncomputable def pullbackLinearEquivCompatiblePairs
     (hC' : IsPushout (CommRingCat.ofHom A'toC') (CommRingCat.ofHom surjection)
       (CommRingCat.ofHom C'toC) (CommRingCat.ofHom AtoC))
     (f : base.fibreProduct →+* RingHom.pullback DtoC C'toC)
-    (hf₁ : ∀ r, (f r).1.1 = BtoD (base.pullbackCone.fst.hom r))
-    (hf₂ : ∀ r, (f r).1.2 = A'toC' (base.pullbackCone.snd.hom r)) :
+    (hf₁ : ∀ r, (f r).val.1 = BtoD (base.pullbackCone.fst.hom r))
+    (hf₂ : ∀ r, (f r).val.2 = A'toC' (base.pullbackCone.snd.hom r)) :
     letI : Algebra base.fibreProduct (RingHom.pullback DtoC C'toC) := f.toAlgebra
     RingHom.pullback DtoC C'toC ≃ₗ[base.fibreProduct]
       compatiblePairsModule base.pullbackCone.fst.hom
@@ -233,8 +233,8 @@ private noncomputable def pullbackLinearEquivCompatiblePairs
     rw [LinearEquiv.symm_apply_eq]
     simp only [eD, eC', pushoutLinearEquiv_tmul, map_one, one_mul]
   exact
-    { toFun := fun p => ⟨p.1, (hcompat _ _).mpr p.2⟩
-      invFun := fun p => ⟨p.1, (hcompat _ _).mp p.2⟩
+    { toFun := fun p => ⟨p.val, (hcompat _ _).mpr p.property⟩
+      invFun := fun p => ⟨p.val, (hcompat _ _).mp p.property⟩
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl
       map_add' := fun _ _ => rfl
@@ -242,9 +242,9 @@ private noncomputable def pullbackLinearEquivCompatiblePairs
         intro r p
         apply Subtype.ext
         apply Prod.ext
-        · change (f r).1.1 * p.1.1 = BtoD (base.pullbackCone.fst.hom r) * p.1.1
+        · change (f r).val.1 * p.val.1 = BtoD (base.pullbackCone.fst.hom r) * p.val.1
           rw [hf₁]
-        · change (f r).1.2 * p.1.2 = A'toC' (base.pullbackCone.snd.hom r) * p.1.2
+        · change (f r).val.2 * p.val.2 = A'toC' (base.pullbackCone.snd.hom r) * p.val.2
           rw [hf₂] }
 
 /-- **Milnor patching, flatness.** The fibre product `D ×_C C'` of two flat algebras over the two
@@ -261,8 +261,8 @@ public theorem pullback_flat_of_components
     (hC' : IsPushout (CommRingCat.ofHom A'toC') (CommRingCat.ofHom surjection)
       (CommRingCat.ofHom C'toC) (CommRingCat.ofHom AtoC))
     (f : base.fibreProduct →+* RingHom.pullback DtoC C'toC)
-    (hf₁ : ∀ r, (f r).1.1 = BtoD (base.pullbackCone.fst.hom r))
-    (hf₂ : ∀ r, (f r).1.2 = A'toC' (base.pullbackCone.snd.hom r))
+    (hf₁ : ∀ r, (f r).val.1 = BtoD (base.pullbackCone.fst.hom r))
+    (hf₂ : ∀ r, (f r).val.2 = A'toC' (base.pullbackCone.snd.hom r))
     (hflatD : BtoD.Flat) (hflatC' : A'toC'.Flat) : f.Flat := by
   let : Algebra B D := BtoD.toAlgebra
   let : Algebra A' C' := A'toC'.toAlgebra
@@ -291,9 +291,9 @@ public theorem compatiblePairs_baseChange_bijective
     (d₁ : (ModuleCat.extendScalars base.pullbackCone.fst.hom).obj L ⟶ X.fst)
     (d₂ : (ModuleCat.extendScalars base.pullbackCone.snd.hom).obj L ⟶ X.snd)
     (h₁ : ∀ l, d₁ ((1 : B) ⊗ₜ[base.fibreProduct,base.pullbackCone.fst.hom] l) =
-      (eL l).1.1)
+      (eL l).val.1)
     (h₂ : ∀ l, d₂ ((1 : A') ⊗ₜ[base.fibreProduct,base.pullbackCone.snd.hom] l) =
-      (eL l).1.2) :
+      (eL l).val.2) :
     Function.Bijective d₁ ∧ Function.Bijective d₂ := by
   obtain ⟨F, e, adj, _, he⟩ :=
     exists_rightAdjoint_extensionOfScalarsToPullback
@@ -317,12 +317,12 @@ public theorem compatiblePairs_baseChange_bijective
   have hd : d = E.map i ≫ adj.counit.app X := adj.homEquiv_counit L X i
   have : IsIso d := by rw [hd]; infer_instance
   have hcoord (l : L) :
-      d.fst ((1 : B) ⊗ₜ[base.fibreProduct,base.pullbackCone.fst.hom] l) = (eL l).1.1 ∧
-      d.snd ((1 : A') ⊗ₜ[base.fibreProduct,base.pullbackCone.snd.hom] l) = (eL l).1.2 := by
+      d.fst ((1 : B) ⊗ₜ[base.fibreProduct,base.pullbackCone.fst.hom] l) = (eL l).val.1 ∧
+      d.snd ((1 : A') ⊗ₜ[base.fibreProduct,base.pullbackCone.snd.hom] l) = (eL l).val.2 := by
     have hh := he L X i l
     have hi : e X (i l) = eL l := (e X).apply_symm_apply _
-    exact ⟨hh.1.symm.trans (congrArg (fun p => p.1.1) hi),
-      hh.2.symm.trans (congrArg (fun p => p.1.2) hi)⟩
+    exact ⟨hh.1.symm.trans (congrArg (fun p => p.val.1) hi),
+      hh.2.symm.trans (congrArg (fun p => p.val.2) hi)⟩
   have hd₁ : d₁ = d.fst := by
     apply (ModuleCat.extendRestrictScalarsAdj base.pullbackCone.fst.hom).homEquiv _ _ |>.injective
     ext l
@@ -349,8 +349,8 @@ public theorem pullback_baseChange
     (hC' : IsPushout (CommRingCat.ofHom A'toC') (CommRingCat.ofHom surjection)
       (CommRingCat.ofHom C'toC) (CommRingCat.ofHom AtoC))
     (f : base.fibreProduct →+* RingHom.pullback DtoC C'toC)
-    (hf₁ : ∀ r, (f r).1.1 = BtoD (base.pullbackCone.fst.hom r))
-    (hf₂ : ∀ r, (f r).1.2 = A'toC' (base.pullbackCone.snd.hom r)) :
+    (hf₁ : ∀ r, (f r).val.1 = BtoD (base.pullbackCone.fst.hom r))
+    (hf₂ : ∀ r, (f r).val.2 = A'toC' (base.pullbackCone.snd.hom r)) :
     IsPushout (CommRingCat.ofHom f) base.pullbackCone.fst
         (CommRingCat.ofHom (DtoC.pullbackFst C'toC)) (CommRingCat.ofHom BtoD) ∧
       IsPushout (CommRingCat.ofHom f) base.pullbackCone.snd
@@ -379,16 +379,16 @@ public theorem pullback_baseChange
   let d₂ := AlgHom.liftEquiv R A' P C' (IsScalarTower.toAlgHom R P C')
   have hh := compatiblePairs_baseChange_bijective base X (ModuleCat.of R P) e
     (ModuleCat.ofHom d₁.toLinearMap) (ModuleCat.ofHom d₂.toLinearMap)
-    (fun p => by change (1 : B) • p.1.1 = p.1.1; simp)
-    (fun p => by change (1 : A') • p.1.2 = p.1.2; simp)
+    (fun p => by change (1 : B) • p.val.1 = p.val.1; simp)
+    (fun p => by change (1 : A') • p.val.2 = p.val.2; simp)
   constructor
   · have : Algebra.IsPushout R B P D := ⟨IsBaseChange.of_equiv
       (AlgEquiv.ofBijective d₁ hh.1).toLinearEquiv (fun p => by
-        change (1 : B) • p.1.1 = p.1.1; simp)⟩
+        change (1 : B) • p.val.1 = p.val.1; simp)⟩
     exact (CommRingCat.isPushout_of_isPushout R B P D).flip
   · have : Algebra.IsPushout R A' P C' := ⟨IsBaseChange.of_equiv
       (AlgEquiv.ofBijective d₂ hh.2).toLinearEquiv (fun p => by
-        change (1 : A') • p.1.2 = p.1.2; simp)⟩
+        change (1 : A') • p.val.2 = p.val.2; simp)⟩
     exact (CommRingCat.isPushout_of_isPushout R A' P C').flip
 
 private noncomputable abbrev flatComparison
@@ -409,7 +409,6 @@ private noncomputable abbrev flatComparison
     map_id := by intro X; ext <;> simp
     map_comp := by intro X Y Z f g; ext <;> simp }
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem flatComparison_mkIso
     {R B A' A : CommRingCat.{u}} (toB : R ⟶ B) (toA' : R ⟶ A')
     (toBase : B ⟶ A) (surjection : A' ⟶ A)
@@ -489,7 +488,7 @@ private theorem flatComparison_essSurj
               (base.pullbackCone.fst.hom r)
             have hc := DFunLike.congr_fun (congrArg CommRingCat.Hom.hom hC'.w)
               (base.pullbackCone.snd.hom r)
-            exact hd.trans ((congrArg AtoC r.2).trans hc.symm))
+            exact hd.trans ((congrArg AtoC r.property).trans hc.symm))
     have hf : f.Flat := pullback_flat_of_components base BtoD A'toC' AtoC DtoC C'toC
       hD hC' f (fun _ => rfl) (fun _ => rfl) X.fst.prop X.snd.prop
     let Y : CommRingCat.flat.Under ⊤ base.pullbackCone.pt :=
@@ -510,7 +509,7 @@ private theorem flatComparison_essSurj
         pushout.inl X.snd.hom (CommRingCat.ofHom surjection)
     rw [h₁.inl_isoPushout_inv, h₂.inl_isoPushout_inv]
     ext p
-    exact p.2
+    exact p.property
 
 /-- Base change along a flat ring map preserves the cartesian square of a ring fibre product,
 given that the two base changes sit in pushout squares over the original two maps. -/
@@ -628,7 +627,6 @@ private theorem flatComparison_full
           (((MorphismProperty.Under.pushout CommRingCat.flat ⊤ toA').map g))).trans
           (MorphismProperty.Under.w f.snd).symm
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem flatComparison_faithful
     {R B A' A : CommRingCat.{u}} {toB : R ⟶ B} {toA' : R ⟶ A'}
     {toBase : B ⟶ A} {surjection : A' ⟶ A}
@@ -694,24 +692,24 @@ private theorem module_subsingleton_of_baseChange
   have := hB
   have := hA'
   have hj (j : RingHom.ker (toBase.pullbackFst surjection)) (m : M) : (j : R) • m = 0 := by
-    have hj₁ : j.1.1.1 = 0 := j.2
-    have hj₂ : surjection j.1.1.2 = 0 :=
-      j.1.2.symm.trans ((congrArg toBase hj₁).trans (map_zero _))
+    have hj₁ : j.val.val.1 = 0 := j.property
+    have hj₂ : surjection j.val.val.2 = 0 :=
+      j.val.property.symm.trans ((congrArg toBase hj₁).trans (map_zero _))
     let l : A' →ₗ[R] R :=
-      { toFun := fun a => ⟨(0, j.1.1.2 * a), by simp [hj₂]⟩
+      { toFun := fun a => ⟨(0, j.val.val.2 * a), by simp [hj₂]⟩
         map_add' := by
           intro a b
           apply Subtype.ext
           apply Prod.ext
           · change (0 : B) = 0 + 0; simp
-          · change j.1.1.2 * (a + b) = j.1.1.2 * a + j.1.1.2 * b
+          · change j.val.val.2 * (a + b) = j.val.val.2 * a + j.val.val.2 * b
             exact mul_add _ _ _
         map_smul' := by
           intro r a
           apply Subtype.ext
           apply Prod.ext
-          · change (0 : B) = r.1.1 * 0; simp
-          · change j.1.1.2 * (r.1.2 * a) = r.1.2 * (j.1.1.2 * a)
+          · change (0 : B) = r.val.1 * 0; simp
+          · change j.val.val.2 * (r.val.2 * a) = r.val.2 * (j.val.val.2 * a)
             ring }
     let g : A' ⊗[R] M →ₗ[R] M :=
       TensorProduct.lift ((LinearMap.lsmul R M).comp l)
@@ -787,8 +785,8 @@ private theorem finiteType_of_baseChange
   intro hB hA'
   obtain ⟨s, hs⟩ := hB.out
   obtain ⟨t, ht⟩ := hA'.out
-  choose ks bs ps hbs using fun x : s => TensorProduct.exists_sum_tmul_eq x.1
-  choose kt at' pt hat using fun x : t => TensorProduct.exists_sum_tmul_eq x.1
+  choose ks bs ps hbs using fun x : s => TensorProduct.exists_sum_tmul_eq x.val
+  choose kt at' pt hat using fun x : t => TensorProduct.exists_sum_tmul_eq x.val
   let σ := (Σ x : s, Fin (ks x)) ⊕ (Σ x : t, Fin (kt x))
   let f : MvPolynomial σ R →ₐ[R] P := MvPolynomial.aeval
     (Sum.elim (fun ⟨x, i⟩ => ps x i) (fun ⟨x, i⟩ => pt x i))
@@ -834,7 +832,7 @@ private theorem reconstruction
     change _ = (1 : B) ⊗ₜ[base.fibreProduct] a at ha
     change _ = (1 : B) ⊗ₜ[base.fibreProduct] b at hb
     have h : (a ⊗ₜ[base.fibreProduct] (1 : B)) = b ⊗ₜ[base.fibreProduct] (1 : B) :=
-      congrArg (fun z => z.1.1) hab
+      congrArg (fun z => z.val.1) hab
     exact ha.trans ((congrArg (TensorProduct.comm base.fibreProduct E B) h).trans hb.symm)
   · have ha := (he L _ (adj.unit.app L) a).2
     have hb := (he L _ (adj.unit.app L) b).2
@@ -842,7 +840,7 @@ private theorem reconstruction
     change _ = (1 : A') ⊗ₜ[base.fibreProduct] a at ha
     change _ = (1 : A') ⊗ₜ[base.fibreProduct] b at hb
     have h : (a ⊗ₜ[base.fibreProduct] (1 : A')) = b ⊗ₜ[base.fibreProduct] (1 : A') :=
-      congrArg (fun z => z.1.2) hab
+      congrArg (fun z => z.val.2) hab
     exact ha.trans ((congrArg (TensorProduct.comm base.fibreProduct E A') h).trans hb.symm)
 
 private noncomputable def pushoutAlgEquiv
@@ -1035,21 +1033,21 @@ private theorem field_factor
     exact Or.inl ⟨(toBase.pullbackFst surjection).liftOfSurjective hs ⟨f, hf⟩,
       RingHom.liftOfSurjective_comp _ hs _⟩
   · obtain ⟨j, hj, hfj⟩ := IsConcreteLE.not_le_iff_exists.mp hf
-    have hj₁ : j.1.1 = 0 := hj
-    have hj₂ : surjection j.1.2 = 0 :=
-      j.2.symm.trans ((congrArg toBase hj₁).trans (map_zero _))
+    have hj₁ : j.val.1 = 0 := hj
+    have hj₂ : surjection j.val.2 = 0 :=
+      j.property.symm.trans ((congrArg toBase hj₁).trans (map_zero _))
     have hfj : f j ≠ 0 := hfj
     let l : A' →+ R :=
-      { toFun := fun a => ⟨(0, j.1.2 * a), by simp [hj₂]⟩
+      { toFun := fun a => ⟨(0, j.val.2 * a), by simp [hj₂]⟩
         map_zero' := Subtype.ext (Prod.ext rfl (mul_zero _))
         map_add' := fun a b => Subtype.ext (Prod.ext (zero_add _).symm (mul_add ..)) }
     have hl₁ : l 1 = j := Subtype.ext (Prod.ext hj₁.symm (mul_one _))
     have hlmul (a b : A') : l a * l b = j * l (a * b) := by
       apply Subtype.ext
       apply Prod.ext
-      · change (0 : B) * 0 = j.1.1 * 0
+      · change (0 : B) * 0 = j.val.1 * 0
         simp
-      · change (j.1.2 * a) * (j.1.2 * b) = j.1.2 * (j.1.2 * (a * b))
+      · change (j.val.2 * a) * (j.val.2 * b) = j.val.2 * (j.val.2 * (a * b))
         ring
     let g : A' →+* K :=
       { toFun := fun a => f (l a) / f j
@@ -1060,9 +1058,9 @@ private theorem field_factor
           rw [div_mul_div_comm, ← f.map_mul, hlmul, f.map_mul]
           field_simp }
     refine Or.inr ⟨g, RingHom.ext fun r => ?_⟩
-    have h : l r.1.2 = j * r :=
-      Subtype.ext (Prod.ext (by change 0 = j.1.1 * r.1.1; simp [hj₁]) rfl)
-    change f (l r.1.2) / f j = f r
+    have h : l r.val.2 = j * r :=
+      Subtype.ext (Prod.ext (by change 0 = j.val.1 * r.val.1; simp [hj₁]) rfl)
+    change f (l r.val.2) / f j = f r
     rw [h, map_mul, mul_div_cancel_left₀ _ hfj]
 private theorem smooth_of_baseChange
     {A A' B : Type u} [CommRing A] [CommRing A'] [CommRing B]
@@ -1123,8 +1121,8 @@ private theorem pullback_properties
     (hC' : IsPushout (CommRingCat.ofHom A'toC') (CommRingCat.ofHom surjection)
       (CommRingCat.ofHom C'toC) (CommRingCat.ofHom AtoC))
     (f : base.fibreProduct →+* RingHom.pullback DtoC C'toC)
-    (hf₁ : ∀ r, (f r).1.1 = BtoD (base.pullbackCone.fst.hom r))
-    (hf₂ : ∀ r, (f r).1.2 = A'toC' (base.pullbackCone.snd.hom r))
+    (hf₁ : ∀ r, (f r).val.1 = BtoD (base.pullbackCone.fst.hom r))
+    (hf₂ : ∀ r, (f r).val.2 = A'toC' (base.pullbackCone.snd.hom r))
  :
     (f.FiniteType ↔ BtoD.FiniteType ∧ A'toC'.FiniteType) ∧
     (f.Flat ↔ BtoD.Flat ∧ A'toC'.Flat) ∧
@@ -1251,8 +1249,8 @@ private def pullbackUliftEquiv
     {A : Type u} {B : Type v} {C : Type w} [CommRing A] [CommRing B] [CommRing C]
     (f : B →+* A) (g : C →+* A) :
     RingHom.pullback f.ulift.{z,z} g.ulift.{z,z} ≃+* RingHom.pullback f g where
-  toFun p := ⟨(p.1.1.down, p.1.2.down), congrArg ULift.down p.2⟩
-  invFun p := ⟨(ULift.up p.1.1, ULift.up p.1.2), congrArg ULift.up p.2⟩
+  toFun p := ⟨(p.val.1.down, p.val.2.down), congrArg ULift.down p.property⟩
+  invFun p := ⟨(ULift.up p.val.1, ULift.up p.val.2), congrArg ULift.up p.property⟩
   left_inv _ := rfl
   right_inv _ := rfl
   map_mul' _ _ := rfl
@@ -1346,8 +1344,8 @@ private theorem pullback_properties_large
     (hD : ringPushout BtoD toBase DtoC AtoC)
     (hC' : ringPushout A'toC' surjection C'toC AtoC)
     (f : base.fibreProduct →+* RingHom.pullback DtoC C'toC)
-    (hf₁ : ∀ r, (f r).1.1 = BtoD (base.pullbackCone.fst.hom r))
-    (hf₂ : ∀ r, (f r).1.2 = A'toC' (base.pullbackCone.snd.hom r))
+    (hf₁ : ∀ r, (f r).val.1 = BtoD (base.pullbackCone.fst.hom r))
+    (hf₂ : ∀ r, (f r).val.2 = A'toC' (base.pullbackCone.snd.hom r))
  :
     (f.FiniteType ↔ BtoD.FiniteType ∧ A'toC'.FiniteType) ∧
     (f.Flat ↔ BtoD.Flat ∧ A'toC'.Flat) ∧

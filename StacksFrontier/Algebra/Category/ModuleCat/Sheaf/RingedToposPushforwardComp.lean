@@ -16,7 +16,6 @@ modules transported along `f_*` and then `g_*` agree with those transported alon
 
 ## Main definitions
 
-* `AlgebraicGeometry.RingedTopos.Modules`: sheaves of modules on a ringed topos.
 * `AlgebraicGeometry.RingedToposHom.fSharpRing`: the structure map `f^♯ : O_D ⟶ f_*O_C` read
   as a morphism of the underlying sheaves of rings.
 * `AlgebraicGeometry.RingedToposHom.pushforwardModulesCompIso`: the canonical isomorphism
@@ -142,24 +141,12 @@ lemma moduleSMulObj_comp (r : Ψ.obj (Φ.obj (Sheaf.ringSheaf O)))
 
 end Stacks.Sheaves.ToposPushforward
 
-namespace AlgebraicGeometry.RingedTopos
-
-universe v u w
-
-/-- The category of sheaves of modules on a ringed topos, taken over the sheaf of rings
-underlying its structure sheaf. -/
-abbrev Modules (X : RingedTopos.{v, u, w})
-    [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})] :=
-  SheafOfModules.{w} ((Stacks.SheafOfModules.Tensor.ringSheaf (J := X.J)) X.O)
-
-end AlgebraicGeometry.RingedTopos
-
 namespace AlgebraicGeometry.RingedToposHom
 
 universe w w' w'' v u v' u' v'' u''
 
-variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
-  {Z : RingedTopos.{v'', u'', w''}}
+variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w'}}
+  {Z : RingedSite.{u'', v'', w''}}
   [X.J.HasSheafCompose (forget RingCat.{w})]
   [Y.J.HasSheafCompose (forget RingCat.{w'})]
   [Z.J.HasSheafCompose (forget RingCat.{w''})]

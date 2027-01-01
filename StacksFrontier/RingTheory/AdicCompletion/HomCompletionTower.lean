@@ -162,7 +162,8 @@ def homTowerFamilyMap :
     {s : ∀ k, (M →ₗ[A] N) ⧸ (I ^ (k + 1) • (⊤ : Submodule A (M →ₗ[A] N))) //
         ∀ k, Submodule.factorPow I (M →ₗ[A] N) (Nat.le_add_right (k + 1) 1) (s (k + 1)) = s k} →
       {t : ∀ k, M →ₗ[A] Q k // ∀ k, τ k ∘ₗ t (k + 1) = t k} :=
-  fun s => ⟨fun k => homTowerMap I π hker k (s.1 k), homTowerMap_compat I π hker τ hτ s.1 s.2⟩
+  fun s =>
+    ⟨fun k => homTowerMap I π hker k (s.val k), homTowerMap_compat I π hker τ hτ s.val s.property⟩
 
 /-- If `s k` is represented by `f`, then the image of `m` under
 `homCompletionEquiv I (ofSuccFamily I _ s hs)` is represented at level `k + 1` by `f m`. -/
@@ -177,23 +178,23 @@ theorem homCompletionEquiv_ofSuccFamily_val_succ
 theorem injective_homTowerFamilyMap :
     Function.Injective (homTowerFamilyMap (M := M) I π hker τ hτ) := by
   intro s s' h
-  have hk : ∀ k, homTowerMap I π hker k (s.1 k) = homTowerMap I π hker k (s'.1 k) := fun k =>
-    congrArg (fun t => t.1 k) h
-  have heq : ofSuccFamily I _ s.1 s.2 = ofSuccFamily I _ s'.1 s'.2 := by
+  have hk : ∀ k, homTowerMap I π hker k (s.val k) = homTowerMap I π hker k (s'.val k) := fun k =>
+    congrArg (fun t => t.val k) h
+  have heq : ofSuccFamily I _ s.val s.property = ofSuccFamily I _ s'.val s'.property := by
     apply (homCompletionEquiv I).injective
     ext m n
     cases n with
     | zero => exact val_zero_eq N _ _
     | succ k =>
-      obtain ⟨f, hf⟩ := Submodule.Quotient.mk_surjective _ (s.1 k)
-      obtain ⟨f', hf'⟩ := Submodule.Quotient.mk_surjective _ (s'.1 k)
-      rw [homCompletionEquiv_ofSuccFamily_val_succ I s.1 s.2 k f hf.symm m,
-        homCompletionEquiv_ofSuccFamily_val_succ I s'.1 s'.2 k f' hf'.symm m,
+      obtain ⟨f, hf⟩ := Submodule.Quotient.mk_surjective _ (s.val k)
+      obtain ⟨f', hf'⟩ := Submodule.Quotient.mk_surjective _ (s'.val k)
+      rw [homCompletionEquiv_ofSuccFamily_val_succ I s.val s.property k f hf.symm m,
+        homCompletionEquiv_ofSuccFamily_val_succ I s'.val s'.property k f' hf'.symm m,
         Submodule.Quotient.eq, ← hker k, LinearMap.mem_ker, map_sub, sub_eq_zero]
       have h1 := LinearMap.congr_fun (hk k) m
       rwa [← hf, ← hf'] at h1
   refine Subtype.ext (funext fun k => ?_)
-  rw [← ofSuccFamily_val_succ I _ s.1 s.2 k, heq, ofSuccFamily_val_succ]
+  rw [← ofSuccFamily_val_succ I _ s.val s.property k, heq, ofSuccFamily_val_succ]
 
 include hπ in
 /-- `homTowerFamilyMap` is surjective. -/
@@ -202,10 +203,10 @@ theorem surjective_homTowerFamilyMap :
   intro t
   let ρ := towerQuotEquiv I π hπ hker
   let u : ∀ n, M →ₗ[A] N ⧸ (I ^ n • (⊤ : Submodule A N)) := fun n =>
-    Submodule.factorPow I N (Nat.le_add_right n 1) ∘ₗ (ρ n).symm.toLinearMap ∘ₗ t.1 n
+    Submodule.factorPow I N (Nat.le_add_right n 1) ∘ₗ (ρ n).symm.toLinearMap ∘ₗ t.val n
   have hρ : ∀ (n : ℕ) (x : M), Submodule.factorPow I N (Nat.le_add_right (n + 1) 1)
-      ((ρ (n + 1)).symm (t.1 (n + 1) x)) = (ρ n).symm (t.1 n x) := fun n x => by
-    rw [← t.2 n, LinearMap.comp_apply, towerQuotEquiv_symm_τ I π hπ hker τ hτ]
+      ((ρ (n + 1)).symm (t.val (n + 1) x)) = (ρ n).symm (t.val n x) := fun n x => by
+    rw [← t.property n, LinearMap.comp_apply, towerQuotEquiv_symm_τ I π hπ hker τ hτ]
   have hstep : ∀ n, transitionMap I N (Nat.le_add_right n 1) ∘ₗ u (n + 1) = u n := by
     intro n
     ext x
@@ -226,10 +227,10 @@ theorem surjective_homTowerFamilyMap :
   refine ⟨⟨fun k => sh.val (k + 1), fun k => transitionMap_comp_eval_apply I _ _ sh⟩, ?_⟩
   refine Subtype.ext (funext fun k => ?_)
   obtain ⟨f, hf⟩ := Submodule.Quotient.mk_surjective _ (sh.val (k + 1))
-  change homTowerMap I π hker k (sh.val (k + 1)) = t.1 k
+  change homTowerMap I π hker k (sh.val (k + 1)) = t.val k
   rw [← hf]
   ext x
-  change π k (f x) = t.1 k x
+  change π k (f x) = t.val k x
   have h1 : ((homCompletionEquiv I sh) x).val (k + 1) = Submodule.Quotient.mk (f x) :=
     homCompletionEquiv_apply_val I sh (k + 1) f hf.symm x
   rw [LinearEquiv.apply_symm_apply] at h1

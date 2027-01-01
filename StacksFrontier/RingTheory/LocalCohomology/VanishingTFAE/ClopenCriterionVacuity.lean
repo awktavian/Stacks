@@ -85,7 +85,7 @@ theorem not_isClopen_zeroLocus_two_int :
     ¬ IsClopen (PrimeSpectrum.zeroLocus ((Ideal.span {(2 : ℤ)} : Ideal ℤ) : Set ℤ)) := by
   intro hc
   have hne : (PrimeSpectrum.zeroLocus ((Ideal.span {(2 : ℤ)} : Ideal ℤ) : Set ℤ)).Nonempty := by
-    rw [Set.nonempty_iff_ne_empty]
+    rw [← Set.ne_empty_iff_nonempty]
     intro he
     have htop := PrimeSpectrum.zeroLocus_empty_iff_eq_top.1 he
     have h2 : (1 : ℤ) ∈ Ideal.span {(2 : ℤ)} := htop ▸ Submodule.mem_top

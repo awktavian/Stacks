@@ -134,7 +134,7 @@ theorem cechModMap_surjective (g : M ⟶ N) (hg : Function.Surjective g.hom)
 the index `s` is the map induced on the localization at `s`. -/
 theorem cechTermMap_apply (g : M ⟶ N) (p : ℕ) (x : Cech.cechTerm f M p)
     (s : {s : Finset (Fin r) // s.card = p}) :
-    (cechTermMap f g p x) s = cechModMap f g s.1 (x s) := by
+    (cechTermMap f g p x) s = cechModMap f g s.val (x s) := by
   induction x using DirectSum.induction_on with
   | zero => simp
   | of t y =>
@@ -164,36 +164,36 @@ theorem cechTermMap_smul (a : R) (g : M ⟶ N) (p : ℕ) :
 /-- An element of a term of the Čech complex lies in the range of the induced map as soon as each
 of its components lies in the range of the map induced on the corresponding localization. -/
 theorem exists_cechTermMap_eq (g : M ⟶ N) (p : ℕ) (y : Cech.cechTerm f N p)
-    (hy : ∀ s : {s : Finset (Fin r) // s.card = p}, ∃ z, cechModMap f g s.1 z = y s) :
+    (hy : ∀ s : {s : Finset (Fin r) // s.card = p}, ∃ z, cechModMap f g s.val z = y s) :
     ∃ x, cechTermMap f g p x = y := by
   choose c hc using hy
   obtain ⟨x, hx⟩ := exists_directSum_of_components (R := R)
-    (fun t : {s : Finset (Fin r) // s.card = p} ↦ Cech.cechMod f M t.1) c
+    (fun t : {s : Finset (Fin r) // s.card = p} ↦ Cech.cechMod f M t.val) c
   refine ⟨x, DirectSum.ext fun s ↦ ?_⟩
   rw [cechTermMap_apply, hx, hc]
 
 /-- An injective module map induces an injective map on each term of the Čech complex. -/
 theorem cechTermMap_injective (g : M ⟶ N) (hg : Function.Injective g.hom) (p : ℕ) :
     Function.Injective (cechTermMap f g p) := fun _ _ hxy ↦
-  DirectSum.ext fun s ↦ cechModMap_injective f g hg s.1 <| by
+  DirectSum.ext fun s ↦ cechModMap_injective f g hg s.val <| by
     rw [← cechTermMap_apply, ← cechTermMap_apply, hxy]
 
 /-- A surjective module map induces a surjective map on each term of the Čech complex. -/
 theorem cechTermMap_surjective (g : M ⟶ N) (hg : Function.Surjective g.hom) (p : ℕ) :
     Function.Surjective (cechTermMap f g p) := fun y ↦
-  exists_cechTermMap_eq f g p y fun s ↦ cechModMap_surjective f g hg s.1 (y s)
+  exists_cechTermMap_eq f g p y fun s ↦ cechModMap_surjective f g hg s.val (y s)
 
 /-- **The terms of the Čech complex are exact functors of the module.** -/
 theorem cechTermMap_exact (g : M ⟶ N) (h : N ⟶ P) (hex : Function.Exact g.hom h.hom) (p : ℕ) :
     Function.Exact (cechTermMap f g p) (cechTermMap f h p) := by
   intro y
   refine ⟨fun hy ↦ exists_cechTermMap_eq f g p y fun s ↦
-    (cechModMap_exact f g h hex s.1 (y s)).1 ?_, ?_⟩
+    (cechModMap_exact f g h hex s.val (y s)).1 ?_, ?_⟩
   · rw [← cechTermMap_apply, hy]
     simp
   · rintro ⟨x, rfl⟩
     refine DirectSum.ext fun s ↦ ?_
-    rw [cechTermMap_apply, cechTermMap_apply, (cechModMap_exact f g h hex s.1 _).2 ⟨x s, rfl⟩]
+    rw [cechTermMap_apply, cechTermMap_apply, (cechModMap_exact f g h hex s.val _).2 ⟨x s, rfl⟩]
     simp
 
 /-- The extension of a morphism of `ℕ`-indexed complexes to `ℤ` is linear in the morphism. -/

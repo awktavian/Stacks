@@ -72,8 +72,8 @@ namespace Stacks.Sheaves.StalkPullback
 
 section AtAPoint
 
-variable {X : AlgebraicGeometry.RingedTopos.{v, u, w}}
-  {Y : AlgebraicGeometry.RingedTopos.{v', u', w}}
+variable {X : AlgebraicGeometry.RingedSite.{u, v, w}}
+  {Y : AlgebraicGeometry.RingedSite.{u', v', w}}
   [LocallySmall.{w} X.C] [LocallySmall.{w} Y.C] [Small.{w} Y.C]
   [HasSheafify Y.J (Type w)]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -131,8 +131,8 @@ end AtAPoint
 
 section AtAToposPoint
 
-variable {X : AlgebraicGeometry.RingedTopos.{v, u, w}}
-  {Y : AlgebraicGeometry.RingedTopos.{v', u', w}}
+variable {X : AlgebraicGeometry.RingedSite.{u, v, w}}
+  {Y : AlgebraicGeometry.RingedSite.{u', v', w}}
   [LocallySmall.{w} X.C] [LocallySmall.{w} Y.C] [Small.{w} X.C] [Small.{w} Y.C]
   [HasSheafify X.J (Type w)] [HasSheafify Y.J (Type w)]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]

@@ -351,7 +351,7 @@ lemma toLocalClosureRange_ι {M N : _root_.SheafOfModules.{v} R} (f : M ⟶ N) :
 theorem isLocallySurjective_toLocalClosureRange {M N : _root_.SheafOfModules.{v} R} (f : M ⟶ N) :
     Presheaf.IsLocallySurjective J
       ((PresheafOfModules.toPresheaf R.obj).map (toLocalClosureRange f).val) := by
-  refine ⟨fun {U} s => J.superset_covering (fun Y g hg => ?_) s.2⟩
+  refine ⟨fun {U} s => J.superset_covering (fun Y g hg => ?_) s.property⟩
   obtain ⟨m, hm⟩ := hg
   exact ⟨m, Subtype.ext hm⟩
 
@@ -380,7 +380,7 @@ private theorem isLocallySurjective_of_isIso_localClosure_ι {M N : _root_.Sheaf
   obtain ⟨y, hy⟩ := PresheafOfModules.surjective_of_epi
     (localClosure N (presheafRangeSubmodule f.val)).ι.val (op U) s
   have hsmem : s ∈ (localClosure N (presheafRangeSubmodule f.val)).obj (op U) := by
-    rw [← hy]; exact y.2
+    rw [← hy]; exact y.property
   exact J.superset_covering (fun _ _ hg => hg) hsmem
 
 /-- If every epimorphic inclusion of a submodule of a sheaf of modules is an isomorphism, then
@@ -407,7 +407,7 @@ theorem isIso_submodule_ι_of_isLocallySurjective_of_epi
   obtain ⟨m, hm⟩ := hg
   change (((PresheafOfModules.toPresheaf R.obj).obj M.val).map g.op) x ∈ P.obj (op Y)
   rw [← hm]
-  exact m.2
+  exact m.property
 
 /-- Let `π : G ⟶ Q` be an epimorphism of sheaves of modules killing `f : F ⟶ G` such that every
 morphism out of `G` killing `f` factors through `π`. Then `π` is locally surjective. -/
@@ -550,7 +550,7 @@ theorem mem_localClosure_of_descends_of_submodule
   refine hsub G Q _ π inferInstance ?_ (fun Z h hh => hdesc Z h (hfac Z h hh)) X x hx
   refine _root_.SheafOfModules.hom_ext (PresheafOfModules.hom_ext (fun Y => ?_))
   ext y
-  exact app_eq_zero_of_mem_localClosure f π w y.1 y.2
+  exact app_eq_zero_of_mem_localClosure f π w y.val y.property
 
 /-- Under the hypothesis of `mem_localClosure_of_descends_of_submodule`, every section killed by
 the cokernel projection of `f` lies in the local closure of the range of `f`. -/
@@ -612,7 +612,7 @@ lemma kerSubmodule_ι_comp {M N : _root_.SheafOfModules.{v} R} (φ : M ⟶ N) :
     (kerSubmodule φ).ι ≫ φ = 0 := by
   refine _root_.SheafOfModules.hom_ext (PresheafOfModules.hom_ext (fun X => ?_))
   ext x
-  exact x.2
+  exact x.property
 
 /-- The inclusion of `kerSubmodule φ` is a kernel of `φ`. -/
 noncomputable def isLimitKernelForkKerSubmodule {M N : _root_.SheafOfModules.{v} R} (φ : M ⟶ N) :

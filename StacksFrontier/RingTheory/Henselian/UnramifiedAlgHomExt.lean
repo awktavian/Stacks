@@ -52,7 +52,7 @@ lemma algHom_ext_of_le_jacobson (R : Type*) [CommRing R] {S : Type*}
       x ∈ Ideal.jacobson (⊥ : Ideal T) → x = 0 := by
     intro x hx hmem
     have hu : IsUnit (1 - x) := by
-      have := Ideal.mem_jacobson_bot.mp hmem (-1)
+      have := Ring.mem_jacobson_iff.mp (Ideal.jacobson_bot.le hmem) (-1)
       simpa [sub_eq_add_neg, add_comm] using this
     have h0 : x * (1 - x) = 0 := by rw [mul_sub, mul_one, hx.eq, sub_self]
     simpa using (hu.mul_left_eq_zero).mp h0

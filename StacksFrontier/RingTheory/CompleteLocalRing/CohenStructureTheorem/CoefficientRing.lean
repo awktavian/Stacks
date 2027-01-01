@@ -167,19 +167,20 @@ private theorem exists_ringHom_of_liftStep {Λ R : Type*} [CommRing Λ] [CommRin
     hlift n hn g hg
   set ρ : ∀ n : ℕ, {g : Λ →+* R ⧸ I ^ (n + 1) // P (n + 1) g} :=
     fun n => Nat.rec ⟨ψ, hψ⟩
-      (fun k ih => ⟨L (k + 1) (by omega) ih.1 ih.2, hLP (k + 1) (by omega) ih.1 ih.2⟩) n with hρ
+      (fun k ih => ⟨L (k + 1) (by omega) ih.val ih.property,
+        hLP (k + 1) (by omega) ih.val ih.property⟩) n with hρ
   set φ : ∀ n : ℕ, Λ →+* R ⧸ I ^ n := fun n =>
     Nat.casesOn n
       ({ toFun := fun _ => 0, map_one' := Subsingleton.elim _ _,
          map_mul' := fun _ _ => Subsingleton.elim _ _, map_zero' := rfl,
          map_add' := fun _ _ => Subsingleton.elim _ _ } : Λ →+* R ⧸ I ^ 0)
-      (fun k => (ρ k).1) with hφdef
+      (fun k => (ρ k).val) with hφdef
   have hcomp : ∀ (n : ℕ) (x : Λ),
       Ideal.Quotient.factor (Ideal.pow_le_pow_right (Nat.le_succ n)) (φ (n + 1) x) = φ n x := by
     intro n x
     cases n with
     | zero => exact Subsingleton.elim _ _
-    | succ k => exact hL (k + 1) (by omega) (ρ k).1 (ρ k).2 x
+    | succ k => exact hL (k + 1) (by omega) (ρ k).val (ρ k).property x
   obtain ⟨f, hf⟩ := exists_ringHom_of_compatible I φ hcomp
   exact ⟨f, fun x => hf 1 x⟩
 
@@ -309,7 +310,7 @@ separable, hence formally smooth (Stacks 0322), `𝐐` is a localization of `�
 formally smooth over it, and formal smoothness is stable under composition. -/
 private theorem formallySmooth_int_of_charZero (κ : Type u) [Field κ] [CharZero κ] :
     Algebra.FormallySmooth ℤ κ := by
-  obtain ⟨hsep, htfae⟩ := Algebra.isSeparableExtension_of_charZero_and_tfae ℚ κ
+  obtain ⟨hsep, htfae⟩ := Algebra.isTranscendentalSeparable_of_charZero_and_tfae ℚ κ
   have : Algebra.FormallySmooth ℚ κ := (htfae.out 1 6).mp (hsep inferInstance)
   have : Algebra.FormallySmooth ℤ ℚ :=
     Algebra.FormallySmooth.of_isLocalization (nonZeroDivisors ℤ)
@@ -419,7 +420,7 @@ private theorem hasCoefficientRingHom_of_charP (R : Type u) [CommRing R] [IsLoca
   · obtain ⟨z, hz⟩ := e.surjective y
     obtain ⟨w, hw⟩ := Ideal.Quotient.mk_surjective (I := maximalIdeal Λ) z
     refine ⟨w, ?_⟩
-    show residue R (f w) = y
+    change residue R (f w) = y
     rw [key w, show residue Λ w = z from hw, hz]
 
 /-- Every complete local ring carries the datum of `HasCoefficientRingHom`, by cases on the
@@ -679,5 +680,12 @@ public theorem IsLocalRing.exists_isCoefficientRing_and_exists_surjective_mvPowe
   ⟨exists_isCoefficientRing_of_hasCoefficientRingHom R (hasCoefficientRingHom R),
     fun hFG => exists_surjective_mvPowerSeries_of_hasCoefficientRingHom R hFG
       (hasCoefficientRingHom R)⟩
+
+attribute [stacks 0323 "Theorem 032A of the section, the Cohen structure theorem: a complete \
+local ring `(R, 𝔪)` has a coefficient ring, and if `𝔪` is finitely generated then `R` is a \
+quotient of `Λ[[x_1, …, x_n]]` with `Λ` a field or a Cohen ring. The section's opening notion, \
+Definition 0324 of a complete local ring, is also registered under 0323, on \
+`IsCompleteLocalRing`."]
+  IsLocalRing.exists_isCoefficientRing_and_exists_surjective_mvPowerSeries
 
 end

@@ -99,13 +99,13 @@ a colimit cofan.** A family of morphisms out of the members indexed by `p` exten
 family by zero, uniquely, because a morphism out of a zero object is unique. -/
 def isColimitCofanSubtype {I : Type w} {E : I → D} {S : D} (j : ∀ i, E i ⟶ S)
     (hc : IsColimit (Cofan.mk S j)) (p : I → Prop) (hzero : ∀ i, ¬ p i → IsZero (E i)) :
-    IsColimit (Cofan.mk S fun i : Subtype p => j i.1) := by
+    IsColimit (Cofan.mk S fun i : Subtype p => j i.val) := by
   classical
   refine Cofan.IsColimit.mk _
     (fun t => hc.desc (Cofan.mk t.pt fun i => if h : p i then t.inj ⟨i, h⟩ else 0))
     (fun t i => ?_) (fun t m hm => ?_)
-  · exact (hc.fac (Cofan.mk t.pt fun i => if h : p i then t.inj ⟨i, h⟩ else 0) ⟨i.1⟩).trans
-      (dite_eq_left i.2)
+  · exact (hc.fac (Cofan.mk t.pt fun i => if h : p i then t.inj ⟨i, h⟩ else 0) ⟨i.val⟩).trans
+      (dite_eq_left i.property)
   · refine hc.uniq (Cofan.mk t.pt fun i => if h : p i then t.inj ⟨i, h⟩ else 0) m fun i => ?_
     obtain ⟨i⟩ := i
     change j i ≫ m = if h : p i then t.inj ⟨i, h⟩ else 0
@@ -136,14 +136,14 @@ lemma isCompactObject_of_small_nonzero_index {K : D} (hK : IsCompactObject.{w'} 
   have := h E
   set p : I → Prop := fun i => ¬ IsZero (E i)
   let ε : Shrink.{w'} (Subtype p) ≃ Subtype p := (equivShrink (Subtype p)).symm
-  have hc : IsColimit (Cofan.mk (∐ E) fun x => Limits.Sigma.ι E (ε x).1) :=
+  have hc : IsColimit (Cofan.mk (∐ E) fun x => Limits.Sigma.ι E (ε x).val) :=
     Cofan.isColimitEquivOfEquiv ε _
       (isColimitCofanSubtype _ (coproductIsCoproduct E) p fun _ hi => not_not.1 hi)
   obtain ⟨y, hy⟩ := (bijective_cofanMap K hK _ hc).2 f
-  refine ⟨DirectSum.toAddMonoid (fun x => DirectSum.of (fun i => (K ⟶ E i)) (ε x).1) y, ?_⟩
+  refine ⟨DirectSum.toAddMonoid (fun x => DirectSum.of (fun i => (K ⟶ E i)) (ε x).val) y, ?_⟩
   have key : (cofanMap K (Limits.Sigma.ι E)).comp
-      (DirectSum.toAddMonoid fun x => DirectSum.of (fun i => (K ⟶ E i)) (ε x).1)
-      = cofanMap K fun x => Limits.Sigma.ι E (ε x).1 := by
+      (DirectSum.toAddMonoid fun x => DirectSum.of (fun i => (K ⟶ E i)) (ε x).val)
+      = cofanMap K fun x => Limits.Sigma.ι E (ε x).val := by
     refine DirectSum.addHom_ext fun x z => ?_
     simp only [AddMonoidHom.coe_comp, Function.comp_apply, DirectSum.toAddMonoid_of, cofanMap_of]
   exact (DFunLike.congr_fun key y).trans hy
@@ -196,21 +196,21 @@ lemma small_nonzero_index_of_isColimitCofan {I : Type w} (E : I → derivedCateg
     have hcs : IsColimit (Cofan.mk (S⟦n⟧) fun i => (j i)⟦n⟧') :=
       isColimitCofanMkObjOfIsColimit (CategoryTheory.shiftFunctor (derivedCategory' A) n) E j hc
     refine small_of_injective
-      (f := fun x : {i : I // ∃ f : K ⟶ (E i)⟦n⟧, f ≠ 0} => x.2.choose ≫ (j x.1)⟦n⟧')
+      (f := fun x : {i : I // ∃ f : K ⟶ (E i)⟦n⟧, f ≠ 0} => x.property.choose ≫ (j x.val)⟦n⟧')
       fun a b hab => Subtype.ext ?_
     by_contra hne
-    have hof : DirectSum.of (fun i => (K ⟶ (E i)⟦n⟧)) a.1 a.2.choose
-        = DirectSum.of (fun i => (K ⟶ (E i)⟦n⟧)) b.1 b.2.choose := by
+    have hof : DirectSum.of (fun i => (K ⟶ (E i)⟦n⟧)) a.val a.property.choose
+        = DirectSum.of (fun i => (K ⟶ (E i)⟦n⟧)) b.val b.property.choose := by
       refine injective_cofanMap K (fun i => (j i)⟦n⟧') hcs ?_
       rwa [cofanMap_of, cofanMap_of]
-    have hsame := DFunLike.congr_fun hof a.1
+    have hsame := DFunLike.congr_fun hof a.val
     rw [DirectSum.of_eq_same, DirectSum.of_eq_of_ne _ _ _ hne] at hsame
-    exact a.2.choose_spec hsame
+    exact a.property.choose_spec hsame
   choose nn ff hff using fun x : {i : I // ¬ IsZero (E i)} =>
-    exists_hom_q_regularModule_ne_zero_of_not_isZero A x.2
+    exists_hom_q_regularModule_ne_zero_of_not_isZero A x.property
   exact small_of_injective
     (f := fun x : {i : I // ¬ IsZero (E i)} =>
-      (⟨nn x, ⟨x.1, ff x, hff x⟩⟩ : Σ n : ℤ, {i : I // ∃ f : K ⟶ (E i)⟦n⟧, f ≠ 0}))
+      (⟨nn x, ⟨x.val, ff x, hff x⟩⟩ : Σ n : ℤ, {i : I // ∃ f : K ⟶ (E i)⟦n⟧, f ≠ 0}))
     fun a b hab => Subtype.ext
       (congrArg (fun x : (Σ n : ℤ, {i : I // ∃ f : K ⟶ (E i)⟦n⟧, f ≠ 0}) => (x.2 : I)) hab)
 

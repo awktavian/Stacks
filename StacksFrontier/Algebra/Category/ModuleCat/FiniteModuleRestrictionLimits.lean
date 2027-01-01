@@ -50,7 +50,7 @@ private instance (M : ModuleCat.{v} A) : IsFiltered (FiniteSubmoduleIndex M) := 
 
 private def finiteSubmoduleDiagram (M : ModuleCat.{v} A) :
     FiniteSubmoduleIndex M ⥤ ModuleCat.{v} A where
-  obj P := ModuleCat.of A P.1
+  obj P := ModuleCat.of A P.val
   map f := ModuleCat.ofHom (Submodule.inclusion f.down.down)
   map_id _ := rfl
   map_comp _ _ := rfl
@@ -59,14 +59,14 @@ private def finiteSubmoduleCocone (M : ModuleCat.{v} A) :
     Cocone (finiteSubmoduleDiagram M) where
   pt := M
   ι := {
-    app := fun P => ModuleCat.ofHom P.1.subtype
+    app := fun P => ModuleCat.ofHom P.val.subtype
     naturality _ _ _ := rfl }
 
 private noncomputable def finiteSubmoduleIsColimit (M : ModuleCat.{v} A) :
     IsColimit (finiteSubmoduleCocone M) := by
   classical
   let I := FiniteSubmoduleIndex M
-  let G : I → Type v := fun P => P.1
+  let G : I → Type v := fun P => P.val
   let f := Module.fgSystem A M
   let p : ColimitPresentation I (ModuleCat.of A (Module.DirectLimit G f)) := {
     diag := ModuleCat.directLimitDiagram G f
@@ -84,8 +84,8 @@ variable (E : ModuleCat.{v} A ⥤ ModuleCat.{v} B)
   [PreservesFilteredColimitsOfSize.{v, v} E]
 
 private lemma exists_finiteSubmodule_rep (M : ModuleCat.{v} A) (x : E.obj M) :
-    ∃ (P : FiniteSubmoduleIndex M) (y : E.obj (ModuleCat.of A P.1)),
-      E.map (ModuleCat.ofHom P.1.subtype) y = x :=
+    ∃ (P : FiniteSubmoduleIndex M) (y : E.obj (ModuleCat.of A P.val)),
+      E.map (ModuleCat.ofHom P.val.subtype) y = x :=
   Types.jointly_surjective_of_isColimit (isColimitOfPreserves (forget AddCommGrpCat.{v})
     (isColimitOfPreserves (forget₂ (ModuleCat.{v} B) AddCommGrpCat.{v})
       (isColimitOfPreserves E (finiteSubmoduleIsColimit M)))) x
@@ -105,29 +105,29 @@ private lemma map_injective_of_finite {X Y : ModuleCat.{v} A}
   exact (ModuleCat.mono_iff_injective ((I ⋙ E).map f')).1 inferInstance
 
 private lemma map_subtype_injective (M : ModuleCat.{v} A) (P : FiniteSubmoduleIndex M) :
-    Function.Injective (E.map (ModuleCat.ofHom P.1.subtype)) := by
+    Function.Injective (E.map (ModuleCat.ofHom P.val.subtype)) := by
   intro x y hxy
   have hc := isColimitOfPreserves (forget AddCommGrpCat.{v})
     (isColimitOfPreserves (forget₂ (ModuleCat.{v} B) AddCommGrpCat.{v})
       (isColimitOfPreserves E (finiteSubmoduleIsColimit M)))
   obtain ⟨Q, f, hf⟩ := (Types.FilteredColimit.isColimit_eq_iff' hc x y).1 hxy
-  have : Module.Finite A P.1 := Module.Finite.of_fg P.2
-  have : Module.Finite A Q.1 := Module.Finite.of_fg Q.2
+  have : Module.Finite A P.val := Module.Finite.of_fg P.property
+  have : Module.Finite A Q.val := Module.Finite.of_fg Q.property
   exact map_injective_of_finite E (ModuleCat.ofHom (Submodule.inclusion f.down.down))
     (Submodule.inclusion_injective f.down.down) hf
 
 private lemma map_rangeRestrict_eq_zero {X Y : ModuleCat.{v} A} (f : X ⟶ Y)
-    (P : FiniteSubmoduleIndex X) (z : E.obj (ModuleCat.of A P.1))
-    (hz : E.map f (E.map (ModuleCat.ofHom P.1.subtype) z) = 0) :
-    E.map (ModuleCat.ofHom (f.hom.comp P.1.subtype).rangeRestrict) z = 0 := by
-  have : Module.Finite A P.1 := Module.Finite.of_fg P.2
-  let g := f.hom.comp P.1.subtype
+    (P : FiniteSubmoduleIndex X) (z : E.obj (ModuleCat.of A P.val))
+    (hz : E.map f (E.map (ModuleCat.ofHom P.val.subtype) z) = 0) :
+    E.map (ModuleCat.ofHom (f.hom.comp P.val.subtype).rangeRestrict) z = 0 := by
+  have : Module.Finite A P.val := Module.Finite.of_fg P.property
+  let g := f.hom.comp P.val.subtype
   let Q : FiniteSubmoduleIndex Y := ⟨g.range, Submodule.fg_range g⟩
-  let g' : ModuleCat.of A P.1 ⟶ ModuleCat.of A Q.1 := ModuleCat.ofHom g.rangeRestrict
-  have hg : g' ≫ ModuleCat.ofHom Q.1.subtype = ModuleCat.ofHom P.1.subtype ≫ f := rfl
+  let g' : ModuleCat.of A P.val ⟶ ModuleCat.of A Q.val := ModuleCat.ofHom g.rangeRestrict
+  have hg : g' ≫ ModuleCat.ofHom Q.val.subtype = ModuleCat.ofHom P.val.subtype ≫ f := rfl
   apply map_subtype_injective E Y Q
   rw [map_zero]
-  change (E.map g' ≫ E.map (ModuleCat.ofHom Q.1.subtype)) z = 0
+  change (E.map g' ≫ E.map (ModuleCat.ofHom Q.val.subtype)) z = 0
   rw [← E.map_comp, hg, E.map_comp]
   exact hz
 
@@ -136,11 +136,11 @@ private lemma map_injective {X Y : ModuleCat.{v} A}
   apply (injective_iff_map_eq_zero (E.map f).hom).mpr
   intro x hx
   obtain ⟨P, z, rfl⟩ := exists_finiteSubmodule_rep E X x
-  have : Module.Finite A P.1 := Module.Finite.of_fg P.2
-  let g := f.hom.comp P.1.subtype
+  have : Module.Finite A P.val := Module.Finite.of_fg P.property
+  let g := f.hom.comp P.val.subtype
   let Q : FiniteSubmoduleIndex Y := ⟨g.range, Submodule.fg_range g⟩
-  have : Module.Finite A Q.1 := Module.Finite.of_fg Q.2
-  let g' : ModuleCat.of A P.1 ⟶ ModuleCat.of A Q.1 := ModuleCat.ofHom g.rangeRestrict
+  have : Module.Finite A Q.val := Module.Finite.of_fg Q.property
+  let g' : ModuleCat.of A P.val ⟶ ModuleCat.of A Q.val := ModuleCat.ofHom g.rangeRestrict
   have hz : z = 0 := by
     apply map_injective_of_finite E g' (fun a b hab =>
       Subtype.ext (hf (congrArg Subtype.val hab)))
@@ -202,22 +202,22 @@ private lemma exists_map_ker_subtype_eq_of_map_eq_zero {X Y : ModuleCat.{v} A} (
     (y : E.obj X) (hy : E.map f y = 0) :
     ∃ t, E.map (ModuleCat.ofHom f.hom.ker.subtype) t = y := by
   obtain ⟨P, z, rfl⟩ := exists_finiteSubmodule_rep E X y
-  have : Module.Finite A P.1 := Module.Finite.of_fg P.2
-  let g := f.hom.comp P.1.subtype
+  have : Module.Finite A P.val := Module.Finite.of_fg P.property
+  let g := f.hom.comp P.val.subtype
   let Q : FiniteSubmoduleIndex Y := ⟨g.range, Submodule.fg_range g⟩
-  have : Module.Finite A Q.1 := Module.Finite.of_fg Q.2
-  let g' : ModuleCat.of A P.1 ⟶ ModuleCat.of A Q.1 := ModuleCat.ofHom g.rangeRestrict
+  have : Module.Finite A Q.val := Module.Finite.of_fg Q.property
+  let g' : ModuleCat.of A P.val ⟶ ModuleCat.of A Q.val := ModuleCat.ofHom g.rangeRestrict
   obtain ⟨t, ht⟩ :=
     exists_preimage_of_finite_kernel E g' z (map_rangeRestrict_eq_zero E f P z hy)
   let k : ModuleCat.of A g'.hom.ker ⟶ ModuleCat.of A f.hom.ker :=
-    ModuleCat.ofHom ((P.1.subtype.comp g'.hom.ker.subtype).codRestrict f.hom.ker
+    ModuleCat.ofHom ((P.val.subtype.comp g'.hom.ker.subtype).codRestrict f.hom.ker
       fun x => congrArg Subtype.val x.property)
   have hk : k ≫ ModuleCat.ofHom f.hom.ker.subtype =
-      ModuleCat.ofHom g'.hom.ker.subtype ≫ ModuleCat.ofHom P.1.subtype := rfl
+      ModuleCat.ofHom g'.hom.ker.subtype ≫ ModuleCat.ofHom P.val.subtype := rfl
   refine ⟨E.map k t, ?_⟩
   change (E.map k ≫ E.map (ModuleCat.ofHom f.hom.ker.subtype)) t = _
   rw [← E.map_comp, hk, E.map_comp]
-  change E.map (ModuleCat.ofHom P.1.subtype)
+  change E.map (ModuleCat.ofHom P.val.subtype)
     (E.map (ModuleCat.ofHom g'.hom.ker.subtype) t) = _
   rw [ht]
 

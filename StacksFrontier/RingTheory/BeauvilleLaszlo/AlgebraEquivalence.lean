@@ -91,8 +91,8 @@ theorem exists_glued_algebra
     change _ ↔ α (β (LocalizedModule.mk x.1 1)) = _
     rw [hβ]
   let E : Asub ≃ₗ[R] kernel f αm :=
-    { toFun := fun x ↦ ⟨x.1, (hmem x.1).1 x.2⟩
-      invFun := fun x ↦ ⟨x.1, (hmem x.1).2 x.2⟩
+    { toFun := fun x ↦ ⟨x.val, (hmem x.val).1 x.property⟩
+      invFun := fun x ↦ ⟨x.val, (hmem x.val).2 x.property⟩
       left_inv := fun _ ↦ rfl
       right_inv := fun _ ↦ rfl
       map_add' := fun _ _ ↦ rfl
@@ -134,7 +134,7 @@ theorem exists_glued_algebra
   refine ⟨Asub, inferInstance, inferInstance, e₁, AlgEquiv.ofBijective q hq, fun a ↦ ?_⟩
   change α (algebraMap A' _ ((Algebra.ofId S A') 1 * (a : A' × A₁).1)) = 1 ⊗ₜ[R] e₁ (l a)
   rw [map_one, one_mul, show e₁ (l a) = h a from heL a]
-  exact (AlgHom.mem_equalizer φ ψ _).1 a.2
+  exact (AlgHom.mem_equalizer φ ψ _).1 a.property
 
 end BeauvilleLaszlo
 

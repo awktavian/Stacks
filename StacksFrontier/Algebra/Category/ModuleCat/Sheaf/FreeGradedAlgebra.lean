@@ -156,12 +156,12 @@ abbrev algSections (n : ℤ) (U : Cᵒᵖ) : Type t := WordIdx 𝒮 n U →₀ s
 /-- Concatenation of a word of degree `n` with a word of degree `i`. -/
 def wordIdxAppend (n i : ℤ) {U : Cᵒᵖ} (w : WordIdx 𝒮 n U) (w' : WordIdx 𝒮 i U) :
     WordIdx 𝒮 (n + i) U :=
-  ⟨w.1 ++ w'.1, by rw [wordDeg_append, w.2, w'.2]⟩
+  ⟨w.val ++ w'.val, by rw [wordDeg_append, w.property, w'.property]⟩
 
 omit [J.HasSheafCompose (forget₂ CommRingCat RingCat)] in
 /-- The underlying word of a concatenation is the concatenation of the underlying words. -/
 @[simp] theorem wordIdxAppend_val (n i : ℤ) {U : Cᵒᵖ} (w : WordIdx 𝒮 n U)
-    (w' : WordIdx 𝒮 i U) : (wordIdxAppend 𝒮 n i w w').1 = w.1 ++ w'.1 := rfl
+    (w' : WordIdx 𝒮 i U) : (wordIdxAppend 𝒮 n i w w').val = w.val ++ w'.val := rfl
 
 /-- The presentation of the degree-`n` piece of the free graded `O`-algebra: the free
 `O`-module on the words of degree `n`. -/
@@ -292,7 +292,7 @@ theorem mulAdd_naturality (n i : ℤ) {U V : Cᵒᵖ} (f : U ⟶ V)
       rw [mulAdd_algOf, algRestrict_algOf, algRestrict_algOf, algRestrict_algOf, mulAdd_algOf,
         map_mul]
       exact congrArg (fun z => algOf 𝒮 (n + i) z _)
-        (Subtype.ext (wordMap_append f w.1 w'.1))
+        (Subtype.ext (wordMap_append f w.val w'.val))
 
 /-- Multiplication on the presentation, as a bilinear map of presheaves of modules. -/
 noncomputable def mulPres (n i : ℤ) :
@@ -308,7 +308,7 @@ def emptyWordIdx (U : Cᵒᵖ) : WordIdx 𝒮 0 U := ⟨[], rfl⟩
 
 omit [J.HasSheafCompose (forget₂ CommRingCat RingCat)] in
 /-- The underlying word of the empty word is the empty list. -/
-@[simp] theorem emptyWordIdx_val (U : Cᵒᵖ) : (emptyWordIdx 𝒮 U).1 = [] := rfl
+@[simp] theorem emptyWordIdx_val (U : Cᵒᵖ) : (emptyWordIdx 𝒮 U).val = [] := rfl
 
 omit [J.HasSheafCompose (forget₂ CommRingCat RingCat)] in
 /-- The restriction of the empty word is the empty word. -/
@@ -317,12 +317,12 @@ omit [J.HasSheafCompose (forget₂ CommRingCat RingCat)] in
 
 /-- Transport of a word along an equality of degrees. -/
 def wordIdxCast {n n' : ℤ} (h : n = n') {U : Cᵒᵖ} (w : WordIdx 𝒮 n U) : WordIdx 𝒮 n' U :=
-  ⟨w.1, w.2.trans h⟩
+  ⟨w.val, w.property.trans h⟩
 
 omit [J.HasSheafCompose (forget₂ CommRingCat RingCat)] in
 /-- Transport along an equality of degrees does not change the underlying word. -/
 @[simp] theorem wordIdxCast_val {n n' : ℤ} (h : n = n') {U : Cᵒᵖ} (w : WordIdx 𝒮 n U) :
-    (wordIdxCast 𝒮 h w).1 = w.1 := rfl
+    (wordIdxCast 𝒮 h w).val = w.val := rfl
 
 /-- Transport of sections of the presentation along an equality of degrees. -/
 noncomputable def algCast {n n' : ℤ} (h : n = n') (U : Cᵒᵖ) :
@@ -359,7 +359,7 @@ theorem algCast_mulAdd_assoc (n i j : ℤ) (U : Cᵒᵖ) (a : algSections Osharp
       | hof w'' q =>
         rw [mulAdd_algOf, mulAdd_algOf, algCast_algOf, mulAdd_algOf, mulAdd_algOf]
         exact congrArg₂ (algOf 𝒮 (n + (i + j)))
-          (Subtype.ext (List.append_assoc w.1 w'.1 w''.1)) (mul_assoc r s q)
+          (Subtype.ext (List.append_assoc w.val w'.val w''.val)) (mul_assoc r s q)
 
 /-- The empty word is a left unit for the multiplication of the presentation. -/
 theorem algCast_mulAdd_one_left (n : ℤ) (U : Cᵒᵖ) (a : algSections Osharp 𝒮 n U) :
@@ -369,7 +369,7 @@ theorem algCast_mulAdd_one_left (n : ℤ) (U : Cᵒᵖ) (a : algSections Osharp 
   | hadd a a' ha ha' => simp only [map_add, ha, ha']
   | hof w r =>
     rw [mulAdd_algOf, algCast_algOf, one_mul]
-    exact congrArg (fun z => algOf 𝒮 n z r) (Subtype.ext (List.nil_append w.1))
+    exact congrArg (fun z => algOf 𝒮 n z r) (Subtype.ext (List.nil_append w.val))
 
 /-- The empty word is a right unit for the multiplication of the presentation. -/
 theorem algCast_mulAdd_one_right (n : ℤ) (U : Cᵒᵖ) (a : algSections Osharp 𝒮 n U) :
@@ -379,7 +379,7 @@ theorem algCast_mulAdd_one_right (n : ℤ) (U : Cᵒᵖ) (a : algSections Osharp
   | hadd a a' ha ha' => simp only [map_add, AddMonoidHom.add_apply, ha, ha']
   | hof w r =>
     rw [mulAdd_algOf, algCast_algOf, mul_one]
-    exact congrArg (fun z => algOf 𝒮 n z r) (Subtype.ext (List.append_nil w.1))
+    exact congrArg (fun z => algOf 𝒮 n z r) (Subtype.ext (List.append_nil w.val))
 
 end Presentation
 
@@ -672,7 +672,7 @@ theorem algSec_nil (U : Cᵒᵖ) :
 /-- The section attached to a word of degree `n`, read in degree `n`. -/
 theorem algToSheaf_algOf_one (n : ℤ) (U : Cᵒᵖ) (w : WordIdx 𝒮 n U) :
     (algToSheaf (Osharp := Osharp) 𝒮 n).app U (algOf 𝒮 n w 1) =
-      castHom (algPiece (Osharp := Osharp) 𝒮) w.2 U (algSec 𝒮 w.1) := by
+      castHom (algPiece (Osharp := Osharp) 𝒮) w.property U (algSec 𝒮 w.val) := by
   rw [algSec_def, castHom_algToSheaf, algCast_algOf]
   rfl
 
@@ -690,7 +690,7 @@ noncomputable def algToSheafAdd (n : ℤ) (U : Cᵒᵖ) :
 coefficient times the section attached to the word, transported to degree `n`. -/
 theorem algToSheaf_algOf (n : ℤ) (U : Cᵒᵖ) (w : WordIdx 𝒮 n U) (r : secRing Osharp U) :
     (algToSheaf (Osharp := Osharp) 𝒮 n).app U (algOf 𝒮 n w r) =
-      r • castHom (algPiece (Osharp := Osharp) 𝒮) w.2 U (algSec 𝒮 w.1) := by
+      r • castHom (algPiece (Osharp := Osharp) 𝒮) w.property U (algSec 𝒮 w.val) := by
   rw [algOf_eq_smul]
   exact (((algToSheaf 𝒮 n).app U).hom.map_smul r _).trans
     (congrArg (fun z => r • z) (algToSheaf_algOf_one 𝒮 n U w))

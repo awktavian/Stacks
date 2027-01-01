@@ -113,14 +113,14 @@ private lemma supportDim_le_height [IsLocalization.AtPrime Rₚ p] (f : M →ₗ
     Module.supportDim Rₚ Mₚ ≤
       (Order.height (⟨⟨p, hp⟩, hsupp⟩ : Module.support R M) : WithBot ℕ∞) := by
   have hmem : ∀ q : Module.support Rₚ Mₚ,
-      PrimeSpectrum.comap (algebraMap R Rₚ) q.1 ∈ Module.support R M := fun q =>
+      PrimeSpectrum.comap (algebraMap R Rₚ) q.val ∈ Module.support R M := fun q =>
     support_subset_of_isLocalizedModule p.primeCompl f
-      (Module.support_subset_preimage_comap (A := Rₚ) q.2)
+      (Module.support_subset_preimage_comap (A := Rₚ) q.property)
   have hle : ∀ q : PrimeSpectrum Rₚ,
       PrimeSpectrum.comap (algebraMap R Rₚ) q ≤ (⟨p, hp⟩ : PrimeSpectrum R) := fun q =>
-    (IsLocalization.AtPrime.primeSpectrumOrderIso Rₚ p q).2
+    (IsLocalization.AtPrime.primeSpectrumOrderIso Rₚ p q).property
   rw [Module.supportDim, Order.height_eq_krullDim_Iic]
-  exact Order.krullDim_le_of_strictMono (fun q => ⟨⟨_, hmem q⟩, hle q.1⟩)
+  exact Order.krullDim_le_of_strictMono (fun q => ⟨⟨_, hmem q⟩, hle q.val⟩)
     fun _ _ hab => (IsLocalization.AtPrime.primeSpectrumOrderIso Rₚ p).strictMono hab
 
 /-- **The dimension of `R/𝔭` is at most the coheight of `𝔭` in `Supp(M)`.** The support is stable
@@ -133,7 +133,7 @@ private lemma ringKrullDim_quotient_le_coheight :
     Set.Ici (⟨p, hp⟩ : PrimeSpectrum R) := rfl
   rw [ringKrullDim_quotient, hIci, Order.coheight_eq_krullDim_Ici]
   exact Order.krullDim_le_of_strictMono
-    (fun q => ⟨⟨q.1, Module.mem_support_mono q.2 hsupp⟩, q.2⟩) fun _ _ hab => hab
+    (fun q => ⟨⟨q.val, Module.mem_support_mono q.property hsupp⟩, q.property⟩) fun _ _ hab => hab
 
 include hsupp in
 /-- **Localizing at `𝔭` costs `dim(R/𝔭)` of the dimension of the support.** For a module `M` over a

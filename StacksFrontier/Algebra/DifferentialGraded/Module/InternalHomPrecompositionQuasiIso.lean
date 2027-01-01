@@ -98,11 +98,11 @@ variable {X I : DifferentialGradedModule B} {LX : BimoduleStructure A B X}
 they present the same homogeneous map. -/
 theorem homogeneousEquiv_val_eq_iff {i j : ℤ} (hij : i = j) (a : H.module.grading i)
     (b : H.module.grading j) :
-    (H.homogeneousEquiv i a).1 = (H.homogeneousEquiv j b).1 ↔
+    (H.homogeneousEquiv i a).val = (H.homogeneousEquiv j b).val ↔
       (a : H.module.M) = (b : H.module.M) := by
   subst hij
   exact ⟨fun h => congrArg Subtype.val ((H.homogeneousEquiv i).injective (Subtype.ext h)),
-    fun h => congrArg (fun c => (H.homogeneousEquiv i c).1) (Subtype.ext h)⟩
+    fun h => congrArg (fun c => (H.homogeneousEquiv i c).val) (Subtype.ext h)⟩
 
 /-- A homogeneous element of a presentation of the internal hom is a cocycle exactly when the
 homogeneous map it presents is closed. -/
@@ -120,7 +120,7 @@ homogeneous map it presents is a boundary for the Hom differential. -/
 theorem exists_d_eq_iff (n : ℤ) (g : H.module.grading n) :
     (∃ z ∈ H.module.grading (n - 1), H.module.d z = (g : H.module.M)) ↔
       ∃ h : HomogeneousMap B X I (n - 1),
-        (homogeneousMapDifferential B h).1 = (H.homogeneousEquiv n g).1 := by
+        (homogeneousMapDifferential B h).val = (H.homogeneousEquiv n g).val := by
   refine ⟨fun ⟨z, hz, hdz⟩ => ⟨H.homogeneousEquiv (n - 1) ⟨z, hz⟩, ?_⟩, fun ⟨h, hh⟩ => ?_⟩
   · rw [← H.map_d (n - 1) ⟨z, hz⟩]
     exact (H.homogeneousEquiv_val_eq_iff (by omega) _ g).2 hdz
@@ -135,7 +135,7 @@ theorem exists_d_eq_iff (n : ℤ) (g : H.module.grading n) :
 homomorphism into the `n`-fold shift of the target with the same underlying linear map. -/
 theorem exists_hom_shift (n : ℤ) (g : H.module.grading n)
     (hg : H.module.d (g : H.module.M) = 0) :
-    ∃ G : X ⟶ shift I n, G.toFun = (H.homogeneousEquiv n g).1 :=
+    ∃ G : X ⟶ shift I n, G.toFun = (H.homogeneousEquiv n g).val :=
   (homogeneousMapDifferential_eq_zero_iff_exists_hom_shift B X I n
     (H.homogeneousEquiv n g)).1 ((H.d_eq_zero_iff n g).1 hg)
 
@@ -143,7 +143,7 @@ theorem exists_hom_shift (n : ℤ) (g : H.module.grading n)
 shift of the target is a degree-`n` cocycle of the internal hom. -/
 theorem exists_grading (n : ℤ) (G : X ⟶ shift I n) :
     ∃ g : H.module.grading n, H.module.d (g : H.module.M) = 0 ∧
-      (H.homogeneousEquiv n g).1 = G.toFun := by
+      (H.homogeneousEquiv n g).val = G.toFun := by
   have hmem : G.toFun ∈ homogeneousMapSubmodule B X I n := by
     refine ⟨fun i x hx => ?_, fun a x => G.map_smul x a⟩
     simpa only [shift_grading] using G.map_grading i x hx
@@ -157,7 +157,7 @@ theorem exists_grading (n : ℤ) (G : X ⟶ shift I n) :
 coboundary exactly when the corresponding homomorphism into the `n`-fold shift of the target is
 null-homotopic. -/
 theorem exists_d_eq_iff_homotopic_zero (n : ℤ) (g : H.module.grading n) (G : X ⟶ shift I n)
-    (hG : G.toFun = (H.homogeneousEquiv n g).1) :
+    (hG : G.toFun = (H.homogeneousEquiv n g).val) :
     (∃ z ∈ H.module.grading (n - 1), H.module.d z = (g : H.module.M)) ↔ Homotopic G 0 :=
   (H.exists_d_eq_iff n g).trans
     (homotopic_zero_iff_exists_homogeneousMapDifferential B (H.homogeneousEquiv n g) G hG).symm
@@ -176,10 +176,10 @@ variable {R : Type u} [CommRing R] {A B : DifferentialGradedAlgebra R} {M N : Bi
 homogeneous map presented by the argument, read as a homomorphism into a shift. -/
 private theorem precompGraded_hom_shift (f : M ⟶ N) {I : DifferentialGradedModule B} (n : ℤ)
     (g : (homPresentation N I).module.grading n) (G : N.rightModule ⟶ shift I n)
-    (hG : G.toFun = ((homPresentation N I).homogeneousEquiv n g).1) :
+    (hG : G.toFun = ((homPresentation N I).homogeneousEquiv n g).val) :
     (f.rightHom ≫ G).toFun =
       ((homPresentation M I).homogeneousEquiv n
-        (precompGraded f (homPresentation N I) (homPresentation M I) n g)).1 := by
+        (precompGraded f (homPresentation N I) (homPresentation M I) n g)).val := by
   apply LinearMap.ext
   intro z
   rw [precompGraded_apply]
@@ -241,7 +241,7 @@ theorem isQuasiIsomorphism_precompModuleHom (f : M ⟶ N)
     -- the difference is a coboundary because the two homomorphisms are homotopic
     have hsub : (Hy - f.rightHom ≫ G).toFun =
         ((homPresentation M I).homogeneousEquiv n
-          (⟨y, hy⟩ - precompGraded f (homPresentation N I) (homPresentation M I) n x)).1 := by
+          (⟨y, hy⟩ - precompGraded f (homPresentation N I) (homPresentation M I) n x)).val := by
       rw [map_sub, Hom.hom_sub_toFun, hHy, precompGraded_hom_shift f n x G hxval.symm]
       rfl
     obtain ⟨z, hz, hdz⟩ :=

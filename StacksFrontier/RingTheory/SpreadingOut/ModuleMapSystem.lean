@@ -356,16 +356,16 @@ public theorem exists_module_map_system_aux
   obtain ⟨tr, htrdef⟩ : ∃ tr : ∀ i : {x : Λ₀ // l ≤ x},
         ↑(B₀.obj l) →+* ↑((tailFunctor l ⋙ B₀).obj i),
       ∀ i : {x : Λ₀ // l ≤ x}, tr i = ((tailFunctor l ⋙ B₀).map
-        (homOfLE (show (⟨l, le_refl l⟩ : {x : Λ₀ // l ≤ x}) ≤ i from i.2))).hom :=
+        (homOfLE (show (⟨l, le_refl l⟩ : {x : Λ₀ // l ≤ x}) ≤ i from i.property))).hom :=
     ⟨_, fun _ => rfl⟩
   have htrmap : ∀ (x : ↑(B₀.obj l)) ⦃i j : {x : Λ₀ // l ≤ x}⦄ (h : i ⟶ j),
       ((tailFunctor l ⋙ B₀).map h).hom (tr i x) = tr j x := by
     intro x i j h
     have hc : ((tailFunctor l ⋙ B₀).map
-          (homOfLE (show (⟨l, le_refl l⟩ : {x : Λ₀ // l ≤ x}) ≤ i from i.2)))
+          (homOfLE (show (⟨l, le_refl l⟩ : {x : Λ₀ // l ≤ x}) ≤ i from i.property)))
         ≫ ((tailFunctor l ⋙ B₀).map h)
         = (tailFunctor l ⋙ B₀).map
-          (homOfLE (show (⟨l, le_refl l⟩ : {x : Λ₀ // l ≤ x}) ≤ j from j.2)) := by
+          (homOfLE (show (⟨l, le_refl l⟩ : {x : Λ₀ // l ≤ x}) ≤ j from j.property)) := by
       rw [← Functor.map_comp]; rfl
     rw [htrdef i, htrdef j]
     exact congrArg (fun g => CommRingCat.Hom.hom g x) hc
@@ -374,7 +374,7 @@ public theorem exists_module_map_system_aux
     intro i x
     rw [htrdef i]
     exact legHom_map (Functor.whiskerLeft (tailFunctor l) σ₀)
-      (homOfLE (show (⟨l, le_refl l⟩ : {x : Λ₀ // l ≤ x}) ≤ i from i.2)) x
+      (homOfLE (show (⟨l, le_refl l⟩ : {x : Λ₀ // l ≤ x}) ≤ i from i.property)) x
   obtain ⟨rel, hreldef⟩ : ∃ rel : ∀ i : {x : Λ₀ // l ≤ x}, ι → Fin n →
         ↑((tailFunctor l ⋙ B₀).obj i), ∀ i k m, rel i k m = tr i (cL k m) :=
     ⟨_, fun _ _ _ => rfl⟩
@@ -491,9 +491,9 @@ public theorem exists_module_map_system_of_isColimit [Module.FinitePresentation 
       (∀ (i : {x : Λ₀ // l ≤ x}) (m : MF.obj i), u (μ.app i m) = ν.app i (us.app i m)) := by
   obtain ⟨n, K, e₁, t, ht⟩ := Module.FinitePresentation.exists_fin S M
   obtain ⟨n', K', e₁', t', ht'⟩ := Module.FinitePresentation.exists_fin S N
-  have hspan : Submodule.span S (Set.range (fun x : {x : Fin n → S // x ∈ t} => x.1)) = K := by
+  have hspan : Submodule.span S (Set.range (fun x : {x : Fin n → S // x ∈ t} => x.val)) = K := by
     simpa using ht
-  have hspan' : Submodule.span S (Set.range (fun x : {x : Fin n' → S // x ∈ t'} => x.1))
+  have hspan' : Submodule.span S (Set.range (fun x : {x : Fin n' → S // x ∈ t'} => x.val))
       = K' := by
     simpa using ht'
   exact exists_module_map_system_aux B₀ σ₀ hσ₀ u
@@ -627,7 +627,7 @@ public theorem RingHom.EssentiallyOfFinitePresentation.exists_isColimit_essFinit
     Functor.whiskerLeft (tailFunctor l) ρ₀, Functor.whiskerLeft (tailFunctor l) σ₀, μ, ν,
     (Functor.Final.isColimitWhiskerEquiv (tailFunctor l) _).symm hρ₀,
     (Functor.Final.isColimitWhiskerEquiv (tailFunctor l) _).symm hσ₀, hμ, hν, us,
-    fun i => hcomm₀ i.1, hμsemi, hνsemi,
-    fun i => hAloc i.1, fun i => hBloc i.1, fun i => hφloc i.1, fun i => hρloc i.1,
-    fun i => hσloc i.1, fun i => hAess i.1, fun i => hφess i.1, hMfin, hNfin,
+    fun i => hcomm₀ i.val, hμsemi, hνsemi,
+    fun i => hAloc i.val, fun i => hBloc i.val, fun i => hφloc i.val, fun i => hρloc i.val,
+    fun i => hσloc i.val, fun i => hAess i.val, fun i => hφess i.val, hMfin, hNfin,
     fun {_ _} h => hcart₀ ((tailFunctor l).map h), hMbc, hNbc, husmul, huscolim⟩

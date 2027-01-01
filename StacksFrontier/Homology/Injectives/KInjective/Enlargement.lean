@@ -125,8 +125,8 @@ lemma mappingCocone_X_hom_ext' {K L : CochainComplex A ℤ} (φ : K ⟶ L) {T : 
     (a b : (mappingCocone φ).X n ⟶ T)
     (hinl : (mappingCocone.inl φ).v n n (add_zero n) ≫ a =
       (mappingCocone.inl φ).v n n (add_zero n) ≫ b)
-    (hinr : ((mappingCocone.inr φ).1).v (n - 1) n (by omega) ≫ a =
-      ((mappingCocone.inr φ).1).v (n - 1) n (by omega) ≫ b) :
+    (hinr : ((mappingCocone.inr φ).val).v (n - 1) n (by omega) ≫ a =
+      ((mappingCocone.inr φ).val).v (n - 1) n (by omega) ≫ b) :
     a = b := by
   have hid := mappingCocone.id_X φ n (n - 1) (by omega)
   rw [← Category.id_comp a, ← hid, ← Category.id_comp b, ← hid]
@@ -163,8 +163,8 @@ variable {A : Type u} [Category.{v} A] [Abelian A]
 lemma mappingConeMap_f_fst (φ₁ : K₁ ⟶ L₁) (φ₂ : K₂ ⟶ L₂)
     (a : K₁ ⟶ K₂) (b : L₁ ⟶ L₂) (comm : φ₁ ≫ b = a ≫ φ₂) (n : ℤ) :
     (mappingCone.map φ₁ φ₂ a b comm).f n ≫
-        (mappingCone.fst φ₂).1.v n (n + 1) (by omega) =
-      (mappingCone.fst φ₁).1.v n (n + 1) (by omega) ≫ a.f (n + 1) := by
+        (mappingCone.fst φ₂).val.v n (n + 1) (by omega) =
+      (mappingCone.fst φ₁).val.v n (n + 1) (by omega) ≫ a.f (n + 1) := by
   simp [mappingCone.map, mappingCone.desc_f, Category.assoc]
 
 /-- The second component of the mapping cone of a square. -/
@@ -181,12 +181,11 @@ variable {K L : CochainComplex A ℤ}
 lemma mappingCocone_fst_f (φ : K ⟶ L) (n : ℤ) :
     (mappingCocone.fst φ).f n =
       ((mappingCone φ).shiftFunctorObjXIso (-1) n (n - 1) (by omega)).hom ≫
-        (mappingCone.fst φ).1.v (n - 1) n (by omega) := by
+        (mappingCone.fst φ).val.v (n - 1) n (by omega) := by
   dsimp [mappingCocone.fst]
-  rw [HomComplex.Cocycle.homOf_f, HomComplex.Cocycle.leftShift_coe,
-    (mappingCone.fst φ).1.leftShift_v (-1) 0 (by omega) n n (by omega) (n - 1) (by omega)]
+  rw [(mappingCone.fst φ).val.leftShift_v (-1) 0 (by omega) n n (by omega) (n - 1) (by omega)]
   simp [CochainComplex.shiftFunctorObjXIso, HomologicalComplex.XIsoOfEq_rfl, Iso.refl_hom]
-  all_goals rfl
+  rfl
 
 /-- `mappingCocone.snd` in terms of `mappingCone.snd`. -/
 lemma mappingCocone_snd_v (φ : K ⟶ L) (n : ℤ) :
@@ -215,8 +214,8 @@ lemma shiftedConeMap_f_fst (φ₁ : K₁ ⟶ L₁) (φ₂ : K₂ ⟶ L₂)
           (mappingCone.map φ₁ φ₂ a b comm)).f n ≫ (mappingCocone.fst φ₂).f n =
       (mappingCocone.fst φ₁).f n ≫ a.f n := by
   have h : (mappingCone.map φ₁ φ₂ a b comm).f (n - 1) ≫
-        (mappingCone.fst φ₂).1.v (n - 1) n (by omega) =
-      (mappingCone.fst φ₁).1.v (n - 1) n (by omega) ≫ a.f n := by
+        (mappingCone.fst φ₂).val.v (n - 1) n (by omega) =
+      (mappingCone.fst φ₁).val.v (n - 1) n (by omega) ≫ a.f n := by
     convert mappingConeMap_f_fst φ₁ φ₂ a b comm (n - 1) <;> omega
   rw [mappingCocone_fst_f, mappingCocone_fst_f, ← Category.assoc,
     shift_map_f_comp_shiftFunctorObjXIso, Category.assoc, h]
@@ -382,7 +381,7 @@ instance (M : CochainComplex C ℤ) (n : ℤ) :
 def envelopeQuotientMap {M N : CochainComplex C ℤ} (f : M ⟶ N) :
     cokernel ((injectiveEnvelopeι C).app M) ⟶ cokernel ((injectiveEnvelopeι C).app N) :=
   cokernel.map ((injectiveEnvelopeι C).app M) ((injectiveEnvelopeι C).app N) f
-    ((injectiveEnvelope C).map f) ((injectiveEnvelopeι C).naturality f).symm
+    ((injectiveEnvelope C).map f) ((injectiveEnvelopeι C).naturality f)
 
 /-- The functor `M ↦ Q(M) = J(M)/M`. -/
 def injectiveEnvelopeQuotient : CochainComplex C ℤ ⥤ CochainComplex C ℤ where
@@ -556,9 +555,10 @@ lemma inl_comp_enlargementπ (M : CochainComplex C ℤ) (n : ℤ) :
 /-- On the second summand, `enlargementπ C M` is the second inclusion of the mapping cocone of the
 identity of `Q(M)`. -/
 lemma inr_comp_enlargementπ (M : CochainComplex C ℤ) (n : ℤ) :
-    ((mappingCocone.inr ((injectiveEnvelopeπ C).app M)).1).v (n - 1) n (by omega) ≫
+    ((mappingCocone.inr ((injectiveEnvelopeπ C).app M)).val).v (n - 1) n (by omega) ≫
         (enlargementπ C M).f n =
-      ((mappingCocone.inr (𝟙 ((injectiveEnvelopeQuotient C).obj M))).1).v (n - 1) n (by omega) := by
+      ((mappingCocone.inr (𝟙 ((injectiveEnvelopeQuotient C).obj M))).val).v (n - 1) n
+        (by omega) := by
   refine mappingCocone_X_hom_ext _ n _ _ ?_ ?_
   · simp [enlargementπ_f_fst]
   · simp [enlargementπ_f_snd]
@@ -613,7 +613,7 @@ lemma enlargementShortComplex_shortExact_eval (M : CochainComplex C ℤ) (n : �
       ((mappingCocone.inl ((injectiveEnvelopeπ C).app M)).v n n (add_zero n) ≫ k) hk1 with hd
     set l := (mappingCocone.fst (𝟙 ((injectiveEnvelopeQuotient C).obj M))).f n ≫ d +
       (mappingCocone.snd (𝟙 ((injectiveEnvelopeQuotient C).obj M))).v n (n - 1) (by omega) ≫
-        (((mappingCocone.inr ((injectiveEnvelopeπ C).app M)).1).v (n - 1) n (by omega) ≫ k)
+        (((mappingCocone.inr ((injectiveEnvelopeπ C).app M)).val).v (n - 1) n (by omega) ≫ k)
       with hl
     have e1 : (mappingCocone.inl
         (𝟙 ((injectiveEnvelopeQuotient C).obj M))).v n n (add_zero n) ≫ l = d := by
@@ -623,8 +623,8 @@ lemma enlargementShortComplex_shortExact_eval (M : CochainComplex C ℤ) (n : �
       rw [hl, Preadditive.comp_add, ← Category.assoc _ _ d, h1, Category.id_comp,
         ← Category.assoc, ← Category.assoc, h2, Limits.zero_comp, Limits.zero_comp, add_zero]
     have e2 : ((mappingCocone.inr
-          (𝟙 ((injectiveEnvelopeQuotient C).obj M))).1).v (n - 1) n (by omega) ≫ l =
-        ((mappingCocone.inr ((injectiveEnvelopeπ C).app M)).1).v (n - 1) n (by omega) ≫ k := by
+          (𝟙 ((injectiveEnvelopeQuotient C).obj M))).val).v (n - 1) n (by omega) ≫ l =
+        ((mappingCocone.inr ((injectiveEnvelopeπ C).app M)).val).v (n - 1) n (by omega) ≫ k := by
       have h1 := mappingCocone.inr_v_fst_f
         (𝟙 ((injectiveEnvelopeQuotient C).obj M)) (n - 1) n (by omega)
       have h2 := mappingCocone.inr_v_snd_v

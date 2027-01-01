@@ -67,7 +67,7 @@ private lemma finite_projective_ker_of_surjective
       simpa using sub_eq_zero.mpr (LinearMap.congr_fun hs (f x)).symm)
   have hr (x : LinearMap.ker f) : r x = x := by
     apply Subtype.ext
-    change x.1 - s (f x.1) = x.1
+    change x.val - s (f x.val) = x.val
     simp
   exact ⟨Module.Finite.of_surjective r (fun x => ⟨x, hr x⟩),
     Module.Projective.of_split (LinearMap.ker f).subtype r (LinearMap.ext hr)⟩
@@ -251,15 +251,15 @@ private lemma exists_ker_map
     let fQ := (Algebra.Extension.Cotangent.map e).liftBaseChange S'
     ∃ g : LinearMap.ker (fP.domRestrict (LinearMap.ker dP)) →ₗ[S']
         LinearMap.ker (fQ.domRestrict (LinearMap.ker dQ)),
-      ∀ x, (g x).1.1 =
-        AlgebraTensorModule.lTensor S' S' (Algebra.Extension.Cotangent.map a) x.1.1 := by
+      ∀ x, (g x).val.val =
+        AlgebraTensorModule.lTensor S' S' (Algebra.Extension.Cotangent.map a) x.val.val := by
   intro dP dQ fP fQ
   let s := AlgebraTensorModule.lTensor S' S' (Algebra.Extension.Cotangent.map a)
-  have hs (x : LinearMap.ker (fP.domRestrict (LinearMap.ker dP))) : fQ (s x.1.1) = 0 := by
-    rw [lift_cotangent_naturality_on_cycles a a' c e _ x.1.2]
-    change Algebra.Extension.Cotangent.map a' (fP x.1.1) = 0
-    rw [show fP x.1.1 = 0 from x.2, map_zero]
-  exact ⟨{ toFun := fun x => ⟨⟨s x.1.1, tensor_cotangent_map_cycles a _ x.1.2⟩, hs x⟩
+  have hs (x : LinearMap.ker (fP.domRestrict (LinearMap.ker dP))) : fQ (s x.val.val) = 0 := by
+    rw [lift_cotangent_naturality_on_cycles a a' c e _ x.val.property]
+    change Algebra.Extension.Cotangent.map a' (fP x.val.val) = 0
+    rw [show fP x.val.val = 0 from x.property, map_zero]
+  exact ⟨{ toFun := fun x => ⟨⟨s x.val.val, tensor_cotangent_map_cycles a _ x.val.property⟩, hs x⟩
            map_add' _ _ := Subtype.ext <| Subtype.ext <| map_add s _ _
            map_smul' _ _ := Subtype.ext <| Subtype.ext <| map_smul s _ _ }, fun _ => rfl⟩
 
@@ -281,7 +281,7 @@ private lemma finite_projective_ker_transport
   obtain ⟨rK, hrK⟩ := exists_ker_map b b' e c
   have H x : sK (rK x) = x := Subtype.ext <| Subtype.ext <| by
     rw [hsK, hrK]
-    exact tensor_cotangent_map_comp_on_cycles b a x.1.1 x.1.2
+    exact tensor_cotangent_map_comp_on_cycles b a x.val.val x.val.property
   exact ⟨Module.Finite.of_surjective sK (fun x => ⟨rK x, H x⟩),
     Module.Projective.of_split rK sK (LinearMap.ext H)⟩
 

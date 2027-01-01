@@ -406,7 +406,7 @@ noncomputable abbrev reesPiece (n : ℤ) : SheafOfModules.{t} R :=
   (idealSheafZPow I n).toSheafOfModules
 
 /-- The underlying section of the structure sheaf of a homogeneous local section. -/
-abbrev reesVal {n : ℤ} {X : Cᵒᵖ} (x : (reesPiece I n).val.obj X) : ToType (R.obj.obj X) := x.1
+abbrev reesVal {n : ℤ} {X : Cᵒᵖ} (x : (reesPiece I n).val.obj X) : ToType (R.obj.obj X) := x.val
 
 /-- A homogeneous local section of degree `n` from a section of `𝓘ⁿ`. -/
 def reesMk {n : ℤ} {X : Cᵒᵖ} (a : ToType (R.obj.obj X))
@@ -416,7 +416,7 @@ def reesMk {n : ℤ} {X : Cᵒᵖ} (a : ToType (R.obj.obj X))
 /-- The underlying section of a homogeneous local section of degree `n` lies in `𝓘ⁿ`. -/
 theorem reesVal_mem {n : ℤ} {X : Cᵒᵖ} (x : (reesPiece I n).val.obj X) :
     reesVal I x ∈ idealAt (idealSheafZPow I n) X :=
-  x.2
+  x.property
 
 /-- A homogeneous local section is determined by its underlying section of the structure
 sheaf. -/

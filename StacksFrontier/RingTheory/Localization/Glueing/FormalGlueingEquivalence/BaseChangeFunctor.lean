@@ -121,7 +121,7 @@ private theorem cech_ext
   exact IsLocalizedModule.map_units
     (S := Submonoid.closure (f '' (↑t : Set (Fin r))))
     (LocalizedModule.mkLinearMap (Cech.cechSub f t) N)
-    ⟨a, Cech.cechSub_le_closure f h a.2⟩
+    ⟨a, Cech.cechSub_le_closure f h a.property⟩
 
 private theorem cechTransportEquiv_iterated
     {A : Type*} (B : Type*) [CommRing A] [CommRing B] [Algebra A B]
@@ -181,8 +181,6 @@ private theorem cechTransportEquiv_iterated_symm
     ((AlgebraTensorModule.congr (LinearEquiv.refl B B) (c.iterated M s t)) _)
   simp only [LinearEquiv.symm_apply_apply]
 
-set_option maxHeartbeats 1600000 in
--- The cocycle identity composes six transported Čech comparisons, which needs a larger budget.
 private theorem baseChangeAlphaIJ_cocycle
     {R : Type*} (S B : Type*) [CommRing R] [CommRing S] [CommRing B]
     [Algebra R S] [Algebra R B] {r : ℕ} (f : Fin r → R)
@@ -538,10 +536,10 @@ private noncomputable def flatKernelEquiv
     { toFun z := ⟨e.symm z, by
         apply d.injective
         rw [map_zero, h, LinearEquiv.apply_symm_apply]
-        exact z.2⟩
+        exact z.property⟩
       invFun z := ⟨e z, by
         change g.baseChange B (e z) = 0
-        rw [← h, z.2, map_zero]⟩
+        rw [← h, z.property, map_zero]⟩
       left_inv z := by ext; exact e.apply_symm_apply z
       right_inv z := by ext; exact e.symm_apply_apply z
       map_add' z y := by ext; exact map_add e.symm _ _
@@ -555,8 +553,8 @@ private theorem flatKernelEquiv_tmul
     (g : M →ₗ[R] N) (g' : L →ₗ[B] K)
     (e : L ≃ₗ[B] B ⊗[R] M) (d : K ≃ₗ[B] B ⊗[R] N)
     (h : ∀ z, d (g' z) = g.baseChange B (e z)) (b : B) (z : g.ker) :
-    (flatKernelEquiv B g g' e d h (b ⊗ₜ[R] z)).1 = e.symm (b ⊗ₜ[R] z.1) := by
-  change e.symm ((g.tensorKerEquiv B B (b ⊗ₜ[R] z)).1) = _
+    (flatKernelEquiv B g g' e d h (b ⊗ₜ[R] z)).val = e.symm (b ⊗ₜ[R] z.val) := by
+  change e.symm ((g.tensorKerEquiv B B (b ⊗ₜ[R] z)).val) = _
   rw [LinearMap.tensorKerEquiv_apply, LinearMap.tensorKer_tmul]
 
 private theorem ambientBaseEquiv_symm_tmul

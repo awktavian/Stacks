@@ -104,7 +104,7 @@ theorem isLocalizedModule_map_eq_zero_iff {A : Type u} [CommRing A] (S : Submono
       rw [← IsLocalizedModule.map_apply S f g h m, hmap]
       rfl
     obtain ⟨r, hr⟩ := (IsLocalizedModule.eq_zero_iff S g).mp hzero
-    exact ⟨r.1, r.2, hr⟩
+    exact ⟨r.val, r.property, hr⟩
   · intro hm
     refine LinearMap.ext fun x => ?_
     obtain ⟨⟨m, s⟩, rfl⟩ := IsLocalizedModule.mk'_surjective S f x
@@ -171,7 +171,7 @@ theorem isLocalizedModule_map_surjective_iff {A : Type u} [CommRing A] (S : Subm
     have hx' : IsLocalizedModule.mk' g n 1 = IsLocalizedModule.mk' g (h m) s :=
       (IsLocalizedModule.mk'_one (S := S) g n).trans hx.symm
     obtain ⟨c, hc⟩ := (IsLocalizedModule.mk'_eq_mk'_iff g n (h m) 1 s).1 hx'
-    refine ⟨(c : A) * (s : A), mul_mem c.2 s.2, (c : A) • m, ?_⟩
+    refine ⟨(c : A) * (s : A), mul_mem c.property s.property, (c : A) • m, ?_⟩
     rw [map_smul, mul_smul]
     simpa [Submonoid.smul_def] using hc
   · intro hmem y

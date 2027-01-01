@@ -96,7 +96,7 @@ theorem MvPolynomial.comap_map_span_X_image {σ A B : Type*} [CommRing A] [CommR
       · exact zero_mem _
     · rw [mem_ideal_span_X_image]
       intro m hm
-      rw [mem_support_iff, coeff_sub, hy] at hm
+      rw [mem_support_iff, AddMonoidAlgebra.coeff_sub_apply, hy] at hm
       by_contra h
       push Not at h
       rw [ite_eq_left_of_eq_true _ _ (eq_true h), sub_self] at hm
@@ -362,7 +362,7 @@ private lemma exists_algebraMap_mul_mem_range {R : Type*} [CommRing R] (p : Idea
       hb']
   refine ⟨b', ?_, a', ?_⟩
   · rw [hb]
-    exact IsFractionRing.to_map_ne_zero_of_mem_nonZeroDivisors b.2
+    exact IsFractionRing.to_map_ne_zero_of_mem_nonZeroDivisors b.property
   · rw [hb, mul_comm, hab, IsScalarTower.algebraMap_apply R (R ⧸ p) p.ResidueField,
       Ideal.Quotient.algebraMap_eq]
 

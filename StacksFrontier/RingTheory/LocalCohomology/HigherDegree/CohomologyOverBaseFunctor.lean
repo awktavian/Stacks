@@ -59,8 +59,8 @@ induces an `A`-linear equivalence of its cohomology. The second one removes the 
 
 ## Implementation notes
 
-The exactness of restriction of scalars is `restrictScalars_preservesHomology` of
-`StacksFrontier/CategoryTheory/Sites/Cohomology/HigherDirectImage/SheafifiedCohomologyPresheaf.lean`,
+The exactness of restriction of scalars is `restrictScalars_preservesHomology` of the module
+`StacksFrontier.CategoryTheory.Sites.Cohomology.HigherDirectImage.SheafifiedCohomologyPresheaf`,
 which is stated with the module universe independent of the ring universe, and the natural
 comparison is `CategoryTheory.Functor.rightDerivedCompIso` of
 `StacksFrontier/CategoryTheory/Abelian/RightDerivedPostcompose.lean`.
@@ -128,15 +128,21 @@ instance sectionsOverBase_additive : (sectionsOverBase.{u, v} A f).Additive :=
 `A`-modules. -/
 def cohomologyOverBaseFunctor (p : ℕ) :
     SheafOfModules.{max u v} X.ringCatSheaf ⥤ ModuleCat.{max u v} A :=
+  haveI := Stacks.LargeModuleUniverse.hasSheafify.{v} X
+  haveI := Stacks.LargeModuleUniverse.wEqualsLocallyBijective.{v} X
   (sectionsOverBase.{u, v} A f).rightDerived p
 
 /-- **Restriction of scalars to `A` comes out of the derived functor of global sections.**
 Restriction of scalars is exact, so the right derived functors of `A`-linear global sections
 are the right derived functors of global sections with scalars restricted afterwards. -/
 def rightDerivedSectionsOverBaseIso (p : ℕ) :
+    haveI := Stacks.LargeModuleUniverse.hasSheafify.{v} X
+    haveI := Stacks.LargeModuleUniverse.wEqualsLocallyBijective.{v} X
     cohomologyOverBaseFunctor.{u, v} A f p ≅
       (SheafOfModules.evaluation.{max u v} X.ringCatSheaf (op (⊤ : X.Opens))).rightDerived p ⋙
         ModuleCat.restrictScalars (baseScalars A f) :=
+  haveI := Stacks.LargeModuleUniverse.hasSheafify.{v} X
+  haveI := Stacks.LargeModuleUniverse.wEqualsLocallyBijective.{v} X
   @Functor.rightDerivedCompIso _ _ _ _ _ _ _ _ _ _
     (SheafOfModules.evaluation.{max u v} X.ringCatSheaf (op (⊤ : X.Opens))) inferInstance
     (ModuleCat.restrictScalars.{max u v} (baseScalars A f)) ⟨by intros; rfl⟩
@@ -194,6 +200,9 @@ with `Stacks.LocalCohomology.sectionsOnAffineComplement`, the sections functor o
 `StacksFrontier/RingTheory/LocalCohomology/HigherDegree/CechSheafCohomology.lean` computes. -/
 theorem cohomologyOverBaseFunctor_complementZeroLocus (A : Type u) [CommRing A] (I : Ideal A)
     (p : ℕ) :
+    haveI := Stacks.LargeModuleUniverse.hasSheafify.{v} (complementZeroLocus A I : Scheme)
+    haveI := Stacks.LargeModuleUniverse.wEqualsLocallyBijective.{v}
+      (complementZeroLocus A I : Scheme)
     cohomologyOverBaseFunctor.{u, v} A (complementZeroLocus A I).ι p =
       (complementGlobalSectionsFunctor.{u, max u v} A I).rightDerived p := rfl
 

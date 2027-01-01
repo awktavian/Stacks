@@ -79,9 +79,10 @@ Both separatedness inputs come from the Noetherian Krull intersection theorem
 `IsHausdorff.of_le_jacobson`: for `A` itself it applies directly, and for `B` — which is not a
 finite `A`-module — through `isHausdorff_adicCompletion`, as each `A ⧸ Jⁿ` is a finite module and
 an element of `⋂ₖ Iᵏ B` has all its components in `⋂ₖ Iᵏ (A ⧸ Jⁿ) = 0`. The containment
-`I ≤ jacobson ⊥` is Stacks 05GI in the form `IsAdicComplete.le_jacobson_bot`, and
-`J ≤ jacobson ⊥` is `le_jacobson_bot_of_map_le`: the image of `J` in `A ⧸ I` lies in
-`jacobson ⊥` for the same reason, and a unit modulo an ideal inside `jacobson ⊥` is a unit.
+`I ≤ Ring.jacobson A` is Stacks 05GI in the form `IsAdicComplete.le_jacobson`, and
+`J ≤ Ring.jacobson A` is `le_jacobson_of_map_le`: the image of `J` in `A ⧸ I` lies in
+`Ring.jacobson (A ⧸ I)` for the same reason, and a unit modulo an ideal inside the Jacobson
+radical is a unit.
 
 ## References
 
@@ -96,23 +97,23 @@ section
 
 variable {A : Type*} [CommRing A]
 
-/-- If `I ≤ jacobson ⊥` and the image of `J` in `A ⧸ I` lies in `jacobson ⊥`, then
-`J ≤ jacobson ⊥`: an element of `1 + J` is a unit modulo `I`, hence a unit. -/
-private theorem le_jacobson_bot_of_map_le (I J : Ideal A) (hI : I ≤ (⊥ : Ideal A).jacobson)
-    (hJ : J.map (Ideal.Quotient.mk I) ≤ (⊥ : Ideal (A ⧸ I)).jacobson) :
-    J ≤ (⊥ : Ideal A).jacobson := by
-  have := isLocalHom_of_le_jacobson_bot I hI
+/-- If `I ≤ Ring.jacobson A` and the image of `J` in `A ⧸ I` lies in `Ring.jacobson (A ⧸ I)`,
+then `J ≤ Ring.jacobson A`: an element of `1 + J` is a unit modulo `I`, hence a unit. -/
+private theorem le_jacobson_of_map_le (I J : Ideal A) (hI : I ≤ Ring.jacobson A)
+    (hJ : J.map (Ideal.Quotient.mk I) ≤ Ring.jacobson (A ⧸ I)) :
+    J ≤ Ring.jacobson A := by
+  have := isLocalHom_of_le_jacobson hI
   intro x hx
-  rw [Ideal.mem_jacobson_bot]
+  rw [Ring.mem_jacobson_iff]
   intro y
   refine isUnit_of_map_unit (Ideal.Quotient.mk I) _ ?_
-  simpa using Ideal.mem_jacobson_bot.mp (hJ (Ideal.mem_map_of_mem _ hx)) (Ideal.Quotient.mk I y)
+  simpa using Ring.mem_jacobson_iff.mp (hJ (Ideal.mem_map_of_mem _ hx)) (Ideal.Quotient.mk I y)
 
 /-- Over a Noetherian ring, the `J`-adic completion of a finite module `M` is `I`-adically
-separated as soon as `I ≤ jacobson ⊥`, even though it is not itself a finite module: every
+separated as soon as `I ≤ Ring.jacobson A`, even though it is not itself a finite module: every
 component of an element of `⋂ₖ Iᵏ • Mˆ` lies in `⋂ₖ Iᵏ • (M ⧸ JⁿM) = 0`. -/
 private theorem isHausdorff_adicCompletion [IsNoetherianRing A] (I J : Ideal A) (M : Type*)
-    [AddCommGroup M] [Module A M] [Module.Finite A M] (hI : I ≤ (⊥ : Ideal A).jacobson) :
+    [AddCommGroup M] [Module A M] [Module.Finite A M] (hI : I ≤ Ring.jacobson A) :
     IsHausdorff I (AdicCompletion J M) := by
   refine ⟨fun x hx => AdicCompletion.ext fun n => ?_⟩
   rw [AdicCompletion.val_zero_apply, ← AdicCompletion.eval_apply]
@@ -140,7 +141,7 @@ public theorem map_subtype_mem_smul_top (I J : Ideal A) (hI : I.FG)
   obtain ⟨w, rfl⟩ := AdicCompletion.map_surjective J hψ z
   rw [AdicCompletion.map_comp_apply, hcomp, _root_.map_sum]
   simp only [map_smul, LinearMap.sum_apply, LinearMap.smul_apply]
-  exact Submodule.sum_mem _ fun i _ => Submodule.smul_mem_smul (s i).2 Submodule.mem_top
+  exact Submodule.sum_mem _ fun i _ => Submodule.smul_mem_smul (s i).property Submodule.mem_top
 
 /-- The identification `Aˆ ⧸ I Aˆ ≅ A ⧸ I` of the source, in the surjective form Nakayama
 consumes: over a Noetherian ring, if `A ⧸ I` is `J`-adically precomplete then `A` maps onto
@@ -176,13 +177,13 @@ applied to `surjective_mkQ_comp_of`. -/
 public theorem solution {A : Type*} [CommRing A] [IsNoetherianRing A]
     (I J : Ideal A) [IsAdicComplete I A] (hJ : IsAdicComplete J (A ⧸ I)) :
     IsAdicComplete J A := by
-  have hIjac : I ≤ (⊥ : Ideal A).jacobson := IsAdicComplete.le_jacobson_bot I
-  have hJjac : J ≤ (⊥ : Ideal A).jacobson :=
-    le_jacobson_bot_of_map_le I J hIjac (by
+  have hIjac : I ≤ Ring.jacobson A := IsAdicComplete.le_jacobson I
+  have hJjac : J ≤ Ring.jacobson A :=
+    le_jacobson_of_map_le I J hIjac (by
       have : IsAdicComplete (J.map (Ideal.Quotient.mk I)) (A ⧸ I) := by
         rw [← Ideal.Quotient.algebraMap_eq]
         exact (IsAdicComplete.map_algebraMap_iff _ _).mpr hJ
-      exact IsAdicComplete.le_jacobson_bot _)
+      exact IsAdicComplete.le_jacobson _)
   have : IsPrecomplete J (A ⧸ I) := hJ.toIsPrecomplete
   have : IsHausdorff J A := .of_le_jacobson J A hJjac
   have : IsHausdorff I (AdicCompletion J A) := isHausdorff_adicCompletion I J A hIjac
@@ -227,7 +228,7 @@ rewrite. The form over the base ring is Mathlib's normal form (it is the right-h
 iff) and lets the same `J` serve both the hypothesis and the conclusion, with no `Ideal.map`.
 
 `IsAdicComplete I A` is an instance argument, the shape it carries in
-`IsAdicComplete.le_jacobson_bot`; the completeness of the quotient is an explicit hypothesis,
+`IsAdicComplete.le_jacobson`; the completeness of the quotient is an explicit hypothesis,
 since instance search has no way to discover it.
 
 The source's proof first obtains `(I + J)`-adic completeness of `A` and then descends to `J`
@@ -242,11 +243,11 @@ Remarks on the statement.
   conclusion informative (for `I = ⊥` it is the conclusion, transported along `A ⧸ ⊥ ≃ A`), and
   `IsAdicComplete I A` cannot be dropped: take `A = ℤ` and `I = J = (3)`. Then the filtration
   `(3)ⁿ • (ℤ ⧸ (3))` is `⊥` for every `n ≥ 1`, so `ℤ ⧸ (3)` is `(3)`-adically complete, while
-  `ℤ` itself is not, since `IsAdicComplete (3) ℤ` would force `(3) ≤ jacobson ⊥` and `3 * 1 + 1 = 4`
-  is not a unit of `ℤ`. Taking instead `J` invertible on `A ⧸ I` does *not* witness this: for
-  `I = (2)`, `J = (3)` the filtration `(3)ⁿ • (ℤ ⧸ (2))` is `⊤` at every `n`, so `ℤ ⧸ (2)` is not
-  `(3)`-adically complete either. Finally `IsNoetherianRing A` carries both the flatness of
-  `A → B` and the finiteness of `B` as an `A`-module.
+  `ℤ` itself is not, since `IsAdicComplete (3) ℤ` would force `(3) ≤ Ring.jacobson ℤ` and
+  `3 * 1 + 1 = 4` is not a unit of `ℤ`. Taking instead `J` invertible on `A ⧸ I` does *not*
+  witness this: for `I = (2)`, `J = (3)` the filtration `(3)ⁿ • (ℤ ⧸ (2))` is `⊤` at every `n`,
+  so `ℤ ⧸ (2)` is not `(3)`-adically complete either. Finally `IsNoetherianRing A` carries both
+  the flatness of `A → B` and the finiteness of `B` as an `A`-module.
 * The scalars and the base are the source's: `I` and `J` are ideals of `A` itself, the completeness
   of `A/I` is along that same `J`, and the module structure on `A ⧸ I` is restriction of scalars
   along `A → A/I`; no localization and no change of base ring intervenes.

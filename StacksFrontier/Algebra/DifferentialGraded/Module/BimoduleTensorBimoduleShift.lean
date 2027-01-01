@@ -150,7 +150,7 @@ theorem tensorPure_balance_leftActionTotal (p m : ℤ) (x : W.grading p) (b : B.
     (y : N.rightModule.M) :
     (tensorPure N W).toLinearMap (MulOpposite.op (b : B.A) • (x : W.M)) y =
       (tensorPure N W).toLinearMap (x : W.M)
-        (leftActionTotal B C N.rightModule N.leftAction.1 (b : B.A) y) := by
+        (leftActionTotal B C N.rightModule N.leftAction.val (b : B.A) y) := by
   induction y using DirectSum.Decomposition.inductionOn N.rightModule.grading with
   | zero => simp
   | add y z hy hz => simp only [map_add, hy, hz]
@@ -179,9 +179,9 @@ the shift `(W ⊗_B N)[k]`. -/
 def tensorShiftTwistBalanced
     (e : NS.rightModule ≅ DifferentialGradedModule.shift N.rightModule k)
     (he : ∀ (m n : ℤ) (b : B.grading m) (y : NS.rightModule.grading n),
-      e.hom.toFun (leftActionTotal B C NS.rightModule NS.leftAction.1 (b : B.A)
+      e.hom.toFun (leftActionTotal B C NS.rightModule NS.leftAction.val (b : B.A)
           (y : NS.rightModule.M)) =
-        (m * k).negOnePow • leftActionTotal B C N.rightModule N.leftAction.1 (b : B.A)
+        (m * k).negOnePow • leftActionTotal B C N.rightModule N.leftAction.val (b : B.A)
           (e.hom.toFun (y : NS.rightModule.M))) :
     BalancedBilinearMap W NS (DifferentialGradedModule.shift (tensorObj N W) k) where
   toLinearMap := tensorShiftTwistBilinear B C W N NS k e
@@ -225,9 +225,9 @@ bilinear map along the universal property of the relative tensor product. -/
 def tensorShiftTwistHom
     (e : NS.rightModule ≅ DifferentialGradedModule.shift N.rightModule k)
     (he : ∀ (m n : ℤ) (b : B.grading m) (y : NS.rightModule.grading n),
-      e.hom.toFun (leftActionTotal B C NS.rightModule NS.leftAction.1 (b : B.A)
+      e.hom.toFun (leftActionTotal B C NS.rightModule NS.leftAction.val (b : B.A)
           (y : NS.rightModule.M)) =
-        (m * k).negOnePow • leftActionTotal B C N.rightModule N.leftAction.1 (b : B.A)
+        (m * k).negOnePow • leftActionTotal B C N.rightModule N.leftAction.val (b : B.A)
           (e.hom.toFun (y : NS.rightModule.M))) :
     tensorObj NS W ⟶ DifferentialGradedModule.shift (tensorObj N W) k :=
   ((tensorDGFunctor NS).universal W _ (tensorShiftTwistBalanced B C W N NS k e he)).choose
@@ -236,9 +236,9 @@ def tensorShiftTwistHom
 theorem tensorShiftTwistHom_pure
     (e : NS.rightModule ≅ DifferentialGradedModule.shift N.rightModule k)
     (he : ∀ (m n : ℤ) (b : B.grading m) (y : NS.rightModule.grading n),
-      e.hom.toFun (leftActionTotal B C NS.rightModule NS.leftAction.1 (b : B.A)
+      e.hom.toFun (leftActionTotal B C NS.rightModule NS.leftAction.val (b : B.A)
           (y : NS.rightModule.M)) =
-        (m * k).negOnePow • leftActionTotal B C N.rightModule N.leftAction.1 (b : B.A)
+        (m * k).negOnePow • leftActionTotal B C N.rightModule N.leftAction.val (b : B.A)
           (e.hom.toFun (y : NS.rightModule.M)))
     (p : ℤ) (x : W.grading p) (y : NS.rightModule.M) :
     (tensorShiftTwistHom B C W N NS k e he).toFun
@@ -306,14 +306,14 @@ by `-k` is the inverse of the sign of the shift by `k`. -/
 theorem shiftIsoInverse_leftActionTotal
     (e : NS.rightModule ≅ DifferentialGradedModule.shift N.rightModule k)
     (he : ∀ (m n : ℤ) (b : B.grading m) (y : NS.rightModule.grading n),
-      e.hom.toFun (leftActionTotal B C NS.rightModule NS.leftAction.1 (b : B.A)
+      e.hom.toFun (leftActionTotal B C NS.rightModule NS.leftAction.val (b : B.A)
           (y : NS.rightModule.M)) =
-        (m * k).negOnePow • leftActionTotal B C N.rightModule N.leftAction.1 (b : B.A)
+        (m * k).negOnePow • leftActionTotal B C N.rightModule N.leftAction.val (b : B.A)
           (e.hom.toFun (y : NS.rightModule.M)))
     (m n : ℤ) (b : B.grading m) (y : N.rightModule.grading n) :
     (shiftIsoInverse k e).hom.toFun
-        (leftActionTotal B C N.rightModule N.leftAction.1 (b : B.A) (y : N.rightModule.M)) =
-      (m * (-k)).negOnePow • leftActionTotal B C NS.rightModule NS.leftAction.1 (b : B.A)
+        (leftActionTotal B C N.rightModule N.leftAction.val (b : B.A) (y : N.rightModule.M)) =
+      (m * (-k)).negOnePow • leftActionTotal B C NS.rightModule NS.leftAction.val (b : B.A)
         ((shiftIsoInverse k e).hom.toFun (y : N.rightModule.M)) := by
   rw [shiftIsoInverse_hom]
   have hid (x : N.rightModule.M) : e.hom.toFun (e.inv.toFun x) = x :=
@@ -336,9 +336,9 @@ for the backwards identification and the shift by `-k`; the two signs multiply t
 def tensorShiftTwistIso
     (e : NS.rightModule ≅ DifferentialGradedModule.shift N.rightModule k)
     (he : ∀ (m n : ℤ) (b : B.grading m) (y : NS.rightModule.grading n),
-      e.hom.toFun (leftActionTotal B C NS.rightModule NS.leftAction.1 (b : B.A)
+      e.hom.toFun (leftActionTotal B C NS.rightModule NS.leftAction.val (b : B.A)
           (y : NS.rightModule.M)) =
-        (m * k).negOnePow • leftActionTotal B C N.rightModule N.leftAction.1 (b : B.A)
+        (m * k).negOnePow • leftActionTotal B C N.rightModule N.leftAction.val (b : B.A)
           (e.hom.toFun (y : NS.rightModule.M))) :
     tensorObj NS W ≅ DifferentialGradedModule.shift (tensorObj N W) k := by
   let f := tensorShiftTwistHom B C W N NS k e he
@@ -402,9 +402,9 @@ theorem tensorShiftTwistIso_naturality
     {W W' : DifferentialGradedModule.{u, u, u} B} (ρ : W ⟶ W') (N NS : Bimodule B C) (k : ℤ)
     (e : NS.rightModule ≅ DifferentialGradedModule.shift N.rightModule k)
     (he : ∀ (m n : ℤ) (b : B.grading m) (y : NS.rightModule.grading n),
-      e.hom.toFun (leftActionTotal B C NS.rightModule NS.leftAction.1 (b : B.A)
+      e.hom.toFun (leftActionTotal B C NS.rightModule NS.leftAction.val (b : B.A)
           (y : NS.rightModule.M)) =
-        (m * k).negOnePow • leftActionTotal B C N.rightModule N.leftAction.1 (b : B.A)
+        (m * k).negOnePow • leftActionTotal B C N.rightModule N.leftAction.val (b : B.A)
           (e.hom.toFun (y : NS.rightModule.M))) :
     tensorModuleHom B C NS ρ ≫ (tensorShiftTwistIso B C W' N NS k e he).hom =
       (tensorShiftTwistIso B C W N NS k e he).hom ≫
@@ -446,10 +446,10 @@ theorem ofTensorModuleShiftRightIso_leftActionTotal
     (y : (ofTensorModule B C (DifferentialGradedModule.shift Y k)).rightModule.grading n) :
     (ofTensorModuleShiftRightIso B C Y k).hom.toFun
         (leftActionTotal B C (ofTensorModule B C (DifferentialGradedModule.shift Y k)).rightModule
-          (ofTensorModule B C (DifferentialGradedModule.shift Y k)).leftAction.1 (b : B.A)
+          (ofTensorModule B C (DifferentialGradedModule.shift Y k)).leftAction.val (b : B.A)
           (y : (ofTensorModule B C (DifferentialGradedModule.shift Y k)).rightModule.M)) =
       (m * k).negOnePow • leftActionTotal B C (ofTensorModule B C Y).rightModule
-        (ofTensorModule B C Y).leftAction.1 (b : B.A)
+        (ofTensorModule B C Y).leftAction.val (b : B.A)
         ((ofTensorModuleShiftRightIso B C Y k).hom.toFun
           (y : (ofTensorModule B C (DifferentialGradedModule.shift Y k)).rightModule.M)) := by
   have hy : ((y : (ofTensorModule B C (DifferentialGradedModule.shift Y k)).rightModule.M) : Y.M)

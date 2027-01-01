@@ -507,8 +507,8 @@ private theorem ideal_eq_bot_of_le_square_of_mul_le_square {S : Type*} [CommRing
       _ ≤ I ^ 2 * J := Ideal.mul_mono hJ' le_rfl
       _ = I * (I * J) := by rw [pow_two, mul_assoc]
   have hzero : I * J = ⊥ :=
-    Submodule.eq_bot_of_le_smul_of_le_jacobson_bot I (I * J) (IsNoetherian.noetherian _) hle
-      (Ideal.span_le.mpr (Set.singleton_subset_iff.mpr ha))
+    Submodule.eq_bot_of_le_smul_of_le_jacobson I (I * J) (IsNoetherian.noetherian _) hle
+      (Ideal.span_le.mpr (Set.singleton_subset_iff.mpr (Ideal.jacobson_bot.le ha)))
   refine le_antisymm (fun x hx => ?_) bot_le
   obtain ⟨y, rfl⟩ := Ideal.mem_span_singleton.mp (hJ hx)
   have hz : a * (a ^ 2 * y) = 0 := by

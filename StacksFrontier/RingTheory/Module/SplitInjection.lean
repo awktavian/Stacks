@@ -73,7 +73,8 @@ theorem submodule_iInf_sup_pow_smul_le
     [AddCommGroup W] [Module R W] [Module.Finite R W]
     (I : Ideal R) (hI : I ≤ Ideal.jacobson ⊥) (K : Submodule R W) :
     (⨅ n : ℕ, (K ⊔ I ^ n • (⊤ : Submodule R W))) ≤ K := by
-  have key := Ideal.iInf_pow_smul_eq_bot_of_le_jacobson (M := W ⧸ K) I hI
+  have key :=
+    Ideal.iInf_pow_smul_eq_bot_of_le_jacobson (M := W ⧸ K) I (hI.trans_eq Ideal.jacobson_bot)
   intro x hx
   rw [Submodule.mem_iInf] at hx
   have hmem : (K.mkQ x) ∈ (⨅ n : ℕ, I ^ n • (⊤ : Submodule R (W ⧸ K))) := by
@@ -105,7 +106,8 @@ theorem injective_of_arbitrarily_large_split
     (h : ForArbitrarilyLarge (fun n => IsSplitInjection (inducedMapModPow φ I n))) :
     Function.Injective φ := by
   rw [← LinearMap.ker_eq_bot, ← le_bot_iff,
-    ← Ideal.iInf_pow_smul_eq_bot_of_le_jacobson (M := N) I hI, le_iInf_iff]
+    ← Ideal.iInf_pow_smul_eq_bot_of_le_jacobson (M := N) I (hI.trans_eq Ideal.jacobson_bot),
+    le_iInf_iff]
   intro i
   obtain ⟨n, hni, hsplit⟩ := h i
   obtain ⟨s, hs⟩ := hsplit

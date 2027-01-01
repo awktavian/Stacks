@@ -213,9 +213,11 @@ private theorem isFinitePresentation_cokernel_of_presentation
     kernel.ι θ ≫ α.hom ≫ coprod.desc 0 (𝟙 _)
   have : (cokernel p).IsFinitePresentation :=
     isFinitePresentation_cokernel_finiteType_to_free (p := p)
+  -- `σ.π` is read with target `T.obj G` below, where its `Epi` instance is not found
+  have : Epi (X := SheafOfModules.free σ.I) (Y := T.obj G) σ.π := inferInstanceAs (Epi σ.π)
   let z : cokernel p ≅ T.obj (cokernel φ) :=
     (cokernel_kernel_projection_iso f e α).trans <|
-      (cokernelEpiComp σ.π (T.map φ)).trans (PreservesCokernel.iso T φ).symm
+      (cokernelEpiComp (T.map φ) σ.π).trans (PreservesCokernel.iso T φ).symm
   exact (SheafOfModules.isFinitePresentation (R.over (q.X i))).prop_of_iso z inferInstance
 
 /-- The cokernel of a morphism from a finite type sheaf of modules to a finitely presented sheaf

@@ -307,23 +307,23 @@ abbrev Pairs := {ab : ℤ × ℤ // ab.1 + ab.2 = n}
 /-- The underlying module `⨁_{a + b = n} Hᵃ(K) ⊗_k M_b` of the source of the Künneth map. -/
 abbrev Source (K : DerivedCategory.Plus (ModuleCat.{u} k)) : Type u :=
   ⨁ ab : Pairs n,
-    (DerivedCategory.Plus.homologyFunctor (ModuleCat.{u} k) ab.1.1).obj K ⊗[k] coeff T E ab.1.2
+    (DerivedCategory.Plus.homologyFunctor (ModuleCat.{u} k) ab.val.1).obj K ⊗[k] coeff T E ab.val.2
 
 /-- The map induced on `Source` by a morphism of `D⁺(k)`. -/
 def sourceMap {K K' : DerivedCategory.Plus (ModuleCat.{u} k)} (φ : K ⟶ K') :
     Source T E n K →ₗ[k] Source T E n K' :=
   DirectSum.lmap fun ab ↦
-    TensorProduct.map ((DerivedCategory.Plus.homologyFunctor (ModuleCat.{u} k) ab.1.1).map φ).hom
+    TensorProduct.map ((DerivedCategory.Plus.homologyFunctor (ModuleCat.{u} k) ab.val.1).map φ).hom
       LinearMap.id
 
 omit [T.Additive] [PreservesFiniteLimits T] [PreservesFiniteColimits T] in
 /-- `sourceMap φ` sends `x ⊗ y` in the summand `ab` to `Hᵃ(φ)(x) ⊗ y` in the same summand. -/
 theorem sourceMap_lof {K K' : DerivedCategory.Plus (ModuleCat.{u} k)} (φ : K ⟶ K') (ab : Pairs n)
-    (x : (DerivedCategory.Plus.homologyFunctor (ModuleCat.{u} k) ab.1.1).obj K)
-    (y : coeff T E ab.1.2) :
+    (x : (DerivedCategory.Plus.homologyFunctor (ModuleCat.{u} k) ab.val.1).obj K)
+    (y : coeff T E ab.val.2) :
     sourceMap T E n φ (DirectSum.lof k _ _ ab (x ⊗ₜ y)) =
       DirectSum.lof k _ _ ab
-        ((DerivedCategory.Plus.homologyFunctor (ModuleCat.{u} k) ab.1.1).map φ x ⊗ₜ y) := by
+        ((DerivedCategory.Plus.homologyFunctor (ModuleCat.{u} k) ab.val.1).map φ x ⊗ₜ y) := by
   simp [sourceMap]
 
 omit [T.Additive] [PreservesFiniteLimits T] [PreservesFiniteColimits T] in
@@ -373,14 +373,14 @@ def kunnethLinearMap (K : DerivedCategory.Plus (ModuleCat.{u} k)) :
     Source T E n K →ₗ[k]
       (DerivedCategory.Plus.homologyFunctor (ModuleCat.{u} k) n).obj ((Ξ T E).obj K) :=
   DirectSum.toModule k _ _ fun ab ↦
-    TensorProduct.lift (kunnethPairing T E K ab.1.1 ab.1.2 n ab.2 hlin)
+    TensorProduct.lift (kunnethPairing T E K ab.val.1 ab.val.2 n ab.property hlin)
 
 /-- On `x ⊗ y` in the summand `(a, b)`, the Künneth map is `pairingHom` of `x` applied to `y`. -/
 theorem kunnethLinearMap_lof (K : DerivedCategory.Plus (ModuleCat.{u} k)) (ab : Pairs n)
-    (x : (DerivedCategory.Plus.homologyFunctor (ModuleCat.{u} k) ab.1.1).obj K)
-    (y : coeff T E ab.1.2) :
+    (x : (DerivedCategory.Plus.homologyFunctor (ModuleCat.{u} k) ab.val.1).obj K)
+    (y : coeff T E ab.val.2) :
     kunnethLinearMap T E n hlin K (DirectSum.lof k _ _ ab (x ⊗ₜ y)) =
-      pairingHom T E K ab.1.1 ab.1.2 n ab.2 x y := by
+      pairingHom T E K ab.val.1 ab.val.2 n ab.property x y := by
   simp only [kunnethLinearMap, DirectSum.toModule_lof, TensorProduct.lift.tmul]
   rfl
 
@@ -479,7 +479,7 @@ theorem isIso_coeffNatTrans_app (V : ModuleCat.{u} k) :
   have hfin : ∀ S : Finset (Discrete J), IsIso ((coeffNatTrans T E b hlin).app
       ((CoproductsFromFiniteFiltered.liftToFinsetObj (Discrete.functor f)).obj S)) := fun S ↦
     isIso_app_of_isColimit (coeffNatTrans T E b hlin)
-      (colimit.isColimit (Discrete.functor fun x : S ↦ f x.1.as)) fun _ ↦
+      (colimit.isColimit (Discrete.functor fun x : S ↦ f x.val.as)) fun _ ↦
         isIso_coeffNatTrans_app_self T E b hlin
   have : IsIso ((coeffNatTrans T E b hlin).app (∐ f)) :=
     isIso_app_of_isColimit (coeffNatTrans T E b hlin)
@@ -524,12 +524,12 @@ theorem isIso_kunnethNatTrans_app_single (n a : ℤ) (V : ModuleCat.{u} k) :
       (by omega)).inv.app V) :=
     (ConcreteCategory.isIso_iff_bijective _).1 inferInstance
   have hlof : Function.Bijective (DirectSum.lof k (Pairs n) (fun ab ↦
-      (DerivedCategory.Plus.homologyFunctor (ModuleCat.{u} k) ab.1.1).obj K ⊗[k]
-        coeff T E ab.1.2) ab₀) := by
+      (DerivedCategory.Plus.homologyFunctor (ModuleCat.{u} k) ab.val.1).obj K ⊗[k]
+        coeff T E ab.val.2) ab₀) := by
     refine bijective_lof_of_subsingleton _ ab₀ fun ab hab ↦ ?_
-    have hz : IsZero ((DerivedCategory.Plus.homologyFunctor (ModuleCat.{u} k) ab.1.1).obj K) :=
+    have hz : IsZero ((DerivedCategory.Plus.homologyFunctor (ModuleCat.{u} k) ab.val.1).obj K) :=
       DerivedCategory.Plus.isZero_homologyFunctor_singleFunctor_obj _ fun h ↦ hab (Subtype.ext
-        (Prod.ext h (by have := ab.2; dsimp only [ab₀]; omega)))
+        (Prod.ext h (by have := ab.property; dsimp only [ab₀]; omega)))
     have := ModuleCat.isZero_iff_subsingleton.mp hz
     infer_instance
   have he : Function.Bijective (TensorProduct.map e.inv.hom (LinearMap.id (R := k)

@@ -186,10 +186,10 @@ noncomputable def restrictionBaseChangeIsoGeneral :
     ((IsScalarTower.algebraMap_eq R A (TensorProduct R A R')).symm.trans
       (IsScalarTower.algebraMap_eq R R' (TensorProduct R A R')))
     baseChangeR baseChangeA comparisonR comparisonA
-  have hc : IsIso c.2.1 :=
+  have hc : IsIso c.2.val :=
     RingTheory.TorIndependence.derivedBaseChangeComparison_isIso_of_torIndependent
       hTor baseChangeR baseChangeA comparisonR comparisonA
-  exact (asIso c.2.1).symm
+  exact (asIso c.2.val).symm
 
 /-- `Dualizing.restrictionBaseChangeIso` is `Dualizing.restrictionBaseChangeIsoGeneral`
 whiskered by `RHom_R(A, -)`. -/

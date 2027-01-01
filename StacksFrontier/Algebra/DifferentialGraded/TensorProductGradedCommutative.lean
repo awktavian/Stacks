@@ -53,7 +53,7 @@ theorem anticommutesAlong_of_isGradedCommutative {C D E : DifferentialGradedAlge
     AnticommutesAlong C D E f g := by
   intro i j a b
   rw [(DifferentialGraded.isGradedCommutative_int_iff E.grading).mp hE
-      (f.map_grading i a a.2) (g.map_grading j b b.2),
+      (f.map_grading i a a.property) (g.map_grading j b b.property),
     Units.smul_def, Int.negOnePow_def, mul_comm j i]
 
 variable (A B : DifferentialGradedAlgebra R)
@@ -90,7 +90,8 @@ theorem tmul_mul_tmul_comm (hA : DifferentialGraded.IsGradedCommutative A.gradin
         (((c : A.A) ᵍ⊗ₜ[R] (d : B.A) : A.grading ᵍ⊗[R] B.grading) *
           ((a : A.A) ᵍ⊗ₜ[R] (b : B.A))) := by
   rw [tmul_mul A B p q p' q' a b c d, tmul_mul A B p' q' p q c d a b,
-    mul_eq_negOnePow_smul_mul hA a.2 c.2, mul_eq_negOnePow_smul_mul hB b.2 d.2,
+    mul_eq_negOnePow_smul_mul hA a.property c.property,
+        mul_eq_negOnePow_smul_mul hB b.property d.property,
     units_smul_tmul_left, units_smul_tmul_right, smul_smul, smul_smul,
     ← Units.smul_def, smul_smul, negOnePow_tensorProduct_comm]
 

@@ -298,7 +298,6 @@ theorem Module.Flat.eventually_flat_tensorProduct_of_isDirectedColimit
   rw [show Module.compHom (B j ⊗[S] M) (g j) = _ from compHom_algebraMap_eq]
   exact hres
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Flatness of a compatible principal localization of a finitely presented base-change module
 holds at every sufficiently large stage. -/
 theorem Module.Flat.eventually_flat_localizationAway_tensorProduct
@@ -386,7 +385,6 @@ theorem Module.Flat.eventually_flat_localizationAway_tensorProduct
   convert! hi j hj using 1
   exact compHom_algebraMap_eq.symm
 
-set_option backward.isDefEq.respectTransparency false in
 /-- A principal localization defined at one stage which is flat at the colimit is flat at every
 sufficiently large stage. -/
 theorem Module.Flat.exists_ge_flat_localizationAway_tensorProduct
@@ -408,15 +406,15 @@ theorem Module.Flat.exists_ge_flat_localizationAway_tensorProduct
         ((S ⊗[R] A k) ⊗[S] M)) := by
   let : Nonempty (Set.Ici i) := ⟨⟨i, le_rfl⟩⟩
   let : IsDirected (Set.Ici i) (· ≤ ·) := ⟨fun j k => by
-    obtain ⟨l, hjl, hkl⟩ := directed_of (· ≤ ·) j.1 k.1
-    exact ⟨⟨l, j.2.trans hjl⟩, hjl, hkl⟩⟩
+    obtain ⟨l, hjl, hkl⟩ := directed_of (· ≤ ·) j.val k.val
+    exact ⟨⟨l, j.property.trans hjl⟩, hjl, hkl⟩⟩
   have ht := IsDirectedColimit.tensorLeft hc S
   obtain ⟨j, hj⟩ := Module.Flat.eventually_flat_localizationAway_tensorProduct M
     (hc.restrict_Ici i)
-    (fun j => Algebra.TensorProduct.map (AlgHom.id S S) (f j.2) g)
+    (fun j => Algebra.TensorProduct.map (AlgHom.id S S) (f j.property) g)
     (Algebra.TensorProduct.map (AlgHom.id S S) (ρ i) g)
-    (fun j k h => ht.map_comp j.2 h g) (fun j => ht.comp j.2 g) hflat
-  exact ⟨j.1, j.2, fun k hk => hj ⟨k, j.2.trans hk⟩ hk⟩
+    (fun j k h => ht.map_comp j.property h g) (fun j => ht.comp j.property g) hflat
+  exact ⟨j.val, j.property, fun k hk => hj ⟨k, j.property.trans hk⟩ hk⟩
 
 /-! ### Descent of flatness along a closed subset to a stage of a directed colimit -/
 
@@ -462,12 +460,12 @@ private theorem exists_away_cover_of_isOpen
       Module.Flat R (LocalizedModule.AtPrime q.asIdeal M)} :=
     fun q hq => hflat q ((PrimeSpectrum.mem_zeroLocus q J).mp hq)
   have hlocal : ∀ q : V, ∃ g : S,
-      q.1 ∈ PrimeSpectrum.basicOpen g ∧
+      q.val ∈ PrimeSpectrum.basicOpen g ∧
       (PrimeSpectrum.basicOpen g : Set (PrimeSpectrum S)) ⊆
         {p : PrimeSpectrum S | Module.Flat R (LocalizedModule.AtPrime p.asIdeal M)} := by
     intro q
     obtain ⟨_, ⟨g, rfl⟩, hqg, hgsub⟩ :=
-      PrimeSpectrum.isTopologicalBasis_basic_opens.isOpen_iff.mp hopen q.1 (hVsub q.2)
+      PrimeSpectrum.isTopologicalBasis_basic_opens.isOpen_iff.mp hopen q.val (hVsub q.property)
     exact ⟨g, hqg, hgsub⟩
   choose g hgmem hgsub using hlocal
   obtain ⟨T, hT⟩ := hVcompact.elim_finite_subcover
@@ -596,11 +594,11 @@ private theorem tensorProduct_commAlgCat_colimit_finset_exists_rep
     (F : Finset (S ⊗[R] (colimit A : CommAlgCat.{u} R))) :
     ∃ k : Λ, ∃ y : F → S ⊗[R] A.obj k,
       ∀ z : F,
-        (Algebra.TensorProduct.map (AlgHom.id R S) (colimit.ι A k).hom) (y z) = z.1 := by
+        (Algebra.TensorProduct.map (AlgHom.id R S) (colimit.ι A k).hom) (y z) = z.val := by
   classical
   have hrep : ∀ z : F, ∃ i : Λ, ∃ y : S ⊗[R] A.obj i,
-      (Algebra.TensorProduct.map (AlgHom.id R S) (colimit.ι A i).hom) y = z.1 :=
-    fun z => tensorProduct_commAlgCat_colimit_exists_rep R S Λ A z.1
+      (Algebra.TensorProduct.map (AlgHom.id R S) (colimit.ι A i).hom) y = z.val :=
+    fun z => tensorProduct_commAlgCat_colimit_exists_rep R S Λ A z.val
   choose i y hy using hrep
   obtain ⟨k, hk⟩ := (Finset.univ.image i).exists_le
   have hk' : ∀ z, i z ≤ k := fun z => hk _ (Finset.mem_image_of_mem i (Finset.mem_univ z))
@@ -608,7 +606,6 @@ private theorem tensorProduct_commAlgCat_colimit_finset_exists_rep
     (A.map (homOfLE (hk' z))).hom (y z), fun z => ?_⟩
   rw [map_colimit_ι_map R S Λ A (hk' z), hy z]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Flatness of a finitely presented module along the closed subset defined
 by a compatible family of ideals in a directed system descends from the colimit to one stage. -/
 @[stacks 05LM]
@@ -665,8 +662,8 @@ theorem Module.exists_flatAlongZeroLocus_baseChange_of_colimit
     constructor
     · rintro ⟨_, ⟨c, rfl⟩, rfl⟩
       change σ i₀ (y c) ∈ (G : Set (S ⊗[R] L))
-      rw [show σ i₀ (y c) = c.1 from hy c]
-      exact c.2
+      rw [show σ i₀ (y c) = c.val from hy c]
+      exact c.property
     · intro ht
       exact ⟨y ⟨t, ht⟩, ⟨⟨t, ht⟩, rfl⟩, hy ⟨t, ht⟩⟩
   have hcover' : (⨆ i, Ideal.map (σ i).toRingHom (J i)) ⊔
@@ -680,8 +677,8 @@ theorem Module.exists_flatAlongZeroLocus_baseChange_of_colimit
     intro c
     apply Module.Flat.exists_ge_flat_localizationAway_tensorProduct M hc i₀ (y c)
     change Module.Flat L (LocalizedModule.Away (σ i₀ (y c)) ((S ⊗[R] L) ⊗[S] M))
-    rw [show σ i₀ (y c) = c.1 from hy c]
-    exact hGflat c.1 c.2
+    rw [show σ i₀ (y c) = c.val from hy c]
+    exact hGflat c.val c.property
   choose k hik hk using hdesc
   obtain ⟨l, hl⟩ := (insert j (Finset.univ.image k)).exists_le
   have hjl : j ≤ l := hl j (Finset.mem_insert_self _ _)

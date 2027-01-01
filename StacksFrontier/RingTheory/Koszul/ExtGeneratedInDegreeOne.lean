@@ -43,30 +43,13 @@ namespace CochainComplex.HomComplex.Cocycle
 
 variable {C : Type*} [Category* C] [Preadditive C]
 
-/-- The composition of two cocycles of the Hom complexes, a cocycle of the composite degree. -/
-def compCocycle {K L M : CochainComplex C ℤ} {a b c : ℤ} (x : Cocycle K L a) (y : Cocycle L M b)
-    (h : a + b = c) : Cocycle K M c :=
-  Cocycle.mk (x.1.comp y.1 h) (c + 1) rfl (by
-    rw [δ_comp x.1 y.1 h (a + 1) (b + 1) (c + 1) rfl rfl rfl]
-    simp)
-
-/-- The underlying cochain of `compCocycle x y h` is the composite of the underlying cochains. -/
-@[simp]
-theorem compCocycle_coe {K L M : CochainComplex C ℤ} {a b c : ℤ} (x : Cocycle K L a)
-    (y : Cocycle L M b) (h : a + b = c) : (compCocycle x y h : Cochain K M c) = x.1.comp y.1 h :=
-  rfl
-
-/-- Under `Cocycle.equivHomShift`, composition of cocycles is composition of shifted
-morphisms. -/
-theorem equivHomShift_symm_compCocycle {K L M : CochainComplex C ℤ} {a b c : ℤ}
+/-- Under `Cocycle.equivHomShift`, composition of cocycles (`Cocycle.comp`) is composition of
+shifted morphisms. -/
+theorem equivHomShift_symm_comp {K L M : CochainComplex C ℤ} {a b c : ℤ}
     (x : Cocycle K L a) (y : Cocycle L M b) (h : a + b = c) :
-    equivHomShift.symm (compCocycle x y h) =
+    equivHomShift.symm (x.comp y h) =
       ShiftedHom.comp (equivHomShift.symm x) (equivHomShift.symm y) (by omega : b + a = c) := by
-  subst c
-  ext p
-  simp [equivHomShift_symm_apply, Cocycle.homOf, Cocycle.rightShift, Cochain.rightShift,
-    Cochain.comp, ShiftedHom.comp, compCocycle, CochainComplex.shiftFunctorAdd'_inv_app_f',
-    Cochain.v_comp_XIsoOfEq_hom]
+  rw [shiftedHomComp_equivHomShift_symm, AddEquiv.apply_symm_apply]
 
 end CochainComplex.HomComplex.Cocycle
 
@@ -83,13 +66,12 @@ theorem extEquivCohomologyClass_symm_comp {M N : C} (P : ProjectiveResolution M)
     (y : Cocycle P.cochainComplex ((singleFunctor C 0).obj N) (b : ℤ)) :
     (P.extEquivCohomologyClass.symm (.mk (x.postcomp P.π'))).comp
       (P.extEquivCohomologyClass.symm (.mk y)) hab =
-    P.extEquivCohomologyClass.symm (.mk (Cocycle.compCocycle x y
-      (by omega : (a : ℤ) + b = (c : ℤ)))) := by
+    P.extEquivCohomologyClass.symm (.mk (x.comp y (by omega : (a : ℤ) + b = (c : ℤ)))) := by
   subst c
   let := HasDerivedCategory.standard C
   apply Abelian.Ext.homEquiv.injective
   simp only [Abelian.Ext.comp_hom, ProjectiveResolution.extEquivCohomologyClass_symm_mk_hom,
-    Cocycle.equivHomShift_symm_compCocycle, Cocycle.equivHomShift_symm_postcomp]
+    Cocycle.equivHomShift_symm_comp, Cocycle.equivHomShift_symm_postcomp]
   simp only [DerivedCategory.singleFunctorIsoCompQ, Iso.refl_hom, Iso.refl_inv,
     NatTrans.id_app, Category.id_comp]
   rw [ShiftedHom.comp_mk₀_id (C := DerivedCategory C)

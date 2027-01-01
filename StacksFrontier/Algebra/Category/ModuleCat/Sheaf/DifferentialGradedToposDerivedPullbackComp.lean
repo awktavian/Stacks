@@ -180,7 +180,7 @@ attribute [local instance] Stacks.TensorSheafWorld.monoidalCategory
 
 section Composite
 
-variable {X Y Z : AlgebraicGeometry.RingedTopos.{u, u, u}}
+variable {X Y Z : AlgebraicGeometry.RingedSite.{u, u, u}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Z.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
@@ -264,7 +264,7 @@ end Composite
 
 section Tensor
 
-variable {X Y : AlgebraicGeometry.RingedTopos.{u, u, u}}
+variable {X Y : AlgebraicGeometry.RingedSite.{u, u, u}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [X.J.HasSheafCompose (CategoryTheory.forget RingCat.{u})]
@@ -281,7 +281,7 @@ with `𝒩`. -/
 theorem homotopyToposDGPullback_comp_pullbackTensor :
     homotopyToposDGPullback f φ hφ ⋙
         HomotopyCategory.pullbackTensor idPullbackDataHomotopyExtension
-          (tensorData (X := X.toRingedSite) N) =
+          (tensorData (X := X) N) =
       homotopyToposPullbackTensor f φ hφ N := by
   refine HomotopyCategory.eq_descend _ _ _ ?_
   rw [← Functor.assoc, homotopyToposDGPullback, HomotopyCategory.quotient_comp_descend,
@@ -293,13 +293,13 @@ theorem homotopyToposDGPullback_comp_pullbackTensor :
 the derived tensor product with `𝒩`. -/
 def derivedToposPullbackComposeTensor :
     derivedCategory.{u, u, u} B ⥤ derivedCategory.{u, u, u} A' :=
-  derivedToposPullback f φ hφ ⋙ derivedTensorProduct (X := X.toRingedSite) N
+  derivedToposPullback f φ hφ ⋙ derivedTensorProduct (X := X) N
 
 /-- `derivedToposPullbackComposeTensor` is the derived pullback followed by the derived tensor
 product. -/
 theorem derivedToposPullbackComposeTensor_eq :
     derivedToposPullbackComposeTensor f φ hφ N =
-      derivedToposPullback f φ hφ ⋙ derivedTensorProduct (X := X.toRingedSite) N :=
+      derivedToposPullback f φ hφ ⋙ derivedTensorProduct (X := X) N :=
   rfl
 
 /-- The comparison map `Lf^*M ⊗^𝐋_A 𝒩 ⟶ f^*M ⊗_A 𝒩` of the composite of the derived pullback and
@@ -310,8 +310,8 @@ def derivedToposPullbackComposeTensorCounit :
       homotopyToposPullbackTensor f φ hφ N ⋙ toDerivedCategory A' :=
   Functor.leftDerivedCompCounit (F := homotopyToposDGPullback f φ hφ)
       (G := HomotopyCategory.pullbackTensor idPullbackDataHomotopyExtension
-        (tensorData (X := X.toRingedSite) N))
-      (derivedToposPullbackCounit f φ hφ) (derivedTensorProductCounit (X := X.toRingedSite) N) ≫
+        (tensorData (X := X) N))
+      (derivedToposPullbackCounit f φ hφ) (derivedTensorProductCounit (X := X) N) ≫
     Functor.whiskerRight (eqToHom (homotopyToposDGPullback_comp_pullbackTensor f φ hφ N))
       (toDerivedCategory A')
 
@@ -325,11 +325,11 @@ instance isLeftDerivedFunctor_derivedToposPullbackComposeTensorCounit :
   have h := Functor.isLeftDerivedFunctor_comp_of_isIso (quasiIsomorphisms.{u, u, u} B)
     (F := homotopyToposDGPullback f φ hφ)
     (G := HomotopyCategory.pullbackTensor idPullbackDataHomotopyExtension
-      (tensorData (X := X.toRingedSite) N))
-    (derivedToposPullbackCounit f φ hφ) (derivedTensorProductCounit (X := X.toRingedSite) N)
+      (tensorData (X := X) N))
+    (derivedToposPullbackCounit f φ hφ) (derivedTensorProductCounit (X := X) N)
     IsGoodObj (exists_isGoodObj_quasiIso (B := B))
     (fun P hP => isIso_derivedToposPullbackCounit_app f φ hφ (P := P.as) hP)
-    (fun P hP => isIso_derivedTensorProductCounit_app (X := X.toRingedSite) N
+    (fun P hP => isIso_derivedTensorProductCounit_app (X := X) N
       (P := (toposDGPullback f φ hφ).obj P.as)
       (isGradedFlat_and_isKFlat_toposDGPullback_obj f φ hφ hP))
   rw [Functor.isLeftDerivedFunctor_iff_isRightKanExtension] at h ⊢
@@ -379,11 +379,11 @@ end Tensor
 
 section Tags
 
-attribute [local instance] AlgebraicGeometry.RingedTopos.hasSheafCompose_forget₂_ringCat
+attribute [local instance] AlgebraicGeometry.RingedSite.hasSheafCompose_forget₂_ringCat
 
 section PullbackTensor
 
-variable {X Y : AlgebraicGeometry.RingedTopos.{u, u, u}} (f : RingedToposHom X Y)
+variable {X Y : AlgebraicGeometry.RingedSite.{u, u, u}} (f : RingedToposHom X Y)
   {A A' : DifferentialGradedAlgebra.{u, u} (toRingCat X.J X.O)}
   {B : DifferentialGradedAlgebra.{u, u} (toRingCat Y.J Y.O)}
   (φ : B ⟶ toposPushforwardAlgebra (Osharp := X.O) (Psharp := Y.O)
@@ -428,11 +428,11 @@ private theorem whiskerLeft_trans_symm_hom_comp_eq {C₁ D₁ E₁ : Type*} [Cat
 /-- The comparison map `Lf^*M ⊗^𝐋_A 𝒩 ⟶ f^*M ⊗_A 𝒩` of `Lf^* ⋙ - ⊗^𝐋_A 𝒩`. -/
 def derivedPullbackRingedToposTensorCounit :
     toDerivedCategory B ⋙ (derivedPullbackRingedTopos f φ hφ ⋙
-        derivedTensorProduct (X := X.toRingedSite) N) ⟶
+        derivedTensorProduct (X := X) N) ⟶
       homotopyToposPullbackTensor f φ hφ N ⋙ toDerivedCategory A' :=
   Functor.whiskerLeft (toDerivedCategory B)
       (Functor.isoWhiskerRight (derivedPullbackRingedToposIso f φ hφ)
-        (derivedTensorProduct (X := X.toRingedSite) N)).hom ≫
+        (derivedTensorProduct (X := X) N)).hom ≫
     derivedToposPullbackComposeTensorCounit f φ hφ N
 
 /-- The functor `D(B, d) ⥤ D(A', d)` of Tag 0FTF, `derivedPullbackTensorRingedTopos f φ hφ 𝒩`, is
@@ -440,7 +440,7 @@ def derivedPullbackRingedToposTensorCounit :
 there is an isomorphism carrying the comparison map of the former to that of the latter. -/
 theorem exists_iso_derivedPullbackTensorRingedTopos_derivedPullbackRingedTopos_comp :
     ∃ e : derivedPullbackTensorRingedTopos f φ hφ N ≅
-        derivedPullbackRingedTopos f φ hφ ⋙ derivedTensorProduct (X := X.toRingedSite) N,
+        derivedPullbackRingedTopos f φ hφ ⋙ derivedTensorProduct (X := X) N,
       Functor.whiskerLeft (toDerivedCategory B) e.hom ≫
           derivedPullbackRingedToposTensorCounit f φ hφ N =
         derivedPullbackTensorRingedToposCounit f φ hφ N := by
@@ -448,7 +448,7 @@ theorem exists_iso_derivedPullbackTensorRingedTopos_derivedPullbackRingedTopos_c
     (derivedPullbackTensorRingedTopos f φ hφ N) (derivedPullbackTensorRingedToposCounit f φ hφ N)
   exact ⟨_, whiskerLeft_trans_symm_hom_comp_eq e₀
     (Functor.isoWhiskerRight (derivedPullbackRingedToposIso f φ hφ)
-      (derivedTensorProduct (X := X.toRingedSite) N)) _ he₀⟩
+      (derivedTensorProduct (X := X) N)) _ he₀⟩
 
 /-- The comparison map `Lf^*M ⊗^𝐋_A 𝒩 ⟶ f^*M ⊗_A 𝒩` of `Lf^* ⋙ - ⊗^𝐋_A 𝒩`, for the derived tensor
 product `derivedTensorProductTopos` of Tag 0FTG (1). -/
@@ -486,7 +486,7 @@ end PullbackTensor
 
 section Composite
 
-variable {X Y Z : AlgebraicGeometry.RingedTopos.{u, u, u}}
+variable {X Y Z : AlgebraicGeometry.RingedSite.{u, u, u}}
   (f : RingedToposHom X Y) (g : RingedToposHom Y Z)
   {A : DifferentialGradedAlgebra.{u, u} (toRingCat X.J X.O)}
   {A' : DifferentialGradedAlgebra.{u, u} (toRingCat Y.J Y.O)}

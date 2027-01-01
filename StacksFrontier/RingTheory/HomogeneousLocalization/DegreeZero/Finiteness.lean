@@ -116,7 +116,7 @@ theorem deg0frac_add (n : ℕ) (x y : M) :
 theorem deg0frac_zero (n : ℕ) : deg0frac f n (0 : M) = 0 := by
   unfold deg0frac; rw [LocalizedModule.zero_mk]
 
-set_option linter.unusedSectionVars false in
+omit [Module R M] [IsScalarTower R S M] in
 /-- Multiplying `deg0frac f n x` by the degree-`0` fraction `a / f^m`
 (`a ∈ 𝒜 (m·d)`, packaged as `Away.mk 𝒜 hf m a ha`) gives `(a • x) / f^(m+n)`.
 This is the key step in factoring monomials out of a fraction. -/
@@ -135,6 +135,7 @@ theorem scalar_deg0frac {m : ℕ} {a : S} (hf : f ∈ 𝒜 d) (ha : a ∈ 𝒜 (
   change f ^ m * f ^ n = f ^ (m + n)
   rw [pow_add]
 
+omit [Module R M] [IsScalarTower R S M] in
 /-- A degree-`0` ring scalar `r : 𝒜 0` acting on the numerator equals the
 `S_(f)`-scalar `algebraMap (𝒜 0) (Away 𝒜 f) r` acting on the fraction. -/
 theorem deg0frac_smul_grade0 (hf : f ∈ 𝒜 d) (r : 𝒜 0) (n : ℕ) (x : M) :
@@ -151,7 +152,7 @@ theorem deg0frac_smul_grade0 (hf : f ∈ 𝒜 d) (r : 𝒜 0) (n : ℕ) (x : M) 
   simp only [HomogeneousLocalization.fromZeroRingHom]
   congr 1; apply Subtype.ext; simp
 
-set_option linter.unusedSectionVars false in
+omit [Algebra R S] [IsScalarTower R S M] in
 /-- A finite graded `S`-module `M` is generated as an `S`-module by finitely many
 *homogeneous* elements.
 
@@ -227,6 +228,7 @@ private theorem prod_pow_eq_pow_mul_prod_update {ι A : Type*} [Fintype ι] [Dec
       (Finset.mem_univ i₀), h, Function.update_self, ← mul_assoc, ← pow_add,
     Nat.add_sub_cancel' hk]
 
+omit [Module R M] [IsScalarTower R S M] in
 /-- The exponent-reduction induction: every monomial fraction
 `((∏ i, v i ^ a i) • x j) / f ^ N` whose numerator has degree `N * d` lies in the
 `S_(f)`-span of `Gset f d B' x e v δ`.  The induction is on `∑ i, a i`: a
@@ -372,7 +374,7 @@ theorem proj_smul {e : ℤ} {y : M} (hy : y ∈ ℳ e) (c : S) (i : ℕ) :
       DirectSum.decompose_add, DirectSum.add_apply, Submodule.coe_add, add_smul]
 
 omit ℳ in
-omit [Decomposition ℳ] [SetLike.GradedSMul 𝒜 ℳ] in
+omit [Module R M] [IsScalarTower R S M] [Decomposition ℳ] [SetLike.GradedSMul 𝒜 ℳ] in
 /-- The homogeneous-scalar form of `gen_mem_span`: if `b ∈ 𝒜 s` is homogeneous with
 `s + e j = N * d`, then `(b • x j) / f ^ N` lies in the `S_(f)`-span of
 `Gset f d B' x e v δ`.  One expands `b` as an `𝒜 0`-combination of the monomials
@@ -469,6 +471,7 @@ theorem proj_smul_vanish {e : ℤ} {y : M} (hy : y ∈ ℳ e) (c : S) (n : ℤ) 
     rw [hadd, DirectSum.decompose_add, DirectSum.add_apply, Submodule.coe_add, h1, h2, add_zero]
 
 include ℳ in
+omit [IsScalarTower R S M] in
 /-- Normal form: every defining generator `y / f ^ N` of `M_(f)`, with `y ∈ ℳ (N * d)`,
 lies in the `S_(f)`-span of `Gset f d B' x e v δ`.  One writes `y` as an `S`-combination
 of the module generators `x j`, keeps only the degree-`N * d` component of each summand
@@ -590,6 +593,7 @@ theorem Gset_finite {ιJ ι' : Type*} [Finite ιJ] [Fintype ι'] (B' : ℕ) (x :
         _ = C := by rw [hC]
   · simp only [Set.mem_Iio]; exact hN
 
+omit [IsScalarTower R S M] in
 /-- **The finite generating set.**
 There is a *finite* set `G ⊆ M_f` of degree-`0` fractions whose `S_(f)`-span is
 exactly `MLoc 𝒜 ℳ f d`.  This is the module analogue of Mathlib's ring lemma
@@ -700,12 +704,14 @@ theorem MLoc_exists_finite_spanning_set (hf : f ∈ 𝒜 d) (hd : 1 ≤ d) [Alge
     rintro y ⟨n, z, hz, rfl⟩
     exact deg0frac_mem_span 𝒜 ℳ f d B' x e v δ hf hd hv hxe hxspan hadj hBδ hBdeg n z hz
 
+omit [IsScalarTower R S M] in
 /-- `M_(f)` is a finitely generated `S_(f)`-submodule of `M_f`, when `S` is of finite
 type over `R`, `M` is a finite graded `S`-module and `f ∈ 𝒜 d` with `1 ≤ d`. -/
 theorem MLoc_fg (hf : f ∈ 𝒜 d) (hd : 1 ≤ d) [Algebra.FiniteType R S] [Module.Finite S M] :
     (MLoc 𝒜 ℳ f d).FG :=
   MLoc_exists_finite_spanning_set 𝒜 ℳ f d hf hd
 
+omit [IsScalarTower R S M] in
 /-- **Tag 07Z2, part 2.**
 Under the same hypotheses, if moreover `M` is a finite (finitely generated)
 graded `S`-module — with grading `ℳ` satisfying `M = ⨁_n ℳ n`

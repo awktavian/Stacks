@@ -127,8 +127,8 @@ theorem isNoetherianRing_baseChange {R A : Type u} [CommRing R] [CommRing A]
 homomorphism of finite type of Noetherian rings, the derived base change of `ω^•_{A/R}` along
 `R → R'` is `ω^•_{A'/R'}`, where `A' = R' ⊗_R A`. -/
 private theorem nonempty_iso_relativeDualizing_baseChange {R A : Type u} [CommRing R]
-    [CommRing A] [IsNoetherianRing R] [Algebra R A] (R' : Type u) [CommRing R']
-    [IsNoetherianRing R'] [Algebra R R'] (p : PolynomialPresentation (algebraMap R A))
+    [CommRing A] [IsNoetherianRing R] [Algebra R A] (R' : Type u) [CommRing R'] [Algebra R R']
+    (p : PolynomialPresentation (algebraMap R A))
     (hflat : (algebraMap R A).Flat) :
     Nonempty ((totalDerivedExtensionScalars.{u, u, u}
           (Algebra.TensorProduct.includeRight :
@@ -177,7 +177,7 @@ theorem nonempty_iso_of_isInvertible_of_homology_iso {B : Type u} [CommRing B]
         have := hpY i
         exact x.eq_zero_of_hasProjectiveDimensionLT 1 (by omega))
   exact ⟨jX ≪≫ biproduct.mapIso (fun i =>
-    (DerivedCategory.singleFunctor (ModuleCat.{u} B) i.1).mapIso (h i.1).some) ≪≫ jY.symm⟩
+    (DerivedCategory.singleFunctor (ModuleCat.{u} B) i.val).mapIso (h i.val).some) ≪≫ jY.symm⟩
 
 /-- **[Stacks, Tag 0BZV] case (2) when one side is invertible.**  For a flat homomorphism of
 finite type of Noetherian rings, the derived base change of `ω^•_{A/R}` along `R → R'` is

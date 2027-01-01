@@ -115,7 +115,7 @@ theorem mem_range_of_derivB_eq_zero [IsAlgClosed k] [CharZero k] [IsDomain B]
     Polynomial.eq_zero_of_dvd_of_natDegree_lt (minpoly.isIntegrallyClosed_dvd hint hQz) hQdeg
   -- every coefficient of the minimal polynomial is constant
   have hconst : P = (P.map (constantCoeff)).map (algebraMap k k[X]) := by
-    ext1 n
+    ext n : 2
     rw [Polynomial.coeff_map, Polynomial.coeff_map, constantCoeff_apply, algebraMap_eq,
       ← Polynomial.eq_C_of_derivative_eq_zero]
     rw [← hQcoeff, hQ0, Polynomial.coeff_zero]

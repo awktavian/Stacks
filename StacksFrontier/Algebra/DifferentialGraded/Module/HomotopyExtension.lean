@@ -119,7 +119,7 @@ def commutatorHom (h : M.M →ₗ[MulOpposite A.A] N.M)
     intro x a
     induction x using DirectSum.Decomposition.inductionOn M.grading with
     | zero => simp
-    | homogeneous x => rename_i n; exact key n (x : M.M) x.2 a
+    | homogeneous x => rename_i n; exact key n (x : M.M) x.property a
     | add x y hx hy =>
       rw [smul_add, map_add, map_add, hx, hy, smul_add]
   map_grading := by

@@ -61,8 +61,8 @@ private lemma smul_top_ne_top_of_finite
     IsLocalRing.maximalIdeal R • (⊤ : Submodule R X) ≠ ⊤ := by
   intro h
   have hz : (⊤ : Submodule R X) = ⊥ :=
-    Submodule.eq_bot_of_le_smul_of_le_jacobson_bot _ _ Module.Finite.fg_top h.ge
-      (by simpa using (IsLocalRing.jacobson_eq_maximalIdeal (⊥ : Ideal R) bot_ne_top).ge)
+    Submodule.eq_bot_of_le_smul_of_le_jacobson _ _ Module.Finite.fg_top h.ge
+      (IsLocalRing.ringJacobson_eq_maximalIdeal R).ge
   exact top_ne_bot hz
 
 private lemma depth_eq_of_linearEquiv
@@ -475,7 +475,7 @@ theorem min_two_le_depth_canonicalModule :
         ((DerivedCategory.homologyFunctor (ModuleCat.{u} A) (-(d : ℤ))).obj K) := by
   intro d
   induction d using Nat.strong_induction_on with
-  | h d ih =>
+  | ind d ih =>
     intro A instC instN instL K hK hd
     let ω := (DerivedCategory.homologyFunctor (ModuleCat.{u} A) (-(d : ℤ))).obj K
     have : Module.Finite A ω := hK.1.finiteCohomology (-(d : ℤ))

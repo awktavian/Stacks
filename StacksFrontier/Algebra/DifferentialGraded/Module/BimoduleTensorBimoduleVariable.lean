@@ -87,11 +87,11 @@ value of `DifferentialGradedModule.leftActionTotal`. -/
 theorem leftAction_val (N : Bimodule B C) (n q : ℤ) (b : B.grading n)
     (y : N.rightModule.grading q) :
     ((show N.rightModule.grading (q + n) from
-      (N.leftAction.1.action n b).v q (q + n) (by omega) y) : N.rightModule.M) =
-      leftActionTotal B C N.rightModule N.leftAction.1 (b : B.A) (y : N.rightModule.M) := by
-  rw [leftActionTotal_apply B C N.rightModule N.leftAction.1 n b]
+      (N.leftAction.val.action n b).v q (q + n) (by omega) y) : N.rightModule.M) =
+      leftActionTotal B C N.rightModule N.leftAction.val (b : B.A) (y : N.rightModule.M) := by
+  rw [leftActionTotal_apply B C N.rightModule N.leftAction.val n b]
   exact (totalizeCochain_apply_of_eq C N.rightModule n q (q + n) rfl
-    (N.leftAction.1.action n b) y).symm
+    (N.leftAction.val.action n b) y).symm
 
 /-- **A homomorphism of the underlying right modules commuting with the totalized left action is
 a homomorphism of bimodules.** This is the differential graded counterpart of
@@ -99,8 +99,8 @@ a homomorphism of bimodules.** This is the differential graded counterpart of
 def homOfLeftActionTotal {N N' : Bimodule B C}
     (u : DifferentialGradedModule.Hom N.rightModule N'.rightModule)
     (hu : ∀ (b : B.A) (y : N.rightModule.M),
-      u.toFun (leftActionTotal B C N.rightModule N.leftAction.1 b y) =
-        leftActionTotal B C N'.rightModule N'.leftAction.1 b (u.toFun y)) :
+      u.toFun (leftActionTotal B C N.rightModule N.leftAction.val b y) =
+        leftActionTotal B C N'.rightModule N'.leftAction.val b (u.toFun y)) :
     N ⟶ N' where
   rightHom := u
   map_left n q b y := by
@@ -112,8 +112,8 @@ an isomorphism of bimodules.** The inverse commutes with the action because the 
 does. -/
 def isoOfRightIso {N N' : Bimodule B C} (e : N.rightModule ≅ N'.rightModule)
     (he : ∀ (b : B.A) (y : N.rightModule.M),
-      e.hom.toFun (leftActionTotal B C N.rightModule N.leftAction.1 b y) =
-        leftActionTotal B C N'.rightModule N'.leftAction.1 b (e.hom.toFun y)) :
+      e.hom.toFun (leftActionTotal B C N.rightModule N.leftAction.val b y) =
+        leftActionTotal B C N'.rightModule N'.leftAction.val b (e.hom.toFun y)) :
     N ≅ N' where
   hom := homOfLeftActionTotal B C e.hom he
   inv := homOfLeftActionTotal B C e.inv (fun b y' => by

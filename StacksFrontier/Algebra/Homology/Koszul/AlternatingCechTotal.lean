@@ -207,8 +207,8 @@ theorem isZero_exteriorPower_fin_of_lt (r n : ℕ) (hn : r < n) :
     IsZero (ModuleCat.of A (⋀[A]^n (Fin r → A))) := by
   classical
   have hEmpty : IsEmpty (Set.powersetCard (Fin r) n) := ⟨fun s ↦ by
-    have hcard : s.1.card ≤ r := by simpa using (Finset.card_le_univ s.1)
-    have hsize : s.1.card = n := s.prop
+    have hcard : s.val.card ≤ r := by simpa using (Finset.card_le_univ s.val)
+    have hsize : s.val.card = n := s.prop
     omega⟩
   exact ModuleCat.isZero_iff_subsingleton.mpr ⟨fun _ _ ↦
     (Stacks.RegularSequence.wedgeBasis A r n).repr.injective
@@ -226,7 +226,7 @@ theorem isZero_koszulExtension_below {r : ℕ} (f : Fin r → A) (e : ℕ) (i : 
     IsZero (((embeddingDownNat.extendFunctor (ModuleCat.{u} A)).obj
       (koszulIdealComplexPower f e)).X i) := by
   have hdeg : embeddingDownNat.f (Int.toNat (-i)) = i := by
-    show -(Int.toNat (-i) : ℤ) = i
+    change -(Int.toNat (-i) : ℤ) = i
     omega
   have hn : r < Int.toNat (-i) + 1 := by omega
   exact IsZero.of_iso (isZero_koszulIdealComplexPower_of_lt f e (Int.toNat (-i)) hn)
@@ -322,7 +322,7 @@ theorem total_map_homBicomplexMap_comp_totalToHomComplex
   apply AddCommGrpCat.hom_ext
   ext t : 1
   change (K.X (-p) ⟶ M.X q) at t
-  show HomBicomplex.sign p q • Cochain.single (k.f (-p) ≫ t ≫ m.f q) n =
+  change HomBicomplex.sign p q • Cochain.single (k.f (-p) ≫ t ≫ m.f q) n =
     ((Cochain.ofHom k).comp (HomBicomplex.sign p q • Cochain.single t n) (zero_add n)).comp
       (Cochain.ofHom m) (add_zero n)
   rw [Cochain.comp_units_smul, Cochain.units_smul_comp]
@@ -518,7 +518,7 @@ theorem homModuleExtensionIso_naturality
         (koszulHomComplexPrecomp k M ≫ koszulHomComplexMap K' m) embeddingUpNat := by
   apply (embeddingUpNat.homEquiv _ _).injective
   apply Subtype.ext
-  show embeddingUpNat.homRestrict (_ ≫ _) = embeddingUpNat.homRestrict (_ ≫ _)
+  change embeddingUpNat.homRestrict (_ ≫ _) = embeddingUpNat.homRestrict (_ ≫ _)
   have h (L : ChainComplex (ModuleCat.{u} A) ℕ) (N : ModuleCat.{u} A) :
       embeddingUpNat.homRestrict (homModuleExtensionIso L N).hom =
         (homModuleRestrictionIso L N).hom := by
@@ -532,7 +532,7 @@ theorem homModuleExtensionIso_naturality
   ext t : 1
   have hp : embeddingDownNat.f p = -(p : ℤ) := rfl
   change (K.extend embeddingDownNat).X (-(p : ℤ)) ⟶ M at t
-  show ((K'.extendXIso embeddingDownNat (i := p) hp).inv ≫
+  change ((K'.extendXIso embeddingDownNat (i := p) hp).inv ≫
       (HomologicalComplex.extendMap k embeddingDownNat).f (-(p : ℤ)) ≫ t ≫ m).hom =
     m.hom.comp
       (((K.extendXIso embeddingDownNat (i := p) hp).inv ≫ t).hom.comp (k.f p).hom)
@@ -613,10 +613,10 @@ noncomputable def moduleAlternatingCechFunctor {r : ℕ} (f : Fin r → A) :
     funext i
     apply Subtype.ext
     funext y
-    change IsLocalizedModule.map y.1.asIdeal.primeCompl
-        (LocalizedModule.mkLinearMap y.1.asIdeal.primeCompl M)
-        (LocalizedModule.mkLinearMap y.1.asIdeal.primeCompl M) LinearMap.id
-        ((x.1 i).1 y) = (x.1 i).1 y
+    change IsLocalizedModule.map y.val.asIdeal.primeCompl
+        (LocalizedModule.mkLinearMap y.val.asIdeal.primeCompl M)
+        (LocalizedModule.mkLinearMap y.val.asIdeal.primeCompl M) LinearMap.id
+        ((x.val i).val y) = (x.val i).val y
     rw [IsLocalizedModule.map_id]
     rfl
   map_comp {M N P} (g : M ⟶ N) (h : N ⟶ P) := by
@@ -628,21 +628,21 @@ noncomputable def moduleAlternatingCechFunctor {r : ℕ} (f : Fin r → A) :
     funext i
     apply Subtype.ext
     funext y
-    change IsLocalizedModule.map y.1.asIdeal.primeCompl
-        (LocalizedModule.mkLinearMap y.1.asIdeal.primeCompl M)
-        (LocalizedModule.mkLinearMap y.1.asIdeal.primeCompl P)
-        (ModuleCat.Hom.hom h ∘ₗ ModuleCat.Hom.hom g) ((x.1 i).1 y) =
-      IsLocalizedModule.map y.1.asIdeal.primeCompl
-        (LocalizedModule.mkLinearMap y.1.asIdeal.primeCompl N)
-        (LocalizedModule.mkLinearMap y.1.asIdeal.primeCompl P) (ModuleCat.Hom.hom h)
-        (IsLocalizedModule.map y.1.asIdeal.primeCompl
-          (LocalizedModule.mkLinearMap y.1.asIdeal.primeCompl M)
-          (LocalizedModule.mkLinearMap y.1.asIdeal.primeCompl N) (ModuleCat.Hom.hom g)
-          ((x.1 i).1 y))
-    rw [IsLocalizedModule.map_comp' y.1.asIdeal.primeCompl
-      (LocalizedModule.mkLinearMap y.1.asIdeal.primeCompl M)
-      (LocalizedModule.mkLinearMap y.1.asIdeal.primeCompl N)
-      (LocalizedModule.mkLinearMap y.1.asIdeal.primeCompl P)
+    change IsLocalizedModule.map y.val.asIdeal.primeCompl
+        (LocalizedModule.mkLinearMap y.val.asIdeal.primeCompl M)
+        (LocalizedModule.mkLinearMap y.val.asIdeal.primeCompl P)
+        (ModuleCat.Hom.hom h ∘ₗ ModuleCat.Hom.hom g) ((x.val i).val y) =
+      IsLocalizedModule.map y.val.asIdeal.primeCompl
+        (LocalizedModule.mkLinearMap y.val.asIdeal.primeCompl N)
+        (LocalizedModule.mkLinearMap y.val.asIdeal.primeCompl P) (ModuleCat.Hom.hom h)
+        (IsLocalizedModule.map y.val.asIdeal.primeCompl
+          (LocalizedModule.mkLinearMap y.val.asIdeal.primeCompl M)
+          (LocalizedModule.mkLinearMap y.val.asIdeal.primeCompl N) (ModuleCat.Hom.hom g)
+          ((x.val i).val y))
+    rw [IsLocalizedModule.map_comp' y.val.asIdeal.primeCompl
+      (LocalizedModule.mkLinearMap y.val.asIdeal.primeCompl M)
+      (LocalizedModule.mkLinearMap y.val.asIdeal.primeCompl N)
+      (LocalizedModule.mkLinearMap y.val.asIdeal.primeCompl P)
       (ModuleCat.Hom.hom g) (ModuleCat.Hom.hom h)]
     rfl
 
@@ -665,9 +665,9 @@ instance moduleAlternatingCechFunctor_preservesZeroMorphisms {r : ℕ} (f : Fin 
     funext i
     apply Subtype.ext
     funext y
-    change IsLocalizedModule.map y.1.asIdeal.primeCompl
-        (LocalizedModule.mkLinearMap y.1.asIdeal.primeCompl M)
-        (LocalizedModule.mkLinearMap y.1.asIdeal.primeCompl N) 0 ((x.1 i).1 y) = 0
+    change IsLocalizedModule.map y.val.asIdeal.primeCompl
+        (LocalizedModule.mkLinearMap y.val.asIdeal.primeCompl M)
+        (LocalizedModule.mkLinearMap y.val.asIdeal.primeCompl N) 0 ((x.val i).val y) = 0
     simp
 
 /-- The colimit of the Koszul Hom complexes, as a functor of the coefficient module, preserves
@@ -876,7 +876,7 @@ theorem koszulHomBicomplexCoconeLeg_naturality {r : ℕ} (f : Fin r → A)
     koszulHomBicomplexCoconeLeg f M e ≫ (moduleKoszulHomBicomplexFunctor f).map g := by
   apply HomologicalComplex.hom_ext
   intro q
-  show homModuleMap
+  change homModuleMap
       (𝟙 (((koszulIdealComplexSystem f).diagram.obj (op e)).extend embeddingDownNat))
         (g.f q) ≫ (_ ≫ _) =
     (_ ≫ _) ≫ HomologicalComplex.extendMap

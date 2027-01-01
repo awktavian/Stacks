@@ -69,7 +69,7 @@ theorem rTensor_injective_of_localizedModule_powers {R : Type u} [CommRing R]
     have : IsLocalizedModule S ιM :=
       IsLocalizedModule.rTensor (R := R) (A := R) S (N := Q) (LocalizedModule.mkLinearMap S M)
     obtain ⟨c, hc⟩ := (IsLocalizedModule.eq_iff_exists S ιM).mp hxy
-    obtain ⟨k, hk⟩ := c.2
+    obtain ⟨k, hk⟩ := c.property
     have hpow : ∀ n : ℕ, ∀ x y : M ⊗[R] Q, a ^ n • x = a ^ n • y → x = y := by
       intro n
       induction n with
@@ -137,13 +137,13 @@ theorem universallyInjective_baseChange_of_isPushout {R A B C : Type u} [CommRin
   have hu : Function.Injective ((u.restrictScalars R).rTensor Q) := by
     refine rTensor_injective_of_localizedModule_powers _ a ?_ (h Q)
     obtain ⟨w, hw⟩ := ha
-    refine ⟨fun x y hxy ↦ ?_, fun y ↦ ⟨(w⁻¹ : Bˣ).1 • y, ?_⟩⟩
+    refine ⟨fun x y hxy ↦ ?_, fun y ↦ ⟨(w⁻¹ : Bˣ).val • y, ?_⟩⟩
     · have hxy' : (algebraMap R B a) • x = (algebraMap R B a) • y := hxy
       rw [← hw] at hxy'
-      have := congrArg (fun z ↦ (w⁻¹ : Bˣ).1 • z) hxy'
+      have := congrArg (fun z ↦ (w⁻¹ : Bˣ).val • z) hxy'
       simp only [smul_smul, Units.inv_mul, one_smul] at this
       exact this
-    · change (algebraMap R B a) • ((w⁻¹ : Bˣ).1 • y) = y
+    · change (algebraMap R B a) • ((w⁻¹ : Bˣ).val • y) = y
       rw [← hw, smul_smul, Units.mul_inv, one_smul]
   have hlu : Function.Injective ((u.restrictScalars R).lTensor Q) :=
     (LinearMap.lTensor_inj_iff_rTensor_inj Q _).2 hu

@@ -116,7 +116,7 @@ whose components, a fraction in the localization of `M` at `∏_{i ∈ s} f i`, 
 degree `e`. -/
 def gradedCechTerm (e : ℤ) (p : ℕ) : AddSubgroup (cechTerm f M p) where
   carrier := {z | ∀ s : {s : Finset (Fin r) // s.card = p},
-    z s ∈ Stacks.GradedLocalization.gradedPiece 𝒜 𝒨 (∏ i ∈ s.1, f i) e}
+    z s ∈ Stacks.GradedLocalization.gradedPiece 𝒜 𝒨 (∏ i ∈ s.val, f i) e}
   zero_mem' := fun s => by
     rw [DFinsupp.zero_apply]
     exact zero_mem _
@@ -132,14 +132,14 @@ variable {𝒜 𝒨 f}
 /-- Membership in the degree-`e` part is homogeneity of every component. -/
 theorem mem_gradedCechTerm {e : ℤ} {p : ℕ} {z : cechTerm f M p} :
     z ∈ gradedCechTerm 𝒜 𝒨 f e p ↔ ∀ s : {s : Finset (Fin r) // s.card = p},
-      z s ∈ Stacks.GradedLocalization.gradedPiece 𝒜 𝒨 (∏ i ∈ s.1, f i) e :=
+      z s ∈ Stacks.GradedLocalization.gradedPiece 𝒜 𝒨 (∏ i ∈ s.val, f i) e :=
   Iff.rfl
 
 /-- A homogeneous fraction, placed in a single summand, is homogeneous of the same degree. -/
 theorem lof_mem_gradedCechTerm {e : ℤ} {p : ℕ} (s : {s : Finset (Fin r) // s.card = p})
-    {x : cechMod f M s.1}
-    (hx : x ∈ Stacks.GradedLocalization.gradedPiece 𝒜 𝒨 (∏ i ∈ s.1, f i) e) :
-    DirectSum.lof R {t : Finset (Fin r) // t.card = p} (fun t => cechMod f M t.1) s x ∈
+    {x : cechMod f M s.val}
+    (hx : x ∈ Stacks.GradedLocalization.gradedPiece 𝒜 𝒨 (∏ i ∈ s.val, f i) e) :
+    DirectSum.lof R {t : Finset (Fin r) // t.card = p} (fun t => cechMod f M t.val) s x ∈
       gradedCechTerm 𝒜 𝒨 f e p := by
   classical
   refine mem_gradedCechTerm.2 fun s' => ?_
@@ -197,7 +197,7 @@ theorem eq_zero_of_sum_mem_gradedCechTerm_eq_zero {c : Fin r → ℕ} (hc : ∀ 
     (hsum : (∑ e ∈ t, y e) = 0) {e₀ : ℤ} (he₀ : e₀ ∈ t) : y e₀ = 0 := by
   classical
   refine DFinsupp.ext fun s => ?_
-  have hfs : (∏ i ∈ s.1, f i) ∈ 𝒜 (∑ i ∈ s.1, c i) :=
+  have hfs : (∏ i ∈ s.val, f i) ∈ 𝒜 (∑ i ∈ s.val, c i) :=
     SetLike.prod_mem_graded 𝒜 c f fun i _ => hc i
   refine Stacks.GradedLocalization.eq_zero_of_sum_eq_zero 𝒜 𝒨 hfs t (fun e => y e s)
     (fun e he => mem_gradedCechTerm.1 (hy e he) s) ?_ he₀
@@ -213,36 +213,36 @@ theorem exists_sum_mem_gradedCechTerm {c : Fin r → ℕ} (hc : ∀ i, f i ∈ �
   classical
   have hsurj : ∀ s : {s : Finset (Fin r) // s.card = p},
       ∃ ξ : DirectSum ℤ fun e =>
-          ↥(Stacks.GradedLocalization.gradedPiece 𝒜 𝒨 (∏ i ∈ s.1, f i) e),
+          ↥(Stacks.GradedLocalization.gradedPiece 𝒜 𝒨 (∏ i ∈ s.val, f i) e),
         DirectSum.coeAddMonoidHom
-          (Stacks.GradedLocalization.gradedPiece 𝒜 𝒨 (∏ i ∈ s.1, f i)) ξ = x s :=
+          (Stacks.GradedLocalization.gradedPiece 𝒜 𝒨 (∏ i ∈ s.val, f i)) ξ = x s :=
     fun s => (Stacks.GradedLocalization.isInternal_gradedPiece 𝒜 𝒨
       (SetLike.prod_mem_graded 𝒜 c f fun i _ => hc i)).2 (x s)
   choose ξ hξ using hsurj
   have hval : ∀ s : {s : Finset (Fin r) // s.card = p},
-      (∑ e ∈ DFinsupp.support (ξ s), ((ξ s e : cechMod f M s.1))) = x s := fun s => by
+      (∑ e ∈ DFinsupp.support (ξ s), ((ξ s e : cechMod f M s.val))) = x s := fun s => by
     rw [← hξ s, coeAddMonoidHom_eq_sum_support]
   refine ⟨(DFinsupp.support x).biUnion fun s => DFinsupp.support (ξ s),
     fun e => ∑ s ∈ DFinsupp.support x,
-      DirectSum.lof R {t : Finset (Fin r) // t.card = p} (fun t => cechMod f M t.1) s
-        ((ξ s e : cechMod f M s.1)), fun e => ?_, fun e he => ?_, ?_⟩
-  · exact AddSubgroup.sum_mem _ fun s _ => lof_mem_gradedCechTerm s (ξ s e).2
+      DirectSum.lof R {t : Finset (Fin r) // t.card = p} (fun t => cechMod f M t.val) s
+        ((ξ s e : cechMod f M s.val)), fun e => ?_, fun e he => ?_, ?_⟩
+  · exact AddSubgroup.sum_mem _ fun s _ => lof_mem_gradedCechTerm s (ξ s e).property
   · refine Finset.sum_eq_zero fun s hs => ?_
     rw [DFinsupp.notMem_support_iff.1 fun hmem => he (Finset.mem_biUnion.2 ⟨s, hs, hmem⟩)]
     simp
   · rw [Finset.sum_comm]
     have hinner : ∀ s ∈ DFinsupp.support x,
         (∑ e ∈ (DFinsupp.support x).biUnion fun s => DFinsupp.support (ξ s),
-            DirectSum.lof R {t : Finset (Fin r) // t.card = p} (fun t => cechMod f M t.1) s
-              ((ξ s e : cechMod f M s.1))) =
-          DirectSum.lof R {t : Finset (Fin r) // t.card = p} (fun t => cechMod f M t.1) s
+            DirectSum.lof R {t : Finset (Fin r) // t.card = p} (fun t => cechMod f M t.val) s
+              ((ξ s e : cechMod f M s.val))) =
+          DirectSum.lof R {t : Finset (Fin r) // t.card = p} (fun t => cechMod f M t.val) s
             (x s) := by
       intro s hs
       have hsub : DFinsupp.support (ξ s) ⊆
           (DFinsupp.support x).biUnion fun s => DFinsupp.support (ξ s) :=
         fun e he => Finset.mem_biUnion.2 ⟨s, hs, he⟩
       have hz : ∀ e ∈ (DFinsupp.support x).biUnion fun s => DFinsupp.support (ξ s),
-          e ∉ DFinsupp.support (ξ s) → ((ξ s e : cechMod f M s.1)) = 0 := by
+          e ∉ DFinsupp.support (ξ s) → ((ξ s e : cechMod f M s.val)) = 0 := by
         intro e _ hne
         rw [DFinsupp.notMem_support_iff.1 hne]
         simp
@@ -260,7 +260,7 @@ theorem isInternal_gradedCechTerm {c : Fin r → ℕ} (hc : ∀ i, f i ∈ 𝒜 
     refine DFinsupp.ext fun e => ?_
     by_cases he : e ∈ DFinsupp.support ζ
     · refine Subtype.ext (eq_zero_of_sum_mem_gradedCechTerm_eq_zero 𝒜 𝒨 f hc p
-        (DFinsupp.support ζ) (fun e => ((ζ e : cechTerm f M p))) (fun e _ => (ζ e).2) ?_ he)
+        (DFinsupp.support ζ) (fun e => ((ζ e : cechTerm f M p))) (fun e _ => (ζ e).property) ?_ he)
       rwa [← coeAddMonoidHom_eq_sum_support]
     · exact DFinsupp.notMem_support_iff.1 he
   · intro x
@@ -309,7 +309,7 @@ theorem exists_eq_cechD_mem_gradedCechTerm {c : Fin r → ℕ} (hc : ∀ i, f i 
 noncomputable def gradedCechD {c : Fin r → ℕ} (hc : ∀ i, f i ∈ 𝒜 (c i)) (e : ℤ) (p : ℕ) :
     gradedCechTerm 𝒜 𝒨 f e p →ₗ[ℤ] gradedCechTerm 𝒜 𝒨 f e (p + 1) :=
   AddMonoidHom.toIntLinearMap
-    { toFun := fun w => ⟨cechD f M p w.1, cechD_mem_gradedCechTerm 𝒜 𝒨 f hc e p w.2⟩
+    { toFun := fun w => ⟨cechD f M p w.val, cechD_mem_gradedCechTerm 𝒜 𝒨 f hc e p w.property⟩
       map_zero' := Subtype.ext (map_zero _)
       map_add' := fun _ _ => Subtype.ext (map_add _ _ _) }
 
@@ -319,7 +319,7 @@ omit [DirectSum.Decomposition 𝒨] in
 theorem coe_gradedCechD {c : Fin r → ℕ} (hc : ∀ i, f i ∈ 𝒜 (c i)) (e : ℤ) (p : ℕ)
     (w : gradedCechTerm 𝒜 𝒨 f e p) :
     ((gradedCechD 𝒜 𝒨 f hc e p w : gradedCechTerm 𝒜 𝒨 f e (p + 1)) :
-      cechTerm f M (p + 1)) = cechD f M p w.1 := rfl
+      cechTerm f M (p + 1)) = cechD f M p w.val := rfl
 
 /-- **The degree-`e` subcomplex of the extended Čech complex**, as a cochain complex of abelian
 groups. It is a complex because the differential preserves the grading
@@ -332,7 +332,7 @@ noncomputable def gradedCechComplex {c : Fin r → ℕ} (hc : ∀ i, f i ∈ �
     (fun p => by
       apply ModuleCat.hom_ext
       refine LinearMap.ext fun w => Subtype.ext ?_
-      exact LinearMap.congr_fun (cechD_comp_cechD f M p) w.1)
+      exact LinearMap.congr_fun (cechD_comp_cechD f M p) w.val)
 
 omit [DirectSum.Decomposition 𝒨] in
 /-- The differential of the degree-`e` subcomplex in the degrees where it is nonzero. -/
@@ -384,7 +384,7 @@ theorem exactAt_gradedCechComplex_of_exactAt {c : Fin r → ℕ} (hc : ∀ i, f 
   rw [hg] at hw
   let w' : ↥(gradedCechTerm 𝒜 𝒨 f e (p + 1)) := w
   have h2 : gradedCechD 𝒜 𝒨 f hc e (p + 1) w' = 0 := hw
-  obtain ⟨v, hv, hvz⟩ := exists_eq_cechD_of_exactAt 𝒜 𝒨 f hc e p hex w'.2
+  obtain ⟨v, hv, hvz⟩ := exists_eq_cechD_of_exactAt 𝒜 𝒨 f hc e p hex w'.property
     (by simpa using congrArg Subtype.val h2)
   refine ⟨⟨v, hv⟩, ?_⟩
   rw [hf]

@@ -108,7 +108,7 @@ private theorem le_sup_smul_of_flat_quotient {R B : Type*} [CommRing R] [CommRin
   obtain ⟨y, hy, z, hz, hxyz⟩ := Submodule.mem_sup.mp (hsup hx)
   obtain ⟨n, b, g, hbg⟩ :=
     Submodule.mem_span_set'.mp (hz : z ∈ Submodule.span B ((algebraMap R B) '' (𝔪 : Set R)))
-  choose m hm hmg using fun i : Fin n => (g i).2
+  choose m hm hmg using fun i : Fin n => (g i).property
   have hzsum : ∑ i : Fin n, m i • b i = z := by
     rw [← hbg]
     refine Finset.sum_congr rfl fun i _ => ?_
@@ -263,7 +263,7 @@ private theorem exists_essFP_surjective_of_essFiniteType (R : Type u) (S : Type 
     (maximalIdeal S)
   have hqp : q.IsPrime := Ideal.comap_isPrime _ _
   have hunit : ∀ y : q.primeCompl, IsUnit ((ψ : MvPolynomial (Fin n) R →+* S) y) :=
-    fun y => not_not.mp y.2
+    fun y => not_not.mp y.property
   let algBS : Algebra (Localization.AtPrime q) S :=
     (IsLocalization.lift (M := q.primeCompl) hunit).toAlgebra
   have towerRBS : IsScalarTower R (Localization.AtPrime q) S :=
@@ -278,7 +278,7 @@ private theorem exists_essFP_surjective_of_essFiniteType (R : Type u) (S : Type 
     obtain ⟨p, hp⟩ := hf a
     obtain ⟨w, hw⟩ := hf (t : Algebra.EssFiniteType.subalgebra R S)
     have htu : IsUnit (algebraMap (Algebra.EssFiniteType.subalgebra R S) S t) := by
-      simpa [Algebra.EssFiniteType.submonoid, IsUnit.submonoid] using t.2
+      simpa [Algebra.EssFiniteType.submonoid, IsUnit.submonoid] using t.property
     have hψw : (ψ : MvPolynomial (Fin n) R →+* S) w
         = algebraMap (Algebra.EssFiniteType.subalgebra R S) S t := by
       change (Algebra.EssFiniteType.subalgebra R S).val (f w) = _
@@ -310,7 +310,7 @@ private theorem exists_essFP_surjective_of_essFiniteType (R : Type u) (S : Type 
     exact isNoetherianRing_quotient_map_of_isLocalization q.primeCompl _
   exact ⟨Localization.AtPrime q, inferInstance, inferInstance, inferInstance, algBS, towerRBS,
     essFP_of_isLocalization (MvPolynomial (Fin n) R) q.primeCompl, hsurj,
-    ((IsLocalRing.local_hom_TFAE (algebraMap R (Localization.AtPrime q))).out 1 3).mp hRB, hNB⟩
+    ((IsLocalRing.local_hom_tfae (algebraMap R (Localization.AtPrime q))).out 1 3).mp hRB, hNB⟩
 
 /-! ### The fibre over the closed point -/
 
@@ -423,7 +423,7 @@ private theorem flat_quotient_of_flat_fibre {R B S S' M : Type*} [CommRing R] [C
   have hfibre := flat_fibre_of_ker_le_map_maximalIdeal (R := R) (T := B ⧸ J) (S := S) (M := M)
     hfsurj hkerf
   have hRB : IsLocalHom (algebraMap R B) :=
-    ((IsLocalRing.local_hom_TFAE (algebraMap R B)).out 3 1).mp hmle
+    ((IsLocalRing.local_hom_tfae (algebraMap R B)).out 3 1).mp hmle
   have hmkJ : IsLocalHom (Ideal.Quotient.mk J) :=
     Function.Surjective.isLocalHom _ Ideal.Quotient.mk_surjective
   have hRT : IsLocalHom (algebraMap R (B ⧸ J)) := hcompeq ▸ RingHom.isLocalHom_comp _ _

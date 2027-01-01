@@ -88,7 +88,7 @@ private lemma exists_submatrix_eq_one_of_isPartialPerm {M : Matrix (Fin a) (Fin 
   have hγinj : Function.Injective γ := fun t t' h =>
     (pivotCols M).equivFin.symm.injective (Subtype.ext h)
   have hex : ∀ t, ∃ i, M i (γ t) = 1 := fun t =>
-    mem_pivotCols.mp ((pivotCols M).equivFin.symm t).2
+    mem_pivotCols.mp ((pivotCols M).equivFin.symm t).property
   choose ρ hρ using hex
   refine ⟨ρ, γ, ?_⟩
   ext s t
@@ -349,7 +349,7 @@ lemma exists_smul_mem_range_of_ker_eq_range_map (p : Ideal R) [p.IsPrime]
       locPi p b ((s : R) • h - B.mulVecLin v) = 0)
   have ht : (t : R) • ((s : R) • h - B.mulVecLin v) = 0 := ht0
   rw [smul_sub, sub_eq_zero] at ht
-  exact ⟨(t : R) * (s : R), mul_mem t.2 s.2,
+  exact ⟨(t : R) * (s : R), mul_mem t.property s.property,
     ⟨(t : R) • v, by rw [LinearMap.map_smul, ← ht, mul_smul]⟩⟩
 
 end Localize

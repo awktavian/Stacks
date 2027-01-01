@@ -168,7 +168,7 @@ private theorem finrank_cotangent_eq_finrank_cotangentSpace {S : Type*} [CommRin
     rw [← hmax]
     exact Ideal.mem_map_of_mem _ hx
   let ι : 𝔪 →ₗ[S] (maximalIdeal Sₘ) :=
-    { toFun := fun x => ⟨algebraMap S Sₘ x.1, hmem x.1 x.2⟩
+    { toFun := fun x => ⟨algebraMap S Sₘ x.val, hmem x.val x.property⟩
       map_add' := fun x y => by simp
       map_smul' := fun c x => by simp [Algebra.smul_def] }
   let f : 𝔪.Cotangent →ₗ[S] CotangentSpace Sₘ :=
@@ -177,9 +177,9 @@ private theorem finrank_cotangent_eq_finrank_cotangentSpace {S : Type*} [CommRin
       simp only [LinearMap.comp_apply, LinearMap.coe_restrictScalars, Ideal.toCotangent_eq_zero]
       change algebraMap S Sₘ ((x : S) * y) ∈ (maximalIdeal Sₘ) ^ 2
       rw [map_mul, pow_two]
-      exact Ideal.mul_mem_mul (hmem _ x.2) (hmem _ y.2))
+      exact Ideal.mul_mem_mul (hmem _ x.property) (hmem _ y.property))
   have hfapp : ∀ x : 𝔪, f (𝔪.toCotangent x) =
-      (maximalIdeal Sₘ).toCotangent ⟨algebraMap S Sₘ x.1, hmem x.1 x.2⟩ := fun x => rfl
+      (maximalIdeal Sₘ).toCotangent ⟨algebraMap S Sₘ x.val, hmem x.val x.property⟩ := fun x => rfl
   have hunit : ∀ s : S, s ∉ 𝔪 → ∃ t : S, 1 - t * s ∈ 𝔪 := by
     intro s hs
     obtain ⟨t, i, hi, hti⟩ := Ideal.IsMaximal.exists_inv (inferInstance : 𝔪.IsMaximal) hs
@@ -215,7 +215,7 @@ private theorem finrank_cotangent_eq_finrank_cotangentSpace {S : Type*} [CommRin
     rw [hx]
     refine Ideal.add_mem _ (Ideal.mul_mem_left _ _ hmem2) ?_
     rw [pow_two]
-    exact Ideal.mul_mem_mul ht x.2
+    exact Ideal.mul_mem_mul ht x.property
   have hsurj : Function.Surjective f := by
     intro w
     obtain ⟨⟨y, hy⟩, rfl⟩ := (maximalIdeal Sₘ).toCotangent_surjective w

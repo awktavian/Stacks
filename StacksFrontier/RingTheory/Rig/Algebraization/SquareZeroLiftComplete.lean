@@ -176,14 +176,14 @@ include hflat in
 of `P` with vanishing localizations. -/
 theorem exists_tmul_eq_of_muH0_eq_zero (w : PH N f S) (hw : muH0 N hN f S H e w = 0) :
     ∃ z : PS N S, z ⊗ₜ 1 = w ∧ ∀ u : {s : Finset (Fin k) // s.card = 1},
-      LocalizedModule.mkLinearMap (cechSub (gS f S) u.1) (PS N S) z = 0 := by
+      LocalizedModule.mkLinearMap (cechSub (gS f S) u.val) (PS N S) z = 0 := by
   have hβ : glueingBeta (Sh f S) (gS f S) (PS N S) (w, 0) = 0 := by
     apply Prod.ext
     · funext u
-      apply muH_injective N hN f S H e hflat u.1 (nonempty_of_card_eq u)
-      change muH N hN f S H e u.1 (LocalizedModule.mkLinearMap _ _ w -
-        LocalizedModule.map (cechSub (gS f S) u.1)
-          ((TensorProduct.mk S (PS N S) (Sh f S)).flip 1) 0) = muH N hN f S H e u.1 0
+      apply muH_injective N hN f S H e hflat u.val (nonempty_of_card_eq u)
+      change muH N hN f S H e u.val (LocalizedModule.mkLinearMap _ _ w -
+        LocalizedModule.map (cechSub (gS f S) u.val)
+          ((TensorProduct.mk S (PS N S) (Sh f S)).flip 1) 0) = muH N hN f S H e u.val 0
       rw [map_zero, sub_zero, muH_mk, hw, map_zero, map_zero]
     · funext T
       change -(glueingDifferential (gS f S) (PS N S) 1 0 T) = 0
@@ -197,7 +197,7 @@ include hflat in
 of `P` with vanishing localizations. -/
 theorem exists_eq_tmul_of_muH0_eq_zero (w : PH N f S) (hw : muH0 N hN f S H e w = 0) :
     ∃ z : PS N S, z ⊗ₜ 1 = w ∧ ∀ u : {s : Finset (Fin k) // s.card = 1},
-      LocalizedModule.mkLinearMap (cechSub (gS f S) u.1) (PS N S) z = 0 :=
+      LocalizedModule.mkLinearMap (cechSub (gS f S) u.val) (PS N S) z = 0 :=
   exists_tmul_eq_of_muH0_eq_zero N hN f S H e hflat w hw
 
 omit [IsNoetherianRing S] in

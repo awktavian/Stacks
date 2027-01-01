@@ -639,7 +639,7 @@ theorem hasFiniteExtensionByZeroPresentation_of_lifted_generators
     have _ := epi_of_epi (cokernel.π (kernel.ι φ))
       (cokernel.desc (kernel.ι φ) φ (kernel.condition φ))
     have _ := isIso_of_mono_of_epi (cokernel.desc (kernel.ι φ) φ (kernel.condition φ))
-    exact cokernelEpiComp Λ (kernel.ι φ) ≪≫
+    exact cokernelEpiComp (kernel.ι φ) Λ ≪≫
       asIso (cokernel.desc (kernel.ι φ) φ (kernel.condition φ))
 
 /-- **Stacks Project, Tag 093G.** On a site with a distinguished collection of objects which
@@ -678,7 +678,7 @@ theorem hasFiniteExtensionByZeroPresentation_of_shortExact (hEnough : S.HasEnoug
   have hfin : ∀ i, Finite (𝒱 i).I₀ := fun i ↦ by rw [hTeq i]; exact (hTfin i).to_subtype
   have h𝒱obj : ∀ (i : Fin n₃) (k : (𝒱 i).I₀), (𝒱 i).X k ∈ S.objects := fun i ↦ by
     rw [hTeq i]
-    exact fun k ↦ h𝒲obj i k.1
+    exact fun k ↦ h𝒲obj i k.val
   have hliftex : ∀ (i : Fin n₃) (k : (𝒱 i).I₀),
       ∃ dd : extensionByZeroUnit.{u₁, v₁, w, t} R ((𝒱 i).X k) ⟶ E.X₂,
         dd ≫ E.g = extensionByZeroUnitMap.{u₁, v₁, w, t} R ((𝒱 i).f k) ≫
@@ -686,7 +686,7 @@ theorem hasFiniteExtensionByZeroPresentation_of_shortExact (hEnough : S.HasEnoug
             (cokernel.π b₃ ≫ e₃.hom) := by
     intro i
     rw [hTeq i]
-    exact fun k ↦ ⟨d i k.1, hd i k.1⟩
+    exact fun k ↦ ⟨d i k.val, hd i k.val⟩
   choose dd hdd using fun x : Σ i, (𝒱 i).I₀ ↦ hliftex x.1 x.2
   have _ := hiso hcomm
   refine hasFiniteExtensionByZeroPresentation_of_lifted_generators S R hEnough hqc hE U V hU hV

@@ -58,7 +58,7 @@ variable {R : Type u} [CommRing R] {r : ℕ}
 /-- The powers of a single element are the image of `ℕ`, hence small in every universe. -/
 instance small_submonoidPowers (g : R) : Small.{v} (Submonoid.powers g) :=
   small_of_surjective (f := fun n : ℕ => (⟨g ^ n, n, rfl⟩ : Submonoid.powers g))
-    (fun x => by obtain ⟨n, hn⟩ := x.2; exact ⟨n, Subtype.ext hn⟩)
+    (fun x => by obtain ⟨n, hn⟩ := x.property; exact ⟨n, Subtype.ext hn⟩)
 
 /-- A localization of a `v`-small module at a `v`-small submonoid is `v`-small: it is a quotient
 of `M × S`. -/
@@ -111,13 +111,13 @@ abbrev cechModShrink (s : Finset (Fin r)) : Type v := Shrink.{v} (cechMod f M s)
 
 /-- The `v`-small model of the degree-`p` term of the extended alternating Čech complex. -/
 abbrev cechTermShrink (p : ℕ) : Type v :=
-  DirectSum {s : Finset (Fin r) // s.card = p} fun s => cechModShrink.{v} f M s.1
+  DirectSum {s : Finset (Fin r) // s.card = p} fun s => cechModShrink.{v} f M s.val
 
 /-- The `R`-linear equivalence between the `v`-small model of the degree-`p` term and
 `Cech.cechTerm f M p`. -/
 noncomputable def cechTermShrinkEquiv (p : ℕ) :
     cechTermShrink.{v} f M p ≃ₗ[R] cechTerm f M p :=
-  DFinsupp.mapRange.linearEquiv fun s => Shrink.linearEquiv R (cechMod f M s.1)
+  DFinsupp.mapRange.linearEquiv fun s => Shrink.linearEquiv R (cechMod f M s.val)
 
 /-- The differential of the small model: the Čech differential, conjugated by
 `Cech.cechTermShrinkEquiv`. -/
@@ -186,7 +186,7 @@ theorem nonempty_homology_cechComplexShrink_linearEquiv (p : ℕ) :
 theorem subsingleton_cechTermShrink_of_lt {p : ℕ} (h : r < p) :
     Subsingleton (cechTermShrink.{v} f M p) :=
   ⟨fun _ _ => DFinsupp.ext fun s =>
-    absurd s.2 ((s.1.card_le_univ.trans_eq (Fintype.card_fin r)).trans_lt h).ne⟩
+    absurd s.property ((s.val.card_le_univ.trans_eq (Fintype.card_fin r)).trans_lt h).ne⟩
 
 /-- The small model of the Čech localization `M_{∏ i ∈ s, f i}`, as an object of
 `ModuleCat.{v} R`. -/

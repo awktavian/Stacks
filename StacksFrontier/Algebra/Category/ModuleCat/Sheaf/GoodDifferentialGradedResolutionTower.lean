@@ -156,11 +156,11 @@ theorem exists_flat_quasiIso (M : DifferentialGradedModule.{t, m, m} A) :
   let Stage := {p : Σ P : DifferentialGradedModule.{t, m, m} A, P ⟶ M //
     RelativeTensor.IsGradedFlat (GradedModule.ofDifferentialGraded p.1) ∧
       RelativeTensor.IsKFlat p.1}
-  have step : ∀ r : Stage, ∃ (r' : Stage) (i : r.1.1 ⟶ r'.1.1),
-      i ≫ r'.1.2 = r.1.2 ∧
+  have step : ∀ r : Stage, ∃ (r' : Stage) (i : r.val.1 ⟶ r'.val.1),
+      i ≫ r'.val.2 = r.val.2 ∧
         ∀ (n : ℤ) (Z : SheafOfModules.{m} (toRingCat J Osharp))
-          (g : Z ⟶ (r.1.1).complex.homology n),
-          g ≫ HomologicalComplex.homologyMap r.1.2.toHomologicalComplex n = 0 →
+          (g : Z ⟶ (r.val.1).complex.homology n),
+          g ≫ HomologicalComplex.homologyMap r.val.2.toHomologicalComplex n = 0 →
             g ≫ HomologicalComplex.homologyMap i.toHomologicalComplex n = 0 := by
     rintro ⟨⟨P, τ⟩, hP⟩
     obtain ⟨Q, σ, i, hQ, hcomm, hkill⟩ := exists_towerStep τ hP
@@ -170,14 +170,14 @@ theorem exists_flat_quasiIso (M : DifferentialGradedModule.{t, m, m} A) :
     freeDGModule_isGradedFlat A (closedSections M.complex),
     freeDGModule_isKFlat (closedSections M.complex) A⟩
   let r : ℕ → Stage := Nat.rec r₀ fun _ x ↦ next x
-  let gg (n : ℕ) : (r n).1.1 ⟶ (r (n + 1)).1.1 := transition (r n)
+  let gg (n : ℕ) : (r n).val.1 ⟶ (r (n + 1)).val.1 := transition (r n)
   let F : ℕ ⥤ DifferentialGradedModule.{t, m, m} A := Functor.ofSequence gg
   have hF (n : ℕ) : F.map (homOfLE n.le_succ) = gg n := Functor.ofSequence_map_homOfLE_succ gg n
-  let c : Cocone F := ⟨M, NatTrans.ofSequence (F := F) (fun n ↦ (r n).1.2) fun n ↦ by
-    change F.map (homOfLE n.le_succ) ≫ (r (n + 1)).1.2 = (r n).1.2 ≫ 𝟙 M
+  let c : Cocone F := ⟨M, NatTrans.ofSequence (F := F) (fun n ↦ (r n).val.2) fun n ↦ by
+    change F.map (homOfLE n.le_succ) ≫ (r (n + 1)).val.2 = (r n).val.2 ≫ 𝟙 M
     rw [hF, Category.comp_id]
     exact hcomm (r n)⟩
-  refine exists_quasiIso_of_tower F c (fun i ↦ (r i).2)
+  refine exists_quasiIso_of_tower F c (fun i ↦ (r i).property)
     (fun n ↦ epi_homologyMap_freeOnClosedSectionsHom M n) fun n i Z g hg ↦ ?_
   rw [hF]
   exact hkill (r i) n _ g hg

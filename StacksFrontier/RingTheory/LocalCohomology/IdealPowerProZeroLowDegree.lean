@@ -238,12 +238,12 @@ private theorem subsingleton_sectionsWithSupportIn_of_inf_eq_bot
     (h : N ⊓ sectionsWithSupportIn A T M = ⊥) :
     Subsingleton ↥(sectionsWithSupportIn A T (ModuleCat.of A ↥N)) := by
   refine subsingleton_of_forall_eq 0 fun x => ?_
-  have hx := (mem_sectionsWithSupportIn_iff A T ↥N x.1).1 x.2
+  have hx := (mem_sectionsWithSupportIn_iff A T ↥N x.val).1 x.property
   rw [torsionOf_submodule_eq] at hx
-  have hmem : (x.1.1 : M) ∈ sectionsWithSupportIn A T M :=
-    (mem_sectionsWithSupportIn_iff A T (M : Type (max u v)) x.1.1).2 hx
-  have hbot : (x.1.1 : M) ∈ (⊥ : Submodule A M) := by
-    rw [← h]; exact ⟨x.1.2, hmem⟩
+  have hmem : (x.val.val : M) ∈ sectionsWithSupportIn A T M :=
+    (mem_sectionsWithSupportIn_iff A T (M : Type (max u v)) x.val.val).2 hx
+  have hbot : (x.val.val : M) ∈ (⊥ : Submodule A M) := by
+    rw [← h]; exact ⟨x.val.property, hmem⟩
   exact Subtype.ext (Subtype.ext (by simpa using hbot))
 
 /-- **`H^0_T(IⁿM)` vanishes for `n` large.** For `M` finite over a Noetherian ring and

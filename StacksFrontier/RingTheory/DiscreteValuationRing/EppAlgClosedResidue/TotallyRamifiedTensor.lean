@@ -395,7 +395,7 @@ private theorem exists_finite_extension_isWeakSolution_of_totallyRamified_tensor
       (inferInstance : Algebra A₁ B₁).toSMul (inferInstance : Algebra B₁ C₁).toSMul
       (inferInstance : Algebra A₁ C₁).toSMul := IsScalarTower.of_algebraMap_eq fun a => by
     apply Subtype.ext
-    exact IsScalarTower.algebraMap_apply K₁ L₁ M₁ a.1
+    exact IsScalarTower.algebraMap_apply K₁ L₁ M₁ a.val
   let : @IsScalarTower A A₁ B₁
       (inferInstance : Algebra A A₁).toSMul (inferInstance : Algebra A₁ B₁).toSMul
       (inferInstance : Algebra A B₁).toSMul :=

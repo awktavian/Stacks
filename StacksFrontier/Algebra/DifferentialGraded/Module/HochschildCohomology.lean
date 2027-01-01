@@ -302,10 +302,10 @@ theorem centerRegularHom_map_left (hA : ∀ n : ℤ, n ≠ 0 → A.grading n = �
     (x : (regularModule A).grading p) :
     (centerRegularHom hA z).toFun
         ((show (regularModule A).grading (p + n) from
-          ((regularBimoduleStructure A.idHom).1.action n a).v p (p + n) (by omega) x) :
+          ((regularBimoduleStructure A.idHom).val.action n a).v p (p + n) (by omega) x) :
             (regularModule A).M) =
       ((show (regularModule A).grading (p + n) from
-        ((regularBimoduleStructure A.idHom).1.action n a).v p (p + n) (by omega)
+        ((regularBimoduleStructure A.idHom).val.action n a).v p (p + n) (by omega)
           ((centerRegularHom hA z).gradedMap p x)) : (regularModule A).M) := by
   rw [regularBimoduleStructure_action A.idHom n p a x,
     regularBimoduleStructure_action A.idHom n p a ((centerRegularHom hA z).gradedMap p x)]
@@ -347,10 +347,10 @@ theorem regularHom_one_mem_center (hA : ∀ n : ℤ, n ≠ 0 → A.grading n = �
     (g : DifferentialGradedModule.Hom (regularModule A) (regularModule A))
     (hg : ∀ (n p : ℤ) (a : A.grading n) (x : (regularModule A).grading p),
       g.toFun ((show (regularModule A).grading (p + n) from
-          ((regularBimoduleStructure A.idHom).1.action n a).v p (p + n) (by omega) x) :
+          ((regularBimoduleStructure A.idHom).val.action n a).v p (p + n) (by omega) x) :
             (regularModule A).M) =
         ((show (regularModule A).grading (p + n) from
-          ((regularBimoduleStructure A.idHom).1.action n a).v p (p + n) (by omega)
+          ((regularBimoduleStructure A.idHom).val.action n a).v p (p + n) (by omega)
             (g.gradedMap p x)) : (regularModule A).M)) :
     g.toFun (1 : (regularModule A).M) ∈ Subalgebra.center R A.A := by
   rw [Subalgebra.mem_center_iff]

@@ -225,10 +225,10 @@ private lemma mem_span_of_sum_mem_sq {A : Type*} [CommRing A] {c : ℕ} (f : Fin
     intro x _
     obtain ⟨y, rfl⟩ := I.toCotangent_surjective x
     have hy : (y : A) ∈ Ideal.span (Set.range f) := by
-      rw [← hI]; exact y.2
+      rw [← hI]; exact y.property
     obtain ⟨b, hb⟩ := Ideal.mem_span_range_iff_exists_fun.1 hy
     have hbmem : ∑ j, b j * f j ∈ I := by
-      rw [hb]; exact y.2
+      rw [hb]; exact y.property
     refine
       (Submodule.mem_span_range_iff_exists_fun (A ⧸ I)).2 ⟨fun j ↦ Ideal.Quotient.mk I (b j), ?_⟩
     rw [hkey b hbmem]
@@ -503,7 +503,7 @@ theorem Localization.AtPrime.exists_notMem_mul_mem_of_algebraMap_mem {A : Type*}
   obtain ⟨⟨⟨z, hz⟩, s⟩, e⟩ := (IsLocalization.mem_map_algebraMap_iff Q.primeCompl _).mp h
   rw [← map_mul, IsLocalization.eq_iff_exists Q.primeCompl] at e
   obtain ⟨u, hu⟩ := e
-  refine ⟨u * s, Q.primeCompl.mul_mem u.2 s.2, ?_⟩
+  refine ⟨u * s, Q.primeCompl.mul_mem u.property s.property, ?_⟩
   have : (u : A) * s * a = u * z := by rw [← hu]; ring
   rw [this]
   exact J.mul_mem_left _ hz
@@ -613,7 +613,7 @@ private lemma exists_relation_of_sum_smul_eq_zero (Q : Ideal (MvPolynomial ι R)
   have ha' : ∀ j, algebraMap _ (Localization.AtPrime Q) (a j) =
       algebraMap _ (Localization.AtPrime Q) (s : MvPolynomial ι R) * y j := fun j ↦ by
     rw [ha j, Algebra.smul_def]
-  refine ⟨s, s.2, a, fun j ↦ by rw [ha', map_mul, hy], ?_⟩
+  refine ⟨s, s.property, a, fun j ↦ by rw [ha', map_mul, hy], ?_⟩
   have h0 : ∑ j, r j • y j ∈ J.map (algebraMap _ (Localization.AtPrime Q)) := by
     rw [← Ideal.Quotient.eq_zero_iff_mem, map_sum, ← hsum]
     refine Finset.sum_congr rfl fun j _ ↦ ?_
@@ -887,8 +887,8 @@ private lemma cotangent_linearCombination_surjective {R S : Type*} [CommRing R] 
         Algebra.Extension.Cotangent.mk (P := E) ⟨g j, hg j⟩) := by
   intro x
   obtain ⟨y, rfl⟩ := Algebra.Extension.Cotangent.mk_surjective x
-  obtain ⟨d, hd⟩ := Ideal.mem_span_range_iff_exists_fun.1 (by rw [hspan]; exact y.2)
-  have hmem : ∑ j, d j * g j ∈ E.ker := by rw [hd]; exact y.2
+  obtain ⟨d, hd⟩ := Ideal.mem_span_range_iff_exists_fun.1 (by rw [hspan]; exact y.property)
+  have hmem : ∑ j, d j * g j ∈ E.ker := by rw [hd]; exact y.property
   refine ⟨fun j ↦ algebraMap E.Ring S (d j), ?_⟩
   rw [cotangent_linearCombination_eq_mk E g hg _ d (fun _ ↦ rfl) hmem]
   exact congrArg _ (Subtype.ext hd)

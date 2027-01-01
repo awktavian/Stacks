@@ -64,8 +64,8 @@ structure CoefficientSectionData (k Λ : Type*) [Field k] [CommRing Λ] [Algebra
 /-- The maximal ideal of an Artinian local ring is nilpotent. -/
 private theorem isNilpotent_maximalIdeal_of_isArtinianRing (Λ : Type*) [CommRing Λ]
     [IsArtinianRing Λ] [IsLocalRing Λ] : IsNilpotent (maximalIdeal Λ) := by
-  rw [← IsLocalRing.jacobson_eq_maximalIdeal (⊥ : Ideal Λ) bot_ne_top]
-  exact IsArtinianRing.isNilpotent_jacobson_bot
+  rw [← IsLocalRing.ringJacobson_eq_maximalIdeal]
+  exact IsArtinianRing.isNilpotent_jacobson Λ
 
 /-- For the data `C` of `CoefficientSectionData` and a finite subset `S` of `Λ`, there is a finitely
 generated `F₁` such that `S` lies in its stage and, for every finitely generated `F ≥ F₁`, the stage
@@ -155,10 +155,10 @@ private theorem exists_directedOn_flat_essFiniteType_of_coefficientSectionData
     have hfg : (G₁ ⊔ G₂).FG := IntermediateField.fg_sup hG₁fg hG₂fg
     obtain ⟨A₃, -, -, hA₃, -⟩ := hstage _ hle hfg
     refine ⟨A₃, ⟨_, hle, hfg, hA₃⟩, fun y hy => ?_, fun y hy => ?_⟩
-    · show y ∈ A₃.toSubring
+    · change y ∈ A₃.toSubring
       rw [hA₃]
       exact coefficientStage_mono C.σ C.gen le_sup_left (by rw [← hA₁]; exact hy)
-    · show y ∈ A₃.toSubring
+    · change y ∈ A₃.toSubring
       rw [hA₃]
       exact coefficientStage_mono C.σ C.gen le_sup_right (by rw [← hA₂]; exact hy)
   · -- the family covers `Λ`, since every element needs only finitely many coefficients
@@ -218,8 +218,8 @@ private theorem exists_ringHom_lift {p : ℕ} [Fact p.Prime] {k : Type*} [Field 
   let : Algebra (ZMod p) S := ZMod.algebra S p
   let : Algebra (ZMod p) T := (g.comp (algebraMap (ZMod p) S)).toAlgebra
   have : Algebra.FormallySmooth (ZMod p) k :=
-    (Algebra.FormallySmooth.iff_isSeparableExtension (ZMod p) k).2
-      (Algebra.isSeparableExtension_of_perfectField _ _)
+    (Algebra.FormallySmooth.iff_isTranscendentalSeparable (ZMod p) k).2
+      (Algebra.isTranscendentalSeparable_of_perfectField _ _)
   have hfc : f.comp (algebraMap (ZMod p) k) = algebraMap (ZMod p) T := RingHom.ext_zmod _ _
   let fA : k →ₐ[ZMod p] T := { f with commutes' := fun z => RingHom.congr_fun hfc z }
   let gA : S →ₐ[ZMod p] T := { g with commutes' := fun _ => rfl }
@@ -471,12 +471,12 @@ theorem exists_section_mem_coefficientStage {p : ℕ} [Fact p.Prime] {k K : Type
       let gR : coefficientStage σ F x →+*
           coefficientStage σ' F (fun i => Ideal.Quotient.mk I (x i)) :=
         RingHom.codRestrict ((Ideal.Quotient.mk I).comp (coefficientStage σ F x).subtype) _
-          fun y => hRR' y y.2
+          fun y => hRR' y y.property
       have hgRval : ∀ y : coefficientStage σ F x,
           ((gR y : Λ ⧸ I)) = Ideal.Quotient.mk I (y : Λ) := fun _ => rfl
       have hgRsurj : Function.Surjective gR := by
         intro y'
-        obtain ⟨y, hy, hmky⟩ := hR'R y' y'.2
+        obtain ⟨y, hy, hmky⟩ := hR'R y' y'.property
         exact ⟨⟨y, hy⟩, Subtype.ext hmky⟩
       have hgRkerI : ∀ y : coefficientStage σ F x, y ∈ RingHom.ker gR → (y : Λ) ∈ I := by
         intro y hy
@@ -493,7 +493,7 @@ theorem exists_section_mem_coefficientStage {p : ℕ} [Fact p.Prime] {k K : Type
       obtain ⟨ψ, hψ⟩ := exists_ringHom_lift (p := p) gR hgRsurj hgRnil
         (RingHom.codRestrict ((Ideal.Quotient.mk I).comp (algebraMap k Λ)) _ hiR')
       let ρ : k →+* Λ := (coefficientStage σ F x).subtype.comp ψ
-      have hρR : ∀ a, ρ a ∈ coefficientStage σ F x := fun a => (ψ a).2
+      have hρR : ∀ a, ρ a ∈ coefficientStage σ F x := fun a => (ψ a).property
       have hρI : ∀ a, algebraMap k Λ a - ρ a ∈ I := by
         intro a
         have h2 : Ideal.Quotient.mk I (ρ a) = Ideal.Quotient.mk I (algebraMap k Λ a) :=
@@ -510,7 +510,7 @@ theorem exists_section_mem_coefficientStage {p : ℕ} [Fact p.Prime] {k K : Type
       have htow : IsScalarTower k K ↥I := by
         refine ⟨fun a c z => Subtype.ext ?_⟩
         rw [hKsmul, hksmul, hKsmul, Algebra.smul_def, map_mul]
-        linear_combination hmI _ (hσm a) _ (I.mul_mem_left (σ c) z.2)
+        linear_combination hmI _ (hσm a) _ (I.mul_mem_left (σ c) z.property)
       -- the derivation `θ = i - Ψ_σ ∘ τ`
       let θadd : k →+ ↥I :=
         { toFun := fun a => ⟨algebraMap k Λ a - ρ a, hρI a⟩
@@ -533,7 +533,7 @@ theorem exists_section_mem_coefficientStage {p : ℕ} [Fact p.Prime] {k K : Type
       have hθa : ∀ a : k, ((θ a : ↥I) : Λ) = algebraMap k Λ a - ρ a := fun _ => rfl
       -- the Jacobi-Zariski step
       obtain ⟨D, s, hs⟩ := exists_derivation_sub_mem_span (K := K) θ
-      have hDI : ∀ c, ((D c : ↥I) : Λ) ∈ I := fun c => (D c).2
+      have hDI : ∀ c, ((D c : ↥I) : Λ) ∈ I := fun c => (D c).property
       have hDadd : ∀ c c', ((D (c + c') : ↥I) : Λ)
           = ((D c : ↥I) : Λ) + ((D c' : ↥I) : Λ) := fun c c' => by
         rw [map_add, AddSubmonoid.coe_add]
@@ -608,7 +608,7 @@ theorem exists_section_mem_coefficientStage {p : ℕ} [Fact p.Prime] {k K : Type
         · exact fun z w _ _ hz hw => by
             simpa only [Submodule.coe_add] using Subring.add_mem _ hz hw
         · intro c z _ hz
-          have hzI : (z : Λ) ∈ I := z.2
+          have hzI : (z : Λ) ∈ I := z.property
           have hrw : algebraMap k Λ c * (z : Λ) = σ₁ (algebraMap k K c) * (z : Λ) := by
             rw [hσ₁]
             have h1 := hmI _ (hσm c) _ hzI

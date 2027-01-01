@@ -47,7 +47,7 @@ theorem exists_pow_mul_isIntegral {t : F} (ht : t ≠ 0) {x : N}
   obtain ⟨p, hpm, hpx⟩ := hx
   have hmem : ∀ z ∈ Algebra.adjoin k {t⁻¹}, ∃ q : k[X], aeval t⁻¹ q = z := fun z hz ↦ by
     rwa [Algebra.adjoin_singleton_eq_range_aeval] at hz
-  choose q hq using fun i ↦ hmem _ (p.coeff i).2
+  choose q hq using fun i ↦ hmem _ (p.coeff i).property
   set D := ∑ i ∈ Finset.range (p.natDegree + 1), (q i).natDegree
   refine ⟨D, ?_⟩
   let ι : Algebra.adjoin k {t⁻¹} →+* F := algebraMap _ F
@@ -134,10 +134,10 @@ theorem exists_basis_discr_eq_algebraMap {t : F} (ht : Transcendental k t)
     have := hcoord ⟨x, hx⟩ i
     change b.equivFun x i = _ at this
     rw [this]
-    exact (b₀.repr ⟨x, hx⟩ (e.symm i)).2
+    exact (b₀.repr ⟨x, hx⟩ (e.symm i)).property
   have hbint : ∀ i, IsIntegral R (b i) := fun i ↦ by
     rw [hb_apply]
-    exact (b₀ (e.symm i)).2
+    exact (b₀ (e.symm i)).property
   refine ⟨b, hbint, hcoordR, ?_⟩
   -- the trace dual basis lies in `B`
   let bd := (Algebra.traceForm F N).dualBasis (traceForm_nondegenerate F N) b
@@ -157,13 +157,13 @@ theorem exists_basis_discr_eq_algebraMap {t : F} (ht : Transcendental k t)
       rw [← Algebra.traceForm_apply, key, hcoord y i]
       exact ⟨_, rfl⟩)
     rw [← hy]
-    exact y.2
+    exact y.property
   have htrace : ∀ x : N, IsIntegral R x → Algebra.trace F N x ∈ R := by
     intro x hx
     obtain ⟨r, hr⟩ := IsIntegrallyClosed.isIntegral_iff.mp
       (Algebra.isIntegral_trace (L := F) (F := N) hx)
     rw [← hr]
-    exact r.2
+    exact r.property
   let G : Matrix (Fin (finrank F N)) (Fin (finrank F N)) F := Algebra.traceMatrix F b
   let M : Matrix (Fin (finrank F N)) (Fin (finrank F N)) F :=
     Matrix.of fun i j ↦ b.equivFun (bd i) j

@@ -121,7 +121,6 @@ public noncomputable def productResolutionMap {A : Type*} [Category A] [Abelian 
 
 section SingleDegreeZero
 
-attribute [local implicit_reducible] HomologicalComplex.single
 
 /-- The degree-zero component of `productResolutionMap M I` followed by the `n`-th projection is
 the projection to `M n` followed by the augmentation of `I n`. -/
@@ -146,10 +145,10 @@ public lemma productResolutionMap_quasiIsoAt_zero {A : Type*} [Category A] [Abel
     let l {W : A} (a : W ⟶ P.X 0) (ha : a ≫ P.d 0 1 = 0) (n : ℕ) : W ⟶ M n :=
       (KernelFork.IsLimit.lift' (I n).isLimitKernelFork
         (a ≫ (Pi.π (fun n => (I n).cocomplex) n).f 0) (by
-          rw [Category.assoc, HomologicalComplex.Hom.comm, ← Category.assoc, ha, zero_comp])).1
+          rw [Category.assoc, HomologicalComplex.Hom.comm, ← Category.assoc, ha, zero_comp])).val
     have hl {W : A} (a : W ⟶ P.X 0) (ha : a ≫ P.d 0 1 = 0) (n : ℕ) :
         l a ha n ≫ (I n).ι.f 0 = a ≫ (Pi.π (fun n => (I n).cocomplex) n).f 0 :=
-      (KernelFork.IsLimit.lift' (I n).isLimitKernelFork _ _).2
+      (KernelFork.IsLimit.lift' (I n).isLimitKernelFork _ _).property
     refine KernelFork.IsLimit.ofι _ hz (fun a ha => Pi.lift (l a ha)) ?_ ?_
     · intro W a ha
       apply (isLimitOfPreserves (HomologicalComplex.eval A (ComplexShape.up ℕ) 0)

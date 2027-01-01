@@ -156,7 +156,7 @@ theorem IsIdempotentElem.eq_of_sub_mem_jacobson {A : Type*} [CommRing A] {e f : 
   have hcube : x ^ 3 = x := by
     simp only [hx]
     linear_combination (e + 1 - 3 * f) * he' + (3 * e - f - 1) * hf'
-  rw [Ideal.mem_jacobson_bot] at h
+  rw [Ideal.jacobson_bot, Ring.mem_jacobson_iff] at h
   have hu := h (-x)
   have hzero : x * (x * -x + 1) = 0 := by linear_combination -hcube
   obtain ⟨u, hu'⟩ := hu

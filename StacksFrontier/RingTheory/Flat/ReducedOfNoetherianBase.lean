@@ -40,9 +40,9 @@ theorem isReduced_of_flat_of_isNoetherianRing_of_isReduced_minimalFibres {R : Ty
     (minimalPrimes.finite_of_isNoetherianRing R).to_subtype
   exact Stacks.Flatness.ReducedFibreAscent.isReduced_of_flat_of_forall_isReduced_fiber
     (S := S) (ι := {q : Ideal R // q ∈ minimalPrimes R}) Subtype.val
-    (hp := fun i => Ideal.IsMinimalPrime.isPrime i.2)
+    (hp := fun i => Ideal.IsMinimalPrime.isPrime i.property)
     (fun r hr => Stacks.Flatness.ReducedFibreAscent.eq_zero_of_forall_mem_minimalPrimes
       fun q hq => hr ⟨q, hq⟩)
-    (fun i => @hfibre i.1 (Ideal.IsMinimalPrime.isPrime i.2) i.2)
+    (fun i => @hfibre i.val (Ideal.IsMinimalPrime.isPrime i.property) i.property)
 
 end

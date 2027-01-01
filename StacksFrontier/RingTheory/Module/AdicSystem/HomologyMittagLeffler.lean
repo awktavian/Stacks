@@ -106,7 +106,7 @@ of `x` regarded as an element of `β⁻¹(IᵐM)`. -/
 theorem adicHomologyMap_mk (I : Ideal A) (α : K →ₗ[A] L) (β : L →ₗ[A] M) {m n : ℕ} (h : m ≤ n)
     (x : adicCycles I β n) :
     adicHomologyMap I α β h (Submodule.Quotient.mk x) =
-      Submodule.Quotient.mk ⟨(x : L), adicCycles_mono I β h x.2⟩ :=
+      Submodule.Quotient.mk ⟨(x : L), adicCycles_mono I β h x.property⟩ :=
   rfl
 
 /-- The inverse system `n ↦ H⁰(L/IⁿL)` of the degree-zero homology of the three-term complex
@@ -174,7 +174,7 @@ theorem isMittagLefflerCategorical_adicHomologySystem [Module.Finite A K] [Modul
     intro n
     refine hom_ext_mk I α β fun y => ?_
     change transition n (Submodule.Quotient.mk y) = _
-    rw [htransition n y ⟨(y : L), adicCycles_mono I β (Nat.le_succ n) y.2⟩ rfl]
+    rw [htransition n y ⟨(y : L), adicCycles_mono I β (Nat.le_succ n) y.property⟩ rfl]
     rfl
   -- Hence `adicHomologySystem` is the inverse system of Stacks 0EGU, where the Artin--Rees
   -- equality of images lives.

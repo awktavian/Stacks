@@ -51,17 +51,17 @@ public theorem of_le_of_smul_eq (T T₀ : Submonoid A) (g : X →ₗ[A] Y) [IsLo
     (hsmul : ∀ t ∈ T, ∃ t₀ ∈ T₀,
       (∀ x : X, t • x = t₀ • x) ∧ (∀ y : Y, t • y = t₀ • y)) :
     IsLocalizedModule T₀ g where
-  map_units t₀ := IsLocalizedModule.map_units g ⟨(t₀ : A), hle t₀.2⟩
+  map_units t₀ := IsLocalizedModule.map_units g ⟨(t₀ : A), hle t₀.property⟩
   surj y := by
     obtain ⟨⟨x, t⟩, ht⟩ := IsLocalizedModule.surj T g y
-    obtain ⟨t₀, ht₀, -, hy⟩ := hsmul (t : A) t.2
+    obtain ⟨t₀, ht₀, -, hy⟩ := hsmul (t : A) t.property
     refine ⟨⟨x, ⟨t₀, ht₀⟩⟩, ?_⟩
     simp only [Submonoid.smul_def] at ht ⊢
     rw [← hy]
     exact ht
   exists_of_eq {x₁ x₂} e := by
     obtain ⟨c, hc⟩ := IsLocalizedModule.exists_of_eq (S := T) (f := g) e
-    obtain ⟨t₀, ht₀, hx, -⟩ := hsmul (c : A) c.2
+    obtain ⟨t₀, ht₀, hx, -⟩ := hsmul (c : A) c.property
     refine ⟨⟨t₀, ht₀⟩, ?_⟩
     simp only [Submonoid.smul_def] at hc ⊢
     rw [← hx x₁, ← hx x₂]

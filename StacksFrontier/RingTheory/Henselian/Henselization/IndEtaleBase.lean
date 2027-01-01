@@ -79,7 +79,7 @@ theorem isLocalHom_of_indEtale_tower
     (hR : (CommAlgCat.etale.{u} R₀).ind.{u} (CommAlgCat.of R₀ R))
     [IsHenselization R₀ L C] :
     IsLocalHom (algebraMap R C) :=
-  ((local_hom_TFAE (algebraMap R C)).out 3 1).mp
+  ((local_hom_tfae (algebraMap R C)).out 3 1).mp
     (map_maximalIdeal_of_indEtale_tower (L := L) hR).le
 
 /-- **A henselization of the base is a henselization of a local ind-étale extension.** Let

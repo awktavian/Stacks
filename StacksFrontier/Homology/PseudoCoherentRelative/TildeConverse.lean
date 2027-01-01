@@ -227,7 +227,7 @@ theorem isPseudoCoherentFrom_of_isPseudoCoherentFrom_tildeComplex
   obtain ⟨s, hs, hspan'⟩ := (Ideal.span_eq_top_iff_finite _).mp hspan
   exact (isPseudoCoherentFrom_and_isPseudoCoherent_of_localization.{u, u}
     (fun i : s => (i : R)) (by simpa using hspan') (DerivedCategory.Q.obj M) m).1
-    fun i => hs i.2
+    fun i => hs i.property
 
 /-- **Stacks 08E7, the direction from sheaves to modules, all degrees at once.** If the object of
 `D(𝒪_{Spec R})` determined by a complex `M^•` of `R`-modules is pseudo-coherent (Stacks 08CB (3)),

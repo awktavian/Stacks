@@ -130,7 +130,7 @@ noncomputable def presentationIteratedSlice {M : SheafOfModules.{u} R} {W : C} (
     (M.over Z.left).Presentation :=
   letI e := pushforwardPushforwardEquivalence (Over.iteratedSliceEquiv Z)
     (S := (R.over W).over Z) (R := R.over Z.left) (𝟙 _) (𝟙 _)
-    (by ext : 2; exact R.1.map_id _) (by ext : 2; exact R.1.map_id _)
+    (by ext : 2; exact R.obj.map_id _) (by ext : 2; exact R.obj.map_id _)
   (P.map e.inverse (.refl _)).ofIsIso
     (e.fullyFaithfulFunctor.preimageIso
       (by exact e.counitIso.app ((M.over W).over Z))).hom
@@ -143,7 +143,7 @@ instance presentationIteratedSlice_isFinite {M : SheafOfModules.{u} R} {W : C} (
     (presentationIteratedSlice Z P).IsFinite := by
   let e := pushforwardPushforwardEquivalence (Over.iteratedSliceEquiv Z)
     (S := (R.over W).over Z) (R := R.over Z.left) (𝟙 _) (𝟙 _)
-    (by ext : 2; exact R.1.map_id _) (by ext : 2; exact R.1.map_id _)
+    (by ext : 2; exact R.obj.map_id _) (by ext : 2; exact R.obj.map_id _)
   have : (P.map e.inverse (.refl _)).IsFinite :=
     ⟨⟨inferInstanceAs (Finite P.generators.I)⟩, ⟨inferInstanceAs (Finite P.relations.I)⟩⟩
   exact inferInstanceAs (Presentation.IsFinite (Presentation.ofIsIso _ _))
@@ -234,7 +234,7 @@ theorem isFiniteType_kernel_of_epi {F G : SheafOfModules.{u} R}
   obtain ⟨q, hq⟩ := IsFinitePresentation.exists_quasicoherentData F
   obtain ⟨σ, hσ⟩ := IsFiniteType.exists_localGeneratorsData G
   refine LocalKernel.isFiniteType_of_coversTop _
-    (Subtype.val : { V : C // ((kernel theta).over V).IsFiniteType } → C) ?_ fun i ↦ i.2
+    (Subtype.val : { V : C // ((kernel theta).over V).IsFiniteType } → C) ?_ fun i ↦ i.property
   intro Y
   refine J.superset_covering ?_
     (J.intersection_covering (q.coversTop Y) (σ.coversTop Y))

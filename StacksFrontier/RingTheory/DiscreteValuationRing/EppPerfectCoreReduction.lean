@@ -45,14 +45,14 @@ private theorem exists_formal_lift_square
   have hcomm' : ψ'.comp f = (Ideal.Quotient.mk _).comp g := by
     ext r
     apply e.injective
-    show e (e.symm (ψ (f r))) = e (Ideal.Quotient.mk _ (g r))
+    change e (e.symm (ψ (f r))) = e (Ideal.Quotient.mk _ (g r))
     rw [RingEquiv.apply_symm_apply, he]
     exact congrArg (fun h : R →+* B ↦ h r) hcomm
   have hψ' : ∃ k : ℕ, 1 ≤ k ∧ J ^ k ≤ RingHom.ker ψ' := by
     obtain ⟨k, hk, h⟩ := hψ
     refine ⟨k, hk, ?_⟩
     intro x hx
-    show e.symm (ψ x) = 0
+    change e.symm (ψ x) = 0
     rw [show ψ x = 0 from h hx, map_zero]
   obtain ⟨φ, hφ, hφf⟩ := hf E _ hker g ψ' hcomm' hψ'
   refine ⟨φ, ?_, hφf⟩
@@ -137,15 +137,15 @@ private theorem exists_lift_to_adicComplete
   choose next hnext hnextq using hlift
   let ρ : ∀ n : ℕ, {φ : S →+* A ⧸ I ^ (n + 1) // P (n + 1) φ} :=
     fun n ↦ Nat.rec ⟨ψ, hcomm, hψ⟩
-      (fun n ih ↦ ⟨next (n + 1) (by omega) ih.1 ih.2,
-        hnext (n + 1) (by omega) ih.1 ih.2⟩) n
+      (fun n ih ↦ ⟨next (n + 1) (by omega) ih.val ih.property,
+        hnext (n + 1) (by omega) ih.val ih.property⟩) n
   have : Subsingleton (A ⧸ I ^ 0) := Ideal.Quotient.subsingleton_iff.mpr (by simp)
   let φ : ∀ n : ℕ, S →+* A ⧸ I ^ n := fun n ↦
     Nat.casesOn n
       ({ toFun := fun _ ↦ 0, map_one' := Subsingleton.elim _ _,
          map_mul' := fun _ _ ↦ Subsingleton.elim _ _, map_zero' := rfl,
          map_add' := fun _ _ ↦ Subsingleton.elim _ _ } : S →+* A ⧸ I ^ 0)
-      (fun n ↦ (ρ n).1)
+      (fun n ↦ (ρ n).val)
   obtain ⟨Φ, hΦ⟩ :=
     Stacks.CompleteLocalRing.CohenStructure.exists_ringHom_of_compatible' I φ (by
       intro n x
@@ -153,7 +153,7 @@ private theorem exists_lift_to_adicComplete
       | zero => exact Subsingleton.elim _ _
       | succ n =>
         exact congrArg (fun h : S →+* A ⧸ I ^ (n + 1) ↦ h x)
-          (hnextq (n + 1) (by omega) (ρ n).1 (ρ n).2))
+          (hnextq (n + 1) (by omega) (ρ n).val (ρ n).property))
   refine ⟨Φ, ?_, RingHom.ext fun x ↦ hΦ 1 x⟩
   ext r
   apply AdicCompletion.of_injective I A
@@ -164,7 +164,7 @@ private theorem exists_lift_to_adicComplete
   cases n with
   | zero => exact Subsingleton.elim _ _
   | succ n =>
-    exact heval.trans (congrArg (fun h : R →+* A ⧸ I ^ (n + 1) ↦ h r) (ρ n).2.1)
+    exact heval.trans (congrArg (fun h : R →+* A ⧸ I ^ (n + 1) ↦ h r) (ρ n).property.1)
 
 /-- A formally smooth `f` lifts a residue-field map killing `J` to the complete local ring `A`. -/
 private theorem exists_lift_to_residueField
@@ -193,7 +193,6 @@ private theorem exists_lift_to_residueField
   rw [RingHom.comp_apply, RingHom.comp_apply, Ideal.quotEquivOfEq_mk] at h
   exact h.trans (e.apply_symm_apply _)
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem formallySmoothNAdic_int_cohenRing
     (Λ : Type*) [CommRing Λ] [IsDomain Λ] [IsCohenRing Λ]
     (p : ℕ) [CharP (ResidueField Λ) p]
@@ -214,7 +213,7 @@ private theorem formallySmoothNAdic_int_cohenRing
   let Q := Λ ⧸ Ideal.span {(p : Λ) ^ (k * 2)}
   let : Algebra (ZMod (p ^ (k * 2))) Q :=
     ZMod.algebra' Q (ringChar Q) (ringChar.dvd (by
-      show ((p ^ (k * 2) : ℕ) : Λ ⧸ Ideal.span {(p : Λ) ^ (k * 2)}) = 0
+      change ((p ^ (k * 2) : ℕ) : Λ ⧸ Ideal.span {(p : Λ) ^ (k * 2)}) = 0
       rw [← map_natCast (Ideal.Quotient.mk _), Nat.cast_pow]
       exact Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.mem_span_singleton_self _)))
   let : Algebra (ZMod (p ^ (k * 2))) E :=
@@ -298,7 +297,6 @@ private theorem isExtension_of_injective_of_isLocalHom
   { toFaithfulSMul := (faithfulSMul_iff_algebraMap_injective A B).mpr hinj
     toIsLocalHom := hloc }
 
-set_option backward.isDefEq.respectTransparency false in
 /-- A Cohen base factors through a Cohen ring with the target residue field. -/
 private theorem exists_cohenRing_factorization
     (A B : Type u) [CommRing A] [IsDomain A] [IsCohenRing A]
@@ -335,8 +333,8 @@ private theorem exists_cohenRing_factorization
       (by simpa only [map_natCast] using hpC)
   have hfs : RingHom.FormallySmoothNAdic.{u} (algebraMap A C)
       (IsLocalRing.maximalIdeal C) :=
-    (formallySmooth_iff_weaklyUnramified_and_isSeparableExtension A C).mpr
-      ⟨hweak, Algebra.isSeparableExtension_of_perfectField _ _⟩
+    (formallySmooth_iff_weaklyUnramified_and_isTranscendentalSeparable A C).mpr
+      ⟨hweak, Algebra.isTranscendentalSeparable_of_perfectField _ _⟩
   obtain ⟨g, hgf, hgres⟩ := exists_lift_to_residueField (algebraMap A C)
     (IsLocalRing.maximalIdeal C) hfs (algebraMap A B) (e.toRingHom.comp (residue C)) (by
       ext a
@@ -358,7 +356,7 @@ private theorem exists_cohenRing_factorization
     (fun a ↦ (congrArg (fun h : A →+* B ↦ h a) hgf).symm)
   have : IsExtension C B := isExtension_of_injective_of_isLocalHom hginj hgloc
   have hres : Function.Surjective (ResidueField.map (algebraMap C B)) := by
-    show Function.Surjective (ResidueField.map g)
+    change Function.Surjective (ResidueField.map g)
     rw [residueField_map_eq_of_residue_comp_eq g e.toRingHom hgres]
     exact e.surjective
   exact ⟨C, hCcomm, hCdom, hCcohen, inferInstance, inferInstance, inferInstance,
@@ -410,7 +408,6 @@ private theorem exists_finite_extension_isWeakSolution_of_cohenTower_fractionRin
   exact exists_finite_extension_isWeakSolution_of_perfectField_of_cohenTower
     p A C B K E L hπA hπC hres hepp (familyTowerSolvable_all_proved p)
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The complete perfect-residue theorem for a Cohen base, with both interposition and the
 prime-degree recursion discharged. -/
 theorem exists_finite_extension_isWeakSolution_of_cohenRing_proved
@@ -452,12 +449,11 @@ private theorem residueFieldOfPowerSeries_residue
     {k : Type*} [Field k] (s : PowerSeries k) :
     PowerSeries.residueFieldOfPowerSeries (residue _ s) =
       PowerSeries.constantCoeff s := by
-  show (RingHom.quotientKerEquivOfSurjective PowerSeries.constantCoeff_surj)
+  change (RingHom.quotientKerEquivOfSurjective PowerSeries.constantCoeff_surj)
     (Ideal.quotEquivOfEq PowerSeries.ker_coeff_eq_max_ideal.symm
       (Ideal.Quotient.mk _ s)) = _
   rw [Ideal.quotEquivOfEq_mk, RingHom.quotientKerEquivOfSurjective_apply_mk]
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem exists_powerSeries_factorization
     (k B : Type u) [Field k] [PerfectField k]
     [CommRing B] [IsDomain B] [IsDiscreteValuationRing B]
@@ -476,17 +472,17 @@ private theorem exists_powerSeries_factorization
   let f : A →+* C := PowerSeries.map ψ
   have hFX : f PowerSeries.X = PowerSeries.X := PowerSeries.map_X ψ
   have hmap : (IsLocalRing.maximalIdeal A).map f = IsLocalRing.maximalIdeal C := by
-    show (IsLocalRing.maximalIdeal (PowerSeries k)).map f =
+    change (IsLocalRing.maximalIdeal (PowerSeries k)).map f =
       IsLocalRing.maximalIdeal (PowerSeries (ResidueField B))
     rw [PowerSeries.maximalIdeal_eq_span_X, PowerSeries.maximalIdeal_eq_span_X,
       Ideal.map_span, Set.image_singleton, hFX]
-  have hfloc : IsLocalHom f := ((local_hom_TFAE f).out 1 3).mpr hmap.le
+  have hfloc : IsLocalHom f := ((local_hom_tfae f).out 1 3).mpr hmap.le
   let : Algebra A C := f.toAlgebra
   have hfinj : Function.Injective f := PowerSeries.map_injective ψ ψ.injective
   have : IsExtension A C := isExtension_of_injective_of_isLocalHom hfinj hfloc
-  have hXC : Irreducible (PowerSeries.X : C) := PowerSeries.X_irreducible
+  have hXC : Irreducible (PowerSeries.X : C) := PowerSeries.irreducible_X
   have hπC : Irreducible (algebraMap A C PowerSeries.X) := by
-    show Irreducible (f PowerSeries.X)
+    change Irreducible (f PowerSeries.X)
     rw [hFX]
     exact hXC
   have hweak : IsWeaklyUnramified A C :=
@@ -495,8 +491,8 @@ private theorem exists_powerSeries_factorization
     PerfectField.of_ringEquiv (PowerSeries.residueFieldOfPowerSeries (k := k)).symm
   have hfs : RingHom.FormallySmoothNAdic.{u} (algebraMap A C)
       (IsLocalRing.maximalIdeal C) :=
-    (formallySmooth_iff_weaklyUnramified_and_isSeparableExtension A C).mpr
-      ⟨hweak, Algebra.isSeparableExtension_of_perfectField _ _⟩
+    (formallySmooth_iff_weaklyUnramified_and_isTranscendentalSeparable A C).mpr
+      ⟨hweak, Algebra.isTranscendentalSeparable_of_perfectField _ _⟩
   obtain ⟨g, hgf, hg⟩ := exists_lift_to_residueField (algebraMap A C)
     (IsLocalRing.maximalIdeal C) hfs (algebraMap A B)
     (PowerSeries.constantCoeff : C →+* ResidueField B) (by
@@ -520,7 +516,7 @@ private theorem exists_powerSeries_factorization
   have hgloc : IsLocalHom g :=
     isLocalHom_of_residue_comp_eq g PowerSeries.residueFieldOfPowerSeries.toRingHom hgres
   have hginj : Function.Injective g := injective_of_uniformizer_ne_zero g
-    PowerSeries.X_irreducible (by
+    PowerSeries.irreducible_X (by
       have h := congrArg (fun h : A →+* B ↦ h PowerSeries.X) hgf
       have hX : g PowerSeries.X = algebraMap A B PowerSeries.X := by
         change g (f PowerSeries.X) = algebraMap A B PowerSeries.X at h
@@ -533,13 +529,12 @@ private theorem exists_powerSeries_factorization
     (fun a ↦ (congrArg (fun h : A →+* B ↦ h a) hgf).symm)
   have : IsExtension C B := isExtension_of_injective_of_isLocalHom hginj hgloc
   have hres : Function.Surjective (ResidueField.map (algebraMap C B)) := by
-    show Function.Surjective (ResidueField.map g)
+    change Function.Surjective (ResidueField.map g)
     rw [residueField_map_eq_of_residue_comp_eq g _ hgres]
     exact PowerSeries.residueFieldOfPowerSeries.surjective
   exact ⟨inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
     hπC, hres⟩
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Let `B` be a complete discrete valuation ring extending `k⟦X⟧`, with `k` a perfect field of
 characteristic `p`, satisfying Epp's condition. Then some finite extension `K₁` of the fraction
 field `K` of `k⟦X⟧` yields a weak solution for `B` over `k⟦X⟧`. -/
@@ -576,7 +571,7 @@ theorem exists_finite_extension_isWeakSolution_of_powerSeries_proved
     (f := (PowerSeries.residueFieldOfPowerSeries (k := k)).symm.toRingHom)
     PowerSeries.residueFieldOfPowerSeries.symm.injective p
   exact exists_finite_extension_isWeakSolution_of_cohenTower_fractionRing
-    p A C B K L PowerSeries.X_irreducible hπC hres hepp
+    p A C B K L PowerSeries.irreducible_X hπC hres hepp
 
 /-- The perfect core of the residue field lifts to a Cohen subring in mixed characteristic. -/
 @[sga "7 IX 12.8" "special case"]
@@ -623,17 +618,17 @@ private theorem exists_powerSeries_perfectCore_subring
   let φ : PowerSeries k →+* A :=
     e.toRingHom.comp (PowerSeries.map k.subtype)
   have hφX : φ PowerSeries.X = π := by
-    show e (PowerSeries.map k.subtype PowerSeries.X) = π
+    change e (PowerSeries.map k.subtype PowerSeries.X) = π
     rw [PowerSeries.map_X, heX]
   have hφinj : Function.Injective φ :=
     e.injective.comp (PowerSeries.map_injective k.subtype k.subtype.injective)
   have hφloc : IsLocalHom φ := by
-    apply ((local_hom_TFAE φ).out 1 3).mpr
+    apply ((local_hom_tfae φ).out 1 3).mpr
     rw [PowerSeries.maximalIdeal_eq_span_X, Ideal.map_span, Set.image_singleton,
       hφX, ← hπ.maximalIdeal_eq]
   refine ⟨φ, hφX, hφinj, hφloc, ?_⟩
   ext c
-  show residue A (e (PowerSeries.map k.subtype (PowerSeries.C c))) = c
+  change residue A (e (PowerSeries.map k.subtype (PowerSeries.C c))) = c
   rw [PowerSeries.map_C, heC]
   rfl
 
@@ -660,11 +655,11 @@ private theorem eppCondition_of_perfectCore_base
       (algebraMap (ResidueField A) (ResidueField B)).comp
         (perfectCore (ResidueField A) p).subtype := by
     ext z
-    show algebraMap (ResidueField R) (ResidueField B) (e.symm z) =
+    change algebraMap (ResidueField R) (ResidueField B) (e.symm z) =
       algebraMap (ResidueField A) (ResidueField B) (z : ResidueField A)
     rw [IsScalarTower.algebraMap_apply (ResidueField R) (ResidueField A)
       (ResidueField B)]
-    show algebraMap (ResidueField A) (ResidueField B)
+    change algebraMap (ResidueField A) (ResidueField B)
       (ResidueField.map (algebraMap R A) (e.symm z)) = _
     rw [hmap]
     simp
@@ -710,35 +705,33 @@ private theorem isSeparable_adjoin_of_tensor_factor
       · apply IntermediateField.adjoin_le_iff.mpr
         intro x hx
         have hx' : x = α := Set.mem_singleton_iff.mp hx
-        show IsSeparable P (e x)
+        change IsSeparable P (e x)
         rw [hx']
         have hα : e α ∈ P := IntermediateField.subset_adjoin K {e α} (Set.mem_singleton _)
         simpa only [IntermediateField.algebraMap_apply] using
           (isSeparable_algebraMap (F := P) (K := F) ⟨e α, hα⟩)
       · intro x hx
-        show IsSeparable P (e x)
+        change IsSeparable P (e x)
         exact (hx.map e e.injective).tower_top P
     exact hle (hgen ▸ IntermediateField.mem_top)
   refine ⟨fun x ↦ ?_⟩
   obtain ⟨z, rfl⟩ := hg x
-  show g z ∈ T
+  change g z ∈ T
   induction z with
-  | zero => simpa only [map_zero] using T.zero_mem
   | add x y hx hy => simpa only [map_add] using T.add_mem hx hy
   | tmul a b =>
     have ha : algebraMap K F a ∈ T := by
-      show IsSeparable P (algebraMap K F a)
+      change IsSeparable P (algebraMap K F a)
       rw [IsScalarTower.algebraMap_apply K P F]
       exact isSeparable_algebraMap _
     have he : g (a ⊗ₜ[k] b) = algebraMap K F a * e b := by
       rw [← Algebra.smul_def]
-      show g.toLinearMap (a ⊗ₜ[k] b) = a • g.toLinearMap (1 ⊗ₜ[k] b)
+      change g.toLinearMap (a ⊗ₜ[k] b) = a • g.toLinearMap (1 ⊗ₜ[k] b)
       rw [← g.toLinearMap.map_smul, TensorProduct.smul_tmul']
       simp
     rw [he]
     exact T.mul_mem ha (hall b)
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The complete equal-characteristic case over an arbitrary residue field, with the condition-(b)
 data retained for descent from the completion. -/
 theorem exists_finite_extension_isWeakSolution_of_complete_equalCharacteristic_proved
@@ -819,7 +812,7 @@ theorem exists_finite_extension_isWeakSolution_of_complete_equalCharacteristic_p
     rw [PowerSeries.maximalIdeal_eq_span_X]
     infer_instance
   obtain ⟨n, α, hαpow, hαmin, hαsep⟩ := exists_pow_eq_and_isSeparable_adjoin
-    (A := R) (K := k) (M := E) p PowerSeries.X PowerSeries.X_irreducible
+    (A := R) (K := k) (M := E) p PowerSeries.X PowerSeries.irreducible_X
   have hgen : IntermediateField.adjoin k {α} ⊔ separableClosure k E = ⊤ := by
     have h := congrArg (IntermediateField.restrictScalars k)
       (separableClosure.adjoin_eq_of_isAlgebraic_of_isSeparable
@@ -840,7 +833,7 @@ theorem exists_finite_extension_isWeakSolution_of_complete_equalCharacteristic_p
       _ = algebraMap K F (algebraMap A K π) := by
         rw [← IsScalarTower.algebraMap_apply R k K,
           IsScalarTower.algebraMap_apply R A K]
-        show algebraMap K F (algebraMap A K (φ PowerSeries.X)) = _
+        change algebraMap K F (algebraMap A K (φ PowerSeries.X)) = _
         rw [hφX]
   have hρsep : Algebra.IsSeparable (IntermediateField.adjoin K {ρ}) F :=
     isSeparable_adjoin_of_tensor_factor k K E F α hgen g hg
@@ -857,7 +850,6 @@ theorem exists_finite_extension_isWeakSolution_of_complete_equalCharacteristic_p
   rw [← hpoly]
   rfl
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The complete mixed-characteristic case over an arbitrary residue field. -/
 theorem exists_finite_extension_isWeakSolution_of_complete_mixedCharacteristic_proved
     (p : ℕ) [Fact p.Prime]

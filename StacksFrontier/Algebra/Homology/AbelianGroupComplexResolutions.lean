@@ -72,7 +72,7 @@ variable (K : HomologicalComplex₂ AddCommGrpCat.{u} (ComplexShape.up ℕ) (Com
 
 /-- The term of degree `n` of the product total complex: `∏_{p + q = n} K^{p, q}`. -/
 def productTotalX (n : ℤ) : AddCommGrpCat.{u} :=
-  AddCommGrpCat.of (∀ i : {pq : ℕ × ℤ // (pq.1 : ℤ) + pq.2 = n}, (K.X i.1.1).X i.1.2)
+  AddCommGrpCat.of (∀ i : {pq : ℕ × ℤ // (pq.1 : ℤ) + pq.2 = n}, (K.X i.val.1).X i.val.2)
 
 /-- The component in `K^{p, q}` of the differential of the product total complex. -/
 def productTotalDComp (n : ℤ) (x : K.productTotalX n) :
@@ -106,16 +106,16 @@ lemma productTotalDComp_zero (n : ℤ) (p : ℕ) (q : ℤ) (h : (p : ℤ) + q = 
 /-- The differential of the product total complex. -/
 def productTotalD (n : ℤ) : K.productTotalX n ⟶ K.productTotalX (n + 1) :=
   AddCommGrpCat.ofHom
-    { toFun x i := K.productTotalDComp n x i.1.1 i.1.2 i.2
-      map_zero' := funext fun i => K.productTotalDComp_zero n _ _ i.2
-      map_add' x y := funext fun i => K.productTotalDComp_add n x y _ _ i.2 }
+    { toFun x i := K.productTotalDComp n x i.val.1 i.val.2 i.property
+      map_zero' := funext fun i => K.productTotalDComp_zero n _ _ i.property
+      map_add' x y := funext fun i => K.productTotalDComp_add n x y _ _ i.property }
 
 /-- The component in `K^{p, q}` of the differential of the product total complex applied to `x` is
 `productTotalDComp`. -/
 @[simp]
 lemma productTotalD_apply (n : ℤ) (x : K.productTotalX n)
     (i : {pq : ℕ × ℤ // (pq.1 : ℤ) + pq.2 = n + 1}) :
-    K.productTotalD n x i = K.productTotalDComp n x i.1.1 i.1.2 i.2 :=
+    K.productTotalD n x i = K.productTotalDComp n x i.val.1 i.val.2 i.property :=
   rfl
 
 /-- The component in `K^{0, q}` of the differential of the product total complex is
@@ -220,7 +220,7 @@ lemma toProductTotalComp_succ (n : ℤ) (m : M.X n) (p : ℕ) (q : ℤ)
 /-- The degree `n` component of the map `M^• → Tot_π(K)` induced by `ε : M^• → K^{0, •}`. -/
 def toProductTotalF (n : ℤ) : M.X n ⟶ K.productTotalX n :=
   AddCommGrpCat.ofHom
-    { toFun m i := toProductTotalComp ε n m i.1.1 i.1.2 i.2
+    { toFun m i := toProductTotalComp ε n m i.val.1 i.val.2 i.property
       map_zero' := funext fun ⟨⟨p, q⟩, h⟩ => by cases p <;> simp
       map_add' x y := funext fun ⟨⟨p, q⟩, h⟩ => by cases p <;> simp }
 
@@ -228,7 +228,7 @@ def toProductTotalF (n : ℤ) : M.X n ⟶ K.productTotalX n :=
 `toProductTotalComp`. -/
 @[simp]
 lemma toProductTotalF_apply (n : ℤ) (m : M.X n) (i : {pq : ℕ × ℤ // (pq.1 : ℤ) + pq.2 = n}) :
-    toProductTotalF ε n m i = toProductTotalComp ε n m i.1.1 i.1.2 i.2 :=
+    toProductTotalF ε n m i = toProductTotalComp ε n m i.val.1 i.val.2 i.property :=
   rfl
 
 variable (w : ε ≫ K.d 0 1 = 0)
@@ -572,9 +572,10 @@ private lemma exists_preimage_up_to_boundary (n : ℤ) (x : K.productTotalX (n +
   choose b hb₁ hb₂ using adjusted_step ε w hA hC n x hx
   let Y : ∀ p : ℕ, {a : (K.X p).X (n - p) // IsAdjusted n x p a} := fun p =>
     Nat.rec (motive := fun p => {a : (K.X p).X (n - p) // IsAdjusted n x p a}) ⟨a₀, hI₀⟩
-      (fun p a => ⟨b p a.1 a.2, hb₂ p a.1 a.2⟩) p
+      (fun p a => ⟨b p a.val a.property, hb₂ p a.val a.property⟩) p
   let y : K.productTotalX n := fun i =>
-    ((K.X i.1.1).XIsoOfEq (show n - (i.1.1 : ℤ) = i.1.2 by have := i.2; omega)).hom (Y i.1.1).1
+    ((K.X i.val.1).XIsoOfEq (show n - (i.val.1 : ℤ) = i.val.2 by have := i.property; omega)).hom
+        (Y i.val.1).val
   refine ⟨m, hm, y, ?_⟩
   funext ⟨⟨p, q⟩, h⟩
   change _ = toProductTotalF ε (n + 1) m ⟨(p, q), h⟩ + K.productTotalD n y ⟨(p, q), h⟩
@@ -591,8 +592,8 @@ private lemma exists_preimage_up_to_boundary (n : ℤ) (x : K.productTotalX (n +
       (h' := by push_cast; omega)]
     simp only [toProductTotalF_apply, toProductTotalComp_succ, y,
       HomologicalComplex.XIsoOfEq_rfl, Iso.refl_hom, ConcreteCategory.id_apply, zero_add]
-    change _ = (K.d p (p + 1)).f (n - p) (Y p).1 +
-      (-1 : ℤ) ^ (p + 1) • (K.X (p + 1)).d (n - (p + 1 : ℕ)) (n - p) (b p (Y p).1 (Y p).2)
+    change _ = (K.d p (p + 1)).f (n - p) (Y p).val +
+      (-1 : ℤ) ^ (p + 1) • (K.X (p + 1)).d (n - (p + 1 : ℕ)) (n - p) (b p (Y p).val (Y p).property)
     rw [hb₁, add_sub_cancel]
 
 include hA hC in

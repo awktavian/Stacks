@@ -86,7 +86,7 @@ private theorem isJ0_of_isJ1_of_isRegularRingHom_of_faithfullyFlat
       · exact (Set.ext_iff.mp hJ ⟨P, hP⟩).mpr hJP
     · obtain ⟨x, hxJ, d, hd, rfl⟩ := Set.not_disjoint_iff.mp hdisj
       exact ⟨d, mem_nonZeroDivisors_iff_ne_zero.mp hd, hxJ⟩
-  refine ⟨(PrimeSpectrum.basicOpen d).1, (PrimeSpectrum.basicOpen d).2,
+  refine ⟨(PrimeSpectrum.basicOpen d).carrier, (PrimeSpectrum.basicOpen d).is_open',
     ⟨⟨⊥, inferInstance⟩, by simpa [PrimeSpectrum.mem_basicOpen] using hd0⟩, fun x hx => ?_⟩
   by_contra hns
   obtain ⟨q, hq, hqp⟩ :=

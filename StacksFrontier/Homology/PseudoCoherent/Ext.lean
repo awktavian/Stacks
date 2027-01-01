@@ -20,6 +20,9 @@ public import Mathlib.RingTheory.Finiteness.Projective
 public import StacksFrontier.Algebra.Homology.PseudoCoherent
 public import StacksFrontier.Homology.HomologyColimit
 public import StacksFrontier.Homology.PseudoCoherent.Basic
+public import Mathlib.CategoryTheory.Abelian.FunctorCategory
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
+public import Mathlib.CategoryTheory.Limits.Preserves.FunctorCategory
 
 @[expose] public section
 
@@ -525,7 +528,7 @@ private lemma homologyExtAddEquiv_naturality {R : Type u} [Ring R]
     simp only [ConcreteCategory.comp_apply] at h1 h2 h3
     refine h1.trans ?_
     refine h2.trans ?_
-    change ((HomologicalComplex.iCycles H n) z).comp _ (add_zero n) = a.1.comp _ (add_zero n)
+    change ((HomologicalComplex.iCycles H n) z).comp _ (add_zero n) = a.val.comp _ (add_zero n)
     congr 1
   simp only [homologyExtAddEquiv, AddEquiv.trans_apply]
   have hnat := ConcreteCategory.congr_hom
@@ -1272,10 +1275,6 @@ end PseudoCoherenceCriterion
 
 section DetectingCohomology
 
--- The `sc`/`sc'` normalisations for `HomologicalComplex.single` below close by `rfl` only
--- under the pre-4.x defeq transparency behaviour.
-set_option backward.isDefEq.respectTransparency false
-
 /-- A chain map is injective on derived-category cohomology exactly when it is injective on
 cochain cohomology. -/
 private lemma monoHomologyQMapIff {R : Type u} [Ring R]
@@ -1283,34 +1282,9 @@ private lemma monoHomologyQMapIff {R : Type u} [Ring R]
     Mono ((DerivedCategory.homologyFunctor (ModuleCat.{v} R) i).map
       (DerivedCategory.Q.map f)) ↔
         Mono ((HomologicalComplex.homologyFunctor (ModuleCat.{v} R)
-          (ComplexShape.up ℤ) i).map f) := by
-  let e := DerivedCategory.homologyFunctorFactors (ModuleCat.{v} R) i
-  have hn := e.hom.naturality f
-  dsimp at hn
-  constructor <;> intro h
-  · rw [show (HomologicalComplex.homologyFunctor (ModuleCat.{v} R)
-          (ComplexShape.up ℤ) i).map f =
-        e.inv.app E ≫ (DerivedCategory.homologyFunctor (ModuleCat.{v} R) i).map
-          (DerivedCategory.Q.map f) ≫ e.hom.app F by
-      calc
-        _ = e.inv.app E ≫ (e.hom.app E ≫
-            (HomologicalComplex.homologyFunctor (ModuleCat.{v} R)
-              (ComplexShape.up ℤ) i).map f) := by simp
-        _ = e.inv.app E ≫ ((DerivedCategory.homologyFunctor
-            (ModuleCat.{v} R) i).map (DerivedCategory.Q.map f) ≫ e.hom.app F) := by rw [hn]
-        _ = _ := rfl]
-    infer_instance
-  · rw [show (DerivedCategory.homologyFunctor (ModuleCat.{v} R) i).map
-          (DerivedCategory.Q.map f) =
-        e.hom.app E ≫ (HomologicalComplex.homologyFunctor (ModuleCat.{v} R)
-          (ComplexShape.up ℤ) i).map f ≫ e.inv.app F by
-      calc
-        _ = ((DerivedCategory.homologyFunctor (ModuleCat.{v} R) i).map
-            (DerivedCategory.Q.map f) ≫ e.hom.app F) ≫ e.inv.app F := by simp
-        _ = (e.hom.app E ≫ (HomologicalComplex.homologyFunctor
-            (ModuleCat.{v} R) (ComplexShape.up ℤ) i).map f) ≫ e.inv.app F := by rw [hn]
-        _ = _ := by rw [Category.assoc]]
-    infer_instance
+          (ComplexShape.up ℤ) i).map f) :=
+  (MorphismProperty.monomorphisms _).arrow_iso_iff
+    (Arrow.isoOfNatIso (DerivedCategory.homologyFunctorFactors (ModuleCat.{v} R) i) (Arrow.mk f))
 
 /-- **Stacks 0G8Y.** For every degree `i`, the degree-`i` cohomology of a pseudo-coherent
 object of `D(R)` embeds in a finitely presented `R`-module, and the embedding is induced by a

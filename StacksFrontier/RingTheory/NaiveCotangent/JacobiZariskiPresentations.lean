@@ -192,7 +192,7 @@ omit [IsScalarTower R S T] in
 theorem liftBaseChange_cotangentMap_comp (h : P.Hom Q) (h' : Q.Hom Q') :
     Extension.Cotangent.map h' ∘ₗ (Extension.Cotangent.map h).liftBaseChange T =
       (Extension.Cotangent.map (h'.comp h)).liftBaseChange T := by
-  rw [LinearMap.liftBaseChange_comp, Extension.Cotangent.map_comp]
+  rw [LinearMap.comp_liftBaseChange, Extension.Cotangent.map_comp]
 
 omit [IsScalarTower R S T] in
 /-- The degree-`0` half of
@@ -200,7 +200,7 @@ omit [IsScalarTower R S T] in
 theorem liftBaseChange_cotangentSpaceMap_comp (h : P.Hom Q) (h' : Q.Hom Q') :
     Extension.CotangentSpace.map h' ∘ₗ (Extension.CotangentSpace.map h).liftBaseChange T =
       (Extension.CotangentSpace.map (h'.comp h)).liftBaseChange T := by
-  rw [LinearMap.liftBaseChange_comp, Extension.CotangentSpace.map_comp]
+  rw [LinearMap.comp_liftBaseChange, Extension.CotangentSpace.map_comp]
 
 omit [IsScalarTower R S T] in
 /-- **Stacks 00S1 (3) for the base-changed comparison.**  The base-changed comparison
@@ -366,7 +366,7 @@ theorem exists_cycle_of_exact_onH₁ (f : ChainMap X Y) (g : ChainMap Y Z)
     ∃ x : X.X₁, X.d x = 0 ∧ f.f₁ x = y := by
   have hmem : y ∈ H₁ Y := LinearMap.mem_ker.mpr hy
   obtain ⟨x, hx⟩ := (h ⟨y, hmem⟩).1 (Subtype.ext ((onH₁_coe g ⟨y, hmem⟩).trans hgy))
-  exact ⟨(x : X.X₁), LinearMap.mem_ker.mp x.2,
+  exact ⟨(x : X.X₁), LinearMap.mem_ker.mp x.property,
     (onH₁_coe f x).symm.trans (congrArg Subtype.val hx)⟩
 
 /-- **Exactness at `H₀`, elementwise.**  An element of the degree-`0` term of the middle complex

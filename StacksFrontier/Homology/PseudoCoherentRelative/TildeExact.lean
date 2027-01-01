@@ -87,7 +87,7 @@ variable {R : CommRingCat.{u}}
 theorem isUnit_algebraMap_powers (g : R) (M : (Spec R).Modules) (x : Submonoid.powers g) :
     IsUnit ((algebraMap R (Module.End R
       ((modulesSpecToSheaf.obj M).presheaf.obj (op (basicOpen g))))) (x : R)) := by
-  obtain ⟨n, hn⟩ := x.2
+  obtain ⟨n, hn⟩ := x.property
   simp only at hn
   rw [show (x : R) = g ^ n from hn.symm, map_pow]
   exact (Scheme.Modules.isUnit_algebraMap_end_of_le_basicOpen (M := M) g le_rfl).pow n

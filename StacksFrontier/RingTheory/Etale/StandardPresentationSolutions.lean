@@ -111,33 +111,33 @@ variable {P} (g : R →+* A)
 variables under a point `φ` of the presentation. -/
 theorem eval₂Hom_eq_comp_mk (φ : HomOver P g) :
     MvPolynomial.eval₂Hom g
-        (fun i => φ.1 (Ideal.Quotient.mk (Ideal.span (Set.range P)) (MvPolynomial.X i))) =
-      φ.1.comp (Ideal.Quotient.mk (Ideal.span (Set.range P))) := by
+        (fun i => φ.val (Ideal.Quotient.mk (Ideal.span (Set.range P)) (MvPolynomial.X i))) =
+      φ.val.comp (Ideal.Quotient.mk (Ideal.span (Set.range P))) := by
   refine MvPolynomial.ringHom_ext (fun r => ?_) (fun i => ?_)
   · rw [MvPolynomial.eval₂Hom_C]
-    exact (congrFun (congrArg (fun f : R →+* A => (f : R → A)) φ.2) r).symm
+    exact (congrFun (congrArg (fun f : R →+* A => (f : R → A)) φ.property) r).symm
   · rw [MvPolynomial.eval₂Hom_X']
     rfl
 
 /-- **The solution named by a point of the presentation**: the images of the variables. -/
 def solutionOfHomOver (φ : HomOver P g) : {a : Fin n → A // IsSolution P g a} :=
-  ⟨fun i => φ.1 (Ideal.Quotient.mk (Ideal.span (Set.range P)) (MvPolynomial.X i)), fun j => by
+  ⟨fun i => φ.val (Ideal.Quotient.mk (Ideal.span (Set.range P)) (MvPolynomial.X i)), fun j => by
     rw [show MvPolynomial.eval
-          (fun i => φ.1 (Ideal.Quotient.mk (Ideal.span (Set.range P)) (MvPolynomial.X i)))
+          (fun i => φ.val (Ideal.Quotient.mk (Ideal.span (Set.range P)) (MvPolynomial.X i)))
           (MvPolynomial.map g (P j)) =
         MvPolynomial.eval₂Hom g
-          (fun i => φ.1 (Ideal.Quotient.mk (Ideal.span (Set.range P)) (MvPolynomial.X i)))
+          (fun i => φ.val (Ideal.Quotient.mk (Ideal.span (Set.range P)) (MvPolynomial.X i)))
           (P j) from MvPolynomial.eval_map _ _ _, eval₂Hom_eq_comp_mk g φ,
-      show (φ.1.comp (Ideal.Quotient.mk (Ideal.span (Set.range P)))) (P j) =
-        φ.1 (Ideal.Quotient.mk (Ideal.span (Set.range P)) (P j)) from rfl,
+      show (φ.val.comp (Ideal.Quotient.mk (Ideal.span (Set.range P)))) (P j) =
+        φ.val (Ideal.Quotient.mk (Ideal.span (Set.range P)) (P j)) from rfl,
       quotientSpanRange_mk_eq_zero, map_zero]⟩
 
 /-- The `i`-th coordinate of the solution named by `φ` is the image under `φ` of the class of the
 variable `X i`. -/
 @[simp]
 theorem solutionOfHomOver_coe (φ : HomOver P g) (i : Fin n) :
-    (solutionOfHomOver g φ).1 i =
-      φ.1 (Ideal.Quotient.mk (Ideal.span (Set.range P)) (MvPolynomial.X i)) :=
+    (solutionOfHomOver g φ).val i =
+      φ.val (Ideal.Quotient.mk (Ideal.span (Set.range P)) (MvPolynomial.X i)) :=
   rfl
 
 /-- The defining ideal of the presentation is killed by evaluation at a solution. -/
@@ -154,15 +154,15 @@ theorem span_range_le_ker_eval₂Hom {a : Fin n → A} (ha : IsSolution P g a) :
 quotient exactly because the defining polynomials vanish at the solution. -/
 def eval₂HomQuotient (a : {a : Fin n → A // IsSolution P g a}) :
     (MvPolynomial (Fin n) R ⧸ Ideal.span (Set.range P)) →+* A :=
-  Ideal.Quotient.lift (Ideal.span (Set.range P)) (MvPolynomial.eval₂Hom g a.1)
-    (fun _ hx => span_range_le_ker_eval₂Hom g a.2 hx)
+  Ideal.Quotient.lift (Ideal.span (Set.range P)) (MvPolynomial.eval₂Hom g a.val)
+    (fun _ hx => span_range_le_ker_eval₂Hom g a.property hx)
 
 /-- Evaluation at a solution, on the class of a polynomial `p`, is `eval₂Hom g a p`. -/
 @[simp]
 theorem eval₂HomQuotient_mk (a : {a : Fin n → A // IsSolution P g a})
     (p : MvPolynomial (Fin n) R) :
     eval₂HomQuotient g a (Ideal.Quotient.mk (Ideal.span (Set.range P)) p) =
-      MvPolynomial.eval₂Hom g a.1 p :=
+      MvPolynomial.eval₂Hom g a.val p :=
   Ideal.Quotient.lift_mk _ _ _
 
 /-- **The point of the presentation named by a solution**: evaluation at the solution. -/
@@ -176,8 +176,8 @@ def homOverOfSolution (a : {a : Fin n → A // IsSolution P g a}) : HomOver P g 
 @[simp]
 theorem homOverOfSolution_apply_mk (a : {a : Fin n → A // IsSolution P g a})
     (p : MvPolynomial (Fin n) R) :
-    (homOverOfSolution g a).1 (Ideal.Quotient.mk (Ideal.span (Set.range P)) p) =
-      MvPolynomial.eval₂Hom g a.1 p :=
+    (homOverOfSolution g a).val (Ideal.Quotient.mk (Ideal.span (Set.range P)) p) =
+      MvPolynomial.eval₂Hom g a.val p :=
   eval₂HomQuotient_mk g a p
 
 /-- **The points of a standard presentation are the solutions of its equations.** For a ring map
@@ -220,13 +220,13 @@ variable {P} {A' : Type w} [CommRing A']
 /-- Postcomposing a point of the presentation with a ring map `ψ : A ⟶ A'` is a point over the
 composite structure map. -/
 def homOverMap (g : R →+* A) (ψ : A →+* A') (φ : HomOver P g) : HomOver P (ψ.comp g) :=
-  ⟨ψ.comp φ.1, by rw [RingHom.comp_assoc, φ.2]⟩
+  ⟨ψ.comp φ.val, by rw [RingHom.comp_assoc, φ.property]⟩
 
 /-- **The identification is natural.**  The solution named by a point postcomposed with `ψ` is
 the image under `ψ` of the solution named by the point, coordinatewise. -/
 theorem solutionOfHomOver_homOverMap (g : R →+* A) (ψ : A →+* A') (φ : HomOver P g) :
-    (solutionOfHomOver (ψ.comp g) (homOverMap g ψ φ)).1 =
-      fun i => ψ ((solutionOfHomOver g φ).1 i) :=
+    (solutionOfHomOver (ψ.comp g) (homOverMap g ψ φ)).val =
+      fun i => ψ ((solutionOfHomOver g φ).val i) :=
   rfl
 
 /-- The image of a solution under a ring map is a solution of the transported system. -/
@@ -267,25 +267,25 @@ theorem bijective_homOverMap_of_etale
     [Algebra.Etale R' (MvPolynomial (Fin n) R' ⧸ Ideal.span (Set.range P))] :
     Function.Bijective
       (fun p : HomOver P (RingHom.id R') =>
-        (⟨φ.comp p.1, by rw [RingHom.comp_assoc, p.2, RingHom.comp_id]⟩ :
+        (⟨φ.comp p.val, by rw [RingHom.comp_assoc, p.property, RingHom.comp_id]⟩ :
           HomOver P φ)) := by
   have hbij := bijOn_solutions_of_etale φ hφ n P
   set G : {a : Fin n → R' // IsSolution P (RingHom.id R') a} →
       {s : Fin n → S' // IsSolution P φ s} := fun a =>
-    ⟨fun i => φ (a.1 i), hbij.1 ((isSolution_id_iff P a.1).1 a.2)⟩ with hGdef
+    ⟨fun i => φ (a.val i), hbij.1 ((isSolution_id_iff P a.val).1 a.property)⟩ with hGdef
   have key : ∀ p : HomOver P (RingHom.id R'),
       quotientSpanRangeHomOverEquiv φ
-          (⟨φ.comp p.1, by rw [RingHom.comp_assoc, p.2, RingHom.comp_id]⟩ : HomOver P φ) =
+          (⟨φ.comp p.val, by rw [RingHom.comp_assoc, p.property, RingHom.comp_id]⟩ : HomOver P φ) =
         G (quotientSpanRangeHomOverEquiv (RingHom.id R') p) := fun _ => rfl
   have hGinj : Function.Injective G := by
     intro a b hab
-    refine Subtype.ext (hbij.2.1 ((isSolution_id_iff P a.1).1 a.2)
-      ((isSolution_id_iff P b.1).1 b.2) (funext fun i => ?_))
+    refine Subtype.ext (hbij.2.1 ((isSolution_id_iff P a.val).1 a.property)
+      ((isSolution_id_iff P b.val).1 b.property) (funext fun i => ?_))
     exact congrFun (congrArg Subtype.val hab) i
   have hGsurj : Function.Surjective G := by
     intro s
-    obtain ⟨a, ha, hae⟩ := hbij.2.2 (show s.1 ∈ {t : Fin n → S' |
-      ∀ j, MvPolynomial.eval t (MvPolynomial.map φ (P j)) = 0} from s.2)
+    obtain ⟨a, ha, hae⟩ := hbij.2.2 (show s.val ∈ {t : Fin n → S' |
+      ∀ j, MvPolynomial.eval t (MvPolynomial.map φ (P j)) = 0} from s.property)
     exact ⟨⟨a, (isSolution_id_iff P a).2 ha⟩, Subtype.ext hae⟩
   refine ⟨fun p q hpq => ?_, fun r => ?_⟩
   · refine (quotientSpanRangeHomOverEquiv (P := P) (RingHom.id R')).injective (hGinj ?_)

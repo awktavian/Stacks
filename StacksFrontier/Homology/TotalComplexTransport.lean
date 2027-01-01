@@ -155,23 +155,23 @@ public lemma isIso_totalMapf (n : I₁₂)
     (isColimitOfPreserves Φ
       (K.toGradedObject.isColimitCofanMapObj (ComplexShape.π c₁ c₂ c₁₂) n))
   let ι' : ∀ i : ↥(ComplexShape.π c₁ c₂ c₁₂ ⁻¹' {n}),
-      Φ.obj ((K.X i.1.1).X i.1.2) ⟶ ((mapBicomplex Φ K).total c₁₂).X n :=
-    fun i => (mapBicomplex Φ K).ιTotal c₁₂ i.1.1 i.1.2 n i.2
+      Φ.obj ((K.X i.val.1).X i.val.2) ⟶ ((mapBicomplex Φ K).total c₁₂).X n :=
+    fun i => (mapBicomplex Φ K).ιTotal c₁₂ i.val.1 i.val.2 n i.property
   let ψ : Φ.obj ((K.total c₁₂).X n) ⟶ ((mapBicomplex Φ K).total c₁₂).X n :=
     Cofan.IsColimit.desc hc ι'
   have hψ : ∀ i : ↥(ComplexShape.π c₁ c₂ c₁₂ ⁻¹' {n}),
-      Φ.map (K.ιTotal c₁₂ i.1.1 i.1.2 n i.2) ≫ ψ =
-        (mapBicomplex Φ K).ιTotal c₁₂ i.1.1 i.1.2 n i.2 :=
+      Φ.map (K.ιTotal c₁₂ i.val.1 i.val.2 n i.property) ≫ ψ =
+        (mapBicomplex Φ K).ιTotal c₁₂ i.val.1 i.val.2 n i.property :=
     fun i => Cofan.IsColimit.fac hc _ i
   refine ⟨ψ, ?_, ?_⟩
   · refine HomologicalComplex₂.total.hom_ext c₁₂ (fun i₁ i₂ h => ?_)
     rw [Category.comp_id, ι_totalMapf_assoc]
     exact hψ ⟨(i₁, i₂), h⟩
   · refine Cofan.IsColimit.hom_ext hc _ _ (fun i => ?_)
-    show Φ.map (K.ιTotal c₁₂ i.1.1 i.1.2 n i.2) ≫ ψ ≫ totalMapf Φ K n =
-      Φ.map (K.ιTotal c₁₂ i.1.1 i.1.2 n i.2) ≫ 𝟙 _
+    change Φ.map (K.ιTotal c₁₂ i.val.1 i.val.2 n i.property) ≫ ψ ≫ totalMapf Φ K n =
+      Φ.map (K.ιTotal c₁₂ i.val.1 i.val.2 n i.property) ≫ 𝟙 _
     rw [← Category.assoc, hψ i, Category.comp_id]
-    exact ι_totalMapf Φ K n _ _ i.2
+    exact ι_totalMapf Φ K n _ _ i.property
 
 /-- **An additive functor preserving the antidiagonal coproducts commutes with totalisation:**
 `Tot(Φ(K)) ≅ Φ(Tot(K))`. -/
@@ -199,13 +199,13 @@ public theorem totalMap_naturality {L : HomologicalComplex₂ D c₁ c₂} [L.Ha
   intro n
   apply HomologicalComplex₂.total.hom_ext c₁₂
   intro i₁ i₂ h
-  show (mapBicomplex Φ K).ιTotal c₁₂ i₁ i₂ n h ≫
+  change (mapBicomplex Φ K).ιTotal c₁₂ i₁ i₂ n h ≫
       ((HomologicalComplex₂.total.map _ c₁₂).f n ≫ totalMapf Φ L n) =
     (mapBicomplex Φ K).ιTotal c₁₂ i₁ i₂ n h ≫
       (totalMapf Φ K n ≫ Φ.map ((HomologicalComplex₂.total.map f c₁₂).f n))
   rw [← Category.assoc, HomologicalComplex₂.ιTotal_map, Category.assoc, ι_totalMapf,
     ← Category.assoc, ι_totalMapf]
-  show Φ.map ((f.f i₁).f i₂) ≫ Φ.map (L.ιTotal c₁₂ i₁ i₂ n h) =
+  change Φ.map ((f.f i₁).f i₂) ≫ Φ.map (L.ιTotal c₁₂ i₁ i₂ n h) =
     Φ.map (K.ιTotal c₁₂ i₁ i₂ n h) ≫ Φ.map ((HomologicalComplex₂.total.map f c₁₂).f n)
   rw [← Φ.map_comp, ← Φ.map_comp, HomologicalComplex₂.ιTotal_map]
 
@@ -342,7 +342,7 @@ public lemma ι_mapBifunctorTotalIso_hom (p : I₁) (q : I₂) (n : I₁₂)
         (((F.mapBifunctorHomologicalComplex c₁ c₂).obj K).obj L)).inv.f n =
       (HomologicalComplex₂.mapBicomplex Φ
         (((F.mapBifunctorHomologicalComplex c₁ c₂).obj K).obj L)).ιTotal c p q n h := by
-    show Φ.map ((((F.mapBifunctorHomologicalComplex c₁ c₂).obj K).obj L).ιTotal c p q n h) ≫
+    change Φ.map ((((F.mapBifunctorHomologicalComplex c₁ c₂).obj K).obj L).ιTotal c p q n h) ≫
       _ = _
     rw [← HomologicalComplex₂.ι_totalMapf Φ
       (((F.mapBifunctorHomologicalComplex c₁ c₂).obj K).obj L) (c₁₂ := c) n p q h,

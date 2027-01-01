@@ -242,28 +242,28 @@ private def homEquivAnnihilator {R P N : Type*} [CommRing R]
     obtain ⟨r, rfl⟩ := hf p
     rw [map_eq_smul_map_one f, g.map_smul, h.map_smul, he']
   · intro z
-    let g : R →ₗ[R] N := (LinearMap.id : R →ₗ[R] R).smulRight z.1
+    let g : R →ₗ[R] N := (LinearMap.id : R →ₗ[R] R).smulRight z.val
     have hg : LinearMap.ker f ≤ LinearMap.ker g := by
       intro r hr
-      exact (hT z.1).mp z.2 r hr
+      exact (hT z.val).mp z.property r hr
     let h := (f.ker.liftQ g hg).comp (f.quotKerEquivOfSurjective hf).symm.toLinearMap
     refine ⟨h, Subtype.ext ?_⟩
-    change h (f 1) = z.1
-    change f.ker.liftQ g hg ((f.quotKerEquivOfSurjective hf).symm (f 1)) = z.1
+    change h (f 1) = z.val
+    change f.ker.liftQ g hg ((f.quotKerEquivOfSurjective hf).symm (f 1)) = z.val
     rw [LinearMap.quotKerEquivOfSurjective_symm_apply, Submodule.liftQ_apply]
-    exact one_smul R z.1
+    exact one_smul R z.val
 
 private theorem homEquivAnnihilator_apply {R P N : Type*} [CommRing R]
     [AddCommGroup P] [Module R P] [AddCommGroup N] [Module R N]
     (f : R →ₗ[R] P) (hf : Function.Surjective f) (T : Submodule R N)
     (hT : ∀ z : N, z ∈ T ↔ ∀ r : R, f r = 0 → r • z = 0)
-    (g : P →ₗ[R] N) : (homEquivAnnihilator f hf T hT g).1 = g (f 1) := rfl
+    (g : P →ₗ[R] N) : (homEquivAnnihilator f hf T hT g).val = g (f 1) := rfl
 
 private theorem homEquivAnnihilator_symm_apply {R P N : Type*} [CommRing R]
     [AddCommGroup P] [Module R P] [AddCommGroup N] [Module R N]
     (f : R →ₗ[R] P) (hf : Function.Surjective f) (T : Submodule R N)
     (hT : ∀ z : N, z ∈ T ↔ ∀ r : R, f r = 0 → r • z = 0)
-    (z : T) (r : R) : (homEquivAnnihilator f hf T hT).symm z (f r) = r • z.1 := by
+    (z : T) (r : R) : (homEquivAnnihilator f hf T hT).symm z (f r) = r • z.val := by
   have h := congrArg Subtype.val ((homEquivAnnihilator f hf T hT).apply_symm_apply z)
   rw [homEquivAnnihilator_apply] at h
   rw [map_eq_smul_map_one f, LinearMap.map_smul, h]
@@ -281,13 +281,13 @@ private theorem extTwoEquivQuotient {R M N : Type u} [CommRing R]
   let q : R →ₗ[R] p.ker := g.codRestrict p.ker (fun r => (hgp (g r)).mpr ⟨r, rfl⟩)
   have hq : Function.Surjective q := by
     intro z
-    obtain ⟨r, hr⟩ := (hgp z.1).mp z.2
+    obtain ⟨r, hr⟩ := (hgp z.val).mp z.property
     exact ⟨r, Subtype.ext hr⟩
   let f : R →ₗ[R] q.ker := (LinearMap.lsmul R R x).codRestrict q.ker
     fun r => Subtype.ext ((hxg _).mpr ⟨r, rfl⟩)
   have hf : Function.Surjective f := by
     intro z
-    obtain ⟨r, hr⟩ := (hxg z.1).mp (congrArg Subtype.val z.2)
+    obtain ⟨r, hr⟩ := (hxg z.val).mp (congrArg Subtype.val z.property)
     exact ⟨r, Subtype.ext hr⟩
   have hTf : ∀ z : N, z ∈ T ↔ ∀ r : R, f r = 0 → r • z = 0 := by
     intro z
@@ -314,16 +314,16 @@ private theorem extTwoEquivQuotient {R M N : Type u} [CommRing R]
   have hH : Function.Surjective H := hd.comp e.symm.surjective
   have hker : H.ker = (LinearMap.range (LinearMap.lsmul R N x)).comap T.subtype := by
     ext z
-    change H z = 0 ↔ ∃ m : N, x • m = z.1
+    change H z = 0 ↔ ∃ m : N, x • m = z.val
     change d (e.symm z) = 0 ↔ _
     rw [hd0]
     constructor
     · rintro ⟨b, hb⟩
       refine ⟨b 1, ?_⟩
-      have he := congrArg (fun a => (e a).1) hb
-      change b ((f 1).1) = (e (e.symm z)).1 at he
+      have he := congrArg (fun a => (e a).val) hb
+      change b ((f 1).val) = (e (e.symm z)).val at he
       rw [e.apply_symm_apply] at he
-      have hx : (f 1).1 = x := by change x * 1 = x; exact mul_one x
+      have hx : (f 1).val = x := by change x * 1 = x; exact mul_one x
       rw [hx] at he
       simpa only [← b.hom.map_smul, smul_eq_mul, mul_one] using he
     · rintro ⟨m, hm⟩
@@ -332,8 +332,8 @@ private theorem extTwoEquivQuotient {R M N : Type u} [CommRing R]
       refine ⟨b, e.injective ?_⟩
       rw [e.apply_symm_apply]
       apply Subtype.ext
-      change (f 1).1 • m = z.1
-      change (x * 1) • m = z.1
+      change (f 1).val • m = z.val
+      change (x * 1) • m = z.val
       simpa only [mul_one] using hm
   exact ⟨((Submodule.quotEquivOfEq _ _ hker).symm.trans
     (H.quotKerEquivOfSurjective hH)).symm⟩
@@ -671,13 +671,13 @@ private theorem annihilator_quotient_equiv {k R M : Type*} [CommRing k] [CommRin
   let p := (Ideal.span {x} • (⊤ : Submodule R M)).comap T.subtype
   let f : T →ₗ[k] k := (PowerSeries.coeff 0).comp
     (e.toLinearMap.comp (T.subtype.restrictScalars k))
-  have hf (m : T) : f m = PowerSeries.constantCoeff (e m.1) :=
+  have hf (m : T) : f m = PowerSeries.constantCoeff (e m.val) :=
     PowerSeries.coeff_zero_eq_constantCoeff_apply _
   have hker : f.ker = p.restrictScalars k := by
     ext m
     rw [LinearMap.mem_ker, hf, ← PowerSeries.X_dvd_iff]
-    change PowerSeries.X ∣ e m.1 ↔ m.1 ∈ Ideal.span {x} • (⊤ : Submodule R M)
-    simpa using (mem_adic_smul_iff e x he 1 m.1).symm
+    change PowerSeries.X ∣ e m.val ↔ m.val ∈ Ideal.span {x} • (⊤ : Submodule R M)
+    simpa using (mem_adic_smul_iff e x he 1 m.val).symm
   have hsurj : Function.Surjective f := by
     intro a
     refine ⟨⟨e.symm (PowerSeries.C a), hy _⟩, ?_⟩
@@ -695,7 +695,7 @@ private theorem quotient_inf_ker_subsingleton {R N : Type*} [CommRing R]
   apply top_unique
   intro m _
   rw [Submodule.mem_comap, ← range_lsmul_eq_span_smul_top]
-  exact (h m.1).mp m.2.2
+  exact (h m.val).mp m.property.2
 private theorem extTwo_subsingleton_of_exact {R M N : Type u} [CommRing R]
     [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N]
     (p : R →ₗ[R] M) (x y z : R) (hp : Function.Surjective p)

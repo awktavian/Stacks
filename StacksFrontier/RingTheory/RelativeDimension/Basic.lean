@@ -33,7 +33,7 @@ private theorem preimageHomeomorphFiber_eq_iff_comap_includeRight_eq {R S : Type
     [CommRing S] [Algebra R S] {p : PrimeSpectrum R}
     (x : ↥(PrimeSpectrum.comap (algebraMap R S) ⁻¹' {p})) (Q : PrimeSpectrum (p.asIdeal.Fiber S)) :
     PrimeSpectrum.preimageHomeomorphFiber R S p x = Q ↔
-      Q.asIdeal.comap (includeRight : S →ₐ[R] p.asIdeal.Fiber S) = x.1.asIdeal := by
+      Q.asIdeal.comap (includeRight : S →ₐ[R] p.asIdeal.Fiber S) = x.val.asIdeal := by
   rw [eq_comm, ← (PrimeSpectrum.preimageHomeomorphFiber R S p).symm_apply_eq, Subtype.ext_iff,
     PrimeSpectrum.ext_iff]
   rfl
@@ -109,7 +109,7 @@ theorem Ideal.Fiber.exists_mem_isUnit_includeRight_of_one_mem_map {R S : Type*} 
   classical
   rw [Ideal.map, Ideal.span, Submodule.mem_span_set'] at h1
   obtain ⟨n, c, j, hcj⟩ := h1
-  choose a ha haj using fun i ↦ (j i).2
+  choose a ha haj using fun i ↦ (j i).property
   choose r hr s hs using fun i ↦ Ideal.Fiber.exists_smul_eq_one_tmul p (c i)
   set g : S := ∑ i, algebraMap R S (∏ k ∈ Finset.univ.erase i, r k) * s i * a i
   refine ⟨g, Ideal.sum_mem _ fun i _ ↦ Ideal.mul_mem_left _ _ (ha i), ?_⟩
@@ -164,7 +164,7 @@ theorem Algebra.relativeDimension_eq_of_forall_topologicalKrullDim_fiber {R S : 
     rw [← h p₀, TopologicalSpace.topologicalKrullDim_eq_iSup_localKrullDim]
     refine iSup_le fun w => ?_
     rw [← TopologicalSpace.topologicalKrullDimAt_eq_localKrullDim,
-      ← Algebra.relativeDimensionAt_eq_topologicalKrullDimAt_fiber p₀ w.1 w.2]
-    exact le_iSup (fun q : PrimeSpectrum S => Algebra.relativeDimensionAt R q.asIdeal) w.1
+      ← Algebra.relativeDimensionAt_eq_topologicalKrullDimAt_fiber p₀ w.val w.property]
+    exact le_iSup (fun q : PrimeSpectrum S => Algebra.relativeDimensionAt R q.asIdeal) w.val
 
 end

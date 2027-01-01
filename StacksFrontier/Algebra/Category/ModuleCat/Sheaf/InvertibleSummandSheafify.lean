@@ -326,7 +326,7 @@ lemma exists_fin_tmul_eq {Rg : Type*} [CommRing Rg] {M N : Type*} [AddCommGroup 
   have ht : t ∈ Submodule.span Rg {z : M ⊗[Rg] N | ∃ a b, a ⊗ₜ[Rg] b = z} := by
     rw [TensorProduct.span_tmul_eq_top]; exact Submodule.mem_top
   obtain ⟨n, cf, g, hg⟩ := Submodule.mem_span_set'.mp ht
-  choose a b hab using fun j => (g j).2
+  choose a b hab using fun j => (g j).property
   refine ⟨n, fun j => cf j • a j, b, ?_⟩
   rw [← hg]
   refine Finset.sum_congr rfl fun j _ => ?_

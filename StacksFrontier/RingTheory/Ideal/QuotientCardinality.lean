@@ -43,7 +43,7 @@ public theorem mk_le_mul_mk_ker {R S : Type u} [Ring R] [Ring S] (f : R →+* S)
   refine mk_le_mk_mul_of_mk_preimage_le (f := f) fun s => ?_
   obtain ⟨r, hr⟩ := hf s
   have hmem : ∀ b : (f ⁻¹' {s} : Set R), (b : R) - r ∈ RingHom.ker f := fun b => by
-    have hb : f (b : R) = s := b.2
+    have hb : f (b : R) = s := b.property
     simp [RingHom.mem_ker, hb, hr]
   refine mk_le_of_injective
     (f := fun b : (f ⁻¹' {s} : Set R) => (⟨(b : R) - r, hmem b⟩ : RingHom.ker f))

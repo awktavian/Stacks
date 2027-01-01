@@ -178,9 +178,6 @@ attribute [local instance] SheafOfModules.hasDerivedCategory
 
 @[expose] public section
 
-attribute [local instance_reducible] TopCat.Sheaf CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf Stacks.SheafOfModules.TensorSheafification.structureSheaf
-
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits TopologicalSpace
 
 open Stacks.SheafOfModules.Invertible (tensorPowerEquivalence
@@ -606,7 +603,8 @@ public theorem isFiniteFreeStalkOfRank_homology_derivedEtaOfRegular
     IsFiniteFreeStalkOfRank X
       ((DerivedCategory.homologyFunctor (SheafOfModules.{u} Oₓ) n).obj
         ((@derivedEtaOfRegular X I ι monoIncl hregl).obj M)) x r := by
-  let := Stacks.IdealTorsion.isInvertible_of_isLocallyGeneratedByRegular X ι hregl
+  let : Stacks.SheafOfModules.IsInvertible X.sheaf.obj (Oₓ).property I :=
+    Stacks.IdealTorsion.isInvertible_of_isLocallyGeneratedByRegular X ι hregl
   exact isFiniteFreeStalkOfRank_homology_leta X I ι
     (@torsionFreeResolutions_of_isLocallyGeneratedByRegular X I ι monoIncl hregl) M x n r
     (isFiniteFreeStalkOfRank_one_of_isLocallyGeneratedByRegular X I ι hregl x) hr

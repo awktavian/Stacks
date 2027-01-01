@@ -75,7 +75,7 @@ noncomputable def mixedCharacteristicRingHom (A : Type*) [CommRing A] [IsDomain 
   intro y
   apply IsLocalRing.notMem_maximalIdeal.mp
   intro hy
-  apply y.2
+  apply y.property
   have heq : (IsLocalRing.maximalIdeal A).under ℤ = Ideal.span {(p : ℤ)} := by
     ext x
     change algebraMap ℤ A x ∈ IsLocalRing.maximalIdeal A ↔ _

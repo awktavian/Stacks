@@ -115,7 +115,7 @@ theorem not_isIntegrallyClosed_noLinearTerms : ¬ IsIntegrallyClosed (noLinearTe
     refine mul_right_cancel₀ hX ?_
     rw [h]
     ring
-  exact X_notMem_noLinearTerms 0 (hyX ▸ y.2)
+  exact X_notMem_noLinearTerms 0 (hyX ▸ y.property)
 
 end MvPolynomial
 

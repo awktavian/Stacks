@@ -34,10 +34,6 @@ open scoped TensorProduct
 
 attribute [local instance] HasDerivedCategory.standard
 
--- The truncation and base-change identifications below read instances through iterated
--- `mapHomologicalComplex` and `opcycles` isomorphisms; this needs the pre-4.x defeq transparency.
-set_option backward.isDefEq.respectTransparency false
-
 namespace StacksDraft.Perfect
 
 universe u v

@@ -175,7 +175,7 @@ theorem mem_associatedPrimes_localizationAway_iff (hf : f ∈ 𝒜 1)
   rw [associatedPrimes_localizationAway_tensor_eq_image 𝒜 M hf]
   refine ⟨?_, fun ⟨h1, h2⟩ => ⟨_, h1, h2.symm⟩⟩
   rintro ⟨p, hp, rfl⟩
-  have : p.IsPrime := hp.1
+  have : p.IsPrime := hp.toIsPrime
   rw [comap_map_algebraMap_localizationAway 𝒜 hf p]
   exact ⟨hp, rfl⟩
 

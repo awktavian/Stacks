@@ -312,7 +312,7 @@ def oppActionHom (M : DifferentialGradedModule.{u, u, u} A) (n : ℤ) :
 left action of `a` on `x`. -/
 theorem oppActionHom_val (M : DifferentialGradedModule.{u, u, u} A) {n : ℤ}
     (a : (Bimodule.oppAlgebra A).grading n) (x : M.M) :
-    (oppActionHom M n a).1 x = oppLeftActionRingHom M (a : (Bimodule.oppAlgebra A).A) x := rfl
+    (oppActionHom M n a).val x = oppLeftActionRingHom M (a : (Bimodule.oppAlgebra A).A) x := rfl
 
 /-- The left action of `d a` is the Hom differential of the left action of `a` in the
 differential graded category of right differential graded `R`-modules. -/
@@ -418,7 +418,7 @@ homogeneous elements it is the right action of `A` with the Koszul sign, by
 theorem flip_leftAction (M : DifferentialGradedModule.{u, u, u} A) {n p : ℤ}
     (a : (oppAlgebra A).grading n) (x : (flip M).rightModule.grading p) :
     ((show (flip M).rightModule.grading (p + n) from
-          ((flip M).leftAction.1.action n a).v p (p + n) (by omega) x) :
+          ((flip M).leftAction.val.action n a).v p (p + n) (by omega) x) :
         (flip M).rightModule.M) =
       oppLeftActionRingHom M (a : (oppAlgebra A).A) (x : (flip M).rightModule.M) :=
   oppLeftAction_action_v M (show p + n = p + n from rfl) a x

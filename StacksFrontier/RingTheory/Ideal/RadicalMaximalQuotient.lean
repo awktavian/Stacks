@@ -172,7 +172,7 @@ compatibility carries one kernel into the other. -/
 public theorem IsLocalRing.isLocalHom_of_comp_augmentation [IsLocalRing R] [IsLocalRing S]
     {K : Type*} [Field K] (εR : R →+* K) (hεR : Function.Surjective εR) (εS : S →+* K)
     (hεS : Function.Surjective εS) (F : R →+* S) (hF : εS.comp F = εR) : IsLocalHom F := by
-  apply ((IsLocalRing.local_hom_TFAE F).out 1 4).mpr
+  apply ((IsLocalRing.local_hom_tfae F).out 1 4).mpr
   rw [← IsLocalRing.ker_eq_maximalIdeal εR hεR, ← IsLocalRing.ker_eq_maximalIdeal εS hεS,
     RingHom.comap_ker, hF]
 
@@ -210,7 +210,7 @@ public theorem IsLocalRing.exists_isLocalHom_comp_mk_pow [IsLocalRing S] (f : R 
   set F := Ideal.Quotient.lift (p ^ n) f (Ideal.pow_le_ker_of_map_le f hp hn) with hFdef
   have hF : F.comp (Ideal.Quotient.mk (p ^ n)) = f := RingHom.ext fun _ ↦ rfl
   refine ⟨F, ?_, hF⟩
-  apply ((IsLocalRing.local_hom_TFAE F).out 1 3).mpr
+  apply ((IsLocalRing.local_hom_tfae F).out 1 3).mpr
   rwa [IsLocalRing.maximalIdeal_quotient_pow p n, Ideal.map_map, hF]
 
 end Factor

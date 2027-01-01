@@ -138,9 +138,9 @@ theorem Ideal.exists_sum_of_mem_map {A : Type*} [CommRing A] {T : Type*} [CommRi
   classical
   rw [Ideal.map, Submodule.mem_span_set'] at hy
   obtain ⟨m, c, w, hw⟩ := hy
-  refine ⟨m, c, fun j => (w j).2.choose, fun j => (w j).2.choose_spec.1, ?_⟩
+  refine ⟨m, c, fun j => (w j).property.choose, fun j => (w j).property.choose_spec.1, ?_⟩
   rw [← hw]
   refine Finset.sum_congr rfl fun j _ => ?_
-  rw [(w j).2.choose_spec.2, smul_eq_mul]
+  rw [(w j).property.choose_spec.2, smul_eq_mul]
 
 end

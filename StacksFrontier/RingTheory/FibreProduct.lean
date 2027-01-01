@@ -347,8 +347,7 @@ public theorem pullback_snd_isIntegral_of_surjective (toBase : B →+* A) (surje
     simp [hpx]
   let k : cone.pt := ⟨(0, e), by simpa [e] using he.symm⟩
   refine ⟨q - C k, ?_, ?_⟩
-  · apply hq.add_of_left
-    rw [degree_neg]
+  · apply hq.sub_of_left
     refine degree_C_lt.trans_le ?_
     rw [degree_eq_natDegree hq.ne_zero, hqdeg, natDegree_mul_X hp.ne_zero]
     exact_mod_cast Nat.succ_le_succ (Nat.zero_le p.natDegree)

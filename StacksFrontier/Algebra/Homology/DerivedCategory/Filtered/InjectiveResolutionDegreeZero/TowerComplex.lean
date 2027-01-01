@@ -325,7 +325,7 @@ private noncomputable def cokernelTowerMap {M N : ℕ → 𝒜} {e : ∀ n : ℕ
     {f : ∀ n : ℕ, N n ⟶ N (n + 1)} (ω : ∀ n : ℕ, M n ⟶ N n)
     (hω : ∀ n : ℕ, ω n ≫ f n = e n ≫ ω (n + 1)) (n : ℕ) :
     cokernel (ω n) ⟶ cokernel (ω (n + 1)) :=
-  cokernel.map (ω n) (ω (n + 1)) (e n) (f n) (hω n)
+  cokernel.map (ω n) (ω (n + 1)) (e n) (f n) (hω n).symm
 
 private lemma π_comp_cokernelTowerMap {M N : ℕ → 𝒜} {e : ∀ n : ℕ, M n ⟶ M (n + 1)}
     {f : ∀ n : ℕ, N n ⟶ N (n + 1)} (ω : ∀ n : ℕ, M n ⟶ N n)

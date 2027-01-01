@@ -731,7 +731,7 @@ theorem isFinitePresentation_cokernel
   let : qF.IsFinitePresentation := hqF
   obtain ⟨qG, hqG⟩ := SheafOfModules.IsFiniteType.exists_localGeneratorsData G
   let : qG.IsFiniteType := hqG
-  let B : Set X.C := fun U => ∃ P : ((cokernel φ).over U).Presentation, P.IsFinite
+  let B := {U : X.C // ∃ P : ((cokernel φ).over U).Presentation, P.IsFinite}
   let Y : B → X.C := Subtype.val
   have hlocal (U : X.C) (P : (F.over U).Presentation) [P.IsFinite] :
       Sieve.ofObjects Y U ∈ X.J U := by

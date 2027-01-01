@@ -66,7 +66,7 @@ theorem equivCongrLeft_subRight_of {R M : Type*} [CommRing R] [AddCommGroup M] [
     (𝒜 : ℤ → Submodule R M) (k i : ℤ) (x : ↥(𝒜 i)) :
     (DirectSum.equivCongrLeft (Equiv.subRight k)) ((DirectSum.of (fun i => ↥(𝒜 i)) i) x)
       = DirectSum.of (fun n => ↥(𝒜 (n + k))) (i - k)
-          (⟨x.1, by rw [show i - k + k = i from by ring]; exact x.2⟩) := by
+          (⟨x.val, by rw [show i - k + k = i from by ring]; exact x.property⟩) := by
   apply DFinsupp.ext
   intro j
   rw [DirectSum.equivCongrLeft_apply]
@@ -96,7 +96,7 @@ theorem coeAddMonoidHom_equivCongrLeft {R M : Type*} [CommRing R] [AddCommGroup 
           ((DirectSum.of (fun i => ↥(𝒜 i)) i) x))
       = (DirectSum.coeAddMonoidHom (fun n => 𝒜 (n + k)))
           (DirectSum.of (fun n => ↥(𝒜 (n + k))) (i - k)
-            (⟨x.1, by rw [show i - k + k = i from by ring]; exact x.2⟩)) :=
+            (⟨x.val, by rw [show i - k + k = i from by ring]; exact x.property⟩)) :=
         congrArg _ (equivCongrLeft_subRight_of 𝒜 k i x)
     _ = x := by rw [DirectSum.coeAddMonoidHom_of]
     _ = (DirectSum.coeAddMonoidHom 𝒜) ((DirectSum.of (fun i => ↥(𝒜 i)) i) x) := by
@@ -265,17 +265,17 @@ underlying type is `↥(homSubmodule M N)`, the hom-set `Hom M N` is an
 abbrev Hom (M N : DGModule A) : Type _ := ↥(homSubmodule M N)
 
 /-- The underlying `R`-linear map of a morphism. -/
-def Hom.toFun {M N : DGModule A} (f : Hom M N) : M.carrier →ₗ[R] N.carrier := f.1
+def Hom.toFun {M N : DGModule A} (f : Hom M N) : M.carrier →ₗ[R] N.carrier := f.val
 
 /-- A morphism commutes with the right action of `A`. -/
 theorem Hom.map_act {M N : DGModule A} (f : Hom M N) (x : M.carrier) (a : A.carrier) :
-    f.toFun (M.act x a) = N.act (f.toFun x) a := f.2.1 x a
+    f.toFun (M.act x a) = N.act (f.toFun x) a := f.property.1 x a
 /-- A morphism preserves the grading. -/
 theorem Hom.map_grading {M N : DGModule A} (f : Hom M N) (n : ℤ) (x : M.carrier)
-    (hx : x ∈ M.grading n) : f.toFun x ∈ N.grading n := f.2.2.1 n x hx
+    (hx : x ∈ M.grading n) : f.toFun x ∈ N.grading n := f.property.2.1 n x hx
 /-- A morphism commutes with the differentials. -/
 theorem Hom.map_d {M N : DGModule A} (f : Hom M N) (x : M.carrier) :
-    f.toFun (M.d x) = N.d (f.toFun x) := f.2.2.2 x
+    f.toFun (M.d x) = N.d (f.toFun x) := f.property.2.2 x
 
 /-- Two morphisms with the same underlying function are equal. -/
 @[ext] theorem Hom.ext {M N : DGModule A} {f g : Hom M N}
@@ -639,7 +639,7 @@ noncomputable def homOfCocycle (M : DGModule A) (k : ℤ)
       rw [op_smul_eq_mul, MulOpposite.op_mul, mul_smul]
     · -- grading
       intro n x hx
-      have := M.smul_mem (-k) (n + k) (m : M.carrier) x m.2.1 hx
+      have := M.smul_mem (-k) (n + k) (m : M.carrier) x m.property.1 hx
       rwa [show -k + (n + k) = n by ring] at this
     · -- differential
       intro x
@@ -651,8 +651,8 @@ noncomputable def homOfCocycle (M : DGModule A) (k : ℤ)
       -- LHS: op (k.negOnePow • A.d x) • m
       rw [MulOpposite.op_smul, smul_assoc]
       -- RHS: M.d (op x • m)
-      have hlb := M.leibniz (-k) (m : M.carrier) m.2.1 x
-      have hdm : M.d (m : M.carrier) = 0 := LinearMap.mem_ker.mp m.2.2
+      have hlb := M.leibniz (-k) (m : M.carrier) m.property.1 x
+      have hdm : M.d (m : M.carrier) = 0 := LinearMap.mem_ker.mp m.property.2
       -- hlb : M.d (op x • m) = op x • M.d m + (-k).negOnePow • (op (A.d x) • m)
       rw [hlb, hdm, smul_zero, zero_add]
       -- goal: k.negOnePow • (op (A.d x) • m) = (-k).negOnePow • (op (A.d x) • m)

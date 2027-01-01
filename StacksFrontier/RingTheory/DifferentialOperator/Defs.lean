@@ -138,14 +138,14 @@ public lemma commSMul_zero_left (g : S) : commSMul (0 : M →ₗ[R] N) g = 0 := 
 public lemma commSMul_add_left (D E : M →ₗ[R] N) (g : S) :
     commSMul (D + E) g = commSMul D g + commSMul E g := by
   ext m
-  simp only [commSMul_apply, add_apply, smul_add]
+  simp only [commSMul_apply, LinearMap.add_apply, smul_add]
   abel
 
 /-- The commutator with `g` is subtractive in the operator. -/
 public lemma commSMul_sub_left (D E : M →ₗ[R] N) (g : S) :
     commSMul (D - E) g = commSMul D g - commSMul E g := by
   ext m
-  simp only [commSMul_apply, sub_apply, smul_sub]
+  simp only [commSMul_apply, LinearMap.sub_apply, smul_sub]
   abel
 
 /-- The commutator with the scalar `0` vanishes. -/
@@ -156,7 +156,7 @@ public lemma commSMul_zero_right (D : M →ₗ[R] N) : commSMul D (0 : S) = 0 :=
 public lemma commSMul_add_right (D : M →ₗ[R] N) (g h : S) :
     commSMul D (g + h) = commSMul D g + commSMul D h := by
   ext m
-  simp only [commSMul_apply, add_apply, add_smul, map_add]
+  simp only [commSMul_apply, LinearMap.add_apply, add_smul, map_add]
   abel
 
 /-- The Leibniz rule for the commutator: `[D, b * c] = [D, b] ∘ c + b • [D, c]`. -/

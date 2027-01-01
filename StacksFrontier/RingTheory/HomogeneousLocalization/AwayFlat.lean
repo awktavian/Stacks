@@ -81,7 +81,7 @@ to the fraction `x / a ^ (N + n)`. -/
 @[simp]
 public theorem tailLift_of (n : ℕ) (x : 𝒜 ((N + n) • d)) :
     tailLift 𝒜 ha N (Module.DirectLimit.of R ℕ _ (tailMulPow 𝒜 ha N) n x) =
-      Away.mk 𝒜 ha (N + n) x x.2 :=
+      Away.mk 𝒜 ha (N + n) x x.property :=
   Module.DirectLimit.lift_of ..
 
 /-- **Every element of `Away 𝒜 a` comes from the truncated system**:
@@ -103,7 +103,7 @@ public theorem tailLift_injective : Function.Injective (tailLift 𝒜 ha N) := b
   refine (injective_iff_map_eq_zero _).mpr fun z hz ↦ ?_
   obtain ⟨n, x, rfl⟩ := Module.DirectLimit.exists_of z
   rw [tailLift_of] at hz
-  obtain ⟨k, hk⟩ := (mk_eq_zero_iff 𝒜 ha (N + n) x x.2).mp hz
+  obtain ⟨k, hk⟩ := (mk_eq_zero_iff 𝒜 ha (N + n) x x.property).mp hz
   have hstep : tailMulPow 𝒜 ha N n (n + k) (Nat.le_add_right n k) x = 0 := by
     refine Subtype.ext ?_
     simp only [tailMulPow, coe_mulPow, ZeroMemClass.coe_zero]
@@ -128,7 +128,7 @@ truncated system to the fraction `x / a ^ (N + n)`. -/
 @[simp]
 public theorem tailDirectLimitEquiv_of (n : ℕ) (x : 𝒜 ((N + n) • d)) :
     tailDirectLimitEquiv 𝒜 ha N (Module.DirectLimit.of R ℕ _ (tailMulPow 𝒜 ha N) n x) =
-      Away.mk 𝒜 ha (N + n) x x.2 :=
+      Away.mk 𝒜 ha (N + n) x x.property :=
   tailLift_of 𝒜 ha N n x
 
 include ha in

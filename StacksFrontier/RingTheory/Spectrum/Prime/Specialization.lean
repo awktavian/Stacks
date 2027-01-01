@@ -240,78 +240,16 @@ end BaseChange
 
 end
 
-/-!
-# Going up / going down via lifting of (in)specializations
+/-! ### Stacks 00HW
 
-Let `φ : R → S` be a ring map.
-
-1. `φ` satisfies going down if and only if generalizations lift along the map
-   `Spec(S) → Spec(R)`.
-2. `φ` satisfies going up if and only if specializations lift along the map
-   `Spec(S) → Spec(R)`.
-
-Here `Spec(S) → Spec(R)` is `PrimeSpectrum.comap φ`. "Going up" and "going down"
-are the literal ring-map definitions from tag 00HV
-(`RingHom.GoingUp` / `RingHom.GoingDown`), and "(in)specializations
-lift along a continuous map" is the Topology definition from tag 0063
-(`LiftsGeneralizations` / `LiftsSpecializations`).
-
-The argument goes through Mathlib's `GeneralizingMap` / `SpecializingMap`: the literal
-going-down/up properties are identified with these, and then transported along the
-bridges of tag 0063.
--/
-
-@[expose] public section
-
-variable {R S : Type*} [CommRing R] [CommRing S]
-
-/-- A ring map satisfies going down (Stacks 00HV (2)) if and only if the induced
-map `Spec(S) → Spec(R)` is generalizing in the sense of Mathlib. -/
-theorem goingDown_iff_generalizingMap (φ : R →+* S) :
-    RingHom.GoingDown φ ↔ GeneralizingMap (PrimeSpectrum.comap φ) := by
-  refine ⟨fun h x y hyx ↦ ?_, fun h p p' hp hp' hpp' q' hq' hover ↦ ?_⟩
-  · obtain ⟨q, hq, hqle, hover⟩ := h y.asIdeal (Ideal.comap φ x.asIdeal) y.isPrime
-      inferInstance ((PrimeSpectrum.le_iff_specializes _ _).mpr hyx) x.asIdeal x.isPrime rfl
-    exact ⟨⟨q, hq⟩, (PrimeSpectrum.le_iff_specializes _ _).mp hqle, PrimeSpectrum.ext hover⟩
-  · have hspec : (⟨p, hp⟩ : PrimeSpectrum R) ⤳ PrimeSpectrum.comap φ ⟨q', hq'⟩ :=
-      (PrimeSpectrum.le_iff_specializes _ _).mp (hpp'.trans hover.ge)
-    obtain ⟨x', hx'spec, hx'over⟩ := h hspec
-    exact ⟨x'.asIdeal, x'.isPrime, (PrimeSpectrum.le_iff_specializes _ _).mpr hx'spec,
-      congrArg PrimeSpectrum.asIdeal hx'over⟩
-
-/-- A ring map satisfies going up (Stacks 00HV (1)) if and only if the induced
-map `Spec(S) → Spec(R)` is specializing in the sense of Mathlib. -/
-theorem goingUp_iff_specializingMap (φ : R →+* S) :
-    RingHom.GoingUp φ ↔ SpecializingMap (PrimeSpectrum.comap φ) := by
-  refine ⟨fun h x y hxy ↦ ?_, fun h p p' hp hp' hpp' q hq hover ↦ ?_⟩
-  · obtain ⟨q', hq', hqle, hover⟩ := h (Ideal.comap φ x.asIdeal) y.asIdeal inferInstance
-      y.isPrime ((PrimeSpectrum.le_iff_specializes _ _).mpr hxy) x.asIdeal x.isPrime rfl
-    exact ⟨⟨q', hq'⟩, (PrimeSpectrum.le_iff_specializes _ _).mp hqle, PrimeSpectrum.ext hover⟩
-  · have hspec : PrimeSpectrum.comap φ ⟨q, hq⟩ ⤳ (⟨p', hp'⟩ : PrimeSpectrum R) :=
-      (PrimeSpectrum.le_iff_specializes _ _).mp (hover.le.trans hpp')
-    obtain ⟨x', hx'spec, hx'over⟩ := h hspec
-    exact ⟨x'.asIdeal, x'.isPrime, (PrimeSpectrum.le_iff_specializes _ _).mpr hx'spec,
-      congrArg PrimeSpectrum.asIdeal hx'over⟩
-
-/-- **Stacks 00HW (1).** A ring map `φ : R → S` satisfies going down if and only if
-generalizations lift along `Spec(S) → Spec(R)`. -/
-@[stacks 00HW "(1)"]
-theorem goingDown_iff_liftsGeneralizations (φ : R →+* S) :
-    RingHom.GoingDown φ ↔
-      LiftsGeneralizations (PrimeSpectrum.comap φ) :=
-  (goingDown_iff_generalizingMap φ).trans
-    (liftsGeneralizations_iff_generalizingMap _).symm
-
-/-- **Stacks 00HW (2).** A ring map `φ : R → S` satisfies going up if and only if
-specializations lift along `Spec(S) → Spec(R)`. -/
-@[stacks 00HW "(2)"]
-theorem goingUp_iff_liftsSpecializations (φ : R →+* S) :
-    RingHom.GoingUp φ ↔
-      LiftsSpecializations (PrimeSpectrum.comap φ) :=
-  (goingUp_iff_specializingMap φ).trans
-    (liftsSpecializations_iff_specializingMap _).symm
-
-end
+Stacks 00HW — a ring map satisfies going down, resp. going up, if and only if generalizations,
+resp. specializations, lift along `Spec(S) → Spec(R)` — is Mathlib's
+`Algebra.HasGoingDown.iff_generalizingMap_primeSpectrumComap` and
+`Algebra.HasGoingUp.iff_specializingMap_primeSpectrumComap`, both already carrying the tag
+upstream. The source's literal conditions are `Algebra.hasGoingDown_iff_exists_le_comap_eq` and
+`Algebra.hasGoingUp_iff_exists_ge_comap_eq` (Stacks 00HV) and
+`generalizingMap_iff_forall_exists_specializes` and
+`specializingMap_iff_forall_exists_specializes` (Stacks 0063). -/
 
 /-! ### Stacks 00HY
 
@@ -323,15 +261,15 @@ upstream. -/
 /-!
 # Going up is equivalent to closedness of the Spec map
 
-Let `φ : R → S` be a ring map. The following are equivalent:
+Let `R → S` be a ring map. The following are equivalent:
 
-1. going up holds for `φ` (Stacks 00HV (1)), and
+1. going up holds for `R → S` (Stacks 00HV (1), Mathlib's `Algebra.HasGoingUp`), and
 2. the induced map `Spec(S) → Spec(R)` is closed.
 
 The closed-implies-going-up direction is general topology: specializations lift
-along a closed map (`IsClosedMap.specializingMap`), and going up is exactly the
-literal ring-map shadow of `SpecializingMap (PrimeSpectrum.comap φ)` recorded in
-Stacks 00HW (`goingUp_iff_specializingMap`).
+along a closed map (`IsClosedMap.specializingMap`), and going up is
+`SpecializingMap (PrimeSpectrum.comap (algebraMap R S))` by Stacks 00HW
+(`Algebra.HasGoingUp.iff_specializingMap_primeSpectrumComap`).
 
 For the converse, a specializing map carries closed sets to specialization-stable
 sets (`SpecializingMap.stableUnderSpecialization_image`), and on `PrimeSpectrum`
@@ -352,14 +290,13 @@ private lemma isClosedMap_comap_of_specializingMap (φ : R →+* S)
   PrimeSpectrum.isClosed_image_of_stableUnderSpecialization φ Z hZ
     (h.stableUnderSpecialization_image hZ.stableUnderSpecialization)
 
-/-- **Stacks 00HZ.** For a ring map `φ : R → S`, going up holds if and only if the
+/-- **Stacks 00HZ.** For a ring map `R → S`, going up holds if and only if the
 induced map `Spec(S) → Spec(R)` is closed. -/
 @[stacks 00HZ]
-theorem goingUp_iff_isClosedMap_comap (φ : R →+* S) :
-    RingHom.GoingUp φ ↔ IsClosedMap (PrimeSpectrum.comap φ) :=
-  ⟨fun hGU => isClosedMap_comap_of_specializingMap φ
-      ((goingUp_iff_specializingMap φ).mp hGU),
-    fun hClosed => (goingUp_iff_specializingMap φ).mpr hClosed.specializingMap⟩
+theorem Algebra.HasGoingUp.iff_isClosedMap_primeSpectrumComap [Algebra R S] :
+    Algebra.HasGoingUp R S ↔ IsClosedMap (PrimeSpectrum.comap (algebraMap R S)) := by
+  rw [iff_specializingMap_primeSpectrumComap]
+  exact ⟨isClosedMap_comap_of_specializingMap _, IsClosedMap.specializingMap⟩
 
 end
 
@@ -451,10 +388,6 @@ The main theorem chains the two.
 @[expose] public section
 
 open PrimeSpectrum
-
--- `RingHom.SatisfiesGoingDown`, the going-down property phrased through
--- `PrimeSpectrum.comap`, is imported from
--- `StacksFrontier.RingTheory.Ideal.GoingUpGoingDown.Defs`.
 
 section GoingDownSketch
 variable {R S : Type*} [CommRing R] [CommRing S] (φ : R →+* S)
@@ -647,12 +580,15 @@ theorem core_descend_localization
 end GoingDownSketch
 
 /-- Stacks Tag 0407 (Lemma 10.41.2): if the induced map on prime spectra
-`φ* = PrimeSpectrum.comap φ : Spec(S) → Spec(R)` is an open map, then `φ`
+`PrimeSpectrum.comap (algebraMap R S) : Spec(S) → Spec(R)` is an open map, then `R → S`
 satisfies going down. -/
 @[stacks 0407]
-theorem isOpenMap_comap_satisfiesGoingDown
-    {R S : Type*} [CommRing R] [CommRing S] (φ : R →+* S)
-    (h : IsOpenMap (comap φ)) : φ.SatisfiesGoingDown :=
-  fun _ _ hpp' _ hq' => exists_le_comap_eq_of_isOpenMap φ h hpp' hq'
+theorem Algebra.HasGoingDown.of_isOpenMap_primeSpectrumComap {R S : Type*} [CommRing R]
+    [CommRing S] [Algebra R S] (h : IsOpenMap (comap (algebraMap R S))) :
+    Algebra.HasGoingDown R S := by
+  refine iff_generalizingMap_primeSpectrumComap.mpr fun q' p hp ↦ ?_
+  obtain ⟨q, hq, hqp⟩ :=
+    exists_le_comap_eq_of_isOpenMap _ h ((le_iff_specializes _ _).mpr hp) rfl
+  exact ⟨q, (le_iff_specializes _ _).mp hq, hqp⟩
 
 end

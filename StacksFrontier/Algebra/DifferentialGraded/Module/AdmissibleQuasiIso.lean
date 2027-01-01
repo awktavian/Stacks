@@ -124,7 +124,7 @@ theorem admissibleCochainShortComplex_shortExact
     obtain ⟨y, hy⟩ := h.surjective (z : Z.M)
     have hgraded := DirectSum.coe_decompose_apply_map Y.grading Z.grading p.toFun
       (fun j w hw => p.map_grading j w hw) y n
-    rw [hy, DirectSum.decompose_of_mem_same Z.grading z.2] at hgraded
+    rw [hy, DirectSum.decompose_of_mem_same Z.grading z.property] at hgraded
     exact ⟨DirectSum.decompose Y.grading y n, Subtype.ext hgraded.symm⟩
 
 /-! ### The two-out-of-three principle -/

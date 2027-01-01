@@ -71,8 +71,8 @@ private theorem exists_globalSections_iso_restrictionToComplement_id
   ext n
   rw [restrictionToComplement_apply (D := D) (M := N) (F := F) (e := e)]
   let s : (complementTilde R I N).val.obj (op ⊤) :=
-    ⟨fun x ↦ LocalizedModule.mk n (1 : x.1.asIdeal.primeCompl),
-      fun x ↦ ⟨_, x.2, 𝟙 _, n, 1,
+    ⟨fun x ↦ LocalizedModule.mk n (1 : x.val.asIdeal.primeCompl),
+      fun x ↦ ⟨_, x.property, 𝟙 _, n, 1,
         fun y ↦ ⟨by simp [Ideal.IsPrime.one_notMem], rfl⟩⟩⟩
   change (e.inv.val.app (op ⊤)) s = n
   let GN := (AlgebraicGeometry.modulesSpecToSheaf

@@ -104,7 +104,7 @@ private theorem quotSMulTop_map_ker_subtype_injective {R F M : Type*} [CommRing 
   obtain ⟨f, -, hf⟩ := (Submodule.mem_smul_pointwise_iff_exists _ x _).mp ha
   have h0 : x • π f = x • (0 : M) := by
     rw [smul_zero, ← map_smul, hf]
-    exact a'.2
+    exact a'.property
   exact (Submodule.mem_smul_pointwise_iff_exists _ x _).mpr
     ⟨⟨f, hxM h0⟩, trivial, Subtype.ext hf⟩
 
@@ -230,7 +230,7 @@ private theorem exists_surjective_forall_mem_maximalIdeal_of_mem_ker
   induction N with
   | zero =>
       intro g hg
-      refine ⟨0, Fintype.linearCombination R g, ?_, fun a _ i => absurd i.2 (by omega)⟩
+      refine ⟨0, Fintype.linearCombination R g, ?_, fun a _ i => absurd i.isLt (by omega)⟩
       rw [← LinearMap.range_eq_top, Fintype.range_linearCombination, hg]
   | succ N ih =>
       intro g hg
@@ -294,7 +294,7 @@ private theorem free_of_hasProjectiveDimensionLE_of_mul_eq_zero
           Subtype.ext (funext fun j => by
             change y * ((n : Fin m → R)) j = 0
             rw [mul_comm]
-            exact hann _ (hker _ n.2 j))
+            exact hann _ (hker _ n.property j))
         exact Submodule.eq_bot_of_subsingleton
       exact Module.Free.of_equiv (LinearEquiv.ofBijective f ⟨LinearMap.ker_eq_bot.mp hbot, hf⟩)
 
@@ -375,7 +375,7 @@ private theorem ideal_not_le_associatedPrime
     have := subsingleton_of_free_of_smul_eq_zero hy0 fun n : J => Subtype.ext (by
       change y * (n : S) = 0
       rw [mul_comm]
-      exact hann _ (hJmax n.2))
+      exact hann _ (hJmax n.property))
     exact Submodule.eq_bot_of_subsingleton
   have hsub : Subsingleton J.Cotangent := by
     apply (J.cotangent_subsingleton_iff).2
@@ -393,7 +393,7 @@ private theorem ideal_not_le_associatedPrime
     (IsLocalizedModule.eq_zero_iff p.primeCompl
       (Ideal.localizedCotangentMap p.primeCompl S I)).mp hθz
   have hsz : (s : R) • z = 0 := hs
-  exact s.2 (hIp (mem_of_smul_basis_eq_zero b i hsz))
+  exact s.property (hIp (mem_of_smul_basis_eq_zero b i hsz))
 
 private noncomputable def cotangentPreimage {R : Type u} [CommRing R] (I : Ideal R)
     (F : Submodule (R ⧸ I) I.Cotangent) : Ideal R :=
@@ -402,7 +402,7 @@ private noncomputable def cotangentPreimage {R : Type u} [CommRing R] (I : Ideal
 private theorem cotangentPreimage_le {R : Type u} [CommRing R] (I : Ideal R)
     (F : Submodule (R ⧸ I) I.Cotangent) : cotangentPreimage I F ≤ I := by
   rintro _ ⟨y, -, rfl⟩
-  exact y.2
+  exact y.property
 
 private theorem toCotangent_mem_of_mem_cotangentPreimage {R : Type u} [CommRing R]
     {I : Ideal R} {F : Submodule (R ⧸ I) I.Cotangent} {a : R} (ha : a ∈ cotangentPreimage I F) :
@@ -424,16 +424,16 @@ private theorem pow_two_le_cotangentPreimage {R : Type u} [CommRing R] (I : Idea
 
 private noncomputable def cotangentPreimageMap {R : Type u} [CommRing R] (I : Ideal R)
     (F : Submodule (R ⧸ I) I.Cotangent) : cotangentPreimage I F →ₗ[R] F where
-  toFun a := ⟨I.toCotangent ⟨a, cotangentPreimage_le I F a.2⟩,
-    toCotangent_mem_of_mem_cotangentPreimage a.2⟩
+  toFun a := ⟨I.toCotangent ⟨a, cotangentPreimage_le I F a.property⟩,
+    toCotangent_mem_of_mem_cotangentPreimage a.property⟩
   map_add' a b := by
     apply Subtype.ext
-    change I.toCotangent ((⟨(a : R), cotangentPreimage_le I F a.2⟩ : I) +
-      ⟨(b : R), cotangentPreimage_le I F b.2⟩) = _
+    change I.toCotangent ((⟨(a : R), cotangentPreimage_le I F a.property⟩ : I) +
+      ⟨(b : R), cotangentPreimage_le I F b.property⟩) = _
     exact map_add I.toCotangent _ _
   map_smul' c a := by
     apply Subtype.ext
-    change I.toCotangent (c • (⟨(a : R), cotangentPreimage_le I F a.2⟩ : I)) = _
+    change I.toCotangent (c • (⟨(a : R), cotangentPreimage_le I F a.property⟩ : I)) = _
     exact map_smul I.toCotangent c _
 
 private theorem cotangentPreimageMap_surjective {R : Type u} [CommRing R] (I : Ideal R)
@@ -443,7 +443,7 @@ private theorem cotangentPreimageMap_surjective {R : Type u} [CommRing R] (I : I
   have hyP : y ∈ Submodule.comap I.toCotangent (F.restrictScalars R) := by
     change I.toCotangent y ∈ F
     rw [hy]
-    exact z.2
+    exact z.property
   exact ⟨⟨y, Submodule.mem_map_of_mem hyP⟩, Subtype.ext hy⟩
 
 /-- An element of `J • ⊤` is a finitely supported `J`-linear combination of elements. -/
@@ -490,7 +490,7 @@ private theorem le_maximalIdeal_smul_of_cotangentPreimage_le {R : Type u} [CommR
     F ≤ IsLocalRing.maximalIdeal (R ⧸ I) • F := by
   intro z hz
   obtain ⟨a, ha⟩ := cotangentPreimageMap_surjective I F ⟨z, hz⟩
-  rcases Submodule.mem_sup.mp (h a.2) with ⟨u, hu, v, hv, huv⟩
+  rcases Submodule.mem_sup.mp (h a.property) with ⟨u, hu, v, hv, huv⟩
   have huK : u ∈ cotangentPreimage I F :=
     (Ideal.mul_le_right :
       IsLocalRing.maximalIdeal R * cotangentPreimage I F ≤ cotangentPreimage I F) hu
@@ -564,12 +564,12 @@ private theorem toCotangent_notMem_maximalIdeal_smul {R : Type u} [CommRing R] [
         exact Finset.sum_congr rfl fun i _ => by rw [hcq i]
       _ = z := hsumz
   have hcot : I.toCotangent ⟨x, cotangentPreimage_le I F hxK⟩ =
-      I.toCotangent ⟨(t : R), cotangentPreimage_le I F t.2⟩ :=
+      I.toCotangent ⟨(t : R), cotangentPreimage_le I F t.property⟩ :=
     (congrArg Subtype.val hφt).symm
   refine hx (Submodule.mem_sup.mpr ⟨(t : R), ?_, x - (t : R), I.toCotangent_eq.mp hcot, by ring⟩)
   have htmem : (∑ i ∈ d.support, c i * (a i : R)) ∈
       IsLocalRing.maximalIdeal R * cotangentPreimage I F :=
-    Submodule.sum_mem _ fun i _ => Ideal.mul_mem_mul (hcM i) (a i).2
+    Submodule.sum_mem _ fun i _ => Ideal.mul_mem_mul (hcM i) (a i).property
   simpa [t, smul_eq_mul] using htmem
 
 /-- There is a regular lift whose cotangent class is primitive in a given free summand. The
@@ -610,10 +610,10 @@ private theorem exists_regular_primitive_cotangent
       IsLocalRing.maximalIdeal R * cotangentPreimage I F ⊔ I ^ 2 := by
     intro hKbad
     have : Module.Finite (R ⧸ I) F := Module.Finite.of_basis hfree.some
-    exact hFne (Submodule.eq_bot_of_le_smul_of_le_jacobson_bot
+    exact hFne (Submodule.eq_bot_of_le_smul_of_le_jacobson
       (IsLocalRing.maximalIdeal (R ⧸ I)) F ((Submodule.fg_top F).mp Module.Finite.fg_top)
       (le_maximalIdeal_smul_of_cotangentPreimage_le hKbad)
-      (IsLocalRing.maximalIdeal_le_jacobson (⊥ : Ideal (R ⧸ I))))
+      (IsLocalRing.ringJacobson_eq_maximalIdeal (R ⧸ I)).ge)
   obtain ⟨x, hxK, hxnot, hxAss⟩ := exists_mem_forall_notMem_of_not_le hKnotBad hKnotAss
   have hxreg : IsSMulRegular R (x : R) := by
     rw [isSMulRegular_iff_right_eq_zero_of_smul]
@@ -650,7 +650,7 @@ private theorem quotient_cotangent_map_ker
   let q : Ideal R := Ideal.span ({(x : R)} : Set R)
   let A := R ⧸ q
   let J := I.map (algebraMap R A)
-  have hqI : q ≤ I := Ideal.span_le.mpr (by rintro y rfl; exact x.2)
+  have hqI : q ≤ I := Ideal.span_le.mpr (by rintro y rfl; exact x.property)
   have hkerq : RingHom.ker (algebraMap R A) = q := by
     change RingHom.ker (Ideal.Quotient.mk q) = q
     exact Ideal.mk_ker
@@ -1091,7 +1091,7 @@ private theorem exists_isRegular_of_isCompl_cotangent_induction (r : ℕ) :
       RingTheory.Sequence.IsRegular R (List.ofFn fun i ↦ (x i : R)) ∧
         Submodule.span (R ⧸ I) (Set.range fun i ↦ I.toCotangent (x i)) = F := by
   induction r using Nat.strong_induction_on with
-  | h r ih =>
+  | ind r ih =>
     intro R _ _ _ I F hproper hpd hcompl hfree
     classical
     rcases r with _ | r

@@ -558,7 +558,7 @@ noncomputable def constantSectionOver (M : ModuleCat.{w} R) (U : C) (m : M) :
     simp [P]
     rfl)
   let s := PresheafOfModules.sectionsMap η s₀
-  refine ((constantModuleSheaf J M).over U).val.sectionsMk (fun V => s.1 (op V.unop.left)) ?_
+  refine ((constantModuleSheaf J M).over U).val.sectionsMk (fun V => s.val (op V.unop.left)) ?_
   exact fun V W f => PresheafOfModules.sections_property s f.unop.left.op
 
 /-- The value over `U` of the section of `constantModuleSheaf J M` determined by `m`. -/

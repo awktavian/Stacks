@@ -331,7 +331,7 @@ public theorem resolutionAugmentation_differential_variable
   match n with
   | 0 =>
       have hker : resolutionPresentation φ (tateCycle (resolutionBase φ) 0 j) = 0 :=
-        RingHom.mem_ker.1 j.2
+        RingHom.mem_ker.1 j.property
       exact (resolutionAugmentation_base φ (tateCycle (resolutionBase φ) 0 j)).trans hker
   | m + 1 =>
       refine resolutionAugmentation_positive φ (Nat.succ_ne_zero m) ?_

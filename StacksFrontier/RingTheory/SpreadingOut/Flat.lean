@@ -267,7 +267,7 @@ public theorem exists_ge_flat_of_isColimit
     let : Field (↑(A.obj i) ⧸ 𝔪) := Ideal.Quotient.field 𝔪
     infer_instance
   set α : Fin n → ↥(𝔪.map (algebraMap ↑(A.obj i) ↑(A.obj j))) :=
-    fun k ↦ ⟨algebraMap ↑(A.obj i) ↑(A.obj j) (a k), Ideal.mem_map_of_mem _ (a k).2⟩ with hα
+    fun k ↦ ⟨algebraMap ↑(A.obj i) ↑(A.obj j) (a k), Ideal.mem_map_of_mem _ (a k).property⟩ with hα
   set L := TensorProduct.lift
       (((TensorProduct.mk ↑(A.obj j) ↥(𝔪.map (algebraMap ↑(A.obj i) ↑(A.obj j)))
         ↑(N.obj j)).restrictScalars₁₂ ↑(A.obj i) ↑(A.obj i)).compl₁₂

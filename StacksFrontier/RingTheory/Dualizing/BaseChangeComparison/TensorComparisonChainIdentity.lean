@@ -65,7 +65,7 @@ variable [hA : baseChangeA.IsLeftDerivedFunctor comparisonA
 
 variable (P : CochainComplex (ModuleCat.{max v uR uA uRp} R) ℤ)
   (hP : CochainComplex.KFlat.{uR, max v uA uRp} P)
-  (p : P ⟶ algebraComplex.{max v uRp} (algebraMap R A)) [QuasiIso p]
+  (p : P ⟶ algebraComplex.{max v uRp} (algebraMap R A))
 
 /-- An element of a degree of a complex, read in the restriction of scalars of that complex. -/
 def resC.{u₁, u₂, w} {S : Type u₁} {T : Type u₂} [Ring S] [Ring T] (φ : S →+* T)
@@ -175,6 +175,11 @@ theorem chainIdentity_piece₃' (K : CochainComplex (ModuleCat.{max v uR uA uRp}
       (Algebra.TensorProduct.includeRight : R' →ₐ[R] TensorProduct R A R').toRingHom
     (chainExtendScalarsSwap.{uR, uA, uRp, v} K) a _ _ (chainIdentity_piece₃ K a u k)
 
+-- `checkUnivs`: `v` and `uA` occur only inside the module universe `max v uR uA uRp`, and
+-- `tmulBC` has no binder in `A`. Restated generically in the module universe, as `bcTmulC` is,
+-- the warning moves onto `he_tmulBC` and the `comp₅` lemmas, which see `v` and `uA` only
+-- through `tmulBC`, and their uses with implicit universes get stuck on `max ?v ?uA =?= max v uA`.
+set_option linter.checkUnivs false in
 /-- The pure tensor `(1 ⊗ k) ⊗ (1 ⊗ z)` of the tensor product of the base changes. -/
 def tmulBC (K P : CochainComplex (ModuleCat.{max v uR uA uRp} R) ℤ) (a b : ℤ) (k : K.X a)
     (z : P.X b) : (((moduleTensor.{uRp, max (max v uR) uRp (max uA uRp)} R').obj
@@ -196,7 +201,7 @@ theorem extendScalars_tensor_hom_ext_tmulBC (K P : CochainComplex (ModuleCat.{ma
     (h : ∀ (k : K.X a) (z : P.X b), α.hom (tmulBC.{uR, uA, uRp, v} K P a b k z) = β.hom
         (tmulBC.{uR, uA, uRp, v} K P a b k z)) :
     α = β :=
-  extendScalars_tensor_hom_ext_complex.{uR, uA, uRp, v} (algebraMap R R') K P a b α β h
+  extendScalars_tensor_hom_ext_complex.{uR, uRp, max v uA} (algebraMap R R') K P a b α β h
 
 /-- The value of the chain identity on the summand of bidegree `(a, 0)`, typed in degree `a` of
 `tensorComplex`. -/
@@ -363,9 +368,11 @@ theorem comp₅_hom_ext_tmulBC (K P : CochainComplex (ModuleCat.{max v uR uA uRp
   exact extendScalars_tensor_hom_ext_tmulBC.{uR, uA, uRp, v} K P a b _ _
     fun k z => h a b n hab k z
 
-/-- A map of complexes of `R'`-modules on an element of a degree, with all universe levels
-spelled `max v uR uA uRp`. -/
-def evalB {X Y : HomologicalComplex (ModuleCat.{max v uR uA uRp} R') (ComplexShape.up ℤ)}
+/-- A map of complexes of modules on an element of a degree. Used at the module universe
+`max v uR uA uRp`, given explicitly, it fixes that one spelling of the universe levels of the
+`R'`-modules involved (see the implementation notes). -/
+def evalB.{u₁, w} {T : Type u₁} [CommRing T]
+    {X Y : HomologicalComplex (ModuleCat.{w} T) (ComplexShape.up ℤ)}
     (φ : X ⟶ Y) (n : ℤ) (x : X.X n) : Y.X n :=
   (φ.f n).hom x
 
@@ -389,8 +396,9 @@ theorem comp₅_hom_ext_evalB (K P : CochainComplex (ModuleCat.{max v uR uA uRp}
     (h : ∀ (a b n : ℤ) (hab : (ComplexShape.up ℤ).π (ComplexShape.up ℤ) (ComplexShape.up ℤ) (a, b)
         = n)
       (k : K.X a) (z : P.X b),
-      evalB.{uR, uA, uRp, v} φ₅ n (evalB.{uR, uA, uRp, v} φ₄ n
-          (evalB.{uR, uA, uRp, v} φ₃ n (evalB.{uR, uA, uRp, v} φ₂ n (evalB.{uR, uA, uRp, v} φ₁ n
+      evalB.{uRp, max v uR uA uRp} φ₅ n (evalB.{uRp, max v uR uA uRp} φ₄ n
+          (evalB.{uRp, max v uR uA uRp} φ₃ n (evalB.{uRp, max v uR uA uRp} φ₂ n
+          (evalB.{uRp, max v uR uA uRp} φ₁ n
         ((HomologicalComplex.ιMapBifunctor
             (((ModuleCat.extendScalars.{uR, uRp, max v uR uA uRp}
             (algebraMap R R')).mapHomologicalComplex (ComplexShape.up ℤ)).obj K)
@@ -398,7 +406,7 @@ theorem comp₅_hom_ext_evalB (K P : CochainComplex (ModuleCat.{max v uR uA uRp}
             (algebraMap R R')).mapHomologicalComplex (ComplexShape.up ℤ)).obj P)
             (moduleTensor.{uRp, max (max v uR) uRp (max uA uRp)} R')
           (ComplexShape.up ℤ) a b n hab).hom (tmulBC.{uR, uA, uRp, v} K P a b k z)))))) =
-      evalB.{uR, uA, uRp, v} ψ n ((HomologicalComplex.ιMapBifunctor
+      evalB.{uRp, max v uR uA uRp} ψ n ((HomologicalComplex.ιMapBifunctor
           (((ModuleCat.extendScalars.{uR, uRp, max v uR uA uRp}
           (algebraMap R R')).mapHomologicalComplex (ComplexShape.up ℤ)).obj K)
           (((ModuleCat.extendScalars.{uR, uRp, max v uR uA uRp}
@@ -411,7 +419,7 @@ theorem comp₅_hom_ext_evalB (K P : CochainComplex (ModuleCat.{max v uR uA uRp}
 /-- `Dualizing.chainIdentity_piece₁'` read through `Dualizing.evalB`. -/
 theorem chainIdentity_evalB_piece₁ (K : CochainComplex (ModuleCat.{max v uR uA uRp} R) ℤ) (a : ℤ)
     (hab : (ComplexShape.up ℤ).π (ComplexShape.up ℤ) (ComplexShape.up ℤ) (a, 0) = a)
-    (k : K.X a) (z : P.X 0) : evalB.{uR, uA, uRp, v}
+    (k : K.X a) (z : P.X 0) : evalB.{uRp, max v uR uA uRp}
         (((ModuleCat.extendScalars.{uR, uRp, max v uR uA uRp}
         (algebraMap R R')).mapHomologicalComplex (ComplexShape.up ℤ)).map
         (HomologicalComplex.mapBifunctorMap (𝟙 K) p (moduleTensor.{uR, max (max v uRp) uR uA} R)
@@ -433,8 +441,7 @@ theorem chainIdentity_evalB_piece₁ (K : CochainComplex (ModuleCat.{max v uR uA
 
 /-- `Dualizing.chainIdentity_piece₂'` read through `Dualizing.evalB`. -/
 theorem chainIdentity_evalB_piece₂ (K : CochainComplex (ModuleCat.{max v uR uA uRp} R) ℤ) (a : ℤ)
-    (hab : (ComplexShape.up ℤ).π (ComplexShape.up ℤ) (ComplexShape.up ℤ) (a, 0) = a)
-    (k : K.X a) (z : P.X 0) : evalB.{uR, uA, uRp, v}
+    (k : K.X a) (z : P.X 0) : evalB.{uRp, max v uR uA uRp}
         (chainBaseChangeComparison.{uR, uA, uRp, v} baseChangeR comparisonR baseChangeA comparisonA
         (((ModuleCat.extendScalars.{uR, uA, max v uR uA uRp} (algebraMap R A)).mapHomologicalComplex
         (ComplexShape.up ℤ)).obj K)) a (bcTmulC.{uR, uRp, max v uR uA uRp} (algebraMap R R')
@@ -463,8 +470,7 @@ theorem chainIdentity_evalB_piece₂ (K : CochainComplex (ModuleCat.{max v uR uA
 
 /-- `Dualizing.chainIdentity_piece₃'` read through `Dualizing.evalB`. -/
 theorem chainIdentity_evalB_piece₃ (K : CochainComplex (ModuleCat.{max v uR uA uRp} R) ℤ) (a : ℤ)
-    (hab : (ComplexShape.up ℤ).π (ComplexShape.up ℤ) (ComplexShape.up ℤ) (a, 0) = a)
-    (k : K.X a) (z : P.X 0) : evalB.{uR, uA, uRp, v}
+    (k : K.X a) (z : P.X 0) : evalB.{uRp, max v uR uA uRp}
         (((ModuleCat.restrictScalars.{max v uR uA uRp}
         (Algebra.TensorProduct.includeRight : R' →ₐ[R] TensorProduct R
         A R').toRingHom).mapHomologicalComplex (ComplexShape.up ℤ)).map
@@ -500,8 +506,7 @@ theorem chainIdentity_evalB_piece₃ (K : CochainComplex (ModuleCat.{max v uR uA
 
 /-- `Dualizing.chainIdentity_piece₄'` read through `Dualizing.evalB`. -/
 theorem chainIdentity_evalB_piece₄ (K : CochainComplex (ModuleCat.{max v uR uA uRp} R) ℤ) (a : ℤ)
-    (hab : (ComplexShape.up ℤ).π (ComplexShape.up ℤ) (ComplexShape.up ℤ) (a, 0) = a)
-    (k : K.X a) (z : P.X 0) : evalB.{uR, uA, uRp, v}
+    (k : K.X a) (z : P.X 0) : evalB.{uRp, max v uR uA uRp}
         (extendRestrictComplexIso.{max v uR}
         (Algebra.TensorProduct.includeRight : R' →ₐ[R] TensorProduct R A R').toRingHom
         (((ModuleCat.extendScalars.{uR, uRp, max v uR uA uRp}
@@ -531,7 +536,7 @@ theorem chainIdentity_evalB_piece₄ (K : CochainComplex (ModuleCat.{max v uR uA
 /-- `Dualizing.chainIdentity_rhs_tmulBC` read through `Dualizing.evalB`. -/
 theorem chainIdentity_evalB_rhs (K : CochainComplex (ModuleCat.{max v uR uA uRp} R) ℤ) (a : ℤ)
     (hab : (ComplexShape.up ℤ).π (ComplexShape.up ℤ) (ComplexShape.up ℤ) (a, 0) = a)
-    (k : K.X a) (z : P.X 0) : evalB.{uR, uA, uRp, v}
+    (k : K.X a) (z : P.X 0) : evalB.{uRp, max v uR uA uRp}
         (HomologicalComplex.mapBifunctorMap (𝟙 _)
         (baseChangeResolution.{uR, uA, uRp, v} baseChangeR comparisonR baseChangeA comparisonA P p)
         (moduleTensor.{uRp, max (max v uR) uRp (max uA uRp)} R') (ComplexShape.up ℤ)) a
@@ -548,23 +553,24 @@ theorem chainIdentity_evalB_rhs (K : CochainComplex (ModuleCat.{max v uR uA uRp}
   chainIdentity_rhs_tmulBC baseChangeR comparisonR baseChangeA comparisonA P p K a hab k z
 
 /-- `Dualizing.evalB` vanishes on zero. -/
-theorem evalB_zero {X Y : HomologicalComplex (ModuleCat.{max v uR uA uRp} R') (ComplexShape.up ℤ)}
-    (φ : X ⟶ Y) (n : ℤ) : evalB.{uR, uA, uRp, v} φ n 0 = 0 :=
+theorem evalB_zero.{u₁, w} {T : Type u₁} [CommRing T]
+    {X Y : HomologicalComplex (ModuleCat.{w} T) (ComplexShape.up ℤ)}
+    (φ : X ⟶ Y) (n : ℤ) : evalB.{u₁, w} φ n 0 = 0 :=
   map_zero _
 
 /-- Three further maps after one that kills an element still kill it. -/
-theorem evalB₃_zero {X₃ X₄ X₅ Z : HomologicalComplex (ModuleCat.{max v uR uA uRp} R')
-    (ComplexShape.up ℤ)} {X₂ : HomologicalComplex (ModuleCat.{max v uR uA uRp} R')
-    (ComplexShape.up ℤ)} (φ₂ : X₂ ⟶ X₃) (φ₃ : X₃ ⟶ X₄)
-    (φ₄ : X₄ ⟶ X₅) (φ₅ : X₅ ⟶ Z) (n : ℤ) (x : X₂.X n) (hx : evalB.{uR, uA, uRp, v} φ₂ n x = 0) :
-    evalB.{uR, uA, uRp, v} φ₅ n (evalB.{uR, uA, uRp, v} φ₄ n (evalB.{uR, uA, uRp, v} φ₃ n
-      (evalB.{uR, uA, uRp, v} φ₂ n x))) = 0 := by
+theorem evalB₃_zero.{u₁, w} {T : Type u₁} [CommRing T]
+    {X₂ X₃ X₄ X₅ Z : HomologicalComplex (ModuleCat.{w} T) (ComplexShape.up ℤ)}
+    (φ₂ : X₂ ⟶ X₃) (φ₃ : X₃ ⟶ X₄) (φ₄ : X₄ ⟶ X₅) (φ₅ : X₅ ⟶ Z) (n : ℤ) (x : X₂.X n)
+    (hx : evalB.{u₁, w} φ₂ n x = 0) :
+    evalB.{u₁, w} φ₅ n (evalB.{u₁, w} φ₄ n (evalB.{u₁, w} φ₃ n (evalB.{u₁, w} φ₂ n x))) = 0 := by
   rw [hx, evalB_zero, evalB_zero, evalB_zero]
 
 /-- Applying `Dualizing.evalB` of a map to an equation, then continuing with a second equation. -/
-private theorem evalB_eq_trans {X Y : HomologicalComplex (ModuleCat.{max v uR uA uRp} R')
-    (ComplexShape.up ℤ)} {n : ℤ} {x x' : X.X n} {y : Y.X n} (φ : X ⟶ Y) (h : x = x')
-    (h' : evalB.{uR, uA, uRp, v} φ n x' = y) : evalB.{uR, uA, uRp, v} φ n x = y :=
+private theorem evalB_eq_trans.{u₁, w} {T : Type u₁} [CommRing T]
+    {X Y : HomologicalComplex (ModuleCat.{w} T) (ComplexShape.up ℤ)} {n : ℤ} {x x' : X.X n}
+    {y : Y.X n} (φ : X ⟶ Y) (h : x = x') (h' : evalB.{u₁, w} φ n x' = y) :
+    evalB.{u₁, w} φ n x = y :=
   h ▸ h'
 
 /-- The pure tensor `t ⊗ 0` vanishes. -/
@@ -609,7 +615,7 @@ theorem chainIdentity_evalB_tensor (K : CochainComplex (ModuleCat.{max v uR uA u
 (a b n : ℤ)
     (hab : (ComplexShape.up ℤ).π (ComplexShape.up ℤ) (ComplexShape.up ℤ) (a, b) = n)
     (k : K.X a) (z : P.X b) :
-    evalB.{uR, uA, uRp, v} e.hom n ((HomologicalComplex.ιMapBifunctor
+    evalB.{uRp, max v uR uA uRp} e.hom n ((HomologicalComplex.ιMapBifunctor
         (((ModuleCat.extendScalars.{uR, uRp, max v uR uA uRp}
         (algebraMap R R')).mapHomologicalComplex (ComplexShape.up ℤ)).obj K)
         (((ModuleCat.extendScalars.{uR, uRp, max v uR uA uRp}
@@ -628,7 +634,7 @@ the base change of every pure tensor. -/
 theorem chainIdentity_evalB_piece₁_of_ne_zero (K : CochainComplex (ModuleCat.{max v uR uA uRp} R) ℤ)
     (a b n : ℤ)
     (hab : (ComplexShape.up ℤ).π (ComplexShape.up ℤ) (ComplexShape.up ℤ) (a, b) = n)
-    (hb : b ≠ 0) (k : K.X a) (z : P.X b) : evalB.{uR, uA, uRp, v}
+    (hb : b ≠ 0) (k : K.X a) (z : P.X b) : evalB.{uRp, max v uR uA uRp}
         (((ModuleCat.extendScalars.{uR, uRp, max v uR uA uRp}
         (algebraMap R R')).mapHomologicalComplex (ComplexShape.up ℤ)).map
         (HomologicalComplex.mapBifunctorMap (𝟙 K) p (moduleTensor.{uR, max (max v uRp) uR uA} R)
@@ -655,7 +661,7 @@ kills every pure tensor. -/
 theorem chainIdentity_evalB_rhs_of_ne_zero (K : CochainComplex (ModuleCat.{max v uR uA uRp} R) ℤ)
     (a b n : ℤ)
     (hab : (ComplexShape.up ℤ).π (ComplexShape.up ℤ) (ComplexShape.up ℤ) (a, b) = n)
-    (hb : b ≠ 0) (k : K.X a) (z : P.X b) : evalB.{uR, uA, uRp, v}
+    (hb : b ≠ 0) (k : K.X a) (z : P.X b) : evalB.{uRp, max v uR uA uRp}
         (HomologicalComplex.mapBifunctorMap (𝟙 _)
         (baseChangeResolution.{uR, uA, uRp, v} baseChangeR comparisonR baseChangeA comparisonA P p)
         (moduleTensor.{uRp, max (max v uR) uRp (max uA uRp)} R') (ComplexShape.up ℤ)) n
@@ -742,9 +748,9 @@ theorem chainIdentity_aux (K : CochainComplex (ModuleCat.{max v uR uA uRp} R) �
   have h₂ := chainIdentity_evalB_tensor.{uR, uA, uRp, v} P K e he a 0 a hab k z
   have h₃ := chainIdentity_evalB_piece₁.{uR, uA, uRp, v} (R' := R') P p K a hab k z
   have h₄ := chainIdentity_evalB_piece₂.{uR, uA, uRp, v} baseChangeR comparisonR baseChangeA
-      comparisonA P p K a hab k z
-  have h₅ := chainIdentity_evalB_piece₃.{uR, uA, uRp, v} (R' := R') P p K a hab k z
-  have h₆ := chainIdentity_evalB_piece₄.{uR, uA, uRp, v} (R' := R') P p K a hab k z
+      comparisonA P p K a k z
+  have h₅ := chainIdentity_evalB_piece₃.{uR, uA, uRp, v} (R' := R') P p K a k z
+  have h₆ := chainIdentity_evalB_piece₄.{uR, uA, uRp, v} (R' := R') P p K a k z
   have hr := chainIdentity_evalB_rhs.{uR, uA, uRp, v} baseChangeR comparisonR baseChangeA
       comparisonA P p K a hab k z
   exact (evalB_eq_trans _ (evalB_eq_trans _ (evalB_eq_trans _ (evalB_eq_trans _ h₂ h₃) h₄) h₅)

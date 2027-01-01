@@ -83,12 +83,6 @@ theorem eqToHom_comp_quotient_map {Y K₁ K₂ : CochainComplex C ℤ} (hY : Y =
   obtain rfl : φ = 𝟙 _ := HomologicalComplex.hom_ext _ _ fun p => eq_of_heq (h p)
   simp
 
-/-- An `eqToHom` is heterogeneously an identity. -/
-theorem eqToHom_heq_id' {D : Type*} [Category* D] {P Q : D} (h : P = Q) :
-    HEq (eqToHom h) (𝟙 P) := by
-  subst h
-  rfl
-
 /-- The commutation of a functor with a translation is natural for transports along equalities
 of objects. -/
 @[reassoc]
@@ -184,16 +178,16 @@ theorem cochainOf_d'' {x y : (dgCategoryData.{u, v, w} A).category.Obj} {k l : �
 def cocycleCochain {x y : (dgCategoryData.{u, v, w} A).category.Obj}
     (c : (dgCategoryData.{u, v, w} A).category.Cocycle x y) :
     Cocycle (moduleOf A (dgCategoryData A) x).complex (moduleOf A (dgCategoryData A) y).complex 0 :=
-  Cocycle.mk (cochainOf A (dgCategoryData A) c.1) 1 (zero_add 1) (by
-    rw [← cochainOf_d'' A (zero_add 1) c.1]
-    have h : (dgCategoryData.{u, v, w} A).category.d' (zero_add 1) c.1 = 0 := c.2
+  Cocycle.mk (cochainOf A (dgCategoryData A) c.val) 1 (zero_add 1) (by
+    rw [← cochainOf_d'' A (zero_add 1) c.val]
+    have h : (dgCategoryData.{u, v, w} A).category.d' (zero_add 1) c.val = 0 := c.property
     rw [h, cochainOf_zero])
 
 /-- The underlying cochain of `cocycleCochain`. -/
 @[simp]
 theorem cocycleCochain_coe {x y : (dgCategoryData.{u, v, w} A).category.Obj}
     (c : (dgCategoryData.{u, v, w} A).category.Cocycle x y) :
-    (cocycleCochain A c : Cochain _ _ 0) = cochainOf A (dgCategoryData A) c.1 := rfl
+    (cocycleCochain A c : Cochain _ _ 0) = cochainOf A (dgCategoryData A) c.val := rfl
 
 /-- The map of complexes underlying a closed degree-zero homogeneous morphism. -/
 abbrev cocycleHom {x y : (dgCategoryData.{u, v, w} A).category.Obj}
@@ -204,7 +198,7 @@ abbrev cocycleHom {x y : (dgCategoryData.{u, v, w} A).category.Obj}
 /-- The components of the underlying map of a closed degree-zero morphism. -/
 theorem cocycleHom_f {x y : (dgCategoryData.{u, v, w} A).category.Obj}
     (c : (dgCategoryData.{u, v, w} A).category.Cocycle x y) (p : ℤ) :
-    (cocycleHom A c).f p = (cochainOf A (dgCategoryData A) c.1).v p p (add_zero p) := by
+    (cocycleHom A c).f p = (cochainOf A (dgCategoryData A) c.val).v p p (add_zero p) := by
   simp [cocycleHom]
 
 /-- Homotopic closed homogeneous morphisms have homotopic underlying maps of complexes. -/
@@ -231,7 +225,7 @@ theorem cocycleHom_comp {x y z : (dgCategoryData.{u, v, w} A).category.Obj}
   refine HomologicalComplex.hom_ext _ _ fun p => ?_
   rw [HomologicalComplex.comp_f, cocycleHom_f, cocycleHom_f, cocycleHom_f]
   change (cochainOf A (dgCategoryData A) ((dgCategoryData.{u, v, w} A).category.comp
-    (show (0 : ℤ) + 0 = 0 from rfl) c'.1 c.1)).v p p (add_zero p) = _
+    (show (0 : ℤ) + 0 = 0 from rfl) c'.val c.val)).v p p (add_zero p) = _
   rw [cochainOf_comp, Cochain.comp_v _ _ _ p p p (add_zero p) (add_zero p)]
 
 /-- The underlying map of an identity is the identity. -/
@@ -342,7 +336,7 @@ theorem canonicalShift_cocycleHom_f (S : DGCategory.ShiftAxiomB
   obtain ⟨M, rfl⟩ := exists_asObject_eq A x
   obtain ⟨N, rfl⟩ := exists_asObject_eq A y
   rw [cocycleHom_f, cocycleHom_f]
-  have h := (shiftAxiomB.{u, v, w} A).shifted_map n 0 M N c.1 p p (add_zero p)
+  have h := (shiftAxiomB.{u, v, w} A).shifted_map n 0 M N c.val p p (add_zero p)
   simp only [mul_zero, Int.negOnePow_zero, Units.val_one, one_smul] at h
   exact h
 
@@ -436,7 +430,7 @@ theorem dgHomotopyForgetShiftIso_zero (x : (dgCategoryData.{u, v, w} A).category
   refine eqToHom_comp_quotient_map (dgShift_complex A 0 x)
     (congrArg (dgComplex A) (Functor.congr_obj h₀ x)) _ (fun p => ?_) _ _
   rw [CochainComplex.shiftFunctorZero_hom_app_f]
-  exact eqToHom_heq_id' (by simp)
+  exact eqToHom_heq_id_dom _ _ (by simp)
 
 /-- The comparisons are additive in the degree. -/
 theorem dgHomotopyForgetShiftIso_add (a b : ℤ) (x : (dgCategoryData.{u, v, w} A).category.K) :
@@ -464,7 +458,7 @@ theorem dgHomotopyForgetShiftIso_add (a b : ℤ) (x : (dgCategoryData.{u, v, w} 
     ((congrArg (dgComplex A) (Functor.congr_obj hab x)).trans ((dgShift_complex A b _).trans
         (congrArg (fun K => K⟦b⟧) (dgShift_complex A a x)))) _ (fun p => ?_) _ _
   rw [CochainComplex.shiftFunctorAdd_hom_app_f]
-  exact eqToHom_heq_id' (by simp [add_assoc, add_comm a b])
+  exact eqToHom_heq_id_dom _ _ (by simp [add_assoc, add_comm a b])
 
 /-- **Forgetting the action on the differential graded homotopy category commutes with the
 translations**, the comparison being a transport along the equality of the underlying complex of

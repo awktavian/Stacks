@@ -715,8 +715,8 @@ private lemma etale_le_finitePresentation (R : CommRingCat.{u}) :
 itself the image of a polynomial over `S`. -/
 private lemma map_sum_monomial_eq {S T σ : Type*} [CommRing S] [CommRing T] (φ : S →+* T)
     (p : MvPolynomial σ T) (c : {d // d ∈ p.support} → S)
-    (hc : ∀ d, φ (c d) = p.coeff d.1) :
-    MvPolynomial.map φ (∑ d ∈ p.support.attach, MvPolynomial.monomial d.1 (c d)) = p := by
+    (hc : ∀ d, φ (c d) = p.coeff d.val) :
+    MvPolynomial.map φ (∑ d ∈ p.support.attach, MvPolynomial.monomial d.val (c d)) = p := by
   refine Eq.trans ?_ (MvPolynomial.as_sum p).symm
   rw [map_sum, ← Finset.sum_attach p.support
     fun d ↦ MvPolynomial.monomial d (p.coeff d)]
@@ -773,13 +773,13 @@ theorem ind_etale_of_comp {R A B : CommRingCat.{u}} (f : R ⟶ A) (g : A ⟶ B)
       h₁, h₂⟩
   obtain ⟨X, b, c, hX, hc⟩ := exists_lift hf
     (ι := Σ p : {p // p ∈ s}, {d // d ∈ (p : MvPolynomial (Fin n) A).support})
-    (fun z ↦ (z.1.1 : MvPolynomial (Fin n) A).coeff z.2.1)
+    (fun z ↦ (z.1.val : MvPolynomial (Fin n) A).coeff z.2.val)
   have hbX : ∀ x : R, b.right.hom (X.hom.hom x) = f.hom x := fun x ↦
     congr($(Under.w b).hom x)
   have hXfp : X.hom.hom.FinitePresentation := etale_le_finitePresentation R X hX
   set P : {p // p ∈ s} → MvPolynomial (Fin n) X.right := fun p ↦
     ∑ d ∈ (p : MvPolynomial (Fin n) A).support.attach,
-      MvPolynomial.monomial d.1 (c ⟨p, d⟩)
+      MvPolynomial.monomial d.val (c ⟨p, d⟩)
   have hP : ∀ p, MvPolynomial.map b.right.hom (P p) = (p : MvPolynomial (Fin n) A) :=
     fun p ↦ map_sum_monomial_eq _ _ _ fun d ↦ hc ⟨p, d⟩
   set I : Ideal (MvPolynomial (Fin n) X.right) := Ideal.span (Set.range P) with hIdef
@@ -791,8 +791,7 @@ theorem ind_etale_of_comp {R A B : CommRingCat.{u}} (f : R ⟶ A) (g : A ⟶ B)
   have hqfp : q.FinitePresentation := by
     have : Algebra.FinitePresentation X.right (MvPolynomial (Fin n) X.right ⧸ I) :=
       Algebra.FinitePresentation.quotient hI
-    rw [hqalg, RingHom.finitePresentation_algebraMap]
-    assumption
+    rwa [hqalg, RingHom.finitePresentation_algebraMap]
   set bvals : Fin n → B := fun t ↦ ψ.right.hom (π (MvPolynomial.X t)) with hbvals
   have hρ : (MvPolynomial.eval₂Hom g.hom bvals : MvPolynomial (Fin n) A →+* B) =
       ψ.right.hom.comp π := by
@@ -811,7 +810,7 @@ theorem ind_etale_of_comp {R A B : CommRingCat.{u}} (f : R ⟶ A) (g : A ⟶ B)
       rw [← MvPolynomial.eval₂_map, hP p, ← MvPolynomial.coe_eval₂Hom, hρ]
       simp only [RingHom.coe_comp, Function.comp_apply]
       rw [show π (p : MvPolynomial (Fin n) A) = 0 from
-        RingHom.mem_ker.1 (hs.le (Ideal.subset_span p.2)), map_zero]
+        RingHom.mem_ker.1 (hs.le (Ideal.subset_span p.property)), map_zero]
     exact fun z hz ↦ RingHom.mem_ker.1 (hsub hz)
   have hlift : ∀ x : R, Ideal.Quotient.lift I φB hφB (q (X.hom.hom x)) = g.hom (f.hom x) := by
     intro x

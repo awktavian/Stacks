@@ -55,7 +55,8 @@ variable (A : Type u) [Category.{v} A] [Abelian A] [MonoidalCategory A]
   [∀ X₁ X₂ X₃ : GradedObject ℤ A, GradedObject.HasGoodTensorTensor₂₃ X₁ X₂ X₃]
   (R : Type*) [CommRing R] [Linear R A]
 
-omit [∀ X₁ X₂ X₃ X₄ : GradedObject ℤ A, GradedObject.HasTensor₄ObjExt X₁ X₂ X₃ X₄] in
+omit [∀ X₁ : A, PreservesColimit (Functor.empty.{0} A) ((curriedTensor A).obj X₁)]
+  [∀ X₁ X₂ X₃ X₄ : GradedObject ℤ A, GradedObject.HasTensor₄ObjExt X₁ X₂ X₃ X₄] in
 /-- **The total tensor product of complexes is linear in its left variable** when the tensor
 product of `A` is. -/
 theorem smul_id_whiskerRight_cochainComplex

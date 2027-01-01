@@ -74,7 +74,7 @@ theorem StrictProHomRep.round_trip {X Y : Functor ℕᵒᵖ C} (f : StrictProHom
     ← map_opHomOfLE_comp X (show m + K + K ≤ m + K + g.shift + K + f.shift by omega)
       (show m + K + g.shift + f.shift ≤ m + K + K by omega),
     reassoc_of% (hX (m + K) (by omega)), map_opHomOfLE_comp' X, map_opHomOfLE_comp' X]
-  all_goals omega
+  omega
 
 /-- The pro-isomorphism built from two strict pro-morphisms inverse to each other from the level
 `K` on. -/

@@ -107,14 +107,14 @@ theorem free_mod_x
     rw [hv i]
   have hxle : I ≤ maximalIdeal R := by
     rwa [hI, Ideal.span_le, Set.singleton_subset_iff]
-  have hjac : I ≤ (⊥ : Ideal R).jacobson := hxle.trans (IsLocalRing.maximalIdeal_le_jacobson _)
+  have hjac : I ≤ Ring.jacobson R := hxle.trans (IsLocalRing.ringJacobson_eq_maximalIdeal R).ge
   have hf_surj : Function.Surjective f := by
     rw [← LinearMap.range_eq_top]
     have hTfg : (⊤ : Submodule R M).FG := by
       rw [← Module.finite_def]; infer_instance
     refine top_le_iff.mp ?_
-    refine Submodule.le_of_le_smul_of_le_jacobson_bot hTfg
-      (IsLocalRing.maximalIdeal_le_jacobson ⊥) ?_
+    refine Submodule.le_of_le_smul_of_le_jacobson hTfg
+      (IsLocalRing.ringJacobson_eq_maximalIdeal R).ge ?_
     intro m _
     set s : ι → S := fun i => b.repr (mkM m) i with hs
     choose r hr using fun i => Ideal.Quotient.mk_surjective (s i)
@@ -167,7 +167,7 @@ theorem free_mod_x
       have : k = x • c := hkc
       rw [this]
       exact Submodule.smul_mem_smul (by rw [hI]; exact Ideal.mem_span_singleton_self x) hck
-    exact Submodule.eq_bot_of_le_smul_of_le_jacobson_bot I _ hKfg hsub hjac
+    exact Submodule.eq_bot_of_le_smul_of_le_jacobson I _ hKfg hsub hjac
   have e : (ι → R) ≃ₗ[R] M := LinearEquiv.ofBijective f ⟨hf_inj, hf_surj⟩
   exact Module.Free.of_equiv e
 
@@ -303,8 +303,8 @@ private theorem exists_mem_maximalIdeal_notMem_sq_of_finite_primes
   rcases hi with rfl | hi
   · -- `m ≤ m²`: Nakayama forces `m = ⊥`, so `R` is a field, contradicting `dim R ≠ 0`.
     have hNN : m ≤ ⊥ ⊔ m • m := by rwa [bot_sup_eq, smul_eq_mul, ← pow_two]
-    have hle' := Submodule.le_of_le_smul_of_le_jacobson_bot (IsNoetherian.noetherian _)
-      (IsLocalRing.maximalIdeal_le_jacobson ⊥) hNN
+    have hle' := Submodule.le_of_le_smul_of_le_jacobson (IsNoetherian.noetherian _)
+      (IsLocalRing.ringJacobson_eq_maximalIdeal R).ge hNN
     exact hdim (ringKrullDim_eq_zero_of_isField
       (isField_iff_maximalIdeal_eq.mpr (le_bot_iff.mp hle')))
   · have := hprime i hi
@@ -572,7 +572,7 @@ prime, then `R` is an integral domain.
 Proof: `span{x}` prime contains a minimal prime
 `q` (`Ideal.exists_minimalPrimes_le`).  For `q ∈ q ⊆ (x)`, write `q = a·x`;
 since `x ∉ q` and `q` is prime, `a ∈ q`; hence `q ⊆ x·q ⊆ m·q`, so `q = m·q`,
-and Nakayama (`Submodule.eq_bot_of_le_smul_of_le_jacobson_bot`) gives `q = ⊥`.
+and Nakayama (`Submodule.eq_bot_of_le_smul_of_le_jacobson`) gives `q = ⊥`.
 Thus `⊥` is prime and `IsDomain.of_bot_isPrime` applies. -/
 theorem isDomain_of_span_singleton_isPrime
     (R : Type*) [CommRing R] [IsRegularLocalRing R]
@@ -602,12 +602,12 @@ theorem isDomain_of_span_singleton_isPrime
     have : y = x • c := by rw [← hc, smul_eq_mul, mul_comm]
     rw [this]
     exact Submodule.smul_mem_smul hxm hcq
-  -- Nakayama: `q ≤ ⊥ ⊔ m • q` and `m ≤ jacobson ⊥` ⟹ `q ≤ ⊥`.
+  -- Nakayama: `q ≤ ⊥ ⊔ m • q` and `m ≤ Ring.jacobson R` ⟹ `q ≤ ⊥`.
   have hfg : q.FG := IsNoetherian.noetherian _
-  have hjac : m ≤ Ideal.jacobson ⊥ := by
-    rw [IsLocalRing.jacobson_eq_maximalIdeal ⊥ bot_ne_top]
+  have hjac : m ≤ Ring.jacobson R := by
+    rw [IsLocalRing.ringJacobson_eq_maximalIdeal]
   have hNN : q ≤ ⊥ ⊔ m • q := by rwa [bot_sup_eq]
-  have hle' := Submodule.le_of_le_smul_of_le_jacobson_bot hfg hjac hNN
+  have hle' := Submodule.le_of_le_smul_of_le_jacobson hfg hjac hNN
   have hbot : q = ⊥ := le_bot_iff.mp hle'
   -- `⊥` is prime, so `R` is a domain.
   have : (⊥ : Ideal R).IsPrime := hbot ▸ hqprime
@@ -1605,10 +1605,9 @@ theorem ofList_smul_top_ne_top_of_le_maximalIdeal
   have hmtop : maximalIdeal R • (⊤ : Submodule R M) = ⊤ :=
     le_antisymm le_top (le_trans (le_of_eq h.symm) hsub)
   have hfg : (⊤ : Submodule R M).FG := Module.finite_def.mp inferInstance
-  have hjac : maximalIdeal R ≤ Ideal.jacobson ⊥ := by
-    rw [IsLocalRing.jacobson_eq_maximalIdeal ⊥ bot_ne_top]
+  have hjac : maximalIdeal R ≤ Ring.jacobson R := (ringJacobson_eq_maximalIdeal R).ge
   have hNN : (⊤ : Submodule R M) ≤ ⊥ ⊔ maximalIdeal R • ⊤ := by rw [bot_sup_eq, hmtop]
-  have hle := Submodule.le_of_le_smul_of_le_jacobson_bot hfg hjac hNN
+  have hle := Submodule.le_of_le_smul_of_le_jacobson hfg hjac hNN
   have hbot : (⊤ : Submodule R M) = ⊥ := le_bot_iff.mp hle
   rw [Submodule.eq_bot_iff] at hbot
   obtain ⟨a, ha⟩ := exists_ne (0 : M)
@@ -1920,8 +1919,8 @@ theorem free_of_quotSMulTop_free
   have hspan : ⊤ ≤ Submodule.span R (Set.range e) := by
     set N := Submodule.span R (Set.range e) with hN
     have hfg : (⊤ : Submodule R M).FG := Module.finite_def.mp inferInstance
-    have hjac : Ideal.span {x} ≤ Ideal.jacobson ⊥ := by
-      rwa [IsLocalRing.jacobson_eq_maximalIdeal ⊥ bot_ne_top, Ideal.span_le,
+    have hjac : Ideal.span {x} ≤ Ring.jacobson R := by
+      rwa [IsLocalRing.ringJacobson_eq_maximalIdeal, Ideal.span_le,
         Set.singleton_subset_iff]
     have hmapN : Submodule.map (Submodule.mkQ (x • ⊤ : Submodule R M)) N = ⊤ := by
       rw [eq_top_iff]
@@ -1946,7 +1945,7 @@ theorem free_of_quotSMulTop_free
         rw [Submodule.ideal_span_singleton_smul, ← Submodule.ker_mkQ (x • ⊤ : Submodule R M),
           LinearMap.mem_ker, map_sub, hy, sub_self]
       simpa using Submodule.add_mem_sup hyN hmy
-    exact Submodule.le_of_le_smul_of_le_jacobson_bot hfg hjac hkey
+    exact Submodule.le_of_le_smul_of_le_jacobson hfg hjac hkey
   -- Assemble the `R`-basis and conclude freeness.
   exact Module.Free.of_basis (Module.Basis.mk hlinindep hspan)
 

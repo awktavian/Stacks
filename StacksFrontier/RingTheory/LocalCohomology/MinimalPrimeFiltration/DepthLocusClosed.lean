@@ -16,8 +16,9 @@ proves that the locus
 
 is contained in a **closed** subset of `T`.  That is the datum
 `AlgebraicGeometry.exists_isDepthTwoExtension_of_isClosed_of_subset` needs at `n = 1`, and it is
-the only thing missing from the existence half of [Stacks, Tag 0EI3] along a
-specialization-stable subset.
+the input through which the existence half of [Stacks, Tag 0EI3] along a specialization-stable
+subset is proved (the complete statement is
+`AlgebraicGeometry.existsUnique_isDepthTwoExtension_and_pullback`).
 
 ## The argument
 
@@ -54,7 +55,7 @@ closed set is the union of the `d + 1` zero loci `V(J_k)`.
 
 The statement is about a ring.  [Stacks, Tag 0EI3] is about a scheme, and gluing these
 affine-local closed sets into a closed subset of `X` contained in `T` is not done here; see the
-module documentation of `StacksFrontier/AlgebraicGeometry/LocalCohomology/ImprovingCoherentModules/SpecializationStableExistence.lean` under
+module documentation of `SpecializationStableExistence.lean` under
 `StacksFrontier/AlgebraicGeometry/LocalCohomology/ImprovingCoherentModules/`.
 
 No `@[stacks]` attribute is placed: Tag 0EFC is

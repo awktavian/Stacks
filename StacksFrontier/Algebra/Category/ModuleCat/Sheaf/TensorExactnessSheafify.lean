@@ -167,7 +167,7 @@ noncomputable def generatingSectionsIteratedSlice {M : SheafOfModules.{u} R} {W 
     (M.over Z.left).GeneratingSections :=
   letI e := pushforwardPushforwardEquivalence (Over.iteratedSliceEquiv Z)
     (S := (R.over W).over Z) (R := R.over Z.left) (𝟙 _) (𝟙 _)
-    (by ext : 2; exact R.1.map_id _) (by ext : 2; exact R.1.map_id _)
+    (by ext : 2; exact R.obj.map_id _) (by ext : 2; exact R.obj.map_id _)
   (s.map e.inverse (.refl _)).ofEpi
     (e.fullyFaithfulFunctor.preimageIso
       (by exact e.counitIso.app ((M.over W).over Z))).hom
@@ -297,7 +297,7 @@ instance kernel_isFiniteType_of_epi_from_finiteType {F G : SheafOfModules.{u} R}
   obtain ⟨q, hq⟩ := IsFinitePresentation.exists_quasicoherentData F
   obtain ⟨σ, hσ⟩ := IsFiniteType.exists_localGeneratorsData G
   refine isFiniteType_of_coversTop _
-    (Subtype.val : { V : C // ((kernel theta).over V).IsFiniteType } → C) ?_ fun i ↦ i.2
+    (Subtype.val : { V : C // ((kernel theta).over V).IsFiniteType } → C) ?_ fun i ↦ i.property
   intro Y
   refine J.superset_covering ?_
     (J.intersection_covering (q.coversTop Y) (σ.coversTop Y))

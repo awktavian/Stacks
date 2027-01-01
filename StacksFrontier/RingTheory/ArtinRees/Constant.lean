@@ -269,7 +269,7 @@ theorem artinRees_stability {A : Type*} [CommRing A] [IsNoetherianRing A] (I : I
       have hbot : π x = 0 := by
         have hinf : π x ∈ (⨅ i, (I ^ i) • (⊤ : Submodule A (M ⧸ Q))) :=
           Submodule.mem_iInf _ |>.mpr hmem
-        rw [Ideal.iInf_pow_smul_eq_bot_of_le_jacobson I hI] at hinf
+        rw [Ideal.iInf_pow_smul_eq_bot_of_le_jacobson I (hI.trans_eq Ideal.jacobson_bot)] at hinf
         simpa using hinf
       have : x ∈ LinearMap.ker π := LinearMap.mem_ker.mpr hbot
       rwa [hπ, Submodule.ker_mkQ] at this

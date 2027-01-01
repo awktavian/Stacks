@@ -134,16 +134,16 @@ file needs for the free differential graded module and which the module register
 does not state; no `@[stacks 0FRM]` attribute is carried here. -/
 private theorem dgTensorDiff_tmul (P : DifferentialGradedModule.{t, m, m} D) (mm : ℤ)
     (p : TensorIndex mm) (X : Cᵒᵖ)
-    (x : ((RelativeTensor.gP P).piece p.1.1).val.obj X)
-    (y : ((RelativeTensor.gN N).piece p.1.2).val.obj X) :
+    (x : ((RelativeTensor.gP P).piece p.val.1).val.obj X)
+    (y : ((RelativeTensor.gN N).piece p.val.2).val.obj X) :
     PresheafOfModules.Hom.app ((RelativeTensor.dgTensor P N).d mm (mm + 1)).val X
         (RelativeTensor.tmul (RelativeTensor.gP P) (RelativeTensor.gN N) mm p X x y) =
       RelativeTensor.tmul (RelativeTensor.gP P) (RelativeTensor.gN N) (mm + 1)
             (RelativeTensor.tensorIndexShiftLeft p) X
-            ((P.complex.d p.1.1 (p.1.1 + 1)).val.app X x) y +
-          (Int.negOnePow p.1.1 : ℤ) • RelativeTensor.tmul (RelativeTensor.gP P)
+            ((P.complex.d p.val.1 (p.val.1 + 1)).val.app X x) y +
+          (Int.negOnePow p.val.1 : ℤ) • RelativeTensor.tmul (RelativeTensor.gP P)
             (RelativeTensor.gN N) (mm + 1) (RelativeTensor.tensorIndexShiftRight p) X x
-            ((N.complex.d p.1.2 (p.1.2 + 1)).val.app X y) := by
+            ((N.complex.d p.val.2 (p.val.2 + 1)).val.app X y) := by
   have hd : (RelativeTensor.dgTensor P N).d mm (mm + 1) =
       (PresheafOfModules.sheafification (R := toRingCat J Osharp)
         (𝟙 (toRingCat J Osharp).obj)).map (RelativeTensor.dgTensorDiffPre P N mm) :=
@@ -164,11 +164,11 @@ private theorem dgTensorDiff_tmul (P : DifferentialGradedModule.{t, m, m} D) (mm
         (RelativeTensor.gN N) (mm + 1)) X
         (PresheafOfModules.Hom.app (RelativeTensor.tensorSumι (RelativeTensor.gP P)
             (RelativeTensor.gN N) (RelativeTensor.tensorIndexShiftLeft p)) X
-            ((P.complex.d p.1.1 (p.1.1 + 1)).val.app X x ⊗ₜ y) +
-          (Int.negOnePow p.1.1 : ℤ) •
+            ((P.complex.d p.val.1 (p.val.1 + 1)).val.app X x ⊗ₜ y) +
+          (Int.negOnePow p.val.1 : ℤ) •
             PresheafOfModules.Hom.app (RelativeTensor.tensorSumι (RelativeTensor.gP P)
               (RelativeTensor.gN N) (RelativeTensor.tensorIndexShiftRight p)) X
-              (x ⊗ₜ (N.complex.d p.1.2 (p.1.2 + 1)).val.app X y)) :=
+              (x ⊗ₜ (N.complex.d p.val.2 (p.val.2 + 1)).val.app X y)) :=
     ((PresheafOfModules.comp_app_apply (RelativeTensor.gradedTensorπ (RelativeTensor.gP P)
       (RelativeTensor.gN N) mm) (RelativeTensor.dgTensorDiffPre P N mm) X _).symm.trans
         ((PresheafOfModules.hom_congr_apply' (RelativeTensor.gradedTensorπ_dgTensorDiffPre N mm)
@@ -185,18 +185,18 @@ private theorem dgTensorDiff_tmul (P : DifferentialGradedModule.{t, m, m} D) (mm
 /-- The differential of `A[S] ⊗_A N` on a local section `x ⊗ y`, with the differential of `A[S]`
 written as `SheafOfModules.freeD`. -/
 theorem freeDgTensorDiff_tmul (mm : ℤ) (p : TensorIndex mm) (X : Cᵒᵖ)
-    (x : ((freeGradedModule D.toGradedAlgebra S).piece p.1.1).val.obj X)
-    (y : ((RelativeTensor.gN N).piece p.1.2).val.obj X) :
+    (x : ((freeGradedModule D.toGradedAlgebra S).piece p.val.1).val.obj X)
+    (y : ((RelativeTensor.gN N).piece p.val.2).val.obj X) :
     PresheafOfModules.Hom.app
         ((RelativeTensor.dgTensor (freeDGModule S D) N).d mm (mm + 1)).val X
         (RelativeTensor.tmul (freeGradedModule D.toGradedAlgebra S)
           (RelativeTensor.gN N) mm p X x y) =
       RelativeTensor.tmul (freeGradedModule D.toGradedAlgebra S) (RelativeTensor.gN N) (mm + 1)
-            (RelativeTensor.tensorIndexShiftLeft p) X ((freeD S D p.1.1).val.app X x) y +
-          (Int.negOnePow p.1.1 : ℤ) • RelativeTensor.tmul
+            (RelativeTensor.tensorIndexShiftLeft p) X ((freeD S D p.val.1).val.app X x) y +
+          (Int.negOnePow p.val.1 : ℤ) • RelativeTensor.tmul
             (freeGradedModule D.toGradedAlgebra S) (RelativeTensor.gN N) (mm + 1)
             (RelativeTensor.tensorIndexShiftRight p) X x
-            (homSections (gNDiff N p.1.2 (p.1.2 + 1)) X y) := by
+            (homSections (gNDiff N p.val.2 (p.val.2 + 1)) X y) := by
   refine Eq.trans (dgTensorDiff_tmul D N (freeDGModule S D) mm p X x y) ?_
   rw [freeDGModule_complex_d]
   rfl
@@ -207,8 +207,8 @@ the presentation of `A[S]^{deg x}`, where the differential of `A[S]` is
 `SheafOfModules.dPres` and the coefficients are `SheafOfModules.freeTensorCoeffPres`, and there
 it is `freeTensorCoeffPres_dPres`. -/
 theorem freeTensorCoeff_dgTensorDiff_tmul (mm : ℤ) (p : TensorIndex mm) (X : Cᵒᵖ)
-    (x : ((freeGradedModule D.toGradedAlgebra S).piece p.1.1).val.obj X)
-    (y : ((RelativeTensor.gN N).piece p.1.2).val.obj X) :
+    (x : ((freeGradedModule D.toGradedAlgebra S).piece p.val.1).val.obj X)
+    (y : ((RelativeTensor.gN N).piece p.val.2).val.obj X) :
     (freeTensorCoeff D.toGradedAlgebra S (RelativeTensor.gN N) (mm + 1)).val.app X
         (PresheafOfModules.Hom.app
           ((RelativeTensor.dgTensor (freeDGModule S D) N).d mm (mm + 1)).val X
@@ -219,55 +219,55 @@ theorem freeTensorCoeff_dgTensorDiff_tmul (mm : ℤ) (p : TensorIndex mm) (X : C
           (RelativeTensor.tmul (freeGradedModule D.toGradedAlgebra S)
             (RelativeTensor.gN N) mm p X x y)) := by
   have h₁ := freeTensorCoeff_tmul D.toGradedAlgebra S (RelativeTensor.gN N) (mm + 1)
-    (RelativeTensor.tensorIndexShiftLeft p) X ((freeD S D p.1.1).val.app X x) y
+    (RelativeTensor.tensorIndexShiftLeft p) X ((freeD S D p.val.1).val.app X x) y
   have h₂ := freeTensorCoeff_tmul D.toGradedAlgebra S (RelativeTensor.gN N) (mm + 1)
-    (RelativeTensor.tensorIndexShiftRight p) X x (homSections (gNDiff N p.1.2 (p.1.2 + 1)) X y)
+    (RelativeTensor.tensorIndexShiftRight p) X x (homSections (gNDiff N p.val.2 (p.val.2 + 1)) X y)
   have h₃ := freeTensorCoeff_tmul D.toGradedAlgebra S (RelativeTensor.gN N) mm p X x y
   rw [freeDgTensorDiff_tmul S D N mm p X x y, map_add, map_zsmul, h₁, h₂, h₃]
   refine Stacks.eq_of_forall_lift
     (coeffPiece S (RelativeTensor.gN N).piece (mm + 1)).isSheaf.isSeparated
-    (freeUnit D.toGradedAlgebra S p.1.1) x _ _ ?_
+    (freeUnit D.toGradedAlgebra S p.val.1) x _ _ ?_
   intro Y f ζ hζ
-  have hζ' : (freeUnit D.toGradedAlgebra S (p.1.1 + 1)).app Y (dPres S D p.1.1 Y ζ) =
-      (freePiece D.toGradedAlgebra S (p.1.1 + 1)).val.map f ((freeD S D p.1.1).val.app X x) :=
-    (freeD_unit S D p.1.1 Y ζ).symm.trans
-      ((congrArg (fun z ↦ (freeD S D p.1.1).val.app Y z) hζ).trans
-        (PresheafOfModules.naturality_apply (freeD S D p.1.1).val f x))
-  have e₁ := freeTensorCoeffBilin_lift D.toGradedAlgebra S (RelativeTensor.gN N) (p.1.1 + 1)
-    p.1.2 (mm + 1) (by have hp := p.2; omega) X ((freeD S D p.1.1).val.app X x) y f
-    (dPres S D p.1.1 Y ζ) hζ'
-  have e₂ := freeTensorCoeffBilin_lift D.toGradedAlgebra S (RelativeTensor.gN N) p.1.1
-    (p.1.2 + 1) (mm + 1) (by have hp := p.2; omega) X x
-    (homSections (gNDiff N p.1.2 (p.1.2 + 1)) X y) f ζ hζ
-  have e₃ := freeTensorCoeffBilin_lift D.toGradedAlgebra S (RelativeTensor.gN N) p.1.1 p.1.2 mm
-    p.2 X x y f ζ hζ
+  have hζ' : (freeUnit D.toGradedAlgebra S (p.val.1 + 1)).app Y (dPres S D p.val.1 Y ζ) =
+      (freePiece D.toGradedAlgebra S (p.val.1 + 1)).val.map f ((freeD S D p.val.1).val.app X x) :=
+    (freeD_unit S D p.val.1 Y ζ).symm.trans
+      ((congrArg (fun z ↦ (freeD S D p.val.1).val.app Y z) hζ).trans
+        (PresheafOfModules.naturality_apply (freeD S D p.val.1).val f x))
+  have e₁ := freeTensorCoeffBilin_lift D.toGradedAlgebra S (RelativeTensor.gN N) (p.val.1 + 1)
+    p.val.2 (mm + 1) (by have hp := p.property; omega) X ((freeD S D p.val.1).val.app X x) y f
+    (dPres S D p.val.1 Y ζ) hζ'
+  have e₂ := freeTensorCoeffBilin_lift D.toGradedAlgebra S (RelativeTensor.gN N) p.val.1
+    (p.val.2 + 1) (mm + 1) (by have hp := p.property; omega) X x
+    (homSections (gNDiff N p.val.2 (p.val.2 + 1)) X y) f ζ hζ
+  have e₃ := freeTensorCoeffBilin_lift D.toGradedAlgebra S (RelativeTensor.gN N) p.val.1 p.val.2 mm
+    p.property X x y f ζ hζ
   have hnat : sectionRestrict (coeffPiece S (RelativeTensor.gN N).piece (mm + 1)).val f
         ((coeffSignDiffPiece S (RelativeTensor.gN N).piece (gNDiff N) mm).val.app X
-          ((freeTensorCoeffBilin D.toGradedAlgebra S (RelativeTensor.gN N) p.1.1 p.1.2 mm
-            p.2).app X x y)) =
+          ((freeTensorCoeffBilin D.toGradedAlgebra S (RelativeTensor.gN N) p.val.1 p.val.2 mm
+            p.property).app X x y)) =
       (coeffSignDiffPiece S (RelativeTensor.gN N).piece (gNDiff N) mm).val.app Y
         (sectionRestrict (coeffPiece S (RelativeTensor.gN N).piece mm).val f
-          ((freeTensorCoeffBilin D.toGradedAlgebra S (RelativeTensor.gN N) p.1.1 p.1.2 mm
-            p.2).app X x y)) :=
+          ((freeTensorCoeffBilin D.toGradedAlgebra S (RelativeTensor.gN N) p.val.1 p.val.2 mm
+            p.property).app X x y)) :=
     (PresheafOfModules.naturality_apply
       (coeffSignDiffPiece S (RelativeTensor.gN N).piece (gNDiff N) mm).val f
-      ((freeTensorCoeffBilin D.toGradedAlgebra S (RelativeTensor.gN N) p.1.1 p.1.2 mm
-        p.2).app X x y)).symm
-  have hdy : sectionRestrict ((RelativeTensor.gN N).piece (p.1.2 + 1)).val f
-        (homSections (gNDiff N p.1.2 (p.1.2 + 1)) X y) =
-      homSections (gNDiff N p.1.2 (p.1.2 + 1)) Y
-        (sectionRestrict ((RelativeTensor.gN N).piece p.1.2).val f y) :=
-    homSections_naturality (gNDiff N p.1.2 (p.1.2 + 1)) f y
+      ((freeTensorCoeffBilin D.toGradedAlgebra S (RelativeTensor.gN N) p.val.1 p.val.2 mm
+        p.property).app X x y)).symm
+  have hdy : sectionRestrict ((RelativeTensor.gN N).piece (p.val.2 + 1)).val f
+        (homSections (gNDiff N p.val.2 (p.val.2 + 1)) X y) =
+      homSections (gNDiff N p.val.2 (p.val.2 + 1)) Y
+        (sectionRestrict ((RelativeTensor.gN N).piece p.val.2).val f y) :=
+    homSections_naturality (gNDiff N p.val.2 (p.val.2 + 1)) f y
   have hu := coeffSignDiffPiece_coeffUnit S (RelativeTensor.gN N).piece (gNDiff N) mm Y
-    (freeTensorCoeffPres D.toGradedAlgebra S (RelativeTensor.gN N) p.1.1 p.1.2 mm p.2 Y
-      (sectionRestrict ((RelativeTensor.gN N).piece p.1.2).val f y) ζ)
+    (freeTensorCoeffPres D.toGradedAlgebra S (RelativeTensor.gN N) p.val.1 p.val.2 mm p.property Y
+      (sectionRestrict ((RelativeTensor.gN N).piece p.val.2).val f y) ζ)
   change sectionRestrict (coeffPiece S (RelativeTensor.gN N).piece (mm + 1)).val f _ =
     sectionRestrict (coeffPiece S (RelativeTensor.gN N).piece (mm + 1)).val f _
   rw [map_add, map_zsmul, e₁, e₂, hnat, e₃, hu, hdy]
   refine Eq.trans ?_ (congrArg
     (fun z ↦ (coeffUnit S (RelativeTensor.gN N).piece (mm + 1)).app Y z)
-    (freeTensorCoeffPres_dPres S D N p.1.1 p.1.2 mm p.2 Y
-      (sectionRestrict ((RelativeTensor.gN N).piece p.1.2).val f y) ζ))
+    (freeTensorCoeffPres_dPres S D N p.val.1 p.val.2 mm p.property Y
+      (sectionRestrict ((RelativeTensor.gN N).piece p.val.2).val f y) ζ))
   rw [coeffUnit_add, coeffUnit_zsmul]
 
 /-- **The identification `A[S] ⊗_A N = N[S]` carries the differential of the relative tensor

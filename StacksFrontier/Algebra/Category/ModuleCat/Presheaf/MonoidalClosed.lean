@@ -379,7 +379,6 @@ restriction of `l`. -/
     (curryApp α l).app Y m
       = α.app (op Y.unop.left) (m ⊗ₜ (L.restrictₛₗ Y.unop.hom.op l)) := rfl
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The section `curryApp α l` is linear. -/
 lemma isLinearSection_curryApp (α : M ⊗ L ⟶ N) {X : Cᵒᵖ} (l : L.obj X) :
     IsLinearSection M N (curryApp α l) := fun Y r ↦ by
@@ -409,7 +408,6 @@ lemma curryApp_add (α : M ⊗ L ⟶ N) {X : Cᵒᵖ} (l₁ l₂ : L.obj X) :
     ((congrArg (fun x ↦ m ⊗ₜ x) (map_add (L.restrictₛₗ Y.unop.hom.op) l₁ l₂)).trans
       (TensorProduct.tmul_add m _ _))).trans h2
 
-set_option backward.isDefEq.respectTransparency false in
 /-- `curryApp α` commutes with scalar multiplication. -/
 lemma curryApp_smul (α : M ⊗ L ⟶ N) {X : Cᵒᵖ} (r : R₀.obj X) (l : L.obj X) :
     curryApp α (r • l) = r • curryApp α l := by
@@ -450,10 +448,10 @@ noncomputable def curry (α : M ⊗ L ⟶ N) : L ⟶ ihom M N where
 
 /-- The section of `coind M N.presheaf` underlying `(curry α).app X l` is `curryApp α l`. -/
 @[simp] lemma curry_app_coe (α : M ⊗ L ⟶ N) (X : Cᵒᵖ) (l : L.obj X) :
-    ((curry α).app X l).1 = curryApp α l := rfl
+    ((curry α).app X l).val = curryApp α l := rfl
 
 /-- The section of `coind M N.presheaf` underlying an element of `ihom M N`. -/
-def ihomVal {X : Cᵒᵖ} (θ : (ihom M N).obj X) : coindSections M N.presheaf X := θ.1
+def ihomVal {X : Cᵒᵖ} (θ : (ihom M N).obj X) : coindSections M N.presheaf X := θ.val
 
 /-- The section underlying the restriction of `θ` along `f` is the restriction of the section
 underlying `θ`. -/
@@ -479,7 +477,7 @@ lemma ihomEval_add_left {X : Cᵒᵖ} (θ : (ihom M N).obj X) (m₁ m₂ : M.obj
 lemma ihomEval_smul_left {X : Cᵒᵖ} (θ : (ihom M N).obj X)
     (c : (R₀ ⋙ forget₂ CommRingCat RingCat).obj X) (m : M.obj X) :
     ihomEval θ (c • m) = c • ihomEval θ m :=
-  ConcreteCategory.congr_hom (θ.2 (op (Over.mk (𝟙 X.unop))) c) m
+  ConcreteCategory.congr_hom (θ.property (op (Over.mk (𝟙 X.unop))) c) m
 
 /-- `ihomEval` is additive in the section. -/
 lemma ihomEval_add_right {X : Cᵒᵖ} (θ₁ θ₂ : (ihom M N).obj X) (m : M.obj X) :
@@ -489,7 +487,7 @@ lemma ihomEval_add_right {X : Cᵒᵖ} (θ₁ θ₂ : (ihom M N).obj X) (m : M.o
 lemma ihomEval_smul_right {X : Cᵒᵖ} (c : (R₀ ⋙ forget₂ CommRingCat RingCat).obj X)
     (θ : (ihom M N).obj X) (m : M.obj X) :
     ihomEval (c • θ) m = c • ihomEval θ m := by
-  change θ.1.app (op (Over.mk (𝟙 X.unop)))
+  change θ.val.app (op (Over.mk (𝟙 X.unop)))
       (((R₀ ⋙ forget₂ CommRingCat RingCat).map (𝟙 X.unop).op c) • m) = _
   have hc : (R₀ ⋙ forget₂ CommRingCat RingCat).map (𝟙 X.unop).op c = c :=
     ConcreteCategory.congr_hom ((R₀ ⋙ forget₂ CommRingCat RingCat).map_id X) c

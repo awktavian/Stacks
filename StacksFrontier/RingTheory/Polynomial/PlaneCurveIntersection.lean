@@ -66,7 +66,7 @@ variable {K : Type*} [Field K]
 `X - a` divides `h`. -/
 theorem map_evalRingHom_eq_zero_iff {h : K[X][Y]} {a : K} :
     h.map (evalRingHom a) = 0 ↔ C (X - C a) ∣ h := by
-  rw [C_dvd_iff_dvd_coeff, Polynomial.ext_iff]
+  rw [C_dvd_iff_dvd_coeff, AddMonoidAlgebra.ext_iff, Finsupp.ext_iff]
   simp [dvd_iff_isRoot]
 
 /-- If `f` is irreducible and `f ∤ g`, the fibres of `f` and `g` over a point never both vanish
@@ -205,10 +205,10 @@ theorem coeff_equivMvPolynomial (f : R[X][Y]) (i j : ℕ) :
       have hmon : equivMvPolynomial R (monomial n (monomial m c)) =
           MvPolynomial.monomial (Finsupp.single 0 m + Finsupp.single 1 n) c := by
         simp [equivMvPolynomial, ← C_mul_X_pow_eq_monomial, MvPolynomial.monomial_eq, mul_assoc]
-      rw [hmon, MvPolynomial.coeff_monomial, coeff_monomial]
+      rw [hmon, MvPolynomial.coeff_monomial, coeff_monomial_apply]
       by_cases hn : n = j
       · subst hn
-        rw [ite_eq_left rfl, coeff_monomial]
+        rw [ite_eq_left rfl, coeff_monomial_apply]
         by_cases hm : m = i
         · simp [hm]
         · rw [ite_eq_right, ite_eq_right hm]

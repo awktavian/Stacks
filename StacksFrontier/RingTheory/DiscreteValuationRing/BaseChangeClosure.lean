@@ -278,7 +278,7 @@ private theorem finite_integralClosure_of_isNagataRing
     [Algebra K S] [Algebra R S] [IsScalarTower R K S]
     [Module.Finite K S] [IsReduced S] [Algebra R C]
     (eC : C ≃ₐ[R] integralClosure R S) (hR : IsNagataRing R) : Module.Finite R C := by
-  have : IsNoetherianRing R := hR.1
+  have : IsNoetherianRing R := hR.isNoetherianRing
   have : Small.{uA} K := small_of_injective (FractionRing.algEquiv R K).symm.injective
   have : Small.{uA} S := Module.Finite.small K S
   let e : Shrink.{uA} S ≃ₐ[R] S := Shrink.algEquiv R S
@@ -288,7 +288,8 @@ private theorem finite_integralClosure_of_isNagataRing
     (Algebra.EssFiniteType.iff_of_algEquiv e).mpr inferInstance
   have : IsReduced (Shrink.{uA} S) := isReduced_of_injective e e.injective
   have : Module.Finite R (integralClosure R (Shrink.{uA} S)) :=
-    IsIntegralClosure.finite_of_essFiniteType_of_isReduced (S := Shrink.{uA} S) hR.2
+    IsIntegralClosure.finite_of_essFiniteType_of_isReduced (S :=
+        Shrink.{uA} S) hR.isJapaneseRing_quotient
   exact Module.Finite.equiv (e.mapIntegralClosure.trans eC.symm).toLinearEquiv
 
 private theorem isLocalRing_of_isIntegral_of_pow_mem_range
@@ -326,7 +327,7 @@ private theorem isDiscreteValuationRing_integralClosure_of_isPurelyInseparable
       obtain ⟨n, k, hk⟩ := IsPurelyInseparable.pow_mem K p (x : E)
       have hkint : IsIntegral A k :=
         (isIntegral_algHom_iff (IsScalarTower.toAlgHom A K E)
-          (algebraMap K E).injective).mp (by simpa [hk] using x.2.pow (p ^ n))
+          (algebraMap K E).injective).mp (by simpa [hk] using x.property.pow (p ^ n))
       obtain ⟨a, ha⟩ := IsIntegrallyClosed.isIntegral_iff.mp hkint
       refine ⟨p ^ n, pow_pos (expChar_pos K p) _, a, ?_⟩
       apply Subtype.ext
@@ -614,7 +615,7 @@ private theorem exists_tensorProduct_localization
         (Algebra.TensorProduct.includeLeft : L →ₐ[K] L ⊗[K] E) (algebraMap B L b)) ∧
       (∀ c : C, e (algebraMap (B ⊗[A] C) _
         ((Algebra.TensorProduct.includeRight : C →ₐ[A] B ⊗[A] C) c)) =
-        (Algebra.TensorProduct.includeRight : E →ₐ[K] L ⊗[K] E) (eC c).1) := by
+        (Algebra.TensorProduct.includeRight : E →ₐ[K] L ⊗[K] E) (eC c).val) := by
   let a : C →ₐ[A] E := (integralClosure A E).val.comp eC.toAlgHom
   let : Algebra C E := a.toAlgebra
   have : IsScalarTower A C E := IsScalarTower.of_algebraMap_eq' a.comp_algebraMap.symm
@@ -623,9 +624,9 @@ private theorem exists_tensorProduct_localization
       isIntegral_iff := by
         intro x
         exact ⟨fun hx => ⟨eC.symm ⟨x, hx⟩, by
-          change (eC (eC.symm ⟨x, hx⟩)).1 = x
+          change (eC (eC.symm ⟨x, hx⟩)).val = x
           rw [eC.apply_symm_apply]⟩,
-          by rintro ⟨c, rfl⟩; exact (eC c).2⟩ }
+          by rintro ⟨c, rfl⟩; exact (eC c).property⟩ }
   have : IsLocalization (Algebra.algebraMapSubmonoid C (nonZeroDivisors A)) E :=
     IsIntegralClosure.isLocalization A K E C
   have : Algebra.IsPushout A C K E :=
@@ -714,7 +715,7 @@ private theorem injective_localization_comp_of_isRegular
   obtain ⟨s, hs⟩ := (IsLocalization.map_eq_zero_iff q.primeCompl
     (Localization.AtPrime q) (f x)).mp hx
   have hs0 : (s : S) = 0 := (hreg x h).right (by simpa using hs)
-  exact s.2 (hs0 ▸ q.zero_mem)
+  exact s.property (hs0 ▸ q.zero_mem)
 
 private theorem isDiscreteValuationRing_atPrime_of_isDedekindDomain
     (R : Type*) [CommRing R] (q : Ideal R) [q.IsPrime]
@@ -725,7 +726,7 @@ private theorem isDiscreteValuationRing_atPrime_of_isDedekindDomain
     intro h
     obtain ⟨s, hs⟩ := (IsLocalization.map_eq_zero_iff q.primeCompl _ r).mp h
     have hs0 : (s : R) = 0 := hreg.right (by simpa using hs)
-    exact s.2 (hs0 ▸ q.zero_mem)
+    exact s.property (hs0 ▸ q.zero_mem)
   have hnunit : ¬ IsUnit (algebraMap R (Localization.AtPrime q) r) := by
     rw [IsLocalization.AtPrime.isUnit_to_map_iff (Localization.AtPrime q) q]
     exact not_not_intro hr
@@ -848,7 +849,7 @@ theorem integralClosures_after_finite_fraction_field_extension
   have : FaithfulSMul A A₁ := (faithfulSMul_iff_algebraMap_injective A A₁).mpr (by
     intro x y h
     apply FaithfulSMul.algebraMap_injective A K₁
-    simpa using congrArg (fun a : A₁ => (eA₁ a).1) h)
+    simpa using congrArg (fun a : A₁ => (eA₁ a).val) h)
   have : Algebra.IsIntegral B B₁ := ⟨fun x =>
     (isIntegral_algHom_iff eB₁.toAlgHom eB₁.injective).mp (Algebra.IsIntegral.isIntegral (eB₁ x))⟩
   have : Module.IsTorsionFree A₁ B₁ := Module.IsTorsionFree.of_smul_eq_zero (by
@@ -916,7 +917,7 @@ theorem integralClosures_after_finite_fraction_field_extension
         eL₁ (algebraMap B₁ L₁ (g (1 ⊗ₜ[A] a)))
       calc
         _ = Ideal.Quotient.mk _ ((Algebra.TensorProduct.includeRight : K₁ →ₐ[K] U)
-            (eA₁ a).1) := congrArg (Ideal.Quotient.mk _) (heA a)
+            (eA₁ a).val) := congrArg (Ideal.Quotient.mk _) (heA a)
         _ = _ := by rw [hgA, hringSquare, eL₁_right]
   have hker : RingHom.ker g.toRingHom ≤ nilradical T := by
     intro x hx

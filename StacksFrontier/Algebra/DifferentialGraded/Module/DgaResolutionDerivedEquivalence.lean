@@ -240,17 +240,17 @@ theorem Hom.bijective_cohomologyMap_of_quasiIso (φ : A.Hom B)
       Cohomology.mk_eq_mk_iff B k] at hab
     obtain ⟨c, hc⟩ := hab
     rw [Hom.cocycleMap_val, Hom.cocycleMap_val] at hc
-    obtain ⟨z, hz, hdz⟩ := hinj ((a.1 : A.A) - b.1)
-      (Submodule.sub_mem _ a.1.2 b.1.2)
-      (by rw [map_sub, show A.d (a.1 : A.A) = 0 from a.2,
-        show A.d (b.1 : A.A) = 0 from b.2, sub_zero])
-      ⟨(c : B.A), c.2, by rw [map_sub]; exact hc.symm⟩
+    obtain ⟨z, hz, hdz⟩ := hinj ((a.val : A.A) - b.val)
+      (Submodule.sub_mem _ a.val.property b.val.property)
+      (by rw [map_sub, show A.d (a.val : A.A) = 0 from a.property,
+        show A.d (b.val : A.A) = 0 from b.property, sub_zero])
+      ⟨(c : B.A), c.property, by rw [map_sub]; exact hc.symm⟩
     exact (Cohomology.mk_eq_mk_iff A k a b).mpr ⟨⟨z, hz⟩, hdz.symm⟩
   · refine Quotient.ind fun b => ?_
-    obtain ⟨x, hx, hdx, z, hz, hdz⟩ := hsurj (b.1 : B.A) b.1.2 b.2
+    obtain ⟨x, hx, hdx, z, hz, hdz⟩ := hsurj (b.val : B.A) b.val.property b.property
     refine ⟨Quotient.mk _ ⟨⟨x, hx⟩, hdx⟩, ?_⟩
     rw [Hom.cohomologyMap_mk, Cohomology.mk_eq_mk_iff B k]
-    replace hdz : B.d z = (b.1 : B.A) - φ.toAlgebraHom x := hdz
+    replace hdz : B.d z = (b.val : B.A) - φ.toAlgebraHom x := hdz
     refine ⟨⟨-z, Submodule.neg_mem _ hz⟩, ?_⟩
     rw [Hom.cocycleMap_val, map_neg, hdz, neg_sub]
 

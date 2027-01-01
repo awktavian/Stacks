@@ -201,7 +201,7 @@ noncomputable def freeConstDesc {γ : Type u} {M : PresheafOfModules.{u} R}
     (s : γ → M.sections) : freeConst (R := R) γ ⟶ M :=
   PresheafOfModules.freeObjDesc
     { app := fun V => ↾fun i => (s i).val V
-      naturality := fun {_ _} m => by ext i; exact ((s i).2 m).symm }
+      naturality := fun {_ _} m => by ext i; exact ((s i).property m).symm }
 
 /-- `freeConstDesc s` sends the `i`-th standard basis vector over `V` to the value of `s i` at
 `V`. -/

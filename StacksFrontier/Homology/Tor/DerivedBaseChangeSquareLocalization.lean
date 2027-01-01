@@ -382,7 +382,7 @@ public abbrev squareComparison :
     (totalDerivedExtensionScalars.{u, u, u} b).comparison
     (totalDerivedExtensionScalars.{u, u, u} c).comparison
     (totalDerivedExtensionScalars.{u, u, u} b).isLeftDerived
-    (totalDerivedExtensionScalars.{u, u, u} c).isLeftDerived).2.1
+    (totalDerivedExtensionScalars.{u, u, u} c).isLeftDerived).2.val
 
 /-- The bundle of the comparison of Tag 065Z for a commuting square of rings and its properties. -/
 private abbrev squareComparisonBundle :=
@@ -399,7 +399,7 @@ private abbrev squareComparisonBundle :=
 public theorem squareComparisonUnderived_tmul (M : ModuleCat.{u} A) (r' : R') (m : M) :
     ((squareComparisonUnderived.{u, w} a b c d sq).app M).hom (r' ⊗ₜ[R,b] m) =
       d r' ⊗ₜ[A,c] m :=
-  (squareComparisonBundle.{u, w} a b c d sq).2.2.1 M r' m
+  (squareComparisonBundle.{u, w} a b c d sq).2.property.1 M r' m
 
 include sq in
 /-- **The unit square of the Tag 065Z comparison.** The unit `K ⟶ (K ⊗ᴸ_R R')|_R` of the derived
@@ -458,7 +458,7 @@ public theorem squareComparison_fac_app (P : CochainComplex (ModuleCat.{u} A) �
             DerivedCategory.Q.map
               ((NatTrans.mapHomologicalComplex (squareComparisonUnderived.{u, w} a b c d sq)
                 (ComplexShape.up ℤ)).app P) := by
-  have hP := NatTrans.congr_app (squareComparisonBundle.{u, w} a b c d sq).2.2.2 P
+  have hP := NatTrans.congr_app (squareComparisonBundle.{u, w} a b c d sq).2.property.2 P
   simp only [NatTrans.comp_app, Functor.whiskerLeft_app, Functor.whiskerRight_app,
     Functor.associator_inv_app, Functor.associator_hom_app, Category.id_comp, Category.assoc,
     Functor.comp_obj] at hP
@@ -932,7 +932,7 @@ public theorem squareComparison_localized_of_compat
   ext P
   simp only [NatTrans.comp_app, Functor.whiskerLeft_app, Functor.whiskerRight_app,
     Functor.associator_inv_app, Category.id_comp, Category.assoc, Functor.comp_obj]
-  show (localizedSquareDomainIso.{u, w} SR a a₂ b₂ hloc).hom.app
+  change (localizedSquareDomainIso.{u, w} SR a a₂ b₂ hloc).hom.app
         (DerivedCategory.Q.obj P) ≫
       (squareComparison.{u, w} a₂ b₂ c₂ d hsq).app (DerivedCategory.Q.obj P) ≫
       (ModuleCat.restrictScalars.{u} d).mapDerivedCategory.map

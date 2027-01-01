@@ -164,7 +164,7 @@ theorem smul_mem_truncationAboveAddSubgroup (c : S) {x : M}
   rw [key]
   refine sum_mem fun d _ => sum_mem fun j hj => ?_
   refine mem_truncationAboveAddSubgroup_of_mem 𝒨 N₀ ?_
-    (SetLike.GradedSMul.smul_mem (decompose 𝒮 c d).2 (decompose 𝒨 x j).2)
+    (SetLike.GradedSMul.smul_mem (decompose 𝒮 c d).property (decompose 𝒨 x j).property)
   have hj' := le_of_decompose_ne_zero_of_mem_truncationAboveAddSubgroup 𝒨 N₀ hx
     (DFinsupp.mem_support_iff.mp hj)
   have hvadd : (d +ᵥ j : ℤ) = (d : ℤ) + j := rfl
@@ -208,7 +208,7 @@ theorem truncationAbove_eq_span :
     refine Submodule.sum_mem _ fun j hj => Submodule.subset_span ?_
     exact Set.mem_biUnion (Set.mem_Ici.mpr
       (le_of_decompose_ne_zero_of_mem_truncationAboveAddSubgroup 𝒨 N₀ hx
-        (DFinsupp.mem_support_iff.mp hj))) (decompose 𝒨 x j).2
+        (DFinsupp.mem_support_iff.mp hj))) (decompose 𝒨 x j).property
   · obtain ⟨j, hj, hzj⟩ := Set.mem_iUnion₂.mp hz
     exact mem_truncationAbove_of_mem 𝒮 𝒨 N₀ (Set.mem_Ici.mp hj) hzj
 
@@ -235,7 +235,7 @@ theorem truncationAboveGrading_eq_bot {i : ℤ} (hi : i < N₀) :
   refine le_antisymm (fun x hx => ?_) bot_le
   refine AddSubgroup.mem_bot.mpr (Subtype.ext ?_)
   rw [← decompose_of_mem_same 𝒨 hx]
-  exact (mem_truncationAbove_iff 𝒮 𝒨 N₀ _).mp x.2 i hi
+  exact (mem_truncationAbove_iff 𝒮 𝒨 N₀ _).mp x.property i hi
 
 /-- The inclusion of the truncation into `M` is degree-preserving. -/
 theorem truncationAbove_subtype_mem (i : ℤ) (x : truncationAbove 𝒮 𝒨 N₀)
@@ -261,16 +261,16 @@ above the cut because they are homogeneous of degree `≥ N₀`, below it becaus
 theorem decompose_coe_mem_truncationAbove (x : truncationAbove 𝒮 𝒨 N₀) (i : ℤ) :
     (decompose 𝒨 (x : M) i : M) ∈ truncationAbove 𝒮 𝒨 N₀ := by
   rcases lt_or_ge i N₀ with hi | hi
-  · rw [(mem_truncationAbove_iff 𝒮 𝒨 N₀ _).mp x.2 i hi]
+  · rw [(mem_truncationAbove_iff 𝒮 𝒨 N₀ _).mp x.property i hi]
     exact zero_mem _
-  · exact mem_truncationAbove_of_mem 𝒮 𝒨 N₀ hi (decompose 𝒨 (x : M) i).2
+  · exact mem_truncationAbove_of_mem 𝒮 𝒨 N₀ hi (decompose 𝒨 (x : M) i).property
 
 /-- The degree-`i` homogeneous component of an element of the truncation, read as an element of
 the truncation's degree-`i` piece. -/
 def truncationAboveComponent (x : truncationAbove 𝒮 𝒨 N₀) (i : ℤ) :
     truncationAboveGrading 𝒮 𝒨 N₀ i :=
   ⟨⟨(decompose 𝒨 (x : M) i : M), decompose_coe_mem_truncationAbove 𝒮 𝒨 N₀ x i⟩,
-    (decompose 𝒨 (x : M) i).2⟩
+    (decompose 𝒨 (x : M) i).property⟩
 
 /-- The image in `M` of `truncationAboveComponent 𝒮 𝒨 N₀ x i` is the degree-`i` component of
 `x` in `M`. -/
@@ -294,8 +294,8 @@ theorem coe_decompose_coeAddMonoidHom_truncationAboveGrading
   | of i x =>
     rw [DirectSum.coeAddMonoidHom_of]
     rcases eq_or_ne i j with rfl | hij
-    · rw [decompose_of_mem_same 𝒨 x.2, DirectSum.of_eq_same]
-    · rw [decompose_of_mem_ne 𝒨 x.2 hij, DirectSum.of_eq_of_ne _ _ _ (Ne.symm hij)]
+    · rw [decompose_of_mem_same 𝒨 x.property, DirectSum.of_eq_same]
+    · rw [decompose_of_mem_ne 𝒨 x.property hij, DirectSum.of_eq_of_ne _ _ _ (Ne.symm hij)]
       simp
   | add a b ha hb =>
     rw [map_add, Submodule.coe_add, decompose_add, DirectSum.add_apply, AddMemClass.coe_add, ha,

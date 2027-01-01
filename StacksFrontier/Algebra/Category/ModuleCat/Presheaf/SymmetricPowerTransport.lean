@@ -49,8 +49,8 @@ theorem symMapIntₛₗ_bijective (n : ℤ) (φ : R →+* S) (u : M →ₛₗ[φ
     (h₄ : ∀ m, u (w m) = m) :
     Function.Bijective (symMapIntₛₗ n φ u) :=
   Function.bijective_iff_has_inverse.mpr ⟨symMapIntₛₗ n ψ w,
-    fun x => Subtype.ext (mapₛₗ_mapₛₗ_of_leftInverse φ u ψ w h₁ h₃ x.1),
-    fun y => Subtype.ext (mapₛₗ_mapₛₗ_of_leftInverse ψ w φ u h₂ h₄ y.1)⟩
+    fun x => Subtype.ext (mapₛₗ_mapₛₗ_of_leftInverse φ u ψ w h₁ h₃ x.val),
+    fun y => Subtype.ext (mapₛₗ_mapₛₗ_of_leftInverse ψ w φ u h₂ h₄ y.val)⟩
 
 end SymPow
 

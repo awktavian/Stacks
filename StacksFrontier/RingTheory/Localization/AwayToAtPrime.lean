@@ -75,7 +75,7 @@ private theorem algebraMap_atPrime_eq_zero_iff {R : Type*} [CommRing R] {p : Ide
     [p.IsPrime] (a : R) :
     algebraMap R (Localization.AtPrime p) a = 0 ↔ ∃ s : R, s ∉ p ∧ s * a = 0 :=
   (IsLocalization.map_eq_zero_iff p.primeCompl _ a).trans
-    ⟨fun ⟨m, hm⟩ => ⟨m, m.2, hm⟩, fun ⟨s, hs, hsa⟩ => ⟨⟨s, hs⟩, hsa⟩⟩
+    ⟨fun ⟨m, hm⟩ => ⟨m, m.property, hm⟩, fun ⟨s, hs, hsa⟩ => ⟨⟨s, hs⟩, hsa⟩⟩
 
 /-- General injectivity criterion: if every element annihilated by some element
 outside `p` is also annihilated by a power of `f`, then the canonical map

@@ -291,7 +291,7 @@ private theorem exists_transBC_eq_zero [Module.Flat R S] (i : Idx R M) (x : sysB
   subst hw
   induction w using TensorProduct.inductionOn with
   | tmul s y =>
-      obtain ⟨j, hij, hzero⟩ := exists_trans_eq_zero R M i (y : sys R M i) y.2
+      obtain ⟨j, hij, hzero⟩ := exists_trans_eq_zero R M i (y : sys R M i) y.property
       refine ⟨j, hij, ?_⟩
       change (trans R M i j hij).baseChange S _ = 0
       simp only [LinearMap.lTensor_tmul, LinearMap.baseChange_tmul, Submodule.subtype_apply]

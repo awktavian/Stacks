@@ -439,7 +439,7 @@ private theorem eq_zero_of_tensorUnit_eq_zero_of_annihilated
     intro y
     refine ⟨k, hk, fun a ha ↦ ?_⟩
     exact Subtype.ext ((Submodule.mem_torsionBySet_iff _ _).1 y.property ⟨a, ha⟩)
-  let y : P := ⟨x, (Submodule.mem_torsionBySet_iff _ _).2 (fun a ↦ hx a.1 a.2)⟩
+  let y : P := ⟨x, (Submodule.mem_torsionBySet_iff _ _).2 (fun a ↦ hx a.val a.property)⟩
   have he := bijective_tensorUnit_of_idealPowerTorsion R S I hflat hq P hP
   have hm := Module.Flat.lTensor_preserves_injective_linearMap
     (M := S) P.subtype P.subtype_injective
@@ -473,7 +473,7 @@ private theorem exact_firstRelationCycles_subtype :
 private def firstRelationCyclesMap (g : N →ₗ[R] N') :
     FormalGlueing.firstRelationCycles f N →ₗ[R]
       FormalGlueing.firstRelationCycles (fun i ↦ algebraMap R S (f i)) N' where
-  toFun a := ⟨fun i ↦ g (a.1 i), by
+  toFun a := ⟨fun i ↦ g (a.val i), by
     intro i j
     simpa only [algebraMap_smul, ← map_smul] using congrArg g (a.property i j)⟩
   map_add' a b := by ext i; exact g.map_add _ _
@@ -481,7 +481,7 @@ private def firstRelationCyclesMap (g : N →ₗ[R] N') :
 
 private theorem firstRelationCyclesMap_apply (g : N →ₗ[R] N')
     (a : FormalGlueing.firstRelationCycles f N) (i : Fin n) :
-    (firstRelationCyclesMap (S := S) f N N' g a).1 i = g (a.1 i) := rfl
+    (firstRelationCyclesMap (S := S) f N N' g a).val i = g (a.val i) := rfl
 
 private theorem isBaseChange_firstRelationCyclesMap [Module.Flat R S]
     (g : N →ₗ[R] N') (hg : IsBaseChange S g) :
@@ -586,7 +586,7 @@ private theorem exists_firstRelationCycle_lift
     (z : FormalGlueing.firstRelationCycles (fun i ↦ algebraMap R S (f i))
       (TensorProduct R S N)) :
     ∃ (a : FormalGlueing.firstRelationCycles f N) (b : TensorProduct R S N),
-      ∀ j, z.1 j = (1 : S) ⊗ₜ[R] a.1 j + algebraMap R S (f j) • b := by
+      ∀ j, z.val j = (1 : S) ⊗ₜ[R] a.val j + algebraMap R S (f j) • b := by
   obtain ⟨a, ha⟩ := (bijective_firstRelationHomologyMap I hflat hq f hk hf N).surjective
     (Submodule.Quotient.mk z)
   obtain ⟨a, rfl⟩ := Submodule.mkQ_surjective
@@ -600,8 +600,8 @@ private theorem exists_firstRelationCycle_lift
     (Submodule.Quotient.eq _).1 ha.symm
   obtain ⟨b, hb⟩ := hd
   refine ⟨a, b, fun j ↦ ?_⟩
-  have h := congrArg (fun t ↦ t.1 j) hb
-  change algebraMap R S (f j) • b = z.1 j - (1 : S) ⊗ₜ[R] a.1 j at h
+  have h := congrArg (fun t ↦ t.val j) hb
+  change algebraMap R S (f j) • b = z.val j - (1 : S) ⊗ₜ[R] a.val j at h
   rw [h]
   abel
 
@@ -641,10 +641,10 @@ private theorem exists_idealHom_lift
     (N : Type w) [AddCommGroup N] [Module R N]
     (g : Stacks.RelationsOfSequence.idealI f →ₗ[R] TensorProduct R S N) :
     ∃ (h : Stacks.RelationsOfSequence.idealI f →ₗ[R] N) (b : TensorProduct R S N),
-      ∀ a, (1 : S) ⊗ₜ[R] h a + a.1 • b = g a := by
+      ∀ a, (1 : S) ⊗ₜ[R] h a + a.val • b = g a := by
   let z : FormalGlueing.firstRelationCycles (fun i ↦ algebraMap R S (f i))
       (TensorProduct R S N) :=
-    ⟨(FormalGlueing.idealHomToFirstRelationCycles f (TensorProduct R S N) g).1,
+    ⟨(FormalGlueing.idealHomToFirstRelationCycles f (TensorProduct R S N) g).val,
       fun i j ↦ by
         simpa only [algebraMap_smul] using
           (FormalGlueing.idealHomToFirstRelationCycles f (TensorProduct R S N) g).property i j⟩
@@ -657,9 +657,9 @@ private theorem exists_idealHom_lift
       exact h)
   have hp : Function.Surjective p := by
     intro x
-    have hx : x.1 ∈ LinearMap.range (Stacks.RelationsOfSequence.phi f) := by
+    have hx : x.val ∈ LinearMap.range (Stacks.RelationsOfSequence.phi f) := by
       rw [Stacks.RelationsOfSequence.range_phi]
-      exact x.2
+      exact x.property
     obtain ⟨y, hy⟩ := hx
     exact ⟨y, Subtype.ext hy⟩
   have hpj (j : Fin n) : p (Submodule.Quotient.mk (Stacks.RelationsOfSequence.e j)) =
@@ -675,12 +675,12 @@ private theorem exists_idealHom_lift
     change (1 : S) ⊗ₜ[R] l (Submodule.Quotient.mk (Stacks.RelationsOfSequence.e j)) +
       Stacks.RelationsOfSequence.phi f (Submodule.Quotient.mk (Stacks.RelationsOfSequence.e j)) • b
         = _
-    have hlj : l (Submodule.Quotient.mk (Stacks.RelationsOfSequence.e j)) = a.1 j := by
+    have hlj : l (Submodule.Quotient.mk (Stacks.RelationsOfSequence.e j)) = a.val j := by
       simp [l, FormalGlueing.cycleToPresentedModuleHom, Stacks.RelationsOfSequence.e,
         Fintype.linearCombination_apply_single]
     rw [hlj]
-    change (1 : S) ⊗ₜ[R] a.1 j + Stacks.RelationsOfSequence.baseMap f (Stacks.RelationsOfSequence.e
-      j) • b = _
+    change (1 : S) ⊗ₜ[R] a.val j +
+        Stacks.RelationsOfSequence.baseMap f (Stacks.RelationsOfSequence.e j) • b = _
     rw [Stacks.RelationsOfSequence.baseMap_e]
     simpa [algebraMap_smul, z, FormalGlueing.idealHomToFirstRelationCycles] using (hab j).symm
   have hker : LinearMap.ker p ≤ LinearMap.ker l := by
@@ -722,14 +722,14 @@ private theorem exists_extension_of_presentation
   let b₀ : N × F →ₗ[R] M := q.comp (LinearMap.snd R N F)
   have hb₀ : L ≤ LinearMap.ker b₀ := by
     rintro _ ⟨x, rfl⟩
-    exact x.2
+    exact x.property
   let b := L.liftQ b₀ hb₀
   let c₀ := j.coprod t
   have hc₀ : L ≤ LinearMap.ker c₀ := by
     rintro _ ⟨x, rfl⟩
     have h := DFunLike.congr_fun hdt x
-    change j (-d x) + t x.1 = 0
-    change j (d x) = t x.1 at h
+    change j (-d x) + t x.val = 0
+    change j (d x) = t x.val at h
     rw [map_neg, h, neg_add_cancel]
   let c := L.liftQ c₀ hc₀
   refine ⟨(N × F) ⧸ L, inferInstance, inferInstance, a, b, c, ?_, ?_, ?_, ?_,
@@ -739,7 +739,7 @@ private theorem exists_extension_of_presentation
     intro x hx
     have hx' : (x, (0 : F)) ∈ L := (Submodule.Quotient.mk_eq_zero L).1 hx
     obtain ⟨y, hy⟩ := hx'
-    have hy₀ : y.1 = 0 := congrArg Prod.snd hy
+    have hy₀ : y.val = 0 := congrArg Prod.snd hy
     have hy' : y = 0 := Subtype.ext hy₀
     have hx₀ : -d y = x := congrArg Prod.fst hy
     simpa only [hy', map_zero, neg_zero, eq_comm, Submodule.mem_bot] using hx₀
@@ -821,33 +821,33 @@ private theorem exists_extension_lift_quotient
   let ηQ := (TensorProduct.mk R S (R ⧸ J)) 1
   obtain ⟨e, he⟩ := hp (ηQ (q 1))
   let t₀ := LinearMap.toSpanSingleton R P e
-  have hrel (r : J) : p (t₀ r.1) = 0 := by
-    change p (r.1 • e) = 0
+  have hrel (r : J) : p (t₀ r.val) = 0 := by
+    change p (r.val • e) = 0
     rw [map_smul, he, ← map_smul, ← map_smul]
-    change ηQ (q (r.1 * 1)) = 0
+    change ηQ (q (r.val * 1)) = 0
     rw [mul_one]
-    have hr : q r.1 = 0 := (Submodule.Quotient.mk_eq_zero J).2 r.2
+    have hr : q r.val = 0 := (Submodule.Quotient.mk_eq_zero J).2 r.property
     rw [hr, map_zero]
   obtain ⟨g, hg⟩ := exists_lift_of_injective_of_range_le i hi (t₀.comp J.subtype) (by
     rintro _ ⟨r, rfl⟩
-    exact (hex (t₀ r.1)).1 (hrel r))
+    exact (hex (t₀ r.val)).1 (hrel r))
   obtain ⟨d, z, hdz⟩ := exists_idealHom_lift I hflat hq f hk hf N g
   let t := LinearMap.toSpanSingleton R P (e - i z)
   have hdt : (i.comp η).comp d = t.comp J.subtype := by
     ext r
     have h := congrArg i (hdz r)
     have h' := DFunLike.congr_fun hg r
-    change i (η (d r) + r.1 • z) = i (g r) at h
-    change i (g r) = r.1 • e at h'
+    change i (η (d r) + r.val • z) = i (g r) at h
+    change i (g r) = r.val • e at h'
     rw [map_add, map_smul, h'] at h
-    change i (η (d r)) = r.1 • (e - i z)
+    change i (η (d r)) = r.val • (e - i z)
     rw [smul_sub]
     exact eq_sub_of_add_eq h
   let d' : LinearMap.ker q →ₗ[R] N := d.comp
     (Submodule.inclusion (by simpa only [q, Submodule.ker_mkQ] using (le_refl J)))
   have hd' : (i.comp η).comp d' = t.comp (LinearMap.ker q).subtype := by
     ext r
-    exact DFunLike.congr_fun hdt ⟨r.1, (Submodule.Quotient.mk_eq_zero J).1 r.2⟩
+    exact DFunLike.congr_fun hdt ⟨r.val, (Submodule.Quotient.mk_eq_zero J).1 r.property⟩
   obtain ⟨E, hE, mE, a, b, c, ha, hab, hb, hca, e', hbe', hce', he'⟩ :=
     exists_extension_of_presentation q J.mkQ_surjective d' (i.comp η) t hd'
   refine ⟨E, hE, mE, a, b, c, ha, hab, hb, hca, ?_⟩
@@ -903,7 +903,7 @@ private theorem exists_extension_directSum
   obtain ⟨d, hd⟩ := exists_lift_of_injective_of_range_le A hA (LinearMap.ker B).subtype (by
     rintro _ ⟨x, rfl⟩
     rw [hAB]
-    exact x.2)
+    exact x.property)
   have hC : C.comp A = j.comp σ := by
     apply DirectSum.linearMap_ext
     intro i
@@ -931,48 +931,48 @@ private theorem exists_kernel_lift_of_exact
   let f : LinearMap.ker c →ₗ[R] LinearMap.ker q :=
     (b.comp (LinearMap.ker c).subtype).codRestrict _ (by
       intro x
-      have h := DFunLike.congr_fun hpc x.1
-      change q (b x.1) = 0
-      change p (c x.1) = q (b x.1) at h
-      rw [← h, x.2, map_zero])
+      have h := DFunLike.congr_fun hpc x.val
+      change q (b x.val) = 0
+      change p (c x.val) = q (b x.val) at h
+      rw [← h, x.property, map_zero])
   have hf : Function.Bijective f := by
     constructor
     · apply (LinearMap.ker_eq_bot).1
       apply le_antisymm ?_ bot_le
       intro x hx
-      have hx' : b x.1 = 0 := congrArg Subtype.val hx
-      obtain ⟨n, hn⟩ := (hab x.1).1 hx'
+      have hx' : b x.val = 0 := congrArg Subtype.val hx
+      obtain ⟨n, hn⟩ := (hab x.val).1 hx'
       have hin : i n = 0 := by
         rw [← DFunLike.congr_fun hca n]
         change c (a n) = 0
         rw [hn]
-        exact x.2
+        exact x.property
       have hn₀ : n = 0 := hi (hin.trans i.map_zero.symm)
       apply Subtype.ext
-      change x.1 = 0
+      change x.val = 0
       simpa only [hn₀, map_zero] using hn.symm
     · intro x
-      obtain ⟨e, he⟩ := hb x.1
+      obtain ⟨e, he⟩ := hb x.val
       have hce : p (c e) = 0 := by
         change (p.comp c) e = 0
         rw [hpc]
         change q (b e) = 0
         rw [he]
-        exact x.2
+        exact x.property
       obtain ⟨n, hn⟩ := (hip (c e)).1 hce
       have hy : c (e - a n) = 0 := by
         rw [map_sub]
         change c e - (c.comp a) n = 0
         rw [hca, hn, sub_self]
       refine ⟨⟨e - a n, hy⟩, Subtype.ext ?_⟩
-      change b (e - a n) = x.1
+      change b (e - a n) = x.val
       rw [map_sub, hab.apply_apply_eq_zero, sub_zero, he]
   let e := LinearEquiv.ofBijective f hf
   refine ⟨(LinearMap.ker c).subtype.comp e.symm.toLinearMap, ?_, ?_⟩
   · ext x
     exact congrArg Subtype.val (e.apply_symm_apply x)
   · ext x
-    exact (e.symm x).2
+    exact (e.symm x).property
 
 private theorem exists_extension_descend
     {R : Type u} [Ring R] {N : Type v} {E : Type w} {P : Type x}
@@ -993,21 +993,21 @@ private theorem exists_extension_descend
         Function.Surjective (a'.coprod e) := by
   let q₀ := q.comp b
   let k : LinearMap.ker q₀ →ₗ[R] LinearMap.ker q :=
-    (b.comp (LinearMap.ker q₀).subtype).codRestrict _ (fun x ↦ x.2)
+    (b.comp (LinearMap.ker q₀).subtype).codRestrict _ (fun x ↦ x.property)
   let r := (LinearMap.ker q₀).subtype - d.comp k
   have hr : LinearMap.range r ≤ LinearMap.range a := by
     rintro _ ⟨x, rfl⟩
     apply (hab (r x)).1
-    change b (x.1 - d (k x)) = 0
+    change b (x.val - d (k x)) = 0
     rw [map_sub]
     have h := DFunLike.congr_fun hbd (k x)
-    change b (d (k x)) = b x.1 at h
+    change b (d (k x)) = b x.val at h
     rw [h, sub_self]
   obtain ⟨s, hs⟩ := exists_lift_of_injective_of_range_le a ha r hr
   apply exists_extension_of_presentation q₀ (hq.comp hb) s (c.comp a) c
   rw [LinearMap.comp_assoc, hs]
   ext x
-  change c (x.1 - d (k x)) = c x.1
+  change c (x.val - d (k x)) = c x.val
   rw [map_sub]
   have h := DFunLike.congr_fun hcd (k x)
   change c (d (k x)) = 0 at h
@@ -1051,16 +1051,16 @@ private theorem exists_extension_pullback
   let c := (LinearMap.fst R E P).comp L.subtype
   refine ⟨L, inferInstance, inferInstance, a, b, c, ?_, ?_, ?_, rfl, ?_⟩
   · intro n m h
-    exact hi (congrArg (fun z : L ↦ z.1.1) h)
+    exact hi (congrArg (fun z : L ↦ z.val.1) h)
   · intro z
     constructor
     · intro hz
-      have hz' : z.1.2 = 0 := hz
-      have h : p z.1.1 = 0 := by
-        have h := z.2
-        change p z.1.1 - q z.1.2 = 0 at h
+      have hz' : z.val.2 = 0 := hz
+      have h : p z.val.1 = 0 := by
+        have h := z.property
+        change p z.val.1 - q z.val.2 = 0 at h
         simpa only [hz', map_zero, sub_zero] using h
-      obtain ⟨n, hn⟩ := (hex z.1.1).1 h
+      obtain ⟨n, hn⟩ := (hex z.val.1).1 h
       exact ⟨n, Subtype.ext (Prod.ext hn hz'.symm)⟩
     · rintro ⟨n, rfl⟩
       rfl
@@ -1068,7 +1068,7 @@ private theorem exists_extension_pullback
     obtain ⟨e, he⟩ := hp (q x)
     exact ⟨⟨(e, x), sub_eq_zero.mpr he⟩, rfl⟩
   · ext z
-    exact (sub_eq_zero.mp z.2).symm
+    exact (sub_eq_zero.mp z.property).symm
 
 /-- Maps out of an ideal-power torsion module descend through the tensor unit. -/
 private theorem exists_tensorUnit_factor_of_idealPowerTorsion
@@ -1108,7 +1108,7 @@ private theorem exists_tensorUnit_factor_of_idealPowerTorsion
   ext m
   have h := hd (d.symm ⟨g' m, hg' m⟩)
   have hh : (1 : S) ⊗ₜ[R] f' m = g' m := by
-    change (1 : S) ⊗ₜ[R] (d.symm ⟨g' m, hg' m⟩).1 = g' m
+    change (1 : S) ⊗ₜ[R] (d.symm ⟨g' m, hg' m⟩).val = g' m
     simpa only [LinearEquiv.apply_symm_apply] using h.symm
   have ht := congrArg (e.toLinearMap.baseChange S) hh
   have he : (e.toLinearMap.baseChange S).comp (e.symm.toLinearMap.baseChange S) =
@@ -1276,8 +1276,8 @@ private theorem exists_extension_descend_of_flat_baseChange
     (((TensorProduct.mk R S P) 1).comp (LinearMap.ker q).subtype).codRestrict
       ((LinearMap.ker (q.baseChange S)).restrictScalars R) (by
         intro x
-        change q.baseChange S ((1 : S) ⊗ₜ[R] x.1) = 0
-        rw [LinearMap.baseChange_tmul, x.2, TensorProduct.tmul_zero])
+        change q.baseChange S ((1 : S) ⊗ₜ[R] x.val) = 0
+        rw [LinearMap.baseChange_tmul, x.property, TensorProduct.tmul_zero])
   have hK := isIdealPowerTorsion_of_injective I (LinearMap.ker q).subtype
     (LinearMap.ker q).subtype_injective hP
   obtain ⟨d, hd⟩ := exists_tensorUnit_factor_of_idealPowerTorsion I hI hflat hq hK
@@ -1287,7 +1287,7 @@ private theorem exists_extension_descend_of_flat_baseChange
     ext x
     apply (bijective_tensorUnit_of_idealPowerTorsion R S I hflat hq P hP).injective
     have h := DFunLike.congr_fun hbdS (k x)
-    change b.baseChange S (dS (k x)) = (1 : S) ⊗ₜ[R] x.1 at h
+    change b.baseChange S (dS (k x)) = (1 : S) ⊗ₜ[R] x.val at h
     rw [← hd', LinearMap.baseChange_tmul] at h
     exact h
   have hcd : c.comp d = 0 := by

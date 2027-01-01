@@ -453,7 +453,7 @@ theorem absLeftTwist_tmul_of_mem (p q : ℤ) (a : A.grading p) (c : C.grading q)
 
 /-- The left action of `A` on a differential graded `(A, B)`-bimodule, as a bilinear map. -/
 abbrev absLeftAct (N : Bimodule A B) : A.A →ₗ[R] N.rightModule.M →ₗ[R] N.rightModule.M :=
-  leftActionTotal A B N.rightModule N.leftAction.1
+  leftActionTotal A B N.rightModule N.leftAction.val
 
 /-- The left action of a homogeneous element of `A` on a homogeneous element of the bimodule,
 read off the total action. -/
@@ -461,10 +461,10 @@ theorem absLeftAct_coe (N : Bimodule A B) {n q : ℤ} (a : A.grading n)
     (y : N.rightModule.grading q) :
     absLeftAct A B N (a : A.A) (y : N.rightModule.M) =
       ((show N.rightModule.grading (q + n) from
-        (N.leftAction.1.action n a).v q (q + n) (by omega) y) : N.rightModule.M) := by
-  rw [leftActionTotal_apply A B N.rightModule N.leftAction.1 n a,
+        (N.leftAction.val.action n a).v q (q + n) (by omega) y) : N.rightModule.M) := by
+  rw [leftActionTotal_apply A B N.rightModule N.leftAction.val n a,
     totalizeCochain_apply_of_eq B N.rightModule n q (q + n) rfl
-      (N.leftAction.1.action n a) y]
+      (N.leftAction.val.action n a) y]
   rfl
 
 /-- The total left action is right `B`-linear in the second variable, for arbitrary scalars. -/
@@ -480,8 +480,8 @@ theorem absLeftAct_op_smul (N : Bimodule A B) (a : A.A) (b : B.A) (y : N.rightMo
     | add b b' hb hb' =>
       simp only [MulOpposite.op_add, add_smul, map_add, hb, hb']
     | @homogeneous q b =>
-      exact leftActionTotal_commutes A B N.rightModule N.leftAction.1
-        (fun n a => N.leftAction.2 n a) a b y
+      exact leftActionTotal_commutes A B N.rightModule N.leftAction.val
+        (fun n a => N.leftAction.property n a) a b y
 
 /-- `(a ⊗ c, y) ↦ (-1)^(deg a · deg c) c ⊗ a y`, as a linear map out of the tensor product. -/
 def absLeftUnbalanceLinear (N : Bimodule A B) :
@@ -527,9 +527,9 @@ theorem absLeftUnbalance_tmul_mem (N : Bimodule A B) (p q : ℤ) (a : A.A) (ha :
 theorem absLeftAct_mul (N : Bimodule A B) {n m : ℤ} (a : A.A) (ha : a ∈ A.grading n) (b : A.A)
     (hb : b ∈ A.grading m) (y : N.rightModule.M) :
     absLeftAct A B N (a * b) y = absLeftAct A B N a (absLeftAct A B N b y) := by
-  have h := leftActionTotal_mul A B N.rightModule N.leftAction.1 ⟨a, ha⟩ ⟨b, hb⟩
-  rw [← leftActionTotal_apply A B N.rightModule N.leftAction.1 n ⟨a, ha⟩,
-    ← leftActionTotal_apply A B N.rightModule N.leftAction.1 m ⟨b, hb⟩] at h
+  have h := leftActionTotal_mul A B N.rightModule N.leftAction.val ⟨a, ha⟩ ⟨b, hb⟩
+  rw [← leftActionTotal_apply A B N.rightModule N.leftAction.val n ⟨a, ha⟩,
+    ← leftActionTotal_apply A B N.rightModule N.leftAction.val m ⟨b, hb⟩] at h
   exact LinearMap.congr_fun h y
 
 /-- Induction on `A ⊗_R C`: a statement closed under sums and scalars that holds on the pure
@@ -546,7 +546,7 @@ private theorem absLeft_tensor_induction {motive : (A.grading ᵍ⊗[R] C.gradin
   | add z w hz hw => exact hadd z w hz hw
   | @homogeneous p x =>
     exact tensorProductGrading_induction A C p h0 hadd hsmul
-      (fun p q a b ha hb _ => hgen p q a b ha hb) x.1 x.2
+      (fun p q a b ha hb _ => hgen p q a b ha hb) x.val x.property
 
 /-- The product of `a' ⊗ c` and `a ⊗ 1` for homogeneous `c` and `a`, with the Koszul sign. -/
 private theorem absLeft_tmul_mul_tmul_one (j n : ℤ) (a' a : A.A) (c : C.A) (hc : c ∈ C.grading j)
@@ -576,7 +576,7 @@ theorem absLeftUnbalance_mem (N : Bimodule A B) (p q : ℤ) (x : A.grading ᵍ�
   rw [absLeftUnbalance_tmul_mem A B C N i j a ha c hc y]
   refine zsmul_mem ?_ _
   have h := absLeftTmul_mem C N.rightModule j (q + i) c (absLeftAct A B N a y) hc
-    (leftActionTotal_apply_mem A B N.rightModule N.leftAction.1 ⟨a, ha⟩ ⟨y, hy⟩)
+    (leftActionTotal_apply_mem A B N.rightModule N.leftAction.val ⟨a, ha⟩ ⟨y, hy⟩)
   rwa [show j + (q + i) = p + q by omega] at h
 
 /-- The unbalanced map satisfies the graded Leibniz rule, on a pure tensor of homogeneous
@@ -593,7 +593,7 @@ theorem absLeftUnbalance_d_tmul (N : Bimodule A B) (i j : ℤ) (a : A.A) (ha : a
   have hdc : C.d c ∈ C.grading (j + 1) := C.d_mem j c hc
   have hleib : N.rightModule.d (absLeftAct A B N a y) =
       absLeftAct A B N (A.d a) y + (i.negOnePow : ℤ) • absLeftAct A B N a (N.rightModule.d y) :=
-    leftActionTotal_leibniz A B N.rightModule N.leftAction.1 ⟨a, ha⟩ y
+    leftActionTotal_leibniz A B N.rightModule N.leftAction.val ⟨a, ha⟩ y
   rw [absLeftUnbalance_tmul_mem A B C N i j a ha c hc y,
     tensorProductDifferential_tmul_of_mem i a ha c]
   simp only [← Int.cast_smul_eq_zsmul R, map_smul, LinearMap.smul_apply, map_add,
@@ -713,11 +713,11 @@ theorem absLeftSource_op_smul (x : (absLeftSource A C).M) (a : A.A) :
 def absLeftUnbalanceBalanced (N : Bimodule A B) :
     Bimodule.BalancedBilinearMap (absLeftSource A C) N (absoluteTensorLeft C N.rightModule) where
   toLinearMap := absLeftUnbalance A B C N
-  map_grading p q x y := absLeftUnbalance_mem A B C N p q x.1 x.2 y.1 y.2
-  map_d p x y := absLeftUnbalance_d A B C N p x.1 x.2 y
+  map_grading p q x y := absLeftUnbalance_mem A B C N p q x.val x.property y.val y.property
+  map_d p x y := absLeftUnbalance_d A B C N p x.val x.property y
   balance p q n x y a := by
     rw [absLeftSource_op_smul, ← absLeftAct_coe]
-    exact absLeftUnbalance_balance A B C N p n x.1 x.2 a.1 a.2 y.1
+    exact absLeftUnbalance_balance A B C N p n x.val x.property a.val a.property y.val
   map_right x y b := absLeftUnbalance_op_smul A B C N x y b
 
 /-- The relative tensor product `(A ⊗_R C) ⊗_A N`, as a right differential graded `B`-module. -/
@@ -786,7 +786,7 @@ theorem absLeftPureBilinear_balance (N : Bimodule A B) (n : ℤ)
     | zero => simp
     | add y y' hy hy' => simp only [map_add, hy, hy']
     | @homogeneous q y =>
-      exact absLeftPureBilinear_balance_of_mem A B C N p q n x.1 x.2 a ha y.1 y.2
+      exact absLeftPureBilinear_balance_of_mem A B C N p q n x.val x.property a ha y.val y.property
 
 /-- On `1 ⊗ c` the unbalanced map is the plain pure tensor. -/
 theorem absLeftUnbalance_one_tmul (N : Bimodule A B) (c : C.A) (y : N.rightModule.M) :
@@ -811,7 +811,7 @@ theorem absLeftUnbalance_one_tmul (N : Bimodule A B) (c : C.A) (y : N.rightModul
       c.property y]
     simp only [zero_mul, Int.negOnePow_zero, Units.val_one, one_smul]
     rw [show absLeftAct A B N (1 : A.A) y = y from
-      LinearMap.congr_fun (leftActionTotal_one A B N.rightModule N.leftAction.1) y]
+      LinearMap.congr_fun (leftActionTotal_one A B N.rightModule N.leftAction.val) y]
 
 /-- The identification, as a homomorphism out of the relative tensor product: the unique
 homomorphism of differential graded `B`-modules sending `(a ⊗ c) ⊗ y` to

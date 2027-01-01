@@ -90,7 +90,7 @@ theorem prH_Lam (z : PS N S) :
 localization at `u`. -/
 theorem prV_Lam (u : {s : Finset (Fin k) // s.card = 1}) (z : PS N S) :
     D.prV u (D.Lam hN hNS hflat z) =
-      muV N hN f S D.L u.1 (LocalizedModule.mkLinearMap _ _ z) := by
+      muV N hN f S D.L u.val (LocalizedModule.mkLinearMap _ _ z) := by
   rw [muV_mk]
   exact D.map_Lam_eq_theta hN hNS hflat _ _ (D.mk_prV u) z
 
@@ -130,7 +130,7 @@ theorem Lam_smul (a : S) (z : PS N S) (t : D.TT)
 `Λ z = 0`. -/
 theorem Lam_eq_zero (z : PS N S) (hH : muH0 N hN f S H e (z ⊗ₜ 1) = 0)
     (hV : ∀ u : {s : Finset (Fin k) // s.card = 1},
-      LocalizedModule.mkLinearMap (cechSub (gS f S) u.1) (PS N S) z = 0) :
+      LocalizedModule.mkLinearMap (cechSub (gS f S) u.val) (PS N S) z = 0) :
     D.Lam hN hNS hflat z = 0 := by
   apply D.ext_glued
   · exact D.prS_Lam hN hNS hflat z

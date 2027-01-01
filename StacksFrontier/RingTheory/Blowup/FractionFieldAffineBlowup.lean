@@ -74,7 +74,7 @@ theorem exists_algEquiv_affineBlowup_of_fg (D : Subalgebra A K) (hD : D.FG) :
   obtain ⟨⟨b, hb⟩, hint⟩ := IsLocalization.exist_integer_multiples_of_finset (nonZeroDivisors A) s
   have hb0 : b ≠ 0 := nonZeroDivisors.ne_zero hb
   choose a ha using fun y (hy : y ∈ s) => hint y hy
-  let gens : Set A := insert b (Set.range fun y : s => a y.1 y.2)
+  let gens : Set A := insert b (Set.range fun y : s => a y.val y.property)
   let J : Ideal A := Ideal.span gens
   have hbJ : b ∈ J := Ideal.subset_span (Set.mem_insert _ _)
   refine ⟨J, b, hbJ, hb0, ?_⟩

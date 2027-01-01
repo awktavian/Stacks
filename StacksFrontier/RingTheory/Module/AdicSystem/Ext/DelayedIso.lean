@@ -215,7 +215,7 @@ private theorem nonempty_iso_of_almostBij (E F : AdicModuleSystem.{u, v} A I)
       map := fun n _ => (torsionPart F n 0).mkQ ∘ₗ
         ((ModuleCat.restrictScalars (Ideal.Quotient.mk (I ^ (n : ℕ)))).map
           (ModuleCat.ofHom (φ n))).hom ∘ₗ (powerPart E n 0).subtype }
-  have hr : ∀ n h x, r.map n h x = (torsionPart F n 0).mkQ (φ n x.1) := fun _ _ _ => rfl
+  have hr : ∀ n h x, r.map n h x = (torsionPart F n 0).mkQ (φ n x.val) := fun _ _ _ => rfl
   have key := (Stacks.AdicModuleSystem.IsomorphismCriterion.isIso_homOfRepresentative_iff r).2 ?_
   · exact ⟨@asIso _ _ _ _ _ key⟩
   have hmem : ∀ (n : ℕ+) a, a ∈ I ^ c →
@@ -223,11 +223,11 @@ private theorem nonempty_iso_of_almostBij (E F : AdicModuleSystem.{u, v} A I)
     fun n a ha => Ideal.mem_map_of_mem _ ha
   refine ⟨c, Filter.Eventually.of_forall fun n _ => ⟨?_, ?_⟩⟩
   · rintro ⟨x, hx⟩ ⟨a, ha⟩
-    have hx' : φ n x.1 = 0 := by
+    have hx' : φ n x.val = 0 := by
       have := LinearMap.mem_ker.1 hx
       rw [hr, torsionPart_zero_eq_bot] at this
       exact (Submodule.Quotient.mk_eq_zero _).1 this
-    exact Subtype.ext (Subtype.ext ((hφ n).1 x.1 hx' _ (hmem n a ha)))
+    exact Subtype.ext (Subtype.ext ((hφ n).1 x.val hx' _ (hmem n a ha)))
   · rintro y ⟨a, ha⟩
     induction y using Submodule.Quotient.induction_on with
     | H y =>
@@ -368,14 +368,14 @@ private theorem exists_pow_smul_ker_redMap_subtype [IsNoetherianRing A] (I : Ide
   rw [← Submodule.Quotient.mk_smul, Submodule.Quotient.mk_eq_zero]
   rw [Submodule.mem_smul_top_iff]
   rcases le_or_gt k n with hkn | hkn
-  · have hmem : (x : Y) ∈ I ^ n • (⊤ : Submodule A Y) ⊓ K := ⟨hx, x.2⟩
+  · have hmem : (x : Y) ∈ I ^ n • (⊤ : Submodule A Y) ⊓ K := ⟨hx, x.property⟩
     rw [hk n hkn] at hmem
     have h1 : (x : Y) ∈ I ^ (n - k) • K :=
       Submodule.smul_mono le_rfl inf_le_right hmem
     have h2 := Submodule.smul_mem_smul ha h1
     rw [← Submodule.smul_assoc, smul_eq_mul, ← pow_add, Nat.add_sub_cancel' hkn] at h2
     exact h2
-  · exact Submodule.smul_mem_smul (Ideal.pow_le_pow_right hkn.le ha) x.2
+  · exact Submodule.smul_mem_smul (Ideal.pow_le_pow_right hkn.le ha) x.property
 /-- reduction of homs, A-linear -/
 private noncomputable def redHomAux : (X →ₗ[A] Y) →ₗ[A] (red J X →ₗ[A ⧸ J] red J Y) where
   toFun h := redMap J h
@@ -412,7 +412,7 @@ private theorem smul_eq_zero_of_map_ker {X' Y' : Type*} [AddCommGroup X'] [Modul
     ∀ s ∈ 𝔟.map (Ideal.Quotient.mk J), ∀ t : LinearMap.ker φ, s • t = 0 := by
   intro s hs t
   obtain ⟨a, ha, rfl⟩ := (Ideal.mem_map_iff_of_surjective _ Ideal.Quotient.mk_surjective).1 hs
-  exact Subtype.ext ((algebraMap_smul (A ⧸ J) a t.1).trans (h t.1 t.2 a ha))
+  exact Subtype.ext ((algebraMap_smul (A ⧸ J) a t.val).trans (h t.val t.property a ha))
 
 section Transport
 variable {S : Type*} [CommRing S] {R : Type*} [CommRing R]
@@ -522,7 +522,7 @@ private abbrev kerRed (f : P →ₗ[A] M) : Submodule (A ⧸ J) (red J P) := Lin
 private def toKerRed (f : P →ₗ[A] M) : red J (LinearMap.ker f) →ₗ[A ⧸ J] kerRed J f :=
   (redMap J (LinearMap.ker f).subtype).codRestrict _ fun x => by
     rw [LinearMap.mem_ker, redMap_comp]
-    have : f ∘ₗ (LinearMap.ker f).subtype = 0 := by ext x; exact x.2
+    have : f ∘ₗ (LinearMap.ker f).subtype = 0 := by ext x; exact x.property
     rw [this]
     induction x using Submodule.Quotient.induction_on with
     | H x => rfl

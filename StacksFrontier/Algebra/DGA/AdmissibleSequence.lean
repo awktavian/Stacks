@@ -241,7 +241,7 @@ lemma graded_diff_smul {L N : DGModule 𝒜} (H : GradedHom L N (-1))
   | @homogeneous n y =>
     induction a using DirectSum.Decomposition.inductionOn 𝒜.grading with
     | zero => simp [hD0]
-    | homogeneous c => simpa [hD] using graded_diff_smul_hom H n y y.2 c
+    | homogeneous c => simpa [hD] using graded_diff_smul_hom H n y y.property c
     | add a₁ a₂ ih₁ ih₂ => rw [MulOpposite.op_add, add_smul, add_smul, hDadd, ih₁, ih₂]
   | add y z ihy ihz =>
     have key : D (MulOpposite.op a • y + MulOpposite.op a • z)

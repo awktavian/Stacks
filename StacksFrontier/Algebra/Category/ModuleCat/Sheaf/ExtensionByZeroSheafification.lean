@@ -3,6 +3,7 @@ module
 public import StacksFrontier.CategoryTheory.Sites.Modules.ExtensionByZeroExactness
 public import StacksFrontier.Algebra.Category.ModuleCat.Presheaf.SliceAdjunctions
 import StacksCore.Tactic.StacksAttribute
+import Mathlib.Algebra.Category.Grp.FilteredColimits
 
 /-!
 # Extension by zero is the sheafification of the presheaf extension

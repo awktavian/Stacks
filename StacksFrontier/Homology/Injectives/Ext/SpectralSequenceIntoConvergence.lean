@@ -122,12 +122,12 @@ private theorem map_range_ofLE {X Y Z : AddCommGrpCat.{t}} (g : X ⟶ Y) (f : Y 
       ((imageSubobjectAddEquivRange f (m x) : AddMonoidHom.range f.hom) : Z) =
         (imageSubobject (g ≫ f)).arrow x := by
     intro x
-    show (imageSubobject f).arrow (m x) = _
+    change (imageSubobject f).arrow (m x) = _
     rw [← ConcreteCategory.comp_apply, hm, Subobject.ofLE_arrow]
   apply le_antisymm
   · rintro _ ⟨_, ⟨x, rfl⟩, rfl⟩
     rw [AddSubgroup.mem_addSubgroupOf]
-    show ((imageSubobjectAddEquivRange f (m x) : AddMonoidHom.range f.hom) : Z) ∈ _
+    change ((imageSubobjectAddEquivRange f (m x) : AddMonoidHom.range f.hom) : Z) ∈ _
     rw [key x, ← range_imageSubobject_arrow (g ≫ f)]
     exact ⟨x, rfl⟩
   · rintro a ha
@@ -169,7 +169,7 @@ private def quotientAddSubgroupOfCongr {H : Type*} {G : Type*} [AddCommGroup H]
     rw [AddSubgroup.mem_addSubgroupOf, ← hB, AddSubgroup.mem_map] at hx
     obtain ⟨b, hb, hbx⟩ := hx
     have hbA : b ∈ A := by
-      have hmem : (e : H →+ G) b ∈ A' := hbx ▸ x.2
+      have hmem : (e : H →+ G) b ∈ A' := hbx ▸ x.property
       rw [← hA] at hmem
       obtain ⟨a, ha, hae⟩ := AddSubgroup.mem_map.1 hmem
       exact (e.injective hae : a = b) ▸ ha

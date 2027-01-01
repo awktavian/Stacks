@@ -332,7 +332,7 @@ public theorem isArtinJacobian_of_isRigEtale (B : AdicFiniteTypeAlgebra.{u, v} A
         H (Pi.single i 1) := by
     choose g hg using fun i : Fin P.variableCount =>
       Algebra.Extension.Cotangent.mk_surjective (P := P.extension) (H (Pi.single i 1))
-    exact ⟨fun i => (g i).val, fun i => (g i).2, fun i => hg i⟩
+    exact ⟨fun i => (g i).val, fun i => (g i).property, fun i => hg i⟩
   -- `d ∘ H = b` says the Jacobian matrix of the `γᵢ` is `b` times the identity matrix.
   have hmatrix : (fun i j : Fin P.variableCount =>
       P.toAlgHom (K.partialDeriv i (γ j))) =
@@ -353,7 +353,7 @@ public theorem isArtinJacobian_of_isRigEtale (B : AdicFiniteTypeAlgebra.{u, v} A
   · intro g
     have hrel := conormal_cramer_relation_of_representatives K b
       (algebraMap A P.completedPolynomialRing (a ^ c₀)) (by rw [AlgHom.commutes, map_pow])
-      H hHd γ hγmem hγ (g : P.completedPolynomialRing) g.2
+      H hHd γ hγmem hγ (g : P.completedPolynomialRing) g.property
     have hsum : ∑ i, K.partialDeriv i (g : P.completedPolynomialRing) * γ i ∈
         Ideal.span (Set.range γ) :=
       Ideal.sum_mem _ fun i _ =>

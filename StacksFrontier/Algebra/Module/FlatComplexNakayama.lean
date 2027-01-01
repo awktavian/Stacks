@@ -123,8 +123,8 @@ private theorem subsingleton_of_forall_eq_smul {M : Type*} [AddCommGroup M] [Mod
     intro q _
     obtain ⟨q', rfl⟩ := h q
     exact Submodule.smul_mem_smul ht Submodule.mem_top
-  have hbot := Submodule.eq_bot_of_le_smul_of_le_jacobson_bot (IsLocalRing.maximalIdeal S) ⊤
-    (Module.finite_def.mp ‹_›) htop (IsLocalRing.maximalIdeal_le_jacobson ⊥)
+  have hbot := Submodule.eq_bot_of_le_smul_of_le_jacobson (IsLocalRing.maximalIdeal S) ⊤
+    (Module.finite_def.mp ‹_›) htop (IsLocalRing.ringJacobson_eq_maximalIdeal S).ge
   exact subsingleton_of_forall_eq 0 fun q => (Submodule.mem_bot S).mp (hbot.le Submodule.mem_top)
 
 /-- If `x ∈ S ⊗ E` is killed by `f` and by reduction mod `t`, with `f : E ⟶ F` and `F` flat, then
@@ -330,7 +330,7 @@ def homologyConeToHomology :
           (cycles (coneD₁ d₁ δ₀ φ₁) S).subtype)
       (fun w => by
         have h := congrArg Prod.fst (congrArg (TensorProduct.prodRight A S S C₂ D₁)
-          (LinearMap.mem_ker.mp w.2))
+          (LinearMap.mem_ker.mp w.property))
         rwa [prodRight_coneD₁, map_zero] at h))
     (by
       rintro ⟨w, hw⟩ ⟨c, hc⟩
@@ -360,7 +360,7 @@ theorem finite_homology_cone [IsNoetherianRing S] (hφ : φ₁ ∘ₗ d₀ = δ�
           simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_coe,
             LinearMap.inr_apply, Submodule.coe_subtype]
           rw [prodRight_coneD₁]
-          simp [e₁, LinearMap.mem_ker.mp y.2]))
+          simp [e₁, LinearMap.mem_ker.mp y.property]))
   have hker : LinearMap.ker Ψ ≤ LinearMap.range Φ := by
     intro q hq
     obtain ⟨⟨w, hw⟩, rfl⟩ := Submodule.Quotient.mk_surjective _ q

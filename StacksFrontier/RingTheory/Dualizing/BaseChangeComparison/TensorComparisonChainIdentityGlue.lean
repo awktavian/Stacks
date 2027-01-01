@@ -182,6 +182,6 @@ theorem chainIdentity_of_aux
           (ComplexShape.up ℤ)).obj K) := rfl
   rw [hT]
   exact haux K e (fun a b n hab k z =>
-    isTensorBaseChangeIso_apply_bcTmulC.{uR, uA, uRp, v} K P e he a b n hab k z)
+    isTensorBaseChangeIso_apply_bcTmulC.{uR, uRp, max v uA} K P e he a b n hab k z)
 
 end Dualizing

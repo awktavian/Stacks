@@ -74,7 +74,7 @@ private theorem exists_mem_forall_mul_eq_zero {R T : Type*} [CommRing R] [CommRi
   classical
   cases nonempty_fintype ι
   choose d hd using fun i => (IsLocalization.map_eq_zero_iff M T (x i)).1 (hx i)
-  refine ⟨((∏ i, d i : M) : R), (∏ i, d i : M).2, fun i => ?_⟩
+  refine ⟨((∏ i, d i : M) : R), (∏ i, d i : M).property, fun i => ?_⟩
   have hfactor : ((∏ j, d j : M) : R) =
       (d i : R) * ∏ j ∈ Finset.univ.erase i, (d j : R) := by
     simpa using
@@ -91,7 +91,7 @@ private theorem exists_mem_forall_mul_eq_map {R T : Type*} [CommRing R] [CommRin
   have hb' : ∀ i, ∃ z : R, algebraMap R T z = (b : R) • x i :=
     fun i => RingHom.mem_rangeS.mp (hb i)
   choose y hy using hb'
-  exact ⟨(b : R), b.2, y, fun i => by rw [hy i, Algebra.smul_def, mul_comm]⟩
+  exact ⟨(b : R), b.property, y, fun i => by rw [hy i, Algebra.smul_def, mul_comm]⟩
 
 attribute [local instance] MvPolynomial.algebraMvPolynomial in
 /-- A finite family of polynomials over a localization `Rp` of `R` becomes a family of

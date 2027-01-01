@@ -74,7 +74,7 @@ theorem nonempty_of_finitePresentation [Algebra.FinitePresentation R A] :
   have hrange : Set.range (fun i => (s.equivFin.symm i : MvPolynomial (Fin n) R)) =
       (↑s : Set (MvPolynomial (Fin n) R)) := by
     ext x
-    refine ⟨fun ⟨i, hi⟩ => hi ▸ (s.equivFin.symm i).2, fun hx => ⟨s.equivFin ⟨x, hx⟩, ?_⟩⟩
+    refine ⟨fun ⟨i, hi⟩ => hi ▸ (s.equivFin.symm i).property, fun hx => ⟨s.equivFin ⟨x, hx⟩, ?_⟩⟩
     simp
   have hker : RingHom.ker φ.toRingHom =
       Ideal.span (Set.range fun i => (s.equivFin.symm i : MvPolynomial (Fin n) R)) := by
@@ -210,7 +210,7 @@ theorem relabel_firstRelIdeal (P : Presentation R A) (c : ℕ) (hcm : c ≤ P.m)
     (P.relabel e σ).firstRelIdeal c hcm =
       Ideal.map (MvPolynomial.renameEquiv R e).toRingHom (P.selectedRelIdeal V) := by
   have hset : Set.range (fun j : Fin c => (P.relabel e σ).f (Fin.castLE hcm j)) =
-      (MvPolynomial.renameEquiv R e).toRingHom '' Set.range (fun j : ↑V => P.f j.1) := by
+      (MvPolynomial.renameEquiv R e).toRingHom '' Set.range (fun j : ↑V => P.f j.val) := by
     ext x
     constructor
     · rintro ⟨j, rfl⟩
@@ -224,7 +224,7 @@ theorem relabel_firstRelIdeal (P : Presentation R A) (c : ℕ) (hcm : c ≤ P.m)
       exact hk
   have hstep : (P.relabel e σ).firstRelIdeal c hcm =
       Ideal.span ((MvPolynomial.renameEquiv R e).toRingHom ''
-        Set.range (fun j : ↑V => P.f j.1)) := by
+        Set.range (fun j : ↑V => P.f j.val)) := by
     rw [← hset]
     rfl
   rw [hstep]
@@ -296,7 +296,7 @@ theorem exists_notMem_isElementaryStandard_of_smoothAt [Algebra.FinitePresentati
   · rw [hminor, P.relabel_lift e τ.symm (P.jacobianMinorOn c U V hU hV)]
     exact haeq
   · intro j p hp
-    have hjm : (j : ℕ) < P.m - c := j.2
+    have hjm : (j : ℕ) < P.m - c := j.isLt
     have hlt : c + (j : ℕ) < P.m := by omega
     obtain ⟨p₀, rfl⟩ := (MvPolynomial.renameEquiv R e).surjective p
     have hlift : P.IsLift a p₀ := (P.relabel_lift e τ.symm p₀).symm.trans hp

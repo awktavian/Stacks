@@ -157,11 +157,11 @@ theorem finite_K₀ [IsNoetherianRing R] (hker : Module.Finite R (LinearMap.ker 
           simpa [hk] using (φ₁_eq_of_mem_K₀ d c hky).symm)
         ⟨fun x y hxy => by
           apply Subtype.ext; apply Subtype.ext
-          have h1 : (x : K₀ d c).1.1 = 0 := LinearMap.mem_ker.mp x.2
-          have h2 : (y : K₀ d c).1.1 = 0 := LinearMap.mem_ker.mp y.2
-          have h3 : (x : K₀ d c).1.2 = (y : K₀ d c).1.2 := congrArg Subtype.val hxy
+          have h1 : (x : K₀ d c).val.1 = 0 := LinearMap.mem_ker.mp x.property
+          have h2 : (y : K₀ d c).val.1 = 0 := LinearMap.mem_ker.mp y.property
+          have h3 : (x : K₀ d c).val.2 = (y : K₀ d c).val.2 := congrArg Subtype.val hxy
           exact Prod.ext (h1.trans h2.symm) h3,
-        fun y => ⟨⟨⟨(0, y), by simp [LinearMap.mem_ker.mp y.2]⟩, rfl⟩, rfl⟩⟩
+        fun y => ⟨⟨⟨(0, y), by simp [LinearMap.mem_ker.mp y.property]⟩, rfl⟩, rfl⟩⟩
     have : Module.Finite R (LinearMap.ker (δ d c)) := Module.Finite.equiv e.symm
     exact (Submodule.fg_top _).mp (Module.finite_def.mp this)
   exact Module.finite_def.mpr (Submodule.fg_of_fg_map_of_fg_inf_ker (δ d c) hmap hinf)

@@ -541,8 +541,6 @@ variable (P : RingMapProperty.{max u v w, max u v w x})
 
 include hbaseChange hlocal
 
-set_option maxHeartbeats 800000 in
--- The iterated tensor products require comparing several canonical scalar-tower structures.
 private lemma holds_fiber_of_quasiFiniteAt
     {R : Type u} {S : Type v} [CommRing R] [CommRing S] [Algebra R S]
     [IsNoetherianRing R] [Algebra.FiniteType R S]

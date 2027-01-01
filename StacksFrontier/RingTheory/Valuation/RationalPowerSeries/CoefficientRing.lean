@@ -284,24 +284,24 @@ theorem coefficientFamilySupport_isPWO {k : Type*} [Zero k]
 /-- The Hahn series determined by a coefficient family. -/
 def coefficientFamilyToHahn {k : Type*} [Zero k] (f : CoefficientFamily k) :
     HahnSeries ℚ≥0 k :=
-  ⟨f.1, coefficientFamilySupport_isPWO f.1 f.2⟩
+  ⟨f.val, coefficientFamilySupport_isPWO f.val f.property⟩
 
 /-- Division of a coefficient family by the monomial of exponent `a`, that is, the family
 `q ↦ f (q + a)`. -/
 def shiftDownFamily {k : Type*} [Zero k]
     (f : CoefficientFamily k) (a : ℚ≥0) : CoefficientFamily k := by
   classical
-  refine ⟨fun q => f.1 (q + a), ?_⟩
+  refine ⟨fun q => f.val (q + a), ?_⟩
   intro n
   obtain ⟨N, hN⟩ := exists_nat_gt ((n : ℚ≥0) + a)
-  have hsubset : {q : ℚ≥0 | q ≤ n ∧ f.1 (q + a) ≠ 0} ⊆
-      (fun r : ℚ≥0 => r - a) '' {r : ℚ≥0 | r ≤ N ∧ f.1 r ≠ 0 ∧ a ≤ r} := by
+  have hsubset : {q : ℚ≥0 | q ≤ n ∧ f.val (q + a) ≠ 0} ⊆
+      (fun r : ℚ≥0 => r - a) '' {r : ℚ≥0 | r ≤ N ∧ f.val r ≠ 0 ∧ a ≤ r} := by
     intro q hq
     refine ⟨q + a, ⟨?_, hq.2, le_add_self⟩, ?_⟩
     · exact (add_le_add_left hq.1 a).trans hN.le
     · simp [add_tsub_cancel_right]
-  have hfinite : {r : ℚ≥0 | r ≤ N ∧ f.1 r ≠ 0 ∧ a ≤ r}.Finite :=
-    (f.2 N).subset (by intro r hr; exact ⟨hr.1, hr.2.1⟩)
+  have hfinite : {r : ℚ≥0 | r ≤ N ∧ f.val r ≠ 0 ∧ a ≤ r}.Finite :=
+    (f.property N).subset (by intro r hr; exact ⟨hr.1, hr.2.1⟩)
   exact hfinite.image (fun q : ℚ≥0 => q - a) |>.subset hsubset
 
 /-- Division of a locally finite Hahn series by the monomial of exponent `a`. -/

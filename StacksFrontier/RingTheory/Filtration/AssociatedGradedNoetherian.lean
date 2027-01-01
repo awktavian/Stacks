@@ -97,8 +97,9 @@ theorem coeff_mul_reesGrading {i j : ℕ} (a : ↥(Stacks.Blowup.reesGrading I i
   have hcoe : (((a : reesAlgebra I) * (b : reesAlgebra I) : reesAlgebra I) : A[X]) =
       ((a : reesAlgebra I) : A[X]) * ((b : reesAlgebra I) : A[X]) := rfl
   rw [hcoe]
-  conv_lhs => rw [Stacks.Blowup.coe_eq_monomial I a.2, Stacks.Blowup.coe_eq_monomial I b.2]
-  rw [monomial_mul_monomial, coeff_monomial, ite_eq_left rfl]
+  conv_lhs => rw [Stacks.Blowup.coe_eq_monomial I a.property,
+      Stacks.Blowup.coe_eq_monomial I b.property]
+  rw [monomial_mul_monomial, coeff_monomial_same]
 
 /-! ### The ring homomorphism and its surjectivity -/
 
@@ -111,7 +112,7 @@ def reesGradingRingHom :
   DirectSum.toSemiring (ofReesGrading I)
     (by
       refine (ofReesGrading_eq I 0 _ ⟨1, by simp⟩ ?_).trans (classOfPow_eq_one I _ rfl)
-      exact Polynomial.coeff_one_zero.symm)
+      exact AddMonoidAlgebra.coeff_one_zero.symm)
     (by
       intro i j a b
       have hval : ((Stacks.Blowup.reesGradingEquivPow I i).symm a : A) *
@@ -126,8 +127,8 @@ def reesGradingRingHom :
           by
             rw [pow_add]
             exact Ideal.mul_mem_mul
-              ((Stacks.Blowup.reesGradingEquivPow I i).symm a).2
-              ((Stacks.Blowup.reesGradingEquivPow I j).symm b).2⟩ hval).trans ?_
+              ((Stacks.Blowup.reesGradingEquivPow I i).symm a).property
+              ((Stacks.Blowup.reesGradingEquivPow I j).symm b).property⟩ hval).trans ?_
       rw [ofReesGrading_apply, ofReesGrading_apply, ← classOfPow_mul I i j])
 
 /-- On a homogeneous element `f` of degree `n`, `reesGradingRingHom I` is the degreewise map
@@ -146,7 +147,7 @@ theorem surjective_reesGradingRingHom : Function.Surjective (reesGradingRingHom 
   | zero => exact ⟨0, map_zero _⟩
   | of n y =>
       obtain ⟨a, rfl⟩ := Submodule.Quotient.mk_surjective _ y
-      have ha : (a : A) ∈ I ^ n := by simpa only [ring_power_eq] using a.2
+      have ha : (a : A) ∈ I ^ n := by simpa only [ring_power_eq] using a.property
       refine ⟨DirectSum.of _ n (Stacks.Blowup.reesGradingEquivPow I n ⟨(a : A), ha⟩), ?_⟩
       rw [reesGradingRingHom_of]
       exact (ofReesGrading_eq I n _ ⟨(a : A), ha⟩ (by simp)).trans rfl

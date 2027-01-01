@@ -195,12 +195,12 @@ public noncomputable def bdryStep (k : ℕ) (prev : BdryAt.{u, v, w} R P newIdx 
   ⟨fun j =>
       if h : j.1 = k then
         oneStepComparison.{u, v, w} R P newIdx k
-          (newBdry (towerIndices newIdx k) prev.1 prev.2 k
+          (newBdry (towerIndices newIdx k) prev.val prev.property k
             (cast ((congrArg (towerIndices newIdx (k + 1)) h).trans
               (towerIndices_succ_self k)) j.2))
       else
         oneStepComparison.{u, v, w} R P newIdx k
-          (prev.1 ⟨j.1, cast (towerIndices_succ_of_ne h) j.2⟩),
+          (prev.val ⟨j.1, cast (towerIndices_succ_of_ne h) j.2⟩),
     by
       intro j
       dsimp only
@@ -210,7 +210,7 @@ public noncomputable def bdryStep (k : ℕ) (prev : BdryAt.{u, v, w} R P newIdx 
           (IndexedPresentation.comparison_mem_grade _ _ _ _ _ (hnew _ _ _ _ _))
       · rw [dite_eq_right h]
         exact IndexedPresentation.comparison_mem_grade _ _ _ _ _
-          (prev.2 ⟨j.1, cast (towerIndices_succ_of_ne h) j.2⟩)⟩
+          (prev.property ⟨j.1, cast (towerIndices_succ_of_ne h) j.2⟩)⟩
 
 /-- The boundary after `k` rungs of the recursion, with its homogeneity. -/
 public noncomputable def towerBdryFull (k : ℕ) : BdryAt.{u, v, w} R P newIdx k :=
@@ -228,12 +228,12 @@ public theorem towerBdryFull_succ (k : ℕ) :
 public noncomputable def towerBoundary (k : ℕ) :
     (Σ n : ℕ, towerIndices newIdx k n) →
       (chosenPresentation.{u, v, w} R P (towerIndices newIdx k)).A :=
-  (towerBdryFull.{u, v, w} R P newIdx newBdry hnew k).1
+  (towerBdryFull.{u, v, w} R P newIdx newBdry hnew k).val
 
 public theorem towerBoundary_mem (k : ℕ) (j : Σ n : ℕ, towerIndices newIdx k n) :
     towerBoundary.{u, v, w} R P newIdx newBdry hnew k j ∈
       (chosenPresentation.{u, v, w} R P (towerIndices newIdx k)).grade j.1 :=
-  (towerBdryFull.{u, v, w} R P newIdx newBdry hnew k).2 j
+  (towerBdryFull.{u, v, w} R P newIdx newBdry hnew k).property j
 
 /-- A variable already present at rung `k` keeps the boundary it had, pushed forward along the
 one-rung comparison. -/
@@ -263,8 +263,8 @@ public theorem towerBoundary_succ_self (k : ℕ) (x : newIdx (towerIndices newId
   rw [dite_eq_left (rfl : k = k)]
   exact congrArg (oneStepComparison.{u, v, w} R P newIdx k)
     (congrArg (fun y => newBdry (towerIndices newIdx k)
-      (towerBdryFull.{u, v, w} R P newIdx newBdry hnew k).1
-      (towerBdryFull.{u, v, w} R P newIdx newBdry hnew k).2 k y) key)
+      (towerBdryFull.{u, v, w} R P newIdx newBdry hnew k).val
+      (towerBdryFull.{u, v, w} R P newIdx newBdry hnew k).property k y) key)
 
 /-- **The boundary after rung `k` is the boundary after rung `n + 1`**, once both are pushed
 forward to the algebra on the limiting family, for every variable of degree `n + 1` with

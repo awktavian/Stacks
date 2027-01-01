@@ -521,7 +521,7 @@ private lemma stupidExtQuotient_isIso
       IsIso (extFromFilteredQuotient K
         (CochainComplex.stupidTruncationFiltration M') p n) := by
   obtain ⟨b, hb⟩ := (DerivedCategory.plus_iff K).1 hK
-  obtain ⟨m, hm⟩ := (CochainComplex.minus_iff M').1 hM
+  obtain ⟨m, hm⟩ := (CochainComplex.minus_iff _ M').1 hM
   let : M'.IsStrictlyLE m := hm
   have : K.IsGE (b + 1) :=
     (DerivedCategory.isGE_iff K (b + 1)).2 (fun i hi => hb i (by omega))

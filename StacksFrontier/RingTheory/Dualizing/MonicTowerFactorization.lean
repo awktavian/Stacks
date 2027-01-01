@@ -198,7 +198,7 @@ theorem nonempty_monicTowerFactorization {R A : Type u} [CommRing R] [CommRing A
     ext x
     refine ⟨?_, fun hx => ⟨s.equivFin ⟨x, hx⟩, by simp [a]⟩⟩
     rintro ⟨i, rfl⟩
-    exact (s.equivFin.symm i).2
+    exact (s.equivFin.symm i).property
   have htop : Algebra.adjoin R (Set.range a) = ⊤ := by
     refine eq_top_iff.mpr fun x _ => ?_
     have hsub : Submodule.span R (Set.range a) ≤

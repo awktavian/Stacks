@@ -51,7 +51,7 @@ private theorem isBezout_of_isLocalization
   intro x y
   obtain ⟨a, b, d, ha, hb⟩ := IsLocalization.surj₂ M S x y
   have hd : IsUnit (algebraMap R S d) := IsLocalization.map_units S d
-  obtain ⟨g, hg⟩ := (IsBezout.span_pair_isPrincipal a b).1
+  obtain ⟨g, hg⟩ := (IsBezout.span_pair_isPrincipal a b).principal
   refine ⟨⟨algebraMap R S g, ?_⟩⟩
   rw [Ideal.span_insert, ← Ideal.span_singleton_mul_right_unit hd x,
     ← Ideal.span_singleton_mul_right_unit hd y, ha, hb]
@@ -131,8 +131,8 @@ private theorem nonempty_equiv_prod_of_section (R : Type*) [CommRing R]
     rw [show q x = q y from congrArg Prod.fst hxy] at hsub
     simpa only [sub_left_inj] using hsub
   · rintro ⟨a, z⟩
-    have hz : q z.1 = 0 := (hT _).mpr z.2
-    refine ⟨s a + z.1, Prod.ext ?_ (Subtype.ext ?_)⟩
+    have hz : q z.val = 0 := (hT _).mpr z.property
+    refine ⟨s a + z.val, Prod.ext ?_ (Subtype.ext ?_)⟩
     · simp [hs, hz]
     · simp [hs, hz, t]
 
@@ -157,8 +157,8 @@ private theorem free_finite_submodule_prod (R : Type u) [CommRing R] [IsDomain R
     apply Subtype.ext
     apply Prod.ext
     · exact hxy
-    · have hx : ((x.1.1 : M × P).2) = 0 := congrArg Subtype.val x.2
-      have hy : ((y.1.1 : M × P).2) = 0 := congrArg Subtype.val y.2
+    · have hx : ((x.val.val : M × P).2) = 0 := congrArg Subtype.val x.property
+      have hy : ((y.val.val : M × P).2) = 0 := congrArg Subtype.val y.property
       exact hx.trans hy.symm
   let : Module.Free R q.ker := free_of_injective R hM t ht
   obtain ⟨s, hs⟩ := q.exists_rightInverse_of_surjective (LinearMap.range_eq_top.mpr hq)
@@ -410,9 +410,9 @@ private theorem split_retract (R : Type*) [CommRing R] [IsDomain R]
     exact torsion_of_map R p (torsion_of_map R c (hB z)))
   refine ⟨inferInstance, inferInstance, ⟨e⟩, it, pt, ?_⟩
   refine LinearMap.ext fun x => Subtype.ext ?_
-  change p (c (b (i x.1))) = x.1
-  rw [hbc (i x.1) ((hq _).mpr (torsion_of_map R i x.2))]
-  exact LinearMap.congr_fun hip x.1
+  change p (c (b (i x.val))) = x.val
+  rw [hbc (i x.val) ((hq _).mpr (torsion_of_map R i x.property))]
+  exact LinearMap.congr_fun hip x.val
 
 private theorem isBezout_localization_atPrime (R : Type*) [CommRing R] [IsDomain R] [IsBezout R] :
     ∀ (m : Ideal R) [m.IsMaximal], IsBezout (Localization.AtPrime m) := by

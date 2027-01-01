@@ -91,7 +91,7 @@ variable {R : Type u} [CommRing R]
 /-- A homogeneous element of a vanishing graded piece is zero. -/
 theorem coe_eq_zero_of_grading_eq_bot {A : DifferentialGradedAlgebra R} {i : ℤ}
     (hi : A.grading i = ⊥) (a : A.grading i) : (a : A.A) = 0 :=
-  (Submodule.eq_bot_iff _).1 hi _ a.2
+  (Submodule.eq_bot_iff _).1 hi _ a.property
 
 /-- **An algebra concentrated in degree zero is its own degree-zero part.** If every homogeneous
 component of `A` outside degree zero vanishes then `A^0 = A`. -/
@@ -105,7 +105,7 @@ theorem grading_zero_eq_top (A : DifferentialGradedAlgebra R)
     refine Submodule.sum_mem _ fun i _ => ?_
     by_cases h0 : i = 0
     · subst h0
-      exact (DirectSum.decompose A.grading x 0).2
+      exact (DirectSum.decompose A.grading x 0).property
     · rw [coe_eq_zero_of_grading_eq_bot (hA i h0) _]
       exact zero_mem _
   rwa [hsum] at hmem
@@ -123,15 +123,15 @@ theorem subsingleton_cohomology (A : DifferentialGradedAlgebra R)
     (hA : ∀ i : ℤ, i ≠ 0 → A.grading i = ⊥) {i : ℤ} (hi : i ≠ 0) :
     Subsingleton (A.Cohomology i) := by
   have hs : Subsingleton (A.Cocycle i) :=
-    ⟨fun x y => Subtype.ext (Subtype.ext ((coe_eq_zero_of_grading_eq_bot (hA i hi) x.1).trans
-      (coe_eq_zero_of_grading_eq_bot (hA i hi) y.1).symm))⟩
+    ⟨fun x y => Subtype.ext (Subtype.ext ((coe_eq_zero_of_grading_eq_bot (hA i hi) x.val).trans
+      (coe_eq_zero_of_grading_eq_bot (hA i hi) y.val).symm))⟩
   exact ⟨fun x y => Quotient.inductionOn₂ x y fun a b => congrArg _ (Subsingleton.elim a b)⟩
 
 /-- **`H^0(A) = A` for an algebra concentrated in degree zero**: the class of a degree-zero
 cocycle is sent to the cocycle. -/
 def cohomologyZeroEquiv (A : DifferentialGradedAlgebra R)
     (hA : ∀ i : ℤ, i ≠ 0 → A.grading i = ⊥) : A.Cohomology 0 ≃ A.A where
-  toFun := Quotient.lift (fun a : A.Cocycle 0 => (a.1 : A.A)) (by
+  toFun := Quotient.lift (fun a : A.Cocycle 0 => (a.val : A.A)) (by
     intro a b hab
     obtain ⟨c, hc⟩ := hab
     rw [coe_eq_zero_of_grading_eq_bot (hA (0 - 1) (by decide)) c, map_zero] at hc
@@ -171,7 +171,7 @@ def regularMulLeft (A : DifferentialGradedAlgebra R) (a : A.Cocycle 0) :
 
 /-- Left multiplication by a degree-zero cocycle acts by multiplication. -/
 theorem regularMulLeft_toFun_apply (A : DifferentialGradedAlgebra R) (a : A.Cocycle 0) (x : A.A) :
-    (regularMulLeft A a).toFun x = (a.1 : A.A) * x := by
+    (regularMulLeft A a).toFun x = (a.val : A.A) * x := by
   change (shiftZeroHom A (regularModule A)).toFun ((regularCocycleHom A 0 a).toFun x) = _
   rw [regularCocycleHom_toFun]
   rfl

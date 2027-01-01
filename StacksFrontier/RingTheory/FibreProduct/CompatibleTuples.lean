@@ -60,7 +60,7 @@ theorem isPullback_of_bijective {P R T Q : Type u} [CommRing P] [CommRing R] [Co
     refine ⟨fun x y h => hinj x y ?_ ?_, fun z => ?_⟩
     · exact congrArg (fun z : L => (z : R × T).1) h
     · exact congrArg (fun z : L => (z : R × T).2) h
-    · obtain ⟨x, hx1, hx2⟩ := hsurj (z : R × T).1 (z : R × T).2 z.2
+    · obtain ⟨x, hx1, hx2⟩ := hsurj (z : R × T).1 (z : R × T).2 z.property
       exact ⟨x, Subtype.ext (Prod.ext hx1 hx2)⟩
   let e : CommRingCat.of P ≅ CommRingCat.of L := (RingEquiv.ofBijective ψ hψ).toCommRingCatIso
   refine IsPullback.of_iso (IsPullback.of_isLimit
@@ -159,7 +159,7 @@ def restrict {m n : ℕ} (h : n ≤ m) : stage φ f m →ₐ[Λ] stage φ f n :=
     ((AlgHom.prod (AlgHom.fst Λ R₀ (Π k : Fin m, A' k))
       (AlgHom.pi fun k : Fin n => Pi.evalAlgHom Λ (fun k : Fin m => A' k) (Fin.castLE h k) |>.comp
         (AlgHom.snd Λ R₀ (Π k : Fin m, A' k)))).comp (stage φ f m).val)
-    (stage φ f n) (fun p k => p.2 (Fin.castLE h k))
+    (stage φ f n) (fun p k => p.property (Fin.castLE h k))
 
 /-- The projection of the limit to a stage. -/
 def proj (n : ℕ) : limit φ f →ₐ[Λ] stage φ f n :=
@@ -167,7 +167,7 @@ def proj (n : ℕ) : limit φ f →ₐ[Λ] stage φ f n :=
     ((AlgHom.prod (AlgHom.fst Λ R₀ (Π k : ℕ, A' k))
       (AlgHom.pi fun k : Fin n => Pi.evalAlgHom Λ A' (k : ℕ) |>.comp
         (AlgHom.snd Λ R₀ (Π k : ℕ, A' k)))).comp (limit φ f).val)
-    (stage φ f n) (fun p k => p.2 k)
+    (stage φ f n) (fun p k => p.property k)
 
 /-- The `R₀`-component of the restriction of a tuple is its `R₀`-component. -/
 @[simp]
@@ -223,12 +223,12 @@ theorem comp_stageLast (n : ℕ) :
     (φ n).comp ((stageFst φ f n).comp (restrict φ f (Nat.le_succ n))) =
       (f n).comp (stageLast φ f n) := by
   ext p
-  exact p.2 (Fin.last n)
+  exact p.property (Fin.last n)
 
 /-- The compatibility of a factor of the limit with `R₀`. -/
 theorem comp_limitEval (n : ℕ) : (φ n).comp (limitFst φ f) = (f n).comp (limitEval φ f n) := by
   ext p
-  exact p.2 n
+  exact p.property n
 
 /-- The stage `0` is `R₀`. -/
 theorem bijective_stageFst_zero : Function.Bijective (stageFst φ f 0) := by
@@ -274,7 +274,7 @@ def liftHom (s : Cone (diagram φ f)) : s.pt →ₐ[Λ] limit φ f :=
           ((s.π.app (op 0)).hom x : stage φ f 0) :=
         (congrArg (fun g => g.hom x) (s.π.naturality (homOfLE (Nat.zero_le (k + 1))).op)).symm
       rw [← h']
-      exact ((s.π.app (op (k + 1))).hom x : stage φ f (k + 1)).2 (Fin.last k))
+      exact ((s.π.app (op (k + 1))).hom x : stage φ f (k + 1)).property (Fin.last k))
 
 /-- Two elements of a stage are equal if their `R₀`-components and all their factors agree. -/
 theorem stage_ext {n : ℕ} {p q : stage φ f n}
@@ -303,17 +303,17 @@ def isLimitCone : IsLimit (cone φ f) where
     · change stageFst φ f 0 ((s.π.app (op 0)).hom x) = stageFst φ f n.unop ((s.π.app n).hom x)
       rw [← cone_restrict φ f s (Nat.zero_le n.unop) x]
       rfl
-    · change stageLast φ f k ((s.π.app (op (k + 1))).hom x) = ((s.π.app n).hom x).1.2 k
-      rw [← cone_restrict φ f s (Nat.succ_le_of_lt k.2) x]
+    · change stageLast φ f k ((s.π.app (op (k + 1))).hom x) = ((s.π.app n).hom x).val.2 k
+      rw [← cone_restrict φ f s (Nat.succ_le_of_lt k.isLt) x]
       rfl
   uniq s m hm := by
     apply CommAlgCat.hom_ext
     ext x : 1
     refine limit_ext φ f ?_ (fun k => ?_)
     · exact congrArg (fun g : s.pt ⟶ (diagram φ f).obj (op 0) =>
-        (g.hom x : stage φ f 0).1.1) (hm (op 0))
+        (g.hom x : stage φ f 0).val.1) (hm (op 0))
     · exact congrArg (fun g : s.pt ⟶ (diagram φ f).obj (op (k + 1)) =>
-        (g.hom x : stage φ f (k + 1)).1.2 (Fin.last k)) (hm (op (k + 1)))
+        (g.hom x : stage φ f (k + 1)).val.2 (Fin.last k)) (hm (op (k + 1)))
 
 /-! ### The fibre product squares -/
 
@@ -326,27 +326,27 @@ theorem isPullback_stage_succ (n : ℕ) :
   refine CommRingCat.isPullback_of_bijective _ _ _ _ ?_ ?_ ?_
   · exact congrArg AlgHom.toRingHom (comp_stageLast φ f n)
   · intro p q h1 h2
-    refine stage_ext φ f (congrArg (fun z : stage φ f n => z.1.1) h1 :) (fun k => ?_)
+    refine stage_ext φ f (congrArg (fun z : stage φ f n => z.val.1) h1 :) (fun k => ?_)
     induction k using Fin.lastCases with
     | last => exact h2
-    | cast k => exact congrArg (fun z : stage φ f n => z.1.2 k) h1
+    | cast k => exact congrArg (fun z : stage φ f n => z.val.2 k) h1
   · intro r t h
-    refine ⟨⟨(r.1.1, Fin.snoc (α := fun k : Fin (n + 1) => A' k) r.1.2 t),
+    refine ⟨⟨(r.val.1, Fin.snoc (α := fun k : Fin (n + 1) => A' k) r.val.2 t),
       fun k => ?_⟩, ?_, ?_⟩
     · induction k using Fin.lastCases with
       | last =>
-        change φ n r.1.1 = f n (Fin.snoc (α := fun k : Fin (n + 1) => A' k)
-          r.1.2 t (Fin.last n))
+        change φ n r.val.1 = f n (Fin.snoc (α := fun k : Fin (n + 1) => A' k)
+          r.val.2 t (Fin.last n))
         rwa [Fin.snoc_last]
       | cast k =>
-        change φ k r.1.1 = f k (Fin.snoc (α := fun k : Fin (n + 1) => A' k)
-          r.1.2 t (Fin.castSucc k))
+        change φ k r.val.1 = f k (Fin.snoc (α := fun k : Fin (n + 1) => A' k)
+          r.val.2 t (Fin.castSucc k))
         rw [Fin.snoc_castSucc]
-        exact r.2 k
+        exact r.property k
     · refine stage_ext φ f rfl (fun k => ?_)
-      change Fin.snoc (α := fun k : Fin (n + 1) => A' k) r.1.2 t (Fin.castSucc k) = _
+      change Fin.snoc (α := fun k : Fin (n + 1) => A' k) r.val.2 t (Fin.castSucc k) = _
       rw [Fin.snoc_castSucc]
-    · change Fin.snoc (α := fun k : Fin (n + 1) => A' k) r.1.2 t (Fin.last n) = t
+    · change Fin.snoc (α := fun k : Fin (n + 1) => A' k) r.val.2 t (Fin.last n) = t
       rw [Fin.snoc_last]
 
 /-! ### Surjectivity and square-zero kernels -/
@@ -356,28 +356,28 @@ variable {φ f}
 /-- A tuple of a stage extends to a compatible sequence, when every `f k` is surjective. -/
 private theorem exists_compatible_extension (hf : ∀ k, Function.Surjective (f k)) {n : ℕ}
     (q : stage φ f n) :
-    ∃ a : Π k : ℕ, A' k, (∀ k, φ k q.1.1 = f k (a k)) ∧ ∀ k : Fin n, a k = q.1.2 k := by
+    ∃ a : Π k : ℕ, A' k, (∀ k, φ k q.val.1 = f k (a k)) ∧ ∀ k : Fin n, a k = q.val.2 k := by
   classical
-  refine ⟨fun k => if hk : k < n then q.1.2 ⟨k, hk⟩ else (hf k (φ k q.1.1)).choose,
+  refine ⟨fun k => if hk : k < n then q.val.2 ⟨k, hk⟩ else (hf k (φ k q.val.1)).choose,
     fun k => ?_, fun k => ?_⟩
   · by_cases hk : k < n
     · simp only [hk, ↓reduceDIte]
-      exact q.2 ⟨k, hk⟩
+      exact q.property ⟨k, hk⟩
     · simp only [hk, ↓reduceDIte]
-      exact (hf k (φ k q.1.1)).choose_spec.symm
-  · simp only [k.2, ↓reduceDIte]
+      exact (hf k (φ k q.val.1)).choose_spec.symm
+  · simp only [k.isLt, ↓reduceDIte]
 
 /-- **The transition maps are surjective** as soon as every `f k` is. -/
 theorem surjective_restrict (hf : ∀ k, Function.Surjective (f k)) {m n : ℕ} (h : n ≤ m) :
     Function.Surjective (restrict φ f h) := fun q => by
   obtain ⟨a, ha, hq⟩ := exists_compatible_extension hf q
-  exact ⟨⟨(q.1.1, fun k => a k), fun k => ha k⟩, stage_ext φ f rfl fun k => hq k⟩
+  exact ⟨⟨(q.val.1, fun k => a k), fun k => ha k⟩, stage_ext φ f rfl fun k => hq k⟩
 
 /-- **The projections of the limit to the stages are surjective** as soon as every `f k` is. -/
 theorem surjective_proj (hf : ∀ k, Function.Surjective (f k)) (n : ℕ) :
     Function.Surjective (proj φ f n) := fun q => by
   obtain ⟨a, ha, hq⟩ := exists_compatible_extension hf q
-  exact ⟨⟨(q.1.1, a), ha⟩, stage_ext φ f rfl hq⟩
+  exact ⟨⟨(q.val.1, a), ha⟩, stage_ext φ f rfl hq⟩
 
 /-- **The projection of the limit to `R₀` is surjective** as soon as every `f k` is. -/
 theorem surjective_limitFst (hf : ∀ k, Function.Surjective (f k)) :
@@ -396,13 +396,13 @@ theorem ker_restrict_sq (hker : ∀ k, RingHom.ker (f k).toRingHom ^ 2 = ⊥) {m
   refine le_antisymm ?_ bot_le
   rw [pow_two]
   refine Ideal.mul_le.2 fun a ha b hb => ?_
-  have ha1 : a.1.1 = 0 := congrArg (fun z : stage φ f n => z.1.1) (ha : restrict φ f h a = 0)
-  have hb1 : b.1.1 = 0 := congrArg (fun z : stage φ f n => z.1.1) (hb : restrict φ f h b = 0)
+  have ha1 : a.val.1 = 0 := congrArg (fun z : stage φ f n => z.val.1) (ha : restrict φ f h a = 0)
+  have hb1 : b.val.1 = 0 := congrArg (fun z : stage φ f n => z.val.1) (hb : restrict φ f h b = 0)
   refine Ideal.mem_bot.2 (stage_ext φ f ?_ (fun k => ?_))
-  · change a.1.1 * b.1.1 = 0
+  · change a.val.1 * b.val.1 = 0
     rw [ha1, zero_mul]
-  · exact mul_eq_zero_of_ker_sq (hker k) (by change f k _ = 0; rw [← a.2 k, ha1, map_zero])
-      (by change f k _ = 0; rw [← b.2 k, hb1, map_zero])
+  · exact mul_eq_zero_of_ker_sq (hker k) (by change f k _ = 0; rw [← a.property k, ha1, map_zero])
+      (by change f k _ = 0; rw [← b.property k, hb1, map_zero])
 
 /-- **The projection of the limit to `R₀` has square-zero kernel** as soon as every `f k` has. -/
 theorem ker_limitFst_sq (hker : ∀ k, RingHom.ker (f k).toRingHom ^ 2 = ⊥) :
@@ -410,13 +410,13 @@ theorem ker_limitFst_sq (hker : ∀ k, RingHom.ker (f k).toRingHom ^ 2 = ⊥) :
   refine le_antisymm ?_ bot_le
   rw [pow_two]
   refine Ideal.mul_le.2 fun a ha b hb => ?_
-  have ha1 : a.1.1 = 0 := ha
-  have hb1 : b.1.1 = 0 := hb
+  have ha1 : a.val.1 = 0 := ha
+  have hb1 : b.val.1 = 0 := hb
   refine Ideal.mem_bot.2 (limit_ext φ f ?_ (fun k => ?_))
-  · change a.1.1 * b.1.1 = 0
+  · change a.val.1 * b.val.1 = 0
     rw [ha1, zero_mul]
-  · exact mul_eq_zero_of_ker_sq (hker k) (by change f k _ = 0; rw [← a.2 k, ha1, map_zero])
-      (by change f k _ = 0; rw [← b.2 k, hb1, map_zero])
+  · exact mul_eq_zero_of_ker_sq (hker k) (by change f k _ = 0; rw [← a.property k, ha1, map_zero])
+      (by change f k _ = 0; rw [← b.property k, hb1, map_zero])
 
 end Stacks.CompatibleTuples
 

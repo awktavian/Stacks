@@ -58,8 +58,8 @@ theorem preservesColimitsOfShape_discrete_mapDerivedCategory
     (F : A ⥤ B) [F.Additive] [PreservesFiniteLimits F] [PreservesFiniteColimits F]
     (J : Type v) [PreservesColimitsOfShape (Discrete J) F] :
     PreservesColimitsOfShape (Discrete J) F.mapDerivedCategory := by
-  let : HasCoproducts.{v} A := fun K ↦ inferInstance
-  let : HasCoproducts.{v} B := fun K ↦ inferInstance
+  let : HasCoproducts.{v} A := {}
+  let : HasCoproducts.{v} B := {}
   have : PreservesColimitsOfShape (Discrete J) (DerivedCategory.Q (C := A)) :=
     derivedCategoryQ_preservesCoproducts A J
   have : PreservesColimitsOfShape (Discrete J) (DerivedCategory.Q (C := B)) :=

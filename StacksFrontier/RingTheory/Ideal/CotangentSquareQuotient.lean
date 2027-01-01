@@ -92,7 +92,7 @@ of `algebraMap R S x` in `(J·S)/(J·S)²`. -/
 theorem cotangentMapOfAlgebraMap_toCotangent (x : J) :
     cotangentMapOfAlgebraMap (S := S) J (J.toCotangent x) =
       (J.map (algebraMap R S)).toCotangent
-        ⟨algebraMap R S (x : R), Ideal.mem_map_of_mem _ x.2⟩ :=
+        ⟨algebraMap R S (x : R), Ideal.mem_map_of_mem _ x.property⟩ :=
   Ideal.mapCotangent_toCotangent _ _ _ _ x
 
 /-- **The extended ideal has vanishing square.** If the kernel of `algebraMap R S` is `J ^ 2` then
@@ -122,7 +122,7 @@ theorem surjective_cotangentMapOfAlgebraMap (hsurj : Function.Surjective (algebr
     Function.Surjective (cotangentMapOfAlgebraMap (S := S) J) := by
   intro y
   obtain ⟨b, rfl⟩ := (J.map (algebraMap R S)).toCotangent_surjective y
-  obtain ⟨a, ha, hab⟩ := (Ideal.mem_map_iff_of_surjective _ hsurj).1 b.2
+  obtain ⟨a, ha, hab⟩ := (Ideal.mem_map_iff_of_surjective _ hsurj).1 b.property
   refine ⟨J.toCotangent ⟨a, ha⟩, ?_⟩
   rw [cotangentMapOfAlgebraMap_toCotangent]
   exact congrArg _ (Subtype.ext hab)

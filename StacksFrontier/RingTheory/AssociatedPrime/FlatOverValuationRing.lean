@@ -199,8 +199,8 @@ theorem injective_smul_of_mem_smul_top
       (smul_le_restrictScalars_maximalIdeal_smul (LinearMap.ker u)
         (hstep ((Submodule.restrictScalars_mem A _ x).mpr hx)))
   rw [← LinearMap.ker_eq_bot]
-  exact Submodule.eq_bot_of_le_smul_of_le_jacobson_bot (maximalIdeal B) (LinearMap.ker u) hfg hK
-    (le_of_eq (IsLocalRing.jacobson_eq_maximalIdeal (⊥ : Ideal B) bot_ne_top).symm)
+  exact Submodule.eq_bot_of_le_smul_of_le_jacobson (maximalIdeal B) (LinearMap.ker u) hfg hK
+    (IsLocalRing.ringJacobson_eq_maximalIdeal B).ge
 
 section Main
 
@@ -250,7 +250,7 @@ theorem maximalIdeal_mem_associatedPrimes_quotient {q : Ideal B} [q.IsPrime]
     intro x a
     obtain ⟨n, rfl⟩ := Submodule.mkQ_surjective (baseIdeal A B • (⊤ : Submodule B N)) x
     rw [← map_smul, Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero]
-    exact Submodule.smul_mem_smul a.2 Submodule.mem_top
+    exact Submodule.smul_mem_smul a.property Submodule.mem_top
   let : Module (B ⧸ baseIdeal A B) (N ⧸ (baseIdeal A B • (⊤ : Submodule B N))) := htor.module
   have hmk : ∀ (b : B) (x : N ⧸ (baseIdeal A B • (⊤ : Submodule B N))),
       Ideal.Quotient.mk (baseIdeal A B) b • x = b • x := fun _ _ ↦ rfl

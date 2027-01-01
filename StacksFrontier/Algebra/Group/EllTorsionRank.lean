@@ -108,7 +108,7 @@ def restrict (ℓ : ℕ) (f : M →+ N) :
     AddSubgroup.torsionBy M (ℓ : ℤ) →+ AddSubgroup.torsionBy N (ℓ : ℤ) where
   toFun x := ⟨f (x : M), by
     change (ℓ : ℤ) • f (x : M) = 0
-    rw [← map_zsmul, show (ℓ : ℤ) • (x : M) = 0 from x.2, map_zero]⟩
+    rw [← map_zsmul, show (ℓ : ℤ) • (x : M) = 0 from x.property, map_zero]⟩
   map_zero' := by ext; simp
   map_add' x y := by ext; simp
 
@@ -139,7 +139,7 @@ theorem exact_restrict {φ : A →+ P} {ψ : P →+ Q} (hφ : Function.Injective
     have hat : (ℓ : ℤ) • a = 0 := by
       refine hφ ?_
       rw [map_zsmul, ha, map_zero]
-      exact x.2
+      exact x.property
     exact ⟨⟨a, hat⟩, Subtype.ext ha⟩
   · rintro ⟨a, rfl⟩
     exact Subtype.ext ((hex (φ (a : A))).2 ⟨(a : A), rfl⟩)
@@ -151,7 +151,7 @@ private theorem exists_lift_zsmul_mem_range {φ : A →+ P} {ψ : P →+ Q} (hex
   obtain ⟨p, hp⟩ := hψ (c : Q)
   refine ⟨p, hp, (hex _).1 ?_⟩
   rw [map_zsmul, hp]
-  exact c.2
+  exact c.property
 
 /-- **The `ℓ`-torsion of a surjection with `ℓ`-divisible kernel is surjective.** Lift a torsion
 class `c` of `Q` to `p : P`; then `ℓ • p` lies in the kernel, so it is `φ a` with `a = ℓ • b` by

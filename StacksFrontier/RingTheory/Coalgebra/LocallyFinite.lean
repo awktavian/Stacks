@@ -143,7 +143,7 @@ theorem exists_finiteDimensional_subcoalgebra_mem (x : C) :
   obtain ⟨W, hWfin, hxW, hW⟩ := exists_finiteDimensional_comul_mem_range_rTensor (k := k) x
   let b := Module.finBasis k W
   let n := Module.finrank k W
-  choose u hu using fun j : Fin n => hW _ (b j).2
+  choose u hu using fun j : Fin n => hW _ (b j).property
   let a : Fin n → Fin n → C := fun i j => TensorProduct.equivFinsuppOfBasisLeft b (u j) i
   have hcomul : ∀ j, comul (R := k) (b j : C) = ∑ i, (b i : C) ⊗ₜ[k] a i j := by
     intro j

@@ -65,7 +65,7 @@ private theorem algebraMap_integralClosure_surjective_of_embedding {R F E : Type
     Function.Surjective (algebraMap R (integralClosure R E)) := by
   intro x
   have hx : IsIntegral R (ψ x) := by
-    obtain ⟨P, hmonic, hP⟩ := x.2
+    obtain ⟨P, hmonic, hP⟩ := x.property
     refine ⟨P, hmonic, ?_⟩
     rw [← hcomp, ← Polynomial.hom_eval₂, hP, map_zero]
   obtain ⟨c, hc⟩ := (IsIntegrallyClosed.isIntegral_iff (R := R) (K := F)).mp hx
@@ -180,7 +180,7 @@ private theorem isLocalization_atPrime_of_dominates {S C M : Type*}
     by_contra h
     exact hs ((IsLocalRing.mem_maximalIdeal _).mpr h)
   refine
-    { map_units := fun s => hunit s s.2
+    { map_units := fun s => hunit s s.property
       surj := fun c => ?_
       exists_of_eq := fun {x y} h => ⟨1, by simp [hSC h]⟩ }
   obtain ⟨⟨x, y⟩, hxy⟩ := IsLocalization.surj (nonZeroDivisors S) (algebraMap C M c)
@@ -203,7 +203,7 @@ private theorem isLocalization_atPrime_of_dominates {S C M : Type*}
   · have hcb' := hcb b s (hS x y hw)
     by_cases hb : b ∈ P
     · exfalso
-      apply (s : P.primeCompl).2
+      apply (s : P.primeCompl).property
       change algebraMap S C s ∈ IsLocalRing.maximalIdeal C
       rw [← hcb']
       exact Ideal.mul_mem_left _ _ hb
@@ -229,7 +229,7 @@ private theorem ramificationIndex_eq_of_ramificationIdx'_eq
   have : IsFractionRing S M := integralClosure.isFractionRing_of_finite_extension L M
   have : Module.Finite B S := IsIntegralClosure.finite B L M S
   have hCM : Function.Injective (algebraMap C M) := IsFractionRing.injective C M
-  have hint : ∀ x : S, IsIntegral C (x : M) := fun x => x.2.tower_top
+  have hint : ∀ x : S, IsIntegral C (x : M) := fun x => x.property.tower_top
   let f : S →+* C :=
     { toFun := fun x => IsIntegralClosure.mk' C (x : M) (hint x)
       map_one' := by apply hCM; simp
@@ -285,7 +285,7 @@ private theorem ramificationIndex_eq_of_ramificationIdx'_eq
   rw [Ideal.ramificationIdx_tower (R := B) (S := S) (T := C) P mC, hone, mul_one]
   have hlies : P.LiesOver (IsLocalRing.maximalIdeal B) :=
     ⟨((IsLocalRing.isMaximal_iff B).mp
-      (Ideal.isMaximal_comap_of_isIntegral_of_isMaximal P)).symm⟩
+      (Ideal.isMaximal_under_of_isIntegral_of_isMaximal (R := B) P)).symm⟩
   rw [← Ideal.ramificationIdx'_eq_ramificationIdx _ P (IsDiscreteValuationRing.not_a_field B)]
   exact hunr P hPmax
 

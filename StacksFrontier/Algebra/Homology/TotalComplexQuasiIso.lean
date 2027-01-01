@@ -93,7 +93,7 @@ variable {C : Type u} [Category.{v} C] {J : Type w} {f : J → C}
 
 /-- The restriction of a cofan to a subfamily. -/
 abbrev restrictCofan (c : Cofan f) (S : Set J) : Cofan (fun j : S => f (j : J)) :=
-  Cofan.mk c.pt (fun j => c.inj j.1)
+  Cofan.mk c.pt (fun j => c.inj j.val)
 
 open scoped Classical in
 /-- **A colimit cofan restricts to a colimit cofan over any set containing the support**: the
@@ -104,7 +104,7 @@ noncomputable def isColimitRestrictCofan (c : Cofan f)
     IsColimit (restrictCofan c S) := by
   refine Cofan.IsColimit.mk _ (fun t => Cofan.IsColimit.desc hc (fun j =>
     if h : j ∈ S then t.inj ⟨j, h⟩ else (hS j h).to_ _)) (fun t j => ?_) (fun t m hm => ?_)
-  · simp [j.2]
+  · simp [j.property]
   · refine Cofan.IsColimit.hom_ext hc _ _ (fun j => ?_)
     by_cases h : j ∈ S
     · refine (hm ⟨j, h⟩).trans ?_
@@ -198,12 +198,12 @@ lemma injective_total_X_of_bounded
     [Z.HasTotal (ComplexShape.up ℤ)] (hinj : ∀ p q, Injective ((Z.X p).X q)) (n : ℤ) :
     Injective ((Z.total (ComplexShape.up ℤ)).X n) := by
   let S : Set ↥(ComplexShape.π (ComplexShape.up ℤ) (ComplexShape.up ℤ)
-      (ComplexShape.up ℤ) ⁻¹' {n}) := {i | ¬ IsZero (Z.toGradedObject i.1)}
+      (ComplexShape.up ℤ) ⁻¹' {n}) := {i | ¬ IsZero (Z.toGradedObject i.val)}
   have : Finite ↥S :=
     (((finite_not_isZero_of_bounded Z a hq hp n).preimage Subtype.val_injective.injOn).subset
-      fun i hi => ⟨i.2, hi⟩).to_subtype
+      fun i hi => ⟨i.property, hi⟩).to_subtype
   exact injective_cofan_pt _ (Z.toGradedObject.isColimitCofanMapObj _ n) S
-    (fun _ hi => not_not.1 hi) (fun i => hinj i.1.1 i.1.2)
+    (fun _ hi => not_not.1 hi) (fun i => hinj i.val.1 i.val.2)
 
 /-- The double complex concentrated in the column `p = a`, that column being the complex `W`:
 the third term of the short exact sequence `0 → Z^{≥ a + 1} → Z → Z^{a, •} → 0` which deletes the
@@ -1273,7 +1273,7 @@ private lemma quasiIso_total_map_diagonalFinite
   have := hQ Z fun m hm p hp => (hz m hm p hp).1
   have := hQ Z' fun m hm p hp => (hz m hm p hp).2
   have heq := congrArg (fun g => HomologicalComplex₂.total.map g (ComplexShape.up ℤ))
-    (stupidTruncMap_ιStupidTrunc (ComplexShape.embeddingUpIntGE a) f)
+    (ιStupidTrunc_naturality f (ComplexShape.embeddingUpIntGE a))
   simp only [HomologicalComplex₂.total.map_comp] at heq
   have : QuasiIsoAt
       (HomologicalComplex₂.total.map (ιStupidTrunc Z e) (ComplexShape.up ℤ) ≫

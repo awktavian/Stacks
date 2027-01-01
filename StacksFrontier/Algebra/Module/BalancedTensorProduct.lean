@@ -38,6 +38,14 @@ for every `R`-module `Q`.
 * `StacksDraft.BalancedTensorProduct.existsUnique_lift`: every `A`-balanced bilinear map factors
   uniquely through the universal one.
 
+The rest of Tag 09LL is registered beside the constructions it concerns: right exactness and
+commutation with colimits in each variable in
+`StacksFrontier.Homology.Perfect.BalancedDerivedTensor`,
+the grading of `M ⊗_A N` for graded `A`, `M` and `N`, with its pieces and its universal property,
+in `StacksFrontier.Algebra.DifferentialGraded.Module.BalancedTensorGraded`, and the differential
+graded tensor product with its universal property in
+`StacksFrontier.Algebra.DifferentialGraded.Module.BalancedTensor`.
+
 ## Implementation notes
 
 The source takes `A` to be an `R`-algebra. Neither the construction nor the universal property
@@ -258,7 +266,7 @@ map `(x, y) ↦ x ⊗ y` is an `R`-linear bijection from the `R`-linear maps out
 @[stacks 09LL "Bilinear_A(M × N, Q) = Hom_R(M ⊗_A N, Q)", ega "III 7.2.1"]
 def liftEquiv (Q : Type t) [AddCommGroup Q] [Module R Q] :
     balancedBilinearMaps R A M N Q ≃ₗ[R] (BalancedTensorProduct R A M N →ₗ[R] Q) where
-  toFun f := lift f.1 f.2
+  toFun f := lift f.val f.property
   map_add' _ _ := hom_ext R A M N _ _ fun _ _ => rfl
   map_smul' _ _ := hom_ext R A M N _ _ fun _ _ => rfl
   invFun g := ⟨LinearMap.compr₂ (tmul R A M N) g, fun x a y =>

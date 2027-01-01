@@ -244,11 +244,11 @@ theorem algebraMap_eq_mkChart (i : σ) (r : R) :
 /-- The comparison of the affine space on the variables other than `Xᵢ` with the chart:
 `Yⱼ ↦ Xⱼ / Xᵢ`. -/
 def toChart (i : σ) : MvPolynomial {j : σ // j ≠ i} R →ₐ[R] chartRing R i :=
-  MvPolynomial.aeval fun j => mkChart i 1 (X j.1) (X_mem_homogeneousSubmodule_one j.1)
+  MvPolynomial.aeval fun j => mkChart i 1 (X j.val) (X_mem_homogeneousSubmodule_one j.val)
 
 /-- The comparison map sends a variable to a fraction of variables. -/
 @[simp] theorem toChart_X (i : σ) (j : {j : σ // j ≠ i}) :
-    toChart (R := R) i (X j) = mkChart i 1 (X j.1) (X_mem_homogeneousSubmodule_one j.1) := by
+    toChart (R := R) i (X j) = mkChart i 1 (X j.val) (X_mem_homogeneousSubmodule_one j.val) := by
   simp [toChart]
 
 /-- The comparison map is the identity on constants. -/
@@ -346,7 +346,7 @@ theorem chartSpecialize_toChart (i : σ) (q : MvPolynomial {j : σ // j ≠ i} R
       rw [toChart_C, algebraMap_eq_mkChart, chartSpecialize_mkChart, dehomogenize_C]
     · intro j
       change chartSpecialize i (toChart i (X j)) = X j
-      rw [toChart_X, chartSpecialize_mkChart, dehomogenize_X_of_ne j.2]
+      rw [toChart_X, chartSpecialize_mkChart, dehomogenize_X_of_ne j.property]
   exact RingHom.congr_fun key q
 
 /-- **The standard affine chart of projective space is an affine space.** For the grading of
@@ -394,7 +394,7 @@ def gradeZeroRingEquiv (R : Type u) [CommRing R] (σ : Type v) :
       fun x => by
         have hx : (x : MvPolynomial σ R) ∈ (1 : Submodule R (MvPolynomial σ R)) := by
           rw [← homogeneousSubmodule_zero]
-          exact x.2
+          exact x.property
         obtain ⟨r, hr⟩ := Submodule.mem_one.1 hx
         exact ⟨r, Subtype.ext (by
           simpa only [SetLike.GradeZero.coe_algebraMap] using hr)⟩⟩

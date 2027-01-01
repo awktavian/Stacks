@@ -111,7 +111,7 @@ Artinian ring a prime ideal is maximal, hence here equal to the maximal ideal. -
 private theorem maximalIdeal_mem_associatedPrimes [IsArtinianRing R] [IsLocalRing R] :
     IsLocalRing.maximalIdeal R ∈ associatedPrimes R R := by
   obtain ⟨p, hp⟩ := associatedPrimes.nonempty R R
-  exact IsLocalRing.eq_maximalIdeal ((IsArtinianRing.isPrime_iff_isMaximal p).1 hp.1) ▸ hp
+  exact IsLocalRing.eq_maximalIdeal ((IsArtinianRing.isPrime_iff_isMaximal p).1 hp.toIsPrime) ▸ hp
 
 /-- **Exactness transports along a commuting ladder of bijective maps.** If `a`, `b`, `c` are
 bijective with `f' ∘ b = a ∘ f` and `g' ∘ c = b ∘ g`, then `ker f = range g` gives
@@ -199,13 +199,13 @@ decomposition of one degree of the complex: the free rows of `A` are the summand
 degree, the pivots are the lower ends of the identity blocks coming from the degree above. -/
 private theorem bijective_sumElim_pivot {a b c : ℕ} [Nontrivial R] {A : Matrix (Fin a) (Fin b) R}
     {B : Matrix (Fin b) (Fin c) R} (hA : IsPartialPerm A) (hAB : A * B = 0)
-    (pivot : {s : Fin b // B s = 0} → Fin a) (hpivot : ∀ s, A (pivot s) s.1 = 1) :
-    Function.Bijective (Sum.elim (fun r : {r : Fin a // A r = 0} => r.1) pivot) := by
+    (pivot : {s : Fin b // B s = 0} → Fin a) (hpivot : ∀ s, A (pivot s) s.val = 1) :
+    Function.Bijective (Sum.elim (fun r : {r : Fin a // A r = 0} => r.val) pivot) := by
   constructor
   · rintro (k | k) (k' | k') hkk <;> simp only [Sum.elim_inl, Sum.elim_inr] at hkk
     · exact congrArg Sum.inl (Subtype.ext hkk)
-    · exact absurd (hkk ▸ hpivot k') (by rw [congrFun k.2 k'.1]; exact zero_ne_one)
-    · exact absurd (hkk ▸ hpivot k) (by rw [congrFun k'.2 k.1]; exact zero_ne_one)
+    · exact absurd (hkk ▸ hpivot k') (by rw [congrFun k.property k'.val]; exact zero_ne_one)
+    · exact absurd (hkk ▸ hpivot k) (by rw [congrFun k'.property k.val]; exact zero_ne_one)
     · exact congrArg Sum.inr (Subtype.ext (hA.2.1 _ _ _ (hkk ▸ hpivot k) (hpivot k')))
   · intro r
     by_cases h : A r = 0
@@ -231,13 +231,13 @@ private theorem exists_normalForm [Nontrivial R] {m : ℕ → ℕ}
           = LinearMap.inr R _ _ ∘ₗ LinearMap.fst R _ _ ∘ₗ (g (i + 1)).toLinearMap := by
   classical
   choose pivot hpivot using fun (i : ℕ) (s : {s : Fin (m (i + 1)) // M (i + 1) s = 0}) =>
-    exists_eq_one_of_row_eq_zero (hpp i) (hex i) s.2
+    exists_eq_one_of_row_eq_zero (hpp i) (hex i) s.property
   set c : ℕ → ℕ := fun i => Nat.card {r : Fin (m i) // M i r = 0} with hc
   set eZ : ∀ i, {r : Fin (m i) // M i r = 0} ≃ Fin (c i) := fun i => Finite.equivFin _
   set ι : ∀ i, Fin (c i) ⊕ Fin (c (i + 1)) ≃ Fin (m i) := fun i =>
     (Equiv.sumCongr (eZ i).symm (eZ (i + 1)).symm).trans
       (Equiv.ofBijective _ (bijective_sumElim_pivot (hpp i) (hcx i) (pivot i) (hpivot i)))
-  have hιl : ∀ i k, M i (ι i (Sum.inl k)) = 0 := fun i k => ((eZ i).symm k).2
+  have hιl : ∀ i k, M i (ι i (Sum.inl k)) = 0 := fun i k => ((eZ i).symm k).property
   have hιr : ∀ i k, M i (ι i (Sum.inr k)) (ι (i + 1) (Sum.inl k)) = 1 := fun i k => hpivot i _
   refine ⟨c, fun i => (LinearEquiv.funCongrLeft R R (ι i)) ≪≫ₗ
       LinearEquiv.sumArrowLequivProdArrow _ _ R R, ?_, ?_⟩
@@ -336,7 +336,7 @@ private theorem exists_truncation (e : ℕ) (n : ℕ → ℕ)
         simp
       · have hz : N (i + 1 + 1) = 0 := hNzero _ (by omega)
         ext r s
-        exact absurd s.2 (by omega)
+        exact absurd s.isLt (by omega)
   exact ⟨N, Θ, A, hNzero, hΘbij, hAsq, hAcx⟩
 
 /-- **Lemma 00MY in the indexing of tag 00MU.** A complex of finite free modules over an Artinian

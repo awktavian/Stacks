@@ -79,7 +79,7 @@ lemma descent_image_mod_jacobson_le
     refine Quotient.inductionOn' q fun p => ?_
     change (j : S) • (Submodule.Quotient.mk p : P ⧸ Q) = 0
     rw [← Submodule.Quotient.mk_smul, Submodule.Quotient.mk_eq_zero]
-    exact Submodule.smul_mem_smul j.2 trivial
+    exact Submodule.smul_mem_smul j.property trivial
   let inst1 : Module (S ⧸ J) (P ⧸ Q) := htor.module
   have inst2 : IsScalarTower S (S ⧸ J) (P ⧸ Q) := htor.isScalarTower
   have : Module.Finite (S ⧸ J) (P ⧸ Q) :=
@@ -240,9 +240,9 @@ lemma graded_nakayama_vanish
     have hsmul : Qg d ≤ IsLocalRing.maximalIdeal R • Qg d := by
       have := hnak d
       rwa [hcollapse, sup_bot_eq] at this
-    exact Submodule.eq_bot_of_le_smul_of_le_jacobson_bot
+    exact Submodule.eq_bot_of_le_smul_of_le_jacobson
       (I := IsLocalRing.maximalIdeal R) (N := Qg d) (hfin d) hsmul
-      (IsLocalRing.maximalIdeal_le_jacobson ⊥)
+      (IsLocalRing.ringJacobson_eq_maximalIdeal R).ge
   have main : ∀ (k : ℕ) (d : ℤ), (d - d₀).toNat = k → Qg d = ⊥ := by
     intro k
     induction k using Nat.strong_induction_on with
@@ -504,7 +504,7 @@ lemma descent_Kpiece_finite
   have hshift : ∀ x : (Fin r → MvPolynomial (Fin n) R), x ∈ shiftPiece R n w deg d ↔
       ∀ i, x i ∈ weightedHomogeneousSubmodule R w (d - deg i) := fun x => Iff.rfl
   have hfwdmem : ∀ x : T,
-      (fun i => (⟨(x : Fin r → MvPolynomial (Fin n) R) i, (hshift _).mp x.2.2 i⟩ :
+      (fun i => (⟨(x : Fin r → MvPolynomial (Fin n) R) i, (hshift _).mp x.property.2 i⟩ :
       weightedHomogeneousSubmodule R w (d - deg i))) ∈ LinearMap.ker φ := by
     rintro ⟨x, hxK, hxS⟩
     rw [LinearMap.mem_ker]
@@ -515,7 +515,8 @@ lemma descent_Kpiece_finite
     rw [Fintype.linearCombination_apply] at hFx
     simpa using hFx
   let toKer : T →ₗ[R] LinearMap.ker φ :=
-    { toFun := fun x => ⟨fun i => ⟨(x : Fin r → MvPolynomial (Fin n) R) i, (hshift _).mp x.2.2 i⟩,
+    { toFun := fun x => ⟨fun i => ⟨(x : Fin r → MvPolynomial (Fin n) R) i,
+          (hshift _).mp x.property.2 i⟩,
         hfwdmem x⟩
       map_add' := by intro a b; apply Subtype.ext; funext i; apply Subtype.ext; rfl
       map_smul' := by intro c a; apply Subtype.ext; funext i; apply Subtype.ext; rfl }
@@ -530,7 +531,7 @@ lemma descent_Kpiece_finite
       have : (φ s : M) = 0 := by rw [hφs]; rfl
       rw [LinearMap.codRestrict_apply, hF0] at this
       simpa using this
-    · intro i; exact (s i).2
+    · intro i; exact (s i).property
   let invKer : LinearMap.ker φ →ₗ[R] T :=
     { toFun := fun s =>
         ⟨fun i => ((s : Π i : Fin r, weightedHomogeneousSubmodule R w (d - deg i)) i :
@@ -577,7 +578,7 @@ lemma descent_shiftPiece_bot_of_lt
     intro x _
     rw [Submodule.mem_bot]
     funext i
-    exact absurd i.2 (by simp)
+    exact absurd i.isLt (by simp)
   · have hne : (Finset.univ : Finset (Fin r)).Nonempty := by
       rw [Finset.univ_nonempty_iff]; exact ⟨⟨0, hr⟩⟩
     refine ⟨(Finset.univ.inf' hne deg), fun d hd => ?_⟩
@@ -946,7 +947,7 @@ lemma gradedKernel_fg_descent
   choose D hD using hDj
   let ι : Type := Σ j : Fin t, {e : ℤ // e ∈ D j}
   have : Fintype ι := by classical infer_instance
-  let g'' : ι → (Fin r → MvPolynomial (Fin n) R) := fun p => descentProj R n w deg p.2.1 (g p.1)
+  let g'' : ι → (Fin r → MvPolynomial (Fin n) R) := fun p => descentProj R n w deg p.2.val (g p.1)
   let eqv := (Fintype.equivFin ι).symm
   let g' : Fin (Fintype.card ι) → (Fin r → MvPolynomial (Fin n) R) := fun k => g'' (eqv k)
   have hgker' : ∀ k,
@@ -956,10 +957,10 @@ lemma gradedKernel_fg_descent
         (LinearMap.ker (Fintype.linearCombination (MvPolynomial (Fin n) R) m)).restrictScalars
           R := by
       rw [Submodule.restrictScalars_mem]; exact hgker (eqv k).1
-    have := descent_K_proj_mem R n w M 𝓜 m deg hm (eqv k).2.1 (g (eqv k).1) hg
+    have := descent_K_proj_mem R n w M 𝓜 m deg hm (eqv k).2.val (g (eqv k).1) hg
     rwa [Submodule.restrictScalars_mem] at this
   have hghom' : ∀ k, ∃ δ : ℤ, g' k ∈ shiftPiece R n w deg δ :=
-    fun k => ⟨(eqv k).2.1, descentProj_mem R n w deg (eqv k).2.1 (g (eqv k).1)⟩
+    fun k => ⟨(eqv k).2.val, descentProj_mem R n w deg (eqv k).2.val (g (eqv k).1)⟩
   have hspan_le : Submodule.span (MvPolynomial (Fin n) R) (Set.range g)
       ≤ Submodule.span (MvPolynomial (Fin n) R) (Set.range g') := by
     rw [Submodule.span_le]

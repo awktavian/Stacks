@@ -68,21 +68,21 @@ algebra.** The differential lowers degree by one and is linear over coefficients
 zero. -/
 public def coefficientDifferential (h0 : ∀ p : P, algebraMap P A p ∈ Aᵢ 0) (n : ℕ) :
     ↥(coefficientGrade Aᵢ h0 (n + 1)) →ₗ[P] ↥(coefficientGrade Aᵢ h0 n) where
-  toFun x := ⟨d x.1, IsDifferentialGradedAlgebra.d_mem (𝒜 := Aᵢ) (d := d) x.2⟩
-  map_add' x y := Subtype.ext (map_add d x.1 y.1)
-  map_smul' p x := Subtype.ext (map_coefficient_smul Aᵢ d h0 p x.2)
+  toFun x := ⟨d x.val, IsDifferentialGradedAlgebra.d_mem (𝒜 := Aᵢ) (d := d) x.property⟩
+  map_add' x y := Subtype.ext (map_add d x.val y.val)
+  map_smul' p x := Subtype.ext (map_coefficient_smul Aᵢ d h0 p x.property)
 
 /-- The underlying element of a value of `coefficientDifferential` is the differential. -/
 @[simp]
 public theorem coe_coefficientDifferential {h0 : ∀ p : P, algebraMap P A p ∈ Aᵢ 0} {n : ℕ}
     (x : ↥(coefficientGrade Aᵢ h0 (n + 1))) :
-    (coefficientDifferential Aᵢ d h0 n x : A) = d x.1 := rfl
+    (coefficientDifferential Aᵢ d h0 n x : A) = d x.val := rfl
 
 /-- The differential squares to zero on the homogeneous pieces. -/
 public theorem coefficientDifferential_comp (h0 : ∀ p : P, algebraMap P A p ∈ Aᵢ 0) (n : ℕ)
     (x : ↥(coefficientGrade Aᵢ h0 (n + 1 + 1))) :
     coefficientDifferential Aᵢ d h0 n (coefficientDifferential Aᵢ d h0 (n + 1) x) = 0 :=
-  Subtype.ext (IsDifferentialGradedAlgebra.d_sq_zero (𝒜 := Aᵢ) (d := d) x.1)
+  Subtype.ext (IsDifferentialGradedAlgebra.d_sq_zero (𝒜 := Aᵢ) (d := d) x.val)
 
 /-- **The degree-`n + 1` cycles are the image of the kernel of the differential out of the
 degree-`n + 1` piece.** This is the translation between the cycles as a submodule of `A` and the
@@ -98,7 +98,7 @@ public theorem coefficientCycles_eq_map_ker (h0 : ∀ p : P, algebraMap P A p �
   · rintro ⟨hx, hdx⟩
     exact ⟨⟨x, hx⟩, Subtype.ext hdx, rfl⟩
   · rintro ⟨y, hy, rfl⟩
-    exact ⟨y.2, congrArg Subtype.val hy⟩
+    exact ⟨y.property, congrArg Subtype.val hy⟩
 
 end Differential
 

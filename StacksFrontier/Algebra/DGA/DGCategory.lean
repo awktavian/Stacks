@@ -219,8 +219,9 @@ abbrev Cocycle (x y : A.Obj) : Type _ := { f : A.Hom x y 0 // A.d f = 0 }
 
 /-- The composite of two cocycles, again a cocycle. -/
 def compCocycle {x y z : A.Obj} (g : A.Cocycle y z) (f : A.Cocycle x y) : A.Cocycle x z :=
-  ⟨A.comp (show (0 : ℤ) + 0 = 0 by omega) g.1 f.1, by
-    rw [A.leibniz, g.2, f.2, A.comp_zero_left, A.comp_zero_right, smul_zero, add_zero]⟩
+  ⟨A.comp (show (0 : ℤ) + 0 = 0 by omega) g.val f.val, by
+    rw [A.leibniz, g.property, f.property, A.comp_zero_left, A.comp_zero_right, smul_zero,
+        add_zero]⟩
 
 /-- Composing a closed degree-`0` morphism `g` with the coboundary `d' h`
 (`h` of degree `-1`) is a coboundary. -/
@@ -258,9 +259,9 @@ instance instCategoryComp : Category (A.Comp) where
   Hom x y := A.Cocycle (x : A.Obj) (y : A.Obj)
   id x := ⟨A.id x, A.d_id x⟩
   comp f g := A.compCocycle g f
-  id_comp f := Subtype.ext (A.comp_id f.1)
-  comp_id f := Subtype.ext (A.id_comp f.1)
-  assoc f g h := Subtype.ext (A.assoc rfl rfl rfl rfl h.1 g.1 f.1)
+  id_comp f := Subtype.ext (A.comp_id f.val)
+  comp_id f := Subtype.ext (A.id_comp f.val)
+  assoc f g h := Subtype.ext (A.assoc rfl rfl rfl rfl h.val g.val f.val)
 
 section Comp0Iso
 
@@ -272,13 +273,13 @@ local infixr:80 " ≫₀ " => comp0
 The two components of such an isomorphism are closed degree-`0` morphisms, and the identity
 `e.hom ≫ e.inv = 𝟙` is an identity of degree-`0` composites. -/
 lemma hom_inv_comp0 {z z' : A.Obj} (e : (show A.Comp from z) ≅ (show A.Comp from z')) :
-    e.hom.1 ≫₀ e.inv.1 = A.id z :=
+    e.hom.val ≫₀ e.inv.val = A.id z :=
   congrArg Subtype.val e.hom_inv_id
 
 /-- **The second cancellation of an isomorphism of `Comp A`, read on homogeneous morphisms**,
 the companion of `DGCategory.hom_inv_comp0`. -/
 lemma inv_hom_comp0 {z z' : A.Obj} (e : (show A.Comp from z) ≅ (show A.Comp from z')) :
-    e.inv.1 ≫₀ e.hom.1 = A.id z' :=
+    e.inv.val ≫₀ e.hom.val = A.id z' :=
   congrArg Subtype.val e.inv_hom_id
 
 end Comp0Iso
@@ -288,7 +289,7 @@ end Comp0Iso
 /-- Two cocycles are homotopic if their difference is a coboundary `d h` with
 `h` of degree `-1`. -/
 def Homotopic {x y : A.Obj} (f g : A.Cocycle x y) : Prop :=
-  ∃ h : A.Hom x y (-1), f.1 - g.1 = A.d' (show (-1 : ℤ) + 1 = 0 by omega) h
+  ∃ h : A.Hom x y (-1), f.val - g.val = A.d' (show (-1 : ℤ) + 1 = 0 by omega) h
 
 /-- Every cocycle is homotopic to itself. -/
 lemma homotopic_refl {x y : A.Obj} (f : A.Cocycle x y) : A.Homotopic f f := by
@@ -326,17 +327,17 @@ instance homotopySetoid (x y : A.Obj) : Setoid (A.Cocycle x y) where
 lemma compCocycle_homotopic_right {x y z : A.Obj} (g : A.Cocycle y z) {f₁ f₂ : A.Cocycle x y}
     (hf : A.Homotopic f₁ f₂) : A.Homotopic (A.compCocycle g f₁) (A.compCocycle g f₂) := by
   obtain ⟨h, hh⟩ := hf
-  refine ⟨A.comp (show (0 : ℤ) + (-1) = -1 by omega) g.1 h, ?_⟩
+  refine ⟨A.comp (show (0 : ℤ) + (-1) = -1 by omega) g.val h, ?_⟩
   simp only [compCocycle]
-  rw [← A.comp_sub_right, hh, ← A.comp_dboundary_right g.1 g.2 h]
+  rw [← A.comp_sub_right, hh, ← A.comp_dboundary_right g.val g.property h]
 
 /-- Composition of cocycles respects homotopy in the first argument. -/
 lemma compCocycle_homotopic_left {x y z : A.Obj} {g₁ g₂ : A.Cocycle y z} (f : A.Cocycle x y)
     (hg : A.Homotopic g₁ g₂) : A.Homotopic (A.compCocycle g₁ f) (A.compCocycle g₂ f) := by
   obtain ⟨h, hh⟩ := hg
-  refine ⟨A.comp (show (-1 : ℤ) + 0 = -1 by omega) h f.1, ?_⟩
+  refine ⟨A.comp (show (-1 : ℤ) + 0 = -1 by omega) h f.val, ?_⟩
   simp only [compCocycle]
-  rw [← A.comp_sub_left, hh, ← A.comp_dboundary_left f.1 f.2 h]
+  rw [← A.comp_sub_left, hh, ← A.comp_dboundary_left f.val f.property h]
 
 /-- **Definition 3.2 (Tag 09L7).**  The *homotopy category* `K A`: the objects
 are those of `A`, and `Hom x y = H^0(Hom_A(x, y))`, i.e. cocycles modulo
@@ -366,13 +367,13 @@ instance instCategoryK : Category (A.K) where
   id x := Quotient.mk _ ⟨A.id x, A.d_id x⟩
   comp f g := A.compK g f
   id_comp {x y} f :=
-    Quotient.inductionOn f fun f => congrArg (Quotient.mk _) (Subtype.ext (A.comp_id f.1))
+    Quotient.inductionOn f fun f => congrArg (Quotient.mk _) (Subtype.ext (A.comp_id f.val))
   comp_id {x y} f :=
-    Quotient.inductionOn f fun f => congrArg (Quotient.mk _) (Subtype.ext (A.id_comp f.1))
+    Quotient.inductionOn f fun f => congrArg (Quotient.mk _) (Subtype.ext (A.id_comp f.val))
   assoc {w x y z} f g h := by
     refine Quotient.inductionOn₃ f g h (fun f g h => ?_)
     simp only [compK, Quotient.map₂_mk]
-    exact congrArg (Quotient.mk _) (Subtype.ext (A.assoc rfl rfl rfl rfl h.1 g.1 f.1))
+    exact congrArg (Quotient.mk _) (Subtype.ext (A.assoc rfl rfl rfl rfl h.val g.val f.val))
 
 /-! ### Definition 2 (Tag 09L6): functors of differential graded categories -/
 
@@ -407,13 +408,13 @@ lemma DGFunctor.map_zero {A B : DGCategory R} (F : DGFunctor A B) {x y : A.Obj} 
 
 /-- The image of a cocycle under a DG-functor is a cocycle. -/
 lemma DGFunctor.map_cocycle {A B : DGCategory R} (F : DGFunctor A B) {x y : A.Obj}
-    (f : A.Cocycle x y) : B.d (F.map f.1) = 0 := by
-  rw [← F.map_d, f.2, F.map_zero]
+    (f : A.Cocycle x y) : B.d (F.map f.val) = 0 := by
+  rw [← F.map_d, f.property, F.map_zero]
 
 /-- The cocycle `F.map f` for a cocycle `f`. -/
 def DGFunctor.mapCocycle {A B : DGCategory R} (F : DGFunctor A B) {x y : A.Obj}
     (f : A.Cocycle x y) : B.Cocycle (F.obj x) (F.obj y) :=
-  ⟨F.map f.1, F.map_cocycle f⟩
+  ⟨F.map f.val, F.map_cocycle f⟩
 
 /-- The induced functor on `Comp`, equal to `F.obj` on objects and sending a
 cocycle `f` to the cocycle `F.map f`. -/
@@ -421,7 +422,7 @@ def DGFunctor.onComp {A B : DGCategory R} (F : DGFunctor A B) : A.Comp ⥤ B.Com
   obj x := F.obj x
   map f := F.mapCocycle f
   map_id x := Subtype.ext (F.map_id x)
-  map_comp f g := Subtype.ext (F.map_comp _ g.1 f.1)
+  map_comp f g := Subtype.ext (F.map_comp _ g.val f.val)
 
 /-- The induced map on homotopy classes, descending `F.mapCocycle`. -/
 def DGFunctor.mapHomotopyClass {A B : DGCategory R} (F : DGFunctor A B) {x y : A.Obj}
@@ -430,9 +431,9 @@ def DGFunctor.mapHomotopyClass {A B : DGCategory R} (F : DGFunctor A B) {x y : A
     (fun f₁ f₂ hf => by
       obtain ⟨h, hh⟩ := hf
       refine ⟨F.map h, ?_⟩
-      have : (F.mapCocycle f₁).1 - (F.mapCocycle f₂).1 = F.map (f₁.1 - f₂.1) := by
+      have : (F.mapCocycle f₁).val - (F.mapCocycle f₂).val = F.map (f₁.val - f₂.val) := by
         simp only [DGFunctor.mapCocycle]
-        rw [show f₁.1 - f₂.1 = f₁.1 + (-1 : R) • f₂.1 by rw [neg_one_smul, sub_eq_add_neg],
+        rw [show f₁.val - f₂.val = f₁.val + (-1 : R) • f₂.val by rw [neg_one_smul, sub_eq_add_neg],
           F.map_add, F.map_smul, neg_one_smul]
         abel
       rw [this, hh]
@@ -447,7 +448,7 @@ def DGFunctor.onK {A B : DGCategory R} (F : DGFunctor A B) : A.K ⥤ B.K where
   map_id x := congrArg (Quotient.mk _) (Subtype.ext (F.map_id x))
   map_comp f g :=
     Quotient.inductionOn₂ f g fun f g =>
-      congrArg (Quotient.mk _) (Subtype.ext (F.map_comp _ g.1 f.1))
+      congrArg (Quotient.mk _) (Subtype.ext (F.map_comp _ g.val f.val))
 
 /-- The canonical functor `Comp A ⥤ K A` sending a cocycle to its homotopy
 class (identity on objects). -/
@@ -498,7 +499,7 @@ their types. -/
 @[stacks 09L8]
 theorem dgFunctor_induces_functors (F : DGFunctor A B) :
     (∀ x : A.Comp, F.onComp.obj x = F.obj x) ∧
-      (∀ {x y : A.Comp} (f : x ⟶ y), (F.onComp.map f).1 = F.map f.1) ∧
+      (∀ {x y : A.Comp} (f : x ⟶ y), (F.onComp.map f).val = F.map f.val) ∧
       (∀ x : A.K, F.onK.obj x = F.obj x) ∧
       (∀ {x y : A.Obj} (f : A.Cocycle x y),
         F.onK.map (Quotient.mk _ f : A.HomotopyClass x y)

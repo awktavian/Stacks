@@ -1,9 +1,11 @@
 module
 
+public import Mathlib.Algebra.Homology.ShortComplex.ShortExact
 public import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.Basic
 public import Mathlib.CategoryTheory.Category.GaloisConnection
 public import Mathlib.Combinatorics.Quiver.ReflQuiver
 public import Mathlib.SetTheory.Cardinal.Order
+public import Mathlib.Algebra.Homology.ShortComplex.Basic
 
 /-!
 # The size of an object of an abelian category

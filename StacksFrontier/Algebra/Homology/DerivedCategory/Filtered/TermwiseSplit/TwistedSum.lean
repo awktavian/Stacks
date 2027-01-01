@@ -248,17 +248,17 @@ private def twistSeq {C I J : FilteredObject (CochainComplex 𝒜 ℤ) ℤᵒᵖ
     (k : ℕ) → {d : evalFil J (k : ℤ) ⟶ evalFil I ((k : ℤ) + 1) // TwistCond c k d}
   | 0 => ⟨d₀, hd₀⟩
   | k + 1 =>
-      ⟨(step k (twistSeq c step d₀ hd₀ k).1 (twistSeq c step d₀ hd₀ k).2).1,
-        (step k (twistSeq c step d₀ hd₀ k).1 (twistSeq c step d₀ hd₀ k).2).2.2⟩
+      ⟨(step k (twistSeq c step d₀ hd₀ k).val (twistSeq c step d₀ hd₀ k).property).val,
+        (step k (twistSeq c step d₀ hd₀ k).val (twistSeq c step d₀ hd₀ k).property).property.2⟩
 
 private lemma twistSeq_comm {C I J : FilteredObject (CochainComplex 𝒜 ℤ) ℤᵒᵖ} (c : C ⟶ J)
     (step : ∀ (k : ℕ) (d : evalFil J (k : ℤ) ⟶ evalFil I ((k : ℤ) + 1)), TwistCond c k d →
       {d' : evalFil J ((k : ℤ) + 1) ⟶ evalFil I ((k : ℤ) + 1 + 1) //
         evalD J (k : ℤ) ≫ d' = d ≫ evalD I ((k : ℤ) + 1) ∧ TwistCond c (k + 1) d'})
     (d₀ : evalFil J ((0 : ℤ)) ⟶ evalFil I ((0 : ℤ) + 1)) (hd₀ : TwistCond c 0 d₀) (k : ℕ) :
-    evalD J (k : ℤ) ≫ (twistSeq c step d₀ hd₀ (k + 1)).1 =
-      (twistSeq c step d₀ hd₀ k).1 ≫ evalD I ((k : ℤ) + 1) :=
-  (step k (twistSeq c step d₀ hd₀ k).1 (twistSeq c step d₀ hd₀ k).2).2.1
+    evalD J (k : ℤ) ≫ (twistSeq c step d₀ hd₀ (k + 1)).val =
+      (twistSeq c step d₀ hd₀ k).val ≫ evalD I ((k : ℤ) + 1) :=
+  (step k (twistSeq c step d₀ hd₀ k).val (twistSeq c step d₀ hd₀ k).property).property.1
 
 /-- The `ℤ`-indexed family of twisting maps: the sequence of the source's induction in nonnegative
 degrees, and zero in the negative degrees, where `J^•` vanishes. -/
@@ -268,7 +268,7 @@ private noncomputable def twistFamily {C I J : FilteredObject (CochainComplex �
         evalD J (k : ℤ) ≫ d' = d ≫ evalD I ((k : ℤ) + 1) ∧ TwistCond c (k + 1) d'})
     (d₀ : evalFil J ((0 : ℤ)) ⟶ evalFil I ((0 : ℤ) + 1)) (hd₀ : TwistCond c 0 d₀) :
     ∀ n : ℤ, evalFil J n ⟶ evalFil I (n + 1)
-  | Int.ofNat k => (twistSeq c step d₀ hd₀ k).1
+  | Int.ofNat k => (twistSeq c step d₀ hd₀ k).val
   | Int.negSucc _ => 0
 
 private lemma twistFamily_comm {C I J : FilteredObject (CochainComplex 𝒜 ℤ) ℤᵒᵖ}

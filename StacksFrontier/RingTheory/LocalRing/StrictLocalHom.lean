@@ -193,7 +193,7 @@ theorem map_maximalIdeal_and_surjective_of_isLocalization {O' : Type u} [CommRin
     have hosu : IsUnit os := by
       rw [← notMem_maximalIdeal]
       intro h
-      apply s.2
+      apply s.property
       have h3 := Q.add_mem (hMQ hos) (hMQ (Ideal.mem_map_of_mem ι h))
       rwa [sub_add_cancel] at h3
     have hres : ∀ (u : O ⊗[R] B) (o : O), u - ι o ∈ M →

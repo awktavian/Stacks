@@ -71,7 +71,7 @@ theorem mapHomologicalComplex_map_singleShiftIso_inv (M : C) :
     (-1)).inv.app M), Iso.inv_hom_id_app_assoc]
   refine HomologicalComplex.from_single_hom_ext ?_
   simp [CochainComplex.singleFunctors, HomologicalComplex.singleMapHomologicalComplex,
-    Functor.mapHomologicalComplex_commShiftIso_hom_app_f, eqToHom_map]
+    Functor.mapHomologicalComplex_commShiftIso_hom_app_f, HomologicalComplex.single]
 
 /-- The shift comparison of the single functors of `D(A)` is that of chain complexes, up to the
 commutation of `Q` with the shift. -/

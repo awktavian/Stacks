@@ -341,10 +341,10 @@ theorem map_sigmaι_comp_coprodComparison {ι : Type u} {X : ι → derivedCateg
   have h₁ : (derivedTensorFunctor N).map (Limits.Sigma.ι X i) ≫
       (PreservesCoproduct.iso (derivedTensorFunctor N) X).hom =
       Limits.Sigma.ι (fun j => (derivedTensorFunctor N).obj (X j)) i := by
-    rw [← Iso.eq_comp_inv, PreservesCoproduct.inv_hom, ι_comp_sigmaComparison]
+    rw [← Iso.eq_comp_inv, PreservesCoproduct.iso_inv, ι_comp_sigmaComparison]
   have h₂ : Limits.Sigma.ι (fun j => F.obj (X j)) i ≫ (PreservesCoproduct.iso F X).inv =
       F.map (Limits.Sigma.ι X i) := by
-    rw [PreservesCoproduct.inv_hom, ι_comp_sigmaComparison]
+    rw [PreservesCoproduct.iso_inv, ι_comp_sigmaComparison]
   simp only [coprodComparison, Iso.trans_hom, Iso.symm_hom]
   rw [← Category.assoc, h₁, Limits.Sigma.ι_mapIso_hom_assoc, h₂]
 
@@ -535,9 +535,9 @@ made once and for all here: the naturality of the resulting family, proved in
 chosen. -/
 def sumOfShiftsComparison (X : (sumOfShiftsOfRegular A).FullSubcategory) :
     (derivedTensorFunctor N).obj X.obj ≅ F.obj X.obj :=
-  (derivedTensorFunctor N).mapIso X.2.choose_spec.choose_spec.some ≪≫
-    shiftsComparison F e X.2.choose_spec.choose ≪≫
-    (F.mapIso X.2.choose_spec.choose_spec.some).symm
+  (derivedTensorFunctor N).mapIso X.property.choose_spec.choose_spec.some ≪≫
+    shiftsComparison F e X.property.choose_spec.choose ≪≫
+    (F.mapIso X.property.choose_spec.choose_spec.some).symm
 
 /-- **The comparison on the sums of shifts of the regular module is natural**, in the
 presentation-free form: the isomorphisms `DifferentialGraded.Bimodule.sumOfShiftsComparison` are
@@ -555,7 +555,7 @@ theorem sumOfShiftsComparison_naturality
     (sumOfShiftsComparison F e X).hom ≫ F.map f =
       (derivedTensorFunctor N).map f ≫ (sumOfShiftsComparison F e Y).hom :=
   transport_naturality (derivedTensorFunctor N) F _ _
-    X.2.choose_spec.choose_spec.some Y.2.choose_spec.choose_spec.some f
+    X.property.choose_spec.choose_spec.some Y.property.choose_spec.choose_spec.some f
     (shiftsComparison_naturality F e hA he _ _ _)
 
 /-- **Stacks Tag 09SB, the functorial isomorphism.** Let `(A, d)` and `(B, d)` be differential
@@ -606,11 +606,11 @@ def retractComparisonOfSumOfShifts
       e.hom ≫ F.map f = (derivedTensorFunctor N).map f ≫ e.hom)
     (X : (sumOfShiftsOfRegular A).retractClosure.FullSubcategory) :
     (derivedTensorFunctor N).obj X.obj ≅ F.obj X.obj :=
-  retractComparison (derivedTensorFunctor N) F X.2.choose_spec.choose_spec.some
-    (sumOfShiftsComparison F e ⟨X.2.choose, X.2.choose_spec.choose⟩)
-    (sumOfShiftsComparison_naturality F e hA he ⟨X.2.choose, X.2.choose_spec.choose⟩
-      ⟨X.2.choose, X.2.choose_spec.choose⟩
-      (X.2.choose_spec.choose_spec.some.r ≫ X.2.choose_spec.choose_spec.some.i))
+  retractComparison (derivedTensorFunctor N) F X.property.choose_spec.choose_spec.some
+    (sumOfShiftsComparison F e ⟨X.property.choose, X.property.choose_spec.choose⟩)
+    (sumOfShiftsComparison_naturality F e hA he ⟨X.property.choose, X.property.choose_spec.choose⟩
+      ⟨X.property.choose, X.property.choose_spec.choose⟩
+      (X.property.choose_spec.choose_spec.some.r ≫ X.property.choose_spec.choose_spec.some.i))
 
 /-- **Stacks Tag 09SB, the functorial isomorphism on the graded projective modules.** In the
 setting of `DifferentialGraded.Bimodule.sumOfShiftsNatIso`, the restrictions of `G` and of `F` to
@@ -636,13 +636,13 @@ def retractNatIso
       (sumOfShiftsOfRegular A).retractClosure.ι ⋙ F :=
   NatIso.ofComponents (fun X => retractComparisonOfSumOfShifts F e hA he X) fun {X Y} f =>
     (retract_naturality (derivedTensorFunctor N) F
-      (sumOfShiftsComparison F e ⟨X.2.choose, X.2.choose_spec.choose⟩).hom
-      (sumOfShiftsComparison F e ⟨Y.2.choose, Y.2.choose_spec.choose⟩).hom
-      X.2.choose_spec.choose_spec.some Y.2.choose_spec.choose_spec.some f.hom
-      (sumOfShiftsComparison_naturality F e hA he ⟨X.2.choose, X.2.choose_spec.choose⟩
-        ⟨Y.2.choose, Y.2.choose_spec.choose⟩
-        (X.2.choose_spec.choose_spec.some.r ≫ f.hom ≫
-          Y.2.choose_spec.choose_spec.some.i))).symm
+      (sumOfShiftsComparison F e ⟨X.property.choose, X.property.choose_spec.choose⟩).hom
+      (sumOfShiftsComparison F e ⟨Y.property.choose, Y.property.choose_spec.choose⟩).hom
+      X.property.choose_spec.choose_spec.some Y.property.choose_spec.choose_spec.some f.hom
+      (sumOfShiftsComparison_naturality F e hA he ⟨X.property.choose, X.property.choose_spec.choose⟩
+        ⟨Y.property.choose, Y.property.choose_spec.choose⟩
+        (X.property.choose_spec.choose_spec.some.r ≫ f.hom ≫
+          Y.property.choose_spec.choose_spec.some.i))).symm
 
 end
 

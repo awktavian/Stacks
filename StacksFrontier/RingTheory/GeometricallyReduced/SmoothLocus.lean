@@ -124,9 +124,9 @@ public theorem isSmoothAt_of_mem_minimalPrimes (k B : Type u) [Field k] [CommRin
   have : Algebra.IsGeometricallyReduced k (Localization.AtPrime q) :=
     isGeometricallyReduced_localization k B q.primeCompl
   let : Field (Localization.AtPrime q) := Ring.KrullDimLE.isField_of_isReduced.toField
-  exact (Algebra.FormallySmooth.iff_isSeparableExtension k (Localization.AtPrime q)).mpr
-    (((Algebra.isSeparableExtension_tfae k (Localization.AtPrime q) (ringExpChar k)).out 4 1).mp
-      ‹_›)
+  exact (Algebra.FormallySmooth.iff_isTranscendentalSeparable k (Localization.AtPrime q)).mpr
+    (((Algebra.isTranscendentalSeparable_tfae k (Localization.AtPrime q)
+      (ringExpChar k)).out 4 1).mp ‹_›)
 
 /-- **The minimal primes of a geometrically reduced algebra lie in the smooth locus.**
 `Algebra.isSmoothAt_of_mem_minimalPrimes` phrased as membership of `Algebra.smoothLocus`, the

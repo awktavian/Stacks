@@ -580,7 +580,7 @@ lemma d'_precompCocycle {x y : D.Obj} {m n : ℤ} (e : m + 1 = n) (c : D.Cocycle
 def precompCocycleCocycles {x y : D.Obj} (c : D.Cocycle x y) (z : D.Obj) (n : ℤ) :
     ↥(homCocycles D y z n) →+ ↥(homCocycles D x z n) where
   toFun a := ⟨precompCocycle D c z n (a : D.Hom y z n), by
-    rw [mem_homCocycles, d_precompCocycle, show D.d (a : D.Hom y z n) = 0 from a.2,
+    rw [mem_homCocycles, d_precompCocycle, show D.d (a : D.Hom y z n) = 0 from a.property,
       precompCocycle_zero]⟩
   map_zero' := Subtype.ext (by
     change precompCocycle D c z n (0 : D.Hom y z n) = 0
@@ -651,7 +651,7 @@ private theorem exists_connecting_datum {x₁ x₂ x₃ z : D.Obj}
         precompCocycle D cg z (n + 1) (c : D.Hom x₃ z (n + 1)) = D.d b := by
   obtain ⟨b, hb⟩ := hsurj n (a : D.Hom x₁ z n)
   have hdb : precompCocycle D cf z (n + 1) (D.d b) = 0 := by
-    rw [← d_precompCocycle, hb, show D.d (a : D.Hom x₁ z n) = 0 from a.2]
+    rw [← d_precompCocycle, hb, show D.d (a : D.Hom x₁ z n) = 0 from a.property]
   obtain ⟨c, hc⟩ := (hexact (n + 1) (D.d b)).mp hdb
   refine ⟨⟨c, ?_⟩, b, hb, hc⟩
   rw [mem_homCocycles]
@@ -732,7 +732,7 @@ private theorem exact_precompCocycleCohomology {x₁ x₂ x₃ z : D.Obj}
     obtain ⟨w, hw⟩ := (hexact n _).mp hz
     have hwc : D.d w = 0 := by
       apply hinj (n + 1)
-      rw [← d_precompCocycle, hw, d_sub, d_d', show D.d (v : D.Hom x₂ z n) = 0 from v.2,
+      rw [← d_precompCocycle, hw, d_sub, d_d', show D.d (v : D.Hom x₂ z n) = 0 from v.property,
         precompCocycle_zero, sub_zero]
     refine ⟨QuotientAddGroup.mk ⟨w, hwc⟩, ?_⟩
     rw [precompCocycleCohomology_mk, QuotientAddGroup.eq_iff_sub_mem]
@@ -775,7 +775,8 @@ private theorem exact_precompCocycleCohomology_connecting {x₁ x₂ x₃ z : D.
   · have h0 : precompCocycle D cg z (n + 1)
         ((0 : ↥(homCocycles D x₃ z (n + 1))) : D.Hom x₃ z (n + 1)) =
           D.d (t : D.Hom x₂ z n) := by
-      rw [ZeroMemClass.coe_zero, precompCocycle_zero, show D.d (t : D.Hom x₂ z n) = 0 from t.2]
+      rw [ZeroMemClass.coe_zero, precompCocycle_zero,
+          show D.d (t : D.Hom x₂ z n) = 0 from t.property]
     rw [precompCocycleCohomology_mk,
       hδ n (precompCocycleCocycles D cf z n t) (t : D.Hom x₂ z n) 0
         (precompCocycleCocycles_coe D cf z n t).symm h0]
@@ -864,7 +865,8 @@ attribute [local instance] homotopyClassAddCommGroup
 representing cocycles. -/
 theorem homotopyClass_mk_add (x y : D.Obj) (f g : D.Cocycle x y) :
     Quotient.mk (D.homotopySetoid x y) f + Quotient.mk (D.homotopySetoid x y) g =
-      Quotient.mk (D.homotopySetoid x y) ⟨f.1 + g.1, by rw [D.d_add, f.2, g.2, add_zero]⟩ :=
+      Quotient.mk (D.homotopySetoid x y)
+          ⟨f.val + g.val, by rw [D.d_add, f.property, g.property, add_zero]⟩ :=
   DGCategory.homotopyPreadditive_mk_add D x y f g
 
 /-- The zero morphism of the homotopy category is represented by the zero cocycle. -/
@@ -1023,10 +1025,10 @@ theorem shiftHom_mem_homCocycles (n : ℤ) (x y : D.Obj) {k m : ℤ} (e : k + n 
 noncomputable def shiftHomCocycles (n : ℤ) (x y : D.Obj) {k m : ℤ} (e : k + n = m) :
     ↥(homCocycles D x y m) ≃+ ↥(homCocycles D x ((B.shiftFunctor n).obj y) k) where
   toFun a := ⟨shiftHom D B n x y e (a : D.Hom x y m),
-    (shiftHom_mem_homCocycles D B n x y e _).2 a.2⟩
+    (shiftHom_mem_homCocycles D B n x y e _).2 a.property⟩
   invFun b := ⟨(shiftHom D B n x y e).symm (b : D.Hom x ((B.shiftFunctor n).obj y) k),
     (shiftHom_mem_homCocycles D B n x y e _).1
-      (((shiftHom D B n x y e).apply_symm_apply _).symm ▸ b.2)⟩
+      (((shiftHom D B n x y e).apply_symm_apply _).symm ▸ b.property)⟩
   left_inv _ := Subtype.ext ((shiftHom D B n x y e).symm_apply_apply _)
   right_inv _ := Subtype.ext ((shiftHom D B n x y e).apply_symm_apply _)
   map_add' _ _ := Subtype.ext (map_add (shiftHom D B n x y e) _ _)

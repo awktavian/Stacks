@@ -67,7 +67,7 @@ already notes; `mapHomologicalComplex_map_mapHomologicalComplex_map` and
 end of the four main proofs pass through objects spelled in two definitionally equal ways —
 `K.homology n` against `(HomologicalComplex.homologyFunctor _ _ n).obj K`, or
 `(P ⋙ Q).mapHomologicalComplex c` against the iterated image — so at the transparency `rw` and
-`simp` use they are not type-correct and can be neither reassociated nor cancelled. The closing
+`simp` use the cancelling pairs are not type-correct and cannot be cancelled. The closing
 cancellations are therefore again isolated in statements over variable objects
 (`comp_comp_inv_hom_comp`, `comp_inv_hom_comp_eq`, `comp_comp_eq_comp_inv_hom`,
 `comp_comp_eq_comp_of_eq_id`), which `exact` applies by unifying at default transparency; for the
@@ -149,7 +149,7 @@ concrete data of interest the objects on the two sides of the cancelling pair ar
 differently (definitionally but not syntactically), so the rewriting tactics cannot reassociate
 the composites while this statement can be applied by `exact`. -/
 private theorem comp_comp_inv_hom_comp {W V V' U T S : 𝒜} (a : W ⟶ V) (b : V ⟶ V') (c : V' ⟶ T)
-    (e : U ≅ V') (k : T ⟶ S) : a ≫ (b ≫ c) ≫ k = a ≫ (b ≫ e.inv) ≫ e.hom ≫ c ≫ k := by
+    (e : U ≅ V') (k : T ⟶ S) : a ≫ b ≫ c ≫ k = a ≫ b ≫ e.inv ≫ e.hom ≫ c ≫ k := by
   simp
 
 omit [Abelian 𝒜] [HasInjectiveResolutions 𝒜] in
@@ -169,8 +169,8 @@ remaining square is `h`. Stated over variable objects for the same reason as
 `comp_comp_inv_hom_comp`. -/
 private theorem comp_comp_eq_comp_inv_hom {W V V' U T S : 𝒜} (a : W ⟶ V) (b : V ⟶ T)
     (f : W ⟶ V') (e : U ≅ V') (g : V' ⟶ T) (k : T ⟶ S) (h : a ≫ b = f ≫ g) :
-    a ≫ b ≫ k = (f ≫ e.inv) ≫ e.hom ≫ g ≫ k := by
-  simp only [Category.assoc, Iso.inv_hom_id_assoc]
+    a ≫ b ≫ k = f ≫ e.inv ≫ e.hom ≫ g ≫ k := by
+  simp only [Iso.inv_hom_id_assoc]
   rw [← Category.assoc, h, Category.assoc]
 
 omit [Abelian 𝒜] [HasInjectiveResolutions 𝒜] in

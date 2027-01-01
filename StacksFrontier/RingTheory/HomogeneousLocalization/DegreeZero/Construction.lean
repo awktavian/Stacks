@@ -184,12 +184,13 @@ under those homogeneity hypotheses — is recorded by `mem_MLoc_iff`. -/
 noncomputable def MLoc : Submodule (SLoc 𝒜 f) (MLocAll f (M := M)) :=
   Submodule.span (SLoc 𝒜 f) {y | ∃ (n : ℕ) (x : M), x ∈ ℳ (n • (d : ℤ)) ∧ y = deg0frac f n x}
 
-set_option linter.unusedSectionVars false in
+omit [IsScalarTower R S M] [Decomposition ℳ] [SetLike.GradedSMul 𝒜 ℳ] in
 /-- The defining degree-`0` fractions belong to `M_(f)`. -/
 theorem deg0frac_mem_MLoc (n : ℕ) (x : M) (hx : x ∈ ℳ (n • (d : ℤ))) :
     deg0frac f n x ∈ MLoc 𝒜 ℳ f d :=
   Submodule.subset_span ⟨n, x, hx, rfl⟩
 
+omit [IsScalarTower R S M] [Decomposition ℳ] in
 /-- **Correctness characterization of `M_(f)`.**
 Assuming `f` is homogeneous of degree `d` (`hf : f ∈ 𝒜 d`) with `d ≥ 1`
 (`hd : 1 ≤ d`), an element of `M_f` lies in `M_(f)` if and only if it is a

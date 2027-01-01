@@ -296,7 +296,7 @@ noncomputable def algebra (hA : A.IsLawful) : DGAlgebra R A.carrier A.grading wh
       Finset.mul_sum, map_sum, Finset.mul_sum, Finset.smul_sum, ← Finset.sum_add_distrib]
     apply Finset.sum_congr rfl
     intro m hm
-    simpa only [sign_smul] using hA.leibniz n m a _ ha (DirectSum.decompose A.grading b m).2
+    simpa only [sign_smul] using hA.leibniz n m a _ ha (DirectSum.decompose A.grading b m).property
 
 variable {A} (M : Stacks.DifferentialGraded.DGModule.{u, w, v} A)
 
@@ -350,7 +350,7 @@ noncomputable def module (hA : A.IsLawful) (hM : M.IsLawful) :
     induction a using DirectSum.Decomposition.inductionOn A.grading with
     | zero => simp
     | homogeneous a =>
-        simpa only [sign_smul] using hM.leibniz n _ x a hx a.2
+        simpa only [sign_smul] using hM.leibniz n _ x a hx a.property
     | add a b ha hb =>
         simp only [op_add, add_smul, map_add, smul_add, ha, hb]
         abel
@@ -496,15 +496,15 @@ theorem surjective_degreewise (f : DGModule.Hom P Q) (hf : f.Surjective)
     | @homogeneous i x =>
         by_cases hi : i = n
         · subst i
-          rw [DirectSum.decompose_of_mem_same P.grading x.2,
-            DirectSum.decompose_of_mem_same Q.grading (f.map_grade n x x.2)]
-        · rw [DirectSum.decompose_of_mem_ne P.grading x.2 hi,
-            DirectSum.decompose_of_mem_ne Q.grading (f.map_grade i x x.2) hi, map_zero]
+          rw [DirectSum.decompose_of_mem_same P.grading x.property,
+            DirectSum.decompose_of_mem_same Q.grading (f.map_grade n x x.property)]
+        · rw [DirectSum.decompose_of_mem_ne P.grading x.property hi,
+            DirectSum.decompose_of_mem_ne Q.grading (f.map_grade i x x.property) hi, map_zero]
     | add x z hx hz =>
         simpa only [map_add, DirectSum.decompose_add, DirectSum.add_apply,
           Submodule.coe_add] using congrArg₂ (· + ·) hx hz
   obtain ⟨x, hx⟩ := hf y
-  refine ⟨DirectSum.decompose P.grading x n, (DirectSum.decompose P.grading x n).2, ?_⟩
+  refine ⟨DirectSum.decompose P.grading x n, (DirectSum.decompose P.grading x n).property, ?_⟩
   rw [component, hx, DirectSum.decompose_of_mem_same Q.grading hy]
 
 /-- The native direct-sum differential acts componentwise. -/

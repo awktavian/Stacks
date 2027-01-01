@@ -128,7 +128,7 @@ theorem exists_classOf_eq (J : CochainComplex A ℤ) (h : (mapComplex F J).homol
     refine (hP _).1 ?_
     dsimp only
     rw [F.map_comp, ConcreteCategory.comp_apply, hf, F.map_zero]
-    show ((mapComplex F J).iCycles n ≫ (mapComplex F J).d n (n + 1)) c = 0
+    change ((mapComplex F J).iCycles n ≫ (mapComplex F J).d n (n + 1)) c = 0
     rw [HomologicalComplex.iCycles_d]
     rfl
   have hd' : ∀ k, (ComplexShape.up ℤ).Rel n k → f ≫ J.d n k = 0 := fun k hk => by
@@ -157,7 +157,7 @@ theorem quotient_map_eq_zero_of_classOf_eq_zero {J : CochainComplex A ℤ}
     refine (hP _).1 ?_
     dsimp only
     rw [← hci, ← hy, F.map_comp, ConcreteCategory.comp_apply]
-    show _ = ((mapComplex F J).toCycles (n - 1) n ≫ (mapComplex F J).iCycles n) _
+    change _ = ((mapComplex F J).toCycles (n - 1) n ≫ (mapComplex F J).iCycles n) _
     rw [HomologicalComplex.toCycles_i]
     rfl
   rw [HomotopyCategory.quotient_map_eq_zero_iff]
@@ -199,7 +199,7 @@ theorem homologyQhIso_hom_naturality {L L' : CochainComplex AddCommGrpCat.{v} �
       (quotientCompQhIso AddCommGrpCat.{v}).hom.app L' =
         (quotientCompQhIso AddCommGrpCat.{v}).hom.app L ≫ Q.map ψ :=
     (quotientCompQhIso AddCommGrpCat.{v}).hom.naturality ψ
-  show _ ≫ ((homologyFunctor AddCommGrpCat.{v} n).map
+  change _ ≫ ((homologyFunctor AddCommGrpCat.{v} n).map
       ((quotientCompQhIso AddCommGrpCat.{v}).hom.app L') ≫
         (homologyFunctorFactors AddCommGrpCat.{v} n).hom.app L') =
     ((homologyFunctor AddCommGrpCat.{v} n).map
@@ -207,7 +207,6 @@ theorem homologyQhIso_hom_naturality {L L' : CochainComplex AddCommGrpCat.{v} �
         (homologyFunctorFactors AddCommGrpCat.{v} n).hom.app L) ≫ _
   simp only [← Functor.map_comp_assoc, h2]
   simp only [Functor.map_comp, Category.assoc, h1]
-  exact (Category.assoc _ _ _).symm
 
 /-- The isomorphism `homologyQhIso` is natural in the complex, in its `inv` direction. -/
 theorem homologyQhIso_inv_naturality {L L' : CochainComplex AddCommGrpCat.{v} ℤ} (ψ : L ⟶ L') :
@@ -262,8 +261,8 @@ theorem homologyFunctor_map_universalClass {J : CochainComplex A ℤ}
           (homologyFunctor AddCommGrpCat.{v} n).map
             (β.app ((HomotopyCategory.quotient A (.up ℤ)).obj J)) := by
       simp only [← Functor.map_comp, Category.assoc, ← R.map_comp, Iso.hom_inv_id_assoc]
-      exact (congrArg (homologyFunctor AddCommGrpCat.{v} n).map hnat.symm).trans
-        (Functor.map_comp _ _ _)
+      rw [Functor.mapHomotopyCategory_map] at hnat
+      exact congrArg (homologyFunctor AddCommGrpCat.{v} n).map hnat.symm
     exact (Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) e1).trans
       (((Category.assoc _ _ _).symm.trans (congrArg (· ≫ _)
         (homologyQhIso_inv_naturality n ((F.mapHomologicalComplex (.up ℤ)).map φ)))).trans

@@ -536,7 +536,7 @@ theorem exists_stage {k Λ : Type*} [Field k] [CommRing Λ] [Algebra k Λ] [IsLo
   have hτ : ∀ a : A.toSubring, ∃ c : F,
       (a : Λ) - ((algebraMap F A c : A) : Λ) ∈ maximalIdeal Λ := by
     intro a
-    refine ⟨⟨residue Λ (a : Λ), hresF _ a.2⟩, ?_⟩
+    refine ⟨⟨residue Λ (a : Λ), hresF _ a.property⟩, ?_⟩
     rw [hFAcoe, ← residue_eq_zero_iff, map_sub, hsec, sub_self]
   have hloc : IsLocalRing A :=
     isLocalRing_of_residueSection hnil A.toSubring (algebraMap F A) hτ

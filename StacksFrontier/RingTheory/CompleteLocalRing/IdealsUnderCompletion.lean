@@ -58,10 +58,9 @@ theorem eq_maximalIdeal_iff_sup_sq {R : Type u} [CommRing R] [IsNoetherianRing R
     I = maximalIdeal R ↔ I ⊔ maximalIdeal R ^ 2 = maximalIdeal R := by
   refine ⟨fun h => ?_, fun h => ?_⟩
   · rw [h, sup_pow_two_eq_self]
-  · refine le_antisymm hI (Submodule.le_of_le_smul_of_le_jacobson_bot (I := maximalIdeal R)
-      (IsNoetherian.noetherian (maximalIdeal R)) ?_ ?_)
-    · rw [IsLocalRing.jacobson_eq_maximalIdeal ⊥ bot_ne_top]
-    · rw [smul_eq_mul, ← sq, h]
+  · refine le_antisymm hI (Submodule.le_of_le_smul_of_le_jacobson (I := maximalIdeal R)
+      (IsNoetherian.noetherian (maximalIdeal R)) (IsLocalRing.ringJacobson_eq_maximalIdeal R).ge ?_)
+    rw [smul_eq_mul, ← sq, h]
 
 /-- The maximal ideal of a proper quotient of a local ring is the image of the maximal ideal. -/
 theorem maximalIdeal_quotient_eq_map {A : Type u} [CommRing A] [IsLocalRing A] {Jh : Ideal A}
@@ -221,7 +220,7 @@ theorem surjective_quotient_pow_comp_algebraMap :
   intro z
   obtain ⟨y, rfl⟩ := Ideal.Quotient.mk_surjective z
   obtain ⟨⟨a, s⟩, rfl⟩ := IsLocalization.mk'_surjective p.primeCompl y
-  obtain ⟨t, ht⟩ := exists_mul_sub_one_mem_pow s.2 i
+  obtain ⟨t, ht⟩ := exists_mul_sub_one_mem_pow s.property i
   refine ⟨t * a, ?_⟩
   rw [RingHom.comp_apply, Ideal.Quotient.eq]
   have hsplit : algebraMap A Ap (t * a) - IsLocalization.mk' Ap a s =

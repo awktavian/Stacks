@@ -27,6 +27,7 @@ public import StacksFrontier.RingTheory.Smooth.NaiveCotangentCriterion
 public import StacksFrontier.RingTheory.Smooth.SmoothAt
 
 import StacksCore.Tactic.StacksAttribute
+import StacksFrontier.Algebra.Homology.Resolution.ProjectiveDimensionTruncation
 
 /-!
 # Smooth ring maps and perfect diagonals
@@ -60,17 +61,15 @@ The argument uses the diagonal only through finite projective dimension of `B` o
 `Algebra.TensorProduct.lmul'`. That condition mentions no derived category, so the main
 statements take it as their hypothesis, and the tags 0FCW and 0FCX sit on those forms.
 
-The source's hypothesis, a perfect diagonal, is `RingHom.IsPerfectRingMap` read at a model of
-`D(B ⊗[A] B)` through a certified derived tensoring
-`StacksDraft.TorAmplitude.CertifiedDerivedTensoring (B ⊗[A] B)`; by
-`RingHom.isPerfectRingMap_iff_exists_flat_roof` it depends neither on the model nor on the
-certificate. It implies finite projective dimension (`exists_hasProjectiveDimensionLT_diagonal`):
-since `B ⊗[A] B` is Noetherian and `B` is a finite module over it, `B` is pseudo-coherent there
-(Stacks 066E), a bounded complex of flat modules joined to `B[0]` by a roof of
-quasi-isomorphisms makes it perfect (Stacks 0657), and a perfect module has a finite resolution
-by finite projective modules. That step reads `D(B ⊗[A] B)` in the standard model inside a proof
-whose statement mentions no derived category. The theorems with a perfect diagonal as hypothesis
-are corollaries of the model-free ones.
+The source's hypothesis, a perfect diagonal, is `RingHom.Perfect` of the multiplication map
+`B ⊗[A] B → B`. It implies finite projective dimension (`exists_hasProjectiveDimensionLT_diagonal`):
+by Stacks 068Y (`Algebra.perfect_iff_pseudoCoherent_and_exists_flat_roof`) a bounded complex of
+flat modules is joined to `B[0]` by a roof of quasi-isomorphisms; since `B ⊗[A] B` is Noetherian
+and `B` is a finite module over it, `B` is pseudo-coherent there (Stacks 066E), the roof makes it
+perfect (Stacks 0657), and a perfect module has a finite resolution by finite projective modules.
+That step reads `D(B ⊗[A] B)` in the standard model inside a proof whose statement mentions no
+derived category. The theorems with a perfect diagonal as hypothesis are corollaries of the
+model-free ones.
 
 The source argues with a presentation `B = R/K`, with `R` a localization of `A[x_1, …, x_n]`,
 and runs Rodicio's theorem (Stacks 09PV) on the pair of ideals `I ⊆ J` of `(R ⊗_A R)_𝔪`
@@ -116,8 +115,7 @@ private theorem exists_eq_one_tmul
     (hsurj : Function.Surjective (algebraMap P κ))
     (N : Type w) [AddCommGroup N] [Module P N] (y : κ ⊗[P] N) :
     ∃ x : N, y = (1 : κ) ⊗ₜ[P] x := by
-  induction y using TensorProduct.induction_on with
-  | zero => exact ⟨0, by simp⟩
+  induction y using TensorProduct.inductionOn with
   | tmul c x =>
     obtain ⟨a, rfl⟩ := hsurj c
     exact ⟨a • x, by rw [← TensorProduct.smul_tmul, Algebra.algebraMap_eq_smul_one]⟩
@@ -143,7 +141,7 @@ private theorem one_tmul_eq_zero_iff_mem_ker_smul_top
     (TensorProduct.congr eκ.symm.toLinearEquiv (LinearEquiv.refl P N)).trans
       (TensorProduct.quotTensorEquivQuotSMul N a)
   have he (y : N) : e (1 ⊗ₜ[P] y) = Submodule.Quotient.mk y := by
-    show TensorProduct.quotTensorEquivQuotSMul N a (eκ.symm (1 : κ) ⊗ₜ[P] y) = _
+    change TensorProduct.quotTensorEquivQuotSMul N a (eκ.symm (1 : κ) ⊗ₜ[P] y) = _
     rw [heκone]
     exact TensorProduct.quotTensorEquivQuotSMul_mk_one_tmul _ _
   rw [← e.map_eq_zero_iff, he, Submodule.Quotient.mk_eq_zero]
@@ -186,9 +184,9 @@ private theorem one_tmul_sub_tmul_one_mem_maximalIdeal_mul_add_sq
       fun y z hy hz => (mR * H).add_mem hy hz
     have hmul : algebraMap P (TensorProduct A P P) a * (y : TensorProduct A P P) ∈ mR * H := by
       rw [show algebraMap P (TensorProduct A P P) = l.toRingHom from rfl]
-      exact Ideal.mul_mem_mul (Ideal.mem_map_of_mem l.toRingHom ha) y.2
+      exact Ideal.mul_mem_mul (Ideal.mem_map_of_mem l.toRingHom ha) y.property
     simpa only [Submodule.coe_smul_of_tower, Algebra.smul_def] using hmul
-  show δ ∈ (mR * H : Submodule (TensorProduct A P P) (TensorProduct A P P)) ⊔
+  change δ ∈ (mR * H : Submodule (TensorProduct A P P) (TensorProduct A P P)) ⊔
     (H ^ 2 : Submodule (TensorProduct A P P) (TensorProduct A P P))
   convert Submodule.add_mem_sup hxmul ((H ^ 2).neg_mem hxsub) using 1; abel
 
@@ -258,20 +256,20 @@ private theorem exists_kerMap_of_comp
     {R S T : Type*} [CommRing R] [CommRing S] [CommRing T]
     (f : R →+* S) (g : S →+* T) (h : R →+* T)
     (hcomp : g.comp f = h) [Module R (RingHom.ker g)]
-    (hsmul : ∀ (r : R) (x : RingHom.ker g), (r • x : RingHom.ker g).1 = f r * x.1) :
-    ∃ l : RingHom.ker h →ₗ[R] RingHom.ker g, ∀ x, (l x).1 = f x.1 := by
-  have hmem : ∀ x : RingHom.ker h, f x.1 ∈ RingHom.ker g := fun x => by
+    (hsmul : ∀ (r : R) (x : RingHom.ker g), (r • x : RingHom.ker g).val = f r * x.val) :
+    ∃ l : RingHom.ker h →ₗ[R] RingHom.ker g, ∀ x, (l x).val = f x.val := by
+  have hmem : ∀ x : RingHom.ker h, f x.val ∈ RingHom.ker g := fun x => by
     apply RingHom.mem_ker.mpr
-    have hx := congrArg (fun k : R →+* T => k x.1) hcomp
-    change g (f x.1) = h x.1 at hx
+    have hx := congrArg (fun k : R →+* T => k x.val) hcomp
+    change g (f x.val) = h x.val at hx
     rw [RingHom.mem_ker.mp x.property] at hx
     exact hx
-  refine ⟨{ toFun x := ⟨f x.1, hmem x⟩
-            map_add' x y := Subtype.ext (map_add f x.1 y.1)
+  refine ⟨{ toFun x := ⟨f x.val, hmem x⟩
+            map_add' x y := Subtype.ext (map_add f x.val y.val)
             map_smul' r x := Subtype.ext ?_ }, fun x => rfl⟩
-  calc f (r • x.1) = f (r * x.1) := rfl
-    _ = f r * f x.1 := map_mul f r x.1
-    _ = (r • (⟨f x.1, hmem x⟩ : RingHom.ker g)).1 := (hsmul r ⟨f x.1, hmem x⟩).symm
+  calc f (r • x.val) = f (r * x.val) := rfl
+    _ = f r * f x.val := map_mul f r x.val
+    _ = (r • (⟨f x.val, hmem x⟩ : RingHom.ker g)).val := (hsmul r ⟨f x.val, hmem x⟩).symm
 
 /-- A module of finite projective dimension stays of finite projective dimension after
 localization. -/
@@ -356,31 +354,17 @@ private theorem exists_hasProjectiveDimensionLT_of_exists_flat_roof
   obtain ⟨d, F, hF, hzero⟩ :=
     (StacksDraft.Perfect.isPerfectModule_iff_exists_finite_projective_resolution B).mp
       (hKperf : StacksDraft.Perfect.IsPerfectModule (R := T) B)
-  let G : (isProjective (ModuleCat T)).LeftResolution (ModuleCat.of T B) :=
-    { complex := F.complex
-      property i := by
-        let : Module.Projective T (F.complex.X i) := (hF i).2
-        exact ModuleCat.projective_of_categoryTheory_projective (F.complex.X i)
-      π := F.π
-      quasiIso := F.quasiIso }
-  have hres : ∃ G : (isProjective (ModuleCat T)).LeftResolution (ModuleCat.of T B),
-      ∀ i, d < i → IsZero (G.complex.X i) := ⟨G, hzero⟩
-  exact ⟨d + 1, ((CategoryTheory.hasProjectiveDimensionLE_tfae_leftResolution
-    (ModuleCat.of T B) d).out 2 1).mp hres⟩
+  exact ⟨d + 1, F.hasProjectiveDimensionLE (fun i => (hF i).2) hzero⟩
 
-/-- A perfect diagonal gives `B` finite projective dimension over `B ⊗[A] B`, for any model of
-`D(B ⊗[A] B)` and any certified derived tensor product on it: `B ⊗[A] B` is Noetherian and `B` is
-a finite module over it, and perfectness provides a bounded complex of flat modules joined to
-`B[0]` by a roof of quasi-isomorphisms (`RingHom.isPerfectRingMap_iff_exists_flat_roof`), so
+/-- A perfect diagonal gives `B` finite projective dimension over `B ⊗[A] B`: `B ⊗[A] B` is
+Noetherian and `B` is a finite module over it, and perfectness provides a bounded complex of flat
+modules joined to `B[0]` by a roof of quasi-isomorphisms
+(`Algebra.perfect_iff_pseudoCoherent_and_exists_flat_roof`), so
 `exists_hasProjectiveDimensionLT_of_exists_flat_roof` applies. -/
 private theorem exists_hasProjectiveDimensionLT_diagonal
     (A : Type u) (B : Type v) [CommRing A] [CommRing B] [IsNoetherianRing B] [Algebra A B]
     [Algebra.EssFiniteType A B]
-    [HasDerivedCategory.{w} (ModuleCat.{v} (TensorProduct A B B))]
-    (D : StacksDraft.TorAmplitude.CertifiedDerivedTensoring (TensorProduct A B B))
-    (hperfect :
-      letI := (Algebra.TensorProduct.lmul' (R := A) (S := B)).toRingHom.toAlgebra
-      RingHom.IsPerfectRingMap (TensorProduct A B B) B D.tensor D.comparison D.isLeftDerived) :
+    (hperfect : (Algebra.TensorProduct.lmul' (R := A) (S := B)).toRingHom.Perfect) :
     letI := (Algebra.TensorProduct.lmul' (R := A) (S := B)).toRingHom.toAlgebra
     ∃ n : ℕ, HasProjectiveDimensionLT (ModuleCat.of (TensorProduct A B B) B) n := by
   let T := TensorProduct A B B
@@ -394,7 +378,7 @@ private theorem exists_hasProjectiveDimensionLT_diagonal
     change Function.Surjective (Algebra.TensorProduct.lmul' (R := A) (S := B))
     exact fun b => ⟨b ⊗ₜ[A] (1 : B), by simp⟩
   exact exists_hasProjectiveDimensionLT_of_exists_flat_roof B
-    ((RingHom.isPerfectRingMap_iff_exists_flat_roof _ _).mp hperfect).2
+    (Algebra.perfect_iff_pseudoCoherent_and_exists_flat_roof.mp hperfect).2
 
 /-- If `B` has finite projective dimension over `B ⊗[A] B`, it has finite projective dimension
 over the *local* ring `(B ⊗[A] B)_𝔮`, the localization at the prime `𝔮` pulled back from the
@@ -412,15 +396,15 @@ private theorem exists_hasProjectiveDimensionLT_diagonal_localization
     letI : Algebra (Localization q.primeCompl) B :=
       (IsLocalization.lift (M := q.primeCompl)
         (g := (Algebra.TensorProduct.lmul' (R := A) (S := B)).toRingHom)
-        fun x => IsLocalRing.notMem_maximalIdeal.mp x.2).toAlgebra
+        fun x => IsLocalRing.notMem_maximalIdeal.mp x.property).toAlgebra
     ∃ n : ℕ, HasProjectiveDimensionLT (ModuleCat.of (Localization q.primeCompl) B) n := by
   let T := TensorProduct A B B
   let : Algebra T B := (Algebra.TensorProduct.lmul' (R := A) (S := B)).toRingHom.toAlgebra
   let q : Ideal T := (IsLocalRing.maximalIdeal B).comap
     (Algebra.TensorProduct.lmul' (R := A) (S := B)).toRingHom
   let S := q.primeCompl
-  have hunit : ∀ x : S, IsUnit ((Algebra.TensorProduct.lmul' (R := A) (S := B)).toRingHom x.1) :=
-    fun x => IsLocalRing.notMem_maximalIdeal.mp x.2
+  have hunit : ∀ x : S, IsUnit ((Algebra.TensorProduct.lmul' (R := A) (S := B)).toRingHom x.val) :=
+    fun x => IsLocalRing.notMem_maximalIdeal.mp x.property
   let liftRing : Localization S →+* B := IsLocalization.lift (M := S)
     (g := (Algebra.TensorProduct.lmul' (R := A) (S := B)).toRingHom) hunit
   let : Algebra (Localization S) B := liftRing.toAlgebra
@@ -431,8 +415,8 @@ private theorem exists_hasProjectiveDimensionLT_diagonal_localization
   have hf : IsLocalizedModule S incl := by
     refine ⟨?_, ?_, ?_⟩
     · intro x
-      have heq : algebraMap T (Module.End T B) x.1 =
-          (Algebra.lsmul T T B) (algebraMap T B x.1) := by
+      have heq : algebraMap T (Module.End T B) x.val =
+          (Algebra.lsmul T T B) (algebraMap T B x.val) := by
         ext b
         simp
       rw [heq]
@@ -485,7 +469,7 @@ local ring `B`, so the multiplication map factors through the localization. -/
 private noncomputable def diagonalMultiplication : DiagonalLocalization A B →ₐ[A] B :=
   IsLocalization.liftAlgHom (M := (diagonalPrime A B).primeCompl)
     (f := Algebra.TensorProduct.lmul' (R := A) (S := B))
-    fun x => IsLocalRing.notMem_maximalIdeal.mp x.2
+    fun x => IsLocalRing.notMem_maximalIdeal.mp x.property
 
 /-- The localized presentation map `(P ⊗[A] P)_𝔪 → (B ⊗[A] B)_𝔮`. -/
 private noncomputable def presentationDiagonalLocalized :
@@ -508,7 +492,7 @@ private noncomputable def multiplicationIdeal : Ideal (PresentationLocalization 
 
 private theorem diagonalIdeal_le_multiplicationIdeal :
     diagonalIdeal A B P ≤ multiplicationIdeal A B P := fun x hx => by
-  show diagonalMultiplication A B (presentationDiagonalLocalized A B P x) = 0
+  change diagonalMultiplication A B (presentationDiagonalLocalized A B P x) = 0
   rw [show presentationDiagonalLocalized A B P x = 0 from hx, map_zero]
 
 /-- Injectivity of `I/𝔪I → J/𝔪J`, the conclusion Rodicio's theorem (Stacks 09PV) supplies for
@@ -549,8 +533,7 @@ omit [IsLocalRing B] in
 private theorem lmul'_presentationDiagonal (z : TensorProduct A P P) :
     (Algebra.TensorProduct.lmul' (R := A) (S := B)) (presentationDiagonal A B P z) =
       algebraMap P B ((Algebra.TensorProduct.lmul' (R := A) (S := P)) z) := by
-  induction z using TensorProduct.induction_on with
-  | zero => simp [presentationDiagonal]
+  induction z using TensorProduct.inductionOn with
   | tmul a b => exact (map_mul (algebraMap P B) a b).symm
   | add z z' hz hz' => simp [hz, hz']
 
@@ -566,7 +549,7 @@ private theorem surjective_residueDiagonalRingHom
     (hg : Function.Surjective (algebraMap P B)) :
     Function.Surjective (residueDiagonalRingHom A B P) := by
   refine (IsLocalRing.residue_surjective (R := B)).comp (hg.comp fun p => ⟨p ⊗ₜ[A] (1 : P), ?_⟩)
-  show (Algebra.TensorProduct.lmul' (R := A) (S := P)) (p ⊗ₜ[A] (1 : P)) = p
+  change (Algebra.TensorProduct.lmul' (R := A) (S := P)) (p ⊗ₜ[A] (1 : P)) = p
   simp
 
 private theorem isUnit_residueDiagonalRingHom
@@ -614,7 +597,7 @@ private theorem diagonalMultiplication_comp_algebraMap
       (Algebra.TensorProduct.lmul' (R := A) (S := B)).toRingHom :=
   IsLocalization.lift_comp (M := (diagonalPrime A B).primeCompl)
     (g := (Algebra.TensorProduct.lmul' (R := A) (S := B)).toRingHom)
-    fun x => IsLocalRing.notMem_maximalIdeal.mp x.2
+    fun x => IsLocalRing.notMem_maximalIdeal.mp x.property
 
 /-- **Rodicio's theorem at a local presentation.** Let `P → B` be a surjection onto a local ring
 `B`, with `P` essentially of finite type over the Noetherian ring `A`. If `B` has finite
@@ -658,10 +641,10 @@ private theorem conormalInjective_of_hasProjectiveDimensionLT_diagonal
   have hμ : Function.Surjective μ := by
     intro b
     refine ⟨b ⊗ₜ[A] (1 : B), ?_⟩
-    show Algebra.TensorProduct.lmul' (R := A) (S := B) (b ⊗ₜ[A] (1 : B)) = b
+    change Algebra.TensorProduct.lmul' (R := A) (S := B) (b ⊗ₜ[A] (1 : B)) = b
     simp
-  have hunitq : ∀ x : q.primeCompl, IsUnit (μ x.1) := fun x =>
-    IsLocalRing.notMem_maximalIdeal.mp x.2
+  have hunitq : ∀ x : q.primeCompl, IsUnit (μ x.val) := fun x =>
+    IsLocalRing.notMem_maximalIdeal.mp x.property
   let μq : Tq →ₐ[A] B := diagonalMultiplication A B
   let : Algebra Tq B := μq.toRingHom.toAlgebra
   have hμq_comp : μq.toRingHom.comp (algebraMap T Tq) = μ.toRingHom :=
@@ -693,7 +676,7 @@ private theorem conormalInjective_of_hasProjectiveDimensionLT_diagonal
   have hθ : eJ.toRingEquiv.toRingHom.comp θ = μq.toRingHom := by
     ext t
     obtain ⟨x, rfl⟩ := hfQ t
-    show eJ (Ideal.Quotient.factor hIJ (eI.symm (fQ x))) = μq (fQ x)
+    change eJ (Ideal.Quotient.factor hIJ (eI.symm (fQ x))) = μq (fQ x)
     rw [Ideal.quotientKerAlgEquivOfSurjective_symm_apply, Ideal.Quotient.factor_mk,
       Ideal.quotientKerAlgEquivOfSurjective_mk]
     rfl
@@ -706,7 +689,7 @@ private theorem conormalInjective_of_hasProjectiveDimensionLT_diagonal
       right_inv := eJ.right_inv
       map_add' := eJ.map_add
       map_smul' t x := by
-        show eJ (θ t * x) = μq.toRingHom t * eJ x
+        change eJ (θ t * x) = μq.toRingHom t * eJ x
         calc eJ (θ t * x) = eJ (θ t) * eJ x := map_mul eJ.toRingEquiv.toRingHom (θ t) x
           _ = μq.toRingHom t * eJ x := by rw [hθ_apply] }
   have hpdT := exists_hasProjectiveDimensionLT_diagonal_localization A B hpd
@@ -781,10 +764,10 @@ private theorem relationMemConormal_of_conormalInjective
   have : IsLocalHom (algebraMap P B) := IsLocalHom.of_surjective _ hg
   have hmRle : mR ≤ m := by
     refine Ideal.map_le_iff_le_comap.mpr fun a ha => ?_
-    show μ (f (l.toRingHom a)) ∈ IsLocalRing.maximalIdeal B
+    change μ (f (l.toRingHom a)) ∈ IsLocalRing.maximalIdeal B
     rw [lmul'_presentationDiagonal A B P (l.toRingHom a),
       show (Algebra.TensorProduct.lmul' (R := A) (S := P)) (l.toRingHom a) = a by
-        show (Algebra.TensorProduct.lmul' (R := A) (S := P)) (a ⊗ₜ[A] (1 : P)) = a
+        change (Algebra.TensorProduct.lmul' (R := A) (S := P)) (a ⊗ₜ[A] (1 : P)) = a
         simp]
     exact map_nonunit (algebraMap P B) a ha
   have hmQ : Ideal.map ρ mR ≤ IsLocalRing.maximalIdeal Q := by
@@ -794,7 +777,7 @@ private theorem relationMemConormal_of_conormalInjective
     diagonalMultiplication_comp_algebraMap A B
   have hνρ (z : R) :
       νq (ρ z) = algebraMap P B ((Algebra.TensorProduct.lmul' (R := A) (S := P)) z) := by
-    show diagonalMultiplication A B
+    change diagonalMultiplication A B
       (Localization.localRingHom m q f.toRingHom rfl (algebraMap R Q z)) = _
     rw [Localization.localRingHom_to_map m q f.toRingHom rfl,
       show diagonalMultiplication A B (algebraMap T Tq (f.toRingHom z)) = μ (f z) from
@@ -802,11 +785,11 @@ private theorem relationMemConormal_of_conormalInjective
     exact lmul'_presentationDiagonal A B P z
   have hHle : Ideal.map ρ H ≤ J := by
     refine Ideal.map_le_iff_le_comap.mpr ?_
-    show KaehlerDifferential.ideal A P ≤ Ideal.comap ρ J
+    change KaehlerDifferential.ideal A P ≤ Ideal.comap ρ J
     rw [← KaehlerDifferential.span_range_eq_ideal A P]
     refine Ideal.span_le.mpr ?_
     rintro _ ⟨a, rfl⟩
-    show νq (ρ ((1 : P) ⊗ₜ[A] a - a ⊗ₜ[A] (1 : P))) = 0
+    change νq (ρ ((1 : P) ⊗ₜ[A] a - a ⊗ₜ[A] (1 : P))) = 0
     rw [hνρ, show (Algebra.TensorProduct.lmul' (R := A) (S := P))
       ((1 : P) ⊗ₜ[A] a - a ⊗ₜ[A] (1 : P)) = 0 by simp, map_zero]
   have hJproper : J ≠ ⊤ := RingHom.ker_ne_top (presentationMultiplication A B P).toRingHom
@@ -860,8 +843,7 @@ private theorem exists_residueConormalComparison
   let ψ : U →ₐ[A] T := Algebra.TensorProduct.map (AlgHom.id A B) g
   have hφψ : ψ.toRingHom.comp φ.toRingHom = f.toRingHom := by
     refine RingHom.ext fun x => ?_
-    induction x using TensorProduct.induction_on with
-    | zero => simp
+    induction x using TensorProduct.inductionOn with
     | tmul a b =>
       simp only [RingHom.comp_apply]
       rfl
@@ -874,8 +856,7 @@ private theorem exists_residueConormalComparison
     ((rB.restrictScalars A).comp g) fun b x => Commute.all _ _
   have hτ : τ = (rB.restrictScalars A).comp ((μ.restrictScalars A).comp ψ) := by
     refine AlgHom.ext fun x => ?_
-    induction x using TensorProduct.induction_on with
-    | zero => simp
+    induction x using TensorProduct.inductionOn with
     | tmul b x => exact (map_mul rB b (g x)).symm
     | add x y hx hy => simp [hx, hy]
   let rightInclU : P →ₐ[A] U := Algebra.TensorProduct.includeRight
@@ -883,13 +864,13 @@ private theorem exists_residueConormalComparison
   let : Module P U := Algebra.toModule
   let : SMul P U := (Module.toDistribMulAction (R := P) (M := U)).toSMul
   let : IsScalarTower A P U := IsScalarTower.of_algebraMap_eq' (RingHom.ext fun a => by
-    show algebraMap A U a = rightInclU (algebraMap A P a)
+    change algebraMap A U a = rightInclU (algebraMap A P a)
     exact (rightInclU.commutes a).symm)
   let M := kB ⊗[P] Kker
   let : SMulCommClass P kB kB := ⟨fun x y z => by simp only [Algebra.smul_def]; ac_rfl⟩
   let : Module kB M := TensorProduct.leftModule
   have hτalgP (x : P) : τ (algebraMap P U x) = algebraMap P kB x := by
-    show τ ((1 : B) ⊗ₜ[A] x) = _
+    change τ ((1 : B) ⊗ₜ[A] x) = _
     rw [show τ ((1 : B) ⊗ₜ[A] x) = rB 1 * rB (g x) from
       Algebra.TensorProduct.lift_tmul _ _ _ _ _, map_one, one_mul,
       IsScalarTower.algebraMap_apply P B kB x]
@@ -901,21 +882,21 @@ private theorem exists_residueConormalComparison
   let : SMul U M := (Module.toDistribMulAction (R := U) (M := M)).toSMul
   let : IsScalarTower P U kB := ⟨fun x u z => by
     simp only [Algebra.smul_def]
-    show τ.toRingHom (x • u) * z = algebraMap P kB x * (τ.toRingHom u * z)
+    change τ.toRingHom (x • u) * z = algebraMap P kB x * (τ.toRingHom u * z)
     rw [show τ.toRingHom (x • u) = algebraMap P kB x * τ.toRingHom u from hτsmul x u]
     ac_rfl⟩
   let : IsScalarTower U kB M :=
     IsScalarTower.of_algebraMap_smul (R := U) (A := kB) (M := M) fun x y => rfl
   let : SMulCommClass P U U := ⟨fun x y z => by
-    show algebraMap P U x * (y * z) = y * (algebraMap P U x * z)
+    change algebraMap P U x * (y * z) = y * (algebraMap P U x * z)
     ring⟩
   have hPU : IsScalarTower P U M := ⟨fun x u z => by
-    show τ (x • u) • z = x • (τ u • z)
+    change τ (x • u) • z = x • (τ u • z)
     rw [hτsmul, mul_smul]
     exact IsScalarTower.algebraMap_smul kB x (τ u • z)⟩
   let : IsScalarTower P U M := hPU
   let : SMulCommClass U U M := ⟨fun x y z => by
-    show τ x • (τ y • z) = τ y • (τ x • z)
+    change τ x • (τ y • z) = τ y • (τ x • z)
     rw [← mul_smul, ← mul_smul, mul_comm (τ x) (τ y)]⟩
   let : IsScalarTower U U M :=
     IsScalarTower.of_algebraMap_smul (R := U) (A := U) (M := M) fun x z => rfl
@@ -931,13 +912,13 @@ private theorem exists_residueConormalComparison
   have hwτφ : τ.toRingHom.comp φ.toRingHom = residueDiagonalRingHom A B P := by
     rw [residueDiagonalRingHom_eq A B P]
     refine RingHom.ext fun z => ?_
-    show τ (φ z) = algebraMap B kB (μ (f z))
+    change τ (φ z) = algebraMap B kB (μ (f z))
     rw [hτ]
-    show algebraMap B kB (μ (ψ (φ z))) = algebraMap B kB (μ (f z))
+    change algebraMap B kB (μ (ψ (φ z))) = algebraMap B kB (μ (f z))
     rw [show ψ (φ z) = f z from congrArg (fun w : R →+* T => w z) hφψ]
   let : IsScalarTower R U M :=
     IsScalarTower.of_algebraMap_smul (R := R) (A := U) (M := M) fun r z => by
-      show τ (φ r) • z = (residueDiagonalRingHom A B P) r • z
+      change τ (φ r) • z = (residueDiagonalRingHom A B P) r • z
       rw [show τ (φ r) = residueDiagonalRingHom A B P r from
         congrArg (fun w : R →+* kB => w r) hwτφ]
   let : Module R (RingHom.ker ψ.toRingHom) :=
@@ -948,7 +929,7 @@ private theorem exists_residueConormalComparison
     IsScalarTower.of_algebraMap_smul (R := R) (A := U)
       (M := RingHom.ker ψ.toRingHom) fun x z => rfl
   obtain ⟨kerMap, hkerMap⟩ :
-      ∃ l : RingHom.ker f.toRingHom →ₗ[R] RingHom.ker ψ.toRingHom, ∀ x, (l x).1 = φ x.1 :=
+      ∃ l : RingHom.ker f.toRingHom →ₗ[R] RingHom.ker ψ.toRingHom, ∀ x, (l x).val = φ x.val :=
     @exists_kerMap_of_comp R U T _ _ _ φ.toRingHom ψ.toRingHom f.toRingHom hφψ
       inferInstance fun r x => rfl
   refine ⟨(l0.restrictScalars R).comp kerMap, fun k y hy => ?_⟩
@@ -956,30 +937,30 @@ private theorem exists_residueConormalComparison
   let kK : Kker := ⟨k, k.property⟩
   let uδ : U := (1 : B) ⊗ₜ[A] (k : P)
   have huδ : ψ uδ = 0 := by
-    show Algebra.TensorProduct.map (AlgHom.id A B) g ((1 : B) ⊗ₜ[A] (k : P)) = 0
+    change Algebra.TensorProduct.map (AlgHom.id A B) g ((1 : B) ⊗ₜ[A] (k : P)) = 0
     rw [Algebra.TensorProduct.map_tmul]
-    show (1 : B) ⊗ₜ[A] algebraMap P B (k : P) = 0
+    change (1 : B) ⊗ₜ[A] algebraMap P B (k : P) = 0
     rw [hk0]
     simp
   have hkerMapy : kerMap y = (⟨uδ, huδ⟩ : RingHom.ker ψ.toRingHom) := by
     refine Subtype.ext ?_
     rw [hkerMap y, hy]
-    show Algebra.TensorProduct.map g (AlgHom.id A P)
+    change Algebra.TensorProduct.map g (AlgHom.id A P)
       ((1 : P) ⊗ₜ[A] (k : P) - (k : P) ⊗ₜ[A] (1 : P)) = uδ
     rw [map_sub, Algebra.TensorProduct.map_tmul, Algebra.TensorProduct.map_tmul]
-    show (algebraMap P B (1 : P)) ⊗ₜ[A] (k : P) -
+    change (algebraMap P B (1 : P)) ⊗ₜ[A] (k : P) -
       (algebraMap P B (k : P)) ⊗ₜ[A] (1 : P) = uδ
     rw [hk0]
     simp [uδ]
   have hEquiv : eKer.symm ((1 : U) ⊗ₜ[P] kK) = (⟨uδ, huδ⟩ : RingHom.ker ψ.toRingHom) := by
     refine Subtype.ext ?_
-    show (eKer.symm ((1 : U) ⊗ₜ[P] kK) : U) = uδ
+    change (eKer.symm ((1 : U) ⊗ₜ[P] kK) : U) = uδ
     rw [show (1 : U) = ((1 : B) ⊗ₜ[A] (1 : P)) from rfl,
       Algebra.kerTensorProductMapIdToAlgHomEquiv_symm_apply]
     simp [uδ, kK]
   have hlast : lTensor ((1 : U) ⊗ₜ[P] kK) = (1 : kB) ⊗ₜ[P] k := by
     rw [LinearMap.liftBaseChange_tmul]
-    show (1 : U) • lK kK = (1 : kB) ⊗ₜ[P] k
+    change (1 : U) • lK kK = (1 : kB) ⊗ₜ[P] k
     calc (1 : U) • lK kK = lK kK := one_smul _ _
       _ = (1 : kB) ⊗ₜ[P] k := rfl
   calc ((l0.restrictScalars R).comp kerMap) y = l0 (kerMap y) := rfl
@@ -1019,8 +1000,8 @@ private theorem one_tmul_eq_zero_of_relationMemConormal
   let : Module R M := residueConormalModule A B P
   let : SMul R M := (Module.toDistribMulAction (R := R) (M := M)).toSMul
   let w : R →+* kB := residueDiagonalRingHom A B P
-  have hwunit : ∀ x : m.primeCompl, IsUnit (w x.1) := fun x =>
-    isUnit_residueDiagonalRingHom A B P x.2
+  have hwunit : ∀ x : m.primeCompl, IsUnit (w x.val) := fun x =>
+    isUnit_residueDiagonalRingHom A B P x.property
   let wQ : Q →+* kB := IsLocalization.lift (M := m.primeCompl) (g := w) hwunit
   have hwQ_comp : wQ.comp (algebraMap R Q) = w :=
     IsLocalization.lift_comp (M := m.primeCompl) (g := w) hwunit
@@ -1028,17 +1009,17 @@ private theorem one_tmul_eq_zero_of_relationMemConormal
   let : IsScalarTower R kB M :=
     IsScalarTower.of_algebraMap_smul (R := R) (A := kB) (M := M) fun x y => rfl
   let : IsScalarTower R R M := ⟨fun x y z => by
-    show w (x * y) • z = w x • (w y • z)
+    change w (x * y) • z = w x • (w y • z)
     rw [map_mul, mul_smul]⟩
   let : SMulCommClass R R M := ⟨fun x y z => by
-    show w x • (w y • z) = w y • (w x • z)
+    change w x • (w y • z) = w y • (w x • z)
     rw [← mul_smul, ← mul_smul, mul_comm]⟩
   let : Algebra R (Module.End R M) := Module.End.instAlgebra R R M
   let : Module Q M := Module.compHom M wQ
   let : SMul Q M := (Module.toDistribMulAction (R := Q) (M := M)).toSMul
   let : IsScalarTower R Q M :=
     IsScalarTower.of_algebraMap_smul (R := R) (A := Q) (M := M) fun r z => by
-      show wQ (algebraMap R Q r) • z = w r • z
+      change wQ (algebraMap R Q r) • z = w r • z
       rw [show wQ (algebraMap R Q r) = w r from congrArg (fun u : R →+* kB => u r) hwQ_comp]
   have hf : Function.Surjective f :=
     Algebra.TensorProduct.map_surjective (IsScalarTower.toAlgHom A P B)
@@ -1053,7 +1034,7 @@ private theorem one_tmul_eq_zero_of_relationMemConormal
     (hmap.symm ▸ Submonoid.le_comap_map m.primeCompl)
   have hlocf : (presentationDiagonalLocalized A B P).toRingHom = locf := by
     refine IsLocalization.ringHom_ext m.primeCompl (RingHom.ext fun x => ?_)
-    show presentationDiagonalLocalized A B P (algebraMap R Q x) = locf (algebraMap R Q x)
+    change presentationDiagonalLocalized A B P (algebraMap R Q x) = locf (algebraMap R Q x)
     have h1 : presentationDiagonalLocalized A B P (algebraMap R Q x) = algebraMap T Tq (f x) :=
       Localization.localRingHom_to_map m q f.toRingHom rfl x
     have h2 : locf (algebraMap R Q x) = algebraMap T Tq (f x) :=
@@ -1065,8 +1046,8 @@ private theorem one_tmul_eq_zero_of_relationMemConormal
     IsLocalizedModule.lift m.primeCompl
       (RingHom.toKerIsLocalization Q Tq f.toRingHom
         (hmap.symm ▸ Submonoid.le_comap_map m.primeCompl)) η₀ fun s => by
-        rw [show algebraMap R (Module.End R M) s.1 =
-            (Algebra.lsmul R R M : kB →ₐ[R] Module.End R M) (w s.1) from
+        rw [show algebraMap R (Module.End R M) s.val =
+            (Algebra.lsmul R R M : kB →ₐ[R] Module.End R M) (w s.val) from
           LinearMap.ext fun z => rfl]
         exact (hwunit s).map (Algebra.lsmul R R M : kB →ₐ[R] Module.End R M)
   let η : I →ₗ[Q] M :=
@@ -1080,7 +1061,7 @@ private theorem one_tmul_eq_zero_of_relationMemConormal
   have hwQker : RingHom.ker wQ = IsLocalRing.maximalIdeal Q :=
     IsLocalRing.ker_eq_maximalIdeal wQ hwQsurj
   have hmax : ∀ r ∈ IsLocalRing.maximalIdeal Q, ∀ z : M, r • z = 0 := fun r hr z => by
-    show wQ r • z = 0
+    change wQ r • z = 0
     rw [show wQ r = 0 from RingHom.mem_ker.mp (hwQker ▸ hr), zero_smul]
   let δ : R := (1 : P) ⊗ₜ[A] (k : P) - (k : P) ⊗ₜ[A] (1 : P)
   have hδker : δ ∈ RingHom.ker f.toRingHom :=
@@ -1178,24 +1159,19 @@ public theorem formallySmooth_of_hasProjectiveDimensionLT_diagonal
     (R := A) (S := B) (P := P) hg (IsNoetherian.noetherian _)).mpr hcotangent
 
 /-- A flat local homomorphism of Noetherian local rings which is essentially of finite type and
-whose diagonal `B ⊗[A] B → B` is perfect, for a certified derived tensor product on a model of
-`D(B ⊗[A] B)`, is formally smooth; locality of `A` is not needed. A perfect diagonal gives `B`
-finite projective dimension over `B ⊗[A] B`, so this is
+whose diagonal `B ⊗[A] B → B` is perfect is formally smooth; locality of `A` is not needed. A
+perfect diagonal gives `B` finite projective dimension over `B ⊗[A] B`, so this is
 `StacksDraft.Smooth.formallySmooth_of_hasProjectiveDimensionLT_diagonal`. -/
 public theorem formallySmooth_of_isPerfect_diagonal
     (A : Type u) (B : Type v) [CommRing A] [CommRing B]
     [IsLocalRing B] [IsNoetherianRing A]
     [Algebra A B] [Module.Flat A B]
     [Algebra.EssFiniteType A B]
-    [HasDerivedCategory.{w} (ModuleCat.{v} (TensorProduct A B B))]
-    (D : StacksDraft.TorAmplitude.CertifiedDerivedTensoring (TensorProduct A B B))
-    (hperfect :
-      letI := (Algebra.TensorProduct.lmul' (R := A) (S := B)).toRingHom.toAlgebra
-      RingHom.IsPerfectRingMap (TensorProduct A B B) B D.tensor D.comparison D.isLeftDerived) :
+    (hperfect : (Algebra.TensorProduct.lmul' (R := A) (S := B)).toRingHom.Perfect) :
     Algebra.FormallySmooth A B :=
   have : IsNoetherianRing B := Algebra.EssFiniteType.isNoetherianRing A B
   formallySmooth_of_hasProjectiveDimensionLT_diagonal A B
-    (exists_hasProjectiveDimensionLT_diagonal A B D hperfect)
+    (exists_hasProjectiveDimensionLT_diagonal A B hperfect)
 
 /-- **Stacks 0FCW.** Let `A → B` be a flat ring map, essentially of finite type, from a Noetherian
 ring to a local ring. If `B` has finite projective dimension over `B ⊗[A] B`, then `B` is the
@@ -1220,8 +1196,8 @@ public theorem exists_smooth_isLocalization_of_hasProjectiveDimensionLT_diagonal
 
 /-- Stacks 0FCW in the source's form: let `A → B` be a local homomorphism of Noetherian local rings
 with `B` flat and essentially of finite type over `A`. If the multiplication map `B ⊗[A] B → B` is
-a perfect ring map, for a certified derived tensor product on a model of `D(B ⊗[A] B)`, then `B`
-is the localization of a smooth `A`-algebra. Locality of `A` is not needed.
+a perfect ring map, then `B` is the localization of a smooth `A`-algebra. Locality of `A` is not
+needed.
 
 The perfect diagonal gives formal smoothness by
 `StacksDraft.Smooth.formallySmooth_of_isPerfect_diagonal`, and a formally smooth local algebra
@@ -1232,15 +1208,11 @@ public theorem exists_smooth_isLocalization_of_isPerfect_diagonal
     [IsLocalRing B] [IsNoetherianRing A]
     [Algebra A B] [Module.Flat A B]
     [Algebra.EssFiniteType A B]
-    [HasDerivedCategory.{w} (ModuleCat.{v} (TensorProduct A B B))]
-    (D : StacksDraft.TorAmplitude.CertifiedDerivedTensoring (TensorProduct A B B))
-    (hperfect :
-      letI := (Algebra.TensorProduct.lmul' (R := A) (S := B)).toRingHom.toAlgebra
-      RingHom.IsPerfectRingMap (TensorProduct A B B) B D.tensor D.comparison D.isLeftDerived) :
+    (hperfect : (Algebra.TensorProduct.lmul' (R := A) (S := B)).toRingHom.Perfect) :
     ∃ (C : Type u) (_ : CommRing C) (_ : Algebra A C) (_ : Algebra.Smooth A C)
       (M : Submonoid C) (_ : Algebra C B), IsScalarTower A C B ∧ IsLocalization M B :=
   exists_smooth_isLocalization_of_formallySmooth A B
-    (formallySmooth_of_isPerfect_diagonal A B D hperfect)
+    (formallySmooth_of_isPerfect_diagonal A B hperfect)
 
 /-! ### The global statement, Stacks 0FCX -/
 
@@ -1293,10 +1265,9 @@ private theorem diagonal_isLocalization_of_isLocalization
       simp [f₂, RingHom.algebraMap_toAlgebra])
   let : IsScalarTower (B ⊗[A] B) (C ⊗[A] B) (C ⊗[A] C) := by
     refine IsScalarTower.of_algebraMap_eq fun x => ?_
-    induction x using TensorProduct.induction_on with
-    | zero => simp
+    induction x using TensorProduct.inductionOn with
     | tmul b₁ b₂ =>
-      show f (b₁ ⊗ₜ[A] b₂) = f₂ (f₁ (b₁ ⊗ₜ[A] b₂))
+      change f (b₁ ⊗ₜ[A] b₂) = f₂ (f₁ (b₁ ⊗ₜ[A] b₂))
       simp [f, f₁, f₂]
     | add x y hx hy => simp [hx, hy]
   refine ⟨IsLocalization.localizationLocalizationSubmodule
@@ -1347,8 +1318,7 @@ private theorem exists_hasProjectiveDimensionLT_diagonal_of_isLocalization
   let : SMul T C := Algebra.toSMul
   let : IsScalarTower T V C := by
     refine IsScalarTower.of_algebraMap_eq fun x => ?_
-    induction x using TensorProduct.induction_on with
-    | zero => simp
+    induction x using TensorProduct.inductionOn with
     | tmul b₁ b₂ =>
       change algebraMap B C (b₁ * b₂) =
         (Algebra.TensorProduct.lmul' (R := Aₚ) (S := C)) (g (f (b₁ ⊗ₜ[A] b₂)))
@@ -1399,7 +1369,7 @@ public theorem smooth_of_flat_of_hasProjectiveDimensionLT_diagonal
   let : Algebra Aₚ C := Localization.AtPrime.algebraOfLiesOver p q
   let : IsScalarTower A Aₚ C := by
     refine IsScalarTower.of_algebraMap_eq fun a => ?_
-    rw [Localization.AtPrime.IsLiesOverAlgebra.algebraMap_eq,
+    rw [Localization.AtPrime.algebraMap_eq,
       Localization.localRingHom_to_map p q (algebraMap A B) Ideal.LiesOver.over a]
     rfl
   have : Module.Flat Aₚ C :=
@@ -1427,23 +1397,18 @@ public theorem smooth_of_flat_of_hasProjectiveDimensionLT_diagonal
   exact Algebra.IsSmoothAt.exists_notMem_smooth A q
 
 /-- Stacks 0FCX in the source's form: let `A → B` be a flat finite type ring map of Noetherian
-rings. If the multiplication map `B ⊗[A] B → B` is a perfect ring map, for a certified derived
-tensor product on a model of `D(B ⊗[A] B)`, then `B` is a smooth `A`-algebra. A perfect diagonal
-gives `B` finite projective dimension over `B ⊗[A] B`, so this is
+rings. If the multiplication map `B ⊗[A] B → B` is a perfect ring map, then `B` is a smooth
+`A`-algebra. A perfect diagonal gives `B` finite projective dimension over `B ⊗[A] B`, so this is
 `StacksDraft.Smooth.smooth_of_flat_of_hasProjectiveDimensionLT_diagonal`. -/
 public theorem smooth_of_flat_of_isPerfect_diagonal
     (A : Type u) (B : Type v) [CommRing A] [CommRing B] [Algebra A B]
     [IsNoetherianRing A] [Module.Flat A B] [Algebra.FiniteType A B]
-    [HasDerivedCategory.{w} (ModuleCat.{v} (TensorProduct A B B))]
-    (D : StacksDraft.TorAmplitude.CertifiedDerivedTensoring (TensorProduct A B B))
-    (hperfect :
-      letI := (Algebra.TensorProduct.lmul' (R := A) (S := B)).toRingHom.toAlgebra
-      RingHom.IsPerfectRingMap (TensorProduct A B B) B D.tensor D.comparison D.isLeftDerived) :
+    (hperfect : (Algebra.TensorProduct.lmul' (R := A) (S := B)).toRingHom.Perfect) :
     Algebra.Smooth A B := by
   have : Algebra.EssFiniteType A B := Algebra.EssFiniteType.of_finiteType A B
   have : IsNoetherianRing B := Algebra.EssFiniteType.isNoetherianRing A B
   exact smooth_of_flat_of_hasProjectiveDimensionLT_diagonal A B
-    (exists_hasProjectiveDimensionLT_diagonal A B D hperfect)
+    (exists_hasProjectiveDimensionLT_diagonal A B hperfect)
 
 end StacksDraft.Smooth
 

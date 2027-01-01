@@ -65,7 +65,7 @@ public theorem decompose_apply_map {N : Type*} [AddCommGroup N] (𝒩 : ι → A
     ((DirectSum.decompose 𝒩 (f x) i : N)) = f ((DirectSum.decompose ℳ x i : M)) := by
   classical
   conv_lhs => rw [← DirectSum.sum_support_decompose ℳ x]
-  rw [map_sum, decompose_sum_apply 𝒩 _ _ (fun j => hf j _ (DirectSum.decompose ℳ x j).2)]
+  rw [map_sum, decompose_sum_apply 𝒩 _ _ (fun j => hf j _ (DirectSum.decompose ℳ x j).property)]
   split_ifs with hi
   · rfl
   · rw [DFinsupp.notMem_support_iff.1 hi]
@@ -85,7 +85,7 @@ omit [DecidableEq ι] [Decomposition ℳ] in
 /-- The degreewise inclusion of the pieces of a submodule into the pieces of the ambient
 module. -/
 public def subGradeIncl (i : ι) : subGrade ℳ p i →+ ℳ i where
-  toFun x := ⟨((x : p) : M), x.2⟩
+  toFun x := ⟨((x : p) : M), x.property⟩
   map_zero' := rfl
   map_add' _ _ := rfl
 
@@ -120,8 +120,8 @@ public theorem isInternal_subGrade (hp : SetLike.IsHomogeneous ℳ p) :
   · intro x
     refine ⟨∑ i ∈ (DirectSum.decompose ℳ (x : M)).support,
       DirectSum.of (fun i => subGrade ℳ p i) i
-        ⟨⟨((DirectSum.decompose ℳ (x : M) i : M)), hp i x.2⟩,
-          (DirectSum.decompose ℳ (x : M) i).2⟩, Subtype.ext ?_⟩
+        ⟨⟨((DirectSum.decompose ℳ (x : M) i : M)), hp i x.property⟩,
+          (DirectSum.decompose ℳ (x : M) i).property⟩, Subtype.ext ?_⟩
     simpa using DirectSum.sum_support_decompose ℳ (x : M)
 
 /-- The grading a homogeneous submodule inherits from its ambient graded module. -/
@@ -167,7 +167,7 @@ public theorem isInternal_quotGrade (hp : SetLike.IsHomogeneous ℳ p) :
   constructor
   · rw [injective_iff_map_eq_zero]
     intro z hz
-    choose m hm hmeq using fun i => (mem_quotGrade ℳ p).1 (z i).2
+    choose m hm hmeq using fun i => (mem_quotGrade ℳ p).1 (z i).property
     have hmem : (∑ i ∈ z.support, m i) ∈ p := by
       rw [← Submodule.Quotient.mk_eq_zero, ← Submodule.mkQ_apply, map_sum, ← hz,
         DirectSum.coeAddMonoidHom_eq_dfinsuppSum, DFinsupp.sum]
@@ -185,7 +185,7 @@ public theorem isInternal_quotGrade (hp : SetLike.IsHomogeneous ℳ p) :
     refine ⟨∑ i ∈ (DirectSum.decompose ℳ x).support,
       DirectSum.of (fun i => quotGrade ℳ p i) i
         ⟨p.mkQ ((DirectSum.decompose ℳ x i : M)),
-          mkQ_mem_quotGrade ℳ p (DirectSum.decompose ℳ x i).2⟩, ?_⟩
+          mkQ_mem_quotGrade ℳ p (DirectSum.decompose ℳ x i).property⟩, ?_⟩
     simp only [map_sum, DirectSum.coeAddMonoidHom_of]
     rw [← map_sum, DirectSum.sum_support_decompose ℳ x]
 

@@ -592,10 +592,6 @@ noncomputable def spliceπ (hg : biprod.desc ((pf f F).d 2 1) g ≫ (pf f F).d 1
       simp only [HomologicalComplex.single_obj_d, comp_zero] at this
       exact this.symm⟩
 
--- `haveI` is required here: replacing it with `have` loses the inlined value and the
--- universe levels can no longer be inferred (`failed to infer universe levels`), so the
--- linter's proof-irrelevance rationale does not apply.
-set_option linter.style.haveILetI false in
 -- needed: `pf_quasiIsoAt_zero` leaves `refine_2` unsolved unless the `kernel`/`kernelResolution`
 -- structure projections unfold at `default` transparency
 set_option backward.isDefEq.respectTransparency false in
@@ -638,7 +634,7 @@ lemma pf_quasiIsoAt_zero (hg : biprod.desc ((pf f F).d 2 1) g ≫ (pf f F).d 1 0
     QuasiIsoAt (spliceπ f F E g hg) 0 := by
   -- `extendScalars f` is additive (it is a left adjoint preserving finite colimits).
   have hAdd : (ModuleCat.extendScalars f).Additive := by
-    haveI : PreservesColimitsOfSize.{0,0} (ModuleCat.extendScalars f) :=
+    have : PreservesColimitsOfSize.{0, 0} (ModuleCat.extendScalars.{0, 0, u} f) :=
       (ModuleCat.extendRestrictScalarsAdj f).leftAdjoint_preservesColimits
     have : PreservesBinaryBiproducts (ModuleCat.extendScalars f) :=
       preservesBinaryBiproducts_of_preservesBinaryCoproducts _
@@ -649,7 +645,7 @@ lemma pf_quasiIsoAt_zero (hg : biprod.desc ((pf f F).d 2 1) g ≫ (pf f F).d 1 0
   have plh : ∀ (S : ShortComplex (ModuleCat R)), S.g = 0 →
       (ModuleCat.extendScalars f).PreservesLeftHomologyOf S := by
     intro S hgz
-    haveI : PreservesColimitsOfSize.{0,0} (ModuleCat.extendScalars f) :=
+    have : PreservesColimitsOfSize.{0, 0} (ModuleCat.extendScalars.{0, 0, u} f) :=
       (ModuleCat.extendRestrictScalarsAdj f).leftAdjoint_preservesColimits
     refine ⟨fun h => ⟨?_, ?_⟩⟩
     · rw [hgz]; infer_instance

@@ -131,7 +131,7 @@ include hN in
 /-- The underlying presheaf of sets of a sheaf of abelian groups is a sheaf. -/
 theorem isSheaf_comp_forget : Presieve.IsSheaf J (N ⋙ forget AddCommGrpCat.{w}) :=
   (isSheaf_iff_isSheaf_of_type J _).1
-    ((sheafCompose J (forget AddCommGrpCat.{w})).obj ⟨N, hN⟩).2
+    ((sheafCompose J (forget AddCommGrpCat.{w})).obj ⟨N, hN⟩).property
 
 include hN in
 /-- The local values `ψ (local preimage of s)` form a compatible family on the image sieve of
@@ -402,7 +402,7 @@ theorem exists_cover_isDirectSummand_finiteFree
   have hS : S ∈ J U := by
     rw [hSdef]
     exact Presheaf.imageSieve_mem J ((PresheafOfModules.toPresheaf _).map ψ) _
-  refine ⟨Σ W : C, {g : W ⟶ U // S.arrows g}, fun i => i.1, fun i => i.2.1, ?_, ?_⟩
+  refine ⟨Σ W : C, {g : W ⟶ U // S.arrows g}, fun i => i.1, fun i => i.2.val, ?_, ?_⟩
   · refine J.superset_covering ?_ hS
     intro W g hg
     exact ⟨W, 𝟙 W, g,

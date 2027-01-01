@@ -773,8 +773,6 @@ section TensorFiltrations
 
 open CategoryTheory.Limits CategoryTheory.MonoidalCategory HomologicalComplex
 
-set_option backward.isDefEq.respectTransparency false
-
 variable {R : Type u} [CommRing R] (P Q : CochainComplex (ModuleCat.{u} R) ℤ)
   (bP bQ : ℤ) [P.IsStrictlyLE bP] [Q.IsStrictlyLE bQ]
 
@@ -994,8 +992,6 @@ section SecondPages
 open CategoryTheory.Limits CategoryTheory.MonoidalCategory HomologicalComplex
 open FilteredComplexSpectralSequence Opposite
 
-set_option backward.isDefEq.respectTransparency false
-
 variable {R : Type u} [CommRing R]
 
 /-- The vertical cohomology of the tensor double complex, for a complex of flat modules in the
@@ -1125,8 +1121,6 @@ open CategoryTheory.Limits CategoryTheory.MonoidalCategory HomologicalComplex
 open TotalTensorComplex.SingleTensor
 
 attribute [local instance] HasDerivedCategory.standard
-
-set_option backward.isDefEq.respectTransparency false
 
 variable {R : Type u} [CommRing R]
 
@@ -1300,9 +1294,6 @@ open CategoryTheory.Limits CategoryTheory.MonoidalCategory HomologicalComplex
 
 attribute [local instance] HasDerivedCategory.standard
 
-set_option backward.defeqAttrib.useBackward true
-set_option backward.isDefEq.respectTransparency false
-
 /-- **Stacks 0662.** For two bounded-above objects `K`, `L` of the derived category of a
 commutative ring `R` there are two convergent spectral sequences
 `'E_2^{p,q} = H^p(K ⊗^L H^q(L))` and `''E_2^{p,q} = H^p(H^q(K) ⊗^L L)`, both abutting to
@@ -1321,8 +1312,8 @@ public theorem exists_derived_tensor_spectral_sequences
       P.IsStrictlyLE bP ∧ (∀ i : ℤ, Projective (P.X i)) ∧
       Q.IsStrictlyLE bQ ∧ (∀ i : ℤ, Projective (Q.X i)) ∧
       ∃ (hPflat : P.KFlat) (hQflat : Q.KFlat)
-        (eK : K.1 ≅ DerivedCategory.Q.obj P)
-        (eL : L.1 ≅ DerivedCategory.Q.obj Q)
+        (eK : K.obj ≅ DerivedCategory.Q.obj P)
+        (eL : L.obj ≅ DerivedCategory.Q.obj Q)
         (E : AssociatedFiltrationSpectralSequence ((tensorLeft P).obj Q)
             (firstDegreeFiltration P Q bP bQ))
         (E' : AssociatedFiltrationSpectralSequence ((tensorLeft P).obj Q)
@@ -1346,31 +1337,31 @@ public theorem exists_derived_tensor_spectral_sequences
         (abutmentIso : ∀ n : ℤ, ((tensorLeft P).obj Q).homology n ≅
           (DerivedCategory.homologyFunctor (ModuleCat.{u} R) n).obj
             (((CochainComplex.DerivedTensor.canonicalDerivedTensorProductFunctor R).obj
-              K.1).obj L.1))
+              K.obj).obj L.obj))
         (firstOrdinaryToDerivedE₂Iso : ∀ p q : ℤ,
           ((tensorLeft P).obj ((single (ModuleCat.{u} R) (ComplexShape.up ℤ) 0).obj
             (Q.homology q))).homology p ≅
           (DerivedCategory.homologyFunctor (ModuleCat.{u} R) p).obj
-            (((CochainComplex.DerivedTensor.canonicalDerivedTensorProductFunctor R).obj K.1).obj
+            (((CochainComplex.DerivedTensor.canonicalDerivedTensorProductFunctor R).obj K.obj).obj
               ((DerivedCategory.singleFunctor (ModuleCat.{u} R) 0).obj
-                ((DerivedCategory.homologyFunctor (ModuleCat.{u} R) q).obj L.1))))
+                ((DerivedCategory.homologyFunctor (ModuleCat.{u} R) q).obj L.obj))))
         (secondOrdinaryToDerivedE₂Iso : ∀ p q : ℤ,
           ((tensorLeft ((single (ModuleCat.{u} R) (ComplexShape.up ℤ) 0).obj
             (P.homology q))).obj Q).homology p ≅
           (DerivedCategory.homologyFunctor (ModuleCat.{u} R) p).obj
             (((CochainComplex.DerivedTensor.canonicalDerivedTensorProductFunctor R).obj
               ((DerivedCategory.singleFunctor (ModuleCat.{u} R) 0).obj
-                ((DerivedCategory.homologyFunctor (ModuleCat.{u} R) q).obj K.1))).obj L.1))
+                ((DerivedCategory.homologyFunctor (ModuleCat.{u} R) q).obj K.obj))).obj L.obj))
         (firstDerivedE₂Iso : ∀ p q : ℤ, (E.spectralSequence.page 2).X (p, q) ≅
           (DerivedCategory.homologyFunctor (ModuleCat.{u} R) p).obj
-            (((CochainComplex.DerivedTensor.canonicalDerivedTensorProductFunctor R).obj K.1).obj
+            (((CochainComplex.DerivedTensor.canonicalDerivedTensorProductFunctor R).obj K.obj).obj
               ((DerivedCategory.singleFunctor (ModuleCat.{u} R) 0).obj
-                ((DerivedCategory.homologyFunctor (ModuleCat.{u} R) q).obj L.1))))
+                ((DerivedCategory.homologyFunctor (ModuleCat.{u} R) q).obj L.obj))))
         (secondDerivedE₂Iso : ∀ p q : ℤ, (E'.spectralSequence.page 2).X (p, q) ≅
           (DerivedCategory.homologyFunctor (ModuleCat.{u} R) p).obj
             (((CochainComplex.DerivedTensor.canonicalDerivedTensorProductFunctor R).obj
               ((DerivedCategory.singleFunctor (ModuleCat.{u} R) 0).obj
-                ((DerivedCategory.homologyFunctor (ModuleCat.{u} R) q).obj K.1))).obj L.1)),
+                ((DerivedCategory.homologyFunctor (ModuleCat.{u} R) q).obj K.obj))).obj L.obj)),
         (∀ p q : ℤ, (firstE₂Iso p q).hom =
           (E.pageIso 2 p q (by omega)).hom ≫ (firstFilteredE₂Iso p q).hom) ∧
         (∀ p q : ℤ, (secondE₂Iso p q).hom =
@@ -1383,7 +1374,7 @@ public theorem exists_derived_tensor_spectral_sequences
           (abutmentIso n).symm =
             (DerivedCategory.homologyFunctor (ModuleCat.{u} R) n).mapIso
               (((CochainComplex.DerivedTensor.canonicalDerivedTensorProductFunctor
-                  R).mapIso eK).app L.1 ≪≫
+                  R).mapIso eK).app L.obj ≪≫
                 ((CochainComplex.DerivedTensor.canonicalDerivedTensorProductFunctor R).obj
                   (DerivedCategory.Q.obj P)).mapIso eL ≪≫
                 (CochainComplex.DerivedTensor.canonicalDerivedTensorProduct R).comparison P Q
@@ -1391,12 +1382,12 @@ public theorem exists_derived_tensor_spectral_sequences
               (DerivedCategory.homologyFunctorFactors (ModuleCat.{u} R) n).app
                 ((tensorLeft P).obj Q)) := by
   classical
-  obtain ⟨bP, hK⟩ := K.2
-  obtain ⟨bQ, hL⟩ := L.2
-  have : K.1.IsLE bP := hK
-  have : L.1.IsLE bQ := hL
-  obtain ⟨P, hPb, hPproj, ⟨eK⟩⟩ := exists_projective_representative K.1 bP
-  obtain ⟨Q, hQb, hQproj, ⟨eL⟩⟩ := exists_projective_representative L.1 bQ
+  obtain ⟨bP, hK⟩ := K.property
+  obtain ⟨bQ, hL⟩ := L.property
+  have : K.obj.IsLE bP := hK
+  have : L.obj.IsLE bQ := hL
+  obtain ⟨P, hPb, hPproj, ⟨eK⟩⟩ := exists_projective_representative K.obj bP
+  obtain ⟨Q, hQb, hQproj, ⟨eL⟩⟩ := exists_projective_representative L.obj bQ
   have := hPb
   have := hQb
   have := hPproj
@@ -1411,15 +1402,15 @@ public theorem exists_derived_tensor_spectral_sequences
   let g := fun p q ↦ (nonempty_secondTensorE₂Iso P Q bP bQ p q).some
   let f' := fun p q ↦ E.pageIso 2 p q (by omega) ≪≫ f p q
   let g' := fun p q ↦ E'.pageIso 2 p q (by omega) ≪≫ g p q
-  let a := tensorHomologyIsoDerived P Q hPflat hQflat K.1 L.1 eK eL
-  let a₁ := firstOrdinaryToDerivedIso P Q hPflat K.1 L.1 eK eL
-  let a₂ := secondOrdinaryToDerivedIso P Q hQflat K.1 L.1 eK eL
+  let a := tensorHomologyIsoDerived P Q hPflat hQflat K.obj L.obj eK eL
+  let a₁ := firstOrdinaryToDerivedIso P Q hPflat K.obj L.obj eK eL
+  let a₂ := secondOrdinaryToDerivedIso P Q hQflat K.obj L.obj eK eL
   refine ⟨P, Q, bP, bQ, hPb, hPproj, hQb, hQproj, hPflat, hQflat, eK, eL,
     E, E', f, g, f', g', a, a₁, a₂,
     (fun p q ↦ f' p q ≪≫ a₁ p q), (fun p q ↦ g' p q ≪≫ a₂ p q),
     (fun _ _ ↦ rfl), (fun _ _ ↦ rfl), (fun _ _ ↦ rfl), (fun _ _ ↦ rfl), ?_⟩
   intro n
-  exact tensorHomologyIsoDerived_symm P Q hPflat hQflat K.1 L.1 eK eL n
+  exact tensorHomologyIsoDerived_symm P Q hPflat hQflat K.obj L.obj eK eL n
 
 end Main
 

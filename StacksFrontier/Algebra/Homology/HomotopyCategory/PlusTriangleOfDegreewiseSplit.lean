@@ -223,7 +223,7 @@ theorem map_trianglehPlusOfDegreewiseSplitδ_comm :
     (plusHomotopyMapHom F a ψ.τ₁)
   have h2 := Functor.CommShift.OfComp.map_iso_hom_app ((HomotopyCategory.plus D).liftCompιIso
     (HomotopyCategory.Plus.ι C ⋙ F.mapHomotopyCategory (ComplexShape.up ℤ))
-    (fun X => (F.mapHomotopyCategoryPlus.obj X).2)) (1 : ℤ) (plusHomotopyObj a S.X₁)
+    (fun X => (F.mapHomotopyCategoryPlus.obj X).property)) (1 : ℤ) (plusHomotopyObj a S.X₁)
   have h4 := NatTrans.shift_app_comm (F.mapHomotopyCategoryFactors (ComplexShape.up ℤ)).hom
     (1 : ℤ) S.X₁
   have h5 := ((HomotopyCategory.quotient D (ComplexShape.up ℤ)).commShiftIso (1 : ℤ)).hom.naturality

@@ -284,10 +284,10 @@ def gradeZeroIdealExtension (p : Ideal (gradeZeroSubring 𝒜)) : Ideal A where
       exact zero_mem _
     | @homogeneous i c =>
       intro n t ht
-      have h := DirectSum.coe_decompose_mul_add_of_left_mem 𝒜 (j := n - i) (b := x) c.2
+      have h := DirectSum.coe_decompose_mul_add_of_left_mem 𝒜 (j := n - i) (b := x) c.property
       rw [show i + (n - i) = n by ring] at h
       have hct : ↑c * t ∈ 𝒜 (-(n - i)) := by
-        have := SetLike.mul_mem_graded c.2 ht
+        have := SetLike.mul_mem_graded c.property ht
         rwa [show i + -n = -(n - i) by ring] at this
       convert hx (n - i) _ hct using 1
       rw [smul_eq_mul, GradedRing.proj_apply, GradedRing.proj_apply, h]

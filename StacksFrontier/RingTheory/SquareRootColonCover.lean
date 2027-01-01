@@ -102,11 +102,11 @@ theorem mul_left_cancel_of_mem_nonZeroDivisors {b : R} (hb : b ∈ R⁰) {x y : 
 /-- The quotient `f * a / b` of an element `f` of the colon ideal `((b) : a)`, chosen by the
 defining property; it is unique as soon as `b` is a nonzerodivisor. -/
 noncomputable def quot {a b : R} (f : colonIdeal a b) : R :=
-  (mem_colonIdeal_iff.mp f.2).choose
+  (mem_colonIdeal_iff.mp f.property).choose
 
 /-- The defining property of `quot`: `b * quot f = f * a`. -/
 theorem mul_quot {a b : R} (f : colonIdeal a b) : b * quot f = (f : R) * a :=
-  (mem_colonIdeal_iff.mp f.2).choose_spec
+  (mem_colonIdeal_iff.mp f.property).choose_spec
 
 /-- **Multiplication by `a / b`.** For `b` a nonzerodivisor, the `R`-linear map on the colon
 ideal `((b) : a)` sending `f` to the unique `c` with `b * c = f * a`. -/
@@ -357,7 +357,7 @@ theorem exists_isIntegral_surjective_isSquare (R : Type u) [CommRing R] (𝔭 : 
   · rw [algebraMap_cover_eq]
     exact isIntegral_coverHom a (s : R)
   · have := hQ
-    exact isSquare_localRingHom a (s : R) 𝔭 s.2 hu' Q h
+    exact isSquare_localRingHom a (s : R) 𝔭 s.property hu' Q h
 
 end Stacks.SquareRootCover
 

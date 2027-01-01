@@ -64,7 +64,7 @@ theorem Module.annihilator_baseChange (A B M : Type*) [CommRing A] [CommRing B] 
       have h' := h ⟨(1 : B) ⊗ₜ[A] x j, ⟨j, rfl⟩⟩
       rwa [hsm] at h'
     · intro h z
-      obtain ⟨j, hj⟩ := z.2
+      obtain ⟨j, hj⟩ := z.property
       rw [show ((z : B ⊗[A] M)) = (1 : B) ⊗ₜ[A] x j from hj.symm, hsm]
       exact h j
   have hpi : ∀ b : B, (b ⊗ₜ[A] x = 0) ↔ ∀ j, b ⊗ₜ[A] x j = 0 := by
@@ -83,7 +83,7 @@ theorem Module.annihilator_baseChange (A B M : Type*) [CommRing A] [CommRing B] 
           rw [Submodule.mem_comap, LinearEquiv.coe_coe,
             TensorProduct.AlgebraTensorModule.lTensor_tmul,
             TensorProduct.AlgebraTensorModule.rid_tmul, Algebra.smul_def]
-          exact Ideal.mul_mem_right _ _ (Ideal.mem_map_of_mem _ (hker ▸ a.2))
+          exact Ideal.mul_mem_right _ _ (Ideal.mem_map_of_mem _ (hker ▸ a.property))
       | add w₁ w₂ h₁ h₂ =>
           rw [map_add, Submodule.mem_comap, map_add]
           exact Submodule.add_mem _ h₁ h₂

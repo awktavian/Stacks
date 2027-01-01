@@ -365,7 +365,7 @@ idempotent system `eb : Fin n → Ā` with each factor `Ā ⧸ span {1 - eb i}` 
 
 Since `Module.Finite R A`, the fibre `Ā = A ⧸ mA` is a finite-dimensional
 `κ = R ⧸ m`-algebra, hence `IsArtinianRing Ā`. Its Jacobson radical is nilpotent
-(`IsArtinianRing.isNilpotent_jacobson_bot`) and `Ā ⧸ rad` is a finite product of fields
+(`IsArtinianRing.isNilpotent_jacobson`) and `Ā ⧸ rad` is a finite product of fields
 carrying a complete orthogonal idempotent system, which lifts along the nilpotent radical
 via `CompleteOrthogonalIdempotents.lift_of_isNilpotent_ker`. Each primitive factor is local
 Artinian. No henselianness is needed; this is pure Artinian theory. -/
@@ -430,7 +430,7 @@ theorem mA_le_jacobson (R : Type) [CommRing R] [IsLocalRing R] (A : Type) [CommR
 /-- **Units lift from the closed fibre.** An element of `A` whose image in the closed fibre
 `A ⧸ mA` is a unit is itself a unit in `A`, since a unit modulo an ideal contained in the
 Jacobson radical is a unit. The ingredients are `mA_le_jacobson` and
-`Ideal.isUnit_of_sub_one_mem_jacobson_bot`. -/
+`Ideal.isUnit_of_sub_one_mem_jacobson`. -/
 theorem isUnit_of_isUnit_mk (R : Type) [CommRing R] [IsLocalRing R] (A : Type) [CommRing A]
     [Algebra R A] [Module.Finite R A] (b : A)
     (hb : IsUnit ((Ideal.Quotient.mk ((IsLocalRing.maximalIdeal R).map (algebraMap R A))) b)) :
@@ -438,16 +438,16 @@ theorem isUnit_of_isUnit_mk (R : Type) [CommRing R] [IsLocalRing R] (A : Type) [
   obtain ⟨u, hu⟩ := hb
   obtain ⟨v, hv⟩ :=
     Ideal.Quotient.mk_surjective ((↑u⁻¹ : (A ⧸ (IsLocalRing.maximalIdeal R).map (algebraMap R A))))
-  have hjac : (IsLocalRing.maximalIdeal R).map (algebraMap R A) ≤ Ideal.jacobson (⊥ : Ideal A) :=
-    mA_le_jacobson R A
-  have hsub : (1 : A) - b * v ∈ Ideal.jacobson (⊥ : Ideal A) := by
+  have hjac : (IsLocalRing.maximalIdeal R).map (algebraMap R A) ≤ Ring.jacobson A :=
+    (mA_le_jacobson R A).trans_eq Ideal.jacobson_bot
+  have hsub : (1 : A) - b * v ∈ Ring.jacobson A := by
     apply hjac
     rw [← Ideal.Quotient.eq_zero_iff_mem]
     rw [map_sub, map_one, map_mul, ← hu, hv]
     rw [Units.mul_inv]
     simp
   have hunit : IsUnit (b * v) := by
-    apply Ideal.isUnit_of_sub_one_mem_jacobson_bot (b * v)
+    apply Ideal.isUnit_of_sub_one_mem_jacobson (b * v)
     have heq : (b * v) - 1 = -((1 : A) - b * v) := by ring
     rw [heq]
     exact neg_mem hsub

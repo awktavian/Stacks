@@ -57,7 +57,7 @@ public theorem bijective_quotientMap_localizationAtPrime :
   refine ⟨RingHom.injective _, fun y => ?_⟩
   obtain ⟨z, rfl⟩ := Ideal.Quotient.mk_surjective y
   obtain ⟨⟨a, s⟩, rfl⟩ := IsLocalization.mk'_surjective q.primeCompl z
-  obtain ⟨c, i, hi, hci⟩ := hq.exists_inv s.2
+  obtain ⟨c, i, hi, hci⟩ := hq.exists_inv s.property
   refine ⟨Ideal.Quotient.mk _ (a * c), ?_⟩
   rw [Ideal.quotientMap_mk, Ideal.Quotient.mk_eq_mk_iff_sub_mem]
   have hspec := IsLocalization.mk'_spec (Localization.AtPrime q) a s

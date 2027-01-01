@@ -98,7 +98,7 @@ theorem homOfCocycle_cocyclesEquiv_gradedCocyclesMap_precomp (f : M ⟶ N)
   apply DifferentialGradedModule.Hom.ext
   have hval := precompModuleNatTrans_homogeneousEquiv f P 0 (c : _)
   change ((homPresentation M P).homogeneousEquiv 0
-      (((precompModuleNatTrans f).app P).gradedMap 0 (c : _))).1 = _
+      (((precompModuleNatTrans f).app P).gradedMap 0 (c : _))).val = _
   rw [hval]
   rfl
 

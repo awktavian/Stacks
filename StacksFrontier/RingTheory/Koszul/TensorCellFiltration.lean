@@ -106,10 +106,6 @@ namespace DifferentialGradedAlgebra
 
 variable {R : Type u} [CommRing R] (A : DifferentialGradedAlgebra.{u, u} R)
 
-/-- The sign `(-1)^n`, cast to `ℤ`, at a natural number. -/
-theorem negOnePow_natCast_val (m : ℕ) : (((m : ℤ)).negOnePow : ℤ) = (-1 : ℤ) ^ m := by
-  simpa only [Int.cast_id, Int.natAbs_natCast] using Int.coe_negOnePow ℤ (m : ℤ)
-
 /-- The signs `(-1)^(m·p)` are multiplicative in `p`. -/
 theorem negOnePow_natMul_add (m : ℕ) (p q : ℤ) :
     (((m : ℤ) * (p + q)).negOnePow : ℤ)
@@ -199,7 +195,7 @@ theorem koszulSignPow_d (m : ℕ) (a : A.A) :
   | @homogeneous p x =>
       have hdx : A.d (x : A.A) ∈ A.grading (p + 1) := A.d_mem p x x.property
       rw [A.koszulSignPow_apply_of_mem m hdx, A.koszulSignPow_apply_coe m p x, map_zsmul,
-        smul_smul, negOnePow_natMul_add, mul_one, negOnePow_natCast_val]
+        smul_smul, negOnePow_natMul_add, mul_one, Int.coe_negOnePow_natCast]
 
 end DifferentialGradedAlgebra
 

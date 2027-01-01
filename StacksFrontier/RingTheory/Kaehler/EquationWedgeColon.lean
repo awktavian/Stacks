@@ -67,7 +67,7 @@ theorem span_tmul_D_eq_top_of_surjective (m : Ideal B) [m.IsMaximal] {c : ℕ} (
     obtain ⟨y, hy⟩ := (hex ((1 : B ⧸ m) ⊗ₜ[B] ω)).1 (Subsingleton.elim _ _)
     obtain ⟨x, rfl⟩ := Ideal.toCotangent_surjective _ y
     rw [kerCotangentToTensor_toCotangent] at hy
-    have hxm : (x : B) ∈ m := Ideal.Quotient.eq_zero_iff_mem.1 x.2
+    have hxm : (x : B) ∈ m := Ideal.Quotient.eq_zero_iff_mem.1 x.property
     obtain ⟨h, hhm, hhx⟩ := hgen x hxm
     obtain ⟨b, hb⟩ := (Submodule.mem_span_range_iff_exists_fun B).1 hhx
     have hh : algebraMap B (B ⧸ m) h ≠ 0 := fun h0 => hhm (Ideal.Quotient.eq_zero_iff_mem.1 h0)

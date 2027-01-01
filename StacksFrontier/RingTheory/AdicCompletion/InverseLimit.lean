@@ -453,12 +453,12 @@ private theorem exists_seq_forall_sub_sum_smul_mem (n : ℕ) (t : Finset A)
   have hbase : Inv 0 fun _ => 0 := fun m => by simpa using hx m
   choose up hup hupInv using step
   let F : ∀ k, {g : A → S.limit // Inv k g} := fun k => Nat.rec ⟨fun _ => 0, hbase⟩
-    (fun k p => ⟨fun j => p.1 j + up k p.1 p.2 j, hupInv k p.1 p.2⟩) k
-  refine ⟨fun k => (F k).1, fun k => (F k).2, fun k j m => ?_⟩
-  rw [show ((F (k + 1)).1 j : ∀ m, S.M m) m
-      = ((F k).1 j : ∀ m, S.M m) m + (up k (F k).1 (F k).2 j : ∀ m, S.M m) m from rfl,
+    (fun k p => ⟨fun j => p.val j + up k p.val p.property j, hupInv k p.val p.property⟩) k
+  refine ⟨fun k => (F k).val, fun k => (F k).property, fun k j m => ?_⟩
+  rw [show ((F (k + 1)).val j : ∀ m, S.M m) m
+      = ((F k).val j : ∀ m, S.M m) m + (up k (F k).val (F k).property j : ∀ m, S.M m) m from rfl,
     add_sub_cancel_left]
-  exact hup k (F k).1 (F k).2 j m
+  exact hup k (F k).val (F k).property j m
 
 /-- The diagonal `m ↦ v (m+1) m` of a family of limit elements whose successive differences lie
 in `Iᵏ` at step `k` is again a compatible family: since `Iᵏ Mₘ = 0` for `m ≤ k`, the family is
@@ -729,7 +729,7 @@ private noncomputable def cpt (i : ι) : M →+ M where
 
 private lemma cpt_apply (i : ι) (x : M) : cpt ℳ i x = (decompose ℳ x i : M) := rfl
 
-private lemma cpt_mem (i : ι) (x : M) : cpt ℳ i x ∈ ℳ i := (decompose ℳ x i).2
+private lemma cpt_mem (i : ι) (x : M) : cpt ℳ i x ∈ ℳ i := (decompose ℳ x i).property
 
 private lemma cpt_of_mem_same {i : ι} {x : M} (hx : x ∈ ℳ i) : cpt ℳ i x = x :=
   decompose_of_mem_same ℳ hx
@@ -1134,7 +1134,7 @@ include ht in
 /-- The projection of the graded limit onto its degree-`d` part. -/
 private noncomputable def gradedLimitPrj (d : ℤ) : gradedLimit 𝒩 t h𝒩 →+ gradedLimit 𝒩 t h𝒩 where
   toFun x := ⟨prj 𝒩 d x, mem_gradedLimit_of_mem_Lm 𝒩 t h𝒩
-    (prj_mem_Lm 𝒩 t ht d (compat_of_mem_gradedLimit 𝒩 t h𝒩 x.2))⟩
+    (prj_mem_Lm 𝒩 t ht d (compat_of_mem_gradedLimit 𝒩 t h𝒩 x.property))⟩
   map_zero' := Subtype.ext (funext fun n => map_zero (cpt (𝒩 n) d))
   map_add' _ _ := Subtype.ext (funext fun n => map_add (cpt (𝒩 n) d) _ _)
 
@@ -1150,10 +1150,10 @@ private lemma gradedLimitPrj_coeAddMonoidHom (e : ℤ)
     by_cases h : e = d
     · subst h
       rw [DirectSum.of_eq_same]
-      exact Subtype.ext (prj_eq_self_of_mem_Lm 𝒩 t z.2)
+      exact Subtype.ext (prj_eq_self_of_mem_Lm 𝒩 t z.property)
     · rw [DirectSum.of_eq_of_ne (β := fun d => (gradedLimitGrading 𝒩 t h𝒩 d : Type _)) d e z h,
         ZeroMemClass.coe_zero]
-      exact Subtype.ext (prj_eq_zero_of_mem_Lm 𝒩 t (fun h' => h h'.symm) z.2)
+      exact Subtype.ext (prj_eq_zero_of_mem_Lm 𝒩 t (fun h' => h h'.symm) z.property)
   | add u v hu hv =>
     rw [map_add, map_add, hu, hv]
     simp
@@ -1166,7 +1166,7 @@ private lemma isInternal_gradedLimitGrading :
   · have key := gradedLimitPrj_coeAddMonoidHom 𝒩 t h𝒩 ht e y
     rw [hy, map_zero] at key
     exact ZeroMemClass.coe_eq_zero.mp key.symm
-  · obtain ⟨s, g, hg, hgs, hxs⟩ := exists_finset_sum_eq_of_mem_gradedLimit 𝒩 t h𝒩 x.2
+  · obtain ⟨s, g, hg, hgs, hxs⟩ := exists_finset_sum_eq_of_mem_gradedLimit 𝒩 t h𝒩 x.property
     refine ⟨∑ d ∈ s, DirectSum.of _ d
       ⟨⟨g d, mem_gradedLimit_of_mem_Lm 𝒩 t h𝒩 (hg d)⟩, hg d⟩, ?_⟩
     rw [map_sum]
@@ -1188,15 +1188,16 @@ private lemma exists_mem_Lm_apply_one_eq {d : ℤ} {z : N 1} (hz : z ∈ 𝒩 1 
   choose! W hW1 hW2 using fun (n : ℕ) (y : N (n + 1)) (hy : y ∈ 𝒩 (n + 1) d) =>
     exists_mem_grade_of_surjective (t (n + 1)) (ht (n + 1)) (htsurj (n + 1)) hy
   let F : ∀ n : ℕ, {y : N (n + 1) // y ∈ 𝒩 (n + 1) d} :=
-    fun n => Nat.rec ⟨z, hz⟩ (fun m y => ⟨W m y.1, hW1 m y.1 y.2⟩) n
-  have hFc : ∀ n, t (n + 1) (F (n + 1)).1 = (F n).1 := fun n => hW2 n (F n).1 (F n).2
-  refine ⟨fun n => Nat.casesOn n (t 0 (F 0).1) fun m => (F m).1, ⟨fun n => ?_, fun n => ?_⟩, rfl⟩
+    fun n => Nat.rec ⟨z, hz⟩ (fun m y => ⟨W m y.val, hW1 m y.val y.property⟩) n
+  have hFc : ∀ n, t (n + 1) (F (n + 1)).val = (F n).val := fun n => hW2 n (F n).val (F n).property
+  refine ⟨fun n => Nat.casesOn n (t 0 (F 0).val) fun m => (F m).val,
+    ⟨fun n => ?_, fun n => ?_⟩, rfl⟩
   · cases n with
     | zero => rfl
     | succ m => exact hFc m
   · cases n with
-    | zero => exact ht 0 d (F 0).1 (F 0).2
-    | succ m => exact (F m).2
+    | zero => exact ht 0 d (F 0).val (F 0).property
+    | succ m => exact (F m).property
 
 include h𝒩 htsurj htker in
 /-- **Graded Nakayama** for the system [StacksProject 0EKB]: a compatible system of lifts of
@@ -1293,7 +1294,7 @@ private lemma mem_span_range_of_mem_gradedLimit (hIhom : I.IsHomogeneous 𝒜)
     (hgen : ∀ n, Submodule.span A (Set.range fun i => X i n) = ⊤)
     (Xel : ι → gradedLimit 𝒩 t h𝒩) (hXel : ∀ i, (Xel i : ∀ n, N n) = X i)
     (w : gradedLimit 𝒩 t h𝒩) : w ∈ Submodule.span A (Set.range Xel) := by
-  obtain ⟨s, g, hg, -, hws⟩ := exists_finset_sum_eq_of_mem_gradedLimit 𝒩 t h𝒩 w.2
+  obtain ⟨s, g, hg, -, hws⟩ := exists_finset_sum_eq_of_mem_gradedLimit 𝒩 t h𝒩 w.property
   rw [show w = ∑ d ∈ s, (⟨g d, mem_gradedLimit_of_mem_Lm 𝒩 t h𝒩 (hg d)⟩ : gradedLimit 𝒩 t h𝒩) from
     Subtype.ext (by rw [AddSubmonoidClass.coe_finsetSum]; exact hws)]
   exact sum_mem fun d _ =>
@@ -1343,7 +1344,7 @@ private lemma mem_pow_smul_top_of_mem_gradedLimitGrading
   obtain ⟨k, hk⟩ : ∃ k : ℕ, d < δ + (n + k : ℕ) := ⟨(d - δ).toNat + 1, by push_cast; omega⟩
   have h1 : (v : ∀ k, N k) (n + k) ∈ I ^ n • (⊤ : Submodule A (N (n + k))) :=
     mem_pow_smul_top_of_eq_zero t htsurj htker
-      (compat_of_mem_gradedLimit 𝒩 t h𝒩 v.2) hv0 k
+      (compat_of_mem_gradedLimit 𝒩 t h𝒩 v.property) hv0 k
   obtain ⟨u, hu, hu2⟩ : ∃ u ∈ I ^ n • (⊤ : Submodule A (gradedLimit 𝒩 t h𝒩)),
       (u : ∀ k, N k) (n + k) = (v : ∀ k, N k) (n + k) :=
     (map_smul_top (I ^ n) ((LinearMap.proj (n + k)).comp (gradedLimit 𝒩 t h𝒩).subtype)
@@ -1425,13 +1426,13 @@ public theorem exists_finite_graded_forall_ker_eq_pow_smul_top
   obtain ⟨T, hT, hspanT⟩ := Module.Finite.exists_finset_homogeneous_span_eq_top (A := A) (𝒩 1)
   rw [Set.image_eq_range] at hspanT
   choose X hXmem hX1 using fun (p : {q : ℤ × N 1 // q ∈ T}) =>
-    exists_mem_Lm_apply_one_eq 𝒩 t ht htsurj (hT p.1 p.2)
+    exists_mem_Lm_apply_one_eq 𝒩 t ht htsurj (hT p.val p.property)
   -- Graded Nakayama: the lifts generate every level, in the degrees of the generators.
   have hgen := span_range_eq_top 𝒩 t h𝒩 htsurj htker hI
-    (dd := fun p : {q : ℤ × N 1 // q ∈ T} => (p.1).1) hXmem
+    (dd := fun p : {q : ℤ × N 1 // q ∈ T} => (p.val).1) hXmem
     (by rw [← hspanT]; exact congrArg (Submodule.span A) (congrArg Set.range (funext hX1)))
   -- A lower bound on the degrees of the generators bounds the degrees of every level.
-  obtain ⟨δ, hddδ⟩ := (Set.finite_range fun p : {q : ℤ × N 1 // q ∈ T} => (p.1).1).bddBelow
+  obtain ⟨δ, hddδ⟩ := (Set.finite_range fun p : {q : ℤ × N 1 // q ∈ T} => (p.val).1).bddBelow
   have hδ : ∀ (n : ℕ) (y : N n), y ∈ degGE (𝒩 n) δ := fun n =>
     forall_mem_degGE_of_span_range (h𝒩 n) (fun p => (hXmem p).2 n)
       (fun p => hddδ ⟨p, rfl⟩) (hgen n)
@@ -1458,7 +1459,7 @@ public theorem exists_finite_graded_forall_ker_eq_pow_smul_top
       exact mem_pow_smul_top_of_apply_eq_zero 𝒩 t h𝒩 ht htsurj htker hIhom hI hδ hgen
         Xel hXel (LinearMap.mem_ker.mp hw)
     · exact smul_top_le_ker _ _ (pow_smul_top_eq_bot t htsurj htker n)
-  · exact fun n => LinearMap.ext fun w => compat_of_mem_gradedLimit 𝒩 t h𝒩 w.2 n
+  · exact fun n => LinearMap.ext fun w => compat_of_mem_gradedLimit 𝒩 t h𝒩 w.property n
 
 end Ideal.IsHomogeneous
 

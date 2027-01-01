@@ -208,7 +208,7 @@ public theorem solution
     (hRS : IsIntegrallyClosedIn (φ.comp C).range S) (hφ : φ.Finite)
     (hu : φ p * u ∈ conductor (φ.comp C).range (φ X)) :
     ∃ m : ℕ, (φ.comp C) p.leadingCoeff ^ m * u ∈ conductor (φ.comp C).range (φ X) := by
-  let _ : Algebra R S := (φ.comp (C : R →+* R[X])).toAlgebra
+  let _ : Algebra R S := (φ.comp (algebraMap R R[X])).toAlgebra
   have hcond : conductor R (φ X) = conductor (φ.comp C).range (φ X) :=
     conductor_eq_of_coe_adjoin_eq <| by
       rw [coe_adjoin_singleton_map_X_eq_range φ rfl,
@@ -613,7 +613,7 @@ private theorem st2_surj_lemma (S'' : Subalgebra R S) (gi : S'')
       have : algebraMap S Sgi s = u ^ K * (algebraMap S Sgi gi ^ M * algebraMap S Sgi y) := by
         linear_combination -algebraMap S Sgi s * huK + u ^ K * hy'
       rw [this]
-      exact mul_mem (pow_mem hu_mem K) (mul_mem (pow_mem (mem _ gi.2) M) (mem _ y.2))
+      exact mul_mem (pow_mem hu_mem K) (mul_mem (pow_mem (mem _ gi.property) M) (mem _ y.property))
     | algebraMap r => exact mem _ (S''.algebraMap_mem r)
     | add x y _ _ hx hy => rw [map_add]; exact add_mem hx hy
     | mul x y _ _ hx hy => rw [map_mul]; exact mul_mem hx hy
@@ -652,7 +652,7 @@ theorem exists_finite_subalgebra_awayMap_bijective [Algebra.FiniteType R S]
   classical
   obtain ⟨gens, hgens⟩ := (Algebra.FiniteType.out : (⊤ : Subalgebra R S).FG)
   choose y K M hy using fun (t : T) (s : gens) ↦
-    exists_pow_mul_eq_of_awayMap_surjective _ _ (hT t t.2).surjective (s : S)
+    exists_pow_mul_eq_of_awayMap_surjective _ _ (hT t t.property).surjective (s : S)
   set gset : Set S := Set.range (fun t : T ↦ ((t : integralClosure R S) : S)) ∪
     Set.range (fun p : T × gens ↦ (y p.1 p.2 : S))
   have hint : gset ⊆ integralClosure R S := by

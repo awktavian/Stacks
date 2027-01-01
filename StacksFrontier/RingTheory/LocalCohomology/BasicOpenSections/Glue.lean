@@ -53,8 +53,8 @@ variable {A : Type u} [CommRing A] (M : ModuleCat.{v} A)
 an `A`-linear map. -/
 def moduleSectionsRestrict {U V : Opens (PrimeSpectrum.Top A)} (h : V ≤ U) :
     moduleSections M U →ₗ[A] moduleSections M V where
-  toFun s := ⟨fun x ↦ s.1 ⟨x.1, h x.2⟩,
-    (moduleIsFractionPrelocal M).sheafify.res (homOfLE h) s.1 s.2⟩
+  toFun s := ⟨fun x ↦ s.val ⟨x.val, h x.property⟩,
+    (moduleIsFractionPrelocal M).sheafify.res (homOfLE h) s.val s.property⟩
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
@@ -62,7 +62,7 @@ def moduleSectionsRestrict {U V : Opens (PrimeSpectrum.Top A)} (h : V ≤ U) :
 @[simp]
 theorem moduleSectionsRestrict_apply {U V : Opens (PrimeSpectrum.Top A)} (h : V ≤ U)
     (s : moduleSections M U) (x : V) :
-    (moduleSectionsRestrict M h s).1 x = s.1 ⟨x.1, h x.2⟩ :=
+    (moduleSectionsRestrict M h s).val x = s.val ⟨x.val, h x.property⟩ :=
   rfl
 
 /-- Restriction commutes with `m ↦ m / 1`: the constant fraction `m / 1` on an open restricts to
@@ -79,7 +79,7 @@ point lying in two of them. These are exactly the families that glue to a sectio
 union. -/
 def compatibleModuleSections : Submodule A (∀ i, moduleSections M (V i)) where
   carrier := {x | ∀ (i j : ι) (p : PrimeSpectrum A) (hi : p ∈ V i) (hj : p ∈ V j),
-    (x i).1 ⟨p, hi⟩ = (x j).1 ⟨p, hj⟩}
+    (x i).val ⟨p, hi⟩ = (x j).val ⟨p, hj⟩}
   add_mem' hx hy i j p hi hj := congr($(hx i j p hi hj) + $(hy i j p hi hj))
   zero_mem' _ _ _ _ _ := rfl
   smul_mem' r {_x} hx i j p hi hj := congr(r • $(hx i j p hi hj))
@@ -97,8 +97,8 @@ theorem moduleSectionsCoverRestrict_injective :
     Function.Injective (moduleSectionsCoverRestrict M V) := by
   intro s t hst
   refine Subtype.ext (funext fun p ↦ ?_)
-  obtain ⟨i, hi⟩ := Opens.mem_iSup.mp p.2
-  exact congrFun (congrArg Subtype.val (congrFun (congrArg Subtype.val hst) i)) ⟨p.1, hi⟩
+  obtain ⟨i, hi⟩ := Opens.mem_iSup.mp p.property
+  exact congrFun (congrArg Subtype.val (congrFun (congrArg Subtype.val hst) i)) ⟨p.val, hi⟩
 
 /-- A compatible family of sections on the members of a family of opens glues to a section on the
 union. -/
@@ -106,17 +106,20 @@ theorem moduleSectionsCoverRestrict_surjective :
     Function.Surjective (moduleSectionsCoverRestrict M V) := by
   classical
   intro x
-  choose idx hidx using fun p : (⨆ i, V i : Opens (PrimeSpectrum.Top A)) ↦ Opens.mem_iSup.mp p.2
-  have key : ∀ (p : (⨆ i, V i : Opens (PrimeSpectrum.Top A))) (i : ι) (hp : p.1 ∈ V i),
-      (x.1 (idx p)).1 ⟨p.1, hidx p⟩ = (x.1 i).1 ⟨p.1, hp⟩ :=
-    fun p i hp ↦ x.2 (idx p) i p.1 (hidx p) hp
-  refine ⟨⟨fun p ↦ (x.1 (idx p)).1 ⟨p.1, hidx p⟩, fun p ↦ ?_⟩,
-    Subtype.ext (funext fun i ↦ Subtype.ext (funext fun y ↦ key ⟨y.1, le_iSup V i y.2⟩ i y.2))⟩
-  obtain ⟨W, hpW, i, m, a, hma⟩ := (x.1 (idx p)).2 ⟨p.1, hidx p⟩
+  choose idx hidx using
+    fun p : (⨆ i, V i : Opens (PrimeSpectrum.Top A)) ↦ Opens.mem_iSup.mp p.property
+  have key : ∀ (p : (⨆ i, V i : Opens (PrimeSpectrum.Top A))) (i : ι) (hp : p.val ∈ V i),
+      (x.val (idx p)).val ⟨p.val, hidx p⟩ = (x.val i).val ⟨p.val, hp⟩ :=
+    fun p i hp ↦ x.property (idx p) i p.val (hidx p) hp
+  refine ⟨⟨fun p ↦ (x.val (idx p)).val ⟨p.val, hidx p⟩, fun p ↦ ?_⟩,
+    Subtype.ext
+        (funext
+        fun i ↦ Subtype.ext (funext fun y ↦ key ⟨y.val, le_iSup V i y.property⟩ i y.property))⟩
+  obtain ⟨W, hpW, i, m, a, hma⟩ := (x.val (idx p)).property ⟨p.val, hidx p⟩
   have hWU : W ≤ ⨆ j, V j := i.le.trans (le_iSup V (idx p))
   refine ⟨W, hpW, homOfLE hWU, m, a, fun y ↦ ?_⟩
   obtain ⟨hay, hy⟩ := hma y
-  exact ⟨hay, (key ⟨y.1, hWU y.2⟩ (idx p) (i.le y.2)).trans hy⟩
+  exact ⟨hay, (key ⟨y.val, hWU y.property⟩ (idx p) (i.le y.property)).trans hy⟩
 
 /-- **The sheaf axiom for locally fractional sections.** Restriction identifies the sections of
 `M̃` on a union of opens with the families of sections on the members that agree at every common
@@ -130,7 +133,7 @@ def moduleSectionsCoverEquiv :
 /-- The `i`-th component of the image of a section `s` is the restriction of `s` to `V i`. -/
 @[simp]
 theorem moduleSectionsCoverEquiv_apply (s : moduleSections M (⨆ i, V i)) (i : ι) :
-    (moduleSectionsCoverEquiv M V s).1 i = moduleSectionsRestrict M (le_iSup V i) s :=
+    (moduleSectionsCoverEquiv M V s).val i = moduleSectionsRestrict M (le_iSup V i) s :=
   rfl
 
 end Stacks.LocalCohomology

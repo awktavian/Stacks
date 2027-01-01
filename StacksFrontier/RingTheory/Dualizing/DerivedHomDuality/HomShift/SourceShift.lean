@@ -55,7 +55,7 @@ def homComplexSourceShiftIso (L J : Model.Complex (ULift.{v} A)) (n : ℤ) :
   ((CategoryTheory.shiftFunctorZero (Model.Complex (ULift.{v} A)) ℤ).app
         (HomComplexR (ULift.{v} A) (L⟦n⟧) J)).symm ≪≫
     homComplexTargetShiftIso (ULift.{v} A) (L⟦n⟧) J 0 ≪≫
-    (homComplexShiftIso (ULift.{v} A) L J 0 n).1.symm ≪≫
+    (homComplexShiftIso (ULift.{v} A) L J 0 n).val.symm ≪≫
     eqToIso (congrArg
       (fun k : ℤ => (CategoryTheory.shiftFunctor (Model.Complex (ULift.{v} A)) k).obj
         (HomComplexR (ULift.{v} A) L J))

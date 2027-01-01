@@ -21,12 +21,6 @@ induction for admissible graded modules, and the main result `hilbertFunction_de
 -/
 
 @[expose] public section
--- needed file-wide: `FinModule.cls_eq_of_linearEquiv`, `FinModule.cls_add_of_ses`,
--- `KPrime0.hom_ext`, `xpow_four_term_class` and `hilbertFun_xpow_step_identity` all rewrite
--- through the `FinModule`/`KPrime0` quotient wrappers and the graded-piece subgroup coercions,
--- which only unfold with defeq transparency relaxed.  See also the note before
--- `section MainPieces`, which depends on this option holding for the whole file.
-set_option backward.isDefEq.respectTransparency false
 universe u
 
 namespace Stacks.HilbertFunction.PolynomialQuotient

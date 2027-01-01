@@ -388,10 +388,6 @@ end Envelope
 
 section Compactness
 
--- The localization comparisons below rewrite through `let`-bound functors and instances, so
--- unification has to unfold those definitions.
-set_option backward.isDefEq.respectTransparency false
-
 /-! ### Local smallness of the derived category
 
 A K-injective resolution turns the homomorphisms out of an arbitrary object into homomorphisms of
@@ -911,7 +907,7 @@ theorem isCompactObject_map_of_map_surjective
   have hec : IsColimit ec :=
     (IsColimit.precomposeHomEquiv (Discrete.natIso
         (F := Discrete.functor (fun j => F.obj (K j)))
-        (G := Discrete.functor E) (fun j => e j.as)) _).2
+        (G := Discrete.functor E) (fun j => e j.as)) _).invFun
       (coproductIsCoproduct E)
   let t := hc.coconePointUniqueUpToIso hec
   have ht (j : J) : F.map (Sigma.ι K j) ≫ t.hom = (e j).hom ≫ Sigma.ι E j :=
@@ -937,6 +933,9 @@ public theorem isCompactObject_derived_single
     [HasExactLimitsOfShape (Discrete ℕ) C] [HasCoproducts.{v} C]
     (P : C) [Projective P] [IsCompactObject.{v} P] (n : ℤ) :
     IsCompactObject.{v} ((DerivedCategory.singleFunctor C n).obj P) := by
+  -- `HasCoproducts` is a class since mathlib4#46107: build it from the degreewise
+  -- coproducts of complexes, which instance search finds from those of `C`.
+  have : HasCoproducts.{v} (CochainComplex C ℤ) := ⟨fun _ => inferInstance⟩
   have := isKProjective_single P n
   have := isCompactObject_cochain_single P n
   have := fun J : Type v => preservesColimitsOfShape_discrete_Q (C := C) J
@@ -1106,9 +1105,9 @@ theorem triangEnvelope_eq_isCompactObject_regularModule
     infer_instance
   have : HasCoproducts.{u} (@DerivedCategory (ModuleCat.{u} R) _ _ h₁) := by
     let := h₁
-    exact fun J => hasCoproductsOfShape_derivedCategory J
+    exact ⟨fun J => hasCoproductsOfShape_derivedCategory J⟩
   have : HasCoproducts.{u} (@DerivedCategory (ModuleCat.{u} R) _ _ h₂) :=
-    fun J => hasCoproductsOfShape_derivedCategory J
+    ⟨fun J => hasCoproductsOfShape_derivedCategory J⟩
   let : e.functor.CommShift ℤ := derivedEquivalenceCommShift h₁ h₂
   have : e.functor.IsTriangulated := derivedEquivalence_isTriangulated h₁ h₂
   let := e.commShiftInverse ℤ

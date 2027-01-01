@@ -177,7 +177,7 @@ public theorem Module.faithfullyFlat_of_geometricallyIrreducible (R B : Type u) 
     [GeometricallyIrreducible (Spec.map (ofHom (algebraMap R B)))] :
     Module.FaithfullyFlat R B :=
   have hs : Surjective (Spec.map (ofHom (algebraMap R B))) := inferInstance
-  Module.FaithfullyFlat.of_comap_surjective hs.1
+  Module.FaithfullyFlat.of_comap_surjective hs.surj
 
 /-- **The generic point of the fibre over `r` lies over `r`.** For a flat algebra with
 geometrically irreducible fibres the ideal `rB` contracts to `r`. -/

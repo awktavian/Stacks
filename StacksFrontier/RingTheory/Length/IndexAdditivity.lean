@@ -201,7 +201,7 @@ private theorem exact_kerCompToKer_kerToCokerComp :
   refine le_antisymm (fun y hy => ?_) (fun y hy => ?_)
   · obtain ⟨x, hx⟩ : (y : N) ∈ LinearMap.range f := hy
     refine ⟨⟨x, ?_⟩, Subtype.ext hx⟩
-    simpa only [LinearMap.mem_ker, LinearMap.comp_apply, hx] using y.2
+    simpa only [LinearMap.mem_ker, LinearMap.comp_apply, hx] using y.property
   · obtain ⟨x, rfl⟩ := hy
     exact ⟨(x : M), rfl⟩
 
@@ -309,7 +309,7 @@ public theorem lengthIndex_add_of_ladder
   have hwsurj : Function.Surjective w := fun y => by
     obtain ⟨x, hx⟩ := hv (y : M₃)
     refine ⟨⟨x, ?_⟩, Subtype.ext ?_⟩
-    · rw [hmemW, hx]; exact y.2
+    · rw [hmemW, hx]; exact y.property
     · rw [hwval]; exact hx
   have hwker : LinearMap.ker w = LinearMap.range ι := by
     refine le_antisymm (fun x hx => ?_) (fun x hx => ?_)
@@ -358,7 +358,7 @@ public theorem lengthIndex_add_of_ladder
       obtain ⟨y, hy⟩ := hwker ▸ hxw
       have hya : y ∈ LinearMap.ker a := LinearMap.mem_ker.mpr (by
         rw [← hβι, LinearMap.comp_apply, hy]
-        exact x.2)
+        exact x.property)
       exact ⟨⟨y, hya⟩, Subtype.ext hy⟩
     · obtain ⟨y, rfl⟩ := hx
       refine LinearMap.mem_ker.mpr (Subtype.ext ?_)

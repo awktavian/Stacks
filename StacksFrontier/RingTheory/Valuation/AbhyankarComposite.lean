@@ -128,7 +128,7 @@ theorem relP_of_associated (P : Ideal V) [P.IsPrime] {y z : V}
     (M := P.primeCompl) (Localization.AtPrime P) z, IsLocalization.mk'_eq_iff_eq] at hu
   have h2 := IsLocalization.injective (Localization.AtPrime P) P.primeCompl_le_nonZeroDivisors hu
   simp only [OneMemClass.coe_one, one_mul] at h2
-  exact ⟨a, s, ha, s.2, by rwa [mul_comm]⟩
+  exact ⟨a, s, ha, s.property, by rwa [mul_comm]⟩
 
 variable [ValuationRing V]
 
@@ -281,7 +281,7 @@ theorem exists_linearIndependent_fin [Finite ι] (D : Set (ι → ℚ)) :
     rw [← finrank_span_eq_card hli, hspan, Subtype.range_coe]
   let eqv : Fin (Module.finrank ℚ (Submodule.span ℚ D)) ≃ κ :=
     (Fintype.equivFinOfCardEq hcard).symm
-  exact ⟨fun j => (a (eqv j)).1, fun j => (a (eqv j)).2, hli.comp eqv eqv.injective⟩
+  exact ⟨fun j => (a (eqv j)).val, fun j => (a (eqv j)).property, hli.comp eqv eqv.injective⟩
 
 end LinearAlgebra
 

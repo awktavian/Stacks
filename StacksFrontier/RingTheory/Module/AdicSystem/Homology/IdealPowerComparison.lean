@@ -74,7 +74,7 @@ private lemma transition_mk {A : Type u} [CommRing A]
     (I : Ideal A) (α : K →ₗ[A] L) (β : L →ₗ[A] M)
     (m n : ℕ) (h : n ≤ m) (y : cycles I β m) :
     transition I α β m n h (Submodule.Quotient.mk y) =
-      Submodule.Quotient.mk (⟨y, cycles_mono I β h y.2⟩ : cycles I β n) := by
+      Submodule.Quotient.mk (⟨y, cycles_mono I β h y.property⟩ : cycles I β n) := by
   apply Submodule.mapQ_apply
 
 private lemma transition_id {A : Type u} [CommRing A]
@@ -116,7 +116,7 @@ private lemma transition_mk_restrict {A : Type u} [CommRing A]
     (I : Ideal A) (α : K →ₗ[A] L) (β : L →ₗ[A] M)
     (k m n : ℕ) (hmk : m ≤ k) (hnm : n ≤ m) (y : cycles I β k) :
     transition I α β m n hnm
-        (Submodule.Quotient.mk (⟨y, cycles_mono I β hmk y.2⟩ : cycles I β m)) =
+        (Submodule.Quotient.mk (⟨y, cycles_mono I β hmk y.property⟩ : cycles I β m)) =
       transition I α β k n (hnm.trans hmk) (Submodule.Quotient.mk y) := by
   rw [← transition_mk I α β k m hmk y, transition_transition]
 
@@ -182,7 +182,7 @@ private def toPower {A : Type u} [CommRing A]
     induction z using Submodule.Quotient.induction_on with
     | _ y =>
       rw [transition_mk]
-      exact mkQ_mem_smul_top I α β _ (cycle0_mem_power I β _ y.1 y.2.1 (hc y.2)))
+      exact mkQ_mem_smul_top I α β _ (cycle0_mem_power I β _ y.val y.property.1 (hc y.property)))
 
 private abbrev powerSource {A : Type u} [CommRing A]
     {K : Type v} {L : Type w} {M : Type x}
@@ -199,7 +199,7 @@ private def sourceToPower {A : Type u} [CommRing A]
     powerSource I α β n →ₗ[A]
       ↥(I ^ n • (⊤ : Submodule A (homology I α β 0))) :=
   LinearMap.codRestrict _ ((boundaries I α β 0).mkQ.domRestrict _)
-    (fun z => mkQ_mem_smul_top I α β n z.2)
+    (fun z => mkQ_mem_smul_top I α β n z.property)
 
 private lemma sourceToPower_surjective {A : Type u} [CommRing A]
     {K : Type v} {L : Type w} {M : Type x}
@@ -208,13 +208,13 @@ private lemma sourceToPower_surjective {A : Type u} [CommRing A]
     (I : Ideal A) (α : K →ₗ[A] L) (β : L →ₗ[A] M) (n : ℕ) :
     Function.Surjective (sourceToPower I α β n) := by
   intro z
-  have hz := z.2
+  have hz := z.property
   have hmap : Submodule.map (boundaries I α β 0).mkQ
       (I ^ n • (⊤ : Submodule A (cycles I β 0))) =
       I ^ n • (⊤ : Submodule A (homology I α β 0)) := by
     rw [Submodule.map_smul'', Submodule.map_top,
       LinearMap.range_eq_top.mpr (Submodule.mkQ_surjective _)]
-  have hz' : z.1 ∈ Submodule.map (boundaries I α β 0).mkQ
+  have hz' : z.val ∈ Submodule.map (boundaries I α β 0).mkQ
       (I ^ n • (⊤ : Submodule A (cycles I β 0))) := by
     simpa only [hmap] using hz
   rcases hz' with ⟨y, hy, hyz⟩
@@ -226,9 +226,9 @@ private def sourceToLevelInclusion {A : Type u} [CommRing A]
     [Module A K] [Module A L] [Module A M]
     (I : Ideal A) (α : K →ₗ[A] L) (β : L →ₗ[A] M) (c n : ℕ) :
     powerSource I α β n →ₗ[A] cycles I β (n - c) :=
-  { toFun := fun z => ⟨z.1.1, z.1.2.1,
+  { toFun := fun z => ⟨z.val.val, z.val.property.1,
       Submodule.smul_mono (Ideal.pow_le_pow_right (Nat.sub_le n c)) le_top
-        (coe_mem_smul_ker I β n z.2)⟩
+        (coe_mem_smul_ker I β n z.property)⟩
     map_add' := fun _ _ => rfl
     map_smul' := fun (r : A) (z : powerSource I α β n) => by
       apply Subtype.ext
@@ -253,14 +253,14 @@ private lemma source_kernel_le {A : Type u} [CommRing A]
       LinearMap.ker (sourceToLevel I α β c n) := by
   intro z hz
   rw [LinearMap.mem_ker] at hz ⊢
-  have hzD0 : (z.1.1 : L) ∈ LinearMap.range α := by
+  have hzD0 : (z.val.val : L) ∈ LinearMap.range α := by
     have := congrArg Subtype.val hz
-    change (boundaries I α β 0).mkQ z.1 = 0 at this
+    change (boundaries I α β 0).mkQ z.val = 0 at this
     rw [← LinearMap.mem_ker, Submodule.ker_mkQ] at this
-    change (z.1.1 : L) ∈ Submodule.map α (I ^ 0 • (⊤ : Submodule A K)) at this
+    change (z.val.val : L) ∈ Submodule.map α (I ^ 0 • (⊤ : Submodule A K)) at this
     simpa using this
   have hzAR := hb ⟨hzD0,
-    Submodule.smul_mono le_rfl le_top (coe_mem_smul_ker I β n z.2)⟩
+    Submodule.smul_mono le_rfl le_top (coe_mem_smul_ker I β n z.property)⟩
   rw [← Submodule.map_top,
     ← Submodule.map_smul'' (I ^ (n - c)) (⊤ : Submodule A K) α] at hzAR
   change (boundaries I α β (n - c)).mkQ (sourceToLevelInclusion I α β c n z) = 0
@@ -312,17 +312,17 @@ private lemma fromPower_apply_of_cycle {A : Type u} [CommRing A]
     (hb : LinearMap.range α ⊓ (I ^ n • (⊤ : Submodule A L)) ≤
       I ^ (n - c) • LinearMap.range α)
     (z : ↥(I ^ n • (⊤ : Submodule A (homology I α β 0))))
-    (y : cycles I β n) (hy : y.1 ∈ I ^ n • LinearMap.ker β)
+    (y : cycles I β n) (hy : y.val ∈ I ^ n • LinearMap.ker β)
     (hzy : (z : homology I α β 0) =
       transition I α β n 0 (Nat.zero_le n) (Submodule.Quotient.mk y)) :
     fromPower I α β c n hn hb z =
       transition I α β n (n - c) (Nat.sub_le n c) (Submodule.Quotient.mk y) := by
-  let y0 : cycles I β 0 := ⟨y.1, y.2.1, by simp⟩
+  let y0 : cycles I β 0 := ⟨y.val, y.property.1, by simp⟩
   let s : powerSource I α β n :=
-    ⟨y0, cycle0_mem_power I β n y.1 y.2.1 hy⟩
+    ⟨y0, cycle0_mem_power I β n y.val y.property.1 hy⟩
   have hs : z = sourceToPower I α β n s := by
     apply Subtype.ext
-    change z.1 = (boundaries I α β 0).mkQ y0
+    change z.val = (boundaries I α β 0).mkQ y0
     rw [hzy, transition_mk]
     rfl
   subst z
@@ -345,11 +345,11 @@ private lemma exists_cycle_of_mem_smul {A : Type u} [CommRing A]
     [Module A K] [Module A L] [Module A M]
     (I : Ideal A) (α : K →ₗ[A] L) (β : L →ₗ[A] M) (n : ℕ)
     (z : ↥(I ^ n • (⊤ : Submodule A (homology I α β 0)))) :
-    ∃ y : cycles I β n, y.1 ∈ I ^ n • LinearMap.ker β ∧
+    ∃ y : cycles I β n, y.val ∈ I ^ n • LinearMap.ker β ∧
       (z : homology I α β 0) =
         transition I α β n 0 (Nat.zero_le n) (Submodule.Quotient.mk y) := by
   obtain ⟨s, rfl⟩ := sourceToPower_surjective I α β n z
-  refine ⟨sourceToCycle I α β n s, coe_mem_smul_ker I β n s.2, ?_⟩
+  refine ⟨sourceToCycle I α β n s, coe_mem_smul_ker I β n s.property, ?_⟩
   rw [transition_mk]
   rfl
 
@@ -426,7 +426,7 @@ public theorem homologyIdealPowers_proIsomorphic
       (∀ (k m n : ℕ) (hkm : m ≤ k) (hmn : n ≤ m),
         (τ m n hmn).comp (τ k m hkm) = τ k n (hmn.trans hkm)) ∧
       (∀ (m n : ℕ) (hmn : n ≤ m) (y : P m),
-        ∃ z : P n, z.1 = y.1 ∧
+        ∃ z : P n, z.val = y.val ∧
           τ m n hmn (Submodule.Quotient.mk y : H m) =
             (Submodule.Quotient.mk z : H n)) ∧
       ∃ c : ℕ, 0 < c ∧
@@ -439,7 +439,7 @@ public theorem homologyIdealPowers_proIsomorphic
               τ n 0 (Nat.zero_le n) z) ∧
           (∀ (n : ℕ) (hn : c ≤ n)
             (z : ↥(I ^ n • (⊤ : Submodule A (H 0)))) (y : P n),
-            y.1 ∈ I ^ n • LinearMap.ker β →
+            y.val ∈ I ^ n • LinearMap.ker β →
             (z : H 0) = τ n 0 (Nat.zero_le n) (Submodule.Quotient.mk y : H n) →
             ψ n hn z = τ n (n - c) (Nat.sub_le n c)
               (Submodule.Quotient.mk y : H n)) ∧
@@ -452,7 +452,7 @@ public theorem homologyIdealPowers_proIsomorphic
           (∀ (n : ℕ) (hn : 2 * c ≤ n)
             (z : ↥(I ^ n • (⊤ : Submodule A (H 0)))),
             (((ρ (n - c) (by omega) (ψ n (by omega) z) :
-                ↥(I ^ ((n - c) - c) • (⊤ : Submodule A (H 0)))) : H 0) = z.1)) ∧
+                ↥(I ^ ((n - c) - c) • (⊤ : Submodule A (H 0)))) : H 0) = z.val)) ∧
           (∀ (n : ℕ) (hn : 2 * c ≤ n) (z : H n),
             ψ (n - c) (by omega) (ρ n (by omega) z) =
               τ n ((n - c) - c) (by omega) z) ∧
@@ -479,7 +479,7 @@ public theorem homologyIdealPowers_proIsomorphic
   · intro k m n hkm hmn
     exact transition_comp I α β k m n hkm hmn
   · intro m n hmn y
-    exact ⟨⟨y.1, cycles_mono I β hmn y.2⟩, rfl,
+    exact ⟨⟨y.val, cycles_mono I β hmn y.property⟩, rfl,
       transition_mk I α β m n hmn y⟩
   · obtain ⟨c₁, hc₁, h₁⟩ := artinRees_le I (LinearMap.range α)
     obtain ⟨c₂, hc₂, h₂⟩ := artinRees_le I (LinearMap.ker β)
@@ -503,8 +503,8 @@ public theorem homologyIdealPowers_proIsomorphic
           fromPower I α β c n hn (hb n hn) z' := by
       intro m n hmn hm hn z z' hzz'
       obtain ⟨y, hy, hzm⟩ := exists_cycle_of_mem_smul I α β m z
-      let yn : cycles I β n := ⟨y.1, cycles_mono I β hmn y.2⟩
-      have hyn : yn.1 ∈ I ^ n • LinearMap.ker β :=
+      let yn : cycles I β n := ⟨y.val, cycles_mono I β hmn y.property⟩
+      have hyn : yn.val ∈ I ^ n • LinearMap.ker β :=
         (Submodule.smul_mono (Ideal.pow_le_pow_right hmn) le_rfl) hy
       have hzn : (z' : homology I α β 0) =
           transition I α β n 0 (Nat.zero_le n) (Submodule.Quotient.mk yn) := by
@@ -523,14 +523,14 @@ public theorem homologyIdealPowers_proIsomorphic
           (fromPower I α β c n (by omega) (hb n (by omega)) z) :
             ↥(I ^ ((n - c) - c) •
               (⊤ : Submodule A (homology I α β 0)))) :
-                homology I α β 0) = z.1) := by
+                homology I α β 0) = z.val) := by
       intro n hn z
       have hn₁ : c ≤ n := by omega
       have hn₂ : c ≤ n - c := by omega
       obtain ⟨y, hy, hz⟩ := exists_cycle_of_mem_smul I α β n z
       have hψ := fromPower_apply_of_cycle I α β c n hn₁ (hb n hn₁) z y hy hz
       change transition I α β (n - c) 0 (Nat.zero_le (n - c))
-          (fromPower I α β c n hn₁ (hb n hn₁) z) = z.1
+          (fromPower I α β c n hn₁ (hb n hn₁) z) = z.val
       rw [hψ, transition_transition]
       exact hz.symm
     have psi_rho : ∀ (n : ℕ) (hn : 2 * c ≤ n)
@@ -544,9 +544,9 @@ public theorem homologyIdealPowers_proIsomorphic
       induction z using Submodule.Quotient.induction_on with
       | _ y =>
         let y' : cycles I β (n - c) :=
-          ⟨y.1, cycles_mono I β (Nat.sub_le n c) y.2⟩
-        have hy' : y'.1 ∈ I ^ (n - c) • LinearMap.ker β :=
-          hk n hn₁ y.2
+          ⟨y.val, cycles_mono I β (Nat.sub_le n c) y.property⟩
+        have hy' : y'.val ∈ I ^ (n - c) • LinearMap.ker β :=
+          hk n hn₁ y.property
         have hzy : ((toPower I α β c n hn₁ (hk n hn₁)
             (Submodule.Quotient.mk y) :
               ↥(I ^ (n - c) • (⊤ : Submodule A (homology I α β 0)))) :
@@ -636,9 +636,9 @@ public theorem homologyIdealPowers_proIsomorphic
         induction z using Submodule.Quotient.induction_on with
         | _ y =>
           let y' : cycles I β (m + c) :=
-            ⟨y.1, cycles_mono I β (by omega : m + c ≤ (m + c) + c) y.2⟩
-          have hy' : y'.1 ∈ I ^ (m + c) • LinearMap.ker β := by
-            have hy := hk ((m + c) + c) (by omega) y.2
+            ⟨y.val, cycles_mono I β (by omega : m + c ≤ (m + c) + c) y.property⟩
+          have hy' : y'.val ∈ I ^ (m + c) • LinearMap.ker β := by
+            have hy := hk ((m + c) + c) (by omega) y.property
             simpa only [Nat.add_sub_cancel_right] using hy
           have hz :
               ((forward (m + c) (Submodule.Quotient.mk y) :

@@ -368,14 +368,14 @@ theorem isomorphism_of_flat_surjective_087P
   -- Step 4: Nakayama gives JSq = ⊥.
   -- ISq lies in the Jacobson radical of Sq (= the maximal ideal of the local ring Sq,
   -- since ISq ≤ q·Sq = maximal ideal), and JSq is f.g., so JSq = ISq • JSq forces JSq = ⊥.
-  have hISqJac : (ISq I (S := S) Sq) ≤ (⊥ : Ideal Sq).jacobson := by
+  have hISqJac : (ISq I (S := S) Sq) ≤ Ring.jacobson Sq := by
     have : IsLocalRing Sq := IsLocalization.AtPrime.isLocalRing Sq q
-    rw [IsLocalRing.jacobson_eq_maximalIdeal (⊥ : Ideal Sq) bot_ne_top,
+    rw [IsLocalRing.ringJacobson_eq_maximalIdeal,
       ← IsLocalization.AtPrime.map_eq_maximalIdeal (Rₚ := Sq) (p := q)]
     unfold ISq
     exact Ideal.map_mono hIq
   have hJSqbot : J.map (algebraMap S Sq) = ⊥ :=
-    Submodule.eq_bot_of_le_smul_of_le_jacobson_bot
+    Submodule.eq_bot_of_le_smul_of_le_jacobson
       (ISq I (S := S) Sq) (J.map (algebraMap S Sq)) (hJfg.map _) hflateq hISqJac
   -- Step 5: extract g ∉ q annihilating J.
   -- Each x ∈ J maps to 0 in Sq (since JSq = ⊥), hence is killed by some s ∉ q.

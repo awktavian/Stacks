@@ -40,7 +40,12 @@ which is the conclusion the principal case obtains by dividing by `a ^ c`. The p
 
 ## Main results
 
-* `Rig.exists_algHom_lift_of_dualSituation`: **Stacks 0GAQ**.
+* `Rig.exists_algHom_lift_of_dualSituation'`: Stacks 0GAQ with the blowup cohomology carried as
+  a family of `DualSituation`s and the duality input of Tag 0GAC carried as `hdual`, at the level
+  `n - (2+D)c`. The registration of Stacks 0GAQ, unconditional and at the source's precision, is
+  `Rig.exists_algHom_lift` in `StacksFrontier/RingTheory/Rig/LiftingUniformitySource.lean`.
+* `Rig.exists_algHom_lift_of_dualSituation`: the same with the family indexed by every `m : ℕ`,
+  which is an empty type for `c ≥ 1` (see the implementation notes).
 
 Auxiliary, and reusable:
 
@@ -110,8 +115,8 @@ public theorem partialDerivative_mul {A : Type u} [CommRing A] (I : Ideal A) {σ
     partialDerivative I i (x * y)
       = x * partialDerivative I i y + y * partialDerivative I i x := by
   refine Subtype.ext (funext fun n => ?_)
-  change MvPolynomial.pderiv i (x.1 n * y.1 n)
-    = x.1 n * MvPolynomial.pderiv i (y.1 n) + y.1 n * MvPolynomial.pderiv i (x.1 n)
+  change MvPolynomial.pderiv i (x.val n * y.val n)
+    = x.val n * MvPolynomial.pderiv i (y.val n) + y.val n * MvPolynomial.pderiv i (x.val n)
   rw [MvPolynomial.pderiv_mul]
   ring
 
@@ -126,10 +131,10 @@ Tag 0GAD provides for the two-term complex `[M → (C/IᵐC)ʳ]`, and the only i
 by `a ^ c` in `exists_divided_obstruction_of_extension`. -/
 public def ExtendsAtLevel {C : Type u} [CommRing C] (JC : Ideal C) (m g c r : ℕ) (hgm : g ≤ m) :
     Prop :=
-  ∀ (M : ANCModule JC m c) (D : M.1 →ₗ[C ⧸ JC ^ m] (Fin r → C ⧸ JC ^ m)),
+  ∀ (M : ANCModule JC m c) (D : M.val →ₗ[C ⧸ JC ^ m] (Fin r → C ⧸ JC ^ m)),
     (∀ a ∈ Ideal.map (Ideal.Quotient.mk (JC ^ m)) (JC ^ c),
-      ∃ h : (Fin r → C ⧸ JC ^ m) →ₗ[C ⧸ JC ^ m] M.1, ∀ z, h (D z) = a • z) →
-    ∀ φ : resModule JC m M.1 →ₗ[C] powQuot JC m m,
+      ∃ h : (Fin r → C ⧸ JC ^ m) →ₗ[C ⧸ JC ^ m] M.val, ∀ z, h (D z) = a • z) →
+    ∀ φ : resModule JC m M.val →ₗ[C] powQuot JC m m,
       ∃ Λ : (Fin r → C ⧸ JC ^ m) →ₗ[C] powQuot JC g m,
         ∀ z, Λ (D z) = powQuotLe JC hgm (φ z)
 
@@ -140,7 +145,7 @@ public theorem extendsAtLevel_of_dualSituation {C : Type u} [CommRing C] [IsNoet
     (hgf : g + c = f) (hk : max S.d 1 = k + 1) (he : f + k * c = e) (hem : e + 2 * c = m)
     (hq : S.q₀ ≤ f)
     (hdual : ∀ (M : ANCModule JC m c)
-        (φ : resModule JC m M.1 →ₗ[C] powQuot JC m m),
+        (φ : resModule JC m M.val →ₗ[C] powQuot JC m m),
       ∃ σ' : S.H M.dual 0 (e : ℤ),
         S.ev M e (hq.trans (Nat.le.intro he)) σ'
           = (powQuotLe JC (Nat.le.intro hem)).comp φ) :
@@ -166,7 +171,7 @@ public theorem extendsAtLevel_of_dualSituation {C : Type u} [CommRing C] [IsNoet
         rw [hv]
         exact (congrArg (ψs j) ((hmaps j).map_smul (Ideal.Quotient.mk (JC ^ m) t) v)).trans
           ((ψs j).map_smul t (hmaps j v)) }, fun z₀ => ?_⟩
-  let z : resModule JC m MANC.1 := z₀
+  let z : resModule JC m MANC.val := z₀
   have h0 := LinearMap.congr_fun hsum z
   have hsumapp : (∑ j : Fin N, (powQuotSmul JC (ha j) hgf).comp (ψs j)) z
       = ∑ j : Fin N, powQuotSmul JC (ha j) hgf ((ψs j) z) :=
@@ -249,7 +254,7 @@ public theorem exists_divided_obstruction_of_extension
       rw [h1, map_add, ihp _, ihq _, add_zero]
   -- the obstruction homomorphism `M → IᵐC / I^{2m}C`
   let jhom : (Jid : Submodule Rs Rs) →+ (JC ^ m : Ideal C) :=
-    AddMonoidHom.mk' (fun x => ⟨ψ (x : Rs), hψJ (x : Rs) x.2⟩)
+    AddMonoidHom.mk' (fun x => ⟨ψ (x : Rs), hψJ (x : Rs) x.property⟩)
       (fun x y => Subtype.ext (map_add ψ (x : Rs) (y : Rs)))
   let ω : (Jid : Submodule Rs Rs) →ₗ[Rs] powQuot JC m m :=
     { toFun := fun x => (powSub JC m m).mkQ (jhom x)
@@ -280,7 +285,7 @@ public theorem exists_divided_obstruction_of_extension
         change Ideal.Quotient.mk (JC ^ m) (ψ (der i (a * (x : Rs))))
           = (RingHom.id Rs) a • (fun j => Ideal.Quotient.mk (JC ^ m) (ψ (der j (x : Rs)))) i
         rw [hleib, map_add, map_add, map_mul, map_mul, map_mul, map_mul,
-          (Ideal.Quotient.eq_zero_iff_mem).mpr (hψJ (x : Rs) x.2), zero_mul, add_zero,
+          (Ideal.Quotient.eq_zero_iff_mem).mpr (hψJ (x : Rs) x.property), zero_mul, add_zero,
           RingHom.id_apply]
         change _ = (algebraMap Rs (C ⧸ JC ^ m) a) * _
         rw [halg] }
@@ -349,12 +354,11 @@ public theorem exists_divided_obstruction_of_extension
         AlgHom.commutes, IsScalarTower.algebraMap_apply A C (C ⧸ JC ^ m) a,
         Ideal.Quotient.algebraMap_eq]
     intro z
-    induction z using TensorProduct.induction_on with
-    | zero => simp
+    induction z using TensorProduct.inductionOn with
     | tmul y x =>
       have hy : y ⊗ₜ[Rs] x = y • ((1 : C ⧸ JC ^ m) ⊗ₜ[Rs] x) := by
         rw [TensorProduct.smul_tmul', smul_eq_mul, mul_one]
-      rw [hy, map_smul, map_smul, hbase (x : Rs) x.2, smul_comm]
+      rw [hy, map_smul, map_smul, hbase (x : Rs) x.property, smul_comm]
     | add z₁ z₂ h₁ h₂ => rw [map_add, map_add, h₁, h₂, smul_add]
   -- the same for an arbitrary element of `I^cC`
   have hret : ∀ a ∈ (JC ^ c : Ideal C), ∃ h : (Fin r → C ⧸ JC ^ m) →ₗ[C ⧸ JC ^ m]
@@ -394,11 +398,11 @@ public theorem exists_divided_obstruction_of_extension
     exact FactorsThroughProj.mk' D h (LinearMap.ext fun z => (hh z).symm)
   let MANC : ANCModule JC m c :=
     ⟨ModuleCat.of (C ⧸ JC ^ m) ((C ⧸ JC ^ m) ⊗[Rs] (Jid : Submodule Rs Rs)), hANC⟩
-  let φ : resModule JC m MANC.1 →ₗ[C] powQuot JC m m :=
+  let φ : resModule JC m MANC.val →ₗ[C] powQuot JC m m :=
     toResHom JC m m (ModuleCat.ofHom φR)
   -- the extension of the twisted obstruction along `D`
   have hret' : ∀ ā ∈ Ideal.map (Ideal.Quotient.mk (JC ^ m)) (JC ^ c),
-      ∃ h : (Fin r → C ⧸ JC ^ m) →ₗ[C ⧸ JC ^ m] MANC.1, ∀ z, h (D z) = ā • z := by
+      ∃ h : (Fin r → C ⧸ JC ^ m) →ₗ[C ⧸ JC ^ m] MANC.val, ∀ z, h (D z) = ā • z := by
     intro ā hā
     obtain ⟨a, ha, rfl⟩ :=
       (Ideal.mem_map_iff_of_surjective _ Ideal.Quotient.mk_surjective).1 hā
@@ -417,7 +421,7 @@ public theorem exists_divided_obstruction_of_extension
   -- read off the `δᵢ`
   choose y hy using fun i : Fin r =>
     (powSub JC g m).mkQ_surjective (LamHom (Pi.single i 1))
-  refine ⟨fun i => (y i : C), fun i => (y i).2, ?_⟩
+  refine ⟨fun i => (y i : C), fun i => (y i).property, ?_⟩
   intro x hx
   have hDsingle : D ((1 : C ⧸ JC ^ m) ⊗ₜ[Rs] (⟨x, hx⟩ : (Jid : Submodule Rs Rs)))
       = ∑ i : Fin r, (Ideal.Quotient.mk (JC ^ m) (ψ (der i x))) •
@@ -456,7 +460,7 @@ public theorem exists_divided_obstruction_of_extension
         - ∑ i : Fin r, (ψ (der i x)) • y i)
       = ⟨ψ x - ∑ i : Fin r, ψ (der i x) * ((y i : C)),
         Ideal.sub_mem _ (Ideal.pow_le_pow_right hgm (hψJ x hx))
-          (Ideal.sum_mem _ fun i _ => Ideal.mul_mem_left _ _ (y i).2)⟩ := by
+          (Ideal.sum_mem _ fun i _ => Ideal.mul_mem_left _ _ (y i).property)⟩ := by
     refine Subtype.ext ?_
     push_cast
     simp [smul_eq_mul]
@@ -493,7 +497,7 @@ public theorem exists_divided_obstruction_core
     (hgf : g + c = f) (hk : max S.d 1 = k + 1) (he : f + k * c = e) (hem : e + 2 * c = m)
     (hq : S.q₀ ≤ f)
     (hdual : ∀ (M : ANCModule JC m c)
-        (φ : resModule JC m M.1 →ₗ[C] powQuot JC m m),
+        (φ : resModule JC m M.val →ₗ[C] powQuot JC m m),
       ∃ σ' : S.H M.dual 0 (e : ℤ),
         S.ev M e (hq.trans (Nat.le.intro he)) σ'
           = (powQuotLe JC (Nat.le.intro hem)).comp φ)
@@ -683,7 +687,15 @@ public theorem exists_algHom_lift_of_extension
     simpa using
       ((I.map (algebraMap A C)) ^ (n - o)).neg_mem (hφdiff z)
 
-/-- **Stacks 0GAQ**, with the precision of the conclusion corrected as in the library's Tag 0GAD.
+/-- **A conditional form of Stacks 0GAQ**, with the family of `DualSituation`s indexed by every
+`m : ℕ`. This is not the registration of Stacks 0GAQ: that is `Rig.exists_algHom_lift`
+(`StacksFrontier/RingTheory/Rig/LiftingUniformitySource.lean`), which states the source's lemma at
+the source's precision with `d` and `q₀` computed from the blowup and no carried input.
+
+**This form has content only for `c = 0`.** A `DualSituation C (I C) m c` carries
+`ModuleSituation.exponent_le : c ≤ m`, so for `c ≥ 1` the hypothesis `S` would at `m = 0`
+prove `c ≤ 0`: its type is empty and the statement asserts nothing. The form indexed by the
+thicknesses `m ≥ c` is `Rig.exists_algHom_lift_of_dualSituation'`, from which this one follows.
 
 Let `A` be a Noetherian ring, `I ⊆ A` an ideal, `B` an object of the category of Stacks 0AL4 for
 `(A, I)` with a completed polynomial presentation `P`, and suppose `I ^ c` annihilates
@@ -746,7 +758,7 @@ public theorem exists_algHom_lift_of_dualSituation'
     (hdual : ∀ (m e : ℕ) (hm : c ≤ m) (_ : n ≤ m) (hem : e + 2 * c = m)
       (hq : (S m hm).q₀ ≤ e)
       (M : ANCModule (I.map (algebraMap A C)) m c)
-      (φ : resModule (I.map (algebraMap A C)) m M.1 →ₗ[C]
+      (φ : resModule (I.map (algebraMap A C)) m M.val →ₗ[C]
         powQuot (I.map (algebraMap A C)) m m),
       ∃ σ' : (S m hm).H M.dual 0 (e : ℤ),
         (S m hm).ev M e hq σ'
@@ -801,11 +813,6 @@ carries the blowup cohomology of Tag 0GAA, which the library does not build from
 the section of `p^*(M^∨)` at level `m - 2c` obtained by factoring through
 `can : p^*(M^∨) → (p^*M)^∨`, whose kernel and cokernel being scheme theoretically supported on
 `Y_c` is not available. Nothing else is assumed. -/
-@[stacks 0GAQ "with the conclusion at precision I^{n-(2+D)c}, D = max(d,1) -- the level the \
-library's Tag 0GAD reaches -- in place of the source's I^{n-(1+d)c}, and with n > 2(2+D)c for the \
-source's n > 2(1+d)c; the Ext hypothesis is used through Tag 0GAP's cokernel form and Tag 0GAC, \
-so Tags 0E1W, 0G9G and 0GAD are not invoked; carries 0GAC's open duality input as `hdual`, and \
-d, q₀ as a family `S` of DualSituations with m-independent invariants"]
 public theorem exists_algHom_lift_of_dualSituation
     {I : Ideal A} (B : AdicFiniteTypeAlgebra.{u, v} A I)
     (P : CompletedPolynomialPresentation I B) (c : ℕ)
@@ -822,7 +829,7 @@ public theorem exists_algHom_lift_of_dualSituation
     (n : ℕ) (hn₁ : q₀ + (k + 2) * c ≤ n) (hn₂ : 2 * ((k + 3) * c) < n)
     (hdual : ∀ (m e : ℕ) (_ : n ≤ m) (hem : e + 2 * c = m) (hq : (S m).q₀ ≤ e)
       (M : ANCModule (I.map (algebraMap A C)) m c)
-      (φ : resModule (I.map (algebraMap A C)) m M.1 →ₗ[C]
+      (φ : resModule (I.map (algebraMap A C)) m M.val →ₗ[C]
         powQuot (I.map (algebraMap A C)) m m),
       ∃ σ' : (S m).H M.dual 0 (e : ℤ),
         (S m).ev M e hq σ'

@@ -121,7 +121,7 @@ private lemma le_span_sup_sq_of_span_toCotangent_eq_top
     convert this using 1
     simp only [K, Submodule.map_span, ← Set.range_comp, Function.comp_def,
       Submodule.subtype_apply]
-  · rw [← Ideal.toCotangent_eq_zero I ⟨x - y, I.sub_mem hx y.2⟩]
+  · rw [← Ideal.toCotangent_eq_zero I ⟨x - y, I.sub_mem hx y.property⟩]
     change I.toCotangent (⟨x, hx⟩ - y) = 0
     rw [map_sub, hxy, sub_self]
 
@@ -131,14 +131,14 @@ private lemma eq_span_of_span_toCotangent_eq_top
     (hv : Submodule.span (A ⧸ J) (Set.range fun i => J.toCotangent (v i)) = ⊤) :
     J = Ideal.span (Set.range fun i => (v i : A)) := by
   have hle := le_span_sup_sq_of_span_toCotangent_eq_top J v hv
-  have hjac : J ≤ Ideal.jacobson (⊥ : Ideal A) := by
-    rw [IsLocalRing.jacobson_eq_maximalIdeal _ bot_ne_top]
+  have hjac : J ≤ Ring.jacobson A := by
+    rw [IsLocalRing.ringJacobson_eq_maximalIdeal]
     exact IsLocalRing.le_maximalIdeal hJ
   have hgen : J ≤ Ideal.span (Set.range fun i => (v i : A)) := by
-    apply Submodule.le_of_le_smul_of_le_jacobson_bot
+    apply Submodule.le_of_le_smul_of_le_jacobson
       (IsNoetherian.noetherian J) hjac
     simpa only [Ideal.smul_eq_mul, pow_two] using hle
-  exact le_antisymm hgen (Ideal.span_le.mpr (Set.range_subset_iff.mpr fun i => (v i).2))
+  exact le_antisymm hgen (Ideal.span_le.mpr (Set.range_subset_iff.mpr fun i => (v i).property))
 
 private lemma projective_cotangent_map {A B : Type*} [CommRing A] [CommRing B]
     [Algebra A B] [Module.Flat A B] (I : Ideal A)
@@ -215,11 +215,12 @@ private lemma common_numerators (I : Ideal R) (S : Submonoid R) {n : ℕ}
   have hrep (i : Fin n) : ∃ a : I, ∃ t : S,
       algebraMap R (Localization S) (a : R) =
         (v i : Localization S) * algebraMap R (Localization S) (t : R) := by
-    obtain ⟨⟨a, t⟩, heq⟩ := (IsLocalization.mem_map_algebraMap_iff S (Localization S)).mp (v i).2
+    obtain ⟨⟨a, t⟩, heq⟩ := (IsLocalization.mem_map_algebraMap_iff S (Localization S)).mp (v
+        i).property
     exact ⟨a, t, heq.symm⟩
   choose a t ht using hrep
   choose u hu using exists_prod_eq_mul t
-  let f (i : Fin n) : I := ⟨(u i : R) * (a i : R), I.mul_mem_left _ (a i).2⟩
+  let f (i : Fin n) : I := ⟨(u i : R) * (a i : R), I.mul_mem_left _ (a i).property⟩
   refine ⟨∏ i, t i, f, fun i => ?_⟩
   dsimp [f]
   rw [map_mul, ht i, hu i, map_mul]
@@ -372,7 +373,7 @@ public theorem isRegular_of_projectiveDimension_ne_top_of_isFiniteLocallyFree_co
   obtain ⟨r, f, hreg, hgen⟩ :=
     exists_regular_generators_from_base_atPrime I p hIP hpd hproj
   let K : Ideal R := Ideal.span (Set.range fun i : Fin r => (f i : R))
-  have hKI : K ≤ I := Ideal.span_le.mpr (Set.range_subset_iff.mpr fun i => (f i).2)
+  have hKI : K ≤ I := Ideal.span_le.mpr (Set.range_subset_iff.mpr fun i => (f i).property)
   have heq : I.map (algebraMap R (Localization.AtPrime p)) =
       K.map (algebraMap R (Localization.AtPrime p)) := by
     simpa only [K, Ideal.map_span, ← Set.range_comp, Function.comp_def,

@@ -283,7 +283,7 @@ theorem exists_isWeaklyUnramified_algebraMap_fieldRange_eq_of_isSeparable {A : T
       obtain ⟨g, rfl⟩ := exists_aeval_eq_of_adjoin_eq_top
         (AdjoinRoot.adjoin_residue_root_eq_top (P := P)) z
       rw [hcalc g, IntermediateField.mem_toSubfield]
-      exact (aeval α g).2
+      exact (aeval α g).property
     · obtain ⟨g, hg⟩ := exists_aeval_eq_of_adjoin_eq_top htopE
         (⟨y, (IntermediateField.mem_toSubfield E y).mp hy⟩ : E)
       exact RingHom.mem_fieldRange.mpr

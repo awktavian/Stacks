@@ -307,7 +307,7 @@ private theorem comp_of_graded {R : Type u} {M : Type v} {N : Type w}
     | zero => simp
     | of j y =>
         rw [DirectSum.decompose_symm_of]
-        rw [show f (y : M) = ((⟨f y, hf j y y.2⟩ : gN j) : N) from rfl]
+        rw [show f (y : M) = ((⟨f y, hf j y y.property⟩ : gN j) : N) from rfl]
         rw [DirectSum.decompose_coe, DirectSum.of_apply, DirectSum.of_apply]
         by_cases h : j = i
         · subst h

@@ -108,16 +108,16 @@ theorem range_changeOfSupport_eq_localizationKernel
     obtain ⟨J, y, hy, hyD⟩ := exists_closedSupport_representative_annihilated.{u, v} A T hT K i x
       (LinearMap.ker (LinearMap.toSpanSingleton A _ x)) fun _ ha => ha
     obtain ⟨f, hfD, hadm⟩ := exists_mem_zeroLocus_inter_subset_nonminimalPrimes T
-      (OrderDual.ofDual J).1 (LinearMap.ker (LinearMap.toSpanSingleton A _ x))
-      (OrderDual.ofDual J).2 fun p hp _ hDP => by
+      (OrderDual.ofDual J).val (LinearMap.ker (LinearMap.toSpanSingleton A _ x))
+      (OrderDual.ofDual J).property fun p hp _ hDP => by
         obtain ⟨a, ha⟩ := (IsLocalizedModule.eq_zero_iff p.asIdeal.primeCompl
           (ModuleCat.localizedModuleMkLinearMap _ p.asIdeal.primeCompl)).mp (hx p hp)
         exact a.property (hDP ha)
     obtain ⟨z, hz⟩ :=
-      exists_closedSupport_principal_lift.{u, v} A (OrderDual.ofDual J).1 f K i y (hyD f hfD)
+      exists_closedSupport_principal_lift.{u, v} A (OrderDual.ofDual J).val f K i y (hyD f hfD)
     refine ⟨(changeOfSupport A hadm K i).hom z, ?_⟩
     rw [changeOfSupport_trans_apply,
-      ← changeOfSupport_trans_apply A Set.inter_subset_left (OrderDual.ofDual J).2, hz, hy]
+      ← changeOfSupport_trans_apply A Set.inter_subset_left (OrderDual.ofDual J).property, hz, hy]
 
 /-- **Exactness at local cohomology with support in the nonminimal primes.** Over a Noetherian
 ring, a class in `Hⁱ_{T'}(K)` dies in `Hⁱ_T(K)` if and only if it is the image of a class with
@@ -142,9 +142,9 @@ theorem kernel_changeOfSupport_eq_closedSupportImages
     obtain ⟨J₀, y₀, hy₀⟩ := exists_closedSupport_representative.{u, v} A
       (PrimeSpectrum.nonminimalPrimes T)
       (PrimeSpectrum.stableUnderSpecialization_nonminimalPrimes hT) K i x
-    set I₀ : Ideal A := (OrderDual.ofDual J₀).1
+    set I₀ : Ideal A := (OrderDual.ofDual J₀).val
     have hI₀T' : PrimeSpectrum.zeroLocus (I₀ : Set A) ⊆ PrimeSpectrum.nonminimalPrimes T :=
-      (OrderDual.ofDual J₀).2
+      (OrderDual.ofDual J₀).property
     have hI₀T : PrimeSpectrum.zeroLocus (I₀ : Set A) ⊆ T :=
       hI₀T'.trans (PrimeSpectrum.nonminimalPrimes_subset T)
     have hzeroT : (changeOfSupport.{u, v} A hI₀T K i).hom y₀ = 0 := by
@@ -152,8 +152,8 @@ theorem kernel_changeOfSupport_eq_closedSupportImages
         hx]
     obtain ⟨L, hJL, hLzero⟩ := exists_closedSupport_map_eq_zero.{u, v} A T hT K i
       (OrderDual.toDual ⟨I₀, hI₀T⟩) y₀ hzeroT
-    set I : Ideal A := (OrderDual.ofDual L).1
-    have hIT : PrimeSpectrum.zeroLocus (I : Set A) ⊆ T := (OrderDual.ofDual L).2
+    set I : Ideal A := (OrderDual.ofDual L).val
+    have hIT : PrimeSpectrum.zeroLocus (I : Set A) ⊆ T := (OrderDual.ofDual L).property
     obtain ⟨f, hfI₀, hadm⟩ := exists_mem_zeroLocus_inter_subset_nonminimalPrimes T I I₀ hIT
       fun p hp _ hDP => hp.2 (hI₀T' ((PrimeSpectrum.mem_zeroLocus p _).mpr hDP))
     have hcut : PrimeSpectrum.zeroLocus (I₀ : Set A) ⊆

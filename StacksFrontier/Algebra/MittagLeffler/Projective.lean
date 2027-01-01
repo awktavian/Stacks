@@ -289,17 +289,17 @@ private theorem projective_of_isColimit {J : Type v} [Preorder J] [IsDirectedOrd
     (inverseSystem_dualTrans F (c.pt : Type v)) (isExactSeq_dual F hp)
     (isMittagLefflerSystem_dualTrans F ↥(LinearMap.ker p)
       (hMLsys.2 (ModuleCat.of R ↥(LinearMap.ker p)))) ⟨_, hγ⟩
-  have hbi : ∀ i, p ∘ₗ b.1 i = (c.ι.app i).hom := fun i ↦ congrFun (Subtype.ext_iff.mp hb) i
+  have hbi : ∀ i, p ∘ₗ b.val i = (c.ι.app i).hom := fun i ↦ congrFun (Subtype.ext_iff.mp hb) i
   -- the compatible family `b` is a cocone on `F`, so it factors through the colimit
-  have hnat : ∀ ⦃i j : J⦄ (h : i ⟶ j), F.map h ≫ ModuleCat.ofHom (b.1 j) =
-      ModuleCat.ofHom (b.1 i) ≫ ((Functor.const J).obj
+  have hnat : ∀ ⦃i j : J⦄ (h : i ⟶ j), F.map h ≫ ModuleCat.ofHom (b.val j) =
+      ModuleCat.ofHom (b.val i) ≫ ((Functor.const J).obj
         (ModuleCat.of R ((c.pt : Type v) →₀ Shrink.{v} R))).map h := by
     intro i j h
-    have hcompat : b.1 j ∘ₗ (F.map h).hom = b.1 i := b.property h.le
+    have hcompat : b.val j ∘ₗ (F.map h).hom = b.val i := b.property h.le
     exact ModuleCat.hom_ext (by simpa using hcompat)
   obtain ⟨s, hs⟩ : ∃ s : c.pt ⟶ ModuleCat.of R ((c.pt : Type v) →₀ Shrink.{v} R),
-      ∀ i, c.ι.app i ≫ s = ModuleCat.ofHom (b.1 i) :=
-    ⟨hc.desc (Cocone.mk _ ⟨fun i ↦ ModuleCat.ofHom (b.1 i), hnat⟩), hc.fac _⟩
+      ∀ i, c.ι.app i ≫ s = ModuleCat.ofHom (b.val i) :=
+    ⟨hc.desc (Cocone.mk _ ⟨fun i ↦ ModuleCat.ofHom (b.val i), hnat⟩), hc.fac _⟩
   have hsplit : s ≫ ModuleCat.ofHom p = 𝟙 c.pt := by
     refine hc.hom_ext fun i ↦ ?_
     rw [← Category.assoc, hs i, Category.comp_id, ← ModuleCat.ofHom_comp, hbi i,
@@ -336,7 +336,7 @@ public theorem solution (R : Type u) [CommRing R] [Small.{v} R] (M : Type v) [Ad
   have : Nonempty (↥s) := hsne.to_subtype
   have : Countable (↥s) := hscount.to_subtype
   have : IsDirectedOrder (↥s) := ⟨fun a b ↦ by
-    obtain ⟨k, hk, hak, hbk⟩ := hsdir a a.2 b b.2
+    obtain ⟨k, hk, hak, hbk⟩ := hsdir a a.property b b.property
     exact ⟨⟨k, hk⟩, hak, hbk⟩⟩
   set F' : ↥s ⥤ ModuleCat.{v} R := (Set.mono_coe s).functor ⋙ F
   have : ∀ i, Module.FinitePresentation R (F'.obj i) := fun i ↦ hfp _

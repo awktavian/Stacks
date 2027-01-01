@@ -63,8 +63,8 @@ theorem bijective_of_isFibreProduct (N : ModuleCat.{max u v w} R)
       fun k => hw k
   have hΨ : Function.Bijective Ψ := by
     refine ⟨fun k k' hk => hinj k k'
-      (congrArg (fun x : pullbackSections S N P Q a b => x.1.1) hk)
-      (congrArg (fun x : pullbackSections S N P Q a b => x.1.2) hk), ?_⟩
+      (congrArg (fun x : pullbackSections S N P Q a b => x.val.1) hk)
+      (congrArg (fun x : pullbackSections S N P Q a b => x.val.2) hk), ?_⟩
     rintro ⟨⟨n, p⟩, hp⟩
     obtain ⟨k, hk₁, hk₂⟩ := hsurj n p hp
     exact ⟨k, Subtype.ext (Prod.ext hk₁ hk₂)⟩

@@ -154,7 +154,7 @@ is `NaiveCotangent.IsQuasiIso.exists_of_d_eq_zero` for the weaker condition. -/
 theorem IsH₀IsoH₁Surj.exists_of_d_eq_zero {f : ChainMap A B} (hf : IsH₀IsoH₁Surj f) (m : B.X₁)
     (h1 : B.d m = 0) : ∃ n : A.X₁, A.d n = 0 ∧ f.f₁ n = m := by
   obtain ⟨n, hn⟩ := hf.1 ⟨m, h1⟩
-  exact ⟨n.1, n.2, (LinearMap.coe_restrict_apply _ _).symm.trans (congrArg Subtype.val hn)⟩
+  exact ⟨n.val, n.property, (LinearMap.coe_restrict_apply _ _).symm.trans (congrArg Subtype.val hn)⟩
 
 /-- **Injectivity on the cokernel of the differential**, read off the isomorphism on `H₀`.  This
 is `NaiveCotangent.IsQuasiIso.exists_d_eq` for the weaker condition. -/
@@ -189,7 +189,7 @@ theorem surjective_onH₁_of_exists (f : ChainMap A B)
     (h : ∀ y : B.X₁, B.d y = 0 → ∃ x : A.X₁, A.d x = 0 ∧ f.f₁ x = y) :
     Function.Surjective f.onH₁ := by
   intro y
-  have hy : (y : B.X₁) ∈ LinearMap.ker B.d := y.2
+  have hy : (y : B.X₁) ∈ LinearMap.ker B.d := y.property
   obtain ⟨x, hx, hfx⟩ := h (y : B.X₁) (LinearMap.mem_ker.mp hy)
   exact ⟨⟨x, LinearMap.mem_ker.mpr hx⟩,
     Subtype.ext (by simpa only [onH₁_apply_coe] using hfx)⟩

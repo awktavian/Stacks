@@ -72,9 +72,9 @@ theorem isCardinalFiltered_toType_cof (α : Ordinal.{u}) [Fact α.cof.IsRegular]
   apply isCardinalFiltered_preorder
   intro K s hs
   let e : α.ToType ≃o Set.Iio α := Ordinal.ToType.mk.symm
-  have hlt (k : K) : (e (s k)).1 < α := (e (s k)).2
-  have hb : (⨆ k, (e (s k)).1) < α := Ordinal.iSup_lt_of_lt_cof hs hlt
-  have hBdd : BddAbove (Set.range fun k => (e (s k)).1) :=
+  have hlt (k : K) : (e (s k)).val < α := (e (s k)).property
+  have hb : (⨆ k, (e (s k)).val) < α := Ordinal.iSup_lt_of_lt_cof hs hlt
+  have hBdd : BddAbove (Set.range fun k => (e (s k)).val) :=
     ⟨α, Set.forall_mem_range.2 fun k => (hlt k).le⟩
   refine ⟨e.symm ⟨_, hb⟩, fun k => ?_⟩
   rw [← e.symm_apply_apply (s k)]

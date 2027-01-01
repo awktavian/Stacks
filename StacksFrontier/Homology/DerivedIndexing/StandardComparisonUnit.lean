@@ -62,12 +62,6 @@ private theorem assemble_aux {C D : Type*} [Category* C] [Category* D] (ι : C �
   rw [← Category.assoc, ← ι.map_comp, hU, ι.map_comp, hx, hy, Category.assoc, hN,
     ← Category.assoc, hxx, Category.id_comp]
 
-/-- Two cancellations, with every object and morphism a variable. -/
-private theorem cancel_aux {C : Type*} [Category* C] {p q r s : C} (u : p ⟶ q) (v : q ⟶ p)
-    (f : p ⟶ r) (w : r ⟶ s) (w' : s ⟶ r) (huv : u ≫ v = 𝟙 _) (hw : w ≫ w' = 𝟙 _) :
-    u ≫ v ≫ (f ≫ w) ≫ w' = f := by
-  rw [reassoc_of% huv, Category.assoc, hw, Category.comp_id]
-
 /-- **The derived-functor unit at `M[0]` against an injective resolution of `M`**: read in the
 unbounded derived category through the comparison `resolutionDerivedComparison` of `RF(M[0])`
 with `Q` of the image under `F` of the extension of the resolution, the unit is the localization
@@ -95,12 +89,12 @@ theorem ι_map_unit_comp_resolutionDerivedComparison_hom {M : A} (I : InjectiveR
           (F.mapCochainComplexPlus.obj ((singlePlusFunctor A 0).obj M)) ≫
         DerivedCategory.Plus.Qh.map (F.mapHomotopyCategoryPlus.map
           ((HomotopyCategory.Plus.quotient A).map (resolutionSinglePlusHom I))) := by
-    have hn := F.rightDerivedFunctorPlusUnit.naturality
+    have hn := F.rightDerivedFunctorPlusUnith.naturality
       ((HomotopyCategory.Plus.quotient A).map (resolutionSinglePlusHom I))
     simp only [Functor.comp_map] at hn
     rw [Functor.mapCochainComplexPlusDerivedUnit_app]
-    show _ ≫ (F.rightDerivedFunctorPlus.map (resolutionDerivedIso I).hom ≫
-      inv (F.rightDerivedFunctorPlusUnit.app
+    change _ ≫ (F.rightDerivedFunctorPlus.map (resolutionDerivedIso I).hom ≫
+      inv (F.rightDerivedFunctorPlusUnith.app
         ((HomotopyCategory.Plus.quotient A).obj (resolutionCochainPlus I)))) = _
     exact unit_cancel F.rightDerivedFunctorPlus _ _ _ _ _ _ _ hJ hn
   have hN := DerivedCategory.quotientCompQhIso_hom_naturality
@@ -144,9 +138,7 @@ theorem map_resolutionSingleHom_f_zero (M : A) (I : InjectiveResolution M) :
     Category.id_comp,
     HomologicalComplex.extendMap_f _ _ hf,
     mapExtendIso_inv_f_eq F ComplexShape.embeddingUpNat I.cocomplex hf,
-    Iso.inv_hom_id, Category.comp_id, Iso.map_inv_hom_id_assoc]
-  rw [← F.map_comp, ← F.map_comp, ← F.map_comp]
-  exact congrArg F.map (cancel_aux _ _ _ _ _ (Iso.inv_hom_id _) (Iso.inv_hom_id _))
+    Iso.inv_hom_id, Category.comp_id, Iso.inv_hom_id_map_assoc]
 
 /-- The chase behind `toRightDerivedZero'_eq`, with every object and morphism a variable. -/
 private theorem chase_aux {C : Type*} [Category* C] {p s z₁ z₂ k e x : C} (cyc : p ⟶ z₁)

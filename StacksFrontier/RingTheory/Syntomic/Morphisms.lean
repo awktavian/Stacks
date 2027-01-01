@@ -109,20 +109,20 @@ theorem Ideal.height_map_quotient_le_ringKrullDim_fiber {A B : Type*} [CommRing 
   set x : PrimeSpectrum (B ⧸ J) := ⟨_, hP⟩
   let f : Set.Iic x → PrimeSpectrum (𝔮.Fiber B) := fun P =>
     PrimeSpectrum.primesOverOrderIsoFiber A B 𝔮
-      ⟨P.1.asIdeal.comap (Ideal.Quotient.mk J), Ideal.comap_isPrime _ _, ⟨le_antisymm
+      ⟨P.val.asIdeal.comap (Ideal.Quotient.mk J), Ideal.comap_isPrime _ _, ⟨le_antisymm
         (fun a ha => by
-          change algebraMap A B a ∈ P.1.asIdeal.comap (Ideal.Quotient.mk J)
+          change algebraMap A B a ∈ P.val.asIdeal.comap (Ideal.Quotient.mk J)
           rw [Ideal.mem_comap, Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.mem_map_of_mem _ ha)]
-          exact P.1.asIdeal.zero_mem)
+          exact P.val.asIdeal.zero_mem)
         (fun a ha => by
-          have : P.1.asIdeal.comap (Ideal.Quotient.mk J) ≤ M :=
-            hcomap ▸ Ideal.comap_mono P.2
+          have : P.val.asIdeal.comap (Ideal.Quotient.mk J) ≤ M :=
+            hcomap ▸ Ideal.comap_mono P.property
           exact this ha)⟩⟩
   have hf : StrictMono f := by
     intro P P' hlt
     refine (PrimeSpectrum.primesOverOrderIsoFiber A B 𝔮).strictMono ?_
-    change P.1.asIdeal.comap (Ideal.Quotient.mk J) < P'.1.asIdeal.comap (Ideal.Quotient.mk J)
-    refine lt_of_le_of_ne (Ideal.comap_mono (show P.1.asIdeal ≤ P'.1.asIdeal from hlt.le))
+    change P.val.asIdeal.comap (Ideal.Quotient.mk J) < P'.val.asIdeal.comap (Ideal.Quotient.mk J)
+    refine lt_of_le_of_ne (Ideal.comap_mono (show P.val.asIdeal ≤ P'.val.asIdeal from hlt.le))
       fun h => hlt.ne (Subtype.ext (PrimeSpectrum.ext ?_))
     have := congrArg (Ideal.map (Ideal.Quotient.mk J)) h
     rwa [Ideal.map_comap_of_surjective _ Ideal.Quotient.mk_surjective,
@@ -326,10 +326,8 @@ noncomputable def Ideal.Fiber.awayAlgEquiv {R S : Type*} [CommRing R] [CommRing 
     simp [RingHom.algebraMap_toAlgebra]
   have : IsScalarTower R (K ⊗[R] S) (K ⊗[R] Sg) := .of_algebraMap_eq fun r => by
     simp [RingHom.algebraMap_toAlgebra, Algebra.TensorProduct.algebraMap_apply]
-    rfl
   have : IsScalarTower K (K ⊗[R] S) (K ⊗[R] Sg) := .of_algebraMap_eq fun r => by
     simp [RingHom.algebraMap_toAlgebra, Algebra.TensorProduct.algebraMap_apply]
-    rfl
   have h1 : Algebra.IsPushout S Sg (K ⊗[R] S) (K ⊗[R] Sg) :=
     (Algebra.IsPushout.comp_iff R S K (T := Sg) (S' := K ⊗[R] S) (T' := K ⊗[R] Sg)).mp
       inferInstance
@@ -356,8 +354,8 @@ theorem Algebra.Syntomic.of_span_eq_top_of_isRelativeGlobalCompleteIntersection 
     have := h g hg
     Algebra.Syntomic.of_isRelativeGlobalCompleteIntersection R _
   have : Module.Flat R S := Module.flat_of_isLocalized_span S S s hs
-    (fun r => Localization.Away r.1) (fun r => Algebra.linearMap S _)
-    fun r => (hsyn r.1 r.2).flat
+    (fun r => Localization.Away r.val) (fun r => Algebra.linearMap S _)
+    fun r => (hsyn r.val r.property).flat
   have : Algebra.FinitePresentation R S :=
     Algebra.FinitePresentation.of_span_eq_top_target s hs fun g hg => (hsyn g hg).finitePresentation
   refine ⟨inferInstance, inferInstance, fun p _ => ?_⟩
@@ -668,7 +666,7 @@ private theorem exists_forall_of_isRelativeGlobalCompleteIntersection {R₁ R S 
     rw [Algebra.IsPushout.relativeDimensionAt_comap_eq R₁ T₁ R S ⟨m, hm.isPrime⟩]
     exact hcol m
   obtain ⟨k, a, x, hx⟩ := Submodule.mem_span_set'.mp (hJ ▸ Submodule.mem_top (x := (1 : S)))
-  choose x' hx'J hx' using fun t => (x t).2
+  choose x' hx'J hx' using fun t => (x t).property
   choose A hA using fun t => P.algebraMap_surjective (a t)
   choose X hX using fun t => Ideal.Quotient.mk_surjective (x' t)
   have hE : ∑ t, A t * MvPolynomial.map (algebraMap R₁ R) (X t) - 1 ∈
@@ -955,13 +953,13 @@ theorem Algebra.Generators.finite_and_projective_tensor_cotangent_of_syntomic {R
     exact ⟨Module.Finite.equiv e'.symm, Module.Projective.of_equiv e'.symm⟩
   have : Module.FinitePresentation T M :=
     Module.FinitePresentation.of_localizationSpan s hs fun f =>
-      have := (hloc f f.2).1
-      have := (hloc f f.2).2
+      have := (hloc f f.property).1
+      have := (hloc f f.property).2
       Module.finitePresentation_of_projective _ _
   have : Module.Flat T M :=
     Module.flat_of_localized_span T M s hs fun r =>
-      have := (hloc r r.2).2
-      Module.Flat.trans T (Localization.Away r.1) _
+      have := (hloc r r.property).2
+      Module.Flat.trans T (Localization.Away r.val) _
   exact ⟨inferInstance, Module.Flat.projective_of_finitePresentation⟩
 
 end

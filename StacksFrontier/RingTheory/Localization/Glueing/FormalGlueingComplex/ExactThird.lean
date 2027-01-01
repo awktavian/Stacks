@@ -72,7 +72,7 @@ theorem glueingDifferential_apply
     (N : Type v) [AddCommGroup N] [Module R N] (p : ℕ) (x : GlueingTerm f N p)
     (T : {s : Finset (Fin r) // s.card = p + 1}) :
     glueingDifferential f N p x T =
-      ∑ k ∈ T.1.attach, cechSign T.1 k •
+      ∑ k ∈ T.val.attach, cechSign T.val k •
         cechι f N (Finset.erase_subset _ _) (x (eraseIndex p T k)) := by
   simp only [glueingDifferential, LinearMap.pi_apply, LinearMap.sum_apply]
   rfl
@@ -100,15 +100,15 @@ private theorem glueingTermTensorEquiv_differential
     rw [LinearMap.rTensor_tmul, glueingTermTensorEquiv_tmul_apply, glueingDifferential_apply,
       glueingDifferential_apply, TensorProduct.sum_tmul, map_sum]
     refine Finset.sum_congr rfl fun k _ ↦ ?_
-    have h1 : ∀ (c : ℤ) (u : cechMod f M (T.1.erase k)),
-        localizationTensorEquiv (cechSub f T.1) M N
-            ((c • cechι f M (Finset.erase_subset k.1 T.1) u) ⊗ₜ[R] n) =
-          c • cechι f (M ⊗[R] N) (Finset.erase_subset k.1 T.1)
-            (localizationTensorEquiv (cechSub f (T.1.erase k)) M N (u ⊗ₜ[R] n)) := by
+    have h1 : ∀ (c : ℤ) (u : cechMod f M (T.val.erase k)),
+        localizationTensorEquiv (cechSub f T.val) M N
+            ((c • cechι f M (Finset.erase_subset k.val T.val) u) ⊗ₜ[R] n) =
+          c • cechι f (M ⊗[R] N) (Finset.erase_subset k.val T.val)
+            (localizationTensorEquiv (cechSub f (T.val.erase k)) M N (u ⊗ₜ[R] n)) := by
       intro c u
-      have hz : (c • cechι f M (Finset.erase_subset k.1 T.1) u) ⊗ₜ[R] n =
-          c • (cechι f M (Finset.erase_subset k.1 T.1) u ⊗ₜ[R] n) :=
-        map_zsmul ((TensorProduct.mk R (cechMod f M T.1) N).flip n) c _
+      have hz : (c • cechι f M (Finset.erase_subset k.val T.val) u) ⊗ₜ[R] n =
+          c • (cechι f M (Finset.erase_subset k.val T.val) u ⊗ₜ[R] n) :=
+        map_zsmul ((TensorProduct.mk R (cechMod f M T.val) N).flip n) c _
       rw [hz, map_zsmul, ← LinearMap.rTensor_tmul, localizationTensorEquiv_cechι]
     rw [glueingTermTensorEquiv_tmul_apply]
     exact h1 _ _
@@ -252,11 +252,11 @@ public theorem singleton_subset_pair_right' {r : ℕ} (a b : Fin r) :
 
 /-- The index of a one-element index set. -/
 noncomputable def oneIndex {r : ℕ} (s : {s : Finset (Fin r) // s.card = 1}) : Fin r :=
-  (Finset.card_eq_one.mp s.2).choose
+  (Finset.card_eq_one.mp s.property).choose
 
 theorem oneIndex_spec {r : ℕ} (s : {s : Finset (Fin r) // s.card = 1}) :
-    s.1 = {oneIndex s} :=
-  (Finset.card_eq_one.mp s.2).choose_spec
+    s.val = {oneIndex s} :=
+  (Finset.card_eq_one.mp s.property).choose_spec
 
 theorem oneIndex_singletonIndex {r : ℕ} (i : Fin r) : oneIndex (singletonIndex i) = i :=
   Finset.singleton_inj.mp (oneIndex_spec (singletonIndex i)).symm
@@ -474,10 +474,10 @@ public theorem glueing_injective_of_models
     apply θ.injective
     rw [hθ, h₀, map_zero]
   · funext s
-    change LocalizedModule.mkLinearMap (cechSub f s.1) M m = 0
-    have hloc : IsLocalizedModule (cechSub f s.1) (l₁ (oneIndex s)) := by
+    change LocalizedModule.mkLinearMap (cechSub f s.val) M m = 0
+    have hloc : IsLocalizedModule (cechSub f s.val) (l₁ (oneIndex s)) := by
       rw [cechSub_eq_powers_of_eq_singleton f (oneIndex_spec s)]; infer_instance
-    obtain ⟨Φ, hΦ⟩ := exists_cechMod_equiv_aux f (l₁ (oneIndex s)) s.1
+    obtain ⟨Φ, hΦ⟩ := exists_cechMod_equiv_aux f (l₁ (oneIndex s)) s.val
     apply Φ.injective
     rw [hΦ, h₁, map_zero]
 
@@ -520,19 +520,19 @@ public theorem eq_of_pair_eq_pair_of_lt {r : ℕ} {a b a' b' : Fin r} (hab : a <
 
 /-- The smaller element of a two-element index set. -/
 public noncomputable def pairFst {r : ℕ} (s : {s : Finset (Fin r) // s.card = 2}) : Fin r :=
-  (exists_lt_eq_of_card_eq_two s.2).choose
+  (exists_lt_eq_of_card_eq_two s.property).choose
 
 /-- The larger element of a two-element index set. -/
 public noncomputable def pairSnd {r : ℕ} (s : {s : Finset (Fin r) // s.card = 2}) : Fin r :=
-  (exists_lt_eq_of_card_eq_two s.2).choose_spec.choose
+  (exists_lt_eq_of_card_eq_two s.property).choose_spec.choose
 
 public theorem pairFst_lt_pairSnd {r : ℕ} (s : {s : Finset (Fin r) // s.card = 2}) :
     pairFst s < pairSnd s :=
-  (exists_lt_eq_of_card_eq_two s.2).choose_spec.choose_spec.1
+  (exists_lt_eq_of_card_eq_two s.property).choose_spec.choose_spec.1
 
 public theorem pair_spec {r : ℕ} (s : {s : Finset (Fin r) // s.card = 2}) :
-    s.1 = {pairFst s, pairSnd s} :=
-  (exists_lt_eq_of_card_eq_two s.2).choose_spec.choose_spec.2
+    s.val = {pairFst s, pairSnd s} :=
+  (exists_lt_eq_of_card_eq_two s.property).choose_spec.choose_spec.2
 
 public theorem pairFst_pairSnd_pairIndex {r : ℕ} {a b : Fin r} (hab : a < b) :
     pairFst (pairIndex hab.ne) = a ∧ pairSnd (pairIndex hab.ne) = b :=
@@ -591,10 +591,10 @@ public theorem glueing_exact_third_of_models
     Finset.insert_nonempty a {b}
   -- the data on the canonical localizations
   let y' : GlueingTerm f (M ⊗[R] S) 1 := fun s ↦
-    (ΦS s.1 (by rw [oneIndex_spec s]; exact hne1 _)).symm
+    (ΦS s.val (by rw [oneIndex_spec s]; exact hne1 _)).symm
       (LinearEquiv.cast (R := R) (M := LS) (oneIndex_spec s).symm (y (oneIndex s)))
   let x' : GlueingTerm f M 2 := fun s ↦
-    (Φ s.1 (by rw [pair_spec s]; exact hne2 _ _)).symm
+    (Φ s.val (by rw [pair_spec s]; exact hne2 _ _)).symm
       (LinearEquiv.cast (R := R) (M := L) (pair_spec s).symm
         (x (pairFst s) (pairSnd s) (pairFst_lt_pairSnd s)))
   have hy' : ∀ i, y' (singletonIndex i) = (ΦS {i} (hne1 i)).symm (y i) := by

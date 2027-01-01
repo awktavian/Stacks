@@ -9,10 +9,15 @@ public import StacksFrontier.RingTheory.DedekindDomain.PrimeFactorization
 
 The Stacks project defines a Dedekind domain (tag 034W) as a domain in which every nonzero ideal
 is a product of nonzero prime ideals, uniquely up to permutation; this is
-`HasUniquePrimeIdealFactorization`. This file shows that the definition agrees with Mathlib's
-`IsDedekindDomain` and proves the characterizations of tag 034X.
+`IsStacksDedekindDomain`, the conjunction of `IsDomain` and the factorization condition
+`HasUniquePrimeIdealFactorization` (which on its own does not force `R` to be a domain). This
+file shows that the definition agrees with Mathlib's `IsDedekindDomain` and proves the
+characterizations of tag 034X.
 
 ## Main results
+
+* `isStacksDedekindDomain_iff_isDedekindDomain`: the Stacks definition (tag 034W) agrees with
+  Mathlib's `IsDedekindDomain`.
 
 * `HasUniquePrimeIdealFactorization.isDedekindDomain`: a domain with unique factorization of
   nonzero ideals into nonzero primes is a Dedekind domain in the sense of Mathlib.
@@ -181,6 +186,13 @@ theorem isDedekindDomain [IsDomain R] : IsDedekindDomain R := by
 
 end HasUniquePrimeIdealFactorization
 
+/-- A ring is a Dedekind domain in the sense of the Stacks project (tag 034W) if and only if it is
+a Dedekind domain in the sense of Mathlib. -/
+theorem isStacksDedekindDomain_iff_isDedekindDomain (R : Type*) [CommRing R] :
+    IsStacksDedekindDomain R ↔ IsDedekindDomain R :=
+  ⟨fun ⟨_, H⟩ => H.isDedekindDomain,
+    fun _ => ⟨inferInstance, hasUniquePrimeIdealFactorization_of_isDedekindDomain R⟩⟩
+
 namespace Stacks
 
 variable {R : Type*} [CommRing R] [IsDomain R]
@@ -202,12 +214,12 @@ theorem isDedekindDomain_iff_isDiscreteValuationRing_atMaximal :
   let Q := f ⟨q, hq.isPrime, Set.disjoint_left.mpr fun _ a => a⟩
   have hinj : Function.Injective (algebraMap R (Localization.AtPrime q)) :=
     IsLocalization.injective (Localization.AtPrime q) q.primeCompl_le_nonZeroDivisors
-  have hp1 : P.1 ≠ ⊥ := fun x => hp ((p.map_eq_bot_iff_of_injective hinj).mp x)
-  have hq1 : Q.1 ≠ ⊥ := fun x => hq0 ((q.map_eq_bot_iff_of_injective hinj).mp x)
+  have hp1 : P.val ≠ ⊥ := fun x => hp ((p.map_eq_bot_iff_of_injective hinj).mp x)
+  have hq1 : Q.val ≠ ⊥ := fun x => hq0 ((q.map_eq_bot_iff_of_injective hinj).mp x)
   obtain ⟨_, huq⟩ :=
     (IsDiscreteValuationRing.iff_pid_with_one_nonzero_prime (Localization.AtPrime q)).mp (h q hq0)
   obtain rfl : p = q := Subtype.val_inj.mpr <| f.injective <|
-    Subtype.val_inj.mp (huq.unique ⟨hp1, P.2⟩ ⟨hq1, Q.2⟩)
+    Subtype.val_inj.mp (huq.unique ⟨hp1, P.property⟩ ⟨hq1, Q.property⟩)
   exact h p hp
 
 /-- A domain is a Dedekind domain if and only if it is Noetherian, integrally closed (normal) and

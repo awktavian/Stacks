@@ -320,10 +320,10 @@ open FormalGlueing Cech in
 /-- The Čech differential in degree three, on a quadruple `{i, j, l, m}` with `i < j < l < m`. -/
 theorem cechDiff_three_apply (x : FamTerm X 3)
     (T : {s : Finset (Fin r) // s.card = 4}) {i j l m : Fin r} (hij : i < j) (hjl : j < l)
-    (hlm : l < m) (hT : T.1 = {i, j, l, m}) (u₁ u₂ u₃ u₄ : {s : Finset (Fin r) // s.card = 3})
-    (h₁ : u₁.1 = {j, l, m}) (h₂ : u₂.1 = {i, l, m}) (h₃ : u₃.1 = {i, j, m})
-    (h₄ : u₄.1 = {i, j, l})
-    (hs₁ : u₁.1 ⊆ T.1) (hs₂ : u₂.1 ⊆ T.1) (hs₃ : u₃.1 ⊆ T.1) (hs₄ : u₄.1 ⊆ T.1) :
+    (hlm : l < m) (hT : T.val = {i, j, l, m}) (u₁ u₂ u₃ u₄ : {s : Finset (Fin r) // s.card = 3})
+    (h₁ : u₁.val = {j, l, m}) (h₂ : u₂.val = {i, l, m}) (h₃ : u₃.val = {i, j, m})
+    (h₄ : u₄.val = {i, j, l})
+    (hs₁ : u₁.val ⊆ T.val) (hs₂ : u₂.val ⊆ T.val) (hs₃ : u₃.val ⊆ T.val) (hs₄ : u₄.val ⊆ T.val) :
     cechDiff X ι 3 x T = ι hs₁ (x u₁) - ι hs₂ (x u₂) + ι hs₃ (x u₃) - ι hs₄ (x u₄) := by
   obtain ⟨T, hT4⟩ := T
   simp only at hT
@@ -363,13 +363,13 @@ theorem cechDiff_three_apply (x : FamTerm X 3)
     simp [cechSign, this, hcard]
   rw [cechDiff_apply, hTa, Finset.sum_insert (by simp [hab, hac, had]),
     Finset.sum_insert (by simp [hbc, hbd]), Finset.sum_pair hcd]
-  have ea : (eraseIndex 3 ⟨{i, j, l, m}, hT4⟩ a).1 = u₁.1 := by
+  have ea : (eraseIndex 3 ⟨{i, j, l, m}, hT4⟩ a).val = u₁.val := by
     rw [h₁]; ext k; simp [eraseIndex, a]; omega
-  have eb : (eraseIndex 3 ⟨{i, j, l, m}, hT4⟩ b).1 = u₂.1 := by
+  have eb : (eraseIndex 3 ⟨{i, j, l, m}, hT4⟩ b).val = u₂.val := by
     rw [h₂]; ext k; simp [eraseIndex, b]; omega
-  have ec : (eraseIndex 3 ⟨{i, j, l, m}, hT4⟩ c).1 = u₃.1 := by
+  have ec : (eraseIndex 3 ⟨{i, j, l, m}, hT4⟩ c).val = u₃.val := by
     rw [h₃]; ext k; simp [eraseIndex, c]; omega
-  have ed : (eraseIndex 3 ⟨{i, j, l, m}, hT4⟩ d).1 = u₄.1 := by
+  have ed : (eraseIndex 3 ⟨{i, j, l, m}, hT4⟩ d).val = u₄.val := by
     rw [h₄]; ext k; simp [eraseIndex, d]; omega
   rw [component_congr X ι x (Subtype.ext ea) _ hs₁, component_congr X ι x (Subtype.ext eb) _ hs₂,
     component_congr X ι x (Subtype.ext ec) _ hs₃, component_congr X ι x (Subtype.ext ed) _ hs₄]
@@ -378,15 +378,15 @@ theorem cechDiff_three_apply (x : FamTerm X 3)
 
 /-- A four-element subset of `Fin r` is `{i, j, l, m}` for some `i < j < l < m`. -/
 theorem exists_sorted_quadruple (T : {s : Finset (Fin r) // s.card = 4}) :
-    ∃ i j l m : Fin r, i < j ∧ j < l ∧ l < m ∧ T.1 = {i, j, l, m} := by
-  let g := T.1.orderEmbOfFin T.2
+    ∃ i j l m : Fin r, i < j ∧ j < l ∧ l < m ∧ T.val = {i, j, l, m} := by
+  let g := T.val.orderEmbOfFin T.property
   refine ⟨g 0, g 1, g 2, g 3, g.strictMono (by decide), g.strictMono (by decide),
     g.strictMono (by decide), ?_⟩
   apply Finset.eq_of_subset_of_card_le
   · intro x hx
     obtain ⟨y, rfl⟩ : x ∈ Set.range g := by rw [Finset.range_orderEmbOfFin]; exact hx
     fin_cases y <;> simp
-  · rw [T.2]
+  · rw [T.property]
     exact Finset.card_le_four
 
 end CechThree
@@ -447,7 +447,7 @@ theorem DH_cocycle (a b c : Fin k) (hab : a < b) (hbc : b < c) (s : Finset (Fin 
   obtain ⟨w, hw⟩ := (Wc N f S W c s hc).surj (algebraMap S _ v)
   have hw' : (Wc N f S W b s hb).ψ (C.γc b c hbc s hb hc w) = algebraMap S _ v :=
     (C.psi_γc b c hbc s hb hc w).trans hw
-  rewrite [Derivation.add_apply, Derivation.sub_apply, map_add, map_sub,
+  rewrite [add_apply, sub_apply, map_add, map_sub,
     C.thetaE_DH hN hflat b c hbc s hb hc v w hw,
     C.thetaE_DH hN hflat a c (hab.trans hbc) s ha hc v w hw,
     C.thetaE_DH hN hflat a b hab s ha hb v _ hw', derT_apply,
@@ -473,12 +473,12 @@ theorem EV_cocycle (a b c d : Fin k) (hab : a < b) (hbc : b < c) (hcd : c < d)
     have := thetaE_rTensor N hN ((Wc N f S W b s hb).qe N).symm ((Wc N f S W a s ha).qe N).symm
       (AlgHom.id R (Sl f S s)) (C.γc a b hab s ha hb) (C.redMap_γc_qe a b hab s ha hb) z
     rwa [AlgHom.toLinearMap_id, LinearMap.rTensor_id, LinearMap.id_apply] at this
-  rewrite [Derivation.sub_apply, Derivation.add_apply, Derivation.sub_apply, map_sub, map_add,
+  rewrite [sub_apply, add_apply, sub_apply, map_sub, map_add,
     map_sub, hnat (C.EV hN b c d hbc hcd s hb hc hd v),
     C.thetaE_EV hN b c d hbc hcd s hb hc hd v w hw,
     C.thetaE_EV hN a c d (hab.trans hbc) hcd s ha hc hd v w hw,
     C.thetaE_EV hN a b d hab (hbc.trans hcd) s ha hb hd v w hw,
-    C.thetaE_EV hN a b c hab hbc s ha hb hc v _ hw', map_sub, Derivation.zero_apply, map_zero]
+    C.thetaE_EV hN a b c hab hbc s ha hb hc v _ hw', map_sub, zero_apply, map_zero]
   exact abel_four _ _ _ _
 
 end ChartData

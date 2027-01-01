@@ -68,8 +68,8 @@ private theorem kernel_isIPowerTorsion {R S : Type*} [CommRing R] [CommRing S]
   refine ⟨n + 1, Nat.zero_lt_succ n, ?_⟩
   intro a ha
   apply Subtype.ext
-  change a * x.1 = 0
-  exact hn a (Ideal.pow_le_pow_right n.le_succ ha) x.1 x.2
+  change a * x.val = 0
+  exact hn a (Ideal.pow_le_pow_right n.le_succ ha) x.val x.property
 
 private theorem cokernel_isIPowerTorsion {R S : Type*} [CommRing R] [CommRing S]
     (f : R →+* S) (J : Ideal R)
@@ -305,10 +305,10 @@ variable [Algebra R T] [IsScalarTower R S T]
 
 private theorem mem_canonicalSections_of_mem_sectionsSubalgebra
     (d : sectionsSubalgebra f B T q hq) (z : S ⊗[R] B)
-    (hz : q z = d.1.1) :
-    (z, d.1.2) ∈ compatibleSections S f (localizationComparisons f)
+    (hz : q z = d.val.1) :
+    (z, d.val.2) ∈ compatibleSections S f (localizationComparisons f)
       (canonicalDatum S f (ModuleCat.of R B)) := by
-  have hd := (mem_sections_iff f B T q hq d.1).1 d.2
+  have hd := (mem_sections_iff f B T q hq d.val).1 d.property
   constructor
   · intro i
     have hα := replaceGenericAlphaAlgEquiv_mk f B T q hq i z
@@ -698,7 +698,7 @@ theorem exists_ringHom_inducing_at_maximal_ideal
     t (ULift.{max u v w, u} A) T₀ q hlocq hflat hq'
   let g : A →+* D := algebraMap A D
   let p (i : I) : D →+* B i :=
-    { toFun := fun x => x.1.1.down i
+    { toFun := fun x => x.val.1.down i
       map_one' := rfl
       map_mul' := by intros; rfl
       map_zero' := rfl
@@ -806,7 +806,7 @@ theorem exists_ringHom_inducing_at_maximal_ideal
     exact localizationMap_of_tensorAlgEquiv (m i).primeCompl C' he
   have hlocal_val (i : Fin r) (x : A) :
       canonicalLocalMk t (ModuleCat.of A (ULift.{max u v w, u} A)) i
-        (ULift.up x) = (g x).1.2 i := by
+        (ULift.up x) = (g x).val.2 i := by
     change (canonicalLocalAlgHom t (ULift.{max u v w, u} A) i)
       ((ULift.algEquiv (R := A)).symm x) =
         algebraMap A (awayLocalPiece
@@ -824,7 +824,7 @@ theorem exists_ringHom_inducing_at_maximal_ideal
       A S t hflat hq'
     exact ConcreteCategory.bijective_of_isIso
       (c₀.canonicalSectionsUnit.app (ModuleCat.of A (ULift.{max u v w, u} A)))
-  have hunit_inj (x y : A) (h₁ : a x = a y) (h₂ : ∀ i, (g x).1.2 i = (g y).1.2 i) : x = y := by
+  have hunit_inj (x y : A) (h₁ : a x = a y) (h₂ : ∀ i, (g x).val.2 i = (g y).val.2 i) : x = y := by
     have hcan : canonicalToCompatibleSections.{u, max u w, max u v w} S t
           (ModuleCat.of A (ULift.{max u v w, u} A)) (ULift.up x) =
         canonicalToCompatibleSections.{u, max u w, max u v w} S t
@@ -854,19 +854,19 @@ theorem exists_ringHom_inducing_at_maximal_ideal
       t (ULift.{max u v w, u} A) i => z.1.down) (congrArg Subtype.val hx)
     refine hunit_inj _ _ ?_ fun i ↦ ?_
     · simpa only [map_mul, map_zero] using hn (a c) (hmapPow n c hc) (a x) hgen
-    · exact congrArg (fun z : D => z.1.2 i) ((g.map_mul c x).trans
+    · exact congrArg (fun z : D => z.val.2 i) ((g.map_mul c x).trans
         ((congrArg (g c * ·) hx).trans ((mul_zero (g c)).trans g.map_zero.symm)))
   have lift_of_generic (d : D) (s : S)
-      (hs : F s = d.1.1.down) : ∃ x : A, g x = d := by
+      (hs : F s = d.val.1.down) : ∃ x : A, g x = d := by
     let z : (S ⊗[A] ULift.{max u v w, u} A) ×
         ∀ j, awayLocalPiece t
           (ULift.{max u v w, u} A) j :=
-      (eB.symm s, d.1.2)
-    have hqz : q z.1 = d.1.1 := by
-      change (Algebra.ofId S T₀) (eB (eB.symm s)) = d.1.1
+      (eB.symm s, d.val.2)
+    have hqz : q z.1 = d.val.1 := by
+      change (Algebra.ofId S T₀) (eB (eB.symm s)) = d.val.1
       rw [eB.apply_symm_apply]
       apply ULift.down_injective
-      change F s = d.1.1.down
+      change F s = d.val.1.down
       exact hs
     have hz : z ∈ compatibleSections.{u, max u w, max u v w}
         S t (localizationComparisons t)
@@ -889,24 +889,24 @@ theorem exists_ringHom_inducing_at_maximal_ideal
     apply Subtype.ext
     apply Prod.ext
     · apply ULift.down_injective
-      change F (a x) = d.1.1.down
+      change F (a x) = d.val.1.down
       rw [hax]
       exact hs
     · funext j
       have hh := congrArg (fun y => y.2 j) hxval
       change canonicalLocalMk t (ModuleCat.of A (ULift.{max u v w, u} A)) j
-        (ULift.up x) = d.1.2 j at hh
+        (ULift.up x) = d.val.2 j at hh
       exact (hlocal_val j x).symm.trans hh
   have hgcoker : CokernelIsKilledByIdealPower g (⨅ i, m i) := by
     obtain ⟨n, hn⟩ := hcokerF
     refine ⟨n, fun c hc d ↦ ?_⟩
-    obtain ⟨s, hs⟩ := hn (a c) (hmapPow n c hc) d.1.1.down
+    obtain ⟨s, hs⟩ := hn (a c) (hmapPow n c hc) d.val.1.down
     exact lift_of_generic (g c * d) s hs
   have hg_surjective (hf : ∀ i, Function.Surjective (f i)) :
       Function.Surjective g := by
     have hF : Function.Surjective F := pi_ringHom_surjective f hf
     intro d
-    obtain ⟨s, hs⟩ := hF d.1.1.down
+    obtain ⟨s, hs⟩ := hF d.val.1.down
     exact lift_of_generic d s hs
   exact ⟨D, inferInstance, g, fun i => ⟨p i, hp i, hploc i⟩,
     hgker, hgcoker, hgfinite, hg_injective, hg_surjective⟩

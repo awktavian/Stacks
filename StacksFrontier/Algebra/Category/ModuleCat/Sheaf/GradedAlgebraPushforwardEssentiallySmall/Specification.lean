@@ -19,7 +19,7 @@ not, since it asks the three universes of a ringed topos to coincide.
 
 ## Main definitions
 
-* `ringedSite` views a ringed topos as its underlying ringed site, at unrelated universes.
+* `ringedSite`: a ringed topos as a ringed site, at unrelated universes, which is the identity.
 * `IsPushforwardGradedAlgebra`: the specification of the direct image of a sheaf of graded
   algebras.
 * `transposedSectionEquiv` and `pushedSectionEquiv`: local sections of a direct image, read as
@@ -45,7 +45,7 @@ open Stacks.Sheaves.GradedAlgebraPushforward
 
 universe u u' u₂ v v' v₂ w w' x x' u₁ u₁'
 
-variable {X : RingedTopos.{v, u₁, w}} {Y : RingedTopos.{v', u₁', w'}}
+variable {X : RingedSite.{u₁, v, w}} {Y : RingedSite.{u₁', v', w'}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w'})]
@@ -55,10 +55,11 @@ variable {X : RingedTopos.{v, u₁, w}} {Y : RingedTopos.{v', u₁', w'}}
   [HasWeakSheafify Y.J AddCommGrpCat.{w'}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{w'}]
   [EssentiallySmall.{w} X.C] [EssentiallySmall.{w'} Y.C]
 
-/-- A ringed topos, viewed as its underlying ringed site. -/
-public abbrev ringedSite (Z : RingedTopos.{v, u₁, w}) :
+/-- A ringed topos as a ringed site: a ringed topos is the ringed site presenting it, so this is
+the identity. The statements below write the structure sheaf as `(ringedSite X).O`. -/
+public abbrev ringedSite (Z : RingedSite.{u₁, v, w}) :
     RingedSite.{u₁, v, w} :=
-  { C := Z.C, J := Z.J, O := Z.O }
+  Z
 
 /-- The underlying sheaf of a homogeneous piece. -/
 public noncomputable abbrev underlyingPiece

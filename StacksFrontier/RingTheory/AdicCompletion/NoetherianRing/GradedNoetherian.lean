@@ -109,10 +109,11 @@ lemma grModule_noetherian (S : Type*) [CommRing S] (J : Ideal S) (t : ℕ) (a : 
   -- preserves membership in span P {g}
   have hstep : ∀ (i : Fin t) (n : ℕ) (w : (J ^ n : Ideal S)),
       lf n (grMk S J n w) ∈ Submodule.span P {g} →
-      lf (n + 1) (grMk S J (n + 1) ⟨a i * w, mul_mem_pow_add (mulA_hai S J t a ha i) w.2⟩)
+      lf (n + 1) (grMk S J (n + 1) ⟨a i * w, mul_mem_pow_add (mulA_hai S J t a ha i) w.property⟩)
         ∈ Submodule.span P {g} := by
     intro i n w hw
-    have hkey : lf (n + 1) (grMk S J (n + 1) ⟨a i * w, mul_mem_pow_add (mulA_hai S J t a ha i) w.2⟩)
+    have hkey : lf (n + 1)
+        (grMk S J (n + 1) ⟨a i * w, mul_mem_pow_add (mulA_hai S J t a ha i) w.property⟩)
         = (MvPolynomial.X i : P) • (lf n (grMk S J n w)) := by
       rw [hXsmul i n (grMk S J n w), grShift_grMk S J 1 n (a i) (mulA_hai S J t a ha i) w]
     rw [hkey]
@@ -140,7 +141,7 @@ lemma grModule_noetherian (S : Type*) [CommRing S] (J : Ideal S) (t : ℕ) (a : 
         lf (n + 1) (grMk S J (n + 1) ⟨c * u, hcu⟩) ∈ Submodule.span P {g} := by
     intro n u hu c hc
     have hmulu : ∀ y ∈ Ideal.span (Set.range a), y * (u : S) ∈ (J ^ (n + 1) : Ideal S) :=
-      fun y hy => mul_mem_pow_add (by rwa [pow_one, ha]) u.2
+      fun y hy => mul_mem_pow_add (by rwa [pow_one, ha]) u.property
     rw [ha] at hc
     refine Submodule.span_induction
       (p := fun c (_ : c ∈ Ideal.span (Set.range a)) =>
@@ -195,7 +196,7 @@ lemma grModule_noetherian (S : Type*) [CommRing S] (J : Ideal S) (t : ℕ) (a : 
     | succ b ih =>
       intro n w hw hbw
       have haib : (a i) ^ b * (w : S) ∈ (J ^ (n + b) : Ideal S) :=
-        mul_mem_pow_add (Ideal.pow_mem_pow (hai i) b) w.2
+        mul_mem_pow_add (Ideal.pow_mem_pow (hai i) b) w.property
       have hstepres := hstep i (n + b) ⟨(a i) ^ b * w, haib⟩ (ih n w hw haib)
       refine hcong (n + b + 1) (n + (b + 1)) (by ring) _ _ ?_ hstepres
       simp [pow_succ]; ring
@@ -328,15 +329,15 @@ lemma mulA_pow_lof_grMk (S : Type*) [CommRing S] (J : Ideal S) (t : ℕ) (a : Fi
             exact Ideal.mul_mem_mul (by
               have hai : a i ∈ J ^ 1 := mulA_hai S J t a ha i
               have : a i ^ b ∈ (J ^ 1) ^ b := Ideal.pow_mem_pow hai b
-              rwa [← pow_mul, one_mul] at this) z.2⟩) := by
+              rwa [← pow_mul, one_mul] at this) z.property⟩) := by
   induction b generalizing m z with
   | zero =>
-    simp only [pow_zero, Module.End.one_apply]
+    simp only [pow_zero, one_apply_eq_self]
     refine lof_grMk_congr S J _ _ (by ring) _ _ ?_
     change (z : S) = 1 * z
     rw [one_mul]
   | succ b ih =>
-    rw [pow_succ', Module.End.mul_apply, ih]
+    rw [pow_succ', mul_apply_eq_comp, ih]
     rw [mulA'_apply, mulA_lof, grShift_grMk]
     refine lof_grMk_congr S J _ _ (by ring) _ _ ?_
     change a i * (a i ^ b * (z : S)) = a i ^ (b + 1) * z
@@ -352,11 +353,11 @@ lemma mulAMonoidHom_lof_grMk (S : Type*) [CommRing S] (J : Ideal S) (t : ℕ) (a
       = DirectSum.lof S ℕ (fun n => grPiece S J n) (m + (μ.sum fun _ e => e))
           (grMk S J (m + (μ.sum fun _ e => e)) ⟨(∏ i, a i ^ μ i) * z, by
             rw [pow_add, mul_comm (J ^ m)]
-            exact Ideal.mul_mem_mul (aMon_mem_pow S J t a ha μ) z.2⟩) := by
+            exact Ideal.mul_mem_mul (aMon_mem_pow S J t a ha μ) z.property⟩) := by
   classical
   induction μ using Finsupp.induction generalizing m z with
   | zero =>
-    simp only [ofAdd_zero, map_one, Module.End.one_apply, Finsupp.sum_zero_index]
+    simp only [ofAdd_zero, map_one, one_apply_eq_self, Finsupp.sum_zero_index]
     refine lof_grMk_congr S J _ _ rfl _ _ ?_
     change (z : S) = (∏ i, a i ^ (0 : Fin t →₀ ℕ) i) * z
     simp
@@ -375,7 +376,7 @@ lemma mulAMonoidHom_lof_grMk (S : Type*) [CommRing S] (J : Ideal S) (t : ℕ) (a
         ext j
         simp [Finsupp.smul_single]
       rw [hbpow, map_pow, mulAMonoidHom_single]
-    rw [hsplit, Module.End.mul_apply, ih]
+    rw [hsplit, mul_apply_eq_comp, ih]
     rw [mulA_pow_lof_grMk]
     -- assemble degree and value
     refine lof_grMk_congr S J _ _ ?_ _ _ ?_
@@ -393,7 +394,7 @@ lemma monomial_smul_lof_grMk (S : Type*) [CommRing S] (J : Ideal S) (t : ℕ) (a
       = DirectSum.lof S ℕ (fun n => grPiece S J n) (m + (μ.sum fun _ e => e))
           (c • grMk S J (m + (μ.sum fun _ e => e)) ⟨(∏ i, a i ^ μ i) * z, by
             rw [pow_add, mul_comm (J ^ m)]
-            exact Ideal.mul_mem_mul (aMon_mem_pow S J t a ha μ) z.2⟩) := by
+            exact Ideal.mul_mem_mul (aMon_mem_pow S J t a ha μ) z.property⟩) := by
   have hmon : (MvPolynomial.monomial μ c : MvPolynomial (Fin t) (S ⧸ J))
       = AddMonoidAlgebra.single μ c := rfl
   rw [hmon, grModuleRingHom, AddMonoidAlgebra.liftNCRingHom_single]
@@ -440,7 +441,7 @@ lemma component_smul_lof (S : Type*) [CommRing S] (J : Ideal S) (t : ℕ) (a : F
       DirectSum.component S ℕ (fun n => grPiece S J n) N
           (grModuleRingHom S J t a ha p
             (DirectSum.lof S ℕ (fun n => grPiece S J n) m (grMk S J m w)))
-        = grMk S J N ⟨s * w, mul_pow_sub_mem S J N m s w hs w.2⟩ := by
+        = grMk S J N ⟨s * w, mul_pow_sub_mem S J N m s w hs w.property⟩ := by
   classical
   induction p using MvPolynomial.induction_on' with
   | monomial μ c =>

@@ -475,15 +475,15 @@ noncomputable def homComparisonNatTrans [HasWeakSheafify J (ModuleCat.{max u v x
     (e : ((M : Type (max u v x)) →ₗ[Λ] (N : Type (max u v x))) ≃ₗ[Λ] E) :
     ((constantSheaf J (ModuleCat.{max u v x} Λ)).obj E).obj ⟶
       constantHomPresheaf J Λ M ((constantSheaf J (ModuleCat.{max u v x} Λ)).obj N) where
-  app X := ModuleCat.ofHom (homComparison J M N E e X.unop).1
+  app X := ModuleCat.ofHom (homComparison J M N E e X.unop).val
   naturality {X Y} f := by
     apply ModuleCat.hom_ext
     apply LinearMap.ext
     intro s
     apply LinearMap.ext
     intro m
-    have hX := (homComparison J M N E e X.unop).2 s m
-    have hY := (homComparison J M N E e Y.unop).2
+    have hX := (homComparison J M N E e X.unop).property s m
+    have hY := (homComparison J M N E e Y.unop).property
       ((((constantSheaf J (ModuleCat.{max u v x} Λ)).obj E).obj.map f).hom s) m
     have hnat := ConcreteCategory.congr_hom
       (((constantSheaf J (ModuleCat.{max u v x} Λ)).map (ModuleCat.ofHom
@@ -562,7 +562,7 @@ theorem constantSheafHomIso_hom_app_apply
   refine (bijective_sheafHomEval_app J Λ M
     ((constantSheaf J (ModuleCat.{max u v x} Λ)).obj N) X).injective ?_
   -- both sides, read through their definitions
-  have hL : (ConcreteCategory.hom (Ψ.app X)) z = (homComparison J M N E e X.unop).1 z := rfl
+  have hL : (ConcreteCategory.hom (Ψ.app X)) z = (homComparison J M N E e X.unop).val z := rfl
   have hR : (ConcreteCategory.hom (Ξ.app X))
         ((J.overPullback (ModuleCat.{max u v x} Λ) X.unop).map
           ((constantSheaf J (ModuleCat.{max u v x} Λ)).map f)) =
@@ -583,7 +583,7 @@ theorem constantSheafHomIso_hom_app_apply
   -- the right hand side: naturality of the canonical map at `f`
   have hRnat := ConcreteCategory.congr_hom
     (toSheafify_const_naturality_app J (ModuleCat.{max u v x} Λ) f X) m
-  refine ((homComparison J M N E e X.unop).2 z m).trans (hLnat.symm.trans ?_)
+  refine ((homComparison J M N E e X.unop).property z m).trans (hLnat.symm.trans ?_)
   exact (congrArg (fun t => (((constantUnit J Λ N).app X).hom) t) hψval).trans hRnat
 
 /-- **Stacks Project, Tag 093T (1)**, applied to the identity: the comparison sends the constant
@@ -703,8 +703,14 @@ theorem preservesColimitsOfShape_forget_addCommGrp_of_univLE (Y : C) :
   infer_instance
 
 /-- Weak sheafification of presheaves of abelian groups is available on every site whose
-universes the section universe dominates. -/
-instance hasWeakSheafify_addCommGrp_of_univLE : HasWeakSheafify J AddCommGrpCat.{x} := by
+universes the section universe dominates.
+
+Not an instance: instance search takes sheafification from Mathlib's plus construction
+(`CategoryTheory.instHasSheafifyOfPreservesLimitsForgetOfHasFiniteLimitsOfSmallOppositeCover`)
+where it applies, and it does not reach this coefficient universe here: above the universe of the
+site it needs the forgetful functor of `AddCommGrpCat` to preserve filtered colimits of a smaller
+size, which Mathlib does not provide. Use this theorem explicitly, with its universes written. -/
+theorem hasWeakSheafify_addCommGrp_of_univLE : HasWeakSheafify J AddCommGrpCat.{x} := by
   have h : ∀ Y : C, Limits.PreservesColimitsOfShape (J.Cover Y)ᵒᵖ (forget AddCommGrpCat.{x}) :=
     fun Y => preservesColimitsOfShape_forget_addCommGrp_of_univLE J Y
   infer_instance

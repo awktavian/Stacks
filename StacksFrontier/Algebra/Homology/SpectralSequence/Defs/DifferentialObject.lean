@@ -58,7 +58,7 @@ with `d`: the cokernel of `α` with the differential induced by `d`. -/
 @[simps]
 noncomputable def quotientByEndo : StacksDifferentialObject 𝒜 where
   X := cokernel α.f
-  d := cokernel.map α.f α.f A.d A.d α.comm
+  d := cokernel.map α.f α.f A.d A.d α.comm.symm
   d_sq := by
     ext
     simp [cokernel.map, reassoc_of% A.d_sq]
@@ -91,7 +91,7 @@ noncomputable def shortExactSequenceOfEndo : ShortExactSequence 𝒜 where
 noncomputable def exactCoupleOfEndo : ExactCouple 𝒜 where
   A := A.homology
   E := (A.quotientByEndo α).homology
-  α := homologyMap α
+  α := End.of (homologyMap α)
   f := (A.shortExactSequenceOfEndo α).δ
   g := homologyMap (A.toQuotientByEndo α)
   α_g := (A.shortExactSequenceOfEndo α).homologyMap₁_comp_homologyMap₂

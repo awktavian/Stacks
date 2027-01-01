@@ -74,11 +74,11 @@ def sectionsCone : Cone F where
     { app j := ofHom ((Pi.evalAlgHom R (fun j => F.obj j) j).comp (sectionsSubalgebra F).val)
       naturality i j f := by
         ext a
-        exact ((mem_sectionsSubalgebra_iff a.1).mp a.2 f).symm }
+        exact ((mem_sectionsSubalgebra_iff a.val).mp a.property f).symm }
 
 /-- The leg of `sectionsCone F` at `j` sends a compatible family `a` to its component `a_j`. -/
 theorem sectionsCone_π_app_apply (j : J) (a : sectionsSubalgebra F) :
-    (sectionsCone F).π.app j a = a.1 j := rfl
+    (sectionsCone F).π.app j a = a.val j := rfl
 
 /-- The cone of compatible families is a limit cone. -/
 def isLimitSectionsCone : IsLimit (sectionsCone F) where
@@ -173,10 +173,10 @@ theorem ker_sectionsCone_π_zero_sq_eq_bot
   obtain ⟨n⟩ := j
   have hmem : ∀ c : sectionsSubalgebra F,
       c ∈ RingHom.ker ((sectionsCone F).π.app (op 0)).hom.toRingHom →
-        c.1 (op n) ∈ RingHom.ker (F.map (homOfLE (Nat.zero_le n)).op).hom.toRingHom := by
+        c.val (op n) ∈ RingHom.ker (F.map (homOfLE (Nat.zero_le n)).op).hom.toRingHom := by
     intro c hc
-    change F.map (homOfLE (Nat.zero_le n)).op (c.1 (op n)) = 0
-    rw [(mem_sectionsSubalgebra_iff c.1).mp c.2]
+    change F.map (homOfLE (Nat.zero_le n)).op (c.val (op n)) = 0
+    rw [(mem_sectionsSubalgebra_iff c.val).mp c.property]
     exact hc
   have := Ideal.mul_mem_mul (hmem a ha) (hmem b hb)
   rwa [← pow_two, h n, Ideal.mem_bot] at this

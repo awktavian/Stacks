@@ -78,7 +78,8 @@ private theorem residueField_map_surjective_of_totallyRamified
   let : Module.Free (A ⧸ IsLocalRing.maximalIdeal A) (S ⧸ IsLocalRing.maximalIdeal S) :=
     Module.Free.of_divisionRing _ _
   have hfmax : Module.finrank (A ⧸ IsLocalRing.maximalIdeal A)
-      (S ⧸ IsLocalRing.maximalIdeal S) = 1 := by simpa using hfm
+      (S ⧸ IsLocalRing.maximalIdeal S) = 1 := by
+    simpa [Ideal.inertiaDeg_eq_of_isMaximal (IsLocalRing.maximalIdeal A)] using hfm
   have hb := (Algebra.finrank_eq_one_iff_bijective_algebraMap).mp hfmax
   exact hb.2
 
@@ -106,9 +107,9 @@ private theorem isExtension_integralClosure_of_isDiscreteValuationRing
     simpa only [IsScalarTower.algebraMap_apply A K E] using he
   let : FaithfulSMul A S := (faithfulSMul_iff_algebraMap_injective A S).mpr hinj
   let : IsLocalHom (algebraMap A S) :=
-    ((IsLocalRing.local_hom_TFAE _).out 5 1).mp
+    ((IsLocalRing.local_hom_tfae _).out 5 1).mp
       (IsLocalRing.eq_maximalIdeal
-        (Ideal.isMaximal_comap_of_isIntegral_of_isMaximal (R := A) (IsLocalRing.maximalIdeal S)))
+        (Ideal.isMaximal_under_of_isIntegral_of_isMaximal (R := A) (IsLocalRing.maximalIdeal S)))
   exact {}
 
 private theorem isSeparable_tensorProduct_of_isField
@@ -179,7 +180,7 @@ private theorem isTotallyRamified_tensorProduct_of_weaklyUnramified
   let : Algebra S R := f.toRingHom.toAlgebra
   let : IsScalarTower A S R := IsScalarTower.of_algebraMap_eq fun x => (f.commutes x).symm
   let : FaithfulSMul S R := (faithfulSMul_iff_algebraMap_injective S R).mpr hinj
-  let : IsLocalHom (algebraMap S R) := ((IsLocalRing.local_hom_TFAE _).out 3 1).mp hmax.le
+  let : IsLocalHom (algebraMap S R) := ((IsLocalRing.local_hom_tfae _).out 3 1).mp hmax.le
   let : IsExtension S R := {}
   let : IsExtension A R := isExtension_of_comp A B R
   have hSR : ramificationIndex S R = 1 :=
@@ -297,8 +298,6 @@ private theorem algebraMap_ne_zero_of_irreducible
     [Algebra B L] [IsFractionRing B L] {π : B} (hπ : Irreducible π) : algebraMap B L π ≠ 0 := by
   simpa only [map_zero] using (IsFractionRing.injective B L).ne hπ.ne_zero
 
-set_option backward.isDefEq.respectTransparency false in
-set_option backward.isDefEq.respectTransparency.types false in
 -- The base-change, Artin--Schreier and Laurent-expansion constructions assembled here
 -- elaborate far more terms than the default budget allows.
 set_option synthInstance.maxHeartbeats 200000 in
@@ -359,7 +358,7 @@ theorem exists_isWeakSolution_of_baseChanged_artinSchreier_residue
   let : IsScalarTower A A₁ R := IsScalarTower.of_algebraMap_eq fun x => (f.commutes x).symm
   let : FaithfulSMul A₁ R := (faithfulSMul_iff_algebraMap_injective A₁ R).mpr hfinj
   let : IsLocalHom (algebraMap A₁ R) :=
-    ((IsLocalRing.local_hom_TFAE _).out 3 1).mp hfmax.le
+    ((IsLocalRing.local_hom_tfae _).out 3 1).mp hfmax.le
   let : IsExtension A₁ R := {}
   have hAR : ramificationIndex A₁ R = 1 :=
     ramificationIndex_eq_one_of_map_maximalIdeal A₁ R hfmax
@@ -447,8 +446,6 @@ theorem exists_isWeakSolution_of_baseChanged_artinSchreier_residue
     (ramificationIndex_eq_ramificationIdx A₁ R).symm.trans hAR,
     (isWeaklyUnramified_iff_ramificationIdx_eq_one R Q).mp hRQ, one_mul]
 
-set_option backward.isDefEq.respectTransparency false in
-set_option backward.isDefEq.respectTransparency.types false in
 set_option synthInstance.maxHeartbeats 200000 in
 -- The prepared tensor-base-change and Laurent-reduction assembly exceeds the default budget.
 /-- A prepared mixed Laurent presentation is solved over a prescribed orbit extension.

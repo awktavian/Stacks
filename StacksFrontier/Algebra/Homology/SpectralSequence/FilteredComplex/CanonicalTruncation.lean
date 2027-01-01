@@ -186,12 +186,12 @@ lemma quasiIso_cokernelMap {C : Type*} [Category* C] [Abelian C]
     (f : X ⟶ Y) (g : X' ⟶ Y') [Mono f] [Mono g]
     (a : X ⟶ X') (b : Y ⟶ Y') (w : f ≫ b = a ≫ g)
     [QuasiIso a] [QuasiIso b] :
-    QuasiIso (cokernel.map f g a b w) := by
+    QuasiIso (cokernel.map f g a b w.symm) := by
   let φ : ShortComplex.mk f (cokernel.π f) (cokernel.condition f) ⟶
       ShortComplex.mk g (cokernel.π g) (cokernel.condition g) :=
     { τ₁ := a
       τ₂ := b
-      τ₃ := cokernel.map f g a b w
+      τ₃ := cokernel.map f g a b w.symm
       comm₁₂ := w.symm
       comm₂₃ := (cokernel.π_desc _ _ _).symm }
   exact HomologicalComplex.HomologySequence.quasiIso_τ₃ φ ⟨ShortComplex.exact_cokernel f⟩

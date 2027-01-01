@@ -158,7 +158,8 @@ private theorem finitePresentation_hom_factors_directLimit
     LinearMap.congr_fun hcomp w
   obtain ⟨j, hij, hj⟩ := Module.DirectLimit.exists_forall_map_eq_zero i
     (fun v : t => q v) fun v => by
-      rw [hqp, (LinearMap.mem_ker.1 (ht ▸ Submodule.subset_span v.2 : v.1 ∈ p.ker)), map_zero]
+      rw [hqp, (LinearMap.mem_ker.1 (ht ▸ Submodule.subset_span v.property : v.val ∈ p.ker)),
+          map_zero]
   have hker : p.ker ≤ ((f i j hij).comp q).ker := by
     rw [← ht, Submodule.span_le]
     exact fun v hv => hj ⟨v, hv⟩

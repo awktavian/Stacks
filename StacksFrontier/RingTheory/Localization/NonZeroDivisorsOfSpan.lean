@@ -151,7 +151,7 @@ theorem nonZeroDivisors_of_away_span
     simp only at hxt hx0 ht0
     have ht0reg : algebraMap A (Aₛ r') t0 ∈ (Aₛ r')⁰ := by
       rw [← ht0]
-      exact Submonoid.mul_mem _ t.2
+      exact Submonoid.mul_mem _ t.property
         (IsLocalization.map_units (Aₛ r')
           (⟨r ^ l, l, rfl⟩ : Submonoid.powers r)).mem_nonZeroDivisors
     have e1 : ∀ a, algebraMap C (Cₛ r') (algebraMap A C a) =

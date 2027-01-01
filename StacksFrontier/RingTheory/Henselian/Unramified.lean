@@ -135,7 +135,7 @@ contraction of the maximal ideal is maximal, hence *the* maximal ideal. -/
 private lemma isLocalHom_algebraMap (R : Type*) [CommRing R] [IsLocalRing R] (A : Type*)
     [CommRing A] [IsLocalRing A] [Algebra R A] [Algebra.IsIntegral R A] :
     IsLocalHom (algebraMap R A) :=
-  ((local_hom_TFAE (algebraMap R A)).out 5 1).mp
+  ((local_hom_tfae (algebraMap R A)).out 5 1).mp
     (eq_maximalIdeal (Ideal.isMaximal_under_of_isIntegral_of_isMaximal (R := R) (maximalIdeal A)))
 
 /-- For a *local* algebra `A` integral over `R`, being unramified along the fibre over the maximal
@@ -170,7 +170,7 @@ private lemma surjective_algebraMap_of_map_maximalIdeal (R : Type*) [CommRing R]
   have hsmul : maximalIdeal R • (⊤ : Submodule R A) = (maximalIdeal A).restrictScalars R := by
     rw [Ideal.smul_top_eq_map, hm]
   refine LinearMap.surjective_of_surjective_comp_mkQ (Algebra.linearMap R A) _
-    (maximalIdeal_le_jacobson _) fun y ↦ ?_
+    (ringJacobson_eq_maximalIdeal R).ge fun y ↦ ?_
   obtain ⟨a, rfl⟩ := Submodule.mkQ_surjective _ y
   obtain ⟨x, hx⟩ := hκ (residue A a)
   obtain ⟨r, rfl⟩ := residue_surjective x

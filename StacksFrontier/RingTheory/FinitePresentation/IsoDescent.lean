@@ -156,42 +156,42 @@ abbrev Above (i : Index R₀) : Type _ := {k : Index R₀ // i ≤ k}
 
 /-- The localization `(R_μ ⊗_{R₀} T₀)_e` of a stage at or after `R_λ` at the image of
 `e ∈ R_λ ⊗_{R₀} T₀`. -/
-abbrev awayStage (k : Above R₀ i) : Type _ := Localization.Away (ringMap R₀ T₀ k.2 e)
+abbrev awayStage (k : Above R₀ i) : Type _ := Localization.Away (ringMap R₀ T₀ k.property e)
 
 /-- For `R_μ ⊆ R_ν`, `(R_ν ⊗_{R₀} T₀)_e` is the localization of `R_ν ⊗_{R₀} T₀` at the image of
 `e` under the composite `R_λ ⊗_{R₀} T₀ → R_μ ⊗_{R₀} T₀ → R_ν ⊗_{R₀} T₀`. -/
-theorem isLocalization_awayStage {k l : Above R₀ i} (h : k.1 ≤ l.1) :
-    IsLocalization.Away (ringMap R₀ T₀ h (ringMap R₀ T₀ k.2 e)) (awayStage R₀ e l) := by
+theorem isLocalization_awayStage {k l : Above R₀ i} (h : k.val ≤ l.val) :
+    IsLocalization.Away (ringMap R₀ T₀ h (ringMap R₀ T₀ k.property e)) (awayStage R₀ e l) := by
   rw [ringMap_ringMap]
   infer_instance
 
 /-- The transition map `(R_μ ⊗_{R₀} T₀)_e → (R_ν ⊗_{R₀} T₀)_e`. -/
-noncomputable def awayTransition {k l : Above R₀ i} (h : k.1 ≤ l.1) :
+noncomputable def awayTransition {k l : Above R₀ i} (h : k.val ≤ l.val) :
     awayStage R₀ e k →ₐ[R₀] awayStage R₀ e l :=
   haveI := isLocalization_awayStage R₀ e h
   IsLocalization.Away.mapₐ (awayStage R₀ e k) (awayStage R₀ e l) (ringMap R₀ T₀ h)
-    (ringMap R₀ T₀ k.2 e)
+    (ringMap R₀ T₀ k.property e)
 
 /-- The transition map `(R_μ ⊗_{R₀} T₀)_e → (R_ν ⊗_{R₀} T₀)_e` restricts to the transition map
 `R_μ ⊗_{R₀} T₀ → R_ν ⊗_{R₀} T₀`. -/
-theorem awayTransition_algebraMap {k l : Above R₀ i} (h : k.1 ≤ l.1) (y : Ring R₀ T₀ k.1) :
-    awayTransition R₀ e h (algebraMap (Ring R₀ T₀ k.1) (awayStage R₀ e k) y) =
-      algebraMap (Ring R₀ T₀ l.1) (awayStage R₀ e l) (ringMap R₀ T₀ h y) := by
+theorem awayTransition_algebraMap {k l : Above R₀ i} (h : k.val ≤ l.val) (y : Ring R₀ T₀ k.val) :
+    awayTransition R₀ e h (algebraMap (Ring R₀ T₀ k.val) (awayStage R₀ e k) y) =
+      algebraMap (Ring R₀ T₀ l.val) (awayStage R₀ e l) (ringMap R₀ T₀ h y) := by
   have := isLocalization_awayStage R₀ e h
-  exact away_mapₐ_algebraMap (ringMap R₀ T₀ h) (ringMap R₀ T₀ k.2 e) y
+  exact away_mapₐ_algebraMap (ringMap R₀ T₀ h) (ringMap R₀ T₀ k.property e) y
 
 /-- Algebra maps out of `(R_μ ⊗_{R₀} T₀)_e` are determined on `R_μ ⊗_{R₀} T₀`. -/
 theorem awayStage_algHom_ext {k : Above R₀ i} {X : Type*} [CommRing X] [Algebra R₀ X]
     {f g : awayStage R₀ e k →ₐ[R₀] X}
-    (H : ∀ y, f (algebraMap (Ring R₀ T₀ k.1) (awayStage R₀ e k) y) =
-      g (algebraMap (Ring R₀ T₀ k.1) (awayStage R₀ e k) y)) :
+    (H : ∀ y, f (algebraMap (Ring R₀ T₀ k.val) (awayStage R₀ e k) y) =
+      g (algebraMap (Ring R₀ T₀ k.val) (awayStage R₀ e k) y)) :
     f = g :=
-  IsLocalization.algHom_ext (Submonoid.powers (ringMap R₀ T₀ k.2 e)) (AlgHom.ext H)
+  IsLocalization.algHom_ext (Submonoid.powers (ringMap R₀ T₀ k.property e)) (AlgHom.ext H)
 
 /-- The localizations `(R_μ ⊗_{R₀} T₀)_e` and their transition maps form a directed system. -/
 instance : DirectedSystem (awayStage R₀ e) fun _ _ h ↦ awayTransition R₀ e h where
   map_self k x := by
-    have : awayTransition R₀ e (le_refl k.1) = AlgHom.id R₀ _ :=
+    have : awayTransition R₀ e (le_refl k.val) = AlgHom.id R₀ _ :=
       awayStage_algHom_ext R₀ e fun y ↦ by
         rw [awayTransition_algebraMap, AlgHom.id_apply,
           DirectedSystem.map_self (f := fun _ _ h ↦ ringMap R₀ T₀ h)]
@@ -208,7 +208,7 @@ variable {C : Type*} [CommRing C] [Algebra R C] [Algebra T₀ C] [IsScalarTower 
 
 /-- `C_e` is the localization of `C` at the image in `C` of the image of `e` in `R_μ ⊗_{R₀} T₀`. -/
 theorem isLocalization_awayStage_leg (k : Above R₀ i) :
-    IsLocalization.Away (ringToRing R₀ T₀ (S := C) k.1 (ringMap R₀ T₀ k.2 e))
+    IsLocalization.Away (ringToRing R₀ T₀ (S := C) k.val (ringMap R₀ T₀ k.property e))
       (Localization.Away (ringToRing R₀ T₀ (S := C) i e)) := by
   rw [ring_cocone]
   infer_instance
@@ -218,18 +218,18 @@ noncomputable def awayLeg (k : Above R₀ i) :
     awayStage R₀ e k →ₐ[R₀] Localization.Away (ringToRing R₀ T₀ (S := C) i e) :=
   haveI := isLocalization_awayStage_leg R₀ e (C := C) k
   IsLocalization.Away.mapₐ (awayStage R₀ e k) (Localization.Away (ringToRing R₀ T₀ (S := C) i e))
-    (ringToRing R₀ T₀ (S := C) k.1) (ringMap R₀ T₀ k.2 e)
+    (ringToRing R₀ T₀ (S := C) k.val) (ringMap R₀ T₀ k.property e)
 
 /-- The map `(R_μ ⊗_{R₀} T₀)_e → C_e` restricts to the map `R_μ ⊗_{R₀} T₀ → C`. -/
-theorem awayLeg_algebraMap (k : Above R₀ i) (y : Ring R₀ T₀ k.1) :
-    awayLeg R₀ e (C := C) k (algebraMap (Ring R₀ T₀ k.1) (awayStage R₀ e k) y) =
+theorem awayLeg_algebraMap (k : Above R₀ i) (y : Ring R₀ T₀ k.val) :
+    awayLeg R₀ e (C := C) k (algebraMap (Ring R₀ T₀ k.val) (awayStage R₀ e k) y) =
       algebraMap C (Localization.Away (ringToRing R₀ T₀ (S := C) i e))
-        (ringToRing R₀ T₀ (S := C) k.1 y) := by
+        (ringToRing R₀ T₀ (S := C) k.val y) := by
   have := isLocalization_awayStage_leg R₀ e (C := C) k
-  exact away_mapₐ_algebraMap (ringToRing R₀ T₀ (S := C) k.1) (ringMap R₀ T₀ k.2 e) y
+  exact away_mapₐ_algebraMap (ringToRing R₀ T₀ (S := C) k.val) (ringMap R₀ T₀ k.property e) y
 
 /-- The maps `(R_μ ⊗_{R₀} T₀)_e → C_e` commute with the transition maps. -/
-theorem awayLeg_awayTransition {k l : Above R₀ i} (h : k.1 ≤ l.1) (x : awayStage R₀ e k) :
+theorem awayLeg_awayTransition {k l : Above R₀ i} (h : k.val ≤ l.val) (x : awayStage R₀ e k) :
     awayLeg R₀ e (C := C) l (awayTransition R₀ e h x) = awayLeg R₀ e (C := C) k x := by
   have : (awayLeg R₀ e (C := C) l).comp (awayTransition R₀ e h) = awayLeg R₀ e (C := C) k :=
     awayStage_algHom_ext R₀ e fun y ↦ by
@@ -253,7 +253,7 @@ theorem awayLeg_jointly_surjective (z : Localization.Away (ringToRing R₀ T₀ 
   rw [IsLocalization.eq_mk'_iff_mul_eq]
   calc _ = awayLeg R₀ e (C := C) k (IsLocalization.mk' (awayStage R₀ e k) (ringMap R₀ T₀ h0 y)
           (⟨ringMap R₀ T₀ hi e ^ n, n, rfl⟩ : Submonoid.powers (ringMap R₀ T₀ hi e)) *
-        algebraMap (Ring R₀ T₀ k.1) (awayStage R₀ e k) (ringMap R₀ T₀ hi e ^ n)) := by
+        algebraMap (Ring R₀ T₀ k.val) (awayStage R₀ e k) (ringMap R₀ T₀ hi e ^ n)) := by
         rw [map_mul, awayLeg_algebraMap, map_pow, map_pow, ring_cocone, map_pow]
     _ = _ := by rw [IsLocalization.mk'_spec, awayLeg_algebraMap, ring_cocone, hy]
 
@@ -261,25 +261,25 @@ theorem awayLeg_jointly_surjective (z : Localization.Away (ringToRing R₀ T₀ 
 `C_e` dies in a later stage. -/
 theorem exists_awayTransition_eq_zero {k : Above R₀ i} (x : awayStage R₀ e k)
     (hx : awayLeg R₀ e (C := C) k x = 0) :
-    ∃ l : Above R₀ i, ∃ h : k.1 ≤ l.1, awayTransition R₀ e h x = 0 := by
+    ∃ l : Above R₀ i, ∃ h : k.val ≤ l.val, awayTransition R₀ e h x = 0 := by
   obtain ⟨⟨y, s⟩, rfl⟩ :=
-    IsLocalization.mk'_surjective (Submonoid.powers (ringMap R₀ T₀ k.2 e)) x
+    IsLocalization.mk'_surjective (Submonoid.powers (ringMap R₀ T₀ k.property e)) x
   dsimp only at hx ⊢
   have hy : algebraMap C (Localization.Away (ringToRing R₀ T₀ (S := C) i e))
-      (ringToRing R₀ T₀ (S := C) k.1 y) = 0 := by
+      (ringToRing R₀ T₀ (S := C) k.val y) = 0 := by
     rw [← awayLeg_algebraMap, ← IsLocalization.mk'_spec (awayStage R₀ e k) y s, map_mul, hx,
       zero_mul]
   obtain ⟨p, hp⟩ := (away_algebraMap_eq_zero_iff (ringToRing R₀ T₀ (S := C) i e) _).mp hy
-  have hp' : ringToRing R₀ T₀ (S := C) k.1 (ringMap R₀ T₀ k.2 e ^ p * y) =
-      ringToRing R₀ T₀ (S := C) k.1 0 := by
+  have hp' : ringToRing R₀ T₀ (S := C) k.val (ringMap R₀ T₀ k.property e ^ p * y) =
+      ringToRing R₀ T₀ (S := C) k.val 0 := by
     rwa [map_mul, map_pow, ring_cocone, map_zero]
-  obtain ⟨l₁, h, hl⟩ := (ring_colimit R₀ T₀ (S := C)).2 k.1 _ _ hp'
-  let l : Above R₀ i := ⟨l₁, k.2.trans h⟩
+  obtain ⟨l₁, h, hl⟩ := (ring_colimit R₀ T₀ (S := C)).2 k.val _ _ hp'
+  let l : Above R₀ i := ⟨l₁, k.property.trans h⟩
   refine ⟨l, h, ?_⟩
-  have hz : algebraMap (Ring R₀ T₀ l.1) (awayStage R₀ e l) (ringMap R₀ T₀ h y) = 0 := by
-    refine (away_algebraMap_eq_zero_iff (ringMap R₀ T₀ l.2 e) _).mpr ⟨p, ?_⟩
+  have hz : algebraMap (Ring R₀ T₀ l.val) (awayStage R₀ e l) (ringMap R₀ T₀ h y) = 0 := by
+    refine (away_algebraMap_eq_zero_iff (ringMap R₀ T₀ l.property e) _).mpr ⟨p, ?_⟩
     rwa [map_zero, map_mul, map_pow, ringMap_ringMap] at hl
-  have hu : IsUnit (algebraMap (Ring R₀ T₀ l.1) (awayStage R₀ e l) (ringMap R₀ T₀ h s)) := by
+  have hu : IsUnit (algebraMap (Ring R₀ T₀ l.val) (awayStage R₀ e l) (ringMap R₀ T₀ h s)) := by
     obtain ⟨_, q, rfl⟩ := s
     rw [map_pow, map_pow, ringMap_ringMap]
     exact (IsLocalization.Away.algebraMap_isUnit _).pow q
@@ -349,8 +349,8 @@ theorem exists_forall_bijective_awayMap [Algebra.FiniteType ℤ R₀]
     ((IsScalarTower.toAlgHom R₀ B Bc).comp (IsScalarTower.toAlgHom R₀ S₀ B))
   -- the localized system of the source and a stage through which `w` factors
   have : IsDirected (Above R₀ i) (· ≤ ·) := ⟨fun a b ↦ by
-    obtain ⟨m, hm⟩ := ({a.1, b.1} : Finset (Index R₀)).exists_le
-    exact ⟨⟨m, a.2.trans (hm a.1 (by simp))⟩, hm a.1 (by simp), hm b.1 (by simp)⟩⟩
+    obtain ⟨m, hm⟩ := ({a.val, b.val} : Finset (Index R₀)).exists_le
+    exact ⟨⟨m, a.property.trans (hm a.val (by simp))⟩, hm a.val (by simp), hm b.val (by simp)⟩⟩
   have : Nonempty (Above R₀ i) := ⟨⟨i, le_rfl⟩⟩
   obtain ⟨⟨k₁, hik₁⟩, σ₀, hσ₀⟩ := AlgHom.exists_comp_eq_of_finitePresentation (A := R₀) (C := S₀)
     (G := awayStage R₀ c) (fun _ _ h ↦ awayTransition R₀ c h)
@@ -408,7 +408,7 @@ theorem exists_forall_bijective_awayMap [Algebra.FiniteType ℤ R₀]
     rw [map_sub, hlegσ, ringToRing_stageMap R₀ ψ hψ hik₁ ((1 : Base R₀ k₁) ⊗ₜ t), he,
       awayLeg_algebraMap, sub_self]
   choose l hl hl0 using fun t ↦ exists_awayTransition_eq_zero R₀ c (δ t) (hδ t)
-  obtain ⟨k₂, hk₂⟩ := (insert k₁ (gT.image fun t ↦ (l t).1)).exists_le
+  obtain ⟨k₂, hk₂⟩ := (insert k₁ (gT.image fun t ↦ (l t).val)).exists_le
   have h₁₂ : k₁ ≤ k₂ := hk₂ _ (Finset.mem_insert_self _ _)
   have keyT (k : Index R₀) (hk : k₂ ≤ k) (a : Ring R₀ T₀ k) :
       σ k (h₁₂.trans hk) (stageMap R₀ ψ (hik₁.trans (h₁₂.trans hk)) a) =
@@ -422,7 +422,7 @@ theorem exists_forall_bijective_awayMap [Algebra.FiniteType ℤ R₀]
           mul_one, IsScalarTower.coe_toAlgHom']
         change σ k _ (b ⊗ₜ 1) = _
         rw [hσ_tmul, map_one, map_one, mul_one]
-      · have hlt : (l t).1 ≤ k :=
+      · have hlt : (l t).val ≤ k :=
           (hk₂ _ (Finset.mem_insert_of_mem (Finset.mem_image_of_mem _ ht))).trans hk
         have e2 : (1 : Base R₀ k) ⊗ₜ[R₀] t =
             ringMap R₀ T₀ (h₁₂.trans hk) ((1 : Base R₀ k₁) ⊗ₜ t) := by

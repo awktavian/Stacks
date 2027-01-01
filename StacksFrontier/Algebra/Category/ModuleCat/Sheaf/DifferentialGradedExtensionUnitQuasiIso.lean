@@ -218,9 +218,9 @@ total degrees with corresponding indices and heterogeneously equal arguments, ar
 heterogeneously equal. -/
 theorem tmul_heq_of_eq (P : GradedModule.{u, u, u} A) {N N' : LeftGradedModule.{u, u, u} A}
     (hN : N = N') {n n' : ℤ} (hn : n = n') {p : TensorIndex n} {p' : TensorIndex n'}
-    (hp : p.1 = p'.1) (X : Cᵒᵖ) {x : (P.piece p.1.1).val.obj X}
-    {x' : (P.piece p'.1.1).val.obj X} (hx : HEq x x') {y : (N.piece p.1.2).val.obj X}
-    {y' : (N'.piece p'.1.2).val.obj X} (hy : HEq y y') :
+    (hp : p.val = p'.val) (X : Cᵒᵖ) {x : (P.piece p.val.1).val.obj X}
+    {x' : (P.piece p'.val.1).val.obj X} (hx : HEq x x') {y : (N.piece p.val.2).val.obj X}
+    {y' : (N'.piece p'.val.2).val.obj X} (hy : HEq y y') :
     HEq (tmul P N n p X x y) (tmul P N' n' p' X x' y') := by
   subst hN
   exact tmul_heq.{u, u, u} P N hn hp X hx hy
@@ -261,7 +261,7 @@ theorem quasiIso_extensionUnit_of_isKFlat {P : DifferentialGradedModule.{u, u, u
   intro i U x
   let Bl := (φ.toBimodule hφ).toLeftDifferentialGradedModule
   let q : TensorIndex i := ⟨(0, i), zero_add i⟩
-  show HEq ((RelativeTensor.opSwap P Bl.opRight i).val.app U
+  change HEq ((RelativeTensor.opSwap P Bl.opRight i).val.app U
       ((RelativeTensor.gradedTensorMapRight (RelativeTensor.gMap (opRegularHom φ hφ))
         (RelativeTensor.gN P.opLeft) i).val.app U
           (RelativeTensor.tmul (RelativeTensor.gP (regularModule A.op))
@@ -274,7 +274,7 @@ theorem quasiIso_extensionUnit_of_isKFlat {P : DifferentialGradedModule.{u, u, u
     (RelativeTensor.gradedTensorMapRight_tmul (RelativeTensor.gMap (opRegularHom φ hφ))
       (RelativeTensor.gN P.opLeft) i q U (A.op.one.eval U) x)).trans
     (RelativeTensor.opSwap_tmul P Bl.opRight i q U _ x))) ?_
-  rw [show q.1.1 * q.1.2 = 0 from zero_mul _, Int.negOnePow_zero, Units.val_one, one_smul]
+  rw [show q.val.1 * q.val.2 = 0 from zero_mul _, Int.negOnePow_zero, Units.val_one, one_smul]
   refine HEq.trans ?_ (heq_castHom _ _ U _).symm
   exact RelativeTensor.tmul_heq_of_eq (RelativeTensor.gP P)
     (congrArg RelativeTensor.gN (LeftDifferentialGradedModule.opRight_unopLeft Bl))

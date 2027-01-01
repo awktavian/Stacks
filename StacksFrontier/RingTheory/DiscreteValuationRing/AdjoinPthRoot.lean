@@ -11,8 +11,6 @@ public import StacksCore.LinearAlgebra.Matrix.CommSemiring
 
 @[expose] public section
 
-set_option backward.isDefEq.respectTransparency false
-
 /-!
 # Adjoining a `p`-th root to a discrete valuation ring
 
@@ -198,7 +196,7 @@ theorem statement1_irreducible
     (ha : ¬ ∃ b : IsLocalRing.ResidueField A, IsLocalRing.residue A a = b ^ p) :
     Irreducible (polyK (A := A) (K := K) p a) := by
   unfold polyK
-  exact X_pow_sub_C_irreducible_of_prime hp.out fun b hbe =>
+  exact irreducible_X_pow_sub_C_of_prime hp.out fun b hbe =>
     statement1_not_pth_power p a ha ⟨b, hbe.symm⟩
 
 /-! ### Structure lemmas for `B = A[alpha] = ringExt p a` -/
@@ -291,7 +289,7 @@ theorem residue_poly_irreducible
     Irreducible
       (Polynomial.X ^ p - Polynomial.C (IsLocalRing.residue A a)
         : Polynomial (IsLocalRing.ResidueField A)) :=
-  X_pow_sub_C_irreducible_of_prime hp.out fun b hbe => ha ⟨b, hbe.symm⟩
+  irreducible_X_pow_sub_C_of_prime hp.out fun b hbe => ha ⟨b, hbe.symm⟩
 
 /-- The quotient `(A ⧸ m_A)[X] ⧸ (X^p - C a)` is a field. -/
 theorem residue_poly_quot_isField

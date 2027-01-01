@@ -91,7 +91,7 @@ theorem EqualizerTensorExact.of_smul_eq_bot (h : EqualizerTensorExact p₁ p₂ 
       apply Subtype.ext
       have : r • (x : M) ∈ ((maximalIdeal A') ^ n * maximalIdeal A') • (⊤ : Submodule A' M) := by
         rw [Submodule.mul_smul]
-        exact Submodule.smul_mem_smul hr x.2
+        exact Submodule.smul_mem_smul hr x.property
       rw [← pow_succ, hM, Submodule.mem_bot] at this
       exact this
     have hQ : (maximalIdeal A') • (⊤ : Submodule A' (M ⧸ N)) = ⊥ := by
@@ -143,7 +143,7 @@ theorem mem_map_pow_of_rTensor_eq_zero (n : ℕ) {y : A' ⊗[A] C}
         algebraMap A' (A' ⊗[A] C) (i : A') * ((1 : A') ⊗ₜ c) := by
       simp [Algebra.TensorProduct.algebraMap_apply, Algebra.TensorProduct.tmul_mul_tmul]
     rw [this]
-    exact Ideal.mul_mem_right _ _ (Ideal.mem_map_of_mem _ i.2)
+    exact Ideal.mul_mem_right _ _ (Ideal.mem_map_of_mem _ i.property)
 
 end Local
 

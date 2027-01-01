@@ -183,7 +183,7 @@ theorem mem_grade_iff_forall_decompose_eq_zero [DirectSum.Decomposition 𝒜] (x
   have hx := congrArg (DirectSum.decompose 𝒜).symm hdec
   rw [Equiv.symm_apply_apply, DirectSum.decompose_symm_of] at hx
   rw [hx]
-  exact (DirectSum.decompose 𝒜 x p).2
+  exact (DirectSum.decompose 𝒜 x p).property
 
 /-- An element vanishes exactly when all its homogeneous components do. -/
 theorem eq_zero_iff_forall_decompose_eq_zero (x : A) :
@@ -293,7 +293,7 @@ theorem decompose_d_eq_zero {k : ℕ} {x : A}
     by_contra hc
     exact (DFinsupp.mem_support_iff.mp hj) (Subtype.ext (hx j (by omega)))
   rw [gradeComponent_apply]
-  exact decompose_d_eq_zero_of_mem 𝒜 d (DirectSum.decompose 𝒜 x j).2 (by omega)
+  exact decompose_d_eq_zero_of_mem 𝒜 d (DirectSum.decompose 𝒜 x j).property (by omega)
 
 end Differential
 

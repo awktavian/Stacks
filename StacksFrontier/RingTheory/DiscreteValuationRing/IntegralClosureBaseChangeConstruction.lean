@@ -131,7 +131,7 @@ reduced compositum. -/
 theorem isIntegral_algebraMap_reducedCompositum (x : integralClosure A K₁) :
     IsIntegral B (algebraMap K₁ (reducedCompositum K L K₁) (x : K₁)) :=
   IsIntegral.map_of_comp_eq (algebraMap A B) (algebraMap K₁ (reducedCompositum K L K₁))
-    (algebraMap_reducedCompositum_comp_eq A B K L K₁) x.2
+    (algebraMap_reducedCompositum_comp_eq A B K L K₁) x.property
 
 /-- The canonical map between the two integral closures of Stacks 09EM: an element of `K₁`
 integral over `A`, pushed into the reduced compositum, is integral over `B`. -/

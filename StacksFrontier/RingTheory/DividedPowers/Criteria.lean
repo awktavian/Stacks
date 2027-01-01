@@ -529,7 +529,7 @@ private theorem localDpowCompCoeffs {m n p : ℕ} (hn : n ≠ 0) (hp : p ≤ m *
     ← Polynomial.C_eq_natCast, Finset.mul_sum, Polynomial.finsetSum_coeff]
   simp only [hI, RatAlgebra.dpow_eq_inv_fact_smul _ _ Submodule.mem_top, map_natCast,
     Ring.inverse_eq_inv',
-    Algebra.mul_smul_comm, one_pow, mul_one, Polynomial.coeff_smul,
+    Algebra.mul_smul_comm, one_pow, mul_one, AddMonoidAlgebra.coeff_smul_apply,
     Polynomial.coeff_natCast_mul, smul_eq_mul]
   simp only [← Nat.cast_prod, ← Nat.cast_mul, ← Nat.cast_sum]
   rw [Finset.sum_eq_single p]
@@ -759,7 +759,7 @@ private noncomputable def gluedDpow {A : Type*} [CommRing A] {I J : Ideal A}
     classical
     by_cases hz : z ∈ I + J
     · let p := decomp z hz
-      exact (Finset.antidiagonal n).sum (fun k ↦ γ.dpow k.1 p.1.1 * δ.dpow k.2 p.1.2)
+      exact (Finset.antidiagonal n).sum (fun k ↦ γ.dpow k.1 p.val.1 * δ.dpow k.2 p.val.2)
     · exact 0
 
 /-- Divided power structures which agree on the intersection of their ideals extend uniquely

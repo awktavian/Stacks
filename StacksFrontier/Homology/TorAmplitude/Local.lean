@@ -74,9 +74,6 @@ universe u
 
 @[expose] public section
 
-set_option backward.isDefEq.respectTransparency false
-
-
 /-! ## Flat base change of derived-tensor cohomology -/
 
 /-- Extension of scalars along a flat ring map is additive, preserves finite limits and homology,
@@ -160,7 +157,7 @@ theorem hasTorAmplitude_of_localizationSpan
 
 /-- Restriction of scalars along a flat ring map preserves a Tor-amplitude bound: this is the
 projective-resolution form of Stacks 066J. -/
-private theorem hasTorAmplitude_restrictScalars_of_flat
+theorem hasTorAmplitude_restrictScalars_of_flat
     {R S : Type u} [CommRing R] [CommRing S] [Algebra R S] [Module.Flat R S]
     (L : CochainComplex (ModuleCat.{u} S) ℤ) (a b : ℤ)
     (h : StacksDraft.TorAmplitude.FaithfullyFlat.HasTorAmplitude L a b) :

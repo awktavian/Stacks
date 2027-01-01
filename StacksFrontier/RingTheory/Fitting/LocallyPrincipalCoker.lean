@@ -60,11 +60,11 @@ theorem exists_map_eq_span_of_atPrime (I : Ideal A) (hI : I.FG) (p : PrimeSpectr
       rw [map_mul, map_mul, ← hc, mul_right_comm, IsLocalization.mk'_spec]
     obtain ⟨t, ht⟩ := (IsLocalization.eq_iff_exists p.asIdeal.primeCompl
       (Localization.AtPrime p.asIdeal)).1 h1
-    refine ⟨t * s, p.asIdeal.primeCompl.mul_mem t.2 s.2, t * c', ?_⟩
+    refine ⟨t * s, p.asIdeal.primeCompl.mul_mem t.property s.property, t * c', ?_⟩
     linear_combination ht
   choose u hu c hc using hgen
-  let r : A := ∏ g ∈ G.attach, u g.1 g.2
-  have hr : r ∉ p.asIdeal := p.asIdeal.primeCompl.prod_mem fun g _ => hu g.1 g.2
+  let r : A := ∏ g ∈ G.attach, u g.val g.property
+  have hr : r ∉ p.asIdeal := p.asIdeal.primeCompl.prod_mem fun g _ => hu g.val g.property
   refine ⟨r, hr, fun B _ _ _ => le_antisymm ?_ ?_⟩
   · rw [← hG, Ideal.map_span, Ideal.span_le]
     rintro _ ⟨g, hg, rfl⟩

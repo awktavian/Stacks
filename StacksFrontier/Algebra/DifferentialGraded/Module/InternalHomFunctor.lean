@@ -133,7 +133,7 @@ theorem homPostcomp_mem {X Y : DifferentialGradedModule B}
 
 private theorem homogeneousEquiv_cast_apply {X : DifferentialGradedModule B}
     (H : HomModuleData A B N X L) {i j : ℤ} (h : i = j) (g : H.module.grading i) (x : N.M) :
-    (H.homogeneousEquiv i g).1 x = (H.homogeneousEquiv j (h ▸ g)).1 x := by cases h; rfl
+    (H.homogeneousEquiv i g).val x = (H.homogeneousEquiv j (h ▸ g)).val x := by cases h; rfl
 
 private theorem grading_cast_coe {P : DifferentialGradedModule A} {i j : ℤ} (h : i = j)
     (x : P.grading i) : ((h ▸ x : P.grading j) : P.M) = x := by cases h; rfl
@@ -145,7 +145,7 @@ private theorem homogeneousEquiv_symm_cast {X : DifferentialGradedModule B}
 
 private theorem homogeneousMap_cast_apply {X Y : DifferentialGradedModule B} {i j : ℤ}
     (h : i = j) (f : HomogeneousMap B X Y i) (x : X.M) :
-    (h ▸ f : HomogeneousMap B X Y j).1 x = f.1 x := by cases h; rfl
+    (h ▸ f : HomogeneousMap B X Y j).val x = f.val x := by cases h; rfl
 
 /-- Postcomposition commutes with the right action of a homogeneous element of `A`. -/
 theorem homPostcomp_op_smul {X Y : DifferentialGradedModule B}
@@ -175,31 +175,31 @@ theorem homPostcomp_op_smul {X Y : DifferentialGradedModule B}
     induction x using DirectSum.Decomposition.inductionOn N.grading with
     | zero => simp
     | @homogeneous q x =>
-      let ax : N.grading (q + m) := (L.1.action m a).v q (q + m) (by omega) x
+      let ax : N.grading (q + m) := (L.val.action m a).v q (q + m) (by omega) x
       have hright :
-          ((HY.homogeneousEquiv (n + (p + m))) right).1 x =
-            ((HY.homogeneousEquiv (n + p) z).1 ax) := by
+          ((HY.homogeneousEquiv (n + (p + m))) right).val x =
+            ((HY.homogeneousEquiv (n + p) z).val ax) := by
         have idx : n + (p + m) = n + p + m := by omega
         calc
-          ((HY.homogeneousEquiv (n + (p + m))) right).1 x =
-              ((HY.homogeneousEquiv (n + p + m)) (idx ▸ right)).1 x :=
+          ((HY.homogeneousEquiv (n + (p + m))) right).val x =
+              ((HY.homogeneousEquiv (n + p + m)) (idx ▸ right)).val x :=
             homogeneousEquiv_cast_apply A B N L HY idx right x
-          _ = ((HY.homogeneousEquiv (n + p) z).1 ax) := by
+          _ = ((HY.homogeneousEquiv (n + p) z).val ax) := by
             rw [show (idx ▸ right : HY.module.grading (n + p + m)) =
                 ⟨MulOpposite.op (a : A.A) • (z : HY.module.M),
                   HY.module.smul_mem (n + p) m (z : HY.module.M) (a : A.A)
                     z.property a.property⟩ from Subtype.ext (grading_cast_coe A idx right)]
             simpa [ax] using HY.map_smul (n + p) m q z a x
       calc
-        ((HY.homogeneousEquiv (n + (p + m))) left).1 x =
+        ((HY.homogeneousEquiv (n + (p + m))) left).val x =
             (homogeneousMapComp B (rfl : n + (p + m) = n + (p + m)) f
-              (HX.homogeneousEquiv (p + m) ga)).1 x := by
+              (HX.homogeneousEquiv (p + m) ga)).val x := by
           simp [left, homPostcomp_apply]
-        _ = f.1 ((HX.homogeneousEquiv p g).1 ax) := by
-          simpa [homogeneousMapComp, ga, ax] using congrArg f.1 (HX.map_smul p m q g a x)
-        _ = (HY.homogeneousEquiv (n + p) z).1 ax := by
+        _ = f.val ((HX.homogeneousEquiv p g).val ax) := by
+          simpa [homogeneousMapComp, ga, ax] using congrArg f.val (HX.map_smul p m q g a x)
+        _ = (HY.homogeneousEquiv (n + p) z).val ax := by
           simp [z, homPostcomp_apply, homogeneousMapComp]
-        _ = ((HY.homogeneousEquiv (n + (p + m))) right).1 x := hright.symm
+        _ = ((HY.homogeneousEquiv (n + (p + m))) right).val x := hright.symm
     | add x y hx hy => simp only [map_add, hx, hy]
   exact congrArg Subtype.val hsub
 
@@ -227,7 +227,7 @@ homogeneous map corresponding to `g` with `f`. -/
 theorem homPostcompHomogeneousMap_apply {X Y : DifferentialGradedModule B}
     (HX : HomModuleData A B N X L) (HY : HomModuleData A B N Y L)
     (n p : ℤ) (f : HomogeneousMap B X Y n) (g : HX.module.grading p) :
-    (homPostcompHomogeneousMap A B N L HX HY n f).1 (g : HX.module.M) =
+    (homPostcompHomogeneousMap A B N L HX HY n f).val (g : HX.module.M) =
       ((HY.homogeneousEquiv (n + p)).symm
         (homogeneousMapComp B (rfl : n + p = n + p) f (HX.homogeneousEquiv p g)) :
           HY.module.M) :=
@@ -304,10 +304,10 @@ structure HomDGFunctorData (A B : DifferentialGradedAlgebra R)
   /-- Its action on a homogeneous map is postcomposition, read through the presentations. -/
   map_apply {X Y : DifferentialGradedModule B} {n : ℤ} (f : HomogeneousMap B X Y n) (p : ℤ)
       (g : (presentation X).module.grading p) :
-    HEq ((functor.map f).1 ((obj_eq X).symm ▸ (g : (presentation X).module.M)))
+    HEq ((functor.map f).val ((obj_eq X).symm ▸ (g : (presentation X).module.M)))
       (((presentation Y).homogeneousEquiv (n + p)).symm
         (homogeneousMapComp B (rfl : n + p = n + p) f
-          ((presentation X).homogeneousEquiv p g))).1
+          ((presentation X).homogeneousEquiv p g))).val
 
 /-- **Stacks 0FQQ.** The internal hom functor of a differential graded bimodule, as a functor of
 differential graded categories. -/
@@ -350,7 +350,7 @@ noncomputable def homDGFunctorData : HomDGFunctorData A B N L := by
               (t : (pres Y).module.M)) h
             simpa [z, g, homPostcomp_apply] using hv
           rw [homPostcompHomogeneousMap_apply,
-            show (homPostcompHomogeneousMap A B N L (pres X) (pres Y) n f).1
+            show (homPostcompHomogeneousMap A B N L (pres X) (pres Y) n f).val
               (x : (pres X).module.M) = (z : (pres Y).module.M) from rfl, hYval,
             show (pres X).module.d (x : (pres X).module.M) = (xdiff : (pres X).module.M) by
               simp [xdiff],
@@ -429,12 +429,12 @@ noncomputable def homDGFunctorData : HomDGFunctorData A B N L := by
           simp only [homPostcompHomogeneousMap_apply, dgCategory_comp_val]
           rw [homogeneousEquiv_symm_cast A B N L (pres Z) idx c₁, hc]
           let fx : (pres Y).module.grading (n + p) :=
-            ⟨(homPostcompHomogeneousMap A B N L (pres X) (pres Y) n f).1 x,
+            ⟨(homPostcompHomogeneousMap A B N L (pres X) (pres Y) n f).val x,
               by simpa [add_comm] using
                 (homPostcompHomogeneousMap A B N L (pres X) (pres Y) n f).property.1 p _
                   x.property⟩
           have houter :
-              (homPostcompHomogeneousMap A B N L (pres Y) (pres Z) m g).1
+              (homPostcompHomogeneousMap A B N L (pres Y) (pres Z) m g).val
                   (fx : (pres Y).module.M) =
                 ((pres Z).homogeneousEquiv (m + (n + p))).symm c₂ := by
             rw [homPostcompHomogeneousMap_apply]
@@ -459,9 +459,9 @@ noncomputable def homDGFunctorData : HomDGFunctorData A B N L := by
             rw [homogeneousMap_cast_apply B idx c]
             simp [c, homogeneousMapComp, dgCategory_id_val]
           let x₀ : (pres X).module.grading (0 + p) := idx.symm ▸ x
-          have hxval : x₀.1 = x.1 := by simpa [x₀] using grading_cast_coe A idx.symm x
+          have hxval : x₀.val = x.val := by simpa [x₀] using grading_cast_coe A idx.symm x
           have hcval : (((pres X).homogeneousEquiv (0 + p)).symm c : (pres X).module.M) =
-              x₀.1 := by
+              x₀.val := by
             rw [homogeneousEquiv_symm_cast A B N L (pres X) idx c, hc]
             simp only [LinearEquiv.symm_apply_apply]
             exact hxval.symm
@@ -473,11 +473,11 @@ noncomputable def homDGFunctorData : HomDGFunctorData A B N L := by
 /-- **Stacks 0FQQ.** The internal hom functor on the categories of differential graded
 modules. -/
 @[stacks 0FQQ "the functor on DG modules",
-  stacks 09LG "the induced functor `Mod_(B,d) → Mod_(A,d)`"]
+  stacks 09LG "the induced functor `Mod(B,d) → Mod(A,d)`"]
 noncomputable def homModuleFunctor :
     DifferentialGradedModule B ⥤ DifferentialGradedModule A :=
-  (dgCategoryCompEquivalence B).1.inverse ⋙
-    (homDGFunctorData A B N L).functor.onComp ⋙ (dgCategoryCompEquivalence A).1.functor
+  (dgCategoryCompEquivalence B).val.inverse ⋙
+    (homDGFunctorData A B N L).functor.onComp ⋙ (dgCategoryCompEquivalence A).val.functor
 
 /-- **Stacks 0FQQ.** The internal hom functor on the homotopy categories of differential graded
 modules. -/

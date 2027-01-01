@@ -13,7 +13,7 @@ for a sheaf of rings: the direct image of a sheaf of `O`-modules is a sheaf of m
 direct-image sheaf of rings, packaged as
 `Stacks.Sheaves.ToposPushforward.PushforwardModuleData`. This file carries that datum over to
 the commutative setting, which is the form the ringed-topos vocabulary of this development uses:
-`AlgebraicGeometry.RingedTopos` carries its structure sheaf in `Sheaf J CommRingCat`, and the
+`AlgebraicGeometry.RingedSite` carries its structure sheaf in `Sheaf J CommRingCat`, and the
 structure map of `AlgebraicGeometry.RingedToposHom` is therefore a morphism of sheaves of
 commutative rings into `Stacks.Sheaves.ToposPushforward.pushforwardCommRingFunctor`.
 

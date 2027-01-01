@@ -172,8 +172,8 @@ theorem exists_homogeneous_generators {R A : Type*} [CommRing R] [CommRing A] [A
     obtain ⟨a, -, i, ⟨-, hi⟩, rfl⟩ := hp
     exact ⟨SetLike.coe_mem _, hi⟩
   let e := t.equivFin
-  refine ⟨t.card, fun j => (e.symm j).1.1, fun j => (e.symm j).1.2,
-    fun j => (ht _ (e.symm j).2).1, fun j => (ht _ (e.symm j).2).2, ?_⟩
+  refine ⟨t.card, fun j => (e.symm j).val.1, fun j => (e.symm j).val.2,
+    fun j => (ht _ (e.symm j).property).1, fun j => (ht _ (e.symm j).property).2, ?_⟩
   refine eq_top_iff.mpr (hs ▸ Algebra.adjoin_le fun a ha => ?_)
   rw [← DirectSum.sum_support_decompose 𝒜 a]
   refine Subalgebra.sum_mem _ fun i hi => ?_
@@ -204,7 +204,8 @@ radical of the limit ring. -/
 theorem ker_limit_π_zero_le_jacobson (hT : T.IsAdmissible) :
     RingHom.ker (limit.π Rg (op 0)).hom ≤ Ideal.jacobson ⊥ :=
   (henselianRing_ker_limit_π_of_surjective_of_ker_le_nilradical Rg (limit.cone Rg)
-    (limit.isLimit Rg) (fun n => ⟨hT.surjective n, hT.ker_le_nilradical n⟩) 0).jac
+    (limit.isLimit Rg) (fun n => ⟨hT.surjective n, hT.ker_le_nilradical n⟩) 0).jac.trans_eq
+    Ideal.jacobson_bot.symm
 
 /-- **Every maximal ideal of the limit ring comes from `R₀`**: it lies in the image of
 `Spec R₀ → Spec (lim Rₙ)`, the kernel of `lim Rₙ → R₀` being in the Jacobson radical. -/
@@ -305,7 +306,8 @@ theorem limGrading_le_map_aeval (d : ℕ) :
         (aeval b).toLinearMap := by
   classical
   have hfg : (T.limGrading d).FG := Module.Finite.iff_fg.mp (finite_limGrading hT d)
-  refine Submodule.le_of_le_smul_of_le_jacobson_bot hfg (ker_limit_π_zero_le_jacobson hT) ?_
+  refine Submodule.le_of_le_smul_of_le_jacobson hfg
+    ((ker_limit_π_zero_le_jacobson hT).trans_eq Ideal.jacobson_bot) ?_
   intro z hz
   obtain ⟨φ₀, hφ₀⟩ := hgen (T.proj 0 z)
   have h1 : T.proj 0 z = aeval g (weightedHomogeneousComponent w d φ₀) := by
@@ -411,10 +413,11 @@ theorem mem_span_of_isWeightedHomogeneous (hw : ∀ j, w j ≠ 0) (d : ℕ)
     have := Submodule.mem_map_of_mem (f := Pd.subtype) hy'
     rwa [Submodule.map_smul''] at this
   have hNd : Nd ≤ K'.restrictScalars L := by
-    refine Submodule.le_of_le_smul_of_le_jacobson_bot hNfg (ker_limit_π_zero_le_jacobson hT) ?_
+    refine Submodule.le_of_le_smul_of_le_jacobson hNfg
+      ((ker_limit_π_zero_le_jacobson hT).trans_eq Ideal.jacobson_bot) ?_
     rintro _ ⟨y, ⟨z, rfl⟩, rfl⟩
     set φ : MvPolynomial (Fin k) L := ((r z : Pd) : MvPolynomial (Fin k) L) with hφdef
-    have hφd : φ.IsWeightedHomogeneous w d := (r z).2
+    have hφd : φ.IsWeightedHomogeneous w d := (r z).property
     have hφ0 : aeval b φ = 0 := congrArg Subtype.val (hr1 z)
     obtain ⟨c, hc⟩ := Ideal.mem_span_range_iff_exists_fun.mp (hspan φ hφ0)
     have hcomp : ∀ i, weightedHomogeneousComponent w d (c i * F i) =
@@ -491,8 +494,8 @@ theorem finitePresentation_lim (hT : T.IsAdmissible) :
       (hS₀ ▸ Ideal.subset_span hf : f ∈ RingHom.ker (aeval (R := Rg.obj (op 0)) g).toRingHom)
     rw [← coe_decompose_aeval (T.𝒜 0) w g hg f i, hf0, DirectSum.decompose_zero,
       DirectSum.zero_apply, ZeroMemClass.coe_zero]
-  let e : Fs → ℕ := fun p => p.1.1
-  let F : Fs → MvPolynomial (Fin k) (Rg.obj (op 0)) := fun p => p.1.2
+  let e : Fs → ℕ := fun p => p.val.1
+  let F : Fs → MvPolynomial (Fin k) (Rg.obj (op 0)) := fun p => p.val.2
   have hspan : RingHom.ker (aeval (R := Rg.obj (op 0)) g).toRingHom ≤ Ideal.span (Set.range F) := by
     rw [← hS₀, Ideal.span_le]
     intro f hf
@@ -503,7 +506,7 @@ theorem finitePresentation_lim (hT : T.IsAdmissible) :
       exact ⟨f, hf, i, hi, rfl⟩
     · exact (weightedDecomposition.decompose'_apply _ w f i).symm
   choose G hG hG0 hGF using fun p : Fs => exists_lift_relation hT w b hb g hbg
-    (hFs p.1 p.2).1 (hFs p.1 p.2).2 (hsurj p.1.1)
+    (hFs p.val p.property).1 (hFs p.val p.property).2 (hsurj p.val.1)
   have hker : RingHom.ker (aeval (R := L) b).toRingHom = Ideal.span (Set.range G) := by
     refine le_antisymm (fun φ hφ => ?_) (Ideal.span_le.mpr ?_)
     · have hφ0 : aeval b φ = 0 := hφ
@@ -511,7 +514,7 @@ theorem finitePresentation_lim (hT : T.IsAdmissible) :
       refine Ideal.sum_mem _ fun d _ => ?_
       rw [← DirectSum.Decomposition.decompose'_eq, weightedDecomposition.decompose'_apply]
       refine mem_span_of_isWeightedHomogeneous hT b hb hw d (hsurj d) e F
-        (fun p => (hFs p.1 p.2).1) G hG hG0 hGF (fun ψ hψ => hspan (by
+        (fun p => (hFs p.val p.property).1) G hG hG0 hGF (fun ψ hψ => hspan (by
           change aeval g (map π ψ) = 0
           rw [← proj_aeval b g hbg, hψ, map_zero]))
         (weightedHomogeneousComponent_isWeightedHomogeneous d φ) ?_

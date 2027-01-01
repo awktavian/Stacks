@@ -50,7 +50,7 @@ theorem height_eq_length_of_mem_minimalPrimes_ofList {rs : List R}
     have hdim := ringKrullDim_add_length_eq_ringKrullDim_of_isRegular _ reg'
     rw [IsLocalization.AtPrime.ringKrullDim_eq_height p S, List.length_map] at hdim
     have hnt : Nontrivial (S ⧸ ofList (rs.map (algebraMap R S))) :=
-      Ideal.Quotient.nontrivial_iff.mpr (by simpa using reg'.2.symm)
+      Ideal.Quotient.nontrivial_iff.mpr (by simpa using reg'.top_ne_smul.symm)
     have h0 : (0 : WithBot ℕ∞) ≤ ringKrullDim (S ⧸ ofList (rs.map (algebraMap R S))) :=
       ringKrullDim_nonneg_of_nontrivial
     have : ((rs.length : ℕ∞) : WithBot ℕ∞) ≤ (p.height : WithBot ℕ∞) := by

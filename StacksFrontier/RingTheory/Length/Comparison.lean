@@ -131,7 +131,7 @@ theorem length_eq_rank_of_maximal_smul_eq_zero
     (M : Type*) [AddCommGroup M] [Module R M]
     (hM : ∀ r ∈ m, ∀ x : M, r • x = 0) :
     letI hTors : Module.IsTorsionBySet R M (m : Set R) :=
-      fun x a => hM a.1 a.2 x
+      fun x a => hM a.val a.property x
     letI : Module (R ⧸ m) M := hTors.module
     Module.length R M = Cardinal.toENat (Module.rank (R ⧸ m) M) := by
   let hTors : Module.IsTorsionBySet R M (m : Set R) := fun x a => hM a.val a.property x

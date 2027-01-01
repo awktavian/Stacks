@@ -79,7 +79,7 @@ universe w w' v u v' u'
 
 section StepTarget
 
-variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
+variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w'}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w'})]
@@ -108,11 +108,10 @@ theorem unit_comp_pullbackTensorStepTarget_val
         moduleSheaf (Stacks.SheafOfModules.Tensor.ringSheaf X.O) ((f.pullbackModules).obj G) ⟶
         moduleSheaf (Stacks.SheafOfModules.Tensor.ringSheaf X.O) N //
       IsBilinearPairing (Stacks.SheafOfModules.Tensor.ringSheaf X.O) q }) :
-    (PresheafOfModules.sheafificationAdjunction
-            (R := Stacks.SheafOfModules.Tensor.ringSheaf X.O) (𝟙 _)).unit.app
+    (Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction X.O).unit.app
           (((f.pullbackModules).obj F).val ⊗ ((f.pullbackModules).obj G).val) ≫
         (pullbackTensorStepTarget f F G N c).val =
-      tensorHomOfPairing (hO := (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property) c.2 :=
+      tensorHomOfPairing (hO := (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property) c.property :=
   unit_comp_bilinearEquivTensorSheafHom_val
     (hA := (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property) c
 
@@ -134,11 +133,10 @@ theorem pullbackTensorStepTarget_val_app_unit_tmul
     (U : X.Cᵒᵖ) (a : ((f.pullbackModules).obj F).val.obj U)
     (b : ((f.pullbackModules).obj G).val.obj U) :
     (pullbackTensorStepTarget f F G N c).val.app U
-        (((PresheafOfModules.sheafificationAdjunction
-                (R := Stacks.SheafOfModules.Tensor.ringSheaf X.O) (𝟙 _)).unit.app
+        (((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction X.O).unit.app
               (((f.pullbackModules).obj F).val ⊗ ((f.pullbackModules).obj G).val)).app U
           (a ⊗ₜ[(X.O.obj ⋙ forget₂ CommRingCat.{w} RingCat.{w}).obj U] b)) =
-      pairingApp (Stacks.SheafOfModules.Tensor.ringSheaf X.O) c.1 U a b :=
+      pairingApp (Stacks.SheafOfModules.Tensor.ringSheaf X.O) c.val U a b :=
   bilinearEquivTensorSheafHom_val_app_unit_tmul
     (hA := (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property) c U a b
 
@@ -153,10 +151,9 @@ theorem pairingApp_pullbackTensorStepTarget_symm
     (U : X.Cᵒᵖ) (a : ((f.pullbackModules).obj F).val.obj U)
     (b : ((f.pullbackModules).obj G).val.obj U) :
     pairingApp (Stacks.SheafOfModules.Tensor.ringSheaf X.O)
-        ((pullbackTensorStepTarget f F G N).symm t).1 U a b =
+        ((pullbackTensorStepTarget f F G N).symm t).val U a b =
       t.val.app U
-        (((PresheafOfModules.sheafificationAdjunction
-                (R := Stacks.SheafOfModules.Tensor.ringSheaf X.O) (𝟙 _)).unit.app
+        (((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction X.O).unit.app
               (((f.pullbackModules).obj F).val ⊗ ((f.pullbackModules).obj G).val)).app U
           (a ⊗ₜ[(X.O.obj ⋙ forget₂ CommRingCat.{w} RingCat.{w}).obj U] b)) :=
   pairingApp_bilinearEquivTensorSheafHom_symm
@@ -185,12 +182,11 @@ theorem pullbackTensorStepTarget_eq_iff_pairingApp
       ∀ (U : X.Cᵒᵖ) (a : ((f.pullbackModules).obj F).val.obj U)
         (b : ((f.pullbackModules).obj G).val.obj U),
         t.val.app U
-            (((PresheafOfModules.sheafificationAdjunction
-                    (R := Stacks.SheafOfModules.Tensor.ringSheaf X.O) (𝟙 _)).unit.app
+            (((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction X.O).unit.app
                   (((f.pullbackModules).obj F).val ⊗
                     ((f.pullbackModules).obj G).val)).app U
               (a ⊗ₜ[(X.O.obj ⋙ forget₂ CommRingCat.{w} RingCat.{w}).obj U] b)) =
-          pairingApp (Stacks.SheafOfModules.Tensor.ringSheaf X.O) c.1 U a b :=
+          pairingApp (Stacks.SheafOfModules.Tensor.ringSheaf X.O) c.val U a b :=
   by
   constructor
   · rintro rfl U a b
@@ -221,14 +217,13 @@ theorem pullbackTensorHomEquiv_eq_iff_pairingApp
       ∀ (U : X.Cᵒᵖ) (a : ((f.pullbackModules).obj F).val.obj U)
         (b : ((f.pullbackModules).obj G).val.obj U),
         t.val.app U
-            (((PresheafOfModules.sheafificationAdjunction
-                    (R := Stacks.SheafOfModules.Tensor.ringSheaf X.O) (𝟙 _)).unit.app
+            (((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction X.O).unit.app
                   (((f.pullbackModules).obj F).val ⊗
                     ((f.pullbackModules).obj G).val)).app U
               (a ⊗ₜ[(X.O.obj ⋙ forget₂ CommRingCat.{w} RingCat.{w}).obj U] b)) =
           pairingApp (Stacks.SheafOfModules.Tensor.ringSheaf X.O)
             (pullbackTensorBilinEquiv f F G N
-              (pullbackTensorStep2 f F G N (pullbackTensorStep1 f F G N h))).1 U a b :=
+              (pullbackTensorStep2 f F G N (pullbackTensorStep1 f F G N h))).val U a b :=
   (iff_of_eq (congrArg (· = t) (pullbackTensorHomEquiv_apply f F G N h))).trans
     (pullbackTensorStepTarget_eq_iff_pairingApp f F G N
       (pullbackTensorBilinEquiv f F G N

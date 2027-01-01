@@ -229,7 +229,7 @@ private theorem tmulComp_surjective {X : Type*} [AddCommGroup X] [Module R X]
 `B.map f`. -/
 private def idealMapHom {A T : Type*} [CommRing A] [CommRing T] (f : A →+* T) (B : Ideal A) :
     ↥B →+ ↥(Ideal.map f B) where
-  toFun b := ⟨f (b : A), Ideal.mem_map_of_mem f b.2⟩
+  toFun b := ⟨f (b : A), Ideal.mem_map_of_mem f b.property⟩
   map_zero' := by ext; simp
   map_add' b b' := by ext; simp
 
@@ -591,7 +591,7 @@ lemma range_mulMap : LinearMap.range (mulMap R S J) = J.map (algebraMap R S) := 
   refine le_antisymm ?_ ?_
   · rintro y ⟨z, rfl⟩
     induction z with
-    | tmul s x => simpa using Ideal.mul_mem_right s _ (Ideal.mem_map_of_mem _ x.2)
+    | tmul s x => simpa using Ideal.mul_mem_right s _ (Ideal.mem_map_of_mem _ x.property)
     | add a b ha hb => simpa using add_mem ha hb
   · rw [Ideal.map_le_iff_le_comap]
     exact fun x hx => ⟨(1 : S) ⊗ₜ ⟨x, hx⟩, by simp⟩
@@ -607,7 +607,7 @@ lemma subtype_comp_mulMap' :
 
 /-- `mulMap' R S J` is surjective onto the ideal `J S`. -/
 lemma surjective_mulMap' : Function.Surjective (mulMap' R S J) := fun y => by
-  obtain ⟨z, hz⟩ : (y : S) ∈ LinearMap.range (mulMap R S J) := (range_mulMap R S J).ge y.2
+  obtain ⟨z, hz⟩ : (y : S) ∈ LinearMap.range (mulMap R S J) := (range_mulMap R S J).ge y.property
   exact ⟨z, Subtype.ext hz⟩
 
 end MulMap
@@ -665,7 +665,7 @@ private lemma injective_mulMap [Module.Flat R M] [Module.FaithfullyFlat S M] :
     intro t
     induction t with
     | tmul m k =>
-        have hk : mulMap R S J (k : S ⊗[R] J) = 0 := k.2
+        have hk : mulMap R S J (k : S ⊗[R] J) = 0 := k.property
         simp [hk]
     | add t₁ t₂ h₁ h₂ => simp [h₁, h₂]
   have hinj := (injective_smulMap_mulMap R S M J).comp

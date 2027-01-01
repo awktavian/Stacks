@@ -335,14 +335,14 @@ lemma d_baseChange_comm (f : Fin r → R)
   have hL : ((β n (1 ⊗ₜ[R] (d (seqDual f) n z))) : ExteriorAlgebra S (Fin r → S))
       = extBaseChange (S := S) (r := r)
           (CliffordAlgebra.contractLeft (seqDual f) (z : ExteriorAlgebra R (Fin r → R))) := by
-    rw [coe_natEquiv_eq_extBaseChange (β n) (hβ n) _ (d (seqDual f) n z).2, ← d_apply_coe]
+    rw [coe_natEquiv_eq_extBaseChange (β n) (hβ n) _ (d (seqDual f) n z).property, ← d_apply_coe]
   have hβz : ((β (n + 1) (1 ⊗ₜ[R] z)) : ExteriorAlgebra S (Fin r → S))
       = extBaseChange (S := S) (r := r) (z : ExteriorAlgebra R (Fin r → R)) := by
     have h := coe_natEquiv_eq_extBaseChange (β (n + 1)) (hβ (n + 1))
-      (z : ExteriorAlgebra R (Fin r → R)) z.2
+      (z : ExteriorAlgebra R (Fin r → R)) z.property
     rwa [Subtype.coe_eta] at h
   rw [d_apply_coe, hβz, contractLeft_extBaseChange_comm f (n + 1)
-    (z : ExteriorAlgebra R (Fin r → R)) z.2]
+    (z : ExteriorAlgebra R (Fin r → R)) z.property]
   exact hL
 
 /-- There is a degreewise family of `S`-linear equivalences from the terms of

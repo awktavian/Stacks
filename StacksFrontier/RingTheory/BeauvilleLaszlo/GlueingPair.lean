@@ -490,7 +490,7 @@ public theorem isSMulRegular_algebraMap_adicCompletion {R : Type*} [CommRing R]
       ← Submodule.Quotient.mk_eq_zero]
     simpa using hzero
   have hval : z.val n = Submodule.Quotient.mk (p := (I ^ n • ⊤ : Submodule R R)) a := by
-    rw [← z.2 (Nat.le_succ n), ← ha]
+    rw [← z.property (Nat.le_succ n), ← ha]
     exact Submodule.factor_mk _ _
   have ha0 : Submodule.Quotient.mk (p := (I ^ n • ⊤ : Submodule R R)) a = 0 := by
     rwa [Submodule.Quotient.mk_eq_zero, Module.pow_smul_top_eq_span_pow hI]
@@ -569,8 +569,8 @@ public theorem adicCompletion_isGlueingPair_of_flat {R : Type u} [CommRing R] (f
           (LinearMap.lsmul R (AdicCompletion (Ideal.span {f}) R)) (f ^ n)
         Function.Injective a ∧ Function.Exact a b ∧
           Function.Injective
-            (fun x : T => algebraMap R (AdicCompletion (Ideal.span {f}) R) x.1) ∧
-          Set.range (fun x : T => algebraMap R (AdicCompletion (Ideal.span {f}) R) x.1) =
+            (fun x : T => algebraMap R (AdicCompletion (Ideal.span {f}) R) x.val) ∧
+          Set.range (fun x : T => algebraMap R (AdicCompletion (Ideal.span {f}) R) x.val) =
             (Submodule.torsionBy (AdicCompletion (Ideal.span {f}) R)
               (AdicCompletion (Ideal.span {f}) R)
               ((algebraMap R (AdicCompletion (Ideal.span {f}) R) f) ^ n) :
@@ -606,8 +606,8 @@ public theorem adicCompletion_isGlueingPair_of_flat {R : Type u} [CommRing R] (f
             (TensorProduct.map T.subtype (LinearMap.id (R := R) (M := S)))
         let b : S →ₗ[R] S := (LinearMap.lsmul R S) (f ^ n)
         Function.Injective a ∧ Function.Exact a b ∧
-          Function.Injective (fun x : T => φ x.1) ∧
-          Set.range (fun x : T => φ x.1) =
+          Function.Injective (fun x : T => φ x.val) ∧
+          Set.range (fun x : T => φ x.val) =
             (Submodule.torsionBy S S ((φ f) ^ n) : Set S)) ∧
       Function.Injective (fun r : R => (φ r, algebraMap R (Localization.Away f) r)) ∧
       Function.Exact
@@ -625,8 +625,8 @@ public theorem adicCompletion_isGlueingPair_of_flat {R : Type u} [CommRing R] (f
             (TensorProduct.map T.subtype (LinearMap.id (R := R) (M := S)))
         let b : S →ₗ[R] S := (LinearMap.lsmul R S) (f ^ n)
         Function.Injective a ∧ Function.Exact a b ∧
-          Function.Injective (fun x : T => φ x.1) ∧
-          Set.range (fun x : T => φ x.1) =
+          Function.Injective (fun x : T => φ x.val) ∧
+          Set.range (fun x : T => φ x.val) =
             (Submodule.torsionBy S S ((φ f) ^ n) : Set S) := by
       intro n hn
       let g : R →ₗ[R] R := (LinearMap.lsmul R R) (f ^ n)
@@ -636,7 +636,7 @@ public theorem adicCompletion_isGlueingPair_of_flat {R : Type u} [CommRing R] (f
           (TensorProduct.map T.subtype (LinearMap.id (R := R) (M := S)))
       let b : S →ₗ[R] S := (LinearMap.lsmul R S) (f ^ n)
       have hT : T = LinearMap.ker g := rfl
-      have hxT (x : T) : f ^ n * x.1 = 0 := by
+      have hxT (x : T) : f ^ n * x.val = 0 := by
         simpa [smul_eq_mul] using Submodule.smul_coe_torsionBy (f ^ n) x
       have hainj : Function.Injective a := by
         have h := Module.Flat.rTensor_preserves_injective_linearMap (M := S) T.subtype
@@ -686,15 +686,15 @@ public theorem adicCompletion_isGlueingPair_of_flat {R : Type u} [CommRing R] (f
         rw [Ideal.span_singleton_pow] at hr
         obtain ⟨c, rfl⟩ := (Ideal.mem_span_singleton).mp hr
         apply Subtype.ext
-        change (f ^ n * c) * x.1 = 0
+        change (f ^ n * c) * x.val = 0
         rw [mul_comm (f ^ n) c, mul_assoc, hxT x, mul_zero]
       have hmk :=
         (_root_.tensorProduct_mk_bijective_of_ideal_power_torsion.{u, u, u}
           R (Ideal.span {f}) T hM).2 (Submodule.fg_span_singleton f)
       have hcanon : ∀ x : T,
-          a (TensorProduct.mk R T S x 1) = φ x.1 := by
+          a (TensorProduct.mk R T S x 1) = φ x.val := by
         intro x
-        change x.1 • (1 : S) = algebraMap R S x.1
+        change x.val • (1 : S) = algebraMap R S x.val
         simp [Algebra.smul_def]
       refine ⟨hainj, hex, ?_, ?_⟩
       · intro x y hxy
@@ -705,9 +705,9 @@ public theorem adicCompletion_isGlueingPair_of_flat {R : Type u} [CommRing R] (f
       · ext s
         constructor
         · rintro ⟨x, rfl⟩
-          change φ x.1 ∈ Submodule.torsionBy S S ((φ f) ^ n)
+          change φ x.val ∈ Submodule.torsionBy S S ((φ f) ^ n)
           rw [Submodule.mem_torsionBy_iff]
-          change (φ f) ^ n * φ x.1 = 0
+          change (φ f) ^ n * φ x.val = 0
           rw [← map_pow, ← map_mul]
           rw [hxT x, map_zero]
         · intro hs
@@ -723,38 +723,39 @@ public theorem adicCompletion_isGlueingPair_of_flat {R : Type u} [CommRing R] (f
       · intro x y hxy
         obtain ⟨⟨_, ⟨i, rfl⟩⟩, hxi⟩ := x.property
         obtain ⟨⟨_, ⟨j, rfl⟩⟩, hyj⟩ := y.property
-        change f ^ i * x.1 = 0 at hxi
-        change f ^ j * y.1 = 0 at hyj
+        change f ^ i * x.val = 0 at hxi
+        change f ^ j * y.val = 0 at hyj
         let n := i + j + 1
-        let tx : Submodule.torsionBy R R (f ^ n) := ⟨x.1, by
+        let tx : Submodule.torsionBy R R (f ^ n) := ⟨x.val, by
           rw [Submodule.mem_torsionBy_iff]
-          change f ^ n * x.1 = 0
+          change f ^ n * x.val = 0
           rw [show n = (j + 1) + i by omega, pow_add, mul_assoc, hxi, mul_zero]⟩
-        let ty : Submodule.torsionBy R R (f ^ n) := ⟨y.1, by
+        let ty : Submodule.torsionBy R R (f ^ n) := ⟨y.val, by
           rw [Submodule.mem_torsionBy_iff]
-          change f ^ n * y.1 = 0
+          change f ^ n * y.val = 0
           rw [show n = (i + 1) + j by omega, pow_add, mul_assoc, hyj, mul_zero]⟩
         have hn : 0 < n := by omega
         have hi := (fixed n hn).2.2.1
         apply Subtype.ext
         have ht : tx = ty := hi (by
-          change φ tx.1 = φ ty.1
+          change φ tx.val = φ ty.val
           exact congrArg Subtype.val hxy)
-        exact congrArg (fun z => z.1) ht
+        exact congrArg (fun z => z.val) ht
       · intro y
         obtain ⟨⟨_, ⟨n, rfl⟩⟩, hyn⟩ := y.property
-        change (φ f) ^ n * y.1 = 0 at hyn
-        have hs : (y.1 : S) ∈ Submodule.torsionBy S S ((φ f) ^ (n + 1)) := by
+        change (φ f) ^ n * y.val = 0 at hyn
+        have hs : (y.val : S) ∈ Submodule.torsionBy S S ((φ f) ^ (n + 1)) := by
           rw [Submodule.mem_torsionBy_iff]
-          change (φ f) ^ (n + 1) * y.1 = 0
-          rw [pow_succ, mul_assoc, mul_comm (φ f) y.1, ← mul_assoc, hyn, zero_mul]
-        have hs' : y.1 ∈ Set.range (fun x : Submodule.torsionBy R R (f ^ (n + 1)) => φ x.1) := by
+          change (φ f) ^ (n + 1) * y.val = 0
+          rw [pow_succ, mul_assoc, mul_comm (φ f) y.val, ← mul_assoc, hyn, zero_mul]
+        have hs' : y.val ∈
+            Set.range (fun x : Submodule.torsionBy R R (f ^ (n + 1)) => φ x.val) := by
           rw [(fixed (n + 1) (by omega)).2.2.2]
           exact hs
         obtain ⟨x, hx⟩ := hs'
-        refine ⟨⟨x.1, ?_⟩, Subtype.ext hx⟩
+        refine ⟨⟨x.val, ?_⟩, Subtype.ext hx⟩
         refine ⟨⟨f ^ (n + 1), ⟨n + 1, rfl⟩⟩, ?_⟩
-        change f ^ (n + 1) * x.1 = 0
+        change f ^ (n + 1) * x.val = 0
         simpa [smul_eq_mul] using Submodule.smul_coe_torsionBy (f ^ (n + 1)) x
     have hquot : ∀ n : ℕ, 0 < n → Function.Bijective (quotientPowMap f n φ) :=
       fun n _ ↦ quotientPowMap_adicCompletion_bijective_aux f n
@@ -877,7 +878,7 @@ private lemma first_relation (n : ℕ) :
     q F * q (T (n + 1)) = q (T n) := by
   dsimp
   rw [← map_mul, ← sub_eq_zero, ← map_sub, Ideal.Quotient.eq_zero_iff_mem]
-  exact Ideal.subset_span (Set.mem_union_right _ ⟨n, rfl⟩)
+  exact Ideal.subset_span (Set.mem_insert_of_mem _ (Set.mem_range_self n))
 
 private lemma first_annihilates :
     let P := MvPolynomial (Option ℕ) k
@@ -912,7 +913,7 @@ theorem completion_zero_of_forall_pow_dvd {A : Type*} [CommRing A]
     AdicCompletion.of (Ideal.span {f}) A x = 0 := by
   apply AdicCompletion.ext
   intro n
-  change ((AdicCompletion.of (Ideal.span {f}) A) x).1 n = 0
+  change ((AdicCompletion.of (Ideal.span {f}) A) x).val n = 0
   rw [AdicCompletion.of_apply]
   simp only [Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero]
   simpa only [smul_eq_mul, Ideal.mul_top, Ideal.span_singleton_pow,
@@ -1187,18 +1188,18 @@ private theorem second_series_not_range :
     let J := Ideal.span {f}
     let c := AdicCompletion.of J R
     ∀ x : Ideal.primaryComponent (AdicCompletion J R) J,
-      (∀ n : ℕ, AdicCompletion.evalₐ J n x.1 =
+      (∀ n : ℕ, AdicCompletion.evalₐ J n x.val =
         Ideal.Quotient.mk (J ^ n) (∑ i ∈ Finset.range n, f ^ i * t i)) →
       x ∉ Set.range (Ideal.primaryComponent.map J c) := by
   dsimp
   intro x hx hmem
   obtain ⟨y, hy⟩ := hmem
-  obtain ⟨p, hp⟩ := Ideal.Quotient.mk_surjective y.1
+  obtain ⟨p, hp⟩ := Ideal.Quotient.mk_surjective y.val
   obtain ⟨n, hn⟩ := Finset.exists_notMem (p.vars.image (fun o ↦ o.getD 0))
   have hnvar : some n ∉ p.vars := fun hm ↦ hn (Finset.mem_image.mpr ⟨some n, hm, rfl⟩)
-  have hxy : x.1 = (AdicCompletion.of
+  have hxy : x.val = (AdicCompletion.of
       (Ideal.span {(Ideal.Quotient.mk _ (MvPolynomial.X none) :
-        MvPolynomial (Option ℕ) k ⧸ _)}) _ ) y.1 :=
+        MvPolynomial (Option ℕ) k ⧸ _)}) _ ) y.val :=
     congrArg Subtype.val hy.symm
   have hq := hx (n + 1)
   rw [hxy, AdicCompletion.evalₐ_of, ← hp] at hq
@@ -1231,7 +1232,7 @@ private theorem flat_completion_covers_annihilator {R : Type*} [CommRing R]
     (x : AdicCompletion (Ideal.span {f}) R) (hx : f • x = 0) :
     ∃ y : Ideal.primaryComponent R (Ideal.span {f}),
       (Ideal.primaryComponent.map (Ideal.span {f})
-        (AdicCompletion.of (Ideal.span {f}) R) y).1 = x := by
+        (AdicCompletion.of (Ideal.span {f}) R) y).val = x := by
   have h := ((adicCompletion_isGlueingPair_of_flat f).1 hflat).1 1 (by omega)
   dsimp at h
   have hxmem : x ∈ Submodule.torsionBy
@@ -1240,13 +1241,13 @@ private theorem flat_completion_covers_annihilator {R : Type*} [CommRing R]
     rw [Submodule.mem_torsionBy_iff]
     simpa only [pow_one, smul_eq_mul, Algebra.smul_def] using hx
   have hxrange : x ∈ Set.range (fun y : Submodule.torsionBy R R (f ^ 1) =>
-      algebraMap R (AdicCompletion (Ideal.span {f}) R) y.1) := by
+      algebraMap R (AdicCompletion (Ideal.span {f}) R) y.val) := by
     rwa [h.2.2.2]
   obtain ⟨y, hy⟩ := hxrange
-  have hyf : f * y.1 = 0 := by
+  have hyf : f * y.val = 0 := by
     simpa only [pow_one, smul_eq_mul] using Submodule.smul_coe_torsionBy (f ^ 1) y
-  refine ⟨⟨y.1, mem_primaryComponent_of_smul_eq_zero f y.1 hyf⟩, ?_⟩
-  change AdicCompletion.of (Ideal.span {f}) R y.1 = x
+  refine ⟨⟨y.val, mem_primaryComponent_of_smul_eq_zero f y.val hyf⟩, ?_⟩
+  change AdicCompletion.of (Ideal.span {f}) R y.val = x
   simpa [AdicCompletion.algebraMap_apply] using hy
 
 private theorem second_series_witness :
@@ -1259,9 +1260,9 @@ private theorem second_series_witness :
     let t : ℕ → R := fun i ↦ Ideal.Quotient.mk I (T i)
     let J := Ideal.span {f}
     ∃ x : Ideal.primaryComponent (AdicCompletion J R) J,
-      (∀ n : ℕ, AdicCompletion.evalₐ J n x.1 =
+      (∀ n : ℕ, AdicCompletion.evalₐ J n x.val =
         Ideal.Quotient.mk (J ^ n) (∑ i ∈ Finset.range n, f ^ i * t i)) ∧
-      f • x.1 = 0 ∧
+      f • x.val = 0 ∧
       x ∉ Set.range (Ideal.primaryComponent.map J (AdicCompletion.of J R)) := by
   dsimp
   let I : Ideal (MvPolynomial (Option ℕ) k) := Ideal.span (Set.range (fun i : ℕ ↦
@@ -1306,9 +1307,9 @@ public theorem adicCompletion_torsionMap_not_bijective_examples (k : Type*) [Fie
     (¬ Module.Flat R₁ (AdicCompletion J₁ R₁)) ∧
     (¬ Function.Surjective (Ideal.primaryComponent.map J₂ c₂)) ∧
     (∃ x : Ideal.primaryComponent (AdicCompletion J₂ R₂) J₂,
-      (∀ n : ℕ, AdicCompletion.evalₐ J₂ n x.1 =
+      (∀ n : ℕ, AdicCompletion.evalₐ J₂ n x.val =
         Ideal.Quotient.mk (J₂ ^ n) (∑ i ∈ Finset.range n, f₂ ^ i * t₂ i)) ∧
-      f₂ • x.1 = 0 ∧
+      f₂ • x.val = 0 ∧
       x ∉ Set.range (Ideal.primaryComponent.map J₂ c₂)) ∧
     (¬ Module.Flat R₂ (AdicCompletion J₂ R₂)) := by
   dsimp
@@ -1339,7 +1340,7 @@ public theorem adicCompletion_torsionMap_not_bijective_examples (k : Type*) [Fie
   · exact second_series_witness k
   · intro hflat
     obtain ⟨x, _, hxann, hnot⟩ := second_series_witness k
-    obtain ⟨y, hy⟩ := flat_completion_covers_annihilator _ hflat x.1 hxann
+    obtain ⟨y, hy⟩ := flat_completion_covers_annihilator _ hflat x.val hxann
     exact hnot ⟨y, Subtype.ext hy⟩
 
 end

@@ -109,7 +109,6 @@ variable {C : Type u} [Category.{v} C] [MonoidalCategory C] [Preadditive C]
   [∀ (X₁ X₂ : GradedObject ℤ C), GradedObject.HasTensor X₁ X₂]
   [∀ (X₁ X₂ X₃ : GradedObject ℤ C), GradedObject.HasGoodTensor₁₂Tensor X₁ X₂ X₃]
   [∀ (X₁ X₂ X₃ : GradedObject ℤ C), GradedObject.HasGoodTensorTensor₂₃ X₁ X₂ X₃]
-  [∀ X₁ : C, PreservesColimit (Functor.empty.{0} C) ((curriedTensor C).obj X₁)]
   [∀ X₂ : C, PreservesColimit (Functor.empty.{0} C) ((curriedTensor C).flip.obj X₂)]
   [∀ (X₁ X₂ X₃ X₄ : GradedObject ℤ C), GradedObject.HasTensor₄ObjExt X₁ X₂ X₃ X₄]
 
@@ -212,7 +211,6 @@ lemma coevSum_comp_d (s : Finset ℤ) (hbd : ∀ m : ℤ, m ∉ s → IsZero (K.
 omit [HasZeroObject C]
   [∀ (X₁ X₂ X₃ : GradedObject ℤ C), GradedObject.HasGoodTensor₁₂Tensor X₁ X₂ X₃]
   [∀ (X₁ X₂ X₃ : GradedObject ℤ C), GradedObject.HasGoodTensorTensor₂₃ X₁ X₂ X₃]
-  [∀ X₁ : C, PreservesColimit (Functor.empty.{0} C) ((curriedTensor C).obj X₁)]
   [∀ X₂ : C, PreservesColimit (Functor.empty.{0} C) ((curriedTensor C).flip.obj X₂)]
   [∀ (X₁ X₂ X₃ X₄ : GradedObject ℤ C), X₁.HasTensor₄ObjExt X₂ X₃ X₄] in
 /-- The evaluation in degree zero reads off the degreewise evaluation on the summand `(-b, b)`. -/
@@ -227,7 +225,6 @@ lemma ι_comp_totalEval (b : ℤ) (h : -b + b = 0) :
 omit [∀ (X₁ X₂ X₃ X₄ : GradedObject ℤ C), X₁.HasTensor₄ObjExt X₂ X₃ X₄] [HasZeroObject C]
   [∀ (X₁ X₂ X₃ : GradedObject ℤ C), X₁.HasGoodTensor₁₂Tensor X₂ X₃]
   [∀ (X₁ X₂ X₃ : GradedObject ℤ C), X₁.HasGoodTensorTensor₂₃ X₂ X₃]
-  [∀ (X₁ : C), PreservesColimit (Functor.empty.{0} C) ((curriedTensor C).obj X₁)]
   [∀ (X₂ : C), PreservesColimit (Functor.empty.{0} C) ((curriedTensor C).flip.obj X₂)] in
 /-- The same, with a differential `L^A ⟶ L^c` of `L` prefixed, for any `c = -b`. -/
 lemma d_ι_comp_totalEval (b c A : ℤ) (hc : c = -b) (h : c + b = 0) :

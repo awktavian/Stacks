@@ -110,12 +110,12 @@ public theorem solution {k : Type u} {S : Type v} [Field k] [CommRing S] [Algebr
       Algebra.IsGeometricallyReduced k (Localization.AtPrime p)) :
     Algebra.IsGeometricallyReduced k S := by
   rw [Algebra.isGeometricallyReduced_field_iff]
-  have hp (p : minimalPrimes S) : (p : Ideal S).IsPrime := p.2.1.1
+  have hp (p : minimalPrimes S) : (p : Ideal S).IsPrime := p.property.1.1
   exact isReduced_tensorProduct_of_injective_pi
     (Y := fun p : minimalPrimes S ↦ Localization.AtPrime (p : Ideal S))
     (fun p ↦ IsScalarTower.toAlgHom k S (Localization.AtPrime (p : Ideal S)))
     (fun x y hxy ↦ localizationProdMap_injective S (funext fun p ↦ by simpa using congrFun hxy p))
-    fun p ↦ have := H (p : Ideal S) p.2
+    fun p ↦ have := H (p : Ideal S) p.property
       inferInstance
 
 end Stacks.GeometricallyReduced.MinimalPrimes

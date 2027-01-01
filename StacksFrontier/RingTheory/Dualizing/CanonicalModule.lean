@@ -86,11 +86,9 @@ private theorem dimensionFunction_eq_ringKrullDim_quotient
       (IsLocalRing.maximalIdeal.isMaximal A).isPrime⟩ = 0)
     (p : Ideal A) [p.IsPrime] (e : ℕ)
     (he : ringKrullDim (A ⧸ p) = e) : δ ⟨p, inferInstance⟩ = (e : ℤ) := by
-  have hSober : StacksSober (PrimeSpectrum A) :=
-    stacksSober_iff_t0_and_quasiSober.mpr ⟨inferInstance, inferInstance⟩
   have hδcat : IsDimensionFunctionForCatenary (δ : PrimeSpectrum A → ℤ) :=
     ⟨fun x y hxy hne => δ.strictAnti_specializes hxy hne, fun _ _ himm => δ.step_immediate himm⟩
-  have hcat := isCatenary_of_isSober_of_dim hSober δ hδcat
+  have hcat := isCatenary_of_isSober_of_dim δ hδcat
   have hdimFn : ∃ δ' : TopologicalSpace.DimensionFunction (PrimeSpectrum A),
       ∀ q, δ' q = deltaDim q := by
     refine (TopologicalSpace.exists_dimensionFunction_iff deltaDim).2

@@ -120,7 +120,7 @@ theorem smul_top_eq_bot_of_pow_two_eq_bot (h : I ^ 2 = ⊥) :
   refine Subtype.ext ?_
   change r * (x : R) = 0
   rw [← Submodule.mem_bot (R := R), ← h, pow_two]
-  exact Ideal.mul_mem_mul hr x.2
+  exact Ideal.mul_mem_mul hr x.property
 
 /-- For a square-zero ideal the cotangent module `I ⧸ I ^ 2` is `I` itself. -/
 def cotangentEquivOfSqZero (h : I ^ 2 = ⊥) : I.Cotangent ≃ₗ[R] I :=
@@ -176,7 +176,7 @@ theorem range_tensorSMulHom :
   · intro y hy
     obtain ⟨x, rfl⟩ := hy
     induction x with
-    | tmul a b => exact Submodule.smul_mem_smul a.2 Submodule.mem_top
+    | tmul a b => exact Submodule.smul_mem_smul a.property Submodule.mem_top
     | add x y hx hy => rw [map_add]; exact Submodule.add_mem _ hx hy
   · rw [Submodule.smul_le]
     intro r hr b _
@@ -204,7 +204,7 @@ def tensorEquivTensorQuotSMulTop (hI2 : I ^ 2 = ⊥) :
     ⟨by
       rw [← LinearMap.ker_eq_bot, lTensor_mkQ, LinearMap.range_eq_bot]
       refine TensorProduct.ext' fun x y => ?_
-      exact I.tmul_eq_zero_of_mem_smul_top_aux B' hI2 x y.2,
+      exact I.tmul_eq_zero_of_mem_smul_top_aux B' hI2 x y.property,
       LinearMap.lTensor_surjective _ (Submodule.mkQ_surjective _)⟩
 
 /-- The identification `I ⊗[A'] B' ≃ I ⊗[A'] (B' ⧸ I B')` sends `x ⊗ b` to `x ⊗ [b]`. -/
@@ -268,7 +268,7 @@ private theorem bijective_codRestrict_iff {R M N : Type*} [Ring R] [AddCommGroup
       exact ⟨x, congrArg Subtype.val hx⟩
   · intro hb
     refine ⟨fun a b hab => hb.1 (congrArg Subtype.val hab), fun y => ?_⟩
-    obtain ⟨x, hx⟩ := hb.2.ge y.2
+    obtain ⟨x, hx⟩ := hb.2.ge y.property
     exact ⟨x, Subtype.ext hx⟩
 
 /-- **The fibre product.** When the kernel of `B' → B` is `I B'`, the quotient `B' ⧸ I B'` is
@@ -380,7 +380,8 @@ theorem smul_eq_zero_of_mem_ker (hJ2 : RingHom.ker (algebraMap B' B) ^ 2 = ⊥) 
     (hy : y ∈ RingHom.ker (algebraMap B' B)) : (x : A') • y = 0 := by
   have hx : algebraMap A' B' (x : A') ∈ RingHom.ker (algebraMap B' B) := by
     have h := I.smul_top_le_ker_algebraMap B' B
-      (Submodule.smul_mem_smul x.2 (show (1 : B') ∈ (⊤ : Submodule A' B') from Submodule.mem_top))
+      (Submodule.smul_mem_smul x.property
+          (show (1 : B') ∈ (⊤ : Submodule A' B') from Submodule.mem_top))
     simpa [Algebra.smul_def] using h
   have hmem : (x : A') • y ∈ RingHom.ker (algebraMap B' B) ^ 2 := by
     rw [pow_two, Algebra.smul_def]
@@ -427,7 +428,7 @@ noncomputable def fibreTensorSMulHom (hJ2 : RingHom.ker (algebraMap B' B) ^ 2 = 
     (hsurj : Function.Surjective (algebraMap B' B)) : (I ⊗[A'] B) →ₗ[A'] B' :=
   Submodule.liftQ _ (I.tensorSMulHom B')
       (LinearMap.range_le_ker_iff.2 (TensorProduct.ext' fun x y => by
-        simpa using I.smul_eq_zero_of_mem_ker B' B hJ2 x y.2)) ∘ₗ
+        simpa using I.smul_eq_zero_of_mem_ker B' B hJ2 x y.property)) ∘ₗ
     (I.tensorFibreEquiv B' B hsurj).symm.toLinearMap
 
 /-- **The canonical map is the one on `I ⊗[A'] B'`, read on the special fibre.** Precomposing

@@ -161,9 +161,9 @@ lemma trilinearEquivPresheafTensorHom_naturality
           moduleSheaf (commRingSheaf J O hO) N //
       IsTrilinearPairing (commRingSheaf J O hO) p }) (k : N ⟶ N') :
     trilinearEquivPresheafTensorHom
-        ⟨p.1 ≫ (moduleSheafFunctor (commRingSheaf J O hO)).map k, p.2.comp k⟩ =
+        ⟨p.val ≫ (moduleSheafFunctor (commRingSheaf J O hO)).map k, p.property.comp k⟩ =
       trilinearEquivPresheafTensorHom p ≫ k.val :=
-  tensorHomOfPairing₃_comp p.2 k
+  tensorHomOfPairing₃_comp p.property k
 
 end PresheafTensor
 
@@ -228,11 +228,11 @@ lemma trilinearEquivTensorSheafHom_naturality
         moduleSheaf (commRingSheaf J A hA) H ⟶ moduleSheaf (commRingSheaf J A hA) N //
       IsTrilinearPairing (commRingSheaf J A hA) p }) (k : N ⟶ N') :
     trilinearEquivTensorSheafHom (A := A) (hA := hA)
-        ⟨p.1 ≫ (moduleSheafFunctor (commRingSheaf J A hA)).map k, p.2.comp k⟩ =
+        ⟨p.val ≫ (moduleSheafFunctor (commRingSheaf J A hA)).map k, p.property.comp k⟩ =
       trilinearEquivTensorSheafHom (A := A) (hA := hA) p ≫ k :=
   (congrArg (fun t ↦ (doubleTensorSheafHomEquivPresheafTensorHom (A := A) (hA := hA)
         (F := F) (G := G) (H := H) (N := N')).symm t)
-      (tensorHomOfPairing₃_comp (hO := hA) p.2 k)).trans
+      (tensorHomOfPairing₃_comp (hO := hA) p.property k)).trans
     (doubleTensorSheafHomEquivPresheafTensorHom_symm_naturality _ k)
 
 /-- The inverse of `Stacks.SheafOfModules.trilinearEquivTensorSheafHom` is natural in the sheaf
@@ -247,14 +247,14 @@ lemma trilinearEquivTensorSheafHom_symm_naturality
     (trilinearEquivTensorSheafHom (A := A) (hA := hA) (F := F) (G := G) (H := H)
         (N := N')).symm (t ≫ k) =
       ⟨((trilinearEquivTensorSheafHom (A := A) (hA := hA) (F := F) (G := G) (H := H)
-          (N := N)).symm t).1 ≫
+          (N := N)).symm t).val ≫
           (moduleSheafFunctor (commRingSheaf J A hA)).map k,
         ((trilinearEquivTensorSheafHom (A := A) (hA := hA)
-          (F := F) (G := G) (H := H) (N := N)).symm t).2.comp k⟩ := by
+          (F := F) (G := G) (H := H) (N := N)).symm t).property.comp k⟩ := by
   exact symm_apply_comp_of_apply_comp
     (trilinearEquivTensorSheafHom (A := A) (hA := hA) (F := F) (G := G) (H := H) (N := N))
     (trilinearEquivTensorSheafHom (A := A) (hA := hA) (F := F) (G := G) (H := H) (N := N'))
-    (fun x ↦ ⟨x.1 ≫ (moduleSheafFunctor (commRingSheaf J A hA)).map k, x.2.comp k⟩) (· ≫ k)
+    (fun x ↦ ⟨x.val ≫ (moduleSheafFunctor (commRingSheaf J A hA)).map k, x.property.comp k⟩) (· ≫ k)
     (fun u ↦ trilinearEquivTensorSheafHom_naturality u k) t
 
 end TensorSheaf
@@ -292,12 +292,12 @@ lemma extendScalarsTrilinearEquiv_naturality
             ((SheafOfModules.restrictScalars (commRingSheafMap J θ h₁ h₂)).obj N) //
       IsTrilinearPairing (commRingSheaf J A₁ h₁) q }) :
     extendScalarsTrilinearEquiv θ h₁ h₂ F G H N'
-        ⟨q.1 ≫ (moduleSheafFunctor (commRingSheaf J A₁ h₁)).map
+        ⟨q.val ≫ (moduleSheafFunctor (commRingSheaf J A₁ h₁)).map
             ((SheafOfModules.restrictScalars (commRingSheafMap J θ h₁ h₂)).map k),
-          q.2.comp _⟩ =
-      ⟨(extendScalarsTrilinearEquiv θ h₁ h₂ F G H N q).1 ≫
+          q.property.comp _⟩ =
+      ⟨(extendScalarsTrilinearEquiv θ h₁ h₂ F G H N q).val ≫
           (moduleSheafFunctor (commRingSheaf J A₂ h₂)).map k,
-        (extendScalarsTrilinearEquiv θ h₁ h₂ F G H N q).2.comp k⟩ :=
+        (extendScalarsTrilinearEquiv θ h₁ h₂ F G H N q).property.comp k⟩ :=
   (congrArg (fun t ↦ (trilinearEquivTensorSheafHom (A := A₂) (hA := h₂)
         (F := (extendScalars J θ h₁ h₂).obj F) (G := (extendScalars J θ h₁ h₂).obj G)
         (H := (extendScalars J θ h₁ h₂).obj H) (N := N')).symm

@@ -181,7 +181,7 @@ public theorem smul_cotangent_quotientPresentation_eq_zero_iff (a : A) :
     rw [hsmul, ← map_smul]
     refine (Algebra.Extension.Cotangent.mk_eq_zero_iff (P := E) _).mpr ?_
     have hyJ : e.symm (y : E.Ring) ∈ J :=
-      Ideal.symm_apply_mem_of_equiv_iff.mpr (hkerP ▸ y.2)
+      Ideal.symm_apply_mem_of_equiv_iff.mpr (hkerP ▸ y.property)
     have hval : (((e a) • y : E.ker) : E.Ring) = e (a * e.symm (y : E.Ring)) := by
       simp [map_mul]
     rw [hval, ← hpow]

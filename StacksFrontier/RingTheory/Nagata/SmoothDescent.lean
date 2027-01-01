@@ -48,8 +48,9 @@ Three steps of the source's route are private lemmas here.
   residue fields at the minimal primes (Lemmas 02LX, 00EU and 030C) by N-1 for `B` itself, which
   is what the argument consumes and which Lemma 03GH supplies from `B` being Nagata and reduced.
 * `isReduced_of_smooth_of_isNoetherianRing` is the Noetherian case of Lemma 033B, which is all the
-  tagged statement needs, `A` being of finite type over the Noetherian ring `R`. It is proved from the local
-  structure of a smooth ring map rather than from the source's route through regularity: by
+  tagged statement needs, `A` being of finite type over the Noetherian ring `R`. It is proved from
+  the local structure of a smooth ring map rather than from the source's route through
+  regularity: by
   `Algebra.IsSmoothAt.exists_isStandardEtale_mvPolynomial` every prime of `B` has a neighbourhood
   `B_f` which is étale over a polynomial ring `A[x_1, …, x_n]`, and `isReduced_of_etale` — the
   general statement that an étale algebra over a reduced Noetherian ring is reduced, obtained by
@@ -154,9 +155,9 @@ private theorem isReduced_of_smooth_of_isNoetherianRing (A B : Type*) [CommRing 
 module over it, by Lemma 03GH applied to the localization `B → Q(B)`. -/
 private theorem isN1_of_isNagataRing (B : Type u) [CommRing B] [IsReduced B]
     (hB : IsNagataRing B) : IsN1 B := by
-  have : IsNoetherianRing B := hB.1
+  have : IsNoetherianRing B := hB.isNoetherianRing
   exact IsIntegralClosure.finite_of_essFiniteType_of_isReduced (S := FractionRing B)
-    (A := ↥(integralClosure B (FractionRing B))) hB.2
+    (A := ↥(integralClosure B (FractionRing B))) hB.isJapaneseRing_quotient
 
 /-- The ring-theoretic core of Stacks 0354: a domain `A` admitting a faithfully flat Noetherian
 algebra `B` which is N-1 is itself N-1.
@@ -169,7 +170,7 @@ private theorem isN1_of_faithfullyFlat_of_isN1 (A B : Type u) [CommRing A] [IsDo
     (hB : IsN1 B) : IsN1 A := by
   have hnzd : ∀ y : nonZeroDivisors A, algebraMap A B (y : A) ∈ nonZeroDivisors B := fun y => by
     have key : ∀ z : B, algebraMap A B (y : A) * z = 0 → z = 0 := fun z hz => by
-      refine Module.Flat.isSMulRegular_of_nonZeroDivisors (M := B) y.2 (a₁ := z) (a₂ := 0) ?_
+      refine Module.Flat.isSMulRegular_of_nonZeroDivisors (M := B) y.property (a₁ := z) (a₂ := 0) ?_
       simpa [Algebra.smul_def] using hz
     exact ⟨fun z hz => key z hz, fun z hz => key z (by rw [mul_comm]; exact hz)⟩
   have hunit : ∀ y : nonZeroDivisors A, IsUnit (algebraMap A (FractionRing B) (y : A)) := by
@@ -189,14 +190,13 @@ private theorem isN1_of_faithfullyFlat_of_isN1 (A B : Type u) [CommRing A] [IsDo
   let ν : B ⊗[A] ↥A' →ₗ[B] B ⊗[A] FractionRing A :=
     LinearMap.baseChange B (Subalgebra.val A').toLinearMap
   have hν : Function.Injective ν := by
-    simp [ν, LinearMap.baseChange_eq_ltensor]
+    simp [ν, LinearMap.baseChange_eq_lTensor]
   have hmem : ∀ z : B ⊗[A] ↥A', ψ (ν z) ∈ integralClosure B (FractionRing B) := by
     intro z
-    induction z using TensorProduct.induction_on with
-    | zero => simp
+    induction z using TensorProduct.inductionOn with
     | tmul b a =>
         have ha : IsIntegral B (ι (a : FractionRing A)) :=
-          (IsIntegral.map ι a.2).tower_top
+          (IsIntegral.map ι a.property).tower_top
         simpa [ν, ψ] using Subalgebra.mul_mem _ (Subalgebra.algebraMap_mem _ b) ha
     | add x y hx hy => simpa only [map_add] using Subalgebra.add_mem _ hx hy
   have : Module.Finite B ↥(integralClosure B (FractionRing B)) := hB
@@ -228,7 +228,7 @@ private theorem isN1_of_smooth_of_isNagataRing {R S : Type u} [CommRing R] [Comm
   have hnag : ∀ (T : Type u) [CommRing T] [Algebra S T] [Algebra.FiniteType S T], IsNagataRing T :=
     (isNagataRing_tfae.out 1 2).mp hS
   have hB : IsNagataRing (A ⊗[R] S) := hnag (A ⊗[R] S)
-  have : IsNoetherianRing (A ⊗[R] S) := hB.1
+  have : IsNoetherianRing (A ⊗[R] S) := hB.isNoetherianRing
   have : IsNoetherianRing A := Algebra.FiniteType.isNoetherianRing R A
   have : IsReduced (A ⊗[R] S) := isReduced_of_smooth_of_isNoetherianRing A (A ⊗[R] S)
   exact isN1_of_faithfullyFlat_of_isN1 A (A ⊗[R] S) (isN1_of_isNagataRing _ hB)
@@ -240,7 +240,7 @@ public theorem solution {R S : Type u} [CommRing R]
     (hsurj : Function.Surjective (PrimeSpectrum.comap (algebraMap R S)))
     (hS : IsNagataRing S) : IsNagataRing R := by
   have : Module.FaithfullyFlat R S := Module.FaithfullyFlat.of_comap_surjective hsurj
-  have : IsNoetherianRing S := hS.1
+  have : IsNoetherianRing S := hS.isNoetherianRing
   have hnoeth : IsNoetherianRing R :=
     Submodule.IsNoetherian.of_isNoetherian_tensorProduct_of_faithfullyFlat (A := S)
       (isNoetherian_of_linearEquiv (Algebra.TensorProduct.rid R S S).symm.toLinearEquiv)

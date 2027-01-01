@@ -48,7 +48,7 @@ henselian hypothesis that the completion already provides.
   `isWeaklyUnramified_adicCompletion`: **`A → A^` is weakly unramified.** A uniformizer of `A`
   stays a uniformizer of `A^` (`irreducible_algebraMap_adicCompletion`), and that valuation *is*
   the ramification index.
-* `IsDiscreteValuationRing.isSeparableExtension_residueField_adicCompletion` and
+* `IsDiscreteValuationRing.isTranscendentalSeparable_residueField_adicCompletion` and
   `formallySmoothNAdic_algebraMap_adicCompletion`: **`A → A^` is formally smooth in the adic
   sense**, by Tag 09E7 from the previous two. This is the hypothesis `hformal` of Tag 09EQ.
 
@@ -313,8 +313,8 @@ variable (A : Type u) [CommRing A] [IsDomain A] [IsDiscreteValuationRing A]
 `surjective_algebraMap_residueField_adicCompletion` plus injectivity of a map of fields makes
 `κ_A → κ_{A^}` bijective, so the extension is formally smooth by transport along the equivalence,
 and formal smoothness of a field extension is separability. -/
-theorem isSeparableExtension_residueField_adicCompletion :
-    Algebra.IsSeparableExtension (ResidueField A)
+theorem isTranscendentalSeparable_residueField_adicCompletion :
+    Algebra.IsTranscendentalSeparable (ResidueField A)
       (ResidueField (AdicCompletion (maximalIdeal A) A)) := by
   have hbij : Function.Bijective
       (algebraMap (ResidueField A) (ResidueField (AdicCompletion (maximalIdeal A) A))) :=
@@ -326,7 +326,7 @@ theorem isSeparableExtension_residueField_adicCompletion :
     Algebra.FormallySmooth.of_equiv (AlgEquiv.ofBijective
       (Algebra.ofId (ResidueField A)
         (ResidueField (AdicCompletion (maximalIdeal A) A))) hbij)
-  exact (Algebra.FormallySmooth.iff_isSeparableExtension _ _).mp hfs
+  exact (Algebra.FormallySmooth.iff_isTranscendentalSeparable _ _).mp hfs
 
 /-- **`A → A^` is formally smooth in the adic sense.**
 
@@ -345,9 +345,9 @@ a weak solution. -/
 theorem formallySmoothNAdic_algebraMap_adicCompletion :
     RingHom.FormallySmoothNAdic.{u} (algebraMap A (AdicCompletion (maximalIdeal A) A))
       (maximalIdeal (AdicCompletion (maximalIdeal A) A)) :=
-  (formallySmooth_iff_weaklyUnramified_and_isSeparableExtension A
+  (formallySmooth_iff_weaklyUnramified_and_isTranscendentalSeparable A
       (AdicCompletion (maximalIdeal A) A)).mpr
-    ⟨isWeaklyUnramified_adicCompletion A, isSeparableExtension_residueField_adicCompletion A⟩
+    ⟨isWeaklyUnramified_adicCompletion A, isTranscendentalSeparable_residueField_adicCompletion A⟩
 
 end FormallySmooth
 

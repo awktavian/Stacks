@@ -89,30 +89,31 @@ private lemma exists_monic_splits_aeval_eq_zero_of_profinite
         ((p.map (algebraMap A B)).map f).eval z = 0 → ∃ g : G, z = f (g • b) := by
   obtain ⟨N, hN⟩ := ProfiniteGrp.exist_openNormalSubgroup_sub_open_nhds_of_one
     (stabilizer_isOpen G b) (one_mem _)
-  let _ : Finite (G ⧸ N.1.1) := finite_of_compact_of_discrete
-  let _ : Fintype (G ⧸ N.1.1) := Fintype.ofFinite _
-  let B' := FixedPoints.subalgebra A B N.1.1
-  let b' : B' := ⟨b, fun g ↦ hN g.2⟩
+  let _ : Finite (G ⧸ N.toOpenSubgroup.toSubgroup) := finite_of_compact_of_discrete
+  let _ : Fintype (G ⧸ N.toOpenSubgroup.toSubgroup) := Fintype.ofFinite _
+  let B' := FixedPoints.subalgebra A B N.toOpenSubgroup.toSubgroup
+  let b' : B' := ⟨b, fun g ↦ hN g.property⟩
   obtain ⟨p, hp, -, hmonic⟩ := Polynomial.lifts_and_natDegree_eq_and_monic
-    (Algebra.IsInvariant.charpoly_mem_lifts A B' (G ⧸ N.1.1) b')
-    (MulSemiringAction.monic_charpoly (G ⧸ N.1.1) b')
-  have hcomp : (FixedPoints.subalgebra A B N.1.1).val.toRingHom.comp
+    (Algebra.IsInvariant.charpoly_mem_lifts A B' (G ⧸ N.toOpenSubgroup.toSubgroup) b')
+    (MulSemiringAction.monic_charpoly (G ⧸ N.toOpenSubgroup.toSubgroup) b')
+  have hcomp : (FixedPoints.subalgebra A B N.toOpenSubgroup.toSubgroup).val.toRingHom.comp
       (algebraMap A B') = algebraMap A B := by ext; rfl
-  have hpB := congrArg (Polynomial.map (FixedPoints.subalgebra A B N.1.1).val.toRingHom) hp
+  have hpB := congrArg
+    (Polynomial.map (FixedPoints.subalgebra A B N.toOpenSubgroup.toSubgroup).val.toRingHom) hp
   rw [Polynomial.map_map, hcomp] at hpB
   refine ⟨p, hmonic, ?_, ?_, ?_⟩
-  · have heval := congrArg ((FixedPoints.subalgebra A B N.1.1).val : B' →+* B)
-      (MulSemiringAction.eval_charpoly (G ⧸ N.1.1) b')
+  · have heval := congrArg ((FixedPoints.subalgebra A B N.toOpenSubgroup.toSubgroup).val : B' →+* B)
+      (MulSemiringAction.eval_charpoly (G ⧸ N.toOpenSubgroup.toSubgroup) b')
     rw [hpB]
     calc
-      _ = (FixedPoints.subalgebra A B N.1.1).val
-          ((MulSemiringAction.charpoly (G ⧸ N.1.1) b').eval b') :=
+      _ = (FixedPoints.subalgebra A B N.toOpenSubgroup.toSubgroup).val
+          ((MulSemiringAction.charpoly (G ⧸ N.toOpenSubgroup.toSubgroup) b').eval b') :=
         Polynomial.eval_map_apply (f :=
-          (FixedPoints.subalgebra A B N.1.1).val.toRingHom) b'
+          (FixedPoints.subalgebra A B N.toOpenSubgroup.toSubgroup).val.toRingHom) b'
       _ = 0 := by simpa using heval
   · rw [hpB]
-    exact (MulSemiringAction.splits_charpoly (G ⧸ N.1.1) b').map
-      (FixedPoints.subalgebra A B N.1.1).val.toRingHom
+    exact (MulSemiringAction.splits_charpoly (G ⧸ N.toOpenSubgroup.toSubgroup) b').map
+      (FixedPoints.subalgebra A B N.toOpenSubgroup.toSubgroup).val.toRingHom
   · intro f z hz
     rw [hpB] at hz
     simp only [MulSemiringAction.charpoly, Polynomial.map_prod, Polynomial.map_sub,
@@ -543,8 +544,8 @@ theorem image_stabilizer_and_inertia_restrictNormalHom
           exact hb }
     let φ : Gal(l/k) := IsFractionRing.fieldEquivOfAlgEquiv k l l θ
     obtain ⟨κ, hκ⟩ := hrelative φ
-    let κ' : Gal(M/K) := κ.1.restrictScalars K
-    have hresidue (x : C) : κ.1 • x - τ • x ∈ r := by
+    let κ' : Gal(M/K) := κ.val.restrictScalars K
+    have hresidue (x : C) : κ.val • x - τ • x ∈ r := by
       rw [← Ideal.Quotient.eq_zero_iff_mem, map_sub, sub_eq_zero]
       apply IsFractionRing.injective (C ⧸ r) l
       have hx := DFunLike.congr_fun hκ (algebraMap (C ⧸ r) l (Ideal.Quotient.mk r x))
@@ -558,14 +559,14 @@ theorem image_stabilizer_and_inertia_restrictNormalHom
     refine ⟨κ'⁻¹ * τ, ?_, ?_⟩
     · intro x
       rw [mul_smul]
-      have hx : κ.1⁻¹ • (κ.1 • x - τ • x) ∈ κ.1⁻¹ • r :=
+      have hx : κ.val⁻¹ • (κ.val • x - τ • x) ∈ κ.val⁻¹ • r :=
         (Ideal.smul_mem_pointwise_smul_iff).2 (hresidue x)
-      have hκstab : κ.1 • r = r := κ.2
-      have hκinvstab : κ.1⁻¹ • r = r := inv_smul_eq_iff.2 hκstab.symm
+      have hκstab : κ.val • r = r := κ.property
+      have hκinvstab : κ.val⁻¹ • r = r := inv_smul_eq_iff.2 hκstab.symm
       rw [hκinvstab, smul_sub, inv_smul_smul] at hx
       rw [hκinv]
       exact r.neg_mem_iff.mp (by simpa using hx)
-    · rw [map_mul, map_inv, show res κ' = 1 from hres_one κ.1, inv_one, one_mul, hτres]
+    · rw [map_mul, map_inv, show res κ' = 1 from hres_one κ.val, inv_one, one_mul, hτres]
 
 end Tower
 

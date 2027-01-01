@@ -137,7 +137,7 @@ lemma descFun_wd (p p' : M × Submonoid.powers a)
     (h : ∃ u : Submonoid.powers a, u • p'.2 • p.1 = u • p.2 • p'.1) :
     (t.ι.app n).hom p.1 = (t.ι.app n').hom p'.1 := by
   obtain ⟨u, hu⟩ := h
-  obtain ⟨j, hj⟩ := u.2
+  obtain ⟨j, hj⟩ := u.property
   have hu' : (u : A) • ((p'.2 : A) • p.1) = (u : A) • ((p.2 : A) • p'.1) := by
     simpa only [Submonoid.smul_def] using hu
   rw [← hj, hn, hn'] at hu'
@@ -152,23 +152,24 @@ lemma descFun_wd (p p' : M × Submonoid.powers a)
 
 /-- The underlying function of the map descending a cocone through `M[1/a]`. -/
 def descFun : LocalizedModule (Submonoid.powers a) M → t.pt :=
-  fun x ↦ x.liftOn (fun p ↦ (t.ι.app p.2.2.choose).hom p.1)
-    (fun p p' h ↦ descFun_wd t p p' _ _ p.2.2.choose_spec.symm p'.2.2.choose_spec.symm h)
+  fun x ↦ x.liftOn (fun p ↦ (t.ι.app p.2.property.choose).hom p.1)
+    (fun p p' h ↦
+      descFun_wd t p p' _ _ p.2.property.choose_spec.symm p'.2.property.choose_spec.symm h)
 
 /-- `Stacks.LocalCohomology.descFun t` sends `m / s` to the image of `m` under the `n`-th leg of
 `t`, for any `n` with `s = aⁿ`. -/
 lemma descFun_mk (m : M) (s : Submonoid.powers a) (n : ℕ) (hn : (s : A) = a ^ n) :
     descFun t (LocalizedModule.mk m s) = (t.ι.app n).hom m := by
-  have h : descFun t (LocalizedModule.mk m s) = (t.ι.app (s.2.choose)).hom m :=
+  have h : descFun t (LocalizedModule.mk m s) = (t.ι.app (s.property.choose)).hom m :=
     LocalizedModule.liftOn_mk _ m s
-  exact h.trans (descFun_wd t (m, s) (m, s) _ _ s.2.choose_spec.symm hn ⟨1, rfl⟩)
+  exact h.trans (descFun_wd t (m, s) (m, s) _ _ s.property.choose_spec.symm hn ⟨1, rfl⟩)
 
 /-- `Stacks.LocalCohomology.descFun t` is additive. -/
 lemma descFun_add (x y : LocalizedModule (Submonoid.powers a) M) :
     descFun t (x + y) = descFun t x + descFun t y := by
   refine x.induction_on₂ (fun m₁ m₂ s₁ s₂ ↦ ?_) y
-  obtain ⟨n₁, hn₁⟩ := s₁.2
-  obtain ⟨n₂, hn₂⟩ := s₂.2
+  obtain ⟨n₁, hn₁⟩ := s₁.property
+  obtain ⟨n₂, hn₂⟩ := s₂.property
   rw [LocalizedModule.mk_add_mk,
     descFun_mk t _ _ (n₁ + n₂) (by
       change ((s₁ * s₂ : Submonoid.powers a) : A) = a ^ (n₁ + n₂)
@@ -186,7 +187,7 @@ lemma descFun_add (x y : LocalizedModule (Submonoid.powers a) M) :
 lemma descFun_smul (c : A) (x : LocalizedModule (Submonoid.powers a) M) :
     descFun t (c • x) = c • descFun t x := by
   refine x.induction_on (fun m s ↦ ?_)
-  obtain ⟨n, hn⟩ := s.2
+  obtain ⟨n, hn⟩ := s.property
   rw [LocalizedModule.smul'_mk, descFun_mk t _ _ n hn.symm, descFun_mk t m s n hn.symm, map_smul]
 
 /-- The map descending a cocone through `M[1/a]`. -/
@@ -216,7 +217,7 @@ def isColimitLocCocone (a : A) (M : ModuleCat.{max u w} A) : IsColimit (locCocon
     apply ModuleCat.hom_ext
     ext x
     refine x.induction_on (fun m s ↦ ?_)
-    obtain ⟨n, hn⟩ := s.2
+    obtain ⟨n, hn⟩ := s.property
     obtain rfl : s = powElt a n := Subtype.ext hn.symm
     have e : g.hom (LocalizedModule.mk m (powElt a n)) = (t.ι.app n).hom m := by
       rw [← h n]

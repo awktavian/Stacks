@@ -105,7 +105,12 @@ private theorem isIso_ιStupidTrunc_embeddingUpIntGE_f_next (n : ℤ) (hn : a �
   exact K.isIso_ιStupidTrunc_embeddingUpIntGE_f a _ hn
 
 /-- The inclusion of the stupid truncation in degrees `≥ a` is an isomorphism on cohomology above
-`a`. -/
+`a`: for `j > a` the complexes `σ^{≥a}K` and `K` agree in the three degrees `j - 1`, `j`, `j + 1`
+which compute cohomology in degree `j`.
+
+This is what lets an approximation of a complex be replaced by its brutal truncation in degrees
+`≥ a` without losing the comparison of cohomology above `a`: the composite `σ^{≥a}P ⟶ P ⟶ G` is
+again an isomorphism on cohomology wherever `P ⟶ G` was, above `a`. -/
 theorem isIso_homologyMap_ιStupidTrunc_embeddingUpIntGE (j : ℤ) (hj : a < j) :
     IsIso (homologyMap (K.ιStupidTrunc (ComplexShape.embeddingUpIntGE a)) j) :=
   isIso_homologyMap_of_isIso_f _ j

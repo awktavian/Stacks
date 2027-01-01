@@ -32,7 +32,7 @@ def presentationTailIndex {m c : ℕ} (hcm : c ≤ m)
 
 private theorem presentationTailIndex_eq_mk {m c : ℕ} (hcm : c ≤ m)
     (j : Fin (m - c)) :
-    presentationTailIndex hcm j = ⟨c + j.1, by omega⟩ := by
+    presentationTailIndex hcm j = ⟨c + j.val, by omega⟩ := by
   apply Fin.ext
   simp [presentationTailIndex]
 
@@ -101,7 +101,7 @@ theorem exists_localization_multiple_mem_span
       _ = (s : P) • MvPolynomial.map (algebraMap R Rₛ) p := ha
       _ = algebraMap P Pₛ (s : P) * algebraMap P Pₛ p := by
         simp [Algebra.smul_def, hmap]
-  obtain ⟨s₀, hs₀, hsval⟩ := (Submonoid.mem_map.mp s.2)
+  obtain ⟨s₀, hs₀, hsval⟩ := (Submonoid.mem_map.mp s.property)
   have hzero : algebraMap P Pₛ (MvPolynomial.C (s₀ : R) * p - q) = 0 := by
     have hcoef : algebraMap P Pₛ (MvPolynomial.C (s₀ : R)) =
         algebraMap P Pₛ (s : P) := congrArg (algebraMap P Pₛ) hsval
@@ -109,7 +109,7 @@ theorem exists_localization_multiple_mem_span
     ring
   obtain ⟨t, ht⟩ :=
     (IsLocalization.map_eq_zero_iff (S.map MvPolynomial.C) Pₛ _).mp hzero
-  obtain ⟨t₀, ht₀, htT⟩ := Submonoid.mem_map.mp t.2
+  obtain ⟨t₀, ht₀, htT⟩ := Submonoid.mem_map.mp t.property
   have hmulzero : MvPolynomial.C (t₀ : R) *
       (MvPolynomial.C (s₀ : R) * p - q) = 0 := by
     simpa [htT] using ht
@@ -164,7 +164,7 @@ theorem exists_localization_multiple_eq_zero
     ∃ s : S, algebraMap R T (s : R) * x = 0 := by
   obtain ⟨u, hu⟩ :=
     (IsLocalization.map_eq_zero_iff (S.map (algebraMap R T)) Tₛ x).mp hx
-  obtain ⟨s, hs, hsu⟩ := Submonoid.mem_map.mp u.2
+  obtain ⟨s, hs, hsu⟩ := Submonoid.mem_map.mp u.property
   refine ⟨⟨s, hs⟩, ?_⟩
   simpa [hsu] using hu
 
@@ -179,7 +179,7 @@ theorem exists_localization_multiple_target
     (S.map (algebraMap R Λ)) (S := Λₛ) x
   change ∃ a : Λ, algebraMap Λ Λₛ a = (t : Λ) • x at ht
   obtain ⟨a, ha⟩ := ht
-  obtain ⟨s, hs, hst⟩ := Submonoid.mem_map.mp t.2
+  obtain ⟨s, hs, hst⟩ := Submonoid.mem_map.mp t.property
   have ha' : algebraMap Λ Λₛ a = algebraMap Λ Λₛ (t : Λ) * x := by
     simpa [Algebra.smul_def] using ha
   refine ⟨⟨s, hs⟩, a, ?_⟩
@@ -323,7 +323,7 @@ theorem exists_localization_multiple_polynomial_lift
     T (S := Pₛ) p
   change ∃ q : P, algebraMap P Pₛ q = (t : P) • p at ht
   obtain ⟨q, hq⟩ := ht
-  obtain ⟨s, hs, hst⟩ := Submonoid.mem_map.mp t.2
+  obtain ⟨s, hs, hst⟩ := Submonoid.mem_map.mp t.property
   refine ⟨⟨s, hs⟩, q, ?_⟩
   calc
     MvPolynomial.map (algebraMap R Rₛ) q = algebraMap P Pₛ q := by

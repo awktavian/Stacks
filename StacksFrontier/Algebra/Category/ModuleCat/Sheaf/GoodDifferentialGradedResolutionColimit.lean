@@ -8,6 +8,7 @@ public import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.Colim
 public import Mathlib.CategoryTheory.Limits.FunctorCategory.EpiMono
 public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Kernels
 public import StacksCore.Algebra.Homology.QuasiIso
+public import StacksFrontier.Homology.HomologyColimit
 public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.DifferentialGradedCohomologySequence
 public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.DifferentialGradedColimits
 public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.GoodDifferentialGradedColimit
@@ -39,8 +40,6 @@ maps to `M` by a quasi-isomorphism, and inherits flatness.
 
 ## Main results
 
-* `Stacks.SequentialColimit.preservesColimitsOfShape_homologyFunctor`: **in an abelian category
-  whose colimits of a given shape are exact, cohomology commutes with those colimits.**
 * `Stacks.SequentialColimit.isIso_colimit_desc_of_epi_of_killsKernels` and
   `Stacks.SequentialColimit.isIso_desc_of_epi_of_killsKernels`: **the map to the target of a
   cocone out of the colimit of a sequence is an isomorphism** as soon as the cocone is an
@@ -72,85 +71,9 @@ maps to `M` by a quasi-isomorphism, and inherits flatness.
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Sheaf
 
-universe w x t m v u
+universe t m v u
 
 namespace Stacks.SequentialColimit
-
-/-! ### Cohomology commutes with exact colimits -/
-
-section HomologyColimit
-
-variable {B : Type u} [Category.{v} B] [Abelian B]
-
-/-- The comparison natural isomorphism between applying homology pointwise to a diagram of short
-complexes and taking the homology of the short complex of functors it corresponds to under
-`CategoryTheory.ShortComplex.FunctorEquivalence`. -/
-noncomputable def shortComplexHomologyCompIso {J : Type w} [Category.{x} J]
-    (E : J ⥤ ShortComplex B) :
-    E ⋙ ShortComplex.homologyFunctor B ≅
-      ((ShortComplex.FunctorEquivalence.inverse J B).obj E).homology :=
-  NatIso.ofComponents
-    (fun j ↦ ((ShortComplex.FunctorEquivalence.inverse J B).obj E).mapHomologyIso
-      ((evaluation J B).obj j))
-    (fun {j j'} φ ↦ by
-      change ShortComplex.homologyMap
-            (((ShortComplex.FunctorEquivalence.inverse J B).obj E).mapNatTrans
-              ((evaluation J B).map φ)) ≫
-          (((ShortComplex.FunctorEquivalence.inverse J B).obj E).mapHomologyIso
-            ((evaluation J B).obj j')).hom
-        = (((ShortComplex.FunctorEquivalence.inverse J B).obj E).mapHomologyIso
-            ((evaluation J B).obj j)).hom ≫
-          ((evaluation J B).map φ).app
-            ((ShortComplex.FunctorEquivalence.inverse J B).obj E).homology
-      rw [NatTrans.app_homology, Iso.hom_inv_id_assoc])
-
-/-- The homology of a short complex commutes with colimits of a shape whose colimits are
-exact. -/
-lemma preservesColimitsOfShape_shortComplexHomologyFunctor {J : Type w} [Category.{x} J]
-    [HasColimitsOfShape J B] [HasExactColimitsOfShape J B] :
-    PreservesColimitsOfShape J (ShortComplex.homologyFunctor B) := by
-  refine ⟨fun {E} ↦ preservesColimit_of_preserves_colimit_cocone
-    (ShortComplex.isColimitColimitCocone E) ?_⟩
-  refine IsColimit.ofIsoColimit
-    ((IsColimit.precomposeHomEquiv (shortComplexHomologyCompIso E)
-      (colimit.cocone ((ShortComplex.FunctorEquivalence.inverse J B).obj E).homology)).symm
-      (colimit.isColimit _))
-    (Cocone.ext (((ShortComplex.FunctorEquivalence.inverse J B).obj E).mapHomologyIso
-      (colim : (J ⥤ B) ⥤ B)).symm (fun j ↦ ?_))
-  set T := (ShortComplex.FunctorEquivalence.inverse J B).obj E with hT
-  let i : (evaluation J B).obj j ⟶ (colim : (J ⥤ B) ⥤ B) :=
-    { app := fun X ↦ colimit.ι X j
-      naturality := fun X Y f ↦ by simp }
-  have key : i.app T.homology = (T.mapHomologyIso ((evaluation J B).obj j)).inv ≫
-      ShortComplex.homologyMap (T.mapNatTrans i) ≫ (T.mapHomologyIso colim).hom :=
-    NatTrans.app_homology i T
-  change ((T.mapHomologyIso ((evaluation J B).obj j)).hom ≫ i.app T.homology) ≫
-      (T.mapHomologyIso (colim : (J ⥤ B) ⥤ B)).inv
-    = ShortComplex.homologyMap (T.mapNatTrans i)
-  rw [key]
-  simp
-
-/-- The short complex attached to a homological complex in a fixed degree commutes with
-colimits. -/
-lemma preservesColimitsOfShape_homologicalComplexShortComplexFunctor {J : Type w} [Category.{x} J]
-    [HasColimitsOfShape J B] {I : Type*} (cs : ComplexShape I) (i : I) :
-    PreservesColimitsOfShape J (HomologicalComplex.shortComplexFunctor B cs i) :=
-  ⟨fun {_} ↦ ⟨fun hs ↦ ⟨ShortComplex.isColimitOfIsColimitπ _
-    (isColimitOfPreserves (HomologicalComplex.eval B cs _) hs)
-    (isColimitOfPreserves (HomologicalComplex.eval B cs _) hs)
-    (isColimitOfPreserves (HomologicalComplex.eval B cs _) hs)⟩⟩⟩
-
-/-- **In an abelian category whose colimits of a given shape are exact, cohomology in a fixed
-degree commutes with those colimits.** -/
-lemma preservesColimitsOfShape_homologyFunctor {J : Type w} [Category.{x} J]
-    [HasColimitsOfShape J B] [HasExactColimitsOfShape J B] {I : Type*} (cs : ComplexShape I)
-    (i : I) :
-    PreservesColimitsOfShape J (HomologicalComplex.homologyFunctor B cs i) :=
-  have := preservesColimitsOfShape_homologicalComplexShortComplexFunctor (B := B) (J := J) cs i
-  have := preservesColimitsOfShape_shortComplexHomologyFunctor (B := B) (J := J)
-  preservesColimitsOfShape_of_natIso (HomologicalComplex.homologyFunctorIso B cs i).symm
-
-end HomologyColimit
 
 /-! ### The colimit of a constant diagram over `ℕ` -/
 
@@ -329,8 +252,8 @@ noncomputable def isColimit_homology_mapCocone
     IsColimit ((HomologicalComplex.homologyFunctor (SheafOfModules.{m} (toRingCat J Osharp))
       (ComplexShape.up ℤ) n).mapCocone ((toCochainComplex A).mapCocone c)) :=
   have := hasExactColimitsOfShape_nat.{t, m} (toRingCat J Osharp)
-  have := Stacks.SequentialColimit.preservesColimitsOfShape_homologyFunctor
-    (B := SheafOfModules.{m} (toRingCat J Osharp)) (J := ℕ) (ComplexShape.up ℤ) n
+  have := Stacks.HomologyColimit.preservesColimitsOfShape_homologyFunctor
+    (A := SheafOfModules.{m} (toRingCat J Osharp)) (J := ℕ) (ComplexShape.up ℤ) n
   isColimitOfPreserves _ (isColimit_toCochainComplex_mapCocone hc)
 
 /-- **Flatness of the underlying graded module and K-flatness pass to a colimit over `ℕ` of right

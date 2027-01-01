@@ -318,7 +318,7 @@ public lemma isLocalization_atPrime_map_of_notMem {A B C : Type*} [CommRing A] [
         p.map (algebraMap A B) := Ideal.mem_map_of_mem _ hmem
     rw [← IsLocalization.Away.sec_spec a (x : B)] at hx
     rcases (inferInstance : (p.map (algebraMap A B)).IsPrime).mem_or_mem hx with h | h
-    · exact x.2 h
+    · exact x.property h
     · exact hle ⟨_, rfl⟩ (hcomap ▸ Ideal.mem_comap.mpr h)
 
 /-- **Stacks 00TF, localized at `q`.** Let `R → S` be of finite presentation, let `q` be a prime of

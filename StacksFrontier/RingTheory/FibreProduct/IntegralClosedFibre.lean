@@ -135,8 +135,8 @@ theorem situation_of_surjective (hψ : Function.Surjective ψ) :
 /-- Swapping the two factors identifies `l ×_T C` with `C ×_T l`.  The two orderings are both
 in use: Situation 15.6.1 puts the surjection second, Tag 00IT puts it first. -/
 def pullbackComm : AlgHom.pullback φ ψ ≃ₐ[R] AlgHom.pullback ψ φ where
-  toFun x := ⟨(x.1.2, x.1.1), by simpa using x.2.symm⟩
-  invFun y := ⟨(y.1.2, y.1.1), by simpa using y.2.symm⟩
+  toFun x := ⟨(x.val.2, x.val.1), by simpa using x.property.symm⟩
+  invFun y := ⟨(y.val.2, y.val.1), by simpa using y.property.symm⟩
   left_inv _ := rfl
   right_inv _ := rfl
   map_mul' _ _ := rfl
@@ -172,8 +172,8 @@ theorem isIntegral_pullback_of_surjective_algebraMap
 theorem injective_pullbackSnd (hφ : Function.Injective φ) :
     Function.Injective (AlgHom.pullbackSnd φ ψ) := by
   intro x y h
-  have hx : φ (x : l × C).1 = ψ (x : l × C).2 := x.2
-  have hy : φ (y : l × C).1 = ψ (y : l × C).2 := y.2
+  have hx : φ (x : l × C).1 = ψ (x : l × C).2 := x.property
+  have hy : φ (y : l × C).1 = ψ (y : l × C).2 := y.property
   have h2 : (x : l × C).2 = (y : l × C).2 := h
   exact Subtype.ext (Prod.ext (hφ (by rw [hx, hy, h2])) h2)
 
@@ -213,7 +213,7 @@ theorem mk_mem_pullback {c : C} (hc : ψ c = 0) : ((0 : l), c) ∈ AlgHom.pullba
 /-- An element of `C'` whose `l`-component vanishes has its `C`-component killed by `ψ`. -/
 theorem apply_eq_zero_of_fst_eq_zero {w : AlgHom.pullback φ ψ} (hw : (w : l × C).1 = 0) :
     ψ (w : l × C).2 = 0 := by
-  have h : φ (w : l × C).1 = ψ (w : l × C).2 := w.2
+  have h : φ (w : l × C).1 = ψ (w : l × C).2 := w.property
   rw [← h, hw, map_zero]
 
 include φ in

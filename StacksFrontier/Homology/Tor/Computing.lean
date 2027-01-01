@@ -11,6 +11,7 @@ public import Mathlib.CategoryTheory.Adjunction.Additive
 public import Mathlib.CategoryTheory.Adjunction.Comma
 public import Mathlib.CategoryTheory.Adjunction.Whiskering
 public import Mathlib.CategoryTheory.Functor.Derived.LeftDerived
+public import Mathlib.CategoryTheory.Localization.OfQuotient
 public import StacksFrontier.Algebra.Homology.DerivedCategory.Basic
 public import StacksFrontier.Algebra.Homology.HomotopyCategory.Minus
 public import StacksFrontier.Algebra.Homology.Resolution.ProjectiveResolution
@@ -28,12 +29,9 @@ replacing a bounded-above complex with a bounded-above complex of projectives.
 
 ## Main definitions
 
-* `CochainComplex.ComputingTor.BoundedAboveComplex` is the category of bounded-above cochain
-  complexes of `R`-modules.
-* `CochainComplex.ComputingTor.boundedAboveQuotient` sends such a complex to the bounded-above
-  derived category.
-* `CochainComplex.ComputingTor.tensorComplex` is termwise tensor product with `M` on bounded-above
-  complexes.
+* `CochainComplex.ComputingTor.boundedAboveQuotient` sends a bounded-above complex of
+  `R`-modules (an object of `CochainComplex.Minus (ModuleCat R)`) to the bounded-above derived
+  category.
 * `CochainComplex.ComputingTor.TotalDerivedTensor` packages a functor together with the comparison
   and universal property which characterize it as derived tensor product with `M`.
 
@@ -75,35 +73,17 @@ section
 
 variable {R : Type u} [CommRing R]
 
-/-- The category of bounded-above cochain complexes of `R`-modules. -/
-@[ega "0 11.2.1" "special case"]
-public abbrev BoundedAboveComplex :=
-  (CochainComplex.minus (ModuleCat.{u} R)).FullSubcategory
-
 /-- The localization functor from bounded-above complexes to the bounded-above derived category. -/
 public def boundedAboveQuotient :
-    BoundedAboveComplex (R := R) ⥤ DerivedCategory.Minus (ModuleCat.{u} R) :=
+    CochainComplex.Minus (ModuleCat.{u} R) ⥤ DerivedCategory.Minus (ModuleCat.{u} R) :=
   DerivedCategory.TStructure.t.minus.lift
     ((CochainComplex.minus (ModuleCat.{u} R)).ι ⋙ DerivedCategory.Q)
     (fun X ↦ by
       obtain ⟨n, hn⟩ := X.property
       refine ⟨n, ?_⟩
-      change (DerivedCategory.Q.obj X.1).IsLE n
-      let : X.1.IsStrictlyLE n := hn
+      change (DerivedCategory.Q.obj X.obj).IsLE n
+      let : X.obj.IsStrictlyLE n := hn
       infer_instance)
-
-/-- Termwise tensor product with `M` preserves bounded-above cochain complexes. -/
-public def tensorComplex (M : ModuleCat.{u} R) :
-    BoundedAboveComplex (R := R) ⥤ BoundedAboveComplex (R := R) :=
-  ObjectProperty.lift (CochainComplex.minus (ModuleCat.{u} R))
-    ((CochainComplex.minus (ModuleCat.{u} R)).ι ⋙
-      (tensorRight M).mapHomologicalComplex (ComplexShape.up ℤ))
-    (fun X ↦ by
-      obtain ⟨n, hn⟩ := X.property
-      refine ⟨n, ?_⟩
-      rw [CochainComplex.isStrictlyLE_iff] at hn ⊢
-      intro i hi
-      exact (tensorRight M).map_isZero (hn i hi))
 
 /-- A total derived tensor product with `M` on the bounded-above derived category.
 
@@ -117,25 +97,17 @@ public structure TotalDerivedTensor (M : ModuleCat.{u} R) where
   additive : functor.Additive
   /-- The comparison from derived tensor product to termwise tensor product. -/
   comparison : boundedAboveQuotient ⋙ functor ⟶
-    tensorComplex M ⋙ boundedAboveQuotient
+    (tensorRight M).mapCochainComplexMinus ⋙ boundedAboveQuotient
   /-- The bounded-above quotient realizes the localization at quasi-isomorphisms. -/
-  isLocalization : boundedAboveQuotient.IsLocalization
-    ((HomologicalComplex.quasiIso (ModuleCat.{u} R) (ComplexShape.up ℤ)).inverseImage
-      (CochainComplex.minus (ModuleCat.{u} R)).ι)
+  isLocalization :
+    boundedAboveQuotient.IsLocalization (CochainComplex.Minus.quasiIso (ModuleCat.{u} R))
   /-- The comparison exhibits `functor` as the total left derived functor of tensoring with `M`. -/
   isLeftDerived : letI := isLocalization
-    functor.IsLeftDerivedFunctor comparison
-      ((HomologicalComplex.quasiIso (ModuleCat.{u} R) (ComplexShape.up ℤ)).inverseImage
-        (CochainComplex.minus (ModuleCat.{u} R)).ι)
+    functor.IsLeftDerivedFunctor comparison (CochainComplex.Minus.quasiIso (ModuleCat.{u} R))
 
 attribute [instance] TotalDerivedTensor.additive
 
 end
-
-private theorem tensorComplex_additive {R : Type u} [CommRing R]
-    (M : ModuleCat.{u} R) : (tensorComplex M).Additive := by
-  dsimp [tensorComplex]
-  infer_instance
 
 private theorem acyclic_map_of_projective_bounded
     {A B : Type*} [Category A] [Abelian A] [Category B] [Abelian B]
@@ -230,9 +202,7 @@ private theorem boundedHomotopyQuotient_essSurj {A : Type*} [Category A] [Preadd
       (boundedHomotopyProperty_quotient_obj_iff K).1 (hK ▸ X.property)
     exact ⟨⟨K, hKm⟩, ⟨(boundedHomotopyProperty A).ι.preimageIso (eqToIso hK)⟩⟩
 
-set_option backward.isDefEq.respectTransparency.types false in
 open HomologicalComplex in
-set_option backward.defeqAttrib.useBackward true in
 private theorem boundedHomotopyQuotient_isLocalization
     {A : Type*} [Category A] [Preadditive A] [Limits.HasZeroObject A]
     [Limits.HasBinaryBiproducts A] :
@@ -308,8 +278,7 @@ private def boundedCompositeToQuotientIso {R : Type u} [CommRing R] :
 private lemma boundedHomotopy_quasiIso_le_map {A : Type*} [Category A] [Abelian A] :
     (HomotopyCategory.quasiIso A (ComplexShape.up ℤ)).inverseImage
       (boundedHomotopyProperty A).ι ≤
-    ((HomologicalComplex.quasiIso A (ComplexShape.up ℤ)).inverseImage
-      (CochainComplex.minus A).ι).map (boundedHomotopyQuotient A) := by
+    (CochainComplex.Minus.quasiIso A).map (boundedHomotopyQuotient A) := by
   have := boundedHomotopyQuotient_full (A := A)
   have := boundedHomotopyQuotient_essSurj (A := A)
   intro X Y f hf
@@ -319,24 +288,21 @@ private lemma boundedHomotopy_quasiIso_le_map {A : Type*} [Category A] [Abelian 
   let g := H.preimage (eX.hom ≫ f ≫ eY.inv)
   have hg : (HomotopyCategory.quasiIso A (ComplexShape.up ℤ)).inverseImage
       (boundedHomotopyProperty A).ι (H.map g) := by
-    show HomotopyCategory.quasiIso A (ComplexShape.up ℤ)
+    change HomotopyCategory.quasiIso A (ComplexShape.up ℤ)
       ((boundedHomotopyProperty A).ι.map (H.map g))
     change HomotopyCategory.quasiIso A (ComplexShape.up ℤ)
       ((boundedHomotopyProperty A).ι.map f) at hf
     rw [show H.map g = eX.hom ≫ f ≫ eY.inv from H.map_preimage _]
     simpa only [Functor.map_comp, MorphismProperty.cancel_left_of_respectsIso,
       MorphismProperty.cancel_right_of_respectsIso] using hf
-  have hg' : ((HomologicalComplex.quasiIso A (ComplexShape.up ℤ)).inverseImage
-      (CochainComplex.minus A).ι) g := by
-    show HomologicalComplex.quasiIso A (ComplexShape.up ℤ)
-      ((CochainComplex.minus A).ι.map g)
-    exact (HomotopyCategory.quotient_map_mem_quasiIso_iff _).1 hg
+  have hg' : CochainComplex.Minus.quasiIso A g :=
+    (CochainComplex.Minus.quasiIso_iff _ g).2 ((HomologicalComplex.mem_quasiIso_iff _).1
+      ((HomotopyCategory.quotient_map_mem_quasiIso_iff _).1 hg))
   exact ⟨_, _, g, hg', ⟨Arrow.isoMk' _ _ eX eY (by simp [g, H])⟩⟩
 
 private theorem boundedAboveQuotient_isLocalization {R : Type u} [CommRing R] :
     (boundedAboveQuotient (R := R)).IsLocalization
-      ((HomologicalComplex.quasiIso (ModuleCat.{u} R) (ComplexShape.up ℤ)).inverseImage
-        (CochainComplex.minus (ModuleCat.{u} R)).ι) := by
+      (CochainComplex.Minus.quasiIso (ModuleCat.{u} R)) := by
   let A := ModuleCat.{u} R
   let H := boundedHomotopyQuotient A
   let F := boundedHomotopyToDerived A
@@ -344,8 +310,7 @@ private theorem boundedAboveQuotient_isLocalization {R : Type u} [CommRing R] :
     (CochainComplex.minus A).ι
   let W₂ := (HomotopyCategory.quasiIso A (ComplexShape.up ℤ)).inverseImage
     (boundedHomotopyProperty A).ι
-  let W₃ := (HomologicalComplex.quasiIso A (ComplexShape.up ℤ)).inverseImage
-    (CochainComplex.minus A).ι
+  let W₃ := CochainComplex.Minus.quasiIso A
   have : H.IsLocalization W₁ := boundedHomotopyQuotient_isLocalization
   have : F.IsLocalization W₂ := boundedHomotopyToDerived_isLocalization
   have hW₃ : W₃.IsInvertedBy (H ⋙ F) := by
@@ -353,10 +318,12 @@ private theorem boundedAboveQuotient_isLocalization {R : Type u} [CommRing R] :
     have hL : IsIso ((boundedAboveQuotient (R := R)).map f) := by
       have : IsIso (DerivedCategory.Minus.ι.map ((boundedAboveQuotient (R := R)).map f)) :=
         Localization.inverts DerivedCategory.Q
-          (HomologicalComplex.quasiIso A (ComplexShape.up ℤ)) _ hf
+          (HomologicalComplex.quasiIso A (ComplexShape.up ℤ)) _
+          ((HomologicalComplex.mem_quasiIso_iff _).2 ((CochainComplex.Minus.quasiIso_iff _ f).1 hf))
       exact isIso_of_reflects_iso _ DerivedCategory.Minus.ι
     exact (NatIso.isIso_map_iff (boundedCompositeToQuotientIso (R := R)) f).2 hL
-  have hW₁₃ : W₁ ≤ W₃ := fun _ _ _ hf ↦ homotopyEquivalences_le_quasiIso A _ _ hf
+  have hW₁₃ : W₁ ≤ W₃ := fun _ _ f hf ↦ (CochainComplex.Minus.quasiIso_iff _ f).2
+    ((HomologicalComplex.mem_quasiIso_iff _).1 (homotopyEquivalences_le_quasiIso A _ _ hf))
   have hW₂₃ : W₂ ≤ W₃.map H := boundedHomotopy_quasiIso_le_map
   have : (H ⋙ F).IsLocalization W₃ :=
     Functor.IsLocalization.comp H F W₁ W₂ W₃ hW₃ hW₁₃ hW₂₃
@@ -428,11 +395,11 @@ private def boundedHomotopyTensor {R : Type u} [CommRing R] (M : ModuleCat.{u} R
 private def boundedHomotopyTensorIso {R : Type u} [CommRing R] (M : ModuleCat.{u} R) :
     boundedHomotopyQuotient (ModuleCat.{u} R) ⋙
       (boundedHomotopyTensor M ⋙ boundedHomotopyToDerived (ModuleCat.{u} R)) ≅
-    tensorComplex M ⋙ boundedAboveQuotient :=
+    (tensorRight M).mapCochainComplexMinus ⋙ boundedAboveQuotient :=
   (Functor.associator _ _ _).symm ≪≫
     Functor.isoWhiskerRight (Iso.refl _) _ ≪≫
     Functor.associator _ _ _ ≪≫
-    Functor.isoWhiskerLeft (tensorComplex M) boundedCompositeToQuotientIso
+    Functor.isoWhiskerLeft (tensorRight M).mapCochainComplexMinus boundedCompositeToQuotientIso
 
 private theorem isRightKanExtension_precomp_of_fullyFaithful
     {C B D E : Type*} [Category C] [Category B] [Category D] [Category E]
@@ -496,8 +463,7 @@ private theorem nonempty_totalDerivedTensor {R : Type u} [CommRing R]
       (boundedHomotopyTensorIso M))
   let b := E.functor.obj (Functor.RightExtension.mk G β)
   have hb : b.IsUniversal :=
-    (Limits.IsTerminal.isTerminalIffObj E.functor _).1
-      (G.isUniversalOfIsRightKanExtension β)
+    Limits.IsTerminal.isTerminalIffObj E.functor _ (G.isUniversalOfIsRightKanExtension β)
   have := boundedAboveQuotient_isLocalization (R := R)
   exact
     ⟨{ functor := b.left

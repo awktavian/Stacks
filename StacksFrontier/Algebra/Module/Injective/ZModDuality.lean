@@ -141,8 +141,8 @@ theorem natCard_dual_le : ∀ (k : ℕ) (N : Type*) [AddCommGroup N] [Module (ZM
     rw [← hk, hNS]
     exact lt_mul_of_one_lt_left (Nat.card_pos (α := N ⧸ S)) hS1
   have hker : Nat.card (LinearMap.ker r) ≤ Nat.card (Module.Dual (ZMod n) (N ⧸ S)) :=
-    Nat.card_le_card_of_injective (fun φ => S.liftQ φ.1 (fun x hx =>
-        LinearMap.congr_fun (LinearMap.mem_ker.mp φ.2) ⟨x, hx⟩))
+    Nat.card_le_card_of_injective (fun φ => S.liftQ φ.val (fun x hx =>
+        LinearMap.congr_fun (LinearMap.mem_ker.mp φ.property) ⟨x, hx⟩))
       fun φ ψ h => Subtype.ext <| LinearMap.ext fun x => LinearMap.congr_fun h (S.mkQ x)
   have hd := Submodule.card_eq_card_quotient_mul_card (LinearMap.ker r)
   rw [Nat.card_congr (LinearMap.quotKerEquivRange r).toEquiv] at hd

@@ -175,7 +175,7 @@ source. -/
 
 /-- The kernel inclusion followed by `f` is zero. -/
 theorem Hom.kernelι_comp (f : Hom M N) : f.kernelι ≫ f = 0 :=
-  Hom.ext (LinearMap.ext fun x => x.2)
+  Hom.ext (LinearMap.ext fun x => x.property)
 
 /-- The grading of the cokernel of `f`: the grading induced on the quotient by that of the
 target. -/

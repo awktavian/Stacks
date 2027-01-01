@@ -65,8 +65,8 @@ theorem iso_coproduct_homology_field
     (M : DerivedCategory (ModuleCat.{max v u} k)) (a b : ℤ)
     [M.IsGE a] [M.IsLE b] :
     Nonempty (M ≅ ∐ fun n : Set.Icc a b =>
-      (DerivedCategory.singleFunctor (ModuleCat.{max v u} k) n.1).obj
-        ((DerivedCategory.homologyFunctor (ModuleCat.{max v u} k) n.1).obj M)) := by
+      (DerivedCategory.singleFunctor (ModuleCat.{max v u} k) n.val).obj
+        ((DerivedCategory.homologyFunctor (ModuleCat.{max v u} k) n.val).obj M)) := by
   classical
   obtain ⟨j⟩ :=
     DerivedCategory.nonempty_iso_biproduct_singleFunctor_obj_homology_of_forall_ext_eq_zero
@@ -80,7 +80,7 @@ theorem iso_coproduct_homology_field
       invFun := fun i => ⟨i, Finset.mem_Icc.mpr i.property⟩
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl }
-  let G := fun n : Set.Icc a b => homologySummand M n.1
+  let G := fun n : Set.Icc a b => homologySummand M n.val
   exact ⟨j ≪≫ biproduct.whiskerEquiv (g := G) q (fun _ => Iso.refl _) ≪≫
     biproduct.isoCoproduct G⟩
 
@@ -95,7 +95,7 @@ theorem simple_bounded_iso_shift_field
         (ModuleCat.of k (ULift.{v} k)))⟦n⟧) := by
   classical
   obtain ⟨e⟩ := iso_coproduct_homology_field M a b
-  let G := fun n : Set.Icc a b => homologySummand M n.1
+  let G := fun n : Set.Icc a b => homologySummand M n.val
   have : Simple (∐ G) := Simple.of_iso e.symm
   obtain ⟨n, hn⟩ : ∃ n, Sigma.ι G n ≠ 0 := by
     by_contra! h
@@ -103,11 +103,11 @@ theorem simple_bounded_iso_shift_field
       ((IsZero.iff_id_eq_zero _).mpr (Sigma.hom_ext _ _ fun n => by simp [h]))
   have : IsSplitMono (Sigma.ι G n) := IsSplitMono.mk'
     ⟨Sigma.desc (Pi.single n (𝟙 (G n))), by simp⟩
-  have : IsIso (Sigma.ι G n) := isIso_of_mono_of_nonzero hn
+  have : IsIso (Sigma.ι G n) := isIso_of_mono_of_ne_zero hn
   let j : M ≅ G n := e ≪≫ (asIso (Sigma.ι G n)).symm
   have : Simple (G n) := Simple.of_iso j.symm
-  let H := (DerivedCategory.homologyFunctor (ModuleCat.{max v u} k) n.1).obj M
-  let F := DerivedCategory.singleFunctor (ModuleCat.{max v u} k) n.1
+  let H := (DerivedCategory.homologyFunctor (ModuleCat.{max v u} k) n.val).obj M
+  let F := DerivedCategory.singleFunctor (ModuleCat.{max v u} k) n.val
   have : F.PreservesMonomorphisms := by
     constructor
     intro X Y f hf
@@ -126,8 +126,8 @@ theorem simple_bounded_iso_shift_field
     (LinearEquiv.ofFinrankEq H (ULift.{v} k) (hrank.trans hfin.symm)).toModuleIso
   let shiftIso :=
     ((DerivedCategory.singleFunctors (ModuleCat.{max v u} k)).shiftIso
-      (-n.1) n.1 0 (by simp)).app unitM
-  exact ⟨-n.1, ⟨j ≪≫ F.mapIso h ≪≫ shiftIso.symm⟩⟩
+      (-n.val) n.val 0 (by simp)).app unitM
+  exact ⟨-n.val, ⟨j ≪≫ F.mapIso h ≪≫ shiftIso.symm⟩⟩
 
 end Dualizing
 

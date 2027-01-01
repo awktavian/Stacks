@@ -62,12 +62,11 @@ variable {A B D : Type*} [Category A] [Category B] [Category D]
 
 /-- The mirror of `kFlatQuotientCompι_commShift` in the first variable of `F`, by
 `CategoryTheory.Functor.CommShift.ofComp_compatibility`. -/
-@[instance_reducible]
-def kFlatQuotientCompιLeft_commShift :
+theorem kFlatQuotientCompιLeft_commShift :
     letI := kFlatQuotientLeft_commShift F
     NatTrans.CommShift ((kFlatObjectsLeft F).liftCompιIso
       ((kFlatComplexesLeft F).ι ⋙ HomotopyCategory.quotient A (ComplexShape.up ℤ))
-      (fun K ↦ K.2)).hom ℤ :=
+      (fun K ↦ K.property)).hom ℤ :=
   Functor.CommShift.ofComp_compatibility _ _
 
 variable [HasDerivedCategory A] [HasDerivedCategory B] [HasDerivedCategory D]
@@ -80,7 +79,7 @@ def kFlatQuotientCompQIsoAssocLeft :
   (Functor.associator (kFlatQuotientLeft F) (kFlatObjectsLeft F).ι DerivedCategory.Qh).symm ≪≫
     Functor.isoWhiskerRight ((kFlatObjectsLeft F).liftCompιIso
         ((kFlatComplexesLeft F).ι ⋙ HomotopyCategory.quotient A (ComplexShape.up ℤ))
-        (fun K ↦ K.2)) DerivedCategory.Qh ≪≫
+        (fun K ↦ K.property)) DerivedCategory.Qh ≪≫
       Functor.associator (kFlatComplexesLeft F).ι
           (HomotopyCategory.quotient A (ComplexShape.up ℤ)) DerivedCategory.Qh ≪≫
         Functor.isoWhiskerLeft (kFlatComplexesLeft F).ι (DerivedCategory.quotientCompQhIso A)
@@ -93,7 +92,7 @@ theorem kFlatQuotientCompQIsoAssocLeft_eq :
   ext K
   have h : ((kFlatObjectsLeft F).liftCompιIso
       ((kFlatComplexesLeft F).ι ⋙ HomotopyCategory.quotient A (ComplexShape.up ℤ))
-      (fun K ↦ K.2)).hom.app K = 𝟙 _ := rfl
+      (fun K ↦ K.property)).hom.app K = 𝟙 _ := rfl
   simp [kFlatQuotientCompQIsoAssocLeft, kFlatQuotientCompQIsoLeft, h]
 
 omit [HasDerivedCategory B] [HasDerivedCategory D] in

@@ -145,18 +145,18 @@ private theorem lt_natCast_ceil_add_one (q : ℚ≥0) : q < ((Nat.ceil q + 1 : �
 private def coefficientTruncation {k : Type*} [CommRing k]
     (f : CoefficientFamily k) (n : ℕ) : rationalPolynomial k := by
   classical
-  exact AddMonoidAlgebra.ofCoeff <| Finsupp.onFinset (f.2 n).toFinset
-    (fun q => if q < n then f.1 q else 0) (by
+  exact AddMonoidAlgebra.ofCoeff <| Finsupp.onFinset (f.property n).toFinset
+    (fun q => if q < n then f.val q else 0) (by
       intro q hq
       by_cases hqn : q < n
-      · apply (f.2 n).mem_toFinset.mpr
+      · apply (f.property n).mem_toFinset.mpr
         exact ⟨hqn.le, by simpa [hqn] using hq⟩
       · simp [hqn] at hq)
 
 /-- The coefficients of a truncation are those of the family below `n` and zero above. -/
 private theorem coefficient_coefficientTruncation {k : Type*} [CommRing k]
     (f : CoefficientFamily k) (n : ℕ) (q : ℚ≥0) :
-    (coefficientTruncation f n).coeff q = if q < n then f.1 q else 0 := by
+    (coefficientTruncation f n).coeff q = if q < n then f.val q else 0 := by
   classical
   simp [coefficientTruncation, AddMonoidAlgebra.coeff_ofCoeff, Finsupp.onFinset_apply]
 
@@ -230,7 +230,7 @@ private theorem coefficientFamilyToCompletion_left_inverse {k : Type*} [CommRing
       (coefficientFamilyToCompletion f) = f := by
   apply Subtype.ext
   funext q
-  change completionCoefficient (coefficientFamilyToCompletion f) q = f.1 q
+  change completionCoefficient (coefficientFamilyToCompletion f) q = f.val q
   have hqLt : q < (Nat.ceil q : ℚ≥0) + 1 :=
     lt_of_le_of_lt (Nat.le_ceil q)
       (lt_add_of_pos_right _ (show (0 : ℚ≥0) < 1 by positivity))
@@ -252,7 +252,7 @@ private theorem coefficientFamilyToCompletion_right_inverse {k : Type*} [CommRin
       (coefficientTruncation f n).coeff q := by
     intro q hq
     have hlevel : Nat.ceil q + 1 ≤ n + 1 := Nat.add_le_add_right ((Nat.ceil_le).2 hq.le) 1
-    have hfirst : f.1 q = p.coeff q :=
+    have hfirst : f.val q = p.coeff q :=
       (completion_representative_coeff_stable x hlevel (lt_natCast_ceil_add_one q)).trans
         (completion_representative_coeff_stable x (Nat.le_succ n) hq).symm
     rw [coefficient_coefficientTruncation]
@@ -443,9 +443,9 @@ private theorem coefficientRing_exists_inverse {k : Type*} [Field k]
 
 /-- An element of the coefficient ring with nonzero constant term is a unit. -/
 private theorem coefficientRing_isUnit_of_coeff_zero_ne {k : Type*} [Field k]
-    (f : coefficientRing k) (h0 : f.1.coeff 0 ≠ 0) : IsUnit f := by
-  obtain ⟨g, hg, hmul⟩ := coefficientRing_exists_inverse f.1
-    ((mem_coefficientRing_iff k f.1).mp f.2) h0
+    (f : coefficientRing k) (h0 : f.val.coeff 0 ≠ 0) : IsUnit f := by
+  obtain ⟨g, hg, hmul⟩ := coefficientRing_exists_inverse f.val
+    ((mem_coefficientRing_iff k f.val).mp f.property) h0
   exact (isUnit_iff_exists_inv).2
     ⟨⟨g, (mem_coefficientRing_iff k g).2 hg⟩, Subtype.ext hmul⟩
 
@@ -455,7 +455,7 @@ theorem coefficientRing_isLocalRing (k : Type*) [Field k] :
     IsLocalRing (coefficientRing k) := by
   apply IsLocalRing.of_isUnit_or_isUnit_one_sub_self
   intro f
-  by_cases h0 : f.1.coeff 0 = 0
+  by_cases h0 : f.val.coeff 0 = 0
   · right
     apply coefficientRing_isUnit_of_coeff_zero_ne
     simp [h0]
@@ -476,7 +476,7 @@ private theorem coeff_zero_mul_eq_zero {k : Type*} [Field k]
 
 /-- A non-unit of the coefficient ring has vanishing constant term. -/
 theorem coefficientRing_notUnit_coeff_zero {k : Type*} [Field k]
-    (f : coefficientRing k) (hf : ¬ IsUnit f) : f.1.coeff 0 = 0 := by
+    (f : coefficientRing k) (hf : ¬ IsUnit f) : f.val.coeff 0 = 0 := by
   by_contra h0
   exact hf (coefficientRing_isUnit_of_coeff_zero_ne f h0)
 
@@ -486,37 +486,37 @@ theorem coefficientRing_preValuationRing (k : Type*) [Field k] :
     PreValuationRing (coefficientRing k) := by
   refine ⟨?_⟩
   intro f g
-  by_cases hf0 : f.1 = 0
+  by_cases hf0 : f.val = 0
   · obtain rfl : f = 0 := Subtype.ext hf0
     exact ⟨0, Or.inr (by simp)⟩
-  by_cases hg0 : g.1 = 0
+  by_cases hg0 : g.val = 0
   · obtain rfl : g = 0 := Subtype.ext hg0
     exact ⟨0, Or.inl (by simp)⟩
-  have hdiv (f g : coefficientRing k) (hf0 : f.1 ≠ 0)
-      (hab : f.1.order ≤ g.1.order) : ∃ c : coefficientRing k, f * c = g := by
-    let a := f.1.order
-    let b := g.1.order
-    let u := shiftDownHahn f.1 ((mem_coefficientRing_iff k f.1).mp f.2) a
-    let v := shiftDownHahn g.1 ((mem_coefficientRing_iff k g.1).mp g.2) b
-    have hfu : HahnSeries.single a (1 : k) * u = f.1 := by
+  have hdiv (f g : coefficientRing k) (hf0 : f.val ≠ 0)
+      (hab : f.val.order ≤ g.val.order) : ∃ c : coefficientRing k, f * c = g := by
+    let a := f.val.order
+    let b := g.val.order
+    let u := shiftDownHahn f.val ((mem_coefficientRing_iff k f.val).mp f.property) a
+    let v := shiftDownHahn g.val ((mem_coefficientRing_iff k g.val).mp g.property) b
+    have hfu : HahnSeries.single a (1 : k) * u = f.val := by
       apply single_mul_shiftDown_eq
       intro q hq
       exact HahnSeries.coeff_eq_zero_of_lt_order (by simpa [a] using hq)
-    have hgv : HahnSeries.single b (1 : k) * v = g.1 := by
+    have hgv : HahnSeries.single b (1 : k) * v = g.val := by
       apply single_mul_shiftDown_eq
       intro q hq
       exact HahnSeries.coeff_eq_zero_of_lt_order (by simpa [b] using hq)
-    have hu0 : u.coeff 0 = f.1.leadingCoeff := by
+    have hu0 : u.coeff 0 = f.val.leadingCoeff := by
       simp [u, shiftDownHahn_coeff, a, HahnSeries.leadingCoeff_eq]
     have huLF : ∀ n : ℕ, {q : ℚ≥0 | q ≤ n ∧ u.coeff q ≠ 0}.Finite := by
       simpa [u, shiftDownHahn, coefficientFamilyToHahn] using
-        (shiftDownFamily ⟨f.1.coeff, (mem_coefficientRing_iff k f.1).mp f.2⟩ a).2
+        (shiftDownFamily ⟨f.val.coeff, (mem_coefficientRing_iff k f.val).mp f.property⟩ a).property
     obtain ⟨ui, hui, huiu⟩ := coefficientRing_exists_inverse u
       huLF
       (by rw [hu0]; exact HahnSeries.leadingCoeff_ne_zero.mpr hf0)
     have hvMem : v ∈ coefficientRing k :=
       (mem_coefficientRing_iff k v).2 (by simpa [v, shiftDownHahn, coefficientFamilyToHahn] using
-        (shiftDownFamily ⟨g.1.coeff, (mem_coefficientRing_iff k g.1).mp g.2⟩ b).2)
+        (shiftDownFamily ⟨g.val.coeff, (mem_coefficientRing_iff k g.val).mp g.property⟩ b).property)
     have hmonoEq : HahnSeries.single a (1 : k) * HahnSeries.single (b - a) (1 : k) =
         HahnSeries.single b (1 : k) := by
       rw [HahnSeries.single_mul_single]
@@ -530,7 +530,7 @@ theorem coefficientRing_preValuationRing (k : Type*) [Field k] :
     apply Subtype.ext
     dsimp [c]
     calc
-      f.1 * (ui * (HahnSeries.single (b - a) (1 : k) * v)) =
+      f.val * (ui * (HahnSeries.single (b - a) (1 : k) * v)) =
           (HahnSeries.single a (1 : k) * u) *
             (ui * (HahnSeries.single (b - a) (1 : k) * v)) := by rw [hfu]
       _ = HahnSeries.single a (1 : k) *
@@ -539,8 +539,8 @@ theorem coefficientRing_preValuationRing (k : Type*) [Field k] :
       _ = (HahnSeries.single a (1 : k) *
             HahnSeries.single (b - a) (1 : k)) * v := by ac_rfl
       _ = HahnSeries.single b (1 : k) * v := by rw [hmonoEq]
-      _ = g.1 := hgv
-  rcases le_total f.1.order g.1.order with hab | hba
+      _ = g.val := hgv
+  rcases le_total f.val.order g.val.order with hab | hba
   · obtain ⟨c, hc⟩ := hdiv f g hf0 hab
     exact ⟨c, Or.inl hc⟩
   · obtain ⟨c, hc⟩ := hdiv g f hg0 hba
@@ -551,11 +551,11 @@ the coefficient ring, with unchanged coefficients. -/
 @[stacks 0CB8 "the rational power series valuation ring"]
 theorem exists_equiv_coefficientFamily (k : Type*) [Field k] :
     ∃ e : CoefficientFamily k ≃ coefficientRing k,
-      ∀ f : CoefficientFamily k, ∀ q : ℚ≥0, ((e f).1).coeff q = f.1 q := by
+      ∀ f : CoefficientFamily k, ∀ q : ℚ≥0, ((e f).val).coeff q = f.val q := by
   let e : CoefficientFamily k ≃ coefficientRing k :=
     { toFun := fun f =>
-        ⟨coefficientFamilyToHahn f, (mem_coefficientRing_iff k _).2 f.2⟩
-      invFun := fun g => ⟨g.1.coeff, (mem_coefficientRing_iff k _).1 g.2⟩
+        ⟨coefficientFamilyToHahn f, (mem_coefficientRing_iff k _).2 f.property⟩
+      invFun := fun g => ⟨g.val.coeff, (mem_coefficientRing_iff k _).1 g.property⟩
       left_inv := by
         intro f
         apply Subtype.ext
@@ -577,7 +577,7 @@ ring. -/
 private def completionToCoefficientRingHom (k : Type*) [Field k] :
     rationalPowerSeries k →+* coefficientRing k where
   toFun x := ⟨completionToHahn k x, (mem_coefficientRing_iff k _).2
-    (completionToCoefficientFamily x).2⟩
+    (completionToCoefficientFamily x).property⟩
   map_one' := by
     apply Subtype.ext
     ext q
@@ -607,7 +607,7 @@ coefficients of polynomials. -/
 theorem exists_ringEquiv_coefficientRing (k : Type*) [Field k] :
     ∃ e : rationalPowerSeries k ≃+* coefficientRing k,
       ∀ (p : rationalPolynomial k) (q : ℚ≥0),
-        ((e (AdicCompletion.of (polynomialTIdeal k) (rationalPolynomial k) p)).1).coeff q =
+        ((e (AdicCompletion.of (polynomialTIdeal k) (rationalPolynomial k) p)).val).coeff q =
           p.coeff q := by
   obtain ⟨eCF, heCF⟩ := exists_equiv_coefficientFamily k
   let f := completionToCoefficientRingHom k
@@ -627,14 +627,14 @@ theorem exists_ringEquiv_coefficientRing (k : Type*) [Field k] :
     refine ⟨x, ?_⟩
     apply Subtype.ext
     ext q
-    change (completionToCoefficientFamily x).1 q = y.1.coeff q
+    change (completionToCoefficientFamily x).val q = y.val.coeff q
     have hx : completionToCoefficientFamily x = c := by
       change completionToCoefficientFamily (coefficientFamilyToCompletion c) = c
       exact coefficientFamilyToCompletion_left_inverse c
     rw [hx]
     calc
-      c.1 q = (eCF c).1.coeff q := (heCF c q).symm
-      _ = y.1.coeff q := by simp [c]
+      c.val q = (eCF c).val.coeff q := (heCF c q).symm
+      _ = y.val.coeff q := by simp [c]
   refine ⟨RingEquiv.ofBijective f ⟨hinj, hsurj⟩, ?_⟩
   intro p q
   change completionCoefficient
@@ -646,7 +646,7 @@ to the monomial of exponent one. -/
 theorem coefficientRing_equiv_t {k : Type*} [Field k]
     (e : rationalPowerSeries k ≃+* coefficientRing k)
     (he : ∀ (p : rationalPolynomial k) (q : ℚ≥0),
-      ((e (AdicCompletion.of (polynomialTIdeal k) (rationalPolynomial k) p)).1).coeff q =
+      ((e (AdicCompletion.of (polynomialTIdeal k) (rationalPolynomial k) p)).val).coeff q =
         p.coeff q) :
     e (t k) = ⟨HahnSeries.single 1 (1 : k), single_mem_coefficientRing _ _⟩ := by
   classical
@@ -659,16 +659,16 @@ theorem coefficientRing_equiv_t {k : Type*} [Field k]
 /-- The ideal of elements of the coefficient ring whose coefficients vanish up to `q`. -/
 def coefficientVanishingIdeal {k : Type*} [Field k] (q : ℚ≥0) :
     Ideal (coefficientRing k) where
-  carrier := {f | ∀ r : ℚ≥0, r ≤ q → f.1.coeff r = 0}
+  carrier := {f | ∀ r : ℚ≥0, r ≤ q → f.val.coeff r = 0}
   zero_mem' := by simp
   add_mem' := by
     intro f g hf hg r hr
-    change (f.1 + g.1).coeff r = 0
+    change (f.val + g.val).coeff r = 0
     rw [HahnSeries.coeff_add']
     simp [hf r hr, hg r hr]
   smul_mem' := by
     intro a f hf r hr
-    change (a.1 * f.1).coeff r = 0
+    change (a.val * f.val).coeff r = 0
     rw [HahnSeries.coeff_mul]
     apply Finset.sum_eq_zero
     intro p hp
@@ -680,12 +680,12 @@ def coefficientVanishingIdeal {k : Type*} [Field k] (q : ℚ≥0) :
 
 /-- An element of the coefficient ring with vanishing constant term is not a unit. -/
 theorem coefficientRing_zero_const_notUnit {k : Type*} [Field k]
-    (f : coefficientRing k) (h0 : f.1.coeff 0 = 0) : ¬ IsUnit f := by
+    (f : coefficientRing k) (h0 : f.val.coeff 0 = 0) : ¬ IsUnit f := by
   intro hu
   obtain ⟨g, hfg⟩ := (isUnit_iff_exists_inv.mp hu)
   have hcoeff := congrArg (fun z : HahnSeries ℚ≥0 k => z.coeff 0)
     (congrArg Subtype.val hfg)
-  change (f.1 * g.1).coeff 0 = (1 : HahnSeries ℚ≥0 k).coeff 0 at hcoeff
+  change (f.val * g.val).coeff 0 = (1 : HahnSeries ℚ≥0 k).coeff 0 at hcoeff
   rw [coeff_zero_mul_eq_zero _ _ h0] at hcoeff
   have hone : (1 : HahnSeries ℚ≥0 k).coeff 0 = 1 := by simp
   rw [hone] at hcoeff

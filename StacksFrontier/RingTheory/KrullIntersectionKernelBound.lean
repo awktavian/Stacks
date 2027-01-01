@@ -29,7 +29,7 @@ theorem subsingleton_of_ker_le_pow_smul_top (I : Ideal A) (hI : I ≤ Ideal.jaco
     (π : ∀ n, M →ₗ[A] Q n) (hQ : ∀ n, Subsingleton (Q n)) (c : ℕ)
     (h : ∀ n, c ≤ n → LinearMap.ker (π n) ≤ I ^ (n - c) • (⊤ : Submodule A M)) :
     Subsingleton M := by
-  have hbot := Ideal.iInf_pow_smul_eq_bot_of_le_jacobson (M := M) I hI
+  have hbot := Ideal.iInf_pow_smul_eq_bot_of_le_jacobson (M := M) I (hI.trans_eq Ideal.jacobson_bot)
   refine ⟨fun x y => ?_⟩
   have hmem (z : M) : z ∈ (⨅ i : ℕ, I ^ i • ⊤ : Submodule A M) :=
     Submodule.mem_iInf _ |>.2 fun i => by

@@ -136,21 +136,21 @@ private theorem restrictRightUnitor_leftActionTotal_pure (ψ : C.Hom S) (N : Bim
     {n : ℤ} (a : A.grading n) (x : N.rightModule.M) (b : S.A) :
     (restrictRightUnitor ψ N).hom.toFun
         (leftActionTotal A C (compTensor N (regularRight ψ)).rightModule
-          (compTensor N (regularRight ψ)).leftAction.1 (a : A.A)
+          (compTensor N (regularRight ψ)).leftAction.val (a : A.A)
           ((tensorPure (regularRight ψ) N.rightModule).toLinearMap x b)) =
       leftActionTotal A C (Bimodule.restrictRight ψ N).rightModule
-        (Bimodule.restrictRight ψ N).leftAction.1 (a : A.A)
+        (Bimodule.restrictRight ψ N).leftAction.val (a : A.A)
         ((restrictRightUnitor ψ N).hom.toFun
           ((tensorPure (regularRight ψ) N.rightModule).toLinearMap x b)) := by
   have hcomm : ∀ (c : S.A) (y : N.rightModule.M),
-      leftActionTotal A S N.rightModule N.leftAction.1 (a : A.A) (MulOpposite.op c • y) =
-        MulOpposite.op c • leftActionTotal A S N.rightModule N.leftAction.1 (a : A.A) y := by
+      leftActionTotal A S N.rightModule N.leftAction.val (a : A.A) (MulOpposite.op c • y) =
+        MulOpposite.op c • leftActionTotal A S N.rightModule N.leftAction.val (a : A.A) y := by
     intro c y
     induction c using DirectSum.Decomposition.inductionOn S.grading with
     | zero => simp
     | add c c' hc hc' => simp only [MulOpposite.op_add, add_smul, map_add, hc, hc']
     | @homogeneous q c =>
-      exact leftActionTotal_commutes A S N.rightModule N.leftAction.1 N.leftAction.2 a c y
+      exact leftActionTotal_commutes A S N.rightModule N.leftAction.val N.leftAction.property a c y
   rw [compTensor_leftActionTotal_tensorPure N (regularRight ψ) a x b,
     restrictRightUnitor_hom_pure, restrictRightUnitor_hom_pure]
   exact (hcomm b x).symm
@@ -162,9 +162,9 @@ a relative tensor product, checked on pure tensors through
 theorem restrictRightUnitor_leftActionTotal (ψ : C.Hom S) (N : Bimodule A S) (a : A.A) :
     (restrictRightUnitor ψ N).hom.toFun ∘ₗ
         leftActionTotal A C (compTensor N (regularRight ψ)).rightModule
-          (compTensor N (regularRight ψ)).leftAction.1 a =
+          (compTensor N (regularRight ψ)).leftAction.val a =
       leftActionTotal A C (Bimodule.restrictRight ψ N).rightModule
-          (Bimodule.restrictRight ψ N).leftAction.1 a ∘ₗ
+          (Bimodule.restrictRight ψ N).leftAction.val a ∘ₗ
         (restrictRightUnitor ψ N).hom.toFun := by
   induction a using DirectSum.Decomposition.inductionOn A.grading with
   | zero => simp

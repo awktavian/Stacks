@@ -228,9 +228,6 @@ noncomputable local instance galSMulCommClass :
 
 variable (E₀ : FiniteGaloisIntermediateField K L)
 
-/-- A finite Galois subextension is Galois over `K`. -/
-local instance inertiaStageIsGalois : IsGalois K E₀.toIntermediateField := E₀.isGalois
-
 /-- `A` acts on `L` through a finite Galois subextension. -/
 local instance inertiaStageTower : IsScalarTower A E₀.toIntermediateField L :=
   IsScalarTower.of_algebraMap_eq fun _ => rfl
@@ -307,7 +304,7 @@ private lemma exists_stage_invariant_hom (q : Ideal (integralClosure A L)) [q.Is
             Gal(E₀.toIntermediateField/K)) →+*
         FixedPoints.subalgebra A (integralClosure A L) (q.inertia Gal(L/K)),
       Function.Injective f ∧
-        (∀ y, (f y).1 = inertiaStageHom A K L E₀ y.1) ∧
+        (∀ y, (f y).val = inertiaStageHom A K L E₀ y.val) ∧
         f.comp ((Subring.inclusion (show
             FixedPoints.subring (integralClosure A E₀.toIntermediateField)
                 Gal(E₀.toIntermediateField/K) ≤
@@ -335,9 +332,9 @@ private lemma exists_stage_invariant_hom (q : Ideal (integralClosure A L)) [q.Is
     intro x τ
     have hτ : res (τ : Gal(L/K)) ∈ I₀ :=
       (Set.ext_iff.mp hImage _).mp ⟨τ, τ.property, rfl⟩
-    have hx := x.2 ⟨res (τ : Gal(L/K)), hτ⟩
-    change (res (τ : Gal(L/K))) • x.1 = x.1 at hx
-    change (τ : Gal(L/K)) • inertiaStageHom A K L E₀ x.1 = inertiaStageHom A K L E₀ x.1
+    have hx := x.property ⟨res (τ : Gal(L/K)), hτ⟩
+    change (res (τ : Gal(L/K))) • x.val = x.val at hx
+    change (τ : Gal(L/K)) • inertiaStageHom A K L E₀ x.val = inertiaStageHom A K L E₀ x.val
     rw [← (image_inertia_restrictNormalHom_stage A K L E₀ q).2, hx]
   refine ⟨fB.codRestrict _ hmem, ?_, fun y => rfl, ?_⟩
   · exact fun x y hxy => Subtype.ext (Subtype.ext (FaithfulSMul.algebraMap_injective E L
@@ -436,7 +433,7 @@ private lemma stage_inertia_invariants_etale
     apply FaithfulSMul.algebraMap_injective K E
     rwa [← IsScalarTower.algebraMap_apply A K E x, ← IsScalarTower.algebraMap_apply A K E y]
   have hfAsurj : Function.Surjective fA := fun x =>
-    (hInv.isInvariant x.1 fun σ => x.2 σ).imp fun _ => Subtype.ext
+    (hInv.isInvariant x.val fun σ => x.property σ).imp fun _ => Subtype.ext
   let eA : A ≃ₐ[A] RG := AlgEquiv.ofBijective fAAlg ⟨hfAinj, hfAsurj⟩
   let : Algebra RG RI := (Subring.inclusion (show RG ≤ RI from fun _ hx σ => hx σ)).toAlgebra
   obtain ⟨g, hg, hEtale⟩ :=
@@ -470,11 +467,11 @@ private lemma exists_stage_subring_etale_away
           Algebra.Etale A (Localization.Away g) := by
   classical
   let C := FixedPoints.subalgebra A (integralClosure A L) (q.inertia Gal(L/K))
-  let sB : Finset (integralClosure A L) := s.image (fun x : C => (x.1 : integralClosure A L))
+  let sB : Finset (integralClosure A L) := s.image (fun x : C => (x.val : integralClosure A L))
   have hsB : ∀ x ∈ sB, ∀ τ : Gal(L/K), τ ∈ q.inertia Gal(L/K) → τ • x = x := by
     intro x hx τ hτ
     obtain ⟨c, hc, rfl⟩ := Finset.mem_image.mp hx
-    exact c.2 ⟨τ, hτ⟩
+    exact c.property ⟨τ, hτ⟩
   obtain ⟨E₀, hstage⟩ :=
     exists_finiteGalois_stage_of_inertia_invariant_finset A K L q sB hsB
   set E := E₀.toIntermediateField with hE
@@ -494,12 +491,12 @@ private lemma exists_stage_subring_etale_away
   obtain ⟨g, hg, hEtale⟩ := stage_inertia_invariants_etale A K L E q₀
   refine ⟨RI, inferInstance, inferInstance, fAlg, hf, ?_, g, ?_, ?_⟩
   · intro x hx
-    have hxB : (x.1 : integralClosure A L) ∈ sB := Finset.mem_image.mpr ⟨x, hx, rfl⟩
-    obtain ⟨y, hy, hfix⟩ := hstage (x.1) hxB
+    have hxB : (x.val : integralClosure A L) ∈ sB := Finset.mem_image.mpr ⟨x, hx, rfl⟩
+    obtain ⟨y, hy, hfix⟩ := hstage (x.val) hxB
     exact ⟨⟨y, fun σ => hfix σ σ.property⟩, Subtype.ext ((hfval _).trans hy)⟩
   · intro hmemp
     apply hg
-    change inertiaStageHom A K L E₀ g.1 ∈ q
+    change inertiaStageHom A K L E₀ g.val ∈ q
     rwa [← hfval g]
   · exact RingHom.etale_algebraMap.mp hEtale
 

@@ -272,7 +272,7 @@ theorem twist_ιMulti_update_D_mem_exactForms {i : ℕ} (v : Fin i → Ω[B⁄A]
     (k : Fin i) (c : B) :
     twist p (exteriorPower.ιMulti B i (Function.update v k (D A B c))) ∈ exactForms p A B i := by
   classical
-  obtain ⟨j, rfl⟩ : ∃ j, i = j + 1 := ⟨i - 1, by have := k.2; omega⟩
+  obtain ⟨j, rfl⟩ : ∃ j, i = j + 1 := ⟨i - 1, by have := k.isLt; omega⟩
   have hv' : ∀ l, deRhamDifferential (A := A) 1
       (exteriorPower.ιMulti B 1 (fun _ ↦ Function.update v k (D A B c) l)) = 0 := by
     intro l
@@ -313,7 +313,7 @@ variable {A B} in
 theorem deRhamDifferential_ιMulti_closedOneForm (z : closedForms p A B 1) :
     deRhamDifferential (A := A) 1 (exteriorPower.ιMulti B 1 (fun _ ↦ closedOneForm p z)) = 0 := by
   rw [ιMulti_one_closedOneForm]
-  exact (mem_closedForms _).1 z.2
+  exact (mem_closedForms _).1 z.property
 
 variable {A B} in
 /-- `closedOneForm` is additive. -/
@@ -343,7 +343,7 @@ def wedgeClosed (i : ℕ) :
     intro _ z k c a
     apply Subtype.ext
     simp only [Submodule.coe_smul, Function.comp_update, closedOneForm_smul,
-      AlternatingMap.map_update_smul, smul_twist]
+      AlternatingMap.map_update_smul, smul_twist, RingHom.id_apply]
   map_eq_zero_of_eq' z k l h hkl := by
     apply Subtype.ext
     change twist p (exteriorPower.ιMulti B i (closedOneForm p ∘ z)) = 0
@@ -437,7 +437,7 @@ def wedgeClass (i : ℕ) : cohomology p A B 1 [⋀^Fin i]→ₗ[B] cohomology p 
     apply cohomologyMk_wedgeClosed_congr
     intro l
     by_cases hl : l = k
-    · rw [hl, Function.update_self, Function.update_self, map_smul, hs, hs]
+    · rw [hl, Function.update_self, Function.update_self, map_smul, hs, hs, RingHom.id_apply]
     · rw [Function.update_of_ne hl, Function.update_of_ne hl]
   map_eq_zero_of_eq' x k l h hkl := by
     change cohomologyMk p A B i (wedgeClosed p A B i _) = 0

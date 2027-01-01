@@ -283,8 +283,8 @@ theorem logWedgePair_mem_logRel_right
   simp only [logWedgePair_apply, exteriorPower.wedgeMul_apply_coe, Submodule.coe_add,
     exteriorPower.coe_degCongr, exteriorPower.coe_neg_one_pow_smul]
   rw [logRel_right_aux p t
-      (exteriorPower.mul_comm_of_mem (exteriorPower.ι_mem_degreeOne (D A R t)) x.2.2)
-      (exteriorPower.mul_comm_of_mem (exteriorPower.ι_mem_degreeOne (D A R t)) x.1.2),
+      (exteriorPower.mul_comm_of_mem (exteriorPower.ι_mem_degreeOne (D A R t)) x.2.property)
+      (exteriorPower.mul_comm_of_mem (exteriorPower.ι_mem_degreeOne (D A R t)) x.1.property),
     h1, mul_zero, h2, mul_zero, mul_zero, add_zero]
 
 /-- **The degree-zero-on-the-left product respects the relations**: a function commutes past
@@ -296,7 +296,7 @@ theorem logWedgePairLeftZero_mem_logRel (q : ℕ) (f : ⋀[R]^0 (Ω[R⁄A]))
   have hcomm : ExteriorAlgebra.ι R (D A R t) * (f : ExteriorAlgebra R (Ω[R⁄A])) =
       (-1 : ExteriorAlgebra R (Ω[R⁄A])) ^ (1 * 0) *
         ((f : ExteriorAlgebra R (Ω[R⁄A])) * ExteriorAlgebra.ι R (D A R t)) :=
-    exteriorPower.mul_comm_of_mem (exteriorPower.ι_mem_degreeOne _) f.2
+    exteriorPower.mul_comm_of_mem (exteriorPower.ι_mem_degreeOne _) f.property
   rw [mem_logRel_iff_coe]
   simp only [logWedgePairLeftZero_apply, exteriorPower.wedgeMul_apply_coe]
   rw [← mul_zero (f : ExteriorAlgebra R (Ω[R⁄A])), ← h1]

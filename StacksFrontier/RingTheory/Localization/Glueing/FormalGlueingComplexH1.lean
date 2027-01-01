@@ -139,9 +139,10 @@ private lemma glueingTermTensorEquiv_unitMap
 /-- The components of the Čech differential. -/
 public lemma glueingDifferential_apply_component {M : Type w} [AddCommGroup M] [Module R M]
     (p : ℕ) (x : GlueingTerm f M p) (T : {s : Finset (Fin r) // s.card = p + 1}) :
-    glueingDifferential f M p x T = ∑ k ∈ T.1.attach,
-      cechSign T.1 k • cechι f M (show (eraseIndex p T k).1 ⊆ T.1 from Finset.erase_subset _ _)
-        (x (eraseIndex p T k)) := by
+    glueingDifferential f M p x T = ∑ k ∈ T.val.attach,
+      cechSign T.val k •
+        cechι f M (show (eraseIndex p T k).val ⊆ T.val from Finset.erase_subset _ _)
+          (x (eraseIndex p T k)) := by
   simp only [glueingDifferential, LinearMap.pi_apply, LinearMap.sum_apply]
   exact Finset.sum_congr rfl fun k _ ↦ rfl
 
@@ -157,8 +158,8 @@ private lemma glueingTermTensorEquiv_differential
     rw [LinearMap.rTensor_tmul, glueingTermTensorEquiv_tmul, glueingDifferential_apply_component,
       glueingDifferential_apply_component, TensorProduct.sum_tmul, map_sum]
     refine Finset.sum_congr rfl fun k _ ↦ ?_
-    rw [show ∀ (c : ℤ) (y : cechMod f M T.1), (c • y) ⊗ₜ[R] n = c • (y ⊗ₜ[R] n) from
-      fun c y ↦ map_zsmul ((TensorProduct.mk R (cechMod f M T.1) N).flip n) c y,
+    rw [show ∀ (c : ℤ) (y : cechMod f M T.val), (c • y) ⊗ₜ[R] n = c • (y ⊗ₜ[R] n) from
+      fun c y ↦ map_zsmul ((TensorProduct.mk R (cechMod f M T.val) N).flip n) c y,
       map_zsmul, glueingTermTensorEquiv_tmul]
     congr 1
     exact localizationTensorEquiv_cechι f M N _ _ n
@@ -206,7 +207,7 @@ public lemma exists_pow_smul_eq_zero_of_cechι_eq_zero (a : Fin r) {s t : Finset
       mul_smul, hdm, smul_zero]
   have h2 : LocalizedModule.mkLinearMap (cechSub f s) M (f a ^ n • m) = 0 :=
     (IsLocalizedModule.eq_zero_iff (cechSub f s) _).mpr ⟨⟨_, n, rfl⟩, hkill⟩
-  refine ⟨n, smul_injective_cechMod f (le_refl s) c.1 c.2 ?_⟩
+  refine ⟨n, smul_injective_cechMod f (le_refl s) c.val c.property ?_⟩
   simp only [smul_zero]
   rw [smul_comm, ← Submonoid.smul_def, hmc, ← map_smul, h2]
 
@@ -217,7 +218,7 @@ public lemma exists_cechι_eq_pow_smul (a : Fin r) (s : Finset (Fin r))
     ∃ e : ℕ, ∃ z : cechMod f M s, cechι f M (Finset.subset_insert a s) z = f a ^ e • w := by
   obtain ⟨⟨m, c⟩, hmc⟩ := IsLocalizedModule.surj (cechSub f (insert a s))
     (LocalizedModule.mkLinearMap (cechSub f (insert a s)) M) w
-  obtain ⟨e, he⟩ := c.2
+  obtain ⟨e, he⟩ := c.property
   simp only at hmc
   obtain ⟨q, hq⟩ := prod_insert_dvd f a s
   let u : cechSub f s := ⟨(∏ i ∈ s, f i) ^ e, e, rfl⟩
@@ -239,9 +240,9 @@ degree-two term is the alternating sum of the restrictions of its components at
 `{j, l}`, `{i, l}` and `{i, j}`. -/
 public theorem glueingDifferential_two_apply (x : GlueingTerm f M 2)
     (T : {s : Finset (Fin r) // s.card = 3}) {i j l : Fin r} (hij : i < j) (hjl : j < l)
-    (hT : T.1 = {i, j, l}) (u₁ u₂ u₃ : {s : Finset (Fin r) // s.card = 2})
-    (h₁ : u₁.1 = {j, l}) (h₂ : u₂.1 = {i, l}) (h₃ : u₃.1 = {i, j})
-    (hs₁ : u₁.1 ⊆ T.1) (hs₂ : u₂.1 ⊆ T.1) (hs₃ : u₃.1 ⊆ T.1) :
+    (hT : T.val = {i, j, l}) (u₁ u₂ u₃ : {s : Finset (Fin r) // s.card = 2})
+    (h₁ : u₁.val = {j, l}) (h₂ : u₂.val = {i, l}) (h₃ : u₃.val = {i, j})
+    (hs₁ : u₁.val ⊆ T.val) (hs₂ : u₂.val ⊆ T.val) (hs₃ : u₃.val ⊆ T.val) :
     glueingDifferential f M 2 x T =
       cechι f M hs₁ (x u₁) - cechι f M hs₂ (x u₂) + cechι f M hs₃ (x u₃) := by
   obtain ⟨T, hT3⟩ := T
@@ -276,11 +277,11 @@ public theorem glueingDifferential_two_apply (x : GlueingTerm f M 2)
   rw [glueingDifferential_apply_component]
   simp only
   rw [hTa, Finset.sum_insert (by simp [hab, hac]), Finset.sum_pair hbc]
-  have ea : (eraseIndex 2 ⟨{i, j, l}, hT3⟩ a).1 = u₁.1 := by
+  have ea : (eraseIndex 2 ⟨{i, j, l}, hT3⟩ a).val = u₁.val := by
     rw [h₁]; ext k; simp [eraseIndex, a]; omega
-  have eb : (eraseIndex 2 ⟨{i, j, l}, hT3⟩ b).1 = u₂.1 := by
+  have eb : (eraseIndex 2 ⟨{i, j, l}, hT3⟩ b).val = u₂.val := by
     rw [h₂]; ext k; simp [eraseIndex, b]; omega
-  have ec : (eraseIndex 2 ⟨{i, j, l}, hT3⟩ c).1 = u₃.1 := by
+  have ec : (eraseIndex 2 ⟨{i, j, l}, hT3⟩ c).val = u₃.val := by
     rw [h₃]; ext k; simp [eraseIndex, c]; omega
   rw [restricted_component_congr f x (Subtype.ext ea) _ hs₁,
     restricted_component_congr f x (Subtype.ext eb) _ hs₂,
@@ -302,10 +303,10 @@ private lemma cechSign_pair_of_gt {a j : Fin r} (h : j < a) :
 
 private lemma cechι_pair_eq_of_cocycle (b : GlueingTerm f M 2)
     (T : {s : Finset (Fin r) // s.card = 3}) (hcoc : glueingDifferential f M 2 b T = 0)
-    {a i j : Fin r} (hij : i < j) (hai : a ≠ i) (haj : a ≠ j) (hT : T.1 = insert a {i, j})
-    (u uaj uai : {s : Finset (Fin r) // s.card = 2}) (hu : u.1 = {i, j})
-    (huaj : uaj.1 = insert a {j}) (huai : uai.1 = insert a {i})
-    (hsub : u.1 ⊆ T.1) (saj : uaj.1 ⊆ T.1) (sai : uai.1 ⊆ T.1) :
+    {a i j : Fin r} (hij : i < j) (hai : a ≠ i) (haj : a ≠ j) (hT : T.val = insert a {i, j})
+    (u uaj uai : {s : Finset (Fin r) // s.card = 2}) (hu : u.val = {i, j})
+    (huaj : uaj.val = insert a {j}) (huai : uai.val = insert a {i})
+    (hsub : u.val ⊆ T.val) (saj : uaj.val ⊆ T.val) (sai : uai.val ⊆ T.val) :
     cechι f M hsub (b u) = cechSign (insert a {j}) a • cechι f M saj (b uaj) -
       cechSign (insert a {i}) a • cechι f M sai (b uai) := by
   rcases lt_or_gt_of_ne (Ne.symm hai) with hia | hai'
@@ -334,13 +335,13 @@ private lemma cechι_pair_eq_of_cocycle (b : GlueingTerm f M 2)
 
 private lemma cocycle_component_torsion_of_ne (b : GlueingTerm f M 2)
     (hb : glueingDifferential f M 2 b = 0) (a : Fin r) (E : ℕ)
-    (z' : ∀ s : {s : Finset (Fin r) // s.card = 1}, a ∉ s.1 → cechMod f M s.1)
-    (hz' : ∀ (s : {s : Finset (Fin r) // s.card = 1}) (h : a ∉ s.1)
+    (z' : ∀ s : {s : Finset (Fin r) // s.card = 1}, a ∉ s.val → cechMod f M s.val)
+    (hz' : ∀ (s : {s : Finset (Fin r) // s.card = 1}) (h : a ∉ s.val)
       (u : {s : Finset (Fin r) // s.card = 2})
-      (_ : u.1 = insert a s.1) (hsub : s.1 ⊆ u.1),
+      (_ : u.val = insert a s.val) (hsub : s.val ⊆ u.val),
       cechι f M hsub (z' s h) = f a ^ E • b u)
     (y : GlueingTerm f M 1)
-    (hy : ∀ s, y s = if h : a ∈ s.1 then 0 else cechSign (insert a s.1) a • z' s h)
+    (hy : ∀ s, y s = if h : a ∈ s.val then 0 else cechSign (insert a s.val) a • z' s h)
     {i j : Fin r} (hij : i < j) (ht2 : ({i, j} : Finset (Fin r)).card = 2) (hai : a ≠ i)
     (haj : a ≠ j) (hsj : ({j} : Finset (Fin r)) ⊆ {i, j}) (hsi : ({i} : Finset (Fin r)) ⊆ {i, j}) :
     ∃ m : ℕ, f a ^ m • (cechι f M hsj (y (singletonIndex j)) -
@@ -348,22 +349,22 @@ private lemma cocycle_component_torsion_of_ne (b : GlueingTerm f M 2)
   have hat : a ∉ ({i, j} : Finset (Fin r)) := by simp [hai, haj]
   have hi : a ∉ ({i} : Finset (Fin r)) := by simpa using hai
   have hj : a ∉ ({j} : Finset (Fin r)) := by simpa using haj
-  obtain ⟨T, hT⟩ : ∃ T : {s : Finset (Fin r) // s.card = 3}, T.1 = insert a {i, j} :=
+  obtain ⟨T, hT⟩ : ∃ T : {s : Finset (Fin r) // s.card = 3}, T.val = insert a {i, j} :=
     ⟨⟨insert a {i, j}, by rw [Finset.card_insert_of_notMem hat, ht2]⟩, rfl⟩
-  have hsub : ({i, j} : Finset (Fin r)) ⊆ T.1 := hT ▸ Finset.subset_insert _ _
+  have hsub : ({i, j} : Finset (Fin r)) ⊆ T.val := hT ▸ Finset.subset_insert _ _
   have hk : ∀ k ∈ ({i, j} : Finset (Fin r)), a ≠ k →
-      ∃ u : {s : Finset (Fin r) // s.card = 2}, u.1 = insert a {k} ∧
-        ∃ (sa : u.1 ⊆ T.1) (sk : ({k} : Finset (Fin r)) ⊆ T.1),
+      ∃ u : {s : Finset (Fin r) // s.card = 2}, u.val = insert a {k} ∧
+        ∃ (sa : u.val ⊆ T.val) (sk : ({k} : Finset (Fin r)) ⊆ T.val),
           cechι f M sk (y (singletonIndex k)) =
             cechSign (insert a {k}) a • f a ^ E • cechι f M sa (b u) := by
     intro k hkm hak
     have hk : a ∉ ({k} : Finset (Fin r)) := by simpa using hak
-    obtain ⟨u, hu⟩ : ∃ u : {s : Finset (Fin r) // s.card = 2}, u.1 = insert a {k} :=
+    obtain ⟨u, hu⟩ : ∃ u : {s : Finset (Fin r) // s.card = 2}, u.val = insert a {k} :=
       ⟨⟨insert a {k}, by rw [Finset.card_insert_of_notMem hk, Finset.card_singleton]⟩, rfl⟩
-    have sa : u.1 ⊆ T.1 := by
+    have sa : u.val ⊆ T.val := by
       rw [hT, hu]
       exact Finset.insert_subset_insert a (Finset.singleton_subset_iff.mpr hkm)
-    have sk : ({k} : Finset (Fin r)) ⊆ T.1 := by
+    have sk : ({k} : Finset (Fin r)) ⊆ T.val := by
       rw [hT]
       exact Finset.singleton_subset_iff.mpr (Finset.mem_insert_of_mem hkm)
     refine ⟨u, hu, sa, sk, ?_⟩
@@ -380,14 +381,14 @@ private lemma cocycle_component_torsion_of_ne (b : GlueingTerm f M 2)
 
 private lemma cocycle_component_torsion (b : GlueingTerm f M 2)
     (hb : glueingDifferential f M 2 b = 0) (a : Fin r) (E : ℕ)
-    (z' : ∀ s : {s : Finset (Fin r) // s.card = 1}, a ∉ s.1 → cechMod f M s.1)
-    (hz' : ∀ (s : {s : Finset (Fin r) // s.card = 1}) (h : a ∉ s.1)
+    (z' : ∀ s : {s : Finset (Fin r) // s.card = 1}, a ∉ s.val → cechMod f M s.val)
+    (hz' : ∀ (s : {s : Finset (Fin r) // s.card = 1}) (h : a ∉ s.val)
       (u : {s : Finset (Fin r) // s.card = 2})
-      (_ : u.1 = insert a s.1) (hsub : s.1 ⊆ u.1),
+      (_ : u.val = insert a s.val) (hsub : s.val ⊆ u.val),
       cechι f M hsub (z' s h) = f a ^ E • b u)
     (y : GlueingTerm f M 1)
-    (hy : ∀ s, y s = if h : a ∈ s.1 then 0 else cechSign (insert a s.1) a • z' s h) :
-    ∀ i j : Fin r, i < j → ∀ t : {s : Finset (Fin r) // s.card = 2}, t.1 = {i, j} →
+    (hy : ∀ s, y s = if h : a ∈ s.val then 0 else cechSign (insert a s.val) a • z' s h) :
+    ∀ i j : Fin r, i < j → ∀ t : {s : Finset (Fin r) // s.card = 2}, t.val = {i, j} →
       ∃ m : ℕ, f a ^ m • (glueingDifferential f M 1 y t - f a ^ E • b t) = 0 := by
   classical
   intro i j hij t ht
@@ -422,22 +423,22 @@ public theorem exists_pow_smul_eq_glueingDifferential (b : GlueingTerm f M 2)
     (hb : glueingDifferential f M 2 b = 0) (a : Fin r) :
     ∃ n : ℕ, ∃ y : GlueingTerm f M 1, f a ^ n • b = glueingDifferential f M 1 y := by
   classical
-  have hA : ∀ s : {s : Finset (Fin r) // s.card = 1}, ∀ ha : a ∉ s.1, ∃ e : ℕ,
-      ∃ z : cechMod f M s.1, cechι f M (Finset.subset_insert a s.1) z =
-        f a ^ e • b ⟨insert a s.1, by rw [Finset.card_insert_of_notMem ha, s.2]⟩ :=
-    fun s ha ↦ exists_cechι_eq_pow_smul f a s.1 _
+  have hA : ∀ s : {s : Finset (Fin r) // s.card = 1}, ∀ ha : a ∉ s.val, ∃ e : ℕ,
+      ∃ z : cechMod f M s.val, cechι f M (Finset.subset_insert a s.val) z =
+        f a ^ e • b ⟨insert a s.val, by rw [Finset.card_insert_of_notMem ha, s.property]⟩ :=
+    fun s ha ↦ exists_cechι_eq_pow_smul f a s.val _
   choose e z hz using hA
-  let E : ℕ := ∑ s : {s : Finset (Fin r) // s.card = 1}, if h : a ∈ s.1 then 0 else e s h
-  have heE : ∀ (s : {s : Finset (Fin r) // s.card = 1}) (h : a ∉ s.1), e s h ≤ E :=
+  let E : ℕ := ∑ s : {s : Finset (Fin r) // s.card = 1}, if h : a ∈ s.val then 0 else e s h
+  have heE : ∀ (s : {s : Finset (Fin r) // s.card = 1}) (h : a ∉ s.val), e s h ≤ E :=
     fun s h ↦ by
       simpa only [dite_eq_right h] using Finset.single_le_sum
-        (f := fun s : {s : Finset (Fin r) // s.card = 1} ↦ if h : a ∈ s.1 then 0 else e s h)
+        (f := fun s : {s : Finset (Fin r) // s.card = 1} ↦ if h : a ∈ s.val then 0 else e s h)
         (fun _ _ ↦ Nat.zero_le _) (Finset.mem_univ s)
-  let z' : ∀ s : {s : Finset (Fin r) // s.card = 1}, a ∉ s.1 → cechMod f M s.1 :=
+  let z' : ∀ s : {s : Finset (Fin r) // s.card = 1}, a ∉ s.val → cechMod f M s.val :=
     fun s h ↦ f a ^ (E - e s h) • z s h
-  have hz' : ∀ (s : {s : Finset (Fin r) // s.card = 1}) (h : a ∉ s.1)
+  have hz' : ∀ (s : {s : Finset (Fin r) // s.card = 1}) (h : a ∉ s.val)
       (u : {s : Finset (Fin r) // s.card = 2})
-      (_ : u.1 = insert a s.1) (hsub : s.1 ⊆ u.1),
+      (_ : u.val = insert a s.val) (hsub : s.val ⊆ u.val),
       cechι f M hsub (z' s h) = f a ^ E • b u := by
     intro s h u hu hsub
     obtain ⟨u, hu2⟩ := u
@@ -445,12 +446,12 @@ public theorem exists_pow_smul_eq_glueingDifferential (b : GlueingTerm f M 2)
     subst hu
     simp only [z', map_smul, hz, smul_smul, ← pow_add, Nat.sub_add_cancel (heE s h)]
   let y : GlueingTerm f M 1 := fun s ↦
-    if h : a ∈ s.1 then 0 else cechSign (insert a s.1) a • z' s h
+    if h : a ∈ s.val then 0 else cechSign (insert a s.val) a • z' s h
   have key := cocycle_component_torsion f b hb a E z' hz' y (fun _ ↦ rfl)
   have key' : ∀ t : {s : Finset (Fin r) // s.card = 2},
       ∃ m : ℕ, f a ^ m • (glueingDifferential f M 1 y t - f a ^ E • b t) = 0 := by
     intro t
-    obtain ⟨i, j, hij, ht⟩ := Finset.card_eq_two.mp t.2
+    obtain ⟨i, j, hij, ht⟩ := Finset.card_eq_two.mp t.property
     rcases lt_or_gt_of_ne hij with h | h
     · exact key i j h t ht
     · exact key j i h t (ht.trans (Finset.pair_comm i j))
@@ -512,7 +513,7 @@ public theorem glueingComplex_exact_two
   have htorsZ : IsIPowerTorsion R (Z ⧸ LinearMap.range diag') I := by
     intro c
     obtain ⟨z, rfl⟩ := Submodule.mkQ_surjective _ c
-    obtain ⟨n, hn, hz⟩ := cocycle_class_torsion f z.1 z.2
+    obtain ⟨n, hn, hz⟩ := cocycle_class_torsion f z.val z.property
     refine ⟨n, hn, fun c hc ↦ ?_⟩
     have hzc := hz c hc
     rw [← map_smul] at hzc
@@ -521,21 +522,21 @@ public theorem glueingComplex_exact_two
     exact (Submodule.Quotient.mk_eq_zero _).mpr ⟨x, Subtype.ext hx⟩
   obtain ⟨y₀, z, hyz⟩ := exists_decomp_of_torsion_coker I hflat hq diag' htorsZ w
   have hdiag : Z.subtype ∘ₗ diag' = localizationDiagonal f M := rfl
-  have hã' : ã = unitMap R S _ (m + z.1) + (localizationDiagonal f M).rTensor S y₀ := by
+  have hã' : ã = unitMap R S _ (m + z.val) + (localizationDiagonal f M).rTensor S y₀ := by
     have hã2 : ã = unitMap R S _ m + (Z.subtype.rTensor S) w := by rw [← hw]; abel
-    have hu : (Z.subtype.rTensor S) (unitMap R S Z z) = unitMap R S _ z.1 := by simp [unitMap]
+    have hu : (Z.subtype.rTensor S) (unitMap R S Z z) = unitMap R S _ z.val := by simp [unitMap]
     have hd : (Z.subtype.rTensor S) ((diag'.rTensor S) y₀) =
         (localizationDiagonal f M).rTensor S y₀ := by
       rw [← LinearMap.comp_apply, ← LinearMap.rTensor_comp, hdiag]
     rw [hã2, hyz, map_add, hd, hu, map_add]
     abel
-  refine ⟨(y₀, -(m + z.1)), Prod.ext ?_ ?_⟩
+  refine ⟨(y₀, -(m + z.val)), Prod.ext ?_ ?_⟩
   · have ha : a = glueingTermTensorEquiv f M S 1 ã := by simp [ã]
-    change localizationDiagonal f (M ⊗[R] S) y₀ - localizationTensorMap S f M 1 (-(m + z.1)) = a
+    change localizationDiagonal f (M ⊗[R] S) y₀ - localizationTensorMap S f M 1 (-(m + z.val)) = a
     rw [ha, hã', map_add, glueingTermTensorEquiv_unitMap, glueingTermTensorEquiv_diagonal, map_neg]
     abel
-  · change -(glueingDifferential f M 1 (-(m + z.1))) = b
-    rw [map_neg, neg_neg, map_add, hm, LinearMap.mem_ker.mp z.2, add_zero]
+  · change -(glueingDifferential f M 1 (-(m + z.val))) = b
+    rw [map_neg, neg_neg, map_add, hm, LinearMap.mem_ker.mp z.property, add_zero]
 
 end Main
 

@@ -64,8 +64,8 @@ def moduleSectionsMap (g : M ⟶ N) (U : Opens (PrimeSpectrum.Top R)) :
   toFun s := ConcreteCategory.hom ((associatedAbPresheafMap g).app (op U)) s
   map_add' s t := map_add (ConcreteCategory.hom ((associatedAbPresheafMap g).app (op U))) s t
   map_smul' c s := Subtype.ext (funext fun x => map_smul (IsLocalizedModule.map
-    x.1.asIdeal.primeCompl (LocalizedModule.mkLinearMap _ M)
-    (LocalizedModule.mkLinearMap _ N) g.hom) c (s.1 x))
+    x.val.asIdeal.primeCompl (LocalizedModule.mkLinearMap _ M)
+    (LocalizedModule.mkLinearMap _ N) g.hom) c (s.val x))
 
 /-- `Stacks.LocalCohomology.moduleSectionsMap g U` agrees with the component at `U` of
 `Stacks.LocalCohomology.associatedAbPresheafMap g`. -/
@@ -132,7 +132,7 @@ theorem cechTermOneEquiv_cechTermMap (g : M ⟶ N) (x : Cech.cechTerm f (M : Typ
     simp only [map_add]
     rw [hu, hv]
   rw [← DirectSum.lof_eq_of R, cechTermMap_lof]
-  by_cases hs : s.1 = {i}
+  by_cases hs : s.val = {i}
   · rw [cechComponent_lof_of_eq f N _ _ hs, cechComponent_lof_of_eq f M _ _ hs,
       cechι_cechModMap]
   · rw [cechComponent_lof_of_ne f N _ _ hs, cechComponent_lof_of_ne f M _ _ hs, map_zero]
@@ -150,7 +150,7 @@ def kerCechDOneMap (g : M ⟶ N) :
 `Stacks.LocalCohomology.kerCechDOneMap f g` is the image of `x` under `cechTermMap f g 1`. -/
 @[simp]
 theorem kerCechDOneMap_coe (g : M ⟶ N) (x : LinearMap.ker (Cech.cechD f (M : Type _) 1)) :
-    (kerCechDOneMap f g x).1 = cechTermMap f g 1 x.1 :=
+    (kerCechDOneMap f g x).val = cechTermMap f g 1 x.val :=
   LinearMap.coe_restrict_apply _ _
 
 /-! ### Naturality of the full comparison -/
@@ -180,10 +180,10 @@ theorem cechSectionsEquiv_restrict_kerCechDOneEquiv (hIf : Ideal.span (Set.range
     (x : LinearMap.ker (Cech.cechD f (M : Type _) 1)) (i : Fin r) :
     cechSectionsEquiv f M {i} (moduleSectionsRestrict M (cechBasicOpen_le_ι_image_top f I hIf i)
         (kerCechDOneEquivComplementGlobalSections I M f hIf x)) =
-      cechTermOneEquiv f M x.1 i :=
-  congrFun (congrArg (fun z : cechCompatible f M => z.1)
+      cechTermOneEquiv f M x.val i :=
+  congrFun (congrArg (fun z : cechCompatible f M => z.val)
     ((moduleSectionsComplementEquivCechCompatible f M I hIf).apply_symm_apply
-      ⟨cechTermOneEquiv f M x.1, (mem_ker_cechD_one_iff f M x.1).1 x.2⟩)) i
+      ⟨cechTermOneEquiv f M x.val, (mem_ker_cechD_one_iff f M x.val).1 x.property⟩)) i
 
 /-- **The comparison `ker d¹ ≅ Γ(U, M̃|U)` is natural in the module.** The two sections it produces
 have the same restriction to every standard open `D(f_i)` of the cover, because on `D(f_i)` each is
@@ -197,14 +197,14 @@ theorem kerCechDOneEquivComplementGlobalSections_naturality
   refine Subtype.ext (funext fun p => ?_)
   obtain ⟨i, hi⟩ := Opens.mem_iSup.mp
     ((complementZeroLocus_eq_iSup_cechBasicOpen f I hIf).le
-      ((Scheme.Opens.ι_image_top (complementZeroLocus R I)).le p.2))
+      ((Scheme.Opens.ι_image_top (complementZeroLocus R I)).le p.property))
   have hL := cechSectionsEquiv_restrict_kerCechDOneEquiv (M := N) f I hIf (kerCechDOneMap f g x) i
   rw [kerCechDOneMap_coe, cechTermOneEquiv_cechTermMap] at hL
   have hR : cechSectionsEquiv f N {i} (moduleSectionsRestrict N
         (cechBasicOpen_le_ι_image_top f I hIf i) (moduleSectionsMap g
           ((complementZeroLocus R I).ι ''ᵁ ⊤)
           (kerCechDOneEquivComplementGlobalSections I M f hIf x))) =
-      cechModMap f g {i} (cechTermOneEquiv f M x.1 i) :=
+      cechModMap f g {i} (cechTermOneEquiv f M x.val i) :=
     ((congrArg (cechSectionsEquiv f N {i}) (moduleSectionsMap_restrict g
           (cechBasicOpen_le_ι_image_top f I hIf i)
           (kerCechDOneEquivComplementGlobalSections I M f hIf x)).symm).trans
@@ -212,7 +212,7 @@ theorem kerCechDOneEquivComplementGlobalSections_naturality
       (congrArg (cechModMap f g {i})
         (cechSectionsEquiv_restrict_kerCechDOneEquiv f I hIf x i))
   exact congrFun (congrArg Subtype.val
-    ((cechSectionsEquiv f N {i}).injective (hL.trans hR.symm))) ⟨p.1, hi⟩
+    ((cechSectionsEquiv f N {i}).injective (hL.trans hR.symm))) ⟨p.val, hi⟩
 
 end Stacks.LocalCohomology
 

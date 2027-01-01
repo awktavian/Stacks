@@ -36,10 +36,6 @@ open scoped TensorProduct
 
 attribute [local instance] HasDerivedCategory.standard
 
--- The truncation and base-change identifications below read instances through iterated
--- `mapHomologicalComplex` and `opcycles` isomorphisms; this needs the pre-4.x defeq transparency.
-set_option backward.isDefEq.respectTransparency false
-
 namespace StacksDraft.Perfect
 
 universe u v
@@ -298,7 +294,8 @@ private lemma exists_smul_eq_zero_of_lTensor_residueField_injective
     simp [fX, fZ, h2, Submonoid.smul_def, TensorProduct.smul_tmul']
   obtain ⟨t, ht⟩ := Module.Finite.exists_smul_of_comp_eq_of_isLocalizedModule
     p.primeCompl fZ _ _ hcomp
-  refine ⟨(t : R) * s, fun hmem => ((inferInstance : p.IsPrime).mem_or_mem hmem).elim t.2 s.2,
+  refine ⟨(t : R) * s,
+      fun hmem => ((inferInstance : p.IsPrime).mem_or_mem hmem).elim t.property s.property,
     fun z hz => ?_⟩
   have := congrArg (fun φ : Z →ₗ[R] Z => φ z) ht
   simp only [LinearMap.smul_apply, LinearMap.comp_apply, hz, map_zero, smul_zero,
@@ -666,7 +663,6 @@ private lemma exists_distinguished_triangle_truncLE_pred_truncGE_succ
   · dsimp
     rw [Category.assoc, ← Functor.map_comp, φ.inv_hom_id, CategoryTheory.Functor.map_id,
       Category.comp_id, Category.id_comp]
-    rfl
 
 /-- A splitting `X ≅ B ⊞ A` adapted to `ι : B ⟶ X` and `π : X ⟶ A` gives, through the braiding,
 a splitting `X ≅ A ⊞ B` adapted to the same maps, unique if the first one is. -/

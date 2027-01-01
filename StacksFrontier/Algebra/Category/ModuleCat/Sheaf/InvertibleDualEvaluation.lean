@@ -201,11 +201,11 @@ variable {𝒪 h𝒪 L}
 
 /-- The object of the site on which a member of `Stacks.SheafOfModules.InvertibleSummandIndex`
 splits `L`. -/
-def invertibleSummandObj (k : InvertibleSummandIndex 𝒪 h𝒪 L) : C := k.1.1
+def invertibleSummandObj (k : InvertibleSummandIndex 𝒪 h𝒪 L) : C := k.val.1
 
 /-- The rank of the free sheaf of modules onto which a member of
 `Stacks.SheafOfModules.InvertibleSummandIndex` splits `L`. -/
-def invertibleSummandRank (k : InvertibleSummandIndex 𝒪 h𝒪 L) : ℕ := k.1.2
+def invertibleSummandRank (k : InvertibleSummandIndex 𝒪 h𝒪 L) : ℕ := k.val.2
 
 /-- A splitting of `L|_V` onto a finite free sheaf of modules, for a member of
 `Stacks.SheafOfModules.InvertibleSummandIndex`. This is the one place where the `Nonempty` of the
@@ -215,7 +215,7 @@ noncomputable def invertibleSummandRetract (k : InvertibleSummandIndex 𝒪 h�
       (SheafOfModules.free
         (R := (TensorSheafification.structureSheaf 𝒪 h𝒪).over (invertibleSummandObj k))
         (ULift.{max u v} (Fin (invertibleSummandRank k)))) :=
-  k.2.some
+  k.property.some
 
 variable (𝒪 h𝒪 L)
 

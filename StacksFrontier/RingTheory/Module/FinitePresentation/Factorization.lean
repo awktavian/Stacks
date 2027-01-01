@@ -131,7 +131,7 @@ private lemma exists_fg_ge_of_rTensor_subtype_eq_zero {M : Type v} [AddCommGroup
     ∃ (M₂ : Submodule R M) (h : M₁ ≤ M₂), M₂.FG ∧ (Submodule.inclusion h).rTensor Q v = 0 := by
   classical
   have : IsDirectedOrder {N : Submodule R M // N.FG} :=
-    ⟨fun A B ↦ ⟨⟨A.1 ⊔ B.1, A.2.sup B.2⟩, le_sup_left, le_sup_right⟩⟩
+    ⟨fun A B ↦ ⟨⟨A.val ⊔ B.val, A.property.sup B.property⟩, le_sup_left, le_sup_right⟩⟩
   have := Submodule.FG.rTensor.directedSystem R M Q
   have key : Module.DirectLimit.of R {N : Submodule R M // N.FG} (fun N ↦ N.val ⊗[R] Q)
       (fun ⦃_ _⦄ h ↦ (Submodule.inclusion h).rTensor Q) ⟨M₁, h₁⟩ v = 0 := by

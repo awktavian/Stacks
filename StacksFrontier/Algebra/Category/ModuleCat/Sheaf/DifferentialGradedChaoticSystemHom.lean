@@ -64,7 +64,7 @@ def systemInverseImageHom {A : Cᵒᵖ ⥤ DifferentialGradedAlgebra.{u, u} Λ}
       (Osharp' := Stacks.PresheafOfModules.constCommRingSheaf (C := C') Λ)
       F (constRingInverseImage F) (systemAlgebra A) (systemAlgebra B) where
   app n U' :=
-    { toFun := fun x => ⟨(φ.app U').toAlgebraHom x.val, (φ.app U').map_grading n x.val x.2⟩
+    { toFun := fun x => ⟨(φ.app U').toAlgebraHom x.val, (φ.app U').map_grading n x.val x.property⟩
       map_zero' := Subtype.ext (map_zero (φ.app U').toAlgebraHom)
       map_add' := fun x y => Subtype.ext (map_add (φ.app U').toAlgebraHom x.val y.val) }
   app_smul n U' r x := Subtype.ext ((φ.app U').toAlgebraHom.map_smul_of_tower (show Λ from r) x.val)
@@ -76,7 +76,7 @@ def systemInverseImageHom {A : Cᵒᵖ ⥤ DifferentialGradedAlgebra.{u, u} Λ}
     change (φ.app U').toAlgebraHom
         ((((systemComplex A).d n (n + 1)).val.app (F.op.obj U') x).val) =
       (((systemComplex B).d n (n + 1)).val.app U'
-        ⟨(φ.app U').toAlgebraHom x.val, (φ.app U').map_grading n x.val x.2⟩).val
+        ⟨(φ.app U').toAlgebraHom x.val, (φ.app U').map_grading n x.val x.property⟩).val
     rw [systemComplex_d_val_app, systemComplex_d_val_app]
     exact (φ.app U').map_d x.val
   app_mul n i U' x y := Subtype.ext (map_mul (φ.app U').toAlgebraHom x.val y.val)

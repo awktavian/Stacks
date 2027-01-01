@@ -395,7 +395,7 @@ theorem subsingleton_exteriorPower_of_lt {R : Type u} [CommRing R] {M : Type*} [
     Subsingleton (⋀[R]^n M) := by
   have hempty : IsEmpty ↥(Set.powersetCard (Fin r) n) := by
     refine ⟨fun s => ?_⟩
-    have hs : (s : Finset (Fin r)).card = n := s.2
+    have hs : (s : Finset (Fin r)).card = n := s.property
     have hcard : (s : Finset (Fin r)).card ≤ r := by
       simpa using (s : Finset (Fin r)).card_le_univ
     omega

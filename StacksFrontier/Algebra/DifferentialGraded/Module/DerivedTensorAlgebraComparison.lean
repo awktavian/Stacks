@@ -143,15 +143,15 @@ right `C`-linear map between their restrictions along a homomorphism `ψ : C →
 def restrictScalarsHomogeneousMap (ψ : C.Hom S) {M N : DifferentialGradedModule.{u, u, u} S}
     {n : ℤ} (f : HomogeneousMap S M N n) :
     HomogeneousMap C (restrictScalars ψ M) (restrictScalars ψ N) n :=
-  ⟨f.1, f.2.1, fun c x => f.2.2 (ψ.toAlgebraHom c) x⟩
+  ⟨f.val, f.property.1, fun c x => f.property.2 (ψ.toAlgebraHom c) x⟩
 
 /-- Restricting the right scalars of a differential graded `(A, S)`-bimodule along a
 homomorphism `ψ : C → S` leaves the left `A`-action untouched and keeps it right linear, so it
 is a differential graded `(A, C)`-bimodule structure on the restricted module. -/
 def restrictScalarsBimoduleStructure (ψ : C.Hom S) {M : DifferentialGradedModule.{u, u, u} S}
     (L : BimoduleStructure A S M) : BimoduleStructure A C (restrictScalars ψ M) :=
-  ⟨L.1, fun n a => by
-    obtain ⟨g, hg⟩ := L.2 n a
+  ⟨L.val, fun n a => by
+    obtain ⟨g, hg⟩ := L.property n a
     exact ⟨restrictScalarsHomogeneousMap ψ g, hg⟩⟩
 
 end DifferentialGradedModule
@@ -247,7 +247,7 @@ theorem baseChangeBimodule_op_smul (y : (baseChangeBimodule B C).rightModule.M) 
 theorem baseChangeBimodule_leftAction (n q : ℤ) (b : B.grading n)
     (y : (baseChangeBimodule B C).rightModule.grading q) :
     ((show (baseChangeBimodule B C).rightModule.grading (q + n) from
-      ((baseChangeBimodule B C).leftAction.1.action n b).v q (q + n) (by omega) y) :
+      ((baseChangeBimodule B C).leftAction.val.action n b).v q (q + n) (by omega) y) :
         (baseChangeBimodule B C).rightModule.M) =
       (((b : B.A) ᵍ⊗ₜ[R] (1 : C.A)) : B.grading ᵍ⊗[R] C.grading) *
         (show B.grading ᵍ⊗[R] C.grading from (y : (baseChangeBimodule B C).rightModule.M)) :=
@@ -359,11 +359,11 @@ def comparisonBalanced :
     Bimodule.BalancedBilinearMap (baseChangeModule A B) (baseChangeBimodule B C)
       (baseChangeModule (tensorProduct A B) C) where
   toLinearMap := comparisonBilinear A B C
-  map_grading p q x y := comparisonBilinear_mem_grading A B C p q x.1 x.2 y.1 y.2
-  map_d p x y := comparisonBilinear_d A B C p x.1 x.2 y
+  map_grading p q x y := comparisonBilinear_mem_grading A B C p q x.val x.property y.val y.property
+  map_d p x y := comparisonBilinear_d A B C p x.val x.property y
   balance p q n x y a := by
     rw [baseChangeBimodule_leftAction]
-    exact comparisonBilinear_balance A B C x.1 a.1 y.1
+    exact comparisonBilinear_balance A B C x.val a.val y.val
   map_right x y c := comparisonBilinear_mul_one_tmul A B C x y c
 
 /-- The plain tensor product `(A ⊗_R B)_B ⊗_B {}_B(B ⊗_R C)_C`, as a right differential graded
@@ -512,9 +512,9 @@ theorem comparisonInvLinear_d (z : (tensorProduct A B).grading ᵍ⊗[R] C.gradi
     | zero => simp [GradedTensorProduct.tmul]
     | add s s' hs hs' => simp only [tmul_add_left, map_add, hs, hs']
     | @homogeneous i s =>
-      rw [tensorProductDifferential_tmul_of_mem i s.1 s.2 c, map_add, map_zsmul,
+      rw [tensorProductDifferential_tmul_of_mem i s.val s.property c, map_add, map_zsmul,
         comparisonInvLinear_tmul, comparisonInvLinear_tmul, comparisonInvLinear_tmul,
-        pureBilinear_d A B C i s.1 s.2 (((1 : B.A) ᵍ⊗ₜ[R] c) : B.grading ᵍ⊗[R] C.grading)]
+        pureBilinear_d A B C i s.val s.property (((1 : B.A) ᵍ⊗ₜ[R] c) : B.grading ᵍ⊗[R] C.grading)]
       simp only [tensorProduct_d_apply, tensorProductDifferential_one_tmul]
 
 /-- The inverse identification `(A ⊗_R B ⊗_R C)_C → (A ⊗_R B)_B ⊗_B {}_B(B ⊗_R C)_C`, as a
@@ -546,7 +546,8 @@ theorem pureBilinear_balance (b : B.A) (x : A.grading ᵍ⊗[R] B.grading)
       induction y using DirectSum.Decomposition.inductionOn (tensorProductGrading B C) with
       | zero => simp
       | add y y' hy hy' => simp only [map_add, mul_add, hy, hy']
-      | @homogeneous q y => exact pureBilinear_balance_of_mem A B C p q n x.1 x.2 y.1 y.2 b
+      | @homogeneous q y =>
+          exact pureBilinear_balance_of_mem A B C p q n x.val x.property y.val y.property b
 
 /-- The inverse identification undoes the identification on every pure tensor. -/
 theorem comparisonInvLinear_comparisonBilinear (x : A.grading ᵍ⊗[R] B.grading)

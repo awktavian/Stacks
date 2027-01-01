@@ -122,14 +122,14 @@ lemma exists_coordinates_of_linear_relations
     {A τ : Type*} [CommRing A] [DecidableEq τ]
     (V : Finset τ) (d : τ → V → A) (z : τ → A) (a : A)
     (H : τ → V → A) (ha : IsUnit a)
-    (hdet : IsUnit (Matrix.det fun i j : V => d i.1 j))
-    (hd : ∀ l j, a * d l j = ∑ t : V, H l t * d t.1 j)
-    (hz : ∀ l, l ∉ V → a * z l = ∑ t : V, H l t * z t.1) :
+    (hdet : IsUnit (Matrix.det fun i j : V => d i.val j))
+    (hd : ∀ l j, a * d l j = ∑ t : V, H l t * d t.val j)
+    (hz : ∀ l, l ∉ V → a * z l = ∑ t : V, H l t * z t.val) :
     ∃ v : V → A, ∀ l, z l = ∑ j : V, d l j * v j := by
   classical
   obtain ⟨v, hv⟩ := Matrix.mulVec_surjective_iff_isUnit.mpr
-    ((Matrix.isUnit_iff_isUnit_det _).mpr hdet) (fun j : V => z j.1)
-  have hsv (j : V) : z j.1 = ∑ t : V, d j.1 t * v t :=
+    ((Matrix.isUnit_iff_isUnit_det _).mpr hdet) (fun j : V => z j.val)
+  have hsv (j : V) : z j.val = ∑ t : V, d j.val t * v t :=
     (congrFun hv j).symm
   refine ⟨v, fun l => ?_⟩
   by_cases hl : l ∈ V
@@ -235,10 +235,10 @@ lemma pderiv_relation_mod_pi
     (a : MvPolynomial σ R) (H : V → MvPolynomial σ R)
     (l : τ) (T E : MvPolynomial σ R)
     (hT : T ∈ (Ideal.span (Set.range F)) ^ 2)
-    (hrel : a * F l - (∑ j : V, H j * F j.1) - T =
+    (hrel : a * F l - (∑ j : V, H j * F j.val) - T =
       MvPolynomial.C (π ^ 2) * E) (i : σ) :
     a * MvPolynomial.pderiv i (F l) -
-      (∑ j : V, H j * MvPolynomial.pderiv i (F j.1)) ∈
+      (∑ j : V, H j * MvPolynomial.pderiv i (F j.val)) ∈
         Ideal.span (Set.range F) ⊔ Ideal.span {MvPolynomial.C π} := by
   let I : Ideal (MvPolynomial σ R) := Ideal.span (Set.range F)
   let J : Ideal (MvPolynomial σ R) := I ⊔ Ideal.span {MvPolynomial.C π}
@@ -262,7 +262,7 @@ lemma pderiv_relation_mod_pi
     mul_zero, zero_mul, zero_add, sub_zero] at hqd
   apply (Ideal.Quotient.eq_zero_iff_mem).mp
   change q (a * MvPolynomial.pderiv i (F l) -
-    (∑ j : V, H j * MvPolynomial.pderiv i (F j.1))) = 0
+    (∑ j : V, H j * MvPolynomial.pderiv i (F j.val))) = 0
   simpa only [map_sub, map_mul, map_sum] using hqd
 
 lemma chart_relation_identity {A : Type*} [CommRing A]
@@ -490,10 +490,10 @@ private lemma zero_of_unit_linear_relations_in_maximalIdeal
     intro j _
     exact Ideal.mul_mem_mul (hH i j) (Ideal.subset_span ⟨j, rfl⟩)
   have hbot : I = ⊥ :=
-    Submodule.eq_bot_of_le_smul_of_le_jacobson_bot
+    Submodule.eq_bot_of_le_smul_of_le_jacobson
       (IsLocalRing.maximalIdeal A) I hfg
       (by simpa only [Ideal.smul_eq_mul] using hle)
-      (IsLocalRing.maximalIdeal_le_jacobson (⊥ : Ideal A))
+      (IsLocalRing.ringJacobson_eq_maximalIdeal A).ge
   intro i
   have hi : x i ∈ I := Ideal.subset_span ⟨i, rfl⟩
   rw [hbot] at hi
@@ -504,12 +504,12 @@ lemma relations_vanish_of_chart_equations
     (V : Finset γ) (π a : A) (r G z p : γ → A)
     (H : γ → V → A) (Q : γ → γ × γ → A)
     (ha : IsUnit a)
-    (hsel : ∀ j : V, r j.1 = 0)
+    (hsel : ∀ j : V, r j.val = 0)
     (hp : ∀ l, l ∉ V → p l = 0)
     (hG : ∀ j, G j ∈ IsLocalRing.maximalIdeal A)
     (hπz : ∀ j, π * z j ∈ IsLocalRing.maximalIdeal A)
     (hidentity : ∀ l, l ∉ V → π * p l = -a * r l +
-      (∑ j : V, H l j * r j.1) +
+      (∑ j : V, H l j * r j.val) +
       (∑ ab : γ × γ,
         Q l ab * (r ab.1 * G ab.2 + π * z ab.1 * r ab.2))) :
     ∀ l, r l = 0 := by
@@ -537,7 +537,7 @@ lemma relations_vanish_of_chart_equations
     by_cases hl : l ∈ V
     · have hr : r l = 0 := hsel ⟨l, hl⟩
       simp [B, hl, hr]
-    · have hs : (∑ j : V, H l j * r j.1) = 0 := by
+    · have hs : (∑ j : V, H l j * r j.val) = 0 := by
         apply Finset.sum_eq_zero
         intro j _
         simp [hsel j]

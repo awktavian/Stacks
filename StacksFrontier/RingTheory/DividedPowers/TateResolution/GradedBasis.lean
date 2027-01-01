@@ -229,7 +229,7 @@ public theorem finite_monomials (G : GradedDividedPowerPolynomial Aᵢ γ ι)
     (β := (Σ i : Fin n, G.indices (i : ℕ)) → Fin (n + 1))
     (fun ν j ↦ ⟨(ν : G.Variable →₀ ℕ) ⟨(j.1 : ℕ), j.2⟩, ?_⟩) ?_
   · have hb := le_weight (ν : G.Variable →₀ ℕ) (⟨(j.1 : ℕ), j.2⟩ : G.Variable)
-    rw [ν.2.2] at hb
+    rw [ν.property.2] at hb
     have h1 : (ν : G.Variable →₀ ℕ) ⟨(j.1 : ℕ), j.2⟩ * 1 ≤
         (ν : G.Variable →₀ ℕ) ⟨(j.1 : ℕ), j.2⟩ * G.varDegree ⟨(j.1 : ℕ), j.2⟩ :=
       Nat.mul_le_mul_left _ (G.varDegree_pos _)
@@ -240,8 +240,8 @@ public theorem finite_monomials (G : GradedDividedPowerPolynomial Aᵢ γ ι)
     · exact congrArg (fun x : Fin (n + 1) ↦ (x : ℕ))
         (congrFun h (⟨⟨j.1, hj⟩, j.2⟩ : Σ i : Fin n, G.indices (i : ℕ)))
     · have hd : n < G.varDegree j := by simp only [varDegree]; omega
-      rw [apply_eq_zero_of_weight_lt (ν := (ν : G.Variable →₀ ℕ)) (by rw [ν.2.2]; exact hd),
-        apply_eq_zero_of_weight_lt (ν := (μ : G.Variable →₀ ℕ)) (by rw [μ.2.2]; exact hd)]
+      rw [apply_eq_zero_of_weight_lt (ν := (ν : G.Variable →₀ ℕ)) (by rw [ν.property.2]; exact hd),
+        apply_eq_zero_of_weight_lt (ν := (μ : G.Variable →₀ ℕ)) (by rw [μ.property.2]; exact hd)]
 
 /-- The `k`-th divided power of a variable: its `k`-th power when the variable has odd degree,
 and the `k`-th divided power of the ambient structure when it has even degree. The two cases
@@ -592,10 +592,10 @@ public theorem odd_decomposition {G : GradedDividedPowerPolynomial Aᵢ γ ι}
       rw [he_incl u, he_incl v, he_gen]
     by_cases hdn : j.1 + 1 ≤ n
     · have hv' : v ∈ Sᵢ (n - (j.1 + 1)) := by simpa [hdn] using hv
-      exact ⟨_, _, ⟨(hSi n u).1 hu, u.2⟩, ⟨by rw [hvd]; exact (hSi _ _).1 hv', v.2⟩,
+      exact ⟨_, _, ⟨(hSi n u).1 hu, u.property⟩, ⟨by rw [hvd]; exact (hSi _ _).1 hv', v.property⟩,
         Or.inl (by rw [hvd]; exact hdn), hsplit⟩
     · have hv' : v = 0 := (Submodule.mem_bot R).1 (by simpa [hdn] using hv)
-      refine ⟨_, _, ⟨(hSi n u).1 hu, u.2⟩, ?_, Or.inr ?_, hsplit⟩
+      refine ⟨_, _, ⟨(hSi n u).1 hu, u.property⟩, ?_, Or.inr ?_, hsplit⟩
       · rw [hv']
         exact ⟨by simp, by simp⟩
       · rw [hv']; simp
@@ -689,7 +689,7 @@ public theorem even_decomposition {G : GradedDividedPowerPolynomial Aᵢ γ ι}
     refine ⟨y.coeff.support, fun k ↦ ((y.coeff k : ↥(G.stage S)) : A), ?_, ?_, ?_⟩
     · intro k hk; rw [hvd]; exact hsupp k hk
     · intro k hk
-      refine ⟨?_, (y.coeff k).2⟩
+      refine ⟨?_, (y.coeff k).property⟩
       rw [hvd]
       exact (hSi _ _).1 (by simpa [hsupp k hk] using hygr k)
     · have hy : y = ∑ k ∈ y.coeff.support, EvenVariableAlgebra.monomial k (y.coeff k) :=
@@ -1045,7 +1045,7 @@ public def gradeExpansion (G : GradedDividedPowerPolynomial Aᵢ γ ι) [LinearO
     (n : ℕ) : ↥(G.monomialCoeff n) →ₗ[R] ↥(Aᵢ n) :=
   LinearMap.codRestrict (Aᵢ n) (G.monomialSumMap.comp (G.monomialCoeff n).subtype)
     fun c ↦ monomialSumMap_mem_grade fun _ hν ↦
-      (Finsupp.mem_supported R (c : (G.Variable →₀ ℕ) →₀ P)).1 c.2 hν
+      (Finsupp.mem_supported R (c : (G.Variable →₀ ℕ) →₀ P)).1 c.property hν
 
 /-- The expansion into a homogeneous piece is the ambient monomial expansion. -/
 @[simp]
@@ -1060,10 +1060,10 @@ public theorem gradeExpansion_bijective (G : GradedDividedPowerPolynomial Aᵢ �
   refine ⟨fun c₁ c₂ h ↦ Subtype.ext (sub_eq_zero.1 ?_), fun x ↦ ?_⟩
   · refine G.eq_zero_of_monomialSumMap_eq_zero_of_mem_monomialSet n _ (fun ν hν ↦ ?_) ?_
     · rcases Finset.mem_union.1 (Finsupp.support_sub hν) with h' | h'
-      · exact (Finsupp.mem_supported R _).1 c₁.2 h'
-      · exact (Finsupp.mem_supported R _).1 c₂.2 h'
+      · exact (Finsupp.mem_supported R _).1 c₁.property h'
+      · exact (Finsupp.mem_supported R _).1 c₂.property h'
     · rw [map_sub, ← coe_gradeExpansion, ← coe_gradeExpansion, h, sub_self]
-  · obtain ⟨c, hc, hcx⟩ := G.exists_monomialSumMap_eq n x.2
+  · obtain ⟨c, hc, hcx⟩ := G.exists_monomialSumMap_eq n x.property
     exact ⟨⟨c, (Finsupp.mem_supported R c).2 fun ν hν ↦ hc ν hν⟩, Subtype.ext hcx⟩
 
 /-- **The graded monomial basis.** The degree-`n` homogeneous piece of a graded divided power

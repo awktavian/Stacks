@@ -48,24 +48,25 @@ instance : Nonempty (FGLe K) := ⟨⟨⊥, Submodule.fg_bot, bot_le⟩⟩
 /-- Two finitely generated ideals inside `K` lie in their sum, again finitely generated and
 inside `K`. -/
 instance : IsDirectedOrder (FGLe K) where
-  directed a b := ⟨⟨a.1 ⊔ b.1, Submodule.FG.sup a.2.1 b.2.1, sup_le a.2.2 b.2.2⟩,
-    (le_sup_left : a.1 ≤ a.1 ⊔ b.1), (le_sup_right : b.1 ≤ a.1 ⊔ b.1)⟩
+  directed a b := ⟨⟨a.val ⊔ b.val, Submodule.FG.sup a.property.1 b.property.1,
+      sup_le a.property.2 b.property.2⟩,
+    (le_sup_left : a.val ≤ a.val ⊔ b.val), (le_sup_right : b.val ≤ a.val ⊔ b.val)⟩
 
 /-- The zero ideal, as the least finitely generated ideal inside `K`. -/
 def FGLe.bot : FGLe K := ⟨⊥, Submodule.fg_bot, bot_le⟩
 
 /-- Every element of `K` lies in a finitely generated ideal inside `K`. -/
-theorem FGLe.exists_mem {a : R} (ha : a ∈ K) : ∃ J : FGLe K, a ∈ J.1 :=
+theorem FGLe.exists_mem {a : R} (ha : a ∈ K) : ∃ J : FGLe K, a ∈ J.val :=
   ⟨⟨Ideal.span {a}, Submodule.fg_span_singleton a, (Ideal.span_singleton_le_iff_mem K).2 ha⟩,
     Ideal.subset_span (Set.mem_singleton a)⟩
 
 /-- The colimit presentation of `R ⧸ K` by the quotients `R ⧸ J`, `J ⊆ K` finitely generated. -/
 noncomputable def quotientColimitPresentation :
     ColimitPresentation (FGLe K) (CommAlgCat.of R (R ⧸ K)) where
-  diag := quotientDiagram (fun J : FGLe K => J.1) fun _ _ h => h
-  ι := (quotientCocone (fun J : FGLe K => J.1) (fun _ _ h => h) K fun J => J.2.2).ι
-  isColimit := isColimitQuotientCocone (fun J : FGLe K => J.1) (fun _ _ h => h) K
-    (fun J => J.2.2) fun _ ha => FGLe.exists_mem K ha
+  diag := quotientDiagram (fun J : FGLe K => J.val) fun _ _ h => h
+  ι := (quotientCocone (fun J : FGLe K => J.val) (fun _ _ h => h) K fun J => J.property.2).ι
+  isColimit := isColimitQuotientCocone (fun J : FGLe K => J.val) (fun _ _ h => h) K
+    (fun J => J.property.2) fun _ ha => FGLe.exists_mem K ha
 
 section Descent
 
@@ -98,7 +99,7 @@ theorem etale_tensorMap_ofId_iff (A : Type u) [CommRing A] [Algebra R A] :
 for the quotients by the finitely generated subideals of `K`). -/
 theorem exists_fg_le_etale_tensor (hC : Algebra.FinitePresentation R C)
     (h : (algebraMap (R ⧸ K) ((R ⧸ K) ⊗[R] C)).Etale) :
-    ∃ J : FGLe K, (algebraMap (R ⧸ J.1) ((R ⧸ J.1) ⊗[R] C)).Etale := by
+    ∃ J : FGLe K, (algebraMap (R ⧸ J.val) ((R ⧸ J.val) ⊗[R] C)).Etale := by
   have hφ : (Algebra.ofId R C).toRingHom.FinitePresentation := by
     change (algebraMap R C).FinitePresentation
     rwa [RingHom.finitePresentation_algebraMap]
@@ -109,18 +110,18 @@ theorem exists_fg_le_etale_tensor (hC : Algebra.FinitePresentation R C)
   obtain ⟨J, hJ⟩ := RingHom.Etale.exists_baseChange_etale_of_colimitPresentation
     (quotientColimitPresentation K) (Algebra.ofId R C) hφ
     ((etale_tensorMap_ofId_iff (R ⧸ K)).2 h)
-  exact ⟨J, (etale_tensorMap_ofId_iff (R ⧸ J.1)).1 hJ⟩
+  exact ⟨J, (etale_tensorMap_ofId_iff (R ⧸ J.val)).1 hJ⟩
 
 /-- **Surjectivity on spectra descends from `R ⧸ K` to `R ⧸ J` for a finitely generated
 `J ⊆ K`** (Stacks 07RR for the quotients by the finitely generated subideals of `K`). -/
 theorem exists_fg_le_surjective_comap_tensor (hC : Algebra.FinitePresentation R C)
     (h : Function.Surjective (PrimeSpectrum.comap (algebraMap (R ⧸ K) ((R ⧸ K) ⊗[R] C)))) :
     ∃ J : FGLe K,
-      Function.Surjective (PrimeSpectrum.comap (algebraMap (R ⧸ J.1) ((R ⧸ J.1) ⊗[R] C))) := by
+      Function.Surjective (PrimeSpectrum.comap (algebraMap (R ⧸ J.val) ((R ⧸ J.val) ⊗[R] C))) := by
   classical
-  let G : FGLe K → Type u := fun J => R ⧸ J.1
+  let G : FGLe K → Type u := fun J => R ⧸ J.val
   let f : ∀ i j : FGLe K, i ≤ j → G i →+* G j := fun i j hij => Ideal.Quotient.factor hij
-  let φ : ∀ i : FGLe K, G i →+* (R ⧸ K) := fun i => Ideal.Quotient.factor i.2.2
+  let φ : ∀ i : FGLe K, G i →+* (R ⧸ K) := fun i => Ideal.Quotient.factor i.property.2
   have : DirectedSystem G fun i j h => f i j h :=
     ⟨fun i x => by
       obtain ⟨x, rfl⟩ := Ideal.Quotient.mk_surjective x
@@ -140,9 +141,9 @@ theorem exists_fg_le_surjective_comap_tensor (hC : Algebra.FinitePresentation R 
     intro i x hx
     obtain ⟨x, rfl⟩ := Ideal.Quotient.mk_surjective x
     have hxK : x ∈ K := Ideal.Quotient.eq_zero_iff_mem.1 hx
-    refine ⟨⟨i.1 ⊔ Ideal.span {x}, Submodule.FG.sup i.2.1 (Submodule.fg_span_singleton x),
-      sup_le i.2.2 ((Ideal.span_singleton_le_iff_mem K).2 hxK)⟩,
-      (le_sup_left : i.1 ≤ i.1 ⊔ Ideal.span {x}), ?_⟩
+    refine ⟨⟨i.val ⊔ Ideal.span {x}, Submodule.FG.sup i.property.1 (Submodule.fg_span_singleton x),
+      sup_le i.property.2 ((Ideal.span_singleton_le_iff_mem K).2 hxK)⟩,
+      (le_sup_left : i.val ≤ i.val ⊔ Ideal.span {x}), ?_⟩
     exact Ideal.Quotient.eq_zero_iff_mem.2
       (Ideal.mem_sup_right (Ideal.subset_span (Set.mem_singleton x)))
   let i := FGLe.bot K
@@ -151,7 +152,7 @@ theorem exists_fg_le_surjective_comap_tensor (hC : Algebra.FinitePresentation R 
     rw [RingHom.finitePresentation_algebraMap]
     infer_instance
   let θ : C' →+* (R ⧸ K) ⊗[R] C :=
-    (Algebra.TensorProduct.map (Ideal.Quotient.factorₐ R i.2.2) (AlgHom.id R C)).toRingHom
+    (Algebra.TensorProduct.map (Ideal.Quotient.factorₐ R i.property.2) (AlgHom.id R C)).toRingHom
   have hcomm : (algebraMap (R ⧸ K) ((R ⧸ K) ⊗[R] C)).comp (φ i) =
       θ.comp (algebraMap (G i) C') := by
     refine RingHom.ext fun x => ?_

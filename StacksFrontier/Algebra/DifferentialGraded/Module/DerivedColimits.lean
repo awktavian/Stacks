@@ -288,7 +288,7 @@ instance hasColimitsOfShape_discrete_nat_derivedCategory
     (A : DifferentialGradedAlgebra.{u, u} R) :
     HasColimitsOfShape (Discrete ℕ) (derivedCategory.{u, u, u} A) :=
   haveI : HasColimitsOfShape (Discrete (ULift.{u} ℕ)) (derivedCategory.{u, u, u} A) :=
-    hasCoproducts_derivedCategory A (ULift.{u} ℕ)
+    (hasCoproducts_derivedCategory A).hasColimitsOfShape_discrete (ULift.{u} ℕ)
   hasColimitsOfShape_of_equivalence (Discrete.equivalence (Equiv.ulift.{u, 0}))
 
 /-- Let `(A, d)` be a differential graded algebra and `Mₙ` a system of differential graded

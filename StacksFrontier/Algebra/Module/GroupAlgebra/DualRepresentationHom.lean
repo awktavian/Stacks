@@ -104,7 +104,7 @@ def dualRepHom (y : N) : DualRep ρ →ₗ[MonoidAlgebra A H] MonoidAlgebra A H 
       simp only [single_smul_dualRep, mul_sum, single_mul_single]
       rw [eq_comm]
       refine Fintype.sum_equiv (Equiv.mulLeft x) _ _ fun g => ?_
-      simp [← Module.End.mul_apply, ← map_mul]
+      simp [← mul_apply_eq_comp, ← map_mul]
 
 /-- The coefficient of `h` in `ψ_y(φ)` is `φ(ρ(h) y)`. -/
 lemma dualRepHom_coeff (y : N) (φ : DualRep ρ) (h : H) :
@@ -119,7 +119,7 @@ lemma smul_dualRep_eq_single_one_smul (a : A) (φ : DualRep ρ) :
     a • φ = single (1 : H) a • φ := by
   apply (DualRep.equiv ρ).injective
   ext y
-  rw [single_smul_dualRep, inv_one, map_one, Module.End.one_apply]
+  rw [single_smul_dualRep, inv_one, map_one, one_apply_eq_self]
   rfl
 
 /-- **`y ↦ ψ_y` is a bijection `N ≅ Hom_{A[H]}(N^∨, A[H])`** for `N` reflexive over `A`. -/

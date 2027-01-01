@@ -127,7 +127,7 @@ def sectionAlgebraHom :
     rintro n x ⟨p, rfl⟩
     change sectionRingHom A U (DirectSum.of _ n p) ∈ (A.obj U).grading n
     rw [sectionRingHom_of]
-    exact (show ↥((A.obj U).grading n) from p).2
+    exact (show ↥((A.obj U).grading n) from p).property
   map_d x := by
     change sectionRingHom A U ((systemAlgebra A).sectionD U x) = (A.obj U).d (sectionRingHom A U x)
     induction x using DirectSum.induction_on with

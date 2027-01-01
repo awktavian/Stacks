@@ -111,14 +111,14 @@ private theorem symm_mem (φ : B ≃+* A) (hφ : ∀ (i : ℕ) (x : B), x ∈ �
     simp only [map_sum]
     refine (Finset.sum_eq_single i (fun j _ hj => ?_) (fun hi => ?_)).trans ?_
     · rw [GradedRing.proj_apply]
-      exact DirectSum.decompose_of_mem_ne 𝒜 (hφ j _ (DirectSum.decompose ℬ b j).2) hj
+      exact DirectSum.decompose_of_mem_ne 𝒜 (hφ j _ (DirectSum.decompose ℬ b j).property) hj
     · rw [DFinsupp.notMem_support_iff.mp hi]
       simp
     · rw [GradedRing.proj_apply]
-      exact DirectSum.decompose_of_mem_same 𝒜 (hφ i _ (DirectSum.decompose ℬ b i).2)
+      exact DirectSum.decompose_of_mem_same 𝒜 (hφ i _ (DirectSum.decompose ℬ b i).property)
   rw [GradedRing.proj_apply, DirectSum.decompose_of_mem_same 𝒜 ha] at key
   have heq : (DirectSum.decompose ℬ b i : B) = b := φ.injective (key.symm.trans ha'.symm)
-  exact heq ▸ (DirectSum.decompose ℬ b i).2
+  exact heq ▸ (DirectSum.decompose ℬ b i).property
 
 /-- The isomorphism of ordinary localizations at `g` and at its image induced by a ring
 isomorphism. -/
@@ -234,18 +234,19 @@ private lemma mem_twistAway_locEquiv_symm (t : ℤ)
 
 /-- The additive identification of the two localized twists. -/
 private def twistAddEquiv (t : ℤ) : twistAway ℬ g d t ≃+ twistAway 𝒜 (φ g) d t where
-  toFun x := ⟨locEquiv φ g x.1, mem_twistAway_locEquiv 𝒜 ℬ φ hφ hg t x.1 x.2⟩
-  invFun y := ⟨(locEquiv φ g).symm y.1, mem_twistAway_locEquiv_symm 𝒜 ℬ φ hφ hg t y.1 y.2⟩
-  left_inv x := Subtype.ext ((locEquiv φ g).symm_apply_apply x.1)
-  right_inv y := Subtype.ext ((locEquiv φ g).apply_symm_apply y.1)
-  map_add' x y := Subtype.ext (map_add (locEquiv φ g) x.1 y.1)
+  toFun x := ⟨locEquiv φ g x.val, mem_twistAway_locEquiv 𝒜 ℬ φ hφ hg t x.val x.property⟩
+  invFun y := ⟨(locEquiv φ g).symm y.val,
+      mem_twistAway_locEquiv_symm 𝒜 ℬ φ hφ hg t y.val y.property⟩
+  left_inv x := Subtype.ext ((locEquiv φ g).symm_apply_apply x.val)
+  right_inv y := Subtype.ext ((locEquiv φ g).apply_symm_apply y.val)
+  map_add' x y := Subtype.ext (map_add (locEquiv φ g) x.val y.val)
 
 include hg in
 private lemma twistAddEquiv_smul (t : ℤ) (a : Away ℬ g) (x : twistAway ℬ g d t) :
     twistAddEquiv 𝒜 ℬ φ hφ hg t (a • x) =
       awayEquiv 𝒜 ℬ φ hφ hg a • twistAddEquiv 𝒜 ℬ φ hφ hg t x := by
   refine Subtype.ext ?_
-  change locEquiv φ g (a.val * x.1) = (awayHom 𝒜 ℬ φ hφ a).val * locEquiv φ g x.1
+  change locEquiv φ g (a.val * x.val) = (awayHom 𝒜 ℬ φ hφ a).val * locEquiv φ g x.val
   rw [map_mul, val_awayHom 𝒜 ℬ φ hφ hg]
 
 include hφ hg in

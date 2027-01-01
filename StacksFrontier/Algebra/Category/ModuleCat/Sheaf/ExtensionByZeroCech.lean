@@ -236,7 +236,7 @@ theorem exists_hom_of_cechRelationsMap_comp_eq_zero (h𝒰 : 𝒰.sieve₀ ∈ J
       (Sigma.desc fun i ↦ extensionByZeroUnitMap.{u₁, v₁, w, t} R (𝒰.f i)) ≫ ψ = φ := by
   have hP : Presieve.IsSheaf J (N.val.presheaf ⋙ forget AddCommGrpCat.{max u₁ v₁ w t}) := by
     rw [← isSheaf_iff_isSheaf_of_type]
-    exact ((sheafCompose J (forget AddCommGrpCat.{max u₁ v₁ w t})).obj ⟨_, N.isSheaf⟩).2
+    exact ((sheafCompose J (forget AddCommGrpCat.{max u₁ v₁ w t})).obj ⟨_, N.isSheaf⟩).property
   have hsf := (Presieve.isSheafFor_iff_generate
     (P := N.val.presheaf ⋙ forget AddCommGrpCat.{max u₁ v₁ w t})
     (Presieve.ofArrows 𝒰.X 𝒰.f)).2 (hP _ h𝒰)

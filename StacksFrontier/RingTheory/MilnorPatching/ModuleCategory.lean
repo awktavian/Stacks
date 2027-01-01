@@ -237,7 +237,6 @@ variable {B' : Type uB'} {B : Type uB} {R' : Type uR'} {R : Type uR}
     (toB : B' →+* B) (toR' : B' →+* R') (BtoR : B →+* R) (R'toR : R' →+* R)
     (comm : BtoR.comp toB = R'toR.comp toR')
 
-set_option backward.isDefEq.respectTransparency false in
 private lemma compatible_map {X Y : CategoricalPullback
     (ModuleCat.extendScalars.{uB, uR, max u uB uR' uR} BtoR)
     (ModuleCat.extendScalars.{uR', uR, max u uB uR' uR} R'toR)}
@@ -269,15 +268,15 @@ private noncomputable def compatiblePairsFunctor :
     letI : Module B' Y.fst := Module.compHom Y.fst toB
     letI : Module B' Y.snd := Module.compHom Y.snd toR'
     exact ModuleCat.ofHom {
-      toFun := fun p ↦ ⟨(f.fst p.1.1, f.snd p.1.2),
-        compatible_map.{u} BtoR R'toR f p.1 p.2⟩
+      toFun := fun p ↦ ⟨(f.fst p.val.1, f.snd p.val.2),
+        compatible_map.{u} BtoR R'toR f p.val p.property⟩
       map_add' := by intros; ext <;> simp
       map_smul' := by
         intro b p
         ext
-        · change f.fst (toB b • p.1.1) = toB b • f.fst p.1.1
+        · change f.fst (toB b • p.val.1) = toB b • f.fst p.val.1
           rw [map_smul]
-        · change f.snd (toR' b • p.1.2) = toR' b • f.snd p.1.2
+        · change f.snd (toR' b • p.val.2) = toR' b • f.snd p.val.2
           rw [map_smul] }
   map_id X := by ext p <;> rfl
   map_comp f g := by ext p <;> rfl
@@ -356,7 +355,7 @@ private noncomputable def compatibleFst
   letI : Module B' X.fst := Module.compHom X.fst toB
   letI : Module B' X.snd := Module.compHom X.snd toR'
   exact ModuleCat.ofHom {
-    toFun := fun p ↦ p.1.1
+    toFun := fun p ↦ p.val.1
     map_add' := by intros; rfl
     map_smul' := by intros; rfl }
 
@@ -368,7 +367,7 @@ private noncomputable def compatibleSnd
   letI : Module B' X.fst := Module.compHom X.fst toB
   letI : Module B' X.snd := Module.compHom X.snd toR'
   exact ModuleCat.ofHom {
-    toFun := fun p ↦ p.1.2
+    toFun := fun p ↦ p.val.2
     map_add' := by intros; rfl
     map_smul' := by intros; rfl }
 
@@ -428,9 +427,9 @@ private noncomputable def compatiblePairsToHom
     (h ≫ compatibleFst.{u} toB toR' BtoR R'toR comm X)
   let fR := ((ModuleCat.extendRestrictScalarsAdj.{max u uB uR' uR} toR').homEquiv L X.snd).symm
     (h ≫ compatibleSnd.{u} toB toR' BtoR R'toR comm X)
-  have hB (l : L) : fB ((1 : B) ⊗ₜ[B',toB] l) = (h l).1.1 :=
+  have hB (l : L) : fB ((1 : B) ⊗ₜ[B',toB] l) = (h l).val.1 :=
     extendRestrictScalarsAdj_symm_apply_one_tmul.{max u uB uR' uR, _, _} toB L X.fst _ l
-  have hR (l : L) : fR ((1 : R') ⊗ₜ[B',toR'] l) = (h l).1.2 :=
+  have hR (l : L) : fR ((1 : R') ⊗ₜ[B',toR'] l) = (h l).val.2 :=
     extendRestrictScalarsAdj_symm_apply_one_tmul.{max u uB uR' uR, _, _} toR' L X.snd _ l
   exact {
     fst := fB
@@ -446,9 +445,8 @@ private noncomputable def compatiblePairsToHom
       rw [ModuleCat.ExtendScalars.map_tmul,
         source_iso_one_tmul_one_tmul.{u} toB toR' BtoR R'toR comm L l,
         ModuleCat.ExtendScalars.map_tmul, hB, hR]
-      exact (h l).2 }
+      exact (h l).property }
 
-set_option backward.isDefEq.respectTransparency false in
 private lemma compatiblePairsToHom_fst_one_tmul
     (L : ModuleCat.{max u uB uR' uR} B')
     (X : CategoricalPullback (ModuleCat.extendScalars.{uB, uR, max u uB uR' uR} BtoR)
@@ -456,10 +454,9 @@ private lemma compatiblePairsToHom_fst_one_tmul
     (h : L ⟶ (compatiblePairsFunctor.{u} toB toR' BtoR R'toR comm).obj X)
     (l : L) :
     (compatiblePairsToHom.{u} toB toR' BtoR R'toR comm L X h).fst
-      ((1 : B) ⊗ₜ[B',toB] l) = (h l).1.1 := by
+      ((1 : B) ⊗ₜ[B',toB] l) = (h l).val.1 := by
   exact extendRestrictScalarsAdj_symm_apply_one_tmul.{max u uB uR' uR, _, _} toB L X.fst _ l
 
-set_option backward.isDefEq.respectTransparency false in
 private lemma compatiblePairsToHom_snd_one_tmul
     (L : ModuleCat.{max u uB uR' uR} B')
     (X : CategoricalPullback (ModuleCat.extendScalars.{uB, uR, max u uB uR' uR} BtoR)
@@ -467,7 +464,7 @@ private lemma compatiblePairsToHom_snd_one_tmul
     (h : L ⟶ (compatiblePairsFunctor.{u} toB toR' BtoR R'toR comm).obj X)
     (l : L) :
     (compatiblePairsToHom.{u} toB toR' BtoR R'toR comm L X h).snd
-      ((1 : R') ⊗ₜ[B',toR'] l) = (h l).1.2 := by
+      ((1 : R') ⊗ₜ[B',toR'] l) = (h l).val.2 := by
   exact extendRestrictScalarsAdj_symm_apply_one_tmul.{max u uB uR' uR, _, _} toR' L X.snd _ l
 
 set_option backward.isDefEq.respectTransparency false in
@@ -483,15 +480,14 @@ private lemma compatiblePairsToHom_right_inv
   apply Subtype.ext
   apply Prod.ext
   · change ((ModuleCat.extendRestrictScalarsAdj.{max u uB uR' uR} toB).homEquiv L X.fst
-        (compatiblePairsToHom.{u} toB toR' BtoR R'toR comm L X h).fst) l = (h l).1.1
+        (compatiblePairsToHom.{u} toB toR' BtoR R'toR comm L X h).fst) l = (h l).val.1
     rw [ModuleCat.extendRestrictScalarsAdj_homEquiv_apply]
     exact compatiblePairsToHom_fst_one_tmul.{u} toB toR' BtoR R'toR comm L X h l
   · change ((ModuleCat.extendRestrictScalarsAdj.{max u uB uR' uR} toR').homEquiv L X.snd
-        (compatiblePairsToHom.{u} toB toR' BtoR R'toR comm L X h).snd) l = (h l).1.2
+        (compatiblePairsToHom.{u} toB toR' BtoR R'toR comm L X h).snd) l = (h l).val.2
     rw [ModuleCat.extendRestrictScalarsAdj_homEquiv_apply]
     exact compatiblePairsToHom_snd_one_tmul.{u} toB toR' BtoR R'toR comm L X h l
 
-set_option backward.isDefEq.respectTransparency false in
 private lemma compatiblePairsToHom_left_inv
     (L : ModuleCat.{max u uB uR' uR} B')
     (X : CategoricalPullback (ModuleCat.extendScalars.{uB, uR, max u uB uR' uR} BtoR)
@@ -506,7 +502,7 @@ private lemma compatiblePairsToHom_left_inv
         (homToCompatiblePairs.{u} toB toR' BtoR R'toR comm L X f)).fst
           ((1 : B) ⊗ₜ[B',toB] l) = f.fst ((1 : B) ⊗ₜ[B',toB] l)
     calc
-      _ = ((homToCompatiblePairs.{u} toB toR' BtoR R'toR comm L X f) l).1.1 :=
+      _ = ((homToCompatiblePairs.{u} toB toR' BtoR R'toR comm L X f) l).val.1 :=
         compatiblePairsToHom_fst_one_tmul.{u} toB toR' BtoR R'toR comm L X _ l
       _ = _ := rfl
   · apply ModuleCat.ExtendScalars.hom_ext
@@ -515,11 +511,10 @@ private lemma compatiblePairsToHom_left_inv
         (homToCompatiblePairs.{u} toB toR' BtoR R'toR comm L X f)).snd
           ((1 : R') ⊗ₜ[B',toR'] l) = f.snd ((1 : R') ⊗ₜ[B',toR'] l)
     calc
-      _ = ((homToCompatiblePairs.{u} toB toR' BtoR R'toR comm L X f) l).1.2 :=
+      _ = ((homToCompatiblePairs.{u} toB toR' BtoR R'toR comm L X f) l).val.2 :=
         compatiblePairsToHom_snd_one_tmul.{u} toB toR' BtoR R'toR comm L X _ l
       _ = _ := rfl
 
-set_option backward.isDefEq.respectTransparency false in
 private noncomputable def compatiblePairsHomEquiv
     (L : ModuleCat.{max u uB uR' uR} B')
     (X : CategoricalPullback (ModuleCat.extendScalars.{uB, uR, max u uB uR' uR} BtoR)
@@ -531,7 +526,6 @@ private noncomputable def compatiblePairsHomEquiv
   left_inv := compatiblePairsToHom_left_inv.{u} toB toR' BtoR R'toR comm L X
   right_inv := compatiblePairsToHom_right_inv.{u} toB toR' BtoR R'toR comm L X
 
-set_option backward.isDefEq.respectTransparency false in
 private lemma compatiblePairsHomEquiv_naturality_left_symm
     {L' L : ModuleCat.{max u uB uR' uR} B'}
     (a : L' ⟶ L)
@@ -550,9 +544,9 @@ private lemma compatiblePairsHomEquiv_naturality_left_symm
         ((ModuleCat.extendScalars toB).map a ((1 : B) ⊗ₜ[B',toB] l))
     rw [ModuleCat.ExtendScalars.map_tmul]
     calc
-      _ = ((a ≫ h) l).1.1 :=
+      _ = ((a ≫ h) l).val.1 :=
         compatiblePairsToHom_fst_one_tmul.{u} toB toR' BtoR R'toR comm L' X _ l
-      _ = (h (a l)).1.1 := rfl
+      _ = (h (a l)).val.1 := rfl
       _ = _ := (compatiblePairsToHom_fst_one_tmul.{u} toB toR' BtoR R'toR comm L X h (a l)).symm
   · apply ModuleCat.ExtendScalars.hom_ext
     intro l
@@ -562,12 +556,11 @@ private lemma compatiblePairsHomEquiv_naturality_left_symm
         ((ModuleCat.extendScalars toR').map a ((1 : R') ⊗ₜ[B',toR'] l))
     rw [ModuleCat.ExtendScalars.map_tmul]
     calc
-      _ = ((a ≫ h) l).1.2 :=
+      _ = ((a ≫ h) l).val.2 :=
         compatiblePairsToHom_snd_one_tmul.{u} toB toR' BtoR R'toR comm L' X _ l
-      _ = (h (a l)).1.2 := rfl
+      _ = (h (a l)).val.2 := rfl
       _ = _ := (compatiblePairsToHom_snd_one_tmul.{u} toB toR' BtoR R'toR comm L X h (a l)).symm
 
-set_option backward.isDefEq.respectTransparency false in
 private lemma compatiblePairsHomEquiv_naturality_right
     (L : ModuleCat.{max u uB uR' uR} B')
     {X Y : CategoricalPullback (ModuleCat.extendScalars.{uB, uR, max u uB uR' uR} BtoR)
@@ -584,12 +577,10 @@ private lemma compatiblePairsHomEquiv_naturality_right
   · change ((ModuleCat.extendRestrictScalarsAdj.{max u uB uR' uR} toB).homEquiv L Y.fst
         (f ≫ g).fst) l =
       g.fst (((ModuleCat.extendRestrictScalarsAdj.{max u uB uR' uR} toB).homEquiv L X.fst f.fst) l)
-    simp only [ModuleCat.extendRestrictScalarsAdj_homEquiv_apply]
     rfl
   · change ((ModuleCat.extendRestrictScalarsAdj.{max u uB uR' uR} toR').homEquiv L Y.snd
         (f ≫ g).snd) l =
       g.snd (((ModuleCat.extendRestrictScalarsAdj.{max u uB uR' uR} toR').homEquiv L X.snd f.snd) l)
-    simp only [ModuleCat.extendRestrictScalarsAdj_homEquiv_apply]
     rfl
 
 private noncomputable def compatiblePairsCore : Adjunction.CoreHomEquiv
@@ -605,7 +596,6 @@ private noncomputable def compatiblePairsCore : Adjunction.CoreHomEquiv
     exact compatiblePairsHomEquiv_naturality_right.{u}
       toB toR' BtoR R'toR comm L f g
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Stacks Project, Tag 0D2F.** The extension-of-scalars functor associated to a commutative
 square of rings has a right adjoint.  Its value on `(N, M', φ)` is naturally the `B'`-module
 `N ×_φ M'` of compatible pairs. -/
@@ -621,12 +611,12 @@ public theorem exists_rightAdjoint_extensionOfScalarsToPullback
         compatiblePairsModule.{u} toB toR' BtoR R'toR comm X)
       (adj : extensionOfScalarsToPullback.{u} toB toR' BtoR R'toR comm ⊣ F),
       (∀ {X Y} (f : X ⟶ Y) (p : F.obj X),
-        (e Y (F.map f p)).1.1 = f.fst (e X p).1.1 ∧
-          (e Y (F.map f p)).1.2 = f.snd (e X p).1.2) ∧
+        (e Y (F.map f p)).val.1 = f.fst (e X p).val.1 ∧
+          (e Y (F.map f p)).val.2 = f.snd (e X p).val.2) ∧
       ∀ (L : ModuleCat.{max u uB uR' uR} B') (X) (h : L ⟶ F.obj X) (l : L),
-        (e X (h l)).1.1 =
+        (e X (h l)).val.1 =
             ((adj.homEquiv L X).symm h).fst ((1 : B) ⊗ₜ[B',toB] l) ∧
-          (e X (h l)).1.2 =
+          (e X (h l)).val.2 =
             ((adj.homEquiv L X).symm h).snd ((1 : R') ⊗ₜ[B',toR'] l) := by
   let F := compatiblePairsFunctor.{u} toB toR' BtoR R'toR comm
   let core := compatiblePairsCore.{u} toB toR' BtoR R'toR comm

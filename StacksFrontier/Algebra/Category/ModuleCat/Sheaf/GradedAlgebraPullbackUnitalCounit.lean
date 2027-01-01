@@ -36,7 +36,7 @@ open Stacks.Sheaves.GradedAlgebraExtendScalars
 
 universe w v u
 
-variable {X Y : AlgebraicGeometry.RingedTopos.{v, u, w}}
+variable {X Y : AlgebraicGeometry.RingedSite.{u, v, w}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w})]
@@ -74,7 +74,7 @@ namespace Stacks.Sheaves.GradedAlgebraEssentiallySmall
 
 universe v u₁ w
 
-variable {X Y : RingedTopos.{v, u₁, w}}
+variable {X Y : RingedSite.{u₁, v, w}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w})]
@@ -135,9 +135,14 @@ theorem counitApp_map_one
     (V : X.Cᵒᵖ) :
     ((counitApp f A).app 0).val.app V
         (((pullFunctor f).obj ((pushFunctor f).obj A)).one.eval V) = A.one.eval V := by
-  have h1 := (pullbackScalarUnit_app f (f.pushforwardModules.obj (A.piece 0)) V
-    ((inverseImageGradedAlgebra f.toToposHom (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)
-      (pushforwardGradedAlgebra f A)).one.eval V)).symm
+  have h1 := (extendScalarsGradedAlgebra_one_eval (fSharpCommRing f.toRingedToposModulesHom) X.J
+      (inverseImageRingSheaf f.toToposHom (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)).property
+      (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property
+      (inverseImageGradedAlgebra f.toToposHom (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)
+        (pushforwardGradedAlgebra f A)) V).trans
+    (pullbackScalarUnit_app f (f.pushforwardModules.obj (A.piece 0)) V
+      ((inverseImageGradedAlgebra f.toToposHom (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)
+        (pushforwardGradedAlgebra f A)).one.eval V)).symm
   refine (congrArg (fun t => ((counitApp f A).app 0).val.app V t) h1).trans ?_
   refine (counit_scalarUnit_app f (A.piece 0) V _).trans ?_
   let : PreservesFiniteLimits f.toToposHom.inverseImage := f.toToposHom.preservesFiniteLimits

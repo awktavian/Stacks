@@ -57,7 +57,7 @@ private theorem exists_sum_eq_of_mem_ofList {A : Type*} [CommRing A] (l : List A
   rw [← hc, ← Fin.sum_univ_eq_sum_range
     (fun i ↦ (List.ofFn c).getD i 0 * l.getD i 0) l.length]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
-  rw [smul_eq_mul, List.getD_eq_getElem l 0 i.2,
+  rw [smul_eq_mul, List.getD_eq_getElem l 0 i.isLt,
     List.getD_eq_getElem _ 0 (by simp), List.getElem_ofFn]
   rfl
 
@@ -138,7 +138,7 @@ variable (rs : List A)
 
 /-- The `i`-th member of `rs`, as an element of the ideal it generates. -/
 private def crsGen (i : Fin rs.length) : (Ideal.ofList rs) :=
-  ⟨rs[(i : ℕ)], Ideal.subset_span (List.getElem_mem i.2)⟩
+  ⟨rs[(i : ℕ)], Ideal.subset_span (List.getElem_mem i.isLt)⟩
 
 /-- The surjection `Aⁿ → (r₀, …, r_{n-1})` given by the sequence. -/
 private noncomputable def crsPsi : (Fin rs.length → A) →ₗ[A] (Ideal.ofList rs) :=
@@ -152,10 +152,10 @@ private theorem crsPsi_apply_coe (a : Fin rs.length → A) :
 
 private theorem crsPsi_surjective : Function.Surjective (crsPsi rs) := by
   intro y
-  obtain ⟨d, hd⟩ := exists_sum_eq_of_mem_ofList rs y.2
+  obtain ⟨d, hd⟩ := exists_sum_eq_of_mem_ofList rs y.property
   refine ⟨fun i ↦ d (i : ℕ), Subtype.ext ?_⟩
   rw [crsPsi_apply_coe, hd, ← Fin.sum_univ_eq_sum_range (fun i ↦ d i * rs.getD i 0) rs.length]
-  exact Finset.sum_congr rfl fun i _ ↦ by rw [List.getD_eq_getElem rs 0 i.2]
+  exact Finset.sum_congr rfl fun i _ ↦ by rw [List.getD_eq_getElem rs 0 i.isLt]
 
 
 private theorem mem_of_mem_smul_top_pi {J : Ideal A} {n : ℕ} {a : Fin n → A}
@@ -187,12 +187,12 @@ private theorem crsKer_le (hrs : IsWeaklyRegular A rs) :
   have h0 : ∑ j ∈ Finset.range rs.length,
       (List.ofFn a).getD j 0 * rs.getD j 0 = 0 := by
     rw [← Fin.sum_univ_eq_sum_range (fun j ↦ (List.ofFn a).getD j 0 * rs.getD j 0) rs.length]
-    rw [Finset.sum_congr rfl fun j _ ↦ by rw [hb j, List.getD_eq_getElem rs 0 j.2],
+    rw [Finset.sum_congr rfl fun j _ ↦ by rw [hb j, List.getD_eq_getElem rs 0 j.isLt],
       ← crsPsi_apply_coe]
     rw [LinearMap.mem_ker] at ha
     rw [ha]
     rfl
-  have hmem := mem_ofList_of_sum_eq_zero rs hrs _ h0 (i : ℕ) i.2
+  have hmem := mem_ofList_of_sum_eq_zero rs hrs _ h0 (i : ℕ) i.isLt
   rwa [hb i] at hmem
 
 /-- **The conormal module of a weakly regular sequence is free of rank its length.**
@@ -272,8 +272,8 @@ theorem Ideal.spanFinrank_top_cotangent_eq_spanFinrank {A : Type*} [CommRing A] 
   classical
   have hsurj : Function.Surjective (algebraMap A (A ⧸ I)) := Ideal.Quotient.mk_surjective
   have hfgI : (⊤ : Submodule A I).FG := IsNoetherian.noetherian _
-  have hjac : I ≤ (⊥ : Ideal A).jacobson := by
-    rw [IsLocalRing.jacobson_eq_maximalIdeal (⊥ : Ideal A) bot_ne_top]
+  have hjac : I ≤ Ring.jacobson A := by
+    rw [IsLocalRing.ringJacobson_eq_maximalIdeal]
     exact IsLocalRing.le_maximalIdeal hI
   have hker : LinearMap.ker I.toCotangent = (I • ⊤ : Submodule A I) := Submodule.ker_mkQ _
   have key : ∀ u : Set I, Submodule.span (A ⧸ I) (I.toCotangent '' u) = ⊤ ↔
@@ -284,7 +284,7 @@ theorem Ideal.spanFinrank_top_cotangent_eq_spanFinrank {A : Type*} [CommRing A] 
     constructor
     · intro h
       exact le_antisymm le_top
-        (Submodule.le_of_le_smul_of_le_jacobson_bot hfgI hjac h.ge)
+        (Submodule.le_of_le_smul_of_le_jacobson hfgI hjac h.ge)
     · intro h; rw [h]; simp
   refine le_antisymm ?_ ?_
   · obtain ⟨u, hcard, hspan⟩ := hfgI.exists_span_finset_card_eq_spanFinrank
@@ -445,10 +445,9 @@ theorem Module.IsMaximalCohenMacaulay.isRegular_of_sup_mul_eq
     (hc : ringKrullDim (A ⧸ I) + (c : WithBot ℕ∞) = ringKrullDim A)
     {rs : List A} (hlen : rs.length = c)
     (hsup : Ideal.ofList rs ⊔ maximalIdeal A * I = I) : IsRegular A rs := by
-  have hjac : maximalIdeal A ≤ (⊥ : Ideal A).jacobson :=
-    (IsLocalRing.jacobson_eq_maximalIdeal (⊥ : Ideal A) bot_ne_top).ge
+  have hjac : maximalIdeal A ≤ Ring.jacobson A := (IsLocalRing.ringJacobson_eq_maximalIdeal A).ge
   have hle : I ≤ Ideal.ofList rs := by
-    refine Submodule.le_of_le_smul_of_le_jacobson_bot (IsNoetherian.noetherian I) hjac ?_
+    refine Submodule.le_of_le_smul_of_le_jacobson (IsNoetherian.noetherian I) hjac ?_
     rw [Ideal.smul_eq_mul]
     exact hsup.ge
   exact hA.isRegular_of_ofList_eq hI hc (le_antisymm (le_trans le_sup_left hsup.le) hle) hlen

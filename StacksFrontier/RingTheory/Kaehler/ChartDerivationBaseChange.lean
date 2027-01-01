@@ -79,11 +79,11 @@ variable {Λ}
 `D (a * b) = u a • D b + u b • D a`. -/
 public theorem chartDer_leibniz {u : P →+* A} {M : Type u₄} [AddCommGroup M] [Module A M]
     (D : chartDer Λ u M) (a b : P) :
-    (D : P →+ M) (a * b) = u a • (D : P →+ M) b + u b • (D : P →+ M) a := D.2.1 a b
+    (D : P →+ M) (a * b) = u a • (D : P →+ M) b + u b • (D : P →+ M) a := D.property.1 a b
 
 /-- A derivation of the chart vanishes on the image of `Λ` in `P`. -/
 public theorem chartDer_algebraMap {u : P →+* A} {M : Type u₄} [AddCommGroup M] [Module A M]
-    (D : chartDer Λ u M) (c : Λ) : (D : P →+ M) (algebraMap Λ P c) = 0 := D.2.2 c
+    (D : chartDer Λ u M) (c : Λ) : (D : P →+ M) (algebraMap Λ P c) = 0 := D.property.2 c
 
 variable (Λ P A) [Algebra P A]
 
@@ -94,18 +94,18 @@ variable (M : Type u₄) [AddCommGroup M] [Module A M] [Module P M] [IsScalarTow
 
 /-- A derivation of the chart, as a `Λ`-derivation of `P` into `M` in Mathlib's sense. -/
 public def chartDerToDerivation (D : chartDer Λ (algebraMap P A) M) : Derivation Λ P M where
-  toFun := D.1
-  map_add' := D.1.map_add
+  toFun := D.val
+  map_add' := D.val.map_add
   map_smul' c a := by
-    change D.1 (c • a) = c • D.1 a
+    change D.val (c • a) = c • D.val a
     rw [Algebra.smul_def, chartDer_leibniz, chartDer_algebraMap, smul_zero, add_zero,
       algebraMap_smul]
-    exact IsScalarTower.algebraMap_smul P c (D.1 a)
+    exact IsScalarTower.algebraMap_smul P c (D.val a)
   map_one_eq_zero' := by
-    change D.1 1 = 0
+    change D.val 1 = 0
     simpa using chartDer_leibniz D 1 1
   leibniz' a b := by
-    change D.1 (a * b) = a • D.1 b + b • D.1 a
+    change D.val (a * b) = a • D.val b + b • D.val a
     rw [chartDer_leibniz, algebraMap_smul, algebraMap_smul]
 
 /-- The derivation of the chart attached to a map out of `A ⊗_P Ω_{P/Λ}`. -/
@@ -159,7 +159,7 @@ public def chartDerEquiv : (A ⊗[P] Ω[P⁄Λ] →ₗ[A] M) ≃ₗ[A] chartDer 
     ext a
     change LinearMap.liftBaseChange A
       (chartDerToDerivation Λ P A M D).liftKaehlerDifferential
-        (1 ⊗ₜ KaehlerDifferential.D Λ P a) = D.1 a
+        (1 ⊗ₜ KaehlerDifferential.D Λ P a) = D.val a
     rw [LinearMap.liftBaseChange_tmul, one_smul, Derivation.liftKaehlerDifferential_comp_D]
     rfl
 

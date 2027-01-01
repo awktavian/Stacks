@@ -105,7 +105,7 @@ theorem isUnit_pow_awayLoc {a b : A} (h : a ∣ b) (k : ℕ) :
 /-- Every power of a divisor of `b` acts invertibly on `M` localized at the powers of `b`. -/
 theorem isUnit_powers_awayLoc {a b : A} (h : a ∣ b) (s : Submonoid.powers a) :
     IsUnit (algebraMap A (Module.End A (AwayLoc M b)) (s : A)) := by
-  obtain ⟨k, hk⟩ := s.2
+  obtain ⟨k, hk⟩ := s.property
   rw [← hk]
   exact isUnit_pow_awayLoc h k
 
@@ -164,7 +164,7 @@ theorem exists_resAway_eq_smul {a b c : A} (hb : b = a * c) (h : a ∣ b) (z : A
     ∃ (k : ℕ) (u : AwayLoc M a), resAway M h u = c ^ k • z := by
   induction z using LocalizedModule.induction_on with
   | _ m s =>
-    obtain ⟨j, hj⟩ := s.2
+    obtain ⟨j, hj⟩ := s.property
     refine ⟨j, LocalizedModule.mk m ⟨a ^ j, j, rfl⟩, ?_⟩
     rw [resAway_mk hb h, LocalizedModule.smul'_mk]
     congr 1
@@ -176,12 +176,12 @@ theorem exists_pow_smul_eq_zero {a b c : A} (hb : b = a * c) (h : a ∣ b) (u : 
     (hu : resAway M h u = 0) : ∃ l : ℕ, c ^ l • u = 0 := by
   induction u using LocalizedModule.induction_on with
   | _ m s =>
-    obtain ⟨j, hj⟩ := s.2
+    obtain ⟨j, hj⟩ := s.property
     subst hb
     rw [show s = (⟨a ^ j, j, rfl⟩ : Submonoid.powers a) from Subtype.ext hj.symm] at hu ⊢
     rw [resAway_mk rfl h, mk_eq_zero_iff] at hu
     obtain ⟨t, ht⟩ := hu
-    obtain ⟨r, hr⟩ := t.2
+    obtain ⟨r, hr⟩ := t.property
     refine ⟨r + j, ?_⟩
     rw [LocalizedModule.smul'_mk, mk_eq_zero_iff]
     refine ⟨⟨a ^ r, r, rfl⟩, ?_⟩

@@ -74,12 +74,6 @@ shifted object exactly as the definitions do.
 
 @[expose] public section
 
-/- The same locally-unfoldable links as in
-`StacksFrontier.Algebra.Category.ModuleCat.Sheaf.EtaSheafPullback`: without them instance search
-does not see through the spelling `structureSheaf X.sheaf` of the structure sheaf of rings. -/
-attribute [local instance_reducible] TopCat.Sheaf CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf Stacks.SheafOfModules.TensorSheafification.structureSheaf
-
 open AlgebraicGeometry CategoryTheory
 
 open Stacks.SheafOfModules.Invertible ( tensorRightFunctor_isEquivalence

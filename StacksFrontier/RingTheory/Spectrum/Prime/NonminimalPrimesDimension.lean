@@ -123,15 +123,15 @@ theorem krullDim_orderDual_nonminimalPrimes_lt {A : Type u} [CommRing A] [IsNoet
   have hseries : ∀ p : LTSeries (OrderDual (↥T')), p.length < n := by
     intro p
     let incl : OrderDual (↥T') → OrderDual (↥T) := fun x =>
-      OrderDual.toDual ⟨(OrderDual.ofDual x).1, (OrderDual.ofDual x).2.1⟩
+      OrderDual.toDual ⟨(OrderDual.ofDual x).val, (OrderDual.ofDual x).property.1⟩
     have hincl : StrictMono incl := fun _ _ h => h
     let pT := p.map incl hincl
-    obtain ⟨_, q, hqT, hqp⟩ := (OrderDual.ofDual p.last).2
+    obtain ⟨_, q, hqT, hqp⟩ := (OrderDual.ofDual p.last).property
     let qT : OrderDual (↥T) := OrderDual.toDual ⟨q, hqT⟩
     have hlast : pT.last = incl p.last := by simp [pT]
     have hsnoc : pT.last < qT := by
       rw [hlast]
-      change q < (OrderDual.ofDual p.last).1
+      change q < (OrderDual.ofDual p.last).val
       exact hqp
     have hD : ((p.length + 1 : ℕ) : WithBot ℕ∞) ≤ Order.krullDim (OrderDual (↥T)) := by
       simpa [pT] using Order.LTSeries.length_le_krullDim (pT.snoc qT hsnoc)

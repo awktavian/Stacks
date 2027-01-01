@@ -41,7 +41,7 @@ theorem FiniteField.exists_algebraMap_eq_of_pow_card_eq {F L : Type*} [Field F] 
   set q := Fintype.card F
   have hq : 1 < q := Fintype.one_lt_card
   set p : L[X] := X ^ q - X
-  have hp0 : p ≠ 0 := FiniteField.X_pow_card_sub_X_ne_zero L hq
+  have hp0 : p ≠ 0 := X_pow_sub_X_ne_zero hq
   set S := Finset.univ.image (algebraMap F L)
   have hS : S.card = q := by
     rw [Finset.card_image_of_injective _ (algebraMap F L).injective, Finset.card_univ]

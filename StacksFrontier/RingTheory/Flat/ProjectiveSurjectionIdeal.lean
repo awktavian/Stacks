@@ -131,7 +131,7 @@ theorem injective_lTensor_iff_kerCoeffIdeal_le_ker [Module.Projective A M] {u : 
       | tmul b k =>
           have hk : (1 : B) ⊗ₜ[A] (k : M) = 0 :=
             (tmul_one_eq_zero_iff_forall_algebraMap_eq_zero B _).mpr fun f ↦
-              RingHom.mem_ker.mp (hle f k k.2)
+              RingHom.mem_ker.mp (hle f k k.property)
           calc (LinearMap.ker u).subtype.lTensor B (b ⊗ₜ[A] k)
               = b ⊗ₜ[A] (k : M) := rfl
             _ = b • ((1 : B) ⊗ₜ[A] (k : M)) := by

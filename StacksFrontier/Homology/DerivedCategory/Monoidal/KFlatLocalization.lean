@@ -205,13 +205,15 @@ instance kFlatObjects_isClosedUnderIsomorphisms :
     intro G hG
     exact (acyclicPreimage (curriedTensor A) G).prop_of_iso e (hX G hG)
 
-omit [∀ X₁ X₂ X₃ X₄ : GradedObject ℤ A, GradedObject.HasTensor₄ObjExt X₁ X₂ X₃ X₄] in
+omit [∀ X₁ X₂ X₃ X₄ : GradedObject ℤ A, GradedObject.HasTensor₄ObjExt X₁ X₂ X₃ X₄]
+  [∀ X₁ : A, PreservesColimit (Functor.empty.{0} A) ((curriedTensor A).obj X₁)] in
 /-- **The unit of `Comp(A)` is K-flat**: tensoring with it is the right unitor, so it carries
 an acyclic complex to an isomorphic, hence acyclic, complex. -/
 lemma kFlat_tensorUnit : KFlat (curriedTensor A) (𝟙_ (CochainComplex A ℤ)) :=
   fun G hG n ↦ HomologicalComplex.ExactAt.of_iso (hG n) (ρ_ G).symm
 
-omit [∀ X₁ X₂ X₃ X₄ : GradedObject ℤ A, GradedObject.HasTensor₄ObjExt X₁ X₂ X₃ X₄] in
+omit [∀ X₁ X₂ X₃ X₄ : GradedObject ℤ A, GradedObject.HasTensor₄ObjExt X₁ X₂ X₃ X₄]
+  [∀ X₁ : A, PreservesColimit (Functor.empty.{0} A) ((curriedTensor A).obj X₁)] in
 /-- **The tensor product of two K-flat complexes is K-flat.**  The associator of `Comp(A)`
 rewrites `G ⊗ (K ⊗ L)` as `(G ⊗ K) ⊗ L`, and K-flatness of `K` then of `L` is applied in
 turn.  For sheaves of modules this is Stacks Tag 079R; here the associator makes it one
@@ -307,8 +309,8 @@ lemma quasiIso_whiskerLeft' [BraidedCategory (CochainComplex A ℤ)]
 /-- **The quasi-isomorphisms between K-flat objects are a monoidal class of morphisms.** -/
 instance kFlatQuasiIso_isMonoidal [BraidedCategory (CochainComplex A ℤ)] :
     (kFlatQuasiIso (curriedTensor A)).IsMonoidal where
-  whiskerLeft X _ _ _ hg := quasiIso_whiskerLeft' A X.1 X.2 _ hg
-  whiskerRight _ hf Y := quasiIso_whiskerRight' A _ hf Y.2
+  whiskerLeft X _ _ _ hg := quasiIso_whiskerLeft' A X.obj X.property _ hg
+  whiskerRight _ hf Y := quasiIso_whiskerRight' A _ hf Y.property
 
 /-! ### The symmetric monoidal derived category -/
 

@@ -215,7 +215,7 @@ private theorem Pairs.exists_away (A : Pairs R) (g : (A.left.obj : Type u))
     Algebra.Etale.comp R (A.left.obj : Type u) (Localization.Away g)
   have hunits : ∀ y : Submonoid.powers g, IsUnit (A.hom.hom (y : (A.left.obj : Type u))) := by
     intro y
-    obtain ⟨n, hn⟩ := y.2
+    obtain ⟨n, hn⟩ := y.property
     simp only [← hn, map_pow]
     exact (isUnit_iff_ne_zero.2 hg).pow n
   obtain ⟨aug, haug⟩ : ∃ aug : Localization.Away g →ₐ[R] ResidueField R,

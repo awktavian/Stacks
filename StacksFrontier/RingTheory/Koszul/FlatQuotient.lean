@@ -176,7 +176,7 @@ private theorem map_equiv_baseChange
     Submodule.map (hbc.equiv : A' ⊗[A] M →ₗ[A'] N) (P.baseChange A') =
       Submodule.span A' (bc '' P) := by
   rw [Submodule.baseChange_eq_span, Submodule.map_span, Submodule.map_coe, ← Set.image_comp]
-  refine congrArg _ (Set.image_congr' fun x => ?_)
+  refine congrArg _ (Set.image_congr' rfl fun x => ?_)
   simp
 
 private theorem isBaseChange_of_submodule_of_flat_quotient
@@ -350,8 +350,8 @@ private theorem span_image_JpowM (f : Fin r → B) (n : ℕ) :
 private noncomputable def JpowMRestrictB (f : Fin r → B) (n : ℕ) :
     JpowM B f n →ₗ[B]
       JpowM (B ⊗[A] A') (KoszulH1.fp (A := A) (A' := A') f) n where
-  toFun x := ⟨KoszulH1.inclLeft (A := A) (A' := A') x.1,
-    map_mem_JpowM (A := A) (A' := A') f n x.1 x.2⟩
+  toFun x := ⟨KoszulH1.inclLeft (A := A) (A' := A') x.val,
+    map_mem_JpowM (A := A) (A' := A') f n x.val x.property⟩
   map_add' x y := Subtype.ext (by simp [KoszulH1.inclLeft, TensorProduct.add_tmul])
   map_smul' b x := Subtype.ext (by simp [Algebra.smul_def, KoszulH1.inclLeft, map_mul])
 
@@ -398,7 +398,7 @@ private theorem span_image_Tsub (f : Fin r → B) (n : ℕ) :
   ext y
   constructor
   · rintro ⟨x, ⟨z, hz, rfl⟩, rfl⟩
-    exact ⟨z.1, hz, rfl⟩
+    exact ⟨z.val, hz, rfl⟩
   · rintro ⟨z, hz, rfl⟩
     refine ⟨R ⟨z, JpowM_succ_le f n hz⟩, ?_, rfl⟩
     exact ⟨⟨z, JpowM_succ_le f n hz⟩, hz, rfl⟩
@@ -410,7 +410,7 @@ private noncomputable def tgtMapComp (f : Fin r → B) (n : ℕ) :
     (JpowMRestrictB (A := A) (A' := A') f n)
     (by
       intro x hx
-      exact map_mem_JpowM (A := A) (A' := A') f (n+1) x.1 hx)
+      exact map_mem_JpowM (A := A) (A' := A') f (n+1) x.val hx)
   ((Submodule.Quotient.restrictScalarsEquiv B Q').restrictScalars A).toLinearMap ∘ₗ
     g.restrictScalars A
 

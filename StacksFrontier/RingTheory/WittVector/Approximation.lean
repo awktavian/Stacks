@@ -64,7 +64,7 @@ theorem mem_coeffSubring_iff {S : Subring Ω} {x : 𝕎 Ω} :
   constructor
   · rintro ⟨y, rfl⟩ n
     rw [map_coeff]
-    exact (y.coeff n).2
+    exact (y.coeff n).property
   · intro h
     refine ⟨mk p fun n => ⟨x.coeff n, h n⟩, ?_⟩
     ext n

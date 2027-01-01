@@ -163,9 +163,9 @@ def graphToEta
   ((fpowMap f M i).comp ((LinearMap.fst A M N).comp
     (LinearMap.ker (graphMap f d)).subtype)).codRestrict _ (by
       intro x
-      have hx : d x.1.1 = f • x.1.2 := sub_eq_zero.mp x.2
-      refine ⟨mem_fpowSub.mpr ⟨x.1.1, rfl⟩, mem_fpowSub.mpr ⟨x.1.2, ?_⟩⟩
-      change fpowMap f N (i + 1) x.1.2 = fLoc f d (fpowMap f M i x.1.1)
+      have hx : d x.val.1 = f • x.val.2 := sub_eq_zero.mp x.property
+      refine ⟨mem_fpowSub.mpr ⟨x.val.1, rfl⟩, mem_fpowSub.mpr ⟨x.val.2, ?_⟩⟩
+      change fpowMap f N (i + 1) x.val.2 = fLoc f d (fpowMap f M i x.val.1)
       rw [fpowMap_succ]
       simp only [fpowMap_apply, fLoc_zpow_smul, fLoc_toLoc, hx])
 
@@ -175,9 +175,9 @@ lemma graphToEta_surjective
     [AddCommGroup N] [Module A N] (f : A) (hN : IsSMulRegular N f)
     (d : M →ₗ[A] N) (i : ℤ) : Function.Surjective (graphToEta f d i) := by
   intro x
-  obtain ⟨m, hm⟩ := mem_fpowSub.mp x.2.1
+  obtain ⟨m, hm⟩ := mem_fpowSub.mp x.property.1
   have hm' : fpowMap f M i m = x := hm
-  obtain ⟨n, hn⟩ := (fpowMap_mem_fetaTerm_iff f hN d i m).mp (hm' ▸ x.2)
+  obtain ⟨n, hn⟩ := (fpowMap_mem_fetaTerm_iff f hN d i m).mp (hm' ▸ x.property)
   refine ⟨⟨(m, n), sub_eq_zero.mpr hn⟩, Subtype.ext hm'⟩
 
 /-- If `f` acts regularly on `M` and on `N`, then `graphToEta f d i` is injective. -/
@@ -187,13 +187,13 @@ lemma graphToEta_injective
     (hN : IsSMulRegular N f) (d : M →ₗ[A] N) (i : ℤ) :
     Function.Injective (graphToEta f d i) := by
   intro x y hxy
-  have hm : x.1.1 = y.1.1 := fpowMap_injective f hM i (congrArg Subtype.val hxy)
+  have hm : x.val.1 = y.val.1 := fpowMap_injective f hM i (congrArg Subtype.val hxy)
   apply Subtype.ext
   apply Prod.ext hm
   apply hN
-  change f • x.1.2 = f • y.1.2
-  have hx : d x.1.1 = f • x.1.2 := sub_eq_zero.mp x.2
-  have hy : d y.1.1 = f • y.1.2 := sub_eq_zero.mp y.2
+  change f • x.val.2 = f • y.val.2
+  have hx : d x.val.1 = f • x.val.2 := sub_eq_zero.mp x.property
+  have hy : d y.val.1 = f • y.val.2 := sub_eq_zero.mp y.property
   rw [← hx, ← hy, hm]
 
 end EtaPow
@@ -249,7 +249,7 @@ differential of `C`. Use `etaDifferential_val` to evaluate it in the localizatio
 def etaDifferential (f : A) (C : Complex A) (i : ℤ) :
     term f C i →ₗ[A] term f C (i + 1) :=
   ((EtaPow.fLoc f (C.d i (i + 1)).hom).domRestrict (term f C i)).codRestrict _ fun x ↦ by
-    refine ⟨x.2.2, ?_⟩
+    refine ⟨x.property.2, ?_⟩
     change EtaPow.fLoc f (C.d (i + 1) (i + 1 + 1)).hom
       (EtaPow.fLoc f (C.d i (i + 1)).hom x) ∈ EtaPow.fpowSub f (C.X (i + 1 + 1)) (i + 1 + 1)
     rw [Eta.locMap_locMap_eq_zero (Submonoid.powers f) _ _ (hom_d_comp_hom_d C i)]
@@ -329,7 +329,7 @@ Use `etaMapLinear_val` to evaluate it in the localization. -/
 def etaMapLinear (f : A) {C D : Complex A} (g : C ⟶ D) (i : ℤ) :
     term f C i →ₗ[A] term f D i :=
   ((EtaPow.fLoc f (g.f i).hom).domRestrict (term f C i)).codRestrict _ fun x ↦ by
-    refine ⟨localizedMap_mem_power f _ i x.2.1, ?_⟩
+    refine ⟨localizedMap_mem_power f _ i x.property.1, ?_⟩
     have comm := g.comm i (i + 1)
     have comm' : (D.d i (i + 1)).hom ∘ₗ (g.f i).hom =
         (g.f (i + 1)).hom ∘ₗ (C.d i (i + 1)).hom := by
@@ -338,7 +338,7 @@ def etaMapLinear (f : A) {C D : Complex A} (g : C ⟶ D) (i : ℤ) :
     change EtaPow.fLoc f (D.d i (i + 1)).hom
       (EtaPow.fLoc f (g.f i).hom x) ∈ EtaPow.fpowSub f (D.X (i + 1)) (i + 1)
     rw [localizedMap_comp_apply, comm', ← localizedMap_comp_apply]
-    exact localizedMap_mem_power f _ (i + 1) x.2.2
+    exact localizedMap_mem_power f _ (i + 1) x.property.2
 
 /-- The degree-`i` eta map is the restriction of the localized `g.f i`. -/
 @[simp] theorem etaMapLinear_val (f : A) {C D : Complex A} (g : C ⟶ D)
@@ -490,14 +490,14 @@ into the degree-`j` eta term of `D`. -/
 theorem etaHomotopy_mem (f : A) {C D : Complex A} {g k : C ⟶ D}
     (h : Homotopy g k) (j : ℤ) (x : term f C (j + 1)) :
     EtaPow.fLoc f (h.hom (j + 1) j).hom x ∈ term f D j := by
-  refine ⟨powerSubmodule_step f j (localizedMap_mem_power f _ (j + 1) x.2.1), ?_⟩
+  refine ⟨powerSubmodule_step f j (localizedMap_mem_power f _ (j + 1) x.property.1), ?_⟩
   have hmem : ∀ u : C ⟶ D, EtaPow.fLoc f (u.f (j + 1)).hom x ∈
-      EtaPow.fpowSub f (D.X (j + 1)) (j + 1) := fun u => localizedMap_mem_power f _ _ x.2.1
+      EtaPow.fpowSub f (D.X (j + 1)) (j + 1) := fun u => localizedMap_mem_power f _ _ x.property.1
   have hd : EtaPow.fLoc f (h.hom (j + 1 + 1) (j + 1)).hom
       (EtaPow.fLoc f (C.d (j + 1) (j + 1 + 1)).hom x) ∈
       EtaPow.fpowSub f (D.X (j + 1)) (j + 1) :=
     powerSubmodule_step f (j + 1)
-      (localizedMap_mem_power f _ _ x.2.2)
+      (localizedMap_mem_power f _ _ x.property.2)
   change EtaPow.fLoc f (D.d j (j + 1)).hom
     (EtaPow.fLoc f (h.hom (j + 1) j).hom x) ∈
       EtaPow.fpowSub f (D.X (j + 1)) (j + 1)

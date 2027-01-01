@@ -152,8 +152,6 @@ universe u v w x
 open CategoryTheory
 open scoped TensorProduct
 
-set_option maxRecDepth 4096
-
 /-- Finite type is local on the target: it is enough to check it after localizing away from each
 member of a family generating the unit ideal. -/
 private theorem finiteType_of_localization_away

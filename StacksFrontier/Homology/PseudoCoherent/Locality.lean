@@ -126,7 +126,6 @@ noncomputable def mapDerivedCategoryCompHomologyFunctorIso
       mapHomologicalComplexCompHomologyFunctorIso F n ≪≫
       Functor.isoWhiskerRight (DerivedCategory.homologyFunctorFactors C n).symm F)
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Extension of scalars along `algebraMap R S` sends `M` to the base change `S ⊗_R M`. -/
 noncomputable def extendScalarsTensorIso
     {R : Type u} {S : Type u'} [CommRing R] [CommRing S] [Algebra R S]
@@ -208,8 +207,6 @@ lemma localizationAway_isTriangulated {R : Type u} [CommRing R] (g : R) :
 
 attribute [local instance] localizationAway_isTriangulated
 
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
 /-- The `n`-th cohomology of the derived localization of `K` is the localization of the `n`-th
 cohomology of `K`. -/
 noncomputable def localizationAwayHomologyIso {R : Type u} [CommRing R] (g : R)

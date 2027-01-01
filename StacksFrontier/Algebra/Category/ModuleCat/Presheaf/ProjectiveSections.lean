@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.Algebra.Category.ModuleCat.Abelian
+public import Mathlib.Algebra.Category.ModuleCat.LeftResolution
 public import Mathlib.Algebra.Category.ModuleCat.Presheaf.Abelian
 public import Mathlib.Algebra.Category.ModuleCat.Presheaf.EpiMono
 public import Mathlib.Algebra.Category.ModuleCat.Presheaf.Free
@@ -9,6 +10,7 @@ public import Mathlib.Algebra.Homology.QuasiIso
 public import Mathlib.Algebra.Homology.ShortComplex.Abelian
 public import Mathlib.Algebra.Homology.ShortComplex.PreservesHomology
 public import Mathlib.CategoryTheory.Preadditive.Projective.Basic
+public import Mathlib.LinearAlgebra.Finsupp.VectorSpace
 
 /-!
 # Sections of a projective presheaf of modules, and objectwise quasi-isomorphisms
@@ -102,7 +104,7 @@ instance epi_fromFreeUnderlying (P : PresheafOfModules.{u} R) : Epi P.fromFreeUn
 projective, module over the sections of the presheaf of rings. -/
 instance projective_freeObj_obj (F : Cᵒᵖ ⥤ Type u) (X : Cᵒᵖ) :
     Projective ((freeObj (R := R) F).obj X) :=
-  ModuleCat.projective_of_free (Finsupp.basisSingleOne (R := R.obj X) (ι := F.obj X))
+  inferInstanceAs (Projective ((ModuleCat.free (R.obj X)).obj (F.obj X)))
 
 /-- **The sections of a projective presheaf of modules are projective**: if `P` is projective in
 `PresheafOfModules R`, then `P.obj X` is a projective object of `ModuleCat (R.obj X)`. -/

@@ -389,8 +389,7 @@ theorem normal_and_finrank_le_of_surjective_tensorProduct
     intro x hx
     clear hx
     obtain ⟨t, rfl⟩ := hsurj x
-    induction t using TensorProduct.induction_on with
-    | zero => simpa only [map_zero] using (IntermediateField.adjoin K _).zero_mem
+    induction t using TensorProduct.inductionOn with
     | tmul k e =>
       change φ (k ⊗ₜ[F] e) ∈ _
       rw [AlgHom.liftEquiv_tmul]
@@ -431,9 +430,8 @@ theorem ramificationIdx_dvd_finrank_of_isLocalRing
   let : Unique (p.primesOver S) :=
     { default := Ideal.primesOver.mk p q
       uniq P := Subtype.ext (IsLocalRing.eq_maximalIdeal
-        (Ideal.isMaximal_of_isIntegral_of_isMaximal_comap P.1 (by
-          change (P.1.under R).IsMaximal
-          rw [← Ideal.over_def P.1 p]
+        (Ideal.isMaximal_of_isIntegral_of_isMaximal_under (R := R) P.val (by
+          rw [← Ideal.over_def P.val p]
           infer_instance))) }
   have h := Ideal.sum_ramification_inertia_eq_finrank p S
   have heq : q.ramificationIdx R * q.inertiaDeg R = Module.finrank R S := by
@@ -507,8 +505,7 @@ theorem exists_fieldFactor_normal_and_finrank_le
   have hψ : Function.Surjective ψ := by
     intro x
     obtain ⟨t, rfl⟩ := hsurj x
-    induction t using TensorProduct.induction_on with
-    | zero => exact ⟨0, by rw [map_zero, map_zero]⟩
+    induction t using TensorProduct.inductionOn with
     | tmul m n =>
       refine ⟨algebraMap N (H i) n ⊗ₜ[L] m, ?_⟩
       rw [AlgHom.liftEquiv_tmul, Algebra.smul_def, hφ]
@@ -762,7 +759,7 @@ theorem
       (inferInstance : Algebra R (T i)).toSMul := fun i =>
     IsScalarTower.of_algebraMap_eq fun a => by
       apply Subtype.ext
-      exact IsScalarTower.algebraMap_apply K₁ (H (j i)) (F i) a.1
+      exact IsScalarTower.algebraMap_apply K₁ (H (j i)) (F i) a.val
   let : ∀ i, IsScalarTower A R (S i) := fun i =>
     IsScalarTower.of_algebraMap_eq fun a => ((f i).commutes a).symm
   let : ∀ i, IsDiscreteValuationRing.IsExtension R (S i) := fun i =>

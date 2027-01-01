@@ -66,7 +66,7 @@ public structure LiftingInputsAboveExponent (b : Ideal (completedPolynomialAlgeb
   openDuality : ∀ (m e : ℕ) (hm : c ≤ m) (_ : n ≤ m) (hem : e + 2 * c = m)
       (hq : (dualSituation m hm).q₀ ≤ e)
       (M : ANCModule (quotIdeal A I r b) m c)
-      (ϕ : resModule (quotIdeal A I r b) m M.1 →ₗ[quotRing A I r b]
+      (ϕ : resModule (quotIdeal A I r b) m M.val →ₗ[quotRing A I r b]
         powQuot (quotIdeal A I r b) m m),
     ∃ σ' : (dualSituation m hm).H M.dual 0 (e : ℤ),
       (dualSituation m hm).ev M e hq σ'

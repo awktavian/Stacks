@@ -79,33 +79,33 @@ theorem homPresentationShiftIso_precompModuleNatTrans (f : M ⟶ N)
         (precompModuleNatTrans f).app (shift P k) := by
   refine DifferentialGradedModule.Hom.ext_of_grading fun n g => ?_
   set g' : ((homModuleFunctor A B N.rightModule N.leftAction).obj P).grading (n + k) :=
-    ⟨g.1, g.property⟩ with hg'
+    ⟨g.val, g.property⟩ with hg'
   set u := (precompModuleNatTrans f).app P with hu
   set v := (precompModuleNatTrans f).app (shift P k) with hv
   set φM := (homPresentationShiftIso A B M.rightModule M.leftAction P k).hom with hφM
   set φN := (homPresentationShiftIso A B N.rightModule N.leftAction P k).hom with hφN
-  have hmemL : φM.toFun (u.toFun g.1) ∈
+  have hmemL : φM.toFun (u.toFun g.val) ∈
       (homPresentation M (shift P k)).module.grading n :=
-    φM.map_grading n _ (u.map_grading (n + k) g.1 g'.property)
-  have hmemR : v.toFun (φN.toFun g.1) ∈
+    φM.map_grading n _ (u.map_grading (n + k) g.val g'.property)
+  have hmemR : v.toFun (φN.toFun g.val) ∈
       (homPresentation M (shift P k)).module.grading n :=
-    v.map_grading n _ (φN.map_grading n g.1 g.property)
-  have key : (⟨φM.toFun (u.toFun g.1), hmemL⟩ :
+    v.map_grading n _ (φN.map_grading n g.val g.property)
+  have key : (⟨φM.toFun (u.toFun g.val), hmemL⟩ :
         (homPresentation M (shift P k)).module.grading n) =
-      ⟨v.toFun (φN.toFun g.1), hmemR⟩ := by
+      ⟨v.toFun (φN.toFun g.val), hmemR⟩ := by
     apply ((homPresentation M (shift P k)).homogeneousEquiv n).injective
     refine homogeneousMap_ext fun p x => ?_
     have hL : (((homPresentation M (shift P k)).homogeneousEquiv n
-          ⟨φM.toFun (u.toFun g.1), hmemL⟩).1 x : P.M) =
-        ((homPresentation N P).homogeneousEquiv (n + k) g').1 (f.rightHom.toFun (x : _)) := by
+          ⟨φM.toFun (u.toFun g.val), hmemL⟩).val x : P.M) =
+        ((homPresentation N P).homogeneousEquiv (n + k) g').val (f.rightHom.toFun (x : _)) := by
       refine (homPresentationShiftIso_apply A B M.rightModule M.leftAction P k n p
         (u.gradedMap (n + k) g') x).trans ?_
       exact precompModuleNatTrans_homogeneousEquiv_apply f P (n + k) g' (x : _)
     have hR : (((homPresentation M (shift P k)).homogeneousEquiv n
-          ⟨v.toFun (φN.toFun g.1), hmemR⟩).1 x : P.M) =
-        ((homPresentation N P).homogeneousEquiv (n + k) g').1 (f.rightHom.toFun (x : _)) := by
+          ⟨v.toFun (φN.toFun g.val), hmemR⟩).val x : P.M) =
+        ((homPresentation N P).homogeneousEquiv (n + k) g').val (f.rightHom.toFun (x : _)) := by
       refine (precompModuleNatTrans_homogeneousEquiv_apply f (shift P k) n
-        ⟨φN.toFun g.1, φN.map_grading n g.1 g.property⟩ (x : _)).trans ?_
+        ⟨φN.toFun g.val, φN.map_grading n g.val g.property⟩ (x : _)).trans ?_
       exact homPresentationShiftIso_apply A B N.rightModule N.leftAction P k n p g'
         (f.rightHom.gradedMap p x)
     exact hL.trans hR.symm

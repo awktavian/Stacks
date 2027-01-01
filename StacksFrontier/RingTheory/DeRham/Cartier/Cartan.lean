@@ -92,8 +92,8 @@ theorem deRhamDifferential_lie_pow (i m : ℕ) (x : ⋀[B]^i (Ω[B⁄A])) :
   induction m generalizing x with
   | zero => rfl
   | succ m ih =>
-      rw [pow_succ', Module.End.mul_apply, deRhamDifferential_lie, ih, pow_succ',
-        Module.End.mul_apply]
+      rw [pow_succ', mul_apply_eq_comp, deRhamDifferential_lie, ih, pow_succ',
+        mul_apply_eq_comp]
 
 /-- The powers of `L_θ` preserve closed forms. -/
 theorem deRhamDifferential_lie_pow_eq_zero (i m : ℕ) (x : ⋀[B]^i (Ω[B⁄A]))
@@ -107,12 +107,12 @@ theorem lie_pow_eq_deRhamDifferential (i m : ℕ) (x : ⋀[B]^(i + 1) (Ω[B⁄A]
     (hx : deRhamDifferential (A := A) (i + 1) x = 0) :
     (lie A θ (i + 1) ^ (m + 1)) x =
       deRhamDifferential (A := A) i ((lie A θ i ^ m) (contraction θ i x)) := by
-  rw [deRhamDifferential_lie_pow, pow_succ, Module.End.mul_apply, lie_succ_eq_of_closed A θ i x hx]
+  rw [deRhamDifferential_lie_pow, pow_succ, mul_apply_eq_comp, lie_succ_eq_of_closed A θ i x hx]
 
 /-- The powers `L_θ^m`, `m ≥ 1`, kill closed functions. -/
 theorem lie_pow_zero_eq_zero_of_closed (m : ℕ) (x : ⋀[B]^0 (Ω[B⁄A]))
     (hx : deRhamDifferential (A := A) 0 x = 0) : (lie A θ 0 ^ (m + 1)) x = 0 := by
-  rw [pow_succ, Module.End.mul_apply, lie_zero_eq_zero_of_closed A θ x hx, map_zero]
+  rw [pow_succ, mul_apply_eq_comp, lie_zero_eq_zero_of_closed A θ x hx, map_zero]
 
 /-- In degree zero, `ι_θ (e ∧ ξ) = θ(e) ξ`. -/
 private theorem contraction_wedgeLeft_zero_apply (e : Ω[B⁄A]) (ξ : ⋀[B]^0 (Ω[B⁄A])) :
@@ -176,7 +176,7 @@ theorem lie_pow_pow_char_smul (i m : ℕ) (c : B) (ξ : ⋀[B]^i (Ω[B⁄A])) :
     (lie A θ i ^ m) (c ^ p • ξ) = c ^ p • (lie A θ i ^ m) ξ := by
   induction m with
   | zero => rfl
-  | succ m ih => rw [pow_succ', Module.End.mul_apply, Module.End.mul_apply, ih, lie_pow_char_smul]
+  | succ m ih => rw [pow_succ', mul_apply_eq_comp, mul_apply_eq_comp, ih, lie_pow_char_smul]
 
 end CharP
 

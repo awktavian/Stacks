@@ -78,8 +78,7 @@ theorem triangleOfSESδ_comp_natTrans_map :
           Q.map ((Ψ.commShiftIso (1 : ℤ)).hom.app S.X₁) :=
       (Q.map_comp _ _).symm.trans ((congrArg Q.map he₃).symm.trans (Q.map_comp _ _))
     rw [hed, Q.map_comp, Category.assoc, reassoc_of% (descShortComplex_triangleOfSESδ hΨS), e₂]
-    exact ((reassoc_of% h₃) _).trans ((Category.assoc _ _ _).trans
-      (congrArg (_ ≫ ·) (Category.assoc _ _ _).symm))
+    exact ((reassoc_of% h₃) _).trans (congrArg (_ ≫ ·) (Category.assoc _ _ _).symm)
   have hR : Q.map (Ψ.map (CochainComplex.mappingCone.descShortComplex S)) ≫ σ.app S.X₃ ≫
         G.map (triangleOfSESδ hS) ≫ (G.commShiftIso (1 : ℤ)).hom.app (Q.obj S.X₁) =
       σ.app (CochainComplex.mappingCone S.f) ≫
@@ -87,7 +86,6 @@ theorem triangleOfSESδ_comp_natTrans_map :
           ((Q ⋙ G).commShiftIso (1 : ℤ)).hom.app S.X₁ := by
     rw [reassoc_of% hnat₃, ← G.map_comp_assoc, descShortComplex_triangleOfSESδ hS, e₁,
       G.map_comp_assoc]
-    rfl
   refine hL.trans (Eq.trans ?_ hR.symm)
   refine (congrArg (Q.map (Ψ.map (CochainComplex.mappingCone.triangle S.f).mor₃) ≫ ·)
     (NatTrans.shift_app_comm σ (1 : ℤ) S.X₁)).trans ?_

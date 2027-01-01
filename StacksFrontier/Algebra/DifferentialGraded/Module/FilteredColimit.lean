@@ -8,6 +8,7 @@ public import Mathlib.Algebra.Category.Grp.FilteredColimits
 public import StacksFrontier.Algebra.DifferentialGraded.Module.CochainComplex
 public import StacksFrontier.Algebra.DifferentialGraded.Module.Homotopy
 public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.GoodDifferentialGradedResolutionColimit
+import StacksFrontier.Homology.HomologyColimit
 
 /-!
 # Filtered colimits of differential graded modules
@@ -63,7 +64,7 @@ theorem quasiIso_ι_of_isColimit (G : Jdx ⥤ HomologicalComplex B cs)
     (j : Jdx) : QuasiIso (c.ι.app j) := by
   rw [quasiIso_iff_isIso_homologyMap]
   intro i
-  have := SequentialColimit.preservesColimitsOfShape_homologyFunctor (B := B) (J := Jdx) cs i
+  have := Stacks.HomologyColimit.preservesColimitsOfShape_homologyFunctor (A := B) (J := Jdx) cs i
   have hec : (G ⋙ HomologicalComplex.homologyFunctor B cs i).IsEventuallyConstantFrom j :=
     fun _ f ↦ (quasiIso_iff_isIso_homologyMap (G.map f)).mp (hG f) i
   exact hec.isIso_ι_of_isColimit (isColimitOfPreserves _ hc)
@@ -78,7 +79,7 @@ theorem quasiIso_of_isColimit {G G' : Jdx ⥤ HomologicalComplex B cs} (τ : G �
     QuasiIso φ := by
   rw [quasiIso_iff_isIso_homologyMap]
   intro i
-  have := SequentialColimit.preservesColimitsOfShape_homologyFunctor (B := B) (J := Jdx) cs i
+  have := Stacks.HomologyColimit.preservesColimitsOfShape_homologyFunctor (A := B) (J := Jdx) cs i
   let H := HomologicalComplex.homologyFunctor B cs i
   have hτH : ∀ j, IsIso ((Functor.whiskerRight τ H).app j) := fun j =>
     (quasiIso_iff_isIso_homologyMap (τ.app j)).mp (hτ j) i
@@ -297,7 +298,7 @@ theorem addHom_ext {G : Type u} [AddCommGroup G] {φ ψ : carrier T →+ G}
 
 /-- The homogeneous part of degree `n` of a term maps into that of the colimit. -/
 def germGrading (j : J) (n : ℤ) : (T.obj j).grading n →+ grading T n where
-  toFun x := ⟨germ T j x, germ_mem_grading T x.2⟩
+  toFun x := ⟨germ T j x, germ_mem_grading T x.property⟩
   map_zero' := Subtype.ext (germ_zero T j)
   map_add' x y := Subtype.ext (germ_add T j x y)
 

@@ -487,7 +487,6 @@ private abbrev tensorChangeElement
   HomologicalComplex.ιMapBifunctor M N (moduleTensorChange.{uA, uB, v} f) (.up ℤ)
     i j q h (moduleTensorElement.{uA, uB, v} f (M.X i) (N.X j) x n)
 
-set_option backward.isDefEq.respectTransparency false in
 private lemma tensorChangeAssociator_hom_element
     {A : Type uA} {B : Type uB} {C : Type uC} [CommRing A] [CommRing B] [CommRing C]
     (f : A →+* B) (g : B →+* C)
@@ -546,7 +545,6 @@ private lemma tensorChangeAssociator_hom_element
   rw [moduleTensorChangeAssociator_hom_tmul]
   rfl
 
-set_option backward.isDefEq.respectTransparency false in
 private def tensorChangeComparison
     {A : Type uA} {B : Type uB} [CommRing A] [CommRing B] (f : A →+* B)
     (N : CochainComplex (ModuleCat.{max v uA uB} B) ℤ) :
@@ -554,7 +552,6 @@ private def tensorChangeComparison
       extendScalarsLarge.{v, uA, uB} f ⋙ tensorRightLarge.{uB, max v uA} N :=
   Iso.refl _
 
-set_option backward.isDefEq.respectTransparency false in
 private lemma tensorChange_map_element
     {A : Type uA} {B : Type uB} [CommRing A] [CommRing B] (f : A →+* B)
     {M M' : CochainComplex (ModuleCat.{max v uA uB} A) ℤ}
@@ -637,7 +634,6 @@ variable {C₁ C₂ C₁₂ C₂₃ C₃ C₄ : Type*}
 
 omit [HasGoodTrifunctor₁₂Obj F₁₂ G K₁ K₂ K₃ c₁₂ c₄]
   [HasGoodTrifunctor₁₂Obj F₁₂ G L₁ K₂ K₃ c₁₂ c₄] in
-set_option backward.isDefEq.respectTransparency false in
 private lemma ι₁₂_map (i₁ : ι₁) (i₂ : ι₂) (i₃ : ι₃) (j : ι₄)
     (h : ComplexShape.r c₁ c₂ c₃ c₁₂ c₄ (i₁, i₂, i₃) = j) :
     mapBifunctor₁₂.ι F₁₂ G K₁ K₂ K₃ c₁₂ c₄ i₁ i₂ i₃ j h ≫
@@ -652,7 +648,6 @@ private lemma ι₁₂_map (i₁ : ι₁) (i₂ : ι₂) (i₃ : ι₃) (j : ι�
 
 omit [DecidableEq ι₁₂] [HasGoodTrifunctor₂₃Obj F G₂₃ K₁ K₂ K₃ c₁₂ c₂₃ c₄]
   [HasGoodTrifunctor₂₃Obj F G₂₃ L₁ K₂ K₃ c₁₂ c₂₃ c₄] in
-set_option backward.isDefEq.respectTransparency false in
 private lemma ι₂₃_map (i₁ : ι₁) (i₂ : ι₂) (i₃ : ι₃) (j : ι₄)
     (h : ComplexShape.r c₁ c₂ c₃ c₁₂ c₄ (i₁, i₂, i₃) = j) :
     mapBifunctor₂₃.ι F G₂₃ K₁ K₂ K₃ c₁₂ c₂₃ c₄ i₁ i₂ i₃ j h ≫
@@ -668,7 +663,6 @@ private lemma ι₂₃_map (i₁ : ι₁) (i₂ : ι₂) (i₃ : ι₃) (j : ι�
   simp only [← assoc, NatTrans.naturality]
   rw [CategoryTheory.Functor.map_id, comp_id]
 
-set_option backward.isDefEq.respectTransparency false in
 private lemma mapBifunctorAssociator_hom_naturality₁ :
     mapBifunctorMap (mapBifunctorMap φ (𝟙 K₂) F₁₂ c₁₂) (𝟙 K₃) G c₄ ≫
       (mapBifunctorAssociator associator L₁ K₂ K₃ c₁₂ c₂₃ c₄).hom =
@@ -682,7 +676,6 @@ private lemma mapBifunctorAssociator_hom_naturality₁ :
   exact (reassoc_of% this) _
 end AssociatorNaturality
 
-set_option backward.isDefEq.respectTransparency false in
 private lemma tensorChangeAssociator_naturality
     {A : Type uA} {B : Type uB} {C : Type uC} [CommRing A] [CommRing B] [CommRing C]
     (f : A →+* B) (g : B →+* C)
@@ -759,7 +752,6 @@ private lemma isIso_map_of_quasiIso {R : Type uR} {S : Type uS} [CommRing R] [Co
   exact IsIso.of_isIso_comp_right _ (Y.alphaF.app M)
 
 
-set_option backward.isDefEq.respectTransparency false in
 private lemma directTensorComparison_inv_element
     {A : Type uA} {B : Type uB} [CommRing A] [CommRing B] {f : A →+* B}
     {N : CochainComplex (ModuleCat.{max v uA uB} B) ℤ}
@@ -888,7 +880,6 @@ private lemma ordinaryAssociatorIso_hom_element
   rw [h5]
   exact directTensorComparison_inv_element U _ _ _ _ _ _ _
 
-set_option backward.isDefEq.respectTransparency false in
 private def extendScalarsIdIso {C : Type uC} [CommRing C]
     (L : CochainComplex (ModuleCat.{max v uC} C) ℤ) :
     L ≅ (extendScalarsLarge.{v, uC, uC} (RingHom.id C)).obj L :=
@@ -896,7 +887,6 @@ private def extendScalarsIdIso {C : Type uC} [CommRing C]
     (fun k => ((ModuleCat.extendScalarsId.{uC, v} C).app (L.X k)).symm)
     (fun k k' _ => ((ModuleCat.extendScalarsId.{uC, v} C).inv.naturality (L.d k k')).symm)
 
-set_option backward.isDefEq.respectTransparency false in
 private def tensorChangeSwap {B : Type uB} {C : Type uC} [CommRing B] [CommRing C] (g : B →+* C)
     (P : CochainComplex (ModuleCat.{max v uB uC} B) ℤ)
     (L : CochainComplex (ModuleCat.{max v uB uC} C) ℤ) :
@@ -1001,7 +991,6 @@ attribute [local instance] ModuleCat.liftedModuleMonoidalStruct
   ModuleCat.liftedModuleMonoidal ModuleCat.liftedModuleMonoidalPreadditive
   ModuleCat.liftedModuleMonoidalClosed
 
-set_option backward.isDefEq.respectTransparency false in
 private lemma kFlat_tensorObj (X Y : CochainComplex (ModuleCat.{max v uA} R) ℤ)
     (hX : CochainComplex.KFlat.{uA, v} X)
     (hY : CochainComplex.KFlat.{uA, v} Y) :
@@ -1026,7 +1015,6 @@ private lemma kFlat_tensorObj (X Y : CochainComplex (ModuleCat.{max v uA} R) ℤ
     (hY _ (hX M hM))
 end KFlatTensor
 
-set_option backward.isDefEq.respectTransparency false in
 private lemma tensorChangeAssociator_hom_element'
     {A : Type uA} {B : Type uB} {C : Type uC} [CommRing A] [CommRing B] [CommRing C]
     (f : A →+* B) (g : B →+* C)
@@ -1043,7 +1031,6 @@ private lemma tensorChangeAssociator_hom_element'
   subst h₁
   exact tensorChangeAssociator_hom_element.{uA, uB, uC, v} f g M N K i j k q h x n l
 
-set_option backward.isDefEq.respectTransparency false in
 private lemma tensorChangeAssociator_inv_element
     {A : Type uA} {B : Type uB} {C : Type uC} [CommRing A] [CommRing B] [CommRing C]
     (f : A →+* B) (g : B →+* C)
@@ -1121,7 +1108,6 @@ private lemma ordinaryInterchangeIso_hom_element
   exact directTensorComparison_inv_element V _ _ _ _ _ _ _
 
 
-set_option backward.isDefEq.respectTransparency false in
 private lemma kFlat_directTensor_obj {A : Type uA} {B : Type uB} [CommRing A] [CommRing B]
     {f : A →+* B} {N : CochainComplex (ModuleCat.{max w uA uB} B) ℤ}
     (T : DerivedTensorChangeOfRings.{uA, uB, w} f N)
@@ -1157,10 +1143,6 @@ private lemma isLeftDerivedFunctor_comp_iso {C D H : Type*} [Category C] [Catego
   exact Functor.IsLeftDerivedFunctor.isRightKanExtension F α W
 
 
-set_option backward.isDefEq.respectTransparency false in
--- The statement is a deep nest of `let`s and existential quantifiers, and the
--- default transparency setting makes the elaborator refuse the projections of
--- the two iterated constructions.
 /-- Canonical associativity of derived change of rings, with its signed interchange. The
 ordinary maps send `(x ⊗ n) ⊗ k` to `x ⊗ (n ⊗ k)` and to `(-1)^(deg n * deg k) (x ⊗ k) ⊗ n`,
 respectively. These equations and the specified counits of `DerivedTensorChangeOfRings` fix the

@@ -210,13 +210,14 @@ theorem iSup_twistAway_eq_top (d : ℕ) :
   induction z using Localization.induction_on with
   | H y =>
     obtain ⟨x, s⟩ := y
-    obtain ⟨m, hm⟩ := s.2
+    obtain ⟨m, hm⟩ := s.property
     have hs : s = ⟨f ^ m, Submonoid.pow_mem _ (Submonoid.mem_powers f) m⟩ := Subtype.ext hm.symm
     subst hs
     rw [mk_eq_algebraMap_mul, ← DirectSum.sum_support_decompose 𝒜 x, map_sum, Finset.sum_mul]
     refine Submodule.sum_mem _ fun e _ => ?_
     rw [← mk_eq_algebraMap_mul]
-    exact Submodule.mem_iSup_of_mem _ (mem_twistAway_mk 𝒜 (d := d) (DirectSum.decompose 𝒜 x e).2)
+    exact Submodule.mem_iSup_of_mem _ (mem_twistAway_mk 𝒜 (d := d)
+        (DirectSum.decompose 𝒜 x e).property)
 
 /-! ### Independence of the powers -/
 
@@ -271,7 +272,7 @@ theorem linearIndependent_coe_awayUnit_zpow (hf : f ∈ 𝒜 d) (hd : d ≠ 0) :
       zero_mul, zero_mul]
   rw [IsLocalization.map_eq_zero_iff (Submonoid.powers f)] at hzero
   obtain ⟨t, hp⟩ := hzero
-  obtain ⟨p, hpt⟩ := t.2
+  obtain ⟨p, hpt⟩ := t.property
   rw [← hpt, Finset.mul_sum] at hp
   have hdeg : ∀ n ∈ s, f ^ p * (num n * f ^ (J - jj n) * f ^ a n) ∈ 𝒜 ((p + J + a n) * d) := by
     intro n hn

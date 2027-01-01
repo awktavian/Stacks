@@ -275,9 +275,9 @@ public theorem surjective_degreeZeroHomology_oddVariableExtension
   intro q
   obtain ⟨x, rfl⟩ := Submodule.mkQ_surjective _ q
   have hx := (OddVariableExtension.mem_grade_iff 𝒜 1 0 x).mp x.property
-  refine ⟨Submodule.Quotient.mk ⟨x.1.fst, hx.1⟩, ?_⟩
+  refine ⟨Submodule.Quotient.mk ⟨x.val.fst, hx.1⟩, ?_⟩
   rw [Submodule.mkQ_apply, toExtensionOnDegreeZeroHomology_mk]
-  exact congrArg _ (Subtype.ext (degreeZero_eq_inclusion 𝒜 x.1 x.property).symm)
+  exact congrArg _ (Subtype.ext (degreeZero_eq_inclusion 𝒜 x.val x.property).symm)
 
 end DividedPowers.TateResolution
 

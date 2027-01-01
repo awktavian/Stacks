@@ -176,7 +176,7 @@ def unflipMap {Y Y' : DifferentialGradedModule.{u, u, u} (oppAlgebra A)} (f : Y 
 in the double graded opposite on the flip. -/
 theorem leftActionTotal_unflip (Y : DifferentialGradedModule.{u, u, u} (oppAlgebra A)) {m n : ℤ}
     {a : A.A} (ha : a ∈ A.grading m) {y : Y.M} (hy : y ∈ Y.grading n) :
-    leftActionTotal A (degreeZero R R) (unflip Y).rightModule (unflip Y).leftAction.1 a y =
+    leftActionTotal A (degreeZero R R) (unflip Y).rightModule (unflip Y).leftAction.val a y =
       oppLeftActionRingHom Y ((oppOppHom A).toAlgebraHom a) y := by
   have h1 := leftActionTotal_eq_action_v (unflip Y) (⟨a, ha⟩ : A.grading m)
     (⟨y, hy⟩ : (unflip Y).rightModule.grading n)

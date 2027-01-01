@@ -86,13 +86,13 @@ theorem exists_forall_mem_pow_mul_eq_zero_of_fg {K J : Ideal A} (hK : K.FG)
   obtain ⟨s, hs⟩ := hK
   have hsub : ∀ a ∈ s, a ∈ K := fun a ha ↦ hs ▸ Ideal.subset_span ha
   choose N hN using fun (a : A) (ha : a ∈ s) ↦ h a (hsub a ha)
-  refine ⟨s.attach.sup fun a ↦ N a.1 a.2, fun c hc a ha ↦ ?_⟩
+  refine ⟨s.attach.sup fun a ↦ N a.val a.property, fun c hc a ha ↦ ?_⟩
   rw [← hs] at ha
   rw [mul_comm]
   refine mul_eq_zero_of_mem_span (fun b hb ↦ ?_) a ha
   rw [mul_comm]
   refine hN b hb c (Ideal.pow_le_pow_right ?_ hc)
-  exact Finset.le_sup (f := fun z : {z // z ∈ s} ↦ N z.1 z.2) (Finset.mem_attach s ⟨b, hb⟩)
+  exact Finset.le_sup (f := fun z : {z // z ∈ s} ↦ N z.val z.property) (Finset.mem_attach s ⟨b, hb⟩)
 
 /-- Over a Noetherian ring, a ring map whose kernel is annihilated element by element by powers
 of `J` has its whole kernel annihilated by a single power of `J`. -/

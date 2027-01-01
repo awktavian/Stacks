@@ -79,7 +79,7 @@ lemma variableKoszulContractAt_termBasis_zero_of_mem
     (A : Type u) [CommRing A] (E : Type v) [LinearOrder E]
     (e : E) (q : ℕ)
     (p : (E →₀ ℕ) × {s : Finset E // s.card = q + 1})
-    (he : e ∈ p.2.1) :
+    (he : e ∈ p.2.val) :
     variableKoszulContractAt A E e (q + 1)
       (variableKoszulTermBasis A E (q + 1) p) = 0 := by
   rw [variableKoszulContractAt_termBasis,
@@ -91,10 +91,10 @@ lemma variableKoszulContractAt_termBasis_zero_of_mem'
     (A : Type u) [CommRing A] (E : Type v) [LinearOrder E]
     (e : E) (j : ℕ)
     (p : (E →₀ ℕ) × {s : Finset E // s.card = j})
-    (he : e ∈ p.2.1) :
+    (he : e ∈ p.2.val) :
     variableKoszulContractAt A E e j (variableKoszulTermBasis A E j p) = 0 := by
   cases j with
-  | zero => simp [Finset.card_eq_zero.mp p.2.2] at he
+  | zero => simp [Finset.card_eq_zero.mp p.2.property] at he
   | succ j =>
     exact variableKoszulContractAt_termBasis_zero_of_mem A E e j p he
 
@@ -120,15 +120,15 @@ lemma variableKoszulContractAt_d_termBasis_of_mem
     (A : Type u) [CommRing A] (E : Type v) [LinearOrder E]
     (e : E) (q : ℕ)
     (p : (E →₀ ℕ) × {s : Finset E // s.card = q + 1})
-    (he : e ∈ p.2.1) :
+    (he : e ∈ p.2.val) :
     variableKoszulContractAt A E e q
         (Koszul.d (variableKoszulDual A E) q
           (variableKoszulTermBasis A E (q + 1) p)) =
       variableKoszulTermBasis A E (q + 1) p := by
   classical
-  let k : Fin (q + 1) := (p.2.1.orderIsoOfFin p.2.2).symm ⟨e, he⟩
-  have hk : p.2.1.orderEmbOfFin p.2.2 k = e := by
-    rw [← p.2.1.coe_orderIsoOfFin_apply]
+  let k : Fin (q + 1) := (p.2.val.orderIsoOfFin p.2.property).symm ⟨e, he⟩
+  have hk : p.2.val.orderEmbOfFin p.2.property k = e := by
+    rw [← p.2.val.coe_orderIsoOfFin_apply]
     simp [k]
   rw [variableKoszul_d_termBasis, map_sum, Finset.sum_eq_single k]
   · rw [map_smul]
@@ -153,9 +153,9 @@ lemma variableKoszulContractAt_d_termBasis_of_mem
             (ι := E)).exteriorPower (q + 1) p.2 := by rw [hw]
       _ = _ := (variableKoszulTermBasis_apply A E (q + 1) p).symm
   · intro k' hk' hne
-    have hne' : e ≠ p.2.1.orderEmbOfFin p.2.2 k' := fun h =>
-      hne ((p.2.1.orderEmbOfFin p.2.2).injective (h.symm.trans hk.symm))
-    have heerase : e ∈ (variableEraseIndex p.2 k').1 :=
+    have hne' : e ≠ p.2.val.orderEmbOfFin p.2.property k' := fun h =>
+      hne ((p.2.val.orderEmbOfFin p.2.property).injective (h.symm.trans hk.symm))
+    have heerase : e ∈ (variableEraseIndex p.2 k').val :=
       Finset.mem_erase.mpr ⟨hne', he⟩
     rw [map_smul, variableKoszulContractAt_termBasis_zero_of_mem' A E e q _ heerase]
     simp
@@ -167,7 +167,7 @@ lemma variableKoszulContractAt_homotopy_termBasis_of_mem
     (A : Type u) [CommRing A] (E : Type v) [LinearOrder E]
     (e : E) (q : ℕ)
     (p : (E →₀ ℕ) × {s : Finset E // s.card = q + 1})
-    (he : e ∈ p.2.1) :
+    (he : e ∈ p.2.val) :
     Koszul.d (variableKoszulDual A E) (q + 1)
         (variableKoszulContractAt A E e (q + 1)
           (variableKoszulTermBasis A E (q + 1) p)) +
@@ -184,7 +184,7 @@ lemma variableKoszulContractAt_d_termBasis_of_not_mem
     (A : Type u) [CommRing A] (E : Type v) [LinearOrder E]
     (e : E) (q : ℕ)
     (p : (E →₀ ℕ) × {s : Finset E // s.card = q + 1})
-    (he : e ∉ p.2.1) :
+    (he : e ∉ p.2.val) :
     variableKoszulContractAt A E e q
         (Koszul.d (variableKoszulDual A E) q
           (variableKoszulTermBasis A E (q + 1) p)) =
@@ -198,8 +198,8 @@ lemma variableKoszulContractAt_d_termBasis_of_not_mem
     variableKoszul_d_exteriorBasis, map_sum, Finset.smul_sum]
   apply Finset.sum_congr rfl
   intro k _
-  let f := p.2.1.orderEmbOfFin p.2.2 k
-  have hef : e ≠ f := fun h => he (h ▸ p.2.1.orderEmbOfFin_mem p.2.2 k)
+  let f := p.2.val.orderEmbOfFin p.2.property k
+  have hef : e ≠ f := fun h => he (h ▸ p.2.val.orderEmbOfFin_mem p.2.property k)
   rw [map_smul, variableKoszulContractAt_termBasis]
   simp only [MvPolynomial.coe_basisMonomials]
   have hmon : MvPolynomial.monomial (p.1 + Finsupp.single f 1) (1 : A) =
@@ -218,7 +218,7 @@ lemma variableKoszulContractAt_homotopy_termBasis_of_not_mem
     (A : Type u) [CommRing A] (E : Type v) [LinearOrder E]
     (e : E) (q : ℕ)
     (p : (E →₀ ℕ) × {s : Finset E // s.card = q + 1})
-    (he : e ∉ p.2.1) (hm : p.1 e ≠ 0) :
+    (he : e ∉ p.2.val) (hm : p.1 e ≠ 0) :
     Koszul.d (variableKoszulDual A E) (q + 1)
         (variableKoszulContractAt A E e (q + 1)
           (variableKoszulTermBasis A E (q + 1) p)) +
@@ -246,12 +246,12 @@ lemma variableKoszulContractAt_homotopy_termBasis_of_not_mem
         (p.1 - Finsupp.single e 1 + Finsupp.single e 1) (1 : A) := by
           simp [MvPolynomial.monomial_add_single]
     _ = MvPolynomial.monomial p.1 (1 : A) := by
-      rw [variableExponent_sub_single_add p.1 e hm]
+      rw [Finsupp.sub_add_single_one_cancel hm]
 
 /-- If `e ∉ s`, the multidegree of `(m, s)` at `e` is `m e`. -/
 lemma variableKoszulMultidegree_apply_of_not_mem {E : Type v}
     (j : ℕ) (p : (E →₀ ℕ) × {s : Finset E // s.card = j})
-    (e : E) (he : e ∉ p.2.1) : variableKoszulMultidegree j p e = p.1 e := by
+    (e : E) (he : e ∉ p.2.val) : variableKoszulMultidegree j p e = p.1 e := by
   classical
   simp [variableKoszulMultidegree, Finsupp.single_apply,
     Finset.sum_ite_eq', he]
@@ -260,7 +260,7 @@ lemma variableKoszulMultidegree_apply_of_not_mem {E : Type v}
 lemma variableKoszulMultidegree_coefficient_ne_zero_of_not_mem
     {E : Type v} (j : ℕ)
     (p : (E →₀ ℕ) × {s : Finset E // s.card = j})
-    (e : E) (he : e ∉ p.2.1)
+    (e : E) (he : e ∉ p.2.val)
     (hα : variableKoszulMultidegree j p e ≠ 0) : p.1 e ≠ 0 := by
   rwa [variableKoszulMultidegree_apply_of_not_mem j p e he] at hα
 
@@ -278,7 +278,7 @@ lemma variableKoszulContractAt_homotopy_termBasis_of_multidegree
         (Koszul.d (variableKoszulDual A E) q
           (variableKoszulTermBasis A E (q + 1) p)) =
       variableKoszulTermBasis A E (q + 1) p := by
-  by_cases he : e ∈ p.2.1
+  by_cases he : e ∈ p.2.val
   · exact variableKoszulContractAt_homotopy_termBasis_of_mem A E e q p he
   · exact variableKoszulContractAt_homotopy_termBasis_of_not_mem A E e q p he
       (variableKoszulMultidegree_coefficient_ne_zero_of_not_mem (q + 1) p e he hα)
@@ -294,7 +294,7 @@ noncomputable def variableKoszulChosenContract
     if h : variableKoszulMultidegree j p = 0 then 0 else
       variableKoszulContractAt A E
         ((variableKoszulMultidegree j p).support.min'
-          (Finset.nonempty_iff_ne_empty.mpr
+          (Finset.ne_empty_iff_nonempty.mp
             (mt Finsupp.support_eq_empty.mp h))) j
         (variableKoszulTermBasis A E j p))
 
@@ -306,7 +306,7 @@ lemma variableKoszulChosenContract_termBasis
       if h : variableKoszulMultidegree j p = 0 then 0 else
         variableKoszulContractAt A E
           ((variableKoszulMultidegree j p).support.min'
-            (Finset.nonempty_iff_ne_empty.mpr
+            (Finset.ne_empty_iff_nonempty.mp
               (mt Finsupp.support_eq_empty.mp h))) j
           (variableKoszulTermBasis A E j p) :=
   Module.Basis.constr_basis _ _ _ _
@@ -320,7 +320,7 @@ lemma variableKoszulChosenContract_termBasis_eq_at
     variableKoszulChosenContract A E j (variableKoszulTermBasis A E j p) =
       variableKoszulContractAt A E
         ((variableKoszulMultidegree j p).support.min'
-          (Finset.nonempty_iff_ne_empty.mpr
+          (Finset.ne_empty_iff_nonempty.mp
             (mt Finsupp.support_eq_empty.mp hα))) j
         (variableKoszulTermBasis A E j p) := by
   rw [variableKoszulChosenContract_termBasis]
@@ -334,7 +334,7 @@ lemma variableKoszulChosenContract_d_termBasis_eq_at
     (p : (E →₀ ℕ) × {s : Finset E // s.card = q + 1})
     (hα : variableKoszulMultidegree (q + 1) p ≠ 0) :
     let e := (variableKoszulMultidegree (q + 1) p).support.min'
-      (Finset.nonempty_iff_ne_empty.mpr
+      (Finset.ne_empty_iff_nonempty.mp
         (mt Finsupp.support_eq_empty.mp hα))
     variableKoszulChosenContract A E q
         (Koszul.d (variableKoszulDual A E) q
@@ -357,7 +357,7 @@ lemma variableKoszulMultidegree_degree {E : Type v}
     (p : (E →₀ ℕ) × {s : Finset E // s.card = j}) :
     (variableKoszulMultidegree j p).degree = p.1.degree + j := by
   classical
-  simp [variableKoszulMultidegree, map_add, map_sum, p.2.2]
+  simp [variableKoszulMultidegree, map_add, map_sum, p.2.property]
 
 /-- In positive exterior degree, the multidegree of a basis element is nonzero. -/
 lemma variableKoszulMultidegree_ne_zero {E : Type v}
@@ -384,7 +384,7 @@ lemma variableKoszulChosenContract_homotopy_termBasis
   let α := variableKoszulMultidegree (q + 1) p
   have hα : α ≠ 0 := variableKoszulMultidegree_ne_zero (q + 1) (by omega) p
   have hs : α.support.Nonempty :=
-    Finset.nonempty_iff_ne_empty.mpr (mt Finsupp.support_eq_empty.mp hα)
+    Finset.ne_empty_iff_nonempty.mp (mt Finsupp.support_eq_empty.mp hα)
   let e := α.support.min' hs
   have he : α e ≠ 0 := Finsupp.mem_support_iff.mp (Finset.min'_mem _ _)
   rw [variableKoszulChosenContract_termBasis_eq_at A E (q + 1) p hα,
@@ -419,7 +419,7 @@ noncomputable def variableKoszulFiltration
     Submodule A (⋀[MvPolynomial E A]^j (E →₀ MvPolynomial E A)) :=
   Submodule.span A
     (Set.range (fun p : {p : (E →₀ ℕ) × {s : Finset E // s.card = j} //
-      n ≤ p.1.degree} ↦ variableKoszulTermBasis A E j p.1))
+      n ≤ p.1.degree} ↦ variableKoszulTermBasis A E j p.val))
 
 /-- An `A`-linear map sending the basis elements of degree at least `n` into a filtration step
 sends that filtration step of the source into it. -/
@@ -433,7 +433,7 @@ private theorem map_mem_filtration_of_termBasis
     (hx : x ∈ variableKoszulFiltration A E j n) : f x ∈ variableKoszulFiltration A E k n' := by
   have hsub : variableKoszulFiltration A E j n ≤
       Submodule.comap f (variableKoszulFiltration A E k n') :=
-    Submodule.span_le.mpr (by rintro _ ⟨p, rfl⟩; exact hf p.1 p.2)
+    Submodule.span_le.mpr (by rintro _ ⟨p, rfl⟩; exact hf p.val p.property)
   exact hsub hx
 
 /-- If `n + 1 ≤ m.degree`, the contraction of the basis element indexed by `(m, s)` lies in
@@ -457,18 +457,18 @@ lemma variableKoszulContractBasis_mem_filtration
     dsimp only [α] at hα hsupport
     simp only [dite_eq_right hα]
     let e := α.support.min' hsupport
-    by_cases he : e ∈ p.2.1
+    by_cases he : e ∈ p.2.val
     · dsimp only [e, α] at he
       simpa only [dite_eq_left he] using
         (Submodule.zero_mem (variableKoszulFiltration A E (j + 1) n))
     · have he' :
-          (variableKoszulMultidegree j p).support.min' hsupport ∉ p.2.1 := by
+          (variableKoszulMultidegree j p).support.min' hsupport ∉ p.2.val := by
         simpa only [e, α] using he
       simp only [dite_eq_right he']
       apply Submodule.smul_mem
       apply Submodule.subset_span
       let t : {s : Finset E // s.card = j + 1} :=
-        ⟨insert e p.2.1, by simp [Finset.card_insert_of_notMem he, p.2.2]⟩
+        ⟨insert e p.2.val, by simp [Finset.card_insert_of_notMem he, p.2.property]⟩
       have heα : α e ≠ 0 := Finsupp.mem_support_iff.mp (Finset.min'_mem _ _)
       have hem : p.1 e ≠ 0 := by
         rwa [variableKoszulMultidegree_apply_of_not_mem j p e he] at heα
@@ -503,15 +503,15 @@ lemma variableKoszulFiltration_mem_idealPower_smul
       ((I ^ n) • (⊤ : Submodule P (⋀[P]^j (E →₀ P)))).restrictScalars A := by
     apply Submodule.span_le.mpr
     rintro _ ⟨p, rfl⟩
-    change variableKoszulTermBasis A E j p.1 ∈ I ^ n •
+    change variableKoszulTermBasis A E j p.val ∈ I ^ n •
       (⊤ : Submodule P (⋀[P]^j (E →₀ P)))
     rw [variableKoszulTermBasis_apply]
-    have hm : (MvPolynomial.basisMonomials E A) p.1.1 ∈ I ^ n := by
-      change MvPolynomial.monomial p.1.1 (1 : A) ∈
+    have hm : (MvPolynomial.basisMonomials E A) p.val.1 ∈ I ^ n := by
+      change MvPolynomial.monomial p.val.1 (1 : A) ∈
         MvPolynomial.idealOfVars E A ^ n
       by_cases hA : (1 : A) = 0
       · simp [hA]
-      · exact (MvPolynomial.monomial_mem_pow_idealOfVars_iff n p.1.1 hA).mpr p.2
+      · exact (MvPolynomial.monomial_mem_pow_idealOfVars_iff n p.val.1 hA).mpr p.property
     exact Submodule.smul_mem_smul hm (by simp)
   exact hsub hx
 
@@ -528,15 +528,15 @@ lemma variableKoszulFiltration_smul_mem
     induction hx using Submodule.span_induction with
     | mem y hy =>
       obtain ⟨p, rfl⟩ := hy
-      have hdeg : n ≤ (m + p.1.1).degree := by
+      have hdeg : n ≤ (m + p.val.1).degree := by
         simp only [map_add]
         omega
       have hmem : variableKoszulTermBasis A E j
-          (m + p.1.1, p.1.2) ∈ variableKoszulFiltration A E j n :=
-        Submodule.subset_span ⟨⟨(m + p.1.1, p.1.2), hdeg⟩, rfl⟩
+          (m + p.val.1, p.val.2) ∈ variableKoszulFiltration A E j n :=
+        Submodule.subset_span ⟨⟨(m + p.val.1, p.val.2), hdeg⟩, rfl⟩
       have heq : MvPolynomial.monomial m a •
-          variableKoszulTermBasis A E j p.1 =
-          a • variableKoszulTermBasis A E j (m + p.1.1, p.1.2) := by
+          variableKoszulTermBasis A E j p.val =
+          a • variableKoszulTermBasis A E j (m + p.val.1, p.val.2) := by
         rw [variableKoszulTermBasis_apply, variableKoszulTermBasis_apply]
         simp only [coe_basisMonomials, exteriorPower.coe_basis, Finsupp.coe_basisSingleOne]
         rw [← algebraMap_smul (MvPolynomial E A) a]
@@ -646,8 +646,8 @@ lemma variableKoszulChosenContract_maps_filtration
   split_ifs with hα
   · exact Submodule.zero_mem _
   · let e := (variableKoszulMultidegree j p).support.min'
-      (Finset.nonempty_iff_ne_empty.mpr (mt Finsupp.support_eq_empty.mp hα))
-    by_cases he : e ∈ p.2.1
+      (Finset.ne_empty_iff_nonempty.mp (mt Finsupp.support_eq_empty.mp hα))
+    by_cases he : e ∈ p.2.val
     · rw [variableKoszulContractAt_termBasis_zero_of_mem' A E e j p he]
       exact Submodule.zero_mem _
     · by_cases hm : p.1 e = 0
@@ -673,7 +673,7 @@ lemma variableKoszul_d_maps_filtration
   rw [variableKoszul_d_termBasis]
   refine Submodule.sum_mem _ fun k _ ↦ Submodule.smul_mem _ _ (Submodule.subset_span ?_)
   have hdegree : n + 1 ≤
-      (p.1 + Finsupp.single (p.2.1.orderEmbOfFin p.2.2 k) 1).degree := by
+      (p.1 + Finsupp.single (p.2.val.orderEmbOfFin p.2.property k) 1).degree := by
     simp only [map_add, Finsupp.degree_single]
     omega
   exact ⟨⟨_, hdegree⟩, rfl⟩

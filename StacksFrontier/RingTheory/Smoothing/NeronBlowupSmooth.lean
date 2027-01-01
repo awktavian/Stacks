@@ -86,14 +86,14 @@ theorem localizationMap_affineBlowup_mem_range {A Λ : Type*} [CommRing A] [Comm
     (f : A →+* Λ) {b : A} (hb : f b ∈ nonZeroDivisors Λ) (I : Ideal A)
     (hI : ∀ y ∈ I, f b ∣ f y) (x : affineBlowupAlgebra I b (Localization.Away b)) :
     IsLocalization.map (FractionRing Λ) f (M := Submonoid.powers b) (T := nonZeroDivisors Λ)
-      (Submonoid.powers_le.mpr hb) x.1 ∈ (algebraMap Λ (FractionRing Λ)).range := by
+      (Submonoid.powers_le.mpr hb) x.val ∈ (algebraMap Λ (FractionRing Λ)).range := by
   let K := FractionRing Λ
   let locMap : Localization.Away b →+* K :=
     IsLocalization.map K f (M := Submonoid.powers b) (T := nonZeroDivisors Λ)
       (Submonoid.powers_le.mpr hb)
-  have hx : x.1 ∈ Algebra.adjoin A
+  have hx : x.val ∈ Algebra.adjoin A
       {z : Localization.Away b | ∃ y ∈ I,
-        z = IsLocalization.mk' _ y ⟨b, Submonoid.mem_powers b⟩} := x.2
+        z = IsLocalization.mk' _ y ⟨b, Submonoid.mem_powers b⟩} := x.property
   exact Algebra.adjoin_induction
     (p := fun z _ => locMap z ∈ (algebraMap Λ K).range)
     (mem := by
@@ -361,9 +361,9 @@ private theorem algebraMap_affineBlowup_notMem_comap_canonicalNeronBlowupMap
     (hf : f ∉ S.maximalIdealPreimage) :
     algebraMap S.A (affineBlowupAlgebra S.maximalIdealPreimage (algebraMap S.R S.A π)
       (Localization.Away (algebraMap S.R S.A π))) f ∉
-      Ideal.comap (canonicalNeronBlowupMap S π hπ).1 (IsLocalRing.maximalIdeal S.Λ) := by
-  have hfa : (canonicalNeronBlowupMap S π hπ).1 (algebraMap S.A _ f) = algebraMap S.A S.Λ f :=
-    congrArg (fun F : S.A →+* S.Λ => F f) (canonicalNeronBlowupMap S π hπ).2
+      Ideal.comap (canonicalNeronBlowupMap S π hπ).val (IsLocalRing.maximalIdeal S.Λ) := by
+  have hfa : (canonicalNeronBlowupMap S π hπ).val (algebraMap S.A _ f) = algebraMap S.A S.Λ f :=
+    congrArg (fun F : S.A →+* S.Λ => F f) (canonicalNeronBlowupMap S π hπ).property
   exact fun h => hf (Ideal.mem_comap.mpr (hfa ▸ h))
 
 /-- **Stacks 0BJ4, smoothness.** In a Néron situation with uniformizer `π`, if `A` is smooth over
@@ -373,19 +373,19 @@ private theorem algebraMap_affineBlowup_notMem_comap_canonicalNeronBlowupMap
 theorem affineBlowup_smoothAt
     (S : NeronSituation) (π : S.R)
     (hπ : IsLocalRing.maximalIdeal S.R = Ideal.span ({π} : Set S.R))
-    (hsep : @Algebra.IsSeparableExtension
+    (hsep : @Algebra.IsTranscendentalSeparable
       (IsLocalRing.maximalIdeal S.R).ResidueField
       (IsLocalRing.maximalIdeal S.Λ).ResidueField _ _ S.residueFieldExtension)
     (hS : Algebra.SmoothAt S.R S.A S.maximalIdealPreimage) :
     Algebra.SmoothAt S.R
       (affineBlowupAlgebra S.maximalIdealPreimage (algebraMap S.R S.A π)
         (Localization.Away (algebraMap S.R S.A π)))
-      (Ideal.comap (canonicalNeronBlowupMap S π hπ).1
+      (Ideal.comap (canonicalNeronBlowupMap S π hπ).val
         (IsLocalRing.maximalIdeal S.Λ)) := by
   classical
   let T := affineBlowupAlgebra S.maximalIdealPreimage
     (algebraMap S.R S.A π) (Localization.Away (algebraMap S.R S.A π))
-  let φ := (canonicalNeronBlowupMap S π hπ).1
+  let φ := (canonicalNeronBlowupMap S π hπ).val
   let qT : Ideal T := Ideal.comap φ (IsLocalRing.maximalIdeal S.Λ)
   have hqT : qT.IsPrime := Ideal.comap_isPrime _ _
   have hπA :=
@@ -629,8 +629,7 @@ private theorem exists_diagonal_differentials_parameterChart
   clear_value eSource eTarget
   have hcommute (z : B ⊗[A] Ω[A⁄R]) :
       eTarget (φ z) = KaehlerDifferential.mapBaseChange R C B (eSource z) := by
-    induction z using TensorProduct.induction_on with
-    | zero => simp only [map_zero]
+    induction z using TensorProduct.inductionOn with
     | add x y hx hy => simp only [map_add, hx, hy]
     | tmul x y =>
         rw [hφ, heTargetTmul, heSourceTmul, KaehlerDifferential.mapBaseChange_tmul]
@@ -788,7 +787,7 @@ whose first map is the base change of `Ω_{A/R} → Ω_{A'/R}`. -/
 theorem affineBlowup_differentials_shortExact
     (S : NeronSituation) (π : S.R)
     (hπ : IsLocalRing.maximalIdeal S.R = Ideal.span ({π} : Set S.R))
-    (hsep : @Algebra.IsSeparableExtension
+    (hsep : @Algebra.IsTranscendentalSeparable
       (IsLocalRing.maximalIdeal S.R).ResidueField
       (IsLocalRing.maximalIdeal S.Λ).ResidueField _ _ S.residueFieldExtension)
     (hsm : Algebra.SmoothAt S.R S.A S.maximalIdealPreimage)
@@ -800,7 +799,7 @@ theorem affineBlowup_differentials_shortExact
     let A' := affineBlowupAlgebra S.maximalIdealPreimage (algebraMap S.R S.A π)
       (Localization.Away (algebraMap S.R S.A π))
     ∀ (p' : Ideal A') [p'.IsPrime],
-      p' = Ideal.comap (canonicalNeronBlowupMap S π hπ).1 (IsLocalRing.maximalIdeal S.Λ) →
+      p' = Ideal.comap (canonicalNeronBlowupMap S π hπ).val (IsLocalRing.maximalIdeal S.Λ) →
       ∀ (B : Type w) [CommRing B] [Algebra A' B] [IsLocalization.AtPrime B p']
         [Algebra S.A B] [IsScalarTower S.A A' B],
         let Q := B ⧸ Ideal.span ({algebraMap A' B (algebraMap S.R A' π)} : Set B)

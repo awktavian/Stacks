@@ -101,9 +101,9 @@ private theorem isReduced_adicCompletion_of_maximalIdeal_eq_bot (A : Type*) [Com
 that is N-2 for `R` itself, transported along the isomorphism `R ⧸ ⊥ ≅ R`. -/
 private theorem isJapaneseRing_of_isNagataRing (R : Type u) [CommRing R] [IsDomain R]
     (hR : IsNagataRing R) : IsJapaneseRing R := by
-  have : IsNoetherianRing R := hR.1
+  have : IsNoetherianRing R := hR.isNoetherianRing
   have : (⊥ : Ideal R).IsPrime := Ideal.isPrime_bot
-  have hJ : IsJapaneseRing (R ⧸ (⊥ : Ideal R)) := hR.2 ⊥
+  have hJ : IsJapaneseRing (R ⧸ (⊥ : Ideal R)) := hR.isJapaneseRing_quotient ⊥
   have : IsDomain (R ⧸ (⊥ : Ideal R)) := Ideal.Quotient.isDomain _
   have hinj : Function.Injective (Ideal.Quotient.mk (⊥ : Ideal R)) := by
     intro a b hab
@@ -167,7 +167,7 @@ private theorem normalCase (d : ℕ)
     (A : Type u) [CommRing A] [IsLocalRing A] [IsDomain A] [IsIntegrallyClosed A]
     (hA : IsNagataRing A) (hd : ringKrullDim A ≤ ((d : ℕ) : WithBot ℕ∞) + (1 : ℕ)) :
     IsAnalyticallyUnramified A := by
-  have hN : IsNoetherianRing A := hA.1
+  have hN : IsNoetherianRing A := hA.isNoetherianRing
   by_cases hm : maximalIdeal A = ⊥
   · exact isReduced_adicCompletion_of_maximalIdeal_eq_bot A hm
   obtain ⟨x, hxm, hx0⟩ := (Submodule.ne_bot_iff _).mp hm
@@ -178,7 +178,7 @@ private theorem normalCase (d : ℕ)
       x hx0
   refine IsAnalyticallyUnramified.of_associatedPrimes_quotient_span_singleton hx hxm ?_ ?_
   · intro p hp
-    have : p.IsPrime := hp.1
+    have : p.IsPrime := hp.toIsPrime
     exact
       mem_minimalPrimes_of_height_eq_one hx0
         (le_of_mem_associatedPrimes hp (Ideal.mem_span_singleton_self x)) (h031T p hp).2
@@ -227,13 +227,14 @@ private theorem isAnalyticallyUnramified_of_forall_primesOver (R S : Type u) [Co
     (h :
       ∀ q : ((maximalIdeal R).primesOver S),
         IsReduced
-          (AdicCompletion (maximalIdeal (Localization.AtPrime q.1)) (Localization.AtPrime q.1))) :
+          (AdicCompletion (maximalIdeal (Localization.AtPrime q.val))
+              (Localization.AtPrime q.val))) :
     IsAnalyticallyUnramified R := by
   have : IsLocalization.AtPrime R (maximalIdeal R) :=
     IsLocalization.of_le_isUnit fun _ hx => notMem_maximalIdeal.mp hx
   obtain ⟨e⟩ :=
     AdicCompletion.nonempty_algEquiv_pi_primesOver (S := S) (maximalIdeal R) R
-      (fun q => Localization.AtPrime q.1)
+      (fun q => Localization.AtPrime q.val)
   have : IsReduced (S ⊗[R] AdicCompletion (maximalIdeal R) R) :=
     isReduced_of_injective e.toAlgHom (by simpa using e.injective)
   have : Module.Flat R (AdicCompletion (maximalIdeal R) R) := AdicCompletion.flat_of_isNoetherian _
@@ -258,14 +259,14 @@ private theorem main (d : ℕ) (R : Type u) [CommRing R] [IsLocalRing R] [IsDoma
     IsAnalyticallyUnramified R := by
   induction d generalizing R with
   | zero =>
-    have : IsNoetherianRing R := hR.1
+    have : IsNoetherianRing R := hR.isNoetherianRing
     have : Ring.KrullDimLE 0 R := Ring.krullDimLE_iff.mpr hd
     have : (⊥ : Ideal R).IsPrime := Ideal.isPrime_bot
     exact
       isReduced_adicCompletion_of_maximalIdeal_eq_bot R
         (Ring.KrullDimLE.eq_maximalIdeal_of_isPrime (⊥ : Ideal R)).symm
   | succ n ih =>
-    have hN : IsNoetherianRing R := hR.1
+    have hN : IsNoetherianRing R := hR.isNoetherianRing
     have hfin : Module.Finite R ↥(integralClosure R (FractionRing R)) :=
       (isJapaneseRing_of_isNagataRing R hR).finite (FractionRing R)
     have := Module.Finite.finiteType (R := R) ↥(integralClosure R (FractionRing R))
@@ -281,21 +282,21 @@ private theorem main (d : ℕ) (R : Type u) [CommRing R] [IsLocalRing R] [IsDoma
     refine
       isAnalyticallyUnramified_of_forall_primesOver R ↥(integralClosure R (FractionRing R))
         fun q => ?_
-    have : IsIntegrallyClosed (Localization.AtPrime q.1) :=
-      isIntegrallyClosed_of_isLocalization _ q.1.primeCompl q.1.primeCompl_le_nonZeroDivisors
-    have hq : IsNagataRing (Localization.AtPrime q.1) :=
-      isNagata_of_isLocalization _ q.1.primeCompl _ hSnag
+    have : IsIntegrallyClosed (Localization.AtPrime q.val) :=
+      isIntegrallyClosed_of_isLocalization _ q.val.primeCompl q.val.primeCompl_le_nonZeroDivisors
+    have hq : IsNagataRing (Localization.AtPrime q.val) :=
+      isNagata_of_isLocalization _ q.val.primeCompl _ hSnag
     have hdimq :
-      ringKrullDim (Localization.AtPrime q.1) ≤
+      ringKrullDim (Localization.AtPrime q.val) ≤
         ((n : ℕ) : WithBot ℕ∞) + ((1 : ℕ) : WithBot ℕ∞) := by
-      rw [IsLocalization.AtPrime.ringKrullDim_eq_height q.1]
+      rw [IsLocalization.AtPrime.ringKrullDim_eq_height q.val]
       exact le_trans Ideal.height_le_ringKrullDim_of_isPrime hdimS
-    exact normalCase n (fun C _ _ _ hC hdC => ih C hC hdC) (Localization.AtPrime q.1) hq hdimq
+    exact normalCase n (fun C _ _ _ hC hdC => ih C hC hdC) (Localization.AtPrime q.val) hq hdimq
 
 /-- **Stacks Tag 0331.** -/
 public theorem solution {R : Type*} [CommRing R] [IsLocalRing R] [IsDomain R]
     (hR : IsNagataRing R) : IsAnalyticallyUnramified R := by
-  have : IsNoetherianRing R := hR.1
+  have : IsNoetherianRing R := hR.isNoetherianRing
   obtain ⟨d, hd⟩ : ∃ d : ℕ, ringKrullDim R ≤ ((d : ℕ) : WithBot ℕ∞) := by
     have h1 : ringKrullDim R ≠ ⊤ := ringKrullDim_ne_top
     have h2 : ringKrullDim R ≠ ⊥ := ringKrullDim_ne_bot

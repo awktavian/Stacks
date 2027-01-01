@@ -164,7 +164,7 @@ theorem exists_basicOpen_subset_fibreLocus_of_away (hg0 : g ≠ 0)
   have hspec : h * algebraMap D E (m : D) = algebraMap D E a := by
     rw [← hm]; exact IsLocalization.mk'_spec E a m
   have hmD : (m : D) ≠ 0 := by
-    obtain ⟨n, hn⟩ := m.2
+    obtain ⟨n, hn⟩ := m.property
     rw [← hn]
     exact pow_ne_zero n hg0
   have hm0 : algebraMap D E (m : D) ≠ 0 := fun h0 => hmD (hinj (by simpa using h0))

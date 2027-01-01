@@ -273,16 +273,16 @@ public theorem component_finite_projective [Module.Finite R M]
   let sE : E →ₗ[R] E := e • LinearMap.id
   let iW : W →ₗ[R] E := (⋀[R]^n M).subtype
   have hmem (x : W) : sE (iW x) ∈ component (R := R) (M := M) n := by
-    exact Submodule.mem_map.mpr ⟨x, x.2, rfl⟩
+    exact Submodule.mem_map.mpr ⟨x, x.property, rfl⟩
   let g : W →ₗ[R] component (R := R) (M := M) n :=
     (sE.comp iW).codRestrict _ hmem
   let f : P →ₗ[R] component (R := R) (M := M) n := g.comp P.subtype
-  have hfix (x : P) : p x.1 = x.1 := by
-    rcases x.2 with ⟨y, hy⟩
+  have hfix (x : P) : p x.val = x.val := by
+    rcases x.property with ⟨y, hy⟩
     calc
-      p x.1 = p (p y) := congrArg p hy.symm
+      p x.val = p (p y) := congrArg p hy.symm
       _ = p y := hp y
-      _ = x.1 := hy
+      _ = x.val := hy
   have hgp (x : W) : g (p x) = g x := by
     apply Subtype.ext
     exact rankIdempotent_smul_smul (R := R) (M := M) n (iW x)
@@ -290,17 +290,17 @@ public theorem component_finite_projective [Module.Finite R M]
     constructor
     · intro x y hxy
       have hval := congrArg Subtype.val hxy
-      change e • (iW x.1) = e • (iW y.1) at hval
-      have hx : e • iW x.1 = iW x.1 := by
+      change e • (iW x.val) = e • (iW y.val) at hval
+      have hx : e • iW x.val = iW x.val := by
         simpa [p] using congrArg iW (hfix x)
-      have hy : e • iW y.1 = iW y.1 := by
+      have hy : e • iW y.val = iW y.val := by
         simpa [p] using congrArg iW (hfix y)
-      have hxy' : x.1 = y.1 := by
+      have hxy' : x.val = y.val := by
         apply Submodule.subtype_injective
         exact hx.symm.trans (hval.trans hy)
       exact Subtype.ext hxy'
     · intro y
-      rcases Submodule.mem_map.mp y.2 with ⟨z, hz, hzy⟩
+      rcases Submodule.mem_map.mp y.property with ⟨z, hz, hzy⟩
       let zW : W := ⟨z, hz⟩
       refine ⟨⟨p zW, ⟨zW, rfl⟩⟩, ?_⟩
       apply Subtype.ext

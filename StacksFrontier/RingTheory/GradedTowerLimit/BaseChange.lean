@@ -95,17 +95,17 @@ theorem bijective_algebraMap_limGrading_zero (hT : T.IsAdmissible) :
     have h' := congrArg (fun z : T.limGrading 0 => T.proj n (z : T.Lim)) h
     simp only [proj_algebraMap] at h'
     exact (hT.zero_bijective n).1 (Subtype.ext h')
-  · obtain ⟨y, hy⟩ := z.2
+  · obtain ⟨y, hy⟩ := z.property
     have hs : ∀ n, ∃ s : Rg.obj (op n),
         algebraMap (Rg.obj (op n)) (T.A n) s = (y : ∀ n, T.A n) n := fun n => by
-      obtain ⟨s, hs⟩ := (hT.zero_bijective n).2 ⟨(y : ∀ n, T.A n) n, (T.mem_piece.1 y.2 n).1⟩
+      obtain ⟨s, hs⟩ := (hT.zero_bijective n).2 ⟨(y : ∀ n, T.A n) n, (T.mem_piece.1 y.property n).1⟩
       exact ⟨s, congrArg Subtype.val hs⟩
     choose s hs using hs
     have hcompat : ∀ n, (tr Rg n).hom (s (n + 1)) = s n := fun n => by
       refine (hT.zero_bijective n).1 (Subtype.ext ?_)
       change algebraMap _ (T.A n) ((tr Rg n).hom (s (n + 1))) = algebraMap _ (T.A n) (s n)
       rw [← T.ρ_algebraMap, hs, hs]
-      exact (T.mem_piece.1 y.2 n).2
+      exact (T.mem_piece.1 y.property n).2
     obtain ⟨r, hr⟩ := exists_limit_eq Rg s hcompat
     refine ⟨r, Subtype.ext ?_⟩
     rw [← hy]

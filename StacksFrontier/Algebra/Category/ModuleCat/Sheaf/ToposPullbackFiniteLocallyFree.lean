@@ -195,8 +195,8 @@ extension of scalars along `f⁻¹O_D ⟶ O_C`. -/
   ega "0 5.4.5" "locally free clause",
   ega "II 6.4.8" "more general",
   ega "III 7.7.9" "partial"]
-theorem isFiniteLocallyFreeOnSite_pullbackModules {X : RingedTopos.{v, u, w}}
-    {Y : RingedTopos.{v', u', w}}
+theorem isFiniteLocallyFreeOnSite_pullbackModules {X : RingedSite.{u, v, w}}
+    {Y : RingedSite.{u', v', w}}
     [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
     [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
     [X.J.HasSheafCompose (forget RingCat.{w})]
@@ -218,8 +218,8 @@ theorem isFiniteLocallyFreeOnSite_pullbackModules {X : RingedTopos.{v, u, w}}
   obtain ⟨T, hT⟩ := exists_cover_isFiniteFree_inverseImage f.toToposHom
     (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)
     (pullbackModule X.J Y.J f.toToposHom (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)) F hF U
-  refine ⟨Σ W : X.C, {g : W ⟶ U // T.1 g}, fun i => i.1, fun i => i.2.1, ?_, fun i => ?_⟩
-  · refine X.J.superset_covering (fun Z g hg => ?_) T.2
+  refine ⟨Σ W : X.C, {g : W ⟶ U // T.val g}, fun i => i.1, fun i => i.2.val, ?_, fun i => ?_⟩
+  · refine X.J.superset_covering (fun Z g hg => ?_) T.property
     exact (Sieve.mem_ofArrows_iff _ _ _).2 ⟨⟨Z, g, hg⟩, 𝟙 Z, (Category.id_comp g).symm⟩
   · exact isFiniteFree_extendScalarsOver (fSharpCommRing f)
       (inverseImageRingSheaf f.toToposHom
@@ -227,7 +227,7 @@ theorem isFiniteLocallyFreeOnSite_pullbackModules {X : RingedTopos.{v, u, w}}
       (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property
       ((inverseImageModules f.toToposHom
         (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)).obj F) i.1
-      (hT i.1 i.2.1 i.2.2)
+      (hT i.1 i.2.val i.2.property)
 
 end Stacks.Sheaves.FinitePresentation
 

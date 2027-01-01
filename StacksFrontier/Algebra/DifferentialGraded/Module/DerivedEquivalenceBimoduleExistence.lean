@@ -119,7 +119,7 @@ private def derivedTensorObjRegularIso {A B : DifferentialGradedAlgebra.{u, u} R
       ((toHomotopyCategory A ⋙ (quasiIsomorphisms' A).Q).obj (regularModule A)) ≅
       (toHomotopyCategory B ⋙ (quasiIsomorphisms' B).Q).obj N.rightModule :=
   derivedTensorIsoOfLeftOrthogonal N (regularModule A)
-    (leftOrthogonal_acyclic_toHomotopyCategory_regularModule A) (tensorRegularIso N).1
+    (leftOrthogonal_acyclic_toHomotopyCategory_regularModule A) (tensorRegularIso N).val
 
 /-- **Stacks 09SA, with the two quasi-isomorphisms and the `(E, B)`-bimodule as hypotheses.** Let
 `(A, d)`, `(B, d)`, `(E', d)` and `(E, d)` be differential graded `R`-algebras with `B` K-flat as

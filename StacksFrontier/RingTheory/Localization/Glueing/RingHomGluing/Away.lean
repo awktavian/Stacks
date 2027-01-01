@@ -181,7 +181,7 @@ theorem isIPowerTorsion_ker (hm : Pairwise fun i j ↦ m i ≠ m j)
   have hz : ∀ i, f i ((z : ∀ i, Localization.AtPrime (m i)) i) = 0 := by
     intro i
     have h0 : algebraMap (∀ i, Localization.AtPrime (m i)) T
-        (z : ∀ i, Localization.AtPrime (m i)) = 0 := z.2
+        (z : ∀ i, Localization.AtPrime (m i)) = 0 := z.property
     rw [← hev, h0, map_zero]
   refine Subtype.ext (funext fun i ↦ ?_)
   exact hn i (a i) (apply_mem_maximalIdeal_pow_of_sup m hm n ha i) _ (hz i)

@@ -152,7 +152,8 @@ theorem Module.Projective.tensorProduct_adicCompletion (A C : Type u) [CommRing 
       ((TensorProduct.AlgebraTensorModule.cancelBaseChange A Ac (Ac ⧸ J) (Ac ⧸ J) C).symm.trans
         (TensorProduct.quotTensorEquivQuotSMulBase Ac (Ac ⊗[A] C) J))
   -- Hypothesis 6 of Stacks 05DP: the associated primes of the fibres avoid `J`.
-  have h6 := (h.baseChange_algebraMap Ac).map_sup_ne_top J (IsAdicComplete.le_jacobson_bot J)
+  have h6 := (h.baseChange_algebraMap Ac).map_sup_ne_top J
+    ((IsAdicComplete.le_jacobson J).trans_eq Ideal.jacobson_bot.symm)
   exact projective_of_flat_of_projective_quotient_of_associatedPrimes Ac (Ac ⊗[A] C) J
     (Ac ⊗[A] C) h5 h6
 

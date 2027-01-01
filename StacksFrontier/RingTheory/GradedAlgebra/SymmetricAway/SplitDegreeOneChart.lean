@@ -365,12 +365,12 @@ shape in which [Stacks, Tag 0B3V] produces the splitting: `q` is the surjection
 def splitOfSection (q : M →ₗ[A] A) (s : M) (hs : q s = 1) :
     M ≃ₗ[A] (LinearMap.ker q) × A :=
   ((LinearMap.exact_subtype_ker_map q).splitSurjectiveEquiv (LinearMap.ker q).injective_subtype
-    ⟨LinearMap.toSpanSingleton A M s, LinearMap.ext_ring (by simp [hs])⟩).1
+    ⟨LinearMap.toSpanSingleton A M s, LinearMap.ext_ring (by simp [hs])⟩).val
 
 /-- The splitting sends the chosen lift to the distinguished generator. -/
 @[simp] theorem splitOfSection_apply_self (q : M →ₗ[A] A) (s : M) (hs : q s = 1) :
     splitOfSection q s hs s = (0, 1) := by
-  have key := congrArg (fun l : {l : A →ₗ[A] M // q ∘ₗ l = LinearMap.id} => l.1 1)
+  have key := congrArg (fun l : {l : A →ₗ[A] M // q ∘ₗ l = LinearMap.id} => l.val 1)
     (((LinearMap.exact_subtype_ker_map q).splitSurjectiveEquiv
       (LinearMap.ker q).injective_subtype).symm_apply_apply
         ⟨LinearMap.toSpanSingleton A M s, LinearMap.ext_ring (by simp [hs])⟩)

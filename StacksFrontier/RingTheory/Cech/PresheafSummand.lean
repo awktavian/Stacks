@@ -211,12 +211,12 @@ theorem cechLocFunctor_map {S T : Finset (Fin r)} (h : S ⟶ T) :
 /-- **The inclusion of a summand into the degree-`p` term**: over each object it is the
 inclusion of the summand indexed by `S` into the direct sum. -/
 def cechLocInclusion (p : ℕ) (S : ExtendedAlternatingCech.Idx r p) :
-    cechLocPresheaf R f hf S.1 ⟶ cechPresheafTerm R f hf p where
+    cechLocPresheaf R f hf S.val ⟶ cechPresheafTerm R f hf p where
   app V := by
-    change ModuleCat.of (R.obj V) (Cech.cechMod (f V) (R.obj V) S.1) ⟶
+    change ModuleCat.of (R.obj V) (Cech.cechMod (f V) (R.obj V) S.val) ⟶
       ModuleCat.of (R.obj V) (Cech.cechTerm (f V) (R.obj V) p)
     exact ModuleCat.ofHom (DirectSum.lof (R.obj V) (ExtendedAlternatingCech.Idx r p)
-      (fun s => Cech.cechMod (f V) (R.obj V) s.1) S)
+      (fun s => Cech.cechMod (f V) (R.obj V) s.val) S)
   naturality {V W} a := by
     refine ModuleCat.hom_ext (LinearMap.ext fun x => ?_)
     exact (CechSemilinear.termMap_lof (R.map a).hom (f V) (f W) (hf a) p S x).symm
@@ -224,12 +224,12 @@ def cechLocInclusion (p : ℕ) (S : ExtendedAlternatingCech.Idx r p) :
 /-- **The projection of the degree-`p` term onto a summand**: over each object it is the
 component of the direct sum indexed by `S`. -/
 def cechLocProjection (p : ℕ) (S : ExtendedAlternatingCech.Idx r p) :
-    cechPresheafTerm R f hf p ⟶ cechLocPresheaf R f hf S.1 where
+    cechPresheafTerm R f hf p ⟶ cechLocPresheaf R f hf S.val where
   app V := by
     change ModuleCat.of (R.obj V) (Cech.cechTerm (f V) (R.obj V) p) ⟶
-      ModuleCat.of (R.obj V) (Cech.cechMod (f V) (R.obj V) S.1)
+      ModuleCat.of (R.obj V) (Cech.cechMod (f V) (R.obj V) S.val)
     exact ModuleCat.ofHom (DirectSum.component (R.obj V) (ExtendedAlternatingCech.Idx r p)
-      (fun s => Cech.cechMod (f V) (R.obj V) s.1) S)
+      (fun s => Cech.cechMod (f V) (R.obj V) s.val) S)
   naturality {V W} a := by
     refine ModuleCat.hom_ext (LinearMap.ext fun x => ?_)
     exact CechSemilinear.termMap_apply (R.map a).hom (f V) (f W) (hf a) p x S
@@ -241,7 +241,7 @@ theorem cechLocInclusion_comp_cechLocProjection_self (p : ℕ)
     cechLocInclusion R f hf p S ≫ cechLocProjection R f hf p S = 𝟙 _ := by
   refine hom_ext_apply fun V x => ?_
   exact DirectSum.component.lof_self (R.obj V)
-    (M := fun s : ExtendedAlternatingCech.Idx r p => Cech.cechMod (f V) (R.obj V) s.1) S x
+    (M := fun s : ExtendedAlternatingCech.Idx r p => Cech.cechMod (f V) (R.obj V) s.val) S x
 
 /-- **Distinct summands are orthogonal.** -/
 theorem cechLocInclusion_comp_cechLocProjection_of_ne (p : ℕ)
@@ -249,7 +249,7 @@ theorem cechLocInclusion_comp_cechLocProjection_of_ne (p : ℕ)
     cechLocInclusion R f hf p S ≫ cechLocProjection R f hf p T = 0 := by
   refine hom_ext_apply fun V x => ?_
   exact (DirectSum.component.of (R.obj V)
-    (M := fun s : ExtendedAlternatingCech.Idx r p => Cech.cechMod (f V) (R.obj V) s.1) T S
+    (M := fun s : ExtendedAlternatingCech.Idx r p => Cech.cechMod (f V) (R.obj V) s.val) T S
     x).trans (dite_eq_right h)
 
 /-- **The degree-`p` term is the biproduct of its summands**: the idempotents cut out by the
@@ -270,9 +270,9 @@ The ring-level content is `Cech.cechD_component`. -/
 theorem cechPresheafDifferential_comp_cechLocProjection (p : ℕ)
     (T : ExtendedAlternatingCech.Idx r (p + 1)) :
     cechPresheafDifferential R f hf p ≫ cechLocProjection R f hf (p + 1) T =
-      ∑ k : T.1, Cech.cechSign T.1 k.1 •
+      ∑ k : T.val, Cech.cechSign T.val k.val •
         (cechLocProjection R f hf p (Cech.idxErase T k) ≫
-          cechLocTransition R f hf (Finset.erase_subset k.1 T.1)) := by
+          cechLocTransition R f hf (Finset.erase_subset k.val T.val)) := by
   refine hom_ext_apply fun V x => ?_
   simp only [app_sum_apply, PresheafOfModules.zsmul_app]
   exact Cech.cechD_component (f V) (R.obj V) p x T

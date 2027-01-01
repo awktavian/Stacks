@@ -150,13 +150,13 @@ theorem tateOf_eq_of_local
           tateOf k₂ jR₂ (awayChartAlgebra jC₂ b) D₂' G') :
     tateOf k₁ jR₁ jC₁ D₁ G = tateOf k₂ jR₂ jC₂ D₂ G := by
   classical
-  choose b hb hH using fun q : {q : Ideal B // q.IsMaximal} ↦ H q.1 q.2
+  choose b hb hH using fun q : {q : Ideal B // q.IsMaximal} ↦ H q.val q.property
   let s : Set B := Set.range b
   have hs : Ideal.span s = ⊤ := by
     by_contra hne
     obtain ⟨m, hm, hle⟩ := Ideal.exists_le_maximal _ hne
     exact hb ⟨m, hm⟩ (hle (Ideal.subset_span ⟨⟨m, hm⟩, rfl⟩))
-  have hq : ∀ c : s, ∃ q : {q : Ideal B // q.IsMaximal}, b q = c := fun c ↦ c.2
+  have hq : ∀ c : s, ∃ q : {q : Ideal B // q.IsMaximal}, b q = c := fun c ↦ c.property
   choose q hqc using hq
   have : ∀ c : s, IsLocalization.Away (c : B) (Localization.Away (c : B)) := fun _ ↦
     inferInstance

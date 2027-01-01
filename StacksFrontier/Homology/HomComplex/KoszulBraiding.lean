@@ -107,9 +107,6 @@ noncomputable def braidingX
     simp
     rfl
 
--- The total differential of a tensor product of complexes splits into four terms on each
--- homogeneous summand, and discharging the Koszul-sign bookkeeping for all of them in a single
--- normalization exceeds the default heartbeat budget.
 /-- The Koszul sign is exactly what makes the degreewise braiding commute with the total
 differential: the sign picked up by moving `K`'s differential past `L^q` cancels the sign
 picked up by moving `L`'s differential past `K^p`. -/
@@ -246,11 +243,6 @@ private lemma ιTensorObj_whiskerRight_ιTensorObj (K L M : CochainComplex (Modu
     (F₁₂ := curriedTensor (ModuleCat R)) (G := curriedTensor (ModuleCat R))
     K L M (ComplexShape.up ℤ) (ComplexShape.up ℤ) p q r s n hs hn).symm
 
--- The hexagon is checked on every homogeneous summand `K^p ⊗ L^q ⊗ M^r` of the triple total
--- complex, which forces a long chain of associator and inclusion rewrites well past the default
--- heartbeat budget.
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
 /-- The forward hexagon identity for the Koszul braiding `complexBraiding`. -/
 lemma complexBraiding_hexagon_forward
     (K L M : CochainComplex (ModuleCat R) ℤ) :

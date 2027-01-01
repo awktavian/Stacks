@@ -608,7 +608,7 @@ private theorem isLocalization_atPrime_map {R S T : Type*} [CommRing R] [CommRin
   refine IsLocalization.of_le (q.primeCompl.map (algebraMap S T)) _ hle ?_
   intro y hy
   obtain ⟨⟨x, s⟩, hxs⟩ := IsLocalization.surj (Algebra.algebraMapSubmonoid S p.primeCompl) y
-  have hs : (s : S) ∉ q := hMle s.2
+  have hs : (s : S) ∉ q := hMle s.property
   have hsc : algebraMap S T (s : S) ∈ (q.map (algebraMap S T)).primeCompl := hle ⟨s, hs, rfl⟩
   have hxq : x ∉ q := by
     intro hxq
@@ -649,7 +649,7 @@ private theorem bijective_algebraMap_pi_quotient_pow
     (Rp : Type*) [CommRing Rp] [Algebra R Rp] [IsLocalization.AtPrime Rp p] [IsLocalRing Rp]
     [IsNoetherianRing Rp] [Algebra Rp T] [IsScalarTower R Rp T] [Module.Finite Rp T]
     (Sq : p.primesOver S → Type*) [∀ q, CommRing (Sq q)] [∀ q, Algebra S (Sq q)]
-    [∀ q, IsLocalization.AtPrime (Sq q) q.1]
+    [∀ q, IsLocalization.AtPrime (Sq q) q.val]
     [∀ q, Algebra T (Sq q)] [∀ q, IsScalarTower S T (Sq q)] (n : ℕ) :
     Function.Bijective (algebraMap (T ⧸ ((maximalIdeal Rp) ^ n).map (algebraMap Rp T))
       (∀ q, Sq q ⧸ (((maximalIdeal Rp) ^ n).map (algebraMap Rp T)).map (algebraMap T (Sq q)))) := by
@@ -665,40 +665,40 @@ private theorem bijective_algebraMap_pi_quotient_pow
     exact ⟨fun x y _ => Subsingleton.elim x y, fun y => ⟨0, Subsingleton.elim _ _⟩⟩
   have hart : IsArtinianRing (T ⧸ ((maximalIdeal Rp) ^ n).map (algebraMap Rp T)) :=
     isArtinianRing_quotient_map_pow (A := Rp) T hn
-  have hprime : ∀ q : p.primesOver S, (q.1.map (algebraMap S T)).IsPrime := fun q =>
-    isPrime_map_of_liesOver p q.1
-  have hloc : ∀ q : p.primesOver S, IsLocalization (q.1.map (algebraMap S T)).primeCompl (Sq q) :=
-    fun q => isLocalization_atPrime_map p q.1 (Sq q)
+  have hprime : ∀ q : p.primesOver S, (q.val.map (algebraMap S T)).IsPrime := fun q =>
+    isPrime_map_of_liesOver p q.val
+  have hloc : ∀ q : p.primesOver S, IsLocalization (q.val.map (algebraMap S T)).primeCompl (Sq q) :=
+    fun q => isLocalization_atPrime_map p q.val (Sq q)
   have hJle : ∀ 𝔫 : Ideal T, 𝔫.IsPrime → 𝔫.under Rp = maximalIdeal Rp →
       ((maximalIdeal Rp) ^ n).map (algebraMap Rp T) ≤ 𝔫 := by
     intro 𝔫 _ h
     rw [Ideal.map_le_iff_le_comap, ← Ideal.under_def, h]
     exact Ideal.pow_le_self hn
-  have hunderq : ∀ q : p.primesOver S, (q.1.map (algebraMap S T)).under Rp = maximalIdeal Rp :=
-    fun q => under_map_eq_maximalIdeal p Rp q.1
-  have hunderS : ∀ q : p.primesOver S, (q.1.map (algebraMap S T)).under S = q.1 := fun q =>
-    under_map_eq p q.1
+  have hunderq : ∀ q : p.primesOver S, (q.val.map (algebraMap S T)).under Rp = maximalIdeal Rp :=
+    fun q => under_map_eq_maximalIdeal p Rp q.val
+  have hunderS : ∀ q : p.primesOver S, (q.val.map (algebraMap S T)).under S = q.val := fun q =>
+    under_map_eq p q.val
   have hmax : ∀ q : p.primesOver S,
-      ((q.1.map (algebraMap S T)).map (Ideal.Quotient.mk
+      ((q.val.map (algebraMap S T)).map (Ideal.Quotient.mk
         (((maximalIdeal Rp) ^ n).map (algebraMap Rp T)))).IsMaximal := by
     intro q
-    have : ((q.1.map (algebraMap S T)).map (Ideal.Quotient.mk
+    have : ((q.val.map (algebraMap S T)).map (Ideal.Quotient.mk
         (((maximalIdeal Rp) ^ n).map (algebraMap Rp T)))).IsPrime :=
       Ideal.map_isPrime_of_surjective Ideal.Quotient.mk_surjective
         (by rw [Ideal.mk_ker]; exact hJle _ inferInstance (hunderq q))
     exact (IsArtinianRing.isPrime_iff_isMaximal _).mp inferInstance
   have hcomapaux : ∀ q : p.primesOver S,
-      ((q.1.map (algebraMap S T)).map (Ideal.Quotient.mk
+      ((q.val.map (algebraMap S T)).map (Ideal.Quotient.mk
           (((maximalIdeal Rp) ^ n).map (algebraMap Rp T)))).comap (Ideal.Quotient.mk
-          (((maximalIdeal Rp) ^ n).map (algebraMap Rp T))) = q.1.map (algebraMap S T) := by
+          (((maximalIdeal Rp) ^ n).map (algebraMap Rp T))) = q.val.map (algebraMap S T) := by
     intro q
     rw [Ideal.comap_map_of_surjective' _ Ideal.Quotient.mk_surjective, sup_eq_left, Ideal.mk_ker]
     exact hJle _ inferInstance (hunderq q)
-  refine bijective_algebraMap_pi_quotient _ (fun q => q.1.map (algebraMap S T)) Sq
+  refine bijective_algebraMap_pi_quotient _ (fun q => q.val.map (algebraMap S T)) Sq
     (fun q => ⟨_, hmax q⟩) ⟨?_, ?_⟩ (fun q => hcomapaux q)
   · intro q q' hqq'
     have h1 := congrArg MaximalSpectrum.asIdeal hqq'
-    have h2 : q.1.map (algebraMap S T) = q'.1.map (algebraMap S T) := by
+    have h2 : q.val.map (algebraMap S T) = q'.val.map (algebraMap S T) := by
       rw [← hcomapaux q, ← hcomapaux q']
       exact congrArg (Ideal.comap (Ideal.Quotient.mk
         (((maximalIdeal Rp) ^ n).map (algebraMap Rp T)))) h1
@@ -841,7 +841,7 @@ private theorem nonempty_algEquiv_pi_of_bijective_of_bijective_quotient {R S : T
     (p : Ideal R) [p.IsPrime]
     (Rp : Type*) [CommRing Rp] [Algebra R Rp] [IsLocalization.AtPrime Rp p] [IsLocalRing Rp]
     (Sq : p.primesOver S → Type*) [∀ q, CommRing (Sq q)] [∀ q, Algebra S (Sq q)]
-    [∀ q, IsLocalization.AtPrime (Sq q) q.1] [∀ q, IsLocalRing (Sq q)]
+    [∀ q, IsLocalization.AtPrime (Sq q) q.val] [∀ q, IsLocalRing (Sq q)]
     [∀ q, Algebra (S ⊗[R] Rp) (Sq q)] [∀ q, IsScalarTower S (S ⊗[R] Rp) (Sq q)]
     (hlevel : ∀ n : ℕ, Function.Bijective
       (algebraMap ((S ⊗[R] Rp) ⧸ ((maximalIdeal Rp) ^ n).map (algebraMap Rp (S ⊗[R] Rp)))
@@ -853,11 +853,11 @@ private theorem nonempty_algEquiv_pi_of_bijective_of_bijective_quotient {R S : T
   have hfinT : Module.Finite Rp (S ⊗[R] Rp) := finite_tensor (R := R) (S := S) Rp
   have hnoethRp : IsNoetherianRing Rp := IsLocalization.isNoetherianRing p.primeCompl Rp ‹_›
   have hnoethS : IsNoetherianRing S := IsNoetherianRing.of_finite R S
-  have hprime : ∀ q : p.primesOver S, (q.1.map (algebraMap S (S ⊗[R] Rp))).IsPrime := fun q =>
-    isPrime_map_of_liesOver p q.1
+  have hprime : ∀ q : p.primesOver S, (q.val.map (algebraMap S (S ⊗[R] Rp))).IsPrime := fun q =>
+    isPrime_map_of_liesOver p q.val
   have hloc : ∀ q : p.primesOver S,
-      IsLocalization (q.1.map (algebraMap S (S ⊗[R] Rp))).primeCompl (Sq q) := fun q =>
-    isLocalization_atPrime_map p q.1 (Sq q)
+      IsLocalization (q.val.map (algebraMap S (S ⊗[R] Rp))).primeCompl (Sq q) := fun q =>
+    isLocalization_atPrime_map p q.val (Sq q)
   let algRpSq : ∀ q : p.primesOver S, Algebra Rp (Sq q) := fun q =>
     ((algebraMap (S ⊗[R] Rp) (Sq q)).comp (algebraMap Rp (S ⊗[R] Rp))).toAlgebra
   have htowerRp : ∀ q : p.primesOver S, IsScalarTower Rp (S ⊗[R] Rp) (Sq q) := fun q =>
@@ -865,15 +865,15 @@ private theorem nonempty_algEquiv_pi_of_bijective_of_bijective_quotient {R S : T
   have hlocalHom : ∀ q : p.primesOver S, IsLocalHom (algebraMap Rp (Sq q)) := by
     intro q
     have hcomapT : (maximalIdeal (Sq q)).comap (algebraMap (S ⊗[R] Rp) (Sq q))
-        = q.1.map (algebraMap S (S ⊗[R] Rp)) :=
-      IsLocalization.AtPrime.under_maximalIdeal (Sq q) (q.1.map (algebraMap S (S ⊗[R] Rp)))
-    have hcomapS : (q.1.map (algebraMap S (S ⊗[R] Rp))).comap (algebraMap Rp (S ⊗[R] Rp))
-        = maximalIdeal Rp := under_map_eq_maximalIdeal p Rp q.1
+        = q.val.map (algebraMap S (S ⊗[R] Rp)) :=
+      IsLocalization.AtPrime.under_maximalIdeal (Sq q) (q.val.map (algebraMap S (S ⊗[R] Rp)))
+    have hcomapS : (q.val.map (algebraMap S (S ⊗[R] Rp))).comap (algebraMap Rp (S ⊗[R] Rp))
+        = maximalIdeal Rp := under_map_eq_maximalIdeal p Rp q.val
     have hcomapRp : (maximalIdeal (Sq q)).comap (algebraMap Rp (Sq q)) = maximalIdeal Rp := by
       rw [show algebraMap Rp (Sq q)
           = (algebraMap (S ⊗[R] Rp) (Sq q)).comp (algebraMap Rp (S ⊗[R] Rp)) from rfl,
         ← Ideal.comap_comap, hcomapT, hcomapS]
-    exact ((IsLocalRing.local_hom_TFAE (algebraMap Rp (Sq q))).out 5 1).mp hcomapRp
+    exact ((IsLocalRing.local_hom_tfae (algebraMap Rp (Sq q))).out 5 1).mp hcomapRp
   have hfinquot :
       Module.Finite Rp ((S ⊗[R] Rp) ⧸ ((maximalIdeal Rp) ^ 1).map (algebraMap Rp (S ⊗[R] Rp))) :=
     inferInstance
@@ -901,7 +901,7 @@ private theorem nonempty_algEquiv_pi_of_bijective_of_bijective_quotient {R S : T
         AdicCompletion (maximalIdeal (Sq q)) (Sq q)) := by
     intro q
     have : IsNoetherianRing (Sq q) :=
-      IsLocalization.isNoetherianRing q.1.primeCompl (Sq q) hnoethS
+      IsLocalization.isNoetherianRing q.val.primeCompl (Sq q) hnoethS
     exact (AdicCompletion.nonempty_algEquiv_map_and_finite (R := Rp) (S := Sq q)
       (IsNoetherian.noetherian _)).1.map fun e => (adicCompletionMapMapAlgEquiv _).trans e.symm
   have htowerL : IsScalarTower S (S ⊗[R] Rp)
@@ -929,7 +929,7 @@ private theorem nonempty_algEquiv_pi_of_tensor {R S : Type*} [CommRing R] [CommR
     [Algebra R S] [IsNoetherianRing R] [Module.Finite R S] (p : Ideal R) [p.IsPrime]
     (Rp : Type*) [CommRing Rp] [Algebra R Rp] [IsLocalization.AtPrime Rp p] [IsLocalRing Rp]
     (Sq : p.primesOver S → Type*) [∀ q, CommRing (Sq q)] [∀ q, Algebra S (Sq q)]
-    [∀ q, IsLocalization.AtPrime (Sq q) q.1] [∀ q, IsLocalRing (Sq q)] :
+    [∀ q, IsLocalization.AtPrime (Sq q) q.val] [∀ q, IsLocalRing (Sq q)] :
     Nonempty ((S ⊗[R] Rp) ⊗[Rp] AdicCompletion (maximalIdeal Rp) Rp ≃ₐ[S]
       ∀ q, AdicCompletion (maximalIdeal (Sq q)) (Sq q)) := by
   have htower := isScalarTower_tensor (R := R) (S := S) Rp
@@ -937,12 +937,12 @@ private theorem nonempty_algEquiv_pi_of_tensor {R S : Type*} [CommRing R] [CommR
   have hnoeth : IsNoetherianRing Rp := IsLocalization.isNoetherianRing p.primeCompl Rp ‹_›
   let halg : ∀ q : p.primesOver S, Algebra (S ⊗[R] Rp) (Sq q) := fun q =>
     IsLocalization.localizationAlgebraOfSubmonoidLe (R := S) (S := S ⊗[R] Rp) (T := Sq q)
-      (Algebra.algebraMapSubmonoid S p.primeCompl) q.1.primeCompl
-      (algebraMapSubmonoid_le_primeCompl p q.1)
+      (Algebra.algebraMapSubmonoid S p.primeCompl) q.val.primeCompl
+      (algebraMapSubmonoid_le_primeCompl p q.val)
   have : ∀ q : p.primesOver S, IsScalarTower S (S ⊗[R] Rp) (Sq q) := fun q =>
     IsLocalization.localization_isScalarTower_of_submonoid_le (R := S) (S := S ⊗[R] Rp)
-      (T := Sq q) (Algebra.algebraMapSubmonoid S p.primeCompl) q.1.primeCompl
-      (algebraMapSubmonoid_le_primeCompl p q.1)
+      (T := Sq q) (Algebra.algebraMapSubmonoid S p.primeCompl) q.val.primeCompl
+      (algebraMapSubmonoid_le_primeCompl p q.val)
   exact nonempty_algEquiv_pi_of_bijective_of_bijective_quotient p Rp Sq
     (fun n => bijective_algebraMap_pi_quotient_pow p Rp Sq n)
 
@@ -955,7 +955,7 @@ public theorem solution
     [Module.Finite R S] (p : Ideal R) [p.IsPrime]
     (Rp : Type*) [CommRing Rp] [Algebra R Rp] [IsLocalization.AtPrime Rp p] [IsLocalRing Rp]
     (Sq : p.primesOver S → Type*) [∀ q, CommRing (Sq q)] [∀ q, Algebra S (Sq q)]
-    [∀ q, IsLocalization.AtPrime (Sq q) q.1] [∀ q, IsLocalRing (Sq q)] :
+    [∀ q, IsLocalization.AtPrime (Sq q) q.val] [∀ q, IsLocalRing (Sq q)] :
     Nonempty (S ⊗[R] AdicCompletion (maximalIdeal Rp) Rp ≃ₐ[S]
       ∀ q, AdicCompletion (maximalIdeal (Sq q)) (Sq q)) := by
   obtain ⟨e₁⟩ := nonempty_algEquiv_tensor_tensor (S := S) p Rp
@@ -982,7 +982,7 @@ public theorem AdicCompletion.nonempty_algEquiv_pi_primesOver
     [Module.Finite R S] (p : Ideal R) [p.IsPrime]
     (Rp : Type*) [CommRing Rp] [Algebra R Rp] [IsLocalization.AtPrime Rp p] [IsLocalRing Rp]
     (Sq : p.primesOver S → Type*) [∀ q, CommRing (Sq q)] [∀ q, Algebra S (Sq q)]
-    [∀ q, IsLocalization.AtPrime (Sq q) q.1] [∀ q, IsLocalRing (Sq q)] :
+    [∀ q, IsLocalization.AtPrime (Sq q) q.val] [∀ q, IsLocalRing (Sq q)] :
     Nonempty (S ⊗[R] AdicCompletion (maximalIdeal Rp) Rp ≃ₐ[S]
       ∀ q, AdicCompletion (maximalIdeal (Sq q)) (Sq q)) :=
   Stacks.AdicCompletion.PrimesOverProduct.solution p Rp Sq

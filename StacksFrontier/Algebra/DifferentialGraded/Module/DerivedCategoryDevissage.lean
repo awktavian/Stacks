@@ -99,7 +99,7 @@ variable {R : Type u} [CommRing R] {A : DifferentialGradedAlgebra R}
 /-- The derived category of a differential graded algebra has arbitrary direct sums. -/
 instance hasCoproducts_derivedCategory (A : DifferentialGradedAlgebra R) :
     HasCoproducts.{u} (derivedCategory' A) := by
-  refine fun ι => ⟨fun D => ?_⟩
+  refine ⟨fun ι => ⟨fun D => ?_⟩⟩
   let Q := (quasiIsomorphisms' A).Q
   let N : ι → DifferentialGradedModule A :=
     fun i => (Q.objPreimage (D.obj (Discrete.mk i))).as
@@ -1037,7 +1037,7 @@ end PropertyPFiltration
 /-- The derived category of a differential graded algebra has arbitrary direct sums. -/
 instance hasCoproducts_derivedCategory (A : DifferentialGradedAlgebra.{u, v} R) :
     HasCoproducts.{v} (derivedCategory.{u, v, v} A) := by
-  refine fun ι => ⟨fun D => ?_⟩
+  refine ⟨fun ι => ⟨fun D => ?_⟩⟩
   let Q := (quasiIsomorphisms A).Q
   let N : ι → DifferentialGradedModule.{u, v, v} A :=
     fun i => (Q.objPreimage (D.obj (Discrete.mk i))).as

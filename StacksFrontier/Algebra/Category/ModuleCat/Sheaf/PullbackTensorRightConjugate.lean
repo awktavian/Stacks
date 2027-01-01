@@ -88,7 +88,7 @@ end CategoryTheory.Functor
 
 namespace Stacks.SheafOfModules
 
-variable {X : RingedTopos.{v, u, w}}
+variable {X : RingedSite.{u, v, w}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [X.J.HasSheafCompose (forget AddCommGrpCat.{w})]
   [HasWeakSheafify X.J AddCommGrpCat.{w}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
@@ -103,7 +103,7 @@ end Stacks.SheafOfModules
 
 namespace Stacks.Sheaves.RingedToposModules.RingedToposHom
 
-variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
+variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w'}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w'})]
@@ -139,8 +139,8 @@ end Stacks.Sheaves.RingedToposModules.RingedToposHom
 
 namespace Stacks.Sheaves.RingedToposModules
 
-variable {X₀ : RingedTopos.{v, u, w}} {X₁ : RingedTopos.{v', u', w'}}
-  {X₂ : RingedTopos.{v'', u'', w''}}
+variable {X₀ : RingedSite.{u, v, w}} {X₁ : RingedSite.{u', v', w'}}
+  {X₂ : RingedSite.{u'', v'', w''}}
   [X₀.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [X₁.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
   [X₂.J.HasSheafCompose (forget₂ CommRingCat.{w''} RingCat.{w''})]

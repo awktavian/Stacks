@@ -226,16 +226,16 @@ variable {F}
 
 This type can be **empty** — precisely when some family of `S` has arity `0`. No `Nonempty`
 instance is provided. -/
-def Idx {V : Cᵒᵖ} (S : F.GenSet V) : Type u := (x : {y // y ∈ S.carrier}) → Fin x.1.arity
+def Idx {V : Cᵒᵖ} (S : F.GenSet V) : Type u := (x : {y // y ∈ S.carrier}) → Fin x.val.arity
 
 /-- The index type of the product family of `S` is finite. -/
 instance instFintypeIdx {V : Cᵒᵖ} (S : F.GenSet V) : Fintype (Idx S) :=
-  inferInstanceAs (Fintype ((x : {y // y ∈ S.carrier}) → Fin x.1.arity))
+  inferInstanceAs (Fintype ((x : {y // y ∈ S.carrier}) → Fin x.val.arity))
 
 /-- **The product family of `S`**: the product, over the families in `S`, of the chosen section of
 each. -/
 def famFun {V : Cᵒᵖ} (S : F.GenSet V) (c : Idx S) : R.obj V :=
-  ∏ x : {y // y ∈ S.carrier}, x.1.elts (c x)
+  ∏ x : {y // y ∈ S.carrier}, x.val.elts (c x)
 
 /-- The number of members of the product family of `S`. -/
 def famCard {V : Cᵒᵖ} (S : F.GenSet V) : ℕ := Fintype.card (Idx S)
@@ -264,13 +264,13 @@ theorem range_fam_eq {V : Cᵒᵖ} (S : F.GenSet V) : Set.range (fam S) = Set.ra
 
 /-- The inclusion of the index sets underlying an inclusion `S ≤ T` of indices. -/
 def inclSub {V : Cᵒᵖ} {S T : F.GenSet V} (h : S ≤ T) (x : {y // y ∈ S.carrier}) :
-    {y // y ∈ T.carrier} := ⟨x.1, h x.2⟩
+    {y // y ∈ T.carrier} := ⟨x.val, h x.property⟩
 
 /-- The inclusion of index sets underlying `S ≤ T` is injective. -/
 theorem inclSub_injective {V : Cᵒᵖ} {S T : F.GenSet V} (h : S ≤ T) :
     Function.Injective (inclSub h) := by
   intro a b hab
-  have h1 : (inclSub h a).1 = (inclSub h b).1 := congrArg Subtype.val hab
+  have h1 : (inclSub h a).val = (inclSub h b).val := congrArg Subtype.val hab
   exact Subtype.ext h1
 
 /-- **For `S ≤ T`, the restriction of a choice for `T` to a choice for `S`.** -/
@@ -296,7 +296,7 @@ contributed by the families of `T` outside `S`. -/
 theorem famFun_dvd_of_le {V : Cᵒᵖ} {S T : F.GenSet V} (h : S ≤ T) (c : Idx T) :
     famFun S (idxLeFun h c) ∣ famFun T c := by
   have e : famFun S (idxLeFun h c)
-      = ∏ z ∈ Finset.univ.image (inclSub h), z.1.elts (c z) := by
+      = ∏ z ∈ Finset.univ.image (inclSub h), z.val.elts (c z) := by
     rw [Finset.prod_image fun a _ b _ hab => inclSub_injective h hab]
     rfl
   rw [e, famFun]
@@ -333,7 +333,7 @@ theorem idxLe_trans {V : Cᵒᵖ} {S T U : F.GenSet V} (h₁ : S ≤ T) (h₂ : 
 /-- The map on index sets underlying the restriction along an arrow of the presheaf. -/
 def inclMap {V W : Cᵒᵖ} (a : V ⟶ W) (S : F.GenSet V) (x : {y // y ∈ S.carrier}) :
     {y // y ∈ (GenSet.map a S).carrier} :=
-  ⟨Gen.map a x.1, Finset.mem_image_of_mem _ x.2⟩
+  ⟨Gen.map a x.val, Finset.mem_image_of_mem _ x.property⟩
 
 /-- **The restriction of a choice for `GenSet.map a S` to a choice for `S`.**
 
@@ -358,7 +358,7 @@ theorem map_famFun_dvd {V W : Cᵒᵖ} (a : V ⟶ W) (S : F.GenSet V) (c : Idx (
     (R.map a).hom (famFun S (idxMapFun a S c)) ∣
       famFun (GenSet.map a S) c ^ S.carrier.card := by
   have e : (R.map a).hom (famFun S (idxMapFun a S c))
-      = ∏ x : {y // y ∈ S.carrier}, (inclMap a S x).1.elts (c (inclMap a S x)) := by
+      = ∏ x : {y // y ∈ S.carrier}, (inclMap a S x).val.elts (c (inclMap a S x)) := by
     rw [famFun, map_prod]
     rfl
   have hcard : (Finset.univ : Finset {y // y ∈ S.carrier}).card = S.carrier.card := by
@@ -386,13 +386,13 @@ theorem exists_dvd_map_fam {V W : Cᵒᵖ} (a : V ⟶ W) (S : F.GenSet V)
 /-- A choice takes the same value at two members of the index set with equal underlying
 families. -/
 private theorem idx_val_congr {V : Cᵒᵖ} {S : F.GenSet V} (c : Idx S)
-    {x y : {z // z ∈ S.carrier}} (h : x.1 = y.1) : (c x).val = (c y).val :=
+    {x y : {z // z ∈ S.carrier}} (h : x.val = y.val) : (c x).val = (c y).val :=
   congrArg (fun z : {z // z ∈ S.carrier} => (c z).val) (Subtype.ext h)
 
 /-- **The index map of an identity is the transport along `GenSet.map_id`.** -/
 theorem idxMapFun_id {V : Cᵒᵖ} (S : F.GenSet V) (c : Idx (GenSet.map (𝟙 V) S)) :
     idxMapFun (𝟙 V) S c = idxLeFun (GenSet.map_id S).ge c := by
-  exact funext fun x => Fin.val_injective (idx_val_congr c (Gen.map_id x.1))
+  exact funext fun x => Fin.val_injective (idx_val_congr c (Gen.map_id x.val))
 
 /-- **The index map of an identity is the transport along `GenSet.map_id`**, through the
 reindexings by `Fin`. -/
@@ -406,7 +406,7 @@ theorem idxMapFun_comp {V W Y : Cᵒᵖ} (a : V ⟶ W) (b : W ⟶ Y) (S : F.GenS
     (c : Idx (GenSet.map b (GenSet.map a S))) :
     idxMapFun a S (idxMapFun b (GenSet.map a S) c)
       = idxMapFun (a ≫ b) S (idxLeFun (GenSet.map_map a b S).ge c) := by
-  exact funext fun x => Fin.val_injective (idx_val_congr c (Gen.map_map a b x.1))
+  exact funext fun x => Fin.val_injective (idx_val_congr c (Gen.map_map a b x.val))
 
 /-- **The index maps of two composable arrows compose**, modulo the transport along
 `GenSet.map_map`, through the reindexings by `Fin`. -/
@@ -452,11 +452,11 @@ theorem map_single {V W : Cᵒᵖ} (a : V ⟶ W) (x : F.Gen V) :
 instance instUniqueSingleCarrier {V : Cᵒᵖ} (x : F.Gen V) :
     Unique {y : F.Gen V // y ∈ (single x).carrier} where
   default := ⟨x, Finset.mem_singleton_self x⟩
-  uniq y := Subtype.ext (Finset.mem_singleton.1 y.2)
+  uniq y := Subtype.ext (Finset.mem_singleton.1 y.property)
 
 /-- **A choice for a singleton index is just an index into the single family.** -/
 def idxSingleEquiv {V : Cᵒᵖ} (x : F.Gen V) : Idx (single x) ≃ Fin x.arity :=
-  Equiv.piUnique fun y : {z : F.Gen V // z ∈ (single x).carrier} => Fin y.1.arity
+  Equiv.piUnique fun y : {z : F.Gen V // z ∈ (single x).carrier} => Fin y.val.arity
 
 /-- The product family of a singleton index is the single family itself, read through
 `Stacks.CechFamilySystem.FamilySystem.idxSingleEquiv`. -/

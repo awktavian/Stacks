@@ -166,10 +166,12 @@ private theorem range_isNoetherian_and_dimensionLEOne_and_isIntegral
   exact ⟨isNoetherianRing_of_surjective C _ f.rangeRestrict.toRingHom hs,
     ⟨fun hne hp => hp.isMaximal_of_ne_bot hne⟩, Algebra.IsIntegral.of_surjective f.rangeRestrict hs⟩
 
-/-- Integral closure in `F` over `B` agrees with that over an integral `B`-subalgebra `D` of `F`. -/
-private noncomputable def integralClosureSubalgebraEquiv
-    (B F : Type*) [CommRing B] [CommRing F] [Algebra B F] (D : Subalgebra B F)
-    [Algebra.IsIntegral B D] : integralClosure B F ≃ₐ[B] integralClosure D F :=
+/-- Integral closure in `F` over `B` agrees with that over an intermediate algebra `D` integral
+over `B`. -/
+private noncomputable def integralClosureEquivOfIsIntegral
+    (B D F : Type*) [CommRing B] [CommRing D] [CommRing F] [Algebra B D] [Algebra D F]
+    [Algebra B F] [IsScalarTower B D F] [Algebra.IsIntegral B D] :
+    integralClosure B F ≃ₐ[B] integralClosure D F :=
   have he : (integralClosure B F).toSubring = (integralClosure D F).toSubring := by
     ext x
     exact ⟨fun hx => hx.tower_top, fun hx => isIntegral_trans (R := B) x hx⟩
@@ -183,6 +185,20 @@ private noncomputable def integralClosureArtinianEquiv
   (((IsArtinianRing.equivPi R).restrictScalars B).mapIntegralClosure).trans
     (integralClosurePiEquiv B fun m : MaximalSpectrum R => R ⧸ m.asIdeal)
 
+/-- The integral closure of `B` in the fraction field `F` of a one-dimensional Noetherian domain
+`D` integral over `B` is Noetherian: it is the integral closure of `D` in `F`, a Dedekind domain
+by Krull–Akizuki. -/
+private theorem integralClosure_isNoetherian_of_isFractionRing
+    (B D F : Type*) [CommRing B] [CommRing D] [IsDomain D] [IsNoetherianRing D]
+    [Ring.DimensionLEOne D] [Field F] [Algebra B D] [Algebra D F] [Algebra B F]
+    [IsScalarTower B D F] [Algebra.IsIntegral B D] [IsFractionRing D F] :
+    IsNoetherianRing (integralClosure B F) := by
+  have : IsDedekindDomain (integralClosure D F) :=
+    (IsIntegralClosure.isDedekindDomain_and_comap_surjective_and_quasiFinite
+      D F F (integralClosure D F)).1
+  exact isNoetherianRing_of_ringEquiv (integralClosure D F)
+    (integralClosureEquivOfIsIntegral B D F).toRingEquiv.symm
+
 private theorem integralClosure_isNoetherian_of_fractionRing_range
     (B C F : Type*) [CommRing B] [CommRing C] [Field F]
     [Algebra B C] [Algebra C F] [Algebra B F] [IsScalarTower B C F]
@@ -192,11 +208,7 @@ private theorem integralClosure_isNoetherian_of_fractionRing_range
   let f := IsScalarTower.toAlgHom B C F
   let D := f.range
   obtain ⟨_, _, _⟩ := range_isNoetherian_and_dimensionLEOne_and_isIntegral f
-  have hD := IsIntegralClosure.isDedekindDomain_and_comap_surjective_and_quasiFinite
-    D F F (integralClosure D F)
-  have : IsDedekindDomain (integralClosure D F) := hD.1
-  exact isNoetherianRing_of_ringEquiv (integralClosure D F)
-    (integralClosureSubalgebraEquiv B F D).toRingEquiv.symm
+  exact integralClosure_isNoetherian_of_isFractionRing B D F
 
 private theorem integralClosure_isNoetherian_of_isArtinian
     (B C R : Type*) [CommRing B] [CommRing C] [CommRing R]
@@ -289,6 +301,21 @@ private theorem quasiFinite_pi (R : Type*) [CommRing R] (ι : Type*) [Finite ι]
   let e := Algebra.TensorProduct.piRight R p.ResidueField p.ResidueField S
   exact Module.Finite.of_surjective e.symm.toLinearMap e.symm.surjective
 
+/-- Normalization in the fraction field `F` of a one-dimensional Noetherian domain `D`, finite
+over `R`, is quasi-finite over `R`: over `D` it is quasi-finite by Krull–Akizuki. -/
+private theorem integralClosure_quasiFinite_of_isFractionRing
+    (R D F : Type*) [CommRing R] [CommRing D] [IsDomain D] [IsNoetherianRing D]
+    [Ring.DimensionLEOne D] [Field F] [Algebra R D] [Algebra D F] [Algebra R F]
+    [IsScalarTower R D F] [Module.Finite R D] [IsFractionRing D F] :
+    Algebra.QuasiFinite R (integralClosure R F) := by
+  have : Algebra.QuasiFinite D (integralClosure D F) :=
+    (IsIntegralClosure.isDedekindDomain_and_comap_surjective_and_quasiFinite
+      D F F (integralClosure D F)).2.2
+  have : Algebra.QuasiFinite R (integralClosure D F) :=
+    .trans R D (integralClosure D F)
+  exact (Algebra.QuasiFinite.iff_of_algEquiv (integralClosureEquivOfIsIntegral R D F)).mpr
+    inferInstance
+
 /-- Normalization in the fraction field of a quotient of a one-dimensional
 Noetherian ring is quasi-finite over that ring. -/
 private theorem integralClosure_quasiFinite_of_fractionRing_range
@@ -299,15 +326,9 @@ private theorem integralClosure_quasiFinite_of_fractionRing_range
   let f := Algebra.ofId R F
   let D := f.range
   obtain ⟨_, _, _⟩ := range_isNoetherian_and_dimensionLEOne_and_isIntegral f
-  have : Algebra.QuasiFinite D (integralClosure D F) :=
-    (IsIntegralClosure.isDedekindDomain_and_comap_surjective_and_quasiFinite
-      D F F (integralClosure D F)).2.2
   have : Module.Finite R D :=
     Module.Finite.of_surjective f.rangeRestrict.toLinearMap f.rangeRestrict_surjective
-  have : Algebra.QuasiFinite R (integralClosure D F) :=
-    .trans R D (integralClosure D F)
-  exact (Algebra.QuasiFinite.iff_of_algEquiv (integralClosureSubalgebraEquiv R F D)).mpr
-    inferInstance
+  exact integralClosure_quasiFinite_of_isFractionRing R D F
 
 /-- Normalization in a reduced Artinian algebra is quasi-finite when its field
 components are fraction fields of quotients of the base. -/

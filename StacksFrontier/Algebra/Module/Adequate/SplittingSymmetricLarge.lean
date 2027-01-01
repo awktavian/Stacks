@@ -13,10 +13,11 @@ checks that evaluating `θ` is additive. The additivity check is a computation o
 algebra of two copies of a finitely presented module: this file carries that computation across
 the single-universe diagonal.
 
-Everything is stated for `AdequateFunctor.ModuleValuedFunctor.{max u v w, v} A`, with the
-module `M` in `Type v`, so that `SymmetricAlgebra A M` is an object of
+Everything is stated for `PresheafOfModules.{max u v w} (AdequateFunctor.algebraRingDiagram.{v} A)`,
+with the module `M` in `Type v`, so that `SymmetricAlgebra A M` is an object of
 `CommAlgCat.{max u v} A`. `StacksFrontier.Algebra.Module.Adequate.Splitting` proves the same
-statements at the diagonal `ModuleValuedFunctor.{u, u} A`; those are left untouched.
+statements at the diagonal `PresheafOfModules.{u} (algebraRingDiagram.{u} A)`; those are left
+untouched.
 
 ## Main definitions
 
@@ -115,7 +116,7 @@ public noncomputable def laurentEvaluationLarge {A : Type u} {B C : Type (max u 
 by that unit. Independent-universe form. -/
 public lemma weightOne_unit_evaluation_large {A : Type u} {M : Type v} {B : Type (max u v)}
     [CommRing A] [AddCommGroup M] [Module A M] [CommRing B] [Algebra A B]
-    (F : ModuleValuedFunctor.{max u v w, v} A)
+    (F : PresheafOfModules.{max u v w} (algebraRingDiagram.{v} A))
     (x : algebraValueLarge F (SymmetricAlgebra A M))
     (hx : x ∈ LaurentLarge.weightSpace A (SymmetricAlgebra A M) F
       (symmetricPower A M) 1) (f : M →ₗ[A] B) (t : Bˣ) :
@@ -159,7 +160,7 @@ public lemma weightOne_unit_evaluation_large {A : Type u} {M : Type v} {B : Type
 Independent-universe form. -/
 public lemma weightOne_symmetricMap_large {A : Type u} {V W : Type v} [CommRing A]
     [AddCommGroup V] [Module A V] [AddCommGroup W] [Module A W]
-    (F : ModuleValuedFunctor.{max u v w, v} A) (f : V →ₗ[A] W)
+    (F : PresheafOfModules.{max u v w} (algebraRingDiagram.{v} A)) (f : V →ₗ[A] W)
     (x : algebraValueLarge F (SymmetricAlgebra A V))
     (hx : x ∈ LaurentLarge.weightSpace A (SymmetricAlgebra A V) F
       (symmetricPower A V) 1) :
@@ -205,7 +206,7 @@ public lemma weightOne_symmetricMap_large {A : Type u} {V W : Type v} [CommRing 
 
 /-- Pushing a weight-one element along the zero map kills it. Independent-universe form. -/
 public lemma weightOne_zeroMap_large {A : Type u} {M : Type v} [CommRing A]
-    [AddCommGroup M] [Module A M] (F : ModuleValuedFunctor.{max u v w, v} A)
+    [AddCommGroup M] [Module A M] (F : PresheafOfModules.{max u v w} (algebraRingDiagram.{v} A))
     (hF : LaurentLarge.PreservesFlatBaseChange.{u, max u v, max u v w} A F)
     (x : algebraValueLarge F (SymmetricAlgebra A M))
     (hx : x ∈ LaurentLarge.weightSpace A (SymmetricAlgebra A M) F
@@ -223,7 +224,7 @@ public lemma weightOne_zeroMap_large {A : Type u} {M : Type v} [CommRing A]
 module which is killed by both projections is zero. Independent-universe form. -/
 public lemma weightOne_eq_zero_of_projections_large {A : Type u} {M : Type v} [CommRing A]
     [AddCommGroup M] [Module A M] [Module.FinitePresentation A M]
-    (F : ModuleValuedFunctor.{max u v w, v} A)
+    (F : PresheafOfModules.{max u v w} (algebraRingDiagram.{v} A))
     (hflat : LaurentLarge.PreservesFlatBaseChange.{u, max u v, max u v w} A F)
     (hweight : HasWeightOneCoproductLarge.{u, v, w} F)
     (z : algebraValueLarge F (SymmetricAlgebra A (M × M)))
@@ -256,7 +257,7 @@ public lemma weightOne_eq_zero_of_projections_large {A : Type u} {M : Type v} [C
 additive. Independent-universe form. -/
 public lemma weightOne_lift_additive_large {A : Type u} {M : Type v} [CommRing A]
     [AddCommGroup M] [Module A M] [Module.FinitePresentation A M]
-    {F E L : ModuleValuedFunctor.{max u v w, v} A}
+    {F E L : PresheafOfModules.{max u v w} (algebraRingDiagram.{v} A)}
     (i : F ⟶ E) (p : E ⟶ L) (hip : i ≫ p = 0)
     (hS : (ShortComplex.mk i p hip).ShortExact)
     (hflat : LaurentLarge.PreservesFlatBaseChange.{u, max u v, max u v w} A F)
@@ -323,7 +324,7 @@ public lemma weightOne_lift_additive_large {A : Type u} {M : Type v} [CommRing A
 Independent-universe form. -/
 public lemma evaluate_primitive_add_large {A : Type u} {M : Type v} {B : Type (max u v)}
     [CommRing A] [AddCommGroup M] [Module A M] [CommRing B] [Algebra A B]
-    (E : ModuleValuedFunctor.{max u v w, v} A)
+    (E : PresheafOfModules.{max u v w} (algebraRingDiagram.{v} A))
     (x : algebraValueLarge E (SymmetricAlgebra A M))
     (hx : algebraMapValueLarge E (symmetricMapLarge
         (LinearMap.inl A M M + LinearMap.inr A M M)) x =

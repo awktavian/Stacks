@@ -168,7 +168,7 @@ theorem augToCotangent_surjective : Function.Surjective (augToCotangent R M) := 
     exact ⟨⟨ι R M m, ι_mem_augIdeal m⟩, ⟨m, rfl⟩, rfl⟩
   intro c
   obtain ⟨y, rfl⟩ := Ideal.toCotangent_surjective (augIdeal R M) c
-  obtain ⟨z, hz, hzy⟩ := augIdeal_eq_span.trans_le hspan y.2
+  obtain ⟨z, hz, hzy⟩ := augIdeal_eq_span.trans_le hspan y.property
   obtain rfl : z = y := Subtype.ext hzy
   exact hz
 

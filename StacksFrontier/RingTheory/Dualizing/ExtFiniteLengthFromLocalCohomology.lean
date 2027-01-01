@@ -80,7 +80,8 @@ def linearEquiv_moduleExtInto_of_linearEquiv {A : Type u} [CommRing A] {M N : Ty
     [AddCommGroup M] [Module A M] [AddCommGroup N] [Module A N] (e : M ≃ₗ[A] N)
     (K : DerivedCategory (ModuleCat.{v} A)) (i : ℤ) :
     moduleExtInto N K i ≃ₗ[A] moduleExtInto M K i :=
-  LinearEquiv.ofLinear (objExtPrecomp e.toModuleIso.hom K i) (objExtPrecomp e.toModuleIso.inv K i)
+  LinearEquiv.ofLinearMap (objExtPrecomp e.toModuleIso.hom K i)
+    (objExtPrecomp e.toModuleIso.inv K i)
     (by rw [← objExtPrecomp_comp, Iso.hom_inv_id, objExtPrecomp_id])
     (by rw [← objExtPrecomp_comp, Iso.inv_hom_id, objExtPrecomp_id])
 
@@ -134,7 +135,7 @@ theorem finite_localCohomology_globalSections_pushforward_of_isInvertible
     (F : (Stacks.Divisors.puncturedSpectrum A).toScheme.Modules)
     [AlgebraicGeometry.SheafOfModules.IsInvertible
       (Stacks.Divisors.puncturedSpectrum A).toScheme.presheaf
-      (Stacks.Divisors.puncturedSpectrum A).toScheme.ringCatSheaf.2 F]
+      (Stacks.Divisors.puncturedSpectrum A).toScheme.ringCatSheaf.property F]
     (hdepth : 3 ≤ Module.depth A (IsLocalRing.maximalIdeal A) A) (i : ℕ) (hi : i ≤ 2) :
     Module.Finite A (Stacks.LocalCohomology.localCohomologyWithSupportIn.{u, 0} A
       (PrimeSpectrum.zeroLocus ((IsLocalRing.maximalIdeal A : Ideal A) : Set A))

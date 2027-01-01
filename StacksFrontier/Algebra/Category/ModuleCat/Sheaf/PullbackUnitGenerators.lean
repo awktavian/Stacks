@@ -185,7 +185,7 @@ noncomputable def localSpan (N : SheafOfModules.{u} R)
 /-- An element of a subobject, read in the ambient module, lies in the subobject's carrier. -/
 private theorem mem_of_val_eq {P : N.val.Submodule} {X : Cᵒᵖ} {y : N.val.obj X}
     (t : P.obj X) (h : Subtype.val t = y) : y ∈ P.obj X :=
-  h ▸ t.2
+  h ▸ t.property
 
 /-- Membership in the local span is exactly the covering of the span sieve. -/
 theorem mem_localSpan_iff {X : Cᵒᵖ} (x : N.val.obj X) :

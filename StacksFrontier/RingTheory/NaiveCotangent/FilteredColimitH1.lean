@@ -244,8 +244,8 @@ theorem exists_h1CotangentMapOfSquare_eq_zero_of_isColimit (i : I)
     have hidS : RingHom.id sys.Sinf = eS'.comp eS := eS₀.symm_toRingHom_comp_toRingHom.symm
     refine (h1CotangentMapOfSquare_id _).symm.trans ?_
     exact h1CotangentMapOfSquare_congr _ _ hidR hidS _
-  have hcot : sys.cotMapInf a z'.1 = 0 := congrArg Subtype.val hz'
-  obtain ⟨b, hab, hb⟩ := sys.cotMapInf_eq_zero_of_stage a z'.1 hcot
+  have hcot : sys.cotMapInf a z'.val = 0 := congrArg Subtype.val hz'
+  obtain ⟨b, hab, hb⟩ := sys.cotMapInf_eq_zero_of_stage a z'.val hcot
   refine ⟨F.obj b, s ≫ F.map (homOfLE hab), ?_⟩
   apply Subtype.ext
   have hcomp := h1CotangentMapOfSquare_comp (R.map s).hom (S.map s).hom (diagramSquare_comm g s)

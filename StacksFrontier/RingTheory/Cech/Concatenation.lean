@@ -302,24 +302,24 @@ cardinality `n`.** This is the reindexing datum of the degreewise comparison bet
 `C^n(f ++ g; M)` and the degree-`n` term of the total complex of
 `(p, q) ↦ C^p(f; C^q(g; M))`. -/
 def idxAppendEquiv (n : ℕ) : ExtendedAlternatingCech.Idx (r + m) n ≃ PairIdx r m n where
-  toFun u := ⟨(leftPart u.1, rightPart u.1),
-    (card_leftPart_add_card_rightPart u.1).trans u.2⟩
-  invFun w := ⟨joinParts w.1.1 w.1.2, (card_joinParts w.1.1 w.1.2).trans w.2⟩
-  left_inv u := Subtype.ext (joinParts_leftPart_rightPart u.1)
-  right_inv w := Subtype.ext (Prod.ext (leftPart_joinParts w.1.1 w.1.2)
-    (rightPart_joinParts w.1.1 w.1.2))
+  toFun u := ⟨(leftPart u.val, rightPart u.val),
+    (card_leftPart_add_card_rightPart u.val).trans u.property⟩
+  invFun w := ⟨joinParts w.val.1 w.val.2, (card_joinParts w.val.1 w.val.2).trans w.property⟩
+  left_inv u := Subtype.ext (joinParts_leftPart_rightPart u.val)
+  right_inv w := Subtype.ext (Prod.ext (leftPart_joinParts w.val.1 w.val.2)
+    (rightPart_joinParts w.val.1 w.val.2))
 
 /-- The first component of the reindexing is the first part. -/
 @[simp] theorem idxAppendEquiv_apply_fst (n : ℕ) (u : ExtendedAlternatingCech.Idx (r + m) n) :
-    (idxAppendEquiv n u).1.1 = leftPart u.1 := rfl
+    (idxAppendEquiv n u).val.1 = leftPart u.val := rfl
 
 /-- The second component of the reindexing is the second part. -/
 @[simp] theorem idxAppendEquiv_apply_snd (n : ℕ) (u : ExtendedAlternatingCech.Idx (r + m) n) :
-    (idxAppendEquiv n u).1.2 = rightPart u.1 := rfl
+    (idxAppendEquiv n u).val.2 = rightPart u.val := rfl
 
 /-- The inverse of the reindexing assembles the pair of index sets. -/
 @[simp] theorem idxAppendEquiv_symm_apply (n : ℕ) (w : PairIdx r m n) :
-    ((idxAppendEquiv n).symm w).1 = joinParts w.1.1 w.1.2 := rfl
+    ((idxAppendEquiv n).symm w).val = joinParts w.val.1 w.val.2 := rfl
 
 /-! ### The localizing element factors -/
 
@@ -500,7 +500,7 @@ theorem isUnit_algebraMap_pairMod_mem (f : Fin r → R) (g : Fin m → R)
     {s s' : Finset (Fin r)} (hs : s ⊆ s') {t t' : Finset (Fin m)} (ht : t ⊆ t')
     (z : cechSub (Fin.append f g) (joinParts s t)) :
     IsUnit (algebraMap R (Module.End R (cechMod f (cechMod g M t') s')) (z : R)) := by
-  obtain ⟨k, hk⟩ := z.2
+  obtain ⟨k, hk⟩ := z.property
   have hz : (z : R) = ((∏ i ∈ s, f i) * ∏ j ∈ t, g j) ^ k := by
     rw [← hk, prod_joinParts]
   rw [hz, map_pow]
@@ -581,17 +581,17 @@ form every summand's type is the one the construction produces. -/
 noncomputable def appendTermEquiv (f : Fin r → R) (g : Fin m → R) (n : ℕ) :
     cechTerm (Fin.append f g) M n ≃ₗ[R]
       DirectSum (ExtendedAlternatingCech.Idx (r + m) n)
-        fun u => cechMod f (cechMod g M (rightPart u.1)) (leftPart u.1) :=
-  DirectSum.congrLinearEquiv fun u => appendModEquiv M f g u.1
+        fun u => cechMod f (cechMod g M (rightPart u.val)) (leftPart u.val) :=
+  DirectSum.congrLinearEquiv fun u => appendModEquiv M f g u.val
 
 /-- The degreewise identification acts summandwise. -/
 @[simp] theorem appendTermEquiv_lof (f : Fin r → R) (g : Fin m → R) (n : ℕ)
-    (u : ExtendedAlternatingCech.Idx (r + m) n) (z : cechMod (Fin.append f g) M u.1) :
+    (u : ExtendedAlternatingCech.Idx (r + m) n) (z : cechMod (Fin.append f g) M u.val) :
     appendTermEquiv M f g n
-        (DirectSum.lof R _ (fun v => cechMod (Fin.append f g) M v.1) u z) =
+        (DirectSum.lof R _ (fun v => cechMod (Fin.append f g) M v.val) u z) =
       DirectSum.lof R _
-        (fun v => cechMod f (cechMod g M (rightPart v.1)) (leftPart v.1)) u
-        (appendModEquiv M f g u.1 z) := by
+        (fun v => cechMod f (cechMod g M (rightPart v.val)) (leftPart v.val)) u
+        (appendModEquiv M f g u.val z) := by
   simp only [appendTermEquiv, DirectSum.coe_congrLinearEquiv, DirectSum.lmap_lof,
     LinearEquiv.coe_coe]
 
@@ -599,10 +599,10 @@ noncomputable def appendTermEquiv (f : Fin r → R) (g : Fin m → R) (n : ℕ) 
 theorem appendTermEquiv_lof_mk_one (f : Fin r → R) (g : Fin m → R) (n : ℕ)
     (u : ExtendedAlternatingCech.Idx (r + m) n) (x : M) :
     appendTermEquiv M f g n
-        (DirectSum.lof R _ (fun v => cechMod (Fin.append f g) M v.1) u
+        (DirectSum.lof R _ (fun v => cechMod (Fin.append f g) M v.val) u
           (LocalizedModule.mk x 1)) =
       DirectSum.lof R _
-        (fun v => cechMod f (cechMod g M (rightPart v.1)) (leftPart v.1)) u
+        (fun v => cechMod f (cechMod g M (rightPart v.val)) (leftPart v.val)) u
         (LocalizedModule.mk (LocalizedModule.mk x 1) 1) := by
   rw [appendTermEquiv_lof, appendModEquiv_mk_one]
 

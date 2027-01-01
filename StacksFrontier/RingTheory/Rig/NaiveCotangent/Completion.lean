@@ -612,7 +612,7 @@ public theorem bijective_completionComparison_f₁ :
       rw [adicCompletionIdealEquiv_tmul, one_mul]
     have hj : eJ ((1 : adicCompletionMvPolynomial I n) ⊗ₜ[G.Ring] j) =
         ⟨algebraMap G.Ring (adicCompletionMvPolynomial I n) j.val, hval ▸
-          (eJ ((1 : adicCompletionMvPolynomial I n) ⊗ₜ[G.Ring] j)).2⟩ := Subtype.ext hval
+          (eJ ((1 : adicCompletionMvPolynomial I n) ⊗ₜ[G.Ring] j)).property⟩ := Subtype.ext hval
     rw [hw, hw', LinearMap.liftBaseChange_tmul, hj]
     rfl
   have hcomp : F ∘ₗ w.toLinearMap = w'.toLinearMap := by

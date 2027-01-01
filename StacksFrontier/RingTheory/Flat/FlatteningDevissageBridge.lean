@@ -99,7 +99,7 @@ theorem exists_leftInverse_subtype_range_of_projective_quotient (α : P →ₗ[A
     simp only [τ, LinearMap.sub_apply, LinearMap.id_coe, id_eq, LinearMap.coe_comp,
       Function.comp_apply, map_sub, hs, sub_self]
   refine ⟨LinearMap.codRestrict _ τ hmem, LinearMap.ext fun n ↦ Subtype.ext ?_⟩
-  have hn : (LinearMap.range α).mkQ (n : N) = 0 := (hker _).mpr n.2
+  have hn : (LinearMap.range α).mkQ (n : N) = 0 := (hker _).mpr n.property
   simp [τ, hn]
 
 /-- **The inclusion of the image of a map with projective cokernel is universally injective.**

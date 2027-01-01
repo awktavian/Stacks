@@ -118,7 +118,7 @@ theorem symmetricPowerInt_eq_bot_of_neg (hn : n < 0) : symmetricPowerInt n R M =
 /-- An element of the symmetric power in a negative degree is zero. -/
 theorem eq_zero_of_neg_of_mem_symmetricPowerInt (hn : n < 0)
     (x : symmetricPowerInt n R M) : x = 0 :=
-  Subtype.ext (Submodule.mem_bot R |>.1 (symmetricPowerInt_eq_bot_of_neg R M hn ▸ x.2))
+  Subtype.ext (Submodule.mem_bot R |>.1 (symmetricPowerInt_eq_bot_of_neg R M hn ▸ x.property))
 
 /-- Degree zero is the image of the structure map: `Sym⁰_R(M)` is the unit submodule. -/
 theorem symmetricPowerInt_zero_eq_one :
@@ -182,8 +182,8 @@ theorem mapₛₗ_mem_symmetricPowerInt (n : ℤ) (φ : R →+* S) (u : M →ₛ
 a `φ`-semilinear map. -/
 noncomputable def symMapIntₛₗ (n : ℤ) (φ : R →+* S) (u : M →ₛₗ[φ] N) :
     symmetricPowerInt n R M →ₛₗ[φ] symmetricPowerInt n S N where
-  toFun x := ⟨SymmetricAlgebra.mapₛₗ φ u x, mapₛₗ_mem_symmetricPowerInt n φ u x.2⟩
-  map_add' x y := Subtype.ext (map_add (SymmetricAlgebra.mapₛₗ φ u) x.1 y.1)
+  toFun x := ⟨SymmetricAlgebra.mapₛₗ φ u x, mapₛₗ_mem_symmetricPowerInt n φ u x.property⟩
+  map_add' x y := Subtype.ext (map_add (SymmetricAlgebra.mapₛₗ φ u) x.val y.val)
   map_smul' r x := Subtype.ext (SymmetricAlgebra.mapₛₗ_smul φ u r x)
 
 /-- The underlying element of `symMapIntₛₗ n φ u x` is `SymmetricAlgebra.mapₛₗ φ u x`. -/
@@ -267,14 +267,14 @@ section of `symPowInt n F` over `X`. -/
 noncomputable def symPowIntVal {n : ℤ} {F : PresheafOfModules.{max w a} (O ⋙ forget₂ _ RingCat)}
     {X : Cᵒᵖ} (x : (symPowInt n F).obj X) :
     SymmetricAlgebra ((O ⋙ forget₂ _ RingCat).obj X) (F.obj X) :=
-  x.1
+  x.val
 
 /-- The underlying element of a local section of `symPowInt n F` lies in the degree-`n`
 symmetric power. -/
 theorem symPowIntVal_mem {X : Cᵒᵖ} (x : (symPowInt n F).obj X) :
     symPowIntVal x ∈
       SymPow.symmetricPowerInt n ((O ⋙ forget₂ _ RingCat).obj X) (F.obj X) :=
-  x.2
+  x.property
 
 /-- Two local sections of `symPowInt n F` agree as soon as their underlying elements of the
 symmetric algebra do. -/

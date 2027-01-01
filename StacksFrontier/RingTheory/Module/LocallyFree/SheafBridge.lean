@@ -151,7 +151,7 @@ public theorem Module.isFiniteLocallyFree_iff_finite_projective (R : Type u) [Co
     unfold Module.IsFiniteLocallyFree
     constructor
     · rintro ⟨s, hs, hfree⟩
-      exact ⟨s, Subtype.val, by simpa using hs, fun f => hfree f.1 f.2⟩
+      exact ⟨s, Subtype.val, by simpa using hs, fun f => hfree f.val f.property⟩
     · rintro ⟨ι, f, hs, hfree⟩
       exact ⟨Set.range f, hs, by rintro x ⟨i, rfl⟩; exact hfree i⟩
   rw [← hset]
@@ -841,7 +841,7 @@ theorem structureSheafInType_csmul_val
     (c : (AlgebraicGeometry.structureSheafInType R R).obj.obj (Opposite.op U))
     (s : (AlgebraicGeometry.structureSheafInType R M).obj.obj (Opposite.op U))
     (x : U) :
-    (c • s).1 x = c.1 x • s.1 x :=
+    (c • s).val x = c.val x • s.val x :=
   rfl
 
 /-- The open-immersion `g = e.inv ≫ D(f).ι : Spec R_f ⟶ Spec R` IS `Spec.map (algebraMap R R_f)`.

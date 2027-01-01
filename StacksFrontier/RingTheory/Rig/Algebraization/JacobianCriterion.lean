@@ -549,7 +549,7 @@ public theorem exists_finiteType_algEquiv_adicCompletion_of_jacobianChart
     (hk : max d 1 = k + 1)
     (hdual : ∀ (c l e : ℕ) (hel : e + 2 * c = l) (hq : (S c l).q₀ ≤ e)
       (M : ANCModule (I.map (algebraMap A B.carrier)) l c)
-      (ϕ : resModule (I.map (algebraMap A B.carrier)) l M.1 →ₗ[B.carrier]
+      (ϕ : resModule (I.map (algebraMap A B.carrier)) l M.val →ₗ[B.carrier]
         powQuot (I.map (algebraMap A B.carrier)) l l),
       ∃ s : (S c l).H M.dual 0 (e : ℤ),
         (S c l).ev M e hq s =
@@ -583,7 +583,7 @@ public theorem exists_finiteType_algEquiv_adicCompletion_of_jacobianChart
   have hgker : ∀ j, g j ∈ P.restrictedKer := by
     intro j
     rw [P.mem_restrictedKer_iff, hge j]
-    exact (f j).2
+    exact (f j).property
   -- the Jacobian determinant and its cofactor
   set Δ := P.toAlgHom (Matrix.det fun i j : Fin m ↦
     (completedNaiveCotangentComplex B P).partialDeriv (Fin.castLE hm i)

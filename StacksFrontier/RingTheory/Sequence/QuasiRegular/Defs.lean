@@ -291,7 +291,7 @@ theorem tgtMul_lof {c : ℕ} (f : Fin c → R) (i : Fin c) (n : ℕ) (x : Tcomp 
 theorem tgtMul_comm {c : ℕ} (f : Fin c → R) (i j : Fin c) :
     (tgtMul f i : Module.End (qrRbar f) (Target M f)) * tgtMul f j = tgtMul f j * tgtMul f i := by
   apply DirectSum.linearMap_ext; intro n; apply LinearMap.ext; intro x
-  simp only [LinearMap.coe_comp, Function.comp_apply, Module.End.mul_apply, tgtMul_lof,
+  simp only [LinearMap.coe_comp, Function.comp_apply, mul_apply_eq_comp, tgtMul_lof,
     tgtMulCompBar_coe, tgtMulComp_comm]
 
 /-- Any two of the variable actions on the target commute. -/
@@ -511,8 +511,8 @@ theorem canonicalMap_MvPolynomial_linear {c : ℕ} (f : Fin c → R)
         LinearMap.add_apply, hp, hq]
     | mul_X p i hp =>
       intro s
-      rw [map_mul, LinearMap.rTensor_mul, Module.End.mul_apply, hp, map_mul,
-        Module.End.mul_apply]
+      rw [map_mul, LinearMap.rTensor_mul, mul_apply_eq_comp, hp, map_mul,
+        mul_apply_eq_comp]
       congr 1
       rw [← TensorProduct.AlgebraTensorModule.smul_eq_lsmul_rTensor (MvPolynomial.X i),
         canonicalMap_X_smul]
@@ -720,11 +720,11 @@ theorem sum_imgTargetLin_eq_degLift {f : Fin c → R} {ι : Type*} (S : Finset �
     (hsum : (∑ k ∈ S, fpow f (d k) • m k) ∈ JpowM M f n) :
     ∑ k ∈ S, imgTargetLin f (d k) (m k) = degLift f n ⟨∑ k ∈ S, fpow f (d k) • m k, hsum⟩ := by
   classical
-  have hmem : ∀ k : { x // x ∈ S }, fpow f (d k.1) • m k.1 ∈ JpowM M f n := fun k =>
-    hdeg k.1 k.2 ▸ fpow_smul_mem f (d k.1) (m k.1)
+  have hmem : ∀ k : { x // x ∈ S }, fpow f (d k.val) • m k.val ∈ JpowM M f n := fun k =>
+    hdeg k.val k.property ▸ fpow_smul_mem f (d k.val) (m k.val)
   rw [← Finset.sum_attach S (fun k => imgTargetLin f (d k) (m k)),
     Finset.sum_congr rfl
-      (fun k _ => imgTargetLin_eq_degLift f (d k.1) (m k.1) n (hdeg k.1 k.2) (hmem k)),
+      (fun k _ => imgTargetLin_eq_degLift f (d k.val) (m k.val) n (hdeg k.val k.property) (hmem k)),
     ← map_sum]
   refine congrArg _ (Subtype.ext ?_)
   rw [AddSubmonoidClass.coe_finsetSum]
@@ -836,7 +836,7 @@ theorem srcMap_srcMono (e : Fin c →₀ ℕ) (m : M) :
 /-- The comparison map restricted to `JⁿM → (J')ⁿN`. -/
 noncomputable def JpowMRestrict (n : ℕ) :
     JpowM M f n →ₗ[R] JpowM N (fun i => algebraMap R S (f i)) n where
-  toFun x := ⟨bc x.1, map_mem_JpowM S f bc n x.1 x.2⟩
+  toFun x := ⟨bc x.val, map_mem_JpowM S f bc n x.val x.property⟩
   map_add' x y := Subtype.ext (by simp)
   map_smul' r x := Subtype.ext (by simp)
 
@@ -855,7 +855,7 @@ noncomputable def tgtMapComp (n : ℕ) :
 class of `bc x ∈ (J')ⁿN`. -/
 theorem tgtMapComp_mk (n : ℕ) (x : JpowM M f n) :
     tgtMapComp S f bc n (Submodule.Quotient.mk x) =
-      Submodule.Quotient.mk ⟨bc x.1, map_mem_JpowM S f bc n x.1 x.2⟩ :=
+      Submodule.Quotient.mk ⟨bc x.val, map_mem_JpowM S f bc n x.val x.property⟩ :=
   rfl
 
 /-- The comparison map on the targets, componentwise `tgtMapComp`. -/

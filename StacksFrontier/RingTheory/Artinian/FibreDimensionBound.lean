@@ -123,7 +123,7 @@ private lemma exists_fin_of_span_image_eq_top {R M N : Type*} [Semiring R] [Zero
     simpa [T, Nat.card_eq_fintype_card] using hcard
   obtain ⟨g⟩ := Function.Embedding.nonempty_of_card_le hcard'
   let v : Fin n → M := Function.extend (g : T → Fin n) (fun x ↦ (x : M)) 0
-  have hvg (x : T) : v (g x) = x.1 := g.injective.extend_apply _ _ x
+  have hvg (x : T) : v (g x) = x.val := g.injective.extend_apply _ _ x
   refine ⟨v, eq_top_mono (Submodule.span_le.2 ?_) hspan⟩
   rintro x ⟨a, ha, rfl⟩
   exact Submodule.subset_span

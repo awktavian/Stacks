@@ -111,7 +111,7 @@ public theorem nonempty_linearEquiv_directSum_of_exact_chain {R : Type u} [CommR
     have : Module.Projective R (P (0 : Fin (k + 1)).succ) := Module.Projective.of_equiv' e.symm
     obtain ⟨l, hl⟩ := (g 0).exists_rightInverse_of_surjective
       (LinearMap.range_eq_top.mpr (hsurj 0))
-    exact ⟨((hexact 0).splitSurjectiveEquiv (hinj 0) ⟨l, hl⟩).1 ≪≫ₗ
+    exact ⟨((hexact 0).splitSurjectiveEquiv (hinj 0) ⟨l, hl⟩).val ≪≫ₗ
       (LinearEquiv.refl R (G 0)).prodCongr (e ≪≫ₗ DirectSum.linearEquivFunOnFintype R _ _) ≪≫ₗ
       Fin.consLinearEquiv R G ≪≫ₗ (DirectSum.linearEquivFunOnFintype R _ G).symm⟩
 

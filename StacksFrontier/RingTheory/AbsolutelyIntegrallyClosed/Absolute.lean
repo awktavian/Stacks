@@ -191,7 +191,7 @@ theorem localization (h : IsAbsoluteIntegralClosure A B) {S : Submonoid A} (hS :
     exact (IsLocalization.map_units Aₛ s).mul_left_eq_zero.mp hx'
   · intro x
     obtain ⟨⟨b, t⟩, hx'⟩ := IsLocalization.surj (M := Algebra.algebraMapSubmonoid B S) x
-    obtain ⟨s, hs, hst⟩ := Submonoid.mem_map.mp t.2
+    obtain ⟨s, hs, hst⟩ := Submonoid.mem_map.mp t.property
     obtain ⟨w, hw⟩ := (IsLocalization.map_units Aₛ ⟨s, hs⟩).exists_right_inv
     have ht : algebraMap B Bₛ (t : B) = algebraMap Aₛ Bₛ (algebraMap A Aₛ s) := by
       rw [← hst, ← IsScalarTower.algebraMap_apply A B Bₛ,

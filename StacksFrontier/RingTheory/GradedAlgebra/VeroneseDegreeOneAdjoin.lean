@@ -100,7 +100,7 @@ private theorem exists_mem_subalgebra_of_mem_span (d : ℕ)
       exact ⟨z + w, add_mem hzB hwB, rfl⟩
   | smul c x _ hx =>
       obtain ⟨z, hzB, rfl⟩ := hx
-      obtain ⟨w, hwB, hw⟩ := exists_mem_subalgebra_of_mem_grade_zero 𝒜 d B c.2
+      obtain ⟨w, hwB, hw⟩ := exists_mem_subalgebra_of_mem_grade_zero 𝒜 d B c.property
       refine ⟨w * z, mul_mem hwB hzB, ?_⟩
       rw [Subring.coe_mul, hw]
       exact (Algebra.smul_def c _).symm
@@ -152,7 +152,7 @@ public theorem adjoin_eq_top_of_forall_mem_grade (d : ℕ) [GradedRing (veronese
     obtain ⟨n, hn⟩ := Set.mem_iUnion.mp hx
     exact hhom n x hn
   refine le_antisymm le_top fun y _ => ?_
-  obtain ⟨z, hzB, hz⟩ := (hmemBimg (y : A)).mp (hall (y : A) y.2)
+  obtain ⟨z, hzB, hz⟩ := (hmemBimg (y : A)).mp (hall (y : A) y.property)
   exact (Subtype.ext hz : z = y) ▸ hzB
 
 /-- **The Veronese subring is generated as an `S₀`-algebra by its degree-one part**, as soon as
@@ -203,7 +203,7 @@ public theorem exists_finset_span_grade {r : ℕ} (f : Fin r → A) (deg : Fin r
   · intro a ha
     obtain ⟨b, -, rfl⟩ := Finset.mem_image.mp ha
     rw [GradedRing.proj_apply]
-    exact (DirectSum.decompose 𝒜 b k).2
+    exact (DirectSum.decompose 𝒜 b k).property
   -- the degree-`k` projection carries the span of `box` into the span of `t`
   have hproj : ∀ x : A, x ∈ Submodule.span (gradeZero 𝒜) (box : Set A) →
       GradedRing.proj 𝒜 k x ∈ Submodule.span (gradeZero 𝒜) (t : Set A) := by
@@ -258,11 +258,11 @@ public theorem exists_finite_degreeOne_generators_veroneseSubring (d : ℕ)
   classical
   obtain ⟨t, htmem, htspan⟩ := exists_finset_span_grade 𝒜 f deg hdeg hfdeg hgen d
   have hlift : ∀ b : {x // x ∈ t}, (b : A) ∈ veroneseSubring 𝒜 d := fun b =>
-    mem_veroneseSubring_of_mem 𝒜 (n := 1) (by rw [Nat.one_mul]; exact htmem _ b.2)
+    mem_veroneseSubring_of_mem 𝒜 (n := 1) (by rw [Nat.one_mul]; exact htmem _ b.property)
   refine ⟨t.card, fun i => ⟨((t.equivFin.symm i : {x // x ∈ t}) : A),
     hlift (t.equivFin.symm i)⟩, fun i => ?_, ?_⟩
   · rw [mem_veroneseGrading, Nat.one_mul]
-    exact htmem _ (t.equivFin.symm i).2
+    exact htmem _ (t.equivFin.symm i).property
   refine adjoin_eq_top_of_forall_mem_grade 𝒜 d h _ fun v hv => ?_
   -- every element of `S_d` is an `S₀`-combination of the chosen family
   set B : Subalgebra (veroneseGrading 𝒜 d 0) (veroneseSubring 𝒜 d) :=
@@ -286,12 +286,12 @@ transported, and this is the transport. -/
 public def veroneseGradingZeroRingEquiv (d : ℕ) :
     veroneseGrading 𝒜 d 0 ≃+* 𝒜 0 where
   toFun x := ⟨(x : A), by
-    have hx : ((x : veroneseSubring 𝒜 d) : A) ∈ 𝒜 (0 * d) := x.2
+    have hx : ((x : veroneseSubring 𝒜 d) : A) ∈ 𝒜 (0 * d) := x.property
     rwa [Nat.zero_mul] at hx⟩
   invFun a := ⟨⟨(a : A), mem_veroneseSubring_of_mem 𝒜 (n := 0)
-      (by rw [Nat.zero_mul]; exact a.2)⟩, by
+      (by rw [Nat.zero_mul]; exact a.property)⟩, by
     rw [mem_veroneseGrading, Nat.zero_mul]
-    exact a.2⟩
+    exact a.property⟩
   left_inv x := rfl
   right_inv a := rfl
   map_mul' x y := rfl

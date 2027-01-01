@@ -62,7 +62,7 @@ theorem exists_natCard_tors_eq_pow [Finite H] (k : ℕ) :
   refine ⟨_, Nat.eq_prime_pow_of_unique_prime_dvd hpos fun {d} hd hdvd => ?_⟩
   have : Fact d.Prime := ⟨hd⟩
   obtain ⟨x, hx⟩ := exists_prime_addOrderOf_dvd_card' d hdvd
-  have h1 : (ℓ ^ k) • x = 0 := Subtype.ext (mem_tors.1 x.2)
+  have h1 : (ℓ ^ k) • x = 0 := Subtype.ext (mem_tors.1 x.property)
   have h2 : d ∣ ℓ ^ k := hx ▸ addOrderOf_dvd_of_nsmul_eq_zero h1
   exact (Nat.prime_dvd_prime_iff_eq hd hℓ.out).1 (hd.dvd_of_dvd_pow h2)
 
@@ -81,9 +81,9 @@ theorem natCard_tors_mul_natCard_tors_of_coprime [Finite H] {a b : ℕ} (hab : a
       simp only at hyz
       rw [sub_eq_sub_iff_add_eq_add, hyz, add_comm]
     have h1 : a • ((y.1 : H) - z.1) = 0 := by
-      rw [nsmul_sub, mem_tors.1 y.1.2, mem_tors.1 z.1.2, sub_zero]
+      rw [nsmul_sub, mem_tors.1 y.1.property, mem_tors.1 z.1.property, sub_zero]
     have h2 : b • ((y.1 : H) - z.1) = 0 := by
-      rw [hd, nsmul_sub, mem_tors.1 y.2.2, mem_tors.1 z.2.2, sub_zero]
+      rw [hd, nsmul_sub, mem_tors.1 y.2.property, mem_tors.1 z.2.property, sub_zero]
     have h0 : (y.1 : H) - z.1 = 0 := AddMonoid.addOrderOf_eq_one_iff.1 <|
       Nat.Coprime.eq_one_of_dvd (Nat.Coprime.of_dvd (addOrderOf_dvd_of_nsmul_eq_zero h1)
         (addOrderOf_dvd_of_nsmul_eq_zero h2) hab) dvd_rfl
@@ -129,7 +129,7 @@ theorem natCard_tors_pow_eq [Finite H] (N : ℕ) (hN : (Nat.card H).factorizatio
     natCard_tors_mul_natCard_tors_of_coprime hcop hnm
   have hTm : ¬ ℓ ∣ Nat.card (tors H m) := fun hd => by
     obtain ⟨y, hy⟩ := exists_prime_addOrderOf_dvd_card' ℓ hd
-    have : m • (y : H) = 0 := mem_tors.1 y.2
+    have : m • (y : H) = 0 := mem_tors.1 y.property
     have hy' : addOrderOf (y : H) = ℓ := by rw [AddSubgroup.addOrderOf_coe, hy]
     exact hm (hy' ▸ addOrderOf_dvd_of_nsmul_eq_zero this)
   rw [ha] at hsum ⊢
@@ -562,7 +562,7 @@ theorem exists_toZModPow_eq (x : ∀ N : ℕ, ZMod (ℓ ^ N))
     (Pi.evalRingHom (fun N => ZMod (ℓ ^ N)) k).comp (compatibleSubring ℓ).subtype
   have hf : ∀ (k1 k2 : ℕ) (hk : k1 ≤ k2),
       (ZMod.castHom (pow_dvd_pow ℓ hk) (ZMod (ℓ ^ k1))).comp (f k2) = f k1 :=
-    fun k1 k2 hk => RingHom.ext fun z => z.2 k1 k2 hk
+    fun k1 k2 hk => RingHom.ext fun z => z.property k1 k2 hk
   refine ⟨PadicInt.lift hf ⟨x, hx⟩, fun N => ?_⟩
   exact congrArg (fun φ => φ ⟨x, hx⟩) (PadicInt.lift_spec hf N)
 

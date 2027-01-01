@@ -274,14 +274,14 @@ public theorem charSeries_eq_prod_of_cyclicMap_bijective (Φ : W →ₗ[R] W) (m
       LinearEquiv.ofBijective_apply, cyclicMap_apply, map_sum, piDiag_apply]
     refine Finset.sum_congr rfl fun j _ => ?_
     rw [Fin.sum_univ_castSucc, Fin.sum_univ_succ]
-    simp only [Fin.val_last, Fin.val_castSucc, Fin.val_zero, pow_zero, Module.End.one_apply,
+    simp only [Fin.val_last, Fin.val_castSucc, Fin.val_zero, pow_zero, one_apply_eq_self,
       Fin.val_succ, inducedEnd_apply_zero, inducedEnd_apply_succ]
     have h1 := LinearMap.congr_fun (hψ j) (w j (Fin.last (m j)))
     simp only [LinearMap.comp_apply] at h1
-    rw [← Module.End.mul_apply, ← pow_succ', h1, add_comm]
+    rw [← mul_apply_eq_comp, ← pow_succ', h1, add_comm]
     congr 1
     refine Finset.sum_congr rfl fun i _ => ?_
-    rw [← Module.End.mul_apply, ← pow_succ']
+    rw [← mul_apply_eq_comp, ← pow_succ']
   rw [← charSeries_conj E.symm, hc, charSeries_piDiag]
   exact Finset.prod_congr rfl fun j _ => charSeries_inducedEnd (m j) (ψ j) d
 

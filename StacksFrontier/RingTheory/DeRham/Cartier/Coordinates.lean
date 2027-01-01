@@ -230,7 +230,7 @@ theorem lie_eulerField_pow_spanForm (j : Fin n) (m : ℕ) (c : B) (α : Fin n �
   induction m with
   | zero => simp
   | succ m ih =>
-      rw [pow_succ', Module.End.mul_apply, ih, map_nsmul, lie_eulerField_spanForm p hb, smul_smul,
+      rw [pow_succ', mul_apply_eq_comp, ih, map_nsmul, lie_eulerField_spanForm p hb, smul_smul,
         ← pow_succ]
 
 end Coordinates
@@ -397,7 +397,7 @@ theorem forall_dvd_iff {i : ℕ} (s : Set.powersetCard (Fin n) i) (α : Fin n �
     have hj := h j (List.mem_finRange j)
     rw [sum_enum_eq] at hj
     apply Fin.ext
-    have hα := (α j).2
+    have hα := (α j).isLt
     simp only [cartierExponent]
     split_ifs at hj ⊢ with hs
     · obtain ⟨m, hm⟩ := hj
@@ -619,7 +619,7 @@ theorem inverseCartier_bijective_of_isFrobeniusCoordinates (hF : IsFrobeniusCoor
     obtain ⟨z, rfl⟩ := cohomologyMk_surjective p A B i y
     obtain ⟨-, hex⟩ := projList_closed p (List.finRange n) i
       ((twist p).symm (z : twistedForms p A B i))
-      ((mem_closedForms _).1 z.2) (t := t) (b := b)
+      ((mem_closedForms _).1 z.property) (t := t) (b := b)
     obtain ⟨ω, hω⟩ := exists_projList_eq_cartierRep p hb hF i
       ((twist p).symm (z : twistedForms p A B i))
     refine ⟨ω, ?_⟩

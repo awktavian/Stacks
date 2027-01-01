@@ -66,7 +66,7 @@ private theorem surjective_of_surjective_comp_of_ker_le_smul
     (hp : Function.Surjective (d.comp p)) : Function.Surjective p := by
   rw [← LinearMap.range_eq_top]
   apply top_le_iff.mp
-  apply Submodule.le_of_le_smul_of_le_jacobson_bot Module.Finite.fg_top hI
+  apply Submodule.le_of_le_smul_of_le_jacobson Module.Finite.fg_top (hI.trans_eq Ideal.jacobson_bot)
   intro x _
   obtain ⟨y, hy⟩ := hp (d x)
   have hxy : x - p y ∈ I • (⊤ : Submodule R X) := by

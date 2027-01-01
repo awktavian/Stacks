@@ -64,7 +64,7 @@ theorem Module.subsingleton_of_localizationSpan_range
     (h : ∀ i, Subsingleton (LocalizedModule (Submonoid.powers (f i)) M)) :
     Subsingleton M :=
   subsingleton_of_forall_eq 0 fun m => Module.eq_zero_of_isLocalized_span (Set.range f) hf
-    (fun r => LocalizedModule.Away r.1 M) (fun _ => LocalizedModule.mkLinearMap _ M) m
+    (fun r => LocalizedModule.Away r.val M) (fun _ => LocalizedModule.mkLinearMap _ M) m
     (Set.forall_subtype_range_iff.2 fun i => @Subsingleton.elim _ (h i) _ _)
 
 /-- **Stacks 00EO (2).** If each canonical localisation `M_{f i}` is finite over

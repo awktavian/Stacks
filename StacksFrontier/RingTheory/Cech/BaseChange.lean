@@ -111,7 +111,7 @@ private theorem algebraMap_end_eq_restrictScalars {T : Type*} [AddCommMonoid T] 
 theorem isUnit_algebraMapR_gfun {s t : Finset (Fin r)} (hst : s ⊆ t) (x : cechSub f s) :
     IsUnit ((algebraMap R (Module.End R
       (cechMod (gfun f S) (TensorProduct R S M) t))) (x : R)) := by
-  obtain ⟨n, hn⟩ := x.2
+  obtain ⟨n, hn⟩ := x.property
   have hSunit := isUnit_algebraMap (gfun f S) (TensorProduct R S M) hst
     (N := cechMod (gfun f S) (TensorProduct R S M) t)
     (LocalizedModule.mkLinearMap (cechSub (gfun f S) t) (TensorProduct R S M))
@@ -253,15 +253,15 @@ theorem baseChangeS_bijective (s : Finset (Fin r)) :
 def termBaseChangeR (p : ℕ) : cechTerm f M p →ₗ[R] cechTerm (gfun f S) (TensorProduct R S M) p :=
   DirectSum.toModule R _ _ (fun s =>
     (DirectSum.lof R {t : Finset (Fin r) // t.card = p}
-      (fun t => cechMod (gfun f S) (TensorProduct R S M) t.1) s).comp (baseChangeR f M S s.1))
+      (fun t => cechMod (gfun f S) (TensorProduct R S M) t.val) s).comp (baseChangeR f M S s.val))
 
 /-- `termBaseChangeR` sends the summand `lof s x` to `lof s (baseChangeR s x)`. -/
 @[simp]
 theorem termBaseChangeR_lof (p : ℕ) (s : {t : Finset (Fin r) // t.card = p})
-    (x : cechMod f M s.1) :
-    termBaseChangeR f M S p (DirectSum.lof R _ (fun t => cechMod f M t.1) s x)
-      = DirectSum.lof R _ (fun t => cechMod (gfun f S) (TensorProduct R S M) t.1) s
-          (baseChangeR f M S s.1 x) := by
+    (x : cechMod f M s.val) :
+    termBaseChangeR f M S p (DirectSum.lof R _ (fun t => cechMod f M t.val) s x)
+      = DirectSum.lof R _ (fun t => cechMod (gfun f S) (TensorProduct R S M) t.val) s
+          (baseChangeR f M S s.val x) := by
   rw [termBaseChangeR, DirectSum.toModule_lof, LinearMap.comp_apply]
 
 /-- `termBaseChangeR` commutes with the Čech differentials:
@@ -280,7 +280,7 @@ theorem termBaseChangeR_comm_d (p : ℕ) (z : cechTerm f M p) :
     rw [map_zsmul, termBaseChangeR_lof, DirectSum.lof_eq_of R, ← DirectSum.lof_eq_of S]
     congr 1
     have hnat := LinearMap.congr_fun (baseChangeR_comm_cechι f M S
-      (Finset.subset_insert i.1 s.1)) x
+      (Finset.subset_insert i.val s.val)) x
     simp only [LinearMap.comp_apply, LinearMap.coe_restrictScalars] at hnat
     rw [hnat]
   | add a b ha hb => simp only [map_add, ha, hb]
@@ -316,17 +316,17 @@ theorem baseChangeSEquiv_symm_baseChangeR (s : Finset (Fin r)) (x : cechMod f M 
 
 /-- The `R`-linear and `S`-linear inclusions of the summand at `s` into `C^p(g; N)` agree. -/
 private theorem lof_R_eq_lof_S (p : ℕ) (s : {t : Finset (Fin r) // t.card = p})
-    (y : cechMod (gfun f S) (TensorProduct R S M) s.1) :
-    DirectSum.lof R _ (fun t => cechMod (gfun f S) (TensorProduct R S M) t.1) s y
-      = DirectSum.lof S _ (fun t => cechMod (gfun f S) (TensorProduct R S M) t.1) s y := by
+    (y : cechMod (gfun f S) (TensorProduct R S M) s.val) :
+    DirectSum.lof R _ (fun t => cechMod (gfun f S) (TensorProduct R S M) t.val) s y
+      = DirectSum.lof S _ (fun t => cechMod (gfun f S) (TensorProduct R S M) t.val) s y := by
   rw [DirectSum.lof_eq_of, DirectSum.lof_eq_of]
 
 /-- `termBaseChangeS` sends `1 ⊗ lof s x` to `lof s (baseChangeR x)`. -/
 theorem termBaseChangeS_one_tmul_lof (p : ℕ) (s : {t : Finset (Fin r) // t.card = p})
-    (x : cechMod f M s.1) :
-    termBaseChangeS f M S p ((1 : S) ⊗ₜ DirectSum.lof R _ (fun t => cechMod f M t.1) s x)
-      = DirectSum.lof S _ (fun t => cechMod (gfun f S) (TensorProduct R S M) t.1) s
-          (baseChangeR f M S s.1 x) := by
+    (x : cechMod f M s.val) :
+    termBaseChangeS f M S p ((1 : S) ⊗ₜ DirectSum.lof R _ (fun t => cechMod f M t.val) s x)
+      = DirectSum.lof S _ (fun t => cechMod (gfun f S) (TensorProduct R S M) t.val) s
+          (baseChangeR f M S s.val x) := by
   rw [← lof_R_eq_lof_S, termBaseChangeS_tmul, one_smul, termBaseChangeR_lof]
 
 /-- The degreewise inverse of `termBaseChangeS`: on the summand at `s` it is the inverse of
@@ -335,16 +335,16 @@ def termBaseChangeSInv (p : ℕ) :
     cechTerm (gfun f S) (TensorProduct R S M) p →ₗ[S] TensorProduct R S (cechTerm f M p) :=
   DirectSum.toModule S {t : Finset (Fin r) // t.card = p} _ (fun s =>
     (LinearMap.baseChange S (DirectSum.lof R {t : Finset (Fin r) // t.card = p}
-      (fun t => cechMod f M t.1) s)).comp (baseChangeSEquiv f M S s.1).symm.toLinearMap)
+      (fun t => cechMod f M t.val) s)).comp (baseChangeSEquiv f M S s.val).symm.toLinearMap)
 
 /-- `termBaseChangeSInv` sends the summand `lof s y` to the base change of the inclusion of
 that summand, applied to `(baseChangeSEquiv s).symm y`. -/
 theorem termBaseChangeSInv_lof (p : ℕ) (s : {t : Finset (Fin r) // t.card = p})
-    (y : cechMod (gfun f S) (TensorProduct R S M) s.1) :
+    (y : cechMod (gfun f S) (TensorProduct R S M) s.val) :
     termBaseChangeSInv f M S p
-        (DirectSum.lof S _ (fun t => cechMod (gfun f S) (TensorProduct R S M) t.1) s y)
-      = LinearMap.baseChange S (DirectSum.lof R _ (fun t => cechMod f M t.1) s)
-          ((baseChangeSEquiv f M S s.1).symm y) := by
+        (DirectSum.lof S _ (fun t => cechMod (gfun f S) (TensorProduct R S M) t.val) s y)
+      = LinearMap.baseChange S (DirectSum.lof R _ (fun t => cechMod f M t.val) s)
+          ((baseChangeSEquiv f M S s.val).symm y) := by
   rw [termBaseChangeSInv, DirectSum.toModule_lof, LinearMap.comp_apply]
   rfl
 
@@ -369,9 +369,9 @@ theorem termBaseChangeS_comp_termBaseChangeSInv (p : ℕ) :
   intro s
   apply LinearMap.ext; intro y
   simp only [LinearMap.comp_apply, LinearMap.id_coe, id_eq]
-  obtain ⟨z, rfl⟩ : ∃ z, baseChangeSEquiv f M S s.1 z = y :=
-    ⟨(baseChangeSEquiv f M S s.1).symm y, (baseChangeSEquiv f M S s.1).apply_symm_apply y⟩
-  rw [termBaseChangeSInv_lof, (baseChangeSEquiv f M S s.1).symm_apply_apply]
+  obtain ⟨z, rfl⟩ : ∃ z, baseChangeSEquiv f M S s.val z = y :=
+    ⟨(baseChangeSEquiv f M S s.val).symm y, (baseChangeSEquiv f M S s.val).apply_symm_apply y⟩
+  rw [termBaseChangeSInv_lof, (baseChangeSEquiv f M S s.val).symm_apply_apply]
   induction z with
   | tmul c x =>
       rw [LinearMap.baseChange_tmul, baseChangeSEquiv_apply, baseChangeS_tmul,

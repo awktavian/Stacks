@@ -61,7 +61,7 @@ private lemma henselianPair_map_of_isIntegral {A : Type u} {B : Type u} [CommRin
 private lemma idem_eq_zero_of_mem_jacobson {R : Type*} [CommRing R] {e : R}
     (he : IsIdempotentElem e) (hm : e ∈ (⊥ : Ideal R).jacobson) : e = 0 := by
   have hu : IsUnit (1 - e) := by
-    have := Ideal.mem_jacobson_bot.mp hm (-1)
+    have := Ring.mem_jacobson_iff.mp (Ideal.jacobson_bot.le hm) (-1)
     simpa [sub_eq_add_neg, add_comm] using this
   have hz : e * (1 - e) = 0 := by rw [mul_sub, mul_one, he.eq, sub_self]
   simpa using (hu.mul_left_eq_zero).mp hz
@@ -262,9 +262,9 @@ private lemma essSurj_baseChange
     have hmem : g - d ∈ K := by
       apply Ideal.Quotient.eq_zero_iff_mem.mp
       simpa only [map_sub] using sub_eq_zero.mpr hgd
-    have hJ : I.map (algebraMap A D₁) ≤ (⊥ : Ideal D₁).jacobson :=
-      map_le_jacobson_of_isIntegral I hI.1
-    have hu := Ideal.mem_jacobson_bot.mp (hJ (hpK _ hmem)) 1
+    have hJ : I.map (algebraMap A D₁) ≤ Ring.jacobson D₁ :=
+      (map_le_jacobson_of_isIntegral I hI.1).trans_eq Ideal.jacobson_bot
+    have hu := Ring.mem_jacobson_iff.mp (hJ (hpK _ hmem)) 1
     simpa [map_sub, hpd] using hu
   have hD₁Etale : Algebra.Etale A D₁ := by
     let t : D₀ := d * g

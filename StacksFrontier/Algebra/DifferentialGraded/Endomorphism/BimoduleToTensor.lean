@@ -57,7 +57,7 @@ variable (A : DifferentialGradedAlgebra R) (B : DifferentialGradedAlgebra R)
 
 /-- The left differential graded `A`-module underlying a differential graded bimodule. -/
 noncomputable abbrev toLeftModule (M : Bimodule A B) : LeftModule A := by
-  let L := M.leftAction.1
+  let L := M.leftAction.val
   let φ := leftActionAlgHom A B M.rightModule L
   letI : Module A.A M.rightModule.M := Module.compHom M.rightModule.M φ.toRingHom
   haveI : IsScalarTower R A.A M.rightModule.M := ⟨fun r a x ↦ by
@@ -110,7 +110,7 @@ private theorem unop_transport_leftAction_apply (M : Bimodule A B) {m p : ℤ}
             ((leftRightEquivalence R A).equivalence.functor.obj (toLeftModule A B M)))
           (a : (oppAlgebra A).A)) (x : M.rightModule.M) =
       (m * p).negOnePow •
-        leftActionTotal A B M.rightModule M.leftAction.1
+        leftActionTotal A B M.rightModule M.leftAction.val
           ((DifferentialGradedAlgebra.opposite R A).equiv (a : (oppAlgebra A).A))
           (x : M.rightModule.M) := by
   let C := oppAlgebra A
@@ -126,15 +126,15 @@ private theorem unop_transport_leftAction_apply (M : Bimodule A B) {m p : ℤ}
   let xp : P.grading p := ⟨(E.underlying L).symm (i x),
     (E.grading L p _).mpr (by simp [i])⟩
   have hsmul (y : L.M) :
-      (aa : A.A) • y = leftActionTotal A B M.rightModule M.leftAction.1 (aa : A.A) y := by
-    change leftActionAlgHom A B M.rightModule M.leftAction.1 (aa : A.A) y = _
+      (aa : A.A) • y = leftActionTotal A B M.rightModule M.leftAction.val (aa : A.A) y := by
+    change leftActionAlgHom A B M.rightModule M.leftAction.val (aa : A.A) y = _
     rfl
   have hfa := E.action L m p (a : C.A) xp a.property xp.property
   have hfaE : E.underlying L (MulOpposite.op (a : C.A) • (xp : P.M)) =
       (m * p).negOnePow • (DifferentialGradedAlgebra.opposite R A).equiv (a : C.A) • i x := by
     simpa [xp] using hfa
   have hfa' : e (MulOpposite.op (a : C.A) • (xp : P.M)) =
-      (m * p).negOnePow • leftActionTotal A B M.rightModule M.leftAction.1 (aa : A.A) x := by
+      (m * p).negOnePow • leftActionTotal A B M.rightModule M.leftAction.val (aa : A.A) x := by
     calc
       _ = i.symm (E.underlying L (MulOpposite.op (a : C.A) • (xp : P.M))) := rfl
       _ = i.symm ((m * p).negOnePow •
@@ -183,7 +183,7 @@ theorem factorActions_antiCommute (M : Bimodule A B) {m n : ℤ}
         M.rightModule.grading (p + n) :=
       M.rightModule.smul_mem p n x b x.property b.property
     have hraw := leftActionTotal_commutes A B M.rightModule
-      M.leftAction.1 M.leftAction.2 aa b x
+      M.leftAction.val M.leftAction.property aa b x
     rw [MulOpposite.unop_mul, Module.End.mul_eq_comp, LinearMap.comp_apply,
       DifferentialGradedModule.rightActionAlgHom_apply, unop_units_smul_apply]
     simp only [MulOpposite.unop_mul, Module.End.mul_eq_comp, LinearMap.comp_apply,
@@ -255,7 +255,7 @@ theorem tensorAction_tmul_formula (M : Bimodule A B) {m n p : ℤ}
         (ℬ := B.grading) (a : (oppAlgebra A).A) (b : B.A) : (tensorAlgebra A B).A) :
         MulOpposite (tensorAlgebra A B).A) • (x : M.rightModule.M) =
       (m * p).negOnePow •
-        leftActionTotal A B M.rightModule M.leftAction.1
+        leftActionTotal A B M.rightModule M.leftAction.val
           ((DifferentialGradedAlgebra.opposite R A).equiv a)
           (MulOpposite.op (b : B.A) • (x : M.rightModule.M)) := by
   let C := oppAlgebra A
@@ -284,7 +284,7 @@ theorem tensorAction_tmul_formula (M : Bimodule A B) {m n p : ℤ}
   rw [hT, unop_transport_leftAction_apply A B M a x,
     DifferentialGradedModule.rightActionAlgHom_apply, smul_comm]
   rw [← leftActionTotal_commutes A B M.rightModule
-    M.leftAction.1 M.leftAction.2 aa b (x : M.rightModule.M)]
+    M.leftAction.val M.leftAction.property aa b (x : M.rightModule.M)]
 
 /-- The combined action respects the grading. -/
 theorem tensorAction_smul_mem (M : Bimodule A B) {p q : ℤ} (t : (tensorAlgebra A B).A)
@@ -310,19 +310,19 @@ theorem tensorAction_smul_mem (M : Bimodule A B) {p q : ℤ} (t : (tensorAlgebra
     have hformula := tensorAction_tmul_formula A B M aa bb ⟨x, hx⟩
     have hformula' : (MulOpposite.op (GradedTensorProduct.tmul (R := R)
         (𝒜 := C.grading) (ℬ := B.grading) a b) : MulOpposite T.A) • x =
-        (i * p).negOnePow • leftActionTotal A B M.rightModule M.leftAction.1
+        (i * p).negOnePow • leftActionTotal A B M.rightModule M.leftAction.val
           ((DifferentialGradedAlgebra.opposite R A).equiv (aa : C.A))
           (MulOpposite.op (bb : B.A) • x) := by
       simpa only [aa, bb] using hformula
     rw [hformula']
     have hright : MulOpposite.op (b : B.A) • x ∈ M.rightModule.grading (p + j) :=
       M.rightModule.smul_mem p j x b hx hb
-    have hleft : leftActionTotal A B M.rightModule M.leftAction.1
+    have hleft : leftActionTotal A B M.rightModule M.leftAction.val
         ((DifferentialGradedAlgebra.opposite R A).equiv (a : C.A))
         (MulOpposite.op (b : B.A) • x) ∈ M.rightModule.grading ((p + j) + i) := by
       let aaa : A.grading i := ⟨(DifferentialGradedAlgebra.opposite R A).equiv (a : C.A),
         (DifferentialGradedAlgebra.opposite R A).mem_grading_iff i (a : C.A) |>.mp ha⟩
-      exact leftActionTotal_apply_mem A B M.rightModule M.leftAction.1 aaa ⟨_, hright⟩
+      exact leftActionTotal_apply_mem A B M.rightModule M.leftAction.val aaa ⟨_, hright⟩
     rw [Units.smul_def]
     have hdeg : (p + j) + i = p + q := by omega
     exact zsmul_mem (by simpa [hdeg] using hleft) _
@@ -379,7 +379,7 @@ theorem tensorAction_tmul_leibniz (M : Bimodule A B) {m n p : ℤ}
   let dx : M.rightModule.grading (p + 1) :=
     ⟨M.rightModule.d x, M.rightModule.d_mem p x x.property⟩
   have hr := M.rightModule.leibniz p n (x : M.rightModule.M) (b : B.A) x.property b.property
-  have hl := leftActionTotal_leibniz A B M.rightModule M.leftAction.1 aa
+  have hl := leftActionTotal_leibniz A B M.rightModule M.leftAction.val aa
     (MulOpposite.op (b : B.A) • (x : M.rightModule.M))
   have hf := tensorAction_tmul_formula A B M a b x
   have hfdx := tensorAction_tmul_formula A B M a b dx
@@ -392,7 +392,7 @@ theorem tensorAction_tmul_leibniz (M : Bimodule A B) {m n p : ℤ}
   have hfdb' := by simpa [T, F, aa, db] using hfdb
   rw [hf', Units.smul_def, ← Int.cast_smul_eq_zsmul R, M.rightModule.d.map_smul,
     Int.cast_smul_eq_zsmul R, ← Units.smul_def, hl, hr,
-    (leftActionTotal A B M.rightModule M.leftAction.1 aa).map_add, map_zsmul, hdt,
+    (leftActionTotal A B M.rightModule M.leftAction.val aa).map_add, map_zsmul, hdt,
     MulOpposite.op_add, add_smul, hfdx', hfda', MulOpposite.op_smul, IsScalarTower.smul_assoc,
     hfdb']
   simp only [smul_add]

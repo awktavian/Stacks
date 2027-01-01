@@ -2,6 +2,7 @@ module
 
 public import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.Basic
 public import Mathlib.CategoryTheory.ObjectProperty.Small
+public import Mathlib.CategoryTheory.Subobject.Limits
 public import Mathlib.SetTheory.Cardinal.Order
 public import StacksCore.CategoryTheory.Abelian.Basic
 public import StacksFrontier.Homology.Injectives.Size.SubobjectCardinality

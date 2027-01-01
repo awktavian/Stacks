@@ -174,11 +174,11 @@ private theorem mem_adjoin_of_irrelevant_le_span {s : Set A}
       obtain ⟨m, c, g, hsum⟩ := hxs
       rw [← proj_eq_self_of_mem 𝒜 hx, ← hsum, map_sum]
       refine Subalgebra.sum_mem _ fun k _ ↦ ?_
-      obtain ⟨d, hd, hgd⟩ := hs (g k) (g k).2
+      obtain ⟨d, hd, hgd⟩ := hs (g k) (g k).property
       rw [smul_eq_mul, GradedRing.proj_apply, DirectSum.coe_decompose_mul_of_right_mem 𝒜 n hgd]
       split_ifs with hdn
       · exact Subalgebra.mul_mem _ (ih (n - d) (by omega) (SetLike.coe_mem _))
-          (Algebra.subset_adjoin (g k).2)
+          (Algebra.subset_adjoin (g k).property)
       · exact Subalgebra.zero_mem _
 
 /-- Half of Stacks Tag 07Z4: a set of homogeneous elements spanning the irrelevant ideal
@@ -195,7 +195,7 @@ private theorem adjoin_eq_top_of_span_eq_irrelevant {s : Set A}
   rintro x -
   induction x using DirectSum.Decomposition.inductionOn 𝒜 with
   | zero => exact Subalgebra.zero_mem _
-  | homogeneous m => exact mem_adjoin_of_irrelevant_le_span 𝒜 hpos hspan.ge _ m.2
+  | homogeneous m => exact mem_adjoin_of_irrelevant_le_span 𝒜 hpos hspan.ge _ m.property
   | add x y hx hy => exact Subalgebra.add_mem _ hx hy
 
 end Helpers

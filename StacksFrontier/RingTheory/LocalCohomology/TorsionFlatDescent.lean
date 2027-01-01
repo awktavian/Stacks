@@ -164,7 +164,7 @@ def localCohomologyModuleTorsionDescentIso (hflat : Module.Flat A B) (T : Set (P
   letI : (ModuleCat.extendScalars.{u, u, u} (algebraMap A B)).IsLeftAdjoint :=
     (ModuleCat.extendRestrictScalarsAdj.{u, u, u} (algebraMap A B)).isLeftAdjoint
   letI : (ModuleCat.extendScalars.{u, u, u} (algebraMap A B)).Additive :=
-    CategoryTheory.rightExactFunctor_le_additiveFunctor _ _ _
+    CategoryTheory.preservesFiniteColimits_le_additiveFunctor _ _ _
       (by change PreservesFiniteColimits _; infer_instance)
   let E := ModuleCat.extendScalars.{u, u, u} (algebraMap A B)
   let eS : DerivedCategory.singleFunctor (ModuleCat.{u} A) 0 ⋙

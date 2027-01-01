@@ -187,17 +187,18 @@ public theorem Cotangent.exact_liftBaseChange_map_of_ker_eq (h₁ : P₀.Hom P) 
             (algebraMap P.Ring T c) • Cotangent.mk (P := P) ⟨a, hak⟩ from
             (algebraMap_smul T c _).symm]
         exact Submodule.smul_mem _ _ (iha hak)
-    exact key _ hy y.2
+    exact key _ hy y.property
   · rintro ⟨w, rfl⟩
     induction w using TensorProduct.inductionOn with
     | tmul c a =>
       obtain ⟨j, rfl⟩ := Cotangent.mk_surjective (P := P₀) a
       rw [LinearMap.liftBaseChange_tmul, map_smul, Cotangent.map_mk]
       rw [(Cotangent.map_eq_zero_iff_exists_mem_ker_toRingHom h hs _).mpr ?_, smul_zero]
-      refine ⟨⟨h₁.toAlgHom (j : P₀.Ring), map_ker_le_ker_of_hom h₁ (Ideal.mem_map_of_mem _ j.2)⟩,
+      refine ⟨⟨h₁.toAlgHom (j : P₀.Ring),
+          map_ker_le_ker_of_hom h₁ (Ideal.mem_map_of_mem _ j.property)⟩,
         ?_, rfl⟩
       rw [hker]
-      exact Ideal.mem_map_of_mem _ j.2
+      exact Ideal.mem_map_of_mem _ j.property
     | add a b ha hb => rw [map_add, map_add, ha, hb, add_zero]
 
 end Algebra.Extension

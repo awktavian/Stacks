@@ -3,6 +3,7 @@ module
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Generators
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Abelian
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Limits
+public import Mathlib.Algebra.Category.Grp.EpiMono
 public import Mathlib.Algebra.Category.ModuleCat.EpiMono
 public import Mathlib.Algebra.Category.ModuleCat.AB
 public import Mathlib.Algebra.Category.ModuleCat.FilteredColimits
@@ -118,7 +119,9 @@ variable {X : TopCat.{u}}
 
 omit [∀ U, HasWeakSheafify ((Opens.grothendieckTopology X).over U) AddCommGrpCat.{u}]
   [∀ U, ((Opens.grothendieckTopology X).over U).WEqualsLocallyBijective AddCommGrpCat.{u}] in
-private lemma exists_local_lift_from_stage (F : I ⥤ SheafOfModules.{u} R)
+/-- A section of the colimit of a directed system of sheaves of modules over `V` lifts, near any
+point `x ∈ V`, to a section of some stage of the system. -/
+lemma exists_local_lift_from_stage (F : I ⥤ SheafOfModules.{u} R)
     (V : Opens X) (x : X) (hxV : x ∈ V)
     (s : (colimit F).val.presheaf.obj (op V)) :
     ∃ (W : Opens X) (hWV : W ≤ V) (_hxW : x ∈ W) (i : I)
@@ -496,9 +499,9 @@ lemma exists_epi_to_colimit_of_isFiniteType [CompactSpace X]
     (colimit F)
   let A := Σ i : σ.I, (σ.X i : Set X)
   have hnear (a : A) :
-      ∃ (W : Opens X) (hWU : W ≤ σ.X a.1) (hxW : a.2.1 ∈ W) (k : I),
+      ∃ (W : Opens X) (hWU : W ≤ σ.X a.1) (hxW : a.2.val ∈ W) (k : I),
         Epi ((SheafOfModules.overFunctor R W).map (colimit.ι F k)) :=
-    exists_epi_overFunctor_near_point (R := R) F σ hσ a.1 a.2.1 a.2.2
+    exists_epi_overFunctor_near_point (R := R) F σ hσ a.1 a.2.val a.2.property
   choose W hWU hxW k hE using hnear
   have hbase : IsOpenCover σ.X :=
     (Opens.coversTop_iff X σ.X).mp σ.coversTop
@@ -508,15 +511,15 @@ lemma exists_epi_to_colimit_of_isFiniteType [CompactSpace X]
     exact Opens.mem_iSup.mpr ⟨⟨i, ⟨x, hxi⟩⟩, hxW ⟨i, ⟨x, hxi⟩⟩⟩
   obtain ⟨t, hVcover⟩ := hWcover.exists_finite_of_compactSpace
   obtain ⟨k₀, hk₀⟩ :=
-    exists_common_upper_bound (fun a : t => k a.1)
+    exists_common_upper_bound (fun a : t => k a.val)
   have h_epi : ∀ a : t,
-      Epi ((SheafOfModules.overFunctor R (W a.1)).map (colimit.ι F k₀)) := by
+      Epi ((SheafOfModules.overFunctor R (W a.val)).map (colimit.ι F k₀)) := by
     intro a
-    let H := SheafOfModules.overFunctor R (W a.1)
-    have hik : k a.1 ≤ k₀ := hk₀ a
+    let H := SheafOfModules.overFunctor R (W a.val)
+    have hik : k a.val ≤ k₀ := hk₀ a
     have : Epi (H.map (F.map (homOfLE hik)) ≫ H.map (colimit.ι F k₀)) := by
       rw [← Functor.map_comp, colimit.w]
-      exact hE a.1
+      exact hE a.val
     exact epi_of_epi (H.map (F.map (homOfLE hik))) (H.map (colimit.ι F k₀))
   exact ⟨k₀, epi_of_epi_overFunctor_open_cover (R := R) (F.obj k₀) (colimit F)
     (colimit.ι F k₀) _ hVcover h_epi⟩

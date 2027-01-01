@@ -77,7 +77,7 @@ variable {R S : Type*} [CommRing R] [CommRing S] [Algebra R S]
 noncomputable def idealBaseChangeMap (I : Ideal R) :
     S ⊗[R] I →ₗ[S] I.map (algebraMap R S) :=
   AlgebraTensorModule.lift (LinearMap.toSpanSingleton S (I →ₗ[R] I.map (algebraMap R S))
-    { toFun := fun x => ⟨algebraMap R S x, Ideal.mem_map_of_mem _ x.2⟩
+    { toFun := fun x => ⟨algebraMap R S x, Ideal.mem_map_of_mem _ x.property⟩
       map_add' := fun x y => by ext; simp
       map_smul' := fun r x => by
         ext
@@ -306,13 +306,13 @@ noncomputable def grMap {π : R' →+* R} {π' : S' →+* S} (φ : R' →+* S')
     (h : ∀ x ∈ RingHom.ker π, φ x ∈ RingHom.ker π') (k : ℕ) :
     grPiece π k →ₛₗ[φ] grPiece π' k :=
   Submodule.mapQ _ _
-    { toFun := fun x => ⟨φ x, mem_ker_pow_map φ h k x.2⟩
+    { toFun := fun x => ⟨φ x, mem_ker_pow_map φ h k x.property⟩
       map_add' := fun x y => by ext; simp
       map_smul' := fun r x => by ext; simp }
     (Submodule.smul_le.2 fun r hr n _ => by
       refine Submodule.mem_comap.2 ?_
-      have : (⟨φ (r • n : ↥(RingHom.ker π ^ k)), mem_ker_pow_map φ h k (r • n).2⟩ :
-          ↥(RingHom.ker π' ^ k)) = φ r • ⟨φ n, mem_ker_pow_map φ h k n.2⟩ := by
+      have : (⟨φ (r • n : ↥(RingHom.ker π ^ k)), mem_ker_pow_map φ h k (r • n).property⟩ :
+          ↥(RingHom.ker π' ^ k)) = φ r • ⟨φ n, mem_ker_pow_map φ h k n.property⟩ := by
         ext; simp
       simp only [LinearMap.coe_mk, AddHom.coe_mk]
       rw [this]
@@ -323,7 +323,7 @@ noncomputable def grMap {π : R' →+* R} {π' : S' →+* S} (φ : R' →+* S')
 lemma grMap_mk {π : R' →+* R} {π' : S' →+* S} (φ : R' →+* S')
     (h : ∀ x ∈ RingHom.ker π, φ x ∈ RingHom.ker π') (k : ℕ) (x : ↥(RingHom.ker π ^ k)) :
     grMap φ h k (Submodule.Quotient.mk x) =
-      Submodule.Quotient.mk ⟨φ x, mem_ker_pow_map φ h k x.2⟩ := rfl
+      Submodule.Quotient.mk ⟨φ x, mem_ker_pow_map φ h k x.property⟩ := rfl
 
 /-- An element of `I ^ k` is zero in the `k`-th graded piece exactly when it lies in
 `I ^ (k + 1)`. -/
@@ -421,7 +421,7 @@ theorem bijective_tensor_grMap {R' R S' S : Type u} [CommRing R'] [CommRing R] [
     intro Z
     induction Z using TensorProduct.inductionOn with
     | tmul s x =>
-      rw [LinearMap.lTensor_tmul, hπ₀, (grPiece_mk_eq_zero_iff k _).2 x.2,
+      rw [LinearMap.lTensor_tmul, hπ₀, (grPiece_mk_eq_zero_iff k _).2 x.property,
         TensorProduct.tmul_zero]
     | add Z Z' hZ hZ' => rw [map_add, map_add, hZ, hZ', add_zero]
   have hEincl : ∀ Z, ((E k (LinearMap.lTensor S' incl Z) : ↥(RingHom.ker π' ^ k)) : S') =
@@ -728,10 +728,12 @@ theorem exists_eq_of_isNilpotent_ker [Module.FaithfullyFlat A B]
         hs ht h12 h13 h23 ξ hξ
       obtain ⟨j, rfl⟩ := Submodule.Quotient.mk_surjective _ x
       refine ⟨b - j, ?_, ?_⟩
-      · rw [map_sub, RingHom.mem_ker.1 (Ideal.pow_le_self (Nat.succ_ne_zero m) j.2), sub_zero, hb]
+      · rw [map_sub, RingHom.mem_ker.1 (Ideal.pow_le_self (Nat.succ_ne_zero m) j.property),
+          sub_zero, hb]
       · simp only [ξ, grMap_mk, ← Submodule.Quotient.mk_sub] at hx
         have h0 : (Submodule.Quotient.mk
-            (⟨s j, mem_ker_pow_map s hs (m + 1) j.2⟩ - ⟨t j, mem_ker_pow_map t ht (m + 1) j.2⟩ -
+            (⟨s j, mem_ker_pow_map s hs (m + 1) j.property⟩ -
+              ⟨t j, mem_ker_pow_map t ht (m + 1) j.property⟩ -
               ⟨s b - t b, hδ⟩) : grPiece πC (m + 1)) = 0 := by
           rw [Submodule.Quotient.mk_sub, hx, sub_self]
         rw [grPiece_mk_eq_zero_iff] at h0

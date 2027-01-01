@@ -75,9 +75,9 @@ def eulerDerivation : Derivation R T T :=
       | zero => simp
       | add b b' hb hb' => simp only [mul_add, map_add, hb, hb', add_smul, smul_add]; abel
       | @homogeneous n b =>
-        have hab : (a : T) * b ∈ gr (m + n) := SetLike.GradedMul.mul_mem a.2 b.2
-        rw [eulerLinearMap_of_mem gr hab, eulerLinearMap_of_mem gr a.2,
-          eulerLinearMap_of_mem gr b.2, smul_eq_mul, smul_eq_mul, nsmul_eq_mul, nsmul_eq_mul,
+        have hab : (a : T) * b ∈ gr (m + n) := SetLike.GradedMul.mul_mem a.property b.property
+        rw [eulerLinearMap_of_mem gr hab, eulerLinearMap_of_mem gr a.property,
+          eulerLinearMap_of_mem gr b.property, smul_eq_mul, smul_eq_mul, nsmul_eq_mul, nsmul_eq_mul,
           nsmul_eq_mul, Nat.cast_add]
         ring
 
@@ -191,7 +191,7 @@ theorem cartan_ιMulti (p : ℕ) (degree : Fin p → ℕ) (a : ∀ i, gr (degree
       funext i
       refine Fin.cases ?_ ?_ i <;> simp
     rw [hsplit, cartan_wedgeLeft, ih (fun i ↦ degree i.succ) (fun i ↦ a i.succ),
-      eulerDerivation_of_mem gr (a 0).2, map_nsmul, map_nsmul,
+      eulerDerivation_of_mem gr (a 0).property, map_nsmul, map_nsmul,
       ← Nat.cast_smul_eq_nsmul T (degree 0), exteriorPower.wedgeLeft_smul, LinearMap.smul_apply,
       Fin.sum_univ_succ, add_smul, Nat.cast_smul_eq_nsmul]
 
@@ -201,7 +201,7 @@ theorem cartan_smul_ιMulti (p : ℕ) (degree : Fin (p + 1) → ℕ) (a : ∀ i,
     cartan gr p ((a 0 : T) • exteriorPower.ιMulti T p fun i ↦ D R T (a i.succ : T)) =
       (∑ i, degree i) • ((a 0 : T) • exteriorPower.ιMulti T p fun i ↦ D R T (a i.succ : T)) := by
   rw [cartan_smul, cartan_ιMulti gr p (fun i ↦ degree i.succ) (fun i ↦ a i.succ),
-    eulerDerivation_of_mem gr (a 0).2, Fin.sum_univ_succ, add_smul, smul_assoc,
+    eulerDerivation_of_mem gr (a 0).property, Fin.sum_univ_succ, add_smul, smul_assoc,
     smul_comm (a 0 : T)]
 
 /-- **Cartan's formula for the Euler vector field**: on the weight-`w` forms,
@@ -314,9 +314,9 @@ theorem Retraction.mapExteriorPower_eq_zero (h : Retraction (S := S) gr) (p w : 
       exact hw.ne' (Finset.sum_eq_zero fun i _ ↦ Nat.le_zero.1 (hne i))
     refine Fin.cases (motive := fun i ↦ 0 < degree i → _) ?_ (fun j hj ↦ ?_) i hi
     · intro h0
-      rw [h.positive _ h0 _ (a 0).2, zero_smul]
+      rw [h.positive _ h0 _ (a 0).property, zero_smul]
     · rw [(exteriorPower.ιMulti S p).map_coord_zero j (by
-        simp [h.positive _ hj _ (a j.succ).2]), smul_zero]
+        simp [h.positive _ hj _ (a j.succ).property]), smul_zero]
   | zero => simp
   | add x y _ _ hx hy => rw [map_add, hx, hy, add_zero]
   | smul r x _ hx => rw [LinearMap.map_smul_of_tower, hx, smul_zero]
@@ -334,7 +334,7 @@ theorem Retraction.mapExteriorPower_mapExteriorPower (h : Retraction (S := S) gr
     have hb : ∀ i, algebraMap S T (algebraMap T S (a i : T)) = a i := by
       intro i
       have hai : (a i : T) ∈ gr 0 := by
-        convert (a i).2 using 2
+        convert (a i).property using 2
         exact (hd i).symm
       obtain ⟨s, hs⟩ := h.degreeZero _ hai
       rw [← hs, h.retract]

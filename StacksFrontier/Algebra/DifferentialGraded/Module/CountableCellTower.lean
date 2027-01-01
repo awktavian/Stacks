@@ -177,12 +177,12 @@ private theorem nonempty_stepData (hG : IsCompactObject.{w} G ∧
   have hinl : (biprod.inl : s.obj ⟶ E₁) ≫ u₁ = s.hom := biprod.inl_desc _ _
   have hinr : (biprod.inr : G⟦t.1⟧ ⟶ E₁) ≫ u₁ = t.2 := biprod.inr_desc _ _
   -- kill the dead cells of the window
-  set J := ULift.{w} {j : Fin (4 ^ n) // (s.enum j.1).2 ≫ s.hom = 0}
+  set J := ULift.{w} {j : Fin (4 ^ n) // (s.enum j.val).2 ≫ s.hom = 0}
   obtain ⟨E₂, f₂, u₂, hc₂, hf₂, hkill⟩ :=
     exists_isCompactObject_comp_eq_forall_comp_eq_zero G hG.1 hc₁ u₁
-      (J := J) (fun j => (s.enum j.down.1.1).1)
-      (fun j => (s.enum j.down.1.1).2 ≫ biprod.inl)
-      (fun j => by rw [Category.assoc, hinl]; exact j.down.2)
+      (J := J) (fun j => (s.enum j.down.val.val).1)
+      (fun j => (s.enum j.down.val.val).2 ≫ biprod.inl)
+      (fun j => by rw [Category.assoc, hinl]; exact j.down.property)
   -- enumerate the cells of the new stage
   obtain ⟨g, hg⟩ := exists_surjective_cell G E₂ (hG.2 E₂ hc₂)
   refine ⟨{

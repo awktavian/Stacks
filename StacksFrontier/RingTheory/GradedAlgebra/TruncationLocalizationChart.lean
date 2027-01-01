@@ -169,7 +169,7 @@ theorem bijective_polyHom (hu : u ∈ 𝒜 1) (hh : h ∈ 𝒜 d) (hg : u * h = 
           (proj_eq_zero_of_mem_truncation 𝒜 (by omega) ha))
       obtain ⟨j, hj⟩ := Nat.exists_eq_add_of_le hle
       obtain ⟨c', hc'⟩ := Stacks.GradedLaurent.exists_mk_eq_val_mul_zpow 𝒜 hu hh hg
-        (DirectSum.decompose 𝒜 a e).2 k
+        (DirectSum.decompose 𝒜 a e).property k
       refine ⟨Polynomial.C c' * X ^ j, ?_⟩
       have hexp : ((e : ℕ) : ℤ) - (k : ℤ) * ((d : ℤ) + 1) = (j : ℤ) := by
         rw [hj]; push_cast; ring
@@ -179,7 +179,7 @@ theorem bijective_polyHom (hu : u ∈ 𝒜 1) (hh : h ∈ 𝒜 d) (hg : u * h = 
         Stacks.GradedLaurent.laurentDivisorHom_T, zpow_one, zpow_natCast,
         Units.val_pow_eq_pow_val]
     choose P hP using hpoly
-    refine ⟨∑ e ∈ (DFinsupp.support (DirectSum.decompose 𝒜 a)).attach, P e.1 e.2, hρinj ?_⟩
+    refine ⟨∑ e ∈ (DFinsupp.support (DirectSum.decompose 𝒜 a)).attach, P e.val e.property, hρinj ?_⟩
     rw [← RingHom.comp_apply, hcomp, RingHom.comp_apply, map_sum, map_sum,
       awayToLocalization_awayElt]
     simp only [RingEquiv.coe_toRingHom, hP]

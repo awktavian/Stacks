@@ -59,7 +59,7 @@ theorem length_torsionBy_mul_le (a b : R) :
       ((DistribSMul.toLinearMap R M a).comp (torsionBy R M (a * b)).subtype) x
         ∈ torsionBy R M b := by
     intro x
-    have hx : (a * b) • (x : M) = 0 := (mem_torsionBy_iff _ _).mp x.2
+    have hx : (a * b) • (x : M) = 0 := (mem_torsionBy_iff _ _).mp x.property
     simp only [LinearMap.comp_apply, coe_subtype, mem_torsionBy_iff]
     change b • a • (x : M) = 0
     rw [smul_smul, mul_comm b a, hx]

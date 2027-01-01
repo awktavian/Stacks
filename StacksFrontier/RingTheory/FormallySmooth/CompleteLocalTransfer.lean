@@ -352,7 +352,7 @@ theorem formallySmoothNAdic_algebraMap_iff_of_formallySmoothNAdic {Λ A A' : Typ
   let p : Ideal Λ := (maximalIdeal A).comap (algebraMap Λ A)
   let O := Localization.AtPrime p
   have : IsNoetherianRing O := IsLocalization.isNoetherianRing p.primeCompl O inferInstance
-  have hunits : ∀ s : p.primeCompl, IsUnit (algebraMap Λ A s) := fun s => of_not_not s.2
+  have hunits : ∀ s : p.primeCompl, IsUnit (algebraMap Λ A s) := fun s => of_not_not s.property
   let φO : O →+* A := IsLocalization.lift (M := p.primeCompl) (S := O) hunits
   have hφO : φO.comp (algebraMap Λ O) = algebraMap Λ A := IsLocalization.lift_comp hunits
   let : Algebra O A := φO.toAlgebra
@@ -360,7 +360,7 @@ theorem formallySmoothNAdic_algebraMap_iff_of_formallySmoothNAdic {Λ A A' : Typ
     IsScalarTower.of_algebraMap_eq fun a => (RingHom.congr_fun hφO a).symm
   let : Algebra O A' := (f.toRingHom.comp φO).toAlgebra
   have : IsScalarTower Λ O A' := IsScalarTower.of_algebraMap_eq fun a => by
-    show algebraMap Λ A' a = f.toRingHom (φO (algebraMap Λ O a))
+    change algebraMap Λ A' a = f.toRingHom (φO (algebraMap Λ O a))
     rw [← RingHom.comp_apply φO, hφO, ← RingHom.comp_apply, hfΛ]
   have hOm : (maximalIdeal O).map φO ≤ maximalIdeal A := by
     rw [← Localization.AtPrime.map_eq_maximalIdeal, Ideal.map_map, hφO]
@@ -376,7 +376,7 @@ theorem formallySmoothNAdic_algebraMap_iff_of_formallySmoothNAdic {Λ A A' : Typ
     exact (AdicCompletion.ofAlgEquiv (maximalIdeal A)).symm.commutes (φO a)
   have hφhm : (maximalIdeal Oh).map φh ≤ maximalIdeal A := by
     rwa [AdicCompletion.maximalIdeal_eq_map, Ideal.map_map, hφh]
-  have : IsLocalHom φh := ((IsLocalRing.local_hom_TFAE φh).out 3 1).mp hφhm
+  have : IsLocalHom φh := ((IsLocalRing.local_hom_tfae φh).out 3 1).mp hφhm
   have hOm' : (maximalIdeal O).map (f.toRingHom.comp φO) ≤ maximalIdeal A' := by
     rw [← Ideal.map_map]
     exact (Ideal.map_mono hOm).trans (map_maximalIdeal_le f.toRingHom)

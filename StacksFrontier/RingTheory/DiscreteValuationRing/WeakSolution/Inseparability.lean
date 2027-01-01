@@ -627,8 +627,8 @@ private theorem ramificationIdx_ne_one_of_has_roots
     have hh := Ideal.map_mono (f := algebraMap S T) hmap
     rwa [Ideal.map_map, ← IsScalarTower.algebraMap_eq R S T, hlen, Ideal.map_pow,
       Localization.AtPrime.map_eq_maximalIdeal] at hh
-  have hm0 : m = ⊥ := Submodule.eq_bot_of_le_smul_of_le_jacobson_bot m m
-    (IsNoetherian.noetherian _) hm (by rw [IsLocalRing.jacobson_eq_maximalIdeal _ bot_ne_top])
+  have hm0 : m = ⊥ := Submodule.eq_bot_of_le_smul_of_le_jacobson m m
+    (IsNoetherian.noetherian _) hm (by rw [IsLocalRing.ringJacobson_eq_maximalIdeal])
   refine hq (le_antisymm (fun s hs ↦ ?_) bot_le)
   apply (IsLocalization.injective T q.primeCompl_le_nonZeroDivisors)
   have hsm : algebraMap S T s ∈ m := by

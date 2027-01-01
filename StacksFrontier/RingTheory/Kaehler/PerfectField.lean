@@ -106,7 +106,7 @@ private lemma minpoly_eq_X_pow_sub_C {F K : Type*} [Field F] [Field K] [Algebra 
   have : ExpChar K p := ExpChar.prime hp
   have hb : ∀ b : F, b ^ p ≠ c := fun b hb => hx <| IntermediateField.mem_bot.2
     ⟨b, frobenius_inj K p (by rw [frobenius_def, frobenius_def, ← map_pow, hb, hc])⟩
-  exact (minpoly.eq_of_irreducible_of_monic (X_pow_sub_C_irreducible_of_prime hp hb)
+  exact (minpoly.eq_of_irreducible_of_monic (irreducible_X_pow_sub_C_of_prime hp hb)
     (by simp [hc]) (monic_X_pow_sub_C c hp.ne_zero)).symm
 
 /-- If `x ^ p` lies in the base field `F` and `x ∉ F`, then `[F(x) : F] = p`. -/
@@ -159,7 +159,7 @@ private theorem D_eq_zero_iff_mem_bot {F K : Type*} [Field F] [Field K] [Algebra
         rw [sSup_eq_iSup', ← SetLike.mem_coe, IntermediateField.coe_iSup_of_directed
           (directedOn_iff_directed.1 hc.directedOn)] at hmem
         obtain ⟨i, hi⟩ := Set.mem_iUnion.1 hmem
-        exact hcS i.2 hi
+        exact hcS i.property hi
     have hMa : a ∉ M := hM.prop
     have : CharP ↥M p := M.charP' p
     have : ExpChar ↥M p := ExpChar.prime hp
@@ -189,7 +189,7 @@ private theorem D_eq_zero_iff_mem_bot {F K : Type*} [Field F] [Field K] [Algebra
     obtain ⟨y, hy⟩ := surjective_algebraMap_of_D_eq_zero
       (isIntegral_of_pow_eq (p := p) (c := (⟨a ^ p, hMpow a⟩ : ↥M)) rfl) htop
       (D_eq_zero_of_tower hd) a
-    exact hMa (hy ▸ y.2)
+    exact hMa (hy ▸ y.property)
   · obtain ⟨c, rfl⟩ := IntermediateField.mem_bot.1 ha
     exact Derivation.map_algebraMap _ c
 

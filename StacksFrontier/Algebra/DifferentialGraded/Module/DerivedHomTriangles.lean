@@ -152,7 +152,7 @@ theorem connectingHom_map_gradedSplitOfDegreewiseSplit :
     DGCategory.GradedSplitShortExact.connectingHom
         (mapGradedSplitOfDegreewiseSplit B K S σ) =
       DGCategory.repPostcompHomogeneousMap (dgCategory B) K
-        ((cocycleOfDegreewiseSplit S σ).1 : (dgCategory B).Hom S.X₃ S.X₁ 1) := by
+        ((cocycleOfDegreewiseSplit S σ).val : (dgCategory B).Hom S.X₃ S.X₁ 1) := by
   have h := DGCategory.DGFunctor.connectingHom_mapGradedSplitShortExact
     (DGCategory.representableDGFunctor (dgCategory B) K) (gradedSplitOfDegreewiseSplit S σ)
   rw [connectingHom_gradedSplitOfDegreewiseSplit] at h
@@ -174,15 +174,15 @@ theorem homShift_comp_map_homOfDegreewiseSplit_toFun
     (z : (DGCategory.representableModule (dgCategory B) K S.X₃).M) :
     (homComplexesConnecting B K S σ).toFun z =
       (DGCategory.GradedSplitShortExact.connectingHom
-        (mapGradedSplitOfDegreewiseSplit B K S σ)).1 z := by
+        (mapGradedSplitOfDegreewiseSplit B K S σ)).val z := by
   classical
   rw [connectingHom_map_gradedSplitOfDegreewiseSplit]
   change (homShiftIso K 1 S.X₁).hom.toFun
       (DGCategory.repPostcomp (dgCategory B) K
         (Cochain.ofHom (homOfDegreewiseSplit S σ)) z) =
-    DGCategory.repPostcomp (dgCategory B) K ((cocycleOfDegreewiseSplit S σ).1) z
+    DGCategory.repPostcomp (dgCategory B) K ((cocycleOfDegreewiseSplit S σ).val) z
   have hofHom : Cochain.ofHom (homOfDegreewiseSplit S σ) =
-      (cocycleOfDegreewiseSplit S σ).1.rightShift 1 0 (zero_add 1) := by
+      (cocycleOfDegreewiseSplit S σ).val.rightShift 1 0 (zero_add 1) := by
     rw [homOfDegreewiseSplit]
     exact (Cocycle.cochain_ofHom_homOf_eq_coe
       ((cocycleOfDegreewiseSplit S σ).rightShift 1 0 (zero_add 1))).trans
@@ -198,9 +198,9 @@ theorem homShift_comp_map_homOfDegreewiseSplit_toFun
     change Cochain.rightUnshift
         (Cochain.comp g (Cochain.ofHom (homOfDegreewiseSplit S σ))
           (show k + 0 = 0 + k by omega)) (1 + k) (by omega) =
-      Cochain.comp g ((cocycleOfDegreewiseSplit S σ).1) (show k + 1 = 1 + k by omega)
+      Cochain.comp g ((cocycleOfDegreewiseSplit S σ).val) (show k + 1 = 1 + k by omega)
     rw [hofHom, Cochain.rightUnshift_comp (a := 1) g
-      ((cocycleOfDegreewiseSplit S σ).1.rightShift 1 0 (zero_add 1))
+      ((cocycleOfDegreewiseSplit S σ).val.rightShift 1 0 (zero_add 1))
       (show k + 0 = 0 + k by omega) (1 + k) (by omega) 1 (zero_add 1),
       Cochain.rightUnshift_rightShift]
 

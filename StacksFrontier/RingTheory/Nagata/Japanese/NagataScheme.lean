@@ -387,7 +387,7 @@ quasi-compactness of the affine `W` (`PrimeSpectrum.compactSpace`); the dictiona
 `⋃ D(gᵢ) = Spec B ↔ Ideal.span {gᵢ} = ⊤`. -/
 lemma exists_japanese_localizationSpan_cover
     (Z : Scheme.{u}) [IsIntegral Z] (hZ : IsJapaneseScheme Z)
-    (W : Z.affineOpens) [Nonempty W.1] :
+    (W : Z.affineOpens) [Nonempty W.val] :
     haveI : IsDomain Γ(Z, W.val) := IsIntegral.component_integral W.val
     ∃ (t : Finset Γ(Z, W.val))
       (Bg : ∀ g ∈ t, Type u) (_ : ∀ (g) (hg : g ∈ t), CommRing (Bg g hg))
@@ -404,7 +404,7 @@ lemma exists_japanese_localizationSpan_cover
     intro U s hs
     have hbne : Z.basicOpen s ≠ ⊥ := fun hbot => hs ((basicOpen_eq_bot_iff s).mp hbot)
     rw [Ne, TopologicalSpace.Opens.ext_iff, TopologicalSpace.Opens.coe_bot] at hbne
-    exact (Set.nonempty_iff_ne_empty.mpr hbne).to_subtype
+    exact (Set.ne_empty_iff_nonempty.mp hbne).to_subtype
   -- The "good set" `S`: nonzero elements `g ∈ B` whose basic open is a basic open of
   -- some Japanese affine chart `Uw`.
   set S : Set Γ(Z, W.val) :=
@@ -474,7 +474,7 @@ Lemma 1 `isJapaneseRing_localizationAway`), then glue Japanese-ness up the cover
 (`isJapaneseRing_of_localizationSpan`, Lemma 2). This body is COMPLETE (no open goals);
 the remaining content lives in the three sub-lemmas above. -/
 lemma isJapaneseScheme_forall_affineOpens (Z : Scheme.{u}) [IsIntegral Z] (hZ : IsJapaneseScheme Z)
-    (W : Z.affineOpens) [Nonempty W.1] :
+    (W : Z.affineOpens) [Nonempty W.val] :
     haveI : IsDomain Γ(Z, W.val) := IsIntegral.component_integral W.val
     IsJapaneseRing Γ(Z, W.val) := by
   have : IsDomain Γ(Z, W.val) := IsIntegral.component_integral W.val
@@ -517,7 +517,7 @@ API (`Scheme.IdealSheafData`, `IdealSheafData.vanishingIdeal`, `IdealSheafData.s
 lemma nagata_backward_quotient_japanese (X : Scheme.{u}) [IsLocallyNoetherian X]
     (hZ :
       ∀ (Z : Scheme.{u}) (f : Z ⟶ X), IsClosedImmersion f → [IsIntegral Z] → IsJapaneseScheme Z)
-    (V : X.affineOpens) (p : Ideal Γ(X, V.1)) [hp : p.IsPrime] :
+    (V : X.affineOpens) (p : Ideal Γ(X, V.val)) [hp : p.IsPrime] :
     IsJapaneseRing (Γ(X, V.val) ⧸ p) := by
   -- Claim A: the irreducible closed set `T = closure (fromSpec '' zeroLocus p)`.
   set Zp : Set (Spec Γ(X, V.val)) := PrimeSpectrum.zeroLocus (p : Set Γ(X, V.val)) with hZp
@@ -558,7 +558,7 @@ lemma nagata_backward_quotient_japanese (X : Scheme.{u}) [IsLocallyNoetherian X]
   -- `W` is nonempty: `zeroLocus p` is nonempty (since `p ≠ ⊤`), and its `fromSpec`-image
   -- lies in `V ∩ T = V ∩ range j`, hence is hit by `j`.
   have hZpne : Zp.Nonempty := by
-    rw [hZp, Set.nonempty_iff_ne_empty]
+    rw [hZp, ← Set.ne_empty_iff_nonempty]
     intro hempty
     have : (p : Ideal Γ(X, V.val)) = ⊤ := by rwa [← PrimeSpectrum.zeroLocus_empty_iff_eq_top]
     exact hp.ne_top this

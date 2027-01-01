@@ -336,7 +336,7 @@ theorem henselianPair_colimit
     let K : Ideal c.pt := ⨆ j, Ideal.map (c.ι.app j).hom (I j)
     constructor
     · intro x hx
-      rw [Ideal.mem_jacobson_bot]
+      rw [Ideal.jacobson_bot, Ring.mem_jacobson_iff]
       intro y
       obtain ⟨j, xj, hxj, hxeq⟩ := (mem_colimitIdeal_iff F I hI c hc x).mp hx
       obtain ⟨k, yk, hyeq⟩ := exists_rep F c hc y
@@ -347,7 +347,7 @@ theorem henselianPair_colimit
       let yl : F.obj l := F.map g yk
       have hxl : xl ∈ (⊥ : Ideal (F.obj l)).jacobson :=
         (hH l).1 (hI f (Ideal.mem_map_of_mem _ hxj))
-      have hu : IsUnit (xl * yl + 1) := Ideal.mem_jacobson_bot.mp hxl yl
+      have hu : IsUnit (xl * yl + 1) := Ring.mem_jacobson_iff.mp (Ideal.jacobson_bot.le hxl) yl
       have hxu : c.ι.app l xl = x := (cocone_app_map_apply c f xj).trans hxeq
       have hyu : c.ι.app l yl = y := (cocone_app_map_apply c g yk).trans hyeq
       simpa only [map_add, map_mul, map_one, hxu, hyu] using hu.map (c.ι.app l).hom
@@ -746,7 +746,7 @@ theorem padicInt_tensorProduct_not_henselian (p : ℕ) [Fact p.Prime] (hp : Odd 
     obtain ⟨E⟩ := hres
     have : IsLocalRing (A ⧸ I) := E.symm.isLocalRing
     have : IsLocalHom (Ideal.Quotient.mk I) :=
-      isLocalHom_of_le_jacobson_bot I hH.jac
+      isLocalHom_of_le_jacobson hH.jac
     exact RingHom.domain_isLocalRing (Ideal.Quotient.mk I)
   refine ⟨?_, ?_, ?_, hres, hlocal, hnotlocal, fun h => hnotlocal (hlocal h),
     not_connectedSpace_of_idempotent he he0 he1, t, u, v, w, ht, hn, hu, hv, hw, he, he0, he1⟩
@@ -849,11 +849,11 @@ theorem henselianPair_pi_iff {J : Type u} (A : J → Type v) [∀ j, CommRing (A
     rw [HenselianPair]
     constructor
     · intro x hx
-      rw [Ideal.mem_jacobson_bot]
+      rw [Ideal.jacobson_bot, Ring.mem_jacobson_iff]
       intro y
       rw [Pi.isUnit_iff]
       intro j
-      exact (Ideal.mem_jacobson_bot.mp ((h j).1 (hx j))) (y j)
+      exact Ring.mem_jacobson_iff.mp (Ideal.jacobson_bot.le ((h j).1 (hx j))) (y j)
     · intro f hf g₀ h₀ hg₀ hh₀ hfac hcop
       let qpi := quotientPiHom A I
       have hqpi : Function.Bijective qpi := quotientPiHom_bijective A I
@@ -998,13 +998,13 @@ theorem henselianPair_limit
   constructor
   · unfold IsContainedInJacobson
     intro x hx
-    rw [Ideal.mem_jacobson_bot]
+    rw [Ideal.jacobson_bot, Ring.mem_jacobson_iff]
     intro y
     have hxj : ∀ j : J, (c.π.app j).hom x ∈ I j := fun j ↦ Ideal.mem_iInf.mp hx j
     have hu : ∀ j : J, IsUnit ((c.π.app j).hom (x * y + (1 : c.pt))) := by
       intro j
       rw [map_add, map_mul, map_one]
-      exact Ideal.mem_jacobson_bot.mp ((h j).1 (hxj j)) ((c.π.app j).hom y)
+      exact Ring.mem_jacobson_iff.mp (Ideal.jacobson_bot.le ((h j).1 (hxj j))) ((c.π.app j).hom y)
     choose z hz using fun j ↦ isUnit_iff_exists_inv.mp (hu j)
     have hzcompat : ∀ ⦃j k⦄ (f : j ⟶ k), (F.map f).hom (z j) = z k := by
       intro j k f
@@ -1051,12 +1051,11 @@ theorem henselianPair_limit
       · rw [← (F.map g).hom.map_one, ← map_sub]
         exact hI g (Ideal.mem_map_of_mem _ (hαmem j))
       · have hm : (fj j).map (F.map g).hom = fj k := by
-          apply Polynomial.ext
-          intro m
+          ext m
           simp only [fj, Polynomial.coeff_map]
           exact ConcreteCategory.congr_hom (c.w g) (f.coeff m)
         rw [← hm]
-        exact (hαroot j).map
+        exact (hαroot j).map (F.map g).hom
     obtain ⟨α, hα⟩ := exists_of_compatible F c hc α hαcompat
     refine ⟨α, ⟨?_, ?_⟩, ?_⟩
     · apply Ideal.mem_iInf.mpr
@@ -1092,10 +1091,10 @@ theorem exists_greatest_henselianPair (A : Type u) [CommRing A] :
     ∃ I : Ideal A, HenselianPair A I ∧
       ∀ J : Ideal A, HenselianPair A J → J ≤ I := by
   let : SemilatticeSup (HenselianIdeal A) := {
-    sup := fun I J => ⟨I.1 ⊔ J.1, henselianPair_sup I.2 J.2⟩
-    le_sup_left := fun I J => (le_sup_left : I.1 ≤ I.1 ⊔ J.1)
-    le_sup_right := fun I J => (le_sup_right : J.1 ≤ I.1 ⊔ J.1)
-    sup_le := fun I J K hI hJ => (sup_le hI hJ : I.1 ⊔ J.1 ≤ K.1) }
+    sup := fun I J => ⟨I.val ⊔ J.val, henselianPair_sup I.property J.property⟩
+    le_sup_left := fun I J => (le_sup_left : I.val ≤ I.val ⊔ J.val)
+    le_sup_right := fun I J => (le_sup_right : J.val ≤ I.val ⊔ J.val)
+    sup_le := fun I J K hI hJ => (sup_le hI hJ : I.val ⊔ J.val ≤ K.val) }
   let : Nonempty (HenselianIdeal A) := ⟨⟨⊥, henselianPair_bot A⟩⟩
   let : IsConnected (HenselianIdeal A) := IsFiltered.isConnected _
   let F : HenselianIdeal A ⥤ CommRingCat.{u} :=
@@ -1103,18 +1102,18 @@ theorem exists_greatest_henselianPair (A : Type u) [CommRing A] :
   have hc : IsColimit (constCocone (HenselianIdeal A) (CommRingCat.of A)) :=
     isColimitConstCocone (HenselianIdeal A) (CommRingCat.of A)
   have hcompat : ∀ ⦃j k : HenselianIdeal A⦄ (f : j ⟶ k),
-      Ideal.map (F.map f).hom j.1 ≤ k.1 := by
+      Ideal.map (F.map f).hom j.val ≤ k.val := by
     intro j k f
     simpa [F] using (leOfHom f)
-  have hsup : HenselianPair A (⨆ j : HenselianIdeal A, j.1) := by
+  have hsup : HenselianPair A (⨆ j : HenselianIdeal A, j.val) := by
     have hcol :=
-      henselianPair_colimit.{0, u} F (fun j => j.1) hcompat
-        (constCocone (HenselianIdeal A) (CommRingCat.of A)) hc (fun j => j.2)
+      henselianPair_colimit.{0, u} F (fun j => j.val) hcompat
+        (constCocone (HenselianIdeal A) (CommRingCat.of A)) hc (fun j => j.property)
     change HenselianPair A
-      (⨆ j : HenselianIdeal A, Ideal.map (RingHom.id A) j.1) at hcol
+      (⨆ j : HenselianIdeal A, Ideal.map (RingHom.id A) j.val) at hcol
     simpa only [Ideal.map_id] using hcol
-  exact ⟨⨆ j : HenselianIdeal A, j.1, hsup,
-    fun J hJ ↦ le_iSup (fun j : HenselianIdeal A => j.1) ⟨J, hJ⟩⟩
+  exact ⟨⨆ j : HenselianIdeal A, j.val, hsup,
+    fun J hJ ↦ le_iSup (fun j : HenselianIdeal A => j.val) ⟨J, hJ⟩⟩
 
 end
 

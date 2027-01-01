@@ -96,10 +96,10 @@ public theorem Module.supportDim_eq_of_semilinearEquiv {A B : Type*} [CommRing A
     Module.supportDim A M = Module.supportDim B N := by
   let σ := PrimeSpectrum.comapEquiv e
   let τ : Module.support A M ≃o Module.support B N :=
-    { toFun := fun p => ⟨σ p, (Module.mem_support_iff_of_semilinearEquiv e φ hφ p).1 p.2⟩
+    { toFun := fun p => ⟨σ p, (Module.mem_support_iff_of_semilinearEquiv e φ hφ p).1 p.property⟩
       invFun := fun q => ⟨σ.symm q,
         (Module.mem_support_iff_of_semilinearEquiv e φ hφ _).2
-          ((σ.apply_symm_apply q).symm ▸ q.2)⟩
+          ((σ.apply_symm_apply q).symm ▸ q.property)⟩
       left_inv := fun p => Subtype.ext (σ.symm_apply_apply p)
       right_inv := fun q => Subtype.ext (σ.apply_symm_apply q)
       map_rel_iff' := fun {p q} => σ.le_iff_le }

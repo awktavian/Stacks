@@ -155,7 +155,7 @@ def kerRestrict (f : M →ₗ[R] N) (f' : M' →ₗ[S] N') (σ : M →ₗ[R] M')
       change f' (σ x) = 0
       have := LinearMap.congr_fun hc x
       simp only [LinearMap.comp_apply, LinearMap.coe_restrictScalars] at this
-      rw [this, x.2, map_zero]
+      rw [this, x.property, map_zero]
 
 /-- The restriction to the kernels acts by `σ`. -/
 @[simp]

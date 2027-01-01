@@ -257,7 +257,7 @@ end GenSet
 
 This type can be **empty** — precisely when some family of `S` has arity `0`, i.e. when `I = ⊥`.
 No `Nonempty` instance is provided. -/
-def Idx {I : Ideal A} (S : GenSet A I) : Type u := (x : {y // y ∈ S.carrier}) → Fin x.1.arity
+def Idx {I : Ideal A} (S : GenSet A I) : Type u := (x : {y // y ∈ S.carrier}) → Fin x.val.arity
 
 namespace Idx
 
@@ -265,7 +265,7 @@ variable {I : Ideal A}
 
 /-- The type of choices for `S` is finite. -/
 instance instFintype (S : GenSet A I) : Fintype (Idx S) :=
-  inferInstanceAs (Fintype ((x : {y // y ∈ S.carrier}) → Fin x.1.arity))
+  inferInstanceAs (Fintype ((x : {y // y ∈ S.carrier}) → Fin x.val.arity))
 
 end Idx
 
@@ -273,7 +273,7 @@ variable {I : Ideal A} {J : Ideal B} {K : Ideal C}
 
 /-- **The product family of `S`**: the product, over the families in `S`, of the chosen element of
 each. -/
-def famFun (S : GenSet A I) (c : Idx S) : A := ∏ x : {y // y ∈ S.carrier}, x.1.elts (c x)
+def famFun (S : GenSet A I) (c : Idx S) : A := ∏ x : {y // y ∈ S.carrier}, x.val.elts (c x)
 
 /-- The number of members of the product family of `S`. -/
 def famCard (S : GenSet A I) : ℕ := Fintype.card (Idx S)
@@ -301,13 +301,13 @@ theorem range_fam_eq (S : GenSet A I) : Set.range (fam S) = Set.range (famFun S)
 
 /-- The inclusion of the index sets underlying an inclusion `S ≤ T` of indices. -/
 def inclSub {S T : GenSet A I} (h : S ≤ T) (x : {y // y ∈ S.carrier}) : {y // y ∈ T.carrier} :=
-  ⟨x.1, h x.2⟩
+  ⟨x.val, h x.property⟩
 
 /-- The inclusion of index sets along `S ≤ T` is injective. -/
 theorem inclSub_injective {S T : GenSet A I} (h : S ≤ T) :
     Function.Injective (inclSub h) := by
   intro a b hab
-  have h1 : (inclSub h a).1 = (inclSub h b).1 := congrArg Subtype.val hab
+  have h1 : (inclSub h a).val = (inclSub h b).val := congrArg Subtype.val hab
   exact Subtype.ext h1
 
 /-- **For `S ≤ T`, the restriction of a choice for `T` to a choice for `S`.** -/
@@ -331,7 +331,7 @@ contributed by the families of `T` outside `S`. -/
 theorem famFun_dvd_of_le {S T : GenSet A I} (h : S ≤ T) (c : Idx T) :
     famFun S (idxLeFun h c) ∣ famFun T c := by
   have e : famFun S (idxLeFun h c)
-      = ∏ z ∈ Finset.univ.image (inclSub h), z.1.elts (c z) := by
+      = ∏ z ∈ Finset.univ.image (inclSub h), z.val.elts (c z) := by
     rw [Finset.prod_image fun a _ b _ hab => inclSub_injective h hab]
     rfl
   rw [e, famFun]
@@ -360,7 +360,7 @@ theorem idxLe_trans {S T U : GenSet A I} (h₁ : S ≤ T) (h₂ : T ≤ U) :
 /-- The map on index sets underlying the transport along a ring map. -/
 def inclMap (φ : A →+* B) (hJ : J = Ideal.map φ I) (S : GenSet A I)
     (x : {y // y ∈ S.carrier}) : {y // y ∈ (GenSet.map φ hJ S).carrier} :=
-  ⟨Gen.map φ hJ x.1, Finset.mem_image_of_mem _ x.2⟩
+  ⟨Gen.map φ hJ x.val, Finset.mem_image_of_mem _ x.property⟩
 
 /-- **The restriction of a choice for `GenSet.map φ hJ S` to a choice for `S`.**
 
@@ -385,7 +385,7 @@ theorem map_famFun_dvd (φ : A →+* B) (hJ : J = Ideal.map φ I) (S : GenSet A 
     (c : Idx (GenSet.map φ hJ S)) :
     φ (famFun S (idxMapFun φ hJ S c)) ∣ famFun (GenSet.map φ hJ S) c ^ S.carrier.card := by
   have e : φ (famFun S (idxMapFun φ hJ S c))
-      = ∏ x : {y // y ∈ S.carrier}, (inclMap φ hJ S x).1.elts (c (inclMap φ hJ S x)) := by
+      = ∏ x : {y // y ∈ S.carrier}, (inclMap φ hJ S x).val.elts (c (inclMap φ hJ S x)) := by
     rw [famFun, map_prod]
     rfl
   have hcard : (Finset.univ : Finset {y // y ∈ S.carrier}).card = S.carrier.card := by
@@ -456,7 +456,7 @@ theorem idxLe_idxMap {S T : GenSet A I} (h : S ≤ T) (φ : A →+* B) (hJ : J =
 factor in `I`, `S` being nonempty. -/
 theorem famFun_mem (S : GenSet A I) (c : Idx S) : famFun S c ∈ I := by
   obtain ⟨x, hx⟩ := S.nonempty'
-  obtain ⟨d, hd⟩ := Finset.dvd_prod_of_mem (fun z : {y // y ∈ S.carrier} => z.1.elts (c z))
+  obtain ⟨d, hd⟩ := Finset.dvd_prod_of_mem (fun z : {y // y ∈ S.carrier} => z.val.elts (c z))
     (Finset.mem_univ (⟨x, hx⟩ : {y // y ∈ S.carrier}))
   rw [famFun, hd]
   exact Ideal.mul_mem_right _ _ (Gen.elts_mem x _)
@@ -477,8 +477,8 @@ theorem exists_forall_elts_mem_of_famFun_mem {S : GenSet A I} {p : Ideal A} (hp 
     ∃ x ∈ S.carrier, ∀ i : Fin x.arity, x.elts i ∈ p := by
   by_contra hcon
   simp only [not_exists, not_and, not_forall] at hcon
-  have hchoice : ∀ z : {y // y ∈ S.carrier}, ∃ i : Fin z.1.arity, z.1.elts i ∉ p :=
-    fun z => hcon z.1 z.2
+  have hchoice : ∀ z : {y // y ∈ S.carrier}, ∃ i : Fin z.val.arity, z.val.elts i ∉ p :=
+    fun z => hcon z.val z.property
   obtain ⟨c, hc⟩ := Classical.axiomOfChoice hchoice
   have hmem : ∏ z : {y // y ∈ S.carrier}, (z : Gen A I).elts (c z) ∈ p := h c
   obtain ⟨z, -, hz⟩ := (Ideal.IsPrime.prod_mem_iff (hp := hp)).1 hmem
@@ -531,11 +531,11 @@ theorem map_single (φ : A →+* B) (hJ : J = Ideal.map φ I) (x : Gen A I) :
 instance instUniqueSingleCarrier (x : Gen A I) :
     Unique {y : Gen A I // y ∈ (single x).carrier} where
   default := ⟨x, Finset.mem_singleton_self x⟩
-  uniq y := Subtype.ext (Finset.mem_singleton.1 y.2)
+  uniq y := Subtype.ext (Finset.mem_singleton.1 y.property)
 
 /-- **A choice for a singleton index is just an index into the single family.** -/
 def idxSingleEquiv (x : Gen A I) : Idx (single x) ≃ Fin x.arity :=
-  Equiv.piUnique fun y : {z : Gen A I // z ∈ (single x).carrier} => Fin y.1.arity
+  Equiv.piUnique fun y : {z : Gen A I // z ∈ (single x).carrier} => Fin y.val.arity
 
 /-- The product family of a singleton index is the single family itself, read through
 `Stacks.GenFamily.idxSingleEquiv`. -/

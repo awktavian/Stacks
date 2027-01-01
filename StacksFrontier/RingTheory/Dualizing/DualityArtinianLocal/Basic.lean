@@ -158,7 +158,7 @@ noncomputable def dualTorsionEquiv
       ext x
       change (a : R) • f x = 0
       have hx : (a : R) • (x : M) = 0 :=
-        (Submodule.mem_torsionBySet_iff (I : Set R) x.1).mp x.2 ⟨a, ha⟩
+        (Submodule.mem_torsionBySet_iff (I : Set R) x.val).mp x.property ⟨a, ha⟩
       rw [← map_smul, hx, map_zero]
   let e : ((M →ₗ[R] E) ⧸ P) ≃ₗ[R] (T →ₗ[R] E) :=
     (Submodule.quotEquivOfEq P res.ker hker.symm).trans <|
@@ -192,10 +192,10 @@ noncomputable def dualQuotientEquiv
       rw [Submodule.mem_torsionBySet_iff]
       intro a
       ext m
-      change a.1 • f (P.mkQ m) = 0
-      have ha : a.1 • (P.mkQ m) = (0 : M ⧸ P) :=
+      change a.val • f (P.mkQ m) = 0
+      have ha : a.val • (P.mkQ m) = (0 : M ⧸ P) :=
         (Submodule.Quotient.mk_eq_zero P).mpr
-          (Submodule.smul_mem_smul a.2 (Submodule.mem_top : m ∈ (⊤ : Submodule R M)))
+          (Submodule.smul_mem_smul a.property (Submodule.mem_top : m ∈ (⊤ : Submodule R M)))
       rw [← map_smul, ha, map_zero]
     · intro hg
       have hP : P ≤ LinearMap.ker g := by

@@ -103,7 +103,7 @@ theorem exists_sum_zpow_eq {f : S} (hf : f ∈ 𝒜 1) (z : Localization.Away f)
   refine ⟨((DirectSum.decompose 𝒜 x).support).image (fun d : ℕ => (d : ℤ) - k),
     fun n => if h : 0 ≤ n + k then HomogeneousLocalization.Away.mk 𝒜 hf (n + k).toNat
       ((DirectSum.decompose 𝒜 x ((n + k).toNat) : S))
-      (by rw [smul_eq_mul, mul_one]; exact (DirectSum.decompose 𝒜 x _).2) else 0, ?_⟩
+      (by rw [smul_eq_mul, mul_one]; exact (DirectSum.decompose 𝒜 x _).property) else 0, ?_⟩
   rw [Finset.sum_image (fun d₁ _ d₂ _ h => by simpa using h)]
   dsimp only
   conv_lhs => rw [← DirectSum.sum_support_decompose 𝒜 x]
@@ -184,7 +184,7 @@ theorem isBaseChange_degreeZero (hf : f ∈ 𝒜 1) :
     intro g hg
     have hint := isInternal_gradedPiece 𝒜 𝒨 hf (M := M)
     have hmem : ∀ n, b n • ((g n : M0) : Mf) ∈ gradedPiece 𝒜 𝒨 f n := fun n => by
-      have h := zpow_smul_mem_gradedPiece 𝒜 𝒨 hf n 0 ((hM0 _).1 (g n).2)
+      have h := zpow_smul_mem_gradedPiece 𝒜 𝒨 hf n 0 ((hM0 _).1 (g n).property)
       rwa [zero_add] at h
     let ξ : DirectSum ℤ fun e => ↥(gradedPiece 𝒜 𝒨 f e) :=
       ∑ n ∈ g.support, DirectSum.of (fun e => ↥(gradedPiece 𝒜 𝒨 f e)) n ⟨_, hmem n⟩
@@ -214,7 +214,7 @@ theorem isBaseChange_degreeZero (hf : f ∈ 𝒜 1) :
     obtain ⟨ξ, rfl⟩ := (isInternal_gradedPiece 𝒜 𝒨 hf (M := M)).2 y
     have hmem : ∀ e, b (-e) • ((ξ e : LocalizedModule.Away (R := S) f M)) ∈ M0 := fun e => by
       rw [hM0]
-      have h := zpow_smul_mem_gradedPiece 𝒜 𝒨 hf (-e) e (ξ e).2
+      have h := zpow_smul_mem_gradedPiece 𝒜 𝒨 hf (-e) e (ξ e).property
       rwa [add_neg_cancel] at h
     refine ⟨∑ e ∈ DFinsupp.support ξ, Finsupp.single e ⟨_, hmem e⟩, ?_⟩
     rw [map_sum]

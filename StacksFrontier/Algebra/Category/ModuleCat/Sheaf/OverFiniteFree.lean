@@ -148,7 +148,7 @@ theorem exists_cover_isColimitCofan_of_coversTop
           (ι : Fin n → (SheafOfModules.unit (R.over (V i)) ⟶ F.over (V i))),
           Nonempty (IsColimit (Cofan.mk (F.over (V i)) ι)) := by
   refine ⟨Σ Z : C, { g : Z ⟶ W // (Sieve.ofObjects Y W).arrows g }, fun x => x.1,
-    fun x => x.2.1, ?_, ?_⟩
+    fun x => x.2.val, ?_, ?_⟩
   · refine J.superset_covering ?_ (hY W)
     intro Z g hg
     exact Sieve.ofArrows_mk _ _ (⟨Z, g, hg⟩ : Σ Z : C, { g : Z ⟶ W // _ })

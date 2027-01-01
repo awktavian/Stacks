@@ -63,7 +63,7 @@ theorem IsBaseChange.of_bijective_liftBaseChange_reduction
   -- `J² = 0` and `I² = 0`.
   have hJ2 : ∀ x y : J, (x : B) * y = 0 := fun x y => by
     have h := hJs x y
-    rw [RingHom.mem_ker.mp x.2, zero_smul] at h
+    rw [RingHom.mem_ker.mp x.property, zero_smul] at h
     simpa using (congrArg Subtype.val h).symm
   have hI2 : ∀ x y : I, (x : A) * y = 0 := fun x y => by
     have h : f ((x : A) • y) = 0 := by
@@ -94,7 +94,7 @@ theorem IsBaseChange.of_bijective_liftBaseChange_reduction
     rw [hA0, map_smul]
   have hmIbij : Function.Bijective mI :=
     ⟨fun _ _ h => hfinj (congrArg Subtype.val h), fun m => by
-      obtain ⟨i, hi⟩ := (hM m).1 m.2
+      obtain ⟨i, hi⟩ := (hM m).1 m.property
       exact ⟨i, Subtype.ext hi⟩⟩
   -- The two multiplication maps.
   let Λ : B ⊗[A] I →ₗ[B] J := f.liftBaseChange B

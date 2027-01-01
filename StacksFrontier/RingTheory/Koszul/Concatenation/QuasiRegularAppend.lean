@@ -503,7 +503,7 @@ private theorem coeff_mem_append (f : Fin n → R) (g : Fin m → R)
       qrMdeg (rightExponent e) = k → a e ∈ Jid (Fin.append f g) := by
     intro k
     induction k using Nat.strong_induction_on with
-    | h k ih =>
+    | ind k ih =>
       intro hk
       let L := Jid g ^ (k + 1) ⊔ Jid f ^ (d - k + 1)
       have hother := sum_filter_right_degree_ne_mem f g d k hk a ih

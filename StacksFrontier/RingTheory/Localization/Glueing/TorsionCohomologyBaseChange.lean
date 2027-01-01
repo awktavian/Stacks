@@ -141,7 +141,7 @@ theorem exists_eq_tmul_one_add_of_rTensor_eq_zero (hflat : Module.Flat R S)
     rw [map_sub, LinearMap.rTensor_tmul, ← hh]
     simp
   obtain ⟨w, hw⟩ := (hexS _).mp hdiff
-  refine ⟨z, z.2, w, ?_⟩
+  refine ⟨z, z.property, w, ?_⟩
   rw [← show Z.subtype ∘ₗ coboundaryLift hde = d from rfl,
     LinearMap.rTensor_comp, LinearMap.comp_apply, hw, map_sub, LinearMap.rTensor_tmul]
   rfl

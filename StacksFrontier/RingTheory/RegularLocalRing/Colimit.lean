@@ -99,8 +99,8 @@ private theorem exists_notMem_sq {R : Type*} [CommRing R] [IsLocalRing R] [IsNoe
   have hle : maximalIdeal R ≤ maximalIdeal R • maximalIdeal R := fun x hx => by
     rw [Ideal.smul_eq_mul, ← pow_two]; exact h x hx
   refine hd ?_
-  rw [Submodule.eq_bot_of_le_smul_of_le_jacobson_bot (maximalIdeal R) (maximalIdeal R)
-    (IsNoetherian.noetherian _) hle (by rw [IsLocalRing.jacobson_eq_maximalIdeal ⊥ bot_ne_top])]
+  rw [Submodule.eq_bot_of_le_smul_of_le_jacobson (maximalIdeal R) (maximalIdeal R)
+    (IsNoetherian.noetherian _) hle (IsLocalRing.ringJacobson_eq_maximalIdeal R).ge]
   simp
 
 /-- Quotienting a Noetherian local ring by an element of `𝔪 ∖ 𝔪²` lowers the number of generators
@@ -143,8 +143,8 @@ public theorem isRegularLocalRing_quotient_span_singleton {A : Type*} [CommRing 
 private theorem isDirectedOrder_subtype_le {J : Type*} [Preorder J] [IsDirectedOrder J] (i : J) :
     IsDirectedOrder {j : J // i ≤ j} :=
   ⟨fun a b => by
-    obtain ⟨k, hak, hbk⟩ := exists_ge_ge a.1 b.1
-    exact ⟨⟨k, a.2.trans hak⟩, hak, hbk⟩⟩
+    obtain ⟨k, hak, hbk⟩ := exists_ge_ge a.val b.val
+    exact ⟨⟨k, a.property.trans hak⟩, hak, hbk⟩⟩
 
 /-! ### Directed systems presented on elements -/
 
@@ -249,29 +249,31 @@ private theorem exists_mem_span_singleton (d : ColimitData φ f) {i j : J} (a₀
 /-- The transition maps of the system quotiented by `a₀ : A i`: at stages `j ≤ k` above `i`, the
 map `A j ⧸ (a₀) → A k ⧸ (a₀)` induced by `φ`. -/
 private def quotientMap (d : ColimitData φ f) {i : J} (a₀ : A i) ⦃j k : {j : J // i ≤ j}⦄
-    (h : j ≤ k) : (A j.1 ⧸ Ideal.span {φ j.2 a₀}) →+* (A k.1 ⧸ Ideal.span {φ k.2 a₀}) :=
-  Ideal.quotientMap _ (φ (h : j.1 ≤ k.1)) <| by
+    (h : j ≤
+        k) : (A j.val ⧸ Ideal.span {φ j.property a₀}) →+* (A k.val ⧸ Ideal.span
+        {φ k.property a₀}) :=
+  Ideal.quotientMap _ (φ (h : j.val ≤ k.val)) <| by
     rw [Ideal.span_singleton_le_iff_mem, Ideal.mem_comap, d.comp]
     exact Ideal.mem_span_singleton_self _
 
 /-- The legs of the system quotiented by `a₀ : A i`: the maps `A j ⧸ (a₀) → R ⧸ (f i a₀)` induced
 by the legs `f j`. -/
 private def quotientLeg (d : ColimitData φ f) {i : J} (a₀ : A i) (j : {j : J // i ≤ j}) :
-    (A j.1 ⧸ Ideal.span {φ j.2 a₀}) →+* (R ⧸ Ideal.span {f i a₀}) :=
-  Ideal.quotientMap _ (f j.1) <| by
+    (A j.val ⧸ Ideal.span {φ j.property a₀}) →+* (R ⧸ Ideal.span {f i a₀}) :=
+  Ideal.quotientMap _ (f j.val) <| by
     rw [Ideal.span_singleton_le_iff_mem, Ideal.mem_comap, d.fac]
     exact Ideal.mem_span_singleton_self _
 
 omit [IsDirectedOrder J] in
 private theorem quotientMap_mk (d : ColimitData φ f) {i : J} (a₀ : A i)
-    ⦃j k : {j : J // i ≤ j}⦄ (h : j ≤ k) (a : A j.1) :
+    ⦃j k : {j : J // i ≤ j}⦄ (h : j ≤ k) (a : A j.val) :
     d.quotientMap a₀ h (Ideal.Quotient.mk _ a) =
-      Ideal.Quotient.mk _ (φ (h : j.1 ≤ k.1) a) := rfl
+      Ideal.Quotient.mk _ (φ (h : j.val ≤ k.val) a) := rfl
 
 omit [IsDirectedOrder J] in
 private theorem quotientLeg_mk (d : ColimitData φ f) {i : J} (a₀ : A i)
-    (j : {j : J // i ≤ j}) (a : A j.1) :
-    d.quotientLeg a₀ j (Ideal.Quotient.mk _ a) = Ideal.Quotient.mk _ (f j.1 a) := rfl
+    (j : {j : J // i ≤ j}) (a : A j.val) :
+    d.quotientLeg a₀ j (Ideal.Quotient.mk _ a) = Ideal.Quotient.mk _ (f j.val a) := rfl
 
 section IsLocalRing
 
@@ -293,9 +295,9 @@ stages `j ≥ i` present `R ⧸ xR` as a directed colimit of regular local rings
 maps. -/
 private theorem quotient (d : ColimitData φ f) {i : J} (a₀ : A i)
     (h : f i a₀ ∈ maximalIdeal R) (h2 : f i a₀ ∉ maximalIdeal R ^ 2) :
-    ColimitData (A := fun j : {j : J // i ≤ j} => A j.1 ⧸ Ideal.span {φ j.2 a₀})
+    ColimitData (A := fun j : {j : J // i ≤ j} => A j.val ⧸ Ideal.span {φ j.property a₀})
       (d.quotientMap a₀) (d.quotientLeg a₀) := by
-  have hreg : ∀ j : {j : J // i ≤ j}, IsRegularLocalRing (A j.1 ⧸ Ideal.span {φ j.2 a₀}) :=
+  have hreg : ∀ j : {j : J // i ≤ j}, IsRegularLocalRing (A j.val ⧸ Ideal.span {φ j.property a₀}) :=
     fun j => d.isRegularLocalRing_quotient_of_map (by rwa [d.fac]) (by rwa [d.fac])
   refine ⟨?_, ?_, ?_, ?_, ?_, hreg⟩
   · intro j k l h₁ h₂ b
@@ -316,16 +318,16 @@ private theorem quotient (d : ColimitData φ f) {i : J} (a₀ : A i)
     refine ⟨⟨k, hik⟩, hjk, ?_⟩
     rwa [quotientMap_mk, Ideal.Quotient.eq_zero_iff_mem]
   · intro j k hjk
-    have := (d.regular j.1).toIsLocalRing
-    have := (d.regular k.1).toIsLocalRing
+    have := (d.regular j.val).toIsLocalRing
+    have := (d.regular k.val).toIsLocalRing
     have := (hreg k).toIsLocalRing
-    have := d.isLocalHom (hjk : j.1 ≤ k.1)
-    have hmk : IsLocalHom (Ideal.Quotient.mk (Ideal.span {φ k.2 a₀})) :=
+    have := d.isLocalHom (hjk : j.val ≤ k.val)
+    have hmk : IsLocalHom (Ideal.Quotient.mk (Ideal.span {φ k.property a₀})) :=
       IsLocalHom.of_surjective _ Ideal.Quotient.mk_surjective
     refine ⟨fun b hb => ?_⟩
     obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective b
     rw [quotientMap_mk] at hb
-    exact (isUnit_of_map_unit (φ (hjk : j.1 ≤ k.1)) a (isUnit_of_map_unit _ _ hb)).map _
+    exact (isUnit_of_map_unit (φ (hjk : j.val ≤ k.val)) a (isUnit_of_map_unit _ _ hb)).map _
 
 end IsLocalRing
 

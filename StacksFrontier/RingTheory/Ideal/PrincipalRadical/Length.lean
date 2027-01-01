@@ -233,8 +233,8 @@ private theorem card_minimalPrimes_le_length_pi_quotient_smul
     {R : Type*} [CommRing R] [IsNoetherianRing R] [IsLocalRing R]
     {x : R} (hx : x ∈ IsLocalRing.maximalIdeal R) :
     (Nat.card (minimalPrimes R) : ℕ∞) ≤
-      Module.length R ((∀ p : {p : Ideal R // p ∈ minimalPrimes R}, R ⧸ p.1) ⧸
-        (x • (⊤ : Submodule R (∀ p : {p : Ideal R // p ∈ minimalPrimes R}, R ⧸ p.1)))) := by
+      Module.length R ((∀ p : {p : Ideal R // p ∈ minimalPrimes R}, R ⧸ p.val) ⧸
+        (x • (⊤ : Submodule R (∀ p : {p : Ideal R // p ∈ minimalPrimes R}, R ⧸ p.val)))) := by
   let : Fintype {p : Ideal R // p ∈ minimalPrimes R} :=
     (minimalPrimes.finite_of_isNoetherianRing R).fintype
   rw [length_pi_quotient_smul]
@@ -246,44 +246,44 @@ private theorem card_minimalPrimes_le_length_pi_quotient_smul
         ∑ _ : {p : Ideal R // p ∈ minimalPrimes R}, 1
       simp
     _ ≤ ∑ p : {p : Ideal R // p ∈ minimalPrimes R},
-        Module.length R ((R ⧸ p.1) ⧸ (x • (⊤ : Submodule R (R ⧸ p.1)))) :=
-      Finset.sum_le_sum fun p _ ↦ one_le_length_quotient_prime hx p.2.isPrime
+        Module.length R ((R ⧸ p.val) ⧸ (x • (⊤ : Submodule R (R ⧸ p.val)))) :=
+      Finset.sum_le_sum fun p _ ↦ one_le_length_quotient_prime hx p.property.isPrime
 
 variable {R : Type*} [CommRing R] [IsNoetherianRing R] [IsLocalRing R]
 
 private abbrev minimalPrimeDiagonal :
-    R →ₗ[R] (∀ p : {p : Ideal R // p ∈ minimalPrimes R}, R ⧸ p.1) :=
-  LinearMap.pi fun p => (p.1 : Submodule R R).mkQ
+    R →ₗ[R] (∀ p : {p : Ideal R // p ∈ minimalPrimes R}, R ⧸ p.val) :=
+  LinearMap.pi fun p => (p.val : Submodule R R).mkQ
 
 omit [IsLocalRing R] in
 /-- At each minimal prime, a suitable product of elements in the other minimal primes
 annihilates the cokernel of the diagonal map while avoiding that prime. -/
 private theorem diagonal_cokernel_annihilator_witness (p : {p : Ideal R // p ∈ minimalPrimes R}) :
     ∃ r : R, r ∈ Module.annihilator R
-       ((∀ q : {q : Ideal R // q ∈ minimalPrimes R}, R ⧸ q.1) ⧸
+       ((∀ q : {q : Ideal R // q ∈ minimalPrimes R}, R ⧸ q.val) ⧸
          LinearMap.range (minimalPrimeDiagonal (R := R))) ∧
-       r ∉ p.1 := by
+       r ∉ p.val := by
   classical
   let : Fintype {q : Ideal R // q ∈ minimalPrimes R} :=
     (minimalPrimes.finite_of_isNoetherianRing R).fintype
   have hchoose : ∀ q : {q : Ideal R // q ∈ minimalPrimes R},
-      ∃ y : R, q ≠ p → y ∈ q.1 ∧ y ∉ p.1 := by
+      ∃ y : R, q ≠ p → y ∈ q.val ∧ y ∉ p.val := by
     intro q
     by_cases hqp : q = p
     · exact ⟨1, fun h ↦ (h hqp).elim⟩
-    · have hnle : ¬ q.1 ≤ p.1 := by
+    · have hnle : ¬ q.val ≤ p.val := by
         intro hle
-        have hle' : p.1 ≤ q.1 := p.2.2 ⟨q.2.isPrime, bot_le⟩ hle
+        have hle' : p.val ≤ q.val := p.property.2 ⟨q.property.isPrime, bot_le⟩ hle
         exact hqp (Subtype.ext (le_antisymm hle hle'))
       obtain ⟨y, hyq, hynp⟩ := IsConcreteLE.not_le_iff_exists.mp hnle
       exact ⟨y, fun _ => ⟨hyq, hynp⟩⟩
   choose y hy using hchoose
   let r : R :=
     ∏ q ∈ (Finset.univ : Finset {q : Ideal R // q ∈ minimalPrimes R}).erase p, y q
-  let : p.1.IsPrime := p.2.isPrime
-  have hrp : r ∉ p.1 := by
+  let : p.val.IsPrime := p.property.isPrime
+  have hrp : r ∉ p.val := by
     intro hrp
-    obtain ⟨q, hqs, hqmem⟩ := (Ideal.IsPrime.prod_mem_iff (p := p.1)).mp hrp
+    obtain ⟨q, hqs, hqmem⟩ := (Ideal.IsPrime.prod_mem_iff (p := p.val)).mp hrp
     have hqp : q ≠ p := (Finset.mem_erase.mp hqs).1
     exact (hy q hqp).2 hqmem
   refine ⟨r, ?_, hrp⟩
@@ -293,34 +293,34 @@ private theorem diagonal_cokernel_annihilator_witness (p : {p : Ideal R // p ∈
     Submodule.mkQ_surjective (LinearMap.range (minimalPrimeDiagonal (R := R))) m
   change (LinearMap.range (minimalPrimeDiagonal (R := R))).mkQ (r • v) = 0
   rw [Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero]
-  obtain ⟨a, ha⟩ := Submodule.mkQ_surjective (p.1 : Submodule R R) (v p)
+  obtain ⟨a, ha⟩ := Submodule.mkQ_surjective (p.val : Submodule R R) (v p)
   refine ⟨r * a, ?_⟩
   funext q
   by_cases hqp : q = p
   · subst q
-    change (Submodule.mkQ (p.1 : Submodule R R)) (r * a) = r • v p
+    change (Submodule.mkQ (p.val : Submodule R R)) (r * a) = r • v p
     rw [← ha]
     simp [Algebra.smul_def, mul_comm]
-  · have hqmem : r ∈ q.1 := by
+  · have hqmem : r ∈ q.val := by
       apply Ideal.prod_mem
         (s := (Finset.univ : Finset {q : Ideal R // q ∈ minimalPrimes R}).erase p)
         (i := q)
       · exact Finset.mem_erase.mpr ⟨hqp, Finset.mem_univ q⟩
       · exact (hy q hqp).1
-    change (Submodule.mkQ (q.1 : Submodule R R)) (r * a) = r • v q
-    have hzero : (Ideal.Quotient.mk q.1) r = 0 := Ideal.Quotient.eq_zero_iff_mem.mpr hqmem
+    change (Submodule.mkQ (q.val : Submodule R R)) (r * a) = r • v q
+    have hzero : (Ideal.Quotient.mk q.val) r = 0 := Ideal.Quotient.eq_zero_iff_mem.mpr hqmem
     simp [Algebra.smul_def, hzero]
 
 /-- The diagonal cokernel has support only at the closed point, hence finite length. -/
 private theorem diagonal_cokernel_finite
     (hdim : Ring.KrullDimLE 1 R) :
     Module.length R
-      ((∀ q : {q : Ideal R // q ∈ minimalPrimes R}, R ⧸ q.1) ⧸
+      ((∀ q : {q : Ideal R // q ∈ minimalPrimes R}, R ⧸ q.val) ⧸
         LinearMap.range (minimalPrimeDiagonal (R := R))) ≠ ⊤ := by
   classical
   let : Fintype {q : Ideal R // q ∈ minimalPrimes R} :=
     (minimalPrimes.finite_of_isNoetherianRing R).fintype
-  let M := ∀ q : {q : Ideal R // q ∈ minimalPrimes R}, R ⧸ q.1
+  let M := ∀ q : {q : Ideal R // q ∈ minimalPrimes R}, R ⧸ q.val
   let Q := M ⧸ LinearMap.range (minimalPrimeDiagonal (R := R))
   have : Module.Finite R M := inferInstance
   have : Module.Finite R Q := inferInstance
@@ -337,7 +337,7 @@ private theorem diagonal_cokernel_finite
   by_cases htriv : Subsingleton Q
   · exact Module.length_ne_top_iff.mpr IsFiniteLength.of_subsingleton
   · have hne : Module.support R Q ≠ ∅ := fun h ↦ htriv (Module.support_eq_empty_iff.mp h)
-    obtain ⟨q, hq⟩ : (Module.support R Q).Nonempty := Set.nonempty_iff_ne_empty.mpr hne
+    obtain ⟨q, hq⟩ : (Module.support R Q).Nonempty := Set.ne_empty_iff_nonempty.mp hne
     have hclosed : IsLocalRing.closedPoint R ∈ Module.support R Q := by
       have hqeq : q = IsLocalRing.closedPoint R := by simpa using hsupp hq
       simpa only [hqeq] using hq
@@ -349,13 +349,13 @@ omit [IsNoetherianRing R] [IsLocalRing R] in
 private theorem smul_injective_on_minimalPrimeProduct {x : R}
     (hx : ∀ p ∈ minimalPrimes R, x ∉ p) :
     Function.Injective
-      (fun v : (∀ q : {q : Ideal R // q ∈ minimalPrimes R}, R ⧸ q.1) => x • v) := by
+      (fun v : (∀ q : {q : Ideal R // q ∈ minimalPrimes R}, R ⧸ q.val) => x • v) := by
   intro a b hab
   funext p
-  let : p.1.IsPrime := p.2.isPrime
-  have hxp : (Ideal.Quotient.mk p.1) x ≠ 0 := by
+  let : p.val.IsPrime := p.property.isPrime
+  have hxp : (Ideal.Quotient.mk p.val) x ≠ 0 := by
     rw [ne_eq, Ideal.Quotient.eq_zero_iff_mem]
-    exact hx p.1 p.2
+    exact hx p.val p.property
   have h := congrFun hab p
   apply mul_left_cancel₀ hxp
   simpa [Algebra.smul_def] using h
@@ -798,13 +798,15 @@ private abbrev FullDimensionalMinimalPrime (R : Type*) [CommRing R] :=
 private abbrev fullDimensionalMinimalPrimesInSupport
     (R M : Type*) [CommRing R] [AddCommGroup M] [Module R M] :
     Set (FullDimensionalMinimalPrime R) :=
-  {p | (⟨p.1, p.2.1.isPrime⟩ : PrimeSpectrum R) ∈
+  {p | (⟨p.val, p.property.1.isPrime⟩ : PrimeSpectrum R) ∈
     Module.support R M}
 
 private lemma finite_fullDimensionalMinimalPrime
     (R : Type*) [CommRing R] [IsNoetherianRing R] :
     Finite (FullDimensionalMinimalPrime R) :=
-  ((minimalPrimes.finite_of_isNoetherianRing R).subset (fun _ h => h.1)).to_subtype
+  ((minimalPrimes.finite_of_isNoetherianRing R).subset
+    (t := {p | p ∈ minimalPrimes R ∧ ringKrullDim (R ⧸ p) = ringKrullDim R})
+    (fun _ h => h.1)).to_subtype
 
 /-- The full-dimensional minimal primes in the support of the middle module of a short exact
 sequence are the union of those in the supports of its end modules. -/
@@ -840,21 +842,21 @@ private lemma supportDim_eq_ringKrullDim_of_mem_fullDimensionalMinimalPrime
     {p : FullDimensionalMinimalPrime R}
     (hp : p ∈ fullDimensionalMinimalPrimesInSupport R M) :
     Module.supportDim R M = ringKrullDim R := by
-  have hsubset : Module.support R (R ⧸ p.1) ⊆ Module.support R M := by
+  have hsubset : Module.support R (R ⧸ p.val) ⊆ Module.support R M := by
     intro q hq
     rw [Module.support_eq_zeroLocus, Ideal.annihilator_quotient] at hq
     exact Module.mem_support_mono hq hp
-  have hle : Module.supportDim R (R ⧸ p.1) ≤ Module.supportDim R M := by
+  have hle : Module.supportDim R (R ⧸ p.val) ≤ Module.supportDim R M := by
     unfold Module.supportDim
     refine Order.krullDim_le_of_strictMono
-      (fun q : Module.support R (R ⧸ p.1) =>
-        (⟨q.1, hsubset q.2⟩ : Module.support R M)) ?_
+      (fun q : Module.support R (R ⧸ p.val) =>
+        (⟨q.val, hsubset q.property⟩ : Module.support R M)) ?_
     intro a b hab
     exact hab
   apply le_antisymm (Module.supportDim_le_ringKrullDim R M)
   calc
-    ringKrullDim R = ringKrullDim (R ⧸ p.1) := p.2.2.symm
-    _ = Module.supportDim R (R ⧸ p.1) := (Module.supportDim_quotient_eq_ringKrullDim p.1).symm
+    ringKrullDim R = ringKrullDim (R ⧸ p.val) := p.property.2.symm
+    _ = Module.supportDim R (R ⧸ p.val) := (Module.supportDim_quotient_eq_ringKrullDim p.val).symm
     _ ≤ Module.supportDim R M := hle
 
 private lemma degree_le_ringKrullDim
@@ -892,11 +894,11 @@ private lemma fullDimensionalMinimalPrimesInSupport_quotient_ncard_le_one
   apply (Set.ncard_le_one_iff).mpr
   intro q q' qmem q'mem
   have eqp (q : FullDimensionalMinimalPrime R)
-      (hq : q ∈ fullDimensionalMinimalPrimesInSupport R (R ⧸ p)) : p = q.1 := by
-    have hpq : p ≤ q.1 := by
-      change (⟨q.1, q.2.1.isPrime⟩ : PrimeSpectrum R) ∈ Module.support R (R ⧸ p) at hq
+      (hq : q ∈ fullDimensionalMinimalPrimesInSupport R (R ⧸ p)) : p = q.val := by
+    have hpq : p ≤ q.val := by
+      change (⟨q.val, q.property.1.isPrime⟩ : PrimeSpectrum R) ∈ Module.support R (R ⧸ p) at hq
       rwa [Module.mem_support_iff_of_finite, Ideal.annihilator_quotient] at hq
-    exact le_antisymm hpq (q.2.1.2 ⟨inferInstance, bot_le⟩ hpq)
+    exact le_antisymm hpq (q.property.1.2 ⟨inferInstance, bot_le⟩ hpq)
   exact Subtype.ext ((eqp q qmem).symm.trans (eqp q' q'mem))
 
 private lemma coeff_eq_leadingCoeff_of_degree_eq
@@ -1116,7 +1118,7 @@ private lemma ncard_le_factorial_mul_coeff_of_equiv_quotientPrime
   · rw [hzero, Set.ncard_empty, Nat.cast_zero]
     exact mul_nonneg (coeff_nonneg_of_computesHilbertSamuel hI hP hd)
       (by positivity)
-  · obtain ⟨q, hq⟩ := Set.nonempty_iff_ne_empty.mpr hzero
+  · obtain ⟨q, hq⟩ := Set.ne_empty_iff_nonempty.mp hzero
     have hcount : ((fullDimensionalMinimalPrimesInSupport R M).ncard : ℚ) ≤ 1 := by
       exact_mod_cast hcard
     exact hcount.trans
@@ -1216,8 +1218,8 @@ theorem natCard_fullDimensionalMinimalPrimes_le_length_quotient_of_isSystemOfPar
       intro p q
       apply Subtype.ext
       exact congrArg PrimeSpectrum.asIdeal
-        (Subsingleton.elim (⟨p.1, p.2.1.isPrime⟩ : PrimeSpectrum R)
-          (⟨q.1, q.2.1.isPrime⟩ : PrimeSpectrum R))⟩
+        (Subsingleton.elim (⟨p.val, p.property.1.isPrime⟩ : PrimeSpectrum R)
+          (⟨q.val, q.property.1.isPrime⟩ : PrimeSpectrum R))⟩
     have hcard : Nat.card (FullDimensionalMinimalPrime R) ≤ 1 := by
       rw [← Set.ncard_univ (FullDimensionalMinimalPrime R)]
       exact Set.ncard_le_one_of_subsingleton Set.univ

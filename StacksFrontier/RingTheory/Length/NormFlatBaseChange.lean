@@ -23,10 +23,15 @@ in `κ(S)`, the left-hand side being read there through `κ(A) → κ(S)`.
 
 ## Main results
 
-* `Stacks.Length.map_norm_pow_length_eq_prod_norm_pow_length_support` — the identity, with the
-  product over the maximal ideals of `T` containing the image of `π`.
+* `Stacks.Length.map_norm_pow_length_eq_prod_norm_pow_length_support` — the identity (Stacks
+  0GU1), with the product over the maximal ideals of `T` containing the image of `π`, the
+  finiteness and locality facts at those maximal ideals being taken as instances. They are proved
+  in `StacksFrontier.RingTheory.Length.NormFlatBaseChangeSupport`, where
+  `Stacks.Length.map_norm_pow_length_eq_prod_norm_pow_length_of_isFiniteLength` states the
+  identity without them.
 * `Stacks.Length.map_norm_pow_length_eq_prod_norm_pow_length` — the identity, with the product
-  over all of `MaximalSpectrum T`.
+  over all of `MaximalSpectrum T`, under locality and finiteness instances at every maximal ideal
+  of `T`.
 
 ## References
 
@@ -237,7 +242,10 @@ with `m = length_S(S / 𝔪_A S)`, let `B` be a local `A`-algebra along a local 
   = ∏_𝔮 Norm_{κ(T_𝔮)/κ(S)}(ū) ^ length_{T_𝔮}(T_𝔮 / πT_𝔮)`,
 
 the product running over the maximal ideals of `T` that contain the image of `π` and the
-left-hand side being read in `κ(S)` through `κ(A) → κ(S)`. -/
+left-hand side being read in `κ(S)` through `κ(A) → κ(S)`. The instances at those maximal ideals
+hold whenever `B / πB` has finite length
+(`Stacks.Length.map_norm_pow_length_eq_prod_norm_pow_length_of_isFiniteLength`). -/
+@[stacks 0GU1 "with `B` a local `A`-algebra standing for `B_j`"]
 theorem map_norm_pow_length_eq_prod_norm_pow_length_support
     {A : Type u} {S : Type v} {B : Type w}
     [CommRing A] [CommRing S] [CommRing B]
@@ -247,9 +255,9 @@ theorem map_norm_pow_length_eq_prod_norm_pow_length_support
     [Module.Finite (ResidueField A) (ResidueField B)]
     (π u : B) [Fintype (tensorSupport A S π)]
     [hloc : ∀ r : tensorSupport A S π,
-      IsLocalHom (algebraMap S (Localization.AtPrime r.1.asIdeal))]
+      IsLocalHom (algebraMap S (Localization.AtPrime r.val.asIdeal))]
     [hres : ∀ r : tensorSupport A S π,
-      Module.Finite (ResidueField S) (ResidueField (Localization.AtPrime r.1.asIdeal))]
+      Module.Finite (ResidueField S) (ResidueField (Localization.AtPrime r.val.asIdeal))]
     (hM : IsFiniteLength B (B ⧸ Ideal.span {π}))
     {m : ℕ} (hm : Module.length S (S ⧸ extendedMaximalIdeal A S) = m) :
     ResidueField.map (algebraMap A S)
@@ -257,12 +265,12 @@ theorem map_norm_pow_length_eq_prod_norm_pow_length_support
         (Module.length B (B ⧸ Ideal.span {π})).toNat) ^ m) =
       ∏ r : tensorSupport A S π,
         Algebra.norm (ResidueField S)
-          (residue (Localization.AtPrime r.1.asIdeal)
-            ((algebraMap (S ⊗[A] B) (Localization.AtPrime r.1.asIdeal))
+          (residue (Localization.AtPrime r.val.asIdeal)
+            ((algebraMap (S ⊗[A] B) (Localization.AtPrime r.val.asIdeal))
               (Algebra.TensorProduct.includeRight u))) ^
-            (Module.length (Localization.AtPrime r.1.asIdeal)
-            (Localization.AtPrime r.1.asIdeal ⧸
-              Ideal.span {(algebraMap (S ⊗[A] B) (Localization.AtPrime r.1.asIdeal)
+            (Module.length (Localization.AtPrime r.val.asIdeal)
+            (Localization.AtPrime r.val.asIdeal ⧸
+              Ideal.span {(algebraMap (S ⊗[A] B) (Localization.AtPrime r.val.asIdeal)
                 (Algebra.TensorProduct.includeRight π))})).toNat := by
   classical
   have hMA : IsFiniteLength A (B ⧸ Ideal.span {π}) :=
@@ -348,12 +356,12 @@ theorem map_norm_pow_length_eq_prod_norm_pow_length_support
         (Algebra.TensorProduct.includeRight u))).restrictScalars S
   let F (r : tensorSupport A S π) :=
     Algebra.norm (ResidueField S)
-      (residue (Localization.AtPrime r.1.asIdeal)
-        (algebraMap T (Localization.AtPrime r.1.asIdeal)
+      (residue (Localization.AtPrime r.val.asIdeal)
+        (algebraMap T (Localization.AtPrime r.val.asIdeal)
           (Algebra.TensorProduct.includeRight u))) ^
-      (Module.length (Localization.AtPrime r.1.asIdeal)
-        (Localization.AtPrime r.1.asIdeal ⧸
-          Ideal.span {(algebraMap T (Localization.AtPrime r.1.asIdeal)
+      (Module.length (Localization.AtPrime r.val.asIdeal)
+        (Localization.AtPrime r.val.asIdeal ⧸
+          Ideal.span {(algebraMap T (Localization.AtPrime r.val.asIdeal)
             (Algebra.TensorProduct.includeRight π))})).toNat
   have hlocaldet (p : MaximalSpectrum Q) :
       FiniteLengthEndomorphism.det S (hRqS p) (φq p) = F (toSupport p) := by
@@ -436,16 +444,16 @@ theorem map_norm_pow_length_eq_prod_norm_pow_length_support
     · intro p p' h
       apply MaximalSpectrum.ext
       have hqq : (q p).asIdeal = (q p').asIdeal :=
-        congrArg (fun x : tensorSupport A S π => x.1.asIdeal) h
+        congrArg (fun x : tensorSupport A S π => x.val.asIdeal) h
       rw [← hmapq p, ← hmapq p', hqq]
     · intro r
-      have hr : I ≤ r.1.asIdeal := (hIle r.1).mpr r.2
-      let JQ := Ideal.map (Ideal.Quotient.mk I) r.1.asIdeal
+      have hr : I ≤ r.val.asIdeal := (hIle r.val).mpr r.property
+      let JQ := Ideal.map (Ideal.Quotient.mk I) r.val.asIdeal
       have hJQ : JQ.IsMaximal :=
         Ideal.IsMaximal.map_of_surjective_of_ker_le Ideal.Quotient.mk_surjective (by
           rwa [Ideal.mk_ker])
       refine ⟨⟨JQ, hJQ⟩, Subtype.ext (MaximalSpectrum.ext ?_)⟩
-      change JQ.comap (Ideal.Quotient.mk I) = r.1.asIdeal
+      change JQ.comap (Ideal.Quotient.mk I) = r.val.asIdeal
       dsimp only [JQ]
       rwa [Ideal.comap_map_of_surjective _ Ideal.Quotient.mk_surjective,
         ← RingHom.ker_eq_comap_bot, Ideal.mk_ker, sup_eq_left]
@@ -466,9 +474,16 @@ theorem map_norm_pow_length_eq_prod_norm_pow_length_support
 `(Norm_{κ(B)/κ(A)}(ū) ^ length_B(B / πB)) ^ m
   = ∏_𝔮 Norm_{κ(T_𝔮)/κ(S)}(ū) ^ length_{T_𝔮}(T_𝔮 / πT_𝔮)`,
 
-the product running over the maximal ideals of `T` and the left-hand side being read in `κ(S)`
-through `κ(A) → κ(S)`. -/
-@[stacks 0GU1]
+the product running over all maximal ideals of `T` and the left-hand side being read in `κ(S)`
+through `κ(A) → κ(S)`.
+
+This form asks for the locality of `S → T_𝔮` and the finiteness of `κ(T_𝔮) / κ(S)` at every
+maximal ideal `𝔮` of `T`, which can fail in the situation of Stacks 0GU1: for the completion
+`A → Â` of the local ring of a nodal curve and `B` a localization of its normalization,
+`Â ⊗_A B` has a maximal ideal with local ring `k((s))`. The identity (0GU1) is
+`Stacks.Length.map_norm_pow_length_eq_prod_norm_pow_length_support` and
+`Stacks.Length.map_norm_pow_length_eq_prod_norm_pow_length_of_isFiniteLength`, whose products run
+over the maximal ideals containing `π`, where these facts hold. -/
 theorem map_norm_pow_length_eq_prod_norm_pow_length
     {A : Type u} {S : Type v} {B : Type w}
     [CommRing A] [CommRing S] [CommRing B]
@@ -522,13 +537,13 @@ theorem map_norm_pow_length_eq_prod_norm_pow_length
       Module.length_eq_zero_iff.mpr hsub
     simp only [F, hlen]
     simp
-  have hprodAll : (∏ r : MaximalSpectrum (S ⊗[A] B), F r) = ∏ r : tensorSupport A S π, F r.1 := by
+  have hprodAll : (∏ r : MaximalSpectrum (S ⊗[A] B), F r) = ∏ r : tensorSupport A S π, F r.val := by
     have hs := Fintype.prod_subtype_mul_prod_subtype
       (fun r : MaximalSpectrum (S ⊗[A] B) =>
         (Algebra.TensorProduct.includeRight π : S ⊗[A] B) ∈ r.asIdeal) F
     rw [show (∏ r : {r : MaximalSpectrum (S ⊗[A] B) //
-        ¬ (Algebra.TensorProduct.includeRight π : S ⊗[A] B) ∈ r.asIdeal}, F r.1) = 1 from
-      Finset.prod_eq_one fun r _ => houtside r.1 r.2, mul_one] at hs
+        ¬ (Algebra.TensorProduct.includeRight π : S ⊗[A] B) ∈ r.asIdeal}, F r.val) = 1 from
+      Finset.prod_eq_one fun r _ => houtside r.val r.property, mul_one] at hs
     exact hs.symm
   exact (map_norm_pow_length_eq_prod_norm_pow_length_support π u hM hm).trans hprodAll.symm
 

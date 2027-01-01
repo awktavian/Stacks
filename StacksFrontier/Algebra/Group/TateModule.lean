@@ -86,12 +86,12 @@ variable {M ℓ}
 
 /-- The `0`-th component of an element of `T_ℓ M` vanishes. -/
 theorem seq_zero (x : tateModule M ℓ) : (x : ℕ → M) 0 = 0 :=
-  (mem_tateSubgroup.1 x.2).1
+  (mem_tateSubgroup.1 x.property).1
 
 /-- For `x` in `T_ℓ M`, `ℓ • x (n + 1) = x n`. -/
 theorem smul_seq_succ (x : tateModule M ℓ) (n : ℕ) :
     ℓ • (x : ℕ → M) (n + 1) = (x : ℕ → M) n :=
-  (mem_tateSubgroup.1 x.2).2 n
+  (mem_tateSubgroup.1 x.property).2 n
 
 /-- For a sequence `s` with `ℓ • s (k + 1) = s k`, `ℓ ^ k • s (n + k) = s n`. -/
 private theorem pow_smul_add_of_smul_succ {s : ℕ → M} (hs : ∀ k, ℓ • s (k + 1) = s k) (n k : ℕ) :
@@ -278,7 +278,7 @@ variable {M N : Type*} [AddCommGroup M] [AddCommGroup N]
 def torsionMap (f : M →+ N) (n : ℤ) :
     AddSubgroup.torsionBy M n →+ AddSubgroup.torsionBy N n where
   toFun x := ⟨f (x : M), (Submodule.mem_torsionBy_iff _ _).2 (by
-    rw [← map_zsmul, (Submodule.mem_torsionBy_iff _ _).1 x.2, map_zero])⟩
+    rw [← map_zsmul, (Submodule.mem_torsionBy_iff _ _).1 x.property, map_zero])⟩
   map_zero' := Subtype.ext (map_zero f)
   map_add' x y := Subtype.ext (map_add f (x : M) y)
 
@@ -308,9 +308,9 @@ the `ℓ^n`-torsion of `M`. -/
 def torsionByNatCastPowEquiv (ℓ n : ℕ) :
     AddSubgroup.torsionBy M ((ℓ ^ n : ℕ) : ℤ) ≃+ Submodule.torsionBy ℤ M ((ℓ : ℤ) ^ n) where
   toFun x := ⟨x, (Submodule.mem_torsionBy_iff _ _).2
-    (by rw [← Nat.cast_pow]; exact (Submodule.mem_torsionBy_iff _ _).1 x.2)⟩
+    (by rw [← Nat.cast_pow]; exact (Submodule.mem_torsionBy_iff _ _).1 x.property)⟩
   invFun x := ⟨x, (Submodule.mem_torsionBy_iff _ _).2
-    (by rw [Nat.cast_pow]; exact (Submodule.mem_torsionBy_iff _ _).1 x.2)⟩
+    (by rw [Nat.cast_pow]; exact (Submodule.mem_torsionBy_iff _ _).1 x.property)⟩
   left_inv _ := rfl
   right_inv _ := rfl
   map_add' _ _ := rfl

@@ -247,7 +247,6 @@ end
 
 @[expose] public section
 
-set_option maxRecDepth 4096
 set_option backward.isDefEq.respectTransparency false
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -1005,7 +1004,7 @@ public theorem exists_contraction_eq_map_mulLeft
   rw [hprev, Koszul.seqComplex_d] at hmem
   obtain ⟨u, hu⟩ := hmem
   refine ⟨Subtype.val (show ↥(⋀[R]^(j + 2) (Fin r → R)) from u), ?_, ?_⟩
-  · exact (show ↥(⋀[R]^(j + 2) (Fin r → R)) from u).2
+  · exact (show ↥(⋀[R]^(j + 2) (Fin r → R)) from u).property
   · have hu' := congrArg (fun y => Subtype.val (show ↥(⋀[R]^(j + 1) (Fin r → R)) from y)) hu
     simp only at hu'
     rw [koszulPowerTransition_f_val f m n h (j + 1) ⟨z, hz⟩] at hu'

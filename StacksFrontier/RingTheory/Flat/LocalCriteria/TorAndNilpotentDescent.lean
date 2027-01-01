@@ -551,7 +551,7 @@ private theorem flat_of_flat_away_of_flat_quotSMulTop
     rw [hnat x, hx, map_zero, map_zero]
   obtain ⟨s, hs⟩ := (IsLocalizedModule.eq_zero_iff (Submonoid.powers f)
     (AlgebraTensorModule.rTensor A (↥J) g)).mp h0
-  obtain ⟨n, hn⟩ := s.2
+  obtain ⟨n, hn⟩ := s.property
   refine hreg.pow n ?_
   have hn' : f ^ n = (s : A) := hn
   change f ^ n • x = f ^ n • (0 : M ⊗[A] ↥J)

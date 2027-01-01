@@ -307,7 +307,7 @@ private theorem exists_systemOfParameters_aux (A : Type*) [CommRing A] [IsNoethe
     simp only [Set.mem_range]
     constructor
     · rintro ⟨i, rfl⟩
-      exact (e.symm i).2
+      exact (e.symm i).property
     · intro hy
       exact ⟨e ⟨y, hy⟩, by simp⟩
   have hI : Ideal.span (Set.range (fun i : Fin D => ((e.symm i : A)))) = I := by

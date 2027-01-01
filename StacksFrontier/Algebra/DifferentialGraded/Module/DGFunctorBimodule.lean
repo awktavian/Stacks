@@ -124,8 +124,8 @@ def ofDGFunctor : Bimodule Rx.algebra B where
 element. -/
 theorem ofDGFunctor_action_v (n p : ℤ) (a : Rx.algebra.grading n) (y : (G.obj x).grading p) :
     ((show (G.obj x).grading (p + n) from
-        ((ofDGFunctor Rx G).leftAction.1.action n a).v p (p + n) rfl y) : (G.obj x).M) =
-      (G.map (Rx.algebraHom n a)).1 y :=
+        ((ofDGFunctor Rx G).leftAction.val.action n a).v p (p + n) rfl y) : (G.obj x).M) =
+      (G.map (Rx.algebraHom n a)).val y :=
   rfl
 
 end DifferentialGraded.Bimodule

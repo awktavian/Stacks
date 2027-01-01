@@ -134,7 +134,7 @@ def IsInertiaCharacter
     (θ : P.inertia Gal(L/K) →*
       rootsOfUnity (P.ramificationIdx A) (integralClosure A L ⧸ P)) : Prop :=
   ∀ (σ : P.inertia Gal(L/K)) (x a : integralClosure A L), x ∈ P → x ∉ P ^ 2 →
-    Ideal.Quotient.mk P a = (θ σ).1.1 → (σ : Gal(L/K)) • x - a * x ∈ P ^ 2
+    Ideal.Quotient.mk P a = (θ σ).val.val → (σ : Gal(L/K)) • x - a * x ∈ P ^ 2
 
 /-- A normal subgroup `wild` of the inertia group at `P` together with a surjective character
 `character` from inertia onto the `e`-th roots of unity of the residue field, `e` the ramification
@@ -256,7 +256,7 @@ theorem inertiaCharacter_conj
         simpa only [mul_smul, smul_sub, smul_inv_smul] using hτ⟩
     ∀ (θ : I →* rootsOfUnity e (B ⧸ P)),
       (∀ (σ : I) (x a : B), x ∈ P → x ∉ P ^ 2 →
-        Ideal.Quotient.mk P a = (θ σ).1.1 →
+        Ideal.Quotient.mk P a = (θ σ).val.val →
         (σ : Gal(L/K)) • x - a * x ∈ P ^ 2) →
       ∀ (τ : D) (σ : I),
         θ (conjugate τ σ) =
@@ -276,7 +276,7 @@ theorem inertiaCharacter_conj
   let θ' : P.inertia Gal(L/K) →* rootsOfUnity (P.ramificationIdx A)
       (integralClosure A L ⧸ P) := E.symm.toMonoidHom.comp (θ.comp c)
   have hθ' : ∀ (ρ : P.inertia Gal(L/K)) (x a : integralClosure A L),
-      x ∈ P → x ∉ P ^ 2 → Ideal.Quotient.mk P a = (θ' ρ).1.1 →
+      x ∈ P → x ∉ P ^ 2 → Ideal.Quotient.mk P a = (θ' ρ).val.val →
       (ρ : Gal(L/K)) • x - a * x ∈ P ^ 2 := by
     intro ρ x a hx hx2 ha
     have hp2inv : ((τ : Gal(L/K))⁻¹) • (P ^ 2) = P ^ 2 := by
@@ -291,14 +291,14 @@ theorem inertiaCharacter_conj
         ((τ : Gal(L/K))⁻¹) ((τ : Gal(L/K)) • x) (P ^ 2) h
       rw [hp2inv] at h'
       exact hx2 (by simpa only [inv_smul_smul] using h')
-    have ha' : Ideal.Quotient.mk P ((τ : Gal(L/K)) • a) = (θ (c ρ)).1.1 := by
+    have ha' : Ideal.Quotient.mk P ((τ : Gal(L/K)) • a) = (θ (c ρ)).val.val := by
       calc
         Ideal.Quotient.mk P ((τ : Gal(L/K)) • a) = Q (Ideal.Quotient.mk P a) := by
           symm
           exact Ideal.quotientEquiv_mk P P _ _ a
-        _ = Q ((θ' ρ).1.1) := congrArg Q ha
-        _ = (θ (c ρ)).1.1 := by
-          change Q (Q.symm ((θ (c ρ)).1.1)) = (θ (c ρ)).1.1
+        _ = Q ((θ' ρ).val.val) := congrArg Q ha
+        _ = (θ (c ρ)).val.val := by
+          change Q (Q.symm ((θ (c ρ)).val.val)) = (θ (c ρ)).val.val
           exact Q.apply_symm_apply _
     have h := hθ (c ρ) ((τ : Gal(L/K)) • x) ((τ : Gal(L/K)) • a) hy hy2 ha'
     have h' := Ideal.smul_mem_pointwise_smul ((τ : Gal(L/K))⁻¹)

@@ -240,7 +240,7 @@ variable {R : Type*} [CommRing R] (I : Ideal R)
 lemma isTorsionBySet_of_sq (hI : I ^ 2 = ⊥) : Module.IsTorsionBySet R I I := by
   intro x a
   apply Subtype.ext
-  simpa [mul_comm] using mul_eq_zero_of_sq_eq_bot hI a.2 x.2
+  simpa [mul_comm] using mul_eq_zero_of_sq_eq_bot hI a.property x.property
 
 /-- A square-zero ideal is a module over the quotient by itself. -/
 noncomputable abbrev quotModule (hI : I ^ 2 = ⊥) : Module (R ⧸ I) I :=
@@ -352,7 +352,7 @@ lemma mk_smul_extJ (c : C) (x : extJ C J) :
 
 /-- The extension `j ↦ t j` of an element of `J` to an element of `J C`. -/
 def tJ : J →ₗ[B] extJ C J where
-  toFun j := ⟨algebraMap B C j, Ideal.mem_map_of_mem _ j.2⟩
+  toFun j := ⟨algebraMap B C j, Ideal.mem_map_of_mem _ j.property⟩
   map_add' x y := by ext; simp
   map_smul' b j := by ext; simp [Algebra.smul_def]
 
@@ -437,7 +437,7 @@ lemma κ_bijective [Module.Flat B C] : Function.Bijective (κ C J) := by
       refine ⟨(1 : C ⧸ extJ C J) ⊗ₜ ⟨j, hj⟩, ?_⟩
       rw [← map_one (Ideal.Quotient.mk (extJ C J)), κ_tmul, one_mul]
     intro p
-    obtain ⟨z, hz⟩ := hle p.2
+    obtain ⟨z, hz⟩ := hle p.property
     exact ⟨z, Subtype.ext hz⟩
 
 end Comparison
@@ -472,7 +472,7 @@ omit [Algebra A₀ (B ⧸ J)] [Algebra A₀ (C ⧸ extJ C J)]
   [IsScalarTower A₀ (C ⧸ extJ C J) (extJ C J)] in
 /-- If `s J C = J C`, then `s j ∈ J C` for every `j ∈ J`. -/
 lemma s_mem_extJ (hinv : J.map s = extJ C J) (j : J) : s j ∈ extJ C J :=
-  hinv ▸ Ideal.mem_map_of_mem s j.2
+  hinv ▸ Ideal.mem_map_of_mem s j.property
 
 omit [Algebra A₀ (B ⧸ J)] [Algebra A₀ (C ⧸ extJ C J)]
   [IsScalarTower A₀ (B ⧸ J) (C ⧸ extJ C J)] [Module (B ⧸ J) J] [IsScalarTower B (B ⧸ J) J]

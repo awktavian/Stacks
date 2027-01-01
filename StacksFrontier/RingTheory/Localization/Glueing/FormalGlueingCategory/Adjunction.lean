@@ -137,13 +137,13 @@ public structure ModuleGlueingConstruction where
   /-- On generic components, `H⁰ g` acts by the generic component of `g`. -/
   sectionsMapGeneric : letI := category
     ∀ {X Y} (g : X ⟶ Y) (x : sections.obj X),
-      (sectionsObj Y (sections.map g x)).1.1 =
-        (homEquiv X Y g).generic (sectionsObj X x).1.1
+      (sectionsObj Y (sections.map g x)).val.1 =
+        (homEquiv X Y g).generic (sectionsObj X x).val.1
   /-- On local components, `H⁰ g` acts by the local components of `g`. -/
   sectionsMapLocal : letI := category
     ∀ {X Y} (g : X ⟶ Y) (x : sections.obj X) i,
-      (sectionsObj Y (sections.map g x)).1.2 i =
-        (homEquiv X Y g).localPiece i ((sectionsObj X x).1.2 i)
+      (sectionsObj Y (sections.map g x)).val.2 i =
+        (homEquiv X Y g).localPiece i ((sectionsObj X x).val.2 i)
   /-- The evident map from a module to the compatible sections of its canonical glueing datum. -/
   canonicalSectionsUnit : letI := category
     𝟭 (ModuleCat.{max u v w} R) ⟶ canonical ⋙ sections
@@ -151,13 +151,13 @@ public structure ModuleGlueingConstruction where
   canonicalSectionsUnit_generic : letI := category
     ∀ (M : ModuleCat.{max u v w} R) (m : M),
       canonicalGeneric M
-          ((sectionsObj (canonical.obj M) ((canonicalSectionsUnit.app M) m)).1.1) =
+          ((sectionsObj (canonical.obj M) ((canonicalSectionsUnit.app M) m)).val.1) =
         1 ⊗ₜ[R] m
   /-- The unit sends `m` to a tuple with local components `m / 1`. -/
   canonicalSectionsUnit_local : letI := category
     ∀ (M : ModuleCat.{max u v w} R) (m : M) i,
       canonicalLocal M i
-          ((sectionsObj (canonical.obj M) ((canonicalSectionsUnit.app M) m)).1.2 i) =
+          ((sectionsObj (canonical.obj M) ((canonicalSectionsUnit.app M) m)).val.2 i) =
         LocalizedModule.mkLinearMap (Submonoid.powers (f i)) M m
 
 /-- The category `Glue(R → S, f₁, …, fₜ)`, its canonical functor from `R`-modules, and its
@@ -258,7 +258,7 @@ private noncomputable def genericOfSection
     (C.canonical.obj N).generic ⟶ X.generic := by
   letI : Module R X.generic := Module.compHom X.generic (algebraMap R S)
   let g : N →ₗ[R] X.generic :=
-    { toFun := fun n ↦ ((C.sectionsObj X) (h n)).1.1
+    { toFun := fun n ↦ ((C.sectionsObj X) (h n)).val.1
       map_add' x y := by simp
       map_smul' a x := by
         rw [map_smul, map_smul]
@@ -304,7 +304,7 @@ private noncomputable def localOfSection
   letI : IsScalarTower R (Localization.Away (f i)) (X.localPiece i) :=
     ⟨fun a b m ↦ by rw [Algebra.smul_def, mul_smul]; rfl⟩
   let g : N →ₗ[R] X.localPiece i :=
-    { toFun := fun n ↦ ((C.sectionsObj X) (h n)).1.2 i
+    { toFun := fun n ↦ ((C.sectionsObj X) (h n)).val.2 i
       map_add' x y := by simp
       map_smul' a x := by
         rw [map_smul, map_smul]
@@ -321,7 +321,7 @@ private theorem genericOfSection_apply
     (X : ModuleGlueingDatum S f C.comparison)
     (h : N ⟶ C.sections.obj X) (n : N) :
     genericOfSection S f C N X h ((C.canonicalGeneric N).symm (1 ⊗ₜ[R] n)) =
-      ((C.sectionsObj X) (h n)).1.1 := by
+      ((C.sectionsObj X) (h n)).val.1 := by
   simp [genericOfSection, LinearMap.comp_apply, TensorProduct.lift.tmul]
 
 private theorem localOfSection_apply
@@ -332,7 +332,7 @@ private theorem localOfSection_apply
     localOfSection S f C N X h i
         ((C.canonicalLocal N i).symm
           (LocalizedModule.mkLinearMap (Submonoid.powers (f i)) N n)) =
-      ((C.sectionsObj X) (h n)).1.2 i := by
+      ((C.sectionsObj X) (h n)).val.2 i := by
   simp [localOfSection, LinearMap.comp_apply]
 
 private theorem constructionCanonicalAlpha_mk
@@ -435,7 +435,7 @@ private noncomputable def glueMapOfSection
       rw [genericOfSection_apply, constructionCanonicalAlpha_mk]
       change X.alpha i _ = (1 : S) ⊗ₜ[R] (localOfSection S f C N X h i _)
       rw [localOfSection_apply]
-      exact ((C.sectionsObj X) (h n)).2.1 i
+      exact ((C.sectionsObj X) (h n)).property.1 i
     exact DFunLike.congr_fun hh m
   alphaIJ_compatibility i j m := by
     let : Module R ((C.canonical.obj N).localPiece i) :=
@@ -460,7 +460,7 @@ private noncomputable def glueMapOfSection
       · intro a
         exact IsLocalizedModule.map_units (S := cechSub f {i})
           (LocalizedModule.mkLinearMap (cechSub f {i}) _)
-          ⟨a, by simpa only [cechSub, Finset.prod_singleton] using a.2⟩
+          ⟨a, by simpa only [cechSub, Finset.prod_singleton] using a.property⟩
       · intro n
         change X.alphaIJ i j (LocalizedModule.mkLinearMap (cechSub f {j}) _
           (localOfSection S f C N X h i ((C.canonicalLocal N i).symm _))) = _
@@ -472,7 +472,7 @@ private noncomputable def glueMapOfSection
         change _ = LocalizedModule.mkLinearMap (cechSub f {i}) _
           (localOfSection S f C N X h j ((C.canonicalLocal N j).symm _))
         rw [localOfSection_apply]
-        exact ((C.sectionsObj X) (h n)).2.2 i j
+        exact ((C.sectionsObj X) (h n)).property.2 i j
     exact DFunLike.congr_fun hh m
 
 private noncomputable abbrev sectionsHom
@@ -485,9 +485,9 @@ private theorem sectionsHom_generic
     (C : ModuleGlueingConstruction.{u, v, w} S f)
     (N : ModuleCat.{max u v w} R) (X : ModuleGlueingDatum S f C.comparison)
     (g : C.canonical.obj N ⟶ X) (n : N) :
-    (C.sectionsObj X (sectionsHom S f C N X g n)).1.1 =
+    (C.sectionsObj X (sectionsHom S f C N X g n)).val.1 =
       (C.homEquiv _ _ g).generic ((C.canonicalGeneric N).symm (1 ⊗ₜ[R] n)) := by
-  change (C.sectionsObj X (C.sections.map g (C.canonicalSectionsUnit.app N n))).1.1 = _
+  change (C.sectionsObj X (C.sections.map g (C.canonicalSectionsUnit.app N n))).val.1 = _
   rw [C.sectionsMapGeneric]
   congr 1
   apply (C.canonicalGeneric N).injective
@@ -497,10 +497,10 @@ private theorem sectionsHom_local
     (C : ModuleGlueingConstruction.{u, v, w} S f)
     (N : ModuleCat.{max u v w} R) (X : ModuleGlueingDatum S f C.comparison)
     (g : C.canonical.obj N ⟶ X) (n : N) (i : Fin r) :
-    (C.sectionsObj X (sectionsHom S f C N X g n)).1.2 i =
+    (C.sectionsObj X (sectionsHom S f C N X g n)).val.2 i =
       (C.homEquiv _ _ g).localPiece i ((C.canonicalLocal N i).symm
         (LocalizedModule.mkLinearMap (Submonoid.powers (f i)) N n)) := by
-  change (C.sectionsObj X (C.sections.map g (C.canonicalSectionsUnit.app N n))).1.2 i = _
+  change (C.sectionsObj X (C.sections.map g (C.canonicalSectionsUnit.app N n))).val.2 i = _
   rw [C.sectionsMapLocal]
   congr 1
   apply (C.canonicalLocal N i).injective
@@ -517,7 +517,7 @@ private theorem sectionsHom_injective
     apply tensor_ext (C.canonicalGeneric N)
     intro n
     exact (sectionsHom_generic S f C N X g n).symm.trans
-      ((congrArg (fun k : N ⟶ C.sections.obj X ↦ (C.sectionsObj X (k n)).1.1) eq).trans
+      ((congrArg (fun k : N ⟶ C.sections.obj X ↦ (C.sectionsObj X (k n)).val.1) eq).trans
         (sectionsHom_generic S f C N X h n))
   · funext i
     let : Module R ((C.canonical.obj N).localPiece i) :=
@@ -532,7 +532,7 @@ private theorem sectionsHom_injective
       · exact isUnit_end_restrictFromAway f i (X.localPiece i)
       · intro n
         exact (sectionsHom_local S f C N X g n i).symm.trans
-          ((congrArg (fun k : N ⟶ C.sections.obj X ↦ (C.sectionsObj X (k n)).1.2 i) eq).trans
+          ((congrArg (fun k : N ⟶ C.sections.obj X ↦ (C.sectionsObj X (k n)).val.2 i) eq).trans
             (sectionsHom_local S f C N X h n i))
     apply ModuleCat.hom_ext
     ext m

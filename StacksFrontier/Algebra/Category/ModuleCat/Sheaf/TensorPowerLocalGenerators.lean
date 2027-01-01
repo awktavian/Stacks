@@ -173,6 +173,7 @@ type. -/
 theorem isFiniteType_tensorPower [hF : _root_.SheafOfModules.IsFiniteType.{t, t, t} F] (n : ℕ) :
     _root_.SheafOfModules.IsFiniteType.{t, t, t} (A.tensor.piece (n : ℤ)) := by
   obtain ⟨q, hq⟩ := _root_.SheafOfModules.IsFiniteType.exists_localGeneratorsData F
+  constructor
   exact ⟨localGeneratorsDataTensorPiece F A q n,
     localGeneratorsDataTensorPiece_isFiniteType F A q n (h := hq)⟩
 

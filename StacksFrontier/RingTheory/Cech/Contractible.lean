@@ -53,25 +53,25 @@ variable {R : Type*} [CommRing R] {r : ℕ} (f : Fin r → R)
 `k ∉ T` of the localized images of `x` placed in the summands `insert k T`, with the guard
 `k ∈ Tᶜ` carried by a `dite`. -/
 theorem cechD_lof_sum_compl (p : ℕ)
-    (T : {s : Finset (Fin r) // s.card = p}) (x : cechMod f M T.1) :
+    (T : {s : Finset (Fin r) // s.card = p}) (x : cechMod f M T.val) :
     cechD f M p (DirectSum.lof R {s : Finset (Fin r) // s.card = p}
-        (fun s => cechMod f M s.1) T x)
-      = ∑ k ∈ T.1ᶜ, if h : k ∈ T.1ᶜ then
-          (cechSign (insert k T.1) k) • DirectSum.lof R {s : Finset (Fin r) // s.card = p+1}
-            (fun s => cechMod f M s.1)
-            ⟨insert k T.1, by
-              rw [Finset.card_insert_of_notMem (Finset.mem_compl.mp h), T.2]⟩
-            (cechι f M (Finset.subset_insert k T.1) x)
+        (fun s => cechMod f M s.val) T x)
+      = ∑ k ∈ T.valᶜ, if h : k ∈ T.valᶜ then
+          (cechSign (insert k T.val) k) • DirectSum.lof R {s : Finset (Fin r) // s.card = p+1}
+            (fun s => cechMod f M s.val)
+            ⟨insert k T.val, by
+              rw [Finset.card_insert_of_notMem (Finset.mem_compl.mp h), T.property]⟩
+            (cechι f M (Finset.subset_insert k T.val) x)
         else 0 := by
-  rw [cechD_lof, ← Finset.sum_attach T.1ᶜ (fun k => if h : k ∈ T.1ᶜ then
-      (cechSign (insert k T.1) k) • DirectSum.lof R {s : Finset (Fin r) // s.card = p+1}
-        (fun s => cechMod f M s.1)
-        ⟨insert k T.1, by
-          rw [Finset.card_insert_of_notMem (Finset.mem_compl.mp h), T.2]⟩
-        (cechι f M (Finset.subset_insert k T.1) x)
+  rw [cechD_lof, ← Finset.sum_attach T.valᶜ (fun k => if h : k ∈ T.valᶜ then
+      (cechSign (insert k T.val) k) • DirectSum.lof R {s : Finset (Fin r) // s.card = p+1}
+        (fun s => cechMod f M s.val)
+        ⟨insert k T.val, by
+          rw [Finset.card_insert_of_notMem (Finset.mem_compl.mp h), T.property]⟩
+        (cechι f M (Finset.subset_insert k T.val) x)
       else 0)]
   refine Finset.sum_congr rfl fun i _ => ?_
-  rw [dite_eq_left i.2, cechSign_insert]
+  rw [dite_eq_left i.property, cechSign_insert]
 
 /-- Čech sign cancellation: for `k ≠ j` not in `T`, the products of the insertion signs along the
 two orders of inserting `k` and `j` into `T` are opposite. -/
@@ -108,18 +108,18 @@ theorem isLocalizedModule_closure_erase_of_isUnit
         exact IsLocalizedModule.map_units
           (LocalizedModule.mkLinearMap (cechSub f (S.erase i)) M) ⟨f j, hmem⟩
     intro x
-    have hx := hsub x.2
+    have hx := hsub x.property
     rw [Submonoid.mem_comap, IsUnit.mem_submonoid_iff] at hx
     exact hx
   refine ⟨hunit, ?_, ?_⟩
   · intro y
     obtain ⟨⟨m, s⟩, hms⟩ := IsLocalizedModule.surj (cechSub f (S.erase i))
       (LocalizedModule.mkLinearMap (cechSub f (S.erase i)) M) y
-    exact ⟨⟨m, ⟨s, hle s.2⟩⟩, hms⟩
+    exact ⟨⟨m, ⟨s, hle s.property⟩⟩, hms⟩
   · intro x₁ x₂ hx
     obtain ⟨c, hc⟩ := IsLocalizedModule.exists_of_eq (S := cechSub f (S.erase i))
       (f := LocalizedModule.mkLinearMap (cechSub f (S.erase i)) M) hx
-    exact ⟨⟨c, hle c.2⟩, hc⟩
+    exact ⟨⟨c, hle c.property⟩, hc⟩
 
 /-- The canonical map `M_{∏(S\{i})} → M_{∏S}` is bijective when `f i` is a unit. -/
 theorem cechι_bijective_of_isUnit
@@ -160,16 +160,16 @@ def cechHomotopyHom
     cechTerm f M a →ₗ[R] cechTerm f M b :=
   DirectSum.toModule R _ _ (fun S =>
     if hba : b + 1 = a then
-      if hiS : i ∈ S.1 then
-        (cechSign S.1 i) •
+      if hiS : i ∈ S.val then
+        (cechSign S.val i) •
           (DirectSum.lof R {s : Finset (Fin r) // s.card = b}
-              (fun s => cechMod f M s.1)
-              ⟨S.1.erase i, by
-                rw [Finset.card_erase_of_mem hiS, S.2]; omega⟩).comp
-            (cechιInvEquivOfIsUnit f M hi S.1 hiS).toLinearMap
-      else (0 : cechMod f M S.1 →ₗ[R]
+              (fun s => cechMod f M s.val)
+              ⟨S.val.erase i, by
+                rw [Finset.card_erase_of_mem hiS, S.property]; omega⟩).comp
+            (cechιInvEquivOfIsUnit f M hi S.val hiS).toLinearMap
+      else (0 : cechMod f M S.val →ₗ[R]
               cechTerm f M b)
-    else (0 : cechMod f M S.1 →ₗ[R]
+    else (0 : cechMod f M S.val →ₗ[R]
             cechTerm f M b))
 
 /-- The inverse of `cechιInvEquivOfIsUnit` is the canonical localization map `Cech.cechι` along
@@ -194,17 +194,17 @@ theorem cechιInvEquivOfIsUnit_cechι_apply
 
 /-- A generator `lof S x` evaluated at a component `U`, as a `dite` on `S = U`. -/
 private theorem lof_apply_eq_dite {n : ℕ} (S U : {s : Finset (Fin r) // s.card = n})
-    (x : cechMod f M S.1) :
-    (DirectSum.lof R {s : Finset (Fin r) // s.card = n} (fun s => cechMod f M s.1) S x) U
+    (x : cechMod f M S.val) :
+    (DirectSum.lof R {s : Finset (Fin r) // s.card = n} (fun s => cechMod f M s.val) S x) U
       = if hU : S = U then hU ▸ x else 0 := by
   rw [DirectSum.apply_eq_component (R := R), DirectSum.component.of]
 
 /-- An integer multiple of a generator `lof S x` evaluated at a component `U`. -/
 private theorem zsmul_lof_apply_eq_dite {n : ℕ} (c : ℤ) (S U : {s : Finset (Fin r) // s.card = n})
-    (x : cechMod f M S.1) :
-    (c • DirectSum.lof R {s : Finset (Fin r) // s.card = n} (fun s => cechMod f M s.1) S x) U
+    (x : cechMod f M S.val) :
+    (c • DirectSum.lof R {s : Finset (Fin r) // s.card = n} (fun s => cechMod f M s.val) S x) U
       = if hU : S = U then c • (hU ▸ x) else 0 := by
-  rw [show ∀ z : DirectSum _ fun s : {s : Finset (Fin r) // s.card = n} => cechMod f M s.1,
+  rw [show ∀ z : DirectSum _ fun s : {s : Finset (Fin r) // s.card = n} => cechMod f M s.val,
     (c • z) U = c • z U from fun _ => rfl, lof_apply_eq_dite]
   split_ifs
   exacts [rfl, zsmul_zero _]
@@ -219,18 +219,18 @@ private theorem cechι_cechιInvEquivOfIsUnit_apply
 /-- The value of `cechHomotopyHom` on a generator `lof S y`. -/
 theorem cechHomotopyHom_lof
     {i : Fin r} (hi : IsUnit (f i)) (a b : ℕ) (hba : b + 1 = a)
-    (S : {s : Finset (Fin r) // s.card = a}) (y : cechMod f M S.1) :
+    (S : {s : Finset (Fin r) // s.card = a}) (y : cechMod f M S.val) :
     cechHomotopyHom f M hi a b (DirectSum.lof R {s : Finset (Fin r) // s.card = a}
-        (fun s => cechMod f M s.1) S y)
-      = if hiS : i ∈ S.1 then
-          (cechSign S.1 i) • DirectSum.lof R {s : Finset (Fin r) // s.card = b}
-            (fun s => cechMod f M s.1)
-            ⟨S.1.erase i, by
-              rw [Finset.card_erase_of_mem hiS, S.2]; omega⟩
-            ((cechιInvEquivOfIsUnit f M hi S.1 hiS) y)
+        (fun s => cechMod f M s.val) S y)
+      = if hiS : i ∈ S.val then
+          (cechSign S.val i) • DirectSum.lof R {s : Finset (Fin r) // s.card = b}
+            (fun s => cechMod f M s.val)
+            ⟨S.val.erase i, by
+              rw [Finset.card_erase_of_mem hiS, S.property]; omega⟩
+            ((cechιInvEquivOfIsUnit f M hi S.val hiS) y)
         else 0 := by
   rw [cechHomotopyHom, DirectSum.toModule_lof, dite_eq_left hba]
-  by_cases hiS : i ∈ S.1
+  by_cases hiS : i ∈ S.val
   · rw [dite_eq_left hiS, dite_eq_left hiS]
     simp only [LinearMap.smul_apply, LinearMap.coe_comp, Function.comp_apply,
       LinearEquiv.coe_coe]
@@ -239,20 +239,20 @@ theorem cechHomotopyHom_lof
 /-- The `U`-component of `cechHomotopyHom` applied to a generator `lof S y`. -/
 theorem cechHomotopyHom_lof_apply
     {i : Fin r} (hi : IsUnit (f i)) (a b : ℕ) (hba : b + 1 = a)
-    (V : {s : Finset (Fin r) // s.card = a}) (v : cechMod f M V.1)
+    (V : {s : Finset (Fin r) // s.card = a}) (v : cechMod f M V.val)
     (U : {s : Finset (Fin r) // s.card = b}) :
     (cechHomotopyHom f M hi a b (DirectSum.lof R {s : Finset (Fin r) // s.card = a}
-        (fun s => cechMod f M s.1) V v)) U
-      = if hiV : i ∈ V.1 then
-          (if hU : (⟨V.1.erase i, by
-                rw [Finset.card_erase_of_mem hiV, V.2]; omega⟩ :
+        (fun s => cechMod f M s.val) V v)) U
+      = if hiV : i ∈ V.val then
+          (if hU : (⟨V.val.erase i, by
+                rw [Finset.card_erase_of_mem hiV, V.property]; omega⟩ :
                 {s : Finset (Fin r) // s.card = b}) = U then
-            (cechSign V.1 i) •
-              (hU ▸ (cechιInvEquivOfIsUnit f M hi V.1 hiV) v)
+            (cechSign V.val i) •
+              (hU ▸ (cechιInvEquivOfIsUnit f M hi V.val hiV) v)
           else 0)
         else 0 := by
   rw [cechHomotopyHom_lof f M hi a b hba V v]
-  by_cases hiV : i ∈ V.1
+  by_cases hiV : i ∈ V.val
   · rw [dite_eq_left hiV, dite_eq_left hiV]
     exact zsmul_lof_apply_eq_dite f M _ _ _ _
   · rw [dite_eq_right hiV, dite_eq_right hiV]
@@ -260,15 +260,15 @@ theorem cechHomotopyHom_lof_apply
 
 /-- The `U`-component of `Cech.cechD` applied to a generator `lof S y`, in any degree `p`. -/
 theorem cechD_lof_apply (p : ℕ)
-    (V : {s : Finset (Fin r) // s.card = p}) (z : cechMod f M V.1)
+    (V : {s : Finset (Fin r) // s.card = p}) (z : cechMod f M V.val)
     (U : {s : Finset (Fin r) // s.card = p+1}) :
     (cechD f M p (DirectSum.lof R {s : Finset (Fin r) // s.card = p}
-        (fun s => cechMod f M s.1) V z)) U
-      = ∑ m ∈ V.1ᶜ, if h : m ∈ V.1ᶜ then
-          (if hU : (⟨insert m V.1, by
-                rw [Finset.card_insert_of_notMem (Finset.mem_compl.mp h), V.2]⟩ :
+        (fun s => cechMod f M s.val) V z)) U
+      = ∑ m ∈ V.valᶜ, if h : m ∈ V.valᶜ then
+          (if hU : (⟨insert m V.val, by
+                rw [Finset.card_insert_of_notMem (Finset.mem_compl.mp h), V.property]⟩ :
                 {s : Finset (Fin r) // s.card = p+1}) = U then
-            (cechSign (insert m V.1) m) • (hU ▸ cechι f M (Finset.subset_insert m V.1) z)
+            (cechSign (insert m V.val) m) • (hU ▸ cechι f M (Finset.subset_insert m V.val) z)
           else 0)
         else 0 := by
   classical
@@ -288,7 +288,7 @@ theorem cechSign_mul_self (k : Fin r) (S : Finset (Fin r)) : cechSign S k * cech
 /-- Transport an element of a localized module along a subtype equality (`▸`), reduced to `HEq`. -/
 theorem cechMod_eqRec_eq_of_heq (n : ℕ)
     (V S : {s : Finset (Fin r) // s.card = n}) (hU : V = S)
-    (e : cechMod f M V.1) (y : cechMod f M S.1)
+    (e : cechMod f M V.val) (y : cechMod f M S.val)
     (hey : HEq e y) : (hU ▸ e) = y := by
   subst hU; simp only [eq_of_heq hey]
 
@@ -304,19 +304,20 @@ theorem cechι_heq_of_source_eq
 in any degree `p`. -/
 theorem cechHomotopyHom_cechD_lof_apply
     {i : Fin r} (hiu : IsUnit (f i)) (p : ℕ)
-    (S : {s : Finset (Fin r) // s.card = p}) (y : cechMod f M S.1)
+    (S : {s : Finset (Fin r) // s.card = p}) (y : cechMod f M S.val)
     (U : {s : Finset (Fin r) // s.card = p}) :
     ((cechHomotopyHom f M hiu (p + 1) p)
           ((cechD f M p)
             ((DirectSum.lof R { s : Finset (Fin r) // s.card = p }
-              (fun s => cechMod f M s.1) S) y))) U
-    = ∑ k ∈ S.1ᶜ, if hk : k ∈ S.1ᶜ then
-        cechSign (insert k S.1) k •
+              (fun s => cechMod f M s.val) S) y))) U
+    = ∑ k ∈ S.valᶜ, if hk : k ∈ S.valᶜ then
+        cechSign (insert k S.val) k •
           ((cechHomotopyHom f M hiu (p+1) p
             (DirectSum.lof R {s : Finset (Fin r) // s.card = p+1}
-              (fun s => cechMod f M s.1)
-              ⟨insert k S.1, by rw [Finset.card_insert_of_notMem (Finset.mem_compl.mp hk), S.2]⟩
-              (cechι f M (Finset.subset_insert k S.1) y))) U)
+              (fun s => cechMod f M s.val)
+              ⟨insert k S.val,
+                  by rw [Finset.card_insert_of_notMem (Finset.mem_compl.mp hk), S.property]⟩
+              (cechι f M (Finset.subset_insert k S.val) y))) U)
         else 0 := by
   classical
   rw [cechD_lof_sum_compl, map_sum, DFinsupp.finsetSum_apply]
@@ -379,21 +380,21 @@ theorem cechιInvEquivOfIsUnit_naturality_insert
 value is the localization of `cechιInvEquivOfIsUnit … y` along `S.erase i ⊆ U`. -/
 theorem cechιInvEquivOfIsUnit_naturality_insert_eqRec
     (q : ℕ) {i : Fin r} (hiu : IsUnit (f i)) (S : {s : Finset (Fin r) // s.card = q+1})
-    (hiS : i ∈ S.1) (k : Fin r) (hkS : k ∉ S.1) (y : cechMod f M S.1)
-    (hiIns : i ∈ insert k S.1) (U : {s : Finset (Fin r) // s.card = q+1})
-    (hU : (⟨(insert k S.1).erase i, by
-        rw [Finset.card_erase_of_mem hiIns, Finset.card_insert_of_notMem hkS, S.2]; omega⟩ :
+    (hiS : i ∈ S.val) (k : Fin r) (hkS : k ∉ S.val) (y : cechMod f M S.val)
+    (hiIns : i ∈ insert k S.val) (U : {s : Finset (Fin r) // s.card = q+1})
+    (hU : (⟨(insert k S.val).erase i, by
+        rw [Finset.card_erase_of_mem hiIns, Finset.card_insert_of_notMem hkS, S.property]; omega⟩ :
         {s : Finset (Fin r) // s.card = q+1}) = U)
-    (hsubU : S.1.erase i ⊆ U.1) :
-    (hU ▸ (cechιInvEquivOfIsUnit f M hiu (insert k S.1) hiIns)
-        ((cechι f M (Finset.subset_insert k S.1)) y))
-      = (cechι f M hsubU) ((cechιInvEquivOfIsUnit f M hiu S.1 hiS) y) := by
-  have hsub : S.1.erase i ⊆ (insert k S.1).erase i := by
-    have hh : (insert k S.1).erase i = U.1 := congrArg Subtype.val hU
+    (hsubU : S.val.erase i ⊆ U.val) :
+    (hU ▸ (cechιInvEquivOfIsUnit f M hiu (insert k S.val) hiIns)
+        ((cechι f M (Finset.subset_insert k S.val)) y))
+      = (cechι f M hsubU) ((cechιInvEquivOfIsUnit f M hiu S.val hiS) y) := by
+  have hsub : S.val.erase i ⊆ (insert k S.val).erase i := by
+    have hh : (insert k S.val).erase i = U.val := congrArg Subtype.val hU
     rw [hh]; exact hsubU
-  rw [cechιInvEquivOfIsUnit_naturality_insert f M hiu S.1 hiS k y hiIns hsub]
+  rw [cechιInvEquivOfIsUnit_naturality_insert f M hiu S.val hiS k y hiIns hsub]
   apply cechMod_eqRec_eq_of_heq f M _ _ _ hU
-  have heqset : (insert k S.1).erase i = U.1 := congrArg Subtype.val hU
+  have heqset : (insert k S.val).erase i = U.val := congrArg Subtype.val hU
   exact cechι_heq_of_target_eq f M hsub hsubU heqset _
 
 /-- Combined sign identity for the `i ∈ S` regime: the coefficient sums of the two homotopy
@@ -458,33 +459,35 @@ theorem cechSign_sum_insert_add_sum_erase_eq_ite (i : Fin r) (S U : Finset (Fin 
 only the term inserting the unit index `i` survives, and it deletes `i` again. -/
 theorem cechHomotopyHom_cechD_lof_apply_of_notMem
     {i : Fin r} (hiu : IsUnit (f i)) (p : ℕ)
-    (S U : {s : Finset (Fin r) // s.card = p}) (y : cechMod f M S.1) (hiSset : i ∉ S.1) :
-    (DirectSum.lof R {s : Finset (Fin r) // s.card = p} (fun s => cechMod f M s.1) S y) U
+    (S U : {s : Finset (Fin r) // s.card = p}) (y : cechMod f M S.val) (hiSset : i ∉ S.val) :
+    (DirectSum.lof R {s : Finset (Fin r) // s.card = p} (fun s => cechMod f M s.val) S y) U
       = ((cechHomotopyHom f M hiu (p+1) p) ((cechD f M p)
           (DirectSum.lof R {s : Finset (Fin r) // s.card = p}
-            (fun s => cechMod f M s.1) S y))) U := by
+            (fun s => cechMod f M s.val) S y))) U := by
   classical
   rw [cechHomotopyHom_cechD_lof_apply f M hiu p S y U, Finset.sum_eq_single i]
-  · have hiSc : i ∈ S.1ᶜ := Finset.mem_compl.mpr hiSset
+  · have hiSc : i ∈ S.valᶜ := Finset.mem_compl.mpr hiSset
     rw [dite_eq_left hiSc]
-    have hiIns : i ∈ (⟨insert i S.1, by rw [Finset.card_insert_of_notMem hiSset, S.2]⟩ :
-        {s : Finset (Fin r) // s.card = p+1}).1 := Finset.mem_insert_self i S.1
+    have hiIns : i ∈ (⟨insert i S.val, by rw [Finset.card_insert_of_notMem hiSset, S.property]⟩ :
+        {s : Finset (Fin r) // s.card = p+1}).val := Finset.mem_insert_self i S.val
     rw [cechHomotopyHom_lof_apply f M hiu (p+1) p rfl
-        ⟨insert i S.1, by rw [Finset.card_insert_of_notMem hiSset, S.2]⟩
-        (cechι f M (Finset.subset_insert i S.1) y) U, dite_eq_left hiIns]
-    have heq : (insert i S.1).erase i = S.1 := Finset.erase_insert hiSset
+        ⟨insert i S.val, by rw [Finset.card_insert_of_notMem hiSset, S.property]⟩
+        (cechι f M (Finset.subset_insert i S.val) y) U, dite_eq_left hiIns]
+    have heq : (insert i S.val).erase i = S.val := Finset.erase_insert hiSset
     by_cases hSU : S = U
     · subst hSU
-      have hU : (⟨(insert i S.1).erase i, by
-            rw [Finset.card_erase_of_mem hiIns]; simp [Finset.card_insert_of_notMem hiSset, S.2]⟩ :
+      have hU : (⟨(insert i S.val).erase i, by
+            rw [Finset.card_erase_of_mem hiIns]; simp [Finset.card_insert_of_notMem hiSset,
+              S.property]⟩ :
             {s : Finset (Fin r) // s.card = p}) = S := Subtype.ext heq
       rw [dite_eq_left hU]
       rw [lof_apply_eq_dite, dite_eq_left rfl]
       rw [smul_smul, cechSign_mul_self, one_smul]
       exact (cechMod_eqRec_eq_of_heq f M _ _ _ hU _ y
-        (cechιInvEquivOfIsUnit_cechι_insert_heq f M hiu S.1 y hiSset hiIns)).symm
-    · have hne : ¬ (⟨(insert i S.1).erase i, by
-            rw [Finset.card_erase_of_mem hiIns]; simp [Finset.card_insert_of_notMem hiSset, S.2]⟩ :
+        (cechιInvEquivOfIsUnit_cechι_insert_heq f M hiu S.val y hiSset hiIns)).symm
+    · have hne : ¬ (⟨(insert i S.val).erase i, by
+            rw [Finset.card_erase_of_mem hiIns]; simp [Finset.card_insert_of_notMem hiSset,
+              S.property]⟩ :
             {s : Finset (Fin r) // s.card = p}) = U :=
           fun hc => hSU (Subtype.ext (heq ▸ congrArg Subtype.val hc))
       rw [dite_eq_right hne]
@@ -492,9 +495,9 @@ theorem cechHomotopyHom_cechD_lof_apply_of_notMem
       exact (zsmul_zero _).symm
   · intro k hk hki
     rw [dite_eq_left hk, cechHomotopyHom_lof_apply f M hiu (p+1) p rfl
-        ⟨insert k S.1, by rw [Finset.card_insert_of_notMem (Finset.mem_compl.mp hk), S.2]⟩
-        (cechι f M (Finset.subset_insert k S.1) y) U]
-    have hnotin : i ∉ insert k S.1 := by
+        ⟨insert k S.val, by rw [Finset.card_insert_of_notMem (Finset.mem_compl.mp hk), S.property]⟩
+        (cechι f M (Finset.subset_insert k S.val) y) U]
+    have hnotin : i ∉ insert k S.val := by
       simp only [Finset.mem_insert, not_or]; exact ⟨fun h => hki h.symm, hiSset⟩
     rw [dite_eq_right hnotin]; exact zsmul_zero _
   · intro h; exact absurd (Finset.mem_compl.mpr hiSset) h
@@ -505,7 +508,7 @@ theorem cechHomotopyHom_comm_zero
     LinearMap.id
       = (cechHomotopyHom f M hiu (0+1) 0).comp (cechD f M 0) := by
   refine DirectSum.linearMap_ext _ fun S => LinearMap.ext fun y => DFinsupp.ext fun U => ?_
-  have hiSset : i ∉ S.1 := by rw [Finset.card_eq_zero.mp S.2]; simp
+  have hiSset : i ∉ S.val := by rw [Finset.card_eq_zero.mp S.property]; simp
   simp only [LinearMap.comp_apply, LinearMap.id_apply]
   exact cechHomotopyHom_cechD_lof_apply_of_notMem f M hiu 0 S U y hiSset
 
@@ -514,56 +517,58 @@ a generator `lof S y`: the coefficients of the surviving summands are collected 
 `cechSign_sum_insert_add_sum_erase_eq_ite`. -/
 theorem cechHomotopyHom_cechD_add_cechD_cechHomotopyHom_lof_apply_of_mem
     {i : Fin r} (hiu : IsUnit (f i)) (q : ℕ)
-    (S U : {s : Finset (Fin r) // s.card = q+1}) (y : cechMod f M S.1) (hiSset : i ∈ S.1) :
-    (DirectSum.lof R {s : Finset (Fin r) // s.card = q+1} (fun s => cechMod f M s.1) S y) U
+    (S U : {s : Finset (Fin r) // s.card = q+1}) (y : cechMod f M S.val) (hiSset : i ∈ S.val) :
+    (DirectSum.lof R {s : Finset (Fin r) // s.card = q+1} (fun s => cechMod f M s.val) S y) U
       = ((cechHomotopyHom f M hiu (q+1+1) (q+1)) ((cechD f M (q+1))
           (DirectSum.lof R {s : Finset (Fin r) // s.card = q+1}
-            (fun s => cechMod f M s.1) S y))) U
+            (fun s => cechMod f M s.val) S y))) U
         + ((cechD f M q) ((cechHomotopyHom f M hiu (q+1) q)
             (DirectSum.lof R {s : Finset (Fin r) // s.card = q+1}
-              (fun s => cechMod f M s.1) S y))) U := by
+              (fun s => cechMod f M s.val) S y))) U := by
   classical
-  set z := (cechιInvEquivOfIsUnit f M hiu S.1 hiSset) y with hz
+  set z := (cechιInvEquivOfIsUnit f M hiu S.val hiSset) y with hz
   set Se : {s : Finset (Fin r) // s.card = q} :=
-    ⟨S.1.erase i, by rw [Finset.card_erase_of_mem hiSset, S.2]; omega⟩
+    ⟨S.val.erase i, by rw [Finset.card_erase_of_mem hiSset, S.property]; omega⟩
   have hT2 : ((cechD f M q) ((cechHomotopyHom f M hiu (q + 1) q)
         (DirectSum.lof R { s : Finset (Fin r) // s.card = q + 1 }
-          (fun s => cechMod f M s.1) S y))) U
-      = cechSign S.1 i • ((cechD f M q (DirectSum.lof R {s : Finset (Fin r) // s.card = q}
-          (fun s => cechMod f M s.1) Se z)) U) := by
+          (fun s => cechMod f M s.val) S y))) U
+      = cechSign S.val i • ((cechD f M q (DirectSum.lof R {s : Finset (Fin r) // s.card = q}
+          (fun s => cechMod f M s.val) Se z)) U) := by
     rw [cechHomotopyHom_lof f M hiu (q+1) q rfl S y, dite_eq_left hiSset, map_zsmul]
     rfl
   rw [cechHomotopyHom_cechD_lof_apply f M hiu (q+1) S y U, hT2, cechD_lof_apply f M q Se z U]
   rw [lof_apply_eq_dite]
-  set w : cechMod f M U.1 := if h : S.1.erase i ⊆ U.1 then cechι f M h z else 0 with hw
-  have hsub : ∀ {k : Fin r}, insert k (S.1.erase i) = U.1 → S.1.erase i ⊆ U.1 :=
+  set w : cechMod f M U.val := if h : S.val.erase i ⊆ U.val then cechι f M h z else 0 with hw
+  have hsub : ∀ {k : Fin r}, insert k (S.val.erase i) = U.val → S.val.erase i ⊆ U.val :=
     fun h => h ▸ Finset.subset_insert _ _
-  have hT1red : (∑ k ∈ S.1ᶜ, if hk : k ∈ S.1ᶜ then
-        cechSign (insert k S.1) k • ((cechHomotopyHom f M hiu (q+1+1) (q+1)
+  have hT1red : (∑ k ∈ S.valᶜ, if hk : k ∈ S.valᶜ then
+        cechSign (insert k S.val) k • ((cechHomotopyHom f M hiu (q+1+1) (q+1)
           (DirectSum.lof R {s : Finset (Fin r) // s.card = q+1+1}
-            (fun s => cechMod f M s.1)
-            ⟨insert k S.1, by rw [Finset.card_insert_of_notMem (Finset.mem_compl.mp hk), S.2]⟩
-            (cechι f M (Finset.subset_insert k S.1) y))) U)
+            (fun s => cechMod f M s.val)
+            ⟨insert k S.val, by
+              rw [Finset.card_insert_of_notMem (Finset.mem_compl.mp hk), S.property]⟩
+            (cechι f M (Finset.subset_insert k S.val) y))) U)
         else 0)
-      = (∑ k ∈ S.1ᶜ, (if insert k (S.1.erase i) = U.1 then
-          cechSign (insert k S.1) k * cechSign (insert k S.1) i else 0)) • w := by
+      = (∑ k ∈ S.valᶜ, (if insert k (S.val.erase i) = U.val then
+          cechSign (insert k S.val) k * cechSign (insert k S.val) i else 0)) • w := by
     rw [Finset.sum_smul]
     apply Finset.sum_congr rfl
     intro k hk
-    have hkS : k ∉ S.1 := Finset.mem_compl.mp hk
-    have hiIns : i ∈ insert k S.1 := Finset.mem_insert_of_mem hiSset
+    have hkS : k ∉ S.val := Finset.mem_compl.mp hk
+    have hiIns : i ∈ insert k S.val := Finset.mem_insert_of_mem hiSset
     have hki : k ≠ i := by rintro rfl; exact hkS hiSset
-    have heqset : (insert k S.1).erase i = insert k (S.1.erase i) :=
+    have heqset : (insert k S.val).erase i = insert k (S.val.erase i) :=
       Finset.erase_insert_of_ne hki
     rw [dite_eq_left hk]
     rw [cechHomotopyHom_lof_apply f M hiu (q+1+1) (q+1) rfl
-        ⟨insert k S.1, by rw [Finset.card_insert_of_notMem hkS, S.2]⟩
-        (cechι f M (Finset.subset_insert k S.1) y) U, dite_eq_left hiIns]
-    by_cases hU : (⟨(insert k S.1).erase i, by
-          rw [Finset.card_erase_of_mem hiIns, Finset.card_insert_of_notMem hkS, S.2]; omega⟩ :
+        ⟨insert k S.val, by rw [Finset.card_insert_of_notMem hkS, S.property]⟩
+        (cechι f M (Finset.subset_insert k S.val) y) U, dite_eq_left hiIns]
+    by_cases hU : (⟨(insert k S.val).erase i, by
+          rw [Finset.card_erase_of_mem hiIns, Finset.card_insert_of_notMem hkS,
+            S.property]; omega⟩ :
           {s : Finset (Fin r) // s.card = q+1}) = U
     · rw [dite_eq_left hU]
-      have hind : insert k (S.1.erase i) = U.1 := by
+      have hind : insert k (S.val.erase i) = U.val := by
         rw [← heqset]; exact congrArg Subtype.val hU
       rw [ite_eq_left hind, smul_smul]
       congr 1
@@ -571,42 +576,42 @@ theorem cechHomotopyHom_cechD_add_cechD_cechHomotopyHom_lof_apply_of_mem
       exact cechιInvEquivOfIsUnit_naturality_insert_eqRec f M q hiu S hiSset k hkS y hiIns
         U hU (hsub hind)
     · rw [dite_eq_right hU]
-      have hind : ¬ insert k (S.1.erase i) = U.1 := by
+      have hind : ¬ insert k (S.val.erase i) = U.val := by
         intro hc; exact hU (Subtype.ext (heqset.trans hc))
       rw [ite_eq_right hind, zero_smul]
       exact zsmul_zero _
-  have hT2red : (∑ m ∈ Se.1ᶜ, if h : m ∈ Se.1ᶜ then
-        (if hU : (⟨insert m Se.1, by
-              rw [Finset.card_insert_of_notMem (Finset.mem_compl.mp h), Se.2]⟩ :
+  have hT2red : (∑ m ∈ Se.valᶜ, if h : m ∈ Se.valᶜ then
+        (if hU : (⟨insert m Se.val, by
+              rw [Finset.card_insert_of_notMem (Finset.mem_compl.mp h), Se.property]⟩ :
               {s : Finset (Fin r) // s.card = q+1}) = U then
-          (cechSign (insert m Se.1) m) • (hU ▸ cechι f M (Finset.subset_insert m Se.1) z)
+          (cechSign (insert m Se.val) m) • (hU ▸ cechι f M (Finset.subset_insert m Se.val) z)
         else 0) else 0)
-      = (∑ m ∈ (S.1.erase i)ᶜ, (if insert m (S.1.erase i) = U.1 then
-          cechSign (insert m (S.1.erase i)) m else 0)) • w := by
+      = (∑ m ∈ (S.val.erase i)ᶜ, (if insert m (S.val.erase i) = U.val then
+          cechSign (insert m (S.val.erase i)) m else 0)) • w := by
     rw [Finset.sum_smul]
     apply Finset.sum_congr rfl
     intro m hm
     rw [dite_eq_left hm]
-    by_cases hU : (⟨insert m Se.1, by
-          rw [Finset.card_insert_of_notMem (Finset.mem_compl.mp hm), Se.2]⟩ :
+    by_cases hU : (⟨insert m Se.val, by
+          rw [Finset.card_insert_of_notMem (Finset.mem_compl.mp hm), Se.property]⟩ :
           {s : Finset (Fin r) // s.card = q+1}) = U
     · rw [dite_eq_left hU]
-      have hind : insert m (S.1.erase i) = U.1 := congrArg Subtype.val hU
+      have hind : insert m (S.val.erase i) = U.val := congrArg Subtype.val hU
       rw [ite_eq_left hind]
       congr 1
       rw [hw, dite_eq_left (hsub hind)]
       apply cechMod_eqRec_eq_of_heq f M _ _ _ hU
-      exact cechι_heq_of_target_eq f M (Finset.subset_insert m Se.1) (hsub hind) hind z
+      exact cechι_heq_of_target_eq f M (Finset.subset_insert m Se.val) (hsub hind) hind z
     · rw [dite_eq_right hU]
-      have hind : ¬ insert m (S.1.erase i) = U.1 := fun hc => hU (Subtype.ext hc)
+      have hind : ¬ insert m (S.val.erase i) = U.val := fun hc => hU (Subtype.ext hc)
       rw [ite_eq_right hind, zero_smul]
   rw [hT1red, hT2red, smul_smul, ← add_smul]
-  rw [cechSign_sum_insert_add_sum_erase_eq_ite i S.1 U.1 hiSset]
+  rw [cechSign_sum_insert_add_sum_erase_eq_ite i S.val U.val hiSset]
   by_cases hSU : S = U
   · subst hSU
-    rw [ite_eq_left (rfl : S.1 = S.1), one_smul, dite_eq_left rfl, hw,
-      dite_eq_left (Finset.erase_subset i S.1)]
-    exact (cechι_cechιInvEquivOfIsUnit_apply f M hiu S.1 hiSset y).symm
+    rw [ite_eq_left (rfl : S.val = S.val), one_smul, dite_eq_left rfl, hw,
+      dite_eq_left (Finset.erase_subset i S.val)]
+    exact (cechι_cechιInvEquivOfIsUnit_apply f M hiu S.val hiSset y).symm
   · rw [dite_eq_right hSU, ite_eq_right fun hc => hSU (Subtype.ext hc), zero_smul]
 
 /-- The homotopy identity in degree `q + 1`: `id = h^{q+2} ∘ d^{q+1} + d^q ∘ h^{q+1}`. -/
@@ -618,12 +623,12 @@ theorem cechHomotopyHom_comm_succ
   refine DirectSum.linearMap_ext _ fun S => LinearMap.ext fun y => DFinsupp.ext fun U => ?_
   simp only [LinearMap.comp_apply, LinearMap.id_apply, LinearMap.add_apply]
   rw [DFinsupp.add_apply]
-  by_cases hiSset : i ∈ S.1
+  by_cases hiSset : i ∈ S.val
   · exact cechHomotopyHom_cechD_add_cechD_cechHomotopyHom_lof_apply_of_mem f M hiu q S U y hiSset
   · -- i ∉ S regime: the second term vanishes and the first reduces to the identity.
     have hT2 : ((cechD f M q) ((cechHomotopyHom f M hiu (q + 1) q)
           (DirectSum.lof R { s : Finset (Fin r) // s.card = q + 1 }
-            (fun s => cechMod f M s.1) S y))) U = 0 := by
+            (fun s => cechMod f M s.val) S y))) U = 0 := by
       rw [cechHomotopyHom_lof f M hiu (q+1) q rfl S y, dite_eq_right hiSset, map_zero]; rfl
     rw [hT2, add_zero]
     exact cechHomotopyHom_cechD_lof_apply_of_notMem f M hiu (q+1) S U y hiSset

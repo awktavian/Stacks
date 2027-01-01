@@ -120,11 +120,9 @@ private lemma formallyUnramified_ext_of_le_nilradical
 
 private lemma henselianRing_of_le_nilradical {A : Type*} [CommRing A]
     (I : Ideal A) (hI : I ≤ nilradical A) : HenselianRing A I := by
-  have hjac : I ≤ Ideal.jacobson ⊥ := by
-    rw [Ideal.jacobson_bot]
-    exact hI.trans (nilradical_le_jacobson A)
+  have hjac : I ≤ Ring.jacobson A := hI.trans (nilradical_le_jacobson A)
   refine ⟨hjac, fun f _ a₀ hf hdf => ?_⟩
-  have hlocal : IsLocalHom (Ideal.Quotient.mk I) := isLocalHom_of_le_jacobson_bot I hjac
+  have hlocal : IsLocalHom (Ideal.Quotient.mk I) := isLocalHom_of_le_jacobson hjac
   have hunit : IsUnit (f.derivative.eval a₀) :=
     IsUnit.of_map (Ideal.Quotient.mk I) (f.derivative.eval a₀) hdf
   obtain ⟨n, hn⟩ := mem_nilradical.mp (hI hf)
@@ -154,7 +152,6 @@ private lemma henselianRing_of_le_nilradical {A : Type*} [CommRing A]
   exact Polynomial.aeval_pow_two_pow_dvd_aeval_iterate_newtonMap
     (mem_nilradical.mp (hI hf)) hunit n
 
-set_option backward.isDefEq.respectTransparency false in
 private lemma etaleBaseChange_faithful {A : Type u} [CommRing A]
     (I : Ideal A) (hI : I ≤ nilradical A) : (etaleBaseChange I).Faithful where
   map_injective {B C} f g h := by
@@ -511,7 +508,7 @@ theorem henselianRing_ker_limit_π_of_surjective_of_ker_le_nilradical
     HenselianRing c.pt (RingHom.ker (c.π.app (.op n)).hom) := by
   refine ⟨?_, ?_⟩
   · intro x hx
-    rw [Ideal.mem_jacobson_bot]
+    rw [Ring.mem_jacobson_iff]
     intro y
     apply isUnit_of_projection F c hc hF n
     rw [map_add, map_mul, map_one, RingHom.mem_ker.mp hx, zero_mul, zero_add]

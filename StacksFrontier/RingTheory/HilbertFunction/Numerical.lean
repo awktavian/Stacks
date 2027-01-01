@@ -352,7 +352,7 @@ private lemma smul_top_le_submoduleOf {R : Type*} [CommRing R] {M : Type*} [AddC
       ≤ (I ^ (n + 1) • (⊤ : Submodule R M)).submoduleOf (I ^ n • ⊤) := by
   rw [Submodule.smul_le]
   intro a ha y _
-  have hy : (y : M) ∈ I ^ n • (⊤ : Submodule R M) := y.2
+  have hy : (y : M) ∈ I ^ n • (⊤ : Submodule R M) := y.property
   have h2 : a • (y : M) ∈ I ^ (n + 1) • (⊤ : Submodule R M) := by
     have h3 := Submodule.smul_mem_smul (N := (I ^ n • (⊤ : Submodule R M))) ha hy
     rwa [← Submodule.mul_smul, ← pow_succ'] at h3
@@ -756,7 +756,7 @@ private lemma homogPart_surjective (d : ℕ) :
   refine ⟨⟨MvPolynomial.homogeneousComponent d f,
     MvPolynomial.homogeneousComponent_mem d f⟩, Subtype.ext ?_⟩
   rw [homogPart_coe, map_homogeneousComponent, hf, MvPolynomial.homogeneousComponent_eq_self
-    ((MvPolynomial.mem_homogeneousSubmodule _ _).mp g.2)]
+    ((MvPolynomial.mem_homogeneousSubmodule _ _).mp g.property)]
 
 /-- Because `𝔪 ν ⊆ N'`, a polynomial all of whose coefficients lie in `𝔪` is a relation. -/
 private lemma mem_relIdeal_of_map_eq_zero
@@ -879,7 +879,7 @@ private lemma ker_evalRes (hmν : IsLocalRing.maximalIdeal R • Submodule.span 
   change (Submodule.mkQ (homogPiece (relIdealRes x ν N') d)) (homogPart d f) = 0 ↔ _
   rw [Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero, homogPiece, Submodule.mem_comap,
     Submodule.subtype_apply, Submodule.restrictScalars_mem, homogPart_coe]
-  exact mem_relIdealRes_iff x ν N' hmν ((MvPolynomial.mem_homogeneousSubmodule _ _).mp f.2)
+  exact mem_relIdealRes_iff x ν N' hmν ((MvPolynomial.mem_homogeneousSubmodule _ _).mp f.property)
 
 /-- **The cyclic step, computed.** The length increment of the pair `(Rν + N', N')` at level `d`
 is the Hilbert function, in degree `d`, of a homogeneous ideal of `k[X_1, …, X_s]`. -/

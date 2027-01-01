@@ -346,8 +346,8 @@ theorem exists_addEquiv_of_isGlued {R₀ : Type u} [CommRing R₀] (toB : R₀ �
     (e : ∀ X, F.obj X ≃ CompatiblePairs τ π X)
     (adj : ModuleGlueing.extensionOfScalarsToPullback toB toA' τ π comm₀ ⊣ F)
     (hform : ∀ (L : ModuleCat.{u} R₀) (X) (h : L ⟶ F.obj X) (l : L),
-      (e X (h l)).1.1 = ((adj.homEquiv L X).symm h).fst ((1 : B) ⊗ₜ[R₀,toB] l) ∧
-        (e X (h l)).1.2 = ((adj.homEquiv L X).symm h).snd ((1 : A') ⊗ₜ[R₀,toA'] l))
+      (e X (h l)).val.1 = ((adj.homEquiv L X).symm h).fst ((1 : B) ⊗ₜ[R₀,toB] l) ∧
+        (e X (h l)).val.2 = ((adj.homEquiv L X).symm h).snd ((1 : A') ⊗ₜ[R₀,toA'] l))
     {α : N →ₛₗ[τ] K} {β : N' →ₛₗ[π] K} (hα : IsBaseChangeAlong τ α) (hβ : IsBaseChangeAlong π β)
     {p : M →ₛₗ[σ] N} {p' : M →ₛₗ[σ'] N'} (hM : IsGlued α β p p')
     (κ : B' →+* R₀) (hκ : toB.comp κ = σ) (hκ' : toA'.comp κ = σ') :
@@ -357,20 +357,20 @@ theorem exists_addEquiv_of_isGlued {R₀ : Type u} [CommRing R₀] (toB : R₀ �
       ∀ (b : B') l, ψ (κ b • l) = b • ψ l := by
   let X := glueDatum hα hβ
   let L := F.obj X
-  have hc : ∀ l : L, (e X l).1.1 = (adj.counit.app X).fst ((1 : B) ⊗ₜ[R₀,toB] l) ∧
-      (e X l).1.2 = (adj.counit.app X).snd ((1 : A') ⊗ₜ[R₀,toA'] l) := fun l => by
+  have hc : ∀ l : L, (e X l).val.1 = (adj.counit.app X).fst ((1 : B) ⊗ₜ[R₀,toB] l) ∧
+      (e X l).val.2 = (adj.counit.app X).snd ((1 : A') ⊗ₜ[R₀,toA'] l) := fun l => by
     have h := hform L X (𝟙 L) l
     rw [adj.homEquiv_symm_id] at h
     exact h
-  have hcond : ∀ l : L, α (e X l).1.1 = β (e X l).1.2 := fun l =>
-    (glueDatum_compatible_iff hα hβ _ _).mp (e X l).2
-  have hψ : ∀ l : L, ∃ m : M, p m = (e X l).1.1 ∧ p' m = (e X l).1.2 := fun l =>
+  have hcond : ∀ l : L, α (e X l).val.1 = β (e X l).val.2 := fun l =>
+    (glueDatum_compatible_iff hα hβ _ _).mp (e X l).property
+  have hψ : ∀ l : L, ∃ m : M, p m = (e X l).val.1 ∧ p' m = (e X l).val.2 := fun l =>
     hM.exists_mk _ _ (hcond l)
   choose ψ hψ using hψ
   let u₁ := ((ModuleCat.extendRestrictScalarsAdj toB).homEquiv _ _ (adj.counit.app X).fst).hom
   let u₂ := ((ModuleCat.extendRestrictScalarsAdj toA').homEquiv _ _ (adj.counit.app X).snd).hom
-  have hu₁ : ∀ l : L, (e X l).1.1 = u₁ l := fun l => (hc l).1
-  have hu₂ : ∀ l : L, (e X l).1.2 = u₂ l := fun l => (hc l).2
+  have hu₁ : ∀ l : L, (e X l).val.1 = u₁ l := fun l => (hc l).1
+  have hu₂ : ∀ l : L, (e X l).val.2 = u₂ l := fun l => (hc l).2
   have hadd : ∀ l₁ l₂ : L, ψ (l₁ + l₂) = ψ l₁ + ψ l₂ := fun l₁ l₂ => by
     refine hM.injective _ _ ?_ ?_
     · rw [map_add, (hψ _).1, (hψ _).1, (hψ _).1, hu₁, hu₁, hu₁]
@@ -468,8 +468,8 @@ theorem flat_of_isGlued (hsq : IsFibreSquare σ σ' τ π)
   let κ : B' →+* base.fibreProduct :=
     RingHom.codRestrict (σ.prod σ') (RingHom.pullback τ π) (fun x => DFunLike.congr_fun hsq.comm x)
   have hκ : Function.Bijective κ := ⟨fun x y h => hsq.injective x y
-    (congrArg (fun z : base.fibreProduct => z.1.1) h)
-    (congrArg (fun z : base.fibreProduct => z.1.2) h), hsq.surjective_toPullback⟩
+    (congrArg (fun z : base.fibreProduct => z.val.1) h)
+    (congrArg (fun z : base.fibreProduct => z.val.2) h), hsq.surjective_toPullback⟩
   obtain ⟨ψ, -, hψs⟩ := exists_addEquiv_of_isGlued _ _ _ e adj hform hα hβ hM κ rfl rfl
   let : Algebra B' base.fibreProduct := κ.toAlgebra
   let : Module B' (F.obj X) := Module.compHom _ κ

@@ -347,11 +347,11 @@ theorem exists_localCohomologyZeroToModule_eq_of_pow_smul_eq_zero (f : A)
     simp only [Iso.refl_inv]
     apply Subtype.ext
     funext x
-    show LocalizedModule.mk m (1 : x.1.asIdeal.primeCompl) = 0
-    rw [← LocalizedModule.zero_mk (M := M) (1 : x.1.asIdeal.primeCompl)]
+    change LocalizedModule.mk m (1 : x.val.asIdeal.primeCompl) = 0
+    rw [← LocalizedModule.zero_mk (M := M) (1 : x.val.asIdeal.primeCompl)]
     refine LocalizedModule.mk_eq.mpr ⟨⟨f ^ n, ?_⟩, ?_⟩
-    · exact fun hpow ↦ notMem_asIdeal_of_mem_complementZeroLocus_image_top x.2
-        ((PrimeSpectrum.isPrime x.1).mem_of_pow_mem n hpow)
+    · exact fun hpow ↦ notMem_asIdeal_of_mem_complementZeroLocus_image_top x.property
+        ((PrimeSpectrum.isPrime x.val).mem_of_pow_mem n hpow)
     · simp [Submonoid.smul_def, hkill]
   exact (exact_localCohomologyZeroToModule_restrictionToComplement
     (localizationTriangleData.{u, u} A (Ideal.span {f}) (fg_idealSpan_singleton f)) M
@@ -414,18 +414,18 @@ theorem exists_annihilated_submodule_moduleSections (S : Submonoid A) (M : Modul
   obtain ⟨a, ha⟩ := exists_mem_forall_smul_eq_zero S M m B
   have hm (i : U) (hi : i ∈ B) :
       m i ∈ LinearMap.ker ((a : A) • (LinearMap.id : M →ₗ[A] M)) := ha i hi
-  have hcover (x : U) : ∃ i ∈ B, x.1 ∈ V i := by
-    obtain ⟨i, hi⟩ := Set.mem_iUnion.mp (hB x.2)
+  have hcover (x : U) : ∃ i ∈ B, x.val ∈ V i := by
+    obtain ⟨i, hi⟩ := Set.mem_iUnion.mp (hB x.property)
     obtain ⟨hiB, hxi⟩ := Set.mem_iUnion.mp hi
     exact ⟨i, hiB, hxi⟩
-  have hlift (x : U) : ∃ z : LocalizedModule x.1.asIdeal.primeCompl
+  have hlift (x : U) : ∃ z : LocalizedModule x.val.asIdeal.primeCompl
       (LinearMap.ker ((a : A) • (LinearMap.id : M →ₗ[A] M))),
-      IsLocalizedModule.map x.1.asIdeal.primeCompl
-        (LocalizedModule.mkLinearMap x.1.asIdeal.primeCompl _)
-        (LocalizedModule.mkLinearMap x.1.asIdeal.primeCompl M)
-        (LinearMap.ker ((a : A) • (LinearMap.id : M →ₗ[A] M))).subtype z = s.1 x := by
+      IsLocalizedModule.map x.val.asIdeal.primeCompl
+        (LocalizedModule.mkLinearMap x.val.asIdeal.primeCompl _)
+        (LocalizedModule.mkLinearMap x.val.asIdeal.primeCompl M)
+        (LinearMap.ker ((a : A) • (LinearMap.id : M →ₗ[A] M))).subtype z = s.val x := by
     obtain ⟨i, hi, hxi⟩ := hcover x
-    obtain ⟨hdi, heq⟩ := hd i ⟨x.1, hxi⟩
+    obtain ⟨hdi, heq⟩ := hd i ⟨x.val, hxi⟩
     refine ⟨LocalizedModule.mk ⟨m i, hm i hi⟩ ⟨d i, hdi⟩, ?_⟩
     rw [IsLocalizedModule.map_LocalizedModules]
     exact heq.symm
@@ -437,9 +437,9 @@ theorem exists_annihilated_submodule_moduleSections (S : Submonoid A) (M : Modul
     refine ⟨V i, hxi, inc i, ⟨m i, hm i hi⟩, d i, fun y ↦ ?_⟩
     obtain ⟨hdi, heq⟩ := hd i y
     refine ⟨hdi, ?_⟩
-    apply IsLocalizedModule.map_injective y.1.asIdeal.primeCompl
-      (LocalizedModule.mkLinearMap y.1.asIdeal.primeCompl _)
-      (LocalizedModule.mkLinearMap y.1.asIdeal.primeCompl M)
+    apply IsLocalizedModule.map_injective y.val.asIdeal.primeCompl
+      (LocalizedModule.mkLinearMap y.val.asIdeal.primeCompl _)
+      (LocalizedModule.mkLinearMap y.val.asIdeal.primeCompl M)
       (LinearMap.ker ((a : A) • (LinearMap.id : M →ₗ[A] M))).subtype
       (Submodule.injective_subtype _)
     rw [IsLocalizedModule.map_LocalizedModules]
@@ -461,10 +461,10 @@ theorem isZero_localCohomologyModule_one_of_smul_eq_zero (f : A) (M : ModuleCat.
   have hs : s = 0 := by
     apply Subtype.ext
     funext p
-    have hp : f ∈ p.1.asIdeal.primeCompl :=
-      notMem_asIdeal_of_mem_complementZeroLocus_image_top p.2
+    have hp : f ∈ p.val.asIdeal.primeCompl :=
+      notMem_asIdeal_of_mem_complementZeroLocus_image_top p.property
     apply LocalizedModule.eq_zero_of_smul_eq_zero f hp
-    induction s.1 p using LocalizedModule.induction_on with
+    induction s.val p using LocalizedModule.induction_on with
     | h m e => rw [LocalizedModule.smul'_mk, hM m, LocalizedModule.zero_mk]
   rw [hs, map_zero]
 
@@ -492,7 +492,7 @@ theorem exists_principalLocalCohomologySystem_map_eq_zero (S : Submonoid A)
   have hN : ∀ n : ModuleCat.of A N, (f.val * (a : A)) • n = 0 := by
     intro n
     apply Subtype.ext
-    show (f.val * (a : A)) • (n : M) = 0
+    change (f.val * (a : A)) • (n : M) = 0
     rw [mul_smul, ha n, smul_zero]
   have hyx : (DerivedCategory.homologyFunctor (ModuleCat.{u} A) 1).map
       ((localCohomologyOnModules A (Ideal.span {f.val})

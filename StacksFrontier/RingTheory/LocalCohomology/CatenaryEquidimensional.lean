@@ -111,7 +111,7 @@ private theorem not_isPreconnected_compl_closedPoint {A : Type u} [CommRing A] {
   let f : PrimeSpectrum B → PrimeSpectrum A := PrimeSpectrum.comap (algebraMap A B)
   let e := IsLocalization.AtPrime.primeSpectrumOrderIso B z.asIdeal
   have hef : ∀ x : PrimeSpectrum B, ((e x : PrimeSpectrum A)) = f x := fun _ => rfl
-  have hfz : ∀ x : PrimeSpectrum B, f x ≤ z := fun x => hef x ▸ (e x).2
+  have hfz : ∀ x : PrimeSpectrum B, f x ≤ z := fun x => hef x ▸ (e x).property
   have hfc : f (closedPoint B) = z :=
     PrimeSpectrum.ext (IsLocalization.AtPrime.under_maximalIdeal B z.asIdeal)
   have hsymm : ∀ (T : PrimeSpectrum A) (hT : T ≤ z), f (e.symm ⟨T, hT⟩) = T := fun T hT => by
@@ -128,18 +128,18 @@ private theorem not_isPreconnected_compl_closedPoint {A : Type u} [CommRing A] {
       rw [Ideal.add_eq_sup, sup_le_iff]
       exact ⟨(mem_zeroLocus _ _).mp hxI, (mem_zeroLocus _ _).mp hxJ⟩
     have hfx : f x = z :=
-      PrimeSpectrum.ext (le_antisymm (hfz x) (hz.2 ⟨(f x).2, hsum⟩ (hfz x)))
+      PrimeSpectrum.ext (le_antisymm (hfz x) (hz.2 ⟨(f x).isPrime, hsum⟩ (hfz x)))
     exact hxU (e.injective (Subtype.ext (by simp only [hef, hfc, hfx])))
   have hPmem : e.symm ⟨P, hPz.le⟩ ∈ ({closedPoint B}ᶜ : Set (PrimeSpectrum B)) ∩
       f ⁻¹' zeroLocus (I : Set A) := by
     refine ⟨fun hx => hPz.ne (by rw [← hsymm P hPz.le, hx, hfc]), ?_⟩
-    show f _ ∈ zeroLocus (I : Set A)
+    change f _ ∈ zeroLocus (I : Set A)
     rw [hsymm P hPz.le]
     exact (mem_zeroLocus _ _).2 hPI
   have hQmem : e.symm ⟨Q, hQz.le⟩ ∈ ({closedPoint B}ᶜ : Set (PrimeSpectrum B)) ∩
       f ⁻¹' zeroLocus (J : Set A) := by
     refine ⟨fun hx => hQz.ne (by rw [← hsymm Q hQz.le, hx, hfc]), ?_⟩
-    show f _ ∈ zeroLocus (J : Set A)
+    change f _ ∈ zeroLocus (J : Set A)
     rw [hsymm Q hQz.le]
     exact (mem_zeroLocus _ _).2 hQJ
   rcases isPreconnected_iff_subset_of_disjoint_closed.mp hconn _ _
@@ -174,7 +174,7 @@ theorem equidimensional_of_isCatenary_of_propertySkRing_two (A : Type u) [CommRi
   obtain ⟨p₀, hp₀, hp₀dim⟩ := exists_mem_minimalPrimes_ringKrullDim_quotient_eq A
   obtain ⟨r₁, hr₁⟩ : hi.Nonempty := ⟨p₀, (hhimem p₀).mpr ⟨hp₀, hp₀dim⟩⟩
   obtain ⟨r₂, hr₂⟩ : lo.Nonempty := by
-    refine Finset.nonempty_iff_ne_empty.2 fun hempty => hne fun r hr s hs => ?_
+    refine Finset.ne_empty_iff_nonempty.1 fun hempty => hne fun r hr s hs => ?_
     have key : ∀ t ∈ minimalPrimes A, ringKrullDim (A ⧸ t) = ringKrullDim A := by
       intro t ht
       by_contra hc
@@ -215,7 +215,7 @@ theorem equidimensional_of_isCatenary_of_propertySkRing_two (A : Type u) [CommRi
     intro T S hT hTz hSz hTS
     refine lt_of_le_of_ne hTz fun heq => hTS (PrimeSpectrum.ext ?_)
     have hST : S.asIdeal ≤ T.asIdeal := hSz.trans_eq (congrArg PrimeSpectrum.asIdeal heq).symm
-    exact le_antisymm (hT.2 ⟨S.2, bot_le⟩ hST) hST
+    exact le_antisymm (hT.2 ⟨S.isPrime, bot_le⟩ hST) hST
   have hPz : P < z := hstrict ((hhimem _).mp hPmem).1 hPle hQle hPQ
   have hQz : Q < z := hstrict ((hlomem _).mp hQmem).1 hQle hPle hPQ.symm
   -- Catenarity: `P ⋖ z` and `Q ⋖ z` cannot both hold, since the coheights of `P` and `Q` differ.

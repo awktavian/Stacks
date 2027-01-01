@@ -72,7 +72,7 @@ public theorem dual_apply_eq_zero_of_mem_torsion (phi : Module.Dual R M) {m : M}
     have h0 := congrArg phi (Submonoid.smul_def s m ▸ hs)
     rw [map_smul, map_zero, smul_eq_mul] at h0
     exact h0
-  exact (mem_nonZeroDivisors_iff.mp s.2).1 (phi m) h
+  exact (mem_nonZeroDivisors_iff.mp s.property).1 (phi m) h
 
 /-- **Over a domain the canonical map to the double dual kills exactly the torsion.** -/
 public theorem ker_dualEval_eq_torsion [Module.Finite R M] :

@@ -122,7 +122,8 @@ theorem ne_maximalIdeal_of_isMinimalPrime_of_ringKrullDim_quotient_eq_one [IsLoc
       PrimeSpectrum.ext <| le_antisymm (le_top (a := (r : PrimeSpectrum A))) <| by
         change IsLocalRing.maximalIdeal A ≤ _
         rw [← hqm]
-        exact hq.2 ⟨r.1.2, SetLike.coe_subset_coe.mp ((PrimeSpectrum.mem_zeroLocus _ _).mp r.2)⟩
+        exact hq.2 ⟨r.val.isPrime,
+            SetLike.coe_subset_coe.mp ((PrimeSpectrum.mem_zeroLocus _ _).mp r.property)⟩
           (hqm ▸ le_top (a := (r : PrimeSpectrum A)))
     exact ⟨fun p p' => Subtype.ext ((key p).trans (key p').symm)⟩
   rw [ringKrullDim_quotient] at hI

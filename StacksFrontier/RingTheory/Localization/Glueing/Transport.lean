@@ -51,8 +51,8 @@ theorem exists_pow_smul_mem_range {M N : Type*} [AddCommGroup M] [Module S M]
   | _ y s =>
     rw [LocalizedModule.map_mk] at hz
     obtain ⟨c, hc⟩ := LocalizedModule.mk_eq.1 hz
-    obtain ⟨k₁, hk₁⟩ := c.2
-    obtain ⟨k₂, hk₂⟩ := s.2
+    obtain ⟨k₁, hk₁⟩ := c.property
+    obtain ⟨k₂, hk₂⟩ := s.property
     have hk₁' : a ^ k₁ = (c : S) := hk₁
     have hk₂' : a ^ k₂ = (s : S) := hk₂
     refine ⟨k₁ + k₂, (c : S) • y, ?_⟩
@@ -84,7 +84,7 @@ theorem map_mul_of_isLocalizedModule {R₀ : Type*} [CommRing R₀] {M P Q : Typ
     rw [← smul_mul_smul_of_smul_mul hP, hc, hd, ← hι]
   have h2 : ((c : R₀) * d) • (e p * e p') = e (ι a) * e (ι b) := by
     rw [← smul_mul_smul_of_smul_mul hQ, ← map_smul, ← map_smul, hc, hd]
-  refine hTQ ((c : R₀) * d) (mul_mem c.2 d.2) ?_
+  refine hTQ ((c : R₀) * d) (mul_mem c.property d.property) ?_
   change ((c : R₀) * d) • e (p * p') = ((c : R₀) * d) • (e p * e p')
   rw [← map_smul, h1, hmul, h2]
 

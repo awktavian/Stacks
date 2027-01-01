@@ -167,7 +167,7 @@ private lemma relSpan_le_ker (T : Finset ↥(LinearMap.ker (frProj R M))) :
     relSpan R M T ≤ LinearMap.ker (frProj R M) := by
   rw [relSpan, Submodule.span_le]
   rintro _ ⟨t, -, rfl⟩
-  exact t.2
+  exact t.property
 
 private lemma relSpan_mono {T T' : Finset ↥(LinearMap.ker (frProj R M))} (h : T ⊆ T') :
     relSpan R M T ≤ relSpan R M T' :=
@@ -178,40 +178,40 @@ private lemma mem_relSpan {T : Finset ↥(LinearMap.ker (frProj R M))}
   Submodule.subset_span ⟨t, by exact_mod_cast ht, rfl⟩
 
 /-- The relations of the stage `q`, as a submodule of the free module on its generators. -/
-private def relSub (q : Idx R M) : Submodule R ↥(frSupp R M q.1.1) :=
-  (relSpan R M q.1.2).comap (frSupp R M q.1.1).subtype
+private def relSub (q : Idx R M) : Submodule R ↥(frSupp R M q.val.1) :=
+  (relSpan R M q.val.2).comap (frSupp R M q.val.1).subtype
 
 /-- The `q`-th member of the presenting system of `M`: the free module on the generators of `q`
 modulo the relations of `q`. -/
-private abbrev Stage (q : Idx R M) : Type v := ↥(frSupp R M q.1.1) ⧸ relSub R M q
+private abbrev Stage (q : Idx R M) : Type v := ↥(frSupp R M q.val.1) ⧸ relSub R M q
 
 private lemma relSub_fg (q : Idx R M) : (relSub R M q).FG := by
-  have hsub : Subtype.val '' (q.1.2 : Set ↥(LinearMap.ker (frProj R M)))
-      ⊆ (frSupp R M q.1.1 : Set (Fr R M)) := by
+  have hsub : Subtype.val '' (q.val.2 : Set ↥(LinearMap.ker (frProj R M)))
+      ⊆ (frSupp R M q.val.1 : Set (Fr R M)) := by
     rintro _ ⟨t, ht, rfl⟩
-    exact q.2 t (by exact_mod_cast ht)
-  have hmap : Submodule.map (frSupp R M q.1.1).subtype
-      (Submodule.span R ((frSupp R M q.1.1).subtype ⁻¹'
-        (Subtype.val '' (q.1.2 : Set ↥(LinearMap.ker (frProj R M))))))
-      = relSpan R M q.1.2 := by
+    exact q.property t (by exact_mod_cast ht)
+  have hmap : Submodule.map (frSupp R M q.val.1).subtype
+      (Submodule.span R ((frSupp R M q.val.1).subtype ⁻¹'
+        (Subtype.val '' (q.val.2 : Set ↥(LinearMap.ker (frProj R M))))))
+      = relSpan R M q.val.2 := by
     rw [relSpan, Submodule.map_span, Set.image_preimage_eq_inter_range]
     congr 1
-    have hr : Set.range ((frSupp R M q.1.1).subtype : ↥(frSupp R M q.1.1) → Fr R M)
-        = (frSupp R M q.1.1 : Set (Fr R M)) := by simp
+    have hr : Set.range ((frSupp R M q.val.1).subtype : ↥(frSupp R M q.val.1) → Fr R M)
+        = (frSupp R M q.val.1 : Set (Fr R M)) := by simp
     rw [hr]
     exact Set.inter_eq_self_of_subset_left hsub
-  have hrel : relSub R M q = Submodule.span R ((frSupp R M q.1.1).subtype ⁻¹'
-      (Subtype.val '' (q.1.2 : Set ↥(LinearMap.ker (frProj R M))))) := by
+  have hrel : relSub R M q = Submodule.span R ((frSupp R M q.val.1).subtype ⁻¹'
+      (Subtype.val '' (q.val.2 : Set ↥(LinearMap.ker (frProj R M))))) := by
     rw [relSub, ← hmap, Submodule.comap_map_eq_self]
     simp
   rw [hrel]
   refine Submodule.fg_span (Set.Finite.preimage ?_ ?_)
   · exact Subtype.val_injective.injOn
-  · exact (q.1.2.finite_toSet).image _
+  · exact (q.val.2.finite_toSet).image _
 
 private lemma finitePresentation_stage (q : Idx R M) :
     Module.FinitePresentation R (Stage R M q) := by
-  have := finitePresentation_frSupp R M q.1.1
+  have := finitePresentation_frSupp R M q.val.1
   refine Module.finitePresentation_of_surjective (relSub R M q).mkQ
     (Submodule.mkQ_surjective _) ?_
   rw [Submodule.ker_mkQ]
@@ -225,7 +225,7 @@ private lemma relSub_le_comap {q q' : Idx R M} (h : q ≤ q') :
 private def stageMap {q q' : Idx R M} (h : q ≤ q') : Stage R M q →ₗ[R] Stage R M q' :=
   Submodule.mapQ _ _ (Submodule.inclusion (frSupp_mono R M h.1)) (relSub_le_comap R M h)
 
-private lemma stageMap_mk {q q' : Idx R M} (h : q ≤ q') (a : ↥(frSupp R M q.1.1)) :
+private lemma stageMap_mk {q q' : Idx R M} (h : q ≤ q') (a : ↥(frSupp R M q.val.1)) :
     stageMap R M h (Submodule.Quotient.mk a)
       = Submodule.Quotient.mk (Submodule.inclusion (frSupp_mono R M h.1) a) := rfl
 
@@ -240,10 +240,10 @@ private lemma stageMap_stageMap {q q' q'' : Idx R M} (h : q ≤ q') (h' : q' ≤
 
 /-- The canonical map from the `q`-th member of the presenting system to `M`. -/
 private def stageLeg (q : Idx R M) : Stage R M q →ₗ[R] M :=
-  Submodule.liftQ _ (frProj R M ∘ₗ (frSupp R M q.1.1).subtype)
-    (fun _ hy => relSpan_le_ker R M q.1.2 hy)
+  Submodule.liftQ _ (frProj R M ∘ₗ (frSupp R M q.val.1).subtype)
+    (fun _ hy => relSpan_le_ker R M q.val.2 hy)
 
-private lemma stageLeg_mk (q : Idx R M) (a : ↥(frSupp R M q.1.1)) :
+private lemma stageLeg_mk (q : Idx R M) (a : ↥(frSupp R M q.val.1)) :
     stageLeg R M q (Submodule.Quotient.mk a) = frProj R M a := rfl
 
 private lemma stageLeg_stageMap {q q' : Idx R M} (h : q ≤ q') (x : Stage R M q) :
@@ -264,24 +264,24 @@ private lemma exists_stageMap_eq_zero (q : Idx R M) (x : Stage R M q)
   induction x using Submodule.Quotient.induction_on with
   | _ a =>
     have ha : (a : Fr R M) ∈ LinearMap.ker (frProj R M) := hx
-    refine ⟨⟨(q.1.1, insert ⟨(a : Fr R M), ha⟩ q.1.2), ?_⟩,
+    refine ⟨⟨(q.val.1, insert ⟨(a : Fr R M), ha⟩ q.val.2), ?_⟩,
       ⟨le_rfl, Finset.subset_insert _ _⟩, ?_⟩
     · intro t ht
       rcases Finset.mem_insert.mp ht with rfl | ht
-      · exact a.2
-      · exact q.2 t ht
+      · exact a.property
+      · exact q.property t ht
     · rw [stageMap_mk, Submodule.Quotient.mk_eq_zero]
       exact mem_relSpan R M (Finset.mem_insert_self _ _)
 
 private lemma idx_directed (q q' : Idx R M) : ∃ r : Idx R M, q ≤ r ∧ q' ≤ r := by
   classical
-  refine ⟨⟨(q.1.1 ∪ q'.1.1, q.1.2 ∪ q'.1.2), ?_⟩,
+  refine ⟨⟨(q.val.1 ∪ q'.val.1, q.val.2 ∪ q'.val.2), ?_⟩,
     ⟨Finset.subset_union_left, Finset.subset_union_left⟩,
     ⟨Finset.subset_union_right, Finset.subset_union_right⟩⟩
   intro t ht
   rcases Finset.mem_union.mp ht with ht | ht
-  · exact frSupp_mono R M Finset.subset_union_left (q.2 t ht)
-  · exact frSupp_mono R M Finset.subset_union_right (q'.2 t ht)
+  · exact frSupp_mono R M Finset.subset_union_left (q.property t ht)
+  · exact frSupp_mono R M Finset.subset_union_right (q'.property t ht)
 
 /-- The presenting system of `M` by finitely presented modules, as a functor. -/
 private def presFunctor : Idx R M ⥤ ModuleCat.{v} R where
@@ -435,19 +435,19 @@ private theorem exists_countable_fp_presentation (R : Type u) [CommRing R] [Smal
   have : Countable ↥s := hsct.to_subtype
   have : IsDirectedOrder ↥s := by
     refine ⟨fun a b => ?_⟩
-    obtain ⟨r, hr, har, hbr⟩ := hsdir a.1 a.2 b.1 b.2
+    obtain ⟨r, hr, har, hbr⟩ := hsdir a.val a.property b.val b.property
     exact ⟨⟨r, hr⟩, har, hbr⟩
   have : ∀ i : ↥s,
       Module.FinitePresentation R (((Set.mono_coe s).functor ⋙ presFunctor R M).obj i) :=
-    fun i => hfp i.1
+    fun i => hfp i.val
   have hfacSmall := ((CategoryTheory.Functor.tfae_isMittagLefflerSystem
     ((Set.mono_coe s).functor ⋙ presFunctor R M) hcs).out 1 3).mp hML'
   obtain ⟨hsurj, hzero⟩ := exists_rep_of_isColimit R
     ((Set.mono_coe s).functor ⋙ presFunctor R M) hcs
   refine ⟨↥s, inferInstance, inferInstance, inferInstance, inferInstance,
-    fun i => Stage R M i.1, fun _ => inferInstance, fun _ => inferInstance,
-    fun i => finitePresentation_stage R M i.1, fun {_ _} h => stageMap R M h,
-    fun i => stageLeg R M i.1, fun i x => stageMap_self R M i.1 x,
+    fun i => Stage R M i.val, fun _ => inferInstance, fun _ => inferInstance,
+    fun i => finitePresentation_stage R M i.val, fun {_ _} h => stageMap R M h,
+    fun i => stageLeg R M i.val, fun i x => stageMap_self R M i.val x,
     @fun _ _ _ h h' x => stageMap_stageMap R M h h' x,
     @fun _ _ h x => stageLeg_stageMap R M h x,
     fun m => hsurj m, fun i x hx => ?_, fun i => ?_⟩
@@ -523,21 +523,22 @@ public theorem solution
   have : Nonempty I' := ⟨⟨j0, le_rfl⟩⟩
   have hdir' : IsDirected I' (· ≤ ·) := by
     refine ⟨fun x y => ?_⟩
-    obtain ⟨c, h1, h2⟩ := directed_of (· ≤ ·) x.1 y.1
-    exact ⟨⟨c, x.2.trans h1⟩, h1, h2⟩
-  let B : I' → Type v := fun i => {a : Q i.1 →ₗ[R] (∀ s : J, Q s) // S.Stable a ∧ S.φ i.2 a = y}
+    obtain ⟨c, h1, h2⟩ := directed_of (· ≤ ·) x.val y.val
+    exact ⟨⟨c, x.property.trans h1⟩, h1, h2⟩
+  let B : I' → Type v := fun i =>
+      {a : Q i.val →ₗ[R] (∀ s : J, Q s) // S.Stable a ∧ S.φ i.property a = y}
   let T : DirInvSystem B :=
-    { φ := @fun i i' h a => ⟨S.φ h a.1, DirInvSystem.Stable.map S h a.2.1, by
-        rw [S.φ_comp i.2 h a.1]; exact a.2.2⟩
-      φ_self := fun i a => Subtype.ext (S.φ_self i.1 a.1)
-      φ_comp := @fun i i' i'' hij hjk a => Subtype.ext (S.φ_comp hij hjk a.1) }
+    { φ := @fun i i' h a => ⟨S.φ h a.val, DirInvSystem.Stable.map S h a.property.1, by
+        rw [S.φ_comp i.property h a.val]; exact a.property.2⟩
+      φ_self := fun i a => Subtype.ext (S.φ_self i.val a.val)
+      φ_comp := @fun i i' i'' hij hjk a => Subtype.ext (S.φ_comp hij hjk a.val) }
   have hTsurj : ∀ (i i' : I') (h : i ≤ i') (a : B i), ∃ b : B i', T.φ h b = a := by
     intro i i' h a
-    obtain ⟨b, hbst, hb⟩ := S.stable_surjective hMLS (show i.1 ≤ i'.1 from h) a.2.1
+    obtain ⟨b, hbst, hb⟩ := S.stable_surjective hMLS (show i.val ≤ i'.val from h) a.property.1
     refine ⟨⟨b, hbst, ?_⟩, Subtype.ext hb⟩
-    have hc := S.φ_comp i.2 (show i.1 ≤ i'.1 from h) b
+    have hc := S.φ_comp i.property (show i.val ≤ i'.val from h) b
     rw [hb] at hc
-    exact hc.symm.trans a.2.2
+    exact hc.symm.trans a.property.2
   have hMLT : T.IsMittagLeffler := by
     intro i
     have h1 : ∀ (c : I') (h : i ≤ c), Set.range (T.φ h) = Set.univ := by
@@ -549,38 +550,39 @@ public theorem solution
     exact ⟨i, le_rfl, fun c hc => by rw [h1 c (le_rfl.trans hc), h1 i le_rfl]⟩
   have hBne : ∀ i : I', Nonempty (B i) := by
     intro i
-    obtain ⟨b, hbst, hb⟩ := S.stable_surjective hMLS i.2 hystable
+    obtain ⟨b, hbst, hb⟩ := S.stable_surjective hMLS i.property hystable
     exact ⟨⟨b, hbst, hb⟩⟩
   obtain ⟨a, ha⟩ := T.nonempty_limit_of_isMittagLeffler hMLT hBne
-  set ψ : ∀ i : I', Q i.1 →ₗ[R] Q k := fun i => (LinearMap.proj k) ∘ₗ (a i).1 with hψdef
-  have hψ : ∀ ⦃i i' : I'⦄ (h : i ≤ i') (x : Q i.1),
-      ψ i' (t (show i.1 ≤ i'.1 from h) x) = ψ i x := by
+  set ψ : ∀ i : I', Q i.val →ₗ[R] Q k := fun i => (LinearMap.proj k) ∘ₗ (a i).val with hψdef
+  have hψ : ∀ ⦃i i' : I'⦄ (h : i ≤ i') (x : Q i.val),
+      ψ i' (t (show i.val ≤ i'.val from h) x) = ψ i x := by
     intro i i' h x
-    have h2 : S.φ (show i.1 ≤ i'.1 from h) (a i').1 = (a i).1 := congrArg Subtype.val (ha h)
+    have h2 : S.φ (show i.val ≤ i'.val from h) (a i').val = (a i).val := congrArg Subtype.val (ha h)
     simp only [hψdef, LinearMap.comp_apply]
     rw [← h2]
     rfl
-  have hsurj' : ∀ m : M, ∃ (i : I') (x : Q i.1), g i.1 x = m := by
+  have hsurj' : ∀ m : M, ∃ (i : I') (x : Q i.val), g i.val x = m := by
     intro m
     obtain ⟨l, h1, h2⟩ := directed_of (· ≤ ·) (idx m) j0
     exact ⟨⟨l, h2⟩, t h1 (elt m), by rw [hg]; exact helt m⟩
-  have hzero' : ∀ (i : I') (x : Q i.1), g i.1 x = 0 →
-      ∃ (i' : I') (h : i ≤ i'), t (show i.1 ≤ i'.1 from h) x = 0 := by
+  have hzero' : ∀ (i : I') (x : Q i.val), g i.val x = 0 →
+      ∃ (i' : I') (h : i ≤ i'), t (show i.val ≤ i'.val from h) x = 0 := by
     intro i x hx
-    obtain ⟨l, hl, hz⟩ := hzero i.1 x hx
+    obtain ⟨l, hl, hz⟩ := hzero i.val x hx
     obtain ⟨m, hm1, hm2⟩ := directed_of (· ≤ ·) l j0
     refine ⟨⟨m, hm2⟩, hl.trans hm1, ?_⟩
     have hc := ht hl hm1 x
     rw [hz, map_zero] at hc
     exact hc.symm
-  obtain ⟨ζ, hζ⟩ := exists_lift (R := R) (M := M) (J := I') (Q := fun i : I' => Q i.1)
-      (t := fun {i i' : I'} (h : i ≤ i') => t (show i.1 ≤ i'.1 from h)) (g := fun i : I' => g i.1)
+  obtain ⟨ζ, hζ⟩ := exists_lift (R := R) (M := M) (J := I') (Q := fun i : I' => Q i.val)
+      (t := fun {i i' : I'} (h : i ≤ i') => t (show i.val ≤ i'.val from h))
+          (g := fun i : I' => g i.val)
       (@fun _ _ _ h h' x => ht h h' x) (@fun _ _ h x => hg h x) hsurj' hzero' ψ hψ
   refine ⟨g k ∘ₗ ζ, ⟨Q k, inferInstance, inferInstance, inferInstance, ζ, g k, rfl⟩, ?_⟩
   ext p
   obtain ⟨x, hx⟩ : ∃ x : Q j0, g j0 x = f p := hrange ⟨p, rfl⟩
-  have hay : (a ⟨j0, le_rfl⟩).1 = y :=
-    (S.φ_self j0 _).symm.trans (a ⟨j0, le_rfl⟩).2.2
+  have hay : (a ⟨j0, le_rfl⟩).val = y :=
+    (S.φ_self j0 _).symm.trans (a ⟨j0, le_rfl⟩).property.2
   have hψj : ψ ⟨j0, le_rfl⟩ x = t hjk x := by
     simp only [hψdef, LinearMap.comp_apply, hay, hydef]
     simp

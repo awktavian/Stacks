@@ -79,15 +79,15 @@ variable {A : Type u} [CommRing A]
 theorem associatedAbPresheaf_restr_apply {M : ModuleCat.{v} A}
     {U V : Opens (PrimeSpectrum.Top A)} (h : V ≤ U)
     (s : (associatedAbPresheaf M).obj (op U)) (x : V) :
-    ((associatedAbPresheaf M).map (homOfLE h).op s).1 x = s.1 ⟨x.1, h x.2⟩ := rfl
+    ((associatedAbPresheaf M).map (homOfLE h).op s).val x = s.val ⟨x.val, h x.property⟩ := rfl
 
 /-- The locally fractional section `m / a` on an open contained in the basic open `D(a)`. -/
 noncomputable def sectionFraction (M : ModuleCat.{v} A) (m : M) (a : A)
     (U : Opens (PrimeSpectrum.Top A)) (h : U ≤ PrimeSpectrum.basicOpen a) :
     Stacks.LocalCohomology.moduleSections M U :=
-  ⟨fun x ↦ LocalizedModule.mk m ⟨a, h x.2⟩,
+  ⟨fun x ↦ LocalizedModule.mk m ⟨a, h x.property⟩,
     TopCat.PrelocalPredicate.sheafifyOf (P := Stacks.LocalCohomology.moduleIsFractionPrelocal M)
-      ⟨m, a, fun x ↦ ⟨h x.2, rfl⟩⟩⟩
+      ⟨m, a, fun x ↦ ⟨h x.property, rfl⟩⟩⟩
 
 /-- Every locally fractional section is, near each point of its domain, the restriction of a
 fraction `m / g` defined on a basic open neighbourhood contained in the domain. -/
@@ -97,9 +97,9 @@ theorem sectionFraction_exists (M : ModuleCat.{v} A)
     ∃ (g : A) (_ : x ∈ PrimeSpectrum.basicOpen g) (i : PrimeSpectrum.basicOpen g ≤ U)
       (m : M), sectionFraction M m g _ le_rfl =
         (associatedAbPresheaf M).map (homOfLE i).op s := by
-  obtain ⟨V, hxV, iVU, m, g, hmg⟩ := s.2 ⟨x, hx⟩
+  obtain ⟨V, hxV, iVU, m, g, hmg⟩ := s.property ⟨x, hx⟩
   obtain ⟨_, ⟨_, ⟨g', rfl⟩, rfl⟩, hxg', hg'U⟩ :=
-    PrimeSpectrum.isBasis_basic_opens.exists_subset_of_mem_open hxV V.2
+    PrimeSpectrum.isBasis_basic_opens.exists_subset_of_mem_open hxV V.is_open'
   refine ⟨g' * g, ?_, ?_, g' • m, Subtype.ext <| funext fun ⟨y, hy⟩ ↦ ?_⟩ <;>
     simp only [PrimeSpectrum.basicOpen_mul]
   · exact ⟨hxg', (hmg ⟨x, hxV⟩).1⟩
@@ -113,8 +113,8 @@ theorem sectionFraction_exists (M : ModuleCat.{v} A)
 of `D(g)` are equal in the localization at the powers of `g`. -/
 theorem away_mk_eq_of_stalks (M : ModuleCat.{v} A) (g : A)
     (m n : M) (s t : Submonoid.powers g)
-    (hs : ∀ x : PrimeSpectrum.basicOpen g, (s : A) ∈ x.1.asIdeal.primeCompl)
-    (ht : ∀ x : PrimeSpectrum.basicOpen g, (t : A) ∈ x.1.asIdeal.primeCompl)
+    (hs : ∀ x : PrimeSpectrum.basicOpen g, (s : A) ∈ x.val.asIdeal.primeCompl)
+    (ht : ∀ x : PrimeSpectrum.basicOpen g, (t : A) ∈ x.val.asIdeal.primeCompl)
     (h : ∀ x : PrimeSpectrum.basicOpen g,
       LocalizedModule.mk m ⟨(s : A), hs x⟩ = LocalizedModule.mk n ⟨(t : A), ht x⟩) :
     LocalizedModule.mk m s = LocalizedModule.mk n t := by
@@ -129,12 +129,12 @@ theorem away_mk_eq_of_stalks (M : ModuleCat.{v} A) (g : A)
   contrapose hgp
   obtain ⟨u, hu⟩ := LocalizedModule.mk_eq.mp (h ⟨p, hgp⟩)
   rw [PrimeSpectrum.mem_zeroLocus, Set.not_subset]
-  exact ⟨u.1, by simpa [sub_eq_zero, smul_sub, Submonoid.smul_def] using hu, u.2⟩
+  exact ⟨u.val, by simpa [sub_eq_zero, smul_sub, Submonoid.smul_def] using hu, u.property⟩
 
 /-- Locally fractional sections which are equal take equal values at every point. -/
 private theorem moduleSections_apply_congr {M : ModuleCat.{v} A}
     {U : Opens (PrimeSpectrum.Top A)} {s t : Stacks.LocalCohomology.moduleSections M U}
-    (h : s = t) (x : U) : s.1 x = t.1 x :=
+    (h : s = t) (x : U) : s.val x = t.val x :=
   congrFun (congrArg Subtype.val h) x
 
 /-- On a quasi-compact open, a locally fractional section is given by finitely many fractions
@@ -148,20 +148,20 @@ theorem sectionFraction_finite_cover (M : ModuleCat.{v} A)
       ∀ i, (associatedAbPresheaf M).map (homOfLE (ibU i)).op s =
         sectionFraction M (a i) (b i) _ le_rfl := by
   classical
-  choose g hxg igU a H using fun x : U ↦ sectionFraction_exists M U s x.1 x.2
+  choose g hxg igU a H using fun x : U ↦ sectionFraction_exists M U s x.val x.property
   have (i j : U) : LocalizedModule.mk (g i • a j)
       (⟨g i * g j, Submonoid.mem_powers _⟩ : Submonoid.powers (g i * g j)) =
       LocalizedModule.mk (g j • a i) ⟨g i * g j, Submonoid.mem_powers _⟩ := by
     apply away_mk_eq_of_stalks M (g i * g j) _ _
       ⟨g i * g j, Submonoid.mem_powers _⟩
-      ⟨g i * g j, Submonoid.mem_powers _⟩ (fun x ↦ x.2) (fun x ↦ x.2)
+      ⟨g i * g j, Submonoid.mem_powers _⟩ (fun x ↦ x.property) (fun x ↦ x.property)
     intro x
-    have hi : x.1 ∈ PrimeSpectrum.basicOpen (g i) :=
-      (PrimeSpectrum.basicOpen_mul (g i) (g j)).le x.2 |>.1
-    have hj : x.1 ∈ PrimeSpectrum.basicOpen (g j) :=
-      (PrimeSpectrum.basicOpen_mul (g i) (g j)).le x.2 |>.2
-    have Hi := moduleSections_apply_congr (H i) ⟨x.1, hi⟩
-    have Hj := moduleSections_apply_congr (H j) ⟨x.1, hj⟩
+    have hi : x.val ∈ PrimeSpectrum.basicOpen (g i) :=
+      (PrimeSpectrum.basicOpen_mul (g i) (g j)).le x.property |>.1
+    have hj : x.val ∈ PrimeSpectrum.basicOpen (g j) :=
+      (PrimeSpectrum.basicOpen_mul (g i) (g j)).le x.property |>.2
+    have Hi := moduleSections_apply_congr (H i) ⟨x.val, hi⟩
+    have Hj := moduleSections_apply_congr (H j) ⟨x.val, hj⟩
     exact (LocalizedModule.mk_cancel_common_left ⟨g i, hi⟩ ⟨g j, hj⟩ (a j)).trans
       (Hj.trans (Hi.symm.trans
         (LocalizedModule.mk_cancel_common_right ⟨g i, hi⟩ ⟨g j, hj⟩ (a i)).symm))
@@ -171,11 +171,11 @@ theorem sectionFraction_finite_cover (M : ModuleCat.{v} A)
   choose n hn using this
   obtain ⟨t, ht⟩ := hU.elim_finite_subcover
     (fun i ↦ (PrimeSpectrum.basicOpen (g i) : Set (PrimeSpectrum A)))
-    (fun _ ↦ (PrimeSpectrum.basicOpen _).2)
+    (fun _ ↦ (PrimeSpectrum.basicOpen _).is_open')
     (fun x hx ↦ Set.mem_iUnion_of_mem ⟨x, hx⟩ (hxg _))
   let N := (t ×ˢ t).sup fun x ↦ n x.1 x.2 + 1
   refine ⟨t, inferInstance, fun i ↦ g i ^ N • a i, fun i ↦ g i ^ (N + 1),
-    fun x ↦ by simpa using igU x.1, fun x hx ↦ by simpa using ht hx,
+    fun x ↦ by simpa using igU x.val, fun x hx ↦ by simpa using ht hx,
     fun i j ↦ ?_, fun i ↦ ?_⟩
   · dsimp
     convert_to (g i * g ↑j) ^ N • g j • a i = (g i * g ↑j) ^ N • g i • a j
@@ -188,8 +188,8 @@ theorem sectionFraction_finite_cover (M : ModuleCat.{v} A)
     convert! (hn i j).symm using 1 <;> module
   · apply Subtype.ext
     funext x
-    have hx : x.1 ∈ PrimeSpectrum.basicOpen (g i) := by simpa using x.2
-    have Hi := moduleSections_apply_congr (H i) ⟨x.1, hx⟩
+    have hx : x.val ∈ PrimeSpectrum.basicOpen (g i) := by simpa using x.property
+    have Hi := moduleSections_apply_congr (H i) ⟨x.val, hx⟩
     refine Hi.symm.trans (LocalizedModule.mk_eq.mpr ⟨1, ?_⟩)
     simp [Submonoid.smul_def, pow_succ', mul_smul]
 
@@ -217,9 +217,9 @@ theorem sectionFraction_surjective (M : ModuleCat.{v} A) (g : A)
   refine ⟨n, ∑ i, c i • a i, ?_⟩
   apply Subtype.ext
   funext x
-  obtain ⟨i, hi⟩ : ∃ i, x.1 ∈ PrimeSpectrum.basicOpen (b i) := by
-    simpa only [Opens.mem_iSup] using iU x.2
-  have Hi := moduleSections_apply_congr (H i) ⟨x.1, hi⟩
+  obtain ⟨i, hi⟩ : ∃ i, x.val ∈ PrimeSpectrum.basicOpen (b i) := by
+    simpa only [Opens.mem_iSup] using iU x.property
+  have Hi := moduleSections_apply_congr (H i) ⟨x.val, hi⟩
   refine Hi.trans (LocalizedModule.mk_eq.mpr ⟨1, ?_⟩)
   simp_rw [one_smul, Finset.smul_sum, Submonoid.smul_def,
     smul_comm (b i), hab _ i, ← smul_assoc, ← Finset.sum_smul, hc]
@@ -296,9 +296,9 @@ noncomputable def koszulCechFraction {r : ℕ} (f : Fin r → A)
     (fun j ↦ PrimeSpectrum.basicOpen (f j)) i
   let m := (-1 : A) ^ p • t (koszulBasisWedge p i)
   let a := ∏ j, f (i j) ^ (e + 1)
-  have ha (x : U) : a ∈ x.1.asIdeal.primeCompl :=
+  have ha (x : U) : a ∈ x.val.asIdeal.primeCompl :=
     Submonoid.prod_mem _ fun j _ ↦
-      Submonoid.pow_mem _ ((iInf_le (fun j ↦ PrimeSpectrum.basicOpen (f (i j))) j) x.2) _
+      Submonoid.pow_mem _ ((iInf_le (fun j ↦ PrimeSpectrum.basicOpen (f (i j))) j) x.property) _
   exact ⟨fun x ↦ LocalizedModule.mk m ⟨a, ha x⟩,
     TopCat.PrelocalPredicate.sheafifyOf (P := Stacks.LocalCohomology.moduleIsFractionPrelocal M)
       ⟨m, a, fun x ↦ ⟨ha x, rfl⟩⟩⟩
@@ -307,9 +307,9 @@ noncomputable def koszulCechFraction {r : ℕ} (f : Fin r → A)
 locus of any product of powers of the `f (i j)`. -/
 private lemma prod_pow_mem_primeCompl {r q : ℕ} (f : Fin r → A) (i : Fin q → Fin r) (n : ℕ)
     (x : inter (X := PrimeSpectrum.Top A) (fun j ↦ PrimeSpectrum.basicOpen (f j)) i) :
-    ∏ j, f (i j) ^ n ∈ x.1.asIdeal.primeCompl :=
+    ∏ j, f (i j) ^ n ∈ x.val.asIdeal.primeCompl :=
   Submonoid.prod_mem _ fun j _ ↦
-    Submonoid.pow_mem _ ((iInf_le (fun j ↦ PrimeSpectrum.basicOpen (f (i j))) j) x.2) _
+    Submonoid.pow_mem _ ((iInf_le (fun j ↦ PrimeSpectrum.basicOpen (f (i j))) j) x.property) _
 
 private lemma koszulCechFraction_add {r : ℕ} (f : Fin r → A)
     (M : ModuleCat.{v} A) (e p : ℕ)
@@ -319,7 +319,7 @@ private lemma koszulCechFraction_add {r : ℕ} (f : Fin r → A)
       koszulCechFraction f M e p t i + koszulCechFraction f M e p s i := by
   apply Subtype.ext
   funext x
-  let d : x.1.asIdeal.primeCompl := ⟨∏ j, f (i j) ^ (e + 1), prod_pow_mem_primeCompl f i _ x⟩
+  let d : x.val.asIdeal.primeCompl := ⟨∏ j, f (i j) ^ (e + 1), prod_pow_mem_primeCompl f i _ x⟩
   let m := (-1 : A) ^ p • t (koszulBasisWedge p i)
   let n := (-1 : A) ^ p • s (koszulBasisWedge p i)
   change LocalizedModule.mk ((-1 : A) ^ p •
@@ -353,7 +353,7 @@ private lemma koszulCechFraction_map {r : ℕ} (f : Fin r → A)
   funext x
   change LocalizedModule.mk
       ((-1 : A) ^ p • g.hom (t (koszulBasisWedge p i))) _ =
-    IsLocalizedModule.map x.1.asIdeal.primeCompl
+    IsLocalizedModule.map x.val.asIdeal.primeCompl
       (LocalizedModule.mkLinearMap _ M) (LocalizedModule.mkLinearMap _ N) g.hom
       (LocalizedModule.mk
         ((-1 : A) ^ p • t (koszulBasisWedge p i)) _)
@@ -367,23 +367,24 @@ private lemma koszulCechFraction_face_factor {r p : ℕ} (f : Fin r → A)
     ((associatedAbPresheaf M).map
         (homOfLE (inter_le_omit (X := PrimeSpectrum.Top A)
           (fun k ↦ PrimeSpectrum.basicOpen (f k)) i j)).op
-        (koszulCechFraction f M e p t (i ∘ j.succAbove))).1 x =
-      f (i j) ^ (e + 1) • LocalizedModule.mk (S := x.1.asIdeal.primeCompl)
+        (koszulCechFraction f M e p t (i ∘ j.succAbove))).val x =
+      f (i j) ^ (e + 1) • LocalizedModule.mk (S := x.val.asIdeal.primeCompl)
         ((-1 : A) ^ p • t (koszulBasisWedge p (i ∘ j.succAbove)))
         ⟨∏ k, f (i k) ^ (e + 1), prod_pow_mem_primeCompl f i _ x⟩ := by
   let U : Fin (p + 2) → Opens (PrimeSpectrum.Top A) :=
     fun k ↦ PrimeSpectrum.basicOpen (f (i k))
   let dface := ∏ k, f ((i ∘ j.succAbove) k) ^ (e + 1)
   let dfull := ∏ k, f (i k) ^ (e + 1)
-  have ha : f (i j) ^ (e + 1) ∈ x.1.asIdeal.primeCompl := Submonoid.pow_mem _ ((iInf_le U j) x.2) _
-  have hb : dface ∈ x.1.asIdeal.primeCompl :=
-    Submonoid.prod_mem _ fun k _ ↦ Submonoid.pow_mem _ ((iInf_le U (j.succAbove k)) x.2) _
-  have hd : dfull ∈ x.1.asIdeal.primeCompl := prod_pow_mem_primeCompl f i _ x
+  have ha : f (i j) ^ (e + 1) ∈ x.val.asIdeal.primeCompl :=
+      Submonoid.pow_mem _ ((iInf_le U j) x.property) _
+  have hb : dface ∈ x.val.asIdeal.primeCompl :=
+    Submonoid.prod_mem _ fun k _ ↦ Submonoid.pow_mem _ ((iInf_le U (j.succAbove k)) x.property) _
+  have hd : dfull ∈ x.val.asIdeal.primeCompl := prod_pow_mem_primeCompl f i _ x
   have hden : dfull = f (i j) ^ (e + 1) * dface := by
     dsimp [dfull, dface]
     simpa only [Function.comp_def] using
       Fin.prod_univ_succAbove (fun k ↦ f (i k) ^ (e + 1)) j
-  have hden' : (⟨dfull, hd⟩ : x.1.asIdeal.primeCompl) =
+  have hden' : (⟨dfull, hd⟩ : x.val.asIdeal.primeCompl) =
       ⟨f (i j) ^ (e + 1), ha⟩ * ⟨dface, hb⟩ :=
     Subtype.ext hden
   let m := (-1 : A) ^ p • t (koszulBasisWedge p (i ∘ j.succAbove))
@@ -553,7 +554,7 @@ private lemma koszulCechFraction_swap {r p : ℕ} (f : Fin r → A)
   simp only [permIso]
   change LocalizedModule.mk
       ((-1 : A) ^ p • t (koszulBasisWedge p (i ∘ Equiv.swap j k))) _ =
-    - (koszulCechFraction f M e p t i).1 ((eqToHom hopen) x)
+    - (koszulCechFraction f M e p t i).val ((eqToHom hopen) x)
   rw [hnum]
   simp only [LocalizedModule.mk_neg]
   rw [neg_inj]
@@ -574,15 +575,15 @@ private lemma koszulCechFraction_transition {r : ℕ} (f : Fin r → A)
   funext x
   let b : A := ∏ j, f (i j)
   let d : A := ∏ j, f (i j) ^ (e + 1)
-  have hb : b ∈ x.1.asIdeal.primeCompl := by simpa using prod_pow_mem_primeCompl f i 1 x
-  have hd : d ∈ x.1.asIdeal.primeCompl := prod_pow_mem_primeCompl f i _ x
+  have hb : b ∈ x.val.asIdeal.primeCompl := by simpa using prod_pow_mem_primeCompl f i 1 x
+  have hd : d ∈ x.val.asIdeal.primeCompl := prod_pow_mem_primeCompl f i _ x
   have hden : (∏ j, f (i j) ^ (e + 1 + 1)) = b * d := by
     dsimp [b, d]
     simp only [pow_succ]
     rw [Finset.prod_mul_distrib]
     ring
   have hden' : (⟨∏ j, f (i j) ^ (e + 1 + 1), by rw [hden]; exact Submonoid.mul_mem _ hb hd⟩ :
-      x.1.asIdeal.primeCompl) = ⟨b, hb⟩ * ⟨d, hd⟩ :=
+      x.val.asIdeal.primeCompl) = ⟨b, hb⟩ * ⟨d, hd⟩ :=
     Subtype.ext hden
   change LocalizedModule.mk ((-1 : A) ^ p • t (koszulBasisWedge p i)) ⟨d, hd⟩ =
     LocalizedModule.mk
@@ -638,8 +639,8 @@ noncomputable def koszulStageMap {r : ℕ} (f : Fin r → A)
     apply Subtype.ext
     funext x
     let ev : Stacks.LocalCohomology.moduleSections M (inter
-        (fun j ↦ PrimeSpectrum.basicOpen (f j)) i) →+ LocalizedModule x.1.asIdeal.primeCompl M :=
-      { toFun := fun s ↦ s.1 x
+        (fun j ↦ PrimeSpectrum.basicOpen (f j)) i) →+ LocalizedModule x.val.asIdeal.primeCompl M :=
+      { toFun := fun s ↦ s.val x
         map_zero' := rfl
         map_add' := fun _ _ ↦ rfl }
     change ev (∑ j : Fin (p + 2), (-1 : ℤ) ^ j.val •
@@ -650,7 +651,7 @@ noncomputable def koszulStageMap {r : ℕ} (f : Fin r → A)
     change (∑ j : Fin (p + 2), (-1 : ℤ) ^ j.val •
       ((associatedAbPresheaf M).map
         (homOfLE (inter_le_omit _ i j)).op
-        (koszulCechFraction f M e p t (i ∘ j.succAbove))).1 x) =
+        (koszulCechFraction f M e p t (i ∘ j.succAbove))).val x) =
       LocalizedModule.mk ((-1 : A) ^ (p + 1) •
         t (((koszulIdealComplexPower f e).d (p + 1) p).hom
           (koszulBasisWedge (p + 1) i))) _
@@ -716,7 +717,7 @@ private lemma koszulHomDiagram_map_wedge {r : ℕ} (f : Fin r → A)
 private noncomputable def orderedIndexEquiv (r p : ℕ) :
     OrdIndex (I := Fin r) p ≃ Set.powersetCard (Fin r) (p + 1) :=
   (show OrdIndex (I := Fin r) p ≃ (Fin (p + 1) ↪o Fin r) from
-    { toFun := fun i ↦ OrderEmbedding.ofStrictMono i.1 i.2
+    { toFun := fun i ↦ OrderEmbedding.ofStrictMono i.val i.property
       invFun := fun i ↦ ⟨i, i.strictMono⟩
       left_inv := fun _ ↦ rfl
       right_inv := fun _ ↦ rfl }).trans Set.powersetCard.ofFinEmbEquiv
@@ -726,7 +727,7 @@ private noncomputable def orderedExteriorBasis (r p : ℕ) :
   (Stacks.RegularSequence.wedgeBasis A r (p + 1)).reindex (orderedIndexEquiv r p).symm
 
 private lemma orderedExteriorBasis_apply {r p : ℕ} (i : OrdIndex (I := Fin r) p) :
-    orderedExteriorBasis (A := A) r p i = koszulBasisWedge p i.1 := by
+    orderedExteriorBasis (A := A) r p i = koszulBasisWedge p i.val := by
   rw [orderedExteriorBasis, Module.Basis.reindex_apply, Equiv.symm_symm,
     Stacks.RegularSequence.wedgeBasis_apply]
   simp only [orderedIndexEquiv, Equiv.trans_apply, Equiv.symm_apply_apply]
@@ -736,7 +737,7 @@ private lemma orderedExteriorBasis_apply {r p : ℕ} (i : OrdIndex (I := Fin r) 
 private lemma alternating_ext_ordered {r p : ℕ} (f : Fin r → A) (M : ModuleCat.{v} A)
     {s t : alternatingSubgroup (X := PrimeSpectrum.Top A)
       (fun i ↦ PrimeSpectrum.basicOpen (f i)) (associatedAbPresheaf M) p}
-    (h : ∀ i : OrdIndex (I := Fin r) p, s.1 i.1 = t.1 i.1) : s = t :=
+    (h : ∀ i : OrdIndex (I := Fin r) p, s.val i.val = t.val i.val) : s = t :=
   (cAddEquiv (X := PrimeSpectrum.Top A) (fun i ↦ PrimeSpectrum.basicOpen (f i))
     (associatedAbPresheaf M) p).symm.injective (funext h)
 
@@ -782,13 +783,15 @@ private lemma koszulCechFraction_eq_zero {r p : ℕ} (f : Fin r → A)
       (⟨g ^ (e + 1), e + 1, rfl⟩ : Submonoid.powers g) = 0 := by
     rw [← LocalizedModule.zero_mk (1 : Submonoid.powers g)]
     apply away_mk_eq_of_stalks M g _ _ ⟨g ^ (e + 1), e + 1, rfl⟩ 1
-      (fun x ↦ pow_mem (S := x.1.asIdeal.primeCompl) (show g ∈ x.1.asIdeal.primeCompl from x.2) _)
-      (fun x ↦ x.1.asIdeal.primeCompl.one_mem)
+      (fun x ↦
+          pow_mem (S := x.val.asIdeal.primeCompl)
+          (show g ∈ x.val.asIdeal.primeCompl from x.property) _)
+      (fun x ↦ x.val.asIdeal.primeCompl.one_mem)
     intro x
-    have hx : x.1 ∈ inter (X := PrimeSpectrum.Top A)
+    have hx : x.val ∈ inter (X := PrimeSpectrum.Top A)
         (fun j ↦ PrimeSpectrum.basicOpen (f j)) i :=
-      (inter_basicOpen f i).ge x.2
-    have H := moduleSections_apply_congr h ⟨x.1, hx⟩
+      (inter_basicOpen f i).ge x.property
+    have H := moduleSections_apply_congr h ⟨x.val, hx⟩
     change LocalizedModule.mk ((-1 : A) ^ p • t (koszulBasisWedge p i))
       ⟨∏ j, f (i j) ^ (e + 1), _⟩ = 0 at H
     simpa only [Finset.prod_pow, LocalizedModule.zero_mk] using H
@@ -811,9 +814,9 @@ theorem koszulStageComponent_eventually_zero {r : ℕ} (f : Fin r → A)
   classical
   let I := OrdIndex (I := Fin r) p
   let : Fintype I := Fintype.ofFinite I
-  have hk (i : I) : ∃ k, (∏ j, f (i.1 j)) ^ k • t (koszulBasisWedge p i.1) = 0 :=
-    koszulCechFraction_eq_zero f M e t i.1
-      (congrArg (fun s ↦ s.1 i.1) h)
+  have hk (i : I) : ∃ k, (∏ j, f (i.val j)) ^ k • t (koszulBasisWedge p i.val) = 0 :=
+    koszulCechFraction_eq_zero f M e t i.val
+      (congrArg (fun s ↦ s.val i.val) h)
   choose k hk using hk
   let N := ∑ i, k i
   refine ⟨N, ?_⟩
@@ -821,8 +824,8 @@ theorem koszulStageComponent_eventually_zero {r : ℕ} (f : Fin r → A)
   intro i
   have hN : k i ≤ N := Finset.single_le_sum (fun _ _ ↦ Nat.zero_le _) (Finset.mem_univ i)
   rw [orderedExteriorBasis_apply]
-  refine (koszulHomDiagram_map_wedge f M e N p t i.1).trans ?_
-  change (∏ j, f (i.1 j)) ^ N • t (koszulBasisWedge p i.1) = 0
+  refine (koszulHomDiagram_map_wedge f M e N p t i.val).trans ?_
+  change (∏ j, f (i.val j)) ^ N • t (koszulBasisWedge p i.val) = 0
   rw [← Nat.sub_add_cancel hN, pow_add, mul_smul, hk, smul_zero]
 
 /-- Every alternating Čech cochain comes from a linear form at some stage of the direct
@@ -835,19 +838,19 @@ theorem koszulStageComponent_jointly_surjective {r : ℕ} (f : Fin r → A)
   classical
   let I := OrdIndex (I := Fin r) p
   let : Fintype I := Fintype.ofFinite I
-  choose e m hm using fun i : I ↦ tupleFraction_surjective f M i.1 (s.1 i.1)
+  choose e m hm using fun i : I ↦ tupleFraction_surjective f M i.val (s.val i.val)
   let N := ∑ i, e i
   let t : (⋀[A]^(p + 1) (Fin r → A)) →ₗ[A] M :=
     (orderedExteriorBasis (A := A) r p).constr A
-      (fun i ↦ (-1 : A) ^ p • ((∏ j, f (i.1 j)) ^ (N - e i) • m i))
+      (fun i ↦ (-1 : A) ^ p • ((∏ j, f (i.val j)) ^ (N - e i) • m i))
   refine ⟨N, t, alternating_ext_ordered f M fun i ↦ ?_⟩
-  change koszulCechFraction f M N p t i.1 = s.1 i.1
+  change koszulCechFraction f M N p t i.val = s.val i.val
   rw [hm]
   apply Subtype.ext; funext x
-  have ht : t (koszulBasisWedge p i.1) =
-      (-1 : A) ^ p • ((∏ j, f (i.1 j)) ^ (N - e i) • m i) := by
+  have ht : t (koszulBasisWedge p i.val) =
+      (-1 : A) ^ p • ((∏ j, f (i.val j)) ^ (N - e i) • m i) := by
     rw [← orderedExteriorBasis_apply, Module.Basis.constr_basis]
-  change LocalizedModule.mk ((-1 : A) ^ p • t (koszulBasisWedge p i.1)) _ =
+  change LocalizedModule.mk ((-1 : A) ^ p • t (koszulBasisWedge p i.val)) _ =
     LocalizedModule.mk (m i) _
   rw [ht, smul_smul, ← mul_pow]
   simp only [neg_mul, one_mul, neg_neg, one_pow, one_smul]
@@ -924,11 +927,11 @@ value `(-1)^p t([i₀, …, iₚ]) / ∏ⱼ f(iⱼ)^(e+1)` at the tuple `i`. -/
 theorem alternatingCechComplexIso_ι_apply {r : ℕ} (f : Fin r → A) (M : ModuleCat.{v} A)
     (e p : ℕ) (t : (koszulIdealComplexPower f e).X p →ₗ[A] M) (i : Fin (p + 1) → Fin r) :
     (((colimit.ι (koszulHomDiagram f M) e ≫
-        (alternatingCechComplexIso f M).hom).f p) t).1 i =
+        (alternatingCechComplexIso f M).hom).f p) t).val i =
       koszulCechFraction f M e p t i :=
   congrArg
     (fun φ : koszulHomComplex (koszulIdealComplexPower f e) M ⟶
-      moduleAlternatingCechComplex f M ↦ ((φ.f p) t).1 i)
+      moduleAlternatingCechComplex f M ↦ ((φ.f p) t).val i)
     (colimit_ι_alternatingCechComplexIso_hom f M e)
 
 end Koszul

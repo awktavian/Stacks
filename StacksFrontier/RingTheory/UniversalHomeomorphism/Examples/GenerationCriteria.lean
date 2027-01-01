@@ -197,7 +197,7 @@ private theorem subsingleton_primeSpectrum_of_adjoin_eq_top {k A : Type*} [Field
   refine ⟨fun 𝔫₁ 𝔫₂ => ?_⟩
   have hnt : Nontrivial A :=
     nontrivial_of_ne 0 1 fun h =>
-      𝔫₁.2.ne_top ((Ideal.eq_top_iff_one _).mpr (h ▸ Submodule.zero_mem _))
+      𝔫₁.isPrime.ne_top ((Ideal.eq_top_iff_one _).mpr (h ▸ Submodule.zero_mem _))
   have : ExpChar k (ringExpChar k) := ringExpChar.expChar k
   have : ExpChar A (ringExpChar k) :=
     expChar_of_injective_algebraMap (algebraMap k A).injective (ringExpChar k)
@@ -209,7 +209,7 @@ private theorem subsingleton_primeSpectrum_of_adjoin_eq_top {k A : Type*} [Field
     rcases eq_or_ne c 0 with rfl | hc0
     · exact ⟨ringExpChar k ^ N, by rw [← hc, map_zero]; exact Submodule.zero_mem _⟩
     · exact absurd (hc ▸ Ideal.pow_mem_of_mem _ hx _ (pow_pos (expChar_pos k (ringExpChar k)) N))
-        (fun hmem => 𝔫.2.ne_top ((Ideal.eq_top_of_isUnit_mem _ hmem
+        (fun hmem => 𝔫.isPrime.ne_top ((Ideal.eq_top_of_isUnit_mem _ hmem
           ((isUnit_iff_ne_zero.mpr hc0).map (algebraMap k A)))))
   exact PrimeSpectrum.ext ((key 𝔫₁).trans (key 𝔫₂).symm)
 

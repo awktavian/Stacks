@@ -59,8 +59,8 @@ each component and the exactness of the module inverse image a theorem rather th
 hypothesis.
 
 **Universes.**  The two ringed topoi are at the shape forced by Stacks 05VD: writing
-`RingedTopos.{v₁, u₁, w₁}` for morphisms, objects and sections, the target is
-`RingedTopos.{v', u', max u' v'}` and the source is `RingedTopos.{v, max u v, max u v}`.  The
+`RingedSite.{u₁, v₁, w₁}` for objects, morphisms and sections, the target is
+`RingedSite.{u', v', max u' v'}` and the source is `RingedSite.{max u v, v, max u v}`.  The
 narrowing is inherited from `isFlat_inverseImageModules_of_isFlat`, whose own forcings are
 recorded in `StacksFrontier/Algebra/Category/ModuleCat/Sheaf/PullbackFlatInverseImage.lean`; the
 change-of-rings step adds none of its own, being stated for a site whose object and section
@@ -86,7 +86,7 @@ namespace Stacks.Sheaves.RingedToposModules
 
 open Stacks.Sheaves.ToposPushforward (inverseImageRingSheaf)
 
-variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
+variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w'}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
   [X.J.HasSheafCompose (forget RingCat.{w})]
@@ -99,14 +99,13 @@ variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
   [HasSheafify X.J (Type w)] [HasSheafify Y.J (Type w')]
   (f : RingedToposHom X Y)
 
-/-- Extension of scalars along the structure map of a morphism of ringed topoi is additive.  It
-is the change-of-rings functor of Stacks 03CZ for the comm-ring-sheaf form of `f♯`
-(`extendScalarsFSharp_eq_changeOfRings`), which is additive because its composite with the
-underlying-abelian-sheaf functor is a tensor product.  Without this the statements below cannot
-be written: `ShortComplex.map` asks the functor to preserve zero morphisms. -/
-instance extendScalarsFSharp_additive : (extendScalarsFSharp f).Additive := by
-  rw [extendScalarsFSharp_eq_changeOfRings f]
-  exact Stacks.FlatChangeOfRings.extendScalars_additive (fSharpCommRingSheaf f)
+/-- Extension of scalars along the structure map of a morphism of ringed topoi is additive,
+being left adjoint to restriction of scalars
+(`Stacks.Sheaves.RingedToposModules.RingedToposHom.extendRestrictScalarsFSharpAdjunction`).
+Without this the statements below cannot be written: `ShortComplex.map` asks the functor to
+preserve zero morphisms. -/
+instance extendScalarsFSharp_additive : (extendScalarsFSharp f).Additive :=
+  f.extendRestrictScalarsFSharpAdjunction.left_adjoint_additive
 
 omit [X.J.HasSheafCompose (forget AddCommGrpCat.{w})]
   [Y.J.HasSheafCompose (forget AddCommGrpCat.{w'})]
@@ -117,16 +116,26 @@ Extension of scalars along `f♯ : f⁻¹O_D ⟶ O_C` carries a short exact sequ
 `f⁻¹O_D`-modules whose third term is flat to a short exact sequence of sheaves of
 `O_C`-modules.
 
-This is `Stacks.Sheaves.ChangeOfRings.shortExact_map_changeOfRings` read through
-`extendScalarsFSharp_eq_changeOfRings`, which says the two spellings of extension of scalars
-along `f♯` are the same functor. -/
+This is `Stacks.FlatChangeOfRings.shortExact_map_extendScalars` read through
+`extendScalarsFSharpIsoChangeOfRings`, which says the two spellings of extension of scalars
+along `f♯` are isomorphic functors. -/
 theorem shortExact_map_extendScalarsFSharp
     (T : ShortComplex (SheafOfModules.{w}
       (inverseImageRingSheaf f.toToposHom (Stacks.SheafOfModules.Tensor.ringSheaf Y.O))))
     (hT : T.ShortExact)
     (hflat : Stacks.SheafOfModules.IsFlat (O := inverseImageStructureCommRingSheaf f) T.X₃) :
     (T.map (extendScalarsFSharp f)).ShortExact :=
-  Stacks.FlatChangeOfRings.shortExact_map_extendScalars (fSharpCommRingSheaf f) T hT hflat
+  -- The isomorphism of short complexes is assembled from the components of the comparison: as
+  -- `ShortComplex.mapNatIso` it would need instance search to see that
+  -- `Stacks.FlatChangeOfRings.extendScalars` preserves zero morphisms at the spelling of the
+  -- source of `T`, which it does not.
+  ShortComplex.shortExact_of_iso
+    (ShortComplex.isoMk ((extendScalarsFSharpIsoChangeOfRings f).symm.app T.X₁)
+      ((extendScalarsFSharpIsoChangeOfRings f).symm.app T.X₂)
+      ((extendScalarsFSharpIsoChangeOfRings f).symm.app T.X₃)
+      ((extendScalarsFSharpIsoChangeOfRings f).inv.naturality T.f).symm
+      ((extendScalarsFSharpIsoChangeOfRings f).inv.naturality T.g).symm)
+    (Stacks.FlatChangeOfRings.shortExact_map_extendScalars (fSharpCommRingSheaf f) T hT hflat)
 
 /-- **Stacks Project, Tag 0G6R.**  Let `(f, f♯) : (Sh(C), O_C) ⟶ (Sh(D), O_D)` be a morphism of
 ringed topoi and let `0 → F → G → H → 0` be a short exact sequence of sheaves of `O_D`-modules

@@ -116,7 +116,6 @@ end
 
 section
 
-set_option backward.isDefEq.respectTransparency false
 open TensorProduct PrimeSpectrum
 
 universe u v
@@ -293,9 +292,9 @@ private lemma fibersHaveProperty_iff_pointProperty
     intro r _
     let q0 := (PrimeSpectrum.primesOverOrderIsoFiber A B p).symm
       (⟨r, inferInstance⟩ : PrimeSpectrum (p.Fiber B))
-    let q : Ideal B := q0.1
-    have : q.IsPrime := q0.2.1
-    have : q.LiesOver p := q0.2.2
+    let q : Ideal B := q0.val
+    have : q.IsPrime := q0.property.1
+    have : q.LiesOver p := q0.property.2
     let : Algebra (Localization.AtPrime p) (Localization.AtPrime q) :=
       Localization.AtPrime.algebraOfLiesOver p q
     let : Algebra (p.Fiber B) (p.Fiber (Localization.AtPrime q)) :=
@@ -530,7 +529,7 @@ private noncomputable def atPrimeAlgebraOfLe (h : p ≤ m) :
   (IsLocalization.lift (S := Localization.AtPrime m) (M := m.primeCompl)
     (g := algebraMap R (Localization.AtPrime p)) (fun x ↦ by
       exact (IsLocalization.map_units (M := p.primeCompl) (Localization.AtPrime p)
-        ⟨x.1, fun hx ↦ x.2 (h hx)⟩))).toAlgebra
+        ⟨x.val, fun hx ↦ x.property (h hx)⟩))).toAlgebra
 
 private lemma atPrimeIsScalarTower (h : p ≤ m) :
     letI : Algebra (Localization.AtPrime m) (Localization.AtPrime p) :=
@@ -544,7 +543,7 @@ private lemma atPrimeIsScalarTower (h : p ≤ m) :
   let hg : ∀ y : m.primeCompl,
       IsUnit (algebraMap R (Localization.AtPrime p) y) := fun y ↦
     IsLocalization.map_units (M := p.primeCompl) (Localization.AtPrime p)
-      ⟨y.1, fun hy ↦ y.2 (h hy)⟩
+      ⟨y.val, fun hy ↦ y.property (h hy)⟩
   change (algebraMap R (Localization.AtPrime p)) x =
     (IsLocalization.lift (S := Localization.AtPrime m) (g :=
       algebraMap R (Localization.AtPrime p)) hg)

@@ -493,7 +493,7 @@ theorem weightComponent_le_weightForms (g : ℤ) (p : ℕ) :
     weightComponent R A g p ≤ weightForms R A g p := by
   rw [weightComponent, gradedDifferentialFormComponent_le_iff]
   intro degree a hg
-  choose c hc using fun i ↦ exists_single_of_mem_weightGrading R A (a i).2
+  choose c hc using fun i ↦ exists_single_of_mem_weightGrading R A (a i).property
   have hsum : g = degree 0 + ∑ i : Fin p, degree i.succ := by rw [hg, Fin.sum_univ_succ]
   rw [hsum]
   simp only [← hc]
@@ -740,7 +740,7 @@ theorem deRhamDifferentialWeightZero_comp_self (p : ℕ) :
     (deRhamDifferentialWeightZero R A (p + 1)).comp (deRhamDifferentialWeightZero R A p) = 0 :=
   LinearMap.ext fun x ↦ by
     refine Subtype.ext ?_
-    exact deRhamDifferential_comp_self (A := R) p x.1
+    exact deRhamDifferential_comp_self (A := R) p x.val
 
 /-- **The weight-zero de Rham complex** `Ω^•_{A[T;T⁻¹]/R,0}`: the subcomplex of
 `Ω^•_{A[T;T⁻¹]/R}` of the forms of weight zero for the grading of `A[T;T⁻¹]` by `T`-exponent. -/
@@ -843,11 +843,11 @@ def residueHom : deRhamComplexWeightZero R A ⟶ deRhamComplexShift R A :=
         ext x
         simp only [deRhamComplexWeightZero_d, show residueF R A 0 = 0 from rfl,
           Limits.zero_comp]
-        exact (residue_deRhamDifferential_zero R A x.2).symm
+        exact (residue_deRhamDifferential_zero R A x.property).symm
     | succ q =>
         ext x
         simp only [deRhamComplexWeightZero_d, deRhamComplexShift_d_succ]
-        exact (residue_deRhamDifferential R A q x.2).symm
+        exact (residue_deRhamDifferential R A q x.property).symm
 
 /-- The residue map of complexes is the residue in every positive degree. -/
 @[simp]
@@ -894,7 +894,7 @@ theorem shortExact_map_eval_residueShortComplex (p : ℕ) :
       refine { exact := ?_, mono_f := ?_, epi_g := ?_ }
       · rw [ShortComplex.moduleCat_exact_iff]
         intro x _
-        obtain ⟨ω', hω'⟩ := exists_of_mem_weightComponent_zero R A x.2
+        obtain ⟨ω', hω'⟩ := exists_of_mem_weightComponent_zero R A x.property
         exact ⟨ω', Subtype.ext hω'.symm⟩
       · exact (ModuleCat.mono_iff_injective _).mpr (injective_incl_f R A 0)
       · exact ⟨fun g h _ ↦ (Limits.isZero_zero (ModuleCat.{u} R)).eq_of_src g h⟩
@@ -902,9 +902,9 @@ theorem shortExact_map_eval_residueShortComplex (p : ℕ) :
       refine { exact := ?_, mono_f := ?_, epi_g := ?_ }
       · rw [ShortComplex.moduleCat_exact_iff]
         intro x hx
-        obtain ⟨ω', ω, hx'⟩ := exists_of_mem_weightComponent_succ R A x.2
+        obtain ⟨ω', ω, hx'⟩ := exists_of_mem_weightComponent_succ R A x.property
         have hω : ω = 0 := by
-          have hres : residue R A q x.1 = 0 := hx
+          have hres : residue R A q x.val = 0 := hx
           rw [hx', residue_mapExteriorPower_add_wedgeLeft] at hres
           exact hres
         refine ⟨ω', Subtype.ext ?_⟩

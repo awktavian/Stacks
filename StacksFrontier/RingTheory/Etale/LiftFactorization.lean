@@ -156,9 +156,9 @@ theorem exists_etale_lift_of_isCoprime_factorization
   obtain ⟨h, hh⟩ := Ideal.Quotient.mk_surjective e
   let A' := Localization.Away h
   let g' : Polynomial A' :=
-    (UniversalCoprimeFactorizationRing.factor₁ n m rfl p).1.map (algebraMap B A')
+    (UniversalCoprimeFactorizationRing.factor₁ n m rfl p).val.map (algebraMap B A')
   let h' : Polynomial A' :=
-    (UniversalCoprimeFactorizationRing.factor₂ n m rfl p).1.map (algebraMap B A')
+    (UniversalCoprimeFactorizationRing.factor₂ n m rfl p).val.map (algebraMap B A')
   let K : Ideal A' := I.map (algebraMap A A')
   let D := A' ⧸ K
   let k : A ⧸ I →+* D := Ideal.quotientMap K (algebraMap A A') Ideal.le_comap_map
@@ -253,15 +253,15 @@ theorem exists_etale_lift_of_isCoprime_factorization
   have hφ := (UniversalCoprimeFactorizationRing.homEquiv (A ⧸ I) n m rfl p).apply_symm_apply
     ⟨⟨.mk gbar hgbar rfl, .mk hbar hhbar rfl⟩, by simpa [p] using hfac.symm, hcoprime⟩
   have hgφ :
-      (UniversalCoprimeFactorizationRing.factor₁ n m rfl p).1.map φ.toRingHom = gbar :=
+      (UniversalCoprimeFactorizationRing.factor₁ n m rfl p).val.map φ.toRingHom = gbar :=
     (congrArg Subtype.val (UniversalCoprimeFactorizationRing.homEquiv_comp_fst
       B n m rfl p (AlgHom.id A B) φ)).symm.trans
-      (congrArg (fun z => z.1.1.1) hφ)
+      (congrArg (fun z => z.val.1.val) hφ)
   have hhφ :
-      (UniversalCoprimeFactorizationRing.factor₂ n m rfl p).1.map φ.toRingHom = hbar :=
+      (UniversalCoprimeFactorizationRing.factor₂ n m rfl p).val.map φ.toRingHom = hbar :=
     (congrArg Subtype.val (UniversalCoprimeFactorizationRing.homEquiv_comp_snd
       B n m rfl p (AlgHom.id A B) φ)).symm.trans
-      (congrArg (fun z => z.1.2.1) hφ)
+      (congrArg (fun z => z.val.2.val) hφ)
   refine ⟨A', inferInstance, inferInstance, g', h', ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · exact Algebra.Etale.comp A B A'
   · exact ⟨fun _ _ H => by
@@ -570,7 +570,7 @@ private theorem not_isUnit_of_map_eq_quadratic {R : Type*} [CommRing R]
       (2 * Polynomial.X ^ 2 + 2 * Polynomial.X + 1)) : ¬ IsUnit g := by
   intro hu
   apply not_isUnit_of_coeff_two_sub_two_mem (g.map f) _ (hu.map (Polynomial.mapRingHom f))
-  have hc := congrArg (fun p => Polynomial.coeff p 2) hg
+  have hc := congrArg (fun p : Polynomial (R ⧸ Ideal.span {(4 : R)}) => p.coeff 2) hg
   rw [Polynomial.coeff_map, coeff_two_quadratic] at hc
   have hm : g.coeff 2 - 2 ∈ Ideal.span {(4 : R)} := by
     apply Ideal.Quotient.eq_zero_iff_mem.mp

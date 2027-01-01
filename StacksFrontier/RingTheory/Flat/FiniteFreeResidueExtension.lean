@@ -277,7 +277,7 @@ theorem exists_monic_lift_minpoly.{u, v} (R : Type u) [CommRing R] (p : Ideal R)
   set c : K := algebraMap D K s with hc_def
   have hc_ne : c ≠ 0 := by
     rw [hc_def]
-    exact IsFractionRing.to_map_ne_zero_of_mem_nonZeroDivisors b.2
+    exact IsFractionRing.to_map_ne_zero_of_mem_nonZeroDivisors b.property
   set β := algebraMap K L c * α with hβ_def
   have hβint : IsIntegral K β := IsIntegral.mul isIntegral_algebraMap hα
   have hmin_β : minpoly K β = m.scaleRoots c := by

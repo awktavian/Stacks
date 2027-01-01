@@ -52,7 +52,7 @@ theorem exists_algHom_field_trdeg_residueField_le (K A : Type u) [Field K] [Comm
   have hρφ : ρ.comp (MvPolynomial.aeval y) = MvPolynomial.aeval x := by
     ext i
     simp [ρ, ← hy i]
-  have hunit : ∀ p : nonZeroDivisors P, IsUnit (MvPolynomial.aeval (R := K) y p.1) := by
+  have hunit : ∀ p : nonZeroDivisors P, IsUnit (MvPolynomial.aeval (R := K) y p.val) := by
     rintro ⟨p, hp⟩
     rw [← residue_ne_zero_iff_isUnit]
     intro h0

@@ -42,7 +42,6 @@ attribute [local instance] HasDerivedCategory.standard
 universe u v w w'
 
 set_option maxRecDepth 4096
-set_option synthInstance.maxHeartbeats 200000
 
 namespace Stacks.DerivedTensorHomDiagonal
 
@@ -151,6 +150,8 @@ private lemma postcomp_quasiIso_of_isKProjective {R : Type u} [CommRing R]
     StacksDraft.DerivedHom.Construction.homClassesMap_postcomp_toHom] using
     (hP _ hf).comp (CohomologyClass.toHom_bijective P L n)
 
+set_option synthInstance.maxHeartbeats 200000 in
+-- formerly a file-wide option; which declarations need it was not determined
 set_option backward.isDefEq.respectTransparency false in
 private lemma homCxMap_eq_precomp_postcomp {R : Type u} [CommRing R]
     (P P' L L' : C R) (f : P' ⟶ P) (g : L ⟶ L') :
@@ -163,13 +164,12 @@ private lemma homCxMap_eq_precomp_postcomp {R : Type u} [CommRing R]
   intro z
   apply Cochain.ext
   intro p q hpq
-  show (Stacks.HomComplex.TensorHomComparison.HomCxMapDeg P P' L L' f g n z).v p q hpq =
+  change (Stacks.HomComplex.TensorHomComparison.HomCxMapDeg P P' L L' f g n z).v p q hpq =
     (((Cochain.ofHom f).comp z (zero_add n)).comp (Cochain.ofHom g) (add_zero n)).v p q hpq
   rw [Stacks.HomComplex.TensorHomComparison.HomCxMapDeg_v]
   simp only [Cochain.comp_zero_cochain_v, Cochain.zero_cochain_comp_v,
     Cochain.ofHom_v, Category.assoc]
 
-set_option backward.isDefEq.respectTransparency false in
 private lemma homCxMap_id_left {R : Type u} [CommRing R]
     (P L L' : C R) (g : L ⟶ L') :
     Stacks.HomComplex.TensorHomComparison.HomCxMap P P L L' (𝟙 P) g =
@@ -205,10 +205,10 @@ private lemma Q_homCxMap_eq {R : Type u} [CommRing R]
       DerivedCategory.Q.map (Stacks.HomComplex.TensorHomComparison.HomCxMap P P L L' (𝟙 P) g) := by
   let F := homTargetFunctor P ⋙ DerivedCategory.Q (C := ModuleCat R)
   let e := Localization.fac F (homTargetFunctor_inverts P) DerivedCategory.Q
-  show F.map f = F.map g
+  change F.map f = F.map g
   apply (cancel_epi (e.hom.app L)).1
   rw [← e.hom.naturality f, ← e.hom.naturality g]
-  show (Localization.lift F (homTargetFunctor_inverts P) DerivedCategory.Q).map
+  change (Localization.lift F (homTargetFunctor_inverts P) DerivedCategory.Q).map
       (DerivedCategory.Q.map f) ≫ _ =
     (Localization.lift F (homTargetFunctor_inverts P) DerivedCategory.Q).map
       (DerivedCategory.Q.map g) ≫ _
@@ -265,7 +265,6 @@ private lemma homIso_naturality {R : Type u} [CommRing R]
   rw [homCxMap_eq_precomp_postcomp]
   exact (StacksDraft.DerivedHom.derivedHomAdjunction (R := R)).homIso_naturality f g
 
-set_option backward.isDefEq.respectTransparency false in
 private lemma comparisonIso_eq_homIso {R : Type u} [CommRing R]
     [HasDerivedCategory.{w} (ModuleCat.{u} R)] (P I : C R)
     [P.IsKProjective] [I.IsKInjective] :
@@ -279,7 +278,6 @@ private lemma comparisonIso_eq_homIso {R : Type u} [CommRing R]
   simpa only [DerivedCategory.Q.map_id P, op_id] using
     homIso_naturality (𝟙 P) (injectiveResolution I).ι
 
-set_option backward.isDefEq.respectTransparency false in
 private lemma comparisonIso_naturality {R : Type u} [CommRing R]
     [HasDerivedCategory.{w} (ModuleCat.{u} R)] (P P' L L' : C R)
     [P.IsKProjective] [P'.IsKProjective] (f : P' ⟶ P) (g : L ⟶ L') :
@@ -316,7 +314,7 @@ private lemma comparisonIso_naturality {R : Type u} [CommRing R]
     rw [← Functor.map_comp, ← Functor.map_comp]
     congr 1
     refine Prod.ext (by simp) ?_
-    show DerivedCategory.Q.map g ≫ DerivedCategory.Q.map s.ι =
+    change DerivedCategory.Q.map g ≫ DerivedCategory.Q.map s.ι =
       DerivedCategory.Q.map r.ι ≫ DerivedCategory.Q.map k
     simpa only [← Functor.map_comp] using hsq.symm
   have := homCxMap_quasiIso P' s.ι
@@ -466,6 +464,8 @@ open CochainComplex HomComplex
 
 variable {R : Type u} [CommRing R]
 
+set_option synthInstance.maxHeartbeats 200000 in
+-- formerly a file-wide option; which declarations need it was not determined
 /-- The morphism of complexes `K ⊗ L ⟶ M` corresponding to a morphism `K ⟶ Hom(L, M)` under
 currying. -/
 def uncurry {K L M : CochainComplex (ModuleCat R) ℤ}
@@ -534,7 +534,7 @@ lemma Phi_postcomp_uncurry {K L M : CochainComplex (ModuleCat R) ℤ}
   apply ModuleCat.hom_ext
   apply LinearMap.ext
   intro y
-  show ((((Stacks.HomComplex.TensorHomMap.postcomp R L (K ⊗ L) M (uncurry f)).f n).hom
+  change ((((Stacks.HomComplex.TensorHomMap.postcomp R L (K ⊗ L) M (uncurry f)).f n).hom
     (Stacks.HomComplex.TensorHomMap.Phiv R K L n x)).v p q hpq).hom y = _
   rw [postcomp_apply]
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply,
@@ -587,7 +587,7 @@ lemma Phi_postcomp_compMor_currying
   apply ModuleCat.hom_ext
   apply TensorProduct.ext'
   intro x y
-  show ((((Stacks.HomComplex.Currying.curryIso B K M).hom.f n).hom
+  change ((((Stacks.HomComplex.Currying.curryIso B K M).hom.f n).hom
     (((Stacks.HomComplex.TensorHomMap.postcomp R B (HomComplexR R L M ⊗ B) (HomComplexR R K M)
       ((𝟙 (HomComplexR R L M) ⊗ₘ f) ≫ compMor K L M)).f n).hom
         (Stacks.HomComplex.TensorHomMap.Phiv R (HomComplexR R L M) B n a))).v p q hpq).hom
@@ -615,7 +615,7 @@ private lemma compMor_precomp (K K' L I : CochainComplex (ModuleCat R) ℤ)
   apply ModuleCat.hom_ext
   apply TensorProduct.ext'
   intro a b
-  show (compMor K' L I).f n
+  change (compMor K' L I).f n
     ((𝟙 (HomComplexR R L I) ⊗ₘ Stacks.HomComplex.TensorHomMap.precomp R K' K L f).f n
       ((HomologicalComplex.ιTensorObj (HomComplexR R L I) (HomComplexR R K L)
         p q n hpq).hom (a ⊗ₜ[R] b))) =
@@ -639,7 +639,7 @@ lemma Phi_tensor_compMor (K L M : CochainComplex (ModuleCat R) ℤ) :
   apply ModuleCat.hom_ext
   apply TensorProduct.ext'
   intro x a
-  show (compMor M L (K ⊗ L)).f n
+  change (compMor M L (K ⊗ L)).f n
     ((Stacks.HomComplex.TensorHomMap.Phi R K L ⊗ₘ 𝟙 (HomComplexR R M L)).f n
       ((HomologicalComplex.ιTensorObj K (HomComplexR R M L) p q n hpq).hom
         (x ⊗ₜ[R] a))) =
@@ -655,7 +655,7 @@ lemma Phi_tensor_compMor (K L M : CochainComplex (ModuleCat R) ℤ) :
   apply LinearMap.ext
   intro y
   rw [Cochain.comp_v _ _ _ r (s - p) s (by omega) (by omega)]
-  show ((Stacks.HomComplex.TensorHomMap.Phiv R K L p x).v (s - p) s (by omega)).hom
+  change ((Stacks.HomComplex.TensorHomMap.Phiv R K L p x).v (s - p) s (by omega)).hom
     ((a.v r (s - p) (by omega)).hom y) = _
   rw [Stacks.DerivedTensorHomDiagonal.CurryingAux.Phiv_v_apply]
   exact (Stacks.HomComplex.TensorHomComparison.theta_apply K L M n p q hpq x a r s hrs y).symm

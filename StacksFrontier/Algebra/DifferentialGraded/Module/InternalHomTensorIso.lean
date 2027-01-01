@@ -103,7 +103,8 @@ variable {R : Type u} [CommRing R] {A B : DifferentialGradedAlgebra.{u, u} R}
 private theorem bilinear_ext_of_homogeneous (T : Bimodule A B)
     (N : DifferentialGradedModule.{u, u, u} B) {Z : Type*} [AddCommGroup Z] [Module R Z]
     (F G : N.M →ₗ[R] (homDualModule T).M →ₗ[R] Z)
-    (h : ∀ (q p : ℤ) (x : N.grading q) (f : (homDualModule T).grading p), F x.1 f.1 = G x.1 f.1)
+    (h : ∀ (q p : ℤ) (x : N.grading q) (f : (homDualModule T).grading p),
+        F x.val f.val = G x.val f.val)
     (y : N.M) (f : (homDualModule T).M) : F y f = G y f := by
   induction y using DirectSum.Decomposition.inductionOn N.grading with
   | zero => simp
@@ -121,18 +122,18 @@ theorem homPresentationShiftIso_hom_evalTotal_graded (T : Bimodule A B)
     (x : (DifferentialGradedModule.shift M n).grading q)
     (f : (homDualModule T).grading p) :
     (homPresentationShiftIso A B T.rightModule T.leftAction M n).hom.toFun
-        (evalTotal T M x.1 f.1) =
-      evalTotal T (DifferentialGradedModule.shift M n) x.1 f.1 := by
+        (evalTotal T M x.val f.val) =
+      evalTotal T (DifferentialGradedModule.shift M n) x.val f.val := by
   set hpsi := (homPresentationShiftIso A B T.rightModule T.leftAction M n).hom
-  let xM : M.grading (q + n) := ⟨x.1, x.property⟩
+  let xM : M.grading (q + n) := ⟨x.val, x.property⟩
   let u : (homPresentation T M).module.grading (q + p + n) :=
-    ⟨evalTotal T M x.1 f.1, mem_grading_congr (show q + n + p = q + p + n by omega)
+    ⟨evalTotal T M x.val f.val, mem_grading_congr (show q + n + p = q + p + n by omega)
       (evalTotal_mem T M (q + n) p xM f)⟩
-  have hw : hpsi.toFun (evalTotal T M x.1 f.1) ∈
+  have hw : hpsi.toFun (evalTotal T M x.val f.val) ∈
       (homPresentation T (DifferentialGradedModule.shift M n)).module.grading (q + p) :=
-    hpsi.map_grading (q + p) u.1 u.property
+    hpsi.map_grading (q + p) u.val u.property
   refine Eq.trans (homModule_val_ext T (DifferentialGradedModule.shift M n)
-    (rfl : q + p = q + p) ⟨hpsi.toFun (evalTotal T M x.1 f.1), hw⟩ (evalGraded T x f) ?_)
+    (rfl : q + p = q + p) ⟨hpsi.toFun (evalTotal T M x.val f.val), hw⟩ (evalGraded T x f) ?_)
     (evalTotal_eq_evalGraded T (DifferentialGradedModule.shift M n) x f).symm
   intro k t
   refine Eq.trans (homPresentationShiftIso_apply A B T.rightModule T.leftAction M n
@@ -141,9 +142,9 @@ theorem homPresentationShiftIso_hom_evalTotal_graded (T : Bimodule A B)
     (show q + p + n = q + n + p by omega) u (evalGraded T xM f)
     (evalTotal_eq_evalGraded T M xM f) t) ?_
   have hev : ∀ (N : DifferentialGradedModule.{u, u, u} B) (m : ℤ) (z : N.grading m),
-      (((homPresentation T N).homogeneousEquiv (m + p) (evalGraded T z f)).1 t : N.M) =
-        MulOpposite.op ((((homDualPresentation T).homogeneousEquiv p) f).1
-          (t : T.rightModule.M)) • z.1 := fun N m z => by
+      (((homPresentation T N).homogeneousEquiv (m + p) (evalGraded T z f)).val t : N.M) =
+        MulOpposite.op ((((homDualPresentation T).homogeneousEquiv p) f).val
+          (t : T.rightModule.M)) • z.val := fun N m z => by
     rw [homogeneousEquiv_evalGraded, evalPair_apply]
   exact (hev M (q + n) xM).trans (hev (DifferentialGradedModule.shift M n) q x).symm
 
@@ -283,11 +284,11 @@ theorem derivedEvalNatTrans_app_q (T : Bimodule A B) (X : HomotopyCategory B) :
 `x ⊗ f` to the homogeneous map `t ↦ x · f t`, which is `t ↦ x * f t` on the regular module. -/
 theorem evalTotal_regular_graded (T : Bimodule A B) (n p : ℤ) (x : B.grading n)
     (f : (homDualModule T).grading p) :
-    evalTotal T (regularModule B) x.1 f.1 =
-      leftActionTotal B A (homDualModule T) (homDualBimodule T).leftAction.1 x.1 f.1 := by
-  have hR : leftActionTotal B A (homDualModule T) (homDualBimodule T).leftAction.1 x.1 f.1 =
+    evalTotal T (regularModule B) x.val f.val =
+      leftActionTotal B A (homDualModule T) (homDualBimodule T).leftAction.val x.val f.val := by
+  have hR : leftActionTotal B A (homDualModule T) (homDualBimodule T).leftAction.val x.val f.val =
       (homDualSmul T x f : (homDualModule T).M) := by
-    rw [leftActionTotal_apply B A (homDualModule T) (homDualBimodule T).leftAction.1 n x]
+    rw [leftActionTotal_apply B A (homDualModule T) (homDualBimodule T).leftAction.val n x]
     exact totalizeCochain_apply_of_eq A (homDualModule T) n p (p + n) rfl _ f
   rw [hR, evalTotal_eq_evalGraded T (regularModule B) x f]
   refine homModule_val_ext T (regularModule B) (show n + p = p + n by omega)
@@ -301,17 +302,17 @@ theorem evalTotal_regular_graded (T : Bimodule A B) (n p : ℤ) (x : B.grading n
 theorem evalTotal_regular (T : Bimodule A B) (x : (regularModule B).M)
     (f : (homDualModule T).M) :
     evalTotal T (regularModule B) x f =
-      leftActionTotal B A (homDualModule T) (homDualBimodule T).leftAction.1 x f := by
+      leftActionTotal B A (homDualModule T) (homDualBimodule T).leftAction.val x f := by
   exact bilinear_ext_of_homogeneous T (regularModule B) (evalTotal T (regularModule B))
-    (leftActionTotal B A (homDualModule T) (homDualBimodule T).leftAction.1)
+    (leftActionTotal B A (homDualModule T) (homDualBimodule T).leftAction.val)
     (evalTotal_regular_graded T) x f
 
 /-- **The comparison `c_B : B ⊗_B S ⟶ Hom^•_B(T, B)` is the unit isomorphism of Tag 0FQN.** -/
 theorem evalHom_regular (T : Bimodule A B) :
-    evalHom T (regularModule B) = (tensorRegularIso (homDualBimodule T)).1.hom := by
+    evalHom T (regularModule B) = (tensorRegularIso (homDualBimodule T)).val.hom := by
   refine tensorObj_hom_ext' (homDualBimodule T) (regularModule B) _ _ fun x y => ?_
   refine (evalHom_pure T (regularModule B) x y).trans ?_
-  exact (evalTotal_regular T x y).trans ((tensorRegularIso (homDualBimodule T)).2 x y).symm
+  exact (evalTotal_regular T x y).trans ((tensorRegularIso (homDualBimodule T)).property x y).symm
 
 /-- **The comparison `c` is invertible at the regular module** in the derived category. -/
 theorem isIso_evalToDerivedCategoryNatTrans_app_regular (T : Bimodule A B) :
@@ -319,7 +320,7 @@ theorem isIso_evalToDerivedCategoryNatTrans_app_regular (T : Bimodule A B) :
       ((toHomotopyCategory B).obj (regularModule B))) := by
   have : IsIso ((evalModuleNatTrans T).app (regularModule B)) := by
     rw [show (evalModuleNatTrans T).app (regularModule B) =
-      (tensorRegularIso (homDualBimodule T)).1.hom from evalHom_regular T]
+      (tensorRegularIso (homDualBimodule T)).val.hom from evalHom_regular T]
     exact Iso.isIso_hom _
   have : IsIso ((evalHomotopyNatTrans T).app
       ((toHomotopyCategory B).obj (regularModule B))) := by

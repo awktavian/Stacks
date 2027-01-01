@@ -70,14 +70,6 @@ namespace Stacks.SheafOfModules.OnSpace
 
 open AlgebraicGeometry Stacks.SheafOfModules.TensorStalkRingedSpace
 
--- The ring sheaf of a ringed space is written `⟨X.presheaf, X.IsSheaf⟩`, whose `property` field
--- is a proof of `X.presheaf.IsSheaf` where the sheaf structure wants
--- `Presheaf.IsSheaf (JX X) X.presheaf`.  The two are the same by definition, but not at
--- `implicit` transparency, so without this the statements below are not type-correct for `rw`.
--- `AlgebraicGeometry.SheafOfModules.tensorSheafMap_zero_left` does the same.
-attribute [local implicit_reducible] Stacks.SheafOfModules.Tensor.sheafTensor
-  PresheafOfModules.tensorObj TopCat.Presheaf.IsSheaf
-
 variable (X : RingedSpace.{u, u})
 
 /-- **The induced morphism of tensor products of modules on a ringed space is additive in its

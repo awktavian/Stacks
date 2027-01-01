@@ -316,10 +316,10 @@ private theorem isFinEtaleUnion_adjoinRoot {R : Type*} [CommRing R]
       ← RingHom.comp_apply, hψof, RingHom.comp_apply,
       ← IsScalarTower.algebraMap_apply R S A]
   have hψloc : IsLocalHom ψ := by
-    refine ((IsLocalRing.local_hom_TFAE ψ).out 3 1).mp ?_
+    refine ((IsLocalRing.local_hom_tfae ψ).out 3 1).mp ?_
     rw [AdjoinRoot.maximalIdeal_eq_map_maximalIdeal hqirr, Ideal.map_map, hψof, hmaxp,
       ← Ideal.map_map]
-    exact Ideal.map_mono (((IsLocalRing.local_hom_TFAE j).out 1 3).mp hjloc)
+    exact Ideal.map_mono (((IsLocalRing.local_hom_tfae j).out 1 3).mp hjloc)
   -- the image of `AdjoinRoot q` is the required subalgebra
   obtain ⟨S', hS'range, hS'fin, hS'et, hS'loc, hS'unit⟩ :=
     exists_subalgebra_range (AlgHom.mk ψ hψalg) hψinj (fun x hx => isUnit_of_map_unit ψ x hx)

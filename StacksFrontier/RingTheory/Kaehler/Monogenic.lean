@@ -118,7 +118,7 @@ theorem annihilator_eq_span_aeval_derivative_minpoly {x : B} (hx : IsIntegral R 
     obtain ⟨y, rfl⟩ := Ideal.toCotangent_surjective _ c
     rw [KaehlerDifferential.kerCotangentToTensor_toCotangent] at hc
     have hy : aeval x (y : R[X]) = 0 := by
-      have hy' := y.2
+      have hy' := y.property
       rwa [RingHom.mem_ker, halg] at hy'
     have key := congrArg e hc
     rw [he 1 (y : R[X]), he b X, mul_one, derivative_X, map_one, one_mul] at key

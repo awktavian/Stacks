@@ -156,7 +156,7 @@ abbrev baseIdeal : Ideal (Away 𝒜 f) :=
 def baseLocalHom : Localization.AtPrime (baseIdeal 𝒜 p hp) →+* Localization.AtPrime p :=
   IsLocalization.lift (M := (baseIdeal 𝒜 p hp).primeCompl)
     (S := Localization.AtPrime (baseIdeal 𝒜 p hp)) (g := awayDegreeZeroToAtPrime 𝒜 p hp)
-    fun y => (IsLocalRing.notMem_maximalIdeal).1 (by exact y.2)
+    fun y => (IsLocalRing.notMem_maximalIdeal).1 (by exact y.property)
 
 /-- On the image of `S₍f₎`, the map `S₍f₎_𝔮 → S_𝔭` is the map `S₍f₎ → S_𝔭`. -/
 theorem baseLocalHom_algebraMap (b : Away 𝒜 f) :
@@ -165,7 +165,7 @@ theorem baseLocalHom_algebraMap (b : Away 𝒜 f) :
 
 /-- The map `S₍f₎_𝔮 → S_𝔭` is a local homomorphism. -/
 instance isLocalHom_baseLocalHom : IsLocalHom (baseLocalHom 𝒜 p hp) := by
-  refine ((IsLocalRing.local_hom_TFAE _).out 1 4).2 ?_
+  refine ((IsLocalRing.local_hom_tfae _).out 1 4).2 ?_
   rw [← IsLocalization.AtPrime.map_eq_maximalIdeal (baseIdeal 𝒜 p hp)
     (Localization.AtPrime (baseIdeal 𝒜 p hp)), Ideal.map_le_iff_le_comap, Ideal.comap_comap]
   intro b hb

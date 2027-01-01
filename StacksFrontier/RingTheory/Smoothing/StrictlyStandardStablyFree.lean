@@ -78,7 +78,7 @@ variable {R : Type u} [CommRing R] {A : Type v} [CommRing A] [Algebra R A]
 the first `c` is a combination of the classes of the first `c` relations. -/
 private theorem exists_smul_cotangentMk_eq_sum_of_isStrictlyStandardFor {a : A}
     (P : Presentation R A) (c : ℕ) (hcm : c ≤ P.m) (hstrict : P.IsStrictlyStandardFor a c hcm)
-    (k : Fin P.m) (hk : c ≤ k.1) :
+    (k : Fin P.m) (hk : c ≤ k.val) :
     ∃ b : Fin c → A, a • Algebra.Extension.Cotangent.mk
         (P := (toAlgebraPresentation P).toGenerators.toExtension)
         ⟨P.f k, (toAlgebraPresentation P).relation_mem_ker k⟩ =
@@ -88,8 +88,8 @@ private theorem exists_smul_cotangentMk_eq_sum_of_isStrictlyStandardFor {a : A}
   let Q := toAlgebraPresentation P
   let eG := generatorsToExtensionRingEquiv Q.toGenerators
   obtain ⟨u, hu⟩ := P.exists_isLift a
-  let j : Fin (P.m - c) := ⟨k.1 - c, by omega⟩
-  have hjk : (⟨c + j.1, by omega⟩ : Fin P.m) = k := Fin.ext (by dsimp only [j]; omega)
+  let j : Fin (P.m - c) := ⟨k.val - c, by omega⟩
+  have hjk : (⟨c + j.val, by omega⟩ : Fin P.m) = k := Fin.ext (by dsimp only [j]; omega)
   have hmem : u * P.f k ∈ P.firstRelIdeal c hcm + P.relIdeal ^ 2 := by
     simpa only [hjk] using hstrict.2 j u hu
   obtain ⟨x, hx, y, hy, hxy⟩ := Submodule.mem_sup.mp hmem
@@ -162,8 +162,7 @@ private theorem injective_toLin'_map_of_comp_eq_lsmul {B T : Type*} [CommRing B]
   let ψT := (LinearMap.toMatrix JV JU ψ).map (algebraMap B T)
   have hJ : LinearMap.toMatrix JU JV (Matrix.toLin' J) = J := by
     ext i j
-    simp [LinearMap.toMatrix_apply, JU, JV, Matrix.toLin'_apply, Matrix.mulVec_single,
-      Pi.basisFun_apply]
+    simp [JU, JV, Matrix.toLin'_apply, Matrix.mulVec_single]
   have hψJ : LinearMap.toMatrix JV JU ψ * J = Matrix.diagonal fun _ => a := by
     have hmat := LinearMap.toMatrix_comp JU JV JU ψ (Matrix.toLin' J)
     rw [hJ, hψ] at hmat
@@ -244,9 +243,9 @@ private theorem localized_cotangent_free (S : SixStandardnessConditions)
   have haunit : IsUnit (algebraMap S.A T S.a) := IsLocalization.Away.algebraMap_isUnit S.a
   -- Condition 16.2.3.2 makes every relation class a combination of the first `c`.
   have hrel (k : Fin P.m) : vall k ∈ LinearMap.range F := by
-    by_cases hk : k.1 < c
-    · refine ⟨Pi.single ⟨k.1, hk⟩ 1, ?_⟩
-      simp [F, v, vall, show Fin.castLE hcm (⟨k.1, hk⟩ : Fin c) = k from Fin.ext rfl]
+    by_cases hk : k.val < c
+    · refine ⟨Pi.single ⟨k.val, hk⟩ 1, ?_⟩
+      simp [F, v, vall, show Fin.castLE hcm (⟨k.val, hk⟩ : Fin c) = k from Fin.ext rfl]
     obtain ⟨b, hb⟩ :=
       exists_smul_cotangentMk_eq_sum_of_isStrictlyStandardFor P c hcm hstrict k (by omega)
     have h₁ : algebraMap S.A T S.a • vall k = ∑ i, algebraMap S.A T (b i) • v i := by

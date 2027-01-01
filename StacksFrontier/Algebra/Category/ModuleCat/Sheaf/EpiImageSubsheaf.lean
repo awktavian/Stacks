@@ -207,7 +207,7 @@ theorem isLocallySurjective_of_epi [Abelian (SheafOfModules.{t} R)] (f : M ⟶ N
     obtain ⟨y, hy⟩ := (ConcreteCategory.bijective_of_isIso
       ((SheafOfModules.forget R ⋙
         PresheafOfModules.evaluation R.obj (op U)).map (imageSubmodule f).ι)).2 s
-    have hmem : s ∈ (imageSubmodule f).obj (op U) := hy ▸ y.2
+    have hmem : s ∈ (imageSubmodule f).obj (op U) := hy ▸ y.property
     exact J.superset_covering (fun _ _ hg => hg) hmem
 
 /-! ### The range of a monomorphism, and subobjects as submodules -/
@@ -353,8 +353,8 @@ theorem exists_submodule_of_subobject_comp_iso [Abelian (SheafOfModules.{t} R)]
     simp
   refine ⟨monoRangeSubmodule (K.arrow ≫ i.hom),
     (Subobject.mk_eq_mk_of_comm _ K.arrow w.symm hcomm).trans (Subobject.mk_arrow K), ⟨?_⟩⟩
-  exact cokernelIsoOfEq hI ≪≫ cokernelEpiComp w.inv (K.arrow ≫ i.hom) ≪≫
-    cokernelCompIsIso K.arrow i.hom
+  exact cokernelIsoOfEq hI ≪≫ cokernelEpiComp (K.arrow ≫ i.hom) w.inv ≪≫
+    cokernelCompIsIso i.hom K.arrow
 
 end Stacks.SheafOfModules.ImageSubsheaf
 

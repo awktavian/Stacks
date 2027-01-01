@@ -178,7 +178,7 @@ theorem generates_imageSubmodule {A B : PresheafOfModules.{m} S} (φ : A ⟶ B)
       (fun j ↦ ⟨φ.app (op U) (s j), ⟨s j, rfl⟩⟩) := by
   refine generates_submodule _ _ ?_
   intro V f t
-  obtain ⟨z, hz⟩ := t.2
+  obtain ⟨z, hz⟩ := t.property
   obtain ⟨T, hT, hTgen⟩ := hs V f z
   refine ⟨T, hT, fun W g hg ↦ ?_⟩
   obtain ⟨a, ha⟩ := hTgen W g hg
@@ -218,7 +218,7 @@ private def relCast {Q : PresheafOfModules.{m} S} {U : C} {n : ℕ}
     (t : Fin n → Q.obj (op U)) {V : C} (g : V ⟶ U) (Z : Over V)
     (z : (PresheafOfModules.relations Q (fun j ↦ Q.restrictₛₗ g.op (t j))).obj (op Z)) :
     (PresheafOfModules.relations Q t).obj (op ((Over.map g).obj Z)) :=
-  ⟨z.val, relations_ker_eq_of_eq t (g := g) (a := Z.hom) (b := Z.hom ≫ g) rfl ▸ z.2⟩
+  ⟨z.val, relations_ker_eq_of_eq t (g := g) (a := Z.hom) (b := Z.hom ≫ g) rfl ▸ z.property⟩
 
 /-- A section of the relations presheaf of a family, read as a section of the relations presheaf
 of the family restricted along `g`. -/
@@ -227,7 +227,7 @@ private def relCastSymm {Q : PresheafOfModules.{m} S} {U : C} {n : ℕ}
     (hab : a ≫ g = Y.hom) (z : (PresheafOfModules.relations Q t).obj (op Y)) :
     (PresheafOfModules.relations Q
       (fun j ↦ Q.restrictₛₗ g.op (t j))).obj (op (Over.mk a)) :=
-  ⟨z.val, (relations_ker_eq_of_eq t (g := g) (a := a) hab).symm ▸ z.2⟩
+  ⟨z.val, (relations_ker_eq_of_eq t (g := g) (a := a) hab).symm ▸ z.property⟩
 
 /-- The coefficients of a linear combination of restricted sections of a relations presheaf.
 
@@ -295,8 +295,8 @@ theorem isFiniteType_relations_of_cover (Q : PresheafOfModules.{m} S) {U : C} {n
   choose Ii Zc hZc hgen using fun (V : C) (g : V ⟶ U) (hg : S₀ g) ↦ (h g hg).exists_generators
   refine isFiniteType_presheaf_of_coversTop
     (J := J.over U)
-    (fun j : Σ p : Σ V : C, {g : V ⟶ U // S₀.arrows g}, Ii p.1 p.2.1 p.2.2 ↦
-      (Over.map j.1.2.1).obj (Zc j.1.1 j.1.2.1 j.1.2.2 j.2)) ?_ ?_
+    (fun j : Σ p : Σ V : C, {g : V ⟶ U // S₀.arrows g}, Ii p.1 p.2.val p.2.property ↦
+      (Over.map j.1.2.val).obj (Zc j.1.1 j.1.2.val j.1.2.property j.2)) ?_ ?_
   · intro Y
     rw [J.mem_over_iff]
     apply J.transitive (J.pullback_stable Y.hom hS₀)

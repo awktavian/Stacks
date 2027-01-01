@@ -72,8 +72,8 @@ theorem homModule_val_ext_of_mem (N : Bimodule A B)
     (hz : z ∈ (homPresentation N P).module.grading m)
     (hw : w ∈ (homPresentation N P).module.grading m)
     (h : ∀ y : N.rightModule.M,
-      ((homPresentation N P).homogeneousEquiv m ⟨z, hz⟩).1 y =
-        ((homPresentation N P).homogeneousEquiv m ⟨w, hw⟩).1 y) : z = w :=
+      ((homPresentation N P).homogeneousEquiv m ⟨z, hz⟩).val y =
+        ((homPresentation N P).homogeneousEquiv m ⟨w, hw⟩).val y) : z = w :=
   congrArg Subtype.val (((homPresentation N P).homogeneousEquiv m).injective
     (Subtype.ext (LinearMap.ext h)))
 
@@ -84,8 +84,8 @@ theorem homogeneousEquiv_congr_index (N : Bimodule A B)
     (z : (homPresentation N P).module.M)
     (hi : z ∈ (homPresentation N P).module.grading i)
     (hj : z ∈ (homPresentation N P).module.grading j) (y : N.rightModule.M) :
-    ((homPresentation N P).homogeneousEquiv i ⟨z, hi⟩).1 y =
-      ((homPresentation N P).homogeneousEquiv j ⟨z, hj⟩).1 y := by
+    ((homPresentation N P).homogeneousEquiv i ⟨z, hi⟩).val y =
+      ((homPresentation N P).homogeneousEquiv j ⟨z, hj⟩).val y := by
   subst hij
   rfl
 
@@ -111,7 +111,7 @@ def gradedPairHom (N N' : Bimodule A B) (M : DifferentialGradedModule.{u, u, u} 
 @[simp] theorem gradedPairHom_val (N N' : Bimodule A B)
     (M : DifferentialGradedModule.{u, u, u} A) (s : GradedHom A B N N') {p : ℤ}
     (x : M.grading p) (y : N.rightModule.M) :
-    (gradedPairHom N N' M s x).1 y =
+    (gradedPairHom N N' M s x).val y =
       (tensorPure N' M).toLinearMap (x : M.M) (s.rightHom.toFun y) := rfl
 
 /-- The pairing `y ↦ x ⊗ s y` is additive in `x`. -/
@@ -191,7 +191,7 @@ theorem homogeneousEquiv_gradedCurryLinear (N N' : Bimodule A B)
     (M : DifferentialGradedModule.{u, u, u} A) (s : GradedHom A B N N') (p : ℤ) (x : M.M)
     (hx : x ∈ M.grading p) (y : N.rightModule.M) :
     ((homPresentation N (tensorObj N' M)).homogeneousEquiv (p + 0)
-        ⟨gradedCurryLinear N N' M s x, gradedCurryLinear_mem N N' M s p x hx⟩).1 y =
+        ⟨gradedCurryLinear N N' M s x, gradedCurryLinear_mem N N' M s p x hx⟩).val y =
       (tensorPure N' M).toLinearMap x (s.rightHom.toFun y) := by
   have h : (⟨gradedCurryLinear N N' M s x, gradedCurryLinear_mem N N' M s p x hx⟩ :
         (homPresentation N (tensorObj N' M)).module.grading (p + 0)) =
@@ -270,7 +270,7 @@ def tensorGradedHomogeneous (N N' : Bimodule A B)
 theorem tensorGradedHomogeneous_pure (N N' : Bimodule A B)
     (M : DifferentialGradedModule.{u, u, u} A) (s : GradedHom A B N N') (x : M.M)
     (y : N.rightModule.M) :
-    (tensorGradedHomogeneous N N' M s).1 ((tensorPure N M).toLinearMap x y) =
+    (tensorGradedHomogeneous N N' M s).val ((tensorPure N M).toLinearMap x y) =
       (tensorPure N' M).toLinearMap x (s.rightHom.toFun y) := by
   induction x using DirectSum.Decomposition.inductionOn M.grading with
   | zero => simp
@@ -289,16 +289,16 @@ theorem tensorGradedHomogeneous_pure (N N' : Bimodule A B)
 def tensorGradedHomOfBimodule (N N' : Bimodule A B) (M : DifferentialGradedModule.{u, u, u} A)
     (s : GradedHom A B N N') :
     DifferentialGradedModule.GradedHom (tensorObj N M) (tensorObj N' M) where
-  toFun := (tensorGradedHomogeneous N N' M s).1
-  map_smul x b := (tensorGradedHomogeneous N N' M s).2.2 b x
+  toFun := (tensorGradedHomogeneous N N' M s).val
+  map_smul x b := (tensorGradedHomogeneous N N' M s).property.2 b x
   map_grading i x hx := by
-    have h := (tensorGradedHomogeneous N N' M s).2.1 i x hx
+    have h := (tensorGradedHomogeneous N N' M s).property.1 i x hx
     rwa [add_zero] at h
 
 /-- The underlying map of `M ⊗_A s`. -/
 @[simp] theorem tensorGradedHomOfBimodule_toFun (N N' : Bimodule A B)
     (M : DifferentialGradedModule.{u, u, u} A) (s : GradedHom A B N N') :
-    (tensorGradedHomOfBimodule N N' M s).toFun = (tensorGradedHomogeneous N N' M s).1 := rfl
+    (tensorGradedHomOfBimodule N N' M s).toFun = (tensorGradedHomogeneous N N' M s).val := rfl
 
 /-- **`M ⊗_A s` carries `x ⊗ y` to `x ⊗ s y`.** -/
 theorem tensorGradedHomOfBimodule_pure (N N' : Bimodule A B)

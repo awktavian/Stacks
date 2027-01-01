@@ -71,7 +71,7 @@ def regularLeftMul {n : ℤ} (a : A.grading n) :
 
 /-- Left multiplication by `a` sends `x` to `a x`. -/
 @[simp] theorem regularLeftMul_apply {n : ℤ} (a : A.grading n) (x : A.A) :
-    (regularLeftMul a).1 x = (a : A.A) * x := rfl
+    (regularLeftMul a).val x = (a : A.A) * x := rfl
 
 /-- Left multiplication, as an `R`-linear map in the multiplier. -/
 def regularLeftMulₗ (n : ℤ) :
@@ -99,7 +99,7 @@ def regularRightMul {M : DifferentialGradedModule.{u, u, u} A} {p : ℤ} (x : M.
 /-- Right multiplication by `x` sends `b` to `x b`. -/
 @[simp] theorem regularRightMul_apply {M : DifferentialGradedModule.{u, u, u} A} {p : ℤ}
     (x : M.grading p) (b : A.A) :
-    (regularRightMul x).1 b = MulOpposite.op b • (x : M.M) := rfl
+    (regularRightMul x).val b = MulOpposite.op b • (x : M.M) := rfl
 
 /-- Right multiplication, as an `R`-linear map in the element multiplied. -/
 def regularRightMulₗ (M : DifferentialGradedModule.{u, u, u} A) (p : ℤ) :
@@ -199,8 +199,8 @@ def ofDGFunctorRegular : Bimodule A B where
 /-- The total left action of a homogeneous `a` on `Φ(A)` is `Φ` of left multiplication by `a`. -/
 theorem leftActionTotal_ofDGFunctorRegular {n : ℤ} (a : A.grading n)
     (y : (Φ.obj (regularModule A)).M) :
-    leftActionTotal A B (ofDGFunctorRegular Φ).rightModule (ofDGFunctorRegular Φ).leftAction.1
-        (a : A.A) y = (Φ.map (regularLeftMul a)).1 y := by
+    leftActionTotal A B (ofDGFunctorRegular Φ).rightModule (ofDGFunctorRegular Φ).leftAction.val
+        (a : A.A) y = (Φ.map (regularLeftMul a)).val y := by
   rw [leftActionTotal_apply]
   induction y using DirectSum.Decomposition.inductionOn (Φ.obj (regularModule A)).grading with
   | zero => simp
@@ -252,9 +252,9 @@ theorem regularRightMul_d {M : DifferentialGradedModule.{u, u, u} A} {p : ℤ} (
 multiplication by `x`. -/
 theorem regularRightMul_map {M M' : DifferentialGradedModule.{u, u, u} A} {p n : ℤ}
     (u : HomogeneousMap A M M' n) (x : M.grading p) :
-    regularRightMul (⟨u.1 x, u.2.1 p x x.property⟩ : M'.grading (p + n)) =
+    regularRightMul (⟨u.val x, u.property.1 p x x.property⟩ : M'.grading (p + n)) =
       homogeneousMapComp A (add_comm n p) u (regularRightMul x) :=
-  Subtype.ext (LinearMap.ext fun b => (u.2.2 b x).symm)
+  Subtype.ext (LinearMap.ext fun b => (u.property.2 b x).symm)
 
 end DifferentialGradedModule
 
@@ -276,7 +276,7 @@ def dgFunctorTensorBilinear (M : DifferentialGradedModule.{u, u, u} A) :
 /-- On a homogeneous `x`, the bilinear map is `y ↦ Φ(ρ_x)(y)`. -/
 theorem dgFunctorTensorBilinear_apply (M : DifferentialGradedModule.{u, u, u} A) {p : ℤ}
     (x : M.grading p) :
-    dgFunctorTensorBilinear Φ M (x : M.M) = (Φ.map (regularRightMul x)).1 := by
+    dgFunctorTensorBilinear Φ M (x : M.M) = (Φ.map (regularRightMul x)).val := by
   simp only [dgFunctorTensorBilinear, LinearMap.coe_comp, Function.comp_apply,
     LinearEquiv.coe_coe, DirectSum.decomposeLinearEquiv_apply, DirectSum.decompose_coe]
   rw [show DirectSum.of (fun i => M.grading i) p x = DirectSum.lof R ℤ (fun i => M.grading i) p x
@@ -290,26 +290,26 @@ def dgFunctorTensorBalanced (M : DifferentialGradedModule.{u, u, u} A) :
   toLinearMap := dgFunctorTensorBilinear Φ M
   map_grading p q x y := by
     rw [dgFunctorTensorBilinear_apply, add_comm]
-    exact (Φ.map (regularRightMul x)).2.1 q y.1 y.property
+    exact (Φ.map (regularRightMul x)).property.1 q y.val y.property
   map_d p x y := by
-    have h := congrArg (fun f : HomogeneousMap B _ _ (p + 1) => f.1 y)
+    have h := congrArg (fun f : HomogeneousMap B _ _ (p + 1) => f.val y)
       (congrArg Φ.map (regularRightMul_d x))
-    change (Φ.map (regularRightMul _)).1 y = (Φ.map ((dgCategory A).d _)).1 y at h
+    change (Φ.map (regularRightMul _)).val y = (Φ.map ((dgCategory A).d _)).val y at h
     rw [Φ.map_d] at h
-    change _ = (Φ.obj M).d ((Φ.map (regularRightMul x)).1 y) -
+    change _ = (Φ.obj M).d ((Φ.map (regularRightMul x)).val y) -
       DifferentialGraded.gradedSign R p •
-        (Φ.map (regularRightMul x)).1 ((Φ.obj (regularModule A)).d y) at h
+        (Φ.map (regularRightMul x)).val ((Φ.obj (regularModule A)).d y) at h
     rw [dgFunctorTensorBilinear_apply, dgFunctorTensorBilinear_apply Φ M
       (⟨M.d x, M.d_mem p x x.property⟩ : M.grading (p + 1)), h, ← Int.cast_smul_eq_zsmul R,
       DifferentialGraded.intCast_negOnePow]
     change _ = _ - _ + DifferentialGraded.gradedSign R p •
-      (Φ.map (regularRightMul x)).1 ((Φ.obj (regularModule A)).d y)
+      (Φ.map (regularRightMul x)).val ((Φ.obj (regularModule A)).d y)
     abel
   balance p q n x y a := by
     rw [dgFunctorTensorBilinear_apply Φ M
       (⟨MulOpposite.op (a : A.A) • (x : M.M), M.smul_mem p n x a x.property a.property⟩ :
         M.grading (p + n)), dgFunctorTensorBilinear_apply, regularRightMul_smul]
-    change (Φ.map ((dgCategory A).comp rfl _ _)).1 y.1 = _
+    change (Φ.map ((dgCategory A).comp rfl _ _)).val y.val = _
     rw [Φ.map_comp]
     rfl
   map_right x y b := by
@@ -318,7 +318,7 @@ def dgFunctorTensorBalanced (M : DifferentialGradedModule.{u, u, u} A) :
     | add x z hx hz => simp only [map_add, LinearMap.add_apply, hx, hz, smul_add]
     | @homogeneous p x =>
       rw [dgFunctorTensorBilinear_apply]
-      exact (Φ.map (regularRightMul x)).2.2 b y
+      exact (Φ.map (regularRightMul x)).property.2 b y
 
 end DifferentialGraded.Bimodule
 
@@ -348,14 +348,15 @@ theorem dgFunctorTensorComparisonHom_pure (M : DifferentialGradedModule.{u, u, u
 /-- The bilinear map is natural against homogeneous maps of every degree. -/
 theorem dgFunctorTensorBilinear_map {M M' : DifferentialGradedModule.{u, u, u} A} {n : ℤ}
     (u : (dgCategory A).Hom M M' n) (x : M.M) (y : (Φ.obj (regularModule A)).M) :
-    dgFunctorTensorBilinear Φ M' (u.1 x) y = (Φ.map u).1 (dgFunctorTensorBilinear Φ M x y) := by
+    dgFunctorTensorBilinear Φ M' (u.val x) y = (Φ.map u).val (dgFunctorTensorBilinear Φ M x y) := by
   induction x using DirectSum.Decomposition.inductionOn M.grading with
   | zero => simp
   | add x z hx hz => simp only [map_add, LinearMap.add_apply, hx, hz]
   | @homogeneous p x =>
-    rw [show u.1 (x : M.M) = ((⟨u.1 x, u.2.1 p x x.property⟩ : M'.grading (p + n)) : M'.M) from rfl,
+    rw [show u.val (x : M.M) =
+        ((⟨u.val x, u.property.1 p x x.property⟩ : M'.grading (p + n)) : M'.M) from rfl,
       dgFunctorTensorBilinear_apply, dgFunctorTensorBilinear_apply, regularRightMul_map]
-    change (Φ.map ((dgCategory A).comp (add_comm n p) u _)).1 y = _
+    change (Φ.map ((dgCategory A).comp (add_comm n p) u _)).val y = _
     rw [Φ.map_comp]
     rfl
 
@@ -368,9 +369,9 @@ def dgFunctorTensorComparison :
     apply Subtype.ext
     refine tensorObj_linearMap_ext (ofDGFunctorRegular Φ) M _ _ fun x y => ?_
     change (dgFunctorTensorComparisonHom Φ M').toFun
-        (((tensorDGFunctor (ofDGFunctorRegular Φ)).functor.map u).1
+        (((tensorDGFunctor (ofDGFunctorRegular Φ)).functor.map u).val
           (((tensorDGFunctor (ofDGFunctorRegular Φ)).pure M).toLinearMap x y)) =
-      (Φ.map u).1 ((dgFunctorTensorComparisonHom Φ M).toFun
+      (Φ.map u).val ((dgFunctorTensorComparisonHom Φ M).toFun
         (((tensorDGFunctor (ofDGFunctorRegular Φ)).pure M).toLinearMap x y))
     rw [(tensorDGFunctor (ofDGFunctorRegular Φ)).map_pure, dgFunctorTensorComparisonHom_pure,
       dgFunctorTensorComparisonHom_pure]
@@ -378,13 +379,13 @@ def dgFunctorTensorComparison :
 
 /-- The component of `ψ` at `M` is the comparison map `M ⊗_A Φ(A) ⟶ Φ(M)`. -/
 @[simp] theorem dgFunctorTensorComparison_app (M : DifferentialGradedModule.{u, u, u} A) :
-    ((dgFunctorTensorComparison Φ).app M).1.1 = (dgFunctorTensorComparisonHom Φ M).toFun :=
+    ((dgFunctorTensorComparison Φ).app M).val.val = (dgFunctorTensorComparisonHom Φ M).toFun :=
   rfl
 
 /-- At the regular module the bilinear map is the left action. -/
 theorem dgFunctorTensorBilinear_regular (a : A.A) (y : (Φ.obj (regularModule A)).M) :
     dgFunctorTensorBilinear Φ (regularModule A) a y =
-      leftActionTotal A B (ofDGFunctorRegular Φ).rightModule (ofDGFunctorRegular Φ).leftAction.1
+      leftActionTotal A B (ofDGFunctorRegular Φ).rightModule (ofDGFunctorRegular Φ).leftAction.val
         a y := by
   induction a using DirectSum.Decomposition.inductionOn A.grading with
   | zero => simp
@@ -396,9 +397,9 @@ theorem dgFunctorTensorBilinear_regular (a : A.A) (y : (Φ.obj (regularModule A)
 /-- **At the regular module the comparison is the unit isomorphism `A ⊗_A Φ(A) ≅ Φ(A)`.** -/
 theorem dgFunctorTensorComparisonHom_regular :
     dgFunctorTensorComparisonHom Φ (regularModule A) =
-      (tensorRegularIso (ofDGFunctorRegular Φ)).1.hom := by
+      (tensorRegularIso (ofDGFunctorRegular Φ)).val.hom := by
   refine tensorObj_hom_ext' (ofDGFunctorRegular Φ) (regularModule A) _ _ fun a y => ?_
-  rw [dgFunctorTensorComparisonHom_pure, (tensorRegularIso (ofDGFunctorRegular Φ)).2,
+  rw [dgFunctorTensorComparisonHom_pure, (tensorRegularIso (ofDGFunctorRegular Φ)).property,
     dgFunctorTensorBilinear_regular]
 
 /-- At the regular module the comparison `A ⊗_A Φ(A) ⟶ Φ(A)` is an isomorphism. -/
@@ -424,19 +425,19 @@ theorem bijective_dgFunctorTensorComparisonHom_of_homogeneousIso
       (hlk : l + k = 0) (f : (dgCategory B).Hom X Y k) (g : (dgCategory B).Hom Y X l)
       (hfg : (dgCategory B).comp hkl f g = (dgCategory B).id Y)
       (hgf : (dgCategory B).comp hlk g f = (dgCategory B).id X) :
-      Function.Bijective f.1 :=
-    Function.bijective_iff_has_inverse.mpr ⟨g.1,
+      Function.Bijective f.val :=
+    Function.bijective_iff_has_inverse.mpr ⟨g.val,
       fun z => LinearMap.congr_fun (congrArg Subtype.val hgf) z,
       fun z => LinearMap.congr_fun (congrArg Subtype.val hfg) z⟩
   have hbij (G : DGCategory.DGFunctor (dgCategory.{u, u, u} A) (dgCategory.{u, u, u} B)) :
-      Function.Bijective (G.map σ).1 :=
+      Function.Bijective (G.map σ).val :=
     inv_of hnm hmn (G.map σ) (G.map τ) (by rw [← G.map_comp, hστ, G.map_id])
       (by rw [← G.map_comp, hτσ, G.map_id])
-  have hnat := congrArg (fun f => f.1) ((dgFunctorTensorComparison Φ).naturality σ)
-  change (dgFunctorTensorComparisonHom Φ M').toFun ∘ₗ (F.map σ).1 =
-    (Φ.map σ).1 ∘ₗ (dgFunctorTensorComparisonHom Φ M).toFun at hnat
+  have hnat := congrArg (fun f => f.val) ((dgFunctorTensorComparison Φ).naturality σ)
+  change (dgFunctorTensorComparisonHom Φ M').toFun ∘ₗ (F.map σ).val =
+    (Φ.map σ).val ∘ₗ (dgFunctorTensorComparisonHom Φ M).toFun at hnat
   have hcomp : Function.Bijective
-      ((dgFunctorTensorComparisonHom Φ M').toFun ∘ (F.map σ).1) := by
+      ((dgFunctorTensorComparisonHom Φ M').toFun ∘ (F.map σ).val) := by
     rw [← LinearMap.coe_comp, hnat, LinearMap.coe_comp]
     exact (hbij Φ).comp h
   exact (Function.Bijective.of_comp_iff _ (hbij F)).mp hcomp
@@ -450,7 +451,7 @@ theorem isIso_dgFunctorTensorComparisonHom_shift_regular (n : ℤ) :
       dgFunctorTensorComparisonHom Φ (shift (regularModule A) n)) := by
   have h0 : Function.Bijective (dgFunctorTensorComparisonHom Φ (regularModule A)).toFun := by
     rw [dgFunctorTensorComparisonHom_regular]
-    let e := (tensorRegularIso (ofDGFunctorRegular Φ)).1
+    let e := (tensorRegularIso (ofDGFunctorRegular Φ)).val
     exact Function.bijective_iff_has_inverse.mpr ⟨e.inv.toFun,
       fun z => LinearMap.congr_fun (congrArg DifferentialGradedModule.Hom.toFun e.hom_inv_id) z,
       fun z => LinearMap.congr_fun (congrArg DifferentialGradedModule.Hom.toFun e.inv_hom_id) z⟩

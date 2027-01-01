@@ -10,7 +10,7 @@ public import StacksFrontier.CategoryTheory.Sites.Modules.RingedSite
 
 A *morphism of ringed topoi* `(f, f♯) : (Sh(C), O_C) ⟶ (Sh(D), O_D)` is a morphism of the
 underlying topoi together with a map `f♯ : O_D ⟶ f_*O_C` of the structure sheaves. Since a
-`AlgebraicGeometry.RingedTopos` carries its structure sheaf as an object of
+`AlgebraicGeometry.RingedSite` carries its structure sheaf as an object of
 `Sheaf J CommRingCat`, the structure map is a morphism of sheaves of commutative rings, and the
 direct image it is taken into is `Stacks.Sheaves.ToposPushforward.pushforwardCommRingFunctor`.
 
@@ -116,11 +116,16 @@ namespace AlgebraicGeometry
 
 /-- **Stacks 01D3, part (2).** A morphism of ringed topoi: a morphism of the underlying topoi
 together with a map from the structure sheaf of the target to the direct image of the structure
-sheaf of the source. -/
+sheaf of the source.
+
+Its composition is `AlgebraicGeometry.RingedToposHom.comp` (Stacks 01D3, part (3)).
+`AlgebraicGeometry.RingedToposSiteHom` is a site-level variant whose geometric datum is a
+continuous functor between the sites; it is a morphism of ringed topoi only when that functor is a
+morphism of sites. -/
 @[stacks 01D3 "part (2): morphisms of ringed topoi",
   sga "4 Vbis 1.3.2" "absolute case (D = pt)",
   sga "4 IV 13.1"]
-structure RingedToposHom (X : RingedTopos.{v, u, w}) (Y : RingedTopos.{v', u', w'})
+structure RingedToposHom (X : RingedSite.{u, v, w}) (Y : RingedSite.{u', v', w'})
     [X.J.HasSheafCompose (forget RingCat.{w})]
     [Y.J.HasSheafCompose (forget RingCat.{w'})]
     [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -132,7 +137,7 @@ structure RingedToposHom (X : RingedTopos.{v, u, w}) (Y : RingedTopos.{v', u', w
 
 namespace RingedToposHom
 
-variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
+variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w'}}
   [X.J.HasSheafCompose (forget RingCat.{w})]
   [Y.J.HasSheafCompose (forget RingCat.{w'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]

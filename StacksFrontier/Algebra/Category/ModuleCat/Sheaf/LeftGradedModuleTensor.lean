@@ -116,13 +116,13 @@ theorem relativeTensor_piece (hcomm : A.MulComm) (n : ℤ) :
 sides lie in the pieces of the degrees `i + n` and `n + i`, which agree only propositionally, so
 the statement is heterogeneous, as the action laws of a left graded module already are. -/
 theorem relativeTensor_smul_tmul (hcomm : A.MulComm) (n i : ℤ) (p : TensorIndex n) (U : Cᵒᵖ)
-    (x : ((ℳ.toGradedModule hcomm).piece p.1.1).val.obj U) (y : (𝒩.piece p.1.2).val.obj U)
+    (x : ((ℳ.toGradedModule hcomm).piece p.val.1).val.obj U) (y : (𝒩.piece p.val.2).val.obj U)
     (a : (A.piece i).val.obj U) :
     HEq ((ℳ.relativeTensor 𝒩 hcomm).smul i n U a
         (RelativeTensor.tmul (ℳ.toGradedModule hcomm) 𝒩 n p U x y))
       (RelativeTensor.tmul (ℳ.toGradedModule hcomm) 𝒩 (n + i)
         (RelativeTensor.actIndex p i (n + i) rfl) U x
-        ((𝒩.toGradedModule hcomm).smul p.1.2 i U y a)) :=
+        ((𝒩.toGradedModule hcomm).smul p.val.2 i U y a)) :=
   (GradedModule.toLeftGradedModule_smul_heq _ hcomm i n U a _).trans
     (heq_of_eq (RelativeTensor.gradedTensorRight_smul_tmul (ℳ.toGradedModule hcomm)
       (𝒩.toGradedBimodule hcomm) n i p U x y a))

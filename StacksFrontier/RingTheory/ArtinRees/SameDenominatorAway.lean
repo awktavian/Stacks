@@ -112,14 +112,14 @@ theorem isLocalization_of_ringEquiv {R R' S S' : Type*} [CommRing R] [CommRing R
     exact (h s).symm ▸ (IsLocalization.map_units S ⟨s, hs⟩).map (eS : S →+* S')
   · intro z
     obtain ⟨⟨x, s⟩, hx⟩ := IsLocalization.surj M (eS.symm z)
-    refine ⟨⟨eR x, ⟨eR s, ⟨s, s.2, rfl⟩⟩⟩, ?_⟩
+    refine ⟨⟨eR x, ⟨eR s, ⟨s, s.property, rfl⟩⟩⟩, ?_⟩
     change z * algebraMap R' S' (eR s) = algebraMap R' S' (eR x)
     rw [h, h, ← eS.apply_symm_apply z, ← map_mul, hx]
   · intro x y hxy
     have hx : eS (algebraMap R S (eR.symm x)) = eS (algebraMap R S (eR.symm y)) := by
       rw [← h, ← h, eR.apply_symm_apply, eR.apply_symm_apply, hxy]
     obtain ⟨c, hc⟩ := IsLocalization.exists_of_eq (M := M) (S := S) (eS.injective hx)
-    refine ⟨⟨eR c, ⟨c, c.2, rfl⟩⟩, ?_⟩
+    refine ⟨⟨eR c, ⟨c, c.property, rfl⟩⟩, ?_⟩
     change eR c * x = eR c * y
     rw [← eR.apply_symm_apply x, ← eR.apply_symm_apply y, ← map_mul, ← map_mul, hc]
 
@@ -261,7 +261,7 @@ theorem surjective_awayPolyHom {π : A →ₐ[D] Q} (hπ : Function.Surjective �
     [IsLocalization.Away (π G) QL] : Function.Surjective (awayPolyHom π G QL) := by
   intro y
   obtain ⟨xs, hxs⟩ := IsLocalization.surj (Submonoid.powers (π G)) y
-  obtain ⟨k, hk⟩ := xs.2.2
+  obtain ⟨k, hk⟩ := xs.2.property
   obtain ⟨a, ha⟩ := hπ xs.1
   refine ⟨Polynomial.C a * Polynomial.X ^ k, ?_⟩
   rw [map_mul, map_pow, awayPolyHom_C, awayPolyHom_X, ha, ← hxs, ← hk, map_pow, mul_assoc,

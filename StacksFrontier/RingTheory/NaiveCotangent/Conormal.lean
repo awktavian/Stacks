@@ -593,7 +593,7 @@ theorem exists_derivation_mk_toCotangent (hAC : Function.Surjective (algebraMap 
       Submodule.Quotient.mk_add]
     rfl
   · change Submodule.Quotient.mk _ = _
-    rw [hθ _ 0 (by simpa using x.2.symm)]
+    rw [hθ _ 0 (by simpa using x.property.symm)]
     congr 2
     ext
     simp

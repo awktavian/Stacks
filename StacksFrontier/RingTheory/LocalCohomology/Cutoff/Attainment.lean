@@ -101,7 +101,7 @@ public theorem exists_pair_eq_localCohomologyCutoff
             (IsLocalRing.maximalIdeal (Localization.AtPrime p.asIdeal))
             (LocalizedModule p.asIdeal.primeCompl M) +
           (q.asIdeal.map (Ideal.Quotient.mk p.asIdeal)).height}.Nonempty :=
-    Set.nonempty_iff_ne_empty.2 fun hempty =>
+    Set.ne_empty_iff_nonempty.1 fun hempty =>
       ne_top_of_lt hs (by rw [localCohomologyCutoff, hempty, sInf_empty])
   exact csInf_mem hne
 

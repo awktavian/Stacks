@@ -169,7 +169,7 @@ private theorem exists_mem_primeCompl_forall_mem_span [Module.Finite A B] [Modul
   choose sg cg hsc using key
   set σ : T := ∏ y ∈ G, sg y with hσ
   obtain ⟨g, hgp, hgσ⟩ : ∃ g ∈ p.primeCompl, algebraMap A B g = (σ : B) := by
-    obtain ⟨g, hgp, hg⟩ : (σ : B) ∈ Algebra.algebraMapSubmonoid B p.primeCompl := hT ▸ σ.2
+    obtain ⟨g, hgp, hg⟩ : (σ : B) ∈ Algebra.algebraMapSubmonoid B p.primeCompl := hT ▸ σ.property
     exact ⟨g, hgp, hg⟩
   refine ⟨g, hgp, v, fun z => ?_⟩
   have hsub : (⊤ : Submodule B M) ≤
@@ -234,7 +234,7 @@ theorem exists_mem_primeCompl_nonempty_basis_localizedModule [Module.Finite A B]
   -- the surjection splits, and its kernel has rank zero
   obtain ⟨h, hh⟩ := Module.projective_lifting_property ψ LinearMap.id hsurj
   set e := ((LinearMap.exact_subtype_ker_map ψ).splitSurjectiveEquiv
-    (LinearMap.ker ψ).injective_subtype ⟨h, hh⟩).1 with he
+    (LinearMap.ker ψ).injective_subtype ⟨h, hh⟩).val with he
   have : Module.Projective (Localization T) (LinearMap.ker ψ) :=
     Module.Projective.of_split (R := Localization T) (M := (Fin n → Localization T))
       (e.symm.toLinearMap ∘ₗ LinearMap.inl (Localization T) _ _)

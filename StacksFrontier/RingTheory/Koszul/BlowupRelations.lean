@@ -199,7 +199,7 @@ private theorem exists_pow_smul_eq_zero_of_subsingleton_tensor {R : Type u} [Com
   have h0 : (TensorProduct.mk R S M 1) x = 0 := Subsingleton.elim _ _
   obtain ⟨s, hs⟩ :=
     (IsLocalizedModule.eq_zero_iff (Submonoid.powers t) (TensorProduct.mk R S M 1)).1 h0
-  obtain ⟨n, hn⟩ := Submonoid.mem_powers_iff _ _ |>.1 s.2
+  obtain ⟨n, hn⟩ := Submonoid.mem_powers_iff _ _ |>.1 s.property
   exact ⟨n, by rw [hn]; simpa [Submonoid.smul_def] using hs⟩
 
 /-! ### Regularity of the blowup relations after inverting `a` -/

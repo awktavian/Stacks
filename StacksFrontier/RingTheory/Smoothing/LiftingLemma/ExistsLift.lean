@@ -128,9 +128,9 @@ public theorem exists_finitePresentation_lift_smoothAt
       (smoothAt_of_isSmoothAt q hq)
   let idx := {x : PrimeSpectrum C //
     x ∈ Algebra.smoothLocus (R ⧸ Ideal.span {π ^ 2}) C}
-  let a : idx → C := fun x => (pointData x.1.asIdeal x.2).choose
-  have ha (x : idx) : a x ∉ x.1.asIdeal :=
-    (pointData x.1.asIdeal x.2).choose_spec.1
+  let a : idx → C := fun x => (pointData x.val.asIdeal x.property).choose
+  have ha (x : idx) : a x ∉ x.val.asIdeal :=
+    (pointData x.val.asIdeal x.property).choose_spec.1
   let U : idx → Set (PrimeSpectrum C) := fun x => ↑(PrimeSpectrum.basicOpen (a x))
   have hCover : Algebra.smoothLocus (R ⧸ Ideal.span {π ^ 2}) C ⊆
       ⋃ x, U x := by
@@ -141,7 +141,7 @@ public theorem exists_finitePresentation_lift_smoothAt
   obtain ⟨t, ht⟩ := hCompact.elim_finite_subcover U
     (fun i => PrimeSpectrum.isOpen_basicOpen) hCover
   let r := t.card
-  let k : Fin r → idx := fun i => ((Finset.equivFin t).symm i).1
+  let k : Fin r → idx := fun i => ((Finset.equivFin t).symm i).val
   let ak : Fin r → C := fun i => a (k i)
   have hCoverFinite (x : PrimeSpectrum C)
       (hx : x ∈ Algebra.smoothLocus (R ⧸ Ideal.span {π ^ 2}) C) :
@@ -158,7 +158,7 @@ public theorem exists_finitePresentation_lift_smoothAt
     refine ⟨j, ?_⟩
     have hj : k j = i := by simp [k, j]
     simpa [ak, hj] using hai
-  have hStd (x : idx) := (pointData x.1.asIdeal x.2).choose_spec.2
+  have hStd (x : idx) := (pointData x.val.asIdeal x.property).choose_spec.2
   choose cRows UCols VRows hcn hcm hU hV aMinor hMinor hRel using hStd
   have haLift (x : idx) : ∃ p : MvPolynomial (Fin n) (R ⧸ Ideal.span {π ^ 2}),
       φ p = a x := hφ (a x)
@@ -174,9 +174,9 @@ public theorem exists_finitePresentation_lift_smoothAt
           MvPolynomial (Fin n) (R ⧸ Ideal.span {π ^ 2}))
         (t : MvPolynomial (Fin n) (R ⧸ Ideal.span {π ^ 2})),
         t ∈ P.relIdeal ^ 2 ∧
-        aBar x * F ℓ = (∑ j, h j * F j.1) + t := by
+        aBar x * F ℓ = (∑ j, h j * F j.val) + t := by
     rcases Submodule.mem_sup.mp (hCongr x ℓ) with ⟨s, hs, t, ht, heq⟩
-    change s ∈ Ideal.span (Set.range fun j : (VRows x) => F j.1) at hs
+    change s ∈ Ideal.span (Set.range fun j : (VRows x) => F j.val) at hs
     obtain ⟨h, hh⟩ := Ideal.mem_span_range_iff_exists_fun.mp hs
     refine ⟨h, t, ht, ?_⟩
     rw [← heq, hh]
@@ -206,11 +206,11 @@ public theorem exists_finitePresentation_lift_smoothAt
   choose G hG using fun j : Fin m => hmapLift (F j)
   have hExactRelation (x : idx) (ℓ : Fin m) :
       ∃ E : MvPolynomial (Fin n) R,
-        aPoly x * G ℓ - (∑ j : VRows x, HC x ℓ j * G j.1) -
+        aPoly x * G ℓ - (∑ j : VRows x, HC x ℓ j * G j.val) -
           (∑ ij : Fin m × Fin m, QC x ℓ ij * (G ij.1 * G ij.2)) =
           MvPolynomial.C (π ^ 2) * E := by
     let e : MvPolynomial (Fin n) R :=
-      aPoly x * G ℓ - (∑ j : VRows x, HC x ℓ j * G j.1) -
+      aPoly x * G ℓ - (∑ j : VRows x, HC x ℓ j * G j.val) -
         (∑ ij : Fin m × Fin m, QC x ℓ ij * (G ij.1 * G ij.2))
     have he : MvPolynomial.map (Ideal.Quotient.mk (Ideal.span {π ^ 2})) e = 0 := by
       simp only [e, map_sub, map_mul, map_sum, haPoly, hG, hHC, hQC]
@@ -232,7 +232,7 @@ public theorem exists_finitePresentation_lift_smoothAt
   have hDerivative (x : idx) (ℓ : Fin m) (i : Fin n) :
       aPoly x * MvPolynomial.pderiv i (G ℓ) -
         (∑ j : VRows x,
-          HC x ℓ j * MvPolynomial.pderiv i (G j.1)) ∈
+          HC x ℓ j * MvPolynomial.pderiv i (G j.val)) ∈
           Ideal.span (Set.range G) ⊔
             Ideal.span {MvPolynomial.C π} :=
     pderiv_relation_mod_pi π G (VRows x) (aPoly x)
@@ -240,8 +240,8 @@ public theorem exists_finitePresentation_lift_smoothAt
   let jacLift (x : idx) : MvPolynomial (Fin n) R :=
     Matrix.det fun (j i : Fin (cRows x)) =>
       MvPolynomial.pderiv
-        ((UCols x).orderIsoOfFin (hU x) i).1
-        (G ((VRows x).orderIsoOfFin (hV x) j).1)
+        ((UCols x).orderIsoOfFin (hU x) i).val
+        (G ((VRows x).orderIsoOfFin (hV x) j).val)
   have hJacLift (x : idx) :
       MvPolynomial.map (Ideal.Quotient.mk (Ideal.span {π ^ 2})) (jacLift x) =
         Presentation.jacobianMinorOn P (cRows x)
@@ -249,20 +249,20 @@ public theorem exists_finitePresentation_lift_smoothAt
     let M : Matrix (Fin (cRows x)) (Fin (cRows x))
         (MvPolynomial (Fin n) R) := fun j i =>
       MvPolynomial.pderiv
-        ((UCols x).orderIsoOfFin (hU x) i).1
-        (G ((VRows x).orderIsoOfFin (hV x) j).1)
+        ((UCols x).orderIsoOfFin (hU x) i).val
+        (G ((VRows x).orderIsoOfFin (hV x) j).val)
     change (MvPolynomial.map (Ideal.Quotient.mk (Ideal.span {π ^ 2}))) M.det =
       Matrix.det (fun j i =>
         MvPolynomial.pderiv
-          ((UCols x).orderIsoOfFin (hU x) i).1
-          (F ((VRows x).orderIsoOfFin (hV x) j).1))
+          ((UCols x).orderIsoOfFin (hU x) i).val
+          (F ((VRows x).orderIsoOfFin (hV x) j).val))
     rw [RingHom.map_det (MvPolynomial.map (Ideal.Quotient.mk (Ideal.span {π ^ 2}))) M]
     congr 1
     apply Matrix.ext
     intro j i
     change MvPolynomial.map (Ideal.Quotient.mk (Ideal.span {π ^ 2}))
-      (MvPolynomial.pderiv ((UCols x).orderIsoOfFin (hU x) i).1
-        (G ((VRows x).orderIsoOfFin (hV x) j).1)) = _
+      (MvPolynomial.pderiv ((UCols x).orderIsoOfFin (hU x) i).val
+        (G ((VRows x).orderIsoOfFin (hV x) j).val)) = _
     rw [← MvPolynomial.pderiv_map, hG]
   choose lam hLam using hlift
   have hEval :
@@ -297,7 +297,7 @@ public theorem exists_finitePresentation_lift_smoothAt
       (MvPolynomial.aeval lam) (aPoly x) * (MvPolynomial.aeval lam) (G ℓ) -
         (∑ j : VRows x,
           (MvPolynomial.aeval lam) (HC x ℓ j) *
-            (MvPolynomial.aeval lam) (G j.1)) -
+            (MvPolynomial.aeval lam) (G j.val)) -
         (∑ ij : Fin m × Fin m,
           (MvPolynomial.aeval lam) (QC x ℓ ij) *
             ((MvPolynomial.aeval lam) (G ij.1) *
@@ -325,7 +325,7 @@ public theorem exists_finitePresentation_lift_smoothAt
     liftX (G j) - MvPolynomial.C π * z j
   have hExactInS (x : idx) (ℓ : Fin m) :
       liftX (aPoly x) * liftX (G ℓ) -
-        (∑ j : VRows x, liftX (HC x ℓ j) * liftX (G j.1)) -
+        (∑ j : VRows x, liftX (HC x ℓ j) * liftX (G j.val)) -
         (∑ ab : Fin m × Fin m,
           liftX (QC x ℓ ab) * (liftX (G ab.1) * liftX (G ab.2))) =
           (MvPolynomial.C π : S) ^ 2 * liftX (E x ℓ) := by
@@ -336,7 +336,7 @@ public theorem exists_finitePresentation_lift_smoothAt
   let chartRelation : Fin r × Fin m → S := fun ij =>
     if ij.2 ∈ VRows (k ij.1) then 0 else
       liftX (aPoly (k ij.1)) * z ij.2 -
-        (∑ j : VRows (k ij.1), liftX (HC (k ij.1) ij.2 j) * z j.1) -
+        (∑ j : VRows (k ij.1), liftX (HC (k ij.1) ij.2 j) * z j.val) -
         MvPolynomial.C π * (liftX (E (k ij.1) ij.2) +
           ∑ ab : Fin m × Fin m,
             liftX (QC (k ij.1) ij.2 ab) * (z ab.1 * z ab.2))
@@ -344,7 +344,7 @@ public theorem exists_finitePresentation_lift_smoothAt
       (MvPolynomial.C π : S) * chartRelation ij =
         -liftX (aPoly (k ij.1)) * relation ij.2 +
           (∑ j : VRows (k ij.1),
-            liftX (HC (k ij.1) ij.2 j) * relation j.1) +
+            liftX (HC (k ij.1) ij.2 j) * relation j.val) +
           (∑ ab : Fin m × Fin m,
             liftX (QC (k ij.1) ij.2 ab) *
               (relation ab.1 * liftX (G ab.2) +
@@ -358,7 +358,7 @@ public theorem exists_finitePresentation_lift_smoothAt
         (z := z)
         (H := fun j : VRows (k ij.1) => liftX (HC (k ij.1) ij.2 j))
         (Q := fun ab : Fin m × Fin m => liftX (QC (k ij.1) ij.2 ab))
-        (row := fun j : VRows (k ij.1) => j.1)
+        (row := fun j : VRows (k ij.1) => j.val)
         (fst := Prod.fst) (snd := Prod.snd) (l := ij.2)
         (hExactInS (k ij.1) ij.2))
   let Jrel : Ideal S := Ideal.span (Set.range relation)
@@ -379,7 +379,7 @@ public theorem exists_finitePresentation_lift_smoothAt
           (Jrel.mul_mem_left (liftX (aPoly (k ij.1))) (hRelMem ij.2))
       · apply Jrel.sum_mem
         intro j _
-        exact Jrel.mul_mem_left _ (hRelMem j.1)
+        exact Jrel.mul_mem_left _ (hRelMem j.val)
     · apply Jrel.sum_mem
       intro ab _
       apply Jrel.mul_mem_left
@@ -437,7 +437,7 @@ public theorem exists_finitePresentation_lift_smoothAt
   have hChartBracketZero (x : idx) (ℓ : Fin m) :
       (algebraMap R Λ π) *
         ((MvPolynomial.aeval lam) (aPoly x) * μ ℓ -
-          (∑ j : VRows x, (MvPolynomial.aeval lam) (HC x ℓ j) * μ j.1) -
+          (∑ j : VRows x, (MvPolynomial.aeval lam) (HC x ℓ j) * μ j.val) -
           (MvPolynomial.aeval lam) (E x ℓ) -
           (algebraMap R Λ π) ^ 2 *
             (∑ ab : Fin m × Fin m,
@@ -448,18 +448,18 @@ public theorem exists_finitePresentation_lift_smoothAt
     let Q : Fin m × Fin m → Λ := fun ab => (MvPolynomial.aeval lam) (QC x ℓ ab)
     let E₀ := (MvPolynomial.aeval lam) (E x ℓ)
     have he : A * (tπ ^ 2 * μ ℓ) -
-        (∑ j : VRows x, B j * (tπ ^ 2 * μ j.1)) -
+        (∑ j : VRows x, B j * (tπ ^ 2 * μ j.val)) -
         (∑ ab : Fin m × Fin m,
           Q ab * ((tπ ^ 2 * μ ab.1) * (tπ ^ 2 * μ ab.2))) =
         tπ ^ 2 * E₀ := by
       simpa only [A, B, Q, E₀, tπ, hμ] using hExactRelationEval x ℓ
     have hsq :
-        (A * μ ℓ - (∑ j : VRows x, B j * μ j.1) - E₀ -
+        (A * μ ℓ - (∑ j : VRows x, B j * μ j.val) - E₀ -
           tπ ^ 2 * (∑ ab : Fin m × Fin m, Q ab * (μ ab.1 * μ ab.2))) *
           tπ ^ 2 = 0 := by
       calc
         _ = A * (tπ ^ 2 * μ ℓ) -
-            (∑ j : VRows x, B j * (tπ ^ 2 * μ j.1)) -
+            (∑ j : VRows x, B j * (tπ ^ 2 * μ j.val)) -
             (∑ ab : Fin m × Fin m,
               Q ab * ((tπ ^ 2 * μ ab.1) * (tπ ^ 2 * μ ab.2))) -
             tπ ^ 2 * E₀ := by
@@ -467,7 +467,7 @@ public theorem exists_finitePresentation_lift_smoothAt
               ring_nf
         _ = 0 := sub_eq_zero.mpr he
     have hlin := (hΛ _).mpr hsq
-    change tπ * (A * μ ℓ - (∑ j : VRows x, B j * μ j.1) - E₀ -
+    change tπ * (A * μ ℓ - (∑ j : VRows x, B j * μ j.val) - E₀ -
       tπ ^ 2 * (∑ ab : Fin m × Fin m, Q ab * (μ ab.1 * μ ab.2))) = 0
     simpa only [mul_comm tπ] using hlin
   have hChartRelationZero (ij : Fin r × Fin m) :
@@ -482,7 +482,7 @@ public theorem exists_finitePresentation_lift_smoothAt
       _ = (algebraMap R Λ π) *
           ((MvPolynomial.aeval lam) (aPoly (k ij.1)) * μ ij.2 -
             (∑ j : VRows (k ij.1),
-              (MvPolynomial.aeval lam) (HC (k ij.1) ij.2 j) * μ j.1) -
+              (MvPolynomial.aeval lam) (HC (k ij.1) ij.2 j) * μ j.val) -
             (MvPolynomial.aeval lam) (E (k ij.1) ij.2) -
             (algebraMap R Λ π) ^ 2 *
               (∑ ab : Fin m × Fin m,
@@ -727,23 +727,23 @@ public theorem exists_finitePresentation_lift_smoothAt
     exact isSmoothAt_of_smooth_away q hq hAwayD
   let selectedCols (i : Fin r) : VRows (k i) ↪ Fin n :=
     ⟨fun j => (((UCols (k i)).orderIsoOfFin (hU (k i)))
-      (((VRows (k i)).orderIsoOfFin (hV (k i))).symm j)).1,
+      (((VRows (k i)).orderIsoOfFin (hV (k i))).symm j)).val,
       fun x y h => ((VRows (k i)).orderIsoOfFin (hV (k i))).symm.injective
         (((UCols (k i)).orderIsoOfFin (hU (k i))).injective
           (Subtype.val_injective h))⟩
   have hJacSelected (i : Fin r) :
       (Matrix.det fun d e : VRows (k i) =>
-        MvPolynomial.pderiv (selectedCols i e) (G d.1)) = jacLift (k i) := by
+        MvPolynomial.pderiv (selectedCols i e) (G d.val)) = jacLift (k i) := by
     let M : Matrix (Fin (cRows (k i))) (Fin (cRows (k i)))
         (MvPolynomial (Fin n) R) := fun d e =>
-      MvPolynomial.pderiv (((UCols (k i)).orderIsoOfFin (hU (k i))) e).1
-        (G (((VRows (k i)).orderIsoOfFin (hV (k i))) d).1)
+      MvPolynomial.pderiv (((UCols (k i)).orderIsoOfFin (hU (k i))) e).val
+        (G (((VRows (k i)).orderIsoOfFin (hV (k i))) d).val)
     have hM := Matrix.det_submatrix_equiv_self
       ((VRows (k i)).orderIsoOfFin (hV (k i))).toEquiv.symm M
     change (Matrix.det fun d e : VRows (k i) =>
       MvPolynomial.pderiv (selectedCols i e)
         (G (((VRows (k i)).orderIsoOfFin (hV (k i)))
-          (((VRows (k i)).orderIsoOfFin (hV (k i))).symm d)).1)) = _ at hM
+          (((VRows (k i)).orderIsoOfFin (hV (k i))).symm d)).val)) = _ at hM
     simpa only [OrderIso.apply_symm_apply] using hM
   have hliftXeq : ∀ b, liftX b = MvPolynomial.rename Sum.inl b := fun _ => rfl
   have hzeq : ∀ j, z j = MvPolynomial.X (Sum.inr j) := fun _ => rfl
@@ -752,7 +752,7 @@ public theorem exists_finitePresentation_lift_smoothAt
       ij.2 ∈ VRows (k ij.1) → chartRelation ij = 0 := fun _ hij => ite_eq_left hij
   have hcreleq : ∀ ij : Fin r × Fin m, ij.2 ∉ VRows (k ij.1) →
       chartRelation ij = liftX (aPoly (k ij.1)) * z ij.2 -
-        (∑ j : VRows (k ij.1), liftX (HC (k ij.1) ij.2 j) * z j.1) -
+        (∑ j : VRows (k ij.1), liftX (HC (k ij.1) ij.2 j) * z j.val) -
         MvPolynomial.C π * (liftX (E (k ij.1) ij.2) +
           ∑ ab : Fin m × Fin m,
             liftX (QC (k ij.1) ij.2 ab) * (z ab.1 * z ab.2)) :=
@@ -760,7 +760,7 @@ public theorem exists_finitePresentation_lift_smoothAt
   have hJeq : J = Ideal.span (Set.range relation ∪ Set.range chartRelation) := rfl
   have hDeriveq : ∀ (x : Fin r) (l : Fin m) (d : Fin n),
       aPoly (k x) * MvPolynomial.pderiv d (G l) -
-        (∑ j : VRows (k x), HC (k x) l j * MvPolynomial.pderiv d (G j.1)) ∈
+        (∑ j : VRows (k x), HC (k x) l j * MvPolynomial.pderiv d (G j.val)) ∈
         Ideal.span (Set.range G) ⊔ Ideal.span {MvPolynomial.C π} :=
     fun x => hDerivative (k x)
   let eD : D₀ ≃ₐ[R] D := (ULift.algEquiv (R := R) (A := D₀)).symm

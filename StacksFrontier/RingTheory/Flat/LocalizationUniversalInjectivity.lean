@@ -183,7 +183,7 @@ theorem universallyInjectivePoly_of_isLocalizedModule {M' : Type w'} [AddCommGro
   have hreg : ∀ c : T, IsSMulRegular (M ⊗[R] Q) (c : S) := by
     intro c
     have hc := universallyInjectivePoly_lsmul_of_mem_nonZeroSMulDivisors_quotient
-      (M := M) (hT c c.2) Q
+      (M := M) (hT c c.property) Q
     intro x y hxy
     refine hc (a₁ := x) (a₂ := y) ?_
     have hsmul : ∀ z : M ⊗[R] Q,

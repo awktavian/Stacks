@@ -88,7 +88,7 @@ theorem isOpen_rankAtStalk_le_of_flat (M : Type v) [AddCommGroup M] [Module R M]
   rw [IsLocalizedModule.map_surjective_iff_localizedModuleMap_surjective f g] at hφps
   obtain ⟨a, hap, hφas⟩ :=
     Module.exists_localizedMap_away_surjective_of_localizedMap_atPrime_surjective p.asIdeal φ hφps
-  refine ⟨(basicOpen a : Set (PrimeSpectrum R)), ?_, (basicOpen a).2, by simpa using hap⟩
+  refine ⟨(basicOpen a : Set (PrimeSpectrum R)), ?_, (basicOpen a).is_open', by simpa using hap⟩
   intro q hq
   rw [LinearMap.localizedMap_surjective_iff_subsingleton_localized_coker,
     LocalizedModule.subsingleton_iff_support_subset] at hφas
@@ -128,12 +128,12 @@ private theorem isOpen_of_isCompact_zeroLocus_diff (I : Ideal R)
     obtain ⟨x, hxJ, hxp⟩ := Set.not_subset.mp hnJ
     exact ⟨⟨x, hxJ⟩, by simpa [PrimeSpectrum.mem_basicOpen] using hxp⟩
   obtain ⟨s, hs⟩ := hcompact.elim_finite_subcover
-    (fun x : J => basicOpen (x : R)) (fun x => (basicOpen (x : R)).2) hcover
+    (fun x : J => basicOpen (x : R)) (fun x => (basicOpen (x : R)).is_open') hcover
   let K : Ideal R := Ideal.span ((s.image Subtype.val : Finset R) : Set R)
   have hKJ : K ≤ J := by
     refine Ideal.span_le.mpr fun x hx => ?_
     obtain ⟨y, _, rfl⟩ := Finset.mem_image.mp hx
-    exact y.2
+    exact y.property
   have hZK : Z = zeroLocus (K : Set R) := by
     refine le_antisymm (hZ ▸ zeroLocus_anti_mono_ideal hKJ) fun p hpK => ?_
     by_contra hpZ

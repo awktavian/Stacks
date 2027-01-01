@@ -100,11 +100,11 @@ end CommRing
 
 /-! ### The unit of Stacks 03LU, in its two factors -/
 
-section RingedTopos
+section RingedSite
 
 open AlgebraicGeometry
 
-variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
+variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w'}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w'})]
@@ -130,7 +130,7 @@ theorem pullbackAdjPushforwardModules_unit_app_val_app
           (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)).unit.app M).val.app U x) :=
   congrArg (fun m ↦ (m.val.app U) x) (pullbackAdjPushforwardModules_unit_app g M)
 
-end RingedTopos
+end RingedSite
 
 end Stacks.Sheaves.RingedToposModules
 

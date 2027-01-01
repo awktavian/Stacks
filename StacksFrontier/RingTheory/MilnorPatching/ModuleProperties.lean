@@ -95,11 +95,11 @@ public theorem finite_rightAdjoint_obj_of_finite_components
   let : Module.Finite B X.fst := hN
   let : Module.Finite A' X.snd := hM
   have he_fst (z : F₀.obj X) :
-      (e X z).1.1 = (adj₀.counit.app X).fst ((1 : B) ⊗ₜ[s.fibreProduct,toB] z) := by
+      (e X z).val.1 = (adj₀.counit.app X).fst ((1 : B) ⊗ₜ[s.fibreProduct,toB] z) := by
     rw [← adj₀.homEquiv_symm_id X]
     exact (he (F₀.obj X) X (𝟙 _) z).1
   have he_snd (z : F₀.obj X) :
-      (e X z).1.2 = (adj₀.counit.app X).snd ((1 : A') ⊗ₜ[s.fibreProduct,toA'] z) := by
+      (e X z).val.2 = (adj₀.counit.app X).snd ((1 : A') ⊗ₜ[s.fibreProduct,toA'] z) := by
     rw [← adj₀.homEquiv_symm_id X]
     exact (he (F₀.obj X) X (𝟙 _) z).2
   let : Algebra s.fibreProduct B := toB.toAlgebra
@@ -111,10 +111,10 @@ public theorem finite_rightAdjoint_obj_of_finite_components
   have cB_apply (w) : cB w = (adj₀.counit.app X).fst w := rfl
   have cA'_apply (w) : cA' w = (adj₀.counit.app X).snd w := rfl
   have coord_fst (w : F₀.obj X) :
-      cB ((1 : B) ⊗ₜ[s.fibreProduct] w) = (e X w).1.1 :=
+      cB ((1 : B) ⊗ₜ[s.fibreProduct] w) = (e X w).val.1 :=
     (cB_apply _).trans (he_fst w).symm
   have coord_snd (w : F₀.obj X) :
-      cA' ((1 : A') ⊗ₜ[s.fibreProduct] w) = (e X w).1.2 :=
+      cA' ((1 : A') ⊗ₜ[s.fibreProduct] w) = (e X w).val.2 :=
     (cA'_apply _).trans (he_snd w).symm
   let : Module.Finite B (TensorProduct s.fibreProduct B (F₀.obj X)) :=
     Module.Finite.equiv cB.symm
@@ -144,7 +144,7 @@ public theorem finite_rightAdjoint_obj_of_finite_components
     change toBase 0 = surjection t
     rw [map_zero]
     exact RingHom.mem_ker.mp (s.ker_surjection.symm ▸ ht) |>.symm
-  have lift_fst (n : X.fst) : ∃ p ∈ P, (e X p).1.1 = n := by
+  have lift_fst (n : X.fst) : ∃ p ∈ P, (e X p).val.1 = n := by
     have hn : cB.symm n ∈ Submodule.span B (Set.range y) := by rw [hy]; trivial
     obtain ⟨a, ha⟩ := (Submodule.mem_span_range_iff_exists_fun B).mp hn
     choose d hd using fun ij : Σ i, Fin (kr i) ↦ htoB (a ij.1 * br ij.1 ij.2)
@@ -166,7 +166,7 @@ public theorem finite_rightAdjoint_obj_of_finite_components
       rw [hd, mul_smul]
       simp [TensorProduct.smul_tmul']
   have lift_smul_snd (t : A') (ht : t ∈ I) (m : X.snd) :
-      ∃ z ∈ Q, (e X z).1.1 = 0 ∧ (e X z).1.2 = t • m := by
+      ∃ z ∈ Q, (e X z).val.1 = 0 ∧ (e X z).val.2 = t • m := by
     have hm : cA'.symm m ∈ Submodule.span A' (Set.range x) := by rw [hx]; trivial
     obtain ⟨a, ha⟩ := (Submodule.mem_span_range_iff_exists_fun A').mp hm
     choose d hd using fun ij : Σ i, Fin (kq i) ↦
@@ -203,9 +203,9 @@ public theorem finite_rightAdjoint_obj_of_finite_components
   have hPQ : P ⊔ Q = ⊤ := by
     apply top_unique
     intro z _
-    obtain ⟨p, hpP, hp⟩ := lift_fst (e X z).1.1
+    obtain ⟨p, hpP, hp⟩ := lift_fst (e X z).val.1
     let d := z - p
-    have hd_fst : (e X d).1.1 = 0 := by
+    have hd_fst : (e X d).val.1 = 0 := by
       rw [he_fst]
       change cB ((1 : B) ⊗ₜ[s.fibreProduct] (z - p)) = 0
       rw [TensorProduct.tmul_sub, map_sub]
@@ -214,13 +214,13 @@ public theorem finite_rightAdjoint_obj_of_finite_components
         rw [coord_fst, coord_fst]
         exact hp
       rw [hp', sub_self]
-    let θ : X.snd := (e X d).1.2
+    let θ : X.snd := (e X d).val.2
     have hθ : θ ∈ I • (⊤ : Submodule A' X.snd) := by
       let : Algebra A' A := surjection.toAlgebra
       let : Algebra B A := toBase.toAlgebra
       rw [← s.ker_surjection, ← ker_tensorProductMk_of_surjective surjection
         s.surjective_surjection, LinearMap.mem_ker]
-      have hc := (e X d).2
+      have hc := (e X d).property
       rw [hd_fst] at hc
       change (1 : A) ⊗ₜ[A'] θ = 0
       have hz : (1 : A) ⊗ₜ[B,toBase] (0 : X.fst) = 0 := TensorProduct.tmul_zero _ _
@@ -233,7 +233,7 @@ public theorem finite_rightAdjoint_obj_of_finite_components
     choose v hvQ hvfst hvsnd using fun m ↦ lift_smul_snd (a m) (haI m) m
     let vSum : F₀.obj X := ∑ m ∈ a.support, v m
     have hvSumQ : vSum ∈ Q := Submodule.sum_mem _ fun m _ ↦ hvQ m
-    have hvSum_fst : (e X vSum).1.1 = 0 := by
+    have hvSum_fst : (e X vSum).val.1 = 0 := by
       rw [he_fst]
       change cB ((1 : B) ⊗ₜ[s.fibreProduct] (∑ m ∈ a.support, v m)) = 0
       rw [cB.map_eq_zero_iff]
@@ -242,7 +242,7 @@ public theorem finite_rightAdjoint_obj_of_finite_components
       intro m _
       rw [← cB.map_eq_zero_iff, coord_fst]
       exact hvfst m
-    have hvSum_snd : (e X vSum).1.2 = θ := by
+    have hvSum_snd : (e X vSum).val.2 = θ := by
       rw [he_snd]
       change cA' ((1 : A') ⊗ₜ[s.fibreProduct] (∑ m ∈ a.support, v m)) = θ
       simp_rw [TensorProduct.tmul_sum, map_sum, coord_snd, hvsnd]
@@ -326,7 +326,6 @@ public theorem restrictedEquivalence
         exact adj.left_triangle_components X.obj }
   exact ⟨q, ⟨Iso.refl _⟩, ⟨Iso.refl _⟩⟩
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem extensionOfScalarsToPullback_flat
     {A A' B : Type u₁} [CommRing A] [CommRing A'] [CommRing B]
     (toBase : B →+* A) (surjection : A' →+* A) (I : Ideal A')
@@ -390,7 +389,7 @@ private def pullbackDifference
     map_smul' := by
       intro r x
       change f (toB r * x.1) - g (toA' r * x.2) = (f (toB r)) * (f x.1 - g x.2)
-      have h : f (toB r) = g (toA' r) := r.2
+      have h : f (toB r) = g (toA' r) := r.property
       rw [map_mul, map_mul, ← h]
       ring
   }
@@ -425,8 +424,8 @@ private theorem pullbackInclusion_difference_exact
   · intro hp
     exact ⟨⟨p, sub_eq_zero.mp hp⟩, rfl⟩
   · rintro ⟨r, rfl⟩
-    change f r.1.1 - g r.1.2 = 0
-    exact sub_eq_zero.mpr r.2
+    change f r.val.1 - g r.val.2 = 0
+    exact sub_eq_zero.mpr r.property
 
 private theorem flat_pullback_tensor_exact
     {A A' B : Type u₁} [CommRing A] [CommRing A'] [CommRing B]
@@ -570,7 +569,6 @@ private theorem flat_pullback_tensor_pair
     exact hxy
   · exact pullback_tensor_pair_surjective f g I s L
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem flat_unit_injective
     {A A' B : Type u₁} [CommRing A] [CommRing A'] [CommRing B]
     (f : B →+* A) (g : A' →+* A) (I : Ideal A')
@@ -582,9 +580,9 @@ private theorem flat_unit_injective
         s.pullbackCone.snd.hom f g (by
           exact congrArg CommRingCat.Hom.hom s.pullbackCone.condition) ⊣ F)
     (he : ∀ (L : ModuleCat.{u₁} s.fibreProduct) (X) (h : L ⟶ F.obj X) (l : L),
-      (e X (h l)).1.1 = ((adj.homEquiv L X).symm h).fst
+      (e X (h l)).val.1 = ((adj.homEquiv L X).symm h).fst
         ((1 : B) ⊗ₜ[s.fibreProduct,s.pullbackCone.fst.hom] l) ∧
-      (e X (h l)).1.2 = ((adj.homEquiv L X).symm h).snd
+      (e X (h l)).val.2 = ((adj.homEquiv L X).symm h).snd
         ((1 : A') ⊗ₜ[s.fibreProduct,s.pullbackCone.snd.hom] l))
     (L : ModuleCat.{u₁} s.fibreProduct) (hL : Module.Flat s.fibreProduct L) :
     Function.Injective (adj.unit.app L) := by
@@ -597,11 +595,11 @@ private theorem flat_unit_injective
   · have hx := (he L _ (adj.unit.app L) x).1
     have hy := (he L _ (adj.unit.app L) y).1
     erw [adj.homEquiv_symm_unit] at hx hy
-    exact hx.symm.trans ((congrArg (fun z => (e _ z).1.1) hxy).trans hy)
+    exact hx.symm.trans ((congrArg (fun z => (e _ z).val.1) hxy).trans hy)
   · have hx := (he L _ (adj.unit.app L) x).2
     have hy := (he L _ (adj.unit.app L) y).2
     erw [adj.homEquiv_symm_unit] at hx hy
-    exact hx.symm.trans ((congrArg (fun z => (e _ z).1.2) hxy).trans hy)
+    exact hx.symm.trans ((congrArg (fun z => (e _ z).val.2) hxy).trans hy)
 
 set_option backward.isDefEq.respectTransparency false in
 private theorem comp_inv_tmul
@@ -628,7 +626,6 @@ private theorem comp_inv_tmul
   rw [TensorProduct.smul_tmul, TensorProduct.smul_tmul']
   simp
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem extendScalars_eqToHom_tmul
     {R S : Type u₁} [CommRing R] [CommRing S]
     (f g : R →+* S) (h : f = g) (L : ModuleCat.{u₁} R) (a : S) (l : L) :
@@ -654,7 +651,7 @@ private theorem compatiblePairs_tensor_difference_eq_zero
     letI : Module R A := Module.compHom A (f.comp toB)
     ∀ p : CompatiblePairs f g (E.obj L),
       (LinearMap.rTensor L (pullbackDifference f g I s))
-        ((TensorProduct.prodLeft R R B A' L).symm p.1) = 0 := by
+        ((TensorProduct.prodLeft R R B A' L).symm p.val) = 0 := by
   let R := s.fibreProduct
   let toB : s.fibreProduct →+* B := s.pullbackCone.fst.hom
   let toA' : s.fibreProduct →+* A' := s.pullbackCone.snd.hom
@@ -692,11 +689,11 @@ private theorem compatiblePairs_tensor_difference_eq_zero
       rw [hc]
       simp [TensorProduct.sub_tmul]
   change ∀ p : CompatiblePairs f g (E.obj L),
-    (LinearMap.rTensor L (pullbackDifference f g I s)) (pr.symm p.1) = 0
+    (LinearMap.rTensor L (pullbackDifference f g I s)) (pr.symm p.val) = 0
   intro p
   have hp := p.property
-  change cA'.hom (c.hom (cB.inv ((1 : A) ⊗ₜ[B,f] p.1.1))) =
-    (1 : A) ⊗ₜ[A',g] p.1.2 at hp
+  change cA'.hom (c.hom (cB.inv ((1 : A) ⊗ₜ[B,f] p.val.1))) =
+    (1 : A) ⊗ₜ[A',g] p.val.2 at hp
   have hp' := congrArg (fun z => c.inv (cA'.inv z)) hp
   simp only [← ModuleCat.comp_apply, Category.assoc, Iso.hom_inv_id,
     Category.comp_id] at hp'
@@ -705,7 +702,6 @@ private theorem compatiblePairs_tensor_difference_eq_zero
   simp only [LinearEquiv.apply_symm_apply]
   exact sub_eq_zero.mpr hp'
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem unit_surjective
     {A A' B : Type u₁} [CommRing A] [CommRing A'] [CommRing B]
     (f : B →+* A) (g : A' →+* A) (I : Ideal A')
@@ -717,15 +713,15 @@ private theorem unit_surjective
         s.pullbackCone.snd.hom f g (by
           exact congrArg CommRingCat.Hom.hom s.pullbackCone.condition) ⊣ F)
     (he : ∀ (L : ModuleCat.{u₁} s.fibreProduct) (X) (h : L ⟶ F.obj X) (l : L),
-      (e X (h l)).1.1 = ((adj.homEquiv L X).symm h).fst
+      (e X (h l)).val.1 = ((adj.homEquiv L X).symm h).fst
         ((1 : B) ⊗ₜ[s.fibreProduct,s.pullbackCone.fst.hom] l) ∧
-      (e X (h l)).1.2 = ((adj.homEquiv L X).symm h).snd
+      (e X (h l)).val.2 = ((adj.homEquiv L X).symm h).snd
         ((1 : A') ⊗ₜ[s.fibreProduct,s.pullbackCone.snd.hom] l))
     (L : ModuleCat.{u₁} s.fibreProduct) :
     Function.Surjective (adj.unit.app L) := by
   intro x
   let p := e _ x
-  obtain ⟨l, hl⟩ := pullback_tensor_pair_surjective f g I s L p.1
+  obtain ⟨l, hl⟩ := pullback_tensor_pair_surjective f g I s L p.val
     (compatiblePairs_tensor_difference_eq_zero f g I s L p)
   refine ⟨l, ?_⟩
   apply (e _).injective
@@ -738,7 +734,6 @@ private theorem unit_surjective
     erw [adj.homEquiv_symm_unit] at h
     exact h.trans (congrArg Prod.snd hl)
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem flat_unit_isIso
     {A A' B : Type u₁} [CommRing A] [CommRing A'] [CommRing B]
     (f : B →+* A) (g : A' →+* A) (I : Ideal A')
@@ -750,9 +745,9 @@ private theorem flat_unit_isIso
         s.pullbackCone.snd.hom f g (by
           exact congrArg CommRingCat.Hom.hom s.pullbackCone.condition) ⊣ F)
     (he : ∀ (L : ModuleCat.{u₁} s.fibreProduct) (X) (h : L ⟶ F.obj X) (l : L),
-      (e X (h l)).1.1 = ((adj.homEquiv L X).symm h).fst
+      (e X (h l)).val.1 = ((adj.homEquiv L X).symm h).fst
         ((1 : B) ⊗ₜ[s.fibreProduct,s.pullbackCone.fst.hom] l) ∧
-      (e X (h l)).1.2 = ((adj.homEquiv L X).symm h).snd
+      (e X (h l)).val.2 = ((adj.homEquiv L X).symm h).snd
         ((1 : A') ⊗ₜ[s.fibreProduct,s.pullbackCone.snd.hom] l))
     (L : ModuleCat.{u₁} s.fibreProduct) (hL : Module.Flat s.fibreProduct L) :
     IsIso (adj.unit.app L) :=
@@ -834,7 +829,7 @@ private theorem rTensor_submodule_conductor_injective
     | _ q =>
       change Submodule.Quotient.mk ((a : R) • q) = (0 : Q ⧸ LinearMap.range j)
       apply (Submodule.Quotient.mk_eq_zero _).mpr
-      refine ⟨⟨a • q.1, hmem q.1 q.property ⟨a, ha⟩⟩, ?_⟩
+      refine ⟨⟨a • q.val, hmem q.val q.property ⟨a, ha⟩⟩, ?_⟩
       rfl
   have ht : Function.Injective (j.rTensor M) := by
     apply (LinearMap.rTensor_injective_iff_subtype hj (LinearEquiv.refl R Q)).mpr
@@ -980,11 +975,11 @@ private theorem pullback_flat_of_baseChange
   intro hB hA'
   let J : Ideal R := RingHom.ker toB
   let k : J ≃+ RingHom.ker g :=
-    { toFun := fun j => ⟨j.1.1.2, by
-        change g j.1.1.2 = 0
-        have hp : f j.1.1.1 = g j.1.1.2 := j.1.property
+    { toFun := fun j => ⟨j.val.val.2, by
+        change g j.val.val.2 = 0
+        have hp : f j.val.val.1 = g j.val.val.2 := j.val.property
         rw [← hp]
-        change f (toB j.1) = 0
+        change f (toB j.val) = 0
         rw [j.property, map_zero]⟩
       invFun := fun a => ⟨⟨(0, a), by simpa using a.property.symm⟩, rfl⟩
       left_inv := fun j => Subtype.ext (Subtype.ext (Prod.ext j.property.symm rfl))
@@ -1042,10 +1037,10 @@ public theorem flatModulesEquivalenceOverFibreProduct
       (e : ∀ X, F.obj X ≃ CompatiblePairs toBase surjection X)
       (adj : E ⊣ F),
       (∀ (L : ModuleCat.{u} s.fibreProduct) (X) (h : L ⟶ F.obj X) (l : L),
-          (e X (h l)).1.1 =
+          (e X (h l)).val.1 =
               ((adj.homEquiv L X).symm h).fst
                 ((1 : B) ⊗ₜ[s.fibreProduct,toB] l) ∧
-            (e X (h l)).1.2 =
+            (e X (h l)).val.2 =
               ((adj.homEquiv L X).symm h).snd
                 ((1 : A') ⊗ₜ[s.fibreProduct,toA'] l)) ∧
         IsIso adj.counit ∧

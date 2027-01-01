@@ -64,7 +64,7 @@ theorem topologicalKrullDim_lt_of_open_avoids_specializingPoint
     ⟨{x}, isIrreducible_singleton, hclosed⟩
   have hsub (c : TopologicalSpace.IrreducibleCloseds U) : ({x} : Set X) ⊆ f c := by
     rintro _ rfl
-    obtain ⟨y, hy⟩ := c.2.nonempty
+    obtain ⟨y, hy⟩ := c.isIrreducible'.nonempty
     have himage : ({(y : X)} : Set X) ⊆ (Subtype.val '' (c : Set U)) :=
       Set.singleton_subset_iff.mpr ⟨y, hy, rfl⟩
     exact closure_mono himage (hspec y)
@@ -111,7 +111,7 @@ theorem specOpenComplement_toScheme_dim_lt
   have eu : U.toScheme ≃ₜ U :=
     U.ι.isOpenEmbedding.isEmbedding.toHomeomorph.trans (Homeomorph.setCongr (by simp))
   rw [IsHomeomorph.topologicalKrullDim_eq _ eu.isHomeomorph]
-  exact localSpectrum_open_complement_dim_lt A d hd (U : Set (Spec (.of A))) U.2
+  exact localSpectrum_open_complement_dim_lt A d hd (U : Set (Spec (.of A))) U.is_open'
     fun hx => hx ((PrimeSpectrum.mem_zeroLocus _ _).mpr hIm)
 
 end Stacks.LocalCohomology

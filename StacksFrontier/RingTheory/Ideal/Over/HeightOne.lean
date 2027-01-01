@@ -272,14 +272,14 @@ private theorem height_le_one_of_liesOver
   set R := Localization.AtPrime p
   set BQ := Localization.AtPrime q
   have hunitsK : ∀ y : p.primeCompl, IsUnit (algebraMap A K (y : A)) := fun y =>
-    IsLocalization.map_units K (⟨y, p.primeCompl_le_nonZeroDivisors y.2⟩ : nonZeroDivisors A)
+    IsLocalization.map_units K (⟨y, p.primeCompl_le_nonZeroDivisors y.property⟩ : nonZeroDivisors A)
   let algRK : Algebra R K := (IsLocalization.lift (M := p.primeCompl) hunitsK).toAlgebra
   have towARK : IsScalarTower A R K :=
     IsScalarTower.of_algebraMap_eq fun x => (IsLocalization.lift_eq hunitsK x).symm
   have hfrRK : IsFractionRing R K :=
     IsFractionRing.isFractionRing_of_isDomain_of_isLocalization p.primeCompl R K
   have hunitsL : ∀ y : q.primeCompl, IsUnit (algebraMap B L (y : B)) := fun y =>
-    IsLocalization.map_units L (⟨y, q.primeCompl_le_nonZeroDivisors y.2⟩ : nonZeroDivisors B)
+    IsLocalization.map_units L (⟨y, q.primeCompl_le_nonZeroDivisors y.property⟩ : nonZeroDivisors B)
   let algBQL : Algebra BQ L := (IsLocalization.lift (M := q.primeCompl) hunitsL).toAlgebra
   have towBBQL : IsScalarTower B BQ L :=
     IsScalarTower.of_algebraMap_eq fun x => (IsLocalization.lift_eq hunitsL x).symm

@@ -189,7 +189,7 @@ def thickEval {n : ℕ} (i : Fin n) : thick π n →ₐ[R] E :=
 
 /-- `thickEval π i` sends a tuple to its `i`-th entry. -/
 @[simp]
-theorem thickEval_apply {n : ℕ} (i : Fin n) (v : thick π n) : thickEval π i v = v.1 i :=
+theorem thickEval_apply {n : ℕ} (i : Fin n) (v : thick π n) : thickEval π i v = v.val i :=
   rfl
 
 variable (π) in
@@ -201,7 +201,7 @@ def thickπ (n : ℕ) : thick π (n + 1) →ₐ[R] F :=
 theorem comp_thickEval {n : ℕ} (i : Fin (n + 1)) :
     π.comp (thickEval π i) = thickπ π n := by
   ext v
-  exact v.2 i 0
+  exact v.property i 0
 
 /-- `thickπ π n` is surjective when `π` is. -/
 theorem thickπ_surjective (hπ : Function.Surjective π) (n : ℕ) :
@@ -214,8 +214,8 @@ theorem isSqZero_thickπ (hsq : IsSqZero π) (n : ℕ) : IsSqZero (thickπ π n)
   intro v w hv hw
   apply Subtype.ext
   funext i
-  have hv' : π (v.1 i) = 0 := by rw [v.2 i 0]; exact hv
-  have hw' : π (w.1 i) = 0 := by rw [w.2 i 0]; exact hw
+  have hv' : π (v.val i) = 0 := by rw [v.property i 0]; exact hv
+  have hw' : π (w.val i) = 0 := by rw [w.property i 0]; exact hw
   exact hsq _ _ hv' hw'
 
 /-- Two maps into `Stacks.SquareZeroLift.thick` with the same projections agree. -/
@@ -249,14 +249,14 @@ theorem thickπ_comp_thickLift {n : ℕ} (q : Fin (n + 1) → (C →ₐ[R] E))
 triples to pairs, which carries a triple of lifts `(q₁, q₂, q₃)` to the pair `(q₃, q₃ + q₂ - q₁)`.
 It is multiplicative because the kernel of `π` squares to zero. -/
 def thickTranslate (hsq : IsSqZero π) : thick π 3 →ₐ[R] thick π 2 where
-  toFun v := ⟨![v.1 2, v.1 2 + v.1 1 - v.1 0], by
+  toFun v := ⟨![v.val 2, v.val 2 + v.val 1 - v.val 0], by
     intro i j
-    have h : ∀ k : Fin 2, π (![v.1 2, v.1 2 + v.1 1 - v.1 0] k) = π (v.1 2) := by
+    have h : ∀ k : Fin 2, π (![v.val 2, v.val 2 + v.val 1 - v.val 0] k) = π (v.val 2) := by
       intro k
       fin_cases k
       · rfl
       · simp only [Fin.mk_one, Matrix.cons_val_one, Matrix.cons_val_zero, map_sub, map_add,
-          v.2 1 0, add_sub_cancel_right]
+          v.property 1 0, add_sub_cancel_right]
     rw [h i, h j]⟩
   map_one' := by
     apply Subtype.ext
@@ -267,10 +267,10 @@ def thickTranslate (hsq : IsSqZero π) : thick π 3 →ₐ[R] thick π 2 where
     funext k
     fin_cases k
     · rfl
-    · have hv10 : π (v.1 1 - v.1 0) = 0 := by rw [map_sub, v.2 1 0, sub_self]
-      have hw10 : π (w.1 1 - w.1 0) = 0 := by rw [map_sub, w.2 1 0, sub_self]
-      have hv02 : π (v.1 0 - v.1 2) = 0 := by rw [map_sub, v.2 0 2, sub_self]
-      have hw02 : π (w.1 0 - w.1 2) = 0 := by rw [map_sub, w.2 0 2, sub_self]
+    · have hv10 : π (v.val 1 - v.val 0) = 0 := by rw [map_sub, v.property 1 0, sub_self]
+      have hw10 : π (w.val 1 - w.val 0) = 0 := by rw [map_sub, w.property 1 0, sub_self]
+      have hv02 : π (v.val 0 - v.val 2) = 0 := by rw [map_sub, v.property 0 2, sub_self]
+      have hw02 : π (w.val 0 - w.val 2) = 0 := by rw [map_sub, w.property 0 2, sub_self]
       have e1 := hsq _ _ hv10 hw10
       have e2 := hsq _ _ hw02 hv10
       have e3 := hsq _ _ hv02 hw10
@@ -299,31 +299,31 @@ def thickTranslate (hsq : IsSqZero π) : thick π 3 →ₐ[R] thick π 2 where
 
 /-- The first entry of `thickTranslate hsq v` is `v 2`. -/
 theorem thickEval_zero_thickTranslate (hsq : IsSqZero π) (v : thick π 3) :
-    thickEval π 0 (thickTranslate hsq v) = v.1 2 :=
+    thickEval π 0 (thickTranslate hsq v) = v.val 2 :=
   rfl
 
 /-- The second entry of `thickTranslate hsq v` is `v 2 + v 1 - v 0`. -/
 theorem thickEval_one_thickTranslate (hsq : IsSqZero π) (v : thick π 3) :
-    thickEval π 1 (thickTranslate hsq v) = v.1 2 + v.1 1 - v.1 0 :=
+    thickEval π 1 (thickTranslate hsq v) = v.val 2 + v.val 1 - v.val 0 :=
   rfl
 
 /-- `thickTranslate hsq` commutes with the maps `thickπ` to `F`. -/
 theorem thickπ_comp_thickTranslate (hsq : IsSqZero π) :
     (thickπ π 1).comp (thickTranslate hsq) = thickπ π 2 := by
   ext v
-  exact v.2 2 0
+  exact v.property 2 0
 
 /-- **Scaling of a pair by an element**, `(a, b) ↦ (a, a + e (b - a))`: a ring map from pairs to
 pairs, which carries a pair of lifts `(q₁, q₂)` to `(q₁, q₁ + e (q₂ - q₁))`. -/
 def thickScale (hsq : IsSqZero π) (e : E) : thick π 2 →ₐ[R] thick π 2 where
-  toFun v := ⟨![v.1 0, v.1 0 + e * (v.1 1 - v.1 0)], by
+  toFun v := ⟨![v.val 0, v.val 0 + e * (v.val 1 - v.val 0)], by
     intro i j
-    have h : ∀ k : Fin 2, π (![v.1 0, v.1 0 + e * (v.1 1 - v.1 0)] k) = π (v.1 0) := by
+    have h : ∀ k : Fin 2, π (![v.val 0, v.val 0 + e * (v.val 1 - v.val 0)] k) = π (v.val 0) := by
       intro k
       fin_cases k
       · rfl
       · simp only [Fin.mk_one, Matrix.cons_val_one, Matrix.cons_val_zero, map_add, map_mul,
-          map_sub, v.2 1 0, sub_self, mul_zero, add_zero]
+          map_sub, v.property 1 0, sub_self, mul_zero, add_zero]
     rw [h i, h j]⟩
   map_one' := by
     apply Subtype.ext
@@ -334,8 +334,8 @@ def thickScale (hsq : IsSqZero π) (e : E) : thick π 2 →ₐ[R] thick π 2 whe
     funext k
     fin_cases k
     · rfl
-    · have hv10 : π (v.1 1 - v.1 0) = 0 := by rw [map_sub, v.2 1 0, sub_self]
-      have hw10 : π (w.1 1 - w.1 0) = 0 := by rw [map_sub, w.2 1 0, sub_self]
+    · have hv10 : π (v.val 1 - v.val 0) = 0 := by rw [map_sub, v.property 1 0, sub_self]
+      have hw10 : π (w.val 1 - w.val 0) = 0 := by rw [map_sub, w.property 1 0, sub_self]
       have e1 := hsq _ _ hv10 hw10
       simp only [Fin.mk_one, Matrix.cons_val_one, Matrix.cons_val_zero, Subalgebra.coe_mul,
         Pi.mul_apply]
@@ -362,12 +362,12 @@ def thickScale (hsq : IsSqZero π) (e : E) : thick π 2 →ₐ[R] thick π 2 whe
 
 /-- The first entry of `thickScale hsq e v` is `v 0`. -/
 theorem thickEval_zero_thickScale (hsq : IsSqZero π) (e : E) (v : thick π 2) :
-    thickEval π 0 (thickScale hsq e v) = v.1 0 :=
+    thickEval π 0 (thickScale hsq e v) = v.val 0 :=
   rfl
 
 /-- The second entry of `thickScale hsq e v` is `v 0 + e * (v 1 - v 0)`. -/
 theorem thickEval_one_thickScale (hsq : IsSqZero π) (e : E) (v : thick π 2) :
-    thickEval π 1 (thickScale hsq e v) = v.1 0 + e * (v.1 1 - v.1 0) :=
+    thickEval π 1 (thickScale hsq e v) = v.val 0 + e * (v.val 1 - v.val 0) :=
   rfl
 
 /-- `thickScale hsq e` commutes with the map `thickπ π 1` to `F`. -/

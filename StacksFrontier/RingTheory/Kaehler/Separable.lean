@@ -24,7 +24,7 @@ short exact, which is Stacks 06A8.
 ## Main results
 
 * `Stacks.KaehlerDifferential.ConormalKernel.solution`: the statement of Stacks 00TU, namely
-  `KaehlerDifferential.kerCotangentToTensor_injective_of_isSeparableExtension`.
+  `KaehlerDifferential.kerCotangentToTensor_injective_of_isTranscendentalSeparable`.
 
 ## Implementation notes
 
@@ -41,8 +41,8 @@ state it separately. It is proved here in two steps, neither of which is in Math
   `Algebra.FormallySmooth.of_algebraicIndependent_of_isSeparable` is the same statement with the
   separating transcendence basis given as an algebraically independent family rather than as a
   transcendence basis, so only the identification `Set.range ((↑) : s → K) = s` separates the two.
-* `Algebra.FormallySmooth.of_isSeparableExtension` specialises the separability of Stacks 030O (2)
-  to the subextension `⊤`, whose finite generation over `k` is that of `K` transported along
+* `Algebra.FormallySmooth.of_isTranscendentalSeparable` specialises the separability of Stacks 030O
+  (2) to the subextension `⊤`, whose finite generation over `k` is that of `K` transported along
   `IntermediateField.topEquiv`, and transports formal smoothness back along the same equivalence.
   Transporting the separating transcendence basis of `⊤` to one of `K` instead — so as to get
   `Algebra.IsSeparablyGenerated k K` on the nose — is the same mathematics done by hand, since
@@ -84,8 +84,8 @@ subextensions, hence separably generated, hence formally smooth by Stacks 00TW. 
   ega "0 19.6.1" "special case",
   ega "0 21.5.1" "special case",
   ega "0 22.2.1" "special case", sga "1 III 1.2" "field base, special case"]
-private theorem Algebra.FormallySmooth.of_isSeparableExtension (k K : Type*) [Field k] [Field K]
-    [Algebra k K] [Algebra.EssFiniteType k K] [Algebra.IsSeparableExtension k K] :
+private theorem Algebra.FormallySmooth.of_isTranscendentalSeparable (k K : Type*) [Field k]
+    [Field K] [Algebra k K] [Algebra.EssFiniteType k K] [Algebra.IsTranscendentalSeparable k K] :
     Algebra.FormallySmooth k K :=
   have : Algebra.EssFiniteType k (⊤ : IntermediateField k K) :=
     (Algebra.EssFiniteType.iff_of_algEquiv (IntermediateField.topEquiv (F := k) (E := K))).mpr
@@ -101,10 +101,10 @@ from `I/I²` to `B ⊗[R] Ω[R⁄k]`, where `I = ker(R → B)`, is injective. -/
 @[ega "0 20.6.9" "partial, special case"]
 public theorem solution
     (k R B : Type*) [Field k] [CommRing R] [Field B] [Algebra k R] [Algebra R B] [Algebra k B]
-    [IsScalarTower k R B] [Algebra.EssFiniteType k B] [Algebra.IsSeparableExtension k B]
+    [IsScalarTower k R B] [Algebra.EssFiniteType k B] [Algebra.IsTranscendentalSeparable k B]
     (h : Function.Surjective (algebraMap R B)) :
     Function.Injective (KaehlerDifferential.kerCotangentToTensor k R B) :=
-  have := Algebra.FormallySmooth.of_isSeparableExtension k B
+  have := Algebra.FormallySmooth.of_isTranscendentalSeparable k B
   (KaehlerDifferential.split_exact_kerCotangentToTensor_mapBaseChange k R B h).1
 
 end Stacks.KaehlerDifferential.ConormalKernel
@@ -130,7 +130,7 @@ into `I/I²` retracts `d`, which is Stacks 02HP.
 
 ## Main results
 
-* `KaehlerDifferential.kerCotangentToTensor_injective_of_isSeparableExtension`: the map `d` on
+* `KaehlerDifferential.kerCotangentToTensor_injective_of_isTranscendentalSeparable`: the map `d` on
   `I/I²` is injective for a surjection `R → B` onto a finitely generated separable extension `B`
   of the base field.
 
@@ -158,12 +158,12 @@ structure. `IsScalarTower k R B` says that the extension `B/k` is the one induce
 the source, where `κ` is a `k`-algebra through `R`. Finite generation of `B/k` as a field
 extension is `Algebra.EssFiniteType k B` (`IntermediateField.essFiniteType_iff`), and
 separability in the sense of Stacks 030O (2), which does not presuppose algebraicity, is
-`Algebra.IsSeparableExtension k B`; Mathlib's `Algebra.IsSeparable` would be the algebraic case
+`Algebra.IsTranscendentalSeparable k B`; Mathlib's `Algebra.IsSeparable` would be the algebraic case
 only.
 
 Faithfulness, on the four points a reader should check against the source.
 (1) No hypothesis is dead: surjectivity onto the field `B` is what makes `I` play the role of
-`𝔪`, `Algebra.IsSeparableExtension` is the separability, and finite generation is what turns it
+`𝔪`, `Algebra.IsTranscendentalSeparable` is the separability, and finite generation is what turns it
 into a separating transcendence basis for `B` itself; Noetherianness, which the source assumes
 and the proof never uses, is dropped rather than carried.
 (2) The scalars and the base are the source's: the differentials are over `k`, the base change
@@ -196,9 +196,9 @@ space structure. Finitely generated separable is `Algebra.EssFiniteType` togethe
 of Stacks 030O (2). Generalized: the quotient is an arbitrary surjection onto a field rather than
 the residue field of a local ring, and `R` is not assumed Noetherian; the source's statement is
 the case `B := IsLocalRing.ResidueField R`. See the module docstring."]
-public theorem KaehlerDifferential.kerCotangentToTensor_injective_of_isSeparableExtension
+public theorem KaehlerDifferential.kerCotangentToTensor_injective_of_isTranscendentalSeparable
     (k R B : Type*) [Field k] [CommRing R] [Field B] [Algebra k R] [Algebra R B] [Algebra k B]
-    [IsScalarTower k R B] [Algebra.EssFiniteType k B] [Algebra.IsSeparableExtension k B]
+    [IsScalarTower k R B] [Algebra.EssFiniteType k B] [Algebra.IsTranscendentalSeparable k B]
     (h : Function.Surjective (algebraMap R B)) :
     Function.Injective (kerCotangentToTensor k R B) := by exact
         Stacks.KaehlerDifferential.ConormalKernel.solution k R B h

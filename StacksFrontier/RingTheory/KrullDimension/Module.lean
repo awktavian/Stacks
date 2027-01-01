@@ -101,7 +101,7 @@ its smallest member `l 0` lies in some `s i`, and every `l j` is above `l 0`, he
 private lemma exists_forall_mem_of_isUpperSet {α ι : Type*} [Preorder α] {s : ι → Set α}
     (hs : ∀ i, IsUpperSet (s i)) (l : LTSeries (⋃ i, s i : Set α)) :
     ∃ i, ∀ j, (l j : α) ∈ s i :=
-  have ⟨i, h0⟩ := Set.mem_iUnion.mp (l 0).2
+  have ⟨i, h0⟩ := Set.mem_iUnion.mp (l 0).property
   ⟨i, fun j ↦ hs i (l.monotone (Fin.zero_le j)) h0⟩
 
 /-- The Krull dimension of a union of upper sets is the supremum of their Krull dimensions.

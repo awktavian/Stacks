@@ -137,8 +137,8 @@ end IntPiece
 noncomputable def intPowMapₛₗ {R S : Type*} [CommRing R] [CommRing S] {M : Type*}
     [AddCommGroup M] [Module R M] {N : Type*} [AddCommGroup N] [Module S N] (n : ℤ)
     (φ : R →+* S) (u : M →ₛₗ[φ] N) : ↥(intPiece R M n) →ₛₗ[φ] ↥(intPiece S N n) where
-  toFun x := ⟨mapₛₗ φ u x, mapₛₗ_mem_intPiece φ u n x.2⟩
-  map_add' x y := Subtype.ext (map_add (mapₛₗ φ u) x.1 y.1)
+  toFun x := ⟨mapₛₗ φ u x, mapₛₗ_mem_intPiece φ u n x.property⟩
+  map_add' x y := Subtype.ext (map_add (mapₛₗ φ u) x.val y.val)
   map_smul' r x := Subtype.ext (mapₛₗ_smul φ u r x)
 
 /-- The value of `ExteriorAlgebra.intPowMapₛₗ n φ u` at `x` is `ExteriorAlgebra.mapₛₗ φ u x`. -/
@@ -209,7 +209,7 @@ noncomputable abbrev exteriorAlgebraPieceVal (n : ℤ)
     (F : PresheafOfModules.{max w a} (O ⋙ forget₂ _ RingCat)) (X : Cᵒᵖ)
     (x : (exteriorAlgebraPiece n F).obj X) :
     ExteriorAlgebra ((O ⋙ forget₂ _ RingCat).obj X) (F.obj X) :=
-  (x : ↥(ExteriorAlgebra.intPiece ((O ⋙ forget₂ _ RingCat).obj X) (F.obj X) n)).1
+  (x : ↥(ExteriorAlgebra.intPiece ((O ⋙ forget₂ _ RingCat).obj X) (F.obj X) n)).val
 
 /-- A local section of a sectionwise exterior power is determined by its value in the exterior
 algebra of the sections. -/
@@ -231,7 +231,7 @@ theorem exteriorAlgebraPiece_eq_zero_of_neg {n : ℤ} (hn : n < 0)
     (F : PresheafOfModules.{max w a} (O ⋙ forget₂ _ RingCat)) (X : Cᵒᵖ)
     (x : (exteriorAlgebraPiece n F).obj X) : x = 0 :=
   Subtype.ext (ExteriorAlgebra.eq_zero_of_mem_intPiece_of_neg _ _ hn
-    (x : ↥(ExteriorAlgebra.intPiece ((O ⋙ forget₂ _ RingCat).obj X) (F.obj X) n)).2)
+    (x : ↥(ExteriorAlgebra.intPiece ((O ⋙ forget₂ _ RingCat).obj X) (F.obj X) n)).property)
 
 variable (F : PresheafOfModules.{max w a} (O ⋙ forget₂ _ RingCat))
 
@@ -244,8 +244,8 @@ noncomputable def exteriorAlgebraMul (i j : ℤ) :
         { toFun := fun y =>
             ⟨exteriorAlgebraPieceVal i F X x * exteriorAlgebraPieceVal j F X y,
               ExteriorAlgebra.mul_mem_intPiece _ _ i j
-                (x : ↥(ExteriorAlgebra.intPiece _ _ i)).2
-                (y : ↥(ExteriorAlgebra.intPiece _ _ j)).2⟩
+                (x : ↥(ExteriorAlgebra.intPiece _ _ i)).property
+                (y : ↥(ExteriorAlgebra.intPiece _ _ j)).property⟩
           map_zero' := Subtype.ext (mul_zero _)
           map_add' := fun y y' => Subtype.ext
             (mul_add _ (exteriorAlgebraPieceVal j F X y)

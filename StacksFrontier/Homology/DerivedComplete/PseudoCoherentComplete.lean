@@ -189,7 +189,7 @@ theorem IsDerivedCompleteModule.kernel {M N : ModuleCat.{u} A} (φ : M ⟶ N)
           funext n
           have : φ.hom (x n) - f • φ.hom (x (n + 1)) = 0 := by
             rw [← map_smul, ← map_sub, hx' n]
-            exact LinearMap.mem_ker.mp (b n).2
+            exact LinearMap.mem_ker.mp (b n).property
           simpa using this
         intro n
         exact LinearMap.mem_ker.mpr (congrFun hzero n)

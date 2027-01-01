@@ -87,8 +87,8 @@ noncomputable def tensorAlgebraPieceMul (i j k : ℕ) (h : i + j = k) :
       ⟨tensorAlgebraPieceVal (i : ℤ) F X x * tensorAlgebraPieceVal (j : ℤ) F X y, by
         have hk : ((i : ℤ) + (j : ℤ)) = (k : ℤ) := by omega
         exact hk ▸ TensorAlgebra.mul_mem_intPiece _ _ (i : ℤ) (j : ℤ)
-          (x : ↥(TensorAlgebra.intPiece _ _ (i : ℤ))).2
-          (y : ↥(TensorAlgebra.intPiece _ _ (j : ℤ))).2⟩)
+          (x : ↥(TensorAlgebra.intPiece _ _ (i : ℤ))).property
+          (y : ↥(TensorAlgebra.intPiece _ _ (j : ℤ))).property⟩)
     (fun _ _ _ _ => Subtype.ext (add_mul _ _ _))
     (fun _ _ _ _ => Subtype.ext (smul_mul_assoc _ _ _))
     (fun _ _ _ _ => Subtype.ext (mul_add _ _ _))

@@ -177,23 +177,11 @@ add_to_ega "IV 8.9.1" "closedness of Supp(F)" Module.isClosed_support
 -- `Module.support_subset_of_surjective` and `Module.support_of_exact` already carry the four
 -- clauses of `@[stacks 00L3]`.
 add_to_ega "0 1.7.2" Module.support_of_exact
+add_to_ega "0 1.7.2" "partial" Module.support_subset_of_injective
 
 -- Mathlib's `Module.support_eq_empty_iff` is the vanishing criterion of Stacks 0585.
 add_to_stacks 0585 Module.support_eq_empty_iff
 add_to_ega "0 1.7.1" "M = 0 ⇔ Supp M = ∅" Module.support_eq_empty_iff
-
-end
-
-@[expose] public section
-
-
-/-- The support of a submodule is contained in the support of the ambient module. -/
-@[stacks 00L3 "(2)", ega "0 1.7.2" "partial"]
-theorem support_submodule_subset
-    {R : Type*} {M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
-    (N : Submodule R M) :
-    Module.support R N ⊆ Module.support R M :=
-  Module.support_subset_of_injective N.subtype Subtype.val_injective
 
 end
 
@@ -221,13 +209,11 @@ with quasi-compact complement.
 
 The argument factors as: for a finite module `M`, `Supp M = V(Ann M)`; and
 closed-with-quasi-compact-complement is a topological consequence of being `V(I)` for `I`
-finitely generated. Finite generation of `Ann(R, M)` for `M` finitely presented rests on the
-ideal of `n × n` minors of a presentation matrix being finitely generated, and is taken here
-as the hypothesis `(Module.annihilator R M).FG`.
+finitely generated. The statement for every finitely presented module, with no hypothesis on
+the annihilator, is `isClosed_support_and_isCompact_compl_support`, which uses the zeroth
+Fitting ideal in place of the annihilator.
 -/
-@[stacks 051B "Assumes (Module.annihilator R M).FG as a hypothesis. Stacks 051B derives that \
-finite generation from a presentation matrix, so that step is not formalized.",
-  ega "0 16.1.7" "special case",
+@[ega "0 16.1.7" "special case",
   ega "0 5.2.2" "special case"]
 theorem support_isClosed_and_compl_isCompact_of_finitePresentation
     [Module.FinitePresentation R M]

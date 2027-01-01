@@ -414,7 +414,7 @@ theorem xpow_ker_stabilizes (x : S) (hx : x ∈ 𝒮 1) :
       intro y; simp
     | succ k ih =>
       intro y
-      rw [pow_succ, Module.End.mul_apply, ih, hf, LinearMap.lsmul_apply, pow_succ, mul_smul]
+      rw [pow_succ, mul_apply_eq_comp, ih, hf, LinearMap.lsmul_apply, pow_succ, mul_smul]
   -- coercion fact for the degreewise map
   have hcoe :
     ∀ (r : ℕ) (n : ℤ) (m : ↥(ℳ n)),

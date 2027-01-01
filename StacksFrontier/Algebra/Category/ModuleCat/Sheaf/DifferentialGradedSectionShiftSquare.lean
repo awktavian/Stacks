@@ -25,6 +25,13 @@ of `CategoryTheory.Pretriangulated.transposeLocus_isTriangulated`.
   at the class of every module.
 -/
 
+attribute [local instance] SheafOfModules.DifferentialGradedModule.chaoticHomotopyHasShift
+attribute [local instance] SheafOfModules.DifferentialGradedModule.chaoticHomotopyPretriangulated
+attribute [local instance]
+  SheafOfModules.DifferentialGradedModule.chaoticHomotopyShiftFunctorAdditive
+attribute [local instance]
+  SheafOfModules.DifferentialGradedModule.chaoticQuasiIsomorphismsIsCompatibleWithTriangulation
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated

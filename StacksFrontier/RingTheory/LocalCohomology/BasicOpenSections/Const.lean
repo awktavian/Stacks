@@ -79,9 +79,9 @@ universes separated. -/
 def moduleSectionsMk (U : Opens (PrimeSpectrum.Top A)) : M →ₗ[A] moduleSections M U where
   toFun m :=
     ⟨fun x ↦ LocalizedModule.mk m 1,
-      fun x ↦ ⟨U, x.2, 𝟙 _, m, 1, fun y ↦ ⟨by simp [Ideal.IsPrime.one_notMem], rfl⟩⟩⟩
+      fun x ↦ ⟨U, x.property, 𝟙 _, m, 1, fun y ↦ ⟨by simp [Ideal.IsPrime.one_notMem], rfl⟩⟩⟩
   map_add' m₁ m₂ := Subtype.ext <| funext fun x ↦ by
-    change LocalizedModule.mk (m₁ + m₂) (1 : x.1.asIdeal.primeCompl) =
+    change LocalizedModule.mk (m₁ + m₂) (1 : x.val.asIdeal.primeCompl) =
       LocalizedModule.mk m₁ 1 + LocalizedModule.mk m₂ 1
     rw [LocalizedModule.mk_add_mk]
     exact LocalizedModule.mk_eq.mpr ⟨1, by simp⟩
@@ -91,7 +91,7 @@ def moduleSectionsMk (U : Opens (PrimeSpectrum.Top A)) : M →ₗ[A] moduleSecti
 `m / 1` in the localization of `M` at `x`. -/
 @[simp]
 theorem moduleSectionsMk_apply {U : Opens (PrimeSpectrum.Top A)} (m : M) (x : U) :
-    (moduleSectionsMk M U m).1 x = LocalizedModule.mk m 1 :=
+    (moduleSectionsMk M U m).val x = LocalizedModule.mk m 1 :=
   rfl
 
 /-- **The local form of a section.** A locally fractional section on `U` is the constant fraction
@@ -101,15 +101,15 @@ separated. -/
 theorem exists_basicOpen_forall_eq_mk (U : Opens (PrimeSpectrum.Top A))
     (s : moduleSections M U) (x : PrimeSpectrum A) (hx : x ∈ U) :
     ∃ (g : A) (_ : x ∈ basicOpen g) (hgU : basicOpen g ≤ U) (m : M),
-      ∀ y : basicOpen g, s.1 ⟨y.1, hgU y.2⟩ = LocalizedModule.mk m ⟨g, y.2⟩ := by
-  obtain ⟨V, hxV, iVU, m, a, hma⟩ := s.2 ⟨x, hx⟩
+      ∀ y : basicOpen g, s.val ⟨y.val, hgU y.property⟩ = LocalizedModule.mk m ⟨g, y.property⟩ := by
+  obtain ⟨V, hxV, iVU, m, a, hma⟩ := s.property ⟨x, hx⟩
   obtain ⟨_, ⟨_, ⟨b, rfl⟩, rfl⟩, hxb, hbV⟩ :=
-    PrimeSpectrum.isBasis_basic_opens.exists_subset_of_mem_open hxV V.2
+    PrimeSpectrum.isBasis_basic_opens.exists_subset_of_mem_open hxV V.is_open'
   refine ⟨b * a, ?_, ?_, b • m, fun y ↦ ?_⟩
   · exact (PrimeSpectrum.basicOpen_mul b a).ge ⟨hxb, (hma ⟨x, hxV⟩).1⟩
   · exact ((PrimeSpectrum.basicOpen_mul b a).trans_le inf_le_left).trans
       (le_trans hbV iVU.le)
-  · obtain ⟨hay, hy⟩ := hma ⟨y.1, hbV ((PrimeSpectrum.basicOpen_mul b a).le y.2).1⟩
+  · obtain ⟨hay, hy⟩ := hma ⟨y.val, hbV ((PrimeSpectrum.basicOpen_mul b a).le y.property).1⟩
     refine Eq.trans hy (LocalizedModule.mk_eq.mpr ⟨1, ?_⟩)
     simp only [Submonoid.smul_def, one_smul, ← smul_assoc, smul_eq_mul]
     ring_nf

@@ -130,30 +130,30 @@ noncomputable def sliceFamily (L : PresheafOfModules.{max u v z} R) (U : C) :
   map {W W'} f := ModuleCat.ofHom
     (Y := (ModuleCat.restrictScalars (R.map f).hom).obj
       (ModuleCat.of _ (sliceFamilySubmodule L U W')))
-    { toFun := fun z => ⟨fun X k g => z.1 X (f ≫ k) g, fun X Y k g h => by
-        rw [z.2 X Y (f ≫ k) g h, Category.assoc]⟩
+    { toFun := fun z => ⟨fun X k g => z.val X (f ≫ k) g, fun X Y k g h => by
+        rw [z.property X Y (f ≫ k) g h, Category.assoc]⟩
       map_add' := fun z z' => rfl
       map_smul' := fun r z => by
         refine Subtype.ext ?_
         funext X k g
-        change R.map (f ≫ k) r • z.1 X (f ≫ k) g = R.map k (R.map f r) • z.1 X (f ≫ k) g
+        change R.map (f ≫ k) r • z.val X (f ≫ k) g = R.map k (R.map f r) • z.val X (f ≫ k) g
         congr 1
         simp }
   map_id W := by
     refine ModuleCat.hom_ext (LinearMap.ext fun z => Subtype.ext ?_)
     funext X k g
-    change z.1 X (𝟙 W ≫ k) g = z.1 X k g
+    change z.val X (𝟙 W ≫ k) g = z.val X k g
     rw [Category.id_comp]
   map_comp {W W' W''} f f' := by
     refine ModuleCat.hom_ext (LinearMap.ext fun z => Subtype.ext ?_)
     funext X k g
-    change z.1 X ((f ≫ f') ≫ k) g = z.1 X (f ≫ f' ≫ k) g
+    change z.val X ((f ≫ f') ≫ k) g = z.val X (f ≫ f' ≫ k) g
     rw [Category.assoc]
 
 /-- The component of a slice family at a pair of morphisms. -/
 def zApp {W : Cᵒᵖ} (z : (sliceFamily L U).obj W) {X : Cᵒᵖ} (k : W ⟶ X) (g : X.unop ⟶ U) :
     L.obj X :=
-  z.1 X k g
+  z.val X k g
 
 /-- A slice family, from a compatible family of sections. -/
 def zMk {W : Cᵒᵖ} (z : ∀ (X : Cᵒᵖ), (W ⟶ X) → (X.unop ⟶ U) → L.obj X)
@@ -170,7 +170,7 @@ theorem zApp_zMk {W : Cᵒᵖ} (z) (hnat) {X : Cᵒᵖ} (k : W ⟶ X) (g : X.uno
 /-- The components of a slice family are compatible with restriction. -/
 theorem zApp_naturality {W : Cᵒᵖ} (z : (sliceFamily L U).obj W) {X Y : Cᵒᵖ} (k : W ⟶ X)
     (g : X.unop ⟶ U) (h : X ⟶ Y) : restr L h (zApp z k g) = zApp z (k ≫ h) (h.unop ≫ g) :=
-  z.2 X Y k g h
+  z.property X Y k g h
 
 /-- Two slice families with the same components are equal. -/
 theorem zApp_ext {W : Cᵒᵖ} {z z' : (sliceFamily L U).obj W}

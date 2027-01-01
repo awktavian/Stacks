@@ -145,14 +145,14 @@ section of `F`. -/
 @[simp]
 theorem constDegSelfIso_hom_app (k : ℤ) (V : Cᵒᵖ)
     (s : (degreeFiberSheaf (constDeg.{v, u, m} F k) k).obj.obj V) :
-    (constDegSelfIso F k).hom.hom.app V s = s.1 :=
+    (constDegSelfIso F k).hom.hom.app V s = s.val :=
   rfl
 
 /-- The inverse map of `constDegSelfIso F k` sends a local section of `F` to the degree-`k`
 section with the same underlying section. -/
 @[simp]
 theorem constDegSelfIso_inv_app (k : ℤ) (V : Cᵒᵖ) (s : F.obj.obj V) :
-    ((constDegSelfIso F k).inv.hom.app V s).1 = s :=
+    ((constDegSelfIso F k).inv.hom.app V s).val = s :=
   rfl
 
 /-- The presheaf map from a degree fibre of `constDeg F k` to the one-point constant presheaf. -/
@@ -179,7 +179,7 @@ theorem constDegFiberToUnit_condition (k i : ℤ) :
   ext V s
   have h (j : ℤ) := congrArg (fun φ => φ.app V PUnit.unit)
     (toSheafify_naturality J (constDegreeMapPre.{m} C j))
-  exact ((h k).symm.trans s.2).trans (h i)
+  exact ((h k).symm.trans s.property).trans (h i)
 
 /-- **For `k ≠ i` the sheaf of degree-`i` local sections of `constDeg F k` is initial.** -/
 noncomputable def isInitial_degreeFiberSheaf_constDeg {k i : ℤ} (h : k ≠ i) :

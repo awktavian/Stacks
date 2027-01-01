@@ -76,14 +76,14 @@ variable {R : Type*} [CommSemiring R] {M : Type*} [AddCommMonoid M] [Module R M]
 /-- `LocalizedModule.liftOfLE` sends the fraction `y/s` to the fraction `y/s`. -/
 private lemma liftOfLE_mk (y : M) (s : S) :
     LocalizedModule.liftOfLE S T h (LocalizedModule.mk y s) =
-      LocalizedModule.mk y ⟨(s : R), h s.2⟩ := by
+      LocalizedModule.mk y ⟨(s : R), h s.property⟩ := by
   rw [IsLocalizedModule.mk_eq_mk', IsLocalizedModule.liftOfLE_mk', ← IsLocalizedModule.mk_eq_mk']
 
 /-- `LocalizedModule.liftOfLE` is semilinear for multiplication by a fraction with denominator in
 the smaller submonoid. -/
 private lemma liftOfLE_smul_mk (a : R) (s : S) (z : LocalizedModule S M) :
     LocalizedModule.liftOfLE S T h (Localization.mk a s • z) =
-      Localization.mk a ⟨(s : R), h s.2⟩ • LocalizedModule.liftOfLE S T h z := by
+      Localization.mk a ⟨(s : R), h s.property⟩ • LocalizedModule.liftOfLE S T h z := by
   induction z using LocalizedModule.induction_on with
   | _ y
     t =>
@@ -119,13 +119,13 @@ private lemma decompose_smul_of_mem {i : ℕ} {a : A} (ha : a ∈ 𝒜 i) (y : M
   | zero => simp
   | homogeneous y =>
     rename_i j
-    have hay : a • (y : M) ∈ ℳ ((i : ℤ) + j) := hℳ i j a y ha y.2
+    have hay : a • (y : M) ∈ ℳ ((i : ℤ) + j) := hℳ i j a y ha y.property
     by_cases hn : n = (i : ℤ) + j
     · subst hn
       rw [DirectSum.decompose_of_mem_same ℳ hay, show (i : ℤ) + j - i = j by ring,
-        DirectSum.decompose_of_mem_same ℳ y.2]
+        DirectSum.decompose_of_mem_same ℳ y.property]
     · rw [DirectSum.decompose_of_mem_ne ℳ hay (Ne.symm hn),
-        DirectSum.decompose_of_mem_ne ℳ y.2 (by omega), smul_zero]
+        DirectSum.decompose_of_mem_ne ℳ y.property (by omega), smul_zero]
   | add y y' hy hy' =>
     rw [smul_add, DirectSum.decompose_add, DirectSum.add_apply, DirectSum.decompose_add,
       DirectSum.add_apply, AddMemClass.coe_add, AddMemClass.coe_add, hy, hy', smul_add]
@@ -140,12 +140,13 @@ private lemma proj_smul {e : ℤ} {y : M} (hy : y ∈ ℳ e) (c : A) (i : ℕ) :
   | zero => simp
   | homogeneous c =>
     rename_i j
-    rw [decompose_smul_of_mem 𝒜 ℳ hℳ c.2 y ((i : ℤ) + e)]
+    rw [decompose_smul_of_mem 𝒜 ℳ hℳ c.property y ((i : ℤ) + e)]
     by_cases hij : j = i
     · subst hij
-      rw [DirectSum.decompose_of_mem_same 𝒜 c.2, show (j : ℤ) + e - j = e by ring,
+      rw [DirectSum.decompose_of_mem_same 𝒜 c.property, show (j : ℤ) + e - j = e by ring,
         DirectSum.decompose_of_mem_same ℳ hy]
-    · rw [DirectSum.decompose_of_mem_ne 𝒜 c.2 hij, DirectSum.decompose_of_mem_ne ℳ hy (by omega)]
+    · rw [DirectSum.decompose_of_mem_ne 𝒜 c.property hij,
+        DirectSum.decompose_of_mem_ne ℳ hy (by omega)]
       simp
   | add c c' hc hc' =>
     rw [add_smul, DirectSum.decompose_add, DirectSum.add_apply, DirectSum.decompose_add,
@@ -254,7 +255,7 @@ public theorem solution {σ τ A M : Type*} [CommRing A] [SetLike σ A] [AddSubg
           algebraMap (Away 𝒜 f) (Localization (Submonoid.powers f)) r = Localization.mk a s := by
     intro r
     obtain ⟨z, rfl⟩ := mk_surjective r
-    exact ⟨z.deg, z.num, ⟨(z.den : A), z.den_mem⟩, z.num.2, z.den.2, hval₁ z⟩
+    exact ⟨z.deg, z.num, ⟨(z.den : A), z.den_mem⟩, z.num.property, z.den.property, hval₁ z⟩
   have hψ₂ :
     ∀ r : Away 𝒜 f,
       ∃ (i : ℕ) (a : A) (s : 𝔭.primeCompl),
@@ -264,7 +265,7 @@ public theorem solution {σ τ A M : Type*} [CommRing A] [SetLike σ A] [AddSubg
             Localization.mk a s := by
     intro r
     obtain ⟨z, rfl⟩ := mk_surjective r
-    exact ⟨z.deg, z.num, ⟨(z.den : A), hle z.den_mem⟩, z.num.2, z.den.2, hval₂ z⟩
+    exact ⟨z.deg, z.num, ⟨(z.den : A), hle z.den_mem⟩, z.num.property, z.den.property, hval₂ z⟩
   have hmem₁ := mem_deg0_of_mem_span 𝒜 ℳ hℳ _ hψ₁
   have hmem₂ := mem_deg0_of_mem_span 𝒜 ℳ hℳ _ hψ₂
   -- the comparison map
@@ -282,7 +283,7 @@ public theorem solution {σ τ A M : Type*} [CommRing A] [SetLike σ A] [AddSubg
               y ∈ ℳ (i : ℤ) ∧ (g : A) ∈ 𝒜 i ∧ z = .mk y g} := by
     intro z hz
     obtain ⟨i, y, g, hy, hg, rfl⟩ := hmem₁ z hz
-    exact Submodule.subset_span ⟨i, y, ⟨(g : A), hle g.2⟩, hy, hg, liftOfLE_mk hle y g⟩
+    exact Submodule.subset_span ⟨i, y, ⟨(g : A), hle g.property⟩, hy, hg, liftOfLE_mk hle y g⟩
   have hsmul₁ :
     ∀ (r : Away 𝒜 f) (u : LocalizedModule (Submonoid.powers f) M),
       r • u = algebraMap (Away 𝒜 f) (Localization (Submonoid.powers f)) r • u :=
@@ -302,7 +303,7 @@ public theorem solution {σ τ A M : Type*} [CommRing A] [SetLike σ A] [AddSubg
     rw [h𝔭' _]
     exact fun hmem => hc𝔭 (Ideal.IsPrime.mem_of_pow_mem ‹𝔭.IsPrime› _ hmem)
   refine
-    ⟨{  toFun := fun z => ⟨LocalizedModule.liftOfLE _ _ hle (z : _), hmaps _ z.2⟩
+    ⟨{  toFun := fun z => ⟨LocalizedModule.liftOfLE _ _ hle (z : _), hmaps _ z.property⟩
         map_add' := fun z z' => Subtype.ext (map_add _ _ _)
         map_smul' := ?_ }, fun z => rfl, ?_, ?_, ?_⟩
   · -- the comparison map is `A⁰_f`-linear
@@ -318,7 +319,7 @@ public theorem solution {σ τ A M : Type*} [CommRing A] [SetLike σ A] [AddSubg
   · -- every scalar outside `𝔭'` acts invertibly on `M_(𝔭)`
     intro s
     obtain ⟨w, hw⟩ := mk_surjective (s : Away 𝒜 f)
-    have hnum : (w.num : A) ∉ 𝔭 := fun hmem => s.2 (hw ▸ (h𝔭' w).mpr hmem)
+    have hnum : (w.num : A) ∉ 𝔭 := fun hmem => s.property (hw ▸ (h𝔭' w).mpr hmem)
     have hunit :
       Localization.mk (w.den : A) (⟨(w.num : A), hnum⟩ : 𝔭.primeCompl) *
           Localization.mk (w.num : A) (⟨(w.den : A), hle w.den_mem⟩ : 𝔭.primeCompl) =
@@ -336,21 +337,21 @@ public theorem solution {σ τ A M : Type*} [CommRing A] [SetLike σ A] [AddSubg
         congrArg (fun t => Localization.mk (w.den : A) (⟨(w.num : A), hnum⟩ : 𝔭.primeCompl) • t) h2
       simpa only [← mul_smul, hunit, one_smul] using h3
     · -- surjectivity: `(a/fⁿ) · (fⁿ y)/(a g) = y/g`
-      obtain ⟨i, y₀, g, hy₀, hg, hy⟩ := hmem₂ (y : LocalizedModule 𝔭.primeCompl M) y.2
+      obtain ⟨i, y₀, g, hy₀, hg, hy⟩ := hmem₂ (y : LocalizedModule 𝔭.primeCompl M) y.property
       have hnumden : (w.den : A) • y₀ ∈ ℳ ((w.deg + i : ℕ) : ℤ) := by
         rw [show ((w.deg + i : ℕ) : ℤ) = (w.deg : ℤ) + i by
             push_cast; ring]
-        exact hℳ w.deg i _ y₀ w.den.2 hy₀
+        exact hℳ w.deg i _ y₀ w.den.property hy₀
       refine
         ⟨⟨LocalizedModule.mk ((w.den : A) • y₀)
-              (⟨(w.num : A) * (g : A), mul_mem hnum g.2⟩ : 𝔭.primeCompl),
+              (⟨(w.num : A) * (g : A), mul_mem hnum g.property⟩ : 𝔭.primeCompl),
             Submodule.subset_span
-              ⟨w.deg + i, _, _, hnumden, SetLike.mul_mem_graded w.num.2 hg, rfl⟩⟩,
+              ⟨w.deg + i, _, _, hnumden, SetLike.mul_mem_graded w.num.property hg, rfl⟩⟩,
           Subtype.ext ?_⟩
       change
         (s : Away 𝒜 f) •
             LocalizedModule.mk ((w.den : A) • y₀)
-              (⟨(w.num : A) * (g : A), mul_mem hnum g.2⟩ : 𝔭.primeCompl) =
+              (⟨(w.num : A) * (g : A), mul_mem hnum g.property⟩ : 𝔭.primeCompl) =
           (y : LocalizedModule 𝔭.primeCompl M)
       rw [hsmul₂, ← hw, hval₂, LocalizedModule.mk_smul_mk, hy]
       refine LocalizedModule.mk_eq.mpr ⟨1, ?_⟩
@@ -359,8 +360,8 @@ public theorem solution {σ τ A M : Type*} [CommRing A] [SetLike σ A] [AddSubg
       ring
   · -- surjectivity of `M_(f) → M_(𝔭)` after inverting `𝔭'`: the source's map `ψ`
     intro y
-    obtain ⟨i, y₀, g, hy₀, hg, hy⟩ := hmem₂ (y : LocalizedModule 𝔭.primeCompl M) y.2
-    obtain ⟨hgm, hfi, hg𝔭'⟩ := hscalar i g hg g.2
+    obtain ⟨i, y₀, g, hy₀, hg, hy⟩ := hmem₂ (y : LocalizedModule 𝔭.primeCompl M) y.property
+    obtain ⟨hgm, hfi, hg𝔭'⟩ := hscalar i g hg g.property
     have hgnum : (g : A) ^ m • y₀ ∈ ℳ ((i * (m + 1) : ℕ) : ℤ) := by
       have := hℳ (m * i) i _ y₀ (by simpa using SetLike.pow_mem_graded m hg) hy₀
       rwa [show ((m * i : ℕ) : ℤ) + i = ((i * (m + 1) : ℕ) : ℤ) by
@@ -382,11 +383,13 @@ public theorem solution {σ τ A M : Type*} [CommRing A] [SetLike σ A] [AddSubg
     ring
   · -- two fractions with the same image agree after inverting `𝔭'`
     intro z z' hzz'
-    obtain ⟨i₁, y₁, g₁, hy₁, hg₁, hz₁⟩ := hmem₁ (z : LocalizedModule (Submonoid.powers f) M) z.2
-    obtain ⟨i₂, y₂, g₂, hy₂, hg₂, hz₂⟩ := hmem₁ (z' : LocalizedModule (Submonoid.powers f) M) z'.2
+    obtain ⟨i₁, y₁, g₁, hy₁, hg₁, hz₁⟩ := hmem₁ (z : LocalizedModule (Submonoid.powers f)
+        M) z.property
+    obtain ⟨i₂, y₂, g₂, hy₂, hg₂, hz₂⟩ := hmem₁ (z' : LocalizedModule (Submonoid.powers f)
+        M) z'.property
     have h2 :
-      LocalizedModule.mk y₁ (⟨(g₁ : A), hle g₁.2⟩ : 𝔭.primeCompl) =
-        LocalizedModule.mk y₂ (⟨(g₂ : A), hle g₂.2⟩ : 𝔭.primeCompl) := by
+      LocalizedModule.mk y₁ (⟨(g₁ : A), hle g₁.property⟩ : 𝔭.primeCompl) =
+        LocalizedModule.mk y₂ (⟨(g₂ : A), hle g₂.property⟩ : 𝔭.primeCompl) := by
       have h5 :
         LocalizedModule.liftOfLE _ _ hle (z : LocalizedModule (Submonoid.powers f) M) =
           LocalizedModule.liftOfLE _ _ hle (z' : LocalizedModule (Submonoid.powers f) M) :=
@@ -401,10 +404,10 @@ public theorem solution {σ τ A M : Type*} [CommRing A] [SetLike σ A] [AddSubg
     obtain ⟨j, hj⟩ : ∃ j : ℕ, (DirectSum.decompose 𝒜 (u : A) j : A) ∉ 𝔭 := by
       by_contra hcon
       simp only [not_exists, not_not] at hcon
-      exact u.2 ((Ideal.IsHomogeneous.mem_iff 𝒜 h𝔭).mpr hcon)
+      exact u.property ((Ideal.IsHomogeneous.mem_iff 𝒜 h𝔭).mpr hcon)
     have hkey := smul_congr_of_proj 𝒜 ℳ hℳ hu₁ hu₂ hc j
     set c := (DirectSum.decompose 𝒜 (u : A) j : A) with hcdef
-    have hcj : c ∈ 𝒜 j := (DirectSum.decompose 𝒜 (u : A) j).2
+    have hcj : c ∈ 𝒜 j := (DirectSum.decompose 𝒜 (u : A) j).property
     obtain ⟨hcm, hfj, hc𝔭'⟩ := hscalar j c hcj hj
     refine ⟨⟨mk ⟨j * (m + 1), ⟨c ^ (m + 1), hcm⟩, ⟨f ^ j, hfj⟩, j, rfl⟩, hc𝔭'⟩, Subtype.ext ?_⟩
     change

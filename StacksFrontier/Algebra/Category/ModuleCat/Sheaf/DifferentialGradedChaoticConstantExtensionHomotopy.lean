@@ -196,7 +196,7 @@ variable (A : _root_.SheafOfModules.DifferentialGradedAlgebra.{u, u}
 
 theorem baseModuleHomotopy_mem (p : ℤ) (x : (baseModule K).grading p) :
     (baseModuleHomotopy H).toLinearMap (x : (baseModule K).M) ∈ (baseModule L).grading (p - 1) :=
-  (baseModuleHomotopy H).map_grading p x x.2
+  (baseModuleHomotopy H).map_grading p x x.property
 
 /-- **The extension of scalars of a homotopy**, as a homotopy of presheaves of section modules:
 over `U` it is the homotopy tensored with `A(U)`. -/

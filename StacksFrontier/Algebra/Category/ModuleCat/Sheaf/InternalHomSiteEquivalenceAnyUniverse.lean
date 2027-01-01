@@ -107,8 +107,7 @@ def siteEquivModulesOver (W : Y.C) :
 
 end SliceEquivalence
 
-attribute [local implicit_reducible] CategoryTheory.sheafCompose
-  CategoryTheory.Functor.sheafPushforwardContinuous
+attribute [local implicit_reducible] CategoryTheory.Functor.sheafPushforwardContinuous
 
 
 section PsiOfIso

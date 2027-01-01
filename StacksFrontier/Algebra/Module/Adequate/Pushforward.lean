@@ -67,14 +67,14 @@ public noncomputable def baseChangeRingHom :
 
 /-- The module-valued functor `B ↦ F'(A' ⊗[A] B)`, with its natural `B`-module action. -/
 public noncomputable def pushforward
-    (F' : AdequateFunctor.ModuleValuedFunctor.{w, u} A') :
-    AdequateFunctor.ModuleValuedFunctor.{w, u} A :=
+    (F' : PresheafOfModules.{w} (AdequateFunctor.algebraRingDiagram.{u} A')) :
+    PresheafOfModules.{w} (AdequateFunctor.algebraRingDiagram.{u} A) :=
   (PresheafOfModules.pushforward (baseChangeRingHom f)).obj F'
 
 /-- Adequacy is preserved by extension of the base ring in the argument. -/
 @[stacks 06VA]
 public lemma isAdequate_pushforward
-    (F' : AdequateFunctor.ModuleValuedFunctor.{w, u} A')
+    (F' : PresheafOfModules.{w} (AdequateFunctor.algebraRingDiagram.{u} A'))
     (hF' : AdequateFunctor.IsAdequate.{w, u} (A := A') (𝟭 _) F') :
     AdequateFunctor.IsAdequate.{w, u} (A := A) (𝟭 _) (pushforward f F') := by
   rcases hF' with ⟨M', N', g', ⟨e'⟩⟩

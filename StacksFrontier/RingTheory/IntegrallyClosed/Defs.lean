@@ -142,7 +142,7 @@ theorem exists_mem_primeCompl_mul_eq_algebraMap
   let Kp := FractionRing Rp
   have hf (y : nonZeroDivisors R) : IsUnit ((algebraMap Rp Kp).comp (algebraMap R Rp) y) :=
     IsLocalization.map_units Kp (⟨_, Submonoid.mem_comap.mp
-      (IsLocalization.nonZeroDivisors_le_comap P.primeCompl Rp y.2)⟩ : nonZeroDivisors Rp)
+      (IsLocalization.nonZeroDivisors_le_comap P.primeCompl Rp y.property)⟩ : nonZeroDivisors Rp)
   let g : K →+* Kp := IsLocalization.lift hf
   have hg (a : R) : g (algebraMap R K a) = algebraMap Rp Kp (algebraMap R Rp a) :=
     IsLocalization.lift_eq hf a
@@ -159,7 +159,7 @@ theorem exists_mem_primeCompl_mul_eq_algebraMap
   have hb : algebraMap R Rp b = 0 := by
     rw [← IsFractionRing.to_map_eq_zero_iff (K := Kp), ← hg, ← hbd, map_mul, hz, zero_mul]
   obtain ⟨w, hw⟩ := (IsLocalization.map_eq_zero_iff P.primeCompl Rp b).mp hb
-  refine ⟨w * s, P.primeCompl.mul_mem w.2 s.2, w * a, ?_⟩
+  refine ⟨w * s, P.primeCompl.mul_mem w.property s.property, w * a, ?_⟩
   have hwz : algebraMap R K w * (algebraMap R K s * x - algebraMap R K a) = 0 := by
     rw [← (IsLocalization.map_units K d).mul_left_eq_zero, mul_assoc, hbd, ← map_mul, hw,
       map_zero]

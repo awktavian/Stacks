@@ -697,11 +697,11 @@ theorem forall_solves_of_family_descent
     by_cases h1 : deg (f i) ≤ 1
     · exact hterminal _ h1
     obtain ⟨m, g, hdeg, himp⟩ :=
-      hstep {i : ι // 1 < deg (f i)} (fun p => f p.1) fun p => p.2
+      hstep {i : ι // 1 < deg (f i)} (fun p => f p.val) fun p => p.property
     have hnew : ∀ q : (p : {i : ι // 1 < deg (f i)}) × Fin (m p), deg (g q.1 q.2) ≤ k - 1 := by
       intro q
       have h₁ := hdeg q.1 q.2
-      have h₂ := hf q.1.1
+      have h₂ := hf q.1.val
       omega
     have hk : 2 ≤ k := by have := hf i; omega
     have hsol := ih (k - 1) (by omega) ((p : {i : ι // 1 < deg (f i)}) × Fin (m p))

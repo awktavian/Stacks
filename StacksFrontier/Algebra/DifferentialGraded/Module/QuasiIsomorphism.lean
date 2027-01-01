@@ -349,8 +349,8 @@ private theorem exists_gradedMap_eq
     (x : K.M) (hx : φ.toFun x = y) : ∃ z, φ.gradedMap n z = y := by
   have hgraded := DirectSum.coe_decompose_apply_map (R := R)
     K.grading L.grading φ.toFun (fun i z hz => φ.map_grading i z hz) x n
-  rw [hx, DirectSum.decompose_of_mem_same L.grading y.2] at hgraded
-  exact ⟨⟨_, (DirectSum.decompose K.grading x n).2⟩, Subtype.ext hgraded.symm⟩
+  rw [hx, DirectSum.decompose_of_mem_same L.grading y.property] at hgraded
+  exact ⟨⟨_, (DirectSum.decompose K.grading x n).property⟩, Subtype.ext hgraded.symm⟩
 
 /-- An admissible short exact sequence of differential graded modules remains short exact after
 forgetting to cochain complexes over the base ring. -/

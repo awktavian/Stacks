@@ -91,8 +91,8 @@ public theorem isZero_restrict_tilde_of_le_complementZeroLocus (I : Ideal A)
   have hstalk (x : W) : IsZero (G.presheaf.stalk x) :=
     IsZero.of_iso
       (AddCommGrpCat.isZero_iff_subsingleton.mpr
-        (subsingleton_tilde_stalk (R := CommRingCat.of A) N x.1
-          (subsingleton_localizedModule_of_isIPowerTorsion I N hN x.1 (hW x.2))))
+        (subsingleton_tilde_stalk (R := CommRingCat.of A) N x.val
+          (subsingleton_localizedModule_of_isIPowerTorsion I N hN x.val (hW x.property))))
       (Scheme.Modules.restrictStalkNatIso W.ι x |>.app (tilde (R := CommRingCat.of A) N))
   let Gsheaf : TopCat.Sheaf Ab (TopCat.of W) := ⟨G.presheaf, G.isSheaf⟩
   have hGsheaf : IsZero Gsheaf := by

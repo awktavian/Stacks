@@ -100,16 +100,16 @@ private lemma fiber_to_residue_surjective
     {R : Type u} {S : Type v} [CommRing R] [CommRing S] [Algebra R S]
     [Algebra.IsIntegral R S] (p : Ideal R) [p.IsPrime] (q : p.primesOver S) :
     let P := PrimeSpectrum.primesOverOrderIsoFiber R S p q
-    letI : (q : Ideal S).IsPrime := q.2.1
-    letI : (q : Ideal S).LiesOver p := q.2.2
+    letI : (q : Ideal S).IsPrime := q.property.1
+    letI : (q : Ideal S).LiesOver p := q.property.2
     letI := Localization.AtPrime.algebraOfLiesOver p (q : Ideal S)
     ∃ f : p.Fiber S →ₐ[p.ResidueField] (q : Ideal S).ResidueField,
       Function.Surjective f ∧ RingHom.ker f.toRingHom = P.asIdeal ∧
       ∀ s : S, f (Algebra.TensorProduct.includeRight s) =
         algebraMap S (q : Ideal S).ResidueField s := by
   classical
-  let : (q : Ideal S).IsPrime := q.2.1
-  let : (q : Ideal S).LiesOver p := q.2.2
+  let : (q : Ideal S).IsPrime := q.property.1
+  let : (q : Ideal S).LiesOver p := q.property.2
   let := Localization.AtPrime.algebraOfLiesOver p (q : Ideal S)
   let P := PrimeSpectrum.primesOverOrderIsoFiber R S p q
   let φ₁ : p.ResidueField →ₐ[R] (q : Ideal S).ResidueField :=
@@ -595,8 +595,8 @@ private lemma fiber_purelyInseparable_of_residue
   let FB := PrimeSpectrum.primesOverOrderIsoFiber R B p
   let QS : PrimeSpectrum (p.Fiber B) := ⟨Q', inferInstance⟩
   let qb : p.primesOver B := FB.symm QS
-  let : (qb : Ideal B).IsPrime := qb.2.1
-  let : (qb : Ideal B).LiesOver p := qb.2.2
+  let : (qb : Ideal B).IsPrime := qb.property.1
+  let : (qb : Ideal B).LiesOver p := qb.property.2
   set Q : Ideal B := (qb : Ideal B) with hQdef
   set P : Ideal A := Q.comap (algebraMap A B) with hPdef
   let : P.IsPrime := Ideal.comap_isPrime _ _
@@ -729,8 +729,8 @@ private lemma exists_moduleFinite_tower_residue_isPurelyInseparable
   let : Finite (p.primesOver S) := hfinite.to_subtype
   let : Fintype (p.primesOver S) := Fintype.ofFinite _
   have hdata (q : p.primesOver S) :
-      let : (q : Ideal S).IsPrime := q.2.1
-      let : (q : Ideal S).LiesOver p := q.2.2
+      let : (q : Ideal S).IsPrime := q.property.1
+      let : (q : Ideal S).LiesOver p := q.property.2
       let := Localization.AtPrime.algebraOfLiesOver p (q : Ideal S)
       ∃ C : Subalgebra R S, C.FG ∧
         ∃ θ : separableClosure p.ResidueField (q : Ideal S).ResidueField,
@@ -739,10 +739,10 @@ private lemma exists_moduleFinite_tower_residue_isPurelyInseparable
             (θ : (q : Ideal S).ResidueField) =
               algebraMap S (q : Ideal S).ResidueField a /
                 algebraMap S (q : Ideal S).ResidueField b := by
-    let : (q : Ideal S).IsPrime := q.2.1
-    let : (q : Ideal S).LiesOver p := q.2.2
+    let : (q : Ideal S).IsPrime := q.property.1
+    let : (q : Ideal S).LiesOver p := q.property.2
     exact exists_fg_subalgebra_primitive_residue p (q : Ideal S)
-      (hseparable (q : Ideal S) q.2.1 q.2.2)
+      (hseparable (q : Ideal S) q.property.1 q.property.2)
   let C : p.primesOver S → Subalgebra R S := fun q => (hdata q).choose
   have hC : ∀ q, (C q).FG := fun q => (hdata q).choose_spec.1
   let C₀ : Subalgebra R S := ⨆ q, C q
@@ -812,15 +812,15 @@ private lemma fiber_comap_bijective_of_primesOver_comap_injective
   have : Algebra.IsIntegral D S := Algebra.IsIntegral.tower_top R
   let : FaithfulSMul D S := (faithfulSMul_iff_algebraMap_injective D S).mpr hinj
   let pull : p.primesOver S → p.primesOver D := fun q => by
-    let : (q : Ideal S).IsPrime := q.2.1
-    let : (q : Ideal S).LiesOver p := q.2.2
+    let : (q : Ideal S).IsPrime := q.property.1
+    let : (q : Ideal S).LiesOver p := q.property.2
     exact ⟨(q : Ideal S).comap (algebraMap D S), inferInstance, liesOver_comap_algebraMap p _⟩
   have hpull_inj : Function.Injective pull := fun q q' hqq' =>
     hcomap (congrArg Subtype.val hqq')
   have hpull_surj : Function.Surjective pull := by
     intro qD
-    let : (qD : Ideal D).IsPrime := qD.2.1
-    let : (qD : Ideal D).LiesOver p := qD.2.2
+    let : (qD : Ideal D).IsPrime := qD.property.1
+    let : (qD : Ideal D).LiesOver p := qD.property.2
     have hker : RingHom.ker (algebraMap D S) = ⊥ :=
       (RingHom.injective_iff_ker_eq_bot _).mp hinj
     have hle : (⊥ : Ideal S).comap (algebraMap D S) ≤ (qD : Ideal D) := by
@@ -1357,8 +1357,8 @@ public theorem exists_etale_completeOrthogonalIdempotents_integral_isPurelyInsep
     Classical.choose (hf₁bij.2
       (FT ⟨ρ i, hρp i, hρo i⟩))
   let r (i : Fin n) : Ideal (R₁ ⊗[R] S) := (FU.symm (lift i) : Ideal (R₁ ⊗[R] S))
-  have hrp (i : Fin n) : (r i).IsPrime := (FU.symm (lift i)).2.1
-  have hro (i : Fin n) : (r i).LiesOver p₁ := (FU.symm (lift i)).2.2
+  have hrp (i : Fin n) : (r i).IsPrime := (FU.symm (lift i)).property.1
+  have hro (i : Fin n) : (r i).LiesOver p₁ := (FU.symm (lift i)).property.2
   have hrcomap (i : Fin n) : (r i).comap φ.toRingHom = ρ i := by
     have h := hf₁_pull (lift i)
     have hch : PrimeSpectrum.comap f₁.toRingHom (lift i) =

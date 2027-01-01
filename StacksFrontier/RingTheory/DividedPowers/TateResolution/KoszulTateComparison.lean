@@ -312,7 +312,7 @@ public theorem exists_pow_smul_cycle_mem_koszulBoundaries [IsNoetherianRing R] (
     refine Submodule.mem_comap.2 ?_
     change a • (z : ExteriorAlgebra R (Fin r → R)) ∈
       Submodule.map (koszulPowerDifferential f n) (exteriorGrade R (Fin r → R) (j + 1))
-    exact smul_mem_koszulBoundaries f n j ha z.2
+    exact smul_mem_koszulBoundaries f n j ha z.property
       (LinearMap.mem_ker.1 (Submodule.mem_comap.1 hz))
   have hle : (koszulPowerIdeal f n) ^ (c + 1) • (⊤ : Submodule R ↥G) ⊓ Z ≤ B := by
     rw [hc (c + 1) (by omega)]
@@ -1059,24 +1059,25 @@ public theorem exists_koszulTateBeta [IsNoetherianRing R] (f : Fin r → R) (n :
         {G : GradedDPHom (finiteTateAlgebra A₀ (k + 1)) (koszulGradedDPAlgebra R r) //
         ∀ a, G.hom (finiteTateDifferential A₀ (k + 1) a) =
           koszulPowerDifferential f (ee (k + 1)) (G.hom a)})
-      ⟨G1, hG1d⟩ (fun k p => ⟨(hstep k p.1 p.2).choose, (hstep k p.1 p.2).choose_spec.1⟩) k
+      ⟨G1, hG1d⟩
+      (fun k p => ⟨(hstep k p.val p.property).choose, (hstep k p.val p.property).choose_spec.1⟩) k
   let G : (k : ℕ) → GradedDPHom (finiteTateAlgebra A₀ k) (koszulGradedDPAlgebra R r) := fun k =>
     Nat.rec (motive := fun k => GradedDPHom (finiteTateAlgebra A₀ k) (koszulGradedDPAlgebra R r))
-      G0 (fun k _ => (Seq k).1) k
+      G0 (fun k _ => (Seq k).val) k
   have hGd : ∀ (k : ℕ) (a : (finiteTateAlgebra A₀ k).carrier),
       (G k).hom (finiteTateDifferential A₀ k a) =
         koszulPowerDifferential f (ee k) ((G k).hom a) := by
     intro k
     match k with
     | 0 => exact hG0d (ee 0)
-    | k + 1 => exact (Seq k).2
+    | k + 1 => exact (Seq k).property
   have hGres : ∀ (k : ℕ) (x : (finiteTateAlgebra A₀ k).carrier),
       (G (k + 1)).hom ((finiteTateStep A₀ k).hom x) =
         koszulPowerTransitionHom f (ee k) (ee (k + 1)) ((G k).hom x) := by
     intro k
     match k with
     | 0 => exact hG1res
-    | k + 1 => exact (hstep k (Seq k).1 (Seq k).2).choose_spec.2
+    | k + 1 => exact (hstep k (Seq k).val (Seq k).property).choose_spec.2
   -- pass to the colimit
   let H : (k : ℕ) → GradedDPHom (finiteTateAlgebra A₀ k) (koszulGradedDPAlgebra R r) := fun k =>
     (koszulTransitionDPHom f (ee k) n).comp (G k)

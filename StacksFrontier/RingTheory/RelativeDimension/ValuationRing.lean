@@ -206,7 +206,7 @@ private theorem exists_mem_fibre_relativeDimensionAt_eq {R S : Type*} [CommRing 
     ∃ z : PrimeSpectrum S, z ∈ PrimeSpectrum.comap (algebraMap R S) ⁻¹' {𝔭} ∧
       Algebra.relativeDimensionAt R z.asIdeal = localKrullDim _ x := by
   set e := PrimeSpectrum.preimageHomeomorphFiber R S 𝔭
-  refine ⟨(e.symm x).1, (e.symm x).2, ?_⟩
+  refine ⟨(e.symm x).val, (e.symm x).property, ?_⟩
   rw [relativeDimensionAt_eq_localKrullDim 𝔭 (e.symm x), e.apply_symm_apply]
 
 /-! ### The generic fibre and its generic point -/
@@ -262,7 +262,7 @@ private theorem exists_algebra_isFractionRing_of_le_nonZeroDivisors {S T L : Typ
     {M : Submonoid S} [IsLocalization M T] (hM : M ≤ nonZeroDivisors S) :
     ∃ _ : Algebra T L, IsScalarTower S T L ∧ IsFractionRing T L := by
   have hunit : ∀ y : M, IsUnit (algebraMap S L (y : S)) := fun y ↦
-    isUnit_iff_ne_zero.mpr fun h ↦ (mem_nonZeroDivisors_iff_ne_zero.mp (hM y.2))
+    isUnit_iff_ne_zero.mpr fun h ↦ (mem_nonZeroDivisors_iff_ne_zero.mp (hM y.property))
       (IsFractionRing.injective S L (by simpa using h))
   let : Algebra T L := (IsLocalization.lift (M := M) (g := algebraMap S L) hunit).toAlgebra
   have : IsScalarTower S T L :=

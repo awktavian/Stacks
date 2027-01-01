@@ -607,8 +607,8 @@ lemma presheafModules_hasExactCountableProducts
     HasExactLimitsOfShape (Discrete ℕ) (PresheafOfModules.{wC} O) := by
   have : HasLimitsOfShape (Discrete ℕ) AddCommGrpCat.{wC} := AddCommGrpCat.hasLimitsOfShape
   have : HasLimitsOfShape (Discrete ℕ) (Cᵒᵖ ⥤ AddCommGrpCat.{wC}) := inferInstance
-  have : HasProducts.{wC} (Cᵒᵖ ⥤ AddCommGrpCat.{wC}) := fun _ =>
-    @functorCategoryHasLimitsOfShape _ _ _ _ _ _ AddCommGrpCat.hasLimitsOfShape
+  have : HasProducts.{wC} (Cᵒᵖ ⥤ AddCommGrpCat.{wC}) := ⟨fun _ =>
+    @functorCategoryHasLimitsOfShape _ _ _ _ _ _ AddCommGrpCat.hasLimitsOfShape⟩
   have : HasExactLimitsOfShape (Discrete ℕ) (Cᵒᵖ ⥤ AddCommGrpCat.{wC}) := inferInstance
   exact HasExactLimitsOfShape.domain_of_functor (Discrete ℕ) (PresheafOfModules.toPresheaf O)
 

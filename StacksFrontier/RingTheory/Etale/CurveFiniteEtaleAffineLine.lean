@@ -144,7 +144,7 @@ theorem exists_finite_etale_polynomial [PerfectField k] (hA : ringKrullDim A = 1
     exact (transcendental_iff_injective.1 htr) h'
   have : FaithfulSMul k[X] K := (faithfulSMul_iff_algebraMap_injective _ _).2 hKinj
   have : IsFractionRing k[X] K := IsFractionRing.of_field k[X] K fun z => by
-    obtain ⟨r, q, hrq⟩ := (IntermediateField.mem_adjoin_simple_iff k (α := s₀) z.1).1 z.2
+    obtain ⟨r, q, hrq⟩ := (IntermediateField.mem_adjoin_simple_iff k (α := s₀) z.val).1 z.property
     refine ⟨r, q, Subtype.ext ?_⟩
     rw [hrq, IntermediateField.coe_div]
     change _ = K.val (aeval s₁ r) / K.val (aeval s₁ q)

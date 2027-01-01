@@ -198,14 +198,14 @@ public theorem range_firstRelationBoundaries_le_ker_cyclesToKernelHom
       LinearMap.ker (firstRelationCyclesToKernelHom f N) := by
   rintro g ⟨x, rfl⟩
   ext k
-  have h : cycleToPresentedModuleHom f N (firstRelationBoundaries f N x) k.1 =
-      Stacks.RelationsOfSequence.phi f k.1 • x := by
-    obtain ⟨a, ha⟩ := Submodule.mkQ_surjective (Stacks.RelationsOfSequence.relSubmodule f) k.1
+  have h : cycleToPresentedModuleHom f N (firstRelationBoundaries f N x) k.val =
+      Stacks.RelationsOfSequence.phi f k.val • x := by
+    obtain ⟨a, ha⟩ := Submodule.mkQ_surjective (Stacks.RelationsOfSequence.relSubmodule f) k.val
     rw [← ha]
     simp [cycleToPresentedModuleHom, firstRelationBoundaries, Stacks.RelationsOfSequence.phi,
       Stacks.RelationsOfSequence.baseMap, Submodule.liftQ_apply, Fintype.linearCombination_apply,
       Finset.sum_smul, smul_smul]
-  change cycleToPresentedModuleHom f N (firstRelationBoundaries f N x) k.1 = 0
+  change cycleToPresentedModuleHom f N (firstRelationBoundaries f N x) k.val = 0
   rw [h, k.property, zero_smul]
 
 /-- The canonical map `H₁(N, f) → Hom_R(K, N)` obtained by restricting a cycle to `K`. -/
@@ -315,9 +315,9 @@ private lemma firstRelationCyclesToKernelHom_exact {N : Type v}
     change firstRelationCyclesToKernelHom f N (idealHomToFirstRelationCycles f N g) = 0
     apply LinearMap.ext
     intro k
-    change cycleToPresentedModuleHom f N (idealHomToFirstRelationCycles f N g) k.1 = 0
+    change cycleToPresentedModuleHom f N (idealHomToFirstRelationCycles f N g) k.val = 0
     rw [cycleToPresentedModuleHom_idealHom]
-    have hk : idealProjection f k.1 = 0 := Subtype.ext k.property
+    have hk : idealProjection f k.val = 0 := Subtype.ext k.property
     simp [hk]
 
 private lemma idealHomToLiftedIdealHom_surjective {N : Type v}

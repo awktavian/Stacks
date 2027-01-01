@@ -48,7 +48,7 @@ variable (R : Type*) [CommSemiring R]
 /-- The natural ring map `R → ∏_{p ∈ minimalPrimes R} R_p` whose components are the localizations
 at each minimal prime. -/
 noncomputable def localizationProdMap :
-    R →+* (∀ p : minimalPrimes R, @Localization.AtPrime R _ p.1 p.2.isPrime) :=
+    R →+* (∀ p : minimalPrimes R, @Localization.AtPrime R _ p.val p.property.isPrime) :=
   RingHom.pi (fun p =>
     haveI : p.val.IsPrime := p.property.isPrime
     algebraMap R (Localization.AtPrime (p.val : Ideal R)))
@@ -56,8 +56,8 @@ noncomputable def localizationProdMap :
 /-- The `p`-component of `localizationProdMap R x` is the image of `x` in `R_p`. -/
 @[simp]
 theorem localizationProdMap_apply (x : R) (p : minimalPrimes R) :
-    haveI := p.2.isPrime
-    localizationProdMap R x p = algebraMap R (Localization.AtPrime p.1) x :=
+    haveI := p.property.isPrime
+    localizationProdMap R x p = algebraMap R (Localization.AtPrime p.val) x :=
   rfl
 
 /-- The set of zero divisors of `R`: elements `x` with `x * y = 0` for some nonzero `y`. -/

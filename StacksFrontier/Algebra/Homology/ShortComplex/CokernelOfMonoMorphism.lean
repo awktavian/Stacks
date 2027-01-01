@@ -83,8 +83,8 @@ monomorphism. In the snake lemma this is the exactness of
 `ker γ ⟶ cokernel α ⟶ cokernel β` together with `ker γ = 0`. -/
 theorem mono_cokernel_map_of_exact (hfg : f ≫ g = 0)
     (hS : (ShortComplex.mk f g hfg).Exact) [Mono T.f] [Mono γ] (hcomm₂ : β ≫ T.g = g ≫ γ) :
-    Mono (cokernel.map α β f T.f comm₁) := by
-  have hπα : cokernel.π α ≫ cokernel.map α β f T.f comm₁ = T.f ≫ cokernel.π β :=
+    Mono (cokernel.map α β f T.f comm₁.symm) := by
+  have hπα : cokernel.π α ≫ cokernel.map α β f T.f comm₁.symm = T.f ≫ cokernel.π β :=
     cokernel.π_desc _ _ _
   rw [Preadditive.mono_iff_cancel_zero]
   intro A x hx
@@ -110,8 +110,8 @@ theorem mono_cokernel_map_of_exact (hfg : f ≫ g = 0)
 /-- **The second map of the cokernel sequence is an epimorphism**, as soon as the bottom row's
 second map is: the square it sits in has `T.g` and a cokernel projection on the other two
 sides, both epimorphisms. -/
-theorem epi_cokernel_map_of_epi [Epi T.g] : Epi (cokernel.map β γ g T.g comm₂) := by
-  have h : cokernel.π β ≫ cokernel.map β γ g T.g comm₂ = T.g ≫ cokernel.π γ :=
+theorem epi_cokernel_map_of_epi [Epi T.g] : Epi (cokernel.map β γ g T.g comm₂.symm) := by
+  have h : cokernel.π β ≫ cokernel.map β γ g T.g comm₂.symm = T.g ≫ cokernel.π γ :=
     cokernel.π_desc _ _ _
   exact epi_of_epi_fac (f := cokernel.π β) h
 

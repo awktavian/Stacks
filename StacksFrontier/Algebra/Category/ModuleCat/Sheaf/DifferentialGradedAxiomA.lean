@@ -504,7 +504,7 @@ private noncomputable def actionLinearSubmodule
     (M N : DifferentialGradedModule.{u, v, w} A) (n : ℤ) :
     _root_.Submodule (limit X.O.obj : CommRingCat.{u})
       (Cochain M.complex N.complex n) where
-  carrier := IsActionLinear A
+  carrier := {f | IsActionLinear A f}
   zero_mem' := actionLinear_zero A M N n
   add_mem' := fun hf hg => actionLinear_add A _ _ hf hg
   smul_mem' := fun r _ hf => actionLinear_smul A r _ hf

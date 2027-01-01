@@ -153,7 +153,7 @@ private lemma isRegular_singleton {I : Ideal R} (h : I • (⊤ : Submodule R M)
 /-- Vanishing of the depth means no element of the ideal is a nonzerodivisor. -/
 private lemma depth_eq_zero_iff (I : Ideal R) (h : I • (⊤ : Submodule R M) ≠ ⊤) :
     Module.depth R I M = 0 ↔ ∀ f ∈ I, ¬ IsSMulRegular M f := by
-  rw [depth_eq_iSup I h, ← le_zero_iff, iSup₂_le_iff]
+  rw [depth_eq_iSup I h, ← nonpos_iff_eq_zero, iSup₂_le_iff]
   constructor
   · intro h0 f hf hreg
     have hmem : [f] ∈ {rs : List R | (∀ r ∈ rs, r ∈ I) ∧ RingTheory.Sequence.IsRegular M rs} := by
@@ -182,9 +182,8 @@ private lemma exists_isSMulRegular_of_depth_ne_zero (I : Ideal R)
 private lemma smul_top_ne_top [IsLocalRing R] [Module.Finite R M] [Nontrivial M] :
     maximalIdeal R • (⊤ : Submodule R M) ≠ ⊤ := by
   intro h
-  refine top_ne_bot (Submodule.eq_bot_of_le_smul_of_le_jacobson_bot (maximalIdeal R) ⊤
-    Module.Finite.fg_top (by rw [h]) ?_)
-  rw [IsLocalRing.jacobson_eq_maximalIdeal ⊥ bot_ne_top]
+  exact top_ne_bot (Submodule.eq_bot_of_le_smul_of_le_jacobson (maximalIdeal R) ⊤
+    Module.Finite.fg_top (by rw [h]) (IsLocalRing.ringJacobson_eq_maximalIdeal R).ge)
 
 /-- Every ideal saturates a trivial module. -/
 private lemma smul_top_eq_top_of_subsingleton (I : Ideal R) [Subsingleton M] :
@@ -348,8 +347,8 @@ private lemma subsingleton_of_subsingleton_fibre [Module.Finite S N]
   have htop : ((maximalIdeal R).map (algebraMap R S)) • (⊤ : Submodule S N) = ⊤ :=
     eq_top_of_top_quotient_eq_bot _ (Subsingleton.elim _ _)
   have hbot : (⊤ : Submodule S N) = ⊥ :=
-    Submodule.eq_bot_of_le_smul_of_le_jacobson_bot _ ⊤ Module.Finite.fg_top (by rw [htop])
-      (by rw [IsLocalRing.jacobson_eq_maximalIdeal ⊥ bot_ne_top]; exact map_maximalIdeal_le)
+    Submodule.eq_bot_of_le_smul_of_le_jacobson _ ⊤ Module.Finite.fg_top (by rw [htop])
+      (by rw [IsLocalRing.ringJacobson_eq_maximalIdeal]; exact map_maximalIdeal_le)
   refine ⟨fun x y => ?_⟩
   have hx : x ∈ (⊥ : Submodule S N) := hbot ▸ Submodule.mem_top
   have hy : y ∈ (⊥ : Submodule S N) := hbot ▸ Submodule.mem_top
@@ -466,7 +465,7 @@ private lemma range_lTensor_smul_top_subtype (f : R) :
     rw [Submodule.mem_comap]
     induction w with
     | tmul n y =>
-      obtain ⟨m, -, hm⟩ := (Submodule.mem_smul_pointwise_iff_exists _ _ _).mp y.2
+      obtain ⟨m, -, hm⟩ := (Submodule.mem_smul_pointwise_iff_exists _ _ _).mp y.property
       have hval : (AlgebraTensorModule.lTensor S N
           ((f • ⊤ : Submodule R M).subtype.restrictScalars R)) (n ⊗ₜ[R] y)
           = (algebraMap R S f) • (n ⊗ₜ[R] m) := by

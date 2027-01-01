@@ -46,8 +46,6 @@ variable (base : RingFibreProduct.Situation toBase surjection I)
 private noncomputable def rel : RelativeModuleFibreProductSituation
     (D' := base.fibreProduct) base := ⟨RingHom.id _⟩
 
-set_option synthInstance.maxHeartbeats 100000 in
--- instance search for `TensorProduct R R X` with `Algebra` structures from `RingHom.toAlgebra`
 /-- The inclusion of the second factor of `R ⊗ X` is bijective. -/
 private theorem includeRight_bijective_of_id {R X : Type u} [CommRing R] [CommRing X]
     (f : R →+* X) :
@@ -60,8 +58,6 @@ private theorem includeRight_bijective_of_id {R X : Type u} [CommRing R] [CommRi
   exact Algebra.TensorProduct.includeRight_bijective (R := R) (A := R) (B := X)
     Function.bijective_id
 
-set_option synthInstance.maxHeartbeats 100000 in
--- instance search for `TensorProduct R R X` with `Algebra` structures from `RingHom.toAlgebra`
 /-- In `R ⊗ X`, the two ways of including `r : R` agree. -/
 private theorem tmul_one_eq_one_tmul_of_id {R X : Type u} [CommRing R] [CommRing X]
     (f : R →+* X) (r : R) :
@@ -76,8 +72,6 @@ private theorem btoD_bijective : Function.Bijective
     (rel toBase surjection I base).BtoD :=
   includeRight_bijective_of_id base.pullbackCone.fst.hom
 
-set_option synthInstance.maxHeartbeats 100000 in
--- instance search for the `Algebra` structures on the fibre product's tensor products
 private theorem toD_eq : (rel toBase surjection I base).toD =
     ((rel toBase surjection I base).BtoD).comp base.pullbackCone.fst.hom :=
   RingHom.ext (tmul_one_eq_one_tmul_of_id base.pullbackCone.fst.hom)
@@ -86,8 +80,6 @@ private theorem a'toC'_bijective : Function.Bijective
     (rel toBase surjection I base).A'toC' :=
   includeRight_bijective_of_id base.pullbackCone.snd.hom
 
-set_option synthInstance.maxHeartbeats 100000 in
--- instance search for the `Algebra` structures on the fibre product's tensor products
 private theorem toC'_eq : (rel toBase surjection I base).toC' =
     ((rel toBase surjection I base).A'toC').comp base.pullbackCone.snd.hom :=
   RingHom.ext (tmul_one_eq_one_tmul_of_id base.pullbackCone.snd.hom)

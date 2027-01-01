@@ -86,9 +86,9 @@ omit [DecidableEq ι] in
 theorem finrank_pi_degreeLT (n : ℕ) :
     finrank k ↥(Submodule.pi Set.univ (fun _ : ι ↦ degreeLT k n)) = Fintype.card ι * n := by
   let e : ↥(Submodule.pi Set.univ (fun _ : ι ↦ degreeLT k n)) ≃ₗ[k] (ι → Fin n → k) :=
-    { toFun := fun v i ↦ degreeLTEquiv k n ⟨v.1 i, v.2 i (Set.mem_univ i)⟩
-      invFun := fun w ↦ ⟨fun i ↦ ((degreeLTEquiv k n).symm (w i)).1,
-        fun i _ ↦ ((degreeLTEquiv k n).symm (w i)).2⟩
+    { toFun := fun v i ↦ degreeLTEquiv k n ⟨v.val i, v.property i (Set.mem_univ i)⟩
+      invFun := fun w ↦ ⟨fun i ↦ ((degreeLTEquiv k n).symm (w i)).val,
+        fun i _ ↦ ((degreeLTEquiv k n).symm (w i)).property⟩
       map_add' := fun v w ↦ by
         funext i
         rw [Pi.add_apply, ← map_add]

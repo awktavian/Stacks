@@ -55,7 +55,7 @@ source.** If `G^q` is a zero object, for `q = p - 1`, then the degree-`(p, q)` c
 theorem isIso_inl_v (p q : ℤ) (hpq : p + (-1) = q) (hq : IsZero (G.X q)) :
     IsIso ((inl φ).v p q hpq) := by
   have hqp : q + 1 = p := by omega
-  refine ⟨(fst φ).1.v q p hqp, inl_v_fst_v φ p q hqp, ext_to φ q p hqp ?_ ?_⟩
+  refine ⟨(fst φ).val.v q p hqp, inl_v_fst_v φ p q hqp, ext_to φ q p hqp ?_ ?_⟩
   · rw [Category.assoc, inl_v_fst_v φ p q hqp, Category.comp_id, Category.id_comp]
   · rw [Category.assoc, inl_v_snd_v φ p q hpq, comp_zero, Category.id_comp]
     exact (hq.eq_of_tgt _ _).symm

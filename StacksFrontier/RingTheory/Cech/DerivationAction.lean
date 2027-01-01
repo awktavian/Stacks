@@ -130,23 +130,23 @@ theorem cechModAction_leibniz (θ : Derivation ℤ A A) (S : Finset (Fin r)) (a 
 /-- **The induced additive endomorphism of a term of the Čech complex**: the direct sum of the
 operators on the localizations. -/
 def cechTermAction (θ : Derivation ℤ A A) (p : ℕ) : cechTerm f A p →+ cechTerm f A p :=
-  DirectSum.map fun S => cechModAction f θ S.1
+  DirectSum.map fun S => cechModAction f θ S.val
 
 /-- On the summand indexed by `S`, the operator is the one on that localization. -/
 theorem cechTermAction_lof (θ : Derivation ℤ A A) (p : ℕ) (S : Idx r p)
-    (y : cechMod f A S.1) :
+    (y : cechMod f A S.val) :
     cechTermAction f θ p
-        (DirectSum.lof A _ (fun S : Idx r p => cechMod f A S.1) S y) =
-      DirectSum.lof A _ (fun S : Idx r p => cechMod f A S.1) S (cechModAction f θ S.1 y) := by
+        (DirectSum.lof A _ (fun S : Idx r p => cechMod f A S.val) S y) =
+      DirectSum.lof A _ (fun S : Idx r p => cechMod f A S.val) S (cechModAction f θ S.val y) := by
   unfold cechTermAction
   rw [DirectSum.lof_eq_of A, DirectSum.map_of, DirectSum.lof_eq_of]
 
 /-- **The quotient rule on a term of the Čech complex.** -/
 theorem cechTermAction_mk (θ : Derivation ℤ A A) (p : ℕ) (S : Idx r p) (a : A)
-    (t : cechSub f S.1) :
-    cechTermAction f θ p (DirectSum.lof A _ (fun S : Idx r p => cechMod f A S.1) S
+    (t : cechSub f S.val) :
+    cechTermAction f θ p (DirectSum.lof A _ (fun S : Idx r p => cechMod f A S.val) S
         (LocalizedModule.mk a t)) =
-      DirectSum.lof A _ (fun S : Idx r p => cechMod f A S.1) S
+      DirectSum.lof A _ (fun S : Idx r p => cechMod f A S.val) S
         (LocalizedModule.mk ((t : A) * θ a - a * θ (t : A)) (t * t)) := by
   rw [cechTermAction_lof, cechModAction_mk]
 
@@ -174,12 +174,13 @@ theorem cechTermAction_comm_d (θ : Derivation ℤ A A) (p : ℕ) (x : cechTerm 
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [cechTermAction_lof]
     exact congrArg
-      (fun q : cechMod f A (insert i.1 S.1) =>
-        cechSign S.1 i.1 •
-          DirectSum.lof A _ (fun T : Idx r (p + 1) => cechMod f A T.1)
-            ⟨insert i.1 S.1, by
-              rw [Finset.card_insert_of_notMem (by simpa using Finset.mem_compl.1 i.2), S.2]⟩ q)
-      (cechModAction_naturality f θ (Finset.subset_insert i.1 S.1) y)
+      (fun q : cechMod f A (insert i.val S.val) =>
+        cechSign S.val i.val •
+          DirectSum.lof A _ (fun T : Idx r (p + 1) => cechMod f A T.val)
+            ⟨insert i.val S.val, by
+              rw [Finset.card_insert_of_notMem (by simpa using Finset.mem_compl.1 i.property),
+                S.property]⟩ q)
+      (cechModAction_naturality f θ (Finset.subset_insert i.val S.val) y)
   | add x y hx hy => simp only [map_add, hx, hy]
 
 /-- **The induced additive chain endomorphism of the Čech complex**, viewed as a complex of
@@ -264,10 +265,10 @@ structure DerivationAction (f : Fin r → A) (θ : Derivation ℤ A A) where
   /-- The additive endomorphism of the degree-`p` term. -/
   toAddMonoidHom (p : ℕ) : cechTerm f A p →+ cechTerm f A p
   /-- **The quotient rule** on the fraction `a / t` of the summand indexed by `S`. -/
-  map_mk (p : ℕ) (S : Idx r p) (a : A) (t : cechSub f S.1) :
-    toAddMonoidHom p (DirectSum.lof A _ (fun S : Idx r p => cechMod f A S.1) S
+  map_mk (p : ℕ) (S : Idx r p) (a : A) (t : cechSub f S.val) :
+    toAddMonoidHom p (DirectSum.lof A _ (fun S : Idx r p => cechMod f A S.val) S
         (LocalizedModule.mk a t)) =
-      DirectSum.lof A _ (fun S : Idx r p => cechMod f A S.1) S
+      DirectSum.lof A _ (fun S : Idx r p => cechMod f A S.val) S
         (LocalizedModule.mk ((t : A) * θ a - a * θ (t : A)) (t * t))
   /-- Commutation with the Čech differential. -/
   comm_d (p : ℕ) (x : cechTerm f A p) :
@@ -325,7 +326,7 @@ theorem cechTermRestrict_action (θ : Derivation ℤ A A) (p : ℕ) (x : cechTer
   change (cechTermRestrict f A g e he p (cechTermAction g θ p x)) S =
     (cechTermAction f θ p (cechTermRestrict f A g e he p x)) S
   simp only [cechTermRestrict_apply, cechTermAction, DirectSum.map_apply]
-  exact reindexLoc_action f g e he θ S.1 (x (reindexIdx e S))
+  exact reindexLoc_action f g e he θ S.val (x (reindexIdx e S))
 
 end Cech
 

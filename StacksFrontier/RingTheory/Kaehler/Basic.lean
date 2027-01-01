@@ -358,7 +358,7 @@ theorem split_exact_kerCotangentToTensor_mapBaseChange_of_section {R P S : Type*
       (Function.HasRightInverse.surjective ⟨g, AlgHom.congr_fun hg⟩)
   ⟨_, (Function.Exact.splitInjectiveEquiv (exact_kerCotangentToTensor_mapBaseChange R P S hf)
     (mapBaseChange_surjective R P S hf)
-    ((retractionKerCotangentToTensorEquivSection hf).symm ⟨g, hg⟩)).2⟩
+    ((retractionKerCotangentToTensorEquivSection hf).symm ⟨g, hg⟩)).property⟩
 
 end KaehlerDifferential
 

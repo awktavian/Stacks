@@ -58,9 +58,10 @@ constructs the map `R̲^∧ ⟶ (R/I)̲` whose cokernel sequence it is. The iden
 `R̲^∧/I R̲^∧ = (R/I)̲`, together with the equality `I · R̲^∧ = I̲^∧` of subsheaves of `R̲^∧` it
 rests on, is proved in
 `StacksFrontier.Algebra.Category.ModuleCat.Sheaf.ConstantSheafCompletionIdealAction`; the
-remaining identification of Tag 093M, `R̲^∧/I̲ · R̲^∧ = (R/I)̲`, is not proved anywhere, for the
-reason recorded in the implementation notes of that file. The two
-identifications `R̲/I R̲ = R̲/I̲ = (R/I)̲` that do not involve `R̲^∧` are in
+remaining identification of Tag 093M, `R̲^∧/I̲ · R̲^∧ = (R/I)̲`, is
+`Stacks.ConstantSheaf.completedConstantSheaf_quotientByConstantIdealSmul` of
+`StacksFrontier.Algebra.Category.ModuleCat.Sheaf.ConstantSheafCompletionConstantIdealAction`. The
+two identifications `R̲/I R̲ = R̲/I̲ = (R/I)̲` that do not involve `R̲^∧` are in
 `StacksFrontier.Algebra.Category.ModuleCat.Sheaf.ConstantSheafQuotient`.
 
 The hypotheses on the site beyond `HasWeakSheafify J (ModuleCat R)` are those of Tags 093J,
@@ -324,10 +325,10 @@ theorem ker_constantSections_mkQ_le_pow_smul_top (U : C) (n : ℕ) :
       mul_one]
   intro s hs
   have h0 : (tensorComparison J (ModuleCat.of R R) (ModuleCat.of R (R ⧸ I ^ n))
-      (ModuleCat.of R (R ⧸ I ^ n)) (TensorProduct.lid R (R ⧸ I ^ n)) U).1
+      (ModuleCat.of R (R ⧸ I ^ n)) (TensorProduct.lid R (R ⧸ I ^ n)) U).val
         (s ⊗ₜ[R] (1 : R ⧸ I ^ n)) = 0 := by
     rw [(tensorComparison J (ModuleCat.of R R) (ModuleCat.of R (R ⧸ I ^ n))
-      (ModuleCat.of R (R ⧸ I ^ n)) (TensorProduct.lid R (R ⧸ I ^ n)) U).2 s 1, hmap]
+      (ModuleCat.of R (R ⧸ I ^ n)) (TensorProduct.lid R (R ⧸ I ^ n)) U).property s 1, hmap]
     exact hs
   have h1 : s ⊗ₜ[R] (1 : R ⧸ I ^ n) = 0 :=
     (bijective_tensorComparison J (ModuleCat.of R R) (ModuleCat.of R (R ⧸ I ^ n))

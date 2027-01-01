@@ -2,6 +2,7 @@ module
 
 public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.FlatShortExactSequence
 public import StacksFrontier.Topology.Sheaves.Modules.Exactness
+public import Mathlib.Algebra.Homology.ShortComplex.Ab
 
 /-!
 # Exactness of the stalk maps of sheaves of modules

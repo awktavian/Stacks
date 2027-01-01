@@ -165,7 +165,7 @@ theorem bijective_limit_of_homQuotient {H : Type*} [AddCommGroup H] [Module A H]
     (hc : ∀ n h, ψ n (c n (π n h)) = (Submodule.mkQ _) ∘ₗ ε h)
     (Φ : { t : ∀ n, X n // ∀ n, trX n (t (n + 1)) = t n } →
       { y : ∀ n, Y n // ∀ n, trY n (y (n + 1)) = y n })
-    (hΦ : ∀ t n, (Φ t).1 n = c n (t.1 n)) :
+    (hΦ : ∀ t n, (Φ t).val n = c n (t.val n)) :
     Function.Bijective Φ := by
   have hK : ∀ n (h h' : H), π n h = π n h' ↔
       (Submodule.Quotient.mk (ε h) : (P →ₗ[A] Q) ⧸ (I ^ (n + 1) • ⊤ : Submodule A _)) =
@@ -174,16 +174,16 @@ theorem bijective_limit_of_homQuotient {H : Type*} [AddCommGroup H] [Module A H]
     rw [Submodule.Quotient.eq, ← map_sub, linearEquiv_mem_smul_top_iff, ← hπk n,
       LinearMap.mem_ker, map_sub, sub_eq_zero]
   have hlift : ∀ t : { t : ∀ n, X n // ∀ n, trX n (t (n + 1)) = t n }, ∃ h : ℕ → H,
-      ∀ n, π n (h n) = t.1 n := fun t => ⟨fun n => (hπs n (t.1 n)).choose,
-        fun n => (hπs n (t.1 n)).choose_spec⟩
+      ∀ n, π n (h n) = t.val n := fun t => ⟨fun n => (hπs n (t.val n)).choose,
+        fun n => (hπs n (t.val n)).choose_spec⟩
   have hcauchy : ∀ (t : { t : ∀ n, X n // ∀ n, trX n (t (n + 1)) = t n }) (h : ℕ → H),
-      (∀ n, π n (h n) = t.1 n) → ∀ n,
+      (∀ n, π n (h n) = t.val n) → ∀ n,
         (Submodule.Quotient.mk (ε (h (n + 1))) :
           (P →ₗ[A] Q) ⧸ (I ^ (n + 1) • ⊤ : Submodule A _)) = Submodule.Quotient.mk (ε (h n)) := by
     intro t h hh n
-    rw [← hK, ← hπtr, hh, hh, t.2 n]
+    rw [← hK, ← hπtr, hh, hh, t.property n]
   let mkC : (t : { t : ∀ n, X n // ∀ n, trX n (t (n + 1)) = t n }) → (h : ℕ → H) →
-      (∀ n, π n (h n) = t.1 n) → AdicCompletion I (P →ₗ[A] Q) := fun t h hh =>
+      (∀ n, π n (h n) = t.val n) → AdicCompletion I (P →ₗ[A] Q) := fun t h hh =>
     AdicCompletion.mk I _ (AdicCauchySequence.mk I _ (fun n => ε (h n)) fun n =>
       (SModEq.mono (Submodule.smul_mono_left (Ideal.pow_le_pow_right (Nat.le_succ n)))
         (hcauchy t h hh n)).symm)
@@ -205,13 +205,13 @@ theorem bijective_limit_of_homQuotient {H : Type*} [AddCommGroup H] [Module A H]
     have h1 := congrArg (fun w : AdicCompletion I (P →ₗ[A] Q) => w.val (n + 1)) hw
     exact ((hcauchy t h hh n).symm.trans h1).trans (hcauchy t' h' hh' n)
   · let cc : ∀ n : ℕ, P →ₗ[A] Q ⧸ (I ^ n • ⊤ : Submodule A Q)
-      | 0 => transitionMap I Q (Nat.zero_le 1) ∘ₗ ψ 0 (y.1 0)
-      | n + 1 => ψ n (y.1 n)
+      | 0 => transitionMap I Q (Nat.zero_le 1) ∘ₗ ψ 0 (y.val 0)
+      | n + 1 => ψ n (y.val n)
     have hsucc : ∀ n, transitionMap I Q (Nat.le_succ n) ∘ₗ cc (n + 1) = cc n := by
       intro n
       cases n with
       | zero => rfl
-      | succ n => exact (hψtr n _).symm.trans (congrArg (ψ n) (y.2 n))
+      | succ n => exact (hψtr n _).symm.trans (congrArg (ψ n) (y.property n))
     obtain ⟨w, hw, -⟩ := existsUnique_homQuotientMap_eq I cc
       (transitionMap_comp_of_succ I cc hsucc)
     have hg : ∀ n, ∃ g : P →ₗ[A] Q, Submodule.Quotient.mk g = w.val (n + 1) := fun n =>
@@ -220,7 +220,7 @@ theorem bijective_limit_of_homQuotient {H : Type*} [AddCommGroup H] [Module A H]
     have hgc : ∀ n, (Submodule.Quotient.mk (g (n + 1)) :
         (P →ₗ[A] Q) ⧸ (I ^ (n + 1) • ⊤ : Submodule A _)) = Submodule.Quotient.mk (g n) := by
       intro n
-      rw [hg n, ← w.2 (Nat.le_succ (n + 1)), ← hg (n + 1)]
+      rw [hg n, ← w.property (Nat.le_succ (n + 1)), ← hg (n + 1)]
       rfl
     refine ⟨⟨fun n => π n (ε.symm (g n)), fun n => ?_⟩, ?_⟩
     · rw [hπtr, hK, LinearEquiv.apply_symm_apply, LinearEquiv.apply_symm_apply]

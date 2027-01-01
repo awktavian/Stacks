@@ -311,7 +311,7 @@ theorem exists_geometricallyIntegral_stage (i : Index R₀)
     rw [hZ] at h1
     exact h1 (mem_geometricallyIntegralFibreLocus_of_mem_rangeComap hS _ ⟨⟨m, hm.isPrime⟩, rfl⟩)
   obtain ⟨n, c, x, hx⟩ := Submodule.mem_span_set'.mp (hI ▸ Submodule.mem_top (x := (1 : A)))
-  choose x' hx'I hx' using fun k => (x k).2
+  choose x' hx'I hx' using fun k => (x k).property
   choose k d hd using fun m => base_jointly_surjective R₀ (c m)
   obtain ⟨j, hj⟩ := (insert i (Finset.univ.image k)).exists_le
   have hij : i ≤ j := hj i (Finset.mem_insert_self _ _)
@@ -338,7 +338,7 @@ theorem exists_geometricallyIntegral_stage (i : Index R₀)
     (C := Ring R₀ S₀ i) q ?_
   by_contra hp
   rw [← Set.mem_compl_iff, ← hZ] at hp
-  exact q.2.ne_top (top_le_iff.mp (hIj.symm.trans_le (Ideal.map_le_iff_le_comap.mpr hp)))
+  exact q.isPrime.ne_top (top_le_iff.mp (hIj.symm.trans_le (Ideal.map_le_iff_le_comap.mpr hp)))
 
 end FiniteTypeSystem
 

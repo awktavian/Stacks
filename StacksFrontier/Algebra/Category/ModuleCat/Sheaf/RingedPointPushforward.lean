@@ -241,7 +241,7 @@ open AlgebraicGeometry Stacks.Sheaves.RingedToposModules Stacks.Sheaves.ToposPus
 
 namespace RingedPointSituation
 
-variable {X : RingedTopos.{v, u, w}}
+variable {X : RingedSite.{u, v, w}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [X.J.HasSheafCompose (forget RingCat.{w})]
   [X.J.HasSheafCompose (forget AddCommGrpCat.{w})]

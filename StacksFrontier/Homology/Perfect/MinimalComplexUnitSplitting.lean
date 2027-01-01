@@ -56,7 +56,7 @@ theorem d_zero_one_eq_zero_of_ker_linearEquiv {A : Type u} [CommRing A]
     P.d 0 1 = 0 := by
   let d := (P.d 0 1).hom
   let z : P.X 0 := (k.symm 1 : LinearMap.ker d)
-  have hz : d z = 0 := (k.symm 1).2
+  have hz : d z = 0 := (k.symm 1).property
   let a : A := e₀ z
   have ha : ∀ c : A, c * a = 0 → c = 0 := by
     intro c hc
@@ -76,7 +76,7 @@ theorem d_zero_one_eq_zero_of_ker_linearEquiv {A : Type u} [CommRing A]
     rw [map_zero, Pi.zero_apply]
     exact ha _ (by rwa [mul_comm])
   ext x
-  show d x = 0
+  change d x = 0
   rw [hxw x, map_smul, hdw, smul_zero]
 
 end CochainComplex
@@ -122,7 +122,6 @@ noncomputable def stupidTruncGEIsoBiprodOfDEqZero (p : ℤ) (hd : K.d p (p + 1) 
 noncomputable def isoStupidTruncBiprodSingleOfDEqZero (p : ℤ) [K.IsStrictlyGE p]
     (hd : K.d p (p + 1) = 0) :
     K ≅ K.stupidTrunc (embeddingUpIntGE (p + 1)) ⊞ (single C (.up ℤ) p).obj (K.X p) :=
-  haveI := StupidFiltration.isIso_ιStupidTruncGE K p
   (asIso (ιStupidTrunc K (embeddingUpIntGE p))).symm ≪≫ stupidTruncGEIsoBiprodOfDEqZero K p hd
 
 end StacksDraft.StupidTruncation
@@ -278,7 +277,7 @@ theorem finrank_homology_fibreComplex_comp_ringEquiv {A A' K : Type u} [CommRing
     ((FibreCycleLift.fibreComplex φ F).sc j).mapHomologyIso G ≪≫ G.mapIso h.some
   let := (e : A' →+* K).toAlgebra
   refine i.toLinearEquiv.finrank_eq.trans ?_
-  show Module.finrank K (TensorProduct A' K A') = 1
+  change Module.finrank K (TensorProduct A' K A') = 1
   rw [Module.finrank_baseChange, Module.finrank_self]
 
 end StacksDraft.Perfect

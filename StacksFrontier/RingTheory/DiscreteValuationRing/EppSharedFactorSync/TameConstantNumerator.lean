@@ -92,7 +92,7 @@ theorem exists_sharedExtension_factorSolutions_of_tame
     (∀ i, (ringChar (IsLocalRing.ResidueField R) = 0 ∨
         Nat.Coprime (ringChar (IsLocalRing.ResidueField R))
             (IsDiscreteValuationRing.ramificationIndex R (integralClosure B (E i))) ∧
-          Algebra.IsSeparableExtension (IsLocalRing.ResidueField R)
+          Algebra.IsTranscendentalSeparable (IsLocalRing.ResidueField R)
             (IsLocalRing.ResidueField (integralClosure B (E i)))) ∧
         IsDiscreteValuationRing.ramificationIndex R (integralClosure B (E i)) ∣ e) →
     ∃ (K₂ : Type uK) (_ : Field K₂) (_ : Algebra K₁ K₂) (_ : Algebra R K₂)
@@ -249,7 +249,8 @@ hypothesis `habs`, in its own shape, so the two compose by application.
 worth stating because the obvious alternative is false.
 
 The missing input is **not** a ring map `G -> F i`, equivalently a base change `R2 -> B i`
-compatible with the absorption: such a map does not exist in general.  The new base residue field need not embed into the *original* factor's residue field
+compatible with the absorption: such a map does not exist in general.  The new base residue field
+need not embed into the *original* factor's residue field
 at all; absorption compares them inside an overfield precisely because no such embedding is
 available.
 

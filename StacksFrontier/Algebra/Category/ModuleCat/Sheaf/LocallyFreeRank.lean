@@ -122,8 +122,8 @@ noncomputable def downClosed (X : TopCat.{u}) (U : Opens X) :
       (c' : Opens U) × ((inclF X U).obj c' ≅ d) :=
   fun {c} {d} f => by
     have hdU : (d : Set X) ⊆ (U : Set X) := fun x hx => by
-      obtain ⟨y, _, rfl⟩ := leOfHom f hx; exact y.2
-    refine ⟨⟨Subtype.val ⁻¹' (d : Set X), d.2.preimage continuous_subtype_val⟩, eqToIso ?_⟩
+      obtain ⟨y, _, rfl⟩ := leOfHom f hx; exact y.property
+    refine ⟨⟨Subtype.val ⁻¹' (d : Set X), d.is_open'.preimage continuous_subtype_val⟩, eqToIso ?_⟩
     apply Opens.ext; ext x
     simp only [inclF, IsOpenMap.functor]
     exact ⟨fun ⟨y, hy, h⟩ => h ▸ hy, fun hx => ⟨⟨x, hdU hx⟩, hx, rfl⟩⟩
@@ -480,9 +480,6 @@ private theorem apply_eq_of_comp_eq {C : Type*} [Category C] {FC : C → C → T
 
 set_option maxHeartbeats 4000000 in
 -- this proof's elaboration needs more than the default heartbeat budget
--- works around the isDefEq-transparency change (post Lean bump): the germ
--- applications below need `(Opens ↥U)ᵒᵖ ⥤ RingCat` to match `TopCat.Presheaf`.
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **(Sub-lemma (a): stalk of the restriction = stalk of `F`.)**  The stalk of the restriction
 `restrictMod X U R F` at `⟨x,hU⟩ : ↥U` is `kU`-linearly isomorphic to the ambient stalk `F_x`,
 where `F_x` is regarded as a `kU`-module via restriction of scalars along the ring iso
@@ -784,8 +781,6 @@ theorem stalkFunctor_bijective_of_locally_bijective
     rw [hu]
     rw [TopCat.Presheaf.germ_res_apply Q i x hxV s]
 
-set_option maxHeartbeats 2000000 in
--- this proof's elaboration needs more than the default heartbeat budget
 /-- **(b.2 Bridge (I): the sheaf coproduct and the presheaf coproduct have the SAME stalk.)**
 The stalk at `⟨x,hU⟩ : ↥U` of the underlying presheaf of the *sheaf* coproduct `free ι`
 (`= ∐^{Sheaf} unit`) is `kU`-linearly isomorphic to the stalk of the *presheaf-level* coproduct
@@ -1105,8 +1100,6 @@ theorem Trivialization.stalk_free_linearEquiv
   refine ⟨eDS.trans (eCongr.trans (finsuppLEquivDirectSum
     (restrictStalkRing X O x U hU) (restrictStalkRing X O x U hU) ι).symm)⟩
 
-set_option maxHeartbeats 4000000 in
--- this proof's elaboration needs more than the default heartbeat budget
 /-- **(Crux helper_01c9.)**  A trivialisation `t : F|_U ≅ ⊕_{i∈t.ι} O_X|_U` over an open `U ∋ x`
 induces, on passing to stalks at `x`, an `O_{X,x}`-linear equivalence of the stalk `F_x`
 with the free `O_{X,x}`-module `t.ι →₀ O_{X,x}`.

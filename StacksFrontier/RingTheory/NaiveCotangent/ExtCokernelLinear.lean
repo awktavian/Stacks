@@ -113,7 +113,7 @@ def coneHomotopy (dd : X ⟶ Y) (f : X ⟶ Z) :
     rw [HomologicalComplex.comp_f, HomologicalComplex.zero_f]
     simp only [comp_zero]
     simp [CochainComplex.singleFunctor, TwoTermComplexExt.shiftSingle]
-    all_goals abel
+    abel
 
 /-- The only nonzero component of `coneHomotopy dd f` is `f` itself. -/
 lemma coneHomotopy_hom (dd : X ⟶ Y) (f : X ⟶ Z) :

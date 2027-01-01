@@ -95,9 +95,6 @@ conclusion that `H^i(F)_x` finite free of rank `r` forces `H^i(η_I F)_x` finite
 
 @[expose] public section
 
-attribute [local instance_reducible] TopCat.Sheaf CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf Stacks.SheafOfModules.TensorSheafification.structureSheaf
-
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits TopologicalSpace
 
 open Stacks.SheafOfModules.Invertible ( tensorRightFunctor_isEquivalence
@@ -373,7 +370,7 @@ private lemma etaHomologyMap_desc (I : SheafOfModules.{u} Oₓ) (ι : I ⟶ 𝒪
       (idealPowerAnnihilatorIsKernel X I ι (G.homology (m + 1)) m) b ((hc b).mp hb)
   have hS : (ShortComplex.mk i f hi).Exact := ShortComplex.exact_of_f_is_kernel _ hk
   have _hepi : Epi f := etaHomologyMap_epi X I ι G hG (m + 1)
-  exact ⟨_, (CokernelCofork.IsColimit.desc' hS.gIsCokernel t ht).2⟩
+  exact ⟨_, (CokernelCofork.IsColimit.desc' hS.gIsCokernel t ht).property⟩
 
 
 private lemma etaHomologyMap_descAlong (I : SheafOfModules.{u} Oₓ) (ι : I ⟶ 𝒪) [Mono ι]

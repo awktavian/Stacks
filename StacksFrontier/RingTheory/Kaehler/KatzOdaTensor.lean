@@ -110,7 +110,7 @@ theorem tensorBaseChange_surjective (k : ℕ) : Function.Surjective (tensorBaseC
   have hw : ProjectiveDeterminant.exteriorAlgebraBaseChange A B M (w : ExteriorAlgebra B _) ∈
       Submodule.baseChange B (⋀[A]^k M) := by
     rw [← ProjectiveDeterminant.exteriorPower_baseChange_map]
-    exact ⟨w, w.2, rfl⟩
+    exact ⟨w, w.property, rfl⟩
   obtain ⟨z, hz⟩ := Submodule.toBaseChange_surjective B (⋀[A]^k M) ⟨_, hw⟩
   refine ⟨z, Subtype.ext ((ProjectiveDeterminant.exteriorAlgebraBaseChange A B M).injective ?_)⟩
   rw [exteriorAlgebraBaseChange_tensorBaseChange]

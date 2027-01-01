@@ -127,8 +127,8 @@ theorem ringHom_ext_of_adjoin_degreeOne {R : Type*} [CommRing R] {f : A} (hf : f
     rw [hmk, map_zero, map_zero]
   -- the statement for every homogeneous component of every element of `A`
   have key : ∀ a : A, ∀ n : ℕ,
-      φ (Away.mk 𝒜 hf n (decompose 𝒜 a (n • 1)) (decompose 𝒜 a (n • 1)).2) =
-        ψ (Away.mk 𝒜 hf n (decompose 𝒜 a (n • 1)) (decompose 𝒜 a (n • 1)).2) := by
+      φ (Away.mk 𝒜 hf n (decompose 𝒜 a (n • 1)) (decompose 𝒜 a (n • 1)).property) =
+        ψ (Away.mk 𝒜 hf n (decompose 𝒜 a (n • 1)) (decompose 𝒜 a (n • 1)).property) := by
     intro a
     have ha : a ∈ Algebra.adjoin (𝒜 0) ((𝒜 1 : σ) : Set A) := hgen ▸ Algebra.mem_top
     induction ha using Algebra.adjoin_induction with
@@ -138,7 +138,7 @@ theorem ringHom_ext_of_adjoin_degreeOne {R : Type*} [CommRing R] {f : A} (hf : f
         · subst hn
           have hdg : (decompose 𝒜 g (1 • 1) : A) = g := by
             simpa using decompose_of_mem_same 𝒜 (hg : g ∈ 𝒜 1)
-          have hmk : Away.mk 𝒜 hf 1 (decompose 𝒜 g (1 • 1)) (decompose 𝒜 g (1 • 1)).2 =
+          have hmk : Away.mk 𝒜 hf 1 (decompose 𝒜 g (1 • 1)) (decompose 𝒜 g (1 • 1)).property =
               Away.mk 𝒜 hf 1 g (by simpa using hg) := by
             ext
             simp only [Away.val_mk, hdg]
@@ -154,9 +154,9 @@ theorem ringHom_ext_of_adjoin_degreeOne {R : Type*} [CommRing R] {f : A} (hf : f
           have hdc : (decompose 𝒜 (algebraMap (𝒜 0) A c) (0 • 1) : A) = c := by
             simp
           have hcf : (c : A) * f ∈ 𝒜 (1 • 1) := by
-            simpa using SetLike.mul_mem_graded c.2 hf
+            simpa using SetLike.mul_mem_graded c.property hf
           have hmk : Away.mk 𝒜 hf 0 (decompose 𝒜 (algebraMap (𝒜 0) A c) (0 • 1))
-              (decompose 𝒜 (algebraMap (𝒜 0) A c) (0 • 1)).2 =
+              (decompose 𝒜 (algebraMap (𝒜 0) A c) (0 • 1)).property =
               Away.mk 𝒜 hf 1 ((c : A) * f) hcf := by
             ext
             simp only [Away.val_mk, hdc, pow_zero, pow_one]
@@ -165,23 +165,26 @@ theorem ringHom_ext_of_adjoin_degreeOne {R : Type*} [CommRing R] {f : A} (hf : f
           rw [hmk]
           exact h _ hcf
         · have hdc : (decompose 𝒜 (algebraMap (𝒜 0) A c) (n • 1) : A) = 0 :=
-            decompose_of_mem_ne 𝒜 c.2 (by simpa using Ne.symm hn)
+            decompose_of_mem_ne 𝒜 c.property (by simpa using Ne.symm hn)
           exact hzero n _ _ hdc
     | add a b _ _ iha ihb =>
         intro n
-        have hmk : Away.mk 𝒜 hf n (decompose 𝒜 (a + b) (n • 1)) (decompose 𝒜 (a + b) (n • 1)).2 =
-            Away.mk 𝒜 hf n (decompose 𝒜 a (n • 1)) (decompose 𝒜 a (n • 1)).2 +
-              Away.mk 𝒜 hf n (decompose 𝒜 b (n • 1)) (decompose 𝒜 b (n • 1)).2 := by
+        have hmk : Away.mk 𝒜 hf n (decompose 𝒜 (a + b) (n • 1))
+            (decompose 𝒜 (a + b) (n • 1)).property =
+            Away.mk 𝒜 hf n (decompose 𝒜 a (n • 1)) (decompose 𝒜 a (n • 1)).property +
+              Away.mk 𝒜 hf n (decompose 𝒜 b (n • 1)) (decompose 𝒜 b (n • 1)).property := by
           ext
-          simp only [Away.val_mk, val_add, decompose_add, add_apply, AddMemClass.coe_add,
+          simp only [Away.val_mk, val_add, decompose_add, DirectSum.add_apply, AddMemClass.coe_add,
             Localization.add_mk_self]
         rw [hmk, map_add, map_add, iha, ihb]
     | mul a b _ _ iha ihb =>
         intro n
-        have hmk : Away.mk 𝒜 hf n (decompose 𝒜 (a * b) (n • 1)) (decompose 𝒜 (a * b) (n • 1)).2 =
+        have hmk : Away.mk 𝒜 hf n (decompose 𝒜 (a * b) (n • 1))
+            (decompose 𝒜 (a * b) (n • 1)).property =
             ∑ ij ∈ Finset.antidiagonal n,
-              Away.mk 𝒜 hf ij.1 (decompose 𝒜 a (ij.1 • 1)) (decompose 𝒜 a (ij.1 • 1)).2 *
-                Away.mk 𝒜 hf ij.2 (decompose 𝒜 b (ij.2 • 1)) (decompose 𝒜 b (ij.2 • 1)).2 := by
+              Away.mk 𝒜 hf ij.1 (decompose 𝒜 a (ij.1 • 1)) (decompose 𝒜 a (ij.1 • 1)).property *
+                Away.mk 𝒜 hf ij.2 (decompose 𝒜 b (ij.2 • 1)) (decompose 𝒜 b
+                    (ij.2 • 1)).property := by
           apply val_injective
           simp only [← algebraMap_apply, map_sum, map_mul]
           simp only [algebraMap_apply, Away.val_mk, Localization.mk_mul]
@@ -210,7 +213,7 @@ theorem ringHom_ext_of_adjoin_degreeOne {R : Type*} [CommRing R] {f : A} (hf : f
   obtain ⟨n, a, ha, rfl⟩ := Away.mk_surjective 𝒜 hf x
   have hda : (decompose 𝒜 a (n • 1) : A) = a := decompose_of_mem_same 𝒜 ha
   have hmk : Away.mk 𝒜 hf n a ha =
-      Away.mk 𝒜 hf n (decompose 𝒜 a (n • 1)) (decompose 𝒜 a (n • 1)).2 := by
+      Away.mk 𝒜 hf n (decompose 𝒜 a (n • 1)) (decompose 𝒜 a (n • 1)).property := by
     ext
     simp only [Away.val_mk, hda]
   rw [hmk]

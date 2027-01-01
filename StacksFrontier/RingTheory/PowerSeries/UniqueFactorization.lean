@@ -16,7 +16,7 @@ factorization domain.
 
 * `CommRing.Pic.subsingleton_of_ringEquiv`: triviality of the Picard group transports along a
   ring isomorphism.
-* `PowerSeries.X_mem_jacobson_bot`: `X` lies in the Jacobson radical of `R⟦X⟧`.
+* `PowerSeries.X_mem_ringJacobson`: `X` lies in the Jacobson radical of `R⟦X⟧`.
 * `PowerSeries.subsingleton_pic`: the Picard group of `R⟦X⟧` is trivial when that of `R` is.
 * `PowerSeries.uniqueFactorizationMonoid`: `R⟦X⟧` is factorial for `R` a regular domain with
   trivial Picard group.
@@ -47,8 +47,8 @@ namespace PowerSeries
 variable {R : Type u} [CommRing R]
 
 /-- **The variable lies in the Jacobson radical of `R⟦X⟧`.** -/
-public theorem X_mem_jacobson_bot : (X : R⟦X⟧) ∈ (⊥ : Ideal R⟦X⟧).jacobson :=
-  Ideal.mem_jacobson_bot.2 fun y => isUnit_iff_constantCoeff.2 (by simp)
+public theorem X_mem_ringJacobson : (X : R⟦X⟧) ∈ Ring.jacobson R⟦X⟧ :=
+  Ring.mem_jacobson_iff.2 fun y => isUnit_iff_constantCoeff.2 (by simp)
 
 /-- **The Picard group of `R⟦X⟧` is trivial as soon as that of `R` is.** -/
 public instance subsingleton_pic [Subsingleton (CommRing.Pic R)] :
@@ -64,7 +64,7 @@ public instance subsingleton_pic [Subsingleton (CommRing.Pic R)] :
     Module.Invertible.congr
       ((QuotSMulTop.equivQuotTensor (X : R⟦X⟧) L).extendScalarsOfSurjective
         (Ideal.Quotient.mk_surjective (I := Ideal.span {(X : R⟦X⟧)}))).symm
-  rw [← Module.free_quotSMulTop_iff_free R⟦X⟧ L X_mem_jacobson_bot
+  rw [← Module.free_quotSMulTop_iff_free R⟦X⟧ L X_mem_ringJacobson
     (Module.Flat.isSMulRegular_of_nonZeroDivisors X_mem_nonZeroDivisors)]
   infer_instance
 

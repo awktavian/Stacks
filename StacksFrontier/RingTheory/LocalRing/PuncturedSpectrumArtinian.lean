@@ -181,7 +181,7 @@ theorem exists_notMem_free_localizedModule_away
       ⟨1, ⟨f, Submonoid.mem_powers f⟩, by simp⟩
   -- `T` is an `A_p`-algebra: the elements of `p.primeCompl` are already units in `T`.
   have hlift : ∀ y : p.primeCompl, IsUnit (algebraMap A T (y : A)) :=
-    fun y => IsLocalization.map_units T ⟨(y : A), hprimeCompl y.2⟩
+    fun y => IsLocalization.map_units T ⟨(y : A), hprimeCompl y.property⟩
   let : Algebra Ap T := (IsLocalization.lift (M := p.primeCompl) hlift).toAlgebra
   have : IsScalarTower A Ap T := IsScalarTower.of_algebraMap_eq fun x =>
     (IsLocalization.lift_eq (M := p.primeCompl) hlift x).symm
@@ -193,7 +193,7 @@ theorem exists_notMem_free_localizedModule_away
     have h' : algebraMap Af T 1 = algebraMap Af T 0 := by simpa using h
     obtain ⟨c, hc⟩ := (IsLocalization.eq_iff_exists S T).mp h'
     have hc0 : (c : Af) = 0 := by simpa using hc
-    exact hc0 ▸ c.2
+    exact hc0 ▸ c.property
   have : IsArtinianRing T :=
     isArtinianRing_of_isLocalization Ap (N.map (algebraMap A Ap))
       (Submonoid.mem_map_of_mem _ hfN)

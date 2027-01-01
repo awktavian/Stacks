@@ -101,7 +101,7 @@ public abbrev completedSetIndexedDividedPowerPolynomialInclusion :
     DPMorphism (setIndexedDividedPowerPolynomialDividedPowers A W)
       (completedDividedPowers (dividedPowerPolynomialIdeal A.ideal W)
         (setIndexedDividedPowerPolynomialDividedPowers A W) p
-        (isNilpotent_mk_dividedPowerPolynomialIdeal A W p hp)).1 :=
+        (isNilpotent_mk_dividedPowerPolynomialIdeal A W p hp)).val :=
   completionDPMorphism (dividedPowerPolynomialIdeal A.ideal W)
     (setIndexedDividedPowerPolynomialDividedPowers A W) p
     (isNilpotent_mk_dividedPowerPolynomialIdeal A W p hp)
@@ -112,7 +112,7 @@ public def completedSetIndexedDividedPowerPolynomialCoefficientDPMorphism :
     DPMorphism A.dividedPowers
       (completedDividedPowers (dividedPowerPolynomialIdeal A.ideal W)
         (setIndexedDividedPowerPolynomialDividedPowers A W) p
-        (isNilpotent_mk_dividedPowerPolynomialIdeal A W p hp)).1 :=
+        (isNilpotent_mk_dividedPowerPolynomialIdeal A W p hp)).val :=
   (completionDPMorphism (dividedPowerPolynomialIdeal A.ideal W)
       (setIndexedDividedPowerPolynomialDividedPowers A W) p
       (isNilpotent_mk_dividedPowerPolynomialIdeal A W p hp)).comp
@@ -160,7 +160,7 @@ public theorem existsUnique_dPMorphism_from_completedSetIndexedDividedPowerPolyn
     (f : DPMorphism A.dividedPowers C.dividedPowers) (k : W → C.ideal) :
     ∃! φ : DPMorphism (completedDividedPowers (dividedPowerPolynomialIdeal A.ideal W)
         (setIndexedDividedPowerPolynomialDividedPowers A W) p
-        (isNilpotent_mk_dividedPowerPolynomialIdeal A W p hp)).1 C.dividedPowers,
+        (isNilpotent_mk_dividedPowerPolynomialIdeal A W p hp)).val C.dividedPowers,
       φ.comp (completedSetIndexedDividedPowerPolynomialCoefficientDPMorphism A W p hp) = f ∧
         ∀ w : W, φ (completedSetIndexedDividedPowerPolynomialVariable A W p w) = (k w : C) := by
   classical
@@ -202,7 +202,7 @@ prescribed values on the variables**, supplied by
 public def completedSetIndexedDividedPowerPolynomialLift :
     DPMorphism (completedDividedPowers (dividedPowerPolynomialIdeal A.ideal W)
       (setIndexedDividedPowerPolynomialDividedPowers A W) p
-      (isNilpotent_mk_dividedPowerPolynomialIdeal A W p hp)).1 C.dividedPowers :=
+      (isNilpotent_mk_dividedPowerPolynomialIdeal A W p hp)).val C.dividedPowers :=
   (existsUnique_dPMorphism_from_completedSetIndexedDividedPowerPolynomial
     A W C p hp hpC f k).choose
 
@@ -224,7 +224,7 @@ public theorem completedSetIndexedDividedPowerPolynomialLift_variable (w : W) :
 public theorem eq_completedSetIndexedDividedPowerPolynomialLift
     (φ : DPMorphism (completedDividedPowers (dividedPowerPolynomialIdeal A.ideal W)
       (setIndexedDividedPowerPolynomialDividedPowers A W) p
-      (isNilpotent_mk_dividedPowerPolynomialIdeal A W p hp)).1 C.dividedPowers)
+      (isNilpotent_mk_dividedPowerPolynomialIdeal A W p hp)).val C.dividedPowers)
     (hcoeff : φ.comp
       (completedSetIndexedDividedPowerPolynomialCoefficientDPMorphism A W p hp) = f)
     (hvar : ∀ w : W,

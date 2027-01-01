@@ -68,8 +68,8 @@ public noncomputable instance uliftGradingDecomposition {A : Type u} [AddCommGro
     [AddSubgroupClass σ A] (𝒜 : ι → σ) [Decomposition 𝒜] :
     Decomposition (uliftGrading.{u, v} 𝒜) := by
   let e (i : ι) : 𝒜 i ≃+ uliftGrading.{u, v} 𝒜 i :=
-    { toFun := fun a => ⟨ULift.up a.1, a.2⟩
-      invFun := fun a => ⟨a.1.down, a.2⟩
+    { toFun := fun a => ⟨ULift.up a.val, a.property⟩
+      invFun := fun a => ⟨a.val.down, a.property⟩
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl
       map_add' := fun _ _ => rfl }

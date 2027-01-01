@@ -53,8 +53,6 @@ Formal smoothness is Mathlib's `Algebra.FormallySmooth`; its square-zero lifting
 -/
 
 @[expose] public section
-set_option linter.unusedVariables false
-
 
 /-- A finitely generated ideal `J` contained in a locally nilpotent ideal `I`
 is itself nilpotent. -/

@@ -60,7 +60,7 @@ is constant. -/
 theorem eq_C_coeff_zero_of_toLaurent_eq_invert {p q : Polynomial R}
     (hpq : toLaurent p = LaurentPolynomial.invert (toLaurent q)) :
     p = C (p.coeff 0) := by
-  refine Polynomial.ext fun n => ?_
+  ext n
   by_cases hn : n = 0
   · subst n
     simp

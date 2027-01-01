@@ -188,8 +188,8 @@ theorem exists_isDualizingComplex_iff_regularModule
   constructor
   · rintro ⟨K, hK⟩
     have hW (p : {p : Ideal A // p.IsPrime}) := by
-      have : p.1.IsPrime := p.2
-      exact IsDualizingComplex.exists_isLocalized_iso_shift_single K hK p.1 (hA p.1)
+      have : p.val.IsPrime := p.property
+      exact IsDualizingComplex.exists_isLocalized_iso_shift_single K hK p.val (hA p.val)
     choose f hf n he using hW
     have hspan : Ideal.span (Set.range f) = ⊤ := by
       by_contra hnot

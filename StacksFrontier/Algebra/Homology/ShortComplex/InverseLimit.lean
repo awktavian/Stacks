@@ -82,16 +82,16 @@ at the index `n` it is the fibre of `g n` over `c n`. -/
 private def fibreTower {J : Type*} [Category J] {X₂ X₃ : J ⥤ Type w} (g : X₂ ⟶ X₃)
     (c : X₃.sections) : J ⥤ Type w where
   obj n := {b : X₂.obj n // g.app n b = c.val n}
-  map {m n} φ := ↾(fun b => (⟨X₂.map φ b.1, by
-    have h1 := ConcreteCategory.congr_hom (g.naturality φ) b.1
+  map {m n} φ := ↾(fun b => (⟨X₂.map φ b.val, by
+    have h1 := ConcreteCategory.congr_hom (g.naturality φ) b.val
     simp only [ConcreteCategory.comp_apply] at h1
-    rw [h1, b.2, c.property φ]⟩ : {b : X₂.obj n // g.app n b = c.val n}))
+    rw [h1, b.property, c.property φ]⟩ : {b : X₂.obj n // g.app n b = c.val n}))
   map_id n := by ext b; simp
   map_comp φ ψ := by ext b; simp
 
 private theorem fibreTower_coe_map {J : Type*} [Category J] {X₂ X₃ : J ⥤ Type w} (g : X₂ ⟶ X₃)
     (c : X₃.sections) {m n : J} (φ : m ⟶ n) (b : (fibreTower g c).obj m) :
-    ((fibreTower g c).map φ b).1 = X₂.map φ b.1 :=
+    ((fibreTower g c).map φ b).val = X₂.map φ b.val :=
   rfl
 
 /-- The tower of fibres over a compatible family in `lim S.X₃` is Mittag-Leffler as soon as the
@@ -115,10 +115,10 @@ private theorem isMittagLeffler_fibreTower {R : Type u} [Ring R]
   refine ⟨m, φ₀, fun k χ y hy => ?_⟩
   obtain ⟨b, rfl⟩ := hy
   obtain ⟨b', hb'⟩ := hsurj k (c.val k)
-  have hb2 : S.g.app m b.1 = c.val m := b.2
+  have hb2 : S.g.app m b.val = c.val m := b.property
   have hw2 : S.g.app m (S.X₂.map χ b') = c.val m := by
     rw [NatTrans.naturality_apply S.g χ b', hb']; exact c.property χ
-  let bm : S.X₂.obj m := b.1
+  let bm : S.X₂.obj m := b.val
   have hkey : S.g.app m (bm - S.X₂.map χ b') = 0 := by
     rw [_root_.map_sub, hb2, hw2, sub_self]
   obtain ⟨a, ha⟩ := hex m _ hkey
@@ -130,7 +130,7 @@ private theorem isMittagLeffler_fibreTower {R : Type u} [Ring R]
   · change S.g.app k (b' + S.f.app k a') = c.val k
     rw [_root_.map_add, hb', hzero k a', add_zero]
   · apply Subtype.ext
-    change S.X₂.map (χ ≫ φ₀) (b' + S.f.app k a') = S.X₂.map φ₀ b.1
+    change S.X₂.map (χ ≫ φ₀) (b' + S.f.app k a') = S.X₂.map φ₀ b.val
     have h1 : S.X₂.map (χ ≫ φ₀) (S.f.app k a') = S.X₂.map φ₀ (S.f.app m a) := by
       rw [← NatTrans.naturality_apply S.f (χ ≫ φ₀) a', ha'',
         NatTrans.naturality_apply S.f φ₀ a]
@@ -294,14 +294,14 @@ public theorem shortExact_map_lim_of_isMittagLeffler {R : Type u} [Ring R]
     obtain ⟨sec⟩ := nonempty_sections_of_isMittagLeffler
       (isMittagLeffler_fibreTower S hS hML c)
       (fun n => let ⟨b, hb⟩ := hsurj n (c.val n); ⟨⟨b, hb⟩⟩)
-    have hcompat : ∀ {m n : ℕᵒᵖ} (φ : m ⟶ n), S.X₂.map φ (sec.val m).1 = (sec.val n).1 :=
+    have hcompat : ∀ {m n : ℕᵒᵖ} (φ : m ⟶ n), S.X₂.map φ (sec.val m).val = (sec.val n).val :=
       fun {_ _} φ => (fibreTower_coe_map _ _ φ (sec.val _)).symm.trans
-        (congrArg (fun t => t.1) (sec.property φ))
-    obtain ⟨x, hx⟩ := exists_limit_π_eq S.X₂ ⟨fun n => (sec.val n).1, fun φ => hcompat φ⟩
+        (congrArg (fun t => t.val) (sec.property φ))
+    obtain ⟨x, hx⟩ := exists_limit_π_eq S.X₂ ⟨fun n => (sec.val n).val, fun φ => hcompat φ⟩
     refine ⟨x, Concrete.limit_ext S.X₃ _ _ fun n => ?_⟩
-    have hxn : limit.π S.X₂ n x = (sec.val n).1 := hx n
+    have hxn : limit.π S.X₂ n x = (sec.val n).val := hx n
     rw [limit_π_limMap S.g n x, hxn, ← hc n]
-    exact (sec.val n).2
+    exact (sec.val n).property
 
 end CategoryTheory.ShortComplex
 

@@ -189,7 +189,7 @@ private lemma two_le_depth_of_isIntegrallyClosed (S : Type u) [CommRing S] [IsNo
     obtain ⟨x, hxm, hxreg⟩ : ∃ x ∈ maximalIdeal S, IsSMulRegular S' x :=
       (Ideal.exists_mem_isSMulRegular_iff_forall_associatedPrimes_not_le (maximalIdeal S) S'
         (associatedPrimes.finite S S')).2 fun _ hq hle =>
-          hass (((maximalIdeal.isMaximal S).eq_of_le hq.1.ne_top hle) ▸ hq)
+          hass (((maximalIdeal.isMaximal S).eq_of_le hq.toIsPrime.ne_top hle) ▸ hq)
     have hx0 : x ≠ 0 := by
       rintro rfl
       obtain ⟨c, hc⟩ := exists_ne (0 : S')
@@ -429,7 +429,7 @@ private lemma exists_mem_forall_mul_eq_zero_of_fg {S : Type u} [CommRing S] (W :
     (fun x hx => ?_) (fun N₁ N₂ h₁ h₂ ih₁ ih₂ hsup => ?_) I hI h
   · obtain ⟨s, hs⟩ := (IsLocalization.map_eq_zero_iff W A x).1
       (hx x (Submodule.mem_span_singleton_self x))
-    refine ⟨s, s.2, fun c hc => ?_⟩
+    refine ⟨s, s.property, fun c hc => ?_⟩
     obtain ⟨d, rfl⟩ := Submodule.mem_span_singleton.1 hc
     simp only [smul_eq_mul]
     linear_combination d * hs
@@ -530,7 +530,7 @@ private lemma exists_algebraMap_eq_of_conductor (S : Type u) [CommRing S] [IsNoe
     have hpt : ∀ y : Algebra.adjoin S ({x} : Set Q), ∃ n : ℕ,
         s ^ n • y ∈ LinearMap.range (Algebra.linearMap S (Algebra.adjoin S ({x} : Set Q))) := by
       intro y
-      obtain ⟨m, b, hb⟩ := exists_pow_mul_eq_algebraMap hsa y.2
+      obtain ⟨m, b, hb⟩ := exists_pow_mul_eq_algebraMap hsa y.property
       refine ⟨m, ⟨b, Subtype.ext ?_⟩⟩
       simpa [Algebra.smul_def, hcoe] using hb.symm
     obtain ⟨n, hn⟩ := exists_pow_smul_mem _ s (Module.finite_def.1 hfin) hpt
@@ -607,10 +607,10 @@ private lemma false_of_mul_eq_zero_of_add_mem_nonZeroDivisors (S : Type u) [Comm
       rw [← map_mul, huv0, map_zero]
     rcases mul_eq_zero.1 h0 with h | h
     · obtain ⟨s, hs⟩ := (IsLocalization.map_eq_zero_iff q.primeCompl _ u).1 h
-      refine ⟨s, s.2, 0, ?_⟩
+      refine ⟨s, s.property, 0, ?_⟩
       rw [map_zero, hedef, ← mul_assoc, ← map_mul, hs, map_zero, zero_mul]
     · obtain ⟨s, hs⟩ := (IsLocalization.map_eq_zero_iff q.primeCompl _ v).1 h
-      refine ⟨s, s.2, s, ?_⟩
+      refine ⟨s, s.property, s, ?_⟩
       have hsu : (s : S) * u = (s : S) * (u + v) := by rw [mul_add]; linear_combination -hs
       calc algebraMap S Q (s : S) * e
           = algebraMap S Q ((s : S) * u) * y := by rw [hedef, map_mul]; ring
@@ -654,7 +654,7 @@ private lemma isDomain_of_two_le_depth (S : Type u) [CommRing S] [IsNoetherianRi
       have hJq : J ≤ q := le_trans le_sup_right hq1
       by_cases hA : algebraMap S (Localization.AtPrime q) a = 0
       · obtain ⟨s, hs⟩ := (IsLocalization.map_eq_zero_iff q.primeCompl _ a).1 hA
-        exact s.2 (hIq ((hmemI (s : S)).2 hs))
+        exact s.property (hIq ((hmemI (s : S)).2 hs))
       · have hkill : ∀ c ∈ I, algebraMap S (Localization.AtPrime q) c = 0 := by
           intro c hc
           have h0 : algebraMap S (Localization.AtPrime q) c *
@@ -704,7 +704,7 @@ private lemma isIntegrallyClosed_of_two_le_depth (S : Type u) [CommRing S] [IsNo
   obtain ⟨c, hc⟩ :=
     IsIntegrallyClosed.isIntegral_iff.1 (hx.tower_top (A := Localization.AtPrime q))
   obtain ⟨⟨a, s⟩, hsa⟩ := IsLocalization.surj q.primeCompl c
-  refine ⟨s, s.2, a, ?_⟩
+  refine ⟨s, s.property, a, ?_⟩
   have h2 := congrArg (algebraMap (Localization.AtPrime q) (FractionRing S)) hsa
   rw [map_mul, hc, ← IsScalarTower.algebraMap_apply, ← IsScalarTower.algebraMap_apply] at h2
   rw [mul_comm]

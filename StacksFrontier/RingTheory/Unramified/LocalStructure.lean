@@ -225,7 +225,7 @@ at `s * f`: the fraction divides the image of `f`, and `(S_s)_f = S_{s f}`. -/
 private lemma hasStandardEtaleSurjectionOn_mul_of_mk' (f : S) (t : Submonoid.powers s)
     (H : HasStandardEtaleSurjectionOn R (IsLocalization.mk' A f t)) :
     HasStandardEtaleSurjectionOn R (s * f) := by
-  obtain ⟨P, φ, hφ⟩ := H.of_dvd (g := algebraMap S A f) ⟨algebraMap _ _ t.1, by simp⟩
+  obtain ⟨P, φ, hφ⟩ := H.of_dvd (g := algebraMap S A f) ⟨algebraMap _ _ t.val, by simp⟩
   exact .mk _ hφ
 
 /-- **Step 1 of Stacks 0395.** The conclusion of the proposition descends along a localization: if

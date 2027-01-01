@@ -164,7 +164,7 @@ private noncomputable def kernelTorsionToE
     Module.compHom _ (RingHom.quotientKerEquivOfSurjective hf).symm.toRingHom
   exact
   ModuleCat.ofHom (X := (ModuleCat.restrictScalars f).obj (kernelTorsion f hf E)) (Y := E)
-    { toFun := fun x => (x : Submodule.torsionBySet R E (RingHom.ker f)).1
+    { toFun := fun x => (x : Submodule.torsionBySet R E (RingHom.ker f)).val
       map_add' := by intro x y; rfl
       map_smul' := by
         intro r x
@@ -189,7 +189,7 @@ private theorem injective_kernelTorsion
   ext x
   apply Subtype.ext
   have h := congrArg (fun k : (ModuleCat.restrictScalars f).obj X ⟶ E => k.hom x) hhR
-  change hR.hom (j.hom x) = (g.hom x : Submodule.torsionBySet R E (RingHom.ker f)).1 at h
+  change hR.hom (j.hom x) = (g.hom x : Submodule.torsionBySet R E (RingHom.ker f)).val at h
   simpa only [ModuleCat.hom_comp, LinearMap.comp_apply,
     kernelTorsionInclusion_apply] using h
 
@@ -210,9 +210,9 @@ private theorem essentialMono_iff_nonzero_multiple
       rwa [OrderIso.map_inf, e.apply_symm_apply, hImage, e.map_bot]
     obtain ⟨y, hy⟩ := Submodule.nonzero_mem_of_bot_lt
       ((bot_lt_iff_ne_bot).2 hmeet')
-    obtain ⟨hyP, hyI⟩ := Submodule.mem_inf.mp y.2
+    obtain ⟨hyP, hyI⟩ := Submodule.mem_inf.mp y.property
     obtain ⟨r, hr⟩ := Submodule.mem_span_singleton.mp hyP
-    have hy0 : y.1 ≠ 0 := fun hz => hy (Subtype.ext hz)
+    have hy0 : y.val ≠ 0 := fun hz => hy (Subtype.ext hz)
     exact ⟨r, by simpa [hr] using hyI, by simpa [hr] using hy0⟩
   · intro hi B hB hbot
     have hbot' := congrArg e hbot
@@ -220,9 +220,9 @@ private theorem essentialMono_iff_nonzero_multiple
     have hB' : e B ≠ ⊥ := by simpa using hB
     obtain ⟨x, hx⟩ := Submodule.nonzero_mem_of_bot_lt
       ((bot_lt_iff_ne_bot).2 hB')
-    have hx0 : x.1 ≠ 0 := fun hz => hx (Subtype.ext hz)
-    obtain ⟨r, hrI, hr0⟩ := hi x.1 hx0
-    have hmem : r • x.1 ∈ e B ⊓ LinearMap.range i.hom := ⟨Submodule.smul_mem _ r x.2, hrI⟩
+    have hx0 : x.val ≠ 0 := fun hz => hx (Subtype.ext hz)
+    obtain ⟨r, hrI, hr0⟩ := hi x.val hx0
+    have hmem : r • x.val ∈ e B ⊓ LinearMap.range i.hom := ⟨Submodule.smul_mem _ r x.property, hrI⟩
     rw [hbot'] at hmem
     exact hr0 (by simpa using hmem)
 
@@ -421,11 +421,11 @@ public theorem maximalIdealPowTorsion_isInjectiveHull
   have hUT : Submodule.torsionBySet R E (RingHom.ker f) = T := by
     rw [hker]
   let tEquiv : kernelTorsion f hf E ≃ₗ[R ⧸ I] ModuleCat.of (R ⧸ I) T :=
-    { toFun := fun x => ⟨x.1, by
+    { toFun := fun x => ⟨x.val, by
         rw [← hUT]
         exact x.prop⟩
-      invFun := fun x => ⟨x.1, by
-        change x.1 ∈ Submodule.torsionBySet R E (RingHom.ker f)
+      invFun := fun x => ⟨x.val, by
+        change x.val ∈ Submodule.torsionBySet R E (RingHom.ker f)
         rw [hUT]
         exact x.prop⟩
       left_inv := fun x => Subtype.ext rfl
@@ -435,7 +435,7 @@ public theorem maximalIdealPowTorsion_isInjectiveHull
         induction q using Quotient.inductionOn' with
         | h r =>
           apply Subtype.ext
-          let xt : T := ⟨(x : Submodule.torsionBySet R E (RingHom.ker f)).1, by
+          let xt : T := ⟨(x : Submodule.torsionBySet R E (RingHom.ker f)).val, by
             rw [← hUT]; exact (x : Submodule.torsionBySet R E (RingHom.ker f)).prop⟩
           have ht : (Ideal.Quotient.mk I r : R ⧸ I) • xt = r • xt :=
             Submodule.torsionBySet.mk_smul I r xt

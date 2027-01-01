@@ -19,9 +19,11 @@ their unfolding lemmas.
 
 A module-valued functor in the sense of Stacks 06Z4 — a functor `Alg_A → Ab` whose value at `B`
 is endowed with a `B`-module structure and whose transition maps are `B`-linear — is exactly an
-object of `ModuleValuedFunctor A`, the presheaves of modules over the tautological ring-valued
-functor on `Alg_A`; and a morphism of module-valued functors is exactly a morphism there. So
-that tag is recorded against `ModuleValuedFunctor` rather than restated.
+object of `PresheafOfModules (algebraRingDiagram A)`, a presheaf of modules over the tautological
+ring-valued functor on `Alg_A`; and a morphism of module-valued functors is exactly a morphism
+there. So that tag is recorded against Mathlib's `PresheafOfModules` rather than restated, and
+module-valued functors are written `PresheafOfModules.{w} (algebraRingDiagram.{v} A)`, with the
+algebra universe `max u v` and the value universe `w` independent.
 
 ## References
 
@@ -41,17 +43,14 @@ universe w' w v u v₁ u₁
 
 
 /-- The tautological presheaf of commutative rings on the opposite of the category of
-commutative `A`-algebras in a universe containing the base ring. -/
+commutative `A`-algebras in a universe containing the base ring. The module-valued functors on
+these algebras (Stacks 06Z4) are the presheaves of modules over it,
+`PresheafOfModules.{w} (algebraRingDiagram.{v} A)`, whose values may live in a universe `w`
+independent of the algebra carriers. -/
 public abbrev algebraRingDiagram (A : Type u) [CommRing A] :
     ((CommAlgCat.{max u v} A)ᵒᵖ)ᵒᵖ ⥤ RingCat.{max u v} :=
   unopUnop (CommAlgCat.{max u v} A) ⋙ forget₂ (CommAlgCat.{max u v} A) CommRingCat.{max u v} ⋙
     forget₂ CommRingCat.{max u v} RingCat.{max u v}
-
-set_option linter.checkUnivs false in
-/-- Module-valued functors on the category of commutative `A`-algebras. The values may live in
-a universe independent of the algebra carriers. -/
-public abbrev ModuleValuedFunctor (A : Type u) [CommRing A] :=
-  PresheafOfModules.{w} (algebraRingDiagram.{v} A)
 
 /-- The algebras allowed by the chosen category of schemes in Tag 06Z3. For the big sites
 of Tag 03XB, `P` is their `Contains` predicate, namely `X.size < κ`. -/
@@ -228,7 +227,7 @@ public lemma moduleExtensionMap_id (A : Type u) [CommRing A]
 /-- The module-valued functor `B ↦ B ⊗[A] M` associated to an `A`-module `M`. -/
 @[implicit_reducible]
 public noncomputable def moduleExtension (A : Type u) [CommRing A]
-    (M : ModuleCat.{w} A) : ModuleValuedFunctor.{max u v w, v} A where
+    (M : ModuleCat.{w} A) : PresheafOfModules.{max u v w} (algebraRingDiagram.{v} A) where
   obj X := ModuleCat.of X.unop.unop (TensorProduct A (X.unop.unop : Type (max u v)) M)
   map {X Y} f := moduleExtensionMap.{w, v} A M f.unop.unop
   map_id X := moduleExtensionMap_id.{w, v} A M X.unop.unop
@@ -264,7 +263,7 @@ public lemma moduleExtension_map_tmul (A : Type u) [CommRing A]
 /-- Extension of scalars from `A`-modules to module-valued functors on `A`-algebras. -/
 @[implicit_reducible]
 public noncomputable def moduleExtensionFunctor (A : Type u) [CommRing A] :
-    ModuleCat.{w} A ⥤ ModuleValuedFunctor.{max u v w, v} A where
+    ModuleCat.{w} A ⥤ PresheafOfModules.{max u v w} (algebraRingDiagram.{v} A) where
   obj M := moduleExtension.{w, v} A M
   map f := moduleExtensionHom.{w, v} A f
   map_id M := by
@@ -488,7 +487,7 @@ public abbrev IsLinearlyAdequate {A : Type u} [CommRing A]
 /-- If the value universe already contains the base ring and algebra universes, a kernel
 presentation is precisely an isomorphism to the ordinary categorical kernel. -/
 public lemma isKernelPresentation_iff {A : Type u} [CommRing A]
-    (F : ModuleValuedFunctor.{max u v w, v} A) {M N : ModuleCat.{max u v w} A}
+    (F : PresheafOfModules.{max u v w} (algebraRingDiagram.{v} A)) {M N : ModuleCat.{max u v w} A}
     (f : M ⟶ N) :
     IsKernelPresentation (𝟭 _) F f ↔
       Nonempty (F ≅ kernel ((moduleExtensionFunctor.{max u v w, v} A).map f)) := by
@@ -498,7 +497,7 @@ public lemma isKernelPresentation_iff {A : Type u} [CommRing A]
 /-- In a common value universe, linear adequacy is precisely the existence of a categorical
 kernel presentation by a morphism between finite-free module-valued functors. -/
 public lemma isLinearlyAdequate_iff {A : Type u} [CommRing A]
-    (F : ModuleValuedFunctor.{max u v w, v} A) :
+    (F : PresheafOfModules.{max u v w} (algebraRingDiagram.{v} A)) :
     IsLinearlyAdequate (𝟭 _) F ↔
       ∃ (n m : ℕ)
         (f : moduleExtension.{max u v w, v} A (finiteFreeModule.{max u v w} A n) ⟶
@@ -511,7 +510,7 @@ public lemma isLinearlyAdequate_iff {A : Type u} [CommRing A]
 /-- Adequacy can equivalently be witnessed by any morphism between module extensions.
 Full faithfulness supplies the underlying module map. -/
 public lemma isAdequate_iff {A : Type u} [CommRing A]
-    (F : ModuleValuedFunctor.{max u v w, v} A) :
+    (F : PresheafOfModules.{max u v w} (algebraRingDiagram.{v} A)) :
     IsAdequate (𝟭 _) F ↔
       ∃ (M N : ModuleCat.{max u v w} A)
         (f : moduleExtension.{max u v w, v} A M ⟶
@@ -528,7 +527,7 @@ public lemma isAdequate_iff {A : Type u} [CommRing A]
 /-- A linear presentation may be chosen with an underlying map of finite free modules,
 as used to form the finitely presented cokernel in Tag 06ZH. -/
 public lemma isLinearlyAdequate_iff_exists_module_map {A : Type u} [CommRing A]
-    (F : ModuleValuedFunctor.{w, v} A) :
+    (F : PresheafOfModules.{w} (algebraRingDiagram.{v} A)) :
     IsLinearlyAdequate (𝟭 _) F ↔
       ∃ (n m : ℕ)
         (f : finiteFreeModule.{max u v w} A n ⟶ finiteFreeModule.{max u v w} A m),
@@ -560,8 +559,8 @@ public lemma IsLinearlyAdequate.of_iso {A : Type u} [CommRing A]
   exact ⟨n, m, f,
     ⟨(presheafOfModulesUliftFunctor.{max u v} (algebraRingDiagramOn ι)).mapIso e ≪≫ i⟩⟩
 
-add_to_stacks 06Z4 "module-valued functors and their morphisms"
-  AdequateFunctor.ModuleValuedFunctor
+add_to_stacks 06Z4 "module-valued functors and their morphisms, over `algebraRingDiagram A`"
+  PresheafOfModules
 
 end
 

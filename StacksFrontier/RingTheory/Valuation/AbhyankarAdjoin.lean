@@ -59,7 +59,7 @@ omit [IsDomain A] [IsDomain V] in
 include hp in
 /-- If `p = g⁻¹(𝔪_V)`, then `g` sends every element of the complement of `p` to a unit. -/
 theorem isUnit_of_mem_primeCompl (y : p.primeCompl) : IsUnit (g y) :=
-  isUnit_of_notMem g p hp y y.2
+  isUnit_of_notMem g p hp y y.property
 
 /-- The extension of `g : A → V` to the localization of `A` at `p = g⁻¹(𝔪_V)`. -/
 noncomputable def liftAtPrime : Localization.AtPrime p →+* V :=
@@ -240,7 +240,7 @@ theorem isAlgebraic_adjoin (_hφ : Function.Injective φ)
     intro t
     obtain ⟨a, b, ha, hab⟩ := hw t
     refine ⟨Polynomial.C a * Polynomial.X - Polynomial.C b, ?_, ?_⟩
-    · exact fun h0 => ha (by simpa [Polynomial.coeff_C] using congrArg (Polynomial.coeff · 1) h0)
+    · exact fun h0 => ha (by simpa [Polynomial.coeff_C] using congrArg (·.coeff 1) h0)
     · apply adjoinLift_injective φ w
       simp only [Polynomial.aeval_C, Polynomial.aeval_X, map_sub, map_mul,
         adjoinLift_algebraMap, adjoinLift_X, map_zero, hab, sub_self]

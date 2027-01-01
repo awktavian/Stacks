@@ -82,7 +82,7 @@ private theorem bijOn_image_irreducibleComponents {X Y : Scheme.{u}} (f : X ⟶ 
   Set.InvOn.bijOn (f' := (f.base ⁻¹' ·))
     ⟨fun _ hZ => congrArg Subtype.val (e.symm_apply_apply ⟨_, hZ⟩),
       fun _ _ => Set.image_preimage_eq _ f.surjective⟩
-    (fun _ hZ => (e ⟨_, hZ⟩).2) fun _ hT => (e.symm ⟨_, hT⟩).2
+    (fun _ hZ => (e ⟨_, hZ⟩).property) fun _ hT => (e.symm ⟨_, hT⟩).property
 
 /-- For a field `k`, a geometrically irreducible `k`-algebra `S` and any `k`-algebra `R`, taking
 images along `PrimeSpectrum.comap (algebraMap R (R ⊗[k] S))` is a bijection from the irreducible

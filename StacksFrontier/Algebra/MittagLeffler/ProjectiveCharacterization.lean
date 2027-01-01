@@ -114,7 +114,7 @@ private lemma projective_of_mittagLeffler_of_sSupIndep_countable_span (R : Type 
   have := Module.Flat.of_linearEquiv e
   have := projective_directSum_of_mittagLeffler R (fun N : ↥S => ↥(N : Submodule R M))
     (Module.mittagLeffler_of_linearEquiv e hML)
-    fun N => (exists_countable_span_eq_top_iff _).mpr (hcg N N.2)
+    fun N => (exists_countable_span_eq_top_iff _).mpr (hcg N N.property)
   exact Module.Projective.of_equiv e
 
 /-- Let `R` be a commutative ring and `M` an `R`-module. Then `M` is projective if and only if (1)

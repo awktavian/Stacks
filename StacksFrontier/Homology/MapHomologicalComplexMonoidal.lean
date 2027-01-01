@@ -79,7 +79,6 @@ variable {E : Type u} [Category.{v} E] [MonoidalCategory E] [Preadditive E] [Has
   [(curriedTensor E).Additive] [∀ X₁ : E, ((curriedTensor E).obj X₁).Additive]
   {I : Type*} [AddMonoid I] [DecidableEq I] {c : ComplexShape I} [c.TensorSigns]
   [∀ (X₁ X₂ : GradedObject I E), GradedObject.HasTensor X₁ X₂]
-  [∀ X₁ : E, PreservesColimit (Functor.empty.{0} E) ((curriedTensor E).obj X₁)]
   [∀ X₂ : E, PreservesColimit (Functor.empty.{0} E) ((curriedTensor E).flip.obj X₂)]
   [∀ X₁ X₂ X₃ X₄ : GradedObject I E, GradedObject.HasTensor₄ObjExt X₁ X₂ X₃ X₄]
   [∀ X₁ X₂ X₃ : GradedObject I E, GradedObject.HasGoodTensor₁₂Tensor X₁ X₂ X₃]
@@ -212,7 +211,6 @@ public lemma ι_rightUnitor_hom (K : HomologicalComplex E c) (i : I) :
   simpa using hB
 
 omit [HasZeroObject E] [∀ (X₁ : E), ((curriedTensor E).obj X₁).Additive]
-  [∀ (X₁ : E), PreservesColimit (Functor.empty E) ((curriedTensor E).obj X₁)]
   [∀ (X₂ : E), PreservesColimit (Functor.empty E) ((curriedTensor E).flip.obj X₂)] in
 /-- A tensor product with a zero object is zero. -/
 public lemma isZero_tensorObj_of_isZero_left {X : E} (hX : IsZero X) (Y : E) :
@@ -223,7 +221,6 @@ public lemma isZero_tensorObj_of_isZero_left {X : E} (hX : IsZero X) (Y : E) :
   exact h0
 
 omit [HasZeroObject E] [(curriedTensor E).Additive]
-  [∀ (X₁ : E), PreservesColimit (Functor.empty E) ((curriedTensor E).obj X₁)]
   [∀ (X₂ : E), PreservesColimit (Functor.empty E) ((curriedTensor E).flip.obj X₂)] in
 /-- A tensor product with a zero object is zero. -/
 public lemma isZero_tensorObj_of_isZero_right (X : E) {Y : E} (hY : IsZero Y) :
@@ -371,7 +368,9 @@ public noncomputable def mapHomologicalComplexTensorator
     (mapHomologicalComplexTensorComparison_naturality_right F) K₁ K₂).symm
 
 omit [∀ (X₁ X₂ X₃ X₄ : GradedObject I C), X₁.HasTensor₄ObjExt X₂ X₃ X₄]
-  [∀ (X₁ X₂ X₃ X₄ : GradedObject I D), X₁.HasTensor₄ObjExt X₂ X₃ X₄] in
+  [∀ (X₁ X₂ X₃ X₄ : GradedObject I D), X₁.HasTensor₄ObjExt X₂ X₃ X₄]
+  [∀ X₁ : C, PreservesColimit (Functor.empty.{0} C) ((curriedTensor C).obj X₁)]
+  [∀ X₁ : D, PreservesColimit (Functor.empty.{0} D) ((curriedTensor D).obj X₁)] in
 /-- The tensorator on the summands of its source. -/
 @[reassoc]
 public lemma ι_mapHomologicalComplexTensorator_hom
@@ -394,6 +393,8 @@ public noncomputable def mapHomologicalComplexUnitIso :
 
 omit [∀ (X₁ X₂ X₃ X₄ : GradedObject I C), X₁.HasTensor₄ObjExt X₂ X₃ X₄]
   [∀ (X₁ X₂ X₃ X₄ : GradedObject I D), X₁.HasTensor₄ObjExt X₂ X₃ X₄]
+  [∀ X₁ : C, PreservesColimit (Functor.empty.{0} C) ((curriedTensor C).obj X₁)]
+  [∀ X₁ : D, PreservesColimit (Functor.empty.{0} D) ((curriedTensor D).obj X₁)]
   [∀ (n : I), PreservesColimitsOfShape (Discrete ↑(c.π c c ⁻¹' {n})) F] in
 /-- The unit comparison in degree zero. -/
 public lemma mapHomologicalComplexUnitIso_hom_f_zero :
@@ -407,7 +408,9 @@ public lemma mapHomologicalComplexUnitIso_hom_f_zero :
   simp [← Functor.map_comp]
 
 omit [∀ (X₁ X₂ X₃ X₄ : GradedObject I D), X₁.HasTensor₄ObjExt X₂ X₃ X₄]
-  [∀ (X₁ X₂ X₃ X₄ : GradedObject I C), X₁.HasTensor₄ObjExt X₂ X₃ X₄] in
+  [∀ (X₁ X₂ X₃ X₄ : GradedObject I C), X₁.HasTensor₄ObjExt X₂ X₃ X₄]
+  [∀ X₁ : C, PreservesColimit (Functor.empty.{0} C) ((curriedTensor C).obj X₁)]
+  [∀ X₁ : D, PreservesColimit (Functor.empty.{0} D) ((curriedTensor D).obj X₁)] in
 /-- Associativity of the tensorator. -/
 public lemma mapHomologicalComplexTensorator_associativity
     (K₁ K₂ K₃ : HomologicalComplex C c) :
@@ -472,7 +475,9 @@ public lemma mapHomologicalComplexTensorator_associativity
     reassoc_of% Functor.LaxMonoidal.associativity F (K₁.X i₁) (K₂.X i₂) (K₃.X i₃)]
 
 omit [∀ (X₁ X₂ X₃ X₄ : GradedObject I C), X₁.HasTensor₄ObjExt X₂ X₃ X₄]
-  [∀ (X₁ X₂ X₃ X₄ : GradedObject I D), X₁.HasTensor₄ObjExt X₂ X₃ X₄] in
+  [∀ (X₁ X₂ X₃ X₄ : GradedObject I D), X₁.HasTensor₄ObjExt X₂ X₃ X₄]
+  [∀ X₁ : C, PreservesColimit (Functor.empty.{0} C) ((curriedTensor C).obj X₁)]
+  [∀ X₁ : D, PreservesColimit (Functor.empty.{0} D) ((curriedTensor D).obj X₁)] in
 /-- Left unitality of the tensorator. -/
 public lemma mapHomologicalComplexTensorator_left_unitality (K : HomologicalComplex C c) :
     (λ_ ((F.mapHomologicalComplex c).obj K)).hom =
@@ -529,7 +534,9 @@ public lemma mapHomologicalComplexTensorator_left_unitality (K : HomologicalComp
       (HomologicalComplex.isZero_single_obj_X c 0 (𝟙_ D) p hp) _).eq_of_src _ _
 
 omit [∀ (X₁ X₂ X₃ X₄ : GradedObject I C), X₁.HasTensor₄ObjExt X₂ X₃ X₄]
-  [∀ (X₁ X₂ X₃ X₄ : GradedObject I D), X₁.HasTensor₄ObjExt X₂ X₃ X₄] in
+  [∀ (X₁ X₂ X₃ X₄ : GradedObject I D), X₁.HasTensor₄ObjExt X₂ X₃ X₄]
+  [∀ X₁ : C, PreservesColimit (Functor.empty.{0} C) ((curriedTensor C).obj X₁)]
+  [∀ X₁ : D, PreservesColimit (Functor.empty.{0} D) ((curriedTensor D).obj X₁)] in
 /-- Right unitality of the tensorator. -/
 public lemma mapHomologicalComplexTensorator_right_unitality (K : HomologicalComplex C c) :
     (ρ_ ((F.mapHomologicalComplex c).obj K)).hom =

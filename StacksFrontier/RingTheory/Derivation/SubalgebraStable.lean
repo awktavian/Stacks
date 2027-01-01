@@ -217,7 +217,7 @@ public theorem ext_of_adjoin_eq (B : Subalgebra A L) (S : Set L) (hS : Algebra.a
       ⟨⟨y, hS ▸ Algebra.subset_adjoin hy⟩, hgen ⟨y, hS ▸ Algebra.subset_adjoin hy⟩ hy, rfl⟩
   rw [hS] at hle
   refine Derivation.ext fun t => ?_
-  obtain ⟨t', ht', hteq⟩ := hle t.2
+  obtain ⟨t', ht', hteq⟩ := hle t.property
   exact (Subtype.ext hteq : t' = t) ▸ ht'
 
 /-- **The same, with the generators handled by their polynomial relations.** -/

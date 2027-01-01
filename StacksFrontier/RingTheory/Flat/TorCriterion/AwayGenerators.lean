@@ -206,14 +206,13 @@ private noncomputable def quotTorsionByEquivSmulRange {A : Type u} [CommRing A] 
 private theorem quotTorsionByEquivSmulRange_apply {A : Type u} [CommRing A] (a : A)
     (K : Type u) [AddCommGroup K] [Module A K] (x : K) :
     (quotTorsionByEquivSmulRange a K
-      (Submodule.Quotient.mk x : K ⧸ Submodule.torsionBy A K a)).1 = a • x := by
+      (Submodule.Quotient.mk x : K ⧸ Submodule.torsionBy A K a)).val = a • x := by
   simp [quotTorsionByEquivSmulRange, LinearMap.quotKerEquivRange_apply_mk]
 
 attribute [local simp] quotTorsionByEquivSmulRange_apply
 
 /-! ### Direct sums, and the dimension shift -/
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Exactness of the tensored complex passes to direct sums, in every degree: if `S ⊗ Pr` is
 exact at `j`, so is `(ι →₀ S) ⊗ Pr`. -/
 private theorem torPhi_finsupp_exactAt {A : Type u} [CommRing A] (ι S : Type u)
@@ -332,7 +331,7 @@ private theorem torVanishes_succ_of_smul_top_eq_bot
     rw [← IsScalarTower.algebraMap_smul (A ⧸ I) a x, h0, zero_smul]
   have hKz : ∀ a ∈ I, ∀ x : K, a • x = 0 :=
     (smul_top_eq_bot_iff_forall_smul_eq_zero I K).1 hK
-  have htors : Module.IsTorsionBySet A K (I : Set A) := fun x r => hKz r r.2 x
+  have htors : Module.IsTorsionBySet A K (I : Set A) := fun x r => hKz r r.property x
   let _ : Module (A ⧸ I) K := htors.module
   have : IsScalarTower A (A ⧸ I) K := by
     refine ⟨fun r x m => ?_⟩
@@ -348,7 +347,7 @@ private theorem torVanishes_succ_of_smul_top_eq_bot
     simp
   have hPz : I • (⊤ : Submodule A (LinearMap.ker πA)) = ⊥ :=
     (smul_top_eq_bot_iff_forall_smul_eq_zero I _).2 fun r hr y =>
-      Subtype.ext (by simpa using hzero r hr (K →₀ (A ⧸ I)) y.1)
+      Subtype.ext (by simpa using hzero r hr (K →₀ (A ⧸ I)) y.val)
   let Pr : ProjectiveResolution (ModuleCat.of A M) := ProjectiveResolution.of (ModuleCat.of A M)
   have hrel : (ComplexShape.down ℕ).Rel (n + 1) n := by simp
   have hX2 := (torVanishes_iff_isZero_homology Pr _ (n + 1)).1
@@ -494,7 +493,7 @@ private theorem exists_pow_smul_eq_zero_of_subsingleton_tensor {A : Type u} [Com
   rw [show (0 : LocalizedModule (Submonoid.powers a) T) = LocalizedModule.mk 0 1 from
     (LocalizedModule.zero_mk 1).symm, LocalizedModule.mk_eq] at h2
   obtain ⟨u, hu⟩ := h2
-  obtain ⟨m, hm⟩ := u.2
+  obtain ⟨m, hm⟩ := u.property
   have hm' : a ^ m = (u : A) := hm
   refine ⟨m, ?_⟩
   rw [hm']
@@ -671,7 +670,7 @@ private theorem torVanishes_of_forall_mem_smul_eq_zero
       intro i hi x
       rcases Finset.mem_insert.1 hi with rfl | hi
       · exact Subtype.ext (by simp)
-      · exact Subtype.ext (by simp [hK i hi x.1])
+      · exact Subtype.ext (by simp [hK i hi x.val])
     have hQ : ∀ i ∈ insert i₀ s,
         ∀ x : K ⧸ (Ideal.span {f i₀} • (⊤ : Submodule A K)), f i • x = 0 := by
       intro i hi x

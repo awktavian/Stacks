@@ -260,7 +260,7 @@ theorem exists_intPoly_map_toZModPow_eq (p : ℕ) (hp : p.Prime) (hpℓ : p ≠ 
       · simp [b, e, hd, h]
   let R : ℤ[X] := ∑ k ∈ Finset.range (d + 1), monomial k (b k)
   have hRc : ∀ j, R.coeff j = if j ≤ d then b j else 0 := fun j => by
-    simp only [R, finsetSum_coeff, coeff_monomial, Finset.sum_ite_eq', Finset.mem_range,
+    simp only [R, finsetSum_coeff, coeff_monomial_apply, Finset.sum_ite_eq', Finset.mem_range,
       Nat.lt_succ_iff]
   have hRdeg : R.natDegree = d := by
     refine le_antisymm (natDegree_le_iff_coeff_eq_zero.2 fun j hj => ?_) ?_

@@ -62,7 +62,7 @@ namespace SheafOfModules
 
 section General
 
-variable {Y : AlgebraicGeometry.RingedTopos.{v₂, u₂, w}}
+variable {Y : AlgebraicGeometry.RingedSite.{u₂, v₂, w}}
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (CategoryTheory.forget RingCat.{w})]
   [Y.J.HasSheafCompose (CategoryTheory.forget AddCommGrpCat.{w})]
@@ -89,9 +89,9 @@ section Tag
 
 universe u
 
-attribute [local instance] AlgebraicGeometry.RingedTopos.hasSheafCompose_forget₂_ringCat
+attribute [local instance] AlgebraicGeometry.RingedSite.hasSheafCompose_forget₂_ringCat
 
-variable {Y : AlgebraicGeometry.RingedTopos.{u, u, u}}
+variable {Y : AlgebraicGeometry.RingedSite.{u, u, u}}
 
 /-- **Tag 0FU2.** *"Let `(C, O)` be a ringed site. Let `(B, d)` be a differential graded
 `O`-algebra. There exists a quasi-isomorphism of differential graded `O`-algebras

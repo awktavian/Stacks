@@ -52,19 +52,19 @@ instance [Algebra.FiniteType ℤ R₀] : Nonempty (Index R₀) := by
 
 /-- The index set is directed: `λ` and `μ` are both contained in `λ ⊔ μ`. -/
 instance : IsDirectedOrder (Index R₀) :=
-  ⟨fun i j => ⟨⟨i.1 ⊔ j.1, fun _ hx => (le_sup_left : i.1 ≤ i.1 ⊔ j.1) (i.2.1 hx),
-    i.2.2.sup j.2.2⟩, show i.1 ≤ i.1 ⊔ j.1 from le_sup_left,
-    show j.1 ≤ i.1 ⊔ j.1 from le_sup_right⟩⟩
+  ⟨fun i j => ⟨⟨i.val ⊔ j.val, fun _ hx => (le_sup_left : i.val ≤ i.val ⊔ j.val) (i.property.1 hx),
+    i.property.2.sup j.property.2⟩, show i.val ≤ i.val ⊔ j.val from le_sup_left,
+    show j.val ≤ i.val ⊔ j.val from le_sup_right⟩⟩
 
 /-- The ring `R_λ` at an index `λ`: the subalgebra `λ`, as a type in its own right, so that
 instances over `R` do not reach it through the subalgebra coercion. -/
-def Base (i : Index R₀) : Type u := i.1
+def Base (i : Index R₀) : Type u := i.val
 
 /-- The commutative ring structure of `R_λ`, as a subring of `R`. -/
-instance (i : Index R₀) : CommRing (Base R₀ i) := inferInstanceAs (CommRing i.1)
+instance (i : Index R₀) : CommRing (Base R₀ i) := inferInstanceAs (CommRing i.val)
 
 /-- The algebra structure of `R` over `R_λ`, given by the inclusion `R_λ ⊆ R`. -/
-instance (i : Index R₀) : Algebra (Base R₀ i) R := inferInstanceAs (Algebra i.1 R)
+instance (i : Index R₀) : Algebra (Base R₀ i) R := inferInstanceAs (Algebra i.val R)
 
 /-- `R_λ → R` is the inclusion of a subring. -/
 theorem algebraMap_base_injective (i : Index R₀) :
@@ -72,7 +72,7 @@ theorem algebraMap_base_injective (i : Index R₀) :
 
 /-- The algebra structure of `R_λ` over `R₀`, given by the inclusion `R₀ ⊆ R_λ`. -/
 instance (i : Index R₀) : Algebra R₀ (Base R₀ i) :=
-  (RingHom.codRestrict R₀.subtype i.1 fun x => i.2.1 x.2).toAlgebra
+  (RingHom.codRestrict R₀.subtype i.val fun x => i.property.1 x.property).toAlgebra
 
 /-- The inclusions `R₀ ⊆ R_λ ⊆ R` compose to `R₀ ⊆ R`. -/
 instance (i : Index R₀) : IsScalarTower R₀ (Base R₀ i) R :=
@@ -85,7 +85,7 @@ theorem finiteType_int_of_algebra {X : Type*} [CommRing X] (i₁ i₂ : Algebra 
 
 /-- Each `R_λ` is of finite type over `ℤ`. -/
 instance (i : Index R₀) : Algebra.FiniteType ℤ (Base R₀ i) :=
-  finiteType_int_of_algebra _ _ ((Subalgebra.fg_iff_finiteType _).mp i.2.2)
+  finiteType_int_of_algebra _ _ ((Subalgebra.fg_iff_finiteType _).mp i.property.2)
 
 /-- The algebra structure of `R_λ` on an `R`-algebra, through `R_λ ⊆ R`. -/
 instance (priority := low) (i : Index R₀) {S : Type*} [CommRing S] [Algebra R S] :
@@ -113,11 +113,11 @@ instance : DirectedSystem (Base R₀) (fun _ _ h => ⇑(baseMap R₀ h)) :=
 theorem base_jointly_surjective [Algebra.FiniteType ℤ R₀] (r : R) :
     ∃ (i : Index R₀) (x : Base R₀ i), baseToRing R₀ i x = r := by
   let i₀ : Index R₀ := Classical.arbitrary _
-  let i : Index R₀ := ⟨i₀.1 ⊔ Algebra.adjoin ℤ {r},
-    fun _ hx => (le_sup_left : i₀.1 ≤ _) (i₀.2.1 hx),
-    i₀.2.2.sup (by simpa using Subalgebra.fg_adjoin_finset (R := ℤ) {r})⟩
-  exact ⟨i, (⟨r, (le_sup_right : Algebra.adjoin ℤ {r} ≤ i.1)
-    (Algebra.subset_adjoin (Set.mem_singleton r))⟩ : i.1), rfl⟩
+  let i : Index R₀ := ⟨i₀.val ⊔ Algebra.adjoin ℤ {r},
+    fun _ hx => (le_sup_left : i₀.val ≤ _) (i₀.property.1 hx),
+    i₀.property.2.sup (by simpa using Subalgebra.fg_adjoin_finset (R := ℤ) {r})⟩
+  exact ⟨i, (⟨r, (le_sup_right : Algebra.adjoin ℤ {r} ≤ i.val)
+    (Algebra.subset_adjoin (Set.mem_singleton r))⟩ : i.val), rfl⟩
 
 variable (S₀ : Type v) [CommRing S₀] [Algebra R₀ S₀]
 

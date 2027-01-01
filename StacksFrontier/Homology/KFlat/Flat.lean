@@ -22,6 +22,8 @@ public import StacksFrontier.Algebra.Homology.KFlat
 public import StacksFrontier.Algebra.Homology.SpectralSequence.DoubleComplex
 public import StacksFrontier.Homology.KFlat.LargeUniverse
 import StacksFrontier.CategoryTheory.Limits.FunctorCategory.ShortExactColimit
+public import Mathlib.CategoryTheory.Abelian.FunctorCategory
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 @[expose] public section
 
@@ -300,8 +302,8 @@ lemma preservesColimit_totalFunctorEval
       (HomologicalComplex₂.totalFunctor C c₁ c₂ c ⋙ HomologicalComplex.eval C c n) := by
   let π : I₁ × I₂ → I := c₁.π c₂ c
   let ev : (↑(π ⁻¹' {n})) → (HomologicalComplex₂ C c₁ c₂ ⥤ C) := fun i ↦
-    HomologicalComplex.eval (HomologicalComplex C c₂) c₁ i.1.1 ⋙
-      HomologicalComplex.eval C c₂ i.1.2
+    HomologicalComplex.eval (HomologicalComplex C c₂) c₁ i.val.1 ⋙
+      HomologicalComplex.eval C c₂ i.val.2
   let B : HomologicalComplex₂ C c₁ c₂ ⥤ (Discrete (↑(π ⁻¹' {n})) ⥤ C) :=
     (Discrete.functor ev).flip
   have iso : (B ⋙ colim) ≅
@@ -438,7 +440,6 @@ public noncomputable def truncLESequence {C : Type*} [Category* C] [Abelian C]
     ℕ ⥤ CochainComplex C ℤ :=
   Functor.ofSequence (truncLEMapSucc L)
 
-set_option backward.isDefEq.respectTransparency false in
 public noncomputable def truncLECocone {C : Type*} [Category* C] [Abelian C]
     (L : CochainComplex C ℤ) : Cocone (truncLESequence L) :=
   Cocone.mk L
@@ -537,7 +538,6 @@ public theorem kFlat_of_flat {R : Type u} [CommRing R]
         (isColimitOfPreserves F (truncLECocone_isColimit L))) h
   exact HomologicalComplex.Acyclic.of_iso (tensorBicomplex_total_iso_tensor P L) htotal
 
-set_option backward.isDefEq.respectTransparency false in
 /-- A filtered colimit of K-flat complexes of modules is K-flat. -/
 @[stacks 06Y3]
 public theorem kFlat_colimit {R : Type u} [CommRing R]

@@ -59,10 +59,11 @@ variable {R : Type u} [CommRing R] (A : DifferentialGradedAlgebra R)
 with the same underlying linear map. -/
 noncomputable def homOfCocycle {L M : DifferentialGradedModule A}
     (f : (dgCategoryData A).category.Cocycle L M) : Hom L M := by
-  have hexists := (homogeneousMapDifferential_eq_zero_iff_exists_hom_shift A L M 0 f.1).mp f.2
-  refine ⟨f.1.1, fun x a => f.1.2.2 a x, ?_, ?_⟩
+  have hexists :=
+      (homogeneousMapDifferential_eq_zero_iff_exists_hom_shift A L M 0 f.val).mp f.property
+  refine ⟨f.val.val, fun x a => f.val.property.2 a x, ?_, ?_⟩
   · intro n x hx
-    simpa using f.1.2.1 n x hx
+    simpa using f.val.property.1 n x hx
   · ext x
     have hd := LinearMap.congr_fun (Classical.choose hexists).map_d x
     rw [Classical.choose_spec hexists] at hd
@@ -71,7 +72,7 @@ noncomputable def homOfCocycle {L M : DifferentialGradedModule A}
 /-- The underlying linear map of `homOfCocycle A f` is that of `f`. -/
 @[simp] theorem homOfCocycle_toFun {L M : DifferentialGradedModule A}
     (f : (dgCategoryData A).category.Cocycle L M) :
-    (homOfCocycle A f).toFun = f.1.1 := rfl
+    (homOfCocycle A f).toFun = f.val.val := rfl
 
 /-- A homomorphism of differential graded modules, read as a closed degree-zero homogeneous map
 with the same underlying linear map. -/
@@ -85,7 +86,7 @@ def cocycleOfHom {L M : DifferentialGradedModule A} (f : Hom L M) :
 
 /-- The underlying linear map of `cocycleOfHom A f` is that of `f`. -/
 @[simp] theorem cocycleOfHom_val {L M : DifferentialGradedModule A} (f : Hom L M) :
-    (cocycleOfHom A f).1.1 = f.toFun := rfl
+    (cocycleOfHom A f).val.val = f.toFun := rfl
 
 /-- Reading a closed degree-zero homogeneous map as a homomorphism of differential graded
 modules, as a functor out of the category of complexes. -/
@@ -123,7 +124,7 @@ noncomputable def dgCategoryCompEquivalence :
     { E : (dgCategoryData A).category.Comp ≌ DifferentialGradedModule A //
       (∀ M : (dgCategoryData A).category.Comp, E.functor.obj M = M) ∧
       (∀ (L M : (dgCategoryData A).category.Comp) (f : L ⟶ M),
-        HEq (E.functor.map f).toFun f.1.1) } :=
+        HEq (E.functor.map f).toFun f.val.val) } :=
   ⟨compModulesEquivalence A, fun _ => rfl, fun _ _ _ => HEq.rfl⟩
 
 end DifferentialGradedModule

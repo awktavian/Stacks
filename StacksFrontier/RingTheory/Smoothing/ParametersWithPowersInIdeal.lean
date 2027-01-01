@@ -184,7 +184,7 @@ private lemma isSMulRegular_quotient_span_prev_pow
     (hspan : Ideal.span (Set.range a) = IsLocalRing.maximalIdeal B)
     (hd : ringKrullDim B = d) (e : ℕ) (he : 0 < e) (i : Fin d) :
     IsSMulRegular (B ⧸ Ideal.span
-      (Set.range fun j : Fin i.1 => a (j.castLE (Nat.le_of_lt i.2)) ^ e)) (a i) := by
+      (Set.range fun j : Fin i.val => a (j.castLE (Nat.le_of_lt i.isLt)) ^ e)) (a i) := by
   have hdim : (IsLocalRing.maximalIdeal B).spanFinrank = d := by
     exact_mod_cast (IsRegularLocalRing.spanFinrank_maximalIdeal (R := B)).trans hd
   have hreg : RingTheory.Sequence.IsRegular B (List.ofFn a) :=
@@ -197,8 +197,8 @@ private lemma isSMulRegular_quotient_span_prev_pow
     (rs := List.ofFn a) (es := List.ofFn fun _ : Fin d => e) (by simp)
     (by intro k hk; simpa using (List.mem_ofFn.mp hk).choose_spec ▸ he)).mpr hreg
   rw [hzip] at hpow
-  have hi := hpow.regular_mod_prev i.1 (by simp)
-  rw [← Fin.ofFn_take_eq_take_ofFn (Nat.le_of_lt i.2) fun j => a j ^ e,
+  have hi := hpow.regular_mod_prev i.val (by simp)
+  rw [← Fin.ofFn_take_eq_take_ofFn (Nat.le_of_lt i.isLt) fun j => a j ^ e,
     Ideal.ofList_ofFn] at hi
   rw [Ideal.smul_eq_mul, Ideal.mul_top] at hi
   simp only [List.getElem_ofFn] at hi
@@ -223,7 +223,7 @@ theorem exists_parameters_pow_mem_and_annihilator_sq_eq
           Ideal.map (algebraMap Λ (Localization.AtPrime q)) q ∧
       (∀ i : Fin d, π i ^ n ∈ I) ∧
       (∀ i : Fin d, ∀ x : Λ ⧸ Ideal.span
-          (Set.range fun j : Fin i.1 => π (j.castLE (Nat.le_of_lt i.2)) ^ e),
+          (Set.range fun j : Fin i.val => π (j.castLE (Nat.le_of_lt i.isLt)) ^ e),
         x * Ideal.Quotient.mk _ (π i) = 0 ↔ x * Ideal.Quotient.mk _ (π i ^ 2) = 0) := by
   classical
   set B := Localization.AtPrime q with hB
@@ -234,8 +234,8 @@ theorem exists_parameters_pow_mem_and_annihilator_sq_eq
   have H : ∀ k ≤ d, ∃ π : Fin d → Λ,
       Ideal.span (Set.range fun i => f (π i)) = IsLocalRing.maximalIdeal B ∧
       (∀ i, π i ^ n ∈ I) ∧
-      (∀ i : Fin d, i.1 < k → ∀ x : Λ ⧸ Ideal.span
-        (Set.range fun j : Fin i.1 => π (j.castLE (Nat.le_of_lt i.2)) ^ e),
+      (∀ i : Fin d, i.val < k → ∀ x : Λ ⧸ Ideal.span
+        (Set.range fun j : Fin i.val => π (j.castLE (Nat.le_of_lt i.isLt)) ^ e),
         x * Ideal.Quotient.mk _ (π i) = 0 ↔ x * Ideal.Quotient.mk _ (π i ^ 2) = 0) := by
     intro k
     induction k with
@@ -245,9 +245,10 @@ theorem exists_parameters_pow_mem_and_annihilator_sq_eq
       obtain ⟨π, hspan, hpow, hann⟩ := ih (by omega)
       set t : Fin d := ⟨k, by omega⟩ with htdef
       set J : Ideal Λ :=
-        Ideal.span (Set.range fun j : Fin t.1 => π (j.castLE (Nat.le_of_lt t.2)) ^ e) with hJdef
+        Ideal.span (Set.range
+            fun j : Fin t.val => π (j.castLE (Nat.le_of_lt t.isLt)) ^ e) with hJdef
       have hJ : J.map f = Ideal.span
-          (Set.range fun j : Fin t.1 => f (π (j.castLE (Nat.le_of_lt t.2))) ^ e) := by
+          (Set.range fun j : Fin t.val => f (π (j.castLE (Nat.le_of_lt t.isLt))) ^ e) := by
         simp only [hJdef, Ideal.map_span, ← Set.range_comp, Function.comp_def, map_pow]
       have hreg : IsSMulRegular (B ⧸ J.map f) (f (π t)) := by
         rw [hJ]
@@ -255,13 +256,13 @@ theorem exists_parameters_pow_mem_and_annihilator_sq_eq
       obtain ⟨s, hs, hsa⟩ := exists_mul_annihilator_sq_eq_of_isSMulRegular q J (π t) hreg
       set π' := Function.update π t (s * π t) with hπ'
       have hpres (j : Fin d) (hj : j ≠ t) : π' j = π j := by simp [hπ', hj]
-      have hne (i : Fin d) (hi : i.1 < k) : i ≠ t := fun hcon => by
+      have hne (i : Fin d) (hi : i.val < k) : i ≠ t := fun hcon => by
         have h1 : (i : ℕ) = k := congrArg Fin.val hcon
         omega
-      have hprefix (i : Fin d) (hi : i.1 ≤ k) :
-          (fun j : Fin i.1 => π' (j.castLE (Nat.le_of_lt i.2)) ^ e) =
-          (fun j : Fin i.1 => π (j.castLE (Nat.le_of_lt i.2)) ^ e) :=
-        funext fun j => congrArg (· ^ e) (hpres _ (hne _ (j.2.trans_le hi)))
+      have hprefix (i : Fin d) (hi : i.val ≤ k) :
+          (fun j : Fin i.val => π' (j.castLE (Nat.le_of_lt i.isLt)) ^ e) =
+          (fun j : Fin i.val => π (j.castLE (Nat.le_of_lt i.isLt)) ^ e) :=
+        funext fun j => congrArg (· ^ e) (hpres _ (hne _ (j.isLt.trans_le hi)))
       refine ⟨π', ?_, ?_, ?_⟩
       · calc
           Ideal.span (Set.range fun i => f (π' i)) =
@@ -280,15 +281,15 @@ theorem exists_parameters_pow_mem_and_annihilator_sq_eq
         · rw [hpres j hj]
           exact hpow j
       · intro i hi
-        by_cases hik : i.1 < k
+        by_cases hik : i.val < k
         · rw [hprefix i (by omega), hpres i (hne i hik)]
           exact hann i hik
-        · have hit : i = t := Fin.ext (show i.1 = k by omega)
+        · have hit : i = t := Fin.ext (show i.val = k by omega)
           subst i
           rw [hprefix t le_rfl]
           simpa only [hπ', Function.update_self] using hsa
   obtain ⟨π, hspan, hpow, hann⟩ := H d le_rfl
-  refine ⟨π, ?_, hpow, fun i => hann i i.2⟩
+  refine ⟨π, ?_, hpow, fun i => hann i i.isLt⟩
   rw [Ideal.map_span, ← Set.range_comp, hf, Localization.AtPrime.map_eq_maximalIdeal]
   exact hspan
 

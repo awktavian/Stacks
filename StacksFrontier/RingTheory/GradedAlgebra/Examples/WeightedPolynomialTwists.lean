@@ -55,7 +55,7 @@ public def externalGradedAlgebra (E : WeightedPolynomialSituation) :
   mul := fun i j ↦
     { toFun := fun a ↦
         { toFun := fun b ↦ ⟨(a : E.S) * (b : E.S),
-            MvPolynomial.IsWeightedHomogeneous.mul a.2 b.2⟩
+            MvPolynomial.IsWeightedHomogeneous.mul a.property b.property⟩
           map_add' := by intro b c; ext; simp [mul_add]
           map_smul' := by intro r b; ext; simp }
       map_add' := by intro a b; ext c; simp [add_mul]

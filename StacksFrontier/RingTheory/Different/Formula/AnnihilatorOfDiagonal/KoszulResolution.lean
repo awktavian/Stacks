@@ -127,7 +127,7 @@ theorem coefficientExteriorMap_comm {R : Type*} [CommRing R] {n : ℕ}
   apply Subtype.ext
   simp only [Koszul.d_apply_coe, exteriorPower.coe_map]
   exact koszul_map_comm (Koszul.seqDual f) (Koszul.seqDual g)
-    (coefficientLinearMap M) (coefficientLinearMap_seqDual f g M h) x.1
+    (coefficientLinearMap M) (coefficientLinearMap_seqDual f g M h) x.val
 
 /-- The coefficient matrix induces a map between the Koszul complexes. -/
 private noncomputable def coefficientKoszulChainMap {R : Type*} [CommRing R] {n : ℕ}

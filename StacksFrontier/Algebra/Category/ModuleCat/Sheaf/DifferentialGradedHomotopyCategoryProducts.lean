@@ -107,7 +107,7 @@ namespace HomotopyCategory
 @[stacks 0FS2 "homotopy_products"]
 noncomputable instance hasProducts (A : DifferentialGradedAlgebra.{t, a} R) :
     HasProducts.{m} (HomotopyCategory.{t, a, m} A) :=
-  fun _ => ⟨fun F => ⟨⟨quotientProductCone F, quotientProductIsLimit F⟩⟩⟩
+  ⟨fun _ => ⟨fun F => ⟨⟨quotientProductCone F, quotientProductIsLimit F⟩⟩⟩⟩
 
 end HomotopyCategory
 

@@ -153,7 +153,7 @@ noncomputable def underCmp (S₀ : MorphismProperty D₀) (X : D) :
     UnderS (S₀.inverseImage G) X ⥤ UnderS S₀ (G.obj X) :=
   ObjectProperty.lift _ (ObjectProperty.ι _ ⋙ saMap G X)
     (fun Y => by
-      have hY : (S₀.inverseImage G) Y.1.hom := Y.2
+      have hY : (S₀.inverseImage G) Y.obj.hom := Y.property
       simpa [saMap, MorphismProperty.inverseImage] using hY)
 
 /-- The comparison functor `(S₀.inverseImage G / X) ⥤ (S₀ / (G X))` between the
@@ -162,7 +162,7 @@ noncomputable def overCmp (S₀ : MorphismProperty D₀) (X : D) :
     OverS (S₀.inverseImage G) X ⥤ OverS S₀ (G.obj X) :=
   ObjectProperty.lift _ (ObjectProperty.ι _ ⋙ caMap G X)
     (fun Y => by
-      have hY : (S₀.inverseImage G) Y.1.hom := Y.2
+      have hY : (S₀.inverseImage G) Y.obj.hom := Y.property
       simpa [caMap, MorphismProperty.inverseImage] using hY)
 
 /-- The comparison functor `X/(S₀.inverseImage G) ⥤ (G X)/S₀` on Mathlib's comma categories
@@ -430,9 +430,9 @@ theorem underComparisonPlus_final_nonempty (X : HomotopyCategory.Plus A)
     (d : UnderS (qisBig A) ((HomotopyCategory.Plus.ι A).obj X)) :
     ∃ c, Nonempty (d ⟶ (underCmp (HomotopyCategory.Plus.ι A) (qisBig A) X).obj c) := by
   -- Underlying data: `s : ιX ⟶ Y` a quasi-iso in `K(A)`.
-  set Y : Kbig A := d.1.right with hY_def
-  set s : (HomotopyCategory.Plus.ι A).obj X ⟶ Y := d.1.hom with hs_def
-  have hs : qisBig A s := d.2
+  set Y : Kbig A := d.obj.right with hY_def
+  set s : (HomotopyCategory.Plus.ι A).obj X ⟶ Y := d.obj.hom with hs_def
+  have hs : qisBig A s := d.property
   -- `X` is strictly bounded below by some `n₀`.
   obtain ⟨n₀, hn₀⟩ := exists_isStrictlyGE X
   -- Transport `IsGE n₀` from `ιX = X.obj` to `Y` along the quasi-iso `s`.
@@ -465,7 +465,7 @@ theorem underComparisonPlus_final_nonempty (X : HomotopyCategory.Plus A)
     rw [hmap]
     exact MorphismProperty.comp_mem _ _ _ hs hgqis
   · -- the morphism `d ⟶ underCmp.obj c`
-    refine ObjectProperty.homMk (StructuredArrow.homMk (f := d.1) g ?_)
+    refine ObjectProperty.homMk (StructuredArrow.homMk (f := d.obj) g ?_)
     change s ≫ g = (HomotopyCategory.Plus.ι A).map (ObjectProperty.homMk (s ≫ g) : X ⟶ Yp)
     rfl
 
@@ -477,9 +477,9 @@ theorem overComparisonMinus_initial_nonempty (X : KMinus A)
     (d : OverS (qisBig A) ((KMinus.ι A).obj X)) :
     ∃ c, Nonempty ((overCmp (KMinus.ι A) (qisBig A) X).obj c ⟶ d) := by
   -- Underlying data: `s : Y ⟶ ιX` a quasi-iso in `K(A)`.
-  set Y : Kbig A := d.1.left with hY_def
-  set s : Y ⟶ (KMinus.ι A).obj X := d.1.hom with hs_def
-  have hs : qisBig A s := d.2
+  set Y : Kbig A := d.obj.left with hY_def
+  set s : Y ⟶ (KMinus.ι A).obj X := d.obj.hom with hs_def
+  have hs : qisBig A s := d.property
   -- `X` is strictly bounded above by some `n₀`.
   obtain ⟨n₀, hn₀⟩ := exists_isStrictlyLE X
   -- Transport `IsLE n₀` from `ιX = X.obj` to `Y` along the quasi-iso `s`.
@@ -512,7 +512,7 @@ theorem overComparisonMinus_initial_nonempty (X : KMinus A)
     rw [hmap]
     exact MorphismProperty.comp_mem _ _ _ hgqis hs
   · -- the morphism `overCmp.obj c ⟶ d`
-    refine ObjectProperty.homMk (CostructuredArrow.homMk (f' := d.1) g ?_)
+    refine ObjectProperty.homMk (CostructuredArrow.homMk (f' := d.obj) g ?_)
     change g ≫ s = (KMinus.ι A).map (ObjectProperty.homMk (g ≫ s) : Yp ⟶ X)
     rfl
 

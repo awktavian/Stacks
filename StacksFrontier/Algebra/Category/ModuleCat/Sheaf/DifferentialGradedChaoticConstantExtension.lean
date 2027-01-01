@@ -262,7 +262,7 @@ private theorem extensionSections_addHom_apply_eq {U : Cᵒᵖ} {P : Type*} [Add
     (h : ∀ (p : ℤ) (x : (baseModule K).grading p) (b : (A.sectionAlgebra U).A),
       f (extensionPure A K U x (bimElt A U b)) = g (extensionPure A K U x (bimElt A U b)))
     (z : (extensionSections A K U).M) : f z = g z :=
-  DFunLike.congr_fun (tensorObj_addHom_ext_homogeneous _ _ f g fun p _ x y => h p x y.1) z
+  DFunLike.congr_fun (tensorObj_addHom_ext_homogeneous _ _ f g fun p _ x y => h p x y.val) z
 
 /-- The restriction homomorphism of `K ⊗_R A(U)` along the identity of `U` is the identity. -/
 theorem extensionRestr_id (U : Cᵒᵖ) (z : (extensionSections A K U).M) :
@@ -329,7 +329,7 @@ def extensionSystemMap (f : K ⟶ L) : extensionSystem A K ⟶ extensionSystem A
       rw [extensionSectionsMap_pure, extensionRestr_pure A K a p x, extensionSectionsMap_pure]
       exact extensionRestr_pure A L a p ⟨_,
         ((_root_.DifferentialGradedModule.degreeZeroTotalFunctor (ULift.{u} ℤ) R).map f).map_grading
-          p x x.2⟩ y
+          p x x.property⟩ y
     exact DFunLike.congr_fun key z
 
 /-- **The presheaves of section modules `U ↦ K ⊗_R A(U)`, functorially in `K`.** -/

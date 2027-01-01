@@ -191,7 +191,7 @@ to the homogeneous piece `𝒜 (m - p * d)` of the coefficient algebra. -/
 public def gradedStepCoeff {p m : ℕ} (hpm : p * d ≤ m) :
     ↥(gradedStep 𝒜 d (p : ℤ) m) →ₗ[R] ↥(𝒜 (m - p * d)) :=
   LinearMap.codRestrict _ ((coeffLinearMap R A p).comp (gradedStep 𝒜 d (p : ℤ) m).subtype)
-    fun x => coeff_mem_of_mem_gradedStep 𝒜 d hpm x.2
+    fun x => coeff_mem_of_mem_gradedStep 𝒜 d hpm x.property
 
 omit [GradedAlgebra 𝒜] in
 /-- `gradedStepCoeff` sends `x` to its coefficient of `T⁽ᵖ⁾`. -/
@@ -213,7 +213,8 @@ omit [GradedAlgebra 𝒜] in
 `a T⁽ᵖ⁾` being a preimage of `a`. -/
 public theorem surjective_gradedStepCoeff {p m : ℕ} (hpm : p * d ≤ m) :
     Function.Surjective (gradedStepCoeff 𝒜 d hpm) := fun a =>
-  ⟨⟨monomial p (a : A), monomial_mem_gradedStep 𝒜 d hpm a.2⟩, Subtype.ext (by simp [monomial])⟩
+  ⟨⟨monomial p (a : A), monomial_mem_gradedStep 𝒜 d hpm a.property⟩,
+      Subtype.ext (by simp [monomial])⟩
 
 omit [GradedAlgebra 𝒜] in
 /-- **The coefficient of `T⁽ᵖ⁾` has the previous filtration step as its kernel**: an element of
@@ -223,11 +224,11 @@ public theorem ker_gradedStepCoeff {p m : ℕ} (hpm : p * d ≤ m) :
       (gradedStep 𝒜 d ((p : ℤ) - 1) m).comap (gradedStep 𝒜 d (p : ℤ) m).subtype := by
   ext x
   simp only [LinearMap.mem_ker, Submodule.mem_comap, Submodule.coe_subtype]
-  refine ⟨fun hx => ⟨fun n hn => ?_, x.2.2⟩, fun hx => Subtype.ext (hx.1 p (by omega))⟩
+  refine ⟨fun hx => ⟨fun n hn => ?_, x.property.2⟩, fun hx => Subtype.ext (hx.1 p (by omega))⟩
   rcases eq_or_lt_of_le (show (p : ℤ) ≤ (n : ℤ) by omega) with h | h
   · obtain rfl : p = n := by exact_mod_cast h
     exact congrArg Subtype.val hx
-  · exact x.2.1 n h
+  · exact x.property.1 n h
 
 /-- **The graded piece of the filtration in total degree `m` is the homogeneous piece
 `𝒜 (m - p * d)` of the coefficient algebra**, by the coefficient of `T⁽ᵖ⁾`. This is the degree

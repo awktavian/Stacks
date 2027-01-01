@@ -416,7 +416,7 @@ theorem hasFiniteInjectiveDimension_of_localizations [IsNoetherianRing A]
   classical
   obtain ⟨s, hsfin, hspan'⟩ := exists_finite_index_set_span_eq_top f hspan
   have : Finite s := hsfin
-  choose a b hab using fun j : s => (hK j.1).finiteInjectiveDimension
+  choose a b hab using fun j : s => (hK j.val).finiteInjectiveDimension
   obtain ⟨b', hb'⟩ := Finite.bddAbove_range b
   obtain ⟨c, -, hGE, -⟩ := isGE_and_isLE_of_localizations f hspan K hK
   obtain ⟨I, hIGE, hIinj, ⟨eK⟩⟩ := exists_boundedBelow_injective_representative K c
@@ -441,8 +441,8 @@ theorem hasFiniteInjectiveDimension_of_localizations [IsNoetherianRing A]
     have hXpc : IsPseudoCoherent X := isPseudoCoherent_singleFunctor_obj N
     have hzero : IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{u} A) i).obj
         ((Stacks.DerivedHom.ScalarTransportedInternalHom.hom.{u, u} A).obj (Opposite.op X, K))) :=
-      isZero_homology_derivedInternalHom_of_localizations (fun j : s => f j.1) hspan' X K hXpc c
-        hGE i fun j => isZero_homology_derivedInternalHom_localizationAway_single (f j.1) N K
+      isZero_homology_derivedInternalHom_of_localizations (fun j : s => f j.val) hspan' X K hXpc c
+        hGE i fun j => isZero_homology_derivedInternalHom_localizationAway_single (f j.val) N K
           (a j) (b j) (hab j) i (Or.inr ((hb' ⟨j, rfl⟩).trans_lt hi))
     rw [ModuleCat.isZero_iff_subsingleton] at hzero
     exact Equiv.subsingleton (AddEquiv.toEquiv
@@ -563,12 +563,12 @@ theorem bijective_algebraMap_of_localizations {A : Type u} [CommRing A] {E : Typ
     Function.Bijective (algebraMap A E) := by
   have hb : Function.Bijective (Algebra.linearMap A E) := by
     refine bijective_of_isLocalized_span (Set.range f) hspan
-      (fun r : Set.range f => Localization.Away r.1) (fun _ => Algebra.linearMap A _)
-      (fun r : Set.range f => TensorProduct A (Localization.Away r.1) E)
-      (fun r => TensorProduct.mk A (Localization.Away r.1) E 1)
+      (fun r : Set.range f => Localization.Away r.val) (fun _ => Algebra.linearMap A _)
+      (fun r : Set.range f => TensorProduct A (Localization.Away r.val) E)
+      (fun r => TensorProduct.mk A (Localization.Away r.val) E 1)
       (Algebra.linearMap A E) ?_
     intro r
-    obtain ⟨i, hi⟩ := r.2
+    obtain ⟨i, hi⟩ := r.property
     obtain ⟨e⟩ := hi ▸ h i
     have hmap : (IsLocalizedModule.map (Submonoid.powers (r : A))
         (Algebra.linearMap A (Localization.Away (r : A)))

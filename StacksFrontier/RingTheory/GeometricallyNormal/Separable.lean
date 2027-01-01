@@ -32,15 +32,15 @@ perfect closure of `k`.
 ## Main results
 
 * `Stacks.GeometricallyNormal.SeparableExtension.solution`: the proof of
-  `Algebra.IsGeometricallyNormal.of_isSeparableExtension`, Lemma [stacks, 0C30].
+  `Algebra.IsGeometricallyNormal.of_isTranscendentalSeparable`, Lemma [stacks, 0C30].
 
 ## Implementation notes
 
 Three steps of the source's proof are not tags of the Stacks Project and are proved as helpers, each
 stated in the generality it has rather than the one it is used in.
 
-* `isField_tensorProduct_of_isSeparableExtension_of_isPurelyInseparable` carries the mathematics.
-  It lives in `StacksFrontier.RingTheory.GeometricallyReduced.TensorProduct`, in namespace
+* `isField_tensorProduct_of_isTranscendentalSeparable_of_isPurelyInseparable` carries the
+  mathematics. It lives in `StacksFrontier.RingTheory.GeometricallyReduced.TensorProduct`, in namespace
   `Stacks.GeometricallyReduced.Separability`, beside Lemma 030U, which it uses. It is stated for an
   arbitrary purely inseparable extension `k'/k` rather than for the perfect closure the source
   names, nothing beyond pure inseparability being used; purely inseparable is Mathlib's
@@ -106,10 +106,10 @@ private theorem isGeometricallyNormal_of_forall_finiteDimensional_isPurelyInsepa
 every finite purely inseparable extension `k'/k` the ring `k' ⊗[k] K` is a field, hence a normal
 ring, and by Lemma [stacks, 037Z] that suffices. -/
 public theorem solution {k K : Type*} [Field k] [Field K] [Algebra k K]
-    [Algebra.IsSeparableExtension k K] : Algebra.IsGeometricallyNormal k K := by
+    [Algebra.IsTranscendentalSeparable k K] : Algebra.IsGeometricallyNormal k K := by
   refine isGeometricallyNormal_of_forall_finiteDimensional_isPurelyInseparable k K
     fun k' _ _ _ _ => ?_
-  let := (isField_tensorProduct_of_isSeparableExtension_of_isPurelyInseparable k K k').toField
+  let := (isField_tensorProduct_of_isTranscendentalSeparable_of_isPurelyInseparable k K k').toField
   exact IsNormalRing.of_isIntegrallyClosed _
 
 end Stacks.GeometricallyNormal.SeparableExtension
@@ -147,21 +147,21 @@ geometric normality of a field from separability alone.
 
 ## Main results
 
-* `Algebra.IsGeometricallyNormal.of_isSeparableExtension`: a separable field extension of a field
-  `k` is geometrically normal over `k`.
+* `Algebra.IsGeometricallyNormal.of_isTranscendentalSeparable`: a separable field extension of a
+  field `k` is geometrically normal over `k`.
 * `Algebra.isGeometricallyNormal_iff_of_isSeparable`: Stacks 0C31, geometric normality of a
   `k'`-algebra is the same over `k` and over a separable algebraic extension `k'` of `k`.
 
 ## Implementation notes
 
-The source's "separable field extension" is Definition 030O (2), `Algebra.IsSeparableExtension`,
-the notion for extensions that need not be algebraic, and not Mathlib's `Algebra.IsSeparable`,
-which is separability of an algebraic extension and would give a strictly weaker statement (it
-excludes `k(x)/k`, one of the intended cases). The separably generated extensions of Definition
-030O (1) are covered through Lemma 030X, which turns a separating transcendence basis into
-separability of every finitely generated subextension.
+The source's "separable field extension" is Definition 030O (2),
+`Algebra.IsTranscendentalSeparable`, the notion for extensions that need not be algebraic, and not
+Mathlib's `Algebra.IsSeparable`, which is separability of an algebraic extension and would give a
+strictly weaker statement (it excludes `k(x)/k`, one of the intended cases). The separably generated
+extensions of Definition 030O (1) are covered through Lemma 030X, which turns a separating
+transcendence basis into separability of every finitely generated subextension.
 
-The hypothesis is instance-implicit, as `Algebra.IsSeparableExtension` is a class and as the
+The hypothesis is instance-implicit, as `Algebra.IsTranscendentalSeparable` is a class and as the
 project's other consumers of it take it (Lemma 00TU, Proposition 07BV). The conclusion is a class
 too, and the statement is a theorem rather than an `instance`, matching Mathlib's siblings
 `Algebra.FormallyUnramified.of_isSeparable` and `Algebra.FormallyEtale.of_isSeparable`: an instance
@@ -173,7 +173,7 @@ fields. The name is those siblings' name with the source's separability substitu
 
 Faithfulness, on the four points a reader should check against the source.
 (1) No hypothesis is dead: `Field k`, `Field K` and `Algebra k K` are the extension itself, and
-`Algebra.IsSeparableExtension k K` is used by the conclusion, which fails without it — over
+`Algebra.IsTranscendentalSeparable k K` is used by the conclusion, which fails without it — over
 `k = 𝔽_p(t)` the extension `K = k(t^{1/p})` is not separable and `k^{perf} ⊗[k] K` is not even
 reduced. Nothing restricts `K/k` to be algebraic, finitely generated, or of positive
 characteristic.
@@ -210,11 +210,11 @@ namespace Algebra
 finitely generated subextensions are separably generated (Definition 030O (2)), then `k' ⊗[k] K` is
 a normal ring for every field extension `k'/k`. -/
 @[stacks 0C30 "Separability is the source's Definition 030O (2),
-  `Algebra.IsSeparableExtension`, which does not require `K/k` algebraic, and not Mathlib's
+  `Algebra.IsTranscendentalSeparable`, which does not require `K/k` algebraic, and not Mathlib's
   `Algebra.IsSeparable`; the converse implication is Proposition 0322 and is not part of this tag.",
   ega "IV 6.7.6" "separable ⇒ geom normal"]
-public theorem IsGeometricallyNormal.of_isSeparableExtension {k K : Type*} [Field k] [Field K]
-    [Algebra k K] [IsSeparableExtension k K] : IsGeometricallyNormal k K :=
+public theorem IsGeometricallyNormal.of_isTranscendentalSeparable {k K : Type*} [Field k] [Field K]
+    [Algebra k K] [IsTranscendentalSeparable k K] : IsGeometricallyNormal k K :=
   Stacks.GeometricallyNormal.SeparableExtension.solution
 
 open Stacks.GeometricallyNormal.SeparableExtension in
@@ -240,10 +240,10 @@ public theorem isGeometricallyNormal_iff_of_isSeparable (k k' A : Type*) [Field 
   · refine isGeometricallyNormal_of_forall_finiteDimensional_isPurelyInseparable k A
       fun L _ _ _ _ ↦ ?_
     obtain ⟨p, _⟩ := ExpChar.exists k
-    have : IsSeparableExtension k k' := ((isSeparableExtension_tfae k k' p).out 1 4).mpr
+    have : IsTranscendentalSeparable k k' := ((isTranscendentalSeparable_tfae k k' p).out 1 4).mpr
       (IsGeometricallyReduced.of_isSeparable k k')
     let _ : Field (k' ⊗[k] L) := IsField.toField <| MulEquiv.isField
-      (isField_tensorProduct_of_isSeparableExtension_of_isPurelyInseparable k k' L)
+      (isField_tensorProduct_of_isTranscendentalSeparable_of_isPurelyInseparable k k' L)
       (TensorProduct.comm k k' L).toRingEquiv.toMulEquiv
     let e : (k' ⊗[k] L) ⊗[k'] A ≃+* L ⊗[k] A :=
       ((TensorProduct.comm k' (k' ⊗[k] L) A).trans

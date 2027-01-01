@@ -760,11 +760,11 @@ theorem AlgHom.bijective_of_bijective_quotientMapₐ_of_le_nilradical
       (show I.IsLocallyNilpotent from fun _ hx => mem_nilradical.mp (hI hx)) f
       (Ideal.quotientMap_comp_mk hIS ▸ hbij.surjective.comp Ideal.Quotient.mk_surjective)
       inferInstance
-  have hjac : I.map (algebraMap R S) ≤ Ideal.jacobson ⊥ :=
+  have hjac : I.map (algebraMap R S) ≤ Ring.jacobson S :=
     ((Ideal.map_mono hI).trans <| (Ideal.map_radical_le _).trans <| by simp).trans
-      Ideal.radical_le_jacobson
+      (Ideal.radical_le_jacobson.trans_eq Ideal.jacobson_bot)
   exact ⟨(RingHom.injective_iff_ker_eq_bot (f : S →+* S')).mpr
-    (Submodule.eq_bot_of_le_smul_of_le_jacobson_bot _ _
+    (Submodule.eq_bot_of_le_smul_of_le_jacobson _ _
       (ker_fG_of_surjective_of_finiteType f hsurj)
       (ker_le_map_smul_ker_of_flat I f hsurj
         ((Ideal.ker_le_comap _).trans (comap_le_of_quotientMap_injective hbij.injective))) hjac),

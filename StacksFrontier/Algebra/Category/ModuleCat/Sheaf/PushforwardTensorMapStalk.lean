@@ -90,20 +90,14 @@ open CategoryTheory CategoryTheory.Limits Opposite Stacks.Sheaves.RingedToposMod
   Stacks.Sheaves.StalkInverseImage
 open scoped TensorProduct ChangeOfRings
 
-/- The global instance `Abelian (SheafOfModules.{max u v r w} O)` of the cohomology of modules
-leaves a stuck universe constraint against the modules here; the abelian structure used is the
-one at the pinned universes. -/
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 universe w v u v' u' t
 
 namespace Stacks.SheafOfModules
 
 section Counit
 
-variable {X : AlgebraicGeometry.RingedTopos.{v, u, w}}
-  {Y : AlgebraicGeometry.RingedTopos.{v', u', w}}
+variable {X : AlgebraicGeometry.RingedSite.{u, v, w}}
+  {Y : AlgebraicGeometry.RingedSite.{u', v', w}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w})]
@@ -230,8 +224,8 @@ end RestrictScalars
 
 section Point
 
-variable {X : AlgebraicGeometry.RingedTopos.{v, u, w}}
-  {Y : AlgebraicGeometry.RingedTopos.{v', u', w}}
+variable {X : AlgebraicGeometry.RingedSite.{u, v, w}}
+  {Y : AlgebraicGeometry.RingedSite.{u', v', w}}
   [LocallySmall.{w} X.C] [LocallySmall.{w} Y.C]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -271,7 +265,7 @@ lemma pushforwardStalkHom_moduleStalkComparison (N : SheafOfModules.{w}
   have h := stalkModuleMap_moduleStalkComparison f.toToposHom
       (Stacks.SheafOfModules.Tensor.ringSheaf Y.O) Φ Ψ e
     ((pushforwardModules f).obj N) x
-  show (Stacks.sheafModuleFiber Φ
+  change (Stacks.sheafModuleFiber Φ
       (inverseImageRingSheaf f.toToposHom (Stacks.SheafOfModules.Tensor.ringSheaf Y.O))).map
       _ (stalkModuleMap f.toToposHom (Stacks.SheafOfModules.Tensor.ringSheaf Y.O) Φ Ψ e
         ((pushforwardModules f).obj N) _) = _
@@ -329,6 +323,7 @@ lemma toRingFiber_stalkRingMap (r : Stacks.ringFiber Ψ Y.O.obj) :
     (congrArg (stalkRingEquiv f.toToposHom
         (Stacks.SheafOfModules.Tensor.ringSheaf Y.O) Φ Ψ e) h₁.symm)
 
+omit [HasWeakSheafify X.J AddCommGrpCat.{w}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}] in
 /-- **The canonical map of stalks of a direct image is semilinear** over the map of stalk rings
 `𝒪'_Ψ ⟶ 𝒪_Φ` of Stacks 05V5. -/
 lemma pushforwardStalkHom_smul (N : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
@@ -392,8 +387,8 @@ attribute [local instance] Stacks.SheafOfModules.Strict.monoidalUnderlyingRingSh
 open AlgebraicGeometry.SheafOfModules Stacks.SheafOfModules.RingedToposPullback
 open scoped CategoryTheory.Prod
 
-variable {X : AlgebraicGeometry.RingedTopos.{v, u, w}}
-  {Y : AlgebraicGeometry.RingedTopos.{v', u', w}}
+variable {X : AlgebraicGeometry.RingedSite.{u, v, w}}
+  {Y : AlgebraicGeometry.RingedSite.{u', v', w}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w})]
@@ -451,9 +446,7 @@ Stacks 03EL produce from `f^*G ⊗ f^*f_*F ⟶ f^*G ⊗ F`. -/
 lemma pushforwardTensorMap_app_unit_tmul (V : Y.Cᵒᵖ) (a : G.val.obj V)
     (b : ((pushforwardModules f).obj F).val.obj V) :
     (pushforwardTensorMap f G F).val.app V
-        (((PresheafOfModules.sheafificationAdjunction
-            (R := Stacks.SheafOfModules.Tensor.ringSheaf Y.O)
-          (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf Y.O).obj)).unit.app
+        (((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction Y.O).unit.app
           (PresheafOfModules.tensorObj G.val ((pushforwardModules f).obj F).val)).app V
           (a ⊗ₜ[(Y.O.obj ⋙ forget₂ CommRingCat.{w} RingCat.{w}).obj V] b)) =
       Stacks.SheafOfModules.pairingApp (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)
@@ -465,7 +458,7 @@ lemma pushforwardTensorMap_app_unit_tmul (V : Y.Cᵒᵖ) (a : G.val.obj V)
           (invChainPairing f G ((pushforwardModules f).obj F)
             ((Functor.uncurry.obj (Stacks.SheafOfModules.Tensor.sheafTensor X.O)).obj
                 ((f.pullbackModules).obj G, F))
-            (tensorCounit f G F)).1) V a b := by
+            (tensorCounit f G F)).val) V a b := by
   have h' := pairingApp_bilinearEquivTensorSheafHom_symm (hA :=
       (Stacks.SheafOfModules.Tensor.ringSheaf Y.O).property)
     (pushforwardTensorMap f G F) V a b
@@ -500,8 +493,8 @@ attribute [local instance] Stacks.SheafOfModules.Strict.monoidalUnderlyingRingSh
 open AlgebraicGeometry.SheafOfModules Stacks.SheafOfModules.RingedToposPullback
 open scoped CategoryTheory.Prod
 
-variable {X : AlgebraicGeometry.RingedTopos.{v, u, w}}
-  {Y : AlgebraicGeometry.RingedTopos.{v', u', w}}
+variable {X : AlgebraicGeometry.RingedSite.{u, v, w}}
+  {Y : AlgebraicGeometry.RingedSite.{u', v', w}}
   [LocallySmall.{w} X.C] [LocallySmall.{w} Y.C]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -533,19 +526,17 @@ omit [LocallySmall.{w} X.C] [LocallySmall.{w} Y.C] [HasWeakSheafify Y.J AddCommG
 lemma tensorCounit_val_app_unit_tmul (U : X.Cᵒᵖ) (m : ((f.pullbackModules).obj G).val.obj U)
     (n : ((f.pullbackModules).obj ((pushforwardModules f).obj F)).val.obj U) :
     (tensorCounit f G F).val.app U
-        (((PresheafOfModules.sheafificationAdjunction
-            (R := Stacks.SheafOfModules.Tensor.ringSheaf X.O)
-          (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf X.O).obj)).unit.app
+        (((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction X.O).unit.app
           (PresheafOfModules.tensorObj ((f.pullbackModules).obj G).val
               ((f.pullbackModules).obj ((pushforwardModules f).obj F)).val)).app U
           (m ⊗ₜ[(X.O.obj ⋙ forget₂ CommRingCat.{w} RingCat.{w}).obj U] n)) =
-      ((PresheafOfModules.sheafificationAdjunction (R := Stacks.SheafOfModules.Tensor.ringSheaf X.O)
-          (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf X.O).obj)).unit.app
+      ((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction X.O).unit.app
           (PresheafOfModules.tensorObj ((f.pullbackModules).obj G).val F.val)).app U
         (m ⊗ₜ[(X.O.obj ⋙ forget₂ CommRingCat.{w} RingCat.{w}).obj U]
           ((pullbackAdjPushforwardModules f).counit.app F).val.app U n) := by
   rw [tensorCounit, Stacks.SheafOfModules.Tensor.sheafTensor_uncurry_map]
-  exact PresheafOfModules.unit_naturality_apply _ U _
+  exact PresheafOfModules.hom_congr_apply'
+    ((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction X.O).unit.naturality _).symm U _
 
 omit [LocallySmall.{w} Y.C] [HasWeakSheafify Y.J AddCommGrpCat.{w}]
   [Y.J.WEqualsLocallyBijective AddCommGrpCat.{w}] in
@@ -567,7 +558,7 @@ lemma tensorSheafModuleFiberIso_hom_germ_invChainPairing (W : X.C) (w : Φ.fiber
             (invChainPairing f G ((pushforwardModules f).obj F)
               ((Functor.uncurry.obj (Stacks.SheafOfModules.Tensor.sheafTensor X.O)).obj
                   ((f.pullbackModules).obj G, F))
-              (tensorCounit f G F)).1 (op W) a b)) =
+              (tensorCounit f G F)).val (op W) a b)) =
       Stacks.germ Φ X.O.obj ((f.pullbackModules).obj G).val W w
           (((structureAdjunction f).unit.app
             ((inverseImageModules f.toToposHom (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)).obj
@@ -609,7 +600,7 @@ lemma tensorSheafModuleFiberIso_hom_map_invChainPairing
             (invChainPairing f G ((pushforwardModules f).obj F)
               ((Functor.uncurry.obj (Stacks.SheafOfModules.Tensor.sheafTensor X.O)).obj
                   ((f.pullbackModules).obj G, F))
-              (tensorCounit f G F)).1
+              (tensorCounit f G F)).val
             (Functor.prodObjMk (P := Φ.sheafFiber (A := Type w)) xa xb))) =
       (show (Stacks.sheafModuleFiberOfCommRing Φ X.O).obj ((f.pullbackModules).obj G) from
           (Stacks.sheafModuleFiber Φ (inverseImageRingSheaf f.toToposHom
@@ -644,7 +635,7 @@ lemma tensorSheafModuleFiberIso_hom_map_invChainPairing
         (invChainPairing f G ((pushforwardModules f).obj F)
           ((Functor.uncurry.obj (Stacks.SheafOfModules.Tensor.sheafTensor X.O)).obj
               ((f.pullbackModules).obj G, F))
-          (tensorCounit f G F)).1)
+          (tensorCounit f G F)).val)
       (Φ.prodObjMk_toPresheafFiber W w _ _)).trans
       (Φ.toPresheafFiber_naturality_apply _ W w _))).trans ?_
   refine (congrArg (Stacks.tensorSheafModuleFiberIso Φ X.O ((f.pullbackModules).obj G) F).hom
@@ -718,9 +709,7 @@ lemma tensorSheafModuleFiberIso_hom_pushforwardStalkHom_map_pushforwardTensorMap
             (Stacks.toPresheafModuleFiber Ψ
               ((Functor.uncurry.obj (Stacks.SheafOfModules.Tensor.sheafTensor Y.O)).obj
                 (G, (pushforwardModules f).obj F)).val V v
-              (((PresheafOfModules.sheafificationAdjunction
-                  (R := Stacks.SheafOfModules.Tensor.ringSheaf Y.O)
-          (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf Y.O).obj)).unit.app
+              (((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction Y.O).unit.app
           (PresheafOfModules.tensorObj G.val ((pushforwardModules f).obj F).val)).app
                 (op V) (a ⊗ₜ[(Y.O.obj ⋙ forget₂ CommRingCat.{w} RingCat.{w}).obj (op V)] b))))) =
       (show (Stacks.sheafModuleFiberOfCommRing Φ X.O).obj ((f.pullbackModules).obj G) from
@@ -731,9 +720,7 @@ lemma tensorSheafModuleFiberIso_hom_pushforwardStalkHom_map_pushforwardTensorMap
             (Stacks.toPresheafModuleFiber Ψ ((pushforwardModules f).obj F).val V v b)) := by
   -- the stalk of the canonical map, on the germ of a pure tensor, is the germ of a pairing
   have h₁ := (Stacks.toPresheafModuleFiber_naturality Ψ (pushforwardTensorMap f G F).val V v
-      (((PresheafOfModules.sheafificationAdjunction
-          (R := Stacks.SheafOfModules.Tensor.ringSheaf Y.O)
-          (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf Y.O).obj)).unit.app
+      (((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction Y.O).unit.app
           (PresheafOfModules.tensorObj G.val ((pushforwardModules f).obj F).val)).app
         (op V) (a ⊗ₜ[(Y.O.obj ⋙ forget₂ CommRingCat.{w} RingCat.{w}).obj (op V)] b))).trans
     (congrArg (Stacks.toPresheafModuleFiber Ψ ((pushforwardModules f).obj
@@ -755,7 +742,7 @@ lemma tensorSheafModuleFiberIso_hom_pushforwardStalkHom_map_pushforwardTensorMap
           (invChainPairing f G ((pushforwardModules f).obj F)
             ((Functor.uncurry.obj (Stacks.SheafOfModules.Tensor.sheafTensor X.O)).obj
                 ((f.pullbackModules).obj G, F))
-            (tensorCounit f G F)).1) V v a b)).trans ?_
+            (tensorCounit f G F)).val) V v a b)).trans ?_
   refine (congrArg (fun z => (Stacks.tensorSheafModuleFiberIso Φ X.O ((f.pullbackModules).obj G)
       F).hom (moduleStalkComparison Φ (Stacks.SheafOfModules.Tensor.ringSheaf X.O)
         ((Functor.uncurry.obj (Stacks.SheafOfModules.Tensor.sheafTensor X.O)).obj
@@ -764,7 +751,7 @@ lemma tensorSheafModuleFiberIso_hom_pushforwardStalkHom_map_pushforwardTensorMap
       (invChainPairing f G ((pushforwardModules f).obj F)
         ((Functor.uncurry.obj (Stacks.SheafOfModules.Tensor.sheafTensor X.O)).obj
             ((f.pullbackModules).obj G, F))
-        (tensorCounit f G F)).1 _)).trans ?_
+        (tensorCounit f G F)).val _)).trans ?_
   have hz := (Ψ.prodObjMk_toPresheafFiber
       (P := Sheaf.moduleSheaf (Stacks.SheafOfModules.Tensor.ringSheaf Y.O) G)
     (Q := Sheaf.moduleSheaf (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)
@@ -793,8 +780,8 @@ section Criterion
 
 open AlgebraicGeometry.SheafOfModules
 
-variable {X : AlgebraicGeometry.RingedTopos.{v, u, w}}
-  {Y : AlgebraicGeometry.RingedTopos.{v', u', w}}
+variable {X : AlgebraicGeometry.RingedSite.{u, v, w}}
+  {Y : AlgebraicGeometry.RingedSite.{u', v', w}}
   [LocallySmall.{w} X.C] [LocallySmall.{w} Y.C]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -823,7 +810,8 @@ def pushforwardStalkPiHom (N : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.
     map_add' := fun z z' => funext fun i => (pushforwardStalkHom f (Φ i) Ψ (e i) N).map_add z z'
     map_smul' := fun r z => funext fun i => pushforwardStalkHom_smul f (Φ i) Ψ (e i) N r z }
 
-omit [HasWeakSheafify Y.J AddCommGrpCat.{w}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
+omit [HasWeakSheafify X.J AddCommGrpCat.{w}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
+  [HasWeakSheafify Y.J AddCommGrpCat.{w}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
   [Fintype ι] [DecidableEq ι] in
 /-- On underlying stalks of sheaves of sets, the components of `pushforwardStalkPiHom` are the
 maps `MorphismOfTopoi.pushforwardFiberMap` at the points `Φ i`. -/
@@ -839,7 +827,9 @@ lemma pushforwardStalkPiHom_moduleStalkComparison (N : SheafOfModules.{w}
           (Sheaf.moduleSheaf (Stacks.SheafOfModules.Tensor.ringSheaf X.O) N) x) :=
   funext fun i => pushforwardStalkHom_moduleStalkComparison f (Φ i) Ψ (e i) N x
 
-omit [Fintype ι] [DecidableEq ι] in
+omit [HasWeakSheafify X.J AddCommGrpCat.{w}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
+  [HasWeakSheafify Y.J AddCommGrpCat.{w}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
+  [Fintype ι] [DecidableEq ι] in
 /-- **The stalk of a direct image of modules is the product of the stalks**, as soon as this
 holds for sheaves of sets. -/
 lemma bijective_pushforwardStalkPiHom
@@ -914,15 +904,18 @@ lemma stalkBaseChangeEquiv_one_tmul (i : ι) (G : SheafOfModules.{w}
       pullbackStalkHom f (Φ i) Ψ (e i) G g :=
   stalkFunctorIso_inv_app_one_tmul f (Φ i) Ψ (e i) G g
 
+omit [Fintype ι] [DecidableEq ι] in
 /-- **The stalk at `Ψ` of the canonical map `G ⊗ f_*F ⟶ f_*(f^*G ⊗ F)` is an isomorphism**
 as soon as the stalk at `Ψ` of a direct image of sheaves of sets is the product of the stalks at
 finitely many points `Φ i` of the source, each identified with `Ψ` along `f`. -/
-theorem isIso_sheafModuleFiberOfCommRing_map_pushforwardTensorMap
+theorem isIso_sheafModuleFiberOfCommRing_map_pushforwardTensorMap [Finite ι]
     (h : ∀ M : Sheaf X.J (Type w), Function.Bijective
       (fun z i => (f.toToposHom.pushforwardFiberMap (Φ i) Ψ (e i)).app M z))
     (G : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O))
     (F : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) :
     IsIso ((Stacks.sheafModuleFiberOfCommRing Ψ Y.O).map (pushforwardTensorMap f G F)) := by
+  classical
+  have := Fintype.ofFinite ι
   let := fun i => stalkAlgebra f Ψ Φ e i
   let := fun i => stalkModuleOfStalkRingMap f Ψ Φ e i F
   let := fun i => stalkModuleOfStalkRingMap f Ψ Φ e i ((f.pullbackModules).obj G)
@@ -945,8 +938,7 @@ theorem isIso_sheafModuleFiberOfCommRing_map_pushforwardTensorMap
             (TY.symm x)) i)) =
       Θ (LinearEquiv.lTensor ((Stacks.sheafModuleFiberOfCommRing Ψ Y.O).obj G) ψF x) := by
     intro x
-    induction x using TensorProduct.induction_on with
-    | zero => funext i; simp only [map_zero, Pi.zero_apply]
+    induction x using TensorProduct.inductionOn with
     | add x y hx hy =>
       funext i
       have hx' := congrFun hx i
@@ -1012,8 +1004,6 @@ theorem isIso_pushforwardTensorMap_of_isConservativeFamilyOfPoints
   refine Stacks.isIso_of_isIso_sheafModuleFiber (Stacks.SheafOfModules.Tensor.ringSheaf Y.O) hP _
     fun Ψ => ?_
   obtain ⟨ι, _, Φ, e, hΦ⟩ := h Ψ.obj Ψ.property
-  classical
-  have := Fintype.ofFinite ι
   have hi := isIso_sheafModuleFiberOfCommRing_map_pushforwardTensorMap f Ψ.obj Φ e hΦ G F
   rw [ConcreteCategory.isIso_iff_bijective] at hi ⊢
   exact hi

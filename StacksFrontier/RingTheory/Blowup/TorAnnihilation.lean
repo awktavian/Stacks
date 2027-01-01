@@ -60,13 +60,14 @@ public theorem exists_pow_mul_mem {A : Type u} [CommRing A] [IsNoetherianRing A]
   obtain ⟨s, hs⟩ := (IsNoetherian.noetherian Z)
   have hsZ : ∀ x ∈ s, x ∈ Z := fun x hx => hs ▸ Submodule.subset_span hx
   choose k hk using fun (x : A) (hx : x ∈ s) => h x (hsZ x hx)
-  refine ⟨s.attach.sup fun x => k x.1 x.2, ?_⟩
+  refine ⟨s.attach.sup fun x => k x.val x.property, ?_⟩
   intro z hz
   rw [← hs] at hz
   induction hz using Submodule.span_induction with
   | mem x hx =>
-      have hle : k x hx ≤ s.attach.sup fun y => k y.1 y.2 :=
-        Finset.le_sup (f := fun y : {y // y ∈ s} => k y.1 y.2) (Finset.mem_attach s ⟨x, hx⟩)
+      have hle : k x hx ≤ s.attach.sup fun y => k y.val y.property :=
+        Finset.le_sup (f :=
+            fun y : {y // y ∈ s} => k y.val y.property) (Finset.mem_attach s ⟨x, hx⟩)
       rw [← Nat.sub_add_cancel hle, pow_add, mul_assoc]
       exact J.mul_mem_left _ (hk x hx)
   | zero => simp
@@ -110,7 +111,7 @@ public theorem range_pres {n : ℕ} (b : Fin n → A) (I : Ideal A)
         IsLocalization.mk' S (b j) ⟨a, Submonoid.mem_powers a⟩) :=
     (Algebra.adjoin_range_eq_range_aeval A _).symm
   rw [hgen]
-  show Algebra.adjoin A _ = Algebra.adjoin A _
+  change Algebra.adjoin A _ = Algebra.adjoin A _
   refine le_antisymm (Algebra.adjoin_le ?_) (Algebra.adjoin_le ?_)
   · rintro z ⟨j, rfl⟩
     refine Algebra.subset_adjoin ⟨b j, ?_, rfl⟩
@@ -186,14 +187,14 @@ public theorem relRange_succ_le_relKer (m : ℕ) : relRange a b (m + 1) ≤ relK
 differential. -/
 public def relSC (m : ℕ) : ShortComplex (ModuleCat.{u} A) :=
   ModuleCat.shortComplexOfCompEqZero (R := A) (Submodule.subtype (relKer a b m))
-    (LinearMap.rangeRestrict (relD a b m)) (LinearMap.ext fun y => Subtype.ext y.2)
+    (LinearMap.rangeRestrict (relD a b m)) (LinearMap.ext fun y => Subtype.ext y.property)
 
 /-- The kernel of the `m`-th Koszul differential is exactly the kernel of its corestriction to
 its image. -/
 private theorem relSC_exact (m : ℕ) :
     Function.Exact (Submodule.subtype (relKer a b m))
       (LinearMap.rangeRestrict (relD a b m)) := fun y =>
-  ⟨fun hy => ⟨⟨y, congrArg Subtype.val hy⟩, rfl⟩, by rintro ⟨z, rfl⟩; exact Subtype.ext z.2⟩
+  ⟨fun hy => ⟨⟨y, congrArg Subtype.val hy⟩, rfl⟩, by rintro ⟨z, rfl⟩; exact Subtype.ext z.property⟩
 
 /-- The sequence `0 → ker dₘ → ⋀^{m+1} → im dₘ → 0` is short exact. -/
 public theorem relSC_shortExact (m : ℕ) : (relSC a b m).ShortExact :=
@@ -207,7 +208,7 @@ public def relSubSC (m : ℕ) : ShortComplex (ModuleCat.{u} A) :=
   ModuleCat.shortComplexOfCompEqZero (R := A)
     (Submodule.inclusion (relRange_succ_le_relKer a b m))
     (Submodule.mkQ (Submodule.comap (relKer a b m).subtype (relRange a b (m + 1))))
-    (LinearMap.ext fun y => (Submodule.Quotient.mk_eq_zero _).2 y.2)
+    (LinearMap.ext fun y => (Submodule.Quotient.mk_eq_zero _).2 y.property)
 
 /-- Inside the kernel of the `m`-th Koszul differential, the image of the next differential is
 exactly the kernel of the quotient map. -/
@@ -216,7 +217,7 @@ private theorem relSubSC_exact (m : ℕ) :
       (Submodule.mkQ (Submodule.comap (relKer a b m).subtype (relRange a b (m + 1)))) := by
   intro y
   rw [Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero]
-  exact ⟨fun hy => ⟨⟨y.1, hy⟩, rfl⟩, by rintro ⟨z, rfl⟩; exact z.2⟩
+  exact ⟨fun hy => ⟨⟨y.val, hy⟩, rfl⟩, by rintro ⟨z, rfl⟩; exact z.property⟩
 
 /-- The sequence `0 → im d_{m+1} → ker dₘ → H_{m+1} → 0` is short exact. -/
 public theorem relSubSC_shortExact (m : ℕ) : (relSubSC a b m).ShortExact :=
@@ -302,7 +303,7 @@ private theorem presOnto_surjective (hI : I = Ideal.span (insert a (Set.range b)
   intro y
   have hy : (y : S) ∈ (pres a S b).range := by
     rw [range_pres a S b I hI]
-    exact (Subalgebra.mem_toSubmodule _).1 y.2
+    exact (Subalgebra.mem_toSubmodule _).1 y.property
   obtain ⟨p, hp⟩ := hy
   exact ⟨p, Subtype.ext hp⟩
 
@@ -312,7 +313,7 @@ private theorem presSC_exact (hI : I = Ideal.span (insert a (Set.range b))) :
     Function.Exact (Submodule.subtype (Submodule.restrictScalars A (presKer a b S)))
       (presOnto a b S I hI) := fun y =>
   ⟨fun hy => ⟨⟨y, (mem_presKer_iff a b S y).2 (congrArg Subtype.val hy)⟩, rfl⟩,
-    by rintro ⟨z, rfl⟩; exact Subtype.ext ((mem_presKer_iff a b S _).1 z.2)⟩
+    by rintro ⟨z, rfl⟩; exact Subtype.ext ((mem_presKer_iff a b S _).1 z.property)⟩
 
 /-- The short exact sequence `0 → ker → A[x₁, …, xₙ] → A[I/a] → 0`. -/
 public def presSC (hI : I = Ideal.span (insert a (Set.range b))) :
@@ -320,7 +321,7 @@ public def presSC (hI : I = Ideal.span (insert a (Set.range b))) :
   ModuleCat.shortComplexOfCompEqZero (R := A)
     (Submodule.subtype (Submodule.restrictScalars A (presKer a b S)))
     (presOnto a b S I hI)
-    (LinearMap.ext fun y => Subtype.ext ((mem_presKer_iff a b S _).1 y.2))
+    (LinearMap.ext fun y => Subtype.ext ((mem_presKer_iff a b S _).1 y.property))
 
 /-- The sequence `0 → ker → A[x₁, …, xₙ] → A[I/a] → 0` is short exact. -/
 public theorem presSC_shortExact (hI : I = Ideal.span (insert a (Set.range b))) :
@@ -343,7 +344,7 @@ private theorem presSubSC_exact :
         (Submodule.restrictScalars A (Ideal.span (Set.range (rel a b)))))) := by
   intro y
   rw [Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero]
-  exact ⟨fun hy => ⟨⟨y.1, hy⟩, rfl⟩, by rintro ⟨z, rfl⟩; exact z.2⟩
+  exact ⟨fun hy => ⟨⟨y.val, hy⟩, rfl⟩, by rintro ⟨z, rfl⟩; exact z.property⟩
 
 /-- The short exact sequence `0 → (relations) → ker → ker/(relations) → 0`. -/
 public def presSubSC : ShortComplex (ModuleCat.{u} A) :=
@@ -352,7 +353,7 @@ public def presSubSC : ShortComplex (ModuleCat.{u} A) :=
     (Submodule.mkQ (Submodule.comap
       (Submodule.restrictScalars A (presKer a b S)).subtype
       (Submodule.restrictScalars A (Ideal.span (Set.range (rel a b))))))
-    (LinearMap.ext fun y => (Submodule.Quotient.mk_eq_zero _).2 y.2)
+    (LinearMap.ext fun y => (Submodule.Quotient.mk_eq_zero _).2 y.property)
 
 /-- The sequence `0 → (relations) → ker → ker/(relations) → 0` is short exact. -/
 public theorem presSubSC_shortExact : (presSubSC a b S).ShortExact :=
@@ -391,8 +392,8 @@ public theorem relRange_top_subsingleton
       (⋀[MvPolynomial (Fin n) A]^(n + 1) (Fin n → MvPolynomial (Fin n) A))) :
     Subsingleton ↥(relRange a b n) := by
   refine ⟨fun x y => Subtype.ext ?_⟩
-  obtain ⟨u, hu⟩ := x.2
-  obtain ⟨v, hv⟩ := y.2
+  obtain ⟨u, hu⟩ := x.property
+  obtain ⟨v, hv⟩ := y.property
   rw [← hu, ← hv, Subsingleton.elim u v]
 
 /-- **Dimension shifting along the Koszul complex.** If one power of `a` carries every Koszul
@@ -503,7 +504,7 @@ public theorem exists_pow_le_annihilator_tor_affineBlowupAlgebra
       ((g 0) ^ c₁) • (y : ⋀[MvPolynomial (Fin n) A]^(m + 1) (Fin n → MvPolynomial (Fin n) A)) ∈
         relRange (g 0) (Fin.tail g) (m + 1) := by
     intro m y
-    have hy := hc₁ m (y : _) y.2
+    have hy := hc₁ m (y : _) y.property
     rwa [← map_pow, ← MvPolynomial.algebraMap_eq, algebraMap_smul] at hy
   refine ⟨c₂ + n * c₁ + 1, Nat.succ_pos _, ?_⟩
   intro M i hi
@@ -518,7 +519,7 @@ public theorem exists_pow_le_annihilator_tor_affineBlowupAlgebra
     refine mem_annihilator_quotient _ _ fun y => ?_
     rw [Submodule.mem_comap, Submodule.restrictScalars_mem, map_smul, Algebra.smul_def,
       MvPolynomial.algebraMap_eq, map_pow]
-    exact hc₂ (y : MvPolynomial (Fin n) A) y.2
+    exact hc₂ (y : MvPolynomial (Fin n) A) y.property
   have hmid := mem_annihilator_tor_middle (presSubSC (g 0) (Fin.tail g) S)
     (presSubSC_shortExact (g 0) (Fin.tail g) S) M hX₃ hbot
   have hflat : Module.Flat A ↥((presSC (g 0) (Fin.tail g) S I hI').X₂) :=

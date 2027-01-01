@@ -100,7 +100,7 @@ chains. -/
 private lemma height_coe_Iic {α : Type*} [Preorder α] {a : α} (x : Set.Iic a) :
     Order.height (x : α) = Order.height x :=
   (Order.height_eq_of_strictMono _ (Subtype.strictMono_coe _)
-    (fun a' b hb => ⟨⟨b, hb.le.trans a'.2⟩, hb, rfl⟩) x).symm
+    (fun a' b hb => ⟨⟨b, hb.le.trans a'.property⟩, hb, rfl⟩) x).symm
 
 /-- A map that is strictly monotone on `Set.Iic a` does not decrease the height of `a`: only
 chains below `a` bound `Order.height a`, so `Order.height_le_height_apply_of_strictMono` needs
@@ -110,7 +110,7 @@ private lemma height_le_height_apply_of_strictMonoOn_Iic {α β : Type*} [Preord
     Order.height a ≤ Order.height (f a) :=
   (height_coe_Iic (⟨a, Set.self_mem_Iic⟩ : Set.Iic a)).trans_le
     (Order.height_le_height_apply_of_strictMono (fun x : Set.Iic a => f x)
-      (fun x y h => hf x.2 y.2 h) _)
+      (fun x y h => hf x.property y.property h) _)
 
 /-- Contraction of primes is strictly monotone below a prime `Q` at which `R → S` is quasi-finite:
 it is monotone, and `P` is determined by `Q` once the two contractions agree, because the fibres

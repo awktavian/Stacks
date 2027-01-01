@@ -213,7 +213,7 @@ public theorem isEtaleOutside_iff (I : Ideal A) (B : Type v) [CommRing B] [Algeb
     simp only [Set.mem_preimage, Set.mem_compl_iff, PrimeSpectrum.mem_zeroLocus,
       PrimeSpectrum.comap_asIdeal, SetLike.coe_subset_coe]
   exact ⟨fun h q hq hqI => h ((key ⟨q, hq⟩).mpr hqI),
-    fun h p hp => h p.asIdeal p.2 ((key p).mp hp)⟩
+    fun h p hp => h p.asIdeal p.isPrime ((key p).mp hp)⟩
 
 /-! ## The two cohomology modules of a finite presentation -/
 
@@ -418,7 +418,7 @@ private theorem map_pow_map_algebraMap_adicCompletionObj (c : ℕ) :
 private theorem notMem_support_of_smul_smul_eq_zero {R M : Type*} [CommRing R] [AddCommGroup M]
     [Module R M] {q : PrimeSpectrum R} {g s : R} (hg : g ∉ q.asIdeal) (hs : s ∉ q.asIdeal)
     (h : ∀ x : M, g • s • x = 0) : q ∉ Module.support R M := fun hsup =>
-  (q.2.mem_or_mem (Module.annihilator_le_of_mem_support hsup
+  (q.isPrime.mem_or_mem (Module.annihilator_le_of_mem_support hsup
     (Module.mem_annihilator.mpr fun x => by simpa only [mul_smul] using h x))).elim hg hs
 
 /-- **Stacks 0ALQ, part (1).**  Let `A` be a Noetherian ring, `I ⊆ A` an ideal and `B` a finite
@@ -441,7 +441,7 @@ public theorem isRigEtale_adicCompletionObj_of_isEtaleOutside (h : IsEtaleOutsid
     intro p hp
     by_contra hnot
     have hlocus : p ∈ Algebra.etaleLocus A B :=
-      (isEtaleOutside_iff I B).mp h p.asIdeal p.2 ((notMem_zeroLocus_iff I p).mp hnot)
+      (isEtaleOutside_iff I B).mp h p.asIdeal p.isPrime ((notMem_zeroLocus_iff I p).mp hnot)
     rw [Algebra.etaleLocus_eq_compl_support] at hlocus
     exact hp.elim hlocus.1 hlocus.2
   obtain ⟨c₁, hc₁⟩ := exists_pow_le_annihilator_of_support_subset
@@ -506,7 +506,7 @@ public theorem exists_isEtaleOutside_localization_of_isRigEtale_adicCompletionOb
   refine hBg (PrimeSpectrum.comap (algebraMap B (Localization.Away (g₁ * g₂))) p) ?_ ?_
   · rw [PrimeSpectrum.comap_asIdeal, Ideal.mem_comap]
     intro hm
-    exact p.2.1 (p.asIdeal.eq_top_of_isUnit_mem hm
+    exact p.isPrime.ne_top' (p.asIdeal.eq_top_of_isUnit_mem hm
       (IsLocalization.map_units (M := Submonoid.powers (g₁ * g₂)) _
         ⟨g₁ * g₂, Submonoid.mem_powers _⟩))
   · rw [notMem_zeroLocus_iff, PrimeSpectrum.comap_asIdeal]

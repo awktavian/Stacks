@@ -44,7 +44,6 @@ sequence entries whose indices do not occur in that vector.
 -/
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.defeqAttrib.useBackward true
 
 open CategoryTheory CategoryTheory.Limits
 open scoped ExteriorAlgebra
@@ -100,10 +99,10 @@ private abbrev exteriorBasis (R : Type u) [CommRing R] (r q : ℕ) :
 private lemma exteriorBasis_apply {R : Type u} [CommRing R] {r q : ℕ}
     (s : {s : Finset (Fin r) // s.card = q}) :
     exteriorBasis R r q s =
-      ⟨ExteriorAlgebra.ιMulti R q (fun k ↦ Pi.single (s.1.orderEmbOfFin s.2 k) 1),
+      ⟨ExteriorAlgebra.ιMulti R q (fun k ↦ Pi.single (s.val.orderEmbOfFin s.property k) 1),
         Koszul.ιMulti_mem q _⟩ := by
   change (Pi.basisFun R (Fin r)).exteriorPower q
-    (⟨s.1, s.2⟩ : Set.powersetCard (Fin r) q) = _
+    (⟨s.val, s.property⟩ : Set.powersetCard (Fin r) q) = _
   rw [exteriorPower.basis_apply]
   apply Subtype.ext
   simp [exteriorPower.ιMulti_family,
@@ -114,15 +113,15 @@ private alias orderEmbOfFin_erase := Koszul.orderEmbOfFin_erase
 
 private abbrev eraseIndex {r q : ℕ} (s : {s : Finset (Fin r) // s.card = q + 1})
     (k : Fin (q + 1)) : {s : Finset (Fin r) // s.card = q} :=
-  ⟨s.1.erase (s.1.orderEmbOfFin s.2 k), by
-    rw [Finset.card_erase_of_mem (s.1.orderEmbOfFin_mem s.2 k), s.2]
+  ⟨s.val.erase (s.val.orderEmbOfFin s.property k), by
+    rw [Finset.card_erase_of_mem (s.val.orderEmbOfFin_mem s.property k), s.property]
     omega⟩
 
 private lemma d_exteriorBasis {R : Type u} [CommRing R] {r q : ℕ}
     (φ : Module.Dual R (Fin r → R)) (s : {s : Finset (Fin r) // s.card = q + 1}) :
     Koszul.d φ q (exteriorBasis R r (q + 1) s) =
       ∑ k : Fin (q + 1),
-        ((-1 : R) ^ k.val * φ (Pi.single (s.1.orderEmbOfFin s.2 k) 1)) •
+        ((-1 : R) ^ k.val * φ (Pi.single (s.val.orderEmbOfFin s.property k) 1)) •
           exteriorBasis R r q (eraseIndex s k) := by
   apply Subtype.ext
   simp only [exteriorBasis_apply, Koszul.d_apply_coe,
@@ -144,12 +143,12 @@ private lemma prod_compl_erase {α R : Type*} [Fintype α] [DecidableEq α]
 private def complementProductMap {R : Type u} [CommRing R] {r : ℕ}
     (g : Fin r → R) (q : ℕ) : (⋀[R]^q (Fin r → R)) →ₗ[R] (⋀[R]^q (Fin r → R)) :=
   (exteriorBasis R r q).constr R
-    (fun s ↦ (∏ i ∈ s.1ᶜ, g i) • exteriorBasis R r q s)
+    (fun s ↦ (∏ i ∈ s.valᶜ, g i) • exteriorBasis R r q s)
 
 private lemma complementProductMap_basis {R : Type u} [CommRing R] {r : ℕ}
     (g : Fin r → R) (q : ℕ) (s : {s : Finset (Fin r) // s.card = q}) :
     complementProductMap g q (exteriorBasis R r q s) =
-      (∏ i ∈ s.1ᶜ, g i) • exteriorBasis R r q s :=
+      (∏ i ∈ s.valᶜ, g i) • exteriorBasis R r q s :=
   Module.Basis.constr_basis _ _ _ _
 
 private lemma complementProductMap_comm {R : Type u} [CommRing R] {r : ℕ}
@@ -164,7 +163,7 @@ private lemma complementProductMap_comm {R : Type u} [CommRing R] {r : ℕ}
   apply Finset.sum_congr rfl
   intro k _
   dsimp only [eraseIndex]
-  rw [prod_compl_erase g s.1 (s.1.orderEmbOfFin_mem s.2 k)]
+  rw [prod_compl_erase g s.val (s.val.orderEmbOfFin_mem s.property k)]
   congr 1
   ring
 
@@ -184,7 +183,7 @@ private def powerTransition {R : Type u} [CommRing R] {r : ℕ}
 private lemma powerTransition_basis {R : Type u} [CommRing R] {r : ℕ}
     (f : Fin r → R) (n q : ℕ) (s : {s : Finset (Fin r) // s.card = q}) :
     (powerTransition f n).f q (exteriorBasis R r q s) =
-      (∏ i ∈ s.1ᶜ, f i) • exteriorBasis R r q s :=
+      (∏ i ∈ s.valᶜ, f i) • exteriorBasis R r q s :=
   complementProductMap_basis f q s
 
 private abbrev degreeIso {R : Type u} [CommRing R] {r : ℕ}
@@ -303,23 +302,24 @@ private lemma cechι_fraction {R : Type*} [CommRing R] {r : ℕ}
 
 private abbrev complementIndex {r p q : ℕ} (h : p + q = r)
     (s : {s : Finset (Fin r) // s.card = q}) : {t : Finset (Fin r) // t.card = p} :=
-  ⟨s.1ᶜ, by rw [Finset.card_compl, Fintype.card_fin, s.2]; omega⟩
+  ⟨s.valᶜ, by rw [Finset.card_compl, Fintype.card_fin, s.property]; omega⟩
 
 /-- The generator of the `t`-th summand of the Čech term given by `x / (∏ i ∈ t, f i) ^ (n + 1)`. -/
 private abbrev cechFraction {R : Type u} [CommRing R] {r p : ℕ} (f : Fin r → R) (n : ℕ)
     (t : {t : Finset (Fin r) // t.card = p}) (x : R) : Cech.cechTerm f R p :=
-  DirectSum.lof R _ (fun t ↦ Cech.cechMod f R t.1) t (fraction (∏ i ∈ t.1, f i) x (n + 1))
+  DirectSum.lof R _ (fun t ↦ Cech.cechMod f R t.val) t (fraction (∏ i ∈ t.val, f i) x (n + 1))
 
 private def localizeExterior {R : Type u} [CommRing R] {r : ℕ}
     (f : Fin r → R) (n p q : ℕ) (h : p + q = r) :
     (⋀[R]^q (Fin r → R)) →ₗ[R] Cech.cechTerm f R p :=
-  (exteriorBasis R r q).constr R (fun s ↦ cechFraction f n (complementIndex h s) (orientation s.1ᶜ))
+  (exteriorBasis R r
+      q).constr R (fun s ↦ cechFraction f n (complementIndex h s) (orientation s.valᶜ))
 
 private lemma localizeExterior_basis {R : Type u} [CommRing R] {r : ℕ}
     (f : Fin r → R) (n p q : ℕ) (h : p + q = r)
     (s : {s : Finset (Fin r) // s.card = q}) :
     localizeExterior f n p q h (exteriorBasis R r q s) =
-      cechFraction f n (complementIndex h s) (orientation s.1ᶜ) :=
+      cechFraction f n (complementIndex h s) (orientation s.valᶜ) :=
   Module.Basis.constr_basis _ _ _ _
 
 private lemma localizeExterior_d {R : Type u} [CommRing R] {r : ℕ}
@@ -336,34 +336,34 @@ private lemma localizeExterior_d {R : Type u} [CommRing R] {r : ℕ}
   symm
   dsimp only [complementIndex]
   refine Finset.sum_bij
-    (fun k _ ↦ ⟨s.1.orderEmbOfFin s.2 k, by simp⟩)
+    (fun k _ ↦ ⟨s.val.orderEmbOfFin s.property k, by simp⟩)
     (by simp) ?_ ?_ ?_
   · intro a _ b _ hab
-    apply (s.1.orderEmbOfFin s.2).injective
-    exact congrArg (fun b : ↥(s.1ᶜᶜ) ↦ (b.1 : Fin r)) hab
+    apply (s.val.orderEmbOfFin s.property).injective
+    exact congrArg (fun b : ↥(s.valᶜᶜ) ↦ (b.val : Fin r)) hab
   · intro b _
-    have hb : b.1 ∈ s.1 := by simpa using b.2
-    obtain ⟨k, hk⟩ := (s.1.orderIsoOfFin s.2).surjective ⟨b.1, hb⟩
+    have hb : b.val ∈ s.val := by simpa using b.property
+    obtain ⟨k, hk⟩ := (s.val.orderIsoOfFin s.property).surjective ⟨b.val, hb⟩
     refine ⟨k, Finset.mem_univ _, ?_⟩
-    exact Subtype.ext (congrArg (fun b : ↥s.1 ↦ (b.1 : Fin r)) hk)
+    exact Subtype.ext (congrArg (fun b : ↥s.val ↦ (b.val : Fin r)) hk)
   intro k _
-  have hi := s.1.orderEmbOfFin_mem s.2 k
-  have hin : s.1.orderEmbOfFin s.2 k ∉ s.1ᶜ := by simp
-  rw [cechι_fraction f s.1ᶜ _ hin]
+  have hi := s.val.orderEmbOfFin_mem s.property k
+  have hin : s.val.orderEmbOfFin s.property k ∉ s.valᶜ := by simp
+  rw [cechι_fraction f s.valᶜ _ hin]
   dsimp only [eraseIndex]
   simp only [Finset.compl_erase]
   rw [← map_smul, fraction_smul, ← Int.cast_smul_eq_zsmul R,
     ← map_smul, fraction_smul]
-  have hs := orientation_insert (R := R) s.1ᶜ (s.1.orderEmbOfFin s.2 k) hin
-  simp only [compl_compl, card_filter_orderEmb s.1 s.2 k] at hs
-  have he : (-1 : R) ^ r * ((-1 : R) ^ k.val * f (s.1.orderEmbOfFin s.2 k) ^ (n + 1)) *
-        orientation (insert (s.1.orderEmbOfFin s.2 k) s.1ᶜ) =
-      (Cech.cechSign s.1ᶜ (s.1.orderEmbOfFin s.2 k) : R) *
-        (f (s.1.orderEmbOfFin s.2 k) ^ (n + 1) * orientation s.1ᶜ) := by
+  have hs := orientation_insert (R := R) s.valᶜ (s.val.orderEmbOfFin s.property k) hin
+  simp only [compl_compl, card_filter_orderEmb s.val s.property k] at hs
+  have he : (-1 : R) ^ r * ((-1 : R) ^ k.val * f (s.val.orderEmbOfFin s.property k) ^ (n + 1)) *
+        orientation (insert (s.val.orderEmbOfFin s.property k) s.valᶜ) =
+      (Cech.cechSign s.valᶜ (s.val.orderEmbOfFin s.property k) : R) *
+        (f (s.val.orderEmbOfFin s.property k) ^ (n + 1) * orientation s.valᶜ) := by
     calc
-      _ = f (s.1.orderEmbOfFin s.2 k) ^ (n + 1) *
+      _ = f (s.val.orderEmbOfFin s.property k) ^ (n + 1) *
         (((-1 : R) ^ r * (-1 : R) ^ k.val) *
-          orientation (insert (s.1.orderEmbOfFin s.2 k) s.1ᶜ)) := by ring
+          orientation (insert (s.val.orderEmbOfFin s.property k) s.valᶜ)) := by ring
       _ = _ := by rw [hs]; ring
   rw [he]
 
@@ -382,7 +382,7 @@ private lemma fraction_succ {R : Type*} [CommRing R] (g x : R) (n : ℕ) :
 /-- Multiplying by the denominator base lowers the exponent of a Čech generator by one. -/
 private lemma prod_smul_cechFraction {R : Type u} [CommRing R] {r p : ℕ} (f : Fin r → R) (n : ℕ)
     (t : {t : Finset (Fin r) // t.card = p}) (x : R) :
-    (∏ i ∈ t.1, f i) • cechFraction f (n + 1) t x = cechFraction f n t x := by
+    (∏ i ∈ t.val, f i) • cechFraction f (n + 1) t x = cechFraction f n t x := by
   rw [← map_smul, fraction_succ]
 
 private lemma localizeExterior_transition {R : Type u} [CommRing R] {r : ℕ}
@@ -415,8 +415,8 @@ private lemma cechLegComponent_degreeIso {R : Type u} [CommRing R] {r : ℕ}
 private lemma isZero_cechTerm {R : Type u} [CommRing R] {r : ℕ}
     (f : Fin r → R) (p : ℕ) (hp : r < p) : IsZero ((Cech.cechComplex f R).X p) := by
   have : IsEmpty {s : Finset (Fin r) // s.card = p} := ⟨fun s ↦ by
-    have := Finset.card_le_univ s.1
-    simp only [Fintype.card_fin, s.2] at this
+    have := Finset.card_le_univ s.val
+    simp only [Fintype.card_fin, s.property] at this
     omega⟩
   change IsZero (ModuleCat.of R (Cech.cechTerm f R p))
   exact ModuleCat.isZero_of_subsingleton _
@@ -519,7 +519,7 @@ private def isColimit_diagonalLocalization {R : Type u} [CommRing R]
     | lof i y =>
       induction y using LocalizedModule.induction_on with
       | h x s =>
-        obtain ⟨k, hk⟩ := s.2
+        obtain ⟨k, hk⟩ := s.property
         have hs : s = (⟨g i ^ k, k, rfl⟩ : Submonoid.powers (g i)) := Subtype.ext hk.symm
         subst s
         refine ⟨k, (g i * x * (↑((a i)⁻¹) : R)) • B k i, ?_⟩
@@ -560,8 +560,8 @@ private def complementEquiv {r p q : ℕ} (h : p + q = r) :
     {s : Finset (Fin r) // s.card = q} ≃ {t : Finset (Fin r) // t.card = p} where
   toFun := complementIndex h
   invFun := complementIndex (by omega)
-  left_inv s := Subtype.ext (compl_compl s.1)
-  right_inv s := Subtype.ext (compl_compl s.1)
+  left_inv s := Subtype.ext (compl_compl s.val)
+  right_inv s := Subtype.ext (compl_compl s.val)
 
 private abbrev degreeBasis {R : Type u} [CommRing R] {r : ℕ}
     (f : Fin r → R) (n p : ℕ) (hp : p ≤ r) :
@@ -580,7 +580,7 @@ private lemma cechLeg_basis {R : Type u} [CommRing R] {r : ℕ}
     (f : Fin r → R) (n p q : ℕ) (h : p + q = r)
     (s : {s : Finset (Fin r) // s.card = q}) :
     (cechLeg f n).f p ((degreeIso f n p q h).hom (exteriorBasis R r q s)) =
-      cechFraction f n (complementIndex h s) (orientation s.1ᶜ) := by
+      cechFraction f n (complementIndex h s) (orientation s.valᶜ) := by
   change (cechLegComponent f n p) ((degreeIso f n p q h).hom _) = _
   rw [← ModuleCat.comp_apply, cechLegComponent_degreeIso]
   exact localizeExterior_basis f n p q h s
@@ -589,21 +589,21 @@ private lemma cechLeg_degreeBasis {R : Type u} [CommRing R] {r : ℕ}
     (f : Fin r → R) (n p : ℕ) (hp : p ≤ r)
     (t : {t : Finset (Fin r) // t.card = p}) :
     (cechLeg f n).f p (degreeBasis f n p hp t) =
-      cechFraction f n t (orientation t.1) := by
+      cechFraction f n t (orientation t.val) := by
   rw [degreeBasis_apply, cechLeg_basis]
   rw [compl_compl]
   congr 1
-  exact Subtype.ext (compl_compl t.1)
+  exact Subtype.ext (compl_compl t.val)
 
 private lemma transition_degreeBasis {R : Type u} [CommRing R] {r : ℕ}
     (f : Fin r → R) (n p : ℕ) (hp : p ≤ r)
     (t : {t : Finset (Fin r) // t.card = p}) :
     ((koszulRegradingFunctor R r).map (powerTransition f n)).f p (degreeBasis f n p hp t) =
-      (∏ i ∈ t.1, f i) • degreeBasis f (n + 1) p hp t := by
+      (∏ i ∈ t.val, f i) • degreeBasis f (n + 1) p hp t := by
   rw [degreeBasis_apply, degreeBasis_apply, ← ModuleCat.comp_apply, degreeIso_transition,
     ModuleCat.comp_apply, powerTransition_basis, map_smul]
   congr 1
-  exact congrArg (fun s : Finset (Fin r) ↦ ∏ i ∈ s, f i) (compl_compl t.1)
+  exact congrArg (fun s : Finset (Fin r) ↦ ∏ i ∈ s, f i) (compl_compl t.val)
 
 private lemma cechLeg_naturality {R : Type u} [CommRing R] {r : ℕ}
     (f : Fin r → R) (n : ℕ) :
@@ -636,8 +636,8 @@ private def cechCoconeIsColimit {R : Type u} [CommRing R] {r : ℕ} (f : Fin r �
   · let E := HomologicalComplex.eval (ModuleCat R) (ComplexShape.up ℕ) p
     apply isColimit_diagonalLocalization
       (koszulPowerDiagram f (powerTransition f) ⋙ E) (fun n ↦ degreeBasis f n p hp)
-      (fun t ↦ ∏ i ∈ t.1, f i)
-      (fun t ↦ (-1 : Rˣ) ^ ((∑ i ∈ t.1, i.val) + r * t.1.card))
+      (fun t ↦ ∏ i ∈ t.val, f i)
+      (fun t ↦ (-1 : Rˣ) ^ ((∑ i ∈ t.val, i.val) + r * t.val.card))
     · intro n t
       change (E.map ((koszulPowerDiagram f (powerTransition f)).map
         (homOfLE (Nat.le_succ n)))) (degreeBasis f n p hp t) = _
@@ -645,7 +645,7 @@ private def cechCoconeIsColimit {R : Type u} [CommRing R] {r : ℕ} (f : Fin r �
       exact transition_degreeBasis f n p hp t
     · intro n t
       change (cechLeg f n).f p (degreeBasis f n p hp t) =
-        cechFraction f n t (↑((-1 : Rˣ) ^ ((∑ i ∈ t.1, i.val) + r * t.1.card)) : R)
+        cechFraction f n t (↑((-1 : Rˣ) ^ ((∑ i ∈ t.val, i.val) + r * t.val.card)) : R)
       rw [Units.val_pow_eq_pow_val, Units.val_neg, Units.val_one]
       exact cechLeg_degreeBasis f n p hp t
   · exact
@@ -695,7 +695,7 @@ public theorem cechComplex_isColimit_koszulPowerComplexes
                       (fun k ↦ Pi.single (s.orderEmbOfFin hs k) 1),
                     Koszul.ιMulti_mem q _⟩) =
               DirectSum.lof R {w : Finset (Fin r) // w.card = p}
-                (fun w ↦ Cech.cechMod f R w.1) ⟨t, ht⟩
+                (fun w ↦ Cech.cechMod f R w.val) ⟨t, ht⟩
                 (LocalizedModule.mk
                   ((-1 : R) ^ ((∑ i ∈ t, (i.val + 1)) + p + r * p))
                   ⟨(∏ i ∈ t, f i) ^ (n + 1), n + 1, rfl⟩)) ∧
@@ -714,8 +714,8 @@ public theorem cechComplex_isColimit_koszulPowerComplexes
     rw [← degreeIso_eq f n p q hcard,
       ← exteriorBasis_apply (⟨s, hs⟩ : {s : Finset (Fin r) // s.card = q}), cechLeg_basis]
     have he := congrArg (fun t : {t : Finset (Fin r) // t.card = p} ↦
-      DirectSum.lof R _ (fun t ↦ Cech.cechMod f R t.1) t
-        (fraction (∏ i ∈ t.1, f i) (orientation t.1) (n + 1)))
+      DirectSum.lof R _ (fun t ↦ Cech.cechMod f R t.val) t
+        (fraction (∏ i ∈ t.val, f i) (orientation t.val) (n + 1)))
       (show complementIndex hcard ⟨s, hs⟩ = ⟨t, ht⟩ from Subtype.ext hst)
     exact he.trans (by rw [orientation_eq t ht])
 

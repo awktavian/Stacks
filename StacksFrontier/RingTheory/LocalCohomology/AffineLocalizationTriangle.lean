@@ -312,7 +312,7 @@ theorem mono_localCohomologyZeroToModule (A : Type u) [CommRing A] (I : Ideal A)
   -- its kernel is a torsion module, and the counit kills its image in `L`
   set N := ModuleCat.of A (LinearMap.ker β.hom)
   set ιN : N ⟶ B := ModuleCat.ofHom (LinearMap.ker β.hom).subtype with hιN
-  have hιNβ : ιN ≫ β = 0 := ModuleCat.hom_ext (LinearMap.ext fun x => x.2)
+  have hιNβ : ιN ≫ β = 0 := ModuleCat.hom_ext (LinearMap.ext fun x => x.property)
   have hNtor : IsIPowerTorsion A N I :=
     isIPowerTorsion_of_injective ιN Subtype.val_injective hBtor
   have hNobj : P ((DerivedCategory.singleFunctor (ModuleCat.{v} A) 0).obj N) := by

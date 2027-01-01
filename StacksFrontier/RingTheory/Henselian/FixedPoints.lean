@@ -40,8 +40,8 @@ The inertia hypothesis is written out as `∀ (σ : G) (x : S), σ • x - x ∈
 than as `(maximalIdeal S).inertia G = ⊤`, so that it can be supplied without first producing a
 `Subgroup` equality; `Ideal.mem_inertia` turns one into the other.
 
-Uniqueness of the henselian root is `hensel_uniqueness` (Stacks 06RR), which holds in any local
-ring. Only existence uses `HenselianLocalRing S`.
+Uniqueness of the henselian root is `IsLocalRing.eq_of_eval_eq_zero_of_not_isUnit_sub`
+(Stacks 06RR), which holds in any local ring. Only existence uses `HenselianLocalRing S`.
 
 ## References
 
@@ -77,7 +77,7 @@ theorem isUnit_of_isUnit_val {a : _root_.FixedPoints.subring S G} (ha : IsUnit (
   have hbmem : b ∈ _root_.FixedPoints.subring S G := by
     intro σ
     calc σ • b = σ • b * ((a : S) * b) := by rw [hb, mul_one]
-      _ = σ • ((a : S) * b) * b := by rw [smul_mul', a.2 σ]; ring
+      _ = σ • ((a : S) * b) * b := by rw [smul_mul', a.property σ]; ring
       _ = b := by rw [hb, smul_one, one_mul]
   exact isUnit_iff_exists_inv.mpr ⟨⟨b, hbmem⟩, Subtype.ext hb⟩
 
@@ -129,7 +129,7 @@ theorem map_toRingHom_map_subtypeHom (f : (_root_.FixedPoints.subring S G)[X]) (
       = f.map (subtypeHom S G) := by
   ext n
   simp only [coeff_map]
-  exact (f.coeff n).2 σ
+  exact (f.coeff n).property σ
 
 /-- The image under `σ` of a root of a polynomial with coefficients in the fixed subring is
 again a root. -/
@@ -157,7 +157,9 @@ theorem mem_fixedPoints_of_isRoot [IsLocalRing S]
     (hd : (f.map (subtypeHom S G)).derivative.eval a ∉ maximalIdeal S) :
     a ∈ _root_.FixedPoints.subring S G := by
   intro σ
-  refine (hensel_uniqueness (f.map (subtypeHom S G)) a (σ • a) ha (isRoot_smul ha σ) ?_ hd).symm
+  refine (eq_of_eval_eq_zero_of_not_isUnit_sub ha (isRoot_smul ha σ) ?_
+    (notMem_maximalIdeal.mp hd)).symm
+  rw [← mem_nonunits_iff, ← mem_maximalIdeal]
   simpa using (maximalIdeal S).neg_mem (hG σ a)
 
 /-- **Henselian lifting inside the fixed subring.** Let `S` be henselian local and let `G` act
@@ -259,7 +261,7 @@ variable {M : Type*} [Monoid M] {T : Type*} [Ring T] [MulSemiringAction M T]
 @[instance_reducible, sga "3 IV 3.2.2" "special case"]
 def _root_.Subring.mulSemiringActionOfStable (U : Subring T)
     (h : ∀ (σ : M) (x : T), x ∈ U → σ • x ∈ U) : MulSemiringAction M U where
-  smul σ x := ⟨σ • (x : T), h σ x x.2⟩
+  smul σ x := ⟨σ • (x : T), h σ x x.property⟩
   one_smul x := Subtype.ext (one_smul M (x : T))
   mul_smul σ τ x := Subtype.ext (mul_smul σ τ (x : T))
   smul_zero σ := Subtype.ext (smul_zero σ)

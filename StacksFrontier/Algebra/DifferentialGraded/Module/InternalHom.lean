@@ -78,21 +78,22 @@ variable (L : BimoduleStructure A B N)
 arbitrary element of `B`. This is `DifferentialGraded.leftActionTotal_commutes` with the
 homogeneity hypothesis on the element of `B` removed. -/
 private theorem leftActionTotal_op_smul {m : ℤ} (a : A.grading m) (b : B.A) (y : N.M) :
-    DifferentialGraded.leftActionTotal A B N L.1 (a : A.A) (MulOpposite.op b • y) =
-      MulOpposite.op b • DifferentialGraded.leftActionTotal A B N L.1 (a : A.A) y := by
+    DifferentialGraded.leftActionTotal A B N L.val (a : A.A) (MulOpposite.op b • y) =
+      MulOpposite.op b • DifferentialGraded.leftActionTotal A B N L.val (a : A.A) y := by
   induction b using DirectSum.Decomposition.inductionOn B.grading with
   | zero => simp
-  | @homogeneous q b => exact DifferentialGraded.leftActionTotal_commutes A B N L.1 L.2 a b y
+  | @homogeneous q b =>
+      exact DifferentialGraded.leftActionTotal_commutes A B N L.val L.property a b y
   | add b c hb hc =>
     simp only [MulOpposite.op_add, add_smul, map_add, hb, hc]
 
 private theorem leftActionTotal_mul_comp {m n : ℤ} (a : A.grading m) (b : A.grading n) :
-    DifferentialGraded.leftActionTotal A B N L.1 ((a : A.A) * (b : A.A)) =
-      (DifferentialGraded.leftActionTotal A B N L.1 (a : A.A)).comp
-        (DifferentialGraded.leftActionTotal A B N L.1 (b : A.A)) := by
-  rw [DifferentialGraded.leftActionTotal_mul A B N L.1 a b,
-    DifferentialGraded.leftActionTotal_apply A B N L.1 m a,
-    DifferentialGraded.leftActionTotal_apply A B N L.1 n b, Module.End.mul_eq_comp]
+    DifferentialGraded.leftActionTotal A B N L.val ((a : A.A) * (b : A.A)) =
+      (DifferentialGraded.leftActionTotal A B N L.val (a : A.A)).comp
+        (DifferentialGraded.leftActionTotal A B N L.val (b : A.A)) := by
+  rw [DifferentialGraded.leftActionTotal_mul A B N L.val a b,
+    DifferentialGraded.leftActionTotal_apply A B N L.val m a,
+    DifferentialGraded.leftActionTotal_apply A B N L.val n b, Module.End.mul_eq_comp]
 
 /-! ### The right action of `A` on the graded Hom module -/
 
@@ -100,17 +101,17 @@ private theorem leftActionTotal_mul_comp {m n : ℤ} (a : A.grading m) (b : A.gr
 degree-`n` to degree-`n + m` homogeneous right-`B`-linear maps. -/
 private noncomputable def homPrecomp (n m : ℤ) (a : A.grading m) :
     HomogeneousMap B N P n →ₗ[R] HomogeneousMap B N P (n + m) where
-  toFun f := ⟨f.1.comp (DifferentialGraded.leftActionTotal A B N L.1 (a : A.A)), by
+  toFun f := ⟨f.val.comp (DifferentialGraded.leftActionTotal A B N L.val (a : A.A)), by
     refine ⟨fun i x hx => ?_, fun b x => ?_⟩
-    · change f.1 (DifferentialGraded.leftActionTotal A B N L.1 (a : A.A) x) ∈
+    · change f.val (DifferentialGraded.leftActionTotal A B N L.val (a : A.A) x) ∈
         P.grading (i + (n + m))
       have hdeg : i + m + n = i + (n + m) := by omega
       simpa only [hdeg] using
-        f.2.1 (i + m) _ (DifferentialGraded.leftActionTotal_apply_mem A B N L.1 a ⟨x, hx⟩)
-    · change f.1 (DifferentialGraded.leftActionTotal A B N L.1 (a : A.A)
+        f.property.1 (i + m) _ (DifferentialGraded.leftActionTotal_apply_mem A B N L.val a ⟨x, hx⟩)
+    · change f.val (DifferentialGraded.leftActionTotal A B N L.val (a : A.A)
           (MulOpposite.op b • x)) =
-        MulOpposite.op b • f.1 (DifferentialGraded.leftActionTotal A B N L.1 (a : A.A) x)
-      rw [leftActionTotal_op_smul A B N L a b x, f.2.2 b]⟩
+        MulOpposite.op b • f.val (DifferentialGraded.leftActionTotal A B N L.val (a : A.A) x)
+      rw [leftActionTotal_op_smul A B N L a b x, f.property.2 b]⟩
   map_add' f g := by
     apply Subtype.ext
     ext x
@@ -128,9 +129,9 @@ private noncomputable def homPrecompₗ (n m : ℤ) :
     intro f
     apply Subtype.ext
     ext x
-    change f.1 (DifferentialGraded.leftActionTotal A B N L.1 ((a + b : A.grading m) : A.A) x) =
-      f.1 (DifferentialGraded.leftActionTotal A B N L.1 (a : A.A) x) +
-        f.1 (DifferentialGraded.leftActionTotal A B N L.1 (b : A.A) x)
+    change f.val (DifferentialGraded.leftActionTotal A B N L.val ((a + b : A.grading m) : A.A) x) =
+      f.val (DifferentialGraded.leftActionTotal A B N L.val (a : A.A) x) +
+        f.val (DifferentialGraded.leftActionTotal A B N L.val (b : A.A) x)
     rw [Submodule.coe_add, map_add]
     simp
   map_smul' r a := by
@@ -138,8 +139,8 @@ private noncomputable def homPrecompₗ (n m : ℤ) :
     intro f
     apply Subtype.ext
     ext x
-    change f.1 (DifferentialGraded.leftActionTotal A B N L.1 ((r • a : A.grading m) : A.A) x) =
-      r • f.1 (DifferentialGraded.leftActionTotal A B N L.1 (a : A.A) x)
+    change f.val (DifferentialGraded.leftActionTotal A B N L.val ((r • a : A.grading m) : A.A) x) =
+      r • f.val (DifferentialGraded.leftActionTotal A B N L.val (a : A.A) x)
     rw [SetLike.val_smul, map_smul]
     simp
 
@@ -216,7 +217,7 @@ private theorem homAction_of_grading (m : ℤ) (a : A.grading m) :
 /-- Homogeneous maps of equal degrees with the same underlying map have equal images in the
 direct sum. -/
 private theorem of_eq_of_val_eq {i j : ℤ} (h : i = j) (f : HomogeneousMap B N P i)
-    (g : HomogeneousMap B N P j) (hv : f.1 = g.1) :
+    (g : HomogeneousMap B N P j) (hv : f.val = g.val) :
     DirectSum.of (fun n => HomogeneousMap B N P n) i f =
       DirectSum.of (fun n => HomogeneousMap B N P n) j g :=
   DirectSum.of_eq_of_gradedMonoid_eq (Sigma.ext h (homogeneousMap_heq_of_val_eq h f g hv))
@@ -232,7 +233,7 @@ private theorem homAction_one : homAction A B N P L 1 = LinearMap.id := by
       homActionHomogeneous_of]
     refine of_eq_of_val_eq B N P (add_zero n) _ _ ?_
     ext x
-    simp [homPrecomp, DifferentialGraded.leftActionTotal_one A B N L.1]
+    simp [homPrecomp, DifferentialGraded.leftActionTotal_one A B N L.val]
 
 private theorem homAction_mul_homogeneous (m n : ℤ) (a : A.grading m) (b : A.grading n) :
     homAction A B N P L ((a : A.A) * (b : A.A)) =
@@ -250,11 +251,11 @@ private theorem homAction_mul_homogeneous (m n : ℤ) (a : A.grading m) (b : A.g
     refine of_eq_of_val_eq B N P (by omega) _ _ ?_
     apply LinearMap.ext
     intro x
-    change (f.1.comp (DifferentialGraded.leftActionTotal A B N L.1
+    change (f.val.comp (DifferentialGraded.leftActionTotal A B N L.val
         ((⟨(a : A.A) * (b : A.A), SetLike.mul_mem_graded a.property b.property⟩ :
           A.grading (m + n)) : A.A))) x =
-      ((f.1.comp (DifferentialGraded.leftActionTotal A B N L.1 (a : A.A))).comp
-        (DifferentialGraded.leftActionTotal A B N L.1 (b : A.A))) x
+      ((f.val.comp (DifferentialGraded.leftActionTotal A B N L.val (a : A.A))).comp
+        (DifferentialGraded.leftActionTotal A B N L.val (b : A.A))) x
     rw [show ((⟨(a : A.A) * (b : A.A), SetLike.mul_mem_graded a.property b.property⟩ :
         A.grading (m + n)) : A.A) = (a : A.A) * (b : A.A) from rfl,
       leftActionTotal_mul_comp A B N L a b]
@@ -310,15 +311,15 @@ private theorem homPrecomp_differential (n m : ℤ) (a : A.grading m)
             (homPrecomp A B N P L n (m + 1) ⟨A.d a, A.d_mem m a a.property⟩ f) := by
   apply Subtype.ext
   ext x
-  change P.d (f.1 (DifferentialGraded.leftActionTotal A B N L.1 (a : A.A) x)) -
+  change P.d (f.val (DifferentialGraded.leftActionTotal A B N L.val (a : A.A) x)) -
       DifferentialGraded.gradedSign R (n + m) •
-        f.1 (DifferentialGraded.leftActionTotal A B N L.1 (a : A.A) (N.d x)) =
-    (P.d (f.1 (DifferentialGraded.leftActionTotal A B N L.1 (a : A.A) x)) -
+        f.val (DifferentialGraded.leftActionTotal A B N L.val (a : A.A) (N.d x)) =
+    (P.d (f.val (DifferentialGraded.leftActionTotal A B N L.val (a : A.A) x)) -
       DifferentialGraded.gradedSign R n •
-        f.1 (N.d (DifferentialGraded.leftActionTotal A B N L.1 (a : A.A) x))) +
+        f.val (N.d (DifferentialGraded.leftActionTotal A B N L.val (a : A.A) x))) +
       DifferentialGraded.gradedSign R n •
-        f.1 (DifferentialGraded.leftActionTotal A B N L.1 (A.d a) x)
-  rw [DifferentialGraded.leftActionTotal_leibniz A B N L.1 a x, map_add, map_zsmul,
+        f.val (DifferentialGraded.leftActionTotal A B N L.val (A.d a) x)
+  rw [DifferentialGraded.leftActionTotal_leibniz A B N L.val a x, map_add, map_zsmul,
     DifferentialGraded.gradedSign_add, ← Int.cast_smul_eq_zsmul R,
     DifferentialGraded.intCast_negOnePow]
   module
@@ -430,9 +431,9 @@ structure HomModuleData (A B : DifferentialGradedAlgebra.{u, u} R)
   map_smul (n m p : ℤ) (f : module.grading n) (a : A.grading m) (x : N.grading p) :
     ((homogeneousEquiv (n + m)
         ⟨MulOpposite.op (a : A.A) • (f : module.M),
-          module.smul_mem n m (f : module.M) (a : A.A) f.property a.property⟩).1 x) =
-      (homogeneousEquiv n f).1
-        ((show N.grading (p + m) from (L.1.action m a).v p (p + m) (by omega) x) : N.M)
+          module.smul_mem n m (f : module.M) (a : A.A) f.property a.property⟩).val x) =
+      (homogeneousEquiv n f).val
+        ((show N.grading (p + m) from (L.val.action m a).v p (p + m) (by omega) x) : N.M)
 
 private noncomputable abbrev homModuleEquiv (n : ℤ) :
     DirectSum.rangeGrading R (fun n => HomogeneousMap B N P n) n ≃ₗ[R]
@@ -442,7 +443,7 @@ private noncomputable abbrev homModuleEquiv (n : ℤ) :
 /-- A degree-`n` element of the graded Hom module is the inclusion of its homogeneous map. -/
 private theorem lof_homModuleEquiv (n : ℤ)
     (f : DirectSum.rangeGrading R (fun n => HomogeneousMap B N P n) n) :
-    DirectSum.lof R ℤ (fun j => HomogeneousMap B N P j) n (homModuleEquiv B N P n f) = f.1 :=
+    DirectSum.lof R ℤ (fun j => HomogeneousMap B N P j) n (homModuleEquiv B N P n f) = f.val :=
   congrArg Subtype.val ((homModuleEquiv B N P n).symm_apply_apply f)
 
 /-- An element of the graded Hom module has a given homogeneous map if its image in the direct
@@ -450,7 +451,7 @@ sum is the inclusion of that map. -/
 private theorem homModuleEquiv_eq_of_val_eq_lof (n : ℤ)
     (x : DirectSum.rangeGrading R (fun n => HomogeneousMap B N P n) n)
     (g : HomogeneousMap B N P n)
-    (h : x.1 = DirectSum.lof R ℤ (fun j => HomogeneousMap B N P j) n g) :
+    (h : x.val = DirectSum.lof R ℤ (fun j => HomogeneousMap B N P j) n g) :
     homModuleEquiv B N P n x = g := by
   apply (homModuleEquiv B N P n).symm.injective
   rw [LinearEquiv.symm_apply_apply]
@@ -489,21 +490,21 @@ private noncomputable def homModuleData : HomModuleData A B N P L where
     change (homModuleEquiv B N P (n + m)
         ⟨MulOpposite.op (a : A.A) • (f : HomTotal B N P),
           (homModule A B N P L).smul_mem n m (f : HomTotal B N P)
-            (a : A.A) f.property a.property⟩).1 x =
-      (homModuleEquiv B N P n f).1
-        ((show N.grading (p + m) from (L.1.action m a).v p (p + m) (by omega) x) : N.M)
+            (a : A.A) f.property a.property⟩).val x =
+      (homModuleEquiv B N P n f).val
+        ((show N.grading (p + m) from (L.val.action m a).v p (p + m) (by omega) x) : N.M)
     rw [hsmul]
-    change (homModuleEquiv B N P n f).1
-        (DifferentialGraded.leftActionTotal A B N L.1 (a : A.A) (x : N.M)) =
-      (homModuleEquiv B N P n f).1
-        ((show N.grading (p + m) from (L.1.action m a).v p (p + m) (by omega) x) : N.M)
-    rw [DifferentialGraded.leftActionTotal_apply A B N L.1 m a,
-      totalizeCochain_apply_of_eq B N m p (p + m) rfl (L.1.action m a) x]
+    change (homModuleEquiv B N P n f).val
+        (DifferentialGraded.leftActionTotal A B N L.val (a : A.A) (x : N.M)) =
+      (homModuleEquiv B N P n f).val
+        ((show N.grading (p + m) from (L.val.action m a).v p (p + m) (by omega) x) : N.M)
+    rw [DifferentialGraded.leftActionTotal_apply A B N L.val m a,
+      totalizeCochain_apply_of_eq B N m p (p + m) rfl (L.val.action m a) x]
     rfl
 
 private theorem homogeneousEquiv_val_congr (H : HomModuleData A B N P L) {i j : ℤ} (h : i = j)
-    (f : H.module.grading i) (g : H.module.grading j) (hfg : f.1 = g.1) :
-    (H.homogeneousEquiv i f).1 = (H.homogeneousEquiv j g).1 := by
+    (f : H.module.grading i) (g : H.module.grading j) (hfg : f.val = g.val) :
+    (H.homogeneousEquiv i f).val = (H.homogeneousEquiv j g).val := by
   subst j
   obtain rfl : f = g := Subtype.ext hfg
   rfl
@@ -517,10 +518,10 @@ theorem shiftHomModuleIso (k : ℤ) :
       (Hk : HomModuleData A B N (shift P k) L)
       (e : shift H.module k ≅ Hk.module),
       ∀ (n p : ℤ) (f : (shift H.module k).grading n) (x : N.grading p),
-        ((Hk.homogeneousEquiv n (e.hom.gradedMap n f)).1 x : P.M) =
+        ((Hk.homogeneousEquiv n (e.hom.gradedMap n f)).val x : P.M) =
           (H.homogeneousEquiv (n + k)
-            ⟨(f.1 : H.module.M), by
-              simpa only [shift_grading] using f.property⟩).1 x := by
+            ⟨(f.val : H.module.M), by
+              simpa only [shift_grading] using f.property⟩).val x := by
   classical
   let H : HomModuleData A B N P L := homModuleData A B N P L
   let Hk : HomModuleData A B N (shift P k) L :=
@@ -536,18 +537,18 @@ theorem shiftHomModuleIso (k : ℤ) :
             ((homogeneousMapShiftEquiv (M := P) k n).symm (H.homogeneousEquiv (n + k) f)))
         rw [homogeneousMapShiftEquiv_differential, LinearEquiv.apply_symm_apply]
         apply Subtype.ext
-        change (H.homogeneousEquiv (n + 1 + k) ⟨k.negOnePow • H.module.d f, _⟩).1 =
+        change (H.homogeneousEquiv (n + 1 + k) ⟨k.negOnePow • H.module.d f, _⟩).val =
           (DifferentialGraded.gradedSign R k •
-            homogeneousMapDifferential B (H.homogeneousEquiv (n + k) f)).1
+            homogeneousMapDifferential B (H.homogeneousEquiv (n + k) f)).val
         calc
           _ = (H.homogeneousEquiv (n + k + 1)
-              ((k.negOnePow : ℤ) • H.module.gradedDifferential (n + k) f)).1 := by
+              ((k.negOnePow : ℤ) • H.module.gradedDifferential (n + k) f)).val := by
             apply homogeneousEquiv_val_congr A B N P L H (by omega)
             rfl
           _ = _ := by
             rw [map_zsmul, H.map_d]
             change (k.negOnePow : ℤ) •
-              (homogeneousMapDifferential B (H.homogeneousEquiv (n + k) f)).1 = _
+              (homogeneousMapDifferential B (H.homogeneousEquiv (n + k) f)).val = _
             rw [← Int.cast_smul_eq_zsmul R, DifferentialGraded.intCast_negOnePow]
             rfl
       map_smul := by
@@ -558,24 +559,24 @@ theorem shiftHomModuleIso (k : ℤ) :
               ⟨MulOpposite.op (a : A.A) • (f : H.module.M), by
                 simpa [add_assoc, add_comm, add_left_comm] using
                   H.module.smul_mem (n + k) m (f : H.module.M) (a : A.A)
-                    f.property a.property⟩)).1 x =
-          ((homogeneousMapShiftEquiv (M := P) k n).symm (H.homogeneousEquiv (n + k) f)).1
+                    f.property a.property⟩)).val x =
+          ((homogeneousMapShiftEquiv (M := P) k n).symm (H.homogeneousEquiv (n + k) f)).val
             ((show N.grading (p + m) from
-              (L.1.action m a).v p (p + m) (by omega) x) : N.M)
+              (L.val.action m a).v p (p + m) (by omega) x) : N.M)
         simp only [homogeneousMapShiftEquiv_symm_val]
         calc
           _ = (H.homogeneousEquiv (n + k + m)
               ⟨MulOpposite.op (a : A.A) • (f : H.module.M),
-                H.module.smul_mem (n + k) m _ _ f.property a.property⟩).1 x := by
+                H.module.smul_mem (n + k) m _ _ f.property a.property⟩).val x := by
             congr 1
             apply homogeneousEquiv_val_congr A B N P L H (by omega)
             rfl
           _ = _ := H.map_smul (n + k) m p f a x }
   refine ⟨H, Hk, Iso.refl _, ?_⟩
   intro n p f x
-  change (Hk.homogeneousEquiv n ((Iso.refl (shift H.module k)).hom.gradedMap n f)).1 x =
+  change (Hk.homogeneousEquiv n ((Iso.refl (shift H.module k)).hom.gradedMap n f)).val x =
     (H.homogeneousEquiv (n + k)
-      ⟨(f.1 : H.module.M), by simpa only [shift_grading] using f.property⟩).1 x
+      ⟨(f.val : H.module.M), by simpa only [shift_grading] using f.property⟩).val x
   simp only [Hk, LinearEquiv.trans_apply, homogeneousMapShiftEquiv_symm_val]
   rfl
 

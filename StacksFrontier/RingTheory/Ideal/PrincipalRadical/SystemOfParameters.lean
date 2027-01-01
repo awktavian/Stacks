@@ -142,13 +142,13 @@ private theorem exists_isSystemOfParameters_cons_mem_maximalIdeal
     rw [← hqmax] at this
     exact (Ideal.mem_map_iff_of_surjective q Ideal.Quotient.mk_surjective).mp this
   choose lift hlift_mem hlift_q using hy_lift
-  let gs := ys.attach.map fun y ↦ lift y.1 y.2
+  let gs := ys.attach.map fun y ↦ lift y.val y.property
   have hmap : gs.map q = ys := by simp [gs, hlift_q]
   refine ⟨gs, by simp [gs, hyslen], ?_, ?_⟩
   · intro g hg
     simp only [gs, List.mem_map, List.mem_attach] at hg
     obtain ⟨y, -, rfl⟩ := hg
-    exact hlift_mem y.1 y.2
+    exact hlift_mem y.val y.property
   · constructor
     · rw [Ideal.ofList_cons]
       have hker : RingHom.ker q ≤ Ideal.span {f} ⊔ Ideal.ofList gs := by

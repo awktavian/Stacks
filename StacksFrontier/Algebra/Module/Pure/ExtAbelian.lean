@@ -86,12 +86,7 @@ def injectiveResolutionOfPure {N : ModuleCat.{v} A} {I : CochainComplex (ModuleC
             hI.exact_zero hI.baseChange_exact_zero,
             hmono _ hI.universallyInjective_augmentation⟩
         exact ShortComplex.isoMk (Iso.refl _) (Iso.refl _) (Iso.refl _)
-          (by simp only [Functor.mapHomologicalComplex_obj_X, Functor.mapHomologicalComplex_obj_d,
-                CochainComplex.fromSingle₀Equiv, Equiv.symm_mk, Equiv.coe_fn_mk, ModuleCat.of_coe,
-                Iso.refl_hom, HomologicalComplex.shortComplexFunctor'_map_τ₂,
-                HomologicalComplex.mkHomFromSingle_f, CochainComplex.single₀_obj_zero,
-                CochainComplex.single₀ObjXSelf, Category.id_comp]
-              exact (Category.id_comp _).trans (Category.comp_id _).symm)
+          (by simp [CochainComplex.fromSingle₀Equiv, CochainComplex.single₀ObjXSelf])
           ((Category.id_comp _).trans (Category.comp_id _).symm)
       all_goals first | rfl |
         exact HomologicalComplex.shape ((T.mapHomologicalComplex _).obj I) 0 0 (by decide)
@@ -154,16 +149,16 @@ variable [HasExt.{w} C] (hT : T.FullyFaithful)
 
 /-- A cocycle of `Hom_A(M, Iᐧ)` in degree `n`, read as a morphism of modules `M ⟶ Iⁿ`. -/
 def cocycleHom (n : ℕ) (f : LinearMap.ker ((homComplex M I).d n (n + 1)).hom) : M ⟶ I.X n :=
-  ModuleCat.ofHom (show M →ₗ[A] I.X n from f.1)
+  ModuleCat.ofHom (show M →ₗ[A] I.X n from f.val)
 
 /-- The underlying linear map of `Module.cocycleHom n f` is the cocycle `f` itself. -/
 lemma cocycleHom_hom (n : ℕ) (f : LinearMap.ker ((homComplex M I).d n (n + 1)).hom) :
-    (cocycleHom n f).hom = (show M →ₗ[A] I.X n from f.1) := rfl
+    (cocycleHom n f).hom = (show M →ₗ[A] I.X n from f.val) := rfl
 
 /-- A cocycle of `Hom_A(M, Iᐧ)` is killed by the differential of `Iᐧ`. -/
 lemma cocycleHom_comp_d (n : ℕ) (f : LinearMap.ker ((homComplex M I).d n (n + 1)).hom) :
     cocycleHom n f ≫ I.d n (n + 1) = 0 :=
-  ModuleCat.hom_ext ((LinearMap.congr_fun (homComplex_d (↑M) I n) f.1).symm.trans f.2)
+  ModuleCat.hom_ext ((LinearMap.congr_fun (homComplex_d (↑M) I n) f.val).symm.trans f.property)
 
 /-- `Module.cocycleHom n` sends a sum of cocycles to the sum of the morphisms. -/
 lemma cocycleHom_add (n : ℕ) (f g : LinearMap.ker ((homComplex M I).d n (n + 1)).hom) :
@@ -233,7 +228,7 @@ cochain `M → Iⁿ⁻¹`; in degree zero, where the incoming differential of `H
 exactly when `f = 0`. -/
 lemma cyclesToExt_eq_zero_iff (n : ℕ) (f : LinearMap.ker ((homComplex M I).d n (n + 1)).hom) :
     cyclesToExt T hinj hmono hexact hI n f = 0 ↔
-      ∃ y : (homComplex M I).X (n - 1), ((homComplex M I).d (n - 1) n).hom y = f.1 := by
+      ∃ y : (homComplex M I).X (n - 1), ((homComplex M I).d (n - 1) n).hom y = f.val := by
   rw [cyclesToExt_apply]
   cases n with
   | zero =>
@@ -285,7 +280,7 @@ def cocycleLift (M : ModuleCat.{v} A) (I : CochainComplex (ModuleCat.{v} A) ℕ)
   (homComplex M I).liftCycles (cocycleInclusion M I n) (n + 1) (by simp) (by
       apply ModuleCat.hom_ext
       ext f
-      exact f.2)
+      exact f.property)
 
 /-- `Module.cocycleLift` followed by the inclusion of the cycles is the inclusion of the
 cocycles. -/
@@ -412,7 +407,7 @@ lemma cocycleClass_naturality_right (M : ModuleCat.{v} A)
 lemma cocycleClass_eq_zero_iff (M : ModuleCat.{v} A) (I : CochainComplex (ModuleCat.{v} A) ℕ)
     (n : ℕ) (f : LinearMap.ker ((homComplex M I).d n (n + 1)).hom) :
     (cocycleClass M I n).hom f = 0 ↔
-      ∃ y : (homComplex M I).X (n - 1), ((homComplex M I).d (n - 1) n).hom y = f.1 := by
+      ∃ y : (homComplex M I).X (n - 1), ((homComplex M I).d (n - 1) n).hom y = f.val := by
   rw [← (homologyAddEquivQuotient M I n).map_eq_zero_iff, homologyAddEquivQuotient_cocycleClass]
   exact (Submodule.Quotient.mk_eq_zero _).trans
     ⟨fun ⟨y, hy⟩ ↦ ⟨y, congrArg Subtype.val hy⟩, fun ⟨y, hy⟩ ↦ ⟨y, Subtype.ext hy⟩⟩

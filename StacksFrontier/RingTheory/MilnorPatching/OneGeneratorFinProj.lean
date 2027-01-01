@@ -112,8 +112,8 @@ to those subcategories: an object is sent to the same pair of objects, with its 
 isomorphism read in the full subcategory on `S`. -/
 def categoricalPullbackFullSubcategoryFunctor :
     (categoricalPullbackProperty F G P Q).FullSubcategory ⥤
-      CategoricalPullback (ObjectProperty.lift S (P.ι ⋙ F) (fun a ↦ hF a.1 a.2))
-        (ObjectProperty.lift S (Q.ι ⋙ G) (fun c ↦ hG c.1 c.2)) where
+      CategoricalPullback (ObjectProperty.lift S (P.ι ⋙ F) (fun a ↦ hF a.obj a.property))
+        (ObjectProperty.lift S (Q.ι ⋙ G) (fun c ↦ hG c.obj c.property)) where
   obj X :=
     { fst := ⟨X.obj.fst, X.property.1⟩
       snd := ⟨X.obj.snd, X.property.2⟩
@@ -143,8 +143,8 @@ lemma categoricalPullbackFullSubcategoryFunctor_obj_iso_hom_hom
 object of the categorical pullback of the restricted functors is the same pair of objects
 together with the image in the ambient category of its structural isomorphism. -/
 def categoricalPullbackFullSubcategoryInverse :
-    CategoricalPullback (ObjectProperty.lift S (P.ι ⋙ F) (fun a ↦ hF a.1 a.2))
-        (ObjectProperty.lift S (Q.ι ⋙ G) (fun c ↦ hG c.1 c.2)) ⥤
+    CategoricalPullback (ObjectProperty.lift S (P.ι ⋙ F) (fun a ↦ hF a.obj a.property))
+        (ObjectProperty.lift S (Q.ι ⋙ G) (fun c ↦ hG c.obj c.property)) ⥤
       (categoricalPullbackProperty F G P Q).FullSubcategory where
   obj X :=
     { obj :=
@@ -165,8 +165,8 @@ an object of each of the two full subcategories together with an isomorphism bet
 images, read either in the ambient category or in the full subcategory on the target property. -/
 def categoricalPullbackFullSubcategoryEquiv :
     (categoricalPullbackProperty F G P Q).FullSubcategory ≌
-      CategoricalPullback (ObjectProperty.lift S (P.ι ⋙ F) (fun a ↦ hF a.1 a.2))
-        (ObjectProperty.lift S (Q.ι ⋙ G) (fun c ↦ hG c.1 c.2)) :=
+      CategoricalPullback (ObjectProperty.lift S (P.ι ⋙ F) (fun a ↦ hF a.obj a.property))
+        (ObjectProperty.lift S (Q.ι ⋙ G) (fun c ↦ hG c.obj c.property)) :=
   .mk (categoricalPullbackFullSubcategoryFunctor F G P Q S hF hG)
     (categoricalPullbackFullSubcategoryInverse F G P Q S hF hG) (Iso.refl _) (Iso.refl _)
 
@@ -230,7 +230,7 @@ theorem extensionOfScalarsToPullback_iso_hom_one_tmul
       ((extendScalarsComp.{u, u, u, u} toB BtoA).hom.app M
         ((1 : R₃) ⊗ₜ[R₀, BtoA.comp toB] x)) = (1 : R₃) ⊗ₜ[R₀, BtoA.comp toB] x :=
     ((extendScalarsComp.{u, u, u, u} toB BtoA).app M).toLinearEquiv.symm_apply_apply _
-  show ((extendScalarsComp.{u, u, u, u} toB BtoA).inv.app M ≫
+  change ((extendScalarsComp.{u, u, u, u} toB BtoA).inv.app M ≫
       (eqToIso (congrArg ModuleCat.extendScalars comm)).hom.app M ≫
       (extendScalarsComp.{u, u, u, u} toA' A'toA).hom.app M)
       ((extendScalarsComp.{u, u, u, u} toB BtoA).hom.app M

@@ -6,6 +6,7 @@ public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.RingedToposModules
 public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.ToposPullbackFree
 public import Mathlib.CategoryTheory.Sites.LocallyInjective
 public import Mathlib.CategoryTheory.Limits.Constructions.EpiMono
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # A square-zero ideal of sheaves of modules, read through a transport

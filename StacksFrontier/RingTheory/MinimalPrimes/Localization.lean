@@ -57,7 +57,7 @@ namespace minimalPrimes
 /-- A minimal prime ideal is prime. -/
 instance isPrime_coe {A : Type u} [CommRing A] (q : minimalPrimes A) :
     (q : Ideal A).IsPrime :=
-  q.2.1.1
+  q.property.1.1
 
 /-- The product of the residue fields of the minimal primes of a commutative ring. -/
 abbrev residueFieldProduct (A : Type u) [CommRing A] : Type u :=
@@ -101,11 +101,11 @@ include p in
 minimal prime of `R`. -/
 lemma under_mem_minimalPrimes_of_isLocalization (q : minimalPrimes A) :
     Ideal.under R (q : Ideal A) ∈ minimalPrimes R :=
-  (PrimeSpectrum.minimalPrimesLocalizationEquivMinimalPrimesBelow R p A q).2.1
+  (PrimeSpectrum.minimalPrimesLocalizationEquivMinimalPrimesBelow R p A q).property.1
 
 /-- The contraction to `R` of a minimal prime of `A` is contained in `p`. -/
 lemma under_le (q : minimalPrimes A) : Ideal.under R (q : Ideal A) ≤ p :=
-  (PrimeSpectrum.minimalPrimesLocalizationEquivMinimalPrimesBelow R p A q).2.2
+  (PrimeSpectrum.minimalPrimesLocalizationEquivMinimalPrimesBelow R p A q).property.2
 
 include p in
 /-- Contraction to `R` is injective on the minimal primes of `A`. -/
@@ -217,7 +217,7 @@ theorem isLocalization_residueFieldProduct (u : minimalPrimes A → ι)
   rw [isLocalization_iff]
   refine ⟨?_, ?_, ?_⟩
   · intro y
-    obtain ⟨s, hs, hy⟩ := y.2
+    obtain ⟨s, hs, hy⟩ := y.property
     rw [Pi.isUnit_iff]
     intro q
     rw [halg, localizationResidueFieldProductHom_apply, ← hy]

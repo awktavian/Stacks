@@ -64,16 +64,16 @@ lemma koszulBaseChange_exteriorBasis (j : ℕ) (s : {s : Finset E // s.card = j}
         (ι := E)).exteriorPower j s := by
   have h1 : koszulBaseChange A E j
         ⟨ExteriorAlgebra.ιMulti (MvPolynomial E A) j
-            (fun k => Finsupp.single (s.1.orderEmbOfFin s.2 k) (1 : MvPolynomial E A)),
+            (fun k => Finsupp.single (s.val.orderEmbOfFin s.property k) (1 : MvPolynomial E A)),
           Koszul.ιMulti_mem j _⟩ =
       ⟨ExteriorAlgebra.ιMulti (MvPolynomial E (MvPolynomial E A)) j
           (coeffFinsuppMap A E ∘
-            fun k => Finsupp.single (s.1.orderEmbOfFin s.2 k) (1 : MvPolynomial E A)),
+            fun k => Finsupp.single (s.val.orderEmbOfFin s.property k) (1 : MvPolynomial E A)),
         Koszul.ιMulti_mem j _⟩ :=
     Koszul.baseChangeMap_mk (coeffFinsuppMap A E) j _ _
   have h2 : (coeffFinsuppMap A E ∘
-        fun k => Finsupp.single (s.1.orderEmbOfFin s.2 k) (1 : MvPolynomial E A)) =
-      fun k : Fin j => Finsupp.single (s.1.orderEmbOfFin s.2 k)
+        fun k => Finsupp.single (s.val.orderEmbOfFin s.property k) (1 : MvPolynomial E A)) =
+      fun k : Fin j => Finsupp.single (s.val.orderEmbOfFin s.property k)
         (1 : MvPolynomial E (MvPolynomial E A)) := by
     funext k
     exact coeffFinsuppMap_single_one A E _
@@ -352,8 +352,8 @@ lemma relKoszulCompareEquiv_chain
       - (x ⊗ₜ[MvPolynomial E A] (toRelKoszulTerm A E V j
         ((koszulBaseChange A E j (Koszul.d (variableKoszulDual A E) j ω))
           ⊗ₜ[MvPolynomial E A] v))) := by
-    rw [relKoszulDiff_tmul, koszul_d_variableKoszulDual_eq, TensorProduct.sub_tmul, map_sub,
-      htsub, hvanish, zero_sub, koszulBaseChange_d]
+    rw [relKoszulDiff_tmul, koszul_d_variableKoszulDual_eq, TensorProduct.sub_tmul,
+      AddEquiv.map_sub, htsub, hvanish, zero_sub, koszulBaseChange_d]
   exact ((congrArg (LinearMap.lTensor X (((ModuleCat.restrictScalars (diagShift A E)).map
         (ModuleCat.ofHom (relKoszulDiff A E V j))).hom))
       (relKoszulCompareEquiv_tmul A E V X (j + 1) x ω v)).trans

@@ -120,7 +120,7 @@ public theorem completedCotangent_isAdicComplete
   have hsep : ⨅ n : ℕ, B.adicIdeal ^ n • (⊤ : Submodule B.carrier
       P.extension.Cotangent) = ⊥ :=
     Ideal.iInf_pow_smul_eq_bot_of_le_jacobson B.adicIdeal
-      (IsAdicComplete.le_jacobson_bot B.adicIdeal)
+      (IsAdicComplete.le_jacobson B.adicIdeal)
   exact isAdicComplete_of_iInf_smul_eq_bot B.adicIdeal hsep
 
 /-- Two `A`-derivations from `P.completedPolynomialRing` into a Hausdorff topological ring `S`
@@ -1313,7 +1313,7 @@ public theorem completedCotangent_iInf_coefficient_pow
   have hsepB : ⨅ n : ℕ, B.adicIdeal ^ n •
       (⊤ : Submodule B.carrier P.extension.Cotangent) = ⊥ :=
     Ideal.iInf_pow_smul_eq_bot_of_le_jacobson B.adicIdeal
-      (IsAdicComplete.le_jacobson_bot B.adicIdeal)
+      (IsAdicComplete.le_jacobson B.adicIdeal)
   have hfil (n : ℕ) :
       (B.adicIdeal ^ n • (⊤ : Submodule B.carrier P.extension.Cotangent)).restrictScalars A =
         I ^ n • (⊤ : Submodule A P.extension.Cotangent) := by

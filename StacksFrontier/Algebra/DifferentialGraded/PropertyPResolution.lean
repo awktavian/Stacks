@@ -282,7 +282,7 @@ private lemma directSumGrading_isInternal {A : DGAlgebra.{u, v} R}
   have hbij : ∀ i, Function.Bijective (DirectSum.coeAddMonoidHom (N i).grading) :=
     fun i => hN i
   let pdeg : ∀ (i : ι) (n : ℤ), ↥(DGModule.directSumGrading N n) →+ ↥((N i).grading n) := fun i n =>
-    { toFun := fun w => ⟨(w : ⨁ j, (N j).carrier) i, w.2 i⟩
+    { toFun := fun w => ⟨(w : ⨁ j, (N j).carrier) i, w.property i⟩
       map_zero' := by apply Subtype.ext; simp
       map_add' := by intro a b; apply Subtype.ext; simp }
   let proj : ∀ i, (⨁ n, ↥(DGModule.directSumGrading N n)) →+ (⨁ n, ↥((N i).grading n)) := fun i =>
@@ -335,7 +335,7 @@ private lemma directSumGrading_isInternal {A : DGAlgebra.{u, v} R}
               by
                 intro k
                 by_cases hjk : j = k
-                · subst hjk; rw [DirectSum.of_eq_same]; exact c.2
+                · subst hjk; rw [DirectSum.of_eq_same]; exact c.property
                 · rw [DirectSum.of_eq_of_ne _ _ _ (Ne.symm hjk)]; exact AddSubgroup.zero_mem _⟩
             map_zero' := by apply Subtype.ext; simp
             map_add' := by

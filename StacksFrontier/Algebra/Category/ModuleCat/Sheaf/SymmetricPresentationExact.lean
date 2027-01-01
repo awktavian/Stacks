@@ -370,7 +370,7 @@ theorem symmetricPowerStalkEquiv_symComplex_f_germ (k : ℕ) (x : ↥X) (U : Ope
         ∏ i : Fin k, SymmetricAlgebra.ι ↑(TopCat.Presheaf.stalk Osharp.obj x)
           ↑(TopCat.Presheaf.stalk M₁.val.presheaf x)
           (TopCat.Presheaf.germ M₁.val.presheaf U x hx (s i)) := by
-  refine Eq.trans (congrArg (fun t => (symmetricPowerStalkEquiv A' ι hA' (k + 1) x t).1)
+  refine Eq.trans (congrArg (fun t => (symmetricPowerStalkEquiv A' ι hA' (k + 1) x t).val)
     (stalkMapL_symComplex_f_germ ι κ hA' hB' q p hqp k x U hx m s s' hs0 hs)) ?_
   refine Eq.trans (symmetricPowerStalkEquiv_germ_homogeneousProd A' ι hA' (k + 1) x U hx s') ?_
   refine Eq.trans (Fin.prod_univ_succ fun i => SymmetricAlgebra.ι
@@ -430,7 +430,7 @@ theorem symmetricPowerStalkEquiv_symComplex_f_comp (k : ℕ) (x : ↥X) :
       (symTensorStalkEquiv ι hA' k x).symm_apply_eq.2
         (symTensorStalkEquiv_germ ι hA' k x U hx mm ss).symm
     refine Subtype.ext (Eq.trans (congrArg (fun y => (symmetricPowerStalkEquiv A' ι hA' (k + 1) x
-        (PresheafOfModules.stalkMapL x (valHom (symComplex ι κ hA' hB' q p hqp k).f) y)).1)
+        (PresheafOfModules.stalkMapL x (valHom (symComplex ι κ hA' hB' q p hqp k).f) y)).val)
       hsymm) ?_)
     refine Eq.trans (symmetricPowerStalkEquiv_symComplex_f_germ ι κ hA' hB' q p hqp k x U hx
       mm ss (Fin.cons (q.val.app (op U) mm) ss) (Fin.cons_zero _ _)

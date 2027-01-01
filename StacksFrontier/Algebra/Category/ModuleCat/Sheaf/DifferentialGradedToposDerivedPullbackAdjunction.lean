@@ -53,10 +53,10 @@ namespace SheafOfModules.DifferentialGradedModule
 
 attribute [local instance] Stacks.TensorSheafWorld.monoidalCategory
 
-attribute [local instance] AlgebraicGeometry.RingedTopos.hasSheafCompose_forget₂_ringCat
+attribute [local instance] AlgebraicGeometry.RingedSite.hasSheafCompose_forget₂_ringCat
   quasiIsomorphisms_hasRightCalculusOfFractions_topos
 
-variable {X Y : AlgebraicGeometry.RingedTopos.{u, u, u}} (f : RingedToposHom X Y)
+variable {X Y : AlgebraicGeometry.RingedSite.{u, u, u}} (f : RingedToposHom X Y)
   {A : DifferentialGradedAlgebra.{u, u} (toRingCat X.J X.O)}
   {B : DifferentialGradedAlgebra.{u, u} (toRingCat Y.J Y.O)}
   (φ : B ⟶ toposPushforwardAlgebra (Osharp := X.O) (Psharp := Y.O)
@@ -102,7 +102,7 @@ instance isRightDerivedFunctor_derivedToposPushforward_comp_derivedPullbackRinge
       (quasiIsomorphisms.{u, u, u} A) :=
   Functor.isRightDerivedFunctor_comp_of_coresolutions (quasiIsomorphisms.{u, u, u} A)
     (derivedToposPushforwardUnit f A B φ hφ) (derivedPullbackRingedTopos f φ hφ)
-    (exists_quasiIso_bijective_toDerivedCategory_map (X := X.toRingedSite) A)
+    (exists_quasiIso_bijective_toDerivedCategory_map (X := X) A)
 
 /-- **Stacks Project, Tag 0FTR.** Let `(f, f♯) : (Sh(C), O_C) ⟶ (Sh(D), O_D)` be a morphism of
 ringed topoi, let `A` be a differential graded `O_C`-algebra, let `B` be a differential graded

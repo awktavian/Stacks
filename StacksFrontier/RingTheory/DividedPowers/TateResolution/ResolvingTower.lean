@@ -93,7 +93,7 @@ public theorem limitBoundary_rungVar (k : ℕ)
     ruleBoundary ρ ⟨k, cast (towerLimit_eq k).symm x⟩ =
       towerComparison R P (ruleIdx R P ρ) k
         (ρ.bdry (towerIndices (ruleIdx R P ρ) k) (rungBoundary ρ k) (rungBoundary_mem ρ k)
-          k x.down.1) := by
+          k x.down.val) := by
   change towerComparison R P (ruleIdx R P ρ) (k + 1)
       (towerBoundary R P (ruleIdx R P ρ) (ruleBdry R P ρ) (ruleBdry_mem R P ρ) (k + 1)
         ⟨k, cast (towerIndices_succ_self k).symm x⟩) = _
@@ -121,8 +121,8 @@ public theorem exists_grade_succ_chosenDifferential_eq (k : ℕ) (c : ℕ → P)
     (y : (chosenPresentation R P (towerIndices (ruleIdx R P ρ) k)).A)
     (hy : y = ∑ i : Fin (ρ.size (towerIndices (ruleIdx R P ρ) k) (rungBoundary ρ k)
         (rungBoundary_mem ρ k) k),
-      (chosenPresentation R P (towerIndices (ruleIdx R P ρ) k)).coefficient (c i.1) *
-        ρ.bdry (towerIndices (ruleIdx R P ρ) k) (rungBoundary ρ k) (rungBoundary_mem ρ k) k i.1) :
+      (chosenPresentation R P (towerIndices (ruleIdx R P ρ) k)).coefficient (c i.val) *
+        ρ.bdry (towerIndices (ruleIdx R P ρ) k) (rungBoundary ρ k) (rungBoundary_mem ρ k) k i.val) :
     ∃ z : (ruleAlgebra ρ).A, z ∈ (ruleAlgebra ρ).grade (k + 1) ∧
       (ruleAlgebra ρ).chosenDifferential (ruleBoundary ρ) (ruleBoundary_mem ρ) z =
         towerComparison R P (ruleIdx R P ρ) k y := by
@@ -132,7 +132,7 @@ public theorem exists_grade_succ_chosenDifferential_eq (k : ℕ) (c : ℕ → P)
     ⟨k, cast (towerLimit_eq k).symm
       (ULift.up (Fin.cast (size_towerBoundary R P ρ k) i))⟩ with hja
   obtain ⟨hmem, hdiff⟩ := (ruleAlgebra ρ).chosenDifferential_sum_coefficient_mul_gen
-    (ruleBoundary ρ) (ruleBoundary_mem ρ) Finset.univ (fun i : Fin M => c i.1) ja k
+    (ruleBoundary ρ) (ruleBoundary_mem ρ) Finset.univ (fun i : Fin M => c i.val) ja k
     (fun _ => rfl)
   refine ⟨_, hmem, ?_⟩
   rw [hdiff, hy, map_sum]
@@ -183,7 +183,7 @@ public structure IsResolvingRule : Prop where
     (∀ n : ℕ, Finite (f n)) → ∀ p : P, φ p = 0 →
     ∃ c : ℕ → P, (chosenPresentation.{u, v, w} R P f).coefficient p =
       ∑ i : Fin (ρ.size f b hb 0),
-        (chosenPresentation.{u, v, w} R P f).coefficient (c i.1) * ρ.bdry f b hb 0 i.1
+        (chosenPresentation.{u, v, w} R P f).coefficient (c i.val) * ρ.bdry f b hb 0 i.val
   /-- The boundaries prescribed in a positive degree span the cycles of that degree. -/
   span_pos : ∀ (f : ℕ → Type (max u v w))
     (b : (Σ n : ℕ, f n) → (chosenPresentation.{u, v, w} R P f).A)
@@ -193,7 +193,7 @@ public structure IsResolvingRule : Prop where
     y ∈ (chosenPresentation.{u, v, w} R P f).grade k →
     (chosenPresentation.{u, v, w} R P f).chosenDifferential b hb y = 0 →
     ∃ c : ℕ → P, y = ∑ i : Fin (ρ.size f b hb k),
-      (chosenPresentation.{u, v, w} R P f).coefficient (c i.1) * ρ.bdry f b hb k i.1
+      (chosenPresentation.{u, v, w} R P f).coefficient (c i.val) * ρ.bdry f b hb k i.val
 
 /-- **A resolving rule makes the limiting boundary of its tower a resolving boundary.** This is
 `IsResolvingBoundary` for the algebra on the limiting family, spelled out, so the whole of the
@@ -231,7 +231,7 @@ public theorem isResolvingBoundary_limitBoundary (h : IsResolvingRule ρ φ) :
       (limitBoundary_towerEmbed R P (ruleIdx R P ρ) (ruleBdry R P ρ)
         (ruleBdry_mem R P ρ) n) _).mpr
       (h.cycle (towerIndices (ruleIdx R P ρ) n) (rungBoundary ρ n) (rungBoundary_mem ρ n)
-        n x.down.1)
+        n x.down.val)
   · intro a ha1 ha2 ha3
     have hzero : ∀ j : Σ n : ℕ, towerLimit (ruleIdx R P ρ) n, j.1 = 0 →
         a (ruleBoundary ρ j) = 0 := by
@@ -239,7 +239,7 @@ public theorem isResolvingBoundary_limitBoundary (h : IsResolvingRule ρ φ) :
       subst hn
       obtain ⟨x, hxv⟩ := hrep 0 v
       obtain ⟨p, hp0, hpe⟩ := h.kernel (towerIndices (ruleIdx R P ρ) 0) (rungBoundary ρ 0)
-        (rungBoundary_mem ρ 0) x.down.1
+        (rungBoundary_mem ρ 0) x.down.val
       rw [hxv, limitBoundary_rungVar ρ 0 x, hpe, towerComparison_coefficient ρ 0 p, ha1 p,
         hp0]
     refine ⟨fun x => (ruleAlgebra ρ).augmentation_chosenDifferential_eq_zero (ruleBoundary ρ)

@@ -426,7 +426,7 @@ private theorem surjective_of_range_le
     Function.Surjective t := by
   obtain ⟨d, hd⟩ := exists_comp_imageInclusion_eq_id H
   intro x
-  have hx : (d x).1 = x := congrArg (fun q : B'' ⟶ B'' ↦ q x) hd
+  have hx : (d x).val = x := congrArg (fun q : B'' ⟶ B'' ↦ q x) hd
   rw [← hx]
   exact (sup_le hl hr) (d x).property
 
@@ -497,7 +497,7 @@ public theorem dividedPowerIdeal_surjective_of_isPushout
       ∃ x : (Ideal.map Algebra.TensorProduct.includeLeftRingHom B.ideal +
           Ideal.map Algebra.TensorProduct.includeRight.toRingHom B'.ideal :
             Ideal (B ⊗[A] B')),
-        canonicalTensorProductHom f g h h' H.w x.1 = y.1 := by
+        canonicalTensorProductHom f g h h' H.w x.val = y.val := by
   let : Algebra A B := f.toRingHom.toAlgebra
   let : Algebra A B' := g.toRingHom.toAlgebra
   let φ := canonicalTensorProductHom f g h h' H.w
@@ -516,20 +516,20 @@ public theorem dividedPowerIdeal_surjective_of_isPushout
     · rintro z ⟨b, rfl⟩
       exact ⟨Algebra.TensorProduct.includeRight.toRingHom b, by rw [← hright]; rfl⟩
   intro y
-  have hy : y.1 ∈ B.ideal.map h.toRingHom ⊔ B'.ideal.map h'.toRingHom := by
+  have hy : y.val ∈ B.ideal.map h.toRingHom ⊔ B'.ideal.map h'.toRingHom := by
     rw [← map_imageIdeal h h']
-    have hdy : d.toRingHom y.1 ∈ imageIdeal h h' :=
-      d.ideal_comp (Ideal.mem_map_of_mem d.toRingHom y.2)
+    have hdy : d.toRingHom y.val ∈ imageIdeal h h' :=
+      d.ideal_comp (Ideal.mem_map_of_mem d.toRingHom y.property)
     have hm := Ideal.mem_map_of_mem (imageInclusionRingHom h h') hdy
-    have q := DFunLike.congr_fun (congrArg DividedPowers.DPMorphism.toRingHom hd) y.1
+    have q := DFunLike.congr_fun (congrArg DividedPowers.DPMorphism.toRingHom hd) y.val
     change (imageInclusionRingHom h h')
-      (d.toRingHom y.1) = y.1 at q
+      (d.toRingHom y.val) = y.val at q
     rw [← q]
     exact hm
-  have hideal : y.1 ∈ (Ideal.map Algebra.TensorProduct.includeLeftRingHom B.ideal +
+  have hideal : y.val ∈ (Ideal.map Algebra.TensorProduct.includeLeftRingHom B.ideal +
       Ideal.map Algebra.TensorProduct.includeRight.toRingHom B'.ideal).map φ := by
     rw [add_eq_sup, Ideal.map_sup, Ideal.map_map, Ideal.map_map]
-    change y.1 ∈ B.ideal.map (φ.comp Algebra.TensorProduct.includeLeftRingHom) ⊔
+    change y.val ∈ B.ideal.map (φ.comp Algebra.TensorProduct.includeLeftRingHom) ⊔
       B'.ideal.map (φ.comp Algebra.TensorProduct.includeRight.toRingHom)
     rwa [hleft, hright]
   obtain ⟨x, hx, hφx⟩ := (Ideal.mem_map_iff_of_surjective φ hφsurj).mp hideal

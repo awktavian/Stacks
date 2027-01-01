@@ -61,7 +61,7 @@ theorem derivedCategoryBPlus_mapDerivedCategory_obj
     DerivedCategoryB.derivedCategoryBPlus (supportModuleProperty A T)
       ((supportModuleProperty A T).ι.mapDerivedCategory.obj
         (DerivedCategory.Plus.ι.obj X)) := by
-  obtain ⟨n₀, hn₀⟩ := X.2
+  obtain ⟨n₀, hn₀⟩ := X.property
   refine ⟨isBoundedBelow_mapDerivedCategory_obj A T _
     ⟨n₀, fun n hn => (DerivedCategory.isGE_iff _ n₀).1 hn₀ n hn⟩, fun i => ?_⟩
   exact (supportModuleProperty A T).prop_of_iso

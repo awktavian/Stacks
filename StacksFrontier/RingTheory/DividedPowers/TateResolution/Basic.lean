@@ -189,7 +189,7 @@ variable {𝒜 : ℕ → Submodule R A} [GradedAlgebra 𝒜] [IsStrictlyGradedCo
 @[implicit_reducible]
 public def dpowOnPositive (γ : DividedPowerStructure 𝒜) (n : ℕ+) :
     positiveEvenPart 𝒜 → positiveEvenPart 𝒜 :=
-  fun x => ⟨γ.dpow n x, γ.dpow_mem n.ne_zero x.2⟩
+  fun x => ⟨γ.dpow n x, γ.dpow_mem n.ne_zero x.property⟩
 
 /-- Coercing a source-domain divided power to the algebra recovers the ambient operation. -/
 @[simp]

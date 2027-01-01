@@ -171,16 +171,16 @@ public noncomputable def completionIdealRepSequence
     (x : completionIdeal I p hp) :
     AdicCompletion.AdicCauchySequence (pAdicIdeal (A := A) p) I :=
   Classical.choose <| AdicCompletion.mk_surjective (pAdicIdeal (A := A) p) I
-    ((completionIdealEquiv I p hp).1.symm x)
+    ((completionIdealEquiv I p hp).val.symm x)
 
 public theorem completionIdealRepSequence_spec
     (hp : IsNilpotent (Ideal.Quotient.mk I (p : A)))
     (x : completionIdeal I p hp) :
     AdicCompletion.mk (pAdicIdeal (A := A) p) I
       (completionIdealRepSequence I p hp x) =
-        ((completionIdealEquiv I p hp).1.symm x) :=
+        ((completionIdealEquiv I p hp).val.symm x) :=
   Classical.choose_spec <| AdicCompletion.mk_surjective (pAdicIdeal (A := A) p) I
-    ((completionIdealEquiv I p hp).1.symm x)
+    ((completionIdealEquiv I p hp).val.symm x)
 
 public theorem completionIdealRepSequence_map_eq
     (hp : IsNilpotent (Ideal.Quotient.mk I (p : A)))
@@ -189,9 +189,9 @@ public theorem completionIdealRepSequence_map_eq
       (AdicCompletion.mk (pAdicIdeal (A := A) p) I
         (completionIdealRepSequence I p hp x)) = x := by
   have hE := congrArg Subtype.val
-    ((completionIdealEquiv I p hp).1.apply_symm_apply x)
+    ((completionIdealEquiv I p hp).val.apply_symm_apply x)
   rw [← completionIdealRepSequence_spec I p hp x] at hE
-  exact ((completionIdealEquiv I p hp).2
+  exact ((completionIdealEquiv I p hp).property
     (AdicCompletion.mk (pAdicIdeal (A := A) p) I
       (completionIdealRepSequence I p hp x))).symm.trans hE
 
@@ -204,7 +204,7 @@ public noncomputable def completedDpowAux
   · by_cases hn : n = 0
     · exact 1
     · let z : completionIdeal I p hp := ⟨x, hx⟩
-      let w : completionIdeal I p hp := (completionIdealEquiv I p hp).1
+      let w : completionIdeal I p hp := (completionIdealEquiv I p hp).val
         (AdicCompletion.mk (pAdicIdeal (A := A) p) I
           (dividedPowerSequenceInIdeal I γ p n hn
             (completionIdealRepSequence I p hp z)))
@@ -257,11 +257,11 @@ public theorem completedDpowAux_one
   let c := completionIdealRepSequence I p hp z
   have hc := completionIdealRepSequence_spec I p hp z
   have hseq := dividedPowerSequenceInIdeal_one I γ p c
-  have hE : (completionIdealEquiv I p hp).1
+  have hE : (completionIdealEquiv I p hp).val
       (AdicCompletion.mk (pAdicIdeal (A := A) p) I
         (dividedPowerSequenceInIdeal I γ p 1 (by norm_num) c)) = z := by
     rw [hseq, hc]
-    exact (completionIdealEquiv I p hp).1.apply_symm_apply z
+    exact (completionIdealEquiv I p hp).val.apply_symm_apply z
   have hv := congrArg Subtype.val hE
   simp [completedDpowAux, hx, z, c, one_ne_zero, hseq, hc]
 
@@ -308,8 +308,8 @@ public theorem completedDpowAux_of
       exact h'.trans (by
         simpa [d] using dividedPowerSequenceInIdeal_constant I γ p n hn xi)
     have heq := congrArg Subtype.val
-      (congrArg (completionIdealEquiv I p hp).1 hconst)
-    have hE := (completionIdealEquiv I p hp).2
+      (congrArg (completionIdealEquiv I p hp).val hconst)
+    have hE := (completionIdealEquiv I p hp).property
       (AdicCompletion.of P I ⟨γ.dpow n x, γ.dpow_mem hn hx⟩)
     rw [hE, AdicCompletion.map_of] at heq
     have hk : completionToQuotient I p hp
@@ -329,7 +329,7 @@ public theorem completedDpowAux_eq_mk
         (dividedPowerSequence I γ p n
           (completionIdealRepSequence I p hp ⟨x, hx⟩)) := by
   classical
-  have h := (completionIdealEquiv I p hp).2
+  have h := (completionIdealEquiv I p hp).property
     (AdicCompletion.mk (pAdicIdeal (A := A) p) I
       (dividedPowerSequenceInIdeal I γ p n hn
         (completionIdealRepSequence I p hp ⟨x, hx⟩)))
@@ -645,7 +645,7 @@ public def IsDividedPowerCompletionLimit
       (pAdicIdeal (A := A) p ^ e ≤ I) ∧
         γ.IsSubDPIdeal (pAdicIdeal (A := A) p ^ e)) : Prop :=
   let P := pAdicIdeal (A := A) p
-  let δhat := (completedDividedPowers I γ p hp).1
+  let δhat := (completedDividedPowers I γ p hp).val
   (∀ e (he : N ≤ e), δhat.IsDPMorphism
       (quotientDividedPowers I γ p e (hlevel e he).1 (hlevel e he).2)
       (AdicCompletion.evalₐ P e).toRingHom) ∧
@@ -749,7 +749,7 @@ public theorem eventually_isDividedPowerCompletionLimit [Fact p.Prime]
   obtain ⟨N, hlevel⟩ := exists_eventual_pAdicDPIdeal I γ p hp
   refine ⟨N, hlevel, ?_⟩
   change (∀ e (he : N ≤ e),
-      ((completedDividedPowers I γ p hp).1).IsDPMorphism
+      ((completedDividedPowers I γ p hp).val).IsDPMorphism
         (quotientDividedPowers I γ p e (hlevel e he).1 (hlevel e he).2)
         (AdicCompletion.evalₐ (pAdicIdeal (A := A) p) e).toRingHom) ∧ _
   refine ⟨fun e he ↦ ⟨?_, fun {n} x hx ↦ ?_⟩, ?_⟩
@@ -773,7 +773,7 @@ public theorem eventually_isDividedPowerCompletionLimit [Fact p.Prime]
       (f e he).ideal_comp (Ideal.mem_map_of_mem _ hb)
     rw [← DFunLike.congr_fun (hproj e he) b] at hmem
     exact mem_completionIdeal_of_eval_mem I p hp e (le_max_right _ _) (gRing b) hmem
-  have hg : δ.IsDPMorphism (completedDividedPowers I γ p hp).1 gRing := by
+  have hg : δ.IsDPMorphism (completedDividedPowers I γ p hp).val gRing := by
     refine ⟨hideal, fun {n} b hb ↦ ?_⟩
     have hgb : gRing b ∈ completionIdeal I p hp := hideal (Ideal.mem_map_of_mem gRing hb)
     apply ext_of_eval_ge (A := A) p N

@@ -124,9 +124,9 @@ private theorem precomp_postcomp_apply (f : M ⟶ N) {P Q : DifferentialGradedMo
     (u : HomogeneousMap B P Q n) (g : (homPresentation N P).module.grading p) :
     (precompModuleHom f Q).toFun
         ((homPostcompHomogeneousMap A B N.rightModule N.leftAction (homPresentation N P)
-          (homPresentation N Q) n u).1 (g : (homPresentation N P).module.M)) =
+          (homPresentation N Q) n u).val (g : (homPresentation N P).module.M)) =
       (homPostcompHomogeneousMap A B M.rightModule M.leftAction (homPresentation M P)
-        (homPresentation M Q) n u).1
+        (homPresentation M Q) n u).val
           ((precompModuleHom f P).toFun (g : (homPresentation N P).module.M)) := by
   rw [homPostcompHomogeneousMap_apply A B N.rightModule N.leftAction (homPresentation N P)
       (homPresentation N Q) n p u g,
@@ -154,9 +154,9 @@ def precompDGNatTrans (f : M ⟶ N) :
     intro z
     change (precompModuleHom f Q).toFun
         ((homPostcompHomogeneousMap A B N.rightModule N.leftAction (homPresentation N P)
-          (homPresentation N Q) n u).1 z) =
+          (homPresentation N Q) n u).val z) =
       (homPostcompHomogeneousMap A B M.rightModule M.leftAction (homPresentation M P)
-        (homPresentation M Q) n u).1 ((precompModuleHom f P).toFun z)
+        (homPresentation M Q) n u).val ((precompModuleHom f P).toFun z)
     induction z using DirectSum.Decomposition.inductionOn (homPresentation N P).module.grading
       with
     | zero => simp only [map_zero]

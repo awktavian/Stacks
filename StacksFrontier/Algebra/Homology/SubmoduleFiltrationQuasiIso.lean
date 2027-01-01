@@ -242,7 +242,7 @@ def shortComplex (k : ℕ) : ShortComplex (CochainComplex (ModuleCat.{v} R) ℤ)
   zero := by
     ext n x
     obtain ⟨x, rfl⟩ := Submodule.mkQ_surjective _ x
-    exact (Submodule.Quotient.mk_eq_zero _).2 x.2
+    exact (Submodule.Quotient.mk_eq_zero _).2 x.property
 
 /-- **The sequence `0 ⟶ gr^kK ⟶ K / F^{k+1}K ⟶ K / F^kK ⟶ 0` is short exact.** -/
 theorem shortExact (k : ℕ) : (F.shortComplex k).ShortExact := by

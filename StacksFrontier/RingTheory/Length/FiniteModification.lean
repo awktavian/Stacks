@@ -275,16 +275,6 @@ theorem length_le_length_restrictScalars (A : Type*) [Ring A] (R : Type*) [Ring 
   rw [← WithBot.coe_le_coe, Module.coe_length, Module.coe_length]
   exact Order.krullDim_le_of_orderEmbedding (Submodule.restrictScalarsEmbedding A R M)
 
-/-- A unit has order of vanishing zero: the quotient by the unit ideal is trivial. Kept private
-because `Stacks.Chow.ord_eq_zero_of_isUnit`
-(`StacksFrontier/AlgebraicGeometry/Chow/KeyLemma/TameSymbolOrder.lean`) is the same statement, one
-`omit` away from this generality; a second public copy would be dedup debt, and importing a
-`Chow` module into `RingTheory` to reuse it would invert the layering. -/
-private theorem ord_eq_zero_of_isUnit {R : Type u} [CommRing R] {x : R} (hx : IsUnit x) :
-    Ring.ord R x = 0 := by
-  rw [Ring.ord, Ideal.span_singleton_eq_top.mpr hx]
-  simp [Module.length_eq_zero]
-
 /-- **The length identity behind Stacks 0EAT.** For a one-dimensional Noetherian local ring `A`
 and a finite ring extension `A ⊆ B` with `B / A` annihilated by a power of `𝔪` and `𝔪` not an
 associated prime of `B`, the order of vanishing of a nonzerodivisor `a` of `A` is the sum over
@@ -311,9 +301,9 @@ theorem ord_eq_sum_finrank_mul_ord
             (algebraMap A (Localization.AtPrime q.asIdeal) a) := by
   classical
   by_cases hu : IsUnit a
-  · rw [ord_eq_zero_of_isUnit hu]
+  · rw [Ring.ord_of_isUnit hu]
     refine (Finset.sum_eq_zero fun q _ => ?_).symm
-    rw [ord_eq_zero_of_isUnit (hu.map (algebraMap A (Localization.AtPrime q.asIdeal))), mul_zero]
+    rw [Ring.ord_of_isUnit (hu.map (algebraMap A (Localization.AtPrime q.asIdeal))), mul_zero]
   have ham : a ∈ maximalIdeal A := (mem_maximalIdeal a).mpr hu
   obtain ⟨n, hn⟩ := hquot
   have haB : IsSMulRegular B a := isSMulRegular_of_not_isAssociatedPrime hass ha

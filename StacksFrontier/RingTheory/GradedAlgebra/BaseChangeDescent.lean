@@ -382,11 +382,11 @@ private theorem exists_finset_mem_spanVia_forall {ι : Type*} [Finite ι] {B : T
   classical
   have := Fintype.ofFinite ι
   choose T hTsub hT using fun i y hy => exists_finset_of_mem_spanVia (Φ i) (hs i y hy)
-  refine ⟨Finset.univ.biUnion fun i => (s i).attach.biUnion fun y => T i y.1 y.2,
+  refine ⟨Finset.univ.biUnion fun i => (s i).attach.biUnion fun y => T i y.val y.property,
     fun b hb => ?_, fun i y hy => spanVia_mono (Set.image_mono fun b hb => ?_) (hT i y hy)⟩
   · obtain ⟨i, -, hb⟩ := Finset.mem_biUnion.1 hb
     obtain ⟨y, -, hb⟩ := Finset.mem_biUnion.1 hb
-    exact hTsub i y.1 y.2 hb
+    exact hTsub i y.val y.property hb
   · exact Finset.mem_biUnion.2 ⟨i, Finset.mem_univ _,
       Finset.mem_biUnion.2 ⟨⟨y, hy⟩, Finset.mem_attach _ _, hb⟩⟩
 
@@ -410,7 +410,7 @@ variable {ι : Type v} [Finite ι] {R'' B'' : ι → Type u} [∀ i, CommRing (R
 
 omit [GradedRing 𝒜] [GradedRing 𝒜'] in
 /-- A graded ring map carries `B₀` into `B'₀`. -/
-theorem map_mem_zero (Ψ : 𝒜 →+*ᵍ 𝒜') (b : 𝒜 0) : Ψ (b : B) ∈ 𝒜' 0 := Ψ.map_mem b.2
+theorem map_mem_zero (Ψ : 𝒜 →+*ᵍ 𝒜') (b : 𝒜 0) : Ψ (b : B) ∈ 𝒜' 0 := Ψ.map_mem b.property
 
 /-- The span of the image of a subring of `B` containing `B₀` is a `B'₀`-subalgebra of `B'`. -/
 def spanViaSubalgebraZero (h : IsGradedBaseChange σ σ' φ Φ) (C : Subalgebra (𝒜 0) B) :
@@ -421,7 +421,7 @@ def spanViaSubalgebraZero (h : IsGradedBaseChange σ σ' φ Φ) (C : Subalgebra 
       exact ⟨x * y, C.mul_mem hx hy, map_mul Φ x y⟩)
     (fun k => spanVia_mono (Set.image_mono fun b hb =>
         (show algebraMap (𝒜 0) B ⟨b, hb⟩ ∈ C from C.algebraMap_mem _))
-      (h.mem_spanVia_piece k.2))
+      (h.mem_spanVia_piece k.property))
 
 /-- `B₀`-subalgebras of `B` are `R`-submodules. -/
 theorem subalgebraZero_smul_mem (hσ : ∀ r, σ r ∈ 𝒜 0) (C : Subalgebra (𝒜 0) B)
@@ -529,7 +529,7 @@ theorem isIntegral_zero_of_isGradedBaseChange (h : IsGradedBaseChange σ σ' φ 
       have hΦb := ((isIntegralElem_zero_iff h.σ_mem ⟨b, hb⟩).1 (hint ⟨b, hb⟩)).map Φ.toRingHom
       rw [show Φ.toRingHom.comp σ = σ'.comp φ from RingHom.ext h.comm] at hΦb
       exact hΦb.of_comp
-  exact hle (h.mem_spanVia_piece y.2)
+  exact hle (h.mem_spanVia_piece y.property)
 
 /-- **Integrality of `R ⟶ B₀` descends along a descent family.** -/
 theorem isIntegral_zero_of_isGradedDescentFamily (hfam : IsGradedDescentFamily σ σ'' φ'' Φ'')
@@ -687,7 +687,7 @@ theorem finitelyGeneratedInDegreeOne_of_isGradedDescentFamily
         smul_mem' := fun a w hw => by
           rw [Algebra.smul_def, SetLike.GradeZero.algebraMap_apply]
           refine mul_mem_spanVia (S := Φ'' i '' (𝒜 0 : Set B)) ?_
-            ((hfam.bc i).mem_spanVia_piece a.2) hw
+            ((hfam.bc i).mem_spanVia_piece a.property) hw
           rintro _ ⟨a', ha', rfl⟩ _ ⟨n, hn, rfl⟩
           exact ⟨a' * n, mul_mem_submoduleZero F ha' hn, map_mul _ _ _⟩ }
     have hle : Submodule.span (𝒜'' i 0) (t i : Set (B'' i)) ≤ W :=

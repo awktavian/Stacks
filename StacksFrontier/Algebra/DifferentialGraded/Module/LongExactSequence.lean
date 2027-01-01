@@ -76,7 +76,7 @@ private theorem exact_gradedMap (S : ShortComplex (DifferentialGradedModule A))
   · intro hy
     have hmem : (y : S.X₂.M) ∈ S.g.ker := congrArg Subtype.val hy
     let cone : KernelFork S.g := KernelFork.ofι S.g.kernelι (Hom.kernelι_comp S.g)
-    refine ⟨(hS.fIsKernel.lift cone).gradedMap n ⟨⟨y, hmem⟩, y.2⟩, Subtype.ext ?_⟩
+    refine ⟨(hS.fIsKernel.lift cone).gradedMap n ⟨⟨y, hmem⟩, y.property⟩, Subtype.ext ?_⟩
     exact congrArg (fun k : S.g.kernelObj ⟶ S.X₂ => k.toFun ⟨y, hmem⟩)
       (hS.fIsKernel.fac cone WalkingParallelPair.zero)
   · rintro ⟨x, rfl⟩
@@ -105,9 +105,9 @@ theorem shortExact_forgetToCochainComplex (S : ShortComplex (DifferentialGradedM
     obtain ⟨x, hx⟩ := Hom.surjective_of_epi A S.g (y : S.X₃.M)
     have hgraded := DirectSum.coe_decompose_apply_map S.X₂.grading S.X₃.grading S.g.toFun
       (fun i z hz => S.g.map_grading i z hz) x n
-    rw [hx, DirectSum.decompose_of_mem_same S.X₃.grading y.2] at hgraded
+    rw [hx, DirectSum.decompose_of_mem_same S.X₃.grading y.property] at hgraded
     exact ⟨⟨DirectSum.decompose S.X₂.grading x n,
-      (DirectSum.decompose S.X₂.grading x n).2⟩, Subtype.ext hgraded.symm⟩
+      (DirectSum.decompose S.X₂.grading x n).property⟩, Subtype.ext hgraded.symm⟩
 
 /-- The cohomology of a short exact sequence of differential graded modules forms a long exact
 sequence, including its canonical connecting maps. -/

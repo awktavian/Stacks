@@ -36,15 +36,15 @@ variable {R : Type u} [Ring R] {F G H : ℕᵒᵖ ⥤ ModuleCat.{v} R}
 /-- The tower of fibres of `α : F ⟶ G` over the components of an element of `lim G`. -/
 private def limMapFibreTower (α : F ⟶ G) (y : ToType (limit G)) : ℕᵒᵖ ⥤ Type v where
   obj n := {a : F.obj n // α.app n a = limit.π G n y}
-  map {m n} φ := ↾(fun a => (⟨F.map φ a.1, by
-    rw [NatTrans.naturality_apply α φ a.1, a.2]
+  map {m n} φ := ↾(fun a => (⟨F.map φ a.val, by
+    rw [NatTrans.naturality_apply α φ a.val, a.property]
     simp⟩ : {a : F.obj n // α.app n a = limit.π G n y}))
   map_id n := by ext a; simp
   map_comp φ ψ := by ext a; simp
 
 private theorem limMapFibreTower_coe_map (α : F ⟶ G) (y : ToType (limit G)) {m n : ℕᵒᵖ}
     (φ : m ⟶ n) (a : (limMapFibreTower α y).obj m) :
-    ((limMapFibreTower α y).map φ a).1 = F.map φ a.1 :=
+    ((limMapFibreTower α y).map φ a).val = F.map φ a.val :=
   rfl
 
 /-- **Inverse limits of exact sequences of towers with finite first term are exact.** -/
@@ -60,16 +60,16 @@ public theorem exact_limMap_of_finite (α : F ⟶ G) (β : G ⟶ H)
       ⟨⟨a, ha⟩⟩
     obtain ⟨s, hs⟩ := nonempty_sections_of_finite_cofiltered_system (limMapFibreTower α y)
     let t : (F ⋙ forget (ModuleCat.{v} R)).sections :=
-      ⟨fun n => (s n).1, fun {m n} φ =>
+      ⟨fun n => (s n).val, fun {m n} φ =>
         (limMapFibreTower_coe_map α y φ (s m)).symm.trans (congrArg Subtype.val (hs φ))⟩
     let x : ToType (limit F) :=
       (Types.isLimitEquivSections (isLimitOfPreserves (forget (ModuleCat.{v} R))
         (limit.isLimit F))).symm t
-    have hx : ∀ n, limit.π F n x = (s n).1 := fun n => by
+    have hx : ∀ n, limit.π F n x = (s n).val := fun n => by
       simpa using Types.isLimitEquivSections_symm_apply
         (isLimitOfPreserves (forget (ModuleCat.{v} R)) (limit.isLimit F)) t n
     refine ⟨x, Concrete.limit_ext G _ _ fun n => ?_⟩
-    simpa [hx n] using (s n).2
+    simpa [hx n] using (s n).property
   · rintro ⟨x, rfl⟩
     refine Concrete.limit_ext H _ _ fun n => ?_
     simp [(hex n).apply_apply_eq_zero]

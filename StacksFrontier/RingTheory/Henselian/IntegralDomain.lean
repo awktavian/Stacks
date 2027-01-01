@@ -159,7 +159,7 @@ private lemma henselianLocalRing_adjoin_of_isDomain
 private lemma isLocalHom_algebraMap_of_isIntegral {R S : Type*} [CommRing R] [CommRing S]
     [IsLocalRing R] [IsLocalRing S] [Algebra R S] [Algebra.IsIntegral R S] :
     IsLocalHom (algebraMap R S) :=
-  ((IsLocalRing.local_hom_TFAE (algebraMap R S)).out 5 1).mp
+  ((IsLocalRing.local_hom_tfae (algebraMap R S)).out 5 1).mp
     (IsLocalRing.eq_maximalIdeal
       (Ideal.isMaximal_under_of_isIntegral_of_isMaximal (R := R) (maximalIdeal S)))
 

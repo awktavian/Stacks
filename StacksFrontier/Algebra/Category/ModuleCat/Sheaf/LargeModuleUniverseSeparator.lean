@@ -19,7 +19,8 @@ Each of those two files leaves the other's contribution as a hypothesis, so neit
 produces an instance: `SheafOfModules.hasSeparator_of_univLE` needs
 `HasWeakSheafify J AddCommGrpCat.{v}` and `J.WEqualsLocallyBijective AddCommGrpCat.{v}`, which
 Mathlib supplies only at the universe of the site and which the first file supplies at
-`max u v`; and it is a `theorem`, so instance search does not see it. This file joins them and
+`max u v` as theorems (used here by name); and it is a `theorem`, so instance search does not
+see it. This file joins them and
 registers the result, for the site of open sets of a topological space, as instances.
 
 ## Main results
@@ -66,6 +67,8 @@ sheafification hypotheses at the module universe `max u v` are
 `Stacks.LargeModuleUniverse.wEqualsLocallyBijective`; the three `UnivLE` hypotheses hold
 because the site, its homs and the rings all live in `u`. -/
 instance hasSeparator_sheafOfModules : HasSeparator (SheafOfModules.{max u v} R) :=
+  haveI := hasSheafify.{v} Y
+  haveI := wEqualsLocallyBijective.{v} Y
   SheafOfModules.hasSeparator_of_univLE.{max u v, u, u, u} R
 
 /-- **Sheaves of modules on a space in `Type u` with module universe `max u v` are Grothendieck
@@ -73,6 +76,8 @@ abelian relative to `max u v`**: three axioms from
 `StacksFrontier/Algebra/Category/ModuleCat/Sheaf/LargeModuleUniverse.lean` and the separator
 above. -/
 theorem isGrothendieckAbelian :
+    haveI := hasSheafify.{v} Y
+    haveI := wEqualsLocallyBijective.{v} Y
     IsGrothendieckAbelian.{max u v} (SheafOfModules.{max u v} R) :=
   isGrothendieckAbelian_of_hasSeparator R inferInstance
 

@@ -120,7 +120,7 @@ by one. -/
 theorem homogeneousComponent_sub_mem_degreeGE {n : ℕ} {p : MvPolynomial σ B}
     (hp : p ∈ degreeGE σ B n) : homogeneousComponent n p - p ∈ degreeGE σ B (n + 1) := by
   intro d hd
-  rw [mem_support_iff, coeff_sub, coeff_homogeneousComponent] at hd
+  rw [mem_support_iff, AddMonoidAlgebra.coeff_sub_apply, coeff_homogeneousComponent] at hd
   rcases eq_or_ne d.degree n with h | h
   · simp [h] at hd
   · have hc : p.coeff d ≠ 0 := by simpa [h] using hd
@@ -195,7 +195,7 @@ theorem span_range_monomial_eq_degreeGE (n : ℕ) :
         (monomial (d : σ →₀ ℕ) 1 : MvPolynomial σ B)) = degreeGE σ B n := by
   refine le_antisymm (Submodule.span_le.2 ?_) fun p hp => ?_
   · rintro _ ⟨d, rfl⟩
-    exact monomial_mem_degreeGE d.2 1
+    exact monomial_mem_degreeGE d.property 1
   · rw [← support_sum_monomial_coeff p]
     refine Submodule.sum_mem _ fun d hd => ?_
     have hsm : (monomial d (p.coeff d) : MvPolynomial σ B)
@@ -342,7 +342,7 @@ def homogeneousToPow (n : ℕ) :
     homogeneousSubmodule σ B n →ₗ[B] (augmentationIdeal g ^ n).restrictScalars B :=
   LinearMap.codRestrict _
     ((translateEquiv g).toLinearMap ∘ₗ (homogeneousSubmodule σ B n).subtype)
-    fun q => translateEquiv_mem_of_mem_homogeneousSubmodule g q.2
+    fun q => translateEquiv_mem_of_mem_homogeneousSubmodule g q.property
 
 /-- The composite of `MvPolynomial.homogeneousToPow` with the quotient map. -/
 def homogeneousToGraded (n : ℕ) :
@@ -398,7 +398,7 @@ def homogeneousEquivGraded (n : ℕ) :
             ((translateEquiv g).symm (x : MvPolynomial σ B))) - (x : MvPolynomial σ B)
           ∈ (augmentationIdeal g ^ (n + 1)).restrictScalars B
       have hx : (translateEquiv g).symm (x : MvPolynomial σ B) ∈ degreeGE σ B n :=
-        (mem_augmentationIdeal_pow_iff g).1 x.2
+        (mem_augmentationIdeal_pow_iff g).1 x.property
       have hmem := translateEquiv_mem_augmentationIdeal_pow g
         (homogeneousComponent_sub_mem_degreeGE hx)
       rwa [map_sub, AlgEquiv.apply_symm_apply] at hmem)
@@ -408,7 +408,7 @@ def homogeneousEquivGraded (n : ℕ) :
       change homogeneousComponent n ((translateEquiv g).symm (translateEquiv g (q : _)))
         = (q : MvPolynomial σ B)
       rw [AlgEquiv.symm_apply_apply]
-      exact homogeneousComponent_eq_self ((mem_homogeneousSubmodule n _).1 q.2))
+      exact homogeneousComponent_eq_self ((mem_homogeneousSubmodule n _).1 q.property))
 
 /-- `homogeneousEquivGraded g n` sends `q` to the class of its translate. -/
 private theorem homogeneousEquivGraded_apply_mk (n : ℕ) (q : homogeneousSubmodule σ B n)
@@ -527,11 +527,11 @@ def degreeGEEquivAugmentationIdealPow (n : ℕ) :
   LinearEquiv.ofLinearMap
     (LinearMap.codRestrict _
       ((translateEquiv g).toLinearMap ∘ₗ (degreeGE σ B n).subtype)
-      fun q => translateEquiv_mem_augmentationIdeal_pow g q.2)
+      fun q => translateEquiv_mem_augmentationIdeal_pow g q.property)
     (LinearMap.codRestrict _
       ((translateEquiv g).symm.toLinearMap ∘ₗ
         ((augmentationIdeal g ^ n).restrictScalars B).subtype)
-      fun x => (mem_augmentationIdeal_pow_iff g).1 x.2)
+      fun x => (mem_augmentationIdeal_pow_iff g).1 x.property)
     (by
       refine LinearMap.ext fun x => Subtype.ext ?_
       exact AlgEquiv.apply_symm_apply (translateEquiv g) (x : MvPolynomial σ B))

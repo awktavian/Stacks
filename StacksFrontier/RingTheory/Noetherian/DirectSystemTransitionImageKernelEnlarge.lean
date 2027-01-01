@@ -76,7 +76,7 @@ theorem notMem_support_range_comp_subtype_of_le {X Y : Type v} [AddCommGroup X] 
     p ∉ Module.support A (LinearMap.range (f ∘ₗ K.subtype) : Type v) := by
   have hrange : LinearMap.range (f ∘ₗ K.subtype) ≤ LinearMap.range (f ∘ₗ K'.subtype) := by
     rintro - ⟨x, rfl⟩
-    exact ⟨⟨x.1, hle x.2⟩, rfl⟩
+    exact ⟨⟨x.val, hle x.property⟩, rfl⟩
   exact fun hmem => hp (Module.support_subset_of_injective (Submodule.inclusion hrange)
     (Submodule.inclusion_injective _) hmem)
 

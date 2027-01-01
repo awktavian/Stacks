@@ -128,7 +128,7 @@ theorem exists_adjoin_lTensor_eq_zero (u : M →ₗ[B] N) [Module.Finite B M]
   have hzero : ∀ m ∈ s, (1 : T) ⊗ₜ[A] u m = 0 :=
     (lTensor_eq_zero_iff_of_span T u hspan).1 h
   choose gen hgen using fun m (hm : m ∈ s) => exists_adjoin_tmul_one_eq_zero (hzero m hm)
-  refine ⟨s.attach.biUnion fun m => gen m.1 m.2, ?_⟩
+  refine ⟨s.attach.biUnion fun m => gen m.val m.property, ?_⟩
   refine (lTensor_eq_zero_iff_of_span _ u hspan).2 fun m hm => ?_
   refine tmul_one_eq_zero_of_le ?_ (hgen m hm)
   refine Algebra.adjoin_mono fun x hx => ?_

@@ -82,7 +82,7 @@ the two pullbacks of sheaves of modules; the two composites are split by
 `AlgebraicGeometry.RingedToposHom.pullbackModulesCompIso`, the pseudo-functoriality of
 Stacks 03D8.
 
-**No hypotheses on the sites.**  The two ringed topoi are `RingedTopos.{w, w, w}`, the universes
+**No hypotheses on the sites.**  The two ringed topoi are `RingedSite.{w, w, w}`, the universes
 of a Stacks site, which is the generality Stacks 03CR is available at; at those universes every
 sheafification hypothesis the argument uses is an instance, so none of them is assumed.
 
@@ -130,7 +130,7 @@ namespace AlgebraicGeometry.RingedToposHom
 
 universe w
 
-variable {X Y : RingedTopos.{w, w, w}}
+variable {X Y : RingedSite.{w, w, w}}
 
 /-! ### Lifting a sheaf of modules across a dense subsite inclusion -/
 
@@ -278,7 +278,7 @@ end Lift
 section Square
 
 /-- The inverse image of `f♯` for a dense subsite inclusion is invertible when `φ` is. -/
-private theorem isIso_fSharpInverseImage_ofDenseSubsite {X Y : RingedTopos.{w, w, w}}
+private theorem isIso_fSharpInverseImage_ofDenseSubsite {X Y : RingedSite.{w, w, w}}
     (a : X.C ⥤ Y.C) [a.IsDenseSubsite X.J Y.J]
     (φ : Y.O ⟶ (pushforwardCommRingFunctor
       (Functor.IsDenseSubsite.morphismOfTopoi X.J Y.J a)).obj X.O) (hφ : IsIso φ) :
@@ -288,7 +288,7 @@ private theorem isIso_fSharpInverseImage_ofDenseSubsite {X Y : RingedTopos.{w, w
   have : IsIso (ofDenseSubsite (X := X) (Y := Y) a φ).fSharp := inferInstanceAs (IsIso φ)
   exact isIso_fSharpInverseImage (ofDenseSubsite (X := X) (Y := Y) a φ)
 
-variable (f : RingedToposHom X Y) {X' Y' : RingedTopos.{w, w, w}}
+variable (f : RingedToposHom X Y) {X' Y' : RingedSite.{w, w, w}}
   {a : X.C ⥤ X'.C} [a.IsDenseSubsite X.J X'.J]
   {b : Y.C ⥤ Y'.C} [b.IsDenseSubsite Y.J Y'.J]
   (φ : X'.O ⟶ (pushforwardCommRingFunctor

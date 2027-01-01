@@ -676,7 +676,7 @@ theorem isFiniteType_kernel_of_presentation {F G : SheafOfModules.{u} R}
   exact ⟨⟨{ I := { V : C // ∃ σ : ((kernel θ).over V).GeneratingSections, Finite σ.I }
             X := Subtype.val
             coversTop := hcover
-            generators := fun i => i.2.choose }, ⟨fun i => ⟨i.2.choose_spec⟩⟩⟩⟩
+            generators := fun i => i.property.choose }, ⟨fun i => ⟨i.property.choose_spec⟩⟩⟩⟩
 
 /-- **Stacks 01BP, part (1), for a sheaf of modules with a global finite presentation.** If `F`
 admits a finite presentation by global sections and `ψ : free I ⟶ F` is an epimorphism from a

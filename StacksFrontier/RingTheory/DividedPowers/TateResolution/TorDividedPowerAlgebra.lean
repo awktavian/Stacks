@@ -12,7 +12,9 @@ graded `R`-algebra structure with divided powers, and
 `DividedPowers.TateResolution.torDirectSumEquivHomology` identifies `⨁ n, Tor_n^R(S, T)` with
 that homology, degreewise. This file transports the structure along that identification, so that
 the direct sum of the `Tor_n^R(S, T)` itself becomes a strictly graded-commutative graded
-`R`-algebra with divided powers, which is the assertion of Tag 09PQ.
+`R`-algebra with divided powers. This is the existence half of Tag 09PQ; the independence of the
+Tate resolution, and the tag, are in
+`StacksFrontier.RingTheory.DividedPowers.TateResolution.TorIndependence`.
 
 ## Main definitions
 
@@ -43,8 +45,10 @@ the direct sum of the `Tor_n^R(S, T)` itself becomes a strictly graded-commutati
 * `DividedPowers.TateResolution.exists_dividedPowerStructure_directSum` — the induced divided
   power structure of Tag 09PK, transported to a direct sum identified degreewise with the
   homology.
-* `DividedPowers.TateResolution.exists_dividedPowerStructure_torDirectSum` — Tag 09PQ: the
-  divided power algebra structure on `⨁ n, Tor_n^R(S, T)`.
+* `DividedPowers.TateResolution.exists_dividedPowerStructure_torDirectSum` — the divided power
+  algebra structure on `⨁ n, Tor_n^R(S, T)`, transported from one Tate resolution (the existence
+  half of Tag 09PQ, which is
+  `DividedPowers.TateResolution.exists_dividedPowerStructure_torDirectSum_forall_resolution`).
 
 ## Implementation notes
 
@@ -92,7 +96,7 @@ public def rangeLofDecomposition :
   · refine DirectSum.linearMap_ext _ fun n => LinearMap.ext fun x => ?_
     simp [DirectSum.toModule_lof]
   · refine DirectSum.linearMap_ext _ fun n => LinearMap.ext fun x => ?_
-    obtain ⟨y, hy⟩ := x.2
+    obtain ⟨y, hy⟩ := x.property
     simp only [LinearMap.comp_apply, DirectSum.coeLinearMap_lof, LinearMap.id_apply]
     rw [← hy]
     simp only [DirectSum.toModule_lof]
@@ -353,8 +357,8 @@ public theorem exists_homogeneous_cycle_directSumClass_eq (n : ℕ) {z : DirectS
   obtain ⟨y, hy, rfl⟩ := exists_cycle_directSumClass_eq e z
   rw [directSumClass_mem_range_lof_iff e he, totalHomologyGrade_eq_range] at hz
   obtain ⟨w, hw⟩ := hz
-  refine ⟨((w : ↥(ℬ n)) : B), (w : ↥(gradeCycles ℬ dB n)).2, (w : ↥(ℬ n)).2, ?_⟩
-  have : (Submodule.Quotient.mk (⟨((w : ↥(ℬ n)) : B), (w : ↥(gradeCycles ℬ dB n)).2⟩ :
+  refine ⟨((w : ↥(ℬ n)) : B), (w : ↥(gradeCycles ℬ dB n)).property, (w : ↥(ℬ n)).property, ?_⟩
+  have : (Submodule.Quotient.mk (⟨((w : ↥(ℬ n)) : B), (w : ↥(gradeCycles ℬ dB n)).property⟩ :
       cycles dB) : Homology (𝒜 := ℬ) dB) = Submodule.Quotient.mk (⟨y, hy⟩ : cycles dB) := hw
   simpa using congrArg (fun t => e.symm t) this
 
@@ -493,13 +497,14 @@ public def cycleAlgHom :
     cycleSubalgebra (dB := dB) hcyc h1 →ₐ[R] DirectSum ℕ M :=
   letI := directSumRing e mulD oneD hcyc hmulD h1 h1D
   letI := directSumAlgebra e mulD oneD hcyc hmulD h1 h1D
-  { toFun := fun x => directSumClass e ⟨(x : B), x.2⟩
+  { toFun := fun x => directSumClass e ⟨(x : B), x.property⟩
     map_one' := h1D.symm
     map_mul' := fun x y => by
-      rw [directSumRing_mul e mulD oneD hcyc hmulD h1 h1D, hmulD (x : B) (y : B) x.2 y.2]
+      rw [directSumRing_mul e mulD oneD hcyc hmulD h1 h1D,
+        hmulD (x : B) (y : B) x.property y.property]
       exact congrArg (directSumClass e) (Subtype.ext rfl)
     map_zero' := map_zero (directSumClass e)
-    map_add' := fun x y => map_add (directSumClass e) ⟨(x : B), x.2⟩ ⟨(y : B), y.2⟩
+    map_add' := fun x y => map_add (directSumClass e) ⟨(x : B), x.property⟩ ⟨(y : B), y.property⟩
     commutes' := fun r => by
       have hr : ((algebraMap R (cycleSubalgebra (dB := dB) hcyc h1) r : _) : B) =
           r • (1 : B) := Algebra.algebraMap_eq_smul_one r
@@ -515,7 +520,7 @@ public def cycleAlgHom :
 @[simp]
 public theorem cycleAlgHom_apply (x : cycleSubalgebra (dB := dB) hcyc h1) :
     cycleAlgHom e mulD oneD hcyc hmulD h1 h1D x =
-      directSumClass e ⟨(x : B), x.2⟩ := rfl
+      directSumClass e ⟨(x : B), x.property⟩ := rfl
 
 /-- The class of a product of cycles is the product of their classes. -/
 public theorem directSumClass_mul_eq (a b : B) (ha : dB a = 0) (hb : dB b = 0)
@@ -1051,8 +1056,13 @@ the class map `κ` of that identification, which sends a cycle of `T ⊗[R] A` t
 direct sum corresponding to its homology class, is unital and multiplicative, takes a cycle of
 degree `n` into the degree-`n` piece, and takes the divided powers of `T ⊗[R] A` to those of the
 direct sum. Those divided powers are in turn the base change of the divided powers of the Tate
-resolution. -/
-@[stacks 09PQ]
+resolution.
+
+This is the existence half of Tag 09PQ, through one choice of Tate resolution. The complete
+statement, which adds that the class map of every Tate resolution is a map of divided power
+algebras onto this structure, so that the structure does not depend on the resolution, is
+`DividedPowers.TateResolution.exists_dividedPowerStructure_torDirectSum_forall_resolution`, which
+carries the tag. -/
 public theorem exists_dividedPowerStructure_torDirectSum
     (R S T : Type u) [CommRing R] [CommRing S] [CommRing T] [Algebra R S] [Algebra R T] :
     ∃ Res : Resolution R S S (tautologicalPresentation R S),

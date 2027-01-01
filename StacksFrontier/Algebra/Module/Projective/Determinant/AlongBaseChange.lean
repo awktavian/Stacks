@@ -84,7 +84,7 @@ theorem exteriorMap_mem_submodule (φ : M →ₗ[R] N)
   have hx : ∀ m : M, ExteriorAlgebra.ι R m * (x : ExteriorAlgebra R M) = 0 := by
     have h : (x : ExteriorAlgebra R M) ∈
         ⨅ m : M, LinearMap.ker (LinearMap.mulLeft R (ExteriorAlgebra.ι R m)) :=
-      determinant_submodule_eq_annihilator R M ▸ x.2
+      determinant_submodule_eq_annihilator R M ▸ x.property
     simpa only [Submodule.mem_iInf, LinearMap.mem_ker, LinearMap.mulLeft_apply] using h
   rw [determinant_submodule_eq_annihilator S N]
   simp only [Submodule.mem_iInf, LinearMap.mem_ker, LinearMap.mulLeft_apply]
@@ -103,8 +103,8 @@ image spans `N` over `S`. -/
 def detMap (φ : M →ₗ[R] N) (hφ : Submodule.span S (Set.range φ) = ⊤) :
     module (R := R) (M := M) →ₗ[R] module (R := S) (M := N) where
   toFun x := ⟨exteriorMap (S := S) φ x, exteriorMap_mem_submodule φ hφ x⟩
-  map_add' x y := Subtype.ext (map_add (exteriorMap (S := S) φ) x.1 y.1)
-  map_smul' r x := Subtype.ext (map_smul (exteriorMap (S := S) φ) r x.1)
+  map_add' x y := Subtype.ext (map_add (exteriorMap (S := S) φ) x.val y.val)
+  map_smul' r x := Subtype.ext (map_smul (exteriorMap (S := S) φ) r x.val)
 
 /-- The map of determinant lines is the induced map of exterior algebras on underlying
 elements. -/
@@ -209,7 +209,7 @@ theorem detMap_comp (φ : M →ₗ[R] N) (hφ : Submodule.span S (Set.range φ) 
     (hψφ : Submodule.span T (Set.range ((ψ.restrictScalars R).comp φ)) = ⊤)
     (x : module (R := R) (M := M)) :
     detMap ((ψ.restrictScalars R).comp φ) hψφ x = detMap ψ hψ (detMap φ hφ x) :=
-  Subtype.ext (exteriorMap_comp φ ψ x.1)
+  Subtype.ext (exteriorMap_comp φ ψ x.val)
 
 end Comp
 

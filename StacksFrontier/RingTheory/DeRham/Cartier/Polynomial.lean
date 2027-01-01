@@ -102,7 +102,7 @@ theorem coeff_frobeniusCoordinateMap (c : (Fin n → Fin p) → MvPolynomial (Fi
       have := congrArg (· j) h
       simp only [Finsupp.add_apply, Finsupp.smul_apply, smul_eq_mul,
         Finsupp.coe_equivFunOnFinite_symm] at this
-      have h1 := (α j).2
+      have h1 := (α j).isLt
       have h2 : p * δ j = p * γ j := by omega
       exact Nat.eq_of_mul_eq_mul_left hp.out.pos h2
     · intro hγ
@@ -117,8 +117,8 @@ theorem coeff_frobeniusCoordinateMap (c : (Fin n → Fin p) → MvPolynomial (Fi
     have := congrArg (· j) h
     simp only [Finsupp.add_apply, Finsupp.smul_apply, smul_eq_mul,
       Finsupp.coe_equivFunOnFinite_symm] at this
-    have h1 := (α j).2
-    have h2 := (α' j).2
+    have h1 := (α j).isLt
+    have h2 := (α' j).isLt
     apply Fin.ext
     have e1 : (p * δ j + α' j) % p = (α' j : ℕ) := by
       rw [Nat.mul_add_mod]; exact Nat.mod_eq_of_lt h2

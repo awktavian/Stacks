@@ -87,8 +87,8 @@ cocycle. -/
 theorem cocyclesEquiv_val_val {A B : DifferentialGradedAlgebra R}
     {N P : DifferentialGradedModule B} {L : BimoduleStructure A B N}
     (H : HomModuleData A B N P L) (c : H.module.gradedCocycles 0) :
-    ((H.cocyclesEquiv 0 c).1 : HomogeneousMap B N P 0).1 =
-      (H.homogeneousEquiv 0 (c : H.module.grading 0)).1 := rfl
+    ((H.cocyclesEquiv 0 c).val : HomogeneousMap B N P 0).val =
+      (H.homogeneousEquiv 0 (c : H.module.grading 0)).val := rfl
 
 /-! ### Naturality on differential graded modules -/
 
@@ -99,7 +99,7 @@ theorem homogeneousEquiv_val_apply_congr {A B : DifferentialGradedAlgebra R}
     (H : HomModuleData A B N P L) {i j : ℤ} (hij : i = j)
     (f : H.module.grading i) (g : H.module.grading j)
     (hfg : (f : H.module.M) = (g : H.module.M)) {p : ℤ} (x : N.grading p) :
-    ((H.homogeneousEquiv i f).1 x : P.M) = ((H.homogeneousEquiv j g).1 x : P.M) := by
+    ((H.homogeneousEquiv i f).val x : P.M) = ((H.homogeneousEquiv j g).val x : P.M) := by
   subst hij
   obtain rfl : f = g := Subtype.ext hfg
   rfl
@@ -109,13 +109,13 @@ attached to a homogeneous element. -/
 theorem homModuleFunctor_map_homogeneousEquiv_apply (h : P ⟶ P') (q : ℤ)
     (v : ((homModuleFunctor A B N L).obj P).grading q) {p : ℤ} (x : N.grading p) :
     (((homModulePresentation A B N L P').homogeneousEquiv q
-        (((homModuleFunctor A B N L).map h).gradedMap q v)).1 x : P'.M) =
-      h.toFun (((((homModulePresentation A B N L P).homogeneousEquiv q v).1 x) : P.M)) := by
+        (((homModuleFunctor A B N L).map h).gradedMap q v)).val x : P'.M) =
+      h.toFun (((((homModulePresentation A B N L P).homogeneousEquiv q v).val x) : P.M)) := by
   have key := homPostcompHomogeneousMap_apply A B N L (homModulePresentation A B N L P)
-    (homModulePresentation A B N L P') 0 q (cocycleOfHom B h).1 v
+    (homModulePresentation A B N L P') 0 q (cocycleOfHom B h).val v
   have hv : (((homModuleFunctor A B N L).map h).gradedMap q v).val =
       (((homModulePresentation A B N L P').homogeneousEquiv (0 + q)).symm
-        (homogeneousMapComp B (rfl : (0 : ℤ) + q = 0 + q) (cocycleOfHom B h).1
+        (homogeneousMapComp B (rfl : (0 : ℤ) + q = 0 + q) (cocycleOfHom B h).val
           ((homModulePresentation A B N L P).homogeneousEquiv q v))).val := key
   refine (homogeneousEquiv_val_apply_congr (homModulePresentation A B N L P')
     (show q = 0 + q by omega) _ _ hv x).trans ?_
@@ -127,7 +127,7 @@ theorem homModuleFunctor_map_homogeneousEquiv (h : P ⟶ P') (q : ℤ)
     (v : ((homModuleFunctor A B N L).obj P).grading q) :
     (homModulePresentation A B N L P').homogeneousEquiv q
         (((homModuleFunctor A B N L).map h).gradedMap q v) =
-      homogeneousMapComp B (zero_add q) (cocycleOfHom B h).1
+      homogeneousMapComp B (zero_add q) (cocycleOfHom B h).val
         ((homModulePresentation A B N L P).homogeneousEquiv q v) :=
   homogeneousMap_ext fun _p x => homModuleFunctor_map_homogeneousEquiv_apply A B N L h q v x
 
@@ -142,7 +142,7 @@ theorem homOfCocycle_cocyclesEquiv_gradedCocyclesMap (h : P ⟶ P')
   refine Hom.ext ?_
   have hval := homModuleFunctor_map_homogeneousEquiv A B N L h 0 (c : _)
   change ((homModulePresentation A B N L P').homogeneousEquiv 0
-      (((homModuleFunctor A B N L).map h).gradedMap 0 (c : _))).1 = _
+      (((homModuleFunctor A B N L).map h).gradedMap 0 (c : _))).val = _
   rw [hval]
   rfl
 

@@ -102,7 +102,7 @@ theorem disjoint_range_comap_toSet_iff (φ : R →+* A) (C : BasicConstructibleS
     rw [mem_zeroLocus] at h1
     have hle : (Ideal.span (Set.range C.g)).map φ ≤ q.asIdeal :=
       Ideal.map_le_iff_le_comap.mpr (Ideal.span_le.mpr h1)
-    exact h2 (by simpa [mem_zeroLocus] using q.2.mem_of_pow_mem n (hle hn))
+    exact h2 (by simpa [mem_zeroLocus] using q.isPrime.mem_of_pow_mem n (hle hn))
 
 /-- Over a Noetherian ring every open subset of the spectrum is constructible, the spectrum being
 a Noetherian space. -/
@@ -123,10 +123,10 @@ theorem algebraMap_baseMap {i j : Index R₀} (h : i ≤ j) (x : Base R₀ i) :
 /-- Every finite subset of `R` lies in some stage of the system beyond a given one. This is the
 finite-set form of `Algebra.FiniteTypeSystem.base_jointly_surjective`. -/
 theorem exists_le_forall_mem (i : Index R₀) (t : Finset R) :
-    ∃ j : Index R₀, ∃ _ : i ≤ j, ∀ x ∈ t, x ∈ j.1 :=
-  ⟨⟨i.1 ⊔ Algebra.adjoin ℤ (t : Set R), fun _ hx => (le_sup_left : i.1 ≤ _) (i.2.1 hx),
-    i.2.2.sup (by simpa using Subalgebra.fg_adjoin_finset t)⟩,
-    (le_sup_left : i.1 ≤ _), fun _ hx =>
+    ∃ j : Index R₀, ∃ _ : i ≤ j, ∀ x ∈ t, x ∈ j.val :=
+  ⟨⟨i.val ⊔ Algebra.adjoin ℤ (t : Set R), fun _ hx => (le_sup_left : i.val ≤ _) (i.property.1 hx),
+    i.property.2.sup (by simpa using Subalgebra.fg_adjoin_finset t)⟩,
+    (le_sup_left : i.val ≤ _), fun _ hx =>
     (le_sup_right : Algebra.adjoin ℤ (t : Set R) ≤ _) (Algebra.subset_adjoin hx)⟩
 
 /-- **The affine case of the limit lemma of Stacks 05F4.** Let `U ⊆ Spec R_λ` be constructible and
@@ -146,17 +146,17 @@ theorem exists_range_comap_baseMap_subset (i : Index R₀)
   classical
   obtain ⟨C, hC⟩ := PrimeSpectrum.exists_constructibleSetData_iff.mpr hU.compl
   have hdisj : ∀ c : {x // x ∈ C}, ∃ n,
-      algebraMap (Base R₀ i) R c.1.f ^ n ∈
-        (Ideal.span (Set.range c.1.g)).map (algebraMap (Base R₀ i) R) := by
+      algebraMap (Base R₀ i) R c.val.f ^ n ∈
+        (Ideal.span (Set.range c.val.g)).map (algebraMap (Base R₀ i) R) := by
     intro c
     rw [← PrimeSpectrum.disjoint_range_comap_toSet_iff, Set.disjoint_left]
-    exact fun p hp hp' => (hC ▸ Set.mem_biUnion c.2 hp' : p ∈ Uᶜ) (hR hp)
+    exact fun p hp hp' => (hC ▸ Set.mem_biUnion c.property hp' : p ∈ Uᶜ) (hR hp)
   choose n hn using hdisj
-  have hn' : ∀ c : {x // x ∈ C}, algebraMap (Base R₀ i) R c.1.f ^ n c ∈
-      Ideal.span ((algebraMap (Base R₀ i) R) '' Set.range c.1.g) := fun c => by
+  have hn' : ∀ c : {x // x ∈ C}, algebraMap (Base R₀ i) R c.val.f ^ n c ∈
+      Ideal.span ((algebraMap (Base R₀ i) R) '' Set.range c.val.g) := fun c => by
     simpa only [Ideal.map_span] using hn c
   choose m a y hy using fun c => Submodule.mem_span_set'.mp (hn' c)
-  choose z hzmem hz using fun (c : {x // x ∈ C}) (k : Fin (m c)) => (y c k).2
+  choose z hzmem hz using fun (c : {x // x ∈ C}) (k : Fin (m c)) => (y c k).property
   obtain ⟨j, hij, hjmem⟩ := exists_le_forall_mem R₀ i
     (C.attach.biUnion fun c => Finset.univ.image (a c))
   let d : (c : {x // x ∈ C}) → Fin (m c) → Base R₀ j := fun c k =>
@@ -164,8 +164,8 @@ theorem exists_range_comap_baseMap_subset (i : Index R₀)
       Finset.mem_image_of_mem _ (Finset.mem_univ k)⟩)⟩
   have hdmap : ∀ (c : {x // x ∈ C}) (k : Fin (m c)),
       algebraMap (Base R₀ j) R (d c k) = a c k := fun _ _ => rfl
-  have key : ∀ c : {x // x ∈ C}, (baseMap R₀ hij) c.1.f ^ n c ∈
-      (Ideal.span (Set.range c.1.g)).map (baseMap R₀ hij).toRingHom := by
+  have key : ∀ c : {x // x ∈ C}, (baseMap R₀ hij) c.val.f ^ n c ∈
+      (Ideal.span (Set.range c.val.g)).map (baseMap R₀ hij).toRingHom := by
     intro c
     rw [Ideal.map_span]
     refine Submodule.mem_span_set'.mpr ⟨m c, d c,

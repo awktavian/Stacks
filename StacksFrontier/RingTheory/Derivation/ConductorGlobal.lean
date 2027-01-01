@@ -121,7 +121,7 @@ public theorem adjoin_eq_integralClosure_of_sup_span_eq_top (t : ↥(integralClo
     Algebra.adjoin A ({(t : L)} : Set L) = integralClosure A L := by
   refine le_antisymm (Algebra.adjoin_le ?_) fun z hz => ?_
   · rw [Set.singleton_subset_iff]
-    exact t.2
+    exact t.property
   · obtain ⟨a₀, a₁, rfl⟩ := exists_add_mul_of_sup_span_eq_top t hspan hz
     exact Subalgebra.add_mem _ (Subalgebra.algebraMap_mem _ _)
       (Subalgebra.mul_mem _ (Subalgebra.algebraMap_mem _ _)
@@ -144,7 +144,7 @@ public theorem exists_quadratic_of_sup_span_eq_top (t : ↥(integralClosure A L)
     ∃ a c : A, t * t = algebraMap A ↥(integralClosure A L) a +
       algebraMap A ↥(integralClosure A L) c * t := by
   obtain ⟨a, c, hac⟩ := exists_add_mul_of_sup_span_eq_top t hspan
-    (Subalgebra.mul_mem _ t.2 t.2)
+    (Subalgebra.mul_mem _ t.property t.property)
   exact ⟨a, c, (eq_add_mul_iff_coe_eq _ _ _ _).2 hac⟩
 
 /-- **The module form of a quadratic algebra generator.** If `t` generates the integral closure
@@ -164,7 +164,7 @@ public theorem sup_span_eq_top_of_adjoin_eq_integralClosure (t : ↥(integralClo
   have hrelL : (t : L) * (t : L) = algebraMap A L a + algebraMap A L c * (t : L) :=
     (eq_add_mul_iff_coe_eq _ _ _ _).1 hrel
   refine le_antisymm le_top fun x _ => ?_
-  have hxa : (x : L) ∈ Algebra.adjoin A ({(t : L)} : Set L) := by rw [hS]; exact x.2
+  have hxa : (x : L) ∈ Algebra.adjoin A ({(t : L)} : Set L) := by rw [hS]; exact x.property
   obtain ⟨a₀, a₁, hx⟩ := exists_add_mul_of_mem_adjoin_of_quadratic (t : L) a c hrelL hxa
   rw [(eq_add_mul_iff_coe_eq _ _ _ _).2 hx]
   exact Submodule.add_mem _ (Submodule.mem_sup_left ⟨a₀, rfl⟩)

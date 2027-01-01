@@ -211,8 +211,8 @@ public noncomputable def finiteTateNext {n : ℕ} (B : TateStageData.{u, v} R n)
   kill := {y : (tateStepDatum B).algebra.carrier //
     y ∈ chosenCycleFinset (tateStepDatum B) (n + 1)}
   value := Subtype.val
-  value_mem := fun j => (mem_chosenCycleFinset j.2).1
-  value_cycle := fun j => (mem_chosenCycleFinset j.2).2
+  value_mem := fun j => (mem_chosenCycleFinset j.property).1
+  value_cycle := fun j => (mem_chosenCycleFinset j.property).2
 
 /-- **The family prescribed above any stage of the degreewise finite tower is finite.** This holds
 with no hypothesis whatever, which is the point of the empty fallback in
@@ -715,7 +715,7 @@ public theorem exists_finiteTateColimitDifferential_boundary_of_base (c : P → 
           (finiteTateCoefficient (finiteTateBase.{u, v} (R := R) P s₀)).hom
             (∑ y ∈ s₀, c y * y) := by
   obtain ⟨b, hb, hdb⟩ := exists_finiteTateColimitDifferential_boundary_of_combination
-    (finiteTateBase.{u, v} (R := R) P s₀) 0 s₀.attach (fun j => c j.1)
+    (finiteTateBase.{u, v} (R := R) P s₀) 0 s₀.attach (fun j => c j.val)
     (fun _ => mem_degreeZeroGrade_zero R P _)
   exact ⟨b, hb, hdb.trans (congrArg
     (finiteTateInclusion (finiteTateBase.{u, v} (R := R) P s₀) 0).hom

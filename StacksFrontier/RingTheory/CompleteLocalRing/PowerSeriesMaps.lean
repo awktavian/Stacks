@@ -13,9 +13,6 @@ import StacksCore.Tactic.EgaSgaAttribute
 
 @[expose] public section
 
--- `IsCohenRing` is passed explicitly while its inherited DVR structure remains an instance.
-set_option linter.overlappingInstances false
-
 /-
 # Problem Description (Stacks Project Lemma 15.40.2, tag 07NM)
 
@@ -364,7 +361,7 @@ theorem linearIndependent_and_span_eq_top_of_sub_smul {κ : Type*} [CommRing κ]
   have hbW : ∀ j, bW j = W j := by
     intro j
     rw [hWe j]
-    show e (bV j) = e (V j)
+    change e (bV j) = e (V j)
     rw [hbV j]
   have hbWeq : (⇑bW) = W := funext hbW
   refine ⟨?_, ?_⟩
@@ -396,7 +393,8 @@ theorem isRegularSystemOfParameters_cons_normalizeCohen {Λ : Type*} [CommRing �
   have hc :
     ∀ i : Fin n, MvPowerSeries.constantCoeff (y i : MvPowerSeries (Fin n) Λ) ∈ maximalIdeal Λ :=
     fun i =>
-      constantCoeff_mem_maximalIdeal_of_mem_maximalIdeal (y i : MvPowerSeries (Fin n) Λ) (y i).2
+      constantCoeff_mem_maximalIdeal_of_mem_maximalIdeal (y i : MvPowerSeries (Fin n) Λ)
+        (y i).property
   have hdiv :
     ∀ i : Fin n,
       ∃ u : Λ, MvPowerSeries.constantCoeff (y i : MvPowerSeries (Fin n) Λ) = ϖ * u := by
@@ -486,7 +484,7 @@ noncomputable def cohenTranslationAlgHom {Λ : Type*} [CommRing Λ] [IsDomain Λ
     MvPowerSeries (Fin n) Λ →ₐ[Λ] MvPowerSeries (Fin n) Λ :=
   @ShiftConstr.shiftAlgHom Λ _ (maximalIdeal Λ) hΛ.isAdicComplete n
     (fun i => MvPowerSeries.constantCoeff (y i : MvPowerSeries (Fin n) Λ))
-    (fun i => constantCoeff_mem_maximalIdeal_of_mem_maximalIdeal _ (y i).2)
+    (fun i => constantCoeff_mem_maximalIdeal_of_mem_maximalIdeal _ (y i).property)
 
 /-- The translation sends `X i` to `X i + C (constantCoeff (y i))`. -/
 @[simp]
@@ -498,7 +496,7 @@ theorem cohenTranslationAlgHom_X {Λ : Type*} [CommRing Λ] [IsDomain Λ]
         MvPowerSeries.C (MvPowerSeries.constantCoeff (y i : MvPowerSeries (Fin n) Λ)) :=
   @ShiftConstr.shiftAlgHom_X Λ _ (maximalIdeal Λ) hΛ.isAdicComplete n
     (fun i => MvPowerSeries.constantCoeff (y i : MvPowerSeries (Fin n) Λ))
-    (fun i => constantCoeff_mem_maximalIdeal_of_mem_maximalIdeal _ (y i).2) i
+    (fun i => constantCoeff_mem_maximalIdeal_of_mem_maximalIdeal _ (y i).property) i
 
 /-- The translation is bijective: the opposite translation inverts it. -/
 theorem cohenTranslationAlgHom_bijective {Λ : Type*} [CommRing Λ] [IsDomain Λ]
@@ -507,7 +505,7 @@ theorem cohenTranslationAlgHom_bijective {Λ : Type*} [CommRing Λ] [IsDomain Λ
     Function.Bijective (cohenTranslationAlgHom hΛ y) :=
   @ShiftConstr.shiftAlgHom_bijective Λ _ (maximalIdeal Λ) hΛ.isAdicComplete n
     (fun i => MvPowerSeries.constantCoeff (y i : MvPowerSeries (Fin n) Λ))
-    (fun i => constantCoeff_mem_maximalIdeal_of_mem_maximalIdeal _ (y i).2)
+    (fun i => constantCoeff_mem_maximalIdeal_of_mem_maximalIdeal _ (y i).property)
 
 /-- **The canonical substitution map** `Λ[[Y_1,…,Y_n]] → B = Λ[[x_1,…,x_n]]`, `Y_i ↦ y_i`,
 of a family `y` in the maximal ideal `m_B`, over a Cohen ring `Λ`.

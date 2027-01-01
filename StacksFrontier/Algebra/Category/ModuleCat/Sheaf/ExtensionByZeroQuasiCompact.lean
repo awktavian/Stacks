@@ -17,8 +17,10 @@ subset `I' ⊆ I` for which the sequence
 
 is exact. **This file proves the right-hand half of that assertion**: exactness at `j_{U!} O_U`,
 i.e. that `⊕_{i ∈ I'} j_{U_i!} O_{U_i} ⟶ j_{U!} O_U` is an epimorphism. Exactness in the middle
-is not proved here; it needs the fibre products `U_i ×_U U_{i'}` to exist and the sheaf-axiom
-exactness of Stacks 0G1L, neither of which the surjectivity half uses.
+is `Stacks.SheafOfModules.exists_finite_restrictIndex_cechShortComplex_exact` of
+`StacksFrontier.Algebra.Category.ModuleCat.Sheaf.ExtensionByZeroCech`, downstream of this file; it
+needs the fibre products `U_i ×_U U_{i'}` to exist and the sheaf-axiom exactness of Stacks 0G1L,
+neither of which the surjectivity half uses.
 
 The proof is Stacks' own, and it is short because it never mentions local surjectivity. In a
 preadditive category a morphism is an epimorphism exactly when it is left-cancellable, so the
@@ -122,7 +124,7 @@ variable {C : Type u₁} [Category.{v₁} C] {J : GrothendieckTopology C} {R : S
 theorem isSeparated_presheaf (N : SheafOfModules.{t} R) :
     Presieve.IsSeparated J (N.val.presheaf ⋙ forget AddCommGrpCat.{t}) :=
   ((isSheaf_iff_isSheaf_of_type ..).1
-    ((sheafCompose J (forget AddCommGrpCat.{t})).obj ⟨_, N.isSheaf⟩).2).isSeparated
+    ((sheafCompose J (forget AddCommGrpCat.{t})).obj ⟨_, N.isSheaf⟩).property).isSeparated
 
 /-- **Two sections of a sheaf of modules which agree after restriction along the members of a
 covering family agree.** -/
@@ -185,7 +187,7 @@ theorem exists_finite_epi_sigmaDesc_extensionByZeroUnitMap {U : C}
     (hU : J.IsQuasiCompactObject U) (𝒰 : PreZeroHypercover.{max u₁ v₁} U)
     (h𝒰 : 𝒰.sieve₀ ∈ J U) :
     ∃ T : Set 𝒰.I₀, T.Finite ∧
-      Epi (Sigma.desc fun i : T => extensionByZeroUnitMap.{u₁, v₁, w, t} R (𝒰.f i.1)) := by
+      Epi (Sigma.desc fun i : T => extensionByZeroUnitMap.{u₁, v₁, w, t} R (𝒰.f i.val)) := by
   obtain ⟨T, hTfin, hTcov⟩ :=
     QuasiCompact.exists_finite_restrictIndex_sieve₀_mem hU 𝒰 h𝒰
   exact ⟨T, hTfin,

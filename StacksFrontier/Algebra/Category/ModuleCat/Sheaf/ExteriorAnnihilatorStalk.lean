@@ -355,7 +355,7 @@ noncomputable def germWedge (n : ℕ) {U : Opens (X : Type u)} (hx : x ∈ U)
     (s : ToType ((A.exteriorPower n).val.obj (op U))) :
     ExteriorAlgebra (ToType (TopCat.Presheaf.stalk Osharp.obj x))
       (ToType (TopCat.Presheaf.stalk F.val.presheaf x)) :=
-  (A.exteriorPowerStalkEquiv n x (Stacks.SheafOfModules.germ (A.exteriorPower n) x hx s)).1
+  (A.exteriorPowerStalkEquiv n x (Stacks.SheafOfModules.germ (A.exteriorPower n) x hx s)).val
 
 /-- A local section of `⋀ⁿ F` whose `germWedge` vanishes has vanishing germ. -/
 lemma germ_eq_zero_of_germWedge_eq_zero (n : ℕ) {U : Opens (X : Type u)} (hx : x ∈ U)
@@ -390,7 +390,7 @@ lemma germWedge_eq_of_germ_eq (n : ℕ) {U : Opens (X : Type u)} (hx : x ∈ U)
     (s : ToType ((A.exteriorPower n).val.obj (op U)))
     (ξ : ToType (TopCat.Presheaf.stalk (A.exteriorPower n).val.presheaf x))
     (h : Stacks.SheafOfModules.germ (A.exteriorPower n) x hx s = ξ) :
-    A.germWedge x n hx s = (A.exteriorPowerStalkEquiv n x ξ).1 := by
+    A.germWedge x n hx s = (A.exteriorPowerStalkEquiv n x ξ).val := by
   simp only [germWedge]
   rw [h]
 
@@ -557,9 +557,9 @@ lemma exists_res_eq_sum_homogeneousProd (n : ℕ) {U : Opens (X : Type u)} (hx :
           (ToType (TopCat.Presheaf.stalk Osharp.obj x)) n)) := by
     rw [ExteriorAlgebra.ιMulti_span_fixedDegree]
     exact (A.exteriorPowerStalkEquiv n x
-      (Stacks.SheafOfModules.germ (A.exteriorPower n) x hx s)).2
+      (Stacks.SheafOfModules.germ (A.exteriorPower n) x hx s)).property
   obtain ⟨N, fc, g, hsum⟩ := Submodule.mem_span_set'.mp hy
-  choose w hw using fun i : Fin N => (g i).2
+  choose w hw using fun i : Fin N => (g i).property
   obtain ⟨W₀, fW₀, hxW₀, c, v, hgc, hgv⟩ :=
     exists_germ_sum_smul_homogeneousProd (F := F) x n N hx fc w
   have hgerm : Stacks.SheafOfModules.germ (A.exteriorPower n) x hxW₀
@@ -771,7 +771,7 @@ lemma mem_range_exteriorAnnihilator_of_forall_mul_eq_zero [F.IsFinitePresentatio
     (ξ : ToType (TopCat.Presheaf.stalk (A.exteriorPower n).val.presheaf x))
     (hμ : ∀ μ : ToType (TopCat.Presheaf.stalk F.val.presheaf x),
       ExteriorAlgebra.ι (ToType (TopCat.Presheaf.stalk Osharp.obj x)) μ *
-        (A.exteriorPowerStalkEquiv n x ξ).1 = 0) :
+        (A.exteriorPowerStalkEquiv n x ξ).val = 0) :
     ξ ∈ LinearMap.range (submoduleStalkι (A.exteriorAnnihilator n) x) := by
   obtain ⟨U₀, hxU₀, s, hgs⟩ :=
     TopCat.Presheaf.exists_germ_eq (A.exteriorPower n).val.presheaf ξ
@@ -779,7 +779,7 @@ lemma mem_range_exteriorAnnihilator_of_forall_mul_eq_zero [F.IsFinitePresentatio
   obtain ⟨U, fU, hxU, hleU⟩ := Stacks.SheafOfModules.exists_nbhd_le' x U₀ hxU₀
     (fun _ : Unit => LP.nhd) (fun _ => LP.mem_nhd)
   have hgw : A.germWedge x n hxU (Stacks.SheafOfModules.res (A.exteriorPower n) fU s) =
-      (A.exteriorPowerStalkEquiv n x ξ).1 :=
+      (A.exteriorPowerStalkEquiv n x ξ).val :=
     (A.germWedge_res x n fU hxU hxU₀ s).trans
       (A.germWedge_eq_of_germ_eq x n hxU₀ s ξ hgs)
   obtain ⟨W, fW, hxW, hW⟩ := A.exists_res_wedgeGen_gens_eq_zero x n LP hxU (homOfLE (hleU ()))
@@ -809,7 +809,7 @@ theorem mem_range_exteriorAnnihilator_iff [F.IsFinitePresentation] (n : ℕ)
     ξ ∈ LinearMap.range (submoduleStalkι (A.exteriorAnnihilator n) x) ↔
       ∀ μ : ToType (TopCat.Presheaf.stalk F.val.presheaf x),
         ExteriorAlgebra.ι (ToType (TopCat.Presheaf.stalk Osharp.obj x)) μ *
-          (A.exteriorPowerStalkEquiv n x ξ).1 = 0 := by
+          (A.exteriorPowerStalkEquiv n x ξ).val = 0 := by
   refine ⟨fun hξ μ => ?_, A.mem_range_exteriorAnnihilator_of_forall_mul_eq_zero x n ξ⟩
   obtain ⟨U, hxU, t, htN, hgt⟩ := (mem_range_submoduleStalkι_iff x ξ).mp hξ
   rw [← A.germWedge_eq_of_germ_eq x n hxU t ξ hgt]
@@ -884,7 +884,7 @@ private lemma mul_decompose_eq_zero {y : ExteriorAlgebra R M}
       (y := fun i => ExteriorAlgebra.ι R m *
         (DirectSum.decompose (fun i : ℕ => ⋀[R]^i M) y i : ExteriorAlgebra R M))
       (fun i => SetLike.mul_mem_graded (A := fun i : ℕ => ⋀[R]^i M) (ι_mem_one m)
-        (DirectSum.decompose (fun i : ℕ => ⋀[R]^i M) y i).2) ?_ hn
+        (DirectSum.decompose (fun i : ℕ => ⋀[R]^i M) y i).property) ?_ hn
     rw [← Finset.mul_sum, DirectSum.sum_support_decompose]
     exact hy m
   · rw [DFinsupp.notMem_support_iff.mp hn, ZeroMemClass.coe_zero, mul_zero]
@@ -1000,13 +1000,13 @@ noncomputable def rangeEquivPart [F.IsFinitePresentation] (n : ℕ) :
         simp only [LinearMap.restrict_apply, LinearEquiv.coe_coe] at h
         exact Subtype.ext ((A.exteriorPowerStalkEquiv n x).injective h)
       · intro y
-        refine ⟨⟨(A.exteriorPowerStalkEquiv n x).symm y.1, ?_⟩, ?_⟩
+        refine ⟨⟨(A.exteriorPowerStalkEquiv n x).symm y.val, ?_⟩, ?_⟩
         · refine (A.mem_range_exteriorAnnihilator_iff x n _).mpr fun μ => ?_
           rw [LinearEquiv.apply_symm_apply]
-          exact (Stacks.ExteriorAnnihilator.mem_part_iff y.1).mp y.2 μ
+          exact (Stacks.ExteriorAnnihilator.mem_part_iff y.val).mp y.property μ
         · refine Subtype.ext ?_
           simp only [LinearMap.restrict_apply, LinearEquiv.coe_coe]
-          exact (A.exteriorPowerStalkEquiv n x).apply_symm_apply y.1)
+          exact (A.exteriorPowerStalkEquiv n x).apply_symm_apply y.val)
 
 /-- **The stalk of the degree-`n` exterior annihilator is the degree-`n` part of the annihilator
 in the stalk.** -/

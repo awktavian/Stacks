@@ -6,8 +6,6 @@ public import Mathlib.RingTheory.MvPowerSeries.Substitution
 
 @[expose] public section
 
-set_option backward.isDefEq.respectTransparency false
-
 /-!
 # Adic lifts and translation automorphisms of power series rings
 

@@ -200,7 +200,7 @@ noncomputable def regularModuleHomEquiv :
     (regularModule D ⟶ N) ≃ { x : (N.complex.X 0).sections //
       ∀ U : Cᵒᵖ, (N.complex.d 0 (0 + 1)).val.app U (x.eval U) = 0 } where
   toFun φ := ⟨regularModuleSection N φ, regularModuleSection_closed N φ⟩
-  invFun x := regularModuleHom N x.1 x.2
+  invFun x := regularModuleHom N x.val x.property
   left_inv φ := by
     refine DifferentialGradedModule.Hom.ext fun n => ?_
     apply SheafOfModules.hom_ext
@@ -218,13 +218,13 @@ noncomputable def regularModuleHomEquiv :
   right_inv x := by
     refine Subtype.ext (PresheafOfModules.sections_ext _ _ fun U => ?_)
     exact eq_of_heq ((heq_castHom N.complex.X (zero_add 0) U _).trans
-      (N.mul_one 0 U (x.1.eval U)))
+      (N.mul_one 0 U (x.val.eval U)))
 
 /-- Over `U`, the section attached to `φ` by `regularModuleHomEquiv N` is the image under `φ` of
 the unit of the algebra over `U`. -/
 @[simp]
 theorem regularModuleHomEquiv_apply_eval (φ : regularModule D ⟶ N) (U : Cᵒᵖ) :
-    ((regularModuleHomEquiv N φ).1).eval U =
+    ((regularModuleHomEquiv N φ).val).eval U =
       (φ.toHomologicalComplex.f 0).val.app U (D.one.eval U) :=
   rfl
 

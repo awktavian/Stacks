@@ -107,13 +107,13 @@ tag is already registered on
 and a second site for it in this module would claim a tag this file does not own. -/
 theorem dgTensor_d_tmul (P : DifferentialGradedModule.{t₁, m₁, m₁} A)
     (N : LeftDifferentialGradedModule.{t₁, m₁, m₁} A) (n : ℤ) (p : TensorIndex n) (X : Cᵒᵖ)
-    (x : ((gP P).piece p.1.1).val.obj X) (y : ((gN N).piece p.1.2).val.obj X) :
+    (x : ((gP P).piece p.val.1).val.obj X) (y : ((gN N).piece p.val.2).val.obj X) :
     PresheafOfModules.Hom.app ((dgTensor P N).d n (n + 1)).val X
         (tmul (gP P) (gN N) n p X x y) =
       tmul (gP P) (gN N) (n + 1) (tensorIndexShiftLeft p) X
-          ((P.complex.d p.1.1 (p.1.1 + 1)).val.app X x) y +
-        (Int.negOnePow p.1.1 : ℤ) • tmul (gP P) (gN N) (n + 1) (tensorIndexShiftRight p) X x
-          ((N.complex.d p.1.2 (p.1.2 + 1)).val.app X y) := by
+          ((P.complex.d p.val.1 (p.val.1 + 1)).val.app X x) y +
+        (Int.negOnePow p.val.1 : ℤ) • tmul (gP P) (gN N) (n + 1) (tensorIndexShiftRight p) X x
+          ((N.complex.d p.val.2 (p.val.2 + 1)).val.app X y) := by
   have hd : (dgTensor P N).d n (n + 1) =
       (PresheafOfModules.sheafification (R := toRingCat J Osharp)
         (𝟙 (toRingCat J Osharp).obj)).map (dgTensorDiffPre P N n) :=
@@ -128,10 +128,10 @@ theorem dgTensor_d_tmul (P : DifferentialGradedModule.{t₁, m₁, m₁} A)
           (PresheafOfModules.Hom.app (tensorSumι (gP P) (gN N) p) X (x ⊗ₜ y))) =
       PresheafOfModules.Hom.app (gradedTensorπ (gP P) (gN N) (n + 1)) X
         (PresheafOfModules.Hom.app (tensorSumι (gP P) (gN N) (tensorIndexShiftLeft p)) X
-            ((P.complex.d p.1.1 (p.1.1 + 1)).val.app X x ⊗ₜ y) +
-          (Int.negOnePow p.1.1 : ℤ) •
+            ((P.complex.d p.val.1 (p.val.1 + 1)).val.app X x ⊗ₜ y) +
+          (Int.negOnePow p.val.1 : ℤ) •
             PresheafOfModules.Hom.app (tensorSumι (gP P) (gN N) (tensorIndexShiftRight p)) X
-              (x ⊗ₜ (N.complex.d p.1.2 (p.1.2 + 1)).val.app X y)) :=
+              (x ⊗ₜ (N.complex.d p.val.2 (p.val.2 + 1)).val.app X y)) :=
     ((PresheafOfModules.comp_app_apply (gradedTensorπ (gP P) (gN N) n)
       (dgTensorDiffPre P N n) X _).symm.trans
         ((PresheafOfModules.hom_congr_apply' (gradedTensorπ_dgTensorDiffPre N n) X _).trans
@@ -168,8 +168,8 @@ noncomputable abbrev dgExtendTensor :
 `j_!M` written as the extension by zero of the degree-`n` piece of `M`. -/
 theorem dgExtendTensor_d_tmul (n : ℤ) (p : TensorIndex n) (X : Cᵒᵖ)
     (x : ((gradedExtensionByZero.{m} O U A.toGradedAlgebra
-      (GradedModule.ofDifferentialGraded M)).piece p.1.1).val.obj X)
-    (y : ((LeftGradedModule.ofDifferentialGraded N).piece p.1.2).val.obj X) :
+      (GradedModule.ofDifferentialGraded M)).piece p.val.1).val.obj X)
+    (y : ((LeftGradedModule.ofDifferentialGraded N).piece p.val.2).val.obj X) :
     PresheafOfModules.Hom.app ((dgExtendTensor.{m} O U A M N).d n (n + 1)).val X
         (RelativeTensor.tmul (gradedExtensionByZero.{m} O U A.toGradedAlgebra
           (GradedModule.ofDifferentialGraded M))
@@ -178,13 +178,13 @@ theorem dgExtendTensor_d_tmul (n : ℤ) (p : TensorIndex n) (X : Cᵒᵖ)
             (GradedModule.ofDifferentialGraded M))
             (LeftGradedModule.ofDifferentialGraded N) (n + 1)
             (RelativeTensor.tensorIndexShiftLeft p) X
-          (((extendSheaf.{m} O U).map (M.gradedDiff p.1.1 (p.1.1 + 1))).val.app X x) y +
-        (Int.negOnePow p.1.1 : ℤ) • RelativeTensor.tmul
+          (((extendSheaf.{m} O U).map (M.gradedDiff p.val.1 (p.val.1 + 1))).val.app X x) y +
+        (Int.negOnePow p.val.1 : ℤ) • RelativeTensor.tmul
           (gradedExtensionByZero.{m} O U A.toGradedAlgebra
             (GradedModule.ofDifferentialGraded M))
           (LeftGradedModule.ofDifferentialGraded N) (n + 1)
           (RelativeTensor.tensorIndexShiftRight p) X x
-          ((N.complex.d p.1.2 (p.1.2 + 1)).val.app X y) :=
+          ((N.complex.d p.val.2 (p.val.2 + 1)).val.app X y) :=
   RelativeTensor.dgTensor_d_tmul (dgExtensionByZero.{m} O U A M) N n p X x y
 
 variable [(J.over U).HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -212,8 +212,8 @@ omit [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
 /-- The differential of `M ⊗_{A_U} N|_U` on a local section `x ⊗ y`, with the two factors
 written as the restrictions of the underlying graded modules of `M` and of `N`. -/
 theorem dgSliceTensor_d_tmul (n : ℤ) (p : TensorIndex n) (V : (Over U)ᵒᵖ)
-    (z : ((GradedModule.ofDifferentialGraded M).piece p.1.1).val.obj V)
-    (y : (((LeftGradedModule.ofDifferentialGraded N).over U).piece p.1.2).val.obj V) :
+    (z : ((GradedModule.ofDifferentialGraded M).piece p.val.1).val.obj V)
+    (y : (((LeftGradedModule.ofDifferentialGraded N).over U).piece p.val.2).val.obj V) :
     PresheafOfModules.Hom.app ((dgSliceTensor.{m} O U A M N).d n (n + 1)).val V
         (RelativeTensor.tmul (J := J.over U) (Osharp := O.over U)
           (GradedModule.ofDifferentialGraded M)
@@ -222,12 +222,12 @@ theorem dgSliceTensor_d_tmul (n : ℤ) (p : TensorIndex n) (V : (Over U)ᵒᵖ)
             (GradedModule.ofDifferentialGraded M)
             ((LeftGradedModule.ofDifferentialGraded N).over U) (n + 1)
             (RelativeTensor.tensorIndexShiftLeft p) V
-          ((M.gradedDiff p.1.1 (p.1.1 + 1)).val.app V z) y +
-        (Int.negOnePow p.1.1 : ℤ) • RelativeTensor.tmul (J := J.over U) (Osharp := O.over U)
+          ((M.gradedDiff p.val.1 (p.val.1 + 1)).val.app V z) y +
+        (Int.negOnePow p.val.1 : ℤ) • RelativeTensor.tmul (J := J.over U) (Osharp := O.over U)
           (GradedModule.ofDifferentialGraded M)
           ((LeftGradedModule.ofDifferentialGraded N).over U) (n + 1)
           (RelativeTensor.tensorIndexShiftRight p) V z
-          ((N.complex.d p.1.2 (p.1.2 + 1)).val.app (op V.unop.left) y) :=
+          ((N.complex.d p.val.2 (p.val.2 + 1)).val.app (op V.unop.left) y) :=
   RelativeTensor.dgTensor_d_tmul (J := J.over U) (Osharp := O.over U) M (N.over U) n p V z y
 
 /-- **The adjoint transpose of the inverse comparison commutes with the differentials.** This is
@@ -251,21 +251,21 @@ theorem extendTensorInvTranspose_comm (n : ℤ) :
       (GradedModule.ofDifferentialGraded M) (LeftGradedModule.ofDifferentialGraded N) n p V z y)
   have hL2 := dgExtendTensor_d_tmul.{m} O U A M N n p (op V.unop.left)
     (((extendSheafAdjunction.{m} O U).unit.app
-      ((GradedModule.ofDifferentialGraded M).piece p.1.1)).val.app V z) y
+      ((GradedModule.ofDifferentialGraded M).piece p.val.1)).val.app V z) y
   have hL3 := congrArg (fun t =>
       RelativeTensor.tmul (gradedExtensionByZero.{m} O U A.toGradedAlgebra
             (GradedModule.ofDifferentialGraded M))
             (LeftGradedModule.ofDifferentialGraded N) (n + 1)
             (RelativeTensor.tensorIndexShiftLeft p) (op V.unop.left) t y +
-        (Int.negOnePow p.1.1 : ℤ) • RelativeTensor.tmul
+        (Int.negOnePow p.val.1 : ℤ) • RelativeTensor.tmul
           (gradedExtensionByZero.{m} O U A.toGradedAlgebra
             (GradedModule.ofDifferentialGraded M))
           (LeftGradedModule.ofDifferentialGraded N) (n + 1)
           (RelativeTensor.tensorIndexShiftRight p) (op V.unop.left)
           (((extendSheafAdjunction.{m} O U).unit.app
-            ((GradedModule.ofDifferentialGraded M).piece p.1.1)).val.app V z)
-          ((N.complex.d p.1.2 (p.1.2 + 1)).val.app (op V.unop.left) y))
-    (extendSheaf_map_unit.{m} O U (M.gradedDiff p.1.1 (p.1.1 + 1)) V z)
+            ((GradedModule.ofDifferentialGraded M).piece p.val.1)).val.app V z)
+          ((N.complex.d p.val.2 (p.val.2 + 1)).val.app (op V.unop.left) y))
+    (extendSheaf_map_unit.{m} O U (M.gradedDiff p.val.1 (p.val.1 + 1)) V z)
   set T := extendTensorInvTranspose.{m} O U A.toGradedAlgebra
     (GradedModule.ofDifferentialGraded M) (LeftGradedModule.ofDifferentialGraded N) (n + 1)
   have hR := congrArg (fun t => PresheafOfModules.Hom.app T.val V t)
@@ -273,11 +273,11 @@ theorem extendTensorInvTranspose_comm (n : ℤ) :
   have hR3 := extendTensorInvTranspose_tmul.{m} O U A.toGradedAlgebra
     (GradedModule.ofDifferentialGraded M) (LeftGradedModule.ofDifferentialGraded N) (n + 1)
     (RelativeTensor.tensorIndexShiftLeft p) V
-    ((M.gradedDiff p.1.1 (p.1.1 + 1)).val.app V z) y
+    ((M.gradedDiff p.val.1 (p.val.1 + 1)).val.app V z) y
   have hR4 := extendTensorInvTranspose_tmul.{m} O U A.toGradedAlgebra
     (GradedModule.ofDifferentialGraded M) (LeftGradedModule.ofDifferentialGraded N) (n + 1)
     (RelativeTensor.tensorIndexShiftRight p) V z
-    ((N.complex.d p.1.2 (p.1.2 + 1)).val.app (op V.unop.left) y)
+    ((N.complex.d p.val.2 (p.val.2 + 1)).val.app (op V.unop.left) y)
   refine (hL.trans (hL2.trans hL3)).trans (Eq.symm (hR.trans
     ((map_add (homSections T V) _ _).trans ?_)))
   exact congrArg₂ (· + ·) hR3 ((map_zsmul (homSections T V) _ _).trans (congrArg _ hR4))

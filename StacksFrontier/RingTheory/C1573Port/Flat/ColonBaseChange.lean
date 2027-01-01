@@ -96,7 +96,7 @@ theorem C1573.map_colon_singleton_of_isBaseChange [Module.Flat R R'] (hψ : IsBa
       simp only [TensorProduct.AlgebraTensorModule.lTensor_tmul, Submodule.coe_subtype,
         Algebra.TensorProduct.rid_tmul]
       rw [Algebra.smul_def, mul_comm]
-      exact Ideal.mul_mem_left _ _ (Ideal.mem_map_of_mem _ (hker.le a.2))
+      exact Ideal.mul_mem_left _ _ (Ideal.mem_map_of_mem _ (hker.le a.property))
     | add x y hx hy => rw [map_add, map_add]; exact add_mem hx hy
   have := hrid z
   rwa [hz, Algebra.TensorProduct.rid_tmul, one_smul] at this

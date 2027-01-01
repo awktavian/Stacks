@@ -96,9 +96,9 @@ private lemma length_quotSMulTop_le_add {X Y : Type*} [AddCommGroup X] [Module R
         have := Subtype.ext_iff.mp (LinearMap.mem_ker.mp hn)
         rw [hπd] at this
         simpa using this
-      exact ⟨⟨(n : X), Submodule.mem_inf.mpr ⟨n.2, hn'⟩⟩, rfl⟩
+      exact ⟨⟨(n : X), Submodule.mem_inf.mpr ⟨n.property, hn'⟩⟩, rfl⟩
     · rintro n ⟨m, rfl⟩
-      have hm : g (m : X) = 0 := (Submodule.mem_inf.mp m.2).2
+      have hm : g (m : X) = 0 := (Submodule.mem_inf.mp m.property).2
       rw [LinearMap.mem_ker, hπd, Subtype.ext_iff, LinearMap.submoduleMap_coe_apply]
       exact hm
   have h2 : Function.Surjective (QuotSMulTop.map x π) := QuotSMulTop.map_surjective x hπ

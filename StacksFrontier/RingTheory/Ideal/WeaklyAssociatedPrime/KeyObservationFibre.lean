@@ -63,7 +63,7 @@ theorem exists_pow_smul_mem_smul_top_of_smul_mem_smul_top
   set S := {r ∈ associatedPrimes (A ⧸ I) Q | ¬ r ≤ qb}
   have hSfin : S.Finite := (associatedPrimes.finite (A ⧸ I) Q).subset fun r hr => hr.1
   have hchoose : ∀ r : S, ∃ a : A ⧸ I, a ∈ (r : Ideal (A ⧸ I)) ∧ a ∉ qb := fun r =>
-    Set.not_subset.mp r.2.2
+    Set.not_subset.mp r.property.2
   choose a ha hanq using hchoose
   have : Fintype S := hSfin.fintype
   set gb : A ⧸ I := ∏ r : S, a r with hgb
@@ -196,7 +196,7 @@ theorem exists_mul_pow_smul_mem_smul_top_of_smul_mem_smul_top
     obtain ⟨τ, hτ⟩ := h0
     rw [one_smul, one_smul, smul_zero, ← Submodule.Quotient.mk_smul,
       Submodule.Quotient.mk_eq_zero, hmemK] at hτ
-    obtain ⟨r, hr, hrτ⟩ := τ.2
+    obtain ⟨r, hr, hrτ⟩ := τ.property
     refine ⟨r, hr, ?_⟩
     have : (τ : A) • y = algebraMap R A r • y := by rw [← hrτ]
     rw [← this]

@@ -221,9 +221,9 @@ private instance monoidalCompX_isIso (n : ℤ) : IsIso (monoidalCompX f K L n) :
   let tgt : Cocone (Discrete.functor (Z.mapObjFun p n) ⋙ F) :=
     { pt := ((mapCochainComplex f).obj K ⊗ (mapCochainComplex f).obj L).X n
       ι := Discrete.natTrans (fun i =>
-        δ F (K.X i.as.1.1) (L.X i.as.1.2) ≫
+        δ F (K.X i.as.val.1) (L.X i.as.val.2) ≫
           HomologicalComplex.ιTensorObj ((mapCochainComplex f).obj K)
-            ((mapCochainComplex f).obj L) i.as.1.1 i.as.1.2 n i.as.2) }
+            ((mapCochainComplex f).obj L) i.as.val.1 i.as.val.2 n i.as.property) }
   let hm : ((mapCochainComplex f).obj (K ⊗ L)).X n ⟶
       ((mapCochainComplex f).obj K ⊗ (mapCochainComplex f).obj L).X n := hcolim.desc tgt
   have fac : ∀ (i j : ℤ) (h : i + j = n),

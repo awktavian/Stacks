@@ -364,10 +364,10 @@ theorem exists_isInjectiveHull_residueField_localization
     (le_bot_iff.1 ((inf_le_inf_left B (Subobject.mk_le_mk_of_comm φ hφj)).trans h.le))⟩
   have hEinv : ModuleCat.invertibleSMul S E := by
     intro s
-    have hs : algebraMap R p.ResidueField s.1 ≠ 0 := fun h =>
-      s.2 ((Ideal.algebraMap_residueField_eq_zero).mp h)
+    have hs : algebraMap R p.ResidueField s.val ≠ 0 := fun h =>
+      s.property ((Ideal.algebraMap_residueField_eq_zero).mp h)
     exact scalar_isUnit_of_isInjectiveHull (R := R) (K := p.ResidueField)
-      (E := (E : Type u)) jR hHullR.1 hHullR.2 s.1 hs
+      (E := (E : Type u)) jR hHullR.1 hHullR.2 s.val hs
   let mT : Module T E := moduleOfInvertibleScalars S T E hEinv
   refine ⟨mT, ?_⟩
   let : Module T E := mT
@@ -664,14 +664,14 @@ theorem exists_iso_directSum_of_injective
   obtain ⟨s, hsGood, hmax⟩ := zorn_subset Good hchain
   obtain ⟨hsInd, hsFacts⟩ := hsGood
   let S : Submodule R I := sSup s
-  let p : s → Submodule R I := fun i => i.1
+  let p : s → Submodule R I := fun i => i.val
   have hind : iSupIndep p := by
     rw [sSupIndep_iff] at hsInd
     exact hsInd
   have hSinj : Module.Injective R S := by
     have hinjSup : Module.Injective R (↑(⨆ i : s, p i) : Type v) :=
       injective_iSup_of_independent_submodules R (I : Type v) s p hind
-        (fun i => (hsFacts i.1 i.2).1)
+        (fun i => (hsFacts i.val i.property).1)
     have hS_eq : (⨆ i : s, p i) = S := by
       apply le_antisymm
       · exact iSup_le fun i => le_sSup i.property
@@ -725,18 +725,18 @@ theorem exists_iso_directSum_of_injective
       · exact ⟨hKinj, hKind⟩
       · exact hsFacts A hAs
     exact hKnot (hmax ⟨hTind, hTfacts⟩ (Set.subset_insert _ _) (Set.mem_insert _ _))
-  let eI : (⨁ i : s, (i.1 : Submodule R I)) ≃ₗ[R] I := hind.linearEquiv (by
-    change (⨆ i : s, (i.1 : Submodule R I)) = ⊤
+  let eI : (⨁ i : s, (i.val : Submodule R I)) ≃ₗ[R] I := hind.linearEquiv (by
+    change (⨆ i : s, (i.val : Submodule R I)) = ⊤
     change sSup s = ⊤ at hStop
     rw [sSup_eq_iSup] at hStop
     simpa only [iSup_subtype] using hStop)
-  refine ⟨s, fun i => ModuleCat.of R (i.1 : Submodule R I),
+  refine ⟨s, fun i => ModuleCat.of R (i.val : Submodule R I),
     (LinearEquiv.toModuleIso eI).symm, ?_, ?_⟩
   · intro i
-    have : Module.Injective R (i.1 : Submodule R I) := (hsFacts i.1 i.2).1
-    exact Module.injective_object_of_injective_module R (i.1 : Submodule R I)
+    have : Module.Injective R (i.val : Submodule R I) := (hsFacts i.val i.property).1
+    exact Module.injective_object_of_injective_module R (i.val : Submodule R I)
   · intro i
-    exact (hsFacts i.1 i.2).2
+    exact (hsFacts i.val i.property).2
 
 /-- An indecomposable injective module over a Noetherian ring is an injective hull of the residue
 field at a prime ideal. -/

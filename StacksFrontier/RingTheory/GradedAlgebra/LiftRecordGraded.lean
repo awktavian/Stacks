@@ -106,11 +106,11 @@ theorem exists_addMonoidHom_tmul_smul_grading (gradingP : ℕ → Submodule k P)
       ∀ z ∈ I • gradingQ e, ∃ ξ, ((θe ξ : ↥(gradingQ e)) : Q) = z := by
   classical
   let πe : ↥(gradingQ e) →+ ↥(gradingP e) :=
-    AddMonoidHom.mk' (fun y => ⟨π y, hπmem e y y.2⟩) fun y y' => Subtype.ext (map_add π _ _)
+    AddMonoidHom.mk' (fun y => ⟨π y, hπmem e y y.property⟩) fun y y' => Subtype.ext (map_add π _ _)
   have hπesurj : Function.Surjective πe := by
     intro m
     obtain ⟨y, hy, hym⟩ := DirectSum.exists_mem_map_eq_of_surjective
-      (ℳ := gradingQ) (𝒩 := gradingP) π.toAddMonoidHom hπmem hπsurj m.2
+      (ℳ := gradingQ) (𝒩 := gradingP) π.toAddMonoidHom hπmem hπsurj m.property
     exact ⟨⟨y, hy⟩, Subtype.ext hym⟩
   have hπeker : ∀ y : ↥(gradingQ e), πe y = 0 ↔ y ∈ I • (⊤ : Submodule A ↥(gradingQ e)) := by
     intro y
@@ -119,7 +119,7 @@ theorem exists_addMonoidHom_tmul_smul_grading (gradingP : ℕ → Submodule k P)
       fun h => Subtype.ext ((hπker _).mpr (Submodule.smul_mono le_rfl le_top h))⟩
     have h1 := DirectSum.coe_decompose_mem_smul_grading (ℳ := gradingQ)
       ((hπker _).mp (congrArg Subtype.val h)) e
-    rwa [DirectSum.decompose_of_mem_same gradingQ y.2] at h1
+    rwa [DirectSum.decompose_of_mem_same gradingQ y.property] at h1
   obtain ⟨θe, hθe, hθeinj, -, hθesurj⟩ :=
     Ideal.exists_addMonoidHom_tmul_smul (M := ↥(gradingP e)) (N := ↥(gradingQ e))
       ε πe I hIsq hIker (fun a y => Subtype.ext (hπsmul a y)) hπesurj hπeker
@@ -197,7 +197,7 @@ noncomputable def gradedJacobianEntry (grading : ℕ → Submodule k P) [GradedA
     grading (d i) →ₗ[k] grading (e j) :=
   LinearMap.codRestrict (grading (e j))
     (LinearMap.mulRight k (aeval x (pderiv i (F j))) ∘ₗ (grading (d i)).subtype)
-    fun p => mul_aeval_pderiv_mem_grading grading hx (hF j) i p.2
+    fun p => mul_aeval_pderiv_mem_grading grading hx (hF j) i p.property
 
 /-- The defining formula of `gradedJacobianEntry`. -/
 @[simp]

@@ -194,8 +194,7 @@ def isLimit_derivedFanOfKInjectives (hres : HasKInjectiveResolutions.{u, v, w} A
 theorem derivedCategory_hasProducts (hres : HasKInjectiveResolutions.{u, v, w} A) :
     HasProducts.{max u v w} (derivedCategory.{u, v, max u v w} A) := by
   classical
-  intro T
-  refine ⟨fun F => ?_⟩
+  refine ⟨fun T => ⟨fun F => ?_⟩⟩
   let H := localResolutions hres
   let I : T → DifferentialGradedModule.{u, v, max u v w} A := fun t => (H.model (F.obj ⟨t⟩)).as
   have hKI : ∀ t, IsKInjective (I t) := fun t => H.prop_model (F.obj ⟨t⟩)
@@ -214,8 +213,7 @@ theorem derivedCategory_hasCoproducts (hres : HasKInjectiveResolutions.{u, v, w}
     [HasWeakSheafify X.J AddCommGrpCat.{max u v w}] :
     HasCoproducts.{max u v w} (derivedCategory.{u, v, max u v w} A) := by
   classical
-  intro T
-  refine ⟨fun F => ?_⟩
+  refine ⟨fun T => ⟨fun F => ?_⟩⟩
   let H := localResolutions hres
   let Z : T → HomotopyCategory.{u, v, max u v w} A := fun t =>
     (toDerivedCategory.{u, v, max u v w} A).objPreimage (F.obj ⟨t⟩)

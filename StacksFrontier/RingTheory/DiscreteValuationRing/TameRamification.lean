@@ -66,7 +66,7 @@ private noncomputable def closureMap :
 omit [IsDomain A] [IsDiscreteValuationRing A]
   [Module.Finite L M] [Algebra.IsSeparable L M] in
 private lemma closureMap_commutes (z : integralClosure A L) :
-    algebraMap L M z.1 = (closureMap A L M z : integralClosure A M).1 :=
+    algebraMap L M z.val = (closureMap A L M z : integralClosure A M).val :=
   (IsIntegralClosure.algebraMap_lift A (integralClosure A M) M z).symm
 
 set_option maxHeartbeats 1000000 in
@@ -165,19 +165,25 @@ private lemma isSeparable_and_coprime_ramificationIdx_of_isTamelyRamified
     IsLocalization.AtPrime.isDiscreteValuationRing_of_dedekind_domain _ hp0 R
   have hsub : integralClosure A M ≤ Subalgebra.restrictScalars A D := fun _ hz => hz.tower_top
   let : Algebra (integralClosure A M) D := (Subalgebra.inclusion hsub).toAlgebra
-  let : IsScalarTower (integralClosure A M) D M :=
-    IsScalarTower.of_algebraMap_eq fun z => by
-      change z.1 = (algebraMap D M (algebraMap (integralClosure A M) D z))
+  -- No type ascriptions: elaborating `IsScalarTower (integralClosure A M) D M` would search for
+  -- the actions on the subalgebras, which is slow; the lemma takes them from the algebras.
+  let := IsScalarTower.of_algebraMap_eq (R := integralClosure A M) (S := D) (A := M) fun z => by
+      change z.val = (algebraMap D M (algebraMap (integralClosure A M) D z))
       rfl
-  let : IsScalarTower A (integralClosure A M) D :=
-    IsScalarTower.of_algebraMap_eq fun _ => rfl
+  let := IsScalarTower.of_algebraMap_eq (R := A) (S := integralClosure A M) (A := D) fun _ => rfl
   let B := integralClosure A L
   let C := integralClosure A M
   let E := integralClosure B M
+  -- On a subalgebra over a subalgebra, instance search for the scalar tower times out (in Mathlib
+  -- alone) and the one for the algebra costs about 4k heartbeats each time it is needed below:
+  -- give the algebra directly, and the scalar tower without a type ascription, so that its
+  -- actions are those of the algebras.
+  let : Algebra B E := Subalgebra.algebra _
+  have := IsScalarTower.of_algebraMap_eq (R := B) (S := E) (A := M) fun _ => rfl
   let : Module.Finite K M := Module.Finite.trans L M
   let : Algebra.IsSeparable K M := Algebra.IsSeparable.trans K L M
   let : IsDedekindDomain C := IsIntegralClosure.isDedekindDomain A K M C
-  let : IsScalarTower A B M := IsScalarTower.of_algebraMap_eq fun a => by
+  let := IsScalarTower.of_algebraMap_eq (R := A) (S := B) (A := M) fun a => by
     calc
       algebraMap A M a = algebraMap L M (algebraMap A L a) :=
         IsScalarTower.algebraMap_apply A L M a
@@ -190,8 +196,8 @@ private lemma isSeparable_and_coprime_ramificationIdx_of_isTamelyRamified
   let e : E ≃ₐ[B] C := IsIntegralClosure.equiv B E M C
   have hEsub : E ≤ Subalgebra.restrictScalars B D := fun _ hz => hz.tower_top
   let : Algebra E D := (Subalgebra.inclusion hEsub).toAlgebra
-  let : IsScalarTower E D M := IsScalarTower.of_algebraMap_eq fun _ => rfl
-  let : IsScalarTower B E D := IsScalarTower.of_algebraMap_eq fun _ => rfl
+  let := IsScalarTower.of_algebraMap_eq (R := E) (S := D) (A := M) fun _ => rfl
+  let := IsScalarTower.of_algebraMap_eq (R := B) (S := E) (A := D) fun _ => rfl
   let : IsLocalization (Algebra.algebraMapSubmonoid M p.primeCompl) M :=
     IsLocalization.self (by
       rintro z ⟨y, hy, rfl⟩
@@ -214,7 +220,7 @@ private lemma isSeparable_and_coprime_ramificationIdx_of_isTamelyRamified
       exact Algebra.algebraMapSubmonoid_map_eq p.primeCompl e.symm.toAlgHom
     have hcomp (z : C) : algebraMap C D z = algebraMap E D (e.symm z) := by
       apply FaithfulSMul.algebraMap_injective D M
-      change z.1 = (e.symm z).1
+      change z.val = (e.symm z).val
       exact (IsIntegralClosure.algebraMap_equiv B C M E z).symm
     exact IsLocalization.of_ringEquiv_left e.symm.toRingEquiv hmap hcomp
   let n := q.map (algebraMap (integralClosure A M) D)
@@ -229,8 +235,7 @@ private lemma isSeparable_and_coprime_ramificationIdx_of_isTamelyRamified
     IsLocalization.isMaximal_of_isMaximal_disjoint _ D q hdisj
   let : n.IsMaximal := hn
   let : n.IsPrime := hn.isPrime
-  let : IsScalarTower B E M := IsScalarTower.of_algebraMap_eq fun _ => rfl
-  let : IsScalarTower B D M := IsScalarTower.of_algebraMap_eq fun z => by
+  let := IsScalarTower.of_algebraMap_eq (R := B) (S := D) (A := M) fun z => by
     calc
       algebraMap B M z = algebraMap E M (algebraMap B E z) :=
         IsScalarTower.algebraMap_apply B E M z
@@ -238,7 +243,7 @@ private lemma isSeparable_and_coprime_ramificationIdx_of_isTamelyRamified
         IsScalarTower.algebraMap_apply E D M _
       _ = algebraMap D M (algebraMap B D z) := by
         rw [IsScalarTower.algebraMap_apply B E D]
-  let : IsScalarTower B C D := IsScalarTower.of_algebraMap_eq fun z => by
+  let := IsScalarTower.of_algebraMap_eq (R := B) (S := C) (A := D) fun z => by
     apply FaithfulSMul.algebraMap_injective D M
     calc
       algebraMap D M (algebraMap B D z) = algebraMap B M z :=
@@ -339,7 +344,7 @@ theorem isTamelyRamified_tower
   let : IsScalarTower A B C := IsScalarTower.of_algebraMap_eq fun a => (f.commutes a).symm
   let : IsScalarTower B C M := IsScalarTower.of_algebraMap_eq fun z => closureMap_commutes A L M z
   let : Algebra.IsIntegral B C := ⟨fun z =>
-    IsIntegral.tower_bot (FaithfulSMul.algebraMap_injective C M) z.2.tower_top⟩
+    IsIntegral.tower_bot (FaithfulSMul.algebraMap_injective C M) z.property.tower_top⟩
   let : IsDedekindDomain B :=
     IsIntegralClosure.isDedekindDomain A K L B
   let : IsDedekindDomain C :=

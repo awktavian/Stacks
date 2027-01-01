@@ -69,8 +69,8 @@ abbrev IsFlatMap.{v, u, w} {C : Type u} [Category.{v} C] {J : GrothendieckTopolo
 namespace RingedToposHom
 
 /-- A morphism of ringed topoi is flat when its inverse-image structure map is flat. -/
-abbrev IsFlat.{v, u, w, v', u', w'} {X : AlgebraicGeometry.RingedTopos.{v, u, w}}
-    {Y : AlgebraicGeometry.RingedTopos.{v', u', w'}}
+abbrev IsFlat.{v, u, w, v', u', w'} {X : AlgebraicGeometry.RingedSite.{u, v, w}}
+    {Y : AlgebraicGeometry.RingedSite.{u', v', w'}}
     [X.J.HasSheafCompose (forget RingCat.{w})]
     [Y.J.HasSheafCompose (forget RingCat.{w'})]
     [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]

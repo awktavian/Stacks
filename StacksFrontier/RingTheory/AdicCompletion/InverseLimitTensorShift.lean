@@ -98,7 +98,7 @@ theorem range_lTensor_subtype_smul_top (J : Ideal A) :
     | tmul q z =>
         rw [LinearMap.lTensor_tmul]
         refine Submodule.smul_induction_on
-          (p := fun x ↦ q ⊗ₜ[A] x ∈ J • (⊤ : Submodule A (Nmod ⊗[A] X))) z.2
+          (p := fun x ↦ q ⊗ₜ[A] x ∈ J • (⊤ : Submodule A (Nmod ⊗[A] X))) z.property
           (fun a ha x _ ↦ ?_) (fun x y hx hy ↦ ?_)
         · rw [TensorProduct.tmul_smul]
           exact Submodule.smul_mem_smul ha Submodule.mem_top

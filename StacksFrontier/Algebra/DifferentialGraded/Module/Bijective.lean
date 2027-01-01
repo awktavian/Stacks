@@ -62,7 +62,7 @@ theorem homogeneousProj_apply (M : DifferentialGradedModule A) (n : ℤ) (x : M.
 /-- The degree-`n` projection takes values in the degree-`n` piece. -/
 theorem homogeneousProj_mem (M : DifferentialGradedModule A) (n : ℤ) (x : M.M) :
     M.homogeneousProj n x ∈ M.grading n :=
-  (DirectSum.decompose M.grading x n).2
+  (DirectSum.decompose M.grading x n).property
 
 /-- An element of a differential graded module is homogeneous of degree `n` exactly when it is
 fixed by the degree-`n` projection. -/

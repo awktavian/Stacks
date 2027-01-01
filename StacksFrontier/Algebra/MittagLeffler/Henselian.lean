@@ -265,7 +265,7 @@ private lemma finite_range_of_isIdempotentElem [Module.Finite R Q] {E : Module.E
     refine le_antisymm (fun y hy => ?_) (LinearMap.range_comp_le_range _ _)
     obtain ⟨z, hz⟩ := h hy
     obtain ⟨w, rfl⟩ := hy
-    exact ⟨z, by rw [LinearMap.comp_apply, hz, ← Module.End.mul_apply, hE]⟩
+    exact ⟨z, by rw [LinearMap.comp_apply, hz, ← mul_apply_eq_comp, hE]⟩
   rw [hrange, LinearMap.range_eq_map]
   exact Module.Finite.iff_fg.2 ((Module.finite_def.1 ‹Module.Finite R Q›).map (E ∘ₗ v))
 
@@ -286,9 +286,9 @@ private lemma eq_top_of_sup_map_maximalIdeal_eq_top {A : Type w} [CommRing A] [A
     intro a _
     obtain ⟨j, hj, m, hm, rfl⟩ := Submodule.mem_sup.1 (h ▸ Submodule.mem_top : a ∈ _)
     exact Submodule.mem_sup.2 ⟨j, hj, m, by rwa [Ideal.smul_top_eq_map], rfl⟩
-  exact (Ideal.eq_top_iff_one _).2 (Submodule.le_of_le_smul_of_le_jacobson_bot
+  exact (Ideal.eq_top_iff_one _).2 (Submodule.le_of_le_smul_of_le_jacobson
     (Module.finite_def.1 ‹Module.Finite R A›)
-    (le_of_eq (IsLocalRing.jacobson_eq_maximalIdeal ⊥ bot_ne_top).symm) hle Submodule.mem_top)
+    (IsLocalRing.ringJacobson_eq_maximalIdeal _).ge hle Submodule.mem_top)
 
 /-- A polynomial whose reduction to the residue field vanishes has all its coefficients in the
 maximal ideal, so its image in `R[T]/(f)` lies in `𝔪 · R[T]/(f)`. -/

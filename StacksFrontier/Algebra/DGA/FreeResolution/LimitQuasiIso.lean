@@ -135,7 +135,7 @@ private theorem CellStage.limitDecompose_right_inv
   | zero => simp
   | of n x =>
       rw [DirectSum.coeAddMonoidHom_of]
-      rw [CellStage.limitDecompose_of_mem B n x.1 x.2]
+      rw [CellStage.limitDecompose_of_mem B n x.val x.property]
       rfl
   | add x y hx hy =>
       simp only [map_add, hx, hy]
@@ -303,7 +303,7 @@ public structure ModelsComplex
   equiv : ∀ n : ℤ, (C.X n : Type (max u v)) ≃ₗ[R] A.grading n
   /-- The identifications carry the differential of `C` to the differential of `A`. -/
   d_compatible : ∀ (n : ℤ) (x : C.X n),
-    ((equiv (n + 1)) (C.d n (n + 1) x)).1 = A.d ((equiv n x).1)
+    ((equiv (n + 1)) (C.d n (n + 1) x)).val = A.d ((equiv n x).val)
 
 /-! The next two helpers make explicit the routine bridge from the internally graded carrier
 of a DGA to a cochain complex of its homogeneous pieces. -/
@@ -313,15 +313,15 @@ private noncomputable def gradedComplex
     CochainComplex (ModuleCat.{max u v} R) ℤ :=
   CochainComplex.of (fun n => ModuleCat.of R (A.grading n))
     (fun n => ModuleCat.ofHom {
-      toFun := fun x => ⟨A.d x.1, A.d_mem n x.1 x.2⟩
-      map_add' x y := Subtype.ext (map_add A.d x.1 y.1)
-      map_smul' r x := Subtype.ext (map_smul A.d r x.1) })
+      toFun := fun x => ⟨A.d x.val, A.d_mem n x.val x.property⟩
+      map_add' x y := Subtype.ext (map_add A.d x.val y.val)
+      map_smul' r x := Subtype.ext (map_smul A.d r x.val) })
     (by
       intro n
       apply ModuleCat.hom_ext
       ext x
-      change A.d (A.d x.1) = 0
-      have h := LinearMap.congr_fun A.d_comp_d x.1
+      change A.d (A.d x.val) = 0
+      have h := LinearMap.congr_fun A.d_comp_d x.val
       simpa only [LinearMap.comp_apply, LinearMap.zero_apply] using h)
 
 private theorem CellStage.initial_d_zero
@@ -459,20 +459,20 @@ private noncomputable def gradedComplexMap
     (f : A.A →ₐ[R] B.A) (hf : IsDGAMorphism A B f) :
     gradedComplex A ⟶ gradedComplex B :=
   CochainComplex.ofHom (fun n => ModuleCat.ofHom {
-    toFun := fun x => ⟨f x.1, hf.1 n x.1 x.2⟩
-    map_add' x y := Subtype.ext (map_add f.toLinearMap x.1 y.1)
-    map_smul' r x := Subtype.ext (map_smul f.toLinearMap r x.1) })
+    toFun := fun x => ⟨f x.val, hf.1 n x.val x.property⟩
+    map_add' x y := Subtype.ext (map_add f.toLinearMap x.val y.val)
+    map_smul' r x := Subtype.ext (map_smul f.toLinearMap r x.val) })
     (by
       intro n
       apply ModuleCat.hom_ext
       ext x
       simp only [gradedComplex, CochainComplex.of_d]
-      exact Subtype.ext (hf.2 x.1).symm)
+      exact Subtype.ext (hf.2 x.val).symm)
 
 /-- The differential of `gradedComplex A` is the differential of `A` on the underlying elements. -/
 private theorem gradedComplex_d_val
     (A : DifferentialGradedAlgebra.{u, max u v} R) {n : ℤ} (x : (gradedComplex A).X n) :
-    (((gradedComplex A).d n (n + 1)).hom x).1 = A.d x.1 := by
+    (((gradedComplex A).d n (n + 1)).hom x).val = A.d x.val := by
   simp only [gradedComplex, CochainComplex.of_d]
   rfl
 
@@ -549,13 +549,13 @@ private theorem gradedComplexMap_quasiIso_of_cycle_conditions
   apply shortComplex_quasiIso_of_cycle_boundaries
   · intro x hx hbound
     obtain ⟨y, hy⟩ := hbound
-    obtain ⟨z, hz, hdz⟩ := hinj (m + 1) x.1 x.2
+    obtain ⟨z, hz, hdz⟩ := hinj (m + 1) x.val x.property
       ((gradedComplex_d_val A x).symm.trans (congrArg Subtype.val hx))
-      ⟨y.1, by simpa using y.2,
+      ⟨y.val, by simpa using y.property,
         (gradedComplex_d_val B y).symm.trans (congrArg Subtype.val hy)⟩
     exact ⟨⟨z, by simpa using hz⟩, Subtype.ext ((gradedComplex_d_val A _).trans hdz)⟩
   · intro y hdy
-    obtain ⟨x, hx, hdx, hfx⟩ := hsurj (m + 1) y.1 y.2
+    obtain ⟨x, hx, hdx, hfx⟩ := hsurj (m + 1) y.val y.property
       ((gradedComplex_d_val B y).symm.trans (congrArg Subtype.val hdy))
     refine ⟨⟨x, hx⟩, Subtype.ext ((gradedComplex_d_val A ⟨x, hx⟩).trans hdx), ?_⟩
     convert Submodule.zero_mem _
@@ -565,8 +565,8 @@ private theorem gradedComplexMap_models
     {A B : DifferentialGradedAlgebra.{u, max u v} R}
     (f : A.A →ₐ[R] B.A) (hf : IsDGAMorphism A B f) (n : ℤ)
     (x : (gradedComplex A).X n) :
-    ((gradedComplexModels B).equiv n ((gradedComplexMap f hf).f n x)).1 =
-      f (((gradedComplexModels A).equiv n x).1) := by
+    ((gradedComplexModels B).equiv n ((gradedComplexMap f hf).f n x)).val =
+      f (((gradedComplexModels A).equiv n x).val) := by
   rfl
 
 private theorem resolution_witnesses_of_gradedComplex
@@ -585,7 +585,7 @@ private theorem resolution_witnesses_of_gradedComplex
         CA.KFlat ∧
         IsDGAMorphism A B f ∧
         (∀ (n : ℤ) (x : CA.X n),
-          (eB.equiv n (g.f n x)).1 = f ((eA.equiv n x).1)) ∧
+          (eB.equiv n (g.f n x)).val = f ((eA.equiv n x).val)) ∧
         QuasiIso g :=
   ⟨A, f, gradedComplex A, gradedComplex B,
     gradedComplexModels A, gradedComplexModels B,

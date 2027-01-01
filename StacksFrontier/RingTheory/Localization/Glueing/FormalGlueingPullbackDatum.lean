@@ -204,7 +204,7 @@ def pullbackGenericMap : S ⊗[R] pullbackSections S N P Q a b →ₗ[S] P :=
 
 /-- `pullbackGenericMap` sends `s ⊗ (n, p)` to `s • p`. -/
 theorem pullbackGenericMap_tmul (s : S) (x : pullbackSections S N P Q a b) :
-    pullbackGenericMap S N P Q a b (s ⊗ₜ[R] x) = s • (show P from x.1.2) := rfl
+    pullbackGenericMap S N P Q a b (s ⊗ₜ[R] x) = s • (show P from x.val.2) := rfl
 
 /-- The map of glueing data from the canonical datum of the fibre product to `pullbackDatum`:
 the second projection on generic parts, the first projection on local pieces. -/
@@ -222,9 +222,9 @@ def pullbackComparison :
           s • pullbackGenericMap S N P Q a b ((1 : S) ⊗ₜ[R] x) := by
         rw [← map_smul, TensorProduct.smul_tmul', smul_eq_mul, mul_one]
       have hb' : b (pullbackGenericMap S N P Q a b ((1 : S) ⊗ₜ[R] x)) =
-          a ((1 : S) ⊗ₜ[R] x.1.1) := by
+          a ((1 : S) ⊗ₜ[R] x.val.1) := by
         rw [pullbackGenericMap_tmul, one_smul]
-        exact x.2.symm
+        exact x.property.symm
       change (pullbackDatum S f N P Q a b ha hb).alpha i (LocalizedModule.mkLinearMap _ _
           (pullbackGenericMap S N P Q a b (s ⊗ₜ[R] x))) = TensorProduct.map LinearMap.id _
         (canonicalAlpha S f (pullbackModule S N P Q a b) i
@@ -237,10 +237,10 @@ def pullbackComparison :
       refine (h2 _).trans ?_
       rw [pullbackDatum_alpha_mk, hb']
       refine (congrArg (s • ·) (transportAlpha_mk S f (canonicalDatum S f N) Q a ha i
-        ((1 : S) ⊗ₜ[R] x.1.1))).trans ?_
+        ((1 : S) ⊗ₜ[R] x.val.1))).trans ?_
       rw [canonicalAlpha_mk, TensorProduct.map_tmul]
       change s • canonicalAlpha S f N i
-          (LocalizedModule.mkLinearMap _ _ ((1 : S) ⊗ₜ[R] x.1.1)) = _
+          (LocalizedModule.mkLinearMap _ _ ((1 : S) ⊗ₜ[R] x.val.1)) = _
       rw [canonicalAlpha_mk, TensorProduct.smul_tmul', smul_eq_mul, mul_one]
       exact congrArg (TensorProduct.mk R S _ s)
         (canonicalLocalMap_mk f (pullbackFst S N P Q a b) i x).symm
@@ -271,12 +271,12 @@ def pullbackToSections :
 
 /-- The generic component of `pullbackToSections (n, p)` is `p`. -/
 theorem pullbackToSections_generic (x : pullbackSections S N P Q a b) :
-    (pullbackToSections S f N P Q a b ha hb x).1.1 = x.1.2 :=
-  one_smul S (show P from x.1.2)
+    (pullbackToSections S f N P Q a b ha hb x).val.1 = x.val.2 :=
+  one_smul S (show P from x.val.2)
 
 /-- The `i`-th local component of `pullbackToSections (n, p)` is `n / 1` in `N[1 / fᵢ]`. -/
 theorem pullbackToSections_local (x : pullbackSections S N P Q a b) (i : Fin r) :
-    (pullbackToSections S f N P Q a b ha hb x).1.2 i = canonicalLocalMk f N i x.1.1 :=
+    (pullbackToSections S f N P Q a b ha hb x).val.2 i = canonicalLocalMk f N i x.val.1 :=
   canonicalLocalMap_mk f (pullbackFst S N P Q a b) i x
 
 /-- Separation of a module along `f`: an element killed by a power of every `f i` is zero. -/
@@ -300,10 +300,10 @@ theorem pullbackToSections_bijective (hN : CechSeparated f N) (hN' : CechGlueing
   constructor
   · rw [injective_iff_map_eq_zero]
     intro x hx
-    have h2 : x.1.2 = 0 := by
+    have h2 : x.val.2 = 0 := by
       rw [← pullbackToSections_generic S f N P Q a b ha hb x, hx]
       rfl
-    have h1 : x.1.1 = 0 := by
+    have h1 : x.val.1 = 0 := by
       refine hN _ fun i ↦ ?_
       have h := pullbackToSections_local S f N P Q a b ha hb x i
       rw [hx] at h
@@ -553,7 +553,7 @@ theorem cechGlueing_of_elementary (M : ModuleCat.{w} R) (hM : CechGlueingElement
     intro i
     obtain ⟨⟨n, c⟩, hc⟩ := IsLocalizedModule.surj (Submonoid.powers (f i))
       (canonicalLocalMk f M i) (x i)
-    obtain ⟨k, hk⟩ := c.2
+    obtain ⟨k, hk⟩ := c.property
     refine ⟨k, n, ?_⟩
     rw [show f i ^ k = (c : R) from hk]
     exact hc

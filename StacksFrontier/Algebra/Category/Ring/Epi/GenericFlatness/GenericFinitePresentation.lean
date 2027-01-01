@@ -93,7 +93,7 @@ private theorem exists_fg_le_ker_torsion {R A : Type u} [CommRing R] [CommRing A
   have h2 : l ((t : A) • x - q) = 0 := by
     rw [map_sub, LinearMap.map_smul, h1, sub_self]
   obtain ⟨t', ht'⟩ := (IsLocalizedModule.eq_zero_iff T l).1 h2
-  obtain ⟨c, hc, hceq⟩ := Submonoid.mem_map.1 (t' * t).2
+  obtain ⟨c, hc, hceq⟩ := Submonoid.mem_map.1 (t' * t).property
   refine ⟨c, hc, ?_⟩
   have h4 : (t' : A) • ((t : A) • x - q) = 0 := ht'
   rw [smul_sub, sub_eq_zero, ← mul_smul] at h4
@@ -127,7 +127,7 @@ private theorem free_of_free_localizedModule_away {R : Type u} [CommRing R] {f�
     Module.Free Rf Nf := by
   let _ : Algebra (Localization.Away f₁) Rf :=
     (IsLocalization.lift (M := Submonoid.powers f₁) (g := algebraMap R Rf)
-      (fun y => by obtain ⟨n, hn⟩ := y.2; rw [← hn, map_pow]; exact hf₁.pow n)).toAlgebra
+      (fun y => by obtain ⟨n, hn⟩ := y.property; rw [← hn, map_pow]; exact hf₁.pow n)).toAlgebra
   have : IsScalarTower R (Localization.Away f₁) Rf :=
     IsScalarTower.of_algebraMap_eq fun x => (IsLocalization.lift_eq _ x).symm
   have e1 : Rf ⊗[R] N ≃ₗ[Rf] Nf := ((isLocalizedModule_iff_isBaseChange q Rf g).mp ‹_›).equiv
@@ -185,7 +185,7 @@ private theorem exists_powers_algebraMap_smul_eq_zero {R : Type*} [CommRing R] [
     rw [IsScalarTower.algebraMap_smul, ← LinearMap.map_smul, hcx, map_zero]
   obtain ⟨t, ht⟩ := (IsLocalizedModule.eq_zero_iff (Submonoid.powers f) _).mp
     ((Module.isTorsionFree_iff_smul_eq_zero.mp inferInstance _ _ hy).resolve_left hc')
-  obtain ⟨k, hk⟩ := t.2
+  obtain ⟨k, hk⟩ := t.property
   exact ⟨⟨algebraMap R A (f ^ k), k, by rw [map_pow]⟩, by
     rwa [IsScalarTower.algebraMap_smul, show f ^ k = (t : R) from hk]⟩
 

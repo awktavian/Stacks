@@ -134,13 +134,13 @@ theorem gradedProjection_d (N : DifferentialGradedModule.{u, u, u} A) (q : ℤ) 
   induction y using DirectSum.Decomposition.inductionOn N.grading with
   | zero => simp
   | @homogeneous m y =>
-      have hdy : N.d (y : N.M) ∈ N.grading (m + 1) := N.d_mem m _ y.2
+      have hdy : N.d (y : N.M) ∈ N.grading (m + 1) := N.d_mem m _ y.property
       by_cases h : m = q - 1
       · subst h
-        rw [DirectSum.gradedProjection_of_mem_same N.grading y.2,
+        rw [DirectSum.gradedProjection_of_mem_same N.grading y.property,
           DirectSum.gradedProjection_of_mem_same N.grading
             (show N.d (y : N.M) ∈ N.grading q from by simpa using hdy)]
-      · rw [DirectSum.gradedProjection_of_mem_ne N.grading y.2 h,
+      · rw [DirectSum.gradedProjection_of_mem_ne N.grading y.property h,
           DirectSum.gradedProjection_of_mem_ne N.grading hdy (by omega), map_zero]
   | add a b ha hb => simp only [map_add, ha, hb]
 
@@ -236,21 +236,21 @@ theorem towerDoubleAb_d_f_apply (p : ℕ) (q : ℤ) (y : (J p).grading q) :
 `Tot_π^n(K) = ∏_{p + q = n} Jₚ^q`: the `(p, q)`-component is the `p`-th component of the
 element, which is homogeneous of degree `q = n - p`. -/
 def towerTotalPi (n : ℤ) (x : (towerTotal J 0 g hg).grading n) :
-    ∀ i : {pq : ℕ × ℤ // (pq.1 : ℤ) + pq.2 = n}, (J i.1.1).grading i.1.2 :=
-  fun i => ⟨towerTotal.π J 0 g hg i.1.1 x.val, by
-    have h := (towerTotal.mem_grading_iff J 0 g hg x.val).1 x.property i.1.1
-    have hi := i.2
-    rwa [show n - (0 + (i.1.1 : ℤ)) = i.1.2 from by omega] at h⟩
+    ∀ i : {pq : ℕ × ℤ // (pq.1 : ℤ) + pq.2 = n}, (J i.val.1).grading i.val.2 :=
+  fun i => ⟨towerTotal.π J 0 g hg i.val.1 x.val, by
+    have h := (towerTotal.mem_grading_iff J 0 g hg x.val).1 x.property i.val.1
+    have hi := i.property
+    rwa [show n - (0 + (i.val.1 : ℤ)) = i.val.2 from by omega] at h⟩
 
 /-- The `(p, q)`-component of `towerTotalPi` is the `p`-th component of the element. -/
 @[simp] theorem towerTotalPi_val (n : ℤ) (x : (towerTotal J 0 g hg).grading n)
     (i : {pq : ℕ × ℤ // (pq.1 : ℤ) + pq.2 = n}) :
-    ((towerTotalPi J g hg n x i : (J i.1.1).grading i.1.2) : (J i.1.1).M)
-      = towerTotal.π J 0 g hg i.1.1 x.val := rfl
+    ((towerTotalPi J g hg n x i : (J i.val.1).grading i.val.2) : (J i.val.1).M)
+      = towerTotal.π J 0 g hg i.val.1 x.val := rfl
 
 /-- `towerTotalPi` is additive. -/
 def towerTotalPiHom (n : ℤ) : (towerTotal J 0 g hg).grading n →+
-    (∀ i : {pq : ℕ × ℤ // (pq.1 : ℤ) + pq.2 = n}, (J i.1.1).grading i.1.2) where
+    (∀ i : {pq : ℕ × ℤ // (pq.1 : ℤ) + pq.2 = n}, (J i.val.1).grading i.val.2) where
   toFun := towerTotalPi J g hg n
   map_zero' := by funext i; exact Subtype.ext (map_zero _)
   map_add' x y := by funext i; exact Subtype.ext (map_add _ _ _)
@@ -278,7 +278,7 @@ theorem towerTotalPi_surjective (n : ℤ) : Function.Surjective (towerTotalPi J 
 
 /-- The degree-`n` part of the totalization is `Tot_π^n(K) = ∏_{p + q = n} Jₚ^q`. -/
 def towerTotalGradingEquiv (n : ℤ) : (towerTotal J 0 g hg).grading n ≃+
-    (∀ i : {pq : ℕ × ℤ // (pq.1 : ℤ) + pq.2 = n}, (J i.1.1).grading i.1.2) :=
+    (∀ i : {pq : ℕ × ℤ // (pq.1 : ℤ) + pq.2 = n}, (J i.val.1).grading i.val.2) :=
   AddEquiv.ofBijective (towerTotalPiHom J g hg n)
     ⟨towerTotalPi_injective J g hg n, towerTotalPi_surjective J g hg n⟩
 
@@ -355,7 +355,7 @@ theorem towerTotalPi_gradedMap
       = HomologicalComplex₂.toProductTotalComp
           (K := (HomologicalComplex₂.forget₂AddCommGrpCat.{u} R).obj (towerDouble J g hg))
           ((CochainComplex.forget₂AddCommGrpCat.{u} R).map ((forgetToCochainComplex A).map b))
-          n x i.1.1 i.1.2 i.2 := by
+          n x i.val.1 i.val.2 i.property := by
   obtain ⟨⟨p, q⟩, h⟩ := i
   rcases p with _ | p
   · obtain rfl : q = n := by push_cast at h; omega

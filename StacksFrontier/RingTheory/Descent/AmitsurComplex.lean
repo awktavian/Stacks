@@ -244,6 +244,6 @@ degree-zero cochains onto the `1`-cocycles is surjective. For `S` faithfully fla
 `1`-cocycle of the Amitsur complex of `M` along `R → S` is the coboundary of a section over `S`. -/
 theorem surjective_toCocycleOne [Module.FaithfullyFlat R S] :
     Function.Surjective (toCocycleOne R S M) := fun x =>
-  (exists_amitsurDiff₀_eq R S M x.2).imp fun _ hy => Subtype.ext hy
+  (exists_amitsurDiff₀_eq R S M x.property).imp fun _ hy => Subtype.ext hy
 
 end Module.Descent

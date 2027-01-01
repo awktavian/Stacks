@@ -102,6 +102,40 @@ variable {R : Type uR} {A : Type uA} {R' : Type uRp} [CommRing R] [CommRing A] [
         R' →ₐ[R] TensorProduct R A R').toRingHom).mapHomologicalComplex
       (ComplexShape.up ℤ) ⋙ DerivedCategory.Q)
 
+/-- The comparison of the chosen model of derived extension of scalars along `R → A` is
+invertible at a K-flat complex.  It does not involve `R'`, so its module universe is
+`max v uR uA`. -/
+theorem isIso_alphaf_app_of_kFlat
+    (Ff : DerivedCategory (ModuleCat.{max v uR uA} R) ⥤
+      DerivedCategory (ModuleCat.{max v uR uA} A))
+    (alphaf : DerivedCategory.Q ⋙ Ff ⟶
+      (ModuleCat.extendScalars.{uR, uA, max v uR uA}
+        (algebraMap R A)).mapHomologicalComplex (ComplexShape.up ℤ) ⋙ DerivedCategory.Q)
+    [hf : Ff.IsLeftDerivedFunctor alphaf
+      (HomologicalComplex.quasiIso (ModuleCat.{max v uR uA} R) (ComplexShape.up ℤ))]
+    (K : CochainComplex (ModuleCat.{max v uR uA} R) ℤ)
+    (hK : CochainComplex.KFlat.{uR, max v uA} K) :
+    IsIso (alphaf.app K) :=
+  CochainComplex.DerivedExtensionScalars.isIso_comparison_app_of_kFlat.{uR, uA, v}
+    (algebraMap R A) Ff alphaf K hK
+
+/-- The comparison of the chosen model of derived extension of scalars along `R → R'` is
+invertible at a K-flat complex.  It does not involve `A`, so its module universe is
+`max v uR uRp`. -/
+theorem isIso_comparisonR_app_of_kFlat
+    (baseChangeR : DerivedCategory (ModuleCat.{max v uR uRp} R) ⥤
+      DerivedCategory (ModuleCat.{max v uR uRp} R'))
+    (comparisonR : DerivedCategory.Q ⋙ baseChangeR ⟶
+      (ModuleCat.extendScalars.{uR, uRp, max v uR uRp}
+        (algebraMap R R')).mapHomologicalComplex (ComplexShape.up ℤ) ⋙ DerivedCategory.Q)
+    [hR : baseChangeR.IsLeftDerivedFunctor comparisonR
+      (HomologicalComplex.quasiIso (ModuleCat.{max v uR uRp} R) (ComplexShape.up ℤ))]
+    (K : CochainComplex (ModuleCat.{max v uR uRp} R) ℤ)
+    (hK : CochainComplex.KFlat.{uR, max v uRp} K) :
+    IsIso (comparisonR.app K) :=
+  CochainComplex.DerivedExtensionScalars.isIso_comparison_app_of_kFlat.{uR, uRp, v}
+    (algebraMap R R') baseChangeR comparisonR K hK
+
 variable [hf : Ff.IsLeftDerivedFunctor alphaf
     (HomologicalComplex.quasiIso (ModuleCat.{max v uR uA uRp} R) (ComplexShape.up ℤ))]
   [hA : baseChangeA.IsLeftDerivedFunctor comparisonA
@@ -111,44 +145,26 @@ variable [hf : Ff.IsLeftDerivedFunctor alphaf
   [hi : Fi.IsLeftDerivedFunctor alphai
     (HomologicalComplex.quasiIso (ModuleCat.{max v uR uA uRp} R') (ComplexShape.up ℤ))]
 
-include hf in
-/-- The comparison of the chosen model of derived extension of scalars along `R → A` is
-invertible at a K-flat complex. -/
-theorem isIso_alphaf_app_of_kFlat (K : CochainComplex (ModuleCat.{max v uR uA uRp} R) ℤ)
-    (hK : CochainComplex.KFlat.{uR, max v uA uRp} K) :
-    IsIso (alphaf.app K) :=
-  CochainComplex.DerivedExtensionScalars.isIso_comparison_app_of_kFlat.{uR, uA, max v uRp}
-    (algebraMap R A) Ff alphaf K hK
-
-include hR in
-/-- The comparison of the chosen model of derived extension of scalars along `R → R'` is
-invertible at a K-flat complex. -/
-theorem isIso_comparisonR_app_of_kFlat (K : CochainComplex (ModuleCat.{max v uR uA uRp} R) ℤ)
-    (hK : CochainComplex.KFlat.{uR, max v uA uRp} K) :
-    IsIso (comparisonR.app K) :=
-  CochainComplex.DerivedExtensionScalars.isIso_comparison_app_of_kFlat.{uR, uRp, max v uA}
-    (algebraMap R R') baseChangeR comparisonR K hK
-
 /-- The degreewise extension of scalars of a K-flat complex of `R`-modules along `R → A` is
 K-flat; this is [stacks 06Y1]. -/
 theorem kFlat_extendScalars_algebraMap
-    (K : CochainComplex (ModuleCat.{max v uR uA uRp} R) ℤ)
-    (hK : CochainComplex.KFlat.{uR, max v uA uRp} K) :
-    CochainComplex.KFlat.{uA, max v uR uRp}
-      (((ModuleCat.extendScalars.{uR, uA, max v uR uA uRp}
+    (K : CochainComplex (ModuleCat.{max v uR uA} R) ℤ)
+    (hK : CochainComplex.KFlat.{uR, max v uA} K) :
+    CochainComplex.KFlat.{uA, max v uR}
+      (((ModuleCat.extendScalars.{uR, uA, max v uR uA}
         (algebraMap R A)).mapHomologicalComplex (ComplexShape.up ℤ)).obj K) :=
-  CochainComplex.KFlat.ScalarBaseChange.kFlat_extendScalars.{uR, uA, max v uRp}
+  CochainComplex.KFlat.ScalarBaseChange.kFlat_extendScalars.{uR, uA, v}
     (algebraMap R A) K hK
 
 /-- The degreewise extension of scalars of a K-flat complex of `R`-modules along `R → R'` is
 K-flat; this is [stacks 06Y1]. -/
 theorem kFlat_extendScalars_algebraMapR
-    (K : CochainComplex (ModuleCat.{max v uR uA uRp} R) ℤ)
-    (hK : CochainComplex.KFlat.{uR, max v uA uRp} K) :
-    CochainComplex.KFlat.{uRp, max v uR uA}
-      (((ModuleCat.extendScalars.{uR, uRp, max v uR uA uRp}
+    (K : CochainComplex (ModuleCat.{max v uR uRp} R) ℤ)
+    (hK : CochainComplex.KFlat.{uR, max v uRp} K) :
+    CochainComplex.KFlat.{uRp, max v uR}
+      (((ModuleCat.extendScalars.{uR, uRp, max v uR uRp}
         (algebraMap R R')).mapHomologicalComplex (ComplexShape.up ℤ)).obj K) :=
-  CochainComplex.KFlat.ScalarBaseChange.kFlat_extendScalars.{uR, uRp, max v uA}
+  CochainComplex.KFlat.ScalarBaseChange.kFlat_extendScalars.{uR, uRp, v}
     (algebraMap R R') K hK
 
 include hA in
@@ -164,7 +180,7 @@ theorem isIso_comparisonA_app_extendScalars_of_kFlat
         (algebraMap R A)).mapHomologicalComplex (ComplexShape.up ℤ)).obj K)) :=
   CochainComplex.DerivedExtensionScalars.isIso_comparison_app_of_kFlat.{uA, max uA uRp, max v uR}
     (algebraMap A (TensorProduct R A R')) baseChangeA comparisonA _
-    (kFlat_extendScalars_algebraMap.{uR, uA, uRp, v} K hK)
+    (kFlat_extendScalars_algebraMap.{uR, uA, max v uRp} K hK)
 
 include hR hi in
 /-- **The composite comparison along the bottom-and-right edge of the square is invertible at a

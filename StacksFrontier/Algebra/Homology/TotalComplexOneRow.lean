@@ -141,7 +141,7 @@ lemma isIso_totalMapf_of_isZero (n : I₁₂) (i₀ : I₁ × I₂)
   isIso_totalMapf_of_isColimit G K n
     (isColimitMapCofanOfIsZero
       (K.toGradedObject.isColimitCofanMapObj (ComplexShape.π c₁ c₂ c₁₂) n) ⟨i₀, h₀⟩
-      (fun i hi => hz i.1 i.2 fun h => hi (Subtype.ext h)) G)
+      (fun i hi => hz i.val i.property fun h => hi (Subtype.ext h)) G)
 
 end Degreewise
 

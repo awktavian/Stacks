@@ -126,14 +126,14 @@ noncomputable def shiftHomCochain (M N : CochainComplex (ModuleCat.{w} R) ℤ) (
   ((HomComplexR R (M⟦b⟧) (N⟦a⟧)).shiftFunctorObjXIso (b - a) n (n + (b - a)) rfl).hom.hom
     ((((shiftFunctorCompIsoId (CochainComplex (ModuleCat.{w} R) ℤ) (a - b) (b - a)
           (by omega)).inv.app (HomComplexR R M N) ≫
-        (homComplexShiftIso R M N a b).1.hom⟦b - a⟧').f n).hom z)
+        (homComplexShiftIso R M N a b).val.hom⟦b - a⟧').f n).hom z)
 
 /-- In degree `n` the identification of Tag 0FNN is the sign `(-1)^(n b)` times the evident
 reindexing. -/
 theorem shiftHomCochain_eq (M N : CochainComplex (ModuleCat.{w} R) ℤ) (a b n : ℤ)
     (z : Cochain M N n) :
     shiftHomCochain M N a b n z = (n * b).negOnePow • Cochain.reindexShift M N a b n z :=
-  (homComplexShiftIso R M N a b).2.1 n z
+  (homComplexShiftIso R M N a b).property.1 n z
 
 /-- The identification of Tag 0FNN commutes with multiplication by a sign. -/
 theorem shiftHomCochain_units_smul (M N : CochainComplex (ModuleCat.{w} R) ℤ) (a b n : ℤ)

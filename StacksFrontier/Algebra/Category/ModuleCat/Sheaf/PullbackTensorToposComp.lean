@@ -58,10 +58,10 @@ be assembled one step at a time past step 2.
 `StacksFrontier.Algebra.Category.ModuleCat.Sheaf.PullbackTensorToposCompBilinear` takes it from
 here by *regrouping* the chain: those four steps compose to a single bijection on bilinear
 pairings, with which the two routes do correspond, and the composition law becomes one equation
-— `Stacks.SheafOfModules.pullbackTensorHomEquiv_comp_iff`. That one equation is still open, so
-the composition law for the comparison of Tag 03EL is not yet available, and neither is the
-composition law for the canonical map of Tag 0GMX that is read off it in
-`StacksFrontier.CategoryTheory.Sites.Modules.InternalHomAndFlatness.PullbackInternalHomFlat`.
+— `Stacks.SheafOfModules.pullbackTensorHomEquiv_comp_iff`. That equation is proved there, as
+`Stacks.SheafOfModules.pullbackTensorBilinEquiv_comp`, and the composition law for the chain of
+Tag 03EL is `Stacks.SheafOfModules.pullbackTensorHomEquiv_comp`. The composition law for the
+canonical map of Tag 0GMX, which is read off it, is a separate statement and is not treated here.
 
 ## References
 
@@ -81,8 +81,8 @@ universe w w' w'' v u v' u' v'' u''
 
 section ChainComp
 
-variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
-    {Z : RingedTopos.{v'', u'', w''}}
+variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w'}}
+    {Z : RingedSite.{u'', v'', w''}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
   [Z.J.HasSheafCompose (forget₂ CommRingCat.{w''} RingCat.{w''})]
@@ -148,10 +148,10 @@ theorem pullbackTensorStep2_comp
     (t : ((Functor.uncurry.obj (Stacks.SheafOfModules.Tensor.sheafTensor Z.O))).obj (F, G) ⟶
       (pushforwardModules ψ).obj ((pushforwardModules φ).obj N)) :
     pullbackTensorStep2 χ F G N (t ≫ (pushforwardModulesCompIso φ ψ χ τ hτ).hom.app N) =
-      ⟨(pullbackTensorStep2 ψ F G ((pushforwardModules φ).obj N) t).1 ≫
+      ⟨(pullbackTensorStep2 ψ F G ((pushforwardModules φ).obj N) t).val ≫
           (moduleSheafFunctor (Stacks.SheafOfModules.Tensor.ringSheaf Z.O)).map
             ((pushforwardModulesCompIso φ ψ χ τ hτ).hom.app N),
-        (pullbackTensorStep2 ψ F G ((pushforwardModules φ).obj N) t).2.comp
+        (pullbackTensorStep2 ψ F G ((pushforwardModules φ).obj N) t).property.comp
           ((pushforwardModulesCompIso φ ψ χ τ hτ).hom.app N)⟩ :=
   bilinearEquivTensorSheafHom_symm_naturality
     (hA := (Stacks.SheafOfModules.Tensor.ringSheaf Z.O).property) t

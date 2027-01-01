@@ -88,7 +88,7 @@ theorem isFiniteLength_of_isArtinian_of_pow_maximalIdeal_smul_eq_bot
       ((IsLocalRing.maximalIdeal A ^ (k + 1) : Ideal A) : Set A) := by
     intro x a
     have hmem : (a : A) • x ∈ IsLocalRing.maximalIdeal A ^ (k + 1) • (⊤ : Submodule A M) :=
-      Submodule.smul_mem_smul a.2 Submodule.mem_top
+      Submodule.smul_mem_smul a.property Submodule.mem_top
     rw [hk1] at hmem
     simpa using hmem
   let : Module (A ⧸ IsLocalRing.maximalIdeal A ^ (k + 1)) M := htor.module

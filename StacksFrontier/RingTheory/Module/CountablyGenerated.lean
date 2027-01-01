@@ -3,6 +3,7 @@ module
 public import StacksCore.Tactic.StacksAttribute
 public import Mathlib.Algebra.Lie.OfAssociative
 public import Mathlib.LinearAlgebra.TensorProduct.Finiteness
+public import Mathlib.LinearAlgebra.TensorProduct.Tower
 public import Mathlib.Algebra.DirectSum.Decomposition
 public import Mathlib.Order.CompletePartialOrder
 

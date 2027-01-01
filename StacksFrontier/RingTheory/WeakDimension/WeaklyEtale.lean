@@ -299,8 +299,7 @@ private lemma exactAt_tensorSmallComplex_of_subsingleton
     refine ⟨fun s t => ?_⟩
     have hzero : ∀ x : TensorProduct A (K.X i) W, x = 0 := by
       intro x
-      induction x using TensorProduct.induction_on with
-      | zero => rfl
+      induction x using TensorProduct.inductionOn with
       | tmul m w => rw [hW.elim w 0, TensorProduct.tmul_zero]
       | add x y hx hy => rw [hx, hy, add_zero]
     exact (hzero s).trans (hzero t).symm
@@ -554,7 +553,7 @@ theorem hasWeakDimensionLE_of_weaklyEtale
     have hlast : (ModuleCat.shortComplexOfCompEqZero
         (LinearMap.range (E.d (-1) 0).hom).subtype
         (LinearMap.range (E.d (-1) 0).hom).mkQ
-        (LinearMap.ext fun x => (Submodule.Quotient.mk_eq_zero _).2 x.2)).ShortExact :=
+        (LinearMap.ext fun x => (Submodule.Quotient.mk_eq_zero _).2 x.property)).ShortExact :=
       ModuleCat.shortComplex_shortExact _ (LinearMap.exact_subtype_mkQ _)
         Subtype.val_injective (Submodule.mkQ_surjective _)
     have hmapl := shortExact_tensorSmallComplex.{u, v} K hKflat _ hlast

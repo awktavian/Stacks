@@ -541,7 +541,7 @@ private lemma not_one_le_depth_quotient_ker_range
   refine not_one_le_depth_of_forall_exists_smul_eq_zero _ ?_
   intro q _ hqm y
   obtain ⟨z, rfl⟩ := Submodule.Quotient.mk_surjective _ y
-  obtain ⟨s, hs, hsz⟩ := hsupp q hqm (z : M₁) z.2
+  obtain ⟨s, hs, hsz⟩ := hsupp q hqm (z : M₁) z.property
   refine ⟨s, hs, ?_⟩
   rw [← Submodule.Quotient.mk_smul, Submodule.Quotient.mk_eq_zero]
   exact (hmemQ (s • z)).mpr hsz

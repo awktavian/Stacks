@@ -87,8 +87,8 @@ namespace AlgebraicGeometry.RingedToposHom
 
 universe w w' w'' v u v' u' v'' u''
 
-variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
-  {Z : RingedTopos.{v'', u'', w''}}
+variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w'}}
+  {Z : RingedSite.{u'', v'', w''}}
   [X.J.HasSheafCompose (forget RingCat.{w})]
   [Y.J.HasSheafCompose (forget RingCat.{w'})]
   [Z.J.HasSheafCompose (forget RingCat.{w''})]
@@ -138,7 +138,7 @@ of ringed points: the left-hand composite is then `F ↦ (f^*F)_p` and the right
 module docstring. -/
 @[stacks 05V5 "the formula, for a commutative square of morphisms of ringed topoi; the
 square over a point `p` and the point `q = f ∘ p` is not constructed"]
-def pullbackModulesSquareIso {P : RingedTopos.{v, u, w}} {Q : RingedTopos.{v', u', w'}}
+def pullbackModulesSquareIso {P : RingedSite.{u, v, w}} {Q : RingedSite.{u', v', w'}}
     [P.J.HasSheafCompose (forget RingCat.{w})]
     [P.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
     [P.J.HasSheafCompose (forget AddCommGrpCat.{w})]

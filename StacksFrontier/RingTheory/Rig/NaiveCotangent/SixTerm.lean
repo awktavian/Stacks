@@ -108,7 +108,7 @@ public theorem exact_onH₁ (α : ChainMap X Y) (β : ChainMap Y Z)
     have hxd : X.d x = 0 := by
       refine hα₀ ?_
       rw [map_zero, ← ChainMap.comm_apply α x, hx]
-      exact y.2
+      exact y.property
     exact ⟨⟨x, hxd⟩, Subtype.ext hx⟩
   · rintro ⟨x, rfl⟩
     exact Subtype.ext ((h₁ (α.f₁ (x : X.X₁))).mpr ⟨(x : X.X₁), rfl⟩)
@@ -166,7 +166,7 @@ public theorem exists_connecting_zigZag (α : ChainMap X Y) (β : ChainMap Y Z)
   obtain ⟨y, hy⟩ := hβ₁ (z : Z.X₁)
   have hz : β.f₀ (Y.d y) = 0 := by
     rw [← ChainMap.comm_apply β y, hy]
-    exact z.2
+    exact z.property
   obtain ⟨x, hx⟩ := (h₀ (Y.d y)).mp hz
   exact ⟨y, x, hy, hx⟩
 

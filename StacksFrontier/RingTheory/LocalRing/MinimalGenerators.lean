@@ -90,11 +90,11 @@ theorem exists_finset_subset_span_eq_of_span_eq [IsNoetherianRing B] {I : Ideal 
     rw [← hs] at hxI
     exact hxI
   choose t hts htmem using hsub
-  have hmem : ∀ x ∈ ((g.attach.biUnion fun y => t y.1 y.2 : Finset B) : Set B), x ∈ s := by
+  have hmem : ∀ x ∈ ((g.attach.biUnion fun y => t y.val y.property : Finset B) : Set B), x ∈ s := by
     intro x hx
     obtain ⟨y, -, hy⟩ := Finset.mem_biUnion.mp (Finset.mem_coe.mp hx)
-    exact hts y.1 y.2 hy
-  refine ⟨g.attach.biUnion fun y => t y.1 y.2, hmem, le_antisymm ?_ ?_⟩
+    exact hts y.val y.property hy
+  refine ⟨g.attach.biUnion fun y => t y.val y.property, hmem, le_antisymm ?_ ?_⟩
   · rw [← hs]
     exact Ideal.span_le.2 fun x hx => Ideal.subset_span (hmem x hx)
   · rw [← hg]
@@ -127,12 +127,12 @@ private theorem exists_fn_mem_span_range_eq_maximalIdeal_aux [IsNoetherianRing B
   have hrange : Set.range (fun i => ((T.equivFin.symm i : ↥T) : B)) = (T : Set B) := by
     refine Set.ext fun x => ⟨?_, ?_⟩
     · rintro ⟨i, rfl⟩
-      exact (T.equivFin.symm i).2
+      exact (T.equivFin.symm i).property
     · intro hx
       exact ⟨T.equivFin ⟨x, hx⟩,
         congrArg Subtype.val (T.equivFin.symm_apply_apply ⟨x, hx⟩)⟩
   have hmemy : ∀ i, ((T.equivFin.symm i : ↥T) : B) ∈ maximalIdeal B := fun i =>
-    hTspan ▸ Ideal.subset_span (T.equivFin.symm i).2
+    hTspan ▸ Ideal.subset_span (T.equivFin.symm i).property
   -- the family inside `↥𝔪`
   let v : Fin T.card → ↥(maximalIdeal B) := fun i => ⟨((T.equivFin.symm i : ↥T) : B), hmemy i⟩
   have hvspan : Submodule.span (ResidueField B) (Set.range ((maximalIdeal B).toCotangent ∘ v))
@@ -148,7 +148,7 @@ private theorem exists_fn_mem_span_range_eq_maximalIdeal_aux [IsNoetherianRing B
     Module.finrank_eq_card_basis (Module.Basis.mk hali (by rw [haspan, hvspan]))
   -- reindex by `Fin` and read the conclusion back in `B`
   refine ⟨Fintype.card κ, fun i => v (a ((Fintype.equivFin κ).symm i)), ?_,
-    fun i => hTs (T.equivFin.symm _).2, ?_⟩
+    fun i => hTs (T.equivFin.symm _).property, ?_⟩
   · rw [IsLocalRing.spanFinrank_maximalIdeal_eq_finrank_cotangentSpace, hcard]
   · refine (span_range_toCotangent_eq_top_iff (v ∘ a ∘ (Fintype.equivFin κ).symm)).mp ?_
     change Submodule.span _ (Set.range ((((maximalIdeal B).toCotangent ∘ v) ∘ a) ∘

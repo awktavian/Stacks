@@ -50,7 +50,7 @@ namespace Stacks.Sheaves.GradedAlgebraPullback
 
 universe w v u
 
-variable {X Y : RingedTopos.{v, u, w}}
+variable {X Y : RingedSite.{u, v, w}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w})]
@@ -160,8 +160,18 @@ theorem pullbackModulesObjUnitIso_inv_comp_oneHom_extendScalars :
         ((inverseImageModules f.toToposHom (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)).obj
           (B.piece 0))).val.app U)) t)
     (inverseImageModules_map_oneHom_val_app_one f B U)).symm
-  refine Eq.trans ?_ (extendRestrictScalarsAdjunction_unit_app_val_app_apply _ _ _ _ _ _ _).symm
-  exact extendScalarsGradedAlgebra_one_eval _ _ _ _ _ U
+  refine Eq.trans ?_ (extendRestrictScalarsAdjunction_unit_app_val_app_apply X.J
+    (fSharpCommRing f)
+    (inverseImageRingSheaf f.toToposHom (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)).property
+    (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property
+    ((inverseImageModules f.toToposHom (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)).obj
+      (B.piece 0)) U
+    ((inverseImageGradedAlgebra f.toToposHom (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)
+      B).one.eval U)).symm
+  exact extendScalarsGradedAlgebra_one_eval (fSharpCommRing f) X.J
+    (inverseImageRingSheaf f.toToposHom (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)).property
+    (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property
+    (inverseImageGradedAlgebra f.toToposHom (Stacks.SheafOfModules.Tensor.ringSheaf Y.O) B) U
 
 /-- **The unit of the pullback of a sheaf of graded algebras is the pullback of the unit, read
 through Tag 03LU**: the identification `f^*O_D ≅ O_C` followed by the unit `O_C ⟶ (f^*B)_0` is

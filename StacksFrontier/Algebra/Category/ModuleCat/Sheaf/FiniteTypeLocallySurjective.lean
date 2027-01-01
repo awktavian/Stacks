@@ -153,9 +153,6 @@ private theorem preservesColimit_toSheaf {J : Type*} [Category J] (V : Opens X)
     Limits.preservesColimit_of_preserves_colimit_cocone hc hF
   exact Limits.preservesColimit_of_iso_diagram (SheafOfModules.toSheaf RV) e.symm
 
-set_option maxHeartbeats 1000000 in
--- this proof's elaboration needs more than the default heartbeat budget
-set_option synthInstance.maxHeartbeats 400000 in
 /-- The canonical map from the presheaf coproduct of copies of the unit presheaf to the underlying
 presheaf of the free module `SheafOfModules.free I` is locally surjective. -/
 theorem freeUnderlyingPresheafLocallySurjective
@@ -258,9 +255,6 @@ theorem biproduct_decode {C : Type*} [Category C]
   refine Finset.sum_congr rfl fun j _ ↦ ?_
   rw [NatTrans.comp_app, ConcreteCategory.comp_apply]
 
-set_option maxHeartbeats 4000000 in
--- this proof's elaboration needs more than the default heartbeat budget
-set_option synthInstance.maxHeartbeats 400000 in
 /-- The `j`-th coproduct component of the composite of the canonical map from the presheaf
 coproduct of unit presheaves to the free module with `ψ` is the underlying presheaf map of
 `unitHomEquiv.symm (gs.s j)`. -/
@@ -282,9 +276,6 @@ theorem comb_component {F : SheafOfModules.{u} R}
           ψ) from rfl,
     ← Functor.map_comp, ← Functor.map_comp, hgen j]
 
-set_option maxHeartbeats 4000000 in
--- this proof's elaboration needs more than the default heartbeat budget
-set_option synthInstance.maxHeartbeats 400000 in
 /-- The underlying presheaf map of `unitHomEquiv.symm (gs.s j)` at the slice object of `V' ≤ V`
 sends a ring element `r` to `r • (s_j)|_{V'}`. -/
 theorem unitHom_app_smul {F : SheafOfModules.{u} R}
@@ -305,7 +296,7 @@ theorem unitHom_app_smul {F : SheafOfModules.{u} R}
   have hsval : (gs.s j).val (op (Over.mk (homOfLE hV'V)))
       = (F.val.presheaf.map (homOfLE hV'V).op) (s j) := by
     rw [hsdef]
-    exact ((gs.s j).2 (Over.homMk (homOfLE hV'V) (by simp) :
+    exact ((gs.s j).property (Over.homMk (homOfLE hV'V) (by simp) :
       Over.mk (homOfLE hV'V) ⟶ Over.mk (𝟙 V)).op).symm
   rw [← hsval]
   simp only [PresheafOfModules.unitHomEquiv, Equiv.coe_fn_symm_mk]
@@ -313,7 +304,6 @@ theorem unitHom_app_smul {F : SheafOfModules.{u} R}
 
 set_option maxHeartbeats 4000000 in
 -- this proof's elaboration needs more than the default heartbeat budget
-set_option synthInstance.maxHeartbeats 400000 in
 /-- The composite of the canonical map from the presheaf coproduct of unit presheaves to the free
 module with `ψ`, applied to a section `a₁` of the coproduct over the slice object of `V' ≤ V`, is
 a linear combination `∑ a_j • (s_j|_{V'})` of the generators. -/
@@ -426,7 +416,6 @@ theorem combApp_decode {F : SheafOfModules.{u} R}
 
 set_option maxHeartbeats 1000000 in
 -- this proof's elaboration needs more than the default heartbeat budget
-set_option synthInstance.maxHeartbeats 400000 in
 /-- For generating sections `gs` of `F.over V` with finite index set and their components `s` over
 `V`, every section of `F` over an open `U ≤ V` is, near each point of `U`, an `O`-linear
 combination of the restrictions of the `s j`. -/
@@ -494,9 +483,6 @@ theorem localLinComb_of_combSurj {F : SheafOfModules.{u} R}
   rw [← key, hcomb, hη]
   exact hae
 
-set_option maxHeartbeats 1000000 in
--- this proof's elaboration needs more than the default heartbeat budget
-set_option synthInstance.maxHeartbeats 400000 in
 /-- The components over `V` of finitely many generating sections of `F.over V` locally generate
 `F` over `V`. -/
 theorem localLinComb_of_generatingSections {F : SheafOfModules.{u} R}
@@ -514,9 +500,6 @@ theorem localLinComb_of_generatingSections {F : SheafOfModules.{u} R}
   intro U hUV t y hyU
   exact localLinComb_of_combSurj V gs s hsdef ψ hψ hgen U hUV t y hyU
 
-set_option maxHeartbeats 1000000 in
--- this proof's elaboration needs more than the default heartbeat budget
-set_option synthInstance.maxHeartbeats 400000 in
 /-- If `F` is of finite type, then there are an open `V ∋ x`, a finite index type `J₀`, and
 sections `s : J₀ → F(V)` such that every section of `F` over an open `U ≤ V` is locally an
 `O`-linear combination of the `s j`. -/
@@ -535,8 +518,6 @@ theorem exists_local_generators {F : SheafOfModules.{u} R}
     (fun j ↦ (gs.s j).val (op (Over.mk (𝟙 V)))),
     localLinComb_of_generatingSections V gs⟩
 
-set_option maxHeartbeats 4000000 in
--- this proof's elaboration needs more than the default heartbeat budget
 /-- If `φ` is surjective on the stalk at `x`, then for every section `sj` of `F` over an open
 `V ∋ x` there are an open `W ∋ x` with `W ≤ V` and a section `tj` of `G` over `W` whose image is
 `sj|_W`. -/
@@ -561,8 +542,6 @@ theorem exists_lift_single {F G : SheafOfModules.{u} R} (φ : G ⟶ F) (x : X)
   rw [show (homOfLE (leOfHom iV)) = iV from rfl, ← hagree, ← ConcreteCategory.comp_apply,
     (underlyingAb φ).naturality iU.op, ConcreteCategory.comp_apply]
 
-set_option maxHeartbeats 4000000 in
--- this proof's elaboration needs more than the default heartbeat budget
 /-- If the image of `tj` is `sj|_{W₀}`, then the image of `tj|_W` is `sj|_W` for `W ≤ W₀`. -/
 theorem lift_restrict {F G : SheafOfModules.{u} R} (φ : G ⟶ F)
     {V W₀ W : TopologicalSpace.Opens X} (hW₀V : W₀ ≤ V) (hWW₀ : W ≤ W₀) (hWV : W ≤ V)
@@ -577,8 +556,6 @@ theorem lift_restrict {F G : SheafOfModules.{u} R} (φ : G ⟶ F)
       ← ConcreteCategory.comp_apply, ← Functor.map_comp, ← op_comp]
   rfl
 
-set_option maxHeartbeats 4000000 in
--- this proof's elaboration needs more than the default heartbeat budget
 /-- If `φ` is surjective on the stalk at `x`, then for sections `s : J₀ → F(V)` over an open
 `V ∋ x` and a finite set `S` of indices there are an open `W ∋ x` with `W ≤ V` and sections
 `t : J₀ → G(W)` whose images are the `(s j)|_W` for all `j ∈ S`. -/

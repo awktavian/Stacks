@@ -183,7 +183,7 @@ theorem chartToVal_surjective [IsDomain R] (hm : IsLocalRing.maximalIdeal R ≠ 
     (A : ValuationSubring K) (hdom : Dominates R A) :
     ∀ x : valRing A, ∃ (c : AdmissibleChart R A) (y : chartRing c), chartToVal c y = x := by
   intro x
-  obtain ⟨_, ⟨I, a, ha, rfl, adm⟩, hxB⟩ := (stacks052M_C4_union hm A hdom x).mp x.2
+  obtain ⟨_, ⟨I, a, ha, rfl, adm⟩, hxB⟩ := (stacks052M_C4_union hm A hdom x).mp x.property
   exact ⟨⟨I, a, ha, adm⟩, ⟨x, hxB⟩, rfl⟩
 
 /-- Each cone map is injective, being the inclusion of one subring of `K` into

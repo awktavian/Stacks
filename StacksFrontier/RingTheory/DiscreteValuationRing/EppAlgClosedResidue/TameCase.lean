@@ -221,7 +221,7 @@ private theorem exists_maximal_comap_pi_eval
     have h := Ideal.map_eq_top_or_isMaximal_of_surjective (Pi.evalRingHom T i)
       (Pi.evalRingHom T i).surjective (hq'.symm ▸ hp')
     rw [Ideal.map_comap_of_surjective _ (Pi.evalRingHom T i).surjective] at h
-    exact h.resolve_left q.2.ne_top
+    exact h.resolve_left q.isPrime.ne_top
   refine ⟨i, q.asIdeal, hqm, ?_⟩
   change (q.asIdeal.comap (Pi.evalRingHom T i)).comap e.toRingHom = p
   rw [hq']
@@ -359,8 +359,8 @@ private theorem formallySmooth_of_isWeaklyUnramified
     [PerfectField (IsLocalRing.ResidueField A)]
     (h : IsDiscreteValuationRing.IsWeaklyUnramified A B) :
     RingHom.FormallySmoothNAdic.{max u v} (algebraMap A B) (IsLocalRing.maximalIdeal B) :=
-  (IsDiscreteValuationRing.formallySmooth_iff_weaklyUnramified_and_isSeparableExtension
-    A B).mpr ⟨h, Algebra.isSeparableExtension_of_perfectField _ _⟩
+  (IsDiscreteValuationRing.formallySmooth_iff_weaklyUnramified_and_isTranscendentalSeparable
+    A B).mpr ⟨h, Algebra.isTranscendentalSeparable_of_perfectField _ _⟩
 
 /-- A map of localized DVRs of ramification index one computes the original prime's index. -/
 private theorem ramificationIdx_eq_one_of_localized_map
@@ -398,8 +398,9 @@ private theorem ramificationIdx_eq_one_of_formallySmooth_localizations
   let : FaithfulSMul Rp Sq := (faithfulSMul_iff_algebraMap_injective Rp Sq).mpr hinj
   let : IsLocalHom (algebraMap Rp Sq) := hlocal
   let : IsDiscreteValuationRing.IsExtension Rp Sq := ⟨⟩
-  have hw := (IsDiscreteValuationRing.formallySmooth_iff_weaklyUnramified_and_isSeparableExtension
-    Rp Sq).mp hformal |>.1
+  have hw :=
+    (IsDiscreteValuationRing.formallySmooth_iff_weaklyUnramified_and_isTranscendentalSeparable
+      Rp Sq).mp hformal |>.1
   have hm := (IsDiscreteValuationRing.ramificationIndex_characterization Rp Sq).2.1
   rw [show IsDiscreteValuationRing.ramificationIndex Rp Sq = 1 from hw, pow_one] at hm
   exact ramificationIdx_eq_one_of_localized_map R S q φ hφ hm
@@ -565,7 +566,7 @@ theorem isWeakSolution_of_tame_of_ramificationIndex_dvd
     (htame : ringChar (IsLocalRing.ResidueField A) = 0 ∨
       Nat.Coprime (ringChar (IsLocalRing.ResidueField A))
           (IsDiscreteValuationRing.ramificationIndex A B) ∧
-        Algebra.IsSeparableExtension (IsLocalRing.ResidueField A)
+        Algebra.IsTranscendentalSeparable (IsLocalRing.ResidueField A)
           (IsLocalRing.ResidueField B))
     (D : IsDiscreteValuationRing.IntegralClosureBaseChange.{uA, uB, uK, uL, uK,
       max uL uK, uK, max uL uK} A B K L K₁)
@@ -656,7 +657,7 @@ theorem exists_finite_extension_isWeakSolution_of_tame
     (htame : ringChar (IsLocalRing.ResidueField A) = 0 ∨
       Nat.Coprime (ringChar (IsLocalRing.ResidueField A))
           (IsDiscreteValuationRing.ramificationIndex A B) ∧
-        Algebra.IsSeparableExtension (IsLocalRing.ResidueField A)
+        Algebra.IsTranscendentalSeparable (IsLocalRing.ResidueField A)
           (IsLocalRing.ResidueField B)) :
     ∃ (K₁ : Type uK) (_ : Field K₁) (_ : Algebra K K₁) (_ : Algebra A K₁)
       (_ : IsScalarTower A K K₁) (_ : Module.Finite K K₁) (_ : Algebra.IsSeparable K K₁),
@@ -738,8 +739,8 @@ private noncomputable def integralClosureTowerEquiv
     [Algebra R S] [Algebra R T] [Algebra S T] [IsScalarTower R S T]
     [Algebra.IsIntegral R S] :
     integralClosure S T ≃ₐ[R] integralClosure R T :=
-  { toFun x := ⟨x.1, isIntegral_trans x.1 x.2⟩
-    invFun x := ⟨x.1, x.2.tower_top⟩
+  { toFun x := ⟨x.val, isIntegral_trans x.val x.property⟩
+    invFun x := ⟨x.val, x.property.tower_top⟩
     left_inv _ := rfl
     right_inv _ := rfl
     map_add' _ _ := rfl

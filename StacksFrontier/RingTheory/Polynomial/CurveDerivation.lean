@@ -46,7 +46,7 @@ noncomputable def derivX (g : R[X][Y]) : R[X][Y] :=
 @[simp]
 theorem coeff_derivX (g : R[X][Y]) (j : ℕ) : (derivX g).coeff j = derivative (g.coeff j) := by
   rw [derivX, finsetSum_coeff]
-  simp only [coeff_monomial]
+  simp only [coeff_monomial_apply]
   by_cases hj : j ∈ g.support
   · rw [Finset.sum_eq_single j (fun b _ hb => ite_eq_right hb) (fun h => absurd hj h),
       ite_eq_left rfl]
@@ -55,31 +55,31 @@ theorem coeff_derivX (g : R[X][Y]) (j : ℕ) : (derivX g).coeff j = derivative (
 
 /-- `∂_X` is additive. -/
 theorem derivX_add (g h : R[X][Y]) : derivX (g + h) = derivX g + derivX h := by
-  ext1 j; simp
+  ext j : 2; simp
 
 /-- `∂_X` commutes with subtraction. -/
 theorem derivX_sub (g h : R[X][Y]) : derivX (g - h) = derivX g - derivX h := by
-  ext1 j; simp
+  ext j : 2; simp
 
 /-- `∂_X` commutes with scalar multiplication by `R`. -/
 theorem derivX_smul (c : R) (g : R[X][Y]) : derivX (c • g) = c • derivX g := by
-  ext1 j; simp
+  ext j : 2; simp
 
 /-- The Leibniz rule for `∂_X`. -/
 theorem derivX_mul (g h : R[X][Y]) : derivX (g * h) = derivX g * h + g * derivX h := by
-  ext1 j
+  ext j : 2
   simp only [coeff_derivX, coeff_mul, coeff_add, derivative_sum, derivative_mul,
     Finset.sum_add_distrib]
 
 /-- `∂_X` of a constant `C a` in `Y` is `C a'`. -/
 @[simp]
 theorem derivX_C (a : R[X]) : derivX (C a : R[X][Y]) = C (derivative a) := by
-  ext1 j; simp [coeff_C]; split_ifs <;> simp
+  ext j : 2; simp [coeff_C]; split_ifs <;> simp
 
 /-- `∂_X` of the outer variable `Y` vanishes. -/
 @[simp]
 theorem derivX_X : derivX (X : R[X][Y]) = 0 := by
-  ext1 j; simp [coeff_X]; split_ifs <;> simp
+  ext j : 2; simp [coeff_X]; split_ifs <;> simp
 
 /-- `∂_X` as an `R`-linear map. -/
 noncomputable def derivXLinear : R[X][Y] →ₗ[R] R[X][Y] where

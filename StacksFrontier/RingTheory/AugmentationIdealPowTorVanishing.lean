@@ -402,7 +402,7 @@ theorem tor_map_augmentationIdeal_pow_succ_eq_zero
       F.obj (ModuleCat.of (MvPolynomial σ B) (I₀ ^ m : Ideal (MvPolynomial σ B))) ≅
         ModuleCat.of (MvPolynomial σ B) (Kg ^ m : Ideal (MvPolynomial σ B)) := fun m =>
     { hom := ModuleCat.homEquiv.symm
-        { toFun := fun x => ⟨translate g x.val, hmem m x.val x.2⟩
+        { toFun := fun x => ⟨translate g x.val, hmem m x.val x.property⟩
           map_add' := fun x y => Subtype.ext (by
             change translate g (x.val + y.val) = translate g x.val + translate g y.val
             exact map_add _ _ _)
@@ -410,7 +410,7 @@ theorem tor_map_augmentationIdeal_pow_succ_eq_zero
             change translate g ((translate g).symm t * x.val) = t * translate g x.val
             rw [map_mul, AlgEquiv.apply_symm_apply]) }
       inv := ModuleCat.homEquiv.symm
-        { toFun := fun y => ⟨(translate g).symm y.val, hmem' m y.val y.2⟩
+        { toFun := fun y => ⟨(translate g).symm y.val, hmem' m y.val y.property⟩
           map_add' := fun x y => Subtype.ext (by
             change (translate g).symm (x.val + y.val)
               = (translate g).symm x.val + (translate g).symm y.val

@@ -131,47 +131,60 @@ variable {O : Sheaf (⊥ : GrothendieckTopology C) CommRingCat.{u}}
 
 /-- The shift by `ℤ` on the homotopy category `K(Mod(A, d))` over the chaotic ringed site. -/
 @[instance_reducible]
-noncomputable instance chaoticHomotopyHasShift :
+noncomputable def chaoticHomotopyHasShift :
     HasShift (HomotopyCategory.{u, v, v} A) ℤ :=
   HomotopyCategory.instHasShift (X := chaoticRingedSite O) A
 
+attribute [local instance] SheafOfModules.DifferentialGradedModule.chaoticHomotopyHasShift
+
 /-- The shift functors of `K(Mod(A, d))` over the chaotic ringed site are additive. -/
-instance chaoticHomotopyShiftFunctorAdditive (n : ℤ) :
+theorem chaoticHomotopyShiftFunctorAdditive (n : ℤ) :
     (shiftFunctor (HomotopyCategory.{u, v, v} A) n).Additive :=
   HomotopyCategory.shiftFunctor_additive (X := chaoticRingedSite O) A n
 
+attribute [local instance]
+  SheafOfModules.DifferentialGradedModule.chaoticHomotopyShiftFunctorAdditive
+
 /-- The pretriangulated structure of `K(Mod(A, d))` over the chaotic ringed site. -/
 @[instance_reducible]
-noncomputable instance chaoticHomotopyPretriangulated :
+noncomputable def chaoticHomotopyPretriangulated :
     Pretriangulated (HomotopyCategory.{u, v, v} A) :=
   HomotopyCategory.instPretriangulated (X := chaoticRingedSite O) A
 
+attribute [local instance] SheafOfModules.DifferentialGradedModule.chaoticHomotopyPretriangulated
+
 /-- The homotopy category `K(Mod(A, d))` over the chaotic ringed site is triangulated. -/
-instance chaoticHomotopyIsTriangulated : IsTriangulated (HomotopyCategory.{u, v, v} A) :=
+theorem chaoticHomotopyIsTriangulated : IsTriangulated (HomotopyCategory.{u, v, v} A) :=
   HomotopyCategory.instIsTriangulated (X := chaoticRingedSite O) A
 
-/-- The quasi-isomorphisms of `K(Mod(A, d))` over the chaotic ringed site are multiplicative. -/
-instance chaoticQuasiIsomorphismsIsMultiplicative :
-    (quasiIsomorphisms.{u, v, v} A).IsMultiplicative :=
-  quasiIsomorphisms_isMultiplicative' (X := chaoticRingedSite O) A
+attribute [local instance] SheafOfModules.DifferentialGradedModule.chaoticHomotopyIsTriangulated
 
 /-- The quasi-isomorphisms of `K(Mod(A, d))` over the chaotic ringed site have a left calculus
 of fractions. -/
-instance chaoticQuasiIsomorphismsHasLeftCalculusOfFractions :
+theorem chaoticQuasiIsomorphismsHasLeftCalculusOfFractions :
     (quasiIsomorphisms.{u, v, v} A).HasLeftCalculusOfFractions :=
   quasiIsomorphisms_hasLeftCalculusOfFractions (X := chaoticRingedSite O) A
 
+attribute [local instance]
+  SheafOfModules.DifferentialGradedModule.chaoticQuasiIsomorphismsHasLeftCalculusOfFractions
+
 /-- The quasi-isomorphisms of `K(Mod(A, d))` over the chaotic ringed site have a right calculus
 of fractions. -/
-instance chaoticQuasiIsomorphismsHasRightCalculusOfFractions :
+theorem chaoticQuasiIsomorphismsHasRightCalculusOfFractions :
     (quasiIsomorphisms.{u, v, v} A).HasRightCalculusOfFractions :=
   quasiIsomorphisms_hasRightCalculusOfFractions (X := chaoticRingedSite O) A
 
+attribute [local instance]
+  SheafOfModules.DifferentialGradedModule.chaoticQuasiIsomorphismsHasRightCalculusOfFractions
+
 /-- The quasi-isomorphisms of `K(Mod(A, d))` over the chaotic ringed site are compatible with the
 triangulation. -/
-instance chaoticQuasiIsomorphismsIsCompatibleWithTriangulation :
+theorem chaoticQuasiIsomorphismsIsCompatibleWithTriangulation :
     (quasiIsomorphisms.{u, v, v} A).IsCompatibleWithTriangulation :=
   quasiIsomorphisms_isCompatibleWithTriangulation (X := chaoticRingedSite O) A
+
+attribute [local instance]
+  SheafOfModules.DifferentialGradedModule.chaoticQuasiIsomorphismsIsCompatibleWithTriangulation
 
 /-- **Derived sections over an object of a chaotic site are weakly triangulated**: they carry
 the first two morphisms of a distinguished triangle of `D(A, d)` to the first two morphisms of a

@@ -122,8 +122,8 @@ theorem hasColimitsOfShape_discrete_derivedCategory (J : Type w) :
 
 /-- **Direct sums in the derived category.** The derived category of a Grothendieck abelian
 category has arbitrary direct sums indexed by its Grothendieck universe. -/
-theorem hasCoproducts_derivedCategory : HasCoproducts.{w} (DerivedCategory C) := fun J =>
-  hasColimitsOfShape_discrete_derivedCategory C J
+theorem hasCoproducts_derivedCategory : HasCoproducts.{w} (DerivedCategory C) :=
+  ⟨hasColimitsOfShape_discrete_derivedCategory C⟩
 
 end Coproducts
 
@@ -163,9 +163,9 @@ attribute [local instance] hasDerivedCategory
 
 /-- The derived category of sheaves of `R`-modules has direct sums indexed by any type in
 `Type u`, which is also its morphism universe. -/
-instance hasColimitsOfShape_discrete_derivedCategory (I : Type u) :
-    HasColimitsOfShape (Discrete I) (DerivedCategory (SheafOfModules.{u} R)) :=
-  Stacks.SmallDerivedCategory.hasColimitsOfShape_discrete_derivedCategory _ I
+instance hasCoproducts_derivedCategory :
+    HasCoproducts.{u} (DerivedCategory (SheafOfModules.{u} R)) :=
+  Stacks.SmallDerivedCategory.hasCoproducts_derivedCategory _
 
 end SheafOfModules
 
@@ -189,9 +189,8 @@ attribute [local instance] hasDerivedCategory
 
 /-- `D(𝒪_X)` has direct sums indexed by any type in `Type u`, which is also its morphism
 universe. -/
-instance hasColimitsOfShape_discrete_derivedCategory (I : Type u) :
-    HasColimitsOfShape (Discrete I) (DerivedCategory X.Modules) :=
-  Stacks.SmallDerivedCategory.hasColimitsOfShape_discrete_derivedCategory _ I
+instance hasCoproducts_derivedCategory : HasCoproducts.{u} (DerivedCategory X.Modules) :=
+  Stacks.SmallDerivedCategory.hasCoproducts_derivedCategory _
 
 variable {X}
 

@@ -46,7 +46,7 @@ namespace Stacks.Sheaves.GradedAlgebraEssentiallySmall
 
 universe v u₁ w
 
-variable {X Y : RingedTopos.{v, u₁, w}}
+variable {X Y : RingedSite.{u₁, v, w}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w})]
@@ -161,7 +161,13 @@ theorem toposPullbackGradedAlgebra_one_eval
       (pullbackScalarUnit f (B.piece 0)).hom.app V
         ((inverseImageGradedAlgebra f.toToposHom
           (Stacks.SheafOfModules.Tensor.ringSheaf Y.O) B).one.eval V) :=
-  (pullbackScalarUnit_app f (B.piece 0) V _).symm
+  (Stacks.Sheaves.GradedAlgebraExtendScalars.extendScalarsGradedAlgebra_one_eval
+      (fSharpCommRing f.toRingedToposModulesHom) X.J
+      (inverseImageRingSheaf f.toToposHom (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)).property
+      (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property
+      (inverseImageGradedAlgebra f.toToposHom (Stacks.SheafOfModules.Tensor.ringSheaf Y.O) B)
+      V).trans
+    (pullbackScalarUnit_app f (B.piece 0) V _).symm
 
 omit [HasWeakSheafify Y.J AddCommGrpCat.{w}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{w}] in
 /-- **The unit of the pullback-pushforward adjunction of graded algebras preserves the unit.** -/

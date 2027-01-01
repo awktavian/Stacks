@@ -88,10 +88,6 @@ public noncomputable def productToFirstDerivedLimit (A : InvSystemAb.{u}) :
     product A ⟶ firstDerivedLimit A :=
   cokernel.π (delta A)
 
--- `product A` is only reducible-transparency defeq to the chosen product `∏ᶜ`, which the
--- product-projection calculus below works with directly.
-set_option backward.isDefEq.respectTransparency false
-
 /-- The `n`-th component of the product differential is `x_n - f_{n+1}(x_{n+1})`. -/
 public theorem delta_comp_π (A : InvSystemAb.{u}) (n : ℕ) :
     delta A ≫ Pi.π (fun n : ℕ ↦ A.obj (Opposite.op n)) n =

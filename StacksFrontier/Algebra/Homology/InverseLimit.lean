@@ -615,7 +615,7 @@ elements strictly below `j`. -/
 def coneBelow (F : Jᵒᵖ ⥤ C) (j : J) : Cone ((lowerIncl j).op ⋙ F) where
   pt := F.obj (op j)
   π :=
-    { app := fun i => F.map (homOfLE i.unop.2.le).op
+    { app := fun i => F.map (homOfLE i.unop.property.le).op
       naturality := fun _ _ f => by
         simp only [Functor.const_obj_obj, Functor.const_obj_map, Category.id_comp,
           Functor.comp_map, ← F.map_comp]
@@ -626,7 +626,7 @@ lemma coneBelow_pt (F : Jᵒᵖ ⥤ C) (j : J) : (coneBelow F j).pt = F.obj (op 
 
 @[simp]
 lemma coneBelow_π_app (F : Jᵒᵖ ⥤ C) (j : J) (i : {i : J // i < j}ᵒᵖ) :
-    (coneBelow F j).π.app i = F.map (homOfLE i.unop.2.le).op := rfl
+    (coneBelow F j).π.app i = F.map (homOfLE i.unop.property.le).op := rfl
 
 end Cone
 
@@ -651,13 +651,14 @@ noncomputable def comparisonMap (α : Ordinal.{u})
 lemma coneAtBeta_π_app (α : Ordinal.{u})
     (K : (α.ToType)ᵒᵖ ⥤ CochainComplex AddCommGrpCat.{u} ℤ) (β : α.ToType) (n : ℤ)
     (γ : {γ : α.ToType // γ < β}ᵒᵖ) :
-    (coneAtBeta α K β n).π.app γ = (evalAtDegree α K n).map (homOfLE γ.unop.2.le).op := rfl
+    (coneAtBeta α K β n).π.app γ = (evalAtDegree α K n).map (homOfLE γ.unop.property.le).op := rfl
 
 @[reassoc (attr := simp)]
 lemma comparisonMap_π (α : Ordinal.{u})
     (K : (α.ToType)ᵒᵖ ⥤ CochainComplex AddCommGrpCat.{u} ℤ) (β : α.ToType) (n : ℤ)
     (γ : {γ : α.ToType // γ < β}ᵒᵖ) :
-    comparisonMap α K β n ≫ limit.π _ γ = (evalAtDegree α K n).map (homOfLE γ.unop.2.le).op := by
+    comparisonMap α K β n ≫ limit.π _ γ =
+        (evalAtDegree α K n).map (homOfLE γ.unop.property.le).op := by
   rw [comparisonMap, limit.lift_π, coneAtBeta_π_app]
 
 namespace OrdinalInverseSystem
@@ -771,13 +772,13 @@ noncomputable def complexComparison (K : Jᵒᵖ ⥤ CochainComplex AddCommGrpCa
 @[reassoc (attr := simp)]
 lemma complexComparison_π (K : Jᵒᵖ ⥤ CochainComplex AddCommGrpCat.{u} ℤ) (j : J)
     (i : {i : J // i < j}ᵒᵖ) :
-    complexComparison K j ≫ limit.π _ i = K.map (homOfLE i.unop.2.le).op := by
+    complexComparison K j ≫ limit.π _ i = K.map (homOfLE i.unop.property.le).op := by
   simp [complexComparison]
 
 lemma complexComparison_π_apply (K : Jᵒᵖ ⥤ CochainComplex AddCommGrpCat.{u} ℤ) (j : J)
     (i : {i : J // i < j}ᵒᵖ) (n : ℤ) (x : (K.obj (op j)).X n) :
     (limit.π ((lowerIncl j).op ⋙ K) i).f n ((complexComparison K j).f n x) =
-      (K.map (homOfLE i.unop.2.le).op).f n x := by
+      (K.map (homOfLE i.unop.property.le).op).f n x := by
   rw [← ConcreteCategory.comp_apply, ← HomologicalComplex.comp_f, complexComparison_π]
 
 /-- Extend a compatible family of primitives below `b` to a primitive at `b`. -/

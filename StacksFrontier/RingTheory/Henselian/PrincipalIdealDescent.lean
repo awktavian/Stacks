@@ -79,9 +79,9 @@ private theorem exists_isUnit_mul_eq_algebraMap_of_map_eq_span_singleton
       exact Submodule.smul_mem_smul hcm (Ideal.mem_span_singleton_self g)
     exact Ideal.mem_comap.mpr (hc ▸ hmem)
   have hbot : Ideal.span ({g} : Set Ash) = ⊥ :=
-    Submodule.eq_bot_of_le_smul_of_le_jacobson_bot _ _
+    Submodule.eq_bot_of_le_smul_of_le_jacobson _ _
       (Submodule.fg_span (Set.finite_singleton g)) (hmap.ge.trans hle)
-      (maximalIdeal_le_jacobson ⊥)
+      (ringJacobson_eq_maximalIdeal Ash).ge
   exact nonZeroDivisors.ne_zero hg (Ideal.span_singleton_eq_bot.mp hbot)
 
 /-- **Principality of an ideal descends from a henselization.** Let `A` be a Noetherian local ring

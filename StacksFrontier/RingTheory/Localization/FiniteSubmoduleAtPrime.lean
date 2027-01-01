@@ -66,11 +66,11 @@ theorem isUnit_algebraMap_end_of_mem_primeCompl {P : Type u} [CommRing P] (q : I
           ← IsScalarTower.algebraMap_smul B a ((↑u⁻¹ : B) • x), smul_comm] },
     ?_, ?_⟩, rfl⟩
   · ext x
-    simp only [Module.End.mul_apply, Module.End.one_apply, Module.algebraMap_end_apply,
+    simp only [mul_apply_eq_comp, one_apply_eq_self, Module.algebraMap_end_apply,
       LinearMap.coe_mk, AddHom.coe_mk]
     exact hinv' x
   · ext x
-    simp only [Module.End.mul_apply, Module.End.one_apply, Module.algebraMap_end_apply,
+    simp only [mul_apply_eq_comp, one_apply_eq_self, Module.algebraMap_end_apply,
       LinearMap.coe_mk, AddHom.coe_mk]
     exact hinv x
 

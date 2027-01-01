@@ -155,13 +155,13 @@ variable {R : Type u} [CommRing R] {A B : DifferentialGradedAlgebra.{u, u} R}
 `DifferentialGraded.leftActionAlgHom`. -/
 @[instance_reducible] noncomputable def Bimodule.leftModuleTotal (M : Bimodule.{u, u} A B) :
     Module A.A M.rightModule.M :=
-  Module.compHom M.rightModule.M (leftActionAlgHom A B M.rightModule M.leftAction.1).toRingHom
+  Module.compHom M.rightModule.M (leftActionAlgHom A B M.rightModule M.leftAction.val).toRingHom
 
 /-- The left action of `DifferentialGraded.Bimodule.leftModuleTotal` is the totalized left
 action `DifferentialGraded.leftActionTotal`. -/
 theorem Bimodule.leftModuleTotal_smul (M : Bimodule.{u, u} A B) (a : A.A) (x : M.rightModule.M) :
     letI := M.leftModuleTotal
-    a • x = leftActionTotal A B M.rightModule M.leftAction.1 a x := rfl
+    a • x = leftActionTotal A B M.rightModule M.leftAction.val a x := rfl
 
 /-- The graded `(A, B)`-bimodule underlying a differential graded `(A, B)`-bimodule: the right
 differential graded `B`-module with its grading, the left `A`-action totalized from the left
@@ -179,14 +179,14 @@ noncomputable def Bimodule.toGradedBimodule (M : Bimodule.{u, u} A B) :
   { M := M.rightModule.M
     leftModule := leftMod
     leftTower := ⟨fun r a x => by
-      change leftActionTotal A B M.rightModule M.leftAction.1 (r • a) x =
-        r • leftActionTotal A B M.rightModule M.leftAction.1 a x
+      change leftActionTotal A B M.rightModule M.leftAction.val (r • a) x =
+        r • leftActionTotal A B M.rightModule M.leftAction.val a x
       rw [map_smul]
       rfl⟩
     smulComm := ⟨fun a c x => by
       obtain ⟨b, rfl⟩ : ∃ b : B.A, MulOpposite.op b = c := ⟨MulOpposite.unop c, rfl⟩
-      change leftActionTotal A B M.rightModule M.leftAction.1 a (MulOpposite.op b • x) =
-        MulOpposite.op b • leftActionTotal A B M.rightModule M.leftAction.1 a x
+      change leftActionTotal A B M.rightModule M.leftAction.val a (MulOpposite.op b • x) =
+        MulOpposite.op b • leftActionTotal A B M.rightModule M.leftAction.val a x
       induction a using DirectSum.Decomposition.inductionOn A.grading with
       | zero => simp
       | add a a' ha ha' => simp only [map_add, LinearMap.add_apply, ha, ha', smul_add]
@@ -195,11 +195,12 @@ noncomputable def Bimodule.toGradedBimodule (M : Bimodule.{u, u} A B) :
         | zero => simp
         | add b b' hb hb' => simp only [MulOpposite.op_add, add_smul, map_add, hb, hb']
         | @homogeneous q b =>
-          exact leftActionTotal_commutes A B M.rightModule M.leftAction.1 M.leftAction.2 a b x⟩
+          exact leftActionTotal_commutes A B M.rightModule M.leftAction.val
+              M.leftAction.property a b x⟩
     grading := M.rightModule.grading
     smul_mem_left := fun n m a x ha hx => by
       rw [add_comm n m]
-      exact leftActionTotal_apply_mem A B M.rightModule M.leftAction.1 ⟨a, ha⟩ ⟨x, hx⟩
+      exact leftActionTotal_apply_mem A B M.rightModule M.leftAction.val ⟨a, ha⟩ ⟨x, hx⟩
     smul_mem_right := fun n m x b hx hb => M.rightModule.smul_mem n m x b hx hb }
 
 @[simp] theorem Bimodule.toGradedBimodule_grading (M : Bimodule.{u, u} A B) :
@@ -209,6 +210,6 @@ noncomputable def Bimodule.toGradedBimodule (M : Bimodule.{u, u} A B) :
 totalized left action `DifferentialGraded.leftActionTotal`. -/
 theorem Bimodule.toGradedBimodule_smul (M : Bimodule.{u, u} A B) (a : A.A)
     (x : M.toGradedBimodule.M) :
-    a • x = leftActionTotal A B M.rightModule M.leftAction.1 a x := rfl
+    a • x = leftActionTotal A B M.rightModule M.leftAction.val a x := rfl
 
 end DifferentialGraded

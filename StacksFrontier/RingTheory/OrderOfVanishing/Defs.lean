@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.Algebra.Lie.OfAssociative
+public import Mathlib.Algebra.Module.Lattice.Full
 public import Mathlib.Algebra.Order.Ring.Star
 public import Mathlib.Analysis.Normed.Ring.Lemmas
 public import Mathlib.Algebra.Order.Star.Int
@@ -84,12 +85,11 @@ natural map `K ⊗_R M → V` is an isomorphism.  Since `M` is a finitely genera
 torsion-free `R`-module and `K` is flat over `R`, that map is automatically
 injective, so the condition is equivalent to surjectivity, i.e. to the
 `K`-linear span of `M` being all of `V` (equivalently, `M` contains a
-`K`-basis of `V`). -/
-
-/-- `M` is a lattice in `V`: a finitely generated `R`-submodule whose
-`K`-span is all of `V`. -/
-def IsLattice (M : Submodule R V) : Prop :=
-  M.FG ∧ Submodule.span K (M : Set V) = ⊤
+`K`-basis of `V`). This is Mathlib's `Submodule.IsFullLattice K M`: over the fraction field `K`
+of `R` it means that `M` is finitely generated and `span_K M = ⊤`, the linear independence
+condition of `Submodule.IsLattice` being automatic. The source's form of the definition, and its
+equivalence with Mathlib's, are `Submodule.IsBaseChangeLattice` and
+`Submodule.isBaseChangeLattice_iff_isFullLattice` in `StacksFrontier.RingTheory.Lattice.Distance`. -/
 
 /-! ## Definition 3: Distance between lattices (Tag 02MG)
 
@@ -322,22 +322,21 @@ reduction to elementary generators of `GL(V)`, base cases). We expose each as a
 named sub-lemma carrying its informal argument, and assemble the main theorem
 from them. -/
 
-omit [IsDomain R] [IsLocalRing R] [IsNoetherianRing R] [IsFractionRing R K] [FiniteDimensional K V]
-    in
+omit [IsDomain R] [IsLocalRing R] [IsNoetherianRing R] [FiniteDimensional K V] in
 /-- `φ(M)` is again a lattice when `M` is (image of a f.g. module under a
 `K`-linear iso whose `K`-span is everything). -/
-theorem mapLattice_isLattice (φ : V ≃ₗ[K] V) (M : Submodule R V)
-    (hM : IsLattice (K := K) M) : IsLattice (K := K) (mapLattice φ M) := by
+theorem mapLattice_isFullLattice (φ : V ≃ₗ[K] V) (M : Submodule R V)
+    (hM : Submodule.IsFullLattice K M) : Submodule.IsFullLattice K (mapLattice φ M) := by
   -- STRATEGY: `mapLattice φ M = M.map (φ.restrictScalars R)`.
   -- FG: image of FG is FG (`Submodule.FG.map`).
   -- K-span = ⊤: `φ` is a `K`-linear iso, and image commutes with `K`-span;
   -- `span K (φ '' M) = φ '' (span K M) = φ '' ⊤ = ⊤` (use `Submodule.map_span` /
-  -- `LinearEquiv.map_eq_top_iff` and `hM.2`). Note `φ.restrictScalars R` and `φ` have the
-  -- same underlying set-map, so the `R`-image equals the `K`-image as a set.
-  refine ⟨hM.left.map _, ?_⟩
+  -- `LinearEquiv.map_eq_top_iff` and `hM.span_eq_top`). Note `φ.restrictScalars R` and `φ` have
+  -- the same underlying set-map, so the `R`-image equals the `K`-image as a set.
+  refine { toIsLattice := .of_fg K ((Submodule.IsLattice.fg K M).map _), span_eq_top := ?_ }
   have hset : (mapLattice φ M : Set V) = (φ : V →ₗ[K] V) '' (M : Set V) := by
     simp only [mapLattice, Submodule.map_coe, LinearMap.coe_restrictScalars]
-  rw [hset, Submodule.span_image, hM.right, Submodule.map_top]
+  rw [hset, Submodule.span_image, hM.span_eq_top, Submodule.map_top]
   exact LinearEquiv.range φ
 
 omit [IsDomain R] [IsLocalRing R] [IsNoetherianRing R] [IsFractionRing R K] [FiniteDimensional K V]
@@ -363,9 +362,9 @@ theorem mapLattice_refl (M : Submodule R V) :
 /-- Denominator clearing: every vector has a nonzero `A`-multiple lying in a lattice `Y`. -/
 private theorem exists_ne_zero_smul_mem {A F W : Type*} [CommRing A] [Nontrivial A] [Field F]
     [Algebra A F] [IsFractionRing A F] [AddCommGroup W] [Module F W] [Module A W]
-    [IsScalarTower A F W] (Y : Submodule A W) (hY : IsLattice (K := F) Y) (v : W) :
+    [IsScalarTower A F W] (Y : Submodule A W) (hY : Submodule.IsFullLattice F Y) (v : W) :
     ∃ r : A, r ≠ 0 ∧ r • v ∈ Y := by
-  have hv : v ∈ Submodule.span F (Y : Set W) := by rw [hY.right]; trivial
+  have hv : v ∈ Submodule.span F (Y : Set W) := by rw [hY.span_eq_top]; trivial
   rw [Submodule.mem_span_set] at hv
   obtain ⟨c, hcsupp, hcsum⟩ := hv
   obtain ⟨b, hb⟩ := IsLocalization.exist_integer_multiples (nonZeroDivisors A) c.support c
@@ -381,40 +380,13 @@ private theorem exists_ne_zero_smul_mem {A F W : Type*} [CommRing A] [Nontrivial
   rw [key]
   exact Y.smul_mem ri (hcsupp hi)
 
-omit [IsDomain R] [FiniteDimensional K V] in
-/-- **Intersection of two lattices is a lattice (Stacks 02MF).** -/
-theorem latticeInf_isLattice (M M' : Submodule R V)
-    (hM : IsLattice (K := K) M) (hM' : IsLattice (K := K) M') :
-    IsLattice (K := K) (M ⊓ M') := by
-  refine ⟨?_, ?_⟩
-  · -- FG: `M ⊓ M' ≤ M`, and `M` is a Noetherian `R`-module (f.g. over Noetherian `R`),
-    -- so every submodule of `M` — in particular `M ⊓ M'` — is f.g.
-    have : Module.Finite R M := Module.Finite.iff_fg.mpr hM.left
-    have : IsNoetherian R M := inferInstance
-    exact Submodule.FG.of_le_of_isNoetherian inf_le_left
-  · -- `span K (M ⊓ M') = ⊤`: it suffices that `M ≤ span K (M ⊓ M')`, since `span K M = ⊤`.
-    rw [eq_top_iff, ← hM.right, Submodule.span_le]
-    intro v hv
-    have hvM : v ∈ M := hv
-    obtain ⟨r, hr0, hrM'⟩ := exists_ne_zero_smul_mem M' hM' v
-    have hin : r • v ∈ M ⊓ M' := ⟨M.smul_mem r hvM, hrM'⟩
-    have hspan : r • v ∈ Submodule.span K ((M ⊓ M' : Submodule R V) : Set V) :=
-      Submodule.subset_span hin
-    have hrne : (algebraMap R K r) ≠ 0 := by
-      rwa [Ne, IsFractionRing.to_map_eq_zero_iff (K := K)]
-    have hv_eq : v = (algebraMap R K r)⁻¹ • (r • v) := by
-      rw [← IsScalarTower.algebraMap_smul K r v, smul_smul,
-        inv_mul_cancel₀ hrne, one_smul]
-    rw [SetLike.mem_coe, hv_eq]
-    exact Submodule.smul_mem _ _ hspan
-
 omit [FiniteDimensional K V] in
 /-- **Finiteness of relative covolume (dimension-one content; Stacks 02MG).**
 For lattices `A` and `Y ≤ A`, the quotient `A / Y` is a finitely generated
 torsion `R`-module, hence has finite `R`-length. This is exactly where
 `ringKrullDim R = 1` is used. -/
 theorem latticeQuot_length_finite (hdim : ringKrullDim R = 1)
-    (A Y : Submodule R V) (hA : IsLattice (K := K) A) (hY : IsLattice (K := K) Y) :
+    (A Y : Submodule R V) (hA : Submodule.IsFullLattice K A) (hY : Submodule.IsFullLattice K Y) :
     Module.length R (↥A ⧸ Submodule.comap A.subtype Y) ≠ ⊤ := by
   -- STRATEGY (Stacks 02MG): `A` and `Y` are both lattices, so `A` is f.g. over `R` and
   -- `A/Y` is a f.g. `R`-module. Moreover `A/Y` is torsion: since `span K Y = ⊤ = span K A`,
@@ -424,7 +396,7 @@ theorem latticeQuot_length_finite (hdim : ringKrullDim R = 1)
   -- torsion module over a 1-dim Noetherian domain is Artinian).
   set Q := ↥A ⧸ Submodule.comap A.subtype Y with hQ
   -- A is f.g.: pick a finite generating set in V.
-  obtain ⟨s, hs⟩ := hA.left
+  obtain ⟨s, hs⟩ := Submodule.IsLattice.fg K A
   -- per-generator denominators
   choose f hf0 hfY using exists_ne_zero_smul_mem Y hY
   set r : R := ∏ v ∈ s, f v with hrdef
@@ -462,7 +434,7 @@ theorem latticeQuot_length_finite (hdim : ringKrullDim R = 1)
     exact Y.smul_mem d (rAY a a.property)
   -- finiteness endgame
   rw [Module.length_ne_top_iff, isFiniteLength_iff_isNoetherian_isArtinian]
-  have : Module.Finite R ↥A := Module.Finite.iff_fg.mpr hA.left
+  have : Module.Finite R ↥A := Submodule.IsLattice.finite K A
   have hnoeth : IsNoetherian R Q := isNoetherian_of_isNoetherianRing_of_finite R _
   refine ⟨hnoeth, ?_⟩
   have hartRing := isArtinianRing_quotient_span_singleton hdim hr0
@@ -481,8 +453,8 @@ omit [FiniteDimensional K V] in
 `d(M, M'') = d(M, M') + d(M', M'')`. -/
 theorem latticeDist_additivity (hdim : ringKrullDim R = 1)
     (M M' M'' : Submodule R V)
-    (hM : IsLattice (K := K) M) (hM' : IsLattice (K := K) M')
-    (hM'' : IsLattice (K := K) M'') :
+    (hM : Submodule.IsFullLattice K M) (hM' : Submodule.IsFullLattice K M')
+    (hM'' : Submodule.IsFullLattice K M'') :
     latticeDist M M'' = latticeDist M M' + latticeDist M' M'' := by
   -- PROOF: Let `A = M ⊔ M' ⊔ M''` be a common ambient lattice and define the "covolume"
   -- `c Y = (length_R (A / Y)).toNat` for `Y ≤ A`.  Using additivity of `Module.length` in the
@@ -496,13 +468,8 @@ theorem latticeDist_additivity (hdim : ringKrullDim R = 1)
   have hMA : M ≤ A := le_sup_of_le_left le_sup_left
   have hM'A : M' ≤ A := le_sup_of_le_left le_sup_right
   have hM''A : M'' ≤ A := le_sup_right
-  -- `A` is a lattice (FG: sup of FG; span = ⊤ since it contains the lattice `M`).
-  have hAlat : IsLattice (K := K) A := by
-    refine ⟨(hM.left.sup hM'.left).sup hM''.left, ?_⟩
-    have hle : Submodule.span K (M : Set V) ≤ Submodule.span K (A : Set V) :=
-      Submodule.span_mono hMA
-    rw [hM.right] at hle
-    exact top_le_iff.mp hle
+  -- `A` is a lattice: a sup of lattices (`Submodule.IsFullLattice.sup`).
+  have hAlat : Submodule.IsFullLattice K A := Submodule.IsFullLattice.sup K (M ⊔ M') M''
   -- Unconditional length-additivity in a nested tower `Z ≤ Y ≤ A`.
   have nested : ∀ (Y Z : Submodule R V), Z ≤ Y → Y ≤ A →
       Module.length R (↥A ⧸ Submodule.comap A.subtype Z)
@@ -542,18 +509,19 @@ theorem latticeDist_additivity (hdim : ringKrullDim R = 1)
         (Submodule.comap Y.subtype Z) (Submodule.comapSubtypeEquivOfLe hYA) hmap).length_eq
     rw [length_quotient_eq_add_map hST, step2, step3, add_comm]
   -- Finiteness (dimension-one content; Stacks 02MG) via `latticeQuot_length_finite`.
-  have hfin : ∀ Y : Submodule R V, IsLattice (K := K) Y → Y ≤ A →
+  have hfin : ∀ Y : Submodule R V, Submodule.IsFullLattice K Y → Y ≤ A →
       Module.length R (↥A ⧸ Submodule.comap A.subtype Y) ≠ ⊤ :=
     fun Y hY _ => latticeQuot_length_finite hdim A Y hAlat hY
   set c : Submodule R V → ℕ :=
     fun Y => (Module.length R (↥A ⧸ Submodule.comap A.subtype Y)).toNat with hc
-  have hlen : ∀ (B₁ B₂ : Submodule R V), IsLattice (K := K) B₁ → IsLattice (K := K) B₂ →
+  have hlen : ∀ (B₁ B₂ : Submodule R V), Submodule.IsFullLattice K B₁ →
+      Submodule.IsFullLattice K B₂ →
       B₁ ≤ A → B₂ ≤ A → (lenQuot B₁ B₂ : ℤ) = (c (B₁ ⊓ B₂) : ℤ) - (c B₁ : ℤ) := by
     intro B₁ B₂ hB₁ hB₂ h1 h2
     have e1 := nested B₁ (B₁ ⊓ B₂) inf_le_left h1
     have hfA1 : Module.length R (↥A ⧸ Submodule.comap A.subtype B₁) ≠ ⊤ := hfin B₁ hB₁ h1
     have hfinf1 : Module.length R (↥A ⧸ Submodule.comap A.subtype (B₁ ⊓ B₂)) ≠ ⊤ :=
-      hfin (B₁ ⊓ B₂) (latticeInf_isLattice B₁ B₂ hB₁ hB₂) (le_trans inf_le_left h1)
+      hfin (B₁ ⊓ B₂) (Submodule.IsFullLattice.inf K B₁ B₂) (le_trans inf_le_left h1)
     have hLfin1 : Module.length R (↥B₁ ⧸ Submodule.comap B₁.subtype (B₁ ⊓ B₂)) ≠ ⊤ := by
       intro h; rw [e1, h, add_top] at hfinf1; exact hfinf1 rfl
     have t1 : c (B₁ ⊓ B₂) = c B₁ + lenQuot B₁ B₂ := by
@@ -562,7 +530,8 @@ theorem latticeDist_additivity (hdim : ringKrullDim R = 1)
       rw [e1, ENat.toNat_add hfA1 hLfin1]; rfl
     have := congrArg (Nat.cast (R := ℤ)) t1
     push_cast at this ⊢; linarith
-  have key : ∀ (B₁ B₂ : Submodule R V), IsLattice (K := K) B₁ → IsLattice (K := K) B₂ →
+  have key : ∀ (B₁ B₂ : Submodule R V), Submodule.IsFullLattice K B₁ →
+      Submodule.IsFullLattice K B₂ →
       B₁ ≤ A → B₂ ≤ A →
       latticeDist B₁ B₂ = (c B₂ : ℤ) - (c B₁ : ℤ) := by
     intro B₁ B₂ hB₁ hB₂ h1 h2
@@ -633,7 +602,7 @@ omit [FiniteDimensional K V] in
 /-- **Independence of the chosen lattice (Stacks 02MI step 1).**
 `d(M, φ(M)) = d(M', φ(M'))` for any two lattices `M, M'`. -/
 theorem dist_map_indep (hdim : ringKrullDim R = 1) (φ : V ≃ₗ[K] V) (M M' : Submodule R V)
-    (hM : IsLattice (K := K) M) (hM' : IsLattice (K := K) M') :
+    (hM : Submodule.IsFullLattice K M) (hM' : Submodule.IsFullLattice K M') :
     latticeDist M (mapLattice φ M) = latticeDist M' (mapLattice φ M') := by
   -- STRATEGY (Stacks 02MI step 1): using additivity (`latticeDist_additivity`) and
   -- antisymmetry `d(A,B) = -d(B,A)` (a consequence of additivity + `latticeDist_self`):
@@ -642,11 +611,11 @@ theorem dist_map_indep (hdim : ringKrullDim R = 1) (φ : V ≃ₗ[K] V) (M M' : 
   --     = d(M,M') - d(φM, φM')
   --     = d(M,M') - d(M,M')                                 (latticeDist_map_map)
   --     = 0.
-  -- All sub-lattices involved (M, M', φM, φM') are lattices by `mapLattice_isLattice`/02MF.
+  -- All sub-lattices involved (M, M', φM, φM') are lattices by `mapLattice_isFullLattice`.
   set φM := mapLattice φ M with hφMdef
   set φM' := mapLattice φ M' with hφM'def
-  have hφM : IsLattice (K := K) φM := mapLattice_isLattice φ M hM
-  have hφM' : IsLattice (K := K) φM' := mapLattice_isLattice φ M' hM'
+  have hφM : Submodule.IsFullLattice K φM := mapLattice_isFullLattice φ M hM
+  have hφM' : Submodule.IsFullLattice K φM' := mapLattice_isFullLattice φ M' hM'
   have antisymm : ∀ A B : Submodule R V, latticeDist B A = - latticeDist A B := by
     intro A B; unfold latticeDist; ring
   have hmap : latticeDist φM φM' = latticeDist M M' := latticeDist_map_map φ M M'
@@ -662,7 +631,7 @@ omit [FiniteDimensional K V] in
 /-- **Additivity in `φ` (Stacks 02MI step 2, LHS).**
 `d(M, (φ∘ψ)(M)) = d(M, φ(M)) + d(M, ψ(M))`. -/
 theorem dist_map_comp (hdim : ringKrullDim R = 1) (φ ψ : V ≃ₗ[K] V) (M : Submodule R V)
-    (hM : IsLattice (K := K) M) :
+    (hM : Submodule.IsFullLattice K M) :
     latticeDist M (mapLattice (φ.trans ψ) M)
       = latticeDist M (mapLattice φ M) + latticeDist M (mapLattice ψ M) := by
   -- additivity bookkeeping verified consistent; needs hdim for additivity/independence route).
@@ -672,13 +641,13 @@ theorem dist_map_comp (hdim : ringKrullDim R = 1) (φ ψ : V ≃ₗ[K] V) (M : S
   -- (`dist_map_indep`) equals `d(M, ψ(M))`. Hence the sum. (Note: order of trans vs ∘ must be
   -- matched to `LinearEquiv.det_trans`; `φ.trans ψ` is `ψ ∘ φ`.)
   set φM := mapLattice φ M with hφMdef
-  have hφM : IsLattice (K := K) φM := mapLattice_isLattice φ M hM
+  have hφM : Submodule.IsFullLattice K φM := mapLattice_isFullLattice φ M hM
   have htrans : mapLattice (φ.trans ψ) M = mapLattice ψ φM := mapLattice_trans ψ φ M
   rw [htrans]
   have hadd : latticeDist M (mapLattice ψ φM)
       = latticeDist M φM + latticeDist φM (mapLattice ψ φM) :=
     latticeDist_additivity hdim M φM (mapLattice ψ φM) hM hφM
-      (mapLattice_isLattice ψ φM hφM)
+      (mapLattice_isFullLattice ψ φM hφM)
   have hindep : latticeDist M (mapLattice ψ M) = latticeDist φM (mapLattice ψ φM) :=
     dist_map_indep hdim ψ M φM hM hφM
   rw [hadd, hindep]
@@ -692,17 +661,17 @@ matrix generators of `GL_n(K)` (transvections and diagonal matrices), using
 required dictionary between matrices and the `K`-linear equivalences
 `Matrix.toLinearEquiv b · ·`. -/
 
-omit [IsDomain R] [IsLocalRing R] [IsNoetherianRing R] [Algebra R K] [IsFractionRing R K]
-    [FiniteDimensional K V] [IsScalarTower R K V] in
+omit [IsDomain R] [IsLocalRing R] [IsNoetherianRing R] [FiniteDimensional K V] in
 /-- The standard lattice `N = span_R (range b)` of a `K`-basis `b` is a lattice:
 finitely generated (span of a finite set) with `K`-span all of `V`. -/
-theorem stdLattice_isLattice (b : Module.Basis (Fin (Module.finrank K V)) K V) :
-    IsLattice (K := K) (Submodule.span R (Set.range b)) := by
-  constructor
-  · exact Submodule.fg_span (Set.finite_range b)
-  · rw [eq_top_iff, ← b.span_eq, Submodule.span_le]
-    rintro _ ⟨i, rfl⟩
-    exact Submodule.subset_span (Submodule.subset_span ⟨i, rfl⟩)
+theorem stdLattice_isFullLattice (b : Module.Basis (Fin (Module.finrank K V)) K V) :
+    Submodule.IsFullLattice K (Submodule.span R (Set.range b)) := by
+  refine
+    { toIsLattice := .of_fg K (Submodule.fg_span (Set.finite_range b))
+      span_eq_top := ?_ }
+  rw [eq_top_iff, ← b.span_eq, Submodule.span_le]
+  rintro _ ⟨i, rfl⟩
+  exact Submodule.subset_span (Submodule.subset_span ⟨i, rfl⟩)
 
 omit [FiniteDimensional K V] in
 /-- `det` of the `K`-linear equivalence built from a unit matrix `C` is `C.det`
@@ -806,7 +775,7 @@ theorem dist_map_eq_ord_det_transvection (hdim : ringKrullDim R = 1)
   -- LHS = 0.  We build a lattice `M'` adapted to the transvection, fixed by `e_t`,
   -- then transfer via `dist_map_indep`.
   set N := Submodule.span R (Set.range (b : Fin (Module.finrank K V) → V)) with hN
-  have hNlat : IsLattice (K := K) N := stdLattice_isLattice b
+  have hNlat : Submodule.IsFullLattice K N := stdLattice_isFullLattice b
   -- write the (arbitrary) parameter `c ∈ K` as `p / q` with `p, q ∈ R`, `q ≠ 0`.
   obtain ⟨p, q, hq, hcpq⟩ := IsFractionRing.div_surjective (A := R) c
   have hqK : algebraMap R K q ≠ 0 := by
@@ -824,7 +793,7 @@ theorem dist_map_eq_ord_det_transvection (hdim : ringKrullDim R = 1)
     · simp [Function.update_of_ne ha]
   set g := Matrix.toLinearEquiv b D hDunit with hg
   set M' := mapLattice g N with hM'
-  have hM'lat : IsLattice (K := K) M' := mapLattice_isLattice g N hNlat
+  have hM'lat : Submodule.IsFullLattice K M' := mapLattice_isFullLattice g N hNlat
   -- `g (b m) = (update 1 i qinv) m • b m`
   have hgb : ∀ m, g (b m)
       = (Function.update (1 : Fin (Module.finrank K V) → K) i qinv) m • b m := by
@@ -1100,8 +1069,9 @@ theorem dist_map_single (hdim : ringKrullDim R = 1)
             (Module.finrank K V) → K) i a)) hC) (Submodule.span R (Set.range b)))
       = ordR (R := R) (LinearEquiv.det (Matrix.toLinearEquiv b
           (Matrix.diagonal (Function.update (1 : Fin (Module.finrank K V) → K) i a)) hC)) := by
-  have hNlat : IsLattice (K := K) (Submodule.span R (Set.range (b : Fin (Module.finrank K V) → V)))
-      := stdLattice_isLattice b
+  have hNlat : Submodule.IsFullLattice K
+      (Submodule.span R (Set.range (b : Fin (Module.finrank K V) → V))) :=
+    stdLattice_isFullLattice b
   set s := IsLocalization.sec (nonZeroDivisors R) a with hs
   have hspec : a * (algebraMap R K) (s.snd : R) = (algebraMap R K) s.fst :=
     IsLocalization.sec_spec (nonZeroDivisors R) a
@@ -1192,7 +1162,7 @@ theorem dist_map_eq_ord_det_diagonal (hdim : ringKrullDim R = 1)
     intro j hj
     exact hC.ne_zero (Finset.prod_eq_zero (Finset.mem_univ j) hj)
   set N := Submodule.span R (Set.range (b : Fin (Module.finrank K V) → V)) with hN
-  have hNlat : IsLattice (K := K) N := stdLattice_isLattice b
+  have hNlat : Submodule.IsFullLattice K N := stdLattice_isFullLattice b
   have key : ∀ (s : Finset (Fin (Module.finrank K V)))
       (hCs : IsUnit (Matrix.diagonal (fun j => if j ∈ s then D j else 1)).det),
       latticeDist N (mapLattice
@@ -1277,7 +1247,7 @@ dilations), and hence — `GL_n(K)` being generated by elementary matrices,
 together with additivity of both sides (`dist_map_comp`, `ordR_mul`,
 `LinearEquiv.det_trans`) — for every `φ`, at the standard lattice. -/
 theorem dist_map_eq_ord_det_std (hdim : ringKrullDim R = 1) (φ : V ≃ₗ[K] V)
-    (M : Submodule R V) (hM : IsLattice (K := K) M) :
+    (M : Submodule R V) (hM : Submodule.IsFullLattice K M) :
     latticeDist M (mapLattice φ M) = ordR (R := R) (LinearEquiv.det φ) := by
   -- STRATEGY (Stacks 02MI steps 3–4): pick a `K`-basis `b` of `V` (exists, `FiniteDimensional`)
   -- and let `N = span R (range b)` be the standard `R`-lattice. By `dist_map_indep` it suffices
@@ -1292,7 +1262,7 @@ theorem dist_map_eq_ord_det_std (hdim : ringKrullDim R = 1) (φ : V ≃ₗ[K] V)
   set n := Module.finrank K V with hn
   let b : Module.Basis (Fin n) K V := Module.finBasis K V
   set N : Submodule R V := Submodule.span R (Set.range b) with hN
-  have hNlat : IsLattice (K := K) N := stdLattice_isLattice b
+  have hNlat : Submodule.IsFullLattice K N := stdLattice_isFullLattice b
   -- Step 1: reduce to the standard lattice
   rw [dist_map_indep hdim φ M N hM hNlat]
   -- Step 2: write φ via its matrix; set A and reduce φ to `toLinearEquiv b A`

@@ -221,7 +221,7 @@ public theorem isTorsionBySet :
   intro x c
   obtain ⟨y, rfl⟩ := D.mkTarget_surjective x
   rw [← map_smul, D.mkTarget_eq_zero_iff]
-  exact mul_mem_pow_two_mul c.2 y.2
+  exact mul_mem_pow_two_mul c.property y.property
 
 /-- `IᵐC/I²ᵐC` is a `C/IᵐC`-module, since `IᵐC` annihilates it. -/
 instance : Module D.base D.target := D.isTorsionBySet.module
@@ -265,17 +265,17 @@ instance : IsScalarTower P.extension.Ring B.carrier D.target :=
 /-- The lift `ψ`, read as a map `J → IᵐC` and then into `IᵐC/I²ᵐC`: this is `o(ψ)` before
 descending along `J → J/J²`. -/
 public def kerMap : P.extension.ker →ₗ[P.extension.Ring] D.target where
-  toFun g := D.mkTarget ⟨D.lift g.1, D.lift_mem g.1 g.2⟩
+  toFun g := D.mkTarget ⟨D.lift g.val, D.lift_mem g.val g.property⟩
   map_add' g h := by
     rw [← map_add D.mkTarget]
-    exact congrArg D.mkTarget (Subtype.ext (map_add D.lift g.1 h.1))
+    exact congrArg D.mkTarget (Subtype.ext (map_add D.lift g.val h.val))
   map_smul' r g := by
     rw [D.smul_target_ring, ← map_smul D.mkTarget]
-    exact congrArg D.mkTarget (Subtype.ext (map_mul D.lift r g.1))
+    exact congrArg D.mkTarget (Subtype.ext (map_mul D.lift r g.val))
 
 /-- `kerMap` sends `g ∈ J` to the class of `ψ(g)` in `IᵐC/I²ᵐC`. -/
 public theorem kerMap_apply (g : P.extension.ker) :
-    D.kerMap g = D.mkTarget ⟨D.lift g.1, D.lift_mem g.1 g.2⟩ := rfl
+    D.kerMap g = D.mkTarget ⟨D.lift g.val, D.lift_mem g.val g.property⟩ := rfl
 
 /-- `kerMap` vanishes on products, since `ψ(J²) ⊆ I²ᵐC`. -/
 public theorem kerMap_mul (x y : P.extension.ker) : D.kerMap (x * y) = 0 := by
@@ -283,7 +283,7 @@ public theorem kerMap_mul (x y : P.extension.ker) : D.kerMap (x * y) = 0 := by
       D.lift (a * b) ∈ (I.map (algebraMap A C)) ^ (2 * m) := fun a b ha hb => by
     rw [map_mul]
     exact mul_mem_pow_two_mul (D.lift_mem a ha) (D.lift_mem b hb)
-  exact (D.mkTarget_eq_zero_iff _).mpr (hmem x.1 y.1 x.2 y.2)
+  exact (D.mkTarget_eq_zero_iff _).mpr (hmem x.val y.val x.property y.property)
 
 /-- **Stacks 0GAP**, the obstruction map. The `B`-linear map
 
@@ -300,7 +300,7 @@ to the class of `ψ(g)` in `IᵐC/I²ᵐC`. -/
 @[simp]
 public theorem obstruction_mk (g : P.extension.ker) :
     D.obstruction (Algebra.Extension.Cotangent.mk g)
-      = D.mkTarget ⟨D.lift g.1, D.lift_mem g.1 g.2⟩ :=
+      = D.mkTarget ⟨D.lift g.val, D.lift_mem g.val g.property⟩ :=
   cotangentMapOfKerMap_mk P.extension D.kerMap D.kerMap_mul g
 
 /-- **Stacks 0GAP**, the `C`-linear extension of the obstruction map. Since the `B`-action on
@@ -331,7 +331,7 @@ multiplication by `ψ(β)`. -/
 public theorem toAlgHom_smul_mkTarget (β : P.completedPolynomialRing)
     (y : ↥((I.map (algebraMap A C)) ^ m)) :
     P.toAlgHom β • D.mkTarget y
-      = D.mkTarget ⟨D.lift β * y.1, Ideal.mul_mem_left _ _ y.2⟩ := by
+      = D.mkTarget ⟨D.lift β * y.val, Ideal.mul_mem_left _ _ y.property⟩ := by
   rw [D.smul_target, D.residue_toAlgHom, D.mkBase_smul, ← map_smul]
   rfl
 
@@ -430,11 +430,11 @@ private theorem apply_differential_mk
     (y : Fin P.variableCount → ↥((I.map (algebraMap A C)) ^ m))
     (hy : ∀ i, h (Pi.single i 1) = D.mkTarget (y i)) (g : P.extension.ker) :
     h (K.differential (Algebra.Extension.Cotangent.mk g))
-      = D.mkTarget (∑ i, (D.lift (K.partialDeriv i g.1)) • y i) := by
+      = D.mkTarget (∑ i, (D.lift (K.partialDeriv i g.val)) • y i) := by
   classical
   rw [K.differential_mk g]
-  have hsplit : (fun i => P.toAlgHom (K.partialDeriv i g.1))
-      = ∑ i, P.toAlgHom (K.partialDeriv i g.1) •
+  have hsplit : (fun i => P.toAlgHom (K.partialDeriv i g.val))
+      = ∑ i, P.toAlgHom (K.partialDeriv i g.val) •
         (Pi.single i 1 : Fin P.variableCount → B.carrier) := by
     funext j
     simp [Finset.sum_apply, Pi.single_apply]
@@ -467,7 +467,7 @@ public theorem extClass_eq_zero_iff_exists_delta :
   constructor
   · rintro ⟨h, hh⟩
     choose y hy using fun i => D.mkTarget_surjective (h (Pi.single i 1))
-    refine ⟨fun i => (y i : C), fun i => (y i).2, fun g hg => ?_⟩
+    refine ⟨fun i => (y i : C), fun i => (y i).property, fun g hg => ?_⟩
     have h1 := D.apply_differential_mk K h y (fun i => (hy i).symm) ⟨g, hg⟩
     rwa [hh (Algebra.Extension.Cotangent.mk ⟨g, hg⟩), D.obstruction_mk,
       D.mkTarget_eq_mkTarget_iff, hcoe] at h1
@@ -483,7 +483,7 @@ public theorem extClass_eq_zero_iff_exists_delta :
       simp [Pi.single_apply]
     rw [D.apply_differential_mk K _ (fun i => ⟨δ i, hδ i⟩) hy g, D.obstruction_mk,
       D.mkTarget_eq_mkTarget_iff, hcoe]
-    simpa using ((I.map (algebraMap A C)) ^ (2 * m)).neg_mem (hrel g.1 g.2)
+    simpa using ((I.map (algebraMap A C)) ^ (2 * m)).neg_mem (hrel g.val g.property)
 
 end ObstructionLift
 

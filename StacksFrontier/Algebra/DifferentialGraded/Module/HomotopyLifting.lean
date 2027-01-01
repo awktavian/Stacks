@@ -257,7 +257,7 @@ theorem rightOrthogonal_acyclic_of_completeFiltration {I : DifferentialGradedMod
           ∀ x, ∃ y, (emb (i + 1)).toFun y = f.toFun x - (I.d (hm x) + hm (N.d x))},
         ∃ k : N.M →ₗ[MulOpposite A.A] (F i).M,
           (∀ (n : ℤ) (x : N.M), x ∈ N.grading n → k x ∈ (F i).grading (n - 1)) ∧
-          ∀ x, q.1 x = p.1 x + (emb i).toFun (k x) := by
+          ∀ x, q.val x = p.val x + (emb i).toFun (k x) := by
     intro i p
     obtain ⟨hm, hgr, hmod⟩ := p
     obtain ⟨k, hk, hk'⟩ := exists_homotopy_mod_next_stage (emb i) (emb (i + 1)) (incl i)
@@ -277,12 +277,12 @@ theorem rightOrthogonal_acyclic_of_completeFiltration {I : DifferentialGradedMod
       ⟨0, hbase⟩ (fun j hj => (step j hj).choose) i
   have hDdiff : ∀ i, ∃ k : N.M →ₗ[MulOpposite A.A] (F i).M,
       (∀ (n : ℤ) (x : N.M), x ∈ N.grading n → k x ∈ (F i).grading (n - 1)) ∧
-      ∀ x, (D (i + 1)).1 x = (D i).1 x + (emb i).toFun (k x) :=
+      ∀ x, (D (i + 1)).val x = (D i).val x + (emb i).toFun (k x) :=
     fun i => (step i (D i)).choose_spec
   -- the corrections converge, one homogeneous piece at a time
   have huniq : ∀ (x : N.M) (z z' : I.M),
-      (∀ i, ∃ y, z - (D i).1 x = (emb i).toFun y) →
-      (∀ i, ∃ y, z' - (D i).1 x = (emb i).toFun y) → z = z' := by
+      (∀ i, ∃ y, z - (D i).val x = (emb i).toFun y) →
+      (∀ i, ∃ y, z' - (D i).val x = (emb i).toFun y) → z = z' := by
     intro x z z' hz hz'
     have : z - z' = 0 := by
       refine hsep (z - z') fun i => ?_
@@ -291,9 +291,9 @@ theorem rightOrthogonal_acyclic_of_completeFiltration {I : DifferentialGradedMod
       exact ⟨y - y', by rw [map_sub, ← hy, ← hy']; abel⟩
     rwa [sub_eq_zero] at this
   have hsum : ∀ (x x' : N.M) (z z' : I.M),
-      (∀ i, ∃ y, z - (D i).1 x = (emb i).toFun y) →
-      (∀ i, ∃ y, z' - (D i).1 x' = (emb i).toFun y) →
-      ∀ i, ∃ y, z + z' - (D i).1 (x + x') = (emb i).toFun y := by
+      (∀ i, ∃ y, z - (D i).val x = (emb i).toFun y) →
+      (∀ i, ∃ y, z' - (D i).val x' = (emb i).toFun y) →
+      ∀ i, ∃ y, z + z' - (D i).val (x + x') = (emb i).toFun y := by
     intro x x' z z' hz hz' i
     obtain ⟨y, hy⟩ := hz i
     obtain ⟨y', hy'⟩ := hz' i
@@ -302,27 +302,27 @@ theorem rightOrthogonal_acyclic_of_completeFiltration {I : DifferentialGradedMod
     abel
   -- on a homogeneous element the corrections are glued by completeness
   have hglue : ∀ (n : ℤ) (x : N.M), x ∈ N.grading n →
-      ∃ z ∈ I.grading (n - 1), ∀ i, ∃ y, z - (D i).1 x = (emb i).toFun y := by
+      ∃ z ∈ I.grading (n - 1), ∀ i, ∃ y, z - (D i).val x = (emb i).toFun y := by
     intro n x hx
-    obtain ⟨z, hzmem, hz⟩ := hcomplete (n - 1) (fun i => (D i).1 x)
-      (fun i => (D i).2.1 n x hx) (fun i => by
+    obtain ⟨z, hzmem, hz⟩ := hcomplete (n - 1) (fun i => (D i).val x)
+      (fun i => (D i).property.1 n x hx) (fun i => by
         obtain ⟨k, hk, hk'⟩ := hDdiff i
         exact ⟨k x, hk n x hx, by rw [hk' x]; abel⟩)
     exact ⟨z, hzmem, fun i => by obtain ⟨y, _, hy⟩ := hz i; exact ⟨y, hy⟩⟩
-  have hex : ∀ x : N.M, ∃ z : I.M, ∀ i, ∃ y, z - (D i).1 x = (emb i).toFun y := by
+  have hex : ∀ x : N.M, ∃ z : I.M, ∀ i, ∃ y, z - (D i).val x = (emb i).toFun y := by
     intro x
     induction x using DirectSum.Decomposition.inductionOn N.grading with
     | zero =>
         refine ⟨0, fun i => ⟨0, by rw [map_zero, map_zero, sub_zero]⟩⟩
     | @homogeneous n x =>
-        obtain ⟨z, _, hz⟩ := hglue n (x : N.M) x.2
+        obtain ⟨z, _, hz⟩ := hglue n (x : N.M) x.property
         exact ⟨z, hz⟩
     | add x x' hx hx' =>
         obtain ⟨z, hz⟩ := hx
         obtain ⟨z', hz'⟩ := hx'
         exact ⟨z + z', hsum _ _ _ _ hz hz'⟩
   have hspec : ∀ (x : N.M) (i : ℕ),
-      ∃ y, (hex x).choose - (D i).1 x = (emb i).toFun y := fun x => (hex x).choose_spec
+      ∃ y, (hex x).choose - (D i).val x = (emb i).toFun y := fun x => (hex x).choose_spec
   have hgrH : ∀ (n : ℤ) (x : N.M), x ∈ N.grading n → (hex x).choose ∈ I.grading (n - 1) := by
     intro n x hx
     obtain ⟨z, hzmem, hz⟩ := hglue n x hx
@@ -335,8 +335,8 @@ theorem rightOrthogonal_acyclic_of_completeFiltration {I : DifferentialGradedMod
     refine huniq (c • x) _ _ (hspec (c • x)) fun i => ?_
     obtain ⟨w, hw⟩ := hspec x i
     refine ⟨c • w, ?_⟩
-    calc c • (hex x).choose - (D i).1 (c • x)
-        = c • ((hex x).choose - (D i).1 x) := by rw [map_smul, smul_sub]
+    calc c • (hex x).choose - (D i).val (c • x)
+        = c • ((hex x).choose - (D i).val x) := by rw [map_smul, smul_sub]
       _ = c • (emb i).toFun w := by rw [hw]
       _ = (emb i).toFun (c • w) := by
           rw [← MulOpposite.op_unop c]
@@ -354,16 +354,16 @@ theorem rightOrthogonal_acyclic_of_completeFiltration {I : DifferentialGradedMod
   -- the glued map is a genuine null-homotopy, by separatedness
   have hzero : f.toFun x - (I.d ((hex x).choose) + (hex (N.d x)).choose) = 0 := by
     refine hsep _ fun i => ?_
-    obtain ⟨y, hy⟩ := (D i).2.2 x
+    obtain ⟨y, hy⟩ := (D i).property.2 x
     obtain ⟨w, hw⟩ := hspec x i
     obtain ⟨w', hw'⟩ := hspec (N.d x) i
     refine ⟨y - ((F i).d w + w'), ?_⟩
     calc (emb i).toFun (y - ((F i).d w + w'))
         = (emb i).toFun y - (I.d ((emb i).toFun w) + (emb i).toFun w') := by
           rw [map_sub, map_add, toFun_d_apply]
-      _ = (f.toFun x - (I.d ((D i).1 x) + (D i).1 (N.d x)))
-            - (I.d ((hex x).choose - (D i).1 x)
-              + ((hex (N.d x)).choose - (D i).1 (N.d x))) := by
+      _ = (f.toFun x - (I.d ((D i).val x) + (D i).val (N.d x)))
+            - (I.d ((hex x).choose - (D i).val x)
+              + ((hex (N.d x)).choose - (D i).val (N.d x))) := by
           rw [hy, hw, hw']
       _ = f.toFun x - (I.d ((hex x).choose) + (hex (N.d x)).choose) := by
           rw [map_sub]

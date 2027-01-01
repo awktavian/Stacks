@@ -121,7 +121,7 @@ public theorem determinantEquiv_filtration
                   intro x y hxy
                   obtain ⟨x, rfl⟩ := Submodule.mkQ_surjective (K.submoduleOf L) x
                   obtain ⟨y, rfl⟩ := Submodule.mkQ_surjective (K.submoduleOf L) y
-                  change K.mkQ x.1 = K.mkQ y.1 at hxy
+                  change K.mkQ x.val = K.mkQ y.val at hxy
                   change Submodule.Quotient.mk x = Submodule.Quotient.mk y
                   rw [Submodule.Quotient.eq]
                   exact (Submodule.Quotient.eq K).mp hxy
@@ -141,9 +141,10 @@ public theorem determinantEquiv_filtration
                   · rintro ⟨y, rfl⟩
                     induction y using Submodule.Quotient.induction_on with
                     | _ y =>
-                      change L.mkQ y.1 = 0
-                      change Submodule.Quotient.mk y.1 = Submodule.Quotient.mk 0
-                      exact (Submodule.Quotient.eq L).mpr (by simpa only [sub_zero] using y.2)
+                      change L.mkQ y.val = 0
+                      change Submodule.Quotient.mk y.val = Submodule.Quotient.mk 0
+                      exact (Submodule.Quotient.eq L).mpr
+                          (by simpa only [sub_zero] using y.property)
                 let γKL := determinantTensorDeterminantEquiv_of_exact
                   (Submodule.inclusion hKL) (K.submoduleOf L).mkQ
                   (Submodule.inclusion_injective hKL)
@@ -160,8 +161,8 @@ public theorem determinantEquiv_filtration
                   (LinearMap.exact_subtype_mkQ _) (Submodule.mkQ_surjective _)
                 let γQ := determinantTensorDeterminantEquiv_of_exact
                   iQ pQ hiQ hexQ hpQ
-                γKL.1.rTensor _ ≪≫ₗ γLM.1 =
-                  TensorProduct.assoc R _ _ _ ≪≫ₗ γQ.1.lTensor _ ≪≫ₗ γKM.1 := by
+                γKL.val.rTensor _ ≪≫ₗ γLM.val =
+                  TensorProduct.assoc R _ _ _ ≪≫ₗ γQ.val.lTensor _ ≪≫ₗ γKM.val := by
   dsimp only
   have hexKL := exact_inclusion_mkQ_submoduleOf K L hKL
   let : Module.Finite R L := Module.Finite.of_exact hexKL (Submodule.mkQ_surjective _)
@@ -180,7 +181,7 @@ public theorem determinantEquiv_filtration
     intro x y hxy
     obtain ⟨x, rfl⟩ := Submodule.mkQ_surjective (K.submoduleOf L) x
     obtain ⟨y, rfl⟩ := Submodule.mkQ_surjective (K.submoduleOf L) y
-    change K.mkQ x.1 = K.mkQ y.1 at hxy
+    change K.mkQ x.val = K.mkQ y.val at hxy
     change Submodule.Quotient.mk x = Submodule.Quotient.mk y
     rw [Submodule.Quotient.eq]
     exact (Submodule.Quotient.eq K).mp hxy
@@ -195,9 +196,9 @@ public theorem determinantEquiv_filtration
     · rintro ⟨y, rfl⟩
       induction y using Submodule.Quotient.induction_on with
       | _ y =>
-        change L.mkQ y.1 = 0
-        change Submodule.Quotient.mk y.1 = Submodule.Quotient.mk 0
-        exact (Submodule.Quotient.eq L).mpr (by simpa only [sub_zero] using y.2)
+        change L.mkQ y.val = 0
+        change Submodule.Quotient.mk y.val = Submodule.Quotient.mk 0
+        exact (Submodule.Quotient.eq L).mpr (by simpa only [sub_zero] using y.property)
   let : Module.Finite R (M ⧸ K) := Module.Finite.of_exact hexQ hpQ
   let : Module.Projective R (M ⧸ K) := projective_of_exact iQ pQ hiQ hexQ hpQ
   let : Module.Finite R M := Module.Finite.of_submodule_quotient L
@@ -228,21 +229,21 @@ public theorem determinantEquiv_filtration
         K.subtype K.mkQ K.subtype_injective
         (LinearMap.exact_subtype_mkQ _) (Submodule.mkQ_surjective _)
       let γQ := determinantTensorDeterminantEquiv_of_exact iQ pQ hiQ hexQ hpQ
-      change γLM.1 (γKL.1 (x ⊗ₜ[R] y) ⊗ₜ[R] z) =
-        γKM.1 (x ⊗ₜ[R] γQ.1 (y ⊗ₜ[R] z))
+      change γLM.val (γKL.val (x ⊗ₜ[R] y) ⊗ₜ[R] z) =
+        γKM.val (x ⊗ₜ[R] γQ.val (y ⊗ₜ[R] z))
       obtain ⟨y₀, hy₀⟩ := (ExteriorAlgebra.map_surjective_iff.mpr
         (Submodule.mkQ_surjective (K.submoduleOf L))) (y : ExteriorAlgebra R _)
       obtain ⟨z₀, hz₀⟩ := (ExteriorAlgebra.map_surjective_iff.mpr
         (Submodule.mkQ_surjective L)) (z : ExteriorAlgebra R _)
       apply Subtype.ext
-      rw [γLM.2 (γKL.1 (x ⊗ₜ[R] y)) z z₀ hz₀]
-      rw [γKL.2 x y y₀ hy₀]
+      rw [γLM.property (γKL.val (x ⊗ₜ[R] y)) z z₀ hz₀]
+      rw [γKL.property x y y₀ hy₀]
       have hpz : ExteriorAlgebra.map pQ (ExteriorAlgebra.map K.mkQ z₀) =
           (z : ExteriorAlgebra R (M ⧸ L)) := by
         rw [exteriorAlgebra_map_map]
         change ExteriorAlgebra.map L.mkQ z₀ = _
         exact hz₀
-      have hQ := γQ.2 y z (ExteriorAlgebra.map K.mkQ z₀) hpz
+      have hQ := γQ.property y z (ExteriorAlgebra.map K.mkQ z₀) hpz
       have hiqy : ExteriorAlgebra.map iQ (y : ExteriorAlgebra R _) =
           ExteriorAlgebra.map K.mkQ (ExteriorAlgebra.map L.subtype y₀) := by
         rw [← hy₀]
@@ -250,9 +251,9 @@ public theorem determinantEquiv_filtration
         congr 2
       have hlift : ExteriorAlgebra.map K.mkQ
           (ExteriorAlgebra.map L.subtype y₀ * z₀) =
-          ((γQ.1 (y ⊗ₜ[R] z) : _) : ExteriorAlgebra R (M ⧸ K)) := by
+          ((γQ.val (y ⊗ₜ[R] z) : _) : ExteriorAlgebra R (M ⧸ K)) := by
         rw [map_mul, ← hiqy, ← hQ]
-      rw [γKM.2 x (γQ.1 (y ⊗ₜ[R] z))
+      rw [γKM.property x (γQ.val (y ⊗ₜ[R] z))
         (ExteriorAlgebra.map L.subtype y₀ * z₀) hlift]
       rw [map_mul, mul_assoc]
       congr 1

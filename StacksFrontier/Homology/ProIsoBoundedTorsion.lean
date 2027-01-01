@@ -8,7 +8,7 @@ public import Mathlib.Algebra.Module.Torsion.Basic
 public import Mathlib.CategoryTheory.EffectiveEpi.Comp
 public import Mathlib.CategoryTheory.ExtremalEpi
 public import Mathlib.Combinatorics.Quiver.ReflQuiver
-public import Mathlib.Data.Int.ConditionallyCompleteOrder
+public import Mathlib.Order.Int.ConditionallyCompleteOrder
 public import Mathlib.GroupTheory.GroupAction.Ring
 import StacksCore.Tactic.EgaSgaAttribute
 
@@ -237,7 +237,7 @@ private theorem isIso_inr_f_zero {F G : ModuleCat.{u} A} (g : F ⟶ G) :
 /-- `inl` into the cone of `single0 g` from degree `0` to degree `-1` is an isomorphism. -/
 private theorem isIso_inl_v_zero {F G : ModuleCat.{u} A} (g : F ⟶ G) :
     IsIso ((CochainComplex.mappingCone.inl ((single0 A).map g)).v 0 (-1) (by omega)) := by
-  refine ⟨(CochainComplex.mappingCone.fst _).1.v (-1) 0 (by omega),
+  refine ⟨(CochainComplex.mappingCone.fst _).val.v (-1) 0 (by omega),
     CochainComplex.mappingCone.inl_v_fst_v _ 0 (-1) (by omega), ?_⟩
   have hid := CochainComplex.mappingCone.id_X ((single0 A).map g) (-1) 0 (by omega)
   have hz : (CochainComplex.mappingCone.inr ((single0 A).map g)).f (-1) = 0 :=
@@ -318,7 +318,7 @@ noncomputable def torsionQuotMap (c : ℕ) : ModuleCat.of A A ⟶ torsionQuot A 
 noncomputable def fQuotEndo (c : ℕ) : torsionQuot A f c ⟶ torsionQuot A f c :=
   ModuleCat.ofHom (Submodule.mapQ _ _ (LinearMap.lsmul A A f) (by
     rintro x hx
-    simp only [Submodule.mem_comap, Submodule.mem_torsionBy_iff, LinearMap.mem_ker,
+    simp only [Submodule.mem_comap, Submodule.mem_torsionBy_iff,
       LinearMap.lsmul_apply] at hx ⊢
     rw [smul_comm, hx, smul_zero]))
 

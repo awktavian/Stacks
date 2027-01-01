@@ -128,7 +128,7 @@ private theorem ker_baseChange {k : Type*} [CommRing k] (K : Type*) [CommRing K]
     (P.baseChange K).ker = P.ker.map (MvPolynomial.map (algebraMap k K)) := by
   let Q : Algebra.Presentation k S ι P.ker :=
     { __ := P
-      relation := fun x => x.1
+      relation := fun x => x.val
       span_range_relation_eq_ker := by
         rw [show (Set.range fun x : P.ker => (x : P.Ring)) = (P.ker : Set P.Ring) from
           Subtype.range_coe_subtype, Ideal.span_eq] }

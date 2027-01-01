@@ -68,13 +68,13 @@ theorem baer_locallyConstant [Small.{v} R] [Module.Injective R M] (T : Type w)
   obtain ⟨s, hs⟩ := (IsNoetherian.noetherian 𝔞 : 𝔞.FG)
   -- the locally constant map `π : T → M^s` of the values on the generators
   let π : LocallyConstant T (s → M) :=
-    LocallyConstant.unflip fun i : s => φ ⟨i.1, hs ▸ Submodule.subset_span i.2⟩
+    LocallyConstant.unflip fun i : s => φ ⟨i.val, hs ▸ Submodule.subset_span i.property⟩
   have hπ : ∀ t t' : T, π t = π t' → ∀ (x : R) (hx : x ∈ 𝔞), φ ⟨x, hx⟩ t = φ ⟨x, hx⟩ t' :=
     fun t t' htt' => apply_eq_apply_of_span_eq φ hs fun i _ hi => congrFun htt' ⟨i, hi⟩
   -- the factorization through maps on the image of `π`
   let V := Set.range π
-  let pt : V → T := fun v => v.2.choose
-  have hpt : ∀ v : V, π (pt v) = v.1 := fun v => v.2.choose_spec
+  let pt : V → T := fun v => v.property.choose
+  have hpt : ∀ v : V, π (pt v) = v.val := fun v => v.property.choose_spec
   let φ' : 𝔞 →ₗ[R] (V → M) :=
     { toFun := fun x v => φ x (pt v)
       map_add' := fun x y => by

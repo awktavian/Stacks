@@ -168,17 +168,17 @@ noncomputable def tangentTensorMap
         m.toDistribMulAction.toSMul.smul b x =
           secondScalarAction S.A S.F _ x b}) :
     letI : Module B (tangentModule S.A S.F
-      ({ algebra := B, module := B } : AlgebraModulePair.{v} S.A)) := sX.1
+      ({ algebra := B, module := B } : AlgebraModulePair.{v} S.A)) := sX.val
     letI : Module B (tangentModule S.A S.F
-      ({ algebra := B, module := N } : AlgebraModulePair.{v} S.A)) := sY.1
+      ({ algebra := B, module := N } : AlgebraModulePair.{v} S.A)) := sY.val
     TensorProduct B (tangentModule S.A S.F
       ({ algebra := B, module := B } : AlgebraModulePair.{v} S.A)) N →ₗ[B]
       tangentModule S.A S.F ({ algebra := B, module := N } : AlgebraModulePair.{v} S.A) := by
   classical
   let X : AlgebraModulePair.{v} S.A := { algebra := B, module := B }
   let Y : AlgebraModulePair.{v} S.A := { algebra := B, module := N }
-  letI : Module B (tangentModule S.A S.F X) := sX.1
-  letI : Module B (tangentModule S.A S.F Y) := sY.1
+  letI : Module B (tangentModule S.A S.F X) := sX.val
+  letI : Module B (tangentModule S.A S.F Y) := sY.val
   let bil : tangentModule S.A S.F X →ₗ[B]
       N →ₗ[B] tangentModule S.A S.F Y := {
     toFun := fun x => {
@@ -194,7 +194,7 @@ noncomputable def tangentTensorMap
           (secondScalarAction S.A S.F X x b) = _
         rw [secondScalarAction_naturality S f x b]
         have hb : f.base b = b := rfl
-        rw [hb, ← sY.2 b _]
+        rw [hb, ← sY.property b _]
         rfl
     }
     map_add' := fun x y => by
@@ -205,14 +205,14 @@ noncomputable def tangentTensorMap
     map_smul' := fun b x => by
       refine LinearMap.ext fun n => ?_
       have hx : b • x = secondScalarAction S.A S.F X x b :=
-        sX.2 b x
+        sX.property b x
       let f : X ⟶ Y := pairHom ((LinearMap.id : B →ₗ[B] B).smulRight n)
       have hb : f.base b = b := rfl
       rw [hx]
       change (tangentFunctor S.A S.F).map f
           (secondScalarAction S.A S.F X x b) = _
       rw [secondScalarAction_naturality S f x b, hb]
-      rw [← sY.2 b _]
+      rw [← sY.property b _]
       rfl
   }
   exact TensorProduct.lift bil
@@ -225,8 +225,8 @@ lemma tangentTensorMap_tmul
     (n : N) :
     let X : AlgebraModulePair.{v} S.A := { algebra := B, module := B }
     let Y : AlgebraModulePair.{v} S.A := { algebra := B, module := N }
-    letI : Module B (tangentModule S.A S.F X) := (secondModuleStructure S X).1
-    letI : Module B (tangentModule S.A S.F Y) := (secondModuleStructure S Y).1
+    letI : Module B (tangentModule S.A S.F X) := (secondModuleStructure S X).val
+    letI : Module B (tangentModule S.A S.F Y) := (secondModuleStructure S Y).val
     (tangentTensorMap S (B := B) (N := N)
       (secondModuleStructure S ({ algebra := B, module := B } : AlgebraModulePair.{v} S.A))
       (secondModuleStructure S ({ algebra := B, module := N } : AlgebraModulePair.{v} S.A)))
@@ -249,16 +249,16 @@ noncomputable def tangentPairMapLinear
       ∀ b x, m.toDistribMulAction.toSMul.smul b x =
         secondScalarAction S.A S.F _ x b}) :
     letI : Module B (tangentModule S.A S.F
-      ({ algebra := B, module := M } : AlgebraModulePair.{v} S.A)) := sM.1
+      ({ algebra := B, module := M } : AlgebraModulePair.{v} S.A)) := sM.val
     letI : Module B (tangentModule S.A S.F
-      ({ algebra := B, module := N } : AlgebraModulePair.{v} S.A)) := sN.1
+      ({ algebra := B, module := N } : AlgebraModulePair.{v} S.A)) := sN.val
     tangentModule S.A S.F ({ algebra := B, module := M } : AlgebraModulePair.{v} S.A) →ₗ[B]
       tangentModule S.A S.F ({ algebra := B, module := N } : AlgebraModulePair.{v} S.A) := by
   classical
   let X : AlgebraModulePair.{v} S.A := { algebra := B, module := M }
   let Y : AlgebraModulePair.{v} S.A := { algebra := B, module := N }
-  letI : Module B (tangentModule S.A S.F X) := sM.1
-  letI : Module B (tangentModule S.A S.F Y) := sN.1
+  letI : Module B (tangentModule S.A S.F X) := sM.val
+  letI : Module B (tangentModule S.A S.F Y) := sN.val
   let h : X ⟶ Y := pairHom f
   refine {
     toFun := (tangentFunctor S.A S.F).map h
@@ -266,17 +266,17 @@ noncomputable def tangentPairMapLinear
     map_smul' := ?_ }
   intro b x
   change ((tangentFunctor S.A S.F).map h)
-      (sM.1.toDistribMulAction.toSMul.smul b x) =
-    sN.1.toDistribMulAction.toSMul.smul b
+      (sM.val.toDistribMulAction.toSMul.smul b x) =
+    sN.val.toDistribMulAction.toSMul.smul b
       ((tangentFunctor S.A S.F).map h x)
-  rw [sM.2 b x]
+  rw [sM.property b x]
   change (tangentFunctor S.A S.F).map h
     (secondScalarAction S.A S.F X x b) = _
   rw [secondScalarAction_naturality S h x b]
   have hb : h.base b = b := by
     change (AlgHom.id S.A B) b = b
     rfl
-  rw [hb, ← sN.2 b _]
+  rw [hb, ← sN.property b _]
 
 /-- For a surjective `B`-linear map `g : L → N`, the sequence `0 → ker g → L → N → 0` is a
 short exact sequence of `B`-modules. -/
@@ -333,20 +333,20 @@ lemma tangentTensorMap_natural
       ({ algebra := B, module := N } : AlgebraModulePair.{v} S.A)) //
       ∀ b x, m.toDistribMulAction.toSMul.smul b x = secondScalarAction S.A S.F _ x b}) :
     letI : Module B (tangentModule S.A S.F
-      ({ algebra := B, module := B } : AlgebraModulePair.{v} S.A)) := sB.1
+      ({ algebra := B, module := B } : AlgebraModulePair.{v} S.A)) := sB.val
     letI : Module B (tangentModule S.A S.F
-      ({ algebra := B, module := M } : AlgebraModulePair.{v} S.A)) := sM.1
+      ({ algebra := B, module := M } : AlgebraModulePair.{v} S.A)) := sM.val
     letI : Module B (tangentModule S.A S.F
-      ({ algebra := B, module := N } : AlgebraModulePair.{v} S.A)) := sN.1
+      ({ algebra := B, module := N } : AlgebraModulePair.{v} S.A)) := sN.val
     (tangentPairMapLinear S f sM sN).comp (tangentTensorMap S sB sM) =
       (tangentTensorMap S sB sN).comp (f.lTensor
         (tangentModule S.A S.F ({ algebra := B, module := B } : AlgebraModulePair.{v} S.A))) := by
   let X : AlgebraModulePair.{v} S.A := { algebra := B, module := B }
   let XM : AlgebraModulePair.{v} S.A := { algebra := B, module := M }
   let XN : AlgebraModulePair.{v} S.A := { algebra := B, module := N }
-  let : Module B (tangentModule S.A S.F X) := sB.1
-  let : Module B (tangentModule S.A S.F XM) := sM.1
-  let : Module B (tangentModule S.A S.F XN) := sN.1
+  let : Module B (tangentModule S.A S.F X) := sB.val
+  let : Module B (tangentModule S.A S.F XM) := sM.val
+  let : Module B (tangentModule S.A S.F XN) := sN.val
   refine LinearMap.ext fun z => ?_
   induction z using TensorProduct.inductionOn with
   | tmul x m =>
@@ -511,15 +511,15 @@ noncomputable def tangentMapLinearEquiv
       ({ algebra := B, module := N } : AlgebraModulePair.{v} S.A)) //
       ∀ b x, m.toDistribMulAction.toSMul.smul b x = secondScalarAction S.A S.F _ x b}) :
     letI : Module B (tangentModule S.A S.F
-      ({ algebra := B, module := M } : AlgebraModulePair.{v} S.A)) := sM.1
+      ({ algebra := B, module := M } : AlgebraModulePair.{v} S.A)) := sM.val
     letI : Module B (tangentModule S.A S.F
-      ({ algebra := B, module := N } : AlgebraModulePair.{v} S.A)) := sN.1
+      ({ algebra := B, module := N } : AlgebraModulePair.{v} S.A)) := sN.val
     tangentModule S.A S.F ({ algebra := B, module := M } : AlgebraModulePair.{v} S.A) ≃ₗ[B]
       tangentModule S.A S.F ({ algebra := B, module := N } : AlgebraModulePair.{v} S.A) := by
   let X : AlgebraModulePair.{v} S.A := { algebra := B, module := M }
   let Y : AlgebraModulePair.{v} S.A := { algebra := B, module := N }
-  letI : Module B (tangentModule S.A S.F X) := sM.1
-  letI : Module B (tangentModule S.A S.F Y) := sN.1
+  letI : Module B (tangentModule S.A S.F X) := sM.val
+  letI : Module B (tangentModule S.A S.F Y) := sN.val
   let f : X ⟶ Y := pairHom e.toLinearMap
   let g : Y ⟶ X := pairHom e.symm.toLinearMap
   have hfg : f ≫ g = 𝟙 X := by
@@ -559,9 +559,9 @@ noncomputable def tangentPiCoordMap
       ∀ b x, m.toDistribMulAction.toSMul.smul b x =
         secondScalarAction S.A S.F _ x b}) :
     letI : Module B (tangentModule S.A S.F
-      ({ algebra := B, module := (Fin n → B) } : AlgebraModulePair.{v} S.A)) := sP.1
+      ({ algebra := B, module := (Fin n → B) } : AlgebraModulePair.{v} S.A)) := sP.val
     letI : Module B (tangentModule S.A S.F
-      ({ algebra := B, module := B } : AlgebraModulePair.{v} S.A)) := sB.1
+      ({ algebra := B, module := B } : AlgebraModulePair.{v} S.A)) := sB.val
     tangentModule S.A S.F
         ({ algebra := B, module := (Fin n → B) } : AlgebraModulePair.{v} S.A) →ₗ[B]
       (Fin n → tangentModule S.A S.F
@@ -569,8 +569,8 @@ noncomputable def tangentPiCoordMap
   classical
   let X : AlgebraModulePair.{v} S.A := { algebra := B, module := (Fin n → B) }
   let Y : AlgebraModulePair.{v} S.A := { algebra := B, module := B }
-  letI : Module B (tangentModule S.A S.F X) := sP.1
-  letI : Module B (tangentModule S.A S.F Y) := sB.1
+  letI : Module B (tangentModule S.A S.F X) := sP.val
+  letI : Module B (tangentModule S.A S.F Y) := sB.val
   exact LinearMap.pi fun i => tangentPairMapLinear S (LinearMap.proj i) sP sB
 
 /-- The `B`-linear equivalence `TF(B, M × N) ≃ₗ[B] TF(B, M) × TF(B, N)` induced by the two
@@ -589,11 +589,11 @@ noncomputable def tangentProdEquiv
       ({ algebra := B, module := N } : AlgebraModulePair.{v} S.A)) //
       ∀ b x, m.toDistribMulAction.toSMul.smul b x = secondScalarAction S.A S.F _ x b}) :
     letI : Module B (tangentModule S.A S.F
-      ({ algebra := B, module := M × N } : AlgebraModulePair.{v} S.A)) := sP.1
+      ({ algebra := B, module := M × N } : AlgebraModulePair.{v} S.A)) := sP.val
     letI : Module B (tangentModule S.A S.F
-      ({ algebra := B, module := M } : AlgebraModulePair.{v} S.A)) := sM.1
+      ({ algebra := B, module := M } : AlgebraModulePair.{v} S.A)) := sM.val
     letI : Module B (tangentModule S.A S.F
-      ({ algebra := B, module := N } : AlgebraModulePair.{v} S.A)) := sN.1
+      ({ algebra := B, module := N } : AlgebraModulePair.{v} S.A)) := sN.val
     tangentModule S.A S.F
         ({ algebra := B, module := M × N } : AlgebraModulePair.{v} S.A) ≃ₗ[B]
       (tangentModule S.A S.F ({ algebra := B, module := M } : AlgebraModulePair.{v} S.A) ×
@@ -601,9 +601,9 @@ noncomputable def tangentProdEquiv
   let X : AlgebraModulePair.{v} S.A := { algebra := B, module := M × N }
   let XM : AlgebraModulePair.{v} S.A := { algebra := B, module := M }
   let XN : AlgebraModulePair.{v} S.A := { algebra := B, module := N }
-  letI : Module B (tangentModule S.A S.F X) := sP.1
-  letI : Module B (tangentModule S.A S.F XM) := sM.1
-  letI : Module B (tangentModule S.A S.F XN) := sN.1
+  letI : Module B (tangentModule S.A S.F X) := sP.val
+  letI : Module B (tangentModule S.A S.F XM) := sM.val
+  letI : Module B (tangentModule S.A S.F XN) := sN.val
   let f₁ := tangentPairMapLinear S (LinearMap.fst B M N) sP sM
   let f₂ := tangentPairMapLinear S (LinearMap.snd B M N) sP sN
   let q : tangentModule S.A S.F X →ₗ[B]
@@ -622,8 +622,8 @@ noncomputable def tangentPiCoordEquiv
     [Algebra S.A B] (n : ℕ) :
     let X : AlgebraModulePair.{v} S.A := { algebra := B, module := (Fin n → B) }
     let Y : AlgebraModulePair.{v} S.A := { algebra := B, module := B }
-    letI : Module B (tangentModule S.A S.F X) := (secondModuleStructure S X).1
-    letI : Module B (tangentModule S.A S.F Y) := (secondModuleStructure S Y).1
+    letI : Module B (tangentModule S.A S.F X) := (secondModuleStructure S X).val
+    letI : Module B (tangentModule S.A S.F Y) := (secondModuleStructure S Y).val
     tangentModule S.A S.F X ≃ₗ[B] (Fin n → tangentModule S.A S.F Y) := by
   induction n with
   | zero =>
@@ -631,8 +631,8 @@ noncomputable def tangentPiCoordEquiv
       let Y : AlgebraModulePair.{v} S.A := { algebra := B, module := B }
       let sX := secondModuleStructure S X
       let sY := secondModuleStructure S Y
-      letI : Module B (tangentModule S.A S.F X) := sX.1
-      letI : Module B (tangentModule S.A S.F Y) := sY.1
+      letI : Module B (tangentModule S.A S.F X) := sX.val
+      letI : Module B (tangentModule S.A S.F Y) := sY.val
       letI : Subsingleton X.module := inferInstance
       letI : Subsingleton (tangentModule S.A S.F X) :=
         tangentModule_subsingleton S.A S.F X
@@ -649,10 +649,10 @@ noncomputable def tangentPiCoordEquiv
       let sP := secondModuleStructure S XP
       let sY := secondModuleStructure S Y
       let sZ := secondModuleStructure S Z
-      letI : Module B (tangentModule S.A S.F X) := sX.1
-      letI : Module B (tangentModule S.A S.F XP) := sP.1
-      letI : Module B (tangentModule S.A S.F Y) := sY.1
-      letI : Module B (tangentModule S.A S.F Z) := sZ.1
+      letI : Module B (tangentModule S.A S.F X) := sX.val
+      letI : Module B (tangentModule S.A S.F XP) := sP.val
+      letI : Module B (tangentModule S.A S.F Y) := sY.val
+      letI : Module B (tangentModule S.A S.F Z) := sZ.val
       let eP : (Fin (n + 1) → B) ≃ₗ[B] B × (Fin n → B) :=
         (Fin.consLinearEquiv B (fun _ : Fin (n + 1) => B)).symm
       let eTan := tangentMapLinearEquiv S eP sX sP
@@ -674,8 +674,8 @@ lemma tangentPiCoordEquiv_apply
     (i : Fin n) :
     let X : AlgebraModulePair.{v} S.A := { algebra := B, module := (Fin n → B) }
     let Y : AlgebraModulePair.{v} S.A := { algebra := B, module := B }
-    letI : Module B (tangentModule S.A S.F X) := (secondModuleStructure S X).1
-    letI : Module B (tangentModule S.A S.F Y) := (secondModuleStructure S Y).1
+    letI : Module B (tangentModule S.A S.F X) := (secondModuleStructure S X).val
+    letI : Module B (tangentModule S.A S.F Y) := (secondModuleStructure S Y).val
     (tangentPiCoordEquiv S (B := B) n x) i =
       (tangentFunctor S.A S.F).map
         (pairHom (LinearMap.proj i : (Fin n → B) →ₗ[B] B)) x := by
@@ -703,8 +703,8 @@ theorem tangentTensorFreeMap_bijective
     [Algebra S.A B] (n : ℕ) :
     let X : AlgebraModulePair.{v} S.A := { algebra := B, module := B }
     let Y : AlgebraModulePair.{v} S.A := { algebra := B, module := (Fin n → B) }
-    letI : Module B (tangentModule S.A S.F X) := (secondModuleStructure S X).1
-    letI : Module B (tangentModule S.A S.F Y) := (secondModuleStructure S Y).1
+    letI : Module B (tangentModule S.A S.F X) := (secondModuleStructure S X).val
+    letI : Module B (tangentModule S.A S.F Y) := (secondModuleStructure S Y).val
     Function.Bijective (tangentTensorMap S
       (secondModuleStructure S X) (secondModuleStructure S Y)) := by
   classical
@@ -712,8 +712,8 @@ theorem tangentTensorFreeMap_bijective
   let Y : AlgebraModulePair.{v} S.A := { algebra := B, module := (Fin n → B) }
   let sX := secondModuleStructure S X
   let sY := secondModuleStructure S Y
-  let : Module B (tangentModule S.A S.F X) := sX.1
-  let : Module B (tangentModule S.A S.F Y) := sY.1
+  let : Module B (tangentModule S.A S.F X) := sX.val
+  let : Module B (tangentModule S.A S.F Y) := sY.val
   let α := tangentTensorMap S (B := B) (N := (Fin n → B)) sX sY
   let eC := tangentPiCoordEquiv S (B := B) n
   let pC := tangentPiCoordMap S n sY sX
@@ -737,7 +737,7 @@ theorem tangentTensorFreeMap_bijective
       ((tangentFunctor S.A S.F).map (pairHom ((LinearMap.id : B →ₗ[B] B).smulRight f)) x) =
         f i • x
     rw [tangentFunctor_map_pairHom_comp, hcomp]
-    exact (sX.2 (f i) x).symm
+    exact (sX.property (f i) x).symm
   have hcomp : pC.comp α = eT.toLinearMap := by
     refine LinearMap.ext fun z => ?_
     induction z using TensorProduct.inductionOn with
@@ -766,9 +766,9 @@ noncomputable def tangentTensorEquiv
     let X : AlgebraModulePair.{v} S.A := { algebra := B, module := B }
     let Y : AlgebraModulePair.{v} S.A := { algebra := B, module := N }
     letI : Module B (tangentModule S.A S.F X) :=
-      (secondModuleStructure S X).1
+      (secondModuleStructure S X).val
     letI : Module B (tangentModule S.A S.F Y) :=
-      (secondModuleStructure S Y).1
+      (secondModuleStructure S Y).val
     { e : TensorProduct B (tangentModule S.A S.F X) N ≃ₗ[B]
         tangentModule S.A S.F Y //
       ∀ (x : tangentModule S.A S.F X) (n : N),
@@ -781,16 +781,16 @@ noncomputable def tangentTensorEquiv
   let Y : AlgebraModulePair.{v} S.A := { algebra := B, module := N }
   let sB := secondModuleStructure S X
   let sN := secondModuleStructure S Y
-  letI : Module B (tangentModule S.A S.F X) := sB.1
-  letI : Module B (tangentModule S.A S.F Y) := sN.1
+  letI : Module B (tangentModule S.A S.F X) := sB.val
+  letI : Module B (tangentModule S.A S.F Y) := sN.val
   let α := tangentTensorMap S (B := B) (N := N) sB sN
   choose n m f g hf hfg using Module.FinitePresentation.exists_fin' B N
   let Xm : AlgebraModulePair.{v} S.A := { algebra := B, module := (Fin m → B) }
   let Xn : AlgebraModulePair.{v} S.A := { algebra := B, module := (Fin n → B) }
   let sm := secondModuleStructure S Xm
   let sn := secondModuleStructure S Xn
-  letI : Module B (tangentModule S.A S.F Xm) := sm.1
-  letI : Module B (tangentModule S.A S.F Xn) := sn.1
+  letI : Module B (tangentModule S.A S.F Xm) := sm.val
+  letI : Module B (tangentModule S.A S.F Xn) := sn.val
   let Tb := tangentModule S.A S.F X
   let hfreeM := LinearEquiv.ofBijective (tangentTensorMap S sB sm)
     (tangentTensorFreeMap_bijective S m)

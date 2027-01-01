@@ -405,7 +405,7 @@ private lemma exists_finite_surjective_awayMap (f : R) (φ : A →ₐ[R] B)
     obtain ⟨c, N, hc, hb⟩ := hQ (algebraMap B Ba b)
     rw [← map_mul] at hb
     obtain ⟨w, hw⟩ := (IsLocalization.eq_iff_exists (Submonoid.powers (φ a)) Ba).mp hb
-    obtain ⟨j, hj⟩ := (Submonoid.mem_powers_iff _ _).mp w.2
+    obtain ⟨j, hj⟩ := (Submonoid.mem_powers_iff _ _).mp w.property
     rw [← hj] at hw
     exact ⟨j + N, by rw [pow_add, mul_assoc, hw]; exact mul_mem (pow_mem huD j) hc⟩
   intro C _ _ χ hsub
@@ -643,7 +643,7 @@ private lemma finite_baseChange_ker_of_flat {A P B C : Type*} [CommRing A] [Comm
   let I := RingHom.ker ψ.toRingHom
   let ι : I →ₗ[A] P := (Submodule.subtype I).restrictScalars A
   have hex : Function.Exact ι ψ.toLinearMap := fun y =>
-    ⟨fun hy => ⟨⟨y, RingHom.mem_ker.mpr hy⟩, rfl⟩, by rintro ⟨z, rfl⟩; exact z.2⟩
+    ⟨fun hy => ⟨⟨y, RingHom.mem_ker.mpr hy⟩, rfl⟩, by rintro ⟨z, rfl⟩; exact z.property⟩
   have hinj : Function.Injective (ι.rTensor C) :=
     (LinearMap.lTensor_inj_iff_rTensor_inj _ _).mp
       (LinearMap.lTensor_injective_of_exact_of_flat ψ.toLinearMap hψ ι Subtype.val_injective

@@ -153,7 +153,7 @@ private theorem shortExact_quotSMulTop {R : Type*} {A M : Type v} [CommRing R] [
     rw [Submodule.Quotient.mk_eq_zero] at hx
     rw [Submodule.Quotient.mk_eq_zero, Submodule.mem_smul_top_iff,
       ← ker_inf_map_smul_top_eq 𝔪 g hg]
-    exact ⟨x.2, hx⟩
+    exact ⟨x.property, hx⟩
   · rw [ModuleCat.epi_iff_surjective]
     intro y
     obtain ⟨y, rfl⟩ := Submodule.Quotient.mk_surjective _ y
@@ -162,7 +162,7 @@ private theorem shortExact_quotSMulTop {R : Type*} {A M : Type v} [CommRing R] [
 private theorem free_of_free_quotSMulTop {R A M : Type*} [CommRing R] [CommRing A] [Algebra R A]
     [AddCommGroup M] [Module A M] [Module R M] [IsScalarTower R A M]
     [Module.FinitePresentation A M] [Module.Flat R M] (𝔪 : Ideal R)
-    (hI : 𝔪.map (algebraMap R A) ≤ (⊥ : Ideal A).jacobson)
+    (hI : 𝔪.map (algebraMap R A) ≤ Ring.jacobson A)
     [Module.Free (A ⧸ 𝔪.map (algebraMap R A)) (M ⧸ 𝔪.map (algebraMap R A) • (⊤ : Submodule A M))] :
     Module.Free A M := by
   classical
@@ -181,7 +181,7 @@ private theorem free_of_free_quotSMulTop {R A M : Type*} [CommRing R] [CommRing 
     rfl
   have hsurj : Function.Surjective φ := by
     rw [← LinearMap.range_eq_top, eq_top_iff]
-    refine Submodule.le_of_le_smul_of_le_jacobson_bot Module.Finite.fg_top hI ?_
+    refine Submodule.le_of_le_smul_of_le_jacobson Module.Finite.fg_top hI ?_
     intro x _
     obtain ⟨c, hc⟩ : ∃ c : ι → Ā, ∑ i, c i • b i = Submodule.Quotient.mk x :=
       ⟨b.repr (Submodule.Quotient.mk x), b.sum_repr _⟩
@@ -201,7 +201,7 @@ private theorem free_of_free_quotSMulTop {R A M : Type*} [CommRing R] [CommRing 
     rw [pi_eq_sum_univ a]
     exact Submodule.sum_mem _ fun i _ => Submodule.smul_mem_smul (hai i) Submodule.mem_top
   have hker : LinearMap.ker φ = ⊥ :=
-    Submodule.eq_bot_of_le_smul_of_le_jacobson_bot I _
+    Submodule.eq_bot_of_le_smul_of_le_jacobson I _
       (Module.FinitePresentation.fg_ker φ hsurj) hker_le hI
   exact Module.Free.of_equiv
     (LinearEquiv.ofBijective φ ⟨LinearMap.ker_eq_bot.mp hker, hsurj⟩)
@@ -210,7 +210,7 @@ private theorem isStablyFree_baseChange_of_hasProjectiveDimensionLT {R : Type u}
     {T : Type w}
     [CommRing R] [IsDomain R] [ValuationRing R] [CommRing A] [Algebra R A] [Module.Flat R A]
     [Algebra.EssFiniteType R A] [CommRing T] [Algebra A T] [Module.Flat A T] (𝔪 : Ideal R)
-    (hI : 𝔪.map (algebraMap R A) ≤ (⊥ : Ideal A).jacobson)
+    (hI : 𝔪.map (algebraMap R A) ≤ Ring.jacobson A)
     [IsLocalRing (A ⧸ 𝔪.map (algebraMap R A))] (n : ℕ) :
     ∀ (M : Type v) [AddCommGroup M] [Module A M] [Module R M] [IsScalarTower R A M]
       [Module.Finite A M] [Module.Flat R M],
@@ -307,8 +307,8 @@ public theorem subsingleton_pic_genericFibre_of_isRegular_specialFibre
   set 𝔪 := IsLocalRing.maximalIdeal R
   set I := 𝔪.map (algebraMap R A)
   have hIm : I ≤ IsLocalRing.maximalIdeal A := IsLocalRing.map_maximalIdeal_le _
-  have hI : I ≤ (⊥ : Ideal A).jacobson := by
-    rwa [IsLocalRing.jacobson_eq_maximalIdeal ⊥ bot_ne_top]
+  have hI : I ≤ Ring.jacobson A := by
+    rwa [IsLocalRing.ringJacobson_eq_maximalIdeal]
   have : Nontrivial (A ⧸ I) := Ideal.Quotient.nontrivial_iff.mpr
     (ne_top_of_le_ne_top (IsLocalRing.maximalIdeal.isMaximal A).ne_top hIm)
   have : IsLocalRing (A ⧸ I) := IsLocalRing.of_surjective' _ Ideal.Quotient.mk_surjective

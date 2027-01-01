@@ -219,7 +219,7 @@ theorem formsₛₗ_mem_gradedDifferentialFormComponent {G : Type*} [AddCommMono
     intro degree a hg
     rw [Submodule.mem_comap, formsₗ_apply, formsₛₗ_smul_ιMulti_D]
     exact homogeneousDifferentialForm_mem_gradedDifferentialFormComponent gr₂ p degree
-      (fun i => ⟨φ (a i), h _ _ (a i).2⟩) g hg
+      (fun i => ⟨φ (a i), h _ _ (a i).property⟩) g hg
   exact hle hx
 
 /-- **The transport along an isomorphism commutes with the de Rham differential.** -/
@@ -263,7 +263,7 @@ theorem smul_mem_gradedDifferentialFormComponent {G : Type*} [AddCommMonoid G]
     intro degree a hg
     rw [Submodule.mem_comap, LinearMap.restrictScalars_apply, LinearMap.lsmul_apply, smul_smul]
     have h0 : b * (a 0 : A₁) ∈ gr (degree 0) := by
-      simpa using hmul hb (a 0).2
+      simpa using hmul hb (a 0).property
     exact homogeneousDifferentialForm_mem_gradedDifferentialFormComponent gr p degree
       (fun i => Fin.cases ⟨b * a 0, h0⟩ (fun j => a j.succ) i) g hg
   exact hle hx
@@ -308,7 +308,7 @@ theorem wedgeMul_ιMulti_D_mem_gradedDifferentialFormComponent {G : Type*} [AddC
       (Fin.snoc degree j) _ (fun k => ?_) ?_
     · refine Fin.lastCases ?_ (fun l => ?_) k
       · rw [Fin.snoc_last, Fin.snoc_last]; exact hb
-      · rw [Fin.snoc_castSucc, Fin.snoc_castSucc]; exact (a l).2
+      · rw [Fin.snoc_castSucc, Fin.snoc_castSucc]; exact (a l).property
     · rw [Fin.sum_univ_castSucc, Fin.snoc_last, hg]
       simp only [Fin.snoc_castSucc]
   exact hle hx
@@ -343,8 +343,8 @@ theorem wedgeMul_ιMulti_one {M : Type*} [AddCommGroup M] [Module A₁ M] {p : �
       ExteriorAlgebra A₁ M) =
         ((-1 : ℤ) ^ p) • (exteriorPower.wedgeLeft ξ p x : ExteriorAlgebra A₁ M) :=
     rfl
-  rw [exteriorPower.wedgeMul_apply_coe, exteriorPower.mul_comm_of_mem x.2
-    (exteriorPower.ιMulti A₁ 1 fun _ => ξ).2, h1, exteriorPower.coe_wedgeLeft,
+  rw [exteriorPower.wedgeMul_apply_coe, exteriorPower.mul_comm_of_mem x.property
+    (exteriorPower.ιMulti A₁ 1 fun _ => ξ).property, h1, exteriorPower.coe_wedgeLeft,
     exteriorPower.ιMulti_apply_coe, ExteriorAlgebra.ιMulti_apply, List.ofFn_succ, List.ofFn_zero,
     List.prod_cons, List.prod_nil, mul_one, mul_one, zsmul_eq_mul]
   push_cast

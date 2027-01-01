@@ -75,7 +75,7 @@ theorem le_maximalIdeal_of_zeroLocus_nonempty
     I ≤ IsLocalRing.maximalIdeal A := by
   obtain ⟨p, hp⟩ := hne
   exact ((PrimeSpectrum.mem_zeroLocus _ _).mp hp).trans
-    (IsLocalRing.le_maximalIdeal p.2.ne_top)
+    (IsLocalRing.le_maximalIdeal p.isPrime.ne_top)
 
 /-- Over a local ring of Krull dimension at most `m + 1`, the cohomology of any module on
 `Spec A ∖ V(I)` vanishes in every degree at least `m + 1`, for an ideal `I` contained in the
@@ -158,7 +158,7 @@ theorem isZero_localCohomologyModule_of_supportDim_lt
     have hpos : 1 ≤ i.toNat := by
       rcases Nat.eq_zero_or_pos i.toNat with h | h
       · rw [h] at hi
-        exact absurd ((WithBot.lt_zero_iff_eq_bot _).mp (by simpa using hi)) hne
+        exact absurd (WithBot.lt_zero_iff_eq_bot.mp (by simpa using hi)) hne
       · omega
     have hdim : ringKrullDim (A ⧸ Module.annihilator A M) ≤ ((i.toNat - 1 : ℕ) : WithBot ℕ∞) := by
       refine withBotENat_le_of_lt_succ _ _ ?_

@@ -156,10 +156,10 @@ It is only meaningful for `n ≤ m`; the truncated subtraction keeps it total. -
 public def mulPow (n m : ℕ) (_ : n ≤ m) : 𝒜 (n • d) →ₗ[R] 𝒜 (m • d) where
   toFun x := ⟨a ^ (m - n) * x, by
     rcases Nat.le_total n m with h | h
-    · have := pow_mul_mem 𝒜 ha x.2 (m - n)
+    · have := pow_mul_mem 𝒜 ha x.property (m - n)
       rwa [Nat.add_sub_cancel' h] at this
     · rw [Nat.sub_eq_zero_of_le h, pow_zero, one_mul]
-      exact (Nat.le_antisymm h (by omega) ▸ x.2 : (x : A) ∈ 𝒜 (m • d))⟩
+      exact (Nat.le_antisymm h (by omega) ▸ x.property : (x : A) ∈ 𝒜 (m • d))⟩
   map_add' x y := Subtype.ext (by simpa using mul_add (a ^ (m - n)) (x : A) y)
   map_smul' r x := Subtype.ext (by simp)
 
@@ -180,7 +180,7 @@ public instance directedSystem :
 
 /-- The `n`-th map into the degree-zero localization, `x ↦ x / aⁿ`. -/
 public def mkLinearMap (n : ℕ) : 𝒜 (n • d) →ₗ[R] Away 𝒜 a where
-  toFun x := Away.mk 𝒜 ha n x x.2
+  toFun x := Away.mk 𝒜 ha n x x.property
   map_add' x y := by
     apply HomogeneousLocalization.val_injective
     rw [HomogeneousLocalization.val_add, Away.val_mk, Away.val_mk, Away.val_mk,
@@ -195,12 +195,12 @@ public def mkLinearMap (n : ℕ) : 𝒜 (n • d) →ₗ[R] Away 𝒜 a where
 
 @[simp]
 public theorem mkLinearMap_apply (n : ℕ) (x : 𝒜 (n • d)) :
-    mkLinearMap 𝒜 ha n x = Away.mk 𝒜 ha n x x.2 := rfl
+    mkLinearMap 𝒜 ha n x = Away.mk 𝒜 ha n x x.property := rfl
 
 /-- The maps `x ↦ x / aⁿ` are compatible with the transition maps of the system. -/
 public theorem mkLinearMap_mulPow (n m : ℕ) (h : n ≤ m) (x : 𝒜 (n • d)) :
     mkLinearMap 𝒜 ha m (mulPow 𝒜 ha n m h x) = mkLinearMap 𝒜 ha n x :=
-  mk_eq_mk_of_le 𝒜 ha h x x.2 _
+  mk_eq_mk_of_le 𝒜 ha h x x.property _
 
 /-- The map out of the direct limit induced by the fractions `x ↦ x / aⁿ`. -/
 public def directLimitLift :
@@ -210,7 +210,7 @@ public def directLimitLift :
 @[simp]
 public theorem directLimitLift_of (n : ℕ) (x : 𝒜 (n • d)) :
     directLimitLift 𝒜 ha (Module.DirectLimit.of R ℕ _ (mulPow 𝒜 ha) n x) =
-      Away.mk 𝒜 ha n x x.2 :=
+      Away.mk 𝒜 ha n x x.property :=
   Module.DirectLimit.lift_of ..
 
 public theorem directLimitLift_surjective : Function.Surjective (directLimitLift 𝒜 ha) := by
@@ -222,7 +222,7 @@ public theorem directLimitLift_injective : Function.Injective (directLimitLift �
   refine (injective_iff_map_eq_zero _).mpr fun z hz ↦ ?_
   obtain ⟨n, x, rfl⟩ := Module.DirectLimit.exists_of z
   rw [directLimitLift_of] at hz
-  obtain ⟨k, hk⟩ := (mk_eq_zero_iff 𝒜 ha n x x.2).mp hz
+  obtain ⟨k, hk⟩ := (mk_eq_zero_iff 𝒜 ha n x x.property).mp hz
   have hstep : mulPow 𝒜 ha n (n + k) (Nat.le_add_right n k) x = 0 :=
     Subtype.ext (by simpa using hk)
   rw [show Module.DirectLimit.of R ℕ _ (mulPow 𝒜 ha) n x =
@@ -240,7 +240,7 @@ public def directLimitEquiv :
 @[simp]
 public theorem directLimitEquiv_of (n : ℕ) (x : 𝒜 (n • d)) :
     directLimitEquiv 𝒜 ha (Module.DirectLimit.of R ℕ _ (mulPow 𝒜 ha) n x) =
-      Away.mk 𝒜 ha n x x.2 :=
+      Away.mk 𝒜 ha n x x.property :=
   directLimitLift_of 𝒜 ha n x
 
 end DirectLimit

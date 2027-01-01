@@ -99,7 +99,7 @@ theorem smul_mem_formsGrading {i j : ℤ} {c : Ring R m n} (hc : c ∈ intGradin
       (Fin.cons (c * (b 0 : Ring R m n)) fun k => (b k.succ : Ring R m n))
       (fun k => by
         refine Fin.cases ?_ (fun k => ?_) k
-        · simpa using SetLike.mul_mem_graded hc (b 0).2
+        · simpa using SetLike.mul_mem_graded hc (b 0).property
         · simp)
       (g := i + j) (by rw [Fin.sum_univ_succ, hsum, Fin.sum_univ_succ]; simp; ring)
     simpa using h
@@ -141,7 +141,7 @@ in `s`, taken in increasing order. -/
 theorem formsBasis_apply (s : Set.powersetCard (Fin m ⊕ Fin n) a) :
     formsBasis R m n a s = letI := varOrder m n
       exteriorPower.ιMulti (Ring R m n) a fun k =>
-        D R (Ring R m n) (X (Finset.orderEmbOfFin (s : Finset (Fin m ⊕ Fin n)) s.2 k)) := by
+        D R (Ring R m n) (X (Finset.orderEmbOfFin (s : Finset (Fin m ⊕ Fin n)) s.property k)) := by
   let := varOrder m n
   rw [formsBasis, exteriorPower.basis_apply, exteriorPower.ιMulti_family]
   congr 1
@@ -153,7 +153,7 @@ theorem formsBasis_mem (s : Set.powersetCard (Fin m ⊕ Fin n) a) :
     formsBasis R m n a s ∈ formsGrading R m n a (basisWeight m n s : ℤ) := by
   let := varOrder m n
   rw [formsBasis_apply, ← one_smul (Ring R m n) (exteriorPower.ιMulti _ _ _)]
-  let v := Finset.orderEmbOfFin (s : Finset (Fin m ⊕ Fin n)) s.2
+  let v := Finset.orderEmbOfFin (s : Finset (Fin m ⊕ Fin n)) s.property
   have h := smul_ιMulti_D_mem_gradedDifferentialFormComponent (intGrading R m n)
     (Fin.cons 0 fun k => (Sum.elim (0 : Fin m → ℤ) 1 (v k) : ℤ))
     (Fin.cons 1 fun k => (X (v k) : Ring R m n))
@@ -210,7 +210,7 @@ theorem decompose_smul_formsBasis (c : Ring R m n) (s : Set.powersetCard (Fin m 
         (DirectSum.decompose (intGrading R m n) c k : Ring R m n) • formsBasis R m n a s
       else 0 := by
     intro k
-    have hmem := smul_mem_formsGrading (DirectSum.decompose (intGrading R m n) c k).2
+    have hmem := smul_mem_formsGrading (DirectSum.decompose (intGrading R m n) c k).property
       (formsBasis_mem (R := R) s)
     rw [coe_decompose_of_mem _ hmem]
     simp only [eq_sub_iff_add_eq]
@@ -237,7 +237,7 @@ theorem coord_mem_intGrading {w : ℤ} {x : Forms R m n a} (hx : x ∈ formsGrad
   simp only [Module.Basis.repr_sum_self] at h
   rw [h]
   exact (DirectSum.decompose (intGrading R m n) ((formsBasis R m n a).repr x s)
-    (w - basisWeight m n s)).2
+    (w - basisWeight m n s)).property
 
 end Cech.WeightedVariables
 
@@ -251,7 +251,7 @@ variable {S : Type u} [CommRing S] {r : ℕ} (f : Fin r → S) {M N : Type u} [A
 /-- The component of the induced map on a Čech term is the induced map on the component. -/
 theorem cechTermMap_apply (g : M →ₗ[S] N) (p : ℕ) (z : cechTerm f M p)
     (s : {s : Finset (Fin r) // s.card = p}) :
-    cechTermMap f g p z s = cechModMap f g s.1 (z s) := by
+    cechTermMap f g p z s = cechModMap f g s.val (z s) := by
   classical
   induction z using DirectSum.induction_on with
   | zero => rw [map_zero, DFinsupp.zero_apply, DFinsupp.zero_apply, map_zero]
@@ -288,7 +288,7 @@ theorem cechTermMap_mem_gradedCechTerm (g : M →ₗ[S] N) (δ : ℤ)
     {p : ℕ} {z : cechTerm f M p} (hz : z ∈ gradedCechTerm 𝒜 ℳ f e p) :
     cechTermMap f g p z ∈ gradedCechTerm 𝒜 𝒩 f (e + δ) p := fun s => by
   rw [cechTermMap_apply]
-  exact cechModMap_mem_gradedPiece f g δ hg s.1 (SetLike.prod_mem_graded 𝒜 c f fun i _ => hc i)
+  exact cechModMap_mem_gradedPiece f g δ hg s.val (SetLike.prod_mem_graded 𝒜 c f fun i _ => hc i)
     (hz s)
 
 /-- The induced map on Čech terms is additive in the linear map. -/
@@ -406,10 +406,10 @@ theorem decompose_eq_zero_of_mem_posPart {t : Finset (Fin n)}
 /-- **In the Čech complex of the forms, a cocycle whose components lie in the positive part is the
 coboundary of a cochain whose components lie in the positive part.** -/
 theorem forms_exists_eq_cechD_of_posPart (q : ℕ)
-    (z : cechTerm (yVar R m n) (Forms R m n a) (q + 2)) (hz : ∀ s, z s ∈ posPart R m n a s.1)
+    (z : cechTerm (yVar R m n) (Forms R m n a) (q + 2)) (hz : ∀ s, z s ∈ posPart R m n a s.val)
     (hdz : cechD (yVar R m n) (Forms R m n a) (q + 2) z = 0) :
     ∃ w : cechTerm (yVar R m n) (Forms R m n a) (q + 1),
-      (∀ s, w s ∈ posPart R m n a s.1) ∧ cechD (yVar R m n) (Forms R m n a) (q + 1) w = z := by
+      (∀ s, w s ∈ posPart R m n a s.val) ∧ cechD (yVar R m n) (Forms R m n a) (q + 1) w = z := by
   classical
   obtain ⟨T, y, hy, hyz, hsum⟩ := exists_sum_mem_gradedCechTerm (natGrading R m n)
     (formsGrading R m n a) (yVar R m n) (c := fun _ => 1) (yVar_mem R m n) (q + 2) z
@@ -417,12 +417,12 @@ theorem forms_exists_eq_cechD_of_posPart (q : ℕ)
     intro e he
     refine DFinsupp.ext fun s => ?_
     let := Stacks.GradedLocalization.gradedDecomposition (natGrading R m n)
-      (formsGrading R m n a) (prod_yVar_mem_natGrading (R := R) (m := m) s.1)
+      (formsGrading R m n a) (prod_yVar_mem_natGrading (R := R) (m := m) s.val)
     have h0 := decompose_eq_zero_of_mem_posPart (hz s) he
     rw [← hsum, DFinsupp.finsetSum_apply, coe_decompose_sum_apply] at h0
     have hterm : ∀ e' ∈ T, (DirectSum.decompose (Stacks.GradedLocalization.gradedPiece
-        (natGrading R m n) (formsGrading R m n a) (∏ i ∈ s.1, yVar R m n i)) (y e' s) e :
-          cechMod (yVar R m n) (Forms R m n a) s.1) = if e' = e then y e' s else 0 := by
+        (natGrading R m n) (formsGrading R m n a) (∏ i ∈ s.val, yVar R m n i)) (y e' s) e :
+          cechMod (yVar R m n) (Forms R m n a) s.val) = if e' = e then y e' s else 0 := by
       exact fun e' _ => coe_decompose_of_mem _ (hy e' s) e
     rw [Finset.sum_congr rfl hterm, Finset.sum_ite_eq'] at h0
     split_ifs at h0 with hT
@@ -436,7 +436,7 @@ theorem forms_exists_eq_cechD_of_posPart (q : ℕ)
       (fun d hd => cechD_mem_gradedCechTerm (natGrading R m n) (formsGrading R m n a)
         (yVar R m n) (c := fun _ => 1) (yVar_mem R m n) d (q + 2) (hy d)) hdz he
   have hex : ∀ e ∈ T.filter (1 ≤ ·), ∃ β : cechTerm (yVar R m n) (Forms R m n a) (q + 1),
-      (∀ s, β s ∈ posPart R m n a s.1) ∧ cechD (yVar R m n) (Forms R m n a) (q + 1) β = y e := by
+      (∀ s, β s ∈ posPart R m n a s.val) ∧ cechD (yVar R m n) (Forms R m n a) (q + 1) β = y e := by
     intro e he
     obtain ⟨he, hpos⟩ := Finset.mem_filter.1 he
     obtain ⟨β, hβ, hdβ⟩ := forms_exists_eq_cechD e hpos (q + 1) (hy e) (hcoc e he)
@@ -452,7 +452,7 @@ theorem forms_exists_eq_cechD_of_posPart (q : ℕ)
     exact hne (hneg e (by omega))
   refine ⟨∑ e ∈ T.filter (1 ≤ ·), β e, fun s => ?_, ?_⟩
   · rw [DFinsupp.finsetSum_apply]
-    exact (posPart R m n a s.1).sum_mem fun e he => hβ e he s
+    exact (posPart R m n a s.val).sum_mem fun e he => hβ e he s
   · rw [map_sum, ← hzsum]
     exact Finset.sum_congr rfl hdβ
 

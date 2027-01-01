@@ -61,7 +61,7 @@ theorem mem_range_of_forall_traceForm_mem_range
   have h1 := coeIdeal_differentIdeal A K L B
   rw [hdiff, FractionalIdeal.coeIdeal_top, eq_comm, inv_eq_one] at h1
   have h2 : Submodule.traceDual A K (1 : Submodule B L) = 1 := by
-    rw [← FractionalIdeal.coe_dual_one, h1, FractionalIdeal.coe_one]
+    rw [← FractionalIdeal.coeToSubmodule_dual_one, h1, FractionalIdeal.coeToSubmodule_one]
   have hmem : x ∈ Submodule.traceDual A K (1 : Submodule B L) := by
     rw [Submodule.mem_traceDual]
     intro a ha

@@ -266,7 +266,7 @@ private theorem coheight_le_supportDim {p : PrimeSpectrum R} (hp : p ∈ Module.
     (Order.coheight p : WithBot ℕ∞) ≤ Module.supportDim R M := by
   rw [Module.supportDim, Order.coheight_eq_krullDim_Ici]
   exact Order.krullDim_le_of_strictMono
-    (fun q ↦ (⟨q.1, Module.mem_support_mono q.2 hp⟩ : Module.support R M)) fun _ _ h ↦ h
+    (fun q ↦ (⟨q.val, Module.mem_support_mono q.property hp⟩ : Module.support R M)) fun _ _ h ↦ h
 
 end CommRing
 
@@ -534,7 +534,7 @@ private theorem supportDim_eq_zero_of_minimal_of_isMax {R : Type*} [CommRing R] 
     (hmin : Minimal (· ∈ Module.support R N) p) (hmax : IsMax p) :
     Module.supportDim R N = 0 := by
   have key : ∀ c : Module.support R N, c = ⟨p, hmin.1⟩ := fun c =>
-    Subtype.ext (le_antisymm (hmax.isTop c.1) (hmin.2 c.2 (hmax.isTop c.1)))
+    Subtype.ext (le_antisymm (hmax.isTop c.val) (hmin.2 c.property (hmax.isTop c.val)))
   have : Nonempty (Module.support R N) := ⟨⟨p, hmin.1⟩⟩
   have : Subsingleton (Module.support R N) := ⟨fun a b => by rw [key a, key b]⟩
   exact Order.krullDim_eq_zero (α := Module.support R N)

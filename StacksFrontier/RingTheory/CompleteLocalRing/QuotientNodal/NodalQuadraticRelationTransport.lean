@@ -64,7 +64,7 @@ theorem hasNodalQuadraticRelation_of_ker_le_sq
     (h : HasNodalQuadraticRelation A) : HasNodalQuadraticRelation B := by
   obtain ⟨x, y, e, a, b, c, hx, hy, hnd, hm⟩ := (hasNodalQuadraticRelation_iff_exists_basis A).1 h
   have hmem : ∀ z : maximalIdeal A, algebraMap A B z ∈ maximalIdeal B :=
-    fun z => le_of_eq (maximalIdeal_comap (algebraMap A B)).symm z.2
+    fun z => le_of_eq (maximalIdeal_comap (algebraMap A B)).symm z.property
   refine (hasNodalQuadraticRelation_iff_exists_basis B).2
     ⟨⟨algebraMap A B x, hmem x⟩, ⟨algebraMap A B y, hmem y⟩,
       basisCotangentSpaceOfKerLeSq hsurj hker e,
@@ -90,15 +90,15 @@ theorem hasNodalQuadraticRelation_of_ker_le_cube
   have hker2 : RingHom.ker (algebraMap A B) ≤ maximalIdeal A ^ 2 :=
     hker.trans (Ideal.pow_le_pow_right (by norm_num))
   obtain ⟨x, y, e, a, b, c, hx, hy, hnd, hm⟩ := (hasNodalQuadraticRelation_iff_exists_basis B).1 h
-  obtain ⟨xA, hxA⟩ := hsurj x.1
-  obtain ⟨yA, hyA⟩ := hsurj y.1
+  obtain ⟨xA, hxA⟩ := hsurj x.val
+  obtain ⟨yA, hyA⟩ := hsurj y.val
   obtain ⟨aA, haA⟩ := hsurj a
   obtain ⟨bA, hbA⟩ := hsurj b
   obtain ⟨cA, hcA⟩ := hsurj c
   have hmemA : ∀ z : A, algebraMap A B z ∈ maximalIdeal B → z ∈ maximalIdeal A := fun z hz =>
     (maximalIdeal_comap (algebraMap A B)).le (Ideal.mem_comap.2 hz)
-  have hx' : xA ∈ maximalIdeal A := hmemA xA (by rw [hxA]; exact x.2)
-  have hy' : yA ∈ maximalIdeal A := hmemA yA (by rw [hyA]; exact y.2)
+  have hx' : xA ∈ maximalIdeal A := hmemA xA (by rw [hxA]; exact x.property)
+  have hy' : yA ∈ maximalIdeal A := hmemA yA (by rw [hyA]; exact y.property)
   refine (hasNodalQuadraticRelation_iff_exists_basis A).2
     ⟨⟨xA, hx'⟩, ⟨yA, hy'⟩, basisCotangentSpaceSymmOfKerLeSq hsurj hker2 e, aA, bA, cA, ?_, ?_,
       ?_, ?_⟩

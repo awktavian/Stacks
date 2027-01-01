@@ -23,12 +23,6 @@ Stacks Proposition 10.58.7, Tag 00K1).
 -/
 
 @[expose] public section
--- needed file-wide: `FinModule.cls_eq_of_linearEquiv`, `FinModule.cls_add_of_ses`,
--- `KPrime0.hom_ext`, `xpow_four_term_class` and `hilbertFun_xpow_step_identity` all rewrite
--- through the `FinModule`/`KPrime0` quotient wrappers and the graded-piece subgroup coercions,
--- which only unfold with defeq transparency relaxed.  See also the note before
--- `section MainPieces`, which depends on this option holding for the whole file.
-set_option backward.isDefEq.respectTransparency false
 universe u
 
 /-! ## Graded ring / graded module setup and the grade-zero module structure -/
@@ -180,7 +174,6 @@ This proof is intentionally self-contained (it does not reference any reusable
 graded-projection `def`, all of which would otherwise appear earlier and steal
 the auxiliaries) so that `gradedFinModule` remains the first `def` to abstract the
 graded-decomposition auxiliaries. -/
--- this proof's elaboration needs more than the default heartbeat budget
 /-- Each graded piece `ℳ n` of a finite graded module over a nonnegatively graded ring is
 a finite module over the degree-zero part `𝒮 0`. -/
 @[ega "II 2.1.6" "(i), special case"]

@@ -167,7 +167,7 @@ theorem exists_eq_of_surjective_onH₁ {A B : TwoTerm.{u, v, v} S} {f : ChainMap
     (hf : Function.Surjective f.onH₁) (y : B.X₁) (hy : B.d y = 0) :
     ∃ x : A.X₁, A.d x = 0 ∧ f.f₁ x = y := by
   obtain ⟨a, ha⟩ := hf ⟨y, LinearMap.mem_ker.mpr hy⟩
-  exact ⟨a, LinearMap.mem_ker.mp a.2, by
+  exact ⟨a, LinearMap.mem_ker.mp a.property, by
     simpa only [ChainMap.onH₁, LinearMap.coe_restrict_apply] using congrArg Subtype.val ha⟩
 
 /-- If the map induced on `H₀ = coker d` by a chain map is injective and `f₀ x` is in the image of

@@ -134,7 +134,7 @@ theorem SquareZero.of_coversTop {ι : M ⟶ A.piece 1} {I : Type*} {V : I → C}
     (hV : J.CoversTop V)
     (h : ∀ i, SquareZero (A := A.over (V i)) (genOver ι (V i))) : SquareZero ι := by
   intro U s
-  refine (A.piece (1 + 1)).isSheaf.isSeparated _ _ (hV.cover U.unop).2 _ _ ?_
+  refine (A.piece (1 + 1)).isSheaf.isSeparated _ _ (hV.cover U.unop).property _ _ ?_
   rintro W f ⟨i, ⟨b⟩⟩
   refine Eq.trans ((A.mul 1 1).naturality f.op _ _) (Eq.trans ?_ (map_zero _).symm)
   exact Eq.trans

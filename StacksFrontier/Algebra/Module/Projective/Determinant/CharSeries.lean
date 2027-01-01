@@ -90,7 +90,7 @@ private theorem toMatrix_one_sub_smul_baseChange {P ι : Type*} [AddCommGroup P]
   have hb := LinearMap.toMatrix_baseChange (PowerSeries Λ) φ b b
   refine Matrix.ext fun i j => ?_
   rw [LinearMap.toMatrix_apply, LinearMap.sub_apply, map_sub, Finsupp.sub_apply,
-    Module.End.one_apply, LinearMap.smul_apply, map_smul, Finsupp.smul_apply,
+    one_apply_eq_self, LinearMap.smul_apply, map_smul, Finsupp.smul_apply,
     ← LinearMap.toMatrix_apply, hb]
   simp [Matrix.one_apply, Module.Basis.repr_self, Finsupp.single_apply, eq_comm,
     Matrix.map_apply]
@@ -224,7 +224,7 @@ private theorem one_sub_smul_baseChange_comp {P Q : Type*} [AddCommGroup P] [Mod
   refine LinearMap.ext fun y => ?_
   have h := LinearMap.congr_fun (congrArg (LinearMap.baseChange (PowerSeries Λ)) h) y
   simp only [LinearMap.baseChange_comp, LinearMap.comp_apply] at h
-  simp only [LinearMap.comp_apply, LinearMap.sub_apply, Module.End.one_apply,
+  simp only [LinearMap.comp_apply, LinearMap.sub_apply, one_apply_eq_self,
     LinearMap.smul_apply, map_sub, map_smul, h]
 
 /-- **Multiplicativity along short exact sequences.** For an endomorphism `(α, ε, β)` of a short

@@ -97,7 +97,6 @@ theorem exists_splice_triangle_mappingCone (E L : CochainComplex A ℤ) (m : ℤ
         rw [DerivedCategory.Q.map_comp, he]
         simp only [assoc]
         rw [← assoc (DerivedCategory.Q.map eC.hom), hcancel, id_comp, hp₃]
-        rfl
       exact key.trans (id_comp _).symm
     · have key : e.hom ≫ (-((DerivedCategory.Q.map ψ)⟦(1 : ℤ)⟧')) = g := by
         rw [hψ, hγ, neg_neg, Iso.hom_inv_id_assoc]

@@ -180,7 +180,7 @@ noncomputable def inclAlg : ExteriorAlgebra R E →ₐ[R] ExteriorAlgebra R (E �
 noncomputable def inclPow (n : ℕ) : (⋀[R]^n E) →ₗ[R] (⋀[R]^n (E × R)) :=
   ((inclAlg (E := E)).toLinearMap.domRestrict (⋀[R]^n E)).codRestrict
     (⋀[R]^n (E × R)) fun x => by
-      have h := (exteriorPower.map n (LinearMap.inl R E R) x).2
+      have h := (exteriorPower.map n (LinearMap.inl R E R) x).property
       rwa [exteriorPower.coe_map] at h
 
 /-- The underlying element of `inclPow n x` in `⋀ E'` is `inclAlg x`. -/
@@ -214,7 +214,7 @@ noncomputable def wedgeE0Pow (n : ℕ) : (⋀[R]^(n-1) E) →ₗ[R] (⋀[R]^n (E
     (((LinearMap.mulLeft R (e0 (R := R) (E := E))).domRestrict
         (⋀[R]^m (E × R))).codRestrict
         (⋀[R]^(m+1) (E × R))
-        (fun x => e0_wedge_grade m (Submodule.mem_map_of_mem x.2))).comp (inclPow m)
+        (fun x => e0_wedge_grade m (Submodule.mem_map_of_mem x.property))).comp (inclPow m)
 
 /-- In degree `m + 1`, `wedgeE0Pow` sends `x` to `e₀ * x` in `⋀ E'`. -/
 theorem wedgeE0Pow_succ_coe (m : ℕ) (x : ⋀[R]^m E) :
@@ -436,7 +436,7 @@ theorem exists_algebraMap_of_mem_exteriorPower_zero {M : Type*} [AddCommGroup M]
 theorem projAlg_grade (m : ℕ) :
     (⋀[R]^m (E × R)).map (projAlg (E := E)).toLinearMap ≤ ⋀[R]^m E := by
   rintro _ ⟨x, hx, rfl⟩
-  have h := (exteriorPower.map m (LinearMap.fst R E R) ⟨x, hx⟩).2
+  have h := (exteriorPower.map m (LinearMap.fst R E R) ⟨x, hx⟩).property
   rwa [exteriorPower.coe_map] at h
 
 /-- Contraction by the `R`-coordinate vanishes on `⋀⁰ E'`. -/
@@ -474,9 +474,9 @@ theorem cContr_e0_mul_inclAlg (a : ExteriorAlgebra R E) :
 /-- `Θ₀` is bijective. -/
 theorem thetaLin_zero_bijective (φ : Module.Dual R E) : Function.Bijective (thetaLin φ 0) := by
   refine ⟨fun x y hxy => Subtype.ext ?_, fun ω => ⟨⟨projAlg (E := E) ω,
-    projAlg_grade 0 (Submodule.mem_map_of_mem ω.2)⟩, Subtype.ext ?_⟩⟩
+    projAlg_grade 0 (Submodule.mem_map_of_mem ω.property)⟩, Subtype.ext ?_⟩⟩
   · simpa using congrArg (projAlg (E := E) ∘ Subtype.val) hxy
-  · simpa [cContr_eq_zero_of_mem_exteriorPower_zero ω.2] using
+  · simpa [cContr_eq_zero_of_mem_exteriorPower_zero ω.property] using
       inclAlg_projAlg_add_e0_mul (ω : ExteriorAlgebra R (E × R))
 
 /-- `Θ_{m+1}` is bijective. -/
@@ -491,8 +491,8 @@ theorem thetaLin_succ_bijective (φ : Module.Dual R E) (m : ℕ) :
     · simpa [projAlg_e0] using congrArg (projAlg (E := E)) key
     · simpa [cContr_inclAlg, cContr_e0_mul_inclAlg] using congrArg (projAlg (E := E) ∘ cContr) key
   · have hωc : cContr (ω : ExteriorAlgebra R (E × R)) ∈ ⋀[R]^m (E × R) := by
-      simpa only [Nat.add_sub_cancel] using cContr_grade (m+1) (Submodule.mem_map_of_mem ω.2)
-    refine ⟨(⟨projAlg (E := E) ω, projAlg_grade (m+1) (Submodule.mem_map_of_mem ω.2)⟩,
+      simpa only [Nat.add_sub_cancel] using cContr_grade (m+1) (Submodule.mem_map_of_mem ω.property)
+    refine ⟨(⟨projAlg (E := E) ω, projAlg_grade (m+1) (Submodule.mem_map_of_mem ω.property)⟩,
         ⟨projAlg (E := E) (cContr ω), projAlg_grade m (Submodule.mem_map_of_mem hωc)⟩),
       Subtype.ext ?_⟩
     rw [thetaLin_succ, AddSubmonoid.coe_add, inclPow_coe, wedgeE0Pow_succ_coe]
@@ -568,7 +568,7 @@ theorem thetaLin_comm (φ : Module.Dual R E) (f : R) (n : ℕ) :
       contraction_phiPrime_inclAlg_add_e0_mul]
     change _ = inclAlg (E := E) ((Koszul.d φ 0 b : ExteriorAlgebra R E)
       + f • (a : ExteriorAlgebra R E))
-    rw [Koszul.d_apply_coe, contraction_eq_zero_of_mem_exteriorPower_zero φ a.2, neg_zero,
+    rw [Koszul.d_apply_coe, contraction_eq_zero_of_mem_exteriorPower_zero φ a.property, neg_zero,
       map_zero, mul_zero, add_zero]
   | succ m =>
     apply LinearMap.ext
@@ -734,7 +734,7 @@ noncomputable def complexLinearEquiv {R : Type u} [CommRing R]
         exteriorPower.map j e.toLinearMap (Koszul.d (φ.comp e.toLinearMap) j x)
       apply Subtype.ext
       rw [Koszul.d_apply_coe, exteriorPower_map_coe, exteriorPower_map_coe, Koszul.d_apply_coe]
-      exact (map_contractLeft_pow e.toLinearMap φ (j + 1) x x.2).symm)
+      exact (map_contractLeft_pow e.toLinearMap φ (j + 1) x x.property).symm)
 
 /-- The Koszul complex of a sequence obtained by appending `a` is isomorphic to the cone of
 multiplication by `a` on the Koszul complex of the original sequence. -/

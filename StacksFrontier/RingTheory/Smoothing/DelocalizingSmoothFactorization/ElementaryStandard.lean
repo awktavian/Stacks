@@ -218,14 +218,14 @@ theorem exists_factorization_isElementaryStandard
   have hPextPre : PextPre.toPresentation = PextFin := rfl
   have hPextMap : PextPre.map = Fin.castLE (Nat.le_add_right (c + nA) rC) := by
     funext j
-    by_cases hj : j.1 < c
-    · have hj' : j = Fin.castAdd nA ⟨j.1, hj⟩ := by
+    by_cases hj : j.val < c
+    · have hj' : j = Fin.castAdd nA ⟨j.val, hj⟩ := by
         ext
         simp
-      have hOldJ : eOld (⟨j.1, by omega⟩ : Fin nC) = Sum.inl ⟨j.1, hj⟩ := by
-        simpa using heOld_inl (⟨j.1, hj⟩ : Fin c)
+      have hOldJ : eOld (⟨j.val, by omega⟩ : Fin nC) = Sum.inl ⟨j.val, hj⟩ := by
+        simpa using heOld_inl (⟨j.val, hj⟩ : Fin c)
       have hsum : (finSumFinEquiv : Fin c ⊕ Fin nA ≃ Fin (c + nA)).symm j =
-          Sum.inl ⟨j.1, hj⟩ := by
+          Sum.inl ⟨j.val, hj⟩ := by
         apply (finSumFinEquiv : Fin c ⊕ Fin nA ≃ Fin (c + nA)).injective
         rw [Equiv.apply_symm_apply]
         simp
@@ -233,13 +233,13 @@ theorem exists_factorization_isElementaryStandard
         Algebra.PreSubmersivePresentation.reindex,
         Algebra.PreSubmersivePresentation.comp, Equiv.sumComm_apply]
       simp [Fin.ext_iff, finSumFinEquiv]
-    · have hjn : j.1 - c < nA := by omega
-      have hj' : j = Fin.natAdd c ⟨j.1 - c, hjn⟩ := by
+    · have hjn : j.val - c < nA := by omega
+      have hj' : j = Fin.natAdd c ⟨j.val - c, hjn⟩ := by
         ext
         simp
         omega
       have hsum : (finSumFinEquiv : Fin c ⊕ Fin nA ≃ Fin (c + nA)).symm j =
-          Sum.inr ⟨j.1 - c, hjn⟩ := by
+          Sum.inr ⟨j.val - c, hjn⟩ := by
         apply (finSumFinEquiv : Fin c ⊕ Fin nA ≃ Fin (c + nA)).injective
         rw [Equiv.apply_symm_apply]
         simpa using hj'
@@ -836,8 +836,8 @@ theorem exists_factorization_isElementaryStandard
   have hmSub : mFinal - cFinal = mSource := by
     simp [mFinal]
   have hrelTail (j : Fin mSource) :
-      relB ⟨cFinal + j.1, by have := j.2; omega⟩ = sourceRelPoly j := by
-    have hidx : (⟨cFinal + j.1, by have := j.2; omega⟩ : Fin mFinal) =
+      relB ⟨cFinal + j.val, by have := j.isLt; omega⟩ = sourceRelPoly j := by
+    have hidx : (⟨cFinal + j.val, by have := j.isLt; omega⟩ : Fin mFinal) =
         eAll (Sum.inr j) := by
       apply Fin.ext
       rfl
@@ -850,11 +850,11 @@ theorem exists_factorization_isElementaryStandard
         PF.firstRelIdeal cFinal hcmFinal := by
     intro j
     let jSource : Fin mSource := Fin.cast hmSub j
-    have hsourceBound : cFinal + jSource.1 < mFinal := by
-      change cFinal + jSource.1 < cFinal + mSource
-      exact Nat.add_lt_add_left jSource.2 cFinal
+    have hsourceBound : cFinal + jSource.val < mFinal := by
+      change cFinal + jSource.val < cFinal + mSource
+      exact Nat.add_lt_add_left jSource.isLt cFinal
     have hidx : presentationTailIndex hcmFinal j =
-        (⟨cFinal + jSource.1, hsourceBound⟩ : Fin mFinal) := by
+        (⟨cFinal + jSource.val, hsourceBound⟩ : Fin mFinal) := by
       apply Fin.ext
       simp [presentationTailIndex, jSource]
     change p0 * relB (presentationTailIndex hcmFinal j) ∈ _

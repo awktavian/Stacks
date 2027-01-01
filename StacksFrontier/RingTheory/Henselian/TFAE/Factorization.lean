@@ -178,7 +178,7 @@ private theorem quasiFinite_adjoinRoot_of_map_monic {R₀ : Type*} [CommRing R�
   refine ⟨fun P hP => ?_⟩
   have hne : f.map (algebraMap R₀ P.ResidueField) ≠ 0 := by
     intro h0
-    have h1 := congrArg (fun p : (P.ResidueField)[X] => Polynomial.coeff p d) h0
+    have h1 := congrArg (fun p : (P.ResidueField)[X] => p.coeff d) h0
     simp only [Polynomial.coeff_map, Polynomial.coeff_zero] at h1
     exact (hunit.map (algebraMap R₀ P.ResidueField)).ne_zero h1
   exact finite_tensor_quot_span P.ResidueField f hne

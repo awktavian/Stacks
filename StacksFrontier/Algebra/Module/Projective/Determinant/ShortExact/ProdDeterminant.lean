@@ -73,7 +73,7 @@ private noncomputable def exactEquivProdData
   let f' : M' →ₗ[R] k := f.codRestrict k fun z => LinearMap.mem_ker.2 ((hfg (f z)).2 ⟨z, rfl⟩)
   have hf' : Function.Bijective f' := by
     refine ⟨fun a b hab => hf (congrArg Subtype.val hab), fun y => ?_⟩
-    obtain ⟨a, ha⟩ := (hfg (y : M)).1 y.2
+    obtain ⟨a, ha⟩ := (hfg (y : M)).1 y.property
     exact ⟨a, Subtype.ext ha⟩
   let e₁ : M' ≃ₗ[R] k := LinearEquiv.ofBijective f' hf'
   let q : k × M'' →ₗ[R] M :=
@@ -124,7 +124,7 @@ private noncomputable def exactEquivProd
     (f : M' →ₗ[R] M) (g : M →ₗ[R] M'')
     (hf : Function.Injective f) (hfg : Function.Exact f g) (hg : Function.Surjective g) :
     M ≃ₗ[R] M' × M'' :=
-  (exactEquivProdData f g hf hfg hg).1
+  (exactEquivProdData f g hf hfg hg).val
 
 private abbrev determinantSubmodule {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M] :
     Submodule R (ExteriorAlgebra R M) :=
@@ -279,21 +279,21 @@ private noncomputable def determinantSubmodule_mapEquiv {R M N : Type*} [CommRin
       determinantSubmodule (R := R) (M := N) :=
     ((ExteriorAlgebra.map e.toLinearMap).toLinearMap.comp
       (determinantSubmodule (R := R) (M := M)).subtype).codRestrict _
-        fun x => map_mem_determinantSubmodule e x.2
+        fun x => map_mem_determinantSubmodule e x.property
   let G : determinantSubmodule (R := R) (M := N) →ₗ[R]
       determinantSubmodule (R := R) (M := M) :=
     ((ExteriorAlgebra.map e.symm.toLinearMap).toLinearMap.comp
       (determinantSubmodule (R := R) (M := N)).subtype).codRestrict _
-        fun x => map_mem_determinantSubmodule e.symm x.2
+        fun x => map_mem_determinantSubmodule e.symm x.property
   refine LinearEquiv.ofLinearMap F G ?_ ?_
   · ext x
     change ExteriorAlgebra.map e.toLinearMap
-        (ExteriorAlgebra.map e.symm.toLinearMap x.1) = x.1
+        (ExteriorAlgebra.map e.symm.toLinearMap x.val) = x.val
     rw [← AlgHom.comp_apply, ExteriorAlgebra.map_comp_map]
     simp
   · ext x
     change ExteriorAlgebra.map e.symm.toLinearMap
-        (ExteriorAlgebra.map e.toLinearMap x.1) = x.1
+        (ExteriorAlgebra.map e.toLinearMap x.val) = x.val
     rw [← AlgHom.comp_apply, ExteriorAlgebra.map_comp_map]
     simp
 
@@ -318,24 +318,24 @@ private noncomputable def kerCongr
     ((e.toLinearMap.comp (LinearMap.ker f).subtype).codRestrict _ (by
       intro x
       have hx := congrArg (fun k : A →ₗ[R] D => k x) h
-      simpa [LinearMap.comp_apply, x.2] using hx.symm))
+      simpa [LinearMap.comp_apply, x.property] using hx.symm))
   let G : LinearMap.ker g →ₗ[R] LinearMap.ker f :=
     ((e.symm.toLinearMap.comp (LinearMap.ker g).subtype).codRestrict _ (by
       intro y
       have hy := congrArg (fun k : A →ₗ[R] D => k (e.symm y)) h
       have hy' : d (f (e.symm y)) = 0 := by
-        simpa [LinearMap.comp_apply, y.2] using hy
+        simpa [LinearMap.comp_apply, y.property] using hy
       exact (show f (e.symm y) = 0 from d.injective (by simpa using hy'))))
   refine LinearEquiv.ofLinearMap F G ?_ ?_
   · apply LinearMap.ext
     intro x
     apply Subtype.ext
-    change e (e.symm x.1) = x.1
+    change e (e.symm x.val) = x.val
     simp
   · apply LinearMap.ext
     intro y
     apply Subtype.ext
-    change e.symm (e y.1) = y.1
+    change e.symm (e y.val) = y.val
     simp
 
 private noncomputable def kerRTensorEquivOfFlat
@@ -607,12 +607,10 @@ private def determinantSubmodule_prodEquiv_property
         determinantSubmodule (R := R) (M := A × B)) : Prop :=
   ∀ (a : determinantSubmodule (R := R) (M := A))
     (b : determinantSubmodule (R := R) (M := B)),
-    (e (a ⊗ₜ[R] b)).1 =
+    (e (a ⊗ₜ[R] b)).val =
       ExteriorAlgebra.map (LinearMap.inl R A B) (a : ExteriorAlgebra R A) *
         ExteriorAlgebra.map (LinearMap.inr R A B) (b : ExteriorAlgebra R B)
 
-set_option maxHeartbeats 10000000 in
--- The nested kernel and tensor equivalences require more elaboration time.
 private noncomputable def determinantSubmodule_prodEquiv
     {R A B : Type*} [CommRing R]
     [AddCommGroup A] [Module R A] [Module.Finite R A] [Module.Projective R A]
@@ -676,10 +674,10 @@ private noncomputable def determinantSubmodule_prodEquiv
       apply e.symm.injective
       exact congrArg Subtype.val hxy
     · intro y
-      have hy : e y.1 ∈
+      have hy : e y.val ∈
           LinearMap.ker (f.rTensor (ExteriorAlgebra R B)) ⊓
             LinearMap.ker (g.lTensor (ExteriorAlgebra R A)) :=
-        (exteriorProdTensorEquiv_mem_joint_ker_iff s t hs ht y.1).mpr y.2
+        (exteriorProdTensorEquiv_mem_joint_ker_iff s t hs ht y.val).mpr y.property
       rw [← tensorKerInf f g] at hy
       obtain ⟨q, hq⟩ := hy
       obtain ⟨x, rfl⟩ := T.surjective q

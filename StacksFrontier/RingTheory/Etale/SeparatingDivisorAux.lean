@@ -39,7 +39,7 @@ theorem Submodule.subsingleton_residueField_tensor_quotient_span_singleton {S M 
     LinearMap.lTensor_surjective _ (Submodule.mkQ_surjective _)
   refine subsingleton_of_forall_eq 0 fun z => ?_
   obtain ⟨w, rfl⟩ := hsurj z
-  obtain ⟨c, rfl⟩ := (finrank_eq_one_iff_of_nonzero' _ hv).1 hrank w
+  obtain ⟨c, rfl⟩ := (finrank_eq_one_iff_of_ne_zero' _ hv).1 hrank w
   rw [TensorProduct.smul_tmul', smul_eq_mul, mul_one, LinearMap.lTensor_tmul, Submodule.mkQ_apply,
     (Submodule.Quotient.mk_eq_zero _).2 (Submodule.mem_span_singleton_self v),
     TensorProduct.tmul_zero]
@@ -96,7 +96,7 @@ theorem Submodule.exists_smul_mem_sup_of_isLocalizedModule {A B B' M M' : Type*}
   obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.1 hy
   obtain ⟨η, -, rfl⟩ := (Submodule.mem_smul_pointwise_iff_exists _ _ _).1 hz
   obtain ⟨⟨c', m⟩, hc⟩ := IsLocalization.surj (Algebra.algebraMapSubmonoid B p) c
-  obtain ⟨s₁, hs₁, hm⟩ := m.2
+  obtain ⟨s₁, hs₁, hm⟩ := m.property
   obtain ⟨⟨η', s₂⟩, hη⟩ := IsLocalizedModule.surj p (φ.restrictScalars A) η
   simp only [LinearMap.coe_restrictScalars] at hη
   -- all scalars are read in `B'`
@@ -119,7 +119,7 @@ theorem Submodule.exists_smul_mem_sup_of_isLocalizedModule {A B B' M M' : Type*}
         rw [hc', hη', map_add, map_smul, map_smul, map_smul, map_smul, e1 S₂, e1 c', e1 S₁,
           e1 f]
   obtain ⟨u, hu⟩ := IsLocalizedModule.exists_of_eq (S := p) (f := φ.restrictScalars A) key
-  refine ⟨u * (s₁ * s₂), p.mul_mem u.2 (p.mul_mem hs₁ s₂.2), ?_⟩
+  refine ⟨u * (s₁ * s₂), p.mul_mem u.property (p.mul_mem hs₁ s₂.property), ?_⟩
   have hsm : ((u : A) * (s₁ * s₂)) • ω = (u : A) • ((S₁ * S₂) • ω) := by
     rw [mul_smul, ← algebraMap_smul B (s₁ * (s₂ : A)) ω, map_mul]
   rw [hsm, ← Submonoid.smul_def, hu, Submonoid.smul_def]

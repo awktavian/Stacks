@@ -135,11 +135,6 @@ at the instance where the module universe and the ring's coincide.
 
 @[expose] public section
 
--- The replayed proofs were written under this setting: the Koszul transition maps are
--- restricted exterior-power maps, and the total-complex braiding is a sum over bidegrees,
--- both of which are elaboration-intensive to normalize.
-set_option maxRecDepth 4096
-
 universe u
 
 /-! ## Tag 0G3M -/
@@ -266,7 +261,6 @@ private theorem koszulIdealComparison_f_zero
     (koszulIdealComparison f J hf).f 0 = koszulIdealDifferential f J hf := by
   exact ChainComplex.toSingle₀Equiv_symm_apply_f_zero _ _
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem koszulPowerTransition_f_zero
     {A : Type u} [CommRing A] {r : ℕ} (f : Fin r → A)
     (m n : ℕ) (h : n ≤ m) :
@@ -300,7 +294,6 @@ private theorem generatorPower_mem_idealPower
     f i ^ (n + 1) ∈ (Ideal.span (Set.range f)) ^ (n + 1) :=
   Ideal.pow_mem_pow (Ideal.subset_span (Set.mem_range_self i)) _
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem koszulIdealComparison_naturality
     {A : Type u} [CommRing A] {r : ℕ} (f : Fin r → A) (n : ℕ) :
     let I := Ideal.span (Set.range f)
@@ -2501,8 +2494,6 @@ private lemma adicReductionComparison_hasProInverse_of_homology
 
 open HomologicalComplex
 
-set_option backward.isDefEq.respectTransparency false
-
 omit [IsNoetherianRing A] in
 private noncomputable def reductionProjection
     (I : Ideal A) (K : CochainComplex (ModuleCat.{u} A) ℤ) : K ⟶ (reduceComplex I).obj K where
@@ -2683,7 +2674,6 @@ private lemma derivedReductionProjection_mk
 
 set_option maxHeartbeats 2000000 in
 -- The concrete quotient systems in the Artin–Rees comparison have large dependent types.
-set_option maxRecDepth 4096 in
 private lemma exists_reductionHomologyComparison
     (I : Ideal A) (K : CochainComplex (ModuleCat.{u} A) ℤ)
     (hK : ∀ i : ℤ, Module.Finite A (K.X i)) (i : ℤ) :
@@ -3311,7 +3301,6 @@ private lemma mono_idealPowerMultiplication
     infer_instance
   exact HomologicalComplex.mono_of_mono_f _ fun _ => inferInstance
 
-set_option backward.isDefEq.respectTransparency false in
 /-- For a K-projective complex of flat modules, the comparison with termwise ideal powers
 is already an isomorphism at each level. -/
 private lemma isIso_derivedToIdealPowerMap
@@ -3836,7 +3825,6 @@ private def idealPowerTriangleSystem
     (idealPowerShortComplex_shortExact M I (n + 1)) (idealPowerShortComplex_shortExact M I n)
     (idealPowerShortComplexTransition M I n))
 
-set_option backward.isDefEq.respectTransparency false in
 private def idealPowerTriangleSystemMap
     {P M : CochainComplex (ModuleCat.{u} A) ℤ} (p : P ⟶ M) (I : Ideal A) :
     idealPowerTriangleSystem P I ⟶ idealPowerTriangleSystem M I :=
@@ -4003,7 +3991,6 @@ universe v
 
 attribute [local instance] HasDerivedCategory.standard
 
-set_option backward.defeqAttrib.useBackward true in
 set_option backward.isDefEq.respectTransparency false in
 /-- For a finite module over a Noetherian ring, the inclusion of some positive ideal power
 factors through the canonical map from the derived tensor product with the ideal, formed from any

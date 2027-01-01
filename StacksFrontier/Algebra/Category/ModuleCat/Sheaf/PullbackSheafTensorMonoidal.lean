@@ -68,7 +68,6 @@ statement mentioning the other one names it by `@`-application.
 
 @[expose] public noncomputable section
 
-attribute [local implicit_reducible] TopCat.Presheaf.IsSheaf
 
 open CategoryTheory MonoidalCategory AlgebraicGeometry TopologicalSpace
 open Stacks.RingedSpace

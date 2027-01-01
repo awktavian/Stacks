@@ -293,7 +293,7 @@ lemma dualStalkEquiv_germ (hfp : M.IsFinitePresentation) (x : Y) {U : Opens Y} (
   let := stalkModule M x
   let := stalkModule (dualM M) x
   let := stalkModule (unitMod Y) x
-  show (unitStalkEquiv x).symm
+  change (unitStalkEquiv x).symm
       (sheafHomStalk M hfp x (germ (dualM M) x hx α) (germ M x hx m)) = _
   rw [sheafHomStalk_germ M hfp x hx α m]
   exact unitStalkEquiv_symm_germ x hx _
@@ -469,17 +469,17 @@ lemma exists_eval_eq_unitSec (hfp : M.IsFinitePresentation)
   choose Ub hpb bb hb using fun q : Module.Dual (ringStalkType Y p) (stalkType M p) ×
     stalkType M p => exists_germ_eq M p q.2
   obtain ⟨V₀, f₀, hpV₀, hle⟩ := exists_nbhd_le' p U hp
-    (fun i : {q // q ∈ S} => Ua i.1 ⊓ Ub i.1) (fun i => ⟨hpa i.1, hpb i.1⟩)
+    (fun i : {q // q ∈ S} => Ua i.val ⊓ Ub i.val) (fun i => ⟨hpa i.val, hpb i.val⟩)
   set A : {q // q ∈ S} → (dualM M).val.obj (op V₀) := fun i =>
-    res (dualM M) (homOfLE (le_trans (hle i) inf_le_left)) (aa i.1) with hA
+    res (dualM M) (homOfLE (le_trans (hle i) inf_le_left)) (aa i.val) with hA
   set B : {q // q ∈ S} → M.val.obj (op V₀) := fun i =>
-    res M (homOfLE (le_trans (hle i) inf_le_right)) (bb i.1) with hB
-  have hgA : ∀ i, dualStalkEquiv M hfp p (germ (dualM M) p hpV₀ (A i)) = i.1.1 := fun i => by
+    res M (homOfLE (le_trans (hle i) inf_le_right)) (bb i.val) with hB
+  have hgA : ∀ i, dualStalkEquiv M hfp p (germ (dualM M) p hpV₀ (A i)) = i.val.1 := fun i => by
     rw [hA]
-    rw [germ_res p (homOfLE (le_trans (hle i) inf_le_left)) hpV₀ (aa i.1), ha i.1,
+    rw [germ_res p (homOfLE (le_trans (hle i) inf_le_left)) hpV₀ (aa i.val), ha i.val,
       LinearEquiv.apply_symm_apply]
-  have hgB : ∀ i, germ M p hpV₀ (B i) = i.1.2 := fun i => by
-    rw [hB, germ_res p (homOfLE (le_trans (hle i) inf_le_right)) hpV₀ (bb i.1), hb i.1]
+  have hgB : ∀ i, germ M p hpV₀ (B i) = i.val.2 := fun i => by
+    rw [hB, germ_res p (homOfLE (le_trans (hle i) inf_le_right)) hpV₀ (bb i.val), hb i.val]
   have hone : ringGerm p hpV₀ (∑ i ∈ S.attach, dualPair M (A i) (B i))
       = ringGerm p hpV₀ (unitSec Y V₀) := by
     rw [ringGerm_dualPair_sum M hfp p hpV₀ S.attach A B]
@@ -487,7 +487,7 @@ lemma exists_eval_eq_unitSec (hfp : M.IsFinitePresentation)
         ⊗ₜ[ringStalkType Y p] (germ M p hpV₀ (B i)) = z :=
       calc ∑ i ∈ S.attach, (dualStalkEquiv M hfp p (germ (dualM M) p hpV₀ (A i)))
               ⊗ₜ[ringStalkType Y p] (germ M p hpV₀ (B i))
-          = ∑ i ∈ S.attach, i.1.1 ⊗ₜ[ringStalkType Y p] i.1.2 :=
+          = ∑ i ∈ S.attach, i.val.1 ⊗ₜ[ringStalkType Y p] i.val.2 :=
             Finset.sum_congr rfl fun i _ => by rw [hgA i, hgB i]
         _ = ∑ q ∈ S, q.1 ⊗ₜ[ringStalkType Y p] q.2 :=
             Finset.sum_attach S (fun q => q.1 ⊗ₜ[ringStalkType Y p] q.2)

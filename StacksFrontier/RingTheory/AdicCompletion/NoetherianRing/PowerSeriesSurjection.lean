@@ -157,7 +157,7 @@ private theorem exists_surjective_ringHom_mvPowerSeries {R : Type*} [CommRing R]
     simpa [Function.comp_def] using hI
   obtain ⟨Ψ, hΨ⟩ := exists_ringHom_adicCompletion (eval g) (idealOfVars ι R) I hmap.le
   exact ⟨Ψ.comp (MvPowerSeries.toAdicCompletionAlgEquiv ι R).toRingEquiv.toRingHom,
-    (surjective_of_comp_algebraMap_eq (fun r => ⟨C r, eval_C _⟩) (idealOfVars_fg ι R) hmap
+    (surjective_of_comp_algebraMap_eq (fun r => ⟨C r, eval_C _⟩) (fg_idealOfVars ι R) hmap
       hΨ).comp (MvPowerSeries.toAdicCompletionAlgEquiv ι R).surjective⟩
 
 /-- The `I`-adic completion of a Noetherian ring `R` is a Noetherian ring. -/

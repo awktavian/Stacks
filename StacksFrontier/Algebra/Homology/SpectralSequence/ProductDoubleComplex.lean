@@ -60,7 +60,7 @@ variable (K : HomologicalComplex₂ AddCommGrpCat.{u} (ComplexShape.up ℕ) (Com
 /-- The subgroup of `Tot_π^n(K) = ∏_{p + q = n} K^{p, q}` of families vanishing in every
 simplicial degree `p < i`. -/
 def productTotalColumnSupport (i n : ℤ) : AddSubgroup (K.productTotalX n) where
-  carrier := {x | ∀ j : {pq : ℕ × ℤ // (pq.1 : ℤ) + pq.2 = n}, (j.1.1 : ℤ) < i → x j = 0}
+  carrier := {x | ∀ j : {pq : ℕ × ℤ // (pq.1 : ℤ) + pq.2 = n}, (j.val.1 : ℤ) < i → x j = 0}
   zero_mem' _ _ := rfl
   add_mem' {x y} hx hy j hj := show x j + y j = 0 by rw [hx j hj, hy j hj, add_zero]
   neg_mem' {x} hx j hj := show -(x j) = 0 by rw [hx j hj, neg_zero]
@@ -92,7 +92,7 @@ def productTotalColumnD (i n : ℤ) :
       AddCommGrpCat.of (K.productTotalColumnSupport i (n + 1)) :=
   AddCommGrpCat.ofHom
     (((K.productTotalD n).hom.comp (K.productTotalColumnSupport i n).subtype).codRestrict _
-      fun x => K.productTotalD_mem_columnSupport i n x.1 x.2)
+      fun x => K.productTotalD_mem_columnSupport i n x.val x.property)
 
 /-- The inclusion of the subgroup `F^i Tot_π^n(K)` into `Tot_π^n(K)`. -/
 def productTotalColumnSubtype (i n : ℤ) :
@@ -108,7 +108,7 @@ family. -/
 @[simp]
 lemma productTotalColumnSubtype_apply (i n : ℤ)
     (x : AddCommGrpCat.of (K.productTotalColumnSupport i n)) :
-    K.productTotalColumnSubtype i n x = x.1 := rfl
+    K.productTotalColumnSubtype i n x = x.val := rfl
 
 /-- The restricted differential `F^i Tot_π^n(K) ⟶ F^i Tot_π^{n + 1}(K)` followed by the inclusion
 into `Tot_π^{n + 1}(K)` is the inclusion followed by the differential of `Tot_π(K)`. -/
@@ -236,7 +236,7 @@ lemma productTotalColumnSubobject_eq (i n : ℤ) :
 def productTotalColumnProjection (p : ℕ) (n q : ℤ) (h : (p : ℤ) + q = n) :
     AddCommGrpCat.of (K.productTotalColumnSupport (p : ℤ) n) ⟶ (K.X p).X q :=
   AddCommGrpCat.ofHom
-    { toFun x := x.1 ⟨(p, q), h⟩
+    { toFun x := x.val ⟨(p, q), h⟩
       map_zero' := rfl
       map_add' _ _ := rfl }
 
@@ -244,7 +244,7 @@ def productTotalColumnProjection (p : ℕ) (n q : ℤ) (h : (p : ℤ) + q = n) :
 @[simp]
 lemma productTotalColumnProjection_apply (p : ℕ) (n q : ℤ) (h : (p : ℤ) + q = n)
     (x : AddCommGrpCat.of (K.productTotalColumnSupport (p : ℤ) n)) :
-    K.productTotalColumnProjection p n q h x = x.1 ⟨(p, q), h⟩ := rfl
+    K.productTotalColumnProjection p n q h x = x.val ⟨(p, q), h⟩ := rfl
 
 /-- The family in `Tot_π^n(K)` whose component in `K^{p, q}` is `y` and whose other components
 vanish. -/
@@ -252,7 +252,7 @@ def productTotalColumnSingle (p : ℕ) (n q : ℤ) (h : (p : ℤ) + q = n) (y : 
     K.productTotalX n := fun j =>
   if hj : j = ⟨(p, q), h⟩ then
     (eqToHom (congrArg (fun k : {pq : ℕ × ℤ // (pq.1 : ℤ) + pq.2 = n} =>
-      (K.X k.1.1).X k.1.2) hj.symm) : (K.X p).X q ⟶ (K.X j.1.1).X j.1.2) y
+      (K.X k.val.1).X k.val.2) hj.symm) : (K.X p).X q ⟶ (K.X j.val.1).X j.val.2) y
   else 0
 
 /-- The component of `productTotalColumnSingle p n q h y` in `K^{p, q}` is `y`. -/
@@ -282,7 +282,7 @@ lemma productTotalColumnInclusion_comp_projection (p : ℕ) (n q : ℤ) (h : (p 
     K.productTotalColumnInclusion (p : ℤ) ((p : ℤ) + 1) n (by omega) ≫
         K.productTotalColumnProjection p n q h = 0 := by
   ext x
-  exact x.2 ⟨(p, q), h⟩ (by dsimp; omega)
+  exact x.property ⟨(p, q), h⟩ (by dsimp; omega)
 
 /-- The short complex `F^{p + 1} Tot_π^n(K) ⟶ F^p Tot_π^n(K) ⟶ K^{p, q}`, for `p + q = n`. -/
 def productTotalColumnShortComplex (p : ℕ) (n q : ℤ) (h : (p : ℤ) + q = n) :
@@ -294,12 +294,12 @@ for `p + q = n`. -/
 lemma productTotalColumnShortComplex_shortExact (p : ℕ) (n q : ℤ) (h : (p : ℤ) + q = n) :
     (K.productTotalColumnShortComplex p n q h).ShortExact where
   exact := (ShortComplex.ab_exact_iff _).2 fun x hx =>
-    ⟨⟨x.1, fun j hj => by
-      rcases lt_or_eq_of_le (by omega : (j.1.1 : ℤ) ≤ (p : ℤ)) with hlt | heq
-      · exact x.2 j hlt
+    ⟨⟨x.val, fun j hj => by
+      rcases lt_or_eq_of_le (by omega : (j.val.1 : ℤ) ≤ (p : ℤ)) with hlt | heq
+      · exact x.property j hlt
       · obtain rfl : j = ⟨(p, q), h⟩ :=
           Subtype.ext (Prod.ext (by exact_mod_cast heq)
-            (by have := j.2; change j.1.2 = q; omega))
+            (by have := j.property; change j.val.2 = q; omega))
         exact hx⟩, rfl⟩
   mono_f := by
     change Mono (K.productTotalColumnInclusion (p : ℤ) ((p : ℤ) + 1) n (by omega))
@@ -431,7 +431,7 @@ lemma deltaCycles'_comp_productTotalColumnProjection (p : ℕ) (n n' q q' : ℤ)
   simp only [CategoryTheory.comp_apply] at h2
   rw [productTotal_d] at h2
   have key := (hlift _ _).trans (h2.trans (congrArg (K.productTotalD n) (hlift n x).symm))
-  have hmem := (K.productTotalColumnCyclesLift (p : ℤ) n x).2
+  have hmem := (K.productTotalColumnCyclesLift (p : ℤ) n x).property
   simp only [CategoryTheory.comp_apply, K.productTotalColumnProjection_apply]
   rw [key, K.productTotalD_apply_column p n q q' hq hqq' _ hmem]
   simp

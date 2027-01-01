@@ -66,7 +66,7 @@ theorem isIso_restrictionBaseChange_submodule
       refine ⟨θN ((1 : R.obj Y) ⊗ₜ ⟨n, hn⟩), ⟨_, rfl⟩, ?_⟩
       rw [Submodule.subtype_apply, nat, LinearMap.lTensor_tmul]
       exact restrictionBaseChange_one_tmul M f n
-    obtain ⟨_, ⟨t, rfl⟩, ht⟩ := hle (hspan y.2)
+    obtain ⟨_, ⟨t, rfl⟩, ht⟩ := hle (hspan y.property)
     exact ⟨t, Subtype.ext ht⟩
 
 end Stacks.PresheafOfModules

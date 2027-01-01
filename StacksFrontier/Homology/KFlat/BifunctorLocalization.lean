@@ -697,15 +697,15 @@ theorem kFlatToDerived_inverts :
       (kFlatToDerived F) := by
   rintro ⟨K, L⟩ ⟨K', L'⟩ ⟨f, g⟩ ⟨hf, hg⟩
   have h₁ : IsIso ((DerivedCategory.Qh (C := D)).map
-      (((homotopyBifunctor F).map f.hom).app L.1)) :=
-    isIso_Qh_map_homotopyBifunctor_map_app F f.hom hf L.1 L.2
+      (((homotopyBifunctor F).map f.hom).app L.obj)) :=
+    isIso_Qh_map_homotopyBifunctor_map_app F f.hom hf L.obj L.property
   have h₂ : IsIso ((DerivedCategory.Qh (C := D)).map
-      (((homotopyBifunctor F).obj K'.1).map g.hom)) :=
-    isIso_Qh_map_homotopyBifunctor_obj_map F K'.1 K'.2 g.hom hg
+      (((homotopyBifunctor F).obj K'.obj).map g.hom)) :=
+    isIso_Qh_map_homotopyBifunctor_obj_map F K'.obj K'.property g.hom hg
   change IsIso ((DerivedCategory.Qh (C := D)).map
-        (((homotopyBifunctor F).map f.hom).app L.1) ≫
+        (((homotopyBifunctor F).map f.hom).app L.obj) ≫
       (DerivedCategory.Qh (C := D)).map
-        (((homotopyBifunctor F).obj K'.1).map g.hom))
+        (((homotopyBifunctor F).obj K'.obj).map g.hom))
   infer_instance
 
 /-- **The derived bifunctor** `D(A) ⥤ D(B) ⥤ D(D)` induced by `F`, obtained by descending
@@ -968,14 +968,14 @@ noncomputable abbrev kFlatQuotientLeft :
     (kFlatComplexesLeft F).FullSubcategory ⥤ (kFlatObjectsLeft F).FullSubcategory :=
   (kFlatObjectsLeft F).lift
     ((kFlatComplexesLeft F).ι ⋙ HomotopyCategory.quotient A (ComplexShape.up ℤ))
-    (fun K ↦ K.2)
+    (fun K ↦ K.property)
 
 /-- The homotopy quotient, from K-flat complexes to K-flat objects. -/
 noncomputable abbrev kFlatQuotient :
     (kFlatComplexes F).FullSubcategory ⥤ (kFlatObjects F).FullSubcategory :=
   (kFlatObjects F).lift
     ((kFlatComplexes F).ι ⋙ HomotopyCategory.quotient B (ComplexShape.up ℤ))
-    (fun K ↦ K.2)
+    (fun K ↦ K.property)
 
 /-- Left K-flat complexes viewed in `D(A)`. -/
 noncomputable abbrev kFlatComplexQLeft :=

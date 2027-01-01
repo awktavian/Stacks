@@ -59,7 +59,7 @@ lemma moduleOfSurjective_smul (π : B →+* B₁) (hπ : Function.Surjective π)
     (hM : Module.IsTorsionBySet B M (RingHom.ker π)) (β : B) (m : M) :
     (moduleOfSurjective π hπ hM).toSMul.smul (π β) m = β • m := by
   let := hM.module
-  show ((RingHom.quotientKerEquivOfSurjective hπ).symm (π β)) • m = β • m
+  change ((RingHom.quotientKerEquivOfSurjective hπ).symm (π β)) • m = β • m
   have : (RingHom.quotientKerEquivOfSurjective hπ).symm (π β) = Ideal.Quotient.mk _ β := by
     rw [RingEquiv.symm_apply_eq]; rfl
   rw [this]
@@ -101,7 +101,7 @@ lemma injective_mulMap (hg : g.Flat) :
 private lemma smul_eq_zero_of_mul_self_eq_bot {B : Type*} [CommRing B] {N : Ideal B}
     (hN : N * N = ⊥) {a : B} (ha : a ∈ N) (n : N) : a • n = 0 := by
   apply Subtype.ext
-  have hmem : a * (n : B) ∈ N * N := Ideal.mul_mem_mul ha n.2
+  have hmem : a * (n : B) ∈ N * N := Ideal.mul_mem_mul ha n.property
   rw [hN] at hmem
   simpa using hmem
 
@@ -127,7 +127,7 @@ lemma tmul_eq_of_sub_mem (hN : N * N = ⊥) {e e' : E} (h : e - e' ∈ N.map g) 
 theorem exists_addHom_map_of_flat (hg : g.Flat) {X : Type*} [AddCommGroup X] (ρ : E →+ N →+ X)
     (hρ : ∀ (β : B) (e : E) (n : N), ρ (g β * e) n = ρ e (β • n)) :
     ∃ Φ : ↥(N.map g) →+ X, ∀ (e : E) (n : N),
-      Φ ⟨e * g n, Ideal.mul_mem_left _ e (Ideal.mem_map_of_mem g n.2)⟩ = ρ e n := by
+      Φ ⟨e * g n, Ideal.mul_mem_left _ e (Ideal.mem_map_of_mem g n.property)⟩ = ρ e n := by
   classical
   let := g.toAlgebra
   have hinj := injective_mulMap g N hg
@@ -145,7 +145,6 @@ theorem exists_addHom_map_of_flat (hg : g.Flat) {X : Type*} [AddCommGroup X] (ρ
         have key : ∀ t' : E ⊗[B] N, mulMap g N (a • t') = a • mulMap g N t' := by
           intro t'
           induction t' with
-          | zero => simp
           | tmul e n =>
             rw [TensorProduct.smul_tmul', mulMap_tmul, mulMap_tmul, smul_eq_mul, smul_eq_mul,
               mul_assoc]
@@ -153,8 +152,8 @@ theorem exists_addHom_map_of_flat (hg : g.Flat) {X : Type*} [AddCommGroup X] (ρ
         exact ⟨a • t, key t⟩
     · rintro ⟨t, rfl⟩
       induction t with
-      | zero => simp
-      | tmul e n => rw [mulMap_tmul]; exact Ideal.mul_mem_left _ e (Ideal.mem_map_of_mem g n.2)
+      | tmul e n => rw [mulMap_tmul]; exact Ideal.mul_mem_left _ e (Ideal.mem_map_of_mem g
+          n.property)
       | add x y hx hy => rw [map_add]; exact add_mem hx hy
   let Ψ : E ⊗[B] N →+ ↥(N.map g) :=
     { toFun := fun t => ⟨mulMap g N t, (hrange _).2 ⟨t, rfl⟩⟩
@@ -162,13 +161,13 @@ theorem exists_addHom_map_of_flat (hg : g.Flat) {X : Type*} [AddCommGroup X] (ρ
       map_add' := fun x y => by ext; simp }
   have hΨ : Function.Bijective Ψ := by
     refine ⟨fun x y h => hinj (congrArg Subtype.val h), fun y => ?_⟩
-    obtain ⟨t, ht⟩ := (hrange y).1 y.2
+    obtain ⟨t, ht⟩ := (hrange y).1 y.property
     exact ⟨t, Subtype.ext ht⟩
   let e := AddEquiv.ofBijective Ψ hΨ
   let T : E ⊗[B] N →+ X := TensorProduct.liftAddHom ρ fun β e n => by
     rw [Algebra.smul_def]; exact hρ β e n
   refine ⟨T.comp e.symm.toAddMonoidHom, fun e' n => ?_⟩
-  have : e.symm ⟨e' * g n, Ideal.mul_mem_left _ e' (Ideal.mem_map_of_mem g n.2)⟩ =
+  have : e.symm ⟨e' * g n, Ideal.mul_mem_left _ e' (Ideal.mem_map_of_mem g n.property)⟩ =
       e' ⊗ₜ[B] n := by
     rw [AddEquiv.symm_apply_eq]
     exact Subtype.ext (mulMap_tmul g N e' n).symm
@@ -243,9 +242,9 @@ private lemma mem_of_map_eq {X Y Z : Type*} [CommRing X] [CommRing Y] [CommRing 
 
 /-- The restriction of a ring map to an ideal landing in an ideal. -/
 def idealMap (f : X →+* Y) (I : Ideal X) (J : Ideal Y) (h : ∀ x ∈ I, f x ∈ J) : I →+ J where
-  toFun x := ⟨f x.1, h x.1 x.2⟩
+  toFun x := ⟨f x.val, h x.val x.property⟩
   map_zero' := Subtype.ext (map_zero f)
-  map_add' x y := Subtype.ext (map_add f x.1 y.1)
+  map_add' x y := Subtype.ext (map_add f x.val y.val)
 
 /-- `idealMap f I J h` sends `x` to `f x`. -/
 @[simp]
@@ -278,7 +277,6 @@ lemma actRight_tmul (n : N) (b b' : B₁) : actRight n (b ⊗ₜ[A₁] b') = b �
 lemma actRight_add (n n' : N) (x : B₁ ⊗[A₁] B₁) :
     actRight (n + n') x = actRight n x + actRight n' x := by
   induction x with
-  | zero => simp
   | tmul b b' => simp [smul_add, TensorProduct.tmul_add]
   | add x y hx hy => rw [map_add, map_add, map_add, hx, hy]; abel
 
@@ -286,7 +284,6 @@ lemma actRight_add (n n' : N) (x : B₁ ⊗[A₁] B₁) :
 lemma actRight_mul (n : N) (b : B₁) (x : B₁ ⊗[A₁] B₁) :
     actRight n (((1 : B₁) ⊗ₜ[A₁] b) * x) = actRight (b • n) x := by
   induction x with
-  | zero => simp
   | tmul c c' => simp [Algebra.TensorProduct.tmul_mul_tmul, mul_smul, mul_comm b]
   | add x y hx hy => rw [mul_add, map_add, map_add, hx, hy]
 
@@ -303,7 +300,6 @@ lemma actRight₃_tmul (n : N) (b b' b'' : B₁) :
 lemma actRight₃_add (n n' : N) (x : B₁ ⊗[A₁] (B₁ ⊗[A₁] B₁)) :
     actRight₃ (n + n') x = actRight₃ n x + actRight₃ n' x := by
   induction x with
-  | zero => simp
   | tmul b y => simp [actRight₃, actRight_add, TensorProduct.tmul_add]
   | add x y hx hy => rw [map_add, map_add, map_add, hx, hy]; abel
 
@@ -311,7 +307,6 @@ lemma actRight₃_add (n n' : N) (x : B₁ ⊗[A₁] (B₁ ⊗[A₁] B₁)) :
 lemma actRight₃_mul (n : N) (b : B₁) (x : B₁ ⊗[A₁] (B₁ ⊗[A₁] B₁)) :
     actRight₃ n (((1 : B₁) ⊗ₜ[A₁] ((1 : B₁) ⊗ₜ[A₁] b)) * x) = actRight₃ (b • n) x := by
   induction x with
-  | zero => simp
   | tmul c y =>
     rw [Algebra.TensorProduct.tmul_mul_tmul, one_mul]
     simp only [actRight₃, LinearMap.lTensor_tmul, actRight_mul]
@@ -356,11 +351,10 @@ theorem bijective_cechComparison_ideal {p₁ p₂ : B →+* C} (hp₂ : p₂.Fla
   have hleft : ∀ x, Ψ (cechComparison φ₂ x) = x := by
     intro x
     induction x with
-    | zero => simp
     | tmul b n =>
       obtain ⟨β, rfl⟩ := hsB b
       have e : cechComparison φ₂ (πB β ⊗ₜ[A₁] n) =
-          ⟨p₁ β * p₂ n, Ideal.mul_mem_left _ (p₁ β) (Ideal.mem_map_of_mem p₂ n.2)⟩ := by
+          ⟨p₁ β * p₂ n, Ideal.mul_mem_left _ (p₁ β) (Ideal.mem_map_of_mem p₂ n.property)⟩ := by
         rw [cechComparison_tmul, ← hC₁, sC]
         exact Subtype.ext (by rw [Submodule.coe_smul, hφ₂, smul_eq_mul])
       rw [e, hΨ, hρ, hC₁, actRight_tmul, one_smul]
@@ -368,7 +362,6 @@ theorem bijective_cechComparison_ideal {p₁ p₂ : B →+* C} (hp₂ : p₂.Fla
   have hright : ∀ (n : N) (x : B₁ ⊗[A₁] B₁), cechComparison φ₂ (actRight n x) = x • φ₂ n := by
     intro n x
     induction x with
-    | zero => simp
     | tmul b b' =>
       rw [actRight_tmul, cechComparison_tmul, hφs, smul_smul,
         Algebra.TensorProduct.tmul_mul_tmul, mul_one, one_mul]
@@ -385,7 +378,7 @@ theorem bijective_cechComparison_ideal {p₁ p₂ : B →+* C} (hp₂ : p₂.Fla
       congr 1
       exact Subtype.ext (hφ₂ _)
     · intro c
-      show cechComparison φ₂ (Ψ (c • (0 : N.map p₂))) = c • (0 : N.map p₂)
+      change cechComparison φ₂ (Ψ (c • (0 : N.map p₂))) = c • (0 : N.map p₂)
       simp
     · intro x y hx hy ihx ihy c
       have e : (⟨x + y, Submodule.add_mem _ hx hy⟩ : N.map p₂) = ⟨x, hx⟩ + ⟨y, hy⟩ := rfl
@@ -419,10 +412,8 @@ theorem injective_cechComparison₃_ideal {p₁ p₂ : B →+* C} {e₁₂ e₂�
     rw [hρ, hρ, map_mul, RingHom.comp_apply, hπ₂₃', actRight₃_mul, sB])
   refine Function.LeftInverse.injective (g := Ψ) fun x => ?_
   induction x with
-  | zero => simp
   | tmul b y =>
     induction y with
-    | zero => simp
     | tmul b' n =>
       obtain ⟨β, rfl⟩ := hsB b
       obtain ⟨β', rfl⟩ := hsB b'
@@ -431,7 +422,7 @@ theorem injective_cechComparison₃_ideal {p₁ p₂ : B →+* C} {e₁₂ e₂�
           Algebra.TensorProduct.tmul_mul_tmul, mul_one, one_mul, one_mul]
       have e : cechComparison₃ φ₂ χ₂₃ (πB β ⊗ₜ[A₁] (πB β' ⊗ₜ[A₁] n)) =
           ⟨(e₁₂ (p₁ β) * e₂₃ (p₁ β')) * (e₂₃.comp p₂) n,
-            Ideal.mul_mem_left _ _ (Ideal.mem_map_of_mem (e₂₃.comp p₂) n.2)⟩ := by
+            Ideal.mul_mem_left _ _ (Ideal.mem_map_of_mem (e₂₃.comp p₂) n.property)⟩ := by
         rw [cechComparison₃_tmul, e1, sD]
         exact Subtype.ext (by rw [Submodule.coe_smul, hχ, hφ₂, smul_eq_mul]; rfl)
       rw [e, hΨ, hρ, ← e1, actRight₃_tmul, one_smul]
@@ -639,7 +630,7 @@ theorem exists_invariant_span_eq_of_mul_self_eq_bot (p₁ p₂ : B →ₐ[R] C) 
     (fun β => RingHom.congr_fun hC₁ β) (fun β => RingHom.congr_fun hC₂ β)
     (fun γ => RingHom.congr_fun hD₁₂ γ) (fun γ => RingHom.congr_fun hD₁₃ γ)
     (fun γ => RingHom.congr_fun hD₂₃ γ)
-  refine ⟨r, fun i => g i, fun i => (g i).2, hg, le_antisymm ?_ ?_⟩
+  refine ⟨r, fun i => g i, fun i => (g i).property, hg, le_antisymm ?_ ?_⟩
   · intro n hn
     have hmem : (⟨n, hn⟩ : N) ∈ Submodule.span B₁ (Set.range g) := hspan ▸ Submodule.mem_top
     refine Submodule.span_induction (p := fun (x : N) _ => (x : B) ∈ Ideal.span
@@ -655,7 +646,7 @@ theorem exists_invariant_span_eq_of_mul_self_eq_bot (p₁ p₂ : B →ₐ[R] C) 
       exact Ideal.mul_mem_left _ β hx
   · rw [Ideal.span_le]
     rintro x ⟨i, rfl⟩
-    exact (g i).2
+    exact (g i).property
 
 
 end Main

@@ -87,9 +87,9 @@ public lemma exists_smul_mem_range_of_isEssentialMono
       (ModuleCat.subobjectModule N).symm.map_bot] at hbot'
     exact hcat hbot'
   obtain ⟨y, hy⟩ := Submodule.nonzero_mem_of_bot_lt ((bot_lt_iff_ne_bot).2 hmeet)
-  obtain ⟨a, ha⟩ := Submodule.mem_span_singleton.mp (Submodule.mem_inf.mp y.2).1
+  obtain ⟨a, ha⟩ := Submodule.mem_span_singleton.mp (Submodule.mem_inf.mp y.property).1
   refine ⟨a, ?_, ?_⟩
-  · simpa [ha] using (Submodule.mem_inf.mp y.2).2
+  · simpa [ha] using (Submodule.mem_inf.mp y.property).2
   · exact fun hzero => hy (Subtype.ext (by simpa [ha] using hzero))
 
 /-- A monomorphism containing an essential subobject in its image is itself essential. -/
@@ -211,8 +211,8 @@ theorem support_subset_of_isInjectiveHull_residueField [IsNoetherianRing R]
     intro h
     subst n
     have htop : (⊤ : Ideal R) ≤ q.asIdeal := by simpa using hpow.trans hx
-    exact q.2.ne_top (top_unique htop)
-  have hpq : p ≤ q.asIdeal := (q.2.pow_le_iff hn0).mp (hpow.trans hx)
+    exact q.isPrime.ne_top (top_unique htop)
+  have hpq : p ≤ q.asIdeal := (q.isPrime.pow_le_iff hn0).mp (hpow.trans hx)
   exact hT (PrimeSpectrum.le_iff_specializes (⟨p, ‹p.IsPrime›⟩ : PrimeSpectrum R) q |>.mp hpq) hpT
 
 /-- **Stacks Project, Tag 08YA.** If `p` lies in a specialization-stable set `T`, then an
@@ -414,7 +414,7 @@ private lemma nonempty_residueHullWitness [IsNoetherianRing R] (E : ModuleCat.{m
     Nonempty (ResidueHullWitness.{u, v} E) := by
   obtain ⟨p, K, ⟨e⟩, i, hi, hh⟩ :=
     Module.exists_isInjectiveHull_residueField_of_indecomposable R E hE
-  exact ⟨⟨p.asIdeal, p.2, K, e, i, hi, hh⟩⟩
+  exact ⟨⟨p.asIdeal, p.isPrime, K, e, i, hi, hh⟩⟩
 
 /-- **Stacks Project, Tag 08YA.** Over a Noetherian ring, the sections with support in a
 specialization-stable subset `T` of the spectrum of an injective module form an injective module.
@@ -459,15 +459,15 @@ supported in `T`: take the sections with support in `T` of an injective hull. -/
 theorem exists_injective_supported_envelope [IsNoetherianRing R] (T : Set (PrimeSpectrum R))
     (hT : StableUnderSpecialization T) (X : ModulesSupportedIn.{u, max u v} R T) :
     ∃ J : ModuleCat.{max u v} R, supportModuleProperty.{u, max u v} R T J ∧
-      ∃ i : X.1 ⟶ J, Mono i ∧ CategoryTheory.Injective (ModuleCat.of R (↑J)) := by
+      ∃ i : X.obj ⟶ J, Mono i ∧ CategoryTheory.Injective (ModuleCat.of R (↑J)) := by
   classical
-  obtain ⟨E, i, hi, hE⟩ := Module.exists_isInjectiveHull R X.1
+  obtain ⟨E, i, hi, hE⟩ := Module.exists_isInjectiveHull R X.obj
   let : Mono i := hi
   let : CategoryTheory.Injective E := hE.1
   let J : ModuleCat.{max u v} R := ModuleCat.of R (sectionsWithSupportIn R T E)
-  let k : X.1 ⟶ J := ModuleCat.ofHom
+  let k : X.obj ⟶ J := ModuleCat.ofHom
     (i.hom.codRestrict _ (fun x =>
-      mem_sectionsWithSupportIn_of_support_subset T X.1 E i X.2 x))
+      mem_sectionsWithSupportIn_of_support_subset T X.obj E i X.property x))
   have hk : Mono k := by
     refine (ModuleCat.mono_iff_injective k).2 fun x y hxy => ?_
     exact (ModuleCat.mono_iff_injective i).1 hi (congrArg Subtype.val hxy)

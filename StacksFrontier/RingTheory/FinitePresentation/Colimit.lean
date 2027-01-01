@@ -335,7 +335,7 @@ theorem liftPoly_map_inclusion {R : Type u} [CommRing R] (n : ℕ)
 span of the lifted generators. -/
 noncomputable def targetIdeal {R : Type u} [CommRing R] (c : Finset R) (n : ℕ)
     (gens : Finset (MvPolynomial (Fin n) R)) (A : FGSubalg R c) :
-    Ideal (MvPolynomial (Fin n) A.1) :=
+    Ideal (MvPolynomial (Fin n) A.val) :=
   Ideal.span ((fun p => liftPoly n A.val p) '' (gens : Set (MvPolynomial (Fin n) R)))
 
 /-- A polynomial all of whose nonzero coefficients lie in `A` has all coefficients in `A`. -/
@@ -360,8 +360,8 @@ since every member of the index set contains `c`. -/
 theorem coeff_mem_of_coeffsIn {R : Type u} [CommRing R] {c : Finset R} {n : ℕ}
     {gens : Finset (MvPolynomial (Fin n) R)} (hc : CoeffsIn c n gens)
     (A : FGSubalg R c) {p : MvPolynomial (Fin n) R} (hpg : p ∈ gens) (m) :
-    p.coeff m ∈ A.1 := by
-  exact coeff_mem_of_forall_mem_support A.1
+    p.coeff m ∈ A.val := by
+  exact coeff_mem_of_forall_mem_support A.val
     (fun m hm => A.property.right (Finset.mem_coe.mpr (hc p hpg m hm))) m
 
 /-- The transition `map (inclusion)` sends `targetIdeal A` into `targetIdeal B`
@@ -401,7 +401,7 @@ noncomputable def targetTrans {R : Type u} [CommRing R] {c : Finset R} {n : ℕ}
 /-- `targetTrans` on a class `mk q` computes as `mk (map (inclusion) q)`. -/
 theorem targetTrans_mk {R : Type u} [CommRing R] {c : Finset R} {n : ℕ}
     {gens : Finset (MvPolynomial (Fin n) R)} (hc : CoeffsIn c n gens)
-    {A B : FGSubalg R c} (h : A ≤ B) (q : MvPolynomial (Fin n) A.1) :
+    {A B : FGSubalg R c} (h : A ≤ B) (q : MvPolynomial (Fin n) A.val) :
     targetTrans hc h (Ideal.Quotient.mk _ q)
       = Ideal.Quotient.mk _ (MvPolynomial.map (Subalgebra.inclusion h).toRingHom q) := by
   rw [targetTrans, Ideal.Quotient.lift_mk, RingHom.comp_apply]
@@ -534,29 +534,16 @@ theorem baseChange_bijective {R : Type u} [CommRing R] {c : Finset R} {n : ℕ}
           (A := (targetSystem hc).R A)).toRingHom.comp
         (Ideal.Quotient.mk (targetIdeal c n gens A)) := by
     apply MvPolynomial.ringHom_ext
-    · intro a
+    · intro (a : (sourceSystem R c).R A)
       -- both sides on `C a`
       rw [RingHom.comp_apply, RingHom.comp_apply, MvPolynomial.map_C, haux_C]
-      -- RHS: includeLeft (mk_A (C a)) = includeLeft (ψ_A a) = ψ_A a ⊗ 1
-      change (1 : (targetSystem hc).R A) ⊗ₜ[(sourceSystem R c).R A] ((Subalgebra.inclusion
-          h).toRingHom a)
-          = Algebra.TensorProduct.includeLeft
-              (Ideal.Quotient.mk (targetIdeal c n gens A) (MvPolynomial.C a))
-      -- both equal `algebraMap R_A T a`.
-      have e1 : (Subalgebra.inclusion h).toRingHom a
-          = (algebraMap ((sourceSystem R c).R A) ((sourceSystem R c).R B)) a := rfl
-      have e2 : Ideal.Quotient.mk (targetIdeal c n gens A) (MvPolynomial.C a)
-          = (algebraMap ((sourceSystem R c).R A) ((targetSystem hc).R A)) a := rfl
-      rw [e1, e2, ← Algebra.TensorProduct.includeRight_apply]
+      -- Both sides are `algebraMap R_A T a`: the left one is `includeRight (φ_{A≤B} a)` and
+      -- the right one is `includeLeft (ψ_A a)`.
       exact (Algebra.TensorProduct.includeRight.commutes a).trans
         (Algebra.TensorProduct.includeLeft.commutes a).symm
     · intro i
       rw [RingHom.comp_apply, RingHom.comp_apply, MvPolynomial.map_X, haux_X, hXim]
-      change (Ideal.Quotient.mk (targetIdeal c n gens A) (MvPolynomial.X i)) ⊗ₜ[(sourceSystem R
-          c).R A] (1 : (sourceSystem R c).R B)
-          = Algebra.TensorProduct.includeLeft
-              (Ideal.Quotient.mk (targetIdeal c n gens A) (MvPolynomial.X i))
-      rw [Algebra.TensorProduct.includeLeft_apply]
+      exact (Algebra.TensorProduct.includeLeft_apply _).symm
   -- `aux_00r0` kills `I_B`, so it descends to `Ψ : S_B → T`.
   have haux_ker : ∀ q ∈ targetIdeal c n gens B, aux_00r0 q = 0 := by
     have hle : targetIdeal c n gens B ≤ RingHom.ker aux_00r0 := by
@@ -564,26 +551,21 @@ theorem baseChange_bijective {R : Type u} [CommRing R] {c : Finset R} {n : ℕ}
       rintro _ ⟨p, hp, rfl⟩
       rw [Finset.mem_coe] at hp
       change aux_00r0 (liftPoly n B.val p) = 0
-      have hco :=
-        congrArg (fun (φ : MvPolynomial (Fin n) A.val →+* _) => φ (liftPoly n A.val p)) hβ
-      simp only [RingHom.comp_apply] at hco
+      -- `liftPoly B p` is `map (inclusion) (liftPoly A p)`, which `hβ` sends to
+      -- `includeLeft (mk_A (liftPoly A p)) = 0`.
+      rw [← liftPoly_map_inclusion n h p (fun m => coeff_mem_of_coeffsIn hc A hp m)]
       have hmem : liftPoly n A.val p ∈ targetIdeal c n gens A :=
         Ideal.subset_span ⟨p, hp, rfl⟩
-      calc aux_00r0 (liftPoly n B.val p)
-          = aux_00r0 (MvPolynomial.map (Subalgebra.inclusion h).toRingHom
-              (liftPoly n A.val p)) := by
-            rw [← liftPoly_map_inclusion n h p (fun m => coeff_mem_of_coeffsIn hc A hp m)]
-        _ = Algebra.TensorProduct.includeLeft
-              (Ideal.Quotient.mk (targetIdeal c n gens A) (liftPoly n A.val p)) := hco
-        _ = 0 := by
-            rw [Ideal.Quotient.eq_zero_iff_mem.mpr hmem]; exact map_zero _
+      refine (RingHom.congr_fun hβ (liftPoly n A.val p)).trans ?_
+      rw [RingHom.comp_apply]
+      exact (congrArg _ (Ideal.Quotient.eq_zero_iff_mem.mpr hmem)).trans (map_zero _)
     intro q hq
     rw [← RingHom.mem_ker]; exact hle hq
-  set Ψ : (targetSystem hc).R B →+* TensorProduct ((sourceSystem R c).R A) ((targetSystem hc).R A)
+  let Ψ : (targetSystem hc).R B →+* TensorProduct ((sourceSystem R c).R A) ((targetSystem hc).R A)
       ((sourceSystem R c).R B) :=
-    Ideal.Quotient.lift (targetIdeal c n gens B) aux_00r0 haux_ker with hΨ
-  have hΨ_mk : ∀ q, Ψ (Ideal.Quotient.mk (targetIdeal c n gens B) q) = aux_00r0 q := by
-    intro q; rw [hΨ]; exact Ideal.Quotient.lift_mk _ _ _
+    Ideal.Quotient.lift (targetIdeal c n gens B) aux_00r0 haux_ker
+  have hΨ_mk : ∀ q, Ψ (Ideal.Quotient.mk (targetIdeal c n gens B) q) = aux_00r0 q :=
+    fun _ => Ideal.Quotient.lift_mk _ _ _
   -- `Φ` applied to a pure tensor.
   have hΦ_tmul : ∀ (s : (targetSystem hc).R A) (r : (sourceSystem R c).R B),
       Φ (s ⊗ₜ[(sourceSystem R c).R A] r) = (targetTrans hc h s) * (targetPsi c n gens B r) := by
@@ -611,15 +593,14 @@ theorem baseChange_bijective {R : Type u} [CommRing R] {c : Finset R} {n : ℕ}
         (I := targetIdeal c n gens A) s
       congr 1
       · -- Ψ (Φ (mk_A qa ⊗ 1)) = mk_A qa ⊗ 1
-        rw [hΦ_tmul]
-        rw [show (targetPsi c n gens B) (1 : (sourceSystem R c).R B) = 1 from map_one _, mul_one]
-        rw [targetTrans_mk hc h qa, hΨ_mk]
-        have hco := congrArg (fun (φ : MvPolynomial (Fin n) A.val →+* _) => φ qa) hβ
-        simp only [RingHom.comp_apply] at hco
-        exact hco.trans (Algebra.TensorProduct.includeLeft_apply _)
+        rw [hΦ_tmul, map_one, mul_one, targetTrans_mk hc h qa, hΨ_mk]
+        exact (RingHom.congr_fun hβ qa).trans
+          (Algebra.TensorProduct.includeLeft_apply (R := (sourceSystem R c).R A)
+            (S := (sourceSystem R c).R A) (A := (targetSystem hc).R A)
+            (B := (sourceSystem R c).R B) _)
       · -- Ψ (Φ (1 ⊗ r)) = 1 ⊗ r
-        rw [hΦ_tmul]
-        rw [show (targetTrans hc h) (1 : (targetSystem hc).R A) = 1 from map_one _, one_mul]
+        rw [hΦ_tmul, show (targetTrans hc h) (1 : (targetSystem hc).R A) = 1 from map_one _,
+          one_mul]
         change Ψ (Ideal.Quotient.mk (targetIdeal c n gens B) (MvPolynomial.C r)) = _
         rw [hΨ_mk]; exact haux_C r
   · -- RightInverse Ψ Φ : ∀ y : S_B, Φ (Ψ y) = y
@@ -630,17 +611,14 @@ theorem baseChange_bijective {R : Type u} [CommRing R] {c : Finset R} {n : ℕ}
     have hring : Φ.comp aux_00r0 = Ideal.Quotient.mk (targetIdeal c n gens B) := by
       apply MvPolynomial.ringHom_ext
       · intro b
-        rw [RingHom.comp_apply, haux_C, hΦ_tmul]
-        rw [show (targetTrans hc h) (1 : (targetSystem hc).R A) = 1 from map_one _, one_mul]
+        rw [RingHom.comp_apply, haux_C, hΦ_tmul,
+          show (targetTrans hc h) (1 : (targetSystem hc).R A) = 1 from map_one _, one_mul]
         rfl
       · intro i
-        rw [RingHom.comp_apply, haux_X, hXim, hΦ_tmul]
-        rw [show (targetPsi c n gens B) (1 : (sourceSystem R c).R B) = 1 from map_one _, mul_one]
-        rw [targetTrans_mk hc h (MvPolynomial.X i), MvPolynomial.map_X]
+        rw [RingHom.comp_apply, haux_X, hXim, hΦ_tmul, map_one, mul_one,
+          targetTrans_mk hc h (MvPolynomial.X i), MvPolynomial.map_X]
         rfl
-    have := congrArg (fun (φ : MvPolynomial (Fin n) ((sourceSystem R c).R B) →+* _) => φ q) hring
-    simp only [RingHom.comp_apply] at this
-    exact this
+    exact RingHom.congr_fun hring q
 
 /-- Helper for the injectivity direction of `targetColimitEquiv`: if a class
 `mk q` in `S_A` is sent to `0` by the component map `g ∘ (map A.subtype)`, then its
@@ -653,8 +631,8 @@ theorem targetColimit_ι_eq_zero {R S : Type u} [CommRing R] [CommRing S]
     (hc : CoeffsIn c n gens)
     (g : MvPolynomial (Fin n) R →+* S)
     (hker : RingHom.ker g = Ideal.span (gens : Set (MvPolynomial (Fin n) R)))
-    (A : FGSubalg R c) (q : MvPolynomial (Fin n) A.1)
-    (hq : g (MvPolynomial.map A.1.subtype q) = 0) :
+    (A : FGSubalg R c) (q : MvPolynomial (Fin n) A.val)
+    (hq : g (MvPolynomial.map A.val.subtype q) = 0) :
     (targetSystem hc).ι A (Ideal.Quotient.mk (targetIdeal c n gens A) q) = 0 := by
   classical
   -- `map A.subtype q ∈ ker g = span gens`, so it is a finite combination of gens.

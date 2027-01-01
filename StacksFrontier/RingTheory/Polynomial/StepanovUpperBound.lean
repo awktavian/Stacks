@@ -49,7 +49,7 @@ noncomputable def twistedDerivative (u : PowerSeries K) : PowerSeries K →ₗ[K
 /-- The `j`-th iterate of `G ↦ u * G'` is the `j`-th power of `twistedDerivative u`. -/
 theorem iterate_twistedDerivative (u : PowerSeries K) (j : ℕ) (G : PowerSeries K) :
     (fun G => u * PowerSeries.derivative (R := K) G)^[j] G = (twistedDerivative u ^ j) G := by
-  rw [Module.End.pow_apply]; rfl
+  rw [pow_apply_eq_iterate]; rfl
 
 variable (p : ℕ) [Fact p.Prime] [CharP K p] [PerfectRing K p]
 
@@ -180,8 +180,8 @@ theorem eq_zero_of_sum_smul_monomialXY_eq_zero' {ι : Type*} [Fintype ι] {f : �
     (h : ∑ i, c i • (monomialXY (f i) : K[X][Y]) = 0) (i : ι) : c i = 0 := by
   classical
   have := congrArg (fun g : K[X][Y] => (g.coeff (f i).2).coeff (f i).1) h
-  simp only [finsetSum_coeff, coeff_smul, smul_eq_mul, coeff_coeff_monomialXY, Prod.mk.eta,
-    mul_ite, mul_one, mul_zero, Polynomial.coeff_zero] at this
+  simp only [finsetSum_coeff, AddMonoidAlgebra.coeff_smul_apply, smul_eq_mul,
+    coeff_coeff_monomialXY, Prod.mk.eta, mul_ite, mul_one, mul_zero, Polynomial.coeff_zero] at this
   rwa [Finset.sum_eq_single i (fun j _ hj => ite_eq_right (hf.ne hj)) (by simp),
     ite_eq_left rfl] at this
 
@@ -240,7 +240,7 @@ theorem injective_val_prod {A m : ℕ} :
 /-- The exponents of a `monoFin` monomial satisfy `i + w j ≤ A + w (m - 1)`. -/
 private theorem fin_add_mul_le {A m : ℕ} (w : ℕ) (x : Fin (A + 1) × Fin m) :
     (x.1 : ℕ) + w * (x.2 : ℕ) ≤ A + w * (m - 1) := by
-  have := x.1.2; have := x.2.2
+  have := x.1.isLt; have := x.2.isLt
   have : w * (x.2 : ℕ) ≤ w * (m - 1) := Nat.mul_le_mul_left _ (by omega)
   omega
 
@@ -250,8 +250,9 @@ private theorem degree_lt_and_weightedDegreeLE_of_mem_span_monoFin {A m : ℕ} (
     {h : K[X][Y]}
     (hh : h ∈ Submodule.span K (Set.range fun x : Fin (A + 1) × Fin m => (monoFin x : K[X][Y]))) :
     h.degree < m ∧ WeightedDegreeLE w (A + w * (m - 1)) h :=
-  degree_lt_and_weightedDegreeLE_of_mem_span (f := fun x : Fin (A + 1) × Fin m => (x.1.1, x.2.1))
-    (fun x => ⟨x.2.2, fin_add_mul_le w x⟩) hh
+  degree_lt_and_weightedDegreeLE_of_mem_span (f :=
+      fun x : Fin (A + 1) × Fin m => (x.1.val, x.2.val))
+    (fun x => ⟨x.2.isLt, fin_add_mul_le w x⟩) hh
 
 /-- The polynomial `Xⁱ Rʲ D^{m-1-j}`, whose value at a twisted Frobenius point `P` is
 `D(P)^{m-1} (Xⁱ Yʲ)(P)^q`. -/
@@ -303,7 +304,7 @@ theorem exists_auxiliary {Ψ R D : K[X][Y]} (hΨ : Ψ.Monic) {m w r : ℕ} (hm :
       WeightedDegreeLE.monomialXY (fin_add_mul_le w x.2)
     have h2 := (WeightedDegreeLE.iterate_curveDeriv hΨw h1 j).pow (p ^ a)
     have h3 := WeightedDegreeLE.frobModel (K := K) hR hD (m := m) (x := ((x.1.1 : ℕ), (x.1.2 : ℕ)))
-      x.1.2.2 (A := aW) (by have := x.1.1.2; simp only; omega)
+      x.1.2.isLt (A := aW) (by have := x.1.1.isLt; simp only; omega)
     refine (h2.mul h3).mono (Nat.add_le_add_right (Nat.mul_le_mul_left _ ?_) _)
     exact Nat.add_le_add_left (Nat.mul_le_mul_right _ (by omega)) _
   have hmem : ∀ j < k, ∀ d, Lj j d ∈ M := by
@@ -316,7 +317,7 @@ theorem exists_auxiliary {Ψ R D : K[X][Y]} (hΨ : Ψ.Monic) {m w r : ℕ} (hm :
     have hΨ1 : Ψ ≠ 1 := fun h => by rw [h, natDegree_one] at hm; omega
     exact (natDegree_modByMonic_lt _ hΨ hΨ1).trans_eq hm
   let L : ((Fin (aW + 1) × Fin m) × (Fin (aV + 1) × Fin m) → K) →ₗ[K] (Fin k → M) :=
-    LinearMap.pi fun j => (Lj j).codRestrict M (hmem j j.2)
+    LinearMap.pi fun j => (Lj j).codRestrict M (hmem j j.isLt)
   have hfin : Module.finrank K (Fin k → M) <
       Module.finrank K ((Fin (aW + 1) × Fin m) × (Fin (aV + 1) × Fin m) → K) := by
     rw [Module.finrank_pi_fintype, Module.finrank_fintype_fun_eq_card]
@@ -351,8 +352,8 @@ theorem exists_auxiliary {Ψ R D : K[X][Y]} (hΨ : Ψ.Monic) {m w r : ℕ} (hm :
     rw [show (∑ x, d x • vec j x) = ∑ ι, ∑ β, d (ι, β) • vec j (ι, β) from
       Fintype.sum_prod_type _]
     refine Finset.sum_congr rfl fun ι _ => ?_
-    simp only [v, vec, ← Module.End.coe_pow, map_sum, map_smul, sum_pow_char_pow, smul_pow, hfr,
-      Finset.sum_mul, smul_mul_assoc]
+    simp only [v, vec, ← FunLike.coe_pow_eq_iterate, map_sum, map_smul, sum_pow_char_pow, smul_pow,
+      hfr, Finset.sum_mul, smul_mul_assoc]
 
 
 /-- **The auxiliary function is nonzero on the curve.** If the `v ι` lie in the span of the
@@ -460,7 +461,7 @@ theorem card_mul_le_of_stepanov [IsAlgClosed K] {Ψ R D : K[X][Y]} (hΨ : Ψ.Mon
     refine le_order_branchEval_sum_mul_pow p (hβf P hP).1 hβ h1 v (fun ι => monoFin ι)
       (fun ι => frobModel R D m ((ι.1 : ℕ), (ι.2 : ℕ))) hk hkq
       (lam := D.evalEval P.1 P.2 ^ (m - 1)) (pow_ne_zero _ hD0) (fun ι => ?_) (fun j hj => ?_)
-    · have hl : (ι.2 : ℕ) + (m - 1 - ι.2) = m - 1 := by have := ι.2.2; omega
+    · have hl : (ι.2 : ℕ) + (m - 1 - ι.2) = m - 1 := by have := ι.2.isLt; omega
       simp only [frobModel, monoFin, monomialXY, evalEval_mul, evalEval_pow, evalEval_C,
         eval_pow, eval_X, evalEval_X, ← hRD, mul_pow, ← pow_mul]
       have hD' : D.evalEval P.1 P.2 ^ (m - 1) =

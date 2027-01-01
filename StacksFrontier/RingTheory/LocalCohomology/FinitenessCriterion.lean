@@ -122,7 +122,8 @@ tag as formalized from a statement that assumes it. The same holds for the 0AW8 
 which is conditional on the Tag 0EI1 predicate; the other half of 0AW8, the equivalence of (2) and
 (3), is proved unconditionally on
 `Stacks.LocalCohomology.exists_annihilator_iff_exists_power_annihilator` in
-`StacksFrontier/RingTheory/LocalCohomology/AnnihilatorPower.lean`, and carries the tag there. Tag 0EFC
+`StacksFrontier/RingTheory/LocalCohomology/AnnihilatorPower.lean`, and carries the tag there.
+Tag 0EFC
 is proved here, but only from the Tag 0EHZ predicate, which is unproved, so it carries no attribute
 either.
 
@@ -206,7 +207,7 @@ private theorem finite_homology_singleFunctor
       have hzD : Limits.IsZero ((DerivedCategory.homologyFunctor
           (ModuleCat.{max u v} A) i).obj ((DerivedCategory.singleFunctor
             (ModuleCat.{max u v} A) 0).obj M)) := by
-        show Limits.IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{max u v} A) i).obj
+        change Limits.IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{max u v} A) i).obj
           (DerivedCategory.Q.obj ((CochainComplex.singleFunctor (ModuleCat.{max u v} A) 0).obj M)))
         exact (HomologicalComplex.isZero_single_obj_homology
           (ComplexShape.up ℤ) 0 M i hi).of_iso ((DerivedCategory.homologyFunctorFactors
@@ -302,7 +303,7 @@ def AnnihilatorDepthCriterion (A : Type u) [CommRing A] [IsNoetherianRing A] : P
 
 /-- A natural number is smaller than `⊤` in the extended integers. -/
 public theorem eint_natCast_lt_top (n : ℕ) : ((n : ℤ) : EInt) < ⊤ := by
-  show (WithBot.some (WithTop.some (n : ℤ))) < (WithBot.some (⊤ : WithTop ℤ))
+  change (WithBot.some (WithTop.some (n : ℤ))) < (WithBot.some (⊤ : WithTop ℤ))
   exact (WithBot.coe_lt_coe).2 (WithTop.coe_lt_top _)
 
 private theorem depth_add_height_iff_eint (s : ℕ) (d h : ℕ∞) :
@@ -313,7 +314,7 @@ private theorem depth_add_height_iff_eint (s : ℕ) (d h : ℕ∞) :
   case coe.coe d h =>
     dsimp [Stacks.Algebraization.enatToEInt, Stacks.Algebraization.krullDimToEInt,
       WithBotTop.coe]
-    show (s : ℕ∞) < d + h ↔ ((d + h : ℤ) : EInt) > ((s : ℤ) : EInt)
+    change (s : ℕ∞) < d + h ↔ ((d + h : ℤ) : EInt) > ((s : ℤ) : EInt)
     simp only [WithBotTop.coe_lt_coe]
     norm_cast
   all_goals exact ⟨fun _ => eint_natCast_lt_top s, fun _ => by simp⟩
@@ -420,7 +421,7 @@ theorem exists_specialization_into_stableUnderSpecialization
   · intro x y hxy hx
     rw [Set.mem_singleton_iff] at hx ⊢
     subst hx
-    exact (PrimeSpectrum.ext (hmax.eq_of_le y.2.1
+    exact (PrimeSpectrum.ext (hmax.eq_of_le y.isPrime.ne_top'
       ((PrimeSpectrum.le_iff_specializes _ _).2 hxy))).symm
   · rw [Set.mem_singleton_iff]
     intro h
@@ -441,11 +442,11 @@ noncomputable def localizedComplex
   have : Limits.PreservesFiniteLimits F :=
     extendScalars_preservesFiniteLimits_of_flat' _
       (RingHom.flat_algebraMap_iff.mpr inferInstance)
-  refine ⟨F.mapDerivedCategory.obj K.1, ?_⟩
-  obtain ⟨n, hn⟩ := K.2
+  refine ⟨F.mapDerivedCategory.obj K.obj, ?_⟩
+  obtain ⟨n, hn⟩ := K.property
   exact ⟨n, (DerivedCategory.isGE_iff _ n).2 fun i hi =>
-    (F.map_isZero ((DerivedCategory.isGE_iff K.1 n).1 hn i hi)).of_iso
-      ((StacksDraft.PseudoCoherence.mapDerivedCategoryHomologyIso F i).app K.1)⟩
+    (F.map_isZero ((DerivedCategory.isGE_iff K.obj n).1 hn i hi)).of_iso
+      ((StacksDraft.PseudoCoherence.mapDerivedCategoryHomologyIso F i).app K.obj)⟩
 
 /-- **Stacks 0EHZ**, as a predicate on the base ring.
 
@@ -573,7 +574,7 @@ private theorem isGE_derivedSectionsWithSupportInPlus
     (K : DerivedCategory.Plus (ModuleCat.{max u v} A)) [K.IsGE 0] :
     ((derivedSectionsWithSupportInPlus.{u, v} A T).obj K).IsGE 0 := by
   have : EnoughInjectives (ModuleCat.{max u v} A) := ModuleCat.enoughInjectives A
-  show ((sectionsWithSupportInFunctor.{u, v} A T).rightDerivedFunctorPlus.obj K).IsGE 0
+  change ((sectionsWithSupportInFunctor.{u, v} A T).rightDerivedFunctorPlus.obj K).IsGE 0
   exact Functor.isGE_rightDerivedFunctorPlus_obj _ K 0
 
 /-- The derived depth is infinite when the local cohomology vanishes in every degree. -/
@@ -694,8 +695,8 @@ private theorem moduleDepth_eq_plusDepth_single_unconditional
   · exact moduleDepth_eq_plusDepth_single.{u, v} R (maximalIdeal R) M hIM
   · have hIeq : (maximalIdeal R) • (⊤ : Submodule R M) = ⊤ := not_not.mp hIM
     have htopbot : (⊤ : Submodule R M) = ⊥ :=
-      Submodule.eq_bot_of_le_smul_of_le_jacobson_bot (maximalIdeal R) ⊤
-        Module.Finite.fg_top (by rw [hIeq]) (IsLocalRing.maximalIdeal_le_jacobson ⊥)
+      Submodule.eq_bot_of_le_smul_of_le_jacobson (maximalIdeal R) ⊤
+        Module.Finite.fg_top (by rw [hIeq]) (IsLocalRing.ringJacobson_eq_maximalIdeal R).ge
     have hsub : Subsingleton (M : Type (max u v)) := by
       refine ⟨fun x y => ?_⟩
       have hx : ∀ z : (M : Type (max u v)), z = 0 := by
@@ -713,16 +714,6 @@ private theorem moduleDepth_eq_plusDepth_single_unconditional
       let F := sectionsWithSupportInFunctor.{u, v} R
         (PrimeSpectrum.zeroLocus ((maximalIdeal R) : Set R))
       have : EnoughInjectives (ModuleCat.{max u v} R) := ModuleCat.enoughInjectives R
-      let : F.rightDerivedFunctorPlus.CommShift ℤ :=
-        Functor.IsRightDerivedFunctor.commShift _ F.rightDerivedFunctorPlusUnit
-          (HomotopyCategory.Plus.quasiIso _) ℤ
-      let : NatTrans.CommShift F.rightDerivedFunctorPlusUnit ℤ :=
-        Functor.IsRightDerivedFunctor.natTrans_commShift F.rightDerivedFunctorPlus
-          F.rightDerivedFunctorPlusUnit (HomotopyCategory.Plus.quasiIso _) ℤ
-      have : F.rightDerivedFunctorPlus.IsTriangulated :=
-        Functor.isTriangulated_of_isRightDerivedFunctor_mapHomotopyCategoryPlus F
-          F.rightDerivedFunctorPlus F.rightDerivedFunctorPlusUnit
-      have : F.rightDerivedFunctorPlus.Additive := inferInstance
       exact (DerivedCategory.Plus.homologyFunctor (ModuleCat.{max u v} R) i).map_isZero
         (F.rightDerivedFunctorPlus.map_isZero hK)
     have hdep := plusDepth_eq_top_of_isZero.{u, v} R (maximalIdeal R) K hLC

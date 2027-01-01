@@ -211,7 +211,7 @@ theorem exists_smul_mem_of_vecMap_mem_span (ψ : B →+* V) (hψ : Function.Inje
     ∃ s : R, s ≠ 0 ∧ algebraMap R B s • v ∈ N := by
   classical
   obtain ⟨t, f, g, hfg⟩ := Submodule.mem_span_set'.mp hv
-  choose w hwN hw using fun i => (g i).2
+  choose w hwN hw using fun i => (g i).property
   obtain ⟨s, hs0, hq⟩ := hclear t f
   choose q hqf using hq
   refine ⟨s, hs0, ?_⟩
@@ -290,7 +290,7 @@ theorem exists_saturating_family (Z : Submodule W (Fin r → W)) :
   refine ⟨m, k, hk ▸ hZL, fun v hv => ?_, hk ▸ hflat⟩
   rw [hk] at hv
   obtain ⟨α, hα⟩ := Submodule.mem_comap.mp hv
-  refine ⟨(α : V), nonZeroDivisors.ne_zero α.2, ?_⟩
+  refine ⟨(α : V), nonZeroDivisors.ne_zero α.property, ?_⟩
   have h0 : algebraMap V W (α : V) • Z.mkQ v = 0 := by
     rw [algebraMap_smul]
     exact hα
@@ -331,7 +331,7 @@ theorem vecMap_image_freeBaseChange_image :
       freeBaseChange (MvPolynomial (Fin n) R) (MvPolynomial (Fin n) V) r ''
         (Z : Set (Fin r → MvPolynomial (Fin n) R)) := by
   rw [Set.image_image]
-  exact Set.image_congr' (fun z => vecMap_freeBaseChange ψ hψalg z)
+  exact Set.image_congr' rfl (fun z => vecMap_freeBaseChange ψ hψalg z)
 
 include hψalg in
 /-- The base-changed relations over `B` are carried into the base-changed relations over `V`. -/
@@ -637,7 +637,7 @@ theorem exists_chart_relations (hdom : Dominates R A) (hm : IsLocalRing.maximalI
     obtain ⟨b, y, hy⟩ := IsLocalization.exists_integer_multiple (nonZeroDivisors R) (S := K)
       ((α : valRing A) : K)
     have hbK : algebraMap R K (b : R) ≠ 0 := fun h =>
-      nonZeroDivisors.ne_zero b.2 (IsFractionRing.to_map_eq_zero_iff.mp h)
+      nonZeroDivisors.ne_zero b.property (IsFractionRing.to_map_eq_zero_iff.mp h)
     have hαK : ((α : valRing A) : K) ≠ 0 := fun h => hα0 (Subtype.ext h)
     have hyK : algebraMap R K y = algebraMap R K (b : R) * ((α : valRing A) : K) := by
       rw [hy, Algebra.smul_def]

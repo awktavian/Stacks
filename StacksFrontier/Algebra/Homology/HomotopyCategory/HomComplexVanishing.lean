@@ -120,7 +120,6 @@ theorem acyclic_homComplex_of_mappingCone {A B : CochainComplex C ℤ} (f : A �
     (HomotopyCategory.mappingCone_triangleh_distinguished f) φ (hA n _)
   have hg0 : g = 0 := hcone n g
   rw [hg, hg0, comp_zero]
-  rfl
 
 /-- **The move in the target variable**: the Hom complex into the mapping cone of a morphism of
 cochain complexes is acyclic as soon as the Hom complexes into its source and into its target
@@ -142,7 +141,6 @@ theorem acyclic_homComplex_mappingCone (Z : CochainComplex C ℤ) {A B : Cochain
       (HomotopyCategory.mappingCone_triangleh_distinguished q) n) φ hzero
   have hg0 : g = 0 := hB n g
   rw [hg, hg0, zero_comp]
-  rfl
 
 end CochainComplex
 

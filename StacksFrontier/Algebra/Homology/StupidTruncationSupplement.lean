@@ -11,8 +11,6 @@ For an additive functor `Φ` and a map of complexes `κ : Φ K ⟶ L`, the induc
 
 ## Main definitions
 
-* `StacksDraft.StupidTruncation.isIso_ιStupidTrunc`: the inclusion of the stupid truncation of a
-  complex already strictly supported on the embedding is an isomorphism.
 * `StacksDraft.StupidTruncation.stupidTruncGEMapOfHom`: the map `Φ(σ^{≥a}K) ⟶ σ^{≥a}L`.
 * `StacksDraft.StupidTruncation.stupidTruncGEShortComplexMapOfHom`: the morphism of short
   complexes it induces.
@@ -23,29 +21,6 @@ For an additive functor `Φ` and a map of complexes `κ : Φ K ⟶ L`, the induc
 open CategoryTheory CategoryTheory.Limits
 
 namespace StacksDraft.StupidTruncation
-
-section Inclusion
-
-open HomologicalComplex ComplexShape
-
-variable {A : Type*} [Category* A] [HasZeroMorphisms A] [HasZeroObject A]
-  {ι ι' : Type*} {c : ComplexShape ι} {c' : ComplexShape ι'}
-  (K : HomologicalComplex A c') (e : c.Embedding c')
-
-/-- The inclusion of the stupid truncation of a complex which is already strictly supported on
-`e` is an isomorphism. -/
-instance isIso_ιStupidTrunc [e.IsTruncGE] [K.IsStrictlySupported e] : IsIso (ιStupidTrunc K e) := by
-  have : ∀ i', IsIso ((ιStupidTrunc K e).f i') := fun i' => by
-    by_cases hi' : ∃ i, e.f i = i'
-    · obtain ⟨i, hi⟩ := hi'
-      exact isIso_ιStupidTrunc_f K e hi
-    · exact IsZero.isIso (K.isZero_stupidTrunc_X e i' (by simpa using hi'))
-        (K.isZero_X_of_isStrictlySupported e i' (by simpa using hi')) _
-  exact HomologicalComplex.Hom.isIso_of_components _
-
-end Inclusion
-
-attribute [local instance] mono_ιStupidTrunc
 
 section Functoriality
 

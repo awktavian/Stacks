@@ -109,7 +109,7 @@ private theorem enat_eq_of_add_eq {X : ℕ∞} {a b : ℕ} (h : X + a = ((a + b 
   induction X using ENat.recTopCoe with
   | top =>
     rw [top_add] at h
-    exact absurd h.symm (ENat.coe_ne_top _)
+    exact absurd h.symm (ENat.natCast_ne_top _)
   | coe x =>
     norm_cast at h ⊢
     omega
@@ -197,7 +197,7 @@ private theorem le_of_length_quotient_le {I I' : Ideal R} (h : I ≤ I')
   intro x hx
   have hmem : (Submodule.Quotient.mk x : R ⧸ I) ∈ LinearMap.ker g := by
     rw [LinearMap.mem_ker]
-    show (Submodule.Quotient.mk x : R ⧸ I') = 0
+    change (Submodule.Quotient.mk x : R ⧸ I') = 0
     rw [Submodule.Quotient.mk_eq_zero]
     exact hx
   have h0 : (⟨_, hmem⟩ : LinearMap.ker g) = 0 := Subsingleton.elim _ _
@@ -272,8 +272,8 @@ theorem IsGorensteinLocalRing.le_two_of_length_quotient_pow_succ_of_infinite
   -- `C` is Artinian, so `ℓ(C) = e`
   have : IsArtinianRing C :=
     isArtinianRing_iff_krullDimLE_zero.mpr (Ring.krullDimLE_iff.mpr (by simp [hdimC']))
-  obtain ⟨K, hK⟩ := IsArtinianRing.isNilpotent_jacobson_bot (R := C)
-  rw [jacobson_eq_maximalIdeal ⊥ bot_ne_top] at hK
+  obtain ⟨K, hK⟩ := IsArtinianRing.isNilpotent_jacobson C
+  rw [ringJacobson_eq_maximalIdeal] at hK
   have hlenC : Module.length C C = (e : ℕ∞) := by
     let n := max (max (N₁ + 1) N₂) K
     have hz : maximalIdeal C ^ (n + 1) = ⊥ := by

@@ -102,7 +102,7 @@ variable {R S : Type u} [CommRing R] [CommRing S]
 def mvPolynomialFinOneAlgEquivPolynomial (R : Type u) [CommRing R] :
     MvPolynomial (Fin 1) R ≃ₐ[R] Polynomial R :=
   (MvPolynomial.renameEquiv R (Equiv.equivPUnit (Fin 1) : Fin 1 ≃ PUnit.{1})).trans
-    (MvPolynomial.pUnitAlgEquiv R)
+    (MvPolynomial.uniqueAlgEquiv R PUnit.{1})
 
 /-- The element `f · x₀ - 1` of the polynomial algebra in one variable: the generator of the
 kernel of the presentation of `R_f`. -/
@@ -140,7 +140,7 @@ theorem awayGenerator_eq_zero_of_mul_eq_zero (f : R) (r : MvPolynomial (Fin 1) R
       | succ m ih =>
         rw [← h3]
         simp [Polynomial.coeff_C_mul, Polynomial.coeff_mul_X, ih]
-    exact Polynomial.ext fun n => by simp [hq n]
+    exact AddMonoidAlgebra.ext (Finsupp.ext fun n => by simp [hq n])
   simpa using e.injective (by rw [h2, map_zero])
 
 variable [Algebra R S]

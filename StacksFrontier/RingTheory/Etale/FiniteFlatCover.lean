@@ -798,7 +798,7 @@ private lemma exists_isLocalHom_comp_eq {T : Type*} [CommRing T] {S : Type*} [Co
     have hmem : (y : T) ∈ Ideal.comap χ (maximalIdeal A) :=
       Ideal.mem_comap.2 ((mem_maximalIdeal _).2 h)
     rw [hχ] at hmem
-    exact y.2 hmem
+    exact y.property hmem
   refine ⟨IsLocalization.lift hunit, ⟨fun z hz => ?_⟩, IsLocalization.lift_comp hunit⟩
   obtain ⟨⟨a, s⟩, rfl⟩ := IsLocalization.mk'_surjective q.primeCompl z
   have hz' : IsUnit (IsLocalization.lift hunit (IsLocalization.mk' S a s)) := hz

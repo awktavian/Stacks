@@ -212,7 +212,7 @@ direct sum of localizations of the ring. -/
 theorem cechTerm_flat {A : Type u} [CommRing A] {r : ℕ}
     (f : Fin r → A) (p : ℕ) : Module.Flat A (Cech.cechTerm f (ULift.{v} A) p) := by
   have (s : {s : Finset (Fin r) // s.card = p}) :
-      Module.Flat A (Cech.cechMod f (ULift.{v} A) s.1) := localized_flat (Cech.cechSub f s.1)
+      Module.Flat A (Cech.cechMod f (ULift.{v} A) s.val) := localized_flat (Cech.cechSub f s.val)
   unfold Cech.cechTerm
   infer_instance
 

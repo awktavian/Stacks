@@ -127,7 +127,7 @@ private lemma topologicalKrullDimAt_eq_zero_of_isOpen_singleton (x : X) (h : IsO
   obtain ⟨⟨U, hxU, hU, hdim⟩, hle⟩ := topologicalKrullDimAt_isLeast X x
   refine le_antisymm ?_ ?_
   · have : Nonempty ↥({x} : Set X) := ⟨⟨x, rfl⟩⟩
-    have : Subsingleton ↥({x} : Set X) := ⟨fun a b ↦ Subtype.ext (a.2.trans b.2.symm)⟩
+    have : Subsingleton ↥({x} : Set X) := ⟨fun a b ↦ Subtype.ext (a.property.trans b.property.symm)⟩
     exact (hle ⟨{x}, rfl, h, rfl⟩).trans topologicalKrullDim_eq_zero_of_subsingleton.le
   · have : Nonempty ↥U := ⟨⟨x, hxU⟩⟩
     exact hdim ▸ Order.krullDim_nonneg
@@ -451,7 +451,7 @@ private theorem PrimeSpectrum.discreteTopology_of_isJacobsonRing_of_finite_maxim
     DiscreteTopology (PrimeSpectrum R) := by
   rw [PrimeSpectrum.discreteTopology_iff_finite_isMaximal_and_sInf_le_nilradical]
   refine ⟨Finite.of_injective (fun I : {I : Ideal R | I.IsMaximal} ↦
-    (⟨I.1, I.2⟩ : MaximalSpectrum R))
+    (⟨I.val, I.property⟩ : MaximalSpectrum R))
     fun I J h ↦ Subtype.ext (congrArg MaximalSpectrum.asIdeal h), ?_⟩
   rw [← Ring.jacobson_eq_sInf_isMaximal, Ring.jacobson_eq_nilradical_of_isJacobsonRing]
 

@@ -104,7 +104,7 @@ theorem rTensor_subtype_smul_top_eq_zero :
     (I • ⊤ : Submodule R M).subtype.rTensor P = 0 := by
   refine TensorProduct.ext' fun z p => ?_
   simp only [LinearMap.rTensor_tmul, Submodule.subtype_apply, LinearMap.zero_apply]
-  refine Submodule.smul_induction_on (p := fun w : M => w ⊗ₜ[R] p = 0) z.2 ?_ ?_
+  refine Submodule.smul_induction_on (p := fun w : M => w ⊗ₜ[R] p = 0) z.property ?_ ?_
   · intro a ha m _
     rw [TensorProduct.smul_tmul, hP a ha p, TensorProduct.tmul_zero]
   · intro u v hu hv
@@ -249,7 +249,7 @@ theorem universallyInjectivePoly_iff_mapQSMulTop_of_isNilpotent [Module.Flat R M
   · intro hbar
     refine Module.Flat.universallyInjectivePoly_of_annihilated_of_isNilpotent f hI
       fun P _ _ hkill => ?_
-    have hT : Module.IsTorsionBySet R P (I : Set R) := fun {x} {a} => hkill a a.2 x
+    have hT : Module.IsTorsionBySet R P (I : Set R) := fun {x} {a} => hkill a a.property x
     let _ : Module (R ⧸ I) P := hT.module
     have _ : IsScalarTower R (R ⧸ I) P := hT.isScalarTower
     exact (injective_rTensor_iff_injective_rTensor_mapQSMulTop I P f).mpr (hbar P)

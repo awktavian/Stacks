@@ -319,7 +319,7 @@ private lemma map_dpow_eq_primeGamma {A B : Type*} [CommRing A] [CommRing B]
     (n : ℕ) (z : B) (hz : z ∈ J) :
     f (D.dpow n z) = primeGamma p hp hA δ n ⟨f z, hf z hz⟩ := by
   induction n using Nat.strong_induction_on generalizing z with
-  | h n ih =>
+  | ind n ih =>
     by_cases hn0 : n = 0
     · subst n
       simp [D.dpow_zero hz, primeGamma]

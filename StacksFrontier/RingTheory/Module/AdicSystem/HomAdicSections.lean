@@ -195,8 +195,8 @@ def adicCompletionSuccSectionsEquiv (X : Type*) [AddCommGroup X] [Module A X] :
     { x : ∀ n : ℕ, X ⧸ I ^ n • (⊤ : Submodule A X) //
         ∀ n : ℕ, AdicCompletion.transitionMap I X (Nat.le_succ n) (x (n + 1)) = x n } ≃
       AdicCompletion I X where
-  toFun x := ⟨x.1, fun h => transitionMap_apply_of_le I X x.1 x.2 h⟩
-  invFun a := ⟨a.1, fun n => a.2 (Nat.le_succ n)⟩
+  toFun x := ⟨x.val, fun h => transitionMap_apply_of_le I X x.val x.property h⟩
+  invFun a := ⟨a.val, fun n => a.property (Nat.le_succ n)⟩
   left_inv _ := rfl
   right_inv _ := rfl
 
@@ -204,7 +204,7 @@ def adicCompletionSuccSectionsEquiv (X : Type*) [AddCommGroup X] [Module A X] :
 theorem eval_adicCompletionSuccSectionsEquiv (X : Type*) [AddCommGroup X] [Module A X]
     (x : { x : ∀ n : ℕ, X ⧸ I ^ n • (⊤ : Submodule A X) //
         ∀ n : ℕ, AdicCompletion.transitionMap I X (Nat.le_succ n) (x (n + 1)) = x n }) (n : ℕ) :
-    AdicCompletion.eval I X n (adicCompletionSuccSectionsEquiv I X x) = x.1 n := rfl
+    AdicCompletion.eval I X n (adicCompletionSuccSectionsEquiv I X x) = x.val n := rfl
 
 /-- **A linear equivalence carrying `I ^ k` times the whole module to `I ^ k` times the whole
 module intertwines the transition maps of the two adic quotient towers.**  Both transition maps
@@ -255,7 +255,7 @@ theorem homAdicComparisonSectionsMap_apply
     (x : { x : ∀ n : ℕ, (P →ₗ[A] Q) ⧸ I ^ (n + 1) • (⊤ : Submodule A (P →ₗ[A] Q)) //
         ∀ n : ℕ, AdicCompletion.transitionMap I (P →ₗ[A] Q) (Nat.le_succ (n + 1)) (x (n + 1)) =
           x n }) (n : ℕ) :
-    (homAdicComparisonSectionsMap I P Q x).1 n = homAdicComparison I P Q (n + 1) (x.1 n) := rfl
+    (homAdicComparisonSectionsMap I P Q x).val n = homAdicComparison I P Q (n + 1) (x.val n) := rfl
 
 /-- **The adic comparison for the module of homomorphisms is a bijection on the inverse
 limits:**
@@ -278,7 +278,7 @@ theorem bijective_homAdicComparisonSectionsMap [IsNoetherianRing A] [Module.Fini
             (Q ⧸ I ^ n • (⊤ : Submodule A Q)) //
           ∀ n : ℕ, homTransition n (x (n + 1)) = x n } ≃ AdicCompletion I (P →ₗ[A] Q),
       ∀ x (n : ℕ),
-        comparison n (AdicCompletion.eval I (P →ₗ[A] Q) n (eTgt x)) = x.1 n :=
+        comparison n (AdicCompletion.eval I (P →ₗ[A] Q) n (eTgt x)) = x.val n :=
     ⟨(Stacks.ProZero.towerSectionsLimitEquiv
         (fun n => ModuleCat.of A ((P ⧸ I ^ n • (⊤ : Submodule A P)) →ₗ[A]
           (Q ⧸ I ^ n • (⊤ : Submodule A Q))))
@@ -293,11 +293,11 @@ theorem bijective_homAdicComparisonSectionsMap [IsNoetherianRing A] [Module.Fini
       { x : ∀ n : ℕ, (P →ₗ[A] Q) ⧸ I ^ (n + 1) • (⊤ : Submodule A (P →ₗ[A] Q)) //
           ∀ n : ℕ, AdicCompletion.transitionMap I (P →ₗ[A] Q) (Nat.le_succ (n + 1)) (x (n + 1)) =
             x n } ≃ AdicCompletion I (P →ₗ[A] Q),
-      ∀ x (n : ℕ), AdicCompletion.eval I (P →ₗ[A] Q) (n + 1) (eSrc x) = x.1 n :=
+      ∀ x (n : ℕ), AdicCompletion.eval I (P →ₗ[A] Q) (n + 1) (eSrc x) = x.val n :=
     ⟨(Stacks.SuccTower.sectionsShift fun n x =>
         AdicCompletion.transitionMap I (P →ₗ[A] Q) (Nat.le_succ n) x).symm.trans
       (adicCompletionSuccSectionsEquiv I (P →ₗ[A] Q)),
-      fun x n => x.2 n⟩
+      fun x n => x.property n⟩
   -- the comparison is therefore a bijection on the compatible sequences, at the shifted indexing
   obtain ⟨Λ, hΛ⟩ : ∃ Λ : { x : ∀ n : ℕ, (P →ₗ[A] Q) ⧸ I ^ (n + 1) • (⊤ : Submodule A (P →ₗ[A] Q))
         // ∀ n : ℕ, AdicCompletion.transitionMap I (P →ₗ[A] Q) (Nat.le_succ (n + 1)) (x (n + 1)) =
@@ -305,7 +305,7 @@ theorem bijective_homAdicComparisonSectionsMap [IsNoetherianRing A] [Module.Fini
       { y : ∀ n : ℕ, (P ⧸ I ^ (n + 1) • (⊤ : Submodule A P)) →ₗ[A]
             (Q ⧸ I ^ (n + 1) • (⊤ : Submodule A Q)) //
           ∀ n : ℕ, homTransition (n + 1) (y (n + 1)) = y n },
-      ∀ x (n : ℕ), (Λ x).1 n = comparison (n + 1) (x.1 n) := by
+      ∀ x (n : ℕ), (Λ x).val n = comparison (n + 1) (x.val n) := by
     refine ⟨eSrc.trans (eTgt.symm.trans
       (Stacks.SuccTower.sectionsShift fun n x => homTransition n x)), fun x n => ?_⟩
     rw [Equiv.trans_apply, Equiv.trans_apply, Stacks.SuccTower.sectionsShift_apply,
@@ -317,8 +317,8 @@ theorem bijective_homAdicComparisonSectionsMap [IsNoetherianRing A] [Module.Fini
           ∀ n : ℕ, homTransition (n + 1) (y (n + 1)) = y n } ≃
       { y : ∀ n : ℕ, P →ₗ[A] (Q ⧸ I ^ (n + 1) • (⊤ : Submodule A Q)) //
           ∀ n : ℕ, homAdicTargetTransition I P Q n (y (n + 1)) = y n },
-      ∀ y (n : ℕ), (cb y).1 n = quotientSourceHomEquiv I P (n + 1) _
-        (smul_eq_zero_quotient_pow_smul_top I Q (n + 1)) (y.1 n) :=
+      ∀ y (n : ℕ), (cb y).val n = quotientSourceHomEquiv I P (n + 1) _
+        (smul_eq_zero_quotient_pow_smul_top I Q (n + 1)) (y.val n) :=
     ⟨Stacks.SuccTower.sectionsCongr (fun n y => homTransition (n + 1) y)
       (fun n y => homAdicTargetTransition I P Q n y)
       (fun n => quotientSourceHomEquiv I P (n + 1) _
@@ -329,7 +329,7 @@ theorem bijective_homAdicComparisonSectionsMap [IsNoetherianRing A] [Module.Fini
     refine Subtype.ext (funext fun n => ?_)
     rw [Equiv.trans_apply, hcb, hΛ, homAdicComparisonSectionsMap_apply]
     obtain ⟨f, hf⟩ := Submodule.Quotient.mk_surjective
-      (I ^ (n + 1) • (⊤ : Submodule A (P →ₗ[A] Q))) (x.1 n)
+      (I ^ (n + 1) • (⊤ : Submodule A (P →ₗ[A] Q))) (x.val n)
     rw [← hf]
     exact LinearMap.ext fun m => (hc3 (n + 1) f m).symm
   rw [key]

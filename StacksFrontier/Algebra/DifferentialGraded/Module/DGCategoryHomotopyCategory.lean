@@ -73,7 +73,7 @@ theorem cocycleOfHom_homotopic {L M : DifferentialGradedModule A} {f g : Hom L M
   refine ⟨homotopyToHomogeneousMap A H, ?_⟩
   apply Subtype.ext
   ext x
-  change f.toFun x - g.toFun x = (homogeneousMapDifferential A (homotopyToHomogeneousMap A H)).1 x
+  change f.toFun x - g.toFun x = (homogeneousMapDifferential A (homotopyToHomogeneousMap A H)).val x
   simpa [homogeneousMapDifferential_val, DifferentialGraded.gradedSign,
     homotopyToHomogeneousMap] using H.homotopy_eq x
 
@@ -86,19 +86,19 @@ theorem homOfCocycle_homotopic {L M : DifferentialGradedModule A}
   rcases h with ⟨k, hk⟩
   refine ⟨{
     toLinearMap :=
-      { toFun := k.1
-        map_add' := k.1.map_add
+      { toFun := k.val
+        map_add' := k.val.map_add
         map_smul' := by
           intro a x
-          simpa using k.2.2 (MulOpposite.unop a) x }
+          simpa using k.property.2 (MulOpposite.unop a) x }
     map_grading := ?_
     homotopy_eq := ?_ }⟩
   · intro i x hx
-    simpa [sub_eq_add_neg] using k.2.1 i x hx
+    simpa [sub_eq_add_neg] using k.property.1 i x hx
   · intro x
     have heq := LinearMap.congr_fun (congrArg Subtype.val hk) x
-    change c.1.1 x - d.1.1 x =
-      ((dgCategory A).d' (show (-1 : ℤ) + 1 = 0 by omega) k).1 x at heq
+    change c.val.val x - d.val.val x =
+      ((dgCategory A).d' (show (-1 : ℤ) + 1 = 0 by omega) k).val x at heq
     simp only [DGCategory.d', dgCategory_d_val, DifferentialGraded.gradedSign,
       LinearMap.sub_apply, LinearMap.comp_apply] at heq
     simpa [homOfCocycle, sub_eq_add_neg, add_comm, add_left_comm, add_assoc] using heq
@@ -124,7 +124,7 @@ noncomputable def homotopyCategoryHomEquiv (L M : DifferentialGradedModule A) :
 homogeneous map with the same underlying linear map. -/
 @[stacks 09LC "homotopy_category"]
 theorem homotopyCategoryHomEquiv_map (L M : DifferentialGradedModule A) (f : Hom L M) :
-    ∃ c : (dgCategory A).Cocycle L M, c.1.1 = f.toFun ∧
+    ∃ c : (dgCategory A).Cocycle L M, c.val.val = f.toFun ∧
       homotopyCategoryHomEquiv A L M ((toHomotopyCategory A).map f) = Quotient.mk _ c :=
   ⟨cocycleOfHom A f, rfl, rfl⟩
 

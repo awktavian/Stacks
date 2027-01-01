@@ -51,7 +51,7 @@ theorem exists_etale_faithfullyFlat_lift (hA : Function.Surjective (algebraMap A
       have h2 : x ^ 2 = 0 := by
         have hmem : x ^ 2 ∈ RingHom.ker (algebraMap A' A) ^ 2 := Ideal.pow_mem_pow hx 2
         rwa [hI, Ideal.mem_bot] at hmem
-      exact P.2.mem_of_pow_mem 2 (h2 ▸ P.asIdeal.zero_mem)
+      exact P.isPrime.mem_of_pow_mem 2 (h2 ▸ P.asIdeal.zero_mem)
     let P₀ : Ideal A := P.asIdeal.map (algebraMap A' A)
     have hP₀ : P₀.IsPrime := Ideal.map_isPrime_of_surjective hA hIP
     have hcomapP₀ : P₀.comap (algebraMap A' A) = P.asIdeal := by

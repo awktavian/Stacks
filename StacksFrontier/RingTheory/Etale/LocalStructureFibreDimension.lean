@@ -94,9 +94,9 @@ private lemma isOpen_singleton_of_topologicalKrullDimAt_eq_zero {R D : Type*} [C
   let e := PrimeSpectrum.preimageHomeomorphFiber R D ⟨p, hp⟩
   let y := e.symm x
   let qPair := (PrimeSpectrum.primesOverOrderIsoFiber R D p).symm x
-  let qD : Ideal D := qPair.1
-  have hqD : qD.IsPrime := qPair.2.1
-  have : qD.LiesOver p := qPair.2.2
+  let qD : Ideal D := qPair.val
+  have hqD : qD.IsPrime := qPair.property.1
+  have : qD.LiesOver p := qPair.property.2
   let : Algebra (Localization.AtPrime p) (Localization.AtPrime qD) :=
     Localization.AtPrime.algebraOfLiesOver p qD
   let y0 : ↥(PrimeSpectrum.comap (algebraMap R D) ⁻¹' {⟨p, hp⟩}) :=
@@ -162,9 +162,9 @@ private lemma positive_dim_of_no_quasiFiniteAt {R A : Type*} [CommRing R] [CommR
       (iSup_topologicalKrullDim_eq_of_isGenericPoint hZ hxgen).trans hZdim
   have hopenx := isOpen_singleton_of_topologicalKrullDimAt_eq_zero p x hdimx
   let qPair := (PrimeSpectrum.primesOverOrderIsoFiber R (Localization.Away a) p).symm x
-  let qD : Ideal (Localization.Away a) := qPair.1
-  have : qD.IsPrime := qPair.2.1
-  have : qD.LiesOver p := qPair.2.2
+  let qD : Ideal (Localization.Away a) := qPair.val
+  have : qD.IsPrime := qPair.property.1
+  have : qD.LiesOver p := qPair.property.2
   let : Algebra (Localization.AtPrime p) (Localization.AtPrime qD) :=
     Localization.AtPrime.algebraOfLiesOver p qD
   have hqfF : Algebra.QuasiFiniteAt p.ResidueField x.asIdeal :=

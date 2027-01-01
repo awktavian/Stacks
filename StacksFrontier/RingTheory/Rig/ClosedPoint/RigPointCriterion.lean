@@ -159,13 +159,13 @@ public lemma isClosedPointAway_iff_isMaximalAmongPrimesAvoiding
     intro x hx
     rw [closure_subtype] at hx
     simp only [Set.image_singleton, PrimeSpectrum.closure_singleton, mem_zeroLocus] at hx
-    have hxp : q ≤ x.1.asIdeal := SetLike.coe_subset_coe.1 hx
-    have hxi : ¬ I ≤ x.1.asIdeal := by
-      have hxU : x.1 ∈ (zeroLocus (I : Set A))ᶜ := x.2
+    have hxp : q ≤ x.val.asIdeal := SetLike.coe_subset_coe.1 hx
+    have hxi : ¬ I ≤ x.val.asIdeal := by
+      have hxU : x.val ∈ (zeroLocus (I : Set A))ᶜ := x.property
       rw [Set.mem_compl_iff, mem_zeroLocus] at hxU
       exact fun hi => hxU (SetLike.coe_subset_coe.2 hi)
     rw [Set.mem_singleton_iff]
-    exact Subtype.ext (PrimeSpectrum.ext (hmax x.1.asIdeal x.1.2 hxp hxi))
+    exact Subtype.ext (PrimeSpectrum.ext (hmax x.val.asIdeal x.val.isPrime hxp hxi))
 
 private lemma isMaximalAmongPrimesAvoiding_congr_radical
     {A : Type*} [CommRing A] (I J q : Ideal A) [hq : q.IsPrime]
@@ -280,14 +280,14 @@ private lemma isAdicComplete_map_quotient {A : Type*} [CommRing A]
   let : CompleteSpace (A ⧸ q) :=
     QuotientAddGroup.completeSpace_right A q.toAddSubgroup
   have hJ : IsAdic (I.map (Ideal.Quotient.mk q)) := isAdic_map_quotient I q hI
-  have hJjac : I.map (Ideal.Quotient.mk q) ≤ (⊥ : Ideal (A ⧸ q)).jacobson := by
+  have hJjac : I.map (Ideal.Quotient.mk q) ≤ Ring.jacobson (A ⧸ q) := by
     intro x hx
     obtain ⟨a, ha, rfl⟩ :=
       (Ideal.mem_map_iff_of_surjective _ Ideal.Quotient.mk_surjective).mp hx
-    rw [Ideal.mem_jacobson_bot]
+    rw [Ring.mem_jacobson_iff]
     intro b
     obtain ⟨b, rfl⟩ := Ideal.Quotient.mk_surjective b
-    have hu := (Ideal.mem_jacobson_bot.mp (IsAdicComplete.le_jacobson_bot I ha)) b
+    have hu := (Ring.mem_jacobson_iff.mp (IsAdicComplete.le_jacobson I ha)) b
     exact hu.map (Ideal.Quotient.mk q)
   have hSep : IsHausdorff (I.map (Ideal.Quotient.mk q)) (A ⧸ q) :=
     IsHausdorff.of_le_jacobson _ _ hJjac
@@ -300,8 +300,7 @@ private lemma isAdicComplete_map_quotient {A : Type*} [CommRing A]
 /-- An ideal of an adically complete ring lies in every maximal ideal. -/
 private lemma le_of_isAdicComplete_of_isMaximal {R : Type*} [CommRing R] (J M : Ideal R)
     [IsAdicComplete J R] [M.IsMaximal] : J ≤ M :=
-  (IsAdicComplete.le_jacobson_bot J).trans
-    (Ideal.jacobson_bot.trans_le (Ring.jacobson_le_of_isMaximal M))
+  (IsAdicComplete.le_jacobson J).trans (Ring.jacobson_le_of_isMaximal M)
 
 /-- The image of an ideal `I` in `A ⧸ q` is zero if and only if `I ≤ q`. -/
 private lemma map_quotient_eq_bot_iff {A : Type*} [CommRing A] {I q : Ideal A} :
@@ -353,12 +352,12 @@ private lemma complete_one_dimensional_domain_is_local {S : Type*} [CommRing S]
     rw [← hrange]
     rw [← Set.image_univ]
     exact Set.Finite.image f Set.finite_univ
-  have hVmax (x : V) : x.1.asIdeal.IsMaximal :=
-    hmax _ x.1.2 ((mem_zeroLocus _ _).1 x.2)
+  have hVmax (x : V) : x.val.asIdeal.IsMaximal :=
+    hmax _ x.val.isPrime ((mem_zeroLocus _ _).1 x.property)
   let : Finite V := hfinite.to_subtype
   let : T1Space V := ⟨fun x => by
     rw [isClosed_induced_iff]
-    refine ⟨{x.1}, (PrimeSpectrum.isClosed_singleton_iff_isMaximal x.1).2 (hVmax x), ?_⟩
+    refine ⟨{x.val}, (PrimeSpectrum.isClosed_singleton_iff_isMaximal x.val).2 (hVmax x), ?_⟩
     ext y
     simp only [Set.mem_preimage, Set.mem_singleton_iff]
     exact Subtype.ext_iff.symm⟩
@@ -377,7 +376,7 @@ private lemma complete_one_dimensional_domain_is_local {S : Type*} [CommRing S]
     let x : V := ⟨⟨M, hM.isPrime⟩, le_of_isAdicComplete_of_isMaximal J M⟩
     let y : V := ⟨⟨N, hN.isPrime⟩, le_of_isAdicComplete_of_isMaximal J N⟩
     have hxy : x = y := Subsingleton.elim x y
-    exact (congrArg (fun z : V => z.1.asIdeal) hxy).symm
+    exact (congrArg (fun z : V => z.val.asIdeal) hxy).symm
   let hlocal : IsLocalRing S := IsLocalRing.of_unique_max_ideal hunique
   let := hlocal
   have hJle : J ≤ IsLocalRing.maximalIdeal S := le_of_isAdicComplete_of_isMaximal J _

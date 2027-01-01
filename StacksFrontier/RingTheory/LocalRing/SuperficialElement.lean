@@ -117,11 +117,11 @@ private theorem coe_mono (n : ℕ) (c : A) (hc : c ∈ maximalIdeal A ^ n) :
   rfl
 
 private theorem coeff_mem (f : Rees A) (n : ℕ) : (f : A[X]).coeff n ∈ maximalIdeal A ^ n :=
-  (mem_reesAlgebra_iff _ _).mp f.2 n
+  (mem_reesAlgebra_iff _ _).mp f.property n
 
 /-- The irrelevant ideal `R₊ = (𝔪 t)` of the Rees algebra. -/
 private def irrelevant : Ideal (Rees A) :=
-  Ideal.span (Set.range fun c : maximalIdeal A => mono 1 c.1 (by simp))
+  Ideal.span (Set.range fun c : maximalIdeal A => mono 1 c.val (by simp))
 
 /-- A monomial of degree `n` lies in the `n`-th power of the irrelevant ideal. -/
 private theorem mono_mem_irrelevant_pow (n : ℕ) (c : A) (hc : c ∈ maximalIdeal A ^ n) :
@@ -249,7 +249,7 @@ private theorem exists_mem_pow_of_mono_mem_sat :
 /-- Some `c t` avoids each associated prime of `R / 𝔞^sat`. -/
 private theorem exists_mono_notMem {P : Ideal (Rees A)}
     (hP : P ∈ associatedPrimes (Rees A) (Rees A ⧸ (sat : Submodule (Rees A) (Rees A)))) :
-    ∃ c : maximalIdeal A, mono 1 c.1 (by simp) ∉ P := by
+    ∃ c : maximalIdeal A, mono 1 c.val (by simp) ∉ P := by
   obtain ⟨hprime, x, hx⟩ := (isAssociatedPrime_iff).mp hP
   obtain ⟨x, rfl⟩ := Submodule.Quotient.mk_surjective _ x
   have hcol : ∀ r : Rees A, r ∈ P ↔ r * x ∈ sat := fun r => by
@@ -274,7 +274,7 @@ theorem exists_mem_maximalIdeal_forall_mul_mem_pow_imp_mem_pow [IsNoetherianRing
         r ∈ maximalIdeal A ^ (n + 1) := by
   classical
   let ℓ : maximalIdeal A →ₗ[A] Rees A :=
-    { toFun := fun c => mono 1 c.1 (by simp)
+    { toFun := fun c => mono 1 c.val (by simp)
       map_add' := fun c d => Subtype.ext (by simp [coe_mono])
       map_smul' := fun a c => Subtype.ext (by
         simp [coe_mono, Algebra.smul_def, Polynomial.C_mul_monomial]) }
@@ -297,15 +297,15 @@ theorem exists_mem_maximalIdeal_forall_mul_mem_pow_imp_mem_pow [IsNoetherianRing
         intro x hx
         have : (⟨x, hx⟩ : maximalIdeal A) ∈ p (Sum.inr P) := htop ▸ Submodule.mem_top
         simpa [p, pow_two, smul_eq_mul] using this
-      exact Submodule.le_of_le_smul_of_le_jacobson_bot (IsNoetherian.noetherian _)
-        (maximalIdeal_le_jacobson _) hle
+      exact Submodule.le_of_le_smul_of_le_jacobson (IsNoetherian.noetherian _)
+        (ringJacobson_eq_maximalIdeal A).ge hle
   have hcov := Submodule.iUnion_ne_univ_of_isLocalRing hp
   obtain ⟨b, hb⟩ : ∃ b : maximalIdeal A, b ∉ ⋃ i ∈ Qs.disjSum Ps, (p i : Set (maximalIdeal A)) := by
     by_contra! h
     exact hcov (Set.eq_univ_of_forall h)
   simp only [Set.mem_iUnion, SetLike.mem_coe, not_exists] at hb
   obtain ⟨N₀, hN₀⟩ := exists_mem_pow_of_mono_mem_sat (A := A)
-  refine ⟨b.1, b.2, fun P hP hbP => ?_, N₀, fun n hn r hr hbr => ?_⟩
+  refine ⟨b.val, b.property, fun P hP hbP => ?_, N₀, fun n hn r hr hbr => ?_⟩
   · exact hb (Sum.inr P) (Finset.inr_mem_disjSum.mpr hP)
       (Submodule.mem_comap.mpr (Ideal.mem_sup_left hbP))
   · -- `b t` is a nonzerodivisor on `R / 𝔞^sat`
@@ -323,9 +323,9 @@ theorem exists_mem_maximalIdeal_forall_mul_mem_pow_imp_mem_pow [IsNoetherianRing
       exact hb (Sum.inl Q) (Finset.inl_mem_disjSum.mpr ((Set.Finite.mem_toFinset _).mpr hQ)) hbQ
     have hprod : ℓ b * mono n r hr ∈ sat := by
       refine fib_le_sat fun j => ?_
-      have hc : ((ℓ b * mono n r hr : Rees A) : A[X]) = monomial (1 + n) (b.1 * r) := by
+      have hc : ((ℓ b * mono n r hr : Rees A) : A[X]) = monomial (1 + n) (b.val * r) := by
         simp [ℓ, coe_mono, monomial_mul_monomial]
-      rw [hc, coeff_monomial]
+      rw [hc, coeff_monomial_apply]
       split_ifs with hj
       · subst hj
         rwa [show 1 + n + 1 = n + 2 by omega]

@@ -63,8 +63,8 @@ lemma map_congr {a' : K₁ ⟶ K₂} {b' : L₁ ⟶ L₂} (ha : a = a') (hb : b 
 /-- The first component of the morphism of mapping cones induced by a commutative square is the
 first component composed with the map of sources. -/
 lemma map_f_fst_v (n : ℤ) :
-    (map φ₁ φ₂ a b comm).f n ≫ (fst φ₂).1.v n (n + 1) rfl =
-      (fst φ₁).1.v n (n + 1) rfl ≫ a.f (n + 1) := by
+    (map φ₁ φ₂ a b comm).f n ≫ (fst φ₂).val.v n (n + 1) rfl =
+      (fst φ₁).val.v n (n + 1) rfl ≫ a.f (n + 1) := by
   apply ext_from φ₁ (n + 1) n rfl <;> simp [map]
 
 /-- The canonical morphism into a mapping cone commutes with the morphism of mapping cones

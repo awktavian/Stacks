@@ -154,7 +154,7 @@ lemma isHomOfDeg_sum {ι : Type*} (t : Finset ι) (s : ℕ) (f : ι → reesAlge
 lemma IsHomOfDeg.coeff_zero {s : ℕ} {f : reesAlgebra I} (hf : IsHomOfDeg s f) (hs : 0 < s) :
     (f : A[X]).coeff 0 = 0 := by
   obtain ⟨a, ha⟩ := hf
-  rw [ha, coeff_monomial, ite_eq_right (by omega)]
+  rw [ha, coeff_monomial_apply, ite_eq_right (by omega)]
 
 /-- **Homogeneous prime avoidance.** If none of finitely many primes of the Rees algebra contains
 every homogeneous element of degree one, some homogeneous element of positive degree lies in
@@ -279,7 +279,7 @@ lemma homIdeal_le {𝔪 : Ideal A} {Q : Ideal (reesAlgebra I)}
     homIdeal I 𝔪 ≤ Q := by
   intro f hf
   have hspan : Ideal.span {f : reesAlgebra I | IsHomOfDeg 1 f} ≤ Q := Ideal.span_le.mpr h1
-  have hcoeff : ∀ n, (f : A[X]).coeff n ∈ I ^ n := (mem_reesAlgebra_iff I _).mp f.2
+  have hcoeff : ∀ n, (f : A[X]).coeff n ∈ I ^ n := (mem_reesAlgebra_iff I _).mp f.property
   have hsum : f = ∑ n ∈ Finset.range ((f : A[X]).natDegree + 1),
       (⟨monomial n ((f : A[X]).coeff n), reesAlgebra.monomial_mem.mpr (hcoeff n)⟩ :
         reesAlgebra I) := by
@@ -319,7 +319,7 @@ noncomputable def quotientMap (I 𝔭 : Ideal A) :
       intro n
       simp only [RingHom.comp_apply, AlgHom.toRingHom_eq_coe, RingHom.coe_coe,
         Subalgebra.coe_val, coe_mapRingHom, coeff_map, ← Ideal.map_pow]
-      exact Ideal.mem_map_of_mem _ ((mem_reesAlgebra_iff I _).mp f.2 n)
+      exact Ideal.mem_map_of_mem _ ((mem_reesAlgebra_iff I _).mp f.property n)
 
 /-- `quotientMap I 𝔭` reduces the coefficients of a polynomial modulo `𝔭`. -/
 lemma coe_quotientMap (𝔭 : Ideal A) (f : reesAlgebra I) :
@@ -403,7 +403,7 @@ theorem chainBound_map_maximalIdeal [IsNoetherianRing A] [IsLocalRing A]
     have hN : homIdeal I 𝔪 ≤ p.head.asIdeal := homIdeal_le hhead fun f ⟨a, ha⟩ ↦ by
       apply hker
       have haI : a ∈ I := by
-        have := (mem_reesAlgebra_iff I _).mp f.2 1
+        have := (mem_reesAlgebra_iff I _).mp f.property 1
         simpa [ha] using this
       rw [RingHom.mem_ker]
       apply Subtype.ext
@@ -529,7 +529,7 @@ def coeffIdeal (I 𝔪 J : Ideal A) (s : ℕ) : Ideal (reesAlgebra I) where
     rw [smul_eq_mul, MulMemClass.coe_mul, coeff_mul]
     refine Ideal.sum_mem _ fun x hx ↦ ?_
     rw [Finset.mem_antidiagonal] at hx
-    have hc : (c : A[X]).coeff x.1 ∈ I ^ x.1 := (mem_reesAlgebra_iff I _).mp c.2 x.1
+    have hc : (c : A[X]).coeff x.1 ∈ I ^ x.1 := (mem_reesAlgebra_iff I _).mp c.property x.1
     have hle : I ^ x.1 * (𝔪 * I ^ x.2 ⊔ J * I ^ (x.2 - s)) ≤ 𝔪 * I ^ n ⊔ J * I ^ (n - s) := by
       rw [Ideal.mul_sup]
       refine sup_le_sup (le_of_eq ?_) ?_
@@ -593,7 +593,7 @@ theorem exists_pow_le_span_mul_pow [IsNoetherianRing A] [IsLocalRing A]
     rwa [Nat.mul_div_cancel' (Finset.dvd_prod_of_mem s (Finset.mem_univ i))] at this
   choose x hx using hy'
   have hxI : ∀ i, x i ∈ I ^ S := fun i ↦ by
-    have := (mem_reesAlgebra_iff I _).mp (y i ^ (S / s i)).2 S
+    have := (mem_reesAlgebra_iff I _).mp (y i ^ (S / s i)).property S
     simpa [hx i] using this
   set J := Ideal.span (Set.range x)
   set 𝔞 := 𝔪.map (algebraMap A (reesAlgebra I)) ⊔
@@ -617,7 +617,7 @@ theorem exists_pow_le_span_mul_pow [IsNoetherianRing A] [IsLocalRing A]
         simpa using ha
       · simp [coeff_C, hn.ne']
     · rintro _ ⟨i, rfl⟩ n
-      rw [hx i, coeff_monomial]
+      rw [hx i, coeff_monomial_apply]
       split_ifs with h
       · subst h
         refine Ideal.mem_sup_right ?_
@@ -626,8 +626,8 @@ theorem exists_pow_le_span_mul_pow [IsNoetherianRing A] [IsLocalRing A]
       · exact zero_mem _
   obtain ⟨N, hN⟩ := exists_pow_mul_mem_of_chainBound_zero h𝔞N hb'
   refine ⟨S, hS, x, hxI, N, fun n hn ↦ ?_⟩
-  refine Submodule.le_of_le_smul_of_le_jacobson_bot (IsNoetherian.noetherian _)
-    (IsLocalRing.maximalIdeal_le_jacobson ⊥) ?_
+  refine Submodule.le_of_le_smul_of_le_jacobson (IsNoetherian.noetherian _)
+    (IsLocalRing.ringJacobson_eq_maximalIdeal A).ge ?_
   intro a ha
   obtain ⟨g, hg, hga⟩ := exists_mem_pow_span_isHomOfDeg_one n ha
   have hgN : g ∈ homIdeal I 𝔪 ^ N := by

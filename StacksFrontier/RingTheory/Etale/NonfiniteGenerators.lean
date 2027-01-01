@@ -287,7 +287,7 @@ private theorem exists_p_divisible_tilt_leadingCoeff
         MvPolynomial.C a := by
   classical
   have hsupp : g.support.Nonempty :=
-    Finset.nonempty_iff_ne_empty.2 fun h => hg (MvPolynomial.support_eq_empty.mp h)
+    Finset.ne_empty_iff_nonempty.1 fun h => hg (MvPolynomial.support_eq_empty.mp h)
   obtain ⟨e, he0, he1, hinj⟩ := supporting_lemma_normalized n g.support
   let L : ℕ := (g.support.sup fun ν => ν 0) + 1
   let M : ℕ := p * L
@@ -731,7 +731,7 @@ theorem exists_etalePresentation_nonfiniteGeneratorNumber_eq_zero
             algebraMap ((MvPolynomial (Fin n) k) ⧸ I) B (Ideal.Quotient.mk I f) := by
     intro m
     induction m using Nat.strong_induction_on with
-    | h m ih =>
+    | ind m ih =>
       intro ψ hψ τ hτ hcomm hmeasure
       by_cases hm : m = 0
       · exact ⟨ψ, hψ, hmeasure.trans hm, τ, hτ, hcomm⟩

@@ -196,7 +196,7 @@ private lemma algebraMap_atPrime_ne_zero_of_mem_nonZeroDivisors (p : Ideal R) [p
   intro h
   rw [IsLocalization.map_eq_zero_iff p.primeCompl] at h
   obtain ⟨s, hs⟩ := h
-  exact s.2 (((mem_nonZeroDivisors_iff.mp hx).2 _ hs) ▸ p.zero_mem)
+  exact s.property (((mem_nonZeroDivisors_iff.mp hx).2 _ hs) ▸ p.zero_mem)
 
 omit [Nontrivial R] in
 /-- **Condition (2)(a) is inherited by localizations.** If `I(A)` contains a nonzerodivisor then
@@ -236,8 +236,8 @@ private lemma eq_zero_of_forall_associatedPrimes_exists_mul_eq_zero {x : R}
   refine zero_at_ass_zero R R (a₁ := x) (a₂ := 0) ?_
   rw [map_zero]
   funext p
-  have := p.2.isPrime
-  obtain ⟨s, hs, hsx⟩ := h p.1 p.2
+  have := p.property.isPrime
+  obtain ⟨s, hs, hsx⟩ := h p.val p.property
   simp only [assMap, LinearMap.pi_apply, LocalizedModule.mkLinearMap_apply, Pi.zero_apply]
   rw [show (0 : LocalizedModule p.val.primeCompl R) = LocalizedModule.mk 0 1 from
     (LocalizedModule.zero_mk 1).symm, LocalizedModule.mk_eq]
@@ -252,7 +252,7 @@ lemma eq_zero_of_forall_algebraMap_atPrime_eq_zero {x : R}
   have := hq.isPrime
   obtain ⟨s, hs⟩ :=
     (IsLocalization.map_eq_zero_iff q.primeCompl (Localization.AtPrime q) x).mp (h q hq)
-  exact ⟨s, s.2, hs⟩
+  exact ⟨s, s.property, hs⟩
 
 end Ass
 

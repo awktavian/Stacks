@@ -109,11 +109,6 @@ theorem isDomain_of_irreducible_map_residue (hp : p.Monic)
 
 /-! ### Freeness and the degree -/
 
-omit [IsDomain A] [IsDiscreteValuationRing A] in
-/-- `A[X] ⧸ (p)` is free over `A` on the power basis of the adjoined root. -/
-theorem free_of_monic (hp : p.Monic) : Module.Free A (AdjoinRoot p) :=
-  Module.Free.of_basis (AdjoinRoot.powerBasis' hp).basis
-
 omit [IsDiscreteValuationRing A] in
 /-- The rank of `A[X] ⧸ (p)` over `A` is the degree of `p`. -/
 theorem finrank_eq_natDegree (hp : p.Monic) :
@@ -182,7 +177,7 @@ theorem inertiaDeg_eq_natDegree (hp : p.Monic) (hirr : Irreducible (p.map (resid
   have hdvr := isDiscreteValuationRing hp hirr hd
   have hfs := faithfulSMul_of_monic_of_degree_pos hp (natDegree_pos_iff_degree_pos.mp hd)
   have hfin : Module.Finite A (AdjoinRoot p) := hp.finite_adjoinRoot
-  have hfree := free_of_monic (p := p) hp
+  have hfree := hp.free_adjoinRoot
   have hflat : Module.Flat A (AdjoinRoot p) := Module.Flat.of_free
   have hlh : IsLocalHom (algebraMap A (AdjoinRoot p)) := by
     rw [AdjoinRoot.algebraMap_eq]

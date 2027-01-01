@@ -1,5 +1,6 @@
 module
 
+public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.GradedAlgebraPieceTransport
 public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.GradedAlgebraSheafification
 public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.RingedToposModules
 public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.UngradedAlgebras
@@ -29,7 +30,7 @@ unit are induced by `(a ⊗ x) · (c ⊗ y) = ac ⊗ xy` and `1 ⊗ 1`.
 * `extendScalarsGradedAlgebra_piece`: the homogeneous pieces are the extensions of scalars of
   the original homogeneous pieces.
 * `extendScalarsGradedAlgebra_mul_unit`: the multiplication on the images of pure tensors under
-  the sheafification unit is the one induced by the original multiplication.
+  the unit of the sealed sheafification is the one induced by the original multiplication.
 * `extendScalarsGradedAlgebra_one_eval`: the unit is the image of `1 ⊗ 1`.
 * `extendScalarsGradedAlgebraFunctor_map_app`: the degreewise components of the extension of
   scalars of a homomorphism are the extensions of scalars of its degreewise components.
@@ -37,9 +38,18 @@ unit are induced by `(a ⊗ x) · (c ⊗ y) = ac ⊗ xy` and `1 ⊗ 1`.
 ## Implementation notes
 
 The construction is the sectionwise base change `changeOfRingsGradedAlgebra` followed by
-`Stacks.GradedAlgebra.sheafify` along the identity of the presheaf of rings underlying `O₂`.
-These are the two factors of `Stacks.Sheaves.RingedToposModules.extendScalars`, so the
-homogeneous pieces are equal to the extensions of scalars of the original pieces, by `rfl`.
+`Stacks.GradedAlgebra.sheafify` along the identity of the presheaf of rings underlying `O₂`,
+transported by `SheafOfModules.GradedAlgebra.ofPieceIso` along the degreewise components of
+`Stacks.Sheaves.RingedToposModules.extendScalarsIsoSheafification`.
+`Stacks.GradedAlgebra.sheafify` is built on Mathlib's `PresheafOfModules.sheafification`, whereas
+`Stacks.Sheaves.RingedToposModules.extendScalars` ends in the sealed
+`Stacks.SheafOfModules.Tensor.sheafification`; the transport is along the comparison of the two,
+and its pieces are the given family by definition, so the homogeneous pieces are equal to the
+extensions of scalars of the original pieces, by `rfl`. The multiplication and the unit are read
+on the unit of the sealed sheafification,
+`Stacks.Sheaves.RingedToposModules.commRingSheafificationAdjunction`, through the
+characterisations `Stacks.Sheaves.RingedToposModules.extendScalarsIsoSheafification_hom_app_unit`
+and `extendScalarsIsoSheafification_inv_app_unit` of the comparison.
 
 The associativity and unit laws of a graded algebra are heterogeneous equalities, because the
 two sides live in homogeneous pieces whose degrees agree only propositionally; `heq_cof_add`,
@@ -198,12 +208,18 @@ public noncomputable def forgetSheaf
 
 /-- Extension of scalars of a sheaf of graded algebras. The homogeneous pieces are the
 extensions of scalars of the original ones, and the multiplication and unit are induced by
-`(a ⊗ x) · (c ⊗ y) = ac ⊗ xy` and `1 ⊗ 1`. -/
+`(a ⊗ x) · (c ⊗ y) = ac ⊗ xy` and `1 ⊗ 1`.
+
+It is the sectionwise base change `changeOfRingsGradedAlgebra`, sheafified by
+`Stacks.GradedAlgebra.sheafify`, transported onto the extensions of scalars of the pieces along
+the components of `extendScalarsIsoSheafification`. -/
 public noncomputable def extendScalarsGradedAlgebra
     (B : SheafOfModules.GradedAlgebra.{w, w} (commRingSheaf J O₁ h₁)) :
     SheafOfModules.GradedAlgebra.{w, w} (commRingSheaf J O₂ h₂) :=
-  (changeOfRingsGradedAlgebra θ (forgetSheaf J h₁ B)).sheafify
-    (𝟙 (commRingSheaf J O₂ h₂).obj)
+  SheafOfModules.GradedAlgebra.ofPieceIso
+    ((changeOfRingsGradedAlgebra θ (forgetSheaf J h₁ B)).sheafify
+      (𝟙 (commRingSheaf J O₂ h₂).obj))
+    (fun n => (extendScalarsIsoSheafification θ J h₁ h₂).app (B.piece n))
 
 /-- The homogeneous pieces of the extended graded algebra are the extensions of scalars of the
 original homogeneous pieces. -/
@@ -212,39 +228,52 @@ public theorem extendScalarsGradedAlgebra_piece
     (extendScalarsGradedAlgebra θ J h₁ h₂ B).piece n =
       (extendScalars J θ h₁ h₂).obj (B.piece n) := rfl
 
-/-- The extension-of-scalars multiplication on the images of pure tensors under the
-sheafification unit. -/
+/-- The extension-of-scalars multiplication on the images of pure tensors under the unit of the
+sealed sheafification `Stacks.Sheaves.RingedToposModules.commRingSheafificationAdjunction`. -/
 public theorem extendScalarsGradedAlgebra_mul_unit
     (B : SheafOfModules.GradedAlgebra.{w, w} (commRingSheaf J O₁ h₁)) (i j : ℤ) (X : Cᵒᵖ) :
     letI := (θ.app X).hom.toAlgebra
     ∀ (a c : O₂.obj X) (x : (B.piece i).val.obj X) (y : (B.piece j).val.obj X),
       ((extendScalarsGradedAlgebra θ J h₁ h₂ B).mul i j).app X
           (PresheafOfModules.Hom.app
-            (PresheafOfModules.sheafifyUnit (𝟙 (commRingSheaf J O₂ h₂).obj)
+            ((commRingSheafificationAdjunction J O₂ h₂).unit.app
               ((changeOfRings θ).obj (B.piece i).val)) X (a ⊗ₜ[O₁.obj X] x))
           (PresheafOfModules.Hom.app
-            (PresheafOfModules.sheafifyUnit (𝟙 (commRingSheaf J O₂ h₂).obj)
+            ((commRingSheafificationAdjunction J O₂ h₂).unit.app
               ((changeOfRings θ).obj (B.piece j).val)) X (c ⊗ₜ[O₁.obj X] y)) =
         PresheafOfModules.Hom.app
-          (PresheafOfModules.sheafifyUnit (𝟙 (commRingSheaf J O₂ h₂).obj)
+          ((commRingSheafificationAdjunction J O₂ h₂).unit.app
             ((changeOfRings θ).obj (B.piece (i + j)).val)) X
           ((a * c) ⊗ₜ[O₁.obj X] ((B.mul i j).app X x y)) := by
   let := (θ.app X).hom.toAlgebra
   intro a c x y
+  refine (SheafOfModules.GradedAlgebra.ofPieceIso_mul_app _ _ i j X _ _).trans ?_
+  refine Eq.trans (congrArg (fun z => ((extendScalarsIsoSheafification θ J h₁ h₂).inv.app
+    (B.piece (i + j))).val.app X z) ?_)
+    (extendScalarsIsoSheafification_inv_app_unit θ J h₁ h₂ (B.piece (i + j)) X _)
+  refine (congrArg₂ (fun s t => (((changeOfRingsGradedAlgebra θ (forgetSheaf J h₁ B)).sheafify
+      (𝟙 (commRingSheaf J O₂ h₂).obj)).mul i j).app X s t)
+    (extendScalarsIsoSheafification_hom_app_unit θ J h₁ h₂ (B.piece i) X _)
+    (extendScalarsIsoSheafification_hom_app_unit θ J h₁ h₂ (B.piece j) X _)).trans ?_
   refine Eq.trans (Stacks.GradedAlgebra.sheafify_mul_unit
     (A := changeOfRingsGradedAlgebra θ (forgetSheaf J h₁ B))
     (𝟙 (commRingSheaf J O₂ h₂).obj) i j X _ _) ?_
   exact congrArg _ (cofBil_app_tmul θ (B.mul i j) X a c x y)
 
-/-- The extension-of-scalars unit is the image of `1 ⊗ 1` under the sheafification unit. -/
+/-- The extension-of-scalars unit is the image of `1 ⊗ 1` under the unit of the sealed
+sheafification `Stacks.Sheaves.RingedToposModules.commRingSheafificationAdjunction`. -/
 public theorem extendScalarsGradedAlgebra_one_eval
     (B : SheafOfModules.GradedAlgebra.{w, w} (commRingSheaf J O₁ h₁)) (X : Cᵒᵖ) :
     letI := (θ.app X).hom.toAlgebra
     (extendScalarsGradedAlgebra θ J h₁ h₂ B).one.eval X =
       PresheafOfModules.Hom.app
-        (PresheafOfModules.sheafifyUnit (𝟙 (commRingSheaf J O₂ h₂).obj)
+        ((commRingSheafificationAdjunction J O₂ h₂).unit.app
           ((changeOfRings θ).obj (B.piece 0).val)) X
-        ((1 : O₂.obj X) ⊗ₜ[O₁.obj X] B.one.eval X) := rfl
+        ((1 : O₂.obj X) ⊗ₜ[O₁.obj X] B.one.eval X) :=
+  letI := (θ.app X).hom.toAlgebra
+  (SheafOfModules.GradedAlgebra.ofPieceIso_one_eval _ _ X).trans
+    (extendScalarsIsoSheafification_inv_app_unit θ J h₁ h₂ (B.piece 0) X
+      ((1 : O₂.obj X) ⊗ₜ[O₁.obj X] B.one.eval X))
 
 /-! ### Extension of scalars as a functor of sheaves of graded algebras -/
 
@@ -253,15 +282,23 @@ section Map
 variable {A B : SheafOfModules.GradedAlgebra.{w, w} (commRingSheaf J O₁ h₁)}
 
 /-- Extension of scalars of a homomorphism of sheaves of graded algebras. Degreewise it is the
-extension of scalars of the degreewise morphism. -/
+extension of scalars of the degreewise morphism. It is the sheafification
+`Stacks.GradedAlgebra.sheafifyGradedHom` of the sectionwise base change of the homomorphism,
+transported along `extendScalarsIsoSheafification` by `SheafOfModules.GradedAlgebra.ofPieceIsoHom`;
+the transport is a homomorphism by naturality of that isomorphism. -/
 public noncomputable def extendScalarsGradedAlgebraHom (g : A ⟶ B) :
     extendScalarsGradedAlgebra θ J h₁ h₂ A ⟶ extendScalarsGradedAlgebra θ J h₁ h₂ B :=
-  (changeOfRingsGradedAlgebra θ (forgetSheaf J h₁ A)).sheafifyGradedHom
-    (𝟙 (commRingSheaf J O₂ h₂).obj)
-    (changeOfRingsGradedAlgebra θ (forgetSheaf J h₁ B))
-    (fun n => (changeOfRings θ).map (g.app n).val)
-    (fun i j X x y => cofApp_map θ (A.mul i j) (B.mul i j) (g.app i).val (g.app j).val
-      (g.app (i + j)).val (fun X x y => g.map_mul i j X x y) X x y)
+  SheafOfModules.GradedAlgebra.ofPieceIsoHom
+    ((changeOfRingsGradedAlgebra θ (forgetSheaf J h₁ A)).sheafifyGradedHom
+      (𝟙 (commRingSheaf J O₂ h₂).obj)
+      (changeOfRingsGradedAlgebra θ (forgetSheaf J h₁ B))
+      (fun n => (changeOfRings θ).map (g.app n).val)
+      (fun i j X x y => cofApp_map θ (A.mul i j) (B.mul i j) (g.app i).val (g.app j).val
+        (g.app (i + j)).val (fun X x y => g.map_mul i j X x y) X x y))
+    (fun n => (extendScalarsIsoSheafification θ J h₁ h₂).app (A.piece n))
+    (fun n => (extendScalarsIsoSheafification θ J h₁ h₂).app (B.piece n))
+    (fun n => (extendScalars J θ h₁ h₂).map (g.app n))
+    (fun n => (extendScalarsIsoSheafification θ J h₁ h₂).hom.naturality (g.app n))
 
 /-- The degreewise components of the extension of scalars of a homomorphism of sheaves of
 graded algebras are the extensions of scalars of its degreewise components. -/

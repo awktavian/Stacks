@@ -103,7 +103,7 @@ theorem Algebra.Presentation.isRelativeGlobalCompleteIntersection_of_relativeDim
         refine le_iInf fun U ↦ ?_
         have hne : topologicalKrullDim U ≠ ⊥ := by
           rw [Ne, topologicalKrullDim_eq_bot_iff_isEmpty]
-          exact fun h ↦ h.elim ⟨_, U.2.1⟩
+          exact fun h ↦ h.elim ⟨_, U.property.1⟩
         obtain ⟨y, hy⟩ := WithBot.ne_bot_iff_exists.mp hne
         rw [← hy]
         exact WithBot.coe_le_coe.mpr zero_le
@@ -151,7 +151,7 @@ private theorem exists_map_eq_top_of_directed {ι : Type*} [Preorder ι] [Nonemp
     (hJ : J.map (σ μ) = ⊤) : ∃ ν, ∃ h : μ ≤ ν, J.map (b μ ν h) = ⊤ := by
   classical
   obtain ⟨k, s, x, hx⟩ := Submodule.mem_span_set'.mp (hJ ▸ Submodule.mem_top (x := (1 : S)))
-  choose x' hx'J hx' using fun t => (x t).2
+  choose x' hx'J hx' using fun t => (x t).property
   choose ν' hμν' y hy using fun t =>
     Module.Flat.DirectedModel.exists_ge_rep b σ hσ hσs μ (s t)
   obtain ⟨ν, hν⟩ := (insert μ (Finset.univ.image ν')).exists_le
@@ -272,7 +272,7 @@ theorem Algebra.IsRelativeGlobalCompleteIntersection.exists_stage_of_directed
     have h1 : PrimeSpectrum.comap (b μ ν hμν) q ∈ PrimeSpectrum.zeroLocus J := by
       rwa [hZ]
     have h2 : J.map (b μ ν hμν) ≤ q.asIdeal := Ideal.map_le_iff_le_comap.mpr h1
-    exact q.2.ne_top (top_le_iff.mp (hJ₁ ▸ h2))
+    exact q.isPrime.ne_top (top_le_iff.mp (hJ₁ ▸ h2))
   -- descend the presentation to a stage `j`
   choose i' f' hf' using fun k => MvPolynomial.exists_map_eq_of_directed a ρ hρ hρs (P.relation k)
   obtain ⟨j, hj⟩ := (Finset.univ.image i').exists_le
@@ -432,18 +432,18 @@ theorem Algebra.IsRelativeGlobalCompleteIntersection.exists_stage_away_of_direct
     ∃ μ, ∃ h : i₁ ≤ μ,
       Algebra.IsRelativeGlobalCompleteIntersection (A μ) (Localization.Away (b i₁ μ h g)) := by
   classical
-  let gg (j : Tail i₁) : B j.1 := b i₁ j.1 j.2 g
-  have hgg {j k : Tail i₁} (h : j ≤ k) : b j.1 k.1 h (gg j) = gg k :=
-    DirectedSystem.map_map' (fun i j h => b i j h) j.2 h g
+  let gg (j : Tail i₁) : B j.val := b i₁ j.val j.property g
+  have hgg {j k : Tail i₁} (h : j ≤ k) : b j.val k.val h (gg j) = gg k :=
+    DirectedSystem.map_map' (fun i j h => b i j h) j.property h g
   have hle {j k : Tail i₁} (h : j ≤ k) :
-      Submonoid.powers (gg j) ≤ (Submonoid.powers (gg k)).comap (b j.1 k.1 h) := by
+      Submonoid.powers (gg j) ≤ (Submonoid.powers (gg k)).comap (b j.val k.val h) := by
     rw [Submonoid.powers_le]
     exact ⟨1, by simp [hgg h]⟩
   let b' (j k : Tail i₁) (h : j ≤ k) :
       Localization.Away (gg j) →+* Localization.Away (gg k) :=
-    IsLocalization.map _ (b j.1 k.1 h) (hle h)
-  have hb'alg {j k : Tail i₁} (h : j ≤ k) (x : B j.1) :
-      b' j k h (algebraMap (B j.1) _ x) = algebraMap (B k.1) _ (b j.1 k.1 h x) :=
+    IsLocalization.map _ (b j.val k.val h) (hle h)
+  have hb'alg {j k : Tail i₁} (h : j ≤ k) (x : B j.val) :
+      b' j k h (algebraMap (B j.val) _ x) = algebraMap (B k.val) _ (b j.val k.val h x) :=
     IsLocalization.map_eq _ _
   have : DirectedSystem (fun j : Tail i₁ => Localization.Away (gg j)) fun j k h => b' j k h := by
     constructor
@@ -456,22 +456,23 @@ theorem Algebra.IsRelativeGlobalCompleteIntersection.exists_stage_away_of_direct
         (j := (b' k l hkl).comp (b' j k hjk)) (k := b' j l (hjk.trans hkl)) (RingHom.ext fun y => by
           simp [hb'alg, DirectedSystem.map_map' (fun i j h => b i j h)])) x
   let Sg := Localization.Away (σ i₁ g)
-  have hσg (j : Tail i₁) : σ j.1 (gg j) = σ i₁ g := hσ _ _ _ g
+  have hσg (j : Tail i₁) : σ j.val (gg j) = σ i₁ g := hσ _ _ _ g
   have hleσ (j : Tail i₁) :
-      Submonoid.powers (gg j) ≤ (Submonoid.powers (σ i₁ g)).comap (σ j.1) := by
+      Submonoid.powers (gg j) ≤ (Submonoid.powers (σ i₁ g)).comap (σ j.val) := by
     rw [Submonoid.powers_le]
     exact ⟨1, by simp [hσg j]⟩
-  let σ' (j : Tail i₁) : Localization.Away (gg j) →+* Sg := IsLocalization.map _ (σ j.1) (hleσ j)
-  have hσ'alg (j : Tail i₁) (x : B j.1) :
-      σ' j (algebraMap (B j.1) _ x) = algebraMap S Sg (σ j.1 x) := IsLocalization.map_eq _ _
-  have halgA (j : Tail i₁) (x : A j.1) : algebraMap (A j.1) (Localization.Away (gg j)) x =
-      algebraMap (B j.1) _ (algebraMap (A j.1) (B j.1) x) := IsScalarTower.algebraMap_apply _ _ _ _
+  let σ' (j : Tail i₁) : Localization.Away (gg j) →+* Sg := IsLocalization.map _ (σ j.val) (hleσ j)
+  have hσ'alg (j : Tail i₁) (x : B j.val) :
+      σ' j (algebraMap (B j.val) _ x) = algebraMap S Sg (σ j.val x) := IsLocalization.map_eq _ _
+  have halgA (j : Tail i₁) (x : A j.val) : algebraMap (A j.val) (Localization.Away (gg j)) x =
+      algebraMap (B j.val) _ (algebraMap (A j.val) (B j.val)
+          x) := IsScalarTower.algebraMap_apply _ _ _ _
   have hab' (j k : Tail i₁) (h : j ≤ k) :
-      (b' j k h).comp (algebraMap (A j.1) (Localization.Away (gg j))) =
-        (algebraMap (A k.1) (Localization.Away (gg k))).comp (a j.1 k.1 h) :=
+      (b' j k h).comp (algebraMap (A j.val) (Localization.Away (gg j))) =
+        (algebraMap (A k.val) (Localization.Away (gg k))).comp (a j.val k.val h) :=
       RingHom.ext fun x => by
     simp only [RingHom.comp_apply, halgA, hb'alg]
-    rw [← RingHom.comp_apply (b j.1 k.1 h), hab]
+    rw [← RingHom.comp_apply (b j.val k.val h), hab]
     rfl
   have hσ' (j k : Tail i₁) (h : j ≤ k) (x : Localization.Away (gg j)) :
       σ' k (b' j k h x) = σ' j x := by
@@ -479,18 +480,18 @@ theorem Algebra.IsRelativeGlobalCompleteIntersection.exists_stage_away_of_direct
       (j := (σ' k).comp (b' j k h)) (k := σ' j) (RingHom.ext fun y => by
         simp [hb'alg, hσ'alg, hσ])
     exact DFunLike.congr_fun this x
-  have hρσ' (j : Tail i₁) : (σ' j).comp (algebraMap (A j.1) (Localization.Away (gg j))) =
-      (algebraMap R Sg).comp (ρ j.1) := RingHom.ext fun x => by
+  have hρσ' (j : Tail i₁) : (σ' j).comp (algebraMap (A j.val) (Localization.Away (gg j))) =
+      (algebraMap R Sg).comp (ρ j.val) := RingHom.ext fun x => by
     simp only [RingHom.comp_apply, halgA, hσ'alg]
-    rw [← RingHom.comp_apply (σ j.1), hρσ, IsScalarTower.algebraMap_apply R S Sg]
+    rw [← RingHom.comp_apply (σ j.val), hρσ, IsScalarTower.algebraMap_apply R S Sg]
     rfl
-  have hρs' (r : R) : ∃ (j : Tail i₁) (x : A j.1), ρ j.1 x = r := by
+  have hρs' (r : R) : ∃ (j : Tail i₁) (x : A j.val), ρ j.val x = r := by
     obtain ⟨j, hj, x, hx⟩ := exists_ge_rep a ρ hρ hρs i₁ r
     exact ⟨⟨j, hj⟩, x, hx⟩
-  have hρz' (j : Tail i₁) (x : A j.1) (hx : ρ j.1 x = 0) :
-      ∃ (k : Tail i₁) (h : j ≤ k), a j.1 k.1 h x = 0 := by
-    obtain ⟨k, hk, hk'⟩ := hρz j.1 x hx
-    exact ⟨⟨k, j.2.trans hk⟩, hk, hk'⟩
+  have hρz' (j : Tail i₁) (x : A j.val) (hx : ρ j.val x = 0) :
+      ∃ (k : Tail i₁) (h : j ≤ k), a j.val k.val h x = 0 := by
+    obtain ⟨k, hk, hk'⟩ := hρz j.val x hx
+    exact ⟨⟨k, j.property.trans hk⟩, hk, hk'⟩
   have hσs' (s : Sg) : ∃ (j : Tail i₁) (x : Localization.Away (gg j)), σ' j x = s := by
     obtain ⟨⟨y, ⟨_, m, rfl⟩⟩, rfl⟩ := IsLocalization.mk'_surjective (Submonoid.powers (σ i₁ g)) s
     obtain ⟨j, hj, y', rfl⟩ := exists_ge_rep b σ hσ hσs i₁ y
@@ -506,29 +507,29 @@ theorem Algebra.IsRelativeGlobalCompleteIntersection.exists_stage_away_of_direct
     obtain ⟨⟨y, ⟨_, m, rfl⟩⟩, rfl⟩ := IsLocalization.mk'_surjective (Submonoid.powers (gg j)) x
     rw [IsLocalization.map_mk', IsLocalization.mk'_eq_zero_iff] at hx
     obtain ⟨⟨_, e, rfl⟩, he⟩ := hx
-    have : σ j.1 (gg j ^ e * y) = 0 := by simpa [hσg] using he
-    obtain ⟨k, hk, hk'⟩ := hσz j.1 _ this
-    refine ⟨⟨k, j.2.trans hk⟩, hk, ?_⟩
+    have : σ j.val (gg j ^ e * y) = 0 := by simpa [hσg] using he
+    obtain ⟨k, hk, hk'⟩ := hσz j.val _ this
+    refine ⟨⟨k, j.property.trans hk⟩, hk, ?_⟩
     rw [IsLocalization.map_mk', IsLocalization.mk'_eq_zero_iff]
     refine ⟨⟨_, e, rfl⟩, ?_⟩
-    rwa [map_mul, map_pow, hgg (k := ⟨k, j.2.trans hk⟩) hk] at hk'
+    rwa [map_mul, map_pow, hgg (k := ⟨k, j.property.trans hk⟩) hk] at hk'
   have hpush' (j k : Tail i₁) (h : j ≤ k) : CategoryTheory.IsPushout
-      (CommRingCat.ofHom (a j.1 k.1 h))
-      (CommRingCat.ofHom (algebraMap (A j.1) (Localization.Away (gg j))))
-      (CommRingCat.ofHom (algebraMap (A k.1) (Localization.Away (gg k))))
+      (CommRingCat.ofHom (a j.val k.val h))
+      (CommRingCat.ofHom (algebraMap (A j.val) (Localization.Away (gg j))))
+      (CommRingCat.ofHom (algebraMap (A k.val) (Localization.Away (gg k))))
       (CommRingCat.ofHom (b' j k h)) :=
     isPushout_away_map a b hab hpush h (gg j) (gg k) (hgg h) (hle h)
-  have hfp' (j : Tail i₁) : Algebra.FinitePresentation (A j.1) (Localization.Away (gg j)) := by
-    have := hfp j.1
-    exact Algebra.FinitePresentation.trans (A j.1) (B j.1) _
-  have : DirectedSystem (fun j : Tail i₁ => A j.1) fun j k h => a j.1 k.1 h :=
+  have hfp' (j : Tail i₁) : Algebra.FinitePresentation (A j.val) (Localization.Away (gg j)) := by
+    have := hfp j.val
+    exact Algebra.FinitePresentation.trans (A j.val) (B j.val) _
+  have : DirectedSystem (fun j : Tail i₁ => A j.val) fun j k h => a j.val k.val h :=
     ⟨fun _ x => DirectedSystem.map_self' (fun i j h => a i j h) x,
       fun _ _ _ hjk hkl x => DirectedSystem.map_map' (fun i j h => a i j h) hjk hkl x⟩
   obtain ⟨j, hj⟩ := Algebra.IsRelativeGlobalCompleteIntersection.exists_stage_of_directed
-    (A := fun j : Tail i₁ => A j.1) (B := fun j => Localization.Away (gg j))
-    (fun j k h => a j.1 k.1 h) b' hab' (R := R) (S := Sg) (fun j => ρ j.1) σ'
-    (fun j k h x => hρ j.1 k.1 h x) hσ' hρσ' hρs' hρz' hσs' hσz' hpush' hfp'
-  exact ⟨j.1, j.2, hj⟩
+    (A := fun j : Tail i₁ => A j.val) (B := fun j => Localization.Away (gg j))
+    (fun j k h => a j.val k.val h) b' hab' (R := R) (S := Sg) (fun j => ρ j.val) σ'
+    (fun j k h x => hρ j.val k.val h x) hσ' hρσ' hρs' hρz' hσs' hσz' hpush' hfp'
+  exact ⟨j.val, j.property, hj⟩
 open Module.Flat.DirectedModel in
 /-- In a directed system with cartesian transition squares, if `(B_μ)_g` is a relative global
 complete intersection over `A_μ`, then so is `(B_ν)_g` over `A_ν` for `ν ≥ μ`, by base change
@@ -590,12 +591,12 @@ theorem Algebra.Syntomic.exists_stage_of_directed
   obtain ⟨m, c, x, hx⟩ := Submodule.mem_span_set'.mp
     (Algebra.Syntomic.span_setOf_isRelativeGlobalCompleteIntersection_eq_top (R := R) (S := S) ▸
       Submodule.mem_top (x := (1 : S)))
-  choose νg g hg using fun t => hσs (x t).1
+  choose νg g hg using fun t => hσs (x t).val
   obtain ⟨i₁, hi₁⟩ := (Finset.univ.image νg).exists_le
   have hg₁ (t : Fin m) : νg t ≤ i₁ :=
     hi₁ _ (Finset.mem_image_of_mem _ (Finset.mem_univ t))
   let ĝ (t : Fin m) : B i₁ := b (νg t) i₁ (hg₁ t) (g t)
-  have hĝ (t : Fin m) : σ i₁ (ĝ t) = (x t).1 := (hσ _ _ _ _).trans (hg t)
+  have hĝ (t : Fin m) : σ i₁ (ĝ t) = (x t).val := (hσ _ _ _ _).trans (hg t)
   have hJ : (Ideal.span (Set.range ĝ)).map (σ i₁) = ⊤ := by
     refine (Ideal.eq_top_iff_one _).mpr ?_
     rw [← hx]
@@ -606,7 +607,7 @@ theorem Algebra.Syntomic.exists_stage_of_directed
   have hμ (t : Fin m) : ∃ μ, ∃ h : i₁ ≤ μ,
       Algebra.IsRelativeGlobalCompleteIntersection (A μ) (Localization.Away (b i₁ μ h (ĝ t))) := by
     have : Algebra.IsRelativeGlobalCompleteIntersection R (Localization.Away (σ i₁ (ĝ t))) := by
-      rw [hĝ t]; exact (x t).2
+      rw [hĝ t]; exact (x t).property
     exact Algebra.IsRelativeGlobalCompleteIntersection.exists_stage_away_of_directed a b hab ρ σ
       hρ hσ hρσ hρs hρz hσs hσz hpush hfp (ĝ t)
   choose μ hμ₁ hμ using hμ

@@ -66,7 +66,7 @@ public theorem map_stageInclusionLinearMap
     (Sᵢ m).map (stageInclusionLinearMap 𝒜 γ ι T S halg) =
       𝒜 m ⊓ finiteVariableStageSubmodule γ ι T S :=
   map_grade_of_ringHom Sᵢ 𝒜 (finiteVariableStage γ ι T S).subtype halg
-    (finiteVariableStageSubmodule γ ι T S) (fun b => b.2) (fun y hy => ⟨⟨y, hy⟩, rfl⟩) hmem m
+    (finiteVariableStageSubmodule γ ι T S) (fun b => b.property) (fun y hy => ⟨⟨y, hy⟩, rfl⟩) hmem m
 
 /-- A basis of the homogeneous pieces of a stage, given inside the ambient algebra, pulls back to
 a basis of the homogeneous pieces of the stage itself. -/
@@ -135,7 +135,7 @@ public theorem exists_basis_insert_odd (d : ℕ)
   · exact ⟨OddVariableExtension.inclusionLinearMap Sᵢ d ⟨x, hbsub m hx⟩,
       Set.mem_union_left _ ⟨⟨x, hbsub m hx⟩, hx, rfl⟩, hcoeff ⟨x, hbsub m hx⟩⟩
   · rintro _ ⟨y, -, rfl⟩
-    exact (e y).2
+    exact (e y).property
   · exact span_image_of_ringHom (OddVariableExtension.grade Sᵢ d) 𝒜
       (stageRingHom γ ι T U e) hf (finiteVariableStageSubmodule γ ι T U)
       (stageRingHom_mem γ ι T U e) (exists_stageRingHom_eq γ ι T U e) hgrade m _
@@ -184,7 +184,7 @@ public theorem exists_basis_insert_even (d : ℕ)
     refine ⟨⟨x, hbsub m hx⟩, ?_, rfl⟩
     rwa [Nat.zero_mul, Nat.sub_zero, ite_eq_left (Nat.zero_le m)]
   · rintro _ ⟨y, -, rfl⟩
-    exact (e y).2
+    exact (e y).property
   · exact span_image_of_ringHom (EvenVariableAlgebra.grade Sᵢ d) 𝒜
       (stageRingHom γ ι T U e) hf (finiteVariableStageSubmodule γ ι T U)
       (stageRingHom_mem γ ι T U e) (exists_stageRingHom_eq γ ι T U e) hgrade m _

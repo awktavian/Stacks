@@ -95,9 +95,6 @@ theorem exists_epiResData [EnoughProjectives C] (a : ℤ)
      hdbarP_sq := ExistsEpiResDataAux.hdbarP_sq_fun K a hK
      epiToPb := ExistsEpiResDataAux.epiToPb_fun K a hK }⟩
 
-set_option maxHeartbeats 1600000 in
--- this proof's elaboration needs more than the default heartbeat budget
-set_option synthInstance.maxHeartbeats 800000 in
 /-- **Assembly + quasi-isomorphism** (Obligations 2(c) + 4).
 
 Given an `EpiResData K a`, assemble the family into a `ProjectiveResolutionComplex`

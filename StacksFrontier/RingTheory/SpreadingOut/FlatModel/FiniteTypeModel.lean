@@ -162,7 +162,7 @@ theorem exists_map_ringMap_eq_top {i : Index R₀} (I : Ideal (Ring R₀ S₀ i)
   simp only [z, map_sum, map_mul]
   refine Ideal.sum_mem _ fun x _ => Ideal.mul_mem_left _ _ ?_
   rw [DirectedSystem.map_map' (fun _ _ h => ringMap R₀ S₀ h)]
-  exact Ideal.mem_map_of_mem _ (Ideal.subset_span x.2)
+  exact Ideal.mem_map_of_mem _ (Ideal.subset_span x.property)
 
 end Ideal
 

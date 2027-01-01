@@ -471,10 +471,11 @@ def homEquiv (hW : J.CoversTop W) (F : PresheafOfModules.{t} (O ⋙ forget₂ Co
     (hF : Presieve.IsSheaf J (F.presheaf ⋙ CategoryTheory.forget AddCommGrpCat)) :
     (N ⟶ F) ≃ {s : ∀ k, Fin (n k) → F.obj (op (W k)) // Compat he F s} where
   toFun φ := ⟨fun k a => φ.app (op (W k)) (e k a), compat_of_hom he F φ⟩
-  invFun s := glue he hW F hF s.2
+  invFun s := glue he hW F hF s.property
   left_inv φ := hom_ext_of_frames he hW F hF
     (fun k a => glue_app_frame he hW F hF (compat_of_hom he F φ) k a)
-  right_inv s := Subtype.ext (funext fun k => funext fun a => glue_app_frame he hW F hF s.2 k a)
+  right_inv s :=
+      Subtype.ext (funext fun k => funext fun a => glue_app_frame he hW F hF s.property k a)
 
 omit [Fintype K] in
 /-- The family of sections attached to a morphism `φ` consists of the images of the frames. -/
@@ -483,7 +484,7 @@ theorem homEquiv_apply_coe (hW : J.CoversTop W)
     (F : PresheafOfModules.{t} (O ⋙ forget₂ CommRingCat RingCat))
     (hF : Presieve.IsSheaf J (F.presheaf ⋙ CategoryTheory.forget AddCommGrpCat))
     (φ : N ⟶ F) (k : K) (a : Fin (n k)) :
-    (homEquiv he hW F hF φ).1 k a = φ.app (op (W k)) (e k a) := rfl
+    (homEquiv he hW F hF φ).val k a = φ.app (op (W k)) (e k a) := rfl
 
 omit [Fintype K] in
 /-- The transformation rule of a family of sections is preserved by every morphism. -/

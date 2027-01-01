@@ -191,7 +191,7 @@ private theorem Resolution.exists_differential_mk_eq_of_isZero_tor
   have hclass := T.tensorQuotEquiv_rTensor_differentialAt I (n + 1) w
   rw [(T.tensorComplex_d_apply I (n + 1) w).symm.trans hw, hevalz, ← hwrep,
     Submodule.mapQ_apply] at hclass
-  refine ⟨wrep.1, (Submodule.Quotient.eq _).2 ?_⟩
+  refine ⟨wrep.val, (Submodule.Quotient.eq _).2 ?_⟩
   exact Submodule.smul_top_le_comap_smul_top I (T.grade (n + 1)).subtype
     ((Submodule.Quotient.eq _).1 hclass.symm)
 

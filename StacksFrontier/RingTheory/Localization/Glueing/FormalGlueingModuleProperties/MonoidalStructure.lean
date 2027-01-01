@@ -235,7 +235,6 @@ private theorem moduleProperties_iff_faithfullyFlat_baseChange
 
 set_option maxHeartbeats 2000000 in
 -- Tensor coherence involves several nested scalar extensions and their module structures.
-set_option backward.isDefEq.respectTransparency false in
 @[instance_reducible]
 private noncomputable def scalarExtensionMonoidal
     {R : Type u} {S : Type v} [CommRing R] [CommRing S] (f : R →+* S) :
@@ -307,7 +306,6 @@ private noncomputable def scalarExtensionMonoidal
         rw [one_smul]))
 
 -- Normalize the two tensor flips through extension of scalars.
-set_option backward.isDefEq.respectTransparency false in
 @[instance_reducible]
 private noncomputable def scalarExtensionBraided
     {R : Type u} {S : Type v} [CommRing R] [CommRing S] (f : R →+* S) :
@@ -369,7 +367,6 @@ private noncomputable def canonicalGenericIso
       | tmul s m => rfl)
 
 
-set_option backward.isDefEq.respectTransparency false in
 private noncomputable def canonicalLocalIso
     {R : Type u} (S : Type v) [CommRing R] [CommRing S] [Algebra R S]
     {r : ℕ} (f : Fin r → R) (i : Fin r) :
@@ -541,7 +538,6 @@ private theorem moduleProperty_prodRing (k : Fin 4) (S T M N : Type*)
     (moduleProperty_restrictScalars k (S × T) T N hN)
 
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem eq_zero_of_glueing_baseChange
     {R : Type u} (S : Type v) [CommRing R] [CommRing S] [Algebra R S]
     {r : ℕ} (f : Fin r → R) (hflat : Module.Flat R S)
@@ -561,14 +557,14 @@ private theorem eq_zero_of_glueing_baseChange
   apply Prod.ext
   · apply (c.canonicalGeneric M).injective
     change (c.canonicalGeneric M)
-      ((c.sectionsObj (c.canonical.obj M) (c.canonicalSectionsUnit.app M m)).1.1) =
+      ((c.sectionsObj (c.canonical.obj M) (c.canonicalSectionsUnit.app M m)).val.1) =
         (c.canonicalGeneric M) 0
     rw [map_zero]
     exact (c.canonicalSectionsUnit_generic M m).trans hs
   · funext i
     apply (c.canonicalLocal M i).injective
     change (c.canonicalLocal M i)
-      ((c.sectionsObj (c.canonical.obj M) (c.canonicalSectionsUnit.app M m)).1.2 i) =
+      ((c.sectionsObj (c.canonical.obj M) (c.canonicalSectionsUnit.app M m)).val.2 i) =
         (c.canonicalLocal M i) 0
     rw [map_zero, c.canonicalSectionsUnit_local]
     simpa only [LocalizedModule.equivTensorProduct_symm_apply_tmul_one,

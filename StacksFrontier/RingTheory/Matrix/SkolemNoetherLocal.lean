@@ -111,9 +111,9 @@ theorem Matrix.exists_units_conj_eq_of_algEquiv {R : Type u} [CommRing R] [IsLoc
   obtain ⟨T, hT⟩ := exists_conjAlgEquiv_eq_of_basis (Pi.basisFun R I)
     (algEquivMatrix'.trans (α.trans (algEquivMatrix' (R := R) (n := I)).symm))
   have h1 : T.toLinearMap * T.symm.toLinearMap = (1 : Module.End R (I → R)) :=
-    LinearMap.ext fun y => by simp [Module.End.mul_apply]
+    LinearMap.ext fun y => by simp [mul_apply_eq_comp]
   have h2 : T.symm.toLinearMap * T.toLinearMap = (1 : Module.End R (I → R)) :=
-    LinearMap.ext fun y => by simp [Module.End.mul_apply]
+    LinearMap.ext fun y => by simp [mul_apply_eq_comp]
   obtain ⟨u, hu1, hu2⟩ : ∃ u : (Matrix I I R)ˣ,
       (u : Matrix I I R) = algEquivMatrix' T.toLinearMap ∧
         ((u⁻¹ : (Matrix I I R)ˣ) : Matrix I I R) = algEquivMatrix' T.symm.toLinearMap :=

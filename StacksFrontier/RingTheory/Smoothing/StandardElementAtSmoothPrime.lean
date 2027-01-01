@@ -58,7 +58,7 @@ private noncomputable def imageOrderEquiv {c : ℕ} {α : Type*} [LinearOrder α
     (fun i : Fin c => (⟨f i, Finset.mem_image.mpr ⟨i, Finset.mem_univ _, rfl⟩⟩ :
       ↑(Finset.univ.image f)))
     ⟨fun _ _ h => hf (congrArg Subtype.val h), fun x => by
-      obtain ⟨i, _, hi⟩ := Finset.mem_image.mp x.2
+      obtain ⟨i, _, hi⟩ := Finset.mem_image.mp x.property
       exact ⟨i, Subtype.ext hi⟩⟩).trans
     ((Finset.univ.image f).orderIsoOfFin hcard).symm
 

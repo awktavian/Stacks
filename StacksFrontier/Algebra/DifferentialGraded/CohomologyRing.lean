@@ -154,39 +154,39 @@ namespace Cocycle
 variable {A : DifferentialGradedAlgebra R}
 
 /-- The unit of `Z^0(A)` is the unit of `A`. -/
-@[simp] theorem coe_one : (((1 : A.Cocycle 0).1 : A.grading 0) : A.A) = 1 := rfl
+@[simp] theorem coe_one : (((1 : A.Cocycle 0).val : A.grading 0) : A.A) = 1 := rfl
 
 /-- The product in `Z^0(A)` is the product in `A`. -/
 @[simp] theorem coe_mul (a b : A.Cocycle 0) :
-    (((a * b).1 : A.grading 0) : A.A) = ((a.1 : A.A)) * ((b.1 : A.A)) :=
+    (((a * b).val : A.grading 0) : A.A) = ((a.val : A.A)) * ((b.val : A.A)) :=
   rfl
 
 /-- The zero of `Z^0(A)` is the zero of `A`. -/
-@[simp] theorem coe_zero : (((0 : A.Cocycle 0).1 : A.grading 0) : A.A) = 0 := rfl
+@[simp] theorem coe_zero : (((0 : A.Cocycle 0).val : A.grading 0) : A.A) = 0 := rfl
 
 /-- The sum in `Z^0(A)` is the sum in `A`. -/
 @[simp] theorem coe_add (a b : A.Cocycle 0) :
-    (((a + b).1 : A.grading 0) : A.A) = ((a.1 : A.A)) + ((b.1 : A.A)) :=
+    (((a + b).val : A.grading 0) : A.A) = ((a.val : A.A)) + ((b.val : A.A)) :=
   rfl
 
 /-- The negation in `Z^0(A)` is the negation in `A`. -/
-@[simp] theorem coe_neg (a : A.Cocycle 0) : (((-a).1 : A.grading 0) : A.A) = -((a.1 : A.A)) :=
+@[simp] theorem coe_neg (a : A.Cocycle 0) : (((-a).val : A.grading 0) : A.A) = -((a.val : A.A)) :=
   rfl
 
 /-- The difference in `Z^0(A)` is the difference in `A`. -/
 @[simp] theorem coe_sub (a b : A.Cocycle 0) :
-    (((a - b).1 : A.grading 0) : A.A) = ((a.1 : A.A)) - ((b.1 : A.A)) :=
+    (((a - b).val : A.grading 0) : A.A) = ((a.val : A.A)) - ((b.val : A.A)) :=
   rfl
 
 /-- The structure map of `Z^0(A)` is the structure map of `A`. -/
 @[simp] theorem coe_algebraMap (r : R) :
-    (((algebraMap R (A.Cocycle 0) r).1 : A.grading 0) : A.A) = algebraMap R A.A r :=
+    (((algebraMap R (A.Cocycle 0) r).val : A.grading 0) : A.A) = algebraMap R A.A r :=
   rfl
 
 /-- **The inclusion `Z^0(A) → A` of the degree-zero cocycles, as a homomorphism of
 `R`-algebras.** -/
 def valAlgHom (A : DifferentialGradedAlgebra R) : A.Cocycle 0 →ₐ[R] A.A where
-  toFun a := (a.1 : A.A)
+  toFun a := (a.val : A.A)
   map_one' := rfl
   map_mul' _ _ := rfl
   map_zero' := rfl
@@ -194,7 +194,7 @@ def valAlgHom (A : DifferentialGradedAlgebra R) : A.Cocycle 0 →ₐ[R] A.A wher
   commutes' _ := rfl
 
 /-- The inclusion `Z^0(A) → A` is the underlying element. -/
-@[simp] theorem valAlgHom_apply (a : A.Cocycle 0) : valAlgHom A a = (a.1 : A.A) := rfl
+@[simp] theorem valAlgHom_apply (a : A.Cocycle 0) : valAlgHom A a = (a.val : A.A) := rfl
 
 end Cocycle
 
@@ -210,31 +210,31 @@ coboundaries are an ideal of `Z^0(A)`:
   because `d y = 0` and `d x = 0`;
 * `add'` is additivity, `d p + d q = d (p + q)`. -/
 def cohomologyZeroRingCon (A : DifferentialGradedAlgebra R) : RingCon (A.Cocycle 0) where
-  r a b := ∃ c : A.grading (0 - 1), (a.1 : A.A) - b.1 = A.d c
+  r a b := ∃ c : A.grading (0 - 1), (a.val : A.A) - b.val = A.d c
   iseqv := (A.cohomologySetoid 0).iseqv
   mul' := by
     rintro w x y z ⟨p, hp⟩ ⟨q, hq⟩
-    have hy : A.d (y.1 : A.A) = 0 := y.2
-    have hx : A.d (x.1 : A.A) = 0 := x.2
-    have hmem : (p : A.A) * (y.1 : A.A) + (x.1 : A.A) * (q : A.A) ∈ A.grading (0 - 1) := by
+    have hy : A.d (y.val : A.A) = 0 := y.property
+    have hx : A.d (x.val : A.A) = 0 := x.property
+    have hmem : (p : A.A) * (y.val : A.A) + (x.val : A.A) * (q : A.A) ∈ A.grading (0 - 1) := by
       refine add_mem ?_ ?_
-      · simpa using SetLike.mul_mem_graded p.property y.1.property
-      · simpa using SetLike.mul_mem_graded x.1.property q.property
+      · simpa using SetLike.mul_mem_graded p.property y.val.property
+      · simpa using SetLike.mul_mem_graded x.val.property q.property
     refine ⟨⟨_, hmem⟩, ?_⟩
-    change (w.1 : A.A) * (y.1 : A.A) - (x.1 : A.A) * (z.1 : A.A) =
-      A.d ((p : A.A) * (y.1 : A.A) + (x.1 : A.A) * (q : A.A))
-    rw [map_add, A.leibniz (0 - 1) 0 _ _ p.property y.1.property,
-      A.leibniz 0 (0 - 1) _ _ x.1.property q.property, hy, hx,
+    change (w.val : A.A) * (y.val : A.A) - (x.val : A.A) * (z.val : A.A) =
+      A.d ((p : A.A) * (y.val : A.A) + (x.val : A.A) * (q : A.A))
+    rw [map_add, A.leibniz (0 - 1) 0 _ _ p.property y.val.property,
+      A.leibniz 0 (0 - 1) _ _ x.val.property q.property, hy, hx,
       show ((0 : ℤ).negOnePow : ℤ) = 1 by simp,
-      show A.d (p : A.A) = (w.1 : A.A) - (x.1 : A.A) from hp.symm,
-      show A.d (q : A.A) = (y.1 : A.A) - (z.1 : A.A) from hq.symm]
+      show A.d (p : A.A) = (w.val : A.A) - (x.val : A.A) from hp.symm,
+      show A.d (q : A.A) = (y.val : A.A) - (z.val : A.A) from hq.symm]
     simp only [mul_zero, smul_zero, zero_mul, add_zero, zero_add, one_smul]
     rw [sub_mul, mul_sub]
     abel
   add' := by
     rintro w x y z ⟨p, hp⟩ ⟨q, hq⟩
     refine ⟨p + q, ?_⟩
-    change (w.1 : A.A) + (y.1 : A.A) - ((x.1 : A.A) + (z.1 : A.A)) = _
+    change (w.val : A.A) + (y.val : A.A) - ((x.val : A.A) + (z.val : A.A)) = _
     rw [Submodule.coe_add, map_add, ← hp, ← hq]
     abel
 
@@ -281,7 +281,7 @@ variable {A : DifferentialGradedAlgebra R}
 
 /-- **A degree-zero cohomology class vanishes exactly when a representative is a coboundary.** -/
 theorem mk_eq_zero_iff (a : A.Cocycle 0) :
-    (Quotient.mk _ a : A.Cohomology 0) = 0 ↔ ∃ c : A.grading (0 - 1), (a.1 : A.A) = A.d c := by
+    (Quotient.mk _ a : A.Cohomology 0) = 0 ↔ ∃ c : A.grading (0 - 1), (a.val : A.A) = A.d c := by
   rw [← mk_zero, Cohomology.mk_eq_mk_iff]
   simp
 

@@ -60,7 +60,7 @@ theorem isLocalHom_comp_algebraMap_atPrime {S T R : Type u} [CommRing S] [IsLoca
     [CommRing T] [CommRing R] [Algebra T R] [IsLocalRing R] (𝔮 : Ideal T) [𝔮.IsPrime]
     [IsLocalization.AtPrime R 𝔮] (f : S →+* T) (hf : 𝔮.comap f = maximalIdeal S) :
     IsLocalHom ((algebraMap T R).comp f) := by
-  refine ((local_hom_TFAE ((algebraMap T R).comp f)).out 5 1).mp ?_
+  refine ((local_hom_tfae ((algebraMap T R).comp f)).out 5 1).mp ?_
   rw [← Ideal.comap_comap,
     show Ideal.comap (algebraMap T R) (maximalIdeal R) = 𝔮 from
       IsLocalization.AtPrime.under_maximalIdeal R 𝔮, hf]

@@ -90,7 +90,7 @@ end CategoryTheory.Sheaf
 
 namespace Stacks.Sheaves.RingedToposModules
 
-variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
+variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w'}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w'})]
@@ -103,7 +103,7 @@ variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
 omit [X.J.HasSheafCompose (forget RingCat.{w})] [X.J.HasSheafCompose (forget AddCommGrpCat.{w})]
   [HasWeakSheafify X.J AddCommGrpCat.{w}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}] in
 /-- The rings of sections of the structure sheaf of a ringed topos are commutative. -/
-local instance isMulCommutative_ringSheaf_obj (Z : RingedTopos.{v, u, w})
+local instance isMulCommutative_ringSheaf_obj (Z : RingedSite.{u, v, w})
     [Z.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})] (U : Z.Cᵒᵖ) :
     IsMulCommutative ((Stacks.SheafOfModules.Tensor.ringSheaf Z.O).obj.obj U) :=
   ⟨⟨fun a b => mul_comm (G := Z.O.obj.obj U) a b⟩⟩

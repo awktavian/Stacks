@@ -209,8 +209,8 @@ end IntPiece
 noncomputable def intPowMapₛₗ {R S : Type*} [CommRing R] [CommRing S] {M : Type*}
     [AddCommGroup M] [Module R M] {N : Type*} [AddCommGroup N] [Module S N] (n : ℤ)
     (φ : R →+* S) (u : M →ₛₗ[φ] N) : ↥(intPiece R M n) →ₛₗ[φ] ↥(intPiece S N n) where
-  toFun x := ⟨mapₛₗ φ u x, mapₛₗ_mem_intPiece φ u n x.2⟩
-  map_add' x y := Subtype.ext (map_add (mapₛₗ φ u) x.1 y.1)
+  toFun x := ⟨mapₛₗ φ u x, mapₛₗ_mem_intPiece φ u n x.property⟩
+  map_add' x y := Subtype.ext (map_add (mapₛₗ φ u) x.val y.val)
   map_smul' r x := Subtype.ext (mapₛₗ_smul φ u r x)
 
 /-- `TensorAlgebra.intPowMapₛₗ` is `TensorAlgebra.mapₛₗ` on the underlying elements. -/
@@ -306,7 +306,7 @@ noncomputable abbrev tensorAlgebraPieceVal (n : ℤ)
     (F : PresheafOfModules.{max w a} (O ⋙ forget₂ _ RingCat)) (X : Cᵒᵖ)
     (x : (tensorAlgebraPiece n F).obj X) :
     TensorAlgebra ((O ⋙ forget₂ _ RingCat).obj X) (F.obj X) :=
-  (x : ↥(TensorAlgebra.intPiece ((O ⋙ forget₂ _ RingCat).obj X) (F.obj X) n)).1
+  (x : ↥(TensorAlgebra.intPiece ((O ⋙ forget₂ _ RingCat).obj X) (F.obj X) n)).val
 
 /-- A local section of a homogeneous piece is determined by its value in the tensor algebra of
 the sections. -/
@@ -343,7 +343,7 @@ theorem tensorAlgebraPiece_eq_zero_of_neg {n : ℤ} (hn : n < 0)
     (F : PresheafOfModules.{max w a} (O ⋙ forget₂ _ RingCat)) (X : Cᵒᵖ)
     (x : (tensorAlgebraPiece n F).obj X) : x = 0 :=
   Subtype.ext (TensorAlgebra.eq_zero_of_mem_intPiece_of_neg _ _ hn
-    (tensorAlgebraPieceSections n F X x).2)
+    (tensorAlgebraPieceSections n F X x).property)
 
 end Piece
 
@@ -366,8 +366,8 @@ noncomputable def tensorAlgebraMul (i j : ℤ) :
         { toFun := fun y =>
             ⟨tensorAlgebraPieceVal i F X x * tensorAlgebraPieceVal j F X y,
               TensorAlgebra.mul_mem_intPiece _ _ i j
-                (x : ↥(TensorAlgebra.intPiece _ _ i)).2
-                (y : ↥(TensorAlgebra.intPiece _ _ j)).2⟩
+                (x : ↥(TensorAlgebra.intPiece _ _ i)).property
+                (y : ↥(TensorAlgebra.intPiece _ _ j)).property⟩
           map_zero' := Subtype.ext (mul_zero _)
           map_add' := fun y y' => Subtype.ext
             (mul_add _ (tensorAlgebraPieceVal j F X y) (tensorAlgebraPieceVal j F X y')) }
@@ -452,7 +452,7 @@ theorem mem_range_ι_of_tensorAlgebraPieceVal_one (X : Cᵒᵖ)
       LinearMap.range (TensorAlgebra.ι ((O ⋙ forget₂ _ RingCat).obj X) :
         F.obj X →ₗ[(O ⋙ forget₂ _ RingCat).obj X] _) :=
   TensorAlgebra.intPiece_one ((O ⋙ forget₂ _ RingCat).obj X) (F.obj X) ▸
-    (z : ↥(TensorAlgebra.intPiece ((O ⋙ forget₂ _ RingCat).obj X) (F.obj X) 1)).2
+    (z : ↥(TensorAlgebra.intPiece ((O ⋙ forget₂ _ RingCat).obj X) (F.obj X) 1)).property
 
 /-- The degree-one generator is surjective on sections: the degree-one piece of the sectionwise
 tensor algebra is the image of `F`. -/

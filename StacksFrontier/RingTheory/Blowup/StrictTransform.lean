@@ -245,7 +245,7 @@ noncomputable def strictTransform.baseChangeEnd :
       induction z using TensorProduct.inductionOn with
       | tmul c m => simp [TensorProduct.smul_tmul', TensorProduct.liftAux_tmul]
       | add u v hu hv =>
-        simp only [Module.End.mul_apply, map_add] at hu hv ⊢
+        simp only [mul_apply_eq_comp, map_add] at hu hv ⊢
         rw [hu, hv]
 
 /-- The endomorphism attached to `b ⊗ s`. -/
@@ -375,7 +375,7 @@ theorem strictTransform.isTorsionBySet_strictTransformIdeal :
       (strictTransformIdeal I a S) := by
   intro x t
   obtain ⟨y, rfl⟩ := strictTransform.mkQ_surjective I a M x
-  obtain ⟨n, hn⟩ := (mem_strictTransformIdeal_iff I a S).mp t.2
+  obtain ⟨n, hn⟩ := (mem_strictTransformIdeal_iff I a S).mp t.property
   rw [strictTransform.smul_mkQ]
   refine (Submodule.Quotient.mk_eq_zero (strictTransform.torsionSubmodule I a M)).mpr
     ((strictTransform.mem_torsionSubmodule_iff I a M).mpr ⟨n, ?_⟩)

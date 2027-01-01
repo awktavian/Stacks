@@ -110,7 +110,8 @@ private def productPresheafIsLimit (G : I → SheafOfModules.{max w m} R) :
 private noncomputable def productSheaf (G : I → SheafOfModules.{max w m} R) :
     SheafOfModules.{max w m} R where
   val := productPresheaf G
-  isSheaf := PresheafOfModules.isSheaf_of_isLimit (productPresheafIsLimit G)
+  -- The universe `m` is named: unification only sees `max w m`, which does not determine it.
+  isSheaf := PresheafOfModules.isSheaf_of_isLimit (productPresheafIsLimit.{t, m} G)
     (fun i => (G i.as).isSheaf)
 
 /-- The projection of the sectionwise product of sheaves of modules. -/

@@ -187,8 +187,8 @@ private lemma exists_notMem_maximal_mul [IsNoetherianRing A] [IsLocalRing A]
     rw [← Ideal.smul_eq_mul]
     exact Submodule.map_smul'' _ _ _
   have hNbot : Submodule.map K.mkQ (Ideal.ofList fs) = ⊥ :=
-    Submodule.eq_bot_of_le_smul_of_le_jacobson_bot _ _ hNfg hNle
-      (IsLocalRing.maximalIdeal_le_jacobson ⊥)
+    Submodule.eq_bot_of_le_smul_of_le_jacobson _ _ hNfg hNle
+      (IsLocalRing.ringJacobson_eq_maximalIdeal _).ge
   have hsub : Ideal.ofList fs ≤ K := by
     intro x hx
     have hx' := Submodule.mem_map_of_mem (f := K.mkQ) hx

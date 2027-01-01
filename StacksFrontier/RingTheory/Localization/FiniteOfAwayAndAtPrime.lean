@@ -35,7 +35,7 @@ theorem exists_finset_smul_mem_span_of_isLocalizedModule (S : Submonoid R)
     (f : M →ₗ[R] Mₛ) [IsLocalizedModule S f] [h : Module.Finite Rₛ Mₛ] :
     ∃ F : Finset M, ∀ x : M, ∃ s : S, (s : R) • x ∈ Submodule.span R (F : Set M) := by
   classical
-  obtain ⟨s₁, s₂⟩ := h.1
+  obtain ⟨s₁, s₂⟩ := h.fg_top
   refine ⟨IsLocalizedModule.finsetIntegerMultiple S f s₁, fun x => ?_⟩
   obtain ⟨m₁, hn₁⟩ := multiple_mem_span_of_mem_localization_span S Rₛ
     (s₁ : Set Mₛ) (IsLocalizedModule.mk' f x (1 : S)) (s₂ ▸ Submodule.mem_top)
@@ -80,7 +80,7 @@ theorem of_isLocalizedModule_away_of_isLocalizedModule_atPrime (p : Ideal R) [p.
       Submodule.span_mono (Finset.coe_subset.2 hA) ha)
   obtain rfl | hqp := eq_or_ne q p
   · obtain ⟨s, hs⟩ := hFₚ x
-    exact s.2 (key _ Finset.subset_union_left _ hs)
+    exact s.property (key _ Finset.subset_union_left _ hs)
   · obtain ⟨r, hr, hrq⟩ := ht q hq hqp
     obtain ⟨⟨_, n, rfl⟩, hn⟩ := hF ⟨r, hr⟩ x
     exact hrq (hq.isPrime.mem_of_pow_mem n (key _

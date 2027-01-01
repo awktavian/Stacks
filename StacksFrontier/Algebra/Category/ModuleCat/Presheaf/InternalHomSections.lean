@@ -113,7 +113,7 @@ public theorem sectionsOfHom_homOfSections (s : (internalHom O F G).sections) :
     ((presheafHomSectionsEquiv F.presheaf G.presheaf).left_inv
       ⟨fun V => (PresheafOfModules.toPresheaf (ORestr O V.unop)).map (s.val V),
         fun {_ Y} f => congrArg
-          (fun α => (PresheafOfModules.toPresheaf (ORestr O Y.unop)).map α) (s.2 f)⟩)) U
+          (fun α => (PresheafOfModules.toPresheaf (ORestr O Y.unop)).map α) (s.property f)⟩)) U
 
 /-- **Relocalization of an isomorphism.**  An isomorphism `F|_U ≅ G|_U` restricts along
 `f : V ⟶ U` to an isomorphism `F|_V ≅ G|_V`, whose inverse is the restriction of the inverse. -/

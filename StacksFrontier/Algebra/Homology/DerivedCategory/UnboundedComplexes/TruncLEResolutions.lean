@@ -86,10 +86,10 @@ variable {Q R L : CochainComplex A ℤ} (h : Q ⟶ L) (u : R ⟶ mappingCone h)
 
 /-- The `(p, p + 1)` entry of the twisting cochain: the first component of `u`. -/
 public noncomputable def ent (p q : ℤ) : R.X p ⟶ Q.X q :=
-  if hpq : p + 1 = q then u.f p ≫ (mappingCone.fst h).1.v p q hpq else 0
+  if hpq : p + 1 = q then u.f p ≫ (mappingCone.fst h).val.v p q hpq else 0
 
 public lemma ent_eq (p q : ℤ) (hpq : p + 1 = q) :
-    ent h u p q = u.f p ≫ (mappingCone.fst h).1.v p q hpq := dite_eq_left hpq
+    ent h u p q = u.f p ≫ (mappingCone.fst h).val.v p q hpq := dite_eq_left hpq
 
 public lemma ent_eq_zero (p q : ℤ) (hpq : ¬ p + 1 = q) : ent h u p q = 0 := dite_eq_right hpq
 
@@ -214,7 +214,7 @@ public noncomputable def glueSplitting (p : ℤ) :
 
 public lemma tri_mor₃_f (p q : ℤ) (hpq : p + 1 = q) :
     (mappingCone.triangle h).mor₃.f p =
-      -((mappingCone.fst h).1.v p q hpq ≫ (Q.shiftFunctorObjXIso 1 p q hpq.symm).inv) := by
+      -((mappingCone.fst h).val.v p q hpq ≫ (Q.shiftFunctorObjXIso 1 p q hpq.symm).inv) := by
   subst hpq
   dsimp [mappingCone.triangle]
   simp [HomComplex.Cochain.rightShift_v _ 1 0 (zero_add 1) p p (add_zero p) (p + 1) (by omega)]
@@ -256,7 +256,7 @@ public lemma homOfDegreewiseSplit_glueSC :
     HomologicalComplex.eval_obj]
   rw [glue_d]
   have key : (biprod.inr : R.X n ⟶ Q.X n ⊞ R.X n) ≫ glueD h u n (n + 1) ≫ biprod.fst
-      = u.f n ≫ (-((mappingCone.fst h).1.v n (n + 1) rfl ≫
+      = u.f n ≫ (-((mappingCone.fst h).val.v n (n + 1) rfl ≫
           (Q.shiftFunctorObjXIso 1 n (n + 1) rfl).inv)) := by
     rw [glueD_fst, ent_eq h u n (n + 1) rfl]
     simp

@@ -104,7 +104,7 @@ lemma Subobject.isInjectiveHull_arrow_of_indecomposable
         rw [show ((e x).1 : E) = C.subtype (e x).1 from rfl, he (e x).1]
         exact Prod.ext rfl (Subsingleton.elim _ _)
       rw [hx]
-      exact (e x).1.2
+      exact (e x).1.property
   refine ⟨inferInstance, ?_⟩
   have hessE : IsEssentialMono (ModuleCat.ofHom A.subtype) := by
     refine (isEssentialMono_subtype_iff A).2 fun x hx => ?_
@@ -578,8 +578,8 @@ private lemma exists_smul_mem_of_essential_inclusion {N : ModuleCat.{v} R}
   have hcat := h ((ModuleCat.subobjectModule (ModuleCat.of R M')).symm P)
     ((subobjectModule_symm_ne_bot (ModuleCat.of R M') P).2 hP)
   let e : M ≃ₗ[R] M.comap M'.subtype :=
-    { toFun := fun y => ⟨⟨y, hM y.2⟩, y.2⟩
-      invFun := fun y => ⟨y.1.1, y.2⟩
+    { toFun := fun y => ⟨⟨y, hM y.property⟩, y.property⟩
+      invFun := fun y => ⟨y.val.val, y.property⟩
       map_add' := by intros; rfl
       map_smul' := by intros; rfl
       left_inv := by intro y; rfl
@@ -602,11 +602,11 @@ private lemma exists_smul_mem_of_essential_inclusion {N : ModuleCat.{v} R}
     rw [OrderIso.map_inf, OrderIso.apply_symm_apply, himage, OrderIso.map_bot]
     exact hbot
   obtain ⟨y, hy⟩ := Submodule.nonzero_mem_of_bot_lt ((bot_lt_iff_ne_bot).2 hmeet)
-  obtain ⟨a, ha⟩ := Submodule.mem_span_singleton.mp (Submodule.mem_inf.mp y.2).1
+  obtain ⟨a, ha⟩ := Submodule.mem_span_singleton.mp (Submodule.mem_inf.mp y.property).1
   refine ⟨a, ?_, ?_⟩
   · change M'.subtype (a • x) ∈ M
     rw [ha]
-    exact (Submodule.mem_inf.mp y.2).2
+    exact (Submodule.mem_inf.mp y.property).2
   · intro hzero
     apply hy
     apply Subtype.ext
@@ -712,7 +712,7 @@ private lemma injective_inf_powerTorsion (E : Submodule R I) [Module.Injective R
     constructor
     · rintro ⟨y, hy, rfl⟩
       obtain ⟨n, hn⟩ := (mem_iSup_torsionBy_pow_iff E f _).mp hy
-      refine ⟨y.2, (mem_iSup_torsionBy_pow_iff I f _).mpr ⟨n, ?_⟩⟩
+      refine ⟨y.property, (mem_iSup_torsionBy_pow_iff I f _).mpr ⟨n, ?_⟩⟩
       exact congrArg Subtype.val hn
     · rintro ⟨hxE, hx⟩
       obtain ⟨n, hn⟩ := (mem_iSup_torsionBy_pow_iff I f _).mp hx

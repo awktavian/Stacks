@@ -368,7 +368,7 @@ private theorem isIntegralClosure_of_valuationRing
     rw [Ideal.comap_comap, show f.toRingHom.comp (algebraMap R T) = algebraMap R S from
       RingHom.ext f.commutes, IsLocalRing.maximalIdeal_comap]
   have hqmax : q.IsMaximal := by
-    apply Ideal.isMaximal_of_isIntegral_of_isMaximal_comap (R := R)
+    apply Ideal.isMaximal_of_isIntegral_of_isMaximal_under (R := R)
     change (q.under R).IsMaximal
     rw [hqR]
     infer_instance
@@ -466,7 +466,7 @@ theorem isAdicComplete_of_finite
     IsAdicComplete (IsLocalRing.maximalIdeal S) S := by
   let I := IsLocalRing.maximalIdeal R
   have hsep : IsHausdorff I S := IsHausdorff.of_le_jacobson I S
-    (IsLocalRing.maximalIdeal_le_jacobson _)
+    (IsLocalRing.ringJacobson_eq_maximalIdeal R).ge
   have hcomp : IsAdicComplete I S := isAdicComplete_of_iInf_smul_eq_bot I
     hsep.iInf_pow_smul
   have hmap : IsAdicComplete (I.map (algebraMap R S)) S :=

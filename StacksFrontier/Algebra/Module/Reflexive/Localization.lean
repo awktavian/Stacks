@@ -28,8 +28,6 @@ for every maximal ideal `𝔪`.
 
 @[expose] public section
 
-set_option backward.isDefEq.respectTransparency false
-
 open Module
 
 /-- For a finite module `M` over a Noetherian ring `R` and a prime `p` of `R`, the localization

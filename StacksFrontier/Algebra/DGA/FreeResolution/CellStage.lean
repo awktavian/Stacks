@@ -36,30 +36,29 @@ with its differential, its grading and the maps from the stages to the graded pi
 open CategoryTheory CategoryTheory.Limits
 
 
-universe u v
+universe u v w
 
 namespace Stacks.DGA
 
 variable {R : Type u} [CommRing R]
 
-set_option linter.checkUnivs false in
-private abbrev freeExtensionAlphabet (S T : Type (max u v)) : Type (max u v) :=
-  Sum.{max u v, max u v} S T
+private abbrev freeExtensionAlphabet (S T : Type w) : Type w :=
+  S ⊕ T
 
-private def freeExtensionDegree {S T : Type (max u v)}
-    (degreeS : S → ℤ) (degreeT : T → ℤ) : freeExtensionAlphabet.{u, v} S T → ℤ
+private def freeExtensionDegree {S T : Type w}
+    (degreeS : S → ℤ) (degreeT : T → ℤ) : freeExtensionAlphabet S T → ℤ
   | .inl s => degreeS s
   | .inr t => degreeT t
 
 private noncomputable def freeExtensionDifferential {S T : Type (max u v)}
     (δS : S → AddMonoidAlgebra R (Additive (FreeMonoid S)))
     (x : T → AddMonoidAlgebra R (Additive (FreeMonoid S))) :
-    freeExtensionAlphabet.{u, v} S T →
-      AddMonoidAlgebra R (Additive (FreeMonoid (freeExtensionAlphabet.{u, v} S T)))
+    freeExtensionAlphabet S T →
+      AddMonoidAlgebra R (Additive (FreeMonoid (freeExtensionAlphabet S T)))
   | .inl s => freeWordMap (R := R)
-      (Sum.inl : S → freeExtensionAlphabet.{u, v} S T) (δS s)
+      (Sum.inl : S → freeExtensionAlphabet S T) (δS s)
   | .inr t => freeWordMap (R := R)
-      (Sum.inl : S → freeExtensionAlphabet.{u, v} S T) (x t)
+      (Sum.inl : S → freeExtensionAlphabet S T) (x t)
 
 private theorem freeExtensionDifferential_mem_grade {S T : Type (max u v)}
     (degreeS : S → ℤ) (degreeT : T → ℤ)
@@ -69,21 +68,21 @@ private theorem freeExtensionDifferential_mem_grade {S T : Type (max u v)}
       (degreeS s + 1))
     (hx : ∀ t, x t ∈ AddMonoidAlgebra.gradeBy R (freeWordDegree degreeS)
       (degreeT t + 1))
-    (q : freeExtensionAlphabet.{u, v} S T) :
+    (q : freeExtensionAlphabet S T) :
     freeExtensionDifferential.{u, v} (R := R) (S := S) (T := T) δS x q ∈
       AddMonoidAlgebra.gradeBy R
-        (freeWordDegree (freeExtensionDegree.{u, v} (S := S) (T := T) degreeS degreeT))
-        (freeExtensionDegree.{u, v} (S := S) (T := T) degreeS degreeT q + 1) := by
+        (freeWordDegree (freeExtensionDegree (S := S) (T := T) degreeS degreeT))
+        (freeExtensionDegree (S := S) (T := T) degreeS degreeT q + 1) := by
   cases q with
   | inl s =>
       exact freeWordMap_mem_grade (R := R)
-        (Sum.inl : S → freeExtensionAlphabet.{u, v} S T) degreeS
-        (freeExtensionDegree.{u, v} (S := S) (T := T) degreeS degreeT)
+        (Sum.inl : S → freeExtensionAlphabet S T) degreeS
+        (freeExtensionDegree (S := S) (T := T) degreeS degreeT)
         (fun _ => rfl) _ _ (hδS s)
   | inr t =>
       exact freeWordMap_mem_grade (R := R)
-        (Sum.inl : S → freeExtensionAlphabet.{u, v} S T) degreeS
-        (freeExtensionDegree.{u, v} (S := S) (T := T) degreeS degreeT)
+        (Sum.inl : S → freeExtensionAlphabet S T) degreeS
+        (freeExtensionDegree (S := S) (T := T) degreeS degreeT)
         (fun _ => rfl) _ _ (hx t)
 
 /-- The inclusion of the old generators commutes with the differentials. -/
@@ -92,13 +91,13 @@ private theorem freeExtension_commutes_d {S T : Type (max u v)}
     (δS : S → AddMonoidAlgebra R (Additive (FreeMonoid S)))
     (x : T → AddMonoidAlgebra R (Additive (FreeMonoid S)))
     (a : AddMonoidAlgebra R (Additive (FreeMonoid S))) :
-    freeWordDifferentialLinear (freeExtensionDegree.{u, v} (S := S) (T := T) degreeS degreeT)
+    freeWordDifferentialLinear (freeExtensionDegree (S := S) (T := T) degreeS degreeT)
       (freeExtensionDifferential.{u, v} (R := R) (S := S) (T := T) δS x)
-      (freeWordMap (R := R) (Sum.inl : S → freeExtensionAlphabet.{u, v} S T) a) =
-    freeWordMap (R := R) (Sum.inl : S → freeExtensionAlphabet.{u, v} S T)
+      (freeWordMap (R := R) (Sum.inl : S → freeExtensionAlphabet S T) a) =
+    freeWordMap (R := R) (Sum.inl : S → freeExtensionAlphabet S T)
       (freeWordDifferentialLinear degreeS δS a) :=
-  freeWordMap_commutes_d (Sum.inl : S → freeExtensionAlphabet.{u, v} S T) degreeS
-    (freeExtensionDegree.{u, v} (S := S) (T := T) degreeS degreeT) δS
+  freeWordMap_commutes_d (Sum.inl : S → freeExtensionAlphabet S T) degreeS
+    (freeExtensionDegree (S := S) (T := T) degreeS degreeT) δS
     (freeExtensionDifferential.{u, v} (R := R) (S := S) (T := T) δS x)
     (fun _ => rfl) (fun _ => rfl) a
 
@@ -108,19 +107,19 @@ private theorem freeExtensionDifferential_cycle {S T : Type (max u v)}
     (x : T → AddMonoidAlgebra R (Additive (FreeMonoid S)))
     (hδScycle : ∀ s, freeWordDifferentialLinear degreeS δS (δS s) = 0)
     (hxcycle : ∀ t, freeWordDifferentialLinear degreeS δS (x t) = 0)
-    (q : freeExtensionAlphabet.{u, v} S T) :
-    freeWordDifferentialLinear (freeExtensionDegree.{u, v} (S := S) (T := T) degreeS degreeT)
+    (q : freeExtensionAlphabet S T) :
+    freeWordDifferentialLinear (freeExtensionDegree (S := S) (T := T) degreeS degreeT)
       (freeExtensionDifferential.{u, v} (R := R) (S := S) (T := T) δS x)
       (freeExtensionDifferential.{u, v} (R := R) (S := S) (T := T) δS x q) = 0 := by
   cases q with
   | inl s =>
       change freeWordDifferentialLinear _ _
-        (freeWordMap (R := R) (Sum.inl : S → freeExtensionAlphabet.{u, v} S T)
+        (freeWordMap (R := R) (Sum.inl : S → freeExtensionAlphabet S T)
           (δS s)) = 0
       rw [freeExtension_commutes_d, hδScycle, map_zero]
   | inr t =>
       change freeWordDifferentialLinear _ _
-        (freeWordMap (R := R) (Sum.inl : S → freeExtensionAlphabet.{u, v} S T)
+        (freeWordMap (R := R) (Sum.inl : S → freeExtensionAlphabet S T)
           (x t)) = 0
       rw [freeExtension_commutes_d, hxcycle, map_zero]
 
@@ -135,7 +134,7 @@ private noncomputable abbrev freeExtension {S T : Type (max u v)}
       (degreeT t + 1))
     (hxcycle : ∀ t, freeWordDifferentialLinear degreeS δS (x t) = 0) :
     DifferentialGradedAlgebra.{u, max u v} R :=
-  freeDGA (R := R) (freeExtensionDegree.{u, v} (S := S) (T := T) degreeS degreeT)
+  freeDGA (R := R) (freeExtensionDegree (S := S) (T := T) degreeS degreeT)
     (freeExtensionDifferential.{u, v} (R := R) (S := S) (T := T) δS x)
     (freeExtensionDifferential_mem_grade degreeS degreeT δS x hδS hx)
     (freeExtensionDifferential_cycle degreeS degreeT δS x hδScycle hxcycle)
@@ -146,10 +145,10 @@ private theorem freeExtension_new_generator_boundary {S T : Type (max u v)}
     (x : T → AddMonoidAlgebra R (Additive (FreeMonoid S)))
     (t : T) :
     freeWordDifferentialLinear
-      (freeExtensionDegree.{u, v} degreeS degreeT)
+      (freeExtensionDegree degreeS degreeT)
       (freeExtensionDifferential.{u, v} (R := R) δS x)
       (monoidWord [Sum.inr t]) =
-      freeWordMap (R := R) (Sum.inl : S → freeExtensionAlphabet.{u, v} S T) (x t) := by
+      freeWordMap (R := R) (Sum.inl : S → freeExtensionAlphabet S T) (x t) := by
   rw [freeWordDifferentialLinear_monoidWord]
   simp only [monoidWordDifferential, freeExtensionDifferential, monoidWord, FreeMonoid.ofList_nil,
     ofMul_one, FreeMonoid.ofList_cons, mul_one, mul_zero, smul_zero, add_zero]
@@ -167,20 +166,20 @@ private theorem freeExtension_inclusion_isDGAMorphism {S T : Type (max u v)}
     (hxcycle : ∀ t, freeWordDifferentialLinear degreeS δS (x t) = 0) :
     IsDGAMorphism (freeDGA (R := R) degreeS δS hδS hδScycle)
       (freeExtension (R := R) degreeS degreeT δS x hδS hδScycle hx hxcycle)
-      (freeWordMap (R := R) (Sum.inl : S → freeExtensionAlphabet.{u, v} S T)) := by
-  exact ⟨freeWordMap_mem_grade (R := R) (Sum.inl : S → freeExtensionAlphabet.{u, v} S T) degreeS
-      (freeExtensionDegree.{u, v} (S := S) (T := T) degreeS degreeT) fun _ => rfl,
+      (freeWordMap (R := R) (Sum.inl : S → freeExtensionAlphabet S T)) := by
+  exact ⟨freeWordMap_mem_grade (R := R) (Sum.inl : S → freeExtensionAlphabet S T) degreeS
+      (freeExtensionDegree (S := S) (T := T) degreeS degreeT) fun _ => rfl,
     fun a => (freeExtension_commutes_d degreeS degreeT δS x a).symm⟩
 
 /-- Evaluating at `Sum.elim b bT` after including the old generators is evaluating at `b`. -/
 private theorem freeZeroDGA_map_elim_inl {S T : Type (max u v)}
     (B : DifferentialGradedAlgebra.{u, max u v} R) (degreeS : S → ℤ) (degreeT : T → ℤ)
     (b : S → B.A) (bT : T → B.A) (a : AddMonoidAlgebra R (Additive (FreeMonoid S))) :
-    freeZeroDGA_map B (freeExtensionDegree.{u, v} degreeS degreeT) (Sum.elim b bT)
-      (freeWordMap (R := R) (Sum.inl : S → freeExtensionAlphabet.{u, v} S T) a) =
+    freeZeroDGA_map B (freeExtensionDegree degreeS degreeT) (Sum.elim b bT)
+      (freeWordMap (R := R) (Sum.inl : S → freeExtensionAlphabet S T) a) =
       freeZeroDGA_map B degreeS b a :=
   freeZeroDGA_map_comp_freeWordMap B Sum.inl degreeS
-    (freeExtensionDegree.{u, v} degreeS degreeT) b (Sum.elim b bT) (fun _ => rfl) a
+    (freeExtensionDegree degreeS degreeT) b (Sum.elim b bT) (fun _ => rfl) a
 
 private theorem exists_kernel_cells
     (B : DifferentialGradedAlgebra.{u, max u v} R)
@@ -209,17 +208,17 @@ private theorem exists_kernel_cells
       B.d p.2 = freeZeroDGA_map B degree b p.1}
   let degreeT : T → ℤ := fun t => t.1 - 1
   let boundary : T → AddMonoidAlgebra R (Additive (FreeMonoid S)) :=
-    fun t => t.2.1.1
-  let primitive : T → B.A := fun t => t.2.1.2
+    fun t => t.2.val.1
+  let primitive : T → B.A := fun t => t.2.val.2
   refine ⟨T, degreeT, boundary, primitive, ?_, ?_, ?_, ?_, ?_⟩
   · intro t
-    simpa only [degreeT, sub_add_cancel] using t.2.2.1
+    simpa only [degreeT, sub_add_cancel] using t.2.property.1
   · intro t
-    exact t.2.2.2.1
+    exact t.2.property.2.1
   · intro t
-    exact t.2.2.2.2.1
+    exact t.2.property.2.2.1
   · intro t
-    exact (t.2.2.2.2.2).symm
+    exact (t.2.property.2.2.2).symm
   · intro n a ha hda hbound
     obtain ⟨y, hy, hdy⟩ := hbound
     refine ⟨⟨n, ⟨(a, y), ha, hda, hy, hdy⟩⟩, rfl, rfl⟩
@@ -294,8 +293,8 @@ private noncomputable def CellStage.next
   have hbT := c₃.2.2.1
   have hdbT := c₃.2.2.2.1
   refine {
-    S := freeExtensionAlphabet.{u, v} P.S T
-    degree := freeExtensionDegree.{u, v} P.degree degreeT
+    S := freeExtensionAlphabet P.S T
+    degree := freeExtensionDegree P.degree degreeT
     δ := freeExtensionDifferential.{u, v} (R := R) P.δ x
     δ_mem := freeExtensionDifferential_mem_grade P.degree degreeT P.δ x P.δ_mem hx
     δ_cycle := freeExtensionDifferential_cycle P.degree degreeT P.δ x
@@ -316,7 +315,7 @@ private noncomputable def CellStage.inclusion
     (B : DifferentialGradedAlgebra.{u, max u v} R) (P : CellStage B) :
     P.dga.A →ₐ[R] (CellStage.next B P).dga.A :=
   freeWordMap (R := R)
-    (Sum.inl : P.S → freeExtensionAlphabet.{u, v} P.S (CellStage.nextAlphabet B P))
+    (Sum.inl : P.S → freeExtensionAlphabet P.S (CellStage.nextAlphabet B P))
 
 private theorem CellStage.inclusion_isDGAMorphism
     (B : DifferentialGradedAlgebra.{u, max u v} R) (P : CellStage B) :
@@ -356,17 +355,17 @@ private theorem CellStage.next_kills_kernel
   let z : (CellStage.next B P).dga.A := monoidWord [Sum.inr t]
   refine ⟨z, ?_, ?_⟩
   · change z ∈ AddMonoidAlgebra.gradeBy R
-      (freeWordDegree (freeExtensionDegree.{u, v} P.degree degreeT)) (n - 1)
+      (freeWordDegree (freeExtensionDegree P.degree degreeT)) (n - 1)
     have hs : ([Sum.inr t].map
-        (freeExtensionDegree.{u, v} P.degree degreeT)).sum = n - 1 := by
+        (freeExtensionDegree P.degree degreeT)).sum = n - 1 := by
       simpa only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil,
         add_zero, freeExtensionDegree] using ht
     exact hs ▸ monoidWord_mem_grade (R := R)
-      (freeExtensionDegree.{u, v} P.degree degreeT) [Sum.inr t]
+      (freeExtensionDegree P.degree degreeT) [Sum.inr t]
   · change freeWordDifferentialLinear
-      (freeExtensionDegree.{u, v} P.degree degreeT)
+      (freeExtensionDegree P.degree degreeT)
       (freeExtensionDifferential.{u, v} (R := R) P.δ x) z =
-      freeWordMap (R := R) (Sum.inl : P.S → freeExtensionAlphabet.{u, v} P.S T) a
+      freeWordMap (R := R) (Sum.inl : P.S → freeExtensionAlphabet P.S T) a
     have hb := freeExtension_new_generator_boundary P.degree degreeT P.δ x t
     change x t = a at hxt
     rw [hxt] at hb
@@ -382,7 +381,7 @@ private noncomputable def CellStage.initial
     δ := fun _ => 0
     δ_mem := ?_
     δ_cycle := ?_
-    b := fun s => s.2.1
+    b := fun s => s.2.val
     b_mem := ?_
     b_d := ?_ }
   · intro s
@@ -390,9 +389,9 @@ private noncomputable def CellStage.initial
   · intro s
     exact map_zero _
   · intro s
-    exact s.2.2.1
+    exact s.2.property.1
   · intro s
-    simpa only [map_zero] using s.2.2.2.symm
+    simpa only [map_zero] using s.2.property.2.symm
 
 private noncomputable def CellStage.at
     (B : DifferentialGradedAlgebra.{u, max u v} R) : ℕ → CellStage B
@@ -683,7 +682,7 @@ private noncomputable def CellStage.limitGradingMap
     (fun j : ℕ => (CellStage.at B j).dga.A)
     (fun j k h => CellStage.transition B j k h) i).comp
     ((CellStage.at B i).dga.grading n).subtype).codRestrict _
-    (fun x => CellStage.limitGrading_of_mem B n i x.1 x.2)
+    (fun x => CellStage.limitGrading_of_mem B n i x.val x.property)
 
 private noncomputable def CellStage.limitDecomposeStage
     (B : DifferentialGradedAlgebra.{u, max u v} R) (i : ℕ) :

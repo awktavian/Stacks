@@ -56,7 +56,7 @@ homogeneous morphism of right `B`-modules. -/
 def IsRightLinearCochain {n : ℤ} (f : Cochain M.toCochainComplex M.toCochainComplex n) : Prop :=
   ∃ g : HomogeneousMap B M M n,
     ∀ (p : ℤ) (x : M.grading p),
-      ((show M.grading (p + n) from f.v p (p + n) rfl x) : M.M) = g.1 x
+      ((show M.grading (p + n) from f.v p (p + n) rfl x) : M.M) = g.val x
 
 /-- A differential graded `(A, B)`-bimodule structure compatible with the fixed right differential
 graded `B`-module `M`: a left differential graded action of `A` on the underlying complex all of
@@ -83,19 +83,20 @@ noncomputable def bimoduleStructureEquivRightLinearEndomorphismHom :
     { e : BimoduleStructure A B M ≃ RightLinearEndomorphismHom A B M //
       ∀ (L : BimoduleStructure A B M) (n : ℤ) (a : A.grading n),
         (endomorphismDGA M.toCochainComplex).cochainEquiv n
-          ⟨(e L).1.toAlgebraHom a, (e L).1.map_grading n a a.property⟩ = L.1.action n a } := by
-  let base := (DifferentialGradedAlgebra.leftActionEquivHom A M.toCochainComplex).1
-  let base_spec := (DifferentialGradedAlgebra.leftActionEquivHom A M.toCochainComplex).2
+          ⟨(e L).val.toAlgebraHom a, (e L).val.map_grading n a a.property⟩ =
+              L.val.action n a } := by
+  let base := (DifferentialGradedAlgebra.leftActionEquivHom A M.toCochainComplex).val
+  let base_spec := (DifferentialGradedAlgebra.leftActionEquivHom A M.toCochainComplex).property
   refine ⟨
-    { toFun := fun L => ⟨base L.1, ?_⟩
-      invFun := fun φ => ⟨base.symm φ.1, ?_⟩
-      left_inv := fun L => Subtype.ext (base.left_inv L.1)
-      right_inv := fun φ => Subtype.ext (base.right_inv φ.1) }, ?_⟩
-  · exact fun n a => (base_spec L.1 n a).symm ▸ L.2 n a
+    { toFun := fun L => ⟨base L.val, ?_⟩
+      invFun := fun φ => ⟨base.symm φ.val, ?_⟩
+      left_inv := fun L => Subtype.ext (base.left_inv L.val)
+      right_inv := fun φ => Subtype.ext (base.right_inv φ.val) }, ?_⟩
+  · exact fun n a => (base_spec L.val n a).symm ▸ L.property n a
   · intro n a
-    have h := base_spec (base.symm φ.1) n a
-    rw [base.apply_symm_apply φ.1] at h
-    exact h ▸ φ.2 n a
-  · exact fun L => base_spec L.1
+    have h := base_spec (base.symm φ.val) n a
+    rw [base.apply_symm_apply φ.val] at h
+    exact h ▸ φ.property n a
+  · exact fun L => base_spec L.val
 
 end DifferentialGradedModule

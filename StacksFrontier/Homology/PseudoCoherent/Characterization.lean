@@ -62,11 +62,6 @@ open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
 open StacksDraft.PseudoCoherence
 open scoped ZeroObject
 
--- The finite free approximation tower below identifies mapping-cone terms with biproducts and
--- reads instances through those identifications; this needs the pre-4.x defeq transparency.
-set_option backward.isDefEq.respectTransparency false
-
-
 attribute [local instance] HasDerivedCategory.standard
 
 namespace PseudoCoherence

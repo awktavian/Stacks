@@ -76,11 +76,11 @@ private theorem determinantSubmodule_prodEquiv_tmul
     [AddCommGroup B] [Module R B] [Module.Finite R B] [Module.Projective R B]
     (a : determinantSubmodule (R := R) (M := A))
     (b : determinantSubmodule (R := R) (M := B)) :
-    ((determinantSubmodule_prodEquiv (R := R) (A := A) (B := B)).1
-        (a ⊗ₜ[R] b)).1 =
+    ((determinantSubmodule_prodEquiv (R := R) (A := A) (B := B)).val
+        (a ⊗ₜ[R] b)).val =
       ExteriorAlgebra.map (LinearMap.inl R A B) (a : ExteriorAlgebra R A) *
         ExteriorAlgebra.map (LinearMap.inr R A B) (b : ExteriorAlgebra R B) :=
-  (determinantSubmodule_prodEquiv (R := R) (A := A) (B := B)).2 a b
+  (determinantSubmodule_prodEquiv (R := R) (A := A) (B := B)).property a b
 
 private theorem exactEquivProd_map_f
     {R : Type u} [CommRing R]
@@ -92,7 +92,7 @@ private theorem exactEquivProd_map_f
     (hf : Function.Injective f) (hfg : Function.Exact f g) (hg : Function.Surjective g)
     (a : M') :
     exactEquivProd f g hf hfg hg (f a) = (a, 0) :=
-  (exactEquivProdData f g hf hfg hg).2.1 a
+  (exactEquivProdData f g hf hfg hg).property.1 a
 
 private theorem exactEquivProd_snd
     {R : Type u} [CommRing R]
@@ -104,7 +104,7 @@ private theorem exactEquivProd_snd
     (hf : Function.Injective f) (hfg : Function.Exact f g) (hg : Function.Surjective g)
     (m : M) :
     (exactEquivProd f g hf hfg hg m).2 = g m :=
-  (exactEquivProdData f g hf hfg hg).2.2 m
+  (exactEquivProdData f g hf hfg hg).property.2 m
 
 private theorem exterior_mul_eq_mul_map_snd
     {R A B : Type*} [CommRing R]
@@ -180,7 +180,7 @@ public noncomputable def determinantTensorDeterminantEquiv_of_exact
             ExteriorAlgebra.map f (x' : ExteriorAlgebra R M') * y'' }
     := by
   let e := exactEquivProd f g hf hfg hg
-  let p := (determinantSubmodule_prodEquiv (R := R) (A := M') (B := M'')).1
+  let p := (determinantSubmodule_prodEquiv (R := R) (A := M') (B := M'')).val
   let d := determinantSubmodule_mapEquiv e
   have hef : e.toLinearMap.comp f = LinearMap.inl R M' M'' :=
     LinearMap.ext (exactEquivProd_map_f f g hf hfg hg)
@@ -216,7 +216,7 @@ public noncomputable def determinantTensorDeterminantEquiv_of_exact
       ExteriorAlgebra.ι R (m, 0) *
         ExteriorAlgebra.map (LinearMap.inl R M' M'') (a : ExteriorAlgebra R M') = 0 := by
     have ha : ExteriorAlgebra.ι R m * (a : ExteriorAlgebra R M') = 0 := by
-      have ha' := a.2
+      have ha' := a.property
       simp only [Submodule.mem_iInf, LinearMap.mem_ker] at ha'
       exact ha' m
     have hm := congrArg (ExteriorAlgebra.map (LinearMap.inl R M' M'')) ha
@@ -356,8 +356,6 @@ private theorem naturality_of_detData
   change F zm = zk
   exact ((step1.trans step2).trans step3).trans step4
 
-set_option maxHeartbeats 100000 in
--- Unfolding the dependent determinant-line `let`s requires a larger elaboration budget.
 /-- The canonical determinant isomorphism of a short exact sequence of finite projective modules is
 natural under an isomorphism of short exact sequences. -/
 @[stacks 0FJC]

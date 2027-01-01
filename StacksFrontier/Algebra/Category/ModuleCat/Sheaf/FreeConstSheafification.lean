@@ -407,7 +407,7 @@ public theorem isIso_sheafificationHomEquiv_symm_of_isLocallyBijective
     (Presheaf.comp_isLocallySurjective_iff J _
       ((_root_.PresheafOfModules.toPresheaf R.obj).map φ.val)).1 (hcomp ▸ hsurj)
   have := (Sheaf.isLocallyBijective_iff_isIso ((_root_.SheafOfModules.toSheaf R).map φ)).1
-    ⟨⟨h1.1⟩, ⟨h2.1⟩⟩
+    ⟨⟨h1.equalizerSieve_mem⟩, ⟨h2.imageSieve_mem⟩⟩
   exact isIso_of_reflects_iso φ (_root_.SheafOfModules.toSheaf R)
 
 /-- **The criterion for a comparison morphism with a free source to be an isomorphism.**  Let

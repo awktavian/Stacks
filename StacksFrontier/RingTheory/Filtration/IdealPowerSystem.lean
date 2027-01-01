@@ -188,7 +188,7 @@ theorem range_proj_le {t : ℕ} {d : Fin t → ℕ} {x : ∀ i, M (d i)} {c : �
     refine iSup_le fun i ↦ Submodule.span_le.2 ?_
     rintro _ ⟨a, rfl⟩
     have hmem : (a : R) • S.proj (d i) (x i) ∈ I ^ (r - d i) • (⊤ : Submodule R M₀) :=
-      Submodule.smul_mem_smul a.2 Submodule.mem_top
+      Submodule.smul_mem_smul a.property Submodule.mem_top
     have hle : I ^ (r - d i) ≤ I ^ (r - c) :=
       Ideal.pow_le_pow_right (by have := hc i; omega)
     simp only [SetLike.mem_coe, Submodule.mem_comap, S.proj_tr, S.proj_mul]

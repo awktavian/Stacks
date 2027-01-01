@@ -134,16 +134,6 @@ universe v₁ v₂ u₁ u₂ u
 
 namespace Stacks.SheafOfModules
 
--- Reducing `structureSheafRing Y` exposes the explicit sheaf `⟨Y.presheaf, Y.IsSheaf⟩`, while the
--- algebra bundles of a ringed space are indexed by `Sheaf.toRingCat J Y.sheaf`; the two are equal
--- by `rfl`, and the goals of this namespace are type-correct at `implicit` transparency only once
--- these three Mathlib definitions unfold there. The attribute is confined to this namespace on
--- purpose: `AlgebraicGeometry.Scheme.Modules` below needs `X.sheaf` to stay folded, since the
--- index `Sheaf.toRingCat ?J ?Osharp` is solved for `?Osharp` by first-order unification against a
--- `Sheaf.obj` projection and `?Osharp.obj ≟ X.presheaf` is not invertible.
-attribute [local implicit_reducible] TopCat.Sheaf TopCat.Presheaf.IsSheaf
-  AlgebraicGeometry.SheafedSpace.sheaf
-
 /-! ### Finiteness of the four presentation constructions -/
 
 variable {C : Type u₁} [Category.{v₁} C] {J : GrothendieckTopology C} {R : Sheaf J RingCat.{u}}

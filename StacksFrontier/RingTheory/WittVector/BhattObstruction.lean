@@ -94,7 +94,7 @@ theorem isEmpty_algHom_of_artinSchreierWitt_cocycle (R : Type*) [CommRing R] [Is
       (isRegular_iff_ne_zero.2 hr).smul_eq_zero_iff_right.1 (by rw [Algebra.smul_def, mul_comm, h])
   have hST : ∀ s : S, s ≠ 0 → φ s ∈ T⁰ := fun s hs ↦ by
     obtain ⟨r, hr, s', hs'⟩ :=
-      (Algebra.IsIntegral.isIntegral (R := R) s).isAlgebraic.exists_nonzero_dvd
+      (Algebra.IsIntegral.isIntegral (R := R) s).isAlgebraic.exists_ne_zero_dvd
         (mem_nonZeroDivisors_of_ne_zero hs)
     have h := hRT r hr
     rw [← φ.commutes, hs', map_mul] at h
@@ -105,7 +105,7 @@ theorem isEmpty_algHom_of_artinSchreierWitt_cocycle (R : Type*) [CommRing R] [Is
   have : CharP Ω p := .of_ringHom_of_ne_zero (algebraMap R Ω) p hp.out.ne_zero
   let ψ : FractionRing S →+* Ω := IsLocalization.lift (M := S⁰)
     (g := (algebraMap T Ω).comp φ.toRingHom) fun s ↦
-      IsLocalization.map_units Ω (⟨φ s, hST s (nonZeroDivisors.ne_zero s.2)⟩ : T⁰)
+      IsLocalization.map_units Ω (⟨φ s, hST s (nonZeroDivisors.ne_zero s.property)⟩ : T⁰)
   have hψ : ∀ s, ψ (algebraMap S (FractionRing S) s) = algebraMap T Ω (φ s) := fun s ↦
     IsLocalization.lift_eq _ s
   have hmem : ∀ (s : S) (ω : FractionRing S), ω ∈ awaySubring (FractionRing S) s →
@@ -173,7 +173,7 @@ theorem isEmpty_algHom_of_artinSchreierWitt_cocycle (R : Type*) [CommRing R] [Is
   let ρ : Ω →+* L := IsLocalization.lift (M := T⁰)
     (g := (algebraMap D L).comp (Ideal.Quotient.mk 𝔮)) fun t ↦
       isUnit_iff_ne_zero.2 <| (map_ne_zero_iff _ (IsFractionRing.injective D L)).2 fun h ↦
-        hdisj t t.2 (Ideal.Quotient.eq_zero_iff_mem.1 h)
+        hdisj t t.property (Ideal.Quotient.eq_zero_iff_mem.1 h)
   have hρψ : ρ.comp ψ = algebraMap (FractionRing S) L := by
     refine IsLocalization.ringHom_ext S⁰ (RingHom.ext fun s ↦ ?_)
     rw [RingHom.comp_apply, RingHom.comp_apply, hψ, IsLocalization.lift_eq, RingHom.comp_apply,

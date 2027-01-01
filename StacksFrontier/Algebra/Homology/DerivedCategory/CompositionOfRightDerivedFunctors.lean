@@ -141,7 +141,7 @@ public theorem isIso_rightDerivedFunctorPlusUnit_app_of_rightAcyclic (G : D ⥤ 
     IsIso (G.rightDerivedFunctorPlusUnith.app K) := by
   rw [isIso_rightDerivedFunctorPlusUnith_app_iff]
   exact Functor.isIso_totalRightDerivedUnit_app_of_rightAcyclic G K.obj.as
-    ((HomotopyCategory.plus_quotient_obj_iff K.obj.as).1 K.2) hK
+    ((HomotopyCategory.plus_quotient_obj_iff K.obj.as).1 K.property) hK
 
 /-- An object of `ℬ` is right acyclic for `G` exactly when the unit of `RG` is invertible at the
 single complex on it in degree zero. -/

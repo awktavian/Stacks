@@ -51,7 +51,7 @@ the proof; it is stated for an arbitrary model of the localization, as Lemma 00T
 arbitrary prime rather than only at the maximal ideals used below. Smoothness at the prime is read
 off from formal smoothness of the localization, which is formal smoothness of `A` over `k` composed
 with that of `A_𝔭` over `A`, rather than from the smooth locus.
-`Algebra.isSeparableExtension_of_perfectField` says that every extension of a perfect field is
+`Algebra.isTranscendentalSeparable_of_perfectField` says that every extension of a perfect field is
 separable in
 the sense of Definition 030O (2), which for a field extension of finite type is Mathlib's
 `exists_isTranscendenceBasis_and_isSeparable_of_perfectField`. Over a field the conclusion is
@@ -94,8 +94,8 @@ private lemma isRegularLocalRing_of_smooth_of_perfectField {k A : Type*} [Field 
     [CommRing A] [Algebra k A] [Algebra.Smooth k A] (p : Ideal A) [p.IsPrime]
     (Ap : Type*) [CommRing Ap] [Algebra A Ap] [IsLocalization.AtPrime Ap p] :
     IsRegularLocalRing Ap := by
-  have : Algebra.IsSeparableExtension k p.ResidueField :=
-    Algebra.isSeparableExtension_of_perfectField k p.ResidueField
+  have : Algebra.IsTranscendentalSeparable k p.ResidueField :=
+    Algebra.isTranscendentalSeparable_of_perfectField k p.ResidueField
   refine (Algebra.isSmoothAt_iff_isRegularLocalRing (k := k) p Ap).mp ?_
   have : Algebra.FormallySmooth A (Localization.AtPrime p) := .of_isLocalization p.primeCompl
   exact .comp k A (Localization.AtPrime p)

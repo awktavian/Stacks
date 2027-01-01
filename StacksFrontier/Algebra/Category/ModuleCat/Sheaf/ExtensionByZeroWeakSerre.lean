@@ -232,9 +232,10 @@ theorem isWeakSerreClass_hasFiniteExtensionByZeroPresentation (hEnough : S.HasEn
   have : P.IsClosedUnderKernels :=
     isClosedUnderKernels_of_presentations P
       (I := Σ n : ℕ, { U : Fin n → C // ∀ i, U i ∈ S.objects })
-      (fun a => ∐ fun i => extensionByZeroUnit.{u₁, v₁, w, t} R (a.2.1 i))
-      (fun a => hasFiniteExtensionByZeroPresentation_coproduct.{u₁, v₁, w, t} S R a.2.1 a.2.2)
-      (fun a b f => hKernel b.1 a.1 b.2.1 a.2.1 b.2.2 a.2.2 f)
+      (fun a => ∐ fun i => extensionByZeroUnit.{u₁, v₁, w, t} R (a.2.val i))
+      (fun a =>
+          hasFiniteExtensionByZeroPresentation_coproduct.{u₁, v₁, w, t} S R a.2.val a.2.property)
+      (fun a b f => hKernel b.1 a.1 b.2.val a.2.val b.2.property a.2.property f)
       (fun _ ⟨n, m, U, V, hU, hV, f, he⟩ => ⟨⟨m, V, hV⟩, ⟨n, U, hU⟩, f, he⟩)
   exact { }
 

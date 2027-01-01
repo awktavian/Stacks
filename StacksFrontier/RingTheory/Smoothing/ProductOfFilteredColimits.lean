@@ -13,8 +13,6 @@ import StacksCore.Tactic.EgaSgaAttribute
 
 @[expose] public section
 
-set_option backward.isDefEq.respectTransparency false
-
 /-!
 # Products of filtered colimits of smooth algebras
 
@@ -208,7 +206,7 @@ private theorem smooth_prod_aux.{u}
   have hPiFP : Algebra.FinitePresentation (R₁ × R₂) (∀ b : Bool, cond b A B) :=
     Algebra.FinitePresentation.pi _
   have hPiFS : Algebra.FormallySmooth (R₁ × R₂) (∀ b : Bool, cond b A B) :=
-    (Algebra.FormallySmooth.pi_iff _).mpr (fun b => (hsfam b).1)
+    (Algebra.FormallySmooth.pi_iff _).mpr (fun b => (hsfam b).formallySmooth)
   -- `A × B ≃ₐ Π_{Bool} cond b A B` w.r.t. the ambient `prodMap` algebra structure on `A × B`
   let e : (A × B) ≃ₐ[R₁ × R₂] (∀ b : Bool, cond b A B) :=
     { toFun := fun p b => match b with | true => p.1 | false => p.2
@@ -364,7 +362,6 @@ noncomputable def gprodIsColimit (c1 : Cocone (GP1 P)) (c2 : Cocone (GP2 P))
 variable {C' D' : Type*} [Category C'] [Category D']
 variable [HasColimitsOfShape K C] [HasColimitsOfShape K D]
 
-set_option backward.isDefEq.respectTransparency true in
 /-- If `Φ` and `Ψ` preserve colimits of shape `K`, then `Φ.prod Ψ` sends the componentwise
 colimit cocone of `P` to a colimit cocone. -/
 noncomputable def prodMapIsColimit (Φ : C ⥤ C') (Ψ : D ⥤ D')
@@ -465,7 +462,6 @@ instance litProd_preservesColimit : PreservesColimit P litProd :=
 
 end prodFilteredColimitAux
 
-set_option backward.isDefEq.respectTransparency true in
 /-- For filtered `I` and `J`, the underlying-set functor `(X, Y) ↦ X.right × Y.right` of
 `prodUnderFunctor R₁ R₂` preserves the colimit of `F.prod G`: binary products commute with
 filtered colimits in `Type`. -/

@@ -275,9 +275,9 @@ theorem resAmb_comp {V V' V'' : C} (f : V' ⟶ V) (f' : V'' ⟶ V') (x : D.Amb V
 /-- The restriction of sections along `f : V' ⟶ V`, as a semilinear map. -/
 def resSections {V V' : C} (f : V' ⟶ V) :
     D.sections V →ₛₗ[pb O f] D.sections V' where
-  toFun x := ⟨D.resAmb f x.1, D.resAmb_mem f x.2⟩
-  map_add' x y := Subtype.ext (D.resAmb_add f x.1 y.1)
-  map_smul' r x := Subtype.ext (D.resAmb_smul f r x.1)
+  toFun x := ⟨D.resAmb f x.val, D.resAmb_mem f x.property⟩
+  map_add' x y := Subtype.ext (D.resAmb_add f x.val y.val)
+  map_smul' r x := Subtype.ext (D.resAmb_smul f r x.val)
 
 /-- **The glued presheaf of modules.** -/
 def presheaf : PresheafOfModules.{w} (O.obj ⋙ forget₂ CommRingCat RingCat) where
@@ -290,14 +290,14 @@ def presheaf : PresheafOfModules.{w} (O.obj ⋙ forget₂ CommRingCat RingCat) w
       map_smul' := fun r x => (D.resSections f.unop).map_smulₛₗ r x }
   map_id X := by
     ext x
-    exact Subtype.ext (D.resAmb_id x.1)
+    exact Subtype.ext (D.resAmb_id x.val)
   map_comp f g := by
     ext x
-    exact Subtype.ext (D.resAmb_comp f.unop g.unop x.1)
+    exact Subtype.ext (D.resAmb_comp f.unop g.unop x.val)
 
 /-- The restriction maps of `presheaf` act on coordinates by `resAmb`. -/
 theorem presheaf_map_apply {V V' : C} (f : V' ⟶ V) (x : D.presheaf.obj (op V)) :
-    (show ↥(D.sections V') from D.presheaf.map f.op x).1 = D.resAmb f x.1 := rfl
+    (show ↥(D.sections V') from D.presheaf.map f.op x).val = D.resAmb f x.val := rfl
 
 omit [HasBinaryProducts C] [Fintype K] in
 /-- If `O` is a sheaf of sets, two sections of `O` over `T` which agree after pulling back along
@@ -326,15 +326,15 @@ theorem isSheaf_types :
   let xs : ∀ ⦃T : C⦄ (f : T ⟶ V), S f → D.sections T := fun T f hf => x f hf
   have hxs : ∀ ⦃T₁ T₂ Z : C⦄ (g₁ : Z ⟶ T₁) (g₂ : Z ⟶ T₂) (f₁ : T₁ ⟶ V) (f₂ : T₂ ⟶ V)
       (h₁ : S f₁) (h₂ : S f₂), g₁ ≫ f₁ = g₂ ≫ f₂ →
-        D.resAmb g₁ (xs f₁ h₁).1 = D.resAmb g₂ (xs f₂ h₂).1 :=
+        D.resAmb g₁ (xs f₁ h₁).val = D.resAmb g₂ (xs f₂ h₂).val :=
     fun _ _ _ g₁ g₂ _ _ h₁ h₂ hc => congrArg Subtype.val (hx g₁ g₂ h₁ h₂ hc)
   let y : ∀ (k : K) (i : Fin (D.n k)), Presieve.FamilyOfElements
       ((Over.star (D.W k) ⋙ Over.forget (D.W k)).op ⋙ O.obj ⋙ CategoryTheory.forget CommRingCat)
-      S.arrows := fun k i T f hf => (xs f hf).1 k i
+      S.arrows := fun k i T f hf => (xs f hf).val k i
   have hy : ∀ k i, (y k i).Compatible := fun k i _ _ _ g₁ g₂ f₁ f₂ h₁ h₂ hc =>
     congrFun (congrFun (hxs g₁ g₂ f₁ f₂ h₁ h₂ hc) k) i
   let z : D.Amb V := fun k i => (isSheaf_prod hO (D.W k) S hS).amalgamate (y k i) (hy k i)
-  have hz : ∀ ⦃T : C⦄ (f : T ⟶ V) (hf : S f), D.resAmb f z = (xs f hf).1 := by
+  have hz : ∀ ⦃T : C⦄ (f : T ⟶ V) (hf : S f), D.resAmb f z = (xs f hf).val := by
     intro T f hf
     ext k i
     exact (isSheaf_prod hO (D.W k) S hS).valid_glue (hy k i) f hf
@@ -343,17 +343,17 @@ theorem isSheaf_types :
     refine eq_of_sieve hO (J.pullback_stable t hS) (fun T' h hh => ?_)
     have h₁ : ∀ (k' : K) (c : T ⟶ D.W k') (i' : Fin (D.n k')),
         pb O h (pb O (prod.lift c t) (z k' i')) =
-          pb O (prod.lift (h ≫ c) (𝟙 T')) ((xs (h ≫ t) hh).1 k' i') := by
+          pb O (prod.lift (h ≫ c) (𝟙 T')) ((xs (h ≫ t) hh).val k' i') := by
       intro k' c i'
       rw [← hz (h ≫ t) hh, pb_lift_resAmb]
       exact pb_pb_of_comp_eq O (by ext <;> simp) _
-    rw [h₁, map_sum, (xs (h ≫ t) hh).2 (𝟙 T') k l (h ≫ a) (h ≫ b) i]
+    rw [h₁, map_sum, (xs (h ≫ t) hh).property (𝟙 T') k l (h ≫ a) (h ≫ b) i]
     exact Finset.sum_congr rfl fun j _ => by rw [map_mul, h₁, pb_gAt]
   refine ⟨(⟨z, hzmem⟩ : D.sections V), fun T f hf => Subtype.ext (hz f hf), fun w hw => ?_⟩
   apply Subtype.ext
   ext k i
   refine (isSheaf_prod hO (D.W k) S hS).isSeparatedFor.ext (fun T f hf => ?_)
-  change D.resAmb f (show D.sections V from w).1 k i = D.resAmb f z k i
+  change D.resAmb f (show D.sections V from w).val k i = D.resAmb f z k i
   rw [hz f hf]
   exact congrFun (congrFun (congrArg Subtype.val (hw f hf)) k) i
 
@@ -409,18 +409,18 @@ def frame (hC : D.Cocycle) (k : K) (i : Fin (D.n k)) : (D.module hO).val.obj (op
 omit hO [ReflectsLimitsOfSize.{v, max v u} (CategoryTheory.forget AddCommGrpCat.{w})] in
 /-- Restriction in `presheaf` acts on coordinates by `resAmb`. -/
 theorem res_val {V V' : C} (f : V' ⟶ V) (x : D.sections V) :
-    (show D.sections V' from res D.presheaf f x).1 = D.resAmb f x.1 := rfl
+    (show D.sections V' from res D.presheaf f x).val = D.resAmb f x.val := rfl
 
 omit hO [ReflectsLimitsOfSize.{v, max v u} (CategoryTheory.forget AddCommGrpCat.{w})] in
 /-- Scalar multiplication in `presheaf` acts on coordinates by scalar multiplication. -/
 theorem smul_val {V : C} (r : O.obj.obj (op V)) (x : D.sections V) :
-    (show D.sections V from r • (show D.presheaf.obj (op V) from x)).1 = r • x.1 := rfl
+    (show D.sections V from r • (show D.presheaf.obj (op V) from x)).val = r • x.val := rfl
 
 omit hO [ReflectsLimitsOfSize.{v, max v u} (CategoryTheory.forget AddCommGrpCat.{w})] in
 /-- The coordinates of a finite sum of sections of `presheaf` are the sum of the coordinates. -/
 theorem sum_val {V : C} {ι : Type*} (s : Finset ι) (x : ι → D.sections V) :
-    (show D.sections V from ∑ i ∈ s, (show D.presheaf.obj (op V) from x i)).1 =
-      ∑ i ∈ s, (x i).1 := by
+    (show D.sections V from ∑ i ∈ s, (show D.presheaf.obj (op V) from x i)).val =
+      ∑ i ∈ s, (x i).val := by
   change ((∑ i ∈ s, x i : D.sections V) : D.Amb V) = _
   exact Submodule.coe_sum _ _ _
 
@@ -437,7 +437,7 @@ variable (D)
 
 omit hO [ReflectsLimitsOfSize.{v, max v u} (CategoryTheory.forget AddCommGrpCat.{w})] in
 /-- The coordinates of a section of the glued presheaf. -/
-abbrev val {V : C} (x : D.presheaf.obj (op V)) : D.Amb V := (show D.sections V from x).1
+abbrev val {V : C} (x : D.presheaf.obj (op V)) : D.Amb V := (show D.sections V from x).val
 
 omit hO [ReflectsLimitsOfSize.{v, max v u} (CategoryTheory.forget AddCommGrpCat.{w})] in
 /-- A section of `presheaf` is determined by its coordinates. -/
@@ -470,7 +470,7 @@ theorem val_sum {V : C} {ι : Type*} (s : Finset ι) (x : ι → D.presheaf.obj 
 omit hO [ReflectsLimitsOfSize.{v, max v u} (CategoryTheory.forget AddCommGrpCat.{w})] in
 /-- The coordinates of a section of `presheaf` satisfy the transition relation `Rel`. -/
 theorem val_mem {V : C} (x : D.presheaf.obj (op V)) : D.Rel (D.val x) :=
-  (show D.sections V from x).2
+  (show D.sections V from x).property
 
 /-- The frame vectors, as sections of the glued presheaf. -/
 abbrev frame' (hC : D.Cocycle) (k : K) (i : Fin (D.n k)) : D.presheaf.obj (op (D.W k)) :=

@@ -58,7 +58,7 @@ private theorem countablyGenerated_of_finite_of_finiteType (R : Type u) [CommRin
     [AddCommGroup N] [Module S N] [Module R N] [IsScalarTower R S N] [Module.Finite S N] :
     Module.CountablyGenerated R N := by
   classical
-  obtain ⟨t, ht⟩ := (inferInstance : Algebra.FiniteType R S).1
+  obtain ⟨t, ht⟩ := (inferInstance : Algebra.FiniteType R S).out
   let mon (d : t →₀ ℕ) : S := ∏ i ∈ d.support, (i : S) ^ d i
   have hφ : Function.Surjective (MvPolynomial.aeval (R := R) ((↑) : t → S)) := by
     intro x

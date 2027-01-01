@@ -284,16 +284,16 @@ private theorem smooth_hadamard_real (f : ℝ → ℝ) (hf : ContDiff ℝ ∞ f)
 
 private theorem continuous_zero_of_punctured_zero {U : Set ℝ} (hU : IsOpen U)
     (g : U → ℝ) (hg : Continuous g)
-    (hz : ∀ x : U, x.1 ≠ 0 → g x = 0) : ∀ x : U, g x = 0 := by
+    (hz : ∀ x : U, x.val ≠ 0 → g x = 0) : ∀ x : U, g x = 0 := by
   intro x
-  by_cases hx : x.1 = 0
-  · let z : U := ⟨0, hx ▸ x.2⟩
+  by_cases hx : x.val = 0
+  · let z : U := ⟨0, hx ▸ x.property⟩
     have hcl : (0 : ℝ) ∈ closure (U \ {0}) := by
       exact mem_closure_iff_clusterPt.mpr
-        (accPt_principal_iff_clusterPt.mp (hU.preperfect 0 z.2))
-    have hzcl : z ∈ closure {y : U | y.1 ≠ 0} := by
+        (accPt_principal_iff_clusterPt.mp (hU.preperfect 0 z.property))
+    have hzcl : z ∈ closure {y : U | y.val ≠ 0} := by
       rw [closure_subtype]
-      have himg : Subtype.val '' {y : U | y.1 ≠ 0} = U \ {0} := by
+      have himg : Subtype.val '' {y : U | y.val ≠ 0} = U \ {0} := by
         ext y
         simp [Set.mem_image, and_comm]
       simpa only [himg] using hcl
@@ -333,17 +333,18 @@ theorem regular_germ_of_punctured_nonzero
     have hWmul : smoothRingSheaf.presheaf.map i1.op (hU * g0) = 0 := by
       simpa using heq
     let gW : smoothRingSheaf.presheaf.obj (op W) := smoothRingSheaf.presheaf.map i1.op g0
-    have hz : ∀ x : W, x.1 ≠ 0 → gW x = 0 := by
+    have hz : ∀ x : W, x.val ≠ 0 → gW x = 0 := by
       intro x hx
       have hpoint := congrArg (fun s : smoothRingSheaf.presheaf.obj (op W) => s x) hWmul
       change (smoothRingSheaf.presheaf.map i1.op hU) x * gW x = 0 at hpoint
       have hhx : (smoothRingSheaf.presheaf.map i1.op hU) x ≠ 0 := by
-        change h ⟨x.1, Set.mem_univ x.1⟩ ≠ 0
-        exact h_ne x.1 hx
+        change h ⟨x.val, Set.mem_univ x.val⟩ ≠ 0
+        exact h_ne x.val hx
       exact (mul_eq_zero.mp hpoint).resolve_left hhx
     have hgW : gW = 0 := by
       apply ContMDiffMap.ext
-      exact continuous_zero_of_punctured_zero W.2 gW (smoothSheaf.contMDiff_section gW).continuous
+      exact continuous_zero_of_punctured_zero W.is_open' gW (smoothSheaf.contMDiff_section
+          gW).continuous
         hz
     have h0g : smoothRingSheaf.presheaf.germ U 0 h0U g0 = 0 := by
       rw [← smoothRingSheaf.presheaf.germ_res_apply i1 0 h0W g0]
@@ -365,14 +366,14 @@ theorem regular_germ_of_punctured_nonzero
 
 private theorem smooth_section_contDiffOn (U : Opens ℝ)
     (g : smoothRingSheaf.presheaf.obj (op U)) :
-    ∃ F : ℝ → ℝ, ContDiffOn ℝ ∞ F U ∧ ∀ x : U, F x.1 = g x := by
+    ∃ F : ℝ → ℝ, ContDiffOn ℝ ∞ F U ∧ ∀ x : U, F x.val = g x := by
   classical
   let F : ℝ → ℝ := fun x => if hx : x ∈ U then g ⟨x, hx⟩ else 0
   refine ⟨F, ?_, by intro x; simp [F]⟩
-  apply (U.2.contDiffOn_iff (f := F)).2
+  apply (U.is_open'.contDiffOn_iff (f := F)).2
   intro x hx
   have hrestr : ContMDiffAt (modelWithCornersSelf ℝ ℝ)
-      (modelWithCornersSelf ℝ ℝ) ∞ (fun z : U => F z.1) ⟨x, hx⟩ := by
+      (modelWithCornersSelf ℝ ℝ) ∞ (fun z : U => F z.val) ⟨x, hx⟩ := by
     convert (smoothSheaf.contMDiff_section g).contMDiffAt (x := ⟨x, hx⟩) using 1
     funext y
     simp [F]
@@ -380,35 +381,35 @@ private theorem smooth_section_contDiffOn (U : Opens ℝ)
 
 private theorem section_of_contDiffOn (W : Opens ℝ) (F : ℝ → ℝ)
     (hF : ContDiffOn ℝ ∞ F W) :
-    ∃ q : smoothRingSheaf.presheaf.obj (op W), ∀ x : W, q x = F x.1 := by
+    ∃ q : smoothRingSheaf.presheaf.obj (op W), ∀ x : W, q x = F x.val := by
   have hmap : ContMDiff (modelWithCornersSelf ℝ ℝ) (modelWithCornersSelf ℝ ℝ)
-      ∞ (fun x : W => F x.1) := by
+      ∞ (fun x : W => F x.val) := by
     intro x
     apply contMDiffAt_subtype_iff.mpr
-    exact (hF.contDiffAt (W.2.mem_nhds x.2)).contMDiffAt
-  exact ⟨⟨fun x => F x.1, hmap⟩, by intro x; rfl⟩
+    exact (hF.contDiffAt (W.is_open'.mem_nhds x.property)).contMDiffAt
+  exact ⟨⟨fun x => F x.val, hmap⟩, by intro x; rfl⟩
 
 theorem smooth_section_division_at_zero (U : Opens ℝ) (h0U : (0 : ℝ) ∈ U)
     (g : smoothRingSheaf.presheaf.obj (op U)) :
     ∃ (W : Opens ℝ), (0 : ℝ) ∈ W ∧ ∃ (hWU : W ≤ U)
       (q : smoothRingSheaf.presheaf.obj (op W)),
-      ∀ x : W, g ⟨x.1, hWU x.2⟩ = g ⟨0, h0U⟩ + x.1 * q x := by
+      ∀ x : W, g ⟨x.val, hWU x.property⟩ = g ⟨0, h0U⟩ + x.val * q x := by
   obtain ⟨F, hFU, hFg⟩ := smooth_section_contDiffOn U g
-  obtain ⟨r, hr, hballU⟩ := Metric.isOpen_iff.mp U.2 0 h0U
+  obtain ⟨r, hr, hballU⟩ := Metric.isOpen_iff.mp U.is_open' 0 h0U
   let W : Opens ℝ := ⟨Metric.ball 0 r, Metric.isOpen_ball⟩
   have h0W : (0 : ℝ) ∈ W := Metric.mem_ball_self hr
   have hstar : StarConvex ℝ 0 (W : Set ℝ) :=
     (convex_ball 0 r).starConvex h0W
   have hFW : ContDiffOn ℝ ∞ F W := hFU.mono hballU
   have hH : ContDiffOn ℝ ∞ (hadamardFun F 0 1) W :=
-    ContDiffOn.hadamardFun W.2 hstar hFW (by simp) 1
+    ContDiffOn.hadamardFun W.is_open' hstar hFW (by simp) 1
   obtain ⟨q, hq⟩ := section_of_contDiffOn W (hadamardFun F 0 1) hH
   refine ⟨W, h0W, hballU, q, ?_⟩
   intro x
-  have heq := eqOn_add_sum_hadamardFun W.2 hstar hFW (by simp)
-    (Module.Basis.singleton Unit ℝ) x.2
-  have hfx : F x.1 = g ⟨x.1, hballU x.2⟩ :=
-    hFg ⟨x.1, hballU x.2⟩
+  have heq := eqOn_add_sum_hadamardFun W.is_open' hstar hFW (by simp)
+    (Module.Basis.singleton Unit ℝ) x.property
+  have hfx : F x.val = g ⟨x.val, hballU x.property⟩ :=
+    hFg ⟨x.val, hballU x.property⟩
   have hf0 : F 0 = g ⟨0, h0U⟩ := hFg ⟨0, h0U⟩
   rw [← hfx, ← hf0, hq]
   simpa [Module.Basis.singleton_repr, Module.Basis.singleton_apply,

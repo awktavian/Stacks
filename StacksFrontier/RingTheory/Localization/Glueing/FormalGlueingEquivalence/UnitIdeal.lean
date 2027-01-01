@@ -58,7 +58,7 @@ private theorem iterated_localized_mk (M : Type*) [AddCommGroup M] [Module R M]
       (Module.End R (cechMod f M (t ∪ s))) a) :=
     IsLocalizedModule.map_units (S := Submonoid.closure (f '' (↑(t ∪ s) : Set (Fin r))))
       (LocalizedModule.mkLinearMap (cechSub f (t ∪ s)) M)
-      ⟨a, cechSub_le_closure f Finset.subset_union_right a.2⟩
+      ⟨a, cechSub_le_closure f Finset.subset_union_right a.property⟩
   have h : ((localizationComparisons f).iterated M t s).toLinearMap.comp
       (localizedMap f s (LocalizedModule.mkLinearMap (cechSub f t) M)) =
       (cechModCongr f (Finset.union_comm s t)).toLinearMap.comp
@@ -96,7 +96,7 @@ private theorem exists_compatible_family
       cocycle i j k := by ext m; exact hc i j k m }
   have := ModuleGluingData.proj_isLocalizedModule D i
   obtain ⟨⟨m, b⟩, hb⟩ := IsLocalizedModule.surj (Submonoid.powers (a i)) (D.proj i) y
-  obtain ⟨n, hn⟩ := b.2
+  obtain ⟨n, hn⟩ := b.property
   refine ⟨n, fun j ↦ D.proj j m, ?_, fun j k ↦ D.psi_apply_of_mem_gluedModule m j k⟩
   simpa only [Submonoid.smul_def, ← hn] using hb
 
@@ -153,7 +153,7 @@ private theorem localSections_compatibility
     X.alphaIJ i j (LocalizedModule.mkLinearMap (cechSub f {j}) _
       (localSectionsProjection S f X i m)) =
       LocalizedModule.mkLinearMap (cechSub f {i}) _
-        (localSectionsProjection S f X j m) := m.2 i j
+        (localSectionsProjection S f X j m) := m.property i j
 
 private noncomputable def genericComparison
     (X : ModuleGlueingDatum.{u, v, w} S f (localizationComparisons f)) (i : Fin r) :
@@ -217,7 +217,7 @@ private theorem exists_section_of_glued
   have := genericComparison_isLocalized S f X i
   obtain ⟨⟨g, a⟩, ha⟩ := IsLocalizedModule.surj (Submonoid.powers (f i))
     (genericComparison S f X i) ((1 : S) ⊗ₜ[R] localSectionsProjection S f X i m)
-  obtain ⟨n, hn⟩ := a.2
+  obtain ⟨n, hn⟩ := a.property
   change (f i) ^ n = (a : R) at hn
   let m' := (f i) ^ n • m
   have hi : genericComparison S f X i g =
@@ -246,38 +246,38 @@ private theorem sectionsLocalProjection_zero_torsion
     (x : sections S f X) (hx : sectionsLocalProjection S f X i x = 0) :
     ∃ n : ℕ, (f i) ^ n • x = 0 := by
   have := genericComparison_isLocalized S f X i
-  have hg : genericComparison S f X i x.1.1 = genericComparison S f X i 0 := by
+  have hg : genericComparison S f X i x.val.1 = genericComparison S f X i 0 := by
     rw [map_zero]
-    change X.alpha i (LocalizedModule.mkLinearMap _ _ x.1.1) = 0
-    rw [x.2.1 i]
+    change X.alpha i (LocalizedModule.mkLinearMap _ _ x.val.1) = 0
+    rw [x.property.1 i]
     change (1 : S) ⊗ₜ[R] sectionsLocalProjection S f X i x = 0
     rw [hx, TensorProduct.tmul_zero]
   obtain ⟨⟨a, n, hn⟩, ha⟩ := IsLocalizedModule.exists_of_eq
     (S := Submonoid.powers (f i)) hg
   change (f i) ^ n = a at hn
   have hloc j : LocalizedModule.mkLinearMap (cechSub f {i})
-      (restrictFromAway f j (X.localPiece j)) (x.1.2 j) = 0 := by
-    have h := x.2.2 i j
+      (restrictFromAway f j (X.localPiece j)) (x.val.2 j) = 0 := by
+    have h := x.property.2 i j
     change X.alphaIJ i j (LocalizedModule.mkLinearMap _ _
       (sectionsLocalProjection S f X i x)) = _ at h
     rw [hx, map_zero, map_zero] at h
     exact h.symm
-  have hpow (j : Fin r) : ∃ n : ℕ, (f i) ^ n • x.1.2 j = 0 := by
+  have hpow (j : Fin r) : ∃ n : ℕ, (f i) ^ n • x.val.2 j = 0 := by
     have := singletonLocalization_isLocalized f (restrictFromAway f j (X.localPiece j)) i
     obtain ⟨b, hb⟩ := IsLocalizedModule.exists_of_eq (S := Submonoid.powers (f i))
       ((hloc j).trans (map_zero _).symm)
-    obtain ⟨n, hn⟩ := b.2
+    obtain ⟨n, hn⟩ := b.property
     exact ⟨n, by simpa only [Submonoid.smul_def, ← hn, smul_zero] using hb⟩
-  obtain ⟨N, hN⟩ := ModuleGluingData.exists_uniform_pow_annihilator (f i) x.1.2 hpow
+  obtain ⟨N, hN⟩ := ModuleGluingData.exists_uniform_pow_annihilator (f i) x.val.2 hpow
   refine ⟨n + N, ?_⟩
   apply Subtype.ext
   apply Prod.ext
-  · change (f i) ^ (n + N) • x.1.1 = 0
+  · change (f i) ^ (n + N) • x.val.1 = 0
     rw [pow_add, mul_comm, mul_smul, hn]
-    have ha' : a • x.1.1 = 0 := by simpa only [Submonoid.smul_def, smul_zero] using ha
+    have ha' : a • x.val.1 = 0 := by simpa only [Submonoid.smul_def, smul_zero] using ha
     rw [ha', smul_zero]
   · funext j
-    change (f i) ^ (n + N) • x.1.2 j = 0
+    change (f i) ^ (n + N) • x.val.2 j = 0
     rw [pow_add, mul_smul, hN j, smul_zero]
 
 private theorem sectionsLocalProjection_isLocalized

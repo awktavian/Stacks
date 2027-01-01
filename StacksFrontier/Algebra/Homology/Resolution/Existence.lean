@@ -157,9 +157,6 @@ theorem dd_range (L0 : Layer R) (n : ℕ) :
   rw [dd, LinearMap.range_comp_of_range_eq_top _
     (LinearMap.range_eq_top.mpr (layers L0 (n + 1)).hπ), Submodule.range_subtype]
 
--- needed: `dd_ker`'s `rw [LinearMap.ker_comp]` requires `(layers L0 n).modK` and the
--- `Submodule.module` instance on `↥(ker πₙ)` to be defeq at `implicit` transparency
-set_option backward.isDefEq.respectTransparency false in
 /-- The kernel of `dd L0 n` is exactly `ker (πₙ₊₁)`. -/
 theorem dd_ker (L0 : Layer R) (n : ℕ) :
     LinearMap.ker (dd L0 n) = LinearMap.ker (layers L0 (n + 1)).π := by
@@ -241,9 +238,6 @@ theorem ddF_range (L0 : FinLayer R) (n : ℕ) :
   rw [ddF, LinearMap.range_comp_of_range_eq_top _
     (LinearMap.range_eq_top.mpr (finLayers L0 (n + 1)).hπ), Submodule.range_subtype]
 
--- needed: `ddF_ker`'s `rw [LinearMap.ker_comp]` requires `(finLayers L0 n).modK` and the
--- `Submodule.module` instance on `↥(ker πₙ)` to be defeq at `implicit` transparency
-set_option backward.isDefEq.respectTransparency false in
 /-- The kernel of `ddF L0 n` is exactly `ker (πₙ₊₁)`. -/
 theorem ddF_ker (L0 : FinLayer R) (n : ℕ) :
     LinearMap.ker (ddF L0 n) = LinearMap.ker (finLayers L0 (n + 1)).π := by

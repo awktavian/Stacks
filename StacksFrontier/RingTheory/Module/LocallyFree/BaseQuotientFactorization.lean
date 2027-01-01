@@ -48,28 +48,28 @@ theorem exists_pow_smul_comp_eq_of_projective_localizationAway
     exact congrArg (fun q : LocalizedModule.Away f M →ₗ[B] LocalizedModule.Away f M => q x) hsB
   obtain ⟨b, t, hb⟩ := Module.FinitePresentation.exists_lift_of_isLocalizedModule
     S fF (sA.comp fM)
-  change fF.comp b = t.1 • (sA.comp fM) at hb
+  change fF.comp b = t.val • (sA.comp fM) at hb
   have hmap : ρ.comp fF = fM.comp π := IsLocalizedModule.map_comp S fF fM π
-  have hlocal : fM.comp (π.comp b) = fM.comp (t.1 • LinearMap.id) := by
+  have hlocal : fM.comp (π.comp b) = fM.comp (t.val • LinearMap.id) := by
     calc
       fM.comp (π.comp b) = ρ.comp (fF.comp b) := by
         rw [← LinearMap.comp_assoc, ← hmap, LinearMap.comp_assoc]
-      _ = ρ.comp (t.1 • (sA.comp fM)) := by rw [hb]
-      _ = t.1 • ((ρ.comp sA).comp fM) := by
+      _ = ρ.comp (t.val • (sA.comp fM)) := by rw [hb]
+      _ = t.val • ((ρ.comp sA).comp fM) := by
         rw [LinearMap.comp_smul, LinearMap.comp_assoc]
-      _ = t.1 • fM := by rw [hsA, LinearMap.id_comp]
-      _ = fM.comp (t.1 • LinearMap.id) := by
+      _ = t.val • fM := by rw [hsA, LinearMap.id_comp]
+      _ = fM.comp (t.val • LinearMap.id) := by
         simp [LinearMap.comp_smul]
   obtain ⟨t', ht'⟩ := Module.Finite.exists_smul_of_comp_eq_of_isLocalizedModule
-    S fM (π.comp b) (t.1 • LinearMap.id) hlocal
-  let a := t'.1 • π
-  have hfactor : a.comp b = (t'.1 * t.1) • LinearMap.id := by
+    S fM (π.comp b) (t.val • LinearMap.id) hlocal
+  let a := t'.val • π
+  have hfactor : a.comp b = (t'.val * t.val) • LinearMap.id := by
     ext x
     have hx := congrArg (fun q : M →ₗ[R] M => q x) ht'
-    change (t'.1 • π) (b x) = ((t'.1 * t.1) • LinearMap.id) x
+    change (t'.val • π) (b x) = ((t'.val * t.val) • LinearMap.id) x
     simpa [Submonoid.smul_def, smul_smul] using hx
-  have hpow : t'.1 * t.1 ∈ S := S.mul_mem t'.property t.property
-  obtain ⟨k, hk⟩ := (Submonoid.mem_powers_iff (t'.1 * t.1) f).mp hpow
+  have hpow : t'.val * t.val ∈ S := S.mul_mem t'.property t.property
+  obtain ⟨k, hk⟩ := (Submonoid.mem_powers_iff (t'.val * t.val) f).mp hpow
   exact ⟨k, n, a, b, by simpa [hk] using hfactor⟩
 
 /-- **A power of `g` factors through a finite free module over `A ⧸ (f)`.** Here the `A`-module

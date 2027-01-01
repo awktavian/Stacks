@@ -76,7 +76,7 @@ theorem derivedBifunctorRightIso_hom_app_Qh (X : (kFlatObjectsLeft F).FullSubcat
     (Y : (kFlatObjects F).FullSubcategory) :
     ((derivedBifunctorRightIso F).hom.app ((kFlatQLeft F).obj X)).app Y =
       ((derivedBifunctorComparisonIso F).hom.app X).app Y ≫
-        ((homotopyToDerivedRightIso F).inv.app X.1).app Y := by
+        ((homotopyToDerivedRightIso F).inv.app X.obj).app Y := by
   rw [derivedBifunctorRightIso_hom_app_kFlatQLeft F X]
   simp only [Iso.trans_hom, Iso.symm_hom, NatTrans.comp_app, Functor.whiskerLeft_app,
     Functor.associator_inv_app, Category.comp_id, Functor.isoWhiskerLeft_inv]
@@ -100,9 +100,9 @@ through `DerivedCategory.Qh`, which is the spelling the two-sided comparison use
 theorem derivedBifunctorRightIso_hom_app_Qh' (X : (kFlatObjectsLeft F).FullSubcategory)
     (Y : (kFlatObjects F).FullSubcategory) :
     ((derivedBifunctorRightIso F).hom.app
-          ((DerivedCategory.Qh (C := A)).obj X.1)).app Y =
+          ((DerivedCategory.Qh (C := A)).obj X.obj)).app Y =
       ((derivedBifunctorComparisonIso F).hom.app X).app Y ≫
-        ((homotopyToDerivedRightIso F).inv.app X.1).app Y :=
+        ((homotopyToDerivedRightIso F).inv.app X.obj).app Y :=
   derivedBifunctorRightIso_hom_app_Qh F X Y
 
 /-- The left K-flat object of `K(A)` attached to a left K-flat cochain complex. -/

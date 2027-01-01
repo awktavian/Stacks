@@ -127,7 +127,7 @@ theorem mem_sup_range_ringArtinSchreier_of_perfectRing [PerfectRing k p] (g : k[
       have := add_mem (ih m hlt d) (AddSubgroup.mem_sup_right hsub)
       rwa [add_sub_cancel] at this
     · refine AddSubgroup.mem_sup_left fun i hi hpi => ?_
-      rw [coeff_monomial, ite_eq_right]
+      rw [coeff_monomial_apply, ite_eq_right]
       rintro rfl
       exact hn ⟨hi, hpi⟩
 
@@ -147,10 +147,10 @@ theorem sub_mem_range_ringArtinSchreier_iff {f f' : k[X]} (hf : f ∈ noCoeffPos
     have hC := eq_C_of_ringArtinSchreier_coeff_eq_zero u hgood
     rw [hC, ← C_pow, ← C_sub] at hu
     refine ⟨fun n hn => ?_, ⟨u.coeff 0, ?_⟩⟩
-    · have := congrArg (coeff · n) hu
+    · have := congrArg (·.coeff n) hu
       simp only [coeff_C, ite_eq_right hn, coeff_sub] at this
       exact (sub_eq_zero.mp this.symm)
-    · have := congrArg (coeff · 0) hu
+    · have := congrArg (·.coeff 0) hu
       simpa only [coeff_C_zero, coeff_sub, ringArtinSchreier_apply] using this
   · rintro ⟨hn, a, ha⟩
     refine ⟨C a, ?_⟩
@@ -295,7 +295,7 @@ theorem pow_eq_self_of_ringArtinSchreier_eq_C_mul (w : k[X]) (c : k)
     exact coeff_pow_char_sub_natDegree_ne_zero w (by omega) (by rw [h]; exact hR _ h₁ h₂)
   -- the coefficient of `x`
   have hcoeff1 : w.coeff 1 = c := by
-    have hc := congrArg (coeff · 1) h
+    have hc := congrArg (·.coeff 1) h
     have hpow : (w ^ p).coeff 1 = 0 := by
       rw [← map_frobenius_expand, coeff_map, coeff_expand hp.out.pos, ite_eq_right, map_zero]
       exact fun hd => hp1.ne' (Nat.dvd_one.mp hd)
@@ -303,7 +303,7 @@ theorem pow_eq_self_of_ringArtinSchreier_eq_C_mul (w : k[X]) (c : k)
       coeff_X_one, zero_sub, mul_neg, mul_one, neg_inj] at hc
     exact hc
   -- the coefficient of `xᵖ`
-  have hc := congrArg (coeff · (p * 1)) h
+  have hc := congrArg (·.coeff (p * 1)) h
   rw [coeff_sub, coeff_pow_char_mul, hcoeff1, mul_one,
     coeff_eq_zero_of_natDegree_lt (hdeg.trans_lt hp1), sub_zero, coeff_C_mul, coeff_sub,
     coeff_X_pow, ite_eq_left rfl, coeff_X, ite_eq_right hp1.ne, sub_zero, mul_one] at hc

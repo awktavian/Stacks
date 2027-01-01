@@ -98,7 +98,7 @@ theorem exists_flat_localRing_residueField_of_transcendental
     have hc : Ideal.comap (algebraMap A[X] A') (maximalIdeal A') = P :=
       IsLocalization.AtPrime.under_maximalIdeal A' P
     rw [hφeq, ← Ideal.comap_comap, hc, hcomapC]
-  have hφ : IsLocalHom φ := ((IsLocalRing.local_hom_TFAE φ).out 1 5).mpr hcomeqmax
+  have hφ : IsLocalHom φ := ((IsLocalRing.local_hom_tfae φ).out 1 5).mpr hcomeqmax
   let algInst : Algebra (ResidueField A)[X] (ResidueField A') :=
     ((algebraMap (A[X] ⧸ P) P.ResidueField).comp e.toRingHom).toAlgebra
   have hfr : IsFractionRing (ResidueField A)[X] (ResidueField A') := by
@@ -213,7 +213,7 @@ theorem exists_flat_isLocalHom_residueField_equiv
         (fun x => hintg.isIntegral x) (maximalIdeal (AdjoinRoot p))
     exact (IsLocalRing.isMaximal_iff _).mp hcm
   have hφ : IsLocalHom (AdjoinRoot.of p) :=
-    ((IsLocalRing.local_hom_TFAE (AdjoinRoot.of p)).out 1 5).mpr hcomeqmax
+    ((IsLocalRing.local_hom_tfae (AdjoinRoot.of p)).out 1 5).mpr hcomeqmax
   let e1 : AdjoinRoot pbar ≃ₐ[ResidueField A] IntermediateField.adjoin (ResidueField A) {α} :=
     IntermediateField.adjoinRootEquivAdjoin (ResidueField A) hint
   let e2 : IntermediateField.adjoin (ResidueField A) {α}

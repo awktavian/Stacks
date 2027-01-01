@@ -301,13 +301,13 @@ theorem exists_tensorPairing_eq_one
       tensorPairing ψ (nonvanishingOpen L s) (s.eval (op (nonvanishingOpen L s))) b
         = unitSection X (nonvanishingOpen L s) := by
   choose W hxW b hb using fun x : {y : X.carrier // y ∈ nonvanishingLocus L s} =>
-    (mem_nonvanishingLocus_iff ψ s x.1).mp x.2
+    (mem_nonvanishingLocus_iff ψ s x.val).mp x.property
   have hWle : ∀ i, W i ≤ nonvanishingOpen L s := fun i y hy =>
     (mem_nonvanishingLocus_iff ψ s y).mpr ⟨W i, hy, b i, hb i⟩
   have hcover : nonvanishingOpen L s ≤ iSup W := fun y hy =>
     Opens.mem_iSup.mpr ⟨⟨y, hy⟩, hxW ⟨y, hy⟩⟩
   have hcompat : TopCat.Presheaf.IsCompatible
-      ((_root_.SheafOfModules.toSheaf (structureSheafRing X)).obj N).1 W b := by
+      ((_root_.SheafOfModules.toSheaf (structureSheafRing X)).obj N).obj W b := by
     intro i j
     change N.val.map (Opens.infLELeft (W i) (W j)).op (b i)
       = N.val.map (Opens.infLERight (W i) (W j)).op (b j)

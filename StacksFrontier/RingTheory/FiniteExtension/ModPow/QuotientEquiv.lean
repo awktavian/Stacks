@@ -313,7 +313,7 @@ private lemma bSubalg_localizationEq (A' : Type u) (A : Type v) [CommRing A'] [C
     (hφ' : φ' (Ideal.Quotient.mk _ f) = Ideal.Quotient.mk _ g) :
     LocalizationEq B' (bSubalg A' A f t n B' g φ' hinj ht hn2t hφ') g := by
   intro x
-  obtain ⟨c, hc, _⟩ := x.2
+  obtain ⟨c, hc, _⟩ := x.property
   exact ⟨t, c, Subtype.ext hc.symm⟩
 
 /-- The image of `g` in `bSubalg` is a nonzerodivisor. -/
@@ -356,12 +356,12 @@ private lemma bSubalg_map_mem
     (hL : ∀ x : B₁', L (algebraMap B₁' (Localization.Away g) x) =
       algebraMap B₂' (Localization.Away (b' g)) (b' x))
     (x : bSubalg A₁' A₁ f t n B₁' g φ₁' iA₁ hT₁ hn2t hφg₁) :
-    L x.1 ∈ bSubalg A₂' A₂ (a' f) t n B₂' (b' g) φ₂' iA₂ hT₂ hn2t hφg₂ := by
+    L x.val ∈ bSubalg A₂' A₂ (a' f) t n B₂' (b' g) φ₂' iA₂ hT₂ hn2t hφg₂ := by
   let qA : (A₁' ⧸ Ideal.span {f ^ n}) →+* (A₂' ⧸ Ideal.span {(a' f) ^ n}) :=
     Ideal.quotientMap _ a' (span_singleton_le_comap_span_singleton a' (map_pow a' f n))
   let qB : (B₁' ⧸ Ideal.span {g ^ n}) →+* (B₂' ⧸ Ideal.span {(b' g) ^ n}) :=
     Ideal.quotientMap _ b' (span_singleton_le_comap_span_singleton b' (map_pow b' g n))
-  obtain ⟨c, hc, hcN⟩ := x.2
+  obtain ⟨c, hc, hcN⟩ := x.property
   refine ⟨b' c, ?_, ?_⟩
   · rw [← hL c, ← hL g, ← map_pow, ← map_mul, hc]
   rw [nIdeal, Ideal.mem_comap]
@@ -415,7 +415,7 @@ private lemma bSubalg_phiHom_comp_quotientMap
       algebraMap B₂' (Localization.Away (b' g)) (b' x))
     (b : bSubalg A₁' A₁ f t n B₁' g φ₁' iA₁ hT₁ hn2t hφg₁ →+*
       bSubalg A₂' A₂ (a' f) t n B₂' (b' g) φ₂' iA₂ hT₂ hn2t hφg₂)
-    (hbL : ∀ x, (b x).1 = L x.1)
+    (hbL : ∀ x, (b x).val = L x.val)
     (hIa : Ideal.span {algebraMap A₁' A₁ f} ≤
       (Ideal.span {algebraMap A₂' A₂ (a' f)}).comap a)
     (hIb : Ideal.span {algebraMap B₁' (bSubalg A₁' A₁ f t n B₁' g φ₁' iA₁ hT₁ hn2t hφg₁) g} ≤
@@ -558,11 +558,11 @@ theorem exists_compatible_finite_extensions_of_quotient_equiv
       algebraMap B₂' (Localization.Away (b' g)) (b' x) := by
     simp [L, IsLocalization.Away.map]
   let b : B₁ →+* B₂ :=
-    { toFun := fun x ↦ ⟨L x.1, bSubalg_map_mem iA₁ iA₂ ha hT₁ hT₂ hn2t hφsq hφg hφg₂ L hLbase x⟩
+    { toFun := fun x ↦ ⟨L x.val, bSubalg_map_mem iA₁ iA₂ ha hT₁ hT₂ hn2t hφsq hφg hφg₂ L hLbase x⟩
       map_one' := Subtype.ext L.map_one
-      map_mul' := fun x y ↦ Subtype.ext (L.map_mul x.1 y.1)
+      map_mul' := fun x y ↦ Subtype.ext (L.map_mul x.val y.val)
       map_zero' := Subtype.ext L.map_zero
-      map_add' := fun x y ↦ Subtype.ext (L.map_add x.1 y.1) }
+      map_add' := fun x y ↦ Subtype.ext (L.map_add x.val y.val) }
   have hb : b.comp (algebraMap B₁' B₁) = (algebraMap B₂' B₂).comp b' := by
     ext x
     exact hLbase x

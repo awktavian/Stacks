@@ -45,7 +45,7 @@ theorem le_exp_neg_one_of_lt_one {x : ℤᵐ⁰} (hx : x < 1) : x ≤ exp (-1) :
 theorem exists_exp_neg_mul_lt {x : ℤᵐ⁰} (hx : x ≠ 0) (M : ℤᵐ⁰) :
     ∃ N : ℕ, exp (-(N : ℤ)) * M < x := by
   rcases eq_or_ne M 0 with rfl | hM
-  · exact ⟨0, by simpa using zero_lt_iff.mpr hx⟩
+  · exact ⟨0, by simpa using pos_iff_ne_zero.mpr hx⟩
   · obtain ⟨m, rfl⟩ : ∃ m, M = exp m := ⟨log M, (exp_log hM).symm⟩
     obtain ⟨ξ, rfl⟩ : ∃ ξ, x = exp ξ := ⟨log x, (exp_log hx).symm⟩
     refine ⟨(m - ξ + 1).toNat, ?_⟩
@@ -91,7 +91,7 @@ theorem valuation_natCast_le_one (n : ℕ) : v.valuation L (n : L) ≤ 1 := by
 private theorem valuation_algebraMap_primeCompl (d : v.asIdeal.primeCompl) :
     v.valuation L (algebraMap O L d) = 1 := by
   rw [valuation_of_algebraMap, intValuation_eq_one_iff_mem_primeCompl]
-  exact d.2
+  exact d.property
 
 /-- An element of valuation `exp (-1)` is nonzero. -/
 private theorem ne_zero_of_valuation_eq_exp_neg_one {π : L} (hπ : v.valuation L π = exp (-1)) :
@@ -141,7 +141,7 @@ theorem exists_valuation_sub_lt_one (H : ∀ y : O, ∃ c : k, y - algebraMap k 
   obtain ⟨cd, hcd⟩ := H d
   have hcd0 : cd ≠ 0 := by
     rintro rfl
-    exact d.2 (by simpa using hcd)
+    exact d.property (by simpa using hcd)
   have hd1 := v.valuation_algebraMap_primeCompl (L := L) d
   refine ⟨cn / cd, ?_⟩
   have hc : algebraMap k O (cn / cd) * algebraMap k O cd = algebraMap k O cn := by

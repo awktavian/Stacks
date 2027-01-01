@@ -93,8 +93,9 @@ public theorem gradedPart_ringHom (φ : A₁ →+* A₂)
   | zero => rw [map_zero, gradedPart_zero, gradedPart_zero, map_zero]
   | @homogeneous i b =>
       rcases eq_or_ne i m with rfl | him
-      · rw [gradedPart_of_mem_same 𝒜₁ b.2, gradedPart_of_mem_same 𝒜₂ (hφ i b b.2)]
-      · rw [gradedPart_of_mem_ne 𝒜₁ b.2 him, gradedPart_of_mem_ne 𝒜₂ (hφ i b b.2) him, map_zero]
+      · rw [gradedPart_of_mem_same 𝒜₁ b.property, gradedPart_of_mem_same 𝒜₂ (hφ i b b.property)]
+      · rw [gradedPart_of_mem_ne 𝒜₁ b.property him, gradedPart_of_mem_ne 𝒜₂ (hφ i b b.property) him,
+          map_zero]
   | add b c hb hc => rw [map_add, gradedPart_add, gradedPart_add, hb, hc, map_add]
 
 /-- A degree-preserving ring homomorphism is surjective in each degree onto the part of its range

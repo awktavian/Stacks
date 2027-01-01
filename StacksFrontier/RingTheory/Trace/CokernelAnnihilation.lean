@@ -141,7 +141,7 @@ omit [IsDomain R] in
 /-- The field trace of an element of `L` integral over `R` has a preimage in `R`. -/
 theorem exists_algebraMap_eq_trace (x : integralClosure R L) :
     ∃ r : R, algebraMap R K r = Algebra.trace K L (x : L) :=
-  (IsIntegrallyClosed.isIntegral_iff (K := K)).mp (Algebra.isIntegral_trace x.2)
+  (IsIntegrallyClosed.isIntegral_iff (K := K)).mp (Algebra.isIntegral_trace x.property)
 
 /-- The field trace of an element of `L` integral over `R` lies in `R`, so the trace defines an
 `R`-linear functional on the integral closure of `R` in `L`. -/

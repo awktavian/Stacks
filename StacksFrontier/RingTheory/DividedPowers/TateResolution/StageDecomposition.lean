@@ -84,8 +84,8 @@ public theorem stage_insert_odd_decomposition
     set x := e.symm ⟨b, hb⟩ with hxdef
     refine ⟨((OddVariableExtension.coefficients Sᵢ (j.1 + 1) x).1 : A),
       ((OddVariableExtension.coefficients Sᵢ (j.1 + 1) x).2 : A),
-      (OddVariableExtension.coefficients Sᵢ (j.1 + 1) x).1.2,
-      (OddVariableExtension.coefficients Sᵢ (j.1 + 1) x).2.2, ?_⟩
+      (OddVariableExtension.coefficients Sᵢ (j.1 + 1) x).1.property,
+      (OddVariableExtension.coefficients Sᵢ (j.1 + 1) x).2.property, ?_⟩
     have hgx : g x = b := congrArg Subtype.val (e.apply_symm_apply ⟨b, hb⟩)
     conv_lhs => rw [← hgx,
       ← OddVariableExtension.inclusion_fst_add_inclusion_snd_mul_generator Sᵢ (j.1 + 1) x]
@@ -158,7 +158,7 @@ public theorem stage_insert_even_decomposition
     set x := e.symm ⟨b, hb⟩ with hxdef
     refine ⟨x.coeff.support,
       fun n => ((x.coeff n : finiteVariableStage γ ι hp.generator S) : A),
-      fun n => (x.coeff n).2, ?_⟩
+      fun n => (x.coeff n).property, ?_⟩
     have hgx : g x = b := congrArg Subtype.val (e.apply_symm_apply ⟨b, hb⟩)
     calc b = g x := hgx.symm
       _ = g (∑ n ∈ x.coeff.support, EvenVariableAlgebra.monomial n (x.coeff n)) := by

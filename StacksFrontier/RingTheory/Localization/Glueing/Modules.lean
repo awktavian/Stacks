@@ -425,7 +425,7 @@ private lemma exists_glued_preimage (D : ModuleGluingData ι f) (i : ι) (y : D.
     (f i) ((f i) ^ N • y - x' i) hselfloc
   let Q := max (Finset.univ.sup q) q0
   let m0 : D.DirectSumM := DirectSum.mk D.M Finset.univ
-    (fun j : (↑(Finset.univ : Finset ι) : Set ι) => (f i) ^ Q • x' j.1)
+    (fun j : (↑(Finset.univ : Finset ι) : Set ι) => (f i) ^ Q • x' j.val)
   have hm0 : D.glueMap m0 = 0 := by
     ext p
     obtain ⟨a, b⟩ := p

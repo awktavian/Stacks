@@ -31,9 +31,6 @@ For a flat morphism of ringed spaces `f : X ⟶ Y`, an invertible ideal sheaf `I
 
 @[expose] public section
 
-attribute [local instance_reducible] TopCat.Sheaf CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf Stacks.SheafOfModules.TensorSheafification.structureSheaf
-
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
 
 open RingedSpaceModuleAdjunction (modulePullbackObjUnitIso)

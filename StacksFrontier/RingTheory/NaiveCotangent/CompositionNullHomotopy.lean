@@ -154,11 +154,11 @@ public theorem cotangentMap_towerConstHom_eq_zero :
     Extension.Cotangent.map (towerConstHom A B C).toExtensionHom = 0 := by
   refine LinearMap.ext fun x => ?_
   obtain ⟨y, rfl⟩ := Extension.Cotangent.mk_surjective x
-  have hy : ((towerConstHom A B C).toExtensionHom).toAlgHom y.1 = 0 := by
+  have hy : ((towerConstHom A B C).toExtensionHom).toAlgHom y.val = 0 := by
     simpa [Generators.Hom.toExtensionHom_toAlgHom_apply] using
-      towerConstHom_toAlgHom_eq_zero_of_mem_ker A B C y.1 y.2
+      towerConstHom_toAlgHom_eq_zero_of_mem_ker A B C y.val y.property
   rw [LinearMap.zero_apply, Extension.Cotangent.map_mk, Extension.Cotangent.mk_eq_zero_iff]
-  change (towerConstHom A B C).toExtensionHom.toAlgHom y.1 ∈
+  change (towerConstHom A B C).toExtensionHom.toAlgHom y.val ∈
     (Generators.self B C).toExtension.ker ^ 2
   rw [hy]
   exact Ideal.zero_mem _

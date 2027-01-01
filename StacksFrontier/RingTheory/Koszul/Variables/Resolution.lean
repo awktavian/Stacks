@@ -419,7 +419,7 @@ lemma variableKoszulMultidegree_zero {E : Type v}
     (p : (E →₀ ℕ) × {s : Finset E // s.card = 0}) :
     variableKoszulMultidegree 0 p = p.1 := by
   classical
-  have h : p.2.1 = (∅ : Finset E) := Finset.card_eq_zero.mp p.2.2
+  have h : p.2.val = (∅ : Finset E) := Finset.card_eq_zero.mp p.2.property
   simp [variableKoszulMultidegree, h]
 
 /-- The basis element of `A[E]` indexed by `m` is the monomial `X ^ m`. -/
@@ -440,7 +440,7 @@ lemma variableKoszulContractAt_homotopy_termBasis_zero
     koszul_d_zero_wedge, variableKoszulDual_single, smul_smul,
     variableKoszulTermBasis_apply, basisMonomials_apply_eq_monomial, hX,
     MvPolynomial.monomial_mul_monomial, one_mul,
-    variableExponent_sub_single_add p.1 e he]
+    Finsupp.sub_add_single_one_cancel he]
 
 /-- The identification `⋀⁰ (E →₀ A[E]) ≃ A[E]`, as a linear map. -/
 abbrev variableKoszulAug (A : Type u) [CommRing A] (E : Type v) :
@@ -462,7 +462,7 @@ lemma variableKoszulAug_exteriorBasis (A : Type u) [CommRing A] (E : Type v) [Li
   rw [variableExteriorBasis_apply]
   refine Koszul.zeroEquiv_eq_of_coe ?_
   change ExteriorAlgebra.ιMulti (MvPolynomial E A) 0
-      (fun k ↦ Finsupp.single (s.1.orderEmbOfFin s.2 k) 1) = algebraMap _ _ 1
+      (fun k ↦ Finsupp.single (s.val.orderEmbOfFin s.property k) 1) = algebraMap _ _ 1
   simp [ExteriorAlgebra.ιMulti]
 
 /-- `variableKoszulAug` sends the basis element of `⋀⁰` indexed by `(m, ∅)` to `X^m`. -/
@@ -532,7 +532,7 @@ private lemma variableKoszulChosenContract_homotopy_zero_augmented_termBasis
       variableKoszulChosenContract_termBasis_eq_at A E 0 p hα]
     refine variableKoszulContractAt_homotopy_termBasis_zero A E _ p fun hc => ?_
     have hmem := Finset.min'_mem (variableKoszulMultidegree 0 p).support
-      (Finset.nonempty_iff_ne_empty.mpr (mt Finsupp.support_eq_empty.mp hα))
+      (Finset.ne_empty_iff_nonempty.mp (mt Finsupp.support_eq_empty.mp hα))
     exact Finsupp.mem_support_iff.mp hmem ((DFunLike.congr_fun hmd _).trans hc)
 
 /-- **The augmented degree-zero contraction identity.**  In exterior degree zero the chosen
@@ -568,12 +568,12 @@ lemma variableKoszulAug_eq_zero_of_mem_filtration
   classical
   have hx' : x ∈ Submodule.span A (Set.range
       (fun p : {p : (E →₀ ℕ) × {s : Finset E // s.card = 0} // 1 ≤ p.1.degree} ↦
-        variableKoszulTermBasis A E 0 p.1)) := hx
+        variableKoszulTermBasis A E 0 p.val)) := hx
   clear hx
   induction hx' using Submodule.span_induction with
   | mem y hy =>
     obtain ⟨p, rfl⟩ := hy
-    have hp : p.1.1 ≠ 0 := fun h ↦ by simpa [h] using p.2
+    have hp : p.val.1 ≠ 0 := fun h ↦ by simpa [h] using p.property
     rw [variableKoszulAug_termBasis]
     exact variableEval_zero_monomial_eq_zero A hp
   | zero => simp
@@ -612,7 +612,7 @@ lemma variableKoszulFiltration_antitone (j : ℕ) {m n : ℕ} (h : m ≤ n) :
     variableKoszulFiltration A E j n ≤ variableKoszulFiltration A E j m := by
   refine Submodule.span_le.2 ?_
   rintro _ ⟨p, rfl⟩
-  exact Submodule.subset_span ⟨⟨p.1, h.trans p.2⟩, rfl⟩
+  exact Submodule.subset_span ⟨⟨p.val, h.trans p.property⟩, rfl⟩
 
 /-- The image of the embedding of `K_j ⊗ I ^ n` into `K_j` is the `n`-th filtration step. -/
 lemma mem_range_variableKoszulTensorEmbed_iff (j n : ℕ)

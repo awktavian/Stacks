@@ -590,7 +590,7 @@ private theorem item13_imp_item1 : Item13 R → Item1 R := by
     intro z
     obtain ⟨w, rfl⟩ := hpsurj z
     obtain ⟨⟨s, n⟩, hn⟩ := IsLocalization.surj (Submonoid.powers (AdjoinRoot.mk f h)) w
-    obtain ⟨k, hk⟩ := n.2
+    obtain ⟨k, hk⟩ := n.property
     obtain ⟨q, rfl⟩ := AdjoinRoot.mk_surjective s
     have hkey : p w * aeval y h ^ k = aeval y q := by
       have hpn := congrArg p hn

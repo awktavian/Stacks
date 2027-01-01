@@ -157,13 +157,13 @@ coordinate map of the direct sum. -/
 `n` in the direct sum. -/
 private theorem mk_mem_directSumGrading (n : ℤ) (s : Finset ι) (u : ∀ i, (f i).M)
     (hu : ∀ i, u i ∈ (f i).grading n) :
-    DFinsupp.mk (β := fun j => (f j).M) s (fun j : s => u j.1) ∈ directSumGrading f n :=
+    DFinsupp.mk (β := fun j => (f j).M) s (fun j : s => u j.val) ∈ directSumGrading f n :=
   (mem_directSumGrading ..).2 fun i => by by_cases hi : i ∈ s <;> simp [hi, hu i]
 
 /-- The differential of a finitely supported family, when its coordinates are known. -/
 private theorem directSumD_mk (s : Finset ι) (u : ∀ i, (f i).M) (v : ⨁ j, (f j).M)
     (hs : ∀ i ∈ s, (f i).d (u i) = v i) (hv : ∀ i ∉ s, v i = 0) :
-    directSumD f (DFinsupp.mk (β := fun j => (f j).M) s fun j : s => u j.1) = v :=
+    directSumD f (DFinsupp.mk (β := fun j => (f j).M) s fun j : s => u j.val) = v :=
   DFinsupp.ext fun i => by by_cases hi : i ∈ s <;> simp [directSumD_apply, hi, hs, hv]
 
 /-- The cocycle half of the cycle-and-boundary criterion for the canonical map from the direct sum
@@ -187,7 +187,7 @@ private theorem directSumToProduct_cocycle_aux (n : ℤ) (s : Finset ι) (y : (p
       exact ⟨w, hw, by simp [hi, hwd]⟩
   choose w hw hwd using hb
   obtain ⟨z, hz, hzπ⟩ := product.exists_mem_grading f (n - 1) w hw
-  refine ⟨DFinsupp.mk (β := fun j => (f j).M) s fun j : s => (product.π f j.1).toFun y,
+  refine ⟨DFinsupp.mk (β := fun j => (f j).M) s fun j : s => (product.π f j.val).toFun y,
     mk_mem_directSumGrading f n s _ hy, ?_, z, hz, ?_⟩
   · exact directSumD_mk f s _ 0 (fun i _ => hdy i) fun _ _ => rfl
   · refine product.eq_of_π_eq f fun i => ?_
@@ -206,7 +206,7 @@ private theorem directSumToProduct_boundary_aux (n : ℤ) (x : ⨁ j, (f j).M) (
   have hzg : ∀ i, (product.π f i).toFun z ∈ (f i).grading (n - 1) :=
     (product.mem_grading_iff f z).1 hz
   refine ⟨DFinsupp.mk (β := fun j => (f j).M) (DFinsupp.support x)
-    fun j : DFinsupp.support x => (product.π f j.1).toFun z,
+    fun j : DFinsupp.support x => (product.π f j.val).toFun z,
     mk_mem_directSumGrading f (n - 1) _ _ hzg, ?_⟩
   exact directSumD_mk f _ _ x (fun i _ => hzd i) fun _ => DFinsupp.notMem_support_iff.mp
 

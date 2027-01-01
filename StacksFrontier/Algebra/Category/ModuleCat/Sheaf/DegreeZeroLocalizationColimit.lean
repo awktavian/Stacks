@@ -93,7 +93,7 @@ variable {R M : Type u} {σ : Type w} {τ : Type t}
 public def homogeneousSmulHom (hf : f ∈ A d) (n : ℕ) :
     B ((n * d : ℕ) : ℤ) →+ B (((n + 1) * d : ℕ) : ℤ) where
   toFun x := ⟨f • (x : M), by
-    simpa using pow_smul_mem_degree A B hf (n := n) (k := 1) rfl x.2⟩
+    simpa using pow_smul_mem_degree A B hf (n := n) (k := 1) rfl x.property⟩
   map_zero' := Subtype.ext (by simp)
   map_add' x y := Subtype.ext (by simp [smul_add])
 
@@ -133,7 +133,7 @@ public def fractionHom (hf : f ∈ A d) (n : ℕ) :
     B ((n * d : ℕ) : ℤ) →+ GradedModuleDegreeZeroLocalization A B f where
   toFun x := ⟨LocalizedModule.mk (S := Submonoid.powers f) (x : M)
       ⟨f ^ n, by exact ⟨n, rfl⟩⟩,
-    mk_mem_degreeZeroLocalization_of_degree A B hf n _ x.2⟩
+    mk_mem_degreeZeroLocalization_of_degree A B hf n _ x.property⟩
   map_zero' := Subtype.ext (by
     change LocalizedModule.mk (S := Submonoid.powers f) ((0 : B ((n * d : ℕ) : ℤ)) : M)
         ⟨f ^ n, by exact ⟨n, rfl⟩⟩ = 0
@@ -228,7 +228,7 @@ private theorem cocone_ι_app_homogeneousSmulHom (n : ℕ) (x : B ((n * d : ℕ)
 system does not change the value. -/
 private theorem coconeFamily_smul (n : ℕ) {x : M} (hx : x ∈ B ((n * d : ℕ) : ℤ)) :
     coconeFamily A B hf s (n + 1) (f • x) = coconeFamily A B hf s n x := by
-  have hfx : f • x ∈ B (((n + 1) * d : ℕ) : ℤ) := (homogeneousSmulHom A B hf n ⟨x, hx⟩).2
+  have hfx : f • x ∈ B (((n + 1) * d : ℕ) : ℤ) := (homogeneousSmulHom A B hf n ⟨x, hx⟩).property
   rw [coconeFamily_of_mem A B hf s (n + 1) hfx, coconeFamily_of_mem A B hf s n hx]
   exact cocone_ι_app_homogeneousSmulHom A B hf s n ⟨x, hx⟩
 
@@ -260,8 +260,8 @@ public theorem descHom_fractionHom (n : ℕ) (x : B ((n * d : ℕ) : ℤ)) :
   change degreeZeroLocalizationLiftOfDegree A B hf (coconeFamily A B hf s)
       (fun n k x hx => coconeFamily_pow_smul A B hf s n k hx)
       (fractionHom A B hf n x) = _
-  rw [degreeZeroLocalizationLiftOfDegree_fraction A B hf _ _ _ n (x : M) x.2 rfl,
-    coconeFamily_of_mem A B hf s n x.2]
+  rw [degreeZeroLocalizationLiftOfDegree_fraction A B hf _ _ _ n (x : M) x.property rfl,
+    coconeFamily_of_mem A B hf s n x.property]
 
 end Descent
 

@@ -391,14 +391,14 @@ theorem essentiallySmall_of_hasCoordsCover
     ObjectProperty.EssentiallySmall.{max u v w} P := by
   classical
   refine ⟨ObjectProperty.ofObj (fun d : (∀ X : Cᵒᵖ, Set (CoordSpace O hO X)) ↦
-      if hd : ∃ A : Subtype P, ∀ X, Set.range (coordMap A.1 X) = d X then hd.choose.1
+      if hd : ∃ A : Subtype P, ∀ X, Set.range (coordMap A.val X) = d X then hd.choose.val
       else SheafOfModules.unit (Stacks.SheafOfModules.TensorSheafification.structureSheaf O hO)),
     inferInstance, fun L hL ↦ ?_⟩
   have hex : ∃ A : Subtype P, ∀ X : Cᵒᵖ,
-      Set.range (coordMap A.1 X) = Set.range (coordMap L X) := ⟨⟨L, hL⟩, fun _ ↦ rfl⟩
+      Set.range (coordMap A.val X) = Set.range (coordMap L X) := ⟨⟨L, hL⟩, fun _ ↦ rfl⟩
   refine ⟨_, ⟨fun X ↦ Set.range (coordMap L X)⟩, ⟨?_⟩⟩
   rw [dite_eq_left hex]
-  exact isoOfCoordRangeEq (hP L hL) (hP _ hex.choose.2) fun X ↦ (hex.choose_spec X).symm
+  exact isoOfCoordRangeEq (hP L hL) (hP _ hex.choose.property) fun X ↦ (hex.choose_spec X).symm
 
 end Main
 

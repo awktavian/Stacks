@@ -116,7 +116,7 @@ private theorem comb_append_eq {N Q : PresheafOfModules.{m} S} (p : N ⟶ Q) (L 
     (hc : ∑ i, c i • N.restrictₛₗ f.op (Fin.append t' (fun k ↦ (l k).val) i) = 0) :
     ∑ j, c (Fin.castAdd q j) • Q.restrictₛₗ f.op (t j) = 0 := by
   have hzero : ∀ k : Fin q, p.app (op U) ((l k).val) = 0 :=
-    fun k ↦ (hL (op U) ((l k).val)).mp (l k).2
+    fun k ↦ (hL (op U) ((l k).val)).mp (l k).property
   have h := congrArg (fun z ↦ p.app (op Y) z) hc
   simp only [map_sum, map_smul, app_restrictₛₗ p f.op, map_zero] at h
   rw [Fin.sum_univ_add] at h
@@ -160,7 +160,7 @@ private noncomputable def relComparison {N Q : PresheafOfModules.{m} S} (p : N �
     { toFun := fun c ↦ ⟨fun j ↦ c.val (Fin.castAdd q j), by
         rw [LinearMap.mem_ker, Fintype.linearCombination_apply]
         refine comb_append_eq p L hL t t' ht l X.unop.hom c.val ?_
-        have hc := c.2
+        have hc := c.property
         rwa [LinearMap.mem_ker, Fintype.linearCombination_apply] at hc⟩
       map_add' := fun _ _ ↦ rfl
       map_smul' := fun _ _ ↦ rfl }

@@ -299,7 +299,7 @@ theorem isLocalization_fiberToQuotient
   rw [IsLocalization.AtPrime, isLocalization_iff]
   refine ⟨fun y ↦ ?_, fun z ↦ ?_, fun {a b} hab ↦ ?_⟩
   · have hy : (y : p.Fiber X) ∉ (maximalIdeal (Localization.AtPrime r ⧸ J)).comap
-        (algebraMap _ _) := by rw [hmax]; exact y.2
+        (algebraMap _ _) := by rw [hmax]; exact y.property
     rw [Ideal.mem_comap] at hy
     exact IsLocalRing.notMem_maximalIdeal.mp hy
   · obtain ⟨w, rfl⟩ := Ideal.Quotient.mk_surjective z
@@ -307,7 +307,7 @@ theorem isLocalization_fiberToQuotient
     have hs : (1 ⊗ₜ[R] (s : X) : p.Fiber X) ∈ P.primeCompl := by
       change (includeRight : X →ₐ[R] p.Fiber X).toRingHom (s : X) ∉ P
       rw [← Ideal.mem_comap (f := (includeRight : X →ₐ[R] p.Fiber X).toRingHom), hP]
-      exact s.2
+      exact s.property
     refine ⟨⟨1 ⊗ₜ x, ⟨_, hs⟩⟩, ?_⟩
     simp only [hφ, ← map_mul, IsLocalization.mk'_spec]
   · obtain ⟨u, hu, t, ht⟩ := Ideal.Fiber.exists_smul_eq_one_tmul p (a - b)
@@ -367,7 +367,6 @@ theorem essentiallyOfFinitePresentation_localRingHom {R X : Type*} [CommRing R] 
   exact ⟨Localization.AtPrime p ⊗[R] X, inferInstance, inferInstance, inferInstance, inferInstance,
     inferInstance, _, this⟩
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The two spellings `M/IM` of the base change of a `B`-algebra `M` to `B/I` have the same
 flatness over `B/I`. -/
 theorem flat_quotient_smul_top_iff {B M : Type*} [CommRing B] [CommRing M] [Algebra B M]
@@ -380,8 +379,6 @@ theorem flat_quotient_smul_top_iff {B M : Type*} [CommRing B] [CommRing M] [Alge
     (fun y ↦ Ideal.Quotient.mk_surjective y)
     ((Submodule.quotEquivOfEq _ _ hsmul).trans (Submodule.Quotient.restrictScalarsEquiv B IM)))
 
--- needed: as for `flat_quotient_smul_top_iff`
-set_option backward.isDefEq.respectTransparency false in
 /-- The base change `M/IM` of a flat `B`-module is flat over `B/I`. -/
 theorem flat_quotient_smul_top {B M : Type*} [CommRing B] [AddCommGroup M] [Module B M]
     [Module.Flat B M] (IB : Ideal B) :
@@ -790,9 +787,9 @@ theorem Algebra.isOpen_setOf_isMaximalCohenMacaulay_fiber_and_dense_fiber
   refine ⟨?_, fun p x ↦ ?_⟩
   · exact isOpen_setOf_isMaximalCohenMacaulay_fiber R S
   · -- a point of the fibre specializes from a minimal point of the fibre, which lies in the set
-    have hx : x.1.asIdeal.under R = p.asIdeal := congrArg PrimeSpectrum.asIdeal x.2
+    have hx : x.val.asIdeal.under R = p.asIdeal := congrArg PrimeSpectrum.asIdeal x.property
     obtain ⟨m, hm, hmx⟩ := Ideal.exists_minimalPrimes_le
-      (I := p.asIdeal.map (algebraMap R S)) (J := x.1.asIdeal)
+      (I := p.asIdeal.map (algebraMap R S)) (J := x.val.asIdeal)
       (by rw [Ideal.map_le_iff_le_comap, ← hx])
     have : m.IsPrime := hm.1.1
     have hmp : m.under R = p.asIdeal := le_antisymm
@@ -864,7 +861,7 @@ theorem Algebra.exists_algEquiv_pi_of_isMaximalCohenMacaulay_fiber (R : Type u) 
     simp only [Set.mem_compl_iff, Set.mem_iUnion]
     obtain ⟨d', hd'⟩ := hWcover q
     refine ⟨fun hq ↦ ⟨⟨d', fun h ↦ hq (h ▸ hd')⟩, hd'⟩, fun ⟨d'', hq⟩ hq' ↦ ?_⟩
-    exact Set.disjoint_left.mp (hWdisj d d''.1 (Ne.symm d''.2)) hq' hq
+    exact Set.disjoint_left.mp (hWdisj d d''.val (Ne.symm d''.property)) hq' hq
   choose e he heW using fun d : Fin (n + 1) ↦ PrimeSpectrum.isClopen_iff.mp (hclopen d)
   have hcoi : CompleteOrthogonalIdempotents e := by
     have hortho : Pairwise fun d d' ↦ e d * e d' = 0 := fun d d' hdd' ↦ by

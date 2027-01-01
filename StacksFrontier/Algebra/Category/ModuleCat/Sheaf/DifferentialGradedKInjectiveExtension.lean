@@ -463,9 +463,9 @@ private noncomputable def homotopyBoundary {A : DifferentialGradedAlgebra.{t, a}
     have h3 : n + 1 = n + 1 := rfl
     have h4 : n = n - 1 + 1 := by omega
     with_reducible split_ifs ; try omega
-    all_goals try with_reducible simp only [SheafOfModules.add_val,
+    with_reducible simp only [SheafOfModules.add_val,
       PresheafOfModules.add_app, ModuleCat.hom_add, LinearMap.add_apply]
-    all_goals try simp only [M.leibniz, LinearMap.comp_apply,
+    simp only [M.leibniz, LinearMap.comp_apply,
       SheafOfModules.comp_val, PresheafOfModules.comp_app, ModuleCat.hom_comp,
       map_add]
     have hmap1 := h.map_smul n m U ((M.complex.d n (n + 1)).val.app U x) a'
@@ -532,7 +532,7 @@ private noncomputable def homotopyBoundary {A : DifferentialGradedAlgebra.{t, a}
               ((A.complex.d m (m + 1)).val.app U a) =
             gradedCast (fun q => (GM.piece q).val.obj U) hbase
               (((GM.smul n (m + 1) U) x₀) a₁) := by
-        convert hshift' using 1 ; try rfl
+        convert hshift' using 1 ; rfl
       have houter : HEq
           (gradedCast (fun q => ((gradedShift GM 1).piece q).val.obj U)
             hij
@@ -868,7 +868,6 @@ private noncomputable def homotopyBoundary {A : DifferentialGradedAlgebra.{t, a}
     let i₀ := (n - 1) + 1
     let r₀ : (ComplexShape.up ℤ).Rel (n - 1) i₀ := by
       dsimp [i₀]
-      simp
     let r₁ : (ComplexShape.up ℤ).Rel (n - 1) n := by
       change (n - 1) + 1 = n
       omega
@@ -986,7 +985,7 @@ private noncomputable def homotopyBoundary {A : DifferentialGradedAlgebra.{t, a}
     rw [hB, hdxM]
     dsimp only [ConcreteCategory.hom, ModuleCat.Hom.hom]
     simp [neg_smul]
-    abel_nf!
+    abel
 
 /-- A map from an acyclic differential graded module to a K-injective, graded
 injective module extends across any monomorphism. -/
@@ -1036,94 +1035,93 @@ theorem exists_extension_of_acyclic_of_mono
   simp only [dite_eq_left (show n = n - 1 + 1 by lia)]
   simp only [Category.assoc, Preadditive.comp_add]
   split_ifs <;> try lia
-  all_goals simp_all only [MorphismProperty.monomorphisms.iff, ComplexShape.up_Rel,
+  simp_all only [MorphismProperty.monomorphisms.iff, ComplexShape.up_Rel,
     sub_add_cancel, forgetToGradedModule_obj_piece, HomologicalComplex.Hom.comm_assoc,
     HomologicalComplex.eqToHom_comp_d, add_val, comp_val, PresheafOfModules.add_app,
     PresheafOfModules.comp_app, ModuleCat.hom_add, ModuleCat.hom_comp, LinearMap.add_apply,
     LinearMap.coe_comp, Function.comp_apply]
-  all_goals
-    change (GradedModule.Hom.comp _ _).app n = _ at hnow
-    change (GradedModule.Hom.comp _ _).app (n - 1) = _ at hprev
-    have hnowEval := congrArg
-      (fun f => (f.val.app U) ((M.complex.d n (n + 1)).val.app U y)) hnow
-    let yshift := (eqToHom (gradedShift_piece_eq M (show n = (n - 1) + 1 by lia))).val.app U y
-    have hprevEval := congrArg (fun f => (f.val.app U) yshift) hprev
-    change ((Hext.app n).val.app U
-      (((G.map b).app (n + 1)).val.app U ((M.complex.d n (n + 1)).val.app U y))) = _
-      at hnowEval
-    change ((Hext.app (n - 1)).val.app U
-      (((G.map b).app ((n - 1) + 1)).val.app U yshift)) = _
-      at hprevEval
-    simp only [forgetToGradedModule_obj_piece, forgetToGradedModule_map_app, G]
-      at hnowEval hprevEval
-    have hcommEval := congrArg (fun f => (f.val.app U) y) (H.comm n)
-    simp [z, SheafOfModules.comp_val, PresheafOfModules.comp_app,
-      ModuleCat.hom_comp] at hcommEval
-    simp_all only [forgetToGradedModule_obj_piece, GradedModule.Hom.comp_app]
-    let t₁ : (I.complex.X n).val.obj U :=
-      (ModuleCat.Hom.hom ((Hext.app n ≫ eqToHom
-        (forgetToGradedModule_obj_piece A I n)).val.app U))
-        ((ModuleCat.Hom.hom ((eqToHom (gradedShift_piece_eq M'
-          (show n + 1 = n + 1 by rfl))).val.app U))
-          ((ModuleCat.Hom.hom ((b.toHomologicalComplex.f (n + 1)).val.app U))
-            ((ModuleCat.Hom.hom ((M.complex.d n (n + 1)).val.app U)) y)))
-    let t₂ : (I.complex.X n).val.obj U :=
-      (ModuleCat.Hom.hom ((Hext.app (n - 1) ≫ I.complex.d (n - 1) n).val.app U))
-        ((ModuleCat.Hom.hom ((eqToHom (gradedShift_piece_eq M'
-          (show n = (n - 1) + 1 by lia))).val.app U))
-          ((ModuleCat.Hom.hom ((b.toHomologicalComplex.f n).val.app U)) y))
-    let r₁ : (I.complex.X n).val.obj U :=
-      (ModuleCat.Hom.hom ((I.complex.d (n - 1) n).val.app U))
-        ((ModuleCat.Hom.hom ((H.app n).val.app U)) y)
-    let r₂ : (I.complex.X n).val.obj U :=
-      (ModuleCat.Hom.hom ((eqToHom (congrArg I.complex.X
-        (show n + 1 - 1 = n by lia))).val.app U))
-        ((ModuleCat.Hom.hom ((H.app (n + 1)).val.app U))
-          ((ModuleCat.Hom.hom ((M.complex.d n (n + 1)).val.app U)) y))
-    change t₁ + t₂ = r₁ + r₂
-    have ht₁ : t₁ = r₂ := by
-      dsimp [t₁, r₂]
-      convert hnowEval using 1; try rfl
-    have hprevD := congrArg
-      (fun x => (ModuleCat.Hom.hom ((I.complex.d (n - 1) n).val.app U)) x) hprevEval
-    have hindex : n = (n - 1) + 1 := by lia
-    have hbc :
-        (ConcreteCategory.hom ((b.toHomologicalComplex.f ((n - 1) + 1)).val.app U)) yshift =
-          (ConcreteCategory.hom ((eqToHom (gradedShift_piece_eq M' hindex)).val.app U)
-            ((ConcreteCategory.hom ((b.toHomologicalComplex.f n).val.app U)) y) :
-              ((gradedShift ((forgetToGradedModule A).obj M') 1).piece (n - 1)).val.obj U) := by
-      have hMpath : congrArg M.complex.X hindex = gradedShift_piece_eq M hindex :=
-        Subsingleton.elim _ _
-      have hM'path :
-          congrArg M'.complex.X hindex = gradedShift_piece_eq M' hindex :=
-        Subsingleton.elim _ _
-      have hmap := gradedCast_hom_app b.toHomologicalComplex.f hindex U y
-      convert hmap using 1 ;
-        simp only [gradedShift, forgetToGradedModule_obj_piece,
-          DifferentialGradedAlgebra.toGradedAlgebra_piece, gradedCast_eqToHom, yshift] ;
-        first | rfl
-    have hbcD := congrArg
-      (fun x => (ModuleCat.Hom.hom ((I.complex.d (n - 1) n).val.app U))
-        ((ModuleCat.Hom.hom ((Hext.app (n - 1)).val.app U)) x)) hbc
-    have ht₂ : t₂ = r₁ := by
-      calc
-        t₂ = (ModuleCat.Hom.hom ((I.complex.d (n - 1) n).val.app U))
-            ((ModuleCat.Hom.hom ((Hext.app (n - 1)).val.app U))
-                ((ModuleCat.Hom.hom ((b.toHomologicalComplex.f ((n - 1) + 1)).val.app U))
-                  yshift)) := by
-                dsimp [t₂]
-                exact hbcD.symm
-        _ = _ := hprevD
-        _ = r₁ := by
-              have htransport := eqToHom_comp_app_comp_eqToHom H.app hindex
-              have htransportEval := congrArg
-                (fun morphism => (morphism.val.app U) y) htransport
-              apply congrArg
-                (fun element => (ModuleCat.Hom.hom
-                  ((I.complex.d (n - 1) n).val.app U)) element)
-              exact htransportEval
-    rw [ht₁, ht₂]
-    simp [add_comm]
+  change (GradedModule.Hom.comp _ _).app n = _ at hnow
+  change (GradedModule.Hom.comp _ _).app (n - 1) = _ at hprev
+  have hnowEval := congrArg
+    (fun f => (f.val.app U) ((M.complex.d n (n + 1)).val.app U y)) hnow
+  let yshift := (eqToHom (gradedShift_piece_eq M (show n = (n - 1) + 1 by lia))).val.app U y
+  have hprevEval := congrArg (fun f => (f.val.app U) yshift) hprev
+  change ((Hext.app n).val.app U
+    (((G.map b).app (n + 1)).val.app U ((M.complex.d n (n + 1)).val.app U y))) = _
+    at hnowEval
+  change ((Hext.app (n - 1)).val.app U
+    (((G.map b).app ((n - 1) + 1)).val.app U yshift)) = _
+    at hprevEval
+  simp only [forgetToGradedModule_obj_piece, forgetToGradedModule_map_app, G]
+    at hnowEval hprevEval
+  have hcommEval := congrArg (fun f => (f.val.app U) y) (H.comm n)
+  simp [z, SheafOfModules.comp_val, PresheafOfModules.comp_app,
+    ModuleCat.hom_comp] at hcommEval
+  simp_all only [forgetToGradedModule_obj_piece, GradedModule.Hom.comp_app]
+  let t₁ : (I.complex.X n).val.obj U :=
+    (ModuleCat.Hom.hom ((Hext.app n ≫ eqToHom
+      (forgetToGradedModule_obj_piece A I n)).val.app U))
+      ((ModuleCat.Hom.hom ((eqToHom (gradedShift_piece_eq M'
+        (show n + 1 = n + 1 by rfl))).val.app U))
+        ((ModuleCat.Hom.hom ((b.toHomologicalComplex.f (n + 1)).val.app U))
+          ((ModuleCat.Hom.hom ((M.complex.d n (n + 1)).val.app U)) y)))
+  let t₂ : (I.complex.X n).val.obj U :=
+    (ModuleCat.Hom.hom ((Hext.app (n - 1) ≫ I.complex.d (n - 1) n).val.app U))
+      ((ModuleCat.Hom.hom ((eqToHom (gradedShift_piece_eq M'
+        (show n = (n - 1) + 1 by lia))).val.app U))
+        ((ModuleCat.Hom.hom ((b.toHomologicalComplex.f n).val.app U)) y))
+  let r₁ : (I.complex.X n).val.obj U :=
+    (ModuleCat.Hom.hom ((I.complex.d (n - 1) n).val.app U))
+      ((ModuleCat.Hom.hom ((H.app n).val.app U)) y)
+  let r₂ : (I.complex.X n).val.obj U :=
+    (ModuleCat.Hom.hom ((eqToHom (congrArg I.complex.X
+      (show n + 1 - 1 = n by lia))).val.app U))
+      ((ModuleCat.Hom.hom ((H.app (n + 1)).val.app U))
+        ((ModuleCat.Hom.hom ((M.complex.d n (n + 1)).val.app U)) y))
+  change t₁ + t₂ = r₁ + r₂
+  have ht₁ : t₁ = r₂ := by
+    dsimp [t₁, r₂]
+    convert hnowEval using 1; rfl
+  have hprevD := congrArg
+    (fun x => (ModuleCat.Hom.hom ((I.complex.d (n - 1) n).val.app U)) x) hprevEval
+  have hindex : n = (n - 1) + 1 := by lia
+  have hbc :
+      (ConcreteCategory.hom ((b.toHomologicalComplex.f ((n - 1) + 1)).val.app U)) yshift =
+        (ConcreteCategory.hom ((eqToHom (gradedShift_piece_eq M' hindex)).val.app U)
+          ((ConcreteCategory.hom ((b.toHomologicalComplex.f n).val.app U)) y) :
+            ((gradedShift ((forgetToGradedModule A).obj M') 1).piece (n - 1)).val.obj U) := by
+    have hMpath : congrArg M.complex.X hindex = gradedShift_piece_eq M hindex :=
+      Subsingleton.elim _ _
+    have hM'path :
+        congrArg M'.complex.X hindex = gradedShift_piece_eq M' hindex :=
+      Subsingleton.elim _ _
+    have hmap := gradedCast_hom_app b.toHomologicalComplex.f hindex U y
+    convert hmap using 1 ;
+      simp only [gradedShift, forgetToGradedModule_obj_piece,
+        DifferentialGradedAlgebra.toGradedAlgebra_piece, gradedCast_eqToHom, yshift] ;
+      first | rfl
+  have hbcD := congrArg
+    (fun x => (ModuleCat.Hom.hom ((I.complex.d (n - 1) n).val.app U))
+      ((ModuleCat.Hom.hom ((Hext.app (n - 1)).val.app U)) x)) hbc
+  have ht₂ : t₂ = r₁ := by
+    calc
+      t₂ = (ModuleCat.Hom.hom ((I.complex.d (n - 1) n).val.app U))
+          ((ModuleCat.Hom.hom ((Hext.app (n - 1)).val.app U))
+              ((ModuleCat.Hom.hom ((b.toHomologicalComplex.f ((n - 1) + 1)).val.app U))
+                yshift)) := by
+              dsimp [t₂]
+              exact hbcD.symm
+      _ = _ := hprevD
+      _ = r₁ := by
+            have htransport := eqToHom_comp_app_comp_eqToHom H.app hindex
+            have htransportEval := congrArg
+              (fun morphism => (morphism.val.app U) y) htransport
+            apply congrArg
+              (fun element => (ModuleCat.Hom.hom
+                ((I.complex.d (n - 1) n).val.app U)) element)
+            exact htransportEval
+  rw [ht₁, ht₂]
+  simp [add_comm]
 
 end DifferentialGradedModule
 

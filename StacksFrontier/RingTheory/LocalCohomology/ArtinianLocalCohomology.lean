@@ -142,9 +142,9 @@ theorem subsingleton_cechTerm_of_isIPowerTorsion (f : Fin r → A)
     {p : ℕ} (hp : 0 < p) :
     Subsingleton (Cech.cechTerm f M p) := by
   refine ⟨fun x y => DFinsupp.ext fun s => ?_⟩
-  have : Subsingleton (Cech.cechMod f M s.1) :=
+  have : Subsingleton (Cech.cechMod f M s.val) :=
     subsingleton_cechMod_of_isIPowerTorsion f M hM
-      (Finset.card_pos.mp (by rw [s.2]; exact hp))
+      (Finset.card_pos.mp (by rw [s.property]; exact hp))
   exact Subsingleton.elim _ _
 
 /-- For a power-torsion module with the descending chain condition, every term of the extended

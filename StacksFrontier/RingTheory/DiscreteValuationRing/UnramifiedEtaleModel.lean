@@ -99,8 +99,8 @@ theorem IsUnramifiedWithRespectTo.of_ringEquiv
       fun h ↦ h.map_of_comp_eq σ.symm.toRingHom (RingHom.id L) (RingHom.ext hL')⟩
   apply (isUnramifiedWithRespectTo_iff_etale_integralClosure A' K L (integralClosure A' L)).mpr
   let ι : integralClosure A L ≃+* integralClosure A' L :=
-    { toFun x := ⟨x.1, (hint x.1).mp x.2⟩
-      invFun x := ⟨x.1, (hint x.1).mpr x.2⟩
+    { toFun x := ⟨x.val, (hint x.val).mp x.property⟩
+      invFun x := ⟨x.val, (hint x.val).mpr x.property⟩
       left_inv _ := rfl
       right_inv _ := rfl
       map_mul' _ _ := rfl

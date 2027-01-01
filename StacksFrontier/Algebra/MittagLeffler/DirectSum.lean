@@ -228,11 +228,11 @@ public theorem solution (R : Type u) [CommRing R] {ι : Type v}
     let _ : ∀ i, Module R (Q i) := hQ₂
     let _ : ∀ i, Module.FinitePresentation R (Q i) := hQ₃
     obtain ⟨T, hT₁, hT₂, hT₃, G, hG⟩ :=
-      exists_finitePresentation_ker_rTensor_eq_iInf (fun j : ↥s => Q j.1) fun j => g j.1
+      exists_finitePresentation_ker_rTensor_eq_iInf (fun j : ↥s => Q j.val) fun j => g j.val
     refine ⟨T, hT₁, hT₂, hT₃, G, fun N _ _ => ?_⟩
     refine ((ker_rTensor_eq_iInf_ker_component_comp_rTensor M f N).trans ?_).trans (hG N).symm
     refine (iInf_comp_eq_iInf (Subtype.val : ↥s → ι) fun i hi => ?_).symm.trans
-      (iInf_congr fun j => hg j.1 N)
+      (iInf_congr fun j => hg j.val N)
     rw [hs i fun h => hi ⟨⟨i, h⟩, rfl⟩]
     simp
 

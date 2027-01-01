@@ -81,9 +81,9 @@ abbrev assocPure (N : Bimodule A B) (N' : Bimodule B C)
 multiplication by that element on `N` under the differential graded tensor functor with `N'`. -/
 theorem compTensor_leftActionTotal_eq (N : Bimodule A B) (N' : Bimodule B C) {n : ℤ}
     (a : A.grading n) :
-    leftActionTotal A C (compTensor N N').rightModule (compTensor N N').leftAction.1 (a : A.A) =
-      ((tensorDGFunctor N').functor.map (leftMulHomogeneous N a)).1 := by
-  rw [leftActionTotal_apply A C (compTensor N N').rightModule (compTensor N N').leftAction.1 n a]
+    leftActionTotal A C (compTensor N N').rightModule (compTensor N N').leftAction.val (a : A.A) =
+      ((tensorDGFunctor N').functor.map (leftMulHomogeneous N a)).val := by
+  rw [leftActionTotal_apply A C (compTensor N N').rightModule (compTensor N N').leftAction.val n a]
   change totalizeCochain C (tensorObj N' N.rightModule) n (compAction N N' n a) = _
   rw [compAction_apply, totalizeCochain_homogeneousMapCochain]
 
@@ -110,7 +110,7 @@ def assocHomLeft (N : Bimodule A B) (M : DifferentialGradedModule.{u, u, u} A) {
 /-- The underlying linear map of `y ↦ x ⊗ y` is the pure-tensor map at `x`. -/
 @[simp] theorem assocHomLeft_val (N : Bimodule A B) (M : DifferentialGradedModule.{u, u, u} A)
     {p : ℤ} (x : M.grading p) :
-    (assocHomLeft N M x).1 = (tensorPure N M).toLinearMap (x : M.M) := rfl
+    (assocHomLeft N M x).val = (tensorPure N M).toLinearMap (x : M.M) := rfl
 
 /-- The map `y ↦ x ⊗ y` is additive in `x`. -/
 theorem assocHomLeft_add (N : Bimodule A B) (M : DifferentialGradedModule.{u, u, u} A) {p : ℤ}
@@ -157,13 +157,13 @@ theorem assocHomLeft_op_smul (N : Bimodule A B) (M : DifferentialGradedModule.{u
   refine Subtype.ext (LinearMap.ext fun y => ?_)
   change (tensorPure N M).toLinearMap (MulOpposite.op (a : A.A) • (x : M.M)) y =
     (tensorPure N M).toLinearMap (x : M.M)
-      (leftActionTotal A B N.rightModule N.leftAction.1 (a : A.A) y)
+      (leftActionTotal A B N.rightModule N.leftAction.val (a : A.A) y)
   induction y using DirectSum.Decomposition.inductionOn N.rightModule.grading with
   | zero => simp
   | add y y' hy hy' => simp only [map_add, hy, hy']
   | @homogeneous q y =>
     rw [(tensorPure N M).balance p q n x y a,
-      leftActionTotal_apply_grading N.leftAction.1 a y]
+      leftActionTotal_apply_grading N.leftAction.val a y]
 
 /-! ### The comparison `M ⊗_A N'' ⟶ (M ⊗_A N) ⊗_B N'` -/
 
@@ -173,7 +173,7 @@ def assocRow (N : Bimodule A B) (N' : Bimodule B C)
     (M : DifferentialGradedModule.{u, u, u} A) (p : ℤ) :
     M.grading p →ₗ[R]
       ((compTensor N N').rightModule.M →ₗ[R] (tensorObj N' (tensorObj N M)).M) where
-  toFun x := ((tensorDGFunctor N').functor.map (assocHomLeft N M x)).1
+  toFun x := ((tensorDGFunctor N').functor.map (assocHomLeft N M x)).val
   map_add' x x' := by
     rw [assocHomLeft_add, (tensorDGFunctor N').functor.map_add]
     rfl
@@ -184,7 +184,7 @@ def assocRow (N : Bimodule A B) (N' : Bimodule B C)
 /-- The value of the comparison on a homogeneous `x ∈ M^p`. -/
 @[simp] theorem assocRow_apply (N : Bimodule A B) (N' : Bimodule B C)
     (M : DifferentialGradedModule.{u, u, u} A) (p : ℤ) (x : M.grading p) :
-    assocRow N N' M p x = ((tensorDGFunctor N').functor.map (assocHomLeft N M x)).1 := rfl
+    assocRow N N' M p x = ((tensorDGFunctor N').functor.map (assocHomLeft N M x)).val := rfl
 
 /-- The comparison `M ⊗_A N'' ⟶ (M ⊗_A N) ⊗_B N'`, as an `R`-bilinear map on the whole of `M`
 and of `N''`. -/
@@ -197,7 +197,7 @@ def assocTotal (N : Bimodule A B) (N' : Bimodule B C)
 /-- On a homogeneous `x ∈ M^p` the total comparison is its degree-`p` row. -/
 theorem assocTotal_apply (N : Bimodule A B) (N' : Bimodule B C)
     (M : DifferentialGradedModule.{u, u, u} A) {p : ℤ} (x : M.grading p) :
-    assocTotal N N' M (x : M.M) = ((tensorDGFunctor N').functor.map (assocHomLeft N M x)).1 := by
+    assocTotal N N' M (x : M.M) = ((tensorDGFunctor N').functor.map (assocHomLeft N M x)).val := by
   change (DirectSum.toModule R ℤ _ (assocRow N N' M))
     ((DirectSum.decomposeLinearEquiv M.grading) (x : M.M)) = _
   rw [DirectSum.decomposeLinearEquiv_apply_coe, DirectSum.toModule_lof]
@@ -208,20 +208,20 @@ membership given separately, so that a rewrite can target a specific element of 
 theorem assocTotal_apply' (N : Bimodule A B) (N' : Bimodule B C)
     (M : DifferentialGradedModule.{u, u, u} A) {p : ℤ} (x : M.M) (hx : x ∈ M.grading p) :
     assocTotal N N' M x =
-      ((tensorDGFunctor N').functor.map (assocHomLeft N M ⟨x, hx⟩)).1 :=
+      ((tensorDGFunctor N').functor.map (assocHomLeft N M ⟨x, hx⟩)).val :=
   assocTotal_apply N N' M ⟨x, hx⟩
 
 /-- The left action of a homogeneous element of `A` on a homogeneous element of `N ⊗_B N'`, as
 the image of left multiplication under the differential graded tensor functor. -/
 theorem compTensor_leftAct_eq (N : Bimodule A B) (N' : Bimodule B C) {n q : ℤ}
     (a : A.grading n) (z : (compTensor N N').rightModule.grading q) :
-    ((tensorDGFunctor N').functor.map (leftMulHomogeneous N a)).1
+    ((tensorDGFunctor N').functor.map (leftMulHomogeneous N a)).val
         (z : (compTensor N N').rightModule.M) =
       ((show (compTensor N N').rightModule.grading (q + n) from
-        ((compTensor N N').leftAction.1.action n a).v q (q + n) (by omega) z) :
+        ((compTensor N N').leftAction.val.action n a).v q (q + n) (by omega) z) :
           (compTensor N N').rightModule.M) := by
   rw [← compTensor_leftActionTotal_eq N N' a]
-  exact leftActionTotal_apply_grading (compTensor N N').leftAction.1 a z
+  exact leftActionTotal_apply_grading (compTensor N N').leftAction.val a z
 
 /-- The comparison on a pure tensor of a homogeneous element of `M`. -/
 theorem assocTotal_apply_pure (N : Bimodule A B) (N' : Bimodule B C)
@@ -247,7 +247,7 @@ theorem assocTotal_op_smul (N : Bimodule A B) (N' : Bimodule B C)
   | add x x' hx hx' => simp only [map_add, LinearMap.add_apply, hx, hx', smul_add]
   | @homogeneous p x =>
     rw [assocTotal_apply]
-    exact ((tensorDGFunctor N').functor.map (assocHomLeft N M x)).2.2 c z
+    exact ((tensorDGFunctor N').functor.map (assocHomLeft N M x)).property.2 c z
 
 /-- **The comparison is a balanced bilinear map.** It adds degrees and satisfies the graded
 Leibniz rule because the differential graded tensor functor commutes with the differential, it is
@@ -260,7 +260,7 @@ def assocBalanced (N : Bimodule A B) (N' : Bimodule B C)
   toLinearMap := assocTotal N N' M
   map_grading p q x z := by
     rw [assocTotal_apply]
-    have h := ((tensorDGFunctor N').functor.map (assocHomLeft N M x)).2.1 q
+    have h := ((tensorDGFunctor N').functor.map (assocHomLeft N M x)).property.1 q
       (z : (compTensor N N').rightModule.M) z.property
     rw [add_comm q p] at h
     exact h
@@ -287,7 +287,7 @@ def assocBalanced (N : Bimodule A B) (N' : Bimodule B C)
         (M.smul_mem p n (x : M.M) (a : A.A) x.property a.property),
       assocTotal_apply' N N' M (x : M.M) x.property]
     exact hz.trans (congrArg
-      (fun w => ((tensorDGFunctor N').functor.map (assocHomLeft N M x)).1 w)
+      (fun w => ((tensorDGFunctor N').functor.map (assocHomLeft N M x)).val w)
       (compTensor_leftAct_eq N N' a z))
   map_right x z c := assocTotal_op_smul N N' M x z c
 

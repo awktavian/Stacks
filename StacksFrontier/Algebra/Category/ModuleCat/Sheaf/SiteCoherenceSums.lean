@@ -224,7 +224,7 @@ private noncomputable def interSubmodule (fst : P ⟶ M) (snd : P ⟶ N)
     (LinearMap.ker (relComb M (fun j ↦ fst.val.app (op U) (t j)) X)).subtype
   map f := fun a ha ↦
     (((PresheafOfModules.relations N.val
-      (fun j ↦ snd.val.app (op U) (t j))).map f) ⟨a.val, ha⟩).2
+      (fun j ↦ snd.val.app (op U) (t j))).map f) ⟨a.val, ha⟩).property
 
 /-- The map from the presheaf of relations among the first components into the restriction of the
 second summand, sending a tuple of coefficients to the corresponding linear combination of the
@@ -270,13 +270,13 @@ private noncomputable def interRelationsIso (fst : P ⟶ M) (snd : P ⟶ N) (inl
     {U : C} {n : ℕ} (t : Fin n → P.val.obj (op U)) :
     (interSubmodule fst snd t).toPresheafOfModules ≅ PresheafOfModules.relations P.val t := by
   refine PresheafOfModules.isoMk (fun X ↦ LinearEquiv.toModuleIso
-    { toFun := fun z ↦ ⟨z.1.1,
-        (mem_ker_relComb_iff fst snd inl inr htot t X z.1.1).2 ⟨z.1.2, z.2⟩⟩
+    { toFun := fun z ↦ ⟨z.val.val,
+        (mem_ker_relComb_iff fst snd inl inr htot t X z.val.val).2 ⟨z.val.property, z.property⟩⟩
       map_add' := fun _ _ ↦ rfl
       map_smul' := fun _ _ ↦ rfl
-      invFun := fun z ↦ ⟨⟨z.1,
-          ((mem_ker_relComb_iff fst snd inl inr htot t X z.1).1 z.2).1⟩,
-        ((mem_ker_relComb_iff fst snd inl inr htot t X z.1).1 z.2).2⟩
+      invFun := fun z ↦ ⟨⟨z.val,
+          ((mem_ker_relComb_iff fst snd inl inr htot t X z.val).1 z.property).1⟩,
+        ((mem_ker_relComb_iff fst snd inl inr htot t X z.val).1 z.property).2⟩
       left_inv := fun _ ↦ rfl
       right_inv := fun _ ↦ rfl }) ?_
   intro X Y f

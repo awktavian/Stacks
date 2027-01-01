@@ -87,7 +87,7 @@ private theorem induced_pi_bot_eq_iInf {X : Type*} {Q : ℕ → Type*} (f : ∀ 
 carries the topology induced from their product. -/
 @[instance_reducible]
 def towerLimit.limitTopology : TopologicalSpace (towerLimit P T) :=
-  @TopologicalSpace.induced (towerLimit P T) (∀ n, P n) (fun x ↦ x.1)
+  @TopologicalSpace.induced (towerLimit P T) (∀ n, P n) (fun x ↦ x.val)
     (@Pi.topologicalSpace ℕ P (fun _ ↦ ⊥))
 
 /-- The inverse-limit topology is the infimum of the topologies induced from the projections to
@@ -110,7 +110,7 @@ and the completion carries the topology induced from their product. -/
 @[instance_reducible]
 def adicCompletionModuleLimitTopology : TopologicalSpace (AdicCompletion I M) :=
   @TopologicalSpace.induced (AdicCompletion I M)
-    (∀ n : ℕ, M ⧸ (I ^ n • ⊤ : Submodule A M)) (fun x ↦ x.1)
+    (∀ n : ℕ, M ⧸ (I ^ n • ⊤ : Submodule A M)) (fun x ↦ x.val)
     (@Pi.topologicalSpace ℕ _ (fun _ ↦ ⊥))
 
 /-- **The limit topology on `M ^∧_I` is its `I`-adic topology**, for `I` finitely generated.

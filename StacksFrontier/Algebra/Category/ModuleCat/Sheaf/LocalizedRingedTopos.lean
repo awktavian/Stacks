@@ -121,21 +121,6 @@ Stacks 0791 its covering sieves are the coverings of the source. -/
 abbrev elementTopology (F : Sheaf J (Type v)) : GrothendieckTopology (elementSite F) :=
   (elementProjection F).restrictedTopology J
 
-/-- The projection from the site of elements of `F` is continuous for the restricted topology. -/
-noncomputable instance elementProjection_isContinuous (F : Sheaf J (Type v)) :
-    (elementProjection F).IsContinuous (elementTopology F) J := by
-  obtain ⟨h, _, _, _⟩ :=
-    (Presheaf.IsSheaf.exists_sheafEquivalence_costructuredArrow_yoneda F.property).2.2
-  exact h
-
-/-- The projection from the site of elements of `F` is cocontinuous for the restricted
-topology. -/
-noncomputable instance elementProjection_isCocontinuous (F : Sheaf J (Type v)) :
-    (elementProjection F).IsCocontinuous (elementTopology F) J := by
-  obtain ⟨_, h, _, _⟩ :=
-    (Presheaf.IsSheaf.exists_sheafEquivalence_costructuredArrow_yoneda F.property).2.2
-  exact h
-
 /-- **The site of elements of `F` is essentially small whenever the site is.**  By the Yoneda
 lemma it is the category of elements of `F`, which `CategoryTheory.Elements.essentiallySmall`
 covers.  Note that Mathlib's `CostructuredArrow.essentiallySmall` does *not* apply here: it asks
@@ -187,22 +172,6 @@ abbrev elementProjection : elementSite X F ⥤ X.C :=
 Stacks 0791 its covering sieves are the coverings of the source. -/
 abbrev elementTopology : GrothendieckTopology (elementSite X F) :=
   (elementProjection X F).restrictedTopology X.J
-
-/-- The projection from the site of elements of `F` to the site of `X` is continuous for the
-restricted topology. -/
-noncomputable instance elementProjection_isContinuous :
-    (elementProjection X F).IsContinuous (elementTopology X F) X.J := by
-  obtain ⟨h, _, _, _⟩ :=
-    (Presheaf.IsSheaf.exists_sheafEquivalence_costructuredArrow_yoneda F.property).2.2
-  exact h
-
-/-- The projection from the site of elements of `F` to the site of `X` is cocontinuous for the
-restricted topology. -/
-noncomputable instance elementProjection_isCocontinuous :
-    (elementProjection X F).IsCocontinuous (elementTopology X F) X.J := by
-  obtain ⟨_, h, _, _⟩ :=
-    (Presheaf.IsSheaf.exists_sheafEquivalence_costructuredArrow_yoneda F.property).2.2
-  exact h
 
 /-- The **localization of the ringed topos `X` at the sheaf `F`**: the site of elements
 of `F`, with the restricted topology, and with the restriction of `O` along the
@@ -271,8 +240,8 @@ theorem locallyUnitOrCounit_localized
       (localizedRingedTopos X F).O).obj (op Us) : CommRingCat.{u})) :
     Stacks.Sheaves.LocallyRingedTopos.LocallyUnitOrCounit (localizedRingedTopos X F) Us a := by
   obtain ⟨S, hS⟩ := hX ((elementProjection X F).obj Us) a
-  refine ⟨⟨Sieve.functorPullback (elementProjection X F) S.1,
-    mem_elementTopology_of_forall_liftHom S.2 ?_⟩, ?_⟩
+  refine ⟨⟨Sieve.functorPullback (elementProjection X F) S.val,
+    mem_elementTopology_of_forall_liftHom S.property ?_⟩, ?_⟩
   · intro V g hg
     exact hg
   · intro W g hg

@@ -171,7 +171,7 @@ private lemma cechTerm_subsingleton_of_lt
     (M : Type v) [AddCommGroup M] [Module R M] {n : ℕ} (h : r < n) :
     Subsingleton (Cech.cechTerm f M n) := by
   refine ⟨fun x y ↦ DirectSum.ext fun s ↦ ?_⟩
-  have hs := Finset.card_le_univ s.1
+  have hs := Finset.card_le_univ s.val
   simp only [Fintype.card_fin] at hs
   omega
 
@@ -223,8 +223,8 @@ private lemma cechTerm_smul_bijective
   let e : Cech.cechTerm f M n ≃ₗ[R] Cech.cechTerm f M n :=
     DFinsupp.mapRange.linearEquiv fun s ↦
       LinearEquiv.ofBijective
-        (algebraMap R (Module.End R (Cech.cechMod f M s.1)) g)
-        (localized_smul_bijective (Cech.cechSub f s.1) g h)
+        (algebraMap R (Module.End R (Cech.cechMod f M s.val)) g)
+        (localized_smul_bijective (Cech.cechSub f s.val) g h)
   have he : e.toLinearMap = algebraMap R (Module.End R (Cech.cechTerm f M n)) g :=
     LinearMap.ext fun x ↦ DFinsupp.ext fun s ↦ rfl
   rw [← he]

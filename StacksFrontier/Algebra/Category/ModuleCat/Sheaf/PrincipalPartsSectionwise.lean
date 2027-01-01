@@ -98,7 +98,7 @@ theorem isDifferentialOperatorOfOrderLE_of_eq_comp
       refine ih (D := D ∘ₗ Algebra.lsmul R' R' M' (σ g) - Algebra.lsmul R' R' N (σ g) ∘ₗ D)
         (hD (σ g)) ?_
       intro m
-      simp only [sub_apply, comp_apply, Algebra.lsmul_coe, hE, hu, hσ]
+      simp only [LinearMap.sub_apply, comp_apply, Algebra.lsmul_coe, hE, hu, hσ]
 
 /-- Transport of a universal differential operator along a map of base rings. -/
 theorem existsUnique_comp_eq_of_isUniversal

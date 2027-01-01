@@ -99,13 +99,13 @@ private theorem mem_range_genericCounit_of_pow_smul
     (X : ModuleGlueingDatum.{u, v, w} S f (localizationComparisons f))
     (x : restrictFromTarget (R := R) S X.generic) (n : ℕ)
     (h : Fin r → FormalGlueing.sections S f X)
-    (hh : ∀ i, (f i) ^ n • x = (h i).1.1)
+    (hh : ∀ i, (f i) ^ n • x = (h i).val.1)
     (hc : ∀ i j, (f j) ^ n • h i = (f i) ^ n • h j) :
     x ∈ LinearMap.range (FormalGlueing.sectionsGenericCounit S f X) := by
   let m : ∀ i, restrictFromAway f i (X.localPiece i) := fun i ↦
-    awayInvPowSMul.{u, max u v w} f i n (X.localPiece i) ((h i).1.2 i)
-  have hm : ∀ i, (f i) ^ n • m i = (h i).1.2 i := fun i ↦
-    pow_smul_awayInvPowSMul.{u, max u v w} f i n (X.localPiece i) ((h i).1.2 i)
+    awayInvPowSMul.{u, max u v w} f i n (X.localPiece i) ((h i).val.2 i)
+  have hm : ∀ i, (f i) ^ n • m i = (h i).val.2 i := fun i ↦
+    pow_smul_awayInvPowSMul.{u, max u v w} f i n (X.localPiece i) ((h i).val.2 i)
   have h1 : ∀ i, X.alpha i
       (LocalizedModule.mkLinearMap (Submonoid.powers (algebraMap R S (f i))) _ x) =
         (TensorProduct.mk R S _) 1 (m i) := by
@@ -113,19 +113,19 @@ private theorem mem_range_genericCounit_of_pow_smul
     apply tensor_smul_injective_of_isUnit S ((f i) ^ n)
       (FormalGlueing.localPiece_map_units S f X i ⟨(f i) ^ n, n, rfl⟩)
     dsimp only
-    have := (h i).2.1 i
+    have := (h i).property.1 i
     rw [← hh i] at this
     change X.alpha i (LocalizedModule.mkLinearMap _ _
       ((algebraMap R S (f i ^ n)) • (show X.generic from x))) = _ at this
     rw [map_smul, map_smul, algebraMap_smul] at this
     rw [this, TensorProduct.mk_apply, TensorProduct.mk_apply, ← TensorProduct.tmul_smul, hm]
-  have hloc : ∀ i j, (h i).1.2 j = (f i) ^ n • m j := by
+  have hloc : ∀ i j, (h i).val.2 j = (f i) ^ n • m j := by
     intro i j
     apply smul_injective_of_isUnit ((f j) ^ n)
       (FormalGlueing.localPiece_map_units S f X j ⟨(f j) ^ n, n, rfl⟩)
-    have := congrArg (fun y : FormalGlueing.sections S f X ↦ y.1.2 j) (hc i j)
+    have := congrArg (fun y : FormalGlueing.sections S f X ↦ y.val.2 j) (hc i j)
     dsimp only at this ⊢
-    change (f j) ^ n • (h i).1.2 j = (f i) ^ n • (h j).1.2 j at this
+    change (f j) ^ n • (h i).val.2 j = (f i) ^ n • (h j).val.2 j at this
     rw [this, ← hm j, smul_comm]
   have h2 : ∀ i j, X.alphaIJ i j
       (LocalizedModule.mkLinearMap (Cech.cechSub f {j}) _ (m i)) =
@@ -139,7 +139,7 @@ private theorem mem_range_genericCounit_of_pow_smul
           (restrictFromAway f j (X.localPiece j))) ⟨(f i) ^ n, n, rfl⟩)
     dsimp only
     rw [← map_smul, ← map_smul, ← map_smul, hm, ← hloc]
-    exact (h i).2.2 i j
+    exact (h i).property.2 i j
   let t : FormalGlueing.sections S f X := ⟨(x, m), h1, h2⟩
   refine ⟨(1 : S) ⊗ₜ[R] t, ?_⟩
   rw [FormalGlueing.sectionsGenericCounit_tmul, one_smul]
@@ -247,7 +247,7 @@ private theorem genericCounit_surjective (hflat : Module.Flat R S)
       rw [map_smul]
       exact hn _ (Ideal.pow_mem_pow (Ideal.subset_span (Set.mem_range_self i)) n)
     choose h hh using hker
-    have hca' : ∀ y : H, c (a y) = (y : _).1.1 := by
+    have hca' : ∀ y : H, c (a y) = (y : _).val.1 := by
       intro y
       have := LinearMap.congr_fun hca y
       simp only [LinearMap.coe_comp, Function.comp_apply, TensorProduct.mk_apply,

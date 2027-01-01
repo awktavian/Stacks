@@ -183,9 +183,9 @@ theorem eq_of_sub_mem_maximalIdeal_of_etale
   have hquad : 𝔡 ≤ IsLocalRing.maximalIdeal R • 𝔡 :=
     span_range_sub_le_maximalIdeal_smul n P r r' hr hr' hcong
   -- Nakayama: a f.g. ideal 𝔡 with 𝔡 ≤ 𝔪 • 𝔡 over the local ring R is ⊥.
-  have hjac_le : IsLocalRing.maximalIdeal R ≤ (⊥ : Ideal R).jacobson := by
-    rw [IsLocalRing.jacobson_eq_maximalIdeal (⊥ : Ideal R) bot_ne_top]
-  exact Submodule.eq_bot_of_le_smul_of_le_jacobson_bot _ _ hfg hquad hjac_le
+  have hjac_le : IsLocalRing.maximalIdeal R ≤ Ring.jacobson R :=
+    (IsLocalRing.ringJacobson_eq_maximalIdeal R).ge
+  exact Submodule.eq_bot_of_le_smul_of_le_jacobson _ _ hfg hquad hjac_le
 
 open MvPolynomial in
 /-- **Injectivity half of Tag 04GX.**

@@ -136,7 +136,7 @@ theorem coreRHS_mk (n : ℤ) (Y : HomotopyCategory A (ComplexShape.up ℤ))
         ((homotopyCategoryEquivalence A).functor.commShiftIso n).hom.app Y =
       Quotient.mk _ fc)
     (hc : (dgShiftAxiomBIso A).toShift n K
-      ((homotopyCategoryEquivalence A).functor.obj Y : (dgCategory A).Obj) 0 c.1 = fc.1) :
+      ((homotopyCategoryEquivalence A).functor.obj Y : (dgCategory A).Obj) 0 c.val = fc.val) :
     homShiftEquivEvaluationGradedCohomology ((yonedaHomotopyFunctor A).obj Y) K e n
         ((yonedaHomotopyFunctor A).map f ≫
           ((yonedaHomotopyFunctor A).commShiftIso n).hom.app Y) =

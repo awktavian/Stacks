@@ -87,7 +87,6 @@ set_option maxHeartbeats 4000000 in
 -- expensive.
 set_option synthInstance.maxHeartbeats 200000 in
 set_option backward.isDefEq.respectTransparency false in
-set_option backward.isDefEq.respectTransparency.types false in
 -- Comparing the nested localization algebras requires additional reduction steps.
 -- Their maps are characterized in the common fraction fields.
 /-- **Abhyankar's lemma.** A tamely ramified extension of discrete valuation rings becomes
@@ -106,7 +105,7 @@ theorem formallySmooth_localizations_of_ramificationIndex_dvd
     (htame : ringChar (IsLocalRing.ResidueField A) = 0 ∨
       Nat.Coprime (ringChar (IsLocalRing.ResidueField A))
           (ramificationIndex A B) ∧
-        Algebra.IsSeparableExtension (IsLocalRing.ResidueField A)
+        Algebra.IsTranscendentalSeparable (IsLocalRing.ResidueField A)
           (IsLocalRing.ResidueField B)) :
     ∃ (n : ℕ) (E : Fin n → Type (max u v w x y))
       (_ : ∀ i, Field (E i))
@@ -200,10 +199,10 @@ theorem formallySmooth_localizations_of_ramificationIndex_dvd
   by_cases he : ramificationIndex A B = 1
   · apply formallySmoothNAdic_tensorProduct_fieldFactor A B K L K₁ (E i)
       fE hfE hfEK₁ f hf p q hpq φ hφ
-    apply (formallySmooth_iff_weaklyUnramified_and_isSeparableExtension A B).mpr
+    apply (formallySmooth_iff_weaklyUnramified_and_isTranscendentalSeparable A B).mpr
     refine ⟨he, ?_⟩
     rcases htame with h | h
-    · exact isSeparableExtension_of_ringChar_eq_zero _ _ h
+    · exact isTranscendentalSeparable_of_ringChar_eq_zero _ _ h
     · exact h.2
   let R := Localization.AtPrime p
   let D := Localization.AtPrime q
@@ -278,7 +277,7 @@ theorem formallySmooth_localizations_of_ramificationIndex_dvd
       (algebraMap K₁ (E i)).comp (algebraMap R K₁) := by
     apply IsLocalization.ringHom_ext p.primeCompl
     ext a
-    show algebraMap D (E i) (φ (algebraMap A₁ R a)) =
+    change algebraMap D (E i) (φ (algebraMap A₁ R a)) =
       algebraMap K₁ (E i) (algebraMap R K₁ (algebraMap A₁ R a))
     rw [hφ, ← IsScalarTower.algebraMap_apply B₁ D (E i),
       ← IsScalarTower.algebraMap_apply A₁ R K₁]
@@ -369,7 +368,7 @@ theorem formallySmooth_localizations_of_ramificationIndex_dvd
   let : IsScalarTower R D T := inferInstance
   let : IsScalarTower R S T := .of_algebraMap_eq fun r ↦ by
     rw [IsScalarTower.algebraMap_apply R D T]
-    show algebraMap D T (algebraMap R D r) = φ₂ (algebraMap R S r)
+    change algebraMap D T (algebraMap R D r) = φ₂ (algebraMap R S r)
     rw [IsScalarTower.algebraMap_apply R R₂ S, hφ₂, hg₂R,
       ← IsScalarTower.algebraMap_apply D C₂ T]
   let : IsLocalHom (algebraMap R T) := by
@@ -411,7 +410,7 @@ theorem formallySmooth_localizations_of_ramificationIndex_dvd
     have hc : (algebraMap T E').comp φ₂ = (algebraMap K₂ E').comp (algebraMap S K₂) := by
       apply IsLocalization.ringHom_ext p₂.primeCompl
       ext r
-      show algebraMap T E' (φ₂ (algebraMap R₂ S r)) =
+      change algebraMap T E' (φ₂ (algebraMap R₂ S r)) =
         algebraMap K₂ E' (algebraMap S K₂ (algebraMap R₂ S r))
       rw [hφ₂, ← IsScalarTower.algebraMap_apply C₂ T E',
         ← IsScalarTower.algebraMap_apply R₂ S K₂]
@@ -439,11 +438,11 @@ theorem formallySmooth_localizations_of_ramificationIndex_dvd
     · apply mem_of_surjective_tensorProduct fE hfE (algebraMap (E i) E') fnew.range.toSubring
       · intro l
         exact ⟨algebraMap L (L ⊗[K] K₂) l, by
-          show fnew (algebraMap L _ l) = algebraMap (E i) E' (algebraMap L (E i) l)
+          change fnew (algebraMap L _ l) = algebraMap (E i) E' (algebraMap L (E i) l)
           rw [fnew.commutes, ← IsScalarTower.algebraMap_apply L (E i) E']⟩
       · intro a
         exact ⟨Algebra.TensorProduct.includeRight (algebraMap K₁ K₂ a), by
-          show fnew (Algebra.TensorProduct.includeRight (algebraMap K₁ K₂ a)) =
+          change fnew (Algebra.TensorProduct.includeRight (algebraMap K₁ K₂ a)) =
             algebraMap (E i) E' (fE (Algebra.TensorProduct.includeRight a))
           rw [hfnewK₂, hfEK₁, ← IsScalarTower.algebraMap_apply K₁ K₂ E',
             ← IsScalarTower.algebraMap_apply K₁ (E i) E']⟩
@@ -550,7 +549,7 @@ theorem exists_algEquiv_of_surjective_pi
   have hπ : Function.Surjective π := Function.surjective_eval i
   have hker : RingHom.ker π.toRingHom ≤ RingHom.ker f.toRingHom := by
     intro z hz
-    show f z = 0
+    change f z = 0
     have hz' : z i = 0 := hz
     have hmul : z * Pi.single i (1 : E i) = 0 := by
       ext j
@@ -588,50 +587,23 @@ theorem isLocalization_integralClosure
     IsLocalization.integralClosure (R := B) (S := E) (Rf := R) (Sf := E) S
   have hmap : (Algebra.algebraMapSubmonoid C S).map e.symm.toMonoidHom =
       Algebra.algebraMapSubmonoid C₀ S := by
-    show (Algebra.algebraMapSubmonoid C S).map e.symm.toAlgHom.toMonoidHom = _
+    change (Algebra.algebraMapSubmonoid C S).map e.symm.toAlgHom.toMonoidHom = _
     exact Algebra.algebraMapSubmonoid_map_eq S e.symm.toAlgHom
   apply IsLocalization.of_ringEquiv_left e.symm.toRingEquiv hmap
   intro c
   apply FaithfulSMul.algebraMap_injective D E
   rw [← IsScalarTower.algebraMap_apply C D E]
-  show algebraMap C E c = (e.symm c).1
+  change algebraMap C E c = (e.symm c).val
   exact (IsIntegralClosure.algebraMap_equiv B C E C₀ c).symm
 
-private theorem isSeparable_of_isSeparablyGenerated
+/-- A finite field extension that is separable in the sense of Stacks 030O (2) is separable
+algebraic: Mathlib's `Algebra.isSeparable_iff_isTranscendentalSeparable_and_isAlgebraic`. -/
+theorem isSeparable_of_isTranscendentalSeparable
     (k : Type u) (F : Type v) [Field k] [Field F] [Algebra k F]
-    [Algebra.IsAlgebraic k F] [Algebra.IsSeparablyGenerated k F] :
-    Algebra.IsSeparable k F := by
-  obtain ⟨s, hs, hsep⟩ :=
-    Algebra.IsSeparablyGenerated.exists_isTranscendenceBasis_and_isSeparable (k := k) (K := F)
-  have : IsEmpty s := hs.1.isEmpty_of_isAlgebraic
-  have hs0 : s = ∅ := Set.isEmpty_coe_sort.mp this
-  subst s
-  rw [IntermediateField.adjoin_empty] at hsep
-  have := hsep
-  exact Algebra.IsSeparable.of_equiv_equiv
-    (IntermediateField.botEquiv k F).toRingEquiv (RingEquiv.refl F) (by
-      ext x
-      show algebraMap k F ((IntermediateField.botEquiv k F) x) = x.1
-      exact congrArg Subtype.val ((IntermediateField.botEquiv k F).symm_apply_apply x))
-
-theorem isSeparable_of_isSeparableExtension
-    (k : Type u) (F : Type v) [Field k] [Field F] [Algebra k F]
-    [Module.Finite k F] [Algebra.IsSeparableExtension k F] :
-    Algebra.IsSeparable k F := by
-  have : Algebra.IsSeparable k (⊤ : IntermediateField k F) :=
-    isSeparable_of_isSeparablyGenerated k (⊤ : IntermediateField k F)
-  exact Algebra.IsSeparable.of_algHom k (⊤ : IntermediateField k F)
-    IntermediateField.topEquiv.symm.toAlgHom
-
-theorem isSeparableExtension_of_isSeparable
-    (k : Type u) (F : Type v) [Field k] [Field F] [Algebra k F]
-    [Algebra.IsSeparable k F] : Algebra.IsSeparableExtension k F := by
-  constructor
-  intro F' _
-  have : Algebra.IsSeparable k F' :=
-    Algebra.IsSeparable.of_algHom k F F'.val
-  obtain ⟨s, hs⟩ := exists_isTranscendenceBasis k F'
-  exact ⟨s, hs, Algebra.isSeparable_tower_top_of_isSeparable k _ _⟩
+    [Module.Finite k F] [Algebra.IsTranscendentalSeparable k F] :
+    Algebra.IsSeparable k F :=
+  (Algebra.isSeparable_iff_isTranscendentalSeparable_and_isAlgebraic k F).mpr
+    ⟨inferInstance, inferInstance⟩
 
 theorem ramificationIdx_atPrime
     (A B R : Type*) [CommRing A] [CommRing B] [CommRing R]
@@ -684,9 +656,10 @@ theorem unram_transport {R S M : Type*} [CommRing R] [CommRing S]
       (RingHom.id M).comp (algebraMap S M) := by
     ext s; simpa using (hσ (σ.symm s)).symm
   let τ : integralClosure R M ≃+* integralClosure S M :=
-    { toFun := fun x => ⟨x.1, IsIntegral.map_of_comp_eq (σ : R →+* S) (RingHom.id M) hcomp x.2⟩
-      invFun := fun y => ⟨y.1, IsIntegral.map_of_comp_eq (σ.symm : S →+* R) (RingHom.id M)
-        hcomp' y.2⟩
+    { toFun := fun x =>
+        ⟨x.val, IsIntegral.map_of_comp_eq (σ : R →+* S) (RingHom.id M) hcomp x.property⟩
+      invFun := fun y => ⟨y.val, IsIntegral.map_of_comp_eq (σ.symm : S →+* R) (RingHom.id M)
+        hcomp' y.property⟩
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl
       map_mul' := fun _ _ => rfl
@@ -737,7 +710,7 @@ theorem unram_transport {R S M : Type*} [CommRing R] [CommRing S]
       (Ideal.quotientEquiv m m' τ hmm') ?_
     apply Ideal.Quotient.ringHom_ext
     ext r
-    show Ideal.Quotient.mk m' (algebraMap S (integralClosure S M) (σ r)) =
+    change Ideal.Quotient.mk m' (algebraMap S (integralClosure S M) (σ r)) =
       Ideal.Quotient.mk m' (τ (algebraMap R (integralClosure R M) r))
     exact congrArg (Ideal.Quotient.mk m') (RingHom.congr_fun hτ r).symm
 

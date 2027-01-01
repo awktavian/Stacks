@@ -74,7 +74,7 @@ variable {P T}
 /-- A family in the limit is compatible with every transition map of the tower. -/
 public theorem towerLimit_compat (x : towerLimit P T) (m n : ℕ) (h : m ≤ n) :
     T m n h ((x : ∀ k, P k) n) = (x : ∀ k, P k) m :=
-  x.2 m n h
+  x.property m n h
 
 /-- Two elements of the limit agree as soon as all their components do. -/
 public theorem towerLimit_ext {x y : towerLimit P T}

@@ -3,6 +3,7 @@ module
 public import Mathlib.Algebra.MvPolynomial.Equiv
 public import Mathlib.RingTheory.AdjoinRoot
 public import Mathlib.RingTheory.Flat.Basic
+public import Mathlib.RingTheory.Regular.Flat
 public import Mathlib.RingTheory.Regular.RegularSequence
 import StacksCore.Tactic.EgaSgaAttribute
 
@@ -25,7 +26,7 @@ regular sequence of length `n` is what makes `ω_{C/R} = C` sit in degree `0`.
 
 * `MvPolynomial.isWeaklyRegular_ofFn_aeval_X_of_monic` — **the sequence `f₀(T₀), …, fₙ₋₁(Tₙ₋₁)` is
   weakly regular**, for monic `fᵢ`.
-* `RingTheory.Sequence.IsWeaklyRegular.map_algebraMap_of_flat` — a weakly regular sequence stays
+* Mathlib's `RingTheory.Sequence.IsWeaklyRegular.of_flat` — a weakly regular sequence stays
   weakly regular in a flat algebra.
 
 ## Implementation notes
@@ -44,18 +45,6 @@ over one.
 
 open MvPolynomial Polynomial Pointwise RingTheory.Sequence
 
-/-- **A weakly regular sequence stays weakly regular in a flat algebra.**  Weak regularity is
-preserved by flat base change of the module (`isWeaklyRegular_lTensor`), and `T ⊗_S S = T`. -/
-@[ega "0 15.1.13" "special case",
-  ega "0 15.1.14" "forward implication, M=A",
-  ega "IV 19.7.2" "more general", sga "3 VIIB 5.5.2" "partial"]
-theorem RingTheory.Sequence.IsWeaklyRegular.map_algebraMap_of_flat {S T : Type*} [CommRing S]
-    [CommRing T] [Algebra S T] [Module.Flat S T] {ys : List S} (h : IsWeaklyRegular S ys) :
-    IsWeaklyRegular T (ys.map (algebraMap S T)) := by
-  refine (isWeaklyRegular_map_algebraMap_iff T T ys).mpr ?_
-  exact (LinearEquiv.isWeaklyRegular_congr (TensorProduct.rid S T) ys).mp
-    h.isWeaklyRegular_lTensor
-
 /-- Constants stay weakly regular modulo a monic polynomial: the quotient `S[T]/(g)` is a free
 `S`-module when `g` is monic, so flat base change along `S → S[T]/(g)` applies. -/
 private theorem isWeaklyRegular_map_C_quotSMulTop {S : Type*} [CommRing S] {g : Polynomial S}
@@ -71,7 +60,7 @@ private theorem isWeaklyRegular_map_C_quotSMulTop {S : Type*} [CommRing S] {g : 
   have h4 : IsWeaklyRegular (Polynomial S ⧸ Ideal.span {g}) (ys.map Polynomial.C) :=
     (isWeaklyRegular_map_algebraMap_iff (Polynomial S ⧸ Ideal.span {g})
         (Polynomial S ⧸ Ideal.span {g}) (ys.map Polynomial.C)).mp
-      (by rw [hlist]; exact h.map_algebraMap_of_flat)
+      (by rw [hlist]; exact h.of_flat)
   have heq : (Ideal.span {g} : Submodule (Polynomial S) (Polynomial S))
       = g • (⊤ : Submodule (Polynomial S) (Polynomial S)) := by
     rw [← Submodule.ideal_span_singleton_smul, Ideal.smul_top_eq_map]; simp

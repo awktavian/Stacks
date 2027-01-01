@@ -89,7 +89,6 @@ theorem Ideal.exists_mem_of_mem_iSup_map
     iSup_le fun i => Ideal.map_le_iff_le_comap.mpr fun a ha => ⟨i, a, ha, rfl⟩
   exact hle hz
 
-set_option backward.isDefEq.respectTransparency false in
 /-- A compatible colimit ideal is the unit ideal only if a stage ideal is the unit ideal. -/
 theorem Ideal.iSup_map_eq_top_iff
     {R : Type*} [CommRing R] {Λ : Type*} [Preorder Λ] [Nonempty Λ]
@@ -117,7 +116,6 @@ theorem Ideal.iSup_map_eq_top_iff
       _ ≤ ⨆ i, Ideal.map (ρ i).toRingHom (I i) :=
         le_iSup (fun i => Ideal.map (ρ i).toRingHom (I i)) i
 
-set_option backward.isDefEq.respectTransparency false in
 /-- A unit-ideal relation between the colimit ideal and a fixed stage ideal holds at some later
 stage. -/
 theorem Ideal.exists_ge_sup_map_eq_top
@@ -241,9 +239,9 @@ theorem IsDirectedColimit.restrict_Ici
     {f : ∀ ⦃i j⦄, i ≤ j → A i →ₐ[R] A j}
     {L : Type*} [CommRing L] [Algebra R L] {ρ : ∀ i, A i →ₐ[R] L}
     (hc : IsDirectedColimit A f L ρ) (i : Λ) :
-    IsDirectedColimit (fun j : Set.Ici i => A j.1)
-      (fun {_ _} h => f h) L (fun j => ρ j.1) := by
-  refine ⟨fun {_ _ _} hij hjk z => hc.map_comp hij hjk z, fun j => hc.map_id j.1,
+    IsDirectedColimit (fun j : Set.Ici i => A j.val)
+      (fun {_ _} h => f h) L (fun j => ρ j.val) := by
+  refine ⟨fun {_ _ _} hij hjk z => hc.map_comp hij hjk z, fun j => hc.map_id j.val,
     fun {_ _} hij z => hc.comp hij z, ?_, ?_⟩
   · intro z
     obtain ⟨j, y, hy⟩ := hc.jointly_surjective z
@@ -251,7 +249,7 @@ theorem IsDirectedColimit.restrict_Ici
     exact ⟨⟨k, hik⟩, f hjk y, (hc.comp hjk y).trans hy⟩
   · intro j z hz
     obtain ⟨k, hjk, hk⟩ := hc.exists_eq_zero z hz
-    exact ⟨⟨k, j.2.trans hjk⟩, hjk, hk⟩
+    exact ⟨⟨k, j.property.trans hjk⟩, hjk, hk⟩
 
 /-- Tensoring an elementwise directed colimit of modules preserves representatives and eventual
 vanishing. -/
@@ -395,7 +393,6 @@ private theorem localizationAway_algHom_apply_eq
     (x : Localization.Away z) : φ x = ψ x :=
   RingHom.congr_fun (IsLocalization.ringHom_ext (Submonoid.powers z) (RingHom.ext h)) x
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Localizing at a compatible family of elements commutes with a directed colimit. -/
 theorem IsDirectedColimit.localizationAway
     {S : Type*} [CommRing S] {Λ : Type*} [Preorder Λ] [Nonempty Λ]
@@ -477,7 +474,6 @@ theorem Algebra.IsPushout.localizationAway_of_algebraMap_eq
     (Algebra.IsPushout.symm (Algebra.isPushout_of_isLocalization
       (Submonoid.powers z) (Localization.Away z) U (Localization.Away y))))
 
-set_option backward.isDefEq.respectTransparency false in
 /-- A further extension of scalars gives the expected tensor-product pushout. -/
 theorem Algebra.IsPushout.tensorProduct_map
     {R S T U : Type*} [CommRing R] [CommRing S] [CommRing T] [CommRing U]

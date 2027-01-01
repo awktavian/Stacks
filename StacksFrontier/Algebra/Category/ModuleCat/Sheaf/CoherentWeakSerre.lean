@@ -126,11 +126,11 @@ noncomputable def isLimitKernelForkPullbackFst {K W Y Z : A} (f : W ⟶ Z) (g : 
   have : Mono l := mono_of_mono_fac hl₂
   KernelFork.IsLimit.ofι' _ _ fun {_} k hk =>
     ⟨(KernelFork.IsLimit.lift' hker (k ≫ pullback.snd f g)
-        (by rw [Category.assoc, ← pullback.condition, ← Category.assoc, hk, zero_comp])).1, by
+        (by rw [Category.assoc, ← pullback.condition, ← Category.assoc, hk, zero_comp])).val, by
       refine pullback.hom_ext ?_ ?_
       · rw [Category.assoc, hl₁, comp_zero, hk]
       · rw [Category.assoc, hl₂]
-        exact (KernelFork.IsLimit.lift' hker (k ≫ pullback.snd f g) _).2⟩
+        exact (KernelFork.IsLimit.lift' hker (k ≫ pullback.snd f g) _).property⟩
 
 /-- The kernel of the second projection of the pullback of `f` along `g` is the kernel of `f`. -/
 noncomputable def isLimitKernelForkPullbackSnd {K W Y Z : A} {f : W ⟶ Z} (g : Y ⟶ Z)
@@ -140,10 +140,10 @@ noncomputable def isLimitKernelForkPullbackSnd {K W Y Z : A} {f : W ⟶ Z} (g : 
   have : Mono j := mono_of_mono_fac hj₁
   KernelFork.IsLimit.ofι' _ _ fun {_} k hk =>
     ⟨(KernelFork.IsLimit.lift' hker (k ≫ pullback.fst f g)
-        (by rw [Category.assoc, pullback.condition, ← Category.assoc, hk, zero_comp])).1, by
+        (by rw [Category.assoc, pullback.condition, ← Category.assoc, hk, zero_comp])).val, by
       refine pullback.hom_ext ?_ ?_
       · rw [Category.assoc, hj₁]
-        exact (KernelFork.IsLimit.lift' hker (k ≫ pullback.fst f g) _).2
+        exact (KernelFork.IsLimit.lift' hker (k ≫ pullback.fst f g) _).property
       · rw [Category.assoc, hj₂, comp_zero, hk]⟩
 
 end Abelian
@@ -293,7 +293,7 @@ theorem isFiniteType_pushforward [HasPullbacks C] [HasPullbacks D]
     localGeneratorsDataPushforward_isFiniteType G φ η h P
   exact SheafOfModules.IsFiniteType.mk.{u, u, u}
     ⟨(localGeneratorsDataPushforward G φ η h P).shrink,
-      ⟨fun i => hQ.isFiniteType i.2.choose⟩⟩
+      ⟨fun i => hQ.isFiniteType i.property.choose⟩⟩
 
 end Transport
 
@@ -310,7 +310,7 @@ noncomputable def overOverEquivalence (U : C) (Z : Over U) :
     SheafOfModules.{u} (R.over Z.left) ≌ SheafOfModules.{u} ((R.over U).over Z) :=
   SheafOfModules.pushforwardPushforwardEquivalence (Over.iteratedSliceEquiv Z)
     (S := (R.over U).over Z) (R := R.over Z.left) (𝟙 _) (𝟙 _)
-    (by ext : 2; exact R.1.map_id _) (by ext : 2; exact R.1.map_id _)
+    (by ext : 2; exact R.obj.map_id _) (by ext : 2; exact R.obj.map_id _)
 
 /-- Restricting `M` first to `U` and then to `Z` is restricting it to `Z.left`, read through
 `overOverEquivalence`. -/
@@ -406,7 +406,7 @@ theorem isFiniteType_over_of_isFiniteType (U : C) {M : SheafOfModules.{u} R} [M.
   exact ⟨⟨{ I := { Z : Over U // ∃ ρ : ((M.over U).over Z).GeneratingSections, Finite ρ.I }
             X := Subtype.val
             coversTop := hcover
-            generators := fun i => i.2.choose }, ⟨fun i => ⟨i.2.choose_spec⟩⟩⟩⟩
+            generators := fun i => i.property.choose }, ⟨fun i => ⟨i.property.choose_spec⟩⟩⟩⟩
 
 omit [HasFiniteWidePullbacks C]
   [∀ (Y : C) (Z : Over Y), HasSheafify ((J.over Y).over Z) AddCommGrpCat.{u}]
@@ -470,7 +470,7 @@ theorem isFiniteType_X₂_of_shortExact {S : ShortComplex (SheafOfModules.{u} R)
   exact ⟨⟨{ I := { V : C // ∃ ρ : (S.X₂.over V).GeneratingSections, Finite ρ.I }
             X := Subtype.val
             coversTop := hcover
-            generators := fun i => i.2.choose }, ⟨fun i => ⟨i.2.choose_spec⟩⟩⟩⟩
+            generators := fun i => i.property.choose }, ⟨fun i => ⟨i.property.choose_spec⟩⟩⟩⟩
 
 omit [∀ (Y : C) (Z : Over Y), HasSheafify ((J.over Y).over Z) AddCommGrpCat.{u}]
   [∀ (Y : C) (Z : Over Y), ((J.over Y).over Z).WEqualsLocallyBijective AddCommGrpCat.{u}]

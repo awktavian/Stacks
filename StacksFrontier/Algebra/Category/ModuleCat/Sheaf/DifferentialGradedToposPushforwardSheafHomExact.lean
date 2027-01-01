@@ -145,16 +145,16 @@ section Concrete
 open Stacks.Sheaves.RingedToposModules
 
 attribute [local instance] Stacks.TensorSheafWorld.monoidalCategory
-  AlgebraicGeometry.RingedTopos.hasSheafify_addCommGrpCat
-  AlgebraicGeometry.RingedTopos.wEqualsLocallyBijective_addCommGrpCat
+  AlgebraicGeometry.RingedSite.hasSheafify_addCommGrpCat
+  AlgebraicGeometry.RingedSite.wEqualsLocallyBijective_addCommGrpCat
 
-variable {X Y : AlgebraicGeometry.RingedTopos.{u, u, u}}
+variable {X Y : AlgebraicGeometry.RingedSite.{u, u, u}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
 
 /-- The sheaf condition on the structure ring presheaf of a ringed topos, which the transport
 along a lax monoidal functor takes as an argument. -/
-theorem isSheaf_structureRingPresheaf_topos (X : AlgebraicGeometry.RingedTopos.{u, u, u})
+theorem isSheaf_structureRingPresheaf_topos (X : AlgebraicGeometry.RingedSite.{u, u, u})
     [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] :
     Presheaf.IsSheaf X.J
       (Stacks.SheafOfModules.TensorSheafification.structureRingPresheaf X.O.obj) :=
@@ -173,7 +173,7 @@ degree by `k`, preserves the action on local sections in the form of
 `smulSheaf_comp_heq_iff_degree`. -/
 theorem isActionLinear_degreewise {M N : DifferentialGradedModule.{u, u, u} A} {k : ℤ}
     (c : Cochain M.complex N.complex k)
-    (hc : IsActionLinear (X := X.toRingedSite) A c) (n i : ℤ) (U : X.Cᵒᵖ)
+    (hc : IsActionLinear (X := X) A c) (n i : ℤ) (U : X.Cᵒᵖ)
     (x : (M.complex.X n).val.obj U) (y : (A.complex.X i).val.obj U) :
     HEq ((c.v (n + i) (n + i + k) rfl).val.app U ((M.mul n i).app U x y))
       ((N.mul (n + k) i).app U ((c.v n (n + k) rfl).val.app U x) y) :=
@@ -194,8 +194,8 @@ exactly when its morphism-level form commutes with the actions, a lax monoidal f
 that equation by the naturality of its tensorator, and the transported equation is the
 action-linearity of the transported cochain. -/
 theorem isActionLinear_map_transport {M N : DifferentialGradedModule.{u, u, u} A} {k : ℤ}
-    (c : Cochain M.complex N.complex k) (hc : IsActionLinear (X := X.toRingedSite) A c) :
-    IsActionLinear (X := Y.toRingedSite) (transportAlgebra L A)
+    (c : Cochain M.complex N.complex k) (hc : IsActionLinear (X := X) A c) :
+    IsActionLinear (X := Y) (transportAlgebra L A)
       (M := transport L M (isSheaf_structureRingPresheaf_topos X)
         (isSheaf_structureRingPresheaf_topos Y))
       (N := transport L N (isSheaf_structureRingPresheaf_topos X)
@@ -250,7 +250,7 @@ theorem transportCochain_ofHom {M N : DifferentialGradedModule.{u, u, u} A} (g :
 /-- **The transport along an additive lax monoidal functor, extended to homogeneous maps**: a
 cochain is transported degreewise. -/
 noncomputable def transportConcreteDGFunctor :
-    ConcreteDGFunctor.{u, u, u, u, u} (X := X.toRingedSite) (Y := Y.toRingedSite) A
+    ConcreteDGFunctor.{u, u, u, u, u} (X := X) (Y := Y) A
       (transportAlgebra L A) where
   functor := transportFunctor L (isSheaf_structureRingPresheaf_topos X)
     (isSheaf_structureRingPresheaf_topos Y)
@@ -266,7 +266,7 @@ variable {A} in
 cochain is left as it is. -/
 noncomputable def restrictScalarsConcreteDGFunctor
     {B : DifferentialGradedAlgebra.{u, u} (toRingCat X.J X.O)} (φ : A ⟶ B) (hφ : φ.IsUnital) :
-    ConcreteDGFunctor.{u, u, u, u, u} (X := X.toRingedSite) (Y := X.toRingedSite) B A where
+    ConcreteDGFunctor.{u, u, u, u, u} (X := X) (Y := X) B A where
   functor := restrictScalars φ hφ
   mapCochain c _ := c
   isActionLinear_mapCochain _ hc p q m hpq U x a :=
@@ -282,36 +282,36 @@ end Concrete
 
 section Instances
 
-variable {X : AlgebraicGeometry.RingedTopos.{u, u, u}}
+variable {X : AlgebraicGeometry.RingedSite.{u, u, u}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   (A : DifferentialGradedAlgebra.{u, u} (toRingCat X.J X.O))
 
 /-- The rings of sections of the structure sheaf of a ringed topos are commutative. -/
-instance _root_.AlgebraicGeometry.RingedTopos.instIsMulCommutativeToRingCatObj
+instance _root_.AlgebraicGeometry.RingedSite.instIsMulCommutativeToRingCatObj
     (U : X.Cᵒᵖ) : IsMulCommutative ((toRingCat X.J X.O).obj.obj U) :=
-  AlgebraicGeometry.RingedSite.instIsMulCommutativeRingSheafObj X.toRingedSite U
+  AlgebraicGeometry.RingedSite.instIsMulCommutativeRingSheafObj X U
 
 /-- The translation functors of the homotopy category, over the site of a ringed topos. -/
 @[instance_reducible]
 noncomputable instance HomotopyCategory.instHasShiftTopos :
     HasShift (HomotopyCategory.{u, u, u} A) ℤ :=
-  HomotopyCategory.instHasShift (X := X.toRingedSite) A
+  HomotopyCategory.instHasShift (X := X) A
 
 /-- The translation functors are additive, over the site of a ringed topos. -/
 instance HomotopyCategory.shiftFunctor_additive_topos (n : ℤ) :
     (shiftFunctor (HomotopyCategory.{u, u, u} A) n).Additive :=
-  HomotopyCategory.shiftFunctor_additive (X := X.toRingedSite) A n
+  HomotopyCategory.shiftFunctor_additive (X := X) A n
 
 /-- The homotopy category is pretriangulated, over the site of a ringed topos. -/
 @[instance_reducible]
 noncomputable instance HomotopyCategory.instPretriangulatedTopos :
     Pretriangulated (HomotopyCategory.{u, u, u} A) :=
-  HomotopyCategory.instPretriangulated (X := X.toRingedSite) A
+  HomotopyCategory.instPretriangulated (X := X) A
 
 /-- The homotopy category is triangulated, over the site of a ringed topos. -/
 instance HomotopyCategory.instIsTriangulatedTopos :
     IsTriangulated (HomotopyCategory.{u, u, u} A) :=
-  HomotopyCategory.instIsTriangulated (X := X.toRingedSite) A
+  HomotopyCategory.instIsTriangulated (X := X) A
 
 end Instances
 
@@ -322,10 +322,10 @@ section Main
 open Stacks.Sheaves.RingedToposModules
 
 attribute [local instance] Stacks.TensorSheafWorld.monoidalCategory
-  AlgebraicGeometry.RingedTopos.hasSheafify_addCommGrpCat
-  AlgebraicGeometry.RingedTopos.wEqualsLocallyBijective_addCommGrpCat
+  AlgebraicGeometry.RingedSite.hasSheafify_addCommGrpCat
+  AlgebraicGeometry.RingedSite.wEqualsLocallyBijective_addCommGrpCat
 
-variable {X Y : AlgebraicGeometry.RingedTopos.{u, u, u}}
+variable {X Y : AlgebraicGeometry.RingedSite.{u, u, u}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] (f : RingedToposHom X Y)
   {A A' : DifferentialGradedAlgebra.{u, u} (toRingCat X.J X.O)}
@@ -334,7 +334,7 @@ variable {X Y : AlgebraicGeometry.RingedTopos.{u, u, u}}
 
 /-- **The direct image along a morphism of ringed topoi, extended to homogeneous maps.** -/
 noncomputable def toposPushforwardConcreteDGFunctor :
-    ConcreteDGFunctor.{u, u, u, u, u} (X := X.toRingedSite) (Y := Y.toRingedSite) A B :=
+    ConcreteDGFunctor.{u, u, u, u, u} (X := X) (Y := Y) A B :=
   (transportConcreteDGFunctor (toposDirectImageModules f) A).comp
     (restrictScalarsConcreteDGFunctor φ hφ)
 
@@ -342,8 +342,8 @@ noncomputable def toposPushforwardConcreteDGFunctor :
 homogeneous maps.** -/
 noncomputable def toposPushforwardSheafHomConcreteDGFunctor
     (N : DifferentialGradedBimodule.{u, u, u} A A') :
-    ConcreteDGFunctor.{u, u, u, u, u} (X := X.toRingedSite) (Y := Y.toRingedSite) A' B :=
-  (sheafHomConcreteDGFunctor.{u, u, u, u} (X := X.toRingedSite) N).comp
+    ConcreteDGFunctor.{u, u, u, u, u} (X := X) (Y := Y) A' B :=
+  (sheafHomConcreteDGFunctor.{u, u, u, u} (X := X) N).comp
     (toposPushforwardConcreteDGFunctor f φ hφ)
 
 /-- **The functor `K(Mod(𝒜', d)) ⥤ K(Mod(ℬ, d))`, `ℳ ↦ f_*SheafHom^dg_{𝒜'}(𝒩, ℳ)`**, along a
@@ -404,9 +404,9 @@ section Tag
 open Stacks.Sheaves.RingedToposModules
 
 attribute [local instance] Stacks.TensorSheafWorld.monoidalCategory
-  AlgebraicGeometry.RingedTopos.hasSheafify_addCommGrpCat
-  AlgebraicGeometry.RingedTopos.wEqualsLocallyBijective_addCommGrpCat
-  AlgebraicGeometry.RingedTopos.hasSheafCompose_forget₂_ringCat
+  AlgebraicGeometry.RingedSite.hasSheafify_addCommGrpCat
+  AlgebraicGeometry.RingedSite.wEqualsLocallyBijective_addCommGrpCat
+  AlgebraicGeometry.RingedSite.hasSheafCompose_forget₂_ringCat
 
 /-- **Stacks 0FTS.** Let `(f, f♯) : (Sh(𝒞), O_𝒞) ⟶ (Sh(𝒟), O_𝒟)` be a morphism of ringed topoi,
 let `𝒜` and `𝒜'` be sheaves of differential graded `O_𝒞`-algebras, let `ℬ` be a sheaf of
@@ -426,7 +426,7 @@ right differential graded modules by transporting the action along its lax monoi
 and restricting scalars along `φ`. -/
 @[stacks 0FTS]
 theorem exists_isTriangulated_homotopyToposPushforwardSheafHomTopos
-    {X Y : AlgebraicGeometry.RingedTopos.{u, u, u}} (f : RingedToposHom X Y)
+    {X Y : AlgebraicGeometry.RingedSite.{u, u, u}} (f : RingedToposHom X Y)
     {A A' : DifferentialGradedAlgebra.{u, u} (toRingCat X.J X.O)}
     {B : DifferentialGradedAlgebra.{u, u} (toRingCat Y.J Y.O)}
     (φ : B ⟶ toposPushforwardAlgebra (Osharp := X.O) (Psharp := Y.O)

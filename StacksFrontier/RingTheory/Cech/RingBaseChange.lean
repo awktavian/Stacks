@@ -131,7 +131,7 @@ theorem isUnit_algebraMap_restrictedMod (φ : A →+* B) (f : Fin r → A) {s t 
     IsUnit (algebraMap A (Module.End A ↑(restrictedMod φ f t)) (x : A)) := by
   have hB := Cech.isUnit_algebraMap (mapFamily φ f) B h
     (LocalizedModule.mkLinearMap (Cech.cechSub (mapFamily φ f) t) B)
-    (⟨φ (x : A), mem_cechSub_mapFamily φ f x.2⟩ : Cech.cechSub (mapFamily φ f) s)
+    (⟨φ (x : A), mem_cechSub_mapFamily φ f x.property⟩ : Cech.cechSub (mapFamily φ f) s)
   rw [Module.End.isUnit_iff] at hB ⊢
   exact hB
 
@@ -240,7 +240,7 @@ theorem cechModEmptyEquiv_modMap (φ : A →+* B) (f : Fin r → A)
     intro y
     have hmem : (y : A) ∈ (⊥ : Submonoid A) := by
       rw [← Stacks.CechBaseChange.cechSub_empty f]
-      exact y.2
+      exact y.property
     rw [Submonoid.mem_bot.mp hmem, map_one]
     exact isUnit_one
   have key : (restrictHom φ (ModuleCat.ofHom
@@ -264,16 +264,16 @@ def termMap (φ : A →+* B) (f : Fin r → A) (p : ℕ) :
     Cech.cechTerm f A p →ₗ[A] ↑(restrictedTerm φ f p) :=
   DirectSum.toModule A _ _ fun s =>
     (restrictHom φ (ModuleCat.ofHom (DirectSum.lof B {t : Finset (Fin r) // t.card = p}
-      (fun t => Cech.cechMod (mapFamily φ f) B t.1) s))).comp (modMap φ f s.1)
+      (fun t => Cech.cechMod (mapFamily φ f) B t.val) s))).comp (modMap φ f s.val)
 
 /-- On the summand indexed by `s`, `termMap φ f p` is `modMap φ f s` followed by the inclusion of
 the summand indexed by `s`. -/
 theorem termMap_lof (φ : A →+* B) (f : Fin r → A) (p : ℕ)
-    (s : {s : Finset (Fin r) // s.card = p}) (x : Cech.cechMod f A s.1) :
+    (s : {s : Finset (Fin r) // s.card = p}) (x : Cech.cechMod f A s.val) :
     termMap φ f p (DirectSum.lof A {t : Finset (Fin r) // t.card = p}
-        (fun t => Cech.cechMod f A t.1) s x) =
+        (fun t => Cech.cechMod f A t.val) s x) =
       DirectSum.lof B {t : Finset (Fin r) // t.card = p}
-        (fun t => Cech.cechMod (mapFamily φ f) B t.1) s (modMap φ f s.1 x) := by
+        (fun t => Cech.cechMod (mapFamily φ f) B t.val) s (modMap φ f s.val x) := by
   rw [termMap, DirectSum.toModule_lof]
   rfl
 
@@ -283,10 +283,10 @@ there the change-of-rings map is `φ`. -/
 @[stacks 099D "condition (a) for a pair with a chosen finite generating family"]
 theorem termMap_zero (φ : A →+* B) (f : Fin r → A) (a : A) :
     termMap φ f 0 (DirectSum.lof A {t : Finset (Fin r) // t.card = 0}
-        (fun t => Cech.cechMod f A t.1) ⟨∅, Finset.card_empty⟩
+        (fun t => Cech.cechMod f A t.val) ⟨∅, Finset.card_empty⟩
         (LocalizedModule.mkLinearMap (Cech.cechSub f (∅ : Finset (Fin r))) A a)) =
       DirectSum.lof B {t : Finset (Fin r) // t.card = 0}
-        (fun t => Cech.cechMod (mapFamily φ f) B t.1) ⟨∅, Finset.card_empty⟩
+        (fun t => Cech.cechMod (mapFamily φ f) B t.val) ⟨∅, Finset.card_empty⟩
         (LocalizedModule.mkLinearMap
           (Cech.cechSub (mapFamily φ f) (∅ : Finset (Fin r))) B (φ a)) := by
   rw [termMap_lof, modMap_mkLinearMap]
@@ -301,7 +301,7 @@ theorem termMap_comp_cechD (φ : A →+* B) (f : Fin r → A) (p : ℕ) :
   refine DirectSum.linearMap_ext A fun s => LinearMap.ext fun x => ?_
   change termMap φ f (p + 1) (Cech.cechD f A p (DirectSum.lof A _ _ s x)) =
     Cech.cechD (mapFamily φ f) B p (termMap φ f p (DirectSum.lof A _ _ s x))
-  have hrhs := Cech.cechD_lof (mapFamily φ f) B p s (modMap φ f s.1 x)
+  have hrhs := Cech.cechD_lof (mapFamily φ f) B p s (modMap φ f s.val x)
   rw [Cech.cechD_lof, map_sum, termMap_lof, hrhs]
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [map_zsmul, termMap_lof, modMap_cechι]
@@ -335,7 +335,7 @@ theorem termMap_comp_termMap (φ : A →+* B) (ψ : B →+* C) (f : Fin r → A)
     (restrictHom φ (ModuleCat.ofHom (termMap ψ (mapFamily φ f) p))).comp (termMap φ f p) =
       termMap (ψ.comp φ) f p := by
   refine DirectSum.linearMap_ext A fun s => LinearMap.ext fun x => ?_
-  have hmid := termMap_lof ψ (mapFamily φ f) p s (modMap φ f s.1 x)
+  have hmid := termMap_lof ψ (mapFamily φ f) p s (modMap φ f s.val x)
   change termMap ψ (mapFamily φ f) p (termMap φ f p (DirectSum.lof A _ _ s x)) =
     termMap (ψ.comp φ) f p (DirectSum.lof A _ _ s x)
   rw [termMap_lof, hmid, termMap_lof, modMap_modMap]

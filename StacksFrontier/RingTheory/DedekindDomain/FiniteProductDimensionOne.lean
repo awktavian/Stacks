@@ -127,7 +127,7 @@ theorem isFiniteProductOfDedekindDomains_of_isNormalRing {R : Type u} [CommRing 
   let ε := Finite.equivFin (minimalPrimes R)
   exact ⟨Nat.card (minimalPrimes R),
     fun k => R ⧸ ((ε.symm k : minimalPrimes R) : Ideal R),
-    fun _ => inferInstance, fun k => hded _ (ε.symm k).2,
+    fun _ => inferInstance, fun k => hded _ (ε.symm k).property,
     ⟨(RingEquiv.ofBijective _ hbij).trans
       (RingEquiv.piCongrLeft (fun p : minimalPrimes R => R ⧸ (p : Ideal R)) ε.symm).symm⟩⟩
 

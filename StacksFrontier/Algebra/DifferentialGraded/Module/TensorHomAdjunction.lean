@@ -482,9 +482,9 @@ include hact
 lemma rightHomBilinearComponent_map_smul
     (b : BalancedBilinear M' M N) (p i : ℤ) (x : M'.grading p) (a : A.grading i) :
     rightHomBilinearComponent M' M N P iso b (p + i)
-        ⟨MulOpposite.op (a : A.A) • (x : M'.M), M'.smul_mem p i x a x.2 a.2⟩ =
+        ⟨MulOpposite.op (a : A.A) • (x : M'.M), M'.smul_mem p i x a x.property a.property⟩ =
       ⟨MulOpposite.op (a : A.A) • (rightHomBilinearComponent M' M N P iso b p x).val,
-        P.smul_mem p i _ _ (rightHomBilinearComponent M' M N P iso b p x).2 a.2⟩ := by
+        P.smul_mem p i _ _ (rightHomBilinearComponent M' M N P iso b p x).property a.property⟩ := by
   apply rightHomIsoComponentInjective M N P iso (p + i)
   rw [rightHomIsoBilinearComponent, rightHomActionDotHom M N P iso hact,
     rightHomIsoBilinearComponent]
@@ -517,7 +517,7 @@ noncomputable def rightHomOfBilinear (b : BalancedBilinear M' M N) :
       P.d (rightHomBilinearLinearMap M' M N P iso b x)
     rw [rightHomBilinearLinearMap_on_grading M' M N P iso b p x]
     rw [rightHomBilinearLinearMap_on_grading M' M N P iso b (p + 1)
-      ⟨M'.d x, M'.d_mem p x x.2⟩]
+      ⟨M'.d x, M'.d_mem p x x.property⟩]
     exact congrArg Subtype.val (rightHomBilinearComponent_map_d M' M N P iso b p x)
   map_smul := by
     intro x a
@@ -529,7 +529,7 @@ noncomputable def rightHomOfBilinear (b : BalancedBilinear M' M N) :
       | @homogeneous i a =>
         rw [rightHomBilinearLinearMap_on_grading M' M N P iso b p x]
         rw [rightHomBilinearLinearMap_on_grading M' M N P iso b (p + i)
-          ⟨MulOpposite.op (a : A.A) • (x : M'.M), M'.smul_mem p i x a x.2 a.2⟩]
+          ⟨MulOpposite.op (a : A.A) • (x : M'.M), M'.smul_mem p i x a x.property a.property⟩]
         exact congrArg Subtype.val
           (rightHomBilinearComponent_map_smul M' M N P iso hact b p i x a)
       | add a a' ha ha' => simp only [MulOpposite.op_add, add_smul, map_add, ha, ha']
@@ -1058,18 +1058,18 @@ theorem uncurryMap_balance (E : LeftHomPresentation M N)
     (p i q n : ℤ) (h₁ : p + i + q = n) (h₂ : p + (i + q) = n)
     (x : M.grading p) (a : A.grading i) (y : M'.grading q) :
     uncurryMap M M' N E g (p + i) q n h₁
-      ⟨MulOpposite.op (a : A.A) • (x : M.M), M.smul_mem p i x a x.2 a.2⟩ y =
+      ⟨MulOpposite.op (a : A.A) • (x : M.M), M.smul_mem p i x a x.property a.property⟩ y =
     uncurryMap M M' N E g p (i + q) n h₂ x
-      ⟨(a : A.A) • (y : M'.M), M'.smul_mem i q a y a.2 y.2⟩ := by
+      ⟨(a : A.A) • (y : M'.M), M'.smul_mem i q a y a.property y.property⟩ := by
   subst h₂
   let f : E.module.grading q := ⟨g.toFun y, g.map_grading q y y.property⟩
   let xa : M.grading (p + i) :=
-    ⟨MulOpposite.op (a : A.A) • (x : M.M), M.smul_mem p i x a x.2 a.2⟩
+    ⟨MulOpposite.op (a : A.A) • (x : M.M), M.smul_mem p i x a x.property a.property⟩
   have ha := presentation_action_eq M N E i q p a f x
   have hg : homCochain M M' N E g (i + q)
-      ⟨(a : A.A) • (y : M'.M), M'.smul_mem i q a y a.2 y.2⟩ =
+      ⟨(a : A.A) • (y : M'.M), M'.smul_mem i q a y a.property y.property⟩ =
       (E.iso.hom.f (i + q)).hom
-        ⟨(a : A.A) • (f : E.module.M), E.module.smul_mem i q a f a.2 f.2⟩ := by
+        ⟨(a : A.A) • (f : E.module.M), E.module.smul_mem i q a f a.property f.property⟩ := by
     dsimp only [homCochain, LinearMap.comp_apply]
     exact congrArg (E.iso.hom.f (i + q)).hom (Subtype.ext (g.map_smul a y))
   change ((p + i) * q).negOnePow •
@@ -1089,9 +1089,9 @@ theorem uncurryMap_d (E : LeftHomPresentation M N)
     (p q n : ℤ) (h : p + q = n) (x : M.grading p) (y : M'.grading q) :
     N.d n (n + 1) (uncurryMap M M' N E g p q n h x y) =
       uncurryMap M M' N E g (p + 1) q (n + 1) (by omega)
-        ⟨M.d x, M.d_mem p x x.2⟩ y +
+        ⟨M.d x, M.d_mem p x x.property⟩ y +
       (p.negOnePow : ℤ) • uncurryMap M M' N E g p (q + 1) (n + 1) (by omega)
-        x ⟨M'.d y, M'.d_mem q y y.2⟩ := by
+        x ⟨M'.d y, M'.d_mem q y y.property⟩ := by
   subst n
   have hc := congrArg (fun z : Cochain M.toCochainComplex N (q + 1) =>
     (z.v p (p + q + 1) (by omega)).hom x) (homCochain_d M M' N E g q y)
@@ -1103,14 +1103,14 @@ theorem uncurryMap_d (E : LeftHomPresentation M N)
       (((homCochain M M' N E g q y).v p (p + q) rfl).hom x) +
     (q + 1).negOnePow •
       (((homCochain M M' N E g q y).v (p + 1) (p + q + 1) (by omega)).hom
-        ⟨M.d x, M.d_mem p x x.2⟩) = _ at hc
+        ⟨M.d x, M.d_mem p x x.property⟩) = _ at hc
   change (N.d (p + q) (p + q + 1)).hom
       ((p * q).negOnePow • (((homCochain M M' N E g q y).v p (p + q) rfl).hom x)) = _
   simp only [Units.smul_def, map_zsmul]
   change (p * q).negOnePow • (_ : N.X (p + q + 1)) =
     ((p + 1) * q).negOnePow • (_ : N.X (p + q + 1)) +
       p.negOnePow • ((p * (q + 1)).negOnePow •
-        (((homCochain M M' N E g (q + 1) ⟨M'.d y, M'.d_mem q y y.2⟩).v
+        (((homCochain M M' N E g (q + 1) ⟨M'.d y, M'.d_mem q y y.property⟩).v
           p (p + q + 1) (by omega)).hom x))
   rw [← hc, smul_add, smul_add, smul_smul, smul_smul, smul_smul]
   have hs : p.negOnePow * (p * (q + 1)).negOnePow = (p * q).negOnePow := by

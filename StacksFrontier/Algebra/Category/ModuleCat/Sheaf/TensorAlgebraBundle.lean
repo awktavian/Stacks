@@ -237,7 +237,7 @@ noncomputable def gradedPieceEquiv (n : ℕ) : gradedPiece R n M ≃ₗ[R] ⨂[R
   map_add' _ _ := map_add (toTensorPower n) _ _
   map_smul' r _ := map_smul (toTensorPower n) r _
   invFun z := ⟨TensorPower.toTensorAlgebra z, toTensorAlgebra_mem_gradedPiece n z⟩
-  left_inv x := Subtype.ext (toTensorAlgebra_toTensorPower n x.2)
+  left_inv x := Subtype.ext (toTensorAlgebra_toTensorPower n x.property)
   right_inv z := toTensorPower_toTensorAlgebra n z
 
 /-- `TensorAlgebra.gradedPieceEquiv n` is `TensorAlgebra.toTensorPower n` on the underlying
@@ -256,10 +256,10 @@ theorem gradedPieceEquiv_symm_apply (n : ℕ) (z : ⨂[R]^n M) :
 the product in the tensor algebra to `TensorPower.mulEquiv`. -/
 theorem gradedPieceEquiv_mul (i j : ℕ) (x : gradedPiece R i M) (y : gradedPiece R j M) :
     gradedPieceEquiv (i + j) ⟨(x : TensorAlgebra R M) * (y : TensorAlgebra R M),
-        mul_mem_gradedPiece x.2 y.2⟩ =
+        mul_mem_gradedPiece x.property y.property⟩ =
       TensorPower.mulEquiv (gradedPieceEquiv i x ⊗ₜ[R] gradedPieceEquiv j y) := by
   refine toTensorPower_of (i + j) _ ?_
-  rw [map_mul, toDirectSum_eq_of i x.2, toDirectSum_eq_of j y.2, DirectSum.of_mul_of]
+  rw [map_mul, toDirectSum_eq_of i x.property, toDirectSum_eq_of j y.property, DirectSum.of_mul_of]
   rfl
 
 /-- **Multiplication in the tensor algebra identifies `Tⁱ ⊗ Tʲ` with `Tⁱ⁺ʲ`.** -/
@@ -275,7 +275,7 @@ theorem mulGradedPieceEquiv_tmul (i j : ℕ) (x : gradedPiece R i M) (y : graded
       (x : TensorAlgebra R M) * (y : TensorAlgebra R M) := by
   have h : TensorPower.mulEquiv (gradedPieceEquiv i x ⊗ₜ[R] gradedPieceEquiv j y) =
       gradedPieceEquiv (i + j) ⟨(x : TensorAlgebra R M) * (y : TensorAlgebra R M),
-        mul_mem_gradedPiece x.2 y.2⟩ := (gradedPieceEquiv_mul i j x y).symm
+        mul_mem_gradedPiece x.property y.property⟩ := (gradedPieceEquiv_mul i j x y).symm
   change ((gradedPieceEquiv (i + j)).symm
     (TensorPower.mulEquiv (gradedPieceEquiv i x ⊗ₜ[R] gradedPieceEquiv j y)) :
       TensorAlgebra R M) = _
@@ -451,7 +451,7 @@ noncomputable def symPowMulSections (i j : ℕ) (X : Cᵒᵖ) :
         SymPow.symmetricPower (i + j) ((O ⋙ forget₂ _ RingCat).obj X) (F.obj X) where
   toFun x :=
     { toFun := fun y => ⟨(x : SymmetricAlgebra _ _) * (y : SymmetricAlgebra _ _),
-        SymPow.mul_mem_symmetricPower x.2 y.2⟩
+        SymPow.mul_mem_symmetricPower x.property y.property⟩
       map_zero' := Subtype.ext (by simp)
       map_add' := fun y y' => Subtype.ext (by simp [mul_add]) }
   map_zero' := AddMonoidHom.ext fun y => Subtype.ext (by simp)

@@ -8,7 +8,7 @@ public import StacksFrontier.CategoryTheory.Sites.Modules.RingedSite
 
 The unit of the graded pullback-pushforward adjunction, for ringed topoi whose objects, morphisms
 and sections of the structure sheaf live in three unrelated universes, such as a
-`AlgebraicGeometry.RingedTopos.{u, u + 1, u}`; the site of the target is assumed
+`AlgebraicGeometry.RingedSite.{u + 1, u, u}`; the site of the target is assumed
 `CategoryTheory.EssentiallySmall.{w}`.
 
 ## Main definitions
@@ -33,6 +33,19 @@ and sections of the structure sheaf live in three unrelated universes, such as a
 Local sections of a sheaf of sets are identified with morphisms out of a sheafified
 representable by `Stacks.Sites.SheafSection.sectionEquivSmall`, which allows the objects and the
 morphisms of the site to live in different universes.
+
+Extension of scalars ends in the sealed sheafification
+`Stacks.Sheaves.RingedToposModules.commRingSheafification`, so `pullbackScalarUnit_app` reads the
+pure tensor `1 ⊗ x` through the unit of
+`Stacks.Sheaves.RingedToposModules.commRingSheafificationAdjunction`.
+
+In `moduleSheafFunctor_map_pullbackUnit` the equations are chained at the spelling
+`f_*(moduleSheaf N)` of the underlying sheaf of sets of the direct image of the pullback `N`,
+which is the target of the transpose. The two direct images of sheaves of modules,
+`AlgebraicGeometry.RingedToposHom.pushforwardModules` and
+`Stacks.Sheaves.RingedToposModules.pushforwardModules`, have that underlying sheaf of sets by
+definition, but compared with each other they are first compared as sheaves of modules, which they
+are not, and that failed comparison is expensive.
 
 ## References
 
@@ -59,7 +72,7 @@ namespace Stacks.Sheaves.GradedAlgebraEssentiallySmall
 
 universe w w' v u u₁ v' u'
 
-variable {X Y : RingedTopos.{v, u₁, w}}
+variable {X Y : RingedSite.{u₁, v, w}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w})]
@@ -298,21 +311,29 @@ public theorem moduleSheafFunctor_map_pullbackUnit
       (Stacks.Sheaves.RingedToposModules.pullbackAdjPushforwardModules
           f.toRingedToposModulesHom).unit.app M ≫
         f.pushforwardModulesIso.hom.app _ := rfl
-  refine Eq.trans
-    (congrArg (Sheaf.moduleSheafFunctor (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)).map hiso) ?_
-  refine Eq.trans
-    ((Sheaf.moduleSheafFunctor (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)).map_comp _ _) ?_
-  refine Eq.trans (congrArg (fun k =>
-      (Sheaf.moduleSheafFunctor (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)).map
-        ((Stacks.Sheaves.RingedToposModules.pullbackAdjPushforwardModules
-          f.toRingedToposModulesHom).unit.app M) ≫ k)
-    (moduleSheafFunctor_map_pushforwardModulesIso_hom_app f _)) ?_
-  refine Eq.trans (Category.comp_id _) ?_
-  exact moduleSheafFunctor_map_modulesPullbackUnit f M
+  -- every step is compared with the target `f_*(moduleSheaf N)` of the transpose, not with the
+  -- other spelling of the direct image (see the implementation notes)
+  exact Eq.trans (α := Stacks.underlyingModuleSheaf Y.J M ⟶ f.toToposHom.pushforward.obj
+      (Stacks.underlyingModuleSheaf X.J (f.toRingedToposModulesHom.pullbackModules.obj M)))
+    (congrArg (Sheaf.moduleSheafFunctor (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)).map hiso)
+    (Eq.trans ((Sheaf.moduleSheafFunctor (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)).map_comp _ _)
+      (Eq.trans (congrArg (fun k =>
+          (Sheaf.moduleSheafFunctor (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)).map
+            ((Stacks.Sheaves.RingedToposModules.pullbackAdjPushforwardModules
+              f.toRingedToposModulesHom).unit.app M) ≫ k)
+        (moduleSheafFunctor_map_pushforwardModulesIso_hom_app f _))
+        (Eq.trans (Category.comp_id (Y := f.toToposHom.pushforward.obj
+            (Stacks.underlyingModuleSheaf X.J (f.toRingedToposModulesHom.pullbackModules.obj M)))
+          ((Sheaf.moduleSheafFunctor (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)).map
+            ((Stacks.Sheaves.RingedToposModules.pullbackAdjPushforwardModules
+              f.toRingedToposModulesHom).unit.app M)))
+          (moduleSheafFunctor_map_modulesPullbackUnit f M))))
 
 omit [EssentiallySmall.{w} Y.C] in
 /-- **The change-of-rings half of the unit sends a local section `x` to the pure tensor
-`1 ⊗ x`**, read in the sheafification that the extension of scalars is. -/
+`1 ⊗ x`**, read in the sheafification that the extension of scalars is: the image of `1 ⊗ x`
+under the unit of the sealed sheafification
+`Stacks.Sheaves.RingedToposModules.commRingSheafificationAdjunction`. -/
 public theorem pullbackScalarUnit_app
     (M : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O))
     (V : X.Cᵒᵖ)
@@ -321,29 +342,18 @@ public theorem pullbackScalarUnit_app
     letI := ((fSharpCommRing f.toRingedToposModulesHom).app V).hom.toAlgebra
     (pullbackScalarUnit f M).hom.app V w =
       PresheafOfModules.Hom.app
-        (PresheafOfModules.sheafifyUnit (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf X.O).obj)
+        ((commRingSheafificationAdjunction X.J X.O.obj
+            (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property).unit.app
           ((changeOfRings (fSharpCommRing f.toRingedToposModulesHom)).obj
             ((inverseImageModules f.toToposHom
               (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)).obj M).val)) V
         ((1 : X.O.obj.obj V) ⊗ₜ[(inverseImageStructureCommRing
-          f.toRingedToposModulesHom).obj V] w) := by
-  let := ((fSharpCommRing f.toRingedToposModulesHom).app V).hom.toAlgebra
-  have hforget := congrArg (fun φ => PresheafOfModules.Hom.app φ V w)
-    (forget_map_extendRestrictScalarsAdjunction_unit_app X.J
-      (fSharpCommRing f.toRingedToposModulesHom)
-      (inverseImageRingSheaf f.toToposHom (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)).property
-      (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property
-      ((inverseImageModules f.toToposHom (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)).obj M))
-  refine Eq.trans hforget ?_
-  exact congrArg
-    (fun t => PresheafOfModules.Hom.app
-      (PresheafOfModules.sheafifyUnit (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf X.O).obj)
-        ((changeOfRings (fSharpCommRing f.toRingedToposModulesHom)).obj
-          ((inverseImageModules f.toToposHom
-            (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)).obj M).val)) V t)
-    (changeOfRingsAdjunction_unit_app_apply (fSharpCommRing f.toRingedToposModulesHom)
-      ((inverseImageModules f.toToposHom
-        (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)).obj M).val V w)
+          f.toRingedToposModulesHom).obj V] w) :=
+  extendRestrictScalarsAdjunction_unit_app_val_app_apply X.J
+    (fSharpCommRing f.toRingedToposModulesHom)
+    (inverseImageRingSheaf f.toToposHom (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)).property
+    (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property
+    ((inverseImageModules f.toToposHom (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)).obj M) V w
 
 omit [EssentiallySmall.{w} Y.C] in
 /-- **The change-of-rings half of the unit preserves products of homogeneous local sections.** -/
@@ -369,10 +379,14 @@ public theorem pullbackScalarUnit_mul
     (inverseImageGradedAlgebra f.toToposHom (Stacks.SheafOfModules.Tensor.ringSheaf Y.O) B) i j V
     (1 : X.O.obj.obj V) (1 : X.O.obj.obj V) u v
   refine Eq.trans (pullbackScalarUnit_app f (B.piece (i + j)) V _) ?_
+  refine Eq.trans ?_ (congrArg₂ (fun a b =>
+      ((toposPullbackGradedAlgebra f.toRingedToposModulesHom B).mul i j).app V a b)
+    (pullbackScalarUnit_app f (B.piece i) V u) (pullbackScalarUnit_app f (B.piece j) V v)).symm
   refine Eq.trans ?_ hmul.symm
-  refine Eq.trans ?_ (congrArg
+  exact congrArg
     (fun r => PresheafOfModules.Hom.app
-      (PresheafOfModules.sheafifyUnit (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf X.O).obj)
+      ((commRingSheafificationAdjunction X.J X.O.obj
+          (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property).unit.app
         ((changeOfRings (fSharpCommRing f.toRingedToposModulesHom)).obj
           ((inverseImageGradedAlgebra f.toToposHom
             (Stacks.SheafOfModules.Tensor.ringSheaf Y.O) B).piece (i + j)).val)) V
@@ -380,8 +394,7 @@ public theorem pullbackScalarUnit_mul
         (((inverseImageGradedAlgebra f.toToposHom
           (Stacks.SheafOfModules.Tensor.ringSheaf Y.O) B).mul i j).app V
           u v)))
-    (one_mul (1 : X.O.obj.obj V)).symm)
-  rfl
+    (one_mul (1 : X.O.obj.obj V)).symm
 
 /-- **A local section of the direct image of a pullback coming from the unit**, read through
 the transposed description of local sections of a direct image: it is the inverse image of the

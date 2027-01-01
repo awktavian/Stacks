@@ -313,7 +313,7 @@ theorem isLocallyGeneratedByOnSite_iff_exists_cover_isLocallyGeneratedBy
     obtain ⟨S, hS⟩ := hF A.left
     refine ⟨⟨(Sieve.overEquiv A).symm S, ?_⟩, ?_⟩
     · rw [GrothendieckTopology.mem_over_iff]
-      simpa only [OrderIso.apply_symm_apply] using S.2
+      simpa only [OrderIso.apply_symm_apply] using S.property
     · intro B f hf
       obtain ⟨σ, hσ⟩ := hS B.left f.left ((Sieve.overEquiv_symm_iff S f).mp hf)
       exact ⟨generatingSectionsOfIteratedSliceSymm F U B σ, hσ⟩
@@ -328,12 +328,12 @@ theorem isLocallyGeneratedByOnSite_iff_exists_cover_isLocallyGeneratedBy
       Classical.choose_spec (hF i (top i)) V f hf
     let I' : ∀ i : I, Type (max u v) := fun i =>
       {V : Over (U i) // S i (Over.homMk V.hom (by simp [top]))}
-    let V : (i : I) → I' i → Over (U i) := fun i j => j.1
+    let V : (i : I) → I' i → Over (U i) := fun i j => j.val
     have hV : ∀ i : I, (X.J.over (U i)).CoversTop (V i) := by
       intro i
       rw [GrothendieckTopology.coversTop_iff_of_isTerminal
         (X.J.over (U i)) (top i) (htop i)]
-      apply (X.J.over (U i)).superset_covering ?_ (S i).2
+      apply (X.J.over (U i)).superset_covering ?_ (S i).property
       intro Z f hf
       rw [Sieve.mem_ofObjects_iff]
       refine ⟨⟨Z, ?_⟩, ⟨𝟙 Z⟩⟩
@@ -343,7 +343,7 @@ theorem isLocallyGeneratedByOnSite_iff_exists_cover_isLocallyGeneratedBy
       (fun j : Σ i, I' i => (V j.1 j.2).left) (hU.over hV) ?_
     intro j
     obtain ⟨σ, hσ⟩ := hSG j.1 (V j.1 j.2)
-      (Over.homMk (V j.1 j.2).hom (by simp [top])) j.2.2
+      (Over.homMk (V j.1 j.2).hom (by simp [top])) j.2.property
     exact ⟨generatingSectionsOfIteratedSlice F (U j.1) (V j.1 j.2) σ, hσ⟩
 
 /-- **Stacks 03DN, local generation by `r` sections.** A sheaf of modules on a ringed site is
@@ -361,14 +361,14 @@ theorem isLocallyGeneratedByOnSite_iff_exists_cover_generators :
     have hS : ∀ (U : X.C) (V : X.C) (f : V ⟶ U), S U f →
         ∃ σ : (F.over V).GeneratingSections, Nonempty (σ.I ≃ Fin r) :=
       fun U => Classical.choose_spec (hF U)
-    refine ⟨{V : X.C // ∃ (U : X.C) (f : V ⟶ U), S U f}, fun i => i.1, ?_, ?_⟩
+    refine ⟨{V : X.C // ∃ (U : X.C) (f : V ⟶ U), S U f}, fun i => i.val, ?_, ?_⟩
     · intro W
-      apply X.J.superset_covering ?_ (S W).2
+      apply X.J.superset_covering ?_ (S W).property
       intro V f hf
       exact ⟨⟨V, ⟨W, ⟨f, hf⟩⟩⟩, ⟨𝟙 V⟩⟩
     · intro i
-      obtain ⟨U₀, f, hf⟩ := i.2
-      exact hS U₀ i.1 f hf
+      obtain ⟨U₀, f, hf⟩ := i.property
+      exact hS U₀ i.val f hf
   · rintro ⟨I, U, hU, hgen⟩
     exact isLocallyGeneratedByOnSite_of_coversTop F r U hU hgen
 

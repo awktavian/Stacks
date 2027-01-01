@@ -98,7 +98,7 @@ abbrev locSpanX : Type _ := Localization.AtPrime (spanX k)
 
 /-- A polynomial outside the ideal `(X)` is nonzero. -/
 theorem ne_zero_of_mem_primeCompl (q : (spanX k).primeCompl) : (q : k[X]) ≠ 0 :=
-  fun h ↦ q.2 (by simp [h])
+  fun h ↦ q.property (by simp [h])
 
 /-- For a polynomial `q` outside the ideal `(X)`, `q(X⁻¹)` is a unit of `Frac k[X]`. -/
 theorem isUnit_invMap_primeCompl (q : (spanX k).primeCompl) : IsUnit (invMap k q) :=
@@ -159,9 +159,9 @@ theorem fracX_inv_mem : (fracX k)⁻¹ ∈ ringAtInfinity k := by
 `q(0) ≠ 0`. -/
 theorem exists_eq_div (a : ringAtInfinity k) :
     ∃ (p q : k[X]), q.coeff 0 ≠ 0 ∧ (a : FractionRing k[X]) = invMap k p / invMap k q := by
-  obtain ⟨b, hb⟩ := a.2
+  obtain ⟨b, hb⟩ := a.property
   obtain ⟨⟨p, q⟩, rfl⟩ := IsLocalization.mk'_surjective (spanX k).primeCompl b
-  exact ⟨p, q, fun h ↦ q.2 (Ideal.mem_span_singleton.mpr (X_dvd_iff.mpr h)),
+  exact ⟨p, q, fun h ↦ q.property (Ideal.mem_span_singleton.mpr (X_dvd_iff.mpr h)),
     hb.symm.trans (invLoc_mk' k p q)⟩
 
 variable (k)
@@ -199,7 +199,7 @@ instance isFractionRing : IsFractionRing (ringAtInfinity k) (FractionRing k[X]) 
 noncomputable def residueLoc : locSpanX k →+* k :=
   IsLocalization.lift (M := (spanX k).primeCompl) (S := locSpanX k)
     (g := (Polynomial.evalRingHom 0 : k[X] →+* k)) fun q ↦ Ne.isUnit fun h ↦
-      q.2 (Ideal.mem_span_singleton.mpr (X_dvd_iff.mpr (by simpa [coeff_zero_eq_eval_zero]
+      q.property (Ideal.mem_span_singleton.mpr (X_dvd_iff.mpr (by simpa [coeff_zero_eq_eval_zero]
         using h)))
 
 /-- On the image of a polynomial `p` in `k[X]_(X)`, `residueLoc k` is `p ↦ p(0)`. -/
@@ -357,7 +357,8 @@ variable {k}
 `ringAtInfinity k`. -/
 theorem mem_range_iff {z : FractionRing k[X]} :
     z ∈ Set.range (algebraMap (AtInfinity k) (FractionRing k[X])) ↔ z ∈ ringAtInfinity k :=
-  ⟨fun ⟨a, ha⟩ ↦ ha ▸ (show ringAtInfinity k from a).2, fun h ↦ ⟨(⟨z, h⟩ : ringAtInfinity k), rfl⟩⟩
+  ⟨fun ⟨a, ha⟩ ↦ ha ▸ (show ringAtInfinity k from a).property,
+    fun h ↦ ⟨(⟨z, h⟩ : ringAtInfinity k), rfl⟩⟩
 
 variable (k)
 

@@ -117,33 +117,6 @@ lemma descStupidTrunc_f [e.IsTruncLE] {L : HomologicalComplex A c'} [L.IsStrictl
     (descStupidTrunc K e f).f i' = (K.stupidTruncXIso e hi).hom ≫ f.f i' :=
   descStupidTruncf_eq K e f hi
 
-/-- In a retained degree, the projection `K ⟶ K.stupidTrunc e` is the inverse of the
-identification of terms; in particular it is an isomorphism there. -/
-lemma πStupidTrunc_f [e.IsTruncLE] {i : ι} {i' : ι'} (hi : e.f i = i') :
-    (K.πStupidTrunc e).f i' = (K.stupidTruncXIso e hi).inv := by
-  subst hi
-  have key : (K.πStupidTrunc e).f (e.f i) =
-      (K.restrictionXIso e (rfl : e.f i = e.f i)).inv ≫
-        𝟙 ((K.restriction e).X i) ≫
-          ((K.restriction e).extendXIso e (rfl : e.f i = e.f i)).inv :=
-    e.liftExtend_f _ _ rfl
-  rw [key, Category.id_comp]
-  dsimp only [HomologicalComplex.stupidTruncXIso, HomologicalComplex.restrictionXIso,
-    Iso.trans_inv, eqToIso.inv]
-  rfl
-
-/-- The projection onto a stupid truncation along a truncation embedding onto an initial segment
-is an epimorphism. -/
-theorem epi_πStupidTrunc [e.IsTruncLE] : Epi (K.πStupidTrunc e) := by
-  apply epi_of_epi_f
-  intro i'
-  by_cases hi' : ∃ i, e.f i = i'
-  · obtain ⟨i, hi⟩ := hi'
-    have := K.isIso_πStupidTrunc_f e hi
-    infer_instance
-  · exact ((K.stupidTrunc e).isZero_X_of_isStrictlySupported e i'
-      (by simpa using hi')).epi _
-
 end Projection
 
 /-! ### The decreasing tower of quotient truncations -/
@@ -172,10 +145,22 @@ noncomputable abbrev stupidTruncLEXIso (a n : ℤ) (h : n ≤ a) :
   K.stupidTruncXIso (embeddingUpIntLE a) (i := (a - n).toNat)
     (by change a - ((a - n).toNat : ℤ) = n; omega)
 
+/-- In degrees `i ≤ p`, the projection `K ⟶ σ^{≤p}K` is the inverse of the identification
+`stupidTruncLEXIso K p i h`. -/
+theorem πStupidTruncLE_f_of_le (p i : ℤ) (h : i ≤ p) :
+    (K.πStupidTrunc (embeddingUpIntLE p)).f i = (stupidTruncLEXIso K p i h).inv :=
+  K.πStupidTrunc_f_eq (embeddingUpIntLE p) _
+
 /-- In a retained degree, the projection `K ⟶ σ^{≤a}K` is an isomorphism. -/
 lemma isIso_πStupidTruncLE_f (a n : ℤ) (h : n ≤ a) :
     IsIso ((K.πStupidTrunc (embeddingUpIntLE a)).f n) :=
   K.isIso_πStupidTrunc_f _ (embeddingUpIntLE_f_toNat a n h)
+
+/-- In retained degrees the differential of `σ^{≤a}K` is that of `K`. -/
+theorem stupidTruncLE_d_eq (a i j : ℤ) (hi : i ≤ a) (hj : j ≤ a) :
+    (K.stupidTrunc (embeddingUpIntLE a)).d i j =
+      (stupidTruncLEXIso K a i hi).hom ≫ K.d i j ≫ (stupidTruncLEXIso K a j hj).inv :=
+  K.stupidTrunc_d_eq _ _ _
 
 /-- The comparison `σ^{≤b}K ⟶ σ^{≤a}K` for `a ≤ b`: the smaller truncation is strictly supported
 in degrees `≤ b`, so the projection of `K` onto it factors through `σ^{≤b}K`. -/
@@ -194,7 +179,7 @@ lemma π_stupidTruncLEMapLE {a b : ℤ} (h : a ≤ b) :
     have := CochainComplex.isStrictlyLE_of_le (K.stupidTrunc (embeddingUpIntLE a)) a b h
     change (K.πStupidTrunc (embeddingUpIntLE b)).f n ≫
       (descStupidTrunc K (embeddingUpIntLE b) (K.πStupidTrunc (embeddingUpIntLE a))).f n = _
-    rw [descStupidTrunc_f K (embeddingUpIntLE b) _ hi, πStupidTrunc_f K _ hi]
+    rw [descStupidTrunc_f K (embeddingUpIntLE b) _ hi, K.πStupidTrunc_f_eq _ hi]
     simp
   · exact (isZero_stupidTruncLE_X K a n (by omega)).eq_of_tgt _ _
 
@@ -207,7 +192,7 @@ lemma stupidTruncLEMapLE_f {a b : ℤ} (h : a ≤ b) (n : ℤ) (hn : n ≤ a) :
   change (descStupidTrunc K (embeddingUpIntLE b)
     (K.πStupidTrunc (embeddingUpIntLE a))).f n = _
   rw [descStupidTrunc_f K (embeddingUpIntLE b) _ (embeddingUpIntLE_f_toNat b n (hn.trans h)),
-    πStupidTrunc_f K _ (embeddingUpIntLE_f_toNat a n hn)]
+    πStupidTruncLE_f_of_le K a n hn]
 
 /-- In a degree retained by both truncations, the comparison `σ^{≤b}K ⟶ σ^{≤a}K` is an
 isomorphism. -/
@@ -222,11 +207,9 @@ noncomputable def stupidTruncLETower : ℤ ⥤ CochainComplex C ℤ where
   obj i := K.stupidTrunc (embeddingUpIntLE (-i))
   map f := stupidTruncLEMapLE K (neg_le_neg (leOfHom f))
   map_id i := by
-    have := epi_πStupidTrunc K (embeddingUpIntLE (-i))
     apply (cancel_epi (K.πStupidTrunc (embeddingUpIntLE (-i)))).1
     simp only [π_stupidTruncLEMapLE, Category.comp_id]
   map_comp {i _ _} f g := by
-    have := epi_πStupidTrunc K (embeddingUpIntLE (-i))
     apply (cancel_epi (K.πStupidTrunc (embeddingUpIntLE (-i)))).1
     simp only [← Category.assoc, π_stupidTruncLEMapLE]
 
@@ -271,17 +254,12 @@ instance isIso_stupidTruncLEι (p : ℤ) [K.IsStrictlyGE p] : IsIso (stupidTrunc
   exact HomologicalComplex.Hom.isIso_of_components _
 
 /-- For a complex `K` concentrated in degrees `≤ p`, the projection `K ⟶ σ^{≤p}K` is an
-isomorphism. -/
-instance isIso_πStupidTruncLE (p : ℤ) [K.IsStrictlyLE p] :
-    IsIso (K.πStupidTrunc (embeddingUpIntLE p)) := by
-  have : ∀ n : ℤ, IsIso ((K.πStupidTrunc (embeddingUpIntLE p)).f n) := by
-    intro n
-    by_cases hn : n ≤ p
-    · exact isIso_πStupidTruncLE_f K p n hn
-    · exact IsZero.isIso (CochainComplex.isZero_of_isStrictlyLE K p n (by omega))
-        (CochainComplex.isZero_of_isStrictlyLE (K.stupidTrunc (embeddingUpIntLE p)) p n
-          (by omega)) _
-  exact HomologicalComplex.Hom.isIso_of_components _
+isomorphism. Mathlib provides this as an instance, for every complex strictly supported on a
+truncation embedding; the lemma serves the callers where instance synthesis does not find it
+from a local support hypothesis. -/
+theorem isIso_πStupidTruncLE (p : ℤ) [K.IsStrictlyLE p] :
+    IsIso (K.πStupidTrunc (embeddingUpIntLE p)) :=
+  inferInstance
 
 end Tower
 

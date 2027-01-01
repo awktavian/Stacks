@@ -120,10 +120,11 @@ lemma tensorSheafHomEquivPresheafTensorHom_apply
       ⟨A, Presheaf.isSheaf_of_isSheaf_comp _ A (forget₂ CommRingCat RingCat) hA⟩).obj F).obj G ⟶
         N) :
     tensorSheafHomEquivPresheafTensorHom (hA := hA) t =
-      (PresheafOfModules.sheafificationAdjunction (R := commRingSheaf J A hA) (𝟙 _)).unit.app
-          (_root_.PresheafOfModules.tensorObj F.val G.val) ≫ t.val :=
-  (PresheafOfModules.sheafificationAdjunction (R := commRingSheaf J A hA)
-    (𝟙 _)).homEquiv_unit _ _ t
+      (Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction
+          ⟨A, Presheaf.isSheaf_of_isSheaf_comp _ A (forget₂ CommRingCat RingCat) hA⟩).unit.app
+            (_root_.PresheafOfModules.tensorObj F.val G.val) ≫ t.val :=
+  (Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction
+    ⟨A, Presheaf.isSheaf_of_isSheaf_comp _ A (forget₂ CommRingCat RingCat) hA⟩).homEquiv_unit _ _ t
 
 /-- **The morphism out of the tensor product sheaf determined by a bilinear pairing, read on the
 objectwise tensor product.** Restricted along the sheafification unit it is the morphism out of
@@ -135,15 +136,16 @@ lemma unit_comp_bilinearEquivTensorSheafHom_val
     (q : { q : moduleSheaf (commRingSheaf J A hA) F ⨯ moduleSheaf (commRingSheaf J A hA) G ⟶
         moduleSheaf (commRingSheaf J A hA) N //
       IsBilinearPairing (commRingSheaf J A hA) q }) :
-    (PresheafOfModules.sheafificationAdjunction (R := commRingSheaf J A hA) (𝟙 _)).unit.app
-          (_root_.PresheafOfModules.tensorObj F.val G.val) ≫
+    (Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction
+          ⟨A, Presheaf.isSheaf_of_isSheaf_comp _ A (forget₂ CommRingCat RingCat) hA⟩).unit.app
+            (_root_.PresheafOfModules.tensorObj F.val G.val) ≫
         (bilinearEquivTensorSheafHom (hA := hA) q).val =
-      tensorHomOfPairing (hO := hA) q.2 :=
+      tensorHomOfPairing (hO := hA) q.property :=
   (tensorSheafHomEquivPresheafTensorHom_apply (hA := hA) (bilinearEquivTensorSheafHom (hA := hA)
       q)).symm.trans
     (Equiv.apply_symm_apply (tensorSheafHomEquivPresheafTensorHom (hA := hA) (F := F) (G := G) (N :=
         N))
-      (tensorHomOfPairing (hO := hA) q.2))
+      (tensorHomOfPairing (hO := hA) q.property))
 
 /-- Evaluating a composite of morphisms of presheaves of modules on a section. -/
 private lemma app_apply_eq_of_comp_eq {R : Cᵒᵖ ⥤ RingCat.{w}}
@@ -165,13 +167,14 @@ lemma bilinearEquivTensorSheafHom_val_app_unit_tmul
       IsBilinearPairing (commRingSheaf J A hA) q }) (U : Cᵒᵖ)
     (a : F.val.obj U) (b : G.val.obj U) :
     (bilinearEquivTensorSheafHom (hA := hA) q).val.app U
-        (((PresheafOfModules.sheafificationAdjunction (R := commRingSheaf J A hA) (𝟙 _)).unit.app
+        (((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction
+          ⟨A, Presheaf.isSheaf_of_isSheaf_comp _ A (forget₂ CommRingCat RingCat) hA⟩).unit.app
             (_root_.PresheafOfModules.tensorObj F.val G.val)).app U
           (a ⊗ₜ[(A ⋙ forget₂ CommRingCat.{w} RingCat.{w}).obj U] b)) =
-      pairingApp (commRingSheaf J A hA) q.1 U a b :=
+      pairingApp (commRingSheaf J A hA) q.val U a b :=
   (app_apply_eq_of_comp_eq
       (unit_comp_bilinearEquivTensorSheafHom_val (hA := hA) q) U _).trans
-    (tensorHomOfPairing_app_tmul (hO := hA) q.2 U a b)
+    (tensorHomOfPairing_app_tmul (hO := hA) q.property U a b)
 
 /-- **The bilinear pairing recovered from a morphism out of the tensor product sheaf, on a pair of
 local sections.** It pairs `a` and `b` by sending the sheafification-unit image of `a ⊗ₜ b`
@@ -184,9 +187,10 @@ lemma pairingApp_bilinearEquivTensorSheafHom_symm
         N) (U : Cᵒᵖ)
     (a : F.val.obj U) (b : G.val.obj U) :
     pairingApp (commRingSheaf J A hA)
-        ((bilinearEquivTensorSheafHom (hA := hA) (F := F) (G := G) (N := N)).symm t).1 U a b =
+        ((bilinearEquivTensorSheafHom (hA := hA) (F := F) (G := G) (N := N)).symm t).val U a b =
       t.val.app U
-        (((PresheafOfModules.sheafificationAdjunction (R := commRingSheaf J A hA) (𝟙 _)).unit.app
+        (((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction
+          ⟨A, Presheaf.isSheaf_of_isSheaf_comp _ A (forget₂ CommRingCat RingCat) hA⟩).unit.app
             (_root_.PresheafOfModules.tensorObj F.val G.val)).app U
           (a ⊗ₜ[(A ⋙ forget₂ CommRingCat.{w} RingCat.{w}).obj U] b)) :=
   (pairingApp_pairingOfTensorHom (hO := hA)
@@ -230,15 +234,15 @@ lemma inverseImageBilinearEquiv_apply_coe
         moduleSheaf (inverseImageRingSheaf f O) ((inverseImageModules f O).obj G) ⟶
           moduleSheaf (inverseImageRingSheaf f O) N //
       IsBilinearPairing (inverseImageRingSheaf f O) q }) :
-    (inverseImageBilinearEquiv f O F G N q).1 = inverseImagePairingEquiv f O F G N q.1 := rfl
+    (inverseImageBilinearEquiv f O F G N q).val = inverseImagePairingEquiv f O F G N q.val := rfl
 
 /-- The inverse of `Stacks.SheafOfModules.inverseImageBilinearEquiv` is the inverse of
 `Stacks.SheafOfModules.inverseImagePairingEquiv` on underlying pairings. -/
 lemma inverseImageBilinearEquiv_symm_apply_coe
     (p : { p : moduleSheaf O F ⨯ moduleSheaf O G ⟶
         moduleSheaf O ((directImageModules f O).obj N) // IsBilinearPairing O p }) :
-    ((inverseImageBilinearEquiv f O F G N).symm p).1 =
-      (inverseImagePairingEquiv f O F G N).symm p.1 := rfl
+    ((inverseImageBilinearEquiv f O F G N).symm p).val =
+      (inverseImagePairingEquiv f O F G N).symm p.val := rfl
 
 /-- **The pairing into the direct image produced by the bijection of Tag 03D3.** It is the unit
 of `f⁻¹ ⊣ f_*` followed by the direct image of the given pairing precomposed with the product
@@ -250,10 +254,10 @@ lemma inverseImageBilinearEquiv_apply_coe_eq_unit_comp
         moduleSheaf (inverseImageRingSheaf f O) ((inverseImageModules f O).obj G) ⟶
           moduleSheaf (inverseImageRingSheaf f O) N //
       IsBilinearPairing (inverseImageRingSheaf f O) q }) :
-    (inverseImageBilinearEquiv f O F G N q).1 =
+    (inverseImageBilinearEquiv f O F G N q).val =
       f.adj.unit.app (moduleSheaf O F ⨯ moduleSheaf O G) ≫
         f.pushforward.map
-          (prodComparison f.inverseImage (moduleSheaf O F) (moduleSheaf O G) ≫ q.1) :=
+          (prodComparison f.inverseImage (moduleSheaf O F) (moduleSheaf O G) ≫ q.val) :=
   f.adj.homEquiv_unit _ _ _
 
 /-- **The pairing of the inverse images produced by the inverse of the bijection of Tag 03D3.**
@@ -264,9 +268,9 @@ forwards. -/
 lemma inverseImageBilinearEquiv_symm_apply_coe_eq_comp_counit
     (p : { p : moduleSheaf O F ⨯ moduleSheaf O G ⟶
         moduleSheaf O ((directImageModules f O).obj N) // IsBilinearPairing O p }) :
-    ((inverseImageBilinearEquiv f O F G N).symm p).1 =
+    ((inverseImageBilinearEquiv f O F G N).symm p).val =
       (PreservesLimitPair.iso f.inverseImage (moduleSheaf O F) (moduleSheaf O G)).inv ≫
-        f.inverseImage.map p.1 ≫
+        f.inverseImage.map p.val ≫
           f.adj.counit.app (moduleSheaf (inverseImageRingSheaf f O) N) :=
   congrArg (fun m ↦ (PreservesLimitPair.iso f.inverseImage (moduleSheaf O F)
     (moduleSheaf O G)).inv ≫ m) (f.adj.homEquiv_counit _ _ _)
@@ -283,10 +287,10 @@ lemma pairingApp_inverseImageBilinearEquiv
       IsBilinearPairing (inverseImageRingSheaf f O) q }) (U : Dᵒᵖ)
     (a : (sectionsFunctor K U).obj (moduleSheaf O F))
     (b : (sectionsFunctor K U).obj (moduleSheaf O G)) :
-    pairingApp O (inverseImageBilinearEquiv f O F G N q).1 U a b =
+    pairingApp O (inverseImageBilinearEquiv f O F G N q).val U a b =
       (sectionsFunctor K U).map
           (f.pushforward.map
-            (prodComparison f.inverseImage (moduleSheaf O F) (moduleSheaf O G) ≫ q.1))
+            (prodComparison f.inverseImage (moduleSheaf O F) (moduleSheaf O G) ≫ q.val))
         ((sectionsFunctor K U).map (f.adj.unit.app (moduleSheaf O F ⨯ moduleSheaf O G))
           (Functor.prodObjMk a b)) :=
   (congrArg (fun m ↦ (sectionsFunctor K U).map m (Functor.prodObjMk a b))

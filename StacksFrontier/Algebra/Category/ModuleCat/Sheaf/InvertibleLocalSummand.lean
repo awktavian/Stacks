@@ -202,7 +202,7 @@ theorem isLocallySurjective_of_universal (ψ : K ⟶ A.val)
   have h4 : ((localImage ψ).ι.val.app (op U)) (g.val.app (op U) s) = s :=
     congrArg (fun φ : A ⟶ A => φ.val.app (op U) s) h1
   have h3 : imgSieve ψ (((localImage ψ).ι.val.app (op U)) (g.val.app (op U) s)) ∈ J U :=
-    (g.val.app (op U) s).2
+    (g.val.app (op U) s).property
   rw [h4] at h3
   exact h3
 

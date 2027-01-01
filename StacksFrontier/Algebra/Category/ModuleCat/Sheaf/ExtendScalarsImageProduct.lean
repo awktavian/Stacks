@@ -239,7 +239,7 @@ theorem imageProductSubmodule_eq_unitImageSections
       have h2 : Subtype.val t = A.val.restrictₛₗ h.op z := ht
       change A.val.restrictₛₗ h.op z ∈ S.obj (op W)
       rw [← h2]
-      exact t.2
+      exact t.property
     exact imageProductSubmodule_le a fun U z m =>
       smul_mem_of_forall_restrict a (hall U z) m
   · obtain ⟨j, rfl⟩ := hr

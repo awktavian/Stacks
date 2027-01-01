@@ -72,3 +72,21 @@ noncomputable def reindexEquivalence :
 end Stacks.SheafOfModules
 
 end
+
+@[expose] public noncomputable section
+open CategoryTheory CategoryTheory.Limits Opposite
+universe u
+namespace Stacks.SheafOfModules
+variable {C : Type*} [Category C] {C' : Type*} [Category C']
+  {J : GrothendieckTopology C} {J' : GrothendieckTopology C'}
+  (e : C' ≌ C) [e.functor.IsContinuous J' J] [e.inverse.IsContinuous J J']
+  (R : Sheaf J RingCat.{u})
+
+/-- The structure map of the inverse transport is invertible. -/
+instance isIso_reindexBackSharp : IsIso (reindexBackSharp (J' := J') e R) := by
+  have : IsIso ((sheafToPresheaf _ _).map (reindexBackSharp (J' := J') e R)) :=
+    (Functor.isoWhiskerRight (NatIso.op e.counitIso) R.obj).isIso_hom
+  exact isIso_of_fully_faithful (sheafToPresheaf _ _) _
+
+end Stacks.SheafOfModules
+end

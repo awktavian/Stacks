@@ -64,7 +64,7 @@ theorem injective_concreteHomologyIdealTransition_bot {J : Ideal A}
   change (x : L₂) ∈ LinearMap.range α.hom ⊔ (⊥ : Ideal A) • ⊤
   change (x : L₂) ∈ LinearMap.range α.hom ⊔ J • ⊤ at hq
   obtain ⟨y, hy, z, hz, hyz⟩ := Submodule.mem_sup.mp hq
-  have hx0 : β.hom (x : L₂) = 0 := by simpa [Submodule.mem_comap] using x.2
+  have hx0 : β.hom (x : L₂) = 0 := by simpa [Submodule.mem_comap] using x.property
   have hβz : β.hom z = 0 := by
     obtain ⟨w, rfl⟩ := hy
     have hαβ : β.hom (α.hom w) = 0 := by simpa using congrArg (fun φ ↦ φ.hom w) h
@@ -84,7 +84,7 @@ theorem range_concreteHomologyIdealTransition_le_range_bot {J K : Ideal A} (hJK 
   induction q' using Submodule.Quotient.induction_on with
   | H x =>
   have hβx : β.hom (x : L₂) ∈ J • (⊤ : Submodule A L₃) ⊓ LinearMap.range β.hom :=
-    ⟨x.2, ⟨x, rfl⟩⟩
+    ⟨x.property, ⟨x, rfl⟩⟩
   obtain ⟨y, hy, hxy⟩ := hc hβx
   have hcyc : (x : L₂) - y ∈ ((⊥ : Ideal A) • (⊤ : Submodule A L₃)).comap β.hom := by
     simp [map_sub, hxy]

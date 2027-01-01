@@ -257,7 +257,7 @@ noncomputable def homogeneousMapEquivShift
       map_smul := fun p i V x y => by
         refine eq_of_heq ((cochain_v_heq w.val (p + i) (p + i + n) (p + n + i)
           rfl (by omega) V _).trans ?_)
-        exact (w.2 p (p + n) i rfl V x y).trans
+        exact (w.property p (p + n) i rfl V x y).trans
           (heq_castHom M.complex.X (show p + n + i = p + i + n by omega) V _).symm }
   invFun g :=
     ⟨shiftCochain Q M n g, by

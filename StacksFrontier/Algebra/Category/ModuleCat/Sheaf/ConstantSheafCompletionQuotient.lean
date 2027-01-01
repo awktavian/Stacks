@@ -280,7 +280,7 @@ noncomputable def adicIdealTower : ShortComplex (ℕᵒᵖ ⥤ ModuleCat.{w} R) 
     induction x using Submodule.Quotient.induction_on with
     | _ a =>
       refine (Submodule.Quotient.mk_eq_zero _).2 ?_
-      exact Submodule.mem_sup_left a.2)
+      exact Submodule.mem_sup_left a.property)
 
 /-- Every level of the tower of short exact sequences
 `0 → I/(I ∩ Iⁿ) → R/Iⁿ → R/(I + Iⁿ) → 0` is short exact. -/
@@ -308,7 +308,7 @@ theorem shortExact_adicIdealTower_app (n : ℕᵒᵖ) :
     induction y using Submodule.Quotient.induction_on with
     | _ a =>
       refine LinearMap.mem_ker.2 ?_
-      exact (Submodule.Quotient.mk_eq_zero _).2 (Submodule.mem_sup_left a.2)
+      exact (Submodule.Quotient.mk_eq_zero _).2 (Submodule.mem_sup_left a.property)
   · intro x hx
     induction x using Submodule.Quotient.induction_on with
     | _ a =>
@@ -391,7 +391,7 @@ noncomputable def completedConstantIdealShortComplex :
         induction x using Submodule.Quotient.induction_on with
         | _ a =>
           refine (Submodule.Quotient.mk_eq_zero _).2 ?_
-          exact a.2
+          exact a.property
       rw [hz, Functor.map_zero, comp_zero])
 
 section Sections

@@ -136,10 +136,10 @@ namespace Stacks.Injectives
 @[stacks 07D9 "direct_sums_exist"]
 instance hasCoproducts_derivedCategory (A : Type u) [Category.{v} A] [Abelian A]
     [IsGrothendieckAbelian.{w} A] [HasDerivedCategory.{z} A] :
-    HasCoproducts.{w} (DerivedCategory A) := fun _ => ⟨fun F =>
+    HasCoproducts.{w} (DerivedCategory A) := ⟨fun _ => ⟨fun F =>
   hasColimit_of_iso (F := Discrete.functor (fun i =>
     DerivedCategory.Q.objPreimage (F.obj ⟨i⟩)) ⋙ DerivedCategory.Q)
-    (Discrete.natIso (fun i => (DerivedCategory.Q.objObjPreimageIso (F.obj i)).symm))⟩
+    (Discrete.natIso (fun i => (DerivedCategory.Q.objObjPreimageIso (F.obj i)).symm))⟩⟩
 
 end Stacks.Injectives
 
@@ -190,7 +190,7 @@ products. -/
 instance hasProducts_derivedCategory (𝒜 : Type u) [Category.{v} 𝒜] [Abelian 𝒜]
     [IsGrothendieckAbelian.{w} 𝒜] [HasDerivedCategory.{w'} 𝒜] :
     HasProducts.{w} (DerivedCategory 𝒜) := by
-  refine fun I => ⟨fun X => ?_⟩
+  refine ⟨fun I => ⟨fun X => ?_⟩⟩
   let K (i : I) := (kInjectiveResolutionFunctor 𝒜).obj
     (DerivedCategory.Q.objPreimage (X.obj (Discrete.mk i)))
   have hp : HasProduct (fun i => DerivedCategory.Q.obj (K i)) :=

@@ -55,28 +55,29 @@ private instance : IsDirected (Idx R M) (· ≤ ·) := by
   · exact (hb t h).trans Finset.subset_union_right
 
 /-- Each relation in `p.1.2` is supported on the generator set `p.1.1`. -/
-private theorem coe_mem_supportedOn (p : Idx R M) (t : relations R M) (ht : t ∈ p.1.2) :
-    (t : Fr R M) ∈ supportedOn R M p.1.1 := by
+private theorem coe_mem_supportedOn (p : Idx R M) (t : relations R M) (ht : t ∈ p.val.2) :
+    (t : Fr R M) ∈ supportedOn R M p.val.1 := by
   rw [Finsupp.mem_supported]
   exact_mod_cast p.property t ht
 
 /-- The submodule of `supportedOn S` spanned by the relations in `T`. -/
-private noncomputable abbrev rho (p : Idx R M) : Submodule R (supportedOn R M p.1.1) :=
+private noncomputable abbrev rho (p : Idx R M) : Submodule R (supportedOn R M p.val.1) :=
   Submodule.span R
     (Set.range (fun t : p.val.snd =>
       (⟨(t.val : Fr R M), coe_mem_supportedOn R M p t.val t.property⟩ :
         supportedOn R M p.val.fst)))
 
 /-- The element of `rho p` given by a relation `t ∈ p.1.2`. -/
-private theorem mk_mem_rho (p : Idx R M) (t : relations R M) (ht : t ∈ p.1.2) :
-    (⟨t, coe_mem_supportedOn R M p t ht⟩ : supportedOn R M p.1.1) ∈ rho R M p :=
+private theorem mk_mem_rho (p : Idx R M) (t : relations R M) (ht : t ∈ p.val.2) :
+    (⟨t, coe_mem_supportedOn R M p t ht⟩ : supportedOn R M p.val.1) ∈ rho R M p :=
   Submodule.subset_span ⟨⟨t, ht⟩, rfl⟩
 
 /-- `rho p` lies in a submodule containing all the relations of `p`. -/
-private theorem rho_le (p : Idx R M) (N : Submodule R (supportedOn R M p.1.1))
-    (h : ∀ t (ht : t ∈ p.1.2), (⟨t, coe_mem_supportedOn R M p t ht⟩ : supportedOn R M p.1.1) ∈ N) :
+private theorem rho_le (p : Idx R M) (N : Submodule R (supportedOn R M p.val.1))
+    (h : ∀ t (ht : t ∈ p.val.2),
+        (⟨t, coe_mem_supportedOn R M p t ht⟩ : supportedOn R M p.val.1) ∈ N) :
     rho R M p ≤ N :=
-  Submodule.span_le.mpr (by rintro _ ⟨t, rfl⟩; exact h t t.2)
+  Submodule.span_le.mpr (by rintro _ ⟨t, rfl⟩; exact h t t.property)
 
 /-- The module at index `p`: `supportedOn S` modulo the relations. -/
 private abbrev Gm (p : Idx R M) : Type v := (supportedOn R M p.val.fst) ⧸ (rho R M p)
@@ -91,7 +92,7 @@ private theorem finitePresentation_gm (p : Idx R M) : Module.FinitePresentation 
 
 /-- Inclusion of supported submodules for `p ≤ q`. -/
 private theorem supportedOn_mono {p q : Idx R M} (h : p ≤ q) :
-    supportedOn R M p.1.1 ≤ supportedOn R M q.1.1 :=
+    supportedOn R M p.val.1 ≤ supportedOn R M q.val.1 :=
   Finsupp.supported_mono (by exact_mod_cast h.left)
 
 /-- The transition map `Gm p → Gm q` for `p ≤ q`. -/
@@ -99,7 +100,7 @@ private noncomputable def transMap {p q : Idx R M} (h : p ≤ q) : Gm R M p →�
   Submodule.mapQ (rho R M p) (rho R M q) (Submodule.inclusion (supportedOn_mono R M h)) 
     (rho_le R M p _ fun t ht => mk_mem_rho R M q t (h.right ht))
 
-private theorem transMap_mk {p q : Idx R M} (h : p ≤ q) (a : supportedOn R M p.1.1) :
+private theorem transMap_mk {p q : Idx R M} (h : p ≤ q) (a : supportedOn R M p.val.1) :
     transMap R M h (Submodule.Quotient.mk a)
       = Submodule.Quotient.mk (Submodule.inclusion (supportedOn_mono R M h) a) := by
   rw [transMap, Submodule.mapQ_apply]
@@ -112,7 +113,7 @@ private theorem directedSystem_transMap :
     exact congrArg Submodule.Quotient.mk (Subtype.ext (by simp))
 
 /-- The restriction of `proj` to `supportedOn S`. -/
-private noncomputable abbrev projS (p : Idx R M) : supportedOn R M p.1.1 →ₗ[R] M :=
+private noncomputable abbrev projS (p : Idx R M) : supportedOn R M p.val.1 →ₗ[R] M :=
   (proj R M).comp (supportedOn R M p.val.fst).subtype
 
 /-- `rho p ≤ ker (projS p)`. -/
@@ -123,7 +124,7 @@ private theorem rho_le_ker (p : Idx R M) : rho R M p ≤ LinearMap.ker (projS R 
 private noncomputable def phi (p : Idx R M) : Gm R M p →ₗ[R] M :=
   Submodule.liftQ (rho R M p) (projS R M p) (rho_le_ker R M p)
 
-private theorem phi_mk (p : Idx R M) (x : supportedOn R M p.1.1) :
+private theorem phi_mk (p : Idx R M) (x : supportedOn R M p.val.1) :
     phi R M p (Submodule.Quotient.mk x) = proj R M (x : Fr R M) := by
   rw [phi, Submodule.liftQ_apply, projS, LinearMap.comp_apply, Submodule.subtype_apply]
 
@@ -135,7 +136,7 @@ private theorem phi_transMap {p q : Idx R M} (h : p ≤ q) (x : Gm R M p) :
     rw [transMap_mk, phi_mk, phi_mk, Submodule.coe_inclusion]
 
 /-- An element of `Gm p` killed by `phi p` becomes zero after a transition map. -/
-private theorem exists_transMap_eq_zero (p : Idx R M) (a : supportedOn R M p.1.1)
+private theorem exists_transMap_eq_zero (p : Idx R M) (a : supportedOn R M p.val.1)
     (ha : proj R M (a : Fr R M) = 0) :
     ∃ (q : Idx R M) (h : p ≤ q), transMap R M h (Submodule.Quotient.mk a) = 0 := by
   classical

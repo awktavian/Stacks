@@ -209,9 +209,6 @@ end FlatDirectSum
 
 section CompletionFlat
 
-set_option maxRecDepth 4096
-set_option backward.isDefEq.respectTransparency false
-
 open CategoryTheory CategoryTheory.Limits
 
 noncomputable section

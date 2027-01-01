@@ -150,7 +150,7 @@ public theorem rTensor_subtype_map_injective {R : Type*} [CommRing R]
   have hsurj : Function.Surjective σ := by
     intro z
     induction z using TensorProduct.inductionOn with
-    | tmul x n => exact hgen x.1 x.2 n
+    | tmul x n => exact hgen x.val x.property n
     | add u v hu hv =>
         obtain ⟨w₁, h₁⟩ := hu
         obtain ⟨w₂, h₂⟩ := hv
@@ -349,7 +349,7 @@ private theorem lTensor_range_subtype_le_smul_top {J : Ideal R} (K : Ideal R) (N
       exact Submodule.add_mem _ hy hz
   rintro _ ⟨z, rfl⟩
   induction z using TensorProduct.inductionOn with
-  | tmul m y => simpa using key m _ (hsub (hN y.2))
+  | tmul m y => simpa using key m _ (hsub (hN y.property))
   | add u v hu hv =>
     rw [map_add]; exact Submodule.add_mem _ hu hv
 

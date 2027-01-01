@@ -129,12 +129,12 @@ private theorem component_sum_imgTargetLin (f : Fin c → R) (T : Finset (Fin c 
       = (Tsub M f n).mkQ ⟨∑ e ∈ T, fpow f e • s e,
           Submodule.sum_mem _ fun e he => hdeg e he ▸ fpow_smul_mem f e (s e)⟩ := by
   classical
-  have hmem : ∀ e : {e // e ∈ T}, fpow f e.1 • s e.1 ∈ JpowM M f n :=
-    fun e => hdeg e.1 e.2 ▸ fpow_smul_mem f e.1 (s e.1)
+  have hmem : ∀ e : {e // e ∈ T}, fpow f e.val • s e.val ∈ JpowM M f n :=
+    fun e => hdeg e.val e.property ▸ fpow_smul_mem f e.val (s e.val)
   rw [← Finset.sum_attach T fun e => imgTargetLin f e (s e),
     Finset.sum_congr rfl fun e _ =>
-      imgTargetLin_eq_lof f e.1 (s e.1) n (hdeg e.1 e.2) (hmem e), ← map_sum, ← map_sum,
-    DirectSum.component.lof_self]
+      imgTargetLin_eq_lof f e.val (s e.val) n (hdeg e.val e.property) (hmem e),
+    ← map_sum, ← map_sum, DirectSum.component.lof_self]
   refine congrArg _ (Subtype.ext ?_)
   rw [AddSubmonoidClass.coe_finsetSum]
   simpa using Finset.sum_attach T fun e => fpow f e • s e
@@ -655,11 +655,11 @@ private theorem mem_smul_top_of_sum_mem {c : ℕ} {f : Fin c → R}
     hs e he ▸ fpow_smul_mem f e (m e)
   -- The source element `∑_e X^e ⊗ m̄_e` lies in the kernel, hence is zero.
   have hu : ∑ e ∈ s, srcMono f e (m e) = 0 := by
-    have hcalc : ∀ e : {x // x ∈ s}, quasiRegularCanonicalMap f (srcMono f e.1 (m e.1))
-        = tgtClass M f n ⟨fpow f e.1 • m e.1, hterm e.1 e.2⟩ := fun e => by
-      rw [canonicalMap_srcMono, imgTargetLin_eq_tgtClass f e.1 (hs e.1 e.2)]
+    have hcalc : ∀ e : {x // x ∈ s}, quasiRegularCanonicalMap f (srcMono f e.val (m e.val))
+        = tgtClass M f n ⟨fpow f e.val • m e.val, hterm e.val e.property⟩ := fun e => by
+      rw [canonicalMap_srcMono, imgTargetLin_eq_tgtClass f e.val (hs e.val e.property)]
     have hsub : (⟨∑ e ∈ s, fpow f e • m e, Submodule.sum_mem _ hterm⟩ : JpowM M f n)
-        = ∑ e ∈ s.attach, (⟨fpow f e.1 • m e.1, hterm e.1 e.2⟩ : JpowM M f n) :=
+        = ∑ e ∈ s.attach, (⟨fpow f e.val • m e.val, hterm e.val e.property⟩ : JpowM M f n) :=
       Subtype.ext <| by
         rw [AddSubmonoidClass.coe_finsetSum]
         exact (Finset.sum_attach s fun e => fpow f e • m e).symm
@@ -1177,7 +1177,7 @@ private lemma spanFinrank_maximalIdeal_le_add_finrank_cotangentImage {R : Type*}
       Ideal.Quotient.mk I (z : R) = (y : R ⧸ I) := by
     intro y
     obtain ⟨r, hr⟩ := Ideal.Quotient.mk_surjective (y : R ⧸ I)
-    have hy : (y : R ⧸ I) ∈ maximalIdeal (R ⧸ I) := hGspan ▸ Ideal.subset_span y.2
+    have hy : (y : R ⧸ I) ∈ maximalIdeal (R ⧸ I) := hGspan ▸ Ideal.subset_span y.property
     exact ⟨⟨r, (mem_maximalIdeal r).mpr fun hu =>
       (mem_maximalIdeal _).mp hy (hr ▸ hu.map (Ideal.Quotient.mk I))⟩, hr⟩
   choose z hz using hlift
@@ -1231,7 +1231,7 @@ private lemma exists_ofList_eq_maximalIdeal_ofList_take_le {R : Type*} [CommRing
     (M := cotangentImage I) hc
   have hfli : LinearIndependent (ResidueField R) fun i => ((f i : CotangentSpace R)) :=
     hf.map' (cotangentImage I).subtype (by simp)
-  choose x hxI hxf using fun i => mem_cotangentImage_iff.mp (f i).2
+  choose x hxI hxf using fun i => mem_cotangentImage_iff.mp (f i).property
   -- extended by `d - c` further elements of `𝔪` to a minimal set of generators
   obtain ⟨b, hb⟩ := exists_span_range_union_range_eq_top hfli
   choose y hy using fun j => (maximalIdeal R).toCotangent_surjective (b j)
@@ -1733,10 +1733,9 @@ private theorem spanFinrank_map_le_of_top_le
         maximalIdeal A • (⊤ : Submodule A ↥I)) :
     (I.map p).spanFinrank ≤ t := by
   have hnak : (⊤ : Submodule A ↥I) ≤
-      Submodule.span A (Set.range z) ⊔ Submodule.comap I.subtype (RingHom.ker p) := by
-    refine Submodule.le_of_le_smul_of_le_jacobson_bot ((Submodule.fg_top I).mpr
-      (IsNoetherian.noetherian I)) ?_ h
-    exact le_of_eq (IsLocalRing.jacobson_eq_maximalIdeal ⊥ bot_ne_top).symm
+      Submodule.span A (Set.range z) ⊔ Submodule.comap I.subtype (RingHom.ker p) :=
+    Submodule.le_of_le_smul_of_le_jacobson ((Submodule.fg_top I).mpr
+      (IsNoetherian.noetherian I)) (IsLocalRing.ringJacobson_eq_maximalIdeal A).ge h
   have htop : (⊤ : Submodule A ↥I) =
       Submodule.span A (Set.range z) ⊔ Submodule.comap I.subtype (RingHom.ker p) :=
     le_antisymm hnak le_top

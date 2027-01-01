@@ -176,7 +176,7 @@ public theorem gradeHomologyZeroEquiv_mk (x : 𝒜 0) (hx : x ∈ gradeCycles �
 
 /-- The degree-`n` cycles, included into all cycles. -/
 public def gradeCyclesToCycles (n : ℕ) : gradeCycles 𝒜 d n →ₗ[R] cycles d :=
-  ((𝒜 n).subtype.comp (gradeCycles 𝒜 d n).subtype).codRestrict (cycles d) fun x => x.2
+  ((𝒜 n).subtype.comp (gradeCycles 𝒜 d n).subtype).codRestrict (cycles d) fun x => x.property
 
 omit [GradedAlgebra 𝒜] [IsDifferentialGradedAlgebra 𝒜 d] in
 /-- `gradeCyclesToCycles` sends a degree-`n` cycle to the same element of `A`. -/
@@ -212,7 +212,7 @@ public theorem totalHomologyGrade_eq_range (n : ℕ) :
   · rintro z ⟨x, hx, rfl⟩
     exact ⟨⟨⟨(x : A), hx⟩, x.property⟩, rfl⟩
   · rintro z ⟨x, rfl⟩
-    exact Submodule.subset_span ⟨gradeCyclesToCycles 𝒜 d n x, x.1.property, rfl⟩
+    exact Submodule.subset_span ⟨gradeCyclesToCycles 𝒜 d n x, x.val.property, rfl⟩
 
 /-- A degree-`n` cycle has trivial class in the total homology exactly when it is a degree-`n`
 boundary: a homogeneous boundary has a homogeneous preimage. -/
@@ -227,7 +227,7 @@ public theorem ker_gradeCyclesToHomology (n : ℕ) :
     coe_gradeCyclesToCycles, mem_boundaries_iff]
   constructor
   · rintro ⟨y, hy⟩
-    exact exists_homogeneous_of_mem_boundaries 𝒜 d x.1.property ⟨y, hy⟩
+    exact exists_homogeneous_of_mem_boundaries 𝒜 d x.val.property ⟨y, hy⟩
   · rintro ⟨y, -, hdy⟩
     exact ⟨y, hdy⟩
 

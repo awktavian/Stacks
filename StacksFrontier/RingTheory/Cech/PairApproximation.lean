@@ -413,7 +413,7 @@ theorem iUnion_ideal (hI : I.FG) :
 
 /-- A ring map restricted to a subalgebra and its image. -/
 def restrictToImage (φ : A →ₐ[ℤ] B) (D : Subalgebra ℤ A) : D →ₐ[ℤ] D.map φ :=
-  (φ.comp D.val).codRestrict _ fun x => Subalgebra.mem_map.2 ⟨(x : A), x.2, rfl⟩
+  (φ.comp D.val).codRestrict _ fun x => Subalgebra.mem_map.2 ⟨(x : A), x.property, rfl⟩
 
 /-- `restrictToImage φ D` sends an element `x` of `D` to `φ x`. -/
 @[simp]

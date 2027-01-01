@@ -89,7 +89,7 @@ theorem isInternal_quotientGrading (hJ : J.IsHomogeneous 𝒜) :
   · intro x
     obtain ⟨q, rfl⟩ := Ideal.Quotient.mk_surjective x
     refine ⟨(decompose 𝒜 q).support, fun i => Ideal.Quotient.mk J (decompose 𝒜 q i : P),
-      fun i => mk_mem_quotientGrading (decompose 𝒜 q i).2, fun i hi => ?_, ?_⟩
+      fun i => mk_mem_quotientGrading (decompose 𝒜 q i).property, fun i hi => ?_, ?_⟩
     · change Ideal.Quotient.mk J _ = 0
       rw [DFinsupp.notMem_support_iff.1 hi, ZeroMemClass.coe_zero, map_zero]
     · rw [← map_sum, sum_support_decompose 𝒜 q]

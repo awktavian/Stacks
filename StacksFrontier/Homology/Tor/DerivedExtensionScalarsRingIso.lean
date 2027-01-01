@@ -173,7 +173,7 @@ theorem mapDerivedCategoryIdIso_hom_app_Q (P : CochainComplex C₁ ℤ) :
         DerivedCategory.Q.map
           ((Functor.mapHomologicalComplexIdIso C₁ (ComplexShape.up ℤ)).hom.app P) := by
   simp [mapDerivedCategoryIdIso]
-  all_goals rfl
+  rfl
 
 /-- **An exact equivalence of abelian categories induces an equivalence of derived
 categories.**  The equivalence is presented by two functors and two isomorphisms, rather than by
@@ -289,7 +289,7 @@ omit h₁ h₂
 /-- The comparison of the chosen model of total derived extension of scalars along `ψ` with
 termwise extension of scalars, stated with the termwise functor
 `(ModuleCat.extendScalars ψ).mapHomologicalComplex (ComplexShape.up ℤ)`. See the implementation
-notes of `StacksFrontier/AlgebraicGeometry/BaseChange/TorIndependence/ClosedImmersionBaseChangeStalkDiagram.lean` (in
+notes of `ClosedImmersionBaseChangeStalkDiagram.lean` (in
 `StacksFrontier/AlgebraicGeometry/BaseChange/TorIndependence/`) on why the two spellings have to be
 distinguished. -/
 abbrev alpha (ψ : R₂ →+* R') :

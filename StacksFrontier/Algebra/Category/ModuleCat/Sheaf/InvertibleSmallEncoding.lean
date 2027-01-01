@@ -111,16 +111,16 @@ invariant* valued in a `w`-small type: a function `κ` on the objects satisfying
 that two objects with the same value of `κ` are isomorphic. -/
 theorem essentiallySmall_of_invariant {C : Type u} [Category.{v} C] (P : ObjectProperty C)
     {α : Type*} [Small.{w} α] (κ : Subtype P → α)
-    (h : ∀ L L' : Subtype P, κ L = κ L' → Nonempty (L.1 ≅ L'.1)) :
+    (h : ∀ L L' : Subtype P, κ L = κ L' → Nonempty (L.val ≅ L'.val)) :
     ObjectProperty.EssentiallySmall.{w} P := by
-  have hrep : ∀ c : Set.range κ, ∃ L : Subtype P, κ L = c.1 := fun c => c.2
+  have hrep : ∀ c : Set.range κ, ∃ L : Subtype P, κ L = c.val := fun c => c.property
   choose rep hrep using hrep
-  refine ⟨⟨fun X => ∃ c, (rep c).1 = X, ?_, fun X hX => ?_⟩⟩
+  refine ⟨⟨fun X => ∃ c, (rep c).val = X, ?_, fun X hX => ?_⟩⟩
   · exact small_of_surjective
-      (f := fun c => (⟨(rep c).1, c, rfl⟩ : Subtype (fun X => ∃ c, (rep c).1 = X)))
+      (f := fun c => (⟨(rep c).val, c, rfl⟩ : Subtype (fun X => ∃ c, (rep c).val = X)))
       (by rintro ⟨X, c, rfl⟩; exact ⟨c, rfl⟩)
   · have hc : κ ⟨X, hX⟩ ∈ Set.range κ := ⟨⟨X, hX⟩, rfl⟩
-    exact ⟨(rep ⟨_, hc⟩).1, ⟨⟨_, hc⟩, rfl⟩, h ⟨X, hX⟩ (rep ⟨_, hc⟩) (hrep ⟨_, hc⟩).symm⟩
+    exact ⟨(rep ⟨_, hc⟩).val, ⟨⟨_, hc⟩, rfl⟩, h ⟨X, hX⟩ (rep ⟨_, hc⟩) (hrep ⟨_, hc⟩).symm⟩
 
 end CategoryTheory.ObjectProperty
 
@@ -138,7 +138,7 @@ lemma exists_injective_pi_nat {A : Type*} [Semiring A] {M : Type*} [AddCommMonoi
   refine ⟨(LinearMap.pi fun k : ℕ =>
     if h : k < n then LinearMap.proj (⟨k, h⟩ : Fin n) else 0).comp φ, fun x y hxy => ?_⟩
   refine hφ (funext fun j => ?_)
-  have h := congrFun hxy j.1
+  have h := congrFun hxy j.val
   simpa [LinearMap.pi_apply, j.isLt] using h
 
 /-- For every presheaf of modules `M` and every object `W` there is a linear map

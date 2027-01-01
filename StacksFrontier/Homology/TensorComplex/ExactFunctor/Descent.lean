@@ -363,7 +363,10 @@ noncomputable def descendF (F : CochainComplex C ℤ ⥤ CochainComplex C ℤ)
     (F ⋙ HomotopyCategory.quotient C (ComplexShape.up ℤ))
     (fun _ _ _ _ h => CategoryTheory.Quotient.sound _ (hF h))
 
-set_option linter.unusedSectionVars false in
+omit [MonoidalCategory C] [(curriedTensor C).Additive]
+  [∀ (X₁ : C), ((curriedTensor C).obj X₁).Additive] [HasZeroObject C] [HasBinaryBiproducts C]
+  [∀ (K₁ K₂ : CochainComplex C ℤ),
+    HomologicalComplex.HasMapBifunctor K₁ K₂ (curriedTensor C) (ComplexShape.up ℤ)] in
 /-- The descended functor really is a lift: it commutes (strictly) with the quotient functor
 `K(C)`. This is the correctness statement uniquely characterizing `descendF F hF`. -/
 theorem descendF_comp_quotient (F : CochainComplex C ℤ ⥤ CochainComplex C ℤ)

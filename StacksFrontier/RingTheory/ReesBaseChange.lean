@@ -80,7 +80,7 @@ theorem polynomial_map_mem_reesAlgebra (f : reesAlgebra J) :
     Polynomial.map φ (f : A[X]) ∈ reesAlgebra K := by
   intro i
   rw [Polynomial.coeff_map, ← hK, ← Ideal.map_pow]
-  exact Ideal.mem_map_of_mem _ (f.2 i)
+  exact Ideal.mem_map_of_mem _ (f.property i)
 
 /-- The homomorphism of Rees algebras induced by a ring homomorphism `φ : A ⟶ B` carrying `J` onto
 `K`. On polynomials it is coefficientwise application of `φ`. -/
@@ -211,7 +211,7 @@ private theorem exists_baseChange_coe_eq_monomial (n : ℕ) {r : B} (hr : r ∈ 
   | mem r hr =>
       obtain ⟨a, ha, rfl⟩ := hr
       refine ⟨1 ⊗ₜ[A] (reesMonomial J n ⟨a, ha⟩ : reesAlgebra J),
-        Submodule.tmul_mem_baseChange_of_mem 1 (reesMonomial J n ⟨a, ha⟩).2, ?_⟩
+        Submodule.tmul_mem_baseChange_of_mem 1 (reesMonomial J n ⟨a, ha⟩).property, ?_⟩
       rw [coe_reesBaseChange_tmul]
       simp
   | zero => exact ⟨0, zero_mem _, by simp⟩
@@ -244,7 +244,7 @@ theorem reesAlgebra_le_reesBaseChangeImage :
 
 /-- **The comparison homomorphism is surjective**, with no hypothesis on `B`. -/
 theorem reesBaseChange_surjective : Function.Surjective (reesBaseChange J K hK) := fun g ↦ by
-  obtain ⟨x, hx⟩ := reesAlgebra_le_reesBaseChangeImage J K hK g.2
+  obtain ⟨x, hx⟩ := reesAlgebra_le_reesBaseChangeImage J K hK g.property
   exact ⟨x, Subtype.ext hx⟩
 
 /-! #### The grading -/
@@ -273,9 +273,9 @@ theorem exists_baseChange_eq_of_mem_reesGrading (n : ℕ) (g : reesGrading K n) 
     ∃ x ∈ (reesGrading J n).baseChange B,
       reesBaseChange J K hK x = (g : reesAlgebra K) := by
   have hg : ∀ i, (((g : reesAlgebra K) : B[X])).coeff i ∈ K ^ i :=
-    (mem_reesAlgebra_iff _ _).mp (g : reesAlgebra K).2
+    (mem_reesAlgebra_iff _ _).mp (g : reesAlgebra K).property
   obtain ⟨x, hx, hxg⟩ := exists_baseChange_coe_eq_monomial J K hK n (hg n)
-  exact ⟨x, hx, Subtype.ext (hxg.trans (coe_eq_monomial _ g.2).symm)⟩
+  exact ⟨x, hx, Subtype.ext (hxg.trans (coe_eq_monomial _ g.property).symm)⟩
 
 /-- **The comparison homomorphism as a homomorphism of graded rings.** -/
 def reesBaseChangeGradedHom :

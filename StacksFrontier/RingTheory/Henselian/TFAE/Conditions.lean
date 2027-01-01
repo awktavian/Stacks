@@ -369,8 +369,8 @@ is everything. -/
 private lemma eq_top_of_sup_smul_top {M : Type*} [AddCommGroup M] [Module R M]
     [Module.Finite R M] (N : Submodule R M)
     (h : ∀ x : M, x ∈ N ⊔ (maximalIdeal R) • (⊤ : Submodule R M)) : N = ⊤ :=
-  top_le_iff.mp (Submodule.le_of_le_smul_of_le_jacobson_bot Module.Finite.fg_top
-    ((IsLocalRing.jacobson_eq_maximalIdeal ⊥ bot_ne_top).ge) (fun x _ => h x))
+  top_le_iff.mp (Submodule.le_of_le_smul_of_le_jacobson Module.Finite.fg_top
+    (IsLocalRing.ringJacobson_eq_maximalIdeal R).ge (fun x _ => h x))
 
 /-- If `A` is generated over `R` by an element `x` congruent to a scalar modulo `𝔪 A`, then every
 element of `A` is congruent to a scalar modulo `𝔪 A`. -/
@@ -515,8 +515,8 @@ lemma finite_of_ringEquiv_pi_local (S : Type u) [CommRing S] [Algebra R S]
       rw [hxx]
       exact key (ε i) hmem'
     have hNbot : N = ⊥ :=
-      Submodule.eq_bot_of_le_smul_of_le_jacobson_bot _ _ hNfg hstep
-        ((IsLocalRing.jacobson_eq_maximalIdeal ⊥ bot_ne_top).ge)
+      Submodule.eq_bot_of_le_smul_of_le_jacobson _ _ hNfg hstep
+        (IsLocalRing.ringJacobson_eq_maximalIdeal R).ge
     have h0 : ε i = 0 := by
       have hmemN : ε i ∈ N := hNmem _ ⟨1, one_mul _⟩
       rw [hNbot] at hmemN

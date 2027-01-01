@@ -62,8 +62,6 @@ and compatible scalar towers express the induced inclusion of fraction fields.
 
 @[expose] public section
 
-set_option backward.isDefEq.respectTransparency false
-
 namespace Stacks.DiscreteValuationRing.Ramification
 
 /-- The ramification index of `B` over `A`: the ramification index of the maximal ideal of `B`

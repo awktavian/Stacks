@@ -254,7 +254,7 @@ variable {A : Type u} [Category.{v} A] [Abelian A] [HasDerivedCategory A]
 `D(𝒜)` all of whose cohomology objects lie in `ℬ`. -/
 theorem derivedCategoryBPlus_obj_mapDerivedCategory (X : Plus P.FullSubcategory) :
     derivedCategoryBPlus P ((Plus.ι ⋙ P.ι.mapDerivedCategory).obj X) := by
-  obtain ⟨n, hn⟩ := X.2
+  obtain ⟨n, hn⟩ := X.property
   exact ⟨(isBoundedBelow_iff_exists_isGE _).2 ⟨n, P.ι.isGE_obj_mapDerivedCategory _ n hn⟩,
     fun m ↦ P.prop_of_iso ((P.ι.mapDerivedCategoryHomologyIso m).app (Plus.ι.obj X)).symm
       (P.prop_ι_obj _)⟩
@@ -306,7 +306,7 @@ theorem isIso_unit_of_isIso_app_singleFunctor
     IsIso adj.unit := by
   have h : ∀ K : Plus P.FullSubcategory, IsIso (adj.unit.app K) := by
     intro K
-    obtain ⟨a, ha⟩ := K.2
+    obtain ⟨a, ha⟩ := K.property
     exact Plus.isIso_app_of_bounded_below adj.unit (fun L m hL ↦ hL)
       (fun L m hL ↦ hΨ _ m (P.ι.isGE_mapDerivedCategoryPlus_obj L m hL)) K a
       ((Plus.isGE_ι_obj_iff K a).1 ha) fun q ↦ hunit _
@@ -320,7 +320,7 @@ theorem isIso_counit_app_of_derivedCategoryBPlus
     (hcounit : ∀ (M : A), P M → IsIso (adj.counit.app ((Plus.singleFunctor A 0).obj M)))
     (K : Plus A) (hK : derivedCategoryBPlus P (Plus.ι.obj K)) :
     IsIso (adj.counit.app K) := by
-  obtain ⟨a, ha⟩ := K.2
+  obtain ⟨a, ha⟩ := K.property
   exact Plus.isIso_app_of_bounded_below adj.counit
     (fun L m hL ↦ P.ι.isGE_mapDerivedCategoryPlus_obj _ m (hΨ L m hL))
     (fun L m hL ↦ hL) K a ((Plus.isGE_ι_obj_iff K a).1 ha) fun q ↦ hcounit _ (hK.2 q)
@@ -357,9 +357,9 @@ theorem isEquivalence_boundedBelowComparison
     infer_instance
   have hSurj : (boundedBelowComparison P).EssSurj := by
     refine ⟨fun Y ↦ ?_⟩
-    obtain ⟨n, hn⟩ := (isBoundedBelow_iff_exists_isGE Y.1).1 Y.2.1
-    let K : Plus A := ⟨Y.1, ⟨n, hn⟩⟩
-    have := isIso_counit_app_of_derivedCategoryBPlus P Ψ adj hΨ hcounit K Y.2
+    obtain ⟨n, hn⟩ := (isBoundedBelow_iff_exists_isGE Y.obj).1 Y.property.1
+    let K : Plus A := ⟨Y.obj, ⟨n, hn⟩⟩
+    have := isIso_counit_app_of_derivedCategoryBPlus P Ψ adj hΨ hcounit K Y.property
     exact ⟨Ψ.obj K, ⟨(derivedCategoryBPlus P).fullyFaithfulι.preimageIso
       (Plus.ι.mapIso (asIso (adj.counit.app K)))⟩⟩
   exact { faithful := hFaithful, full := hFull, essSurj := hSurj }

@@ -584,7 +584,7 @@ private theorem surjective_linearCombination_basis (b : Module.Basis ι S M) :
 `M` as soon as its reductions generate the fibre `M/IM` over `S/I`, for `I` inside the Jacobson
 radical of `S`. -/
 private theorem surjective_linearCombination_of_surjective_linearCombination_mkQ
-    [Module.Finite S M] {I : Ideal S} (hI : I ≤ Ideal.jacobson ⊥) (x : ι → M)
+    [Module.Finite S M] {I : Ideal S} (hI : I ≤ Ring.jacobson S) (x : ι → M)
     (hx : Function.Surjective (Fintype.linearCombination (S ⧸ I)
       fun i => (I • (⊤ : Submodule S M)).mkQ (x i))) :
     Function.Surjective (Fintype.linearCombination S x) := by
@@ -658,8 +658,7 @@ private theorem solution
   have hbij : Function.Bijective (Fintype.linearCombination S x) :=
     ⟨injective_linearCombination_of_linearIndependent_mkQ (by rw [hxb]; exact b.linearIndependent),
       surjective_linearCombination_of_surjective_linearCombination_mkQ
-        ((map_maximalIdeal_le (algebraMap R S)).trans
-          (jacobson_eq_maximalIdeal (⊥ : Ideal S) bot_ne_top).ge) x
+        ((map_maximalIdeal_le (algebraMap R S)).trans (ringJacobson_eq_maximalIdeal S).ge) x
         (by rw [hxb]; exact surjective_linearCombination_basis b)⟩
   have e : (ι → S) ≃ₗ[S] M := LinearEquiv.ofBijective _ hbij
   exact ⟨Module.Free.of_equiv e, flat_of_linearEquiv_pi e⟩

@@ -171,7 +171,7 @@ theorem kerCotangentToTensor_injective
   rw [map_zero, KaehlerDifferential.kerCotangentToTensor_toCotangent,
     LinearMap.liftBaseChange_tmul, one_smul, D.liftKaehlerDifferential_comp_D,
     cotangentDerivationOfSection_apply, Ideal.toCotangent_eq_zero] at this
-  have hy : Ideal.Quotient.mk 𝔪 (y : S) = 0 := RingHom.mem_ker.mp y.2
+  have hy : Ideal.Quotient.mk 𝔪 (y : S) = 0 := RingHom.mem_ker.mp y.property
   rw [Ideal.toCotangent_eq_zero, show RingHom.ker (algebraMap S (S ⧸ 𝔪)) ^ 2 = 𝔪 ^ 2 by
     rw [Ideal.Quotient.algebraMap_eq, Ideal.mk_ker]]
   simpa [hy] using this

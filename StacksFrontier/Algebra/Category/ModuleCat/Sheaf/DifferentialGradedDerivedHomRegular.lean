@@ -230,7 +230,7 @@ theorem evalOne_ofSection {M : DifferentialGradedModule.{t, a, a} A}
 /-- A morphism out of the regular module is right multiplication by its value at the unit. -/
 theorem ofSection_evalOne {M : DifferentialGradedModule.{t, a, a} A}
     (f : regularModule A ⟶ M) :
-    ofSection (evalOne f) (evalOneClosed f).2 = f := by
+    ofSection (evalOne f) (evalOneClosed f).property = f := by
   refine Hom.ext fun n => homSections_ext fun U y => ?_
   refine (homSections_actionHom (evalOne f) n U y).trans ?_
   have hone : castHom (regularModule A).complex.X (zero_add n) U
@@ -247,15 +247,15 @@ a right differential graded module `M` are the closed global sections of `M` in 
 noncomputable def homRegularEquivClosedSections (M : DifferentialGradedModule.{t, a, a} A) :
     (regularModule A ⟶ M) ≃ ClosedSections M 0 where
   toFun := evalOneClosed
-  invFun z := ofSection z.1 z.2
+  invFun z := ofSection z.val z.property
   left_inv f := ofSection_evalOne f
-  right_inv z := Subtype.ext (evalOne_ofSection z.1 z.2)
+  right_inv z := Subtype.ext (evalOne_ofSection z.val z.property)
 
 /-- The inverse of `homRegularEquivClosedSections M` sends a closed global section to right
 multiplication by it. -/
 @[simp] theorem homRegularEquivClosedSections_symm_apply
     {M : DifferentialGradedModule.{t, a, a} A} (z : ClosedSections M 0) :
-    (homRegularEquivClosedSections M).symm z = ofSection z.1 z.2 := rfl
+    (homRegularEquivClosedSections M).symm z = ofSection z.val z.property := rfl
 
 end Regular
 
@@ -301,7 +301,7 @@ theorem derivedClassOfClosedSection_eq_iff {N I : DifferentialGradedModule.{t, a
     (hI : (quasiIsomorphisms.{t, a, a} A).isLocal ((HomotopyCategory.quotient A).obj I))
     {b : N ⟶ I} (hb : QuasiIso b.toHomologicalComplex) (z z' : ClosedSections I 0) :
     derivedClassOfClosedSection hI hb z = derivedClassOfClosedSection hI hb z' ↔
-      Homotopic (ofSection z.1 z.2) (ofSection z'.1 z'.2) := by
+      Homotopic (ofSection z.val z.property) (ofSection z'.val z'.property) := by
   rw [derivedClassOfClosedSection, derivedClassOfClosedSection, Equiv.apply_eq_iff_eq]
   exact HomotopyCategory.quotient_map_eq_iff _ _
 
@@ -384,7 +384,7 @@ theorem derivedClassOfClosedSection_surjective_and_eq_iff_of_isKInjective
       ∀ z z' : ClosedSections I 0,
         derivedClassOfClosedSectionOfKInjective hI hI' hb z =
             derivedClassOfClosedSectionOfKInjective hI hI' hb z' ↔
-          Homotopic (ofSection z.1 z.2) (ofSection z'.1 z'.2) :=
+          Homotopic (ofSection z.val z.property) (ofSection z'.val z'.property) :=
   ⟨fun ξ => exists_closedSection_derivedClass_eq_shift
       (isLocal_quotient_obj_of_isKInjective hI hI') hb ξ,
     derivedClassOfClosedSection_eq_iff (isLocal_quotient_obj_of_isKInjective hI hI') hb⟩

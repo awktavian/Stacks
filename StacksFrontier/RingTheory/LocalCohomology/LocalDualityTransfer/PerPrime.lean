@@ -196,7 +196,7 @@ def descNat : {θ : ∀ N : ModuleCat.{u} A,
 def descAddEquiv (N : ModuleCat.{u} A) :
     (Stacks.Algebraization.perPrimeLocalCohomology A q e).obj N ≃+
       (ModuleCat.restrictScalars.{u} (algebraMap (Bq q) (Sq q))).obj (locSq q e N) :=
-  ((descNat q e).1 N).toLinearEquiv.toAddEquiv
+  ((descNat q e).val N).toLinearEquiv.toAddEquiv
 
 /-- `locSqMap`, restricted to `A_𝔮`. -/
 abbrev resMap {N N' : ModuleCat.{u} A} (g : N ⟶ N') :=
@@ -207,7 +207,7 @@ abbrev resMap {N N' : ModuleCat.{u} A} (g : N ⟶ N') :=
 theorem descAddEquiv_naturality {N N' : ModuleCat.{u} A} (g : N ⟶ N') (x) :
     descAddEquiv q e N' (((Stacks.Algebraization.perPrimeLocalCohomology A q e).map g).hom x) =
       resMap q e g (descAddEquiv q e N x) :=
-  ConcreteCategory.congr_hom ((descNat q e).2 g) x
+  ConcreteCategory.congr_hom ((descNat q e).property g) x
 
 /-- `resMap q e g` acts on elements as `locSqMap q e g`. -/
 theorem resMap_apply {N N' : ModuleCat.{u} A} (g : N ⟶ N') (x) :

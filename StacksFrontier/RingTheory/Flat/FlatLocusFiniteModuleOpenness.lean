@@ -77,7 +77,7 @@ theorem isOpen_setOf_flat_localizedModule_atPrime_of_finite_weaklyAssociatedPrim
   rw [isOpen_iff_forall_mem_open]
   intro q hq
   obtain ⟨g, hgq, -, hflat⟩ := existsAwayFlatFinitePresentationOfFlatAtPrime R S M hR q hq
-  refine ⟨PrimeSpectrum.basicOpen g, fun q' hq' => ?_, (PrimeSpectrum.basicOpen g).2, hgq⟩
+  refine ⟨PrimeSpectrum.basicOpen g, fun q' hq' => ?_, (PrimeSpectrum.basicOpen g).is_open', hgq⟩
   have : Module.Flat R (LocalizedModule.Away g M) := hflat
   exact Module.Flat.localizedModule_atPrime_of_away q'.asIdeal g
     ((PrimeSpectrum.mem_basicOpen g q').mp hq')
@@ -96,7 +96,7 @@ theorem finitePresentation_of_forall_flat_localizedModule_atPrime
   classical
   set s : Set S := {g | Module.FinitePresentation (Localization.Away g)
     (LocalizedModule.Away g M)} with hs
-  refine Module.FinitePresentation.of_localizationSpan s ?_ fun g => g.2
+  refine Module.FinitePresentation.of_localizationSpan s ?_ fun g => g.property
   by_contra hne
   obtain ⟨P, hP, hPle⟩ := Ideal.exists_le_maximal (Ideal.span s) hne
   obtain ⟨g, hgP, hfp, -⟩ :=

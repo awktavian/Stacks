@@ -41,8 +41,8 @@ theorem uniformizer_cotangent_class_ne_zero_of_dimension_one
     rw [hmax, Ideal.span_singleton_le_iff_mem]
     simpa [hmax] using (Ideal.toCotangent_eq_zero (maximalIdeal R) _).mp hs0
   have hbot : maximalIdeal R = ⊥ :=
-    Submodule.eq_bot_of_le_smul_of_le_jacobson_bot _ _ (hmax ▸ Submodule.fg_span_singleton s)
-      (by simpa only [smul_eq_mul, pow_two] using hle) (maximalIdeal_le_jacobson ⊥)
+    Submodule.eq_bot_of_le_smul_of_le_jacobson _ _ (hmax ▸ Submodule.fg_span_singleton s)
+      (by simpa only [smul_eq_mul, pow_two] using hle) (ringJacobson_eq_maximalIdeal R).ge
   simp [ringKrullDim_eq_zero_of_isField (isField_iff_maximalIdeal_eq.2 hbot)] at hdim
 
 /-- Let `R` be a one-dimensional local `K`-algebra whose residue field is formally étale over `K`

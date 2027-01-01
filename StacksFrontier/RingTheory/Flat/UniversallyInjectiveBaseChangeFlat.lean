@@ -163,8 +163,6 @@ private lemma isAssociatedPrimeStacks_residueField_congr
   subst h
   rfl
 
-set_option maxHeartbeats 400000 in
--- instance synthesis for module and scalar-tower structures across several localizations
 open Module.associatedPrimes in
 /-- The hypothesis of Stacks 05DG over the local base `R_p`, in the presence of an `S`-algebra
 `A` playing the role of the fibre `κ(p) ⊗[R] S`.

@@ -135,7 +135,7 @@ the fibre product. -/
 theorem map_mem_pullbackObj {j j' : J} (f : j ⟶ j') (x : pullbackObj s j) :
     ((x : B × F.obj j).1, F.map f (x : B × F.obj j).2) ∈ pullbackObj s j' := by
   rw [mem_pullbackObj]
-  exact x.2.trans (app_map_apply f _).symm
+  exact x.property.trans (app_map_apply f _).symm
 
 /-- The transition map `B ×_R R_j → B ×_R R_{j'}` induced by a transition map `R_j → R_{j'}` of
 the given diagram. -/

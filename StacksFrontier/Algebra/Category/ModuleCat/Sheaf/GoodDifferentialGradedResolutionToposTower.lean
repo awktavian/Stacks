@@ -48,7 +48,7 @@ the module universe independently.
 
 **Why the universes collapse.** `SheafOfModules.IsGoodToposBaseChange` is stated for a sheaf of
 differential graded algebras `A : DifferentialGradedAlgebra.{w, w} (toRingCat Y.J Y.O)` over a
-ringed topos `Y : AlgebraicGeometry.RingedTopos.{v₂, u₂, w}`, so the ring universe and the
+ringed topos `Y : AlgebraicGeometry.RingedSite.{u₂, v₂, w}`, so the ring universe and the
 module universe are one and the same; that boundary comes from the differential graded transport
 along a morphism of ringed topoi and is recorded in
 `StacksFrontier/Algebra/Category/ModuleCat/Sheaf/DifferentialGradedToposDirectImage.lean`. The
@@ -79,7 +79,7 @@ universe w v₁ u₁ v₂ u₂
 
 namespace SheafOfModules.DifferentialGradedModule
 
-variable {Y : AlgebraicGeometry.RingedTopos.{v₂, u₂, w}}
+variable {Y : AlgebraicGeometry.RingedSite.{u₂, v₂, w}}
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (CategoryTheory.forget RingCat.{w})]
   [Y.J.HasSheafCompose (CategoryTheory.forget AddCommGrpCat.{w})]
@@ -142,11 +142,11 @@ theorem exists_good_quasiIso [HasWeakSheafify Y.J (Type w)]
   classical
   let Stage := {p : Σ P : DifferentialGradedModule.{w, w, w} A, P ⟶ M //
     IsGoodToposBaseChange.{w, v₁, u₁} p.1}
-  have step : ∀ r : Stage, ∃ (r' : Stage) (i : r.1.1 ⟶ r'.1.1),
-      i ≫ r'.1.2 = r.1.2 ∧
+  have step : ∀ r : Stage, ∃ (r' : Stage) (i : r.val.1 ⟶ r'.val.1),
+      i ≫ r'.val.2 = r.val.2 ∧
         ∀ (n : ℤ) (Z : SheafOfModules.{w} (toRingCat Y.J Y.O))
-          (g : Z ⟶ (r.1.1).complex.homology n),
-          g ≫ HomologicalComplex.homologyMap r.1.2.toHomologicalComplex n = 0 →
+          (g : Z ⟶ (r.val.1).complex.homology n),
+          g ≫ HomologicalComplex.homologyMap r.val.2.toHomologicalComplex n = 0 →
             g ≫ HomologicalComplex.homologyMap i.toHomologicalComplex n = 0 := by
     rintro ⟨⟨P, τ⟩, hP⟩
     obtain ⟨Q, σ, i, hQ, hcomm, hkill⟩ := exists_towerStep_isGoodToposBaseChange τ hP
@@ -155,10 +155,10 @@ theorem exists_good_quasiIso [HasWeakSheafify Y.J (Type w)]
   let r₀ : Stage := ⟨⟨freeDGModule (closedSections M.complex) A, freeOnClosedSectionsHom M⟩,
     freeDGModule_isGoodToposBaseChange (closedSections M.complex)⟩
   let r : ℕ → Stage := Nat.rec r₀ fun _ x ↦ next x
-  let gg (n : ℕ) : (r n).1.1 ⟶ (r (n + 1)).1.1 := transition (r n)
+  let gg (n : ℕ) : (r n).val.1 ⟶ (r (n + 1)).val.1 := transition (r n)
   let F : ℕ ⥤ DifferentialGradedModule.{w, w, w} A := Functor.ofSequence gg
-  let c : Cocone F := ⟨M, NatTrans.ofSequence (F := F) (fun n ↦ (r n).1.2) fun n ↦ by
-    show F.map (homOfLE (Nat.le_succ n)) ≫ (r (n + 1)).1.2 = (r n).1.2 ≫ 𝟙 M
+  let c : Cocone F := ⟨M, NatTrans.ofSequence (F := F) (fun n ↦ (r n).val.2) fun n ↦ by
+    change F.map (homOfLE (Nat.le_succ n)) ≫ (r (n + 1)).val.2 = (r n).val.2 ≫ 𝟙 M
     rw [show F.map (homOfLE (Nat.le_succ n)) = gg n from
       Functor.ofSequence_map_homOfLE_succ gg n, Category.comp_id]
     exact hcomm (r n)⟩
@@ -167,7 +167,7 @@ theorem exists_good_quasiIso [HasWeakSheafify Y.J (Type w)]
   refine ⟨colimit F, (colimit.isColimit F).desc c,
     quasiIso_desc_of_tower F (colimit.isColimit F) c
       (fun n ↦ epi_homologyMap_freeOnClosedSectionsHom M n) (fun n i Z g hg ↦ ?_),
-    isGoodToposBaseChange_of_isColimit_nat (colimit.isColimit F) fun n ↦ (r n).2⟩
+    isGoodToposBaseChange_of_isColimit_nat (colimit.isColimit F) fun n ↦ (r n).property⟩
   rw [show F.map (homOfLE i.le_succ) = gg i from Functor.ofSequence_map_homOfLE_succ gg i]
   exact hkill (r i) n _ g hg
 

@@ -67,7 +67,7 @@ def kerFstHomEquiv : ↥(RingHom.ker (fstHom R R M)) ≃ₗ[R] M where
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
   invFun m := ⟨inr m, (mem_ker_fstHom_iff _).mpr (fst_inr R m)⟩
-  left_inv a := Subtype.ext (eq_inr_snd_of_mem_ker_fstHom a.2).symm
+  left_inv a := Subtype.ext (eq_inr_snd_of_mem_ker_fstHom a.property).symm
   right_inv m := snd_inr R m
 
 /-- The defining formula of `kerFstHomEquiv`. -/

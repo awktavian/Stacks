@@ -14,11 +14,9 @@ pointed index with `colim_i T_i ≅ T` (`Descent.colimQuotient`). Split from
 
 @[expose] public section
 
-set_option linter.unusedSectionVars false
-set_option linter.unusedVariables false
+-- `show` unfolds definitions in several proofs below; replacing it by `change` needs `rfl`
+-- characterisation lemmas for those definitions, which are not written yet.
 set_option linter.style.show false
-set_option linter.style.multiGoal false
-set_option linter.style.cdot false
 
 open scoped TensorProduct
 
@@ -337,12 +335,15 @@ noncomputable instance (i : Λ) : CommRing (Tobj fR lam0 hbot n m frel i) :=
 noncomputable def RtoT (i : Λ) : Robj i →+* Tobj fR lam0 hbot n m frel i :=
   (Ideal.Quotient.mk (Irel fR lam0 hbot n m frel i)).comp (MvPolynomial.C)
 
+omit [IsLocalRing R] [Nonempty Λ] [IsDirected Λ fun x1 x2 ↦ x1 ≤ x2]
+  [∀ (i : Λ), IsLocalRing (Robj i)] in
 /-- Transition maps compose with `RtoR` correctly: `RtoR j ∘ fR i j = RtoR i`. -/
 lemma RtoR_comp_fR (i j : Λ) (hij : i ≤ j) :
     (RtoR fR eR j).comp (fR i j hij) = RtoR fR eR i := by
   ext x
   simp only [RtoR, RingHom.comp_apply, Ring.DirectLimit.of_f]
 
+omit [Nonempty Λ] [IsDirected Λ fun x1 x2 ↦ x1 ≤ x2] [∀ (i : Λ), IsLocalRing (Robj i)] in
 /-- `fR i j ∘ fR lam0 i = fR lam0 j` (from `hRdir`). -/
 lemma fR_comp_fR (hRdir : DirectedSystem Robj (fun i j h => (fR i j h : Robj i → Robj j)))
     (i j : Λ) (hij : i ≤ j) :
@@ -350,6 +351,7 @@ lemma fR_comp_fR (hRdir : DirectedSystem Robj (fun i j h => (fR i j h : Robj i �
   ext x
   exact hRdir.map_map (hbot i) hij x
 
+omit [Nonempty Λ] [IsDirected Λ fun x1 x2 ↦ x1 ≤ x2] [∀ (i : Λ), IsLocalRing (Robj i)] in
 /-- Transitivity of the `fR` system: `fR j k ∘ fR i j = fR i k`. -/
 lemma fR_trans (hRdir : DirectedSystem Robj (fun i j h => (fR i j h : Robj i → Robj j)))
     (i j k : Λ) (hij : i ≤ j) (hjk : j ≤ k) :
@@ -357,6 +359,7 @@ lemma fR_trans (hRdir : DirectedSystem Robj (fun i j h => (fR i j h : Robj i →
   ext x
   exact hRdir.map_map hij hjk x
 
+omit [Nonempty Λ] [IsDirected Λ fun x1 x2 ↦ x1 ≤ x2] [∀ (i : Λ), IsLocalRing (Robj i)] in
 /-- The relation generators transport: `map (fR i j) (frelAt i k) = frelAt j k`. -/
 lemma frelAt_transport
     (hRdir : DirectedSystem Robj (fun i j h => (fR i j h : Robj i → Robj j)))
@@ -365,6 +368,7 @@ lemma frelAt_transport
       = frelAt fR lam0 hbot n m frel j k := by
   simp only [frelAt, MvPolynomial.map_map, fR_comp_fR fR lam0 hbot hRdir i j hij]
 
+omit [Nonempty Λ] [IsDirected Λ fun x1 x2 ↦ x1 ≤ x2] [∀ (i : Λ), IsLocalRing (Robj i)] in
 /-- Well-definedness inclusion for the transition map: `Irel i ≤ comap (map (fR i j)) (Irel j)`. -/
 lemma Irel_le_comap
     (hRdir : DirectedSystem Robj (fun i j h => (fR i j h : Robj i → Robj j)))
@@ -384,6 +388,7 @@ noncomputable def fTmap
   Ideal.quotientMap (Irel fR lam0 hbot n m frel j) (MvPolynomial.map (fR i j hij))
     (Irel_le_comap fR lam0 hbot n m frel hRdir i j hij)
 
+omit [Nonempty Λ] [IsDirected Λ fun x1 x2 ↦ x1 ≤ x2] [∀ (i : Λ), IsLocalRing (Robj i)] in
 /-- `fTmap` sends the class of `p` to the class of its image under `fR i j`. -/
 @[simp] lemma fTmap_mk
     (hRdir : DirectedSystem Robj (fun i j h => (fR i j h : Robj i → Robj j)))
@@ -392,6 +397,7 @@ noncomputable def fTmap
       = Ideal.Quotient.mk _ (MvPolynomial.map (fR i j hij) p) :=
   Ideal.quotientMap_mk
 
+omit [Nonempty Λ] [IsDirected Λ fun x1 x2 ↦ x1 ≤ x2] [∀ (i : Λ), IsLocalRing (Robj i)] in
 /-- The directed system structure on `(Tobj, fTmap)`. -/
 lemma Tobj_directedSystem
     (hRdir : DirectedSystem Robj (fun i j h => (fR i j h : Robj i → Robj j))) :
@@ -413,6 +419,8 @@ lemma Tobj_directedSystem
     show _ = fTmap fR lam0 hbot n m frel hRdir i k _ (Ideal.Quotient.mk _ p)
     rw [fTmap_mk, MvPolynomial.map_map, fR_trans fR hRdir i j k hij hjk]
 
+omit [IsLocalRing R] [Nonempty Λ] [IsDirected Λ fun x1 x2 ↦ x1 ≤ x2]
+  [∀ (i : Λ), IsLocalRing (Robj i)] in
 /-- The relation generators map down to the same `R`-relations: `map (RtoR i) (frelAt i k)
     = map (RtoR lam0) (frel k)`. -/
 lemma frelAt_to_R (i : Λ) (k : Fin m) :
@@ -431,6 +439,8 @@ noncomputable def alphaT
   (e.toRingHom).comp ((Ideal.Quotient.mk (Jrel fR eR lam0 n m frel)).comp
     (MvPolynomial.map (RtoR fR eR i)))
 
+omit [IsLocalRing R] [Nonempty Λ] [IsDirected Λ fun x1 x2 ↦ x1 ≤ x2]
+  [∀ (i : Λ), IsLocalRing (Robj i)] [Algebra R T] in
 /-- The map `alphaT` kills the relation ideal `Irel i`, so it descends to `T_i`. -/
 lemma alphaT_vanish
     (e : MvPolynomial (Fin n) R ⧸ Jrel fR eR lam0 n m frel ≃+* T) (i : Λ) :
@@ -457,6 +467,8 @@ noncomputable def piTmap
   Ideal.Quotient.lift (Irel fR lam0 hbot n m frel i)
     (alphaT fR eR lam0 n m frel e i) (alphaT_vanish fR eR lam0 hbot n m frel e i)
 
+omit [IsLocalRing R] [Nonempty Λ] [IsDirected Λ fun x1 x2 ↦ x1 ≤ x2]
+  [∀ (i : Λ), IsLocalRing (Robj i)] [Algebra R T] in
 /-- `piTmap` sends the class of `p` to `alphaT i p`. -/
 @[simp] lemma piTmap_mk
     (e : MvPolynomial (Fin n) R ⧸ Jrel fR eR lam0 n m frel ≃+* T) (i : Λ)
@@ -465,6 +477,7 @@ noncomputable def piTmap
       = alphaT fR eR lam0 n m frel e i p :=
   Ideal.Quotient.lift_mk _ _ _
 
+omit [Nonempty Λ] [IsDirected Λ fun x1 x2 ↦ x1 ≤ x2] [∀ (i : Λ), IsLocalRing (Robj i)] in
 /-- `R`-compatibility of the transition maps: `fT i j ∘ RtoT i = RtoT j ∘ fR i j`. -/
 lemma fT_comp_RtoT
     (hRdir : DirectedSystem Robj (fun i j h => (fR i j h : Robj i → Robj j)))
@@ -477,6 +490,8 @@ lemma fT_comp_RtoT
       = Ideal.Quotient.mk _ (MvPolynomial.C (fR i j hij r))
   rw [fTmap_mk, MvPolynomial.map_C]
 
+omit [IsLocalRing R] [Nonempty Λ] [IsDirected Λ fun x1 x2 ↦ x1 ≤ x2]
+  [∀ (i : Λ), IsLocalRing (Robj i)] in
 /-- `R`-compatibility of the structural map to `T`: `πT i ∘ RtoT i = algebraMap R T ∘ RtoR i`,
 where `e` is the presentation iso and `he` records that `e` is `R`-linear on constants. -/
 lemma piT_comp_RtoT
@@ -494,6 +509,8 @@ lemma piT_comp_RtoT
   simp only [RingHom.comp_apply, MvPolynomial.map_C]
   exact he (RtoR fR eR i r)
 
+omit [IsLocalRing R] [Nonempty Λ] [IsDirected Λ fun x1 x2 ↦ x1 ≤ x2]
+  [∀ (i : Λ), IsLocalRing (Robj i)] [Algebra R T] in
 /-- Compatibility of the structural maps to `T` with the transition maps:
 `πT j ∘ fT i j = πT i`. -/
 lemma piT_compat
@@ -511,10 +528,12 @@ lemma piT_compat
   rw [fTmap_mk, piTmap_mk, piTmap_mk, alphaT, alphaT]
   simp only [RingHom.comp_apply, MvPolynomial.map_map, RtoR_comp_fR fR eR i j hij]
 
+omit [IsLocalRing R] [∀ (i : Λ), IsLocalRing (Robj i)] in
 /-- Surjectivity of `RtoR` at a suitable stage: every `r : R` lifts to some `Robj j`. -/
 lemma RtoR_surj (r : R) : ∃ j, ∃ a : Robj j, RtoR fR eR j a = r := by
   exact exists_eq_comp_of eR r
 
+omit [IsLocalRing R] [∀ (i : Λ), IsLocalRing (Robj i)] in
 /-- Lift a polynomial over `R` to a polynomial over some `Robj j` (`lam0 ≤ j`). -/
 lemma mvpoly_lift (P : MvPolynomial (Fin n) R) :
     ∃ j, ∃ _ : lam0 ≤ j, ∃ Q : MvPolynomial (Fin n) (Robj j),
@@ -538,6 +557,7 @@ lemma mvpoly_lift (P : MvPolynomial (Fin n) R) :
       = (RtoR fR eR J').comp (fR (jc v) J' hjcJ') (ac v) from rfl,
     RtoR_comp_fR fR eR (jc v) J' hjcJ', hac v]
 
+omit [IsLocalRing R] [Nonempty Λ] [∀ (i : Λ), IsLocalRing (Robj i)] in
 /-- Kernel descent for a single element: `RtoR j a = 0` implies the relation descends. -/
 lemma RtoR_ker_elt
     (hRdir : DirectedSystem Robj (fun i j h => (fR i j h : Robj i → Robj j)))
@@ -549,6 +569,7 @@ lemma RtoR_ker_elt
     rwa [RingEquiv.symm_apply_apply, map_zero] at h2
   exact Ring.DirectLimit.of.zero_exact (f' := fR) hof
 
+omit [IsLocalRing R] [∀ (i : Λ), IsLocalRing (Robj i)] in
 /-- Kernel descent for polynomials: `map (RtoR j) D = 0` implies `map (fR j j') D = 0`
     at a later stage. -/
 lemma RtoR_ker_descent
@@ -578,6 +599,8 @@ lemma RtoR_ker_descent
   · rw [MvPolynomial.notMem_support_iff] at hv
     rw [hv, map_zero]
 
+omit [IsLocalRing R] [Nonempty Λ] [IsDirected Λ fun x1 x2 ↦ x1 ≤ x2]
+  [∀ (i : Λ), IsLocalRing (Robj i)] [Algebra R T] in
 /-- The pointwise compatibility needed for `Ring.DirectLimit.lift`. -/
 lemma piT_compat_pointwise
     (hRdir : DirectedSystem Robj (fun i j h => (fR i j h : Robj i → Robj j)))
@@ -597,6 +620,8 @@ noncomputable def iotaT
   Ring.DirectLimit.lift _ _ _ (piTmap fR eR lam0 hbot n m frel e)
     (piT_compat_pointwise fR eR lam0 hbot n m frel hRdir e)
 
+omit [IsLocalRing R] [Nonempty Λ] [IsDirected Λ fun x1 x2 ↦ x1 ≤ x2]
+  [∀ (i : Λ), IsLocalRing (Robj i)] [Algebra R T] in
 /-- `iotaT` restricted along the `i`-th structural map of the colimit is `piTmap i`. -/
 lemma iotaT_of
     (hRdir : DirectedSystem Robj (fun i j h => (fR i j h : Robj i → Robj j)))
@@ -610,6 +635,7 @@ lemma iotaT_of
 -- `Tobj i` is only defeq (not syntactically equal) to `MvPolynomial … ⧸ Irel i`;
 -- relax type-transparency so `rw` matches through the `Ring.DirectLimit` term.
 set_option backward.isDefEq.respectTransparency.types false in
+omit [IsLocalRing R] [∀ (i : Λ), IsLocalRing (Robj i)] [Algebra R T] in
 /-- `iotaT : colim T_i → T` is surjective: every element of `T` is the class of a polynomial over
 `R`, and such a polynomial lifts to a polynomial over some `R_j`. -/
 lemma iotaT_surjective
@@ -623,6 +649,7 @@ lemma iotaT_surjective
   rw [iotaT_of, piTmap_mk, alphaT, RingHom.comp_apply, RingHom.comp_apply, hQ, hP]
   exact e.apply_symm_apply t
 
+omit [Nonempty Λ] [IsDirected Λ fun x1 x2 ↦ x1 ≤ x2] [∀ (i : Λ), IsLocalRing (Robj i)] in
 /-- Any `R_i`-linear combination of the relations lies in `Irel i`. -/
 lemma frelAt_combo_mem (i : Λ) (c : Fin m → MvPolynomial (Fin n) (Robj i)) :
     (∑ k, c k * frelAt fR lam0 hbot n m frel i k) ∈ Irel fR lam0 hbot n m frel i := by
@@ -632,6 +659,7 @@ lemma frelAt_combo_mem (i : Λ) (c : Fin m → MvPolynomial (Fin n) (Robj i)) :
 -- needed: `iotaT_injective`'s `rw` through `Ring.DirectLimit` only matches because `Tobj i` is
 -- merely defeq to `MvPolynomial … ⧸ Irel i`.
 set_option backward.isDefEq.respectTransparency.types false in
+omit [IsLocalRing R] [∀ (i : Λ), IsLocalRing (Robj i)] [Algebra R T] in
 /-- `iotaT : colim T_i → T` is injective: if a polynomial over `R_i` lands in the relation ideal
 over `R`, then already over some later stage it lies in the relation ideal there. -/
 lemma iotaT_injective
@@ -705,6 +733,7 @@ lemma iotaT_injective
     (le_trans hiJ hJJ') (Ideal.Quotient.mk _ P)).symm
   rw [hstep, hfT, map_zero]
 
+omit [IsLocalRing R] [∀ (i : Λ), IsLocalRing (Robj i)] in
 /-- The colimit of the `T_i = R_i[x]/(images of frel)` over the pointed index recovers `T`. This
 is where finite *presentation* is essential: a fixed finite relation set commutes with the
 filtered colimit.
@@ -718,7 +747,7 @@ The hypothesis `hRdir` is necessary: for incoherent transition maps `fR` the rel
 @[ega "IV 5.13.1" "Clause (i), special case"]
 lemma colimQuotient
     (hRdir : DirectedSystem Robj (fun i j h => (fR i j h : Robj i → Robj j)))
-    (hTfp : Algebra.FinitePresentation R T)
+    (_hTfp : Algebra.FinitePresentation R T)
     (hpres : Nonempty (T ≃ₐ[R] MvPolynomial (Fin n) R ⧸
       Ideal.span (Set.range (fun j => MvPolynomial.map (RtoR fR eR lam0) (frel j))))) :
     ∃ (fT : ∀ i j, i ≤ j → Tobj fR lam0 hbot n m frel i →+* Tobj fR lam0 hbot n m frel j)

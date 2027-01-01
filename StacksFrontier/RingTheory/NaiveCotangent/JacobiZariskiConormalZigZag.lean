@@ -162,8 +162,8 @@ presentation ideal is written out: a subterm `⟨C f, _⟩` is only type-correct
 `Algebra.Extension.Ring`, and a goal containing one is refused by `rw`.  Consumers at a stalk
 supply the two members and their values. -/
 theorem cotangent_mk_eq_towerNullHomotopy_add {f : B} (hf : algebraMap B C f = 0)
-    (jf : (Generators.self B C).ker) (hjf : jf.1 = MvPolynomial.C f)
-    (x0 : (Generators.self A C).ker) (hx0 : x0.1 = X (0 : C)) :
+    (jf : (Generators.self B C).ker) (hjf : jf.val = MvPolynomial.C f)
+    (x0 : (Generators.self A C).ker) (hx0 : x0.val = X (0 : C)) :
     Extension.Cotangent.mk jf =
       towerNullHomotopyBaseChange A B C
           (-((1 : C) ⊗ₜ[B] (Generators.self A B).cotangentSpaceBasis f)) +

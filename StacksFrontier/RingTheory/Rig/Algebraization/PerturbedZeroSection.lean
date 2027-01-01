@@ -97,22 +97,22 @@ private theorem exists_eq_neg_pow_smul_mulVec_of_continuous {N : ℕ} (b r : B)
     ∃ τ h, τ = -(b ^ p) • E.mulVec (F τ h) := by
   set I := Ideal.span {b}
   let Bun := {τ : Fin N → B // r • τ = E.mulVec τ}
-  let Φ : Bun → Bun := fun τ ↦ ⟨-(b ^ p) • E.mulVec (F τ.1 τ.2), by
+  let Φ : Bun → Bun := fun τ ↦ ⟨-(b ^ p) • E.mulVec (F τ.val τ.property), by
     rw [Matrix.mulVec_smul, Matrix.mulVec_mulVec, hE, Matrix.smul_mulVec, smul_comm]⟩
-  have hΦ : ∀ (τ τ' : Bun) (m : ℕ), (∀ i, τ.1 i - τ'.1 i ∈ I ^ m) →
-      ∀ i, (Φ τ).1 i - (Φ τ').1 i ∈ I ^ (m + 1) := by
+  have hΦ : ∀ (τ τ' : Bun) (m : ℕ), (∀ i, τ.val i - τ'.val i ∈ I ^ m) →
+      ∀ i, (Φ τ).val i - (Φ τ').val i ∈ I ^ (m + 1) := by
     intro τ τ' m hm i
-    have hsub : (Φ τ).1 i - (Φ τ').1 i =
-        -(b ^ p * (E.mulVec (F τ.1 τ.2 - F τ'.1 τ'.2)) i) := by
+    have hsub : (Φ τ).val i - (Φ τ').val i =
+        -(b ^ p * (E.mulVec (F τ.val τ.property - F τ'.val τ'.property)) i) := by
       rw [Matrix.mulVec_sub, Pi.sub_apply]
       change -(b ^ p) * _ - -(b ^ p) * _ = _
       ring
     rw [hsub]
     exact neg_mem (pow_mul_mem_pow_succ _ _ hp
-      (mulVec_mem_of_forall_mem _ E (hF τ.1 τ.2 τ'.1 τ'.2 m hm) i))
+      (mulVec_mem_of_forall_mem _ E (hF τ.val τ.property τ'.val τ'.property m hm) i))
   let seq : ℕ → Bun := fun k ↦ Φ^[k] ⟨0, by simp⟩
   have hseq : ∀ k, seq (k + 1) = Φ (seq k) := fun k ↦ Function.iterate_succ_apply' _ _ _
-  have hstep : ∀ k i, (seq (k + 1)).1 i - (seq k).1 i ∈ I ^ k := by
+  have hstep : ∀ k i, (seq (k + 1)).val i - (seq k).val i ∈ I ^ k := by
     intro k
     induction k with
     | zero => simp
@@ -120,28 +120,28 @@ private theorem exists_eq_neg_pow_smul_mulVec_of_continuous {N : ℕ} (b r : B)
       intro i
       have h := hΦ (seq (k + 1)) (seq k) k ih i
       rwa [← hseq (k + 1), ← hseq k] at h
-  obtain ⟨τs, hd⟩ : ∃ L : Fin N → B, ∀ k i, L i - (seq k).1 i ∈ I ^ k :=
-    exists_limit_of_sub_mem_pow I (fun k ↦ (seq k).1) hstep
+  obtain ⟨τs, hd⟩ : ∃ L : Fin N → B, ∀ k i, L i - (seq k).val i ∈ I ^ k :=
+    exists_limit_of_sub_mem_pow I (fun k ↦ (seq k).val) hstep
   have hτ : r • τs = E.mulVec τs := by
     funext i
     rw [← sub_eq_zero]
     refine eq_zero_of_forall_mem_pow I fun k ↦ ?_
-    have hk := congrFun (seq k).2 i
+    have hk := congrFun (seq k).property i
     have h : (r • τs) i - (E.mulVec τs) i =
-        r * (τs - (seq k).1) i - (E.mulVec (τs - (seq k).1)) i := by
+        r * (τs - (seq k).val) i - (E.mulVec (τs - (seq k).val)) i := by
       simp only [Matrix.mulVec_sub, Pi.sub_apply]
       rw [← hk]
       simp only [Pi.smul_apply, smul_eq_mul]
       ring
     rw [h]
     exact sub_mem (Ideal.mul_mem_left _ _ (hd k i)) (mulVec_mem_of_forall_mem _ E (hd k) i)
-  have hfix : (Φ ⟨τs, hτ⟩).1 = τs := by
+  have hfix : (Φ ⟨τs, hτ⟩).val = τs := by
     funext i
     rw [← sub_eq_zero]
     refine eq_zero_of_forall_mem_pow I fun k ↦ ?_
-    have h₂ : τs i - (seq (k + 1)).1 i ∈ I ^ (k + 1) := hd (k + 1) i
+    have h₂ : τs i - (seq (k + 1)).val i ∈ I ^ (k + 1) := hd (k + 1) i
     rw [hseq k, ← neg_mem_iff, neg_sub] at h₂
-    rw [← sub_add_sub_cancel _ ((Φ (seq k)).1 i)]
+    rw [← sub_add_sub_cancel _ ((Φ (seq k)).val i)]
     exact add_mem (Ideal.pow_le_pow_right (by lia) (hΦ ⟨τs, hτ⟩ (seq k) k (hd k) i))
       (Ideal.pow_le_pow_right (by lia) h₂)
   exact ⟨τs, hτ, hfix.symm⟩
@@ -168,15 +168,11 @@ private theorem eq_zero_of_eq_pow_mul_of_mulVec_eq_zero {N c k : ℕ} (b : B)
 
 /-- In a quotient of an `x`-adically complete ring, the image of `x` lies in the Jacobson
 radical. -/
-private theorem mk_mem_jacobson_bot_of_isAdicComplete {C : Type*} [CommRing C] (x : C)
+private theorem mk_mem_jacobson_of_isAdicComplete {C : Type*} [CommRing C] (x : C)
     [IsAdicComplete (Ideal.span {x}) C] (K : Ideal C) :
-    Ideal.Quotient.mk K x ∈ Ideal.jacobson ⊥ := by
-  rw [Ideal.mem_jacobson_bot]
-  intro q
-  obtain ⟨q, rfl⟩ := Ideal.Quotient.mk_surjective q
-  rw [← map_mul, ← map_one (Ideal.Quotient.mk K), ← map_add]
-  exact (Ideal.mem_jacobson_bot.mp (IsAdicComplete.le_jacobson_bot (I := Ideal.span {x})
-    (Ideal.mem_span_singleton_self x)) q).map _
+    Ideal.Quotient.mk K x ∈ Ring.jacobson (C ⧸ K) :=
+  Ring.le_comap_jacobson (Ideal.Quotient.mk K)
+    (IsAdicComplete.le_jacobson (I := Ideal.span {x}) (Ideal.mem_span_singleton_self x))
 
 end Aux
 
@@ -237,10 +233,10 @@ private theorem surjective_mkₐ_comp_of_ker_le {A : Type u} [CommRing A] (a : A
   have hφα : (φ : B →+* C ⧸ K) α = Ideal.Quotient.mk K αC := by
     change Ideal.Quotient.mk K (β (algebraMap A B a)) = _
     rw [β.commutes]
-  have hjac : I.map (φ : B →+* C ⧸ K) ≤ Ideal.jacobson ⊥ := by
+  have hjac : I.map (φ : B →+* C ⧸ K) ≤ Ring.jacobson (C ⧸ K) := by
     rw [Ideal.map_span, Set.image_singleton, Ideal.span_le, Set.singleton_subset_iff,
       SetLike.mem_coe, hφα]
-    exact mk_mem_jacobson_bot_of_isAdicComplete αC K
+    exact mk_mem_jacobson_of_isAdicComplete αC K
   have : IsHausdorff (I.map (φ : B →+* C ⧸ K)) (C ⧸ K) := IsHausdorff.of_le_jacobson _ _ hjac
   have hmod : Function.Surjective
       ((Ideal.Quotient.mk (I.map (φ : B →+* C ⧸ K))).comp (φ : B →+* C ⧸ K)) := by

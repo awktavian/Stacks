@@ -172,7 +172,7 @@ private lemma exists_away_span_of_atPrime_span
       Submodule.subset_span ⟨m i, ⟨i, rfl⟩, rfl⟩
     have heq : g i = Localization.mk 1 (s i) •
         LocalizedModule.mkLinearMap p.primeCompl M (m i) :=
-      (LocalizedModule.smul_eq_iff_of_mem (s i : R) (s i).2 _ _).mp (hms i)
+      (LocalizedModule.smul_eq_iff_of_mem (s i : R) (s i).property _ _).mp (hms i)
     exact heq.symm ▸ Submodule.smul_mem _ _ hmem
   have hlocal : ∀ x : M, ∃ t : p.primeCompl,
       (t : R) • x ∈ Submodule.span R (Set.range m) := by
@@ -294,12 +294,12 @@ lemma basis_of_span_eq_top_of_fittingIdeal_eq_bot
     have hi : Function.Injective q := fun x y _ => Subsingleton.elim x y
     exact ⟨Module.Basis.ofEquivFun (LinearEquiv.ofBijective q ⟨hi, hq⟩).symm⟩
   · have hrpos : 0 < r := Nat.pos_of_ne_zero hr
-    let A : Matrix (Fin r) (LinearMap.ker q) R := fun i j => j.1 i
+    let A : Matrix (Fin r) (LinearMap.ker q) R := fun i j => j.val i
     have hspan : Submodule.span R (Set.range fun j : LinearMap.ker q =>
         fun i => A i j) = LinearMap.ker q := by
       refine le_antisymm (Submodule.span_le.2 ?_) fun x hx ↦ Submodule.subset_span ⟨⟨x, hx⟩, rfl⟩
       rintro _ ⟨j, rfl⟩
-      exact j.2
+      exact j.property
     let e : ((Fin r → R) ⧸ Submodule.span R (Set.range fun j : LinearMap.ker q =>
         fun i => A i j)) ≃ₗ[R] M :=
       (Submodule.Quotient.equiv _ _ (LinearEquiv.refl R _) (by simpa using hspan)).trans
@@ -371,16 +371,16 @@ theorem finiteLocallyFreeOfRank_fittingIdeal_tfae
     rintro ⟨ι, f, hf, hfree⟩
     constructor
     · apply Submodule.eq_bot_of_isLocalized'_span (s := Set.range f) hf
-        (Rₚ := fun x => Localization.Away x.1)
-        (Mₚ := fun x => Localization.Away x.1)
-        (f := fun x => Algebra.linearMap R (Localization.Away x.1))
+        (Rₚ := fun x => Localization.Away x.val)
+        (Mₚ := fun x => Localization.Away x.val)
+        (f := fun x => Algebra.linearMap R (Localization.Away x.val))
       rintro ⟨_, i, rfl⟩
       rw [localized'_ideal_eq_map]
       rw [map_fittingIdeal_eq_bot_or_top_of_basis r _ (f i) (hfree i).some, ite_eq_left (by omega)]
     · apply Submodule.eq_top_of_isLocalized'_span (s := Set.range f) hf
-        (Rₚ := fun x => Localization.Away x.1)
-        (Mₚ := fun x => Localization.Away x.1)
-        (f := fun x => Algebra.linearMap R (Localization.Away x.1))
+        (Rₚ := fun x => Localization.Away x.val)
+        (Mₚ := fun x => Localization.Away x.val)
+        (f := fun x => Algebra.linearMap R (Localization.Away x.val))
       rintro ⟨_, i, rfl⟩
       rw [localized'_ideal_eq_map]
       rw [map_fittingIdeal_eq_bot_or_top_of_basis r _ (f i) (hfree i).some, ite_eq_right (by omega)]
@@ -392,7 +392,7 @@ theorem finiteLocallyFreeOfRank_fittingIdeal_tfae
           Submodule.span (Localization.Away f) (Set.range g) = ⊤ := by
       have hnot : ¬ fittingIdeal (R := R) (M := M) (r : ℤ) ≤ p.asIdeal := by
         rw [hr]
-        exact fun h ↦ p.2.ne_top (top_unique h)
+        exact fun h ↦ p.isPrime.ne_top (top_unique h)
       exact ((fittingIdeal_local_generation_tfae (M := M) r p.asIdeal).out 1 4).mp hnot
     choose f hf g hg using hlocal
     refine ⟨PrimeSpectrum R, f, ?_, fun p => ?_⟩

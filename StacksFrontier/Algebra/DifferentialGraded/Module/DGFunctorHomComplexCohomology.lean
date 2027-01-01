@@ -110,7 +110,7 @@ theorem homogeneousMapFromShift_comp_homOfClosed
     {M N : DifferentialGradedModule.{r, u, t} A} {n : ℤ}
     (f : ↥(HomogeneousMap A M N n)) (hf : homogeneousMapDifferential A f = 0) :
     (dgCategory.{r, u, t} A).comp (add_zero n) (homogeneousMapFromShift N n)
-        (cocycleOfHom A (General.homOfClosed A M N f hf)).1 = f := by
+        (cocycleOfHom A (General.homOfClosed A M N f hf)).val = f := by
   apply Subtype.ext
   rw [dgCategory_comp_val, cocycleOfHom_val, General.homOfClosed_toFun]
   exact LinearMap.id_comp _
@@ -169,7 +169,7 @@ theorem equivHomShift_symm_dgFunctorCocycle
   rw [HomologicalComplex.comp_f, dgFunctorToComplexes_map_f,
     dgFunctorToComplexesShiftIso_hom_f,
     ← dgFunctor_map_comp_v F (add_zero n) (homogeneousMapFromShift N n)
-      (cocycleOfHom A (General.homOfClosed A M N f hf)).1 i i (i + n) (add_zero i) rfl,
+      (cocycleOfHom A (General.homOfClosed A M N f hf)).val i i (i + n) (add_zero i) rfl,
     homogeneousMapFromShift_comp_homOfClosed]
   simp [dgFunctorCocycle, Cocycle.equivHomShift_symm_apply, Cocycle.homOf_f,
     Cochain.rightShift_v, CochainComplex.shiftFunctorObjXIso]
@@ -187,8 +187,8 @@ def dgFunctorKerToCocycle :
       (CochainComplex.HomComplex.leftHomologyData ((dgFunctorToComplexes F).obj M)
         ((dgFunctorToComplexes F).obj N) n).K :=
   AddCommGrpCat.ofHom (AddMonoidHom.mk'
-    (fun f => dgFunctorCocycle F (General.scX₂ A M N n f.1)
-      ((General.homSc_g_eq_zero_iff A M N n f.1).mp f.2))
+    (fun f => dgFunctorCocycle F (General.scX₂ A M N n f.val)
+      ((General.homSc_g_eq_zero_iff A M N n f.val).mp f.property))
     (fun f g => by
       apply Cocycle.ext
       exact F.map_add _ _))
@@ -228,8 +228,8 @@ theorem homologyAddEquiv_homologyMap_mk
         (HomologicalComplex.homologyMap (dgFunctorHomComplexMap F M N) n
           ((General.homScHomologyEquiv A M N n).symm (QuotientAddGroup.mk f))) =
       CochainComplex.HomComplex.CohomologyClass.mk
-        (dgFunctorCocycle F (General.scX₂ A M N n f.1)
-          ((General.homSc_g_eq_zero_iff A M N n f.1).mp f.2)) := by
+        (dgFunctorCocycle F (General.scX₂ A M N n f.val)
+          ((General.homSc_g_eq_zero_iff A M N n f.val).mp f.property)) := by
   set e := (General.homComplex A M N).isoSc' (n - 1) n (n + 1) (by simp) (by simp)
   set ψ := (HomologicalComplex.shortComplexFunctor AddCommGrpCat.{t} (ComplexShape.up ℤ) n).map
     (dgFunctorHomComplexMap F M N)

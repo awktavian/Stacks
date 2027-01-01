@@ -299,7 +299,7 @@ two chosen models of derived extension of scalars. -/
 theorem derivedBaseChangeMate_eq :
     derivedBaseChangeMate.{uR, uA, uRp, uAp, v} f g h i sq L_g L_h alpha_g alpha_h =
       (derivedBaseChangeComparison.{uR, uA, uRp, uAp, v} f g h i sq
-        L_g L_h alpha_g alpha_h).2.1 := by
+        L_g L_h alpha_g alpha_h).2.val := by
   refine derivedBaseChangeComparison_snd_eq.{uR, uA, uRp, uAp, v} f g h i sq
     L_g L_h alpha_g alpha_h _ ?_
   intro K _
@@ -365,7 +365,7 @@ theorem unit_comp_derivedBaseChangeComparison
           ((ModuleCat.restrictScalars.{max v uR uA uRp uAp} f).mapDerivedCategory.obj K) ≫
         (ModuleCat.restrictScalars.{max v uR uA uRp uAp} g).mapDerivedCategory.map
           ((derivedBaseChangeComparison.{uR, uA, uRp, uAp, v} f g h i sq
-            L_g L_h alpha_g alpha_h).2.1.app K) =
+            L_g L_h alpha_g alpha_h).2.val.app K) =
       (ModuleCat.restrictScalars.{max v uR uA uRp uAp} f).mapDerivedCategory.map
           ((derivedExtensionScalarsAdjunction.{uA, uAp, max v uR uRp} h L_h alpha_h).unit.app
             K) ≫

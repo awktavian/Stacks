@@ -97,15 +97,15 @@ variable {A : Type u} [CommRing A]
 
 /-- An element of the cone is determined by its two coordinates. -/
 theorem coneExt {p : ℤ} {x y : (mappingCone φ₁).X p}
-    (hf : (mappingCone.fst φ₁).1.v p (p + 1) rfl x = (mappingCone.fst φ₁).1.v p (p + 1) rfl y)
+    (hf : (mappingCone.fst φ₁).val.v p (p + 1) rfl x = (mappingCone.fst φ₁).val.v p (p + 1) rfl y)
     (hs : (mappingCone.snd φ₁).v p p (add_zero p) x =
       (mappingCone.snd φ₁).v p p (add_zero p) y) : x = y := by
   have hid : ∀ z : (mappingCone φ₁).X p,
       (mappingCone.inl φ₁).v (p + 1) p (by lia)
-          ((mappingCone.fst φ₁).1.v p (p + 1) rfl z) +
+          ((mappingCone.fst φ₁).val.v p (p + 1) rfl z) +
         (mappingCone.inr φ₁).f p ((mappingCone.snd φ₁).v p p (add_zero p) z) = z := by
     intro z
-    have h : (((mappingCone.fst φ₁).1.v p (p + 1) rfl ≫
+    have h : (((mappingCone.fst φ₁).val.v p (p + 1) rfl ≫
           (mappingCone.inl φ₁).v (p + 1) p (by lia)) +
         ((mappingCone.snd φ₁).v p p (add_zero p) ≫ (mappingCone.inr φ₁).f p)) z =
         (𝟙 ((mappingCone φ₁).X p)) z := by
@@ -115,11 +115,11 @@ theorem coneExt {p : ℤ} {x y : (mappingCone φ₁).X p}
 
 /-- The first coordinate of the image of an element under a map of cones. -/
 theorem coneFst_mappingConeMap (p : ℤ) (x : (mappingCone φ₁).X p) :
-    (mappingCone.fst φ₂).1.v p (p + 1) rfl ((mappingCone.map φ₁ φ₂ a b comm).f p x) =
-      a.f (p + 1) ((mappingCone.fst φ₁).1.v p (p + 1) rfl x) := by
+    (mappingCone.fst φ₂).val.v p (p + 1) rfl ((mappingCone.map φ₁ φ₂ a b comm).f p x) =
+      a.f (p + 1) ((mappingCone.fst φ₁).val.v p (p + 1) rfl x) := by
   have h : ((mappingCone.map φ₁ φ₂ a b comm).f p ≫
-      (mappingCone.fst φ₂).1.v p (p + 1) rfl) x =
-      ((mappingCone.fst φ₁).1.v p (p + 1) rfl ≫ a.f (p + 1)) x := by
+      (mappingCone.fst φ₂).val.v p (p + 1) rfl) x =
+      ((mappingCone.fst φ₁).val.v p (p + 1) rfl ≫ a.f (p + 1)) x := by
     rw [MappingCoconeAux.coneMap_f_fst_v _ _ _ _ _ _ (p + 1) rfl]
   simpa using h
 
@@ -135,14 +135,14 @@ theorem coneSnd_mappingConeMap (p : ℤ) (x : (mappingCone φ₁).X p) :
 
 /-- The first coordinate of the first inclusion into the cone is the identity. -/
 theorem coneFst_inl (p : ℤ) (u : K₁.X (p + 1)) :
-    (mappingCone.fst φ₁).1.v p (p + 1) rfl
+    (mappingCone.fst φ₁).val.v p (p + 1) rfl
       ((mappingCone.inl φ₁).v (p + 1) p (by lia) u) = u := by
   rw [← ConcreteCategory.comp_apply, mappingCone.inl_v_fst_v]
   simp
 
 /-- The first coordinate of the second inclusion into the cone vanishes. -/
 theorem coneFst_inr (p : ℤ) (w : L₁.X p) :
-    (mappingCone.fst φ₁).1.v p (p + 1) rfl ((mappingCone.inr φ₁).f p w) = 0 := by
+    (mappingCone.fst φ₁).val.v p (p + 1) rfl ((mappingCone.inr φ₁).f p w) = 0 := by
   rw [← ConcreteCategory.comp_apply, mappingCone.inr_f_fst_v]
   simp
 
@@ -162,7 +162,7 @@ theorem coneSnd_inr (p : ℤ) (w : L₁.X p) :
 /-- Any pair of coordinates is realized by an element of the cone. -/
 theorem exists_cone_of_coordinates (p : ℤ) (u : K₁.X (p + 1)) (w : L₁.X p) :
     ∃ x : (mappingCone φ₁).X p,
-      (mappingCone.fst φ₁).1.v p (p + 1) rfl x = u ∧
+      (mappingCone.fst φ₁).val.v p (p + 1) rfl x = u ∧
         (mappingCone.snd φ₁).v p p (add_zero p) x = w := by
   refine ⟨(mappingCone.inl φ₁).v (p + 1) p (by lia) u + (mappingCone.inr φ₁).f p w, ?_, ?_⟩
   · rw [map_add, coneFst_inl, coneFst_inr, add_zero]
@@ -170,7 +170,7 @@ theorem exists_cone_of_coordinates (p : ℤ) (u : K₁.X (p + 1)) (w : L₁.X p)
 
 /-- An element of the target cone is hit as soon as both of its coordinates are. -/
 theorem exists_mappingConeMap_eq (p : ℤ) {y : (mappingCone φ₂).X p}
-    (u : K₁.X (p + 1)) (hu : a.f (p + 1) u = (mappingCone.fst φ₂).1.v p (p + 1) rfl y)
+    (u : K₁.X (p + 1)) (hu : a.f (p + 1) u = (mappingCone.fst φ₂).val.v p (p + 1) rfl y)
     (w : L₁.X p) (hw : b.f p w = (mappingCone.snd φ₂).v p p (add_zero p) y) :
     ∃ x, (mappingCone.map φ₁ φ₂ a b comm).f p x = y := by
   obtain ⟨x, hx₁, hx₂⟩ := exists_cone_of_coordinates φ₁ p u w
@@ -190,7 +190,7 @@ theorem mappingConeMap_f_injective (p : ℤ) (ha : Function.Injective (a.f (p + 
 theorem mappingConeMap_f_surjective (p : ℤ) (ha : Function.Surjective (a.f (p + 1)))
     (hb : Function.Surjective (b.f p)) :
     Function.Surjective ((mappingCone.map φ₁ φ₂ a b comm).f p) := fun y ↦
-  let ⟨u, hu⟩ := ha ((mappingCone.fst φ₂).1.v p (p + 1) rfl y)
+  let ⟨u, hu⟩ := ha ((mappingCone.fst φ₂).val.v p (p + 1) rfl y)
   let ⟨w, hw⟩ := hb ((mappingCone.snd φ₂).v p p (add_zero p) y)
   exists_mappingConeMap_eq φ₁ φ₂ a b comm p u hu w hw
 
@@ -201,7 +201,7 @@ theorem mappingConeMap_f_exact (a' : K₂ ⟶ K₃) (b' : L₂ ⟶ L₃) (comm' 
     Function.Exact ((mappingCone.map φ₁ φ₂ a b comm).f p)
       ((mappingCone.map φ₂ φ₃ a' b' comm').f p) := by
   refine fun y ↦ ⟨fun hy ↦ ?_, ?_⟩
-  · obtain ⟨u, hu⟩ := (ha ((mappingCone.fst φ₂).1.v p (p + 1) rfl y)).1 (by
+  · obtain ⟨u, hu⟩ := (ha ((mappingCone.fst φ₂).val.v p (p + 1) rfl y)).1 (by
       rw [← coneFst_mappingConeMap φ₂ φ₃ a' b' comm', hy, map_zero])
     obtain ⟨w, hw⟩ := (hb ((mappingCone.snd φ₂).v p p (add_zero p) y)).1 (by
       rw [← coneSnd_mappingConeMap φ₂ φ₃ a' b' comm', hy, map_zero])

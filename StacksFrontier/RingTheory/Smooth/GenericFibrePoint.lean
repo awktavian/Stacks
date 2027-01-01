@@ -127,7 +127,7 @@ public theorem isGenericPoint_map_of_smooth_of_geometricallyIrreducible [Algebra
       Set.univ := by
   refine Set.eq_univ_of_forall fun q => ?_
   rw [closure_subtype, Set.image_singleton, PrimeSpectrum.closure_singleton]
-  exact map_le_of_comap_eq r q.1.asIdeal (congrArg PrimeSpectrum.asIdeal q.2)
+  exact map_le_of_comap_eq r q.val.asIdeal (congrArg PrimeSpectrum.asIdeal q.property)
 
 end Ideal
 

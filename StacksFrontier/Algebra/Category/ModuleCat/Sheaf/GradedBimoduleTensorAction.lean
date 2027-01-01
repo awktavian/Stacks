@@ -83,6 +83,7 @@ commutativity is what makes the internal hom a presheaf of modules.
 ## References
 
 * [Stacks Project, Tag 0FR2](https://stacks.math.columbia.edu/tag/0FR2)
+* [Stacks Project, Tag 0FR4](https://stacks.math.columbia.edu/tag/0FR4)
 * [Stacks Project, Tag 0FR5](https://stacks.math.columbia.edu/tag/0FR5)
 -/
 
@@ -235,35 +236,35 @@ noncomputable def bilinHom (G : PresheafOfModules.{w} (O ⋙ forget₂ CommRingC
   map {U V} f := ModuleCat.ofHom
     (Y := (ModuleCat.restrictScalars ((O ⋙ forget₂ CommRingCat RingCat).map f).hom).obj
       (ModuleCat.of _ (bilinHomSubmodule G P V)))
-    { toFun := fun φ => ⟨fun W g => φ.1 W (f ≫ g),
-        ⟨fun W g r y => φ.2.1 W (f ≫ g) r y, fun W X g h y => by
-          rw [φ.2.2 W X (f ≫ g) h y, Category.assoc]⟩⟩
+    { toFun := fun φ => ⟨fun W g => φ.val W (f ≫ g),
+        ⟨fun W g r y => φ.property.1 W (f ≫ g) r y, fun W X g h y => by
+          rw [φ.property.2 W X (f ≫ g) h y, Category.assoc]⟩⟩
       map_add' := fun φ ψ => rfl
       map_smul' := fun r φ => by
         refine Subtype.ext ?_
         funext W g
         refine AddMonoidHom.ext fun y => ?_
-        change (O ⋙ forget₂ CommRingCat RingCat).map (f ≫ g) r • φ.1 W (f ≫ g) y =
+        change (O ⋙ forget₂ CommRingCat RingCat).map (f ≫ g) r • φ.val W (f ≫ g) y =
           (O ⋙ forget₂ CommRingCat RingCat).map g
-            ((O ⋙ forget₂ CommRingCat RingCat).map f r) • φ.1 W (f ≫ g) y
+            ((O ⋙ forget₂ CommRingCat RingCat).map f r) • φ.val W (f ≫ g) y
         congr 1
         simp }
   map_id U := by
     refine ModuleCat.hom_ext (LinearMap.ext fun φ => Subtype.ext ?_)
     funext W g
     refine AddMonoidHom.ext fun y => ?_
-    change φ.1 W (𝟙 U ≫ g) y = φ.1 W g y
+    change φ.val W (𝟙 U ≫ g) y = φ.val W g y
     rw [Category.id_comp]
   map_comp {U V W} f g := by
     refine ModuleCat.hom_ext (LinearMap.ext fun φ => Subtype.ext ?_)
     funext X h
     refine AddMonoidHom.ext fun y => ?_
-    change φ.1 X ((f ≫ g) ≫ h) y = φ.1 X (f ≫ g ≫ h) y
+    change φ.val X ((f ≫ g) ≫ h) y = φ.val X (f ≫ g ≫ h) y
     rw [Category.assoc]
 
 /-- The component of a section of the internal hom at a morphism of the site. -/
 def hApp {U : Cᵒᵖ} (φ : (bilinHom G P).obj U) {V : Cᵒᵖ} (f : U ⟶ V) : G.obj V →+ P.obj V :=
-  φ.1 V f
+  φ.val V f
 
 /-- A section of the internal hom, from a compatible family of maps on sections. -/
 def hMk {U : Cᵒᵖ} (φ : ∀ (V : Cᵒᵖ), (U ⟶ V) → (G.obj V →+ P.obj V))
@@ -283,12 +284,12 @@ theorem hApp_hMk {U : Cᵒᵖ} (φ) (hlin) (hnat) {V : Cᵒᵖ} (f : U ⟶ V) (y
 theorem hApp_smul_right {U : Cᵒᵖ} (φ : (bilinHom G P).obj U) {V : Cᵒᵖ} (f : U ⟶ V)
     (r : (O ⋙ forget₂ CommRingCat RingCat).obj V) (y : G.obj V) :
     hApp φ f (r • y) = r • hApp φ f y :=
-  φ.2.1 V f r y
+  φ.property.1 V f r y
 
 /-- The components of a section of the internal hom commute with restriction. -/
 theorem hApp_naturality {U : Cᵒᵖ} (φ : (bilinHom G P).obj U) {V W : Cᵒᵖ} (f : U ⟶ V) (g : V ⟶ W)
     (y : G.obj V) : restr P g (hApp φ f y) = hApp φ (f ≫ g) (restr G g y) :=
-  φ.2.2 V W f g y
+  φ.property.2 V W f g y
 
 /-- Two sections of the internal hom with the same components are equal. -/
 theorem hApp_ext {U : Cᵒᵖ} {φ ψ : (bilinHom G P).obj U}
@@ -565,14 +566,14 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
 /-- The index `(p, q + i)` of the summand containing `x ⊗ (y b)`, for `x ⊗ y` of index
 `(p, q)`. -/
 abbrev actIndex {n : ℤ} (p : TensorIndex n) (i d : ℤ) (h : n + i = d) : TensorIndex d :=
-  ⟨(p.1.1, p.1.2 + i), by have hp := p.2; omega⟩
+  ⟨(p.val.1, p.val.2 + i), by have hp := p.property; omega⟩
 
 /-- The relation index `(r, s, t + i)` attached to a relation index `(r, s, t)` of degree `n`
 and a degree `i`. -/
 abbrev actRelIndex {n : ℤ} (j : RelationIndex n) (i d : ℤ) (h : n + i = d) : RelationIndex d :=
-  ⟨(j.1.1, j.1.2.1, j.1.2.2 + i), by
-    change j.1.1 + j.1.2.1 + (j.1.2.2 + i) = d
-    have hj := j.2
+  ⟨(j.val.1, j.val.2.1, j.val.2.2 + i), by
+    change j.val.1 + j.val.2.1 + (j.val.2.2 + i) = d
+    have hj := j.property
     omega⟩
 
 /-- The right `B`-action of the bimodule, read on the underlying left graded `A`-module. -/
@@ -611,64 +612,64 @@ theorem smulR_restr (n i : ℤ) {U V : Cᵒᵖ} (f : U ⟶ V) (x : (M.piece n).v
 /-- The local section `x ⊗ y` of degree `n` of the presheaf-level relative tensor product, as a
 bilinear map on sections. -/
 noncomputable def tmulPreBil (n : ℤ) (p : TensorIndex n) :
-    Stacks.BilinearMap (M.piece p.1.1).val (N.toLeftGradedModule.piece p.1.2).val
+    Stacks.BilinearMap (M.piece p.val.1).val (N.toLeftGradedModule.piece p.val.2).val
       (gradedTensorPre M N.toLeftGradedModule n) :=
   PresheafOfModules.toBilinear (tensorSumι M N.toLeftGradedModule p ≫
     gradedTensorπ M N.toLeftGradedModule n)
 
 /-- The local section `x ⊗ y` of degree `n` of the presheaf-level relative tensor product. -/
 noncomputable def tmulPre (n : ℤ) (p : TensorIndex n) (X : Cᵒᵖ)
-    (x : (M.piece p.1.1).val.obj X) (y : (N.toLeftGradedModule.piece p.1.2).val.obj X) :
+    (x : (M.piece p.val.1).val.obj X) (y : (N.toLeftGradedModule.piece p.val.2).val.obj X) :
     (gradedTensorPre M N.toLeftGradedModule n).obj X :=
   (tmulPreBil M N n p).app X x y
 
 /-- The pure tensor `x ⊗ y` is the image of `x ⊗ₜ y` in the summand of index `p` under the quotient
 map of the presentation. -/
-theorem tmulPre_eq (n : ℤ) (p : TensorIndex n) (X : Cᵒᵖ) (x : (M.piece p.1.1).val.obj X)
-    (y : (N.toLeftGradedModule.piece p.1.2).val.obj X) :
+theorem tmulPre_eq (n : ℤ) (p : TensorIndex n) (X : Cᵒᵖ) (x : (M.piece p.val.1).val.obj X)
+    (y : (N.toLeftGradedModule.piece p.val.2).val.obj X) :
     tmulPre M N n p X x y =
       PresheafOfModules.Hom.app (gradedTensorπ M N.toLeftGradedModule n) X
         (PresheafOfModules.Hom.app (tensorSumι M N.toLeftGradedModule p) X (x ⊗ₜ y)) := rfl
 
 /-- The pure tensor is additive in its first factor. -/
 theorem tmulPre_add_left (n : ℤ) (p : TensorIndex n) (X : Cᵒᵖ)
-    (x x' : (M.piece p.1.1).val.obj X) (y : (N.toLeftGradedModule.piece p.1.2).val.obj X) :
+    (x x' : (M.piece p.val.1).val.obj X) (y : (N.toLeftGradedModule.piece p.val.2).val.obj X) :
     tmulPre M N n p X (x + x') y = tmulPre M N n p X x y + tmulPre M N n p X x' y :=
   (tmulPreBil M N n p).map_add_left X x x' y
 
 /-- The pure tensor is additive in its second factor. -/
 theorem tmulPre_add_right (n : ℤ) (p : TensorIndex n) (X : Cᵒᵖ)
-    (x : (M.piece p.1.1).val.obj X) (y y' : (N.toLeftGradedModule.piece p.1.2).val.obj X) :
+    (x : (M.piece p.val.1).val.obj X) (y y' : (N.toLeftGradedModule.piece p.val.2).val.obj X) :
     tmulPre M N n p X x (y + y') = tmulPre M N n p X x y + tmulPre M N n p X x y' :=
   map_add ((tmulPreBil M N n p).app X x) y y'
 
 /-- The pure tensor is linear over the base in its first factor. -/
 theorem tmulPre_smul_left (n : ℤ) (p : TensorIndex n) (X : Cᵒᵖ)
     (r : (Osharp.obj ⋙ forget₂ CommRingCat RingCat).obj X)
-    (x : (M.piece p.1.1).val.obj X) (y : (N.toLeftGradedModule.piece p.1.2).val.obj X) :
+    (x : (M.piece p.val.1).val.obj X) (y : (N.toLeftGradedModule.piece p.val.2).val.obj X) :
     tmulPre M N n p X (r • x) y = r • tmulPre M N n p X x y :=
   (tmulPreBil M N n p).map_smul_left X r x y
 
 /-- The pure tensor is linear over the base in its second factor. -/
 theorem tmulPre_smul_right (n : ℤ) (p : TensorIndex n) (X : Cᵒᵖ)
     (r : (Osharp.obj ⋙ forget₂ CommRingCat RingCat).obj X)
-    (x : (M.piece p.1.1).val.obj X) (y : (N.toLeftGradedModule.piece p.1.2).val.obj X) :
+    (x : (M.piece p.val.1).val.obj X) (y : (N.toLeftGradedModule.piece p.val.2).val.obj X) :
     tmulPre M N n p X x (r • y) = r • tmulPre M N n p X x y :=
   (tmulPreBil M N n p).map_smul_right X r x y
 
 /-- The restriction of `x ⊗ y` is the pure tensor of the restrictions of `x` and `y`. -/
 theorem tmulPre_restr (n : ℤ) (p : TensorIndex n) {X Y : Cᵒᵖ} (f : X ⟶ Y)
-    (x : (M.piece p.1.1).val.obj X) (y : (N.toLeftGradedModule.piece p.1.2).val.obj X) :
+    (x : (M.piece p.val.1).val.obj X) (y : (N.toLeftGradedModule.piece p.val.2).val.obj X) :
     restr (gradedTensorPre M N.toLeftGradedModule n) f (tmulPre M N n p X x y) =
-      tmulPre M N n p Y (restr (M.piece p.1.1).val f x)
-        (restr (N.toLeftGradedModule.piece p.1.2).val f y) :=
+      tmulPre M N n p Y (restr (M.piece p.val.1).val f x)
+        (restr (N.toLeftGradedModule.piece p.val.2).val f y) :=
   (tmulPreBil M N n p).restr_bil f x y
 
 /-- Pure tensors of propositionally equal indices and heterogeneously equal arguments agree. -/
 theorem tmulPre_congr (n : ℤ) {p p' : TensorIndex n} (hp : p = p') (X : Cᵒᵖ)
-    {x : (M.piece p.1.1).val.obj X} {x' : (M.piece p'.1.1).val.obj X} (hx : HEq x x')
-    {y : (N.toLeftGradedModule.piece p.1.2).val.obj X}
-    {y' : (N.toLeftGradedModule.piece p'.1.2).val.obj X} (hy : HEq y y') :
+    {x : (M.piece p.val.1).val.obj X} {x' : (M.piece p'.val.1).val.obj X} (hx : HEq x x')
+    {y : (N.toLeftGradedModule.piece p.val.2).val.obj X}
+    {y' : (N.toLeftGradedModule.piece p'.val.2).val.obj X} (hy : HEq y y') :
     tmulPre M N n p X x y = tmulPre M N n p' X x' y' := by
   cases hp
   rw [eq_of_heq hx, eq_of_heq hy]
@@ -676,11 +677,11 @@ theorem tmulPre_congr (n : ℤ) {p p' : TensorIndex n} (hp : p = p') (X : Cᵒ�
 /-- **The pure tensors of the presheaf-level relative tensor product are `A`-balanced**:
 `x a ⊗ y` and `x ⊗ a y` agree. -/
 theorem tmulPre_balanced {n : ℤ} (j : RelationIndex n) (X : Cᵒᵖ)
-    (x : (M.piece j.1.1).val.obj X) (aa : (A.piece j.1.2.1).val.obj X)
-    (y : (N.toLeftGradedModule.piece j.1.2.2).val.obj X) :
-    tmulPre M N n (leftIndex j) X (M.smul j.1.1 j.1.2.1 X x aa) y =
+    (x : (M.piece j.val.1).val.obj X) (aa : (A.piece j.val.2.1).val.obj X)
+    (y : (N.toLeftGradedModule.piece j.val.2.2).val.obj X) :
+    tmulPre M N n (leftIndex j) X (M.smul j.val.1 j.val.2.1 X x aa) y =
       tmulPre M N n (rightIndex j) X x
-        (N.toLeftGradedModule.smul j.1.2.1 j.1.2.2 X aa y) := by
+        (N.toLeftGradedModule.smul j.val.2.1 j.val.2.2 X aa y) := by
   have h : PresheafOfModules.Hom.app (balanceSummandMap M N.toLeftGradedModule j ≫
       gradedTensorπ M N.toLeftGradedModule n) X (x ⊗ₜ (aa ⊗ₜ y)) = 0 := by
     rw [balanceSummandMap_comp_gradedTensorπ]
@@ -693,24 +694,24 @@ theorem tmulPre_balanced {n : ℤ} (j : RelationIndex n) (X : Cᵒᵖ)
 /-- The right action of a homogeneous section of `B` on a pure tensor of a summand, as an
 additive map in that section. -/
 noncomputable def actSummandHom (n i d : ℤ) (h : n + i = d) (p : TensorIndex n) {X V : Cᵒᵖ}
-    (f : X ⟶ V) (x : (M.piece p.1.1).val.obj X)
-    (y : (N.toLeftGradedModule.piece p.1.2).val.obj X) :
+    (f : X ⟶ V) (x : (M.piece p.val.1).val.obj X)
+    (y : (N.toLeftGradedModule.piece p.val.2).val.obj X) :
     (B.piece i).val.obj V →+ (gradedTensorPre M N.toLeftGradedModule d).obj V :=
   AddMonoidHom.mk'
-    (fun b => tmulPre M N d (actIndex p i d h) V (restr (M.piece p.1.1).val f x)
-      ((rightMulL N p.1.2 i).app V (restr (N.toLeftGradedModule.piece p.1.2).val f y) b))
+    (fun b => tmulPre M N d (actIndex p i d h) V (restr (M.piece p.val.1).val f x)
+      ((rightMulL N p.val.2 i).app V (restr (N.toLeftGradedModule.piece p.val.2).val f y) b))
     (fun b b' => by
-      rw [map_add ((rightMulL N p.1.2 i).app V
-        (restr (N.toLeftGradedModule.piece p.1.2).val f y)), tmulPre_add_right])
+      rw [map_add ((rightMulL N p.val.2 i).app V
+        (restr (N.toLeftGradedModule.piece p.val.2).val f y)), tmulPre_add_right])
 
 /-- `actSummandHom` sends `b` to `x|_V ⊗ (y|_V b)`. -/
 @[simp]
 theorem actSummandHom_apply (n i d : ℤ) (h : n + i = d) (p : TensorIndex n) {X V : Cᵒᵖ}
-    (f : X ⟶ V) (x : (M.piece p.1.1).val.obj X)
-    (y : (N.toLeftGradedModule.piece p.1.2).val.obj X) (b : (B.piece i).val.obj V) :
+    (f : X ⟶ V) (x : (M.piece p.val.1).val.obj X)
+    (y : (N.toLeftGradedModule.piece p.val.2).val.obj X) (b : (B.piece i).val.obj V) :
     actSummandHom M N n i d h p f x y b =
-      tmulPre M N d (actIndex p i d h) V (restr (M.piece p.1.1).val f x)
-        ((rightMulL N p.1.2 i).app V (restr (N.toLeftGradedModule.piece p.1.2).val f y) b) :=
+      tmulPre M N d (actIndex p i d h) V (restr (M.piece p.val.1).val f x)
+        ((rightMulL N p.val.2 i).app V (restr (N.toLeftGradedModule.piece p.val.2).val f y) b) :=
   rfl
 
 /-- The right action of `B` on a summand of the presentation: `b` sends `x ⊗ y` to
@@ -722,8 +723,8 @@ noncomputable def actSummand (n i d : ℤ) (h : n + i = d) (p : TensorIndex n) :
     (fun X x y => hMk (fun _V f => actSummandHom.{t, v, u, z} M N n i d h p f x y)
       (fun V f r b => by
         simp only [actSummandHom_apply]
-        rw [(rightMulL N p.1.2 i).map_smul_right V r
-          (restr (N.toLeftGradedModule.piece p.1.2).val f y) b, tmulPre_smul_right])
+        rw [(rightMulL N p.val.2 i).map_smul_right V r
+          (restr (N.toLeftGradedModule.piece p.val.2).val f y) b, tmulPre_smul_right])
       (fun V W f g b => by
         simp only [actSummandHom_apply]
         rw [tmulPre_restr, rightMulL_restr, restr_restr, restr_restr]))
@@ -735,21 +736,21 @@ noncomputable def actSummand (n i d : ℤ) (h : n + i = d) (p : TensorIndex n) :
       rw [restr_smul, tmulPre_smul_left])
     (fun X x y y' => hApp_ext fun V f b => by
       simp only [hApp_hMk, hApp_add, actSummandHom_apply]
-      rw [restr_add, (rightMulL N p.1.2 i).map_add_left, tmulPre_add_right])
+      rw [restr_add, (rightMulL N p.val.2 i).map_add_left, tmulPre_add_right])
     (fun X r x y => hApp_ext fun V f b => by
       simp only [hApp_hMk, hApp_smul, actSummandHom_apply]
-      rw [restr_smul, (rightMulL N p.1.2 i).map_smul_left, tmulPre_smul_right])
+      rw [restr_smul, (rightMulL N p.val.2 i).map_smul_left, tmulPre_smul_right])
     (fun X Y f x y => hApp_ext fun V g b => by
       simp only [hApp_hMk, hApp_restrictₛₗ, actSummandHom_apply]
       rw [restr_restrictₛₗ, restr_restrictₛₗ])
 
 /-- The action on a summand sends `x ⊗ y` and `b` to `x|_V ⊗ (y|_V b)`. -/
 theorem actSummand_tmul (n i d : ℤ) (h : n + i = d) (p : TensorIndex n) (X : Cᵒᵖ)
-    (x : (M.piece p.1.1).val.obj X) (y : (N.toLeftGradedModule.piece p.1.2).val.obj X)
+    (x : (M.piece p.val.1).val.obj X) (y : (N.toLeftGradedModule.piece p.val.2).val.obj X)
     {V : Cᵒᵖ} (f : X ⟶ V) (b : (B.piece i).val.obj V) :
     hApp (PresheafOfModules.Hom.app (actSummand M N n i d h p) X (x ⊗ₜ y)) f b =
-      tmulPre M N d (actIndex p i d h) V (restr (M.piece p.1.1).val f x)
-        ((rightMulL N p.1.2 i).app V (restr (N.toLeftGradedModule.piece p.1.2).val f y) b) :=
+      tmulPre M N d (actIndex p i d h) V (restr (M.piece p.val.1).val f x)
+        ((rightMulL N p.val.2 i).app V (restr (N.toLeftGradedModule.piece p.val.2).val f y) b) :=
   congrArg (fun z => hApp z f b) (PresheafOfModules.tensorMk_tmul _ _ _ _ _ _ X x y)
 
 /-- The right action of `B` on the direct sum of the presentation. -/
@@ -766,12 +767,12 @@ theorem tensorSumι_actSum (n i d : ℤ) (h : n + i = d) (p : TensorIndex n) :
 
 /-- The action on the direct sum sends `x ⊗ y` and `b` to `x|_V ⊗ (y|_V b)`. -/
 theorem actSum_tmul (n i d : ℤ) (h : n + i = d) (p : TensorIndex n) (X : Cᵒᵖ)
-    (x : (M.piece p.1.1).val.obj X) (y : (N.toLeftGradedModule.piece p.1.2).val.obj X)
+    (x : (M.piece p.val.1).val.obj X) (y : (N.toLeftGradedModule.piece p.val.2).val.obj X)
     {V : Cᵒᵖ} (f : X ⟶ V) (b : (B.piece i).val.obj V) :
     hApp (PresheafOfModules.Hom.app (actSum M N n i d h) X
         (PresheafOfModules.Hom.app (tensorSumι M N.toLeftGradedModule p) X (x ⊗ₜ y))) f b =
-      tmulPre M N d (actIndex p i d h) V (restr (M.piece p.1.1).val f x)
-        ((rightMulL N p.1.2 i).app V (restr (N.toLeftGradedModule.piece p.1.2).val f y) b) := by
+      tmulPre M N d (actIndex p i d h) V (restr (M.piece p.val.1).val f x)
+        ((rightMulL N p.val.2 i).app V (restr (N.toLeftGradedModule.piece p.val.2).val f y) b) := by
   refine Eq.trans (congrArg (fun z => hApp z f b) ?_) (actSummand_tmul M N n i d h p X x y f b)
   exact (PresheafOfModules.comp_app_apply (tensorSumι M N.toLeftGradedModule p)
     (actSum M N n i d h) X (x ⊗ₜ y)).symm.trans
@@ -795,15 +796,15 @@ theorem balanceMap_comp_actSum (n i d : ℤ) (h : n + i = d) :
     refine sub_eq_zero.mpr (hApp_ext fun V f b => ?_)
     rw [actSum_tmul, actSum_tmul, smulR_restr, smulL_restr]
     refine Eq.trans (tmulPre_balanced M N (actRelIndex j i d h) V
-      (restr (M.piece j.1.1).val f x) (restr (A.piece j.1.2.1).val f aa)
-      ((rightMulL N j.1.2.2 i).app V
-        (restr (N.toLeftGradedModule.piece j.1.2.2).val f y) b)) ?_
+      (restr (M.piece j.val.1).val f x) (restr (A.piece j.val.2.1).val f aa)
+      ((rightMulL N j.val.2.2 i).app V
+        (restr (N.toLeftGradedModule.piece j.val.2.2).val f y) b)) ?_
     have hidx : (rightIndex (actRelIndex j i d h) : TensorIndex d) =
         actIndex (rightIndex j) i d h :=
       Subtype.ext (by simp only [Prod.mk.injEq]; exact ⟨trivial, by omega⟩)
     refine tmulPre_congr M N d hidx V HEq.rfl ?_
-    exact (N.left_right_assoc j.1.2.1 j.1.2.2 i V (restr (A.piece j.1.2.1).val f aa)
-      (restr (N.toLeftGradedModule.piece j.1.2.2).val f y) b).symm
+    exact (N.left_right_assoc j.val.2.1 j.val.2.2 i V (restr (A.piece j.val.2.1).val f aa)
+      (restr (N.toLeftGradedModule.piece j.val.2.2).val f y) b).symm
   exact key.trans hzero.symm
 
 /-- **The right action of `B` on the presheaf-level relative tensor product**, as a morphism
@@ -823,11 +824,11 @@ theorem gradedTensorπ_actPre (n i d : ℤ) (h : n + i = d) :
 
 /-- The right action of `B` on a pure tensor: `b` sends `x ⊗ y` to `x ⊗ (y b)`. -/
 theorem actPre_tmulPre (n i d : ℤ) (h : n + i = d) (p : TensorIndex n) (X : Cᵒᵖ)
-    (x : (M.piece p.1.1).val.obj X) (y : (N.toLeftGradedModule.piece p.1.2).val.obj X)
+    (x : (M.piece p.val.1).val.obj X) (y : (N.toLeftGradedModule.piece p.val.2).val.obj X)
     {V : Cᵒᵖ} (f : X ⟶ V) (b : (B.piece i).val.obj V) :
     hApp (PresheafOfModules.Hom.app (actPre M N n i d h) X (tmulPre M N n p X x y)) f b =
-      tmulPre M N d (actIndex p i d h) V (restr (M.piece p.1.1).val f x)
-        ((rightMulL N p.1.2 i).app V (restr (N.toLeftGradedModule.piece p.1.2).val f y) b) := by
+      tmulPre M N d (actIndex p i d h) V (restr (M.piece p.val.1).val f x)
+        ((rightMulL N p.val.2 i).app V (restr (N.toLeftGradedModule.piece p.val.2).val f y) b) := by
   refine Eq.trans (congrArg (fun z => hApp z f b) ?_) (actSum_tmul M N n i d h p X x y f b)
   exact (PresheafOfModules.comp_app_apply (gradedTensorπ M N.toLeftGradedModule n)
     (actPre M N n i d h) X _).symm.trans
@@ -850,8 +851,8 @@ tensors. -/
 private theorem gradedTensorPre_hom_ext {n : ℤ}
     {P : PresheafOfModules.{max u v z} (Osharp.obj ⋙ forget₂ CommRingCat RingCat)}
     {f g : gradedTensorPre M N.toLeftGradedModule n ⟶ P}
-    (h : ∀ (p : TensorIndex n) (X : Cᵒᵖ) (x : (M.piece p.1.1).val.obj X)
-      (y : (N.toLeftGradedModule.piece p.1.2).val.obj X),
+    (h : ∀ (p : TensorIndex n) (X : Cᵒᵖ) (x : (M.piece p.val.1).val.obj X)
+      (y : (N.toLeftGradedModule.piece p.val.2).val.obj X),
       PresheafOfModules.Hom.app f X (tmulPre M N n p X x y) =
         PresheafOfModules.Hom.app g X (tmulPre M N n p X x y)) : f = g :=
   (cancel_epi (gradedTensorπ M N.toLeftGradedModule n)).mp
@@ -875,9 +876,9 @@ theorem actPre_assoc (n i j d₁ d : ℤ) (h₁ : n + i = d₁) (h₂ : d₁ + j
   have hidx : actIndex (actIndex p i d₁ h₁) j d h₂ = actIndex p (i + j) d h₃ :=
     Subtype.ext (by simp only [Prod.mk.injEq]; exact ⟨trivial, by omega⟩)
   refine tmulPre_congr M N d hidx W
-    (heq_of_eq (restr_restr (M.piece p.1.1).val f g x)) ?_
+    (heq_of_eq (restr_restr (M.piece p.val.1).val f g x)) ?_
   rw [rightMulL_restr, restr_restr]
-  exact N.right_assoc p.1.2 i j W (restr (N.toLeftGradedModule.piece p.1.2).val (f ≫ g) y)
+  exact N.right_assoc p.val.2 i j W (restr (N.toLeftGradedModule.piece p.val.2).val (f ≫ g) y)
     (restr (B.piece i).val g b) b'
 
 /-- Associativity of the right action, read on local sections. -/
@@ -906,7 +907,7 @@ theorem actPre_one (n : ℤ) :
     (tmulPre M N n p X x y)) (𝟙 X) (B.one.eval X) = tmulPre M N n p X x y
   rw [actPre_tmulPre, restr_id, restr_id]
   have hidx : actIndex p 0 n (add_zero n) = p := Subtype.ext (by simp)
-  exact tmulPre_congr M N n hidx X HEq.rfl (N.one_right p.1.2 X y)
+  exact tmulPre_congr M N n hidx X HEq.rfl (N.one_right p.val.2 X y)
 
 /-- **The right action of `B` on the presheaf-level relative tensor product**, assembled into a
 presheaf-level right graded `B`-module. -/
@@ -960,9 +961,14 @@ instance isLocallyInjective_toSheafifyPiece (P : PreGradedModule.{t, max u v z, 
     exact (J.W_toSheafify (P.piece n).presheaf).isLocallyInjective
   exact h
 
-/-- **The right graded `B`-module `M ⊗_A N`**, for `M` a right graded `A`-module and `N` a
-graded `(A, B)`-bimodule: degree `n` is degree `n` of the graded relative tensor product, and a
-homogeneous section `b` of `B` acts on `x ⊗ y` by `x ⊗ (y b)`. -/
+/-- **Stacks 0FR4: the right graded `B`-module `M ⊗_A N`**, for `M` a right graded `A`-module and
+`N` a graded `(A, B)`-bimodule: degree `n` is degree `n` of the graded tensor product of Stacks
+0FR2, and a homogeneous section `b` of `B` acts on `x ⊗ y` by `x ⊗ (y b)`
+(`SheafOfModules.RelativeTensor.gradedTensorRight_smul_tmul`). The functors `- ⊗_A N` are
+`SheafOfModules.RelativeTensor.gradedTensorRightFunctor` and
+`SheafOfModules.RelativeTensor.gradedTensorRightHomOfDegree`, with the laws of a functor of graded
+categories in `StacksFrontier/Algebra/Category/ModuleCat/Sheaf/GradedBimoduleTensorFunctor.lean`. -/
+@[stacks 0FR4 "M ⊗_A N is a right graded B-module, with (x ⊗ y) b = x ⊗ (y b)"]
 noncomputable def gradedTensorRight : GradedModule.{t, max u v z, max u v z} B :=
   (preGradedModule M N).sheafify
 
@@ -973,11 +979,11 @@ theorem gradedTensorRight_piece (n : ℤ) :
 
 /-- **The right action of `B` on a local section `x ⊗ y`**: it is `x ⊗ (y b)`. -/
 theorem gradedTensorRight_smul_tmul (n i : ℤ) (p : TensorIndex n) (X : Cᵒᵖ)
-    (x : (M.piece p.1.1).val.obj X) (y : (N.toLeftGradedModule.piece p.1.2).val.obj X)
+    (x : (M.piece p.val.1).val.obj X) (y : (N.toLeftGradedModule.piece p.val.2).val.obj X)
     (b : (B.piece i).val.obj X) :
     (gradedTensorRight M N).smul n i X (tmul M N.toLeftGradedModule n p X x y) b =
       tmul M N.toLeftGradedModule (n + i) (actIndex p i (n + i) rfl) X x
-        ((rightMulL N p.1.2 i).app X y b) := by
+        ((rightMulL N p.val.2 i).app X y b) := by
   refine Eq.trans ((preGradedModule M N).sheafify_smul n i X (tmulPre M N n p X x y) b) ?_
   refine congrArg (PresheafOfModules.Hom.app
     ((preGradedModule M N).toSheafifyPiece (n + i)) X) ?_
@@ -990,10 +996,10 @@ structure BalancedRight (K : GradedModule.{t, max u v z, max u v z} B) where
   /-- The balanced bilinear family of each total degree. -/
   app (n : ℤ) : Balanced M N.toLeftGradedModule (K.piece n).val n
   /-- The family is `B`-linear in its second variable. -/
-  map_smul (n i : ℤ) (p : TensorIndex n) (U : Cᵒᵖ) (x : (M.piece p.1.1).val.obj U)
-      (y : (N.toLeftGradedModule.piece p.1.2).val.obj U) (b : (B.piece i).val.obj U) :
+  map_smul (n i : ℤ) (p : TensorIndex n) (U : Cᵒᵖ) (x : (M.piece p.val.1).val.obj U)
+      (y : (N.toLeftGradedModule.piece p.val.2).val.obj U) (b : (B.piece i).val.obj U) :
     ((app (n + i)).app (actIndex p i (n + i) rfl)).app U x
-        ((rightMulL N p.1.2 i).app U y b) =
+        ((rightMulL N p.val.2 i).app U y b) =
       K.smul n i U (((app n).app p).app U x y) b
 
 namespace BalancedRight
@@ -1006,16 +1012,16 @@ noncomputable def descHom (n : ℤ) : gradedTensor M N.toLeftGradedModule n ⟶ 
 
 /-- The descent of one total degree sends `x ⊗ y` to the value of the balanced family at `x` and
 `y`. -/
-theorem descHom_tmul (n : ℤ) (p : TensorIndex n) (X : Cᵒᵖ) (x : (M.piece p.1.1).val.obj X)
-    (y : (N.toLeftGradedModule.piece p.1.2).val.obj X) :
+theorem descHom_tmul (n : ℤ) (p : TensorIndex n) (X : Cᵒᵖ) (x : (M.piece p.val.1).val.obj X)
+    (y : (N.toLeftGradedModule.piece p.val.2).val.obj X) :
     PresheafOfModules.Hom.app (β.descHom n).val X (tmul M N.toLeftGradedModule n p X x y) =
       ((β.app n).app p).app X x y :=
   Balanced.desc_tmul M N.toLeftGradedModule (β.app n) p X x y
 
 /-- The sheafification unit followed by the descent sends the presheaf-level pure tensor `x ⊗ y`
 to the value of the balanced family at `x` and `y`. -/
-theorem descHom_tmulPre (n : ℤ) (p : TensorIndex n) (X : Cᵒᵖ) (x : (M.piece p.1.1).val.obj X)
-    (y : (N.toLeftGradedModule.piece p.1.2).val.obj X) :
+theorem descHom_tmulPre (n : ℤ) (p : TensorIndex n) (X : Cᵒᵖ) (x : (M.piece p.val.1).val.obj X)
+    (y : (N.toLeftGradedModule.piece p.val.2).val.obj X) :
     PresheafOfModules.Hom.app ((preGradedModule M N).toSheafifyPiece n ≫
         (β.descHom n).val) X (tmulPre M N n p X x y) = ((β.app n).app p).app X x y :=
   β.descHom_tmul n p X x y
@@ -1035,8 +1041,8 @@ theorem actPre_comp_descHom (n i : ℤ) :
       ((preGradedModule M N).toSheafifyPiece n ≫ (β.descHom n).val) V
         (restr (gradedTensorPre M N.toLeftGradedModule n) f (tmulPre M N n p X x y))) b
   rw [actPre_tmulPre, tmulPre_restr, descHom_tmulPre, descHom_tmulPre]
-  exact β.map_smul n i p V (restr (M.piece p.1.1).val f x)
-    (restr (N.toLeftGradedModule.piece p.1.2).val f y) b
+  exact β.map_smul n i p V (restr (M.piece p.val.1).val f x)
+    (restr (N.toLeftGradedModule.piece p.val.2).val f y) b
 
 /-- **The universal property of `M ⊗_A N` survives the right action**: a degreewise family of
 `A`-balanced bilinear families which is `B`-linear in its second variable descends to a
@@ -1060,8 +1066,8 @@ noncomputable def descRight : gradedTensorRight M N ⟶ K where
 theorem descRight_app (n : ℤ) : β.descRight.app n = β.descHom n := rfl
 
 /-- The descent on a local section `x ⊗ y`. -/
-theorem descRight_tmul (n : ℤ) (p : TensorIndex n) (X : Cᵒᵖ) (x : (M.piece p.1.1).val.obj X)
-    (y : (N.toLeftGradedModule.piece p.1.2).val.obj X) :
+theorem descRight_tmul (n : ℤ) (p : TensorIndex n) (X : Cᵒᵖ) (x : (M.piece p.val.1).val.obj X)
+    (y : (N.toLeftGradedModule.piece p.val.2).val.obj X) :
     PresheafOfModules.Hom.app (β.descRight.app n).val X
         (tmul M N.toLeftGradedModule n p X x y) = ((β.app n).app p).app X x y :=
   β.descHom_tmul n p X x y

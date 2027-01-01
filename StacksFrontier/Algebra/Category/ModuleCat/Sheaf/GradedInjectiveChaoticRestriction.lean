@@ -75,7 +75,7 @@ theorem mem_submodule {n : C} {M : SheafOfModules.{m} R} {U : Cᵒᵖ} {x : M.va
 /-- Over an object not below `n` the truncated sections are zero. -/
 theorem submodule_eq_zero {n : C} {M : SheafOfModules.{m} R} {U : Cᵒᵖ}
     (hU : ¬ U.unop ≤ n) (x : submodule n M U) : x = 0 :=
-  Subtype.ext ((mem_submodule.1 x.2).resolve_left hU)
+  Subtype.ext ((mem_submodule.1 x.property).resolve_left hU)
 
 /-- The presheaf of modules `M_{≤ n}`: the sections of `M` over the objects below `n`, and zero
 elsewhere. -/
@@ -84,23 +84,23 @@ def presheaf (n : C) (M : SheafOfModules.{m} R) : PresheafOfModules.{m} R.obj wh
   map {U V} f := ModuleCat.ofHom
       (Y := (ModuleCat.restrictScalars (R.obj.map f).hom).obj
         (ModuleCat.of _ (submodule n M V)))
-    { toFun := fun x => ⟨M.val.map f x.1, by
-        rcases mem_submodule.1 x.2 with h | h
+    { toFun := fun x => ⟨M.val.map f x.val, by
+        rcases mem_submodule.1 x.property with h | h
         · exact Or.inl ((leOfHom f.unop).trans h)
         · exact Or.inr (by rw [h]; exact map_zero _)⟩
-      map_add' := fun x y => Subtype.ext (map_add (M.val.map f).hom x.1 y.1)
-      map_smul' := fun r x => Subtype.ext (M.val.map_smul f r x.1) }
+      map_add' := fun x y => Subtype.ext (map_add (M.val.map f).hom x.val y.val)
+      map_smul' := fun r x => Subtype.ext (M.val.map_smul f r x.val) }
   map_id U := by
     ext x
-    exact Subtype.ext (congrArg (fun g => g x.1)
+    exact Subtype.ext (congrArg (fun g => g x.val)
       (congrArg (fun φ => ConcreteCategory.hom φ) (M.val.presheaf.map_id U)))
   map_comp f g := by
     ext x
-    exact Subtype.ext (M.val.map_comp_apply f g x.1)
+    exact Subtype.ext (M.val.map_comp_apply f g x.val)
 
 /-- The restriction maps of `M_{≤ n}` are those of `M`. -/
 theorem presheaf_map_val (n : C) (M : SheafOfModules.{m} R) {U V : Cᵒᵖ} (f : U ⟶ V)
-    (x : submodule n M U) : ((presheaf n M).map f x).1 = M.val.map f x.1 := rfl
+    (x : submodule n M U) : ((presheaf n M).map f x).val = M.val.map f x.val := rfl
 
 /-- The sheaf of modules `M_{≤ n}`: on the chaotic topology every presheaf is a sheaf. -/
 def sheaf (n : C) (M : SheafOfModules.{m} R) : SheafOfModules.{m} R :=
@@ -110,33 +110,33 @@ def sheaf (n : C) (M : SheafOfModules.{m} R) : SheafOfModules.{m} R :=
 def sheafLE {n n' : C} (h : n ≤ n') (M : SheafOfModules.{m} R) :
     sheaf n M ⟶ sheaf n' M :=
   ⟨{ app U := ModuleCat.ofHom
-       { toFun := fun x => ⟨x.1, (mem_submodule.1 x.2).imp (fun hU => hU.trans h) id⟩
+       { toFun := fun x => ⟨x.val, (mem_submodule.1 x.property).imp (fun hU => hU.trans h) id⟩
          map_add' := fun _ _ => rfl
          map_smul' := fun _ _ => rfl }
      naturality := fun f => by ext x; rfl }⟩
 
 /-- The inclusion `M_{≤ n} ⟶ M_{≤ n'}` does not change the underlying section. -/
 theorem sheafLE_app_val {n n' : C} (h : n ≤ n') (M : SheafOfModules.{m} R) (U : Cᵒᵖ)
-    (x : submodule n M U) : ((sheafLE h M).val.app U x).1 = x.1 := rfl
+    (x : submodule n M U) : ((sheafLE h M).val.app U x).val = x.val := rfl
 
 /-- The inclusion `M_{≤ n} ⟶ M_{≤ n'}` is a monomorphism. -/
 instance mono_sheafLE {n n' : C} (h : n ≤ n') (M : SheafOfModules.{m} R) :
     Mono (sheafLE h M) :=
   ⟨fun {Z} g₁ g₂ hg => by
     ext U z
-    exact Subtype.ext (congrArg (fun φ : Z ⟶ sheaf n' M => (φ.val.app U z).1) hg)⟩
+    exact Subtype.ext (congrArg (fun φ : Z ⟶ sheaf n' M => (φ.val.app U z).val) hg)⟩
 
 /-- Transport along an equality of degrees does not change the underlying section. -/
 theorem cast_val {n : C} (N : ℤ → SheafOfModules.{m} R) {p q : ℤ} (h : p = q) (U : Cᵒᵖ)
     (z : submodule n (N p) U) :
-    (castHom (fun k => sheaf n (N k)) h U z).1 = castHom N h U z.1 := by
+    (castHom (fun k => sheaf n (N k)) h U z).val = castHom N h U z.val := by
   subst h
   rfl
 
 /-- Truncated sections in equal degrees with heterogeneously equal underlying sections are
 heterogeneously equal. -/
 theorem heq_of_val {n : C} {N : ℤ → SheafOfModules.{m} R} {p q : ℤ} (h : p = q) {U : Cᵒᵖ}
-    {x : submodule n (N p) U} {y : submodule n (N q) U} (hxy : HEq x.1 y.1) :
+    {x : submodule n (N p) U} {y : submodule n (N q) U} (hxy : HEq x.val y.val) :
     HEq x y := by
   subst h
   exact heq_of_eq (Subtype.ext (eq_of_heq hxy))
@@ -146,32 +146,33 @@ variable {A : GradedAlgebra.{t, m} R}
 /-- The graded module `N_{≤ n}`: the truncation of every piece, with the action of `N`. -/
 def graded (n : C) (N : GradedModule.{t, m, m} A) : GradedModule.{t, m, m} A where
   piece p := sheaf n (N.piece p)
-  smul p i U := AddMonoidHom.mk' (fun x => AddMonoidHom.mk' (fun b => ⟨N.smul p i U x.1 b, by
-        rcases mem_submodule.1 x.2 with h | h
+  smul p i U := AddMonoidHom.mk' (fun x => AddMonoidHom.mk' (fun b => ⟨N.smul p i U x.val b, by
+        rcases mem_submodule.1 x.property with h | h
         · exact Or.inl h
         · exact Or.inr (by simp [h])⟩)
-        (fun b b' => Subtype.ext (map_add (N.smul p i U x.1) b b')))
+        (fun b b' => Subtype.ext (map_add (N.smul p i U x.val) b b')))
       (fun x y => AddMonoidHom.ext fun b => Subtype.ext (by
-        change N.smul p i U (x.1 + y.1) b = N.smul p i U x.1 b + N.smul p i U y.1 b
+        change N.smul p i U (x.val + y.val) b = N.smul p i U x.val b + N.smul p i U y.val b
         simp))
-  smul_smul_left p i U r x b := Subtype.ext (N.smul_smul_left p i U r x.1 b)
-  smul_smul_right p i U r x b := Subtype.ext (N.smul_smul_right p i U r x.1 b)
-  smul_naturality p i U V f x b := Subtype.ext (N.smul_naturality p i f x.1 b)
-  smul_mul p i j U x b c := heq_of_val (N := N.piece) (add_assoc p i j) (N.smul_mul p i j U x.1 b c)
-  smul_one p U x := heq_of_val (N := N.piece) (add_zero p) (N.smul_one p U x.1)
+  smul_smul_left p i U r x b := Subtype.ext (N.smul_smul_left p i U r x.val b)
+  smul_smul_right p i U r x b := Subtype.ext (N.smul_smul_right p i U r x.val b)
+  smul_naturality p i U V f x b := Subtype.ext (N.smul_naturality p i f x.val b)
+  smul_mul p i j U x b c :=
+      heq_of_val (N := N.piece) (add_assoc p i j) (N.smul_mul p i j U x.val b c)
+  smul_one p U x := heq_of_val (N := N.piece) (add_zero p) (N.smul_one p U x.val)
 
 /-- Transport along an equality of degrees in a truncation does not change the underlying
 section. -/
 theorem graded_castHom_val (n : C) (N : GradedModule.{t, m, m} A) {p q : ℤ} (h : p = q)
     (U : Cᵒᵖ) (z : submodule n (N.piece p) U) :
-    (castHom (graded n N).piece h U z).1 = castHom N.piece h U z.1 := by
+    (castHom (graded n N).piece h U z).val = castHom N.piece h U z.val := by
   subst h
   rfl
 
 /-- The action on `N_{≤ n}` is that of `N`. -/
 theorem graded_smul_val (n : C) (N : GradedModule.{t, m, m} A) (p i : ℤ) (U : Cᵒᵖ)
     (x : submodule n (N.piece p) U) (b : (A.piece i).val.obj U) :
-    ((graded n N).smul p i U x b).1 = N.smul p i U x.1 b := rfl
+    ((graded n N).smul p i U x b).val = N.smul p i U x.val b := rfl
 
 /-- The inclusion `N_{≤ n} ⟶ N_{≤ n'}` of graded modules for `n ≤ n'`. -/
 def gradedLE {n n' : C} (h : n ≤ n') (N : GradedModule.{t, m, m} A) :
@@ -218,7 +219,7 @@ open Classical in
 def genHomApp (p : ℤ) (U : Cᵒᵖ) :
     submodule n (A.piece (p + -d)) U →ₗ[R.obj.obj U] (I.piece p).val.obj U where
   toFun y := if h : U.unop ≤ n then castHom I.piece (by omega : d + (p + -d) = p) U
-      (I.smul d (p + -d) U (genRestrict I x U h) y.1) else 0
+      (I.smul d (p + -d) U (genRestrict I x U h) y.val) else 0
   map_add' y y' := by
     split_ifs
     · simp only [Submodule.coe_add, map_add]
@@ -232,13 +233,13 @@ def genHomApp (p : ℤ) (U : Cᵒᵖ) :
 theorem genHomApp_of_le (p : ℤ) {U : Cᵒᵖ} (h : U.unop ≤ n)
     (y : submodule n (A.piece (p + -d)) U) :
     genHomApp I x p U y = castHom I.piece (by omega : d + (p + -d) = p) U
-      (I.smul d (p + -d) U (genRestrict I x U h) y.1) :=
+      (I.smul d (p + -d) U (genRestrict I x U h) y.val) :=
   dite_eq_left h
 
 /-- The components of the homomorphism attached to `x` commute with restriction. -/
 theorem genHomApp_naturality (p : ℤ) {U V : Cᵒᵖ} (f : U ⟶ V)
     (y : submodule n (A.piece (p + -d)) U) (y' : submodule n (A.piece (p + -d)) V)
-    (hy : y'.1 = (A.piece (p + -d)).val.map f y.1) :
+    (hy : y'.val = (A.piece (p + -d)).val.map f y.val) :
     genHomApp I x p V y' = (I.piece p).val.map f (genHomApp I x p U y) := by
   by_cases hU : U.unop ≤ n
   · have hV : V.unop ≤ n := (leOfHom f.unop).trans hU
@@ -260,13 +261,13 @@ theorem genHomApp_gen : genHomApp I x d (op n) (gen n d) = x := by
 /-- The components of the homomorphism attached to `x` commute with the action of `A`. -/
 theorem genHomApp_smul (p i : ℤ) (U : Cᵒᵖ) (y : submodule n (A.piece (p + -d)) U)
     (b : (A.piece i).val.obj U) (z : submodule n (A.piece (p + i + -d)) U)
-    (hz : HEq z.1 ((A.mul (p + -d) i).app U y.1 b)) :
+    (hz : HEq z.val ((A.mul (p + -d) i).app U y.val b)) :
     genHomApp I x (p + i) U z = I.smul p i U (genHomApp I x p U y) b := by
   by_cases hU : U.unop ≤ n
   · rw [genHomApp_of_le I x (p + i) hU, genHomApp_of_le I x p hU, Cofree.smul_castHom_left]
     apply eq_of_heq
     refine (heq_castHom _ _ _ _).trans (HEq.trans ?_ (heq_castHom _ _ _ _).symm)
-    refine HEq.trans ?_ (I.smul_mul d (p + -d) i U _ y.1 b).symm
+    refine HEq.trans ?_ (I.smul_mul d (p + -d) i U _ y.val b).symm
     exact smul_heq_right I d (by omega) U _ hz
   · rw [submodule_eq_zero hU z, submodule_eq_zero hU y, map_zero, map_zero, map_zero,
       AddMonoidHom.zero_apply]
@@ -305,7 +306,7 @@ theorem gen_restrict {n n' : C} (h : n ≤ n') (d : ℤ) :
     castHom A.piece _ (op n) (A.one.eval (op n))
   rw [castHom_naturality]
   congr 1
-  exact A.one.2 (homOfLE h).op
+  exact A.one.property (homOfLE h).op
 
 end ChaoticTruncation
 

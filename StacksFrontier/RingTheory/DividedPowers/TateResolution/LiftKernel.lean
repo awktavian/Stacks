@@ -406,10 +406,10 @@ public theorem map_decompose (n : ℕ) (b : B) :
   | zero => simp
   | @homogeneous m b =>
       rcases eq_or_ne m n with rfl | hmn
-      · rw [DirectSum.decompose_of_mem_same ℬ b.2,
-          DirectSum.decompose_of_mem_same 𝒜 (h.map_mem_grade m b b.2)]
-      · rw [DirectSum.decompose_of_mem_ne ℬ b.2 hmn,
-          DirectSum.decompose_of_mem_ne 𝒜 (h.map_mem_grade m b b.2) hmn, map_zero]
+      · rw [DirectSum.decompose_of_mem_same ℬ b.property,
+          DirectSum.decompose_of_mem_same 𝒜 (h.map_mem_grade m b b.property)]
+      · rw [DirectSum.decompose_of_mem_ne ℬ b.property hmn,
+          DirectSum.decompose_of_mem_ne 𝒜 (h.map_mem_grade m b b.property) hmn, map_zero]
   | add b c hb hc =>
       rw [map_add, DirectSum.decompose_add, DirectSum.add_apply, Submodule.coe_add, hb, hc,
         DirectSum.decompose_add, DirectSum.add_apply, Submodule.coe_add, map_add]
@@ -427,7 +427,7 @@ public theorem map_eq_zero_iff (hf : RingHom.ker q = Ideal.span {f}) (b : B) :
     simp
   have hex : ∀ n : ℕ, ∃ c : B,
       ((DirectSum.decompose ℬ b n : ℬ n) : B) = algebraMap R' B f * c := fun n =>
-    h.exists_eq_generator_mul_of_mem_grade hf (DirectSum.decompose ℬ b n).2 (hcomp n)
+    h.exists_eq_generator_mul_of_mem_grade hf (DirectSum.decompose ℬ b n).property (hcomp n)
   choose cc hcc using hex
   refine ⟨∑ n ∈ (DirectSum.decompose ℬ b).support, cc n, ?_⟩
   have hsum : algebraMap R' B f * ∑ n ∈ (DirectSum.decompose ℬ b).support, cc n =
@@ -497,7 +497,7 @@ public theorem map_mem_annihilatorSMul {b : B} (h0 : algebraMap R' B f * b = 0) 
   have hsum := DirectSum.sum_support_decompose ℬ b
   rw [← hsum, map_sum]
   exact Submodule.sum_mem _ fun n _ =>
-    h.map_mem_annihilatorSMul_of_mem_grade (DirectSum.decompose ℬ b n).2 (hcomp n)
+    h.map_mem_annihilatorSMul_of_mem_grade (DirectSum.decompose ℬ b n).property (hcomp n)
 
 /-- Two cofactors of the same multiple of the generator of the kernel of `q` have the same image
 in `A/IA`: their difference is annihilated by that generator. -/
@@ -511,12 +511,12 @@ public theorem quotient_mk_map_eq {b b' : B}
 
 /-- A chosen cofactor of an element of the kernel of the comparison morphism. -/
 public def kerCofactor (hf : RingHom.ker q = Ideal.span {f}) (ξ : RingHom.ker h.map) : B :=
-  ((h.map_eq_zero_iff hf (ξ : B)).1 (RingHom.mem_ker.1 ξ.2)).choose
+  ((h.map_eq_zero_iff hf (ξ : B)).1 (RingHom.mem_ker.1 ξ.property)).choose
 
 /-- The chosen cofactor is a cofactor. -/
 public theorem generator_mul_kerCofactor (hf : RingHom.ker q = Ideal.span {f})
     (ξ : RingHom.ker h.map) : (ξ : B) = algebraMap R' B f * h.kerCofactor hf ξ :=
-  ((h.map_eq_zero_iff hf (ξ : B)).1 (RingHom.mem_ker.1 ξ.2)).choose_spec
+  ((h.map_eq_zero_iff hf (ξ : B)).1 (RingHom.mem_ker.1 ξ.property)).choose_spec
 
 /-- **The comparison map `κ` of Tag 09PS**: an element of the kernel of the comparison morphism
 is a multiple of the generator of the kernel of `q`, and `κ` sends it to the class of the image of

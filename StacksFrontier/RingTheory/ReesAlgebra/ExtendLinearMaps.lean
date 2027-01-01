@@ -210,7 +210,7 @@ public noncomputable def reesLinearMap (J : Ideal A) (φ : Fin r → J →ₗ[A]
     have heq : (⟨(p + q).val.coeff n, (p + q).property n⟩ : ↥(J ^ n : Ideal A)) =
         (⟨p.val.coeff n, p.property n⟩ : ↥(J ^ n : Ideal A)) +
           ⟨q.val.coeff n, q.property n⟩ :=
-      Subtype.ext (by simp [Polynomial.coeff_add])
+      Subtype.ext (by simp)
     rw [heq, map_add]
   map_smul' a p := by
     classical
@@ -223,7 +223,7 @@ public noncomputable def reesLinearMap (J : Ideal A) (φ : Fin r → J →ₗ[A]
     refine Finset.sum_congr rfl fun n _ => ?_
     have heq : (⟨(a • p).val.coeff n, (a • p).property n⟩ : ↥(J ^ n : Ideal A)) =
         a • (⟨p.val.coeff n, p.property n⟩ : ↥(J ^ n : Ideal A)) :=
-      Subtype.ext (by simp [Polynomial.coeff_smul])
+      Subtype.ext (by simp)
     rw [heq, map_smul]
     congr 1
 
@@ -248,7 +248,7 @@ public lemma reesLinearMap_monomial (J : Ideal A) (φ : Fin r → J →ₗ[A] A)
       degreeMap J φ i ⟨(Polynomial.monomial n a).coeff i, hcoeff i⟩) =
         degreeMap J φ n ⟨a, ha⟩
     rw [Polynomial.natDegree_monomial_eq n hzero, Finset.sum_eq_single n]
-    · simp [Polynomial.coeff_monomial_same]
+    · simp
     · intro b _ hbn
       have h0 : (⟨(Polynomial.monomial n a).coeff b, hcoeff b⟩ : ↥(J ^ b : Ideal A)) = 0 :=
         Subtype.ext (by simp [Polynomial.coeff_monomial, Ne.symm hbn])
@@ -324,7 +324,7 @@ public theorem extendLinearMaps_homogeneous (J : Ideal A) (φ : Fin r → J →�
   have hcoeff : p.val.coeff n ∈ J ^ n := p.property n
   have hpeq : p = ⟨Polynomial.monomial n (p.val.coeff n),
       reesAlgebra.monomial_mem.mpr hcoeff⟩ := by
-    refine Subtype.ext (Polynomial.ext fun k => ?_)
+    refine Subtype.ext (AddMonoidAlgebra.ext <| Finsupp.ext fun k => ?_)
     by_cases hk : k = n
     · subst k
       simp

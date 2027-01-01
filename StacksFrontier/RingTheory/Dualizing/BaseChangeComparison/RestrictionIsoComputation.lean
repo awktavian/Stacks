@@ -83,7 +83,7 @@ theorem restrictionBaseChangeIsoGeneral_inv_eq :
         (algebraMap A (TensorProduct R A R')) (algebraMap R' (TensorProduct R A R'))
         ((IsScalarTower.algebraMap_eq R A (TensorProduct R A R')).symm.trans
           (IsScalarTower.algebraMap_eq R R' (TensorProduct R A R')))
-        baseChangeR baseChangeA comparisonR comparisonA).2.1 :=
+        baseChangeR baseChangeA comparisonR comparisonA).2.val :=
   rfl
 
 /-- For every cochain complex `K` of `A`-modules, composing the inverse of

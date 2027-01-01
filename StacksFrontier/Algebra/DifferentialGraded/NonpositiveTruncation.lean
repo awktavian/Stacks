@@ -267,11 +267,11 @@ because the differential of a closed degree-`0` morphism is zero and the differe
 zero. -/
 def nonpositiveHomDifferential (C : DGCategory.{w, v, u} R) {x y : C.Obj} {n : ℤ}
     (f : nonpositiveHom C x y n) : nonpositiveHom C x y (n + 1) :=
-  ⟨C.d f.1, by
-    refine ⟨fun hn => ?_, fun _ => C.d_d f.1⟩
+  ⟨C.d f.val, by
+    refine ⟨fun hn => ?_, fun _ => C.d_d f.val⟩
     by_cases h : n = 0
-    · exact f.2.2 h
-    · rw [f.2.1 (by omega), C.d_zero]⟩
+    · exact f.property.2 h
+    · rw [f.property.1 (by omega), C.d_zero]⟩
 
 /-- Composition in the truncation: composition in `C`, which lands in the truncation because a
 composite with a factor of positive degree has a zero factor, and a composite of two closed
@@ -279,16 +279,16 @@ degree-`0` morphisms is closed by the Leibniz rule. -/
 def nonpositiveHomComp (C : DGCategory.{w, v, u} R) {x y z : C.Obj} {m n k : ℤ}
     (h : m + n = k) (g : nonpositiveHom C y z m) (f : nonpositiveHom C x y n) :
     nonpositiveHom C x z k :=
-  ⟨C.comp h g.1 f.1, by
+  ⟨C.comp h g.val f.val, by
     refine ⟨fun hk => ?_, fun hk => ?_⟩
     · by_cases hm : 0 < m
-      · rw [g.2.1 hm, C.comp_zero_left]
-      · rw [f.2.1 (by omega), C.comp_zero_right]
+      · rw [g.property.1 hm, C.comp_zero_left]
+      · rw [f.property.1 (by omega), C.comp_zero_right]
     · by_cases hm : 0 < m
-      · rw [g.2.1 hm, C.comp_zero_left, C.d_zero]
+      · rw [g.property.1 hm, C.comp_zero_left, C.d_zero]
       by_cases hn : 0 < n
-      · rw [f.2.1 hn, C.comp_zero_right, C.d_zero]
-      rw [C.leibniz, g.2.2 (by omega), f.2.2 (by omega), C.comp_zero_left,
+      · rw [f.property.1 hn, C.comp_zero_right, C.d_zero]
+      rw [C.leibniz, g.property.2 (by omega), f.property.2 (by omega), C.comp_zero_left,
         C.comp_zero_right, smul_zero, add_zero]⟩
 
 /-- **The degree-`≤ 0` truncation `C^{≤0}` of a differential graded category `C`.** It has the
@@ -303,19 +303,19 @@ def nonpositive (C : DGCategory.{w, v, u} R) : DGCategory.{w, v, u} R where
   addCommGroup _ _ _ := inferInstance
   module _ _ _ := inferInstance
   d := nonpositiveHomDifferential C
-  d_add f g := Subtype.ext (C.d_add f.1 g.1)
-  d_smul r f := Subtype.ext (C.d_smul r f.1)
-  d_d f := Subtype.ext (C.d_d f.1)
+  d_add f g := Subtype.ext (C.d_add f.val g.val)
+  d_smul r f := Subtype.ext (C.d_smul r f.val)
+  d_d f := Subtype.ext (C.d_d f.val)
   comp := nonpositiveHomComp C
-  comp_add_left h g₁ g₂ f := Subtype.ext (C.comp_add_left h g₁.1 g₂.1 f.1)
-  comp_add_right h g f₁ f₂ := Subtype.ext (C.comp_add_right h g.1 f₁.1 f₂.1)
-  comp_smul_left h r g f := Subtype.ext (C.comp_smul_left h r g.1 f.1)
-  comp_smul_right h r g f := Subtype.ext (C.comp_smul_right h r g.1 f.1)
-  leibniz h g f := Subtype.ext (C.leibniz h g.1 f.1)
-  assoc h₁ h₂ h₃ h₄ e g f := Subtype.ext (C.assoc h₁ h₂ h₃ h₄ e.1 g.1 f.1)
+  comp_add_left h g₁ g₂ f := Subtype.ext (C.comp_add_left h g₁.val g₂.val f.val)
+  comp_add_right h g f₁ f₂ := Subtype.ext (C.comp_add_right h g.val f₁.val f₂.val)
+  comp_smul_left h r g f := Subtype.ext (C.comp_smul_left h r g.val f.val)
+  comp_smul_right h r g f := Subtype.ext (C.comp_smul_right h r g.val f.val)
+  leibniz h g f := Subtype.ext (C.leibniz h g.val f.val)
+  assoc h₁ h₂ h₃ h₄ e g f := Subtype.ext (C.assoc h₁ h₂ h₃ h₄ e.val g.val f.val)
   id x := ⟨C.id x, fun h => absurd h (lt_irrefl 0), fun _ => C.d_id x⟩
-  id_comp f := Subtype.ext (C.id_comp f.1)
-  comp_id f := Subtype.ext (C.comp_id f.1)
+  id_comp f := Subtype.ext (C.id_comp f.val)
+  comp_id f := Subtype.ext (C.comp_id f.val)
   d_id x := Subtype.ext (C.d_id x)
 
 /-- **The inclusion `C^{≤0} → C`**, a functor of differential graded categories: the identity on
@@ -323,7 +323,7 @@ objects and the inclusion of submodules on morphisms. Every compatibility holds 
 definition. -/
 def nonpositiveInclusion (C : DGCategory.{w, v, u} R) : DGFunctor (nonpositive C) C where
   obj x := x
-  map f := f.1
+  map f := f.val
   map_add _ _ := rfl
   map_smul _ _ := rfl
   map_d _ := rfl
@@ -409,7 +409,85 @@ theorem nonpositive_grading_eq_bot (C : DGCategory.{w, v, u} R) (x : C.Obj) (n :
     (hn : 0 < n) : (homRepresentation (nonpositive C) x).algebra.grading n = ⊥ :=
   (Submodule.eq_bot_iff _).mpr fun a ha => congrArg Subtype.val
     (((homRepresentation (nonpositive C) x).algebraHom n).map_eq_zero_iff.mp
-      (Subtype.ext (((homRepresentation (nonpositive C) x).algebraHom n ⟨a, ha⟩).2.1 hn)))
+      (Subtype.ext (((homRepresentation (nonpositive C) x).algebraHom n ⟨a, ha⟩).property.1 hn)))
+
+/-- **The quasi-isomorphism `End_{C^{≤0}}(x) → End_C(x)`, with its formula.** The homomorphism of
+`DGCategory.exists_hom_nonpositive_bijective_cohomologyMap` is the inclusion: under the
+identifications of the two endomorphism algebras with the homogeneous endomorphisms of `x` it
+sends a morphism of the truncation to itself. -/
+theorem exists_hom_nonpositive_bijective_cohomologyMap_algebraHom (C : DGCategory.{w, v, u} R)
+    (x : C.Obj) (H : HomRepresentation C x)
+    (hpos : ∀ n : ℤ, 0 < n → ∀ a : H.algebra.grading n, H.algebra.d a = 0 →
+      ∃ c : H.algebra.grading (n - 1), (a : H.algebra.A) = H.algebra.d c) :
+    ∃ φ : (homRepresentation (nonpositive C) x).algebra.Hom H.algebra,
+      (∀ k : ℤ, Function.Bijective (φ.cohomologyMap k)) ∧
+        ∀ (n : ℤ) (a : (homRepresentation (nonpositive C) x).algebra.grading n),
+          H.algebraHom n ⟨φ.toAlgebraHom a, φ.map_grading n a a.property⟩ =
+            ((homRepresentation (nonpositive C) x).algebraHom n a).val := by
+  set S := homRepresentation (nonpositive C) x with hS
+  obtain ⟨φ, hφ⟩ := exists_hom_algebra_of_dgFunctor (nonpositiveInclusion C) S H
+  refine ⟨φ, ?_, hφ⟩
+  -- `φ` is injective in every degree, since it is `F` read through two linear equivalences.
+  have hinj (n : ℤ) (a b : S.algebra.grading n)
+      (hab : φ.toAlgebraHom a = φ.toAlgebraHom b) : a = b := by
+    have he : (⟨φ.toAlgebraHom a, φ.map_grading n a a.property⟩ : H.algebra.grading n) =
+        ⟨φ.toAlgebraHom b, φ.map_grading n b b.property⟩ := Subtype.ext hab
+    exact (S.algebraHom n).injective
+      (Subtype.ext ((hφ n a).symm.trans ((congrArg (H.algebraHom n) he).trans (hφ n b))))
+  -- A homogeneous element of `E` satisfying the truncation's condition is in the image of `φ`.
+  have hlift (n : ℤ) (a : H.algebra.grading n)
+      (hg : (0 < n → H.algebraHom n a = 0) ∧ (n = 0 → C.d (H.algebraHom n a) = 0)) :
+      ∃ b : S.algebra.grading n, φ.toAlgebraHom b = a := by
+    refine ⟨(S.algebraHom n).symm ⟨H.algebraHom n a, hg⟩, ?_⟩
+    have hh := hφ n ((S.algebraHom n).symm ⟨H.algebraHom n a, hg⟩)
+    rw [LinearEquiv.apply_symm_apply] at hh
+    exact congrArg Subtype.val ((H.algebraHom n).injective hh)
+  -- A closed homogeneous element of `E` of degree `≤ 0` satisfies the truncation's condition.
+  have hclosed (n : ℤ) (a : H.algebra.grading n) (ha : H.algebra.d a = 0) :
+      C.d (H.algebraHom n a) = 0 := by
+    rw [← H.algebra_d]
+    have h : (⟨H.algebra.d a, H.algebra.d_mem n a a.property⟩ :
+        H.algebra.grading (n + 1)) = 0 := Subtype.ext ha
+    rw [h, map_zero]
+  refine fun k => ⟨?_, ?_⟩
+  · intro X Y hXY
+    induction X using Quotient.ind with | _ a => ?_
+    induction Y using Quotient.ind with | _ b => ?_
+    rw [DifferentialGradedAlgebra.Hom.cohomologyMap_mk,
+      DifferentialGradedAlgebra.Hom.cohomologyMap_mk] at hXY
+    obtain ⟨c, hc⟩ := Quotient.exact hXY
+    rw [DifferentialGradedAlgebra.Hom.cocycleMap_val,
+      DifferentialGradedAlgebra.Hom.cocycleMap_val] at hc
+    by_cases hk : 0 < k
+    · refine Quotient.sound ⟨0, ?_⟩
+      have hab (y : S.algebra.Cocycle k) : (y.val : S.algebra.A) = 0 :=
+        S.algebra.coe_eq_zero_of_grading_eq_bot (nonpositive_grading_eq_bot C x k hk) y.val
+      rw [hab a, hab b, sub_self, Submodule.coe_zero, map_zero]
+    · obtain ⟨e, he⟩ := hlift (k - 1) c ⟨fun h => absurd (by omega : 0 < k) hk,
+        fun h => absurd (by omega : 0 < k) hk⟩
+      refine Quotient.sound ⟨e, ?_⟩
+      refine congrArg Subtype.val (hinj k (a.val - b.val)
+        ⟨S.algebra.d e, by simpa using S.algebra.d_mem (k - 1) e e.property⟩ ?_)
+      change φ.toAlgebraHom ((a.val : S.algebra.A) - b.val) = φ.toAlgebraHom (S.algebra.d e)
+      rw [map_sub, φ.map_d, he]
+      exact hc
+  · intro X
+    induction X using Quotient.ind with | _ a => ?_
+    by_cases hk : 0 < k
+    · obtain ⟨c, hc⟩ := hpos k hk a.val a.property
+      refine ⟨Quotient.mk _ ⟨0, by rw [Submodule.coe_zero, map_zero]⟩,
+        Quotient.sound ⟨-c, ?_⟩⟩
+      rw [DifferentialGradedAlgebra.Hom.cocycleMap_val, Submodule.coe_zero, map_zero, zero_sub,
+        Submodule.coe_neg, map_neg, hc]
+    · obtain ⟨b, hb⟩ := hlift k a.val ⟨fun h => absurd h hk, fun _ => hclosed k a.val a.property⟩
+      have hdb : S.algebra.d b = 0 := by
+        refine congrArg Subtype.val (hinj (k + 1)
+          ⟨S.algebra.d b, S.algebra.d_mem k b b.property⟩ 0 ?_)
+        change φ.toAlgebraHom (S.algebra.d b) = φ.toAlgebraHom ((0 : S.algebra.grading (k + 1)))
+        rw [φ.map_d, hb, a.property, Submodule.coe_zero, map_zero]
+      refine ⟨Quotient.mk _ ⟨b, hdb⟩, Quotient.sound ⟨0, ?_⟩⟩
+      rw [DifferentialGradedAlgebra.Hom.cocycleMap_val, hb, sub_self, Submodule.coe_zero,
+        map_zero]
 
 /-- **The quasi-isomorphism `End_{C^{≤0}}(x) → End_C(x)`.** Let `C` be a differential graded
 category over `R`, let `x` be an object of `C` and let `H` present the endomorphism differential
@@ -435,70 +513,8 @@ theorem exists_hom_nonpositive_bijective_cohomologyMap (C : DGCategory.{w, v, u}
     (hpos : ∀ n : ℤ, 0 < n → ∀ a : H.algebra.grading n, H.algebra.d a = 0 →
       ∃ c : H.algebra.grading (n - 1), (a : H.algebra.A) = H.algebra.d c) :
     ∃ φ : (homRepresentation (nonpositive C) x).algebra.Hom H.algebra,
-      ∀ k : ℤ, Function.Bijective (φ.cohomologyMap k) := by
-  set S := homRepresentation (nonpositive C) x with hS
-  obtain ⟨φ, hφ⟩ := exists_hom_algebra_of_dgFunctor (nonpositiveInclusion C) S H
-  -- `φ` is injective in every degree, since it is `F` read through two linear equivalences.
-  have hinj (n : ℤ) (a b : S.algebra.grading n)
-      (hab : φ.toAlgebraHom a = φ.toAlgebraHom b) : a = b := by
-    have he : (⟨φ.toAlgebraHom a, φ.map_grading n a a.property⟩ : H.algebra.grading n) =
-        ⟨φ.toAlgebraHom b, φ.map_grading n b b.property⟩ := Subtype.ext hab
-    exact (S.algebraHom n).injective
-      (Subtype.ext ((hφ n a).symm.trans ((congrArg (H.algebraHom n) he).trans (hφ n b))))
-  -- A homogeneous element of `E` satisfying the truncation's condition is in the image of `φ`.
-  have hlift (n : ℤ) (a : H.algebra.grading n)
-      (hg : (0 < n → H.algebraHom n a = 0) ∧ (n = 0 → C.d (H.algebraHom n a) = 0)) :
-      ∃ b : S.algebra.grading n, φ.toAlgebraHom b = a := by
-    refine ⟨(S.algebraHom n).symm ⟨H.algebraHom n a, hg⟩, ?_⟩
-    have hh := hφ n ((S.algebraHom n).symm ⟨H.algebraHom n a, hg⟩)
-    rw [LinearEquiv.apply_symm_apply] at hh
-    exact congrArg Subtype.val ((H.algebraHom n).injective hh)
-  -- A closed homogeneous element of `E` of degree `≤ 0` satisfies the truncation's condition.
-  have hclosed (n : ℤ) (a : H.algebra.grading n) (ha : H.algebra.d a = 0) :
-      C.d (H.algebraHom n a) = 0 := by
-    rw [← H.algebra_d]
-    have h : (⟨H.algebra.d a, H.algebra.d_mem n a a.property⟩ :
-        H.algebra.grading (n + 1)) = 0 := Subtype.ext ha
-    rw [h, map_zero]
-  refine ⟨φ, fun k => ⟨?_, ?_⟩⟩
-  · intro X Y hXY
-    induction X using Quotient.ind with | _ a => ?_
-    induction Y using Quotient.ind with | _ b => ?_
-    rw [DifferentialGradedAlgebra.Hom.cohomologyMap_mk,
-      DifferentialGradedAlgebra.Hom.cohomologyMap_mk] at hXY
-    obtain ⟨c, hc⟩ := Quotient.exact hXY
-    rw [DifferentialGradedAlgebra.Hom.cocycleMap_val,
-      DifferentialGradedAlgebra.Hom.cocycleMap_val] at hc
-    by_cases hk : 0 < k
-    · refine Quotient.sound ⟨0, ?_⟩
-      have hab (y : S.algebra.Cocycle k) : (y.1 : S.algebra.A) = 0 :=
-        S.algebra.coe_eq_zero_of_grading_eq_bot (nonpositive_grading_eq_bot C x k hk) y.1
-      rw [hab a, hab b, sub_self, Submodule.coe_zero, map_zero]
-    · obtain ⟨e, he⟩ := hlift (k - 1) c ⟨fun h => absurd (by omega : 0 < k) hk,
-        fun h => absurd (by omega : 0 < k) hk⟩
-      refine Quotient.sound ⟨e, ?_⟩
-      refine congrArg Subtype.val (hinj k (a.1 - b.1)
-        ⟨S.algebra.d e, by simpa using S.algebra.d_mem (k - 1) e e.property⟩ ?_)
-      change φ.toAlgebraHom ((a.1 : S.algebra.A) - b.1) = φ.toAlgebraHom (S.algebra.d e)
-      rw [map_sub, φ.map_d, he]
-      exact hc
-  · intro X
-    induction X using Quotient.ind with | _ a => ?_
-    by_cases hk : 0 < k
-    · obtain ⟨c, hc⟩ := hpos k hk a.1 a.2
-      refine ⟨Quotient.mk _ ⟨0, by rw [Submodule.coe_zero, map_zero]⟩,
-        Quotient.sound ⟨-c, ?_⟩⟩
-      rw [DifferentialGradedAlgebra.Hom.cocycleMap_val, Submodule.coe_zero, map_zero, zero_sub,
-        Submodule.coe_neg, map_neg, hc]
-    · obtain ⟨b, hb⟩ := hlift k a.1 ⟨fun h => absurd h hk, fun _ => hclosed k a.1 a.2⟩
-      have hdb : S.algebra.d b = 0 := by
-        refine congrArg Subtype.val (hinj (k + 1)
-          ⟨S.algebra.d b, S.algebra.d_mem k b b.property⟩ 0 ?_)
-        change φ.toAlgebraHom (S.algebra.d b) = φ.toAlgebraHom ((0 : S.algebra.grading (k + 1)))
-        rw [φ.map_d, hb, a.2, Submodule.coe_zero, map_zero]
-      refine ⟨Quotient.mk _ ⟨b, hdb⟩, Quotient.sound ⟨0, ?_⟩⟩
-      rw [DifferentialGradedAlgebra.Hom.cocycleMap_val, hb, sub_self, Submodule.coe_zero,
-        map_zero]
+      ∀ k : ℤ, Function.Bijective (φ.cohomologyMap k) :=
+  (exists_hom_nonpositive_bijective_cohomologyMap_algebraHom C x H hpos).imp fun _ h => h.1
 
 end DGCategory
 

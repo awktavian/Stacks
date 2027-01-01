@@ -78,14 +78,14 @@ def isSolutionMapEquiv :
 @[simp]
 theorem isSolutionMapEquiv_apply_coe
     (a : {a : Fin n → A' // IsSolution (fun j => MvPolynomial.map φ (P j)) g a}) :
-    (isSolutionMapEquiv P φ g a).1 = a.1 :=
+    (isSolutionMapEquiv P φ g a).val = a.val :=
   rfl
 
 /-- The inverse of `MvPolynomial.isSolutionMapEquiv` is the identity on the underlying tuple. -/
 @[simp]
 theorem isSolutionMapEquiv_symm_apply_coe
     (a : {a : Fin n → A' // IsSolution P (g.comp φ) a}) :
-    ((isSolutionMapEquiv P φ g).symm a).1 = a.1 :=
+    ((isSolutionMapEquiv P φ g).symm a).val = a.val :=
   rfl
 
 /-- **The base change of a standard presentation has the expected points.** The ring maps
@@ -108,10 +108,10 @@ variables. -/
 @[simp]
 theorem homOverMapCoeffEquiv_apply_apply_mk
     (ψ : HomOver (fun j => MvPolynomial.map φ (P j)) g) (p : MvPolynomial (Fin n) R) :
-    (homOverMapCoeffEquiv P φ g ψ).1
+    (homOverMapCoeffEquiv P φ g ψ).val
         (Ideal.Quotient.mk (Ideal.span (Set.range P)) p) =
       MvPolynomial.eval₂Hom (g.comp φ)
-        (fun i => ψ.1 (Ideal.Quotient.mk
+        (fun i => ψ.val (Ideal.Quotient.mk
           (Ideal.span (Set.range fun j => MvPolynomial.map φ (P j))) (MvPolynomial.X i))) p :=
   homOverOfSolution_apply_mk _ _ p
 
@@ -121,9 +121,9 @@ variable where that point sends it: the identification of
 @[simp]
 theorem homOverMapCoeffEquiv_apply_X
     (ψ : HomOver (fun j => MvPolynomial.map φ (P j)) g) (i : Fin n) :
-    (homOverMapCoeffEquiv P φ g ψ).1
+    (homOverMapCoeffEquiv P φ g ψ).val
         (Ideal.Quotient.mk (Ideal.span (Set.range P)) (MvPolynomial.X i)) =
-      ψ.1 (Ideal.Quotient.mk
+      ψ.val (Ideal.Quotient.mk
         (Ideal.span (Set.range fun j => MvPolynomial.map φ (P j))) (MvPolynomial.X i)) := by
   rw [homOverMapCoeffEquiv_apply_apply_mk, MvPolynomial.eval₂Hom_X']
 

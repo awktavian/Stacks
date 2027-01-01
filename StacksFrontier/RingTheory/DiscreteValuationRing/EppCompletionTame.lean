@@ -349,7 +349,7 @@ theorem exists_finite_extension_isWeakSolution_of_tame_or_charZero_of_isDVR
     [IsScalarTower A B L] [IsScalarTower A K L]
     (htame : ringChar (ResidueField A) = 0 ∨
       Nat.Coprime (ringChar (ResidueField A)) (ramificationIndex A B) ∧
-        Algebra.IsSeparableExtension (ResidueField A) (ResidueField B)) :
+        Algebra.IsTranscendentalSeparable (ResidueField A) (ResidueField B)) :
     ∃ (K₁ : Type uK) (_ : Field K₁) (_ : Algebra K K₁) (_ : Algebra A K₁)
       (_ : IsScalarTower A K K₁) (_ : Module.Finite K K₁) (_ : Algebra.IsSeparable K K₁),
       ∃ D : IntegralClosureBaseChange.{uA, uB, uK, uL, uK, max uL uK, uK, max uL uK} A B K L K₁,

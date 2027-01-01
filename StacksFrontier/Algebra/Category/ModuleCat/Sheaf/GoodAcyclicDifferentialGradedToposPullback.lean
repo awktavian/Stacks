@@ -28,7 +28,7 @@ every one of them. Goodness is `SheafOfModules.IsGoodToposBaseChange`, the defin
 * `SheafOfModules.DifferentialGradedModule.acyclic_and_isGood_toposPullbackModule`: the case
   `A' = f^*A`, `φ` the identity, for the pullback `f^*P = toposPullbackModule f P` itself.
 
-The registered forms are at ringed topoi `RingedTopos.{u, u, u}`, where every instance the
+The registered forms are at ringed topoi `RingedSite.{u, u, u}`, where every instance the
 constructions need is found; `..._of_univ` are the same statements at the general universes.
 
 ## Implementation notes
@@ -56,13 +56,13 @@ universe v₁ u₁ v₂ u₂
 
 namespace SheafOfModules.DifferentialGradedModule
 
-variable {Y : AlgebraicGeometry.RingedTopos.{v₂, u₂, max u₁ v₁}}
+variable {Y : AlgebraicGeometry.RingedSite.{u₂, v₂, max u₁ v₁}}
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{max u₁ v₁} RingCat.{max u₁ v₁})]
   [Y.J.HasSheafCompose (CategoryTheory.forget RingCat.{max u₁ v₁})]
   [Y.J.HasSheafCompose (CategoryTheory.forget AddCommGrpCat.{max u₁ v₁})]
   [Y.J.WEqualsLocallyBijective AddCommGrpCat.{max u₁ v₁}]
   [HasSheafify Y.J AddCommGrpCat.{max u₁ v₁}] [HasSheafify Y.J (Type (max u₁ v₁))]
-  {X : AlgebraicGeometry.RingedTopos.{v₁, u₁, max u₁ v₁}}
+  {X : AlgebraicGeometry.RingedSite.{u₁, v₁, max u₁ v₁}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{max u₁ v₁} RingCat.{max u₁ v₁})]
   [X.J.HasSheafCompose (CategoryTheory.forget RingCat.{max u₁ v₁})]
   [X.J.HasSheafCompose (CategoryTheory.forget AddCommGrpCat.{max u₁ v₁})]
@@ -110,7 +110,7 @@ section Tag
 
 universe u
 
-attribute [local instance] AlgebraicGeometry.RingedTopos.hasSheafCompose_forget₂_ringCat
+attribute [local instance] AlgebraicGeometry.RingedSite.hasSheafCompose_forget₂_ringCat
 
 attribute [local instance] Stacks.TensorSheafWorld.monoidalCategory
 
@@ -120,7 +120,7 @@ differential graded left `A`-module `N` the tensor product `P ⊗_A N` is acycli
 
 Goodness is `SheafOfModules.IsGoodToposBaseChange`, the definition of Tag 0FSA. -/
 @[stacks 0FSI "part (1)"]
-theorem acyclic_dgTensor_of_isGood_of_acyclic_topos {Y : AlgebraicGeometry.RingedTopos.{u, u, u}}
+theorem acyclic_dgTensor_of_isGood_of_acyclic_topos {Y : AlgebraicGeometry.RingedSite.{u, u, u}}
     {A : DifferentialGradedAlgebra.{u, u} (toRingCat Y.J Y.O)}
     {P : DifferentialGradedModule.{u, u, u} A} (good : IsGoodToposBaseChange.{u, u, u} P)
     (acyclic : P.complex.Acyclic) (N : LeftDifferentialGradedModule.{u, u, u} A) :
@@ -139,7 +139,7 @@ acyclic and good, goodness being `SheafOfModules.IsGoodToposBaseChange`, the def
 Tag 0FSA. -/
 @[stacks 0FSI "part (2)"]
 theorem exists_toposCorepresentableBy_and_acyclic_and_isGood
-    {X Y : AlgebraicGeometry.RingedTopos.{u, u, u}}
+    {X Y : AlgebraicGeometry.RingedSite.{u, u, u}}
     {A : DifferentialGradedAlgebra.{u, u} (toRingCat Y.J Y.O)}
     {P : DifferentialGradedModule.{u, u, u} A} (good : IsGoodToposBaseChange.{u, u, u} P)
     (acyclic : P.complex.Acyclic) (f : RingedToposHom X Y)
@@ -157,7 +157,7 @@ theorem exists_toposCorepresentableBy_and_acyclic_and_isGood
 
 /-- **The pullback `f^*P` of a good acyclic module is acyclic and good**, at the universal base
 change `(f, f^*A, η)`. -/
-theorem acyclic_and_isGood_toposPullbackModule {X Y : AlgebraicGeometry.RingedTopos.{u, u, u}}
+theorem acyclic_and_isGood_toposPullbackModule {X Y : AlgebraicGeometry.RingedSite.{u, u, u}}
     {A : DifferentialGradedAlgebra.{u, u} (toRingCat Y.J Y.O)}
     {P : DifferentialGradedModule.{u, u, u} A} (good : IsGoodToposBaseChange.{u, u, u} P)
     (acyclic : P.complex.Acyclic) (f : RingedToposHom X Y) :

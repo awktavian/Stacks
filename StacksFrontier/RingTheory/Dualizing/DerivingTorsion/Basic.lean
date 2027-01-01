@@ -87,7 +87,7 @@ noncomputable def powerTorsionComplex (I : Ideal R)
     apply LinearMap.ext
     intro x
     apply Subtype.ext
-    change (J.d i j).hom x.1 = 0
+    change (J.d i j).hom x.val = 0
     rw [J.shape i j hij]
     rfl
   d_comp_d' i j k hij hjk := by
@@ -95,7 +95,7 @@ noncomputable def powerTorsionComplex (I : Ideal R)
     apply LinearMap.ext
     intro x
     apply Subtype.ext
-    change ((J.d i j ≫ J.d j k).hom : J.X i → J.X k) x.1 = 0
+    change ((J.d i j ≫ J.d j k).hom : J.X i → J.X k) x.val = 0
     rw [J.d_comp_d]
     rfl
 

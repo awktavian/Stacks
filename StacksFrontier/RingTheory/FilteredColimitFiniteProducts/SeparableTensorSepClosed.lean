@@ -105,7 +105,7 @@ private noncomputable def baseChangeCommAlgCat : CommAlgCat.{u} F ⥤ CommAlgCat
 /-- The diagram of the finite subextensions of `L / F` as `F`-algebras, with the inclusions
 between them. -/
 private def subextensionAlgDiagram : FExt F L ⥤ CommAlgCat.{u} F where
-  obj E := CommAlgCat.of F E.1
+  obj E := CommAlgCat.of F E.val
   map {_ _} h := CommAlgCat.ofHom (IntermediateField.inclusion (leOfHom h))
   map_id _ := by ext x; rfl
   map_comp _ _ := by ext x; rfl
@@ -114,7 +114,7 @@ private def subextensionAlgDiagram : FExt F L ⥤ CommAlgCat.{u} F where
 private def subextensionAlgCocone : Cocone (subextensionAlgDiagram F L) where
   pt := CommAlgCat.of F L
   ι :=
-    { app := fun E => CommAlgCat.ofHom E.1.val
+    { app := fun E => CommAlgCat.ofHom E.val.val
       naturality := by intro E E' h; ext x; rfl }
 
 /-- The diagram `E ↦ C ⊗[F] E` over the finite subextensions of `L / F`. -/
@@ -136,28 +136,29 @@ private noncomputable def isColimitTensorSubextensionCocone [Algebra.IsAlgebraic
   refine IsColimit.ofExistsUnique fun s => ?_
   let : Algebra F s.pt := ((algebraMap C s.pt).comp (algebraMap F C)).toAlgebra
   have : IsScalarTower F C s.pt := IsScalarTower.of_algebraMap_eq fun _ => rfl
-  have hdir : Directed (· ≤ ·) (fun E : FExt F L => E.1.toSubalgebra) :=
+  have hdir : Directed (· ≤ ·) (fun E : FExt F L => E.val.toSubalgebra) :=
     Monotone.directed_le fun _ _ h => IntermediateField.toSubalgebra_le_toSubalgebra.2 h
-  let leg : ∀ E : FExt F L, E.1.toSubalgebra →ₐ[F] s.pt :=
-    fun E => (AlgHom.liftEquiv F C E.1 s.pt).symm (s.ι.app E).hom
-  have hcompat : ∀ (E E' : FExt F L) (h : E.1.toSubalgebra ≤ E'.1.toSubalgebra),
+  let leg : ∀ E : FExt F L, E.val.toSubalgebra →ₐ[F] s.pt :=
+    fun E => (AlgHom.liftEquiv F C E.val s.pt).symm (s.ι.app E).hom
+  have hcompat : ∀ (E E' : FExt F L) (h : E.val.toSubalgebra ≤ E'.val.toSubalgebra),
       leg E = (leg E').comp (Subalgebra.inclusion h) := by
     intro E E' h
     refine AlgHom.ext fun x => ?_
     exact (ConcreteCategory.congr_hom
       (s.w (homOfLE (IntermediateField.toSubalgebra_le_toSubalgebra.1 h) : E ⟶ E'))
       ((1 : C) ⊗ₜ[F] x)).symm
-  have htop : (⊤ : Subalgebra F L) ≤ ⨆ E : FExt F L, E.1.toSubalgebra := fun x _ =>
-    le_iSup (fun E : FExt F L => E.1.toSubalgebra) (fextStage x)
+  have htop : (⊤ : Subalgebra F L) ≤ ⨆ E : FExt F L, E.val.toSubalgebra := fun x _ =>
+    le_iSup (fun E : FExt F L => E.val.toSubalgebra) (fextStage x)
       (IntermediateField.mem_adjoin_simple_self F x)
   let g : L →ₐ[F] s.pt :=
-    (Subalgebra.iSupLift (fun E : FExt F L => E.1.toSubalgebra) hdir leg hcompat ⊤ htop).comp
+    (Subalgebra.iSupLift (fun E : FExt F L => E.val.toSubalgebra) hdir leg hcompat ⊤ htop).comp
       Subalgebra.topEquiv.symm.toAlgHom
-  have hg : ∀ (E : FExt F L) (x : E.1),
+  have hg : ∀ (E : FExt F L) (x : E.val),
       g (x : L) = (s.ι.app E).hom ((1 : C) ⊗ₜ[F] x) := fun E x =>
-    Subalgebra.iSupLift_mk (K := fun E : FExt F L => E.1.toSubalgebra) (dir := hdir)
+    Subalgebra.iSupLift_mk (K := fun E : FExt F L => E.val.toSubalgebra) (dir := hdir)
       (f := leg) (hf := hcompat) (T := ⊤) x trivial
-  have hfac : ∀ (E : FExt F L) (x : E.1), (AlgHom.liftEquiv F C L s.pt g) ((1 : C) ⊗ₜ[F] (x : L)) =
+  have hfac : ∀ (E : FExt F L) (x : E.val),
+      (AlgHom.liftEquiv F C L s.pt g) ((1 : C) ⊗ₜ[F] (x : L)) =
       (s.ι.app E).hom ((1 : C) ⊗ₜ[F] x) := fun E x => by simpa using hg E x
   refine ⟨CommAlgCat.ofHom (AlgHom.liftEquiv F C L s.pt g), fun E => ?_, ?_⟩
   · exact CommAlgCat.hom_ext (Algebra.TensorProduct.ext_ring (AlgHom.ext (hfac E)))
@@ -188,9 +189,9 @@ theorem isFilteredColimitOfFiniteProducts_tensorProduct_of_isSeparable
   refine ⟨FExt F L, inferInstance, inferInstance, tensorSubextensionDiagram F L C,
     tensorSubextensionCocone F L C, ⟨isColimitTensorSubextensionCocone F L C⟩, ⟨Iso.refl _⟩,
     fun E => ?_⟩
-  have : FiniteDimensional F E.1 := E.2
-  have : Algebra.Etale C (C ⊗[F] E.1) := etale_tensor_subextension F L C E.1
-  obtain ⟨n, ⟨e⟩⟩ := exists_algEquiv_fun_fin C (C ⊗[F] E.1)
+  have : FiniteDimensional F E.val := E.property
+  have : Algebra.Etale C (C ⊗[F] E.val) := etale_tensor_subextension F L C E.val
+  obtain ⟨n, ⟨e⟩⟩ := exists_algEquiv_fun_fin C (C ⊗[F] E.val)
   exact ⟨n, ⟨CommAlgCat.isoMk e⟩⟩
 
 end AlgebraicGeometry

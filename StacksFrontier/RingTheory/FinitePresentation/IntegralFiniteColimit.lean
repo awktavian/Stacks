@@ -95,7 +95,7 @@ instance : Nonempty (Index R A) := ⟨⟨∅, ∅⟩⟩
 instance : IsDirected (Index R A) (· ≤ ·) := by
   classical
   refine ⟨fun i j => ⟨⟨i.gens ∪ j.gens, i.rels ∪ j.rels⟩, ⟨?_, ?_⟩, ?_, ?_⟩⟩ <;>
-    simp [Finset.subset_union_left, Finset.subset_union_right]
+    simp
 
 variable (R A) in
 /-- A monic polynomial over `R` annihilating a given element of an integral algebra. -/
@@ -132,24 +132,24 @@ noncomputable def evalPoly (i : Index R A) : Poly i →ₐ[R] A :=
 /-- The inclusion of the polynomial ring on the generators of one index into that of a larger
 index. -/
 noncomputable def renameLE {i j : Index R A} (h : i ≤ j) : Poly i →ₐ[R] Poly j :=
-  MvPolynomial.rename fun x => ⟨x.1, h.1 x.2⟩
+  MvPolynomial.rename fun x => ⟨x.val, h.1 x.property⟩
 
 omit [CommRing A] [Algebra R A] in
 /-- `Stacks.RingTheory.IntegralFiniteColimit.amb` sends the variable `X x` to `X x`. -/
 @[simp]
-theorem amb_X (i : Index R A) (x : ↥i.gens) : amb i (MvPolynomial.X x) = MvPolynomial.X x.1 := by
+theorem amb_X (i : Index R A) (x : ↥i.gens) : amb i (MvPolynomial.X x) = MvPolynomial.X x.val := by
   simp [amb]
 
 /-- `Stacks.RingTheory.IntegralFiniteColimit.evalPoly` sends the variable `X x` to `x`. -/
 @[simp]
-theorem evalPoly_X (i : Index R A) (x : ↥i.gens) : evalPoly i (MvPolynomial.X x) = x.1 := by
+theorem evalPoly_X (i : Index R A) (x : ↥i.gens) : evalPoly i (MvPolynomial.X x) = x.val := by
   simp [evalPoly]
 
 omit [CommRing A] [Algebra R A] in
 /-- `Stacks.RingTheory.IntegralFiniteColimit.renameLE` sends the variable `X x` to `X x`. -/
 @[simp]
 theorem renameLE_X {i j : Index R A} (h : i ≤ j) (x : ↥i.gens) :
-    renameLE h (MvPolynomial.X x) = MvPolynomial.X ⟨x.1, h.1 x.2⟩ := by
+    renameLE h (MvPolynomial.X x) = MvPolynomial.X ⟨x.val, h.1 x.property⟩ := by
   simp [renameLE]
 
 omit [CommRing A] [Algebra R A] in
@@ -174,7 +174,7 @@ variable [Algebra.IsIntegral R A]
 
 /-- The monic relation imposed on the generator `x`. -/
 noncomputable def monicRel (i : Index R A) (x : ↥i.gens) : Poly i :=
-  Polynomial.aeval (MvPolynomial.X x) (monicOf R A x.1)
+  Polynomial.aeval (MvPolynomial.X x) (monicOf R A x.val)
 
 /-- The monic relation of a generator vanishes in `A`. -/
 theorem evalPoly_monicRel (i : Index R A) (x : ↥i.gens) : evalPoly i (monicRel i x) = 0 := by
@@ -183,7 +183,7 @@ theorem evalPoly_monicRel (i : Index R A) (x : ↥i.gens) : evalPoly i (monicRel
 /-- `Stacks.RingTheory.IntegralFiniteColimit.renameLE` sends the monic relation of a generator
 to the monic relation of the same generator. -/
 theorem renameLE_monicRel {i j : Index R A} (h : i ≤ j) (x : ↥i.gens) :
-    renameLE h (monicRel i x) = monicRel j ⟨x.1, h.1 x.2⟩ := by
+    renameLE h (monicRel i x) = monicRel j ⟨x.val, h.1 x.property⟩ := by
   rw [monicRel, monicRel, ← Polynomial.aeval_algHom_apply, renameLE_X]
 
 /-- The relations of an index that are usable in its own polynomial ring: those polynomials in the
@@ -232,7 +232,7 @@ instance moduleFinite_stage (i : Index R A) : Module.Finite R (Stage i) := by
   have hint : ∀ x : ↥i.gens,
       IsIntegral R ((Ideal.Quotient.mkₐ R (relIdeal i)) (MvPolynomial.X x)) := by
     intro x
-    refine ⟨monicOf R A x.1, monicOf_monic x.1, ?_⟩
+    refine ⟨monicOf R A x.val, monicOf_monic x.val, ?_⟩
     rw [← Polynomial.aeval_def, Polynomial.aeval_algHom_apply]
     exact (Ideal.Quotient.eq_zero_iff_mem).2 (monicRel_mem_relIdeal i x)
   have htop : Algebra.adjoin R

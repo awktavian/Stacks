@@ -119,7 +119,7 @@ noncomputable def gradedJacobianTerm (grading : ℕ → Submodule k P) [GradedAl
   LinearMap.codRestrict (grading (e j))
     (LinearMap.mulRight k (aeval x (pderiv i (F j))) ∘ₗ
       (grading (d i)).subtype ∘ₗ LinearMap.proj i)
-    fun p => mul_aeval_pderiv_mem_grading grading hx (hF j) i (p i).2
+    fun p => mul_aeval_pderiv_mem_grading grading hx (hF j) i (p i).property
 
 /-- The underlying element of `gradedJacobianTerm grading hx F hF i j p` in `P` is
 `p_i · (∂F_j/∂X_i)(x)`. -/

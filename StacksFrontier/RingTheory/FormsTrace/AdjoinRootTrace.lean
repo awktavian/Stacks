@@ -337,7 +337,7 @@ theorem trace_root_pow_X_pow_sub_C {k : ℕ} (hk : 0 < k) (hkd : k ≤ d) :
       if k = d then (d : A) * a else 0 := by
   nontriviality A
   have hf := monic_X_pow_sub_C_of_pos hd a
-  have hdeg : (Polynomial.X ^ d - C a).natDegree = d := natDegree_X_pow_sub_C
+  have hdeg : (Polynomial.X ^ d - C a).natDegree = d := natDegree_X_pow_sub_C a
   split_ifs with hkd'
   · subst hkd'
     rw [root_pow_X_pow_sub_C, ← AdjoinRoot.algebraMap_eq,
@@ -353,8 +353,8 @@ theorem trace_root_pow_X_pow_sub_C {k : ℕ} (hk : 0 < k) (hkd : k ≤ d) :
           a • AdjoinRoot.root (Polynomial.X ^ d - C a) ^ (j + k - d) := by
         rw [← pow_add, show k + j = d + (j + k - d) by omega, pow_add, root_pow_X_pow_sub_C,
           Algebra.smul_def, AdjoinRoot.algebraMap_eq]
-      rw [hpow, map_smul, coeff_smul, coeff_modByMonicHom_root_pow_of_lt hf (by omega),
-        ite_eq_right (by omega), smul_zero]
+      rw [hpow, map_smul, AddMonoidAlgebra.coeff_smul_apply,
+        coeff_modByMonicHom_root_pow_of_lt hf (by omega), ite_eq_right (by omega), smul_zero]
 
 end PurePower
 

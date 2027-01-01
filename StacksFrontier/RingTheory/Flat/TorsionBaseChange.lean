@@ -58,7 +58,7 @@ public theorem exists_notMem_smul_eq_tmul_one {A M : Type*} [CommRing A] [AddCom
   | tmul m k =>
       obtain ⟨y, rfl⟩ := IsLocalRing.residue_surjective (R := Localization.AtPrime p) k
       obtain ⟨⟨x, t⟩, rfl⟩ := IsLocalization.mk'_surjective p.primeCompl y
-      refine ⟨t, t.2, x • m, ?_⟩
+      refine ⟨t, t.property, x • m, ?_⟩
       have hk : (t : A) • IsLocalRing.residue (Localization.AtPrime p)
           (IsLocalization.mk' (Localization.AtPrime p) x t) = algebraMap A p.ResidueField x := by
         rw [Algebra.smul_def, IsScalarTower.algebraMap_apply A (Localization.AtPrime p)
@@ -140,7 +140,7 @@ public theorem exists_ne_zero_forall_torsion_pow_smul_eq_zero
     · exact hc
   obtain ⟨s, hs⟩ := (IsLocalizedModule.eq_zero_iff
     (Algebra.algebraMapSubmonoid B (Submonoid.powers h)) ι).mp h0
-  obtain ⟨y, ⟨k, hk⟩, hys⟩ := s.2
+  obtain ⟨y, ⟨k, hk⟩, hys⟩ := s.property
   refine ⟨k, ?_⟩
   have hk' : h ^ k = y := hk
   have h1 : (algebraMap A B (h ^ k)) • n = 0 := by rw [hk', hys]; exact hs

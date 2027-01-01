@@ -49,7 +49,8 @@ variable {C : Type u} [Category.{v} C] (J : GrothendieckTopology C)
 /-- On underlying sheaves of sets the structure map of a change of coefficient rings is the map
 of coefficient sheaves itself. -/
 theorem forgetRing_map_coefficientMorphism_fSharp :
-    (⟨C, J, O⟩ : RingedTopos.{v, u, w}).forgetRing.map (coefficientMorphism J α).fSharp =
+    (RingedSite.forgetRing (⟨C, J, O⟩ : RingedSite.{u, v, w})).map
+        (coefficientMorphism J α).fSharp =
       (sheafCompose J (forget CommRingCat.{w})).map α :=
   (coefficientMorphism_fSharpInverseImageForget J α :)
 

@@ -55,7 +55,7 @@ theorem le_ker_mulN : N.map (algebraMap R B) ≤ LinearMap.ker (mulN N B) := by
   simp only [Ideal.mem_comap, LinearMap.mem_ker]
   ext n
   have hnx : (n : R) * x = 0 := by
-    have : (n : R) * x ∈ N ^ 2 := by rw [pow_two]; exact Ideal.mul_mem_mul n.2 hx
+    have : (n : R) * x ∈ N ^ 2 := by rw [pow_two]; exact Ideal.mul_mem_mul n.property hx
     rwa [hN] at this
   simp [Algebra.smul_def, ← map_mul, hnx]
 
@@ -140,7 +140,7 @@ theorem multT_mem (z : (B ⧸ N.map (algebraMap R B)) ⊗[R] N) :
   | tmul b n =>
     obtain ⟨b, rfl⟩ := Ideal.Quotient.mk_surjective b
     simp only [multT, TensorProduct.lift.tmul, multQ_mk, Algebra.smul_def]
-    exact Ideal.mul_mem_right _ _ (Ideal.mem_map_of_mem _ n.2)
+    exact Ideal.mul_mem_right _ _ (Ideal.mem_map_of_mem _ n.property)
   | add x y hx hy => rw [map_add]; exact add_mem hx hy
 
 end Basic

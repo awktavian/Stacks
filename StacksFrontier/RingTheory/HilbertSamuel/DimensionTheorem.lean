@@ -251,7 +251,7 @@ private lemma leadingCoeff_nonneg_of_eventually_nonneg {P : ℚ[X]}
     have hlc : 0 ≤ (-P).leadingCoeff := by
       rw [leadingCoeff_neg]; linarith
     have ht :=
-      (Polynomial.tendsto_atTop_of_leadingCoeff_nonneg (-P) hdn hlc).comp
+      (Polynomial.tendsto_atTop_of_leadingCoeff_nonneg hdn hlc).comp
         (tendsto_natCast_atTop_atTop (R := ℚ))
     obtain ⟨n, hn1, hn2⟩ := (h.and (ht.eventually_gt_atTop 0)).exists
     rw [Function.comp_apply, eval_neg] at hn2
@@ -430,8 +430,8 @@ private lemma hilbertSamuelDegree_eq_zero_of_krullDimLE_zero {R : Type*} [CommRi
     Module.hilbertSamuelDegree R R = 0 := by
   have hart : IsArtinianRing R := isArtinianRing_iff_krullDimLE_zero.mpr ‹_›
   obtain ⟨N, hN⟩ : IsNilpotent (maximalIdeal R) := by
-    have h := IsArtinianRing.isNilpotent_jacobson_bot (R := R)
-    rwa [IsLocalRing.jacobson_eq_maximalIdeal ⊥ bot_ne_top] at h
+    rw [← IsLocalRing.ringJacobson_eq_maximalIdeal]
+    exact IsArtinianRing.isNilpotent_jacobson R
   have hFL : IsFiniteLength R R := (isArtinianRing_iff_isFiniteLength R).mp hart
   obtain ⟨c, hc⟩ : ∃ c : ℕ, (c : ℕ∞) = Module.length R R :=
     ⟨(Module.length R R).toNat, ENat.natCast_toNat (Module.length_ne_top_iff.mpr hFL)⟩

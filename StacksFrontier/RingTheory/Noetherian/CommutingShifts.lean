@@ -86,7 +86,7 @@ private theorem shift_mul_shift_comm {μ μ' : ∀ n, N n →ₗ[A] N (n + 1)}
     (h : ∀ n (x : N n), μ (n + 1) (μ' n x) = μ' (n + 1) (μ n x)) :
     shift μ * shift μ' = shift μ' * shift μ :=
   DirectSum.linearMap_ext A fun n ↦ LinearMap.ext fun x ↦ by
-    simp only [LinearMap.comp_apply, Module.End.mul_apply, shift_lof, h]
+    simp only [LinearMap.comp_apply, mul_apply_eq_comp, shift_lof, h]
 
 /-- Finitely many elements of `⨁ₙ Nₙ` all vanish above some degree. -/
 private theorem exists_forall_le_apply_eq_zero (G : Finset (⨁ n, N n)) :
@@ -109,7 +109,7 @@ private theorem sub_C_constantCoeff_mem_span_X {σ R : Type*} [CommRing R] (p : 
   rw [MvPolynomial.mem_support_iff] at hm
   have hm₀ : m ≠ 0 := by
     rintro rfl
-    simp only [MvPolynomial.coeff_sub, MvPolynomial.coeff_C] at hm
+    simp only [AddMonoidAlgebra.coeff_sub_apply, MvPolynomial.coeff_C] at hm
     exact hm (sub_eq_zero.mpr rfl)
   obtain ⟨i, hi⟩ := Finsupp.ne_iff.mp hm₀
   exact ⟨i, Set.mem_univ _, by simpa using hi⟩
@@ -317,7 +317,7 @@ theorem exists_eventual_sum_shift [IsNoetherianRing A] {L : Type v} [Fintype L]
     (fun g hg ↦ hc g hg (n + 1) (by omega)) hGD (hG.symm ▸ hx𝒟)
   rw [DirectSum.lof_eq_of, DirectSum.of_eq_same] at hxr
   obtain ⟨y, hy⟩ := hxr
-  exact ⟨fun l ↦ y l, fun l ↦ (y l).2, by rw [← hy, hΦ]⟩
+  exact ⟨fun l ↦ y l, fun l ↦ (y l).property, by rw [← hy, hΦ]⟩
 
 end Stacks.CommutingShifts
 

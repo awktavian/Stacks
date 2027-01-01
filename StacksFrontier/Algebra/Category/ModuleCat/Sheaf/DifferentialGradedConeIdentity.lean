@@ -241,9 +241,9 @@ private theorem actionCochain_delta {A : DifferentialGradedAlgebra.{t, a} R}
   all_goals have hp1 : (-1 : ℤ) + p + 1 = p := by omega
   all_goals have hp2 : (-1 : ℤ) + (p + 1) = p := by omega
   all_goals simp only [hp1, hp2] at *
-  all_goals try dsimp [e]
+  all_goals dsimp [e]
   all_goals simp only [eqToHom_sheaf_app_apply]
-  all_goals try ring_nf at *
+  all_goals ring_nf at *
   all_goals dsimp [eqToHom_sheaf_app_apply, gradedCast]
   all_goals try simp only [Int.reduceNeg, add_right_inj]
   all_goals generalize_proofs _ hobj₂ hobj₁ hdeg
@@ -506,7 +506,6 @@ private noncomputable def actionConeHomOfPackage {A : DifferentialGradedAlgebra.
   simp only [actionConeComplexMap,
     CochainComplex.mappingCone.desc_f]
   dsimp [CochainComplex.mappingCone.fst, CochainComplex.mappingCone.snd]
-  simp only [CochainComplex.HomComplex.Cocycle.mk_coe]
   simp only [PresheafOfModules.comp_app]
   have hfirst' : HEq
       (((HomologicalComplex.homotopyCofiber.fstX
@@ -537,7 +536,6 @@ private noncomputable def actionConeHomOfPackage {A : DifferentialGradedAlgebra.
     heq_to_eq_sheaf_cast hfirst' hdegreeSheaf
   clear hfirst'
   have hfirstEq' := by simpa only [hfstApp] using hfirstEq
-  simp only [CochainComplex.HomComplex.Cocycle.homOf_f]
   dsimp only [CochainComplex.HomComplex.Cochain.v,
     CochainComplex.HomComplex.Cochain.mk]
   simp only [hfstApp]
@@ -588,18 +586,16 @@ private noncomputable def actionConeHomOfPackage {A : DifferentialGradedAlgebra.
     convert (action_assoc_shifted y n m U z₁ a) using 1 <;>
       simp only [Int.reduceNeg, actSheaf, actionMap, actionMapApp,
         ConcreteCategory.hom_ofHom, regularModule, LinearMap.coe_mk, AddHom.coe_mk, z₁]
-    all_goals
-      apply eq_of_heq
-      rfl
+    apply eq_of_heq
+    rfl
   · let z₀ := (ModuleCat.Hom.hom ((HomologicalComplex.homotopyCofiber.sndX
         ((𝟙 (regularModule A) : regularModule A ⟶ regularModule A).toHomologicalComplex)
         n).val.app U)) z
     convert (action_assoc_zero x n m U z₀ a) using 1 <;>
       simp only [actSheaf, actionMap, actionMapApp, ConcreteCategory.hom_ofHom,
         regularModule, LinearMap.coe_mk, AddHom.coe_mk, cast_module_degree, z₀]
-    all_goals
-      apply eq_of_heq
-      rfl
+    apply eq_of_heq
+    rfl
 
 private noncomputable abbrev actionConeHom {A : DifferentialGradedAlgebra.{t, a} R}
     {M : DifferentialGradedModule.{t, a, a} A}
@@ -949,13 +945,13 @@ theorem coneIdentity_hom_equiv_sections (A : DifferentialGradedAlgebra.{t, a} R)
             p.1.eval U =
               (M.complex.d (-1) 0).val.app U (p.2.eval U) },
       ∀ (f : identityCone A ⟶ M) (U : Cᵒᵖ),
-        (e f).1.1.eval U =
+        (e f).val.1.eval U =
           (f.toHomologicalComplex.f 0).val.app U
             (((conePackage (𝟙 (regularModule A))).componentIso 0).inv.val.app U
               ((biprod.inr : (regularModule A).complex.X 0 ⟶
                   (regularModule A).complex.X 1 ⊞ (regularModule A).complex.X 0).val.app U
                 (A.one.eval U))) ∧
-        (e f).1.2.eval U =
+        (e f).val.2.eval U =
           (f.toHomologicalComplex.f (-1)).val.app U
             (((conePackage (𝟙 (regularModule A))).componentIso (-1)).inv.val.app U
               ((biprod.inl : (regularModule A).complex.X 0 ⟶
@@ -963,7 +959,7 @@ theorem coneIdentity_hom_equiv_sections (A : DifferentialGradedAlgebra.{t, a} R)
                 (A.one.eval U))) := by
   refine ⟨{
     toFun := fun f => ⟨(coneEvalZero f, coneEvalMinusOne f), coneEval_d f⟩
-    invFun := fun p => actionConeHom p.1.2 p.1.1 (fun U => (p.2 U).symm)
+    invFun := fun p => actionConeHom p.val.2 p.val.1 (fun U => (p.property U).symm)
     left_inv := ?_
     right_inv := ?_ }, fun f U => ⟨coneEvalZero_eval f U, coneEvalMinusOne_eval f U⟩⟩
   · intro f
@@ -977,8 +973,8 @@ theorem coneIdentity_hom_equiv_sections (A : DifferentialGradedAlgebra.{t, a} R)
         (fun U => (coneEval_d f U).symm))).eval U = (coneEvalMinusOne f).eval U
       rw [(actionConeHom_eval _ _ _).2]
   · intro p
-    exact Subtype.ext (Prod.ext (actionConeHom_eval p.1.2 p.1.1 _).1
-      (actionConeHom_eval p.1.2 p.1.1 _).2)
+    exact Subtype.ext (Prod.ext (actionConeHom_eval p.val.2 p.val.1 _).1
+      (actionConeHom_eval p.val.2 p.val.1 _).2)
 
 
 end DifferentialGradedModule

@@ -340,8 +340,8 @@ public def coefficientMonomial (G : GradedDividedPowerPolynomial Aᵢ γ ι)
     [LinearOrder G.Variable] (h0 : ∀ p : P, algebraMap P A p ∈ Aᵢ 0) (n : ℕ)
     (ν : G.Monomials n) : ↥(coefficientGrade Aᵢ h0 n) :=
   ⟨G.monomial ν, by
-    have h := monomial_mem_grade (G := G) (mem_monomialSet.1 ν.2).1
-    rwa [(mem_monomialSet.1 ν.2).2] at h⟩
+    have h := monomial_mem_grade (G := G) (mem_monomialSet.1 ν.property).1
+    rwa [(mem_monomialSet.1 ν.property).2] at h⟩
 
 /-- The underlying element of a monomial of the degree-`n` piece is that monomial. -/
 @[simp]
@@ -367,7 +367,7 @@ public theorem mem_monomialSet_of_mem_support_mapDomain
     ν ∈ G.monomialSet n := by
   classical
   obtain ⟨μ, -, rfl⟩ := Finset.mem_image.1 (Finsupp.mapDomain_support hν)
-  exact μ.2
+  exact μ.property
 
 omit [Algebra P A] in
 /-- **A family of coefficients on the degree-`n` monomials, pushed forward and restricted back,
@@ -387,7 +387,7 @@ public theorem mapDomain_subtypeDomain_monomialSet
     exact h.trans (Finsupp.subtypeDomain_apply (p := (· ∈ G.monomialSet n)) (a := ⟨ν, hν⟩))
   · have hrange : ν ∉ Set.range (Subtype.val : G.Monomials n → G.Variable →₀ ℕ) := by
       rintro ⟨μ, rfl⟩
-      exact hν μ.2
+      exact hν μ.property
     rw [Finsupp.mapDomain_of_notMem_range _ _ hrange]
     exact (Finsupp.notMem_support_iff.1 fun hmem => hν (hc ν hmem)).symm
 
@@ -410,7 +410,7 @@ public theorem coe_coefficientExpansion (G : GradedDividedPowerPolynomial Aᵢ �
     AddSubmonoidClass.coe_finsetSum, LinearMap.toSpanSingleton_apply, SetLike.val_smul]
   refine Finset.sum_congr rfl fun ν _ => ?_
   have hmem : G.monomial (ν : G.Variable →₀ ℕ) ∈ Aᵢ n :=
-    (G.coefficientMonomial Aᵢ h0 n ν).2
+    (G.coefficientMonomial Aᵢ h0 n ν).property
   rw [coe_coefficientMonomial, G.monomial_mul_eq_smul Aᵢ h0 hι hmem]
 
 /-- **The degree-`n` monomials are a basis of the degree-`n` piece over the coefficient
@@ -433,7 +433,7 @@ public theorem coefficientExpansion_bijective (G : GradedDividedPowerPolynomial 
       Subtype.val_injective (h.trans (Finsupp.mapDomain_zero
         (f := (Subtype.val : G.Monomials n → G.Variable →₀ ℕ)) (M := P)).symm)
   · intro y
-    obtain ⟨c, hc, hcy⟩ := G.exists_monomialSumMap_eq n y.2
+    obtain ⟨c, hc, hcy⟩ := G.exists_monomialSumMap_eq n y.property
     refine ⟨(Finsupp.subtypeDomain (· ∈ G.monomialSet n) c : G.Monomials n →₀ P),
       Subtype.ext ?_⟩
     refine (G.coe_coefficientExpansion Aᵢ h0 hι n _).trans ?_

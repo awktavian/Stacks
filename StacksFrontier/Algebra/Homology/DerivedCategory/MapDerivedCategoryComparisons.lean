@@ -179,7 +179,7 @@ lemma mapDerivedCategoryIsoOfNatIso_hom_app_Q (F G : C₁ ⥤ C₂)
             ((NatIso.mapHomologicalComplex e (ComplexShape.up ℤ)).hom.app P) ≫
           G.mapDerivedCategoryFactors.inv.app P := by
   simp [mapDerivedCategoryIsoOfNatIso]
-  all_goals rfl
+  rfl
 
 /-- The composition isomorphism `mapDerivedCategoryCompIso` evaluated at the image of a cochain
 complex: it is the canonical factorization of each of the three descents involved. -/

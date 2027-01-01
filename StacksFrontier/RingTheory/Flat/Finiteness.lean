@@ -118,7 +118,7 @@ rings. -/
 def HasFiniteDetectingPrimes (R : Type u) [CommRing R] : Prop :=
   ∃ primes : Finset (PrimeSpectrum R),
     Function.Injective fun r : R ↦ fun p : primes ↦
-      algebraMap R (Localization.AtPrime p.1.asIdeal) r
+      algebraMap R (Localization.AtPrime p.val.asIdeal) r
 
 /-- In a local ring the complement of the maximal ideal consists of regular elements, so the
 single localization at the maximal ideal already detects elements. -/
@@ -156,13 +156,13 @@ theorem HasFiniteDetectingPrimes.of_finite_weaklyAssociatedPrimes {R : Type u} [
   let primes := hW.toFinset
   refine ⟨primes, fun x y hxy => ?_⟩
   let f : ∀ p : {p : PrimeSpectrum R // p ∈ W},
-      R →ₗ[R] Localization.AtPrime p.1.asIdeal :=
-    fun p => Algebra.linearMap R (Localization.AtPrime p.1.asIdeal)
+      R →ₗ[R] Localization.AtPrime p.val.asIdeal :=
+    fun p => Algebra.linearMap R (Localization.AtPrime p.val.asIdeal)
   apply Module.injective_pi_localization_weaklyAssociatedPrimes f
   ext p
-  change algebraMap R (Localization.AtPrime p.1.asIdeal) x =
-    algebraMap R (Localization.AtPrime p.1.asIdeal) y
-  exact congrFun hxy ⟨p.1, hW.mem_toFinset.mpr p.2⟩
+  change algebraMap R (Localization.AtPrime p.val.asIdeal) x =
+    algebraMap R (Localization.AtPrime p.val.asIdeal) y
+  exact congrFun hxy ⟨p.val, hW.mem_toFinset.mpr p.property⟩
 
 /-! ### Shared finiteness and valuation-ring helpers -/
 
@@ -220,7 +220,7 @@ private theorem exists_away_finitePresentation
     [Module S M] [Module R M] [IsScalarTower R S M]
     (primes : Finset (PrimeSpectrum R))
     (hprimes : Function.Injective (fun r : R ↦ fun p : primes ↦
-      algebraMap R (Localization.AtPrime p.1.asIdeal) r))
+      algebraMap R (Localization.AtPrime p.val.asIdeal) r))
     [Module.Finite S M]
     (hlocal : ∀ p : PrimeSpectrum R,
       Module.FinitePresentation
@@ -278,7 +278,7 @@ private theorem exists_away_finitePresentation
     apply Submodule.localized_liftQ_injective (Submonoid.powers g) f L hL
     intro x hx
     apply Module.eq_zero_of_forall_exists_smul_eq_zero_of_flat
-      (fun i : primes ↦ i.1.asIdeal.primeCompl) hprimes
+      (fun i : primes ↦ i.val.asIdeal.primeCompl) hprimes
     intro i
     obtain ⟨t, ht⟩ := hden ⟨i, Finset.mem_insert_of_mem i.property⟩ x hx
     obtain ⟨r, hr, he⟩ := t.property
@@ -514,7 +514,7 @@ private theorem exists_finite_weightedPolynomial
   obtain ⟨s, hs, hdeg⟩ := GradedAlgebra.exists_finset_adjoin_eq_top_and_homogeneous_ne_zero 𝒜
   have hpos : ∀ i : s, ∃ d : ℤ, 0 < d ∧ (i : S) ∈ 𝒜 d := by
     intro i
-    obtain ⟨d, hd, hi⟩ := hdeg i i.2
+    obtain ⟨d, hd, hi⟩ := hdeg i i.property
     by_cases h : 0 < d
     · exact ⟨d, h, hi⟩
     · have hi0 : (i : S) = 0 := by simpa [hnonnegative d (by omega)] using hi
@@ -933,7 +933,7 @@ private theorem ker_reesDehom :
     change reesDehom gens s = 0 at hs
     set K := (s : A × B[X]).2.natDegree + 1 with hK
     let piece : ℕ → reesS A B gens := fun d =>
-      ⟨pcomp A B d s, ReesGrad.pcomp_mem_reesS A B gens d s s.2⟩
+      ⟨pcomp A B d s, ReesGrad.pcomp_mem_reesS A B gens d s s.property⟩
     have hsum : s = ∑ d ∈ Finset.range (K + 1), piece d := by
       apply Subtype.ext
       rw [AddSubmonoidClass.coe_finsetSum]
@@ -1026,7 +1026,7 @@ variable [Module.Finite B M]
 /-- Read-off `N → M`, `∑ m_e X^e ↦ ∑ m_e`, as a semilinear map over dehomogenization. -/
 private noncomputable def reesNfinReadOff :
     reesNfin A B M gens →ₛₗ[(reesDehom (A := A) gens).toRingHom] M where
-  toFun y := reesValSum B M y.1
+  toFun y := reesValSum B M y.val
   map_add' x y := map_add _ _ _
   map_smul' s y := by
     change reesValSum B M ((s : reesS A B gens) • (y : reesN B M)) = _
@@ -1043,13 +1043,13 @@ private theorem reesNfinReadOff_surjective (hgens : Algebra.adjoin A (gens : Set
 
 /-- Multiples of `f - 1` are killed by the read-off map. -/
 private theorem reesFS_sub_one_smul_mem (y : reesNfin A B M gens) :
-    reesValSum B M ((reesFS A B gens - 1) • y : reesNfin A B M gens).1 = 0 := by
+    reesValSum B M ((reesFS A B gens - 1) • y : reesNfin A B M gens).val = 0 := by
   change reesValSum B M ((reesFS A B gens - 1) • (y : reesN B M)) = 0
   rw [sub_smul, one_smul, map_sub, reesValSum_f_smul, sub_self]
 
 /-- The kernel of the read-off map is `(f - 1)` times the whole graded module. -/
 private theorem mem_span_of_readOff_eq_zero (y : reesNfin A B M gens)
-    (hy : reesValSum B M y.1 = 0) :
+    (hy : reesValSum B M y.val = 0) :
     y ∈ (Ideal.span {reesFS A B gens - 1}) • (⊤ : Submodule (reesS A B gens) _) := by
   classical
   obtain ⟨g, hg⟩ := y
@@ -1073,26 +1073,24 @@ private theorem mem_span_of_readOff_eq_zero (y : reesNfin A B M gens)
     change g' = ∑ n ∈ Finset.range (K + 1), Finsupp.single n (g' n)
     conv_lhs => rw [← Finsupp.sum_single g']
     exact Finsupp.sum_of_support_subset _ hsupp _ (by simp)
-  have htop : ∑ n ∈ Finset.range (K + 1), reesFS A B gens ^ (K - n) • comp n = 0 := by
-    apply Subtype.ext
-    rw [AddSubmonoidClass.coe_finsetSum]
-    have h1 : ∀ n ∈ Finset.range (K + 1),
-        ((reesFS A B gens ^ (K - n) • comp n : reesNfin A B M gens) : reesN B M) =
-          Finsupp.single K (g' n) := by
-      intro n hn
+  -- The vanishing of `∑ₙ fᴷ⁻ⁿ • compₙ` is stated by `mem_span_smul_top_of_sum` itself: writing
+  -- the scalar action of `reesS` on `reesNfin` out here starts an instance search that runs out
+  -- of heartbeats, while the lemma's action comes from the `Module` instance.
+  refine mem_span_smul_top_of_sum (reesFS A B gens) K comp _ hsum ?_
+  apply Subtype.ext
+  rw [AddSubmonoidClass.coe_finsetSum,
+    Finset.sum_congr rfl (g := fun n => Finsupp.single K (g' n)) fun n hn => by
       rw [Finset.mem_range] at hn
       change (reesFS A B gens ^ (K - n)) • ((comp n : reesNfin A B M gens) : reesN B M) = _
       rw [reesFS_pow_smul_single A B M gens (K - n) n _ _ (hcomp n)]
-      congr 1; omega
-    rw [Finset.sum_congr rfl h1]
-    change ∑ n ∈ Finset.range (K + 1), Finsupp.single K (g' n) = (0 : ℕ →₀ M)
-    rw [← Finsupp.single_finsetSum]
-    have hval : reesValSum B M g = ∑ n ∈ Finset.range (K + 1), g' n := by
-      change (Finsupp.liftAddHom (fun _ : ℕ => AddMonoidHom.id M)) g' = _
-      rw [Finsupp.liftAddHom_apply]
-      exact Finsupp.sum_of_support_subset _ hsupp _ (by simp)
-    rw [← hval, hy, Finsupp.single_zero]
-  exact mem_span_smul_top_of_sum (reesFS A B gens) K comp _ hsum htop
+      congr 1; omega]
+  change ∑ n ∈ Finset.range (K + 1), Finsupp.single K (g' n) = (0 : ℕ →₀ M)
+  rw [← Finsupp.single_finsetSum]
+  have hval : reesValSum B M g = ∑ n ∈ Finset.range (K + 1), g' n := by
+    change (Finsupp.liftAddHom (fun _ : ℕ => AddMonoidHom.id M)) g' = _
+    rw [Finsupp.liftAddHom_apply]
+    exact Finsupp.sum_of_support_subset _ hsupp _ (by simp)
+  rw [← hval, hy, Finsupp.single_zero]
 
 end FiniteModule
 

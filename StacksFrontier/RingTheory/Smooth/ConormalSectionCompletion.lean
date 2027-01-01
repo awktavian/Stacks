@@ -191,7 +191,8 @@ theorem mem_idealOfVars_sq_of_aeval_mem_ker_sq
     rcases hdeg x hx with rfl | ⟨j, rfl⟩
     · have h0 : p.coeff 0 = 0 := (constantCoeff_eq p).symm.trans hp0
       simp [q, coeff_X, h0]
-    · simp only [q, coeff_sub, coeff_sum, coeff_smul, coeff_X, smul_eq_mul, mul_ite, mul_one,
+    · simp only [q, AddMonoidAlgebra.coeff_sub_apply, coeff_sum,
+        AddMonoidAlgebra.coeff_smul_apply, coeff_X, smul_eq_mul, mul_ite, mul_one,
         mul_zero, Finsupp.single_left_inj one_ne_zero, Finset.sum_ite_eq', Finset.mem_univ,
         ite_true, c, sub_self]
   have hlin : aeval t (∑ i, c i • (X i : MvPolynomial ι R)) ∈ I ^ 2 := by

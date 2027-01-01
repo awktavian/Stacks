@@ -134,7 +134,8 @@ def powerTorsionSESMap {p m : ℕ} (h : p ≤ m)
   comm₁₂ := by
     rw [Limits.zero_comp]
     symm
-    exact ModuleCat.hom_ext (LinearMap.ext fun x ↦ hkill x.1 ((mem_powerTorsion f M).1 x.2))
+    exact ModuleCat.hom_ext (LinearMap.ext
+        fun x ↦ hkill x.val ((mem_powerTorsion f M).1 x.property))
   comm₂₃ := (powerSmulToSmulTop_comp_powerSmulTopLE f M h).symm
 
 /-- The first component of the morphism of torsion sequences is the zero map. -/

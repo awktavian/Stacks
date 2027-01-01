@@ -46,11 +46,11 @@ theorem ιV_apply {s t : Finset (Fin k)} (h : s ⊆ t) (hs : s.Nonempty) (v : XV
 /-- The conditions defining the glued algebra. -/
 def GlueCond (x : Amb N f S H D.L) : Prop :=
   e (Ideal.Quotient.mk _ x.2.1) = algebraMap S (Sh f S) x.1 ∧
-  (∀ u, (D.L u.1).ψ (x.2.2 u) = algebraMap S (Sl f S u.1) x.1) ∧
-  (∀ u, D.rho u.1 (nonempty_of_card_eq u) (x.2.2 u) =
-    algebraMap H (Hl f H u.1) x.2.1) ∧
+  (∀ u, (D.L u.val).ψ (x.2.2 u) = algebraMap S (Sl f S u.val) x.1) ∧
+  (∀ u, D.rho u.val (nonempty_of_card_eq u) (x.2.2 u) =
+    algebraMap H (Hl f H u.val) x.2.1) ∧
   (∀ (T : {s : Finset (Fin k) // s.card = 2}) (u v : {s : Finset (Fin k) // s.card = 1})
-    (hu : u.1 ⊆ T.1) (hv : v.1 ⊆ T.1),
+    (hu : u.val ⊆ T.val) (hv : v.val ⊆ T.val),
     D.sig hu (nonempty_of_card_eq u) (x.2.2 u) =
       D.sig hv (nonempty_of_card_eq v) (x.2.2 v))
 
@@ -88,9 +88,9 @@ noncomputable def glued : Subalgebra R (Amb N f S H D.L) where
 theorem mem_glued (x : Amb N f S H D.L) :
     x ∈ D.glued ↔
       e (Ideal.Quotient.mk _ x.2.1) = algebraMap S (Sh f S) x.1 ∧
-      (∀ u, (D.L u.1).ψ (x.2.2 u) = algebraMap S (Sl f S u.1) x.1) ∧
-      (∀ u, D.rho u.1 (nonempty_of_card_eq u) (x.2.2 u) =
-        algebraMap H (Hl f H u.1) x.2.1) ∧
+      (∀ u, (D.L u.val).ψ (x.2.2 u) = algebraMap S (Sl f S u.val) x.1) ∧
+      (∀ u, D.rho u.val (nonempty_of_card_eq u) (x.2.2 u) =
+        algebraMap H (Hl f H u.val) x.2.1) ∧
       cechDiff (XV N f S D.L) D.ιV 1 x.2.2 = 0 := by
   rw [cechDiff_one_eq_zero_iff]
   simp only [D.ιV_apply _ (nonempty_of_card_eq _)]
@@ -109,38 +109,38 @@ noncomputable def prH : D.TT →ₐ[R] H :=
 
 /-- The projection `T → V_u`. -/
 noncomputable def prV (u : {s : Finset (Fin k) // s.card = 1}) :
-    D.TT →ₐ[R] (D.L u.1).carrier :=
-  ((Pi.evalAlgHom R (fun u : {s : Finset (Fin k) // s.card = 1} ↦ (D.L u.1).carrier) u).comp
+    D.TT →ₐ[R] (D.L u.val).carrier :=
+  ((Pi.evalAlgHom R (fun u : {s : Finset (Fin k) // s.card = 1} ↦ (D.L u.val).carrier) u).comp
     ((AlgHom.snd R _ _).comp (AlgHom.snd R _ _))).comp D.glued.val
 
 /-- The projection `prS` takes a tuple to its `S`-component. -/
-theorem prS_apply (x : D.TT) : D.prS x = x.1.1 := rfl
+theorem prS_apply (x : D.TT) : D.prS x = x.val.1 := rfl
 
 /-- The projection `prH` takes a tuple to its `H`-component. -/
-theorem prH_apply (x : D.TT) : D.prH x = x.1.2.1 := rfl
+theorem prH_apply (x : D.TT) : D.prH x = x.val.2.1 := rfl
 
 /-- The projection `prV u` takes a tuple to its `V_u`-component. -/
 theorem prV_apply (u : {s : Finset (Fin k) // s.card = 1}) (x : D.TT) :
-    D.prV u x = x.1.2.2 u := rfl
+    D.prV u x = x.val.2.2 u := rfl
 
 /-- For `x` in `T`, the image of `prH x` in `S^∧` under `e` is the image of `prS x`. -/
 theorem compat (x : D.TT) :
     e (Ideal.Quotient.mk _ (D.prH x)) = algebraMap S (Sh f S) (D.prS x) :=
-  ((D.mem_glued x.1).mp x.2).1
+  ((D.mem_glued x.val).mp x.property).1
 
 /-- For `x` in `T`, the image of `prV u x` in `S_{f u}` is the image of `prS x`. -/
 theorem psi_prV (u : {s : Finset (Fin k) // s.card = 1}) (x : D.TT) :
-    (D.L u.1).ψ (D.prV u x) = algebraMap S (Sl f S u.1) (D.prS x) :=
-  ((D.mem_glued x.1).mp x.2).2.1 u
+    (D.L u.val).ψ (D.prV u x) = algebraMap S (Sl f S u.val) (D.prS x) :=
+  ((D.mem_glued x.val).mp x.property).2.1 u
 
 /-- For `x` in `T`, the image of `prV u x` under `ρ_u` is the image of `prH x` in `H_{f u}`. -/
 theorem rho_prV (u : {s : Finset (Fin k) // s.card = 1}) (x : D.TT) :
-    D.rho u.1 (nonempty_of_card_eq u) (D.prV u x) = algebraMap H (Hl f H u.1) (D.prH x) :=
-  ((D.mem_glued x.1).mp x.2).2.2.1 u
+    D.rho u.val (nonempty_of_card_eq u) (D.prV u x) = algebraMap H (Hl f H u.val) (D.prH x) :=
+  ((D.mem_glued x.val).mp x.property).2.2.1 u
 
 /-- Two elements of `T` with the same `S`-, `H`- and `V`-components are equal. -/
-theorem ext_glued {x y : D.TT} (h1 : x.1.1 = y.1.1) (h2 : x.1.2.1 = y.1.2.1)
-    (h3 : x.1.2.2 = y.1.2.2) : x = y :=
+theorem ext_glued {x y : D.TT} (h1 : x.val.1 = y.val.1) (h2 : x.val.2.1 = y.val.2.1)
+    (h3 : x.val.2.2 = y.val.2.2) : x = y :=
   Subtype.ext (Prod.ext h1 (Prod.ext h2 h3))
 
 end Rig.SquareZeroLift.GlueDatum

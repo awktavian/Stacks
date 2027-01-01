@@ -103,17 +103,17 @@ private theorem flat_fg_ideal_pi
   let R := ∀ j, A j
   obtain ⟨S, hSfin, hS⟩ := Submodule.fg_def.mp hI
   let : Fintype S := hSfin.fintype
-  let C (j : J) : Ideal (A j) := Ideal.span (Set.range fun x : S ↦ x.1 j)
+  let C (j : J) : Ideal (A j) := Ideal.span (Set.range fun x : S ↦ x.val j)
   have hC (j : J) : (C j).IsPrincipal :=
     IsBezout.isPrincipal_of_FG _ (Submodule.fg_span (Set.finite_range _))
-  choose f hf using fun j ↦ (hC j).1
+  choose f hf using fun j ↦ (hC j).principal
   have hfmem (j : J) : f j ∈ C j := by
     rw [hf j]
     exact Ideal.subset_span (Set.mem_singleton _)
-  have hfrepr : ∀ j, ∃ c : S → A j, ∑ x, c x * x.1 j = f j := by
+  have hfrepr : ∀ j, ∃ c : S → A j, ∑ x, c x * x.val j = f j := by
     intro j
     simpa only [C, smul_eq_mul] using
-      (Submodule.mem_span_range_iff_exists_fun (R := A j) (v := fun x : S ↦ x.1 j)).mp
+      (Submodule.mem_span_range_iff_exists_fun (R := A j) (v := fun x : S ↦ x.val j)).mp
         (hfmem j)
   choose c hc using hfrepr
   have hfI : f ∈ I := by
@@ -121,7 +121,7 @@ private theorem flat_fg_ideal_pi
     refine (Submodule.mem_span_iff_of_fintype (R := R) (s := S)).mpr ⟨fun x j ↦ c j x, ?_⟩
     funext j
     rw [Finset.sum_apply]
-    change (∑ x, c j x * x.1 j) = f j
+    change (∑ x, c j x * x.val j) = f j
     exact hc j
   have hSI : S ⊆ Ideal.span {f} := by
     intro x hx
@@ -155,25 +155,25 @@ private theorem flat_fg_ideal_pi
   let E : Ideal R := Ideal.span {e}
   let m : E →ₗ[R] I :=
     LinearMap.codRestrict I ((LinearMap.mulLeft R g).comp E.subtype) (fun x ↦ by
-      change g * x.1 ∈ I
+      change g * x.val ∈ I
       rw [hprincipal]
-      obtain ⟨a, ha⟩ := Ideal.mem_span_singleton'.mp x.2
+      obtain ⟨a, ha⟩ := Ideal.mem_span_singleton'.mp x.property
       apply Ideal.mem_span_singleton'.mpr
       refine ⟨a, ?_⟩
       calc
         a * f = a * (g * e) := by rw [hge]
         _ = g * (a * e) := by ring
-        _ = g * x.1 := by rw [ha])
+        _ = g * x.val := by rw [ha])
   have hm_inj : Function.Injective m := by
     intro x y hxy
     apply Subtype.ext
     apply sub_eq_zero.mp
-    apply hg (x.1 - y.1)
+    apply hg (x.val - y.val)
     rw [mul_sub, sub_eq_zero]
     simpa [m] using congr_arg Subtype.val hxy
   have hm_surj : Function.Surjective m := by
     intro x
-    have xmem : x.1 ∈ Ideal.span {f} := hprincipal ▸ x.2
+    have xmem : x.val ∈ Ideal.span {f} := hprincipal ▸ x.property
     obtain ⟨a, ha⟩ := Ideal.mem_span_singleton'.mp xmem
     let y : E := ⟨a * e, Ideal.mem_span_singleton'.mpr ⟨a, rfl⟩⟩
     refine ⟨y, Subtype.ext ?_⟩
@@ -182,7 +182,7 @@ private theorem flat_fg_ideal_pi
     calc
       g * (a * e) = a * (g * e) := by ring
       _ = a * f := by rw [hge]
-      _ = x.1 := ha
+      _ = x.val := ha
   have hE : Module.Flat R E := by
     let inc : E →ₗ[R] R := E.subtype
     let ret : R →ₗ[R] E := LinearMap.codRestrict E (LinearMap.mulLeft R e) (fun x ↦
@@ -193,7 +193,7 @@ private theorem flat_fg_ideal_pi
     apply Subtype.ext
     simp only [LinearMap.comp_apply, inc, ret, LinearMap.codRestrict_apply,
       LinearMap.mulLeft_apply, Submodule.coe_subtype, LinearMap.id_apply]
-    obtain ⟨a, ha⟩ := Ideal.mem_span_singleton'.mp x.2
+    obtain ⟨a, ha⟩ := Ideal.mem_span_singleton'.mp x.property
     rw [← ha]
     funext j
     change (if f j = 0 then 0 else 1) *
@@ -291,10 +291,10 @@ theorem exists_isPullback_with_weakDimensionLE_one
   let J := { x : ULift.{u} K // x.down ∉ integralClosure A K }
   let W : J → ValuationSubring K := fun x =>
     Classical.choose (Subring.exists_le_valuationSubring_of_isIntegrallyClosedIn
-      (x := x.1.down) (R := (integralClosure A K).toSubring) x.property)
+      (x := x.val.down) (R := (integralClosure A K).toSubring) x.property)
   have hW (x : J) := Classical.choose_spec
     (Subring.exists_le_valuationSubring_of_isIntegrallyClosedIn
-      (x := x.1.down) (R := (integralClosure A K).toSubring) x.property)
+      (x := x.val.down) (R := (integralClosure A K).toSubring) x.property)
   let V := ∀ x : J, W x
   let L := ∀ _x : J, K
   let (x : J) : Algebra A (W x) := RingHom.toAlgebra

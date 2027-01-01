@@ -206,7 +206,7 @@ theorem localizedIdealPowerInclusion_mem (S : Submonoid A) (I : Ideal A)
   obtain ⟨⟨x, s⟩, rfl⟩ := IsLocalizedModule.mk'_surjective S
     (((idealPowerTower.{u, v} I M).obj (op n)).localizedModuleMkLinearMap S) y
   rw [Submodule.mem_localized']
-  exact ⟨x.val, x.2, s, (localizedIdealPowerInclusion_mk'.{u, v} S I M n x s).symm⟩
+  exact ⟨x.val, x.property, s, (localizedIdealPowerInclusion_mk'.{u, v} S I M n x s).symm⟩
 
 /-- The localization of the inclusion `IⁿM ⊆ M` is injective, because localization is exact. -/
 theorem localizedIdealPowerInclusion_injective (S : Submonoid A) (I : Ideal A)
@@ -250,7 +250,7 @@ def localizedIdealPowerEquiv (S : Submonoid A) (I : Ideal A) (M : ModuleCat.{max
     ⟨fun a b hab =>
       localizedIdealPowerInclusion_injective.{u, v} S I M n (congrArg Subtype.val hab),
       fun z => by
-        obtain ⟨y, hy⟩ := localizedIdealPowerInclusion_surjective.{u, v} S I M n z z.2
+        obtain ⟨y, hy⟩ := localizedIdealPowerInclusion_surjective.{u, v} S I M n z z.property
         exact ⟨y, Subtype.ext hy⟩⟩
 
 /-- **The comparison is pinned by the inclusions into `M_S`.** Following

@@ -113,7 +113,7 @@ theorem mono_inr_f (n : ℤ) : Mono ((inr g).f n) :=
   mono_of_mono_fac (inr_f_snd_v g n)
 
 /-- The first projection of the cone is an epimorphism, being split. -/
-theorem epi_fst_v (p q : ℤ) (hpq : q + 1 = p) : Epi ((fst g).1.v q p hpq) :=
+theorem epi_fst_v (p q : ℤ) (hpq : q + 1 = p) : Epi ((fst g).val.v q p hpq) :=
   epi_of_epi_fac (inl_v_fst_v g p q hpq)
 
 /-- **The differential of the cone out of degree `-1`, on a decomposed morphism.**  A morphism
@@ -132,9 +132,9 @@ vanishing because `M` is zero in degree `-2`.  This is the morphism whose cokern
 of the cone in degree `-1` is. -/
 theorem twoTermInducedMap (hM : IsZero (M.X (-2))) :
     (mappingCone g).d (-2) (-1) ≫ (snd g).v (-1) (-1) (add_zero _) =
-      (fst g).1.v (-2) (-1) (by norm_num) ≫ g.f (-1) :=
+      (fst g).val.v (-2) (-1) (by norm_num) ≫ g.f (-1) :=
   (d_snd_v g (-2) (-1) (by norm_num)).trans
-    ((congrArg (fun t => (fst g).1.v (-2) (-1) (by norm_num) ≫ g.f (-1) + t)
+    ((congrArg (fun t => (fst g).val.v (-2) (-1) (by norm_num) ≫ g.f (-1) + t)
       (show (snd g).v (-2) (-2) (add_zero _) ≫ M.d (-2) (-1) = 0 by
         rw [hM.eq_of_tgt ((snd g).v (-2) (-2) (add_zero _)) 0, zero_comp])).trans (add_zero _))
 
@@ -211,7 +211,7 @@ noncomputable def twoTermLeftHomologyData (hL : IsZero (L.X 1)) (hM : IsZero (M.
   hπ := by
     haveI := epi_fst_v g (-1) (-2) (by norm_num)
     refine isCokernelEpiComp (cokernelIsCokernel (g.f (-1)))
-      ((fst g).1.v (-2) (-1) (by norm_num)) ?_
+      ((fst g).val.v (-2) (-1) (by norm_num)) ?_
     refine Eq.trans ?_ (twoTermInducedMap g hM)
     rfl
 
@@ -388,7 +388,7 @@ minus the first component of `c` in degree `-1` followed by `g`, by the two-term
 theorem d_comp_shiftedSndZero (hM : IsZero (M.X (-2))) :
     P.d (-1) 0 ≫ shiftedSndZero g c =
       -((c.f (-1) ≫ ((mappingCone g).shiftFunctorObjXIso (-1) (-1) (-2) (by omega)).hom ≫
-        (fst g).1.v (-2) (-1) (by omega)) ≫ g.f (-1)) := by
+        (fst g).val.v (-2) (-1) (by omega)) ≫ g.f (-1)) := by
   have hd : ((CategoryTheory.shiftFunctor (CochainComplex 𝒜 ℤ) (-1 : ℤ)).obj
         (mappingCone g)).d (-1) 0 ≫
       ((mappingCone g).shiftFunctorObjXIso (-1) 0 (-1) (by omega)).hom =
@@ -414,7 +414,7 @@ theorem d_comp_shiftedSndZero (hM : IsZero (M.X (-2))) :
             ((mappingCone g).d (-2) (-1) ≫ (snd g).v (-1) (-1) (add_zero _))) := by
         simp only [Preadditive.neg_comp, Preadditive.comp_neg, Category.assoc]
     _ = -((c.f (-1) ≫ ((mappingCone g).shiftFunctorObjXIso (-1) (-1) (-2) (by omega)).hom ≫
-            (fst g).1.v (-2) (-1) (by omega)) ≫ g.f (-1)) := by
+            (fst g).val.v (-2) (-1) (by omega)) ≫ g.f (-1)) := by
         rw [twoTermInducedMap g hM]
         simp only [Category.assoc]
 

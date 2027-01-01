@@ -139,7 +139,7 @@ public theorem Localization.surjective_localRingHom {R A : Type*} [CommRing R] [
   have htp : t ∈ p.primeCompl := by
     refine Ideal.mem_primeCompl_iff.mpr fun hmem => ?_
     rw [hpq, Ideal.mem_comap, ht] at hmem
-    exact Ideal.mem_primeCompl_iff.mp s.2 hmem
+    exact Ideal.mem_primeCompl_iff.mp s.property hmem
   refine ⟨IsLocalization.mk' (Localization.AtPrime p) r (⟨t, htp⟩ : p.primeCompl), ?_⟩
   rw [Localization.localRingHom_mk']
   congr 1

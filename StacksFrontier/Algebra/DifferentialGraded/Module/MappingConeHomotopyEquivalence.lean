@@ -114,7 +114,7 @@ private theorem isIso_of_homotopic_identity_on_cone (f : K₁ ⟶ L₁)
     change (toHomotopyCategory A).map (Hom.comp δ δ) = _ at hq
     refine ((toHomotopyCategory A).map_comp δ δ).symm.trans ?_
     convert hq using 1
-    all_goals first | rfl
+    rfl
   apply isIso_of_square_zero_perturbation _ e ?_ he
   have he' : e = (toHomotopyCategory A).map d - 𝟙 _ := by
     change (toHomotopyCategory A).map (d - 𝟙 _) = _

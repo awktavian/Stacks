@@ -174,7 +174,7 @@ theorem bijective_of_bijective_chartMap {S : Type*} [CommRing S] [Algebra A S]
       map_smul' := fun a a' => by ext; simp [Algebra.smul_def] }
   have hι : Function.Bijective ι := by
     refine ⟨fun a a' h => hAinj (congrArg Subtype.val h), fun m => ?_⟩
-    obtain ⟨a, ha⟩ := (hdesc m).1 m.2
+    obtain ⟨a, ha⟩ := (hdesc m).1 m.property
     exact ⟨a, Subtype.ext ha⟩
   have key : ∀ s : S, β s = d.equivBaseChange (s ⊗ₜ ι 1) := by
     intro s

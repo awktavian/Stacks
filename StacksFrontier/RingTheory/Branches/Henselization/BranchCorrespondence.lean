@@ -116,8 +116,6 @@ private theorem residueFieldMap_bijective_of_isHenselization
   rw [hmap]
   exact e.bijective
 
-set_option backward.isDefEq.respectTransparency false
-
 /-- Every prime in the base change of an integral algebra to a henselian local ring lies in
 exactly one maximal ideal. -/
 private theorem existsUnique_maximal_of_integral_tensorProduct
@@ -315,13 +313,13 @@ private theorem fibre_tensorProduct_integral
             ∀ σ, ∃ φ : B ⊗[A] C →+* kbar,
               (∀ (a : B) (b : C),
                   φ (a ⊗ₜ[A] b) =
-                    σ.1 (Ideal.Quotient.mk m'.asIdeal a) *
+                    σ.val (Ideal.Quotient.mk m'.asIdeal a) *
                       algebraMap ksep kbar (e.symm (residue C b))) ∧
-                (E σ).1.asIdeal = RingHom.ker φ ∧
+                (E σ).val.asIdeal = RingHom.ker φ ∧
                 ∀ ψ : B ⊗[A] C →+* kbar,
                   (∀ (a : B) (b : C),
                     ψ (a ⊗ₜ[A] b) =
-                      σ.1 (Ideal.Quotient.mk m'.asIdeal a) *
+                      σ.val (Ideal.Quotient.mk m'.asIdeal a) *
                         algebraMap ksep kbar (e.symm (residue C b))) →
                   ψ = φ := by
   have : m'.asIdeal.IsMaximal := m'.isMaximal
@@ -401,17 +399,18 @@ private theorem fibre_tensorProduct_integral
             (Algebra.TensorProduct.includeLeftRingHom : K →+* K ⊗[F] ksep) ↔ _
         rw [hbot, Ideal.mem_bot, Ideal.Quotient.eq_zero_iff_mem]⟩
       invFun := fun q ↦
-        ⟨q.1.asIdeal.map g, Ideal.map_isPrime_of_surjective hgsurj (hker q.1 q.2)⟩
+        ⟨q.val.asIdeal.map g, Ideal.map_isPrime_of_surjective hgsurj (hker q.val q.property)⟩
       left_inv := fun q ↦ PrimeSpectrum.ext (Ideal.map_comap_of_surjective g hgsurj q.asIdeal)
       right_inv := fun q ↦ Subtype.ext (PrimeSpectrum.ext
-        (Ideal.comap_map_of_surjective' g hgsurj _ |>.trans (sup_eq_left.mpr (hker q.1 q.2)))) }
+        (Ideal.comap_map_of_surjective' g hgsurj _ |>.trans
+          (sup_eq_left.mpr (hker q.val q.property)))) }
   let : Algebra A kbar := ((algebraMap F kbar).comp (residue A)).toAlgebra
   have : IsScalarTower A F kbar := IsScalarTower.of_algebraMap_eq fun _ ↦ rfl
   have : Algebra.IsAlgebraic F kbar := IsAlgClosure.isAlgebraic
   have : IsAlgClosed kbar := IsAlgClosure.isAlgClosed F
   let ringHomEquiv :
       { σ : K →+* kbar // σ.comp f = algebraMap F kbar } ≃ (K →ₐ[F] kbar) :=
-    { toFun := fun σ ↦ { σ.1 with commutes' := DFunLike.congr_fun σ.2 }
+    { toFun := fun σ ↦ { σ.val with commutes' := DFunLike.congr_fun σ.property }
       invFun := fun σ ↦ ⟨σ.toRingHom, RingHom.ext σ.commutes⟩
       left_inv := fun _ ↦ rfl
       right_inv := fun _ ↦ rfl }
@@ -421,7 +420,7 @@ private theorem fibre_tensorProduct_integral
     (IsScalarTower.toAlgHom F ksep kbar) (fun _ _ => .all _ _)
   have hφ₀ (a : B) (b : C) :
       φ₀.toRingHom.comp g.toRingHom (a ⊗ₜ[A] b) =
-        σ.1 (Ideal.Quotient.mk m'.asIdeal a) * algebraMap ksep kbar (e.symm (residue C b)) := by
+        σ.val (Ideal.Quotient.mk m'.asIdeal a) * algebraMap ksep kbar (e.symm (residue C b)) := by
     change φ₀ (g (a ⊗ₜ[A] b)) = _
     rw [hg_tmul]
     rfl
@@ -462,13 +461,13 @@ private lemma geometric_fibres_of_strictHenselization
             ∀ σ, ∃ φ : T →+* kbar,
               (∀ (a : A') (b : Ash),
                   φ (a ⊗ₜ[A] b) =
-                    σ.1 (Ideal.Quotient.mk m'.asIdeal a) *
+                    σ.val (Ideal.Quotient.mk m'.asIdeal a) *
                       algebraMap ksep kbar (e.symm (IsLocalRing.residue Ash b))) ∧
-                (E σ).1.asIdeal = RingHom.ker φ ∧
+                (E σ).val.asIdeal = RingHom.ker φ ∧
                 ∀ ψ : T →+* kbar,
                   (∀ (a : A') (b : Ash),
                     ψ (a ⊗ₜ[A] b) =
-                      σ.1 (Ideal.Quotient.mk m'.asIdeal a) *
+                      σ.val (Ideal.Quotient.mk m'.asIdeal a) *
                         algebraMap ksep kbar (e.symm (IsLocalRing.residue Ash b))) →
                   ψ = φ := by
   intro A' T m'
@@ -505,13 +504,13 @@ private lemma geometric_branches_core
             ∀ σ, ∃ φ : T →+* kbar,
               (∀ (a : A') (b : Ash),
                   φ (a ⊗ₜ[A] b) =
-                    σ.1 (Ideal.Quotient.mk m'.asIdeal a) *
+                    σ.val (Ideal.Quotient.mk m'.asIdeal a) *
                       algebraMap ksep kbar (e.symm (IsLocalRing.residue Ash b))) ∧
-                (E σ).1.asIdeal = RingHom.ker φ ∧
+                (E σ).val.asIdeal = RingHom.ker φ ∧
                 ∀ ψ : T →+* kbar,
                   (∀ (a : A') (b : Ash),
                     ψ (a ⊗ₜ[A] b) =
-                      σ.1 (Ideal.Quotient.mk m'.asIdeal a) *
+                      σ.val (Ideal.Quotient.mk m'.asIdeal a) *
                         algebraMap ksep kbar (e.symm (IsLocalRing.residue Ash b))) →
                   ψ = φ) ∧
       Set.BijOn
@@ -564,13 +563,13 @@ theorem geometric_branches_of_strictHenselization
             ∀ σ, ∃ φ : T →+* kbar,
               (∀ (a : A') (b : Ash),
                   φ (a ⊗ₜ[A] b) =
-                    σ.1 (Ideal.Quotient.mk m'.asIdeal a) *
+                    σ.val (Ideal.Quotient.mk m'.asIdeal a) *
                       algebraMap ksep kbar (e.symm (IsLocalRing.residue Ash b))) ∧
-                (E σ).1.asIdeal = RingHom.ker φ ∧
+                (E σ).val.asIdeal = RingHom.ker φ ∧
                 ∀ ψ : T →+* kbar,
                   (∀ (a : A') (b : Ash),
                     ψ (a ⊗ₜ[A] b) =
-                      σ.1 (Ideal.Quotient.mk m'.asIdeal a) *
+                      σ.val (Ideal.Quotient.mk m'.asIdeal a) *
                         algebraMap ksep kbar (e.symm (IsLocalRing.residue Ash b))) →
                   ψ = φ) ∧
       Set.BijOn
@@ -587,8 +586,6 @@ end GeometricBranches
 section HenselizationBijection
 
 open scoped TensorProduct
-
-set_option backward.isDefEq.respectTransparency false
 
 /-- Let `A'` be the integral closure of a local ring `A` in the total ring of fractions of its
 reduction, and let `Aʰ` be a henselization of `A`. Contraction from `A' ⊗[A] Aʰ` is bijective

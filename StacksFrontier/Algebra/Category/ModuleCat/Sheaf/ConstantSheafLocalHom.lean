@@ -156,12 +156,12 @@ variable (M N E : ModuleCat.{x} Λ)
 /-- The comparison `Γ(X, Hom_Λ(M, N)̲) → Hom_Λ(M, Γ(X, N̲))` is compatible with restriction. -/
 theorem homComparison_map {X Y : Cᵒᵖ} (f : X ⟶ Y)
     (s : (constantSections J X.unop).obj E) (m : M) :
-    (homComparison J M N E e Y.unop).1
+    (homComparison J M N E e Y.unop).val
         ((((constantSheaf J (ModuleCat.{x} Λ)).obj E).obj.map f).hom s) m =
       (((constantSheaf J (ModuleCat.{x} Λ)).obj N).obj.map f).hom
-        ((homComparison J M N E e X.unop).1 s m) := by
-  have hX := (homComparison J M N E e X.unop).2 s m
-  have hY := (homComparison J M N E e Y.unop).2
+        ((homComparison J M N E e X.unop).val s m) := by
+  have hX := (homComparison J M N E e X.unop).property s m
+  have hY := (homComparison J M N E e Y.unop).property
     ((((constantSheaf J (ModuleCat.{x} Λ)).obj E).obj.map f).hom s) m
   have hnat := ConcreteCategory.congr_hom
     (((constantSheaf J (ModuleCat.{x} Λ)).map (ModuleCat.ofHom
@@ -173,10 +173,10 @@ theorem homComparison_map {X Y : Cᵒᵖ} (f : X ⟶ Y)
 /-- The comparison takes the canonical image of a homomorphism `ψ : M ⟶ N` to the map sending
 `m` to the canonical image of `ψ m`. -/
 theorem homComparison_constantUnitApp (X : Cᵒᵖ) (ψ : M ⟶ N) (m : M) :
-    (homComparison J M N E e X.unop).1
+    (homComparison J M N E e X.unop).val
         ((constantUnitApp J E X).hom (e (ModuleCat.homLinearEquiv (S := Λ) ψ))) m =
       (constantUnitApp J N X).hom (ψ.hom m) := by
-  refine ((homComparison J M N E e X.unop).2 _ m).trans
+  refine ((homComparison J M N E e X.unop).property _ m).trans
     ((app_constantUnitApp_map J _ X _).trans ?_)
   refine congrArg (constantUnitApp J N X).hom ?_
   change (e.symm (e (ModuleCat.homLinearEquiv (S := Λ) ψ))) m = ψ.hom m

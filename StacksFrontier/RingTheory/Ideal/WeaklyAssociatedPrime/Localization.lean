@@ -86,7 +86,7 @@ public theorem solution
     {p : Ideal R | ∃ m : M, p ∈ (R ∙ m).annihilator.minimalPrimes} =
       {p : Ideal R | ∃ m : M', p ∈ (R ∙ m).annihilator.minimalPrimes} := by
   have hf : Function.Injective f :=
-    (IsLocalizedModule.injective_iff_isRegular S f).2 fun c => hS c c.2
+    (IsLocalizedModule.injective_iff_isRegular S f).2 fun c => hS c c.property
   refine subset_antisymm (Module.weaklyAssociatedPrimes_subset_of_injective hf) ?_
   rintro p ⟨m', hm'⟩
   obtain ⟨⟨m, s⟩, hs⟩ := IsLocalizedModule.surj S f m'

@@ -345,16 +345,16 @@ private lemma injective_and_flat_quotient_lsmul
     (hS : (algebraMap R S).EssentiallyOfFinitePresentation)
     (s : nonZeroSMulDivisors S
       (N ⧸ (Ideal.map (algebraMap R S) (maximalIdeal R) • (⊤ : Submodule S N)))) :
-    Function.Injective (LinearMap.lsmul S N s.1) ∧
-      Module.Flat R (N ⧸ LinearMap.range (LinearMap.lsmul S N s.1)) := by
-  have hrange : LinearMap.range (LinearMap.lsmul S N s.1) =
-      Ideal.span {s.1} • (⊤ : Submodule S N) := by
+    Function.Injective (LinearMap.lsmul S N s.val) ∧
+      Module.Flat R (N ⧸ LinearMap.range (LinearMap.lsmul S N s.val)) := by
+  have hrange : LinearMap.range (LinearMap.lsmul S N s.val) =
+      Ideal.span {s.val} • (⊤ : Submodule S N) := by
     rw [Submodule.ideal_span_singleton_smul, Submodule.pointwise_smul_def,
       ← LinearMap.range_eq_map]
     rfl
   obtain ⟨hreg, hflat⟩ :=
     Module.Flat.isSMulRegular_and_flat_quotient_smul_of_isSMulRegular_maximalIdeal hS
-      (isSMulRegular_iff_mem_nonZeroSMulDivisors.mpr s.2)
+      (isSMulRegular_iff_mem_nonZeroSMulDivisors.mpr s.property)
   exact ⟨hreg, hrange ▸ hflat⟩
 
 /-- Every element acting injectively on the closed fibre defines a universally injective
@@ -364,11 +364,11 @@ lemma universallyInjectivePoly_lsmul_of_nonZeroSMulDivisors
     (hS : (algebraMap R S).EssentiallyOfFinitePresentation)
     (s : nonZeroSMulDivisors S
       (N ⧸ (Ideal.map (algebraMap R S) (maximalIdeal R) • (⊤ : Submodule S N)))) :
-    UniversallyInjectivePoly (((LinearMap.lsmul S N) s.1).restrictScalars R) := by
+    UniversallyInjectivePoly (((LinearMap.lsmul S N) s.val).restrictScalars R) := by
   obtain ⟨hinj, hflat⟩ := injective_and_flat_quotient_lsmul hS s
   intro Q _ _
   exact rTensor_injective_of_injective_of_flat_quotient
-    ((LinearMap.lsmul S N s.1).restrictScalars R) hinj hflat
+    ((LinearMap.lsmul S N s.val).restrictScalars R) hinj hflat
 
 /-- The canonical map from `N` to its localization at the elements acting injectively on the
 closed fibre is universally injective over `R`. -/

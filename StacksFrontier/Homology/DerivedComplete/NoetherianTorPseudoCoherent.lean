@@ -133,7 +133,6 @@ private theorem quasiIso_tensorRight_map
   rw [descendF_comp_quotient] at h
   exact (HomotopyCategory.quotient_map_mem_quasiIso_iff _).mp h
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem nonempty_derivedTensor_iso_tensor_of_kFlat_right
     {A : Type u} [CommRing A] (T : CochainComplex.DerivedTensor.DerivedTensorProduct A)
     (E F : CochainComplex (ModuleCat.{u} A) ℤ) (hF : F.KFlat) :
@@ -149,7 +148,6 @@ private theorem nonempty_derivedTensor_iso_tensor_of_kFlat_right
         e⟩
 
 
-set_option backward.isDefEq.respectTransparency false in
 private def isColimitCofanRestrict
     {C : Type u} [Category.{v} C] [HasZeroMorphisms C]
     {ι : Type w} {X : ι → C} (c : Cofan X) (hc : IsColimit c)
@@ -171,7 +169,6 @@ private def isColimitCofanRestrict
       exact hm ⟨i, hi⟩
     · exact (hz i hi).eq_of_src _ _
 
-set_option backward.isDefEq.respectTransparency false in
 private def isColimitCofanOfRestrict
     {C : Type u} [Category.{v} C] [HasZeroMorphisms C]
     {ι : Type w} {X : ι → C} (c : Cofan X)
@@ -208,7 +205,7 @@ private theorem tensor_ι_d
           ιTensorObj E F (i + 1) j (n + 1) (by omega) +
       i.negOnePow • ((E.X i ◁ F.d j (j + 1)) ≫
           ιTensorObj E F i (j + 1) (n + 1) (by omega)) := by
-  show ιTensorObj E F i j n h ≫ (HomologicalComplex.tensorObj E F).d n (n + 1) = _
+  change ιTensorObj E F i j n h ≫ (HomologicalComplex.tensorObj E F).d n (n + 1) = _
   rw [mapBifunctor.d_eq E F (curriedTensor _) (ComplexShape.up ℤ), Preadditive.comp_add,
     mapBifunctor.ι_D₁, mapBifunctor.ι_D₂,
     mapBifunctor.d₁_eq E F (curriedTensor _) (ComplexShape.up ℤ) (i₁' := i + 1) (by simp) j
@@ -260,7 +257,7 @@ private theorem adicCompletionTensorComplexMapX_comm
   rw [← Category.assoc, tensor_ι_d]
   simp only [Preadditive.add_comp, Linear.units_smul_comp, Category.assoc,
     ι_adicCompletionTensorComplexMapX]
-  show _ = ModuleCat.ofHom (adicCompletionTensorMap I (E.X i) (F.X j)) ≫
+  change _ = ModuleCat.ofHom (adicCompletionTensorMap I (E.X i) (F.X j)) ≫
     (adicCompletionFunctor I).map (ιTensorObj E F i j n h) ≫
       (adicCompletionFunctor I).map ((E ⊗ F).d n (n + 1))
   rw [← Functor.map_comp, tensor_ι_d, Functor.map_add, Preadditive.comp_add]
@@ -285,7 +282,6 @@ private def adicCompletionTensorComplexMap
     obtain rfl : m = n + 1 := h.symm
     exact (adicCompletionTensorComplexMapX_comm I E F n).symm
 
-set_option backward.isDefEq.respectTransparency false in
 private def isColimitCofanOfComponentIso
     {C : Type u} [Category.{v} C] {ι : Type w}
     {X Y : ι → C} (e : ∀ i, X i ≅ Y i) (c : Cofan Y) (hc : IsColimit c) :
@@ -311,11 +307,11 @@ private def isColimitTensorCofan
     (E F : CochainComplex C ℤ) [E.HasTensor F] (n : ℤ) :
     IsColimit (Cofan.mk ((HomologicalComplex.tensorObj E F).X n)
       (fun ij : {ij : ℤ × ℤ // ij.1 + ij.2 = n} ↦
-        ιTensorObj E F ij.1.1 ij.1.2 n ij.2)) := by
+        ιTensorObj E F ij.val.1 ij.val.2 n ij.property)) := by
   refine Cofan.IsColimit.mk _ (fun s ↦ mapBifunctorDesc
     (fun i j h ↦ s.inj ⟨(i, j), h⟩)) ?_ ?_
   · intro s ij
-    exact ι_mapBifunctorDesc _ ij.1.1 ij.1.2 ij.2
+    exact ι_mapBifunctorDesc _ ij.val.1 ij.val.2 ij.property
   · intro s m hm
     apply mapBifunctor.hom_ext
     intro i j h
@@ -323,17 +319,17 @@ private def isColimitTensorCofan
     exact hm ⟨(i, j), h⟩
 
 private theorem finite_bounded_diagonal (b c n : ℤ) :
-    Finite {ij : {ij : ℤ × ℤ // ij.1 + ij.2 = n} // ij.1.1 ≤ b ∧ ij.1.2 ≤ c} := by
-  let f : {ij : {ij : ℤ × ℤ // ij.1 + ij.2 = n} // ij.1.1 ≤ b ∧ ij.1.2 ≤ c} →
-      ↥(Finset.Icc (n - c) b) := fun ij ↦ ⟨ij.1.1.1, by
-        have := ij.1.2
-        have := ij.2
+    Finite {ij : {ij : ℤ × ℤ // ij.1 + ij.2 = n} // ij.val.1 ≤ b ∧ ij.val.2 ≤ c} := by
+  let f : {ij : {ij : ℤ × ℤ // ij.1 + ij.2 = n} // ij.val.1 ≤ b ∧ ij.val.2 ≤ c} →
+      ↥(Finset.Icc (n - c) b) := fun ij ↦ ⟨ij.val.val.1, by
+        have := ij.val.property
+        have := ij.property
         simp only [Finset.mem_Icc]
         omega⟩
   refine Finite.of_injective f fun ij kl h ↦ ?_
-  have he : ij.1.1.1 = kl.1.1.1 := congrArg Subtype.val h
-  have := ij.1.2
-  have := kl.1.2
+  have he : ij.val.val.1 = kl.val.val.1 := congrArg Subtype.val h
+  have := ij.val.property
+  have := kl.val.property
   exact Subtype.ext (Subtype.ext (Prod.ext he (by omega)))
 
 private def isColimitMapTensorCofanOfBoundedAbove
@@ -344,15 +340,15 @@ private def isColimitMapTensorCofanOfBoundedAbove
     [E.IsStrictlyLE b] [F.IsStrictlyLE c] (n : ℤ) :
     IsColimit (Cofan.mk (G.obj ((E ⊗ F).X n))
       (fun ij : {ij : ℤ × ℤ // ij.1 + ij.2 = n} ↦
-        G.map (ιTensorObj E F ij.1.1 ij.1.2 n ij.2))) := by
+        G.map (ιTensorObj E F ij.val.1 ij.val.2 n ij.property))) := by
   have := finite_bounded_diagonal b c n
   apply isColimitMapCofanOfFiniteSupport G _ (isColimitTensorCofan E F n)
-    (fun ij ↦ ij.1.1 ≤ b ∧ ij.1.2 ≤ c)
+    (fun ij ↦ ij.val.1 ≤ b ∧ ij.val.2 ≤ c)
   intro ij hij
-  by_cases hi : ij.1.1 ≤ b
-  · have hj : c < ij.1.2 := lt_of_not_ge (fun hj ↦ hij ⟨hi, hj⟩)
-    exact (tensorLeft (E.X ij.1.1)).map_isZero (F.isZero_of_isStrictlyLE c _ hj)
-  · exact (tensorRight (F.X ij.1.2)).map_isZero
+  by_cases hi : ij.val.1 ≤ b
+  · have hj : c < ij.val.2 := lt_of_not_ge (fun hj ↦ hij ⟨hi, hj⟩)
+    exact (tensorLeft (E.X ij.val.1)).map_isZero (F.isZero_of_isStrictlyLE c _ hj)
+  · exact (tensorRight (F.X ij.val.2)).map_isZero
       (E.isZero_of_isStrictlyLE b _ (lt_of_not_ge hi))
 
 private theorem isIso_adicCompletionTensorComplexMapX
@@ -363,12 +359,12 @@ private theorem isIso_adicCompletionTensorComplexMapX
     IsIso (adicCompletionTensorComplexMapX I E F n) := by
   let e (ij : {ij : ℤ × ℤ // ij.1 + ij.2 = n}) :=
     (LinearEquiv.ofBijective
-      (adicCompletionTensorMap I (E.X ij.1.1) (F.X ij.1.2))
+      (adicCompletionTensorMap I (E.X ij.val.1) (F.X ij.val.2))
       (adicCompletionTensorMap_bijective_of_finite_free I _ _)).toModuleIso
   let cT := Cofan.mk ((adicCompletionComplex I (E ⊗ F)).X n)
     (fun ij : {ij : ℤ × ℤ // ij.1 + ij.2 = n} ↦
       (e ij).hom ≫ (adicCompletionFunctor I).map
-        (ιTensorObj E F ij.1.1 ij.1.2 n ij.2))
+        (ιTensorObj E F ij.val.1 ij.val.2 n ij.property))
   let hs := isColimitTensorCofan (adicCompletionComplex I E) F n
   let ht : IsColimit cT := isColimitCofanOfComponentIso e _
     (isColimitMapTensorCofanOfBoundedAbove (adicCompletionFunctor I) E F b c n)
@@ -431,7 +427,7 @@ private theorem reductionComplexTransition_refl {A : Type u} [CommRing A] (I : I
   apply HomologicalComplex.Hom.ext
   funext i
   apply ModuleCat.hom_ext
-  show AdicCompletion.transitionMap I (E.X i) (le_refl n) = LinearMap.id
+  change AdicCompletion.transitionMap I (E.X i) (le_refl n) = LinearMap.id
   ext x
   rfl
 
@@ -442,7 +438,7 @@ private theorem reductionComplexTransition_trans {A : Type u} [CommRing A] (I : 
   apply HomologicalComplex.Hom.ext
   funext i
   apply ModuleCat.hom_ext
-  show AdicCompletion.transitionMap I (E.X i) (h.trans h') =
+  change AdicCompletion.transitionMap I (E.X i) (h.trans h') =
     AdicCompletion.transitionMap I (E.X i) h ∘ₗ AdicCompletion.transitionMap I (E.X i) h'
   ext x
   rfl
@@ -534,7 +530,6 @@ private theorem completion_isDerivedLimit_reductionTower
   exact DerivedCategory.isDerivedLimit_of_limit_cone_of_epi (reductionTower I E)
     (adicCompletionCone I E) (adicCompletionConeIsLimit I E)
 
-set_option backward.isDefEq.respectTransparency false in
 private def tensorSingleInclusion {A : Type u} [CommRing A]
     (E : CochainComplex (ModuleCat.{u} A) ℤ) (M : ModuleCat.{u} A) :
     ((tensorRight M).mapHomologicalComplex (ComplexShape.up ℤ)).obj E ⟶
@@ -547,30 +542,28 @@ private def tensorSingleInclusion {A : Type u} [CommRing A]
       smul_zero, add_zero]
     rfl
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem isIso_tensorSingleInclusion_f {A : Type u} [CommRing A]
     (E : CochainComplex (ModuleCat.{u} A) ℤ) (M : ModuleCat.{u} A) (n : ℤ) :
     IsIso ((tensorSingleInclusion E M).f n) := by
   let F := (CochainComplex.singleFunctor (ModuleCat.{u} A) 0).obj M
-  let J := {ij : {ij : ℤ × ℤ // ij.1 + ij.2 = n} // ij.1.2 = 0}
+  let J := {ij : {ij : ℤ × ℤ // ij.1 + ij.2 = n} // ij.val.2 = 0}
   let j : J := ⟨⟨(n, 0), by simp⟩, rfl⟩
   have hj (k : J) : k = j := by
     apply Subtype.ext
     apply Subtype.ext
     apply Prod.ext <;> dsimp [j]
-    · have := k.1.2
-      have := k.2
+    · have := k.val.property
+      have := k.property
       omega
-    · exact k.2
+    · exact k.property
   let hterm : IsTerminal (Discrete.mk j) :=
     IsTerminal.ofUniqueHom (fun k => eqToHom (congrArg Discrete.mk (hj k.as)))
       (fun _ _ => Subsingleton.elim _ _)
   let h := isColimitCofanRestrict _ (isColimitTensorCofan E F n)
-    (fun ij => ij.1.2 = 0) fun ij hij ↦ (tensorLeft (E.X ij.1.1)).map_isZero
+    (fun ij => ij.val.2 = 0) fun ij hij ↦ (tensorLeft (E.X ij.val.1)).map_isZero
       (HomologicalComplex.isZero_single_obj_X _ _ M _ hij)
   exact h.isIso_ι_app_of_isTerminal (Discrete.mk j) hterm
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem tensorSingleInclusion_naturality {A : Type u} [CommRing A]
     (E : CochainComplex (ModuleCat.{u} A) ℤ) {M N : ModuleCat.{u} A} (f : M ⟶ N) :
     (NatTrans.mapHomologicalComplex ((curriedTensor _).flip.map f) _).app E ≫
@@ -578,7 +571,7 @@ private theorem tensorSingleInclusion_naturality {A : Type u} [CommRing A]
       tensorSingleInclusion E M ≫ (E ◁ (CochainComplex.singleFunctor _ 0).map f) := by
   apply HomologicalComplex.Hom.ext
   funext i
-  show (E.X i ◁ f) ≫
+  change (E.X i ◁ f) ≫
       ιTensorObj E ((CochainComplex.singleFunctor _ 0).obj N) i 0 i (by simp) =
     ιTensorObj E ((CochainComplex.singleFunctor _ 0).obj M) i 0 i (by simp) ≫
       (E ◁ (CochainComplex.singleFunctor _ 0).map f).f i
@@ -593,7 +586,6 @@ private theorem tensorSingleInclusion_naturality {A : Type u} [CommRing A]
   exact h.symm
 
 
-set_option backward.isDefEq.respectTransparency false in
 private def tensorQuotientComplexIso {A : Type u} [CommRing A] (I : Ideal A)
     (E : CochainComplex (ModuleCat.{u} A) ℤ) (n : ℕ) :
     ((tensorRight (ModuleCat.of A (A ⧸ I ^ n))).mapHomologicalComplex
@@ -613,13 +605,11 @@ private def tensorQuotientComplexIso {A : Type u} [CommRing A] (I : Ideal A)
           ((E.d i j).hom x ⊗ₜ[A] Ideal.Quotient.mk (I ^ n) r)
       simp)
 
-set_option backward.isDefEq.respectTransparency false in
 private def quotientTransition {A : Type u} [CommRing A] (I : Ideal A)
     {m n : ℕ} (h : m ≤ n) :
     ModuleCat.of A (A ⧸ I ^ n) ⟶ ModuleCat.of A (A ⧸ I ^ m) :=
   ModuleCat.ofHom ((Ideal.Quotient.factorₐ A (Ideal.pow_le_pow_right h)).toLinearMap)
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem tensorQuotientComplexIso_naturality {A : Type u} [CommRing A]
     (I : Ideal A) (E : CochainComplex (ModuleCat.{u} A) ℤ)
     {m n : ℕ} (h : m ≤ n) :
@@ -633,7 +623,7 @@ private theorem tensorQuotientComplexIso_naturality {A : Type u} [CommRing A]
   apply TensorProduct.ext'
   intro x r
   obtain ⟨r, rfl⟩ := Ideal.Quotient.mk_surjective r
-  show AdicCompletion.transitionMap I (E.X i) h
+  change AdicCompletion.transitionMap I (E.X i) h
       (TensorProduct.tensorQuotEquivQuotSMul (E.X i) (I ^ n)
         (x ⊗ₜ[A] Ideal.Quotient.mk (I ^ n) r)) =
     TensorProduct.tensorQuotEquivQuotSMul (E.X i) (I ^ m)
@@ -641,7 +631,6 @@ private theorem tensorQuotientComplexIso_naturality {A : Type u} [CommRing A]
   simp
 
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem isDerivedLimit_of_natIso
     {D : Type u} [Category.{v} D] [HasZeroObject D] [HasShift D ℤ] [Preadditive D]
     [∀ n : ℤ, (shiftFunctor D n).Additive] [Pretriangulated D]
@@ -662,7 +651,8 @@ private theorem isDerivedLimit_of_natIso
     apply Pi.hom_ext
     intro n
     simp only [q, Category.assoc, Pi.map_π, Pi.map_π_assoc, d, d',
-      Pi.lift_π, Pi.lift_π_assoc, Preadditive.comp_sub, Preadditive.sub_comp, Category.assoc]
+      Pi.lift_comp_π, Pi.lift_comp_π_assoc, Preadditive.comp_sub, Preadditive.sub_comp,
+      Category.assoc]
     rw [e.hom.naturality]
   let t := Triangle.mk p d δ
   let s := Triangle.mk (p ≫ q.hom) d' (q.inv ≫ δ)
@@ -670,7 +660,6 @@ private theorem isDerivedLimit_of_natIso
     (by simp [t,s]) hd (by simp [t,s])
   exact ⟨_, _, isomorphic_distinguished _ hp _ ei.symm⟩
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem quasiIso_tensorLeft_map
     {A : Type u} [CommRing A]
     (E : CochainComplex (ModuleCat.{u} A) ℤ) (hE : E.KFlat)
@@ -696,13 +685,11 @@ private theorem projectiveResolution_extend_lift_commutes
   rw [ProjectiveResolution.lift_commutes_zero_assoc]
   rfl
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem projectiveResolution_kFlat
     {A : Type u} [CommRing A] {M : ModuleCat.{u} A} (P : ProjectiveResolution M) :
     P.cochainComplex.KFlat :=
   CochainComplex.KFlat.kFlat_of_flat P.cochainComplex 0
 
-set_option backward.isDefEq.respectTransparency false in
 private def derivedTensorSingleIso
     {A : Type u} [CommRing A] (T : CochainComplex.DerivedTensor.DerivedTensorProduct A)
     (E : CochainComplex (ModuleCat.{u} A) ℤ) (hE : E.KFlat) (M : ModuleCat.{u} A) :
@@ -716,7 +703,6 @@ private def derivedTensorSingleIso
     T.comparison E P.cochainComplex hE (projectiveResolution_kFlat P) ≪≫
       asIso (DerivedCategory.Q.map (E ◁ P.π'))
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem derivedTensorSingleIso_fac
     {A : Type u} [CommRing A] (T : CochainComplex.DerivedTensor.DerivedTensorProduct A)
     (E : CochainComplex (ModuleCat.{u} A) ℤ) (hE : E.KFlat) (M : ModuleCat.{u} A) :
@@ -764,7 +750,6 @@ private theorem derivedTensorSingleIso_naturality
     ← whiskerLeft_comp, hg, whiskerLeft_comp, CategoryTheory.Functor.map_comp]
   rw [← Category.assoc, ← derivedTensorSingleIso_fac, Category.assoc]
 
-set_option backward.isDefEq.respectTransparency false in
 private def natIsoOfOpSequence
     {D : Type u} [Category.{v} D] {F G : ℕᵒᵖ ⥤ D}
     (e : ∀ n : ℕ, F.obj ⟨n⟩ ≅ G.obj ⟨n⟩)
@@ -773,7 +758,6 @@ private def natIsoOfOpSequence
   NatIso.ofComponents (fun n => e n.unop)
     fun f ↦ (NatTrans.ofOpSequence (fun n => (e n).hom) h).naturality f
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem extendSingleIso_naturality
     {A : Type u} [CommRing A] {M N : ModuleCat.{u} A} (f : M ⟶ N) :
     HomologicalComplex.extendMap ((ChainComplex.single₀ _).map f)
@@ -787,7 +771,6 @@ private theorem extendSingleIso_naturality
     HomologicalComplex.extendSingleIso_hom_f, Category.assoc, Iso.inv_hom_id_assoc]
   rfl
 
-set_option backward.isDefEq.respectTransparency false in
 private def quotientSingleTower {A : Type u} [CommRing A] (I : Ideal A) :
     ℕᵒᵖ ⥤ CochainComplex (ModuleCat.{u} A) ℤ :=
   Functor.ofOpSequence (X := fun n : ℕ =>
@@ -810,12 +793,10 @@ private def idealPowerQuotientSystemIso {A : Type u} [CommRing A] (I : Ideal A) 
       (extendSingleIso_naturality (quotientTransition I
         (Nat.add_le_add_right (Nat.le_succ n) 1))))
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem tensorSingleIso_hom {A : Type u} [CommRing A]
     (E : CochainComplex (ModuleCat.{u} A) ℤ) (M : ModuleCat.{u} A) :
     ((AdicCompletionTor.tensorSingleIso E).app M).hom = tensorSingleInclusion E M := rfl
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem reductionTensorIso_naturality {A : Type u} [CommRing A] (I : Ideal A)
     (E : CochainComplex (ModuleCat.{u} A) ℤ) {m n : ℕ} (h : m ≤ n) :
     reductionComplexTransition I E h ≫ (tensorQuotientComplexIso I E m).inv ≫
@@ -863,7 +844,6 @@ private def derivedTensorQuotientTowerIso
             (quotientTransition I (Nat.add_le_add_right (Nat.le_succ n) 1))) ≪≫
     (CategoryTheory.Functor.isoWhiskerRight (reductionTensorTowerIso I E) DerivedCategory.Q).symm
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem kFlat_completion_isDerivedLimit
     {A : Type u} [CommRing A] (I : Ideal A)
     (T : CochainComplex.DerivedTensor.DerivedTensorProduct A)

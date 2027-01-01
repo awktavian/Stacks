@@ -25,8 +25,8 @@ open Stacks.Sheaves.GradedAlgebraPushforward
 universe u u' u₂ v v' v₂ w w' x x' u₁ u₁'
 
 private lemma pushforwardModules_additive
-    {X : RingedTopos.{v, u₁, w}}
-    {Y : RingedTopos.{v', u₁', w'}}
+    {X : RingedSite.{u₁, v, w}}
+    {Y : RingedSite.{u₁', v', w'}}
     [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
     [Y.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
     [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w'})]
@@ -104,7 +104,7 @@ private lemma transportedModuleAddition_comp
 
 /-- Two local sections of a direct image are equal if their transposes agree on all elements. -/
 private lemma pushedSectionEquiv_ext
-    {X : RingedTopos.{v, u₁, w}} {Y : RingedTopos.{v', u₁', w'}}
+    {X : RingedSite.{u₁, v, w}} {Y : RingedSite.{u₁', v', w'}}
     [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
     [Y.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
     [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w'})]
@@ -125,7 +125,7 @@ private lemma pushedSectionEquiv_ext
   apply ConcreteCategory.hom_ext
   exact h V
 
-variable {X : RingedTopos.{v, u₁, w}} {Y : RingedTopos.{v', u₁', w'}}
+variable {X : RingedSite.{u₁, v, w}} {Y : RingedSite.{u₁', v', w'}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w'})]

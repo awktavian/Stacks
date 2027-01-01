@@ -235,7 +235,7 @@ theorem clearDenominator_eq_top : clearDenominator R δ = ⊤ := by
   rw [eq_top_iff, ← (AddMonoidAlgebra.basis (exponentMonoid (↑δ.support : Set ι)) R).span_eq,
     Submodule.span_le]
   rintro x ⟨e, rfl⟩
-  obtain ⟨m, d, hmd⟩ := exists_nsmul_add_eq δ e.2
+  obtain ⟨m, d, hmd⟩ := exists_nsmul_add_eq δ e.property
   refine ⟨m, MvPolynomial.monomial d 1, ?_⟩
   rw [AddMonoidAlgebra.basis_apply, ofMvPolynomial_monomial, ofMvPolynomial_monomial,
     single_pow, one_pow, single_mul_single, one_mul]
@@ -397,7 +397,7 @@ theorem gradeBy_subtype_eq_bot {e : ι →₀ ℤ} (he : e ∉ exponentMonoid S)
   have hsupp : a.coeff.support = ∅ := by
     rw [Finset.eq_empty_iff_forall_notMem]
     intro m hm
-    exact he (ha hm ▸ m.2)
+    exact he (ha hm ▸ m.property)
   rw [Submodule.mem_bot, ← AddMonoidAlgebra.coeff_inj, AddMonoidAlgebra.coeff_zero]
   exact Finsupp.support_eq_empty.mp hsupp
 

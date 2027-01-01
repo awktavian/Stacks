@@ -99,7 +99,7 @@ public theorem cotangentMk_smul_mem_span {R S : Type*} [CommRing R] [CommRing S]
   rw [Submodule.add_eq_sup] at h
   obtain ⟨s, hs, q, hq, hsq⟩ := Submodule.mem_sup.mp h
   have hsmem : s ∈ P.ker :=
-    Ideal.span_le.mpr (by rintro _ ⟨i, rfl⟩; exact (f i).2) hs
+    Ideal.span_le.mpr (by rintro _ ⟨i, rfl⟩; exact (f i).property) hs
   have hqmem : q ∈ P.ker := Ideal.pow_le_self two_ne_zero hq
   have hsplit : β • g = (⟨s, hsmem⟩ : P.ker) + ⟨q, hqmem⟩ :=
     Subtype.ext (by simpa [smul_eq_mul] using hsq.symm)

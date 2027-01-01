@@ -82,7 +82,7 @@ theorem map_mem_of_decompose {M N : Type*} [AddCommGroup M] [Module R M] [AddCom
     (φ : M →+ N) (h : ∀ n y, y ∈ G n → φ y ∈ S) (y : M) : φ y ∈ S := by
   classical
   rw [← DirectSum.sum_support_decompose G y, map_sum]
-  exact Submodule.sum_mem _ fun n _ ↦ h n _ (DirectSum.decompose G y n).2
+  exact Submodule.sum_mem _ fun n _ ↦ h n _ (DirectSum.decompose G y n).property
 
 /-- The submodule `⨆ₙ Pⁿ` of `∏ᵢ (f i).M`, for graded pieces `Pⁿ` stable under homogeneous
 elements of `A`, as an `Aᵐᵒᵖ`-submodule. -/
@@ -480,13 +480,13 @@ theorem coprodGenSum_subset (x : ∀ i, (f i).M) (s t : Finset I)
 
 /-- The descent map's underlying function: `x ↦ ∑ⱼ (g j) (x j)` over the (finite) support. -/
 noncomputable def coprodDescent0 : ↥(coprodSub f) →ₗ[R] T.M where
-  toFun x := coprodGenSum f g (coprodSub_finite f x x.2).toFinset (x : ∀ i, (f i).M)
+  toFun x := coprodGenSum f g (coprodSub_finite f x x.property).toFinset (x : ∀ i, (f i).M)
   map_add' := by
     intro x y
     classical
-    set sx := (coprodSub_finite f x x.2).toFinset
-    set sy := (coprodSub_finite f y y.2).toFinset
-    set sxy := (coprodSub_finite f (x + y) (x + y).2).toFinset
+    set sx := (coprodSub_finite f x x.property).toFinset
+    set sy := (coprodSub_finite f y y.property).toFinset
+    set sxy := (coprodSub_finite f (x + y) (x + y).property).toFinset
     have hx : coprodGenSum f g sx (x : ∀ i, (f i).M)
         = coprodGenSum f g (sx ∪ sy ∪ sxy) (x : ∀ i, (f i).M) := by
       apply (coprodGenSum_subset f g _ sx (sx ∪ sy ∪ sxy) _ _).symm
@@ -517,8 +517,8 @@ noncomputable def coprodDescent0 : ↥(coprodSub f) →ₗ[R] T.M where
   map_smul' := by
     intro c x
     classical
-    set sx := (coprodSub_finite f x x.2).toFinset
-    set scx := (coprodSub_finite f (c • x) (c • x).2).toFinset
+    set sx := (coprodSub_finite f x x.property).toFinset
+    set scx := (coprodSub_finite f (c • x) (c • x).property).toFinset
     have hx : coprodGenSum f g sx (x : ∀ i, (f i).M)
         = coprodGenSum f g (sx ∪ scx) (x : ∀ i, (f i).M) := by
       apply (coprodGenSum_subset f g _ sx (sx ∪ scx) _ _).symm
@@ -546,9 +546,9 @@ theorem coprodDescent0_incl (i : I) (y : (f i).M) :
   classical
   let w : ↥(coprodSub f) := (coprodι f i).toFun y
   have hzval : (w : ∀ j, (f j).M) = coprodIncl0 f i y := rfl
-  change coprodGenSum f g (coprodSub_finite f (w : ∀ j, (f j).M) w.2).toFinset
+  change coprodGenSum f g (coprodSub_finite f (w : ∀ j, (f j).M) w.property).toFinset
       (w : ∀ j, (f j).M) = (g i).toFun y
-  have hsub : (coprodSub_finite f (w : ∀ j, (f j).M) w.2).toFinset ⊆ {i} := by
+  have hsub : (coprodSub_finite f (w : ∀ j, (f j).M) w.property).toFinset ⊆ {i} := by
     intro j hj
     rw [Set.Finite.mem_toFinset] at hj
     simp only [Set.mem_ofPred_eq, hzval] at hj
@@ -556,7 +556,7 @@ theorem coprodDescent0_incl (i : I) (y : (f i).M) :
     by_contra h
     exact hj (coprodIncl0_apply_ne f i y j h)
   have hsupp : {k | (w : ∀ j, (f j).M) k ≠ 0}
-      ⊆ ↑(coprodSub_finite f (w : ∀ j, (f j).M) w.2).toFinset := by
+      ⊆ ↑(coprodSub_finite f (w : ∀ j, (f j).M) w.property).toFinset := by
     rw [Set.Finite.coe_toFinset]
   rw [← coprodGenSum_subset f g (w : ∀ j, (f j).M) _ {i} hsupp hsub]
   simp only [coprodGenSum, Finset.sum_singleton]
@@ -567,18 +567,20 @@ theorem coprodDescent0_eq_genSum (x : ↥(coprodSub f)) (s : Finset I)
     (hs : {i | (x : ∀ j, (f j).M) i ≠ 0} ⊆ ↑s) :
     coprodDescent0 f g x = coprodGenSum f g s (x : ∀ j, (f j).M) := by
   classical
-  change coprodGenSum f g (coprodSub_finite f (x : ∀ j, (f j).M) x.2).toFinset
+  change coprodGenSum f g (coprodSub_finite f (x : ∀ j, (f j).M) x.property).toFinset
       (x : ∀ j, (f j).M) = coprodGenSum f g s (x : ∀ j, (f j).M)
   have hsupp : {i | (x : ∀ j, (f j).M) i ≠ 0}
-      ⊆ ↑(coprodSub_finite f (x : ∀ j, (f j).M) x.2).toFinset := by
+      ⊆ ↑(coprodSub_finite f (x : ∀ j, (f j).M) x.property).toFinset := by
     rw [Set.Finite.coe_toFinset]
-  by_cases hle : (coprodSub_finite f (x : ∀ j, (f j).M) x.2).toFinset ⊆ s
+  by_cases hle : (coprodSub_finite f (x : ∀ j, (f j).M) x.property).toFinset ⊆ s
   · exact (coprodGenSum_subset f g (x : ∀ j, (f j).M) _ s hsupp hle).symm
   · rw [← coprodGenSum_subset f g (x : ∀ j, (f j).M)
-        (coprodSub_finite f (x : ∀ j, (f j).M) x.2).toFinset
-        ((coprodSub_finite f (x : ∀ j, (f j).M) x.2).toFinset ∪ s) hsupp Finset.subset_union_left,
+        (coprodSub_finite f (x : ∀ j, (f j).M) x.property).toFinset
+        ((coprodSub_finite f (x : ∀ j, (f j).M) x.property).toFinset ∪ s) hsupp
+            Finset.subset_union_left,
       ← coprodGenSum_subset f g (x : ∀ j, (f j).M) s
-        ((coprodSub_finite f (x : ∀ j, (f j).M) x.2).toFinset ∪ s) hs Finset.subset_union_right]
+        ((coprodSub_finite f (x : ∀ j, (f j).M) x.property).toFinset ∪ s) hs
+            Finset.subset_union_right]
 
 /-- The descent homomorphism `coprodObj f ⟶ T` for a cocone `g`. -/
 noncomputable def coprodDesc : coprodObj f ⟶ T where
@@ -587,7 +589,7 @@ noncomputable def coprodDesc : coprodObj f ⟶ T where
     intro x a
     classical
     let w : ↥(coprodSub f) := x
-    obtain ⟨s, hs⟩ := (coprodSub_finite f (w : ∀ j, (f j).M) w.2).exists_finset_coe
+    obtain ⟨s, hs⟩ := (coprodSub_finite f (w : ∀ j, (f j).M) w.property).exists_finset_coe
     have hsx : {i | (w : ∀ j, (f j).M) i ≠ 0} ⊆ (↑s : Set I) := hs.ge
     have hsax := support_subset_of_forall f (z := ((MulOpposite.op a • w : ↥(coprodSub f)) :
       ∀ j, (f j).M)) hsx fun j h ↦ by
@@ -604,7 +606,7 @@ noncomputable def coprodDesc : coprodObj f ⟶ T where
     classical
     let w : ↥(coprodSub f) := x
     have hxn : (w : ∀ j, (f j).M) ∈ coprodPn f n := hx
-    obtain ⟨s, hs⟩ := (coprodSub_finite f (w : ∀ j, (f j).M) w.2).exists_finset_coe
+    obtain ⟨s, hs⟩ := (coprodSub_finite f (w : ∀ j, (f j).M) w.property).exists_finset_coe
     change coprodDescent0 f g w ∈ T.grading n
     rw [coprodDescent0_eq_genSum f g w s hs.ge]
     exact Submodule.sum_mem _ fun j _ ↦ (g j).map_grading n _ (((mem_coprodPn f _).1 hxn).2 j)
@@ -612,7 +614,7 @@ noncomputable def coprodDesc : coprodObj f ⟶ T where
     ext x
     classical
     let w : ↥(coprodSub f) := x
-    obtain ⟨s, hs⟩ := (coprodSub_finite f (w : ∀ j, (f j).M) w.2).exists_finset_coe
+    obtain ⟨s, hs⟩ := (coprodSub_finite f (w : ∀ j, (f j).M) w.property).exists_finset_coe
     have hsx : {i | (w : ∀ j, (f j).M) i ≠ 0} ⊆ (↑s : Set I) := hs.ge
     have hsdx := support_subset_of_forall f (z := ((coprodD f w : ↥(coprodSub f)) :
       ∀ j, (f j).M)) hsx fun j h ↦ by

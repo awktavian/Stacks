@@ -173,7 +173,7 @@ private lemma exists_comp_ι_eq_zero_of_coinduced {M : _root_.SheafOfModules.{v}
     exact map_zero (E.counit).hom
   · rw [E.equiv_comp, hg]
     refine ModuleCat.hom_ext (LinearMap.ext fun y => ?_)
-    exact (Submodule.Quotient.mk_eq_zero _).2 y.2
+    exact (Submodule.Quotient.mk_eq_zero _).2 y.property
 
 /-- **Every epimorphic inclusion of a submodule of a sheaf of modules is an isomorphism, as soon
 as the coinduced sheaves of modules exist at module universe `v`.**

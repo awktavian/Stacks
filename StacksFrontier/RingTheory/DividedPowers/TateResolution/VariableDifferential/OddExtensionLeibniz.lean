@@ -194,8 +194,8 @@ theorem oddExtensionDifferential_leibniz
     first | rw [hsigE] | rw [hsigNegE]
     simp only [hjEven, ↓reduceIte, neg_mul, mul_neg, neg_neg]
     simp only [add_mul, mul_add]
-    try simp only [neg_mul, mul_neg]
-    try simp only [mul_assoc]
+    simp only [neg_mul, mul_neg]
+    simp only [mul_assoc]
     rw [hfc, hfe]
     abel_nf
 

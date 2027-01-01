@@ -64,13 +64,13 @@ end Extension
 
 section BaseChange
 
-variable {Y : AlgebraicGeometry.RingedTopos.{v₂, u₂, max u₁ v₁}}
+variable {Y : AlgebraicGeometry.RingedSite.{u₂, v₂, max u₁ v₁}}
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{max u₁ v₁} RingCat.{max u₁ v₁})]
   [Y.J.HasSheafCompose (CategoryTheory.forget RingCat.{max u₁ v₁})]
   [Y.J.HasSheafCompose (CategoryTheory.forget AddCommGrpCat.{max u₁ v₁})]
   [Y.J.WEqualsLocallyBijective AddCommGrpCat.{max u₁ v₁}]
   [HasSheafify Y.J AddCommGrpCat.{max u₁ v₁}]
-  {X : AlgebraicGeometry.RingedTopos.{v₁, u₁, max u₁ v₁}}
+  {X : AlgebraicGeometry.RingedSite.{u₁, v₁, max u₁ v₁}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{max u₁ v₁} RingCat.{max u₁ v₁})]
   [X.J.HasSheafCompose (CategoryTheory.forget RingCat.{max u₁ v₁})]
   [X.J.HasSheafCompose (CategoryTheory.forget AddCommGrpCat.{max u₁ v₁})]
@@ -175,8 +175,8 @@ end BaseChange
 
 section Composite
 
-variable {X Y : AlgebraicGeometry.RingedTopos.{v₁, u₁, max u₁ v₁}}
-  {Z : AlgebraicGeometry.RingedTopos.{v₂, u₂, max u₁ v₁}}
+variable {X Y : AlgebraicGeometry.RingedSite.{u₁, v₁, max u₁ v₁}}
+  {Z : AlgebraicGeometry.RingedSite.{u₂, v₂, max u₁ v₁}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{max u₁ v₁} RingCat.{max u₁ v₁})]
   [X.J.HasSheafCompose (CategoryTheory.forget RingCat.{max u₁ v₁})]
   [X.J.HasSheafCompose (CategoryTheory.forget AddCommGrpCat.{max u₁ v₁})]

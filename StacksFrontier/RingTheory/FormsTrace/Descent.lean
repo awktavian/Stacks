@@ -76,12 +76,12 @@ theorem mem_of_kaehlerMap_eq_zero {S B : Type u} [CommRing S] [CommRing B] [Alge
   obtain ⟨c, hc⟩ := (hex _).1 h0
   obtain ⟨j, rfl⟩ := Ideal.toCotangent_surjective _ c
   rw [KaehlerDifferential.kerCotangentToTensor_toCotangent] at hc
-  have h1 : ω - D ℤ S j.1 ∈ LinearMap.ker (TensorProduct.mk S B Ω[S⁄ℤ] 1) := by
+  have h1 : ω - D ℤ S j.val ∈ LinearMap.ker (TensorProduct.mk S B Ω[S⁄ℤ] 1) := by
     rw [LinearMap.mem_ker, map_sub, TensorProduct.mk_apply, TensorProduct.mk_apply, ← hc,
       sub_self]
   rw [ker_tensorProductMk_of_surjective h] at h1
-  have h2 : D ℤ S j.1 ∈ Submodule.span S (D ℤ S '' (RingHom.ker (algebraMap S B) : Set S)) :=
-    Submodule.subset_span ⟨j.1, j.2, rfl⟩
+  have h2 : D ℤ S j.val ∈ Submodule.span S (D ℤ S '' (RingHom.ker (algebraMap S B) : Set S)) :=
+    Submodule.subset_span ⟨j.val, j.property, rfl⟩
   have := Submodule.add_mem_sup h1 h2
   rwa [sub_add_cancel] at this
 
@@ -97,8 +97,8 @@ surjective. -/
 theorem algebraMap_surjective_of_isPushout (h : Function.Surjective (algebraMap R A)) :
     Function.Surjective (algebraMap S B) := by
   intro y
-  refine (Algebra.IsPushout.out (R := R) (S := S) (R' := A) (S' := B)).inductionOn y
-    (fun y => y ∈ Set.range (algebraMap S B)) ⟨0, map_zero _⟩ ?_ ?_ ?_
+  refine (Algebra.IsPushout.out (R := R) (S := S) (R' := A) (S' := B)).inductionOn
+    (motive := fun y => y ∈ Set.range (algebraMap S B)) y ?_ ?_ ?_
   · intro a
     obtain ⟨r, rfl⟩ := h a
     refine ⟨algebraMap R S r, ?_⟩
@@ -196,7 +196,7 @@ theorem formsMap_descent_eq_zero (hRA : Function.Surjective (algebraMap R A))
   | zero =>
     have hmem : (η : ExteriorAlgebra S Ω[S⁄ℤ]) ∈ (1 : Submodule S (ExteriorAlgebra S Ω[S⁄ℤ])) := by
       have h0 : (⋀[S]^0 Ω[S⁄ℤ]) = 1 := pow_zero _
-      exact h0 ▸ η.2
+      exact h0 ▸ η.property
     obtain ⟨s, hs⟩ := Submodule.mem_one.1 hmem
     have hηs : η = s • exteriorPower.unitDegZero S Ω[S⁄ℤ] := by
       refine Subtype.ext ?_

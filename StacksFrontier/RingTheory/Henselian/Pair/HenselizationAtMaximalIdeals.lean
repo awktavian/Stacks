@@ -76,7 +76,7 @@ public theorem isUnit_map_of_notMem_maximal {R C : Type*} [CommRing R] [CommRing
   have hmem : f r * f s - 1 ∈ (⊥ : Ideal C).jacobson := by
     rw [← hrel]
     simpa using Submodule.neg_mem _ (hJ (hf ha))
-  exact (IsUnit.mul_iff.mp (Ideal.isUnit_of_sub_one_mem_jacobson_bot _ hmem)).2
+  exact (IsUnit.mul_iff.mp (Ideal.isUnit_of_sub_one_mem_jacobson _ (Ideal.jacobson_bot.le hmem))).2
 
 /-- A self-map of a henselization that fixes the image of the ring is the identity. -/
 private theorem henselization_ringHom_eq_id {R : Type u} [CommRing R] {I : Ideal R}
@@ -125,7 +125,7 @@ public theorem exists_ringEquiv_henselization_localization_atMaximalIdeal
   have hgf : g.comp f = RingHom.id H := by
     apply henselization_ringHom_eq_id
     rw [RingHom.comp_assoc, hf.1]
-    show (g.comp (algebraMap L K)).comp (algebraMap R L) = algebraMap R H
+    change (g.comp (algebraMap L K)).comp (algebraMap R L) = algebraMap R H
     rw [hg.1, ht]
   have hft : f.comp t = algebraMap L K := by
     apply IsLocalization.ringHom_ext m.primeCompl
@@ -197,7 +197,7 @@ public theorem exists_ringEquiv_henselization_iInf_pi_localization
     let d := RingEquiv.piCongrLeft (fun i => (henselization R (m i) : Type u)) b.symm
     refine ⟨(a.trans d).trans (RingEquiv.piCongrRight c), ?_⟩
     intro r i
-    show c i (d (a (algebraMap R H r)) i) = _
+    change c i (d (a (algebraMap R H r)) i) = _
     rw [← hc i r]
     congr 1
     have har : a (algebraMap R H r) =

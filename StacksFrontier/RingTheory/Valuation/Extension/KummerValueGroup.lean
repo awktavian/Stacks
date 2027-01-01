@@ -144,7 +144,7 @@ theorem exists_valuation_eq_mul_pow {ℓ k : ℕ} (hℓ : ℓ.Prime) {ζ : F}
     rw [hsum]
     refine Finset.sum_eq_zero fun i _ ↦ ?_
     have := hj i (Finset.mem_univ i)
-    rw [hfj0, v.map_zero, le_zero_iff, Valuation.zero_iff] at this
+    rw [hfj0, v.map_zero, nonpos_iff_eq_zero, Valuation.zero_iff] at this
     exact this
   have hcne : ∀ i, f i ≠ 0 → c i ≠ 0 := fun i hi hci ↦ hi (by rw [hf]; simp [hci])
   have hlt : ∀ i ∈ Finset.univ \ {j}, v (f i) < v (f j) := by
@@ -159,7 +159,7 @@ theorem exists_valuation_eq_mul_pow {ℓ k : ℕ} (hℓ : ℓ.Prime) {ζ : F}
         v (algebraMap F Ω (c j)) * v α ^ (j : ℕ) := by
       simpa only [hf, map_mul, map_pow] using heq
     exact Fin.ext (eq_of_valuation_mul_pow_eq v hℓ hπ hα (hcne i hfi) (hcne j hfj)
-      (hdim ▸ i.2) (hdim ▸ j.2) hv)
+      (hdim ▸ i.isLt) (hdim ▸ j.isLt) hv)
   refine ⟨c j, j, hcne j hfj, ?_⟩
   rw [hsum, v.map_sum_eq_of_lt (Finset.mem_univ j) hlt, hf, map_mul, map_pow]
 

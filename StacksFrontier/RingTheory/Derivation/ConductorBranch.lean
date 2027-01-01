@@ -221,7 +221,7 @@ public theorem existsUnique_extend_integralClosure_apply_eq_zero_of_conductor_mu
     rw [map_add, map_mul, map_mul, hε, h0, mul_zero, mul_zero, add_zero, map_one] at h
     exact zero_ne_one h
   obtain ⟨D', hD', huniq⟩ := existsUnique_extend_integralClosure_of_quadratic_conductor D
-    (t' : L) a c α β hS hrelL hcondL w₁.2 w₂.2 hcombL
+    (t' : L) a c α β hS hrelL hcondL w₁.property w₂.property hcombL
   have hεD : ∀ b : A, ε₁ (algebraMap A ↥(integralClosure A L) (D b)) = 0 :=
     apply_eq_zero_of_mul_eq_of_mul D D' hD' t' ε₁ ε₂ hres hne α₀ hα₀
       fun b hb => hcond (α₀ * b) (hcondε b hb)

@@ -67,7 +67,7 @@ public theorem nonempty_kunnethIso_of_field (k : Type u) [Field k] :
       let K' := (U.mapHomologicalComplex (ComplexShape.up ℤ)).obj K
       let L' := (V.mapHomologicalComplex (ComplexShape.up ℤ)).obj L
       Nonempty ((∐ fun ij : {ij : ℤ × ℤ // ij.1 + ij.2 = n} ↦
-            K'.homology ij.1.1 ⊗ L'.homology ij.1.2) ≅
+            K'.homology ij.val.1 ⊗ L'.homology ij.val.2) ≅
           (DerivedCategory.homologyFunctor (ModuleCat.{max u v w} S) n).obj
             (((canonicalDerivedTensorProductFunctor S).obj (DerivedCategory.Q.obj K')).obj
               (DerivedCategory.Q.obj L'))) := by

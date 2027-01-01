@@ -438,9 +438,8 @@ private lemma finite_length_annihilated_by_power
       (IsLocalRing.maximalIdeal A ^ (n + 1)) • ⊤ at hs
     simpa [N, pow_succ, smul_smul, mul_comm] using hs.le
   have hNbot : N = ⊥ :=
-    Submodule.eq_bot_of_le_smul_of_le_jacobson_bot
-      (IsLocalRing.maximalIdeal A) N hNfg hNle (by
-        rw [IsLocalRing.jacobson_eq_maximalIdeal (⊥ : Ideal A) bot_ne_top])
+    Submodule.eq_bot_of_le_smul_of_le_jacobson
+      (IsLocalRing.maximalIdeal A) N hNfg hNle (IsLocalRing.ringJacobson_eq_maximalIdeal A).ge
   refine ⟨n, ?_⟩
   rw [← Submodule.annihilator_top]
   exact Submodule.le_annihilator_iff.mpr hNbot

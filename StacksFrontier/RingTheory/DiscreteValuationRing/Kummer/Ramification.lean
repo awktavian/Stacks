@@ -272,12 +272,6 @@ theorem exists_ramificationIdx_eq (hn : 2 ≤ n) (hπ : Irreducible π) :
         rw [pow_succ]; ring
       exact hirr.not_isUnit (IsUnit.of_mul_eq_one c hcancel)
 
--- `Ideal.sum_ramification_inertia` is deprecated in favour of the parallel
--- `RingTheory.RamificationInertia` API, whose statement genuinely differs (a `Fintype`
--- subtype index instead of `primesOverFinset`, unprimed `ramificationIdx`/`inertiaDeg`, and
--- `finrank A A₁` instead of `[K₁:K]`). Porting the proof across is a real change, not a
--- rename, so the call stays and the deprecation is silenced for this declaration only.
-set_option linter.deprecated false in
 /-- `K_1 / K` is totally ramified with respect to `A`, whatever the residue characteristic of
 `A`. -/
 @[stacks 09EV "(5)"]
@@ -302,24 +296,10 @@ theorem isTotallyRamified_K1 [Fact (Irreducible (kummerPoly K π n))]
   have hfinA' : Module.Finite A (A' π n) := PowerBasis.finite (powerBasisA' π n hn1)
   have hfinA1 : Module.Finite A (A1 K π n) :=
     Module.Finite.equiv (canonAlgEquiv K π n hn hπ).toLinearEquiv
-  obtain ⟨m, hmmax, hmlies, hmuniq, hmrami⟩ := exists_ramificationIdx_eq K π n hn hπ
-  refine ⟨m, hmmax, hmlies, hmuniq, ?_⟩
-  set p : Ideal A := IsLocalRing.maximalIdeal A with hp
-  have hpmax : p.IsMaximal := IsLocalRing.maximalIdeal.isMaximal A
-  have hpne : p ≠ ⊥ := IsDiscreteValuationRing.not_a_field A
-  have hprimes : IsDedekindDomain.primesOverFinset p (A1 K π n) = {m} := by
-    apply Finset.coe_injective
-    rw [IsDedekindDomain.coe_primesOverFinset hpne (A1 K π n), Finset.coe_singleton]
-    ext P
-    simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff, Ideal.primesOver]
-    refine ⟨fun ⟨hPprime, hPlies⟩ ↦ hmuniq P (hPprime.isMaximal fun hP0 ↦
-      hpne (by simpa [hP0] using hPlies.over)) hPlies, ?_⟩
-    rintro rfl
-    exact ⟨hmmax.isPrime, hmlies⟩
-  have hsum := Ideal.sum_ramification_inertia (A1 K π n) K (K1 K π n) hpne
-  rw [hprimes, Finset.sum_singleton, hmrami, finrank_K1 K π n hn hπ] at hsum
-  have : n * Ideal.inertiaDeg' p m = n * 1 := by rw [hsum, mul_one]
-  exact Nat.eq_of_mul_eq_mul_left (by omega) this
+  obtain ⟨m, hmmax, -, -, hmrami⟩ := exists_ramificationIdx_eq K π n hn hπ
+  rw [IsLocalRing.eq_maximalIdeal hmmax] at hmrami
+  exact isTotallyRamified_of_ramificationIdx_eq_finrank A K (K1 K π n) (finrank_K1 K π n hn hπ)
+    hmrami
 
 /-- If `n` is prime to the residue characteristic of `A` (`char kappa_A = 0`, or
 `char kappa_A = p > 0` with `p ∤ n`), then `K_1 / K` is separable. -/
@@ -360,11 +340,6 @@ theorem isSeparable_K1 (hn : 2 ≤ n) (hπ : Irreducible π)
   rw [htop] at hsa
   exact Algebra.IsSeparable.of_algHom K _ (IntermediateField.topEquiv.symm.toAlgHom)
 
-set_option synthInstance.maxHeartbeats 1000000 in
--- `Ideal.inertiaDeg'` has no semantics-preserving replacement here: `Ideal.inertiaDeg` is a
--- different definition (residue fields of localizations), equal only under `LiesOver` plus
--- maximality, so migrating would change this statement.
-set_option linter.deprecated false in
 /-- If `n` is prime to the residue characteristic of `A`, then `K_1 / K` is tamely ramified
 with respect to `A`. -/
 @[stacks 09EV "(6)"]
@@ -383,14 +358,13 @@ theorem isTamelyRamified_K1 [Fact (Irreducible (kummerPoly K π n))]
   · obtain ⟨m', hm'max, hm'lo, hm'uniq, hm'inertia⟩ := isTotallyRamified_K1 K π n hn hπ
     have hmeq' : m = m' := hm'uniq m hm₀max hlo
     subst hmeq'
-    rw [Ideal.inertiaDeg'_algebraMap] at hm'inertia
+    rw [Ideal.inertiaDeg_eq_of_isMaximal (IsLocalRing.maximalIdeal A) m] at hm'inertia
     let : Field (A ⧸ IsLocalRing.maximalIdeal A) := Ideal.Quotient.field _
     let : Field (A1 K π n ⧸ m) := Ideal.Quotient.field _
     let alg := Ideal.Quotient.algebraOfLiesOver m (IsLocalRing.maximalIdeal A)
-    have hb : Function.Bijective
-        (algebraMap (A ⧸ IsLocalRing.maximalIdeal A) (A1 K π n ⧸ m)) := by
-      rwa [Algebra.bijective_algebraMap_iff, ← Subalgebra.finrank_eq_one_iff,
-        Subalgebra.topEquiv.toLinearEquiv.finrank_eq]
+    have : Module.Free (A ⧸ IsLocalRing.maximalIdeal A) (A1 K π n ⧸ m) :=
+      Module.Free.of_divisionRing _ _
+    have hb := Algebra.finrank_eq_one_iff_bijective_algebraMap.mp hm'inertia
     let e : (A ⧸ IsLocalRing.maximalIdeal A) ≃+* (A1 K π n ⧸ m) :=
       RingEquiv.ofBijective _ hb
     refine Algebra.IsSeparable.of_equiv_equiv (RingEquiv.refl _) e ?_

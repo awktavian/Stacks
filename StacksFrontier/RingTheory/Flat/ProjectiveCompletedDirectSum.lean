@@ -110,7 +110,7 @@ private theorem isLeast_span_range_piScalarRightHom {R : Type uR} [CommRing R]
     rw [hF', Submodule.span_le]
     rintro _ ⟨a, rfl⟩
     rw [← hy, TensorProduct.piScalarRightHom_rTensor_apply]
-    exact (TensorProduct.piScalarRightHom R R (↥N) A y a).2
+    exact (TensorProduct.piScalarRightHom R R (↥N) A y a).property
 
 /-- Stacks 05D0, Mittag-Leffler half, with the index set and the test data in an arbitrary
 universe above that of `R`. -/

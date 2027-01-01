@@ -205,7 +205,7 @@ private theorem projChar_dualD0 (i : ι) (l : CharacterModule (base k A).M) :
 /-- The projection of `∏ᵢ A^∨[kᵢ]` onto its `i`-th factor. -/
 private def proj (i : ι) : productDualShifts A k ⟶ shift (dualRegularModule A) (k i) where
   toFun :=
-    { toFun := fun x => ⟨projChar i (Subtype.val x), projChar_mem_dualCarrier k i x.2⟩
+    { toFun := fun x => ⟨projChar i (Subtype.val x), projChar_mem_dualCarrier k i x.property⟩
       map_add' := fun _ _ => Subtype.ext (CharacterModule.ext _ fun _ => rfl)
       map_smul' := fun r x => Subtype.ext (CharacterModule.ext _ fun a => by
         change (Subtype.val x) (r • inc (ι := ι) (A := A) i a)

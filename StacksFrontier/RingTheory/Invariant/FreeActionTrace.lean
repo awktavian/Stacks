@@ -174,7 +174,7 @@ theorem exists_sum_smul_eq_one
         change ∑ g : G, g • ((c : A) * x) = (c : A) * ∑ g : G, g • x
         rw [Finset.mul_sum]
         refine Finset.sum_congr rfl fun g _ => ?_
-        rw [smul_mul', c.2 g] }
+        rw [smul_mul', c.property g] }
   have hJ' : J = LinearMap.range trL := by
     change Submodule.span R (Set.range trL) = _
     rw [← LinearMap.coe_range, Submodule.span_eq]

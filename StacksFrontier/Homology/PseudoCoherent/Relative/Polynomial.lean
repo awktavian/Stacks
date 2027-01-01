@@ -128,7 +128,7 @@ private lemma exactAt_succ_succ (n : ℕ) : (complex R).ExactAt (n + 2) := by
 private lemma X_mul_divX_of_constantCoeff_eq_zero (p : A R)
     (hp : Polynomial.constantCoeff p = 0) :
     Polynomial.X * Polynomial.divX p = p := by
-  have hp0 : Polynomial.coeff p 0 = 0 := by
+  have hp0 : p.coeff 0 = 0 := by
     simpa only [Polynomial.constantCoeff_apply] using hp
   simpa only [hp0, Polynomial.C_0, add_zero] using Polynomial.X_mul_divX_add p
 

@@ -55,8 +55,8 @@ universe v₁ u₁ w₁ v₂ u₂ w₂ v₃ u₃ w₃
 
 namespace AlgebraicGeometry.RingedToposHom
 
-variable {A : RingedTopos.{v₁, u₁, w₁}} {B : RingedTopos.{v₂, u₂, w₂}}
-  {C : RingedTopos.{v₃, u₃, w₃}}
+variable {A : RingedSite.{u₁, v₁, w₁}} {B : RingedSite.{u₂, v₂, w₂}}
+  {C : RingedSite.{u₃, v₃, w₃}}
   [A.J.HasSheafCompose (forget RingCat.{w₁})]
   [B.J.HasSheafCompose (forget RingCat.{w₂})]
   [C.J.HasSheafCompose (forget RingCat.{w₃})]

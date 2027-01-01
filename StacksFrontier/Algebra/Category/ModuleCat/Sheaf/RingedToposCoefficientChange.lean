@@ -64,8 +64,8 @@ commutative rings on `(C, J)` induces a morphism of ringed topoi `(Sh(J), O') �
 whose underlying geometric morphism is the identity of `Sh(J)` and whose structure map is
 `α`. -/
 noncomputable def coefficientMorphism (α : O ⟶ O') :
-    RingedToposHom (X := (⟨C, J, O'⟩ : RingedTopos.{v, u, w}))
-      (Y := (⟨C, J, O⟩ : RingedTopos.{v, u, w})) :=
+    RingedToposHom (X := (⟨C, J, O'⟩ : RingedSite.{u, v, w}))
+      (Y := (⟨C, J, O⟩ : RingedSite.{u, v, w})) :=
   ofInverseImageMap (MorphismOfTopoi.id (Sheaf J (Type w)))
     ((pullbackCommRingSheafFunctorId J).hom.app O ≫ α)
 

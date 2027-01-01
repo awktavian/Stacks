@@ -74,10 +74,10 @@ public theorem relativeSeminormalizationDiagram_map_inclusion
     {Y X : Scheme.{u}} (f : Y ⟶ X) [QuasiCompact f] [QuasiSeparated f] [IsDominant f]
     {V W : X.AffineZariskiSite} (i : V ⟶ W) :
     (relativeSeminormalizationDiagram f).map i.op ≫
-        chartRingInclusion Γ(X, V.1) _ (f.app V.1)
-          (affineChart_app_isDominant f V.1 V.2) =
-      chartRingInclusion Γ(X, W.1) _ (f.app W.1)
-          (affineChart_app_isDominant f W.1 W.2) ≫
+        chartRingInclusion Γ(X, V.val) _ (f.app V.val)
+          (affineChart_app_isDominant f V.val V.property) =
+      chartRingInclusion Γ(X, W.val) _ (f.app W.val)
+          (affineChart_app_isDominant f W.val W.property) ≫
         Y.presheaf.map (homOfLE (f.preimage_mono (toOpens_mono i.le))).op :=
   rfl
 
@@ -91,12 +91,12 @@ variable {Y X : Scheme.{u}} (f : Y ⟶ X) [QuasiCompact f] [QuasiSeparated f]
 
 /-- An affine open of an open subscheme of `X`, viewed as an affine open of `X`. -/
 public abbrev affineImage (V : U.toScheme.AffineZariskiSite) : X.AffineZariskiSite :=
-  ⟨U.ι ''ᵁ V.1, V.2.image_of_isOpenImmersion U.ι⟩
+  ⟨U.ι ''ᵁ V.val, V.property.image_of_isOpenImmersion U.ι⟩
 
 public lemma affineImage_mono : Monotone (affineImage U) := by
   rintro V W ⟨r, hr⟩
   refine ⟨r, ?_⟩
-  change X.basicOpen r = U.ι ''ᵁ V.1
+  change X.basicOpen r = U.ι ''ᵁ V.val
   simpa [Scheme.image_basicOpen, Scheme.Opens.ι_appIso] using!
     congrArg (fun Q => U.ι ''ᵁ Q) hr
 
@@ -111,20 +111,20 @@ the chart of the morphism itself over the corresponding affine open of `X`. -/
 public noncomputable def chartRestrictionIso (V : U.toScheme.AffineZariskiSite) :
     (relativeSeminormalizationDiagram f).obj (.op (affineImage U V)) ≅
       (relativeSeminormalizationDiagram (f ∣_ U)).obj (.op V) :=
-  chartRingCongr Γ(X, U.ι ''ᵁ V.1)
-    (image_morphismRestrict_preimage f U V.1).symm
-    (f.app (U.ι ''ᵁ V.1)) ((f ∣_ U).app V.1)
-    (morphismRestrict_app f U V.1).symm
-    (affineChart_app_isDominant f _ (V.2.image_of_isOpenImmersion U.ι))
-    (affineChart_app_isDominant (f ∣_ U) V.1 V.2)
+  chartRingCongr Γ(X, U.ι ''ᵁ V.val)
+    (image_morphismRestrict_preimage f U V.val).symm
+    (f.app (U.ι ''ᵁ V.val)) ((f ∣_ U).app V.val)
+    (morphismRestrict_app f U V.val).symm
+    (affineChart_app_isDominant f _ (V.property.image_of_isOpenImmersion U.ι))
+    (affineChart_app_isDominant (f ∣_ U) V.val V.property)
 
 public theorem chartRestrictionIso_hom_inclusion (V : U.toScheme.AffineZariskiSite) :
     (chartRestrictionIso f U V).hom ≫
-        chartRingInclusion Γ(U.toScheme, V.1) _ ((f ∣_ U).app V.1)
-          (affineChart_app_isDominant (f ∣_ U) V.1 V.2) =
-      chartRingInclusion Γ(X, U.ι ''ᵁ V.1) _ (f.app (U.ι ''ᵁ V.1))
-          (affineChart_app_isDominant f _ (V.2.image_of_isOpenImmersion U.ι)) ≫
-        Y.presheaf.map (eqToHom (image_morphismRestrict_preimage f U V.1)).op :=
+        chartRingInclusion Γ(U.toScheme, V.val) _ ((f ∣_ U).app V.val)
+          (affineChart_app_isDominant (f ∣_ U) V.val V.property) =
+      chartRingInclusion Γ(X, U.ι ''ᵁ V.val) _ (f.app (U.ι ''ᵁ V.val))
+          (affineChart_app_isDominant f _ (V.property.image_of_isOpenImmersion U.ι)) ≫
+        Y.presheaf.map (eqToHom (image_morphismRestrict_preimage f U V.val)).op :=
   chartRingCongr_hom_inclusion ..
 
 /-- A morphism into the chart ring of the restricted morphism is determined by its composite
@@ -132,16 +132,16 @@ with the chart inclusion, which can be computed on the chart of `f`. -/
 private theorem comp_chartRestrictionIso_hom_eq (V : U.toScheme.AffineZariskiSite)
     {T : CommRingCat.{u}} {a : T ⟶ (relativeSeminormalizationDiagram f).obj (.op (affineImage U V))}
     {b : T ⟶ (relativeSeminormalizationDiagram (f ∣_ U)).obj (.op V)}
-    (h : (a ≫ chartRingInclusion Γ(X, U.ι ''ᵁ V.1) _ (f.app (U.ι ''ᵁ V.1))
-          (affineChart_app_isDominant f _ (V.2.image_of_isOpenImmersion U.ι))) ≫
-        Y.presheaf.map (eqToHom (image_morphismRestrict_preimage f U V.1)).op =
-      b ≫ chartRingInclusion Γ(U.toScheme, V.1) _ ((f ∣_ U).app V.1)
-        (affineChart_app_isDominant (f ∣_ U) V.1 V.2)) :
+    (h : (a ≫ chartRingInclusion Γ(X, U.ι ''ᵁ V.val) _ (f.app (U.ι ''ᵁ V.val))
+          (affineChart_app_isDominant f _ (V.property.image_of_isOpenImmersion U.ι))) ≫
+        Y.presheaf.map (eqToHom (image_morphismRestrict_preimage f U V.val)).op =
+      b ≫ chartRingInclusion Γ(U.toScheme, V.val) _ ((f ∣_ U).app V.val)
+        (affineChart_app_isDominant (f ∣_ U) V.val V.property)) :
     a ≫ (chartRestrictionIso f U V).hom = b := by
-  have := mono_chartRingInclusion Γ(U.toScheme, V.1) _ ((f ∣_ U).app V.1)
-    (affineChart_app_isDominant (f ∣_ U) V.1 V.2)
-  refine (cancel_mono (chartRingInclusion Γ(U.toScheme, V.1) _ ((f ∣_ U).app V.1)
-    (affineChart_app_isDominant (f ∣_ U) V.1 V.2))).mp ?_
+  have := mono_chartRingInclusion Γ(U.toScheme, V.val) _ ((f ∣_ U).app V.val)
+    (affineChart_app_isDominant (f ∣_ U) V.val V.property)
+  refine (cancel_mono (chartRingInclusion Γ(U.toScheme, V.val) _ ((f ∣_ U).app V.val)
+    (affineChart_app_isDominant (f ∣_ U) V.val V.property))).mp ?_
   refine (Category.assoc _ _ _).trans ?_
   refine (whisker_eq _ (chartRestrictionIso_hom_inclusion f U V)).trans ?_
   exact (Category.assoc _ _ _).symm.trans h
@@ -195,13 +195,13 @@ public theorem chartRestrictionIso_comp_base (V : U.toScheme.AffineZariskiSite) 
     (relativeSeminormalizationDiagramMap f).app (.op (affineImage U V)) ≫
         (chartRestrictionIso f U V).hom =
       (relativeSeminormalizationDiagramMap (f ∣_ U)).app (.op V) := by
-  exact comp_chartRestrictionIso_hom_eq f U V (morphismRestrict_app f U V.1).symm
+  exact comp_chartRestrictionIso_hom_eq f U V (morphismRestrict_app f U V.val).symm
 
 public theorem relativeSeminormalizationOpenCover_comp_toBase
     {Y X : Scheme.{u}} (f : Y ⟶ X) [QuasiCompact f] [QuasiSeparated f] [IsDominant f]
     (V : X.AffineZariskiSite) :
     (relativeSeminormalizationOpenCover f).f V ≫ relativeSeminormalizationToBase f =
-      Spec.map ((relativeSeminormalizationDiagramMap f).app (.op V)) ≫ V.2.fromSpec :=
+      Spec.map ((relativeSeminormalizationDiagramMap f).app (.op V)) ≫ V.property.fromSpec :=
   relativeSeminormalizationOpenCover_toBase f V
 
 /-- Over one chart, the comparison morphism is compatible with the two structure maps to the
@@ -212,14 +212,14 @@ public theorem ι_relativeSeminormalizationRestriction_comp
         relativeSeminormalizationRestriction f U ≫ relativeSeminormalizationToBase f =
       (relativeSeminormalizationOpenCover (f ∣_ U)).f V ≫
         relativeSeminormalizationToBase (f ∣_ U) ≫ U.ι := by
-  have hid : U.ι.appLE (U.ι ''ᵁ V.1) V.1 (U.ι.preimage_image_eq V.1).ge =
-      𝟙 Γ(X, U.ι ''ᵁ V.1) :=
+  have hid : U.ι.appLE (U.ι ''ᵁ V.val) V.val (U.ι.preimage_image_eq V.val).ge =
+      𝟙 Γ(X, U.ι ''ᵁ V.val) :=
     (Scheme.Opens.ι_appLE ..).trans (X.presheaf.map_id _)
-  have hfs : (V.2.image_of_isOpenImmersion U.ι).fromSpec = V.2.fromSpec ≫ U.ι :=
+  have hfs : (V.property.image_of_isOpenImmersion U.ι).fromSpec = V.property.fromSpec ≫ U.ι :=
     ((eq_whisker (congrArg Spec.map hid) _).trans
         ((eq_whisker (Spec.map_id _) _).trans (Category.id_comp _))).symm.trans
-      ((V.2.image_of_isOpenImmersion U.ι).SpecMap_appLE_fromSpec U.ι V.2
-        (U.ι.preimage_image_eq V.1).ge)
+      ((V.property.image_of_isOpenImmersion U.ι).SpecMap_appLE_fromSpec U.ι V.property
+        (U.ι.preimage_image_eq V.val).ge)
   refine (Category.assoc _ _ _).symm.trans ?_
   refine (eq_whisker (ι_relativeSeminormalizationRestriction f U V) _).trans ?_
   refine (Category.assoc _ _ _).trans ?_
@@ -242,25 +242,26 @@ public theorem relativeSeminormalizationRestriction_comp :
 
 omit [QuasiCompact f] [QuasiSeparated f] [IsDominant f] [IsDominant (f ∣_ U)] in
 public theorem opens_ι_appLE_eq_map_eqToHom (V : U.toScheme.AffineZariskiSite)
-    (hVW : (f ∣_ U) ⁻¹ᵁ V.1 ≤ (f ⁻¹ᵁ U).ι ⁻¹ᵁ (f ⁻¹ᵁ (U.ι ''ᵁ V.1))) :
-    (f ⁻¹ᵁ U).ι.appLE (f ⁻¹ᵁ (U.ι ''ᵁ V.1)) ((f ∣_ U) ⁻¹ᵁ V.1) hVW =
-      Y.presheaf.map (eqToHom (image_morphismRestrict_preimage f U V.1)).op := by
+    (hVW : (f ∣_ U) ⁻¹ᵁ V.val ≤ (f ⁻¹ᵁ U).ι ⁻¹ᵁ (f ⁻¹ᵁ (U.ι ''ᵁ V.val))) :
+    (f ⁻¹ᵁ U).ι.appLE (f ⁻¹ᵁ (U.ι ''ᵁ V.val)) ((f ∣_ U) ⁻¹ᵁ V.val) hVW =
+      Y.presheaf.map (eqToHom (image_morphismRestrict_preimage f U V.val)).op := by
   rw [Scheme.Opens.ι_appLE]
   rfl
 
 public theorem ι_relativeSeminormalizationFromSource_restriction
     (V : U.toScheme.AffineZariskiSite) :
-    ((f ∣_ U) ⁻¹ᵁ V.1).ι ≫ relativeSeminormalizationFromSource (f ∣_ U) ≫
+    ((f ∣_ U) ⁻¹ᵁ V.val).ι ≫ relativeSeminormalizationFromSource (f ∣_ U) ≫
         relativeSeminormalizationRestriction f U =
-      ((f ∣_ U) ⁻¹ᵁ V.1).ι ≫ (f ⁻¹ᵁ U).ι ≫ relativeSeminormalizationFromSource f := by
-  have hVW : (f ∣_ U) ⁻¹ᵁ V.1 ≤ (f ⁻¹ᵁ U).ι ⁻¹ᵁ (f ⁻¹ᵁ (U.ι ''ᵁ V.1)) := by
-    rw [← image_morphismRestrict_preimage f U V.1, Scheme.Hom.preimage_image_eq]
+      ((f ∣_ U) ⁻¹ᵁ V.val).ι ≫ (f ⁻¹ᵁ U).ι ≫ relativeSeminormalizationFromSource f := by
+  have hVW : (f ∣_ U) ⁻¹ᵁ V.val ≤ (f ⁻¹ᵁ U).ι ⁻¹ᵁ (f ⁻¹ᵁ (U.ι ''ᵁ V.val)) := by
+    rw [← image_morphismRestrict_preimage f U V.val, Scheme.Hom.preimage_image_eq]
   refine (relativeSeminormalizationFromSource_chart_assoc (f ∣_ U) V _).trans ?_
   refine (Category.assoc _ _ _).trans ?_
   refine (whisker_eq _ (ι_relativeSeminormalizationRestriction f U V)).trans ?_
-  refine (eq_whisker (show affineSemiNormalizationFromSource (f ∣_ U) V.1 V.2 =
-    ((f ∣_ U) ⁻¹ᵁ V.1).toSpecΓ ≫ Spec.map (chartRingInclusion Γ(U.toScheme, V.1) _
-      ((f ∣_ U).app V.1) (affineChart_app_isDominant (f ∣_ U) V.1 V.2)) from rfl) _).trans ?_
+  refine (eq_whisker (show affineSemiNormalizationFromSource (f ∣_ U) V.val V.property =
+    ((f ∣_ U) ⁻¹ᵁ V.val).toSpecΓ ≫ Spec.map (chartRingInclusion Γ(U.toScheme, V.val) _
+      ((f ∣_ U).app V.val) (affineChart_app_isDominant (f ∣_ U) V.val V.property)) from rfl)
+          _).trans ?_
   refine (Category.assoc _ _ _).trans ?_
   refine (whisker_eq _ (Spec.map_comp_assoc _ _ _).symm).trans ?_
   refine (whisker_eq _ (eq_whisker (congrArg Spec.map

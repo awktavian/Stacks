@@ -151,7 +151,7 @@ private theorem isLocalRing_adjoin_of_monic {A L : Type*} [CommRing A] [IsLocalR
 /-- A module-finite algebra map between local rings is local. -/
 private theorem isLocalHom_of_finite {A B : Type*} [CommRing A] [IsLocalRing A] [CommRing B]
     [IsLocalRing B] [Algebra A B] [Module.Finite A B] : IsLocalHom (algebraMap A B) :=
-  ((local_hom_TFAE (algebraMap A B)).out 1 5).mpr
+  ((local_hom_tfae (algebraMap A B)).out 1 5).mpr
     (eq_maximalIdeal (Ideal.IsMaximal.under A (maximalIdeal B)))
 
 /-- **(3) ⇒ (1).** A Noetherian local ring all of whose finite local domain algebras are

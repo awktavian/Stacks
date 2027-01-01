@@ -157,7 +157,7 @@ theorem isInternal_awayGrading (hf : f ∈ 𝒜 d) :
         rw [← hx, DirectSum.coeAddMonoidHom_eq_dfinsuppSum]
         rfl
       exact ZeroMemClass.coe_eq_zero.mp
-        (eq_zero_of_sum_awayGrading_eq_zero 𝒜 d hf (fun j => (x j).2) hsum hm)
+        (eq_zero_of_sum_awayGrading_eq_zero 𝒜 d hf (fun j => (x j).property) hsum hm)
     · exact DFinsupp.notMem_support_iff.mp hm
   · obtain ⟨S, z, hz, rfl⟩ := exists_sum_eq_awayGrading 𝒜 d hf y
     refine ⟨∑ m ∈ S, DirectSum.of (fun m : ℕ => ↥(awayGrading 𝒜 d hf m)) m ⟨z m, hz m⟩, ?_⟩
@@ -174,7 +174,7 @@ def gradedRingAwayGrading (hf : f ∈ 𝒜 d) : GradedRing (awayGrading 𝒜 d h
 /-- The comparison map on the degree-`m` piece of `(B_{ψ f})₀`, landing in `(A_f)_m`. -/
 def awayGradingToAwayPiece (hf : f ∈ 𝒜 d) (m : ℕ) :
     awayGrading 𝒜 d hf m →+ awayPiece 𝒜 d hf m where
-  toFun y := ⟨awayToLocalization 𝒜 (y : _), (mem_awayGrading_iff 𝒜 d hf m _).mp y.2⟩
+  toFun y := ⟨awayToLocalization 𝒜 (y : _), (mem_awayGrading_iff 𝒜 d hf m _).mp y.property⟩
   map_zero' := Subtype.ext (by simp)
   map_add' y y' := Subtype.ext (by simp)
 
@@ -186,7 +186,7 @@ def awayGradingEquivAwayPiece (hf : f ∈ 𝒜 d) (m : ℕ) :
     ⟨fun y y' h => Subtype.ext
         (awayToLocalization_injective 𝒜 d hf (congrArg Subtype.val h)),
       fun z => by
-        obtain ⟨y, hy, hyz⟩ := exists_mem_awayGrading 𝒜 d hf m z.2
+        obtain ⟨y, hy, hyz⟩ := exists_mem_awayGrading 𝒜 d hf m z.property
         exact ⟨⟨y, hy⟩, Subtype.ext hyz⟩⟩
 
 end Graded

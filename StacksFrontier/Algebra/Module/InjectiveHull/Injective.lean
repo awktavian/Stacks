@@ -254,7 +254,7 @@ private theorem exists_finset_directSum_apply_eq_zero
   obtain ⟨t, ht, hspan⟩ := Submodule.fg_def.mp (Ideal.FG.of_isNoetherianRing J)
   have ht' (z : R) (hz : z ∈ t) : z • y ∈ A := (hJ z).mp (hspan ▸ Submodule.subset_span hz)
   refine ⟨ht.toFinset.attach.biUnion fun x =>
-    (hA ⟨x.1 • y, ht' x.1 (ht.mem_toFinset.mp x.2)⟩).support, fun i hi r hr => ?_⟩
+    (hA ⟨x.val • y, ht' x.val (ht.mem_toFinset.mp x.property)⟩).support, fun i hi r hr => ?_⟩
   let K : Submodule R Y := (LinearMap.ker ((DirectSum.component R ι M i).comp hA)).map A.subtype
   have hle : J ≤ K.comap (LinearMap.toSpanSingleton R Y y) := by
     rw [← hspan, Submodule.span_le]
@@ -281,12 +281,12 @@ private theorem exists_smul_eq_directSum_of_injective
     ∃ q : ⨁ i, M i, ∀ (r : R) (hr : r • y ∈ A), hA ⟨r • y, hr⟩ = r • q := by
   classical
   obtain ⟨S, hS⟩ := exists_finset_directSum_apply_eq_zero hA y
-  let e : ∀ i : (S : Set ι), Y →ₗ[R] M i.1 := fun i =>
-    (Module.Injective.out (R := R) (Q := M i.1) A.subtype Subtype.val_injective
-      ((DirectSum.component R ι M i.1).comp hA)).choose
-  have he (i : (S : Set ι)) (x : A) : e i x.1 = hA x i.1 :=
-    (Module.Injective.out (R := R) (Q := M i.1) A.subtype Subtype.val_injective
-      ((DirectSum.component R ι M i.1).comp hA)).choose_spec x
+  let e : ∀ i : (S : Set ι), Y →ₗ[R] M i.val := fun i =>
+    (Module.Injective.out (R := R) (Q := M i.val) A.subtype Subtype.val_injective
+      ((DirectSum.component R ι M i.val).comp hA)).choose
+  have he (i : (S : Set ι)) (x : A) : e i x.val = hA x i.val :=
+    (Module.Injective.out (R := R) (Q := M i.val) A.subtype Subtype.val_injective
+      ((DirectSum.component R ι M i.val).comp hA)).choose_spec x
   refine ⟨DirectSum.lmk R ι M S (fun i => e i y), fun r hr => ?_⟩
   apply DirectSum.ext_component R
   intro i
@@ -303,17 +303,17 @@ private theorem extensionOfMax_adjoin_apply_eq
     (hq : ∀ (r : R) (hr : r • y ∈ (Baer.extensionOfMax f g).domain),
       (Baer.extensionOfMax f g).toLinearPMap.toFun ⟨r • y, hr⟩ = r • q)
     (x : Baer.supExtensionOfMaxSingleton f g y)
-    (a : (Baer.extensionOfMax f g).domain) (r : R) (hxr : (x : Y) = a.1 + r • y) :
+    (a : (Baer.extensionOfMax f g).domain) (r : R) (hxr : (x : Y) = a.val + r • y) :
     (Baer.extensionOfMax f g).toLinearPMap.toFun (Baer.ExtensionOfMaxAdjoin.fst f x) +
         Baer.ExtensionOfMaxAdjoin.snd f x • q =
       (Baer.extensionOfMax f g).toLinearPMap.toFun a + r • q := by
   have heq : (r - Baer.ExtensionOfMaxAdjoin.snd f x) • y =
-      (Baer.ExtensionOfMaxAdjoin.fst f x : Y) - a.1 := by
+      (Baer.ExtensionOfMaxAdjoin.fst f x : Y) - a.val := by
     rw [sub_smul, sub_eq_sub_iff_add_eq_add, ← hxr.symm.trans (Baer.ExtensionOfMaxAdjoin.eqn f x),
       add_comm]
   have hm : (r - Baer.ExtensionOfMaxAdjoin.snd f x) • y ∈ (Baer.extensionOfMax f g).domain := by
     rw [heq]
-    exact Submodule.sub_mem _ (Baer.ExtensionOfMaxAdjoin.fst f x).2 a.2
+    exact Submodule.sub_mem _ (Baer.ExtensionOfMaxAdjoin.fst f x).property a.property
   have hsub : (⟨(r - Baer.ExtensionOfMaxAdjoin.snd f x) • y, hm⟩ :
       (Baer.extensionOfMax f g).domain) = Baer.ExtensionOfMaxAdjoin.fst f x - a := Subtype.ext heq
   have hdiff : (Baer.extensionOfMax f g).toLinearPMap.toFun (Baer.ExtensionOfMaxAdjoin.fst f x) -
@@ -336,7 +336,7 @@ private theorem exists_extensionOf_le_mem_domain
   let extFun : Baer.supExtensionOfMaxSingleton f g y → Q := fun x =>
     hA (Baer.ExtensionOfMaxAdjoin.fst f x) + Baer.ExtensionOfMaxAdjoin.snd f x • q
   have hext (x : Baer.supExtensionOfMaxSingleton f g y) (a : p.domain) (r : R)
-      (hxr : (x : Y) = a.1 + r • y) : extFun x = hA a + r • q :=
+      (hxr : (x : Y) = a.val + r • y) : extFun x = hA a + r • q :=
     extensionOfMax_adjoin_apply_eq hq x a r hxr
   let p' : Baer.ExtensionOf f g := {
     domain := Baer.supExtensionOfMaxSingleton f g y
@@ -782,8 +782,7 @@ private theorem coinducedXSub_surjective
     dsimp [basis]
     exact Polynomial.X_mul_monomial n (1 : A)
   have hb : basis n = Polynomial.monomial n (1 : A) := by
-    dsimp [basis]
-    exact congrFun (Polynomial.coe_basisMonomials A) n
+    simp [basis]
   rw [coinducedXSub_apply, hmul, hval, hval, hstep, add_sub_cancel_right, hb]
 
 private theorem polynomial_module_id_le_one

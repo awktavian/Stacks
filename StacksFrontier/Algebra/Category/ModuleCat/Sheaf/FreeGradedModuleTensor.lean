@@ -279,7 +279,7 @@ variable [HasWeakSheafify J AddCommGrpCat.{m}] [J.WEqualsLocallyBijective AddCom
 
 /-- A local section `x ⊗ y` of the relative tensor product with a zero left factor is zero. -/
 theorem RelativeTensor.tmul_zero_left (n : ℤ) (p : TensorIndex n) (X : Cᵒᵖ)
-    (y : (N.piece p.1.2).val.obj X) : RelativeTensor.tmul P N n p X 0 y = 0 := by
+    (y : (N.piece p.val.2).val.obj X) : RelativeTensor.tmul P N n p X 0 y = 0 := by
   have hz := map_zero (((RelativeTensor.tmulBalanced P N n).app p).app X)
   rw [show RelativeTensor.tmul P N n p X 0 y =
     ((RelativeTensor.tmulBalanced P N n).app p).app X 0 y from rfl, hz]
@@ -287,7 +287,7 @@ theorem RelativeTensor.tmul_zero_left (n : ℤ) (p : TensorIndex n) (X : Cᵒᵖ
 
 /-- A local section `x ⊗ y` of the relative tensor product is additive in its left factor. -/
 theorem RelativeTensor.tmul_add_left (n : ℤ) (p : TensorIndex n) (X : Cᵒᵖ)
-    (x x' : (P.piece p.1.1).val.obj X) (y : (N.piece p.1.2).val.obj X) :
+    (x x' : (P.piece p.val.1).val.obj X) (y : (N.piece p.val.2).val.obj X) :
     RelativeTensor.tmul P N n p X (x + x') y =
       RelativeTensor.tmul P N n p X x y + RelativeTensor.tmul P N n p X x' y :=
   ((RelativeTensor.tmulBalanced P N n).app p).map_add_left X x x' y
@@ -372,24 +372,25 @@ theorem freeTensorCoeffBilin_lift (p q n : ℤ) (h : p + q = n) (U : Cᵒᵖ)
 tensor product `A[S] ⊗_A N`. -/
 noncomputable def freeTensorBalanced (n : ℤ) :
     RelativeTensor.Balanced (freeGradedModule A S) N (coeffPiece S N.piece n).val n where
-  app p := freeTensorCoeffBilin A S N p.1.1 p.1.2 n p.2
+  app p := freeTensorCoeffBilin A S N p.val.1 p.val.2 n p.property
   balanced i U x a y := by
     refine Stacks.eq_of_forall_lift (coeffPiece S N.piece n).isSheaf.isSeparated
-      (freeUnit A S i.1.1) x _ _ ?_
+      (freeUnit A S i.val.1) x _ _ ?_
     intro Y f ζ hζ
-    have hlift := freeActBilin_lift A S i.1.1 i.1.2.1 U x a f ζ hζ
-    have e₁ := freeTensorCoeffBilin_lift A S N (i.1.1 + i.1.2.1) i.1.2.2 n i.2 U
-      ((freeActBilin A S i.1.1 i.1.2.1).app U x a) y f
-      (presAct A S i.1.1 i.1.2.1 Y ζ (sectionRestrict (A.piece i.1.2.1).val f a)) hlift.symm
-    have e₂ := freeTensorCoeffBilin_lift A S N i.1.1 (i.1.2.1 + i.1.2.2) n
-      (RelativeTensor.rightIndex i).2 U x (N.smul i.1.2.1 i.1.2.2 U a y) f ζ hζ
+    have hlift := freeActBilin_lift A S i.val.1 i.val.2.1 U x a f ζ hζ
+    have e₁ := freeTensorCoeffBilin_lift A S N (i.val.1 + i.val.2.1) i.val.2.2 n i.property U
+      ((freeActBilin A S i.val.1 i.val.2.1).app U x a) y f
+      (presAct A S i.val.1 i.val.2.1 Y ζ (sectionRestrict (A.piece i.val.2.1).val f a)) hlift.symm
+    have e₂ := freeTensorCoeffBilin_lift A S N i.val.1 (i.val.2.1 + i.val.2.2) n
+      (RelativeTensor.rightIndex i).property U x (N.smul i.val.2.1 i.val.2.2 U a y) f ζ hζ
     refine e₁.trans (Eq.trans ?_ e₂.symm)
     refine congrArg ((coeffUnit S N.piece n).app Y) ?_
-    refine (freeTensorCoeffPres_presAct A S N i.1.1 i.1.2.1 i.1.2.2 n i.2
-      (RelativeTensor.rightIndex i).2 Y ζ (sectionRestrict (A.piece i.1.2.1).val f a)
-      (sectionRestrict (N.piece i.1.2.2).val f y)).trans ?_
-    exact congrArg (fun z => freeTensorCoeffPres A S N i.1.1 (i.1.2.1 + i.1.2.2) n
-      (RelativeTensor.rightIndex i).2 Y z ζ) (N.smul_naturality i.1.2.1 i.1.2.2 f a y).symm
+    refine (freeTensorCoeffPres_presAct A S N i.val.1 i.val.2.1 i.val.2.2 n i.property
+      (RelativeTensor.rightIndex i).property Y ζ (sectionRestrict (A.piece i.val.2.1).val f a)
+      (sectionRestrict (N.piece i.val.2.2).val f y)).trans ?_
+    exact congrArg (fun z => freeTensorCoeffPres A S N i.val.1 (i.val.2.1 + i.val.2.2) n
+      (RelativeTensor.rightIndex i).property Y z ζ)
+          (N.smul_naturality i.val.2.1 i.val.2.2 f a y).symm
 
 /-- **The identification `A[S] ⊗_A N = N[S]`, in degree `n`**, from the relative tensor product
 to the free graded module on `S` with coefficients in `N`. -/
@@ -400,10 +401,10 @@ noncomputable def freeTensorCoeff (n : ℤ) :
 /-- The identification `SheafOfModules.freeTensorCoeff` sends the local section `x ⊗ y` to the
 value of `SheafOfModules.freeTensorCoeffBilin` at `x` and `y`. -/
 @[simp] theorem freeTensorCoeff_tmul (n : ℤ) (p : TensorIndex n) (U : Cᵒᵖ)
-    (x : (freePiece A S p.1.1).val.obj U) (y : (N.piece p.1.2).val.obj U) :
+    (x : (freePiece A S p.val.1).val.obj U) (y : (N.piece p.val.2).val.obj U) :
     (freeTensorCoeff A S N n).val.app U
         (RelativeTensor.tmul (freeGradedModule A S) N n p U x y) =
-      (freeTensorCoeffBilin A S N p.1.1 p.1.2 n p.2).app U x y :=
+      (freeTensorCoeffBilin A S N p.val.1 p.val.2 n p.property).app U x y :=
   RelativeTensor.Balanced.desc_tmul (freeGradedModule A S) N (freeTensorBalanced A S N n) p U x y
 
 /-- The index `(j, n - j)` of the summand of the presentation of `A[S] ⊗_A N` in degree `n`
@@ -417,7 +418,7 @@ noncomputable def coeffTensorPresAddHom (n : ℤ) (U : Cᵒᵖ) :
       (RelativeTensor.gradedTensor (freeGradedModule A S) N n).val.obj U :=
   _root_.DirectSum.toAddMonoid fun r =>
     ((RelativeTensor.tmulBalanced (freeGradedModule A S) N n).app (freeGenIndex n r.1)).app U
-      (freeGeneratorSection A S r.1 U r.2.1 r.2.2)
+      (freeGeneratorSection A S r.1 U r.2.val r.2.property)
 
 /-- `SheafOfModules.coeffTensorPresAddHom` sends the summand `s · y` to `s ⊗ y`, for `s` the
 canonical generator of `A[S]` attached to `s`. -/
@@ -515,7 +516,7 @@ theorem tmul_freeUnit_freeOf (p q n j : ℤ) (h : p + q = n) (U : Cᵒᵖ) (s : 
   refine Eq.trans (RelativeTensor.tmul_castHom_left (freeGradedModule A S) N n
     (j + (p - j)) p q h₁ h hh U _ y) ?_
   exact hb.trans (RelativeTensor.tmul_castHom_right (freeGradedModule A S) N n j
-    ((p - j) + q) (n - j) h₂ (freeGenIndex n j).2 (freeTensorDeg h j) U _ _).symm
+    ((p - j) + q) (n - j) h₂ (freeGenIndex n j).property (freeTensorDeg h j) U _ _).symm
 
 /-- The map to the sheafification kills the zero section of the presentation of `A[S]^n`. -/
 theorem freeUnit_zero (p : ℤ) (U : Cᵒᵖ) :
@@ -596,7 +597,7 @@ noncomputable def freeTensorCoeffIso (n : ℤ) :
     refine RelativeTensor.gradedTensor_hom_ext (freeGradedModule A S) N fun p U x y => ?_
     refine Stacks.eq_of_forall_lift
       (RelativeTensor.gradedTensor (freeGradedModule A S) N n).isSheaf.isSeparated
-      (freeUnit A S p.1.1) x _ _ ?_
+      (freeUnit A S p.val.1) x _ _ ?_
     intro Y f ζ hζ
     refine Eq.trans (congrArg
       ((RelativeTensor.gradedTensor (freeGradedModule A S) N n).val.map f)
@@ -605,12 +606,12 @@ noncomputable def freeTensorCoeffIso (n : ℤ) :
     refine Eq.trans (PresheafOfModules.naturality_apply
       (coeffTensorFree A S N n).val f _).symm ?_
     refine Eq.trans (congrArg ((coeffTensorFree A S N n).val.app Y)
-      (freeTensorCoeffBilin_lift A S N p.1.1 p.1.2 n p.2 U x y f ζ hζ)) ?_
+      (freeTensorCoeffBilin_lift A S N p.val.1 p.val.2 n p.property U x y f ζ hζ)) ?_
     refine (coeffTensorFree_coeffUnit A S N n Y _).trans ?_
-    refine (coeffTensorPresAddHom_freeTensorCoeffPres A S N p.1.1 p.1.2 n p.2 Y
-      (sectionRestrict (N.piece p.1.2).val f y) ζ).trans ?_
+    refine (coeffTensorPresAddHom_freeTensorCoeffPres A S N p.val.1 p.val.2 n p.property Y
+      (sectionRestrict (N.piece p.val.2).val f y) ζ).trans ?_
     refine Eq.trans (congrArg (fun z => RelativeTensor.tmul (freeGradedModule A S) N n p Y z
-      (sectionRestrict (N.piece p.1.2).val f y)) hζ) ?_
+      (sectionRestrict (N.piece p.val.2).val f y)) hζ) ?_
     exact (((RelativeTensor.tmulBalanced (freeGradedModule A S) N n).app p).naturality f x y).symm
   inv_hom_id := by
     refine coeffPiece_hom_ext S fun U ξ => ?_
@@ -676,8 +677,8 @@ theorem freeTensorCoeff_naturality (n : ℤ) :
   refine RelativeTensor.gradedTensor_hom_ext (freeGradedModule A S) N fun p U x y => ?_
   refine Eq.trans (congrArg ((freeTensorCoeff A S N' n).val.app U)
     (RelativeTensor.gradedTensorMap_tmul (freeGradedModule A S) f n p U x y)) ?_
-  refine (freeTensorCoeff_tmul A S N' n p U x ((f.app p.1.2).val.app U y)).trans ?_
-  refine (coeffPieceMap_freeTensorCoeffBilin A S f p.1.1 p.1.2 n p.2 U x y).symm.trans ?_
+  refine (freeTensorCoeff_tmul A S N' n p U x ((f.app p.val.2).val.app U y)).trans ?_
+  refine (coeffPieceMap_freeTensorCoeffBilin A S f p.val.1 p.val.2 n p.property U x y).symm.trans ?_
   exact congrArg ((coeffPieceMap S (fun k => f.app k) n).val.app U)
     (freeTensorCoeff_tmul A S N n p U x y).symm
 

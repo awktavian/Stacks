@@ -166,7 +166,8 @@ theorem ker_map_mkQ (N : Ideal Λ) (hN : N.FG) :
     rw [← ModuleCat.comp_apply, ← G.map_comp, map_apply_eq_sum]
     refine Submodule.sum_mem _ fun i _ => Submodule.smul_mem_smul ?_ trivial
     have h : ((linearCombinationOfSpanEq v hv' (Pi.single i 1) : _) : Λ) ∈
-        (N • ⊤ : Submodule Λ (unitModule Λ)) := (linearCombinationOfSpanEq v hv' (Pi.single i 1)).2
+        (N • ⊤ : Submodule Λ (unitModule Λ)) :=
+            (linearCombinationOfSpanEq v hv' (Pi.single i 1)).property
     exact (smul_top_unitModule N).le h
   · rw [Submodule.smul_le]
     intro r hr a _

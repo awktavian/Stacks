@@ -120,12 +120,12 @@ theorem firstRelIdeal_relabelRels (P : Presentation R A) (σ : Fin P.m ≃ Fin P
     (hσ : ∀ i : Fin c, σ (Fin.castLE hcm i) = (V.orderIsoOfFin hV i : Fin P.m)) :
     (relabelRels P σ).firstRelIdeal c hcm' = P.selectedRelIdeal V := by
   have hrange : (Set.range fun i : Fin c ↦ (relabelRels P σ).f (Fin.castLE hcm' i)) =
-      Set.range fun j : ↑V ↦ P.f j.1 := by
+      Set.range fun j : ↑V ↦ P.f j.val := by
     ext x
     simp only [Set.mem_range]
     constructor
     · rintro ⟨i, rfl⟩
-      exact ⟨⟨(V.orderIsoOfFin hV i : Fin P.m), (V.orderIsoOfFin hV i).2⟩,
+      exact ⟨⟨(V.orderIsoOfFin hV i : Fin P.m), (V.orderIsoOfFin hV i).property⟩,
         congrArg P.f (hσ i).symm⟩
     · rintro ⟨j, rfl⟩
       obtain ⟨i, hi⟩ := (V.orderIsoOfFin hV).surjective j
@@ -187,7 +187,7 @@ theorem exists_notMem_isElementaryStandard [Algebra.FinitePresentation R A]
   · rw [jacobianMinor_relabelRels P e.symm c hcm hcm' U hU hU V hV hσ, lift_relabelRels]
     exact haeq
   · intro j p hp
-    have hj : (j : ℕ) < P.m - c := j.2
+    have hj : (j : ℕ) < P.m - c := j.isLt
     have hjm : c + (j : ℕ) < P.m := by omega
     have hplift : P.IsLift a p := by
       have h := hp

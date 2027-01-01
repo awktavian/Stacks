@@ -137,7 +137,7 @@ private theorem isLocalizationAway_quotient {R Rₚ : Type u} [CommRing R] [Comm
   have hm : Algebra.algebraMapSubmonoid (R ⧸ p) (Submonoid.powers g)
       = Submonoid.powers (algebraMap R (R ⧸ p) g) := by
     rw [Algebra.algebraMapSubmonoid, Submonoid.map_powers]
-  show IsLocalization (Submonoid.powers (algebraMap R (R ⧸ p) g)) _
+  change IsLocalization (Submonoid.powers (algebraMap R (R ⧸ p) g)) _
   rw [← hm]
   infer_instance
 
@@ -150,7 +150,7 @@ private theorem isUniversallyJapaneseRing_of_localizationSpan {R : Type u} [Comm
   refine { japanese := fun S _ _ _ _ => ?_ }
   have hdom : ∀ s : (Set.range (fun g : t => algebraMap R S g.val) \ {0} : Set S),
       IsDomain (Localization.Away s.val) :=
-    fun s => IsLocalization.Away.isDomain _ (by simpa using s.2.2)
+    fun s => IsLocalization.Away.isDomain _ (by simpa using s.property.2)
   refine (isN1_and_isJapaneseRing_of_localizationSpan _
     (span_range_sdiff_singleton_zero_eq_top ht) (Rₚ := fun s => Localization.Away s.val)).2 ?_
   rintro ⟨s, ⟨g, rfl⟩, -⟩
@@ -163,7 +163,8 @@ private theorem isNagataRing_of_localizationSpan {R : Type u} [CommRing R]
     (t : Set R) (ht : Ideal.span t = ⊤) (Rₚ : ∀ _ : t, Type u) [∀ g, CommRing (Rₚ g)]
     [∀ g, Algebra R (Rₚ g)] [∀ g, IsLocalization.Away g.val (Rₚ g)]
     (H : ∀ g, IsNagataRing (Rₚ g)) : IsNagataRing R := by
-  refine ⟨isNoetherianRing_of_localizationSpan t ht Rₚ fun g => (H g).1, fun p hp => ?_⟩
+  refine ⟨isNoetherianRing_of_localizationSpan t ht Rₚ
+      fun g => (H g).isNoetherianRing, fun p hp => ?_⟩
   -- Every element of the cover of `R ⧸ p` is the image of an element of `t` outside `p`.
   have hpre : ∀ s : (Set.range (fun g : t => algebraMap R (R ⧸ p) g.val) \ {0} : Set (R ⧸ p)),
       ∃ g : t, algebraMap R (R ⧸ p) g.val = s.val ∧ g.val ∉ p := by
@@ -182,7 +183,8 @@ private theorem isNagataRing_of_localizationSpan {R : Type u} [CommRing R]
     exact isLocalizationAway_quotient (g s).val p
   exact (isN1_and_isJapaneseRing_of_localizationSpan _
     (span_range_sdiff_singleton_zero_eq_top ht)
-    (Rₚ := fun s => Rₚ (g s) ⧸ Ideal.map (algebraMap R (Rₚ (g s))) p)).2 fun s => (H (g s)).2 _
+    (Rₚ := fun s => Rₚ (g s) ⧸ Ideal.map (algebraMap R (Rₚ (g s))) p)).2
+      fun s => (H (g s)).isJapaneseRing_quotient _
 
 /-- **Universally Japanese and Nagata descend along a principal open cover.** Proof of Tag 032V:
 for a finite-type domain `S` over `R` the nonzero images of `t` generate the unit ideal of `S` and
@@ -365,15 +367,15 @@ private theorem finite_integralClosure_of_separable_fraction_extension
     [IsDiscreteValuationRing.IsExtension A B] [Field K] [Field L] [Algebra A K]
     [IsFractionRing A K] [Algebra B L] [IsFractionRing B L] [Algebra A L] [Algebra K L]
     [IsScalarTower A B L] [IsScalarTower A K L]
-    (hB : IsJapaneseRing B) (hsep : Algebra.IsSeparableExtension K L)
+    (hB : IsJapaneseRing B) (hsep : Algebra.IsTranscendentalSeparable K L)
     (K₁ : Type u) [Field K₁] [Algebra A K₁] [Algebra K K₁] [IsScalarTower A K K₁]
     [FiniteDimensional K K₁] [IsPurelyInseparable K K₁] :
     Module.Finite A (integralClosure A K₁) := by
-  have : Algebra.IsSeparableExtension K L := hsep
+  have : Algebra.IsTranscendentalSeparable K L := hsep
   have : Module.FaithfullyFlat A B := Module.FaithfullyFlat.of_flat_of_isLocalHom
   let T := K₁ ⊗[K] L
   let : Field T :=
-    (isField_tensorProduct_of_isSeparableExtension_of_isPurelyInseparable K L K₁).toField
+    (isField_tensorProduct_of_isTranscendentalSeparable_of_isPurelyInseparable K L K₁).toField
   let ψ₀ : B ⊗[A] K →ₐ[B] L :=
     Algebra.TensorProduct.lift (Algebra.ofId B L) (IsScalarTower.toAlgHom A K L)
       fun _ _ => Commute.all _ _
@@ -387,8 +389,7 @@ private theorem finite_integralClosure_of_separable_fraction_extension
   have hφ : Function.Injective φ := by
     have heq : ∀ x, ψ₀ (Algebra.TensorProduct.comm A K B x) = φ x := by
       intro x
-      induction x using TensorProduct.induction_on with
-      | zero => simp
+      induction x using TensorProduct.inductionOn with
       | tmul k b => simp [φ, ψ₀, mul_comm]
       | add x y hx hy => simp [hx, hy]
     intro x y hxy
@@ -400,7 +401,7 @@ private theorem finite_integralClosure_of_separable_fraction_extension
   let μ : K₁ ⊗[K] (K ⊗[A] B) →ₗ[K₁] T :=
     LinearMap.baseChange K₁ φ.toLinearMap
   have hμ : Function.Injective μ := by
-    rw [LinearMap.baseChange_eq_ltensor]
+    rw [LinearMap.baseChange_eq_lTensor]
     exact Module.Flat.lTensor_preserves_injective_linearMap φ.toLinearMap hφ
   let : Algebra L T := Algebra.TensorProduct.rightAlgebra
   have : IsScalarTower A L T := IsScalarTower.to₁₃₄ A K L T
@@ -415,8 +416,7 @@ private theorem finite_integralClosure_of_separable_fraction_extension
   have hθ₀ : Function.Injective θ₀ := by
     have heq : ∀ x, θ₀ x = μ (e (Algebra.TensorProduct.comm A B K₁ x)) := by
       intro x
-      induction x using TensorProduct.induction_on with
-      | zero => simp
+      induction x using TensorProduct.inductionOn with
       | tmul b k =>
           simp [θ₀, μ, e, φ, T, IsScalarTower.algebraMap_apply B L T,
             Algebra.TensorProduct.right_algebraMap_apply, mul_comm]
@@ -430,15 +430,14 @@ private theorem finite_integralClosure_of_separable_fraction_extension
   let ν : B ⊗[A] A₁ →ₗ[B] B ⊗[A] K₁ :=
     LinearMap.baseChange B (Subalgebra.val A₁).toLinearMap
   have hν : Function.Injective ν := by
-    simp [ν, LinearMap.baseChange_eq_ltensor]
+    simp [ν, LinearMap.baseChange_eq_lTensor]
   have hmem : ∀ z : B ⊗[A] A₁, θ₀ (ν z) ∈ integralClosure B T := by
     intro z
-    induction z using TensorProduct.induction_on with
-    | zero => simp
+    induction z using TensorProduct.inductionOn with
     | tmul b a =>
         have ha : IsIntegral B
             (Algebra.TensorProduct.includeLeft (R := K) (A := K₁) (B := L) (a : K₁)) :=
-          (a.2.map (IsScalarTower.toAlgHom A K₁ T)).tower_top
+          (a.property.map (IsScalarTower.toAlgHom A K₁ T)).tower_top
         simpa [ν, θ₀, T] using
           Subalgebra.mul_mem (integralClosure B T) (Subalgebra.algebraMap_mem _ b) ha
     | add x y hx hy => simpa only [map_add] using Subalgebra.add_mem _ hx hy
@@ -467,7 +466,7 @@ theorem of_isSeparable_fractionRing
     [Field K] [Field L] [Algebra A K] [IsFractionRing A K]
     [Algebra B L] [IsFractionRing B L] [Algebra A L] [Algebra K L]
     [IsScalarTower A B L] [IsScalarTower A K L]
-    (hB : IsNagataRing B) (hsep : Algebra.IsSeparableExtension K L) :
+    (hB : IsNagataRing B) (hsep : Algebra.IsTranscendentalSeparable K L) :
     IsNagataRing A := by
   apply isNagataRing_of_isJapaneseRing A
   rw [isJapaneseRing_iff_finite_integralClosure_isPurelyInseparable]
@@ -476,11 +475,11 @@ theorem of_isSeparable_fractionRing
   let : Algebra K K₁ :=
     RingHom.toAlgebra ((algebraMap (FractionRing A) K₁).comp e.symm.toRingHom)
   have : IsScalarTower A K K₁ := .of_algebraMap_eq fun a => by
-    show algebraMap A K₁ a = algebraMap (FractionRing A) K₁ (e.symm (algebraMap A K a))
+    change algebraMap A K₁ a = algebraMap (FractionRing A) K₁ (e.symm (algebraMap A K a))
     rw [e.symm.commutes]
     exact IsScalarTower.algebraMap_apply A (FractionRing A) K₁ a
   have : FiniteDimensional K K₁ := by
-    show Module.Finite K K₁
+    change Module.Finite K K₁
     rw [← RingHom.finite_algebraMap]
     exact (RingHom.finite_algebraMap.mpr inferInstance).comp
       (RingEquiv.finite e.symm.toRingEquiv)
@@ -492,10 +491,10 @@ theorem of_isSeparable_fractionRing
     intro x
     obtain ⟨n, y, hy⟩ := IsPurelyInseparable.pow_mem (FractionRing A) q x
     refine ⟨n, e y, ?_⟩
-    show algebraMap (FractionRing A) K₁ (e.symm (e y)) = x ^ q ^ n
+    change algebraMap (FractionRing A) K₁ (e.symm (e y)) = x ^ q ^ n
     simpa using hy
   have : (⊥ : Ideal B).IsPrime := Ideal.isPrime_bot
   exact finite_integralClosure_of_separable_fraction_extension A B K L
-    (IsJapaneseRing.of_ringEquiv (RingEquiv.quotientBot B) (hB.2 ⊥)) hsep K₁
+    (IsJapaneseRing.of_ringEquiv (RingEquiv.quotientBot B) (hB.isJapaneseRing_quotient ⊥)) hsep K₁
 
 end IsNagataRing

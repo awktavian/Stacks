@@ -84,7 +84,7 @@ theorem exists_natDegree_eq_coeff_eq_ite {A : Type*} [Semiring A] (b : ℕ → A
   classical
   have hc : ∀ j, (∑ k ∈ Finset.range (d + 1), monomial k (b k)).coeff j =
       if j ≤ d then b j else 0 := fun j => by
-    simp only [finsetSum_coeff, coeff_monomial, Finset.sum_ite_eq', Finset.mem_range,
+    simp only [finsetSum_coeff, coeff_monomial_apply, Finset.sum_ite_eq', Finset.mem_range,
       Nat.lt_succ_iff]
   refine ⟨_, le_antisymm (natDegree_le_iff_coeff_eq_zero.2 fun j hj => ?_)
     (le_natDegree_of_ne_zero ?_), hc⟩

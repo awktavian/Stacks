@@ -66,19 +66,19 @@ variable {R : Type u} [CommRing R] {A B : DifferentialGradedAlgebra.{u, u} R}
 /-- The totalized left action on a homogeneous element is the homogeneous left action. -/
 private theorem leftActionTotal_of_mem_grading (N : Bimodule A B) (m q : ℤ) (a : A.grading m)
     (y : N.rightModule.M) (hy : y ∈ N.rightModule.grading q) :
-    leftActionTotal A B N.rightModule N.leftAction.1 (a : A.A) y =
+    leftActionTotal A B N.rightModule N.leftAction.val (a : A.A) y =
       ((show N.rightModule.grading (q + m) from
-        (N.leftAction.1.action m a).v q (q + m) (by omega) ⟨y, hy⟩) : N.rightModule.M) := by
-  rw [leftActionTotal_apply A B N.rightModule N.leftAction.1 m a]
+        (N.leftAction.val.action m a).v q (q + m) (by omega) ⟨y, hy⟩) : N.rightModule.M) := by
+  rw [leftActionTotal_apply A B N.rightModule N.leftAction.val m a]
   exact totalizeCochain_apply_of_eq B N.rightModule m q (q + m) rfl
-    (N.leftAction.1.action m a) ⟨y, hy⟩
+    (N.leftAction.val.action m a) ⟨y, hy⟩
 
 /-- **A graded homomorphism of bimodules commutes with the totalized left action**, for an
 arbitrary element of `A` and not only a homogeneous one. -/
 theorem GradedHom.map_leftActionTotal {N N' : Bimodule A B} (u : GradedHom A B N N') (a : A.A)
     (y : N.rightModule.M) :
-    u.rightHom.toFun (leftActionTotal A B N.rightModule N.leftAction.1 a y) =
-      leftActionTotal A B N'.rightModule N'.leftAction.1 a (u.rightHom.toFun y) := by
+    u.rightHom.toFun (leftActionTotal A B N.rightModule N.leftAction.val a y) =
+      leftActionTotal A B N'.rightModule N'.leftAction.val a (u.rightHom.toFun y) := by
   induction a using DirectSum.Decomposition.inductionOn A.grading with
   | zero => simp
   | add a b ha hb => simp only [map_add, LinearMap.add_apply, ha, hb]
@@ -87,8 +87,8 @@ theorem GradedHom.map_leftActionTotal {N N' : Bimodule A B} (u : GradedHom A B N
     | zero => simp
     | add y z hy hz => simp only [map_add, hy, hz]
     | @homogeneous q y =>
-      rw [leftActionTotal_of_mem_grading N m q a y y.2,
-        leftActionTotal_of_mem_grading N' m q a _ (u.rightHom.map_grading q _ y.2)]
+      rw [leftActionTotal_of_mem_grading N m q a y y.property,
+        leftActionTotal_of_mem_grading N' m q a _ (u.rightHom.map_grading q _ y.property)]
       exact u.map_left m q a y
 
 /-- A graded homomorphism of the underlying right modules which commutes with the totalized left
@@ -96,18 +96,18 @@ action is a graded homomorphism of bimodules. -/
 def gradedHomOfLeftActionTotal {N N' : Bimodule A B}
     (u : DifferentialGradedModule.GradedHom N.rightModule N'.rightModule)
     (hu : ∀ (a : A.A) (y : N.rightModule.M),
-      u.toFun (leftActionTotal A B N.rightModule N.leftAction.1 a y) =
-        leftActionTotal A B N'.rightModule N'.leftAction.1 a (u.toFun y)) :
+      u.toFun (leftActionTotal A B N.rightModule N.leftAction.val a y) =
+        leftActionTotal A B N'.rightModule N'.leftAction.val a (u.toFun y)) :
     GradedHom A B N N' where
   rightHom := u
   map_left n p a x := by
     have h := hu (a : A.A) (x : N.rightModule.M)
-    rw [leftActionTotal_apply A B N.rightModule N.leftAction.1 n a,
+    rw [leftActionTotal_apply A B N.rightModule N.leftAction.val n a,
       totalizeCochain_apply_of_eq B N.rightModule n p (p + n) rfl
-        (N.leftAction.1.action n a) x,
-      leftActionTotal_apply A B N'.rightModule N'.leftAction.1 n a,
+        (N.leftAction.val.action n a) x,
+      leftActionTotal_apply A B N'.rightModule N'.leftAction.val n a,
       totalizeCochain_apply_of_eq B N'.rightModule n p (p + n) rfl
-        (N'.leftAction.1.action n a)
+        (N'.leftAction.val.action n a)
         ⟨u.toFun (x : N.rightModule.M),
           u.map_grading p (x : N.rightModule.M) x.property⟩] at h
     exact h
@@ -159,18 +159,18 @@ theorem nonempty_compatibleSplittings {K L M : Bimodule A B} (f : K ⟶ L) (g : 
           (f.rightHom.map_grading n _ (π.rightHom.map_grading n _
             (s₀.rightHom.map_grading n x hx))) }
   have hf : ∀ (b : A.A) (z : K.rightModule.M),
-      f.rightHom.toFun (leftActionTotal A B K.rightModule K.leftAction.1 b z) =
-        leftActionTotal A B L.rightModule L.leftAction.1 b (f.rightHom.toFun z) :=
+      f.rightHom.toFun (leftActionTotal A B K.rightModule K.leftAction.val b z) =
+        leftActionTotal A B L.rightModule L.leftAction.val b (f.rightHom.toFun z) :=
     fun b z => GradedHom.map_leftActionTotal (Hom.toGradedHom A B f) b z
   have hsFun : ∀ (a : A.A) (y : M.rightModule.M),
-      sFun.toFun (leftActionTotal A B M.rightModule M.leftAction.1 a y) =
-        leftActionTotal A B L.rightModule L.leftAction.1 a (sFun.toFun y) := by
+      sFun.toFun (leftActionTotal A B M.rightModule M.leftAction.val a y) =
+        leftActionTotal A B L.rightModule L.leftAction.val a (sFun.toFun y) := by
     intro a y
     change s₀.rightHom.toFun _ - f.rightHom.toFun (π.rightHom.toFun
         (s₀.rightHom.toFun _)) = _
     rw [GradedHom.map_leftActionTotal s₀ a y, GradedHom.map_leftActionTotal π a _,
       hf a _]
-    change _ = leftActionTotal A B L.rightModule L.leftAction.1 a
+    change _ = leftActionTotal A B L.rightModule L.leftAction.val a
       (s₀.rightHom.toFun y - f.rightHom.toFun (π.rightHom.toFun (s₀.rightHom.toFun y)))
     rw [map_sub]
   let s : GradedHom A B M L := gradedHomOfLeftActionTotal sFun hsFun

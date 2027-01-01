@@ -31,7 +31,6 @@ namespace CochainComplex
 
 variable {C : Type*} [Category C] [MonoidalCategory C] [Preadditive C] [HasZeroObject C]
   [(curriedTensor C).Additive] [∀ X₁ : C, ((curriedTensor C).obj X₁).Additive]
-  [∀ X₁ : C, PreservesColimit (Functor.empty.{0} C) ((curriedTensor C).obj X₁)]
   (K : CochainComplex C ℤ) (n : ℤ)
 
 /-- The inverse of the right unitor of `K⟦n⟧` followed by `K⟦n⟧ ⊗ 𝟙 ≅ (K ⊗ 𝟙)⟦n⟧` is the shift

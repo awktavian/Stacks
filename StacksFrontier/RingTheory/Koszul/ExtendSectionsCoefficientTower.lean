@@ -80,11 +80,11 @@ theorem exteriorPower_basis_eq_stdWedge {j : ℕ} (S : Finset (Fin r)) (hS : S.c
       ExteriorAlgebra R (Fin r → R)) = stdWedge S := by
   subst hS
   rw [exteriorPower.basis_apply]
-  show ExteriorAlgebra.ιMulti R S.card _ = _
+  change ExteriorAlgebra.ιMulti R S.card _ = _
   rw [ExteriorAlgebra.ιMulti_apply]
   simp only [Function.comp_apply, Pi.basisFun_apply,
     Set.powersetCard.ofFinEmbEquiv_symm_apply]
-  show (List.ofFn (fun i ↦ ExteriorAlgebra.ι R
+  change (List.ofFn (fun i ↦ ExteriorAlgebra.ι R
     (Pi.single ((S.orderEmbOfFin rfl) i) (1 : R) : Fin r → R))).prod = _
   rw [List.ofFn_comp' (S.orderEmbOfFin (k := S.card) rfl)
     (fun j : Fin r ↦ ExteriorAlgebra.ι R (Pi.single j (1 : R) : Fin r → R)),
@@ -203,7 +203,7 @@ theorem sum_extCoord_smul {k : ℕ} {e : ExteriorAlgebra R (Fin r → R)}
         (Finset.sum_filter_of_ne (fun S _ hS ↦ by
           by_contra h
           exact hS (by rw [extCoord_of_mem_ne he h, zero_smul]))).symm
-    _ = ∑ s : Set.powersetCard (Fin r) k, extCoord s.1 e • stdWedge (R := R) s.1 :=
+    _ = ∑ s : Set.powersetCard (Fin r) k, extCoord s.val e • stdWedge (R := R) s.val :=
         Finset.sum_subtype _ (fun S ↦ by simp [Set.powersetCard.mem_iff]) _
     _ = ∑ s : Set.powersetCard (Fin r) k,
           (((b.repr ⟨e, he⟩ s • b s : ⋀[R]^k (Fin r → R))) : ExteriorAlgebra R (Fin r → R)) := by
@@ -230,7 +230,7 @@ theorem linearMap_ext_stdWedge {M : Type*} [AddCommGroup M] [Module R M]
   | zero => rw [map_zero, map_zero]
   | add e e' he he' => rw [map_add, map_add, he, he']
   | @homogeneous k e =>
-    rw [← sum_extCoord_smul e.2, map_sum, map_sum]
+    rw [← sum_extCoord_smul e.property, map_sum, map_sum]
     exact Finset.sum_congr rfl fun S _ => by rw [map_smul, map_smul, hgh]
 
 end Wedge
@@ -268,7 +268,7 @@ theorem sc_sw (S T : Finset (Fin r)) : sc f n T (sw f n S) = if S = T then 1 els
 /-- The ordered wedge `e_S` has cohomological degree `-|S|` in `K_{n+1}`. -/
 theorem sw_mem (S : Finset (Fin r)) : sw f n S ∈ (stageAlg f n).grading (-(S.card : ℤ)) := by
   have h := powAlgebra_grading_neg_natCast f (n + 1) S.card
-  show stdWedge S ∈ (powAlgebra f (n + 1)).grading (-(S.card : ℤ))
+  change stdWedge S ∈ (powAlgebra f (n + 1)).grading (-(S.card : ℤ))
   rw [h]
   exact stdWedge_mem S
 
@@ -451,13 +451,13 @@ theorem coefficientKoszulDifferential_apply (t : ℤ) (y : coefficientKoszulTerm
       (K.d (t + S.card) ((t + 1) + S.card)).hom (y S) +
         ∑ i : {i : Fin r // i ∉ S},
           ((-1 : R) ^ (t + S.card + 1).natAbs *
-              (-1 : R) ^ (S.filter (· < i.1)).card * f i.1 ^ (n + 1)) •
+              (-1 : R) ^ (S.filter (· < i.val)).card * f i.val ^ (n + 1)) •
             ((eqToHom (by
-              rw [Finset.card_insert_of_notMem i.2]
+              rw [Finset.card_insert_of_notMem i.property]
               norm_num [Nat.cast_add, Nat.cast_one]
               abel_nf) :
-                K.X (t + (insert i.1 S).card) ⟶ K.X ((t + 1) + S.card))).hom
-                  (y (insert i.1 S)) := rfl
+                K.X (t + (insert i.val S).card) ⟶ K.X ((t + 1) + S.card))).hom
+                  (y (insert i.val S)) := rfl
 
 /-- **The coordinates intertwine the differentials**, on the pure tensor of an element of `Kᵖ`
 with an ordered wedge. -/
@@ -484,7 +484,8 @@ theorem tensorCoord_d_lofR_sw (t p : ℤ) (k : K.X p) (T : Finset (Fin r)) :
       Finset.sum_eq_zero (fun i hi => by
         rw [tensorCoord_lofR_sw, ite_eq_right (Finset.erase_ne_self.2 hi), smul_zero]),
       smul_zero, add_zero, Finset.sum_eq_zero (fun i _ => by
-        rw [tensorCoord_lofR_sw, ite_eq_right (fun h => i.2 (Finset.insert_eq_self.1 h.symm)),
+        rw [tensorCoord_lofR_sw,
+          ite_eq_right (fun h => i.property (Finset.insert_eq_self.1 h.symm)),
           map_zero, smul_zero]),
       add_zero]
   · rw [ite_eq_right hST, zero_smul, zero_add, ite_eq_right hST, map_zero, zero_add]
@@ -496,9 +497,9 @@ theorem tensorCoord_d_lofR_sw (t p : ℤ) (k : K.X p) (T : Finset (Fin r)) :
             smul_zero]),
         tensorCoord_lofR_sw, ite_eq_left rfl, Fintype.sum_eq_single ⟨i, hiS⟩ (fun j hj => by
           rw [tensorCoord_lofR_sw, ite_eq_right (fun h => hj (Subtype.ext (by
-            have hjT : j.1 ∈ T := (Finset.ext_iff.1 h j.1).2 (Finset.mem_insert_self _ _)
+            have hjT : j.val ∈ T := (Finset.ext_iff.1 h j.val).2 (Finset.mem_insert_self _ _)
             by_contra hji
-            exact j.2 (Finset.mem_erase.2 ⟨hji, hjT⟩)))), map_zero, smul_zero]),
+            exact j.property (Finset.mem_erase.2 ⟨hji, hjT⟩)))), map_zero, smul_zero]),
         tensorCoord_lofR_sw, ite_eq_left (Finset.insert_erase hiT).symm, eqToHom_compR' K _ (by
           rw [Finset.insert_erase hiT, Finset.card_erase_of_mem hiT]
           have : 0 < T.card := Finset.card_pos.2 ⟨i, hiT⟩
@@ -518,9 +519,9 @@ theorem tensorCoord_d_lofR_sw (t p : ℤ) (k : K.X p) (T : Finset (Fin r)) :
       rw [Finset.sum_eq_zero (fun i hi => by
           rw [tensorCoord_lofR_sw, ite_eq_right (hex i hi), smul_zero]), smul_zero,
         Finset.sum_eq_zero (fun j _ => by
-          rw [tensorCoord_lofR_sw, ite_eq_right (fun (h : T = insert j.1 S) => hex j.1
-            ((Finset.ext_iff.1 h j.1).2 (Finset.mem_insert_self _ _))
-            (by rw [h, Finset.erase_insert j.2])), map_zero, smul_zero])]
+          rw [tensorCoord_lofR_sw, ite_eq_right (fun (h : T = insert j.val S) => hex j.val
+            ((Finset.ext_iff.1 h j.val).2 (Finset.mem_insert_self _ _))
+            (by rw [h, Finset.erase_insert j.property])), map_zero, smul_zero])]
 
 
 /-- Linear maps out of `(⊕ₙ Kⁿ) ⊗_R K_{n+1}` agreeing on the pure tensors `k ⊗ e_T` are equal. -/
@@ -559,7 +560,7 @@ theorem tensorCoord_absRestr {n n' : ℕ} (a : stage.{u} n' ⟶ stage n) (t : �
     (h := (coefficientKoszulTransitionTerm f n' n K t).hom.comp (tensorCoord f n' K t))
     fun p k T => ?_) w
   funext S
-  show tensorCoord f n K t (absRestr (powDiagram f) K a (absTmul (powDiagram f) K _ (lofR K p k)
+  change tensorCoord f n K t (absRestr (powDiagram f) K a (absTmul (powDiagram f) K _ (lofR K p k)
     (sw f n' T))) S = (coefficientKoszulTransitionTerm f n' n K t).hom
       (tensorCoord f n' K t (lofR K p k ⊗ₜ[R] sw f n' T)) S
   rw [absRestr_tmul, coefficientKoszulTransitionTerm_apply, tensorCoord_tmul,
@@ -578,11 +579,11 @@ theorem tensorCoord_absMap {L : CochainComplex (ModuleCat.{u} R) ℤ} (g : K ⟶
       (coefficientMapTerm g t).hom.comp (tensorCoord f n K t) := by
     refine TensorProduct.ext' fun x e => ?_
     funext S
-    show tensorCoord f n L t (absMap (powDiagram f) g (stage n)
+    change tensorCoord f n L t (absMap (powDiagram f) g (stage n)
         (absTmul (powDiagram f) K _ x e)) S = (g.f (t + S.card)).hom (tensorCoord f n K t
           (x ⊗ₜ[R] e) S)
     rw [absMap_tmul]
-    show sc f n S e • compR L (t + S.card) (DirectSum.lmap (fun n => (g.f n).hom) x) =
+    change sc f n S e • compR L (t + S.card) (DirectSum.lmap (fun n => (g.f n).hom) x) =
       (g.f (t + S.card)).hom (sc f n S e • compR K (t + S.card) x)
     rw [map_smul]
     rfl
@@ -593,7 +594,7 @@ theorem tensorCoord_lofR_one (t : ℤ) (k : K.X t) :
     tensorCoord f n K t (lofR K t k ⊗ₜ[R] 1) = (coefficientKoszulUnitTerm (r := r) K t).hom k := by
   funext S
   rw [← sw_empty f n, tensorCoord_lofR_sw]
-  show _ = (if h : S = ∅ then (eqToHom (by subst S; simp) : K.X t ⟶ K.X (t + S.card)).hom
+  change _ = (if h : S = ∅ then (eqToHom (by subst S; simp) : K.X t ⟶ K.X (t + S.card)).hom
     else 0) k
   by_cases hS : S = ∅
   · subst hS
@@ -634,12 +635,12 @@ abbrev extSec : ModuleCat.{u} R :=
 /-- A section of degree `t`, as a homogeneous element of `K ⊗_R ℬ(n)`. -/
 def extSecElt (x : extSec f K n t) :
     (extensionSections (sysAlg (powDiagram f)) K (stage n)).M :=
-  ((extensionSystem (sysAlg (powDiagram f)) K).cElt (n := t) (U := stage n) x).1
+  ((extensionSystem (sysAlg (powDiagram f)) K).cElt (n := t) (U := stage n) x).val
 
 /-- A section of degree `t` is homogeneous of degree `t`. -/
 theorem extSecElt_mem (x : extSec f K n t) :
     extSecElt f K n t x ∈ (extensionSections (sysAlg (powDiagram f)) K (stage n)).grading t :=
-  ((extensionSystem (sysAlg (powDiagram f)) K).cElt (n := t) (U := stage n) x).2
+  ((extensionSystem (sysAlg (powDiagram f)) K).cElt (n := t) (U := stage n) x).property
 
 /-- A homogeneous element of `K ⊗_R ℬ(n)`, as a section of degree `t`. -/
 def eltExtSec (z : (extensionSections (sysAlg (powDiagram f)) K (stage n)).M)
@@ -846,7 +847,7 @@ theorem extendSectionsTowerIso_naturality {L : CochainComplex (ModuleCat.{u} R) 
       (extendSectionsTowerIso f K).hom.app (op n) ≫
         ((coefficientKoszulTower f).map g).app (op n) := by
   ext t x
-  show extSecCoord f L n t ((((extendSectionsTowerMap f g).app (op n)).f t).hom x) =
+  change extSecCoord f L n t ((((extendSectionsTowerMap f g).app (op n)).f t).hom x) =
     (coefficientMapTerm g t).hom (extSecCoord f K n t x)
   exact (extSecCoord_apply f L n t _).trans ((congrArg
     (fun z => tensorCoord f n L t (absEquiv (powDiagram f) L (stage n) z))
@@ -860,7 +861,7 @@ theorem extendUnit_extendSectionsTowerIso (n : ℕ) (p : ℤ) :
       ((coefficientKoszulAugmentation f n).app K).f p := by
   rw [coefficientKoszulAugmentation_f]
   ext k
-  show extSecCoord f K n p (extendUnitElt (liftedPowAlg f) K p (stage n) k) =
+  change extSecCoord f K n p (extendUnitElt (liftedPowAlg f) K p (stage n) k) =
     (coefficientKoszulUnitTerm (r := r) K p).hom k
   have h1 : extSecElt f K n p (extendUnitElt (liftedPowAlg f) K p (stage n) k) =
       unitElt (sysAlg (powDiagram f)) K (stage n) (baseElt K p k) := rfl

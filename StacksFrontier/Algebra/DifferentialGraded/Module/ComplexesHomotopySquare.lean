@@ -58,7 +58,7 @@ behind. -/
 private theorem cocycleClass_heq {A : DifferentialGradedAlgebra.{u, u} R}
     {L M L' M' : DifferentialGradedModule.{u, u, u} A} (hL : L = L') (hM : M = M')
     (f : (dgCategory.{u, u, u} A).Cocycle L M) (g : (dgCategory.{u, u, u} A).Cocycle L' M')
-    (h : HEq f.1.1 g.1.1) :
+    (h : HEq f.val.val g.val.val) :
     HEq (Quotient.mk _ f : (dgCategory.{u, u, u} A).HomotopyClass L M)
       (Quotient.mk _ g : (dgCategory.{u, u, u} A).HomotopyClass L' M') := by
   subst L'
@@ -71,32 +71,32 @@ comparing with the homotopy category of the differential graded category is the 
 `Comp(Mod^dg(A)) ⥤ K(Mod^dg(A))`. Both composites are the identity on objects and send a morphism
 to its own homotopy class, so this is an equality of functors and not merely an isomorphism. -/
 theorem complexesHomotopySquare (A : DifferentialGradedAlgebra.{u, u} R) :
-    (dgCategoryCompEquivalence A).1.functor ⋙ toHomotopyCategory A ⋙
+    (dgCategoryCompEquivalence A).val.functor ⋙ toHomotopyCategory A ⋙
         (homotopyCategoryEquivalence A).functor =
       DGCategory.compToK (dgCategory.{u, u, u} A) := by
   apply Functor.hext
   · intro X
     change (homotopyCategoryEquivalence A).functor.obj
-      ((toHomotopyCategory A).obj ((dgCategoryCompEquivalence A).1.functor.obj X)) = X
-    rw [homotopyCategoryEquivalence_obj, (dgCategoryCompEquivalence A).2.1]
+      ((toHomotopyCategory A).obj ((dgCategoryCompEquivalence A).val.functor.obj X)) = X
+    rw [homotopyCategoryEquivalence_obj, (dgCategoryCompEquivalence A).property.1]
   · intro X Y f
-    let E := (dgCategoryCompEquivalence A).1
+    let E := (dgCategoryCompEquivalence A).val
     obtain ⟨c, hc, hq⟩ := homotopyCategoryHomEquiv_map A
       (E.functor.obj X) (E.functor.obj Y) (E.functor.map f)
     have hmap := homotopyCategoryEquivalence_map A (E.functor.obj X) (E.functor.obj Y)
       ((toHomotopyCategory A).map (E.functor.map f))
     exact hmap.trans ((heq_of_eq hq).trans
-      (cocycleClass_heq ((dgCategoryCompEquivalence A).2.1 X)
-        ((dgCategoryCompEquivalence A).2.1 Y) c f
-        ((heq_of_eq hc).trans ((dgCategoryCompEquivalence A).2.2 X Y f))))
+      (cocycleClass_heq ((dgCategoryCompEquivalence A).property.1 X)
+        ((dgCategoryCompEquivalence A).property.1 Y) c f
+        ((heq_of_eq hc).trans ((dgCategoryCompEquivalence A).property.2 X Y f))))
 
 /-- **The square with the comparison of categories of complexes transposed.** Passing from
 differential graded modules to the homotopy category of the differential graded category is
 reading a homomorphism as a closed degree-zero morphism and taking its homotopy class. -/
 def modulesHomotopySquareIso (A : DifferentialGradedAlgebra.{u, u} R) :
     toHomotopyCategory A ⋙ (homotopyCategoryEquivalence A).functor ≅
-      (dgCategoryCompEquivalence A).1.inverse ⋙ DGCategory.compToK (dgCategory.{u, u, u} A) :=
-  let E := (dgCategoryCompEquivalence A).1
+      (dgCategoryCompEquivalence A).val.inverse ⋙ DGCategory.compToK (dgCategory.{u, u, u} A) :=
+  let E := (dgCategoryCompEquivalence A).val
   let Q := toHomotopyCategory A ⋙ (homotopyCategoryEquivalence A).functor
   (Functor.leftUnitor Q).symm ≪≫ Functor.isoWhiskerRight E.counitIso.symm Q ≪≫
     Functor.associator E.inverse E.functor Q ≪≫
@@ -109,10 +109,10 @@ corresponding homomorphism of differential graded modules. Since that inverse is
 `CategoryTheory.Functor.asEquivalence` manufactures from essential surjectivity, nothing else
 describes it. -/
 def complexesQuotientSquareIso (A : DifferentialGradedAlgebra.{u, u} R) :
-    (dgCategoryCompEquivalence A).1.functor ⋙ toHomotopyCategory A ≅
+    (dgCategoryCompEquivalence A).val.functor ⋙ toHomotopyCategory A ≅
       DGCategory.compToK (dgCategory.{u, u, u} A) ⋙ (homotopyCategoryEquivalence A).inverse :=
   let E := homotopyCategoryEquivalence A
-  let F := (dgCategoryCompEquivalence A).1.functor ⋙ toHomotopyCategory A
+  let F := (dgCategoryCompEquivalence A).val.functor ⋙ toHomotopyCategory A
   (Functor.rightUnitor F).symm ≪≫ Functor.isoWhiskerLeft F E.unitIso ≪≫
     (Functor.associator F E.functor E.inverse).symm ≪≫
     Functor.isoWhiskerRight (eqToIso (complexesHomotopySquare A)) E.inverse

@@ -155,8 +155,8 @@ private lemma exists_isRegular_length_eq_depth {R : Type u} [CommRing R] [IsLoca
   classical
   have hne : maximalIdeal R • (⊤ : Submodule R M) ≠ ⊤ := by
     intro h
-    have h0 := Submodule.eq_bot_of_le_smul_of_le_jacobson_bot (maximalIdeal R) (⊤ : Submodule R M)
-      Module.Finite.fg_top (by rw [h]) (by rw [IsLocalRing.jacobson_eq_maximalIdeal ⊥ bot_ne_top])
+    have h0 := Submodule.eq_bot_of_le_smul_of_le_jacobson (maximalIdeal R) (⊤ : Submodule R M)
+      Module.Finite.fg_top (by rw [h]) (IsLocalRing.ringJacobson_eq_maximalIdeal R).ge
     exact absurd h0 top_ne_bot
   set T : Set ℕ := {n | ∃ rs : List R, (∀ r ∈ rs, r ∈ maximalIdeal R) ∧
     IsRegular M rs ∧ rs.length = n} with hT

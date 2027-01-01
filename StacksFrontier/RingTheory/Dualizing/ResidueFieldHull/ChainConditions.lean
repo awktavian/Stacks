@@ -99,7 +99,7 @@ private lemma exists_hom_ne_zero
   have hC : ∀ y : C, ∃ k : ℕ, ∀ r ∈ (IsLocalRing.maximalIdeal R ^ k : Ideal R),
       r • y = 0 := by
     intro y
-    obtain ⟨k, _, hk⟩ := hN y.1
+    obtain ⟨k, _, hk⟩ := hN y.val
     exact ⟨k, fun r hr ↦ Subtype.ext (hk r hr)⟩
   have : Module.Finite (R ⧸ IsLocalRing.maximalIdeal R)
       (Submodule.torsionBySet R C (IsLocalRing.maximalIdeal R)) :=
@@ -321,8 +321,8 @@ private lemma artinian_power_torsion
   have hfg : (N n).FG :=
     Submodule.FG.of_le (Submodule.fg_span_singleton x) Submodule.smul_le_right
   have hbot : N n = ⊥ :=
-    Submodule.eq_bot_of_le_smul_of_le_jacobson_bot (maximalIdeal R) (N n) hfg
-      heq.le (maximalIdeal_le_jacobson ⊥)
+    Submodule.eq_bot_of_le_smul_of_le_jacobson (maximalIdeal R) (N n) hfg
+      heq.le (ringJacobson_eq_maximalIdeal R).ge
   refine ⟨n + 1, Nat.zero_lt_succ n, ?_⟩
   intro a ha'
   have hmem : a • x ∈ N (n + 1) :=

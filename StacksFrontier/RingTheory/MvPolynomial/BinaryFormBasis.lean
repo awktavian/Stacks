@@ -168,7 +168,7 @@ variable (R)
 /-- The degree-`d` monomials in two variables, as a family in the submodule of degree-`d`
 homogeneous polynomials. -/
 def binaryMonomialFamily (d : ℕ) (j : Fin (d + 1)) : homogeneousSubmodule (Fin 2) R d :=
-  ⟨binaryMonomial R d j, binaryMonomial_mem (Nat.lt_succ_iff.1 j.2)⟩
+  ⟨binaryMonomial R d j, binaryMonomial_mem (Nat.lt_succ_iff.1 j.isLt)⟩
 
 /-- The `j`-th member of the monomial family is the monomial `T₀^{d-j} T₁^j`. -/
 @[simp]
@@ -181,7 +181,7 @@ private def extendCoeff (d : ℕ) (g : Fin (d + 1) → R) (j : ℕ) : R :=
 
 private theorem extendCoeff_coe (d : ℕ) (g : Fin (d + 1) → R) (i : Fin (d + 1)) :
     extendCoeff R d g (i : ℕ) = g i := by
-  simp [extendCoeff, i.2]
+  simp [extendCoeff, i.isLt]
 
 /-- The coercion to polynomials of a combination of the monomial family. -/
 private theorem coe_sum_binaryMonomialFamily (d : ℕ) (g : Fin (d + 1) → R) :
@@ -201,7 +201,7 @@ theorem linearIndependent_binaryMonomialFamily (d : ℕ) :
   have hval : ∑ j ∈ Finset.range (d + 1), extendCoeff R d g j • binaryMonomial R d j = 0 := by
     rw [← coe_sum_binaryMonomialFamily R d g, hg, Submodule.coe_zero]
   have h0 : extendCoeff R d g (i : ℕ) = 0 :=
-    eq_zero_of_sum_binaryMonomial_eq_zero d (extendCoeff R d g) hval (Nat.lt_succ_iff.1 i.2)
+    eq_zero_of_sum_binaryMonomial_eq_zero d (extendCoeff R d g) hval (Nat.lt_succ_iff.1 i.isLt)
   rwa [extendCoeff_coe] at h0
 
 /-- The degree-`d` monomials in two variables span the submodule of degree-`d` homogeneous
@@ -210,7 +210,7 @@ theorem span_binaryMonomialFamily (d : ℕ) :
     ⊤ ≤ Submodule.span R (Set.range (binaryMonomialFamily R d)) := by
   classical
   intro p _
-  obtain ⟨c, hc⟩ := exists_eq_sum_binaryMonomial d (p : MvPolynomial (Fin 2) R) p.2
+  obtain ⟨c, hc⟩ := exists_eq_sum_binaryMonomial d (p : MvPolynomial (Fin 2) R) p.property
   refine (Submodule.mem_span_range_iff_exists_fun R).2 ⟨fun j : Fin (d + 1) => c (j : ℕ), ?_⟩
   refine Subtype.ext (Eq.trans ?_ hc.symm)
   rw [← Fin.sum_univ_eq_sum_range (fun j : ℕ => c j • binaryMonomial R d j) (d + 1)]

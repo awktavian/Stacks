@@ -167,9 +167,9 @@ private theorem derivedExtensionScalars_id_iso
 private theorem ker_le_jacobson_of_isUnit_of_map
     {R S : Type*} [CommRing R] [CommRing S] (f : R →+* S)
     (hf : ∀ x, IsUnit (f x) → IsUnit x) :
-    RingHom.ker f ≤ (⊥ : Ideal R).jacobson := by
+    RingHom.ker f ≤ Ring.jacobson R := by
   intro x hx
-  refine Ideal.mem_jacobson_bot.mpr fun y => hf _ ?_
+  refine Ring.mem_jacobson_iff.mpr fun y => hf _ ?_
   simpa only [map_add, map_mul, RingHom.mem_ker.mp hx, zero_mul, map_one, zero_add]
     using isUnit_one
 
@@ -188,8 +188,7 @@ private theorem isPerfect_of_surjective_baseChange_largeSource
   intro m i hi
   have hker : RingHom.ker f ≤ RingHom.ker (algebraMap R m.asIdeal.ResidueField) := by
     rw [Ideal.ker_algebraMap_residueField]
-    exact (ker_le_jacobson_of_isUnit_of_map f hu).trans
-      (by rw [Ideal.jacobson_bot]; exact Ring.jacobson_le_of_isMaximal m.asIdeal)
+    exact (ker_le_jacobson_of_isUnit_of_map f hu).trans (Ring.jacobson_le_of_isMaximal m.asIdeal)
   let g := f.liftOfSurjective hs ⟨algebraMap R m.asIdeal.ResidueField, hker⟩
   have hgf : g.comp f = algebraMap R m.asIdeal.ResidueField :=
     f.liftOfSurjective_comp hs _

@@ -251,9 +251,9 @@ theorem isLocalRing_fibre :
 the maximal ideal. -/
 theorem isLocalHom_mk_fibreIdeal :
     IsLocalHom (Ideal.Quotient.mk ((maximalIdeal R).map (algebraMap R A))) :=
-  isLocalHom_of_le_jacobson_bot _
+  isLocalHom_of_le_jacobson
     ((IsLocalRing.map_maximalIdeal_le (algebraMap R A)).trans
-      (le_of_eq (IsLocalRing.jacobson_eq_maximalIdeal (R := A) ⊥ bot_ne_top).symm))
+      (IsLocalRing.ringJacobson_eq_maximalIdeal A).ge)
 
 /-- **The fibre of a flat base change is faithfully flat over the fibre of the base.**
 

@@ -84,7 +84,7 @@ def gradedCocyclesMap (g : X ⟶ Y) (n : ℤ) :
   ((g.gradedMap n).comp (X.gradedCocycles n).subtype).codRestrict _ fun c => by
     rw [mem_gradedCocycles, LinearMap.comp_apply, Submodule.coe_subtype,
       gradedMap_gradedDifferential]
-    simpa using congrArg (g.gradedMap (n + 1)) (mem_gradedCocycles.1 c.2)
+    simpa using congrArg (g.gradedMap (n + 1)) (mem_gradedCocycles.1 c.property)
 
 /-- The map induced on cocycles is the degreewise map. -/
 @[simp] theorem gradedCocyclesMap_val (g : X ⟶ Y) (n : ℤ) (c : X.gradedCocycles n) :

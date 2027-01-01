@@ -657,26 +657,14 @@ private theorem mem_ideal_smul_hom_of_basis
   have h := (SetLike.coe_subset_coe.mpr hmap) hg
   simpa [g, e] using h
 
-private lemma cocycle_equivHomShift_symm_smul
-    {A : Type*} [CommRing A]
-    {E L : CochainComplex (ModuleCat A) ℤ} (p : ℤ)
-    (r : A) (z : Cocycle E L p) :
-    Cocycle.equivHomShift.symm (r • z) =
-      r • (Cocycle.equivHomShift.symm z : E ⟶ L⟦p⟧) := by
-  have hz : z.postcomp (r • 𝟙 L) = r • z := by
-    ext i j hij
-    simp [Cocycle.postcomp]
-  rw [← hz, Cocycle.equivHomShift_symm_postcomp]
-  simp
-
 attribute [local instance] HasDerivedCategory.standard
 
 private noncomputable def cocycleToDerived
     {A : Type*} [CommRing A]
     (E L : CochainComplex (ModuleCat A) ℤ) (p : ℤ) :
     Cocycle E L p →ₗ[A] ShiftedHom (DerivedCategory.Q.obj E) (DerivedCategory.Q.obj L) p where
-  toFun z := ShiftedHom.map (Cocycle.equivHomShift.symm z) DerivedCategory.Q
-  map_add' x y := by simp
+  toFun z := (CohomologyClass.mk z).toShiftedHom
+  map_add' x y := by simp [-CohomologyClass.mk_add]
   map_smul' r x := by simp
 
 private theorem cocycleToDerived_surjective
@@ -694,8 +682,8 @@ private theorem cocycleToDerived_surjective
   obtain ⟨h, hh⟩ := (CochainComplex.IsKProjective.Qh_map_bijective E (Qq.obj (L⟦p⟧))).surjective xh
   obtain ⟨g, rfl⟩ := Qq.map_surjective h
   refine ⟨Cocycle.equivHomShift g, ?_⟩
-  dsimp [cocycleToDerived]
-  simp only [AddEquiv.symm_apply_apply]
+  simp only [cocycleToDerived, LinearMap.coe_mk, AddHom.coe_mk, CohomologyClass.toShiftedHom_mk,
+    AddEquiv.symm_apply_apply]
   change DerivedCategory.Q.map g ≫ sL.hom = x
   dsimp [xh] at hh
   apply (cancel_epi iE.hom).mp
@@ -721,7 +709,7 @@ private noncomputable def cyclesToCocycle
     (E : CochainComplex (ModuleCat A) ℤ) (M : ModuleCat A) (p : ℤ) :
     (cycleDifferential E M p).ker →ₗ[A]
       Cocycle E ((CochainComplex.singleFunctor (ModuleCat A) 0).obj M) p where
-  toFun f := Cocycle.toSingleMk f.1 (by omega) (-p - 1) (by omega) f.2
+  toFun f := Cocycle.toSingleMk f.val (by omega) (-p - 1) (by omega) f.property
   map_add' f g := by
     apply Cocycle.ext
     apply (Cochain.toSingleEquiv (K := E) (X := M) (by omega : -p + p = 0)).injective
@@ -885,9 +873,6 @@ namespace Stacks.AdicSystem.ExtEssentiallyConstant
 universe u v
 
 attribute [local instance] HasDerivedCategory.standard
-
-private alias cocycle_equivHomShift_symm_smul :=
-  Stacks.ExtIdealPowerImage.cocycle_equivHomShift_symm_smul
 
 private theorem cyclesToExt_surjective
     {A : Type*} [CommRing A]

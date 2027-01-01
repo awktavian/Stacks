@@ -96,15 +96,6 @@ private lemma inv_hom_cancel_tail {X₀ : Type*} [Category* X₀] {a b c d : X�
     (f ≫ g ≫ α.inv) ≫ α.hom = f ≫ g := by
   rw [Category.assoc, Category.assoc, Iso.inv_hom_id, Category.comp_id]
 
-/-- Two commuting squares pasted at the tail of a composite, at an abstract category. -/
-private lemma square_pair_tail {X₀ : Type*} [Category* X₀] {a₀ a₁ a₂ a₃ a₄ a₅ a₆ a₇ : X₀}
-    (m : a₀ ⟶ a₁) (u : a₁ ⟶ a₂) (t : a₂ ⟶ a₃) (cg : a₃ ⟶ a₄) (gk : a₄ ⟶ a₅)
-    (cf : a₂ ⟶ a₆) (ep : a₆ ⟶ a₄) (fk : a₆ ⟶ a₇) (ee : a₇ ⟶ a₅)
-    (h₁ : t ≫ cg = cf ≫ ep) (h₂ : fk ≫ ee = ep ≫ gk) :
-    m ≫ (u ≫ t) ≫ cg ≫ gk = m ≫ u ≫ (cf ≫ fk) ≫ ee := by
-  simp only [Category.assoc]
-  rw [← Category.assoc t cg gk, h₁, Category.assoc cf ep gk, ← h₂]
-
 variable {C₁ : Type u₁} [Category.{v₁} C₁] [Abelian C₁] [HasDerivedCategory.{w₁} C₁]
   {C₂ : Type u₂} [Category.{v₂} C₂] [Abelian C₂] [HasDerivedCategory.{w₂} C₂]
 
@@ -144,7 +135,6 @@ theorem mapDerivedCategoryHomologyFunctorIso_eq_derivedHomologyIso (n : ℤ) :
   rw [mapDerivedCategoryHomologyFunctorIso_hom_app_Q,
     Stacks.DerivedFunctor.derivedHomologyIso_hom_app_Q,
     Stacks.DerivedFunctor.complexHomologyIso_hom_app]
-  rfl
 
 end OneFunctor
 
@@ -271,9 +261,7 @@ theorem mapDerivedCategoryHomologyFunctorIso_isoOfNatIso (n : ℤ) :
         G.map ((DerivedCategory.homologyFunctorFactors C₁ n).inv.app P) :=
     e.hom.naturality ((DerivedCategory.homologyFunctorFactors C₁ n).inv.app P)
   simp only [CategoryTheory.Functor.map_comp, Category.assoc, map_inv_hom_app_cancel]
-  rw [reassoc_of% hnat]
-  exact square_pair_tail _ _ _ _ _ _ _ _ _
-    (homologyMap_mapHomologicalComplex_hom_app F G e n P) he
+  rw [reassoc_of% hnat, reassoc_of% homologyMap_mapHomologicalComplex_hom_app F G e n P, he]
 
 /-- **The isomorphism law at an object.**  `Hⁿ` of the descent of an isomorphism of exact
 functors, followed by the comparison for the target functor, is the comparison for the source

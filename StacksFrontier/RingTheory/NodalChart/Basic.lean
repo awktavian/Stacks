@@ -264,7 +264,7 @@ public theorem prime_nodalEquation {h : R} (hh : h ≠ 0) : Prime (nodalEquation
     simp only [map_neg, eval_C, map_mul, eval_X, zero_mul, neg_eq_zero] at hev
     exact hev
   have hrel : IsRelPrime (X 0 : MvPolynomial (Fin 1) R) (- C h) :=
-    (MvPolynomial.X_prime (σ := Fin 1) (R := R)
+    (MvPolynomial.prime_X (σ := Fin 1) (R := R)
       (i := 0)).irreducible.isRelPrime_iff_not_dvd.2 hndvd
   have hirr : Prime
       (Polynomial.C (X 0 : MvPolynomial (Fin 1) R) * Polynomial.X + Polynomial.C (- C h)) :=

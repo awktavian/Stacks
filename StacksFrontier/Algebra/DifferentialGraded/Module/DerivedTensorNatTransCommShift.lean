@@ -50,7 +50,7 @@ of the comparison is the inverse of the sign-free isomorphism `(M ⊗_A N)[n] �
 Stacks 0FQN. -/
 theorem commShiftIso_tensorCompFunctor_hom_app (N : Bimodule A B) (n : ℤ)
     (M : DifferentialGradedModule.{u, u, u} A) :
-    ((tensorCompFunctor N).commShiftIso n).hom.app M = (tensorShiftIso N M n).1.inv := rfl
+    ((tensorCompFunctor N).commShiftIso n).hom.app M = (tensorShiftIso N M n).val.inv := rfl
 
 /-- **The transformation `1 ⊗ f` of Stacks 09S3 commutes with the shift.** Both sides are
 homomorphisms out of `M[n] ⊗_A N` sending the pure tensor `x ⊗ y` to `x ⊗ f(y)`. -/

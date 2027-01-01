@@ -97,15 +97,15 @@ variable (f : Fin r → R) {t : ℕ} (ht : 1 ≤ t)
 `t` and pass at each stage to the index that Tag 0GZ7 produces. -/
 def derivedComparisonIndex (k : ℕ) : {n : ℕ // t ≤ n} :=
   Nat.rec (motive := fun _ => {n : ℕ // t ≤ n}) ⟨t, le_rfl⟩
-    (fun _ p => ⟨(derivedComparisonStep f ht p.1 p.2).next,
-      p.2.trans (derivedComparisonStep f ht p.1 p.2).lt_next.le⟩) k
+    (fun _ p => ⟨(derivedComparisonStep f ht p.val p.property).next,
+      p.property.trans (derivedComparisonStep f ht p.val p.property).lt_next.le⟩) k
 
 /-- The sequence of indices of the chain. -/
-def derivedComparisonIdx (k : ℕ) : ℕ := (derivedComparisonIndex f ht k).1
+def derivedComparisonIdx (k : ℕ) : ℕ := (derivedComparisonIndex f ht k).val
 
 /-- Every index of the chain is at least `t`. -/
 theorem le_derivedComparisonIdx (k : ℕ) : t ≤ derivedComparisonIdx f ht k :=
-  (derivedComparisonIndex f ht k).2
+  (derivedComparisonIndex f ht k).property
 
 /-- The chain starts at `t`. -/
 theorem derivedComparisonIdx_zero : derivedComparisonIdx f ht 0 = t := rfl

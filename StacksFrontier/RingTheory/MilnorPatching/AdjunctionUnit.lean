@@ -120,32 +120,32 @@ private lemma pairSurj {R S T U : Type u} [CommRing R] [CommRing S]
     (L : ModuleCat.{u} R)
     (unitPair : ∀ l : L, ∃ p₀ : CompatiblePairs h k
         ((extensionOfScalarsToPullback f g h k comm).obj L),
-        p₀.1.1 = (1 : S) ⊗ₜ[R,f] l ∧ p₀.1.2 = (1 : T) ⊗ₜ[R,g] l)
+        p₀.val.1 = (1 : S) ⊗ₜ[R,f] l ∧ p₀.val.2 = (1 : T) ⊗ₜ[R,g] l)
     (p : CompatiblePairs h k
       ((extensionOfScalarsToPullback f g h k comm).obj L)) :
-    ∃ l : L, p.1.1 = (1 : S) ⊗ₜ[R,f] l ∧ p.1.2 = (1 : T) ⊗ₜ[R,g] l := by
+    ∃ l : L, p.val.1 = (1 : S) ⊗ₜ[R,f] l ∧ p.val.2 = (1 : T) ⊗ₜ[R,g] l := by
   let : Module R S := Module.compHom S f
   let : Module R T := Module.compHom T g
   let : Module R U := Module.compHom U (k.comp g)
   let : Module T U := Module.compHom U k
-  obtain ⟨l₀, hl₀⟩ := tensorUnit_surjective f hf L p.1.1
+  obtain ⟨l₀, hl₀⟩ := tensorUnit_surjective f hf L p.val.1
   obtain ⟨p₀, hp₀B, hp₀T⟩ := unitPair l₀
   let z : (extensionOfScalarsToPullback f g h k comm).obj L |>.snd :=
-    p.1.2 - p₀.1.2
+    p.val.2 - p₀.val.2
   have hzouter : (1 : U) ⊗ₜ[T,k] z = 0 := by
-    have hsame : (1 : U) ⊗ₜ[T,k] p.1.2 =
-        (1 : U) ⊗ₜ[T,k] p₀.1.2 := by
+    have hsame : (1 : U) ⊗ₜ[T,k] p.val.2 =
+        (1 : U) ⊗ₜ[T,k] p₀.val.2 := by
       calc
         _ = ((extensionOfScalarsToPullback f g h k comm).obj L).iso.hom
-              ((1 : U) ⊗ₜ[S,h] p.1.1) := p.2.symm
+              ((1 : U) ⊗ₜ[S,h] p.val.1) := p.property.symm
         _ = ((extensionOfScalarsToPullback f g h k comm).obj L).iso.hom
-              ((1 : U) ⊗ₜ[S,h] p₀.1.1) :=
+              ((1 : U) ⊗ₜ[S,h] p₀.val.1) :=
               congrArg
                 (fun x : ((extensionOfScalarsToPullback f g h k comm).obj L).fst =>
                 ((extensionOfScalarsToPullback f g h k comm).obj L).iso.hom
                   ((1 : U) ⊗ₜ[S,h] x)) (hl₀.symm.trans hp₀B.symm)
-        _ = _ := p₀.2
-    change (1 : U) ⊗ₜ[T,k] (p.1.2 - p₀.1.2) = 0
+        _ = _ := p₀.property
+    change (1 : U) ⊗ₜ[T,k] (p.val.2 - p₀.val.2) = 0
     rw [TensorProduct.tmul_sub, hsame, sub_self]
   have hzker : (LinearMap.rTensor L (tensorRingMapLinear g k)) z = 0 := by
     have hc := extendScalarsComp_rTensor g k L z
@@ -172,15 +172,15 @@ private lemma adjUnitPairComponents {A A' B : Type u} [CommRing A] [CommRing A']
       (e : ∀ X, F.obj X ≃ CompatiblePairs toBase surjection X)
       (adj : extensionOfScalarsToPullback toB toA' toBase surjection comm ⊣ F),
       (∀ (L : ModuleCat.{u} s.fibreProduct) (X) (h : L ⟶ F.obj X) (l : L),
-        (e X (h l)).1.1 =
+        (e X (h l)).val.1 =
             ((adj.homEquiv L X).symm h).fst ((1 : B) ⊗ₜ[s.fibreProduct,toB] l) ∧
-          (e X (h l)).1.2 =
+          (e X (h l)).val.2 =
             ((adj.homEquiv L X).symm h).snd ((1 : A') ⊗ₜ[s.fibreProduct,toA'] l)) →
       ∀ (L : ModuleCat.{u} s.fibreProduct) (l : L),
         (e ((extensionOfScalarsToPullback toB toA' toBase surjection comm).obj L)
-          ((adj.unit.app L) l)).1.1 = (1 : B) ⊗ₜ[s.fibreProduct,toB] l ∧
+          ((adj.unit.app L) l)).val.1 = (1 : B) ⊗ₜ[s.fibreProduct,toB] l ∧
         (e ((extensionOfScalarsToPullback toB toA' toBase surjection comm).obj L)
-          ((adj.unit.app L) l)).1.2 = (1 : A') ⊗ₜ[s.fibreProduct,toA'] l := by
+          ((adj.unit.app L) l)).val.2 = (1 : A') ⊗ₜ[s.fibreProduct,toA'] l := by
   dsimp only
   intro F e adj h L l
   let toB : s.fibreProduct →+* B := s.pullbackCone.fst.hom
@@ -204,9 +204,9 @@ private lemma surjAdjUnit {A A' B : Type u} [CommRing A] [CommRing A'] [CommRing
       (e : ∀ X, F.obj X ≃ CompatiblePairs toBase surjection X)
       (adj : extensionOfScalarsToPullback toB toA' toBase surjection comm ⊣ F),
       (∀ (L : ModuleCat.{u} s.fibreProduct) (X) (h : L ⟶ F.obj X) (l : L),
-        (e X (h l)).1.1 =
+        (e X (h l)).val.1 =
             ((adj.homEquiv L X).symm h).fst ((1 : B) ⊗ₜ[s.fibreProduct,toB] l) ∧
-          (e X (h l)).1.2 =
+          (e X (h l)).val.2 =
             ((adj.homEquiv L X).symm h).snd ((1 : A') ⊗ₜ[s.fibreProduct,toA'] l)) →
       ∀ L, Function.Surjective (adj.unit.app L) := by
   dsimp only
@@ -217,8 +217,8 @@ private lemma surjAdjUnit {A A' B : Type u} [CommRing A] [CommRing A'] [CommRing
     congrArg CommRingCat.Hom.hom s.pullbackCone.condition
   let E := extensionOfScalarsToPullback toB toA' toBase surjection comm
   have hunit (l : L) :
-      (e (E.obj L) ((adj.unit.app L) l)).1.1 = (1 : B) ⊗ₜ[s.fibreProduct,toB] l ∧
-      (e (E.obj L) ((adj.unit.app L) l)).1.2 = (1 : A') ⊗ₜ[s.fibreProduct,toA'] l :=
+      (e (E.obj L) ((adj.unit.app L) l)).val.1 = (1 : B) ⊗ₜ[s.fibreProduct,toB] l ∧
+      (e (E.obj L) ((adj.unit.app L) l)).val.2 = (1 : A') ⊗ₜ[s.fibreProduct,toA'] l :=
     adjUnitPairComponents toBase surjection I s F e adj h L l
   obtain ⟨l, hlB, hlA'⟩ := pairSurj toB toA' toBase surjection comm
     (fibreToBSurj toBase surjection I s) s.surjective_surjection
@@ -258,9 +258,9 @@ private lemma noninjAdjUnit {A A' B : Type u} [CommRing A] [CommRing A'] [CommRi
       (e : ∀ X, F.obj X ≃ CompatiblePairs toBase surjection X)
       (adj : extensionOfScalarsToPullback toB toA' toBase surjection comm ⊣ F),
       (∀ (L : ModuleCat.{u} s.fibreProduct) (X) (h : L ⟶ F.obj X) (l : L),
-        (e X (h l)).1.1 =
+        (e X (h l)).val.1 =
             ((adj.homEquiv L X).symm h).fst ((1 : B) ⊗ₜ[s.fibreProduct,toB] l) ∧
-          (e X (h l)).1.2 =
+          (e X (h l)).val.2 =
             ((adj.homEquiv L X).symm h).snd ((1 : A') ⊗ₜ[s.fibreProduct,toA'] l)) →
       ∀ (L : ModuleCat.{u} s.fibreProduct) (l : L), l ≠ 0 →
         (1 : B) ⊗ₜ[s.fibreProduct,toB] l = 0 →
@@ -274,8 +274,8 @@ private lemma noninjAdjUnit {A A' B : Type u} [CommRing A] [CommRing A'] [CommRi
     congrArg CommRingCat.Hom.hom s.pullbackCone.condition
   let E := extensionOfScalarsToPullback toB toA' toBase surjection comm
   have hunit (z : L) :
-      (e (E.obj L) ((adj.unit.app L) z)).1.1 = (1 : B) ⊗ₜ[s.fibreProduct,toB] z ∧
-      (e (E.obj L) ((adj.unit.app L) z)).1.2 = (1 : A') ⊗ₜ[s.fibreProduct,toA'] z :=
+      (e (E.obj L) ((adj.unit.app L) z)).val.1 = (1 : B) ⊗ₜ[s.fibreProduct,toB] z ∧
+      (e (E.obj L) ((adj.unit.app L) z)).val.2 = (1 : A') ⊗ₜ[s.fibreProduct,toA'] z :=
     adjUnitPairComponents toBase surjection I s F e adj h L z
   have heq : (adj.unit.app L) l = (adj.unit.app L) 0 := by
     apply (e (E.obj L)).injective
@@ -310,19 +310,19 @@ private def JLift : Ideal DLift := Ideal.span {xLift - yLift}
 private lemma xLiftNotMemJ : xLift ∉ JLift := by
   rw [JLift, Ideal.mem_span_singleton]
   rintro ⟨r, hr⟩
-  have hpar : reduction r.1.1.down = reduction r.1.2.down :=
-    congrArg ULift.down (r.2 : liftedReduction r.1.1 = liftedReduction r.1.2)
-  have hfst : (2 : ZMod 4) * r.1.1.down = 2 := by
-    have hh := congrArg (fun d : DLift => d.1.1.down) hr
-    change (2 : ZMod 4) = ((2 : ZMod 4) - 0) * r.1.1.down at hh
+  have hpar : reduction r.val.1.down = reduction r.val.2.down :=
+    congrArg ULift.down (r.property : liftedReduction r.val.1 = liftedReduction r.val.2)
+  have hfst : (2 : ZMod 4) * r.val.1.down = 2 := by
+    have hh := congrArg (fun d : DLift => d.val.1.down) hr
+    change (2 : ZMod 4) = ((2 : ZMod 4) - 0) * r.val.1.down at hh
     simpa using hh.symm
-  have hsnd : (2 : ZMod 4) * r.1.2.down = 0 := by
-    have hh := congrArg (fun d : DLift => d.1.2.down) hr
-    change (0 : ZMod 4) = ((0 : ZMod 4) - 2) * r.1.2.down at hh
+  have hsnd : (2 : ZMod 4) * r.val.2.down = 0 := by
+    have hh := congrArg (fun d : DLift => d.val.2.down) hr
+    change (0 : ZMod 4) = ((0 : ZMod 4) - 2) * r.val.2.down at hh
     simpa [show (0 : ZMod 4) - 2 = 2 by decide] using hh.symm
   have hno : ∀ a b : ZMod 4, reduction a = reduction b →
       (2 : ZMod 4) * a = 2 → (2 : ZMod 4) * b = 0 → False := by decide
-  exact hno r.1.1.down r.1.2.down hpar hfst hsnd
+  exact hno r.val.1.down r.val.2.down hpar hfst hsnd
 
 private lemma xLiftNeZero :
     (Ideal.Quotient.mk JLift xLift : DLift ⧸ JLift) ≠ 0 :=
@@ -362,10 +362,10 @@ public theorem compatiblePairs_adjunctionMap_surjective_and_not_injective_in_gen
         (e : ∀ X, F.obj X ≃ CompatiblePairs toBase surjection X)
         (adj : extensionOfScalarsToPullback toB toA' toBase surjection comm ⊣ F),
         (∀ (L : ModuleCat.{u} s.fibreProduct) (X) (h : L ⟶ F.obj X) (l : L),
-          (e X (h l)).1.1 =
+          (e X (h l)).val.1 =
               ((adj.homEquiv L X).symm h).fst
                 ((1 : B) ⊗ₜ[s.fibreProduct,toB] l) ∧
-            (e X (h l)).1.2 =
+            (e X (h l)).val.2 =
               ((adj.homEquiv L X).symm h).snd
                 ((1 : A') ⊗ₜ[s.fibreProduct,toA'] l)) ∧
           IsIso adj.counit ∧ ∀ L, Function.Surjective (adj.unit.app L)) ∧
@@ -382,10 +382,10 @@ public theorem compatiblePairs_adjunctionMap_surjective_and_not_injective_in_gen
           (adj : extensionOfScalarsToPullback toB toA' toBase surjection comm ⊣ F)
           (L : ModuleCat.{u} s.fibreProduct),
           (∀ (N : ModuleCat.{u} s.fibreProduct) (X) (h : N ⟶ F.obj X) (l : N),
-            (e X (h l)).1.1 =
+            (e X (h l)).val.1 =
                 ((adj.homEquiv N X).symm h).fst
                   ((1 : B) ⊗ₜ[s.fibreProduct,toB] l) ∧
-              (e X (h l)).1.2 =
+              (e X (h l)).val.2 =
                 ((adj.homEquiv N X).symm h).snd
                   ((1 : A') ⊗ₜ[s.fibreProduct,toA'] l)) ∧
             IsIso adj.counit ∧ ¬ Function.Injective (adj.unit.app L) := by

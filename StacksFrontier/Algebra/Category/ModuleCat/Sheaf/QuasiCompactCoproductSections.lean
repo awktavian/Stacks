@@ -71,14 +71,14 @@ theorem isQuasiCompactObject_of_isCompact (U : Opens X) (hU : IsCompact (U : Set
       obtain ⟨V, f, hf, hxV⟩ := h𝒰 x hx
       obtain ⟨i, g, hi⟩ := (Sieve.mem_ofArrows_iff _ _ _).mp hf
       exact Set.mem_iUnion.mpr ⟨i, g.le hxV⟩)
-  refine ⟨𝒰.restrictIndex (fun i : F => i.1),
-    ⟨fun i => i.1, fun _ => 𝟙 _, fun _ => Category.id_comp _⟩, ?_, ?_⟩
+  refine ⟨𝒰.restrictIndex (fun i : F => i.val),
+    ⟨fun i => i.val, fun _ => 𝟙 _, fun _ => Category.id_comp _⟩, ?_, ?_⟩
   · change ∀ x ∈ U, ∃ (V : Opens X) (f : V ⟶ U),
-      (𝒰.restrictIndex (fun i : F => i.1)).sieve₀ f ∧ x ∈ V
+      (𝒰.restrictIndex (fun i : F => i.val)).sieve₀ f ∧ x ∈ V
     intro x hx
     obtain ⟨i, hiF, hxi⟩ := Set.mem_iUnion₂.mp (hF hx)
-    exact ⟨𝒰.X i, 𝒰.f i, (𝒰.restrictIndex (fun i : F => i.1)).sieve₀_f ⟨i, hiF⟩, hxi⟩
-  · exact (Set.toFinite F).subset (Set.range_subset_iff.2 fun j => j.2)
+    exact ⟨𝒰.X i, 𝒰.f i, (𝒰.restrictIndex (fun i : F => i.val)).sieve₀_f ⟨i, hiF⟩, hxi⟩
+  · exact (Set.toFinite F).subset (Set.range_subset_iff.2 fun j => j.property)
 
 /-- **Stacks Project, Tag 01AI.** On a quasi-compact open subset, taking sections commutes
 with direct sums of sheaves of modules. -/

@@ -244,9 +244,6 @@ open TensorProduct in
 @[simp] lemma e2fwd_tmul (η : KaehlerDifferential R (S ⧸ I ^ (n + 1))) (q : S ⧸ I ^ n) :
     e2fwd R S I n (η ⊗ₜ[S] q) = η ⊗ₜ[S⧸I^(n+1)] q := by simp [e2fwd]
 
-set_option maxHeartbeats 800000 in
--- needed: `e2bwdBil`'s `map_smul'` field times out at `whnf`/`isDefEq` below 800000 heartbeats
--- while elaborating the `S ⧸ I^(n+1)`-bilinear tensor map.
 open TensorProduct in
 /-- The `S'`-bilinear map `(η, q) ↦ η ⊗ₜ[S] q` underlying `e2bwd`, where
 `S' = S ⧸ I^(n+1)`; it is balanced by `e2_balanced`. -/
@@ -309,9 +306,6 @@ lemma elt_zero_conormal (q : S ⧸ I ^ n) (ω : KaehlerDifferential R S)
   · intro y z hy hz
     rw [TensorProduct.tmul_add, TensorProduct.add_tmul, hy, hz, add_zero]
 
--- needed: `conormal_rTensor_zero`'s `rw [LinearMap.rTensor_tmul]` only matches once defeq
--- unfolds `Ideal.Cotangent`'s `Quotient.mk` representation.
-set_option backward.isDefEq.respectTransparency false in
 open TensorProduct in
 /-- The conormal map is zero after base change to `Q`. -/
 lemma conormal_rTensor_zero :

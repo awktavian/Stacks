@@ -397,7 +397,7 @@ private noncomputable def canonicalOddDividedPowerStructure
             gamma.dpow (j - 1) z.fst * (show A from z.snd) := by
       rw [canonicalOddDpow_of_mem Aᵢ gamma d hz j]
       by_cases hj : j = 0 <;> simp [hj, inclusion]
-      all_goals rfl
+      rfl
     have hsumGamma := dpow_add_range gamma hxa hya (n := n)
     have hsumGammaPred := dpow_add_range gamma hxa hya (n := n - 1)
     by_cases hn0 : n = 0

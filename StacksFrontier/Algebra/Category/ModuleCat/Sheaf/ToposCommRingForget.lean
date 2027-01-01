@@ -148,17 +148,17 @@ variable {C : Type uu} [Category.{vv} C]
   {J : GrothendieckTopology C}
   [J.HasSheafCompose (forget RingCat.{ww})]
   [J.HasSheafCompose (forget₂ CommRingCat.{ww} RingCat.{ww})]
-  (Y : AlgebraicGeometry.RingedTopos.{vv', uu', ww'})
+  (Y : AlgebraicGeometry.RingedSite.{uu', vv', ww'})
   [Y.J.HasSheafCompose (forget RingCat.{ww'})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{ww'} RingCat.{ww'})]
   [Y.J.HasSheafCompose (forget CommRingCat.{ww'})]
   (f : MorphismOfTopoi (Sheaf J (Type ww)) (Sheaf Y.J (Type ww')))
 
 /-- `forget_map_commRingImageAdjunction_unit_app` with the forgetful functor spelled as
-`AlgebraicGeometry.RingedTopos.forgetRing` of a ringed topos.
+`AlgebraicGeometry.RingedSite.forgetRing` of a ringed topos.
 
 This is the same statement, but a statement about a *morphism of ringed topoi* presents its
-forgetful functor through `RingedTopos.forgetRing` and its ambient sheaf categories through the
+forgetful functor through `RingedSite.forgetRing` and its ambient sheaf categories through the
 ringed topos's own carrier and topology. Those are definitionally the spellings used by
 `forget_map_commRingImageAdjunction_unit_app`, but `rw` and `simp` unify at reducible transparency
 and so cannot cross the gap; rewriting the functor alone, meanwhile, leaves the surrounding sheaf

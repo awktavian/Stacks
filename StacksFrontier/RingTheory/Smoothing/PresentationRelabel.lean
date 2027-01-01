@@ -191,7 +191,7 @@ theorem standardCond2_relabelVars (P : Presentation R A) (e : Fin P.n ≃ Fin P.
     (h : P.StandardCond2 b c hcm) :
     (relabelVars P e).StandardCond2 b c hcm' := by
   intro j p hp
-  have hj : (j : ℕ) < P.m - c := j.2
+  have hj : (j : ℕ) < P.m - c := j.isLt
   obtain ⟨p₀, hp₀⟩ := (MvPolynomial.renameEquiv R e).surjective p
   have hp₀lift : P.IsLift b p₀ := by
     have hQ : (relabelVars P e).lift (MvPolynomial.rename e p₀) = b := by
@@ -234,7 +234,7 @@ theorem standardCond2_mul_lift_jacobianMinor (P : Presentation R A) (a : A)
       simpa only [Presentation.lift, AlgEquiv.apply_symm_apply, map_zero,
         Ideal.Quotient.mkₐ_eq_mk] using hh
     exact Ideal.Quotient.eq_zero_iff_mem.mp hmk
-  have hjm : c + (j : ℕ) < P.m := by have := j.2; omega
+  have hjm : c + (j : ℕ) < P.m := by have := j.isLt; omega
   have hrelgen : P.f ⟨c + (j : ℕ), hjm⟩ ∈ P.relIdeal := Ideal.subset_span ⟨_, rfl⟩
   have hsquare : (p - pa * P.jacobianMinor c hcm U hU) * P.f ⟨c + (j : ℕ), hjm⟩ ∈
       P.relIdeal ^ 2 := by

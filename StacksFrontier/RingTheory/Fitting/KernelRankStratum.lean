@@ -260,7 +260,7 @@ theorem finrank_cokerTranspose_kernelRankStratum {K : Type*} [Field K]
   have h₂ := LinearMap.finrank_range_add_finrank_ker A.mulVecLin
   have h₃ : Module.finrank K (LinearMap.range Aᵀ.mulVecLin) =
       Module.finrank K (LinearMap.range A.mulVecLin) := by
-    rw [← Matrix.rank, ← Matrix.rank, Matrix.rank_transpose]
+    rw [Matrix.finrank_range_mulVecLin, Matrix.finrank_range_mulVecLin, Matrix.rank_transpose]
   rw [Module.finrank_fin_fun] at h₁ h₂
   change finrank K ((Fin n → K) ⧸ LinearMap.range Aᵀ.mulVecLin) = _
   omega

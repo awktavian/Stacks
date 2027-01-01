@@ -232,7 +232,7 @@ theorem telescopeObj_isLawful {P : DGModule A} (hP : P.IsLawful)
       fun i => F.F_lawful i
     -- Per-degree projection to the `i`-th summand grading.
     let pdeg : ∀ (i : ℕ) (n : ℤ), ↥(directSumGrading N n) →+ ↥((N i).grading n) := fun i n =>
-      { toFun := fun w => ⟨(w : ⨁ j, (N j).carrier) i, w.2 i⟩
+      { toFun := fun w => ⟨(w : ⨁ j, (N j).carrier) i, w.property i⟩
         map_zero' := by apply Subtype.ext; simp
         map_add' := by intro a b; apply Subtype.ext; simp }
     -- Projection on the whole graded direct sum.
@@ -294,7 +294,7 @@ theorem telescopeObj_isLawful {P : DGModule A} (hP : P.IsLawful)
                 by
                   intro k
                   by_cases hjk : j = k
-                  · subst hjk; rw [DirectSum.of_eq_same]; exact c.2
+                  · subst hjk; rw [DirectSum.of_eq_same]; exact c.property
                   · rw [DirectSum.of_eq_of_ne _ _ _ (Ne.symm hjk)]; exact AddSubgroup.zero_mem _⟩
               map_zero' := by apply Subtype.ext; simp
               map_add' := by
@@ -838,7 +838,7 @@ theorem telescopeBeta_admissibleEpi {P : DGModule A}
     rw [injective_iff_map_eq_zero]
     intro g hg
     have hg0 : bf (g : (telescopeObj F).carrier) = 0 := by rw [← hbfK_apply]; exact hg
-    have hgρ : ρf (g : (telescopeObj F).carrier) = 0 := g.2
+    have hgρ : ρf (g : (telescopeObj F).carrier) = 0 := g.property
     exact Subtype.ext (hker _ hgρ hg0)
   -- The graded section: invert β on ker ρ.
   set e : Kρ ≃ₗ[(A.carrier)ᵐᵒᵖ] P.carrier :=

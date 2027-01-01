@@ -65,7 +65,6 @@ open CategoryTheory CategoryTheory.Limits
 
 open HomologicalComplex StacksDraft.StupidTruncation
 
-attribute [local instance] mono_ιStupidTrunc
 
 namespace StacksDraft.ExtSpectralSequence
 
@@ -249,19 +248,6 @@ private lemma isZero_ext_of_isLE_of_isGE (M N : DerivedCategory C) (a b n : ℤ)
       DerivedCategory.TStructure.t.zero f a (b - n) (by omega))
   exact AddCommGrpCat.isZero_of_subsingleton _
 
-omit [HasDerivedCategory.{w} C] in
-private lemma isIso_ιStupidTrunc (K : CochainComplex C ℤ) (p : ℤ) [K.IsStrictlyGE p] :
-    IsIso (ιStupidTrunc K (embeddingUpIntGE p)) := by
-  have : ∀ n, IsIso ((ιStupidTrunc K (embeddingUpIntGE p)).f n) := by
-    intro n
-    by_cases hn : p ≤ n
-    · rw [ιStupidTruncGE_f K p n hn]
-      infer_instance
-    · exact IsZero.isIso
-        (CochainComplex.isZero_of_isStrictlyGE (K.stupidTrunc (embeddingUpIntGE p)) p n
-          (by omega)) (K.isZero_of_isStrictlyGE p n (by omega)) _
-  exact HomologicalComplex.Hom.isIso_of_components _
-
 /-- The filtration on derived Hom induced by the inclusions of stupid truncations. -/
 @[expose] public noncomputable def hyperExtFiltration (K : CochainComplex C ℤ) (M : C)
     (p n : ℤ) :
@@ -298,7 +284,6 @@ private lemma extComplexFiltration_antitone (K : CochainComplex C ℤ) (M : C) (
 
 private lemma extComplexFiltration_eq_top (K : CochainComplex C ℤ) (M : C) (p n : ℤ)
     [K.IsStrictlyGE p] : extComplexFiltration K M p n = ⊤ := by
-  have := isIso_ιStupidTrunc K p
   dsimp only [extComplexFiltration, hyperExtFiltration]
   rw [imageSubobject_mono, Subobject.mk_eq_top_of_isIso]
 
@@ -402,8 +387,6 @@ private lemma isZero_cokernel_ofLE_of_eq
 
 section ImageQuotient
 
-set_option backward.isDefEq.respectTransparency false
-
 open ComposableArrows
 
 /-- An epimorphic presentation of a subquotient identifies its cokernel with the quotient
@@ -423,7 +406,7 @@ private noncomputable def cokernelIsoImageQuotient
     apply (cancel_mono (imageSubobject b).arrow).1
     simp only [Category.assoc, hi, hf, Subobject.ofLE_arrow, imageSubobject_arrow_comp]
   exact cokernel.mapIso f _ (Iso.refl _) i (by simpa using hfi) ≪≫
-    cokernelEpiComp (factorThruImageSubobject a) (Subobject.ofLE _ _ h)
+    cokernelEpiComp (Subobject.ofLE _ _ h) (factorThruImageSubobject a)
 
 /-- A spectral-object page is the quotient of the images of the two middle terms,
 whenever cone inclusions identify those terms with their cohomology. -/
@@ -452,7 +435,7 @@ private noncomputable def spectralObjectPageIsoImageQuotient
     simpa [S, m, Category.assoc] using ha
   have hS := X.cokernelSequenceOpcyclesE_exact f₁ f₂ f₃ f₁₂ h₁₂ (n - 1) n (n + 1)
   exact hS.gIsCokernel.coconePointUniqueUpToIso (cokernelIsCokernel S.f) ≪≫
-    (cokernelEpiComp eA S.f).symm ≪≫
+    (cokernelEpiComp S.f eA).symm ≪≫
     cokernelIsoImageQuotient a b h (eB ≫ X.pOpcycles f₁₂ f₃ n) m he (eA ≫ S.f) hf
 
 end ImageQuotient
@@ -555,7 +538,6 @@ private noncomputable def extComplexPageIsoFiltration
     isZero_ext_of_isLE_of_isGE D (DerivedCategory.Q.obj (F.obj i)) 0 (-i) (n + 1) (by omega)
   have hInr (s : ℤ) (his : i ≤ s) : IsIso (towerExtInr D F (homOfLE his) n) :=
     isIso_towerExtInr D F _ n h₀ h₁
-  have hι := isIso_ιStupidTrunc K (-l)
   let t : (X.H n).obj (mk₁ (homOfLE (hij.trans (hjk.trans hkl)))) ⟶ H.obj K :=
     inv (towerExtInr D F (homOfLE (hij.trans (hjk.trans hkl))) n) ≫
       H.map (ιStupidTrunc K (embeddingUpIntGE (-l)))

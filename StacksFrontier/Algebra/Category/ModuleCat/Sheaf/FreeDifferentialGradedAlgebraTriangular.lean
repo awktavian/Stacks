@@ -97,7 +97,7 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
 /-- A presentation element of degree `n` is *below `k`* when every word in its support has all
 its letters of level strictly below `k`. -/
 def IsPresBelow (k : I) {n : ℤ} {U : Cᵒᵖ} (a : algSections Osharp 𝒮 n U) : Prop :=
-  ∀ w ∈ a.support, WordBelow k w.1
+  ∀ w ∈ a.support, WordBelow k w.val
 
 variable {𝒮}
 
@@ -106,7 +106,7 @@ omit [HasWeakSheafify J AddCommGrpCat.{t}] [J.WEqualsLocallyBijective AddCommGrp
 theorem isPresBelow_iff_mem_supported (k : I) {n : ℤ} {U : Cᵒᵖ} (a : algSections Osharp 𝒮 n U) :
     IsPresBelow 𝒮 k a ↔
       a ∈ Finsupp.supported (secRing Osharp U) (secRing Osharp U)
-        {w : WordIdx 𝒮 n U | WordBelow k w.1} := by
+        {w : WordIdx 𝒮 n U | WordBelow k w.val} := by
   rw [Finsupp.mem_supported]
   exact ⟨fun h w hw => h w hw, fun h w hw => h hw⟩
 
@@ -134,7 +134,7 @@ theorem IsPresBelow.smul {k : I} {n : ℤ} {U : Cᵒᵖ} (r : secRing Osharp U)
 omit [HasWeakSheafify J AddCommGrpCat.{t}] [J.WEqualsLocallyBijective AddCommGrpCat.{t}] in
 /-- The presentation element `r • w` on a single word `w` below `k` is below `k`. -/
 theorem isPresBelow_algOf {k : I} {n : ℤ} {U : Cᵒᵖ} (w : WordIdx 𝒮 n U)
-    (hw : WordBelow k w.1) (r : secRing Osharp U) :
+    (hw : WordBelow k w.val) (r : secRing Osharp U) :
     IsPresBelow 𝒮 k (algOf (Osharp := Osharp) 𝒮 n w r) := by
   classical
   intro w' hw'
@@ -156,7 +156,7 @@ theorem IsPresBelow.algRestrict {k : I} {n : ℤ} {U V : Cᵒᵖ} (f : U ⟶ V)
     | zero => intro _; rw [map_zero]; exact IsPresBelow.zero k
     | single_add w r b hw hr ih =>
       intro hb
-      have hw' : WordBelow k w.1 := hb w (by
+      have hw' : WordBelow k w.val := hb w (by
         rw [Finsupp.mem_support_iff, Finsupp.add_apply, Finsupp.single_eq_same,
           Finsupp.notMem_support_iff.mp hw, add_zero]
         exact hr)
@@ -171,7 +171,7 @@ theorem IsPresBelow.algRestrict {k : I} {n : ℤ} {U V : Cᵒᵖ} (f : U ⟶ V)
       refine IsPresBelow.add ?_ (ih hb')
       change IsPresBelow 𝒮 k (SheafOfModules.algRestrict 𝒮 n f (algOf 𝒮 n w r))
       rw [algRestrict_algOf]
-      exact isPresBelow_algOf _ ((wordBelow_wordMap k f w.1).2 hw') _
+      exact isPresBelow_algOf _ ((wordBelow_wordMap k f w.val).2 hw') _
   exact key a ha
 
 variable (𝒮) in

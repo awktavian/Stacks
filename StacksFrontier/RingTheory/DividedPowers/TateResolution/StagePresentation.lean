@@ -101,7 +101,7 @@ public abbrev chainStageIndices (N i : ℕ) : Type v := {_j : Jdx i // i < N}
 carried up along the transition morphisms. -/
 public noncomputable def chainStageGenerator (N : ℕ) (j : Σ i : ℕ, chainStageIndices Jdx N i) :
     (B N).carrier :=
-  (chainMap B step j.2.2).hom (gen j.1 j.2.1)
+  (chainMap B step j.2.property).hom (gen j.1 j.2.val)
 
 /-- The base of the chain, as a coefficient algebra of the stage `N`. -/
 public noncomputable abbrev chainStageCoefficient (N : ℕ) :
@@ -113,7 +113,7 @@ include hext in
 stage that adjoined it, and the transition morphisms preserve degrees. -/
 public theorem chainStageGenerator_mem (N : ℕ) (j : Σ i : ℕ, chainStageIndices Jdx N i) :
     chainStageGenerator B step Jdx gen N j ∈ (B N).grade (j.1 + 1) :=
-  (chainMap B step j.2.2).map_grade (j.1 + 1) _ ((hext j.1).generator_mem j.2.1)
+  (chainMap B step j.2.property).map_grade (j.1 + 1) _ ((hext j.1).generator_mem j.2.val)
 
 include hext in
 /-- **Every stage below `N` maps into the union of the finite variable stages of `B N`.** The base

@@ -64,8 +64,8 @@ theorem mem_smul_top_restrictScalars_iff {R : Type u} {S : Type u'} [CommRing R]
       (show N from y) ∈ (I.map ρ • ⊤ : Submodule S N)) hx
       (fun r hr n _ => Submodule.smul_mem_smul (Ideal.mem_map_of_mem ρ hr) Submodule.mem_top)
       (fun _ _ ha hb => Submodule.add_mem _ ha hb)
-  · let P : Set N := fun y => (show (restrictScalars ρ).obj N from y) ∈
-      (I • ⊤ : Submodule R ((restrictScalars ρ).obj N))
+  · let P : Set N := {y | (show (restrictScalars ρ).obj N from y) ∈
+      (I • ⊤ : Submodule R ((restrictScalars ρ).obj N))}
     have hPadd : ∀ a b : N, a ∈ P → b ∈ P → a + b ∈ P := fun a b ha hb =>
       Submodule.add_mem (I • ⊤ : Submodule R ((restrictScalars ρ).obj N)) ha hb
     change x ∈ P

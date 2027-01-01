@@ -88,7 +88,7 @@ private theorem ringCatenary_of_catenarySpace {R : Type*} [CommRing R]
 private theorem ringCatenary_of_dimensionFunction {R : Type*} [CommRing R]
     (δ : TopologicalSpace.DimensionFunction (PrimeSpectrum R)) : Ring.IsCatenary R :=
   ringCatenary_of_catenarySpace (isCatenarySpace_and_topCodim_eq_of_isDimensionFunction
-    (PrimeSpectrum R) (stacksSober_iff_t0_and_quasiSober.mpr ⟨inferInstance, inferInstance⟩) δ
+    (PrimeSpectrum R) δ
     ⟨δ.strictAnti_specializes, δ.step_immediate⟩).1
 
 /-- **An algebra of finite type is essentially of finite type**, witnessed by itself: no

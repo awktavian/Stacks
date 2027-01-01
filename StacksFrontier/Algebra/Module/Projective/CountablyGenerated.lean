@@ -80,7 +80,7 @@ private lemma free_of_sSupIndep_of_sSup_eq_top {R : Type*} {M : Type*} [Ring R] 
     [Module R M] {S : Set (Submodule R M)} (hindep : sSupIndep S) (htop : sSup S = ⊤)
     (hfree : ∀ N ∈ S, Module.Free R ↥N) : Module.Free R M := by
   classical
-  have : ∀ N : S, Module.Free R ↥(N : Submodule R M) := fun N => hfree N N.2
+  have : ∀ N : S, Module.Free R ↥(N : Submodule R M) := fun N => hfree N N.property
   exact Module.Free.of_equiv (LinearEquiv.ofBijective
     (DirectSum.coeLinearMap fun N : S => (N : Submodule R M))
     (DirectSum.isInternal_submodule_of_iSupIndep_of_iSup_eq_top ((sSupIndep_iff S).1 hindep)

@@ -15,7 +15,7 @@ input that the splitting argument of Stacks 06V7 uses to produce the tautologica
 and it is proved here with the algebra carriers and the module values in universes
 independent of the base ring: the algebras are objects of `CommAlgCat.{max u v} A` and the
 values lie in `Type (max u v w)`, which is the universe discipline of
-`AdequateFunctor.ModuleValuedFunctor.{max u v w, v} A`.
+`PresheafOfModules.{max u v w} (AdequateFunctor.algebraRingDiagram.{v} A)`.
 
 `StacksFrontier.Algebra.Module.Adequate.Splitting` proves the same statement at the single
 universe `u`; that proof is left untouched, and nothing here depends on it.
@@ -210,20 +210,21 @@ section Representation
 
 /-- The value of a module-valued functor at an `A`-algebra. -/
 public abbrev algebraValueLarge {A : Type u} [CommRing A]
-    (F : ModuleValuedFunctor.{uM, v} A) (B : Type (max u v)) [CommRing B] [Algebra A B] :=
+    (F : PresheafOfModules.{uM} (algebraRingDiagram.{v} A)) (B : Type (max u v)) [CommRing B]
+    [Algebra A B] :=
   F.obj (Opposite.op (Opposite.op (CommAlgCat.of A B)))
 
 /-- The transition map of a module-valued functor along a map of `A`-algebras. -/
 public noncomputable abbrev algebraMapValueLarge {A : Type u} {B C : Type (max u v)}
     [CommRing A] [CommRing B] [CommRing C] [Algebra A B] [Algebra A C]
-    (F : ModuleValuedFunctor.{uM, v} A) (f : B →ₐ[A] C) :
+    (F : PresheafOfModules.{uM} (algebraRingDiagram.{v} A)) (f : B →ₐ[A] C) :
     algebraValueLarge F B →ₛₗ[f.toRingHom] algebraValueLarge F C :=
   F.restrictₛₗ ((CommAlgCat.ofHom f).op.op)
 
 /-- A morphism of module-valued functors commutes with the transition maps. -/
 public lemma algebraMapValueLarge_naturality {A : Type u} {B C : Type (max u v)} [CommRing A]
     [CommRing B] [CommRing C] [Algebra A B] [Algebra A C]
-    {F G : ModuleValuedFunctor.{uM, v} A} (η : F ⟶ G) (f : B →ₐ[A] C)
+    {F G : PresheafOfModules.{uM} (algebraRingDiagram.{v} A)} (η : F ⟶ G) (f : B →ₐ[A] C)
     (x : algebraValueLarge F B) :
     (η.app (Opposite.op (Opposite.op (CommAlgCat.of A C)))).hom
         (algebraMapValueLarge F f x) =
@@ -233,7 +234,7 @@ public lemma algebraMapValueLarge_naturality {A : Type u} {B C : Type (max u v)}
 /-- `evaluatedKernelIsoLarge` for module-valued functors on the commutative `A`-algebras: the
 value of the kernel at an algebra `B` is the kernel of the evaluated map, as a `B`-module. -/
 public noncomputable def evaluatedKernelIso06V7_large {A : Type u} [CommRing A]
-    {F G : ModuleValuedFunctor.{uM, v} A} (q : F ⟶ G)
+    {F G : PresheafOfModules.{uM} (algebraRingDiagram.{v} A)} (q : F ⟶ G)
     (X : ((CommAlgCat.{max u v} A)ᵒᵖ)ᵒᵖ) :
     (PresheafOfModules.evaluation (algebraRingDiagram.{v} A) X).obj (kernel q) ≅
       ModuleCat.of (X.unop.unop : Type (max u v)) ((q.app X).hom.ker) :=
@@ -242,7 +243,7 @@ public noncomputable def evaluatedKernelIso06V7_large {A : Type u} [CommRing A]
 /-- `evaluatedKernelIso06V7_large` is compatible with the two inclusions into the evaluated
 source. -/
 public lemma evaluatedKernelIso06V7_hom_comp_large {A : Type u} [CommRing A]
-    {F G : ModuleValuedFunctor.{uM, v} A} (q : F ⟶ G)
+    {F G : PresheafOfModules.{uM} (algebraRingDiagram.{v} A)} (q : F ⟶ G)
     (X : ((CommAlgCat.{max u v} A)ᵒᵖ)ᵒᵖ) :
     (evaluatedKernelIso06V7_large q X).hom ≫
       ModuleCat.ofHom (LinearMap.ker (q.app X).hom).subtype =
@@ -254,7 +255,8 @@ is `Hom_A(M, -)` for a finitely presented `A`-module `M`, naturally in the algeb
 Independent-universe form: the algebras are objects of `CommAlgCat.{max u v} A` and the values
 lie in `Type (max u v w)`. -/
 public lemma exists_linearRepresentation_large {A : Type u} [CommRing A]
-    (L : ModuleValuedFunctor.{max u v w, v} A) (hL : IsLinearlyAdequate (𝟭 _) L) :
+    (L : PresheafOfModules.{max u v w} (algebraRingDiagram.{v} A))
+    (hL : IsLinearlyAdequate (𝟭 _) L) :
     ∃ (M : Type (max u v w)) (_ : AddCommGroup M) (_ : Module A M),
       Module.FinitePresentation A M ∧
       ∃ e : ∀ B : CommAlgCat.{max u v} A,

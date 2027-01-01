@@ -79,7 +79,7 @@ public theorem derivedExtensionScalarsAdjunction_unit_app_tensor_kFlat
     letI : IsIso (comparison.app (tensorComplex.{uR, max uR uA uM} K L)) :=
       isIso_comparison_app_of_kFlat.{uR, uA, uM} f F comparison
         (tensorComplex.{uR, max uR uA uM} K L)
-        (kFlat_tensorComplex.{uR, uA, uM} K L hK hL)
+        (kFlat_tensorComplex.{uR, max uM uA} K L hK hL)
     (derivedExtensionScalarsAdjunction.{uR, uA, uM} f F comparison).unit.app
         ((StacksDraft.DerivedHom.derivedHomAdjunctionOverRing.{uR, max uR uA uM,
             max uR uA uM + 1} R).tensor.obj
@@ -98,7 +98,7 @@ public theorem derivedExtensionScalarsAdjunction_unit_app_tensor_kFlat
   derivedExtensionScalarsAdjunction_unit_app_eq_of_model.{uR, uA, uM} f F comparison
     ((StacksDraft.DerivedHom.derivedHomAdjunctionOverRing.{uR, max uR uA uM,
         max uR uA uM + 1} R).tensor.obj (DerivedCategory.Q.obj K, DerivedCategory.Q.obj L))
-    (tensorComplex.{uR, max uR uA uM} K L) (kFlat_tensorComplex.{uR, uA, uM} K L hK hL)
+    (tensorComplex.{uR, max uR uA uM} K L) (kFlat_tensorComplex.{uR, max uM uA} K L hK hL)
     (derivedTensor_comparison.{uR, max uR uA uM} R K L hL)
 
 end Stacks.DerivedHom.BaseChange

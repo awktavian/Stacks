@@ -471,7 +471,7 @@ abbrev DualSection (hcnt : ∀ a : I, (Set.Iio a).Countable) : Type u :=
 morphism fails McQuillan's criterion. -/
 theorem not_surjective_dualSection [Uncountable I] (hcnt : ∀ a : I, (Set.Iio a).Countable)
     (b₀ : I) :
-    ¬ Function.Surjective (fun s : DualSection hcnt ↦ s.1 b₀) := by
+    ¬ Function.Surjective (fun s : DualSection hcnt ↦ s.val b₀) := by
   intro hsurj
   refine not_surjective_twSection hcnt b₀ fun y ↦ ?_
   obtain ⟨s, hs⟩ := hsurj (TrivSqZeroExt.inr y)

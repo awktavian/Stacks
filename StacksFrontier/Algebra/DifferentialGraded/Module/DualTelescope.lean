@@ -147,7 +147,7 @@ theorem exists_isAdmissibleShortExact_telescope {I P : DifferentialGradedModule 
       intro n
       obtain ⟨x, _, hx⟩ := hcomplete n (fun i => (π i).toFun
           ((DirectSum.decompose P.grading y n : P.M)))
-        (fun i => (π i).map_grading n _ (DirectSum.decompose P.grading y n).2)
+        (fun i => (π i).map_grading n _ (DirectSum.decompose P.grading y n).property)
         (fun i => by
           rw [← hτ' i, hcompfix n])
       exact ⟨x, eq_of_proj_eq π hPsep fun i => by rw [hα i x, hx i]⟩

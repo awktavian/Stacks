@@ -922,12 +922,6 @@ theorem exists_lift
   rw [Ideal.ResidueField.map_algebraMap q (maximalIdeal Ssh) fx hf a]
   exact (RingHom.congr_fun hcomp a)
 
-/-- At a root `x` of a standard étale pair with `g x` a unit, the derivative `f' x` is a unit. -/
-theorem isUnit_aeval_derivative_of_hasMap {R T : Type*} [CommRing R] [CommRing T] [Algebra R T]
-    (P : StandardEtalePair R) {x : T} (hx : P.HasMap x) :
-    IsUnit (Polynomial.aeval x (Polynomial.derivative P.f)) := by
-  exact hx.isUnit_derivative_f
-
 /-- Hensel uniqueness for a standard étale pair: two roots in a local ring with the same
 residue coincide. -/
 theorem eq_of_hasMap_of_residue_eq {R T : Type*} [CommRing R] [CommRing T] [IsLocalRing T]
@@ -943,7 +937,7 @@ theorem eq_of_hasMap_of_residue_eq {R T : Type*} [CommRing R] [CommRing T] [IsLo
   · rw [← IsLocalRing.notMem_maximalIdeal, not_not,
       ← Ideal.algebraMap_residueField_eq_zero (I := maximalIdeal T), map_sub, h, sub_self]
   · rw [Polynomial.derivative_map, Polynomial.eval_map, ← Polynomial.aeval_def]
-    exact isUnit_aeval_derivative_of_hasMap P hx₁
+    exact hx₁.isUnit_derivative_f
 
 -- needed: `lift_unique`'s `rw [heX, P.lift_X]` after the `change` only matches once defeq
 -- unfolds the `StandardEtalePair` coercion to its underlying `AlgHom`.

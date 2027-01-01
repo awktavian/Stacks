@@ -176,7 +176,7 @@ public instance stageGradedMonoid (S : Finset J) :
 
 /-- A homogeneous element of a stage is a homogeneous element of the ambient algebra. -/
 public def stageGradeIncl (S : Finset J) (m : ℕ) : stageGrade δ ι T S m →+ Cᵢ m where
-  toFun x := ⟨((x : finiteVariableStage δ ι T S) : C), x.2⟩
+  toFun x := ⟨((x : finiteVariableStage δ ι T S) : C), x.property⟩
   map_zero' := rfl
   map_add' _ _ := rfl
 
@@ -247,7 +247,7 @@ public noncomputable instance stageDecomposition [IsHomogeneousVariableFamily C�
         ⟨⟨gradedPart Cᵢ (y : C) m,
           gradedPart_mem_finiteVariableStage_of_homogeneous δ ι T
             (IsHomogeneousVariableFamily.coefficient_mem (Cᵢ := Cᵢ) (T := T))
-            (IsHomogeneousVariableFamily.variable_homogeneous (Cᵢ := Cᵢ) (ι := ι)) S y.2 m⟩,
+            (IsHomogeneousVariableFamily.variable_homogeneous (Cᵢ := Cᵢ) (ι := ι)) S y.property m⟩,
           gradedPart_mem Cᵢ (y : C) m⟩, ?_⟩
     rw [map_sum]
     simp only [DirectSum.coeAddMonoidHom_of]
@@ -299,7 +299,7 @@ public theorem mem_positiveEvenPart_stageGrade_iff [IsHomogeneousVariableFamily 
     have hmemS : ∀ m : ℕ, gradedPart Cᵢ (x : C) m ∈ finiteVariableStage δ ι T S := fun m =>
       gradedPart_mem_finiteVariableStage_of_homogeneous δ ι T
         (IsHomogeneousVariableFamily.coefficient_mem (Cᵢ := Cᵢ) (T := T))
-        (IsHomogeneousVariableFamily.variable_homogeneous (Cᵢ := Cᵢ) (ι := ι)) S x.2 m
+        (IsHomogeneousVariableFamily.variable_homogeneous (Cᵢ := Cᵢ) (ι := ι)) S x.property m
     have hxsum : x = ∑ m ∈ s,
         (⟨gradedPart Cᵢ (x : C) m, hmemS m⟩ : finiteVariableStage δ ι T S) :=
       Subtype.ext (by push_cast; exact hs)
@@ -347,7 +347,7 @@ public theorem finiteVariableStage_stageInclusion (S₁ S₂ S : Finset J)
   have hS₁ : S₁ ⊆ S := fun j hj => (hS j).2 (Or.inl hj)
   refine le_antisymm (Subring.closure_le.2 ?_) (Subring.closure_le.2 ?_)
   · rintro x (⟨b, rfl⟩ | ⟨j, hj, rfl | ⟨n, rfl⟩⟩)
-    · exact finiteVariableStage_le_of_subset δ ι T hS₁ b.2
+    · exact finiteVariableStage_le_of_subset δ ι T hS₁ b.property
     · exact mem_finiteVariableStage_generator δ ι T ((hS j).2 (Or.inr hj))
     · exact mem_finiteVariableStage_dpow_generator δ ι T ((hS j).2 (Or.inr hj)) n
   · rintro x (⟨p, rfl⟩ | ⟨j, hj, rfl | ⟨n, rfl⟩⟩)
@@ -433,7 +433,7 @@ public theorem finiteVariableStage_dpow_mem_of_homogeneous
       have hIH : ∀ (k : ℕ) (b : finiteVariableStage δ ι T (U.filter (fun j => deg j < N))),
           (b : C) ∈ positiveEvenPart Cᵢ →
           δ.dpow k (b : C) ∈ finiteVariableStage δ ι T (U.filter (fun j => deg j < N)) :=
-        fun k b hb => ih _ (fun j hj => (Finset.mem_filter.1 hj).2) k _ b.2 hb
+        fun k b hb => ih _ (fun j hj => (Finset.mem_filter.1 hj).2) k _ b.property hb
       have hTT' : ∀ j ∈ U.filter (fun j => deg j = N),
           T j = (fun j => if deg j = N then T j else 0) j := by
         intro j hj
@@ -473,7 +473,7 @@ public theorem stage_dpow_mem [IsHomogeneousVariableFamily Cᵢ ι T] (deg : J �
     (x : finiteVariableStage δ ι T S) :
     δ.dpow n (x : C) ∈ finiteVariableStage δ ι T S := by
   by_cases hx : (x : C) ∈ positiveEvenPart Cᵢ
-  · exact finiteVariableStage_dpow_mem_of_homogeneous δ ι T deg hdeg S n x.2 hx
+  · exact finiteVariableStage_dpow_mem_of_homogeneous δ ι T deg hdeg S n x.property hx
   · rw [δ.dpow_null hx]
     exact Subring.zero_mem _
 

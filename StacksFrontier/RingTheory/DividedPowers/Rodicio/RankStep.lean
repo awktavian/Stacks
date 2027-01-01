@@ -133,7 +133,7 @@ public theorem mem_maximalIdeal_of_sum_mul_mem_maximalIdeal
   have hzmem : z ∈ P := by
     refine mem_maximalIdeal_smul_top_of_injective_mapQ I J hIJ hinj z ?_
     rw [Ideal.smul_eq_mul, hzval]
-    exact Submodule.sum_mem _ fun j _ => Ideal.mul_mem_mul (hc j) (w j).2
+    exact Submodule.sum_mem _ fun j _ => Ideal.mul_mem_mul (hc j) (w j).property
   have hq : Submodule.mkQ P z = 0 := (Submodule.Quotient.mk_eq_zero _).2 hzmem
   have hscalar : ∀ (a : S) (x : I ⧸ P),
       a • x = (Ideal.Quotient.mk (IsLocalRing.maximalIdeal S) a) • x := fun a x => by

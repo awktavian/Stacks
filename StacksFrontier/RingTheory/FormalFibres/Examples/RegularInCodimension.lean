@@ -75,8 +75,6 @@ section
 
 section
 
-set_option maxRecDepth 4096
-
 @[expose] public section
 
 open scoped TensorProduct
@@ -300,7 +298,7 @@ private theorem hasPropertyRk_tensorProduct_of_smooth_of_isLocalization
 
 /-- In a field-extension square with separable upper-right extension, `(R_n)` over the lower
 field implies `(R_n)` over the upper-left field. -/
-private theorem hasPropertyRk_tensorProduct_of_isSeparableExtension
+private theorem hasPropertyRk_tensorProduct_of_isTranscendentalSeparable
     (n : ℕ) (k : Type u) (R : Type v) (K k' K' : Type w)
     [Field k] [CommRing R] [Algebra k R] [Field K] [Field k'] [Field K']
     [Algebra k K] [Algebra k k'] [Algebra k K'] [Algebra K K'] [Algebra k' K']
@@ -308,10 +306,10 @@ private theorem hasPropertyRk_tensorProduct_of_isSeparableExtension
     [Algebra.EssFiniteType k' K'] [IsNoetherianRing (k' ⊗[k] R)]
     [IsNoetherianRing (K' ⊗[k] R)]
     (hC : HasPropertyRk (k' ⊗[k] R) n)
-    (hsep : Algebra.IsSeparableExtension k' K') :
+    (hsep : Algebra.IsTranscendentalSeparable k' K') :
     HasPropertyRk (K ⊗[k] R) n := by
   obtain ⟨B, hBsm, hBfr⟩ :=
-    ((Algebra.IsSeparableExtension.tfae_exists_smooth k' K').out 1 2).mp hsep
+    ((Algebra.IsTranscendentalSeparable.tfae_exists_smooth k' K').out 1 2).mp hsep
   have := hBsm
   have := hBfr
   have h23 : HasPropertyRk ((k' ⊗[k] R) ⊗[k'] K') n :=
@@ -341,7 +339,7 @@ private theorem hasPropertyRk_tensorProduct_of_essFiniteType
     (K : Type w) [Field K] [Algebra k K] [Algebra.EssFiniteType k K] :
     HasPropertyRk (K ⊗[k] R) n := by
   obtain ⟨K', k', hfinK', -, hfink', -, hsep, -, -, -⟩ :=
-    exists_isPurelyInseparable_and_isSeparableExtension_of_essFiniteType
+    exists_isPurelyInseparable_and_isTranscendentalSeparable_of_essFiniteType
       k K (AlgebraicClosure K)
   have : Module.Finite K ↥K' := hfinK'
   have : Module.Finite k ↥k' := hfink'
@@ -354,7 +352,7 @@ private theorem hasPropertyRk_tensorProduct_of_essFiniteType
     isNoetherianRing_tensorProduct_essFiniteType_field k ↥k' R
   have : IsNoetherianRing (↥K' ⊗[k] R) :=
     isNoetherianRing_tensorProduct_essFiniteType_field k ↥K' R
-  exact hasPropertyRk_tensorProduct_of_isSeparableExtension n k R K ↥k' ↥K' hC hsep
+  exact hasPropertyRk_tensorProduct_of_isTranscendentalSeparable n k R K ↥k' ↥K' hC hsep
 
 /-- The ring isomorphism `(A ⊗[k] K) ⊗[A] B ≃+* K ⊗[k] B`. -/
 private def tensorTensorRingEquiv (k : Type u) (A : Type v) (B : Type w) (K : Type x)
@@ -567,20 +565,20 @@ private theorem propertyRk_after_finiteExtensions_of_finite_isSeparable
   have : Algebra.Smooth A R := by
     let : Algebra R A := Algebra.TensorProduct.rightAlgebra
     have : IsScalarTower R A R := .of_algebraMap_eq fun x => by
-      show x = algebraMap k' R 1 * x
+      change x = algebraMap k' R 1 * x
       simp only [map_one, one_mul]
     have : Algebra.FormallyUnramified k k' :=
       Algebra.FormallyUnramified.of_isSeparable k k'
     let e : (R ⊗[k] k') ≃ₐ[R] A :=
       { (Algebra.TensorProduct.comm k R k').toRingEquiv with
         commutes' r := by
-          show (Algebra.TensorProduct.comm k R k') (r ⊗ₜ[k] 1) = 1 ⊗ₜ[k] r
+          change (Algebra.TensorProduct.comm k R k') (r ⊗ₜ[k] 1) = 1 ⊗ₜ[k] r
           exact Algebra.TensorProduct.comm_tmul _ _ _ }
     have : Algebra.FormallyUnramified R A := Algebra.FormallyUnramified.of_equiv e
     have : Algebra.FormallySmooth A R := Algebra.FormallySmooth.of_restrictScalars R A R
     have : Algebra.FiniteType A R := Algebra.FiniteType.of_surjective
       (Algebra.ofId A R) (fun r => ⟨1 ⊗ₜ[k] r, by
-        show algebraMap k' R 1 * r = r
+        change algebraMap k' R 1 * r = r
         simp only [map_one, one_mul]⟩)
     exact ⟨inferInstance, Algebra.FinitePresentation.of_finiteType.mp inferInstance⟩
   let : Algebra k K := ((algebraMap k' K).comp (algebraMap k k')).toAlgebra

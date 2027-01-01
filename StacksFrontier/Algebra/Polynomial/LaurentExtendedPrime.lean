@@ -369,7 +369,7 @@ theorem adjoin_extendedPrimeGenerator :
   obtain ⟨x, s, rfl⟩ := IsLocalization.exists_mk'_eq (extendedPrime p).primeCompl y
   have hs : toExtendedPrimeResidueField p s ≠ 0 := by
     rw [Ne, toExtendedPrimeResidueField_eq_zero_iff]
-    exact s.2
+    exact s.property
   have : IsLocalRing.residue _ (IsLocalization.mk' (Localization.AtPrime (extendedPrime p)) x s) =
       toExtendedPrimeResidueField p x / toExtendedPrimeResidueField p s := by
     rw [eq_div_iff hs]

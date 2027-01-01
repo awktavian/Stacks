@@ -481,7 +481,7 @@ private def decomposeMonomial (𝒜 : ℕ → Submodule R A) [GradedAlgebra 𝒜
     (d n : ℕ) : A →+ ⨁ m, grade 𝒜 d m :=
   (DirectSum.toAddMonoid fun k ↦
     { toFun := fun a : 𝒜 k ↦ DirectSum.of (fun m ↦ grade 𝒜 d m) (k + n * d)
-        ⟨monomial n a, monomial_mem_grade 𝒜 d n k a.2⟩
+        ⟨monomial n a, monomial_mem_grade 𝒜 d n k a.property⟩
       map_zero' := by
         change DirectSum.of (fun m ↦ grade 𝒜 d m) (k + n * d) ⟨monomial n 0, _⟩ = _
         rw [show (⟨monomial n 0, _⟩ : grade 𝒜 d (k + n * d)) = 0 from
@@ -520,7 +520,7 @@ private theorem recompose_decompose (𝒜 : ℕ → Submodule R A) [GradedAlgebr
     refine DirectSum.Decomposition.inductionOn 𝒜 ?_ ?_ ?_ a
     · simp
     · intro k a
-      rw [decomposeAddHom_monomial 𝒜 d n k a.2, DirectSum.coeAddMonoidHom_of]
+      rw [decomposeAddHom_monomial 𝒜 d n k a.property, DirectSum.coeAddMonoidHom_of]
     · intro a b ha hb
       simp only [monomial_add, map_add, ha, hb]
 
@@ -551,7 +551,7 @@ private theorem isInternal_grade (𝒜 : ℕ → Submodule R A) [GradedAlgebra �
             AddMonoidHom.id _ from DFunLike.congr_fun this
         apply DirectSum.addHom_ext
         intro m x
-        simpa using decomposeAddHom_of_mem 𝒜 d m x.2 }
+        simpa using decomposeAddHom_of_mem 𝒜 d m x.property }
   exact DirectSum.Decomposition.isInternal _
 
 /-- The shifted homogeneous pieces give an internal grading of the coefficient algebra. -/

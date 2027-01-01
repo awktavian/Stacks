@@ -52,8 +52,6 @@ same parity as `n`.
 
 @[expose] public section
 
-set_option backward.isDefEq.respectTransparency false
-
 namespace DifferentialGraded.NativeCover
 
 universe u v w w' w₁ w₂ w₃ t
@@ -172,7 +170,7 @@ def Hom.onCocycles {M : Type w} [AddCommGroup M] [Module R M]
     {P : DGModule R A 𝒜 dA M} {Q : DGModule R A 𝒜 dA N}
     (f : Hom P Q) : P.cocycles →ₗ[R] Q.cocycles where
   toFun x := ⟨f.toFun x, by
-    have hx : P.d x = 0 := x.2
+    have hx : P.d x = 0 := x.property
     simp only [cocycles, LinearMap.mem_ker, ← f.map_d, hx, map_zero]⟩
   map_add' x y := by ext; simp
   map_smul' c x := by ext; simp
@@ -541,7 +539,7 @@ theorem isInternal_gradingSub (R : Type u) (A : Type v) [CommRing R] [Ring A] [A
           apply Submodule.sum_mem
           intro p _
           apply Submodule.mem_iSup_of_mem (p - k i)
-          exact of_mem i p _ (DirectSum.decompose 𝒜 a p).2
+          exact of_mem i p _ (DirectSum.decompose 𝒜 a p).property
       | add x y hx hy => exact Submodule.add_mem _ hx hy
     exact key s
 

@@ -167,12 +167,12 @@ noncomputable abbrev gradedTensorDegree :
 /-- The inclusion of the summand `P^p ⊗_O N^q` into the sheafified direct sum of degree `n`, as
 a natural transformation in `P`. -/
 noncomputable def tensorSumInclusion (p : TensorIndex n) :
-    GradedModule.pieceFunctor A p.1.1 ⋙ sheafTensorRightPre (N.piece p.1.2).val ⟶
+    GradedModule.pieceFunctor A p.val.1 ⋙ sheafTensorRightPre (N.piece p.val.2).val ⟶
       tensorSumFunctor N n where
   app P := moduleSheafify.map (tensorSumι P N p)
   naturality P P' h := by
     change moduleSheafify.map
-        (PresheafOfModules.tensorHom (h.app p.1.1).val (𝟙 (N.piece p.1.2).val)) ≫
+        (PresheafOfModules.tensorHom (h.app p.val.1).val (𝟙 (N.piece p.val.2).val)) ≫
           moduleSheafify.map (tensorSumι P' N p) =
         moduleSheafify.map (tensorSumι P N p) ≫ moduleSheafify.map (tensorSumMapRight h N n)
     rw [← moduleSheafify.map_comp, ← moduleSheafify.map_comp, tensorSumι_tensorSumMapRight]
@@ -180,14 +180,14 @@ noncomputable def tensorSumInclusion (p : TensorIndex n) :
 /-- The inclusion of the summand `P^r ⊗_O A^s ⊗_O N^t` into the sheafified direct sum of
 relations of degree `n`, as a natural transformation in `P`. -/
 noncomputable def relationSumInclusion (i : RelationIndex n) :
-    GradedModule.pieceFunctor A i.1.1 ⋙
+    GradedModule.pieceFunctor A i.val.1 ⋙
         sheafTensorRightPre
-          (PresheafOfModules.tensorObj (A.piece i.1.2.1).val (N.piece i.1.2.2).val) ⟶
+          (PresheafOfModules.tensorObj (A.piece i.val.2.1).val (N.piece i.val.2.2).val) ⟶
       relationSumFunctor N n where
   app P := moduleSheafify.map (relationSumι P N i)
   naturality P P' h := by
-    change moduleSheafify.map (PresheafOfModules.tensorHom (h.app i.1.1).val
-          (𝟙 (PresheafOfModules.tensorObj (A.piece i.1.2.1).val (N.piece i.1.2.2).val))) ≫
+    change moduleSheafify.map (PresheafOfModules.tensorHom (h.app i.val.1).val
+          (𝟙 (PresheafOfModules.tensorObj (A.piece i.val.2.1).val (N.piece i.val.2.2).val))) ≫
           moduleSheafify.map (relationSumι P' N i) =
         moduleSheafify.map (relationSumι P N i) ≫
           moduleSheafify.map (relationSumMapRight h N n)
@@ -268,7 +268,7 @@ graded modules. -/
 theorem preservesColimitsOfSize_tensorSumFunctor :
     PreservesColimitsOfSize.{m, m} (tensorSumFunctor N n) := by
   have := fun p : TensorIndex n ↦
-    preservesColimitsOfSize_pieceFunctor_comp (A := A) p.1.1 (N.piece p.1.2).val
+    preservesColimitsOfSize_pieceFunctor_comp (A := A) p.val.1 (N.piece p.val.2).val
   exact preservesColimitsOfSize_of_isColimitCofan (tensorSumInclusion N n)
     (isColimitCofan_tensorSum N n)
 
@@ -276,8 +276,8 @@ theorem preservesColimitsOfSize_tensorSumFunctor :
 modules. -/
 theorem preservesColimitsOfSize_relationSumFunctor :
     PreservesColimitsOfSize.{m, m} (relationSumFunctor N n) := by
-  have := fun i : RelationIndex n ↦ preservesColimitsOfSize_pieceFunctor_comp (A := A) i.1.1
-    (PresheafOfModules.tensorObj (A.piece i.1.2.1).val (N.piece i.1.2.2).val)
+  have := fun i : RelationIndex n ↦ preservesColimitsOfSize_pieceFunctor_comp (A := A) i.val.1
+    (PresheafOfModules.tensorObj (A.piece i.val.2.1).val (N.piece i.val.2.2).val)
   exact preservesColimitsOfSize_of_isColimitCofan (relationSumInclusion N n)
     (isColimitCofan_relationSum N n)
 

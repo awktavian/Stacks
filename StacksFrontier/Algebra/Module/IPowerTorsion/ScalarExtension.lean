@@ -118,7 +118,8 @@ private theorem bounded_torsion_tensor_mk_bijective
         rw [map_sub, hmk, sub_self]
       have hzero := tmul_eq_zero_of_mem_map_pow (I ^ n) x
         (fun a ha => Subtype.ext
-          ((Submodule.mem_torsionBySet_iff ((I ^ n : Ideal R) : Set R) x.1).mp x.2 ⟨a, ha⟩))
+          ((Submodule.mem_torsionBySet_iff ((I ^ n : Ideal R) : Set R) x.val).mp x.property
+              ⟨a, ha⟩))
         hdiff
       have hscalar : (f s) • x = r • x := by
         change e.symm (Ideal.Quotient.mk J s) • x = r • x
@@ -132,8 +133,6 @@ private theorem bounded_torsion_tensor_mk_bijective
       simp [hx, hy]
   exact ⟨hinv.injective, fun z => ⟨invMap z, hsurj z⟩⟩
 
-set_option maxHeartbeats 1000000 in
--- Transporting the layer equivalences through the direct limit elaborates a large composed map.
 private theorem torsion_tensor_mk_bijective
     {R : Type u} [CommRing R] (I : Ideal R)
     {S : Type v} [CommRing S] [Algebra R S]
@@ -167,7 +166,7 @@ private theorem torsion_tensor_mk_bijective
     have hsmall : m ∈ Submodule.torsionBySet R M ((I ^ n : Ideal R) : Set R) := by
       rw [Submodule.mem_torsionBySet_iff]
       intro a
-      exact hn a.1 a.2
+      exact hn a.val a.property
     have hlarge : m ∈ Submodule.torsionBySet R M ((I ^ (n + 1) : Ideal R) : Set R) :=
       (Submodule.torsionBySet_le_torsionBySet_pow n (n + 1) (Nat.le_succ n) I) hsmall
     exact ⟨Module.DirectLimit.of R ℕ G f n ⟨m, hlarge⟩,

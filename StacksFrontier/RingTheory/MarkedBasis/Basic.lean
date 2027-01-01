@@ -445,7 +445,7 @@ variable (C)
 def chartDataEquiv :
     ChartData R W C ≃ {J : Ideal (C ⊗[R] A) // Function.Bijective (markedMap W C J)} where
   toFun D := ⟨chartIdeal C D, bijective_markedMap_chartIdeal D⟩
-  invFun J := chartDataOfIdeal J.1 J.2
+  invFun J := chartDataOfIdeal J.val J.property
   left_inv D := by
     refine ChartData.ext fun a ↦ ?_
     rw [chartDataOfIdeal_coord, coordOf_eq_iff, mk_eq_markedMap_coordMap D, coordMap_tmul,

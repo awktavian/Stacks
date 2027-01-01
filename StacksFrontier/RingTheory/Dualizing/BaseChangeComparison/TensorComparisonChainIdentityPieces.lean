@@ -253,61 +253,61 @@ end ChainProjection
 
 /-- Two maps out of `(T ⊗ M) ⊗_T (T ⊗ N)` agree as soon as they agree on `(1 ⊗ m) ⊗ (1 ⊗ n)`. -/
 theorem extendScalars_tensor_hom_ext {S : Type uR} {T : Type uRp} [CommRing S] [CommRing T]
-    (f : S →+* T) {M N : ModuleCat.{max v uR uA uRp} S}
-    {Z : ModuleCat.{max v uR uA uRp} T}
-    (α β : ((moduleTensor.{uRp, max v uR uA} T).obj
-        ((ModuleCat.extendScalars.{uR, uRp, max v uR uA uRp} f).obj M)).obj
-        ((ModuleCat.extendScalars.{uR, uRp, max v uR uA uRp} f).obj N) ⟶ Z)
-    (h : ∀ (m : M) (x : N), α.hom (bcTmul.{uR, uRp, max v uR uA uRp} f 1 m ⊗ₜ[T]
-        bcTmul.{uR, uRp, max v uR uA uRp} f 1 x) =
-      β.hom (bcTmul.{uR, uRp, max v uR uA uRp} f 1 m ⊗ₜ[T]
-        bcTmul.{uR, uRp, max v uR uA uRp} f 1 x)) :
+    (f : S →+* T) {M N : ModuleCat.{max v uR uRp} S}
+    {Z : ModuleCat.{max v uR uRp} T}
+    (α β : ((moduleTensor.{uRp, max v uR} T).obj
+        ((ModuleCat.extendScalars.{uR, uRp, max v uR uRp} f).obj M)).obj
+        ((ModuleCat.extendScalars.{uR, uRp, max v uR uRp} f).obj N) ⟶ Z)
+    (h : ∀ (m : M) (x : N), α.hom (bcTmul.{uR, uRp, max v uR uRp} f 1 m ⊗ₜ[T]
+        bcTmul.{uR, uRp, max v uR uRp} f 1 x) =
+      β.hom (bcTmul.{uR, uRp, max v uR uRp} f 1 m ⊗ₜ[T]
+        bcTmul.{uR, uRp, max v uR uRp} f 1 x)) :
     α = β := by
-  have h₁ : ∀ (m : M) (y' : (ModuleCat.extendScalars.{uR, uRp, max v uR uA uRp} f).obj N),
+  have h₁ : ∀ (m : M) (y' : (ModuleCat.extendScalars.{uR, uRp, max v uR uRp} f).obj N),
       α (((1 : T) ⊗ₜ[S, f] m) ⊗ₜ[T] y') = β (((1 : T) ⊗ₜ[S, f] m) ⊗ₜ[T] y') := by
     intro m y'
     have := ModuleCat.ExtendScalars.hom_ext
-      (α := ModuleCat.ofHom (X := (ModuleCat.extendScalars.{uR, uRp, max v uR uA uRp} f).obj N)
+      (α := ModuleCat.ofHom (X := (ModuleCat.extendScalars.{uR, uRp, max v uR uRp} f).obj N)
         (Y := Z) (α.hom ∘ₗ TensorProduct.mk T
-          ((ModuleCat.extendScalars.{uR, uRp, max v uR uA uRp} f).obj M)
-          ((ModuleCat.extendScalars.{uR, uRp, max v uR uA uRp} f).obj N) ((1 : T) ⊗ₜ[S, f] m)))
-      (β := ModuleCat.ofHom (X := (ModuleCat.extendScalars.{uR, uRp, max v uR uA uRp} f).obj N)
+          ((ModuleCat.extendScalars.{uR, uRp, max v uR uRp} f).obj M)
+          ((ModuleCat.extendScalars.{uR, uRp, max v uR uRp} f).obj N) ((1 : T) ⊗ₜ[S, f] m)))
+      (β := ModuleCat.ofHom (X := (ModuleCat.extendScalars.{uR, uRp, max v uR uRp} f).obj N)
         (Y := Z) (β.hom ∘ₗ TensorProduct.mk T
-          ((ModuleCat.extendScalars.{uR, uRp, max v uR uA uRp} f).obj M)
-          ((ModuleCat.extendScalars.{uR, uRp, max v uR uA uRp} f).obj N) ((1 : T) ⊗ₜ[S, f] m)))
+          ((ModuleCat.extendScalars.{uR, uRp, max v uR uRp} f).obj M)
+          ((ModuleCat.extendScalars.{uR, uRp, max v uR uRp} f).obj N) ((1 : T) ⊗ₜ[S, f] m)))
       (fun x => h m x)
     exact congrArg (fun φ => φ.hom y') this
   apply ModuleCat.hom_ext
   apply TensorProduct.ext'
   intro y y'
   have := ModuleCat.ExtendScalars.hom_ext
-    (α := ModuleCat.ofHom (X := (ModuleCat.extendScalars.{uR, uRp, max v uR uA uRp} f).obj M)
+    (α := ModuleCat.ofHom (X := (ModuleCat.extendScalars.{uR, uRp, max v uR uRp} f).obj M)
       (Y := Z) (α.hom ∘ₗ (TensorProduct.mk T
-        ((ModuleCat.extendScalars.{uR, uRp, max v uR uA uRp} f).obj M)
-        ((ModuleCat.extendScalars.{uR, uRp, max v uR uA uRp} f).obj N)).flip y'))
-    (β := ModuleCat.ofHom (X := (ModuleCat.extendScalars.{uR, uRp, max v uR uA uRp} f).obj M)
+        ((ModuleCat.extendScalars.{uR, uRp, max v uR uRp} f).obj M)
+        ((ModuleCat.extendScalars.{uR, uRp, max v uR uRp} f).obj N)).flip y'))
+    (β := ModuleCat.ofHom (X := (ModuleCat.extendScalars.{uR, uRp, max v uR uRp} f).obj M)
       (Y := Z) (β.hom ∘ₗ (TensorProduct.mk T
-        ((ModuleCat.extendScalars.{uR, uRp, max v uR uA uRp} f).obj M)
-        ((ModuleCat.extendScalars.{uR, uRp, max v uR uA uRp} f).obj N)).flip y'))
+        ((ModuleCat.extendScalars.{uR, uRp, max v uR uRp} f).obj M)
+        ((ModuleCat.extendScalars.{uR, uRp, max v uR uRp} f).obj N)).flip y'))
     (fun m => h₁ m y')
   exact congrArg (fun φ => φ.hom y) this
 
 /-- `Dualizing.extendScalars_tensor_hom_ext` for the degrees of two termwise base changes. -/
 theorem extendScalars_tensor_hom_ext_complex {S : Type uR} {T : Type uRp} [CommRing S]
-    [CommRing T] (f : S →+* T) (X Y : CochainComplex (ModuleCat.{max v uR uA uRp} S) ℤ) (a b : ℤ)
-    {Z : ModuleCat.{max v uR uA uRp} T}
-    (α β : ((moduleTensor.{uRp, max (max v uR) uRp (max uA uRp)} T).obj
-        ((((ModuleCat.extendScalars.{uR, uRp, max v uR uA uRp} f).mapHomologicalComplex
+    [CommRing T] (f : S →+* T) (X Y : CochainComplex (ModuleCat.{max v uR uRp} S) ℤ) (a b : ℤ)
+    {Z : ModuleCat.{max v uR uRp} T}
+    (α β : ((moduleTensor.{uRp, max (max v uR) uRp} T).obj
+        ((((ModuleCat.extendScalars.{uR, uRp, max v uR uRp} f).mapHomologicalComplex
           (ComplexShape.up ℤ)).obj X).X a)).obj
-        ((((ModuleCat.extendScalars.{uR, uRp, max v uR uA uRp} f).mapHomologicalComplex
+        ((((ModuleCat.extendScalars.{uR, uRp, max v uR uRp} f).mapHomologicalComplex
           (ComplexShape.up ℤ)).obj Y).X b) ⟶ Z)
     (h : ∀ (m : X.X a) (x : Y.X b),
-      α.hom (bcTmulC.{uR, uRp, max v uR uA uRp} f X a 1 m ⊗ₜ[T]
-        bcTmulC.{uR, uRp, max v uR uA uRp} f Y b 1 x) =
-      β.hom (bcTmulC.{uR, uRp, max v uR uA uRp} f X a 1 m ⊗ₜ[T]
-        bcTmulC.{uR, uRp, max v uR uA uRp} f Y b 1 x)) :
+      α.hom (bcTmulC.{uR, uRp, max v uR uRp} f X a 1 m ⊗ₜ[T]
+        bcTmulC.{uR, uRp, max v uR uRp} f Y b 1 x) =
+      β.hom (bcTmulC.{uR, uRp, max v uR uRp} f X a 1 m ⊗ₜ[T]
+        bcTmulC.{uR, uRp, max v uR uRp} f Y b 1 x)) :
     α = β :=
-  extendScalars_tensor_hom_ext.{uR, uA, uRp, v} f α β h
+  extendScalars_tensor_hom_ext.{uR, uRp, v} f α β h
 
 /-- `Dualizing.algebraBaseChangeChain` in degree zero, on `1 ⊗ x`: it carries the class of
 `a ∈ A` to the class of `a ⊗ 1 ∈ A ⊗_R R'`. -/

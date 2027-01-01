@@ -679,7 +679,8 @@ public theorem eq_of_le_sup_map_of_flat_quotient
     {I J : Ideal B} (hI : I.FG) (hJI : J ≤ I) (m : Ideal R)
     (hm : m.map (algebraMap R B) ≤ (⊥ : Ideal B).jacobson)
     [Module.Flat R (B ⧸ I)] (h : I ≤ J ⊔ m.map (algebraMap R B)) : I = J := by
-  refine le_antisymm (Submodule.le_of_le_smul_of_le_jacobson_bot hI hm ?_) hJI
+  refine le_antisymm (Submodule.le_of_le_smul_of_le_jacobson hI (hm.trans_eq Ideal.jacobson_bot) ?_)
+    hJI
   rw [← inf_map_eq_smul_of_flat_quotient I m]
   intro x hx
   obtain ⟨y, hy, z, hz, hsum⟩ := Submodule.mem_sup.mp (h hx)
@@ -796,7 +797,7 @@ private lemma injective_lTensor_mk_of_smul_top_eq_bot {𝔪 : Ideal R}
       ((𝔪 • (⊤ : Submodule R N)).subtype.lTensor V) w = 0 := by
     intro w
     induction w with
-    | tmul v y => simpa using hVN v y.1 y.2
+    | tmul v y => simpa using hVN v y.val y.property
     | add a b ha hb => simp [ha, hb]
   rw [injective_iff_map_eq_zero]
   intro s hs
@@ -822,7 +823,7 @@ private theorem mem_smul_top_of_le_of_mul_le {𝔪 : Ideal R} [𝔪.IsMaximal] [
     refine le_bot_iff.1 (Submodule.smul_le.2 fun m hm v _ => ?_)
     obtain ⟨q, rfl⟩ := J'.mkQ_surjective v
     rw [Submodule.mem_bot, ← map_smul, Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero]
-    exact hmQ (Ideal.mul_mem_mul hm q.2)
+    exact hmQ (Ideal.mul_mem_mul hm q.property)
   -- Lift `x` to `t ∈ Q ⊗ N`.
   obtain ⟨t, ht⟩ := (mem_smul_top_iff_exists_smulMap Q x).1 hxQ
   -- `Q ⊗ u` sends `t` into the image of `J ⊗ M`, by flatness of `M`.

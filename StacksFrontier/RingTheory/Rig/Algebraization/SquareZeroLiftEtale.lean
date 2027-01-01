@@ -117,27 +117,27 @@ theorem prV_eq_zero_torsion [IsNoetherianRing S]
     (ht : prV N hN f S H e L hL (singletonIndex i) t = 0) :
     ∃ n : ℕ, f i ^ n • t = 0 := by
   classical
-  obtain ⟨h1, h2, h3, h4⟩ := (mem_glued N hN f S H e L hL t.1).mp t.2
+  obtain ⟨h1, h2, h3, h4⟩ := (mem_glued N hN f S H e L hL t.val).mp t.property
   rw [cechDiff_one_eq_zero_iff] at h4
   rw [prV_apply] at ht
-  obtain ⟨n₁, hn₁⟩ := exists_pow_smul_eq_zero_of_algebraMap_eq_zero f i t.1.1
+  obtain ⟨n₁, hn₁⟩ := exists_pow_smul_eq_zero_of_algebraMap_eq_zero f i t.val.1
     (by rw [← h2 (singletonIndex i), ht, map_zero])
-  obtain ⟨n₂, hn₂⟩ := exists_pow_smul_eq_zero_of_algebraMap_eq_zero f i t.1.2.1
+  obtain ⟨n₂, hn₂⟩ := exists_pow_smul_eq_zero_of_algebraMap_eq_zero f i t.val.2.1
     (by rw [← h3 (singletonIndex i), ht, map_zero])
-  have hV : ∀ u : {s : Finset (Fin k) // s.card = 1}, ∃ m : ℕ, f i ^ m • t.1.2.2 u = 0 := by
+  have hV : ∀ u : {s : Finset (Fin k) // s.card = 1}, ∃ m : ℕ, f i ^ m • t.val.2.2 u = 0 := by
     intro u
-    by_cases hu : i ∈ u.1
+    by_cases hu : i ∈ u.val
     · obtain rfl : u = singletonIndex i := by
-        obtain ⟨j, hj⟩ := Finset.card_eq_one.mp u.2
+        obtain ⟨j, hj⟩ := Finset.card_eq_one.mp u.property
         apply Subtype.ext
         rw [hj] at hu ⊢
         simp only [Finset.mem_singleton] at hu
         rw [hu]
       exact ⟨0, by rw [ht, smul_zero]⟩
     · let T : {s : Finset (Fin k) // s.card = 2} :=
-        ⟨insert i u.1, by rw [Finset.card_insert_of_notMem hu, u.2]⟩
-      have hiT : (singletonIndex i).1 ⊆ T.1 := by simp [T]
-      have huT : u.1 ⊆ T.1 := Finset.subset_insert _ _
+        ⟨insert i u.val, by rw [Finset.card_insert_of_notMem hu, u.property]⟩
+      have hiT : (singletonIndex i).val ⊆ T.val := by simp [T]
+      have huT : u.val ⊆ T.val := Finset.subset_insert _ _
       have := h4 T (singletonIndex i) u hiT huT
       rw [ιV_apply N hN f S L hL _ (nonempty_of_card_eq _),
         ιV_apply N hN f S L hL _ (nonempty_of_card_eq _), ht, map_zero] at this
@@ -145,24 +145,24 @@ theorem prV_eq_zero_torsion [IsNoetherianRing S]
   choose m hm using hV
   let M : ℕ := ∑ u, m u
   refine ⟨n₁ + n₂ + M, ext_glued N hN f S H e L hL ?_ ?_ ?_⟩
-  · exact pow_smul_eq_zero_of_le (f i) t.1.1 (by omega) hn₁
-  · exact pow_smul_eq_zero_of_le (f i) t.1.2.1 (by omega) hn₂
+  · exact pow_smul_eq_zero_of_le (f i) t.val.1 (by omega) hn₁
+  · exact pow_smul_eq_zero_of_le (f i) t.val.2.1 (by omega) hn₂
   · funext u
-    exact pow_smul_eq_zero_of_le (f i) (t.1.2.2 u) ((Finset.single_le_sum
+    exact pow_smul_eq_zero_of_le (f i) (t.val.2.2 u) ((Finset.single_le_sum
       (fun _ _ ↦ Nat.zero_le _) (Finset.mem_univ u)).trans (Nat.le_add_left _ _)) (hm u)
 
 /-- For `v ∈ V_{i}`, some `f i ^ n • v` agrees with the projection of an element of the glued
 ring `T` modulo `N V_{i}`. -/
 theorem exists_pow_smul_sub_prV_mem [IsNoetherianRing S]
     (hflat : ∀ i, Module.Flat R (Localization.Away (algebraMap R H (f i))))
-    (i : Fin k) (v : (L (singletonIndex i).1).carrier) :
+    (i : Fin k) (v : (L (singletonIndex i).val).carrier) :
     ∃ (n : ℕ) (t : TT N hN f S H e L hL), f i ^ n • v - prV N hN f S H e L hL _ t ∈
-      N.map (algebraMap R (L (singletonIndex i).1).carrier) := by
+      N.map (algebraMap R (L (singletonIndex i).val).carrier) := by
   obtain ⟨n, c, hc⟩ := IsLocalization.Away.surj (algebraMap R S (rs f {i}))
-    ((L (singletonIndex i).1).ψ v)
+    ((L (singletonIndex i).val).ψ v)
   obtain ⟨t, rfl⟩ := prS_surjective N hN f S H e L hL hflat c
   refine ⟨n, t, ?_⟩
-  have h2 := ((mem_glued N hN f S H e L hL t.1).mp t.2).2.1 (singletonIndex i)
+  have h2 := ((mem_glued N hN f S H e L hL t.val).mp t.property).2.1 (singletonIndex i)
   rw [NilLift.mem_iff, map_sub, map_smul, prV_apply, h2, sub_eq_zero]
   change _ = algebraMap S _ (prS N hN f S H e L hL t)
   rw [← hc, Algebra.smul_def, mul_comm, ← rs_singleton f i, map_pow,
@@ -171,9 +171,9 @@ theorem exists_pow_smul_sub_prV_mem [IsNoetherianRing S]
 /-- For `v ∈ V_{i}`, some `f i ^ n • v` is the projection of an element of the glued ring `T`. -/
 theorem exists_pow_smul_eq_prV [IsNoetherianRing S]
     (hflat : ∀ i, Module.Flat R (Localization.Away (algebraMap R H (f i))))
-    (i : Fin k) (v : (L (singletonIndex i).1).carrier) :
+    (i : Fin k) (v : (L (singletonIndex i).val).carrier) :
     ∃ (n : ℕ) (t : TT N hN f S H e L hL), f i ^ n • v = prV N hN f S H e L hL _ t := by
-  let V := (L (singletonIndex i).1).carrier
+  let V := (L (singletonIndex i).val).carrier
   have hB : ∀ w ∈ N.map (algebraMap R V),
       ∃ (n : ℕ) (t : TT N hN f S H e L hL), f i ^ n • w = prV N hN f S H e L hL _ t := by
     intro w hw
@@ -213,9 +213,9 @@ theorem isLocalization_prV [IsNoetherianRing S]
     (hflat : ∀ i, Module.Flat R (Localization.Away (algebraMap R H (f i)))) (i : Fin k) :
     letI := (prV N hN f S H e L hL (singletonIndex i)).toRingHom.toAlgebra
     IsLocalization.Away (algebraMap R (TT N hN f S H e L hL) (f i))
-      (L (singletonIndex i).1).carrier := by
+      (L (singletonIndex i).val).carrier := by
   let := (prV N hN f S H e L hL (singletonIndex i)).toRingHom.toAlgebra
-  have halg : ∀ t, algebraMap (TT N hN f S H e L hL) (L (singletonIndex i).1).carrier t =
+  have halg : ∀ t, algebraMap (TT N hN f S H e L hL) (L (singletonIndex i).val).carrier t =
       prV N hN f S H e L hL _ t := fun _ ↦ rfl
   refine IsLocalization.Away.mk _ ?_ (fun v ↦ ?_) (fun a b hab ↦ ?_)
   · rw [halg, AlgHom.commutes, ← rs_singleton f i]
@@ -239,14 +239,14 @@ theorem isEtaleOutside_glued [IsNoetherianRing S]
     exact hle (Ideal.span_le.mpr (Set.range_subset_iff.mpr hcon))
   let := (prV N hN f S H e L hL (singletonIndex i)).toRingHom.toAlgebra
   have := isLocalization_prV N hN f S H e L hL hflat i
-  have : IsScalarTower R (TT N hN f S H e L hL) (L (singletonIndex i).1).carrier :=
+  have : IsScalarTower R (TT N hN f S H e L hL) (L (singletonIndex i).val).carrier :=
     IsScalarTower.of_algebraMap_eq fun r ↦ ((prV N hN f S H e L hL _).commutes r).symm
   have := hL _ (nonempty_of_card_eq (singletonIndex i))
   have : Algebra.FormallyEtale R
       (Localization.Away (algebraMap R (TT N hN f S H e L hL) (f i))) :=
     .of_equiv ((IsLocalization.algEquiv
       (Submonoid.powers (algebraMap R (TT N hN f S H e L hL) (f i)))
-      (L (singletonIndex i).1).carrier
+      (L (singletonIndex i).val).carrier
       (Localization.Away (algebraMap R (TT N hN f S H e L hL) (f i)))).restrictScalars R)
   exact (Algebra.basicOpen_subset_etaleLocus_iff (R := R)).mpr this
     (show (⟨q, hq⟩ : PrimeSpectrum _) ∈ PrimeSpectrum.basicOpen _ from hi)

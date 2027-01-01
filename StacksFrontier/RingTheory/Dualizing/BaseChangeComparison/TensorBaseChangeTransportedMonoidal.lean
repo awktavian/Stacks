@@ -167,7 +167,7 @@ theorem tensorBaseChangeMor_eq_of_transported_monoidal
     letI : IsIso (comparison.app (tensorComplex.{uR, max uR uA uM} K L)) :=
       CochainComplex.DerivedExtensionScalars.isIso_comparison_app_of_kFlat.{uR, uA, uM} f F
         comparison (tensorComplex.{uR, max uR uA uM} K L)
-        (_root_.Stacks.DerivedHom.BaseChange.kFlat_tensorComplex.{uR, uA, uM} K L hK hL)
+        (_root_.Stacks.DerivedHom.BaseChange.kFlat_tensorComplex.{uR, max uM uA} K L hK hL)
     (∀ (ee : tensorComplex.{uA, max uR uM}
           ((extensionOfScalarsCochain.{uR, uA, uM} f).obj K)
           ((extensionOfScalarsCochain.{uR, uA, uM} f).obj L) ≅

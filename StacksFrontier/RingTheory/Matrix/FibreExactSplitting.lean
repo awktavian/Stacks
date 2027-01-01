@@ -188,7 +188,7 @@ theorem exists_mem_smul_eq_zero_of_map_eq_zero {m n : Type*} [Finite m] [Finite 
     (IsLocalization.map_eq_zero_iff M S (X i j)).mp (congrFun (congrFun hX i) j)
   choose c hc using h
   refine ⟨∏ i, ∏ j, (c i j : R), Submonoid.prod_mem _ fun i _ => Submonoid.prod_mem _
-    fun j _ => (c i j).2, ?_⟩
+    fun j _ => (c i j).property, ?_⟩
   ext i j
   rw [Matrix.smul_apply, smul_eq_mul, Matrix.zero_apply,
     ← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ i),
@@ -275,7 +275,8 @@ theorem exists_away_split_of_fibre_exact {A : Type u} [CommRing A] (p : Ideal A)
         show (bt : A) * bq * bs = (bq : A) * bs * bt by ring, ← smul_add, h₃, sub_self])
   let f : A := (bq : A) * bs * bt * c₁ * c₂ * c₃
   have hf : f ∈ p.primeCompl := p.primeCompl.mul_mem (p.primeCompl.mul_mem
-    (p.primeCompl.mul_mem (p.primeCompl.mul_mem (p.primeCompl.mul_mem bq.2 bs.2) bt.2) hc₁) hc₂) hc₃
+    (p.primeCompl.mul_mem (p.primeCompl.mul_mem (p.primeCompl.mul_mem bq.property bs.property)
+      bt.property) hc₁) hc₂) hc₃
   refine ⟨f, hf, r, fun B _ _ hfB => ?_⟩
   let ψ := algebraMap A B
   have hu : ∀ {a b : A}, IsUnit (ψ (a * b)) → IsUnit (ψ a) ∧ IsUnit (ψ b) := fun h => by

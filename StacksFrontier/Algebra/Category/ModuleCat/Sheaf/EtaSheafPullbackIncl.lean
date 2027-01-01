@@ -72,14 +72,6 @@ degree with no further input.
 
 @[expose] public section
 
-/- The spelling `(Stacks.SheafOfModules.Tensor.ringSheaf Z.sheaf)` of the structure sheaf of rings
-is a composite of definitions that are not reducible, so instance search does not see through it
-and the scalar action on sections of a sheaf of modules typed this way is not found. Making the
-links locally unfoldable is what lets it be found; this is the same declaration, for the same
-reason, as in `StacksFrontier.Algebra.Category.ModuleCat.Sheaf.EtaSheafPullback`. -/
-attribute [local instance_reducible] TopCat.Sheaf CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf Stacks.SheafOfModules.TensorSheafification.structureSheaf
-
 open AlgebraicGeometry CategoryTheory Opposite TopologicalSpace MonoidalCategory
 
 open scoped TensorProduct

@@ -208,7 +208,7 @@ theorem rTensor_ker_decomp {R : Type w} [CommRing R] {M N : Type w} [AddCommGrou
   · intro p hp
     simp only [Finset.mem_map, emb] at hp
     obtain ⟨q, hq, rfl⟩ := hp
-    exact q.1.2
+    exact q.1.property
   · rw [← hw, hS, map_sum, Finset.sum_map]
     apply Finset.sum_congr rfl
     intro p hp

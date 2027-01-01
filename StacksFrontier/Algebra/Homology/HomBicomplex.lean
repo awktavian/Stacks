@@ -118,7 +118,7 @@ public theorem homBicomplex_finite_diagonals (K I : CochainComplex C ℤ)
       ComplexShape.π (ComplexShape.up ℤ) (ComplexShape.up ℤ)
         (ComplexShape.up ℤ) pq = n ∧
       ¬ IsZero (((homBicomplex K I).X pq.1).X pq.2)}.Finite := by
-  obtain ⟨a, ha⟩ := (CochainComplex.minus_iff K).1 hK
+  obtain ⟨a, ha⟩ := (CochainComplex.minus_iff _ K).1 hK
   obtain ⟨b, hb⟩ := (CochainComplex.plus_iff C I).1 hI
   refine Set.Finite.subset ((Set.finite_Icc (-a) (n - b)).image (fun p : ℤ => (p, n - p))) ?_
   rintro ⟨p, q⟩ ⟨hsum, hne⟩

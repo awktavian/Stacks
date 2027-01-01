@@ -118,7 +118,7 @@ public lemma tensorKernelLift {R S T U : Type*} [CommRing R] [CommRing S]
     intro w
     induction w using TensorProduct.inductionOn with
     | tmul t l =>
-      obtain ⟨r, hfr, hgr⟩ := hker t.1 ((hkl t.1).symm.trans t.2)
+      obtain ⟨r, hfr, hgr⟩ := hker t.val ((hkl t.val).symm.trans t.property)
       refine ⟨r • l, ?_, ?_⟩
       · rw [one_tmul_smul_eq, hfr]
         simp
@@ -172,7 +172,7 @@ public lemma compatiblePairsModule_exists_fst_eq
     (comm : h.comp f = k.comp g) (hk : Function.Surjective k)
     (X : CategoricalPullback (ModuleCat.extendScalars.{u, u, u} h)
       (ModuleCat.extendScalars.{u, u, u} k)) (n : X.fst) :
-    ∃ p : compatiblePairsModule f g h k comm X, p.1.1 = n := by
+    ∃ p : compatiblePairsModule f g h k comm X, p.val.1 = n := by
   let : Module S U := Module.compHom U h
   let : Module T U := Module.compHom U k
   obtain ⟨m, hm⟩ := tensorUnit_surjective k hk X.snd (X.iso.hom ((1 : U) ⊗ₜ[S] n))
@@ -188,9 +188,9 @@ public lemma compatiblePairs_snd_tmul
       (ModuleCat.extendScalars.{u, u, u} k))
     (c : (ModuleCat.extendScalars g).obj
       (compatiblePairsModule f g h k comm X) ⟶ X.snd)
-    (hc : ∀ p, c ((1 : T) ⊗ₜ[R,g] p) = p.1.2)
+    (hc : ∀ p, c ((1 : T) ⊗ₜ[R,g] p) = p.val.2)
     (t : T) (p : compatiblePairsModule f g h k comm X) :
-    c (t ⊗ₜ[R,g] p) = t • p.1.2 := by
+    c (t ⊗ₜ[R,g] p) = t • p.val.2 := by
   rw [tmul_eq_smul_one_tmul g t p, map_smul]
   exact congrArg (t • ·) (hc p)
 
@@ -204,14 +204,14 @@ public lemma compatiblePairs_snd_surjective
       (ModuleCat.extendScalars.{u, u, u} k))
     (c : (ModuleCat.extendScalars g).obj
       (compatiblePairsModule f g h k comm X) ⟶ X.snd)
-    (hc : ∀ p, c ((1 : T) ⊗ₜ[R,g] p) = p.1.2) :
+    (hc : ∀ p, c ((1 : T) ⊗ₜ[R,g] p) = p.val.2) :
     Function.Surjective c := by
   let : Module R T := Module.compHom T g
   let : Module S U := Module.compHom U h
   let : Module T U := Module.compHom U k
   let P := compatiblePairsModule f g h k comm X
   change ModuleCat.of T (T ⊗[R] P) ⟶ X.snd at c
-  have hct : ∀ (t : T) (p : P), c (t ⊗ₜ[R] p) = t • p.1.2 :=
+  have hct : ∀ (t : T) (p : P), c (t ⊗ₜ[R] p) = t • p.val.2 :=
     compatiblePairs_snd_tmul f g h k comm X c hc
   have hmod : ∀ z : (ModuleCat.extendScalars h).obj X.fst,
       ∃ w : T ⊗[R] P, X.iso.hom z = (1 : U) ⊗ₜ[T] (c w) := by
@@ -222,10 +222,10 @@ public lemma compatiblePairs_snd_surjective
       obtain ⟨p, rfl⟩ := compatiblePairsModule_exists_fst_eq f g h k comm hk X n
       refine ⟨t ⊗ₜ[R] p, ?_⟩
       rw [hct]
-      rw [tmul_eq_smul_one_tmul h (k t) p.1.1, map_smul, p.2,
+      rw [tmul_eq_smul_one_tmul h (k t) p.val.1, map_smul, p.property,
         TensorProduct.tmul_smul (R := T) (R' := T)]
-      change _ = (k t * 1) ⊗ₜ[T] p.1.2
-      exact ModuleCat.ExtendScalars.smul_tmul k (k t) 1 p.1.2
+      change _ = (k t * 1) ⊗ₜ[T] p.val.2
+      exact ModuleCat.ExtendScalars.smul_tmul k (k t) 1 p.val.2
     | add x y hx hy =>
       obtain ⟨a, ha⟩ := hx
       obtain ⟨b, hb⟩ := hy
@@ -241,7 +241,7 @@ public lemma compatiblePairs_snd_surjective
   refine ⟨w + (1 : T) ⊗ₜ[R] p, ?_⟩
   rw [map_add]
   calc
-    _ = c w + p.1.2 := congrArg (c w + ·) (hc p)
+    _ = c w + p.val.2 := congrArg (c w + ·) (hc p)
     _ = m := by
       change c w + (m - c w) = m
       abel
@@ -257,9 +257,9 @@ public lemma compatiblePairsModule_exists_of_ker
       (ModuleCat.extendScalars.{u, u, u} k))
     (c : (ModuleCat.extendScalars g).obj
       (compatiblePairsModule f g h k comm X) ⟶ X.snd)
-    (hc : ∀ p, c ((1 : T) ⊗ₜ[R,g] p) = p.1.2) (t : T) (ht : k t = 0) (m : X.snd) :
+    (hc : ∀ p, c ((1 : T) ⊗ₜ[R,g] p) = p.val.2) (t : T) (ht : k t = 0) (m : X.snd) :
     ∃ p : compatiblePairsModule f g h k comm X,
-      p.1.1 = 0 ∧ p.1.2 = t • m ∧ (1 : S) ⊗ₜ[R,f] p = 0 := by
+      p.val.1 = 0 ∧ p.val.2 = t • m ∧ (1 : S) ⊗ₜ[R,f] p = 0 := by
   let : Module R S := Module.compHom S f
   let : Module R T := Module.compHom T g
   let : Module R X.fst := Module.compHom X.fst f
@@ -267,16 +267,16 @@ public lemma compatiblePairsModule_exists_of_ker
   let P := compatiblePairsModule f g h k comm X
   change ModuleCat.of T (T ⊗[R] P) ⟶ X.snd at c
   have hcs : Function.Surjective c := compatiblePairs_snd_surjective f g h k comm hk X c hc
-  have hct : ∀ (t : T) (p : P), c (t ⊗ₜ[R] p) = t • p.1.2 :=
+  have hct : ∀ (t : T) (p : P), c (t ⊗ₜ[R] p) = t • p.val.2 :=
     compatiblePairs_snd_tmul f g h k comm X c hc
   obtain ⟨z, rfl⟩ := hcs m
   induction z using TensorProduct.inductionOn with
   | tmul a p =>
     obtain ⟨r, hrS, hrT⟩ := hker (t * a) (by simp [ht])
     refine ⟨r • p, ?_, ?_, ?_⟩
-    · change f r • p.1.1 = 0
+    · change f r • p.val.1 = 0
       rw [hrS, zero_smul]
-    · change g r • p.1.2 = t • c (a ⊗ₜ[R] p)
+    · change g r • p.val.2 = t • c (a ⊗ₜ[R] p)
       rw [hrT, hct, mul_smul]
     · rw [one_tmul_smul_eq, hrS]
       simp
@@ -284,9 +284,9 @@ public lemma compatiblePairsModule_exists_of_ker
     obtain ⟨p, hp0, hp1, hp2⟩ := hx
     obtain ⟨q, hq0, hq1, hq2⟩ := hy
     refine ⟨p + q, ?_, ?_, ?_⟩
-    · change p.1.1 + q.1.1 = 0
+    · change p.val.1 + q.val.1 = 0
       rw [hp0, hq0, add_zero]
-    · change p.1.2 + q.1.2 = t • c (x + y)
+    · change p.val.2 + q.val.2 = t • c (x + y)
       rw [hp1, hq1, map_add, smul_add]
     · rw [TensorProduct.tmul_add, hp2, hq2, add_zero]
 
@@ -301,35 +301,35 @@ public lemma compatiblePairsModule_tmul_eq_zero_of_fst_eq_zero
       (ModuleCat.extendScalars.{u, u, u} k))
     (hkill : ∀ t : T, k t = 0 → ∀ m : X.snd,
       ∃ p : compatiblePairsModule f g h k comm X,
-        p.1.1 = 0 ∧ p.1.2 = t • m ∧ (1 : S) ⊗ₜ[R,f] p = 0)
-    (p : compatiblePairsModule f g h k comm X) (hp0 : p.1.1 = 0) :
+        p.val.1 = 0 ∧ p.val.2 = t • m ∧ (1 : S) ⊗ₜ[R,f] p = 0)
+    (p : compatiblePairsModule f g h k comm X) (hp0 : p.val.1 = 0) :
     (1 : S) ⊗ₜ[R,f] p = 0 := by
   let : Module R S := Module.compHom S f
   let : Module T U := Module.compHom U k
   let P := compatiblePairsModule f g h k comm X
   let kl : T →ₗ[T] U := tensorRingMapLinear (RingHom.id T) k
-  have hz : (LinearMap.rTensor X.snd kl) ((1 : T) ⊗ₜ[T] p.1.2) = 0 := by
+  have hz : (LinearMap.rTensor X.snd kl) ((1 : T) ⊗ₜ[T] p.val.2) = 0 := by
     rw [LinearMap.rTensor_tmul]
-    change k 1 ⊗ₜ[T] p.1.2 = 0
-    rw [map_one, ← p.2, hp0, TensorProduct.tmul_zero, map_zero]
+    change k 1 ⊗ₜ[T] p.val.2 = 0
+    rw [map_one, ← p.property, hp0, TensorProduct.tmul_zero, map_zero]
   obtain ⟨w, hw⟩ := (rTensor_exact X.snd (LinearMap.exact_subtype_ker_map kl) hk _).mp hz
   have hl : ∀ w : (LinearMap.ker kl) ⊗[T] X.snd,
-      ∃ q : P, q.1.1 = 0 ∧
-        q.1.2 = (TensorProduct.lid T X.snd)
+      ∃ q : P, q.val.1 = 0 ∧
+        q.val.2 = (TensorProduct.lid T X.snd)
           ((LinearMap.rTensor X.snd (LinearMap.ker kl).subtype) w) ∧
         (1 : S) ⊗ₜ[R] q = 0 := by
     intro w
     induction w using TensorProduct.inductionOn with
     | tmul t m =>
       simpa only [LinearMap.rTensor_tmul, Submodule.subtype_apply,
-        TensorProduct.lid_tmul] using hkill t.1 t.2 m
+        TensorProduct.lid_tmul] using hkill t.val t.property m
     | add x y hx hy =>
       obtain ⟨p, hp0, hp1, hp2⟩ := hx
       obtain ⟨q, hq0, hq1, hq2⟩ := hy
       refine ⟨p + q, ?_, ?_, ?_⟩
-      · change p.1.1 + q.1.1 = 0
+      · change p.val.1 + q.val.1 = 0
         rw [hp0, hq0, add_zero]
-      · change p.1.2 + q.1.2 = _
+      · change p.val.2 + q.val.2 = _
         rw [hp1, hq1, map_add, map_add]
       · rw [TensorProduct.tmul_add, hp2, hq2, add_zero]
   obtain ⟨q, hq0, hq1, hq2⟩ := hl w
@@ -350,8 +350,8 @@ private lemma compatiblePairs_fst_bijective_snd_surjective
       (compatiblePairsModule f g h k comm X) ⟶ X.fst)
     (c : (ModuleCat.extendScalars g).obj
       (compatiblePairsModule f g h k comm X) ⟶ X.snd)
-    (hb : ∀ p, b ((1 : S) ⊗ₜ[R,f] p) = p.1.1)
-    (hc : ∀ p, c ((1 : T) ⊗ₜ[R,g] p) = p.1.2) :
+    (hb : ∀ p, b ((1 : S) ⊗ₜ[R,f] p) = p.val.1)
+    (hc : ∀ p, c ((1 : T) ⊗ₜ[R,g] p) = p.val.2) :
     Function.Bijective b ∧ Function.Surjective c := by
   refine ⟨⟨(injective_iff_map_eq_zero b.hom).mpr fun z hz => ?_, fun n => ?_⟩,
     compatiblePairs_snd_surjective f g h k comm hk X c hc⟩
@@ -372,8 +372,8 @@ private lemma compatiblePairs_morphism_isIso
       (ModuleCat.extendScalars.{u, u, u} k))
     (d : (extensionOfScalarsToPullback f g h k comm).obj
       (compatiblePairsModule f g h k comm X) ⟶ X)
-    (hb : ∀ p, d.fst ((1 : S) ⊗ₜ[R,f] p) = p.1.1)
-    (hc : ∀ p, d.snd ((1 : T) ⊗ₜ[R,g] p) = p.1.2) : IsIso d := by
+    (hb : ∀ p, d.fst ((1 : S) ⊗ₜ[R,f] p) = p.val.1)
+    (hc : ∀ p, d.snd ((1 : T) ⊗ₜ[R,g] p) = p.val.2) : IsIso d := by
   obtain ⟨hbj, hcs⟩ := compatiblePairs_fst_bijective_snd_surjective f g h k comm hf hk hker X
     d.fst d.snd hb hc
   have : IsIso d.fst := (ConcreteCategory.isIso_iff_bijective _).mpr hbj
@@ -403,9 +403,9 @@ private lemma compatiblePairs_morphism_isIso
     (fun _ => rfl) z hzker
   have hp0 : p = 0 := by
     refine Subtype.ext (Prod.ext ?_ ?_)
-    · change p.1.1 = 0
+    · change p.val.1 = 0
       rw [← hb, hpS, map_zero]
-    · change p.1.2 = 0
+    · change p.val.2 = 0
       rw [← hc, hpT]
       exact hz
   rw [← hpT, hp0, TensorProduct.tmul_zero]
@@ -429,10 +429,10 @@ public theorem compatiblePairsRightAdjoint_counit_isIso_of_surjective
       (e : ∀ X, F.obj X ≃ CompatiblePairs toBase surjection X)
       (adj : extensionOfScalarsToPullback toB toA' toBase surjection comm ⊣ F),
       (∀ (L : ModuleCat.{u} B') (X) (h : L ⟶ F.obj X) (l : L),
-          (e X (h l)).1.1 =
+          (e X (h l)).val.1 =
               ((adj.homEquiv L X).symm h).fst
                 ((1 : B) ⊗ₜ[B',toB] l) ∧
-            (e X (h l)).1.2 =
+            (e X (h l)).val.2 =
               ((adj.homEquiv L X).symm h).snd
                 ((1 : A') ⊗ₜ[B',toA'] l)) ∧
         IsIso adj.counit := by
@@ -440,7 +440,7 @@ public theorem compatiblePairsRightAdjoint_counit_isIso_of_surjective
       ∃ r : B', toB r = b ∧ toA' r = a := by
     intro b a ha
     obtain ⟨r, hr⟩ := hp ⟨(b, a), ha⟩
-    exact ⟨r, congrArg (fun x => x.1.1) hr, congrArg (fun x => x.1.2) hr⟩
+    exact ⟨r, congrArg (fun x => x.val.1) hr, congrArg (fun x => x.val.2) hr⟩
   have hf : Function.Surjective toB := by
     intro b
     obtain ⟨a, ha⟩ := hs (toBase b)
@@ -456,8 +456,8 @@ public theorem compatiblePairsRightAdjoint_counit_isIso_of_surjective
   let P := compatiblePairsModule toB toA' toBase surjection comm X
   let i : F.obj X ≅ P := (e X).toModuleIso
   let d : E.obj P ⟶ X := E.map i.inv ≫ adj.counit.app X
-  have hd : ∀ p : P, d.fst ((1 : B) ⊗ₜ[B',toB] p) = p.1.1 ∧
-      d.snd ((1 : A') ⊗ₜ[B',toA'] p) = p.1.2 := by
+  have hd : ∀ p : P, d.fst ((1 : B) ⊗ₜ[B',toB] p) = p.val.1 ∧
+      d.snd ((1 : A') ⊗ₜ[B',toA'] p) = p.val.2 := by
     intro p
     have hh := hformula (F.obj X) X (𝟙 _) ((e X).symm p)
     rw [adj.homEquiv_symm_id] at hh
@@ -493,10 +493,10 @@ public theorem compatiblePairsRightAdjoint_counit_isIso
       (e : ∀ X, F.obj X ≃ CompatiblePairs toBase surjection X)
       (adj : extensionOfScalarsToPullback toB toA' toBase surjection comm ⊣ F),
       (∀ (L : ModuleCat.{u} s.fibreProduct) (X) (h : L ⟶ F.obj X) (l : L),
-          (e X (h l)).1.1 =
+          (e X (h l)).val.1 =
               ((adj.homEquiv L X).symm h).fst
                 ((1 : B) ⊗ₜ[s.fibreProduct,toB] l) ∧
-            (e X (h l)).1.2 =
+            (e X (h l)).val.2 =
               ((adj.homEquiv L X).symm h).snd
                 ((1 : A') ⊗ₜ[s.fibreProduct,toA'] l)) ∧
         IsIso adj.counit := by

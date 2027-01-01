@@ -77,7 +77,7 @@ theorem coeff_divXLinear_pow_apply (j : ℕ) (p : k[X]) (i : ℕ) :
   induction j generalizing i with
   | zero => simp
   | succ j ih =>
-    rw [pow_succ', Module.End.mul_apply, divXLinear_apply, coeff_divX, ih]
+    rw [pow_succ', mul_apply_eq_comp, divXLinear_apply, coeff_divX, ih]
     congr 1
     omega
 
@@ -88,7 +88,8 @@ theorem coeff_aeval_divXLinear_apply (p m : k[X]) {N : ℕ} (hN : p.natDegree < 
       ∑ j ∈ Finset.range N, p.coeff j * m.coeff (i + j) := by
   rw [aeval_eq_sum_range' hN, LinearMap.sum_apply, finsetSum_coeff]
   refine Finset.sum_congr rfl fun j _ => ?_
-  rw [LinearMap.smul_apply, coeff_smul, coeff_divXLinear_pow_apply, smul_eq_mul]
+  rw [LinearMap.smul_apply, AddMonoidAlgebra.coeff_smul_apply, coeff_divXLinear_pow_apply,
+    smul_eq_mul]
 
 /-- **`p(divX) tⁿ` determines the coefficients of `p` up to degree `n`**: its coefficient in
 degree `n - i` is the coefficient of `p` in degree `i`. -/

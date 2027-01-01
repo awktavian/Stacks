@@ -64,7 +64,7 @@ namespace Stacks.FormsTrace
 section Chart
 
 variable {X Y : Scheme.{u}} (f : Y ⟶ X) (U : X.affineOpens) (V : Y.affineOpens)
-  (hVU : V.1 ≤ f ⁻¹ᵁ U.1)
+  (hVU : V.val ≤ f ⁻¹ᵁ U.val)
 
 attribute [local instance] Scheme.Hom.isQuasicoherent_relativeDifferentialForms
 
@@ -87,34 +87,35 @@ over `V` of the glued maps `Scheme.Hom.chartGarelMaps`, read as `B`-linear maps
 `Ω^p_B → ⋀^p_B(B ⊗_A Ω_A) ⊗_B det(NL_{B/A})`. -/
 def twistedChartMap (hf : Syntomic f) [LocallyQuasiFinite f] (p : ℕ) :=
   letI := (f.appLE U V hVU).hom.toAlgebra
-  (TensorProduct.congr (Scheme.pullbackFormsSectionsEquiv V.2 f U.2 hVU p)
+  (TensorProduct.congr (Scheme.pullbackFormsSectionsEquiv V.property f U.property hVU p)
       (f.detNLSectionsEquiv hf (affineChart f U V hVU))).toLinearMap ∘ₗ
-    (f.twistedSectionsEquiv V.2 (f.detNL hf) p).toLinearMap ∘ₗ
-      Scheme.Modules.sectionsLinearMap (f.chartGarelMaps hf p) V.1 ∘ₗ
-    (Scheme.absoluteFormsSectionsEquiv Y V.2 p).symm.toLinearMap
+    (f.twistedSectionsEquiv V.property (f.detNL hf) p).toLinearMap ∘ₗ
+      Scheme.Modules.sectionsLinearMap (f.chartGarelMaps hf p) V.val ∘ₗ
+    (Scheme.absoluteFormsSectionsEquiv Y V.property p).symm.toLinearMap
 
 /-- `twistedChartMap` carries the image of a pulled back form `ζ` to `ζ ⊗ δ(NL_{B/A})`, read
 through `Γ(f^*Ω^p_{X/ℤ}, V) ≃ ⋀^p_B(B ⊗_A Ω_A)`. -/
 theorem twistedChartMap_pullback (hf : Syntomic f) [LocallyQuasiFinite f] (p : ℕ)
-    (ζ : Γ(f.pullbackForms p, V.1)) :
+    (ζ : Γ(f.pullbackForms p, V.val)) :
     letI := (f.appLE U V hVU).hom.toAlgebra
     twistedChartMap f U V hVU hf p
-        (exteriorPower.map p (KaehlerDifferential.mapBaseChange ℤ Γ(X, U.1) Γ(Y, V.1))
-          (Scheme.pullbackFormsSectionsEquiv V.2 f U.2 hVU p ζ)) =
-      Scheme.pullbackFormsSectionsEquiv V.2 f U.2 hVU p ζ ⊗ₜ
+        (exteriorPower.map p (KaehlerDifferential.mapBaseChange ℤ Γ(X, U.val) Γ(Y, V.val))
+          (Scheme.pullbackFormsSectionsEquiv V.property f U.property hVU p ζ)) =
+      Scheme.pullbackFormsSectionsEquiv V.property f U.property hVU p ζ ⊗ₜ
         f.deltaNLChart hf (affineChart f U V hVU) := by
   have hA := (LinearEquiv.symm_apply_eq _).mpr
-      (Scheme.absoluteFormsSectionsEquiv_absoluteFormsMap V.2 f U.2 hVU p ζ).symm
+      (Scheme.absoluteFormsSectionsEquiv_absoluteFormsMap V.property f U.property hVU p ζ).symm
   have hB := sectionsLinearMap_garelMaps_absoluteFormsMap f (f.chartGarelMaps_isNormalized hf)
-    (f.chartGarelMaps_isMultiplicative hf) p V.1 ζ
-  have hC := (congrArg (f.twistedSectionsEquiv V.2 (f.detNL hf) p)
-    (f.twistedSectionsEquiv_symm_tmul V.2 (f.detNL hf) p ζ
+    (f.chartGarelMaps_isMultiplicative hf) p V.val ζ
+  have hC := (congrArg (f.twistedSectionsEquiv V.property (f.detNL hf) p)
+    (f.twistedSectionsEquiv_symm_tmul V.property (f.detNL hf) p ζ
       ((f.detNL hf).val.map (homOfLE le_top).op (f.deltaNL hf))).symm).trans
-    ((f.twistedSectionsEquiv V.2 (f.detNL hf) p).apply_symm_apply _)
-  have hD := (TensorProduct.congr_tmul (Scheme.pullbackFormsSectionsEquiv V.2 f U.2 hVU p)
+    ((f.twistedSectionsEquiv V.property (f.detNL hf) p).apply_symm_apply _)
+  have hD :=
+    (TensorProduct.congr_tmul (Scheme.pullbackFormsSectionsEquiv V.property f U.property hVU p)
       (f.detNLSectionsEquiv hf (affineChart f U V hVU)) ζ
       ((f.detNL hf).val.map (homOfLE le_top).op (f.deltaNL hf))).trans
-    (congrArg (Scheme.pullbackFormsSectionsEquiv V.2 f U.2 hVU p ζ ⊗ₜ ·)
+    (congrArg (Scheme.pullbackFormsSectionsEquiv V.property f U.property hVU p ζ ⊗ₜ ·)
       (f.detNLSectionsEquiv_deltaNL hf (affineChart f U V hVU)))
   simp only [twistedChartMap, LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_coe]
   simp only [hA, hB, hC, hD]
@@ -126,26 +127,26 @@ section Tate
 open AlgebraicGeometry.TateMap
 
 variable {X Y : Scheme.{u}} [IsLocallyNoetherian X] (f : Y ⟶ X) (hf : IsQuasiFiniteSyntomic f)
-  (U : X.affineOpens) (V : Y.affineOpens) (hVU : V.1 ≤ f ⁻¹ᵁ U.1)
+  (U : X.affineOpens) (V : Y.affineOpens) (hVU : V.val ≤ f ⁻¹ᵁ U.val)
 
 /-- **The Tate map on an affine chart carries `δ(NL_{B/A})` to `τ_{B/A}`**: the chart value
 of `AlgebraicGeometry.TateMap.tateIso` (Proposition 0FKD) on `(U, V)`, for any finite-open
 factorization computing `ω_{B/A}`, carries `δ(NL_{B/A})` to the trace element. -/
 theorem chartValue_tateIso_deltaNL
-    (F : letI : Algebra Γ(X, U.1) Γ(Y, V.1) := (f.appLE U.1 V.1 hVU).hom.toAlgebra
-      Stacks.Discriminant.FiniteOpenFactorization.{u, u, u} Γ(X, U.1) Γ(Y, V.1)) :
-    letI : Algebra Γ(X, U.1) Γ(Y, V.1) := (f.appLE U.1 V.1 hVU).hom.toAlgebra
+    (F : letI : Algebra Γ(X, U.val) Γ(Y, V.val) := (f.appLE U.val V.val hVU).hom.toAlgebra
+      Stacks.Discriminant.FiniteOpenFactorization.{u, u, u} Γ(X, U.val) Γ(Y, V.val)) :
+    letI : Algebra Γ(X, U.val) Γ(Y, V.val) := (f.appLE U.val V.val hVU).hom.toAlgebra
     haveI := algebra_syntomic_appLE hf.2 U V hVU
     haveI := AlgebraicGeometry.quasiFinite_appLE hf.1 U V hVU
-    haveI : IsNoetherianRing Γ(X, U.1) := IsLocallyNoetherian.component_noetherian U
-    haveI : Module.Flat Γ(X, U.1) Γ(Y, V.1) :=
+    haveI : IsNoetherianRing Γ(X, U.val) := IsLocallyNoetherian.component_noetherian U
+    haveI : Module.Flat Γ(X, U.val) Γ(Y, V.val) :=
       haveI : Flat f := AlgebraicGeometry.flat hf.2
-      RingHom.flat_algebraMap_iff.mp (f.flat_appLE U.2 V.2 hVU)
-    haveI : Module.FinitePresentation Γ(X, U.1) F.middle :=
+      RingHom.flat_algebraMap_iff.mp (f.flat_appLE U.property V.property hVU)
+    haveI : Module.FinitePresentation Γ(X, U.val) F.middle :=
       Module.finitePresentation_of_finite _ _
-    chartValue (tateIso f hf) U V hVU F (Stacks.TateMap.deltaNL Γ(X, U.1) Γ(Y, V.1)) =
+    chartValue (tateIso f hf) U V hVU F (Stacks.TateMap.deltaNL Γ(X, U.val) Γ(Y, V.val)) =
       Stacks.Discriminant.dualizingModule.traceCandidate F := by
-  let : Algebra Γ(X, U.1) Γ(Y, V.1) := (f.appLE U.1 V.1 hVU).hom.toAlgebra
+  let : Algebra Γ(X, U.val) Γ(Y, V.val) := (f.appLE U.val V.val hVU).hom.toAlgebra
   have := algebra_syntomic_appLE hf.2 U V hVU
   have := AlgebraicGeometry.quasiFinite_appLE hf.1 U V hVU
   have := isLocallyNoetherian_source f hf
@@ -153,7 +154,7 @@ theorem chartValue_tateIso_deltaNL
   have : Flat f := AlgebraicGeometry.flat hf.2
   have h1 := (LinearEquiv.symm_apply_eq _).mpr (detNLChartEquiv_deltaNL f hf U V hVU).symm
   have h2 := Stacks.AlgebraicGeometry.ModuleLimits.Hom_app_presheaf_map (tateIso f hf).hom
-    (le_top : V.1 ≤ ⊤) (deltaNL f hf)
+    (le_top : V.val ≤ ⊤) (deltaNL f hf)
   simp only [chartValue, LinearEquiv.trans_apply, sectionsLinearEquiv_of_iso_apply]
   rw [h1, ← h2, tateIso_deltaNL f hf]
   exact Stacks.Discriminant.localEquiv_relativeTraceSection (omegaData f hf) U V hVU F
@@ -168,37 +169,37 @@ Noetherian, `A = Γ(X, U)`, `B = Γ(Y, V)`, there is a `B`-linear map
 `Trace_{B/A}`: the chart value of the Tate map of Proposition 0FKD with `ω_{B/A}` computed by
 `A → B → B`, followed by evaluation; `τ_{B/A}` is `Trace_{B/A}` by Tag 0BT8. -/
 theorem exists_tate_affineChart :
-    letI : Algebra Γ(X, U.1) Γ(Y, V.1) := (f.appLE U.1 V.1 hVU).hom.toAlgebra
+    letI : Algebra Γ(X, U.val) Γ(Y, V.val) := (f.appLE U.val V.val hVU).hom.toAlgebra
     haveI := hf.1
-    ∀ [Module.Finite Γ(X, U.1) Γ(Y, V.1)] [Module.Projective Γ(X, U.1) Γ(Y, V.1)],
-      ∃ u : f.detNLChart hf.2 (affineChart f U V hVU) →ₗ[Γ(Y, V.1)]
-          Module.Dual Γ(X, U.1) Γ(Y, V.1),
-        u (f.deltaNLChart hf.2 (affineChart f U V hVU)) = trace Γ(X, U.1) Γ(Y, V.1) := by
-  let : Algebra Γ(X, U.1) Γ(Y, V.1) := (f.appLE U.1 V.1 hVU).hom.toAlgebra
+    ∀ [Module.Finite Γ(X, U.val) Γ(Y, V.val)] [Module.Projective Γ(X, U.val) Γ(Y, V.val)],
+      ∃ u : f.detNLChart hf.2 (affineChart f U V hVU) →ₗ[Γ(Y, V.val)]
+          Module.Dual Γ(X, U.val) Γ(Y, V.val),
+        u (f.deltaNLChart hf.2 (affineChart f U V hVU)) = trace Γ(X, U.val) Γ(Y, V.val) := by
+  let : Algebra Γ(X, U.val) Γ(Y, V.val) := (f.appLE U.val V.val hVU).hom.toAlgebra
   have := hf.1
   intro _ _
   have := algebra_syntomic_appLE hf.2 U V hVU
   have := AlgebraicGeometry.quasiFinite_appLE hf.1 U V hVU
-  have : IsNoetherianRing Γ(X, U.1) := IsLocallyNoetherian.component_noetherian U
-  have : IsNoetherianRing Γ(Y, V.1) :=
+  have : IsNoetherianRing Γ(X, U.val) := IsLocallyNoetherian.component_noetherian U
+  have : IsNoetherianRing Γ(Y, V.val) :=
     have := isLocallyNoetherian_source f hf
     IsLocallyNoetherian.component_noetherian V
-  have : Module.FinitePresentation Γ(X, U.1) Γ(Y, V.1) :=
+  have : Module.FinitePresentation Γ(X, U.val) Γ(Y, V.val) :=
     Module.finitePresentation_of_finite _ _
   have hT := chartValue_tateIso_deltaNL f hf U V hVU
-    (Stacks.Discriminant.selfFactorization Γ(X, U.1) Γ(Y, V.1))
+    (Stacks.Discriminant.selfFactorization Γ(X, U.val) Γ(Y, V.val))
   have hτ := (Stacks.Discriminant.isTraceElement_iff_eq_traceCandidate
-    (Stacks.Discriminant.selfFactorization Γ(X, U.1) Γ(Y, V.1)) _).mp
+    (Stacks.Discriminant.selfFactorization Γ(X, U.val) Γ(Y, V.val)) _).mp
     (Stacks.Discriminant.isTraceElement_finiteFlatTraceElement.{u, u, u, u, u}
-      Γ(X, U.1) Γ(Y, V.1))
-  refine ⟨(Stacks.Discriminant.selfFactorizationDualEquiv (A := Γ(X, U.1))
-      (B := Γ(Y, V.1))).toLinearMap ∘ₗ
+      Γ(X, U.val) Γ(Y, V.val))
+  refine ⟨(Stacks.Discriminant.selfFactorizationDualEquiv (A := Γ(X, U.val))
+      (B := Γ(Y, V.val))).toLinearMap ∘ₗ
       (chartValue (tateIso f hf) U V hVU
-        (Stacks.Discriminant.selfFactorization Γ(X, U.1) Γ(Y, V.1))).toLinearMap ∘ₗ
-      detNLToTate Γ(X, U.1) Γ(Y, V.1), ?_⟩
+        (Stacks.Discriminant.selfFactorization Γ(X, U.val) Γ(Y, V.val))).toLinearMap ∘ₗ
+      detNLToTate Γ(X, U.val) Γ(Y, V.val), ?_⟩
   simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_coe,
     detNLToTate_deltaNL, hT, ← hτ]
-  exact selfFactorizationDualEquiv_finiteFlatTraceElement_eq_trace Γ(X, U.1) Γ(Y, V.1)
+  exact selfFactorizationDualEquiv_finiteFlatTraceElement_eq_trace Γ(X, U.val) Γ(Y, V.val)
 
 include hf in
 /-- **Condition (1) of Lemma 0FLB on a finite projective affine chart.** Let `f : Y ⟶ X` be
@@ -207,17 +208,18 @@ locally quasi-finite syntomic with `X` locally Noetherian, and `(U, V)` an affin
 satisfying condition (1) of Lemma 0FLB: they are built from the maps of Lemma 0FLA on the chart,
 the Tate map of Proposition 0FKD on the chart and `ω_{B/A} = Hom_A(B, A)` (Tag 0BT8). -/
 theorem exists_isFormsTrace_affineChart :
-    letI : Algebra Γ(X, U.1) Γ(Y, V.1) := (f.appLE U.1 V.1 hVU).hom.toAlgebra
-    ∀ [Module.Finite Γ(X, U.1) Γ(Y, V.1)] [Module.Projective Γ(X, U.1) Γ(Y, V.1)],
-      ∃ Θ : ∀ p : ℕ, ⋀[Γ(Y, V.1)]^p Ω[Γ(Y, V.1)⁄ℤ] →ₗ[Γ(X, U.1)] ⋀[Γ(X, U.1)]^p Ω[Γ(X, U.1)⁄ℤ],
-        IsFormsTrace Γ(X, U.1) Γ(Y, V.1) Θ := by
+    letI : Algebra Γ(X, U.val) Γ(Y, V.val) := (f.appLE U.val V.val hVU).hom.toAlgebra
+    ∀ [Module.Finite Γ(X, U.val) Γ(Y, V.val)] [Module.Projective Γ(X, U.val) Γ(Y, V.val)],
+      ∃ Θ : ∀ p : ℕ, ⋀[Γ(Y, V.val)]^p Ω[Γ(Y, V.val)⁄ℤ] →ₗ[Γ(X, U.val)] ⋀[Γ(X, U.val)]^p Ω[Γ(X,
+          U.val)⁄ℤ],
+        IsFormsTrace Γ(X, U.val) Γ(Y, V.val) Θ := by
   intro _ _
   have := hf.1
   obtain ⟨u, hu⟩ := exists_tate_affineChart f hf U V hVU
-  exact @exists_isFormsTrace_of_twisted _ _ _ _ (f.appLE U.1 V.1 hVU).hom.toAlgebra _ _ _ _ _
+  exact @exists_isFormsTrace_of_twisted _ _ _ _ (f.appLE U.val V.val hVU).hom.toAlgebra _ _ _ _ _
     (twistedChartMap f U V hVU hf.2) (f.deltaNLChart hf.2 (affineChart f U V hVU)) _
-    (fun p => Scheme.pullbackFormsSectionsEquiv V.2 f U.2 hVU p)
-    (fun p => (Scheme.pullbackFormsSectionsEquiv V.2 f U.2 hVU p).surjective)
+    (fun p => Scheme.pullbackFormsSectionsEquiv V.property f U.property hVU p)
+    (fun p => (Scheme.pullbackFormsSectionsEquiv V.property f U.property hVU p).surjective)
     (twistedChartMap_pullback f U V hVU hf.2) u hu
 
 end Tate
@@ -236,33 +238,33 @@ theorem exists_isFormsTrace_of_isNoetherianRing (A B : Type u) [CommRing A] [Com
   set f : Spec (.of B) ⟶ Spec (.of A) := Spec.map (CommRingCat.ofHom (algebraMap A B))
   let U : (Spec (.of A)).affineOpens := ⟨⊤, isAffineOpen_top _⟩
   let V : (Spec (.of B)).affineOpens := ⟨⊤, isAffineOpen_top _⟩
-  have hVU : V.1 ≤ f ⁻¹ᵁ U.1 := fun _ _ => trivial
-  let eA : A ≃+* Γ(Spec (.of A), U.1) :=
+  have hVU : V.val ≤ f ⁻¹ᵁ U.val := fun _ _ => trivial
+  let eA : A ≃+* Γ(Spec (.of A), U.val) :=
     (Scheme.ΓSpecIso (.of A)).commRingCatIsoToRingEquiv.symm
-  let eB : B ≃+* Γ(Spec (.of B), V.1) :=
+  let eB : B ≃+* Γ(Spec (.of B), V.val) :=
     (Scheme.ΓSpecIso (.of B)).commRingCatIsoToRingEquiv.symm
-  have h : ∀ a, eB (algebraMap A B a) = (f.appLE U.1 V.1 hVU).hom (eA a) := fun a => by
-    rw [show f.appLE U.1 V.1 hVU = f.appTop from f.appLE_eq_app]
+  have h : ∀ a, eB (algebraMap A B a) = (f.appLE U.val V.val hVU).hom (eA a) := fun a => by
+    rw [show f.appLE U.val V.val hVU = f.appTop from f.appLE_eq_app]
     exact congrArg (fun g => g.hom a)
       (Scheme.ΓSpecIso_inv_naturality (CommRingCat.ofHom (algebraMap A B)))
-  have hfin : let := (f.appLE U.1 V.1 hVU).hom.toAlgebra
-      Module.Finite Γ(Spec (.of A), U.1) Γ(Spec (.of B), V.1) := by
-    let := (f.appLE U.1 V.1 hVU).hom.toAlgebra
+  have hfin : let := (f.appLE U.val V.val hVU).hom.toAlgebra
+      Module.Finite Γ(Spec (.of A), U.val) Γ(Spec (.of B), V.val) := by
+    let := (f.appLE U.val V.val hVU).hom.toAlgebra
     exact Module.Finite.of_equiv_equiv eA eB (RingHom.ext fun a => (h a).symm)
-  have hproj : let := (f.appLE U.1 V.1 hVU).hom.toAlgebra
-      Module.Projective Γ(Spec (.of A), U.1) Γ(Spec (.of B), V.1) := by
-    let := (f.appLE U.1 V.1 hVU).hom.toAlgebra
+  have hproj : let := (f.appLE U.val V.val hVU).hom.toAlgebra
+      Module.Projective Γ(Spec (.of A), U.val) Γ(Spec (.of B), V.val) := by
+    let := (f.appLE U.val V.val hVU).hom.toAlgebra
     have : Flat f := AlgebraicGeometry.flat hf.2
-    have : Module.Flat Γ(Spec (.of A), U.1) Γ(Spec (.of B), V.1) :=
-      RingHom.flat_algebraMap_iff.mp (f.flat_appLE U.2 V.2 hVU)
-    have : IsNoetherianRing Γ(Spec (.of A), U.1) :=
+    have : Module.Flat Γ(Spec (.of A), U.val) Γ(Spec (.of B), V.val) :=
+      RingHom.flat_algebraMap_iff.mp (f.flat_appLE U.property V.property hVU)
+    have : IsNoetherianRing Γ(Spec (.of A), U.val) :=
       IsLocallyNoetherian.component_noetherian U
     have := hfin
-    have : Module.FinitePresentation Γ(Spec (.of A), U.1) Γ(Spec (.of B), V.1) :=
+    have : Module.FinitePresentation Γ(Spec (.of A), U.val) Γ(Spec (.of B), V.val) :=
       Module.finitePresentation_of_finite _ _
     exact Module.Flat.projective_of_finitePresentation
   exact @exists_isFormsTrace_of_ringEquiv _ _ _ _ _ _ _ _ _
-    (f.appLE U.1 V.1 hVU).hom.toAlgebra eA eB h _ _ hfin hproj
+    (f.appLE U.val V.val hVU).hom.toAlgebra eA eB h _ _ hfin hproj
     (@exists_isFormsTrace_affineChart _ _ _ f hf U V hVU hfin hproj)
 
 end Stacks.FormsTrace

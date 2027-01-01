@@ -471,7 +471,7 @@ Under flatness it is the underlying map of the Mathlib iso
   (via `Algebra.Extension.toBaseChange_toRingHom` + `RingHom.algebraMap_toAlgebra`,
   with `letI := Algebra.Extension.algebraBaseChange P R'`);
 - `hbk : Function.Bijective (((P.toBaseChange R').mapKer halg).liftBaseChange (P.baseChange).Ring)`
-  reuses `statement1_kerEquiv`: `subtype ∘ₗ Hm = kerMapPrime` (via `LinearMap.liftBaseChange_comp`,
+  reuses `statement1_kerEquiv`: `subtype ∘ₗ Hm = kerMapPrime` (via `LinearMap.comp_liftBaseChange`,
   `Algebra.Extension.Hom.mapKer`, `toBaseChange_toRingHom`), so `Hm`'s bijectivity transfers
   from `kerMapPrime`'s (range = I', injective).
 
@@ -493,7 +493,7 @@ theorem cotComparison1_bijective [Module.Flat R R'] (P : Algebra.Extension R S) 
     set Hm := LinearMap.liftBaseChange (P.baseChange (T := R')).Ring
         ((P.toBaseChange R').mapKer halg) with hHm
     have hsub : (P.baseChange (T := R')).ker.subtype ∘ₗ Hm = kerMapPrime R' P := by
-      rw [hHm, LinearMap.liftBaseChange_comp]
+      rw [hHm, LinearMap.comp_liftBaseChange]
       congr 1
     have hkmInj : Function.Injective (kerMapPrime R' P) := by
       rw [← hek]
@@ -1514,8 +1514,10 @@ The display records the commutative square of commutative unital rings
     │        │
     R ─────▶ R'
 
-used to compare the naive cotangent complexes of `S/R` and `S'/R'`. It introduces no
-object beyond the square itself, so it carries no separate Lean statement.
+used to compare the naive cotangent complexes of `S/R` and `S'/R'`. The square is
+`Stacks.NaiveCotangent.RingSquare`, and the functoriality of the naive cotangent complex in it is
+`Algebra.Generators.naiveCotangentComplex_functorial`, both in
+`StacksFrontier.RingTheory.NaiveCotangent.Functoriality`.
 -/
 
 @[expose] public section

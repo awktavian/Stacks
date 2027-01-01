@@ -62,7 +62,8 @@ public theorem Ideal.le_of_le_sup_pow {R : Type*} [CommRing R] [IsNoetherianRing
     (L : Ideal R) [IsAdicComplete L R] {K J : Ideal R} (h : ∀ n : ℕ, J ≤ K ⊔ L ^ n) :
     J ≤ K := by
   refine le_trans (le_iInf fun n => ?_)
-    (submodule_iInf_sup_pow_smul_le L (IsAdicComplete.le_jacobson_bot L) (K : Submodule R R))
+    (submodule_iInf_sup_pow_smul_le L ((IsAdicComplete.le_jacobson L).trans Ideal.jacobson_bot.ge)
+      (K : Submodule R R))
   have hpow : L ^ n • (⊤ : Submodule R R) = (L ^ n : Ideal R) := by
     rw [← Ideal.one_eq_top, Ideal.smul_eq_mul, mul_one]
   rw [hpow]

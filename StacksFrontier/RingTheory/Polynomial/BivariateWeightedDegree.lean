@@ -93,7 +93,7 @@ theorem C {a : R[X]} (ha : a.natDegree ≤ n) : WeightedDegreeLE w n (C a : R[X]
 `n`. -/
 theorem smul (hg : WeightedDegreeLE w n g) (c : R) : WeightedDegreeLE w n (c • g) := by
   intro j hj
-  rw [coeff_smul] at hj ⊢
+  rw [AddMonoidAlgebra.coeff_smul_apply] at hj ⊢
   exact (Nat.add_le_add_right (natDegree_smul_le c _) _).trans (hg j fun h => by simp [h] at hj)
 
 /-- A finite sum of polynomials of weighted degree at most `n` has weighted degree at most `n`. -/
@@ -227,8 +227,9 @@ theorem eq_zero_of_sum_smul_monomialXY_eq_zero {K : Type*} [Field K] {s : Finset
     {c : ℕ × ℕ → K} (h : ∑ ij ∈ s, c ij • (monomialXY ij : K[X][Y]) = 0) {ij : ℕ × ℕ}
     (hij : ij ∈ s) : c ij = 0 := by
   have := congrArg (fun g : K[X][Y] => (g.coeff ij.2).coeff ij.1) h
-  simp only [finsetSum_coeff, coeff_smul, smul_eq_mul, coeff_coeff_monomialXY, mul_ite,
-    mul_one, mul_zero, Finset.sum_ite_eq', Polynomial.coeff_zero, Prod.mk.eta] at this
+  simp only [finsetSum_coeff, AddMonoidAlgebra.coeff_smul_apply, smul_eq_mul,
+    coeff_coeff_monomialXY, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq', Polynomial.coeff_zero,
+    Prod.mk.eta] at this
   simpa [hij] using this
 
 /-- A polynomial of `Y`-degree `< m` whose coefficients all have degree `≤ N` lies in the span of

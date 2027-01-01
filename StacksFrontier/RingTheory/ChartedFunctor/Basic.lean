@@ -233,7 +233,7 @@ abbrev ChartFib {Q P : BoundedAlg R κ} (π : Q ⟶ P) (ρ₀ : c.C ⟶ P.obj) :
 /-- The chart, from the lifts of a chart point to the sections lying over it. -/
 def chartFibMap {Q P : BoundedAlg R κ} (π : Q ⟶ P) (ρ₀ : c.C ⟶ P.obj) :
     c.ChartFib π ρ₀ → Fib (F := F) π (c.α.app P ρ₀) :=
-  fun ρ => ⟨c.α.app Q ρ.1, by rw [c.map_α, ρ.2]⟩
+  fun ρ => ⟨c.α.app Q ρ.val, by rw [c.map_α, ρ.property]⟩
 
 /-- **The chart identifies lifts with sections**: along a surjection with square-zero kernel,
 the algebra maps `C ⟶ Q` lifting `ρ₀ : C ⟶ P` correspond under the chart to the sections of `F`
@@ -243,10 +243,11 @@ theorem bijective_chartFibMap {Q P : BoundedAlg R κ} (π : Q ⟶ P)
     (hker : RingHom.ker (BoundedAlg.toAlgHom π) ^ 2 = ⊥) (ρ₀ : c.C ⟶ P.obj) :
     Function.Bijective (c.chartFibMap π ρ₀) := by
   refine ⟨fun ρ₁ ρ₂ h => ?_, fun ξ => ?_⟩
-  · obtain ⟨ρ, -, hρ⟩ := c.formallyEtale π hπ hker ρ₀ (c.α.app Q ρ₁.1)
-      (by rw [c.map_α, ρ₁.2])
-    exact Subtype.ext ((hρ _ ⟨ρ₁.2, rfl⟩).trans (hρ _ ⟨ρ₂.2, (congrArg Subtype.val h).symm⟩).symm)
-  · obtain ⟨ρ, ⟨hρ, hρξ⟩, -⟩ := c.formallyEtale π hπ hker ρ₀ ξ.1 ξ.2
+  · obtain ⟨ρ, -, hρ⟩ := c.formallyEtale π hπ hker ρ₀ (c.α.app Q ρ₁.val)
+      (by rw [c.map_α, ρ₁.property])
+    exact Subtype.ext ((hρ _ ⟨ρ₁.property, rfl⟩).trans
+        (hρ _ ⟨ρ₂.property, (congrArg Subtype.val h).symm⟩).symm)
+  · obtain ⟨ρ, ⟨hρ, hρξ⟩, -⟩ := c.formallyEtale π hπ hker ρ₀ ξ.val ξ.property
     exact ⟨⟨ρ, hρ⟩, Subtype.ext hρξ⟩
 
 /-- The chart, as an equivalence between the lifts of a chart point and the sections lying over
@@ -265,23 +266,24 @@ variable {Q P : BoundedAlg R κ} {π : Q ⟶ P} (hπ : IsSqZeroExt π) {x : F.ob
 /-- **The chart lift** of a section lying over a chart point `x = α(ρ₀)`, along a square-zero
 extension: the unique algebra map `C ⟶ Q` over `ρ₀` which the chart sends to it. -/
 noncomputable def chartLift (ξ : Fib (F := F) π x) : c.C ⟶ Q.obj :=
-  ((c.chartFibEquiv π hπ.surjective hπ.sq_eq_bot ρ₀).symm ⟨ξ.1, ξ.2.trans h.symm⟩).1
+  ((c.chartFibEquiv π hπ.surjective hπ.sq_eq_bot ρ₀).symm ⟨ξ.val, ξ.property.trans h.symm⟩).val
 
 variable (ξ : Fib (F := F) π x)
 
 /-- The chart lift of `ξ` lies over `ρ₀`. -/
 lemma chartLift_comp : c.chartLift hπ h ξ ≫ π.hom = ρ₀ :=
-  ((c.chartFibEquiv π hπ.surjective hπ.sq_eq_bot ρ₀).symm ⟨ξ.1, ξ.2.trans h.symm⟩).2
+  ((c.chartFibEquiv π hπ.surjective hπ.sq_eq_bot ρ₀).symm ⟨ξ.val, ξ.property.trans h.symm⟩).property
 
 /-- The chart sends the chart lift of `ξ` to `ξ`. -/
-lemma α_chartLift : c.α.app Q (c.chartLift hπ h ξ) = ξ.1 :=
+lemma α_chartLift : c.α.app Q (c.chartLift hπ h ξ) = ξ.val :=
   congrArg Subtype.val ((c.chartFibEquiv π hπ.surjective hπ.sq_eq_bot ρ₀).apply_symm_apply
-    ⟨ξ.1, ξ.2.trans h.symm⟩)
+    ⟨ξ.val, ξ.property.trans h.symm⟩)
 
 /-- An algebra map over `ρ₀` which the chart sends to `ξ` is the chart lift of `ξ`. -/
-lemma chartLift_eq (σ : c.C ⟶ Q.obj) (hσ : σ ≫ π.hom = ρ₀) (hσξ : c.α.app Q σ = ξ.1) :
+lemma chartLift_eq (σ : c.C ⟶ Q.obj) (hσ : σ ≫ π.hom = ρ₀) (hσξ : c.α.app Q σ = ξ.val) :
     c.chartLift hπ h ξ = σ := by
-  obtain ⟨ρ, -, hρ⟩ := c.formallyEtale π hπ.surjective hπ.sq_eq_bot ρ₀ ξ.1 (ξ.2.trans h.symm)
+  obtain ⟨ρ, -, hρ⟩ :=
+    c.formallyEtale π hπ.surjective hπ.sq_eq_bot ρ₀ ξ.val (ξ.property.trans h.symm)
   exact (hρ _ ⟨c.chartLift_comp hπ h ξ, c.α_chartLift hπ h ξ⟩).trans (hρ σ ⟨hσ, hσξ⟩).symm
 
 /-- Two sections lying over a chart point with the same chart lift are equal. -/
@@ -304,7 +306,7 @@ variable [Fact (ℵ₀ < κ)] {Q₁ Q₂ P : BoundedAlg R κ} (π₁ : Q₁ ⟶ 
 abbrev fibreProd : BoundedAlg R κ :=
   BoundedAlg.of (AlgHom.equalizer ((BoundedAlg.toAlgHom π₁).comp (AlgHom.fst R Q₁.obj Q₂.obj))
     ((BoundedAlg.toAlgHom π₂).comp (AlgHom.snd R Q₁.obj Q₂.obj)))
-    (mk_subtype_lt _ (mk_prod_lt (Fact.out : ℵ₀ < κ).le Q₁.2 Q₂.2))
+    (mk_subtype_lt _ (mk_prod_lt (Fact.out : ℵ₀ < κ).le Q₁.property Q₂.property))
 
 /-- The first projection out of a fibre product. -/
 abbrev fibreProd.fst : fibreProd π₁ π₂ ⟶ Q₁ :=
@@ -321,7 +323,7 @@ abbrev fibreProd.base : fibreProd π₁ π₂ ⟶ P :=
 /-- The two projections out of a fibre product agree after composing to the base. -/
 lemma fibreProd.condition :
     fibreProd.fst π₁ π₂ ≫ π₁ = fibreProd.snd π₁ π₂ ≫ π₂ :=
-  BoundedAlg.hom_ext (AlgHom.ext fun x => x.2)
+  BoundedAlg.hom_ext (AlgHom.ext fun x => x.property)
 
 /-- An algebra map into a fibre product is a pair of algebra maps agreeing over the base. -/
 def fibreProd.lift {A : CommAlgCat.{u} R} (f₁ : A ⟶ Q₁.obj) (f₂ : A ⟶ Q₂.obj)
@@ -366,10 +368,12 @@ lemma fibreProd.ker_base_sq (h₁ : RingHom.ker (BoundedAlg.toAlgHom π₁) ^ 2 
   rw [eq_bot_iff, pow_two]
   intro z hz
   refine Submodule.mul_induction_on hz (fun x hx y hy => ?_) (fun _ _ h h' => ?_)
-  · have hx₂ : BoundedAlg.toAlgHom π₂ x.1.2 = 0 :=
-      (show BoundedAlg.toAlgHom π₁ x.1.1 = BoundedAlg.toAlgHom π₂ x.1.2 from x.2).symm.trans hx
-    have hy₂ : BoundedAlg.toAlgHom π₂ y.1.2 = 0 :=
-      (show BoundedAlg.toAlgHom π₁ y.1.1 = BoundedAlg.toAlgHom π₂ y.1.2 from y.2).symm.trans hy
+  · have hx₂ : BoundedAlg.toAlgHom π₂ x.val.2 = 0 :=
+      (show BoundedAlg.toAlgHom π₁ x.val.1 = BoundedAlg.toAlgHom π₂ x.val.2 from
+        x.property).symm.trans hx
+    have hy₂ : BoundedAlg.toAlgHom π₂ y.val.2 = 0 :=
+      (show BoundedAlg.toAlgHom π₁ y.val.1 = BoundedAlg.toAlgHom π₂ y.val.2 from
+        y.property).symm.trans hy
     exact Subtype.ext (Prod.ext (mul_eq_zero_of_sq_eq_bot h₁ hx hy)
       (mul_eq_zero_of_sq_eq_bot h₂ hx₂ hy₂))
   · exact Ideal.add_mem _ h h'
@@ -384,10 +388,10 @@ variable (F) [Fact (ℵ₀ < κ)] {Q₁ Q₂ P : BoundedAlg R κ} {π₁ : Q₁ 
 over `x` gives a pair of sections over the two factors lying over `x`. -/
 def fibreProdFibMap (x : F.obj P) :
     Fib (F := F) (fibreProd.base π₁ π₂) x → Fib (F := F) π₁ x × Fib (F := F) π₂ x :=
-  fun ξ => (⟨F.map (fibreProd.fst π₁ π₂) ξ.1, by
-      rw [← Functor.map_comp_apply]; exact ξ.2⟩,
-    ⟨F.map (fibreProd.snd π₁ π₂) ξ.1, by
-      rw [← Functor.map_comp_apply, ← fibreProd.condition]; exact ξ.2⟩)
+  fun ξ => (⟨F.map (fibreProd.fst π₁ π₂) ξ.val, by
+      rw [← Functor.map_comp_apply]; exact ξ.property⟩,
+    ⟨F.map (fibreProd.snd π₁ π₂) ξ.val, by
+      rw [← Functor.map_comp_apply, ← fibreProd.condition]; exact ξ.property⟩)
 
 variable {F}
 
@@ -405,16 +409,17 @@ theorem bijective_fibreProdFibMap (h₁ : Function.Surjective (BoundedAlg.toAlgH
     Function.Bijective (fibreProdFibMap F (π₁ := π₁) (π₂ := π₂) (c.α.app P ρ₀)) := by
   -- the map on chart lifts
   let φ : c.ChartFib (fibreProd.base π₁ π₂) ρ₀ → c.ChartFib π₁ ρ₀ × c.ChartFib π₂ ρ₀ :=
-    fun ρ => (⟨ρ.1 ≫ (fibreProd.fst π₁ π₂).hom, by rw [Category.assoc]; exact ρ.2⟩,
-      ⟨ρ.1 ≫ (fibreProd.snd π₁ π₂).hom, by
+    fun ρ => (⟨ρ.val ≫ (fibreProd.fst π₁ π₂).hom, by rw [Category.assoc]; exact ρ.property⟩,
+      ⟨ρ.val ≫ (fibreProd.snd π₁ π₂).hom, by
         rw [Category.assoc]
-        refine Eq.trans ?_ ρ.2
-        change ρ.1 ≫ (fibreProd.snd π₁ π₂ ≫ π₂).hom = ρ.1 ≫ (fibreProd.fst π₁ π₂ ≫ π₁).hom
+        refine Eq.trans ?_ ρ.property
+        change ρ.val ≫ (fibreProd.snd π₁ π₂ ≫ π₂).hom = ρ.val ≫ (fibreProd.fst π₁ π₂ ≫ π₁).hom
         rw [fibreProd.condition]⟩)
   have hφ : Function.Bijective φ :=
     ⟨fun ρ ρ' h => Subtype.ext (fibreProd.hom_ext π₁ π₂
       (congrArg Subtype.val (congrArg Prod.fst h)) (congrArg Subtype.val (congrArg Prod.snd h))),
-      fun p => ⟨⟨fibreProd.lift π₁ π₂ p.1.1 p.2.1 (p.1.2.trans p.2.2.symm), p.1.2⟩, rfl⟩⟩
+      fun p => ⟨⟨fibreProd.lift π₁ π₂ p.1.val p.2.val (p.1.property.trans p.2.property.symm),
+        p.1.property⟩, rfl⟩⟩
   have hcomm : fibreProdFibMap F (c.α.app P ρ₀) ∘ c.chartFibMap _ ρ₀ =
       Prod.map (c.chartFibMap π₁ ρ₀) (c.chartFibMap π₂ ρ₀) ∘ φ :=
     funext fun _ => Prod.ext (Subtype.ext (c.map_α _ _)) (Subtype.ext (c.map_α _ _))

@@ -170,7 +170,7 @@ theorem separableClosure_le {i j : ι} (hij : i ≤ j) (x : Ω)
 def sepClosureInclusion {i j : ι} (hij : i ≤ j) :
     separableClosure (maximalIdeal (R i)).ResidueField Ω →+*
       separableClosure (maximalIdeal (R j)).ResidueField Ω where
-  toFun x := ⟨x.1, separableClosure_le f hf hω hij x.1 x.2⟩
+  toFun x := ⟨x.val, separableClosure_le f hf hω hij x.val x.property⟩
   map_one' := rfl
   map_mul' _ _ := rfl
   map_zero' := rfl

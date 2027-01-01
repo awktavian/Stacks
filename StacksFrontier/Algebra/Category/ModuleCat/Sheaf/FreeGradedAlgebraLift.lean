@@ -287,11 +287,12 @@ theorem wordEval_append {U : Cᵒᵖ} (w w' : Word 𝒮 U)
 into the degree-`n` piece of `B`. -/
 noncomputable def wordEvalNat (n : ℤ) :
     wordPresheaf 𝒮 n ⟶ (B.piece n).val.presheaf ⋙ CategoryTheory.forget _ where
-  app U := ↾fun w => castHom B.piece w.2 U (g.wordEval w.1)
+  app U := ↾fun w => castHom B.piece w.property U (g.wordEval w.val)
   naturality {U V} f := by
     ext w
     refine Eq.symm ?_
-    change Stacks.sectionRestrict (B.piece n).val f (castHom B.piece w.2 U (g.wordEval w.1)) = _
+    change Stacks.sectionRestrict (B.piece n).val f
+        (castHom B.piece w.property U (g.wordEval w.val)) = _
     rw [sectionRestrict_castHom B.piece _ f, wordEval_naturality, Cofree.castHom_castHom]
     rfl
 
@@ -304,14 +305,14 @@ omit [HasWeakSheafify J AddCommGrpCat] [J.WEqualsLocallyBijective AddCommGrpCat]
 /-- The lift on the presentation sends the basis element of a word to the value of the letter
 map on it. -/
 theorem liftPres_word (n : ℤ) (U : Cᵒᵖ) (w : WordIdx 𝒮 n U) :
-    (g.liftPres n).app U (algOf 𝒮 n w 1) = castHom B.piece w.2 U (g.wordEval w.1) :=
+    (g.liftPres n).app U (algOf 𝒮 n w 1) = castHom B.piece w.property U (g.wordEval w.val) :=
   ModuleCat.freeDesc_apply ((g.wordEvalNat n).app U) w
 
 omit [HasWeakSheafify J AddCommGrpCat] [J.WEqualsLocallyBijective AddCommGrpCat] in
 /-- The lift on the presentation sends `r` times the basis element of a word to `r` times the
 value of the letter map on it. -/
 theorem liftPres_algOf (n : ℤ) (U : Cᵒᵖ) (w : WordIdx 𝒮 n U) (r : secRing Osharp U) :
-    (g.liftPres n).app U (algOf 𝒮 n w r) = r • castHom B.piece w.2 U (g.wordEval w.1) := by
+    (g.liftPres n).app U (algOf 𝒮 n w r) = r • castHom B.piece w.property U (g.wordEval w.val) := by
   rw [algOf_eq_smul]
   exact (((g.liftPres n).app U).hom.map_smul r _).trans
     (congrArg (fun z => r • z) (g.liftPres_word n U w))
@@ -406,16 +407,18 @@ theorem liftAdd_mulAdd (n i : ℤ) (U : Cᵒᵖ) (a : algSections Osharp 𝒮 n 
     | hadd b b' hb hb' =>
       rw [map_add (mulAdd 𝒮 n i U (algOf 𝒮 n w r)), map_add, hb, hb', map_add, map_add]
     | hof w' s =>
-      have e : wordDeg w.1 = n := w.2
-      have e' : wordDeg w'.1 = i := w'.2
-      have ea : wordDeg (w.1 ++ w'.1) = wordDeg w.1 + wordDeg w'.1 := wordDeg_append w.1 w'.1
-      have e2 : wordDeg (w.1 ++ w'.1) = n + i := by omega
+      have e : wordDeg w.val = n := w.property
+      have e' : wordDeg w'.val = i := w'.property
+      have ea : wordDeg (w.val ++ w'.val) = wordDeg w.val + wordDeg w'.val :=
+          wordDeg_append w.val w'.val
+      have e2 : wordDeg (w.val ++ w'.val) = n + i := by omega
       rw [mulAdd_algOf, liftAdd_apply, liftAdd_apply, liftAdd_apply, liftPres_algOf,
         liftPres_algOf, liftPres_algOf, (B.mul n i).map_smul_left, (B.mul n i).map_smul_right,
         smul_smul, ← B.mulAt_rfl,
-        GradedAlgebra.mulAt_castHom_left B e rfl (by omega : wordDeg w.1 + i = n + i),
-        GradedAlgebra.mulAt_castHom_right B e' _ (by omega : wordDeg w.1 + wordDeg w'.1 = n + i),
-        ← GradedAlgebra.castHom_mulAt B ea.symm e2, wordEval_append g w.1 w'.1 ea.symm]
+        GradedAlgebra.mulAt_castHom_left B e rfl (by omega : wordDeg w.val + i = n + i),
+        GradedAlgebra.mulAt_castHom_right B e' _
+            (by omega : wordDeg w.val + wordDeg w'.val = n + i),
+        ← GradedAlgebra.castHom_mulAt B ea.symm e2, wordEval_append g w.val w'.val ea.symm]
       rfl
 
 /-- **The lift of a letter map is multiplicative.** -/
@@ -565,7 +568,7 @@ theorem algD_comp_liftPiece_of_derivation (n : ℤ) :
       (dB n).val.app U ((g.liftPres n).app U (algOf 𝒮 n w r))
     rw [algDHom_algOf, liftPres_algOf, map_smul, map_smul, liftPiece_castHom,
       g.liftPiece_wordD_of_derivation δ dB hleib hone hg]
-    exact congrArg (r • ·) (homFamilySucc_castHom dB w.2 _ U _).symm
+    exact congrArg (r • ·) (homFamilySucc_castHom dB w.property _ U _).symm
   exact DFunLike.congr_fun hF a
 
 end LetterMap

@@ -181,7 +181,7 @@ private lemma mem_or_one_sub_mem_span_isIdempotentElem {p : Ideal R} (hp : p.IsP
   have hmem : ∀ e : R, IsIdempotentElem e → e ∈ p → e ∈ Ideal.span s :=
     fun e h₁ h₂ => Ideal.subset_span ⟨h₁, h₂⟩
   obtain ⟨g, hg, hgs, hc⟩ :=
-    exists_isIdempotentElem_mem_span_and_mem_span_singleton (fun e he => he.1) ha
+    exists_isIdempotentElem_mem_span_and_mem_span_singleton (s := s) (fun _ he => he.1) ha
   obtain ⟨r, hr⟩ := Ideal.mem_span_singleton'.mp hc
   have hkey : (1 - g) * (a * a - a) = 0 := by rw [← hr]; linear_combination (-r) * hg.eq
   have he' : (1 - g) * a * ((1 - g) * a) = (1 - g) * a := by
@@ -272,7 +272,8 @@ private lemma exists_isClopen_of_isClosed_of_disjoint_connectedComponent
     disjoint_zeroLocus_iff_sup_eq_top.mp
       (connectedComponent_eq_zeroLocus_span_isIdempotentElem p ▸ h)
   obtain ⟨g, hg, hgp, hgA⟩ :=
-    exists_isIdempotentElem_span_singleton_sup_eq_top (fun _ he => he.1) htop
+    exists_isIdempotentElem_span_singleton_sup_eq_top
+      (s := {e | IsIdempotentElem e ∧ e ∈ p.asIdeal}) (fun _ he => he.1) htop
   have hdisj : Disjoint (zeroLocus ({g} : Set R)) (zeroLocus (A : Set R)) := by
     rw [← zeroLocus_span, disjoint_zeroLocus_iff_sup_eq_top]; exact hgA
   exact ⟨(zeroLocus {g})ᶜ, (isClopen_iff_zeroLocus.mpr ⟨g, hg, rfl⟩).compl,
@@ -309,7 +310,8 @@ theorem isClosed_and_biUnion_connectedComponent_eq_tfae (T : Set (PrimeSpectrum 
       exact Ideal.span_le.mpr fun e he => he.2 hq rfl
     · obtain ⟨f, hf, rfl⟩ := isClopen_iff_zeroLocus.mp (hS U hU)
       exact Set.singleton_subset_iff.mpr (hq (Ideal.subset_span ⟨hf, Set.sInter_subset_of_mem hU⟩))
-  tfae_have 5 → 3 := fun h => ⟨_, ⟨_, fun _ he => he.1, rfl⟩, h⟩
+  tfae_have 5 → 3 := fun h =>
+    ⟨_, ⟨{e | IsIdempotentElem e ∧ T ⊆ zeroLocus {e}}, fun _ he => he.1, rfl⟩, h⟩
   tfae_have 3 → 4 := by
     rintro ⟨I, ⟨s, hs, rfl⟩, hT⟩
     refine ⟨Ideal.span s, ⟨⟨s, hs, rfl⟩, hT⟩, ?_⟩
@@ -455,13 +457,20 @@ private lemma PrimeSpectrum.exists_homeomorph_quotient_of_zeroLocus_eq
     {R : Type*} [CommRing R] (J : Ideal R) (W : Set (PrimeSpectrum R))
     (hW : PrimeSpectrum.zeroLocus (J : Set R) = W) :
     ∃ eW : PrimeSpectrum (R ⧸ J) ≃ₜ W,
-      ∀ p, (eW p).1 = PrimeSpectrum.comap (Ideal.Quotient.mk J) p := by
+      ∀ p, (eW p).val = PrimeSpectrum.comap (Ideal.Quotient.mk J) p := by
   have hrange : Set.range (PrimeSpectrum.comap (Ideal.Quotient.mk J)) = W := by
     rw [range_comap_of_surjective (R ⧸ J) (Ideal.Quotient.mk J) Ideal.Quotient.mk_surjective,
       Ideal.mk_ker, hW]
   exact ⟨((PrimeSpectrum.isClosedEmbedding_comap_of_surjective _ _
     Ideal.Quotient.mk_surjective).toIsEmbedding.toHomeomorph).trans (Homeomorph.setCongr hrange),
     fun p => rfl⟩
+
+/-- The inverse of `PrimeSpectrum.primeSpectrumProdHomeo` is the inverse of
+`PrimeSpectrum.primeSpectrumProd` as a plain map. -/
+private lemma PrimeSpectrum.primeSpectrumProdHomeo_symm_apply {R S : Type*} [CommRing R]
+    [CommRing S] (x : PrimeSpectrum R ⊕ PrimeSpectrum S) :
+    PrimeSpectrum.primeSpectrumProdHomeo.symm x = (PrimeSpectrum.primeSpectrumProd R S).symm x :=
+  rfl
 
 /--
 The homeomorphism `Spec(R⧸(1-e)) ≃ₜ U`, factoring via the standard product map.
@@ -481,7 +490,7 @@ private lemma PrimeSpectrum.exists_homeomorph_quotient_span_one_sub
     (hφ : (φ : R →+* (R ⧸ Ideal.span ({1 - e} : Set R)) ×
                      (R ⧸ Ideal.span ({e} : Set R))) = RingHom.quotientProdOneSub e) :
     ∃ eU : PrimeSpectrum (R ⧸ Ideal.span ({1 - e} : Set R)) ≃ₜ U,
-      ∀ p, (eU p).1 =
+      ∀ p, (eU p).val =
         PrimeSpectrum.comap
           (φ : R →+* (R ⧸ Ideal.span ({1 - e} : Set R)) ×
                      (R ⧸ Ideal.span ({e} : Set R)))
@@ -492,7 +501,8 @@ private lemma PrimeSpectrum.exists_homeomorph_quotient_span_one_sub
         PrimeSpectrum.zeroLocus_span])
   refine ⟨eU, fun p => ?_⟩
   rw [h]
-  erw [PrimeSpectrum.primeSpectrumProd_symm_inl, ← PrimeSpectrum.comap_comp_apply, hφ]
+  rw [PrimeSpectrum.primeSpectrumProdHomeo_symm_apply, PrimeSpectrum.primeSpectrumProd_symm_inl,
+    ← PrimeSpectrum.comap_comp_apply, hφ]
   rfl
 
 /-- Symmetric statement for `V`. -/
@@ -505,7 +515,7 @@ private lemma PrimeSpectrum.exists_homeomorph_quotient_span
     (hφ : (φ : R →+* (R ⧸ Ideal.span ({1 - e} : Set R)) ×
                      (R ⧸ Ideal.span ({e} : Set R))) = RingHom.quotientProdOneSub e) :
     ∃ eV : PrimeSpectrum (R ⧸ Ideal.span ({e} : Set R)) ≃ₜ V,
-      ∀ p, (eV p).1 =
+      ∀ p, (eV p).val =
         PrimeSpectrum.comap
           (φ : R →+* (R ⧸ Ideal.span ({1 - e} : Set R)) ×
                      (R ⧸ Ideal.span ({e} : Set R)))
@@ -516,7 +526,8 @@ private lemma PrimeSpectrum.exists_homeomorph_quotient_span
         sub_sub_cancel, PrimeSpectrum.zeroLocus_span])
   refine ⟨eV, fun p => ?_⟩
   rw [h]
-  erw [PrimeSpectrum.primeSpectrumProd_symm_inr, ← PrimeSpectrum.comap_comp_apply, hφ]
+  rw [PrimeSpectrum.primeSpectrumProdHomeo_symm_apply, PrimeSpectrum.primeSpectrumProd_symm_inr,
+    ← PrimeSpectrum.comap_comp_apply, hφ]
   rfl
 
 /--
@@ -546,13 +557,13 @@ theorem PrimeSpectrum.exists_ringEquiv_prod_of_isOpen_of_isCompl
         (φ : R →+* (R ⧸ Ideal.span ({1 - e} : Set R)) ×
                    (R ⧸ Ideal.span ({e} : Set R))) = RingHom.quotientProdOneSub e ∧
         (∃ eU : PrimeSpectrum (R ⧸ Ideal.span ({1 - e} : Set R)) ≃ₜ U,
-          ∀ p, (eU p).1 =
+          ∀ p, (eU p).val =
             PrimeSpectrum.comap
               (φ : R →+* (R ⧸ Ideal.span ({1 - e} : Set R)) ×
                          (R ⧸ Ideal.span ({e} : Set R)))
               (PrimeSpectrum.primeSpectrumProdHomeo.symm (Sum.inl p))) ∧
         (∃ eV : PrimeSpectrum (R ⧸ Ideal.span ({e} : Set R)) ≃ₜ V,
-          ∀ p, (eV p).1 =
+          ∀ p, (eV p).val =
             PrimeSpectrum.comap
               (φ : R →+* (R ⧸ Ideal.span ({1 - e} : Set R)) ×
                          (R ⧸ Ideal.span ({e} : Set R)))

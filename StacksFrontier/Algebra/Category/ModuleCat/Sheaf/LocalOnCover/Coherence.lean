@@ -215,7 +215,7 @@ private theorem isFiniteType_pushforward_of_equiv
   obtain ⟨I, A, hA, hgen⟩ := hM.exists_generators
   let B : I → D := fun i => e.functor.obj (A i)
   let T : Set D := Set.range B
-  refine ⟨⟨T, fun t => t.1, ?_, ?_⟩⟩
+  refine ⟨⟨T, fun t => t.val, ?_, ?_⟩⟩
   · intro Z
     apply K.superset_covering ?_ (coversTop_map_of_denseEquiv e A hA Z)
     intro Y f hf
@@ -364,7 +364,7 @@ private theorem isFiniteType_of_restrictions
   let A : (Σ i, Ii i) → C := fun j => (Vi j.1 j.2).left
   let T : Set C := Set.range A
   have hflat : J.CoversTop A := hU.over hVi
-  refine ⟨⟨T, fun t => t.1, ?_, ?_⟩⟩
+  refine ⟨⟨T, fun t => t.val, ?_, ?_⟩⟩
   · intro Z
     apply J.superset_covering ?_ (hflat Z)
     intro Y f hf
@@ -374,7 +374,7 @@ private theorem isFiniteType_of_restrictions
   · intro t
     change ∃ (n : ℕ) (s : Fin n → M.obj (op (t : C))),
       PresheafOfModules.Generates J M s
-    obtain ⟨j, hj⟩ := t.2
+    obtain ⟨j, hj⟩ := t.property
     obtain ⟨n, s, hs⟩ := hgen j.1 j.2
     let s' : Fin n → M.obj (op (A j)) := fun i => s i
     have hs' : PresheafOfModules.Generates J M s' :=

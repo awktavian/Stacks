@@ -104,11 +104,11 @@ public theorem isReduced_tensorProduct_of_isNoetherianRing_of_finiteDimensional
     [FiniteDimensional F B] [CommRing C] [Algebra F C] [IsReduced C] [IsNoetherianRing C] :
     IsReduced (B ⊗[F] C) := by
   classical
-  have : ∀ q : minimalPrimes C, (q : Ideal C).IsPrime := fun q ↦ q.2.1.1
+  have : ∀ q : minimalPrimes C, (q : Ideal C).IsPrime := fun q ↦ q.property.1.1
   have : Fintype (minimalPrimes C) := (minimalPrimes.finite_of_isNoetherianRing C).fintype
   set L : minimalPrimes C → Type _ := fun q ↦ Localization.AtPrime (q : Ideal C)
   have hfac : ∀ q, IsReduced (B ⊗[F] L q) := fun q ↦ by
-    let _ : Field (L q) := (minimal_prime_reduced_localization_isField C _ q.2).toField
+    let _ : Field (L q) := (minimal_prime_reduced_localization_isField C _ q.property).toField
     have : Algebra.FormallyUnramified F B := Algebra.FormallyUnramified.of_isSeparable F B
     rw [isReduced_tensorProduct_comm]
     exact Algebra.FormallyUnramified.isReduced_of_field (L q) _

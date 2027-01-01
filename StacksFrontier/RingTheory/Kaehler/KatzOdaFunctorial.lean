@@ -97,7 +97,7 @@ form `y ∈ ⋀ᵐ Ω_{B/R}` lies in `F^k ⋀ⁿ Ω_{B/R}`, where `j + m = n`. -
 theorem dWedge_mul_mem_wedgeStep {k j m n : ℕ} (h : j + m = n) (hk : k ≤ j) (a : Fin j → A)
     (y : ⋀[B]^m (Ω[B⁄R])) :
     (⟨(dWedge R A B a : ExteriorAlgebra B (Ω[B⁄R])) * y,
-        exteriorPower.mul_mem_of_mem h (dWedge R A B a).2 y.2⟩ : ⋀[B]^n (Ω[B⁄R])) ∈
+        exteriorPower.mul_mem_of_mem h (dWedge R A B a).property y.property⟩ : ⋀[B]^n (Ω[B⁄R])) ∈
       exteriorPower.wedgeStep (mapBaseChange R A B) k n := by
   have := exteriorPower.wedgeLeftMul_mem_wedgeStep (mapBaseChange R A B) h hk
     (exteriorPower.ιMulti B j fun i => (1 : B) ⊗ₜ[A] D R A (a i)) y
@@ -110,7 +110,8 @@ theorem dWedge_mul_mem_wedgeStep {k j m n : ℕ} (h : j + m = n) (hk : k ≤ j) 
 theorem wedgeStep_le_of {k n : ℕ} (P : Submodule B (⋀[B]^n (Ω[B⁄R])))
     (hP : ∀ (j m : ℕ) (h : j + m = n), k ≤ j → ∀ (a : Fin j → A) (y : ⋀[B]^m (Ω[B⁄R])),
       (⟨(dWedge R A B a : ExteriorAlgebra B (Ω[B⁄R])) * y,
-        exteriorPower.mul_mem_of_mem h (dWedge R A B a).2 y.2⟩ : ⋀[B]^n (Ω[B⁄R])) ∈ P) :
+        exteriorPower.mul_mem_of_mem h (dWedge R A B a).property y.property⟩ : ⋀[B]^n
+            (Ω[B⁄R])) ∈ P) :
     exteriorPower.wedgeStep (mapBaseChange R A B) k n ≤ P := by
   rw [exteriorPower.wedgeStep_le_iff]
   intro j m h hk x y
@@ -135,7 +136,7 @@ theorem wedgeStep_le_of {k n : ℕ} (P : Submodule B (⋀[B]^n (Ω[B⁄R])))
 private theorem map_mem_wedgeStep_of {k k' n n' : ℕ} (L : ⋀[B]^n (Ω[B⁄R]) →ₗ[B] ⋀[B]^n' (Ω[B⁄R]))
     (hL : ∀ (j m : ℕ) (h : j + m = n), k ≤ j → ∀ (a : Fin j → A) (y : ⋀[B]^m (Ω[B⁄R])),
       L ⟨(dWedge R A B a : ExteriorAlgebra B (Ω[B⁄R])) * y,
-        exteriorPower.mul_mem_of_mem h (dWedge R A B a).2 y.2⟩ ∈
+        exteriorPower.mul_mem_of_mem h (dWedge R A B a).property y.property⟩ ∈
         exteriorPower.wedgeStep (mapBaseChange R A B) k' n')
     {x : ⋀[B]^n (Ω[B⁄R])} (hx : x ∈ exteriorPower.wedgeStep (mapBaseChange R A B) k n) :
     L x ∈ exteriorPower.wedgeStep (mapBaseChange R A B) k' n' :=
@@ -156,12 +157,13 @@ theorem deRhamDifferential_dWedge {j : ℕ} (a : Fin j → A) :
 stays in `F^k`. -/
 theorem mul_mem_wedgeStep {k n l : ℕ} {x : ⋀[B]^n (Ω[B⁄R])}
     (hx : x ∈ exteriorPower.wedgeStep (mapBaseChange R A B) k n) (ω : ⋀[B]^l (Ω[B⁄R])) :
-    (⟨(x : ExteriorAlgebra B (Ω[B⁄R])) * ω, exteriorPower.mul_mem_of_mem rfl x.2 ω.2⟩ :
+    (⟨(x : ExteriorAlgebra B (Ω[B⁄R])) * ω,
+        exteriorPower.mul_mem_of_mem rfl x.property ω.property⟩ :
       ⋀[B]^(n + l) (Ω[B⁄R])) ∈ exteriorPower.wedgeStep (mapBaseChange R A B) k (n + l) := by
   let L := LinearMap.flip (exteriorPower.wedgeMul (R := B) (M := Ω[B⁄R]) n l) ω
   refine map_mem_wedgeStep_of R A B L (fun j m h hk a y => ?_) hx
   have := dWedge_mul_mem_wedgeStep R A B (k := k) (m := m + l) (n := n + l) (by omega) hk a
-    ⟨(y : ExteriorAlgebra B (Ω[B⁄R])) * ω, exteriorPower.mul_mem_of_mem rfl y.2 ω.2⟩
+    ⟨(y : ExteriorAlgebra B (Ω[B⁄R])) * ω, exteriorPower.mul_mem_of_mem rfl y.property ω.property⟩
   convert this using 1
   exact Subtype.ext (mul_assoc _ _ _)
 
@@ -203,7 +205,8 @@ theorem deRhamDifferential_mem_wedgeStep {k n : ℕ} {x : ⋀[B]^n (Ω[B⁄R])}
               ⟨(x : ExteriorAlgebra B (Ω[B⁄R])) *
                 (deRhamDifferential (A := R) 0 ((exteriorPower.zeroEquiv B (Ω[B⁄R])).symm b) :
                   ExteriorAlgebra B (Ω[B⁄R])),
-                exteriorPower.mul_mem_of_mem rfl x.2 (deRhamDifferential (A := R) 0 _).2⟩ := by
+                exteriorPower.mul_mem_of_mem rfl x.property
+                  (deRhamDifferential (A := R) 0 _).property⟩ := by
           refine Subtype.ext ?_
           rw [coe_deRhamDifferential_smul, Submodule.coe_add, SetLike.val_smul, SetLike.val_smul,
             Algebra.smul_def ((-1 : B) ^ n), map_pow, map_neg, map_one]
@@ -232,7 +235,7 @@ theorem ι_D_mul_mem_wedgeStep_succ {k n : ℕ} {x : ⋀[B]^n (Ω[B⁄R])}
           (by
             change _ ∈ LinearMap.range (ExteriorAlgebra.ι B) ^ 1
             rw [pow_one]
-            exact LinearMap.mem_range_self _ _) x.2⟩ :
+            exact LinearMap.mem_range_self _ _) x.property⟩ :
       ⋀[B]^(n + 1) (Ω[B⁄R])) ∈ exteriorPower.wedgeStep (mapBaseChange R A B) (k + 1) (n + 1) := by
   let L : ⋀[B]^n (Ω[B⁄R]) →ₗ[B] ⋀[B]^(n + 1) (Ω[B⁄R]) :=
     { toFun := fun x => ⟨ExteriorAlgebra.ι B (D R B (algebraMap A B a)) * x,
@@ -240,7 +243,7 @@ theorem ι_D_mul_mem_wedgeStep_succ {k n : ℕ} {x : ⋀[B]^n (Ω[B⁄R])}
           (by
             change _ ∈ LinearMap.range (ExteriorAlgebra.ι B) ^ 1
             rw [pow_one]
-            exact LinearMap.mem_range_self _ _) x.2⟩
+            exact LinearMap.mem_range_self _ _) x.property⟩
       map_add' := fun x x' => Subtype.ext (by simp [mul_add])
       map_smul' := fun c x => Subtype.ext (by simp [Algebra.mul_smul_comm]) }
   refine map_mem_wedgeStep_of R A B L (fun j m h hk α y => ?_) hx
@@ -357,7 +360,8 @@ theorem mapExteriorPower_mem_wedgeStep {k n : ℕ} {x : ⋀[B]^n (Ω[B⁄R])}
   change mapExteriorPower R B B' (j + m) _ ∈
     exteriorPower.wedgeStep (mapBaseChange R A B') k (j + m)
   have h₁ : (⟨(dWedge R A B a : ExteriorAlgebra B (Ω[B⁄R])) * y,
-      exteriorPower.mul_mem_of_mem rfl (dWedge R A B a).2 y.2⟩ : ⋀[B]^(j + m) (Ω[B⁄R])) =
+      exteriorPower.mul_mem_of_mem rfl (dWedge R A B a).property
+        y.property⟩ : ⋀[B]^(j + m) (Ω[B⁄R])) =
       exteriorPower.wedgeMul j m (dWedge R A B a) y :=
     Subtype.ext (exteriorPower.wedgeMul_apply_coe _ _ _ _).symm
   rw [h₁, mapExteriorPower_wedgeMul_dWedge]

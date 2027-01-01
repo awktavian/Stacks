@@ -215,7 +215,7 @@ public theorem exists_conormal_cramer_relation
       ∀ g ∈ P.ker, β * g - ∑ i, K.partialDeriv i g * γ i ∈ P.ker ^ 2 := by
   classical
   choose γ hγ using fun i => Cotangent.mk_surjective (P := P.extension) (H (Pi.single i 1))
-  refine ⟨fun i => (γ i).val, fun i => (γ i).2, ?_⟩
+  refine ⟨fun i => (γ i).val, fun i => (γ i).property, ?_⟩
   intro g hg
   refine Algebra.Extension.sub_sum_mul_mem_ker_sq P.extension β
     (fun i => K.partialDeriv i g) γ ⟨g, hg⟩ ?_

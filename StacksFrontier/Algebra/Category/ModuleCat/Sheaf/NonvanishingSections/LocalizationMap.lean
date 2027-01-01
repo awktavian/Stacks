@@ -23,6 +23,8 @@ there. This file constructs that map and identifies it by the fraction formula.
   `Stacks.SheafOfModules.degreeZeroLocalizationLift`.
 * `Stacks.SheafOfModules.sectionAtNonvanishingOpen` is the degree-zero homogeneous
   localization of the section module at `s`.
+* `Stacks.SheafOfModules.fractionAction` is the action `a ↦ a • z` of the degree-zero
+  localization of the section ring on it, through which the linearity statements are phrased.
 * `Stacks.SheafOfModules.tensorBasisAt` trivializes `F ⊗ L^{⊗ n}` over `X_s` by tensoring
   with `sⁿ`.
 * `Stacks.SheafOfModules.sectionLocalizationMap` is the resulting map from degree-zero
@@ -46,7 +48,6 @@ there. This file constructs that map and identifies it by the fraction formula.
 namespace Stacks.SheafOfModules
 
 attribute [local implicit_reducible] _root_.SheafOfModules.forget PresheafOfModules.restrictScalars
-  TopCat.Presheaf.IsSheaf TopCat.Sheaf AlgebraicGeometry.SheafedSpace.sheaf
 
 attribute [local instance_reducible] TensorSheafification.structureSheaf
 
@@ -328,11 +329,7 @@ public noncomputable def tensorSectionAtOpen (U : Opens X.toRingedSpace)
       ((sectionSiteSheaf X))⟩).obj (F)).obj ((TensorPower.tensorPower (sectionSiteRing X)
       (sectionSiteSheaf X) L
         (n : ℤ))))).val.obj (op U) :=
-  ((TensorSheafification.toSheafify (sectionSiteRing X) (sectionSiteSheaf X)
-    ((PresheafOfModules.tensorObj (O := (sectionSiteRing X)) (F.val) ((TensorPower.tensorPower
-      (sectionSiteRing X) (sectionSiteSheaf X) L
-        (n : ℤ)).val)))).app (op U)).hom
-      (t ⊗ₜ[(sectionSiteRing X).obj (op U)] q)
+  tensorSectionsAt (sectionSiteRing X) (sectionSiteSheaf X) (op U) F _ t q
 
 private noncomputable def powerMulAt (U : Opens X.toRingedSpace) (n m : ℕ)
     (a : (TensorPower.tensorPower (sectionSiteRing X) (sectionSiteSheaf X) L
@@ -448,7 +445,7 @@ private theorem sectionModule_of_smul (n m : ℕ)
     DirectSum.of _ ((n + m : ℕ) : ℤ)
       (moduleMulAt X L F (⊤_ (Opens X.toRingedSpace.toPresheafedSpace)) n m a b) := by
   rw [(chosenModuleStructure (sectionSiteRing X) (sectionSiteSheaf X) L F).smul_eq]
-  show _ = (DirectSum.of _ _
+  change _ = (DirectSum.of _ _
     (((Invertible.tensorProductIso (sectionSiteRing X) (sectionSiteSheaf X) (Iso.refl F)
       (TensorPower.tensorPowerReindex (sectionSiteRing X) (sectionSiteSheaf X) L
         (Int.natCast_add n m).symm)).hom.val.app _).hom
@@ -499,6 +496,38 @@ public noncomputable def sectionAtNonvanishingOpen (s : L.sections) :=
     (sectionRingGrading (sectionSiteRing X) (sectionSiteSheaf X) L)
     (sectionModuleGrading (sectionSiteRing X) (sectionSiteSheaf X) L F)
     (homogeneousSection X L s)
+
+/-- The action `a ↦ a • z` of the degree-zero localization of the section ring on a degree-zero
+fraction `z` of twisted sections, as an additive map. This is the action of `Submodule.module`:
+`sectionAtNonvanishingOpen X L F s` is a submodule over that ring.
+
+Statements about the action are spelled through this map. Instance search for the action on
+`sectionAtNonvanishingOpen X L F s` tries the scalar-tower instance `Submodule.smul` first, whose
+goal `SMul _ (LocalizedModule.Away _ _)` has no solution (the module structure the submodule is
+taken over is a `Module.compHom`, kept out of instance search) and is expensive to refute: the
+section ring and the twisted section module are direct sums of modules of sections. The module
+structure `Submodule.module`, which this map uses, is found directly. -/
+public noncomputable def fractionAction (s : L.sections) (z : sectionAtNonvanishingOpen X L F s) :
+    HomogeneousLocalization.Away
+        (sectionRingGrading (sectionSiteRing X) (sectionSiteSheaf X) L)
+        (homogeneousSection X L s) →+
+      sectionAtNonvanishingOpen X L F s :=
+  (LinearMap.toSpanSingleton _ _ z).toAddMonoidHom
+
+/-- The underlying fraction of `a • z` is the product of the fraction `a` with that of `z`. -/
+public theorem fractionAction_val (s : L.sections) (z : sectionAtNonvanishingOpen X L F s)
+    (a : HomogeneousLocalization.Away
+      (sectionRingGrading (sectionSiteRing X) (sectionSiteSheaf X) L)
+      (homogeneousSection X L s)) :
+    (fractionAction X L F s z a : LocalizedModule.Away
+        (R := sectionRing (sectionSiteRing X) (sectionSiteSheaf X) L)
+        (homogeneousSection X L s)
+        (sectionModule (sectionSiteRing X) (sectionSiteSheaf X) L F)) =
+      HomogeneousLocalization.val a • (z : LocalizedModule.Away
+        (R := sectionRing (sectionSiteRing X) (sectionSiteSheaf X) L)
+        (homogeneousSection X L s)
+        (sectionModule (sectionSiteRing X) (sectionSiteSheaf X) L F)) :=
+  rfl
 
 /-- The chosen section is a basis of the invertible module after restricting to its
 nonvanishing open.  This is the local inverse used to contract tensor powers in the
@@ -662,7 +691,7 @@ private theorem powerBasisAt_one (s : L.sections) (n : ℕ) :
   induction n with
   | zero =>
       rw [sectionPower_zero]
-      show (1 : (sectionSiteRing X).obj (op U)) =
+      change (1 : (sectionSiteRing X).obj (op U)) =
         ((sectionSiteRing X).map (terminal.from U).op).hom 1
       exact (map_one _).symm
   | succ n ih =>
@@ -808,9 +837,9 @@ private theorem powerMulAt_basis (s : L.sections) (n m : ℕ)
   unfold powerMulAt tensorSectionsAt
   have ht := TensorProduct.smul_tmul_smul (R := (sectionSiteRing X).obj (op U))
     r q (powerBasisAt X L s n 1) (powerBasisAt X L s m 1)
-  let η := ((TensorSheafification.toSheafify (sectionSiteRing X) (sectionSiteSheaf X)
-    ((PresheafOfModules.tensorObj (O := (sectionSiteRing X)) ((P n).val) ((P m).val)))).app (op
-      U)).hom
+  let η := (((Invertible.structureSheafificationAdjunction (sectionSiteRing X)
+    (sectionSiteSheaf X)).unit.app
+      (PresheafOfModules.tensorObj (O := sectionSiteRing X) (P n).val (P m).val)).app (op U)).hom
   let e := ((TensorPower.coherentMulIso (sectionSiteRing X) (sectionSiteSheaf X) L
     (n : ℤ) (m : ℤ) ≪≫
     TensorPower.tensorPowerReindex (sectionSiteRing X) (sectionSiteSheaf X) L
@@ -836,13 +865,12 @@ private theorem moduleMulAt_basis (s : L.sections) (n m : ℕ)
       ((n + m : ℕ) : ℤ)).val.obj (op U)).isModule
   rw [tensorBasisAt_apply, moduleMulAt_tensor, powerMulAt_basis, mul_one, tensorBasisAt_apply,
     powerBasisAt_smul X L s (n + m) r]
-  unfold tensorSectionAtOpen
+  unfold tensorSectionAtOpen tensorSectionsAt
   exact congrArg
-    ((TensorSheafification.toSheafify (sectionSiteRing X) (sectionSiteSheaf X)
-      ((PresheafOfModules.tensorObj (O := (sectionSiteRing X)) (F.val) ((TensorPower.tensorPower
-        (sectionSiteRing X) (sectionSiteSheaf X) L
-          ((n + m : ℕ) : ℤ)).val)))).app
-        (op U)).hom
+    (((Invertible.structureSheafificationAdjunction (sectionSiteRing X)
+      (sectionSiteSheaf X)).unit.app (PresheafOfModules.tensorObj (O := sectionSiteRing X) F.val
+        (TensorPower.tensorPower (sectionSiteRing X) (sectionSiteSheaf X) L
+          ((n + m : ℕ) : ℤ)).val)).app (op U)).hom
     (TensorProduct.smul_tmul (R := (sectionSiteRing X).obj (op U))
       r t (powerBasisAt X L s (n + m) 1)).symm
 
@@ -883,7 +911,7 @@ private theorem ringFractionNumerator_of (s : L.sections) (n : ℕ)
     powerBasisAt X L s n (ringFractionNumerator X L s n (DirectSum.of _ n a)) =
       (TensorPower.tensorPower (sectionSiteRing X) (sectionSiteSheaf X) L (n : ℤ)).val.map
         (terminal.from (nonvanishingOpen L s)).op a := by
-  show (powerBasisAt X L s n) ((powerBasisAt X L s n).symm
+  change (powerBasisAt X L s n) ((powerBasisAt X L s n).symm
     ((TensorPower.tensorPower (sectionSiteRing X) (sectionSiteSheaf X) L (n : ℤ)).val.map
       (terminal.from (nonvanishingOpen L s)).op
         ((DirectSum.of _ n a : sectionRing
@@ -895,7 +923,7 @@ private theorem ringFractionNumerator_of (s : L.sections) (n : ℕ)
 
 private theorem ringFractionNumerator_power (s : L.sections) (n : ℕ) :
     ringFractionNumerator X L s n (homogeneousSection X L s ^ n) = 1 := by
-  show (powerBasisAt X L s n).symm _ = 1
+  change (powerBasisAt X L s n).symm _ = 1
   exact (congrArg (powerBasisAt X L s n).symm (powerBasisAt_one X L s n).symm).trans
     ((powerBasisAt X L s n).symm_apply_apply 1)
 
@@ -912,7 +940,7 @@ private theorem moduleFractionNumerator_of (s : L.sections) (n : ℕ)
       ((sectionSiteSheaf X))⟩).obj (F)).obj ((TensorPower.tensorPower (sectionSiteRing X)
       (sectionSiteSheaf X) L (n : ℤ))))).val.map
       (terminal.from (nonvanishingOpen L s)).op m := by
-  show (tensorBasisAt X L F s n) ((tensorBasisAt X L F s n).symm
+  change (tensorBasisAt X L F s n) ((tensorBasisAt X L F s n).symm
     (((((Stacks.SheafOfModules.Tensor.sheafTensor ⟨(sectionSiteRing X),
       Presheaf.isSheaf_of_isSheaf_comp _ ((sectionSiteRing X)) (forget₂ CommRingCat RingCat)
       ((sectionSiteSheaf X))⟩).obj (F)).obj ((TensorPower.tensorPower (sectionSiteRing X)
@@ -1043,7 +1071,7 @@ private theorem divideSectionByPower_add (s : L.sections) (n : ℕ)
   let e₁ := tensorRestrictionIsoOnScheme X F
     (TensorPower.tensorPower (sectionSiteRing X) (sectionSiteSheaf X) L (n : ℤ)) U
   let e₂ := divisionIsoOver X L F s n
-  show (e₂.hom.val.app (op uObj)).hom
+  change (e₂.hom.val.app (op uObj)).hom
       ((e₁.hom.val.app (op uObj)).hom (mres.hom (m₁ + m₂))) = _
   exact (congrArg (fun y => (e₂.hom.val.app (op uObj)).hom
       ((e₁.hom.val.app (op uObj)).hom y)) (mres.hom.map_add m₁ m₂)).trans
@@ -1063,7 +1091,7 @@ private theorem divideSectionByPower_zero (s : L.sections) (n : ℕ) :
   let e₁ := tensorRestrictionIsoOnScheme X F
     (TensorPower.tensorPower (sectionSiteRing X) (sectionSiteSheaf X) L (n : ℤ)) U
   let e₂ := divisionIsoOver X L F s n
-  show (e₂.hom.val.app (op uObj)).hom
+  change (e₂.hom.val.app (op uObj)).hom
       ((e₁.hom.val.app (op uObj)).hom (mres.hom 0)) = 0
   exact (congrArg (fun y => (e₂.hom.val.app (op uObj)).hom
       ((e₁.hom.val.app (op uObj)).hom y)) mres.hom.map_zero).trans
@@ -1115,7 +1143,7 @@ public theorem sectionLocalizationMap_fraction (s : L.sections) (n : ℕ)
         ((TensorPower.tensorPower (sectionSiteRing X) (sectionSiteSheaf X) L
           (n : ℤ)).val.map (terminal.from _).op (sectionPower X L s n))) :
     sectionLocalizationMap X L F s z = t := by
-  show fractionValue
+  change fractionValue
     (sectionRingGrading (sectionSiteRing X) (sectionSiteSheaf X) L)
     (sectionModuleGrading (sectionSiteRing X) (sectionSiteSheaf X) L F)
     (homogeneousSection_mem X L s) (moduleFractionNumerator X L F s) z = t
@@ -1126,7 +1154,8 @@ public theorem sectionLocalizationMap_fraction (s : L.sections) (n : ℕ)
   exact hdiv
 
 /-- The restriction-and-division map is linear over the induced map from the
-degree-zero homogeneous localization of the section ring to functions on `X_s`. -/
+degree-zero homogeneous localization of the section ring to functions on `X_s`: it sends
+`a • z = fractionAction X L F s z a` to `φ a • sectionLocalizationMap X L F s z`. -/
 @[stacks 0B5L "localized-ring linearity"]
 public theorem sectionLocalizationMap_smul (s : L.sections) :
     let U := nonvanishingOpen L s
@@ -1142,7 +1171,7 @@ public theorem sectionLocalizationMap_smul (s : L.sections) :
       ∀ (a : HomogeneousLocalization.Away
           (sectionRingGrading (sectionSiteRing X) (sectionSiteSheaf X) L)
           (homogeneousSection X L s)) (z : sectionAtNonvanishingOpen X L F s),
-        sectionLocalizationMap X L F s (a • z) =
+        sectionLocalizationMap X L F s (fractionAction X L F s z a) =
           φ a • sectionLocalizationMap X L F s z := by
   let U := nonvanishingOpen L s
   let _mF : Module ((sectionSiteRing X).obj (op U)) (F.val.obj (op U)) :=
@@ -1166,6 +1195,144 @@ public theorem sectionLocalizationMap_smul (s : L.sections) :
       (HomogeneousLocalization.Away.val_mk ..)
   rw [hφ]
   exact moduleFractionNumerator_smul X L F s m n r x hr' hx
+
+/-- **The canonical ring map `Γ_*(X, L)_{(s)} ⟶ Γ(X_s, 𝒪_X)` of [Stacks, Tag 01PW] exists.**
+There is a ring map out of the degree-zero homogeneous localization of the section ring
+`Γ_*(X, L) = ⨁_{n ≥ 0} Γ(X, L^{⊗ n})` at `s`, sending a fraction `a / sⁿ` to the function `t` on
+`X_s` with `a|_{X_s} = t · sⁿ|_{X_s}`, that is to `a ⊗ s^{-n}`; and the Tag 0B5L map of every
+`𝒪_X`-module `G` is linear over it. -/
+public theorem exists_sectionRingLocalizationMap (s : L.sections) :
+    ∃ φ : HomogeneousLocalization.Away
+        (sectionRingGrading (sectionSiteRing X) (sectionSiteSheaf X) L)
+        (homogeneousSection X L s) →+*
+          (sectionSiteRing X).obj (op (nonvanishingOpen L s)),
+      (∀ (z : HomogeneousLocalization.Away
+          (sectionRingGrading (sectionSiteRing X) (sectionSiteSheaf X) L)
+          (homogeneousSection X L s)) (n : ℕ)
+        (a : (TensorPower.tensorPower (sectionSiteRing X) (sectionSiteSheaf X) L
+          (n : ℤ)).val.obj (op (⊤_ (Opens X.toRingedSpace.toPresheafedSpace))))
+        (t : (sectionSiteRing X).obj (op (nonvanishingOpen L s))),
+        HomogeneousLocalization.val z =
+            Localization.mk (DirectSum.of _ n a)
+              (⟨homogeneousSection X L s ^ n, by exact ⟨n, rfl⟩⟩ :
+                Submonoid.powers (homogeneousSection X L s)) →
+          (TensorPower.tensorPower (sectionSiteRing X) (sectionSiteSheaf X) L (n : ℤ)).val.map
+              (terminal.from (nonvanishingOpen L s)).op a =
+            ((TensorPower.tensorPower (sectionSiteRing X) (sectionSiteSheaf X) L
+              (n : ℤ)).val.obj (op (nonvanishingOpen L s))).isModule.smul t
+              ((TensorPower.tensorPower (sectionSiteRing X) (sectionSiteSheaf X) L
+                (n : ℤ)).val.map (terminal.from (nonvanishingOpen L s)).op
+                (sectionPower X L s n)) →
+          φ z = t) ∧
+      ∀ (G : SheafOfModules.{u} (structureSheafRing X.toRingedSpace))
+        (a : HomogeneousLocalization.Away
+          (sectionRingGrading (sectionSiteRing X) (sectionSiteSheaf X) L)
+          (homogeneousSection X L s)) (z : sectionAtNonvanishingOpen X L G s),
+        sectionLocalizationMap X L G s (fractionAction X L G s z a) =
+          (G.val.obj (op (nonvanishingOpen L s))).isModule.smul (φ a)
+            (sectionLocalizationMap X L G s z) := by
+  let A := sectionRingGrading (sectionSiteRing X) (sectionSiteSheaf X) L
+  let e := ringFractionNumerator X L s
+  let he := ringFractionNumerator_mul_power X L s
+  have h1 : e 0 1 = 1 := by
+    simpa only [pow_zero] using ringFractionNumerator_power X L s 0
+  let φ := homogeneousLocalizationLift A (homogeneousSection_mem X L s) e he h1
+    (ringFractionNumerator_mul X L s)
+  refine ⟨φ, fun z n a t hz ha => ?_, fun G a z => ?_⟩
+  · change ringFractionValue A (homogeneousSection_mem X L s) e z = t
+    rw [ringFractionValue_eq A (homogeneousSection_mem X L s) e he z n (DirectSum.of _ n a)
+      ⟨a, rfl⟩ hz]
+    apply (powerBasisAt X L s n).injective
+    rw [ringFractionNumerator_of, powerBasisAt_smul, powerBasisAt_one]
+    exact ha
+  · let U := nonvanishingOpen L s
+    let _mG : Module ((sectionSiteRing X).obj (op U)) (G.val.obj (op U)) :=
+      (G.val.obj (op U)).isModule
+    let B := sectionModuleGrading (sectionSiteRing X) (sectionSiteSheaf X) L G
+    apply degreeZeroLocalizationLift_smul A B (homogeneousSection_mem X L s)
+      (moduleFractionNumerator X L G s) (moduleFractionNumerator_smul_power X L G s) φ
+    intro m n r x hr hx
+    have hr' : r ∈ A m := by simpa using hr
+    have hφ : φ (HomogeneousLocalization.Away.mk A (homogeneousSection_mem X L s) m r hr) =
+        e m r :=
+      ringFractionValue_eq A (homogeneousSection_mem X L s) e he _ m r hr'
+        (HomogeneousLocalization.Away.val_mk ..)
+    rw [hφ]
+    exact moduleFractionNumerator_smul X L G s m n r x hr' hx
+
+/-- **The canonical ring map `Γ_*(X, L)_{(s)} ⟶ Γ(X_s, 𝒪_X)`** of [Stacks, Tag 01PW],
+`a / sⁿ ↦ a ⊗ s^{-n}`: a degree-zero fraction `a / sⁿ` of the section ring
+`Γ_*(X, L) = ⨁_{n ≥ 0} Γ(X, L^{⊗ n})` goes to the function `t` on `X_s` with
+`a|_{X_s} = t · sⁿ|_{X_s}`, see `Stacks.SheafOfModules.sectionRingLocalizationMap_fraction`. -/
+public noncomputable def sectionRingLocalizationMap (s : L.sections) :
+    HomogeneousLocalization.Away
+        (sectionRingGrading (sectionSiteRing X) (sectionSiteSheaf X) L)
+        (homogeneousSection X L s) →+*
+      (sectionSiteRing X).obj (op (nonvanishingOpen L s)) :=
+  Classical.choose (exists_sectionRingLocalizationMap X L s)
+
+/-- **The value of the ring map of Tag 01PW on a fraction.** The fraction `a / sⁿ` goes to the
+function `t` on `X_s` with `a|_{X_s} = t · sⁿ|_{X_s}`. -/
+public theorem sectionRingLocalizationMap_fraction (s : L.sections)
+    (z : HomogeneousLocalization.Away
+      (sectionRingGrading (sectionSiteRing X) (sectionSiteSheaf X) L)
+      (homogeneousSection X L s)) (n : ℕ)
+    (a : (TensorPower.tensorPower (sectionSiteRing X) (sectionSiteSheaf X) L
+      (n : ℤ)).val.obj (op (⊤_ (Opens X.toRingedSpace.toPresheafedSpace))))
+    (t : (sectionSiteRing X).obj (op (nonvanishingOpen L s)))
+    (hz : HomogeneousLocalization.val z =
+      Localization.mk (DirectSum.of _ n a)
+        (⟨homogeneousSection X L s ^ n, by exact ⟨n, rfl⟩⟩ :
+          Submonoid.powers (homogeneousSection X L s)))
+    (ha : (TensorPower.tensorPower (sectionSiteRing X) (sectionSiteSheaf X) L (n : ℤ)).val.map
+        (terminal.from (nonvanishingOpen L s)).op a =
+      ((TensorPower.tensorPower (sectionSiteRing X) (sectionSiteSheaf X) L
+        (n : ℤ)).val.obj (op (nonvanishingOpen L s))).isModule.smul t
+        ((TensorPower.tensorPower (sectionSiteRing X) (sectionSiteSheaf X) L
+          (n : ℤ)).val.map (terminal.from (nonvanishingOpen L s)).op
+          (sectionPower X L s n))) :
+    sectionRingLocalizationMap X L s z = t :=
+  (Classical.choose_spec (exists_sectionRingLocalizationMap X L s)).1 z n a t hz ha
+
+/-- **The Tag 0B5L map is linear over the ring map of Tag 01PW**:
+`(a · z) ↦ φ(a) · (z ↦ section on X_s)`, for `φ` the map
+`Stacks.SheafOfModules.sectionRingLocalizationMap` and the action `a • z` spelled
+`Stacks.SheafOfModules.fractionAction X L F s z a`. -/
+public theorem sectionLocalizationMap_fractionAction (s : L.sections)
+    (z : sectionAtNonvanishingOpen X L F s)
+    (a : HomogeneousLocalization.Away
+      (sectionRingGrading (sectionSiteRing X) (sectionSiteSheaf X) L)
+      (homogeneousSection X L s)) :
+    sectionLocalizationMap X L F s (fractionAction X L F s z a) =
+      (F.val.obj (op (nonvanishingOpen L s))).isModule.smul
+        (sectionRingLocalizationMap X L s a) (sectionLocalizationMap X L F s z) :=
+  (Classical.choose_spec (exists_sectionRingLocalizationMap X L s)).2 F a z
+
+/-- **Multiplication by a homogeneous section of the section ring on `t ⊗ s⁰`.** For a global
+section `b` of `L^{⊗ n}` and a global section `t` of `F`, the action of `b` on the degree-zero
+twisted section `t ⊗ s⁰` is the twisted section `t ⊗ b` of degree `n`. -/
+public theorem of_smul_of_tensorSectionAtOpen_sectionPower_zero (s : L.sections) (n : ℕ)
+    (b : (TensorPower.tensorPower (sectionSiteRing X) (sectionSiteSheaf X) L
+      (n : ℤ)).val.obj (op (⊤_ (Opens X.toRingedSpace.toPresheafedSpace))))
+    (t : F.val.obj (op (⊤_ (Opens X.toRingedSpace.toPresheafedSpace)))) :
+    (DirectSum.of _ n b : sectionRing (sectionSiteRing X) (sectionSiteSheaf X) L) •
+      (DirectSum.of _ ((0 : ℕ) : ℤ)
+        (tensorSectionAtOpen X L F (⊤_ (Opens X.toRingedSpace.toPresheafedSpace)) 0 t
+          (sectionPower X L s 0)) :
+        sectionModule (sectionSiteRing X) (sectionSiteSheaf X) L F) =
+      DirectSum.of _ (n : ℤ)
+        (tensorSectionAtOpen X L F (⊤_ (Opens X.toRingedSpace.toPresheafedSpace)) n t b) := by
+  have hmul : powerMulAt X L (⊤_ (Opens X.toRingedSpace.toPresheafedSpace)) n 0 b
+      (sectionPower X L s 0) = b := by
+    have h := sectionRing_of_mul_of X L n 0 b (sectionPower X L s 0)
+    rw [← homogeneousSection_pow_eq_of_sectionPower, pow_zero, mul_one] at h
+    exact (DirectSum.of_injective (β := fun k : ℕ =>
+      (TensorPower.tensorPower (sectionSiteRing X) (sectionSiteSheaf X) L (k : ℤ)).val.obj
+        (op (⊤_ (Opens X.toRingedSpace.toPresheafedSpace)))) n h).symm
+  rw [sectionModule_of_smul X L F n 0 b, moduleMulAt_tensor]
+  exact congrArg (fun q => (DirectSum.of _ (n : ℤ)
+    (tensorSectionAtOpen X L F (⊤_ (Opens X.toRingedSpace.toPresheafedSpace)) n t q) :
+      sectionModule (sectionSiteRing X) (sectionSiteSheaf X) L F)) hmul
 
 end AcceptedStatementInstances
 

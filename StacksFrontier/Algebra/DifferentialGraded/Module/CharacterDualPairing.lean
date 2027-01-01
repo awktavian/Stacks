@@ -155,18 +155,18 @@ structure CharacterBilinear (N : DifferentialGradedModule.{u, v, u} A) (M : Left
   /-- `A`-balancedness: `b (x a, y) = b (x, a y)`. -/
   balanced (p m : ℤ) (x : N.grading p) (a : A.grading m) (y : M.grading (-(p + m))) :
     pairing (p + m) ⟨MulOpposite.op (a : A.A) • (x : N.M),
-        N.smul_mem p m (x : N.M) (a : A.A) x.2 a.2⟩ y =
+        N.smul_mem p m (x : N.M) (a : A.A) x.property a.property⟩ y =
       pairing p x ⟨(a : A.A) • (y : M.M), by
         simpa only [show m + -(p + m) = -p by omega] using
-          M.smul_mem m (-(p + m)) (a : A.A) (y : M.M) a.2 y.2⟩
+          M.smul_mem m (-(p + m)) (a : A.A) (y : M.M) a.property y.property⟩
   /-- Compatibility with the differentials: since the target has zero differential and is
   concentrated in degree `0`, the Leibniz identity in total degree `-1` reads
   `b (d x, y) + (-1)^p b (x, d y) = 0`. -/
   compat_d (p : ℤ) (x : N.grading p) (y : M.grading (-(p + 1))) :
-    pairing (p + 1) ⟨N.d (x : N.M), N.d_mem p (x : N.M) x.2⟩ y +
+    pairing (p + 1) ⟨N.d (x : N.M), N.d_mem p (x : N.M) x.property⟩ y +
       (p.negOnePow : ℤ) • pairing p x ⟨M.d (y : M.M), by
         simpa only [show -(p + 1) + 1 = -p by omega] using
-          M.d_mem (-(p + 1)) (y : M.M) y.2⟩ = 0
+          M.d_mem (-(p + 1)) (y : M.M) y.property⟩ = 0
 
 /-- Two differential graded bilinear pairings into `ℚ/ℤ` with the same components agree. -/
 theorem CharacterBilinear.ext {N : DifferentialGradedModule.{u, v, u} A} {M : LeftModule A}
@@ -201,9 +201,9 @@ theorem CharacterBilinear.smul_balanced {N : DifferentialGradedModule.{u, v, u} 
   have hay : (algebraMap R A.A r) • (y : M.M) = r • (y : M.M) :=
     IsScalarTower.algebraMap_smul A.A r (y : M.M)
   have hx : MulOpposite.op (algebraMap R A.A r) • (x : N.M) ∈ N.grading p := by
-    rw [hopx]; exact (N.grading p).smul_mem r x.2
+    rw [hopx]; exact (N.grading p).smul_mem r x.property
   have hy : (algebraMap R A.A r) • (y : M.M) ∈ M.grading (-p) := by
-    rw [hay]; exact (M.grading (-p)).smul_mem r y.2
+    rw [hay]; exact (M.grading (-p)).smul_mem r y.property
   have := b.balanced' p 0 p (add_zero p) x ⟨_, hr⟩ y hx hy
   convert this using 3 <;> simp only [Subtype.ext_iff, hopx, hay] <;> rfl
 
@@ -233,8 +233,8 @@ theorem dualGradingRestrict_injective (M : LeftModule A) (n : ℤ) :
     Function.Injective (dualGradingRestrict M n) := by
   intro x x' h
   refine Subtype.ext (dualChar_injective (M := M) ?_)
-  have hx : (⟨dualChar (x : (dual M).M), mem_dual_grading.mp x.2⟩ : dualPiece M n) =
-      ⟨dualChar (x' : (dual M).M), mem_dual_grading.mp x'.2⟩ :=
+  have hx : (⟨dualChar (x : (dual M).M), mem_dual_grading.mp x.property⟩ : dualPiece M n) =
+      ⟨dualChar (x' : (dual M).M), mem_dual_grading.mp x'.property⟩ :=
     dualPieceRestrict_injective M n (by ext y; exact congrFun (congrArg _ h) y)
   exact congrArg (fun l : dualPiece M n => (l : CharacterModule M.M)) hx
 
@@ -244,8 +244,8 @@ theorem dualGradingRestrict_surjective (M : LeftModule A) (n : ℤ) :
     Function.Surjective (dualGradingRestrict M n) := by
   intro μ
   obtain ⟨l, hl⟩ := dualPieceRestrict_surjective M n μ
-  have hmem : (l : CharacterModule M.M) ∈ dualCarrier M := Submodule.mem_iSup_of_mem n l.2
-  refine ⟨⟨dualOf (l : CharacterModule M.M) hmem, mem_dual_grading.mpr l.2⟩, ?_⟩
+  have hmem : (l : CharacterModule M.M) ∈ dualCarrier M := Submodule.mem_iSup_of_mem n l.property
+  refine ⟨⟨dualOf (l : CharacterModule M.M) hmem, mem_dual_grading.mpr l.property⟩, ?_⟩
   ext y
   exact congrFun (congrArg _ hl) y
 
@@ -266,12 +266,13 @@ character module of `M^{-n}`: it is `f ↦ (-1)^{n+1} f ∘ d`. -/
 theorem dualGradingEquiv_d (M : LeftModule A) (n : ℤ) (x : (dual M).grading n)
     (y : M.grading (-(n + 1))) :
     dualGradingEquiv M (n + 1)
-        ⟨(dual M).d (x : (dual M).M), (dual M).d_mem n (x : (dual M).M) x.2⟩ y =
+        ⟨(dual M).d (x : (dual M).M), (dual M).d_mem n (x : (dual M).M) x.property⟩ y =
       ((n + 1).negOnePow : ℤ) • dualGradingEquiv M n x
         ⟨M.d (y : M.M), by
-          simpa only [show -(n + 1) + 1 = -n by omega] using M.d_mem (-(n + 1)) (y : M.M) y.2⟩ := by
+          simpa only [show -(n + 1) + 1 = -n by omega] using M.d_mem (-(n + 1)) (y : M.M)
+              y.property⟩ := by
   rw [dualGradingEquiv_apply, dualGradingEquiv_apply, dualChar_d, dualD0_apply,
-    signedDifferential_apply_mem M y.2, map_zsmul, Int.negOnePow_neg]
+    signedDifferential_apply_mem M y.property, map_zsmul, Int.negOnePow_neg]
 
 /-- The right action of a homogeneous `a ∈ A^m` on `M^∨`, read through the identification of the
 degree-`n` part with the character module of `M^{-n}`: it is `f ↦ f ∘ a`, with no sign. -/
@@ -279,11 +280,11 @@ theorem dualGradingEquiv_smul (M : LeftModule A) (n m : ℤ) (x : (dual M).gradi
     (a : A.grading m) (y : M.grading (-(n + m))) :
     dualGradingEquiv M (n + m)
         ⟨MulOpposite.op (a : A.A) • (x : (dual M).M),
-          (dual M).smul_mem n m (x : (dual M).M) (a : A.A) x.2 a.2⟩ y =
+          (dual M).smul_mem n m (x : (dual M).M) (a : A.A) x.property a.property⟩ y =
       dualGradingEquiv M n x
         ⟨(a : A.A) • (y : M.M), by
           simpa only [show m + -(n + m) = -n by omega] using
-            M.smul_mem m (-(n + m)) (a : A.A) (y : M.M) a.2 y.2⟩ := by
+            M.smul_mem m (-(n + m)) (a : A.A) (y : M.M) a.property y.property⟩ := by
   rw [dualGradingEquiv_apply, dualGradingEquiv_apply, dualChar_op_smul, charSMul_apply]
   rfl
 
@@ -327,14 +328,15 @@ theorem characterBilinearToLinearMap_mem (b : CharacterBilinear N M) (p : ℤ) (
     (hx : x ∈ N.grading p) :
     characterBilinearToLinearMap b x ∈ (LeftModule.dual M).grading p := by
   rw [characterBilinearToLinearMap_apply b p ⟨x, hx⟩]
-  exact ((LeftModule.dualGradingEquiv M p).symm (b.pairing p ⟨x, hx⟩)).2
+  exact ((LeftModule.dualGradingEquiv M p).symm (b.pairing p ⟨x, hx⟩)).property
 
 /-- On the degree-`p` piece, the map attached to `b` is the inverse of `dualGradingEquiv`
 applied to `b (x, -)`. -/
 theorem characterBilinearToLinearMap_graded (b : CharacterBilinear N M) (p : ℤ)
     (x : N.grading p) :
     (⟨characterBilinearToLinearMap b (x : N.M),
-        characterBilinearToLinearMap_mem b p (x : N.M) x.2⟩ : (LeftModule.dual M).grading p) =
+        characterBilinearToLinearMap_mem b p (x : N.M) x.property⟩ : (LeftModule.dual
+            M).grading p) =
       (LeftModule.dualGradingEquiv M p).symm (b.pairing p x) :=
   Subtype.ext (characterBilinearToLinearMap_apply b p x)
 
@@ -353,10 +355,11 @@ theorem characterBilinearToLinearMap_op_smul (b : CharacterBilinear N M) (p m : 
     characterBilinearToLinearMap b (MulOpposite.op (a : A.A) • (x : N.M)) =
       MulOpposite.op (a : A.A) • characterBilinearToLinearMap b (x : N.M) := by
   refine characterBilinearToLinearMap_eq_of_pairing b (p + m)
-    ⟨_, N.smul_mem p m (x : N.M) (a : A.A) x.2 a.2⟩ _
-    ((LeftModule.dual M).smul_mem p m _ _ (characterBilinearToLinearMap_mem b p _ x.2) a.2)
+    ⟨_, N.smul_mem p m (x : N.M) (a : A.A) x.property a.property⟩ _
+    ((LeftModule.dual M).smul_mem p m _ _ (characterBilinearToLinearMap_mem b p _ x.property)
+        a.property)
     fun y => Eq.trans ?_ (LeftModule.dualGradingEquiv_smul M p m
-      ⟨_, characterBilinearToLinearMap_mem b p _ x.2⟩ a y).symm
+      ⟨_, characterBilinearToLinearMap_mem b p _ x.property⟩ a y).symm
   rw [characterBilinearToLinearMap_graded, LinearEquiv.apply_symm_apply]
   exact b.balanced p m x a y
 
@@ -364,10 +367,10 @@ theorem characterBilinearToLinearMap_op_smul (b : CharacterBilinear N M) (p m : 
 theorem characterBilinearToLinearMap_d (b : CharacterBilinear N M) (p : ℤ) (x : N.grading p) :
     characterBilinearToLinearMap b (N.d (x : N.M)) =
       (LeftModule.dual M).d (characterBilinearToLinearMap b (x : N.M)) := by
-  refine characterBilinearToLinearMap_eq_of_pairing b (p + 1) ⟨_, N.d_mem p (x : N.M) x.2⟩ _
-    ((LeftModule.dual M).d_mem p _ (characterBilinearToLinearMap_mem b p _ x.2))
+  refine characterBilinearToLinearMap_eq_of_pairing b (p + 1) ⟨_, N.d_mem p (x : N.M) x.property⟩ _
+    ((LeftModule.dual M).d_mem p _ (characterBilinearToLinearMap_mem b p _ x.property))
     fun y => Eq.trans ?_ (LeftModule.dualGradingEquiv_d M p
-      ⟨_, characterBilinearToLinearMap_mem b p _ x.2⟩ y).symm
+      ⟨_, characterBilinearToLinearMap_mem b p _ x.property⟩ y).symm
   rw [characterBilinearToLinearMap_graded, LinearEquiv.apply_symm_apply]
   simpa [Int.negOnePow_add] using eq_neg_of_add_eq_zero_left (b.compat_d p x y)
 
@@ -401,17 +404,17 @@ def homToCharacterBilinear (N : DifferentialGradedModule.{u, v, u} A) (M : LeftM
   pairing p := ((LeftModule.dualGradingEquiv M p).toLinearMap.comp (φ.gradedMap p)).toAddMonoidHom
   balanced p m x a y := by
     have hφ : φ.gradedMap (p + m) ⟨MulOpposite.op (a : A.A) • (x : N.M),
-          N.smul_mem p m (x : N.M) (a : A.A) x.2 a.2⟩ =
+          N.smul_mem p m (x : N.M) (a : A.A) x.property a.property⟩ =
         ⟨MulOpposite.op (a : A.A) • ((φ.gradedMap p x : (LeftModule.dual M).M)),
-          (LeftModule.dual M).smul_mem p m _ _ (φ.gradedMap p x).2 a.2⟩ :=
+          (LeftModule.dual M).smul_mem p m _ _ (φ.gradedMap p x).property a.property⟩ :=
       Subtype.ext (φ.map_smul (x : N.M) (a : A.A))
     change (LeftModule.dualGradingEquiv M (p + m)) (φ.gradedMap (p + m) _) y = _
     rw [hφ]
     exact LeftModule.dualGradingEquiv_smul M p m (φ.gradedMap p x) a y
   compat_d p x y := by
-    have hφ : φ.gradedMap (p + 1) ⟨N.d (x : N.M), N.d_mem p (x : N.M) x.2⟩ =
+    have hφ : φ.gradedMap (p + 1) ⟨N.d (x : N.M), N.d_mem p (x : N.M) x.property⟩ =
         ⟨(LeftModule.dual M).d ((φ.gradedMap p x : (LeftModule.dual M).M)),
-          (LeftModule.dual M).d_mem p _ (φ.gradedMap p x).2⟩ :=
+          (LeftModule.dual M).d_mem p _ (φ.gradedMap p x).property⟩ :=
       Subtype.ext (LinearMap.congr_fun φ.map_d (x : N.M))
     change (LeftModule.dualGradingEquiv M (p + 1)) (φ.gradedMap (p + 1) _) y + _ = 0
     rw [hφ, LeftModule.dualGradingEquiv_d]
@@ -442,7 +445,7 @@ def homCharacterBilinearEquiv (N : DifferentialGradedModule.{u, v, u} A) (M : Le
     ext x y
     change LeftModule.dualGradingEquiv M p
       ⟨characterBilinearToLinearMap b (x : N.M),
-        characterBilinearToLinearMap_mem b p (x : N.M) x.2⟩ y = _
+        characterBilinearToLinearMap_mem b p (x : N.M) x.property⟩ y = _
     rw [characterBilinearToLinearMap_graded, LinearEquiv.apply_symm_apply]
 
 /-- The identification of Stacks 09K3 sends a homomorphism `φ : N → M^∨` to the pairing
@@ -491,9 +494,9 @@ theorem BalancedBilinear.map_d_of_eq {M' : DifferentialGradedModule.{u, v, u} A}
     {M : LeftModule A} {Q : CochainComplex (ModuleCat.{u} R) ℤ} (b : BalancedBilinear M' M Q)
     (p q n m : ℤ) (h : p + q = n) (hm : n + 1 = m) (x : M'.grading p) (y : M.grading q) :
     Q.d n m (b.map p q n h x y) =
-      b.map (p + 1) q m (by omega) ⟨M'.d (x : M'.M), M'.d_mem p (x : M'.M) x.2⟩ y +
+      b.map (p + 1) q m (by omega) ⟨M'.d (x : M'.M), M'.d_mem p (x : M'.M) x.property⟩ y +
         (p.negOnePow : ℤ) • b.map p (q + 1) m (by omega) x
-          ⟨M.d (y : M.M), M.d_mem q (y : M.M) y.2⟩ := by
+          ⟨M.d (y : M.M), M.d_mem q (y : M.M) y.property⟩ := by
   subst hm
   exact b.map_d p q n h x y
 
@@ -553,19 +556,19 @@ def tensorToCharacterBilinear
     have hbal := (tensorTmul N M).balance p m (-(p + m)) 0 (by omega) (by omega) x a y
     have hcg := BalancedBilinear.map_congr N M (tensorTmul N M) p (m + -(p + m)) (-p) 0
       (by omega) (add_neg_cancel p) x
-      ⟨(a : A.A) • (y : M.M), M.smul_mem m (-(p + m)) (a : A.A) (y : M.M) a.2 y.2⟩
+      ⟨(a : A.A) • (y : M.M), M.smul_mem m (-(p + m)) (a : A.A) (y : M.M) a.property y.property⟩
       ⟨(a : A.A) • (y : M.M), by
         simpa only [show m + -(p + m) = -p by omega] using
-          M.smul_mem m (-(p + m)) (a : A.A) (y : M.M) a.2 y.2⟩ rfl
+          M.smul_mem m (-(p + m)) (a : A.A) (y : M.M) a.property y.property⟩ rfl
     exact congrArg (fun z => ((φ.f 0) z : ULift.{u} (AddCircle (1 : ℚ))).down) (hbal.trans hcg)
   compat_d p x y := by
     have hd := (tensorTmul N M).map_d_of_eq p (-(p + 1)) (-1) 0 (by omega) (by omega) x y
     have hcg := BalancedBilinear.map_congr N M (tensorTmul N M) p (-(p + 1) + 1) (-p) 0
       (by omega) (add_neg_cancel p) x
-      ⟨M.d (y : M.M), M.d_mem (-(p + 1)) (y : M.M) y.2⟩
+      ⟨M.d (y : M.M), M.d_mem (-(p + 1)) (y : M.M) y.property⟩
       ⟨M.d (y : M.M), by
         simpa only [show -(p + 1) + 1 = -p by omega] using
-          M.d_mem (-(p + 1)) (y : M.M) y.2⟩ rfl
+          M.d_mem (-(p + 1)) (y : M.M) y.property⟩ rfl
     rw [hcg] at hd
     have hzero := congrArg (fun z => ((φ.f 0) z : ULift.{u} (AddCircle (1 : ℚ))).down) hd
     rw [additiveHom_d_apply_zero (tensorComplex N M) φ (-1)] at hzero

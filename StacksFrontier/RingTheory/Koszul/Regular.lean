@@ -869,8 +869,6 @@ Adjoining the final term is represented by `Fin.snoc`.
 
 section SnocMul
 
-set_option backward.isDefEq.respectTransparency false
-
 open CategoryTheory
 
 universe u v
@@ -999,7 +997,6 @@ private lemma isZero_mapped_koszul {R : Type u} [CommRing R]
   exact hz.of_iso ((HomologicalComplex.homologyFunctor _ _ (-(i : ℤ))).mapIso
     (tensorKoszulCochainIso M s))
 
-set_option backward.isDefEq.respectTransparency true in
 private lemma isZero_mapped_shifted_koszul {R : Type u} [CommRing R]
     (M : Type v) [AddCommGroup M] [Module R M] {n : ℕ} (s : Fin n → R) (i : ℕ)
     (h : Limits.IsZero ((Koszul.seqComplexTensor s M).homology i)) :

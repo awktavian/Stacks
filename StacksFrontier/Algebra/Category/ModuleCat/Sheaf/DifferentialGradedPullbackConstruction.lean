@@ -190,8 +190,8 @@ theorem pullbackObj_mul_tmul (φ₀ : inverseImageAlgebra α hO hP A' ⟶ A) (h�
     (M : SheafOfModules.DifferentialGradedModule.{u, u, u} A') (n i : ℤ)
     (p : SheafOfModules.TensorIndex n) (X : Dᵒᵖ)
     (x : ((SheafOfModules.RelativeTensor.gP
-      (inverseImageModule α hO hP M)).piece p.1.1).val.obj X)
-    (y : (A.complex.X p.1.2).val.obj X) (b : (A.complex.X i).val.obj X) :
+      (inverseImageModule α hO hP M)).piece p.val.1).val.obj X)
+    (y : (A.complex.X p.val.2).val.obj X) (b : (A.complex.X i).val.obj X) :
     ((pullbackObj α hO hP φ₀ hφ₀ M).mul n i).app X
         (SheafOfModules.RelativeTensor.tmul
           (SheafOfModules.RelativeTensor.gP (inverseImageModule α hO hP M))
@@ -200,7 +200,7 @@ theorem pullbackObj_mul_tmul (φ₀ : inverseImageAlgebra α hO hP A' ⟶ A) (h�
         (SheafOfModules.RelativeTensor.gP (inverseImageModule α hO hP M))
         (pullbackBimodule α hO hP φ₀ hφ₀).toGradedBimodule.toLeftGradedModule (n + i)
         (SheafOfModules.RelativeTensor.actIndex p i (n + i) rfl) X x
-        ((A.mul p.1.2 i).app X y b) :=
+        ((A.mul p.val.2 i).app X y b) :=
   SheafOfModules.RelativeTensor.dgTensorRight_mul_tmul (inverseImageModule α hO hP M)
     (pullbackBimodule α hO hP φ₀ hφ₀) n i p X x y b
 
@@ -210,8 +210,8 @@ theorem pullbackObj_d_tmul (φ₀ : inverseImageAlgebra α hO hP A' ⟶ A) (hφ�
     (M : SheafOfModules.DifferentialGradedModule.{u, u, u} A') (n : ℤ)
     (p : SheafOfModules.TensorIndex n) (X : Dᵒᵖ)
     (x : ((SheafOfModules.RelativeTensor.gP
-      (inverseImageModule α hO hP M)).piece p.1.1).val.obj X)
-    (y : (A.complex.X p.1.2).val.obj X) :
+      (inverseImageModule α hO hP M)).piece p.val.1).val.obj X)
+    (y : (A.complex.X p.val.2).val.obj X) :
     PresheafOfModules.Hom.app
         ((pullbackObj α hO hP φ₀ hφ₀ M).complex.d n (n + 1)).val X
         (SheafOfModules.RelativeTensor.tmul
@@ -221,13 +221,13 @@ theorem pullbackObj_d_tmul (φ₀ : inverseImageAlgebra α hO hP A' ⟶ A) (hφ�
           (SheafOfModules.RelativeTensor.gP (inverseImageModule α hO hP M))
           (pullbackBimodule α hO hP φ₀ hφ₀).toGradedBimodule.toLeftGradedModule (n + 1)
           (SheafOfModules.RelativeTensor.tensorIndexShiftLeft p) X
-          (((inverseImageModule α hO hP M).complex.d p.1.1 (p.1.1 + 1)).val.app X x) y +
-        (Int.negOnePow p.1.1 : ℤ) •
+          (((inverseImageModule α hO hP M).complex.d p.val.1 (p.val.1 + 1)).val.app X x) y +
+        (Int.negOnePow p.val.1 : ℤ) •
           SheafOfModules.RelativeTensor.tmul
             (SheafOfModules.RelativeTensor.gP (inverseImageModule α hO hP M))
             (pullbackBimodule α hO hP φ₀ hφ₀).toGradedBimodule.toLeftGradedModule (n + 1)
             (SheafOfModules.RelativeTensor.tensorIndexShiftRight p) X x
-            ((A.complex.d p.1.2 (p.1.2 + 1)).val.app X y) :=
+            ((A.complex.d p.val.2 (p.val.2 + 1)).val.app X y) :=
   SheafOfModules.RelativeTensor.dgTensorRight_d_tmul (inverseImageModule α hO hP M)
     (pullbackBimodule α hO hP φ₀ hφ₀) n p X x y
 

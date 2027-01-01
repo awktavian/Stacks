@@ -142,7 +142,7 @@ private theorem finiteDimensional_of_adjoin_singleton {R S : Type u} [CommRing R
     refine eq_top_iff.2 fun z _ => ?_
     obtain ⟨⟨r, s⟩, hrs⟩ := IsLocalization.mk'_surjective (nonZeroDivisors S) z
     rw [← hrs]
-    show IsLocalization.mk' F r s ∈ _
+    change IsLocalization.mk' F r s ∈ _
     rw [IsFractionRing.mk'_eq_div]
     exact div_mem (hmemS r) (hmemS ↑s)
   have hfd : FiniteDimensional K (⊤ : IntermediateField K F) := by
@@ -191,7 +191,7 @@ private theorem module_finite_integralClosure_of_range_eq_adjoin
     (hinjB : Function.Injective (algebraMap B K))
     (hB : Set.range (algebraMap B K) = (Algebra.adjoin A ({y} : Set K) : Set K)) :
     Module.Finite B (integralClosure B K) := by
-  have hnA : IsNoetherianRing A := hA.1
+  have hnA : IsNoetherianRing A := hA.isNoetherianRing
   set C := Algebra.adjoin A ({y} : Set K) with hC
   have hmem : ∀ b : B, algebraMap B K b ∈ C := fun b => by
     rw [← SetLike.mem_coe, ← hB]
@@ -200,7 +200,7 @@ private theorem module_finite_integralClosure_of_range_eq_adjoin
   have hφinj : Function.Injective φ := fun a b h => hinjB (congrArg Subtype.val h)
   have hφsurj : Function.Surjective φ := by
     intro z
-    obtain ⟨b, hb⟩ : (z : K) ∈ Set.range (algebraMap B K) := by rw [hB]; exact z.2
+    obtain ⟨b, hb⟩ : (z : K) ∈ Set.range (algebraMap B K) := by rw [hB]; exact z.property
     exact ⟨b, Subtype.ext hb⟩
   have hcomp : (algebraMap C K).comp φ = algebraMap B K := rfl
   have hnC : IsNoetherianRing C := isNoetherianRing_of_fg (S := C) ⟨{y}, by simp [hC]⟩
@@ -392,12 +392,13 @@ private theorem isJapaneseRing_of_monogenic (R S : Type u) [CommRing R] [IsDomai
     exact halg ⟨f - g, sub_ne_zero.2 hne, by rw [map_sub, hfg, sub_self]⟩
   exact IsJapaneseRing.of_ringEquiv
     (RingEquiv.ofBijective (Polynomial.aeval x : Polynomial R →ₐ[R] S).toRingHom ⟨hinj', hsurj⟩)
-    ((Polynomial.isN1_and_isJapaneseRing R).2 hR.1 (MonogenicN1.isJapaneseRing_of_isNagataRing hR))
+    ((Polynomial.isN1_and_isJapaneseRing R).2 hR.isNoetherianRing
+        (MonogenicN1.isJapaneseRing_of_isNagataRing hR))
 
 /-- The Nagata condition passes from `R` to the polynomial ring `R[X]`. -/
 private theorem isNagataRing_polynomial (R : Type u) [CommRing R] (hR : IsNagataRing R) :
     IsNagataRing (Polynomial R) := by
-  have : IsNoetherianRing R := hR.1
+  have : IsNoetherianRing R := hR.isNoetherianRing
   refine ⟨inferInstance, fun q hq => ?_⟩
   have hpp : (q.comap (Polynomial.C : R →+* Polynomial R)).IsPrime := Ideal.comap_isPrime _ q
   let A := R ⧸ q.comap (Polynomial.C : R →+* Polynomial R)
@@ -451,9 +452,9 @@ public theorem solution {R : Type u} [CommRing R] :
   tfae_have 1 → 2 := fun hR S _ _ _ => isNagataRing_of_finiteType R S hR
   tfae_have 2 → 1 := fun h => h R
   tfae_have 2 → 3 := fun h => by
-    refine ⟨{ japanese := fun S _ _ _ _ => ?_ }, (h R).1⟩
+    refine ⟨{ japanese := fun S _ _ _ _ => ?_ }, (h R).isNoetherianRing⟩
     have : (⊥ : Ideal S).IsPrime := Ideal.isPrime_bot
-    exact IsJapaneseRing.of_ringEquiv (RingEquiv.quotientBot S) ((h S).2 ⊥)
+    exact IsJapaneseRing.of_ringEquiv (RingEquiv.quotientBot S) ((h S).isJapaneseRing_quotient ⊥)
   tfae_have 3 → 2 := fun ⟨hUJ, hN⟩ S _ _ _ => by
     have : IsNoetherianRing R := hN
     refine ⟨Algebra.FiniteType.isNoetherianRing R S, fun q hq => ?_⟩

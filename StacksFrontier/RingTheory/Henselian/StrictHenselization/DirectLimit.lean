@@ -145,7 +145,7 @@ theorem indEtale_directLimit
   intro C _ _ _ φ
   obtain ⟨n, π, hπ, s, hs⟩ := Algebra.FinitePresentation.out (R := colimitRing R f) (A := C)
   -- descend the relations and the images of the generators to a common stage `i₀`
-  choose ig hig using fun g : s => exists_mvPolynomial_forall_le f g.1
+  choose ig hig using fun g : s => exists_mvPolynomial_forall_le f g.val
   choose iy hiy using fun t : Fin n => exists_of_forall_le fsh (φ (π (MvPolynomial.X t)))
   obtain ⟨i₀, hi₀⟩ := Finset.exists_le (Finset.univ.image ig ∪ Finset.univ.image iy)
   choose G hG using fun g : s => hig g i₀ (hi₀ _ (by simp))
@@ -159,8 +159,8 @@ theorem indEtale_directLimit
   -- the relations hold at the stage `i₀` after passing to the colimit
   have hzero : ∀ g : s, colimitOf Rsh fsh i₀ (MvPolynomial.aeval b (G g)) = 0 := by
     intro g
-    have hg : π g.1 = 0 := by
-      have hmem : g.1 ∈ RingHom.ker π.toRingHom := hs ▸ Submodule.subset_span g.2
+    have hg : π g.val = 0 := by
+      have hmem : g.val ∈ RingHom.ker π.toRingHom := hs ▸ Submodule.subset_span g.property
       exact hmem
     rw [MvPolynomial.map_aeval, MvPolynomial.coe_eval₂Hom, hcompat]
     simp only [hb]
@@ -283,7 +283,7 @@ theorem isLocalHom_transition (hf : ∀ i j h, IsLocalHom (f i j h))
       fsh i j hij (algebraMap (R i) (Rsh i) x) = algebraMap (R j) (Rsh j) (f i j hij x))
     (i j : ι) (hij : i ≤ j) : IsLocalHom (fsh i j hij) := by
   have := hf i j hij
-  refine ((local_hom_TFAE (fsh i j hij)).out 3 1).mp ?_
+  refine ((local_hom_tfae (fsh i j hij)).out 3 1).mp ?_
   have hc : (fsh i j hij).comp (algebraMap (R i) (Rsh i)) =
       (algebraMap (R j) (Rsh j)).comp (f i j hij) :=
     RingHom.ext (hcomm i j hij)

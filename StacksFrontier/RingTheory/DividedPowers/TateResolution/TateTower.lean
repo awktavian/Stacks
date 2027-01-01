@@ -257,8 +257,8 @@ public noncomputable def tateNext {n : ℕ} (B : TateStageData.{u, v} R n) :
   kill := {a : (tateStepDatum B).algebra.carrier //
     a ∈ (tateStepDatum B).algebra.grade (n + 1) ∧ (tateStepDatum B).differential a = 0}
   value := Subtype.val
-  value_mem := fun j => j.2.1
-  value_cycle := fun j => j.2.2
+  value_mem := fun j => j.property.1
+  value_cycle := fun j => j.property.2
 
 /-- The `n`-th stage of Tate's tower over the base `A₀`: the base with, for each `k < n`, a
 variable of degree `k + 1` adjoined for every prescribed cycle of degree `k` of the stage `k`. -/

@@ -492,7 +492,7 @@ private lemma filtration_tail_split_finite {M : DifferentialGradedModule.{u, u, 
       ((F.obj (i + 1)).M ⧸ Hom.range (F.diagram.map (homOfLE (Nat.le_succ i))))) :
     IsAdmissibleMono (F.ι.app t) ∧
       Module.Finite (MulOpposite A.A) (M.M ⧸ Hom.range (F.ι.app t)) := by
-  refine Nat.decreasingInduction' (P := fun j =>
+  refine Nat.decreasingInduction' (motive := fun j =>
     IsAdmissibleMono (F.ι.app j) ∧
       Module.Finite (MulOpposite A.A) (M.M ⧸ Hom.range (F.ι.app j)))
     (fun j hj htj ih => ?_) htb ?_
@@ -745,7 +745,7 @@ theorem exists_factorThrough_finiteSubfiltration (A : DifferentialGradedAlgebra.
       factor_eq := by simp }
   have hT : Nonempty (FiniteLayers A n P F J k e E f 0) := by
     refine Nat.decreasingInduction' (m := 0) (n := n + 1)
-      (P := fun m => Nonempty (FiniteLayers A n P F J k e E f m))
+      (motive := fun m => Nonempty (FiniteLayers A n P F J k e E f m))
       (fun m hm _ h => ?_) (Nat.zero_le _) ⟨Ttop⟩
     obtain ⟨T⟩ := h
     exact finiteLayers_step A n P F htop J k e E f m (by omega) T
@@ -755,7 +755,7 @@ theorem exists_factorThrough_finiteSubfiltration (A : DifferentialGradedAlgebra.
     (T.filtration.diagram.map (homOfLE (Nat.le_succ i.val)))
     (F.diagram.map (homOfLE (Nat.le_succ i.val)))
     (T.comparison.app i.val) (T.comparison.app (i.val + 1))
-    (T.comparison.naturality (homOfLE (Nat.le_succ i.val)))
+    (T.comparison.naturality (homOfLE (Nat.le_succ i.val))).symm
   have hq (i : Fin (n + 1)) :
       cokernel.π (T.filtration.diagram.map (homOfLE (Nat.le_succ i.val))) ≫ q i =
         T.comparison.app (i.val + 1) ≫

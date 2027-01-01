@@ -93,7 +93,7 @@ public theorem augmentation_chosenDifferential_eq_zero {B : Type z} [CommRing B]
         exact hpos (k + 1) _ (Nat.succ_pos k)
           (T.chosenDifferential_mem_grade t ht (k + 1) y hy)
   rw [← DirectSum.sum_support_decompose T.grade x, map_sum, map_sum]
-  exact Finset.sum_eq_zero fun n _ => hdeg n _ (DirectSum.decompose T.grade x n).2
+  exact Finset.sum_eq_zero fun n _ => hdeg n _ (DirectSum.decompose T.grade x n).property
 
 end IndexedPresentation
 

@@ -206,8 +206,8 @@ private lemma isEssentialMono_iff_smul_mem_range {R : Type u} [Ring R]
       rw [OrderIso.map_inf, OrderIso.apply_symm_apply]
       exact hbot.trans (ModuleCat.subobjectModule B).map_bot.symm
     obtain ⟨y, hy⟩ := Submodule.nonzero_mem_of_bot_lt ((bot_lt_iff_ne_bot).2 hmeet)
-    obtain ⟨r, hr⟩ := Submodule.mem_span_singleton.mp (Submodule.mem_inf.mp y.2).1
-    exact ⟨r, by simpa [hr] using (Submodule.mem_inf.mp y.2).2,
+    obtain ⟨r, hr⟩ := Submodule.mem_span_singleton.mp (Submodule.mem_inf.mp y.property).1
+    exact ⟨r, by simpa [hr] using (Submodule.mem_inf.mp y.property).2,
       by simpa [hr] using fun hzero ↦ hy (Subtype.ext hzero)⟩
   · intro h B' hB' hbot
     have hbot' := congrArg (ModuleCat.subobjectModule B) hbot
@@ -218,11 +218,11 @@ private lemma isEssentialMono_iff_smul_mem_range {R : Type u} [Ring R]
       apply (ModuleCat.subobjectModule B).injective
       exact hz.trans (ModuleCat.subobjectModule B).map_bot.symm
     obtain ⟨x, hx⟩ := Submodule.nonzero_mem_of_bot_lt ((bot_lt_iff_ne_bot).2 hBsub)
-    have hx0 : x.1 ≠ 0 := fun hx0 ↦ hx (Subtype.ext hx0)
-    obtain ⟨r, hrange, hr0⟩ := h x.1 hx0
-    have hz : r • x.1 ∈ ModuleCat.subobjectModule B B' ⊓
+    have hx0 : x.val ≠ 0 := fun hx0 ↦ hx (Subtype.ext hx0)
+    obtain ⟨r, hrange, hr0⟩ := h x.val hx0
+    have hz : r • x.val ∈ ModuleCat.subobjectModule B B' ⊓
         ModuleCat.subobjectModule B (Subobject.mk f) :=
-      ⟨by simpa using Submodule.smul_mem _ r x.2, hrange⟩
+      ⟨by simpa using Submodule.smul_mem _ r x.property, hrange⟩
     rw [hbot', (ModuleCat.subobjectModule B).map_bot] at hz
     exact hr0 (by simpa using hz)
 

@@ -115,7 +115,7 @@ private theorem exists_algEquiv_adjoinRoot_of_pow_eq
     ∃ e : AdjoinRoot (X ^ p - C (algebraMap A K a)) ≃ₐ[K] L,
       e (AdjoinRoot.root (X ^ p - C (algebraMap A K a))) = x :=
   exists_algEquiv_adjoinRoot_of_finrank_eq K L (X ^ p - C (algebraMap A K a))
-    (X_pow_sub_C_irreducible_of_prime hp hnp) (monic_X_pow_sub_C _ hp.ne_zero)
+    (irreducible_X_pow_sub_C_of_prime hp hnp) (monic_X_pow_sub_C _ hp.ne_zero)
     (by rw [hdegree, natDegree_X_pow_sub_C]) x
     (by simp only [map_sub, map_pow, aeval_X, aeval_C, hxp, IsScalarTower.algebraMap_apply A K L,
       sub_self])
@@ -165,9 +165,9 @@ private theorem adjoin_eq_top_of_residue_adjoin_eq_top
       exact ⟨Q, rfl⟩
     · rw [hsmul]; exact hmem
     · ring
-  have hle := Submodule.le_of_le_smul_of_le_jacobson_bot
+  have hle := Submodule.le_of_le_smul_of_le_jacobson
     (Module.finite_def.mp (inferInstance : Module.Finite A B))
-    (IsLocalRing.jacobson_eq_maximalIdeal (⊥ : Ideal A) bot_ne_top).ge hkey
+    (IsLocalRing.ringJacobson_eq_maximalIdeal A).ge hkey
   have htop : (Algebra.adjoin A {x}).toSubmodule = ⊤ := top_le_iff.mp hle
   rw [Algebra.eq_top_iff]
   intro b

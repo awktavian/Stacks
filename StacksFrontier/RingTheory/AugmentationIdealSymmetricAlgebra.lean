@@ -217,7 +217,7 @@ theorem augmentationToCotangent_surjective :
     Function.Surjective (augmentationToCotangent (A := A) (K := K)) := by
   intro z
   obtain ⟨x, rfl⟩ := (augmentationIdeal A K).toCotangent_surjective z
-  obtain ⟨u, hu, v, hv, huv⟩ := Submodule.mem_sup.1 (augmentationIdeal_le_range_ι_sup_sq x.2)
+  obtain ⟨u, hu, v, hv, huv⟩ := Submodule.mem_sup.1 (augmentationIdeal_le_range_ι_sup_sq x.property)
   obtain ⟨k, rfl⟩ := hu
   refine ⟨k, ?_⟩
   rw [augmentationToCotangent_apply, Ideal.toCotangent_eq]

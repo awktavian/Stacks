@@ -625,13 +625,13 @@ variable (P : GradedModule.{t, m, m} A) (N : LeftGradedModule.{t, m, m} A)
 /-- The summand `P^p ⊗_O N^q` of the direct sum computing degree `n` of `P ⊗_A N`. -/
 noncomputable abbrev tensorSummand {n : ℤ} (p : TensorIndex n) :
     PresheafOfModules.{m} (Osharp.obj ⋙ forget₂ CommRingCat RingCat) :=
-  PresheafOfModules.tensorObj (P.piece p.1.1).val (N.piece p.1.2).val
+  PresheafOfModules.tensorObj (P.piece p.val.1).val (N.piece p.val.2).val
 
 /-- The summand `P^r ⊗_O A^s ⊗_O N^t` of the direct sum of relations in degree `n`. -/
 noncomputable abbrev relationSummand {n : ℤ} (i : RelationIndex n) :
     PresheafOfModules.{m} (Osharp.obj ⋙ forget₂ CommRingCat RingCat) :=
-  PresheafOfModules.tensorObj (P.piece i.1.1).val
-    (PresheafOfModules.tensorObj (A.piece i.1.2.1).val (N.piece i.1.2.2).val)
+  PresheafOfModules.tensorObj (P.piece i.val.1).val
+    (PresheafOfModules.tensorObj (A.piece i.val.2.1).val (N.piece i.val.2.2).val)
 
 /-- The direct sum `⨁_{p + q = n} P^p ⊗_O N^q`. -/
 noncomputable abbrev tensorSum (n : ℤ) :
@@ -656,25 +656,25 @@ noncomputable abbrev relationSumι {n : ℤ} (i : RelationIndex n) :
 
 /-- The index `(r + s, t)` of the summand containing `xa ⊗ y`. -/
 abbrev leftIndex {n : ℤ} (i : RelationIndex n) : TensorIndex n :=
-  ⟨(i.1.1 + i.1.2.1, i.1.2.2), i.2⟩
+  ⟨(i.val.1 + i.val.2.1, i.val.2.2), i.property⟩
 
 /-- The index `(r, s + t)` of the summand containing `x ⊗ ay`. -/
 abbrev rightIndex {n : ℤ} (i : RelationIndex n) : TensorIndex n :=
-  ⟨(i.1.1, i.1.2.1 + i.1.2.2), (add_assoc i.1.1 i.1.2.1 i.1.2.2).symm.trans i.2⟩
+  ⟨(i.val.1, i.val.2.1 + i.val.2.2), (add_assoc i.val.1 i.val.2.1 i.val.2.2).symm.trans i.property⟩
 
 /-- The local section `xa ⊗ y` of the direct sum of degree `n`, for a relation index. -/
 noncomputable abbrev leftTerm {n : ℤ} (i : RelationIndex n) (X : Cᵒᵖ)
-    (x : (P.piece i.1.1).val.obj X) (a : (A.piece i.1.2.1).val.obj X)
-    (y : (N.piece i.1.2.2).val.obj X) : (tensorSum P N n).obj X :=
+    (x : (P.piece i.val.1).val.obj X) (a : (A.piece i.val.2.1).val.obj X)
+    (y : (N.piece i.val.2.2).val.obj X) : (tensorSum P N n).obj X :=
   PresheafOfModules.Hom.app (tensorSumι P N (leftIndex i)) X
-    (P.smul i.1.1 i.1.2.1 X x a ⊗ₜ y)
+    (P.smul i.val.1 i.val.2.1 X x a ⊗ₜ y)
 
 /-- The local section `x ⊗ ay` of the direct sum of degree `n`, for a relation index. -/
 noncomputable abbrev rightTerm {n : ℤ} (i : RelationIndex n) (X : Cᵒᵖ)
-    (x : (P.piece i.1.1).val.obj X) (a : (A.piece i.1.2.1).val.obj X)
-    (y : (N.piece i.1.2.2).val.obj X) : (tensorSum P N n).obj X :=
+    (x : (P.piece i.val.1).val.obj X) (a : (A.piece i.val.2.1).val.obj X)
+    (y : (N.piece i.val.2.2).val.obj X) : (tensorSum P N n).obj X :=
   PresheafOfModules.Hom.app (tensorSumι P N (rightIndex i)) X
-    (x ⊗ₜ N.smul i.1.2.1 i.1.2.2 X a y)
+    (x ⊗ₜ N.smul i.val.2.1 i.val.2.2 X a y)
 
 /-- The balance map on the summand of index `(r, s, t)`: it sends a local section `x ⊗ a ⊗ y`
 to `xa ⊗ y - x ⊗ ay`. -/
@@ -708,8 +708,8 @@ noncomputable def balanceSummandMap {n : ℤ} (i : RelationIndex n) :
 /-- The balance map on the summand of index `i` sends `x ⊗ a ⊗ y` to `xa ⊗ y - x ⊗ ay`. -/
 @[simp]
 theorem balanceSummandMap_tmul {n : ℤ} (i : RelationIndex n) (X : Cᵒᵖ)
-    (x : (P.piece i.1.1).val.obj X) (a : (A.piece i.1.2.1).val.obj X)
-    (y : (N.piece i.1.2.2).val.obj X) :
+    (x : (P.piece i.val.1).val.obj X) (a : (A.piece i.val.2.1).val.obj X)
+    (y : (N.piece i.val.2.2).val.obj X) :
     PresheafOfModules.Hom.app (balanceSummandMap P N i) X (x ⊗ₜ (a ⊗ₜ y)) =
       leftTerm P N i X x a y - rightTerm P N i X x a y :=
   PresheafOfModules.tensorMk₃_tmul _ _ _ _ _ _ _ _ X x a y
@@ -719,8 +719,8 @@ theorem balanceSummandMap_tmul {n : ℤ} (i : RelationIndex n) (X : Cᵒᵖ)
 private theorem balanceSummandMap_comp_app_tmul {n : ℤ}
     {K : PresheafOfModules.{m} (Osharp.obj ⋙ forget₂ CommRingCat RingCat)}
     (i : RelationIndex n) (g : tensorSum P N n ⟶ K) (X : Cᵒᵖ)
-    (x : (P.piece i.1.1).val.obj X) (a : (A.piece i.1.2.1).val.obj X)
-    (y : (N.piece i.1.2.2).val.obj X) :
+    (x : (P.piece i.val.1).val.obj X) (a : (A.piece i.val.2.1).val.obj X)
+    (y : (N.piece i.val.2.2).val.obj X) :
     PresheafOfModules.Hom.app (balanceSummandMap P N i ≫ g) X (x ⊗ₜ (a ⊗ₜ y)) =
       PresheafOfModules.Hom.app g X (leftTerm P N i X x a y) -
         PresheafOfModules.Hom.app g X (rightTerm P N i X x a y) := by
@@ -774,19 +774,19 @@ variable (P : GradedModule.{t, m, m} A) {N N' : LeftGradedModule.{t, m, m} A} (f
 graded modules. -/
 noncomputable def tensorSumMap (n : ℤ) : tensorSum P N n ⟶ tensorSum P N' n :=
   Limits.Sigma.map fun p : TensorIndex n ↦
-    PresheafOfModules.tensorHom (𝟙 (P.piece p.1.1).val) (f.app p.1.2).val
+    PresheafOfModules.tensorHom (𝟙 (P.piece p.val.1).val) (f.app p.val.2).val
 
 /-- The map of direct sums of relations induced by a homomorphism of left graded modules. -/
 noncomputable def relationSumMap (n : ℤ) : relationSum P N n ⟶ relationSum P N' n :=
   Limits.Sigma.map fun i : RelationIndex n ↦
-    PresheafOfModules.tensorHom (𝟙 (P.piece i.1.1).val)
-      (PresheafOfModules.tensorHom (𝟙 (A.piece i.1.2.1).val) (f.app i.1.2.2).val)
+    PresheafOfModules.tensorHom (𝟙 (P.piece i.val.1).val)
+      (PresheafOfModules.tensorHom (𝟙 (A.piece i.val.2.1).val) (f.app i.val.2.2).val)
 
 /-- `SheafOfModules.RelativeTensor.tensorSumMap` on the summand `P^p ⊗_O N^q` is
 `𝟙 ⊗ f` followed by the inclusion of the summand `P^p ⊗_O N'^q`. -/
 theorem tensorSumι_tensorSumMap {n : ℤ} (p : TensorIndex n) :
     tensorSumι P N p ≫ tensorSumMap P f n =
-      PresheafOfModules.tensorHom (𝟙 (P.piece p.1.1).val) (f.app p.1.2).val ≫
+      PresheafOfModules.tensorHom (𝟙 (P.piece p.val.1).val) (f.app p.val.2).val ≫
         tensorSumι P N' p :=
   Limits.Sigma.ι_map _ p
 
@@ -794,36 +794,36 @@ theorem tensorSumι_tensorSumMap {n : ℤ} (p : TensorIndex n) :
 `𝟙 ⊗ 𝟙 ⊗ f` followed by the inclusion of the summand `P^r ⊗_O A^s ⊗_O N'^t`. -/
 theorem relationSumι_relationSumMap {n : ℤ} (i : RelationIndex n) :
     relationSumι P N i ≫ relationSumMap P f n =
-      PresheafOfModules.tensorHom (𝟙 (P.piece i.1.1).val)
-          (PresheafOfModules.tensorHom (𝟙 (A.piece i.1.2.1).val) (f.app i.1.2.2).val) ≫
+      PresheafOfModules.tensorHom (𝟙 (P.piece i.val.1).val)
+          (PresheafOfModules.tensorHom (𝟙 (A.piece i.val.2.1).val) (f.app i.val.2.2).val) ≫
         relationSumι P N' i :=
   Limits.Sigma.ι_map _ i
 
 /-- `𝟙 ⊗ 𝟙 ⊗ f` sends a pure tensor `x ⊗ (a ⊗ y)` to `x ⊗ (a ⊗ f y)`. -/
 theorem relationTensorHom_tmul {n : ℤ} (i : RelationIndex n) (X : Cᵒᵖ)
-    (x : (P.piece i.1.1).val.obj X) (a : (A.piece i.1.2.1).val.obj X)
-    (y : (N.piece i.1.2.2).val.obj X) :
-    PresheafOfModules.Hom.app (PresheafOfModules.tensorHom (𝟙 (P.piece i.1.1).val)
-          (PresheafOfModules.tensorHom (𝟙 (A.piece i.1.2.1).val) (f.app i.1.2.2).val)) X
+    (x : (P.piece i.val.1).val.obj X) (a : (A.piece i.val.2.1).val.obj X)
+    (y : (N.piece i.val.2.2).val.obj X) :
+    PresheafOfModules.Hom.app (PresheafOfModules.tensorHom (𝟙 (P.piece i.val.1).val)
+          (PresheafOfModules.tensorHom (𝟙 (A.piece i.val.2.1).val) (f.app i.val.2.2).val)) X
         (x ⊗ₜ (a ⊗ₜ y)) =
-      x ⊗ₜ (a ⊗ₜ PresheafOfModules.Hom.app (f.app i.1.2.2).val X y) := by
-  refine (PresheafOfModules.tensorHom_tmul (𝟙 (P.piece i.1.1).val)
-    (PresheafOfModules.tensorHom (𝟙 (A.piece i.1.2.1).val) (f.app i.1.2.2).val) X x
+      x ⊗ₜ (a ⊗ₜ PresheafOfModules.Hom.app (f.app i.val.2.2).val X y) := by
+  refine (PresheafOfModules.tensorHom_tmul (𝟙 (P.piece i.val.1).val)
+    (PresheafOfModules.tensorHom (𝟙 (A.piece i.val.2.1).val) (f.app i.val.2.2).val) X x
       (a ⊗ₜ y)).trans ?_
   exact congrArg (fun w' ↦ x ⊗ₜ w')
-    (PresheafOfModules.tensorHom_tmul (𝟙 (A.piece i.1.2.1).val) (f.app i.1.2.2).val X a y)
+    (PresheafOfModules.tensorHom_tmul (𝟙 (A.piece i.val.2.1).val) (f.app i.val.2.2).val X a y)
 
 /-- `SheafOfModules.RelativeTensor.tensorSumMap` sends the local section `u ⊗ w` of the summand
 `P^p ⊗_O N^q` to the local section `u ⊗ f w` of the summand `P^p ⊗_O N'^q`. -/
 theorem tensorSumMap_tensorSumι_apply {n : ℤ} (p : TensorIndex n) (X : Cᵒᵖ)
-    (u : (P.piece p.1.1).val.obj X) (w : (N.piece p.1.2).val.obj X) :
+    (u : (P.piece p.val.1).val.obj X) (w : (N.piece p.val.2).val.obj X) :
     PresheafOfModules.Hom.app (tensorSumMap P f n) X
         (PresheafOfModules.Hom.app (tensorSumι P N p) X (u ⊗ₜ w)) =
       PresheafOfModules.Hom.app (tensorSumι P N' p) X
-        (u ⊗ₜ PresheafOfModules.Hom.app (f.app p.1.2).val X w) := by
+        (u ⊗ₜ PresheafOfModules.Hom.app (f.app p.val.2).val X w) := by
   refine (PresheafOfModules.hom_congr_apply' (tensorSumι_tensorSumMap P f p) X (u ⊗ₜ w)).trans ?_
   exact congrArg (fun w' ↦ PresheafOfModules.Hom.app (tensorSumι P N' p) X w')
-    (PresheafOfModules.tensorHom_tmul (𝟙 (P.piece p.1.1).val) (f.app p.1.2).val X u w)
+    (PresheafOfModules.tensorHom_tmul (𝟙 (P.piece p.val.1).val) (f.app p.val.2).val X u w)
 
 /-- The balance map is compatible with a homomorphism of left graded modules. -/
 theorem balanceMap_naturality (n : ℤ) :
@@ -837,10 +837,11 @@ theorem balanceMap_naturality (n : ℤ) :
     ((congrArg (PresheafOfModules.Hom.app (balanceSummandMap P N' i) X)
       (relationTensorHom_tmul P f i X x a y)).trans (balanceSummandMap_tmul ..))).symm
   refine congrArg₂ (· - ·)
-    (tensorSumMap_tensorSumι_apply P f (leftIndex i) X (P.smul i.1.1 i.1.2.1 X x a) y) ?_
-  exact (tensorSumMap_tensorSumι_apply P f (rightIndex i) X x (N.smul i.1.2.1 i.1.2.2 X a y)).trans
+    (tensorSumMap_tensorSumι_apply P f (leftIndex i) X (P.smul i.val.1 i.val.2.1 X x a) y) ?_
+  exact (tensorSumMap_tensorSumι_apply P f (rightIndex i) X x
+      (N.smul i.val.2.1 i.val.2.2 X a y)).trans
     (congrArg (fun w ↦ PresheafOfModules.Hom.app (tensorSumι P N' (rightIndex i)) X (x ⊗ₜ w))
-      (f.map_smul i.1.2.1 i.1.2.2 X a y))
+      (f.map_smul i.val.2.1 i.val.2.2 X a y))
 
 /-- Degree `n` of the map `P ⊗_A N ⟶ P ⊗_A N'` induced by a homomorphism of left graded
 modules, as a morphism of presheaves of modules. -/
@@ -872,19 +873,19 @@ variable {P P' P'' : GradedModule.{t, m, m} A} (h : P ⟶ P')
 graded modules. -/
 noncomputable def tensorSumMapRight (n : ℤ) : tensorSum P N n ⟶ tensorSum P' N n :=
   Limits.Sigma.map fun p : TensorIndex n ↦
-    PresheafOfModules.tensorHom (h.app p.1.1).val (𝟙 (N.piece p.1.2).val)
+    PresheafOfModules.tensorHom (h.app p.val.1).val (𝟙 (N.piece p.val.2).val)
 
 /-- The map of direct sums of relations induced by a homomorphism of right graded modules. -/
 noncomputable def relationSumMapRight (n : ℤ) : relationSum P N n ⟶ relationSum P' N n :=
   Limits.Sigma.map fun i : RelationIndex n ↦
-    PresheafOfModules.tensorHom (h.app i.1.1).val
-      (𝟙 (PresheafOfModules.tensorObj (A.piece i.1.2.1).val (N.piece i.1.2.2).val))
+    PresheafOfModules.tensorHom (h.app i.val.1).val
+      (𝟙 (PresheafOfModules.tensorObj (A.piece i.val.2.1).val (N.piece i.val.2.2).val))
 
 /-- `SheafOfModules.RelativeTensor.tensorSumMapRight` on the summand `P^p ⊗_O N^q` is
 `h ⊗ 𝟙` followed by the inclusion of the summand `P'^p ⊗_O N^q`. -/
 theorem tensorSumι_tensorSumMapRight {n : ℤ} (p : TensorIndex n) :
     tensorSumι P N p ≫ tensorSumMapRight h N n =
-      PresheafOfModules.tensorHom (h.app p.1.1).val (𝟙 (N.piece p.1.2).val) ≫
+      PresheafOfModules.tensorHom (h.app p.val.1).val (𝟙 (N.piece p.val.2).val) ≫
         tensorSumι P' N p :=
   Limits.Sigma.ι_map _ p
 
@@ -892,34 +893,34 @@ theorem tensorSumι_tensorSumMapRight {n : ℤ} (p : TensorIndex n) :
 `h ⊗ 𝟙` followed by the inclusion of the summand `P'^r ⊗_O A^s ⊗_O N^t`. -/
 theorem relationSumι_relationSumMapRight {n : ℤ} (i : RelationIndex n) :
     relationSumι P N i ≫ relationSumMapRight h N n =
-      PresheafOfModules.tensorHom (h.app i.1.1).val
-          (𝟙 (PresheafOfModules.tensorObj (A.piece i.1.2.1).val (N.piece i.1.2.2).val)) ≫
+      PresheafOfModules.tensorHom (h.app i.val.1).val
+          (𝟙 (PresheafOfModules.tensorObj (A.piece i.val.2.1).val (N.piece i.val.2.2).val)) ≫
         relationSumι P' N i :=
   Limits.Sigma.ι_map _ i
 
 /-- `h ⊗ 𝟙` sends a pure tensor `x ⊗ (a ⊗ y)` to `h x ⊗ (a ⊗ y)`. -/
 theorem relationTensorHomRight_tmul {n : ℤ} (i : RelationIndex n) (X : Cᵒᵖ)
-    (x : (P.piece i.1.1).val.obj X) (a : (A.piece i.1.2.1).val.obj X)
-    (y : (N.piece i.1.2.2).val.obj X) :
-    PresheafOfModules.Hom.app (PresheafOfModules.tensorHom (h.app i.1.1).val
-          (𝟙 (PresheafOfModules.tensorObj (A.piece i.1.2.1).val (N.piece i.1.2.2).val))) X
+    (x : (P.piece i.val.1).val.obj X) (a : (A.piece i.val.2.1).val.obj X)
+    (y : (N.piece i.val.2.2).val.obj X) :
+    PresheafOfModules.Hom.app (PresheafOfModules.tensorHom (h.app i.val.1).val
+          (𝟙 (PresheafOfModules.tensorObj (A.piece i.val.2.1).val (N.piece i.val.2.2).val))) X
         (x ⊗ₜ (a ⊗ₜ y)) =
-      PresheafOfModules.Hom.app (h.app i.1.1).val X x ⊗ₜ (a ⊗ₜ y) :=
-  PresheafOfModules.tensorHom_tmul (h.app i.1.1).val
-    (𝟙 (PresheafOfModules.tensorObj (A.piece i.1.2.1).val (N.piece i.1.2.2).val)) X x (a ⊗ₜ y)
+      PresheafOfModules.Hom.app (h.app i.val.1).val X x ⊗ₜ (a ⊗ₜ y) :=
+  PresheafOfModules.tensorHom_tmul (h.app i.val.1).val
+    (𝟙 (PresheafOfModules.tensorObj (A.piece i.val.2.1).val (N.piece i.val.2.2).val)) X x (a ⊗ₜ y)
 
 /-- `SheafOfModules.RelativeTensor.tensorSumMapRight` sends the local section `u ⊗ w` of the
 summand `P^p ⊗_O N^q` to the local section `h u ⊗ w` of the summand `P'^p ⊗_O N^q`. -/
 theorem tensorSumMapRight_tensorSumι_apply {n : ℤ} (p : TensorIndex n) (X : Cᵒᵖ)
-    (u : (P.piece p.1.1).val.obj X) (w : (N.piece p.1.2).val.obj X) :
+    (u : (P.piece p.val.1).val.obj X) (w : (N.piece p.val.2).val.obj X) :
     PresheafOfModules.Hom.app (tensorSumMapRight h N n) X
         (PresheafOfModules.Hom.app (tensorSumι P N p) X (u ⊗ₜ w)) =
       PresheafOfModules.Hom.app (tensorSumι P' N p) X
-        (PresheafOfModules.Hom.app (h.app p.1.1).val X u ⊗ₜ w) := by
+        (PresheafOfModules.Hom.app (h.app p.val.1).val X u ⊗ₜ w) := by
   refine (PresheafOfModules.hom_congr_apply' (tensorSumι_tensorSumMapRight h N p) X
     (u ⊗ₜ w)).trans ?_
   exact congrArg (fun w' ↦ PresheafOfModules.Hom.app (tensorSumι P' N p) X w')
-    (PresheafOfModules.tensorHom_tmul (h.app p.1.1).val (𝟙 (N.piece p.1.2).val) X u w)
+    (PresheafOfModules.tensorHom_tmul (h.app p.val.1).val (𝟙 (N.piece p.val.2).val) X u w)
 
 /-- The balance map is compatible with a homomorphism of right graded modules. -/
 theorem balanceMap_naturality_right (n : ℤ) :
@@ -934,11 +935,11 @@ theorem balanceMap_naturality_right (n : ℤ) :
     ((congrArg (PresheafOfModules.Hom.app (balanceSummandMap P' N i) X)
       (relationTensorHomRight_tmul h N i X x a y)).trans (balanceSummandMap_tmul ..))).symm
   refine congrArg₂ (· - ·) ?_ (tensorSumMapRight_tensorSumι_apply h N (rightIndex i) X x
-    (N.smul i.1.2.1 i.1.2.2 X a y))
-  exact (tensorSumMapRight_tensorSumι_apply h N (leftIndex i) X (P.smul i.1.1 i.1.2.1 X x a)
+    (N.smul i.val.2.1 i.val.2.2 X a y))
+  exact (tensorSumMapRight_tensorSumι_apply h N (leftIndex i) X (P.smul i.val.1 i.val.2.1 X x a)
     y).trans (congrArg
       (fun v ↦ PresheafOfModules.Hom.app (tensorSumι P' N (leftIndex i)) X (v ⊗ₜ y))
-      (h.map_smul i.1.1 i.1.2.1 X x a))
+      (h.map_smul i.val.1 i.val.2.1 X x a))
 
 /-- Degree `n` of the map `P ⊗_A N ⟶ P' ⊗_A N` induced by a homomorphism of right graded
 modules, as a morphism of presheaves of modules. -/
@@ -1070,12 +1071,12 @@ and a left graded `A`-module `N`, into a presheaf of modules `K`: bilinear maps
 structure Balanced (P : GradedModule.{t, m, m} A) (N : LeftGradedModule.{t, m, m} A)
     (K : PresheafOfModules.{m} (Osharp.obj ⋙ forget₂ CommRingCat RingCat)) (n : ℤ) where
   /-- The bilinear map on the summand of index `(p, q)`. -/
-  app (p : TensorIndex n) : Stacks.BilinearMap (P.piece p.1.1).val (N.piece p.1.2).val K
+  app (p : TensorIndex n) : Stacks.BilinearMap (P.piece p.val.1).val (N.piece p.val.2).val K
   /-- The family is `A`-balanced: `xa ⊗ y` and `x ⊗ ay` have the same value. -/
-  balanced (i : RelationIndex n) (X : Cᵒᵖ) (x : (P.piece i.1.1).val.obj X)
-      (a : (A.piece i.1.2.1).val.obj X) (y : (N.piece i.1.2.2).val.obj X) :
-    (app (leftIndex i)).app X (P.smul i.1.1 i.1.2.1 X x a) y =
-      (app (rightIndex i)).app X x (N.smul i.1.2.1 i.1.2.2 X a y)
+  balanced (i : RelationIndex n) (X : Cᵒᵖ) (x : (P.piece i.val.1).val.obj X)
+      (a : (A.piece i.val.2.1).val.obj X) (y : (N.piece i.val.2.2).val.obj X) :
+    (app (leftIndex i)).app X (P.smul i.val.1 i.val.2.1 X x a) y =
+      (app (rightIndex i)).app X x (N.smul i.val.2.1 i.val.2.2 X a y)
 
 namespace Balanced
 
@@ -1091,7 +1092,7 @@ noncomputable def tensorSumDesc (β : Balanced P N K n) : tensorSum P N n ⟶ K 
 `x ⊗ y` of the summand `P^p ⊗_O N^q` to the value of the bilinear map of index `p` at
 `(x, y)`. -/
 theorem tensorSumDesc_tmul (β : Balanced P N K n) (p : TensorIndex n) (X : Cᵒᵖ)
-    (x : (P.piece p.1.1).val.obj X) (y : (N.piece p.1.2).val.obj X) :
+    (x : (P.piece p.val.1).val.obj X) (y : (N.piece p.val.2).val.obj X) :
     PresheafOfModules.Hom.app β.tensorSumDesc X
         (PresheafOfModules.Hom.app (tensorSumι P N p) X (x ⊗ₜ y)) =
       (β.app p).app X x y :=
@@ -1135,7 +1136,7 @@ noncomputable def postcomp
 theorem postcomp_app
     {K' : PresheafOfModules.{m} (Osharp.obj ⋙ forget₂ CommRingCat RingCat)}
     (β : Balanced P N K n) (ψ : K ⟶ K') (p : TensorIndex n) (X : Cᵒᵖ)
-    (x : (P.piece p.1.1).val.obj X) (y : (N.piece p.1.2).val.obj X) :
+    (x : (P.piece p.val.1).val.obj X) (y : (N.piece p.val.2).val.obj X) :
     ((β.postcomp ψ).app p).app X x y =
       PresheafOfModules.Hom.app ψ X ((β.app p).app X x y) := rfl
 
@@ -1156,7 +1157,7 @@ noncomputable abbrev gradedTensorUnit (n : ℤ) :
 /-- The local section `x ⊗ y` of degree `n` of `P ⊗_A N`, for `x` of degree `p` and `y` of
 degree `q` with `p + q = n`. -/
 noncomputable def tmul (n : ℤ) (p : TensorIndex n) (X : Cᵒᵖ)
-    (x : (P.piece p.1.1).val.obj X) (y : (N.piece p.1.2).val.obj X) :
+    (x : (P.piece p.val.1).val.obj X) (y : (N.piece p.val.2).val.obj X) :
     (gradedTensor P N n).val.obj X :=
   PresheafOfModules.Hom.app (gradedTensorUnit P N n) X
     (PresheafOfModules.Hom.app (gradedTensorπ P N n) X
@@ -1174,7 +1175,7 @@ noncomputable def Balanced.desc {K : SheafOfModules.{m} (toRingCat J Osharp)} {n
 section `x ⊗ y` to the value of the family at `(x, y)`. -/
 theorem Balanced.desc_tmul {K : SheafOfModules.{m} (toRingCat J Osharp)} {n : ℤ}
     (β : Balanced P N K.val n) (p : TensorIndex n) (X : Cᵒᵖ)
-    (x : (P.piece p.1.1).val.obj X) (y : (N.piece p.1.2).val.obj X) :
+    (x : (P.piece p.val.1).val.obj X) (y : (N.piece p.val.2).val.obj X) :
     PresheafOfModules.Hom.app (β.desc P N).val X (tmul P N n p X x y) =
       (β.app p).app X x y := by
   refine (PresheafOfModules.hom_congr_apply
@@ -1190,8 +1191,8 @@ theorem Balanced.desc_tmul {K : SheafOfModules.{m} (toRingCat J Osharp)} {n : �
 `P ⊗_A N` which agree on all local sections `x ⊗ y` are equal. -/
 theorem gradedTensor_hom_ext {K : SheafOfModules.{m} (toRingCat J Osharp)} {n : ℤ}
     {φ ψ : gradedTensor P N n ⟶ K}
-    (h : ∀ (p : TensorIndex n) (X : Cᵒᵖ) (x : (P.piece p.1.1).val.obj X)
-        (y : (N.piece p.1.2).val.obj X),
+    (h : ∀ (p : TensorIndex n) (X : Cᵒᵖ) (x : (P.piece p.val.1).val.obj X)
+        (y : (N.piece p.val.2).val.obj X),
       PresheafOfModules.Hom.app φ.val X (tmul P N n p X x y) =
         PresheafOfModules.Hom.app ψ.val X (tmul P N n p X x y)) :
     φ = ψ := by
@@ -1228,7 +1229,7 @@ noncomputable def tmulBalanced (n : ℤ) : Balanced P N (gradedTensor P N n).val
 section `x ⊗ y`. -/
 @[simp]
 theorem tmulBalanced_app (n : ℤ) (p : TensorIndex n) (X : Cᵒᵖ)
-    (x : (P.piece p.1.1).val.obj X) (y : (N.piece p.1.2).val.obj X) :
+    (x : (P.piece p.val.1).val.obj X) (y : (N.piece p.val.2).val.obj X) :
     ((tmulBalanced P N n).app p).app X x y = tmul P N n p X x y := rfl
 
 end Sheafify
@@ -1243,8 +1244,8 @@ private theorem sheafification_map_tmul {P P' : GradedModule.{t, m, m} A}
     {N N' : LeftGradedModule.{t, m, m} A} {n : ℤ}
     (φ : gradedTensorPre P N n ⟶ gradedTensorPre P' N' n) (ψ : tensorSum P N n ⟶ tensorSum P' N' n)
     (hψ : gradedTensorπ P N n ≫ φ = ψ ≫ gradedTensorπ P' N' n) (p : TensorIndex n) (X : Cᵒᵖ)
-    (x : (P.piece p.1.1).val.obj X) (y : (N.piece p.1.2).val.obj X)
-    (x' : (P'.piece p.1.1).val.obj X) (y' : (N'.piece p.1.2).val.obj X)
+    (x : (P.piece p.val.1).val.obj X) (y : (N.piece p.val.2).val.obj X)
+    (x' : (P'.piece p.val.1).val.obj X) (y' : (N'.piece p.val.2).val.obj X)
     (hxy : PresheafOfModules.Hom.app ψ X (PresheafOfModules.Hom.app (tensorSumι P N p) X (x ⊗ₜ y)) =
       PresheafOfModules.Hom.app (tensorSumι P' N' p) X (x' ⊗ₜ y')) :
     PresheafOfModules.Hom.app ((PresheafOfModules.sheafification (R := toRingCat J Osharp)
@@ -1259,10 +1260,10 @@ private theorem sheafification_map_tmul {P P' : GradedModule.{t, m, m} A}
 /-- `P ⊗_A -` on a local section `x ⊗ y`. -/
 theorem gradedTensorMap_tmul (P : GradedModule.{t, m, m} A)
     {N N' : LeftGradedModule.{t, m, m} A} (f : N ⟶ N') (n : ℤ)
-    (p : TensorIndex n) (X : Cᵒᵖ) (x : (P.piece p.1.1).val.obj X)
-    (y : (N.piece p.1.2).val.obj X) :
+    (p : TensorIndex n) (X : Cᵒᵖ) (x : (P.piece p.val.1).val.obj X)
+    (y : (N.piece p.val.2).val.obj X) :
     PresheafOfModules.Hom.app (gradedTensorMap P f n).val X (tmul P N n p X x y) =
-      tmul P N' n p X x (PresheafOfModules.Hom.app (f.app p.1.2).val X y) :=
+      tmul P N' n p X x (PresheafOfModules.Hom.app (f.app p.val.2).val X y) :=
   sheafification_map_tmul (gradedTensorMapPre P f n) (tensorSumMap P f n)
     (cokernel.π_desc _ _ _) p X x y x _
     (tensorSumMap_tensorSumι_apply P f p X x y)
@@ -1270,9 +1271,9 @@ theorem gradedTensorMap_tmul (P : GradedModule.{t, m, m} A)
 /-- `- ⊗_A N` on a local section `x ⊗ y`. -/
 theorem gradedTensorMapRight_tmul {P P' : GradedModule.{t, m, m} A} (h : P ⟶ P')
     (N : LeftGradedModule.{t, m, m} A) (n : ℤ) (p : TensorIndex n) (X : Cᵒᵖ)
-    (x : (P.piece p.1.1).val.obj X) (y : (N.piece p.1.2).val.obj X) :
+    (x : (P.piece p.val.1).val.obj X) (y : (N.piece p.val.2).val.obj X) :
     PresheafOfModules.Hom.app (gradedTensorMapRight h N n).val X (tmul P N n p X x y) =
-      tmul P' N n p X (PresheafOfModules.Hom.app (h.app p.1.1).val X x) y :=
+      tmul P' N n p X (PresheafOfModules.Hom.app (h.app p.val.1).val X x) y :=
   sheafification_map_tmul (gradedTensorMapPreRight h N n) (tensorSumMapRight h N n)
     (gradedTensorπ_gradedTensorMapPreRight h N n) p X x y _ y
     (tensorSumMapRight_tensorSumι_apply h N p X x y)

@@ -199,8 +199,8 @@ public theorem differential_mul_signRingHom (𝒜 : ℕ → Submodule R A) [Grad
       induction y using DirectSum.Decomposition.inductionOn 𝒜 with
       | zero => simp
       | @homogeneous j y =>
-          rw [IsDifferentialGradedAlgebra.leibniz (𝒜 := 𝒜) x.2 y.2,
-            signRingHom_of_mem 𝒜 1 i x.2, one_mul, smul_mul_assoc]
+          rw [IsDifferentialGradedAlgebra.leibniz (𝒜 := 𝒜) x.property y.property,
+            signRingHom_of_mem 𝒜 1 i x.property, one_mul, smul_mul_assoc]
       | add y y' ih ih' =>
           simp only [mul_add, map_add, ih, ih']
           abel
@@ -220,11 +220,11 @@ public theorem signRingHom_comm_of_lowersDegree (𝒜 : ℕ → Submodule R A) [
   | @homogeneous i x =>
       cases i with
       | zero =>
-          rw [signRingHom_of_mem 𝒜 1 0 x.2, map_smul, hzero x.2]
+          rw [signRingHom_of_mem 𝒜 1 0 x.property, map_smul, hzero x.property]
           simp
       | succ i =>
-          rw [signRingHom_of_mem 𝒜 1 (i + 1) x.2, map_smul,
-            signRingHom_of_mem 𝒜 1 i (hmem x.2)]
+          rw [signRingHom_of_mem 𝒜 1 (i + 1) x.property, map_smul,
+            signRingHom_of_mem 𝒜 1 i (hmem x.property)]
           simp only [one_mul, pow_succ]
           module
   | add x x' ih ih' =>
@@ -256,7 +256,8 @@ public theorem algHom_signRingHom (𝒜 : ℕ → Submodule R A) [GradedAlgebra 
   induction a using DirectSum.Decomposition.inductionOn 𝒜 with
   | zero => simp
   | @homogeneous m a =>
-      rw [signRingHom_of_mem 𝒜 q m a.2, signRingHom_of_mem 𝒞 q m (hι m _ a.2), map_smul]
+      rw [signRingHom_of_mem 𝒜 q m a.property, signRingHom_of_mem 𝒞 q m (hι m _ a.property),
+          map_smul]
   | add a a' ih ih' => simp only [map_add, ih, ih']
 
 /-- An algebra map preserving the grading maps the odd part into the odd part. -/

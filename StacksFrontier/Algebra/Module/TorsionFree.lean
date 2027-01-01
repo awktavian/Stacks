@@ -64,8 +64,6 @@ Over a Dedekind domain a finite torsion-free module is projective.
 
 @[expose] public section
 
-set_option backward.isDefEq.respectTransparency false
-
 universe u v w x
 
 /-- The localization map of a torsion-free module over a domain, at the nonzero elements, is
@@ -76,7 +74,7 @@ private lemma injective_of_isLocalizedModule_nonZeroDivisors
     {N : Type*} [AddCommGroup N] [Module R N] (f : M →ₗ[R] N)
     [IsLocalizedModule (nonZeroDivisors R) f] : Function.Injective f :=
   (IsLocalizedModule.injective_iff_isRegular _ f).2 fun c =>
-    Module.IsTorsionFree.isSMulRegular (IsRegular.of_ne_zero (nonZeroDivisors.ne_zero c.2))
+    Module.IsTorsionFree.isSMulRegular (IsRegular.of_ne_zero (nonZeroDivisors.ne_zero c.property))
 
 /-- If `R` is a domain, `R'` is a flat `R`-algebra and `M` is a torsion-free `R`-module, then the
 base change `R' ⊗[R] M` is a torsion-free `R'`-module. -/

@@ -89,13 +89,13 @@ private noncomputable def moduleHomOfCocycle
     (hzero : (Equiv.cast (D.homs M N 1)
       (0 : D.category.Hom (moduleObject A D M) (moduleObject A D N) 1)).val = 0) :
     DifferentialGradedModule.Hom M N := by
-  let c := underlyingCochain A D f.1
+  let c := underlyingCochain A D f.val
   let hc : CochainComplex.HomComplex.Cocycle M.complex N.complex 0 :=
     CochainComplex.HomComplex.Cocycle.mk c 1 rfl
-      (underlyingCochain_d_eq_zero D f.2 hzero)
+      (underlyingCochain_d_eq_zero D f.property hzero)
   refine ⟨CochainComplex.HomComplex.Cocycle.homOf hc, ?_⟩
   intro n m U x a
-  have h := (Equiv.cast (D.homs M N 0) f.1).property n n m (by omega) U x a
+  have h := (Equiv.cast (D.homs M N 0) f.val).property n n m (by omega) U x a
   have hc' := CochainComplex.HomComplex.Cocycle.cochain_ofHom_homOf_eq_coe hc
   have hv : ∀ k, (Cochain.ofHom (CochainComplex.HomComplex.Cocycle.homOf hc)).v
       k k (add_zero k) = c.v k k (add_zero k) :=
@@ -189,7 +189,7 @@ private lemma categoryCocycleOfModuleHom_cochain
     (g : DifferentialGradedModule.Hom M N)
     (hzero : (Equiv.cast (D.homs M N 1)
       (0 : D.category.Hom (moduleObject A D M) (moduleObject A D N) 1)).val = 0) :
-    underlyingCochain A D (categoryCocycleOfModuleHom D g hzero).1 =
+    underlyingCochain A D (categoryCocycleOfModuleHom D g hzero).val =
       Cochain.ofHom g.toHomologicalComplex :=
   categoryHomOfModuleHom_cochain D g
 
@@ -560,7 +560,7 @@ lemma asCochain_v_heq
   exact (cast_heq _ _).trans (cast_heq _ _)
 
 private lemma cone_pi_a (P : ConePackage f) :
-    (dgCategoryData A).category.comp rfl (conePi P) (coneA P).1 =
+    (dgCategoryData A).category.comp rfl (conePi P) (coneA P).val =
       (dgCategoryData A).category.id
         (moduleObject A (dgCategoryData A) L) := by
   apply underlyingCochain_injective
@@ -573,7 +573,7 @@ private lemma cone_pi_a (P : ConePackage f) :
     gradedProjectionCochain, cone_inclusion_f]
 
 private lemma cone_b_s (P : ConePackage f) :
-    (dgCategoryData A).category.comp rfl (coneB P).1 (coneS P) =
+    (dgCategoryData A).category.comp rfl (coneB P).val (coneS P) =
       (dgCategoryData A).category.id
         (moduleObject A (dgCategoryData A) (shift K)) := by
   apply underlyingCochain_injective
@@ -599,7 +599,7 @@ private lemma cone_pi_s (P : ConePackage f) :
     cone_section_v, gradedProjectionCochain, Category.assoc]
 
 private lemma cone_b_a (P : ConePackage f) :
-    (dgCategoryData A).category.comp rfl (coneB P).1 (coneA P).1 = 0 := by
+    (dgCategoryData A).category.comp rfl (coneB P).val (coneA P).val = 0 := by
   apply underlyingCochain_injective
   rw [underlyingCochain_comp, categoryCocycleOfModuleHom_cochain,
     categoryCocycleOfModuleHom_cochain]
@@ -618,8 +618,8 @@ private lemma cone_hom_ext (P : ConePackage f)
       (moduleObject A (dgCategoryData A) P.cone) n)
     (hπ : (dgCategoryData A).category.comp (zero_add n) (conePi P) g =
       (dgCategoryData A).category.comp (zero_add n) (conePi P) h)
-    (hb : (dgCategoryData A).category.comp (zero_add n) (coneB P).1 g =
-      (dgCategoryData A).category.comp (zero_add n) (coneB P).1 h) :
+    (hb : (dgCategoryData A).category.comp (zero_add n) (coneB P).val g =
+      (dgCategoryData A).category.comp (zero_add n) (coneB P).val h) :
     g = h := by
   apply underlyingCochain_injective
   apply Cochain.ext
@@ -654,13 +654,13 @@ private noncomputable def coneSequence (P : ConePackage f) :
     let D := (dgCategoryData A).category
     apply cone_hom_ext P
     · change D.comp rfl (conePi P)
-        (D.comp rfl (coneA P).1 (conePi P) + D.comp rfl (coneS P) (coneB P).1) = _
+        (D.comp rfl (coneA P).val (conePi P) + D.comp rfl (coneS P) (coneB P).val) = _
       rw [D.comp_add_right, D.assoc rfl rfl rfl rfl, D.assoc rfl rfl rfl rfl,
         cone_pi_a, cone_pi_s, D.id_comp, D.comp_zero_left]
       simp only [add_zero]
       exact (D.comp_id _).symm
-    · change D.comp rfl (coneB P).1
-        (D.comp rfl (coneA P).1 (conePi P) + D.comp rfl (coneS P) (coneB P).1) = _
+    · change D.comp rfl (coneB P).val
+        (D.comp rfl (coneA P).val (conePi P) + D.comp rfl (coneS P) (coneB P).val) = _
       rw [D.comp_add_right, D.assoc rfl rfl rfl rfl, D.assoc rfl rfl rfl rfl,
         cone_b_a, cone_b_s, D.comp_zero_left, D.id_comp]
       simp only [zero_add]
@@ -783,7 +783,7 @@ private lemma shiftedCone_connecting
       (moduleObject A (dgCategoryData A) L))
     (P : ConePackage f)
     (hg : Cochain.ofHom f.toHomologicalComplex =
-      underlyingCochain A (dgCategoryData A) g.1) :
+      underlyingCochain A (dgCategoryData A) g.val) :
     DGCategory.GradedSplitShortExact.connectingCocycle SB.axiomB (shiftedConeSequence SB P) =
       (SB.axiomB.shiftFunctor 1).mapCocycle g := by
   apply Subtype.ext
@@ -793,9 +793,9 @@ private lemma shiftedCone_connecting
   obtain rfl : p = q := by omega
   have hl := (toShift_v SB (DGCategory.GradedSplitShortExact.connectingHom
       (shiftedConeSequence SB P)) p).trans (shiftedCone_connecting_v SB P p)
-  have hm := SB.shifted_map 1 0 K L g.1 p p (add_zero p)
+  have hm := SB.shifted_map 1 0 K L g.val p p (add_zero p)
   simp only [mul_zero, Int.negOnePow_zero, Units.val_one, one_smul] at hm
-  have hr := (asCochain_v_heq g.1 (p + 1) (p + 1) (add_zero _)).trans
+  have hr := (asCochain_v_heq g.val (p + 1) (p + 1) (add_zero _)).trans
     (heq_of_eq (by rw [← hg]))
   exact eq_of_heq (hl.trans (hm.trans hr).symm)
 
@@ -824,14 +824,14 @@ theorem exists_coneSequence (SB : CanonicalShiftAxiomB.{u, v, w} A) (P : ConePac
       (moduleObject A (dgCategoryData A) K)
       (moduleObject A (dgCategoryData A) L))
     (hg : Cochain.ofHom f.toHomologicalComplex =
-      underlyingCochain A (dgCategoryData A) g.1) :
+      underlyingCochain A (dgCategoryData A) g.val) :
     ∃ E : DGCategory.GradedSplitShortExact (A := (dgCategoryData A).category)
         (moduleObject A (dgCategoryData A) L)
         (moduleObject A (dgCategoryData A) P.cone)
         (moduleObject A (dgCategoryData A) (shift K)),
-      underlyingCochain A (dgCategoryData A) E.a.1 =
+      underlyingCochain A (dgCategoryData A) E.a.val =
           Cochain.ofHom P.inclusion.toHomologicalComplex ∧
-        underlyingCochain A (dgCategoryData A) E.b.1 =
+        underlyingCochain A (dgCategoryData A) E.b.val =
           Cochain.ofHom P.projection.toHomologicalComplex ∧
         HEq (DGCategory.GradedSplitShortExact.connectingCocycle SB.axiomB E)
           ((SB.axiomB.shiftFunctor 1).mapCocycle g) :=
@@ -850,7 +850,7 @@ private lemma moduleHomOfCocycle_cochain
     (hzero : (Equiv.cast (D.homs M N 1)
       (0 : D.category.Hom (moduleObject A D M) (moduleObject A D N) 1)).val = 0) :
     Cochain.ofHom (moduleHomOfCocycle D g hzero).toHomologicalComplex =
-      underlyingCochain A D g.1 :=
+      underlyingCochain A D g.val :=
   CochainComplex.HomComplex.Cocycle.cochain_ofHom_homOf_eq_coe _
 
 end ConeSequence

@@ -189,9 +189,9 @@ noncomputable def moduleExtensionTangentEquiv (X : AlgebraModulePair.{max u v} A
   toFun t := ⟨pairTensorInr A M X t, pairTensorFst_pairTensorInr A M X t⟩
   map_add' t₁ t₂ := Subtype.ext (map_add (pairTensorInr A M X) t₁ t₂)
   map_smul' b t := Subtype.ext (pairTensorInr_smul A M X b t)
-  invFun x := pairTensorSnd A M X x.1
+  invFun x := pairTensorSnd A M X x.val
   left_inv t := pairTensorSnd_pairTensorInr A M X t
-  right_inv x := Subtype.ext (pairTensorInr_pairTensorSnd A M X x.1 x.2)
+  right_inv x := Subtype.ext (pairTensorInr_pairTensorSnd A M X x.val x.property)
 
 /-- The identification `moduleExtensionTangentEquiv` is natural in the pair `(B, N)`. -/
 lemma moduleExtensionTangentEquiv_naturality {X Y : AlgebraModulePair.{max u v} A}

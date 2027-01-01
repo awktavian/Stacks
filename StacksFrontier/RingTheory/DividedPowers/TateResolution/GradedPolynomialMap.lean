@@ -412,7 +412,7 @@ private theorem exists_isStageLift (hf : ∀ p : P, f p ∈ Dᵢ 0)
     have hbij : Function.Bijective coeffHom := by
       refine ⟨fun p q hpq => hpoly.coefficient_injective (congrArg Subtype.val hpq), ?_⟩
       intro x
-      obtain ⟨p, hp⟩ := hsurj x.1 x.2
+      obtain ⟨p, hp⟩ := hsurj x.val x.property
       exact ⟨p, Subtype.ext hp⟩
     let coeffEquiv := RingEquiv.ofBijective coeffHom hbij
     have hval : ∀ (p : P)
@@ -424,7 +424,7 @@ private theorem exists_isStageLift (hf : ∀ p : P, f p ∈ Dᵢ 0)
         (x : A) ∈ Aᵢ m →
         (f.toRingHom.comp coeffEquiv.symm.toRingHom) x ∈ Dᵢ m := by
       intro m x hx
-      obtain ⟨p, hp⟩ := hsurj x.1 x.2
+      obtain ⟨p, hp⟩ := hsurj x.val x.property
       have hxp : x = coeffEquiv p := Subtype.ext hp.symm
       change f (coeffEquiv.symm x) ∈ Dᵢ m
       rw [hxp, coeffEquiv.symm_apply_apply]
@@ -440,7 +440,7 @@ private theorem exists_isStageLift (hf : ∀ p : P, f p ∈ Dᵢ 0)
       fun c hc => absurd hc (Finset.notMem_empty c),
       fun c hc _ _ => absurd hc (Finset.notMem_empty c), hgrade0, ?_⟩
     intro n x hx hmem
-    obtain ⟨p, hp⟩ := hsurj x.1 x.2
+    obtain ⟨p, hp⟩ := hsurj x.val x.property
     have hz : (x : A) = 0 := by
       rcases positiveEven_homogeneous_eq_zero_or_grade Aᵢ
         (show (x : A) ∈ Aᵢ 0 by rw [← hp]; exact hpoly.coefficient_mem p) hx with hzero | ⟨c, hc⟩
@@ -481,7 +481,7 @@ private theorem exists_isStageLift (hf : ∀ p : P, f p ∈ Dᵢ 0)
         | add b b' _ _ ih ih' => simpa using Submodule.add_mem _ ih ih'
       have hmem : γ.dpow n (b : A) ∈ finiteVariableStage γ ι hpoly.generator S₀ := by
         rw [← hδ n b hb]
-        exact (δS.dpow n b).2
+        exact (δS.dpow n b).property
       rw [← hg.2.2.2.2 n b hposS hmem]
       exact congrArg g (Subtype.ext (hδ n b hb).symm)
     rcases Nat.even_or_odd (j.1 + 1) with heven | hodd
@@ -661,11 +661,13 @@ public theorem existsUnique_gradedDividedPowerPolynomial_map
       (x : A) = (y : A) → gS S x = gS U y := by
     intro S U x y hxy
     have hxu : (x : A) ∈ finiteVariableStage γ ι h.generator (S ∪ U) :=
-      finiteVariableStage_le_of_subset γ ι h.generator Finset.subset_union_left x.2
+      finiteVariableStage_le_of_subset γ ι h.generator Finset.subset_union_left x.property
     have hyu : (y : A) ∈ finiteVariableStage γ ι h.generator (S ∪ U) :=
-      finiteVariableStage_le_of_subset γ ι h.generator Finset.subset_union_right y.2
-    rw [isStageLift_agree h δ f t Finset.subset_union_left (hgS S) (hgS (S ∪ U)) (x : A) x.2 hxu,
-      isStageLift_agree h δ f t Finset.subset_union_right (hgS U) (hgS (S ∪ U)) (y : A) y.2 hyu]
+      finiteVariableStage_le_of_subset γ ι h.generator Finset.subset_union_right y.property
+    rw [isStageLift_agree h δ f t Finset.subset_union_left (hgS S) (hgS (S ∪ U)) (x : A)
+        x.property hxu,
+      isStageLift_agree h δ f t Finset.subset_union_right (hgS U) (hgS (S ∪ U)) (y : A)
+          y.property hyu]
     exact congrArg (gS (S ∪ U)) (Subtype.ext hxy)
   obtain ⟨G, hG, hGuniq⟩ := finiteVariableStages_directedColimit Aᵢ γ ι h.generator
     h.finite_support gS hcompat

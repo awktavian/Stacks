@@ -134,10 +134,10 @@ theorem exists_lift_of_faithfullyFlat (c : EtaleChart F) (hI : I ^ 2 = ⊥) (S :
     have hθη : dT (δ00 S) η - dT (δ01 S) η = diffT (Lmap (δ01 S) z) (Lmap (δ00 S) z) := hη
     rw [map_neg, map_neg, ← hθη]
     abel
-  obtain ⟨z₀, hz₀⟩ := hdesc z'.1 (congrArg Subtype.val hagree).symm
+  obtain ⟨z₀, hz₀⟩ := hdesc z'.val (congrArg Subtype.val hagree).symm
   refine ⟨z₀, hsep ?_⟩
   rw [← Functor.map_comp_apply, quotMk_quotMap, Functor.map_comp_apply, hz₀]
-  exact z'.2
+  exact z'.property
 end Stacks.ChartedFunctor
 
 end

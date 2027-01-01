@@ -272,7 +272,8 @@ theorem isGE_of_isLimit_fan {I : Type*} (L : I → DerivedCategory A) (c : Fan L
 
 /-- The index type of a partial sum is finite. -/
 instance finite_le_nat (N : ℕ) : Finite {n : ℕ // n ≤ N} :=
-  Finite.of_injective (fun i : {n : ℕ // n ≤ N} => (⟨i.1, Nat.lt_succ_of_le i.2⟩ : Fin (N + 1)))
+  Finite.of_injective
+      (fun i : {n : ℕ // n ≤ N} => (⟨i.val, Nat.lt_succ_of_le i.property⟩ : Fin (N + 1)))
     fun _ _ hab => Subtype.ext (by simpa using hab)
 
 /-- **The canonical truncation of a sum of objects in strictly decreasing degrees is the

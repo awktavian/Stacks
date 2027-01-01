@@ -283,13 +283,13 @@ public def compatibleFamiliesπ (P : ℕᵒᵖ ⥤ ModuleCat.{u} R) (n : ℕ) :
 /-- The projection `compatibleFamiliesπ P n` takes the `n`-th component. -/
 @[simp]
 public theorem compatibleFamiliesπ_apply (P : ℕᵒᵖ ⥤ ModuleCat.{u} R) (n : ℕ)
-    (x : compatibleFamilies P) : compatibleFamiliesπ P n x = x.1 n :=
+    (x : compatibleFamilies P) : compatibleFamiliesπ P n x = x.val n :=
   rfl
 
 /-- The transition maps send the components of a compatible family to one another. -/
 theorem tr_compatibleFamilies (P : ℕᵒᵖ ⥤ ModuleCat.{u} R) (x : compatibleFamilies P) {n m : ℕ}
-    (h : n ≤ m) : tr P h (x.1 m) = x.1 n :=
-  x.2 n m h
+    (h : n ≤ m) : tr P h (x.val m) = x.val n :=
+  x.property n m h
 
 /-- A family of elements with compatible successive transitions is compatible. -/
 theorem mem_compatibleFamilies_of_succ (P : ℕᵒᵖ ⥤ ModuleCat.{u} R) (x : ∀ n : ℕ, P.obj (op n))
@@ -433,13 +433,13 @@ public def ι : M →ₗ[R] compatibleFamilies P where
 
 /-- The `n`-th component of `ι m` is `μₙ m`. -/
 @[simp]
-theorem ι_apply_coe (m : M) (n : ℕ) : (D.ι m).1 n = D.μ n m :=
+theorem ι_apply_coe (m : M) (n : ℕ) : (D.ι m).val n = D.μ n m :=
   rfl
 
 /-- A compatible family whose images in the quotient system all vanish comes from `M`. -/
 theorem mem_range_ι_of_toQuotient_eq_zero (x : compatibleFamilies P)
-    (hx : ∀ n, D.toQuotient n (x.1 n) = 0) : x ∈ LinearMap.range D.ι := by
-  obtain ⟨m, hm⟩ := D.lift x.1 x.2 fun n => (D.toQuotient_eq_zero_iff n _).1 (hx n)
+    (hx : ∀ n, D.toQuotient n (x.val n) = 0) : x ∈ LinearMap.range D.ι := by
+  obtain ⟨m, hm⟩ := D.lift x.val x.property fun n => (D.toQuotient_eq_zero_iff n _).1 (hx n)
   exact ⟨m, Subtype.ext (funext hm)⟩
 
 include D in
@@ -504,13 +504,13 @@ theorem π_injective {n : ℕ} (hn : i ≤ n) : Function.Injective (c.π.app (op
 /-- If a compatible family of `P` dies in the quotient at some level beyond the retraction
 level, it dies in the quotient at every level. -/
 theorem toQuotient_eq_zero_of_level (x : compatibleFamilies P) {m : ℕ} (hm : i ≤ m)
-    (hx : D.toQuotient m (x.1 m) = 0) (n : ℕ) : D.toQuotient n (x.1 n) = 0 := by
+    (hx : D.toQuotient m (x.val m) = 0) (n : ℕ) : D.toQuotient n (x.val n) = 0 := by
   have hy : ∀ n m (h : n ≤ m),
-      tr D.quotientSystem h (D.toQuotient m (x.1 m)) = D.toQuotient n (x.1 n) :=
+      tr D.quotientSystem h (D.toQuotient m (x.val m)) = D.toQuotient n (x.val n) :=
     fun n m h => by rw [D.tr_toQuotient, tr_compatibleFamilies]
-  have hyi : D.toQuotient i (x.1 i) = 0 := by
+  have hyi : D.toQuotient i (x.val i) = 0 := by
     rw [← hy i m hm, hx, map_zero]
-  rw [← D.eq_π_s hc (fun n => D.toQuotient n (x.1 n)) hy n, hyi, map_zero, map_zero]
+  rw [← D.eq_π_s hc (fun n => D.toQuotient n (x.val n)) hy n, hyi, map_zero, map_zero]
 
 /-- The value is annihilated by `I^{i+1}`. -/
 theorem smul_pt_eq_zero {a : R} (ha : a ∈ I ^ (i + 1)) (z : c.pt) : a • z = 0 := by
@@ -521,7 +521,7 @@ theorem smul_mem_range_ι {a : R} (ha : a ∈ I ^ (i + 1)) (x : compatibleFamili
     a • x ∈ LinearMap.range D.ι := by
   refine D.mem_range_ι_of_toQuotient_eq_zero _ ?_
   refine D.toQuotient_eq_zero_of_level hc (a • x) le_rfl ?_
-  change D.toQuotient i (a • x.1 i) = 0
+  change D.toQuotient i (a • x.val i) = 0
   rw [map_smul, D.smul_quotient_eq_zero ha]
 
 end EssentiallyConstant
@@ -557,20 +557,20 @@ noncomputable def liftSeq (z : c.pt) :
     (n : ℕ) → {y : P.obj (op n) // D.toQuotient n y = c.π.app (op n) z}
   | 0 => ⟨(D.toQuotient_surjective 0 (c.π.app (op 0) z)).choose,
       (D.toQuotient_surjective 0 (c.π.app (op 0) z)).choose_spec⟩
-  | n + 1 => ⟨(D.exists_lift_succ c z n (liftSeq z n).1 (liftSeq z n).2).choose,
-      (D.exists_lift_succ c z n (liftSeq z n).1 (liftSeq z n).2).choose_spec.1⟩
+  | n + 1 => ⟨(D.exists_lift_succ c z n (liftSeq z n).val (liftSeq z n).property).choose,
+      (D.exists_lift_succ c z n (liftSeq z n).val (liftSeq z n).property).choose_spec.1⟩
 
 /-- Successive terms of `liftSeq` are compatible under the transition maps. -/
 theorem tr_liftSeq (z : c.pt) (n : ℕ) :
-    tr P (Nat.le_succ n) (D.liftSeq c z (n + 1)).1 = (D.liftSeq c z n).1 :=
-  (D.exists_lift_succ c z n (D.liftSeq c z n).1 (D.liftSeq c z n).2).choose_spec.2
+    tr P (Nat.le_succ n) (D.liftSeq c z (n + 1)).val = (D.liftSeq c z n).val :=
+  (D.exists_lift_succ c z n (D.liftSeq c z n).val (D.liftSeq c z n).property).choose_spec.2
 
 /-- **Points of a cone over the quotient system lift to `lim P`.** -/
 theorem exists_lift (z : c.pt) :
-    ∃ x : compatibleFamilies P, ∀ n, D.toQuotient n (x.1 n) = c.π.app (op n) z :=
-  ⟨⟨fun n => (D.liftSeq c z n).1,
+    ∃ x : compatibleFamilies P, ∀ n, D.toQuotient n (x.val n) = c.π.app (op n) z :=
+  ⟨⟨fun n => (D.liftSeq c z n).val,
       mem_compatibleFamilies_of_succ P _ fun n => D.tr_liftSeq c z n⟩,
-    fun n => (D.liftSeq c z n).2⟩
+    fun n => (D.liftSeq c z n).property⟩
 
 end Lift
 
@@ -593,7 +593,7 @@ public def comparisonApp (n : ℕ) :
 
 /-- The comparison sends the class of a compatible family to its `n`-th component. -/
 theorem comparisonApp_mk (n : ℕ) (x : compatibleFamilies P) :
-    D.comparisonApp n (Submodule.Quotient.mk x) = x.1 n :=
+    D.comparisonApp n (Submodule.Quotient.mk x) = x.val n :=
   rfl
 
 /-- The comparison map `{lim P / I^{n+1} lim P} → (Pₙ)` of inverse systems. -/
@@ -607,7 +607,7 @@ public def comparison : adicQuotientTower I (compatibleFamilies P) ⟶ P where
 
 /-- The comparison map sends the class of a compatible family to its `n`-th component. -/
 theorem comparison_app_mk (n : ℕ) (x : compatibleFamilies P) :
-    D.comparison.app (op n) (Submodule.Quotient.mk x) = x.1 n :=
+    D.comparison.app (op n) (Submodule.Quotient.mk x) = x.val n :=
   rfl
 
 /-- The map `M → lim P` carries `I^k M` into `I^k lim P`. -/
@@ -645,7 +645,7 @@ theorem ker_mono {n m : ℕ} (h : n ≤ m) : LinearMap.ker (D.μ m) ≤ LinearMa
 /-- A compatible family of `P` vanishing at a level beyond the retraction level and beyond the
 kernel level of `n` lies in `I^{n+1} lim P`. -/
 theorem mem_pow_smul_of_eq_zero (x : compatibleFamilies P) {n m : ℕ} (hm : i ≤ m)
-    (hmn : D.kerLevel n ≤ m) (hx : x.1 m = 0) :
+    (hmn : D.kerLevel n ≤ m) (hx : x.val m = 0) :
     x ∈ I ^ (n + 1) • (⊤ : Submodule R (compatibleFamilies P)) := by
   obtain ⟨m₀, rfl⟩ := D.mem_range_ι_of_toQuotient_eq_zero x
     (D.toQuotient_eq_zero_of_level hc x hm (by rw [hx, map_zero]))
@@ -678,11 +678,11 @@ theorem cokernelsProZero_comparison : CokernelsProZero D.comparison := by
     rw [← D.tr_toQuotient]
     exact h1
   obtain ⟨x₁, hx₁⟩ := D.exists_lift c z
-  have h0 : D.toQuotient n (tr P (leOfHom τ.unop) y - x₁.1 n) = 0 := by
+  have h0 : D.toQuotient n (tr P (leOfHom τ.unop) y - x₁.val n) = 0 := by
     rw [map_sub, hyz, hx₁, sub_self]
   obtain ⟨m, hm⟩ := (D.toQuotient_eq_zero_iff n _).1 h0
   refine ⟨Submodule.Quotient.mk (x₁ + D.ι m), ?_⟩
-  change (x₁ + D.ι m).1 n = _
+  change (x₁ + D.ι m).val n = _
   simp only [Submodule.coe_add, Pi.add_apply, ι_apply_coe, hm, add_sub_cancel]
 
 /-- **The pro-isomorphism `(Pₙ) ≅ {lim P / I^{n+1} lim P}`.** -/
@@ -712,7 +712,7 @@ theorem smul_mem_range_quotientMap (n : ℕ) {a : R} (ha : a ∈ I ^ (i + 1))
 omit hc in
 /-- The kernel of `M → lim P` is `H`. -/
 theorem mem_of_ι_eq_zero (x : M) (hx : D.ι x = 0) : x ∈ D.H :=
-  D.iInf_ker_le x fun n => congrArg (fun z : compatibleFamilies P => z.1 n) hx
+  D.iInf_ker_le x fun n => congrArg (fun z : compatibleFamilies P => z.val n) hx
 
 /-- **The kernels of `M/I^{n+1}M → lim P / I^{n+1} lim P` are annihilated by a fixed power of
 `I`.** -/

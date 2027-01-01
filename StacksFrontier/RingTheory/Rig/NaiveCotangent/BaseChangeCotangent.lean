@@ -196,18 +196,18 @@ public theorem span_range_baseChangeCotangentMap_eq_top
         (Set.range (baseChangeCotangentMap hI₁ hI₂ hc hmap hspan r g hgen)) = ⊤ := by
   have hspanker : Ideal.span (Set.range
         (fun z : (ofGenerators B₁ r g hI₁ hgen).extension.ker =>
-          (baseChangeExtensionHom hI₁ hI₂ hc hmap hspan r g hgen).toRingHom z.1)) =
+          (baseChangeExtensionHom hI₁ hI₂ hc hmap hspan r g hgen).toRingHom z.val)) =
       (baseChangePresentation (B₁ := B₁) hI₂ hc hmap hspan r g hgen).extension.ker := by
     refine le_antisymm (Ideal.span_le.mpr ?_) (hker.trans ?_)
     · rintro t ⟨z, rfl⟩
       exact map_ker_le_ker_baseChangePresentation hI₁ hI₂ hc hmap hspan r g hgen
-        (Ideal.mem_map_of_mem _ z.2)
+        (Ideal.mem_map_of_mem _ z.property)
     · refine Ideal.map_le_iff_le_comap.mpr fun y hy => ?_
       exact Ideal.subset_span ⟨⟨y, hy⟩, rfl⟩
   have hbasis := Algebra.Extension.Cotangent.span_eq_top_of_span_eq_ker
     (P := (baseChangePresentation (B₁ := B₁) hI₂ hc hmap hspan r g hgen).extension)
     (fun z : (ofGenerators B₁ r g hI₁ hgen).extension.ker =>
-      (baseChangeExtensionHom hI₁ hI₂ hc hmap hspan r g hgen).toRingHom z.1) hspanker
+      (baseChangeExtensionHom hI₁ hI₂ hc hmap hspan r g hgen).toRingHom z.val) hspanker
   refine le_antisymm le_top (hbasis.ge.trans (Submodule.span_le.mpr ?_))
   rintro t ⟨z, rfl⟩
   exact Submodule.subset_span ⟨Algebra.Extension.Cotangent.mk z,

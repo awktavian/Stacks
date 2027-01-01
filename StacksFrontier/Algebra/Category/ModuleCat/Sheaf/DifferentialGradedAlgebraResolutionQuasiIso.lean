@@ -364,9 +364,9 @@ theorem liftAdd_algOf_stage (K : ℕ) {n : ℤ} {U : Cᵒᵖ}
     (w : WordIdx (resolutionStage B K).F n U) (r : secRing Osharp U) :
     (stageLetterMap B K).liftAdd n U (algOf _ n w r) =
       (algToSheaf (Osharp := Osharp) (resolutionGens B) n).app U
-        (algOf _ n ⟨origWord B K w.1, (wordDeg_origWord B K w.1).trans w.2⟩ r) := by
+        (algOf _ n ⟨origWord B K w.val, (wordDeg_origWord B K w.val).trans w.property⟩ r) := by
   rw [LetterMap.liftAdd_apply, LetterMap.liftPres_algOf, algToSheaf_algOf]
-  exact congrArg (r • ·) (Cofree.castHom_eq_castHom _ _ U (wordEval_stageLetterMap B K w.1))
+  exact congrArg (r • ·) (Cofree.castHom_eq_castHom _ _ U (wordEval_stageLetterMap B K w.val))
 
 /-- The word of the `k`-th stage naming a word of `A` all of whose letters have level below
 `k`. -/
@@ -415,16 +415,16 @@ theorem exists_stage_lift {n : ℤ} {U : Cᵒᵖ} (a : algSections Osharp (resol
     rw [map_add, ha', hb']
     exact (map_add ((algToSheaf (Osharp := Osharp) (resolutionGens B) n).app U).hom a b).symm
   | hof w r =>
-    obtain ⟨K, hK⟩ := exists_bound B w.1
+    obtain ⟨K, hK⟩ := exists_bound B w.val
     refine ⟨K, fun K' hK' => ?_⟩
-    have h' : ∀ x ∈ w.1, x.1.down < K' := fun x hx => lt_of_lt_of_le (hK x hx) hK'
-    have hdeg : wordDeg (liftWord B K' w.1 h') = n := by
+    have h' : ∀ x ∈ w.val, x.1.down < K' := fun x hx => lt_of_lt_of_le (hK x hx) hK'
+    have hdeg : wordDeg (liftWord B K' w.val h') = n := by
       rw [← wordDeg_origWord, origWord_liftWord]
-      exact w.2
-    refine ⟨algOf _ n ⟨liftWord B K' w.1 h', hdeg⟩ r, ?_⟩
+      exact w.property
+    refine ⟨algOf _ n ⟨liftWord B K' w.val h', hdeg⟩ r, ?_⟩
     rw [liftAdd_algOf_stage]
-    have hw : (⟨origWord B K' (liftWord B K' w.1 h'), (wordDeg_origWord B K' _).trans hdeg⟩ :
-        WordIdx (resolutionGens B) n U) = w := Subtype.ext (origWord_liftWord B K' w.1 h')
+    have hw : (⟨origWord B K' (liftWord B K' w.val h'), (wordDeg_origWord B K' _).trans hdeg⟩ :
+        WordIdx (resolutionGens B) n U) = w := Subtype.ext (origWord_liftWord B K' w.val h')
     rw [hw]
 
 /-- A section of `algPiece` is locally the image of a presentation element. -/
@@ -666,7 +666,7 @@ theorem exists_isPresBelow_liftAdd (K : ℕ) {n : ℤ} {U : Cᵒᵖ}
     rw [map_add, ← ea, ← eb]
     exact map_add ((algToSheaf (Osharp := Osharp) (resolutionGens B) n).app U).hom a' b'
   | hof w r =>
-    exact ⟨_, isPresBelow_algOf _ (wordBelow_origWord B K w.1) r,
+    exact ⟨_, isPresBelow_algOf _ (wordBelow_origWord B K w.val) r,
       (liftAdd_algOf_stage B K w r).symm⟩
 
 /-- **The differential of `A` is triangular**: the differential of a generator adjoined at stage

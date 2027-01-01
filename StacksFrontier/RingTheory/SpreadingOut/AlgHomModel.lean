@@ -115,11 +115,13 @@ theorem Algebra.exists_flat_finiteType_model_algHom_family {A C D : Type u} [Com
   -- a common subring of finite type over `ℤ`
   let i₀ : Index R₀ := Classical.arbitrary _
   let i₀' : Index R₀' := Classical.arbitrary _
-  let R₁ : Subring A := (i₀.1 ⊔ i₀'.1).toSubring
-  have hR₀ : R₀ ≤ R₁ := fun _ hx => (le_sup_left : i₀.1 ≤ i₀.1 ⊔ i₀'.1) (i₀.2.1 hx)
-  have hR₀' : R₀' ≤ R₁ := fun _ hx => (le_sup_right : i₀'.1 ≤ i₀.1 ⊔ i₀'.1) (i₀'.2.1 hx)
+  let R₁ : Subring A := (i₀.val ⊔ i₀'.val).toSubring
+  have hR₀ : R₀ ≤ R₁ := fun _ hx => (le_sup_left : i₀.val ≤ i₀.val ⊔ i₀'.val) (i₀.property.1 hx)
+  have hR₀' : R₀' ≤ R₁ :=
+    fun _ hx => (le_sup_right : i₀'.val ≤ i₀.val ⊔ i₀'.val) (i₀'.property.1 hx)
   have : Algebra.FiniteType ℤ R₁ :=
-    finiteType_int_of_algebra _ _ ((Subalgebra.fg_iff_finiteType _).mp (i₀.2.2.sup i₀'.2.2))
+    finiteType_int_of_algebra _ _ ((Subalgebra.fg_iff_finiteType _).mp
+        (i₀.property.2.sup i₀'.property.2))
   have : IsNoetherianRing R₁ := Algebra.FiniteType.isNoetherianRing ℤ _
   obtain ⟨S₁, _, _, _, _, hS₁, hpushS₁⟩ :=
     Algebra.exists_isPushout_finiteType_of_subring_le hR₀ S₀ (S := C)

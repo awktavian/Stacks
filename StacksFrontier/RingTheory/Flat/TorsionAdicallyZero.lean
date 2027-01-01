@@ -120,7 +120,7 @@ theorem eq_zero_of_mem_map_pow_of_pow_mul_eq_zero [IsNoetherianRing R] [Module.F
     · rw [← smul_tmul', hy, smul_zero]
   have h2 : ∀ i : s, x ⊗ₜ[R] (Pi.single i (b i) : s → R) = 0 := by
     intro i
-    have hbi : b i ∈ I ^ k := hs ▸ Submodule.subset_span i.2
+    have hbi : b i ∈ I ^ k := hs ▸ Submodule.subset_span i.property
     have hsingle : (Pi.single i (b i) : s → R) = b i • (Pi.single i 1 : s → R) := by
       rw [← Pi.single_smul, smul_eq_mul, mul_one]
     rw [hsingle, ← smul_tmul, Algebra.smul_def, hk (b i) hbi, zero_tmul]

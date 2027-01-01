@@ -179,7 +179,7 @@ admitting arrows to both. -/
 lemma coversTop_tensorRefinement (qE : E.LocalGeneratorsData.{u})
     (qF : F.LocalGeneratorsData.{u}) :
     J.CoversTop (fun z : (Σ i : qE.I, Σ j : qF.I,
-      {V : C // Nonempty ((V ⟶ qE.X i) × (V ⟶ qF.X j))}) => z.2.2.1) := by
+      {V : C // Nonempty ((V ⟶ qE.X i) × (V ⟶ qF.X j))}) => z.2.2.val) := by
   intro W
   exact J.transitive (qE.coversTop W) _ (by
     intro V f hf
@@ -195,13 +195,13 @@ def localGeneratorsDataTensor (qE : E.LocalGeneratorsData.{u}) (qF : F.LocalGene
     [qE.IsLocallyFreeData] [qF.IsLocallyFreeData] :
     (((Stacks.SheafOfModules.Tensor.sheafTensor O).obj E).obj F).LocalGeneratorsData.{u} where
   I := Σ i : qE.I, Σ j : qF.I, {V : C // Nonempty ((V ⟶ qE.X i) × (V ⟶ qF.X j))}
-  X z := z.2.2.1
+  X z := z.2.2.val
   coversTop := coversTop_tensorRefinement O qE qF
   generators z :=
     generatingSectionsOfIsoFree
-      (tensorOverIsoFree O z.2.2.1 E F (qE.generators z.1).I (qF.generators z.2.1).I
-        (overIsoFree (Classical.choice z.2.2.2).1 _ (asIso (qE.generators z.1).π).symm)
-        (overIsoFree (Classical.choice z.2.2.2).2 _ (asIso (qF.generators z.2.1).π).symm))
+      (tensorOverIsoFree O z.2.2.val E F (qE.generators z.1).I (qF.generators z.2.1).I
+        (overIsoFree (Classical.choice z.2.2.property).1 _ (asIso (qE.generators z.1).π).symm)
+        (overIsoFree (Classical.choice z.2.2.property).2 _ (asIso (qF.generators z.2.1).π).symm))
 
 instance isLocallyFreeData_localGeneratorsDataTensor
     (qE : E.LocalGeneratorsData.{u}) (qF : F.LocalGeneratorsData.{u})

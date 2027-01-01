@@ -78,7 +78,7 @@ variable {C : Type u₁} [Category.{v₁} C] {J : GrothendieckTopology C} {R : S
 /-- **The differential of the subcomplex**: the differential of `K` restricted to the
 submodules, available because a local section of `N i` is carried into `N j`. -/
 def subcomplexD (i j : ι) : (N i).toSheafOfModules ⟶ (N j).toSheafOfModules :=
-  (N j).factorThru ((N i).ι ≫ K.d i j) fun U x ↦ hN i j U x.1 x.2
+  (N j).factorThru ((N i).ι ≫ K.d i j) fun U x ↦ hN i j U x.val x.property
 
 /-- **The restricted differential is the differential of `K`**: composing it with the inclusion
 of `N j` gives the inclusion of `N i` followed by the differential of `K`. Since the inclusion

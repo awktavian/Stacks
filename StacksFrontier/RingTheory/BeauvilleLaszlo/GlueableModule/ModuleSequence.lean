@@ -284,14 +284,14 @@ public noncomputable def tensorProductPowerTorsionMap
     {R : Type u} {S : Type v} [CommRing R] [CommRing S] [Algebra R S]
     (M : Type w) [AddCommGroup M] [Module R M] (f : R) :
     modulePowerTorsion M f →ₗ[R] modulePowerTorsion (TensorProduct R M S) f where
-  toFun x := ⟨x.1 ⊗ₜ[R] (1 : S), by
-    obtain ⟨a, ha⟩ := x.2
+  toFun x := ⟨x.val ⊗ₜ[R] (1 : S), by
+    obtain ⟨a, ha⟩ := x.property
     refine ⟨a, ?_⟩
-    change (a : R) • (x.1 ⊗ₜ[R] (1 : S)) = 0
-    change (a : R) • x.1 = 0 at ha
+    change (a : R) • (x.val ⊗ₜ[R] (1 : S)) = 0
+    change (a : R) • x.val = 0 at ha
     rw [TensorProduct.smul_tmul', ha, TensorProduct.zero_tmul]⟩
-  map_add' x y := Subtype.ext (TensorProduct.add_tmul x.1 y.1 1)
-  map_smul' r x := Subtype.ext (TensorProduct.smul_tmul' r x.1 1)
+  map_add' x y := Subtype.ext (TensorProduct.add_tmul x.val y.val 1)
+  map_smul' r x := Subtype.ext (TensorProduct.smul_tmul' r x.val 1)
 
 /-- `tensorProductPowerTorsionMap` sends `m` to `m ⊗ 1`. -/
 @[simp]
@@ -300,7 +300,7 @@ public theorem tensorProductPowerTorsionMap_apply
     (M : Type w) [AddCommGroup M] [Module R M] (f : R)
     (x : modulePowerTorsion M f) :
     (tensorProductPowerTorsionMap (S := S) M f x : TensorProduct R M S) =
-      x.1 ⊗ₜ[R] (1 : S) :=
+      x.val ⊗ₜ[R] (1 : S) :=
   rfl
 
 end
@@ -619,9 +619,9 @@ private theorem torsionMap_surjective_iff
   constructor
   · intro h b ht
     obtain ⟨a, ha⟩ := h ⟨b, (mem_modulePowerTorsion_iff f b).mpr ht⟩
-    exact ⟨a, (mem_modulePowerTorsion_iff f a.1).mp a.property, congrArg Subtype.val ha⟩
+    exact ⟨a, (mem_modulePowerTorsion_iff f a.val).mp a.property, congrArg Subtype.val ha⟩
   · intro h b
-    obtain ⟨a, ha, hab⟩ := h b ((mem_modulePowerTorsion_iff f b.1).mp b.property)
+    obtain ⟨a, ha, hab⟩ := h b ((mem_modulePowerTorsion_iff f b.val).mp b.property)
     exact ⟨⟨a, (mem_modulePowerTorsion_iff f a).mpr ha⟩, Subtype.ext hab⟩
 
 private theorem module_sequence_exact_epi_of_ring

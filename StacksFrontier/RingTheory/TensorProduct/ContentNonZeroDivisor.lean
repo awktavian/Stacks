@@ -84,7 +84,7 @@ theorem Matrix.exists_det_submatrix_ne_zero {K ι L : Type*} [Field K] [Fintype 
   have := Fintype.ofFinite b
   let eqv : L ≃ b := Fintype.equivOfCardEq (by
     rw [← Module.finrank_fintype_fun_eq_card K, Module.finrank_eq_card_basis B])
-  choose e he using fun l => hbS (eqv l).2
+  choose e he using fun l => hbS (eqv l).property
   have hli : LinearIndependent K (fun l => (N.submatrix e id) l) := by
     rw [show (fun l => (N.submatrix e id) l) = fun l => ((eqv l : b) : L → K) from
       funext fun l => funext fun l' => by simp [Matrix.submatrix, he]]
@@ -98,7 +98,7 @@ variable {k C : Type*} [Field k] [CommRing C] [Algebra k C]
 
 variable (k C) in
 /-- The index type of the chosen `k`-basis of `C`. -/
-abbrev ι := Module.Basis.ofVectorSpaceIndex k C
+noncomputable abbrev ι := Module.Basis.ofVectorSpaceIndex k C
 
 variable (k C) in
 /-- The chosen `k`-basis of `C`. -/
@@ -198,7 +198,7 @@ lemma coord_sum_basis_tmul_of_notMem {L : Finset (ι k C)} (v : L → K) (i : ι
   classical
   rw [map_sum, Finsupp.finsetSum_apply]
   simp_rw [coord_basis_tmul, Finsupp.single_apply]
-  exact Finset.sum_eq_zero fun l' _ => ite_eq_right fun h : (l' : ι k C) = i => hi (h ▸ l'.2)
+  exact Finset.sum_eq_zero fun l' _ => ite_eq_right fun h : (l' : ι k C) = i => hi (h ▸ l'.property)
 
 /-- **The reduced matrix of a non-zero-divisor acts injectively.**  If the image of `β` in
 `C ⊗[k] K` along a `k`-algebra map `g : A → K` to a field is a non-zero-divisor, then the matrix

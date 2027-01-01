@@ -59,13 +59,6 @@ private theorem inducedQuot_mk {R : Type*} [CommRing R] (I : Ideal R)
     (φ : P →ₗ[R] P') (p : P) :
     inducedQuot I φ (Submodule.Quotient.mk p) = Submodule.Quotient.mk (φ p) := rfl
 
-/-- If every element of `1 + I` is a unit then `I` is contained in the Jacobson
-radical of `R` (i.e. `I ≤ (⊥ : Ideal R).jacobson`). This is
-`Ideal.le_ringJacobson_iff_isUnit_one_add` read through `Ideal.jacobson_bot`. -/
-theorem jacobson_aux {R : Type*} [CommRing R] (I : Ideal R)
-    (hI : ∀ x ∈ I, IsUnit (1 + x)) : I ≤ (⊥ : Ideal R).jacobson :=
-  Ideal.jacobson_bot (R := R) ▸ (Ideal.le_ringJacobson_iff_isUnit_one_add I).mpr hI
-
 /-- Surjectivity lifts from quotients: if the induced map `P/IP → P'/IP'` is
 surjective (and `P'` is finitely generated), then `φ` is surjective. This is
 Nakayama's lemma. -/
@@ -82,7 +75,7 @@ theorem surj_aux {R : Type*} [CommRing R] (I : Ideal R)
     (φ : P →ₗ[R] P') (h : Function.Surjective (inducedQuot I φ)) :
     Function.Surjective φ := by
   rw [← LinearMap.range_eq_top]
-  have hjac : I ≤ (⊥ : Ideal R).jacobson := jacobson_aux I hI
+  have hjac : I ≤ Ring.jacobson R := (Ideal.le_ringJacobson_iff_isUnit_one_add I).mpr hI
   have hfg : (⊤ : Submodule R P').FG := Module.Finite.fg_top
   have hle : (⊤ : Submodule R P') ≤ LinearMap.range φ ⊔ I • ⊤ := by
     intro p' _
@@ -95,7 +88,7 @@ theorem surj_aux {R : Type*} [CommRing R] (I : Ideal R)
     have : p' = φ p + (p' - φ p) := by abel
     rw [this]
     exact Submodule.add_mem _ (Submodule.mem_sup_left ⟨p, rfl⟩) (Submodule.mem_sup_right hmem)
-  exact top_le_iff.mp (le_of_le_smul_of_le_jacobson_bot hfg hjac hle)
+  exact top_le_iff.mp (le_of_le_smul_of_le_jacobson hfg hjac hle)
 
 /-- The induced maps are functorial with respect to composition: if `φ ∘ s = id`
 then the induced maps satisfy `inducedQuot φ ∘ inducedQuot s = id`. -/

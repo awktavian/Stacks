@@ -115,7 +115,7 @@ public theorem isOpenEmbedding_functor_obj_le_of_restrict
     W.isOpenEmbedding.functor.obj V ≤ W := by
   refine SetLike.coe_subset_coe.mp ?_
   rintro x ⟨y, -, rfl⟩
-  exact y.2
+  exact y.property
 
 /-- If a sheaf of rings `T` on a ringed space `X`, equipped with a morphism `p` from the structure
 sheaf of rings, has trivial sections over an open `W`, then the restriction to `W` of the scalar

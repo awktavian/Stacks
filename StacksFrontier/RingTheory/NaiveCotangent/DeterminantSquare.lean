@@ -70,7 +70,7 @@ theorem cotangentMap_comp_liftBaseChange {P : Extension R S} {Q Q' : Extension R
     (h : P.Hom Q) (φ : Q.Hom Q') :
     Extension.Cotangent.map φ ∘ₗ (Extension.Cotangent.map h).liftBaseChange T =
       (Extension.Cotangent.map (φ.comp h)).liftBaseChange T := by
-  rw [LinearMap.liftBaseChange_comp, ← Extension.Cotangent.map_comp]
+  rw [LinearMap.comp_liftBaseChange, ← Extension.Cotangent.map_comp]
 
 omit [IsScalarTower R S T] in
 /-- The base change of the map on cotangent spaces along a composite of morphisms of extensions
@@ -79,7 +79,7 @@ theorem cotangentSpaceMap_comp_liftBaseChange {P : Extension R S} {Q Q' : Extens
     (h : P.Hom Q) (φ : Q.Hom Q') :
     Extension.CotangentSpace.map φ ∘ₗ (Extension.CotangentSpace.map h).liftBaseChange T =
       (Extension.CotangentSpace.map (φ.comp h)).liftBaseChange T := by
-  rw [LinearMap.liftBaseChange_comp, ← Extension.CotangentSpace.map_comp]
+  rw [LinearMap.comp_liftBaseChange, ← Extension.CotangentSpace.map_comp]
 
 omit [IsScalarTower R S T] in
 /-- The comparison along a morphism of extensions followed by a morphism of extensions of the
@@ -90,14 +90,6 @@ theorem nlExtensionBaseChangeMap_comp_left {P : Extension R S} {Q Q' : Extension
       nlExtensionBaseChangeMap (T := T) (φ.comp h) :=
   ChainMap.ext (cotangentMap_comp_liftBaseChange h φ) (cotangentSpaceMap_comp_liftBaseChange h φ)
 
-/-- Precomposing `liftBaseChange` with a `baseChange` is `liftBaseChange` of the composite. -/
-private theorem liftBaseChange_comp_baseChange {M₀ M N : Type*} [AddCommGroup M₀] [AddCommGroup M]
-    [AddCommGroup N] [Module S M₀] [Module S M] [Module S N] [Module T N]
-    [IsScalarTower S T N] (α : M₀ →ₗ[S] M) (f : M →ₗ[S] N) :
-    f.liftBaseChange T ∘ₗ α.baseChange T = (f ∘ₗ α).liftBaseChange T := by
-  ext
-  simp
-
 omit [IsScalarTower R S T] in
 /-- Precomposing the base change of the map on conormal modules with the base change of a map
 of extensions of the source. -/
@@ -106,7 +98,7 @@ theorem liftBaseChange_cotangentMap_comp_baseChange {P₀ P : Extension R S} {Q 
     (Extension.Cotangent.map h).liftBaseChange T ∘ₗ
         LinearMap.baseChange T (Extension.Cotangent.map α) =
       (Extension.Cotangent.map (h.comp α)).liftBaseChange T := by
-  rw [liftBaseChange_comp_baseChange]
+  rw [← LinearMap.liftBaseChange_comp]
   exact congrArg _ (Extension.Cotangent.map_comp _ α h).symm
 
 omit [IsScalarTower R S T] in
@@ -117,7 +109,7 @@ theorem liftBaseChange_cotangentSpaceMap_comp_baseChange {P₀ P : Extension R S
     (Extension.CotangentSpace.map h).liftBaseChange T ∘ₗ
         LinearMap.baseChange T (Extension.CotangentSpace.map α) =
       (Extension.CotangentSpace.map (h.comp α)).liftBaseChange T := by
-  rw [liftBaseChange_comp_baseChange]
+  rw [← LinearMap.liftBaseChange_comp]
   exact congrArg _ (Extension.CotangentSpace.map_comp α h).symm
 
 omit [IsScalarTower R S T] in

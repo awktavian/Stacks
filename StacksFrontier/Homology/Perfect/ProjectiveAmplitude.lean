@@ -585,7 +585,7 @@ private lemma homologyExtAddEquiv_naturality {R : Type u} [Ring R]
     simp only [ConcreteCategory.comp_apply] at h1 h2 h3
     refine h1.trans ?_
     refine h2.trans ?_
-    change ((HomologicalComplex.iCycles H n) z).comp _ (add_zero n) = a.1.comp _ (add_zero n)
+    change ((HomologicalComplex.iCycles H n) z).comp _ (add_zero n) = a.val.comp _ (add_zero n)
     congr 1
   simp only [StacksDraft.PseudoCoherence.homologyExtAddEquiv, AddEquiv.trans_apply]
   have hnat := ConcreteCategory.congr_hom

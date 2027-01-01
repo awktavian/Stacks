@@ -112,6 +112,7 @@ private theorem isPrime_nilradical_tensorProduct_ratFunc_iff (k K Ω : Type u) [
   have _ : IsScalarTower k k[X] Ω := IsScalarTower.of_algebraMap_eq fun x ↦ by
     rw [RingHom.algebraMap_toAlgebra]
     simp [IsScalarTower.algebraMap_apply k k⟮X⟯ Ω]
+  have _ : Module.Flat k[X] k⟮X⟯ := IsLocalization.flat _ (nonZeroDivisors k[X])
   have _ : Module.Flat k[X] Ω := Module.Flat.trans k[X] k⟮X⟯ Ω
   calc (nilradical (K ⊗[k] Ω)).IsPrime
       ↔ (nilradical (K[X] ⊗[k[X]] Ω)).IsPrime :=
@@ -238,8 +239,8 @@ when their base fields differ. -/
 private def IntermediateField.ringEquivOfMemIff {F F' E : Type*} [Field F] [Field F'] [Field E]
     [Algebra F E] [Algebra F' E] (S : IntermediateField F E) (T : IntermediateField F' E)
     (h : ∀ y : E, y ∈ S ↔ y ∈ T) : ↥S ≃+* ↥T where
-  toFun z := ⟨z.1, (h z.1).1 z.2⟩
-  invFun z := ⟨z.1, (h z.1).2 z.2⟩
+  toFun z := ⟨z.val, (h z.val).1 z.property⟩
+  invFun z := ⟨z.val, (h z.val).2 z.property⟩
   left_inv _ := rfl
   right_inv _ := rfl
   map_mul' _ _ := rfl

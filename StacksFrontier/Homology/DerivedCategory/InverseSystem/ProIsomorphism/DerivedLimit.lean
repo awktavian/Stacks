@@ -27,8 +27,6 @@ section
 
 noncomputable section
 
-set_option backward.isDefEq.respectTransparency false
-
 open CategoryTheory Limits Opposite Pretriangulated
 
 namespace Rlim.Pro
@@ -90,8 +88,9 @@ private lemma refinedRep_represents {C : Type u} [Category.{v} C]
     (colimit.w ((F ⋙ H).op ⋙ coyoneda)
       (show op (op (a.α n)) ⟶ op (op (a.α n + n)) from
         ((homOfLE (Nat.le_add_right (a.α n) n)).op).op))
-  have e' := congrArg (fun f => f (H.map (a.φ n))) e
-  simpa [InverseSequence.tr, Functor.map_comp] using e'.symm
+  have e' := ConcreteCategory.congr_hom e (H.map (a.φ n))
+  simp only [InverseSequence.tr, Functor.map_comp] at e' ⊢
+  exact e'.symm
 
 private def proIsoProductFirst {C : Type u} [Category.{v} C]
     {F G : ℕᵒᵖ ⥤ C} [HasProduct fun n : ℕ => F.obj (op n)]
@@ -134,7 +133,7 @@ private lemma comparison_productSecond {C : Type u} [Category.{v} C] [Preadditiv
     Preadditive.comp_sum]
   apply Finset.sum_congr rfl
   intro k hk
-  split_ifs <;> simp [InverseSequence.tr, Functor.map_comp]
+  split_ifs with h <;> simp [InverseSequence.tr, Functor.map_comp, h]
 
 
 private lemma comparison_delta {D : Type u} [Category.{v} D] [Preadditive D]
@@ -205,10 +204,10 @@ private lemma exists_milnor_maps {D : Type u} [Category.{v} D]
     {F G : ℕᵒᵖ ⥤ D} [HasProduct fun n : ℕ => F.obj (op n)]
     [HasProduct fun n : ℕ => G.obj (op n)] (a : InverseSequence.ProIso F G) (L : D) :
     ∃ (b : limit (Rlim.Hom.homSystem L F) ⟶ limit (Rlim.Hom.homSystem L G))
-      (hδ : Rlim.delta (Rlim.Hom.shiftedHomSystem L F) ≫
-          Rlim.Hom.shiftedHomProductMap L F G (proIsoProductSecond a) =
-        Rlim.Hom.shiftedHomProductMap L F G (proIsoProductFirst a) ≫
-          Rlim.delta (Rlim.Hom.shiftedHomSystem L G)),
+      (hδ : Rlim.Hom.shiftedHomProductMap L F G (proIsoProductFirst a) ≫
+          Rlim.delta (Rlim.Hom.shiftedHomSystem L G) =
+        Rlim.delta (Rlim.Hom.shiftedHomSystem L F) ≫
+          Rlim.Hom.shiftedHomProductMap L F G (proIsoProductSecond a)),
       IsIso b ∧
       IsIso (cokernel.map (Rlim.delta (Rlim.Hom.shiftedHomSystem L F))
         (Rlim.delta (Rlim.Hom.shiftedHomSystem L G))

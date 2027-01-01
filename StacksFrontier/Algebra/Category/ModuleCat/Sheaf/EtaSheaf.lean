@@ -249,24 +249,14 @@ theorem tensorProductRightUnitor_naturality
         (X := (M, SheafOfModules.unit _)) (Y := (N, SheafOfModules.unit _))
         (a, 𝟙 _) ≫ (tensorProductRightUnitor O hO N).hom =
       (tensorProductRightUnitor O hO M).hom ≫ a := by
-  let S := (PresheafOfModules.sheafification.{w}
-      (R := (Stacks.SheafOfModules.Tensor.ringSheaf
-        (CategoryTheory.ObjectProperty.FullSubcategory.mk O
-          (Presheaf.isSheaf_of_isSheaf_comp _ O (forget₂ CommRingCat RingCat) hO))))
-            (𝟙 ((Stacks.SheafOfModules.Tensor.ringSheaf
-              (CategoryTheory.ObjectProperty.FullSubcategory.mk O
-                (Presheaf.isSheaf_of_isSheaf_comp _ O (forget₂ CommRingCat RingCat) hO)))).obj))
-  let adj := (PresheafOfModules.sheafificationAdjunction.{w}
-      (R := (Stacks.SheafOfModules.Tensor.ringSheaf
-        (CategoryTheory.ObjectProperty.FullSubcategory.mk O
-          (Presheaf.isSheaf_of_isSheaf_comp _ O (forget₂ CommRingCat RingCat) hO))))
-            (𝟙 ((Stacks.SheafOfModules.Tensor.ringSheaf
-              (CategoryTheory.ObjectProperty.FullSubcategory.mk O
-                (Presheaf.isSheaf_of_isSheaf_comp _ O (forget₂ CommRingCat RingCat) hO)))).obj))
+  let S := Stacks.SheafOfModules.Tensor.sheafification
+    ⟨O, Presheaf.isSheaf_of_isSheaf_comp _ O (forget₂ CommRingCat RingCat) hO⟩
+  let adj := Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction
+    ⟨O, Presheaf.isSheaf_of_isSheaf_comp _ O (forget₂ CommRingCat RingCat) hO⟩
   -- The unitor square of the presheaf monoidal structure, pushed forward by `S`. It is a ground
   -- equation between morphisms of sheaves, proved with no rewriting, so the two spellings of the
-  -- counit's source — `S.obj N.val` and `(forget ⋙ restrictScalars ⋙ S).obj N` — never have to
-  -- be unified by a tactic that works below `default` transparency.
+  -- counit's source — `S.obj N.val` and `(forget ⋙ S).obj N` — never have to be unified by a
+  -- tactic that works below `default` transparency.
   have key : S.map (a.val ▷ (𝟙_ (PresheafOfModules.{w}
         ((Stacks.SheafOfModules.Tensor.ringSheaf
           ⟨O, Presheaf.isSheaf_of_isSheaf_comp _ O (forget₂ CommRingCat RingCat) hO⟩)).obj))) ≫
@@ -275,21 +265,26 @@ theorem tensorProductRightUnitor_naturality
     (S.map_comp _ _).symm.trans
       ((congrArg S.map (MonoidalCategory.rightUnitor_naturality a.val)).trans
         (S.map_comp _ _))
-  have ha : S.map ((PresheafOfModules.restrictScalars (𝟙 _)).map a.val) =
-      S.map a.val := by rfl
-  have h := adj.counit.naturality a
-  change S.map ((PresheafOfModules.restrictScalars (𝟙 _)).map a.val) ≫
-      adj.counit.app N = adj.counit.app M ≫ a at h
-  rw [ha] at h
+  have h : S.map a.val ≫ adj.counit.app N = adj.counit.app M ≫ a := adj.counit.naturality a
   rw [Stacks.SheafOfModules.Tensor.sheafTensor_uncurry_map]
-  change S.map (a.val ▷ _) ≫ (S.map (ρ_ N.val).hom ≫ adj.counit.app N) =
-    (S.map (ρ_ M.val).hom ≫ adj.counit.app M) ≫ a
-  -- Reassociate, insert `key`, insert `h`, reassociate: every step is a term, so each is
-  -- elaborated at `default` transparency.
-  exact (Category.assoc _ _ _).symm.trans
+  have hN : (tensorProductRightUnitor O hO N).hom = S.map (ρ_ N.val).hom ≫ adj.counit.app N :=
+    rfl
+  have hM : (tensorProductRightUnitor O hO M).hom = S.map (ρ_ M.val).hom ≫ adj.counit.app M :=
+    rfl
+  have hw : S.map
+        (PresheafOfModules.tensorHom a.val (𝟙 (SheafOfModules.unit
+          (Stacks.SheafOfModules.Tensor.ringSheaf
+            ⟨O, Presheaf.isSheaf_of_isSheaf_comp _ O (forget₂ CommRingCat RingCat) hO⟩)).val)) =
+      S.map (a.val ▷ _) :=
+    rfl
+  rw [hN, hM]
+  -- Replace the tensor map by the whiskering, reassociate, insert `key`, insert `h`,
+  -- reassociate: every step is a term, so each is elaborated at `default` transparency.
+  exact (congrArg (fun k => k ≫ (S.map (ρ_ N.val).hom ≫ adj.counit.app N)) hw).trans
+    ((Category.assoc _ _ _).symm.trans
     ((congrArg (fun k => k ≫ adj.counit.app N) key).trans
       ((Category.assoc _ _ _).trans
-        ((congrArg (S.map (ρ_ M.val).hom ≫ ·) h).trans (Category.assoc _ _ _).symm)))
+        ((congrArg (S.map (ρ_ M.val).hom ≫ ·) h).trans (Category.assoc _ _ _).symm))))
 
 /-- The inclusion `I^{⊗ (n+1)} ⊗ M ⟶ I^{⊗ n} ⊗ M` is natural in `M`. -/
 lemma idealPowerIncl_natural
@@ -579,7 +574,8 @@ public lemma stalkMapL_injective_of_mono
     {F G : SheafOfModules.{u} Oₓ} (f : F ⟶ G) [Mono f] (x : X) :
     Function.Injective (stalkMapL X F.val G.val f.val x) := by
   let T := SheafOfModules.toSheaf Oₓ
-  change Function.Injective ((TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} x).map (T.map f).1).hom
+  change Function.Injective
+      ((TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} x).map (T.map f).hom).hom
   exact (AddCommGrpCat.mono_iff_injective _).mp
     ((TopCat.Presheaf.mono_iff_stalk_mono (T.map f)).mp (Functor.map_mono T f) x)
 
@@ -617,47 +613,37 @@ lemma idealPowerIncl_zero_app_toTensorSheafSection
       (toTensorSheafSection X M I (op U)
         (m ⊗ₜ[X.presheaf.obj (op U)] a)) =
       (M.val.obj (op U)).isModule.toSMul.smul (idealSection X ι (op U) a) m := by
-  let S := (PresheafOfModules.sheafification.{u} (R := Oₓ) (𝟙 (Oₓ).obj))
-  let adj := (PresheafOfModules.sheafificationAdjunction.{u} (R := Oₓ) (𝟙 (Oₓ).obj))
-  let R := SheafOfModules.forget ((Stacks.SheafOfModules.Tensor.ringSheaf
-      (CategoryTheory.ObjectProperty.FullSubcategory.mk X.presheaf X.IsSheaf))) ⋙
-    PresheafOfModules.restrictScalars (𝟙 (Oₓ).obj)
+  let S := Stacks.SheafOfModules.Tensor.sheafification
+    (CategoryTheory.ObjectProperty.FullSubcategory.mk X.presheaf X.IsSheaf)
+  let adj := Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction
+    (CategoryTheory.ObjectProperty.FullSubcategory.mk X.presheaf X.IsSheaf)
+  let T := PresheafOfModules.tensorObj (O := X.presheaf) M.val I.val
   let q : M.val ⊗ I.val ⟶ M.val := (M.val ◁ ι.val) ≫ (ρ_ M.val).hom
-  have hnat : q ≫ adj.unit.app M.val =
-      adj.unit.app (PresheafOfModules.tensorObj (O := X.presheaf) M.val I.val) ≫ R.map (S.map q) :=
-          adj.unit.naturality q
-  have htri : adj.unit.app M.val ≫ R.map (adj.counit.app M) = 𝟙 M.val :=
-    adj.right_triangle_components M
-  have h : adj.unit.app (PresheafOfModules.tensorObj (O := X.presheaf) M.val I.val) ≫
-      (S.map q ≫ adj.counit.app M).val = q := by
-    change adj.unit.app (PresheafOfModules.tensorObj (O := X.presheaf) M.val I.val) ≫
-      R.map (S.map q ≫ adj.counit.app M) = q
-    -- `R.map_comp`, reassociation, the unit's naturality square and the right triangle, all as
-    -- terms: `rw` cannot even instantiate `Functor.map_comp` here, because the composite
-    -- `S.map q ≫ adj.counit.app M` is type-correct only at `default` transparency.
-    exact (congrArg
-        (fun k => adj.unit.app (PresheafOfModules.tensorObj (O := X.presheaf) M.val I.val) ≫ k)
-          (R.map_comp (S.map q) (adj.counit.app M))).trans
-      ((Category.assoc (adj.unit.app (PresheafOfModules.tensorObj (O := X.presheaf) M.val I.val))
-        (R.map (S.map q))
-            (R.map (adj.counit.app M))).symm.trans
-        ((congrArg (fun k => k ≫ R.map (adj.counit.app M)) hnat.symm).trans
-          ((Category.assoc q (adj.unit.app M.val) (R.map (adj.counit.app M))).trans
-            ((congrArg (fun k => q ≫ k) htri).trans (Category.comp_id q)))))
+  -- The adjunct of `q` composed with the unit is `q`.
+  have h : adj.unit.app T ≫ (S.map q ≫ adj.counit.app M).val = q :=
+    ((adj.homEquiv_unit T M _).symm.trans
+      (congrArg (adj.homEquiv T M) (adj.homEquiv_counit T M q).symm)).trans
+        ((adj.homEquiv T M).apply_symm_apply q)
   -- `S.map_comp` is folded into `h` before the section is extracted. Rewriting with it
   -- afterwards is impossible: by then the composite sits under a `.val` projection, and `rw`
   -- has no type-correct motive for it.
   have hv := congrArg (fun k => (k.app (op U)).hom
       (m ⊗ₜ[X.presheaf.obj (op U)] a))
-    ((congrArg (fun k => adj.unit.app (PresheafOfModules.tensorObj (O := X.presheaf) M.val I.val) ≫
-      (k ≫ adj.counit.app M).val)
+    ((congrArg (fun k => adj.unit.app T ≫ (k ≫ adj.counit.app M).val)
       (S.map_comp (M.val ◁ ι.val) (ρ_ M.val).hom).symm).trans h)
   dsimp only [q] at hv
-  exact (congrArg (fun morphism =>
-    (((morphism ≫ (tensorProductRightUnitor X.sheaf.obj (Oₓ).property M).hom).val.app
-      (op U)).hom (toTensorSheafSection X M I (op U)
-        (m ⊗ₜ[X.presheaf.obj (op U)] a))))
-    (Stacks.SheafOfModules.Tensor.sheafTensor_uncurry_map X.sheaf (𝟙 M) ι)).trans hv
+  -- `toTensorSheafSection` is the unit of `sheafificationAdjunction`; on sections it agrees with
+  -- the unit of `adj`.
+  have hu : toTensorSheafSection X M I (op U) (m ⊗ₜ[X.presheaf.obj (op U)] a) =
+      (adj.unit.app T).app (op U) (m ⊗ₜ[X.presheaf.obj (op U)] a) :=
+    (Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction_unit_app_app_apply
+      (R := CategoryTheory.ObjectProperty.FullSubcategory.mk X.presheaf X.IsSheaf) T (op U)
+        _).symm
+  exact (congrArg (fun x => ((idealPowerIncl X I ι 0 M).val.app (op U)).hom x) hu).trans
+    ((congrArg (fun morphism =>
+      (((morphism ≫ (tensorProductRightUnitor X.sheaf.obj (Oₓ).property M).hom).val.app
+        (op U)).hom ((adj.unit.app T).app (op U) (m ⊗ₜ[X.presheaf.obj (op U)] a))))
+      (Stacks.SheafOfModules.Tensor.sheafTensor_uncurry_map X.sheaf (𝟙 M) ι)).trans hv)
 
 open TensorProduct in
 private lemma eq_zero_of_idealPowerIncl_comp_eq_zero
@@ -878,13 +864,7 @@ private lemma idealPowerIncl_zero_tensor
   apply LinearMap.ext
   intro z
   obtain ⟨t, rfl⟩ := (tensorStalkIso X x (idealPowerTerm X I 1 M) I).symm.surjective z
-  induction t using TensorProduct.induction_on with
-  | zero =>
-    -- Both sides are additive, so each sends `0` to `0`. `simp` cannot apply `map_zero` to
-    -- them, because the two spellings of the ring sheaf agree only at `default`
-    -- transparency, so the lemma is applied by name instead.
-    simp only [map_zero]
-    exact (map_zero _).trans (map_zero _).symm
+  induction t using TensorProduct.inductionOn with
   | add t s ht hs =>
     simp only [map_add]
     exact (map_add _ _ _).trans ((congrArg₂ (· + ·) ht hs).trans (map_add _ _ _).symm)
@@ -904,19 +884,7 @@ private lemma idealPowerIncl_zero_tensor
             (m ⊗ₜ[ringStalk X x] a))
     rw [idealPowerIncl_zero_stalk_tmul, idealPowerMap_one_stalk_tmul]
     obtain ⟨t, rfl⟩ := (tensorStalkIso X x M I).symm.surjective m
-    induction t using TensorProduct.induction_on with
-    | zero =>
-      -- The action `rw` left in the goal reads its `Zero` off the stalk object's structure
-      -- field, while the instance `smul_zero` synthesizes takes it through `AddMonoid`; the
-      -- two agree only at `default` transparency, so the goal is re-elaborated by `change`
-      -- before the scalar lemmas are applied, each to explicit arguments.
-      simp only [map_zero]
-      change idealStalkMap X ι x a • (0 : grpStalk X (idealPowerTerm X I 1 M).val x) = _
-      refine Eq.trans (smul_zero (idealStalkMap X ι x a)) (Eq.symm ?_)
-      refine Eq.trans (congrArg (fun w => (tensorStalkIso X x (idealPowerTerm X I 0 M) I).symm w)
-        (Eq.trans (congrArg (fun w => w ⊗ₜ[ringStalk X x] a) (map_zero _))
-          (TensorProduct.zero_tmul _ a))) ?_
-      exact map_zero _
+    induction t using TensorProduct.inductionOn with
     | add t s ht hs =>
       simp only [map_add]
       change idealStalkMap X ι x a •
@@ -1077,8 +1045,9 @@ public theorem idealPowerIncl_mono
   have h2 := (Preadditive.mono_iff_cancel_zero
         (idealPowerIncl X I ι 0 (idealPowerTerm X I n M))).1
       (idealPowerIncl_zero_power_mono X I ι M n) _ _ h1
-  exact @zero_of_comp_mono _ _ _ _ _ _ _ (powSuccIso T.asEquivalence n M).inv
-    (@IsIso.mono_of_iso _ _ _ _ _ (Iso.isIso_inv _)) h2
+  have : Mono (powSuccIso T.asEquivalence n M).inv :=
+    @IsIso.mono_of_iso _ _ _ _ _ (Iso.isIso_inv _)
+  exact zero_of_comp_mono (powSuccIso T.asEquivalence n M).inv h2
 
 /-- The image of `idealStalkMap` lies in the stalk ideal `I_x ⊆ O_{X,x}`. -/
 public lemma idealStalkMap_mem_stalkIdeal
@@ -1147,8 +1116,7 @@ private lemma idealStalk_faithfulSMul
   have h : ∀ t : grpStalk X J.val x ⊗[ringStalk X x]
       grpStalk X I.val x, r • t = s • t := by
     intro t
-    induction t using TensorProduct.induction_on with
-    | zero => simp only [smul_zero]
+    induction t using TensorProduct.inductionOn with
     | add t u ht hu => simp only [smul_add, ht, hu]
     | tmul a b => rw [← tmul_smul, ← tmul_smul, hrs b]
   simpa only [map_smul, LinearEquiv.apply_symm_apply, smul_eq_mul, mul_one] using

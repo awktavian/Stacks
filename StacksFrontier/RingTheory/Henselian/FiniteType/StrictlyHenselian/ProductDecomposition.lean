@@ -271,13 +271,13 @@ theorem henselian_lift_completeOrthogonalIdempotents (R : Type) [CommRing R] [He
       (Ideal.Quotient.mk ((IsLocalRing.maximalIdeal R).map (algebraMap R A)))
       (henselian_orthogonal_idempotent_lift R A) Ideal.Quotient.mk_surjective
       (fun x hx hx0 => by
-        -- x ∈ mA ⊆ jacobson ⊥; an idempotent in the Jacobson radical is 0.
+        -- x ∈ mA ⊆ Ring.jacobson A; an idempotent in the Jacobson radical is 0.
         have hmem : x ∈ (IsLocalRing.maximalIdeal R).map (algebraMap R A) :=
           (Ideal.Quotient.eq_zero_iff_mem).mp hx0
-        have hjac : x ∈ Ideal.jacobson (⊥ : Ideal A) := mA_le_jacobson R A hmem
-        -- (1 - x) - 1 = -x ∈ jacobson ⊥ ⇒ 1 - x is a unit.
+        have hjac : x ∈ Ring.jacobson A := Ideal.jacobson_bot.le (mA_le_jacobson R A hmem)
+        -- (1 - x) - 1 = -x ∈ Ring.jacobson A ⇒ 1 - x is a unit.
         have hu : IsUnit (1 - x) :=
-          Ideal.isUnit_of_sub_one_mem_jacobson_bot (1 - x)
+          Ideal.isUnit_of_sub_one_mem_jacobson (1 - x)
             (by
               have : (1 - x) - 1 = -x := by ring
               rw [this]; exact neg_mem hjac)
@@ -352,7 +352,8 @@ theorem decompFactor_isLocal_finite_localHom (R : Type) [CommRing R] [IsLocalRin
       have heq : Si ⊔ mA = mA ⊔ Ideal.span {1 - e i} := by rw [hSi, sup_comm]
       exact (φ.trans (Ideal.quotEquivOfEq heq)).symm.isLocalRing
     -- (a) A_i is local
-    have hlh : IsLocalHom (Ideal.Quotient.mk mAi) := isLocalHom_of_le_jacobson_bot mAi hjac
+    have hlh : IsLocalHom (Ideal.Quotient.mk mAi) :=
+      isLocalHom_of_le_jacobson (hjac.trans_eq Ideal.jacobson_bot)
     have hAiloc : IsLocalRing (A ⧸ Si) := (Ideal.Quotient.mk mAi).domain_isLocalRing
     -- (b) structure map R → A_i is a local hom: the composite R → A_i → A_i/mAi sends
     -- maximalIdeal R to 0 (mA ⊆ mAi), hence is local; factor through isLocalHom_of_comp.
@@ -378,7 +379,7 @@ idempotent level: there is a COMPLETE orthogonal idempotent system `ε : Fin n �
 `R → A ⧸ span {1 - ε i}` a LOCAL homomorphism.
 
 The closed fibre `Ā = A/mA = A ⊗_R κ` is a finite-dimensional `κ`-algebra, hence Artinian; its
-Jacobson radical is nilpotent (`IsArtinianRing.isNilpotent_jacobson_bot`) and `Ā/rad` is a
+Jacobson radical is nilpotent (`IsArtinianRing.isNilpotent_jacobson`) and `Ā/rad` is a
 finite product of fields, which gives a complete orthogonal idempotent system in `Ā` by lifting
 along the nilpotent radical. The crux is then to lift that system from `Ā = A/mA` to `A` along
 the kernel `mA`, which is NOT nilpotent: this uses the henselian-pair property of `(A, mA)`,
@@ -565,7 +566,7 @@ Here `A := S·c` is finite over `R`, hence semilocal, and `A/rad A` is a finite 
 fields, being Artinian, which gives a complete orthogonal idempotent system in `A/rad A`. That
 system lifts along the nilpotent kernel `A → A/rad A`
 (`CompleteOrthogonalIdempotents.lift_of_isNilpotent_ker`,
-`IsArtinianRing.isNilpotent_jacobson_bot`), and each lifted idempotent cuts out a LOCAL factor
+`IsArtinianRing.isNilpotent_jacobson`), and each lifted idempotent cuts out a LOCAL factor
 — a single closed point — finite over `R` and with local structure map. Finally the idempotents
 of `A = S·c` are transported back to orthogonal idempotents `e_i` of `S` below `c`, using that
 idempotents of `S ⧸ span {1 - c}` lift to idempotents `≤ c` in `S`. -/

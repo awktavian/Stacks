@@ -207,7 +207,7 @@ theorem nonempty_basis_cotangentSpace_field {K : Type*} [Field K] {n : ℕ} :
       map_smul' := by
         intro a f; funext i
         simp only [RingHom.id_apply, Pi.smul_apply]
-        have hf : MvPowerSeries.constantCoeff (f : A) = 0 := aux_cc0 _ f.2
+        have hf : MvPowerSeries.constantCoeff (f : A) = 0 := aux_cc0 _ f.property
         change
           residue A
               (MvPowerSeries.C (a := MvPowerSeries.coeff (Finsupp.single i 1) ((a • f : m) : A))) =
@@ -228,7 +228,7 @@ theorem nonempty_basis_cotangentSpace_field {K : Type*} [Field K] {n : ℕ} :
     funext i
     rw [Λ₀_apply]
     have hrx : ((r • x : m) : A) = r * x := rfl
-    rw [hrx, coeff_single_one_mul, aux_cc0 _ hr, aux_cc0 _ x.2, zero_mul, mul_zero, add_zero]
+    rw [hrx, coeff_single_one_mul, aux_cc0 _ hr, aux_cc0 _ x.property, zero_mul, mul_zero, add_zero]
     simp
   let ΛA : CotangentSpace A →ₗ[A] (Fin n → κ) := Submodule.liftQ _ Λ₀ Λ₀_kill
   let Λκ : CotangentSpace A →ₗ[κ] (Fin n → κ) :=
@@ -251,7 +251,7 @@ theorem nonempty_basis_cotangentSpace_field {K : Type*} [Field K] {n : ℕ} :
     set c : Fin n → K := fun i => MvPowerSeries.coeff (Finsupp.single i 1) (f : A) with hc
     have hhmem : (f : A) - ∑ i : Fin n, MvPowerSeries.C (a := c i) * MvPowerSeries.X i ∈ m ^ 2 := by
       have := sub_C_add_sum_C_mul_X_mem_sq (f : A) c fun _ => rfl
-      rwa [aux_cc0 _ f.2, map_zero, zero_add] at this
+      rwa [aux_cc0 _ f.property, map_zero, zero_add] at this
     have hfdecomp :
       m.toCotangent f = ∑ i : Fin n, (residue A (MvPowerSeries.C (a := c i))) • v i := by
       have hRHS :
@@ -328,9 +328,9 @@ theorem nonempty_basis_cotangentSpace_cohen {Λ : Type*} [CommRing Λ] [IsDomain
     rw [hunif, Ideal.mem_span_singleton'] at this
     obtain ⟨a, ha⟩ := this
     exact ⟨a, by rw [← ha, mul_comm]⟩
-  let dvp : m → Λ := fun f => (hdiv (f : B) f.2).choose
+  let dvp : m → Λ := fun f => (hdiv (f : B) f.property).choose
   have hdvp : ∀ (f : m), MvPowerSeries.constantCoeff (f : B) = p₀ * dvp f := fun f =>
-    (hdiv (f : B) f.2).choose_spec
+    (hdiv (f : B) f.property).choose_spec
   have hdvp_add : ∀ (f g : m), dvp (f + g) = dvp f + dvp g := by
     intro f g
     refine mul_left_cancel₀ hp0ne ?_
@@ -377,7 +377,7 @@ theorem nonempty_basis_cotangentSpace_cohen {Λ : Type*} [CommRing Λ] [IsDomain
                   MvPowerSeries.coeff (Finsupp.single i 1) b *
                     MvPowerSeries.constantCoeff (f : B))) =
               0 :=
-            hC_residue0 _ (Ideal.mul_mem_left _ _ (aux_cc0 _ f.2))
+            hC_residue0 _ (Ideal.mul_mem_left _ _ (aux_cc0 _ f.property))
           rw [hterm2, add_zero, map_mul, map_mul, Algebra.smul_def, ← aux_residue_const b]
           rfl }
   have Λ₀_apply0 : ∀ (f : m), Λ₀ f 0 = residue B (MvPowerSeries.C (a := dvp f)) := fun f => rfl
@@ -404,7 +404,7 @@ theorem nonempty_basis_cotangentSpace_cohen {Λ : Type*} [CommRing Λ] [IsDomain
     · rw [Λ₀_apply0]
       apply hC_residue0
       rw [hunif, Ideal.mem_span_singleton']
-      obtain ⟨a, ha⟩ := (hdiv r hr); obtain ⟨b, hb⟩ := (hdiv (x : B) x.2)
+      obtain ⟨a, ha⟩ := (hdiv r hr); obtain ⟨b, hb⟩ := (hdiv (x : B) x.property)
       refine ⟨a * b, ?_⟩
       refine mul_left_cancel₀ hp0ne ?_
       rw [← hdvp (r • x)]
@@ -417,7 +417,7 @@ theorem nonempty_basis_cotangentSpace_cohen {Λ : Type*} [CommRing Λ] [IsDomain
       rw [hcoe]
       exact
         coeff_single_one_mul_mem_of_constantCoeff_mem i r (x : B) (maximalIdeal Λ) (aux_cc0 _ hr)
-          (aux_cc0 _ x.2)
+          (aux_cc0 _ x.property)
   let ΛA : CotangentSpace B →ₗ[B] (Fin (n + 1) → κ) := Submodule.liftQ _ Λ₀ Λ₀_kill
   let Λκ : CotangentSpace B →ₗ[κ] (Fin (n + 1) → κ) :=
     LinearMap.extendScalarsOfSurjective Ideal.Quotient.mk_surjective ΛA
@@ -443,7 +443,7 @@ theorem nonempty_basis_cotangentSpace_cohen {Λ : Type*} [CommRing Λ] [IsDomain
         have hdvp1 : dvp ⟨MvPowerSeries.C p₀, hpmem⟩ = 1 := by
           refine mul_left_cancel₀ hp0ne ?_
           rw [← hdvp ⟨MvPowerSeries.C p₀, hpmem⟩]
-          show MvPowerSeries.constantCoeff (MvPowerSeries.C p₀ : B) = _
+          change MvPowerSeries.constantCoeff (MvPowerSeries.C p₀ : B) = _
           rw [MvPowerSeries.constantCoeff_C, mul_one]
         rw [hdvp1, MvPowerSeries.C.map_one, map_one, Pi.single_eq_same]
       · intro i
@@ -470,7 +470,7 @@ theorem nonempty_basis_cotangentSpace_cohen {Λ : Type*} [CommRing Λ] [IsDomain
         have hdvp0 : dvp ⟨MvPowerSeries.X i, hXmem i⟩ = 0 := by
           refine mul_left_cancel₀ hp0ne ?_
           rw [← hdvp ⟨MvPowerSeries.X i, hXmem i⟩]
-          show MvPowerSeries.constantCoeff (MvPowerSeries.X i : B) = _
+          change MvPowerSeries.constantCoeff (MvPowerSeries.X i : B) = _
           rw [MvPowerSeries.constantCoeff_X, mul_zero]
         rw [hdvp0, MvPowerSeries.C.map_zero, map_zero]
         rw [Pi.single_eq_of_ne (Fin.succ_ne_zero i).symm]
@@ -511,7 +511,7 @@ theorem nonempty_basis_cotangentSpace_cohen {Λ : Type*} [CommRing Λ] [IsDomain
             m) =
           (⟨MvPowerSeries.C (MvPowerSeries.constantCoeff (f : B)) +
                 ∑ i : Fin n, MvPowerSeries.C (a := c i) * MvPowerSeries.X i,
-              Ideal.add_mem _ (hC_mem _ (aux_cc0 _ f.2))
+              Ideal.add_mem _ (hC_mem _ (aux_cc0 _ f.property))
                 (Ideal.sum_mem _ fun i _ => Ideal.mul_mem_left _ _ (hXmem i))⟩ :
             m) := by
         apply Subtype.ext

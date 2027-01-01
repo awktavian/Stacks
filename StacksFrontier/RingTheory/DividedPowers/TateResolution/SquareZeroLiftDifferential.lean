@@ -290,10 +290,10 @@ public theorem exists_liftTowerDerivation (hq : Function.Surjective q) :
     fun n => Nat.rec (motive := fun n => {D : (liftTowerStage (R' := R') hpoly n).carrier →ₗ[R']
         (liftTowerStage (R' := R') hpoly n).carrier // IsLiftStageDerivation q hpoly d n D})
       ⟨0, isLiftStageDerivation_zero q hpoly d⟩
-      (fun k Fk => ⟨(exists_isLiftStageDerivation_succ q hpoly d hq k Fk.1 Fk.2).choose,
-        (exists_isLiftStageDerivation_succ q hpoly d hq k Fk.1 Fk.2).choose_spec.1⟩) n
-  exact ⟨fun n => (F n).1, fun n => (F n).2, fun n y =>
-    (exists_isLiftStageDerivation_succ q hpoly d hq n (F n).1 (F n).2).choose_spec.2 y⟩
+      (fun k Fk => ⟨(exists_isLiftStageDerivation_succ q hpoly d hq k Fk.val Fk.property).choose,
+        (exists_isLiftStageDerivation_succ q hpoly d hq k Fk.val Fk.property).choose_spec.1⟩) n
+  exact ⟨fun n => (F n).val, fun n => (F n).property, fun n y =>
+    (exists_isLiftStageDerivation_succ q hpoly d hq n (F n).val (F n).property).choose_spec.2 y⟩
 
 /-- The operator `D` of Tag 09PS exists on the lifted algebra: a graded derivation of degree minus
 one, compatible with the divided powers, which the comparison morphism carries to the differential

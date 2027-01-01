@@ -138,7 +138,7 @@ theorem isDualizingComplex_derivedExtensionScalars_fieldExtension
     flat_includeRight (R := k) (A := A) (R' := K) (RingHom.flat_algebraMap_iff.mpr inferInstance)
   have : Module.Flat A (TensorProduct k K A) := RingHom.flat_algebraMap_iff.mp hfTflat
   let : PreservesFiniteLimits (ModuleCat.extendScalars.{u, u, u} fT) :=
-    StacksDraft.TorAmplitude.preservesFiniteLimits_extendScalars hfTflat
+    ModuleCat.preservesFiniteLimits_extendScalars_of_flat hfTflat
   let : (ModuleCat.extendScalars.{u, u, u} fT).Additive :=
     StacksDraft.TorAmplitude.additive_extendScalars hfTflat
   let : PreservesFiniteColimits (ModuleCat.extendScalars.{u, u, u} fT) := inferInstance

@@ -35,18 +35,18 @@ variable {r : ℕ} (X : Finset (Fin r) → Type v) [∀ s, AddCommGroup (X s)]
   (ι : ∀ {s t : Finset (Fin r)}, s ⊆ t → X s →+ X t)
 
 /-- The product of the members of a family indexed by the subsets of a fixed size. -/
-abbrev FamTerm (p : ℕ) := (s : {s : Finset (Fin r) // s.card = p}) → X s.1
+abbrev FamTerm (p : ℕ) := (s : {s : Finset (Fin r) // s.card = p}) → X s.val
 
 /-- The alternating Čech differential of a family. -/
 def cechDiff (p : ℕ) (x : FamTerm X p) : FamTerm X (p + 1) := fun T ↦
-  ∑ k ∈ T.1.attach, cechSign T.1 k •
-    ι (show (eraseIndex p T k).1 ⊆ T.1 from Finset.erase_subset _ _) (x (eraseIndex p T k))
+  ∑ k ∈ T.val.attach, cechSign T.val k •
+    ι (show (eraseIndex p T k).val ⊆ T.val from Finset.erase_subset _ _) (x (eraseIndex p T k))
 
 /-- The component of the Čech differential at `T` is the signed sum over `k ∈ T` of the images of
 the components at `T \ {k}`. -/
 theorem cechDiff_apply (p : ℕ) (x : FamTerm X p) (T : {s : Finset (Fin r) // s.card = p + 1}) :
-    cechDiff X ι p x T = ∑ k ∈ T.1.attach, cechSign T.1 k •
-      ι (show (eraseIndex p T k).1 ⊆ T.1 from Finset.erase_subset _ _)
+    cechDiff X ι p x T = ∑ k ∈ T.val.attach, cechSign T.val k •
+      ι (show (eraseIndex p T k).val ⊆ T.val from Finset.erase_subset _ _)
         (x (eraseIndex p T k)) := rfl
 
 /-- The Čech differential commutes with subtraction. -/
@@ -87,14 +87,14 @@ theorem cechDiff_natural {Y : Finset (Fin r) → Type v'} [∀ s, AddCommGroup (
     (hp : 0 < p)
     (hF : ∀ (s t : Finset (Fin r)) (h : s ⊆ t), s.Nonempty → ∀ x, F t (ι h x) = ιY h (F s x))
     (x : FamTerm X p) (T : {s : Finset (Fin r) // s.card = p + 1}) :
-    F T.1 (cechDiff X ι p x T) = cechDiff Y ιY p (fun s ↦ F s.1 (x s)) T := by
+    F T.val (cechDiff X ι p x T) = cechDiff Y ιY p (fun s ↦ F s.val (x s)) T := by
   simp only [cechDiff, map_sum, map_zsmul]
   refine Finset.sum_congr rfl fun k _ ↦ ?_
-  rw [hF _ _ _ (Finset.card_pos.mp (by rw [(eraseIndex p T k).2]; exact hp))]
+  rw [hF _ _ _ (Finset.card_pos.mp (by rw [(eraseIndex p T k).property]; exact hp))]
 
 /-- Equal indices `s = t` give equal images `ι (x s) = ι (x t)` in a common superset `U`. -/
 theorem component_congr {p : ℕ} (x : FamTerm X p) {s t : {s : Finset (Fin r) // s.card = p}}
-    (hst : s = t) {U : Finset (Fin r)} (hs : s.1 ⊆ U) (ht : t.1 ⊆ U) :
+    (hst : s = t) {U : Finset (Fin r)} (hs : s.val ⊆ U) (ht : t.val ⊆ U) :
     ι hs (x s) = ι ht (x t) := by
   subst hst
   rfl
@@ -106,9 +106,9 @@ private theorem cechSign_eq_of_filter_eq {s t : Finset (Fin r)} {k : Fin r}
 
 /-- The Čech differential in degree one, on a pair `{i, j}` with `i < j`. -/
 theorem cechDiff_one_apply (x : FamTerm X 1) (T : {s : Finset (Fin r) // s.card = 2})
-    {i j : Fin r} (hij : i < j) (hT : T.1 = {i, j})
-    (u v : {s : Finset (Fin r) // s.card = 1}) (hu : u.1 = {i}) (hv : v.1 = {j})
-    (hsu : u.1 ⊆ T.1) (hsv : v.1 ⊆ T.1) :
+    {i j : Fin r} (hij : i < j) (hT : T.val = {i, j})
+    (u v : {s : Finset (Fin r) // s.card = 1}) (hu : u.val = {i}) (hv : v.val = {j})
+    (hsu : u.val ⊆ T.val) (hsv : v.val ⊆ T.val) :
     cechDiff X ι 1 x T = ι hsv (x v) - ι hsu (x u) := by
   obtain ⟨T, hT2⟩ := T
   simp only at hT
@@ -128,9 +128,9 @@ theorem cechDiff_one_apply (x : FamTerm X 1) (T : {s : Finset (Fin r) // s.card 
   have hsj : cechSign ({i, j} : Finset (Fin r)) j = -1 :=
     (cechSign_eq_of_filter_eq (t := {i}) (by ext k; simp; omega)).trans (by simp)
   rw [cechDiff_apply, hTa, Finset.sum_pair hab]
-  have ea : (eraseIndex 1 ⟨{i, j}, hT2⟩ a).1 = v.1 := by
+  have ea : (eraseIndex 1 ⟨{i, j}, hT2⟩ a).val = v.val := by
     rw [hv]; ext k; simp [eraseIndex, a]; omega
-  have eb : (eraseIndex 1 ⟨{i, j}, hT2⟩ b).1 = u.1 := by
+  have eb : (eraseIndex 1 ⟨{i, j}, hT2⟩ b).val = u.val := by
     rw [hu]; ext k; simp [eraseIndex, b]; omega
   rw [component_congr X ι x (Subtype.ext ea) _ hsv, component_congr X ι x (Subtype.ext eb) _ hsu]
   simp only [a, b, hsi, hsj, one_smul, neg_smul]
@@ -139,9 +139,9 @@ theorem cechDiff_one_apply (x : FamTerm X 1) (T : {s : Finset (Fin r) // s.card 
 /-- The Čech differential in degree two, on a triple `{i, j, l}` with `i < j < l`. -/
 theorem cechDiff_two_apply (x : FamTerm X 2)
     (T : {s : Finset (Fin r) // s.card = 3}) {i j l : Fin r} (hij : i < j) (hjl : j < l)
-    (hT : T.1 = {i, j, l}) (u₁ u₂ u₃ : {s : Finset (Fin r) // s.card = 2})
-    (h₁ : u₁.1 = {j, l}) (h₂ : u₂.1 = {i, l}) (h₃ : u₃.1 = {i, j})
-    (hs₁ : u₁.1 ⊆ T.1) (hs₂ : u₂.1 ⊆ T.1) (hs₃ : u₃.1 ⊆ T.1) :
+    (hT : T.val = {i, j, l}) (u₁ u₂ u₃ : {s : Finset (Fin r) // s.card = 2})
+    (h₁ : u₁.val = {j, l}) (h₂ : u₂.val = {i, l}) (h₃ : u₃.val = {i, j})
+    (hs₁ : u₁.val ⊆ T.val) (hs₂ : u₂.val ⊆ T.val) (hs₃ : u₃.val ⊆ T.val) :
     cechDiff X ι 2 x T = ι hs₁ (x u₁) - ι hs₂ (x u₂) + ι hs₃ (x u₃) := by
   obtain ⟨T, hT3⟩ := T
   simp only at hT
@@ -169,11 +169,11 @@ theorem cechDiff_two_apply (x : FamTerm X 2)
     (cechSign_eq_of_filter_eq (t := {i, j}) (by ext k; simp; omega)).trans
       (by simp [Finset.card_pair (ne_of_lt hij)])
   rw [cechDiff_apply, hTa, Finset.sum_insert (by simp [hab, hac]), Finset.sum_pair hbc]
-  have ea : (eraseIndex 2 ⟨{i, j, l}, hT3⟩ a).1 = u₁.1 := by
+  have ea : (eraseIndex 2 ⟨{i, j, l}, hT3⟩ a).val = u₁.val := by
     rw [h₁]; ext k; simp [eraseIndex, a]; omega
-  have eb : (eraseIndex 2 ⟨{i, j, l}, hT3⟩ b).1 = u₂.1 := by
+  have eb : (eraseIndex 2 ⟨{i, j, l}, hT3⟩ b).val = u₂.val := by
     rw [h₂]; ext k; simp [eraseIndex, b]; omega
-  have ec : (eraseIndex 2 ⟨{i, j, l}, hT3⟩ c).1 = u₃.1 := by
+  have ec : (eraseIndex 2 ⟨{i, j, l}, hT3⟩ c).val = u₃.val := by
     rw [h₃]; ext k; simp [eraseIndex, c]; omega
   rw [component_congr X ι x (Subtype.ext ea) _ hs₁, component_congr X ι x (Subtype.ext eb) _ hs₂,
     component_congr X ι x (Subtype.ext ec) _ hs₃]
@@ -182,8 +182,8 @@ theorem cechDiff_two_apply (x : FamTerm X 2)
 
 /-- Every three-element subset of `Fin r` is `{i, j, l}` for some `i < j < l`. -/
 theorem exists_sorted_triple (T : {s : Finset (Fin r) // s.card = 3}) :
-    ∃ i j l : Fin r, i < j ∧ j < l ∧ T.1 = {i, j, l} := by
-  obtain ⟨x, y, z, hxy, hxz, hyz, hT⟩ := Finset.card_eq_three.mp T.2
+    ∃ i j l : Fin r, i < j ∧ j < l ∧ T.val = {i, j, l} := by
+  obtain ⟨x, y, z, hxy, hxz, hyz, hT⟩ := Finset.card_eq_three.mp T.property
   rw [hT]
   rcases lt_or_gt_of_ne hxy with h1 | h1 <;> rcases lt_or_gt_of_ne hxz with h2 | h2 <;>
     rcases lt_or_gt_of_ne hyz with h3 | h3
@@ -204,9 +204,9 @@ theorem cechDiff_cechDiff
   funext T
   obtain ⟨i, j, l, hij, hjl, hT⟩ := exists_sorted_triple T
   have hil := hij.trans hjl
-  have s1 : ({j, l} : Finset (Fin r)) ⊆ T.1 := by rw [hT]; intro x; simp; tauto
-  have s2 : ({i, l} : Finset (Fin r)) ⊆ T.1 := by rw [hT]; intro x; simp; tauto
-  have s3 : ({i, j} : Finset (Fin r)) ⊆ T.1 := by rw [hT]; intro x; simp; tauto
+  have s1 : ({j, l} : Finset (Fin r)) ⊆ T.val := by rw [hT]; intro x; simp; tauto
+  have s2 : ({i, l} : Finset (Fin r)) ⊆ T.val := by rw [hT]; intro x; simp; tauto
+  have s3 : ({i, j} : Finset (Fin r)) ⊆ T.val := by rw [hT]; intro x; simp; tauto
   rw [cechDiff_two_apply X ι _ T hij hjl hT ⟨{j, l}, Finset.card_pair (ne_of_lt hjl)⟩
     ⟨{i, l}, Finset.card_pair (ne_of_lt hil)⟩ ⟨{i, j}, Finset.card_pair (ne_of_lt hij)⟩
     rfl rfl rfl s1 s2 s3]
@@ -221,9 +221,9 @@ theorem cechDiff_cechDiff
 
 /-- The components of a degree-one cocycle agree on the overlap `{i, j}` with `i < j`. -/
 theorem component_eq_of_cechDiff_one_eq_zero {x : FamTerm X 1} (h : cechDiff X ι 1 x = 0)
-    (T : {s : Finset (Fin r) // s.card = 2}) {i j : Fin r} (hij : i < j) (hT : T.1 = {i, j})
-    (u v : {s : Finset (Fin r) // s.card = 1}) (hu : u.1 ⊆ T.1) (hv : v.1 ⊆ T.1)
-    (hu' : u.1 = {i}) (hv' : v.1 = {j}) : ι hu (x u) = ι hv (x v) := by
+    (T : {s : Finset (Fin r) // s.card = 2}) {i j : Fin r} (hij : i < j) (hT : T.val = {i, j})
+    (u v : {s : Finset (Fin r) // s.card = 1}) (hu : u.val ⊆ T.val) (hv : v.val ⊆ T.val)
+    (hu' : u.val = {i}) (hv' : v.val = {j}) : ι hu (x u) = ι hv (x v) := by
   have := congrFun h T
   rw [cechDiff_one_apply X ι x T hij hT u v hu' hv' hu hv] at this
   exact (sub_eq_zero.mp this).symm
@@ -231,14 +231,14 @@ theorem component_eq_of_cechDiff_one_eq_zero {x : FamTerm X 1} (h : cechDiff X �
 /-- A degree-one term is a cocycle exactly when its components agree on all overlaps. -/
 theorem cechDiff_one_eq_zero_iff (x : FamTerm X 1) :
     cechDiff X ι 1 x = 0 ↔ ∀ (T : {s : Finset (Fin r) // s.card = 2})
-      (u v : {s : Finset (Fin r) // s.card = 1}) (hu : u.1 ⊆ T.1) (hv : v.1 ⊆ T.1),
+      (u v : {s : Finset (Fin r) // s.card = 1}) (hu : u.val ⊆ T.val) (hv : v.val ⊆ T.val),
       ι hu (x u) = ι hv (x v) := by
   refine ⟨fun h T u v hu hv ↦ ?_, fun h ↦ funext fun T ↦ ?_⟩
-  · obtain ⟨i, j, hij, hT⟩ := Finset.card_eq_two.mp T.2
-    obtain ⟨a, ha⟩ := Finset.card_eq_one.mp u.2
-    obtain ⟨b, hb⟩ := Finset.card_eq_one.mp v.2
-    have hai : a = i ∨ a = j := by simpa [hT] using hu (by simp [ha] : a ∈ u.1)
-    have hbi : b = i ∨ b = j := by simpa [hT] using hv (by simp [hb] : b ∈ v.1)
+  · obtain ⟨i, j, hij, hT⟩ := Finset.card_eq_two.mp T.property
+    obtain ⟨a, ha⟩ := Finset.card_eq_one.mp u.property
+    obtain ⟨b, hb⟩ := Finset.card_eq_one.mp v.property
+    have hai : a = i ∨ a = j := by simpa [hT] using hu (by simp [ha] : a ∈ u.val)
+    have hbi : b = i ∨ b = j := by simpa [hT] using hv (by simp [hb] : b ∈ v.val)
     by_cases hab : a = b
     · subst hab
       exact component_congr X ι x (Subtype.ext (ha.trans hb.symm)) hu hv
@@ -253,7 +253,7 @@ theorem cechDiff_one_eq_zero_iff (x : FamTerm X 1) :
       · exact component_eq_of_cechDiff_one_eq_zero X ι h T h1
           (hT.trans (Finset.pair_comm _ _)) u v hu hv ha hb
     · exact absurd rfl hab
-  · obtain ⟨i, j, hij, hT⟩ := Finset.card_eq_two.mp T.2
+  · obtain ⟨i, j, hij, hT⟩ := Finset.card_eq_two.mp T.property
     rcases lt_or_gt_of_ne hij with h1 | h1
     · rw [cechDiff_one_apply X ι x T h1 hT (singletonIndex i) (singletonIndex j) rfl rfl
         (by rw [hT]; simp) (by rw [hT]; simp), h _ (singletonIndex j) (singletonIndex i)

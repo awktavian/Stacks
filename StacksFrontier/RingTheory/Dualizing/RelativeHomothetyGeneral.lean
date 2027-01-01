@@ -172,10 +172,10 @@ theorem isIso_relativeHomothety_of_isRelativeDualizingComplex_of_uniqueness
   -- the stages
   have hstage (i : FGSubalgebra R₁ R) :
       IsIso (relativeHomothety (stageAlgebra F A₁ i) (stageDerivedObj F A₁ i ω)) := by
-    have : Algebra.FiniteType R₁ i.1 := i.1.fg_iff_finiteType.mp i.2
-    have : IsNoetherianRing i.1 := Algebra.FiniteType.isNoetherianRing R₁ i.1
+    have : Algebra.FiniteType R₁ i.val := i.val.fg_iff_finiteType.mp i.property
+    have : IsNoetherianRing i.val := Algebra.FiniteType.isNoetherianRing R₁ i.val
     exact (isIso_relativeHomothety_iff_of_iso _ (extendLiftIso (baseToStageMap F A₁ i) ω)).2
-      (isIso_relativeHomothety_baseChange_of_isNoetherianRing huniq hU i.1)
+      (isIso_relativeHomothety_baseChange_of_isNoetherianRing huniq hU i.val)
   have hsurjStage (i : FGSubalgebra R₁ R) :
       Function.Surjective (fun a : stageAlgebra F A₁ i => a • 𝟙 (stageDerivedObj F A₁ i ω)) :=
     have := hstage i

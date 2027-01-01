@@ -57,10 +57,10 @@ theorem map_gradedDifferentialFormComponent {G : Type*} [AddCommMonoid G]
   ext x
   constructor
   · rintro ⟨_, ⟨deg, a, hg, rfl⟩, rfl⟩
-    refine ⟨deg, fun i => ⟨algebraMap A B (a i), (a i : A), (a i).2, rfl⟩, hg, ?_⟩
+    refine ⟨deg, fun i => ⟨algebraMap A B (a i), (a i : A), (a i).property, rfl⟩, hg, ?_⟩
     exact mapExteriorPower_smul_ιMulti_D R A B p fun i => (a i : A)
   · rintro ⟨deg, c, hg, rfl⟩
-    choose a ha hac using fun i => (c i).2
+    choose a ha hac using fun i => (c i).property
     refine ⟨_, ⟨deg, fun i => ⟨a i, ha i⟩, hg, rfl⟩, ?_⟩
     refine (mapExteriorPower_smul_ιMulti_D R A B p fun i => a i).trans ?_
     have h : ∀ i, algebraMap A B (a i) = (c i : B) := hac

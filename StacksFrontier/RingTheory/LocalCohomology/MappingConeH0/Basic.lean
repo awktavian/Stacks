@@ -68,8 +68,8 @@ variable {C : Type u} [Category.{v} C] [Abelian C] {K L : CochainComplex C ℤ} 
 /-- The first projection off the mapping cone anticommutes with the differential of the source:
 this is `CochainComplex.mappingCone.d_fst_v` solved for the differential of `K`. -/
 theorem fst_v_comp_d (i j k : ℤ) (hij : i + 1 = j) (hjk : j + 1 = k) :
-    (mappingCone.fst φ).1.v i j hij ≫ K.d j k =
-      -((mappingCone φ).d i j ≫ (mappingCone.fst φ).1.v j k hjk) := by
+    (mappingCone.fst φ).val.v i j hij ≫ K.d j k =
+      -((mappingCone φ).d i j ≫ (mappingCone.fst φ).val.v j k hjk) := by
   rw [mappingCone.d_fst_v φ i j k hij hjk]; simp
 
 /-- The cycles of `K` in degree `n + 1`, viewed inside the cycles of the mapping cone in degree
@@ -90,7 +90,7 @@ projection, corrected by the differential of `K` applied to the preimage under `
 second projection. The correction is what makes the retraction kill the boundaries. -/
 def coneCyclesProj [IsIso (φ.f n)] :
     (mappingCone φ).cycles n ⟶ K.cycles (n + 1) :=
-  K.liftCycles ((mappingCone φ).iCycles n ≫ (mappingCone.fst φ).1.v n (n + 1) rfl) (n + 2)
+  K.liftCycles ((mappingCone φ).iCycles n ≫ (mappingCone.fst φ).val.v n (n + 1) rfl) (n + 2)
     (by simp; omega)
     (by
       rw [Category.assoc, fst_v_comp_d φ n (n + 1) (n + 2) rfl (by omega), comp_neg,
@@ -103,7 +103,7 @@ variable [IsIso (φ.f n)]
 /-- The retraction, read inside `K.X (n + 1)`. -/
 theorem coneCyclesProj_comp_iCycles :
     coneCyclesProj φ n ≫ K.iCycles (n + 1) =
-      (mappingCone φ).iCycles n ≫ (mappingCone.fst φ).1.v n (n + 1) rfl +
+      (mappingCone φ).iCycles n ≫ (mappingCone.fst φ).val.v n (n + 1) rfl +
         (mappingCone φ).iCycles n ≫ (mappingCone.snd φ).v n n (add_zero n) ≫ inv (φ.f n) ≫
           K.d n (n + 1) := by
   rw [coneCyclesProj, add_comp, HomologicalComplex.liftCycles_i]
@@ -148,7 +148,7 @@ theorem coneCyclesProj_comp_coneCyclesLift (hL : IsZero (L.X (n + 1))) :
     coneCyclesProj φ n ≫ coneCyclesLift φ n hL +
       coneCyclesCorrection φ n ≫ (mappingCone φ).toCycles (n - 1) n = 𝟙 _ := by
   have hid : (mappingCone φ).iCycles n =
-      (mappingCone φ).iCycles n ≫ (mappingCone.fst φ).1.v n (n + 1) rfl ≫
+      (mappingCone φ).iCycles n ≫ (mappingCone.fst φ).val.v n (n + 1) rfl ≫
           (mappingCone.inl φ).v (n + 1) n (by omega) +
         (mappingCone φ).iCycles n ≫ (mappingCone.snd φ).v n n (add_zero n) ≫
           (mappingCone.inr φ).f n := by
@@ -171,13 +171,13 @@ boundaries. -/
 def homologyCyclesProj : (mappingCone φ).homology n ⟶ K.cycles (n + 1) :=
   (CokernelCofork.IsColimit.desc'
     ((mappingCone φ).homologyIsCokernel (n - 1) n (by simp))
-    (coneCyclesProj φ n) (toCycles_comp_coneCyclesProj φ n hL₁)).1
+    (coneCyclesProj φ n) (toCycles_comp_coneCyclesProj φ n hL₁)).val
 
 /-- The descended retraction is the retraction on cycles. -/
 theorem homologyπ_comp_homologyCyclesProj :
     (mappingCone φ).homologyπ n ≫ homologyCyclesProj φ n hL₁ = coneCyclesProj φ n :=
   (CokernelCofork.IsColimit.desc' ((mappingCone φ).homologyIsCokernel (n - 1) n (by simp)) _
-    (toCycles_comp_coneCyclesProj φ n hL₁)).2
+    (toCycles_comp_coneCyclesProj φ n hL₁)).property
 
 /-- **The degree-`n` cohomology of a mapping cone over a complex concentrated in degree `n`.**
 If `φ : K ⟶ L` is a morphism of cochain complexes which is invertible in degree `n` and `L`

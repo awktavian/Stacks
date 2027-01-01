@@ -90,7 +90,8 @@ open CategoryTheory IsLocalRing
 private theorem shortExact_ker_subtype {R : Type u} [CommRing R] {P M : Type v}
     [AddCommGroup P] [Module R P] [AddCommGroup M] [Module R M]
     {p : P →ₗ[R] M} (hp : Function.Surjective p) :
-    (ShortComplex.moduleCatMk (LinearMap.ker p).subtype p (by ext x; exact x.2)).ShortExact :=
+    (ShortComplex.moduleCatMk (LinearMap.ker p).subtype p
+        (by ext x; exact x.property)).ShortExact :=
   { exact := by
       rw [ShortComplex.moduleCat_exact_iff_range_eq_ker]
       exact (LinearMap.exact_iff.mp p.exact_subtype_ker_map).symm
@@ -130,8 +131,8 @@ private theorem smul_top_ne_top (M : Type*) [AddCommGroup M] [Module R M] [Modul
     [Nontrivial M] : maximalIdeal R • (⊤ : Submodule R M) ≠ ⊤ := by
   intro h
   have : (⊤ : Submodule R M) = ⊥ :=
-    Submodule.eq_bot_of_le_smul_of_le_jacobson_bot _ _ (Module.Finite.fg_top) h.ge
-      (by simpa using (IsLocalRing.jacobson_eq_maximalIdeal (⊥ : Ideal R) bot_ne_top).ge)
+    Submodule.eq_bot_of_le_smul_of_le_jacobson _ _ (Module.Finite.fg_top) h.ge
+      (IsLocalRing.ringJacobson_eq_maximalIdeal R).ge
   exact top_ne_bot this
 
 omit [IsNoetherianRing R] [IsLocalRing R] in

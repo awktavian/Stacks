@@ -169,13 +169,13 @@ noncomputable abbrev moduleOfPrincipalParts
 /-- The universal differential operator of order at most `k` out of `F`. -/
 noncomputable def universalDiffOp (F : _root_.SheafOfModules.{max u v w m} O₂) (k : ℕ) :
     DiffOp.GlobalOp F (moduleOfPrincipalParts.{v, u, w, m} phi F k) :=
-  (differentialOperatorsFunctor.{v, u, w, m} phi F k).coreprx.1
+  (differentialOperatorsFunctor.{v, u, w, m} phi F k).coreprx.val
 
 /-- The universal differential operator has order at most `k`. -/
 theorem universalDiffOp_isGlobalDiffOpOfOrder
     (F : _root_.SheafOfModules.{max u v w m} O₂) (k : ℕ) :
     DiffOp.IsGlobalDiffOpOfOrder phi k (universalDiffOp.{v, u, w, m} phi F k) :=
-  (differentialOperatorsFunctor.{v, u, w, m} phi F k).coreprx.2
+  (differentialOperatorsFunctor.{v, u, w, m} phi F k).coreprx.property
 
 /-- **Stacks 09CT**, in unique-factorization form: every differential operator of order at
 most `k` out of `F` factors through the universal one by a unique morphism of sheaves of

@@ -181,13 +181,13 @@ noncomputable def exteriorPowerStalkEquivDirectSumOfStalkSplit (n : ℕ) (x : �
         ≃ₗ[↑(TopCat.Presheaf.stalk Osharp.obj x)]
       DirectSum {pq : ℕ × ℕ // pq.1 + pq.2 = n}
         (fun pq => TensorProduct ↑(TopCat.Presheaf.stalk Osharp.obj x)
-          ↑(TopCat.Presheaf.stalk (AF.exteriorPower pq.1.1).val.presheaf x)
-          ↑(TopCat.Presheaf.stalk (AG.exteriorPower pq.1.2).val.presheaf x)) :=
+          ↑(TopCat.Presheaf.stalk (AF.exteriorPower pq.val.1).val.presheaf x)
+          ↑(TopCat.Presheaf.stalk (AG.exteriorPower pq.val.2).val.presheaf x)) :=
   A.exteriorPowerStalkEquiv n x ≪≫ₗ exteriorPowerCongr n e ≪≫ₗ
     exteriorPower.prodEquivDirectSum n ≪≫ₗ
     DFinsupp.mapRange.linearEquiv (fun pq : {pq : ℕ × ℕ // pq.1 + pq.2 = n} =>
-      TensorProduct.congr (AF.exteriorPowerStalkEquiv pq.1.1 x).symm
-        (AG.exteriorPowerStalkEquiv pq.1.2 x).symm)
+      TensorProduct.congr (AF.exteriorPowerStalkEquiv pq.val.1 x).symm
+        (AG.exteriorPowerStalkEquiv pq.val.2 x).symm)
 
 /-- **The Künneth decomposition of an exterior power at a stalk, for a split sheaf of modules.**
 If `F ⇄ H ⇄ G` is a biproduct datum then the stalk at `x` of the degree-`n` exterior power of `H`
@@ -201,8 +201,8 @@ noncomputable def exteriorPowerStalkEquivDirectSumOfSplit (n : ℕ) (x : ↥X)
         ≃ₗ[↑(TopCat.Presheaf.stalk Osharp.obj x)]
       DirectSum {pq : ℕ × ℕ // pq.1 + pq.2 = n}
         (fun pq => TensorProduct ↑(TopCat.Presheaf.stalk Osharp.obj x)
-          ↑(TopCat.Presheaf.stalk (AF.exteriorPower pq.1.1).val.presheaf x)
-          ↑(TopCat.Presheaf.stalk (AG.exteriorPower pq.1.2).val.presheaf x)) :=
+          ↑(TopCat.Presheaf.stalk (AF.exteriorPower pq.val.1).val.presheaf x)
+          ↑(TopCat.Presheaf.stalk (AG.exteriorPower pq.val.2).val.presheaf x)) :=
   exteriorPowerStalkEquivDirectSumOfStalkSplit AF AG A n x
     (stalkProdEquivOfSplit x iF pF iG pG hF hG hFG hGF htot)
 
@@ -225,8 +225,8 @@ noncomputable def exteriorPowerBiprodStalkEquivDirectSum
         ≃ₗ[↑(TopCat.Presheaf.stalk Osharp.obj x)]
       DirectSum {pq : ℕ × ℕ // pq.1 + pq.2 = n}
         (fun pq => TensorProduct ↑(TopCat.Presheaf.stalk Osharp.obj x)
-          ↑(TopCat.Presheaf.stalk (AF.exteriorPower pq.1.1).val.presheaf x)
-          ↑(TopCat.Presheaf.stalk (AG.exteriorPower pq.1.2).val.presheaf x)) :=
+          ↑(TopCat.Presheaf.stalk (AF.exteriorPower pq.val.1).val.presheaf x)
+          ↑(TopCat.Presheaf.stalk (AG.exteriorPower pq.val.2).val.presheaf x)) :=
   exteriorPowerStalkEquivDirectSumOfStalkSplit AF AG A n x (biprodStalkProdEquiv F G x)
 
 end SheafOfModules

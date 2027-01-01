@@ -55,7 +55,7 @@ theorem eq_zero_of_forall_mem_pow_of_pow_mul_eq_zero [IsNoetherianRing A] (I : I
     | zero => simp
     | succ m ih => rw [pow_succ, mul_assoc, hr, ih]
   rw [← hpow k]
-  exact hk _ (Ideal.pow_mem_pow r.2 k)
+  exact hk _ (Ideal.pow_mem_pow r.property k)
 
 section Flat
 
@@ -219,7 +219,7 @@ theorem iInf_sup_map_pow_eq [IsNoetherianRing Â] (K : Ideal Â) :
   obtain ⟨r, hr⟩ := (Ideal.mem_iInf_smul_pow_eq_bot_iff I' _).1 hmem
   have hunit : IsUnit (1 - (r : Â)) := by
     simpa [sub_eq_add_neg, mul_comm, add_comm] using
-      Ideal.mem_jacobson_bot.1 (IsAdicComplete.le_jacobson_bot I' r.2) (-1)
+      Ring.mem_jacobson_iff.1 (IsAdicComplete.le_jacobson I' r.property) (-1)
   have h1 : (1 - (r : Â)) * x ∈ K := by
     rw [← Submodule.Quotient.mk_eq_zero, sub_mul, one_mul, Submodule.Quotient.mk_sub,
       ← smul_eq_mul, Submodule.Quotient.mk_smul, hr, sub_self]

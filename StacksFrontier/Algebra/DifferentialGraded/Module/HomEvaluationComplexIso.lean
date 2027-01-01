@@ -181,8 +181,8 @@ theorem homEvaluationComparisonApp_naturality {Y Y' : CochainComplex B ℤ}
     (homModuleComplexFunctor B K).map φ ≫ homEvaluationComparisonApp B K Y' =
       homEvaluationComparisonApp B K Y ≫ (homEvaluationComplexFunctor B K).map φ := by
   ext i x
-  obtain ⟨ψ, hψ⟩ : ∃ ψ : Y ⟶ Y', Cochain.ofHom ψ = (φ.1 : Cochain Y Y' 0) :=
-    ⟨Cocycle.homOf (Cocycle.mk (φ.1 : Cochain Y Y' 0) (0 + 1) rfl φ.2),
+  obtain ⟨ψ, hψ⟩ : ∃ ψ : Y ⟶ Y', Cochain.ofHom ψ = (φ.val : Cochain Y Y' 0) :=
+    ⟨Cocycle.homOf (Cocycle.mk (φ.val : Cochain Y Y' 0) (0 + 1) rfl φ.property),
       Cocycle.cochain_ofHom_homOf_eq_coe _⟩
   refine (homGradingEquiv_comp B K ψ i x _ ?_).trans ?_ <;> rw [hψ] <;> rfl
 

@@ -171,7 +171,7 @@ public theorem hasFiniteSpanningCycles_finiteTateBase_of_isModulePseudoCoherent
       (finiteTateAlgebra A₀ (n + 1)).grade (finiteTateDifferential A₀ (n + 1)) h0 hι hx)
     rintro y ⟨z, ⟨j, hj, rfl⟩, rfl⟩
     exact hgenim j hj
-  have hιχ : ∀ v, ι (χe.symm v) = v.1 := fun v => congrArg Subtype.val (χe.apply_symm_apply v)
+  have hιχ : ∀ v, ι (χe.symm v) = v.val := fun v => congrArg Subtype.val (χe.apply_symm_apply v)
   have hε : ∀ x : ↥(coefficientGrade (finiteTateAlgebra A₀ (n + 1)).grade h0 1),
       ε (coefficientDifferential (finiteTateAlgebra A₀ (n + 1)).grade
         (finiteTateDifferential A₀ (n + 1)) h0 0 x) = 0 := by
@@ -182,7 +182,7 @@ public theorem hasFiniteSpanningCycles_finiteTateBase_of_isModulePseudoCoherent
         (f := Algebra.linearMap P (finiteTateAlgebra A₀ (n + 1)).carrier) hιinj).1 ?_
       change ι _ ∈ Submodule.span P (ι '' (↑s₀ : Set P))
       rw [hιχ]
-      exact hdspan x.1 x.2
+      exact hdspan x.val x.property
     rw [← hkerπ] at hmem
     exact LinearMap.mem_ker.1 hmem
   have hkerε : LinearMap.ker ε =
@@ -215,7 +215,7 @@ public theorem hasFiniteSpanningCycles_finiteTateBase_of_isModulePseudoCoherent
       exact LinearMap.mem_ker.2 (coefficientDifferential_comp
         (finiteTateAlgebra A₀ (n + 1)).grade (finiteTateDifferential A₀ (n + 1)) h0 i y)
     · obtain ⟨b, hb, hdb⟩ := exists_finiteTateStage_boundary_of_cycle A₀ (N := n + 1)
-        (i := i) (by lia) (ih i (by lia)) x.2
+        (i := i) (by lia) (ih i (by lia)) x.property
         (congrArg Subtype.val (LinearMap.mem_ker.1 hx))
       exact ⟨⟨b, hb⟩, Subtype.ext hdb⟩
   obtain ⟨s, hs⟩ := fg_coefficientCycles_of_isModulePseudoCoherent

@@ -148,7 +148,7 @@ theorem exists_cover_isFree_of_coversTop {I : Type t} (Y : I → C) (hY : J.Cove
     ∃ (I' : Type (max u v)) (V : I' → C) (f : ∀ i, V i ⟶ W),
       Sieve.ofArrows V f ∈ J W ∧ ∀ i, SheafOfModules.IsFree (F.over (V i)) := by
   refine ⟨Σ Z : C, { g : Z ⟶ W // (Sieve.ofObjects Y W).arrows g }, fun x => x.1,
-    fun x => x.2.1, ?_, ?_⟩
+    fun x => x.2.val, ?_, ?_⟩
   · refine J.superset_covering ?_ (hY W)
     intro Z g hg
     exact Sieve.ofArrows_mk _ _ (⟨Z, g, hg⟩ : Σ Z : C, { g : Z ⟶ W // _ })

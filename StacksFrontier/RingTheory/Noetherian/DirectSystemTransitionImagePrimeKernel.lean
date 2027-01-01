@@ -53,7 +53,7 @@ theorem range_comp_ker_le_ker_cocone (G : ℕ ⥤ ModuleCat.{v} A) {L : Type w} 
     LinearMap.range ((G.map (homOfLE h)).hom ∘ₗ (LinearMap.ker (β n)).subtype) ≤
       LinearMap.ker (β m) := by
   rintro - ⟨x, rfl⟩
-  exact (LinearMap.congr_fun (hβ n m h) x).trans x.2
+  exact (LinearMap.congr_fun (hβ n m h) x).trans x.property
 
 /-- If the kernel of `β m` is unsupported at `p` for some `m ≥ n`, then the image of `ker (β n)`
 in `G m` is unsupported at `p`. -/

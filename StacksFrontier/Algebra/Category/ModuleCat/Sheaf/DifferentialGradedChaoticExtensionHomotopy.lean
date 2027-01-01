@@ -126,6 +126,12 @@ abbrev termHomotopy {U : Cᵒᵖ} (b : StructuredArrow U.unop F) :
     _root_.DifferentialGradedModule.Homotopy (termMap f b) (termMap g b) :=
   tensorHomotopy (regular (arrowHom F A b)) (h.app (Opposite.op b.right))
 
+section TermHomotopy
+
+omit [(⊥ : GrothendieckTopology C).HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
+  [(⊥ : GrothendieckTopology C').HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
+  [∀ U : C, IsCofiltered (StructuredArrow U F)]
+
 /-- The tensored homotopy at the term `b` sends `x ⊗ c` to `h(x) ⊗ c`. -/
 theorem termHomotopy_pure {U : Cᵒᵖ} (b : StructuredArrow U.unop F)
     (x : (X.obj (Opposite.op b.right)).M) (c : (A.sectionAlgebra U).A) :
@@ -145,7 +151,7 @@ theorem termHomotopy_transition {U : Cᵒᵖ} {b b' : StructuredArrow U.unop F} 
   refine (termHomotopy_pure h b' _ c).trans ?_
   refine Eq.trans ?_ (congrArg (transition Y φ).toFun (termHomotopy_pure h b x c)).symm
   refine Eq.trans ?_ (transition_pure Y φ (p - 1)
-    ⟨_, (h.app (Opposite.op b.right)).map_grading p x x.2⟩ c).symm
+    ⟨_, (h.app (Opposite.op b.right)).map_grading p x x.property⟩ c).symm
   exact congrArg (fun w => pure Y b' w c) (h.naturality φ.right.op x).symm
 
 /-- The tensored homotopies at the terms commute with the restriction legs along `a : V ⟶ U`. -/
@@ -158,10 +164,12 @@ theorem termHomotopy_restrLeg {U V : Cᵒᵖ} (a : V ⟶ U) (b : StructuredArrow
     (termHomotopy h (pre F a b)).toLinearMap.toAddMonoidHom (fun p x c => ?_) z
   refine (congrArg (restrLeg Y a b).toFun (termHomotopy_pure h b x c)).trans ?_
   refine (restrLeg_pure Y a b (p - 1)
-    ⟨_, (h.app (Opposite.op b.right)).map_grading p x x.2⟩ c).trans ?_
+    ⟨_, (h.app (Opposite.op b.right)).map_grading p x x.property⟩ c).trans ?_
   refine Eq.trans ?_ (congrArg (termHomotopy h (pre F a b)).toLinearMap
     (restrLeg_pure X a b p x c)).symm
   exact (termHomotopy_pure h (pre F a b) _ _).symm
+
+end TermHomotopy
 
 /-- The extension of a homotopy over `U`. -/
 def extHomotopyApp (U : Cᵒᵖ) :
@@ -169,6 +177,8 @@ def extHomotopyApp (U : Cᵒᵖ) :
   _root_.DifferentialGradedModule.FilteredColimit.mapHomotopy
     (fun j => termHomotopy h j.unop) fun _ _ φ z => termHomotopy_transition h φ.unop z
 
+omit [(⊥ : GrothendieckTopology C).HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
+  [(⊥ : GrothendieckTopology C').HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] in
 /-- The extension of a homotopy over `U` sends the germ of `w` at `b` to the germ of the tensored
 homotopy applied to `w`. -/
 theorem extHomotopyApp_germ {U : Cᵒᵖ} (b : StructuredArrow U.unop F) (w : (term X b).M) :
@@ -178,6 +188,8 @@ theorem extHomotopyApp_germ {U : Cᵒᵖ} (b : StructuredArrow U.unop F) (w : (t
     (fun j => termHomotopy h j.unop) (fun _ _ φ z => termHomotopy_transition h φ.unop z)
     (Opposite.op b) w
 
+omit [(⊥ : GrothendieckTopology C).HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
+  [(⊥ : GrothendieckTopology C').HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] in
 /-- The extended homotopies commute with restriction along `a : V ⟶ U` on the germ at `b`. -/
 theorem extHomotopyApp_naturality_germ {U V : Cᵒᵖ} (a : V ⟶ U) (b : StructuredArrow V.unop F)
     (w : (term X b).M) :

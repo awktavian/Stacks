@@ -112,7 +112,7 @@ noncomputable def homogeneousMap {x y : (dgCategoryData.{u, v, w} A).category.Ob
     (f : (dgCategoryData.{u, v, w} A).category.Hom x y k) :
     HomogeneousMap B (G.functor.obj (moduleOf A (dgCategoryData A) x))
       (G.functor.obj (moduleOf A (dgCategoryData A) y)) k :=
-  ⟨G.mapCochain (cochainOf A (dgCategoryData A) f) (homogeneousOf A _ f).2,
+  ⟨G.mapCochain (cochainOf A (dgCategoryData A) f) (homogeneousOf A _ f).property,
     G.isActionLinear_mapCochain _ _⟩
 
 /-- The underlying cochain of the morphism attached to a homogeneous map is that map. -/
@@ -185,24 +185,24 @@ noncomputable def dgFunctor :
     rw [underlyingCochain_add, underlying_moduleHomEquiv_symm, underlying_moduleHomEquiv_symm,
       underlying_moduleHomEquiv_symm]
     simp only [homogeneousMap]
-    rw [← G.mapCochain_add _ _ (homogeneousOf A _ f).2 (homogeneousOf A _ g).2
-      (actionLinear_add A _ _ (homogeneousOf A _ f).2 (homogeneousOf A _ g).2)]
+    rw [← G.mapCochain_add _ _ (homogeneousOf A _ f).property (homogeneousOf A _ g).property
+      (actionLinear_add A _ _ (homogeneousOf A _ f).property (homogeneousOf A _ g).property)]
     exact G.mapCochain_congr (cochainOf_add A _
       (Classical.choice (hasBinaryBiproducts A x x)) f g) _ _
   map_d {x y n} f := by
     apply underlyingCochain_injective B (dgCategoryData B)
     rw [underlying_d', underlying_moduleHomEquiv_symm, underlying_moduleHomEquiv_symm]
     simp only [homogeneousMap]
-    rw [← G.mapCochain_delta _ (homogeneousOf A _ f).2
-      (actionLinear_delta A _ (homogeneousOf A _ f).2)]
+    rw [← G.mapCochain_delta _ (homogeneousOf A _ f).property
+      (actionLinear_delta A _ (homogeneousOf A _ f).property)]
     exact G.mapCochain_congr (cochainOf_d' f) _ _
   map_comp {x y z m n k} h g f := by
     apply underlyingCochain_injective B (dgCategoryData B)
     rw [underlyingCochain_comp, underlying_moduleHomEquiv_symm, underlying_moduleHomEquiv_symm,
       underlying_moduleHomEquiv_symm]
     simp only [homogeneousMap]
-    rw [← G.mapCochain_comp _ _ _ (homogeneousOf A _ f).2 (homogeneousOf A _ g).2
-      (actionLinear_comp A _ _ _ (homogeneousOf A _ f).2 (homogeneousOf A _ g).2)]
+    rw [← G.mapCochain_comp _ _ _ (homogeneousOf A _ f).property (homogeneousOf A _ g).property
+      (actionLinear_comp A _ _ _ (homogeneousOf A _ f).property (homogeneousOf A _ g).property)]
     exact G.mapCochain_congr (cochainOf_comp A _ h g f) _ _
   map_id x := by
     apply underlyingCochain_injective B (dgCategoryData B)
@@ -416,7 +416,7 @@ theorem preservesHomotopic : PreservesHomotopic G.functor := by
       (a' b' : (dgCategoryData.{u, v', w'} B).category.Cocycle
         (moduleObject B (dgCategoryData.{u, v', w'} B) (G.functor.obj M))
         (moduleObject B (dgCategoryData.{u, v', w'} B) (G.functor.obj N))),
-      HEq a.1 a'.1 → HEq b.1 b'.1 →
+      HEq a.val a'.val → HEq b.val b'.val →
       Quotient.mk ((dgCategoryData.{u, v', w'} B).category.homotopySetoid x y) a = Quotient.mk _ b →
       (dgCategoryData.{u, v', w'} B).category.Homotopic a' b' := by
     intro x y hx' hy' a b a' b' ha hb hab

@@ -66,18 +66,14 @@ variable {R : Type u} [CommRing R] {A B : DifferentialGradedAlgebra R}
 
 section Signs
 
-/-- Raising the exponent of `(-1) ^ q` by one flips the sign. -/
-theorem negOnePow_add_one (q : ℤ) : (q + 1).negOnePow = -q.negOnePow := by
-  rw [Int.negOnePow_add, Int.negOnePow_one, mul_neg_one]
-
 /-- `(-1) ^ q` is its own inverse. -/
 theorem negOnePow_mul_self_units (q : ℤ) : q.negOnePow * q.negOnePow = 1 := by
   rw [← Int.negOnePow_add, show q + q = 2 * q from by ring, Int.negOnePow_two_mul]
 
-/-- `negOnePow_add_one` with both sides read as integers rather than as units of `ℤ`. -/
+/-- `Int.negOnePow_succ` with both sides read as integers rather than as units of `ℤ`. -/
 theorem negOnePow_add_one_val (q : ℤ) :
     (((q + 1).negOnePow : ℤ)) = -((q.negOnePow : ℤ)) := by
-  rw [negOnePow_add_one, Units.val_neg]
+  rw [Int.negOnePow_succ, Units.val_neg]
 
 /-- `negOnePow_mul_self_units` with both sides read as integers rather than as units of `ℤ`. -/
 theorem negOnePow_mul_self_val (q : ℤ) :
@@ -101,14 +97,14 @@ theorem anticommutesAlong_tensorHomLeft (ε : A.Hom B) (C : DifferentialGradedAl
     AnticommutesAlong A C (tensorProduct B C) ((tensorInclLeft B C).comp ε)
       (tensorInclRight B C) :=
   fun i j a c =>
-    anticommutesAlong_tensorIncl B C i j ⟨ε.toAlgebraHom a, ε.map_grading i a a.2⟩ c
+    anticommutesAlong_tensorIncl B C i j ⟨ε.toAlgebraHom a, ε.map_grading i a a.property⟩ c
 
 /-- The two homomorphisms `c ↦ c ⊗ 1` and `a ↦ 1 ⊗ ε(a)` into `C ⊗_R B` Koszul-anticommute. -/
 theorem anticommutesAlong_tensorHomRight (C : DifferentialGradedAlgebra R) (ε : A.Hom B) :
     AnticommutesAlong C A (tensorProduct C B) (tensorInclLeft C B)
       ((tensorInclRight C B).comp ε) :=
   fun i j c a =>
-    anticommutesAlong_tensorIncl C B i j c ⟨ε.toAlgebraHom a, ε.map_grading j a a.2⟩
+    anticommutesAlong_tensorIncl C B i j c ⟨ε.toAlgebraHom a, ε.map_grading j a a.property⟩
 
 /-- The homomorphism `ε ⊗ id : A ⊗_R C → B ⊗_R C`. -/
 def tensorHomLeft (ε : A.Hom B) (C : DifferentialGradedAlgebra R) :
@@ -297,7 +293,7 @@ theorem tensorLinearLeft_map_d (u : A.A →ₗ[R] B.A)
   | hom p a c =>
   rw [tensorProductDifferential_tmul A C p a c, map_add, map_zsmul,
     tensorLinearLeft_tmul, tensorLinearLeft_tmul, tensorLinearLeft_tmul, hd,
-    tensorProductDifferential_tmul B C p ⟨u (a : A.A), hmem p (a : A.A) a.2⟩ c]
+    tensorProductDifferential_tmul B C p ⟨u (a : A.A), hmem p (a : A.A) a.property⟩ c]
 
 /-- A chain map tensored with the identity of `C` on the left is a chain map. -/
 theorem tensorLinearRight_map_d (C : DifferentialGradedAlgebra R) (u : A.A →ₗ[R] B.A)
@@ -353,7 +349,7 @@ theorem tensorLinearLeft_sec_eq (ρ : HomotopyRetract ε) (C : DifferentialGrade
                 A.grading ᵍ⊗[R] C.grading)) := by
         rw [tensorLinearLeft_tmul]
         exact tensorProductDifferential_tmul A C (p - 1)
-          ⟨ρ.htp (a : A.A), ρ.htp_mem p (a : A.A) a.2⟩ c
+          ⟨ρ.htp (a : A.A), ρ.htp_mem p (a : A.A) a.property⟩ c
       have hG2 : tensorLinearLeft ρ.htp C ((tensorProduct A C).d
             ((a : A.A) ᵍ⊗ₜ[R] c : A.grading ᵍ⊗[R] C.grading)) =
           (ρ.htp (A.d (a : A.A)) ᵍ⊗ₜ[R] c : A.grading ᵍ⊗[R] C.grading) +
@@ -421,7 +417,7 @@ theorem tensorLinearRight_sec_eq (C : DifferentialGradedAlgebra R) (ρ : Homotop
               ((q.negOnePow : ℤ)) •
                 ((c : C.A) ᵍ⊗ₜ[R] A.d (ρ.htp a) :
                   C.grading ᵍ⊗[R] A.grading)) := by
-        rw [tensorLinearRightSigned_tmul_of_mem C ρ.htp q c.2 a, map_zsmul,
+        rw [tensorLinearRightSigned_tmul_of_mem C ρ.htp q c.property a, map_zsmul,
           tensorProductDifferential_tmul C A q c (ρ.htp a)]
       have hG2 : tensorLinearRightSigned C ρ.htp ((tensorProduct C A).d
             ((c : C.A) ᵍ⊗ₜ[R] a : C.grading ᵍ⊗[R] A.grading)) =
@@ -432,8 +428,8 @@ theorem tensorLinearRight_sec_eq (C : DifferentialGradedAlgebra R) (ρ : Homotop
                 C.grading ᵍ⊗[R] A.grading)) := by
         rw [tensorProductDifferential_tmul C A q c a, map_add, map_zsmul,
           tensorLinearRightSigned_tmul_of_mem C ρ.htp (q + 1)
-            (C.d_mem q (c : C.A) c.2) a,
-          tensorLinearRightSigned_tmul_of_mem C ρ.htp q c.2 (A.d a)]
+            (C.d_mem q (c : C.A) c.property) a,
+          tensorLinearRightSigned_tmul_of_mem C ρ.htp q c.property (A.d a)]
       rw [hL, hG1, hG2]
       simp only [smul_add, smul_smul, negOnePow_mul_self_val, one_smul,
         negOnePow_add_one_val, neg_smul]

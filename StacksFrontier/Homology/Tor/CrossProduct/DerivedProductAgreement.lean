@@ -21,42 +21,40 @@ noncomputable section
 open HomologicalComplex
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
-set_option backward.defeqAttrib.useBackward true
 
 namespace TorCrossProduct
 
 /-- Lifting scalars along `ULift A ≃+* A` is an equivalence. -/
 private lemma isEquivalence_liftScalars (A : Type uA) [CommRing A] :
-    (liftScalars.{uR, uA, v} A).IsEquivalence :=
+    (liftScalars.{uA, w} A).IsEquivalence :=
   (ModuleCat.restrictScalarsEquivalenceOfRingEquiv
-    (ULift.ringEquiv (R := A) : ULift.{max uR v} A ≃+* A)).isEquivalence_functor
+    (ULift.ringEquiv (R := A) : ULift.{w} A ≃+* A)).isEquivalence_functor
 
 /-- Lifting scalars preserves the projectivity of the terms of a chain complex. -/
 private lemma projective_liftScalars_mapHomologicalComplex_X
-    {A : Type uA} [CommRing A] (K : ChainComplex (ModuleCat.{max uR uA v} A) ℕ)
+    {A : Type uA} [CommRing A] (K : ChainComplex (ModuleCat.{max uA w} A) ℕ)
     [∀ n, Projective (K.X n)] (n : ℕ) :
-    Projective ((((liftScalars.{uR, uA, v} A).mapHomologicalComplex
+    Projective ((((liftScalars.{uA, w} A).mapHomologicalComplex
       (ComplexShape.down ℕ)).obj K).X n) :=
-  have := isEquivalence_liftScalars.{uR, uA, v} A
-  Functor.projective_obj (liftScalars.{uR, uA, v} A) (K.X n)
+  have := isEquivalence_liftScalars.{uA, w} A
+  Functor.projective_obj (liftScalars.{uA, w} A) (K.X n)
 
 private lemma liftedCochain_kFlat
     {A : Type uA} [CommRing A]
-    (K : ChainComplex (ModuleCat.{max uR uA v} A) ℕ)
-    [∀ n, Projective (K.X n)] : (liftedCochain.{uR, uA, v} A K).KFlat := by
-  have := projective_liftScalars_mapHomologicalComplex_X.{uR, uA, v} K
-  show CochainComplex.KFlat
-    (((((liftScalars.{uR, uA, v} A).mapHomologicalComplex
+    (K : ChainComplex (ModuleCat.{max uA w} A) ℕ)
+    [∀ n, Projective (K.X n)] : (liftedCochain.{uA, w} A K).KFlat := by
+  have := projective_liftScalars_mapHomologicalComplex_X.{uA, w} K
+  change CochainComplex.KFlat
+    (((((liftScalars.{uA, w} A).mapHomologicalComplex
       (ComplexShape.down ℕ)).obj K)).extend ComplexShape.embeddingDownNat)
   exact CochainComplex.KFlat.kFlat_of_flat _ 0
 
 private lemma isIso_liftScalarsTensorMap
-    {A : Type uA} [CommRing A] (M N : ModuleCat.{max uR uA v} A) :
-    IsIso (liftScalarsTensorMap.{uR, uA, v} A M N) := by
-  let B := ULift.{max uR v} A
-  let P := (liftScalars.{uR, uA, v} A).obj M
-  let Q := (liftScalars.{uR, uA, v} A).obj N
+    {A : Type uA} [CommRing A] (M N : ModuleCat.{max uA w} A) :
+    IsIso (liftScalarsTensorMap.{uA, w} A M N) := by
+  let B := ULift.{w} A
+  let P := (liftScalars.{uA, w} A).obj M
+  let Q := (liftScalars.{uA, w} A).obj N
   let : Module A P := M.isModule
   let : Module A Q := N.isModule
   let : SMulCommClass A B P := ⟨fun a b x ↦ smul_comm a b.down x⟩
@@ -67,7 +65,7 @@ private lemma isIso_liftScalarsTensorMap
     ⟨fun a x y ↦ TensorProduct.smul_tmul (ULift.up a : B) x y⟩
   let e : P ⊗[B] Q ≃ₗ[B] P ⊗[A] Q :=
     TensorProduct.equivOfCompatibleSMul A B B P Q
-  have he : liftScalarsTensorMap.{uR, uA, v} A M N = e.toModuleIso.hom := by
+  have he : liftScalarsTensorMap.{uA, w} A M N = e.toModuleIso.hom := by
     apply ModuleCat.hom_ext
     apply TensorProduct.ext
     ext x y
@@ -192,26 +190,26 @@ section LiftedComparison
 variable {A : Type uA} [CommRing A]
 
 private lemma liftScalarsTensorMap_naturality
-    {M M' N N' : ModuleCat.{max uR uA v} A} (f : M ⟶ M') (g : N ⟶ N') :
-    ((liftScalars.{uR, uA, v} A).map f ⊗ₘ (liftScalars.{uR, uA, v} A).map g) ≫
-      liftScalarsTensorMap.{uR, uA, v} A M' N' =
-    liftScalarsTensorMap.{uR, uA, v} A M N ≫
-      (liftScalars.{uR, uA, v} A).map (moduleTensorMap.{uR, uA, v} f g) := by
+    {M M' N N' : ModuleCat.{max uA w} A} (f : M ⟶ M') (g : N ⟶ N') :
+    ((liftScalars.{uA, w} A).map f ⊗ₘ (liftScalars.{uA, w} A).map g) ≫
+      liftScalarsTensorMap.{uA, w} A M' N' =
+    liftScalarsTensorMap.{uA, w} A M N ≫
+      (liftScalars.{uA, w} A).map (moduleTensorMap.{uA, w} f g) := by
   apply ModuleCat.hom_ext
   apply TensorProduct.ext
   ext x y
   rfl
 
 private lemma liftedCochain_isZero_X
-    (K : ChainComplex (ModuleCat.{max uR uA v} A) ℕ) (i : ℤ)
+    (K : ChainComplex (ModuleCat.{max uA w} A) ℕ) (i : ℤ)
     (hi : ¬ ∃ n : ℕ, -(n : ℤ) = i) :
-    IsZero ((liftedCochain.{uR, uA, v} A K).X i) :=
+    IsZero ((liftedCochain.{uA, w} A K).X i) :=
   isZero_extend_X _ _ i (fun n hn ↦ hi ⟨n, hn⟩)
 
 private def liftedTensorXMap
-    (K L : ChainComplex (ModuleCat.{max uR uA v} A) ℕ) (i : ℤ) :
-    (liftedCochain.{uR, uA, v} A K ⊗ liftedCochain.{uR, uA, v} A L).X i ⟶
-      (liftedCochain.{uR, uA, v} A (chainTensor.{uR, uA, v} K L)).X i :=
+    (K L : ChainComplex (ModuleCat.{max uA w} A) ℕ) (i : ℤ) :
+    (liftedCochain.{uA, w} A K ⊗ liftedCochain.{uA, w} A L).X i ⟶
+      (liftedCochain.{uA, w} A (chainTensor.{uA, w} K L)).X i :=
   mapBifunctorDesc fun a b h ↦ by
     classical
     by_cases ha : ∃ p : ℕ, -(p : ℤ) = a
@@ -223,30 +221,30 @@ private def liftedTensorXMap
         have hk : -((p + q : ℕ) : ℤ) = i := by
           change a + b = i at h
           omega
-        exact ((liftedCochainXIso.{uR, uA, v} A K p a hp).hom ⊗ₘ
-          (liftedCochainXIso.{uR, uA, v} A L q b hq).hom) ≫
-          liftScalarsTensorMap.{uR, uA, v} A (K.X p) (L.X q) ≫
-          (liftScalars.{uR, uA, v} A).map
-            (ιMapBifunctor K L (ModuleCat.moduleTensorLarge.{uA, max uR v} A)
+        exact ((liftedCochainXIso.{uA, w} A K p a hp).hom ⊗ₘ
+          (liftedCochainXIso.{uA, w} A L q b hq).hom) ≫
+          liftScalarsTensorMap.{uA, w} A (K.X p) (L.X q) ≫
+          (liftScalars.{uA, w} A).map
+            (ιMapBifunctor K L (ModuleCat.moduleTensorLarge.{uA, w} A)
               (ComplexShape.down ℕ) p q (p + q) rfl) ≫
-          (liftedCochainXIso.{uR, uA, v} A (chainTensor.{uR, uA, v} K L)
+          (liftedCochainXIso.{uA, w} A (chainTensor.{uA, w} K L)
             (p + q) i hk).inv
       · exact 0
     · exact 0
 
 private lemma ι_liftedTensorXMap
-    (K L : ChainComplex (ModuleCat.{max uR uA v} A) ℕ)
+    (K L : ChainComplex (ModuleCat.{max uA w} A) ℕ)
     (p q k : ℕ) (h : p + q = k) :
-    ιTensorObj (liftedCochain.{uR, uA, v} A K) (liftedCochain.{uR, uA, v} A L)
+    ιTensorObj (liftedCochain.{uA, w} A K) (liftedCochain.{uA, w} A L)
       (-(p : ℤ)) (-(q : ℤ)) (-(k : ℤ)) (by omega) ≫
-        liftedTensorXMap.{uR, uA, v} K L (-(k : ℤ)) =
-      ((liftedCochainXIso.{uR, uA, v} A K p (-(p : ℤ)) rfl).hom ⊗ₘ
-        (liftedCochainXIso.{uR, uA, v} A L q (-(q : ℤ)) rfl).hom) ≫
-        liftScalarsTensorMap.{uR, uA, v} A (K.X p) (L.X q) ≫
-        (liftScalars.{uR, uA, v} A).map
-          (ιMapBifunctor K L (ModuleCat.moduleTensorLarge.{uA, max uR v} A)
+        liftedTensorXMap.{uA, w} K L (-(k : ℤ)) =
+      ((liftedCochainXIso.{uA, w} A K p (-(p : ℤ)) rfl).hom ⊗ₘ
+        (liftedCochainXIso.{uA, w} A L q (-(q : ℤ)) rfl).hom) ≫
+        liftScalarsTensorMap.{uA, w} A (K.X p) (L.X q) ≫
+        (liftScalars.{uA, w} A).map
+          (ιMapBifunctor K L (ModuleCat.moduleTensorLarge.{uA, w} A)
             (ComplexShape.down ℕ) p q k h) ≫
-        (liftedCochainXIso.{uR, uA, v} A (chainTensor.{uR, uA, v} K L)
+        (liftedCochainXIso.{uA, w} A (chainTensor.{uA, w} K L)
           k (-(k : ℤ)) rfl).inv := by
   classical
   subst k
@@ -254,21 +252,21 @@ private lemma ι_liftedTensorXMap
   have hq : ∃ n : ℕ, -(n : ℤ) = -(q : ℤ) := ⟨q, rfl⟩
   have aux (p' q' : ℕ) (hp' : -(p' : ℤ) = -(p : ℤ))
       (hq' : -(q' : ℤ) = -(q : ℤ)) :
-      ((liftedCochainXIso.{uR, uA, v} A K p' (-(p : ℤ)) hp').hom ⊗ₘ
-        (liftedCochainXIso.{uR, uA, v} A L q' (-(q : ℤ)) hq').hom) ≫
-        liftScalarsTensorMap.{uR, uA, v} A (K.X p') (L.X q') ≫
-        (liftScalars.{uR, uA, v} A).map
-          (ιMapBifunctor K L (ModuleCat.moduleTensorLarge.{uA, max uR v} A)
+      ((liftedCochainXIso.{uA, w} A K p' (-(p : ℤ)) hp').hom ⊗ₘ
+        (liftedCochainXIso.{uA, w} A L q' (-(q : ℤ)) hq').hom) ≫
+        liftScalarsTensorMap.{uA, w} A (K.X p') (L.X q') ≫
+        (liftScalars.{uA, w} A).map
+          (ιMapBifunctor K L (ModuleCat.moduleTensorLarge.{uA, w} A)
             (ComplexShape.down ℕ) p' q' (p' + q') rfl) ≫
-        (liftedCochainXIso.{uR, uA, v} A (chainTensor.{uR, uA, v} K L)
+        (liftedCochainXIso.{uA, w} A (chainTensor.{uA, w} K L)
           (p' + q') (-((p + q : ℕ) : ℤ)) (by omega)).inv =
-      ((liftedCochainXIso.{uR, uA, v} A K p (-(p : ℤ)) rfl).hom ⊗ₘ
-        (liftedCochainXIso.{uR, uA, v} A L q (-(q : ℤ)) rfl).hom) ≫
-        liftScalarsTensorMap.{uR, uA, v} A (K.X p) (L.X q) ≫
-        (liftScalars.{uR, uA, v} A).map
-          (ιMapBifunctor K L (ModuleCat.moduleTensorLarge.{uA, max uR v} A)
+      ((liftedCochainXIso.{uA, w} A K p (-(p : ℤ)) rfl).hom ⊗ₘ
+        (liftedCochainXIso.{uA, w} A L q (-(q : ℤ)) rfl).hom) ≫
+        liftScalarsTensorMap.{uA, w} A (K.X p) (L.X q) ≫
+        (liftScalars.{uA, w} A).map
+          (ιMapBifunctor K L (ModuleCat.moduleTensorLarge.{uA, w} A)
             (ComplexShape.down ℕ) p q (p + q) rfl) ≫
-        (liftedCochainXIso.{uR, uA, v} A (chainTensor.{uR, uA, v} K L)
+        (liftedCochainXIso.{uA, w} A (chainTensor.{uA, w} K L)
           (p + q) (-((p + q : ℕ) : ℤ)) rfl).inv := by
     obtain rfl : p' = p := by omega
     obtain rfl : q' = q := by omega
@@ -279,13 +277,13 @@ private lemma ι_liftedTensorXMap
   exact aux hp.choose hq.choose hp.choose_spec hq.choose_spec
 
 private lemma liftedTensor_hom_ext
-    (K L : ChainComplex (ModuleCat.{max uR uA v} A) ℕ) (i : ℤ)
-    {Z : ModuleCat (ULift.{max uR v} A)}
-    {f g : (liftedCochain.{uR, uA, v} A K ⊗ liftedCochain.{uR, uA, v} A L).X i ⟶ Z}
+    (K L : ChainComplex (ModuleCat.{max uA w} A) ℕ) (i : ℤ)
+    {Z : ModuleCat (ULift.{w} A)}
+    {f g : (liftedCochain.{uA, w} A K ⊗ liftedCochain.{uA, w} A L).X i ⟶ Z}
     (h : ∀ (p q : ℕ) (hpq : -(p : ℤ) + -(q : ℤ) = i),
-      ιTensorObj (liftedCochain.{uR, uA, v} A K) (liftedCochain.{uR, uA, v} A L)
+      ιTensorObj (liftedCochain.{uA, w} A K) (liftedCochain.{uA, w} A L)
         (-(p : ℤ)) (-(q : ℤ)) i hpq ≫ f =
-      ιTensorObj (liftedCochain.{uR, uA, v} A K) (liftedCochain.{uR, uA, v} A L)
+      ιTensorObj (liftedCochain.{uA, w} A K) (liftedCochain.{uA, w} A L)
         (-(p : ℤ)) (-(q : ℤ)) i hpq ≫ g) : f = g := by
   apply mapBifunctor.hom_ext
   intro a b hab
@@ -294,48 +292,48 @@ private lemma liftedTensor_hom_ext
     by_cases hb : ∃ q : ℕ, -(q : ℤ) = b
     · obtain ⟨q, rfl⟩ := hb
       exact h p q hab
-    · exact ((tensorLeft _).map_isZero (liftedCochain_isZero_X.{uR, uA, v} L b hb)).eq_of_src _ _
-  · exact ((tensorRight _).map_isZero (liftedCochain_isZero_X.{uR, uA, v} K a ha)).eq_of_src _ _
+    · exact ((tensorLeft _).map_isZero (liftedCochain_isZero_X.{uA, w} L b hb)).eq_of_src _ _
+  · exact ((tensorRight _).map_isZero (liftedCochain_isZero_X.{uA, w} K a ha)).eq_of_src _ _
 
 private lemma isIso_liftedTensorXMap_neg
-    (K L : ChainComplex (ModuleCat.{max uR uA v} A) ℕ) (n : ℕ) :
-    IsIso (liftedTensorXMap.{uR, uA, v} K L (-(n : ℤ))) := by
-  let F := liftScalars.{uR, uA, v} A
-  have := isEquivalence_liftScalars.{uR, uA, v} A
-  let X := (((ModuleCat.moduleTensorLarge.{uA, max uR v} A).mapBifunctorHomologicalComplex
+    (K L : ChainComplex (ModuleCat.{max uA w} A) ℕ) (n : ℕ) :
+    IsIso (liftedTensorXMap.{uA, w} K L (-(n : ℤ))) := by
+  let F := liftScalars.{uA, w} A
+  have := isEquivalence_liftScalars.{uA, w} A
+  let X := (((ModuleCat.moduleTensorLarge.{uA, w} A).mapBifunctorHomologicalComplex
     (ComplexShape.down ℕ) (ComplexShape.down ℕ)).obj K).obj L
   let hc := isColimitCofanMkObjOfIsColimit (G := F) (P := X.toGradedObject.mapObj
     (ComplexShape.π (ComplexShape.down ℕ) (ComplexShape.down ℕ) (ComplexShape.down ℕ)) n)
     (f := X.toGradedObject.mapObjFun
       (ComplexShape.π (ComplexShape.down ℕ) (ComplexShape.down ℕ) (ComplexShape.down ℕ)) n)
-    (fun x ↦ X.toGradedObject.ιMapObj _ x.1 n x.2) (X.toGradedObject.isColimitCofanMapObj
+    (fun x ↦ X.toGradedObject.ιMapObj _ x.val n x.property) (X.toGradedObject.isColimitCofanMapObj
       (ComplexShape.π (ComplexShape.down ℕ) (ComplexShape.down ℕ) (ComplexShape.down ℕ)) n)
-  have (p q : ℕ) : IsIso (liftScalarsTensorMap.{uR, uA, v} A (K.X p) (L.X q)) :=
-    isIso_liftScalarsTensorMap.{uR, uA, v} _ _
-  let v : F.obj ((chainTensor.{uR, uA, v} K L).X n) ⟶
-      (liftedCochain.{uR, uA, v} A K ⊗ liftedCochain.{uR, uA, v} A L).X (-(n : ℤ)) :=
+  have (p q : ℕ) : IsIso (liftScalarsTensorMap.{uA, w} A (K.X p) (L.X q)) :=
+    isIso_liftScalarsTensorMap.{uA, w} _ _
+  let v : F.obj ((chainTensor.{uA, w} K L).X n) ⟶
+      (liftedCochain.{uA, w} A K ⊗ liftedCochain.{uA, w} A L).X (-(n : ℤ)) :=
     Cofan.IsColimit.desc hc (fun x ↦
-      inv (liftScalarsTensorMap.{uR, uA, v} A (K.X x.1.1) (L.X x.1.2)) ≫
-      ((liftedCochainXIso.{uR, uA, v} A K x.1.1 (-(x.1.1 : ℤ)) rfl).inv ⊗ₘ
-        (liftedCochainXIso.{uR, uA, v} A L x.1.2 (-(x.1.2 : ℤ)) rfl).inv) ≫
-      ιTensorObj (liftedCochain.{uR, uA, v} A K) (liftedCochain.{uR, uA, v} A L)
-        (-(x.1.1 : ℤ)) (-(x.1.2 : ℤ)) (-(n : ℤ))
-        (by have := x.2; change x.1.1 + x.1.2 = n at this; omega))
+      inv (liftScalarsTensorMap.{uA, w} A (K.X x.val.1) (L.X x.val.2)) ≫
+      ((liftedCochainXIso.{uA, w} A K x.val.1 (-(x.val.1 : ℤ)) rfl).inv ⊗ₘ
+        (liftedCochainXIso.{uA, w} A L x.val.2 (-(x.val.2 : ℤ)) rfl).inv) ≫
+      ιTensorObj (liftedCochain.{uA, w} A K) (liftedCochain.{uA, w} A L)
+        (-(x.val.1 : ℤ)) (-(x.val.2 : ℤ)) (-(n : ℤ))
+        (by have := x.property; change x.val.1 + x.val.2 = n at this; omega))
   have hv (p q : ℕ) (h : p + q = n) :
-      F.map (ιMapBifunctor K L (ModuleCat.moduleTensorLarge.{uA, max uR v} A)
+      F.map (ιMapBifunctor K L (ModuleCat.moduleTensorLarge.{uA, w} A)
         (ComplexShape.down ℕ) p q n h) ≫ v =
-      inv (liftScalarsTensorMap.{uR, uA, v} A (K.X p) (L.X q)) ≫
-      ((liftedCochainXIso.{uR, uA, v} A K p (-(p : ℤ)) rfl).inv ⊗ₘ
-        (liftedCochainXIso.{uR, uA, v} A L q (-(q : ℤ)) rfl).inv) ≫
-      ιTensorObj (liftedCochain.{uR, uA, v} A K) (liftedCochain.{uR, uA, v} A L)
+      inv (liftScalarsTensorMap.{uA, w} A (K.X p) (L.X q)) ≫
+      ((liftedCochainXIso.{uA, w} A K p (-(p : ℤ)) rfl).inv ⊗ₘ
+        (liftedCochainXIso.{uA, w} A L q (-(q : ℤ)) rfl).inv) ≫
+      ιTensorObj (liftedCochain.{uA, w} A K) (liftedCochain.{uA, w} A L)
         (-(p : ℤ)) (-(q : ℤ)) (-(n : ℤ)) (by omega) :=
     Cofan.IsColimit.fac hc _ ⟨⟨p, q⟩, h⟩
-  let E := liftedCochainXIso.{uR, uA, v} A (chainTensor.{uR, uA, v} K L) n (-(n : ℤ)) rfl
+  let E := liftedCochainXIso.{uA, w} A (chainTensor.{uA, w} K L) n (-(n : ℤ)) rfl
   refine ⟨⟨E.hom ≫ v, ?_, ?_⟩⟩
-  · apply liftedTensor_hom_ext.{uR, uA, v} K L (-(n : ℤ))
+  · apply liftedTensor_hom_ext.{uA, w} K L (-(n : ℤ))
     intro p q hpq
     have h : p + q = n := by omega
-    simp only [← Category.assoc, ι_liftedTensorXMap.{uR, uA, v} K L p q n h]
+    simp only [← Category.assoc, ι_liftedTensorXMap.{uA, w} K L p q n h]
     simp only [Category.assoc, E, Iso.inv_hom_id_assoc]
     rw [hv p q h]
     simp only [IsIso.hom_inv_id_assoc, tensorHom_comp_tensorHom_assoc,
@@ -346,90 +344,89 @@ private lemma isIso_liftedTensorXMap_neg
     apply Cofan.IsColimit.hom_ext hc
     rintro ⟨⟨p, q⟩, h⟩
     dsimp only [Cofan.mk_ι_app, Cofan.inj]
-    show F.map (ιMapBifunctor K L _ _ p q n h) ≫ v ≫
-      liftedTensorXMap.{uR, uA, v} K L (-(n : ℤ)) = _
-    rw [reassoc_of% (hv p q h), ι_liftedTensorXMap.{uR, uA, v} K L p q n h]
+    change F.map (ιMapBifunctor K L _ _ p q n h) ≫ v ≫
+      liftedTensorXMap.{uA, w} K L (-(n : ℤ)) = _
+    rw [reassoc_of% (hv p q h), ι_liftedTensorXMap.{uA, w} K L p q n h]
     simp only [tensorHom_comp_tensorHom_assoc, Iso.inv_hom_id,
       tensorHom_id, id_whiskerRight, Category.id_comp, IsIso.inv_hom_id_assoc]
     rfl
 
 
 private lemma liftedTensor_isZero_X
-    (K L : ChainComplex (ModuleCat.{max uR uA v} A) ℕ) (i : ℤ)
+    (K L : ChainComplex (ModuleCat.{max uA w} A) ℕ) (i : ℤ)
     (hi : ¬ ∃ n : ℕ, -(n : ℤ) = i) :
-    IsZero ((liftedCochain.{uR, uA, v} A K ⊗ liftedCochain.{uR, uA, v} A L).X i) := by
+    IsZero ((liftedCochain.{uA, w} A K ⊗ liftedCochain.{uA, w} A L).X i) := by
   rw [IsZero.iff_id_eq_zero]
-  refine liftedTensor_hom_ext.{uR, uA, v} K L i fun p q hpq ↦ absurd ⟨p + q, ?_⟩ hi
+  refine liftedTensor_hom_ext.{uA, w} K L i fun p q hpq ↦ absurd ⟨p + q, ?_⟩ hi
   push_cast; omega
 
 private lemma isIso_liftedTensorXMap
-    (K L : ChainComplex (ModuleCat.{max uR uA v} A) ℕ) (i : ℤ) :
-    IsIso (liftedTensorXMap.{uR, uA, v} K L i) := by
+    (K L : ChainComplex (ModuleCat.{max uA w} A) ℕ) (i : ℤ) :
+    IsIso (liftedTensorXMap.{uA, w} K L i) := by
   by_cases hi : ∃ n : ℕ, -(n : ℤ) = i
   · obtain ⟨n, rfl⟩ := hi
-    exact isIso_liftedTensorXMap_neg.{uR, uA, v} K L n
-  · exact (liftedTensor_isZero_X.{uR, uA, v} K L i hi).isIso
-      (liftedCochain_isZero_X.{uR, uA, v} (chainTensor.{uR, uA, v} K L) i hi) _
+    exact isIso_liftedTensorXMap_neg.{uA, w} K L n
+  · exact (liftedTensor_isZero_X.{uA, w} K L i hi).isIso
+      (liftedCochain_isZero_X.{uA, w} (chainTensor.{uA, w} K L) i hi) _
 
 private lemma liftScalarsTensorMap_naturality_left
-    {M M' : ModuleCat.{max uR uA v} A} (f : M ⟶ M')
-    (N : ModuleCat.{max uR uA v} A) :
-    ((liftScalars.{uR, uA, v} A).map f ▷ (liftScalars.{uR, uA, v} A).obj N) ≫
-      liftScalarsTensorMap.{uR, uA, v} A M' N =
-    liftScalarsTensorMap.{uR, uA, v} A M N ≫
-      (liftScalars.{uR, uA, v} A).map
-        (((ModuleCat.moduleTensorLarge.{uA, max uR v} A).map f).app N) := by
+    {M M' : ModuleCat.{max uA w} A} (f : M ⟶ M')
+    (N : ModuleCat.{max uA w} A) :
+    ((liftScalars.{uA, w} A).map f ▷ (liftScalars.{uA, w} A).obj N) ≫
+      liftScalarsTensorMap.{uA, w} A M' N =
+    liftScalarsTensorMap.{uA, w} A M N ≫
+      (liftScalars.{uA, w} A).map
+        (((ModuleCat.moduleTensorLarge.{uA, w} A).map f).app N) := by
   apply ModuleCat.hom_ext
   apply TensorProduct.ext
   ext x y
   rfl
 
 private lemma liftScalarsTensorMap_naturality_right
-    (M : ModuleCat.{max uR uA v} A) {N N' : ModuleCat.{max uR uA v} A} (g : N ⟶ N') :
-    ((liftScalars.{uR, uA, v} A).obj M ◁ (liftScalars.{uR, uA, v} A).map g) ≫
-      liftScalarsTensorMap.{uR, uA, v} A M N' =
-    liftScalarsTensorMap.{uR, uA, v} A M N ≫
-      (liftScalars.{uR, uA, v} A).map
-        (((ModuleCat.moduleTensorLarge.{uA, max uR v} A).obj M).map g) := by
+    (M : ModuleCat.{max uA w} A) {N N' : ModuleCat.{max uA w} A} (g : N ⟶ N') :
+    ((liftScalars.{uA, w} A).obj M ◁ (liftScalars.{uA, w} A).map g) ≫
+      liftScalarsTensorMap.{uA, w} A M N' =
+    liftScalarsTensorMap.{uA, w} A M N ≫
+      (liftScalars.{uA, w} A).map
+        (((ModuleCat.moduleTensorLarge.{uA, w} A).obj M).map g) := by
   apply ModuleCat.hom_ext
   apply TensorProduct.ext
   ext x y
   rfl
 
 private lemma liftedCochain_d_eq
-    (K : ChainComplex (ModuleCat.{max uR uA v} A) ℕ) (p q : ℕ) :
-    (liftedCochain.{uR, uA, v} A K).d (-(p : ℤ)) (-(q : ℤ)) =
-      (liftedCochainXIso.{uR, uA, v} A K p (-(p : ℤ)) rfl).hom ≫
-        (liftScalars.{uR, uA, v} A).map (K.d p q) ≫
-        (liftedCochainXIso.{uR, uA, v} A K q (-(q : ℤ)) rfl).inv :=
+    (K : ChainComplex (ModuleCat.{max uA w} A) ℕ) (p q : ℕ) :
+    (liftedCochain.{uA, w} A K).d (-(p : ℤ)) (-(q : ℤ)) =
+      (liftedCochainXIso.{uA, w} A K p (-(p : ℤ)) rfl).hom ≫
+        (liftScalars.{uA, w} A).map (K.d p q) ≫
+        (liftedCochainXIso.{uA, w} A K q (-(q : ℤ)) rfl).inv :=
   extend_d_eq _ ComplexShape.embeddingDownNat rfl rfl
 
 private lemma liftedTensorXMap_d₁
-    (K L : ChainComplex (ModuleCat.{max uR uA v} A) ℕ) (p q n : ℕ) :
-    mapBifunctor.d₁ (liftedCochain.{uR, uA, v} A K) (liftedCochain.{uR, uA, v} A L)
+    (K L : ChainComplex (ModuleCat.{max uA w} A) ℕ) (p q n : ℕ) :
+    mapBifunctor.d₁ (liftedCochain.{uA, w} A K) (liftedCochain.{uA, w} A L)
         (curriedTensor _) (ComplexShape.up ℤ) (-(p : ℤ)) (-(q : ℤ)) (-(n : ℤ)) ≫
-        liftedTensorXMap.{uR, uA, v} K L (-(n : ℤ)) =
-      ((liftedCochainXIso.{uR, uA, v} A K p (-(p : ℤ)) rfl).hom ⊗ₘ
-        (liftedCochainXIso.{uR, uA, v} A L q (-(q : ℤ)) rfl).hom) ≫
-        liftScalarsTensorMap.{uR, uA, v} A (K.X p) (L.X q) ≫
-        (liftScalars.{uR, uA, v} A).map
-          (mapBifunctor.d₁ K L (ModuleCat.moduleTensorLarge.{uA, max uR v} A)
+        liftedTensorXMap.{uA, w} K L (-(n : ℤ)) =
+      ((liftedCochainXIso.{uA, w} A K p (-(p : ℤ)) rfl).hom ⊗ₘ
+        (liftedCochainXIso.{uA, w} A L q (-(q : ℤ)) rfl).hom) ≫
+        liftScalarsTensorMap.{uA, w} A (K.X p) (L.X q) ≫
+        (liftScalars.{uA, w} A).map
+          (mapBifunctor.d₁ K L (ModuleCat.moduleTensorLarge.{uA, w} A)
             (ComplexShape.down ℕ) p q n) ≫
-        (liftedCochainXIso.{uR, uA, v} A (chainTensor.{uR, uA, v} K L)
+        (liftedCochainXIso.{uA, w} A (chainTensor.{uA, w} K L)
           n (-(n : ℤ)) rfl).inv := by
   cases p with
   | zero =>
-    try simp only [Nat.cast_zero, neg_zero]
-    have hz : (liftedCochain.{uR, uA, v} A K).d 0 1 = 0 :=
-      (liftedCochain_isZero_X.{uR, uA, v} K 1 (by rintro ⟨n, hn⟩; omega)).eq_of_tgt _ _
+    have hz : (liftedCochain.{uA, w} A K).d 0 1 = 0 :=
+      (liftedCochain_isZero_X.{uA, w} K 1 (by rintro ⟨n, hn⟩; omega)).eq_of_tgt _ _
     erw [mapBifunctor.d₁_eq_zero K L _ _ 0 q n (by simp),
-      mapBifunctor.d₁_eq' (liftedCochain.{uR, uA, v} A K)
-        (liftedCochain.{uR, uA, v} A L) _ _ (show (ComplexShape.up ℤ).Rel 0 1 by decide)]
+      mapBifunctor.d₁_eq' (liftedCochain.{uA, w} A K)
+        (liftedCochain.{uA, w} A L) _ _ (show (ComplexShape.up ℤ).Rel 0 1 by decide)]
     simp [hz]
   | succ p =>
     have hp : (ComplexShape.down ℕ).Rel (p + 1) p := by simp
     have hp' : (ComplexShape.up ℤ).Rel (-((p + 1 : ℕ) : ℤ)) (-(p : ℤ)) := by
-      show -((p + 1 : ℕ) : ℤ) + 1 = -(p : ℤ); omega
+      change -((p + 1 : ℕ) : ℤ) + 1 = -(p : ℤ); omega
     by_cases h : p + q = n
     · rw [mapBifunctor.d₁_eq _ _ _ _ hp' _ _ (by change -(p : ℤ) + -(q : ℤ) = -(n : ℤ); omega),
         mapBifunctor.d₁_eq _ _ _ _ hp _ _ h]
@@ -438,45 +435,44 @@ private lemma liftedTensorXMap_d₁
         show ComplexShape.ε₁ (ComplexShape.down ℕ) (ComplexShape.down ℕ)
           (ComplexShape.down ℕ) (p + 1, q) = 1 from rfl,
         one_smul, Functor.map_comp, Category.assoc]
-      rw [ι_liftedTensorXMap.{uR, uA, v} K L p q n h]
-      rw [liftedCochain_d_eq.{uR, uA, v} K (p + 1) p]
-      rw [← reassoc_of% (liftScalarsTensorMap_naturality_left.{uR, uA, v}
+      rw [ι_liftedTensorXMap.{uA, w} K L p q n h]
+      rw [liftedCochain_d_eq.{uA, w} K (p + 1) p]
+      rw [← reassoc_of% (liftScalarsTensorMap_naturality_left.{uA, w}
         (K.d (p + 1) p) (L.X q))]
       simp only [curriedTensor_map_app, whiskerRight_comp_tensorHom_assoc,
         tensorHom_comp_whiskerRight_assoc, Category.assoc, Iso.inv_hom_id, Category.comp_id]
     · rw [mapBifunctor.d₁_eq_zero' _ _ _ _ hp' _ _ (by
-          show -(p : ℤ) + -(q : ℤ) ≠ -(n : ℤ); omega),
+          change -(p : ℤ) + -(q : ℤ) ≠ -(n : ℤ); omega),
         mapBifunctor.d₁_eq_zero' _ _ _ _ hp _ _ h]
       simp
 
 
 private lemma liftedTensorXMap_d₂
-    (K L : ChainComplex (ModuleCat.{max uR uA v} A) ℕ) (p q n : ℕ) :
-    mapBifunctor.d₂ (liftedCochain.{uR, uA, v} A K) (liftedCochain.{uR, uA, v} A L)
+    (K L : ChainComplex (ModuleCat.{max uA w} A) ℕ) (p q n : ℕ) :
+    mapBifunctor.d₂ (liftedCochain.{uA, w} A K) (liftedCochain.{uA, w} A L)
         (curriedTensor _) (ComplexShape.up ℤ) (-(p : ℤ)) (-(q : ℤ)) (-(n : ℤ)) ≫
-        liftedTensorXMap.{uR, uA, v} K L (-(n : ℤ)) =
-      ((liftedCochainXIso.{uR, uA, v} A K p (-(p : ℤ)) rfl).hom ⊗ₘ
-        (liftedCochainXIso.{uR, uA, v} A L q (-(q : ℤ)) rfl).hom) ≫
-        liftScalarsTensorMap.{uR, uA, v} A (K.X p) (L.X q) ≫
-        (liftScalars.{uR, uA, v} A).map
-          (mapBifunctor.d₂ K L (ModuleCat.moduleTensorLarge.{uA, max uR v} A)
+        liftedTensorXMap.{uA, w} K L (-(n : ℤ)) =
+      ((liftedCochainXIso.{uA, w} A K p (-(p : ℤ)) rfl).hom ⊗ₘ
+        (liftedCochainXIso.{uA, w} A L q (-(q : ℤ)) rfl).hom) ≫
+        liftScalarsTensorMap.{uA, w} A (K.X p) (L.X q) ≫
+        (liftScalars.{uA, w} A).map
+          (mapBifunctor.d₂ K L (ModuleCat.moduleTensorLarge.{uA, w} A)
             (ComplexShape.down ℕ) p q n) ≫
-        (liftedCochainXIso.{uR, uA, v} A (chainTensor.{uR, uA, v} K L)
+        (liftedCochainXIso.{uA, w} A (chainTensor.{uA, w} K L)
           n (-(n : ℤ)) rfl).inv := by
   cases q with
   | zero =>
-    try simp only [Nat.cast_zero, neg_zero]
-    have hz : (liftedCochain.{uR, uA, v} A L).d 0 1 = 0 :=
-      (liftedCochain_isZero_X.{uR, uA, v} L 1 (by rintro ⟨n, hn⟩; omega)).eq_of_tgt _ _
+    have hz : (liftedCochain.{uA, w} A L).d 0 1 = 0 :=
+      (liftedCochain_isZero_X.{uA, w} L 1 (by rintro ⟨n, hn⟩; omega)).eq_of_tgt _ _
     erw [mapBifunctor.d₂_eq_zero K L _ _ p 0 n (by simp),
-      mapBifunctor.d₂_eq' (liftedCochain.{uR, uA, v} A K)
-        (liftedCochain.{uR, uA, v} A L) _ _ (-(p : ℤ))
+      mapBifunctor.d₂_eq' (liftedCochain.{uA, w} A K)
+        (liftedCochain.{uA, w} A L) _ _ (-(p : ℤ))
         (show (ComplexShape.up ℤ).Rel 0 1 by decide)]
     simp [hz]
   | succ q =>
     have hq : (ComplexShape.down ℕ).Rel (q + 1) q := by simp
     have hq' : (ComplexShape.up ℤ).Rel (-((q + 1 : ℕ) : ℤ)) (-(q : ℤ)) := by
-      show -((q + 1 : ℕ) : ℤ) + 1 = -(q : ℤ); omega
+      change -((q + 1 : ℕ) : ℤ) + 1 = -(q : ℤ); omega
     by_cases h : p + q = n
     · rw [mapBifunctor.d₂_eq _ _ _ _ _ hq' _ (by change -(p : ℤ) + -(q : ℤ) = -(n : ℤ); omega),
         mapBifunctor.d₂_eq _ _ _ _ _ hq _ h]
@@ -484,30 +480,30 @@ private lemma liftedTensorXMap_d₂
           (ComplexShape.up ℤ) (-(p : ℤ), -((q + 1 : ℕ) : ℤ)) =
           ComplexShape.ε₂ (ComplexShape.down ℕ) (ComplexShape.down ℕ)
             (ComplexShape.down ℕ) (p, q + 1) := by
-        show (-1 : ℤˣ) ^ (-(p : ℤ)) = (-1 : ℤˣ) ^ p
+        change (-1 : ℤˣ) ^ (-(p : ℤ)) = (-1 : ℤˣ) ^ p
         simp
       rw [hs]
       simp only [Linear.units_smul_comp, Functor.map_units_smul, Linear.comp_units_smul,
         Functor.map_comp, Category.assoc]
       congr 1
-      rw [ι_liftedTensorXMap.{uR, uA, v} K L p q n h]
-      rw [liftedCochain_d_eq.{uR, uA, v} L (q + 1) q]
-      rw [← reassoc_of% (liftScalarsTensorMap_naturality_right.{uR, uA, v}
+      rw [ι_liftedTensorXMap.{uA, w} K L p q n h]
+      rw [liftedCochain_d_eq.{uA, w} L (q + 1) q]
+      rw [← reassoc_of% (liftScalarsTensorMap_naturality_right.{uA, w}
         (K.X p) (L.d (q + 1) q))]
       simp only [curriedTensor_obj_map, whiskerLeft_comp_tensorHom_assoc,
         tensorHom_comp_whiskerLeft_assoc, Category.assoc, Iso.inv_hom_id, Category.comp_id]
     · rw [mapBifunctor.d₂_eq_zero' _ _ _ _ _ hq' _ (by
-          show -(p : ℤ) + -(q : ℤ) ≠ -(n : ℤ); omega),
+          change -(p : ℤ) + -(q : ℤ) ≠ -(n : ℤ); omega),
         mapBifunctor.d₂_eq_zero' _ _ _ _ _ hq _ h]
       simp
 
 private lemma liftedTensorXMap_comm
-    (K L : ChainComplex (ModuleCat.{max uR uA v} A) ℕ) (i j : ℤ)
+    (K L : ChainComplex (ModuleCat.{max uA w} A) ℕ) (i j : ℤ)
     (h : (ComplexShape.up ℤ).Rel i j) :
-    liftedTensorXMap.{uR, uA, v} K L i ≫
-        (liftedCochain.{uR, uA, v} A (chainTensor.{uR, uA, v} K L)).d i j =
-      (liftedCochain.{uR, uA, v} A K ⊗ liftedCochain.{uR, uA, v} A L).d i j ≫
-        liftedTensorXMap.{uR, uA, v} K L j := by
+    liftedTensorXMap.{uA, w} K L i ≫
+        (liftedCochain.{uA, w} A (chainTensor.{uA, w} K L)).d i j =
+      (liftedCochain.{uA, w} A K ⊗ liftedCochain.{uA, w} A L).d i j ≫
+        liftedTensorXMap.{uA, w} K L j := by
   by_cases hi : ∃ k : ℕ, -(k : ℤ) = i
   · obtain ⟨k, rfl⟩ := hi
     cases k with
@@ -515,38 +511,38 @@ private lemma liftedTensorXMap_comm
       have hj : j = 1 := by change -(0 : ℤ) + 1 = j at h; omega
       clear h
       subst j
-      exact (liftedCochain_isZero_X.{uR, uA, v} (chainTensor.{uR, uA, v} K L) 1
+      exact (liftedCochain_isZero_X.{uA, w} (chainTensor.{uA, w} K L) 1
         (by rintro ⟨n, hn⟩; omega)).eq_of_tgt _ _
     | succ k =>
       have hj : j = -(k : ℤ) := by change -((k + 1 : ℕ) : ℤ) + 1 = j at h; omega
       clear h
       subst j
-      apply liftedTensor_hom_ext.{uR, uA, v} K L (-(k + 1 : ℕ))
+      apply liftedTensor_hom_ext.{uA, w} K L (-(k + 1 : ℕ))
       intro p q hpq'
       have hpq : p + q = k + 1 := by omega
-      rw [← Category.assoc, ι_liftedTensorXMap.{uR, uA, v} K L p q (k + 1) hpq]
-      rw [liftedCochain_d_eq.{uR, uA, v} (chainTensor.{uR, uA, v} K L) (k + 1) k]
+      rw [← Category.assoc, ι_liftedTensorXMap.{uA, w} K L p q (k + 1) hpq]
+      rw [liftedCochain_d_eq.{uA, w} (chainTensor.{uA, w} K L) (k + 1) k]
       simp only [Category.assoc, Iso.inv_hom_id_assoc]
       rw [← Functor.map_comp_assoc, mapBifunctor.d_eq]
-      erw [mapBifunctor.d_eq (liftedCochain.{uR, uA, v} A K)
-        (liftedCochain.{uR, uA, v} A L) (curriedTensor _) (ComplexShape.up ℤ)]
+      erw [mapBifunctor.d_eq (liftedCochain.{uA, w} A K)
+        (liftedCochain.{uA, w} A L) (curriedTensor _) (ComplexShape.up ℤ)]
       simp only [Preadditive.comp_add, Preadditive.add_comp, ιTensorObj,
         mapBifunctor.ι_D₁, mapBifunctor.ι_D₂, mapBifunctor.ι_D₁_assoc,
         mapBifunctor.ι_D₂_assoc, Functor.map_add]
-      rw [liftedTensorXMap_d₁.{uR, uA, v}, liftedTensorXMap_d₂.{uR, uA, v}]
-  · exact (liftedTensor_isZero_X.{uR, uA, v} K L i hi).eq_of_src _ _
+      rw [liftedTensorXMap_d₁.{uA, w}, liftedTensorXMap_d₂.{uA, w}]
+  · exact (liftedTensor_isZero_X.{uA, w} K L i hi).eq_of_src _ _
 
 private noncomputable def liftedComparison
-    (K L : ChainComplex (ModuleCat.{max uR uA v} A) ℕ) :
-    LiftedTensorComparison.{uR, uA, v} A K L := by
-  haveI (i : ℤ) : IsIso (liftedTensorXMap.{uR, uA, v} K L i) :=
-    isIso_liftedTensorXMap.{uR, uA, v} K L i
+    (K L : ChainComplex (ModuleCat.{max uA w} A) ℕ) :
+    LiftedTensorComparison.{uA, w} A K L := by
+  haveI (i : ℤ) : IsIso (liftedTensorXMap.{uA, w} K L i) :=
+    isIso_liftedTensorXMap.{uA, w} K L i
   refine ⟨HomologicalComplex.Hom.isoOfComponents
-    (fun i ↦ asIso (liftedTensorXMap.{uR, uA, v} K L i))
-    (liftedTensorXMap_comm.{uR, uA, v} K L), ?_⟩
+    (fun i ↦ asIso (liftedTensorXMap.{uA, w} K L i))
+    (liftedTensorXMap_comm.{uA, w} K L), ?_⟩
   intro p q k h
-  change ιTensorObj _ _ _ _ _ _ ≫ liftedTensorXMap.{uR, uA, v} K L (-(k : ℤ)) ≫ _ = _
-  rw [reassoc_of% (ι_liftedTensorXMap.{uR, uA, v} K L p q k h)]
+  change ιTensorObj _ _ _ _ _ _ ≫ liftedTensorXMap.{uA, w} K L (-(k : ℤ)) ≫ _ = _
+  rw [reassoc_of% (ι_liftedTensorXMap.{uA, w} K L p q k h)]
   simp only [Iso.inv_hom_id, Category.comp_id]
 
 
@@ -555,22 +551,22 @@ section LiftedCycles
 variable {A : Type uA} [CommRing A]
 
 private def liftedCochainCyclesIso
-    (K : ChainComplex (ModuleCat.{max uR uA v} A) ℕ) (n : ℕ) (i : ℤ)
+    (K : ChainComplex (ModuleCat.{max uA w} A) ℕ) (n : ℕ) (i : ℤ)
     (h : -(n : ℤ) = i) :
-    (liftedCochain.{uR, uA, v} A K).cycles i ≅
-      (liftScalars.{uR, uA, v} A).obj (K.cycles n) := by
-  have := isEquivalence_liftScalars.{uR, uA, v} A
-  exact (((liftScalars.{uR, uA, v} A).mapHomologicalComplex
+    (liftedCochain.{uA, w} A K).cycles i ≅
+      (liftScalars.{uA, w} A).obj (K.cycles n) := by
+  have := isEquivalence_liftScalars.{uA, w} A
+  exact (((liftScalars.{uA, w} A).mapHomologicalComplex
       (ComplexShape.down ℕ)).obj K).extendCyclesIso ComplexShape.embeddingDownNat h ≪≫
-    (K.sc n).mapCyclesIso (liftScalars.{uR, uA, v} A)
+    (K.sc n).mapCyclesIso (liftScalars.{uA, w} A)
 
 private lemma liftedCochainCyclesIso_hom_iCycles
-    (K : ChainComplex (ModuleCat.{max uR uA v} A) ℕ) (n : ℕ) (i : ℤ)
+    (K : ChainComplex (ModuleCat.{max uA w} A) ℕ) (n : ℕ) (i : ℤ)
     (h : -(n : ℤ) = i) :
-    (liftedCochainCyclesIso.{uR, uA, v} K n i h).hom ≫
-        (liftScalars.{uR, uA, v} A).map (K.iCycles n) =
-      (liftedCochain.{uR, uA, v} A K).iCycles i ≫
-        (liftedCochainXIso.{uR, uA, v} A K n i h).hom := by
+    (liftedCochainCyclesIso.{uA, w} K n i h).hom ≫
+        (liftScalars.{uA, w} A).map (K.iCycles n) =
+      (liftedCochain.{uA, w} A K).iCycles i ≫
+        (liftedCochainXIso.{uA, w} A K n i h).hom := by
   dsimp only [liftedCochainCyclesIso, Iso.trans_hom]
   rw [Category.assoc]
   erw [ShortComplex.mapCyclesIso_hom_iCycles]
@@ -586,7 +582,7 @@ private lemma homologyπ_mapHomologyIso_hom
   simp only [Iso.trans_hom, Functor.mapIso_hom, Iso.symm_hom, Category.assoc]
   rw [reassoc_of% (h.map F).homologyπ_comp_homologyIso_hom]
   congr 1
-  show F.map h.π ≫ F.map h.homologyIso.inv =
+  change F.map h.π ≫ F.map h.homologyIso.inv =
     F.map h.cyclesIso.inv ≫ F.map S.homologyπ
   rw [← F.map_comp, ← F.map_comp]
   congr 1
@@ -595,17 +591,17 @@ private lemma homologyπ_mapHomologyIso_hom
   simp
 
 private lemma homologyπ_liftedCochainHomologyIso_hom
-    (K : ChainComplex (ModuleCat.{max uR uA v} A) ℕ) (n : ℕ) (i : ℤ)
+    (K : ChainComplex (ModuleCat.{max uA w} A) ℕ) (n : ℕ) (i : ℤ)
     (h : -(n : ℤ) = i) :
-    (liftedCochain.{uR, uA, v} A K).homologyπ i ≫
-        (liftedCochainHomologyIso.{uR, uA, v} A K n i h).hom =
-      (liftedCochainCyclesIso.{uR, uA, v} K n i h).hom ≫
-        (liftScalars.{uR, uA, v} A).map (K.homologyπ n) := by
+    (liftedCochain.{uA, w} A K).homologyπ i ≫
+        (liftedCochainHomologyIso.{uA, w} A K n i h).hom =
+      (liftedCochainCyclesIso.{uA, w} K n i h).hom ≫
+        (liftScalars.{uA, w} A).map (K.homologyπ n) := by
   dsimp only [liftedCochainHomologyIso, liftedCochainCyclesIso, Iso.trans_hom]
   erw [homologyπ_extendHomologyIso_hom_assoc]
   simp only [Category.assoc]
   congr 1
-  exact homologyπ_mapHomologyIso_hom (K.sc n) (liftScalars.{uR, uA, v} A)
+  exact homologyπ_mapHomologyIso_hom (K.sc n) (liftScalars.{uA, w} A)
 
 end LiftedCycles
 
@@ -614,26 +610,26 @@ attribute [local instance] HasDerivedCategory.standard
 variable {A : Type uA} [CommRing A]
 
 private lemma liftedCochain_isKProjective
-    (K : ChainComplex (ModuleCat.{max uR uA v} A) ℕ)
-    [∀ n, Projective (K.X n)] : (liftedCochain.{uR, uA, v} A K).IsKProjective := by
-  have := projective_liftScalars_mapHomologicalComplex_X.{uR, uA, v} K
-  show CochainComplex.IsKProjective
-    ((((liftScalars.{uR, uA, v} A).mapHomologicalComplex
+    (K : ChainComplex (ModuleCat.{max uA w} A) ℕ)
+    [∀ n, Projective (K.X n)] : (liftedCochain.{uA, w} A K).IsKProjective := by
+  have := projective_liftScalars_mapHomologicalComplex_X.{uA, w} K
+  change CochainComplex.IsKProjective
+    ((((liftScalars.{uA, w} A).mapHomologicalComplex
       (ComplexShape.down ℕ)).obj K).extend ComplexShape.embeddingDownNat)
   infer_instance
 
 private lemma liftedComparison_ι_hom
-    {K L : ChainComplex (ModuleCat.{max uR uA v} A) ℕ}
-    (t : LiftedTensorComparison.{uR, uA, v} A K L) (n m : ℕ) (i j k : ℤ)
+    {K L : ChainComplex (ModuleCat.{max uA w} A) ℕ}
+    (t : LiftedTensorComparison.{uA, w} A K L) (n m : ℕ) (i j k : ℤ)
     (hi : -(n : ℤ) = i) (hj : -(m : ℤ) = j) (hk : -((n + m : ℕ) : ℤ) = k) :
-    ιTensorObj (liftedCochain.{uR, uA, v} A K) (liftedCochain.{uR, uA, v} A L)
+    ιTensorObj (liftedCochain.{uA, w} A K) (liftedCochain.{uA, w} A L)
         i j k (by omega) ≫ t.iso.hom.f k ≫
-        (liftedCochainXIso.{uR, uA, v} A (chainTensor.{uR, uA, v} K L) (n + m) k hk).hom =
-      ((liftedCochainXIso.{uR, uA, v} A K n i hi).hom ⊗ₘ
-        (liftedCochainXIso.{uR, uA, v} A L m j hj).hom) ≫
-      liftScalarsTensorMap.{uR, uA, v} A (K.X n) (L.X m) ≫
-      (liftScalars.{uR, uA, v} A).map
-        (ιMapBifunctor K L (ModuleCat.moduleTensorLarge.{uA, max uR v} A)
+        (liftedCochainXIso.{uA, w} A (chainTensor.{uA, w} K L) (n + m) k hk).hom =
+      ((liftedCochainXIso.{uA, w} A K n i hi).hom ⊗ₘ
+        (liftedCochainXIso.{uA, w} A L m j hj).hom) ≫
+      liftScalarsTensorMap.{uA, w} A (K.X n) (L.X m) ≫
+      (liftScalars.{uA, w} A).map
+        (ιMapBifunctor K L (ModuleCat.moduleTensorLarge.{uA, w} A)
           (ComplexShape.down ℕ) n m (n + m) rfl) := by
   subst i
   subst j
@@ -643,49 +639,49 @@ private lemma liftedComparison_ι_hom
 public section
 
 lemma chainHomologyProduct_agreesWith068H
-    {K L : ChainComplex (ModuleCat.{max uR uA v} A) ℕ}
+    {K L : ChainComplex (ModuleCat.{max uA w} A) ℕ}
     [∀ n, Projective (K.X n)] [∀ n, Projective (L.X n)] {n m : ℕ}
-    (c : ChainHomologyProduct.{uR, uA, v} A K L n m) : c.AgreesWith068H := by
-  let B := ULift.{max uR v} A
-  let F := liftScalars.{uR, uA, v} A
-  let P := liftedCochain.{uR, uA, v} A K
-  let Q := liftedCochain.{uR, uA, v} A L
-  let V := chainTensor.{uR, uA, v} K L
-  let W := liftedCochain.{uR, uA, v} A V
+    (c : ChainHomologyProduct.{uA, w} A K L n m) : c.AgreesWith068H := by
+  let B := ULift.{w} A
+  let F := liftScalars.{uA, w} A
+  let P := liftedCochain.{uA, w} A K
+  let Q := liftedCochain.{uA, w} A L
+  let V := chainTensor.{uA, w} K L
+  let W := liftedCochain.{uA, w} A V
   let i := -(n : ℤ)
   let j := -(m : ℤ)
   let k := i + j
   have hk : -((n + m : ℕ) : ℤ) = k := by dsimp [k, i, j]; omega
-  let t := liftedComparison.{uR, uA, v} K L
-  have hP := liftedCochain_kFlat.{uR, uA, v} K
-  have hQ := liftedCochain_kFlat.{uR, uA, v} L
-  have : P.IsKProjective := liftedCochain_isKProjective.{uR, uA, v} K
-  have : Q.IsKProjective := liftedCochain_isKProjective.{uR, uA, v} L
+  let t := liftedComparison.{uA, w} K L
+  have hP := liftedCochain_kFlat.{uA, w} K
+  have hQ := liftedCochain_kFlat.{uA, w} L
+  have : P.IsKProjective := liftedCochain_isKProjective.{uA, w} K
+  have : Q.IsKProjective := liftedCochain_isKProjective.{uA, w} L
   obtain ⟨z, hz, hπ⟩ := c.maps_cycles
   let zc : P.cycles i ⊗ Q.cycles j ⟶ W.cycles k :=
-    ((liftedCochainCyclesIso.{uR, uA, v} K n i rfl).hom ⊗ₘ
-      (liftedCochainCyclesIso.{uR, uA, v} L m j rfl).hom) ≫
-      liftScalarsTensorMap.{uR, uA, v} A (K.cycles n) (L.cycles m) ≫
-      F.map z ≫ (liftedCochainCyclesIso.{uR, uA, v} V (n + m) k hk).inv
+    ((liftedCochainCyclesIso.{uA, w} K n i rfl).hom ⊗ₘ
+      (liftedCochainCyclesIso.{uA, w} L m j rfl).hom) ≫
+      liftScalarsTensorMap.{uA, w} A (K.cycles n) (L.cycles m) ≫
+      F.map z ≫ (liftedCochainCyclesIso.{uA, w} V (n + m) k hk).inv
   have hc : zc ≫ W.iCycles k =
       (P.iCycles i ⊗ₘ Q.iCycles j) ≫ ιTensorObj P Q i j k rfl ≫ t.iso.hom.f k := by
-    rw [← cancel_mono (liftedCochainXIso.{uR, uA, v} A V (n + m) k hk).hom]
+    rw [← cancel_mono (liftedCochainXIso.{uA, w} A V (n + m) k hk).hom]
     have ht : ιTensorObj P Q i j k rfl ≫ t.iso.hom.f k ≫
-        (liftedCochainXIso.{uR, uA, v} A V (n + m) k hk).hom =
-      ((liftedCochainXIso.{uR, uA, v} A K n i rfl).hom ⊗ₘ
-        (liftedCochainXIso.{uR, uA, v} A L m j rfl).hom) ≫
-      liftScalarsTensorMap.{uR, uA, v} A (K.X n) (L.X m) ≫
-      F.map (ιMapBifunctor K L (ModuleCat.moduleTensorLarge.{uA, max uR v} A)
+        (liftedCochainXIso.{uA, w} A V (n + m) k hk).hom =
+      ((liftedCochainXIso.{uA, w} A K n i rfl).hom ⊗ₘ
+        (liftedCochainXIso.{uA, w} A L m j rfl).hom) ≫
+      liftScalarsTensorMap.{uA, w} A (K.X n) (L.X m) ≫
+      F.map (ιMapBifunctor K L (ModuleCat.moduleTensorLarge.{uA, w} A)
         (ComplexShape.down ℕ) n m (n + m) rfl) :=
-      liftedComparison_ι_hom.{uR, uA, v} t n m i j k rfl rfl hk
+      liftedComparison_ι_hom.{uA, w} t n m i j k rfl rfl hk
     dsimp only [zc]
     simp only [Category.assoc]
-    rw [ht, ← liftedCochainCyclesIso_hom_iCycles.{uR, uA, v} V (n + m) k hk,
+    rw [ht, ← liftedCochainCyclesIso_hom_iCycles.{uA, w} V (n + m) k hk,
       Iso.inv_hom_id_assoc, ← F.map_comp, hz, F.map_comp]
-    rw [← reassoc_of% (liftScalarsTensorMap_naturality.{uR, uA, v} (K.iCycles n) (L.iCycles m))]
+    rw [← reassoc_of% (liftScalarsTensorMap_naturality.{uA, w} (K.iCycles n) (L.iCycles m))]
     simp only [tensorHom_comp_tensorHom_assoc]
-    rw [liftedCochainCyclesIso_hom_iCycles.{uR, uA, v},
-      liftedCochainCyclesIso_hom_iCycles.{uR, uA, v}]
+    rw [liftedCochainCyclesIso_hom_iCycles.{uA, w},
+      liftedCochainCyclesIso_hom_iCycles.{uA, w}]
   let z₀ : (P.cycles i ⊗ Q.cycles j : ModuleCat B) ⟶
       (P ⊗ Q : CochainComplex (ModuleCat B) ℤ).cycles k :=
     zc ≫ cyclesMap t.iso.inv k
@@ -704,28 +700,28 @@ lemma chainHomologyProduct_agreesWith068H
       ((ModuleCat.epi_iff_surjective (P.homologyπ i)).1 inferInstance)
       ((ModuleCat.epi_iff_surjective (Q.homologyπ j)).1 inferInstance)
   rw [← cancel_epi (P.homologyπ i ⊗ₘ Q.homologyπ j)]
-  show (P.homologyπ i ⊗ₘ Q.homologyπ j) ≫
-      ((liftedCochainHomologyIso.{uR, uA, v} A K n i rfl).hom ⊗ₘ
-        (liftedCochainHomologyIso.{uR, uA, v} A L m j rfl).hom) ≫
-      liftScalarsTensorMap.{uR, uA, v} A (K.homology n) (L.homology m) ≫ F.map c.map =
+  change (P.homologyπ i ⊗ₘ Q.homologyπ j) ≫
+      ((liftedCochainHomologyIso.{uA, w} A K n i rfl).hom ⊗ₘ
+        (liftedCochainHomologyIso.{uA, w} A L m j rfl).hom) ≫
+      liftScalarsTensorMap.{uA, w} A (K.homology n) (L.homology m) ≫ F.map c.map =
     (P.homologyπ i ⊗ₘ Q.homologyπ j) ≫ _
   rw [reassoc_of% hpair]
-  show _ = z₀ ≫ (P ⊗ Q : CochainComplex (ModuleCat B) ℤ).homologyπ k ≫ homologyMap t.iso.hom k ≫
-    (liftedCochainHomologyIso.{uR, uA, v} A V (n + m) k hk).hom
+  change _ = z₀ ≫ (P ⊗ Q : CochainComplex (ModuleCat B) ℤ).homologyπ k ≫ homologyMap t.iso.hom k ≫
+    (liftedCochainHomologyIso.{uA, w} A V (n + m) k hk).hom
   rw [homologyπ_naturality_assoc]
   dsimp only [z₀, zc]
   simp only [Category.assoc]
   rw [← cyclesMap_comp_assoc, Iso.inv_hom_id]
   rw [cyclesMap_id, Category.id_comp]
-  rw [homologyπ_liftedCochainHomologyIso_hom.{uR, uA, v}]
+  rw [homologyπ_liftedCochainHomologyIso_hom.{uA, w}]
   dsimp only [V, F]
   simp only [Iso.inv_hom_id_assoc]
   rw [← Functor.map_comp, ← hπ, Functor.map_comp]
   rw [tensorHom_comp_tensorHom_assoc,
-    homologyπ_liftedCochainHomologyIso_hom.{uR, uA, v},
-    homologyπ_liftedCochainHomologyIso_hom.{uR, uA, v},
+    homologyπ_liftedCochainHomologyIso_hom.{uA, w},
+    homologyπ_liftedCochainHomologyIso_hom.{uA, w},
     ← tensorHom_comp_tensorHom_assoc]
-  rw [reassoc_of% (liftScalarsTensorMap_naturality.{uR, uA, v} (K.homologyπ n) (L.homologyπ m))]
+  rw [reassoc_of% (liftScalarsTensorMap_naturality.{uA, w} (K.homologyπ n) (L.homologyπ m))]
 
 end
 

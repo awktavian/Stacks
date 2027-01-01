@@ -9,6 +9,7 @@ public import Mathlib.Algebra.Homology.DerivedCategory.KProjective
 public import Mathlib.Algebra.Homology.DerivedCategory.TStructure
 public import Mathlib.Algebra.Homology.HomotopyCategory.HomComplexSingle
 public import Mathlib.CategoryTheory.Abelian.Projective.Dimension
+public import Mathlib.CategoryTheory.ObjectProperty.ClosureShift
 public import Mathlib.CategoryTheory.Triangulated.Generators
 public import Mathlib.CategoryTheory.Triangulated.Pretriangulated
 public import Mathlib.CategoryTheory.Triangulated.Subcategory
@@ -142,7 +143,7 @@ private lemma chainMap_from_single_eq_zero
           HomologicalComplex.cyclesMap f p := by
       apply (cancel_mono (L.iCycles p)).1
       rw [L.liftCycles_i, Category.assoc, HomologicalComplex.cyclesMap_i]
-      show eX.inv ≫ f.f p =
+      change eX.inv ≫ f.f p =
         ((HomologicalComplex.singleObjCyclesSelfIso
           (ComplexShape.up ℤ) p (ModuleCat.of R R)).inv ≫
           ((HomologicalComplex.single (ModuleCat R) (ComplexShape.up ℤ) p).obj
@@ -158,7 +159,7 @@ private lemma chainMap_from_single_eq_zero
   let g : ModuleCat.of R R ⟶ L.X (p - 1) := hS.liftFromProjective z hz
   have hg : g ≫ L.d (p - 1) p = α := by
     rw [← L.toCycles_i (p - 1) p, ← Category.assoc]
-    show (hS.liftFromProjective z hz ≫ S.f) ≫ L.iCycles p = _
+    change (hS.liftFromProjective z hz ≫ S.f) ≫ L.iCycles p = _
     rw [ShortComplex.Exact.liftFromProjective_comp]
     exact L.liftCycles_i _ _ _ _
   rw [HomotopyCategory.quotient_map_eq_zero_iff]
@@ -169,7 +170,7 @@ private lemma chainMap_from_single_eq_zero
       apply (CochainComplex.HomComplex.Cochain.fromSingleEquiv
         (show p + 0 = p by simp)).injective
       simp only [map_add]
-      show (CochainComplex.HomComplex.Cochain.fromSingleEquiv
+      change (CochainComplex.HomComplex.Cochain.fromSingleEquiv
         (show p + 0 = p by simp)) (CochainComplex.HomComplex.Cochain.ofHom f) =
           (CochainComplex.HomComplex.Cochain.fromSingleEquiv
             (show p + 0 = p by simp))
@@ -179,7 +180,7 @@ private lemma chainMap_from_single_eq_zero
       rw [CochainComplex.HomComplex.Cochain.δ_fromSingleMk g
         (show p + (-1 : ℤ) = p - 1 by omega) 0 p (by omega)]
       rw [CochainComplex.HomComplex.Cochain.fromSingleEquiv_fromSingleMk]
-      show eX.inv ≫ f.f p = g ≫ L.d (p - 1) p
+      change eX.inv ≫ f.f p = g ≫ L.d (p - 1) p
       exact hg.symm⟩⟩
 
 /-- A morphism in `D(R)` out of `R` placed in degree `p` which vanishes on degree-`p` cohomology
@@ -201,7 +202,7 @@ private lemma derived_single_map_eq_zero [HasDerivedCategory.{w} (ModuleCat.{u} 
   let K := (CochainComplex.singleFunctor (ModuleCat R) p).obj (ModuleCat.of R R)
   let : Projective (ModuleCat.of R R) := projective_R
   have (n : ℤ) : Projective (K.X n) := by
-    show Projective (((HomologicalComplex.single (ModuleCat R) (ComplexShape.up ℤ) p).obj
+    change Projective (((HomologicalComplex.single (ModuleCat R) (ComplexShape.up ℤ) p).obj
       (ModuleCat.of R R)).X n)
     infer_instance
   let : K.IsKProjective := CochainComplex.isKProjective_of_projective K p
@@ -220,7 +221,7 @@ private lemma derived_single_map_eq_zero [HasDerivedCategory.{w} (ModuleCat.{u} 
     simp only [← Category.assoc]
     rw [← e.hom.naturality φ]
     simp only [Category.assoc, Iso.hom_inv_id_app, Category.comp_id]
-    show DerivedCategory.Qh.map (q.map φ) = t
+    change DerivedCategory.Qh.map (q.map φ) = t
     rw [hφ, hg]
   have hφH : HomologicalComplex.homologyMap φ p = 0 := by
     apply (cancel_epi ((DerivedCategory.homologyFunctorFactors (ModuleCat R) p).hom.app K)).1
@@ -376,22 +377,22 @@ private theorem ghostComposite_of_mem_iter : ∀ (m : ℕ)
       have hH := homology_map_precomp_δ₀_eq_zero G.δ₀ h fun i hi j => hG (i + 1) (by omega) j
       have hH0 : H.hom = 0 := ih H hB hH
       have hG0 : G.hom = 0 := by
-        show G.map' 0 (m + 2) = 0
+        change G.map' 0 (m + 2) = 0
         rw [G.map'_comp 0 1 (m + 2), hh, G.map'_comp 1 2 (m + 2)]
         have hEq : (p ≫ h) ≫ (G.map' 1 2 ≫ G.map' 2 (m + 2)) =
             p ≫ H.hom := by
           have hHhom : H.hom = (h ≫ G.map' 1 2) ≫ G.map' 2 (m + 2) := by
-            show H.map' 0 (m + 1) = _
+            change H.map' 0 (m + 1) = _
             rw [H.map'_comp 0 1 (m + 1)]
             rfl
           rw [hHhom]
           simp only [Category.assoc]
           rfl
-        show (p ≫ h) ≫ (G.map' 1 2 ≫ G.map' 2 (m + 2)) = 0
+        change (p ≫ h) ≫ (G.map' 1 2 ≫ G.map' 2 (m + 2)) = 0
         rw [hEq, hH0, comp_zero]
         rfl
       have hF0 : r.r ≫ F.hom = 0 := by
-        show r.r ≫ F.map' 0 (m + 2) = 0
+        change r.r ≫ F.map' 0 (m + 2) = 0
         rw [F.map'_comp 0 1 (m + 2)]
         change (r.r ≫ F.map' 0 1) ≫ F.map' 1 (m + 2) = 0 at hG0
         simpa only [Category.assoc] using hG0
@@ -475,7 +476,7 @@ private lemma precomp_hom {n : ℕ} (F : ComposableArrows (DerivedCategory C) n)
     (F.precomp f).hom = f ≫ F.hom := by
   cases n with
   | zero =>
-    show f = f ≫ F.map (𝟙 _)
+    change f = f ≫ F.map (𝟙 _)
     rw [F.map_id, Category.comp_id]
   | succ n => rfl
 
@@ -488,7 +489,7 @@ private lemma IsGhostComposite.exists_composableArrows {n : ℕ}
   induction n generalizing X Y with
   | zero =>
     refine ⟨ComposableArrows.mk₀ X, Iso.refl X, f, ?_, fun i hi ↦ by omega⟩
-    show 𝟙 X ≫ 𝟙 X ≫ f = f
+    change 𝟙 X ≫ 𝟙 X ≫ f = f
     simp
   | succ n ih =>
     obtain ⟨Z, a, b, ha, hb, rfl⟩ := hf
@@ -498,7 +499,7 @@ private lemma IsGhostComposite.exists_composableArrows {n : ℕ}
     · intro i hi j
       cases i with
       | zero =>
-        show (DerivedCategory.homologyFunctor C j).map (a ≫ e.hom) = 0
+        change (DerivedCategory.homologyFunctor C j).map (a ≫ e.hom) = 0
         simp only [Functor.map_comp, ha j, zero_comp]
       | succ i => exact hF i (by omega) j
 
@@ -913,7 +914,7 @@ theorem iso_biproduct_truncations_of_cohomology_isZero [IsRegularRing R]
     dsimp [Am]
     exact t.isLE_shift A a 1 (k - d) (by dsimp [a]; omega)
   have hzero : T.mor₃ = 0 := by
-    show (t.truncGEδLE a (a + 1) rfl).app K = 0
+    change (t.truncGEδLE a (a + 1) rfl).app K = 0
     have hs := subsingleton_hom_of_isGE_of_isLE d hdim Gm Am k hGge hAle
     apply @Subsingleton.elim _ hs
   obtain ⟨e₁, -⟩ := Pretriangulated.exists_iso_binaryBiproduct_of_distTriang T hT hzero
@@ -925,7 +926,7 @@ theorem iso_biproduct_truncations_of_cohomology_isZero [IsRegularRing R]
   let eG : G ≅ (t.truncGE b).obj K :=
     asIso ((t.truncGEπ b).app G) ≪≫
       (asIso ((t.truncGE b).map ((t.truncGEπ (a + 1)).app K))).symm
-  show Nonempty (K ≅ A ⊞ (t.truncGE b).obj K)
+  change Nonempty (K ≅ A ⊞ (t.truncGE b).obj K)
   exact ⟨e₁ ≪≫ Limits.biprod.mapIso (Iso.refl A) eG⟩
 
 end Regular
@@ -1057,7 +1058,7 @@ private lemma exists_hom_single_epi_homology
     epi_comp' inferInstance hg
   have : Epi (H.map (DerivedCategory.Q.map g)) :=
     (epi_comp_iff_of_isIso _ eH.hom).mp (by
-      show Epi ((DerivedCategory.Q ⋙ DerivedCategory.homologyFunctor C n).map g ≫
+      change Epi ((DerivedCategory.Q ⋙ DerivedCategory.homologyFunctor C n).map g ≫
         (DerivedCategory.homologyFunctorFactors C n).hom.app P)
       rw [(DerivedCategory.homologyFunctorFactors C n).hom.naturality g]
       exact hcomp)
@@ -1096,30 +1097,30 @@ private lemma exists_finite_projective_homology_cover
   let H := DerivedCategory.homologyFunctor (ModuleCat.{u} R)
   have hcover (i : Finset.Icc a b) :
       ∃ (M : ModuleCat.{u} R), Module.Finite R M ∧ Projective M ∧
-        ∃ f : (DerivedCategory.singleFunctor (ModuleCat.{u} R) i.1).obj M ⟶ K,
-          Epi ((H i.1).map f) := by
-    have := hfin i.1
-    obtain ⟨m, p, hp⟩ := Module.Finite.exists_fin' R ((H i.1).obj K)
+        ∃ f : (DerivedCategory.singleFunctor (ModuleCat.{u} R) i.val).obj M ⟶ K,
+          Epi ((H i.val).map f) := by
+    have := hfin i.val
+    obtain ⟨m, p, hp⟩ := Module.Finite.exists_fin' R ((H i.val).obj K)
     let M := ModuleCat.of R (Fin m → R)
     have : Projective M := ModuleCat.projective_of_categoryTheory_projective M
-    let p' : M ⟶ (H i.1).obj K := ModuleCat.ofHom p
+    let p' : M ⟶ (H i.val).obj K := ModuleCat.ofHom p
     have : Epi p' := (ModuleCat.epi_iff_surjective _).mpr hp
-    obtain ⟨f, hf⟩ := exists_hom_single_epi_homology K M i.1 p'
+    obtain ⟨f, hf⟩ := exists_hom_single_epi_homology K M i.val p'
     exact ⟨M, inferInstance, inferInstance, f, hf⟩
   choose M hMfin hMproj f hf using hcover
   let F : Finset.Icc a b → DerivedCategory (ModuleCat.{u} R) := fun i =>
-    (DerivedCategory.singleFunctor (ModuleCat.{u} R) i.1).obj (M i)
+    (DerivedCategory.singleFunctor (ModuleCat.{u} R) i.val).obj (M i)
   let φ : (⨁ F) ⟶ K := biproduct.desc f
   refine ⟨⨁ F, φ, triangEnvelopeIter_zero_biproduct _ F (fun i => ?_), ?_, ?_⟩
   · have := hMfin i
     have := hMproj i
-    exact triangEnvelopeIter_zero_single_of_finite_of_projective (M i) i.1
+    exact triangEnvelopeIter_zero_single_of_finite_of_projective (M i) i.val
   · intro i
     by_cases hi : i ∈ Finset.Icc a b
     · have := hf ⟨i, hi⟩
       apply epi_of_epi_fac (f := (H i).map (biproduct.ι F ⟨i, hi⟩))
         (h := (H i).map (f ⟨i, hi⟩))
-      show (H i).map (biproduct.ι F ⟨i, hi⟩) ≫ (H i).map φ = _
+      change (H i).map (biproduct.ι F ⟨i, hi⟩) ≫ (H i).map φ = _
       simp only [← Functor.map_comp, φ, biproduct.ι_desc]
     · have hz : IsZero ((H i).obj K) := by
         simp only [Finset.mem_Icc, not_and_or, not_le] at hi
@@ -1130,7 +1131,7 @@ private lemma exists_finite_projective_homology_cover
   · intro i
     have hproj (j : Finset.Icc a b) : Projective ((H i).obj (F j)) := by
       have := hMproj j
-      exact projective_homology_single (M j) j.1 i
+      exact projective_homology_single (M j) j.val i
     apply Projective.of_iso ((H i).mapBiproduct F).symm
     refine ⟨fun p q _ => ?_⟩
     refine ⟨biproduct.desc (fun j => ?_), ?_⟩
@@ -1200,10 +1201,10 @@ private lemma triangEnvelopeIter_of_isPerfect_of_hasProjectiveDimensionLE_homolo
       apply (P.triangEnvelopeIter 0).prop_of_iso e.symm
       apply triangEnvelopeIter_zero_biproduct G
       intro i
-      have := hfin i.1
-      have : Projective ((H i.1).obj K) :=
-        (projective_iff_hasProjectiveDimensionLE_zero _).mpr (hpd i.1)
-      exact triangEnvelopeIter_zero_single_of_finite_of_projective _ i.1
+      have := hfin i.val
+      have : Projective ((H i.val).obj K) :=
+        (projective_iff_hasProjectiveDimensionLE_zero _).mpr (hpd i.val)
+      exact triangEnvelopeIter_zero_single_of_finite_of_projective _ i.val
   | succ d ih =>
       obtain ⟨⟨a, ha⟩, ⟨b, hb⟩, hfin⟩ :=
         bounded_and_finite_homology_of_isPerfect K hK

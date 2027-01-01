@@ -339,7 +339,8 @@ theorem isField_tensorProduct_and_isDVR_baseChange_of_totallyRamified
   have : Module.Free (A ⧸ IsLocalRing.maximalIdeal A)
       (A₁ ⧸ IsLocalRing.maximalIdeal A₁) := Module.Free.of_divisionRing _ _
   have hfmax : Module.finrank (A ⧸ IsLocalRing.maximalIdeal A)
-      (A₁ ⧸ IsLocalRing.maximalIdeal A₁) = 1 := by simpa using hf
+      (A₁ ⧸ IsLocalRing.maximalIdeal A₁) = 1 := by
+    simpa [Ideal.inertiaDeg_eq_of_isMaximal (IsLocalRing.maximalIdeal A)] using hf
   have hbij := Algebra.finrank_eq_one_iff_bijective_algebraMap.mp hfmax
   let er : (A ⧸ IsLocalRing.maximalIdeal A) ≃ₐ[A]
       (A₁ ⧸ IsLocalRing.maximalIdeal A₁) :=

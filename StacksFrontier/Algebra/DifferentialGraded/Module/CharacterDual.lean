@@ -291,7 +291,7 @@ theorem charSMul_mem_dualCarrier (M : LeftModule A) (a : A.Aᵐᵒᵖ) {l : Char
     rfl
   rw [key]
   exact Submodule.sum_mem _ (fun m _ =>
-    charSMul_mem_dualCarrier_of_mem M ((DirectSum.decompose A.grading a.unop) m).2 hl)
+    charSMul_mem_dualCarrier_of_mem M ((DirectSum.decompose A.grading a.unop) m).property hl)
 
 /-- The carrier of the graded dual, as a right `A`-submodule of the character module. -/
 def dualSub (M : LeftModule A) : Submodule A.Aᵐᵒᵖ (CharacterModule M.M) where
@@ -427,7 +427,7 @@ def dual (M : LeftModule A) : DifferentialGradedModule A where
 
 /-- A point of the graded dual `M^∨`, read as a character of `M`. -/
 def dualChar {M : LeftModule A} (x : (dual M).M) : CharacterModule M.M :=
-  (show ↥(dualSub M) from x).1
+  (show ↥(dualSub M) from x).val
 
 /-- A point of the dual is determined by the character underlying it. -/
 theorem dualChar_injective {M : LeftModule A} : Function.Injective (dualChar (M := M)) :=
@@ -435,7 +435,7 @@ theorem dualChar_injective {M : LeftModule A} : Function.Injective (dualChar (M 
 
 /-- The character underlying a point of the dual is a sum of homogeneous characters. -/
 theorem dualChar_mem {M : LeftModule A} (x : (dual M).M) : dualChar x ∈ dualCarrier M :=
-  (show ↥(dualSub M) from x).2
+  (show ↥(dualSub M) from x).property
 
 /-- The character underlying the zero of `M^∨` is the zero character. -/
 @[simp] theorem dualChar_zero {M : LeftModule A} : dualChar (0 : (dual M).M) = 0 := rfl
@@ -499,7 +499,7 @@ theorem dualPieceRestrict_injective (M : LeftModule A) (n : ℤ) :
   by_cases hm : m = -n
   · have hy' : y ∈ M.grading (-n) := hm ▸ hy
     simpa only [dualPieceRestrict_apply] using DFunLike.congr_fun h ⟨y, hy'⟩
-  · rw [l.2 m hm y hy, l'.2 m hm y hy]
+  · rw [l.property m hm y hy, l'.property m hm y hy]
 
 /-- Extension of a character of `M^{-n}` to a character of `M`, by zero on the other graded
 pieces. -/
@@ -531,7 +531,7 @@ theorem dualPieceRestrict_surjective (M : LeftModule A) (n : ℤ) :
   change extendChar M n μ (x : M.M) = μ x
   rw [extendChar_apply,
     show ((DirectSum.decompose M.grading (x : M.M)) (-n)) = x from
-      Subtype.ext (DirectSum.decompose_of_mem_same M.grading x.2)]
+      Subtype.ext (DirectSum.decompose_of_mem_same M.grading x.property)]
 
 /-- **The degree-`n` part of `M^∨` is the character module of `M^{-n}`.** -/
 def dualPieceEquiv (M : LeftModule A) (n : ℤ) :
@@ -628,7 +628,7 @@ theorem dualMap_comp {M N P : LeftModule A} (f : M ⟶ N) (g : N ⟶ P) :
 /-- A homomorphism of left differential graded modules, restricted to a graded piece. -/
 def Hom.gradedMap {M N : LeftModule A} (f : M ⟶ N) (n : ℤ) :
     M.grading n →ₗ[R] N.grading n :=
-  (f.toFun.comp (M.grading n).subtype).codRestrict _ (fun x => f.map_grading n x x.2)
+  (f.toFun.comp (M.grading n).subtype).codRestrict _ (fun x => f.map_grading n x x.property)
 
 /-- The restriction of `f` to the degree-`n` piece agrees with `f` on underlying elements. -/
 @[simp] theorem Hom.gradedMap_apply {M N : LeftModule A} (f : M ⟶ N) (n : ℤ)

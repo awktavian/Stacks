@@ -57,7 +57,7 @@ theorem HasInverse.exists_whiskerLeft_tensorCancel {X : C} (h : HasInverse X) {L
   have hp : (tensorLeft X).map
         ((tensorLeft X).preimage ((ρ_ X).hom ≫ φ ≫ (h.tensorCancel L).inv)) =
       (ρ_ X).hom ≫ φ ≫ (h.tensorCancel L).inv := (tensorLeft X).map_preimage _
-  show (tensorLeft X).map _ ≫ (h.tensorCancel L).hom = _
+  change (tensorLeft X).map _ ≫ (h.tensorCancel L).hom = _
   rw [hp, Category.assoc, Category.assoc, Iso.inv_hom_id, Category.comp_id]
 
 end CategoryTheory.MonoidalCategory
@@ -86,9 +86,7 @@ noncomputable def tensorLeftIso (N : SheafOfModules.{u} (structureRingSheaf Z)) 
               (N))).map g :=
       (Stacks.SheafOfModules.Strict.tensorHom_eq_sheafifyMap Z.presheaf
         (_root_.structureSheafRing Z).property (𝟙 N) g).trans
-        (congrArg (Stacks.SheafOfModules.sheafifyFunctor Z.presheaf
-          (_root_.structureSheafRing Z).property).map
-          (MonoidalCategory.id_tensorHom N.val g.val))
+        (Stacks.SheafOfModules.Tensor.sheafTensor_obj_map _ N g).symm
     simp only [Iso.refl_hom]
     exact (MonoidalCategory.id_tensorHom N g).symm.trans h)
 

@@ -39,7 +39,7 @@ structure DGNatTrans (F G : DGFunctor A B) where
   app (x : A.Obj) : B.Cocycle (F.obj x) (G.obj x)
   /-- Strict naturality against a homogeneous morphism of any degree. -/
   naturality {x y : A.Obj} {n : ℤ} (u : A.Hom x y n) :
-    B.comp (zero_add n) (app y).1 (F.map u) = B.comp (add_zero n) (G.map u) (app x).1
+    B.comp (zero_add n) (app y).val (F.map u) = B.comp (add_zero n) (G.map u) (app x).val
 
 namespace DGNatTrans
 
@@ -49,7 +49,7 @@ variable {F G : DGFunctor A B} (τ : DGNatTrans F G)
 of cocycles. -/
 theorem naturality_compCocycle {x y : A.Obj} (c : A.Cocycle x y) :
     B.compCocycle (τ.app y) (F.mapCocycle c) = B.compCocycle (G.mapCocycle c) (τ.app x) :=
-  Subtype.ext (τ.naturality c.1)
+  Subtype.ext (τ.naturality c.val)
 
 /-- The induced natural transformation of the functors on categories of complexes. -/
 def onComp : F.onComp ⟶ G.onComp where

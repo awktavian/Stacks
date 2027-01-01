@@ -32,9 +32,6 @@ namespace StacksDraft.TorAmplitude
 
 attribute [local instance] HasDerivedCategory.standard
 
-set_option maxRecDepth 4096
-set_option backward.isDefEq.respectTransparency false
-
 /-! ### Generic left derived functors of termwise functors -/
 
 section Generic
@@ -275,9 +272,6 @@ variable {A B : Type u} [CommRing A] [CommRing B]
 private instance extendScalars_isLeftAdjoint (f : A →+* B) :
     (ModuleCat.extendScalars.{u, u, u} f).IsLeftAdjoint :=
   (ModuleCat.extendRestrictScalarsAdj.{u, u, u} f).isLeftAdjoint
-
-set_option maxHeartbeats 2000000 in
--- Instance search for `Projective (X ⊞ Y)` unfolds the `ModuleCat` biproduct, which is slow.
 
 /-- Stacks 0794 applies to extension of scalars: its left derived functor along
 `Qh : K(A) ⥤ D(A)` is defined at every object. -/

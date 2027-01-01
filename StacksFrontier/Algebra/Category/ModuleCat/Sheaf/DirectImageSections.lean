@@ -76,8 +76,8 @@ def directImageOfEqSectionsIso {T : Sheaf J RingCat.{r}}
         Functor.sectionsFunctor _ := by
   subst hT
   exact NatIso.ofComponents (fun N => Equiv.toIso
-      { toFun := fun s => ⟨fun j => s.1 j, fun {j k} g => s.2 g⟩
-        invFun := fun s => ⟨fun j => s.1 j, fun {j k} g => s.2 g⟩
+      { toFun := fun s => ⟨fun j => s.val j, fun {j k} g => s.property g⟩
+        invFun := fun s => ⟨fun j => s.val j, fun {j k} g => s.property g⟩
         left_inv := fun _ => rfl
         right_inv := fun _ => rfl })
     (fun _ => rfl)

@@ -476,7 +476,7 @@ lemma rowMap_naturality :
 
 /-- The induced morphism of cokernels. -/
 abbrev cokernelMap : cokernel (rowMap R B K) ⟶ cokernel (rowMap R B M) :=
-  cokernel.map _ _ (rowMapMap B ρ) (mapBicomplexMap R B ρ) (rowMap_naturality R B ρ)
+  cokernel.map _ _ (rowMapMap B ρ) (mapBicomplexMap R B ρ) (rowMap_naturality R B ρ).symm
 
 /-- The morphism of short exact sequences induced by `ρ`. -/
 def sesMap : ses R B K ⟶ ses R B M where

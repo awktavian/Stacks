@@ -519,12 +519,12 @@ noncomputable abbrev Icx : A ⥤ CochainComplex A ℤ := IPlus Rs ⋙ CochainCom
 omit [HasDerivedCategory A] [EnoughInjectives A] in
 /-- Each complex `Icx Rs X` is strictly bounded below. -/
 lemma exists_isStrictlyGE_Icx (X : A) : ∃ n : ℤ, ((Icx Rs).obj X).IsStrictlyGE n :=
-  ((IPlus Rs).obj X).2
+  ((IPlus Rs).obj X).property
 
 omit [HasDerivedCategory A] [EnoughInjectives A] in
 /-- Every term of the complex `Icx Rs X` is injective. -/
 lemma injective_Icx_X (X : A) (n : ℤ) : Injective (((Icx Rs).obj X).X n) :=
-  ((Rs.obj X).obj.X n).2
+  ((Rs.obj X).obj.X n).property
 
 variable (ν : singlePlus A ⟶ IPlus Rs)
 
@@ -745,7 +745,7 @@ lemma isIso_psi_app (hν : ∀ X : A, QuasiIso (nucx Rs ν X)) (X : A) [Injectiv
     (isIso_PlusQ_map_iff (B := A) (ν.app X)).1 (isIso_PlusQ_map (ν.app X) (hν X))
   have hu := isIso_unit_app_singlePlus Γ X
   have hinj2 : ∀ n : ℤ, Injective (((HomotopyCategory.Plus.quotient A).obj
-      ((IPlus Rs).obj X)).obj.as.X n) := fun n => ((Rs.obj X).obj.X n).2
+      ((IPlus Rs).obj X)).obj.as.X n) := fun n => ((Rs.obj X).obj.X n).property
   have hnat := Γ.rightDerivedFunctorPlusUnith.naturality
     ((HomotopyCategory.Plus.quotient A).map (ν.app X))
   simp only [Functor.comp_map] at hnat

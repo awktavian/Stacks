@@ -257,7 +257,7 @@ private lemma exists_fg_le_of_mem_range_lTensor (N : Type w) [AddCommGroup N] [M
       refine ⟨Submodule.span R {(k : Q)}, ?_, Submodule.fg_span_singleton _,
         ⟨u ⊗ₜ ⟨(k : Q), Submodule.mem_span_singleton_self _⟩, by simp⟩⟩
       rw [Submodule.span_le, Set.singleton_subset_iff]
-      exact k.2
+      exact k.property
   | add ω₁ ω₂ h₁ h₂ =>
       obtain ⟨K₁, hK₁, hfg₁, hmem₁⟩ := h₁
       obtain ⟨K₂, hK₂, hfg₂, hmem₂⟩ := h₂
@@ -371,7 +371,7 @@ private lemma injective_rTensor_of_finite {M₁ M₂ : Type*} [AddCommGroup M₁
   have hζ' : f₁.rTensor ((Fin n → R) ⧸ K') (lTensor M₁ K'.mkQ η) = 0 := by
     rw [← lTensor_rTensor_comm, ← hω, ← LinearMap.comp_apply, ← LinearMap.lTensor_comp,
       show K'.mkQ ∘ₗ K'.subtype = 0 from
-        LinearMap.ext fun w => (Submodule.Quotient.mk_eq_zero _).mpr w.2]
+        LinearMap.ext fun w => (Submodule.Quotient.mk_eq_zero _).mpr w.property]
     simp
   have hzero : lTensor M₁ K'.mkQ η = 0 :=
     injective_rTensor_quotient_of_fg H3 hK'fg (by rw [hζ', map_zero])
@@ -739,7 +739,7 @@ private noncomputable def fibreProductTrans {p q : Stage A M₃} (hpq : p ≤ q)
       (fibreProduct f₂ p).subtype)
     fun z => by
       rw [mem_fibreProduct]
-      simpa [stageLeg_stageTrans] using (mem_fibreProduct f₂).mp z.2
+      simpa [stageLeg_stageTrans] using (mem_fibreProduct f₂).mp z.property
 
 /-- The directed system of fibre product sequences. -/
 private noncomputable def stageFunctor (h : Function.Exact f₁ f₂) :
@@ -784,7 +784,7 @@ private noncomputable def stageCocone (h : Function.Exact f₁ f₂) :
             rfl
           comm₂₃ := by
             ext z
-            exact (mem_fibreProduct f₂).mp z.2 }
+            exact (mem_fibreProduct f₂).mp z.property }
       naturality := fun p q φ => by
         refine ShortComplex.Hom.ext ?_ ?_ ?_
         · exact (Category.comp_id _).trans rfl

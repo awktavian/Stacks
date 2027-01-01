@@ -269,7 +269,7 @@ public noncomputable def evalFil
   X := K.X.X n
   filtration := ⟨K.filtration.toMonoOver ⋙ MonoOver.lift
     (Over.post (HomologicalComplex.eval A (ComplexShape.up ℤ) n))
-    (fun f => by have := f.2; dsimp [Over.post]; infer_instance)⟩
+    (fun f => by have := f.property; dsimp [Over.post]; infer_instance)⟩
 
 /-- The inclusion `F^i K^n ⟶ K^n` of the degree `n` filtered object of `K^•`. -/
 public lemma evalFil_ι_app

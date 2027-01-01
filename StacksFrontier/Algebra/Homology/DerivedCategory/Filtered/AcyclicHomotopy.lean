@@ -306,17 +306,17 @@ private noncomputable def hseq (α : K ⟶ I) (n₀ : ℤ) [I.X.IsStrictlyGE n�
     (k : ℕ) → {H : ∀ i j : ℤ, K.X.X i ⟶ I.X.X j // IsPartialHomotopy α n₀ k H}
   | 0 => ⟨0, isPartialHomotopy_zero α n₀⟩
   | (k + 1) =>
-      ⟨(exists_next α n₀ k hstep _ (hseq α n₀ hstep k).2).choose,
-        (exists_next α n₀ k hstep _ (hseq α n₀ hstep k).2).choose_spec.1⟩
+      ⟨(exists_next α n₀ k hstep _ (hseq α n₀ hstep k).property).choose,
+        (exists_next α n₀ k hstep _ (hseq α n₀ hstep k).property).choose_spec.1⟩
 
 private lemma hseq_succ (α : K ⟶ I) (n₀ : ℤ) [I.X.IsStrictlyGE n₀] (hstep : HasSteps K I) (k : ℕ)
     (i j : ℤ) (hj : j ≠ n₀ + k) :
-    (hseq α n₀ hstep (k + 1)).1 i j = (hseq α n₀ hstep k).1 i j :=
-  (exists_next α n₀ k hstep _ (hseq α n₀ hstep k).2).choose_spec.2 i j hj
+    (hseq α n₀ hstep (k + 1)).val i j = (hseq α n₀ hstep k).val i j :=
+  (exists_next α n₀ k hstep _ (hseq α n₀ hstep k).property).choose_spec.2 i j hj
 
 private lemma hseq_stable (α : K ⟶ I) (n₀ : ℤ) [I.X.IsStrictlyGE n₀] (hstep : HasSteps K I) :
     ∀ (l k : ℕ), k ≤ l → ∀ i j : ℤ, j < n₀ + k →
-      (hseq α n₀ hstep l).1 i j = (hseq α n₀ hstep k).1 i j := by
+      (hseq α n₀ hstep l).val i j = (hseq α n₀ hstep k).val i j := by
   intro l
   induction l with
   | zero => intro k hk i j _; rw [Nat.le_zero.mp hk]
@@ -334,20 +334,20 @@ private lemma exists_homotopy (α : K ⟶ I) (n₀ : ℤ) [I.X.IsStrictlyGE n₀
       ∃ hp : (K.filtration.obj (op p)).X i ⟶ (I.filtration.obj (op p)).X j,
         hp ≫ (I.filtration.ι.app (op p)).f j
           = (K.filtration.ι.app (op p)).f i ≫ h.hom i j := by
-  refine ⟨⟨fun i j => (hseq α n₀ hstep ((j - n₀).toNat + 1)).1 i j, ?_, ?_⟩, ?_⟩
+  refine ⟨⟨fun i j => (hseq α n₀ hstep ((j - n₀).toNat + 1)).val i j, ?_, ?_⟩, ?_⟩
   · intro i j hij
-    exact (hseq α n₀ hstep ((j - n₀).toNat + 1)).2.offDiag i j hij
+    exact (hseq α n₀ hstep ((j - n₀).toNat + 1)).property.offDiag i j hij
   · intro i
-    have hb := (hseq α n₀ hstep ((i - n₀).toNat + 1)).2.comm i (by omega)
-    have h2 : (hseq α n₀ hstep ((i - n₀).toNat + 1)).1 i (i - 1)
-        = (hseq α n₀ hstep ((i - 1 - n₀).toNat + 1)).1 i (i - 1) :=
+    have hb := (hseq α n₀ hstep ((i - n₀).toNat + 1)).property.comm i (by omega)
+    have h2 : (hseq α n₀ hstep ((i - n₀).toNat + 1)).val i (i - 1)
+        = (hseq α n₀ hstep ((i - 1 - n₀).toNat + 1)).val i (i - 1) :=
       hseq_stable α n₀ hstep _ _ (by omega) i (i - 1) (by omega)
     rw [h2] at hb
     rw [dNext_eq _ (show (ComplexShape.up ℤ).Rel i (i + 1) from rfl),
       prevD_eq _ (show (ComplexShape.up ℤ).Rel (i - 1) i by simp)]
     simpa using hb
   · intro i j p
-    exact (hseq α n₀ hstep ((j - n₀).toNat + 1)).2.filtered i j p
+    exact (hseq α n₀ hstep ((j - n₀).toNat + 1)).property.filtered i j p
 
 
 /-- The degreewise form of `Filtration.diagram_map_comp_ι_app` for a filtered cochain complex:

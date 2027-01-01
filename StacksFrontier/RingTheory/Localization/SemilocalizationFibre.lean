@@ -97,14 +97,14 @@ def maximalSpectrumEquiv :
   toFun Q := ⟨⟨Q.asIdeal.under T, isMaximal_under_of_isMaximal p Q.asIdeal⟩,
     IsLocalization.under_under_eq_of_isMaximal p Q.asIdeal⟩
   invFun r :=
-    letI : r.1.asIdeal.IsPrime := r.1.isMaximal.isPrime
-    ⟨r.1.asIdeal.map (algebraMap T L), IsLocalization.isMaximal_map_of_under_eq p r.2⟩
+    letI : r.val.asIdeal.IsPrime := r.val.isMaximal.isPrime
+    ⟨r.val.asIdeal.map (algebraMap T L), IsLocalization.isMaximal_map_of_under_eq p r.property⟩
   left_inv Q := MaximalSpectrum.ext
     (IsLocalization.map_under (Algebra.algebraMapSubmonoid T p.primeCompl) L Q.asIdeal)
   right_inv r := Subtype.ext (MaximalSpectrum.ext
     (IsLocalization.under_map_of_isPrime_disjoint
-      (Algebra.algebraMapSubmonoid T p.primeCompl) L r.1.isMaximal.isPrime
-      (IsLocalization.disjoint_algebraMapSubmonoid_of_under_eq p r.2)))
+      (Algebra.algebraMapSubmonoid T p.primeCompl) L r.val.isMaximal.isPrime
+      (IsLocalization.disjoint_algebraMapSubmonoid_of_under_eq p r.property)))
 
 /-- The maximal ideal of `T` corresponding to a maximal ideal `Q` of the semilocalization is the
 contraction of `Q` to `T`. -/
@@ -181,7 +181,7 @@ theorem finite_maximalSpectrum_semilocalization [Module.Finite B C] (q : Maximal
   let := (Algebra.QuasiFinite.finite_primesOver (S := C) q.asIdeal).to_subtype
   have hsub : Finite {r : MaximalSpectrum C // r.asIdeal.under B = q.asIdeal} :=
     Finite.of_injective
-      (fun r => (⟨r.1.asIdeal, r.1.isMaximal.isPrime, ⟨r.2.symm⟩⟩ :
+      (fun r => (⟨r.val.asIdeal, r.val.isMaximal.isPrime, ⟨r.property.symm⟩⟩ :
         q.asIdeal.primesOver C))
       fun r r' h => Subtype.ext (MaximalSpectrum.ext (congrArg Subtype.val h))
   exact Finite.of_equiv _ (maximalSpectrumEquiv (T := C)

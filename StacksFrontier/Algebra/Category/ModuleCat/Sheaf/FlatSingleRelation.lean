@@ -161,7 +161,6 @@ section Flat
 -- `Stacks.ringPresheaf O.obj`, but only after unfolding `CategoryTheory.sheafCompose`; making
 -- that unfolding available below default transparency is what keeps the mixed terms of this
 -- section within the heartbeat budget. See the implementation notes.
-attribute [local implicit_reducible] CategoryTheory.sheafCompose
 
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   [J.HasSheafCompose (forget₂ CommRingCat.{max v w} RingCat.{max v w})]

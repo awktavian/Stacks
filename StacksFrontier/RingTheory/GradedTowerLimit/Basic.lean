@@ -187,7 +187,7 @@ instance isScalarTower_tr (n : ℕ) :
 
 /-- The degree-`d` transition map `(Aₙ₊₁)_d → (Aₙ)_d`, linear over `Rₙ₊₁`. -/
 def trPiece (n d : ℕ) : T.𝒜 (n + 1) d →ₗ[Rg.obj (op (n + 1))] T.𝒜 n d where
-  toFun x := ⟨T.ρ n x, T.ρ_mem n d x.2⟩
+  toFun x := ⟨T.ρ n x, T.ρ_mem n d x.property⟩
   map_add' x y := Subtype.ext (map_add _ _ _)
   map_smul' r x := Subtype.ext <| by
     change T.ρ n (r • (x : T.A (n + 1))) = r • T.ρ n x
@@ -334,13 +334,13 @@ theorem proj_mem (n : ℕ) {d : ℕ} {x : T.Lim} (hx : x ∈ T.limGrading d) :
   obtain ⟨y, rfl⟩ := hx
   change T.proj n (DirectSum.of (fun d => T.piece d) d y) ∈ _
   rw [proj_of]
-  exact (y.2 n).1
+  exact (y.property n).1
 
 /-- The projections are compatible with the transition maps of the tower. -/
 theorem ρ_proj (n : ℕ) (x : T.Lim) : T.ρ n (T.proj (n + 1) x) = T.proj n x := by
   induction x using DirectSum.induction_on with
   | zero => simp
-  | of d y => rw [proj_of, proj_of]; exact (y.2 n).2
+  | of d y => rw [proj_of, proj_of]; exact (y.property n).2
   | add x y hx hy => rw [map_add, map_add, hx, hy, map_add]
 
 /-- The projections lie over the limit projections of the rings. -/

@@ -411,8 +411,6 @@ lemma isLocallySurjective_ungradedDirectSumHom :
   ⟨fun s => Presheaf.imageSieve_mem J
     (CategoryTheory.toSheafify J M.ungradedPresheaf.presheaf) s⟩
 
-set_option synthInstance.maxHeartbeats 200000 in
--- instance search for `Discrete ℤ`-shaped colimits in `SheafOfModules` exceeds the default budget
 omit [HasSheafify J RingCat.{w}] [J.WEqualsLocallyBijective RingCat.{w}] in
 /-- Shortcut instance: coproducts of sheaves of modules indexed by `ℤ` (the search times out
 otherwise). -/
@@ -420,8 +418,6 @@ local instance hasColimitsOfShape_discrete_int :
     HasColimitsOfShape (Discrete ℤ) (SheafOfModules.{w} R) :=
   inferInstance
 
-set_option synthInstance.maxHeartbeats 200000 in
--- instance search for `Discrete ℕ`-shaped colimits in `SheafOfModules` exceeds the default budget
 omit [HasSheafify J RingCat.{w}] [J.WEqualsLocallyBijective RingCat.{w}] in
 /-- Shortcut instance: coproducts of sheaves of modules indexed by `ℕ`. -/
 local instance hasColimitsOfShape_discrete_nat :

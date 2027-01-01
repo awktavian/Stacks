@@ -334,7 +334,7 @@ theorem Ideal.map_inf_le_map_mul_of_flat {R A : Type*} [CommRing R] [CommRing A]
   rintro z ⟨hz, hzI⟩
   rw [SetLike.mem_coe, Ideal.map, Ideal.span, Submodule.mem_span_set'] at hz
   obtain ⟨n, a, g, rfl⟩ := hz
-  choose r hr hrg using fun j ↦ (g j).2
+  choose r hr hrg using fun j ↦ (g j).property
   have hsum : ∑ j, r j • Ideal.Quotient.mk I (a j) = 0 := by
     rw [← Ideal.Quotient.eq_zero_iff_mem.2 hzI, map_sum]
     refine Finset.sum_congr rfl fun j _ ↦ ?_

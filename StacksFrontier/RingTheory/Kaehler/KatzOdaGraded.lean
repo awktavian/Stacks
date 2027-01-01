@@ -66,7 +66,7 @@ theorem wedgeLeftMul_mem_wedgeStep_succ (ι : E →ₗ[B] H) {k m n : ℕ} (h : 
   rw [Submodule.mem_comap]
   have he : wedgeLeftMul ι h a (wedgeLeftMul ι h' x y) =
       wedgeLeftMul ι (j := k + j) (m := m') (by omega)
-        ⟨(a : ExteriorAlgebra B E) * x, mul_mem_of_mem rfl a.2 x.2⟩ y := by
+        ⟨(a : ExteriorAlgebra B E) * x, mul_mem_of_mem rfl a.property x.property⟩ y := by
     refine Subtype.ext ?_
     rw [coe_wedgeLeftMul, coe_wedgeLeftMul, coe_wedgeLeftMul, ← mul_assoc, ← map_mul]
   rw [he]

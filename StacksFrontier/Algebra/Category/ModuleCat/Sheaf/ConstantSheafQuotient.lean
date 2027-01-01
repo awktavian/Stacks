@@ -105,7 +105,7 @@ theorem constantSheaf_idealAction_sections (U : C) :
   have : Module.FinitePresentation R I := Module.finitePresentation_of_finite R I
   let c := tensorComparison J (ModuleCat.of R R) (ModuleCat.of R I)
     (ModuleCat.of R I) (TensorProduct.lid R I) U
-  have hc : Function.Bijective c.1 :=
+  have hc : Function.Bijective c.val :=
     bijective_tensorComparison J (ModuleCat.of R R) (ModuleCat.of R I)
       (ModuleCat.of R I) (TensorProduct.lid R I) U
   have hlid (i : I) : (TensorProduct.lid R (I : Type w)).toLinearMap.comp
@@ -113,8 +113,8 @@ theorem constantSheaf_idealAction_sections (U : C) :
       LinearMap.toSpanSingleton R I i := by
     ext
     simp [TensorProduct.lid_tmul, LinearMap.toSpanSingleton_apply]
-  have hpure (s : S) (i : I) : m.hom (c.1 (s ⊗ₜ[R] i)) = (i : R) • s := by
-    rw [c.2 s i, hlid i]
+  have hpure (s : S) (i : I) : m.hom (c.val (s ⊗ₜ[R] i)) = (i : R) • s := by
+    rw [c.property s i, hlid i]
     simpa only [ModuleCat.comp_apply, ModuleCat.hom_smul, ModuleCat.hom_id,
       LinearMap.smul_apply, LinearMap.id_apply] using
         LinearMap.congr_fun (congrArg ModuleCat.Hom.hom
@@ -126,7 +126,7 @@ theorem constantSheaf_idealAction_sections (U : C) :
     | add z z' hz hz' => simpa using add_mem hz hz'
     | tmul s i =>
       rw [hpure]
-      exact Submodule.smul_mem_smul i.2 (by simp)
+      exact Submodule.smul_mem_smul i.property (by simp)
   exact le_antisymm hleft (ideal_smul_top_le_range_map_subtype J I U)
 
 omit [IsNoetherianRing R] in
@@ -162,7 +162,7 @@ theorem constantSheaf_idealAction_sections_of_fg (hI : I.FG) (U : C) :
     fun j ↦ ModuleCat.ofHom (LinearMap.proj j)
   have hqsurj : Function.Surjective q.hom := by
     intro i
-    have hi : (i : R) ∈ Submodule.span R (Set.range g) := by rw [hg]; exact i.2
+    have hi : (i : R) ∈ Submodule.span R (Set.range g) := by rw [hg]; exact i.property
     obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun _).mp hi
     refine ⟨c, Subtype.ext ?_⟩
     rw [show ((q.hom c : I) : R) = φ c from LinearMap.congr_fun hsub c, hφ, ← hc]

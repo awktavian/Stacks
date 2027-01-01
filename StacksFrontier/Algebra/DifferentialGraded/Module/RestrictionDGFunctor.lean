@@ -44,11 +44,11 @@ noncomputable def restrictScalarsDGFunctor (φ : A.Hom B) :
     { F : DGCategory.DGFunctor (dgCategory B) (dgCategory A) //
       (∀ N : DifferentialGradedModule B, F.obj N = restrictScalars φ N) ∧
       (∀ (L M : DifferentialGradedModule B) (n : ℤ) (f : (dgCategory B).Hom L M n),
-        HEq (F.map f).1 f.1) } :=
+        HEq (F.map f).val f.val) } :=
   ⟨{ obj := fun N => restrictScalars φ N
-     map := fun {L M n} f => ⟨f.1, by
+     map := fun {L M n} f => ⟨f.val, by
        rw [mem_homogeneousMapSubmodule]
-       exact ⟨f.2.1, fun a x => f.2.2 (φ.toAlgebraHom a) x⟩⟩
+       exact ⟨f.property.1, fun a x => f.property.2 (φ.toAlgebraHom a) x⟩⟩
      map_add := by intros; apply Subtype.ext; rfl
      map_smul := by intros; apply Subtype.ext; rfl
      map_d := by intros; apply Subtype.ext; simp only [dgCategory_d_val]; rfl

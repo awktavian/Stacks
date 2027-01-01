@@ -174,10 +174,10 @@ private theorem exists_isIdempotentElem_nonempty_algEquiv_quotient_of_finite {R 
         AdicCompletion (maximalIdeal Sq') Sq') := by
   classical
   obtain ⟨Φ⟩ := AdicCompletion.nonempty_algEquiv_pi_primesOver (S := S') p Rp
-    (fun x => Localization.AtPrime x.1)
+    (fun x => Localization.AtPrime x.val)
   set x₀ : p.primesOver S' := ⟨q', ‹q'.IsPrime›, ‹q'.LiesOver p›⟩ with hx₀
-  set E : (∀ x : p.primesOver S', AdicCompletion (maximalIdeal (Localization.AtPrime x.1))
-      (Localization.AtPrime x.1)) := Pi.single x₀ 1 with hE
+  set E : (∀ x : p.primesOver S', AdicCompletion (maximalIdeal (Localization.AtPrime x.val))
+      (Localization.AtPrime x.val)) := Pi.single x₀ 1 with hE
   have hEid : IsIdempotentElem E := by
     change E * E = E
     funext i
@@ -186,8 +186,8 @@ private theorem exists_isIdempotentElem_nonempty_algEquiv_quotient_of_finite {R 
     · simp [hE, h]
   refine ⟨Φ.symm E, hEid.map Φ.symm, ?_⟩
   · obtain ⟨Ψ⟩ := nonempty_algEquiv_quotient_span_one_sub_single (B := S')
-      (fun x : p.primesOver S' => AdicCompletion (maximalIdeal (Localization.AtPrime x.1))
-        (Localization.AtPrime x.1)) x₀
+      (fun x : p.primesOver S' => AdicCompletion (maximalIdeal (Localization.AtPrime x.val))
+        (Localization.AtPrime x.val)) x₀
     obtain ⟨T⟩ := AdicCompletion.nonempty_algEquiv_of_algEquiv
       (IsLocalization.algEquiv q'.primeCompl (Localization.AtPrime q') Sq')
       (maximalIdeal (Localization.AtPrime q')) (maximalIdeal Sq')
@@ -211,7 +211,7 @@ private theorem isLocalization_atPrime_comap {R S : Type*} [CommRing R] [CommRin
   have hgpow : ∀ n : ℕ, (g : S) ^ n ∉ q := fun n hn => hg (hqp.mem_of_pow_mem n hn)
   refine ⟨⟨fun y => ?_, fun z => ?_, fun {x y} h => ?_⟩⟩
   · rw [hmap]
-    exact IsLocalization.map_units Sq (⟨(y : S), y.2⟩ : q.primeCompl)
+    exact IsLocalization.map_units Sq (⟨(y : S), y.property⟩ : q.primeCompl)
   · obtain ⟨⟨y, s⟩, hys⟩ := IsLocalization.surj q.primeCompl z
     obtain ⟨n, hn⟩ := hmem y
     obtain ⟨m, hm⟩ := hmem (s : S)
@@ -227,7 +227,7 @@ private theorem isLocalization_atPrime_comap {R S : Type*} [CommRing R] [CommRin
       have hc : ((g ^ n * b : S') : S) ∈ q := hc
       rw [e1] at hc
       exact (hqp.mem_or_mem hc).elim
-        (fun hc' => (hqp.mem_or_mem hc').elim (hgpow n) (hgpow m)) s.2
+        (fun hc' => (hqp.mem_or_mem hc').elim (hgpow n) (hgpow m)) s.property
     · have key : z * algebraMap S Sq ((g ^ n * b : S') : S)
           = algebraMap S Sq ((g ^ m * a : S') : S) := by
         rw [e1, e2, map_mul, map_mul, ← mul_assoc, mul_comm z, mul_assoc, hys', map_mul, map_mul]
@@ -240,7 +240,7 @@ private theorem isLocalization_atPrime_comap {R S : Type*} [CommRing R] [CommRin
     · intro hcc
       have hcc : ((d : S)) ∈ q := hcc
       rw [hd] at hcc
-      exact (hqp.mem_or_mem hcc).elim (hgpow n) c.2
+      exact (hqp.mem_or_mem hcc).elim (hgpow n) c.property
     · apply Subtype.ext
       push_cast [hd]
       rw [mul_assoc, mul_assoc, hc]
@@ -266,10 +266,6 @@ private theorem map_eq_zero_of_mem_span_one_sub {T U F : Type*} [CommRing T] [Ri
   obtain ⟨c, rfl⟩ := Ideal.mem_span_singleton'.1 hz
   rw [map_mul, map_sub, map_one, hf, sub_self, mul_zero]
 
-set_option maxHeartbeats 400000 in
--- The four algebra structures on `C = S_q^∧` (over `R`, `S`, `S'` and `Sq`) and the two tensor
--- products over `R` make the defeq checks in this single declaration cost about twice the default
--- budget; the argument itself is elementary.
 /-- Let `S' ⊆ S` be a subalgebra and `g ∈ S'` an element
 outside `q` such that every element of `S` lies in `S'` after multiplication by a power of `g`,
 and let `ε` be an idempotent of `S' ⊗[R] Λ` cutting out the completion of `S'_{q'}`, where
@@ -405,7 +401,7 @@ private theorem exists_isIdempotentElem_nonempty_algEquiv_quotient_adicCompletio
   have hmem : ∀ y : S, ∃ n : ℕ, (g : S) ^ n * y ∈ S' := by
     intro y
     obtain ⟨b, m, hb⟩ := Localization.awayMap_surjective_iff.1 hbij.2 y
-    exact ⟨m, hb ▸ b.2⟩
+    exact ⟨m, hb ▸ b.property⟩
   have := isLocalization_atPrime_comap q Sq S' g hg hmem
   obtain ⟨ε, hε, hA⟩ :=
     exists_isIdempotentElem_nonempty_algEquiv_quotient_of_finite (S' := S')

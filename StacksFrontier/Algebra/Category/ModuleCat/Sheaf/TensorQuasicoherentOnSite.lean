@@ -118,7 +118,7 @@ theorem tensorSheaf_isQuasicoherentOnSite (R : Sheaf J CommRingCat.{w})
     (Stacks.SheafOfModules.isQuasicoherentOnSite_iff_exists_cover_hasGlobalPresentation
       G).1 inferInstance
   let I := Σ i : IA, Σ j : IB, {V : C // Nonempty ((V ⟶ UA i) × (V ⟶ UB j))}
-  let Y : I → C := fun z ↦ z.2.2.1
+  let Y : I → C := fun z ↦ z.2.2.val
   have hY : J.CoversTop Y := by
     intro W
     exact J.transitive (hUA W) (Sieve.ofObjects Y W) (by
@@ -132,9 +132,9 @@ theorem tensorSheaf_isQuasicoherentOnSite (R : Sheaf J CommRingCat.{w})
     _).2 ⟨I, Y, hY, fun z ↦ ?_⟩
   exact hasGlobalPresentation_tensorSheaf_over J R F G (Y z)
     (Stacks.SheafOfModules.GlobalPresentationTransport.hasGlobalPresentation_overMap F
-      (Classical.choice z.2.2.2).1 (hA z.1))
+      (Classical.choice z.2.2.property).1 (hA z.1))
     (Stacks.SheafOfModules.GlobalPresentationTransport.hasGlobalPresentation_overMap G
-      (Classical.choice z.2.2.2).2 (hB z.2.1))
+      (Classical.choice z.2.2.property).2 (hB z.2.1))
 
 end Stacks.SheafOfModules.TensorLocalProperties
 

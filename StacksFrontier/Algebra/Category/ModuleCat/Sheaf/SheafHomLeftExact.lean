@@ -296,7 +296,8 @@ theorem sheafHom_exact_of_sectionwise
         · intro y
           have hzero : (ConcreteCategory.hom (G.map g)) ((ConcreteCategory.hom kι) y) = 0 := by
             have hcomp : kι ≫ G.map g = 0 := by
-              rw [hkι, ← Functor.map_comp, kernel.condition g]; simp
+              rw [hkι, ← Functor.map_comp, kernel.condition g]
+              exact G.map_zero _ _
             rw [← ModuleCat.comp_apply, hcomp]; simp
           obtain ⟨x, hx⟩ := hexact ((ConcreteCategory.hom kι) y) hzero
           refine ⟨x, ?_⟩
@@ -387,7 +388,7 @@ theorem sheafHom_leftExact_fst
         Functor.preservesZeroMorphisms_of_preserves_initial_object
       have hcfork := CokernelCofork.mapIsColimit _ hSexact.gIsCokernel
         (SheafOfModules.overFunctor (structureSheaf Rc) U.unop)
-      exact fun φ hφ => ⟨_, (CokernelCofork.IsColimit.desc' hcfork φ hφ).2⟩
+      exact fun φ hφ => ⟨_, (CokernelCofork.IsColimit.desc' hcfork φ hφ).property⟩
     rw [ShortComplex.moduleCat_exact_iff]
     intro x₂ hx₂
     set φ := HF₁.sectionsEquiv U.unop x₂ with hφdef
@@ -451,7 +452,7 @@ theorem sheafHom_leftExact_snd
         Functor.preservesZeroMorphisms_of_preserves_terminal_object
       have hfork := KernelFork.mapIsLimit _ hSexact.fIsKernel
         (SheafOfModules.overFunctor (structureSheaf Rc) U.unop)
-      exact fun φ hφ => ⟨_, (KernelFork.IsLimit.lift' hfork φ hφ).2⟩
+      exact fun φ hφ => ⟨_, (KernelFork.IsLimit.lift' hfork φ hφ).property⟩
     rw [ShortComplex.moduleCat_exact_iff]
     intro x₂ hx₂
     set φ := HG₁.sectionsEquiv U.unop x₂ with hφdef

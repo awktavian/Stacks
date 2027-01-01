@@ -283,7 +283,7 @@ theorem isZero_homology_tensorComplex_of_acyclic
   have hqsurj : ∀ m : ℤ, Function.Surjective (q m) := by
     intro m y
     obtain ⟨x, hx⟩ : (y : (C.X (m + 1) : Type v)) ∈ LinearMap.range (C.d m (m + 1)).hom :=
-      (hex m).symm ▸ y.2
+      (hex m).symm ▸ y.property
     exact ⟨x, Subtype.ext hx⟩
   have hqexact : ∀ m : ℤ,
       Function.Exact (LinearMap.ker (C.d m (m + 1)).hom).subtype (q m) := by

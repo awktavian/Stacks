@@ -42,7 +42,7 @@ theorem exists_minimal_generators_at_prime (I : Ideal Q) (hI : I.FG) (q : Ideal 
   have hrange : Set.range f = (σ : Set Q) :=
     (e.symm.surjective.range_comp _).trans Subtype.range_coe
   have hsI : (s : Set Q) ⊆ I := hs ▸ Ideal.subset_span
-  refine ⟨σ.card, f, fun i => hsI (hσs (e.symm i).2), ?_, ?_⟩
+  refine ⟨σ.card, f, fun i => hsI (hσs (e.symm i).property), ?_, ?_⟩
   · -- clearing denominators
     have hx : ∀ x ∈ s, ∃ c ∉ q, c * x ∈ Ideal.span (σ : Set Q) := by
       intro x hxs
@@ -81,7 +81,7 @@ theorem exists_minimal_generators_at_prime (I : Ideal Q) (hI : I.FG) (q : Ideal 
     have hunit : IsUnit (algebraMap Q L (a j)) :=
       IsLocalization.map_units L (⟨a j, hj⟩ : q.primeCompl)
     set x₀ := f j
-    have hx₀σ : x₀ ∈ σ := (e.symm j).2
+    have hx₀σ : x₀ ∈ σ := (e.symm j).property
     have hfinj : Function.Injective f := fun i i' h => e.symm.injective (Subtype.ext h)
     let J := Ideal.span (algebraMap Q L '' ((σ.erase x₀ : Finset Q) : Set Q))
     have hother : ∀ y ∈ σ, y ≠ x₀ → algebraMap Q L y ∈ J := fun y hy hyx =>
@@ -96,7 +96,7 @@ theorem exists_minimal_generators_at_prime (I : Ideal Q) (hI : I.FG) (q : Ideal 
       have hmem : algebraMap Q L (a j) * algebraMap Q L x₀ ∈ J := by
         rw [hsum]
         exact J.neg_mem (J.sum_mem fun i hi =>
-          J.mul_mem_left _ (hother _ (e.symm i).2 fun h =>
+          J.mul_mem_left _ (hother _ (e.symm i).property fun h =>
             Finset.ne_of_mem_erase hi (hfinj h)))
       obtain ⟨u, hu⟩ := hunit
       have := J.mul_mem_left (↑u⁻¹ : L) hmem

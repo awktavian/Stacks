@@ -37,10 +37,6 @@ namespace Polynomial
 
 variable {R : Type*} [CommRing R]
 
-/-- Reflecting at an index beyond the degree bound leaves it alone. -/
-public theorem revAt_of_lt {N m : ℕ} (h : N < m) : revAt N m = m :=
-  revAt_eq_self_of_lt h
-
 /-- A linear polynomial `1 - a T` has degree at most one. -/
 public theorem natDegree_one_sub_C_mul_X_le (a : R) : (1 - C a * X).natDegree ≤ 1 := by
   refine le_trans (natDegree_sub_le _ _) (max_le ?_ ?_)
@@ -53,9 +49,9 @@ public theorem reflect_one_sub_C_mul_X (a : R) : reflect 1 (1 - C a * X) = X - C
   rw [coeff_reflect]
   match n with
   | 0 => simp [revAt_le (Nat.zero_le 1), coeff_one, coeff_C, coeff_X]
-  | 1 => simp [revAt_le (le_refl 1), coeff_one, coeff_C, coeff_X]
+  | 1 => simp [revAt_le (le_refl 1), coeff_C, coeff_X]
   | (m + 2) =>
-      rw [revAt_of_lt (by omega)]
+      rw [revAt_eq_self_of_lt (by omega)]
       simp [coeff_X, coeff_one]
 
 /-- Reflecting a finite product, at the sum of degree bounds for the factors, is the product of
@@ -93,7 +89,7 @@ public theorem exists_monic_map_eq_prod_X_sub_C {Ω : Type*} [CommRing Ω] {ι :
     rw [coeff_reflect, revAt_le (le_refl N), Nat.sub_self, h0]
   have hle : (reflect N P).natDegree ≤ N := by
     refine natDegree_le_iff_coeff_eq_zero.2 fun m hm => ?_
-    rw [coeff_reflect, revAt_of_lt hm]
+    rw [coeff_reflect, revAt_eq_self_of_lt hm]
     exact natDegree_le_iff_coeff_eq_zero.1 hdeg m hm
   have hdegeq : (reflect N P).natDegree = N :=
     le_antisymm hle (le_natDegree_of_ne_zero (by rw [hcoeffN]; exact one_ne_zero))

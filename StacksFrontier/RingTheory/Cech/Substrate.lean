@@ -114,7 +114,7 @@ theorem isUnit_algebraMap {s t : Finset (Fin r)} (h : s ⊆ t) {N : Type*} [AddC
     [Module R N] (g : M →ₗ[R] N)
     [IsLocalizedModule (Submonoid.closure (f '' (t : Set (Fin r)))) g] (x : cechSub f s) :
     IsUnit ((algebraMap R (Module.End R N)) (x : R)) :=
-  IsLocalizedModule.map_units g ⟨(x : R), cechSub_le_closure f h x.2⟩
+  IsLocalizedModule.map_units g ⟨(x : R), cechSub_le_closure f h x.property⟩
 
 /-! ### The identification with the localization at the individual elements -/
 
@@ -237,8 +237,8 @@ theorem cechSign_swap (s : Finset (Fin r)) {i j : Fin r}
 theorem double_sum_antisymm_zero {α : Type*} [Fintype α] [DecidableEq α]
     {T : Type*} [AddCommGroup T] (s : Finset α) (g : α → α → T)
     (h : ∀ a ∈ sᶜ, ∀ b ∈ sᶜ, a ≠ b → g a b = -g b a) :
-    ∑ a ∈ sᶜ.attach, ∑ b ∈ (insert a.1 s)ᶜ.attach, g a.1 b.1 = 0 := by
-  rw [Finset.sum_attach sᶜ (fun a => ∑ b ∈ (insert a s)ᶜ.attach, g a b.1)]
+    ∑ a ∈ sᶜ.attach, ∑ b ∈ (insert a.val s)ᶜ.attach, g a.val b.val = 0 := by
+  rw [Finset.sum_attach sᶜ (fun a => ∑ b ∈ (insert a s)ᶜ.attach, g a b.val)]
   have hcompl : ∀ a : α, (insert a s)ᶜ = sᶜ.erase a := by
     intro a; ext x; simp [Finset.mem_erase]
   rw [Finset.sum_congr rfl (fun a _ => by
@@ -274,28 +274,30 @@ theorem double_sum_antisymm_zero {α : Type*} [Fintype α] [DecidableEq α]
 /-- The degree-`p` term of the extended alternating Čech complex: the direct sum of the modules
 `M_{∏ i ∈ s, f i}` over all `p`-element sets `s` of indices. -/
 abbrev cechTerm (p : ℕ) : Type _ :=
-  DirectSum {s : Finset (Fin r) // s.card = p} (fun s => cechMod f M s.1)
+  DirectSum {s : Finset (Fin r) // s.card = p} (fun s => cechMod f M s.val)
 
 /-- The differential `d^p : C^p → C^{p+1}`: on the summand indexed by `s` it is the sum over
 `i ∉ s` of the transition map into the summand indexed by `insert i s`, weighted by
 `cechSign s i`. -/
 noncomputable def cechD (p : ℕ) : cechTerm f M p →ₗ[R] cechTerm f M (p + 1) :=
   DirectSum.toModule R _ _ fun s =>
-    ∑ i ∈ s.1ᶜ.attach, cechSign s.1 i.1 •
-      (DirectSum.lof R {t : Finset (Fin r) // t.card = p + 1} (fun t => cechMod f M t.1)
-          ⟨insert i.1 s.1, by
-            rw [Finset.card_insert_of_notMem (by simpa using Finset.mem_compl.1 i.2), s.2]⟩).comp
-        (cechι f M (Finset.subset_insert i.1 s.1))
+    ∑ i ∈ s.valᶜ.attach, cechSign s.val i.val •
+      (DirectSum.lof R {t : Finset (Fin r) // t.card = p + 1} (fun t => cechMod f M t.val)
+          ⟨insert i.val s.val, by
+            rw [Finset.card_insert_of_notMem (by simpa using Finset.mem_compl.1 i.property),
+              s.property]⟩).comp
+        (cechι f M (Finset.subset_insert i.val s.val))
 
 /-- The differential `cechD` on the summand indexed by `s`: the sum over `i ∉ s` of
 `cechSign s i` times the transition map into the summand indexed by `insert i s`. -/
-theorem cechD_lof (p : ℕ) (s : {s : Finset (Fin r) // s.card = p}) (x : cechMod f M s.1) :
-    cechD f M p (DirectSum.lof R _ (fun t => cechMod f M t.1) s x)
-      = ∑ i ∈ s.1ᶜ.attach, cechSign s.1 i.1 •
-          DirectSum.lof R {t : Finset (Fin r) // t.card = p + 1} (fun t => cechMod f M t.1)
-            ⟨insert i.1 s.1, by
-              rw [Finset.card_insert_of_notMem (by simpa using Finset.mem_compl.1 i.2), s.2]⟩
-            (cechι f M (Finset.subset_insert i.1 s.1) x) := by
+theorem cechD_lof (p : ℕ) (s : {s : Finset (Fin r) // s.card = p}) (x : cechMod f M s.val) :
+    cechD f M p (DirectSum.lof R _ (fun t => cechMod f M t.val) s x)
+      = ∑ i ∈ s.valᶜ.attach, cechSign s.val i.val •
+          DirectSum.lof R {t : Finset (Fin r) // t.card = p + 1} (fun t => cechMod f M t.val)
+            ⟨insert i.val s.val, by
+              rw [Finset.card_insert_of_notMem (by simpa using Finset.mem_compl.1 i.property),
+                s.property]⟩
+            (cechι f M (Finset.subset_insert i.val s.val) x) := by
   rw [cechD, DirectSum.toModule_lof]
   simp only [LinearMap.coe_sum, Finset.sum_apply, LinearMap.smul_apply, LinearMap.comp_apply]
 
@@ -308,50 +310,51 @@ theorem cechD_comp_cechD (p : ℕ) : (cechD f M (p + 1)).comp (cechD f M p) = 0 
   rw [Finset.sum_congr rfl (fun i _ => by rw [cechD_lof])]
   simp only [Finset.smul_sum, smul_smul]
   set g : Fin r → Fin r → cechTerm f M (p + 1 + 1) := fun a b =>
-    if h : (insert b (insert a s.1)).card = p + 1 + 1 then
-      (cechSign s.1 a * cechSign (insert a s.1) b) •
+    if h : (insert b (insert a s.val)).card = p + 1 + 1 then
+      (cechSign s.val a * cechSign (insert a s.val) b) •
         DirectSum.lof R {t : Finset (Fin r) // t.card = p + 1 + 1}
-          (fun t => cechMod f M t.1) ⟨insert b (insert a s.1), h⟩
-          (cechι f M ((Finset.subset_insert a s.1).trans
-            (Finset.subset_insert b (insert a s.1))) y)
+          (fun t => cechMod f M t.val) ⟨insert b (insert a s.val), h⟩
+          (cechι f M ((Finset.subset_insert a s.val).trans
+            (Finset.subset_insert b (insert a s.val))) y)
     else 0 with hg
-  have hcard : ∀ a b, a ∉ s.1 → b ∉ insert a s.1 →
-      (insert b (insert a s.1)).card = p + 1 + 1 := fun a b ha hb => by
-    rw [Finset.card_insert_of_notMem hb, Finset.card_insert_of_notMem ha, s.2]
-  have hbody : ∀ a ∈ s.1ᶜ.attach, ∀ b ∈ (insert a.1 s.1)ᶜ.attach,
-      (cechSign s.1 a.1 * cechSign (insert a.1 s.1) b.1) •
+  have hcard : ∀ a b, a ∉ s.val → b ∉ insert a s.val →
+      (insert b (insert a s.val)).card = p + 1 + 1 := fun a b ha hb => by
+    rw [Finset.card_insert_of_notMem hb, Finset.card_insert_of_notMem ha, s.property]
+  have hbody : ∀ a ∈ s.valᶜ.attach, ∀ b ∈ (insert a.val s.val)ᶜ.attach,
+      (cechSign s.val a.val * cechSign (insert a.val s.val) b.val) •
         DirectSum.lof R {t : Finset (Fin r) // t.card = p + 1 + 1}
-          (fun t => cechMod f M t.1)
-          ⟨insert b.1 (insert a.1 s.1),
-            hcard a.1 b.1 (Finset.mem_compl.1 a.2) (Finset.mem_compl.1 b.2)⟩
-          (cechι f M (Finset.subset_insert b.1 (insert a.1 s.1))
-            (cechι f M (Finset.subset_insert a.1 s.1) y))
-        = g a.1 b.1 := by
+          (fun t => cechMod f M t.val)
+          ⟨insert b.val (insert a.val s.val),
+            hcard a.val b.val (Finset.mem_compl.1 a.property) (Finset.mem_compl.1 b.property)⟩
+          (cechι f M (Finset.subset_insert b.val (insert a.val s.val))
+            (cechι f M (Finset.subset_insert a.val s.val) y))
+        = g a.val b.val := by
     intro a _ b _
     rw [hg]
-    simp only [dite_eq_left (hcard a.1 b.1 (Finset.mem_compl.1 a.2) (Finset.mem_compl.1 b.2))]
+    simp only [dite_eq_left
+        (hcard a.val b.val (Finset.mem_compl.1 a.property) (Finset.mem_compl.1 b.property))]
     rw [cechι_cechι]
   rw [Finset.sum_congr rfl (fun a ha => Finset.sum_congr rfl (fun b hb => hbody a ha b hb))]
-  refine double_sum_antisymm_zero s.1 g fun a ha b hb hab => ?_
-  have hane : a ∉ s.1 := by simpa using Finset.mem_compl.1 ha
-  have hbne : b ∉ s.1 := by simpa using Finset.mem_compl.1 hb
+  refine double_sum_antisymm_zero s.val g fun a ha b hb hab => ?_
+  have hane : a ∉ s.val := by simpa using Finset.mem_compl.1 ha
+  have hbne : b ∉ s.val := by simpa using Finset.mem_compl.1 hb
   have hcardab := hcard a b hane (by simp [hbne, Ne.symm hab])
   have hcardba := hcard b a hbne (by simp [hane, hab])
   rw [hg]
   simp only [dite_eq_left hcardab, dite_eq_left hcardba]
-  have hlof : ∀ (T : Finset (Fin r)) (hT : T.card = p + 1 + 1) (hsT : s.1 ⊆ T)
-      (T' : Finset (Fin r)) (hT' : T'.card = p + 1 + 1) (hsT' : s.1 ⊆ T') (hTT' : T = T'),
+  have hlof : ∀ (T : Finset (Fin r)) (hT : T.card = p + 1 + 1) (hsT : s.val ⊆ T)
+      (T' : Finset (Fin r)) (hT' : T'.card = p + 1 + 1) (hsT' : s.val ⊆ T') (hTT' : T = T'),
       DirectSum.lof R {t : Finset (Fin r) // t.card = p + 1 + 1}
-          (fun t => cechMod f M t.1) ⟨T, hT⟩ (cechι f M hsT y)
+          (fun t => cechMod f M t.val) ⟨T, hT⟩ (cechι f M hsT y)
         = DirectSum.lof R {t : Finset (Fin r) // t.card = p + 1 + 1}
-          (fun t => cechMod f M t.1) ⟨T', hT'⟩ (cechι f M hsT' y) := by
+          (fun t => cechMod f M t.val) ⟨T', hT'⟩ (cechι f M hsT' y) := by
     rintro T hT hsT T' hT' hsT' rfl
     rfl
-  rw [cechSign_swap s.1 hab hane hbne, hlof (insert b (insert a s.1)) hcardab
-    ((Finset.subset_insert a s.1).trans (Finset.subset_insert b _))
-    (insert a (insert b s.1)) hcardba
-    ((Finset.subset_insert b s.1).trans (Finset.subset_insert a _))
-    (Finset.insert_comm b a s.1), neg_smul]
+  rw [cechSign_swap s.val hab hane hbne, hlof (insert b (insert a s.val)) hcardab
+    ((Finset.subset_insert a s.val).trans (Finset.subset_insert b _))
+    (insert a (insert b s.val)) hcardba
+    ((Finset.subset_insert b s.val).trans (Finset.subset_insert a _))
+    (Finset.insert_comm b a s.val), neg_smul]
 
 /-- The extended alternating Čech complex `C^•(f₁, …, f_r; M)`, as a cochain complex of `R`-modules
 indexed by `ℕ`; the terms in degrees `> r` vanish, the index type of the direct sum being empty

@@ -152,7 +152,7 @@ private lemma exists_surjective_of_free_of_finite (R : Type u) [Ring R] [Small.{
   obtain ⟨m, f', hf'⟩ := Module.Finite.exists_fin' R M
   refine ⟨Fin m →₀ Shrink.{v, u} R, inferInstance, inferInstance, inferInstance, inferInstance,
     f'.comp ((Finsupp.mapRange.linearEquiv (Shrink.linearEquiv.{v} R R)).trans
-      (Finsupp.linearEquivFunOnFinite R R (Fin m))).1, ?_⟩
+      (Finsupp.linearEquivFunOnFinite R R (Fin m))).toLinearMap, ?_⟩
   simpa using hf'
 
 /-- A zero module is finite and projective. -/

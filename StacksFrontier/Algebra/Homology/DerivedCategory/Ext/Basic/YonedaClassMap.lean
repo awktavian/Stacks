@@ -182,7 +182,6 @@ private lemma π_comp_cutMap {n : ℕ} (E : YonedaExtension B A (n + 1)) :
 private lemma mono_cutMap {n : ℕ} (E : YonedaExtension B A (n + 1)) : Mono (cutMap E) :=
   (E.exact.exact' 0 1 2).mono_cokernelDesc
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The comparison map from the middle terms `Z_{n + 1} → ⋯ → Z_0` of a Yoneda extension `E` of
 degree `n + 2` to the sequence `coker(A ⟶ Z_{n + 1}) → Z_n → ⋯ → Z_0` obtained by cutting `E`
 at its left end: it is `Z_{n + 1} ↠ coker(A ⟶ Z_{n + 1})` in the first degree and the identity
@@ -204,7 +203,6 @@ private lemma epi_cutHom_app {n : ℕ} (E : YonedaExtension B A (n + 1)) (i : �
   · rw [cutHom_app_zero]; infer_instance
   · rw [cutHom_app_succ]; exact IsIso.epi_of_iso _
 
-set_option backward.isDefEq.respectTransparency false in
 private lemma isIso_cutHom_app {n : ℕ} (E : YonedaExtension B A (n + 1)) (i : ℕ) (_ : 1 ≤ i)
     (hi : i ≤ n + 1) : IsIso (app' (cutHom E) i hi) := by
   obtain _ | j := i
@@ -246,7 +244,6 @@ private lemma cut_f {n : ℕ} (E : YonedaExtension B A (n + 1)) : (cut E).f = cu
 
 private lemma cut_g {n : ℕ} (E : YonedaExtension B A (n + 1)) : (cut E).g = E.g := rfl
 
-set_option backward.isDefEq.respectTransparency false in
 private lemma π_comp_cut_f {n : ℕ} (E : YonedaExtension B A (n + 1)) :
     cokernel.π E.f ≫ (cut E).f = E.Z.map' 0 1 :=
   π_comp_cutMap E
@@ -257,7 +254,6 @@ private lemma shortExact_cut {n : ℕ} (E : YonedaExtension B A (n + 1)) :
     (ShortComplex.mk E.f (cokernel.π E.f) (cokernel.condition E.f)).ShortExact where
   exact := ShortComplex.exact_cokernel E.f
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Every degree `n + 2` Yoneda extension `E` of `B` by `A` can be cut at its left end: the
 cokernel `C` of `E.f` gives a short exact sequence `0 → A → Z_{n + 1} → C → 0`, and the
 remaining terms of `E`, with the induced map from `C`, form a degree `n + 1` Yoneda extension
@@ -273,7 +269,7 @@ lemma exists_cut {n : ℕ} (E : YonedaExtension B A (n + 1)) :
 private noncomputable def cokernelMap {n : ℕ} {A₁ A₂ : 𝒜} (E₁ : YonedaExtension B A₁ (n + 1))
     (E₂ : YonedaExtension B A₂ (n + 1)) (u : A₁ ⟶ A₂) (φ : E₁.Z ⟶ E₂.Z)
     (w : E₁.f ≫ app' φ 0 = u ≫ E₂.f) : cokernel E₁.f ⟶ cokernel E₂.f :=
-  cokernel.map E₁.f E₂.f u (app' φ 0) w
+  cokernel.map E₁.f E₂.f u (app' φ 0) w.symm
 
 private lemma π_comp_cokernelMap {n : ℕ} {A₁ A₂ : 𝒜} (E₁ : YonedaExtension B A₁ (n + 1))
     (E₂ : YonedaExtension B A₂ (n + 1)) (u : A₁ ⟶ A₂) (φ : E₁.Z ⟶ E₂.Z)
@@ -306,7 +302,6 @@ private lemma exact₂_comp_mono {X Y Z W : 𝒜} {u : X ⟶ Y} {v : Y ⟶ Z} {w
     (S₁ := ShortComplex.mk u v h₁) (S₂ := ShortComplex.mk u (v ≫ w) h₂)
     ⟨𝟙 _, 𝟙 _, w, by simp, by simp⟩).1 h)
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The degree `1` Yoneda extension that a short exact sequence `0 → X₁ → X₂ → X₃ → 0` is. -/
 private def ofShortExact {S : ShortComplex 𝒜} (hS : S.ShortExact) :
     YonedaExtension S.X₃ S.X₁ 0 where
@@ -358,7 +353,6 @@ private lemma exact_precomp_comp_epi {n : ℕ} {C Z : 𝒜} (p : Z ⟶ C) [Epi p
       ((ShortComplex.exact_iff_exact_toComposableArrows _).1 (E'.exact.exact' 0 1 2)))
       E'.exact.δ₀
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Splicing a short exact sequence onto a Yoneda extension**, the construction inverse to
 `cut`: a short exact sequence `0 → A → Z → C → 0` and a degree `n + 1` Yoneda
 extension `E' : 0 → C → Z_n → ⋯ → Z_0 → B → 0` of `B` by `C` splice to the degree `n + 2`
@@ -532,7 +526,6 @@ lemma eq_extClassMap_of_isExtClassMap
     δ = fun (_ _ : 𝒜) (n : ℕ) (E : YonedaExtension _ _ n) => extClassMap.{w} n E :=
   eq_of_isExtClassMap δ _ hδ isExtClassMap_extClassMap
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **The class of a spliced extension.** Splicing a short exact sequence
 `0 → A → Z → C → 0` onto a degree `n + 1` Yoneda extension `E'` of `B` by `C`
 (`splice`) multiplies the classes: the canonical cut of the spliced extension is
@@ -815,7 +808,6 @@ private lemma exists_comp_mk₀_π_eq_sub {B A A' D W : 𝒜} {n : ℕ} {ι : A 
     rw [sub_comp, Ext.comp_assoc_of_second_deg_zero, ← hnat,
       ← Ext.comp_assoc_of_third_deg_zero, hξ₀, h, extClassMap_succ, sub_self])
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Two Yoneda extensions whose classes come from a common class are refined by a common
 extension.** Let `E₁`, `E₂` be degree `n + 1` Yoneda extensions of `B` by `A₁`, `A₂`, let
 `u_i : A ⟶ A_i` and let `ξ ∈ Ext^{n + 1}_𝒜(B, A)` satisfy `ξ ∘ u_i = δ(E_i)`. Then there is a

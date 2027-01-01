@@ -212,7 +212,7 @@ theorem totalToDerivedRight_inverts :
   let _ : ∀ Z, IsIso (((totalToDerivedRight F).map f).app Z) := fun Z ↦
     isIso_Qh_map_homotopyBifunctor_map_app F
       ((HomotopyCategory.quotient A (ComplexShape.up ℤ)).map f)
-      ((HomotopyCategory.quotient_map_mem_quasiIso_iff f).2 hf) Z.1 Z.2
+      ((HomotopyCategory.quotient_map_mem_quasiIso_iff f).2 hf) Z.obj Z.property
   exact NatIso.isIso_of_isIso_app _
 
 /-- The descent of `Tot(F(-, -))` to `D(A)` in the first variable, uniformly over K-flat

@@ -78,7 +78,7 @@ structure HomogeneousFamily (k : ℤ) where
     _root_.DifferentialGradedModule.HomogeneousMap (A.sectionAlgebra U) (X.obj U) (Y.obj U) k
   /-- The homogeneous maps commute with restriction. -/
   naturality {U V : Cᵒᵖ} (a : V ⟶ U) (x : (X.obj V).M) :
-    Y.restrFun a ((app V).1 x) = (app U).1 (X.restrFun a x)
+    Y.restrFun a ((app V).val x) = (app U).val (X.restrFun a x)
 
 namespace HomogeneousFamily
 
@@ -89,7 +89,7 @@ instance {k : ℤ} : Add (HomogeneousFamily X Y k) where
   add f g :=
     { app := fun U ↦ f.app U + g.app U
       naturality := fun a x ↦ by
-        change Y.restrFun a ((f.app _).1 x + (g.app _).1 x) = (f.app _).1 _ + (g.app _).1 _
+        change Y.restrFun a ((f.app _).val x + (g.app _).val x) = (f.app _).val _ + (g.app _).val _
         rw [Y.restrFun_add, f.naturality, g.naturality] }
 
 omit [(⊥ : GrothendieckTopology C).HasSheafCompose (forget₂ CommRingCat.{t} RingCat.{t})] in
@@ -123,7 +123,8 @@ def comp {k l m : ℤ} (h : l + k = m) (g : HomogeneousFamily Y Z l) (f : Homoge
   app U := _root_.DifferentialGradedModule.homogeneousMapComp (A.sectionAlgebra U) h
     (g.app U) (f.app U)
   naturality a x := by
-    change Z.restrFun a ((g.app _).1 ((f.app _).1 x)) = (g.app _).1 ((f.app _).1 (X.restrFun a x))
+    change Z.restrFun a ((g.app _).val ((f.app _).val x)) =
+        (g.app _).val ((f.app _).val (X.restrFun a x))
     rw [g.naturality, f.naturality]
 
 omit [(⊥ : GrothendieckTopology C).HasSheafCompose (forget₂ CommRingCat.{t} RingCat.{t})] in
@@ -138,14 +139,14 @@ omit [(⊥ : GrothendieckTopology C).HasSheafCompose (forget₂ CommRingCat.{t} 
 /-- The natural family of homogeneous maps of degree zero of a morphism of presheaves of section
 modules. -/
 def ofHom (φ : X ⟶ Y) : HomogeneousFamily X Y 0 where
-  app U := (_root_.DifferentialGradedModule.cocycleOfHom (A.sectionAlgebra U) (φ.app U)).1
+  app U := (_root_.DifferentialGradedModule.cocycleOfHom (A.sectionAlgebra U) (φ.app U)).val
   naturality a x := φ.naturality a x
 
 omit [(⊥ : GrothendieckTopology C).HasSheafCompose (forget₂ CommRingCat.{t} RingCat.{t})] in
 /-- The component of `ofHom φ` over `U` is the homogeneous map of degree zero of `φ.app U`. -/
 @[simp] theorem ofHom_app (φ : X ⟶ Y) (U : Cᵒᵖ) :
     (ofHom φ).app U =
-      (_root_.DifferentialGradedModule.cocycleOfHom (A.sectionAlgebra U) (φ.app U)).1 :=
+      (_root_.DifferentialGradedModule.cocycleOfHom (A.sectionAlgebra U) (φ.app U)).val :=
   rfl
 
 /-! ### Realization -/
@@ -154,9 +155,9 @@ omit [(⊥ : GrothendieckTopology C).HasSheafCompose (forget₂ CommRingCat.{t} 
 over `U`, landing in degree `q = p + k`. -/
 def appPiece {k : ℤ} (f : HomogeneousFamily X Y k) (U : Cᵒᵖ) (p q : ℤ) (h : p + k = q) :
     (X.obj U).grading p →+ (Y.obj U).grading q where
-  toFun x := ⟨(f.app U).1 x, h ▸ (f.app U).2.1 p x x.2⟩
-  map_zero' := Subtype.ext (map_zero (f.app U).1)
-  map_add' x y := Subtype.ext (map_add (f.app U).1 (x : (X.obj U).M) y)
+  toFun x := ⟨(f.app U).val x, h ▸ (f.app U).property.1 p x x.property⟩
+  map_zero' := Subtype.ext (map_zero (f.app U).val)
+  map_add' x y := Subtype.ext (map_add (f.app U).val (x : (X.obj U).M) y)
 
 /-- A natural family of homogeneous maps of degree `k`, as a morphism from the degree-`p` piece
 of the realization of `X` to the degree-`q` piece of the realization of `Y`, `q = p + k`. -/
@@ -167,7 +168,7 @@ def pieceMap {k : ℤ} (f : HomogeneousFamily X Y k) (p q : ℤ) (h : p + k = q)
       naturality := fun V U a ↦ by
         ext x
         exact Subtype.ext (f.naturality a ((show (X.obj V).grading p from x) : (X.obj V).M)).symm }
-    (fun U r x ↦ Subtype.ext ((f.app U).2.2 (A.sectionScalarAlg U r) _))⟩
+    (fun U r x ↦ Subtype.ext ((f.app U).property.2 (A.sectionScalarAlg U r) _))⟩
 
 /-- **The realization of a natural family of homogeneous maps of degree `k`**, a cochain of
 degree `k` between the realizations. -/
@@ -181,7 +182,7 @@ degree `p` to degree `q` is `f.app U` applied to `x`. -/
 theorem coe_realizeCochain_v {k : ℤ} (f : HomogeneousFamily X Y k) (p q : ℤ) (h : p + k = q)
     (U : Cᵒᵖ) (x : (X.complex.X p).val.obj U) :
     ((Y.cElt (((realizeCochain f).v p q h).val.app U x) : (Y.obj U).grading q) : (Y.obj U).M) =
-      (f.app U).1 (X.cElt x : (X.obj U).grading p) := by
+      (f.app U).val (X.cElt x : (X.obj U).grading p) := by
   simp only [realizeCochain]
   rfl
 
@@ -264,7 +265,7 @@ variable {C : Type u} [Category.{u} C]
 theorem HomogeneousFamily.isActionLinear_realizeCochain {k : ℤ} (f : HomogeneousFamily X Y k) :
     IsActionLinear (X := ⟨C, ⊥, Osharp⟩) A f.realizeCochain :=
   fun p _ i _ U x a ↦
-    Y.cElt_heq rfl ((f.app U).2.2 (A.sectionOf U i a) (X.cElt x : (X.obj U).grading p))
+    Y.cElt_heq rfl ((f.app U).property.2 (A.sectionOf U i a) (X.cElt x : (X.obj U).grading p))
 
 end ActionLinear
 

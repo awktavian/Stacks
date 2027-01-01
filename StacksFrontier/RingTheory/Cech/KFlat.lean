@@ -79,7 +79,7 @@ public lemma kFlat_extend_cechComplex {A : Type u} [CommRing A] {r : ℕ} (f : F
     apply DirectSum.ext
     intro s
     exact False.elim (by
-      have hs := Finset.card_le_univ s.1
+      have hs := Finset.card_le_univ s.val
       simp only [Fintype.card_fin] at hs
       omega)
   have hiso (n : ℕ) : K.X n ≅ (Cech.cechComplex f A).X n :=

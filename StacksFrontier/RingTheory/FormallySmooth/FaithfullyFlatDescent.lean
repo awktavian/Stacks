@@ -107,7 +107,7 @@ theorem exists_splitting_kaehlerDifferential [Algebra.FormallySmooth B C] :
   obtain ⟨l, hl⟩ := Module.projective_lifting_property (KaehlerDifferential.map R B C C)
     (LinearMap.id (R := C) (M := Ω[C⁄B])) (KaehlerDifferential.map_surjective R B C)
   exact ⟨_, ((KaehlerDifferential.exact_mapBaseChange_map R B C).splitSurjectiveEquiv
-    (injective_mapBaseChange R B C) ⟨l, hl⟩).2⟩
+    (injective_mapBaseChange R B C) ⟨l, hl⟩).property⟩
 
 /-- If `R → C` and `B → C` are formally smooth, then `C ⊗[B] Ω[B⁄R]` is a projective
 `C`-module, being a direct summand of the projective module `Ω[C⁄R]`. -/

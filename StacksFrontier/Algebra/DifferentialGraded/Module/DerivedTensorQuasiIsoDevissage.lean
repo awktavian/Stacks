@@ -116,12 +116,12 @@ variable {R : Type u} [CommRing R] {A B : DifferentialGradedAlgebra.{u, u} R}
 algebra, for an arbitrary element of the algebra and not only a homogeneous one. -/
 theorem Hom.map_leftActionTotal' {N N' : Bimodule A B} (f : N ⟶ N') (a : A.A)
     (y : N.rightModule.M) :
-    f.rightHom.toFun (leftActionTotal A B N.rightModule N.leftAction.1 a y) =
-      leftActionTotal A B N'.rightModule N'.leftAction.1 a (f.rightHom.toFun y) := by
+    f.rightHom.toFun (leftActionTotal A B N.rightModule N.leftAction.val a y) =
+      leftActionTotal A B N'.rightModule N'.leftAction.val a (f.rightHom.toFun y) := by
   induction a using DirectSum.Decomposition.inductionOn A.grading with
   | zero => simp
   | add a b ha hb => simp [ha, hb]
-  | @homogeneous m a => exact Hom.map_leftActionTotal A B f m a a.2 y
+  | @homogeneous m a => exact Hom.map_leftActionTotal A B f m a a.property y
 
 /-- The unit isomorphism `A[k] ⊗_A N ≅ N[k]` of Stacks 0FQN, read on the functor of Tag 09LM. -/
 def tensorShiftRegularIsoComp (N : Bimodule A B) (k : ℤ) :
@@ -135,7 +135,7 @@ theorem tensorShiftRegularIsoComp_hom_pure (N : Bimodule A B) (k : ℤ)
     (tensorShiftRegularIsoComp N k).hom.toFun
         (((tensorDGFunctor N).pure
           (DifferentialGradedModule.shift (regularModule A) k)).toLinearMap a y) =
-      leftActionTotal A B N.rightModule N.leftAction.1 a y :=
+      leftActionTotal A B N.rightModule N.leftAction.val a y :=
   tensorShiftRegularIso_hom_pure N k a y
 
 /-- **The unit isomorphism `A[k] ⊗_A N ≅ N[k]` is natural in the bimodule**: it carries the
@@ -154,7 +154,7 @@ theorem tensorShiftRegularIsoComp_naturality {N N' : Bimodule A B} (f : N ⟶ N'
       (tensorShiftRegularIsoComp N' k).hom).toFun
         (((tensorDGFunctor N).pure
           (DifferentialGradedModule.shift (regularModule A) k)).toLinearMap x y) =
-      leftActionTotal A B N'.rightModule N'.leftAction.1 x (f.rightHom.toFun y) := by
+      leftActionTotal A B N'.rightModule N'.leftAction.val x (f.rightHom.toFun y) := by
     change (tensorShiftRegularIsoComp N' k).hom.toFun
       ((tensorHomOfBimoduleHom f (DifferentialGradedModule.shift (regularModule A) k)).toFun _) = _
     rw [tensorHomOfBimoduleHom_pure, tensorShiftRegularIsoComp_hom_pure]
@@ -162,7 +162,7 @@ theorem tensorShiftRegularIsoComp_naturality {N N' : Bimodule A B} (f : N ⟶ N'
       (DifferentialGradedModule.shiftFunctor B k).map f.rightHom).toFun
         (((tensorDGFunctor N).pure
           (DifferentialGradedModule.shift (regularModule A) k)).toLinearMap x y) =
-      f.rightHom.toFun (leftActionTotal A B N.rightModule N.leftAction.1 x y) := by
+      f.rightHom.toFun (leftActionTotal A B N.rightModule N.leftAction.val x y) := by
     change ((DifferentialGradedModule.shiftFunctor B k).map f.rightHom).toFun
       ((tensorShiftRegularIsoComp N k).hom.toFun _) = _
     rw [tensorShiftRegularIsoComp_hom_pure, DifferentialGradedModule.shiftFunctor_map_toFun]

@@ -69,7 +69,7 @@ namespace AlgebraicGeometry
 
 universe v
 
-variable {X Y : RingedTopos.{v, v, v}} {u : Y.C ⥤ X.C}
+variable {X Y : RingedSite.{v, v, v}} {u : Y.C ⥤ X.C}
 
 /-- **A morphism of ringed topoi presented by a morphism of sites, read as a
 `AlgebraicGeometry.RingedToposSiteHom`.**  The underlying functor is the one the morphism of

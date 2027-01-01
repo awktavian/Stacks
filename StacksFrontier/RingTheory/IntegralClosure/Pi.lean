@@ -112,7 +112,7 @@ theorem isIntegral_pi_iff (ι : Type*) [Finite ι] (R : ι → Type*) (S : ι �
     -- the coefficients of `F`: those of `c` up to degree `D`, and zero beyond
     have hFcoeff : ∀ N, F.coeff N = if N ≤ D then c N else 0 := by
       intro N
-      simp [hF, Polynomial.finsetSum_coeff, Polynomial.coeff_monomial]
+      simp [hF, Finsupp.single_apply]
     -- F maps componentwise to g i
     have hmap : ∀ i, F.map (Pi.evalRingHom R i) = g i := by
       intro i
@@ -183,8 +183,8 @@ noncomputable def integralClosurePiEquiv
     (R : Type*) [CommRing R] {ι : Type*} [Finite ι]
     (S : ι → Type*) [∀ i, CommRing (S i)] [∀ i, Algebra R (S i)] :
     integralClosure R (∀ i, S i) ≃ₐ[R] ∀ i, integralClosure R (S i) :=
-  { toFun := fun x i => ⟨x.1 i, (isIntegral_pi_iff_const x.1).mp x.2 i⟩
-    invFun := fun x => ⟨fun i => (x i).1, (isIntegral_pi_iff_const _).mpr fun i => (x i).2⟩
+  { toFun := fun x i => ⟨x.val i, (isIntegral_pi_iff_const x.val).mp x.property i⟩
+    invFun := fun x => ⟨fun i => (x i).val, (isIntegral_pi_iff_const _).mpr fun i => (x i).property⟩
     left_inv := fun _ => rfl
     right_inv := fun _ => rfl
     map_mul' := fun _ _ => rfl

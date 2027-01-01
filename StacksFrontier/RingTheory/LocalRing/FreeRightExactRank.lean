@@ -38,7 +38,7 @@ theorem free_and_finrank_add_of_injective (h : Function.Exact f g) (hg : Surject
     (hf : Injective f) [Module.Projective C F] :
     Module.Free C F ∧ finrank C M₁ + finrank C F = finrank C M₀ := by
   obtain ⟨l, hl⟩ := Module.projective_lifting_property g LinearMap.id hg
-  let e : M₀ ≃ₗ[C] M₁ × F := (h.splitSurjectiveEquiv hf ⟨l, hl⟩).1
+  let e : M₀ ≃ₗ[C] M₁ × F := (h.splitSurjectiveEquiv hf ⟨l, hl⟩).val
   have : Module.Finite C F := Module.Finite.of_surjective g hg
   have : Module.Free C F := Module.free_of_flat_of_isLocalRing
   exact ⟨inferInstance, by rw [← Module.finrank_prod, e.finrank_eq]⟩
@@ -51,7 +51,7 @@ theorem injective_of_finrank_add (h : Function.Exact f g) (hg : Surjective g)
   obtain ⟨l, hl⟩ := Module.projective_lifting_property g LinearMap.id hg
   let K := LinearMap.ker g
   let e : M₀ ≃ₗ[C] K × F :=
-    ((LinearMap.exact_subtype_ker_map g).splitSurjectiveEquiv K.injective_subtype ⟨l, hl⟩).1
+    ((LinearMap.exact_subtype_ker_map g).splitSurjectiveEquiv K.injective_subtype ⟨l, hl⟩).val
   have : Module.Projective C (K × F) := Module.Projective.of_equiv e
   have : Module.Projective C K := Module.Projective.of_split (LinearMap.inl C K F)
     (LinearMap.fst C K F) (LinearMap.fst_comp_inl C K F)

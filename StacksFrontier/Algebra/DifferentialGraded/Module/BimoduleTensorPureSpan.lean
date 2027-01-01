@@ -187,7 +187,7 @@ theorem pureSpan_eq_top (N : Bimodule A B) (M : DifferentialGradedModule.{u, u, 
   set S := pureGradedSub N M with hS
   have hrange : ∀ z : (tensorObj N M).M, z ∈ (S.ι).range ↔ z ∈ pureSpan N M := by
     intro z
-    refine ⟨fun ⟨w, hw⟩ => hw ▸ mem_pureCarrier.1 w.2,
+    refine ⟨fun ⟨w, hw⟩ => hw ▸ mem_pureCarrier.1 w.property,
       fun hz => ⟨⟨z, mem_pureCarrier.2 hz⟩, rfl⟩⟩
   have hzero : Hom.cokernelπ (S.ι) = 0 := by
     refine tensorObj_hom_ext N M _ _ fun x y => ?_

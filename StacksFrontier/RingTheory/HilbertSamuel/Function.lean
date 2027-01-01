@@ -117,10 +117,10 @@ theorem length_quotient_add_of_le
     rw [LinearMap.exact_iff, hgker, hfrange]
 
 /-- An ideal whose radical is the maximal ideal lies in the Jacobson radical. -/
-private theorem le_jacobson_bot_of_radical_eq
+private theorem le_jacobson_of_radical_eq
     {R : Type*} [CommRing R] [IsLocalRing R] {I : Ideal R}
-    (hI : I.radical = IsLocalRing.maximalIdeal R) : I ≤ (⊥ : Ideal R).jacobson :=
-  (Ideal.le_radical.trans hI.le).trans (IsLocalRing.maximalIdeal_le_jacobson ⊥)
+    (hI : I.radical = IsLocalRing.maximalIdeal R) : I ≤ Ring.jacobson R :=
+  (Ideal.le_radical.trans hI.le).trans (IsLocalRing.ringJacobson_eq_maximalIdeal R).ge
 
 /-- If `I` is an ideal of definition and `M / M'` has finite length, then a power of `I`
 annihilates `M / M'`, i.e. `I^c₂ • ⊤ ≤ M'` for some `c₂`. -/
@@ -141,8 +141,8 @@ theorem c2_existence
     exact ⟨k, (hk (k + 1) (by omega)).symm⟩
   obtain ⟨k, hk⟩ := hstab
   have hbot : I ^ k • (⊤ : Submodule R N) = ⊥ := by
-    refine Submodule.eq_bot_of_le_smul_of_le_jacobson_bot I _ (IsNoetherian.noetherian _) ?_
-      (le_jacobson_bot_of_radical_eq hI)
+    refine Submodule.eq_bot_of_le_smul_of_le_jacobson I _ (IsNoetherian.noetherian _) ?_
+      (le_jacobson_of_radical_eq hI)
     rw [← mul_smul, ← pow_succ', hk]
   refine ⟨k, ?_⟩
   have hmap : (I ^ k • (⊤ : Submodule R M)).map M'.mkQ ≤ ⊥ := by
@@ -516,7 +516,7 @@ open Filter in
 bounded above on `ℕ`. -/
 theorem not_eventually_le_of_degree_pos (r : ℚ[X]) (hr : 0 < r.degree)
     (hlc : 0 ≤ r.leadingCoeff) (c : ℚ) : ¬ ∀ᶠ n : ℕ in atTop, r.eval (n : ℚ) ≤ c := fun h => by
-  obtain ⟨n, h₁, h₂⟩ := (((tendsto_atTop_of_leadingCoeff_nonneg r hr hlc).comp
+  obtain ⟨n, h₁, h₂⟩ := (((tendsto_atTop_of_leadingCoeff_nonneg hr hlc).comp
     tendsto_natCast_atTop_atTop).eventually_gt_atTop c |>.and h).exists
   exact (h₁.trans_le h₂).false
 
@@ -632,9 +632,9 @@ theorem hsPoly_degree_pos [IsNoetherianRing R] [IsLocalRing R]
   have hABeq : A = B := le_antisymm hAB hBA
   have hBIB : B = I • B :=
     hABeq.symm.trans (by rw [hA, hB, ← smul_assoc, smul_eq_mul, ← pow_succ'])
-  have hjac : I ≤ (⊥ : Ideal R).jacobson := le_jacobson_bot_of_radical_eq hI
+  have hjac : I ≤ Ring.jacobson R := le_jacobson_of_radical_eq hI
   have hfg : B.FG := Submodule.FG.of_finite
-  have hBbot : B = ⊥ := Submodule.eq_bot_of_le_smul_of_le_jacobson_bot I B hfg (le_of_eq hBIB) hjac
+  have hBbot : B = ⊥ := Submodule.eq_bot_of_le_smul_of_le_jacobson I B hfg (le_of_eq hBIB) hjac
   have hiso : Module.length R (N ⧸ B) = Module.length R N := by
     rw [hBbot]
     exact (Submodule.quotEquivOfEqBot (⊥ : Submodule R N) rfl).length_eq
@@ -679,12 +679,12 @@ theorem hsPoly_ne_zero [IsNoetherianRing R] [IsLocalRing R]
     Module.length_eq_zero_iff.mp hlen0
   have htop : I ^ (n + 1) • (⊤ : Submodule R N) = ⊤ :=
     Submodule.Quotient.subsingleton_iff.mp hsub
-  have hjac : I ^ (n + 1) ≤ (⊥ : Ideal R).jacobson :=
-    (Ideal.pow_le_self (by omega)).trans (le_jacobson_bot_of_radical_eq hI)
+  have hjac : I ^ (n + 1) ≤ Ring.jacobson R :=
+    (Ideal.pow_le_self (by omega)).trans (le_jacobson_of_radical_eq hI)
   have hle : (⊤ : Submodule R N) ≤ I ^ (n + 1) • (⊤ : Submodule R N) := by rw [htop]
   have hfg : (⊤ : Submodule R N).FG := Module.finite_def.mp (by infer_instance)
   have hbot : (⊤ : Submodule R N) = ⊥ :=
-    Submodule.eq_bot_of_le_smul_of_le_jacobson_bot (I ^ (n + 1)) ⊤ hfg hle hjac
+    Submodule.eq_bot_of_le_smul_of_le_jacobson (I ^ (n + 1)) ⊤ hfg hle hjac
   have hNsub : Subsingleton N :=
     (Submodule.subsingleton_iff R).mp (subsingleton_iff_bot_eq_top.mp hbot.symm)
   exact hN (by unfold HasFiniteLength; simp)

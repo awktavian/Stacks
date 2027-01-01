@@ -58,7 +58,7 @@ theorem d_mul_of_mem (E : DifferentialGradedAlgebra R) {p : ℤ} {a : E.A}
   | add b c hb hc =>
     simp only [mul_add, map_add, smul_add, hb, hc]
     abel
-  | @homogeneous q b => exact E.leibniz p q a b ha b.2
+  | @homogeneous q b => exact E.leibniz p q a b ha b.property
 
 namespace Hom
 
@@ -142,7 +142,7 @@ theorem tensorLiftAlgebraHom_map_d {f : C.Hom E} {g : D.Hom E} (h : Anticommutes
       rw [tensorProductDifferential_tmul_aux C D p a b, map_add, map_zsmul,
         tensorLiftAlgebraHom_tmul, tensorLiftAlgebraHom_tmul,
         tensorLiftAlgebraHom_tmul, f.map_d, g.map_d,
-        d_mul_of_mem E (f.map_grading p a a.2) (g.toAlgebraHom b)]
+        d_mul_of_mem E (f.map_grading p a a.property) (g.toAlgebraHom b)]
 
 /-- **The universal property of the tensor product of differential graded algebras.** A pair of
 homomorphisms `f : C → E` and `g : D → E` whose images anticommute by the Koszul sign assembles

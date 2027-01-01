@@ -104,8 +104,8 @@ namespace OddVariableExtension
 public def gradeLinearEquiv (Aᵢ : ℕ → Submodule R A) [GradedAlgebra Aᵢ] (d m : ℕ) :
     grade Aᵢ d m ≃ₗ[R] Aᵢ m × shiftedGrade Aᵢ d m where
   toFun x :=
-    (⟨x.1.fst, ((mem_grade_iff Aᵢ d m x.1).mp x.2).1⟩,
-      ⟨x.1.snd, ((mem_grade_iff Aᵢ d m x.1).mp x.2).2⟩)
+    (⟨x.val.fst, ((mem_grade_iff Aᵢ d m x.val).mp x.property).1⟩,
+      ⟨x.val.snd, ((mem_grade_iff Aᵢ d m x.val).mp x.property).2⟩)
   invFun p :=
     ⟨TrivSqZeroExt.inl (p.1 : A) +
         TrivSqZeroExt.inr (p.2 : TwistedModule Aᵢ d),
@@ -117,7 +117,7 @@ public def gradeLinearEquiv (Aᵢ : ℕ → Submodule R A) [GradedAlgebra Aᵢ] 
         · rw [TrivSqZeroExt.snd_add, TrivSqZeroExt.snd_inl, TrivSqZeroExt.snd_inr,
             zero_add]
           exact p.2.property⟩
-  left_inv x := Subtype.ext (TrivSqZeroExt.inl_fst_add_inr_snd_eq x.1)
+  left_inv x := Subtype.ext (TrivSqZeroExt.inl_fst_add_inr_snd_eq x.val)
   right_inv p := by
     refine Prod.ext (Subtype.ext ?_) (Subtype.ext ?_)
     · simp only [TrivSqZeroExt.fst_add, TrivSqZeroExt.fst_inl, TrivSqZeroExt.fst_inr,
@@ -126,12 +126,12 @@ public def gradeLinearEquiv (Aᵢ : ℕ → Submodule R A) [GradedAlgebra Aᵢ] 
         zero_add]
   map_add' x y := by
     refine Prod.ext (Subtype.ext ?_) (Subtype.ext ?_)
-    · exact TrivSqZeroExt.fst_add x.1 y.1
-    · exact TrivSqZeroExt.snd_add x.1 y.1
+    · exact TrivSqZeroExt.fst_add x.val y.val
+    · exact TrivSqZeroExt.snd_add x.val y.val
   map_smul' r x := by
     refine Prod.ext (Subtype.ext ?_) (Subtype.ext ?_)
-    · exact TrivSqZeroExt.fst_smul r x.1
-    · exact TrivSqZeroExt.snd_smul r x.1
+    · exact TrivSqZeroExt.fst_smul r x.val
+    · exact TrivSqZeroExt.snd_smul r x.val
 
 /-- The piece carried by the odd variable is free over the base ring: it is a shifted coefficient
 piece in degrees at least `d`, and zero below. -/
@@ -190,7 +190,7 @@ variable that can appear. -/
 public noncomputable def gradeLinearEquiv (𝒜 : ℕ → Submodule R A) {d : ℕ} (hd : 0 < d) (m : ℕ) :
     grade 𝒜 d m ≃ₗ[R] ((n : Fin (m / d + 1)) → 𝒜 (m - (n : ℕ) * d)) where
   toFun x n :=
-    ⟨x.1.coeff n, coeff_mem_of_mem_grade x.2 ((mul_le_iff_lt_div_succ hd n).mpr n.isLt)⟩
+    ⟨x.val.coeff n, coeff_mem_of_mem_grade x.property ((mul_le_iff_lt_div_succ hd n).mpr n.isLt)⟩
   invFun f :=
     ⟨⟨Finsupp.onFinset (Finset.range (m / d + 1))
         (fun n => if h : n < m / d + 1 then ((f ⟨n, h⟩ : A)) else 0)
@@ -216,11 +216,11 @@ public noncomputable def gradeLinearEquiv (𝒜 : ℕ → Submodule R A) {d : �
           exact Submodule.zero_mem _⟩
   left_inv x := by
     refine Subtype.ext (EvenVariableAlgebra.ext (Finsupp.ext fun n => ?_))
-    change (if h : n < m / d + 1 then ((x.1.coeff n : A)) else 0) = x.1.coeff n
+    change (if h : n < m / d + 1 then ((x.val.coeff n : A)) else 0) = x.val.coeff n
     by_cases hlt : n < m / d + 1
     · rw [dite_eq_left hlt]
     · rw [dite_eq_right hlt]
-      exact (coeff_eq_zero_of_mem_grade x.2
+      exact (coeff_eq_zero_of_mem_grade x.property
         (fun h => hlt ((mul_le_iff_lt_div_succ hd n).mp h))).symm
   right_inv f := by
     funext n
@@ -266,12 +266,13 @@ public def gradeLinearEquivOfRingEquiv {B C : Type v} [Ring B] [Ring C]
     (e : B ≃+* C) (he : ∀ r : R, e (algebraMap R B r) = algebraMap R C r)
     (hgrade : ∀ (m : ℕ) (x : B), x ∈ Bᵢ m ↔ e x ∈ Cᵢ m) (m : ℕ) :
     Bᵢ m ≃ₗ[R] Cᵢ m where
-  toFun x := ⟨e x.1, (hgrade m x.1).mp x.2⟩
-  invFun y := ⟨e.symm y.1, (hgrade m (e.symm y.1)).mpr (by rw [e.apply_symm_apply]; exact y.2)⟩
-  left_inv x := Subtype.ext (e.symm_apply_apply x.1)
-  right_inv y := Subtype.ext (e.apply_symm_apply y.1)
-  map_add' x y := Subtype.ext (map_add e x.1 y.1)
-  map_smul' r x := Subtype.ext (map_smul_of_algebraMap e he r x.1)
+  toFun x := ⟨e x.val, (hgrade m x.val).mp x.property⟩
+  invFun y := ⟨e.symm y.val,
+      (hgrade m (e.symm y.val)).mpr (by rw [e.apply_symm_apply]; exact y.property)⟩
+  left_inv x := Subtype.ext (e.symm_apply_apply x.val)
+  right_inv y := Subtype.ext (e.apply_symm_apply y.val)
+  map_add' x y := Subtype.ext (map_add e x.val y.val)
+  map_smul' r x := Subtype.ext (map_smul_of_algebraMap e he r x.val)
 
 /-- Freeness of a homogeneous piece transfers along a grading-detecting ring equivalence that
 commutes with the base-ring structure map. -/

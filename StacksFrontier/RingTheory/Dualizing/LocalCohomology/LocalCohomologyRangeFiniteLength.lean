@@ -138,7 +138,7 @@ theorem isFiniteLength_range_homologyMap_localCohomology_of_isFiniteLength_range
   have hann : m ^ k • (⊤ : Submodule A ↥(LinearMap.range (H.map (G.map g)).hom)) = ⊥ := by
     refine le_antisymm (Submodule.smul_le.mpr ?_) bot_le
     intro a ha x _
-    obtain ⟨y, hy⟩ := x.2
+    obtain ⟨y, hy⟩ := x.property
     have hz : a • H.map (G.map g) = 0 := by rw [← hlin a]; exact hzero a ha
     have hxz : a • ((H.map (G.map g)).hom y) = 0 := by
       have h2 : (a • H.map (G.map g)).hom y = 0 := by rw [hz]; rfl

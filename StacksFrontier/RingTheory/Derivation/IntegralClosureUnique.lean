@@ -83,7 +83,7 @@ public theorem eq_of_leibniz_of_algebraMap
   have hf' := hf z (algebraMap A ↥(integralClosure A L) (s : A))
   have hg' := hg z (algebraMap A ↥(integralClosure A L) (s : A))
   rw [hzA] at hf' hg'
-  refine mul_left_cancel_algebraMap_integralClosure s.2 ?_
+  refine mul_left_cancel_algebraMap_integralClosure s.property ?_
   have hfa := h a
   rw [hf', h (s : A), hg'] at hfa
   linear_combination hfa

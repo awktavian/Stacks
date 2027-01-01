@@ -35,7 +35,7 @@ noncomputable def TrightCochain_mappingCone_hom (G : CochainComplex C ℤ)
     CochainComplex.HomComplex.Cochain.mk (fun n n' _ =>
       HomologicalComplex.mapBifunctorDesc (fun p q (_ : p + q = n) =>
         ((curriedTensor C).map
-            ((CochainComplex.mappingCone.fst φ).1.v p (p+1) (by omega))).app (G.X q) ≫
+            ((CochainComplex.mappingCone.fst φ).val.v p (p+1) (by omega))).app (G.X q) ≫
           HomologicalComplex.ιMapBifunctor K G (curriedTensor C) (ComplexShape.up ℤ) (p+1) q n'
             (by change (p+1) + q = n'; omega)))
   let bCoch : CochainComplex.HomComplex.Cochain
@@ -100,14 +100,14 @@ noncomputable def TrightCochain_mappingCone_hom (G : CochainComplex C ℤ)
       show (ComplexShape.up ℤ).ε₂ (ComplexShape.up ℤ) (ComplexShape.up ℤ) (p, q)
         = (p:ℤ).negOnePow from rfl]
     rw [← NatTrans.comp_app_assoc ((curriedTensor C).map ((CochainComplex.mappingCone φ).d p (p+1)))
-        ((curriedTensor C).map ((CochainComplex.mappingCone.fst φ).1.v (p+1) (p+1+1) (by omega))),
+        ((curriedTensor C).map ((CochainComplex.mappingCone.fst φ).val.v (p+1) (p+1+1) (by omega))),
       ← Functor.map_comp,
       CochainComplex.mappingCone.d_fst_v φ p (p+1) (p+1+1) (by omega) (by omega)]
     have e2 : (2 : ℤ).negOnePow = 1 := by decide
     have ep : (p + 1 : ℤ).negOnePow = - (p:ℤ).negOnePow := by rw [Int.negOnePow_succ]
     rw [e2, ep]
     rw [NatTrans.naturality_assoc
-        ((curriedTensor C).map ((CochainComplex.mappingCone.fst φ).1.v p (p+1) (by omega)))
+        ((curriedTensor C).map ((CochainComplex.mappingCone.fst φ).val.v p (p+1) (by omega)))
         (G.d q (q+1))]
     simp only [one_smul, Functor.map_neg, Functor.map_comp, Preadditive.neg_comp,
        Category.assoc, Units.neg_smul, smul_add,
@@ -299,7 +299,7 @@ noncomputable def TrightCochain_mappingCone_inv (G : CochainComplex C ℤ)
                 (ComplexShape.up ℤ)
                 p q n (by omega) := by
       congr! 4
-      all_goals first | omega | (congr 1; (try omega); (try exact proof_irrel_heq _ _))
+      all_goals first | omega | (congr 1 <;> first | omega | exact proof_irrel_heq _ _)
     simp only [Functor.map_sub, Functor.map_comp, Preadditive.sub_comp,
        Category.assoc,
       one_smul, Units.neg_smul, smul_add, smul_sub, smul_smul,
@@ -361,10 +361,10 @@ theorem TrightCochain_mappingCone_hom_inv (G : CochainComplex C ℤ)
             (ComplexShape.up ℤ)
             p q n (by omega) := by
       congr! 3
-      all_goals first | omega | (congr 1; (try omega); (try exact proof_irrel_heq _ _))
+      all_goals first | omega | (congr 1 <;> first | omega | exact proof_irrel_heq _ _)
   rw [hcancel]
   rw [← NatTrans.comp_app_assoc
-      ((curriedTensor C).map ((CochainComplex.mappingCone.fst φ).1.v p (p+1) (by omega)))
+      ((curriedTensor C).map ((CochainComplex.mappingCone.fst φ).val.v p (p+1) (by omega)))
       ((curriedTensor C).map ((CochainComplex.mappingCone.inl φ).v (p+1) p (by omega))),
     ← Functor.map_comp]
   rw [← NatTrans.comp_app_assoc
@@ -412,24 +412,24 @@ theorem TrightCochain_mappingCone_inv_hom (G : CochainComplex C ℤ)
     simp only [CategoryTheory.Functor.map_zero, Limits.zero_app, Limits.zero_comp, add_zero]
     rw [← NatTrans.comp_app_assoc
         ((curriedTensor C).map ((CochainComplex.mappingCone.inl φ).v p (p-1) (by omega)))
-        ((curriedTensor C).map ((CochainComplex.mappingCone.fst φ).1.v (p-1) (p-1+1) (by omega))),
+        ((curriedTensor C).map ((CochainComplex.mappingCone.fst φ).val.v (p-1) (p-1+1) (by omega))),
       ← Functor.map_comp]
     -- K-term: normalize the inner index p-1+1 → p so inl;fst collapses to 𝟙
     have hcancel :
         ((curriedTensor C).map
               ((CochainComplex.mappingCone.inl φ).v p (p-1) (by omega) ≫
-                (CochainComplex.mappingCone.fst φ).1.v (p-1) (p-1+1) (by omega))).app (G.X q) ≫
+                (CochainComplex.mappingCone.fst φ).val.v (p-1) (p-1+1) (by omega))).app (G.X q) ≫
             HomologicalComplex.ιMapBifunctor K G (curriedTensor C) (ComplexShape.up ℤ) (p-1+1) q
               (n+1) (by change (p-1+1) + q = n+1; omega) ≫
             (CochainComplex.mappingCone.inl ((TrightCochain G).map φ)).v (n+1) n (by omega)
           = ((curriedTensor C).map
               ((CochainComplex.mappingCone.inl φ).v p (p-1) (by omega) ≫
-                (CochainComplex.mappingCone.fst φ).1.v (p-1) p (by omega))).app (G.X q) ≫
+                (CochainComplex.mappingCone.fst φ).val.v (p-1) p (by omega))).app (G.X q) ≫
             HomologicalComplex.ιMapBifunctor K G (curriedTensor C) (ComplexShape.up ℤ) p q (n+1)
               hpq ≫
             (CochainComplex.mappingCone.inl ((TrightCochain G).map φ)).v (n+1) n (by omega) := by
       congr! 4
-      all_goals first | omega | (congr 1; (try omega); (try exact proof_irrel_heq _ _))
+      all_goals first | omega | (congr 1; omega; exact proof_irrel_heq _ _)
     rw [hcancel, CochainComplex.mappingCone.inl_v_fst_v φ p (p-1) (by omega),
       CategoryTheory.Functor.map_id, NatTrans.id_app, Category.id_comp]
   · rw [← Category.assoc, CochainComplex.mappingCone.inr_f_desc_f]

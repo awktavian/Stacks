@@ -135,7 +135,7 @@ end FiniteEtaleLocalResidueLift
 theorem isLocalHom_of_residue_eq {A : Type*} {B : Type*} [CommRing A] [IsLocalRing A]
     [CommRing B] [IsLocalRing B] (f : A →+* B) (g : ResidueField A →+* ResidueField B)
     (h : ∀ x, residue B (f x) = g (residue A x)) : IsLocalHom f := by
-  apply ((local_hom_TFAE f).out 4 1).mp
+  apply ((local_hom_tfae f).out 4 1).mp
   intro x hx
   rw [Ideal.mem_comap, ← residue_eq_zero_iff, h, (residue_eq_zero_iff _).mpr hx, map_zero]
 

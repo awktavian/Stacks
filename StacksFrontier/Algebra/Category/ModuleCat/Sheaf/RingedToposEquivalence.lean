@@ -48,7 +48,7 @@ The structure-map lemma is proved on underlying sheaves of *sets*, which is the 
 which the two forms of the structure map are related: the equation
 `AlgebraicGeometry.RingedToposHom.fSharpInverseImage_forget` holds there and nowhere else, and
 `AlgebraicGeometry.RingedToposHom.comp_fSharp_forget` is likewise stated there.  Since
-`AlgebraicGeometry.RingedTopos.forgetRing` reflects isomorphisms, no generality is lost.
+`AlgebraicGeometry.RingedSite.forgetRing` reflects isomorphisms, no generality is lost.
 
 ## References
 
@@ -110,7 +110,7 @@ lemma MorphismOfTopoi.inverse_inverseImage {E : Type u} [Category.{v} E] {F : Ty
 
 namespace AlgebraicGeometry.RingedToposHom
 
-variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
+variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w'}}
   [X.J.HasSheafCompose (forget RingCat.{w})]
   [Y.J.HasSheafCompose (forget RingCat.{w'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]

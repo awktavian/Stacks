@@ -173,7 +173,7 @@ theorem mem_exteriorPower_iff_exteriorDecompose (k : ℕ) (x : ExteriorAlgebra R
     · rw [DirectSum.of_eq_of_ne _ _ _ hm, h m hm]
   have hx : x = ((exteriorDecompose R E x k : ↥(⋀[R]^k E)) : ExteriorAlgebra R E) :=
     (exteriorDecompose R E).injective (hy.trans (exteriorDecompose_coe _).symm)
-  exact hx ▸ (exteriorDecompose R E x k).2
+  exact hx ▸ (exteriorDecompose R E x k).property
 
 /-- An element of the exterior algebra vanishes exactly when all of its coordinates do. -/
 theorem eq_zero_iff_exteriorDecompose (x : ExteriorAlgebra R E) :
@@ -216,10 +216,11 @@ theorem exteriorDecompose_contraction_of (φ : Module.Dual R E)
           match j with
           | 0 =>
               rw [Stacks.MappingCone.NatIndexed.contraction_eq_zero_of_mem_exteriorPower_zero
-                  φ b.2, map_zero]
+                  φ b.property, map_zero]
               rfl
           | (i + 1) =>
-              exact exteriorDecompose_eq_zero_of_mem_of_ne (by omega) (contraction_mem φ i b.2)
+              exact exteriorDecompose_eq_zero_of_mem_of_ne (by omega)
+                (contraction_mem φ i b.property)
         rw [hzero]
         simp
   | add y z hy hz =>

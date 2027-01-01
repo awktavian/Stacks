@@ -390,7 +390,7 @@ lemma acyclic' (d : A → ℕ∞) (hd : BoundedCohomologicalDimension d) (K : Co
   refine ⟨s, fun t ht => ?_⟩
   rw [show (seqC d hd K t).X n = (seqC d hd K s).X n from hstable t ht]
   by_contra hne0
-  have hpos : 0 < d ((seqC d hd K s).X n) := zero_lt_iff.mpr hne0
+  have hpos : 0 < d ((seqC d hd K s).X n) := pos_iff_ne_zero.mpr hne0
   have hacts : active d (seqC d hd K s) := ⟨n, hpos⟩
   have hRs : Reduced d (seqC d hd K s) := seqC_reduced d hd K hR s
   have hbelow : xiOf d (seqC d hd K s) < n := (hs s le_rfl).resolve_left (not_not.mpr hacts)

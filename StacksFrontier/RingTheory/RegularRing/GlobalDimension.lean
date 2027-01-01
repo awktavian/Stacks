@@ -55,10 +55,9 @@ Global dimension appears as the supremum `⨆ M : ModuleCat.{u} R, projectiveDim
 `∀ M, HasProjectiveDimensionLE M n`, in which 00O9 and 00O8 bound it, is
 `CategoryTheory.projectiveDimension_le_iff`.
 
-Lemma 00O8 (2), that a localization inherits a bound on the global dimension of `R`, has no separate
-statement in this tree, so it is proved here as `iSup_projectiveDimension_localization_le`,
-in the form of
-the inequality `gl dim S⁻¹R ≤ gl dim R`, from Mathlib's
+Lemma 00O8 (2), that a localization inherits a bound on the global dimension of `R`, is
+`ringGlobalDimension_localization_le`; the form used here, the inequality `gl dim S⁻¹R ≤ gl dim R`,
+is proved as `iSup_projectiveDimension_localization_le` from Mathlib's
 `ModuleCat.projectiveDimension_le_projectiveDimension_of_isLocalizedModule`, which localizes the
 projective dimension of a single module: an `S⁻¹R`-module `X` is its own localization, restriction
 of scalars along `algebraMap R (S⁻¹R)` making `LinearMap.id` an `IsLocalizedModule` for `S`

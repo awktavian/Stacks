@@ -6,8 +6,6 @@ import StacksCore.Tactic.EgaSgaAttribute
 
 @[expose] public section
 
-set_option backward.isDefEq.respectTransparency false
-
 /-!
 # Direct sums of quasi-coherent modules on a ringed space
 

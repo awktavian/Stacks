@@ -123,7 +123,8 @@ lemma artinian_coi_local (T : Type*) [CommRing T] [IsArtinianRing T] :
   have hred : IsReduced (T ⧸ J) := by
     rw [hJ, ← Ideal.isRadical_iff_quotient_reduced, IsArtinianRing.jacobson_eq_radical]
     exact Ideal.radical_isRadical _
-  have hJnil : IsNilpotent J := by rw [hJ]; exact IsArtinianRing.isNilpotent_jacobson_bot
+  have hJnil : IsNilpotent J := by
+    rw [hJ, Ideal.jacobson_bot]; exact IsArtinianRing.isNilpotent_jacobson T
   set mk : T →+* (T ⧸ J) := Ideal.Quotient.mk J with hmkdef
   -- Each corner of `T` is local once its reduction mod `J` is local (nilpotent-kernel lift).
   have corner_local : ∀ (ei : T),

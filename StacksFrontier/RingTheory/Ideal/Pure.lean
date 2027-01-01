@@ -112,7 +112,7 @@ private lemma isLocalization_quotient_of_forall_exists_eq_mul
     IsLocalization (Submonoid.comap (Ideal.Quotient.mk I).toMonoidHom ⊥) (R ⧸ I) where
   map_units s := by
     rw [Ideal.Quotient.algebraMap_eq]
-    exact (Submonoid.mem_bot.1 s.2 : Ideal.Quotient.mk I s.1 = 1) ▸ isUnit_one
+    exact (Submonoid.mem_bot.1 s.property : Ideal.Quotient.mk I s.val = 1) ▸ isUnit_one
   surj z := by
     obtain ⟨r, rfl⟩ := Ideal.Quotient.mk_surjective z
     exact ⟨⟨r, 1⟩, by simp⟩
@@ -133,8 +133,8 @@ private lemma ker_algebraMap_le (A : Type*) [CommRing A] [Algebra R A]
   obtain ⟨m, hm⟩ :=
     (IsLocalization.map_eq_zero_iff
       (Submonoid.comap (Ideal.Quotient.mk I).toMonoidHom ⊥) A x).1 hx
-  have : x = -((m.1 - 1) * x) := by linear_combination hm
-  exact this ▸ I.neg_mem (I.mul_mem_right _ (mem_onePlus.1 m.2))
+  have : x = -((m.val - 1) * x) := by linear_combination hm
+  exact this ▸ I.neg_mem (I.mul_mem_right _ (mem_onePlus.1 m.property))
 
 /-- If `x ∈ I` implies `x = x * y` for some `y ∈ I`, then `I` is contained in the kernel of
 `R → (1 + I)⁻¹R`. -/
@@ -171,7 +171,7 @@ private lemma ker_atPrime_le {p : PrimeSpectrum R} :
     RingHom.ker (algebraMap R (Localization.AtPrime p.asIdeal)) ≤ p.asIdeal := by
   intro x hx
   obtain ⟨s, hs⟩ := (IsLocalization.map_eq_zero_iff p.asIdeal.primeCompl _ x).1 hx
-  exact (p.isPrime.mem_or_mem (hs ▸ p.asIdeal.zero_mem)).resolve_left s.2
+  exact (p.isPrime.mem_or_mem (hs ▸ p.asIdeal.zero_mem)).resolve_left s.property
 
 /-- A prime lies outside the support of `I` exactly when `I` dies in the localization at it. -/
 private lemma notMem_support_iff_le_ker {p : PrimeSpectrum R} :
@@ -182,8 +182,8 @@ private lemma notMem_support_iff_le_ker {p : PrimeSpectrum R} :
   · obtain ⟨r, hr, hrx⟩ := h ⟨x, hx⟩
     refine (IsLocalization.map_eq_zero_iff p.asIdeal.primeCompl _ x).2 ⟨⟨r, hr⟩, ?_⟩
     simpa [Submodule.coe_smul_of_tower, Subtype.ext_iff] using hrx
-  · obtain ⟨r, hr⟩ := (IsLocalization.map_eq_zero_iff p.asIdeal.primeCompl _ m.1).1 (h m.2)
-    exact ⟨r.1, r.2, by ext; simpa using hr⟩
+  · obtain ⟨r, hr⟩ := (IsLocalization.map_eq_zero_iff p.asIdeal.primeCompl _ m.val).1 (h m.property)
+    exact ⟨r.val, r.property, by ext; simpa using hr⟩
 
 /-! ### From the pointwise condition back to the equational one -/
 
@@ -211,7 +211,7 @@ private lemma forall_exists_eq_mul_of_forall_map_atPrime_eq
       (Ideal.map_eq_bot_iff_le_ker _).1 <|
         (h ⟨m, hm.isPrime⟩).resolve_right (map_atPrime_ne_top_of_le hIm)
     obtain ⟨s, hs⟩ := (IsLocalization.map_eq_zero_iff m.primeCompl _ x).1 (hker hx)
-    refine s.2 (hKm (Submodule.mem_colon.2 fun t ht ↦ ?_))
+    refine s.property (hKm (Submodule.mem_colon.2 fun t ht ↦ ?_))
     obtain ⟨c, rfl⟩ := Ideal.mem_span_singleton'.1 ht
     have : (s : R) • (c * x) = 0 := by
       rw [smul_eq_mul, ← mul_assoc, mul_comm (s : R) c, mul_assoc, hs, mul_zero]
@@ -317,8 +317,8 @@ public theorem solution {R : Type*} [CommRing R] (I : Ideal R) :
     intro h x hx
     obtain ⟨m, hm⟩ := (IsLocalization.map_eq_zero_iff
       (Submonoid.comap (Ideal.Quotient.mk I).toMonoidHom ⊥) _ x).1 (h.ge hx)
-    refine ⟨1 - m.1, ?_, by linear_combination hm⟩
-    simpa using I.neg_mem (mem_onePlus.1 m.2)
+    refine ⟨1 - m.val, ?_, by linear_combination hm⟩
+    simpa using I.neg_mem (mem_onePlus.1 m.property)
   tfae_have 5 → 11 := fun h ↦ by
     have := isLocalization_quotient_of_forall_exists_eq_mul h
     exact ⟨IsLocalization.algEquiv (Submonoid.comap (Ideal.Quotient.mk I).toMonoidHom ⊥)
@@ -448,9 +448,6 @@ end
 end
 
 @[expose] public section
-set_option linter.unusedVariables false
-set_option linter.style.show false
-
 
 /-- An ideal `I` of a commutative ring `R` is *pure* when the quotient ring `R ⧸ I`
 is flat as an `R`-module. -/
@@ -465,9 +462,6 @@ theorem Ideal.isPure_iff {R : Type*} [CommRing R] (I : Ideal R) :
 end
 
 @[expose] public section
-set_option linter.unusedVariables false
-set_option linter.style.show false
-
 
 /-- An ideal `I` of a commutative ring `R` is *pure* if for every `x ∈ I`
 there exists `y ∈ I` with `x * y = x`. -/

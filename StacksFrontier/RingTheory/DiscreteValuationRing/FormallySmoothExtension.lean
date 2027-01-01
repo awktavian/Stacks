@@ -36,13 +36,13 @@ valuation ring is flat.
 
 ## Main results
 
-* `IsDiscreteValuationRing.formallySmooth_iff_weaklyUnramified_and_isSeparableExtension`: the
+* `IsDiscreteValuationRing.formallySmooth_iff_weaklyUnramified_and_isTranscendentalSeparable`: the
   characterization of adic formal smoothness for an extension of discrete valuation rings.
 
 ## Implementation notes
 
 The residue-field extension is formed using the canonical map induced by the local algebra map.
-Separability is expressed by `Algebra.IsSeparableExtension`, which allows the residue-field
+Separability is expressed by `Algebra.IsTranscendentalSeparable`, which allows the residue-field
 extension to be nonalgebraic.
 
 ## References
@@ -145,9 +145,6 @@ private theorem formallySmoothNAdic_specialFiber (A : Type u) (B : Type v)
     map_maximalIdeal_of_surjective _ hsurj
   rwa [← hmax]
 
-set_option backward.isDefEq.respectTransparency false in
--- Rewriting the `Algebra (ResidueField A) (B ⊗[A] ResidueField A)` instance underneath the
--- base-changed adic formal smoothness needs the pre-4.34 transparency behaviour of `isDefEq`.
 /-- An adically formally smooth extension of discrete valuation rings extends the maximal ideal
 of the source to the maximal ideal of the target. -/
 private theorem map_maximalIdeal_eq_of_formallySmoothNAdic (A : Type u) (B : Type v)
@@ -197,7 +194,7 @@ private theorem map_maximalIdeal_eq_of_formallySmoothNAdic (A : Type u) (B : Typ
 topology if and only if it is weakly unramified and its possibly nonalgebraic residue-field
 extension is separable. -/
 @[stacks 09E7]
-theorem formallySmooth_iff_weaklyUnramified_and_isSeparableExtension
+theorem formallySmooth_iff_weaklyUnramified_and_isTranscendentalSeparable
     (A : Type u) (B : Type v)
     [CommRing A] [IsDomain A] [IsDiscreteValuationRing A]
     [CommRing B] [IsDomain B] [IsDiscreteValuationRing B]
@@ -205,7 +202,7 @@ theorem formallySmooth_iff_weaklyUnramified_and_isSeparableExtension
     RingHom.FormallySmoothNAdic.{max u v} (algebraMap A B)
         (IsLocalRing.maximalIdeal B) ↔
       IsWeaklyUnramified A B ∧
-        Algebra.IsSeparableExtension (IsLocalRing.ResidueField A)
+        Algebra.IsTranscendentalSeparable (IsLocalRing.ResidueField A)
           (IsLocalRing.ResidueField B) := by
   constructor
   · intro hsmooth
@@ -222,17 +219,17 @@ theorem formallySmooth_iff_weaklyUnramified_and_isSeparableExtension
     let ecomm : C ≃ₐ[k] k ⊗[A] B :=
       { (Algebra.TensorProduct.comm A B k).toRingEquiv with
         commutes' := fun x => by
-          show Algebra.TensorProduct.comm A B k ((1 : B) ⊗ₜ[A] x) = x ⊗ₜ[A] (1 : B)
+          change Algebra.TensorProduct.comm A B k ((1 : B) ⊗ₜ[A] x) = x ⊗ₜ[A] (1 : B)
           simp }
     have hres := RingHom.FormallySmoothNAdic.of_algEquiv
       (ecomm.trans (specialFiber_algEquiv A B hm)) hbase'
     rw [maximalIdeal_eq_bot] at hres
-    exact (Algebra.FormallySmooth.iff_isSeparableExtension _ _).mp
+    exact (Algebra.FormallySmooth.iff_isTranscendentalSeparable _ _).mp
       (RingHom.formallySmoothNAdic_bot_iff.mp hres)
   · rintro ⟨hweak, hsep⟩
     have hm := (map_maximalIdeal_eq_iff A B).mpr hweak
     have hfs : Algebra.FormallySmooth (ResidueField A) (ResidueField B) :=
-      (Algebra.FormallySmooth.iff_isSeparableExtension _ _).mpr hsep
+      (Algebra.FormallySmooth.iff_isTranscendentalSeparable _ _).mpr hsep
     have hbot : RingHom.FormallySmoothNAdic.{max u v}
         (algebraMap (ResidueField A) (ResidueField B))
         (maximalIdeal (ResidueField B)) := by
@@ -243,27 +240,27 @@ theorem formallySmooth_iff_weaklyUnramified_and_isSeparableExtension
 
 /-- A field extension that maps into a separable one is itself separable: if `L/k` is separable
 and there is a `k`-algebra map `K →ₐ[k] L`, then `K/k` is separable. -/
-theorem isSeparableExtension_of_algHom
+theorem isTranscendentalSeparable_of_algHom
     {k K L : Type*} [Field k] [Field K] [Field L] [Algebra k K] [Algebra k L]
-    [Algebra.IsSeparableExtension k L] (f : K →ₐ[k] L) :
-    Algebra.IsSeparableExtension k K := by
+    [Algebra.IsTranscendentalSeparable k L] (f : K →ₐ[k] L) :
+    Algebra.IsTranscendentalSeparable k K := by
   have : Algebra.IsGeometricallyReduced k L :=
-    ((Algebra.isSeparableExtension_tfae k L (ringExpChar k)).out 1 4).mp
-      (show Algebra.IsSeparableExtension k L from inferInstance)
-  exact ((Algebra.isSeparableExtension_tfae k K (ringExpChar k)).out 1 4).mpr
+    ((Algebra.isTranscendentalSeparable_tfae k L (ringExpChar k)).out 1 4).mp
+      (show Algebra.IsTranscendentalSeparable k L from inferInstance)
+  exact ((Algebra.isTranscendentalSeparable_tfae k K (ringExpChar k)).out 1 4).mpr
     (Algebra.IsGeometricallyReduced.of_injective f f.injective)
 
 /-- Separability of possibly nonalgebraic field extensions is transitive: if `K/k` and `K'/K`
 are separable, so is `K'/k`. -/
-theorem isSeparableExtension_trans (k K K' : Type*) [Field k] [Field K] [Field K']
+theorem isTranscendentalSeparable_trans (k K K' : Type*) [Field k] [Field K] [Field K']
     [Algebra k K] [Algebra k K'] [Algebra K K'] [IsScalarTower k K K']
-    [Algebra.IsSeparableExtension k K] [Algebra.IsSeparableExtension K K'] :
-    Algebra.IsSeparableExtension k K' := by
+    [Algebra.IsTranscendentalSeparable k K] [Algebra.IsTranscendentalSeparable K K'] :
+    Algebra.IsTranscendentalSeparable k K' := by
   have : Algebra.FormallySmooth k K :=
-    (Algebra.FormallySmooth.iff_isSeparableExtension k K).mpr inferInstance
+    (Algebra.FormallySmooth.iff_isTranscendentalSeparable k K).mpr inferInstance
   have : Algebra.FormallySmooth K K' :=
-    (Algebra.FormallySmooth.iff_isSeparableExtension K K').mpr inferInstance
-  exact (Algebra.FormallySmooth.iff_isSeparableExtension k K').mp
+    (Algebra.FormallySmooth.iff_isTranscendentalSeparable K K').mpr inferInstance
+  exact (Algebra.FormallySmooth.iff_isTranscendentalSeparable k K').mp
     (Algebra.FormallySmooth.comp k K K')
 
 /-- Adic formal smoothness descends to the bottom step of a tower of extensions of discrete
@@ -277,10 +274,10 @@ theorem formallySmoothNAdic_tower_bot (A : Type u) (B : Type v) (C : Type w)
     (h : RingHom.FormallySmoothNAdic.{max u w} (algebraMap A C) (IsLocalRing.maximalIdeal C)) :
     RingHom.FormallySmoothNAdic.{max u v} (algebraMap A B) (IsLocalRing.maximalIdeal B) := by
   obtain ⟨h1, h2⟩ :=
-    (formallySmooth_iff_weaklyUnramified_and_isSeparableExtension A C).mp h
-  refine (formallySmooth_iff_weaklyUnramified_and_isSeparableExtension A B).mpr
+    (formallySmooth_iff_weaklyUnramified_and_isTranscendentalSeparable A C).mp h
+  refine (formallySmooth_iff_weaklyUnramified_and_isTranscendentalSeparable A B).mpr
     ⟨isWeaklyUnramified_tower_bot A B C h1, ?_⟩
-  exact isSeparableExtension_of_algHom
+  exact isTranscendentalSeparable_of_algHom
     (IsScalarTower.toAlgHom (ResidueField A) (ResidueField B) (ResidueField C))
 
 /-- Adic formal smoothness is transitive for extensions of discrete valuation rings: if `A → B`
@@ -295,11 +292,11 @@ theorem formallySmoothNAdic_trans (A : Type u) (B : Type v) (C : Type w)
     (hBC : RingHom.FormallySmoothNAdic.{max v w} (algebraMap B C) (IsLocalRing.maximalIdeal C)) :
     RingHom.FormallySmoothNAdic.{max u w} (algebraMap A C) (IsLocalRing.maximalIdeal C) := by
   obtain ⟨h1, h2⟩ :=
-    (formallySmooth_iff_weaklyUnramified_and_isSeparableExtension A B).mp hAB
+    (formallySmooth_iff_weaklyUnramified_and_isTranscendentalSeparable A B).mp hAB
   obtain ⟨h1', h2'⟩ :=
-    (formallySmooth_iff_weaklyUnramified_and_isSeparableExtension B C).mp hBC
-  refine (formallySmooth_iff_weaklyUnramified_and_isSeparableExtension A C).mpr
+    (formallySmooth_iff_weaklyUnramified_and_isTranscendentalSeparable B C).mp hBC
+  refine (formallySmooth_iff_weaklyUnramified_and_isTranscendentalSeparable A C).mpr
     ⟨isWeaklyUnramified_trans A B C h1 h1', ?_⟩
-  exact isSeparableExtension_trans _ (ResidueField B) _
+  exact isTranscendentalSeparable_trans _ (ResidueField B) _
 
 end IsDiscreteValuationRing

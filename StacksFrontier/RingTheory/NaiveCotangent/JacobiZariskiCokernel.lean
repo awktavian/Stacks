@@ -168,7 +168,7 @@ theorem towerNullHomotopyBaseChange_comp_d :
   rw [← Generators.Hom.toExtensionHom_comp, cotangentMap_towerConstHom_eq_zero A B C,
     liftBaseChange_zero_eq_zero B C,
     sub_zero, Generators.Hom.toExtensionHom_comp, Extension.Cotangent.map_comp,
-    ← LinearMap.liftBaseChange_comp] at h3
+    ← LinearMap.comp_liftBaseChange] at h3
   exact h3.symm
 
 /-- The degree `0` identity of Stacks 07VC, base changed: `d ∘ h = g₀ ∘ c₁₀`. -/
@@ -182,7 +182,7 @@ theorem d_comp_towerNullHomotopyBaseChange :
     (towerConstHom A B C).toExtensionHom
   rw [cotangentSpaceMap_towerConstHom_eq_zero A B C,
     liftBaseChange_zero_eq_zero B C, sub_zero,
-    Extension.CotangentSpace.map_comp, ← LinearMap.liftBaseChange_comp] at h3
+    Extension.CotangentSpace.map_comp, ← LinearMap.comp_liftBaseChange] at h3
   exact h3.symm
 
 /-- The degree `0` identity of Stacks 07VC, base changed, read elementwise. -/
@@ -470,7 +470,7 @@ theorem injective_towerCokernelMap : Injective (towerCokernelMap A B C) := by
   obtain ⟨z, hzv⟩ : ∃ z : (Generators.self B C).toExtension.Cotangent,
       z = (ζ : (NL (Generators.self B C)).X₁) := ⟨_, rfl⟩
   have hz : (Generators.self B C).toExtension.cotangentComplex z = 0 := by
-    rw [hzv]; exact LinearMap.mem_ker.mp ζ.2
+    rw [hzv]; exact LinearMap.mem_ker.mp ζ.property
   obtain ⟨x, hx, v, hv⟩ := connecting_nullHomotopy_mem_range A B C z hz
   have hζz : (⟨z, LinearMap.mem_ker.mpr hz⟩ : H₁ (NL (Generators.self B C))) = ζ :=
     Subtype.ext hzv

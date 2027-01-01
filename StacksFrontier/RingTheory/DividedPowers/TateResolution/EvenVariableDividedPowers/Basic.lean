@@ -423,13 +423,13 @@ private noncomputable def symmetricTupleAssignments {ι : Type*}
   let eNat := Sym.equivNatSumOfFintype ι n
   let eBound : {f : ι → ℕ // ∑ i, f i = n} ≃
       {e : ι → Fin (n + 1) // ∑ i, (e i).val = n} := {
-    toFun := fun f => ⟨fun i => ⟨f.1 i, Nat.lt_succ_of_le (by
+    toFun := fun f => ⟨fun i => ⟨f.val i, Nat.lt_succ_of_le (by
       calc
-        f.1 i ≤ ∑ j, f.1 j := by
+        f.val i ≤ ∑ j, f.val j := by
           simpa using (Finset.single_le_sum (s := Finset.univ)
-            (f := f.1) (fun j hj => Nat.zero_le _) (Finset.mem_univ i))
-        _ = n := f.2)⟩, by simpa using f.2⟩
-    invFun := fun e => ⟨fun i => (e.1 i).val, by simpa using e.2⟩
+            (f := f.val) (fun j hj => Nat.zero_le _) (Finset.mem_univ i))
+        _ = n := f.property)⟩, by simpa using f.property⟩
+    invFun := fun e => ⟨fun i => (e.val i).val, by simpa using e.property⟩
     left_inv := by intro f; apply Subtype.ext; funext i; rfl
     right_inv := by intro e; apply Subtype.ext; funext i; apply Fin.ext; rfl }
   exact eNat.trans eBound
@@ -446,7 +446,7 @@ private theorem sum_sym_count_eq_sum_assignments {ι : Type*}
   calc
     _ = ∑ k : Sym ι n, F (fun i => Multiset.count i (k : Multiset ι)) := by simp
     _ = ∑ e : {e : ι → Fin (n + 1) // ∑ i, (e i).val = n},
-        F (fun i => (e.1 i).val) := by
+        F (fun i => (e.val i).val) := by
       exact Fintype.sum_equiv E _ _ (by
         intro k
         simp [E, symmetricTupleAssignments, Sym.equivNatSumOfFintype])
@@ -455,19 +455,19 @@ private theorem sum_sym_count_eq_sum_assignments {ι : Type*}
       let g : (ι → Fin (n + 1)) → M := fun e =>
         if p e then F (fun i => (e i).val) else 0
       have hsplit := Fintype.sum_subtype_add_sum_subtype p g
-      have hp : (∑ e : {e : ι → Fin (n + 1) // p e}, g e.1) =
-          ∑ e : {e : ι → Fin (n + 1) // p e}, F (fun i => (e.1 i).val) := by
+      have hp : (∑ e : {e : ι → Fin (n + 1) // p e}, g e.val) =
+          ∑ e : {e : ι → Fin (n + 1) // p e}, F (fun i => (e.val i).val) := by
         apply Finset.sum_congr rfl
         intro e he
-        simp [g, p, e.2]
-      have hnot : (∑ e : {e : ι → Fin (n + 1) // ¬ p e}, g e.1) = 0 := by
+        simp [g, p, e.property]
+      have hnot : (∑ e : {e : ι → Fin (n + 1) // ¬ p e}, g e.val) = 0 := by
         apply Finset.sum_eq_zero
         intro e he
-        simp [g, e.2]
+        simp [g, e.property]
       calc
-        _ = ∑ e : {e : ι → Fin (n + 1) // p e}, g e.1 := hp.symm
-        _ = (∑ e : {e : ι → Fin (n + 1) // p e}, g e.1) +
-              ∑ e : {e : ι → Fin (n + 1) // ¬ p e}, g e.1 := by
+        _ = ∑ e : {e : ι → Fin (n + 1) // p e}, g e.val := hp.symm
+        _ = (∑ e : {e : ι → Fin (n + 1) // p e}, g e.val) +
+              ∑ e : {e : ι → Fin (n + 1) // ¬ p e}, g e.val := by
                 rw [hnot, add_zero]
         _ = ∑ e : ι → Fin (n + 1), g e := by rw [← hsplit]
         _ = _ := rfl

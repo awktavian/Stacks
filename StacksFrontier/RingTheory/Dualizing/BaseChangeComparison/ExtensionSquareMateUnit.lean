@@ -204,7 +204,7 @@ theorem unit_comp_compComparisonOfEq (P : CochainComplex (ModuleCat.{max v uR uA
       L_g.map ((derivedExtensionScalarsAdjunction.{uR, uA, max v uRp} f L_f alpha_f).unit.app
             (DerivedCategory.Q.obj P)) ≫
         (derivedBaseChangeComparison.{uR, uA, uRp, max uA uRp, v} f g h i (h1.trans h2.symm)
-            L_g L_h alpha_g alpha_h).2.1.app (L_f.obj (DerivedCategory.Q.obj P)) ≫
+            L_g L_h alpha_g alpha_h).2.val.app (L_f.obj (DerivedCategory.Q.obj P)) ≫
           (ModuleCat.restrictScalars.{max v uR uA uRp} i).mapDerivedCategory.map
             ((StacksDraft.DerivedExtensionScalarsModelComp.compComparisonOfEq.{uR, uA, max uA uRp,
               max v uRp} f h L_f alpha_f L_h alpha_h hc h1).app P) := by
@@ -226,7 +226,7 @@ theorem unit_comp_compComparisonOfEq (P : CochainComplex (ModuleCat.{max v uR uA
         L_g.map ((derivedExtensionScalarsAdjunction.{uR, uA, max v uRp} f L_f alpha_f).unit.app
               (DerivedCategory.Q.obj P)) ≫
           (derivedBaseChangeComparison.{uR, uA, uRp, max uA uRp, v} f g h i (h1.trans h2.symm)
-              L_g L_h alpha_g alpha_h).2.1.app (L_f.obj (DerivedCategory.Q.obj P)) ≫
+              L_g L_h alpha_g alpha_h).2.val.app (L_f.obj (DerivedCategory.Q.obj P)) ≫
             (ModuleCat.restrictScalars.{max v uR uA uRp} i).mapDerivedCategory.map
               (L_h.map (alpha_f.app P) ≫
                 alpha_h.app (((ModuleCat.extendScalars.{uR, uA, max v uR uA uRp}
@@ -258,7 +258,7 @@ theorem unit_comp_compComparisonOfEq (P : CochainComplex (ModuleCat.{max v uR uA
     rw [unit_comp_derivedBaseChangeComparison_fst_complex.{uR, uA, uRp, v} f g h i hc h1 h2
       L_g L_h alpha_g alpha_h P]
     have hnatC := (derivedBaseChangeComparison.{uR, uA, uRp, max uA uRp, v} f g h i
-      (h1.trans h2.symm) L_g L_h alpha_g alpha_h).2.1.naturality (alpha_f.app P)
+      (h1.trans h2.symm) L_g L_h alpha_g alpha_h).2.val.naturality (alpha_f.app P)
     dsimp only [Functor.comp_map, Functor.comp_obj] at hnatC
     slice_rhs 2 3 => rw [← hnatC]
     slice_rhs 1 2 => rw [← CategoryTheory.Functor.map_comp,
@@ -269,7 +269,7 @@ theorem unit_comp_compComparisonOfEq (P : CochainComplex (ModuleCat.{max v uR uA
       (((ModuleCat.extendScalars.{uR, uA, max v uR uA uRp} f).mapHomologicalComplex
         (ComplexShape.up ℤ)).obj P)
     have hstep : (derivedBaseChangeComparison.{uR, uA, uRp, max uA uRp, v} f g h i
-              (h1.trans h2.symm) L_g L_h alpha_g alpha_h).2.1.app
+              (h1.trans h2.symm) L_g L_h alpha_g alpha_h).2.val.app
           (DerivedCategory.Q.obj
             (((ModuleCat.extendScalars.{uR, uA, max v uR uA uRp} f).mapHomologicalComplex
               (ComplexShape.up ℤ)).obj P)) ≫

@@ -287,35 +287,20 @@ end Sheafification
 
 section Sheaf
 
-open Stacks.Sheaves.RingedToposModules (commRingSheaf commRingSheafMap extendScalars)
+open Stacks.Sheaves.RingedToposModules (commRingSheaf commRingSheafMap
+  commRingSheafificationAdjunction extendScalars
+  isLocallyInjective_commRingSheafificationAdjunction_unit_app
+  isLocallySurjective_commRingSheafificationAdjunction_unit_app)
 
 variable {C : Type u} [SmallCategory C] (J : GrothendieckTopology C)
   {A₁ A₂ : Cᵒᵖ ⥤ CommRingCat.{u}} (θ : A₁ ⟶ A₂)
   (h₁ : Presheaf.IsSheaf J (ringPresheaf A₁)) (h₂ : Presheaf.IsSheaf J (ringPresheaf A₂))
   [HasWeakSheafify J AddCommGrpCat.{u}] [J.WEqualsLocallyBijective AddCommGrpCat.{u}]
 
-/-- The sheafification unit `P ⟶ P^a` of a presheaf of `A₂`-modules is locally surjective on the
-underlying presheaves of abelian groups. -/
-instance isLocallySurjective_unitApp (P : PresheafOfModules.{u} (ringPresheaf A₂)) :
-    Presheaf.IsLocallySurjective J
-      ((_root_.PresheafOfModules.toPresheaf (ringPresheaf A₂)).map
-        ((_root_.PresheafOfModules.sheafificationAdjunction
-          (R := commRingSheaf J A₂ h₂) (𝟙 _)).unit.app P)) := by
-  rw [_root_.PresheafOfModules.toPresheaf_map_sheafificationAdjunction_unit_app]
-  exact (J.W_toSheafify P.presheaf).isLocallySurjective
-
-/-- The sheafification unit `P ⟶ P^a` of a presheaf of `A₂`-modules is locally injective on the
-underlying presheaves of abelian groups. -/
-instance isLocallyInjective_unitApp (P : PresheafOfModules.{u} (ringPresheaf A₂)) :
-    Presheaf.IsLocallyInjective J
-      ((_root_.PresheafOfModules.toPresheaf (ringPresheaf A₂)).map
-        ((_root_.PresheafOfModules.sheafificationAdjunction
-          (R := commRingSheaf J A₂ h₂) (𝟙 _)).unit.app P)) := by
-  rw [_root_.PresheafOfModules.toPresheaf_map_sheafificationAdjunction_unit_app]
-  exact (J.W_toSheafify P.presheaf).isLocallyInjective
-
 /-- **The sheafification in the second tensor factor may be deferred**: replacing the sectionwise
-extension of scalars by its sheafification does not change the sheafified tensor product. -/
+extension of scalars by its sheafification, the extension of scalars of sheaves of modules, does
+not change the sheafified tensor product. The comparison is the sheafification of the tensor
+product with the unit of the sealed sheafification that extension of scalars ends with. -/
 def deferredSheafificationIso (M : SheafOfModules.{u} (commRingSheaf J A₁ h₁))
     (N : SheafOfModules.{u} (commRingSheaf J A₂ h₂)) :
     (_root_.PresheafOfModules.sheafification (R := commRingSheaf J A₂ h₂) (𝟙 _)).obj
@@ -324,11 +309,13 @@ def deferredSheafificationIso (M : SheafOfModules.{u} (commRingSheaf J A₁ h₁
         (Stacks.tensorObj N.val
           ((_root_.PresheafOfModules.restrictScalars (𝟙 (commRingSheaf J A₂ h₂).obj)).obj
             ((SheafOfModules.forget _).obj ((extendScalars J θ h₁ h₂).obj M)))) := by
+  haveI := isLocallySurjective_commRingSheafificationAdjunction_unit_app J A₂ h₂
+    ((changeOfRings θ).obj M.val)
+  haveI := isLocallyInjective_commRingSheafificationAdjunction_unit_app J A₂ h₂
+    ((changeOfRings θ).obj M.val)
   have hiso := Stacks.isIso_sheafification_map_tensorMapRight
     (R := commRingSheaf J A₂ h₂) (𝟙 (commRingSheaf J A₂ h₂).obj) (M := N.val)
-    ((_root_.PresheafOfModules.sheafificationAdjunction
-        (R := commRingSheaf J A₂ h₂) (𝟙 (commRingSheaf J A₂ h₂).obj)).unit.app
-      ((changeOfRings θ).obj M.val))
+    ((commRingSheafificationAdjunction J A₂ h₂).unit.app ((changeOfRings θ).obj M.val))
   exact @asIso _ _ _ _ _ hiso
 
 /-- **`M ⊗_{A₁} ρ_*N ≅ ρ_*((M ⊗_{A₁} A₂) ⊗_{A₂} N)` for sheaves of modules on a site**, with no

@@ -138,7 +138,7 @@ private lemma span_Iic_eq_biSup_sup_span_singleton {M : Type*} [AddCommGroup M] 
     rw [← Submodule.span_iUnion₂ (s := fun (y : M) (_ : y < x) ↦ Set.Iic y)]
     exact congrArg _ (Set.Subset.antisymm (Set.iUnion₂_subset fun _ hy ↦ Set.Iic_subset_Iio.2 hy)
       fun z hz ↦ Set.mem_biUnion hz Set.self_mem_Iic)
-  rw [hIio, sup_comm, ← Submodule.span_union, Set.singleton_union, Set.Iio_insert]
+  rw [hIio, sup_comm, ← Submodule.span_union, Set.singleton_union, Set.insert_Iio]
 
 /-- **Auslander's argument.** If every cyclic module `R ⧸ I` has projective dimension `< n`, then
 so does every `R`-module: well-order `M`, filter it by the spans `M_x` of the initial segments

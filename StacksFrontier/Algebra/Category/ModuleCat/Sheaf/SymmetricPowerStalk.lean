@@ -188,17 +188,17 @@ noncomputable def symAlgStalkCocone :
     (SymmetricAlgebra ↑(R.stalk x) ↑(TopCat.Presheaf.stalk F.presheaf x))
   ι :=
     { app := fun U => CommRingCat.ofHom
-        (SymmetricAlgebra.mapₛₗ (R.germ U.unop.1 x U.unop.2).hom
-          (germₛₗ F x U.unop.1 U.unop.2))
+        (SymmetricAlgebra.mapₛₗ (R.germ U.unop.val x U.unop.property).hom
+          (germₛₗ F x U.unop.val U.unop.property))
       naturality := fun U V f => by
         refine CommRingCat.hom_ext (RingHom.ext fun y => ?_)
         exact (SymmetricAlgebra.mapₛₗ_eq_comp
           (F.restrictₛₗ ((OpenNhds.inclusion x).op.map f))
-          (germₛₗ F x V.unop.1 V.unop.2) (germₛₗ F x U.unop.1 U.unop.2)
+          (germₛₗ F x V.unop.val V.unop.property) (germₛₗ F x U.unop.val U.unop.property)
           (fun r => (TopCat.Presheaf.germ_res_apply' R
-            ((OpenNhds.inclusion x).op.map f) x V.unop.2 r).symm)
+            ((OpenNhds.inclusion x).op.map f) x V.unop.property r).symm)
           (fun m => (TopCat.Presheaf.germ_res_apply' F.presheaf
-            ((OpenNhds.inclusion x).op.map f) x V.unop.2 m).symm) y).symm }
+            ((OpenNhds.inclusion x).op.map f) x V.unop.property m).symm) y).symm }
 
 /-- Base change of the symmetric algebra along the germ maps, out of the stalk of the presheaf
 of sectionwise symmetric algebras. -/
@@ -257,24 +257,24 @@ noncomputable def ιStalkCocone :
   pt := AddCommGrpCat.of ↑((symAlg F).stalk x)
   ι :=
     { app := fun U => AddCommGrpCat.ofHom
-        (((symAlg F).germ U.unop.1 x U.unop.2).hom.toAddMonoidHom.comp
+        (((symAlg F).germ U.unop.val x U.unop.property).hom.toAddMonoidHom.comp
           (SymmetricAlgebra.ι
-            ((R ⋙ forget₂ CommRingCat.{u} RingCat.{u}).obj (op U.unop.1))
-            (F.obj (op U.unop.1))).toAddMonoidHom)
+            ((R ⋙ forget₂ CommRingCat.{u} RingCat.{u}).obj (op U.unop.val))
+            (F.obj (op U.unop.val))).toAddMonoidHom)
       naturality := fun U V f => by
         refine AddCommGrpCat.hom_ext (AddMonoidHom.ext fun m => ?_)
         exact Eq.trans
           (congrArg (fun z : SymmetricAlgebra
-              ((R ⋙ forget₂ CommRingCat.{u} RingCat.{u}).obj (op V.unop.1))
-              (F.obj (op V.unop.1)) => (symAlg F).germ V.unop.1 x V.unop.2 z)
+              ((R ⋙ forget₂ CommRingCat.{u} RingCat.{u}).obj (op V.unop.val))
+              (F.obj (op V.unop.val)) => (symAlg F).germ V.unop.val x V.unop.property z)
             (SymmetricAlgebra.mapₛₗ_ι
               ((R ⋙ forget₂ CommRingCat.{u} RingCat.{u}).map
                 ((OpenNhds.inclusion x).op.map f)).hom
               (F.restrictₛₗ ((OpenNhds.inclusion x).op.map f)) m).symm)
           (TopCat.Presheaf.germ_res_apply' (symAlg F)
-            ((OpenNhds.inclusion x).op.map f) x V.unop.2
-            (SymmetricAlgebra.ι ((R ⋙ forget₂ CommRingCat.{u} RingCat.{u}).obj (op U.unop.1))
-              (F.obj (op U.unop.1)) m)) }
+            ((OpenNhds.inclusion x).op.map f) x V.unop.property
+            (SymmetricAlgebra.ι ((R ⋙ forget₂ CommRingCat.{u} RingCat.{u}).obj (op U.unop.val))
+              (F.obj (op U.unop.val)) m)) }
 
 /-- The additive map from the stalk of `F` to the stalk of the presheaf of sectionwise symmetric
 algebras, sending the germ of a section to the germ of its degree-one image. -/
@@ -471,17 +471,17 @@ noncomputable def symPowStalkCocone (n : ℕ) :
     (SymPow.symmetricPower n ↑(R.stalk x) ↑(TopCat.Presheaf.stalk F.presheaf x))
   ι :=
     { app := fun U => AddCommGrpCat.ofHom
-        (SymPow.symMapₛₗ n (R.germ U.unop.1 x U.unop.2).hom
-          (germₛₗ F x U.unop.1 U.unop.2)).toAddMonoidHom
+        (SymPow.symMapₛₗ n (R.germ U.unop.val x U.unop.property).hom
+          (germₛₗ F x U.unop.val U.unop.property)).toAddMonoidHom
       naturality := fun U V f => by
         refine AddCommGrpCat.hom_ext (AddMonoidHom.ext fun y => Subtype.ext ?_)
         exact (SymmetricAlgebra.mapₛₗ_eq_comp
           (F.restrictₛₗ ((OpenNhds.inclusion x).op.map f))
-          (germₛₗ F x V.unop.1 V.unop.2) (germₛₗ F x U.unop.1 U.unop.2)
+          (germₛₗ F x V.unop.val V.unop.property) (germₛₗ F x U.unop.val U.unop.property)
           (fun r => (TopCat.Presheaf.germ_res_apply' R
-            ((OpenNhds.inclusion x).op.map f) x V.unop.2 r).symm)
+            ((OpenNhds.inclusion x).op.map f) x V.unop.property r).symm)
           (fun m => (TopCat.Presheaf.germ_res_apply' F.presheaf
-            ((OpenNhds.inclusion x).op.map f) x V.unop.2 m).symm) _).symm }
+            ((OpenNhds.inclusion x).op.map f) x V.unop.property m).symm) _).symm }
 
 /-- Base change of the `n`-th symmetric power along the germ maps, out of the stalk of the
 presheaf of sectionwise symmetric powers. -/
@@ -634,7 +634,7 @@ theorem symPowStalkL_surjective (n : ℕ) : Function.Surjective (symPowStalkL F 
   intro z
   obtain ⟨w, hw, hwz⟩ := hspan (z : SymmetricAlgebra ↑(R.stalk x)
     ↑(TopCat.Presheaf.stalk F.presheaf x))
-    (by rw [← SymmetricAlgebra.symmetricPower_eq_span_prod_ι]; exact z.2)
+    (by rw [← SymmetricAlgebra.symmetricPower_eq_span_prod_ι]; exact z.property)
   obtain ⟨v, hv⟩ := hw
   exact ⟨v, Subtype.ext ((congrArg Subtype.val hv).trans hwz)⟩
 

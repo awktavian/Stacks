@@ -105,7 +105,7 @@ theorem iSup_range_eq_top (hc : IsColimit c) :
   have hx : x = ((hc.desc d x : S) : c.pt) := by
     conv_lhs => rw [show x = (𝟙 c.pt) x from rfl, ← hfac]
     rfl
-  exact hx ▸ (hc.desc d x).2
+  exact hx ▸ (hc.desc d x).property
 
 variable [IsFiltered I]
 

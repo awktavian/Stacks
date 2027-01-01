@@ -75,7 +75,7 @@ private theorem map_residue_mk'_aux {R S : Type*} [CommRing R] [CommRing S] (P :
     (b : P.primeCompl) :
     Ideal.ResidueField.map P Q f hf (IsLocalRing.residue _ (IsLocalization.mk' _ a b)) =
       IsLocalRing.residue _ (IsLocalization.mk' _ (f a)
-        (⟨f b, fun hb => b.2 (hf ▸ hb)⟩ : Q.primeCompl)) := by
+        (⟨f b, fun hb => b.property (hf ▸ hb)⟩ : Q.primeCompl)) := by
   simp [Ideal.ResidueField.map, Localization.localRingHom_mk']
 
 /-- The transition map `κ(𝔭 ∩ R₀[s]) → κ(𝔭 ∩ R₀[t])` sends the class of `a / b` to the class
@@ -85,7 +85,7 @@ theorem map_residue_mk' {s t : Finset A} (h : s ⟶ t) (a : sub R₀ s)
     Ideal.ResidueField.map (prime R₀ p s) (prime R₀ p t) (incl R₀ h) (prime_comap R₀ p h)
         (IsLocalRing.residue _ (IsLocalization.mk' _ a b)) =
       IsLocalRing.residue _ (IsLocalization.mk' _ (incl R₀ h a)
-        (⟨incl R₀ h b, fun hb => b.2 hb⟩ : (prime R₀ p t).primeCompl)) :=
+        (⟨incl R₀ h b, fun hb => b.property hb⟩ : (prime R₀ p t).primeCompl)) :=
   map_residue_mk'_aux ..
 
 /-- The map `κ(𝔭 ∩ R₀[s]) → κ(𝔭)` sends the class of `a / b` to the class of the same fraction
@@ -95,7 +95,7 @@ theorem toResidueField_residue_mk' (s : Finset A) (a : sub R₀ s)
     Ideal.ResidueField.map (prime R₀ p s) p (sub R₀ s).val.toRingHom (prime_eq R₀ p s)
         (IsLocalRing.residue _ (IsLocalization.mk' _ a b)) =
       IsLocalRing.residue _ (IsLocalization.mk' _ (a : A)
-        (⟨(b : sub R₀ s), b.2⟩ : p.primeCompl)) :=
+        (⟨(b : sub R₀ s), b.property⟩ : p.primeCompl)) :=
   map_residue_mk'_aux ..
 
 /-- The diagram of the residue fields `κ(𝔭 ∩ R₀[s])`. -/
@@ -148,7 +148,7 @@ def ringIsColimit : IsColimit (ringCocone R₀ p) := by
     let s : Finset A := {a, (b : A)}
     let a' : sub R₀ s := ⟨a, Algebra.subset_adjoin (by simp [s])⟩
     let b' : sub R₀ s := ⟨b, Algebra.subset_adjoin (by simp [s])⟩
-    have hb' : b' ∈ (prime R₀ p s).primeCompl := fun h => b.2 h
+    have hb' : b' ∈ (prime R₀ p s).primeCompl := fun h => b.property h
     refine ⟨s, IsLocalRing.residue _ (IsLocalization.mk' _ a' ⟨b', hb'⟩), ?_⟩
     exact (toResidueField_residue_mk' R₀ p s a' ⟨b', hb'⟩).symm
   · intro s x y h

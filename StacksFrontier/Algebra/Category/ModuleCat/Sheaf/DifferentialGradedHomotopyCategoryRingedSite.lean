@@ -58,9 +58,9 @@ for `m` smaller than the site that category does not have the colimit in the fir
 `CategoryTheory.Sheaf.wEqualsLocallyBijectiveAddCommGrpCat` of
 `StacksFrontier/Cotangent/SheavesOfRings/CotangentComplex.lean`. They are repeated rather than
 imported because that module is the cotangent complex of a morphism of sheaves of rings and has
-no business in this chapter; they are kept `private`, and are not registered as instances, so
-that importing both modules cannot leave two copies of the same instance in scope. Unifying them
-is a repo-tier move.
+no business in this chapter; they are kept `private` and are not registered as instances, the
+instances being `Stacks.SheafOfModules.coefficientSheafification` and
+`Stacks.SheafOfModules.coefficientLocallyBijective`. Unifying them is a repo-tier move.
 
 **`apply`, not `exact`.** The two conditions are arguments of the general statement which come
 before its explicit argument, so `exact HomotopyCategory.hasCoproducts A` synthesizes them while

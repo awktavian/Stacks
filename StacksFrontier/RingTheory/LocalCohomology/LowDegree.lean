@@ -78,24 +78,24 @@ construction, with the ring and module universes allowed to differ. -/
 def moduleIsFractionPrelocal (M : ModuleCat.{v} A) :
     TopCat.PrelocalPredicate
       (fun x : PrimeSpectrum.Top A ↦ LocalizedModule x.asIdeal.primeCompl M) where
-  pred {_} s := ∃ m a, ∀ x, ∃ ha : a ∉ x.1.asIdeal,
+  pred {_} s := ∃ m a, ∀ x, ∃ ha : a ∉ x.val.asIdeal,
     s x = LocalizedModule.mk m ⟨a, ha⟩
   res := by rintro V U i s ⟨m, a, h⟩; exact ⟨m, a, fun x ↦ h (i x)⟩
 
 /-- The `A`-module of locally fractional sections of `M` on an open of `Spec A`. -/
 def moduleSections (M : ModuleCat.{v} A) (U : Opens (PrimeSpectrum.Top A)) :
-    Submodule A (∀ x : U, LocalizedModule x.1.asIdeal.primeCompl M) where
+    Submodule A (∀ x : U, LocalizedModule x.val.asIdeal.primeCompl M) where
   carrier := {s | (moduleIsFractionPrelocal M).sheafify.pred s}
   add_mem' {a b} ha hb x := by
     obtain ⟨Va, ma, ia, ra, sa, wa⟩ := ha x
     obtain ⟨Vb, mb, ib, rb, sb, wb⟩ := hb x
     refine ⟨Va ⊓ Vb, ⟨ma, mb⟩, Opens.infLELeft _ _ ≫ ia,
       sb • ra + sa • rb, sa * sb, fun x ↦ ?_⟩
-    obtain ⟨hsax, hsa⟩ := wa ⟨x.1, x.2.1⟩
-    obtain ⟨hsbx, hsb⟩ := wb ⟨x.1, x.2.2⟩
-    exact ⟨x.1.asIdeal.primeCompl.mul_mem hsax hsbx,
+    obtain ⟨hsax, hsa⟩ := wa ⟨x.val, x.property.1⟩
+    obtain ⟨hsbx, hsb⟩ := wb ⟨x.val, x.property.2⟩
+    exact ⟨x.val.asIdeal.primeCompl.mul_mem hsax hsbx,
       congr($hsa + $hsb).trans (LocalizedModule.mk_add_mk ..)⟩
-  zero_mem' x := ⟨U, x.2, 𝟙 _, 0, 1, fun y ↦ by simp [Ideal.IsPrime.one_notMem]⟩
+  zero_mem' x := ⟨U, x.property, 𝟙 _, 0, 1, fun y ↦ by simp [Ideal.IsPrime.one_notMem]⟩
   smul_mem' r {a} ha x := by
     obtain ⟨V, m, i, ra, sa, wa⟩ := ha x
     exact ⟨V, m, i, r • ra, sa, fun x ↦ ⟨(wa x).1,
@@ -108,8 +108,8 @@ def associatedAbPresheaf (M : ModuleCat.{v} A) :
     TopCat.Presheaf AddCommGrpCat.{max u v} (PrimeSpectrum.Top A) where
   obj U := AddCommGrpCat.of (moduleSections M U.unop)
   map i := AddCommGrpCat.ofHom
-    { toFun := fun s ↦ ⟨fun x ↦ s.1 (i.unop x),
-        (moduleIsFractionPrelocal M).sheafify.res i.unop s.1 s.2⟩
+    { toFun := fun s ↦ ⟨fun x ↦ s.val (i.unop x),
+        (moduleIsFractionPrelocal M).sheafify.res i.unop s.val s.property⟩
       map_zero' := rfl
       map_add' _ _ := rfl }
 
@@ -118,7 +118,7 @@ theorem associatedAbPresheaf_isSheaf (M : ModuleCat.{v} A) :
     (associatedAbPresheaf M).IsSheaf :=
   (TopCat.Presheaf.isSheaf_iff_isSheaf_comp' (forget AddCommGrpCat)
     (associatedAbPresheaf M)).2
-    (TopCat.subsheafToTypes (moduleIsFractionPrelocal M).sheafify).2
+    (TopCat.subsheafToTypes (moduleIsFractionPrelocal M).sheafify).property
 
 /-- When the ring and the module share a universe, this is precisely the presheaf underlying
 Mathlib's `tilde`. -/
@@ -130,12 +130,12 @@ theorem associatedAbPresheaf_eq_tilde (M : ModuleCat.{u} A) :
 def associatedAbPresheafMap {M N : ModuleCat.{v} A} (g : M ⟶ N) :
     associatedAbPresheaf M ⟶ associatedAbPresheaf N where
   app U := AddCommGrpCat.ofHom
-    { toFun := fun s ↦ ⟨fun x ↦ IsLocalizedModule.map x.1.asIdeal.primeCompl
-          (LocalizedModule.mkLinearMap _ M) (LocalizedModule.mkLinearMap _ N) g.hom (s.1 x), by
+    { toFun := fun s ↦ ⟨fun x ↦ IsLocalizedModule.map x.val.asIdeal.primeCompl
+          (LocalizedModule.mkLinearMap _ M) (LocalizedModule.mkLinearMap _ N) g.hom (s.val x), by
         intro x
-        obtain ⟨V, hx, i, m, a, h⟩ := s.2 x
+        obtain ⟨V, hx, i, m, a, h⟩ := s.property x
         refine ⟨V, hx, i, g m, a, fun y ↦ ⟨(h y).1, ?_⟩⟩
-        exact (congrArg (IsLocalizedModule.map y.1.asIdeal.primeCompl
+        exact (congrArg (IsLocalizedModule.map y.val.asIdeal.primeCompl
           (LocalizedModule.mkLinearMap _ M) (LocalizedModule.mkLinearMap _ N) g.hom)
           (h y).2).trans (IsLocalizedModule.map_LocalizedModules _ _ _ _)⟩
       map_zero' := by apply Subtype.ext; funext x; exact map_zero _

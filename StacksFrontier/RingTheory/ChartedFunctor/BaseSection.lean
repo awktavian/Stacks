@@ -116,7 +116,7 @@ lemma hasChartPoint_pt {P Q : BoundedAlg R κ} (g : P ⟶ Q)
 
 /-- The tensor product `P ⊗_R N` of two bounded algebras. -/
 abbrev tens (P N : BoundedAlg R κ) : BoundedAlg R κ :=
-  BoundedAlg.of (P.obj ⊗[R] N.obj) (mk_tensorProduct_lt R Fact.out P.2 N.2)
+  BoundedAlg.of (P.obj ⊗[R] N.obj) (mk_tensorProduct_lt R Fact.out P.property N.property)
 
 /-- The inclusion of the left factor. -/
 abbrev inclL (P N : BoundedAlg R κ) : P ⟶ tens P N :=
@@ -168,7 +168,7 @@ theorem bijective_conormalLinMap_tens (hI : I ^ 2 = ⊥) (P N : BoundedAlg R κ)
     | add s t hs ht => rw [map_add]; exact J'.add_mem hs ht
     | tmul j n =>
       change (j : P.obj) ⊗ₜ[R] n ∈ J'
-      have hj : (j : P.obj) ∈ J := j.2
+      have hj : (j : P.obj) ∈ J := j.property
       have : ∀ p ∈ J, p ⊗ₜ[R] n ∈ J' := by
         intro p hp
         refine Submodule.span_induction (p := fun p _ ↦ p ⊗ₜ[R] n ∈ J') ?_ ?_ ?_ ?_ hp
@@ -232,7 +232,7 @@ theorem bijective_conormalLinMap_tens (hI : I ^ 2 = ⊥) (P N : BoundedAlg R κ)
             obtain ⟨u', hu'⟩ := ht'
             exact ⟨u + u', by rw [map_add, hu, hu', map_add, smul_add]⟩
           | tmul j m =>
-            refine ⟨(⟨p * j, J.mul_mem_left p j.2⟩ : J.restrictScalars R) ⊗ₜ (n * m), ?_⟩
+            refine ⟨(⟨p * j, J.mul_mem_left p j.property⟩ : J.restrictScalars R) ⊗ₜ (n * m), ?_⟩
             change (p * (j : P.obj)) ⊗ₜ[R] (n * m) = (p ⊗ₜ[R] n) • ((j : P.obj) ⊗ₜ[R] m)
             rw [smul_eq_mul, Algebra.TensorProduct.tmul_mul_tmul] }
   have hJ'S : J' ≤ S := by
@@ -241,7 +241,7 @@ theorem bijective_conormalLinMap_tens (hI : I ^ 2 = ⊥) (P N : BoundedAlg R κ)
     exact ⟨(⟨algebraMap R P.obj i, Ideal.mem_map_of_mem _ hi⟩ : J.restrictScalars R) ⊗ₜ 1, rfl⟩
   intro y
   obtain ⟨j, rfl⟩ := J'.toCotangent_surjective y
-  obtain ⟨s, hs⟩ := hJ'S j.2
+  obtain ⟨s, hs⟩ := hJ'S j.property
   refine ⟨LinearEquiv.rTensor N.obj eJ s, ?_⟩
   have e₁ : ∀ s, (LinearEquiv.rTensor N.obj eJ.symm) (LinearEquiv.rTensor N.obj eJ s) = s :=
     (LinearEquiv.rTensor N.obj eJ).symm_apply_apply

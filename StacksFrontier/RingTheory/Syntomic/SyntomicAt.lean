@@ -326,9 +326,9 @@ theorem Algebra.Presentation.exists_notMem_mul_relation_mem {R S : Type*} [CommR
   have hfg : I.FG := by
     rw [hI]
     exact Ideal.FG.map (Submodule.fg_span (Set.finite_range _)) _
-  have hjac : IsLocalRing.maximalIdeal (Localization.AtPrime Q') ≤ (⊥ : Ideal _).jacobson :=
-    (IsLocalRing.jacobson_eq_maximalIdeal ⊥ bot_ne_top).ge
-  have hIF : I ≤ F := Submodule.le_of_le_smul_of_le_jacobson_bot hfg hjac hc
+  have hjac : IsLocalRing.maximalIdeal (Localization.AtPrime Q') ≤ Ring.jacobson _ :=
+    (IsLocalRing.ringJacobson_eq_maximalIdeal _).ge
+  have hIF : I ≤ F := Submodule.le_of_le_smul_of_le_jacobson hfg hjac hc
   choose t ht htf using fun i ↦ Localization.AtPrime.exists_notMem_mul_mem_of_algebraMap_mem Q'
     (hIF (Ideal.mem_map_of_mem _ (P.relation_mem_ker i)))
   refine ⟨∏ i, t i, fun h ↦ ?_, fun i ↦ ?_⟩

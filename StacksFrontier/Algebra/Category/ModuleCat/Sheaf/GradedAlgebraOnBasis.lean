@@ -69,7 +69,6 @@ namespace Stacks.BasisRestriction
 
 universe u
 
-attribute [local instance_reducible] TopCat.Sheaf
 attribute [local implicit_reducible] PresheafOfModules.presheaf SheafOfModules.toSheaf
 
 variable {X : TopCat.{u}} {𝒪 : TopCat.Sheaf RingCat X}

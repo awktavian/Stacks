@@ -20,6 +20,8 @@ structure, obtained by conjugating the multiplication and the unit of `A` throug
   are `p` by definition.
 * `SheafOfModules.GradedAlgebra.ofPieceIsoUnitalHom`: **the transport is an isomorphism of
   sheaves of graded algebras**, given by the comparisons themselves.
+* `SheafOfModules.GradedAlgebra.ofPieceIsoHom`: a homomorphism between two transported sheaves of
+  graded algebras, from a degreewise family carried to the components of a homomorphism.
 
 ## Main results
 
@@ -28,6 +30,10 @@ structure, obtained by conjugating the multiplication and the unit of `A` throug
   transported algebra, on local sections.
 * `SheafOfModules.GradedAlgebra.isIso_ofPieceIsoUnitalHom_app`: that homomorphism is an
   isomorphism in every degree.
+* `SheafOfModules.GradedAlgebra.ofPieceIso_mul_comm`: the transport inherits commutativity of the
+  multiplication in two equal degrees.
+* `SheafOfModules.GradedAlgebra.ofPieceIsoHom_app`: the components of `ofPieceIsoHom` are the
+  given family.
 
 ## References
 
@@ -152,6 +158,58 @@ def ofPieceIsoUnitalHom : UnitalHom (ofPieceIso A e) A where
 /-- Every homogeneous component of `ofPieceIsoUnitalHom` is an isomorphism. -/
 instance isIso_ofPieceIsoUnitalHom_app (n : ℤ) : IsIso ((ofPieceIsoUnitalHom A e).app n) :=
   (e n).isIso_hom
+
+/-- **A transport along degreewise isomorphisms inherits commutativity of the multiplication in
+two equal degrees.** The multiplication of `ofPieceIso A e` is that of `A` conjugated through `e`,
+by `ofPieceIso_mul_app`. -/
+theorem ofPieceIso_mul_comm (i : ℤ)
+    (hc : ∀ (U : Cᵒᵖ) (x y : (A.piece i).val.obj U),
+      (A.mul i i).app U x y = (A.mul i i).app U y x)
+    (U : Cᵒᵖ) (x y : (p i).val.obj U) :
+    ((ofPieceIso A e).mul i i).app U x y = ((ofPieceIso A e).mul i i).app U y x :=
+  (ofPieceIso_mul_app A e i i U x y).trans
+    ((congrArg (fun z => (e (i + i)).inv.val.app U z) (hc U _ _)).trans
+      (ofPieceIso_mul_app A e i i U y x).symm)
+
+end GradedAlgebra
+
+namespace GradedAlgebra
+
+section PieceIsoHom
+
+variable {A B : GradedAlgebra.{t, a} R} (φ : A ⟶ B)
+  {p q : ℤ → SheafOfModules.{a} R} (eA : ∀ n, p n ≅ A.piece n) (eB : ∀ n, q n ≅ B.piece n)
+
+/-- **A homomorphism between two transported sheaves of graded algebras.** If a degreewise
+family `ψ n : p n ⟶ q n` of morphisms of sheaves of modules is carried by the comparisons `eA`
+and `eB` to the components of a homomorphism `φ : A ⟶ B`, then it is a homomorphism
+`ofPieceIso A eA ⟶ ofPieceIso B eB`, whose components are `ψ` on the nose. -/
+def ofPieceIsoHom (ψ : ∀ n, p n ⟶ q n)
+    (hψ : ∀ n, ψ n ≫ (eB n).hom = (eA n).hom ≫ φ.app n) :
+    ofPieceIso A eA ⟶ ofPieceIso B eB where
+  app := ψ
+  map_mul i j U x y :=
+    (congrArg (fun z => (ψ (i + j)).val.app U z) (ofPieceIso_mul_app A eA i j U x y)).trans
+      ((PresheafOfModules.hom_congr_apply' (congrArg SheafOfModules.Hom.val
+          ((Iso.inv_comp_eq (eA (i + j))).2
+            (((Iso.eq_comp_inv (eB (i + j))).2 (hψ (i + j))).trans (Category.assoc _ _ _)))) U
+          _).trans
+        ((congrArg (fun z => (eB (i + j)).inv.val.app U z)
+          ((φ.map_mul i j U _ _).trans
+            (congrArg₂ (fun s t => (B.mul i j).app U s t)
+              (PresheafOfModules.hom_congr_apply'
+                (congrArg SheafOfModules.Hom.val (hψ i)) U x).symm
+              (PresheafOfModules.hom_congr_apply'
+                (congrArg SheafOfModules.Hom.val (hψ j)) U y).symm))).trans
+          (ofPieceIso_mul_app B eB i j U _ _).symm))
+
+/-- The components of `ofPieceIsoHom` are the given family. -/
+theorem ofPieceIsoHom_app (ψ : ∀ n, p n ⟶ q n)
+    (hψ : ∀ n, ψ n ≫ (eB n).hom = (eA n).hom ≫ φ.app n) (n : ℤ) :
+    (ofPieceIsoHom φ eA eB ψ hψ).app n = ψ n :=
+  rfl
+
+end PieceIsoHom
 
 end GradedAlgebra
 

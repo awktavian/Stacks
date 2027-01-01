@@ -6,7 +6,7 @@ public import Mathlib.Algebra.Homology.Embedding.StupidTrunc
 public import Mathlib.Algebra.Homology.HomologicalComplexAbelian
 public import Mathlib.Algebra.Homology.ShortComplex.Exact
 public import Mathlib.Algebra.Homology.Single
-public import StacksFrontier.Algebra.Homology.Embedding.StupidTrunc
+public import StacksFrontier.Algebra.Homology.Embedding.StupidTruncHomology
 
 @[expose] public section
 
@@ -17,8 +17,9 @@ Mathlib's `HomologicalComplex.stupidTrunc K e` is the *brutal* (or *stupid*) tru
 complex `K` along an embedding of complex shapes `e`: it keeps the terms of `K` in the image of
 `e` and replaces the others by zero. When `e` is a truncation embedding onto a final segment
 (`e.IsTruncGE`), the terms that were discarded sit in degrees *below* the retained ones, so the
-retained differentials assemble into an honest subcomplex and there is a canonical inclusion
-`σ^{≥a}K ⟶ K`. Mathlib records that inclusion only as a TODO, so it is built here.
+retained differentials assemble into an honest subcomplex, and Mathlib provides the canonical
+inclusion `HomologicalComplex.ιStupidTrunc : σ^{≥a}K ⟶ K`, a monomorphism. This file factors maps
+through it and assembles the truncations into a tower.
 
 For cochain complexes indexed by `ℤ` the embeddings `ComplexShape.embeddingUpIntGE a` give the
 truncations `σ^{≥a}K`, and the inclusions above organise them into an increasing tower whose
@@ -32,7 +33,6 @@ own module rather than being duplicated privately by each consumer.
 
 ## Main definitions
 
-* `StacksDraft.StupidTruncation.ιStupidTrunc`: the inclusion `K.stupidTrunc e ⟶ K`.
 * `StacksDraft.StupidTruncation.liftStupidTrunc`: the factorisation of a map out of a complex
   strictly supported on `e` through `K.stupidTrunc e`.
 * `StacksDraft.StupidTruncation.stupidTruncTower`: the tower `i ↦ σ^{≥ -i}K`, a functor
@@ -42,14 +42,11 @@ own module rather than being duplicated privately by each consumer.
 
 ## Main results
 
-* `StacksDraft.StupidTruncation.mono_ιStupidTrunc`: the inclusion is a monomorphism.
 * `StacksDraft.StupidTruncation.stupidTruncGEShortComplex_shortExact`: the short complex above
   is short exact, being degreewise split.
-* `StacksDraft.StupidTruncation.isIso_homologyMap_of_isIso_f_prev_next`: a morphism of
-  complexes invertible in the three degrees that compute the degree-`i` homology is invertible
-  on it.
-* `StacksDraft.StupidTruncation.isIso_homologyMap_ιStupidTruncGE`: the inclusion
-  `σ^{≥a}K ⟶ K` is an isomorphism on cohomology in every degree above `a`.
+
+That the inclusion `σ^{≥a}K ⟶ K` is an isomorphism on cohomology above `a` is
+`HomologicalComplex.isIso_homologyMap_ιStupidTrunc_embeddingUpIntGE`.
 -/
 
 open CategoryTheory CategoryTheory.Limits
@@ -66,18 +63,6 @@ variable {A : Type*} [Category* A] [HasZeroMorphisms A] [HasZeroObject A]
   {ι ι' : Type*} {c : ComplexShape ι} {c' : ComplexShape ι'}
   (K : HomologicalComplex A c') (e : c.Embedding c')
 
-/-- The inclusion of a stupid truncation is a monomorphism: degreewise it is either an
-isomorphism or a map out of a zero object. -/
-theorem mono_ιStupidTrunc [e.IsTruncGE] : Mono (ιStupidTrunc K e) := by
-  refine mono_of_mono_f _ fun i' => ?_
-  by_cases hi' : ∃ i, e.f i = i'
-  · obtain ⟨i, hi⟩ := hi'
-    rw [ιStupidTrunc_f K e hi]
-    infer_instance
-  · exact (K.isZero_stupidTrunc_X e i' (by simpa using hi')).mono _
-
-attribute [local instance] mono_ιStupidTrunc
-
 /-- A map from a complex strictly supported on `e` factors through the corresponding stupid
 truncation. -/
 noncomputable def liftStupidTrunc [e.IsRelIff]
@@ -86,29 +71,31 @@ noncomputable def liftStupidTrunc [e.IsRelIff]
   e.liftExtend (restrictionMap f e) (fun _ hj i' hij' ↦
     (L.isZero_X_of_isStrictlySupported e i' (hj.notMem hij')).eq_of_src _ _)
 
-set_option backward.isDefEq.respectTransparency false in
+/-- In a degree `i' = e.f i` retained by the truncation, the factorisation `liftStupidTrunc` is
+the original map followed by the inverse of `stupidTruncXIso`, which identifies the truncation
+with `K` in that degree. -/
+lemma liftStupidTrunc_f [e.IsRelIff]
+    {L : HomologicalComplex A c'} [L.IsStrictlySupported e] (f : L ⟶ K) {i : ι} {i' : ι'}
+    (hi : e.f i = i') :
+    (liftStupidTrunc K e f).f i' = f.f i' ≫ (K.stupidTruncXIso e hi).inv :=
+  (e.liftExtend_f _ _ hi).trans (by
+    rw [restrictionMap_f' f e hi]
+    simp only [Category.assoc, Iso.inv_hom_id_assoc]
+    rfl)
+
 /-- The factorisation `liftStupidTrunc` is one: composing it with the inclusion returns the
 original map. Since the inclusion is a monomorphism, this characterises it. -/
 lemma liftStupidTrunc_ι [e.IsTruncGE]
     {L : HomologicalComplex A c'} [L.IsStrictlySupported e] (f : L ⟶ K) :
     liftStupidTrunc K e f ≫ ιStupidTrunc K e = f := by
   ext i'
-  change (liftStupidTrunc K e f).f i' ≫ (ιStupidTrunc K e).f i' = f.f i'
   by_cases hi' : ∃ i, e.f i = i'
   · obtain ⟨i, hi⟩ := hi'
-    rw [ιStupidTrunc_f K e hi]
-    dsimp only [liftStupidTrunc]
-    rw [e.liftExtend_f _ _ hi]
-    subst hi
-    simp only [stupidTruncXIso, restrictionXIso, restrictionMap, Iso.trans_hom,
-      Category.assoc, Iso.inv_hom_id_assoc]
-    change (𝟙 (L.X (e.f i))) ≫ f.f (e.f i) ≫ 𝟙 (K.X (e.f i)) = f.f (e.f i)
-    simp only [Category.id_comp, Category.comp_id]
+    rw [HomologicalComplex.comp_f, liftStupidTrunc_f K e f hi, ιStupidTrunc_f_eq K e hi,
+      Category.assoc, Iso.inv_hom_id, Category.comp_id]
   · exact (L.isZero_X_of_isStrictlySupported e i' (by simpa using hi')).eq_of_src _ _
 
 end Inclusion
-
-attribute [local instance] mono_ιStupidTrunc
 
 section Tower
 
@@ -155,7 +142,13 @@ noncomputable abbrev stupidTruncGEXIso (a n : ℤ) (h : a ≤ n) :
 particular it is an isomorphism there. -/
 lemma ιStupidTruncGE_f (a n : ℤ) (h : a ≤ n) :
     (ιStupidTrunc K (embeddingUpIntGE a)).f n = (stupidTruncGEXIso K a n h).hom :=
-  ιStupidTrunc_f K _ _
+  ιStupidTrunc_f_eq K _ _
+
+/-- In retained degrees the differential of `σ^{≥a}K` is that of `K`. -/
+theorem stupidTruncGE_d_eq (a i j : ℤ) (hi : a ≤ i) (hj : a ≤ j) :
+    (K.stupidTrunc (embeddingUpIntGE a)).d i j =
+      (stupidTruncGEXIso K a i hi).hom ≫ K.d i j ≫ (stupidTruncGEXIso K a j hj).inv :=
+  K.stupidTrunc_d_eq _ _ _
 
 /-- In a degree retained by both truncations, the comparison `σ^{≥b}K ⟶ σ^{≥a}K` is an
 isomorphism, namely the composite of the two identifications with `Kⁿ`. -/
@@ -166,11 +159,6 @@ lemma stupidTruncGEMapLE_f {a b : ℤ} (h : a ≤ b) (n : ℤ) (hn : b ≤ n) :
   have eq := congrArg (fun f => f.f n) (stupidTruncGEMapLE_ι K h)
   simpa only [HomologicalComplex.comp_f, ιStupidTruncGE_f K a n (h.trans hn),
     ιStupidTruncGE_f K b n hn, Category.assoc, Iso.inv_hom_id, Category.comp_id] using eq
-
-/-- The terms of `σ^{≥a}K` below `a` are zero. -/
-private theorem isZero_stupidTruncGE_X (a n : ℤ) (h : n < a) :
-    IsZero ((K.stupidTrunc (embeddingUpIntGE a)).X n) :=
-  CochainComplex.isZero_of_isStrictlyGE _ a n h
 
 /-- The projection of `σ^{≥p}K` onto its bottom term, viewed as a map to the single complex
 `(single p).obj (Kᵖ)`. -/
@@ -218,7 +206,7 @@ lemma stupidTruncGEShortComplex_shortExact (p : ℤ) :
   by_cases hn : n = p
   · subst n
     apply (ShortComplex.Splitting.ofIsZeroOfIsIso S ?_ ?_).shortExact
-    · exact isZero_stupidTruncGE_X K (p + 1) p (by omega)
+    · exact K.isZero_X_stupidTrunc_embeddingUpIntGE (p + 1) p (by omega)
     · change IsIso ((stupidTruncGEπ K p).f p)
       rw [stupidTruncGEπ_f]
       infer_instance
@@ -227,57 +215,10 @@ lemma stupidTruncGEShortComplex_shortExact (p : ℤ) :
       by_cases hpn : p < n
       · rw [stupidTruncGEMapLE_f K _ n (by omega)]
         infer_instance
-      · exact IsZero.isIso (isZero_stupidTruncGE_X K (p + 1) n (by omega))
-          (isZero_stupidTruncGE_X K p n (by omega)) _
+      · exact IsZero.isIso (K.isZero_X_stupidTrunc_embeddingUpIntGE (p + 1) n (by omega))
+          (K.isZero_X_stupidTrunc_embeddingUpIntGE p n (by omega)) _
     · exact isZero_single_obj_X (.up ℤ) p (K.X p) n hn
 
 end ShortExact
-
-section Cohomology
-
-open HomologicalComplex ComplexShape
-
-/-- A morphism of homological complexes which is invertible in the three degrees `c.prev i`,
-`i` and `c.next i` is invertible on the degree-`i` homology: that homology is by construction
-the homology of the short complex cut out by those three terms, and a morphism of short
-complexes invertible in each of its three degrees is invertible. -/
-theorem isIso_homologyMap_of_isIso_f_prev_next {A : Type u} [Category.{v} A] [Abelian A]
-    {ι : Type*} {c : ComplexShape ι} {K L : HomologicalComplex A c} (f : K ⟶ L) (i : ι)
-    (h₁ : IsIso (f.f (c.prev i))) (h₂ : IsIso (f.f i)) (h₃ : IsIso (f.f (c.next i))) :
-    IsIso (HomologicalComplex.homologyMap f i) := by
-  have e₁ : IsIso ((HomologicalComplex.shortComplexFunctor A c i).map f).τ₁ := h₁
-  have e₂ : IsIso ((HomologicalComplex.shortComplexFunctor A c i).map f).τ₂ := h₂
-  have e₃ : IsIso ((HomologicalComplex.shortComplexFunctor A c i).map f).τ₃ := h₃
-  have : IsIso ((HomologicalComplex.shortComplexFunctor A c i).map f) :=
-    ShortComplex.isIso_of_isIso _
-  exact inferInstanceAs
-    (IsIso (ShortComplex.homologyMap ((HomologicalComplex.shortComplexFunctor A c i).map f)))
-
-/-- In a degree `n ≥ a`, the inclusion `σ^{≥a}K ⟶ K` is an isomorphism. -/
-private theorem isIso_ιStupidTruncGE_f {A : Type u} [Category.{v} A] [HasZeroMorphisms A]
-    [HasZeroObject A] (K : CochainComplex A ℤ) (a n : ℤ) (h : a ≤ n) :
-    IsIso ((ιStupidTrunc K (embeddingUpIntGE a)).f n) := by
-  rw [ιStupidTruncGE_f K a n h]
-  infer_instance
-
-/-- **The inclusion of a brutal truncation is an isomorphism on cohomology above the truncation
-degree.** For `i > a` the complexes `σ^{≥a}K` and `K` agree in the three consecutive degrees
-`i - 1`, `i` and `i + 1` which compute cohomology in degree `i`, so `Hⁱ(σ^{≥a}K) ⟶ Hⁱ(K)` is an
-isomorphism.
-
-This is what lets an approximation of a complex be replaced by its brutal truncation in degrees
-`≥ a` without losing the comparison of cohomology above `a`: the composite
-`σ^{≥a}P ⟶ P ⟶ G` is again an isomorphism on cohomology wherever `P ⟶ G` was, above `a`. -/
-theorem isIso_homologyMap_ιStupidTruncGE {A : Type u} [Category.{v} A] [Abelian A]
-    (K : CochainComplex A ℤ) (a i : ℤ) (hi : a < i) :
-    IsIso (HomologicalComplex.homologyMap (ιStupidTrunc K (embeddingUpIntGE a)) i) := by
-  refine isIso_homologyMap_of_isIso_f_prev_next _ i ?_ ?_ ?_
-  · rw [CochainComplex.prev]
-    exact isIso_ιStupidTruncGE_f K a _ (by omega)
-  · exact isIso_ιStupidTruncGE_f K a _ (by omega)
-  · rw [CochainComplex.next]
-    exact isIso_ιStupidTruncGE_f K a _ (by omega)
-
-end Cohomology
 
 end StacksDraft.StupidTruncation

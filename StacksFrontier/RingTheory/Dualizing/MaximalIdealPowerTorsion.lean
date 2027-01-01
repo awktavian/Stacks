@@ -223,7 +223,7 @@ private lemma isIPowerTorsion_maximalIdealPowerTorsion
     IsIPowerTorsion A (maximalIdealPowerTorsion (A := A) M) (maximalIdeal A) := by
   intro x
   obtain ⟨n, hn⟩ :=
-    (Ideal.primaryComponent_mem M (maximalIdeal A) x.1).mp x.2
+    (Ideal.primaryComponent_mem M (maximalIdeal A) x.val).mp x.property
   refine ⟨n + 1, n.succ_pos, fun a ha => Subtype.ext ?_⟩
   exact (Submodule.mem_torsionBySet_iff _ _).mp hn
     ⟨a, Ideal.pow_le_pow_right (Nat.le_succ n) ha⟩
@@ -315,7 +315,7 @@ lemma depth_quotientMaximalIdealPowerTorsion_pos
         (quotientMaximalIdealPowerTorsion (A := A) M) hq hle
     have hxmem : x ∈ Submodule.torsionBySet A
         (quotientMaximalIdealPowerTorsion (A := A) M) (maximalIdeal A : Set A) :=
-      (Submodule.mem_torsionBySet_iff _ _).mpr fun a => hkill a a.2
+      (Submodule.mem_torsionBySet_iff _ _).mpr fun a => hkill a a.property
     exact hx0 (by simpa [hzero] using hxmem)
   obtain ⟨x, hx, hreg⟩ :=
     (Ideal.exists_mem_isSMulRegular_iff_forall_associatedPrimes_not_le (maximalIdeal A)

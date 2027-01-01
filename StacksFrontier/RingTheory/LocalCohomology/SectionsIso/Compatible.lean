@@ -124,7 +124,7 @@ theorem mem_cechCompatible_iff (x : ∀ i : Fin r, moduleSections M (cechBasicOp
       x ∈ compatibleModuleSections M (fun i => cechBasicOpen f {i}) := by
   refine ⟨fun hy a b p hpa hpb => ?_, fun hx a b t ha hb =>
     (restrict_eq_iff_cechι_eq f M ha hb (x a) (x b)).1
-      (Subtype.ext (funext fun q => hx a b q.1 _ _))⟩
+      (Subtype.ext (funext fun q => hx a b q.val _ _))⟩
   have h := (restrict_eq_iff_cechι_eq f M (t := {a, b}) (by simp) (by simp) (x a) (x b)).2
     (hy a b {a, b} (by simp) (by simp))
   exact congrFun (congrArg Subtype.val h) ⟨p, mem_cechBasicOpen_pair f hpa hpb⟩
@@ -133,14 +133,14 @@ theorem mem_cechCompatible_iff (x : ∀ i : Fin r, moduleSections M (cechBasicOp
 families written in the Čech model. -/
 def compatibleSectionsEquivCechCompatible :
     compatibleModuleSections M (fun i => cechBasicOpen f {i}) ≃ₗ[R] cechCompatible f M where
-  toFun x := ⟨cechFamilyEquiv f M x.1, (mem_cechCompatible_iff f M x.1).2 x.2⟩
-  map_add' x y := Subtype.ext (map_add (cechFamilyEquiv f M) x.1 y.1)
-  map_smul' c x := Subtype.ext (map_smul (cechFamilyEquiv f M) c x.1)
-  invFun y := ⟨(cechFamilyEquiv f M).symm y.1,
+  toFun x := ⟨cechFamilyEquiv f M x.val, (mem_cechCompatible_iff f M x.val).2 x.property⟩
+  map_add' x y := Subtype.ext (map_add (cechFamilyEquiv f M) x.val y.val)
+  map_smul' c x := Subtype.ext (map_smul (cechFamilyEquiv f M) c x.val)
+  invFun y := ⟨(cechFamilyEquiv f M).symm y.val,
     (mem_cechCompatible_iff f M _).1
-      (by simpa only [LinearEquiv.apply_symm_apply] using y.2)⟩
-  left_inv x := Subtype.ext ((cechFamilyEquiv f M).symm_apply_apply x.1)
-  right_inv y := Subtype.ext ((cechFamilyEquiv f M).apply_symm_apply y.1)
+      (by simpa only [LinearEquiv.apply_symm_apply] using y.property)⟩
+  left_inv x := Subtype.ext ((cechFamilyEquiv f M).symm_apply_apply x.val)
+  right_inv y := Subtype.ext ((cechFamilyEquiv f M).apply_symm_apply y.val)
 
 variable (I : Ideal R)
 

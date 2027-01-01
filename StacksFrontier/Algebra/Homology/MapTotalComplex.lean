@@ -154,16 +154,17 @@ summands of total degree `n` to a coproduct decomposition of `G(Tot(K)^n)`. -/
 lemma isIso_totalMapf_of_isColimit (n : I₁₂)
     (hc : IsColimit (Cofan.mk (G.obj ((K.total c₁₂).X n))
       (fun i : ↥(ComplexShape.π c₁ c₂ c₁₂ ⁻¹' {n}) =>
-        G.map (K.ιTotal c₁₂ i.1.1 i.1.2 n i.2)))) :
+        G.map (K.ιTotal c₁₂ i.val.1 i.val.2 n i.property)))) :
     IsIso (totalMapf (c₁₂ := c₁₂) G K n) := by
-  refine ⟨Cofan.IsColimit.desc hc fun i => (mapBicomplex G K).ιTotal c₁₂ i.1.1 i.1.2 n i.2,
+  refine ⟨Cofan.IsColimit.desc hc fun i =>
+      (mapBicomplex G K).ιTotal c₁₂ i.val.1 i.val.2 n i.property,
     ?_, ?_⟩
   · refine HomologicalComplex₂.total.hom_ext c₁₂ (fun i₁ i₂ h => ?_)
     rw [Category.comp_id, ι_totalMapf_assoc]
     exact Cofan.IsColimit.fac hc _ ⟨(i₁, i₂), h⟩
   · refine Cofan.IsColimit.hom_ext hc _ _ (fun i => ?_)
     rw [Cofan.IsColimit.fac_assoc]
-    exact (ι_totalMapf G K n _ _ i.2).trans (Category.comp_id _).symm
+    exact (ι_totalMapf G K n _ _ i.property).trans (Category.comp_id _).symm
 
 /-- **Preservation of the coproduct in one total degree makes the comparison invertible**
 there. No finiteness hypothesis on `K` is needed. -/

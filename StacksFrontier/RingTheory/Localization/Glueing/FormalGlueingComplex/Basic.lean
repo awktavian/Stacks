@@ -62,32 +62,33 @@ variable {r : ℕ} (f : Fin r → R) (M : Type w) [AddCommGroup M] [Module R M]
 In degrees one and two these are respectively `∏ i, N_{f i}` and
 `∏ i < j, N_{f i f j}`. -/
 public abbrev GlueingTerm (N : Type*) [AddCommGroup N] [Module R N] (p : ℕ) :=
-  (s : {s : Finset (Fin r) // s.card = p}) → cechMod f N s.1
+  (s : {s : Finset (Fin r) // s.card = p}) → cechMod f N s.val
 
 /-- Removing a member from a `(p + 1)`-element indexing set gives a `p`-element indexing set. -/
-public def eraseIndex (p : ℕ) (T : {s : Finset (Fin r) // s.card = p + 1}) (k : T.1) :
+public def eraseIndex (p : ℕ) (T : {s : Finset (Fin r) // s.card = p + 1}) (k : T.val) :
     {s : Finset (Fin r) // s.card = p} :=
-  ⟨T.1.erase k, by rw [Finset.card_erase_of_mem k.2, T.2]; omega⟩
+  ⟨T.val.erase k, by rw [Finset.card_erase_of_mem k.property, T.property]; omega⟩
 
 /-- The diagonal map `N → ∏ i, N_{f i}`, sending `n` to the family of fractions `n / 1`. -/
 public noncomputable def localizationDiagonal
     (N : Type*) [AddCommGroup N] [Module R N] : N →ₗ[R] GlueingTerm f N 1 :=
-  LinearMap.pi fun s ↦ LocalizedModule.mkLinearMap (cechSub f s.1) N
+  LinearMap.pi fun s ↦ LocalizedModule.mkLinearMap (cechSub f s.val) N
 
 /-- Localize the canonical map `M → M ⊗[R] S`, `m ↦ m ⊗ₜ 1`, at every product of
 members of `f`. -/
 public noncomputable def localizationTensorMap (p : ℕ) :
     GlueingTerm f M p →ₗ[R] GlueingTerm f (TensorProduct R M S) p :=
   LinearMap.pi fun s ↦
-    ((LocalizedModule.map (cechSub f s.1) ((TensorProduct.mk R M S).flip 1)).restrictScalars R).comp
-      (LinearMap.proj s : GlueingTerm f M p →ₗ[R] cechMod f M s.1)
+    ((LocalizedModule.map (cechSub f s.val)
+        ((TensorProduct.mk R M S).flip 1)).restrictScalars R).comp
+      (LinearMap.proj s : GlueingTerm f M p →ₗ[R] cechMod f M s.val)
 
 /-- The alternating Čech differential on products of localizations. -/
 public noncomputable def glueingDifferential
     (N : Type*) [AddCommGroup N] [Module R N] (p : ℕ) :
     GlueingTerm f N p →ₗ[R] GlueingTerm f N (p + 1) :=
   LinearMap.pi fun T ↦
-    ∑ k ∈ T.1.attach, cechSign T.1 k •
+    ∑ k ∈ T.val.attach, cechSign T.val k •
       (cechι f N (Finset.erase_subset _ _)).comp (LinearMap.proj (eraseIndex p T k))
 
 /-- The first map of the glueing complex. It sends `m` to `m ⊗ₜ 1` together with the
@@ -126,7 +127,7 @@ variable {R : Type u} [CommRing R] (S : Type v) [CommRing S] [Algebra R S]
 variable {r : ℕ} (f : Fin r → R) (M : Type w) [AddCommGroup M] [Module R M]
 
 private lemma sum_cechSign_eq_zero_of_card_eq_two (T : Finset (Fin r)) (hT : T.card = 2) :
-    ∑ k ∈ T.attach, cechSign T k.1 = 0 := by
+    ∑ k ∈ T.attach, cechSign T k.val = 0 := by
   rw [Finset.sum_attach]
   obtain ⟨a, b, hab, rfl⟩ := Finset.card_eq_two.mp hT
   rcases lt_or_gt_of_ne hab with hab' | hab'
@@ -168,18 +169,18 @@ public theorem glueingBeta_comp_glueingAlpha :
       LinearMap.coe_snd, LinearMap.sub_apply, LinearMap.coe_fst, Pi.neg_apply, LinearMap.pi_apply,
       LinearMap.coe_sum, Finset.sum_apply, LinearMap.zero_apply, Prod.snd_zero, Pi.zero_apply,
       neg_eq_zero]
-    have hterm (k : T.1) :
-        cechι f M (Finset.erase_subset k.1 T.1)
+    have hterm (k : T.val) :
+        cechι f M (Finset.erase_subset k.val T.val)
             (LocalizedModule.mk m 1) = LocalizedModule.mk m 1 := by
-      change cechι f M (Finset.erase_subset k.1 T.1)
-          (LocalizedModule.mkLinearMap (cechSub f (T.1.erase k.1)) M m) =
-        LocalizedModule.mkLinearMap (cechSub f T.1) M m
-      exact cechι_mk f M (Finset.erase_subset k.1 T.1) m
-    change (∑ k ∈ T.1.attach, cechSign T.1 k.1 •
-      cechι f M (Finset.erase_subset k.1 T.1) (LocalizedModule.mk m 1)) = 0
-    rw [Finset.sum_congr rfl (fun k _ => congrArg (cechSign T.1 k.1 • ·) (hterm k))]
+      change cechι f M (Finset.erase_subset k.val T.val)
+          (LocalizedModule.mkLinearMap (cechSub f (T.val.erase k.val)) M m) =
+        LocalizedModule.mkLinearMap (cechSub f T.val) M m
+      exact cechι_mk f M (Finset.erase_subset k.val T.val) m
+    change (∑ k ∈ T.val.attach, cechSign T.val k.val •
+      cechι f M (Finset.erase_subset k.val T.val) (LocalizedModule.mk m 1)) = 0
+    rw [Finset.sum_congr rfl (fun k _ => congrArg (cechSign T.val k.val • ·) (hterm k))]
     rw [← Finset.sum_smul]
-    simp [sum_cechSign_eq_zero_of_card_eq_two T.1 T.2]
+    simp [sum_cechSign_eq_zero_of_card_eq_two T.val T.property]
 
 end FormalGlueing
 

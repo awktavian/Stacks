@@ -174,7 +174,7 @@ cokernel. -/
 private theorem nonempty_cokernel_conj_iso [HasCokernels 𝒜] {X X' Y Y' G : 𝒜} (f : X ⟶ Y)
     (α : X' ≅ X) (β : Y ≅ Y') (e : cokernel f ≅ G) :
     Nonempty (cokernel (α.hom ≫ f ≫ β.hom) ≅ G) :=
-  ⟨cokernelEpiComp _ _ ≪≫ cokernelCompIsIso f _ ≪≫ e⟩
+  ⟨cokernelEpiComp _ _ ≪≫ cokernelCompIsIso _ f ≪≫ e⟩
 
 end CokernelComparison
 
@@ -192,7 +192,7 @@ def sieveRefinementHypercover (𝒱 : ∀ U : C, PreZeroHypercover.{max u₁ v�
     (T : Sieve W) : PreZeroHypercover.{max u₁ v₁} W where
   I₀ := Σ p : Σ V : C, { g : V ⟶ W // T g }, (𝒱 p.1).I₀
   X x := (𝒱 x.1.1).X x.2
-  f x := (𝒱 x.1.1).f x.2 ≫ x.1.2.1
+  f x := (𝒱 x.1.1).f x.2 ≫ x.1.2.val
 
 /-- If every object of `C` has a covering by distinguished objects, then every covering sieve `T`
 of `W` contains the morphisms of a covering family of `W` by distinguished objects. -/
@@ -202,7 +202,7 @@ theorem exists_hypercover_subordinate (S : QuasiCompactObjectsSituation C)
       (∀ c, 𝒲.X c ∈ S.objects) ∧ ∀ c, T (𝒲.f c) := by
   choose 𝒱 h𝒱mem h𝒱obj using hEnough
   refine ⟨sieveRefinementHypercover 𝒱 T, ?_, fun x => h𝒱obj _ _,
-    fun x => T.downward_closed x.1.2.2 _⟩
+    fun x => T.downward_closed x.1.2.property _⟩
   refine S.topology.transitive hT _ ?_
   intro Y₀ g hg
   refine S.topology.superset_covering ?_ (h𝒱mem Y₀)
@@ -326,15 +326,15 @@ theorem exists_finite_lift_extensionByZeroUnit (hEnough : S.HasEnoughObjects)
   obtain ⟨Tfin, hTfin, hTepi⟩ :=
     exists_finite_epi_sigmaDesc_extensionByZeroUnitMap.{u₁, v₁, w, t} R (hqc W hW) 𝒲 h𝒲mem
   have _ : Finite Tfin := hTfin.to_subtype
-  refine ⟨Tfin, inferInstance, fun c ↦ 𝒲.X c.1, fun c ↦ 𝒲.f c.1, fun c ↦ h𝒲obj _, hTepi, ?_⟩
-  choose s hs using fun c : Tfin ↦ hlift (𝒲.f c.1) (h𝒲sub c.1)
+  refine ⟨Tfin, inferInstance, fun c ↦ 𝒲.X c.val, fun c ↦ 𝒲.f c.val, fun c ↦ h𝒲obj _, hTepi, ?_⟩
+  choose s hs using fun c : Tfin ↦ hlift (𝒲.f c.val) (h𝒲sub c.val)
   have hd : ∀ c : Tfin,
-      (extensionByZeroUnitHomEquiv.{u₁, v₁, w, t} R (𝒲.X c.1) A).symm (s c) ≫ q =
-        extensionByZeroUnitMap.{u₁, v₁, w, t} R (𝒲.f c.1) ≫ ψ := by
+      (extensionByZeroUnitHomEquiv.{u₁, v₁, w, t} R (𝒲.X c.val) A).symm (s c) ≫ q =
+        extensionByZeroUnitMap.{u₁, v₁, w, t} R (𝒲.f c.val) ≫ ψ := by
     intro c
-    refine (extensionByZeroUnitHomEquiv.{u₁, v₁, w, t} R (𝒲.X c.1) G).injective ?_
+    refine (extensionByZeroUnitHomEquiv.{u₁, v₁, w, t} R (𝒲.X c.val) G).injective ?_
     rw [extensionByZeroUnitHomEquiv_naturality, extensionByZeroUnitHomEquiv_map]
-    exact (congrArg (fun x ↦ (SheafOfModules.evaluation R (op (𝒲.X c.1))).map q x)
+    exact (congrArg (fun x ↦ (SheafOfModules.evaluation R (op (𝒲.X c.val))).map q x)
       (Equiv.apply_symm_apply _ (s c))).trans (hs c)
   exact ⟨_, hd⟩
 
@@ -474,8 +474,8 @@ theorem hasFiniteExtensionByZeroPresentation_cokernel (hEnough : S.HasEnoughObje
     (fun sx ↦ by cases sx with | inl x => exact hZ x.1 x.2 | inr j => exact hV j)
     (relationsMap S R U V ι Z b d) ?_
   exact cokernelIsoOfLifts S R U V W ι Z g b _ d hd hεepi ≪≫
-    cokernelCompIsIso ((cokernel.π b' ≫ eF.hom) ≫ f) eG.inv ≪≫
-    cokernelEpiComp (cokernel.π b' ≫ eF.hom) f
+    cokernelCompIsIso eG.inv ((cokernel.π b' ≫ eF.hom) ≫ f) ≪≫
+    cokernelEpiComp f (cokernel.π b' ≫ eF.hom)
 
 end Presentation
 

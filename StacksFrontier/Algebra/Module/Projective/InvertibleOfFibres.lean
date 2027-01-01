@@ -120,7 +120,7 @@ theorem nonempty_linearEquiv_of_isLocalRing_of_invertible_baseChange (M : Type u
   have hspan : Submodule.span B {m} = ⊤ := by
     refine (map_tensorProduct_mk_eq_top (N := Submodule.span B {m})).1 ?_
     refine eq_top_iff.2 fun w _ => ?_
-    obtain ⟨c, rfl⟩ := (finrank_eq_one_iff_of_nonzero' _ hv).1 h₁ w
+    obtain ⟨c, rfl⟩ := (finrank_eq_one_iff_of_ne_zero' _ hv).1 h₁ w
     obtain ⟨b, rfl⟩ := residue_surjective c
     refine ⟨b • m, Submodule.smul_mem _ b (Submodule.mem_span_singleton_self m), ?_⟩
     change (1 : ResidueField B) ⊗ₜ[B] (b • m) = residue B b • ((1 : ResidueField B) ⊗ₜ[B] m)
@@ -170,7 +170,7 @@ theorem nonempty_linearEquiv_of_isLocalRing_of_invertible_baseChange (M : Type u
     refine ⟨fun x y => hK₀ (hinj ?_)⟩
     simp only [← LinearMap.comp_apply, ← LinearMap.rTensor_comp]
     have : (φ.restrictScalars R).comp (K.subtype.restrictScalars R) = 0 := by
-      ext z; exact z.2
+      ext z; exact z.property
     rw [this, LinearMap.rTensor_zero]
     rfl
   have : Module.Finite B K := Module.Finite.iff_fg.2 (Module.FinitePresentation.fg_ker φ hφ)

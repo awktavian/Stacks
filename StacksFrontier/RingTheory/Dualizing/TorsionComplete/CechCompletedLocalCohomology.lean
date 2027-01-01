@@ -81,7 +81,7 @@ theorem surjective_cechTermMap {M N : ModuleCat.{u} A} (φ : M ⟶ N)
   induction y using DirectSum.induction_on with
   | zero => exact ⟨0, map_zero _⟩
   | of s x =>
-    obtain ⟨z, hz⟩ := surjective_cechModMap g φ hφ s.1 x
+    obtain ⟨z, hz⟩ := surjective_cechModMap g φ hφ s.val x
     refine ⟨DirectSum.lof A _ _ s z, ?_⟩
     rw [Stacks.LocalCohomology.cechTermMap_lof, hz]
     rfl

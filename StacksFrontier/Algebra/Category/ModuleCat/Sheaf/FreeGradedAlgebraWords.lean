@@ -200,20 +200,20 @@ abbrev WordIdx (𝒮 : I → SheafOfGradedSets.{t} J) (n : ℤ) (U : Cᵒᵖ) : 
 
 /-- Restriction of a word of degree `n`. -/
 def wordIdxMap (n : ℤ) {U V : Cᵒᵖ} (f : U ⟶ V) (w : WordIdx 𝒮 n U) : WordIdx 𝒮 n V :=
-  ⟨wordMap f w.1, (wordDeg_wordMap f w.1).trans w.2⟩
+  ⟨wordMap f w.val, (wordDeg_wordMap f w.val).trans w.property⟩
 
 /-- The underlying word of the restriction of a word of degree `n` is its restriction. -/
 @[simp] theorem wordIdxMap_val (n : ℤ) {U V : Cᵒᵖ} (f : U ⟶ V) (w : WordIdx 𝒮 n U) :
-    (wordIdxMap n f w).1 = wordMap f w.1 := rfl
+    (wordIdxMap n f w).val = wordMap f w.val := rfl
 
 /-- Restriction of a word of degree `n` along the identity is the identity. -/
 theorem wordIdxMap_id (n : ℤ) {U : Cᵒᵖ} (w : WordIdx 𝒮 n U) : wordIdxMap n (𝟙 U) w = w :=
-  Subtype.ext (wordMap_id w.1)
+  Subtype.ext (wordMap_id w.val)
 
 /-- Restriction of a word of degree `n` along `f` and then `g` is restriction along `f ≫ g`. -/
 theorem wordIdxMap_comp (n : ℤ) {U V W : Cᵒᵖ} (f : U ⟶ V) (g : V ⟶ W) (w : WordIdx 𝒮 n U) :
     wordIdxMap n g (wordIdxMap n f w) = wordIdxMap n (f ≫ g) w :=
-  Subtype.ext (wordMap_comp f g w.1)
+  Subtype.ext (wordMap_comp f g w.val)
 
 /-- The words of total degree `n`, as a presheaf of types: the degree-`n` part of the graded set
 of words. -/

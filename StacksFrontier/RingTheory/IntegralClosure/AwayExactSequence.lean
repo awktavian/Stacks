@@ -370,7 +370,8 @@ theorem shortExact_fmap_gmap
   rw [Subalgebra.coe_inclusion, Subalgebra.coe_inclusion]
   refine ⟨fun ⟨r, ha, hb⟩ ↦ by rw [← ha, ← hb, neg_add_cancel], fun hab ↦ ?_⟩
   have hb : (b : Rxy x y) ∈ Axy x y ⊓ Ayx x y :=
-    Algebra.mem_inf.2 ⟨by rw [eq_neg_of_add_eq_zero_right hab]; exact neg_mem a.2, b.2⟩
+    Algebra.mem_inf.2
+      ⟨by rw [eq_neg_of_add_eq_zero_right hab]; exact neg_mem a.property, b.property⟩
   rw [Axy_inf_Ayx_eq_bot x y hx hy hint, Algebra.mem_bot] at hb
   obtain ⟨r, hr⟩ := Set.mem_range.1 hb
   exact ⟨r, by rw [hr, ← eq_neg_of_add_eq_zero_left hab], hr⟩

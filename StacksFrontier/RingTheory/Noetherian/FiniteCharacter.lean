@@ -43,7 +43,7 @@ theorem IsLocalization.exists_fg_le_map_le {R : Type*} [CommRing R] (M : Submono
     intro z hz
     have hz' : z ∈ Ideal.map (algebraMap R S) J := hs ▸ Ideal.subset_span hz
     obtain ⟨⟨x, m⟩, hx⟩ := (IsLocalization.mem_map_algebraMap_iff M S).mp hz'
-    exact ⟨x, x.2, m, m.2, hx⟩
+    exact ⟨x, x.property, m, m.property, hx⟩
   choose! f hfJ g hgM hfg using hmem
   refine ⟨Ideal.span (s.image f : Set R), ⟨s.image f, rfl⟩, ?_, ?_⟩
   · rw [Ideal.span_le]
@@ -69,12 +69,12 @@ theorem isNoetherianRing_of_localization_maximal_of_finite {A : Type*} [CommRing
   obtain ⟨a, haJ, ha⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hJ
   have : Finite {m : Ideal A | m.IsMaximal ∧ a ∈ m} := (hfin a ha).to_subtype
   have hlocal : ∀ m : {m : Ideal A | m.IsMaximal ∧ a ∈ m}, ∃ J₀ : Ideal A, J₀.FG ∧ J₀ ≤ J ∧
-      ∀ (_ : m.1.IsPrime), Ideal.map (algebraMap A (Localization.AtPrime m.1)) J ≤
-        Ideal.map (algebraMap A (Localization.AtPrime m.1)) J₀ := by
+      ∀ (_ : m.val.IsPrime), Ideal.map (algebraMap A (Localization.AtPrime m.val)) J ≤
+        Ideal.map (algebraMap A (Localization.AtPrime m.val)) J₀ := by
     intro m
-    have : m.1.IsMaximal := m.2.1
-    obtain ⟨J₀, h₁, h₂, h₃⟩ := IsLocalization.exists_fg_le_map_le m.1.primeCompl
-      (Localization.AtPrime m.1) (IsNoetherian.noetherian (Ideal.map _ J))
+    have : m.val.IsMaximal := m.property.1
+    obtain ⟨J₀, h₁, h₂, h₃⟩ := IsLocalization.exists_fg_le_map_le m.val.primeCompl
+      (Localization.AtPrime m.val) (IsNoetherian.noetherian (Ideal.map _ J))
     exact ⟨J₀, h₁, h₂, fun _ => h₃⟩
   choose J₀ hJ₀fg hJ₀le hJ₀map using hlocal
   let J₁ : Ideal A := Ideal.span {a} ⊔ ⨆ m, J₀ m

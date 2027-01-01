@@ -156,7 +156,7 @@ theorem TensorProduct.exists_algebraMap_eq_toIntegralClosure {D Q S : Type*} [Co
   induction z with
   | tmul s c =>
       obtain ⟨d, hd⟩ : ∃ d : D, algebraMap D Q d = (c : Q) := by
-        have hc : (c : Q) ∈ (⊥ : Subalgebra D Q) := h ▸ c.2
+        have hc : (c : Q) ∈ (⊥ : Subalgebra D Q) := h ▸ c.property
         simpa [Algebra.mem_bot] using hc
       refine ⟨d • s, ?_⟩
       rw [Algebra.TensorProduct.algebraMap_apply, Algebra.algebraMap_self_apply]
@@ -183,7 +183,8 @@ private theorem finite_minimalPrimes_of_isArtinianRing {D S : Type*} [CommRing D
     exact hy0 (mem_nonZeroDivisors_iff_right.mp hx' y (by rw [mul_comm]; exact hxy))
   have : Finite (minimalPrimes S) := by
     refine Finite.of_injective (fun p : minimalPrimes S ↦ (⟨_, ((IsLocalization.orderIsoOfPrime
-      (nonZeroDivisors S) (S ⊗[D] FractionRing D)).symm ⟨p.1, p.2.1.1, hdisj p.1 p.2⟩).2⟩ :
+      (nonZeroDivisors S)
+      (S ⊗[D] FractionRing D)).symm ⟨p.val, p.property.1.1, hdisj p.val p.property⟩).property⟩ :
         PrimeSpectrum (S ⊗[D] FractionRing D))) fun p q hpq ↦ ?_
     have h := (IsLocalization.orderIsoOfPrime (nonZeroDivisors S)
       (S ⊗[D] FractionRing D)).symm.injective (Subtype.ext (congrArg PrimeSpectrum.asIdeal hpq))
@@ -323,10 +324,10 @@ theorem isNormalRing_tensorProduct_of_forall_fg_intermediateField
     IsNormalRing (L ⊗[k] A) := by
   have : Nonempty {F : IntermediateField k L // F.FG} := ⟨⟨⊥, IntermediateField.fg_bot⟩⟩
   have : IsDirectedOrder {F : IntermediateField k L // F.FG} :=
-    ⟨fun i j => ⟨⟨i.1 ⊔ j.1, IntermediateField.fg_sup i.2 j.2⟩,
+    ⟨fun i j => ⟨⟨i.val ⊔ j.val, IntermediateField.fg_sup i.property j.property⟩,
       Subtype.coe_le_coe.mp le_sup_left, Subtype.coe_le_coe.mp le_sup_right⟩⟩
   refine isNormalRing_of_directedUnion (ι := {F : IntermediateField k L // F.FG})
-    (fun i => inclIntermediateFieldRange (A := A) i.1)
+    (fun i => inclIntermediateFieldRange (A := A) i.val)
     (fun _ _ h => inclIntermediateFieldRange_mono h) (fun x => ?_) (fun i => ?_)
   · induction x with
     | tmul l a =>
@@ -341,8 +342,8 @@ theorem isNormalRing_tensorProduct_of_forall_fg_intermediateField
         exact ⟨m, add_mem (inclIntermediateFieldRange_mono him hi)
           (inclIntermediateFieldRange_mono hjm hj)⟩
   · exact IsNormalRing.congr
-      (AlgEquiv.ofInjective (inclIntermediateField (A := A) i.1)
-        (inclIntermediateField_injective i.1)).toRingEquiv (H i.1 i.2)
+      (AlgEquiv.ofInjective (inclIntermediateField (A := A) i.val)
+        (inclIntermediateField_injective i.val)).toRingEquiv (H i.val i.property)
 
 end FG
 

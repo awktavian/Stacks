@@ -144,7 +144,7 @@ theorem subsingleton_torsionBy_self (k : Type u) [Field k] {ℓ : ℕ} (hℓ : (
     Subsingleton (AddSubgroup.torsionBy k (ℓ : ℤ)) := by
   have hzero : ∀ z : AddSubgroup.torsionBy k (ℓ : ℤ), (z : k) = 0 := by
     intro z
-    have h : (ℓ : ℤ) • (z : k) = 0 := z.2
+    have h : (ℓ : ℤ) • (z : k) = 0 := z.property
     rw [zsmul_eq_mul] at h
     push_cast at h
     exact (mul_eq_zero.mp h).resolve_left hℓ

@@ -84,8 +84,8 @@ modules. -/
 def precompModuleNatTrans (f : M ⟶ N) :
     homModuleFunctor A B N.rightModule N.leftAction ⟶
       homModuleFunctor A B M.rightModule M.leftAction :=
-  Functor.whiskerLeft (dgCategoryCompEquivalence B).1.inverse
-    (Functor.whiskerRight (precompDGNatTrans f).onComp (dgCategoryCompEquivalence A).1.functor)
+  Functor.whiskerLeft (dgCategoryCompEquivalence B).val.inverse
+    (Functor.whiskerRight (precompDGNatTrans f).onComp (dgCategoryCompEquivalence A).val.functor)
 
 /-- The component of the transformation is precomposition itself: the equivalence with the
 category of complexes does not change the underlying linear map of a morphism. -/
@@ -100,7 +100,7 @@ theorem precompModuleNatTrans_homogeneousEquiv (f : M ⟶ N) (P : DifferentialGr
     (homPresentation M P).homogeneousEquiv n
         (((precompModuleNatTrans f).app P).gradedMap n v) =
       homogeneousMapComp B (add_zero n) ((homPresentation N P).homogeneousEquiv n v)
-        (cocycleOfHom B f.rightHom).1 := by
+        (cocycleOfHom B f.rightHom).val := by
   rw [show ((precompModuleNatTrans f).app P).gradedMap n v =
       precompGraded f (homPresentation N P) (homPresentation M P) n v from
     Subtype.ext (precompModuleHom_apply_grading f P n v)]
@@ -112,8 +112,8 @@ theorem precompModuleNatTrans_homogeneousEquiv_apply (f : M ⟶ N) (P : Differen
     (n : ℤ) (v : ((homModuleFunctor A B N.rightModule N.leftAction).obj P).grading n)
     (z : M.rightModule.M) :
     (((homPresentation M P).homogeneousEquiv n
-        (((precompModuleNatTrans f).app P).gradedMap n v)).1 z : P.M) =
-      ((homPresentation N P).homogeneousEquiv n v).1 (f.rightHom.toFun z) := by
+        (((precompModuleNatTrans f).app P).gradedMap n v)).val z : P.M) =
+      ((homPresentation N P).homogeneousEquiv n v).val (f.rightHom.toFun z) := by
   rw [precompModuleNatTrans_homogeneousEquiv]
   rfl
 

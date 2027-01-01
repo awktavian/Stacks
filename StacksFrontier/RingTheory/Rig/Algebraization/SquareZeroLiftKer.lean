@@ -31,7 +31,7 @@ theorem mulT0_mem {R : Type*} [CommRing R] (N : Ideal R) (B : Type*) [CommRing B
   | tmul b n =>
     simp only [mulT0, TensorProduct.lift.tmul, LinearMap.restrictScalars_apply, mulN_apply,
       Algebra.smul_def]
-    exact Ideal.mul_mem_right _ _ (Ideal.mem_map_of_mem _ n.2)
+    exact Ideal.mul_mem_right _ _ (Ideal.mem_map_of_mem _ n.property)
   | add x y hx hy => rw [map_add]; exact add_mem hx hy
 
 /-- If `β : T → B` and `γ : T → X` are compatible with `L : X → B ⧸ N B`, then `β` carries the
@@ -59,13 +59,13 @@ variable (hL : ∀ s, s.Nonempty → Algebra.Etale R (L s).carrier)
 /-- The projection `T → V_u`, reduced modulo `N V_u`, is `lam u ∘ prS`. -/
 theorem mk_prV (u : {s : Finset (Fin k) // s.card = 1}) (t : TT N hN f S H e L hL) :
     Ideal.Quotient.mk _ (prV N hN f S H e L hL u t) =
-      lam N f S L u.1 (prS N hN f S H e L hL t) := by
-  have h2 := ((mem_glued N hN f S H e L hL t.1).mp t.2).2.1 u
-  rw [← (L u.1).qe_mk N] at h2
+      lam N f S L u.val (prS N hN f S H e L hL t) := by
+  have h2 := ((mem_glued N hN f S H e L hL t.val).mp t.property).2.1 u
+  rw [← (L u.val).qe_mk N] at h2
   simp only [lam, AlgHom.comp_apply, IsScalarTower.coe_toAlgHom']
-  change _ = ((L u.1).qe N).symm (algebraMap S (Sl f S u.1) t.1.1)
+  change _ = ((L u.val).qe N).symm (algebraMap S (Sl f S u.val) t.val.1)
   rw [← h2]
-  exact (((L u.1).qe N).symm_apply_apply _).symm
+  exact (((L u.val).qe N).symm_apply_apply _).symm
 
 /-- The projection `T → H`, reduced modulo `N H`, is the composite of `prS` with
 `S → Sh f S ≃ H ⧸ N H`. -/
@@ -84,31 +84,31 @@ theorem ker_prS [IsNoetherianRing S] (hNS : N.map (algebraMap R S) = ⊥)
     Ideal.mem_bot.1 (hNS ▸ Ideal.mem_map_of_mem _ hn)
   apply le_antisymm
   · intro x hx
-    have hx0 : x.1.1 = 0 := hx
-    obtain ⟨h1, h2, h3, h4⟩ := (mem_glued N hN f S H e L hL x.1).mp x.2
+    have hx0 : x.val.1 = 0 := hx
+    obtain ⟨h1, h2, h3, h4⟩ := (mem_glued N hN f S H e L hL x.val).mp x.property
     simp only [hx0, map_zero] at h1 h2
-    have hh : x.1.2.1 ∈ N.map (algebraMap R H) := by
+    have hh : x.val.2.1 ∈ N.map (algebraMap R H) := by
       rw [← Ideal.Quotient.eq_zero_iff_mem]
       exact e.injective (h1.trans (map_zero e).symm)
-    obtain ⟨y, hy⟩ := exists_muH0_eq N hN f S H e x.1.2.1 hh
+    obtain ⟨y, hy⟩ := exists_muH0_eq N hN f S H e x.val.2.1 hh
     choose xu hxu using fun u : {s : Finset (Fin k) // s.card = 1} ↦
-      exists_muV_eq N hN f S L u.1 (x.1.2.2 u) (((L u.1).mem_iff N _).mpr (h2 u))
+      exists_muV_eq N hN f S L u.val (x.val.2.2 u) (((L u.val).mem_iff N _).mpr (h2 u))
     have hβ : glueingBeta (Sh f S) (gS f S) (PS N S) (y, xu) = 0 := by
       apply Prod.ext
       · funext u
-        apply muH_injective N hN f S H e hflat u.1 (nonempty_of_card_eq u)
-        change muH N hN f S H e u.1 (LocalizedModule.mkLinearMap _ _ y -
-          LocalizedModule.map (cechSub (gS f S) u.1)
-            ((TensorProduct.mk S (PS N S) (Sh f S)).flip 1) (xu u)) = muH N hN f S H e u.1 0
-        rw [map_sub, muH_mk, muH_unit_eq_rho_muV N hN f S H e L hL u.1 (nonempty_of_card_eq u),
+        apply muH_injective N hN f S H e hflat u.val (nonempty_of_card_eq u)
+        change muH N hN f S H e u.val (LocalizedModule.mkLinearMap _ _ y -
+          LocalizedModule.map (cechSub (gS f S) u.val)
+            ((TensorProduct.mk S (PS N S) (Sh f S)).flip 1) (xu u)) = muH N hN f S H e u.val 0
+        rw [map_sub, muH_mk, muH_unit_eq_rho_muV N hN f S H e L hL u.val (nonempty_of_card_eq u),
           hxu, h3, hy, sub_self, map_zero]
       · funext T
         change -(glueingDifferential (gS f S) (PS N S) 1 xu T) = 0
         rw [neg_eq_zero]
-        apply muV_injective N hN f S L hL T.1 (nonempty_of_card_eq T)
+        apply muV_injective N hN f S L hL T.val (nonempty_of_card_eq T)
         rw [muV_cechDiff N hN f S L hL 1 (by norm_num), map_zero]
-        have : (fun s : {s : Finset (Fin k) // s.card = 1} ↦ muV N hN f S L s.1 (xu s)) =
-            x.1.2.2 := funext hxu
+        have : (fun s : {s : Finset (Fin k) // s.card = 1} ↦ muV N hN f S L s.val (xu s)) =
+            x.val.2.2 := funext hxu
         rw [this, h4]
         rfl
     obtain ⟨z, hz⟩ := ((glueingComplex_exact S (Sh f S) (gS f S) (PS N S) (flat_Sh f S)
@@ -118,7 +118,7 @@ theorem ker_prS [IsNoetherianRing S] (hNS : N.map (algebraMap R S) = ⊥)
       (prS_surjective N hN f S H e L hL hflat) z
     have hz1 : (prS N hN f S H e L hL).toLinearMap.rTensor N z' ⊗ₜ (1 : Sh f S) = y :=
       congrArg Prod.fst hz
-    have hz2 : ∀ u, LocalizedModule.mkLinearMap (cechSub (gS f S) u.1) (PS N S)
+    have hz2 : ∀ u, LocalizedModule.mkLinearMap (cechSub (gS f S) u.val) (PS N S)
         ((prS N hN f S H e L hL).toLinearMap.rTensor N z') = xu u :=
       fun u ↦ congrFun (congrArg Prod.snd hz) u
     have hxeq : mulT0 N (TT N hN f S H e L hL) z' = x := by
@@ -131,13 +131,13 @@ theorem ker_prS [IsNoetherianRing S] (hNS : N.map (algebraMap R S) = ⊥)
           TensorProduct.inductionOn with
         | tmul a n =>
           rw [theta_tmul N hN _ a n a rfl, Algebra.smul_def]
-          rw [hn0 n n.2, zero_mul]
+          rw [hn0 n n.property, zero_mul]
         | add a b ha hb => rw [map_add, ha, hb, add_zero]
-      · change prH N hN f S H e L hL (mulT0 N _ z') = x.1.2.1
+      · change prH N hN f S H e L hL (mulT0 N _ z') = x.val.2.1
         rw [map_mulT0 N hN (prS N hN f S H e L hL) (prH N hN f S H e L hL) _
           (mk_prH N hN f S H e L hL), ← hy, ← hz1, muH0_tmul_one]
       · funext u
-        change prV N hN f S H e L hL u (mulT0 N _ z') = x.1.2.2 u
+        change prV N hN f S H e L hL u (mulT0 N _ z') = x.val.2.2 u
         rw [map_mulT0 N hN (prS N hN f S H e L hL) (prV N hN f S H e L hL u) _
           (mk_prV N hN f S H e L hL u), ← hxu, ← hz2, muV_mk]
     rw [← hxeq]

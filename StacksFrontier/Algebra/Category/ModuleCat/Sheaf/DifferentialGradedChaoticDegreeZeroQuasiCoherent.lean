@@ -385,7 +385,7 @@ variable (M : DifferentialGradedModule.{u, u, u} A) (U : Cᵒᵖ)
 /-- An element of a homogeneous component of the section module `M(U)`, read in `M(U)`. -/
 def sectionComponentVal {n : ℤ}
     (x : ((sectionComplexFunctor D U).obj (M.sectionModule U)).X n) : M.totalSections U :=
-  x.1
+  x.val
 
 /-- Elements of a homogeneous component of `M(U)` are equal when they are equal in `M(U)`. -/
 theorem sectionComponent_ext {n : ℤ}
@@ -484,7 +484,7 @@ theorem sectionRestriction_sectionAlgHom (a : V ⟶ U) (x : (zeroAlgebra O V).A)
 /-- An element of a homogeneous component of `(sectionComplexFunctor D U).obj N`, read in `N`. -/
 def componentVal (N : _root_.DifferentialGradedModule (A.sectionAlgebra U)) {n : ℤ}
     (x : ((sectionComplexFunctor D U).obj N).X n) : N.M :=
-  x.1
+  x.val
 
 /-- Elements of a homogeneous component of `(sectionComplexFunctor D U).obj N` are equal when
 they are equal in `N`. -/
@@ -506,7 +506,8 @@ over `Tᵐᵒᵖ` in degree zero is the differential of the module. -/
 theorem degreeZeroComplex_d_val {T : Type u} [Ring T] [Algebra (ULift.{u, 0} ℤ) T]
     (N : _root_.DifferentialGradedModule (degreeZero (ULift.{u, 0} ℤ) Tᵐᵒᵖ)) (i : ℤ)
     (x : (_root_.DifferentialGradedModule.degreeZeroComplex (A := T) N).X i) :
-    ((_root_.DifferentialGradedModule.degreeZeroComplex (A := T) N).d i (i + 1) x).1 = N.d x.1 := by
+    ((_root_.DifferentialGradedModule.degreeZeroComplex (A := T) N).d i (i + 1) x).val =
+        N.d x.val := by
   rw [_root_.DifferentialGradedModule.degreeZeroComplex_d_self]
   rfl
 

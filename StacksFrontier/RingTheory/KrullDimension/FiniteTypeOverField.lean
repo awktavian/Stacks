@@ -330,7 +330,7 @@ private lemma length_add_height_head_le_height_last {α : Type*} [Preorder α] (
   have : Nonempty { p : LTSeries α // p.last = l.head } := ⟨RelSeries.singleton _ _, rfl⟩
   rw [Order.height_eq_iSup_last_eq, iSup_subtype', ENat.add_iSup]
   exact iSup_le fun p ↦ by
-    simpa [add_comm] using Order.length_le_height_last (p := p.1.smash l p.2)
+    simpa [add_comm] using Order.length_le_height_last (p := p.val.smash l p.property)
 
 /-- `Spec` of a surjective ring map, as an order embedding of prime spectra: Mathlib's
 `Ideal.primeSpectrumOrderIsoZeroLocusOfSurj` read in the ambient `Spec R`. -/

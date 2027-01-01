@@ -38,7 +38,7 @@ theorem card_le_mul_of_frobenius {Ψ : K[X][Y]} (hΨ : Ψ.Monic) {q : ℕ} (hq :
     (S : Finset (K × K)) (hS : ∀ P ∈ S, Ψ.evalEval P.1 P.2 = 0 ∧ P.1 ^ q = P.1) :
     S.card ≤ q * Ψ.natDegree := by
   classical
-  have hX : (X ^ q - X : K[X]) ≠ 0 := FiniteField.X_pow_card_sub_X_ne_zero K hq
+  have hX : (X ^ q - X : K[X]) ≠ 0 := X_pow_sub_X_ne_zero hq
   refine (card_le_card_mul_of_fibres (X ^ q - X : K[X]).roots.toFinset S
     (fun a => Ψ.map (evalRingHom a)) (D := Ψ.natDegree) (fun P hP => ⟨?_, ?_, ?_⟩)
     (fun a _ => natDegree_map_le)).trans (Nat.mul_le_mul_right _ ?_)
@@ -48,7 +48,7 @@ theorem card_le_mul_of_frobenius {Ψ : K[X][Y]} (hΨ : Ψ.Monic) {q : ℕ} (hq :
   · rw [IsRoot, map_evalRingHom_eval]
     exact (hS P hP).1
   · exact (Multiset.toFinset_card_le _).trans ((card_roots' _).trans
-      (FiniteField.X_pow_card_sub_X_natDegree_eq K hq).le)
+      (natDegree_X_pow_sub_X hq).le)
 
 /-- Floor division by `m > 0` is sandwiched: `m * (n / m) ≤ n < m * (n / m) + m`. -/
 private theorem mul_div_bounds {m : ℕ} (hm : 0 < m) (n : ℕ) :

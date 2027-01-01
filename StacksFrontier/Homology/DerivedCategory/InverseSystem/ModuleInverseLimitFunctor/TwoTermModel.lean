@@ -54,7 +54,6 @@ attribute [local instance] HasDerivedCategory.standard
 
 -- The prefix systems below are compared with limits and products of restricted modules, whose
 -- scalar actions agree only after unfolding the module structures involved.
-set_option backward.defeqAttrib.useBackward true
 set_option backward.isDefEq.respectTransparency false
 
 open CategoryTheory Limits ZeroObject DerivedCategory Pretriangulated

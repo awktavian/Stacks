@@ -93,14 +93,14 @@ theorem smul_mem_gradedCechTerm {p : ℕ} {m : ℤ} {z : Cech.cechTerm g M p}
   classical
   refine Cech.mem_gradedCechTerm.2 fun s => ?_
   rw [DFinsupp.smul_apply]
-  have hprod : (∏ i ∈ s.1, g i) ∈ 𝒜 (∑ i ∈ s.1, c i) := SetLike.prod_mem_graded 𝒜 c g
+  have hprod : (∏ i ∈ s.val, g i) ∈ 𝒜 (∑ i ∈ s.val, c i) := SetLike.prod_mem_graded 𝒜 c g
     (fun i _ => hc i)
   obtain ⟨n, x, hx, hzx⟩ := (Stacks.GradedLocalization.mem_gradedPiece_iff 𝒜 𝒨 hprod m _).1
     (Cech.mem_gradedCechTerm.1 hz s)
   rw [hzx, LocalizedModule.smul'_mk]
   refine Stacks.GradedLocalization.mk_mem_gradedPiece 𝒜 𝒨 hprod ?_
   convert SetLike.GradedSMul.smul_mem (A := 𝒜) (B := 𝒨) hf hx using 2
-  change m + 1 + n • ((∑ i ∈ s.1, c i : ℕ) : ℤ) = ((1 : ℕ) : ℤ) + (m + n • _)
+  change m + 1 + n • ((∑ i ∈ s.val, c i : ℕ) : ℤ) = ((1 : ℕ) : ℤ) + (m + n • _)
   push_cast
   ring
 
@@ -189,11 +189,11 @@ theorem annihilation (hneg : ∀ j : ℤ, j < 0 → ∀ x ∈ 𝒨 j, x = 0) {c'
     have hneg' : m + c' < 0 := by omega
     have hw0 : w = 0 := by
       refine DFinsupp.ext fun s => ?_
-      have hprod : (∏ i ∈ s.1, g i) ∈ 𝒜 (∑ i ∈ s.1, c i) :=
+      have hprod : (∏ i ∈ s.val, g i) ∈ 𝒜 (∑ i ∈ s.val, c i) :=
         SetLike.prod_mem_graded 𝒜 c g (fun i _ => hc i)
       obtain ⟨n, x, hx, hwx⟩ := (Stacks.GradedLocalization.mem_gradedPiece_iff 𝒜 𝒨 hprod
         (m + c') _).1 (Cech.mem_gradedCechTerm.1 hw s)
-      rw [Finset.card_eq_zero.1 s.2, Finset.sum_empty] at hx
+      rw [Finset.card_eq_zero.1 s.property, Finset.sum_empty] at hx
       have hx0 : x = 0 := hneg _ (by simpa using hneg') x (by simpa using hx)
       rw [DFinsupp.zero_apply, hwx, hx0, LocalizedModule.zero_mk]
     rw [← hdw, hw0, map_zero]

@@ -115,7 +115,8 @@ public noncomputable instance instGradedAlgebraDegreeZeroGrade :
       rcases n with _ | n
       · rw [AddMonoidHom.comp_apply, DirectSum.coeAddMonoidHom_of, AddMonoidHom.id_apply]
         rfl
-      · obtain rfl : x = 0 := Subtype.ext (eq_zero_of_mem_degreeZeroGrade R P n.succ_ne_zero x.2)
+      · obtain rfl : x = 0 :=
+          Subtype.ext (eq_zero_of_mem_degreeZeroGrade R P n.succ_ne_zero x.property)
         rw [map_zero, map_zero, map_zero])
 
 /-- The grading concentrated in degree zero is strictly graded commutative. -/

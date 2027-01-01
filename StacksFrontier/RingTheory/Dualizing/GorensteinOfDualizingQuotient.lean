@@ -121,7 +121,6 @@ omit [IsDomain A] [IsDomain C] in
 theorem algebraMap_smul_eq_idealTensorMul_tmul (J : Ideal A) (j₀ : J) (z : C ⊗[A] J) :
     algebraMap A C j₀ • z = idealTensorMul J z ⊗ₜ j₀ := by
   induction z with
-  | zero => simp
   | tmul c j =>
     rw [idealTensorMul_tmul, TensorProduct.smul_tmul', smul_eq_mul]
     have e1 : (algebraMap A C (j₀ : A) * c) ⊗ₜ[A] j = c ⊗ₜ[A] ((j₀ : A) • j) := by
@@ -146,7 +145,7 @@ theorem ker_idealTensorMul (hinj : Function.Injective (algebraMap A C)) (J : Ide
       rw [← map_zero (algebraMap A C)]
       exact fun h => hj₀ (hinj h)
     refine ⟨⟨algebraMap A C j₀, mem_nonZeroDivisors_of_ne_zero hne⟩, ?_⟩
-    show algebraMap A C ((⟨j₀, hj₀J⟩ : J) : A) • z = 0
+    change algebraMap A C ((⟨j₀, hj₀J⟩ : J) : A) • z = 0
     rw [algebraMap_smul_eq_idealTensorMul_tmul, LinearMap.mem_ker.mp hz, TensorProduct.zero_tmul]
   · intro z hz
     obtain ⟨⟨r, hr⟩, hrz⟩ := hz
@@ -163,12 +162,11 @@ theorem range_idealTensorMul (J : Ideal A) :
   apply le_antisymm
   · rintro _ ⟨z, rfl⟩
     induction z with
-    | zero => simp
     | tmul c j =>
       rw [idealTensorMul_tmul]
-      exact Ideal.mul_mem_left _ c (Ideal.mem_map_of_mem _ j.2)
+      exact Ideal.mul_mem_left _ c (Ideal.mem_map_of_mem _ j.property)
     | add z w hz hw => rw [map_add]; exact Submodule.add_mem _ hz hw
-  · show Ideal.map (algebraMap A C) J ≤ LinearMap.range (idealTensorMul (C := C) J)
+  · change Ideal.map (algebraMap A C) J ≤ LinearMap.range (idealTensorMul (C := C) J)
     rw [Ideal.map, Ideal.span_le]
     rintro _ ⟨j, hj, rfl⟩
     exact ⟨1 ⊗ₜ ⟨j, hj⟩, by rw [idealTensorMul_tmul, one_mul]⟩
@@ -255,7 +253,7 @@ theorem finrank_eq_one_of_simple_single {K : Type u} [Field K] (V : ModuleCat.{u
     rw [eq_top_iff]
     intro x _
     obtain ⟨w, rfl⟩ := hsurj x
-    exact w.2
+    exact w.property
   rw [← finrank_top K V, ← htop]
   exact finrank_span_singleton hv
 
@@ -316,7 +314,7 @@ theorem exists_linearEquiv_ideal_of_isDualizingRingModule {A : Type u} [CommRing
   obtain ⟨gens, hgens⟩ := Module.Finite.fg_top (R := A) (M := ω)
   obtain ⟨b, hb⟩ := IsLocalization.exist_integer_multiples_of_finset S (gens.image φ)
   let d : A := b
-  have hd0 : d ≠ 0 := nonZeroDivisors.ne_zero b.2
+  have hd0 : d ≠ 0 := nonZeroDivisors.ne_zero b.property
   let R : Submodule A K := LinearMap.range (Algebra.linearMap A K)
   have hint : ∀ x : ω, d • φ x ∈ R := by
     intro x

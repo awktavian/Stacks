@@ -136,7 +136,7 @@ public def affineBlowupChartEquiv {T : Type u} [CommRing T] {I : Ideal A} {a : A
     ↥(affineBlowupAlgebra I a S) ≃+* T :=
   (RingEquiv.ofBijective (F.codRestrict (affineBlowupAlgebra I a S) hmem)
     ⟨fun _ _ hxy ↦ hinj (congrArg Subtype.val hxy),
-      fun z ↦ (hsurj z.1 z.2).imp fun _ hu ↦ Subtype.ext hu⟩).symm
+      fun z ↦ (hsurj z.val z.property).imp fun _ hu ↦ Subtype.ext hu⟩).symm
 
 public theorem affineBlowupChartEquiv_apply {T : Type u} [CommRing T] {I : Ideal A} {a : A}
     [IsLocalization.Away a S] (F : T →+* S) (hinj : Function.Injective F)

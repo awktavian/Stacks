@@ -538,6 +538,19 @@ private noncomputable def wordWeightSpan {S : Type (max u v)} (weight : S → �
     (n : ℕ) : Submodule R (AddMonoidAlgebra R (Additive (FreeMonoid S))) :=
   Submodule.span R {a | ∃ w : List S, (w.map weight).sum < n ∧ monoidWord w = a}
 
+/-- The span of the words of weight below `n`, read in the standard basis of the monoid algebra:
+it is the span of the basis vectors indexed by the words of weight below `n`. -/
+private theorem wordWeightSpan_eq_span_basis_image {S : Type (max u v)} (weight : S → ℕ)
+    (n : ℕ) :
+    wordWeightSpan (R := R) weight n =
+      Submodule.span R (AddMonoidAlgebra.basis (Additive (FreeMonoid S)) R ''
+        {k | ((FreeMonoid.toList k.toMul).map weight).sum < n}) := by
+  refine congrArg (Submodule.span R) (Set.ext fun a => ⟨?_, ?_⟩)
+  · rintro ⟨w, hw, rfl⟩
+    exact ⟨Additive.ofMul (FreeMonoid.ofList w), hw, rfl⟩
+  · rintro ⟨k, hk, rfl⟩
+    exact ⟨FreeMonoid.toList k.toMul, hk, rfl⟩
+
 private theorem wordWeightSpan_mono {S : Type (max u v)} (weight : S → ℕ) :
     Monotone (wordWeightSpan (R := R) weight) := by
   intro n m hnm
@@ -671,8 +684,9 @@ private theorem CellStage.at_kFlat
     change freeWordDifferentialLinear P.degree P.δ
       (monoidWord (FreeMonoid.toList w.toMul)) ∈ _
     rw [freeWordDifferentialLinear_monoidWord]
-    exact monoidWordDifferential_mem_weightSpan P.degree (CellStage.weight B n) P.δ
-      (CellStage.differential_mem_weightSpan B n) _
+    exact (wordWeightSpan_eq_span_basis_image (CellStage.weight B n) _).le
+      (monoidWordDifferential_mem_weightSpan P.degree (CellStage.weight B n) P.δ
+        (CellStage.differential_mem_weightSpan B n) _)
 
 private theorem CellStage.limitInclusion_isDGAMorphism
     (B : DifferentialGradedAlgebra.{u, max u v} R) (n : ℕ) :
@@ -757,7 +771,7 @@ public theorem exists_kFlat_freeGraded_resolution
         CA.KFlat ∧
       IsDGAMorphism A B f ∧
         (∀ (n : ℤ) (x : CA.X n),
-          (eB.equiv n (g.f n x)).1 = f ((eA.equiv n x).1)) ∧
+          (eB.equiv n (g.f n x)).val = f ((eA.equiv n x).val)) ∧
         QuasiIso g := by
   suffices h : ∃ (A : DifferentialGradedAlgebra.{u, max u v} R)
       (f : A.A →ₐ[R] B.A) (hf : IsDGAMorphism A B f),

@@ -66,7 +66,7 @@ theorem coheight_le_supportDim_of_mem_support {R M : Type*} [CommRing R]
     (Order.coheight p : WithBot ℕ∞) ≤ Module.supportDim R M := by
   rw [Module.supportDim, Order.coheight_eq_krullDim_Ici]
   exact Order.krullDim_le_of_strictMono
-    (fun q => (⟨q.1, Module.mem_support_mono q.2 hp⟩ : Module.support R M))
+    (fun q => (⟨q.val, Module.mem_support_mono q.property hp⟩ : Module.support R M))
     (fun _ _ h => h)
 
 private theorem supportDim_ideal_quotient_quotient_eq {R M : Type*} [CommRing R]
@@ -198,9 +198,9 @@ theorem supportDim_quotient_add_depth_eq_supportDim
     have hIM : I • (⊤ : Submodule R M) ≠ ⊤ := by
       intro htop
       have hbot : (⊤ : Submodule R M) = ⊥ :=
-        Submodule.eq_bot_of_le_smul_of_le_jacobson_bot I ⊤ Module.Finite.fg_top
+        Submodule.eq_bot_of_le_smul_of_le_jacobson I ⊤ Module.Finite.fg_top
           (by rw [htop]) (by
-            rw [IsLocalRing.jacobson_eq_maximalIdeal ⊥ bot_ne_top]
+            rw [IsLocalRing.ringJacobson_eq_maximalIdeal]
             exact IsLocalRing.le_maximalIdeal hI)
       obtain ⟨m, hm⟩ := exists_ne (0 : M)
       exact hm ((Submodule.eq_bot_iff _).mp hbot m Submodule.mem_top)

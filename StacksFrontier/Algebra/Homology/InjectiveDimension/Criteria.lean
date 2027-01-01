@@ -9,6 +9,8 @@ public import Mathlib.CategoryTheory.Abelian.Injective.Dimension
 import StacksFrontier.CategoryTheory.Triangulated.OperationsOnFullSubcategories
 import Mathlib.CategoryTheory.Triangulated.Yoneda
 import StacksCore.Tactic.EgaSgaAttribute
+import Mathlib.CategoryTheory.ObjectProperty.BinaryProductsClosure
+import Mathlib.CategoryTheory.ObjectProperty.LimitsClosure
 
 /-!
 # Detecting injective amplitude and finite injective dimension
@@ -126,7 +128,6 @@ private lemma exists_eq_comp_d_of_single_hom_eq_zero (I : CochainComplex C ℤ)
     Iso.inv_hom_id_assoc, Category.assoc] using
       congrArg (fun g => (singleObjXSelf (.up ℤ) n N).inv ≫ g) hh.symm
 
-set_option backward.isDefEq.respectTransparency false in
 private lemma hom_homology_eq_zero_of_single_hom_eq_zero (I : CochainComplex C ℤ)
     (P : C) [Projective P] (n : ℤ)
     (h : ∀ f : (DerivedCategory.singleFunctor C n).obj P ⟶ DerivedCategory.Q.obj I,
@@ -254,7 +255,6 @@ private lemma exists_lift_cokernel_cycles (I : CochainComplex C ℤ) [I.IsKInjec
   rw [← cancel_mono c, Category.assoc, Category.assoc, hc]
   simpa using hg
 
-set_option backward.isDefEq.respectTransparency false in
 private lemma exists_injective_representative [EnoughInjectives C]
     (K : DerivedCategory C) (a : ℤ) [K.IsGE a] :
     ∃ (I : CochainComplex C ℤ) (_ : I.IsStrictlyGE a),

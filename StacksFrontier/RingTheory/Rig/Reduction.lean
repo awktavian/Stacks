@@ -306,7 +306,7 @@ public theorem isTopologicallyOfFiniteType_of_isFiniteTypeOnReductions
     Classical.choose (Ideal.Quotient.mk_surjective (f (MvPolynomial.X i)))
   have hg₀ (i : Fin n) : qB (g₀ i) = f (MvPolynomial.X i) :=
     Classical.choose_spec (Ideal.Quotient.mk_surjective (f (MvPolynomial.X i)))
-  let g : σ → B := Sum.elim g₀ (fun x => x.1)
+  let g : σ → B := Sum.elim g₀ (fun x => x.val)
   let e : MvPolynomial σ A →+* B := MvPolynomial.eval₂Hom φ g
   have hG_range : ∀ x ∈ G, ∃ p, e p = x := fun x hx ↦
     ⟨MvPolynomial.X (Sum.inr ⟨x, hx⟩), by simp [e, g]⟩

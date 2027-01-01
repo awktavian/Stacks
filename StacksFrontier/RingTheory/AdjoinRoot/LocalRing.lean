@@ -90,7 +90,7 @@ so the contraction of its maximal ideal is maximal, hence is `𝔪`. -/
 @[ega "0 10.3.1.4" "algebraic successor"]
 theorem isLocalHom_of_monic (hp : p.Monic) [IsLocalRing (AdjoinRoot p)] :
     IsLocalHom (AdjoinRoot.of p) := by
-  have h := (IsLocalRing.local_hom_TFAE (AdjoinRoot.of p)).out 1 5
+  have h := (IsLocalRing.local_hom_tfae (AdjoinRoot.of p)).out 1 5
   rw [h]
   exact comap_of_isMaximal_eq_maximalIdeal hp _
 

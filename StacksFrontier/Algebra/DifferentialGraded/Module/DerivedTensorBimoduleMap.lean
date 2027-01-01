@@ -121,7 +121,7 @@ private def tensorBilinearOfHom {N N' : Bimodule A B} (f : N ⟶ N')
         (MulOpposite.op (a : A.A) • (x : M.M)) (f.rightHom.toFun (y : N.rightModule.M)) = _
     change _ = ((tensorDGFunctor N').pure M).toLinearMap x
       (f.rightHom.toFun ((show N.rightModule.grading (q + n) from
-        (N.leftAction.1.action n a).v q (q + n) (by omega) y) : N.rightModule.M))
+        (N.leftAction.val.action n a).v q (q + n) (by omega) y) : N.rightModule.M))
     rw [f.map_left n q a y]
     exact h
   map_right x y b := by

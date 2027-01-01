@@ -259,35 +259,35 @@ variable {k : ℤ} {Q P : GradedModule.{t, m, m} A} (D : IsGradedShift k Q P)
 /-- The bilinear map `(x, y) ↦ x ⊗ y` on the summand of index `q`, read through the
 identification of degree `q.1` of `Q` with degree `q.1 + k` of `P`. -/
 noncomputable def shiftBilinear {n p : ℤ} (h : n + k = p) (q : TensorIndex n) :
-    Stacks.BilinearMap (Q.piece q.1.1).val (N.piece q.1.2).val (gradedTensor P N p).val :=
-  ((tmulBalanced P N p).app ⟨(q.1.1 + k, q.1.2), by have := q.2; omega⟩).compLeft
-    (D.e (rfl : q.1.1 + k = q.1.1 + k)).hom.val
+    Stacks.BilinearMap (Q.piece q.val.1).val (N.piece q.val.2).val (gradedTensor P N p).val :=
+  ((tmulBalanced P N p).app ⟨(q.val.1 + k, q.val.2), by have := q.property; omega⟩).compLeft
+    (D.e (rfl : q.val.1 + k = q.val.1 + k)).hom.val
 
 /-- `shiftBilinear` sends `(x, y)` to the local section `e x ⊗ y` of degree `n + k` of
 `P ⊗_A N`. -/
 @[simp]
 theorem shiftBilinear_app {n p : ℤ} (h : n + k = p) (q : TensorIndex n) (X : Cᵒᵖ)
-    (x : (Q.piece q.1.1).val.obj X) (y : (N.piece q.1.2).val.obj X) :
+    (x : (Q.piece q.val.1).val.obj X) (y : (N.piece q.val.2).val.obj X) :
     (D.shiftBilinear N h q).app X x y =
-      tmul P N p ⟨(q.1.1 + k, q.1.2), by have := q.2; omega⟩ X
-        (PresheafOfModules.Hom.app (D.e (rfl : q.1.1 + k = q.1.1 + k)).hom.val X x) y := rfl
+      tmul P N p ⟨(q.val.1 + k, q.val.2), by have := q.property; omega⟩ X
+        (PresheafOfModules.Hom.app (D.e (rfl : q.val.1 + k = q.val.1 + k)).hom.val X x) y := rfl
 
 /-- The bilinear map `(x, y) ↦ x ⊗ y` on the summand of index `q`, read through the
 identification of degree `q.1` of `P` with degree `q.1 - k` of `Q`. -/
 noncomputable def unshiftBilinear {n p : ℤ} (h : n + k = p) (q : TensorIndex p) :
-    Stacks.BilinearMap (P.piece q.1.1).val (N.piece q.1.2).val (gradedTensor Q N n).val :=
-  ((tmulBalanced Q N n).app ⟨(q.1.1 - k, q.1.2), by have := q.2; omega⟩).compLeft
-    (D.e (show q.1.1 - k + k = q.1.1 by omega)).inv.val
+    Stacks.BilinearMap (P.piece q.val.1).val (N.piece q.val.2).val (gradedTensor Q N n).val :=
+  ((tmulBalanced Q N n).app ⟨(q.val.1 - k, q.val.2), by have := q.property; omega⟩).compLeft
+    (D.e (show q.val.1 - k + k = q.val.1 by omega)).inv.val
 
 /-- `unshiftBilinear` sends `(x, y)` to the local section `e⁻¹ x ⊗ y` of degree `n` of
 `Q ⊗_A N`. -/
 @[simp]
 theorem unshiftBilinear_app {n p : ℤ} (h : n + k = p) (q : TensorIndex p) (X : Cᵒᵖ)
-    (x : (P.piece q.1.1).val.obj X) (y : (N.piece q.1.2).val.obj X) :
+    (x : (P.piece q.val.1).val.obj X) (y : (N.piece q.val.2).val.obj X) :
     (D.unshiftBilinear N h q).app X x y =
-      tmul Q N n ⟨(q.1.1 - k, q.1.2), by have := q.2; omega⟩ X
+      tmul Q N n ⟨(q.val.1 - k, q.val.2), by have := q.property; omega⟩ X
         (PresheafOfModules.Hom.app
-          (D.e (show q.1.1 - k + k = q.1.1 by omega)).inv.val X x) y := rfl
+          (D.e (show q.val.1 - k + k = q.val.1 by omega)).inv.val X x) y := rfl
 
 /-- The balanced family `(x, y) ↦ x ⊗ y` out of `Q` and `N` in total degree `n`, with values in
 degree `n + k` of `P ⊗_A N`. -/
@@ -296,16 +296,17 @@ noncomputable def shiftBalanced {n p : ℤ} (h : n + k = p) :
   app q := D.shiftBilinear N h q
   balanced i X x a y := by
     have key := (tmulBalanced P N p).balanced
-      (⟨(i.1.1 + k, i.1.2.1, i.1.2.2), by
-        change i.1.1 + k + i.1.2.1 + i.1.2.2 = p
-        have := i.2; omega⟩ : RelationIndex p) X
-      (PresheafOfModules.Hom.app (D.e (rfl : i.1.1 + k = i.1.1 + k)).hom.val X x) a y
+      (⟨(i.val.1 + k, i.val.2.1, i.val.2.2), by
+        change i.val.1 + k + i.val.2.1 + i.val.2.2 = p
+        have := i.property; omega⟩ : RelationIndex p) X
+      (PresheafOfModules.Hom.app (D.e (rfl : i.val.1 + k = i.val.1 + k)).hom.val X x) a y
     rw [shiftBilinear_app, shiftBilinear_app,
-      D.e_hom_congr (show i.1.1 + i.1.2.1 + k = i.1.1 + k + i.1.2.1 by omega) rfl
-        (show i.1.1 + k + i.1.2.1 = i.1.1 + i.1.2.1 + k by omega) X (Q.smul i.1.1 i.1.2.1 X x a),
-      D.e_smul (rfl : i.1.1 + k = i.1.1 + k) X x a,
-      tmul_congr_fst P N (show i.1.1 + k + i.1.2.1 = i.1.1 + i.1.2.1 + k by omega)
-        (show i.1.1 + k + i.1.2.1 + i.1.2.2 = p by have := i.2; omega)]
+      D.e_hom_congr (show i.val.1 + i.val.2.1 + k = i.val.1 + k + i.val.2.1 by omega) rfl
+        (show i.val.1 + k + i.val.2.1 = i.val.1 + i.val.2.1 + k by omega) X
+            (Q.smul i.val.1 i.val.2.1 X x a),
+      D.e_smul (rfl : i.val.1 + k = i.val.1 + k) X x a,
+      tmul_congr_fst P N (show i.val.1 + k + i.val.2.1 = i.val.1 + i.val.2.1 + k by omega)
+        (show i.val.1 + k + i.val.2.1 + i.val.2.2 = p by have := i.property; omega)]
     exact key
 
 /-- The balanced family `(x, y) ↦ x ⊗ y` out of `P` and `N` in total degree `p = n + k`, with
@@ -315,38 +316,38 @@ noncomputable def unshiftBalanced {n p : ℤ} (h : n + k = p) :
   app q := D.unshiftBilinear N h q
   balanced i X x a y := by
     have key := (tmulBalanced Q N n).balanced
-      (⟨(i.1.1 - k, i.1.2.1, i.1.2.2), by
-        change i.1.1 - k + i.1.2.1 + i.1.2.2 = n
-        have := i.2; omega⟩ : RelationIndex n) X
+      (⟨(i.val.1 - k, i.val.2.1, i.val.2.2), by
+        change i.val.1 - k + i.val.2.1 + i.val.2.2 = n
+        have := i.property; omega⟩ : RelationIndex n) X
       (PresheafOfModules.Hom.app
-        (D.e (show i.1.1 - k + k = i.1.1 by omega)).inv.val X x) a y
+        (D.e (show i.val.1 - k + k = i.val.1 by omega)).inv.val X x) a y
     have hback : PresheafOfModules.Hom.app
-          (D.e (show i.1.1 - k + i.1.2.1 + k = i.1.1 + i.1.2.1 by omega)).hom.val X
-          (Q.smul (i.1.1 - k) i.1.2.1 X
+          (D.e (show i.val.1 - k + i.val.2.1 + k = i.val.1 + i.val.2.1 by omega)).hom.val X
+          (Q.smul (i.val.1 - k) i.val.2.1 X
             (PresheafOfModules.Hom.app
-              (D.e (show i.1.1 - k + k = i.1.1 by omega)).inv.val X x) a) =
-        P.smul i.1.1 i.1.2.1 X x a := by
-      refine (D.e_smul (show i.1.1 - k + k = i.1.1 by omega) X
+              (D.e (show i.val.1 - k + k = i.val.1 by omega)).inv.val X x) a) =
+        P.smul i.val.1 i.val.2.1 X x a := by
+      refine (D.e_smul (show i.val.1 - k + k = i.val.1 by omega) X
         (PresheafOfModules.Hom.app
-          (D.e (show i.1.1 - k + k = i.1.1 by omega)).inv.val X x) a).trans ?_
-      exact congrArg (fun z ↦ P.smul i.1.1 i.1.2.1 X z a)
-        (D.e_hom_inv_apply (show i.1.1 - k + k = i.1.1 by omega) X x)
+          (D.e (show i.val.1 - k + k = i.val.1 by omega)).inv.val X x) a).trans ?_
+      exact congrArg (fun z ↦ P.smul i.val.1 i.val.2.1 X z a)
+        (D.e_hom_inv_apply (show i.val.1 - k + k = i.val.1 by omega) X x)
     have hpush : PresheafOfModules.Hom.app
-          (D.e (show i.1.1 - k + i.1.2.1 + k = i.1.1 + i.1.2.1 by omega)).inv.val X
-          (P.smul i.1.1 i.1.2.1 X x a) =
-        Q.smul (i.1.1 - k) i.1.2.1 X
+          (D.e (show i.val.1 - k + i.val.2.1 + k = i.val.1 + i.val.2.1 by omega)).inv.val X
+          (P.smul i.val.1 i.val.2.1 X x a) =
+        Q.smul (i.val.1 - k) i.val.2.1 X
           (PresheafOfModules.Hom.app
-            (D.e (show i.1.1 - k + k = i.1.1 by omega)).inv.val X x) a := by
+            (D.e (show i.val.1 - k + k = i.val.1 by omega)).inv.val X x) a := by
       rw [← hback]
-      exact D.e_inv_hom_apply (show i.1.1 - k + i.1.2.1 + k = i.1.1 + i.1.2.1 by omega) X _
+      exact D.e_inv_hom_apply (show i.val.1 - k + i.val.2.1 + k = i.val.1 + i.val.2.1 by omega) X _
     rw [unshiftBilinear_app, unshiftBilinear_app,
-      D.e_inv_congr (show i.1.1 - k + i.1.2.1 + k = i.1.1 + i.1.2.1 by omega)
-        (show i.1.1 + i.1.2.1 - k + k = i.1.1 + i.1.2.1 by omega)
-        (show i.1.1 - k + i.1.2.1 = i.1.1 + i.1.2.1 - k by omega) X
-        (P.smul i.1.1 i.1.2.1 X x a),
+      D.e_inv_congr (show i.val.1 - k + i.val.2.1 + k = i.val.1 + i.val.2.1 by omega)
+        (show i.val.1 + i.val.2.1 - k + k = i.val.1 + i.val.2.1 by omega)
+        (show i.val.1 - k + i.val.2.1 = i.val.1 + i.val.2.1 - k by omega) X
+        (P.smul i.val.1 i.val.2.1 X x a),
       hpush,
-      tmul_congr_fst Q N (show i.1.1 - k + i.1.2.1 = i.1.1 + i.1.2.1 - k by omega)
-        (show i.1.1 - k + i.1.2.1 + i.1.2.2 = n by have := i.2; omega)]
+      tmul_congr_fst Q N (show i.val.1 - k + i.val.2.1 = i.val.1 + i.val.2.1 - k by omega)
+        (show i.val.1 - k + i.val.2.1 + i.val.2.2 = n by have := i.property; omega)]
     exact key
 
 /-- Degree `n` of `Q ⊗_A N`, mapped to degree `p = n + k` of `P ⊗_A N`. -/
@@ -361,19 +362,19 @@ noncomputable def gradedTensorInv {n p : ℤ} (h : n + k = p) :
 
 /-- `gradedTensorHom` sends a local section `x ⊗ y` to `e x ⊗ y`. -/
 theorem gradedTensorHom_tmul {n p : ℤ} (h : n + k = p) (q : TensorIndex n) (X : Cᵒᵖ)
-    (x : (Q.piece q.1.1).val.obj X) (y : (N.piece q.1.2).val.obj X) :
+    (x : (Q.piece q.val.1).val.obj X) (y : (N.piece q.val.2).val.obj X) :
     PresheafOfModules.Hom.app (D.gradedTensorHom N h).val X (tmul Q N n q X x y) =
-      tmul P N p ⟨(q.1.1 + k, q.1.2), by have := q.2; omega⟩ X
-        (PresheafOfModules.Hom.app (D.e (rfl : q.1.1 + k = q.1.1 + k)).hom.val X x) y :=
+      tmul P N p ⟨(q.val.1 + k, q.val.2), by have := q.property; omega⟩ X
+        (PresheafOfModules.Hom.app (D.e (rfl : q.val.1 + k = q.val.1 + k)).hom.val X x) y :=
   (D.shiftBalanced N h).desc_tmul Q N q X x y
 
 /-- `gradedTensorInv` sends a local section `x ⊗ y` to `e⁻¹ x ⊗ y`. -/
 theorem gradedTensorInv_tmul {n p : ℤ} (h : n + k = p) (q : TensorIndex p) (X : Cᵒᵖ)
-    (x : (P.piece q.1.1).val.obj X) (y : (N.piece q.1.2).val.obj X) :
+    (x : (P.piece q.val.1).val.obj X) (y : (N.piece q.val.2).val.obj X) :
     PresheafOfModules.Hom.app (D.gradedTensorInv N h).val X (tmul P N p q X x y) =
-      tmul Q N n ⟨(q.1.1 - k, q.1.2), by have := q.2; omega⟩ X
+      tmul Q N n ⟨(q.val.1 - k, q.val.2), by have := q.property; omega⟩ X
         (PresheafOfModules.Hom.app
-          (D.e (show q.1.1 - k + k = q.1.1 by omega)).inv.val X x) y :=
+          (D.e (show q.val.1 - k + k = q.val.1 by omega)).inv.val X x) y :=
   (D.unshiftBalanced N h).desc_tmul P N q X x y
 
 /-- `gradedTensorInv` is a left inverse of `gradedTensorHom`. -/
@@ -381,12 +382,12 @@ theorem gradedTensorHom_gradedTensorInv {n p : ℤ} (h : n + k = p) :
     D.gradedTensorHom N h ≫ D.gradedTensorInv N h = 𝟙 _ := by
   refine gradedTensor_hom_ext Q N fun q X x y ↦ ?_
   rw [ShiftFlat.comp_val_app_apply, D.gradedTensorHom_tmul N h q X x y,
-    D.gradedTensorInv_tmul N h ⟨(q.1.1 + k, q.1.2), by have := q.2; omega⟩ X,
-    D.e_inv_congr (rfl : q.1.1 + k = q.1.1 + k)
-      (show q.1.1 + k - k + k = q.1.1 + k by omega)
-      (show q.1.1 = q.1.1 + k - k by omega) X,
-    tmul_congr_fst Q N (show q.1.1 = q.1.1 + k - k by omega) q.2,
-    D.e_inv_hom_apply (rfl : q.1.1 + k = q.1.1 + k) X x]
+    D.gradedTensorInv_tmul N h ⟨(q.val.1 + k, q.val.2), by have := q.property; omega⟩ X,
+    D.e_inv_congr (rfl : q.val.1 + k = q.val.1 + k)
+      (show q.val.1 + k - k + k = q.val.1 + k by omega)
+      (show q.val.1 = q.val.1 + k - k by omega) X,
+    tmul_congr_fst Q N (show q.val.1 = q.val.1 + k - k by omega) q.property,
+    D.e_inv_hom_apply (rfl : q.val.1 + k = q.val.1 + k) X x]
   rfl
 
 /-- `gradedTensorInv` is a right inverse of `gradedTensorHom`. -/
@@ -394,12 +395,12 @@ theorem gradedTensorInv_gradedTensorHom {n p : ℤ} (h : n + k = p) :
     D.gradedTensorInv N h ≫ D.gradedTensorHom N h = 𝟙 _ := by
   refine gradedTensor_hom_ext P N fun q X x y ↦ ?_
   rw [ShiftFlat.comp_val_app_apply, D.gradedTensorInv_tmul N h q X x y,
-    D.gradedTensorHom_tmul N h ⟨(q.1.1 - k, q.1.2), by have := q.2; omega⟩ X,
-    D.e_hom_congr (show q.1.1 - k + k = q.1.1 by omega)
-      (rfl : q.1.1 - k + k = q.1.1 - k + k)
-      (show q.1.1 = q.1.1 - k + k by omega) X,
-    tmul_congr_fst P N (show q.1.1 = q.1.1 - k + k by omega) q.2,
-    D.e_hom_inv_apply (show q.1.1 - k + k = q.1.1 by omega) X x]
+    D.gradedTensorHom_tmul N h ⟨(q.val.1 - k, q.val.2), by have := q.property; omega⟩ X,
+    D.e_hom_congr (show q.val.1 - k + k = q.val.1 by omega)
+      (rfl : q.val.1 - k + k = q.val.1 - k + k)
+      (show q.val.1 = q.val.1 - k + k by omega) X,
+    tmul_congr_fst P N (show q.val.1 = q.val.1 - k + k by omega) q.property,
+    D.e_hom_inv_apply (show q.val.1 - k + k = q.val.1 by omega) X x]
   rfl
 
 /-- **Degree `n` of `Q ⊗_A N` is degree `n + k` of `P ⊗_A N`.** -/
@@ -462,7 +463,7 @@ variable [J.WEqualsLocallyBijective AddCommGrpCat.{m}] [HasSheafify J AddCommGrp
 /-- A local section `x ⊗ y` of the relative tensor product is linear in the first factor. -/
 theorem tmul_zsmul_left (P : GradedModule.{t, m, m} A.toGradedAlgebra)
     (N : LeftGradedModule.{t, m, m} A.toGradedAlgebra) (n : ℤ) (q : TensorIndex n) (X : Cᵒᵖ)
-    (c : ℤ) (x : (P.piece q.1.1).val.obj X) (y : (N.piece q.1.2).val.obj X) :
+    (c : ℤ) (x : (P.piece q.val.1).val.obj X) (y : (N.piece q.val.2).val.obj X) :
     tmul P N n q X (c • x) y = c • tmul P N n q X x y := by
   change PresheafOfModules.Hom.app (gradedTensorUnit P N n) X
       (PresheafOfModules.Hom.app (gradedTensorπ P N n) X
@@ -544,17 +545,17 @@ theorem gradedTensorHom_comm (n : ℤ) :
       (dgTensor Q N).d n (n + 1) ≫
         D.toIsGradedShift.gradedTensorHom (gN N) (rfl : n + 1 + k = n + 1 + k) := by
   refine gradedTensor_hom_ext (gP Q) (gN N) fun q X u w ↦ ?_
-  have hsign : (Int.negOnePow k : ℤ) * (Int.negOnePow (q.1.1 + k) : ℤ) =
-      (Int.negOnePow q.1.1 : ℤ) := by
+  have hsign : (Int.negOnePow k : ℤ) * (Int.negOnePow (q.val.1 + k) : ℤ) =
+      (Int.negOnePow q.val.1 : ℤ) := by
     rw [← Units.val_mul, ← Int.negOnePow_add]
     exact congrArg Units.val ((Int.negOnePow_eq_iff _ _).2 ⟨k, by ring⟩)
   have hphi := D.toIsGradedShift.gradedTensorHom_tmul (gN N) (rfl : n + k = n + k) q X u w
   have hdP := dgTensor_d_tmul_of_eq P N
-    (show q.1.1 + k + q.1.2 = n + k by have := q.2; omega)
+    (show q.val.1 + k + q.val.2 = n + k by have := q.property; omega)
     (show n + k + 1 = n + 1 + k by omega) X
     (PresheafOfModules.Hom.app
-      (D.toIsGradedShift.e (rfl : q.1.1 + k = q.1.1 + k)).hom.val X u) w
-  have hdQ := dgTensor_d_tmul_of_eq Q N q.2 rfl X u w
+      (D.toIsGradedShift.e (rfl : q.val.1 + k = q.val.1 + k)).hom.val X u) w
+  have hdQ := dgTensor_d_tmul_of_eq Q N q.property rfl X u w
   refine ((ShiftFlat.comp_val_app_apply _ _ X _).trans (ShiftFlat.zsmul_val_app _ _ X _)).trans
     (Eq.trans ?_ (ShiftFlat.comp_val_app_apply _ _ X _).symm)
   refine (congrArg (fun z : (gradedTensor (gP P) (gN N) (n + k)).val.obj X ↦
@@ -568,18 +569,18 @@ theorem gradedTensorHom_comm (n : ℤ) :
         (rfl : n + 1 + k = n + 1 + k)).val X z) hdQ).symm
   simp only [map_add, map_zsmul, smul_add, smul_smul, hsign,
     D.toIsGradedShift.gradedTensorHom_tmul (gN N) (rfl : n + 1 + k = n + 1 + k)
-      ⟨(q.1.1 + 1, q.1.2), by have := q.2; omega⟩ X,
+      ⟨(q.val.1 + 1, q.val.2), by have := q.property; omega⟩ X,
     D.toIsGradedShift.gradedTensorHom_tmul (gN N) (rfl : n + 1 + k = n + 1 + k)
-      ⟨(q.1.1, q.1.2 + 1), by have := q.2; omega⟩ X,
-    D.toIsGradedShift.e_hom_congr (show q.1.1 + 1 + k = q.1.1 + k + 1 by omega)
-      (rfl : q.1.1 + 1 + k = q.1.1 + 1 + k)
-      (show q.1.1 + k + 1 = q.1.1 + 1 + k by omega) X,
-    tmul_congr_fst (gP P) (gN N) (show q.1.1 + k + 1 = q.1.1 + 1 + k by omega)
-      (show q.1.1 + k + 1 + q.1.2 = n + 1 + k by have := q.2; omega),
-    D.e_d (rfl : q.1.1 + k = q.1.1 + k) X u]
+      ⟨(q.val.1, q.val.2 + 1), by have := q.property; omega⟩ X,
+    D.toIsGradedShift.e_hom_congr (show q.val.1 + 1 + k = q.val.1 + k + 1 by omega)
+      (rfl : q.val.1 + 1 + k = q.val.1 + 1 + k)
+      (show q.val.1 + k + 1 = q.val.1 + 1 + k by omega) X,
+    tmul_congr_fst (gP P) (gN N) (show q.val.1 + k + 1 = q.val.1 + 1 + k by omega)
+      (show q.val.1 + k + 1 + q.val.2 = n + 1 + k by have := q.property; omega),
+    D.e_d (rfl : q.val.1 + k = q.val.1 + k) X u]
   refine congrArg₂ (fun v w' ↦ v + w') ?_ rfl
   exact (tmul_zsmul_left (gP P) (gN N) (n + 1 + k)
-    ⟨(q.1.1 + k + 1, q.1.2), by have := q.2; omega⟩ X (Int.negOnePow k : ℤ) _ w).symm
+    ⟨(q.val.1 + k + 1, q.val.2), by have := q.property; omega⟩ X (Int.negOnePow k : ℤ) _ w).symm
 
 /-- **The relative tensor product of a degree `k` shift is the degree `k` shift of the relative
 tensor product**, as complexes of `O`-modules: `Q ⊗_A N ≅ (P ⊗_A N)[k]`. -/

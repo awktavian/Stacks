@@ -85,9 +85,9 @@ private theorem exists_algebra_atPrime
       letI := alg
       IsLocalHom (algebraMap Aq B) ∧ (algebraMap Aq B).comp (algebraMap A Aq) = g := by
   have hu : ∀ y : Q.primeCompl, IsUnit (g y) := fun y =>
-    notMem_maximalIdeal.mp fun hy => y.2 (hQ ▸ hy)
+    notMem_maximalIdeal.mp fun hy => y.property (hQ ▸ hy)
   refine ⟨(IsLocalization.lift hu).toAlgebra, ?_, IsLocalization.lift_comp hu⟩
-  apply ((local_hom_TFAE (IsLocalization.lift hu)).out 1 4).mpr
+  apply ((local_hom_tfae (IsLocalization.lift hu)).out 1 4).mpr
   rw [← IsLocalization.AtPrime.map_eq_maximalIdeal Q Aq, Ideal.map_le_iff_le_comap,
     Ideal.comap_comap, IsLocalization.lift_comp hu, hQ]
 
@@ -124,11 +124,11 @@ private theorem exists_prime_tensorProduct
     simp [g]
   have hf' : IsLocalHom f.toRingHom := ⟨hf.map_nonunit⟩
   have hBC : (maximalIdeal C).comap (algebraMap B C) = maximalIdeal B :=
-    ((local_hom_TFAE (algebraMap B C)).out 1 5).mp ‹IsLocalHom (algebraMap B C)›
+    ((local_hom_tfae (algebraMap B C)).out 1 5).mp ‹IsLocalHom (algebraMap B C)›
   refine ⟨(maximalIdeal C).comap g.toRingHom, inferInstance, ?_, ?_, rfl,
     exists_algebra_atPrime g.toRingHom _ rfl (Localization.AtPrime _)⟩
   · rw [Ideal.comap_comap, hleft]
-    exact ((local_hom_TFAE f.toRingHom).out 1 5).mp hf'
+    exact ((local_hom_tfae f.toRingHom).out 1 5).mp hf'
   · rw [Ideal.comap_comap, hright, IsScalarTower.algebraMap_eq S B C, ← Ideal.comap_comap, hBC]
     exact IsLocalization.AtPrime.under_maximalIdeal B q
 

@@ -236,18 +236,18 @@ theorem surjective_restrictions_commute_with_residue_and_inertiaCharacter
         wildInertiaGroup A K L q),
       Function.Surjective resD ∧ Function.Surjective resI ∧ Function.Surjective resP ∧
       (∀ σ, ((resD σ : D) : Gal(L/K)) = res ((σ : D') : Gal(M/K))) ∧
-      (∀ σ, (resI σ).1 = res σ.1) ∧
-      (∀ σ, (resP σ).1.1 = res σ.1.1) ∧
+      (∀ σ, (resI σ).val = res σ.val) ∧
+      (∀ σ, (resP σ).val.val = res σ.val.val) ∧
       e ∣ e' ∧
       ∃ (residueRestriction : Gal((C ⧸ r)/(A ⧸ p)) →* Gal((B ⧸ q)/(A ⧸ p)))
         (rootRestriction : rootsOfUnity e' (C ⧸ r) →* rootsOfUnity e (B ⧸ q)),
         (∀ τ b, algebraMap (B ⧸ q) (C ⧸ r) (residueRestriction τ b) =
           τ (algebraMap (B ⧸ q) (C ⧸ r) b)) ∧
-        (∀ ζ, algebraMap (B ⧸ q) (C ⧸ r) (rootRestriction ζ).1.1 =
-          (ζ ^ (e' / e)).1.1) ∧
+        (∀ ζ, algebraMap (B ⧸ q) (C ⧸ r) (rootRestriction ζ).val.val =
+          (ζ ^ (e' / e)).val.val) ∧
         (∀ σ b, algebraMap (B ⧸ q) (C ⧸ r)
-            (Ideal.Quotient.mk q ((resD σ).1 • b)) =
-          Ideal.Quotient.mk r (σ.1 • fBC b)) ∧
+            (Ideal.Quotient.mk q ((resD σ).val • b)) =
+          Ideal.Quotient.mk r (σ.val • fBC b)) ∧
         ∀ σ, rootRestriction (inertiaCharacter A K M r σ) =
           inertiaCharacter A K L q (resI σ) := by
   dsimp only
@@ -287,10 +287,10 @@ theorem surjective_restrictions_commute_with_residue_and_inertiaCharacter
   have hD : D'.map res = D := SetLike.coe_injective (by simpa [res, D, D', q] using hBSX.1)
   have hI : (r.inertia Gal(M/K)).map res = q.inertia Gal(L/K) :=
     SetLike.coe_injective (by simpa [res, q] using hBSX.2)
-  let resD : D' →* D := (res.comp D'.subtype).codRestrict D (fun σ ↦ hD.le ⟨σ, σ.2, rfl⟩)
+  let resD : D' →* D := (res.comp D'.subtype).codRestrict D (fun σ ↦ hD.le ⟨σ, σ.property, rfl⟩)
   let resI : r.inertia Gal(M/K) →* q.inertia Gal(L/K) :=
     (res.comp (r.inertia Gal(M/K)).subtype).codRestrict (q.inertia Gal(L/K))
-      (fun σ ↦ hI.le ⟨σ, σ.2, rfl⟩)
+      (fun σ ↦ hI.le ⟨σ, σ.property, rfl⟩)
   have hresD : Function.Surjective resD := surjective_codRestrict_subtype_of_map_eq res hD _
   have hresI : Function.Surjective resI := surjective_codRestrict_subtype_of_map_eq res hI _
   have hcompat (g : Gal(M/K)) (x : B) : fBC (res g • x) = g • fBC x := by
@@ -349,9 +349,9 @@ theorem surjective_restrictions_commute_with_residue_and_inertiaCharacter
   have hθc := inertiaCharacter_characterizes A K L q
   have hθ'surj : Function.Surjective θ' := (inertiaCharacterData A K M r).surjective
   have hkey (σ : r.inertia Gal(M/K)) :
-      algebraMap (B ⧸ q) (C ⧸ r) (θ (resI σ)).1.1 = (θ' σ).1.1 ^ j := by
-    obtain ⟨a', ha'⟩ := Ideal.Quotient.mk_surjective (θ' σ).1.1
-    obtain ⟨b, hb⟩ := Ideal.Quotient.mk_surjective (θ (resI σ)).1.1
+      algebraMap (B ⧸ q) (C ⧸ r) (θ (resI σ)).val.val = (θ' σ).val.val ^ j := by
+    obtain ⟨a', ha'⟩ := Ideal.Quotient.mk_surjective (θ' σ).val.val
+    obtain ⟨b, hb⟩ := Ideal.Quotient.mk_surjective (θ (resI σ)).val.val
     have h1 := hθ'c σ π' a' hπ'r (hrπ' ▸ not_mem_span_singleton_sq hπ') ha'
     have h2 := hθc (resI σ) π b hπq (hqπ ▸ not_mem_span_singleton_sq hπ) hb
     have h1' : π' ^ 2 ∣ (σ : Gal(M/K)) • π' - a' * π' := by
@@ -365,7 +365,7 @@ theorem surjective_restrictions_commute_with_residue_and_inertiaCharacter
     have hc₀ : (σ : Gal(M/K)) • π' = π' * (a' + π' * y') := by linear_combination hy'
     have hmain := mk_eq_pow_of_uniformizer_eq_pow_mul fBC.toRingHom
       (MulSemiringAction.toRingHom _ C (σ : Gal(M/K))) (fun x ↦ ((resI σ) : Gal(L/K)) • x) r
-      hj hπ'.ne_zero hπ'r hvr (σ.2 v) hv hc₀ hy (hcompat σ π)
+      hj hπ'.ne_zero hπ'r hvr (σ.property v) hv hc₀ hy (hcompat σ π)
     have hshift : Ideal.Quotient.mk r (a' + π' * y') = Ideal.Quotient.mk r a' := by
       rw [map_add, Ideal.Quotient.eq_zero_iff_mem.mpr (r.mul_mem_right y' hπ'r), add_zero]
     rw [← hb, ← ha', Ideal.Quotient.algebraMap_mk_of_liesOver, ← hshift]
@@ -417,7 +417,7 @@ theorem surjective_restrictions_commute_with_residue_and_inertiaCharacter
       change wildInertiaGroup A K L q ≤ _
       rw [hz hp]
       exact bot_le
-  let resP : W' →* W := (resI.comp W'.subtype).codRestrict W (fun σ ↦ hle ⟨σ, σ.2, rfl⟩)
+  let resP : W' →* W := (resI.comp W'.subtype).codRestrict W (fun σ ↦ hle ⟨σ, σ.property, rfl⟩)
   have hresP : Function.Surjective resP := surjective_codRestrict_subtype_of_map_eq resI hmap _
   have htowerAlg : algebraMap (A ⧸ p) (C ⧸ r) =
       (algebraMap (B ⧸ q) (C ⧸ r)).comp (algebraMap (A ⧸ p) (B ⧸ q)) := by
@@ -438,7 +438,7 @@ theorem surjective_restrictions_commute_with_residue_and_inertiaCharacter
   · rw [hdiv]
     exact congrArg Units.val (hψ ζ)
   · rw [Ideal.Quotient.algebraMap_mk_of_liesOver]
-    exact congrArg (Ideal.Quotient.mk r) (hcompat σ.1 b)
+    exact congrArg (Ideal.Quotient.mk r) (hcompat σ.val b)
   · rw [hψ, hιθ]
 
 
@@ -573,10 +573,10 @@ theorem canonicalInertiaCharacter_spec :
         let res : Gal(M/K) →* Gal(L/K) := AlgEquiv.restrictNormalHom L
         ∃ (resI : r.inertia Gal(M/K) →* Q.inertia Gal(L/K))
           (rootRestriction : rootsOfUnity n' (C ⧸ r) →* rootsOfUnity n (B ⧸ Q)),
-          (∀ σ, (resI σ).1 = res σ.1) ∧
+          (∀ σ, (resI σ).val = res σ.val) ∧
           n ∣ n' ∧
-          (∀ ζ, algebraMap (B ⧸ Q) (C ⧸ r) (rootRestriction ζ).1.1 =
-            (ζ ^ (n' / n)).1.1) ∧
+          (∀ ζ, algebraMap (B ⧸ Q) (C ⧸ r) (rootRestriction ζ).val.val =
+            (ζ ^ (n' / n)).val.val) ∧
           ∀ σ, rootRestriction (canonicalInertiaCharacter A K M r σ) =
             canonicalInertiaCharacter A K L Q (resI σ) := by
   dsimp only
@@ -693,7 +693,7 @@ theorem canonicalInertiaCharacter_spec :
     · intro ζ
       have hη := powerC.apply_symm_apply ζ
       change algebraMap _ _
-          ((rootRestriction (changeM.symm (powerC.symm ζ))).1.1) = _
+          ((rootRestriction (changeM.symm (powerC.symm ζ))).val.val) = _
       rw [hroot]
       simp only [changeM]
       change ((powerC.symm ζ : (integralClosure A M ⧸ r)ˣ) :

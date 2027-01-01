@@ -53,7 +53,7 @@ theorem mem_primaryComponent_iff {I : Ideal A} {x : M} :
   rw [Ideal.primaryComponent_mem]
   refine exists_congr fun k => ?_
   rw [Submodule.mem_torsionBySet_iff]
-  exact ⟨fun h a ha => h ⟨a, ha⟩, fun h a => h a a.2⟩
+  exact ⟨fun h a ha => h ⟨a, ha⟩, fun h a => h a a.property⟩
 
 /-- An element annihilated by every element of some power `I ^ k` lies in the `I`-power
 torsion. -/

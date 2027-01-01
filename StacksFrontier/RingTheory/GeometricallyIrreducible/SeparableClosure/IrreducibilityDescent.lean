@@ -336,9 +336,6 @@ theorem irreducibleSpace_baseChange_purelyInseparable
 -- `Ω/P` is separable algebraic (perfect base), so `Ω ⊗[P] L'` is a directed colimit of
 -- the finite-separable stages `Ωᵢ ⊗[P] L'`, each a FIELD by `tensorSep_finite_isField` (uses
 -- `separableClosure P L' = ⊥`); a directed colimit of fields along injective maps is a field.
-set_option synthInstance.maxHeartbeats 40000 in
--- needed: instance search in `perfectBase_algClosure_tensor_isField` exceeds the default
--- instance-search budget
 /-- Let `P` be a perfect field, `Ω` an algebraic closure of `P`, and `L'` an extension of `P`
 whose separable closure over `P` is trivial. Then `Ω ⊗[P] L'` is a field. -/
 @[ega "IV 4.3.6" "special case", ega "IV 6.7.4.1" "special case"]

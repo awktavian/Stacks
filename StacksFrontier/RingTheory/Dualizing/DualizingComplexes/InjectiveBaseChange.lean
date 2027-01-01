@@ -164,10 +164,10 @@ private theorem essential_range_multiple
     apply e.injective
     rwa [OrderIso.map_inf, e.apply_symm_apply, hImage, e.map_bot]
   obtain ⟨y, hy⟩ := Submodule.nonzero_mem_of_bot_lt ((bot_lt_iff_ne_bot).2 hmeet')
-  have hyP : y.1 ∈ P := (Submodule.mem_inf.mp y.2).1
-  have hyI : y.1 ∈ LinearMap.range i.hom := (Submodule.mem_inf.mp y.2).2
+  have hyP : y.val ∈ P := (Submodule.mem_inf.mp y.property).1
+  have hyI : y.val ∈ LinearMap.range i.hom := (Submodule.mem_inf.mp y.property).2
   obtain ⟨r, hr⟩ := Submodule.mem_span_singleton.mp hyP
-  have hy0 : y.1 ≠ 0 := fun hz => hy (Subtype.ext hz)
+  have hy0 : y.val ≠ 0 := fun hz => hy (Subtype.ext hz)
   exact ⟨r, by simpa [hr] using hyI, by simpa [hr] using hy0⟩
 
 private theorem injective_over_localization
@@ -435,7 +435,7 @@ private theorem tensorProduct_injective_of_local_residueFieldHull
     · have hmax := hprime q
       rw [h] at hmax
       let : IsLocalHom (algebraMap A (Localization.AtPrime q)) :=
-        ((IsLocalRing.local_hom_TFAE _).out 1 3).mpr hmax.le
+        ((IsLocalRing.local_hom_tfae _).out 1 3).mpr hmax.le
       obtain ⟨j, _hj, hHull⟩ :=
         Dualizing.exists_isInjectiveHull_tensorProduct A (Localization.AtPrime q) E hmax i hi
       exact (Module.injective_iff_injective_object

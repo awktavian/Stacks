@@ -368,9 +368,6 @@ private theorem etale_kR_point_lifts
   simp only [AlgHom.comp_apply] at hc
   rw [hc, hgfdef, liftAwayHom_comp]
 
--- needed: `exists_eval_eq_zero_and_residue_eq` rewrites through the same residue-system encoding
--- as `exists_root_residueField_map_eq`, needing defeq past the default transparency
-set_option backward.isDefEq.respectTransparency false in
 open MvPolynomial in
 /-- **The multivariate étale lift (Stacks 04GG, existence half).**
 Over a strictly henselian local ring `R` — henselian with separably closed residue field —

@@ -169,19 +169,19 @@ noncomputable def toPullback : B →+* ↥(Pullback f (G := G)) :=
 
 /-- The first component of `toPullback f b` is the image of `b` in `B[X] / (G)`. -/
 @[simp]
-theorem toPullback_fst (b : B) : (toPullback f (G := G) b).1.1 =
+theorem toPullback_fst (b : B) : (toPullback f (G := G) b).val.1 =
     AdjoinRoot.of G b := rfl
 
 /-- The second component of `toPullback f b` is `f b`. -/
 @[simp]
-theorem toPullback_snd (b : B) : (toPullback f (G := G) b).1.2 =
+theorem toPullback_snd (b : B) : (toPullback f (G := G) b).val.2 =
     f b := rfl
 
 /-- The constant coefficient of the first component of an element of the fibre product maps to
 its second component. -/
 theorem f_constCoeff_fst (hdeg : 0 < G.natDegree) (d : ↥(Pullback f (G := G))) :
-    f (constCoeff hG d.1.1) = d.1.2 := by
-  have hd : extMap f d.1.1 = algebraMap A _ d.1.2 := d.2
+    f (constCoeff hG d.val.1) = d.val.2 := by
+  have hd : extMap f d.val.1 = algebraMap A _ d.val.2 := d.property
   rw [← constCoeff_extMap f hG, hd]
   exact constCoeff_algebraMap_map f hG hdeg _
 
@@ -189,7 +189,7 @@ theorem f_constCoeff_fst (hdeg : 0 < G.natDegree) (d : ↥(Pullback f (G := G)))
 representative of the first component. -/
 noncomputable def retraction (hdeg : 0 < G.natDegree) (hker : RingHom.ker f ^ 2 = ⊥) :
     ↥(Pullback f (G := G)) →+* B where
-  toFun d := constCoeff hG d.1.1
+  toFun d := constCoeff hG d.val.1
   map_one' := by
     change constCoeff hG 1 = 1
     rw [← map_one (AdjoinRoot.of G), constCoeff_of hG hdeg]
@@ -197,20 +197,20 @@ noncomputable def retraction (hdeg : 0 < G.natDegree) (hker : RingHom.ker f ^ 2 
     change constCoeff hG 0 = 0
     exact map_zero _
   map_add' d e := by
-    change constCoeff hG (d.1.1 + e.1.1) = _
+    change constCoeff hG (d.val.1 + e.val.1) = _
     exact map_add _ _ _
   map_mul' d e := by
-    change constCoeff hG (d.1.1 * e.1.1) =
-      constCoeff hG d.1.1 * constCoeff hG e.1.1
-    set x := d.1.1
-    set y := e.1.1
+    change constCoeff hG (d.val.1 * e.val.1) =
+      constCoeff hG d.val.1 * constCoeff hG e.val.1
+    set x := d.val.1
+    set y := e.val.1
     set a := constCoeff hG x
     set b := constCoeff hG y
     have hjx : extMap f (x - AdjoinRoot.of G a) = 0 := by
-      have hd : extMap f d.1.1 = algebraMap A _ d.1.2 := d.2
+      have hd : extMap f d.val.1 = algebraMap A _ d.val.2 := d.property
       rw [map_sub, extMap_of, hd, f_constCoeff_fst f hG hdeg d]; exact sub_self _
     have hjy : extMap f (y - AdjoinRoot.of G b) = 0 := by
-      have he : extMap f e.1.1 = algebraMap A _ e.1.2 := e.2
+      have he : extMap f e.val.1 = algebraMap A _ e.val.2 := e.property
       rw [map_sub, extMap_of, he, f_constCoeff_fst f hG hdeg e]; exact sub_self _
     have hcx : constCoeff hG (x - AdjoinRoot.of G a) = 0 := by
       rw [map_sub, constCoeff_of hG hdeg, sub_self]
@@ -229,7 +229,7 @@ noncomputable def retraction (hdeg : 0 < G.natDegree) (hker : RingHom.ker f ^ 2 
 of `d`. -/
 theorem retraction_apply (hdeg : 0 < G.natDegree) (hker : RingHom.ker f ^ 2 = ⊥)
     (d : ↥(Pullback f (G := G))) :
-    retraction f hG hdeg hker d = constCoeff hG d.1.1 := rfl
+    retraction f hG hdeg hker d = constCoeff hG d.val.1 := rfl
 
 /-- `ρ` is a retraction of `B → B' ×_{A'} A`. -/
 theorem retraction_comp_toPullback (hdeg : 0 < G.natDegree) (hker : RingHom.ker f ^ 2 = ⊥) :

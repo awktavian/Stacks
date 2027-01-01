@@ -128,9 +128,9 @@ private lemma eq_zero_and_eq_zero_of_comp_eq_comp_of_isColimit_binaryCofan {l : 
     (hL : IsColimit (BinaryCofan.mk l r)) {f : T ⟶ X} {g : T ⟶ Y} (h : f ≫ l = g ≫ r) :
     f = 0 ∧ g = 0 := by
   obtain ⟨p, hlp, hrp⟩ : ∃ p : Z ⟶ X, l ≫ p = 𝟙 X ∧ r ≫ p = 0 :=
-    ⟨_, (BinaryCofan.IsColimit.desc' hL (𝟙 X) 0).2⟩
+    ⟨_, (BinaryCofan.IsColimit.desc' hL (𝟙 X) 0).property⟩
   obtain ⟨q, hlq, hrq⟩ : ∃ q : Z ⟶ Y, l ≫ q = 0 ∧ r ≫ q = 𝟙 Y :=
-    ⟨_, (BinaryCofan.IsColimit.desc' hL 0 (𝟙 Y)).2⟩
+    ⟨_, (BinaryCofan.IsColimit.desc' hL 0 (𝟙 Y)).property⟩
   exact ⟨by simpa [hlp, hrp] using h =≫ p, by simpa [hlq, hrq] using (h =≫ q).symm⟩
 
 end ZeroMorphisms

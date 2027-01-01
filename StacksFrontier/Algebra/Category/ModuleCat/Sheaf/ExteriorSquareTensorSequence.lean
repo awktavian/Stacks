@@ -86,8 +86,9 @@ change along the germ maps.
 
 ## Implementation notes
 
-**Why the range computation is cheap.** `StacksFrontier.LinearAlgebra.TensorAlgebra.SymmetricQuotient`
-already computes the kernel of `Tᵏ(M) ⟶ Symᵏ(M)` as the degree-`k` relator submodule
+**Why the range computation is cheap.**
+`StacksFrontier.LinearAlgebra.TensorAlgebra.SymmetricQuotient` already computes the kernel of
+`Tᵏ(M) ⟶ Symᵏ(M)` as the degree-`k` relator submodule
 `TensorAlgebra.relDeg k`, the sum over the `k - 1` adjacent slot pairs of
 `Tⁱ · commSub · Tʲ`. In degree two there is one slot pair and the outer factors are `T⁰ = 1`, so
 `relDeg 2` is the commutator submodule `TensorAlgebra.commSub` itself, which is by definition the
@@ -159,7 +160,7 @@ private theorem fin_two_ne_cases :
     ∀ i j : Fin 2, i ≠ j → (i = 0 ∧ j = 1) ∨ (i = 1 ∧ j = 0) := by decide
 
 /-- The commutator bilinear map, read as a multilinear map on `Fin 2`-indexed families. -/
-def commMultilinear : MultilinearMap R (fun _ : Fin 2 => M) (gradedPiece R 2 M) where
+def commMultilinear : (Fin 2 → M) →ₘₗ[R] gradedPiece R 2 M where
   toFun v := commBilin (v 0) (v 1)
   map_update_add' v i x y := by
     rcases fin_two_eq_zero_or_one i with rfl | rfl <;>
@@ -168,7 +169,8 @@ def commMultilinear : MultilinearMap R (fun _ : Fin 2 => M) (gradedPiece R 2 M) 
   map_update_smul' v i c x := by
     rcases fin_two_eq_zero_or_one i with rfl | rfl <;>
       simp only [Function.update_self, Function.update_of_ne Fin.zero_ne_one'.symm,
-        Function.update_of_ne (Fin.zero_ne_one' (n := 1)), map_smul, LinearMap.smul_apply]
+        Function.update_of_ne (Fin.zero_ne_one' (n := 1)), map_smul, LinearMap.smul_apply,
+        RingHom.id_apply]
 
 /-- `commMultilinear` evaluated at `v` is the commutator of `v 0` and `v 1`. -/
 @[simp]
@@ -258,7 +260,7 @@ theorem range_extTwoToTensor :
   · rintro _ ⟨z, rfl⟩
     exact symQuot_extTwoToTensor z
   · have ht' : (t : TensorAlgebra R M) ∈ relDeg (R := R) (M := M) 2 :=
-      mem_relDeg_of_mem_symSub ((symQuot_eq_zero_iff 2 t).1 ht) t.2
+      mem_relDeg_of_mem_symSub ((symQuot_eq_zero_iff 2 t).1 ht) t.property
     have hle : commSub R M ≤
         Submodule.map (gradedPiece R 2 M).subtype
           (LinearMap.range (extTwoToTensor (R := R) (M := M))) := by
@@ -370,20 +372,20 @@ theorem tensorTwoCoord_extTwoToTensor_ιMulti_family (b : Module.Basis κ R M)
           rw [← hB, ← hA]
           exact ht
         exact absurd (h1.trans hs) (lt_irrefl _)
-      rw [if_neg hB, mul_zero]
-    · rw [if_neg hA, zero_mul]
+      rw [ite_eq_right hB, mul_zero]
+    · rw [ite_eq_right hA, zero_mul]
   rw [hcross, sub_zero]
   by_cases hst : t = s
   · subst hst
-    rw [if_pos rfl, if_pos rfl, if_pos rfl, mul_one]
-  · rw [if_neg hst]
+    rw [ite_eq_left rfl, ite_eq_left rfl, ite_eq_left rfl, mul_one]
+  · rw [ite_eq_right hst]
     by_cases h0 : Set.powersetCard.ofFinEmbEquiv.symm t 0 =
         Set.powersetCard.ofFinEmbEquiv.symm s 0
     · have h1 : Set.powersetCard.ofFinEmbEquiv.symm t 1 ≠
           Set.powersetCard.ofFinEmbEquiv.symm s 1 := fun h1 =>
         hst (eq_of_ofFinEmbEquiv_symm_eq h0 h1)
-      rw [if_neg h1, mul_zero]
-    · rw [if_neg h0, zero_mul]
+      rw [ite_eq_right h1, mul_zero]
+    · rw [ite_eq_right h0, zero_mul]
 
 /-- The images under the antisymmetriser of the basis wedges `bᵢ ∧ bⱼ`, `i < j`, of `⋀²(M)` are
 linearly independent in `T²(M)`. -/
@@ -394,8 +396,9 @@ theorem linearIndependent_extTwoToTensor_ιMulti_family (b : Module.Basis κ R M
   refine LinearIndependent.of_pairwise_dual_eq_zero_one _
     (fun s => tensorTwoCoord b (Set.powersetCard.ofFinEmbEquiv.symm s 0)
       (Set.powersetCard.ofFinEmbEquiv.symm s 1)) (fun s t hst => ?_) fun s => ?_
-  · exact (tensorTwoCoord_extTwoToTensor_ιMulti_family b s t).trans (if_neg (Ne.symm hst))
-  · exact (tensorTwoCoord_extTwoToTensor_ιMulti_family b s s).trans (if_pos rfl)
+  · exact (tensorTwoCoord_extTwoToTensor_ιMulti_family b s t).trans
+      (ite_eq_right (Ne.symm hst))
+  · exact (tensorTwoCoord_extTwoToTensor_ιMulti_family b s s).trans (ite_eq_left rfl)
 
 /-- **The antisymmetriser is injective on a module with a basis indexed by a linearly ordered
 type.** -/
@@ -433,8 +436,7 @@ quotient map `T²(M) ⟶ ⋀²(M)`: both carry a product `x ⊗ y` of degree-one
 `x ⊗ y - y ⊗ x`. -/
 theorem extTwoToTensor_extQuot (t : gradedPiece R 2 M) :
     extTwoToTensor (extQuot 2 t) = altTwo t := by
-  refine two_ext (p := fun t => extTwoToTensor (extQuot 2 t) = altTwo t) ?_ ?_ ?_ t
-  · rw [map_zero, map_zero, map_zero]
+  refine two_ext (p := fun t => extTwoToTensor (extQuot 2 t) = altTwo t) ?_ ?_ t
   · intro a b ha hb
     rw [map_add, map_add, map_add, ha, hb]
   · intro x y

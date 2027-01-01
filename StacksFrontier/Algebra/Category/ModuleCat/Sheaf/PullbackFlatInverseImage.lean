@@ -304,7 +304,7 @@ namespace Stacks.Sheaves.RingedToposModules
 
 open Stacks.Sheaves.ToposPullback Stacks.Sheaves.RelationSheaf
 
-variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
+variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w'}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
   [X.J.HasSheafCompose (forget RingCat.{w})]
@@ -369,7 +369,7 @@ namespace Stacks.Sheaves.RingedToposModules
 
 section Derived
 
-variable {X : RingedTopos.{v, u, max u v}} {Y : RingedTopos.{v', u', max u' v'}}
+variable {X : RingedSite.{u, v, max u v}} {Y : RingedSite.{u', v', max u' v'}}
   (f : RingedToposHom X Y)
   (G : _root_.SheafOfModules.{max u' v'} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O))
 

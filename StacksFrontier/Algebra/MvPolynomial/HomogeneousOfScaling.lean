@@ -89,7 +89,7 @@ theorem isHomogeneous_of_eval_intCast_mul [Finite σ] {P : MvPolynomial σ ℚ} 
       intro m
       simp [hQ m]
     by_cases hdT : d ∈ range (T + 1)
-    · have hc := congrArg (fun F => Polynomial.coeff F d) hQ0
+    · have hc := congrArg (fun F : Polynomial ℚ => F.coeff d) hQ0
       simp only [Q, Polynomial.coeff_sub, Polynomial.finsetSum_coeff, Polynomial.coeff_C_mul,
         Polynomial.coeff_X_pow, Polynomial.coeff_zero] at hc
       rw [sum_eq_single d (fun e _ he => by simp [Ne.symm he]) (fun h' => absurd hdT h'),

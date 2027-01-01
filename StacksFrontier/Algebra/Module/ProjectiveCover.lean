@@ -160,7 +160,7 @@ lemma exists_projectiveCover_of_finite
     have hred : qsl (f p) = ∑ i, σ (p i) • b i := by
       rw [Fintype.linearCombination_apply, map_sum]
       exact Finset.sum_congr rfl fun i _ => (qsl.map_smulₛₗ (p i) (x i)).trans (by rw [hx])
-    simp [hred, Finsupp.single_apply, Finset.sum_ite_eq']
+    rw [hred, b.repr_sum_self]
   have hf_range : f.range = ⊤ := by
     refine (IsLocalRing.map_mkQ_eq_top (N := f.range)).mp (top_unique fun y _ => ?_)
     choose p hp using fun i => Ideal.Quotient.mk_surjective (I := I) (b.repr y i)

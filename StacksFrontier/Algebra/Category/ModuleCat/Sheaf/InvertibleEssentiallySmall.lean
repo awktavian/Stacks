@@ -374,7 +374,7 @@ theorem exists_cover_injective_finFree
   have hS : S ∈ J U := by
     rw [hSdef]
     exact Presheaf.imageSieve_mem J ((PresheafOfModules.toPresheaf _).map ψ) _
-  refine ⟨Σ W : C, {g : W ⟶ U // S.arrows g}, fun i => i.1, fun i => i.2.1, ?_, ?_⟩
+  refine ⟨Σ W : C, {g : W ⟶ U // S.arrows g}, fun i => i.1, fun i => i.2.val, ?_, ?_⟩
   · refine J.superset_covering ?_ hS
     intro W g hg
     exact ⟨W, 𝟙 W, g,

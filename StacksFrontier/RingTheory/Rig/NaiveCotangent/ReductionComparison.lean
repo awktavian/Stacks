@@ -270,7 +270,7 @@ public theorem surjective_cotangentMap_reductionHom [IsNoetherianRing A] (n : �
     Function.Surjective (Algebra.Extension.Cotangent.map (P.reductionHom n)) := by
   intro x
   obtain ⟨g', rfl⟩ := Algebra.Extension.Cotangent.mk_surjective x
-  obtain ⟨g, hg, hgy⟩ := P.exists_preimage_reductionGenerators_ker n _ g'.2
+  obtain ⟨g, hg, hgy⟩ := P.exists_preimage_reductionGenerators_ker n _ g'.property
   refine ⟨Algebra.Extension.Cotangent.mk ⟨g, hg⟩, ?_⟩
   rw [Algebra.Extension.Cotangent.map_mk]
   congr 1
@@ -316,7 +316,7 @@ public theorem ker_cotangentMap_reductionHom [IsNoetherianRing A] (n : ℕ) :
   have hzJ : z ∈ P.extension.ker := by
     have hsub : z = (g : P.extension.Ring) - y := by rw [← hyz, add_sub_cancel_left]
     rw [hsub]
-    exact Ideal.sub_mem _ g.2 hyJ
+    exact Ideal.sub_mem _ g.property hyJ
   have hsplit : Algebra.Extension.Cotangent.mk g
       = Algebra.Extension.Cotangent.mk (⟨y, hyJ⟩ : P.extension.ker)
         + Algebra.Extension.Cotangent.mk (⟨z, hzJ⟩ : P.extension.ker) := by

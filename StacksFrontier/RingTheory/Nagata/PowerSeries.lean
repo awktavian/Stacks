@@ -51,7 +51,7 @@ development records, and they are proved here as private helpers.
   source applies only to `R'`).
 
 * `span_X_eq_ker_constantCoeff`: `(X) = ker (constantCoeff)` in `R⟦X⟧`, whence
-  `R⟦X⟧ ⧸ (X) ≃+* R`. Mathlib proves this equality inside `PowerSeries.span_X_isPrime` without
+  `R⟦X⟧ ⧸ (X) ≃+* R`. Mathlib proves this equality inside `PowerSeries.prime_X` without
   naming it; here it identifies the quotient that Tate's theorem is applied to, in
   `isJapaneseRing_powerSeries`.
 
@@ -112,10 +112,11 @@ private theorem module_finite_integralClosure_of_isIntegral {R S L : Type*} [Com
     Module.Finite S (integralClosure S L) := by
   have : Module.Finite R ↥(integralClosure S L) :=
     Module.Finite.of_surjective
-      ({ toFun := fun z : ↥(integralClosure R L) => (⟨z, z.2.tower_top⟩ : ↥(integralClosure S L))
+      ({ toFun := fun z : ↥(integralClosure R L) =>
+           (⟨z, z.property.tower_top⟩ : ↥(integralClosure S L))
          map_add' := fun _ _ => rfl
          map_smul' := fun _ _ => rfl } : ↥(integralClosure R L) →ₗ[R] ↥(integralClosure S L))
-      fun z => ⟨⟨z, isIntegral_trans (z : L) z.2⟩, rfl⟩
+      fun z => ⟨⟨z, isIntegral_trans (z : L) z.property⟩, rfl⟩
   exact Module.Finite.of_restrictScalars_finite R S _
 
 /-- N-2 passes from a domain `R` to a domain `S` that is integral over `R` and has the same
@@ -138,7 +139,7 @@ private theorem isJapaneseRing_of_isIntegral {R S : Type u} [CommRing R] [IsDoma
     (isN2_apply_of_isFractionRing R (fun L _ _ _ _ _ => hR.finite L) (FractionRing S) L)
 
 /-- The ideal `(X)` of `R⟦X⟧` is the kernel of `constantCoeff`. Mathlib proves this inside
-`PowerSeries.span_X_isPrime` without naming it. -/
+`PowerSeries.prime_X` without naming it. -/
 private theorem span_X_eq_ker_constantCoeff {R : Type*} [CommRing R] :
     Ideal.span {(X : R⟦X⟧)} = RingHom.ker (constantCoeff (R := R)) := by
   ext f
@@ -150,7 +151,7 @@ with quotient `R`, and `R⟦X⟧` is `X`-adically complete. -/
 @[ega "0 23.1.3" "A = R[[T]], x = T"]
 private theorem isJapaneseRing_powerSeries {R : Type u} [CommRing R] [IsDomain R]
     [IsNoetherianRing R] [IsIntegrallyClosed R] (hR : IsJapaneseRing R) : IsJapaneseRing R⟦X⟧ :=
-  have : (Ideal.span {(X : R⟦X⟧)}).IsPrime := span_X_isPrime
+  have : (Ideal.span {(X : R⟦X⟧)}).IsPrime := Ideal.isPrime_span_singleton_of_prime prime_X
   IsJapaneseRing.of_quotient_span_singleton X (IsJapaneseRing.of_ringEquiv
     ((Ideal.quotEquivOfEq span_X_eq_ker_constantCoeff).trans
       (RingHom.quotientKerEquivOfSurjective constantCoeff_surj)).symm hR)

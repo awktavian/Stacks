@@ -158,11 +158,11 @@ noncomputable def localFiniteFreeSummandCover
       X := fun k => k.2.1
       coversTop := fun W =>
         J.superset_covering (fun V g hg => ⟨⟨W, V, g, hg⟩, ⟨𝟙 V⟩⟩) (hS W)
-      I := fun k => (hret k.1 k.2.1 k.2.2.1 k.2.2.2).choose
+      I := fun k => (hret k.1 k.2.1 k.2.2.val k.2.2.property).choose
       fintypeI := fun k =>
-        @Fintype.ofFinite _ (hret k.1 k.2.1 k.2.2.1 k.2.2.2).choose_spec.1
+        @Fintype.ofFinite _ (hret k.1 k.2.1 k.2.2.val k.2.2.property).choose_spec.1
       decEqI := fun _ => Classical.decEq _
-      retract := fun k => (hret k.1 k.2.1 k.2.2.1 k.2.2.2).choose_spec.2.some }
+      retract := fun k => (hret k.1 k.2.1 k.2.2.val k.2.2.property).choose_spec.2.some }
 
 /-- **The per-object hypothesis of Stacks 0FNY produces a single family of objects covering the
 final object on which `F` is a retract of a finite free sheaf of modules.** This is the passage

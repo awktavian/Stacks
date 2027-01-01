@@ -89,13 +89,13 @@ private theorem flatDiv_smooth :
 private noncomputable def flatSection :
     (smoothSheafCommRing (modelWithCornersSelf ℝ ℝ)
       (modelWithCornersSelf ℝ ℝ) ℝ ℝ).presheaf.obj (op ⊤) :=
-  ⟨fun x => expNegInvGlue (x.1 ^ 2), by
-    exact flat_smooth.contMDiff.comp contMDiff_subtype_val⟩
+  ⟨fun x => expNegInvGlue (x.val ^ 2), by
+    exact flat_smooth.contMDiff.comp contMDiff_subtypeVal⟩
 
 private noncomputable def coordSection :
     (smoothSheafCommRing (modelWithCornersSelf ℝ ℝ)
       (modelWithCornersSelf ℝ ℝ) ℝ ℝ).presheaf.obj (op ⊤) :=
-  ⟨fun x => x.1, by exact contMDiff_subtype_val⟩
+  ⟨fun x => x.val, by exact contMDiff_subtypeVal⟩
 
 private theorem smooth_germ_decomposition (r : smoothRingStalk) :
     ∃ q : smoothRingStalk,
@@ -114,8 +114,8 @@ private theorem smooth_germ_decomposition (r : smoothRingStalk) :
         smoothRingSheaf.presheaf.map iWtop.op coordSection * q := by
     apply ContMDiffMap.ext
     intro x
-    change g ⟨x.1, hWU x.2⟩ =
-      g ⟨0, h0U⟩ + x.1 * q x
+    change g ⟨x.val, hWU x.property⟩ =
+      g ⟨0, h0U⟩ + x.val * q x
     exact hq x
   have hstalk := congrArg
     (fun s : smoothRingSheaf.presheaf.obj (op W) =>
@@ -196,9 +196,9 @@ private theorem polynomial_divisibility_reflects
 private noncomputable def flatDivSection :
     (smoothSheafCommRing (modelWithCornersSelf ℝ ℝ)
       (modelWithCornersSelf ℝ ℝ) ℝ ℝ).presheaf.obj (op ⊤) :=
-  ⟨fun x => x.1 * ((Polynomial.X : Polynomial ℝ).eval ((x.1 ^ 2)⁻¹) *
-      expNegInvGlue (x.1 ^ 2)),
-    by exact flatDiv_smooth.contMDiff.comp contMDiff_subtype_val⟩
+  ⟨fun x => x.val * ((Polynomial.X : Polynomial ℝ).eval ((x.val ^ 2)⁻¹) *
+      expNegInvGlue (x.val ^ 2)),
+    by exact flatDiv_smooth.contMDiff.comp contMDiff_subtypeVal⟩
 
 private theorem flatSection_apply (x : ℝ) :
     flatSection ⟨x, Set.mem_univ x⟩ =
@@ -231,9 +231,9 @@ private theorem flatPower_smooth (n : ℕ) :
 private def flatPowerSection (n : ℕ) :
     (smoothSheafCommRing (modelWithCornersSelf ℝ ℝ)
       (modelWithCornersSelf ℝ ℝ) ℝ ℝ).presheaf.obj (op ⊤) :=
-  ⟨fun x => x.1 ^ n * ((Polynomial.X ^ n : Polynomial ℝ).eval ((x.1 ^ 2)⁻¹) *
-      expNegInvGlue (x.1 ^ 2)),
-    by exact (flatPower_smooth n).contMDiff.comp contMDiff_subtype_val⟩
+  ⟨fun x => x.val ^ n * ((Polynomial.X ^ n : Polynomial ℝ).eval ((x.val ^ 2)⁻¹) *
+      expNegInvGlue (x.val ^ 2)),
+    by exact (flatPower_smooth n).contMDiff.comp contMDiff_subtypeVal⟩
 
 private theorem flatPowerSection_apply (n : ℕ) (x : ℝ) :
     flatPowerSection n ⟨x, Set.mem_univ x⟩ =
@@ -251,13 +251,13 @@ private theorem coord_pow_mul_flatPower (n : ℕ) :
     coordSection ^ n * flatPowerSection n = flatSection := by
   apply ContMDiffMap.ext
   intro x
-  change x.1 ^ n * flatPowerSection n x = flatSection x
-  have hp := flatPowerSection_apply n x.1
-  have hf := flatSection_apply x.1
+  change x.val ^ n * flatPowerSection n x = flatSection x
+  have hp := flatPowerSection_apply n x.val
+  have hf := flatSection_apply x.val
   change flatPowerSection n x = _ at hp
   change flatSection x = _ at hf
   rw [hp, hf]
-  by_cases hx : x.1 = 0
+  by_cases hx : x.val = 0
   · simp [hx]
   · simp [hx]
     field_simp
@@ -266,13 +266,13 @@ private theorem coord_pow_mul_flatPower_succ (n : ℕ) :
     coordSection ^ n * flatPowerSection (n + 1) = flatDivSection := by
   apply ContMDiffMap.ext
   intro x
-  change x.1 ^ n * flatPowerSection (n + 1) x = flatDivSection x
-  have hp := flatPowerSection_apply (n + 1) x.1
-  have hf := flatDivSection_apply x.1
+  change x.val ^ n * flatPowerSection (n + 1) x = flatDivSection x
+  have hp := flatPowerSection_apply (n + 1) x.val
+  have hf := flatDivSection_apply x.val
   change flatPowerSection (n + 1) x = _ at hp
   change flatDivSection x = _ at hf
   rw [hp, hf]
-  by_cases hx : x.1 = 0
+  by_cases hx : x.val = 0
   · simp [hx]
   · simp [hx, pow_succ, div_eq_mul_inv, mul_assoc, mul_comm]
     field_simp
@@ -326,12 +326,12 @@ private theorem coord_mul_flatDiv :
     coordSection * flatDivSection = flatSection := by
   apply ContMDiffMap.ext
   intro x
-  change x.1 * (x.1 * ((Polynomial.X : Polynomial ℝ).eval ((x.1 ^ 2)⁻¹) *
-    expNegInvGlue (x.1 ^ 2))) = expNegInvGlue (x.1 ^ 2)
-  by_cases hx : x.1 = 0
+  change x.val * (x.val * ((Polynomial.X : Polynomial ℝ).eval ((x.val ^ 2)⁻¹) *
+    expNegInvGlue (x.val ^ 2))) = expNegInvGlue (x.val ^ 2)
+  by_cases hx : x.val = 0
   · simp [hx]
   · simp only [Polynomial.eval_X]
-    have hx2 : x.1 ^ 2 ≠ 0 := pow_ne_zero 2 hx
+    have hx2 : x.val ^ 2 ≠ 0 := pow_ne_zero 2 hx
     field_simp
 
 private theorem eval_coord_germ :
@@ -436,7 +436,7 @@ private theorem torsion_tensor_map_not_injective
     (hz : TensorProduct.mk R M C m 1 = 0) :
     ¬ Function.Injective
       (fun x : {x : M // ∃ n : ℕ, f ^ n • x = 0} ↦
-        TensorProduct.mk R M C x.1 1) := by
+        TensorProduct.mk R M C x.val 1) := by
   intro hinj
   let x : {x : M // ∃ n : ℕ, f ^ n • x = 0} := ⟨m, ht⟩
   let z : {x : M // ∃ n : ℕ, f ^ n • x = 0} := ⟨0, ⟨0, by simp⟩⟩
@@ -744,7 +744,7 @@ public theorem exists_non_glueable_module_over_smooth_germ_ring :
                 algebraMap R C r * c) ∧
           ¬ Function.Injective
             (fun x : {x : M // ∃ n : ℕ, f ^ n • x = 0} ↦
-              TensorProduct.mk R M C x.1 1)) := by
+              TensorProduct.mk R M C x.val 1)) := by
   refine ⟨coordSection, flatSection, flatDivSection, ?_, ?_, ?_, ?_⟩
   · intro x
     rfl

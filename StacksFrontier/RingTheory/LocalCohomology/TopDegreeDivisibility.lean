@@ -115,7 +115,7 @@ private theorem surjective_smul_localCohomologyModule_of_vanishing
     (Submodule.mem_smul_pointwise_iff_exists _ _ _).2 ⟨x, trivial, rfl⟩
   let mN : V →ₗ[A] N := m.codRestrict N hmem
   have hmNsurj : Function.Surjective mN := fun y ↦ by
-    obtain ⟨x, -, hx⟩ := (Submodule.mem_smul_pointwise_iff_exists _ _ _).1 y.2
+    obtain ⟨x, -, hx⟩ := (Submodule.mem_smul_pointwise_iff_exists _ _ _).1 y.property
     exact ⟨x, Subtype.ext hx⟩
   -- `0 → fM → M → M/fM → 0`
   let S₁ : ShortComplex (ModuleCat.{max u v} A) :=

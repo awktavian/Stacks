@@ -345,7 +345,7 @@ lemma pick_max_val (κ : Type u) [Field κ] (A : ValuationSubring κ) (m : ℕ)
     rintro h
     simp [h] at hlt
   have hpos : (0 : A.ValueGroup) < A.valuation (lam i) := by
-    rw [zero_lt_iff]; simpa using hne0
+    rw [pos_iff_ne_zero]; simpa using hne0
   refine ⟨i, hi, hne0, ?_, ?_⟩
   · rw [← ValuationSubring.valuation_le_one_iff, map_inv₀, inv_le_one₀ hpos]
     exact hlt.le

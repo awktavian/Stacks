@@ -62,7 +62,7 @@ theorem tensorProduct_of_flat [IsNoetherianRing A] [Module.Flat A C]
     intro f
     obtain ⟨f', hf'⟩ := hI 𝔞 f
     refine ⟨f'.baseChange C, ?_⟩
-    have hcomp : f' ∘ₗ 𝔞.subtype = f := LinearMap.ext fun x => hf' x x.2
+    have hcomp : f' ∘ₗ 𝔞.subtype = f := LinearMap.ext fun x => hf' x x.property
     change (f'.baseChange C) ∘ₗ (𝔞.subtype.baseChange C) = f.baseChange C
     rw [← LinearMap.baseChange_comp, hcomp]
   obtain ⟨H, hH⟩ := hG

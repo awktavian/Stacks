@@ -270,7 +270,7 @@ theorem Stacks.Flatness.Stratification.exists_prime_tensorProduct_quotient
       (p := ⟨r, inferInstance⟩) (⟨q, inferInstance⟩ : PrimeSpectrum B) rfl
   obtain ⟨t, ht⟩ := (PrimeSpectrum.nontrivial_iff_mem_rangeComap
     (S := B ⊗[A] (C ⧸ I)) (⟨q, inferInstance⟩ : PrimeSpectrum B)).mp inferInstance
-  exact ⟨t.asIdeal, t.2, congrArg PrimeSpectrum.asIdeal ht⟩
+  exact ⟨t.asIdeal, t.isPrime, congrArg PrimeSpectrum.asIdeal ht⟩
 
 /-- Compatible primes lift to a pushout, with the lifted prime containing the image of the
 prescribed ideal of the other factor. -/
@@ -492,7 +492,8 @@ private theorem Module.isTorsionBySet_quotient_map_smul_top
       M ⧸ A.map (algebraMap R S) • (⊤ : Submodule S M)) = 0
     refine (Submodule.Quotient.mk_eq_zero _).mpr ?_
     rw [← IsScalarTower.algebraMap_smul S (r : R) m]
-    exact Submodule.smul_mem_smul (Ideal.mem_map_of_mem (algebraMap R S) r.2) Submodule.mem_top
+    exact Submodule.smul_mem_smul (Ideal.mem_map_of_mem (algebraMap R S)
+        r.property) Submodule.mem_top
 
 /-- A localization of the quotient of an `S`-module by `I • M` is killed by `I`. -/
 private theorem Module.isTorsionBySet_localizedModule_quotient_map_smul_top
@@ -577,7 +578,7 @@ theorem Module.flat_localizedModule_atPrime_of_flat_quotient_pow
               (show (r : R) • m ∈ K by
                 rw [← IsScalarTower.algebraMap_smul S (r : R) m]
                 exact Submodule.smul_mem_smul
-                  (Ideal.mem_map_of_mem (algebraMap R S) r.2) Submodule.mem_top)
+                  (Ideal.mem_map_of_mem (algebraMap R S) r.property) Submodule.mem_top)
         let N := LocalizedModule q.primeCompl Q
         let hN : Module.IsTorsionBySet R N ((I ^ (n + 1) : Ideal R) : Set R) := by
           intro z r
@@ -620,7 +621,7 @@ theorem Module.flat_localizedModule_atPrime_of_flat_quotient_pow
     { map_units := fun s => by
         have hs : IsUnit (s : B) := by
           by_contra hs
-          exact s.2 ((IsLocalRing.mem_maximalIdeal (s : B)).2 (mem_nonunits_iff.mpr hs))
+          exact s.property ((IsLocalRing.mem_maximalIdeal (s : B)).2 (mem_nonunits_iff.mpr hs))
         exact hs.map _
       surj := fun z => ⟨(z, 1), one_smul B z⟩
       exists_of_eq := fun h => ⟨1, by simpa using h⟩ }
@@ -649,13 +650,14 @@ private theorem exists_finset_away_flat_of_isOpen_comap
   let V := PrimeSpectrum.zeroLocus (J : Set B)
   have hV : IsCompact V := (PrimeSpectrum.isClosed_zeroLocus (J : Set B)).isCompact
   have hlocal : ∀ q : V, ∃ g : A,
-      PrimeSpectrum.comap f q.1 ∈ PrimeSpectrum.basicOpen g ∧
+      PrimeSpectrum.comap f q.val ∈ PrimeSpectrum.basicOpen g ∧
       (PrimeSpectrum.basicOpen g : Set (PrimeSpectrum A)) ⊆
         {p | Module.Flat R (LocalizedModule.AtPrime p.asIdeal N)} := by
     intro q
     obtain ⟨_, ⟨g, rfl⟩, hqg, hg⟩ :=
       PrimeSpectrum.isTopologicalBasis_basic_opens.isOpen_iff.mp hopen
-        (PrimeSpectrum.comap f q.1) (hflat q.1 ((PrimeSpectrum.mem_zeroLocus q.1 J).mp q.2))
+        (PrimeSpectrum.comap f q.val) (hflat q.val
+            ((PrimeSpectrum.mem_zeroLocus q.val J).mp q.property))
     exact ⟨g, hqg, hg⟩
   choose g hgmem hgsub using hlocal
   obtain ⟨T, hT⟩ := hV.elim_finite_subcover
@@ -695,7 +697,6 @@ private theorem exists_rep_common_stage
   have hij e : i e ≤ j := hj (i e) (Finset.mem_image.mpr ⟨e, Finset.mem_univ e, rfl⟩)
   exact ⟨j, fun e => f (hij e) (y e), fun e => (hc.comp (hij e) (y e)).trans (hy e)⟩
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Reading the flatness condition of `Module.IsFlatAtPrimesOver` one layer down a
 localization.** The flatness condition at a prime `q` of `S ⊗[R] A` is flatness of the
 corresponding module over `C ⊗[R] A` at the contraction of `q`, when `S` is a localization of `C`
@@ -755,14 +756,14 @@ theorem Module.flat_localizedModule_atPrime_comap_tensor_iff
 the ideal spanned by `G`, when the two maps agree along the family. -/
 private theorem Ideal.map_span_range_eq_map_span_finset
     {X Y Z : Type*} [CommRing X] [CommRing Y] [CommRing Z]
-    (φ : X →+* Z) (ψ : Y →+* Z) (G : Finset Y) (v : G → X) (h : ∀ a, ψ a.1 = φ (v a)) :
+    (φ : X →+* Z) (ψ : Y →+* Z) (G : Finset Y) (v : G → X) (h : ∀ a, ψ a.val = φ (v a)) :
     Ideal.map φ (Ideal.span (Set.range v)) = Ideal.map ψ (Ideal.span (G : Set Y)) := by
   rw [Ideal.map_span, Ideal.map_span, ← Set.range_comp']
   congr 1
   ext z
   constructor
   · rintro ⟨a, rfl⟩
-    exact ⟨a.1, a.2, h a⟩
+    exact ⟨a.val, a.property, h a⟩
   · rintro ⟨a, ha, rfl⟩
     exact ⟨⟨a, ha⟩, (h ⟨a, ha⟩).symm⟩
 
@@ -779,7 +780,6 @@ private theorem Ideal.exists_apply_notMem_of_sup_map_span_eq_top
     exact h' a
   exact hq.ne_top (top_unique (h ▸ sup_le hJ hK))
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Flatness on the contracted primes of a compatible closed subset descends to one stage of an
 elementwise directed colimit, for a finitely presented algebra `C` and a finitely presented
 `C`-module `N`. -/
@@ -821,12 +821,12 @@ private theorem exists_stage_flat_localizedModule_atPrime_comap
     (⨆ i, Ideal.map (σ i).toRingHom (J i))
     (Module.isOpen_setOf_flat_localizedModule_atPrime (R := L)
       (S := C ⊗[R] L) (M := (C ⊗[R] L) ⊗[C] N)) hflat
-  obtain ⟨i₀, y, hy⟩ := exists_rep_common_stage (hc.tensorLeft C) (fun a : G => a.1)
+  obtain ⟨i₀, y, hy⟩ := exists_rep_common_stage (hc.tensorLeft C) (fun a : G => a.val)
   let K : Ideal (B i₀) := Ideal.span (Set.range (fun a => τ i₀ (y a)))
   have hmap : Ideal.map (σ i₀).toRingHom K =
       Ideal.map τ'.toRingHom (Ideal.span (G : Set (C ⊗[R] L))) :=
     Ideal.map_span_range_eq_map_span_finset _ _ G (fun a => τ i₀ (y a)) fun a => by
-      change τ' a.1 = σ i₀ (τ i₀ (y a))
+      change τ' a.val = σ i₀ (τ i₀ (y a))
       rw [hτ', hy]
   obtain ⟨j, hij, hjcover⟩ := Ideal.exists_ge_sup_map_eq_top hB J hJ i₀ K
     (by rwa [hmap])
@@ -839,7 +839,7 @@ private theorem exists_stage_flat_localizedModule_atPrime_comap
       (Algebra.TensorProduct.map (AlgHom.id R C) (ρ i₀) (y a))
         ((C ⊗[R] L) ⊗[C] N))
     rw [hy]
-    exact hGflat a.1 a.2
+    exact hGflat a.val a.property
   choose k hik hk using hdesc
   obtain ⟨l, hl⟩ := (insert j (Finset.univ.image k)).exists_le
   have hjl : j ≤ l := hl j (Finset.mem_insert_self _ _)
@@ -919,7 +919,6 @@ private theorem Ideal.iSup_map_tensorProduct_map_sup
   congr 1
   simp only [Ideal.map_map, map_id_comp_includeLeftRingHom, iSup_const]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The flatness condition over an elementwise directed colimit of `R`-algebras is already
 witnessed at one stage, for a source algebra `R → S` which is essentially of finite
 presentation. -/
@@ -1032,7 +1031,6 @@ private theorem isDirectedColimit_of_isColimit_mapCocone
   change (F.map f).hom z = (F.map f).hom 0 at hf
   simpa only [map_zero] using hf
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Stacks Tag 05LT.** Let `R → S` be essentially of finite presentation, let `J ⊆ S` be an
 ideal and let `M` be a finitely presented `S`-module. Let `F` be a filtered system of
 `R`-algebras whose colimit cocone `c` is preserved by the forgetful functor to types, and let

@@ -144,7 +144,7 @@ theorem isIntegrallyClosed_pi_iff {ι : Type*} [Finite ι] (A : ι → Type*)
 private theorem mem_of_algebraMap_atPrime_eq_zero {R : Type*} [CommRing R] (p : Ideal R)
     [p.IsPrime] {r : R} (h : algebraMap R (Localization.AtPrime p) r = 0) : r ∈ p := by
   obtain ⟨s, hs⟩ := (algebraMap_eq_zero_iff_atPrime R p r).mp h
-  exact mem_prime_of_smul_eq_zero R p r s (Ideal.mem_primeCompl_iff.mp s.2) hs
+  exact mem_prime_of_smul_eq_zero R p r s (Ideal.mem_primeCompl_iff.mp s.property) hs
 
 /-- If `R` is integrally closed in a product `∏ₖ R_{qₖ}` of localizations at primes, then `q i`
 and `q j` are comaximal for `i ≠ j`. The `i`-th idempotent `Pi.single i 1` of the product is a
@@ -208,10 +208,10 @@ private theorem pairwise_isCoprime_minimalPrimes {R : Type u} [CommRing R] [IsRe
     (hR : (minimalPrimes R).Finite) [IsIntegrallyClosed R] :
     Pairwise (Function.onFun IsCoprime fun p : minimalPrimes R => (p : Ideal R)) := by
   have hfin : Finite (minimalPrimes R) := hR
-  have hprime : ∀ p : minimalPrimes R, (p : Ideal R).IsPrime := fun p => p.2.1.1
+  have hprime : ∀ p : minimalPrimes R, (p : Ideal R).IsPrime := fun p => p.property.1.1
   have : IsLocalization (nonZeroDivisors R)
       (∀ p : minimalPrimes R, Localization.AtPrime (p : Ideal R)) :=
-    isLocalization_pi_localization_atPrime _ (fun p => p.2) Subtype.val_injective
+    isLocalization_pi_localization_atPrime _ (fun p => p.property) Subtype.val_injective
       fun p hp => ⟨⟨p, hp⟩, rfl⟩
   have : IsIntegrallyClosedIn R (∀ p : minimalPrimes R, Localization.AtPrime (p : Ideal R)) :=
     (isIntegrallyClosed_iff_isIntegrallyClosedIn _).mp ‹IsIntegrallyClosed R›
@@ -266,7 +266,7 @@ theorem isIntegrallyClosed_tfae_of_finite_minimalPrimes {R : Type u} [CommRing R
           Function.Bijective
             (RingHom.pi fun p : minimalPrimes R => Ideal.Quotient.mk (p : Ideal R)) ] := by
   have hfin : Finite (minimalPrimes R) := hR
-  have hprime : ∀ p : minimalPrimes R, (p : Ideal R).IsPrime := fun p => p.2.1.1
+  have hprime : ∀ p : minimalPrimes R, (p : Ideal R).IsPrime := fun p => p.property.1.1
   tfae_have 1 → 2 := fun h => (isNormalRing_iff.mpr h).isIntegrallyClosed
   tfae_have 2 → 4 := by
     intro h
@@ -279,7 +279,7 @@ theorem isIntegrallyClosed_tfae_of_finite_minimalPrimes {R : Type u} [CommRing R
     rintro ⟨h1, h2⟩
     set ε := Finite.equivFin (minimalPrimes R)
     refine ⟨Nat.card (minimalPrimes R), fun k => R ⧸ ((ε.symm k : minimalPrimes R) : Ideal R),
-      fun k => inferInstance, fun k => inferInstance, fun k => h1 _ (ε.symm k).2, ⟨?_⟩⟩
+      fun k => inferInstance, fun k => inferInstance, fun k => h1 _ (ε.symm k).property, ⟨?_⟩⟩
     exact (RingEquiv.ofBijective _ h2).trans
       (RingEquiv.piCongrLeft (fun p : minimalPrimes R => R ⧸ (p : Ideal R)) ε.symm).symm
   tfae_have 3 → 1 := by

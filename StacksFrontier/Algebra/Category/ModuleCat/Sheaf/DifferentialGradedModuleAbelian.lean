@@ -282,9 +282,9 @@ instance hasKernels : HasKernels (DifferentialGradedModule.{t, a, m} A) where
       rw [Category.assoc, ← f.toHomologicalComplex.comm, ← Category.assoc]
       exact (congrArg (fun g => g ≫ N.complex.d n n') (hι n)).trans zero_comp
     let d (n n' : ℤ) : K.piece n ⟶ K.piece n' :=
-      (KernelFork.IsLimit.lift' (lim n') (ι.app n ≫ M.complex.d n n') (hd n n')).1
+      (KernelFork.IsLimit.lift' (lim n') (ι.app n ≫ M.complex.d n n') (hd n n')).val
     have hdι (n n' : ℤ) : d n n' ≫ ι.app n' = ι.app n ≫ M.complex.d n n' :=
-      (KernelFork.IsLimit.lift' (lim n') (ι.app n ≫ M.complex.d n n') (hd n n')).2
+      (KernelFork.IsLimit.lift' (lim n') (ι.app n ≫ M.complex.d n n') (hd n n')).property
     let Cx : CochainComplex (SheafOfModules.{m} R) ℤ :=
       { X := K.piece
         d := d

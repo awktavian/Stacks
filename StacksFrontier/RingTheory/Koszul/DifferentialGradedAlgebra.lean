@@ -116,7 +116,7 @@ noncomputable def differentialOnExteriorPower {φ : E →ₗ[R] R}
     (A : HomologicalDifferentialGradedExteriorAlgebra φ) (n : ℕ) :
     (⋀[R]^(n + 1) E) →ₗ[R] (⋀[R]^n E) :=
   LinearMap.codRestrict _ (A.differential.comp (⋀[R]^(n + 1) E).subtype)
-    (fun x => A.differential_mem n x.2)
+    (fun x => A.differential_mem n x.property)
 
 /-- The chain complex obtained by restricting the differential to the homogeneous
 exterior powers. -/

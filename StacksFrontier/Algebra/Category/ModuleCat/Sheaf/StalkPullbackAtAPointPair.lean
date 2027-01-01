@@ -73,7 +73,10 @@ does not, its objects forming a type one universe larger than its sheaves.  It i
 and `Stacks.Sheaves.StalkPullback.extendScalarsSheafStalkNatIso` below is the same term with the
 universes left free. The stalk of a sheafification is
 `Stacks.SheafOfModules.SitePointStalkSheafify.LocallySmall.fiberSheafifyNatIso`, which already
-leaves them free.
+leaves them free. It is stated for Mathlib's `PresheafOfModules.sheafification`, while extension
+of scalars ends in the sealed `Stacks.SheafOfModules.Tensor.sheafification`; the two are compared
+by the universe-polymorphic isomorphism `Stacks.SheafOfModules.Tensor.sheafificationIso`, not by
+unfolding the seal.
 
 The chain is written out link by link, as in the morphism-of-sites case: consecutive links
 differ by associativity of functor composition and by the unfolding of one definition, and
@@ -131,7 +134,11 @@ Taking stalks at `Φ` carries extension of scalars of sheaves of modules along `
 of scalars along the stalk of `θ`.
 
 This is `Stacks.SitePointBaseChange.extendScalarsSheafStalkNatIso` with the object and morphism
-universes of the site independent of the universe of the sheaves. -/
+universes of the site independent of the universe of the sheaves: the presheaf-level interchange
+`Stacks.SitePointBaseChange.extendScalarsStalkNatIso`, composed with the stalk of Mathlib's
+sheafification `Stacks.SheafOfModules.SitePointStalkSheafify.LocallySmall.fiberSheafifyNatIso`
+and the comparison `Stacks.SheafOfModules.Tensor.sheafificationIso` with the sealed
+sheafification that extension of scalars ends with. -/
 def extendScalarsSheafStalkNatIso {A₁ A₂ : Cᵒᵖ ⥤ CommRingCat.{w}} (θ : A₁ ⟶ A₂)
     (h₁ : Presheaf.IsSheaf J (ringPresheaf A₁)) (h₂ : Presheaf.IsSheaf J (ringPresheaf A₂)) :
     Stacks.Sheaves.RingedToposModules.extendScalars J θ h₁ h₂ ⋙ sheafStalk Φ A₂ h₂ ≅
@@ -139,7 +146,11 @@ def extendScalarsSheafStalkNatIso {A₁ A₂ : Cᵒᵖ ⥤ CommRingCat.{w}} (θ 
   Functor.isoWhiskerRight
       (Functor.isoWhiskerLeft (SheafOfModules.forget (commRingSheaf J A₁ h₁) ⋙ changeOfRings θ)
         (Stacks.SheafOfModules.SitePointStalkSheafify.LocallySmall.fiberSheafifyNatIso Φ
-          (commRingSheaf J A₂ h₂)).symm)
+            (commRingSheaf J A₂ h₂) ≪≫
+          Functor.isoWhiskerRight
+            (Stacks.SheafOfModules.Tensor.sheafificationIso
+              ⟨A₂, Presheaf.isSheaf_of_isSheaf_comp _ A₂ (forget₂ CommRingCat RingCat) h₂⟩)
+            (Stacks.sheafModuleFiber Φ (commRingSheaf J A₂ h₂))).symm)
       (ModuleCat.restrictScalars.{w} (Stacks.toRingFiber Φ A₂)) ≪≫
     Functor.isoWhiskerLeft (SheafOfModules.forget (commRingSheaf J A₁ h₁))
       (SitePointBaseChange.extendScalarsStalkNatIso θ Φ).symm
@@ -150,8 +161,8 @@ end Generic
 
 section Pair
 
-variable {X : AlgebraicGeometry.RingedTopos.{v, u, w}}
-  {Y : AlgebraicGeometry.RingedTopos.{v', u', w}}
+variable {X : AlgebraicGeometry.RingedSite.{u, v, w}}
+  {Y : AlgebraicGeometry.RingedSite.{u', v', w}}
   [LocallySmall.{w} X.C] [LocallySmall.{w} Y.C]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]

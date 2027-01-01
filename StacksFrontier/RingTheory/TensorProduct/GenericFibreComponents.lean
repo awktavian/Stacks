@@ -317,7 +317,7 @@ theorem isFractionRing_quotient_under [Module.Finite K L] (p : Ideal (F ⊗[K] L
     Ideal.algebraMap_quotient_injective
   refine (isLocalization_iff _ _).mpr ⟨fun y ↦ ?_, fun z ↦ ?_, fun {x y} h ↦ ⟨1, by rw [hinj h]⟩⟩
   · obtain ⟨w, hw⟩ := hfield.mul_inv_cancel
-      ((map_ne_zero_iff _ hinj).mpr (mem_nonZeroDivisors_iff_ne_zero.mp y.2))
+      ((map_ne_zero_iff _ hinj).mpr (mem_nonZeroDivisors_iff_ne_zero.mp y.property))
     exact IsUnit.of_mul_eq_one _ hw
   · obtain ⟨t, rfl⟩ := Ideal.Quotient.mk_surjective (I := p) z
     obtain ⟨⟨r, s⟩, hrs⟩ :=

@@ -173,8 +173,8 @@ private lemma supportDim_eq_of_bijective_algebraMap {A B : Type*} [CommRing A] [
     exact (nontrivial_localizedModule_comap_iff hbij X q.asIdeal).symm
   refine
     (Order.krullDim_eq_of_orderIso (α := Module.support B X) (β := Module.support A X) ?_).symm
-  refine ⟨⟨fun q => ⟨E q.1, (hmem q.1).mp q.2⟩, fun p => ⟨E.symm p.1, ?_⟩, ?_, ?_⟩, ?_⟩
-  · exact (hmem (E.symm p.1)).mpr (by simpa only [E.apply_symm_apply] using p.2)
+  refine ⟨⟨fun q => ⟨E q.val, (hmem q.val).mp q.property⟩, fun p => ⟨E.symm p.val, ?_⟩, ?_, ?_⟩, ?_⟩
+  · exact (hmem (E.symm p.val)).mpr (by simpa only [E.apply_symm_apply] using p.property)
   · intro q; ext1; simp
   · intro p; ext1; simp
   · intro a b
@@ -363,7 +363,7 @@ private lemma isSMulRegular_polynomialModule_of_forall_gt_coeff_mem {A : Type*} 
   have hcoeff : ∀ n, h.coeff n = if n ≤ k then g.coeff n else 0 := by
     intro n
     rw [hh, Polynomial.finsetSum_coeff]
-    simp only [Polynomial.coeff_monomial]
+    simp only [Polynomial.coeff_monomial_apply]
     rw [Finset.sum_ite_eq' (Finset.range (k + 1)) n fun i => g.coeff i]
     simp
   have hdeg : h.natDegree ≤ k :=
@@ -399,7 +399,7 @@ private lemma map_C_comap_C_ne_of_isMaximal {A : Type*} [CommRing A] (𝔪 : Ide
       Submodule.mem_sup.mp (h ▸ Submodule.mem_top (x := (1 : Polynomial A)))
     obtain ⟨c, rfl⟩ := Ideal.mem_span_singleton'.mp hy
     have h0 : (1 : A) = u.coeff 0 := by
-      have h1 := congrArg (fun f => Polynomial.coeff f 0) huy
+      have h1 := congrArg (fun f : Polynomial A => f.coeff 0) huy
       simpa [Polynomial.coeff_mul_X_zero] using h1.symm
     exact hptop (Ideal.eq_top_of_isUnit_mem _ (h0 ▸ (Ideal.mem_map_C_iff.mp hu) 0) isUnit_one)
   intro h
@@ -611,7 +611,7 @@ private lemma isLocalizedModule_comp_of_le {R : Type*} [CommRing R] {T₁ T₂ :
   surj y := by
     obtain ⟨⟨x₁, t⟩, ht⟩ := IsLocalizedModule.surj T₂ g y
     obtain ⟨⟨x, s⟩, hs⟩ := IsLocalizedModule.surj T₁ f x₁
-    refine ⟨⟨x, ⟨(s : R) * (t : R), mul_mem (hT s.2) t.2⟩⟩, ?_⟩
+    refine ⟨⟨x, ⟨(s : R) * (t : R), mul_mem (hT s.property) t.property⟩⟩, ?_⟩
     simp only [Submonoid.smul_def, LinearMap.coe_comp, Function.comp_apply] at ht hs ⊢
     rw [mul_smul, ht, ← map_smul, hs]
   exists_of_eq {x₁ x₂} e := by
@@ -624,7 +624,7 @@ private lemma isLocalizedModule_comp_of_le {R : Type*} [CommRing R] {T₁ T₂ :
           rw [map_smul, map_smul]; exact ht)
     simp only [Submonoid.smul_def] at hs
     exact
-      ⟨⟨(s : R) * (t : R), mul_mem (hT s.2) t.2⟩, by
+      ⟨⟨(s : R) * (t : R), mul_mem (hT s.property) t.property⟩, by
         simp only [Submonoid.smul_def]
         rw [mul_smul, mul_smul, hs]⟩
 
@@ -677,7 +677,8 @@ private lemma isLocalizedModule_polynomialModule_map {A : Type*} [CommRing A] (S
             rw [map_zero, ← coeff_map f z n, hz0]; rfl)
       exact ⟨c, by simpa [Submonoid.smul_def] using hc⟩
     choose c hc using hall
-    refine ⟨⟨∏ n ∈ z.coeff.support, ((c n : A)), Submonoid.prod_mem _ (fun i _ => (c i).2)⟩, ?_⟩
+    refine ⟨⟨∏ n ∈ z.coeff.support, ((c n : A)),
+        Submonoid.prod_mem _ (fun i _ => (c i).property)⟩, ?_⟩
     have key : (∏ n ∈ z.coeff.support, ((c n : A))) • z = 0 := by
       refine PolynomialModule.coeff_injective (Finsupp.ext fun n => ?_)
       change (∏ m ∈ z.coeff.support, ((c m : A))) • z.coeff n = (0 : ℕ →₀ M) n
@@ -785,7 +786,7 @@ private lemma depth_eq_supportDim_of_isRegular_of_supportDim_quot_eq_zero {R : T
     rintro n ⟨ss, rfl, hmem', hreg'⟩
     have h := Module.supportDim_add_length_eq_supportDim_of_isRegular ss hreg'
     have hnt : Nontrivial (N ⧸ (Ideal.ofList ss • (⊤ : Submodule R N))) :=
-      Submodule.Quotient.nontrivial_iff.mpr fun hc => hreg'.2 hc.symm
+      Submodule.Quotient.nontrivial_iff.mpr fun hc => hreg'.top_ne_smul hc.symm
     have h0 :
       (0 : WithBot ℕ∞) ≤ Module.supportDim R (N ⧸ (Ideal.ofList ss • (⊤ : Submodule R N))) := by
       obtain ⟨y, hy⟩ :=
@@ -1028,7 +1029,7 @@ private lemma supportDim_eq_zero_of_forall_mem_support_eq {R : Type*} [CommRing 
     Module.supportDim R W = 0 := by
   have hne : Module.supportDim R W ≠ ⊥ := Module.supportDim_ne_bot_of_nontrivial R W
   have : Subsingleton (Module.support R W) :=
-    ⟨fun a b => Subtype.ext (PrimeSpectrum.ext (by rw [h a.1 a.2, h b.1 b.2]))⟩
+    ⟨fun a b => Subtype.ext (PrimeSpectrum.ext (by rw [h a.val a.property, h b.val b.property]))⟩
   rw [Module.supportDim] at hne ⊢
   have : Nonempty (Module.support R W) := Order.krullDim_ne_bot_iff.mp hne
   exact Order.krullDim_eq_zero
@@ -1040,7 +1041,7 @@ private lemma supportDim_localizedModule_eq_zero {S : Type*} [CommRing S] (𝔮 
     (h : ∀ 𝔯 : Ideal S, 𝔯.IsPrime → 𝔯 ≤ 𝔮 → Module.annihilator S W ≤ 𝔯 → 𝔯 = 𝔮) :
     Module.supportDim (Localization.AtPrime 𝔮) (LocalizedModule 𝔮.primeCompl W) = 0 := by
   refine supportDim_eq_zero_of_forall_mem_support_eq fun 𝔫 h𝔫 => ?_
-  have h𝔫p := 𝔫.2
+  have h𝔫p := 𝔫.isPrime
   have hann :
     Module.annihilator (Localization.AtPrime 𝔮) (LocalizedModule 𝔮.primeCompl W) ≤ 𝔫.asIdeal :=
     Module.annihilator_le_of_mem_support h𝔫
@@ -1312,7 +1313,7 @@ private theorem depth_eq_supportDim_polynomialModule_localized {A : Type*} [Comm
           (⊤ :
             Submodule (Localization.AtPrime q)
               (LocalizedModule q.primeCompl (PolynomialModule A V))))) := by
-    exact Submodule.Quotient.nontrivial_iff.mpr fun hc => hreg.2 hc.symm
+    exact Submodule.Quotient.nontrivial_iff.mpr fun hc => hreg.top_ne_smul hc.symm
   have hntW := Θ.injective.nontrivial
   rw [supportDim_eq_of_linearEquiv Θ]
   exact supportDim_localizedModule_eq_zero q _ hbsann

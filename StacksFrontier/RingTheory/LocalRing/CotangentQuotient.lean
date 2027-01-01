@@ -146,7 +146,7 @@ theorem cotangentSpaceEquivOfKerLeSq_toCotangent
     (hker : RingHom.ker (algebraMap A B) ≤ maximalIdeal A ^ 2) (x : maximalIdeal A) :
     cotangentSpaceEquivOfKerLeSq hsurj hker ((maximalIdeal A).toCotangent x) =
       (maximalIdeal B).toCotangent
-        ⟨algebraMap A B x, le_of_eq (maximalIdeal_comap (algebraMap A B)).symm x.2⟩ :=
+        ⟨algebraMap A B x, le_of_eq (maximalIdeal_comap (algebraMap A B)).symm x.property⟩ :=
   rfl
 
 /-- A surjective local homomorphism induces a bijection on residue fields. -/
@@ -358,7 +358,7 @@ theorem cotangentSpaceQuotientEquiv_toCotangent (hI : I ≤ maximalIdeal A ^ 2)
     cotangentSpaceQuotientEquiv I hI ((maximalIdeal A).toCotangent x) =
       (maximalIdeal (A ⧸ I)).toCotangent
         ⟨algebraMap A (A ⧸ I) x,
-          le_of_eq (maximalIdeal_comap (algebraMap A (A ⧸ I))).symm x.2⟩ :=
+          le_of_eq (maximalIdeal_comap (algebraMap A (A ⧸ I))).symm x.property⟩ :=
   rfl
 
 /-- For an ideal `I ≤ 𝔪 ^ 2` of a local ring `A`, the embedding dimensions of `A` and `A ⧸ I`

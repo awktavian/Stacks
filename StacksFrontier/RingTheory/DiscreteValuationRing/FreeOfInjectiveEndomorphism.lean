@@ -58,11 +58,11 @@ theorem free_of_injective_of_range_le_maximalIdeal_smul (φ : M →ₗ[A] M)
     Subtype.ext (hinj (congrArg Subtype.val hab))
   have htors : Module.IsTorsionBySet A S (maximalIdeal A : Set A) := by
     intro m a
-    have ha : (a : A) ∈ Ideal.span {ϖ} := (irreducible_iff_uniformizer ϖ).mp hϖ ▸ a.2
+    have ha : (a : A) ∈ Ideal.span {ϖ} := (irreducible_iff_uniformizer ϖ).mp hϖ ▸ a.property
     obtain ⟨c, hc⟩ := Ideal.mem_span_singleton'.mp ha
     apply Subtype.ext
-    change a.1 • m.1 = 0
-    rw [← hc, mul_smul, (hmemS m.1).mp m.2, smul_zero]
+    change a.val • m.val = 0
+    rw [← hc, mul_smul, (hmemS m.val).mp m.property, smul_zero]
   let : Module (A ⧸ maximalIdeal A) S := htors.module
   have : IsScalarTower A (A ⧸ maximalIdeal A) S := htors.isScalarTower
   have : Module.Finite A S := Module.Finite.of_injective S.subtype S.injective_subtype
@@ -76,7 +76,7 @@ theorem free_of_injective_of_range_le_maximalIdeal_smul (φ : M →ₗ[A] M)
   have hSle : ∀ n : ℕ, S ≤ (maximalIdeal A) ^ n • (⊤ : Submodule A M) := by
     intro n m hm
     have hsurj : Function.Surjective (ψ ^ n) := by
-      rw [Module.End.coe_pow]; exact hψsurj.iterate n
+      rw [FunLike.coe_pow_eq_iterate]; exact hψsurj.iterate n
     obtain ⟨y, hy⟩ := hsurj ⟨m, hm⟩
     have hval : ∀ (k : ℕ) (z : S), (((ψ ^ k) z : S) : M) = (φ ^ k) (z : M) := by
       intro k
@@ -84,7 +84,7 @@ theorem free_of_injective_of_range_le_maximalIdeal_smul (φ : M →ₗ[A] M)
       | zero => intro z; rfl
       | succ k ih =>
         intro z
-        rw [pow_succ', Module.End.mul_apply, pow_succ', Module.End.mul_apply, ← ih]
+        rw [pow_succ', mul_apply_eq_comp, pow_succ', mul_apply_eq_comp, ← ih]
         rfl
     have : m = (φ ^ n) (y : M) := by rw [← hval, hy]
     exact range_pow_le_pow_smul_top φ hrange n ⟨_, this.symm⟩

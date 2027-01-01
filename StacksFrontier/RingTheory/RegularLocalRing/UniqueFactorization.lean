@@ -490,7 +490,7 @@ private lemma uniqueFactorizationMonoid_regularLocal_dim (n : ℕ) :
     ∀ (R : Type u) [CommRing R] [IsRegularLocalRing R],
       ringKrullDim R = (n : WithBot ℕ∞) → UniqueFactorizationMonoid R := by
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     intro R hR hreg hdim
     let : IsDomain R := IsRegularLocalRing.isDomain R
     by_cases hn : n = 0

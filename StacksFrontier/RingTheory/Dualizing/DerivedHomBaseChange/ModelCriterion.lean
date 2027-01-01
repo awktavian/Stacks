@@ -152,7 +152,7 @@ private theorem restrict_modelUnitComparison_eq_diagonal
       ((ModuleCat.restrictScalars f).obj (ModuleCat.of A A))
     let H := (Functor.curry.obj (hom R)).obj (Opposite.op (DerivedCategory.Q.obj K))
     let e := Stacks.DerivedHom.BaseChangeIso.modelRestrictionHomIso f F α (DerivedCategory.Q.obj K)
-    let b := (Stacks.DerivedHom.BaseChangeIso.scalarAdjunctionWithUnitComparison f F α).1
+    let b := (Stacks.DerivedHom.BaseChangeIso.scalarAdjunctionWithUnitComparison f F α).val
     let proj := Stacks.DerivedHom.BaseChangeIso.derivedExtensionRestrictionIso f F α
     U.map ((b.homEquiv _ _).symm (H.map (b.unit.app M) ≫ e.hom.app (F.obj M))) =
       proj.hom.app (H.obj M) ≫ diagonal B M (DerivedCategory.Q.obj K) ≫
@@ -164,7 +164,7 @@ private theorem restrict_modelUnitComparison_eq_diagonal
   let H := (Functor.curry.obj (hom R)).obj (Opposite.op (DerivedCategory.Q.obj K))
   let J := (Functor.curry.obj (hom A)).obj (Opposite.op (F.obj (DerivedCategory.Q.obj K)))
   let e := Stacks.DerivedHom.BaseChangeIso.modelRestrictionHomIso f F α (DerivedCategory.Q.obj K)
-  let b := (Stacks.DerivedHom.BaseChangeIso.scalarAdjunctionWithUnitComparison f F α).1
+  let b := (Stacks.DerivedHom.BaseChangeIso.scalarAdjunctionWithUnitComparison f F α).val
   let proj := Stacks.DerivedHom.BaseChangeIso.derivedExtensionRestrictionIso f F α
   let δ : H ⋙ G ⟶ G ⋙ H :=
     { app L := diagonal B L (DerivedCategory.Q.obj K)
@@ -208,7 +208,7 @@ private theorem isIso_modelUnitComparison_iff_diagonal_of_kFlat
   let H := (Functor.curry.obj (hom R)).obj (Opposite.op (DerivedCategory.Q.obj K))
   let J := (Functor.curry.obj (hom A)).obj (Opposite.op (F.obj (DerivedCategory.Q.obj K)))
   let e := Stacks.DerivedHom.BaseChangeIso.modelRestrictionHomIso f F α (DerivedCategory.Q.obj K)
-  let b := (Stacks.DerivedHom.BaseChangeIso.scalarAdjunctionWithUnitComparison f F α).1
+  let b := (Stacks.DerivedHom.BaseChangeIso.scalarAdjunctionWithUnitComparison f F α).val
   let proj := Stacks.DerivedHom.BaseChangeIso.derivedExtensionRestrictionIso f F α
   refine (Stacks.DerivedHom.BaseChangeIso.isIso_unitComparison_iff a b H J e.hom M).trans ?_
   refine (isIso_mapDerivedCategory_restrictScalars_iff f
@@ -286,9 +286,6 @@ public theorem isIso_derivedHomBaseChange_iff_derivedTensorHomDiagonal
     ((ModuleCat.restrictScalars f).obj (ModuleCat.of A (ULift.{max uR uM} A)))
   refine Iff.trans
     (@Stacks.DerivedHom.BaseChangeIso.isIso_derivedHomBaseChange_iff_model.{uR, uA, uM} R A _ _ f
-      (ModuleCat.extendRestrictScalarsAdj.{max uR uM, uR, uA} f).isLeftAdjoint
-      (ModuleCat.extendRestrictScalarsAdj.{max uR uM, uR, uA} f).isRightAdjoint
-      (ModuleCat.restrictCoextendScalarsAdj.{max uR uM, uR, uA} f).isLeftAdjoint
       F comparison hF K M) ?_
   let f' : ULift.{max uR uA uM} R →+* ULift.{max uR uA uM} A :=
     (ULift.ringEquiv.symm.toRingHom.comp f).comp ULift.ringEquiv.toRingHom

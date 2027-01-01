@@ -71,7 +71,7 @@ theorem exists_pow_smul_eq_zero_of_restrictScalars {P B : Type u} [CommRing P] [
   have h1 := congrArg e.hom.hom hr
   rw [map_zero, LinearMap.map_smul] at h1
   have h2 : e.hom.hom (e.inv.hom x) = x := by
-    show (e.inv ≫ e.hom).hom x = x
+    change (e.inv ≫ e.hom).hom x = x
     rw [e.inv_hom_id]
     rfl
   rw [h2] at h1
@@ -123,7 +123,7 @@ theorem exists_forall_pow_smul_eq_zero_of_isRelativelyPseudoCoherent {R B R₀ :
     (IsScalarTower.algebraMap_eq R (MvPolynomial (Fin n) R) (MvPolynomial (Fin n) R₀) ▸
       IsScalarTower.algebraMap_eq R R₀ (MvPolynomial (Fin n) R₀))
     Dg.functor Dh.functor Dg.comparison Dh.comparison Dg.isLeftDerived Dh.isLeftDerived
-  have hiso : IsIso comparison.2.1 := hcomp
+  have hiso : IsIso comparison.2.val := hcomp
   have hαR : α.toRingHom.comp (algebraMap R (MvPolynomial (Fin n) R)) = algebraMap R B :=
     α.comp_algebraMap
   have hb' : ∀ i : ℤ, b < i → IsZero ((DerivedCategory.homologyFunctor _ i).obj
@@ -136,11 +136,11 @@ theorem exists_forall_pow_smul_eq_zero_of_isRelativelyPseudoCoherent {R B R₀ :
         (((CochainComplex.DerivedExtensionScalars.derivedRestrictScalarsCompIso.{u, u}
           (algebraMap R (MvPolynomial (Fin n) R)) α.toRingHom).app E).trans
           (eqToIso (by rw [hαR])))))).of_iso ?_
-    exact (DerivedCategory.homologyFunctor _ i).mapIso (asIso (comparison.2.1.app K')).symm
+    exact (DerivedCategory.homologyFunctor _ i).mapIso (asIso (comparison.2.val.app K')).symm
   -- The prime of `P₀` over `p`.
   have hfsurj : Function.Surjective f := MvPolynomial.map_surjective π hπ
   have hker : RingHom.ker f ≤ p.comap α.toRingHom := by
-    show RingHom.ker (MvPolynomial.map π) ≤ _
+    change RingHom.ker (MvPolynomial.map π) ≤ _
     rw [MvPolynomial.ker_map, Ideal.map_le_iff_le_comap]
     intro a ha
     have := hp ha

@@ -42,7 +42,7 @@ transfer of reduction to rational singularities along `A → B`, whose remaining
 geometric.
 
 Separability is Mathlib's `Algebra.IsSeparable`, the condition on an algebraic extension, rather
-than `Algebra.IsSeparableExtension` (Tag 030O(2)), which is the condition on an arbitrary
+than `Algebra.IsTranscendentalSeparable` (Tag 030O(2)), which is the condition on an arbitrary
 extension; for the finite extensions considered here the two agree, but the comparison is not in
 the library.
 
@@ -99,7 +99,7 @@ theorem exists_basis_mem_range_algebraMap :
   have : Fintype t := FiniteDimensional.fintypeBasisIndex b
   refine ⟨Fintype.card t, b.reindex (Fintype.equivFin t), fun i => ?_⟩
   rw [Module.Basis.coe_reindex, Function.comp_apply, Module.Basis.mk_apply]
-  exact hts ((Fintype.equivFin t).symm i).2
+  exact hts ((Fintype.equivFin t).symm i).property
 
 end Span
 

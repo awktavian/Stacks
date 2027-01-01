@@ -242,8 +242,7 @@ lemma pcomp_mul (d : ℕ) (x y : R × Polynomial R') :
       · subst hi0
         rw [ite_eq_left rfl, ite_eq_right (show ¬ (d - 0 = 0) by omega), mul_zero]
       · rw [ite_eq_right (by omega), zero_mul]
-  · apply Polynomial.ext
-    intro e
+  · ext e
     rw [pcomp_snd_coeff, Prod.snd_mul, Prod.snd_sum, Polynomial.finsetSum_coeff]
     by_cases he : e = d
     · subst he
@@ -358,8 +357,7 @@ lemma sum_pcomp_eq (N : ℕ) (z : R × Polynomial R') (hN : z.2.natDegree ≤ N)
     · intro b hb hbne; rw [pcomp_fst, ite_eq_right hbne]
     · intro h; simp at h
   · rw [Prod.snd_sum]
-    apply Polynomial.ext
-    intro e
+    ext e
     rw [Polynomial.finsetSum_coeff]
     by_cases he : e ≤ N
     · rw [Finset.sum_eq_single e]
@@ -482,7 +480,7 @@ lemma reesS_coeff_zero (gens : Finset R') (z : R × Polynomial R') (hz : z ∈ r
 
 /-- The degree-`d` component of an element of `S`, viewed again in `S`, lies in `𝒜 d`. -/
 lemma pcomp_lift_mem (gens : Finset R') (d : ℕ) (s : reesS R R' gens) :
-    (⟨pcomp R R' d s.1, pcomp_mem_reesS R R' gens d s.1 s.2⟩ : reesS R R' gens)
+    (⟨pcomp R R' d s.val, pcomp_mem_reesS R R' gens d s.val s.property⟩ : reesS R R' gens)
       ∈ reesGrading R R' gens d := by
   rw [reesGrading_eq, Submodule.mem_comap]
   apply Submodule.subset_span
@@ -786,7 +784,7 @@ lemma frac_eq_iff (gens : Finset R') (da db : ℕ) (a b : reesS R R' gens)
             rw [pow_add, pow_add]; ring
         _ = Polynomial.X ^ k * (Polynomial.X ^ da * (Polynomial.C cb * Polynomial.X ^ db)) := hu2
         _ = Polynomial.C cb * Polynomial.X ^ (k + da + db) := by rw [pow_add, pow_add]; ring
-    have hc := congrArg (fun p => Polynomial.coeff p (k + db + da)) hval2
+    have hc := congrArg (fun p : R'[X] => p.coeff (k + db + da)) hval2
     simp only [Polynomial.coeff_C_mul, Polynomial.coeff_X_pow,
       show k + da + db = k + db + da by ring, ite_true, mul_one] at hc
     simpa using hc
@@ -848,7 +846,7 @@ lemma psi_spec (gens : Finset R') [GradedRing (reesGrading R R' gens)] (d : ℕ)
       (HomogeneousLocalization.num x) a hnum ha).mp hh
   · -- k ≠ deg forces X^k = 0, so R' is trivial
     have hsub : Subsingleton R' := by
-      have hcc := congrArg (fun p => Polynomial.coeff p k) hdensnd
+      have hcc := congrArg (fun p : R'[X] => p.coeff k) hdensnd
       simp only [Polynomial.coeff_C_mul, Polynomial.coeff_X_pow] at hcc
       rw [ite_eq_right (Ne.symm hkdeg)] at hcc
       simp only [ite_true, zero_mul] at hcc
@@ -1013,7 +1011,7 @@ theorem shiftEndo_pow_single (d e : ℕ) (m : M) :
   induction d with
   | zero => simp
   | succ n ih =>
-    rw [pow_succ', Module.End.mul_apply, ih, shiftEndo_single]
+    rw [pow_succ', mul_apply_eq_comp, ih, shiftEndo_single]
     congr 1
 
 /-- `Polynomial R'` acts on `N` via `aeval` of the shift endomorphism:
@@ -1032,7 +1030,7 @@ theorem reesActHom_C_mul_X_pow_single (c : R') (d e : ℕ) (m : M) :
       = Finsupp.single (e + d) (c • m) := by
   unfold reesActHom
   rw [map_mul, map_pow, Polynomial.aeval_C, Polynomial.aeval_X]
-  rw [Module.End.mul_apply, shiftEndo_pow_single]
+  rw [mul_apply_eq_comp, shiftEndo_pow_single]
   rw [Module.algebraMap_end_apply]
   rw [Finsupp.smul_single]
 

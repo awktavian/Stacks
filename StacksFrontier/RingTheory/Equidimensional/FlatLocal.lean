@@ -427,10 +427,10 @@ lemma height_add_coheight_base [IsNoetherianRing A] [IsNoetherianRing B] [IsLoca
   set I := p.map (algebraMap A B) with hIdef
   set J := (maximalIdeal A).map (algebraMap A B) with hJdef
   have hJB : J ≤ maximalIdeal B := by rw [hJdef, Ideal.map_le_iff_le_comap, hlo]
-  have hIJ : I ≤ J := Ideal.map_mono (le_maximalIdeal P.2.ne_top)
+  have hIJ : I ≤ J := Ideal.map_mono (le_maximalIdeal P.isPrime.ne_top)
   have hIB := hIJ.trans hJB
   have := isLocalRing_quot_of_le hIB
-  have := isLocalRing_quot_of_le (le_maximalIdeal P.2.ne_top)
+  have := isLocalRing_quot_of_le (le_maximalIdeal P.isPrime.ne_top)
   have : Module.Flat (A ⧸ p) (B ⧸ I) := flat_quot p
   -- (a) the prime `Q` minimal over `pB`
   obtain ⟨q0, hq0, -⟩ := exists_minimal_le (⊤ : PrimeSpectrum B)
@@ -529,19 +529,15 @@ lemma coheight_covBy_base [IsNoetherianRing A] [IsNoetherianRing B] [IsLocalRing
   set p := x.asIdeal with hpdef
   set I := p.map (algebraMap A B) with hIdef
   have hIB : I ≤ maximalIdeal B := by
-    rw [hIdef, Ideal.map_le_iff_le_comap, hlo]; exact le_maximalIdeal x.2.ne_top
+    rw [hIdef, Ideal.map_le_iff_le_comap, hlo]; exact le_maximalIdeal x.isPrime.ne_top
   have := isLocalRing_quot_of_le hIB
-  have := isLocalRing_quot_of_le (le_maximalIdeal x.2.ne_top)
+  have := isLocalRing_quot_of_le (le_maximalIdeal x.isPrime.ne_top)
   have : Module.Flat (A ⧸ p) (B ⧸ I) := flat_quot p
   have hlo' := comap_maximalIdeal_quot hlo p
   have h := height_add_coheight_base hlo' (hcov_quot I hcov) (equidim_fibre hcov hequi p)
     (pushQ x y hxy.le)
   rw [height_pushQ_of_covBy x y hxy, height_top_quot x, coheight_pb p, pb_pushQ] at h
   rw [← h, add_comm]
-
-/-- `Spec A` is sober in the sense of `StacksSober`. -/
-lemma stacksSober_primeSpectrum : StacksSober (PrimeSpectrum A) :=
-  stacksSober_iff_t0_and_quasiSober.mpr ⟨inferInstance, inferInstance⟩
 
 end L2
 
@@ -574,7 +570,7 @@ theorem flat_local_catenary_equidim_base (A B : Type*) [CommRing A] [CommRing B]
     IrreducibleClosedsCodim.IsCatenarySpace (PrimeSpectrum A) ∧ SpecEquidimensional A := by
   have hcov := coheight_covBy_of_isCatenarySpace hcat
   have hlo := IsLocalRing.maximalIdeal_comap (algebraMap A B)
-  refine ⟨(isCatenarySpace_and_topCodim_eq_of_isDimensionFunction _ stacksSober_primeSpectrum
+  refine ⟨(isCatenarySpace_and_topCodim_eq_of_isDimensionFunction _
     deltaDim ⟨?_, ?_⟩).1, ?_⟩
   · exact fun x y h hne => deltaDim_lt_of_specializes x y h hne
   · intro x y himm

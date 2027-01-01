@@ -140,7 +140,7 @@ public theorem of_rTensor_subtype_injective_of_flat_quotient {R : Type u} (S : T
     rw [Submodule.mem_comap]
     have hAR := hc (n + c) (Nat.le_add_left c n)
     simp only [Nat.add_sub_cancel, hsmulTop] at hAR
-    have hmem2 : (y : R) ∈ I ^ (n + c) ⊓ (J : Submodule R R) := ⟨hyL, y.2⟩
+    have hmem2 : (y : R) ∈ I ^ (n + c) ⊓ (J : Submodule R R) := ⟨hyL, y.property⟩
     rw [hAR] at hmem2
     exact Submodule.smul_mono le_rfl inf_le_right hmem2
   -- Pass from `Iⁿ` over `R` to `(IS)ⁿ` over `S`.
@@ -294,7 +294,7 @@ private theorem mk_sg (J : Ideal R') (X : Type*) [AddCommGroup X] [Module R X] (
     x =>
     simp only [AlgebraTensorModule.map_tmul, LinearMap.id_coe, id_eq, Submodule.coe_subtype,
       LinearMap.rTensor_tmul, LinearMap.coe_restrictScalars, Submodule.mkQ_apply]
-    rw [(Submodule.Quotient.mk_eq_zero _).2 a.2, TensorProduct.zero_tmul]
+    rw [(Submodule.Quotient.mk_eq_zero _).2 a.property, TensorProduct.zero_tmul]
   | add a b ha hb => rw [map_add, map_add, ha, hb, add_zero]
 
 /-- The element of `I ⊗_R M` attached to `θ : I ⊗_R F` lies in `Ker(I ⊗_R M → R ⊗_R M)`
@@ -350,7 +350,7 @@ private theorem ker_lTensor_eq_range_lTensor_ker_subtype {A X Y P W : Type*} [Co
     ext x; rfl
   have hsurj : Function.Surjective u₀ := by
     intro c
-    obtain ⟨x, hx⟩ := (hup c.1).mp c.2
+    obtain ⟨x, hx⟩ := (hup c.val).mp c.property
     exact ⟨x, Subtype.ext hx⟩
   have hker : LinearMap.ker u₀ ≤ LinearMap.ker u := by
     intro x hx
@@ -380,7 +380,7 @@ private theorem ker_lTensor_eq_range_lTensor_ker_subtype {A X Y P W : Type*} [Co
       ← LinearMap.lTensor_comp]
     have h3 : u ∘ₗ (LinearMap.ker u).subtype = 0 := by
       ext x
-      exact x.2
+      exact x.property
     rw [h3]
     simp
 
@@ -422,11 +422,11 @@ private theorem ker_lTensor_le_range_of_flat_quotient {A W Zm F M : Type*} [Comm
     induction y using TensorProduct.inductionOn with
     | tmul w
       ν =>
-      obtain ⟨z, hz⟩ := TensorProduct.mk_surjective A Zm B Ideal.Quotient.mk_surjective ν.1
+      obtain ⟨z, hz⟩ := TensorProduct.mk_surjective A Zm B Ideal.Quotient.mk_surjective ν.val
       have hz0 : ι z ∈ I • (⊤ : Submodule A F) := by
         have hzν : (1 : B) ⊗ₜ[A] z = (ν : B ⊗[A] Zm) := hz
         have h2 : u ((1 : B) ⊗ₜ[A] z) = 0 := by
-          rw [hzν]; exact ν.2
+          rw [hzν]; exact ν.property
         have h3 : (1 : B) ⊗ₜ[A] ι z = 0 := h2
         have h4 := congrArg (TensorProduct.quotTensorEquivQuotSMul F I) h3
         rw [map_zero] at h4
@@ -509,7 +509,7 @@ private theorem key_aux {M Q F Zm : Type*} [AddCommGroup M] [Module R M] [AddCom
     | tmul r'
       z₀ =>
       have hy1 : ι (((I • (⊤ : Submodule R F)).comap ι).subtype z₀) ∈ I • (⊤ : Submodule R F) :=
-        z₀.2
+        z₀.property
       have hy2 : π (ι (((I • (⊤ : Submodule R F)).comap ι).subtype z₀)) = 0 :=
         hex.apply_apply_eq_zero _
       obtain ⟨θ, hθ⟩ := exists_sm_eq I hy1

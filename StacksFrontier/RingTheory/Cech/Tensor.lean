@@ -164,26 +164,27 @@ that tensor product commutes with direct sums. -/
 noncomputable def termTensorEquiv (p : ℕ) : cechTerm f M p ≃ₗ[R] M ⊗[R] cechTerm f R p :=
   (DirectSum.congrLinearEquiv
       (fun s : {s : Finset (Fin r) // s.card = p} =>
-        (LocalizedModule.tensorEquiv M (cechSub f s.1)).symm)) ≪≫ₗ
+        (LocalizedModule.tensorEquiv M (cechSub f s.val)).symm)) ≪≫ₗ
     (TensorProduct.directSumRight R R M
-      (fun s : {s : Finset (Fin r) // s.card = p} => cechMod f R s.1)).symm
+      (fun s : {s : Finset (Fin r) // s.card = p} => cechMod f R s.val)).symm
 
 /-- The degreewise isomorphism on a direct-sum generator. -/
 @[simp]
-theorem termTensorEquiv_lof {p : ℕ} (t : {s : Finset (Fin r) // s.card = p}) (z : cechMod f M t.1) :
-    termTensorEquiv f M p (DirectSum.lof R _ (fun u => cechMod f M u.1) t z)
-      = LinearMap.lTensor M (DirectSum.lof R _ (fun u => cechMod f R u.1) t)
-          ((LocalizedModule.tensorEquiv M (cechSub f t.1)).symm z) := by
+theorem termTensorEquiv_lof {p : ℕ} (t : {s : Finset (Fin r) // s.card = p}) (z : cechMod f
+    M t.val) :
+    termTensorEquiv f M p (DirectSum.lof R _ (fun u => cechMod f M u.val) t z)
+      = LinearMap.lTensor M (DirectSum.lof R _ (fun u => cechMod f R u.val) t)
+          ((LocalizedModule.tensorEquiv M (cechSub f t.val)).symm z) := by
   rw [termTensorEquiv, LinearEquiv.trans_apply, DirectSum.congrLinearEquiv_lof]
   exact TensorProduct.directSumRight_symm_lof t _
 
 /-- The degreewise isomorphism on the generator `lof_t (LocalizedModule.tensorEquiv (m ⊗ x))`:
 it is `m ⊗ lof_t x`. -/
 theorem termTensorEquiv_lof_tmul {p : ℕ} (t : {s : Finset (Fin r) // s.card = p}) (m : M)
-    (x : cechMod f R t.1) :
-    termTensorEquiv f M p (DirectSum.lof R _ (fun u => cechMod f M u.1) t
-        (LocalizedModule.tensorEquiv M (cechSub f t.1) (m ⊗ₜ[R] x)))
-      = m ⊗ₜ[R] DirectSum.lof R _ (fun u => cechMod f R u.1) t x := by
+    (x : cechMod f R t.val) :
+    termTensorEquiv f M p (DirectSum.lof R _ (fun u => cechMod f M u.val) t
+        (LocalizedModule.tensorEquiv M (cechSub f t.val) (m ⊗ₜ[R] x)))
+      = m ⊗ₜ[R] DirectSum.lof R _ (fun u => cechMod f R u.val) t x := by
   rw [termTensorEquiv_lof, LinearEquiv.symm_apply_apply, LinearMap.lTensor_tmul]
 
 /-! ### Compatibility with the differentials -/
@@ -200,14 +201,14 @@ theorem termTensorEquiv_comm_d (p : ℕ) :
       = (LinearMap.lTensor M (cechD f R p)).comp (termTensorEquiv f M p).toLinearMap := by
   refine DirectSum.linearMap_ext R fun s => LinearMap.ext fun y => ?_
   simp only [LinearMap.comp_apply, LinearEquiv.coe_coe]
-  obtain ⟨w, rfl⟩ : ∃ w, LocalizedModule.tensorEquiv M (cechSub f s.1) w = y :=
-    ⟨(LocalizedModule.tensorEquiv M (cechSub f s.1)).symm y, by simp⟩
+  obtain ⟨w, rfl⟩ : ∃ w, LocalizedModule.tensorEquiv M (cechSub f s.val) w = y :=
+    ⟨(LocalizedModule.tensorEquiv M (cechSub f s.val)).symm y, by simp⟩
   induction w using TensorProduct.inductionOn with
   | add a b ha hb => simp only [map_add]; rw [ha, hb]
   | tmul m x =>
     rw [cechD_lof, map_sum]
     simp only [map_zsmul]
-    rw [Finset.sum_congr rfl fun i (_ : i ∈ (s.1ᶜ).attach) => by
+    rw [Finset.sum_congr rfl fun i (_ : i ∈ (s.valᶜ).attach) => by
       rw [cechι_tensorEquiv_tmul, termTensorEquiv_lof_tmul]]
     rw [termTensorEquiv_lof_tmul, LinearMap.lTensor_tmul, cechD_lof, TensorProduct.tmul_sum]
     exact Finset.sum_congr rfl fun i _ => by rw [TensorProduct.tmul_smul]

@@ -104,7 +104,7 @@ lemma mem_ker {M N : SheafOfModules.{v} R} (f : M ⟶ N) (X : Cᵒᵖ) (x : M.va
 @[reassoc (attr := simp)]
 lemma ker_ι_comp {M N : SheafOfModules.{v} R} (f : M ⟶ N) : (ker f).ι ≫ f = 0 := by
   ext X x
-  exact x.2
+  exact x.property
 
 /-- The inclusion of `ker f` into `M` is a kernel of `f`: a morphism annihilated by `f` has all
 its values in `ker f`, hence factors through it, uniquely because the inclusion is a

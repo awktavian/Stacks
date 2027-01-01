@@ -94,7 +94,7 @@ private theorem away_localization_isLocalizedModule
     · simp [Module.algebraMap_end_apply, hsmul₁, ← mul_assoc]
   · intro x
     obtain ⟨⟨a, d⟩, rfl⟩ := IsLocalization.mk'_surjective (.powers g) x
-    obtain ⟨n, hn⟩ := d.2
+    obtain ⟨n, hn⟩ := d.property
     have hnd : g ^ n = d := by simpa using hn
     refine ⟨n, a, ?_⟩
     rw [hsmul, hnd]

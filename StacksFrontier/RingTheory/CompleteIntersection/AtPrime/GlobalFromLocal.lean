@@ -346,7 +346,7 @@ theorem Algebra.Generators.exists_isGlobalCompleteIntersection_away_of_spanFinra
       (q.comap (algebraMap P.Ring S)).primeCompl A).1 (hFmem i)
     obtain ⟨ww, hww⟩ :=
       IsLocalization.map_units (M := (q.comap (algebraMap P.Ring S)).primeCompl) A s
-    exact ⟨y.1, y.2, ww, by rw [← hys, hww]⟩
+    exact ⟨y.val, y.property, ww, by rw [← hys, hww]⟩
   choose xg hxmem ww hxw using hclear
   set J : Ideal P.Ring := Ideal.span (Set.range xg) with hJdef
   have hJI : J ≤ P.ker := Ideal.span_le.2 (by rintro _ ⟨i, rfl⟩; exact hxmem i)

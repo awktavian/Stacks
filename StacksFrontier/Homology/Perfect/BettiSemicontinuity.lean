@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 public import StacksFrontier.Homology.Perfect.MinimalRepresentative
+import StacksFrontier.Algebra.Homology.Embedding.StupidTrunc
 import StacksCore.Tactic.EgaSgaAttribute
 
 /-!
@@ -74,7 +75,7 @@ that every point have an open neighbourhood on which the restriction is upper
 semicontinuous. -/
 theorem upperSemicontinuous_of_forall_exists_isOpen {X : Type*} [TopologicalSpace X] (β : X → ℕ)
     (h : ∀ x : X, ∃ U : Set X, IsOpen U ∧ x ∈ U ∧
-      UpperSemicontinuous (fun y : U => β y.1)) :
+      UpperSemicontinuous (fun y : U => β y.val)) :
     UpperSemicontinuous β := by
   intro x n hn
   obtain ⟨U, hU, hxU, hus⟩ := h x
@@ -239,12 +240,7 @@ theorem stupidTruncXIso_hom_d {ι ι' : Type*} {c : ComplexShape ι} {c' : Compl
     {i j : ι} {i' j' : ι'} (hi : e.f i = i') (hj : e.f j = j') :
     (K.stupidTrunc e).d i' j' ≫ (K.stupidTruncXIso e hj).hom =
       (K.stupidTruncXIso e hi).hom ≫ K.d i' j' := by
-  subst hi hj
-  simp only [HomologicalComplex.stupidTrunc, HomologicalComplex.stupidTruncXIso, Iso.trans_hom,
-    HomologicalComplex.extend_d_eq _ _ rfl rfl, Category.assoc, Iso.inv_hom_id_assoc,
-    Iso.cancel_iso_hom_left]
-  show K.d (e.f i) (e.f j) ≫ eqToHom rfl = eqToHom rfl ≫ K.d (e.f i) (e.f j)
-  simp
+  simp [K.stupidTrunc_d_eq e hi hj]
 
 /-- For a bounded above complex `F` of projectives, the dimension of the `i`-th cohomology of the
 derived base change of `Q.obj F` is that of the `i`-th cohomology of the degreewise base change of

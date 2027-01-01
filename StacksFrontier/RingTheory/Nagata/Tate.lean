@@ -162,7 +162,7 @@ private theorem exists_pow_eq {q : ℕ}
     (hMq : ∀ a : M, ∃ k : FractionRing R, a ^ q = algebraMap (FractionRing R) M k)
     (s : integralClosure R M) : ∃ r : R, (s : M) ^ q = algebraMap R M r := by
   obtain ⟨k, hk⟩ := hMq (s : M)
-  have hint : IsIntegral R ((s : M) ^ q) := s.2.pow q
+  have hint : IsIntegral R ((s : M) ^ q) := s.property.pow q
   rw [hk] at hint
   obtain ⟨r, hr⟩ := IsIntegrallyClosed.isIntegral_iff.mp
     (IsIntegral.tower_bot (FaithfulSMul.algebraMap_injective _ _) hint)
@@ -292,7 +292,7 @@ private theorem linearIndependent_of_quotient {ι : Type*} [Finite ι]
       = algebraMap R (FractionRing R) (b : R) * g i := fun i => by
     rw [ha i, Algebra.smul_def]
   have hb0 : algebraMap R (FractionRing R) (b : R) ≠ 0 :=
-    IsFractionRing.to_map_ne_zero_of_mem_nonZeroDivisors b.2
+    IsFractionRing.to_map_ne_zero_of_mem_nonZeroDivisors b.property
   have haj : a i₀ ≠ 0 := by
     intro h
     have h₀ := hrel i₀
@@ -355,9 +355,9 @@ private theorem module_finite_of_isJapaneseRing {A C : Type u} [CommRing A] [IsD
     have hrank : Module.rank (FractionRing A) (FractionRing C) ≤ (N : Cardinal) := by
       refine rank_le fun s hs => ?_
       obtain ⟨b, hb⟩ := IsLocalization.exist_integer_multiples (nonZeroDivisors C) s id
-      choose w hw using fun i : s => hb i.1 i.2
+      choose w hw using fun i : s => hb i.val i.property
       have hb0 : algebraMap C (FractionRing C) (b : C) ≠ 0 :=
-        IsFractionRing.to_map_ne_zero_of_mem_nonZeroDivisors b.2
+        IsFractionRing.to_map_ne_zero_of_mem_nonZeroDivisors b.property
       have h1 : LinearIndependent (FractionRing A)
           fun i : s => algebraMap C (FractionRing C) (w i) := by
         have hker : (LinearMap.mulLeft (FractionRing A)
@@ -676,7 +676,7 @@ public theorem IsJapaneseRing.of_quotient_span_singleton {R : Type u} [CommRing 
     IntermediateField.adjoin.finiteDimensional hyint
   exact module_finite_of_intermediateField h
     (IntermediateField.adjoin L ({y} : Set (AlgebraicClosure L))) hq
-    (fun a => key a a.2) ⟨y, IntermediateField.mem_adjoin_simple_self L y⟩ hy
+    (fun a => key a a.property) ⟨y, IntermediateField.mem_adjoin_simple_self L y⟩ hy
 
 
 end

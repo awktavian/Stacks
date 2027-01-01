@@ -69,9 +69,9 @@ variable {R : Type u} [CommRing R] {r : ℕ} (f : Fin r → R) (M : Type w) [Add
 /-- Restricting the component, at an index set equal to `s`, of an element of the summand
 indexed by `s`. -/
 private theorem cechι_of_apply_of_eq {p : ℕ} (s t : {s : Finset (Fin r) // s.card = p})
-    (hts : t = s) {U : Finset (Fin r)} (htU : t.1 ⊆ U) (hsU : s.1 ⊆ U) (y : cechMod f M s.1) :
+    (hts : t = s) {U : Finset (Fin r)} (htU : t.val ⊆ U) (hsU : s.val ⊆ U) (y : cechMod f M s.val) :
     cechι f M htU
-        (DirectSum.of (fun s : {s : Finset (Fin r) // s.card = p} ↦ cechMod f M s.1) s y t) =
+        (DirectSum.of (fun s : {s : Finset (Fin r) // s.card = p} ↦ cechMod f M s.val) s y t) =
       cechι f M hsU y := by
   subst hts
   rw [DirectSum.of_eq_same]
@@ -81,8 +81,8 @@ erased index sets. -/
 private theorem glueingDifferential_apply_eraseIndex (p : ℕ) (x : GlueingTerm f M p)
     (T : {s : Finset (Fin r) // s.card = p + 1}) :
     glueingDifferential f M p x T =
-      ∑ k ∈ T.1.attach, cechSign T.1 k •
-        cechι f M (show (eraseIndex p T k).1 ⊆ T.1 from Finset.erase_subset _ _)
+      ∑ k ∈ T.val.attach, cechSign T.val k •
+        cechι f M (show (eraseIndex p T k).val ⊆ T.val from Finset.erase_subset _ _)
           (x (eraseIndex p T k)) :=
   glueingDifferential_apply f M p x T
 
@@ -115,22 +115,23 @@ theorem glueingDifferential_eq_cechD (p : ℕ) (x : cechTerm f M p) :
       DirectSum.sum_apply]
     simp only [DirectSum.lof_eq_of, DirectSum.smul_apply]
     obtain ⟨T, hT⟩ := T
-    by_cases hsT : s.1 ⊆ T
-    · obtain ⟨k₀, hk₀, rfl⟩ := Finset.exists_eq_insert_iff.mpr ⟨hsT, by rw [s.2, hT]⟩
+    by_cases hsT : s.val ⊆ T
+    · obtain ⟨k₀, hk₀, rfl⟩ := Finset.exists_eq_insert_iff.mpr ⟨hsT, by rw [s.property, hT]⟩
       rw [Finset.sum_eq_single_of_mem ⟨k₀, Finset.mem_insert_self _ _⟩ (Finset.mem_attach _ _),
         Finset.sum_eq_single_of_mem ⟨k₀, Finset.mem_compl.mpr hk₀⟩ (Finset.mem_attach _ _)]
       · rw [cechι_of_apply_of_eq f M s
-          (eraseIndex p ⟨insert k₀ s.1, hT⟩ ⟨k₀, Finset.mem_insert_self _ _⟩)
-          (Subtype.ext (Finset.erase_insert hk₀)) _ (Finset.subset_insert k₀ s.1),
+          (eraseIndex p ⟨insert k₀ s.val, hT⟩ ⟨k₀, Finset.mem_insert_self _ _⟩)
+          (Subtype.ext (Finset.erase_insert hk₀)) _ (Finset.subset_insert k₀ s.val),
           DirectSum.of_eq_same]
-        exact congrArg (· • cechι f M (Finset.subset_insert k₀ s.1) y) (cechSign_insert k₀ s.1)
+        exact congrArg (· • cechι f M (Finset.subset_insert k₀ s.val) y) (cechSign_insert k₀ s.val)
       · rintro ⟨i, hi⟩ - hik
-        have hne : (⟨insert k₀ s.1, hT⟩ : {s : Finset (Fin r) // s.card = p + 1}) ≠
-            ⟨insert i s.1, by
-              rw [Finset.card_insert_of_notMem (by simpa using Finset.mem_compl.1 hi), s.2]⟩ := by
+        have hne : (⟨insert k₀ s.val, hT⟩ : {s : Finset (Fin r) // s.card = p + 1}) ≠
+            ⟨insert i s.val, by
+              rw [Finset.card_insert_of_notMem (by simpa using Finset.mem_compl.1 hi),
+                s.property]⟩ := by
           intro h
-          have h' : insert k₀ s.1 = insert i s.1 := congrArg Subtype.val h
-          have hk : k₀ ∈ insert i s.1 := by
+          have h' : insert k₀ s.val = insert i s.val := congrArg Subtype.val h
+          have hk : k₀ ∈ insert i s.val := by
             rw [← h']; exact Finset.mem_insert_self _ _
           rcases Finset.mem_insert.mp hk with hk | hk
           · exact hik (Subtype.ext hk.symm)
@@ -138,11 +139,11 @@ theorem glueingDifferential_eq_cechD (p : ℕ) (x : cechTerm f M p) :
         rw [DirectSum.of_eq_of_ne _ _ _ hne]
         exact zsmul_zero _
       · rintro ⟨k, hk⟩ - hkk
-        have hne : eraseIndex p ⟨insert k₀ s.1, hT⟩ ⟨k, hk⟩ ≠ s := by
+        have hne : eraseIndex p ⟨insert k₀ s.val, hT⟩ ⟨k, hk⟩ ≠ s := by
           intro h
-          have hks : k ∈ s.1 :=
+          have hks : k ∈ s.val :=
             (Finset.mem_insert.mp hk).resolve_left fun hk' ↦ hkk (Subtype.ext hk')
-          have h' : (insert k₀ s.1).erase k = s.1 := congrArg Subtype.val h
+          have h' : (insert k₀ s.val).erase k = s.val := congrArg Subtype.val h
           rw [← h'] at hks
           exact (Finset.notMem_erase k _) hks
         rw [DirectSum.of_eq_of_ne _ _ _ hne, map_zero]
@@ -150,17 +151,18 @@ theorem glueingDifferential_eq_cechD (p : ℕ) (x : cechTerm f M p) :
     · rw [Finset.sum_eq_zero, Finset.sum_eq_zero]
       · rintro ⟨i, hi⟩ -
         have hne : (⟨T, hT⟩ : {s : Finset (Fin r) // s.card = p + 1}) ≠
-            ⟨insert i s.1, by
-              rw [Finset.card_insert_of_notMem (by simpa using Finset.mem_compl.1 hi), s.2]⟩ := by
+            ⟨insert i s.val, by
+              rw [Finset.card_insert_of_notMem (by simpa using Finset.mem_compl.1 hi),
+                s.property]⟩ := by
           intro h
-          have h' : T = insert i s.1 := congrArg Subtype.val h
+          have h' : T = insert i s.val := congrArg Subtype.val h
           exact hsT (by rw [h']; exact Finset.subset_insert _ _)
         rw [DirectSum.of_eq_of_ne _ _ _ hne]
         exact zsmul_zero _
       · rintro k -
         have hne : eraseIndex p ⟨T, hT⟩ k ≠ s := by
           intro h
-          have h' : T.erase k = s.1 := congrArg Subtype.val h
+          have h' : T.erase k = s.val := congrArg Subtype.val h
           exact hsT (by rw [← h']; exact Finset.erase_subset _ _)
         rw [DirectSum.of_eq_of_ne _ _ _ hne, map_zero]
         exact zsmul_zero _

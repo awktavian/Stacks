@@ -86,25 +86,25 @@ abbrev ClosedPointSpace (R : Type u) [CommRing R] :=
 /-- The residue field at a closed point `x` of `Spec(R)`. -/
 @[stacks 0GV8]
 abbrev ClosedPointResidueField {R : Type u} [CommRing R] (x : ClosedPointSpace R) :=
-  R ⧸ x.1.asIdeal
+  R ⧸ x.val.asIdeal
 
 /-- The ideal of a closed point is maximal. -/
 theorem ClosedPointSpace.isMaximal {R : Type u} [CommRing R] (x : ClosedPointSpace R) :
-    x.1.asIdeal.IsMaximal :=
-  (PrimeSpectrum.isClosed_singleton_iff_isMaximal x.1).mp x.2
+    x.val.asIdeal.IsMaximal :=
+  (PrimeSpectrum.isClosed_singleton_iff_isMaximal x.val).mp x.property
 
 /-- The quotient by the ideal of a closed point is a field. -/
 noncomputable instance ClosedPointResidueField.instField {R : Type u} [CommRing R]
     (x : ClosedPointSpace R) :
     Field (ClosedPointResidueField x) := by
   haveI := ClosedPointSpace.isMaximal x
-  exact Ideal.Quotient.field x.1.asIdeal
+  exact Ideal.Quotient.field x.val.asIdeal
 
 /-- The fibre `M(x) = M / xM` of an `R`-module at a closed point `x`. -/
 @[stacks 0GV8]
 abbrev ClosedPointFiber {R : Type u} [CommRing R] (M : Type v) [AddCommGroup M] [Module R M]
     (x : ClosedPointSpace R) :=
-  M ⧸ (x.1.asIdeal • (⊤ : Submodule R M))
+  M ⧸ (x.val.asIdeal • (⊤ : Submodule R M))
 
 /-- The canonical image `s(x)` of a module element `s` in the fibre at `x`. -/
 @[stacks 0GV8]
@@ -135,9 +135,9 @@ noncomputable def fiberFunctional {R : Type u} [CommRing R]
   let qbar : ClosedPointFiber M x →ₗ[R] ClosedPointResidueField x := Submodule.liftQ _ q (by
     refine Submodule.smul_le.mpr fun a ha m _ ↦ ?_
     rw [LinearMap.mem_ker, map_smul]
-    change Ideal.Quotient.mk x.1.asIdeal (a * φ m) = 0
+    change Ideal.Quotient.mk x.val.asIdeal (a * φ m) = 0
     rw [Ideal.Quotient.eq_zero_iff_mem]
-    exact x.1.asIdeal.mul_mem_right (φ m) ha)
+    exact x.val.asIdeal.mul_mem_right (φ m) ha)
   qbar.extendScalarsOfSurjective Ideal.Quotient.mk_surjective
 
 /-- Evaluation of an induced fibre functional on the image of an element of `M`. -/
@@ -145,7 +145,7 @@ noncomputable def fiberFunctional {R : Type u} [CommRing R]
 theorem fiberFunctional_sectionAt {R : Type u} [CommRing R]
     {M : Type v} [AddCommGroup M] [Module R M] (x : ClosedPointSpace R)
     (φ : Module.Dual R M) (m : M) :
-    fiberFunctional x φ (sectionAt x m) = Ideal.Quotient.mk x.1.asIdeal (φ m) := by
+    fiberFunctional x φ (sectionAt x m) = Ideal.Quotient.mk x.val.asIdeal (φ m) := by
   simp [fiberFunctional, sectionAt]
 
 /-- The canonical subspace `B(x)` of the fibre: the common kernel of all fibre
@@ -196,7 +196,7 @@ private lemma fiberFunctional_smul {R : Type u} [CommRing R]
     {M : Type v} [AddCommGroup M] [Module R M] (x : ClosedPointSpace R)
     (a : R) (φ : Module.Dual R M) :
     fiberFunctional x (a • φ) =
-      Ideal.Quotient.mk x.1.asIdeal a • fiberFunctional x φ :=
+      Ideal.Quotient.mk x.val.asIdeal a • fiberFunctional x φ :=
   fibre_dual_ext x fun _ ↦ by simp
 
 private lemma fiberFunctional_zero {R : Type u} [CommRing R]
@@ -262,7 +262,7 @@ linearly independent images in `V(x)`. -/
 theorem linearIndependent_mkQ_sectionAt_of_splitsAfterInverting
     {R : Type u} [CommRing R] {M : Type v} [AddCommGroup M] [Module R M]
     [Module.FinitePresentation R M] (x : ClosedPointSpace R) {r : ℕ} {s : Fin r → M} {f : R}
-    (hfx : f ∉ x.1.asIdeal) (hs : SplitsAfterInverting f s) :
+    (hfx : f ∉ x.val.asIdeal) (hs : SplitsAfterInverting f s) :
     LinearIndependent (ClosedPointResidueField x)
       (fun i ↦ (canonicalKernel M x).mkQ (sectionAt x (s i))) := by
   classical
@@ -277,31 +277,31 @@ theorem linearIndependent_mkQ_sectionAt_of_splitsAfterInverting
     Module.FinitePresentation.exists_lift_of_isLocalizedModule S
       (Algebra.linearMap R L) (ℓ i ∘ₗ LocalizedModule.mkLinearMap S M)
   choose φ t ht using hex
-  let q : R →+* ClosedPointResidueField x := Ideal.Quotient.mk x.1.asIdeal
-  have hSf : ∀ y : S, IsUnit (q y.1) := by
+  let q : R →+* ClosedPointResidueField x := Ideal.Quotient.mk x.val.asIdeal
+  have hSf : ∀ y : S, IsUnit (q y.val) := by
     rintro ⟨_, n, rfl⟩
-    refine isUnit_iff_ne_zero.mpr fun hy ↦ hfx (x.1.isPrime.mem_of_pow_mem n ?_)
+    refine isUnit_iff_ne_zero.mpr fun hy ↦ hfx (x.val.isPrime.mem_of_pow_mem n ?_)
     rwa [Ideal.Quotient.eq_zero_iff_mem] at hy
   let ρ : L →+* ClosedPointResidueField x := IsLocalization.lift hSf
   have hρ (a : R) : ρ (algebraMap R L a) = q a :=
     IsLocalization.lift_eq hSf a
   have ht_eval (i j : Fin r) :
-      q (φ i (s j)) = q (t i).1 * (if i = j then 1 else 0) := by
+      q (φ i (s j)) = q (t i).val * (if i = j then 1 else 0) := by
     have h := congrArg ρ (LinearMap.congr_fun (ht i) (s j))
     simp only [LinearMap.comp_apply, Algebra.linearMap_apply, ℓ,
       LinearMap.coe_restrictScalars, LinearMap.proj_apply,
       LinearMap.smul_apply, Submonoid.smul_def] at h
-    rw [Algebra.smul_def, map_mul, hρ (φ i (s j)), hρ (t i).1,
+    rw [Algebra.smul_def, map_mul, hρ (φ i (s j)), hρ (t i).val,
       apply_apply_of_comp_linearCombination_eq_id hp] at h
     simpa using h
   let d (i : Fin r) : Module.Dual (ClosedPointResidueField x) (CanonicalQuotient M x) :=
-    (q (t i).1)⁻¹ • (canonicalKernel M x).liftQ (fiberFunctional x (φ i)) (by
+    (q (t i).val)⁻¹ • (canonicalKernel M x).liftQ (fiberFunctional x (φ i)) (by
       intro y hy
       rw [LinearMap.mem_ker]
       exact (mem_canonicalKernel_iff x y).mp hy (φ i))
   have hd (i j : Fin r) :
       d i ((canonicalKernel M x).mkQ (sectionAt x (s j))) = if i = j then 1 else 0 := by
-    change (q (t i).1)⁻¹ * fiberFunctional x (φ i) (sectionAt x (s j)) = _
+    change (q (t i).val)⁻¹ * fiberFunctional x (φ i) (sectionAt x (s j)) = _
     rw [fiberFunctional_sectionAt, ht_eval i j]
     split_ifs <;> simp [(hSf (t i)).ne_zero]
   exact LinearIndependent.of_pairwise_dual_eq_zero_one _ d
@@ -314,7 +314,7 @@ theorem exists_splitsAfterInverting_of_linearIndependent
     [Module.Finite R M] (x : ClosedPointSpace R) {r : ℕ} {s : Fin r → M}
     (hli : LinearIndependent (ClosedPointResidueField x)
       (fun i ↦ (canonicalKernel M x).mkQ (sectionAt x (s i)))) :
-    ∃ f : R, f ∉ x.1.asIdeal ∧ SplitsAfterInverting f s := by
+    ∃ f : R, f ∉ x.val.asIdeal ∧ SplitsAfterInverting f s := by
   classical
   let qv : Fin r → CanonicalQuotient M x :=
     fun i ↦ (canonicalKernel M x).mkQ (sectionAt x (s i))
@@ -324,13 +324,13 @@ theorem exists_splitsAfterInverting_of_linearIndependent
     ((Submodule.ker_mkQ _).ge.trans (LinearMap.ker_le_ker_comp _ _))
   let A : Matrix (Fin r) (Fin r) R := fun i j ↦ φ i (s j)
   let f : R := A.det
-  have hmapA : A.map (Ideal.Quotient.mk x.1.asIdeal) = 1 := by
+  have hmapA : A.map (Ideal.Quotient.mk x.val.asIdeal) = 1 := by
     ext i j
-    change Ideal.Quotient.mk x.1.asIdeal (φ i (s j)) = _
+    change Ideal.Quotient.mk x.val.asIdeal (φ i (s j)) = _
     rw [← fiberFunctional_sectionAt x (φ i), hφ i]
     simpa only [LinearMap.comp_apply, qv, Matrix.one_apply] using hg i j
-  have ho : Ideal.Quotient.mk x.1.asIdeal f = 1 := by
-    change Ideal.Quotient.mk x.1.asIdeal A.det = 1
+  have ho : Ideal.Quotient.mk x.val.asIdeal f = 1 := by
+    change Ideal.Quotient.mk x.val.asIdeal A.det = 1
     rw [RingHom.map_det, RingHom.mapMatrix_apply, hmapA, Matrix.det_one]
   refine ⟨f, fun hf ↦ zero_ne_one ((Ideal.Quotient.eq_zero_iff_mem.mpr hf).symm.trans ho), ?_⟩
   let S := Submonoid.powers f
@@ -372,7 +372,7 @@ theorem canonical_exact_and_splits_iff_linearIndependent
       Function.Exact (canonicalKernel M x).subtype (canonicalKernel M x).mkQ ∧
       Function.Surjective (canonicalKernel M x).mkQ ∧
       ∀ (r : ℕ) (s : Fin r → M),
-        (∃ f : R, f ∉ x.1.asIdeal ∧ SplitsAfterInverting f s) ↔
+        (∃ f : R, f ∉ x.val.asIdeal ∧ SplitsAfterInverting f s) ↔
           LinearIndependent (ClosedPointResidueField x)
             (fun i ↦ (canonicalKernel M x).mkQ (sectionAt x (s i))) :=
   ⟨(canonicalKernel M x).injective_subtype, LinearMap.exact_subtype_mkQ _,
@@ -398,8 +398,8 @@ theorem pi_canonicalQuotient_mkQ_sectionAt_surjective
   choose fibers hfibers using fun i ↦
     (canonicalKernel M (x i)).mkQ_surjective (values i)
   choose lifts hlifts using fun i ↦
-    Submodule.mkQ_surjective ((x i).1.asIdeal • (⊤ : Submodule R M)) (fibers i)
-  have hcoprime : Pairwise fun i j ↦ IsCoprime (x i).1.asIdeal (x j).1.asIdeal := by
+    Submodule.mkQ_surjective ((x i).val.asIdeal • (⊤ : Submodule R M)) (fibers i)
+  have hcoprime : Pairwise fun i j ↦ IsCoprime (x i).val.asIdeal (x j).val.asIdeal := by
     intro i j hij
     have := ClosedPointSpace.isMaximal (x i)
     have := ClosedPointSpace.isMaximal (x j)
@@ -407,14 +407,14 @@ theorem pi_canonicalQuotient_mkQ_sectionAt_surjective
       hij (hx (Subtype.ext (PrimeSpectrum.ext h))))
   choose coefficient hcoefficient using fun i ↦
     Ideal.pi_quotient_surjective hcoprime
-      (fun j ↦ if i = j then (1 : R ⧸ (x j).1.asIdeal) else 0)
+      (fun j ↦ if i = j then (1 : R ⧸ (x j).val.asIdeal) else 0)
   have hsection (i j : ι) :
       sectionAt (x j) (coefficient i • lifts i) = if i = j then fibers j else 0 := by
     by_cases hij : i = j
     · subst i
       simp only [← hlifts j, sectionAt]
       apply (Submodule.Quotient.eq _).mpr
-      have hc : coefficient j - 1 ∈ (x j).1.asIdeal := by
+      have hc : coefficient j - 1 ∈ (x j).val.asIdeal := by
         rw [← Ideal.Quotient.eq_zero_iff_mem, map_sub, hcoefficient]
         simp
       simpa [sub_smul] using

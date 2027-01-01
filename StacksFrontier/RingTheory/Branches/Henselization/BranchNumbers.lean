@@ -49,12 +49,12 @@ private theorem encard_eq_one_iff_existsUnique {X : Type*} (s : Set X) :
 
 private noncomputable def equivOfBijOn {X Y : Type*} {s : Set X} {t : Set Y}
     (f : X → Y) (h : Set.BijOn f s t) : s ≃ t where
-  toFun x := ⟨f x, h.1 x.2⟩
-  invFun y := ⟨Classical.choose (h.2.2 y.2), (Classical.choose_spec (h.2.2 y.2)).1⟩
+  toFun x := ⟨f x, h.1 x.property⟩
+  invFun y := ⟨Classical.choose (h.2.2 y.property), (Classical.choose_spec (h.2.2 y.property)).1⟩
   left_inv x := Subtype.ext (h.2.1
-    (Classical.choose_spec (h.2.2 (h.1 x.2))).1 x.2
-    (Classical.choose_spec (h.2.2 (h.1 x.2))).2)
-  right_inv y := Subtype.ext (Classical.choose_spec (h.2.2 y.2)).2
+    (Classical.choose_spec (h.2.2 (h.1 x.property))).1 x.property
+    (Classical.choose_spec (h.2.2 (h.1 x.property))).2)
+  right_inv y := Subtype.ext (Classical.choose_spec (h.2.2 y.property)).2
 
 private theorem encard_eq_of_bijOn {X Y : Type*} {s : Set X} {t : Set Y}
     (f : X → Y) (h : Set.BijOn f s t) : s.encard = t.encard :=
@@ -176,20 +176,20 @@ private theorem maximal_eq_minimal_encard_of_incidence
       ∃! q : Ideal R, q ∈ minimalPrimes R ∧ q ≤ m) :
     Set.encard {m : Ideal R | m.IsMaximal} = (minimalPrimes R).encard := by
   let f : {q : Ideal R // q ∈ minimalPrimes R} → {m : Ideal R // m.IsMaximal} :=
-    fun q => ⟨Classical.choose (hminmax q q.2),
-      (Classical.choose_spec (hminmax q q.2)).1.1⟩
+    fun q => ⟨Classical.choose (hminmax q q.property),
+      (Classical.choose_spec (hminmax q q.property)).1.1⟩
   let g : {m : Ideal R // m.IsMaximal} → {q : Ideal R // q ∈ minimalPrimes R} :=
-    fun m => ⟨Classical.choose (hmaxmin m m.2),
-      (Classical.choose_spec (hmaxmin m m.2)).1.1⟩
+    fun m => ⟨Classical.choose (hmaxmin m m.property),
+      (Classical.choose_spec (hmaxmin m m.property)).1.1⟩
   exact (Set.encard_congr {
     toFun := f
     invFun := g
     left_inv := fun q => Subtype.ext
-      ((Classical.choose_spec (hmaxmin (f q) (f q).2)).2 q
-        ⟨q.2, (Classical.choose_spec (hminmax q q.2)).1.2⟩).symm
+      ((Classical.choose_spec (hmaxmin (f q) (f q).property)).2 q
+        ⟨q.property, (Classical.choose_spec (hminmax q q.property)).1.2⟩).symm
     right_inv := fun m => Subtype.ext
-      ((Classical.choose_spec (hminmax (g m) (g m).2)).2 m
-        ⟨m.2, (Classical.choose_spec (hmaxmin m m.2)).1.2⟩).symm }).symm
+      ((Classical.choose_spec (hminmax (g m) (g m).property)).2 m
+        ⟨m.property, (Classical.choose_spec (hmaxmin m m.property)).1.2⟩).symm }).symm
 
 set_option maxHeartbeats 800000 in
 -- Elaborating this proof needs more than the default heartbeat limit.
@@ -310,7 +310,7 @@ theorem numberOfBranches_characterizations
             exact ⟨y, hy⟩)
       have heq : q.asIdeal = RingHom.ker φ' := by
         calc
-          q.asIdeal = (E σ).1.asIdeal := by simp [σ, qs]
+          q.asIdeal = (E σ).val.asIdeal := by simp [σ, qs]
           _ = RingHom.ker φ := hk
           _ = _ := rfl
       exact heq.symm ▸ hker
@@ -344,7 +344,7 @@ theorem numberOfBranches_characterizations
               A' →+* Tsh) q =
             m'.toPrimeSpectrum} :=
       { toFun := fun m => ⟨⟨_, hcontraction m⟩, ⟨m.toPrimeSpectrum, rfl⟩⟩
-        invFun := fun z => ⟨z.2.1.asIdeal, hmaxfiber z.1 z.2.1 z.2.2⟩
+        invFun := fun z => ⟨z.2.val.asIdeal, hmaxfiber z.1 z.2.val z.2.property⟩
         left_inv := fun m => by ext; rfl
         right_inv := fun z => by
           rcases z with ⟨⟨m, hm⟩, q, hq⟩
@@ -374,8 +374,8 @@ theorem numberOfBranches_characterizations
               σ.comp f = algebraMap (IsLocalRing.ResidueField A) kbar } ≃
             ((A' ⧸ m'.asIdeal) →ₐ[IsLocalRing.ResidueField A] kbar) :=
         { toFun := fun σ =>
-            { σ.1 with
-              commutes' := fun x => DFunLike.congr_fun σ.2 x }
+            { σ.val with
+              commutes' := fun x => DFunLike.congr_fun σ.property x }
           invFun := fun σ => ⟨σ.toRingHom, σ.comp_algebraMap⟩
           left_inv := fun σ => by ext; rfl
           right_inv := fun σ => by ext; rfl }

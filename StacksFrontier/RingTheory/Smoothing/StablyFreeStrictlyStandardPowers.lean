@@ -96,20 +96,20 @@ noncomputable def finAppendEquiv (T : Type*) [CommRing T] (p q : ℕ) :
 private theorem standardCond2_of_forall_exists_lift (P : Presentation R A) (x : A) (c : ℕ)
     (hcm : c ≤ P.m)
     (h : ∀ j : Fin (P.m - c), ∃ p : MvPolynomial (Fin P.n) R, P.IsLift x p ∧
-      p * P.f ⟨c + j.1, by have := j.2; omega⟩ ∈ P.firstRelIdeal c hcm + P.relIdeal ^ 2) :
+      p * P.f ⟨c + j.val, by have := j.isLt; omega⟩ ∈ P.firstRelIdeal c hcm + P.relIdeal ^ 2) :
     P.StandardCond2 x c hcm := by
   intro j ã hã
   obtain ⟨p, hp, hmem⟩ := h j
   have hdiff : ã - p ∈ P.relIdeal := by
     rw [mem_relIdeal_iff_lift_eq_zero, Presentation.lift_sub, show P.lift p = x from hp,
       show P.lift ã = x from hã, sub_self]
-  have hgmem : P.f ⟨c + j.1, by have := j.2; omega⟩ ∈ P.relIdeal := Ideal.subset_span ⟨_, rfl⟩
-  have h1 : (ã - p) * P.f ⟨c + j.1, by have := j.2; omega⟩ ∈ P.relIdeal ^ 2 := by
+  have hgmem : P.f ⟨c + j.val, by have := j.isLt; omega⟩ ∈ P.relIdeal := Ideal.subset_span ⟨_, rfl⟩
+  have h1 : (ã - p) * P.f ⟨c + j.val, by have := j.isLt; omega⟩ ∈ P.relIdeal ^ 2 := by
     rw [pow_two]
     exact Ideal.mul_mem_mul hdiff hgmem
-  have hsum : ã * P.f ⟨c + j.1, by have := j.2; omega⟩ =
-      (ã - p) * P.f ⟨c + j.1, by have := j.2; omega⟩ +
-        p * P.f ⟨c + j.1, by have := j.2; omega⟩ := by
+  have hsum : ã * P.f ⟨c + j.val, by have := j.isLt; omega⟩ =
+      (ã - p) * P.f ⟨c + j.val, by have := j.isLt; omega⟩ +
+        p * P.f ⟨c + j.val, by have := j.isLt; omega⟩ := by
     ring
   rw [hsum]
   exact Ideal.add_mem _ (Submodule.mem_sup_right h1) hmem
@@ -298,7 +298,7 @@ private theorem exists_presentation_of_isStablyFree [Algebra.FinitePresentation 
   obtain ⟨bden, hbden⟩ := IsLocalization.exist_integer_multiples (Submonoid.powers a)
     (Finset.univ : Finset ((Fin (P₀.n + k) × Fin P₀.m) ⊕ (Fin (P₀.n + k) × Fin l)))
     (Sum.elim (fun p => ut p.1 p.2) fun p => (Ξ (Pi.single p.1 1)).2 p.2)
-  obtain ⟨N₁, hN₁⟩ := (Submonoid.mem_powers_iff (bden : A) a).1 bden.2
+  obtain ⟨N₁, hN₁⟩ := (Submonoid.mem_powers_iff (bden : A) a).1 bden.property
   have huint : ∀ (κ : Fin (P₀.n + k)) (j : Fin P₀.m),
       ∃ z : A, algebraMap A T z = (bden : A) • ut κ j := by
     intro κ j
@@ -567,7 +567,7 @@ private theorem exists_presentation_of_isStablyFree [Algebra.FinitePresentation 
       (hVtop (Fall (Pi.single jj 1)))
     obtain ⟨bd, hbd⟩ := IsLocalization.exist_integer_multiples (Submonoid.powers a)
       (Finset.univ : Finset (Fin (P₀.n + k))) cf
-    obtain ⟨N₃, hN₃⟩ := (Submonoid.mem_powers_iff (bd : A) a).1 bd.2
+    obtain ⟨N₃, hN₃⟩ := (Submonoid.mem_powers_iff (bd : A) a).1 bd.property
     have hαint : ∀ κ, ∃ z : A, algebraMap A T z = (bd : A) • cf κ := by
       intro κ
       obtain ⟨z, hz⟩ := hbd κ (Finset.mem_univ _)
@@ -589,7 +589,7 @@ private theorem exists_presentation_of_isStablyFree [Algebra.FinitePresentation 
         (TensorProduct.isBaseChange A E'.Cotangent T)
     obtain ⟨s, hs⟩ := (IsLocalizedModule.eq_zero_iff (Submonoid.powers a)
       (TensorProduct.mk A T E'.Cotangent 1)).1 hT1
-    obtain ⟨N₄, hN₄⟩ := (Submonoid.mem_powers_iff (s : A) a).1 s.2
+    obtain ⟨N₄, hN₄⟩ := (Submonoid.mem_powers_iff (s : A) a).1 s.property
     refine ⟨N₄ + N₃, ?_⟩
     have hs2 : ((s : A)) • ((a ^ N₃) • dcl jj -
         ∑ κ, α κ • dcl (Fin.castAdd (P₀.m + l) κ)) = 0 := hs
@@ -674,7 +674,7 @@ private theorem exists_presentation_of_isStablyFree [Algebra.FinitePresentation 
     refine standardCond2_mul P _ _ (P₀.n + k) hcm ?_
     refine standardCond2_of_forall_exists_lift P (a ^ (Finset.univ.sup Nf)) (P₀.n + k) hcm ?_
     intro j
-    exact hcond ⟨(P₀.n + k) + j.1, by have := j.2; omega⟩
+    exact hcond ⟨(P₀.n + k) + j.val, by have := j.isLt; omega⟩
 
 end Construction
 
@@ -697,7 +697,7 @@ theorem exists_eventually_isStrictlyStandard_pow (S : SixStandardnessConditions.
           algebraMap S.A (Localization.Away S.a) 0 := Subsingleton.elim _ _
       obtain ⟨c, hc⟩ := (IsLocalization.eq_iff_exists (Submonoid.powers S.a)
         (Localization.Away S.a)).1 h10
-      obtain ⟨N, hNc⟩ := (Submonoid.mem_powers_iff (c : S.A) S.a).1 c.2
+      obtain ⟨N, hNc⟩ := (Submonoid.mem_powers_iff (c : S.A) S.a).1 c.property
       refine ⟨N, ?_⟩
       rw [hNc]
       simpa using hc

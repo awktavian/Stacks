@@ -318,9 +318,9 @@ theorem formallySmoothNAdic_of_irreducible_algebraMap
     (A : Type u) (Λ : Type v) [CommRing A] [IsDomain A] [IsDiscreteValuationRing A]
     [CommRing Λ] [IsDomain Λ] [IsDiscreteValuationRing Λ] [Algebra A Λ] [IsExtension A Λ]
     {πA : A} (_hπA : Irreducible πA) (h : Irreducible (algebraMap A Λ πA))
-    (hsep : Algebra.IsSeparableExtension (ResidueField A) (ResidueField Λ)) :
+    (hsep : Algebra.IsTranscendentalSeparable (ResidueField A) (ResidueField Λ)) :
     RingHom.FormallySmoothNAdic.{max u v} (algebraMap A Λ) (maximalIdeal Λ) :=
-  (formallySmooth_iff_weaklyUnramified_and_isSeparableExtension A Λ).mpr
+  (formallySmooth_iff_weaklyUnramified_and_isTranscendentalSeparable A Λ).mpr
     ⟨isWeaklyUnramified_of_irreducible_algebraMap A Λ πA h, hsep⟩
 
 end Unramified
@@ -373,7 +373,7 @@ theorem isWeaklyUnramified_and_formallySmoothNAdic_and_module_finite_of_tower
     [IsExtension A Λ] [IsExtension Λ B]
     [IsAdicComplete (maximalIdeal Λ) Λ]
     {πA : A} (hπA : Irreducible πA) (hπΛ : Irreducible (algebraMap A Λ πA))
-    (hsep : Algebra.IsSeparableExtension (ResidueField A) (ResidueField Λ))
+    (hsep : Algebra.IsTranscendentalSeparable (ResidueField A) (ResidueField Λ))
     (hres : Function.Surjective (ResidueField.map (algebraMap Λ B))) :
     IsWeaklyUnramified A Λ ∧
       RingHom.FormallySmoothNAdic.{max u' v'} (algebraMap A Λ) (maximalIdeal Λ) ∧

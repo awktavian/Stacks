@@ -38,8 +38,12 @@ underlying map, by `coneForgetIso` below, and under that identification the cone
 becomes Mathlib's `CochainComplex.mappingCone.descShortComplex`, whose quasi-isomorphy for a
 short exact sequence is `CochainComplex.mappingCone.quasiIso_descShortComplex`.
 
-The sign convention is the library's.  The differential graded theory carries two triangles on a
-mapping cone, differing by a sign in the third arrow — see `StacksFrontier.Algebra.DGA.ConeTriangle`
+The sign convention is the library's, not the Stacks project's; the statement of Tag 09L0 in
+the Stacks convention, `δ = -p ∘ q⁻¹` against the triangulation of Tag 09KH, is
+`DifferentialGradedModule.exists_deltaFunctorStructure_δ_eq_neg`
+(`StacksFrontier.Algebra.DifferentialGraded.Module.CanonicalDeltaFunctor`).  The differential
+graded theory carries two triangles on a mapping cone, differing by a sign in the third arrow —
+see `StacksFrontier.Algebra.DGA.ConeTriangle`
 — and the `Pretriangulated` instance on the homotopy category that this library ships,
 `DifferentialGradedModule.instPretriangulatedHomotopyCategory`, declares the unsigned family
 `DifferentialGradedModule.coneTriangle` distinguished.  The connecting morphism is therefore
@@ -162,8 +166,8 @@ private noncomputable def coneGradingEquiv
     (⟨((cone f).coordinates x).1, ((cone f).grading_iff n x).mp x.property |>.1⟩,
      ⟨((cone f).coordinates x).2, ((cone f).grading_iff n x).mp x.property |>.2⟩)
   invFun x :=
-    ⟨(cone f).coordinates.symm (x.1.1, x.2.1),
-      ((cone f).grading_iff n _).mpr ⟨x.1.2, x.2.2⟩⟩
+    ⟨(cone f).coordinates.symm (x.1.val, x.2.val),
+      ((cone f).grading_iff n _).mpr ⟨x.1.property, x.2.property⟩⟩
   left_inv x := by apply Subtype.ext; simp
   right_inv x := by
     apply Prod.ext <;> apply Subtype.ext <;> simp
@@ -203,7 +207,7 @@ private theorem coneForgetXIso_fst
     {K L : DifferentialGradedModule.{u, v, w} A} (f : K ⟶ L) (n : ℤ) :
     (coneForgetXIso A f n).hom ≫
       (CochainComplex.mappingCone.fst
-        ((forgetToCochainComplex A).map f)).1.v n (n + 1) rfl =
+        ((forgetToCochainComplex A).map f)).val.v n (n + 1) rfl =
     ModuleCat.ofHom ((LinearMap.snd R (L.toCochainComplex.X n)
       (K.toCochainComplex.X (n + 1))).comp (coneGradingEquiv A f n).toLinearMap) := by
   change (coneForgetXIso A f n).hom ≫
@@ -499,10 +503,17 @@ private noncomputable def canonicalDeltaFunctor :
     rw [Category.assoc, ← hξ, ← Category.assoc, ← hp, ← hq]
     simp only [Functor.comp_obj, Category.assoc, IsIso.hom_inv_id, Category.comp_id]
 
-/-- **Stacks Project, Tag 09L0.** The canonical functor from differential graded modules to
-their derived category is a `δ`-functor, with connecting arrow the third arrow of the cone
-triangle read after inverting the cone-to-quotient quasi-isomorphism. -/
-@[stacks 09L0]
+/-- The canonical functor from differential graded modules to their derived category is a
+`δ`-functor, with connecting arrow the third arrow of the cone triangle read after inverting the
+cone-to-quotient quasi-isomorphism.
+
+This is the content of Tag 09L0 in the library's default sign convention, not in that of the
+Stacks project: the triangulation of `derivedCategory A` used here is localized from
+`DifferentialGradedModule.instPretriangulatedHomotopyCategory`, which declares the unsigned cone
+triangle `(K, L, C(f), f, i, p)` distinguished, so the connecting morphism is `p ∘ q⁻¹`.  The
+Stacks project declares `(K, L, C(f), f, i, -p)` distinguished (Tag 09KF) and obtains
+`δ = -p ∘ q⁻¹`; that statement, against the triangulation of Tag 09KH, is
+`DifferentialGradedModule.exists_deltaFunctorStructure_δ_eq_neg`, which carries the tag. -/
 theorem exists_deltaFunctorStructure_δ_eq :
     ∃ h : (canonicalFunctor.{u, v, w} A).DeltaFunctorStructure
         (DifferentialGradedModule.{u, v, w} A) (derivedCategory.{u, v, w} A),

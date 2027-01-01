@@ -185,12 +185,12 @@ theorem unitorBilinear_app {p q n : ℤ} (h : p + q = n) (X : Cᵒᵖ)
 associativity of the multiplication of `A`, the latter being the right action of `A` on itself. -/
 noncomputable def unitorBalanced (n : ℤ) :
     Balanced (GradedModule.regularModule A) N (N.piece n).val n where
-  app p := unitorBilinear N p.2
+  app p := unitorBilinear N p.property
   balanced i X x a y :=
-    ((unitorBilinear_app N (leftIndex i).2 X _ y).trans
-      (gradedCast_eq_gradedCast (Y := fun k ↦ (N.piece k).val.obj X) (leftIndex i).2
-        (rightIndex i).2 (N.mul_smul i.1.1 i.1.2.1 i.1.2.2 X x a y))).trans
-      (unitorBilinear_app N (rightIndex i).2 X x _).symm
+    ((unitorBilinear_app N (leftIndex i).property X _ y).trans
+      (gradedCast_eq_gradedCast (Y := fun k ↦ (N.piece k).val.obj X) (leftIndex i).property
+        (rightIndex i).property (N.mul_smul i.val.1 i.val.2.1 i.val.2.2 X x a y))).trans
+      (unitorBilinear_app N (rightIndex i).property X x _).symm
 
 /-! ### The morphism `y ↦ 1 ⊗ y` -/
 
@@ -232,12 +232,12 @@ noncomputable def unitorHom (n : ℤ) :
 /-- The unitor sends a local section `a ⊗ y` to `ay`, transported along the equality of degrees.
 -/
 theorem unitorHom_tmul (n : ℤ) (p : TensorIndex n) (X : Cᵒᵖ)
-    (a : (A.piece p.1.1).val.obj X) (y : (N.piece p.1.2).val.obj X) :
+    (a : (A.piece p.val.1).val.obj X) (y : (N.piece p.val.2).val.obj X) :
     PresheafOfModules.Hom.app (unitorHom N n).val X
         (tmul (GradedModule.regularModule A) N n p X a y) =
-      gradedCast (fun k ↦ (N.piece k).val.obj X) p.2 (N.smul p.1.1 p.1.2 X a y) :=
+      gradedCast (fun k ↦ (N.piece k).val.obj X) p.property (N.smul p.val.1 p.val.2 X a y) :=
   ((unitorBalanced N n).desc_tmul (GradedModule.regularModule A) N p X a y).trans
-    (unitorBilinear_app N p.2 X a y)
+    (unitorBilinear_app N p.property X a y)
 
 /-- **The inverse of the unitor of `A ⊗_A N`**: the morphism `N → A ⊗_A N` in degree `n` which
 sends a local section `y` to `1 ⊗ y`. -/
@@ -269,27 +269,28 @@ the balancing relation `1a ⊗ y = 1 ⊗ ay` together with unitality of the mult
 theorem unitorHom_comp_unitorInv (n : ℤ) :
     unitorHom N n ≫ unitorInv N n = 𝟙 (gradedTensor (GradedModule.regularModule A) N n) := by
   refine gradedTensor_hom_ext (GradedModule.regularModule A) N fun p X a y ↦ ?_
-  have h₀ : 0 + p.1.1 + p.1.2 = n := by rw [zero_add]; exact p.2
+  have h₀ : 0 + p.val.1 + p.val.2 = n := by rw [zero_add]; exact p.property
   have e₁ : PresheafOfModules.Hom.app (unitorHom N n ≫ unitorInv N n).val X
         (tmul (GradedModule.regularModule A) N n p X a y) =
       tmul (GradedModule.regularModule A) N n (⟨(0, n), zero_add n⟩ : TensorIndex n) X
         (A.one.eval X)
-        (gradedCast (fun k ↦ (N.piece k).val.obj X) p.2 (N.smul p.1.1 p.1.2 X a y)) :=
+        (gradedCast (fun k ↦ (N.piece k).val.obj X) p.property (N.smul p.val.1 p.val.2 X a y)) :=
     (congrArg (fun z ↦ PresheafOfModules.Hom.app (unitorInv N n).val X z)
       (unitorHom_tmul N n p X a y)).trans (unitorInv_apply N n X _)
-  have e₂ := tmul_cast_right (GradedModule.regularModule A) N p.2 ((zero_add _).trans p.2) X
-    (A.one.eval X) (N.smul p.1.1 p.1.2 X a y)
+  have e₂ :=
+      tmul_cast_right (GradedModule.regularModule A) N p.property ((zero_add _).trans p.property) X
+    (A.one.eval X) (N.smul p.val.1 p.val.2 X a y)
   have e₃ := (tmulBalanced (GradedModule.regularModule A) N n).balanced
-    (⟨(0, p.1.1, p.1.2), h₀⟩ : RelationIndex n) X (A.one.eval X) a y
+    (⟨(0, p.val.1, p.val.2), h₀⟩ : RelationIndex n) X (A.one.eval X) a y
   have e₄ : tmul (GradedModule.regularModule A) N n
-        (leftIndex (⟨(0, p.1.1, p.1.2), h₀⟩ : RelationIndex n)) X
-        ((A.mul 0 p.1.1).app X (A.one.eval X) a) y =
+        (leftIndex (⟨(0, p.val.1, p.val.2), h₀⟩ : RelationIndex n)) X
+        ((A.mul 0 p.val.1).app X (A.one.eval X) a) y =
       tmul (GradedModule.regularModule A) N n p X a y :=
     (congrArg (fun z ↦ tmul (GradedModule.regularModule A) N n
-        (leftIndex (⟨(0, p.1.1, p.1.2), h₀⟩ : RelationIndex n)) X z y)
+        (leftIndex (⟨(0, p.val.1, p.val.2), h₀⟩ : RelationIndex n)) X z y)
       (eq_gradedCast_of_heq (Y := fun k ↦ ((GradedModule.regularModule A).piece k).val.obj X)
-      (zero_add p.1.1).symm (A.one_mul p.1.1 X a))).trans
-      (tmul_cast_left (GradedModule.regularModule A) N (zero_add p.1.1).symm p.2 X a y)
+      (zero_add p.val.1).symm (A.one_mul p.val.1 X a))).trans
+      (tmul_cast_left (GradedModule.regularModule A) N (zero_add p.val.1).symm p.property X a y)
   exact e₁.trans ((e₂.trans e₃.symm).trans e₄)
 
 /-- **The unit isomorphism of the relative tensor product**: `A ⊗_A N ≅ N` in degree `n`, for `A`
@@ -325,10 +326,10 @@ theorem unitorHom_naturality {N N' : LeftGradedModule.{t, m, m} A} (f : N ⟶ N'
   refine Eq.trans ?_ (congrArg (fun z ↦ PresheafOfModules.Hom.app (f.app n).val X z)
     (unitorHom_tmul N n p X a y)).symm
   refine Eq.trans ?_ (gradedCast_dependent
-    (fun k (z : (N.piece k).val.obj X) ↦ PresheafOfModules.Hom.app (f.app k).val X z) p.2
-      (N.smul p.1.1 p.1.2 X a y)).symm
-  exact congrArg (gradedCast (fun k ↦ (N'.piece k).val.obj X) p.2)
-    (f.map_smul p.1.1 p.1.2 X a y).symm
+    (fun k (z : (N.piece k).val.obj X) ↦ PresheafOfModules.Hom.app (f.app k).val X z) p.property
+      (N.smul p.val.1 p.val.2 X a y)).symm
+  exact congrArg (gradedCast (fun k ↦ (N'.piece k).val.obj X) p.property)
+    (f.map_smul p.val.1 p.val.2 X a y).symm
 
 /-- **A sheaf of graded algebras is flat as a right graded module over itself.** The functor
 `N ↦ A ⊗_A N` is isomorphic to the identity by `SheafOfModules.RelativeTensor.unitorIso`, so it

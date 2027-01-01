@@ -103,7 +103,7 @@ variable {R : Type u} [CommRing R] {A : DifferentialGradedAlgebra R}
 of degree `i` to that of a prescribed degree `n` with `i + 1 = n`. -/
 def gradedDifferentialTo (X : DifferentialGradedModule A) {i n : ℤ} (h : i + 1 = n) :
     X.grading i →ₗ[R] X.grading n where
-  toFun x := ⟨X.d x, h ▸ X.d_mem i x x.2⟩
+  toFun x := ⟨X.d x, h ▸ X.d_mem i x x.property⟩
   map_add' x y := Subtype.ext (X.d.map_add (x : X.M) (y : X.M))
   map_smul' r x := Subtype.ext (X.d.map_smul r (x : X.M))
 

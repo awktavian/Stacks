@@ -140,7 +140,7 @@ def Homotopy.toRLinearMap {f g : Hom M N} (h : Homotopy f g) : M.M →ₗ[R] N.M
 def Homotopy.gradedHom {f g : Hom M N} (h : Homotopy f g) (i j : ℤ) (hij : j + 1 = i) :
     M.grading i →ₗ[R] N.grading j :=
   LinearMap.codRestrict _ (h.toRLinearMap ∘ₗ (M.grading i).subtype) (fun x => by
-    have hx := h.map_grading i x x.2
+    have hx := h.map_grading i x x.property
     rwa [show i - 1 = j by omega] at hx)
 
 /-- The value of `Homotopy.gradedHom` on a homogeneous element is the value of the homotopy
@@ -517,7 +517,7 @@ private theorem coneShortComplex_map_shortExact (g : K ⟶ L) :
   · rw [ShortComplex.ShortExact.moduleCat_exact_iff_function_exact]
     refine fun b => ⟨fun hb => ⟨⟨(b : (coneObject g).grading n).val.1,
       ((coneGrading_mem n (b : (coneObject g).grading n).val).mp
-        (b : (coneObject g).grading n).2).1⟩,
+        (b : (coneObject g).grading n).property).1⟩,
       Subtype.ext (Prod.ext rfl (congrArg Subtype.val hb).symm)⟩, ?_⟩
     rintro ⟨a, rfl⟩
     rfl
@@ -529,7 +529,7 @@ private theorem coneShortComplex_map_shortExact (g : K ⟶ L) :
     intro z
     refine ⟨⟨((0 : L.M), (z : (shift K 1).grading n).val),
       (coneGrading_mem n _).mpr ⟨(L.grading n).zero_mem,
-        (z : (shift K 1).grading n).2⟩⟩, ?_⟩
+        (z : (shift K 1).grading n).property⟩⟩, ?_⟩
     apply Subtype.ext
     rfl
 

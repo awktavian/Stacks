@@ -154,13 +154,13 @@ public lemma homogeneousMapFromShift_comp_toShift
       (dgCategory.{r, u, t} A).id M := rfl
 
 public lemma homogeneousMapFromShift_zero (M : DifferentialGradedModule.{r, u, t} A) :
-    homogeneousMapFromShift M 0 = (cocycleOfHom A (shiftZeroHom A M)).1 := rfl
+    homogeneousMapFromShift M 0 = (cocycleOfHom A (shiftZeroHom A M)).val := rfl
 
 public lemma homogeneousMapFromShift_add (M : DifferentialGradedModule.{r, u, t} A) (a b : ℤ) :
     (dgCategory.{r, u, t} A).comp (add_zero (a + b))
         ((dgCategory.{r, u, t} A).comp rfl (homogeneousMapFromShift M a)
           (homogeneousMapFromShift (shift M a) b))
-        (cocycleOfHom A (shiftAddHom A M a b)).1 =
+        (cocycleOfHom A (shiftAddHom A M a b)).val =
       homogeneousMapFromShift M (a + b) := rfl
 
 private lemma comp_eq_zero_of_admissible {L M N : DifferentialGradedModule.{r, u, t} A}
@@ -176,12 +176,12 @@ private lemma comp_eq_zero_of_admissible {L M N : DifferentialGradedModule.{r, u
 private lemma retraction_comp_eq_id {L M : DifferentialGradedModule.{r, u, t} A}
     (f : L ⟶ M) (π : GradedHom M L) (hπ : ∀ x : L.M, π.toFun (f.toFun x) = x) :
     (dgCategory.{r, u, t} A).comp (add_zero 0) (homogeneousMapOfGradedHom π)
-        (cocycleOfHom A f).1 = (dgCategory.{r, u, t} A).id L :=
+        (cocycleOfHom A f).val = (dgCategory.{r, u, t} A).id L :=
   Subtype.ext (LinearMap.ext hπ)
 
 private lemma comp_section_eq_id {M N : DifferentialGradedModule.{r, u, t} A}
     (g : M ⟶ N) (s : GradedHom N M) (hs : ∀ x : N.M, g.toFun (s.toFun x) = x) :
-    (dgCategory.{r, u, t} A).comp (add_zero 0) (cocycleOfHom A g).1
+    (dgCategory.{r, u, t} A).comp (add_zero 0) (cocycleOfHom A g).val
         (homogeneousMapOfGradedHom s) = (dgCategory.{r, u, t} A).id N :=
   Subtype.ext (LinearMap.ext hs)
 
@@ -210,10 +210,10 @@ private lemma compatibleSplittings_decomposition
 private lemma splittings_sum_eq_id {L M N : DifferentialGradedModule.{r, u, t} A}
     (f : Hom L M) (g : Hom M N) (hfg : IsAdmissibleShortExact f g)
     (c : CompatibleSplittings A f g) :
-    (dgCategory.{r, u, t} A).comp (add_zero 0) (cocycleOfHom A f).1
+    (dgCategory.{r, u, t} A).comp (add_zero 0) (cocycleOfHom A f).val
           (homogeneousMapOfGradedHom c.π) +
         (dgCategory.{r, u, t} A).comp (add_zero 0) (homogeneousMapOfGradedHom c.s)
-          (cocycleOfHom A g).1 =
+          (cocycleOfHom A g).val =
       (dgCategory.{r, u, t} A).id M :=
   Subtype.ext (LinearMap.ext (compatibleSplittings_decomposition f g hfg c))
 
@@ -225,7 +225,7 @@ private lemma connectingCochain_eq {L M N : DifferentialGradedModule.{r, u, t} A
     (dgCategory.{r, u, t} A).comp (zero_add 1) (homogeneousMapOfGradedHom c.π)
         ((dgCategory.{r, u, t} A).d (homogeneousMapOfGradedHom c.s)) =
       (dgCategory.{r, u, t} A).comp (add_zero 1) (homogeneousMapFromShift L 1)
-        (cocycleOfHom A (connectingHom f g hfg c.s c.π c.hs c.hπ c.hker).val).1 := by
+        (cocycleOfHom A (connectingHom f g hfg c.s c.π c.hs c.hπ c.hker).val).val := by
   apply Subtype.ext
   apply LinearMap.ext
   intro x
@@ -256,7 +256,7 @@ public def dgFunctorToComplexes :
     DifferentialGradedModule.{r, u, t} A ⥤ CochainComplex B ℤ where
   obj M := F.obj M
   map f := Cocycle.homOf
-    (Cocycle.mk (F.map (cocycleOfHom A f).1) 1 rfl (F.map_cocycle (cocycleOfHom A f)))
+    (Cocycle.mk (F.map (cocycleOfHom A f).val) 1 rfl (F.map_cocycle (cocycleOfHom A f)))
   map_id M := by
     ext i
     change (F.map ((dgCategory.{r, u, t} A).id M)).v i i _ = _
@@ -264,8 +264,8 @@ public def dgFunctorToComplexes :
     rfl
   map_comp f g := by
     ext i
-    change (F.map ((dgCategory.{r, u, t} A).comp (by omega) (cocycleOfHom A g).1
-      (cocycleOfHom A f).1)).v i i _ = _
+    change (F.map ((dgCategory.{r, u, t} A).comp (by omega) (cocycleOfHom A g).val
+      (cocycleOfHom A f).val)).v i i _ = _
     rw [F.map_comp, CochainComplex.dgCategoryLinear_comp_v (B := B) (R := R) _ _ _ i i i
       (add_zero i) (add_zero i)]
     rfl
@@ -275,7 +275,7 @@ public def dgFunctorToComplexes :
 
 @[simp] public theorem dgFunctorToComplexes_map_f
     {M N : DifferentialGradedModule.{r, u, t} A} (f : M ⟶ N) (i : ℤ) :
-    ((dgFunctorToComplexes F).map f).f i = (F.map (cocycleOfHom A f).1).v i i (add_zero i) := rfl
+    ((dgFunctorToComplexes F).map f).f i = (F.map (cocycleOfHom A f).val).v i i (add_zero i) := rfl
 
 /-- The image under `F` of a composite of homogeneous morphisms, on components. -/
 public lemma dgFunctor_map_comp_v {L M N : DifferentialGradedModule.{r, u, t} A}
@@ -361,8 +361,8 @@ public noncomputable def dgFunctorToComplexesShiftNatIso (n : ℤ) :
     rw [dgFunctorToComplexes_map_f, dgFunctorToComplexesShiftIso_hom_f,
       dgFunctorToComplexesShiftIso_hom_f, dgFunctorToComplexes_map_f]
     rw [← dgFunctor_map_comp_v F (add_zero n) (homogeneousMapFromShift N n)
-        (cocycleOfHom A (shiftMap f n)).1 i i (i + n) (add_zero i) rfl,
-      ← dgFunctor_map_comp_v F (zero_add n) (cocycleOfHom A f).1 (homogeneousMapFromShift M n)
+        (cocycleOfHom A (shiftMap f n)).val i i (i + n) (add_zero i) rfl,
+      ← dgFunctor_map_comp_v F (zero_add n) (cocycleOfHom A f).val (homogeneousMapFromShift M n)
         i (i + n) (i + n) rfl (add_zero (i + n))]
     rfl)
 
@@ -376,7 +376,7 @@ public noncomputable instance dgFunctorToComplexesCommShift :
       NatIso.ofComponents_hom_app, HomologicalComplex.comp_f, dgFunctorToComplexesShiftIso_hom_f,
       dgFunctorToComplexes_map_f]
     rw [CochainComplex.shiftFunctorZero_inv_app_f]
-    change _ = (F.map (cocycleOfHom A (shiftZeroHom A M)).1).v i i _ ≫
+    change _ = (F.map (cocycleOfHom A (shiftZeroHom A M)).val).v i i _ ≫
       ((F.obj M).XIsoOfEq (show i = i + 0 by omega)).hom
     rw [Cochain.v_comp_XIsoOfEq_hom, ← homogeneousMapFromShift_zero]
   commShiftIso_add a b := by
@@ -389,7 +389,7 @@ public noncomputable instance dgFunctorToComplexesCommShift :
     change _ = _ ≫ _ ≫ (F.map (homogeneousMapFromShift M a)).v (i + b) (i + b + a) _ ≫
       ((F.obj M).XIsoOfEq (show i + b + a = i + (a + b) by omega)).hom
     rw [Cochain.v_comp_XIsoOfEq_hom]
-    change _ = (F.map (cocycleOfHom A (shiftAddHom A M a b)).1).v i i _ ≫
+    change _ = (F.map (cocycleOfHom A (shiftAddHom A M a b)).val).v i i _ ≫
       (F.map (homogeneousMapFromShift (shift M a) b)).v i (i + b) _ ≫
         (F.map (homogeneousMapFromShift M a)).v (i + b) (i + (a + b)) _
     rw [← dgFunctor_map_comp_v F rfl (homogeneousMapFromShift M a)
@@ -397,7 +397,7 @@ public noncomputable instance dgFunctorToComplexesCommShift :
       ← dgFunctor_map_comp_v F (add_zero (a + b))
         ((dgCategory.{r, u, t} A).comp rfl (homogeneousMapFromShift M a)
           (homogeneousMapFromShift (shift M a) b))
-        (cocycleOfHom A (shiftAddHom A M a b)).1 i i (i + (a + b)) (add_zero i) rfl,
+        (cocycleOfHom A (shiftAddHom A M a b)).val i i (i + (a + b)) (add_zero i) rfl,
       homogeneousMapFromShift_add]
 
 /-! ### The image of an admissible short exact sequence -/
@@ -424,22 +424,23 @@ private def dgFunctorToComplexesSplitting {L M N : DifferentialGradedModule.{r, 
   r := (F.map (homogeneousMapOfGradedHom c.π)).v i i (add_zero i)
   s := (F.map (homogeneousMapOfGradedHom c.s)).v i i (add_zero i)
   f_r := by
-    change (F.map (cocycleOfHom A f).1).v i i _ ≫
+    change (F.map (cocycleOfHom A f).val).v i i _ ≫
       (F.map (homogeneousMapOfGradedHom c.π)).v i i _ = 𝟙 _
     exact dgFunctor_map_v_comp_eq_id F _ _ (add_zero 0) (retraction_comp_eq_id f c.π c.hπ) i i
       (add_zero i) (add_zero i)
   s_g := by
     change (F.map (homogeneousMapOfGradedHom c.s)).v i i _ ≫
-      (F.map (cocycleOfHom A g).1).v i i _ = 𝟙 _
+      (F.map (cocycleOfHom A g).val).v i i _ = 𝟙 _
     exact dgFunctor_map_v_comp_eq_id F _ _ (add_zero 0) (comp_section_eq_id g c.s c.hs) i i
       (add_zero i) (add_zero i)
   id := by
-    change (F.map (homogeneousMapOfGradedHom c.π)).v i i _ ≫ (F.map (cocycleOfHom A f).1).v i i _ +
-      (F.map (cocycleOfHom A g).1).v i i _ ≫
+    change (F.map (homogeneousMapOfGradedHom c.π)).v i i _ ≫
+        (F.map (cocycleOfHom A f).val).v i i _ +
+      (F.map (cocycleOfHom A g).val).v i i _ ≫
         (F.map (homogeneousMapOfGradedHom c.s)).v i i _ = 𝟙 _
-    rw [← dgFunctor_map_comp_v F (add_zero 0) (cocycleOfHom A f).1 (homogeneousMapOfGradedHom c.π)
+    rw [← dgFunctor_map_comp_v F (add_zero 0) (cocycleOfHom A f).val (homogeneousMapOfGradedHom c.π)
         i i i (add_zero i) (add_zero i),
-      ← dgFunctor_map_comp_v F (add_zero 0) (homogeneousMapOfGradedHom c.s) (cocycleOfHom A g).1
+      ← dgFunctor_map_comp_v F (add_zero 0) (homogeneousMapOfGradedHom c.s) (cocycleOfHom A g).val
         i i i (add_zero i) (add_zero i), ← Cochain.add_v, ← F.map_add,
       splittings_sum_eq_id f g hfg c, F.map_id, CochainComplex.dgCategoryLinear_id_v]
 
@@ -456,7 +457,7 @@ private lemma map_connectingHom {L M N : DifferentialGradedModule.{r, u, t} A}
   ext i
   rw [HomologicalComplex.comp_f, dgFunctorToComplexes_map_f, dgFunctorToComplexesShiftIso_hom_f,
     ← dgFunctor_map_comp_v F (add_zero 1) (homogeneousMapFromShift L 1)
-      (cocycleOfHom A (connectingHom f g hfg c.s c.π c.hs c.hπ c.hker).val).1
+      (cocycleOfHom A (connectingHom f g hfg c.s c.π c.hs c.hπ c.hker).val).val
       i i (i + 1) (add_zero i) rfl,
     ← connectingCochain_eq f g hfg c,
     dgFunctor_map_comp_v F (zero_add 1) (homogeneousMapOfGradedHom c.π)
@@ -484,13 +485,13 @@ public lemma dgFunctor_mapCocycle_homotopic {S : Type*} [CommRing S] {C D : DGCa
 /-- Two chain maps whose components are those of homotopic cocycles are homotopic. -/
 public lemma homotopy_of_dgCategory_homotopic {L M : CochainComplex B ℤ}
     (p q : (CochainComplex.dgCategory B).Cocycle L M) (p' q' : L ⟶ M)
-    (hp : ∀ i, p'.f i = p.1.v i i (add_zero i))
-    (hq : ∀ i, q'.f i = q.1.v i i (add_zero i))
+    (hp : ∀ i, p'.f i = p.val.v i i (add_zero i))
+    (hq : ∀ i, q'.f i = q.val.v i i (add_zero i))
     (h : (CochainComplex.dgCategory B).Homotopic p q) :
     Nonempty (_root_.Homotopy p' q') := by
-  have hp' : Cochain.ofHom p' = p.1 := by
+  have hp' : Cochain.ofHom p' = p.val := by
     ext i; simpa only [Cochain.ofHom_v] using hp i
-  have hq' : Cochain.ofHom q' = q.1 := by
+  have hq' : Cochain.ofHom q' = q.val := by
     ext i; simpa only [Cochain.ofHom_v] using hq i
   obtain ⟨a, ha⟩ := h
   refine ⟨(Cochain.equivHomotopy p' q').symm ⟨a, ?_⟩⟩

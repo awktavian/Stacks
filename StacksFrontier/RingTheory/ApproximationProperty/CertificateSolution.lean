@@ -87,7 +87,7 @@ there is a prime `𝔓 ⊇ 𝔮` containing every `Q_σ`, with `dim R/𝔓 = k_v
 theorem exists_prime_of_rel [IsRegularLocalRing R] (ρ : R →+* T) (hρ : Function.Surjective ρ)
     [(RingHom.ker ρ).IsPrime] (p : Var s → R) (hp : ∀ k, rel s y p k = 0)
     (hgen : Ideal.span (Set.range fun i => p (.Q (qIdx s i))) = RingHom.ker ρ)
-    (hr : (s.r : ℕ∞) = (RingHom.ker ρ).height) (hpick : ∀ J : Subs s, s.pick J ∈ J.1)
+    (hr : (s.r : ℕ∞) = (RingHom.ker ρ).height) (hpick : ∀ J : Subs s, s.pick J ∈ J.val)
     (hdim : ringKrullDim R = (s.l + s.kv : ℕ)) (hkv : s.kv = s.kz + 1)
     (hy : ∃ M, maximalIdeal R ^ M ≤ Ideal.span (Set.range (algebraMap R₀ R ∘ y)))
     (hS : p .S ∉ Ideal.span (Set.range fun i => p (.Q (vIdx s i))))
@@ -232,7 +232,7 @@ theorem exists_solution [IsRegularLocalRing R] (ρ : R →+* T) (hρ : Function.
     (hl : P.height = l) (hdim : ringKrullDim R = (l + (kz + 1) : ℕ)) (c₀ : R) (hc₀ : c₀ ∉ P) :
     ∃ (c N : ℕ) (pick : {J : Finset (Fin a) // J.card = r} → Fin a)
       (p : Var ⟨a, l, c, kz + 1, kz, e, r, N, pick⟩ → R),
-      (∀ k, rel ⟨a, l, c, kz + 1, kz, e, r, N, pick⟩ y p k = 0) ∧ (∀ J, pick J ∈ J.1) ∧
+      (∀ k, rel ⟨a, l, c, kz + 1, kz, e, r, N, pick⟩ y p k = 0) ∧ (∀ J, pick J ∈ J.val) ∧
       (∀ i, p (.Q (.inl i)) = q i) ∧ Ideal.span (Set.range fun σ => p (.Q σ)) = P ∧
       p .S ∉ P ∧ p .C = c₀ ∧ (∀ j, p (.Lv j) ∈ maximalIdeal R) ∧
       ∀ j, p (.Lz j) ∈ maximalIdeal R := by
@@ -241,8 +241,8 @@ theorem exists_solution [IsRegularLocalRing R] (ρ : R →+* T) (hρ : Function.
   obtain ⟨t, htP, ht⟩ :=
     exists_mul_mem_of_not_isRegularLocalRing_localization ρ hρ q hq.symm P hP hsing
   have hpick : ∀ J : {J : Finset (Fin a) // J.card = r},
-      ∃ j ∈ J.1, t * q j ∈ P ^ 2 ⊔ Ideal.span (q '' ↑(J.1.erase j)) :=
-    fun J => ht J.1 (by rw [J.2]; exact hr)
+      ∃ j ∈ J.val, t * q j ∈ P ^ 2 ⊔ Ideal.span (q '' ↑(J.val.erase j)) :=
+    fun J => ht J.val (by rw [J.property]; exact hr)
   choose pick hpickJ hpickmem using hpick
   obtain ⟨v, hvP, ⟨s₀, hs₀P, hs₀⟩, w, hw, N₁, hN₁⟩ :=
     exists_fin_mem_and_mul_mem_span_and_pow_le P hl hdim
@@ -284,7 +284,7 @@ theorem exists_solution [IsRegularLocalRing R] (ρ : R →+* T) (hρ : Function.
   have hTc : ∀ J : {J : Finset (Fin a) // J.card = r},
       ∃ (A : (Fin a ⊕ Fin l ⊕ Fin c) → (Fin a ⊕ Fin l ⊕ Fin c) → R) (C : Fin a → R),
         t * q (pick J) = ∑ σ, ∑ τ, A σ τ * (Qv σ * Qv τ) +
-          ∑ i ∈ J.1.erase (pick J), C i * q i := by
+          ∑ i ∈ J.val.erase (pick J), C i * q i := by
     intro J
     obtain ⟨x₁, hx₁, x₂, hx₂, hx⟩ := Submodule.mem_sup.1 (hpickmem J)
     rw [← hspan] at hx₁
@@ -330,7 +330,7 @@ theorem exists_solution [IsRegularLocalRing R] (ρ : R →+* T) (hρ : Function.
     rw [hVc i, sub_self]
   | T J =>
     change t * q (pick J) - (∑ σ, ∑ τ, A J σ τ * (Qv σ * Qv τ) +
-      ∑ i ∈ J.1.erase (pick J), CJ J i * q i) = 0
+      ∑ i ∈ J.val.erase (pick J), CJ J i * q i) = 0
     rw [hTc J, sub_self]
   | Z i =>
     change algebraMap R₀ R (y i) ^ N -

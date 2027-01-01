@@ -258,7 +258,7 @@ theorem not_finiteDimensional_deRhamCohomology_one (hp : p ≠ 0) :
   rw [Submodule.Quotient.mk_eq_zero, LinearMap.mem_range] at hf
   obtain ⟨ξ, hξ⟩ := hf
   have hkey := (deRhamDifferential_zero_eq_iff k ξ _).mp hξ
-  refine Polynomial.ext fun n ↦ ?_
+  refine AddMonoidAlgebra.ext (Finsupp.ext fun n ↦ ?_)
   have hc := coeff_derivative_eq_zero_of_dvd k p
     (exteriorPower.zeroEquiv k[X] (Ω[k[X]⁄k]) ξ) (m := p * n + (p - 1))
     ⟨n + 1, by rw [Nat.add_assoc, Nat.sub_one_add_one hp, Nat.mul_succ]⟩

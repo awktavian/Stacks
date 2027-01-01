@@ -336,7 +336,6 @@ cofiltered systems.
 -/
 
 @[expose] public section
-set_option linter.unusedVariables false
 
 open Function
 
@@ -612,9 +611,9 @@ in `I` and dependent choice down the stabilised eventual-range fibers. -/
 @[ega "0 13.2.2" "partial"]
 theorem mittagLeffler_section
     [IsDirected I (· ≤ ·)] [Nonempty I] [Countable I]
-    (hφ : InverseSystem (fun _ _ h => (φ h : _ → _)))
+    (_hφ : InverseSystem (fun _ _ h => (φ h : _ → _)))
     (hψ : InverseSystem (fun _ _ h => (ψ h : _ → _)))
-    (hχ : InverseSystem (fun _ _ h => (χ h : _ → _)))
+    (_hχ : InverseSystem (fun _ _ h => (χ h : _ → _)))
     {f : ⦃i : I⦄ → (A i →+ B i)} {g : ⦃i : I⦄ → (B i →+ C i)}
     (hf_mor : IsInverseSystemMorphism A φ B ψ f)
     (hg_mor : IsInverseSystemMorphism B ψ C χ g)
@@ -627,10 +626,10 @@ theorem mittagLeffler_section
   have hc : ∀ ⦃i j : I⦄ (h : i ≤ j), χ h ((c : ∀ i, C i) j) = (c : ∀ i, C i) i := c.property
   let E : I → Type _ := fun i => {b : B i // g b = (c : ∀ i, C i) i}
   let tE : ⦃i j : I⦄ → i ≤ j → E j → E i := fun _ _ h e =>
-    ⟨ψ h e.1, by rw [hg_mor.map_apply, e.2, hc]⟩
+    ⟨ψ h e.val, by rw [hg_mor.map_apply, e.property, hc]⟩
   have htE_comp ⦃i j k : I⦄ (hij : i ≤ j) (hjk : j ≤ k) (e : E k) :
       tE hij (tE hjk e) = tE (hij.trans hjk) e :=
-    Subtype.ext (hψ.map_map hij hjk e.1)
+    Subtype.ext (hψ.map_map hij hjk e.val)
   have hEML : ∀ i : I, ∃ (j : I) (h : i ≤ j),
       ∀ ⦃k : I⦄ (hjk : j ≤ k), Set.range (tE (le_trans h hjk)) = Set.range (tE h) := by
     intro i
@@ -640,11 +639,11 @@ theorem mittagLeffler_section
       exact ⟨tE hjk e, htE_comp h hjk e⟩
     · rintro _ ⟨d, rfl⟩
       obtain ⟨e, he, he'⟩ := exists_fiber_lift_of_range_eq hψ hf_mor hg_mor h_exact hg_surj c h
-        hjk (hstab hjk) d.1 d.2
+        hjk (hstab hjk) d.val d.property
       exact ⟨⟨e, he⟩, Subtype.ext he'⟩
-  obtain ⟨s, hs⟩ := exists_section_of_ML I E tE (fun i e => Subtype.ext (hψ.map_self e.1))
+  obtain ⟨s, hs⟩ := exists_section_of_ML I E tE (fun i e => Subtype.ext (hψ.map_self e.val))
     htE_comp (fun i => (hg_surj i ((c : ∀ i, C i) i)).elim fun b hb => ⟨⟨b, hb⟩⟩) hEML
-  exact ⟨fun i => (s i).1, fun _ _ h => congrArg Subtype.val (hs h), fun i => (s i).2⟩
+  exact ⟨fun i => (s i).val, fun _ _ h => congrArg Subtype.val (hs h), fun i => (s i).property⟩
 
 /-- Given the exactness data and a Mittag-Leffler kernel system, the induced map
 `lim g : lim B → lim C` is surjective. The exactness hypotheses are taken one by one

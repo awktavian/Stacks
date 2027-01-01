@@ -102,7 +102,7 @@ morphism is a morphism of modules. -/
 noncomputable def coextSecEquiv (φ : O ⟶ O') (F : PresheafOfModules.{u} O.obj) (X : Cᵒᵖ) :
     coextSec φ.hom F X ≃ (linSub φ F).toFunctor.obj X where
   toFun ψ := ⟨(PresheafOfModules.toPresheaf _).map ψ, fun W r m => (ψ.app W).hom.map_smul r m⟩
-  invFun η := PresheafOfModules.homMk η.1 η.2
+  invFun η := PresheafOfModules.homMk η.val η.property
   left_inv ψ := by
     apply PresheafOfModules.hom_ext
     intro W

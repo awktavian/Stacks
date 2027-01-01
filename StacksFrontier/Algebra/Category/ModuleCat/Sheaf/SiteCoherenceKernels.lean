@@ -119,7 +119,7 @@ theorem isFiniteType_presheaf_of_coversTop {M : PresheafOfModules.{m} S}
     {I : Type*} (U : I → C) (hU : J.CoversTop U)
     (hgen : ∀ i, ∃ (n : ℕ) (s : Fin n → M.obj (op (U i))), PresheafOfModules.Generates J M s) :
     PresheafOfModules.IsFiniteType J M := by
-  refine ⟨⟨Set.range U, fun t => t.1, fun Z ↦ J.superset_covering (fun Y f hf ↦ ?_) (hU Z), ?_⟩⟩
+  refine ⟨⟨Set.range U, fun t => t.val, fun Z ↦ J.superset_covering (fun Y f hf ↦ ?_) (hU Z), ?_⟩⟩
   · rw [Sieve.mem_ofObjects_iff] at hf ⊢
     obtain ⟨i, ⟨g⟩⟩ := hf
     exact ⟨⟨U i, ⟨i, rfl⟩⟩, ⟨g⟩⟩
@@ -199,7 +199,7 @@ theorem isFiniteType_kerSubmodule {A B : PresheafOfModules.{m} S} (φ : A ⟶ B)
         K.obj (op (W i k).left) := by
     intro l
     refine sum_smul_mem_submodule φ K hK _ _ _ ?_
-    simpa only [LinearMap.mem_ker, Fintype.linearCombination_apply] using (c l).2
+    simpa only [LinearMap.mem_ker, Fintype.linearCombination_apply] using (c l).property
   refine ⟨q, fun l => ⟨_, hmem l⟩, ?_⟩
   refine generates_submodule _ _ ?_
   intro Z f t
@@ -207,7 +207,7 @@ theorem isFiniteType_kerSubmodule {A B : PresheafOfModules.{m} S} (φ : A ⟶ B)
   refine exists_cover_comb_of_bind _ f t.val hS₀ ?_
   intro Y g hg
   obtain ⟨α, hα⟩ := hS₀gen Y g hg
-  have ht0 : φ.app (op Z) t.val = 0 := (hK (op Z) t.val).mp t.2
+  have ht0 : φ.app (op Z) t.val = 0 := (hK (op Z) t.val).mp t.property
   have hαmem : α ∈ LinearMap.ker (Fintype.linearCombination (S.obj (op Y))
       (fun jj => B.restrictₛₗ (g ≫ f ≫ (W i k).hom).op
         (φ.app (op (A' i)) (a i jj)))) := by

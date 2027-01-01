@@ -60,8 +60,8 @@ lemma isSqZeroExt_quotMk (hJ : J ^ 2 = ⊥) : IsSqZeroExt (quotMk P J) :=
 /-- The map `(b, b') ↦ (b mod J, (b' - b) mod J²)` from `P ×_{P ⧸ J} P` to `P̄ ⊕ J/J²`. -/
 def diffMap : fibreProd (quotMk P J) (quotMk P J) ⟶ sqZero P J :=
   BoundedAlg.ofHom
-    { toFun := fun z => (Ideal.Quotient.mk J z.1.1,
-        J.toCotangent ⟨z.1.2 - z.1.1, Ideal.Quotient.eq.1 z.2.symm⟩)
+    { toFun := fun z => (Ideal.Quotient.mk J z.val.1,
+        J.toCotangent ⟨z.val.2 - z.val.1, Ideal.Quotient.eq.1 z.property.symm⟩)
       map_one' := by
         ext
         · exact map_one _
@@ -69,20 +69,20 @@ def diffMap : fibreProd (quotMk P J) (quotMk P J) ⟶ sqZero P J :=
           rw [J.toCotangent_eq_zero]
           simp
       map_mul' := fun z w => by
-        have hz : z.1.2 - z.1.1 ∈ J := Ideal.Quotient.eq.1 z.2.symm
-        have hw : w.1.2 - w.1.1 ∈ J := Ideal.Quotient.eq.1 w.2.symm
+        have hz : z.val.2 - z.val.1 ∈ J := Ideal.Quotient.eq.1 z.property.symm
+        have hw : w.val.2 - w.val.1 ∈ J := Ideal.Quotient.eq.1 w.property.symm
         ext
         · exact map_mul _ _ _
-        · change J.toCotangent ⟨z.1.2 * w.1.2 - z.1.1 * w.1.1, _⟩ =
-            Ideal.Quotient.mk J z.1.1 • J.toCotangent ⟨w.1.2 - w.1.1, hw⟩ +
-              Ideal.Quotient.mk J w.1.1 • J.toCotangent ⟨z.1.2 - z.1.1, hz⟩
-          change _ = z.1.1 • J.toCotangent ⟨w.1.2 - w.1.1, hw⟩ +
-            w.1.1 • J.toCotangent ⟨z.1.2 - z.1.1, hz⟩
+        · change J.toCotangent ⟨z.val.2 * w.val.2 - z.val.1 * w.val.1, _⟩ =
+            Ideal.Quotient.mk J z.val.1 • J.toCotangent ⟨w.val.2 - w.val.1, hw⟩ +
+              Ideal.Quotient.mk J w.val.1 • J.toCotangent ⟨z.val.2 - z.val.1, hz⟩
+          change _ = z.val.1 • J.toCotangent ⟨w.val.2 - w.val.1, hw⟩ +
+            w.val.1 • J.toCotangent ⟨z.val.2 - z.val.1, hz⟩
           rw [← map_smul, ← map_smul, ← map_add, J.toCotangent_eq]
           simp only [Submodule.coe_add, Submodule.coe_smul, smul_eq_mul]
-          rw [show z.1.2 * w.1.2 - z.1.1 * w.1.1 -
-              (z.1.1 * (w.1.2 - w.1.1) + w.1.1 * (z.1.2 - z.1.1)) =
-                (z.1.2 - z.1.1) * (w.1.2 - w.1.1) by ring, pow_two]
+          rw [show z.val.2 * w.val.2 - z.val.1 * w.val.1 -
+              (z.val.1 * (w.val.2 - w.val.1) + w.val.1 * (z.val.2 - z.val.1)) =
+                (z.val.2 - z.val.1) * (w.val.2 - w.val.1) by ring, pow_two]
           exact Ideal.mul_mem_mul hz hw
       map_zero' := by
         ext
@@ -93,8 +93,8 @@ def diffMap : fibreProd (quotMk P J) (quotMk P J) ⟶ sqZero P J :=
       map_add' := fun z w => by
         ext
         · exact map_add _ _ _
-        · change J.toCotangent ⟨z.1.2 + w.1.2 - (z.1.1 + w.1.1), _⟩ =
-            J.toCotangent ⟨z.1.2 - z.1.1, _⟩ + J.toCotangent ⟨w.1.2 - w.1.1, _⟩
+        · change J.toCotangent ⟨z.val.2 + w.val.2 - (z.val.1 + w.val.1), _⟩ =
+            J.toCotangent ⟨z.val.2 - z.val.1, _⟩ + J.toCotangent ⟨w.val.2 - w.val.1, _⟩
           rw [← map_add]
           congr 1
           apply Subtype.ext
@@ -129,8 +129,8 @@ variable {F P J} {x : F.obj (quot P J)}
 protected def diff (z z' : Lifts F P J x) : Tan F P J x := by
   classical
   exact if h : ∃ ζ, fibreProdFibMap F (π₁ := quotMk P J) (π₂ := quotMk P J) x ζ = (z, z') then
-    ⟨F.map (diffMap P J) h.choose.1, by
-      rw [← Functor.map_comp_apply, diffMap_fst]; exact h.choose.2⟩ else 0
+    ⟨F.map (diffMap P J) h.choose.val, by
+      rw [← Functor.map_comp_apply, diffMap_fst]; exact h.choose.property⟩ else 0
 
 /-- The difference of two lifts is computed by any section over the fibre product which glues
 them, as soon as such a gluing is unique. -/
@@ -139,15 +139,15 @@ lemma diff_eq (z z' : Lifts F P J x)
     (hζ : fibreProdFibMap F x ζ = (z, z'))
     (hinj : Function.Injective
       (fibreProdFibMap F (π₁ := quotMk P J) (π₂ := quotMk P J) x)) :
-    Lifts.diff z z' = ⟨F.map (diffMap P J) ζ.1, by
-      rw [← Functor.map_comp_apply, diffMap_fst]; exact ζ.2⟩ := by
+    Lifts.diff z z' = ⟨F.map (diffMap P J) ζ.val, by
+      rw [← Functor.map_comp_apply, diffMap_fst]; exact ζ.property⟩ := by
   have h : ∃ ζ, fibreProdFibMap F (π₁ := quotMk P J) (π₂ := quotMk P J) x ζ = (z, z') :=
     ⟨ζ, hζ⟩
   have hc : h.choose = ζ := hinj (h.choose_spec.trans hζ.symm)
   simp only [Lifts.diff, dite_eq_left h]
   exact Subtype.ext <|
     congrArg (fun ζ : Fib (F := F) (fibreProd.base (quotMk P J) (quotMk P J)) x =>
-      F.map (diffMap P J) ζ.1) hc
+      F.map (diffMap P J) ζ.val) hc
 
 section Chart
 
@@ -210,9 +210,9 @@ lemma chartVec_diff (z z' : Lifts F P J x) (y : c.C) :
     ⟨c.α.app (fibreProd (quotMk P J) (quotMk P J)) σ, by rw [c.map_α, hσb, h]⟩
   have hζ : fibreProdFibMap F x ζ = (z, z') := by
     refine Prod.ext (Subtype.ext ?_) (Subtype.ext ?_)
-    · change F.map _ (c.α.app (fibreProd (quotMk P J) (quotMk P J)) σ) = z.1
+    · change F.map _ (c.α.app (fibreProd (quotMk P J) (quotMk P J)) σ) = z.val
       rw [c.map_α, fibreProd.lift_fst, c.α_chartLift]
-    · change F.map _ (c.α.app (fibreProd (quotMk P J) (quotMk P J)) σ) = z'.1
+    · change F.map _ (c.α.app (fibreProd (quotMk P J) (quotMk P J)) σ) = z'.val
       rw [c.map_α, fibreProd.lift_snd, c.α_chartLift]
   have e : c.chartLift (isSqZeroExt_sqZeroFst P J) h (Lifts.diff z z') =
       σ ≫ (diffMap P J).hom := by
@@ -265,7 +265,7 @@ lemma exists_diff_eq (z : Lifts F P J x) (w : Tan F P J x) :
       map_smul' := fun r y => by
         rw [Tan.chartVec_smul_apply, map_smul]
         rfl }
-  have hδJ : ∀ y, δ y ∈ J := fun y => (e.symm (Tan.chartVec c h w y)).2
+  have hδJ : ∀ y, δ y ∈ J := fun y => (e.symm (Tan.chartVec c h w y)).property
   have hcot : ∀ y, J.toCotangent ⟨δ y, hδJ y⟩ = Tan.chartVec c h w y := fun y =>
     e.apply_symm_apply (Tan.chartVec c h w y)
   have hδ : δ ∈ LiftDer (quotMk P J) σ₁ := by
@@ -314,10 +314,10 @@ def liftPairMap :
       (((BoundedAlg.toAlgHom f).comp ((AlgHom.fst R _ _).comp (Subalgebra.val _))).prod
         ((BoundedAlg.toAlgHom f).comp ((AlgHom.snd R _ _).comp (Subalgebra.val _)))) _
       fun z => by
-        change Ideal.Quotient.mk J' (BoundedAlg.toAlgHom f z.1.1) =
-          Ideal.Quotient.mk J' (BoundedAlg.toAlgHom f z.1.2)
+        change Ideal.Quotient.mk J' (BoundedAlg.toAlgHom f z.val.1) =
+          Ideal.Quotient.mk J' (BoundedAlg.toAlgHom f z.val.2)
         rw [Ideal.Quotient.eq, ← map_sub]
-        exact hJf (Ideal.Quotient.eq.1 z.2))
+        exact hJf (Ideal.Quotient.eq.1 z.property))
 
 /-- The first projection commutes with `liftPairMap f hJf` and `f`. -/
 lemma liftPairMap_fst :
@@ -347,13 +347,13 @@ variable {x : F.obj (quot P J)} {x' : F.obj (quot P' J')} (hx : F.map (quotMap f
 
 /-- **The image of a lift** under a map of algebras carrying `J` into `J'`. -/
 def Lifts.map (z : Lifts F P J x) : Lifts F P' J' x' :=
-  ⟨F.map f z.1, by
+  ⟨F.map f z.val, by
     rw [← Functor.map_comp_apply, ← quotMk_quotMap f hJf, Functor.map_comp_apply,
-      z.2, hx]⟩
+      z.property, hx]⟩
 
 omit [Fact (ℵ₀ < κ)] in
 /-- The underlying section of the image of a lift `z` under `f` is `F.map f z`. -/
-lemma Lifts.map_val (z : Lifts F P J x) : (Lifts.map f hJf hx z).1 = F.map f z.1 := rfl
+lemma Lifts.map_val (z : Lifts F P J x) : (Lifts.map f hJf hx z).val = F.map f z.val := rfl
 
 /-- **The difference of lifts commutes with maps of algebras**, between chart points. -/
 lemma Lifts.map_diff (hJ : J ^ 2 = ⊥) (hJ' : J' ^ 2 = ⊥) (c : EtaleChart F)
@@ -363,24 +363,24 @@ lemma Lifts.map_diff (hJ : J ^ 2 = ⊥) (hJ' : J' ^ 2 = ⊥) (c : EtaleChart F)
   obtain ⟨ζ, hζ⟩ := surjective_fibreProdFibMap hJ c h (z, z')
   have hx' : c.α.app (quot P' J') (ρ₀ ≫ (quotMap f hJf).hom) = x' := by rw [← c.map_α, h, hx]
   let ζ' : Fib (F := F) (fibreProd.base (quotMk P' J') (quotMk P' J')) x' :=
-    ⟨F.map (liftPairMap f hJf) ζ.1, by
+    ⟨F.map (liftPairMap f hJf) ζ.val, by
       rw [← Functor.map_comp_apply]
-      change F.map (liftPairMap f hJf ≫ fibreProd.fst _ _ ≫ quotMk P' J') ζ.1 = x'
+      change F.map (liftPairMap f hJf ≫ fibreProd.fst _ _ ≫ quotMk P' J') ζ.val = x'
       rw [← Category.assoc, liftPairMap_fst, Category.assoc, ← quotMk_quotMap f hJf,
-        ← Category.assoc, Functor.map_comp_apply, ζ.2, hx]⟩
+        ← Category.assoc, Functor.map_comp_apply, ζ.property, hx]⟩
   have hζ' : fibreProdFibMap F x' ζ' = (Lifts.map f hJf hx z, Lifts.map f hJf hx z') := by
     refine Prod.ext (Subtype.ext ?_) (Subtype.ext ?_)
-    · change F.map (fibreProd.fst _ _) (F.map (liftPairMap f hJf) ζ.1) = F.map f z.1
+    · change F.map (fibreProd.fst _ _) (F.map (liftPairMap f hJf) ζ.val) = F.map f z.val
       rw [← Functor.map_comp_apply, liftPairMap_fst, Functor.map_comp_apply]
-      exact congrArg (fun p => F.map f p.1.1) hζ
-    · change F.map (fibreProd.snd _ _) (F.map (liftPairMap f hJf) ζ.1) = F.map f z'.1
+      exact congrArg (fun p => F.map f p.1.val) hζ
+    · change F.map (fibreProd.snd _ _) (F.map (liftPairMap f hJf) ζ.val) = F.map f z'.val
       rw [← Functor.map_comp_apply, liftPairMap_snd, Functor.map_comp_apply]
-      exact congrArg (fun p => F.map f p.2.1) hζ
+      exact congrArg (fun p => F.map f p.2.val) hζ
   rw [Lifts.diff_eq z z' ζ hζ (injective_fibreProdFibMap hJ c h),
     Lifts.diff_eq _ _ ζ' hζ' (injective_fibreProdFibMap hJ' c hx')]
   apply Subtype.ext
-  change F.map (sqZeroMap f hJf) (F.map (diffMap P J) ζ.1) =
-    F.map (diffMap P' J') (F.map (liftPairMap f hJf) ζ.1)
+  change F.map (sqZeroMap f hJf) (F.map (diffMap P J) ζ.val) =
+    F.map (diffMap P' J') (F.map (liftPairMap f hJf) ζ.val)
   rw [← Functor.map_comp_apply, diffMap_sqZeroMap, Functor.map_comp_apply]
 
 omit [Fact (ℵ₀ < κ)] in
@@ -391,7 +391,7 @@ lemma Lifts.map_map {P'' : BoundedAlg R κ} {J'' : Ideal P''.obj} (f' : P' ⟶ P
     Lifts.map f' hJf' hx' (Lifts.map f hJf hx z) =
       Lifts.map (f ≫ f') (fun j hj => hJf' (hJf hj))
         (by rw [← hx', ← hx, ← Functor.map_comp_apply, quotMap_comp]) z :=
-  Subtype.ext <| show F.map f' (F.map f z.1) = F.map (f ≫ f') z.1 by
+  Subtype.ext <| show F.map f' (F.map f z.val) = F.map (f ≫ f') z.val by
     rw [Functor.map_comp_apply]
 
 end Functoriality

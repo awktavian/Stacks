@@ -120,9 +120,9 @@ private theorem map_inf_of_flat {R S : Type*} [CommRing R] [CommRing S] [Algebra
     intro x
     simp only [hα, hβ, LinearMap.coe_comp, Function.comp_apply, Submodule.mkQ_apply,
       Submodule.subtype_apply, Submodule.Quotient.mk_eq_zero]
-    refine ⟨fun hx => ⟨⟨(x : R), ⟨x.2, hx⟩⟩, rfl⟩, ?_⟩
+    refine ⟨fun hx => ⟨⟨(x : R), ⟨x.property, hx⟩⟩, rfl⟩, ?_⟩
     rintro ⟨w, rfl⟩
-    exact w.2.2
+    exact w.property.2
   have hflat := Module.Flat.rTensor_exact (M := S) hexαβ
   have hzα : (α.rTensor S) z = 0 := by
     have hJ : (J.mkQ.rTensor S) ((TensorProduct.lid R S).symm y) = 0 :=
@@ -153,15 +153,14 @@ private theorem mem_map_iff_mul_eq_zero_of_flat {R S : Type*} [CommRing R] [Comm
     simp only [LinearMap.lsmul_apply, smul_eq_mul]
     refine ⟨fun h => ⟨⟨x, (hq x).mpr h⟩, rfl⟩, ?_⟩
     rintro ⟨w, rfl⟩
-    exact (hq _).mp w.2
+    exact (hq _).mp w.property
   have hflat := Module.Flat.rTensor_exact (M := S) hex
   have key :
     ∀ z : R ⊗[R] S,
       (TensorProduct.lid R S) ((LinearMap.lsmul R R f).rTensor S z) =
         algebraMap R S f * (TensorProduct.lid R S) z := by
     intro z
-    induction z using TensorProduct.induction_on with
-    | zero => simp
+    induction z using TensorProduct.inductionOn with
     | tmul a
       b =>
       simp only [LinearMap.rTensor_tmul, LinearMap.lsmul_apply, TensorProduct.lid_tmul,
@@ -348,7 +347,7 @@ private theorem isN1_of_faithfullyFlat (R S : Type*) [CommRing R] [CommRing S] [
   have hu :
     ∀ y : Algebra.algebraMapSubmonoid S (nonZeroDivisors R),
       IsUnit (algebraMap S (FractionRing S) y) :=
-    fun y => IsLocalization.map_units (FractionRing S) ⟨y.1, hWle y.2⟩
+    fun y => IsLocalization.map_units (FractionRing S) ⟨y.val, hWle y.property⟩
   set f : (S ⊗[R] FractionRing R) →+* FractionRing S := IsLocalization.lift hu with hfdef
   have hfc :
     ∀ x : S, f (algebraMap S (S ⊗[R] FractionRing R) x) = algebraMap S (FractionRing S) x :=
@@ -373,13 +372,12 @@ private theorem isN1_of_faithfullyFlat (R S : Type*) [CommRing R] [CommRing S] [
   set g : S ⊗[R] (integralClosure R (FractionRing R)) →ₗ[S] FractionRing S :=
     fA.toLinearMap ∘ₗ ι.baseChange S with hgdef
   have hbinj : Function.Injective (ι.baseChange S) := by
-    rw [LinearMap.baseChange_eq_ltensor]
+    rw [LinearMap.baseChange_eq_lTensor]
     exact Module.Flat.lTensor_preserves_injective_linearMap ι hιinj
   have hginj : Function.Injective g := hfinj.comp hbinj
   have hmem : ∀ z, g z ∈ (integralClosure S (FractionRing S)).toSubmodule := by
     intro z
-    induction z using TensorProduct.induction_on with
-    | zero => simp
+    induction z using TensorProduct.inductionOn with
     | tmul s
       x =>
       have hz : (s ⊗ₜ[R] x : S ⊗[R] (integralClosure R (FractionRing R))) = s • (1 ⊗ₜ[R] x) := by
@@ -388,7 +386,7 @@ private theorem isN1_of_faithfullyFlat (R S : Type*) [CommRing R] [CommRing S] [
       rw [hz, map_smul, hgx]
       exact
         Submodule.smul_mem _ _
-          ((Subalgebra.mem_toSubmodule _).mpr ((x.2.map φ).tower_top (A := S)))
+          ((Subalgebra.mem_toSubmodule _).mpr ((x.property.map φ).tower_top (A := S)))
     | add a b ha hb =>
       rw [map_add]; exact add_mem ha hb
   have : IsNoetherian S (integralClosure S (FractionRing S)) :=
@@ -436,7 +434,7 @@ private theorem isUnit_algebraMap_residueField {A : Type*} [CommRing A] {q : Ide
     (hq : q ∈ minimalPrimes A) (s : nonZeroDivisors A) : IsUnit (algebraMap A q.ResidueField s) :=
   isUnit_iff_ne_zero.mpr fun hz =>
     notMem_nonZeroDivisors_of_mem_mem_minimalPrimes (Ideal.algebraMap_residueField_eq_zero.mp hz)
-      hq s.2
+      hq s.property
 
 /-- The map from the total ring of fractions of `A` to the residue field at a minimal prime `q`,
 i.e. to the fraction field of `A ⧸ q`. It exists because the nonzerodivisors of `A` become units
@@ -474,13 +472,13 @@ private theorem isN1_of_forall_isN1_quotient_minimalPrimes {A : Type*} [CommRing
     [IsNoetherianRing A] (hred : IsReduced A) (h : ∀ q ∈ minimalPrimes A, IsN1 (A ⧸ q)) :
     IsN1 A := by
   have := hred
-  have hprime : ∀ q : minimalPrimes A, (q : Ideal A).IsPrime := fun q => q.2.1.1
+  have hprime : ∀ q : minimalPrimes A, (q : Ideal A).IsPrime := fun q => q.property.1.1
   have : Finite (minimalPrimes A) := (minimalPrimes.finite_of_isNoetherianRing A).to_subtype
   have hzero :
-    ∀ z : FractionRing A, (∀ q : minimalPrimes A, liftResidueField q.2 z = 0) → z = 0 := by
+    ∀ z : FractionRing A, (∀ q : minimalPrimes A, liftResidueField q.property z = 0) → z = 0 := by
     intro z hz
     obtain ⟨⟨a, s⟩, rfl⟩ := IsLocalization.mk'_surjective (nonZeroDivisors A) z
-    show IsLocalization.mk' (FractionRing A) a s = 0
+    change IsLocalization.mk' (FractionRing A) a s = 0
     have ha : ∀ q ∈ minimalPrimes A, a ∈ q := by
       intro q hq
       have : q.IsPrime := hq.1.1
@@ -488,15 +486,15 @@ private theorem isN1_of_forall_isN1_quotient_minimalPrimes {A : Type*} [CommRing
     rw [Stacks.Flatness.ReducedFibreAscent.eq_zero_of_forall_mem_minimalPrimes ha]
     simp
   have : ∀ q : minimalPrimes A, Module.Finite A (integralClosure A (q : Ideal A).ResidueField) :=
-    fun q => module_finite_integralClosure_residueField _ (h q q.2)
+    fun q => module_finite_integralClosure_residueField _ (h q q.property)
   refine
     Module.Finite.of_injective (N :=
       ∀ q : minimalPrimes A, integralClosure A (q : Ideal A).ResidueField)
       (LinearMap.pi fun q =>
         LinearMap.codRestrict (integralClosure A (q : Ideal A).ResidueField).toSubmodule
-          ((liftResidueField q.2).toLinearMap ∘ₗ
+          ((liftResidueField q.property).toLinearMap ∘ₗ
             (integralClosure A (FractionRing A)).val.toLinearMap)
-          fun x => x.2.map (liftResidueField q.2))
+          fun x => x.property.map (liftResidueField q.property))
       ?_
   refine (injective_iff_map_eq_zero _).mpr fun u hu => ?_
   refine Subtype.ext (hzero _ fun q => ?_)

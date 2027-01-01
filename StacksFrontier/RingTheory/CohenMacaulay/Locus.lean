@@ -236,7 +236,7 @@ private lemma flat_iff_isMaximalCohenMacaulay_and_height_eq [IsNoetherianRing S]
     rw [← IsLocalization.AtPrime.map_eq_maximalIdeal 𝔭 Rp, Ideal.map_map,
       ← IsScalarTower.algebraMap_eq]
   have : IsLocalHom (algebraMap Rp Sq) :=
-    ((IsLocalRing.local_hom_TFAE (algebraMap Rp Sq)).out 3 1).mp
+    ((IsLocalRing.local_hom_tfae (algebraMap Rp Sq)).out 3 1).mp
       (hImap.trans_le (map_le_maximalIdeal 𝔭 𝔮 Sq))
   rw [← Module.flat_iff_of_isLocalization Rp 𝔭.primeCompl Sq]
   refine ⟨fun hF ↦ ?_, fun ⟨hCM, hh⟩ ↦ Module.Flat.of_isMaximalCohenMacaulay_of_ringKrullDim_eq_add
@@ -275,7 +275,7 @@ public theorem solution
   have hunit : ∀ y : 𝔭.primeCompl,
       IsUnit (algebraMap (MvPolynomial σ k) Sq (y : MvPolynomial σ k)) := fun y ↦ by
     rw [IsScalarTower.algebraMap_apply (MvPolynomial σ k) S Sq]
-    exact (IsLocalization.AtPrime.isUnit_to_map_iff Sq 𝔮 _).mpr y.2
+    exact (IsLocalization.AtPrime.isUnit_to_map_iff Sq 𝔮 _).mpr y.property
   let : Algebra (Localization.AtPrime 𝔭) Sq := (IsLocalization.lift hunit).toAlgebra
   have : IsScalarTower (MvPolynomial σ k) (Localization.AtPrime 𝔭) Sq :=
     IsScalarTower.of_algebraMap_eq fun x ↦ (IsLocalization.lift_eq hunit x).symm

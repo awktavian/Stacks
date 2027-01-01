@@ -131,9 +131,9 @@ theorem mulSection_complementTopSectionsRingHom (I : Ideal A) (f : A) (M : Modul
           : Γ(AlgebraicGeometry.tilde M, (complementZeroLocus A I).ι ''ᵁ V)) := fun _ _ => rfl
   rw [main, hinv]
   refine Subtype.ext (funext fun y => ?_)
-  refine Eq.trans ?_ (isLocalizedModule_map_smul_id f M y.1 _).symm
+  refine Eq.trans ?_ (isLocalizedModule_map_smul_id f M y.val _).symm
   exact IsScalarTower.algebraMap_smul
-    (LocalizedModule y.1.asIdeal.primeCompl A) f _
+    (LocalizedModule y.val.asIdeal.primeCompl A) f _
 
 /-- If `f` kills every localization of `M` at a prime of `U`, then multiplication by `f` is the
 zero endomorphism of `M̃|_U`. -/
@@ -146,8 +146,8 @@ private theorem complementTildeFunctor_map_smul_id_eq_zero (I : Ideal A) (f : A)
   refine Scheme.Modules.hom_ext _ _ fun V => ?_
   ext x
   refine Subtype.ext (funext fun y => ?_)
-  exact (isLocalizedModule_map_smul_id f M y.1 _).trans
-    (hM y.1 ((complementZeroLocus A I).ι_image_le V y.2) _)
+  exact (isLocalizedModule_map_smul_id f M y.val _).trans
+    (hM y.val ((complementZeroLocus A I).ι_image_le V y.property) _)
 
 /-- The range of multiplication by `f` on `M` is the submodule `f • M`. -/
 private theorem range_smul_id (f : A) (M : ModuleCat.{u} A) :

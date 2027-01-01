@@ -147,7 +147,7 @@ theorem surjective_laurentDivisorHom (hu : u ∈ 𝒜 1) (hh : h ∈ 𝒜 d) (hg
   induction z using Localization.induction_on with
   | H y =>
     obtain ⟨x, s⟩ := y
-    obtain ⟨m, hm⟩ := s.2
+    obtain ⟨m, hm⟩ := s.property
     have hs : s = (powSub g m) := Subtype.ext hm.symm
     subst hs
     have hsum : (Localization.mk x (powSub g m) : Localization.Away g) =
@@ -158,7 +158,7 @@ theorem surjective_laurentDivisorHom (hu : u ∈ 𝒜 1) (hh : h ∈ 𝒜 d) (hg
     rw [hsum]
     exact sum_mem (S := (laurentDivisorHom 𝒜 hg).range) fun e _ => by
       obtain ⟨c, hc⟩ := exists_laurentDivisorHom_eq_mk 𝒜 hu hh hg
-        (DirectSum.decompose 𝒜 x e).2 m
+        (DirectSum.decompose 𝒜 x e).property m
       exact ⟨_, hc⟩
 
 /-- `c · u^n` cleared of denominators: for `c = x / g^j`, `j ≤ J` and `n + N = a ≥ 0`,
@@ -216,7 +216,7 @@ theorem linearIndependent_unitOfMul_zpow (hu : u ∈ 𝒜 1) (hh : h ∈ 𝒜 d)
       zero_mul, zero_mul]
   rw [IsLocalization.map_eq_zero_iff (Submonoid.powers g)] at hzero
   obtain ⟨t, hp⟩ := hzero
-  obtain ⟨q, hqt⟩ := t.2
+  obtain ⟨q, hqt⟩ := t.property
   rw [← hqt, Finset.mul_sum] at hp
   have hdeg : ∀ n ∈ s, g ^ q * (num n * g ^ (J - jj n) * u ^ a n) ∈
       𝒜 ((q + J) * (d + 1) + a n) := by

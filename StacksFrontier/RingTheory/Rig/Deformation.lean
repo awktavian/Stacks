@@ -53,12 +53,12 @@ coefficient quotient. -/
 public noncomputable def partialDerivative {A : Type u} [CommRing A]
     (I : Ideal A) {σ : Type v} (i : σ) :
     RestrictedPowerSeries I σ →+ RestrictedPowerSeries I σ where
-  toFun g := ⟨fun n ↦ MvPolynomial.pderiv i (g.1 n), by
+  toFun g := ⟨fun n ↦ MvPolynomial.pderiv i (g.val n), by
     intro m n hmn
     change MvPolynomial.map (Ideal.Quotient.factor (Ideal.pow_le_pow_right hmn))
-      (MvPolynomial.pderiv i (g.1 n)) = MvPolynomial.pderiv i (g.1 m)
+      (MvPolynomial.pderiv i (g.val n)) = MvPolynomial.pderiv i (g.val m)
     rw [← MvPolynomial.pderiv_map]
-    exact congrArg (MvPolynomial.pderiv i) (g.2 hmn)⟩
+    exact congrArg (MvPolynomial.pderiv i) (g.property hmn)⟩
   map_zero' := by
     apply Subtype.ext
     funext n

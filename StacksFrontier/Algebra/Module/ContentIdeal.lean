@@ -190,7 +190,7 @@ private lemma rTensor_ne_zero_of_isContentIdeal
     rw [LinearMap.exact_iff, Submodule.range_subtype]
   obtain ⟨w, hw⟩ := (Module.Flat.rTensor_exact M hex z).mp hzero
   let kJ : χ.ker →ₗ[A] J :=
-    { toFun := fun q => ⟨q.1.1, ⟨q.1, q.2, rfl⟩⟩
+    { toFun := fun q => ⟨q.val.val, ⟨q.val, q.property, rfl⟩⟩
       map_add' := fun _ _ => rfl
       map_smul' := fun _ _ => rfl }
   have hnat (w' : χ.ker ⊗[A] M) :
@@ -305,7 +305,7 @@ theorem isContentIdeal_map_of_injective_mapQ_maximalIdeal
     exact ⟨huxI, hxJ⟩
   obtain ⟨zK, hzK⟩ := exists_lid_rTensor_subtype_eq huxK
   let kI : K →ₗ[A] I :=
-    { toFun := fun a => ⟨a.1, a.2.1⟩
+    { toFun := fun a => ⟨a.val, a.property.1⟩
       map_add' := fun _ _ => rfl
       map_smul' := fun _ _ => rfl }
   have hphiI : Function.Injective
@@ -341,7 +341,7 @@ theorem isContentIdeal_map_of_injective_mapQ_maximalIdeal
     induction z using TensorProduct.inductionOn with
     | tmul a n =>
         rw [LinearMap.rTensor_tmul, LinearMap.rTensor_tmul,
-          show χ (kI a) = 0 from hχK (kI a) a.2]
+          show χ (kI a) = 0 from hχK (kI a) a.property]
         exact @TensorProduct.zero_tmul A _ (A ⧸ maximalIdeal A) N _ _ _ _ n
     | add a b ha hb => simp only [map_add, ha, hb, add_zero]
   exact hzeroK zK

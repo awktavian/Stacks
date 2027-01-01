@@ -33,18 +33,18 @@ theorem exists_range_eq_of_isConstructible_finitePresentation {R : Type u} [Comm
     ∃ (S : Type u) (_ : CommRing S) (f : R →+* S),
       f.FinitePresentation ∧ Set.range (comap f) = s := by
   obtain ⟨s, rfl⟩ := exists_constructibleSetData_iff.mpr hs
-  let A (i : s) := R ⧸ Ideal.span (Set.range i.1.g)
-  let a (i : s) : A i := Ideal.Quotient.mk (Ideal.span (Set.range i.1.g)) i.1.f
+  let A (i : s) := R ⧸ Ideal.span (Set.range i.val.g)
+  let a (i : s) : A i := Ideal.Quotient.mk (Ideal.span (Set.range i.val.g)) i.val.f
   let B (i : s) := Localization.Away (a i)
   let f (i : s) : R →+* B i :=
-    (algebraMap (A i) (B i)).comp (Ideal.Quotient.mk (Ideal.span (Set.range i.1.g)))
+    (algebraMap (A i) (B i)).comp (Ideal.Quotient.mk (Ideal.span (Set.range i.val.g)))
   have hf (i : s) : (f i).FinitePresentation := by
-    let : Algebra R (A i) := (Ideal.Quotient.mk (Ideal.span (Set.range i.1.g))).toAlgebra
-    have hI : (Ideal.span (Set.range i.1.g)).FG :=
-      Submodule.fg_span (Set.finite_range i.1.g)
+    let : Algebra R (A i) := (Ideal.Quotient.mk (Ideal.span (Set.range i.val.g))).toAlgebra
+    have hI : (Ideal.span (Set.range i.val.g)).FG :=
+      Submodule.fg_span (Set.finite_range i.val.g)
     let : Algebra.FinitePresentation R (A i) :=
       Algebra.FinitePresentation.quotient hI
-    have hq : (Ideal.Quotient.mk (Ideal.span (Set.range i.1.g))).FinitePresentation := by
+    have hq : (Ideal.Quotient.mk (Ideal.span (Set.range i.val.g))).FinitePresentation := by
       change (algebraMap R (A i)).FinitePresentation
       exact RingHom.finitePresentation_algebraMap.mpr inferInstance
     have hl : (algebraMap (A i) (B i)).FinitePresentation := by
@@ -56,8 +56,8 @@ theorem exists_range_eq_of_isConstructible_finitePresentation {R : Type u} [Comm
   rw [← iUnion_range_comap_comp_evalRingHom, ConstructibleSetData.toSet]
   simp_rw [← Finset.mem_coe, Set.biUnion_eq_iUnion]
   congr! with _ _ C
-  let I := Ideal.span (Set.range C.1.g)
-  let x := Ideal.Quotient.mk I C.1.f
+  let I := Ideal.span (Set.range C.val.g)
+  let x := Ideal.Quotient.mk I C.val.f
   trans comap (Ideal.Quotient.mk I) '' (Set.range (comap (algebraMap _ (Localization.Away x))))
   · rw [← Set.range_comp]
     rfl

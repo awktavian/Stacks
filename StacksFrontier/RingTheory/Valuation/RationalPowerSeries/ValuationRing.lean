@@ -120,10 +120,10 @@ theorem isComplete (k : Type*) [Field k] :
 
 /-- A nonzero non-unit of `coefficientRing k` has positive order. -/
 private theorem order_pos_of_not_isUnit {k : Type*} [Field k] (f : coefficientRing k)
-    (hf : f.1 ≠ 0) (hu : ¬ IsUnit f) : 0 < f.1.order := by
+    (hf : f.val ≠ 0) (hu : ¬ IsUnit f) : 0 < f.val.order := by
   have hconst := coefficientRing_notUnit_coeff_zero f hu
   refine lt_of_le_of_ne bot_le (Ne.symm fun hzero => ?_)
-  have hlead : f.1.leadingCoeff ≠ 0 := HahnSeries.leadingCoeff_ne_zero.mpr hf
+  have hlead : f.val.leadingCoeff ≠ 0 := HahnSeries.leadingCoeff_ne_zero.mpr hf
   rw [HahnSeries.leadingCoeff_eq, hzero] at hlead
   exact hlead hconst
 
@@ -147,18 +147,18 @@ theorem radical_span_t (k : Type*) [Field k] :
     simpa [IsLocalRing.mem_maximalIdeal, mem_nonunits_iff] using hx
   have hnotunit : ¬ IsUnit (e x) := fun hu =>
     hxnu (by simpa using e.symm.toRingHom.isUnit_map hu)
-  by_cases hx0 : (e x).1 = 0
+  by_cases hx0 : (e x).val = 0
   · obtain rfl : x = 0 := e.injective (Subtype.ext (by simpa using hx0))
     exact ⟨1, by simp⟩
   let f : coefficientRing k := e x
-  have horderpos : 0 < f.1.order := order_pos_of_not_isUnit f hx0 hnotunit
-  obtain ⟨n, hn⟩ := exists_nat_gt ((1 : ℚ≥0) / f.1.order)
-  have hlarge : 1 < n • f.1.order := by
+  have horderpos : 0 < f.val.order := order_pos_of_not_isUnit f hx0 hnotunit
+  obtain ⟨n, hn⟩ := exists_nat_gt ((1 : ℚ≥0) / f.val.order)
+  have hlarge : 1 < n • f.val.order := by
     rw [nsmul_eq_mul]
     exact (div_lt_iff₀ horderpos).mp hn
-  let p : HahnSeries ℚ≥0 k := f.1 ^ n
+  let p : HahnSeries ℚ≥0 k := f.val ^ n
   have hpLF : ∀ m : ℕ, {q : ℚ≥0 | q ≤ m ∧ p.coeff q ≠ 0}.Finite := by
-    simpa [p] using (mem_coefficientRing_iff k (f ^ n).1).mp (pow_mem f.2 n)
+    simpa [p] using (mem_coefficientRing_iff k (f ^ n).val).mp (pow_mem f.property n)
   have hbelow : ∀ q : ℚ≥0, q < 1 → p.coeff q = 0 := by
     intro q hq
     have hpowOrder : 1 < p.order := by
@@ -169,13 +169,13 @@ theorem radical_span_t (k : Type*) [Field k] :
   let y : HahnSeries ℚ≥0 k := shiftDownHahn p hpLF 1
   have hyLF : ∀ m : ℕ, {q : ℚ≥0 | q ≤ m ∧ y.coeff q ≠ 0}.Finite := by
     simpa [y, shiftDownHahn, coefficientFamilyToHahn] using
-      (shiftDownFamily ⟨p.coeff, hpLF⟩ 1).2
+      (shiftDownFamily ⟨p.coeff, hpLF⟩ 1).property
   have hfactor : HahnSeries.single 1 (1 : k) * y = p :=
     single_mul_shiftDown_eq p hpLF 1 hbelow
   let yS : coefficientRing k := ⟨y, (mem_coefficientRing_iff k y).2 hyLF⟩
   have hmiddle : (e x) ^ n = e (t k) * e (e.symm yS) := by
     apply Subtype.ext
-    change (e x).1 ^ n = (e (t k)).1 * (e (e.symm yS)).1
+    change (e x).val ^ n = (e (t k)).val * (e (e.symm yS)).val
     rw [RingEquiv.apply_symm_apply, ht]
     exact hfactor.symm
   have hpow : x ^ n = t k * e.symm yS := by
@@ -230,7 +230,7 @@ theorem not_fg_maximalIdeal (k : Type*) [Field k] :
     rw [IsLocalRing.mem_maximalIdeal, mem_nonunits_iff] at hmem
     exact hmem hu'
   obtain ⟨q, hqpos, hgJ⟩ : ∃ q : ℚ≥0, 0 < q ∧ ∀ i, g i ∈ coefficientVanishingIdeal q := by
-    let d (i : Fin n) : ℚ≥0 := if g i = 0 then 1 else (g i).1.order
+    let d (i : Fin n) : ℚ≥0 := if g i = 0 then 1 else (g i).val.order
     have hdpos (i : Fin n) : 0 < d i := by
       by_cases hz : g i = 0
       · simp [d, hz]
@@ -265,7 +265,7 @@ theorem not_fg_maximalIdeal (k : Type*) [Field k] :
     rfl
   let m : coefficientRing k :=
     ⟨HahnSeries.single q (1 : k), single_mem_coefficientRing _ _⟩
-  have hmconst : m.1.coeff 0 = 0 := by
+  have hmconst : m.val.coeff 0 = 0 := by
     simp [m, Ne.symm (ne_of_gt hqpos)]
   have hmnotJ : m ∉ coefficientVanishingIdeal q := fun hm => by simpa [m] using hm q le_rfl
   let x : rationalPowerSeries k := e.symm m

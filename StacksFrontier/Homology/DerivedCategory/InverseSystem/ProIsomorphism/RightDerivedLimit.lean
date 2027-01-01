@@ -73,7 +73,6 @@ section
 
 open CategoryTheory Limits Opposite ZeroObject
 set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 
 @[expose] public noncomputable section
 
@@ -538,9 +537,9 @@ private theorem eventualRange_eq_zero_of_isZero_limit (A : Rlim.InvSystemAb.{u})
         exact ⟨y, fun g ↦ by simpa [Subsingleton.elim g f] using hy⟩
     obtain ⟨s⟩ := nonempty_sections_of_isMittagLeffler hEML hne
     let t : (A ⋙ forget Ab).sections :=
-      ⟨fun j ↦ (s.val j).1, fun f ↦ congrArg Subtype.val (s.property f)⟩
+      ⟨fun j ↦ (s.val j).val, fun f ↦ congrArg Subtype.val (s.property f)⟩
     have ht : t.val n = x := by
-      have hs := Set.mem_iInter.mp (s.val n).2 (𝟙 n)
+      have hs := Set.mem_iInter.mp (s.val n).property (𝟙 n)
       simpa [t] using hs
     let y : ToType (limit A) := (Types.isLimitEquivSections
       (isLimitOfPreserves (forget Ab) (limit.isLimit A))).symm t

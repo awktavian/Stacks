@@ -134,7 +134,7 @@ variable {A : DifferentialGradedAlgebra.{t, a} R} {K L : DifferentialGradedModul
 /-- The first coordinate of the splitting of the mapping cone is Mathlib's first projection. -/
 theorem coneFirst_eq (f : K ⟶ L) (n : ℤ) :
     coneFirst f n =
-      (CochainComplex.mappingCone.fst f.toHomologicalComplex).1.v n (n + 1) rfl := rfl
+      (CochainComplex.mappingCone.fst f.toHomologicalComplex).val.v n (n + 1) rfl := rfl
 
 /-- The second coordinate of the splitting of the mapping cone is Mathlib's second
 projection. -/

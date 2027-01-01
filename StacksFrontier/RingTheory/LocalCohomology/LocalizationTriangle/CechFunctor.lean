@@ -135,13 +135,13 @@ complex: `g` acts on each localized summand. -/
 def cechTermMap (g : M ⟶ N) (p : ℕ) : Cech.cechTerm f M p →ₗ[R] Cech.cechTerm f N p :=
   DirectSum.toModule R _ _ fun s =>
     (DirectSum.lof R {t : Finset (Fin r) // t.card = p}
-      (fun t => Cech.cechMod f N t.1) s).comp (cechModMap f g s.1)
+      (fun t => Cech.cechMod f N t.val) s).comp (cechModMap f g s.val)
 
 /-- On the summand indexed by `s`, the induced map is the one on that localization. -/
 @[simp] theorem cechTermMap_lof (g : M ⟶ N) (p : ℕ)
-    (s : {s : Finset (Fin r) // s.card = p}) (x : Cech.cechMod f M s.1) :
-    cechTermMap f g p (DirectSum.lof R _ (fun t => Cech.cechMod f M t.1) s x) =
-      DirectSum.lof R _ (fun t => Cech.cechMod f N t.1) s (cechModMap f g s.1 x) := by
+    (s : {s : Finset (Fin r) // s.card = p}) (x : Cech.cechMod f M s.val) :
+    cechTermMap f g p (DirectSum.lof R _ (fun t => Cech.cechMod f M t.val) s x) =
+      DirectSum.lof R _ (fun t => Cech.cechMod f N t.val) s (cechModMap f g s.val x) := by
   rw [cechTermMap, DirectSum.toModule_lof]
   rfl
 
@@ -167,7 +167,7 @@ theorem cechTermMap_comp (g : M ⟶ N) (h : N ⟶ P) (p : ℕ) :
     cechTermMap f (g ≫ h) p = (cechTermMap f h p).comp (cechTermMap f g p) := by
   refine DirectSum.linearMap_ext R fun s => LinearMap.ext fun x => ?_
   rw [LinearMap.comp_apply, cechTermMap_lof, LinearMap.comp_apply, LinearMap.comp_apply,
-    cechTermMap_lof, cechTermMap_lof, cechModMap_comp f g h s.1]
+    cechTermMap_lof, cechTermMap_lof, cechModMap_comp f g h s.val]
   rfl
 
 end Free

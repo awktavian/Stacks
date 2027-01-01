@@ -84,7 +84,7 @@ noncomputable def IsGeometricallyUnibranch
       letI : IsLocalHom f := by
         let g : Ared →+* A' := algebraMap _ _
         have hg : IsLocalHom g := by
-          apply ((IsLocalRing.local_hom_TFAE g).out 5 1).mp
+          apply ((IsLocalRing.local_hom_tfae g).out 5 1).mp
           exact (maximal_ideal_unique Ared).unique
             (Ideal.isMaximal_under_of_isIntegral_of_isMaximal (maximalIdeal A')) inferInstance
         exact RingHom.isLocalHom_comp _ _

@@ -35,13 +35,13 @@ variable (D : GlueDatum N f S H e)
 its `S`-component under `lam N f S D.L u.1`. -/
 theorem mk_prV (u : {s : Finset (Fin k) // s.card = 1}) (t : D.TT) :
     Ideal.Quotient.mk _ (D.prV u t) =
-      lam N f S D.L u.1 (D.prS t) := by
-  have h2 := ((D.mem_glued t.1).mp t.2).2.1 u
-  rw [← (D.L u.1).qe_mk N] at h2
+      lam N f S D.L u.val (D.prS t) := by
+  have h2 := ((D.mem_glued t.val).mp t.property).2.1 u
+  rw [← (D.L u.val).qe_mk N] at h2
   simp only [lam, AlgHom.comp_apply, IsScalarTower.coe_toAlgHom']
-  change _ = ((D.L u.1).qe N).symm (algebraMap S (Sl f S u.1) t.1.1)
+  change _ = ((D.L u.val).qe N).symm (algebraMap S (Sl f S u.val) t.val.1)
   rw [← h2]
-  exact (((D.L u.1).qe N).symm_apply_apply _).symm
+  exact (((D.L u.val).qe N).symm_apply_apply _).symm
 
 /-- The `H`-component of an element `t` of the glued ring, reduced modulo `N`, is the image of
 its `S`-component in `Sh f S` transported back along `e`. -/
@@ -61,31 +61,31 @@ theorem ker_prS [IsNoetherianRing S] (hNS : N.map (algebraMap R S) = ⊥)
     simpa [hNS] using Ideal.mem_map_of_mem (algebraMap R S) hn
   apply le_antisymm
   · intro x hx
-    have hx0 : x.1.1 = 0 := hx
-    obtain ⟨h1, h2, h3, h4⟩ := (D.mem_glued x.1).mp x.2
+    have hx0 : x.val.1 = 0 := hx
+    obtain ⟨h1, h2, h3, h4⟩ := (D.mem_glued x.val).mp x.property
     simp only [hx0, map_zero] at h1 h2
-    have hh : x.1.2.1 ∈ N.map (algebraMap R H) := by
+    have hh : x.val.2.1 ∈ N.map (algebraMap R H) := by
       rw [← Ideal.Quotient.eq_zero_iff_mem]
       exact e.injective (h1.trans (map_zero e).symm)
-    obtain ⟨y, hy⟩ := exists_muH0_eq N hN f S H e x.1.2.1 hh
+    obtain ⟨y, hy⟩ := exists_muH0_eq N hN f S H e x.val.2.1 hh
     choose xu hxu using fun u : {s : Finset (Fin k) // s.card = 1} ↦
-      exists_muV_eq N hN f S D.L u.1 (x.1.2.2 u) (((D.L u.1).mem_iff N _).mpr (h2 u))
+      exists_muV_eq N hN f S D.L u.val (x.val.2.2 u) (((D.L u.val).mem_iff N _).mpr (h2 u))
     have hβ : glueingBeta (Sh f S) (gS f S) (PS N S) (y, xu) = 0 := by
       apply Prod.ext
       · funext u
-        apply muH_injective N hN f S H e hflat u.1 (nonempty_of_card_eq u)
-        change muH N hN f S H e u.1 (LocalizedModule.mkLinearMap _ _ y -
-          LocalizedModule.map (cechSub (gS f S) u.1)
-            ((TensorProduct.mk S (PS N S) (Sh f S)).flip 1) (xu u)) = muH N hN f S H e u.1 0
-        rw [map_sub, muH_mk, D.muH_unit_eq_rho_muV hN u.1 (nonempty_of_card_eq u),
+        apply muH_injective N hN f S H e hflat u.val (nonempty_of_card_eq u)
+        change muH N hN f S H e u.val (LocalizedModule.mkLinearMap _ _ y -
+          LocalizedModule.map (cechSub (gS f S) u.val)
+            ((TensorProduct.mk S (PS N S) (Sh f S)).flip 1) (xu u)) = muH N hN f S H e u.val 0
+        rw [map_sub, muH_mk, D.muH_unit_eq_rho_muV hN u.val (nonempty_of_card_eq u),
           hxu, h3, hy, sub_self, map_zero]
       · funext T
         change -(glueingDifferential (gS f S) (PS N S) 1 xu T) = 0
         rw [neg_eq_zero]
-        apply D.muV_injective hN T.1 (nonempty_of_card_eq T)
+        apply D.muV_injective hN T.val (nonempty_of_card_eq T)
         rw [D.muV_cechDiff hN 1 (by norm_num), map_zero]
-        have : (fun s : {s : Finset (Fin k) // s.card = 1} ↦ muV N hN f S D.L s.1 (xu s)) =
-            x.1.2.2 := funext hxu
+        have : (fun s : {s : Finset (Fin k) // s.card = 1} ↦ muV N hN f S D.L s.val (xu s)) =
+            x.val.2.2 := funext hxu
         rw [this, h4]
         rfl
     obtain ⟨z, hz⟩ := ((glueingComplex_exact S (Sh f S) (gS f S) (PS N S) (flat_Sh f S)
@@ -95,7 +95,7 @@ theorem ker_prS [IsNoetherianRing S] (hNS : N.map (algebraMap R S) = ⊥)
       (D.prS_surjective hN hflat) z
     have hz1 : D.prS.toLinearMap.rTensor N z' ⊗ₜ (1 : Sh f S) = y :=
       congrArg Prod.fst hz
-    have hz2 : ∀ u, LocalizedModule.mkLinearMap (cechSub (gS f S) u.1) (PS N S)
+    have hz2 : ∀ u, LocalizedModule.mkLinearMap (cechSub (gS f S) u.val) (PS N S)
         (D.prS.toLinearMap.rTensor N z') = xu u :=
       fun u ↦ congrFun (congrArg Prod.snd hz) u
     have hxeq : mulT0 N D.TT z' = x := by
@@ -107,13 +107,13 @@ theorem ker_prS [IsNoetherianRing S] (hNS : N.map (algebraMap R S) = ⊥)
         induction (D.prS.toLinearMap.rTensor N z') using
           TensorProduct.inductionOn with
         | tmul a n =>
-          rw [theta_tmul N hN _ a n a rfl, Algebra.smul_def, hNS0 n n.2, zero_mul]
+          rw [theta_tmul N hN _ a n a rfl, Algebra.smul_def, hNS0 n n.property, zero_mul]
         | add a b ha hb => rw [map_add, ha, hb, add_zero]
-      · change D.prH (mulT0 N _ z') = x.1.2.1
+      · change D.prH (mulT0 N _ z') = x.val.2.1
         rw [map_mulT0 N hN D.prS D.prH _
           D.mk_prH, ← hy, ← hz1, muH0_tmul_one]
       · funext u
-        change D.prV u (mulT0 N _ z') = x.1.2.2 u
+        change D.prV u (mulT0 N _ z') = x.val.2.2 u
         rw [map_mulT0 N hN D.prS (D.prV u) _
           (D.mk_prV u), ← hxu, ← hz2, muV_mk]
     rw [← hxeq]

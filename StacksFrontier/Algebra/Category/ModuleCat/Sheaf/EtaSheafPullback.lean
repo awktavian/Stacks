@@ -94,14 +94,6 @@ décalages cannot be written down, so neither can the map of Tag 0F9X.
 
 @[expose] public section
 
-/- The spelling `structureSheaf X.sheaf` of the structure sheaf of rings is a composite of
-definitions that are not reducible, so instance search does not see through it and the
-`IsEquivalence` instances for `tensorRightFunctor` are not found at goals written this way.
-Making the links locally unfoldable is what lets them be found; this is the same declaration,
-for the same reason, as in `StacksFrontier.Algebra.Category.ModuleCat.Sheaf.EtaSheafTensor`. -/
-attribute [local instance_reducible] TopCat.Sheaf CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf Stacks.SheafOfModules.TensorSheafification.structureSheaf
-
 open AlgebraicGeometry CategoryTheory
 
 open Stacks.SheafOfModules.Invertible ( tensorRightFunctor_isEquivalence)

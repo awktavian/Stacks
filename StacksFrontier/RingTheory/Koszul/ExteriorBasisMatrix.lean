@@ -48,7 +48,7 @@ elements `s` of `S` in increasing order. -/
 theorem exteriorBasis_apply {q : ℕ} (s : Set.powersetCard (Fin r) q) :
     exteriorBasis R r q s =
       ⟨ExteriorAlgebra.ιMulti R q
-          (fun k ↦ Pi.single (s.1.orderEmbOfFin (Set.powersetCard.card_eq s) k) 1),
+          (fun k ↦ Pi.single (s.val.orderEmbOfFin (Set.powersetCard.card_eq s) k) 1),
         Koszul.ιMulti_mem q _⟩ := by
   rw [exteriorPower.basis_apply]
   apply Subtype.ext
@@ -72,8 +72,9 @@ theorem orderEmbOfFin_erase {α : Type*} [LinearOrder α] {q : ℕ}
 /-- The subset obtained by removing the element in position `k`. -/
 abbrev eraseAt {q : ℕ} (s : Set.powersetCard (Fin r) (q + 1)) (k : Fin (q + 1)) :
     Set.powersetCard (Fin r) q :=
-  Set.powersetCard.ofCard (s := s.1.erase (s.1.orderEmbOfFin (Set.powersetCard.card_eq s) k)) (by
-    rw [Finset.card_erase_of_mem (s.1.orderEmbOfFin_mem (Set.powersetCard.card_eq s) k),
+  Set.powersetCard.ofCard (s :=
+      s.val.erase (s.val.orderEmbOfFin (Set.powersetCard.card_eq s) k)) (by
+    rw [Finset.card_erase_of_mem (s.val.orderEmbOfFin_mem (Set.powersetCard.card_eq s) k),
       Set.powersetCard.card_eq s]
     omega)
 
@@ -82,7 +83,7 @@ theorem d_exteriorBasis {q : ℕ} (φ : Module.Dual R (Fin r → R))
     (s : Set.powersetCard (Fin r) (q + 1)) :
     Koszul.d φ q (exteriorBasis R r (q + 1) s) =
       ∑ k : Fin (q + 1),
-        ((-1 : R) ^ k.val * φ (Pi.single (s.1.orderEmbOfFin (Set.powersetCard.card_eq s) k) 1)) •
+        ((-1 : R) ^ k.val * φ (Pi.single (s.val.orderEmbOfFin (Set.powersetCard.card_eq s) k) 1)) •
           exteriorBasis R r q (eraseAt s k) := by
   apply Subtype.ext
   simp only [exteriorBasis_apply, Koszul.d_apply_coe,
@@ -92,7 +93,7 @@ theorem d_exteriorBasis {q : ℕ} (φ : Module.Dual R (Fin r → R))
   congr 2
   funext j
   exact congrArg (fun x => Pi.single x (1 : R))
-    (DFunLike.congr_fun (orderEmbOfFin_erase s.1 (Set.powersetCard.card_eq s) k
+    (DFunLike.congr_fun (orderEmbOfFin_erase s.val (Set.powersetCard.card_eq s) k
       (Set.powersetCard.card_eq (eraseAt s k))) j).symm
 
 /-- The number of elements of `s` smaller than its `k`-th element is `k`. -/
@@ -124,19 +125,19 @@ the sum over the elements `i` of `T` with `T ∖ {i} = S` of the alternating Če
 theorem coord_d_exteriorBasis {q : ℕ} (φ : Module.Dual R (Fin r → R))
     (T : Set.powersetCard (Fin r) (q + 1)) (S : Set.powersetCard (Fin r) q) :
     (exteriorBasis R r q).coord S (Koszul.d φ q (exteriorBasis R r (q + 1) T)) =
-      ∑ i ∈ T.1.attach, if T.1.erase i = S.1 then
-        ((Cech.cechSign T.1 i : ℤ) : R) * φ (Pi.single i.1 1) else 0 := by
+      ∑ i ∈ T.val.attach, if T.val.erase i = S.val then
+        ((Cech.cechSign T.val i : ℤ) : R) * φ (Pi.single i.val 1) else 0 := by
   rw [d_exteriorBasis, map_sum]
   simp only [map_smul, Module.Basis.coord_apply, Module.Basis.repr_self, smul_eq_mul]
   rw [Finset.attach_eq_univ]
-  refine Fintype.sum_equiv (T.1.orderIsoOfFin (Set.powersetCard.card_eq T)).toEquiv _ _
+  refine Fintype.sum_equiv (T.val.orderIsoOfFin (Set.powersetCard.card_eq T)).toEquiv _ _
     fun k => ?_
-  have he : ((T.1.orderIsoOfFin (Set.powersetCard.card_eq T)).toEquiv k : Fin r) =
-      T.1.orderEmbOfFin (Set.powersetCard.card_eq T) k := rfl
+  have he : ((T.val.orderIsoOfFin (Set.powersetCard.card_eq T)).toEquiv k : Fin r) =
+      T.val.orderEmbOfFin (Set.powersetCard.card_eq T) k := rfl
   simp only [he, Finsupp.single_apply]
   have hiff : (eraseAt T k = S) ↔
-      T.1.erase (T.1.orderEmbOfFin (Set.powersetCard.card_eq T) k) = S.1 := Subtype.ext_iff
-  by_cases h : T.1.erase (T.1.orderEmbOfFin (Set.powersetCard.card_eq T) k) = S.1
+      T.val.erase (T.val.orderEmbOfFin (Set.powersetCard.card_eq T) k) = S.val := Subtype.ext_iff
+  by_cases h : T.val.erase (T.val.orderEmbOfFin (Set.powersetCard.card_eq T) k) = S.val
   · rw [ite_eq_left (hiff.2 h), ite_eq_left h, cechSign_orderEmbOfFin, mul_one]
   · rw [ite_eq_right (fun h' => h (hiff.1 h')), ite_eq_right h, mul_zero]
 
@@ -151,8 +152,8 @@ theorem _root_.Module.Basis.eq_sum_smul_coord {ι M : Type*} [Fintype ι] [AddCo
 combination of the coordinates of `x` with the matrix coefficients of the differential. -/
 theorem coord_comp_d {q : ℕ} (φ : Module.Dual R (Fin r → R)) (S : Set.powersetCard (Fin r) q) :
     (exteriorBasis R r q).coord S ∘ₗ Koszul.d φ q =
-      ∑ T : Set.powersetCard (Fin r) (q + 1), (∑ i ∈ T.1.attach, if T.1.erase i = S.1 then
-        ((Cech.cechSign T.1 i : ℤ) : R) * φ (Pi.single i.1 1) else 0) •
+      ∑ T : Set.powersetCard (Fin r) (q + 1), (∑ i ∈ T.val.attach, if T.val.erase i = S.val then
+        ((Cech.cechSign T.val i : ℤ) : R) * φ (Pi.single i.val 1) else 0) •
           (exteriorBasis R r (q + 1)).coord T := by
   refine ((exteriorBasis R r (q + 1)).eq_sum_smul_coord _).trans ?_
   refine Finset.sum_congr rfl fun T _ => ?_

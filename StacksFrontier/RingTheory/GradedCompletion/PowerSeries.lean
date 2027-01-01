@@ -141,7 +141,7 @@ theorem mem_homogeneousSeries {f : PowerSeries Γ} :
 theorem toPowerSeries_mem_homogeneousSeries (γ : Γ) :
     toPowerSeries 𝒜 γ ∈ homogeneousSeries 𝒜 := fun d => by
   rw [coeff_toPowerSeries]
-  exact (decompose 𝒜 γ d).2
+  exact (decompose 𝒜 γ d).property
 
 /-! ### Lowest-degree comparison -/
 
@@ -165,7 +165,7 @@ theorem exists_homogeneous_of_series_equation [IsDomain Γ] {p : ℕ} (hp : 2 �
   obtain ⟨u', rfl⟩ : X ^ c ∣ u := X_pow_dvd_iff.mpr fun m hm => (hlow m hm).1
   obtain ⟨v', rfl⟩ : X ^ c ∣ v := X_pow_dvd_iff.mpr fun m hm => (hlow m hm).2
   have hc (f : PowerSeries Γ) : coeff c (X ^ c * f) = constantCoeff f := by
-    rw [coeff_X_pow_mul', if_pos le_rfl, Nat.sub_self, coeff_zero_eq_constantCoeff_apply]
+    rw [coeff_X_pow_mul', ite_eq_left le_rfl, Nat.sub_self, coeff_zero_eq_constantCoeff_apply]
   rw [hc, hc] at hspec
   obtain ⟨q, rfl⟩ : ∃ q, p = q + 1 := ⟨p - 1, by omega⟩
   rw [Nat.add_sub_cancel] at h ⊢
@@ -282,7 +282,7 @@ theorem mem_pow_smul_top_of_decompose_eq_zero [Module.Finite (MvPolynomial σ k)
         rw [DFinsupp.notMem_support_iff.mp hi, ZeroMemClass.coe_zero]
     rw [SetLike.mem_coe, this]
     exact Submodule.sum_mem _ fun i _ => Submodule.subset_span ⟨_, rfl⟩
-  have hvmem : ∀ gi, v gi ∈ 𝒜 gi.2 := fun gi => (decompose 𝒜 (gi.1 : Γ) gi.2).2
+  have hvmem : ∀ gi, v gi ∈ 𝒜 gi.2 := fun gi => (decompose 𝒜 (gi.1 : Γ) gi.2).property
   have hhom : ∀ N m, N + D ≤ m → ∀ y ∈ 𝒜 m,
       y ∈ MvPolynomial.idealOfVars σ k ^ N • (⊤ : Submodule (MvPolynomial σ k) Γ) := by
     intro N m hm y hy
@@ -291,19 +291,19 @@ theorem mem_pow_smul_top_of_decompose_eq_zero [Module.Finite (MvPolynomial σ k)
     rw [← decompose_of_mem_same 𝒜 hy, decompose_sum, DFinsupp.finsetSum_apply,
       Submodule.coe_sum]
     refine Submodule.sum_mem _ fun gi _ => ?_
-    have hle : (gi.2 : ℕ) ≤ m := by have := gi.2.2; omega
+    have hle : (gi.2 : ℕ) ≤ m := by have := gi.2.isLt; omega
     rw [Algebra.smul_def (c gi) (v gi), coe_decompose_mul_of_right_mem_of_le 𝒜 (hvmem gi) hle,
       decompose_algebraMap 𝒜 hX, ← Algebra.smul_def]
     refine Submodule.smul_mem_smul ?_ trivial
     rw [MvPolynomial.mem_pow_idealOfVars_iff']
     intro x hx
-    rw [MvPolynomial.coeff_homogeneousComponent, if_neg]
-    have := gi.2.2
+    rw [MvPolynomial.coeff_homogeneousComponent, ite_eq_right]
+    have := gi.2.isLt
     omega
   refine ⟨D, fun N γ hγ => ?_⟩
   rw [← sum_support_decompose 𝒜 γ]
   refine Submodule.sum_mem _ fun m hm => ?_
-  refine hhom N m ?_ _ (decompose 𝒜 γ m).2
+  refine hhom N m ?_ _ (decompose 𝒜 γ m).property
   by_contra hlt
   exact (DFinsupp.mem_support_iff.mp hm) (Subtype.ext (hγ m (by omega)))
 

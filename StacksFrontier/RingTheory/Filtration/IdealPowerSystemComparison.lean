@@ -110,14 +110,14 @@ theorem range_idealPowerSmulLift (I : Ideal R) (M₀ : Type v) [AddCommGroup M�
   refine le_antisymm ?_ (Submodule.smul_le.2 fun r hr x _ ↦ ⟨⟨r, hr⟩ ⊗ₜ[R] x, rfl⟩)
   rintro _ ⟨ξ, rfl⟩
   induction ξ using TensorProduct.inductionOn with
-  | tmul a x => exact Submodule.smul_mem_smul a.2 Submodule.mem_top
+  | tmul a x => exact Submodule.smul_mem_smul a.property Submodule.mem_top
   | add ξ ξ' hξ hξ' => simpa only [map_add] using Submodule.add_mem _ hξ hξ'
 
 /-- Every element of `Iᵏ M₀` comes from the presentation `Iᵏ ⊗_R M₀ → M₀`. -/
 theorem exists_idealPowerSmulLift_eq {I : Ideal R} {M₀ : Type v} [AddCommGroup M₀]
     [Module R M₀] {k : ℕ} (y : ↥(I ^ k • (⊤ : Submodule R M₀))) :
     ∃ ξ : ↥(I ^ k) ⊗[R] M₀, idealPowerSmulLift I M₀ k ξ = (y : M₀) :=
-  LinearMap.mem_range.1 (by rw [range_idealPowerSmulLift]; exact y.2)
+  LinearMap.mem_range.1 (by rw [range_idealPowerSmulLift]; exact y.property)
 
 /-- Reading an element of `Iᵏ ⊗ M₀` in `Iᵏ' ⊗ M₀` for `k' ≤ k` does not change the element of
 `M₀` it presents. -/

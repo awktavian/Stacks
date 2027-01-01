@@ -266,7 +266,7 @@ public theorem exists_conormalSub_le_smul_top [IsNoetherianRing A] :
   rintro _ ⟨g, hg, rfl⟩
   have hmem : (g : P.extension.Ring) ∈
       P.extension.ker ⊓ (I.map (algebraMap A P.extension.Ring)) ^ n :=
-    ⟨g.2, by rwa [← Ideal.map_pow]⟩
+    ⟨g.property, by rwa [← Ideal.map_pow]⟩
   have hJ : g ∈ (I.map (algebraMap A P.extension.Ring)) ^ (n - c) •
       (⊤ : Submodule P.extension.Ring P.extension.ker) := by
     rw [← comap_subtype_mul_eq_smul_top]

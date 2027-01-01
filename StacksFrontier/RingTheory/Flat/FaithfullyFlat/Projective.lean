@@ -136,7 +136,7 @@ private lemma nonempty_quotient_submoduleOf_equiv {p q C : Submodule R M}
       exact fun z hz1 hz2 ↦ Subtype.ext (by simpa using Submodule.disjoint_def.mp hd _ hz1 hz2)
     · rw [codisjoint_iff, eq_top_iff]
       intro z _
-      have hz : (z : M) ∈ p ⊔ C := hsup ▸ z.2
+      have hz : (z : M) ∈ p ⊔ C := hsup ▸ z.property
       obtain ⟨a, ha, c, hc, hac⟩ := Submodule.mem_sup.mp hz
       exact Submodule.mem_sup.mpr
         ⟨⟨a, hpq ha⟩, ha, ⟨c, hCq hc⟩, hc, Subtype.ext (by simpa using hac)⟩
@@ -168,7 +168,7 @@ private lemma exists_isCompl_of_projective_quotient {p q : Submodule R M} (hpq :
   refine ⟨(LinearMap.range s).map q.subtype, ?_, ?_, ⟨?_⟩⟩
   · rw [Submodule.disjoint_def]
     rintro z hzp ⟨w, hw, rfl⟩
-    simp [Submodule.disjoint_def.mp hD.1 w hzp hw]
+    simp [Submodule.disjoint_def.mp hD.disjoint w hzp hw]
   · have hsup : Submodule.map q.subtype (p.submoduleOf q ⊔ LinearMap.range s) = q := by
       rw [hD.sup_eq_top, Submodule.map_top, Submodule.range_subtype]
     rwa [Submodule.map_sup, map_subtype_submoduleOf hpq] at hsup
@@ -380,11 +380,11 @@ private lemma exists_baseChange_sSup_eq_iSup {𝒩 : Set (Submodule R M)}
     (h : ∀ N ∈ 𝒩, ∃ J : Set I, N.baseChange S = ⨆ i ∈ J, Q i) :
     ∃ J : Set I, (sSup 𝒩).baseChange S = ⨆ i ∈ J, Q i := by
   choose J hJ using h
-  refine ⟨⋃ N : ↥𝒩, J N N.2, ?_⟩
+  refine ⟨⋃ N : ↥𝒩, J N N.property, ?_⟩
   rw [baseChange_sSup, iSup_iUnion]
   refine le_antisymm (iSup₂_le fun N hN ↦ ?_) (iSup_le fun N ↦ ?_)
   · exact le_iSup_of_le ⟨N, hN⟩ (hJ N hN).le
-  · exact le_iSup₂_of_le (N : Submodule R M) N.2 (hJ N N.2).ge
+  · exact le_iSup₂_of_le (N : Submodule R M) N.property (hJ N N.property).ge
 
 end Family
 
@@ -461,7 +461,7 @@ private theorem exists_sSupIndep_projective_of_projective_baseChange
   by_contra hne
   obtain ⟨x, -, hx⟩ := IsConcreteLE.exists_of_lt (lt_top_iff_ne_top.mpr hne)
   obtain ⟨C, hCdisj, hxC, hC, hgood⟩ := exists_projective_disjoint_of_baseChange_eq_iSup
-    hQinternal hQtop (fun i ↦ (h𝒬 _ i.2).1) hJ x
+    hQinternal hQtop (fun i ↦ (h𝒬 _ i.property).1) hJ x
   have hCnotmem : C ∉ 𝒩 := fun hC ↦ hx (sup_le le_rfl (le_sSup hC) hxC)
   have hins : insert C 𝒩 ∈ 𝒞 := by
     refine ⟨sSupIndep_insert_of_disjoint hind hCdisj.symm, ?_, ?_⟩
@@ -484,7 +484,7 @@ public theorem solution {R : Type*} [CommRing R] {M : Type*}
   obtain ⟨𝒩, hind, htop, hproj⟩ :=
     exists_sSupIndep_projective_of_projective_baseChange (R := R) (M := M) (S := S)
   have hinternal := isInternal_of_sSupIndep hind htop
-  have : ∀ N : ↥𝒩, Module.Projective R ↥(N : Submodule R M) := fun N ↦ hproj N N.2
+  have : ∀ N : ↥𝒩, Module.Projective R ↥(N : Submodule R M) := fun N ↦ hproj N N.property
   exact projective_of_linearEquiv (LinearEquiv.ofBijective (DirectSum.coeLinearMap _) hinternal)
 
 end Stacks.Projective.FaithfullyFlatDescent

@@ -119,7 +119,8 @@ public theorem existsUnique_extend_integralClosure_of_adjoin (D : Derivation k A
     intro c
     rw [hDKa, Derivation.map_algebraMap, map_zero]
   have hstab : ∀ t : ↥(integralClosure A L), DK (t : L) ∈ integralClosure A L := fun t =>
-    locDeriv_mem_integralClosure_of_adjoin (D.restrictScalars ℤ) (nonZeroDivisors A) S hS hgen t.2
+    locDeriv_mem_integralClosure_of_adjoin (D.restrictScalars ℤ) (nonZeroDivisors
+        A) S hS hgen t.property
   -- the restriction of `DK` to the integral closure
   let D' : Derivation k ↥(integralClosure A L) ↥(integralClosure A L) :=
     { toFun := fun t => ⟨DK (t : L), hstab t⟩

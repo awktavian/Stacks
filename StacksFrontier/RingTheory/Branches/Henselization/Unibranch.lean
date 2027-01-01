@@ -116,12 +116,12 @@ private noncomputable def integralClosureQuotientEquiv
     [Algebra (R ⧸ nilradical R) K] [Algebra R K]
     [IsScalarTower R (R ⧸ nilradical R) K] :
     integralClosure R K ≃+* integralClosure (R ⧸ nilradical R) K where
-  toFun x := ⟨x.1, IsIntegral.tower_top (R := R) (A := R ⧸ nilradical R) x.2⟩
-  invFun x := ⟨x.1, by
+  toFun x := ⟨x.val, IsIntegral.tower_top (R := R) (A := R ⧸ nilradical R) x.property⟩
+  invFun x := ⟨x.val, by
     let : Algebra.IsIntegral R (R ⧸ nilradical R) :=
       ⟨RingHom.isIntegral_of_surjective (Ideal.Quotient.mk (nilradical R))
         Ideal.Quotient.mk_surjective⟩
-    exact isIntegral_trans (R := R) x.1 x.2⟩
+    exact isIntegral_trans (R := R) x.val x.property⟩
   left_inv _ := rfl
   right_inv _ := rfl
   map_mul' _ _ := rfl
@@ -292,7 +292,7 @@ private theorem geometricallyUnibranch_iff_unique_minimalPrime_core
                 algebraMap (IsLocalRing.ResidueField A) kbar} ≃
             {q : PrimeSpectrum T // PrimeSpectrum.comap f q = m'.toPrimeSpectrum},
           (∃ q : PrimeSpectrum T, PrimeSpectrum.comap f q = m'.toPrimeSpectrum) ∧
-            ∀ s, (E s).1.asIdeal.IsMaximal := by
+            ∀ s, (E s).val.asIdeal.IsMaximal := by
     let : m'.asIdeal.IsMaximal := m'.isMaximal
     let : Field (A' ⧸ m'.asIdeal) := Ideal.Quotient.field m'.asIdeal
     obtain ⟨hm, hint, E, hE⟩ := (branches hfin).1 m'
@@ -304,9 +304,9 @@ private theorem geometricallyUnibranch_iff_unique_minimalPrime_core
       (faithfulSMul_iff_algebraMap_injective _ _).mpr (RingHom.injective _)
     let : IsAlgClosed kbar := IsAlgClosure.isAlgClosed (IsLocalRing.ResidueField A)
     let σ₀ : A' ⧸ m'.asIdeal →ₐ[IsLocalRing.ResidueField A] kbar := IsAlgClosed.lift
-    refine ⟨hm, hint, E, ⟨(E ⟨σ₀.toRingHom, σ₀.comp_algebraMap⟩).1, (E _).2⟩, fun s => ?_⟩
+    refine ⟨hm, hint, E, ⟨(E ⟨σ₀.toRingHom, σ₀.comp_algebraMap⟩).val, (E _).property⟩, fun s => ?_⟩
     obtain ⟨φ, hφ, hk, -⟩ := hE s
-    exact hk ▸ fibre_kernel_isMaximal m'.asIdeal s.1 e φ hφ
+    exact hk ▸ fibre_kernel_isMaximal m'.asIdeal s.val e φ hφ
       (Algebra.IsAlgebraic.tower_top (K := IsLocalRing.ResidueField A) (L := ksep))
   constructor
   · rintro ⟨⟨hred, hlocal⟩, hpure⟩
@@ -355,12 +355,12 @@ private theorem geometricallyUnibranch_iff_unique_minimalPrime_core
       have hP : PrimeSpectrum.comap f P = m'.toPrimeSpectrum := PrimeSpectrum.ext hcm
       let τ := E.symm ⟨P, hP⟩
       let τa : A' ⧸ m'.asIdeal →ₐ[IsLocalRing.ResidueField A] kbar :=
-        { τ.1 with commutes' := fun x => DFunLike.congr_fun τ.2 x }
+        { τ.val with commutes' := fun x => DFunLike.congr_fun τ.property x }
       let σa : A' ⧸ m'.asIdeal →ₐ[IsLocalRing.ResidueField A] kbar :=
-        { σ.1 with commutes' := fun x => DFunLike.congr_fun σ.2 x }
+        { σ.val with commutes' := fun x => DFunLike.congr_fun σ.property x }
       have ha : τa = σa := Subsingleton.elim τa σa
       have hτσ : τ = σ := Subtype.ext (congrArg AlgHom.toRingHom ha)
-      simpa [τ, σ] using congrArg (fun x => (E x).1.asIdeal) hτσ
+      simpa [τ, σ] using congrArg (fun x => (E x).val.asIdeal) hτσ
     have hTmin := (unique_maximal_iff_unique_minimal_of_incidence (R := T) hminmax hmaxmin).mp hTmax
     exact existsUnique_mem_of_bijOn_target hmin hTmin
   · intro hAsh

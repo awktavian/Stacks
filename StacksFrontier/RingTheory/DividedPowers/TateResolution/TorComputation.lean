@@ -61,7 +61,7 @@ public def differentialAt (i : ℕ) : T.grade (i + 1) →ₗ[R] T.grade i := by
   letI : IsDifferentialGradedAlgebra T.grade T.differential := T.dga
   exact (T.differential.comp (T.grade (i + 1)).subtype).codRestrict
     (T.grade i) (fun x => IsDifferentialGradedAlgebra.d_mem
-      (𝒜 := T.grade) (d := T.differential) x.2)
+      (𝒜 := T.grade) (d := T.differential) x.property)
 
 /-- The underlying chain complex of `R`-modules, with `𝒜 i` in degree `i` and the restricted
 differential; it is a complex because the differential squares to zero. -/
@@ -91,10 +91,10 @@ public theorem range_differentialAt_succ (i : ℕ) :
   apply le_antisymm
   · rw [LinearMap.range_le_ker_iff]
     ext y
-    change T.differential (T.differential y.1) = 0
-    exact IsDifferentialGradedAlgebra.d_sq_zero (𝒜 := T.grade) (d := T.differential) y.1
+    change T.differential (T.differential y.val) = 0
+    exact IsDifferentialGradedAlgebra.d_sq_zero (𝒜 := T.grade) (d := T.differential) y.val
   · intro x hx
-    obtain ⟨y, hy, hdy⟩ := T.exact_positive (i + 1) x.1 (by omega) x.2
+    obtain ⟨y, hy, hdy⟩ := T.exact_positive (i + 1) x.val (by omega) x.property
       (congrArg Subtype.val (LinearMap.mem_ker.mp hx))
     exact ⟨⟨y, hy⟩, Subtype.ext hdy⟩
 
@@ -115,16 +115,16 @@ public theorem range_differentialAt_zero :
   let : IsDifferentialGradedAlgebra T.grade T.differential := T.dga
   apply le_antisymm
   · rintro x ⟨y, rfl⟩
-    change T.augmentation (T.differential y.1) = 0
-    exact T.augmentation_differential y.1
+    change T.augmentation (T.differential y.val) = 0
+    exact T.augmentation_differential y.val
   · intro x hx
-    obtain ⟨y, hy, hdy⟩ := T.exact_zero x.1 x.2 hx
+    obtain ⟨y, hy, hdy⟩ := T.exact_zero x.val x.property hx
     exact ⟨⟨y, hy⟩, Subtype.ext hdy⟩
 
 /-- The augmentation is onto in degree zero, since `𝒜 0` is the image of the coefficient map and
 the augmentation restricted to it is `φ`, which is onto. -/
 public theorem surjective_augmentation_gradeZero (hφ : Function.Surjective φ) :
-    Function.Surjective fun x : T.grade 0 => T.augmentation x.1 := by
+    Function.Surjective fun x : T.grade 0 => T.augmentation x.val := by
   intro s
   obtain ⟨p, rfl⟩ := hφ s
   exact ⟨⟨T.coefficient p, (T.degree_zero _).2 ⟨p, rfl⟩⟩,
@@ -160,8 +160,8 @@ public def augmentationHom :
   refine ChainComplex.mkHom C Dc f0 f1 ?_ ?_
   · ext x
     simp only [ModuleCat.hom_comp, LinearMap.comp_apply, f1, zero_comp]
-    change 0 = T.augmentation (T.differential x.1)
-    exact (T.augmentation_differential x.1).symm
+    change 0 = T.augmentation (T.differential x.val)
+    exact (T.augmentation_differential x.val).symm
   · intro n _
     exact ⟨0, (HomologicalComplex.isZero_single_obj_X (ComplexShape.down ℕ) 0
       (ModuleCat.of R S) (n + 1) (by omega)).eq_of_tgt _ _⟩

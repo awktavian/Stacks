@@ -258,7 +258,7 @@ theorem exists_derivedEquivalence_of_quasiIso_pair (A B E' E : DifferentialGrade
           (regularModule X)) ≅
         (toHomotopyCategory Y ⋙ (quasiIsomorphisms' Y).Q).obj N.rightModule :=
       fun N => derivedTensorIsoOfLeftOrthogonal N (regularModule _)
-        (leftOrthogonal_acyclic_toHomotopyCategory_regularModule _) (tensorRegularIso N).1
+        (leftOrthogonal_acyclic_toHomotopyCategory_regularModule _) (tensorRegularIso N).val
     let rth := key (Bimodule.regular θ)
     let rps := key (Bimodule.regular ψ)
     let rQ := key NE

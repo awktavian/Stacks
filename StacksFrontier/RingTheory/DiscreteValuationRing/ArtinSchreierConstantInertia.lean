@@ -211,10 +211,10 @@ variable {k M} in
 def constantLevelIncl (T : Finset M) :
     IntermediateField.adjoin k (T : Set M) →+* constantLevel K k M T where
   toFun z := ⟨z, IntermediateField.subset_adjoin _ _ ⟨z, rfl⟩⟩
-  map_one' := rfl
-  map_mul' _ _ := rfl
-  map_zero' := rfl
-  map_add' _ _ := rfl
+  map_one' := Subtype.ext rfl
+  map_mul' _ _ := Subtype.ext rfl
+  map_zero' := Subtype.ext rfl
+  map_add' _ _ := Subtype.ext rfl
 
 variable {k M} in
 omit [Algebra A K] [IsFractionRing A K] [Finite (IsLocalRing.ResidueField A)] [Algebra A M]
@@ -244,7 +244,7 @@ theorem constantLevel_le_constantClosure {T : Finset M} (hT : ∀ t ∈ T, IsAlg
     constantLevel K k M T ≤ constantClosure K k M := by
   refine IntermediateField.adjoin_le_iff.2 ?_
   rintro _ ⟨z, rfl⟩
-  exact IntermediateField.subset_adjoin _ _ (adjoin_constants_le_algebraicClosure hT z.2)
+  exact IntermediateField.subset_adjoin _ _ (adjoin_constants_le_algebraicClosure hT z.property)
 
 variable {k M} in
 omit [Finite k] [Algebra k K] [IsScalarTower k K M] in
@@ -254,7 +254,7 @@ theorem constantLevel_mono {T T' : Finset M} (h : T ⊆ T') :
   refine IntermediateField.adjoin_le_iff.2 ?_
   rintro _ ⟨z, rfl⟩
   have hz : (z : M) ∈ IntermediateField.adjoin k (T' : Set M) :=
-    IntermediateField.adjoin.mono _ _ _ (Finset.coe_subset.2 h) z.2
+    IntermediateField.adjoin.mono _ _ _ (Finset.coe_subset.2 h) z.property
   exact IntermediateField.subset_adjoin _ _ ⟨⟨z, hz⟩, rfl⟩
 
 variable {k M} in
@@ -274,9 +274,9 @@ variable {K M} {E F : IntermediateField K M} (h : E ≤ F)
 /-- The inclusion of the integral closure of `A` in `E` into its integral closure in `F`, for
 intermediate fields `E ≤ F` of `M / K`. -/
 def integralClosureInclusion : integralClosure A E →+* integralClosure A F where
-  toFun y := ⟨IntermediateField.inclusion h y.1,
+  toFun y := ⟨IntermediateField.inclusion h y.val,
     (isIntegral_algHom_iff ((IntermediateField.inclusion h).restrictScalars A)
-      (IntermediateField.inclusion h).injective).2 y.2⟩
+      (IntermediateField.inclusion h).injective).2 y.property⟩
   map_one' := Subtype.ext (map_one _)
   map_mul' _ _ := Subtype.ext (map_mul _ _ _)
   map_zero' := Subtype.ext (map_zero _)
@@ -315,7 +315,7 @@ theorem exists_integralClosureInclusion_eq (x : integralClosure A F) (hx : ((x :
     have he : ((IntermediateField.inclusion h).restrictScalars A) ⟨_, hx⟩ = (x : F) :=
       Subtype.ext rfl
     rw [he]
-    exact x.2
+    exact x.property
   exact ⟨⟨_, hint⟩, Subtype.ext (Subtype.ext rfl)⟩
 
 omit [IsDomain A] [IsDiscreteValuationRing A] [IsFractionRing A K]
@@ -332,7 +332,7 @@ theorem isUnit_of_isUnit_integralClosureInclusion {y : integralClosure A E}
   have hqv : ((q : F) : M) = ((y : E) : M)⁻¹ := eq_inv_of_mul_eq_one_right hval
   have hqmem : ((q : F) : M) ∈ E := by
     rw [hqv]
-    exact inv_mem (y : E).2
+    exact inv_mem (y : E).property
   obtain ⟨y', hy'⟩ := exists_integralClosureInclusion_eq A h q hqmem
   refine IsUnit.of_mul_eq_one y' (integralClosureInclusion_injective A h ?_)
   rw [map_mul, map_one, hy']
@@ -347,7 +347,7 @@ private theorem exists_integralClosureInclusion_constantLevel_eq {A K k M : Type
     ∃ (T : Finset M) (hT : ∀ t ∈ T, IsAlgebraic k t)
       (y : integralClosure A (constantLevel K k M T)),
       integralClosureInclusion A (constantLevel_le_constantClosure K hT) y = x := by
-  obtain ⟨T, hT, hxT⟩ := exists_mem_constantLevel K (x : constantClosure K k M).2
+  obtain ⟨T, hT, hxT⟩ := exists_mem_constantLevel K (x : constantClosure K k M).property
   obtain ⟨y, hy⟩ :=
     exists_integralClosureInclusion_eq A (constantLevel_le_constantClosure K hT) x hxT
   exact ⟨T, hT, y, hy⟩
@@ -396,8 +396,8 @@ theorem constantClosure_dvr (hk : Nat.card (IsLocalRing.ResidueField A) ≤ Nat.
       exact ((constantLevel_dvr A K hk hT).2.1 hπ).not_isUnit
         (IsUnit.of_mul_eq_one y
           (integralClosureInclusion_injective A (constantLevel_le_constantClosure K hT) h1))
-    · obtain ⟨T₁, hT₁, ha⟩ := exists_mem_constantLevel K (a : constantClosure K k M).2
-      obtain ⟨T₂, hT₂, hb⟩ := exists_mem_constantLevel K (b : constantClosure K k M).2
+    · obtain ⟨T₁, hT₁, ha⟩ := exists_mem_constantLevel K (a : constantClosure K k M).property
+      obtain ⟨T₂, hT₂, hb⟩ := exists_mem_constantLevel K (b : constantClosure K k M).property
       have hT : ∀ t ∈ T₁ ∪ T₂, IsAlgebraic k t := fun t ht =>
         (Finset.mem_union.1 ht).elim (hT₁ t) (hT₂ t)
       obtain ⟨ya, rfl⟩ := exists_integralClosureInclusion_eq A
@@ -484,7 +484,8 @@ theorem perfectField_residueField_constantClosure (p : ℕ) [Fact p.Prime] [Char
       IsLocalRing.maximalIdeal (integralClosure A (constantLevel K k M T)))
     have hyQ :
         y ^ Q - y ∈ IsLocalRing.maximalIdeal (integralClosure A (constantLevel K k M T)) := by
-      rw [← Ideal.Quotient.eq_zero_iff_mem, map_sub, map_pow, FiniteField.pow_card, sub_self]
+      rw [← Ideal.Quotient.eq_zero_iff_mem, RingHom.map_sub, RingHom.map_pow, FiniteField.pow_card,
+        sub_self]
     have hxQ : IsLocalRing.residue R
         (integralClosureInclusion A (constantLevel_le_constantClosure K hT) y) ^ Q =
         IsLocalRing.residue R
@@ -538,12 +539,12 @@ theorem exists_forall_exists_mem_inertia_ne_of_dvr
   have : IsSepClosure F M := ⟨inferInstance, Algebra.isSeparable_tower_top_of_isSeparable K F M⟩
   -- the integral closures of `A` and of `R` agree in `M`
   let f : integralClosure R M →+* integralClosure A M :=
-    { toFun := fun y => ⟨y, isIntegral_trans (R := A) (A := R) _ y.2⟩
+    { toFun := fun y => ⟨y, isIntegral_trans (R := A) (A := R) _ y.property⟩
       map_one' := rfl
       map_mul' := fun _ _ => rfl
       map_zero' := rfl
       map_add' := fun _ _ => rfl }
-  have hf : Function.Surjective f := fun b => ⟨⟨b, b.2.tower_top⟩, rfl⟩
+  have hf : Function.Surjective f := fun b => ⟨⟨b, b.property.tower_top⟩, rfl⟩
   let Pb : Ideal (integralClosure R M) := P.comap f
   have : Pb.IsMaximal := Ideal.comap_isMaximal_of_surjective f hf
   let := IsIntegralClosure.MulSemiringAction R F M (integralClosure R M)
@@ -569,12 +570,13 @@ theorem exists_forall_exists_mem_inertia_ne_of_dvr
   refine ⟨σ.restrictScalars K, ?_, fun z => σ.commutes z, fun e he => ?_, hσy⟩
   · rw [Ideal.mem_inertia]
     intro x
-    have hx := Ideal.mem_inertia.1 hσI ⟨x, x.2.tower_top⟩
-    have heq : f (σ • (⟨x, x.2.tower_top⟩ : integralClosure R M) - ⟨x, x.2.tower_top⟩) =
+    have hx := Ideal.mem_inertia.1 hσI ⟨x, x.property.tower_top⟩
+    have heq : f
+        (σ • (⟨x, x.property.tower_top⟩ : integralClosure R M) - ⟨x, x.property.tower_top⟩) =
         σ.restrictScalars K • x - x := by
       apply Subtype.ext
       change (algebraMap (integralClosure R M) M
-          (galRestrict R F M _ σ ⟨x, x.2.tower_top⟩) - (x : M)) =
+          (galRestrict R F M _ σ ⟨x, x.property.tower_top⟩) - (x : M)) =
         algebraMap (integralClosure A M) M
           (galRestrict A K M _ (σ.restrictScalars K) x) - (x : M)
       rw [algebraMap_galRestrict_apply, algebraMap_galRestrict_apply]
@@ -671,15 +673,11 @@ theorem exists_forall_exists_mem_inertia_ne_of_isAlgebraic
     have key := mul_inv_pow_add_mul_inv_eq (integralClosure A (constantClosure K k M))
       (constantClosure K k M) hirr (elt a ha) (elt c hc) (n := n) (by omega)
     have key' := congrArg (algebraMap (constantClosure K k M) M) key
-    simp only [map_add, map_mul, map_pow, map_inv₀, hπM] at key'
-    have hu_val : algebraMap (integralClosure A (constantClosure K k M)) M u =
-        a + c * (algebraMap K M (algebraMap A K π)) ^ (n - 1) := by
-      change algebraMap (constantClosure K k M) M
-        (algebraMap (integralClosure A (constantClosure K k M)) (constantClosure K k M) u) = _
-      rw [hu_def]
-      simp only [map_add, map_mul, map_pow, hπM]
-      rfl
-    rw [hy, hu_val]
+    simp only [map_add (algebraMap (constantClosure K k M) M),
+      map_mul (algebraMap (constantClosure K k M) M),
+      map_pow (algebraMap (constantClosure K k M) M),
+      map_inv₀ (algebraMap (constantClosure K k M) M), hπM, ← hu_def] at key'
+    rw [hy]
     exact key'
   obtain ⟨σ, hσI, hσK, hσE, hσy⟩ := hN n u (by omega) hpn hu y hy'
   exact ⟨σ, hσI, fun z hz => hσK ⟨z, hmem z hz⟩, hσE, hσy⟩
@@ -733,7 +731,7 @@ theorem isInvariant_integralClosure (M : Type*) [Field M] [Algebra K M] [Algebra
     refine (isIntegral_algHom_iff (IsScalarTower.toAlgHom A K M) (algebraMap K M).injective).1 ?_
     change IsIntegral A (algebraMap K M c)
     rw [hc]
-    exact b.2
+    exact b.property
   obtain ⟨a, rfl⟩ := (IsIntegrallyClosed.isIntegral_iff (K := K)).1 hcint
   refine ⟨a, Subtype.ext ?_⟩
   change algebraMap A M a = (b : M)
@@ -754,8 +752,8 @@ theorem exists_algEquiv_mem_iff (M₁ M₂ : Type*) [Field M₁] [Algebra K M₁
   let := IsIntegralClosure.MulSemiringAction A K M₂ (integralClosure A M₂)
   let ι₀ : M₁ ≃ₐ[K] M₂ := IsSepClosure.equiv K M₁ M₂
   let e₀ : integralClosure A M₁ ≃+* integralClosure A M₂ :=
-    { toFun := fun x => ⟨ι₀ x, x.2.map ((ι₀ : M₁ →ₐ[K] M₂).restrictScalars A)⟩
-      invFun := fun y => ⟨ι₀.symm y, y.2.map ((ι₀.symm : M₂ →ₐ[K] M₁).restrictScalars A)⟩
+    { toFun := fun x => ⟨ι₀ x, x.property.map ((ι₀ : M₁ →ₐ[K] M₂).restrictScalars A)⟩
+      invFun := fun y => ⟨ι₀.symm y, y.property.map ((ι₀.symm : M₂ →ₐ[K] M₁).restrictScalars A)⟩
       left_inv := fun x => Subtype.ext (ι₀.symm_apply_apply x)
       right_inv := fun y => Subtype.ext (ι₀.apply_symm_apply y)
       map_mul' := fun x y => Subtype.ext (map_mul ι₀ (x : M₁) y)
@@ -818,13 +816,8 @@ theorem isSeparable_of_adjoin_range_eq_top (k : Type*) {k' K K' : Type*} [Field 
     Algebra.IsSeparable K K' := by
   have hS : Algebra.IsSeparable K (IntermediateField.adjoin K (Set.range (algebraMap k' K'))) :=
     isSeparable_adjoin_range_of_finite (IsScalarTower.toAlgHom k k' K')
-  refine ⟨fun x => ?_⟩
-  have hx : x ∈ IntermediateField.adjoin K (Set.range (algebraMap k' K')) := by
-    rw [hK']
-    trivial
-  exact (Algebra.IsSeparable.isSeparable K (⟨x, hx⟩ :
-    IntermediateField.adjoin K (Set.range (algebraMap k' K')))).map
-      (f := (IntermediateField.adjoin K (Set.range (algebraMap k' K'))).val) Subtype.val_injective
+  rw [hK'] at hS
+  exact AlgEquiv.Algebra.isSeparable (IntermediateField.topEquiv (F := K) (E := K'))
 
 /-- If `K' = K(k')` for a finite field `k' ⊇ k`, then `c ^ [K' : K] ≤ |k'|` whenever `c ≤ |k|`,
 since `[K' : K] ≤ [k' : k]`. -/
@@ -878,12 +871,12 @@ theorem algebra_isIntegral_of_dominates (A K : Type*) [CommRing A] [IsDomain A]
     integralClosure.isFractionRing_of_finite_extension K K'
   have hRS : ∀ r : integralClosure A K', algebraMap (integralClosure A K') K' r ∈
       Set.range (algebraMap A' K') := fun r =>
-    (IsIntegrallyClosed.isIntegral_iff (R := A') (K := K')).1 r.2.tower_top
+    (IsIntegrallyClosed.isIntegral_iff (R := A') (K := K')).1 r.property.tower_top
   have hA' : ∀ b : A', IsIntegral A (algebraMap A' K' b) := fun b => by
     obtain ⟨r, hr⟩ := mem_range_of_mem_range_of_dominates hRS hπR.ne_zero
       ((IsLocalRing.mem_maximalIdeal _).2 hπR.not_isUnit) (fun s hs => hπA s hs) b
     rw [← hr]
-    exact r.2
+    exact r.property
   exact ⟨fun b => (isIntegral_algHom_iff (IsScalarTower.toAlgHom A A' K')
     (IsFractionRing.injective A' K')).1 (hA' b)⟩
 
@@ -908,9 +901,9 @@ theorem exists_algEquiv_mem_iff_of_isIntegral (A K : Type*) [CommRing A] [IsDoma
     rw [IsScalarTower.algebraMap_apply A' K' L, ← IsScalarTower.algebraMap_apply A A' K',
       IsScalarTower.algebraMap_apply A K K', ← IsScalarTower.algebraMap_apply K K' L]
   have hA : ∀ x : integralClosure A' L, IsIntegral A (x : L) := fun x =>
-    isIntegral_trans (R := A) (A := A') _ x.2
+    isIntegral_trans (R := A) (A := A') _ x.property
   let f : integralClosure A L →+* integralClosure A' L :=
-    { toFun := fun x => ⟨x, x.2.tower_top⟩
+    { toFun := fun x => ⟨x, x.property.tower_top⟩
       map_one' := rfl
       map_mul' := fun _ _ => rfl
       map_zero' := rfl

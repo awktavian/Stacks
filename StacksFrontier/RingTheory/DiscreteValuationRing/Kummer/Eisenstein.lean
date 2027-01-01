@@ -544,66 +544,6 @@ private lemma ramificationIdx_eq_of_eisenstein_relation {A : Type u} {K : Type v
       exact hirr.not_isUnit (IsUnit.of_mul_eq_one c hcancel)
   · exact ⟨↑uv⁻¹, hπeq⟩
 
--- `Ideal.inertiaDeg'` and `Ideal.ramificationIdx'` have no semantics-preserving replacement
--- here, exactly as in `Stacks.KummerExtension.IsTotallyRamified`.
-set_option linter.deprecated false in
-/-- A finite extension of DVR fraction fields with one maximal ideal and full ramification
-index has residue-field degree one, hence is totally ramified. -/
-private lemma isTotallyRamified_of_ramificationIdx_eq_finrank
-    (A : Type u) (K : Type v) (L : Type w) [CommRing A] [IsDomain A] [IsDiscreteValuationRing A]
-    [Field K] [Field L] [Algebra A K] [IsFractionRing A K]
-    [Algebra K L] [Algebra A L] [IsScalarTower A K L] [Module.Finite K L]
-    [IsDiscreteValuationRing (integralClosure A L)]
-    [IsFractionRing (integralClosure A L) L]
-    [Module.Finite A (integralClosure A L)]
-    [Module.IsTorsionFree A (integralClosure A L)]
-    (hmaxne : IsLocalRing.maximalIdeal A ≠ ⊥)
-    (q : ℕ) (hqpos : 0 < q)
-    (hdegree : Module.finrank K L = q)
-    (hram : Ideal.ramificationIdx' (IsLocalRing.maximalIdeal A)
-      (IsLocalRing.maximalIdeal (integralClosure A L)) = q) :
-    Stacks.KummerExtension.IsTotallyRamified A K L := by
-  let B := integralClosure A L
-  let m : Ideal B := IsLocalRing.maximalIdeal B
-  have hmmax : m.IsMaximal := IsLocalRing.maximalIdeal.isMaximal B
-  have hcomap : (Ideal.comap (algebraMap A B) m).IsMaximal :=
-    Ideal.isMaximal_under_of_isIntegral_of_isMaximal (R := A) (hI := hmmax) m
-  have hmlies : m.LiesOver (IsLocalRing.maximalIdeal A) := by
-    refine ⟨?_⟩
-    exact (IsLocalRing.eq_maximalIdeal hcomap).symm
-  have hmuniq : ∀ m' : Ideal B, m'.IsMaximal →
-      m'.LiesOver (IsLocalRing.maximalIdeal A) → m' = m := by
-    intro m' hm' _
-    exact IsLocalRing.eq_maximalIdeal hm'
-  refine ⟨m, hmmax, hmlies, hmuniq, ?_⟩
-  let p : Ideal A := IsLocalRing.maximalIdeal A
-  have hpne : p ≠ ⊥ := hmaxne
-  have hprimes : IsDedekindDomain.primesOverFinset p B = {m} := by
-    apply Finset.coe_injective
-    rw [IsDedekindDomain.coe_primesOverFinset hpne B]
-    rw [Finset.coe_singleton]
-    ext P
-    simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff, Ideal.primesOver]
-    constructor
-    · rintro ⟨hPprime, hPlies⟩
-      have hPne : P ≠ ⊥ := by
-        intro hP0
-        apply hpne
-        have := hPlies.over
-        rw [hP0] at this
-        rwa [Ideal.under_bot] at this
-      have hPmax : P.IsMaximal := hPprime.isMaximal hPne
-      exact hmuniq P hPmax hPlies
-    · rintro rfl
-      exact ⟨hmmax.isPrime, hmlies⟩
-  have hsum := Ideal.sum_ramification_inertia B K L hpne
-  rw [hprimes, Finset.sum_singleton, hram, hdegree] at hsum
-  have h : q * Ideal.inertiaDeg' p m = q * 1 := by rw [hsum, mul_one]
-  exact Nat.eq_of_mul_eq_mul_left hqpos h
-
--- `Ideal.inertiaDeg'` and `Ideal.ramificationIdx'` have no semantics-preserving replacement
--- here, exactly as in `Stacks.KummerExtension.IsTotallyRamified`.
-set_option linter.deprecated false in
 /-- The extension is totally ramified with respect to `A`. -/
 private lemma isTotallyRamified_of_eisenstein_relation {A : Type u} {K : Type v}
     [CommRing A] [IsDomain A] [IsDiscreteValuationRing A]
@@ -619,14 +559,10 @@ private lemma isTotallyRamified_of_eisenstein_relation {A : Type u} {K : Type v}
   have : Module.IsTorsionFree A (eisensteinExt (K := K) π n q) :=
     isTorsionFree_eisensteinExt π hπ n hq
   have := finite_integralClosure_eisensteinExt (K := K) π hπ n hq
-  exact isTotallyRamified_of_ramificationIdx_eq_finrank A K _
-    (by rw [hπ.maximalIdeal_eq]; simpa using hπ.ne_zero) q (by omega)
+  exact Stacks.KummerExtension.isTotallyRamified_of_ramificationIdx_eq_finrank A K _
     (finrank_eisensteinExt π hπ n hq)
     (ramificationIdx_eq_of_eisenstein_relation (K := K) π hπ n hq).1
 
--- `Ideal.ramificationIdx'` has no semantics-preserving replacement here, exactly as in
--- `Stacks.KummerExtension.IsTotallyRamified`.
-set_option linter.deprecated false in
 /-- Let `A` be a discrete valuation ring with fraction field `K` and residue characteristic
 `p > 0`, with uniformizer `π`, and let `n > 1`. For every power `q` of `p` there is a separable
 extension `L / K` of degree `q`, totally ramified with respect to `A` with ramification index
@@ -737,14 +673,9 @@ theorem exists_totallyRamifiedExtension_with_uniformizer_eq
       intro a b hab
       have heq := congrArg e hab
       simpa using heq
-    have hmaxne : IsLocalRing.maximalIdeal A ≠ ⊥ := by
-      rw [hπ.maximalIdeal_eq]
-      intro h
-      rw [Ideal.span_singleton_eq_bot] at h
-      exact hπ.ne_zero h
     have htot : Stacks.KummerExtension.IsTotallyRamified A K K :=
-      isTotallyRamified_of_ramificationIdx_eq_finrank A K K hmaxne 1
-        (by omega) (by simp) hram
+      Stacks.KummerExtension.isTotallyRamified_of_ramificationIdx_eq_finrank A K K
+        (by simp) hram
     refine ⟨K, inferInstance, inferInstance, inferInstance, inferInstance,
       inferInstance, inferInstance, inferInstance, ?_, ?_, ?_, ?_⟩
     · rw [hq1]; simp

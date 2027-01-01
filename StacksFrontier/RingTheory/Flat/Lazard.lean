@@ -148,7 +148,7 @@ theorem Module.DirectLimit.nonempty_linearEquiv_of_cofinal {R : Type u} [CommRin
     (hcof : ∀ i : ι, ∃ j : ι, P j ∧ i ≤ j) :
     Nonempty
       (Module.DirectLimit (ι := {i : ι // P i})
-        (fun i => G i.1) (fun i j h => f i.1 j.1 h) ≃ₗ[R]
+        (fun i => G i.val) (fun i j h => f i.val j.val h) ≃ₗ[R]
        Module.DirectLimit G f) := by
   set Gsub : {i : ι // P i} → Type u := fun i => G i.val with hGsub
   set fsub : (i j : {i : ι // P i}) → i ≤ j → Gsub i →ₗ[R] Gsub j :=
@@ -691,7 +691,7 @@ theorem flat_exists_directLimit_free_finite {R : Type u} [CommRing R] (M : Type 
   obtain ⟨ecof⟩ := Module.DirectLimit.nonempty_linearEquiv_of_cofinal (G := G) (f := f) P hcof
   exact ⟨{i : ι // P i}, inferInstance, hdir2, inferInstance, inferInstance,
     fun i => G i.val, fun i => hag i.val, fun i => hmod i.val, fun i j h => f i.val j.val h,
-    hdssub, fun i => i.2.1, fun i => i.2.2, ⟨ecof.trans e⟩⟩
+    hdssub, fun i => i.property.1, fun i => i.property.2, ⟨ecof.trans e⟩⟩
 
 /-- **Lazard's theorem.**
 An `R`-module `M` over a commutative ring `R` is flat if and only if `M` is the

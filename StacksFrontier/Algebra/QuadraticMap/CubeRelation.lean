@@ -195,7 +195,7 @@ multilinear map `I : G^d → ℤ`, a finite linearly ordered index type `ι` and
 degree at most `2 d`, such that `I (Q (∑ c_k • v_k), …, Q (∑ c_k • v_k)) = P (c)` for every
 `c : ι → ℤ`. -/
 theorem exists_mvPolynomial_multilinear_eq {ι : Type*} [LinearOrder ι] [Fintype ι] (d : ℕ)
-    (I : MultilinearMap ℤ (fun _ : Fin d => G) ℤ) (v : ι → M) :
+    (I : (Fin d → G) →ₘₗ[ℤ] ℤ) (v : ι → M) :
     ∃ P : MvPolynomial ι ℚ, P.totalDegree ≤ 2 * d ∧ ∀ c : ι → ℤ,
       ((I fun _ => Q (∑ k, c k • v k) : ℤ) : ℚ) = MvPolynomial.eval (fun k => (c k : ℚ)) P := by
   classical
@@ -255,12 +255,13 @@ theorem exists_mvPolynomial_multilinear_eq {ι : Type*} [LinearOrder ι] [Fintyp
         ∑ σ : Fin d → T, (∏ i, a (σ i) c) * I (fun i => w (σ i)) := by
       have h1 : I (fun _ : Fin d => (2 : ℤ) • Q (∑ k, c k • v k)) =
           (2 : ℤ) ^ d * I (fun _ => Q (∑ k, c k • v k)) := by
-        rw [MultilinearMap.map_smul_univ, prod_const, card_univ, Fintype.card_fin, smul_eq_mul]
+        rw [MultilinearMap.map_smul_univ, prod_const, card_univ, Fintype.card_fin, RingHom.id_apply,
+          smul_eq_mul]
       rw [← h1]
       simp only [hexp]
       rw [MultilinearMap.map_sum]
       refine sum_congr rfl fun σ _ => ?_
-      rw [MultilinearMap.map_smul_univ, smul_eq_mul]
+      simp only [MultilinearMap.map_smul_univ, RingHom.id_apply, smul_eq_mul]
     have key' : ((I fun _ => Q (∑ k, c k • v k) : ℤ) : ℚ) =
         1 / 2 ^ d * ∑ σ : Fin d → T, (∏ i, (a (σ i) c : ℚ)) * (I (fun i => w (σ i)) : ℚ) := by
       have := congrArg (fun z : ℤ => (z : ℚ)) key

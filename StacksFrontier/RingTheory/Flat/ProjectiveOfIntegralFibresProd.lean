@@ -10,16 +10,13 @@ import StacksCore.Tactic.EgaSgaAttribute
 
 The proof of Stacks 05FS descends projectivity of `S` along the faithfully flat ring map
 `R → R_f × R^∧`. This file provides the facts about a product of two rings that the descent
-needs: that a product of two projective modules is projective, that projectivity composes
-along a tower, and that projectivity of a base change to `A × B` follows from projectivity
-of the base changes to `A` and to `B` separately.
+needs: that projectivity of a base change to `A × B` follows from projectivity of the base
+changes to `A` and to `B` separately. That projectivity composes along a tower is Mathlib's
+`Module.Projective.trans`, and that a product of two projective modules is projective is a
+Mathlib instance.
 
 ## Main results
 
-* `Module.Projective.prod`: a product of two projective modules is projective.
-* `Module.Projective.trans`: projectivity composes along a tower `A' → A` in which `A` is a
-  projective `A'`-module. This is the general form of transitivity used throughout the
-  project; only the base ring has to be commutative.
 * `Module.Projective.of_prod_tensorProduct`: if `A ⊗_R M` is projective over `A` and
   `B ⊗_R M` is projective over `B`, then `(A × B) ⊗_R M` is projective over `A × B`.
 * `Module.faithfullyFlat_prod_of_forall_ne_top`: a criterion for `A × B` to be faithfully
@@ -36,7 +33,7 @@ composites in one direction are the identity and whose composites in the other d
 up to the identity. The `A × B`-module structures on `A` and `B` are the ones restricted
 along the projections, and `Module.Projective.trans` turns `A`-projectivity of `A ⊗_R M` into
 `A × B`-projectivity. Then `(A × B) ⊗_R M` is a direct summand of
-`(A ⊗_R M) × (B ⊗_R M)`, which is `A × B`-projective by `Module.Projective.prod`.
+`(A ⊗_R M) × (B ⊗_R M)`, which is `A × B`-projective by Mathlib's instance for products.
 
 That a product of two flat modules is flat is `Module.Flat.prod` of
 `StacksFrontier.RingTheory.Flat.Prod`, which also records the two converse implications and the
@@ -56,52 +53,6 @@ universe u v
 namespace Module
 
 variable {R : Type u} [CommRing R]
-
-/-- A product of two projective modules is projective: a splitting of `M` and a splitting of
-`N` combine, after pushing the index sets into `M × N` along `m ↦ (m, 0)` and `n ↦ (0, n)`,
-to a splitting of `M × N`. -/
-theorem Projective.prod {M N : Type v} [AddCommGroup M] [Module R M] [AddCommGroup N]
-    [Module R N] [Projective R M] [Projective R N] : Projective R (M × N) := by
-  obtain ⟨sM, hsM⟩ := projective_def'.mp ‹Projective R M›
-  obtain ⟨sN, hsN⟩ := projective_def'.mp ‹Projective R N›
-  have hsM' : ∀ m : M, Finsupp.linearCombination R (id : M → M) (sM m) = m :=
-    fun m => LinearMap.congr_fun hsM m
-  have hsN' : ∀ n : N, Finsupp.linearCombination R (id : N → N) (sN n) = n :=
-    fun n => LinearMap.congr_fun hsN n
-  refine projective_def'.mpr ⟨Finsupp.lmapDomain R R (fun m : M => (m, (0 : N))) ∘ₗ sM ∘ₗ
-    LinearMap.fst R M N + Finsupp.lmapDomain R R (fun n : N => ((0 : M), n)) ∘ₗ sN ∘ₗ
-      LinearMap.snd R M N, LinearMap.ext fun x => ?_⟩
-  have hM : Finsupp.linearCombination R (id : M × N → M × N)
-      (Finsupp.mapDomain (fun m : M => (m, (0 : N))) (sM x.1)) = (x.1, 0) := by
-    rw [Finsupp.linearCombination_mapDomain]
-    have h1 := Finsupp.apply_linearCombination R (LinearMap.inl R M N) (id : M → M) (sM x.1)
-    rw [hsM' x.1] at h1
-    exact h1.symm
-  have hN : Finsupp.linearCombination R (id : M × N → M × N)
-      (Finsupp.mapDomain (fun n : N => ((0 : M), n)) (sN x.2)) = (0, x.2) := by
-    rw [Finsupp.linearCombination_mapDomain]
-    have h2 := Finsupp.apply_linearCombination R (LinearMap.inr R M N) (id : N → N) (sN x.2)
-    rw [hsN' x.2] at h2
-    exact h2.symm
-  simp only [LinearMap.comp_apply, LinearMap.add_apply, map_add, Finsupp.lmapDomain_apply,
-    LinearMap.fst_apply, LinearMap.snd_apply, LinearMap.id_apply, hM, hN]
-  exact Prod.ext (by simp) (by simp)
-
-/-- Projectivity composes along a tower: if `A` is a projective `A'`-module and `X` is a
-projective `A`-module, then `X` is a projective `A'`-module. Indeed `X` is a direct summand
-of the `A`-module `X →₀ A`, which is a direct sum of copies of `A` and hence `A'`-projective,
-and the splitting maps are `A`-linear, so in particular `A'`-linear.
-
-Only `A'` has to be commutative, and `X` only has to be an additive monoid. -/
-theorem Projective.trans (A' : Type*) (A : Type*) (X : Type*) [CommSemiring A'] [Semiring A]
-    [Algebra A' A] [AddCommMonoid X] [Module A X] [Module A' X] [IsScalarTower A' A X]
-    [Projective A' A] [Projective A X] : Projective A' X := by
-  classical
-  obtain ⟨s, hs⟩ := ‹Projective A X›
-  have : Projective A' (X →₀ A) := Projective.of_equiv' (finsuppLequivDFinsupp A').symm
-  exact Projective.of_split (R := A') (s.restrictScalars A')
-    ((Finsupp.linearCombination A (id : X → X)).restrictScalars A')
-    (LinearMap.ext hs)
 
 section ProdRing
 
@@ -172,11 +123,6 @@ theorem Projective.of_prod_tensorProduct (hA : Projective A (A ⊗[R] M))
     have := projective_snd A B
     have := hB
     Projective.trans (A × B) B (B ⊗[R] M)
-  have hP : Projective (A × B) ((A ⊗[R] M) × (B ⊗[R] M)) :=
-    have := hA'
-    have := hB'
-    Projective.prod
-  have := hP
   refine Projective.of_split (R := A × B)
     ((TensorProduct.AlgebraTensorModule.map (fstProd A B) (LinearMap.id (R := R) (M := M))).prod
       (TensorProduct.AlgebraTensorModule.map (sndProd A B) (LinearMap.id (R := R) (M := M))))

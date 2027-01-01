@@ -88,8 +88,6 @@ section TensorQuasiIso
 
 open MonoidalCategory HomologicalComplex
 
-set_option backward.isDefEq.respectTransparency false
-
 /-- Flipping the two factors of the tensor-product double complex, degreewise by the symmetry of
 the tensor product of modules. This is the bicomplex-level ingredient of `tensorFlipIso`; it is
 public only because that definition names it. -/
@@ -132,7 +130,7 @@ public lemma tensorFlipIso_naturality {R : Type u} [CommRing R]
     intros
     rfl
   have ht := congrArg (fun g => HomologicalComplex₂.total.map g (ComplexShape.up ℤ)) h
-  show mapBifunctorMap (𝟙 K) f F _ ≫
+  change mapBifunctorMap (𝟙 K) f F _ ≫
       (HomologicalComplex₂.total.map (tensorBicomplexFlipIso K B).hom _ ≫
         (mapBifunctorFlipIso B K F _).hom) =
     (HomologicalComplex₂.total.map (tensorBicomplexFlipIso K A).hom _ ≫

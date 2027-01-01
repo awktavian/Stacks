@@ -106,11 +106,11 @@ theorem cechCyclesOneIsoKer_hom_comp_kerSubtype :
         ModuleCat.ofHom (LinearMap.ker (Cech.cechD f (M : Type _) 1)).subtype =
       (Cech.cechComplex f (M : Type _)).iCycles 1 :=
   ModuleCat.hom_ext (LinearMap.ext fun x => by
-    show (HomologicalComplex.sc' (Cech.cechComplex f (M : Type _)) 0 1 2
+    change (HomologicalComplex.sc' (Cech.cechComplex f (M : Type _)) 0 1 2
         ).moduleCatLeftHomologyData.i
         ((HomologicalComplex.sc' (Cech.cechComplex f (M : Type _)) 0 1 2).moduleCatCyclesIso.hom
           (((Cech.cechComplex f (M : Type _)).cyclesIsoSc' 0 1 2 (by simp) (by simp)).hom x)) = _
-    rw [ShortComplex.moduleCatCyclesIso_hom_i_apply]
+    refine (ShortComplex.moduleCatCyclesIso_hom_i_apply _ _).trans ?_
     exact ConcreteCategory.congr_hom
       ((Cech.cechComplex f (M : Type _)).cyclesIsoSc'_hom_iCycles 0 1 2 (by simp) (by simp)) x)
 
@@ -193,7 +193,6 @@ section Restriction
 
 variable (M : ModuleCat.{max u v} R)
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The comparison of derived-category cohomology with complex-level cohomology undoes the
 identification of the degree-`n` cohomology of a module placed in degree `n` with the module. -/
 theorem singleFunctorCompHomologyFunctorIso_inv_app_comp_homologyFunctorFactors_hom_app :
@@ -241,7 +240,6 @@ theorem cechAugIso_inv_comp_extendXZeroIso_hom :
   rw [show (cechAugIso f M) = extendXZeroIso f M ≪≫ cechZeroIso f M from rfl, Iso.trans_inv,
     Category.assoc, Iso.inv_hom_id, Category.comp_id]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **The retraction on a class coming from the module.** The class of `m` in the degree-zero
 cohomology of the Čech cone is carried by the mapping-cone retraction to the degree-zero Čech
 differential applied to the preimage of `m` under the degree-zero identification. -/
@@ -306,7 +304,7 @@ which `Stacks.LocalCohomology.cechTermZeroEquiv_symm_apply` presents it. -/
 theorem cechComponentOne_cechD_zero_lof (m : M) (i : Fin r) :
     cechComponentOne f M i (Cech.cechD f (M : Type _) 0
         (DirectSum.lof R (ExtendedAlternatingCech.Idx r 0)
-          (fun s => Cech.cechMod f (M : Type _) s.1) default
+          (fun s => Cech.cechMod f (M : Type _) s.val) default
           (LocalizedModule.mkLinearMap (Cech.cechSub f (∅ : Finset (Fin r))) (M : Type _) m))) =
       LocalizedModule.mkLinearMap (Cech.cechSub f ({i} : Finset (Fin r))) (M : Type _) m := by
   have hd : ((default : ExtendedAlternatingCech.Idx r 0) : Finset (Fin r)) = ∅ := rfl
@@ -315,7 +313,7 @@ theorem cechComponentOne_cechD_zero_lof (m : M) (i : Fin r) :
   refine (Finset.sum_eq_single_of_mem ⟨i, by simp [hd]⟩
     (Finset.mem_attach _ _) (fun j _ hj => ?_)).trans ?_
   · rw [cechComponent_lof_of_ne f M _ _ (fun he => hj (Subtype.ext ?_)), zsmul_zero]
-    have he' : insert j.1 (∅ : Finset (Fin r)) = {i} := he
+    have he' : insert j.val (∅ : Finset (Fin r)) = {i} := he
     simpa using he'
   · rw [show Cech.cechSign ((default : ExtendedAlternatingCech.Idx r 0) : Finset (Fin r)) i = 1 from
       by simp [Cech.cechSign, hd], one_smul]

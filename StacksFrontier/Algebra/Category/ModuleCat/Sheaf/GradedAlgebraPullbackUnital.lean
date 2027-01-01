@@ -89,10 +89,11 @@ public theorem extendScalarsGradedAlgebraHom_map_one
       (extendScalarsGradedAlgebra θ J h₁ h₂ B).one.eval X := by
   let := (θ.app X).hom.toAlgebra
   rw [extendScalarsGradedAlgebra_one_eval, extendScalarsGradedAlgebra_one_eval]
-  refine (PresheafOfModules.unit_naturality_apply (α := 𝟙 (commRingSheaf J O₂ h₂).obj)
+  refine (Stacks.SheafOfModules.Tensor.unit_naturality_apply
+    (R := ⟨O₂, Presheaf.isSheaf_of_isSheaf_comp _ O₂ (forget₂ CommRingCat RingCat) h₂⟩)
     ((changeOfRings θ).map (g.app 0).val) X _).trans ?_
   refine congrArg (fun z => PresheafOfModules.Hom.app
-    ((PresheafOfModules.sheafificationAdjunction (𝟙 (commRingSheaf J O₂ h₂).obj)).unit.app
+    ((commRingSheafificationAdjunction J O₂ h₂).unit.app
       ((changeOfRings θ).obj (B.piece 0).val)) X z) ?_
   exact (cofHom_app_tmul θ (g.app 0).val X 1 (A.one.eval X)).trans
     (congrArg (fun t => (1 : O₂.obj X) ⊗ₜ[O₁.obj X] t) (hg X))
@@ -101,7 +102,7 @@ end Stacks.Sheaves.GradedAlgebraExtendScalars
 
 namespace Stacks.Sheaves.GradedAlgebraEssentiallySmall
 
-variable {X Y : AlgebraicGeometry.RingedTopos.{v, u, w}}
+variable {X Y : AlgebraicGeometry.RingedSite.{u, v, w}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w})]

@@ -40,7 +40,7 @@ variable {Rg : ℕᵒᵖ ⥤ CommRingCat.{u}} (T : GradedTower Rg)
 
 /-- The degree-`d` transition map `(Aₙ₊₁)_d → (Aₙ)_d`, linear over the limit ring. -/
 def trLimit (n d : ℕ) : T.𝒜 (n + 1) d →ₗ[(limit Rg : CommRingCat.{u})] T.𝒜 n d where
-  toFun x := ⟨T.ρ n x, T.ρ_mem n d x.2⟩
+  toFun x := ⟨T.ρ n x, T.ρ_mem n d x.property⟩
   map_add' x y := Subtype.ext (map_add _ _ _)
   map_smul' r x := Subtype.ext <| by
     change T.ρ n (r • (x : T.A (n + 1))) = r • T.ρ n x
@@ -72,7 +72,7 @@ theorem pieceSystem_map_succ (d n : ℕ) (x : T.𝒜 (n + 1) d) :
 
 /-- The projection of the degree-`d` piece to `(Aₙ)_d`. -/
 def pieceProj (d n : ℕ) : T.piece d →ₗ[(limit Rg : CommRingCat.{u})] T.𝒜 n d where
-  toFun y := ⟨(y : ∀ n, T.A n) n, (T.mem_piece.1 y.2 n).1⟩
+  toFun y := ⟨(y : ∀ n, T.A n) n, (T.mem_piece.1 y.property n).1⟩
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
@@ -94,7 +94,7 @@ abbrev pieceCone (d : ℕ) : Cone (T.pieceSystem d) where
         ext y
         rw [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_ofHom, ModuleCat.hom_ofHom]
         exact (congrArg Subtype.val (T.pieceSystem_map_succ d n (T.pieceProj d (n + 1) y))).trans
-          (T.mem_piece.1 y.2 n).2 }
+          (T.mem_piece.1 y.property n).2 }
 
 /-- The linear map sending an element of the limit of `pieceSystem d` to the compatible family
 of its projections, an element of the degree-`d` piece. -/
@@ -102,7 +102,7 @@ def limitToPiece (d : ℕ) :
     (limit (T.pieceSystem d) : ModuleCat.{u} (limit Rg : CommRingCat.{u})) →ₗ[
       (limit Rg : CommRingCat.{u})] T.piece d where
   toFun x := ⟨fun n => ((limit.π (T.pieceSystem d) (op n) x : T.𝒜 n d) : T.A n),
-    fun n => ⟨(limit.π (T.pieceSystem d) (op n) x : T.𝒜 n d).2, by
+    fun n => ⟨(limit.π (T.pieceSystem d) (op n) x : T.𝒜 n d).property, by
       have h := limit.w_apply (T.pieceSystem d) (homOfLE (Nat.le_succ n)).op x
       rw [pieceSystem_map_succ] at h
       exact congrArg Subtype.val h⟩⟩

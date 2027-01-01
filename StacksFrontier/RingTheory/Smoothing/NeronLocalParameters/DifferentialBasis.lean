@@ -65,20 +65,20 @@ noncomputable def NeronSituation.residueFieldExtension (S : NeronSituation) :
     (IsLocalRing.maximalIdeal_comap (algebraMap S.R S.Λ)).symm).toAlgebra
 
 /-- Separability descends along an injective algebra map of fields. -/
-private lemma isSeparableExtension_of_injective
+private lemma isTranscendentalSeparable_of_injective
     {k K L : Type*} [Field k] [Field K] [Field L] [Algebra k K] [Algebra k L]
-    [Algebra.IsSeparableExtension k L] (f : K →ₐ[k] L) (hf : Function.Injective f) :
-    Algebra.IsSeparableExtension k K := by
+    [Algebra.IsTranscendentalSeparable k L] (f : K →ₐ[k] L) (hf : Function.Injective f) :
+    Algebra.IsTranscendentalSeparable k K := by
   obtain ⟨p, hp⟩ := ExpChar.exists k
   have : Algebra.IsGeometricallyReduced k L :=
-    ((Algebra.isSeparableExtension_tfae k L p).out 1 4).mp ‹_›
+    ((Algebra.isTranscendentalSeparable_tfae k L p).out 1 4).mp ‹_›
   have : Algebra.IsGeometricallyReduced k K := .of_injective f hf
-  exact ((Algebra.isSeparableExtension_tfae k K p).out 1 4).mpr this
+  exact ((Algebra.isTranscendentalSeparable_tfae k K p).out 1 4).mpr this
 
 /-- The residue field at `𝔭` is a separable subextension of the residue field of `Λ`. -/
-private lemma maximalIdealPreimage_residueField_isSeparableExtension
+private lemma maximalIdealPreimage_residueField_isTranscendentalSeparable
     (S : NeronSituation)
-    (hsep : @Algebra.IsSeparableExtension
+    (hsep : @Algebra.IsTranscendentalSeparable
       (IsLocalRing.maximalIdeal S.R).ResidueField
       (IsLocalRing.maximalIdeal S.Λ).ResidueField _ _ S.residueFieldExtension) :
     letI : Algebra (IsLocalRing.maximalIdeal S.R).ResidueField
@@ -86,7 +86,7 @@ private lemma maximalIdealPreimage_residueField_isSeparableExtension
       (Ideal.ResidueField.map (IsLocalRing.maximalIdeal S.R)
         S.maximalIdealPreimage (algebraMap S.R S.A)
         (maximalIdealPreimage_comap S).symm).toAlgebra
-    Algebra.IsSeparableExtension (IsLocalRing.maximalIdeal S.R).ResidueField
+    Algebra.IsTranscendentalSeparable (IsLocalRing.maximalIdeal S.R).ResidueField
       S.maximalIdealPreimage.ResidueField := by
   let k := (IsLocalRing.maximalIdeal S.R).ResidueField
   let K := S.maximalIdealPreimage.ResidueField
@@ -103,7 +103,7 @@ private lemma maximalIdealPreimage_residueField_isSeparableExtension
   have : IsScalarTower k K L := IsScalarTower.of_algebraMap_eq fun x => by
     obtain ⟨r, rfl⟩ :=
       (IsLocalRing.maximalIdeal S.R).algebraMap_residueField_surjective x
-    show (Ideal.ResidueField.map (IsLocalRing.maximalIdeal S.R)
+    change (Ideal.ResidueField.map (IsLocalRing.maximalIdeal S.R)
         (IsLocalRing.maximalIdeal S.Λ) (algebraMap S.R S.Λ)
         (IsLocalRing.maximalIdeal_comap (algebraMap S.R S.Λ)).symm)
         (algebraMap S.R k r) =
@@ -118,7 +118,7 @@ private lemma maximalIdealPreimage_residueField_isSeparableExtension
     exact (Ideal.ResidueField.map_algebraMap S.maximalIdealPreimage
       (IsLocalRing.maximalIdeal S.Λ) (algebraMap S.A S.Λ) rfl
       (algebraMap S.R S.A r)).symm
-  exact isSeparableExtension_of_injective (IsScalarTower.toAlgHom k K L)
+  exact isTranscendentalSeparable_of_injective (IsScalarTower.toAlgHom k K L)
     (algebraMap K L).injective
 
 private lemma cotangent_transport_injective
@@ -145,7 +145,7 @@ independent differentials in the residue fibre, when the residue extension is se
 private lemma linearIndependent_differentials_of_regular_parameters
     (k U : Type*) [Field k] [CommRing U] [IsRegularLocalRing U]
     [Algebra k U] [Algebra.EssFiniteType k (IsLocalRing.ResidueField U)]
-    [Algebra.IsSeparableExtension k (IsLocalRing.ResidueField U)]
+    [Algebra.IsTranscendentalSeparable k (IsLocalRing.ResidueField U)]
     {c : ℕ} (g : Fin c → U)
     (hgen : Ideal.span (Set.range g) = IsLocalRing.maximalIdeal U)
     (hdim : ringKrullDim U = c) :
@@ -155,7 +155,7 @@ private lemma linearIndependent_differentials_of_regular_parameters
   let m := IsLocalRing.maximalIdeal U
   let κ := IsLocalRing.ResidueField U
   have hgm : ∀ i, g i ∈ m := fun i => by
-    show g i ∈ IsLocalRing.maximalIdeal U
+    change g i ∈ IsLocalRing.maximalIdeal U
     rw [← hgen]
     exact Ideal.subset_span ⟨i, rfl⟩
   let y : Fin c → m := fun i => ⟨g i, hgm i⟩
@@ -163,7 +163,7 @@ private lemma linearIndependent_differentials_of_regular_parameters
     apply Submodule.map_injective_of_injective
       (Submodule.injective_subtype m)
     rw [Submodule.map_span, Submodule.map_top, Submodule.range_subtype]
-    show Ideal.span ((m.subtype) '' Set.range y) = m
+    change Ideal.span ((m.subtype) '' Set.range y) = m
     rw [← Set.range_comp]
     exact hgen
   have hspanCot : Submodule.span κ
@@ -184,7 +184,7 @@ private lemma linearIndependent_differentials_of_regular_parameters
     simpa only [Fintype.card_fin] using hdimCot.symm
   have hker : RingHom.ker (algebraMap U κ) = m := by
     simpa [κ, m] using (IsLocalRing.ker_residue (R := U))
-  have hinj := KaehlerDifferential.kerCotangentToTensor_injective_of_isSeparableExtension
+  have hinj := KaehlerDifferential.kerCotangentToTensor_injective_of_isTranscendentalSeparable
     k U κ (by simpa [κ] using IsLocalRing.residue_surjective)
   let ψ : m.Cotangent →ₗ[U] TensorProduct U κ (KaehlerDifferential k U) :=
     hker ▸ (KaehlerDifferential.kerCotangentToTensor k U κ)
@@ -201,7 +201,7 @@ private lemma linearIndependent_differentials_of_regular_parameters
   have hli' := hli.map' φ (LinearMap.ker_eq_bot.mpr hφ)
   have hψg (i : Fin c) : ψ (m.toCotangent (y i)) =
       (1 : κ) ⊗ₜ[U] KaehlerDifferential.D k U (g i) := by
-    show (hker ▸ KaehlerDifferential.kerCotangentToTensor k U κ)
+    change (hker ▸ KaehlerDifferential.kerCotangentToTensor k U κ)
       (m.toCotangent ⟨g i, hgm i⟩) = _
     rw [cotangent_transport_apply hker
       (KaehlerDifferential.kerCotangentToTensor k U κ)
@@ -227,8 +227,8 @@ private noncomputable def closedFibreAlgebra
     (hπ : IsLocalRing.maximalIdeal S.R = Ideal.span ({π} : Set S.R)) :
     Algebra (IsLocalRing.maximalIdeal S.R).ResidueField
       ((Localization.AtPrime S.maximalIdealPreimage) ⧸
-        Ideal.span ({algebraMap S.R
-          (Localization.AtPrime S.maximalIdealPreimage) π} : Set _)) := by
+        Ideal.span
+          ({algebraMap S.R (Localization.AtPrime S.maximalIdealPreimage) π} : Set _)) := by
   let T := Localization.AtPrime S.maximalIdealPreimage
   let I : Ideal T := Ideal.span ({algebraMap S.R T π} : Set T)
   let m := IsLocalRing.maximalIdeal S.R
@@ -321,7 +321,7 @@ private lemma isRegular_away_mul
     simp only [List.map_map, Function.comp_def]
     congr 1
     funext x
-    show e (algebraMap A (Localization.Away (f * g)) x) = _
+    change e (algebraMap A (Localization.Away (f * g)) x) = _
     rw [e.commutes]
     exact (IsScalarTower.algebraMap_apply A B C x).symm
   rwa [hlist]
@@ -344,10 +344,10 @@ private lemma ideal_map_away_mul
       (algebraMap A (Localization.Away (f * g))) =
       (algebraMap B C).comp (algebraMap A B) := by
     ext x
-    show e (algebraMap A (Localization.Away (f * g)) x) = _
+    change e (algebraMap A (Localization.Away (f * g)) x) = _
     rw [e.commutes]
     exact (IsScalarTower.algebraMap_apply A B C x).symm
-  show Ideal.map e.toRingEquiv.toRingHom
+  change Ideal.map e.toRingEquiv.toRingHom
       (Ideal.map (algebraMap A (Localization.Away (f * g))) I) =
     Ideal.map e.toRingEquiv.toRingHom
       (Ideal.map (algebraMap A (Localization.Away (f * g))) J)
@@ -378,8 +378,8 @@ private lemma closedFibreAlgebra_isScalarTower (S : NeronSituation) (π : S.R)
     letI := closedFibreAlgebra S π hπ
     IsScalarTower S.R (IsLocalRing.maximalIdeal S.R).ResidueField
       ((Localization.AtPrime S.maximalIdealPreimage) ⧸
-        Ideal.span ({algebraMap S.R
-          (Localization.AtPrime S.maximalIdealPreimage) π} : Set _)) := by
+        Ideal.span
+          ({algebraMap S.R (Localization.AtPrime S.maximalIdealPreimage) π} : Set _)) := by
   let := closedFibreAlgebra S π hπ
   let T := Localization.AtPrime S.maximalIdealPreimage
   let I : Ideal T := Ideal.span ({algebraMap S.R T π} : Set T)
@@ -396,25 +396,25 @@ private lemma closedFibreAlgebra_isScalarTower (S : NeronSituation) (π : S.R)
     rfl
   let : Algebra (S.R ⧸ m) U :=
     Ideal.Quotient.algebraQuotientOfLEComap (maximalIdeal_le_comap_span_uniformizer S π hπ)
-  show algebraMap S.R U r =
+  change algebraMap S.R U r =
     (algebraMap (S.R ⧸ m) U) (e.symm (algebraMap S.R k r))
   rw [he]
   rfl
 
 /-- The residue field of the closed fibre at `𝔭` is separable over the residue field of `R`. -/
-private lemma isSeparableExtension_residueField_closedFibre (S : NeronSituation) (π : S.R)
+private lemma isTranscendentalSeparable_residueField_closedFibre (S : NeronSituation) (π : S.R)
     (hπ : IsLocalRing.maximalIdeal S.R = Ideal.span ({π} : Set S.R))
-    (hsep : @Algebra.IsSeparableExtension
+    (hsep : @Algebra.IsTranscendentalSeparable
       (IsLocalRing.maximalIdeal S.R).ResidueField
       (IsLocalRing.maximalIdeal S.Λ).ResidueField _ _ S.residueFieldExtension)
     [IsLocalRing ((Localization.AtPrime S.maximalIdealPreimage) ⧸
-      Ideal.span ({algebraMap S.R
-        (Localization.AtPrime S.maximalIdealPreimage) π} : Set _))] :
+      Ideal.span
+        ({algebraMap S.R (Localization.AtPrime S.maximalIdealPreimage) π} : Set _))] :
     letI := closedFibreAlgebra S π hπ
-    Algebra.IsSeparableExtension (IsLocalRing.maximalIdeal S.R).ResidueField
+    Algebra.IsTranscendentalSeparable (IsLocalRing.maximalIdeal S.R).ResidueField
       (IsLocalRing.ResidueField ((Localization.AtPrime S.maximalIdealPreimage) ⧸
-        Ideal.span ({algebraMap S.R
-          (Localization.AtPrime S.maximalIdealPreimage) π} : Set _))) := by
+        Ideal.span
+          ({algebraMap S.R (Localization.AtPrime S.maximalIdealPreimage) π} : Set _))) := by
   let := closedFibreAlgebra S π hπ
   let T := Localization.AtPrime S.maximalIdealPreimage
   let I : Ideal T := Ideal.span ({algebraMap S.R T π} : Set T)
@@ -427,26 +427,26 @@ private lemma isSeparableExtension_residueField_closedFibre (S : NeronSituation)
     (Ideal.ResidueField.map (IsLocalRing.maximalIdeal S.R)
       S.maximalIdealPreimage (algebraMap S.R S.A)
       (maximalIdealPreimage_comap S).symm).toAlgebra
-  have hsepK : Algebra.IsSeparableExtension k K :=
-    maximalIdealPreimage_residueField_isSeparableExtension S hsep
+  have hsepK : Algebra.IsTranscendentalSeparable k K :=
+    maximalIdealPreimage_residueField_isTranscendentalSeparable S hsep
   let eK : K ≃+* IsLocalRing.ResidueField U := residueFieldEquivQuotient I
   have heK (x : k) : eK (algebraMap k K x) =
       algebraMap k (IsLocalRing.ResidueField U) x := by
     obtain ⟨r, rfl⟩ :=
       (IsLocalRing.maximalIdeal S.R).algebraMap_residueField_surjective x
-    show eK ((Ideal.ResidueField.map (IsLocalRing.maximalIdeal S.R)
+    change eK ((Ideal.ResidueField.map (IsLocalRing.maximalIdeal S.R)
       S.maximalIdealPreimage (algebraMap S.R S.A)
       (maximalIdealPreimage_comap S).symm) (algebraMap S.R k r)) = _
     rw [Ideal.ResidueField.map_algebraMap]
-    show residueFieldEquivQuotient I (IsLocalRing.residue T (algebraMap S.R T r)) = _
+    change residueFieldEquivQuotient I (IsLocalRing.residue T (algebraMap S.R T r)) = _
     rw [residueFieldEquivQuotient_residue,
       IsScalarTower.algebraMap_apply k U (IsLocalRing.ResidueField U)]
     congr 1
-    show algebraMap S.R U r = algebraMap k U (algebraMap S.R k r)
+    change algebraMap S.R U r = algebraMap k U (algebraMap S.R k r)
     exact IsScalarTower.algebraMap_apply S.R k U r
   let eKa : K ≃ₐ[k] IsLocalRing.ResidueField U :=
     { __ := eK, commutes' := heK }
-  exact isSeparableExtension_of_injective eKa.symm.toAlgHom eKa.symm.injective
+  exact isTranscendentalSeparable_of_injective eKa.symm.toAlgHom eKa.symm.injective
 
 /-- Minimal generators of the maximal ideal of a regular closed fibre `T ⧸ I` over a field `k`
 with separable residue field have independent differentials in the fibre of `Ω[T⁄R]`. -/
@@ -455,7 +455,7 @@ private lemma linearIndependent_one_tmul_D_of_quotient
     (I : Ideal T) [IsRegularLocalRing (T ⧸ I)] [Algebra k (T ⧸ I)]
     [IsScalarTower R k (T ⧸ I)]
     [Algebra.EssFiniteType k (IsLocalRing.ResidueField (T ⧸ I))]
-    [Algebra.IsSeparableExtension k (IsLocalRing.ResidueField (T ⧸ I))]
+    [Algebra.IsTranscendentalSeparable k (IsLocalRing.ResidueField (T ⧸ I))]
     {c : ℕ} (g₀ : Fin c → T)
     (hgen : Ideal.span (Set.range fun i => Ideal.Quotient.mk I (g₀ i)) =
       IsLocalRing.maximalIdeal (T ⧸ I))
@@ -466,7 +466,7 @@ private lemma linearIndependent_one_tmul_D_of_quotient
   let κ := IsLocalRing.ResidueField U
   let gU : Fin c → U := fun i => Ideal.Quotient.mk I (g₀ i)
   have : IsScalarTower T U κ := ⟨fun t u x => by
-    show (algebraMap U κ (Ideal.Quotient.mk I t * u)) * x =
+    change (algebraMap U κ (Ideal.Quotient.mk I t * u)) * x =
       (algebraMap U κ (Ideal.Quotient.mk I t)) *
         ((algebraMap U κ u) * x)
     rw [map_mul, mul_assoc]⟩
@@ -497,26 +497,25 @@ private lemma linearIndependent_one_tmul_of_ringEquiv
   let eKT : K ≃ₗ[T] κ :=
     { __ := eK.toAddEquiv
       map_smul' := fun t x => by
-        show eK (t • x) = t • eK x
+        change eK (t • x) = t • eK x
         rw [Algebra.smul_def, Algebra.smul_def, map_mul, he] }
   let τ : TensorProduct T K M ≃ₗ[T] TensorProduct T κ M :=
     TensorProduct.congr eKT (LinearEquiv.refl T M)
   have hτ (r : K) (m : TensorProduct T K M) : τ (r • m) = eK r • τ m := by
-    induction m using TensorProduct.induction_on with
-    | zero => simp
+    induction m using TensorProduct.inductionOn with
     | tmul x y =>
-        show (eK (r * x)) ⊗ₜ[T] y = (eK r * eK x) ⊗ₜ[T] y
+        change (eK (r * x)) ⊗ₜ[T] y = (eK r * eK x) ⊗ₜ[T] y
         rw [map_mul]
     | add x y hx hy => simp [hx, hy, smul_add]
   have hli' := hli.map_of_injective_injectiveₛ
     eK τ.symm.toAddMonoidHom eK.injective τ.symm.injective (by
       intro r m
       apply τ.injective
-      show τ (τ.symm (eK r • m)) = τ (r • τ.symm m)
+      change τ (τ.symm (eK r • m)) = τ (r • τ.symm m)
       rw [τ.apply_symm_apply, hτ, τ.apply_symm_apply])
   have hs (i : ι) : τ.symm ((1 : κ) ⊗ₜ[T] v i) = (1 : K) ⊗ₜ[T] v i := by
     rw [τ.symm_apply_eq]
-    show _ = (eK 1) ⊗ₜ[T] v i
+    change _ = (eK 1) ⊗ₜ[T] v i
     rw [map_one]
   change LinearIndependent K (fun i => τ.symm ((1 : κ) ⊗ₜ[T] v i)) at hli'
   simpa only [hs] using hli'
@@ -526,15 +525,15 @@ private lemma linearIndependent_one_tmul_of_ringEquiv
 private lemma linearIndependent_one_tmul_D_atPrime
     (S : NeronSituation) (π : S.R)
     (hπ : IsLocalRing.maximalIdeal S.R = Ideal.span ({π} : Set S.R))
-    (hsep : @Algebra.IsSeparableExtension
+    (hsep : @Algebra.IsTranscendentalSeparable
       (IsLocalRing.maximalIdeal S.R).ResidueField
       (IsLocalRing.maximalIdeal S.Λ).ResidueField _ _ S.residueFieldExtension)
     (hsm : Algebra.SmoothAt S.R S.A S.maximalIdealPreimage) {c : ℕ}
     (g₀ : Fin c → Localization.AtPrime S.maximalIdealPreimage)
     (hdim : ringKrullDim
       ((Localization.AtPrime S.maximalIdealPreimage) ⧸
-        Ideal.span ({algebraMap S.R
-          (Localization.AtPrime S.maximalIdealPreimage) π} : Set _)) = c)
+        Ideal.span
+          ({algebraMap S.R (Localization.AtPrime S.maximalIdealPreimage) π} : Set _)) = c)
     (hgen : IsLocalRing.maximalIdeal (Localization.AtPrime S.maximalIdealPreimage) =
       Ideal.span ({algebraMap S.R (Localization.AtPrime S.maximalIdealPreimage) π} : Set _) ⊔
         Ideal.span (Set.range g₀)) :
@@ -551,7 +550,7 @@ private lemma linearIndependent_one_tmul_D_atPrime
     have hm := IsLocalRing.map_maximalIdeal_of_surjective
       (Ideal.Quotient.mk I) Ideal.Quotient.mk_surjective
     rw [← hm, hgen, Ideal.map_sup]
-    show Ideal.span (Set.range fun i => Ideal.Quotient.mk I (g₀ i)) =
+    change Ideal.span (Set.range fun i => Ideal.Quotient.mk I (g₀ i)) =
       Ideal.map (Ideal.Quotient.mk I) I ⊔
         Ideal.map (Ideal.Quotient.mk I) (Ideal.span (Set.range g₀))
     rw [Ideal.map_quotient_self, bot_sup_eq, Ideal.map_span, ← Set.range_comp]
@@ -564,8 +563,8 @@ private lemma linearIndependent_one_tmul_D_atPrime
   have : Algebra.EssFiniteType k U := Algebra.EssFiniteType.of_comp S.R k U
   have : Algebra.EssFiniteType k (IsLocalRing.ResidueField U) :=
     Algebra.EssFiniteType.comp k U _
-  have : Algebra.IsSeparableExtension k (IsLocalRing.ResidueField U) :=
-    isSeparableExtension_residueField_closedFibre S π hπ hsep
+  have : Algebra.IsTranscendentalSeparable k (IsLocalRing.ResidueField U) :=
+    isTranscendentalSeparable_residueField_closedFibre S π hπ hsep
   exact linearIndependent_one_tmul_of_ringEquiv (residueFieldEquivQuotient I)
     (fun t => residueFieldEquivQuotient_residue I t) _
     (linearIndependent_one_tmul_D_of_quotient (R := S.R) (k := k) I g₀ hgenU hdim)
@@ -631,7 +630,7 @@ private lemma exists_basis_extend_of_span_range {K V T : Type*} [Field K] [AddCo
   have hβj (i : Fin c) : β (j i) = v₀ i :=
     Module.Basis.extendLe_apply_self hli₀.linearIndepOn_id hsub₀ hspan.ge _
   have hβrange (z : ι) : ∃ t : T, β z = vT t := by
-    obtain ⟨t, ht⟩ := hli₀.linearIndepOn_id.extend_subset hsub₀ z.2
+    obtain ⟨t, ht⟩ := hli₀.linearIndepOn_id.extend_subset hsub₀ z.property
     exact ⟨t, by rw [Module.Basis.extendLe_apply_self]; exact ht.symm⟩
   let a₀ : ι → T := fun z => Classical.choose (hβrange z)
   let aT : ι → T := Function.extend j g₀ a₀
@@ -640,7 +639,7 @@ private lemma exists_basis_extend_of_span_range {K V T : Type*} [Field K] [AddCo
     by_cases hz : ∃ i, j i = z
     · obtain ⟨i, rfl⟩ := hz
       rw [haTj, hβj]
-    · show β z = vT (Function.extend j g₀ a₀ z)
+    · change β z = vT (Function.extend j g₀ a₀ z)
       rw [Function.extend_apply' g₀ a₀ z hz]
       exact Classical.choose_spec (hβrange z)
   have : Finite ι := Module.Finite.finite_basis β

@@ -96,7 +96,7 @@ private lemma finite_coproduct_of_isZero {ι : Type} (F : ι → ModuleCat.{max 
     apply Sigma.hom_ext
     intro j
     by_cases hj : j ∈ s
-    · simpa only [f, Category.assoc, Sigma.ι_desc_assoc] using
+    · simpa only [f, Category.assoc, Sigma.ι_comp_desc_assoc] using
         congrArg (fun k => Sigma.ι G ⟨j, hj⟩ ≫ k) heq
     · exact (hs j hj).eq_of_src _ _
   exact Module.Finite.of_surjective f.hom ((ModuleCat.epi_iff_surjective f).mp inferInstance)
@@ -120,34 +120,34 @@ private lemma tensor_finiteFree (P Q : CochainComplex (ModuleCat.{max u v} R) �
   have := ha
   have := hb
   let F : {pq : ℤ × ℤ // pq.1 + pq.2 = i} → ModuleCat.{max u v} R :=
-    fun pq => P.X pq.1.1 ⊗ Q.X pq.1.2
+    fun pq => P.X pq.val.1 ⊗ Q.X pq.val.2
   have : ∀ j, Module.Finite R (F j) := fun j => by
-    have := (hP.finiteFree j.1.1).1
-    have := (hQ.finiteFree j.1.2).1
+    have := (hP.finiteFree j.val.1).1
+    have := (hQ.finiteFree j.val.2).1
     exact Module.Finite.tensorProduct R _ _
   have : ∀ j, Module.Free R (F j) := fun j => by
-    have := (hP.finiteFree j.1.1).2
-    have := (hQ.finiteFree j.1.2).2
-    show Module.Free R (TensorProduct R (P.X j.1.1) (Q.X j.1.2))
+    have := (hP.finiteFree j.val.1).2
+    have := (hQ.finiteFree j.val.2).2
+    change Module.Free R (TensorProduct R (P.X j.val.1) (Q.X j.val.2))
     infer_instance
-  show Module.Finite R (∐ F : ModuleCat R) ∧ Module.Free R (∐ F : ModuleCat R)
+  change Module.Finite R (∐ F : ModuleCat R) ∧ Module.Free R (∐ F : ModuleCat R)
   refine ⟨?_, Module.Free.of_equiv (ModuleCat.coprodIsoDirectSum F).symm.toLinearEquiv⟩
   let s : Finset {pq : ℤ × ℤ // pq.1 + pq.2 = i} :=
     (Finset.Icc (i - b) a).map
-      ⟨fun p => ⟨(p, i - p), by omega⟩, fun p q h => congrArg (fun z => z.1.1) h⟩
+      ⟨fun p => ⟨(p, i - p), by omega⟩, fun p q h => congrArg (fun z => z.val.1) h⟩
   apply finite_coproduct_of_isZero F s
   intro j hj
-  have hj' : ¬(i - b ≤ j.1.1 ∧ j.1.1 ≤ a) := by
+  have hj' : ¬(i - b ≤ j.val.1 ∧ j.val.1 ≤ a) := by
     intro h
     apply hj
     apply Finset.mem_map.mpr
-    refine ⟨j.1.1, Finset.mem_Icc.mpr h, ?_⟩
+    refine ⟨j.val.1, Finset.mem_Icc.mpr h, ?_⟩
     apply Subtype.ext
-    exact Prod.ext rfl (show i - j.1.1 = j.1.2 from by have := j.2; omega)
-  by_cases hp : a < j.1.1
+    exact Prod.ext rfl (show i - j.val.1 = j.val.2 from by have := j.property; omega)
+  by_cases hp : a < j.val.1
   · exact (tensorRight _).map_isZero (P.isZero_of_isStrictlyLE a _ hp)
   · exact (tensorLeft _).map_isZero (Q.isZero_of_isStrictlyLE b _ (by
-      have := j.2
+      have := j.property
       omega))
 
 /-- The flip isomorphism of the termwise tensor product of two complexes. -/
@@ -339,7 +339,7 @@ private lemma tensor_map_approximation (cert : KFlatPairComparison derivedTensor
   have : Mono ((DerivedCategory.homologyFunctor (ModuleCat.{max u v} R) i).map S.mor₁) :=
     (DerivedCategory.HomologySequence.mono_homologyMap_mor₁_iff
       S hS (i - 1) i (by omega)).mpr ((hz (i - 1) (by omega)).eq_zero_of_src _)
-  show IsIso ((DerivedCategory.homologyFunctor (ModuleCat.{max u v} R) i).map S.mor₁)
+  change IsIso ((DerivedCategory.homologyFunctor (ModuleCat.{max u v} R) i).map S.mor₁)
   exact isIso_of_mono_of_epi _
 
 /-! ### Stacks 0DJE -/

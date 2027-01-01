@@ -81,7 +81,7 @@ variable {A : Type u} [CommRing A] (R : CommAlgCat.{u} A)
 
 /-- `Stacks.Adequate.fgSubalgebraDiagram` of the carrier of `R`, placed in
 `((CommAlgCat.{u} A)ᵒᵖ)ᵒᵖ`: the category the module-valued functors
-`AdequateFunctor.ModuleValuedFunctor` are indexed by. -/
+`PresheafOfModules (AdequateFunctor.algebraRingDiagram A)` are indexed by. -/
 public abbrev fgSubalgebraDiagramOpOp :
     FgSubalgebras A ↥R ⥤ ((CommAlgCat.{u} A)ᵒᵖ)ᵒᵖ :=
   fgSubalgebraDiagram A ↥R ⋙ (opOpEquivalence (CommAlgCat.{u} A)).inverse
@@ -100,7 +100,7 @@ public instance preservesColimitsOfShape_fgSubalgebras_forget :
 /-- An adequate module-valued functor carries the colimit of finitely generated subalgebras to a
 colimit of abelian groups. -/
 private noncomputable def isColimit_presheaf_mapCocone
-    (G : AdequateFunctor.ModuleValuedFunctor.{u, u} A)
+    (G : PresheafOfModules.{u} (AdequateFunctor.algebraRingDiagram.{u} A))
     (hG : AdequateFunctor.IsAdequate (𝟭 _) G) :
     IsColimit (G.presheaf.mapCocone (fgSubalgebraCoconeOpOp R)) :=
   (AdequateFunctor.isColimit_mapCocone_of_isAdequate G hG
@@ -112,7 +112,7 @@ subalgebras, `Stacks.Adequate.isColimit_fgSubalgebraCoconeOpOp`, and an adequate
 that colimit to a colimit of abelian groups, [Stacks, Tag 06UU]; the legs of a filtered colimit
 of abelian groups are jointly surjective. -/
 public theorem exists_fgSubalgebra_stage
-    (G : AdequateFunctor.ModuleValuedFunctor.{u, u} A)
+    (G : PresheafOfModules.{u} (AdequateFunctor.algebraRingDiagram.{u} A))
     (hG : AdequateFunctor.IsAdequate (𝟭 _) G) (y : G.obj (op (op R))) :
     ∃ (T : FgSubalgebras A ↥R) (z : G.obj ((fgSubalgebraDiagramOpOp R).obj T)),
       G.map ((fgSubalgebraCoconeOpOp R).ι.app T) z = y := by
@@ -128,7 +128,7 @@ With `Stacks.Adequate.exists_preimage_of_finiteType` this is the second half of 
 for restriction to a domain of algebras containing the finite-type ones to reflect vanishing and
 exactness, hence acyclicity, of complexes of adequate module-valued functors. -/
 public theorem eq_zero_of_finiteType
-    (G : AdequateFunctor.ModuleValuedFunctor.{u, u} A)
+    (G : PresheafOfModules.{u} (AdequateFunctor.algebraRingDiagram.{u} A))
     (hG : AdequateFunctor.IsAdequate (𝟭 _) G)
     (hft : ∀ (C : CommAlgCat.{u} A), Algebra.FiniteType A ↥C →
       ∀ w : G.obj (op (op C)), w = 0)
@@ -143,7 +143,7 @@ algebra already restricts to zero over a larger finitely generated subalgebra.**
 a filtered colimit of abelian groups with the same image agree at some later stage; here the
 second section is the zero section. -/
 public theorem exists_fgSubalgebra_stage_eq_zero
-    (H : AdequateFunctor.ModuleValuedFunctor.{u, u} A)
+    (H : PresheafOfModules.{u} (AdequateFunctor.algebraRingDiagram.{u} A))
     (hH : AdequateFunctor.IsAdequate (𝟭 _) H) {T : FgSubalgebras A ↥R}
     (z : H.obj ((fgSubalgebraDiagramOpOp R).obj T))
     (hz : H.map ((fgSubalgebraCoconeOpOp R).ι.app T) z = 0) :
@@ -177,7 +177,7 @@ already dies over a larger finitely generated subalgebra `T'` by
 a cycle over a finite-type algebra — `Stacks.Adequate.finiteType_fgSubalgebraDiagram_obj` — so
 the hypothesis produces a preimage there, and restricting it to `R` gives one over `R`. -/
 public theorem exists_preimage_of_finiteType
-    {F G H : AdequateFunctor.ModuleValuedFunctor.{u, u} A}
+    {F G H : PresheafOfModules.{u} (AdequateFunctor.algebraRingDiagram.{u} A)}
     (hG : AdequateFunctor.IsAdequate (𝟭 _) G)
     (hH : AdequateFunctor.IsAdequate (𝟭 _) H) (α : F ⟶ G) (β : G ⟶ H)
     (hft : ∀ (C : CommAlgCat.{u} A), Algebra.FiniteType A ↥C →

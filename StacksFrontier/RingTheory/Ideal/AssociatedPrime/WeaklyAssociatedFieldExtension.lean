@@ -244,7 +244,7 @@ theorem TensorProduct.exists_notMem_smul_eq_zero_of_flat {A T : Type*} [CommRing
     | tmul t k =>
       obtain ⟨g, hgp, hg⟩ := TensorProduct.exists_notMem_smul_eq_zero_of_basis b p hG
         (y := (k : A ⊗[R] M))
-        (LinearMap.mem_ker.mp k.2 :)
+        (LinearMap.mem_ker.mp k.property :)
       refine ⟨g, hgp, ?_⟩
       rw [LinearMap.lTensor_tmul, Submodule.subtype_apply, smul_tmul', ← algebraMap_smul A g t,
         smul_tmul, algebraMap_smul, hg, tmul_zero]

@@ -25,6 +25,12 @@ coming from a section of an étale algebra, and Gabber's root criterion for the 
 * `prodQuotientOfIsIdempotentElem_apply_idempotent_mod`: the product decomposition attached to an
   idempotent sends that idempotent to `(1, 0)`.
 
+The lift of the decomposition of `B' ⧸ IB'` to the integral closure `B'` itself under Gabber's
+criterion (Stacks 0EM4) is
+`exists_integralClosure_algEquiv_prod_lift_of_gabber_root_condition`, in
+`StacksFrontier.RingTheory.Henselian.Pair.Criteria.IntegralClosureLift`; the splitting of a ring by
+complementary idempotents used here is Mathlib's `AlgEquiv.prodQuotientOfIsIdempotentElem`.
+
 ## Implementation notes
 
 Reduction modulo `I` maps polynomial coefficients along `Ideal.Quotient.mk I`, and the extension of
@@ -37,9 +43,6 @@ Reduction modulo `I` maps polynomial coefficients along `Ideal.Quotient.mk I`, a
 * Raynaud, *Anneaux locaux henséliens*, Chapter XI
 * Gabber, *Affine analog of the proper base change theorem*, Proposition 1
 -/
-
-add_to_stacks 0EM4 "product decomposition by complementary idempotents"
-  AlgEquiv.prodQuotientOfIsIdempotentElem
 
 open Polynomial
 
@@ -417,9 +420,9 @@ private lemma exists_isCoprime_factor_of_root
     rw [← eval₂_at_apply, ← eval_map, hmapg]
     simp [haq]
   have hgunit : IsUnit (g.eval a) :=
-    Ideal.isUnit_of_sub_one_mem_jacobson_bot _ (hI (by
+    Ideal.isUnit_of_sub_one_mem_jacobson _ (Ideal.jacobson_bot.le (hI (by
       apply Ideal.Quotient.eq_zero_iff_mem.mp
-      simp [hgeval]))
+      simp [hgeval])))
   obtain ⟨q, hq⟩ : X - C a ∣ g - C (g.eval a) := by
     rw [dvd_iff_isRoot]
     simp [IsRoot]
@@ -505,7 +508,7 @@ theorem exists_integral_factor_decomposition_of_gabber_root_condition
   obtain ⟨a, ha, hfa⟩ :=
     exists_root_of_map_eq_X_sub_one_mul_X_pow I hI hroot f hf n hn hfmap
   obtain ⟨g, hfg, hcop⟩ := exists_isCoprime_factor_of_root I hI f n hfmap a ha hfa
-  have haunit : IsUnit a := Ideal.isUnit_of_sub_one_mem_jacobson_bot _ (hI ha)
+  have haunit : IsUnit a := Ideal.isUnit_of_sub_one_mem_jacobson _ (Ideal.jacobson_bot.le (hI ha))
   obtain ⟨u, hu⟩ := haunit
   let x : A' := b - algebraMap A A' a
   let y : A' := aeval b g

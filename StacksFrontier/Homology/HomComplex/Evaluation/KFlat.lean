@@ -206,7 +206,6 @@ private lemma isZero_unit_X (i : ℤ) (hi : i ≠ 0) :
     Limits.IsZero ((𝟙_ (CochainComplex (ModuleCat.{u} R) ℤ)).X i) :=
   HomologicalComplex.isZero_single_obj_X _ 0 _ i hi
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Evaluation at `1 ∈ R` identifies morphisms out of the monoidal unit of `ModuleCat R`
 with elements. -/
 private noncomputable def unitHomEquiv (M : ModuleCat.{u} R) :
@@ -270,7 +269,6 @@ private noncomputable def unitHomIso (I : CochainComplex (ModuleCat.{u} R) ℤ) 
 For `Q` a bounded complex of finite projective modules, the complex `Hom^•(Q, R[0])` is again
 bounded with finite projective terms: its degree-`n` term is the linear dual of `Q^{-n}`. -/
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Degree-`n` cochains from `Q` to the unit complex are the linear dual of `Q^{-n}`. -/
 private noncomputable def dualCochainEquiv (Q : CochainComplex (ModuleCat.{u} R) ℤ) (n : ℤ) :
     Cochain Q (𝟙_ (CochainComplex (ModuleCat.{u} R) ℤ)) n ≃ₗ[R] Module.Dual R (Q.X (-n)) where

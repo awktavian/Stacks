@@ -167,9 +167,6 @@ index type is free: `isQuasicoherent_symmetricAlgebraSheaf` takes it in any `Typ
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Sheaf Opposite
   AlgebraicGeometry TopologicalSpace RingedSpaceModuleAdjunction
 
-attribute [local instance_reducible] CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf
-
 universe w t v u v' u'
 
 /-! ### Sheafification commutes with pushforward along a cocontinuous functor -/

@@ -15,6 +15,8 @@ public import Mathlib.NumberTheory.Height.NumberField
 public import Mathlib.NumberTheory.Height.Projectivization
 public import Mathlib.NumberTheory.LucasLehmer
 public import Mathlib.NumberTheory.SelbergSieve
+public import Mathlib.RingTheory.Ideal.GoingDown
+public import Mathlib.RingTheory.Ideal.HasGoingUp
 public import Mathlib.RingTheory.Radical.NatInt
 public import Mathlib.Tactic.Echelon.Zsqrtd
 public import Mathlib.Tactic.NormNum.Irrational
@@ -31,126 +33,67 @@ public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
 
-@[expose] public section
-
 /-!
 # Going up and going down for ring maps
 
-Let `φ : R → S` be a ring map. This file records the two literal definitions
-from the Stacks project tag 00HV.
+Let `R → S` be a ring map. Stacks tag 00HV defines:
 
-* `RingHom.GoingUp φ`: given primes `p ⊆ p'` in `R` and a prime `q` of `S`
-  lying over `p`, there is a prime `q'` of `S` with `q ⊆ q'` lying over `p'`.
-* `RingHom.GoingDown φ`: given primes `p ⊆ p'` in `R` and a prime `q'` of `S`
-  lying over `p'`, there is a prime `q` of `S` with `q ⊆ q'` lying over `p`.
+* *going up*: given primes `p ⊆ p'` in `R` and a prime `q` of `S` lying over `p`, there is a prime
+  `q'` of `S` with `q ⊆ q'` lying over `p'`;
+* *going down*: given primes `p ⊆ p'` in `R` and a prime `q'` of `S` lying over `p'`, there is a
+  prime `q` of `S` with `q ⊆ q'` lying over `p`.
 
-Here a prime `q` of `S` "lies over" a prime `p` of `R` when `φ⁻¹(q) = p`, i.e.
-`Ideal.comap φ q = p`.
+Here a prime `q` of `S` "lies over" a prime `p` of `R` when its contraction is `p`, i.e.
+`Ideal.comap (algebraMap R S) q = p`.
 
-Mathlib's `Algebra.HasGoingDown` records the going-down property phrased through
-the algebra structure; we give the literal ring-map formulation matching the
-Stacks statement.
+These are Mathlib's classes `Algebra.HasGoingUp` and `Algebra.HasGoingDown`, whose fields ask for
+the lift only along a strict inclusion `p < p'` and phrase lying over with `Ideal.LiesOver`. This
+file records the source's literal conditions as characterisations of those classes.
+
+## Main results
+
+* `Algebra.hasGoingUp_iff_exists_ge_comap_eq`: Stacks 00HV (1).
+* `Algebra.hasGoingDown_iff_exists_le_comap_eq`: Stacks 00HV (2).
 -/
 
+@[expose] public section
 
-variable {R S : Type*} [CommRing R] [CommRing S]
+variable {R S : Type*} [CommRing R] [CommRing S] [Algebra R S]
 
-/-- A ring map `φ : R → S` satisfies **going up** if for all primes
+namespace Algebra
+
+/-- **Stacks 00HV (1)**, as stated in the source: `R → S` satisfies *going up* if for all primes
 `p ⊆ p'` of `R` and every prime `q` of `S` lying over `p` (that is,
-`Ideal.comap φ q = p`), there exists a prime `q'` of `S` with `q ⊆ q'`
-lying over `p'`. -/
-@[stacks 00HV "(1)"]
-def RingHom.GoingUp (φ : R →+* S) : Prop :=
-  ∀ (p p' : Ideal R), p.IsPrime → p'.IsPrime → p ≤ p' →
-    ∀ (q : Ideal S), q.IsPrime → Ideal.comap φ q = p →
-      ∃ q' : Ideal S, q'.IsPrime ∧ q ≤ q' ∧ Ideal.comap φ q' = p'
+`Ideal.comap (algebraMap R S) q = p`), there exists a prime `q'` of `S` with `q ⊆ q'` lying over
+`p'`. This is Mathlib's `Algebra.HasGoingUp R S`. -/
+@[stacks 00HV "(1): the source's going up, as an iff for Mathlib's `Algebra.HasGoingUp`"]
+theorem hasGoingUp_iff_exists_ge_comap_eq :
+    HasGoingUp R S ↔ ∀ (p p' : Ideal R), p.IsPrime → p'.IsPrime → p ≤ p' →
+      ∀ (q : Ideal S), q.IsPrime → q.comap (algebraMap R S) = p →
+        ∃ q' : Ideal S, q'.IsPrime ∧ q ≤ q' ∧ q'.comap (algebraMap R S) = p' := by
+  refine ⟨fun _ p p' _ _ hpp' q _ hq ↦ ?_, fun h ↦ ⟨fun {p'} _ q _ hlt ↦ ?_⟩⟩
+  · have : q.LiesOver p := ⟨hq.symm⟩
+    obtain ⟨q', hqq', hq', hq'p'⟩ := Ideal.exists_ideal_ge_liesOver_of_le (p := p) (q := p') q hpp'
+    exact ⟨q', hq', hqq', hq'p'.over.symm⟩
+  · obtain ⟨q', hq', hqq', hq'p'⟩ :=
+      h (q.under R) p' inferInstance inferInstance hlt.le q inferInstance rfl
+    exact ⟨q', hqq', hq', ⟨hq'p'.symm⟩⟩
 
-/-- A ring map `φ : R → S` satisfies **going down** if for all primes
+/-- **Stacks 00HV (2)**, as stated in the source: `R → S` satisfies *going down* if for all primes
 `p ⊆ p'` of `R` and every prime `q'` of `S` lying over `p'` (that is,
-`Ideal.comap φ q' = p'`), there exists a prime `q` of `S` with `q ⊆ q'`
-lying over `p`. -/
-@[stacks 00HV "(2)"]
-def RingHom.GoingDown (φ : R →+* S) : Prop :=
-  ∀ (p p' : Ideal R), p.IsPrime → p'.IsPrime → p ≤ p' →
-    ∀ (q' : Ideal S), q'.IsPrime → Ideal.comap φ q' = p' →
-      ∃ q : Ideal S, q.IsPrime ∧ q ≤ q' ∧ Ideal.comap φ q = p
+`Ideal.comap (algebraMap R S) q' = p'`), there exists a prime `q` of `S` with `q ⊆ q'` lying over
+`p`. This is Mathlib's `Algebra.HasGoingDown R S`. -/
+@[stacks 00HV "(2): the source's going down, as an iff for Mathlib's `Algebra.HasGoingDown`"]
+theorem hasGoingDown_iff_exists_le_comap_eq :
+    HasGoingDown R S ↔ ∀ (p p' : Ideal R), p.IsPrime → p'.IsPrime → p ≤ p' →
+      ∀ (q' : Ideal S), q'.IsPrime → q'.comap (algebraMap R S) = p' →
+        ∃ q : Ideal S, q.IsPrime ∧ q ≤ q' ∧ q.comap (algebraMap R S) = p := by
+  refine ⟨fun _ p p' _ _ hpp' q' _ hq' ↦ ?_, fun h ↦ ⟨fun {p} _ q' _ hlt ↦ ?_⟩⟩
+  · have : q'.LiesOver p' := ⟨hq'.symm⟩
+    obtain ⟨q, hqq', hq, hqp⟩ := Ideal.exists_ideal_le_liesOver_of_le (p := p) (q := p') q' hpp'
+    exact ⟨q, hq, hqq', hqp.over.symm⟩
+  · obtain ⟨q, hq, hqq', hqp⟩ :=
+      h p (q'.under R) inferInstance inferInstance hlt.le q' inferInstance rfl
+    exact ⟨q, hqq', hq, ⟨hqp.symm⟩⟩
 
-@[expose] public section
-
-variable {R S : Type*} [CommRing R] [CommRing S]
-
-/-- A prime `q` of `S` *lies over* a prime `p` of `R` along `φ` if `φ⁻¹(q) = p`,
-i.e. the contraction (comap) of `q` along `φ` equals `p`. -/
-def LiesOver_00oh (φ : R →+* S) (q : Ideal S) (p : Ideal R) : Prop :=
-  q.comap φ = p
-
-/-- **Going up** (Stacks 00HV / Definition 10.41.1).
-A ring map `φ : R → S` *satisfies going up* if: given primes `p ⊆ p'` in `R` and a
-prime `q` in `S` lying over `p`, there exists a prime `q'` of `S` such that `q ⊆ q'`
-and `q'` lies over `p'`. -/
-def GoingUp_00oh (φ : R →+* S) : Prop :=
-  ∀ (p p' : Ideal R), p.IsPrime → p'.IsPrime → p ≤ p' →
-    ∀ (q : Ideal S), q.IsPrime → LiesOver_00oh φ q p →
-      ∃ (q' : Ideal S), q'.IsPrime ∧ q ≤ q' ∧ LiesOver_00oh φ q' p'
-
-/-- **Going down** (Stacks 00HV / Definition 10.41.1).
-A ring map `φ : R → S` *satisfies going down* if: given primes `p ⊆ p'` in `R` and a
-prime `q'` in `S` lying over `p'`, there exists a prime `q` of `S` such that `q ⊆ q'`
-and `q` lies over `p`. -/
-def GoingDown_00oh (φ : R →+* S) : Prop :=
-  ∀ (p p' : Ideal R), p.IsPrime → p'.IsPrime → p ≤ p' →
-    ∀ (q' : Ideal S), q'.IsPrime → LiesOver_00oh φ q' p' →
-      ∃ (q : Ideal S), q.IsPrime ∧ q ≤ q' ∧ LiesOver_00oh φ q p
-
-open Order
-
-@[expose] public section
-
-variable {R S : Type*} [CommRing R] [CommRing S]
-
-/-- A prime ideal `q ⊆ S` *lies over* a prime ideal `p ⊆ R` under `φ` if the
-contraction `φ⁻¹(q)` equals `p`. -/
-def LiesOver (φ : R →+* S) (q : Ideal S) (p : Ideal R) : Prop :=
-  Ideal.comap φ q = p
-
-/-- The ring map `φ : R → S` *satisfies going up* if for all primes `p ⊆ p'` in `R`
-and any prime `q` in `S` lying over `p`, there is a prime `q'` of `S` with `q ⊆ q'`
-lying over `p'`. -/
-def GoingUp (φ : R →+* S) : Prop :=
-  ∀ (p p' : Ideal R), p.IsPrime → p'.IsPrime → p ≤ p' →
-    ∀ (q : Ideal S), q.IsPrime → LiesOver φ q p →
-      ∃ q' : Ideal S, q'.IsPrime ∧ q ≤ q' ∧ LiesOver φ q' p'
-
-@[expose] public section
-
-open PrimeSpectrum
-
-/-- The ring map `φ : R → S` **satisfies going down** if for all primes `p ≤ p'`
-of `R` and every prime `q'` of `S` lying over `p'` (meaning `comap φ q' = p'`),
-there exists a prime `q` of `S` with `q ≤ q'` lying over `p` (meaning
-`comap φ q = p`).
-
-Here "lying over" is expressed via `PrimeSpectrum.comap`, the contraction map
-`q ↦ φ⁻¹(q)`, and the order `≤` on `PrimeSpectrum` is inclusion of the underlying
-prime ideals (`p ≤ p' ↔ p.asIdeal ≤ p'.asIdeal`). -/
-def RingHom.SatisfiesGoingDown {R S : Type*} [CommRing R] [CommRing S]
-    (φ : R →+* S) : Prop :=
-  ∀ (p p' : PrimeSpectrum R), p ≤ p' →
-    ∀ (q' : PrimeSpectrum S), comap φ q' = p' →
-      ∃ (q : PrimeSpectrum S), q ≤ q' ∧ comap φ q = p
-
-section GoingDownSketch
-variable {R S : Type*} [CommRing R] [CommRing S] (φ : R →+* S)
-
-end GoingDownSketch
-
-@[expose] public section
-
-variable {R S : Type*} [CommRing R] [CommRing S]
-
-@[expose] public section
-
-variable {R S : Type*} [CommRing R] [CommRing S]
-
-
-
+end Algebra

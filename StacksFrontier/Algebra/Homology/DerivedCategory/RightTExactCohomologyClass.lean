@@ -59,7 +59,7 @@ the direct sum of the cohomologies. -/
 theorem homologyFunctor_preservesCountableCoproducts (hA : HasExactCountableDirectSums A)
     (n : ℤ) : PreservesColimitsOfShape (Discrete ℕ) (homologyFunctor A n) where
   preservesColimit {F} := by
-    have : HasCoproductsOfShape ℕ A := hA.hasCoproducts.1 ℕ
+    have : HasCoproductsOfShape ℕ A := hA.hasCoproducts.out ℕ
     have hQ := derivedCategory_Q_preservesCoproductsOfShape A hA ℕ
     set C : Discrete ℕ ⥤ CochainComplex A ℤ :=
       Discrete.functor fun j => Q.objPreimage (F.obj ⟨j⟩)

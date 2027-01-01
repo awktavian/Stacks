@@ -125,7 +125,7 @@ theorem actionLift_relationMap (r : R) (z : T ⊗[S] M) :
   | tmul t m =>
     rw [relationMap_tmul, map_sub, actionLift_tmul, actionLift_tmul, map_mul,
       actionHom_algebraMap_right, sub_eq_zero, ← actionHom_algebraMap_right (T := T) ρ hρ r,
-      ← Module.End.mul_apply, ← map_mul, ← map_mul, mul_comm]
+      ← mul_apply_eq_comp, ← map_mul, ← map_mul, mul_comm]
   | add z w hz hw => rw [map_add, map_add, hz, hw, add_zero]
 
 variable (T) in

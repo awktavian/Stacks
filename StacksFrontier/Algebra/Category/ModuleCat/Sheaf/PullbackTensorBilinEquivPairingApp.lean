@@ -107,7 +107,7 @@ section Value
 
 universe w w' v u v' u'
 
-variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
+variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w'}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w'})]
@@ -142,12 +142,12 @@ theorem pairingApp_pullbackTensorBilinEquiv [IsIso f.fSharpInverseImage]
     (b' : (sectionsFunctor X.J W).obj
       (moduleSheaf (Stacks.SheafOfModules.Tensor.ringSheaf X.O) ((f.pullbackModules).obj G))) :
     pairingApp (Stacks.SheafOfModules.Tensor.ringSheaf X.O)
-        (pullbackTensorBilinEquiv f F G N b).1 W a b' =
+        (pullbackTensorBilinEquiv f F G N b).val W a b' =
       (sectionsFunctor X.J W).map
           ((PreservesLimitPair.iso f.toToposHom.inverseImage
                 (moduleSheaf (Stacks.SheafOfModules.Tensor.ringSheaf Y.O) F)
                 (moduleSheaf (Stacks.SheafOfModules.Tensor.ringSheaf Y.O) G)).inv ≫
-            f.toToposHom.inverseImage.map b.1 ≫
+            f.toToposHom.inverseImage.map b.val ≫
               f.toToposHom.adj.counit.app
                 (moduleSheaf (inverseImageRingSheaf f.toToposHom
                     (Stacks.SheafOfModules.Tensor.ringSheaf Y.O))

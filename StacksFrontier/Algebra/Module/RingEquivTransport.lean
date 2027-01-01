@@ -140,7 +140,7 @@ public theorem IsLocalizedModule.of_ringEquiv {S : Type u} [CommRing S] {S' : Ty
   refine ⟨fun x' => ?_, fun y' => ?_, fun {x₁ x₂} hx => ?_⟩
   · refine (Module.End.isUnit_iff _).mpr ?_
     have hb : Function.Bijective ⇑(algebraMap S (Module.End S N) (e (x' : S'))) :=
-      (Module.End.isUnit_iff _).mp (IsLocalizedModule.map_units f ⟨e x', (hp x').mp x'.2⟩)
+      (Module.End.isUnit_iff _).mp (IsLocalizedModule.map_units f ⟨e x', (hp x').mp x'.property⟩)
     have heq : ⇑(algebraMap S' (Module.End S' N') (x' : S'))
         = eN.symm ∘ ⇑(algebraMap S (Module.End S N) (e (x' : S'))) ∘ eN := by
       funext n'

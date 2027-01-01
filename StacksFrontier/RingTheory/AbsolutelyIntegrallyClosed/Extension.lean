@@ -131,14 +131,14 @@ private abbrev MonicPositive (A : Type u) [CommRing A] :=
 
 private theorem mapped_monic_pos (A : Type u) [CommRing A]
     (S : FiniteRootStage A) (f : MonicPositive A) :
-    (f.1.map (algebraMap A S.B)).Monic ∧
-      0 < (f.1.map (algebraMap A S.B)).degree := by
+    (f.val.map (algebraMap A S.B)).Monic ∧
+      0 < (f.val.map (algebraMap A S.B)).degree := by
   have : Nontrivial A := by
     by_contra h
     rw [not_nontrivial_iff_subsingleton] at h
     have : Subsingleton A := h
     have : Subsingleton A[X] := inferInstance
-    have hz : f.1 = 0 := Subsingleton.elim _ _
+    have hz : f.val = 0 := Subsingleton.elim _ _
     have hpos := f.property.2
     simp [hz] at hpos
   have : Nontrivial S.B := S.injective.nontrivial
@@ -155,14 +155,14 @@ private def finiteRootTower (A : Type u) [CommRing A] :
   | f :: fs =>
     let S := finiteRootTower A fs
     let h := mapped_monic_pos A S f
-    extendStage A S (f.1.map (algebraMap A S.B)) h.1 h.2
+    extendStage A S (f.val.map (algebraMap A S.B)) h.1 h.2
 
 /-- A finite tensor product of one-polynomial root adjunctions is the finite
 stage of a simultaneous root construction. Its factors have distinguished
 roots, unlike arbitrary comparison maps between root towers. -/
 private abbrev simultaneousFiniteStage (A : Type u) [CommRing A]
     (s : Finset (MonicPositive A)) : Type u :=
-  PiTensorProduct A (fun i : s => AdjoinRoot i.1.1)
+  PiTensorProduct A (fun i : s => AdjoinRoot i.val.val)
 
 /-- The universal map from a finite tensor product of commutative algebras. -/
 private def finiteTensorLift (A : Type u) [CommRing A]
@@ -171,7 +171,7 @@ private def finiteTensorLift (A : Type u) [CommRing A]
     (T : Type u) [CommRing T] [Algebra A T]
     (φ : ∀ i, C i →ₐ[A] T) :
     PiTensorProduct A C →ₐ[A] T := by
-  let ψ : MultilinearMap A C T :=
+  let ψ : (Π i, C i) →ₘₗ[A] T :=
     (MultilinearMap.mkPiAlgebra A ι T).compLinearMap (fun i => (φ i).toLinearMap)
   refine PiTensorProduct.liftAlgHom ψ ?_ ?_
   · simp [ψ, MultilinearMap.compLinearMap_apply]
@@ -186,10 +186,10 @@ private def simultaneousFiniteStage_map (A : Type u) [CommRing A]
     (s t : Finset (MonicPositive A)) (h : s ⊆ t) :
     simultaneousFiniteStage A s →ₐ[A] simultaneousFiniteStage A t := by
   classical
-  exact finiteTensorLift A (fun i : s => AdjoinRoot i.1.1)
+  exact finiteTensorLift A (fun i : s => AdjoinRoot i.val.val)
     (simultaneousFiniteStage A t)
     (fun i => PiTensorProduct.singleAlgHom (R := A)
-      (A := fun j : t => AdjoinRoot j.1.1) ⟨i.1, h i.2⟩)
+      (A := fun j : t => AdjoinRoot j.val.val) ⟨i.val, h i.property⟩)
 
 private theorem finiteTensorLift_single (A : Type u) [CommRing A]
     {ι : Type u} [Fintype ι] [DecidableEq ι] (C : ι → Type u)
@@ -227,16 +227,16 @@ private theorem simultaneousFiniteStage_map_single (A : Type u) [CommRing A]
       (by
         classical
         exact PiTensorProduct.singleAlgHom (R := A)
-          (A := fun j : s => AdjoinRoot j.1.1) i) =
+          (A := fun j : s => AdjoinRoot j.val.val) i) =
       (by
         classical
         exact PiTensorProduct.singleAlgHom (R := A)
-          (A := fun j : t => AdjoinRoot j.1.1) ⟨i.1, h i.2⟩) := by
+          (A := fun j : t => AdjoinRoot j.val.val) ⟨i.val, h i.property⟩) := by
   classical
-  exact finiteTensorLift_single A (fun j : s => AdjoinRoot j.1.1)
+  exact finiteTensorLift_single A (fun j : s => AdjoinRoot j.val.val)
     (simultaneousFiniteStage A t)
     (fun j => PiTensorProduct.singleAlgHom (R := A)
-      (A := fun k : t => AdjoinRoot k.1.1) ⟨j.1, h j.2⟩) i
+      (A := fun k : t => AdjoinRoot k.val.val) ⟨j.val, h j.property⟩) i
 
 private theorem simultaneousFiniteStage_map_id (A : Type u) [CommRing A]
     (s : Finset (MonicPositive A)) :
@@ -259,28 +259,28 @@ private theorem simultaneousFiniteStage_map_comp (A : Type u) [CommRing A]
 
 private noncomputable def simultaneousFiniteStage_basis (A : Type u) [CommRing A]
     (s : Finset (MonicPositive A)) :
-    Module.Basis (∀ i : s, Fin i.1.1.natDegree) A (simultaneousFiniteStage A s) :=
-  Basis.piTensorProduct (fun i : s => AdjoinRoot.powerBasisAux' i.1.property.1)
+    Module.Basis (∀ i : s, Fin i.val.val.natDegree) A (simultaneousFiniteStage A s) :=
+  Basis.piTensorProduct (fun i : s => AdjoinRoot.powerBasisAux' i.val.property.1)
 
 private theorem simultaneousFiniteStage_basis_apply (A : Type u) [CommRing A]
     (s : Finset (MonicPositive A))
-    (e : ∀ i : s, Fin i.1.1.natDegree) :
+    (e : ∀ i : s, Fin i.val.val.natDegree) :
     simultaneousFiniteStage_basis A s e =
-      PiTensorProduct.tprod A (fun i : s => (AdjoinRoot.root i.1.1) ^ (e i).val) := by
+      PiTensorProduct.tprod A (fun i : s => (AdjoinRoot.root i.val.val) ^ (e i).val) := by
   classical
   change (Basis.piTensorProduct
-    (fun i : s => AdjoinRoot.powerBasisAux' i.1.property.1)) e = _
+    (fun i : s => AdjoinRoot.powerBasisAux' i.val.property.1)) e = _
   rw [Basis.piTensorProduct_apply]
   congr 1
   funext i
-  exact (AdjoinRoot.powerBasis' i.1.property.1).basis_eq_pow (e i)
+  exact (AdjoinRoot.powerBasis' i.val.property.1).basis_eq_pow (e i)
 
 private noncomputable def simultaneousFiniteStage_extendIndex (A : Type u) [CommRing A]
     (s t : Finset (MonicPositive A))
-    (e : ∀ i : s, Fin i.1.1.natDegree) :
-    ∀ j : t, Fin j.1.1.natDegree := by
+    (e : ∀ i : s, Fin i.val.val.natDegree) :
+    ∀ j : t, Fin j.val.val.natDegree := by
   classical
-  exact fun j => if hj : j.1 ∈ s then e ⟨j.1, hj⟩ else ⟨0, j.1.property.2⟩
+  exact fun j => if hj : j.val ∈ s then e ⟨j.val, hj⟩ else ⟨0, j.val.property.2⟩
 
 private theorem subtype_extend_apply_mem {I M : Type*} [One M]
     (s : Finset I) (f : s → M) (a : I) (ha : a ∈ s) :
@@ -289,13 +289,13 @@ private theorem subtype_extend_apply_mem {I M : Type*} [One M]
 
 private theorem simultaneousFiniteStage_map_basis (A : Type u) [CommRing A]
     (s t : Finset (MonicPositive A)) (h : s ⊆ t)
-    (e : ∀ i : s, Fin i.1.1.natDegree) :
+    (e : ∀ i : s, Fin i.val.val.natDegree) :
     simultaneousFiniteStage_map A s t h (simultaneousFiniteStage_basis A s e) =
       simultaneousFiniteStage_basis A t (simultaneousFiniteStage_extendIndex A s t e) := by
   classical
   rw [simultaneousFiniteStage_basis_apply, simultaneousFiniteStage_basis_apply]
-  rw [finiteTensor_tprod_eq_prod_single A (fun i : s => AdjoinRoot i.1.1),
-    finiteTensor_tprod_eq_prod_single A (fun i : t => AdjoinRoot i.1.1)]
+  rw [finiteTensor_tprod_eq_prod_single A (fun i : s => AdjoinRoot i.val.val),
+    finiteTensor_tprod_eq_prod_single A (fun i : t => AdjoinRoot i.val.val)]
   simp only [map_prod]
   simp_rw [← AlgHom.comp_apply]
   simp only [simultaneousFiniteStage_map_single]
@@ -317,8 +317,8 @@ private theorem simultaneousFiniteStage_extendIndex_injective
     Function.Injective (simultaneousFiniteStage_extendIndex A s t) := by
   intro e e' he
   funext i
-  have hi := congrFun he (⟨i.1, h i.2⟩ : t)
-  simpa [simultaneousFiniteStage_extendIndex, i.2] using hi
+  have hi := congrFun he (⟨i.val, h i.property⟩ : t)
+  simpa [simultaneousFiniteStage_extendIndex, i.property] using hi
 
 private theorem simultaneousFiniteStage_map_injective (A : Type u) [CommRing A]
     (s t : Finset (MonicPositive A)) (h : s ⊆ t) :
@@ -336,10 +336,10 @@ private theorem simultaneousFiniteStage_map_injective (A : Type u) [CommRing A]
   exact (LinearMap.ker_eq_bot).mp (top_disjoint.mp hd)
 
 private abbrev RootMonomialIndex (A : Type u) [CommRing A] :=
-  {e : MonicPositive A →₀ ℕ // ∀ i, e i < i.1.natDegree}
+  {e : MonicPositive A →₀ ℕ // ∀ i, e i < i.val.natDegree}
 
 private noncomputable def finiteMonomialToGlobal (A : Type u) [CommRing A]
-    (s : Finset (MonicPositive A)) (e : ∀ i : s, Fin i.1.1.natDegree) :
+    (s : Finset (MonicPositive A)) (e : ∀ i : s, Fin i.val.val.natDegree) :
     RootMonomialIndex A := by
   classical
   let v : MonicPositive A →₀ ℕ := Finsupp.onFinset s
@@ -352,26 +352,26 @@ private noncomputable def finiteMonomialToGlobal (A : Type u) [CommRing A]
   · simp [v, Finsupp.onFinset_apply, hi, i.property.2]
 
 private theorem finiteMonomialToGlobal_support_subset (A : Type u) [CommRing A]
-    (s : Finset (MonicPositive A)) (e : ∀ i : s, Fin i.1.1.natDegree) :
-    (finiteMonomialToGlobal A s e).1.support ⊆ s := by
+    (s : Finset (MonicPositive A)) (e : ∀ i : s, Fin i.val.val.natDegree) :
+    (finiteMonomialToGlobal A s e).val.support ⊆ s := by
   classical
   intro i hi
   by_contra his
-  have hz : (finiteMonomialToGlobal A s e).1 i = 0 := by
+  have hz : (finiteMonomialToGlobal A s e).val i = 0 := by
     simp [finiteMonomialToGlobal, Finsupp.onFinset_apply, his]
   exact (Finsupp.mem_support_iff.mp hi) hz
 
 private theorem finiteMonomialToGlobal_apply_of_mem (A : Type u) [CommRing A]
-    (s : Finset (MonicPositive A)) (e : ∀ i : s, Fin i.1.1.natDegree)
+    (s : Finset (MonicPositive A)) (e : ∀ i : s, Fin i.val.val.natDegree)
     (i : MonicPositive A) (hi : i ∈ s) :
-    (finiteMonomialToGlobal A s e).1 i = (e ⟨i, hi⟩).val := by
+    (finiteMonomialToGlobal A s e).val i = (e ⟨i, hi⟩).val := by
   classical
   simp [finiteMonomialToGlobal, Finsupp.onFinset_apply, hi]
 
 private theorem finiteMonomialToGlobal_apply_of_not_mem (A : Type u) [CommRing A]
-    (s : Finset (MonicPositive A)) (e : ∀ i : s, Fin i.1.1.natDegree)
+    (s : Finset (MonicPositive A)) (e : ∀ i : s, Fin i.val.val.natDegree)
     (i : MonicPositive A) (hi : i ∉ s) :
-    (finiteMonomialToGlobal A s e).1 i = 0 := by
+    (finiteMonomialToGlobal A s e).val i = 0 := by
   classical
   simp [finiteMonomialToGlobal, Finsupp.onFinset_apply, hi]
 
@@ -381,13 +381,13 @@ private theorem finiteMonomialToGlobal_injective (A : Type u) [CommRing A]
   intro e e' he
   funext i
   apply Fin.ext
-  have hi := congrArg (fun v : RootMonomialIndex A => v.1 i.1) he
-  simpa only [finiteMonomialToGlobal_apply_of_mem A s e i.1 i.2,
-    finiteMonomialToGlobal_apply_of_mem A s e' i.1 i.2] using hi
+  have hi := congrArg (fun v : RootMonomialIndex A => v.val i.val) he
+  simpa only [finiteMonomialToGlobal_apply_of_mem A s e i.val i.property,
+    finiteMonomialToGlobal_apply_of_mem A s e' i.val i.property] using hi
 
 private theorem finiteMonomialToGlobal_extend (A : Type u) [CommRing A]
     (s t : Finset (MonicPositive A)) (h : s ⊆ t)
-    (e : ∀ i : s, Fin i.1.1.natDegree) :
+    (e : ∀ i : s, Fin i.val.val.natDegree) :
     finiteMonomialToGlobal A t (simultaneousFiniteStage_extendIndex A s t e) =
       finiteMonomialToGlobal A s e := by
   apply Subtype.ext
@@ -407,20 +407,20 @@ private theorem finiteMonomialToGlobal_extend (A : Type u) [CommRing A]
 
 private def globalMonomialToFinite (A : Type u) [CommRing A]
     (e : RootMonomialIndex A) :
-    ∀ i : e.1.support, Fin i.1.1.natDegree :=
-  fun i => ⟨e.1 i.1, e.2 i.1⟩
+    ∀ i : e.val.support, Fin i.val.val.natDegree :=
+  fun i => ⟨e.val i.val, e.property i.val⟩
 
 private theorem finiteMonomialToGlobal_globalMonomialToFinite
     (A : Type u) [CommRing A] (e : RootMonomialIndex A) :
-    finiteMonomialToGlobal A e.1.support (globalMonomialToFinite A e) = e := by
+    finiteMonomialToGlobal A e.val.support (globalMonomialToFinite A e) = e := by
   apply Subtype.ext
   apply Finsupp.ext
   intro i
-  by_cases hi : i ∈ e.1.support
-  · rw [finiteMonomialToGlobal_apply_of_mem A e.1.support _ i hi]
+  by_cases hi : i ∈ e.val.support
+  · rw [finiteMonomialToGlobal_apply_of_mem A e.val.support _ i hi]
     rfl
-  · rw [finiteMonomialToGlobal_apply_of_not_mem A e.1.support _ i hi]
-    have hz : e.1 i = 0 := by simpa using hi
+  · rw [finiteMonomialToGlobal_apply_of_not_mem A e.val.support _ i hi]
+    have hz : e.val i = 0 := by simpa using hi
     exact hz.symm
 
 /-- The directed diagram of finite simultaneous-root adjunctions. -/
@@ -443,41 +443,41 @@ private theorem simultaneousFiniteStage_finite_free (A : Type u) [CommRing A]
     (s : Finset (MonicPositive A)) :
     Module.Finite A (simultaneousFiniteStage A s) ∧
       Module.Free A (simultaneousFiniteStage A s) := by
-  let : ∀ i : s, Module.Finite A (AdjoinRoot i.1.1) :=
-    fun i => i.1.property.1.finite_adjoinRoot
-  let : ∀ i : s, Module.Free A (AdjoinRoot i.1.1) :=
-    fun i => i.1.property.1.free_adjoinRoot
+  let : ∀ i : s, Module.Finite A (AdjoinRoot i.val.val) :=
+    fun i => i.val.property.1.finite_adjoinRoot
+  let : ∀ i : s, Module.Free A (AdjoinRoot i.val.val) :=
+    fun i => i.val.property.1.free_adjoinRoot
   constructor
   · infer_instance
   · exact Module.Free.of_basis (Basis.piTensorProduct
-      (fun i : s => Module.Free.chooseBasis A (AdjoinRoot i.1.1)))
+      (fun i : s => Module.Free.chooseBasis A (AdjoinRoot i.val.val)))
 
 private theorem simultaneousFiniteStage_roots (A : Type u) [CommRing A]
     (s : Finset (MonicPositive A)) (f : MonicPositive A) (hf : f ∈ s) :
     ∃ x : simultaneousFiniteStage A s,
-      f.1.eval₂ (algebraMap A (simultaneousFiniteStage A s)) x = 0 := by
+      f.val.eval₂ (algebraMap A (simultaneousFiniteStage A s)) x = 0 := by
   classical
   let i : s := ⟨f, hf⟩
   let φ := PiTensorProduct.singleAlgHom (R := A)
-    (A := fun i : s => AdjoinRoot i.1.1) i
-  refine ⟨φ (AdjoinRoot.root f.1), ?_⟩
-  have hroot : f.1.eval₂ (algebraMap A (AdjoinRoot f.1)) (AdjoinRoot.root f.1) = 0 :=
-    AdjoinRoot.eval₂_root f.1
-  have hnat : φ.toRingHom.comp (algebraMap A (AdjoinRoot f.1)) =
+    (A := fun i : s => AdjoinRoot i.val.val) i
+  refine ⟨φ (AdjoinRoot.root f.val), ?_⟩
+  have hroot : f.val.eval₂ (algebraMap A (AdjoinRoot f.val)) (AdjoinRoot.root f.val) = 0 :=
+    AdjoinRoot.eval₂_root f.val
+  have hnat : φ.toRingHom.comp (algebraMap A (AdjoinRoot f.val)) =
       algebraMap A (simultaneousFiniteStage A s) := by
     ext a
     exact φ.commutes a
   rw [← hnat]
   calc
-    _ = φ (f.1.eval₂ (algebraMap A (AdjoinRoot f.1)) (AdjoinRoot.root f.1)) :=
-      (Polynomial.hom_eval₂ (f := algebraMap A (AdjoinRoot f.1))
-        (g := φ.toRingHom) (p := f.1) (AdjoinRoot.root f.1)).symm
+    _ = φ (f.val.eval₂ (algebraMap A (AdjoinRoot f.val)) (AdjoinRoot.root f.val)) :=
+      (Polynomial.hom_eval₂ (f := algebraMap A (AdjoinRoot f.val))
+        (g := φ.toRingHom) (p := f.val) (AdjoinRoot.root f.val)).symm
     _ = 0 := by rw [hroot, map_zero]
 
 private theorem simultaneousRootAlgebra_roots (A : Type u) [CommRing A]
     (f : MonicPositive A) :
     ∃ x : simultaneousRootAlgebra A,
-      f.1.eval₂ (algebraMap A (simultaneousRootAlgebra A)) x = 0 := by
+      f.val.eval₂ (algebraMap A (simultaneousRootAlgebra A)) x = 0 := by
   classical
   let s : Finset (MonicPositive A) := {f}
   let φ : simultaneousFiniteStage A s →ₐ[A] simultaneousRootAlgebra A :=
@@ -490,9 +490,9 @@ private theorem simultaneousRootAlgebra_roots (A : Type u) [CommRing A]
     exact φ.commutes a
   rw [← hnat]
   calc
-    _ = φ (f.1.eval₂ (algebraMap A (simultaneousFiniteStage A s)) x) :=
+    _ = φ (f.val.eval₂ (algebraMap A (simultaneousFiniteStage A s)) x) :=
       (Polynomial.hom_eval₂ (f := algebraMap A (simultaneousFiniteStage A s))
-        (g := φ.toRingHom) (p := f.1) x).symm
+        (g := φ.toRingHom) (p := f.val) x).symm
     _ = 0 := by rw [hx, map_zero]
 
 private theorem simultaneousFiniteStage_injective (A : Type u) [CommRing A]
@@ -501,11 +501,11 @@ private theorem simultaneousFiniteStage_injective (A : Type u) [CommRing A]
   classical
   by_cases htr : Nontrivial A
   · let : Nontrivial A := htr
-    let b : Module.Basis (∀ i : s, Fin i.1.1.natDegree) A
+    let b : Module.Basis (∀ i : s, Fin i.val.val.natDegree) A
         (simultaneousFiniteStage A s) :=
-      Basis.piTensorProduct (fun i : s => (AdjoinRoot.powerBasis' i.1.property.1).basis)
-    let w : ∀ i : s, Fin i.1.1.natDegree :=
-      fun i => ⟨0, i.1.property.2⟩
+      Basis.piTensorProduct (fun i : s => (AdjoinRoot.powerBasis' i.val.property.1).basis)
+    let w : ∀ i : s, Fin i.val.val.natDegree :=
+      fun i => ⟨0, i.val.property.2⟩
     have : Nontrivial (simultaneousFiniteStage A s) :=
       nontrivial_of_ne (b w) 0 (b.ne_zero w)
     have : Module.Free A (simultaneousFiniteStage A s) :=
@@ -565,18 +565,18 @@ private theorem simultaneousRootAlgebra_injective (A : Type u) [CommRing A] :
 private noncomputable def simultaneousRootAlgebra_basisVector
     (A : Type u) [CommRing A] (e : RootMonomialIndex A) :
     simultaneousRootAlgebra A :=
-  (colimit.ι (simultaneousRootDiagram A) e.1.support).hom
-    (simultaneousFiniteStage_basis A e.1.support (globalMonomialToFinite A e))
+  (colimit.ι (simultaneousRootDiagram A) e.val.support).hom
+    (simultaneousFiniteStage_basis A e.val.support (globalMonomialToFinite A e))
 
 private theorem simultaneousRootAlgebra_basisVector_stage
     (A : Type u) [CommRing A] (s : Finset (MonicPositive A))
-    (e : ∀ i : s, Fin i.1.1.natDegree) :
+    (e : ∀ i : s, Fin i.val.val.natDegree) :
     (colimit.ι (simultaneousRootDiagram A) s).hom
       (simultaneousFiniteStage_basis A s e) =
       simultaneousRootAlgebra_basisVector A (finiteMonomialToGlobal A s e) := by
   classical
   let g := finiteMonomialToGlobal A s e
-  let u := g.1.support
+  let u := g.val.support
   have hu : u ⊆ s := finiteMonomialToGlobal_support_subset A s e
   let α : u ⟶ s := homOfLE hu
   have he : simultaneousFiniteStage_extendIndex A u s
@@ -608,31 +608,31 @@ private theorem simultaneousRootAlgebra_basisVector_stage
 
 private theorem simultaneousRootAlgebra_basisVector_at_stage
     (A : Type u) [CommRing A] (e : RootMonomialIndex A)
-    (s : Finset (MonicPositive A)) (h : e.1.support ⊆ s) :
+    (s : Finset (MonicPositive A)) (h : e.val.support ⊆ s) :
     simultaneousRootAlgebra_basisVector A e =
       (colimit.ι (simultaneousRootDiagram A) s).hom
         (simultaneousFiniteStage_basis A s
-          (simultaneousFiniteStage_extendIndex A e.1.support s
+          (simultaneousFiniteStage_extendIndex A e.val.support s
             (globalMonomialToFinite A e))) := by
   classical
-  let α : e.1.support ⟶ s := homOfLE h
+  let α : e.val.support ⟶ s := homOfLE h
   calc
     simultaneousRootAlgebra_basisVector A e =
-      (colimit.ι (simultaneousRootDiagram A) e.1.support).hom
-        (simultaneousFiniteStage_basis A e.1.support (globalMonomialToFinite A e)) := rfl
+      (colimit.ι (simultaneousRootDiagram A) e.val.support).hom
+        (simultaneousFiniteStage_basis A e.val.support (globalMonomialToFinite A e)) := rfl
     _ = (colimit.ι (simultaneousRootDiagram A) s).hom
         ((simultaneousRootDiagram A |>.map α).hom
-          (simultaneousFiniteStage_basis A e.1.support (globalMonomialToFinite A e))) :=
+          (simultaneousFiniteStage_basis A e.val.support (globalMonomialToFinite A e))) :=
       (ConcreteCategory.congr_hom (colimit.w (simultaneousRootDiagram A) α)
-        (simultaneousFiniteStage_basis A e.1.support (globalMonomialToFinite A e))).symm
+        (simultaneousFiniteStage_basis A e.val.support (globalMonomialToFinite A e))).symm
     _ = (colimit.ι (simultaneousRootDiagram A) s).hom
         (simultaneousFiniteStage_basis A s
-          (simultaneousFiniteStage_extendIndex A e.1.support s
+          (simultaneousFiniteStage_extendIndex A e.val.support s
             (globalMonomialToFinite A e))) := by
       congr 1
-      change simultaneousFiniteStage_map A e.1.support s h
-          (simultaneousFiniteStage_basis A e.1.support (globalMonomialToFinite A e)) = _
-      exact simultaneousFiniteStage_map_basis A e.1.support s h (globalMonomialToFinite A e)
+      change simultaneousFiniteStage_map A e.val.support s h
+          (simultaneousFiniteStage_basis A e.val.support (globalMonomialToFinite A e)) = _
+      exact simultaneousFiniteStage_map_basis A e.val.support s h (globalMonomialToFinite A e)
 
 private theorem simultaneousRootAlgebra_basisVector_span (A : Type u) [CommRing A] :
     Submodule.span A (Set.range (simultaneousRootAlgebra_basisVector A)) = ⊤ := by
@@ -664,43 +664,43 @@ private theorem simultaneousRootAlgebra_basisVector_independent
   classical
   apply linearIndependent_iff'.2
   intro S g hsum i hi
-  let s : Finset (MonicPositive A) := S.biUnion (fun e => e.1.support)
+  let s : Finset (MonicPositive A) := S.biUnion (fun e => e.val.support)
   let b := simultaneousFiniteStage_basis A s
   let φ : simultaneousFiniteStage A s →ₐ[A] simultaneousRootAlgebra A :=
     (colimit.ι (simultaneousRootDiagram A) s).hom
-  have hsub (e : S) : e.1.1.support ⊆ s :=
-    Finset.subset_biUnion_of_mem (fun x : RootMonomialIndex A => x.1.support) e.2
-  let idx (e : S) : ∀ j : s, Fin j.1.1.natDegree :=
-    simultaneousFiniteStage_extendIndex A e.1.1.support s (globalMonomialToFinite A e.1)
-  have hrec (e : S) : finiteMonomialToGlobal A s (idx e) = e.1 := by
+  have hsub (e : S) : e.val.val.support ⊆ s :=
+    Finset.subset_biUnion_of_mem (fun x : RootMonomialIndex A => x.val.support) e.property
+  let idx (e : S) : ∀ j : s, Fin j.val.val.natDegree :=
+    simultaneousFiniteStage_extendIndex A e.val.val.support s (globalMonomialToFinite A e.val)
+  have hrec (e : S) : finiteMonomialToGlobal A s (idx e) = e.val := by
     change finiteMonomialToGlobal A s
-        (simultaneousFiniteStage_extendIndex A e.1.1.support s
-          (globalMonomialToFinite A e.1)) = e.1
-    rw [finiteMonomialToGlobal_extend A e.1.1.support s (hsub e)]
-    exact finiteMonomialToGlobal_globalMonomialToFinite A e.1
+        (simultaneousFiniteStage_extendIndex A e.val.val.support s
+          (globalMonomialToFinite A e.val)) = e.val
+    rw [finiteMonomialToGlobal_extend A e.val.val.support s (hsub e)]
+    exact finiteMonomialToGlobal_globalMonomialToFinite A e.val
   have hidx : Function.Injective idx := by
     intro e e' he
     apply Subtype.ext
     calc
-      e.1 = finiteMonomialToGlobal A s (idx e) := (hrec e).symm
+      e.val = finiteMonomialToGlobal A s (idx e) := (hrec e).symm
       _ = finiteMonomialToGlobal A s (idx e') := congrArg _ he
-      _ = e'.1 := hrec e'
+      _ = e'.val := hrec e'
   have hli : LinearIndependent A (fun e : S => b (idx e)) :=
     b.linearIndependent.comp idx hidx
-  have hvec (e : S) : simultaneousRootAlgebra_basisVector A e.1 = φ (b (idx e)) :=
-    simultaneousRootAlgebra_basisVector_at_stage A e.1 s (hsub e)
-  have hsum' : (∑ e : S, g e.1 • simultaneousRootAlgebra_basisVector A e.1) = 0 :=
+  have hvec (e : S) : simultaneousRootAlgebra_basisVector A e.val = φ (b (idx e)) :=
+    simultaneousRootAlgebra_basisVector_at_stage A e.val s (hsub e)
+  have hsum' : (∑ e : S, g e.val • simultaneousRootAlgebra_basisVector A e.val) = 0 :=
     (Finset.sum_coe_sort S (fun e => g e • simultaneousRootAlgebra_basisVector A e)).trans hsum
-  have hsum_col : φ (∑ e : S, g e.1 • b (idx e)) = 0 := by
+  have hsum_col : φ (∑ e : S, g e.val • b (idx e)) = 0 := by
     rw [map_sum]
     simp_rw [map_smul, ← hvec]
     exact hsum'
-  have hsum_stage : (∑ e : S, g e.1 • b (idx e)) = 0 := by
+  have hsum_stage : (∑ e : S, g e.val • b (idx e)) = 0 := by
     apply simultaneousRootAlgebra_stage_injective A s
-    change φ (∑ e : S, g e.1 • b (idx e)) = φ 0
+    change φ (∑ e : S, g e.val • b (idx e)) = φ 0
     simpa only [map_zero] using hsum_col
   have hcoeff := (linearIndependent_iff'.mp hli) Finset.univ
-    (fun e : S => g e.1) (by simpa using hsum_stage) ⟨i, hi⟩ (Finset.mem_univ _)
+    (fun e : S => g e.val) (by simpa using hsum_stage) ⟨i, hi⟩ (Finset.mem_univ _)
   exact hcoeff
 
 private theorem simultaneousRootAlgebra_monic_has_root (A : Type u) [CommRing A]
@@ -781,15 +781,15 @@ private theorem simultaneousRootAlgebra_basisVector_zero
     (R : Type u) [CommRing R] :
     simultaneousRootAlgebra_basisVector R (zeroRootMonomial R) = 1 := by
   classical
-  have hstage : simultaneousFiniteStage_basis R (zeroRootMonomial R).1.support
+  have hstage : simultaneousFiniteStage_basis R (zeroRootMonomial R).val.support
       (globalMonomialToFinite R (zeroRootMonomial R)) = 1 := by
     rw [simultaneousFiniteStage_basis_apply, PiTensorProduct.one_def]
     congr 1
-  change (colimit.ι (simultaneousRootDiagram R) (zeroRootMonomial R).1.support).hom
-      (simultaneousFiniteStage_basis R (zeroRootMonomial R).1.support
+  change (colimit.ι (simultaneousRootDiagram R) (zeroRootMonomial R).val.support).hom
+      (simultaneousFiniteStage_basis R (zeroRootMonomial R).val.support
         (globalMonomialToFinite R (zeroRootMonomial R))) = 1
   rw [hstage]
-  exact (colimit.ι (simultaneousRootDiagram R) (zeroRootMonomial R).1.support).hom.map_one
+  exact (colimit.ι (simultaneousRootDiagram R) (zeroRootMonomial R).val.support).hom.map_one
 
 private def rootIterateBasisIndex (A : Type u) [CommRing A] : ℕ → Type u
   | 0 => PUnit.{u+1}
@@ -876,17 +876,17 @@ private theorem filtered_family_descends
       let l := IsFiltered.max j k
       let fj : j ⟶ l := IsFiltered.leftToMax j k
       let fk : k ⟶ l := IsFiltered.rightToMax j k
-      refine ⟨l, (fun i => if hi : i.1 = a then F.map fk z else
-        F.map fj (y ⟨i.1, (Finset.mem_insert.mp i.2).resolve_left hi⟩)), ?_⟩
+      refine ⟨l, (fun i => if hi : i.val = a then F.map fk z else
+        F.map fj (y ⟨i.val, (Finset.mem_insert.mp i.property).resolve_left hi⟩)), ?_⟩
       intro i
-      by_cases hi : i.1 = a
+      by_cases hi : i.val = a
       · simp only [dite_eq_left hi]
         rw [hi]
         exact (ConcreteCategory.congr_hom (c.w fk) z).trans hz
-      · have hmem : i.1 ∈ s := (Finset.mem_insert.mp i.2).resolve_left hi
+      · have hmem : i.val ∈ s := (Finset.mem_insert.mp i.property).resolve_left hi
         simp only [dite_eq_right hi]
-        exact (ConcreteCategory.congr_hom (c.w fj) (y ⟨i.1, hmem⟩)).trans
-          (hy ⟨i.1, hmem⟩)
+        exact (ConcreteCategory.congr_hom (c.w fj) (y ⟨i.val, hmem⟩)).trans
+          (hy ⟨i.val, hmem⟩)
   let : Fintype ι := Fintype.ofFinite ι
   obtain ⟨j, y, hy⟩ := h Finset.univ
   exact ⟨j, (fun i => y ⟨i, Finset.mem_univ i⟩), fun i => hy ⟨i, Finset.mem_univ i⟩⟩
@@ -910,7 +910,7 @@ private theorem polynomial_descends_of_filtered_colimit
   obtain ⟨j, y, hy⟩ := filtered_family_descends
     (F ⋙ forget CommRingCat.{u})
     (Functor.mapCocone (forget CommRingCat.{u}) c) hc
-    (fun n : p.support => p.coeff n.1)
+    (fun n : p.support => p.coeff n.val)
   have hcoeff : ∀ n : ℕ, p.coeff n ∈ Set.range (c.ι.app j).hom := by
     intro n
     by_cases hn : n ∈ p.support
@@ -1080,20 +1080,20 @@ private theorem rootLimitBasisVector_independent (A : Type u) [CommRing A] :
   intro S g hsum i hi
   let D := rootIterateBasisIndexDiagram A
   obtain ⟨n, y, hy⟩ := filtered_family_descends D (colimit.cocone D)
-    (colimit.isColimit D) (fun e : S => e.1)
+    (colimit.isColimit D) (fun e : S => e.val)
   have hyinj : Function.Injective y := fun e e' he =>
     Subtype.ext ((hy e).symm.trans ((congrArg (colimit.ι D n) he).trans (hy e')))
   let φ := rootLimitStageHom A n
   have hli : LinearIndependent A (fun e : S => φ (rootIterateBasis A n (y e))) :=
     ((rootIterateBasis A n).linearIndependent.comp y hyinj).map'
       φ.toLinearMap (LinearMap.ker_eq_bot.mpr (rootLimitStageHom_injective A n))
-  have hvec (e : S) : rootLimitBasisVector A e.1 = φ (rootIterateBasis A n (y e)) := by
+  have hvec (e : S) : rootLimitBasisVector A e.val = φ (rootIterateBasis A n (y e)) := by
     rw [← hy e]
     exact rootLimitBasisVector_stage A n (y e)
-  have hs : (∑ e : S, g e.1 • φ (rootIterateBasis A n (y e))) = 0 := by
+  have hs : (∑ e : S, g e.val • φ (rootIterateBasis A n (y e))) = 0 := by
     simp_rw [← hvec]
     exact (Finset.sum_coe_sort S _).trans hsum
-  exact (linearIndependent_iff'.mp hli) Finset.univ (fun e : S => g e.1)
+  exact (linearIndependent_iff'.mp hli) Finset.univ (fun e : S => g e.val)
     (by simpa using hs) ⟨i, hi⟩ (Finset.mem_univ _)
 
 private theorem rootLimitBasisVector_span (A : Type u) [CommRing A] :
@@ -1123,7 +1123,7 @@ private theorem finiteRootStage_descends
     (hinj : Function.Injective (algebraMap C R))
     (s : Finset (MonicPositive R))
     (q : s → C[X]) (hq : ∀ i, (q i).Monic)
-    (hmap : ∀ i : s, (q i).map (algebraMap C R) = i.1.1) :
+    (hmap : ∀ i : s, (q i).map (algebraMap C R) = i.val.val) :
     ∃ (D : Type u) (_ : CommRing D) (_ : Algebra C D)
       (φ : D →ₐ[C] simultaneousFiniteStage R s),
       Module.Finite C D ∧ Module.Free C D ∧ Function.Injective φ ∧
@@ -1131,28 +1131,28 @@ private theorem finiteRootStage_descends
   classical
   let D := PiTensorProduct C (fun i : s => AdjoinRoot (q i))
   let T := simultaneousFiniteStage R s
-  let ρ (i : s) : AdjoinRoot i.1.1 →ₐ[R] T :=
-    PiTensorProduct.singleAlgHom (R := R) (A := fun i : s => AdjoinRoot i.1.1) i
+  let ρ (i : s) : AdjoinRoot i.val.val →ₐ[R] T :=
+    PiTensorProduct.singleAlgHom (R := R) (A := fun i : s => AdjoinRoot i.val.val) i
   have hroot (i : s) :
-      (q i).eval₂ (algebraMap C T) (ρ i (AdjoinRoot.root i.1.1)) = 0 := by
+      (q i).eval₂ (algebraMap C T) (ρ i (AdjoinRoot.root i.val.val)) = 0 := by
     rw [IsScalarTower.algebraMap_eq C R T, ← Polynomial.eval₂_map, hmap]
-    have hr : i.1.1.eval₂ (algebraMap R (AdjoinRoot i.1.1))
-        (AdjoinRoot.root i.1.1) = 0 := AdjoinRoot.eval₂_root i.1.1
-    have hh := Polynomial.hom_eval₂ (f := algebraMap R (AdjoinRoot i.1.1))
-      (g := (ρ i).toRingHom) (p := i.1.1) (AdjoinRoot.root i.1.1)
-    have he : (ρ i).toRingHom.comp (algebraMap R (AdjoinRoot i.1.1)) =
+    have hr : i.val.val.eval₂ (algebraMap R (AdjoinRoot i.val.val))
+        (AdjoinRoot.root i.val.val) = 0 := AdjoinRoot.eval₂_root i.val.val
+    have hh := Polynomial.hom_eval₂ (f := algebraMap R (AdjoinRoot i.val.val))
+      (g := (ρ i).toRingHom) (p := i.val.val) (AdjoinRoot.root i.val.val)
+    have he : (ρ i).toRingHom.comp (algebraMap R (AdjoinRoot i.val.val)) =
         algebraMap R T := by ext a; exact (ρ i).commutes a
     rw [he, hr, map_zero] at hh
     exact hh.symm
   let ψ (i : s) : AdjoinRoot (q i) →ₐ[C] T :=
     AdjoinRoot.liftAlgHom (q i) (Algebra.ofId C T)
-      (ρ i (AdjoinRoot.root i.1.1)) (hroot i)
+      (ρ i (AdjoinRoot.root i.val.val)) (hroot i)
   let φ : D →ₐ[C] T := finiteTensorLift C (fun i : s => AdjoinRoot (q i)) T ψ
   let b : Module.Basis (∀ i : s, Fin (q i).natDegree) C D :=
     Basis.piTensorProduct (fun i => AdjoinRoot.powerBasisAux' (hq i))
-  have hd (i : s) : (q i).natDegree = i.1.1.natDegree := by
+  have hd (i : s) : (q i).natDegree = i.val.val.natDegree := by
     rw [← hmap i, Polynomial.natDegree_map_eq_of_injective hinj]
-  let e : (∀ i : s, Fin (q i).natDegree) ≃ (∀ i : s, Fin i.1.1.natDegree) :=
+  let e : (∀ i : s, Fin (q i).natDegree) ≃ (∀ i : s, Fin i.val.val.natDegree) :=
     Equiv.piCongrRight (fun i => finCongr (hd i))
   have hb (j) : φ (b j) = simultaneousFiniteStage_basis R s (e j) := by
     have hbq : b j = PiTensorProduct.tprod C
@@ -1163,7 +1163,7 @@ private theorem finiteRootStage_descends
       exact (AdjoinRoot.powerBasis' (hq i)).basis_eq_pow (j i)
     rw [hbq, simultaneousFiniteStage_basis_apply,
       finiteTensor_tprod_eq_prod_single C (fun i : s => AdjoinRoot (q i)),
-      finiteTensor_tprod_eq_prod_single R (fun i : s => AdjoinRoot i.1.1), map_prod]
+      finiteTensor_tprod_eq_prod_single R (fun i : s => AdjoinRoot i.val.val), map_prod]
     apply Finset.prod_congr rfl
     intro i _
     change ((finiteTensorLift C (fun i : s => AdjoinRoot (q i)) T ψ).comp
@@ -1171,7 +1171,7 @@ private theorem finiteRootStage_descends
         (AdjoinRoot.root (q i) ^ (j i).val) = _
     rw [finiteTensorLift_single, map_pow]
     change (AdjoinRoot.liftAlgHom (q i) (Algebra.ofId C T)
-      (ρ i (AdjoinRoot.root i.1.1)) (hroot i) (AdjoinRoot.root (q i))) ^ (j i).val = _
+      (ρ i (AdjoinRoot.root i.val.val)) (hroot i) (AdjoinRoot.root (q i))) ^ (j i).val = _
     erw [AdjoinRoot.liftAlgHom_root]
     rw [← map_pow]
     rfl
@@ -1231,24 +1231,24 @@ private theorem simultaneousFiniteStage_locallyFiniteFree
   intro t
   let T := simultaneousFiniteStage R s
   let b := simultaneousFiniteStage_basis R s
-  let coeffs : Finset R := s.biUnion (fun f => f.1.support.image f.1.coeff)
+  let coeffs : Finset R := s.biUnion (fun f => f.val.support.image f.val.coeff)
   let coords : Finset R := t.biUnion (fun x =>
     Finset.univ.image (fun e => b.repr x e))
   obtain ⟨C, hCf, hCfree, hC⟩ := hR (coeffs ∪ coords)
   let : Module.Finite A C := hCf
   let : Module.Free A C := hCfree
-  have hcoeff (i : s) (n : ℕ) : i.1.1.coeff n ∈ C := by
-    by_cases hn : n ∈ i.1.1.support
+  have hcoeff (i : s) (n : ℕ) : i.val.val.coeff n ∈ C := by
+    by_cases hn : n ∈ i.val.val.support
     · exact hC (Finset.mem_union_left _ (Finset.mem_biUnion.mpr
-        ⟨i.1, i.2, Finset.mem_image.mpr ⟨n, hn, rfl⟩⟩))
-    · have hz : i.1.1.coeff n = 0 := by simpa using hn
+        ⟨i.val, i.property, Finset.mem_image.mpr ⟨n, hn, rfl⟩⟩))
+    · have hz : i.val.val.coeff n = 0 := by simpa using hn
       rw [hz]
       exact C.zero_mem
-  have hlift (i : s) : ∃ q : C[X], q.map (algebraMap C R) = i.1.1 ∧ q.Monic := by
-    have h : i.1.1 ∈ Polynomial.lifts (algebraMap C R) :=
+  have hlift (i : s) : ∃ q : C[X], q.map (algebraMap C R) = i.val.val ∧ q.Monic := by
+    have h : i.val.val ∈ Polynomial.lifts (algebraMap C R) :=
       (Polynomial.lifts_iff_coeff_lifts _).2
-        (fun n => ⟨⟨i.1.1.coeff n, hcoeff i n⟩, rfl⟩)
-    obtain ⟨q, hq, _, hm⟩ := Polynomial.lifts_and_natDegree_eq_and_monic h i.1.2.1
+        (fun n => ⟨⟨i.val.val.coeff n, hcoeff i n⟩, rfl⟩)
+    obtain ⟨q, hq, _, hm⟩ := Polynomial.lifts_and_natDegree_eq_and_monic h i.val.property.1
     exact ⟨q, hq, hm⟩
   choose q hqmap hq using hlift
   obtain ⟨D, hD, hCD, φ, hDf, hDfree, hφ, hb⟩ :=
@@ -1282,7 +1282,7 @@ algebra `T` lies in a finite free subalgebra of `R`. -/
 private theorem locallyFiniteFree_of_stage
     {A R T : Type u} [CommRing A] [CommRing R] [CommRing T] [Algebra A R] [Algebra A T]
     (φ : T →ₐ[A] R) (hφ : Function.Injective φ) (hT : LocallyFiniteFree A T)
-    (s : Finset R) (y : s → T) (hy : ∀ x, φ (y x) = x.1) :
+    (s : Finset R) (y : s → T) (hy : ∀ x, φ (y x) = x.val) :
     ∃ D : Subalgebra A R, Module.Finite A D ∧ Module.Free A D ∧ (s : Set R) ⊆ D := by
   classical
   obtain ⟨C, hCf, hCfree, hC⟩ := hT (Finset.univ.image y)
@@ -1308,7 +1308,7 @@ private theorem simultaneousRootAlgebra_locallyFiniteFree
     simultaneousRootDiagram_forget_preserves R
   have hc := isColimitOfPreserves (forget (CommAlgCat.{u} R)) (colimit.isColimit F)
   obtain ⟨t, y, hy⟩ := filtered_family_descends (F ⋙ forget (CommAlgCat.{u} R))
-    ((forget (CommAlgCat.{u} R)).mapCocone (colimit.cocone F)) hc (fun x : s => x.1)
+    ((forget (CommAlgCat.{u} R)).mapCocone (colimit.cocone F)) hc (fun x : s => x.val)
   let ι : simultaneousFiniteStage R t →ₐ[R] simultaneousRootAlgebra R :=
     (colimit.ι (simultaneousRootDiagram R) t).hom
   exact locallyFiniteFree_of_stage (ι.restrictScalars A)
@@ -1333,9 +1333,9 @@ private theorem locallyFiniteFree_filteredColimit
         Nonempty (IsColimit c) ∧ Nonempty (c.pt ≅ CommAlgCat.of A R) := by
   classical
   let J := {C : Subalgebra A R // Module.Finite A C ∧ Module.Free A C}
-  have hgen (C : J) : ∃ s : Finset R, Submodule.span A (s : Set R) = C.1.toSubmodule := by
-    let : Module.Finite A C.1 := C.2.1
-    exact (Module.Finite.iff_fg.mp (inferInstanceAs (Module.Finite A C.1)))
+  have hgen (C : J) : ∃ s : Finset R, Submodule.span A (s : Set R) = C.val.toSubmodule := by
+    let : Module.Finite A C.val := C.property.1
+    exact (Module.Finite.iff_fg.mp (inferInstanceAs (Module.Finite A C.val)))
   let : Nonempty J := by
     obtain ⟨C, hf, hfree, _⟩ := hR ∅
     exact ⟨⟨C, hf, hfree⟩⟩
@@ -1344,18 +1344,18 @@ private theorem locallyFiniteFree_filteredColimit
     obtain ⟨t, ht⟩ := hgen D
     obtain ⟨E, hEf, hEfree, hE⟩ := hR (s ∪ t)
     refine ⟨⟨E, hEf, hEfree⟩, ?_, ?_⟩
-    · change C.1.toSubmodule ≤ E.toSubmodule
+    · change C.val.toSubmodule ≤ E.toSubmodule
       rw [← hs]
       exact Submodule.span_le.mpr (fun x hx => hE (Finset.mem_union_left _ hx))
-    · change D.1.toSubmodule ≤ E.toSubmodule
+    · change D.val.toSubmodule ≤ E.toSubmodule
       rw [← ht]
       exact Submodule.span_le.mpr (fun x hx => hE (Finset.mem_union_right _ hx))⟩
   let F : J ⥤ CommAlgCat.{u} A := {
-    obj := fun C => CommAlgCat.of A C.1
+    obj := fun C => CommAlgCat.of A C.val
     map := fun f => CommAlgCat.ofHom (Subalgebra.inclusion (leOfHom f)) }
   let c : Cocone F := {
     pt := CommAlgCat.of A R
-    ι := { app := fun C => CommAlgCat.ofHom C.1.val } }
+    ι := { app := fun C => CommAlgCat.ofHom C.val.val } }
   let : ReflectsColimit F (forget (CommAlgCat.{u} A)) :=
     commAlg_forget_reflects_filtered A F
   have hc : IsColimit c := by
@@ -1368,7 +1368,7 @@ private theorem locallyFiniteFree_filteredColimit
       have he : x = y := Subtype.ext h
       subst y
       exact ⟨C, 𝟙 C, rfl⟩
-  exact ⟨J, inferInstance, inferInstance, F, c, fun C => C.2, ⟨hc⟩, ⟨Iso.refl _⟩⟩
+  exact ⟨J, inferInstance, inferInstance, F, c, fun C => C.property, ⟨hc⟩, ⟨Iso.refl _⟩⟩
 
 private theorem rootIterate_locallyFiniteFree (A : Type u) [CommRing A] :
     ∀ n : ℕ, LocallyFiniteFree A (rootIterate A n) := by
@@ -1390,7 +1390,7 @@ private theorem rootLimit_locallyFiniteFree (A : Type u) [CommRing A] :
   let F := rootIterateDiagram A
   have hc := isColimitOfPreserves (forget CommRingCat.{u}) (colimit.isColimit F)
   obtain ⟨n, y, hy⟩ := filtered_family_descends (F ⋙ forget CommRingCat.{u})
-    ((forget CommRingCat.{u}).mapCocone (colimit.cocone F)) hc (fun x : s => x.1)
+    ((forget CommRingCat.{u}).mapCocone (colimit.cocone F)) hc (fun x : s => x.val)
   exact locallyFiniteFree_of_stage (rootLimitStageHom A n) (rootLimitStageHom_injective A n)
     (rootIterate_locallyFiniteFree A n) s y hy
 

@@ -137,8 +137,8 @@ theorem homTotalDifferential_comp_self (L M : DifferentialGradedModule A) :
 map. -/
 def homogeneousMapCongr {L M : DifferentialGradedModule A} {m n : ℤ} (h : m = n) :
     HomogeneousMap A L M m ≃ₗ[R] HomogeneousMap A L M n where
-  toFun f := ⟨f.1, h ▸ f.2⟩
-  invFun f := ⟨f.1, h.symm ▸ f.2⟩
+  toFun f := ⟨f.val, h ▸ f.property⟩
+  invFun f := ⟨f.val, h.symm ▸ f.property⟩
   left_inv f := by cases h; rfl
   right_inv f := by cases h; rfl
   map_add' f g := Subtype.ext rfl
@@ -146,7 +146,7 @@ def homogeneousMapCongr {L M : DifferentialGradedModule A} {m n : ℤ} (h : m = 
 
 /-- `homogeneousMapCongr` does not change the underlying linear map. -/
 @[simp] theorem homogeneousMapCongr_val {L M : DifferentialGradedModule A} {m n : ℤ} (h : m = n)
-    (f : HomogeneousMap A L M m) : (homogeneousMapCongr h f : L.M →ₗ[R] M.M) = f.1 := rfl
+    (f : HomogeneousMap A L M m) : (homogeneousMapCongr h f : L.M →ₗ[R] M.M) = f.val := rfl
 
 /-- A homogeneous map is heterogeneously equal to its reindexing along an equality of degrees. -/
 theorem homogeneousMapCongr_heq {L M : DifferentialGradedModule A} {m n : ℤ} (h : m = n)
@@ -156,7 +156,7 @@ theorem homogeneousMapCongr_heq {L M : DifferentialGradedModule A} {m n : ℤ} (
 /-- Two homogeneous maps of equal degrees with the same underlying linear map are heterogeneously
 equal. This is the form `DirectSum.of_eq_of_gradedMonoid_eq` consumes. -/
 theorem homogeneousMap_heq_of_val_eq {L M : DifferentialGradedModule A} {m n : ℤ} (h : m = n)
-    (f : HomogeneousMap A L M m) (g : HomogeneousMap A L M n) (hv : f.1 = g.1) : HEq f g := by
+    (f : HomogeneousMap A L M m) (g : HomogeneousMap A L M n) (hv : f.val = g.val) : HEq f g := by
   cases h
   exact heq_of_eq (Subtype.ext hv)
 
@@ -164,7 +164,7 @@ theorem homogeneousMap_heq_of_val_eq {L M : DifferentialGradedModule A} {m n : �
 scalar multiplication. -/
 theorem homogeneousMap_intCast_smul {L M : DifferentialGradedModule A} {n : ℤ} (z : ℤ)
     (f : HomogeneousMap A L M n) : (z : R) • f = z • f :=
-  Subtype.ext <| LinearMap.ext fun x => Int.cast_smul_eq_zsmul R z (f.1 x)
+  Subtype.ext <| LinearMap.ext fun x => Int.cast_smul_eq_zsmul R z (f.val x)
 
 /-! ### Shifting the target -/
 
@@ -178,16 +178,16 @@ map into `M`, by the same underlying linear map. -/
 def homogeneousMapShiftEquiv {L M : DifferentialGradedModule A} (k n : ℤ) :
     HomogeneousMap A L (shift M k) n ≃ₗ[R] HomogeneousMap A L M (n + k) where
   toFun f :=
-    ⟨f.1, by
-      refine ⟨fun i x hx => ?_, fun a x => f.2.2 a x⟩
-      have h := f.2.1 i x hx
-      change f.1 x ∈ M.grading (i + n + k) at h
+    ⟨f.val, by
+      refine ⟨fun i x hx => ?_, fun a x => f.property.2 a x⟩
+      have h := f.property.1 i x hx
+      change f.val x ∈ M.grading (i + n + k) at h
       simpa only [add_assoc] using h⟩
   invFun f :=
-    ⟨f.1, by
-      refine ⟨fun i x hx => ?_, fun a x => f.2.2 a x⟩
-      have h := f.2.1 i x hx
-      change f.1 x ∈ (shift M k).grading (i + n)
+    ⟨f.val, by
+      refine ⟨fun i x hx => ?_, fun a x => f.property.2 a x⟩
+      have h := f.property.1 i x hx
+      change f.val x ∈ (shift M k).grading (i + n)
       simpa only [shift_grading, add_assoc] using h⟩
   left_inv f := Subtype.ext rfl
   right_inv f := Subtype.ext rfl
@@ -197,12 +197,12 @@ def homogeneousMapShiftEquiv {L M : DifferentialGradedModule A} (k n : ℤ) :
 /-- `homogeneousMapShiftEquiv` does not change the underlying linear map. -/
 @[simp] theorem homogeneousMapShiftEquiv_val {L M : DifferentialGradedModule A} (k n : ℤ)
     (f : HomogeneousMap A L (shift M k) n) :
-    (homogeneousMapShiftEquiv k n f : L.M →ₗ[R] M.M) = f.1 := rfl
+    (homogeneousMapShiftEquiv k n f : L.M →ₗ[R] M.M) = f.val := rfl
 
 /-- The inverse of `homogeneousMapShiftEquiv` does not change the underlying linear map. -/
 @[simp] theorem homogeneousMapShiftEquiv_symm_val {L M : DifferentialGradedModule A} (k n : ℤ)
     (f : HomogeneousMap A L M (n + k)) :
-    (((homogeneousMapShiftEquiv (M := M) k n).symm f).1 : L.M →ₗ[R] M.M) = f.1 := rfl
+    (((homogeneousMapShiftEquiv (M := M) k n).symm f).val : L.M →ₗ[R] M.M) = f.val := rfl
 
 /-- The differential of a homogeneous map into a shift is the differential of the corresponding
 homogeneous map into the unshifted module, times the sign `(-1)^k` of the shift. -/
@@ -213,9 +213,9 @@ theorem homogeneousMapShiftEquiv_differential {L M : DifferentialGradedModule A}
         (DifferentialGraded.gradedSign R k •
           homogeneousMapDifferential A (homogeneousMapShiftEquiv k n f)) := by
   apply Subtype.ext
-  change (homogeneousMapDifferential A f).1 =
+  change (homogeneousMapDifferential A f).val =
     DifferentialGraded.gradedSign R k •
-      (homogeneousMapDifferential A (homogeneousMapShiftEquiv k n f)).1
+      (homogeneousMapDifferential A (homogeneousMapShiftEquiv k n f)).val
   ext x
   simp only [homogeneousMapDifferential_val, LinearMap.smul_apply, LinearMap.sub_apply,
     LinearMap.comp_apply, shift_d, homogeneousMapShiftEquiv_val]

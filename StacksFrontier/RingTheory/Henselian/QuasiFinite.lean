@@ -181,18 +181,18 @@ private lemma isLocalization_comap_of_surjective {S T Tp : Type*} [CommRing S] [
       Ideal.mem_primeCompl_iff.mp hx (Ideal.mem_comap.mpr h)
   refine ⟨⟨fun y => ?_, fun z => ?_, fun {x y} h => ?_⟩⟩
   · rw [hcomp]
-    exact IsLocalization.map_units Tp ⟨f y.1, hmem' y.1 y.2⟩
+    exact IsLocalization.map_units Tp ⟨f y.val, hmem' y.val y.property⟩
   · obtain ⟨⟨t, s⟩, hz⟩ := IsLocalization.surj p.primeCompl z
     obtain ⟨x, hx⟩ := hf t
-    obtain ⟨y, hy⟩ := hf s.1
-    refine ⟨⟨x, y, hmem y (hy ▸ Ideal.mem_primeCompl_iff.mp s.2)⟩, ?_⟩
+    obtain ⟨y, hy⟩ := hf s.val
+    refine ⟨⟨x, y, hmem y (hy ▸ Ideal.mem_primeCompl_iff.mp s.property)⟩, ?_⟩
     rw [hcomp]
     simpa [hx, hy] using hz
   · have h' : algebraMap T Tp (f x) = algebraMap T Tp (f y) := by
       rw [← RingHom.comp_apply, ← RingHom.comp_apply, ← hcomp]; exact h
     obtain ⟨d, hd⟩ := (IsLocalization.eq_iff_exists p.primeCompl Tp).mp h'
-    obtain ⟨w, hw⟩ := hf d.1
-    refine ⟨⟨c * w, mul_mem (hmem c hc) (hmem w (hw ▸ Ideal.mem_primeCompl_iff.mp d.2))⟩, ?_⟩
+    obtain ⟨w, hw⟩ := hf d.val
+    refine ⟨⟨c * w, mul_mem (hmem c hc) (hmem w (hw ▸ Ideal.mem_primeCompl_iff.mp d.property))⟩, ?_⟩
     have hzero : c * (w * x - w * y) = 0 :=
       hann _ (by rw [map_sub, map_mul, map_mul, hw, hd, sub_self])
     simpa [mul_sub, sub_eq_zero, mul_assoc] using hzero
@@ -300,8 +300,8 @@ private lemma surjective_algebraMap_of_mem_smul_top (S C : Type*) [CommRing S] [
     intro c _
     obtain ⟨s, hs⟩ := h c
     exact Submodule.mem_sup.mpr ⟨algebraMap S C s, ⟨s, rfl⟩, c - algebraMap S C s, hs, by ring⟩
-  have hsub := Submodule.le_of_le_smul_of_le_jacobson_bot hfg
-    (IsLocalRing.maximalIdeal_le_jacobson ⊥) hle
+  have hsub := Submodule.le_of_le_smul_of_le_jacobson hfg
+    (IsLocalRing.ringJacobson_eq_maximalIdeal S).ge hle
   intro c
   exact hsub (Submodule.mem_top (x := c))
 

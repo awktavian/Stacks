@@ -107,7 +107,7 @@ noncomputable def mapPlus {A B : Type*} [Category A] [Category B] [Abelian A] [A
     HomotopyCategory.Plus A ⥤ HomotopyCategory.Plus B :=
   ObjectProperty.lift (HomotopyCategory.plus B)
     (HomotopyCategory.Plus.ι A ⋙ F.mapHomotopyCategory (ComplexShape.up ℤ))
-    (fun X => mapHomotopyCategory_plus F X.1 X.2)
+    (fun X => mapHomotopyCategory_plus F X.obj X.property)
 
 -- Supporting construction: the injective derivability structure on `K^{+}(A)`.
 
@@ -175,7 +175,7 @@ lemma plusInjΦ_exists_resolution (A : Type*) [Category A] [Abelian A] [EnoughIn
       (HomotopyCategory.Plus.quasiIso A) s := by
   obtain ⟨W, hYW⟩ := HomotopyCategory.Plus.quotient_obj_surjective Y
   subst hYW
-  obtain ⟨m, hm⟩ := W.2
+  obtain ⟨m, hm⟩ := W.property
   obtain ⟨Z, hZ⟩ := (HasZeroObject.zero (C := CochainComplex A ℤ))
   have hWGE : W.obj.IsStrictlyGE (m - 1 + 1) := by rw [sub_add_cancel]; exact hm
   have hZi (i : ℤ) : IsZero (Z.X i) :=
@@ -223,7 +223,7 @@ lemma plusInjΦ_arrow_exists_resolution (A : Type*) [Category A] [Abelian A] [En
     rw [HomotopyCategory.quasiIso_eq_trW_subcategoryAcyclic,
       (HomotopyCategory.subcategoryAcyclic A).isLocal_trW]
     have hKI : CochainComplex.IsKInjective
-        ((HomotopyCategory.Plus.ι A).obj ((plusInjΦFunctor A).obj Y')).as := Y'.2
+        ((HomotopyCategory.Plus.ι A).obj ((plusInjΦFunctor A).obj Y')).as := Y'.property
     rwa [CochainComplex.isKInjective_iff_rightOrthogonal] at hKI
   obtain ⟨h₀, hh₀⟩ := (hlocal ((HomotopyCategory.Plus.ι A).map qX) hqX).surjective
     ((HomotopyCategory.Plus.ι A).map (g ≫ qY))
@@ -279,7 +279,7 @@ instance plusInjΦ_rightResolution_isConnected (A : Type*) [Category A] [Abelian
       rw [HomotopyCategory.quasiIso_eq_trW_subcategoryAcyclic,
         (HomotopyCategory.subcategoryAcyclic A).isLocal_trW]
       have hKI : CochainComplex.IsKInjective
-          ((HomotopyCategory.Plus.ι A).obj ((plusInjΦFunctor A).obj R'.X₁)).as := R'.X₁.2
+          ((HomotopyCategory.Plus.ι A).obj ((plusInjΦFunctor A).obj R'.X₁)).as := R'.X₁.property
       rwa [CochainComplex.isKInjective_iff_rightOrthogonal] at hKI
     have hex := (hlocal ((HomotopyCategory.Plus.ι A).map R.w) R.hw).surjective
       ((HomotopyCategory.Plus.ι A).map R'.w)
@@ -332,7 +332,7 @@ instance plusInjΦ_isLocalizedEquivalence (A : Type*) [Category A] [Abelian A]
       have hKortho : (HomotopyCategory.subcategoryAcyclic A).rightOrthogonal
           ((HomotopyCategory.Plus.ι A).obj ((plusInjΦFunctor A).obj Y')) := by
         have hKI : CochainComplex.IsKInjective
-            ((HomotopyCategory.Plus.ι A).obj ((plusInjΦFunctor A).obj Y')).as := Y'.2
+            ((HomotopyCategory.Plus.ι A).obj ((plusInjΦFunctor A).obj Y')).as := Y'.property
         rwa [CochainComplex.isKInjective_iff_rightOrthogonal] at hKI
       rw [ObjectProperty.rightOrthogonal_iff]
       intro X f hX
@@ -382,7 +382,7 @@ instance plusInjΦ_isLocalizedEquivalence (A : Type*) [Category A] [Abelian A]
         have hg : QuasiIso g := by rwa [HomotopyCategory.quotient_map_mem_quasiIso_iff] at hg₀
         obtain ⟨e, rfl⟩ := (CochainComplex.IsKInjective.quasiIso_iff g).1 hg
         exact (HomotopyCategory.isoOfHomotopyEquiv e).isIso_hom
-      exact hgen _ _ _ X.2 Y.2 hf
+      exact hgen _ _ _ X.property Y.property hf
     have h2 : IsIso ((plusInjΦFunctor A).map f) :=
       (HomotopyCategory.Plus.fullyFaithfulι A).isIso_of_isIso_map _
     have h3 : IsIso ((plusInjective A).ι.map f) := h2
@@ -437,7 +437,7 @@ theorem plusInjΦ_derives {A : Type*} [Category A] [Abelian A]
       have hg : QuasiIso g := by rwa [HomotopyCategory.quotient_map_mem_quasiIso_iff] at hg₀
       obtain ⟨e, rfl⟩ := (CochainComplex.IsKInjective.quasiIso_iff g).1 hg
       exact (HomotopyCategory.isoOfHomotopyEquiv e).isIso_hom
-    exact hgen _ _ _ X.2 Y.2 hf
+    exact hgen _ _ _ X.property Y.property hf
   have h2 : IsIso ((plusInjΦFunctor A).map f) :=
     (HomotopyCategory.Plus.fullyFaithfulι A).isIso_of_isIso_map _
   have hiso : IsIso ((plusInjΦ A).functor.map f) := h2

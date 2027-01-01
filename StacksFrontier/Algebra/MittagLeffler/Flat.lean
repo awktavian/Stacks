@@ -178,7 +178,7 @@ public theorem solution {R : Type u} [CommRing R] [Small.{v} R] {M : Type v} [Ad
       (sInf {N : Submodule R F | x ∈ LinearMap.range (N.subtype.rTensor M)}) := by
     refine ⟨?_, fun N hN => sInf_le hN⟩
     rw [sInf_eq_iInf']
-    exact mem_range_rTensor_subtype_iInf hinj fun i => i.2
+    exact mem_range_rTensor_subtype_iInf hinj fun i => i.property
   exact ⟨_, fg_of_isLeast_mem_range_rTensor_subtype h, h⟩
 
 end Stacks.MittagLeffler.SmallestSubmodule
@@ -437,7 +437,7 @@ private theorem rTensor_eq_zero_iff_le_ker [Module.Flat R M]
     (LinearMap.exact_subtype_ker_map u) x).mp hx), fun h => ?_⟩
   obtain ⟨z, hz⟩ := hN₀.1
   rw [← hz, ← LinearMap.comp_apply, ← LinearMap.rTensor_comp,
-    show u ∘ₗ N₀.subtype = 0 from by ext w; exact h w.2]
+    show u ∘ₗ N₀.subtype = 0 from by ext w; exact h w.property]
   simp
 
 end LeastCarrier

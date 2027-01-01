@@ -51,14 +51,15 @@ theorem exists_finset_principal_cover {R B : Type*} [CommRing R] [CommRing B]
     [Algebra R B] (hopen : IsOpenEmbedding (PrimeSpectrum.comap (algebraMap R B))) :
     ∃ s : Finset {g : R // (PrimeSpectrum.basicOpen g : Set (PrimeSpectrum R)) ⊆
         Set.range (PrimeSpectrum.comap (algebraMap R B))},
-      Ideal.span (Set.range fun g : s => algebraMap R B g.1) = ⊤ := by
+      Ideal.span (Set.range fun g : s => algebraMap R B g.val) = ⊤ := by
   classical
   let V := {g : R // (PrimeSpectrum.basicOpen g : Set (PrimeSpectrum R)) ⊆
     Set.range (PrimeSpectrum.comap (algebraMap R B))}
   let U : V → Set (PrimeSpectrum B) := fun g =>
-    (PrimeSpectrum.comap (algebraMap R B)) ⁻¹' PrimeSpectrum.basicOpen g.1
+    (PrimeSpectrum.comap (algebraMap R B)) ⁻¹' PrimeSpectrum.basicOpen g.val
   have hUopen (g : V) : IsOpen (U g) :=
-    (PrimeSpectrum.basicOpen g.1).2.preimage (PrimeSpectrum.continuous_comap (algebraMap R B))
+    (PrimeSpectrum.basicOpen g.val).is_open'.preimage (PrimeSpectrum.continuous_comap
+        (algebraMap R B))
   have hUcover (q : PrimeSpectrum B) : ∃ g : V, q ∈ U g := by
     have hp : PrimeSpectrum.comap (algebraMap R B) q ∈
         Set.range (PrimeSpectrum.comap (algebraMap R B)) := ⟨q, rfl⟩
@@ -73,7 +74,7 @@ theorem exists_finset_principal_cover {R B : Type*} [CommRing R] [CommRing B]
   let q : PrimeSpectrum B := ⟨m, hmmax.isPrime⟩
   obtain ⟨g, hgs, hqg⟩ : ∃ g ∈ s, q ∈ U g := by
     simpa only [Set.mem_iUnion, exists_prop] using hs (Set.mem_univ q)
-  have hgnm : algebraMap R B g.1 ∉ q.asIdeal := by
+  have hgnm : algebraMap R B g.val ∉ q.asIdeal := by
     simpa [U, PrimeSpectrum.comap_asIdeal] using hqg
   exact hgnm (hm (Ideal.subset_span ⟨⟨g, hgs⟩, rfl⟩))
 
@@ -84,15 +85,16 @@ theorem flat_of_finiteOpenFactorization {A B : Type*} [CommRing A] [CommRing B]
     [Algebra A B] (F : FiniteOpenFactorization A B) : Module.Flat F.middle B := by
   classical
   obtain ⟨s, hs⟩ := exists_finset_principal_cover F.isOpenEmbedding_comap
-  refine Module.flat_of_isLocalized_span B B (Set.range fun g : s => algebraMap F.middle B g.1)
-    hs (fun r => Localization.Away r.1) (fun r => Algebra.linearMap B (Localization.Away r.1)) ?_
+  refine Module.flat_of_isLocalized_span B B (Set.range fun g : s => algebraMap F.middle B g.val)
+    hs (fun r => Localization.Away r.val)
+    (fun r => Algebra.linearMap B (Localization.Away r.val)) ?_
   rintro ⟨r, g, rfl⟩
-  let e : Localization.Away g.1.1 ≃ₐ[F.middle]
-      Localization.Away (algebraMap F.middle B g.1.1) :=
-    AlgEquiv.ofBijective (Localization.awayMapₐ (Algebra.ofId F.middle B) g.1.1)
-      (F.awayMap_bijective g.1.1 g.1.2)
-  have := IsLocalization.isLocalization_of_algEquiv (Submonoid.powers g.1.1) e
-  exact IsLocalization.flat _ (Submonoid.powers g.1.1)
+  let e : Localization.Away g.val.val ≃ₐ[F.middle]
+      Localization.Away (algebraMap F.middle B g.val.val) :=
+    AlgEquiv.ofBijective (Localization.awayMapₐ (Algebra.ofId F.middle B) g.val.val)
+      (F.awayMap_bijective g.val.val g.val.property)
+  have := IsLocalization.isLocalization_of_algEquiv (Submonoid.powers g.val.val) e
+  exact IsLocalization.flat _ (Submonoid.powers g.val.val)
 
 /-- A direct factor of a flat algebra is flat, provided the base acts on the factor through
 the decomposition. The factor is a retract of the algebra as a module over the base. -/

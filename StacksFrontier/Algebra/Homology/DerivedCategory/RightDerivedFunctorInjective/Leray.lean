@@ -5,19 +5,25 @@ import all Mathlib.Algebra.Homology.DerivedCategory.RightDerivedFunctorPlus
 import Mathlib.Algebra.Homology.ShortComplex.ExactFunctor
 import StacksCore.Tactic.EgaSgaAttribute
 public import StacksFrontier.Algebra.Homology.DerivedCategory.RightDerivedFunctorInjective.Exactness
+import StacksFrontier.Algebra.Homology.Embedding.StupidTruncHomology
 
 /-!
 # Right acyclicity in short exact sequences and Leray's acyclicity lemma
 
 Let `F : 𝒜 ⥤ ℬ` be an additive functor between abelian categories, with `𝒜` having enough
 injectives. This file proves that two right acyclic objects in a short exact sequence force the
-third ([Stacks, Tag 015D]), builds the distinguished triangle of a stupid truncation of a bounded
-below complex, and proves Leray's acyclicity lemma ([Stacks, Tag 015E]): a bounded below complex
-of right `F`-acyclic objects computes `RF`.
+third (the enough-injectives case of [Stacks, Tag 015D]), builds the distinguished triangle of a
+stupid truncation of a bounded below complex, and proves the enough injectives case of Leray's
+acyclicity lemma ([Stacks, Tag 015E]): a bounded below complex of right `F`-acyclic objects
+computes `RF`. The lemma as Stacks states it, with `RF` only defined at the complex, is
+`isIso_ι_app_of_computesRightDerived_single_of_isRightDerivedValueAt` in
+`RightDerivedFunctorInjective.AcyclicResolutions`.
 
 ## Main results
 
-* `CategoryTheory.Functor.rightAcyclic_and_shortExact_map_of_shortExact`
+* `CategoryTheory.Functor.rightAcyclic_and_shortExact_map_of_shortExact`: the enough-injectives
+  case of [Stacks, Tag 015D], proved for an everywhere defined `RF` in
+  `CategoryTheory.Functor.rightAcyclic_and_shortExact_map_of_shortExact_of_isRightDerivable`
 * `CategoryTheory.Functor.isIso_totalRightDerivedUnit_app_of_rightAcyclic`
 
 ## References
@@ -83,7 +89,6 @@ private lemma ι_mapTriangle_obj_singleTrianglePlus (hS : S.ShortExact) :
   exact congrArg (Triangle.mk ((singleFunctor C 0).map S.f) ((singleFunctor C 0).map S.g))
     (Category.comp_id hS.singleδ)
 
-set_option backward.isDefEq.respectTransparency false in
 private lemma singleTrianglePlus_distinguished (hS : S.ShortExact) :
     singleTrianglePlus hS ∈ distTriang (DerivedCategory.Plus C) := by
   change Plus.ι.mapTriangle.obj (singleTrianglePlus hS) ∈ distTriang (DerivedCategory C)
@@ -336,15 +341,19 @@ private lemma shortExact_map [PreservesFiniteLimits F] (hg : Epi (F.map S.g)) :
 
 end Main
 
-/-- **Right acyclicity in a short exact sequence**, [StacksProject 015D].
+/-- **Right acyclicity in a short exact sequence, the enough-injectives case** of
+[StacksProject 015D].
 Let `F : 𝒜 ⥤ ℬ` be a left exact functor between abelian categories, where `𝒜` has enough
 injectives, so that `RF : D⁺(𝒜) ⥤ D⁺(ℬ)` is everywhere defined, and let
 `S : 0 ⟶ A ⟶ B ⟶ C ⟶ 0` be a short exact sequence of `𝒜`. Then
 1. if `A` and `C` are right acyclic for `F`, so is `B`,
 2. if `A` and `B` are right acyclic for `F`, so is `C`, and
 3. if `B` and `C` are right acyclic for `F` and `F(B) ⟶ F(C)` is epi, then so is `A`,
-and in each of the three cases `0 ⟶ F(A) ⟶ F(B) ⟶ F(C) ⟶ 0` is a short exact sequence of `ℬ`. -/
-@[stacks 015D]
+and in each of the three cases `0 ⟶ F(A) ⟶ F(B) ⟶ F(C) ⟶ 0` is a short exact sequence of `ℬ`.
+
+The source assumes no injectives, only that `RF` is everywhere defined; that statement is
+`CategoryTheory.Functor.rightAcyclic_and_shortExact_map_of_shortExact_of_isRightDerivable`, the
+registration of that tag. -/
 public theorem rightAcyclic_and_shortExact_map_of_shortExact
     {C D : Type*} [Category* C] [Category* D] [Abelian C] [Abelian D]
     [HasDerivedCategory C] [HasDerivedCategory D] (F : C ⥤ D) [F.Additive]
@@ -396,10 +405,6 @@ open HomologicalComplex ComplexShape
 variable {A : Type*} [Category* A] [Preadditive A] [HasZeroObject A]
   (K : CochainComplex A ℤ) (n : ℤ)
 
-public lemma embeddingUpIntGE_f' (p : ℤ) (k : ℕ) : (embeddingUpIntGE p).f k = p + (k : ℤ) := rfl
-
-public lemma embeddingUpIntLE_f' (p : ℤ) (k : ℕ) : (embeddingUpIntLE p).f k = p - (k : ℤ) := rfl
-
 /-- The stupid truncations of a cochain complex form a short exact sequence
 `0 → σ_{≥ n + 1}K ⟶ K ⟶ σ_{≤ n}K → 0`, [Stacks, Tag 0118]. It is termwise split, see
 `stupidTruncSplitting`, hence gives a distinguished triangle of `K(A)` through
@@ -413,7 +418,7 @@ public noncomputable def stupidTruncShortComplex : ShortComplex (CochainComplex 
       by_cases hi' : ∃ i : ℕ, (embeddingUpIntGE (n + 1)).f i = i'
       · obtain ⟨i, hi⟩ := hi'
         refine (K.isZero_stupidTrunc_X (embeddingUpIntLE n) i' ?_).eq_of_tgt _ _
-        rw [notMem_range_embeddingUpIntLE_iff, ← hi, embeddingUpIntGE_f']
+        rw [notMem_range_embeddingUpIntLE_iff, ← hi, ComplexShape.embeddingUpIntGE_f]
         omega
       · exact (K.isZero_stupidTrunc_X (embeddingUpIntGE (n + 1)) i'
           (by simpa using hi')).eq_of_src _ _)
@@ -426,30 +431,14 @@ public noncomputable def stupidTruncSplitting (i' : ℤ) :
   by_cases h : n < i'
   · exact ShortComplex.Splitting.ofIsIsoOfIsZero _
       (isIso_ιStupidTrunc_f K (embeddingUpIntGE (n + 1)) (i := (i' - (n + 1)).toNat)
-        (by rw [embeddingUpIntGE_f']; omega))
+        (by rw [ComplexShape.embeddingUpIntGE_f]; omega))
       (K.isZero_stupidTrunc_X (embeddingUpIntLE n) i'
         (by rw [notMem_range_embeddingUpIntLE_iff]; omega))
   · exact ShortComplex.Splitting.ofIsZeroOfIsIso _
       (K.isZero_stupidTrunc_X (embeddingUpIntGE (n + 1)) i'
         (by rw [notMem_range_embeddingUpIntGE_iff]; omega))
       (isIso_πStupidTrunc_f K (embeddingUpIntLE n) (i := (n - i').toNat)
-        (by rw [embeddingUpIntLE_f']; omega))
-
-public lemma isStrictlyGE_stupidTruncGE :
-    CochainComplex.IsStrictlyGE (K.stupidTrunc (embeddingUpIntGE n)) n := by
-  rw [CochainComplex.isStrictlyGE_iff]
-  intro i hi
-  refine K.isZero_stupidTrunc_X (embeddingUpIntGE n) i ?_
-  rw [notMem_range_embeddingUpIntGE_iff]
-  omega
-
-private lemma isStrictlyLE_stupidTruncLE :
-    CochainComplex.IsStrictlyLE (K.stupidTrunc (embeddingUpIntLE n)) n := by
-  rw [CochainComplex.isStrictlyLE_iff]
-  intro i hi
-  refine K.isZero_stupidTrunc_X (embeddingUpIntLE n) i ?_
-  rw [notMem_range_embeddingUpIntLE_iff]
-  omega
+        (by rw [ComplexShape.embeddingUpIntLE_f]; omega))
 
 end StupidTruncCochain
 
@@ -486,7 +475,7 @@ variable {A : Type*} [Category* A] [Abelian A] (K : CochainComplex A ℤ) (n : �
 
 public lemma plus_stupidTruncGE (m : ℤ) :
     CochainComplex.plus A (K.stupidTrunc (embeddingUpIntGE m)) :=
-  ⟨m, isStrictlyGE_stupidTruncGE K m⟩
+  ⟨m, inferInstance⟩
 
 public lemma plus_stupidTruncLE (hK : CochainComplex.plus A K) (m : ℤ) :
     CochainComplex.plus A (K.stupidTrunc (embeddingUpIntLE m)) := by
@@ -544,15 +533,9 @@ public lemma stupidTruncTrianglehPlus_distinguished (hK : CochainComplex.plus A 
         (stupidTruncTrianglehPlus K n hK)).mor₃ ≫ g) h).trans
       ((Category.comp_id _).trans (h₂.trans (Category.id_comp _).symm))
 
-public lemma isZero_stupidTruncGE_X_of_lt (m i : ℤ) (hi : i < m) :
-    IsZero ((K.stupidTrunc (embeddingUpIntGE m)).X i) := by
-  have := isStrictlyGE_stupidTruncGE K m
-  exact CochainComplex.isZero_of_isStrictlyGE _ m i hi
-
 public lemma isZero_stupidTruncLE_X_of_lt (m i : ℤ) (hi : m < i) :
-    IsZero ((K.stupidTrunc (embeddingUpIntLE m)).X i) := by
-  have := isStrictlyLE_stupidTruncLE K m
-  exact CochainComplex.isZero_of_isStrictlyLE _ m i hi
+    IsZero ((K.stupidTrunc (embeddingUpIntLE m)).X i) :=
+  CochainComplex.isZero_of_isStrictlyLE _ m i hi
 
 end StupidTruncPlus
 
@@ -606,8 +589,6 @@ variable {C H : Type*} [Category* C] [Abelian C] [HasDerivedCategory C]
   (RF : DerivedCategory.Plus C ⥤ H) (α : Φ ⟶ DerivedCategory.Plus.Qh ⋙ RF)
   [RF.CommShift ℤ] [NatTrans.CommShift α ℤ]
 
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
 /-- The unit `α` of a right derived functor, read at a triangle `T` of `K⁺(𝒜)` as a morphism of
 triangles from `Φ(T)` to `RF(Qh(T))`. Its three components are the components of `α`, and the
 third square commutes because `α` commutes with the shift. -/
@@ -765,7 +746,7 @@ private lemma isIso_app_of_isZero_outside_aux (m : ℕ) : ∀ (a : ℤ) (K : Coc
       refine ih (a + 1) _ (plus_stupidTruncGE K (a + 1)) (fun i hi ↦ ?_)
         (fun i ↦ rightAcyclic_stupidTrunc F _ K hacyclic i)
       rcases hi with hi | hi
-      · exact isZero_stupidTruncGE_X_of_lt K (a + 1) i hi
+      · exact K.isZero_X_stupidTrunc_embeddingUpIntGE (a + 1) i hi
       · exact isZero_stupidTrunc_X_of_isZero K _ i
           (hab i (Or.inr (by push_cast at hi ⊢; omega)))
     have h₃ : IsIso (((F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh).totalRightDerivedUnit
@@ -817,7 +798,7 @@ lemma isGE_Phi_obj (L : CochainComplex C ℤ) (hL : CochainComplex.plus C L) (m 
 second map of the triangle is an isomorphism on `H ⁱ`: in the long exact sequence of the
 homological functor `H ⁱ` the two neighbours of `H ⁱ(T.obj₂) ⟶ H ⁱ(T.obj₃)` are `H ⁱ(T.obj₁)` and
 `H ⁱ⁺¹(T.obj₁)`, and both vanish, so the map is a mono and an epi. -/
-private lemma isIso_homologyFunctor_map_mor₂ (T : Triangle (DerivedCategory.Plus D))
+lemma isIso_homologyFunctor_map_mor₂_of_isGE (T : Triangle (DerivedCategory.Plus D))
     (hT : T ∈ distTriang (DerivedCategory.Plus D)) (i : ℤ) (h : T.obj₁.IsGE (i + 1 + 1)) :
     IsIso ((DerivedCategory.Plus.homologyFunctor D i).map T.mor₂) := by
   have := h
@@ -858,12 +839,12 @@ lemma isIso_app_of_plus
   have hT := stupidTruncTrianglehPlus_distinguished K (i + 1) hK
   have hgeGE : CochainComplex.IsStrictlyGE
       (K.stupidTrunc (ComplexShape.embeddingUpIntGE (i + 1 + 1))) (i + 1 + 1) :=
-    isStrictlyGE_stupidTruncGE K (i + 1 + 1)
+    inferInstance
   -- `H ⁱ` of the second map of `Φ(T)` is an isomorphism, since `Φ(σ_{≥ i + 2}K)` is `≥ i + 2`
   have h₁ : IsIso ((DerivedCategory.Plus.homologyFunctor D i).map
       ((F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh).mapTriangle.obj
         (stupidTruncTrianglehPlus K (i + 1) hK)).mor₂) :=
-    isIso_homologyFunctor_map_mor₂ _
+    isIso_homologyFunctor_map_mor₂_of_isGE _
       ((F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh).map_distinguished _ hT) i
       (isGE_Phi_obj F _ (plus_stupidTruncGE K (i + 1 + 1)) (i + 1 + 1) hgeGE)
   -- and likewise for `RF(Qh(T))`, since `RF` moves cohomology to the right
@@ -872,7 +853,7 @@ lemma isIso_app_of_plus
         DerivedCategory.Plus.Qh).totalRightDerived DerivedCategory.Plus.Qh
         (HomotopyCategory.Plus.quasiIso C)).mapTriangle.obj
         (stupidTruncTrianglehPlus K (i + 1) hK)).mor₂) :=
-    isIso_homologyFunctor_map_mor₂ _
+    isIso_homologyFunctor_map_mor₂_of_isGE _
       ((DerivedCategory.Plus.Qh ⋙ (F.mapHomotopyCategoryPlus ⋙
         DerivedCategory.Plus.Qh).totalRightDerived DerivedCategory.Plus.Qh
         (HomotopyCategory.Plus.quasiIso C)).map_distinguished _ hT) i
@@ -951,13 +932,17 @@ private lemma isGE_totalRightDerived_obj (X : DerivedCategory.Plus C) (a : ℤ) 
 
 end LerayEnoughInjectives
 
-/-- **Leray's acyclicity lemma**, [StacksProject 015E].
+/-- **Leray's acyclicity lemma, the enough injectives case** (the special case of
+[Stacks, Tag 015E] given by its footnote, where `RF` is everywhere defined).
 Let `F : 𝒜 ⥤ ℬ` be an additive functor between abelian categories, with `𝒜` having enough
 injectives, so that the right derived functor `RF : D⁺(𝒜) ⥤ D⁺(ℬ)`, with unit `α`, is everywhere
 defined. Let `K` be a bounded below cochain complex of `𝒜` all of whose terms are right acyclic
 for `F`. Then `K` computes `RF`: the canonical map `F(K) ⟶ RF(K)`, the component of `α` at the
-image of `K` in `K⁺(𝒜)`, is an isomorphism in `D⁺(ℬ)`. -/
-@[stacks 015E, sga "4 XVII 1.2.7" "enough injectives (RF)"]
+image of `K` in `K⁺(𝒜)`, is an isomorphism in `D⁺(ℬ)`.
+
+Stacks assumes only that `RF` is defined at `K`; that statement, with no injectives, is
+`CategoryTheory.Functor.isIso_ι_app_of_computesRightDerived_single_of_isRightDerivedValueAt`. -/
+@[sga "4 XVII 1.2.7" "enough injectives (RF)"]
 public theorem isIso_totalRightDerivedUnit_app_of_rightAcyclic
     {C D : Type*} [Category* C] [Category* D] [Abelian C] [Abelian D]
     [HasDerivedCategory C] [HasDerivedCategory D] (F : C ⥤ D) [F.Additive] [EnoughInjectives C]

@@ -71,20 +71,20 @@ category satisfying `P`. -/
 abbrev complexSubcategoryQuotient :
     (complexSubcategory P).FullSubcategory ⥤ P.FullSubcategory :=
   P.lift ((complexSubcategory P).ι ⋙ HomotopyCategory.quotient C (ComplexShape.up ℤ))
-    (fun X ↦ X.2)
+    (fun X ↦ X.property)
 
 /-- `complexSubcategoryQuotient` is full, the homotopy quotient being full. -/
 instance : (complexSubcategoryQuotient P).Full :=
   Functor.Full.of_comp_faithful_iso (P.liftCompιIso
     ((complexSubcategory P).ι ⋙ HomotopyCategory.quotient C (ComplexShape.up ℤ))
-    (fun X ↦ X.2))
+    (fun X ↦ X.property))
 
 omit [P.IsClosedUnderIsomorphisms] in
 /-- Every object of `P.FullSubcategory` is the image of a complex. -/
 theorem complexSubcategoryQuotient_obj_surjective :
     Function.Surjective (complexSubcategoryQuotient P).obj := fun X ↦ by
   obtain ⟨L, hL⟩ := HomotopyCategory.quotient_obj_surjective X.obj
-  refine ⟨⟨L, ?_⟩, by ext; exact hL⟩
+  refine ⟨⟨L, ?_⟩, FullSubcategory.ext hL⟩
   change P ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).obj L)
   rw [hL]
   exact X.property

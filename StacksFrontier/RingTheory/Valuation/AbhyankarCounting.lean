@@ -265,7 +265,8 @@ theorem card_le_card_of_forall_exists_pow_eq_mul [IsNoetherianRing B] [IsLocalRi
       obtain ⟨f, hf, rfl⟩ := Finset.mem_image.mp (Finset.mem_coe.mp hq)
       rw [SetLike.mem_coe, Ideal.mem_comap, Ideal.mem_span_singleton_mul]
       have hsum : ∑ i, (α i : ℕ) ≤ r * k := by
-        calc ∑ i, (α i : ℕ) ≤ ∑ _i : ι, k := Finset.sum_le_sum fun i _ => Nat.lt_succ_iff.mp (α i).2
+        calc ∑ i, (α
+            i : ℕ) ≤ ∑ _i : ι, k := Finset.sum_le_sum fun i _ => Nat.lt_succ_iff.mp (α i).isLt
           _ = r * k := by simp [r]
       choose c hc hgc using fun i => hunif i f hf
       refine ⟨(∏ i, c i ^ (α i : ℕ)) * φ f ^ (M * (r * k - ∑ i, (α i : ℕ)) + 1),

@@ -62,7 +62,7 @@ public def IsNodalQuadraticRelation (A : Type v) [CommRing A] [IsLocalRing A]
       e ⟨1⟩ = (maximalIdeal A).toCotangent y ∧
       q = binaryQuadraticTensor e (residue A a) (residue A b) (residue A c) ∧
       residue A (4 * a * c - b ^ 2) ≠ 0 ∧
-      a * x.1 ^ 2 + b * x.1 * y.1 + c * y.1 ^ 2 ∈ (maximalIdeal A) ^ 3
+      a * x.val ^ 2 + b * x.val * y.val + c * y.val ^ 2 ∈ (maximalIdeal A) ^ 3
 
 /-- The two-dimensional cotangent space carries a nondegenerate symmetric quadratic tensor
 which maps to zero in `𝔪² / 𝔪³`. -/
@@ -82,7 +82,7 @@ public theorem hasNodalQuadraticRelation_iff_exists_basis (A : Type v) [CommRing
         e ⟨0⟩ = (maximalIdeal A).toCotangent x ∧
           e ⟨1⟩ = (maximalIdeal A).toCotangent y ∧
           residue A (4 * a * c - b ^ 2) ≠ 0 ∧
-          a * x.1 ^ 2 + b * x.1 * y.1 + c * y.1 ^ 2 ∈ (maximalIdeal A) ^ 3 :=
+          a * x.val ^ 2 + b * x.val * y.val + c * y.val ^ 2 ∈ (maximalIdeal A) ^ 3 :=
   ⟨fun ⟨_, x, y, e, a, b, c, hx, hy, _, hnd, hm⟩ => ⟨x, y, e, a, b, c, hx, hy, hnd, hm⟩,
     fun ⟨x, y, e, a, b, c, hx, hy, hnd, hm⟩ =>
       ⟨_, x, y, e, a, b, c, hx, hy, rfl, hnd, hm⟩⟩

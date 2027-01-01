@@ -401,7 +401,7 @@ theorem exists_sectionsGenericEquiv
     (X : ModuleGlueingDatum.{u, v, w} S f (localizationComparisons f)) :
     ∃ E : S ⊗[R] compatibleSections S f (localizationComparisons f) X ≃ₗ[S] X.generic,
       ∀ (s : S) (x : compatibleSections S f (localizationComparisons f) X),
-        E (s ⊗ₜ[R] x) = s • (show X.generic from x.1.1) := by
+        E (s ⊗ₜ[R] x) = s • (show X.generic from x.val.1) := by
   let c := moduleGlueingConstruction.{u, v, w} S f
   let := c.category
   obtain ⟨e, hf, hi⟩ := FormalGlueing.canonicalFunctor_sections_areQuasiInverse R S f hflat hq
@@ -416,9 +416,9 @@ theorem exists_sectionsGenericEquiv
   let E := (AlgebraTensorModule.congr (LinearEquiv.refl S S) a.toLinearEquiv.symm).trans
     ((c.canonicalGeneric (c.sections.obj X)).symm.trans γ)
   refine ⟨E, fun s x => ?_⟩
-  have hx := congrArg (fun y : compatibleSections S f (localizationComparisons f) X => y.1.1)
+  have hx := congrArg (fun y : compatibleSections S f (localizationComparisons f) X => y.val.1)
     (a.toLinearEquiv.apply_symm_apply x)
-  change γ (1 ⊗ₜ[R] a.toLinearEquiv.symm x) = (show X.generic from x.1.1) at hx
+  change γ (1 ⊗ₜ[R] a.toLinearEquiv.symm x) = (show X.generic from x.val.1) at hx
   change γ (s ⊗ₜ[R] a.toLinearEquiv.symm x) = _
   have htmul : s ⊗ₜ[R] a.toLinearEquiv.symm x =
       s • (1 ⊗ₜ[R] a.toLinearEquiv.symm x) := by
@@ -580,8 +580,8 @@ same underlying `R`-module. -/
 noncomputable def sectionsSubalgebraLinearEquiv :
     sectionsSubalgebra f B T q hq ≃ₗ[R]
       compatibleSections S f (localizationComparisons f) (glueX f B T q hq) where
-  toFun x := ⟨x.1, x.2⟩
-  invFun x := ⟨x.1, x.2⟩
+  toFun x := ⟨x.val, x.property⟩
+  invFun x := ⟨x.val, x.property⟩
   left_inv _ := rfl
   right_inv _ := rfl
   map_add' _ _ := rfl

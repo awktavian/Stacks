@@ -96,7 +96,7 @@ variable {C : Type u} [Category.{v} C] [Abelian C] {D : Type u'} [Category.{v'} 
 object of opcycles `Coker(d^n)`. -/
 def cokernelFromOpcyclesIsoOpcyclesNext (n : ℤ) :
     cokernel (K.sc n).fromOpcycles ≅ K.opcycles ((ComplexShape.up ℤ).next n) :=
-  (cokernelEpiComp (K.sc n).pOpcycles (K.sc n).fromOpcycles).symm ≪≫
+  (cokernelEpiComp (K.sc n).fromOpcycles (K.sc n).pOpcycles).symm ≪≫
     cokernelIsoOfEq (K.sc n).p_fromOpcycles ≪≫
     IsColimit.coconePointUniqueUpToIso (cokernelIsCokernel (K.d n _))
       (K.opcyclesIsCokernel n ((ComplexShape.up ℤ).next n) (by simp))

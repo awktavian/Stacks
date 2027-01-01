@@ -132,7 +132,7 @@ half of it is `StacksFrontier/Algebra/Category/ModuleCat/Sheaf/GradedSetsToposIn
 **The restatement, applied.** `SheafOfModules.IsGoodToposBaseChange P` keeps conditions
 (1) and (2) verbatim and quantifies condition (3) over
 
-* a second ringed topos `Y : AlgebraicGeometry.RingedTopos.{v₁, u₁, m₁}` at its own three
+* a second ringed topos `Y : AlgebraicGeometry.RingedSite.{u₁, v₁, m₁}` at its own three
   universes, carrying the four `GrothendieckTopology.HasSheafCompose` instances that
   `AlgebraicGeometry.RingedToposHom` needs;
 * a morphism of ringed topoi `f` from `Y` to the ambient one — either

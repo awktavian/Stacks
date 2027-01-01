@@ -413,7 +413,7 @@ noncomputable def tensorPowMulSections (i j : ℕ) (X : Cᵒᵖ) :
         TensorAlgebra.gradedPiece ((O ⋙ forget₂ _ RingCat).obj X) (i + j) (F.obj X) where
   toFun x :=
     { toFun := fun y => ⟨(x : TensorAlgebra _ _) * (y : TensorAlgebra _ _),
-        TensorAlgebra.mul_mem_gradedPiece x.2 y.2⟩
+        TensorAlgebra.mul_mem_gradedPiece x.property y.property⟩
       map_zero' := Subtype.ext (by simp)
       map_add' := fun y y' => Subtype.ext (by simp [mul_add]) }
   map_zero' := AddMonoidHom.ext fun y => Subtype.ext (by simp)

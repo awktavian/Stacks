@@ -106,7 +106,7 @@ section Algebras
 variable (P : BoundedAlg R κ) (J : Ideal P.obj)
 
 /-- The quotient `P ⧸ J`. -/
-abbrev quot : BoundedAlg R κ := BoundedAlg.of (P.obj ⧸ J) (mk_quotient_lt J P.2)
+abbrev quot : BoundedAlg R κ := BoundedAlg.of (P.obj ⧸ J) (mk_quotient_lt J P.property)
 
 /-- The quotient map `P ⟶ P ⧸ J`. -/
 abbrev quotMk : P ⟶ quot P J := BoundedAlg.ofHom (Ideal.Quotient.mkₐ R J)
@@ -115,12 +115,12 @@ omit [Fact (ℵ₀ < κ)] in
 /-- The conormal module `J/J²` has cardinality less than `κ`. -/
 lemma mk_cotangent_lt : #J.Cotangent < κ :=
   ((Cardinal.mk_le_of_surjective J.toCotangent_surjective).trans
-    (Cardinal.mk_subtype_le _)).trans_lt P.2
+    (Cardinal.mk_subtype_le _)).trans_lt P.property
 
 /-- The trivial square-zero extension `P̄ ⊕ J/J²` of `P̄ = P ⧸ J` by the conormal module. -/
 abbrev sqZero : BoundedAlg R κ :=
   BoundedAlg.of (TrivSqZeroExt (P.obj ⧸ J) J.Cotangent)
-    (mk_prod_lt (Fact.out : ℵ₀ < κ).le (quot P J).2 (mk_cotangent_lt P J))
+    (mk_prod_lt (Fact.out : ℵ₀ < κ).le (quot P J).property (mk_cotangent_lt P J))
 
 /-- The projection `P̄ ⊕ J/J² ⟶ P̄`. -/
 abbrev sqZeroFst : sqZero P J ⟶ quot P J :=
@@ -137,7 +137,7 @@ abbrev sqZeroSmul (a : P.obj ⧸ J) : sqZero P J ⟶ sqZero P J :=
 /-- Addition of the coefficients, `(a, m), (a, m') ↦ (a, m + m')`, out of the fibre product. -/
 def sqZeroAdd : fibreProd (sqZeroFst P J) (sqZeroFst P J) ⟶ sqZero P J :=
   BoundedAlg.ofHom
-    { toFun := fun z => (z.1.1.fst, z.1.1.snd + z.1.2.snd)
+    { toFun := fun z => (z.val.1.fst, z.val.1.snd + z.val.2.snd)
       map_one' := by
         ext
         · rfl
@@ -145,13 +145,13 @@ def sqZeroAdd : fibreProd (sqZeroFst P J) (sqZeroFst P J) ⟶ sqZero P J :=
             (1 : TrivSqZeroExt (P.obj ⧸ J) J.Cotangent).snd = 0
           simp
       map_mul' := fun z w => by
-        have hz : z.1.1.fst = z.1.2.fst := z.2
-        have hw : w.1.1.fst = w.1.2.fst := w.2
+        have hz : z.val.1.fst = z.val.2.fst := z.property
+        have hw : w.val.1.fst = w.val.2.fst := w.property
         ext
         · rfl
-        · change (z.1.1 * w.1.1).snd + (z.1.2 * w.1.2).snd =
-            z.1.1.fst • (w.1.1.snd + w.1.2.snd) +
-              MulOpposite.op w.1.1.fst • (z.1.1.snd + z.1.2.snd)
+        · change (z.val.1 * w.val.1).snd + (z.val.2 * w.val.2).snd =
+            z.val.1.fst • (w.val.1.snd + w.val.2.snd) +
+              MulOpposite.op w.val.1.fst • (z.val.1.snd + z.val.2.snd)
           rw [TrivSqZeroExt.snd_mul, TrivSqZeroExt.snd_mul, ← hz, ← hw]
           simp only [smul_add]
           abel
@@ -164,8 +164,8 @@ def sqZeroAdd : fibreProd (sqZeroFst P J) (sqZeroFst P J) ⟶ sqZero P J :=
       map_add' := fun z w => by
         ext
         · rfl
-        · change (z.1.1 + w.1.1).snd + (z.1.2 + w.1.2).snd =
-            z.1.1.snd + z.1.2.snd + (w.1.1.snd + w.1.2.snd)
+        · change (z.val.1 + w.val.1).snd + (z.val.2 + w.val.2).snd =
+            z.val.1.snd + z.val.2.snd + (w.val.1.snd + w.val.2.snd)
           simp only [TrivSqZeroExt.snd_add]
           abel
       commutes' := fun r => by
@@ -235,24 +235,24 @@ instance : Zero (Tan F P J x) :=
     rw [← Functor.map_comp_apply, sqZeroInl_fst, Functor.map_id_apply]⟩⟩
 
 /-- The zero tangent vector is the image of `x` under the zero section. -/
-lemma zero_val : (0 : Tan F P J x).1 = F.map (sqZeroInl P J) x := rfl
+lemma zero_val : (0 : Tan F P J x).val = F.map (sqZeroInl P J) x := rfl
 
 /-- Scalar multiplication by `a ∈ P̄`: the image of a tangent vector under `(b, m) ↦ (b, a m)`. -/
 instance : SMul (P.obj ⧸ J) (Tan F P J x) :=
-  ⟨fun a w => ⟨F.map (sqZeroSmul P J a) w.1, by
-    rw [← Functor.map_comp_apply, sqZeroSmul_fst, w.2]⟩⟩
+  ⟨fun a w => ⟨F.map (sqZeroSmul P J a) w.val, by
+    rw [← Functor.map_comp_apply, sqZeroSmul_fst, w.property]⟩⟩
 
 /-- The tangent vector `a • w` is the image of `w` under `(b, m) ↦ (b, a m)`. -/
 lemma smul_val (a : P.obj ⧸ J) (w : Tan F P J x) :
-    (a • w).1 = F.map (sqZeroSmul P J a) w.1 := rfl
+    (a • w).val = F.map (sqZeroSmul P J a) w.val := rfl
 
 /-- The sum of two tangent vectors: the image under `(a, m), (a, m') ↦ (a, m + m')` of a section
 over the fibre product gluing them. -/
 protected noncomputable def add (w w' : Tan F P J x) : Tan F P J x := by
   classical
   exact if h : ∃ ξ, fibreProdFibMap F (π₁ := sqZeroFst P J) (π₂ := sqZeroFst P J) x ξ =
-      (w, w') then ⟨F.map (sqZeroAdd P J) h.choose.1, by
-        rw [← Functor.map_comp_apply, sqZeroAdd_fst, h.choose.2]⟩ else w
+      (w, w') then ⟨F.map (sqZeroAdd P J) h.choose.val, by
+        rw [← Functor.map_comp_apply, sqZeroAdd_fst, h.choose.property]⟩ else w
 
 /-- The sum of tangent vectors is `Tan.add`. -/
 instance : Add (Tan F P J x) := ⟨Tan.add⟩
@@ -264,15 +264,15 @@ lemma add_eq (w w' : Tan F P J x)
     (hξ : fibreProdFibMap F x ξ = (w, w'))
     (hinj : Function.Injective
       (fibreProdFibMap F (π₁ := sqZeroFst P J) (π₂ := sqZeroFst P J) x)) :
-    w + w' = ⟨F.map (sqZeroAdd P J) ξ.1, by
-      rw [← Functor.map_comp_apply, sqZeroAdd_fst]; exact ξ.2⟩ := by
+    w + w' = ⟨F.map (sqZeroAdd P J) ξ.val, by
+      rw [← Functor.map_comp_apply, sqZeroAdd_fst]; exact ξ.property⟩ := by
   have h : ∃ ξ, fibreProdFibMap F (π₁ := sqZeroFst P J) (π₂ := sqZeroFst P J) x ξ = (w, w') :=
     ⟨ξ, hξ⟩
   have hc : h.choose = ξ := hinj (h.choose_spec.trans hξ.symm)
   change Tan.add w w' = _
   simp only [Tan.add, dite_eq_left h]
   exact Subtype.ext (congrArg (fun ζ : Fib (F := F) (fibreProd.base (sqZeroFst P J)
-    (sqZeroFst P J)) x => F.map (sqZeroAdd P J) ζ.1) hc)
+    (sqZeroFst P J)) x => F.map (sqZeroAdd P J) ζ.val) hc)
 
 /-- The negative of a tangent vector is its multiple by `-1 ∈ P̄`. -/
 instance : Neg (Tan F P J x) := ⟨fun w => (-1 : P.obj ⧸ J) • w⟩
@@ -383,9 +383,9 @@ lemma chartVec_add (w w' : Tan F P J x) :
     ⟨c.α.app (fibreProd (sqZeroFst P J) (sqZeroFst P J)) σ, by rw [c.map_α, hσb, h]⟩
   have hξ : fibreProdFibMap F x ξ = (w, w') := by
     refine Prod.ext (Subtype.ext ?_) (Subtype.ext ?_)
-    · change F.map _ (c.α.app (fibreProd (sqZeroFst P J) (sqZeroFst P J)) σ) = w.1
+    · change F.map _ (c.α.app (fibreProd (sqZeroFst P J) (sqZeroFst P J)) σ) = w.val
       rw [c.map_α, fibreProd.lift_fst, c.α_chartLift]
-    · change F.map _ (c.α.app (fibreProd (sqZeroFst P J) (sqZeroFst P J)) σ) = w'.1
+    · change F.map _ (c.α.app (fibreProd (sqZeroFst P J) (sqZeroFst P J)) σ) = w'.val
       rw [c.map_α, fibreProd.lift_snd, c.α_chartLift]
   have e : c.chartLift (isSqZeroExt_sqZeroFst P J) h (w + w') = σ ≫ (sqZeroAdd P J).hom := by
     refine c.chartLift_eq _ h _ _ ?_ ?_
@@ -646,9 +646,9 @@ def sqZeroPairMap :
         ((BoundedAlg.toAlgHom (sqZeroMap f hJ)).comp
           ((AlgHom.snd R _ _).comp (Subalgebra.val _)))) _
       fun z => by
-        change Ideal.quotientMapₐ J' (BoundedAlg.toAlgHom f) hJ z.1.1.fst =
-          Ideal.quotientMapₐ J' (BoundedAlg.toAlgHom f) hJ z.1.2.fst
-        exact congrArg _ z.2)
+        change Ideal.quotientMapₐ J' (BoundedAlg.toAlgHom f) hJ z.val.1.fst =
+          Ideal.quotientMapₐ J' (BoundedAlg.toAlgHom f) hJ z.val.2.fst
+        exact congrArg _ z.property)
 
 /-- The map of fibre products commutes with the first projections. -/
 lemma sqZeroPairMap_fst :
@@ -674,11 +674,11 @@ variable {x : F.obj (quot P J)} {x' : F.obj (quot P' J')} (hx : F.map (quotMap f
 
 /-- **The map of tangents** induced by a map of algebras carrying `J` into `J'`. -/
 def Tan.map (w : Tan F P J x) : Tan F P' J' x' :=
-  ⟨F.map (sqZeroMap f hJ) w.1, by
-    rw [← Functor.map_comp_apply, sqZeroMap_fst, Functor.map_comp_apply, w.2, hx]⟩
+  ⟨F.map (sqZeroMap f hJ) w.val, by
+    rw [← Functor.map_comp_apply, sqZeroMap_fst, Functor.map_comp_apply, w.property, hx]⟩
 
 /-- The image of a tangent vector is its image under the map of square-zero extensions. -/
-lemma Tan.map_val (w : Tan F P J x) : (Tan.map f hJ hx w).1 = F.map (sqZeroMap f hJ) w.1 := rfl
+lemma Tan.map_val (w : Tan F P J x) : (Tan.map f hJ hx w).val = F.map (sqZeroMap f hJ) w.val := rfl
 
 /-- The map of tangents carries zero to zero. -/
 lemma Tan.map_zero : Tan.map f hJ hx (0 : Tan F P J x) = 0 := by
@@ -691,8 +691,8 @@ lemma Tan.map_smul (a : P.obj ⧸ J) (w : Tan F P J x) :
     Tan.map f hJ hx (a • w) =
       Ideal.quotientMapₐ J' (BoundedAlg.toAlgHom f) hJ a • Tan.map f hJ hx w := by
   apply Subtype.ext
-  change F.map (sqZeroMap f hJ) (F.map (sqZeroSmul P J a) w.1) =
-    F.map (sqZeroSmul P' J' _) (F.map (sqZeroMap f hJ) w.1)
+  change F.map (sqZeroMap f hJ) (F.map (sqZeroSmul P J a) w.val) =
+    F.map (sqZeroSmul P' J' _) (F.map (sqZeroMap f hJ) w.val)
   rw [← Functor.map_comp_apply, sqZeroSmul_sqZeroMap, Functor.map_comp_apply]
 
 /-- **Maps of tangents are additive**, between chart points. -/
@@ -700,33 +700,35 @@ lemma Tan.map_add (c : EtaleChart F) {ρ₀ : c.C ⟶ (quot P J).obj}
     (h : c.α.app (quot P J) ρ₀ = x) (w w' : Tan F P J x) :
     Tan.map f hJ hx (w + w') = Tan.map f hJ hx w + Tan.map f hJ hx w' := by
   obtain ⟨ξ, hξ⟩ := (Tan.bijective_fibreProdFibMap_sqZeroFst c (ρ₀ := ρ₀)).2
-    ((⟨w.1, w.2.trans h.symm⟩ : Tan F P J (c.α.app _ ρ₀)), ⟨w'.1, w'.2.trans h.symm⟩)
-  let ξ₀ : Fib (F := F) (fibreProd.base (sqZeroFst P J) (sqZeroFst P J)) x := ⟨ξ.1, ξ.2.trans h⟩
+    ((⟨w.val, w.property.trans h.symm⟩ : Tan F P J (c.α.app _ ρ₀)),
+        ⟨w'.val, w'.property.trans h.symm⟩)
+  let ξ₀ : Fib (F := F) (fibreProd.base (sqZeroFst P J) (sqZeroFst P J)) x :=
+    ⟨ξ.val, ξ.property.trans h⟩
   have hξ₀ : fibreProdFibMap F x ξ₀ = (w, w') :=
-    Prod.ext (Subtype.ext (congrArg (fun p => p.1.1) hξ))
-      (Subtype.ext (congrArg (fun p => p.2.1) hξ))
+    Prod.ext (Subtype.ext (congrArg (fun p => p.1.val) hξ))
+      (Subtype.ext (congrArg (fun p => p.2.val) hξ))
   let ξ' : Fib (F := F) (fibreProd.base (sqZeroFst P' J') (sqZeroFst P' J')) x' :=
-    ⟨F.map (sqZeroPairMap f hJ) ξ₀.1, by
+    ⟨F.map (sqZeroPairMap f hJ) ξ₀.val, by
       rw [← Functor.map_comp_apply]
-      change F.map (sqZeroPairMap f hJ ≫ fibreProd.fst _ _ ≫ sqZeroFst P' J') ξ₀.1 = x'
+      change F.map (sqZeroPairMap f hJ ≫ fibreProd.fst _ _ ≫ sqZeroFst P' J') ξ₀.val = x'
       rw [← Category.assoc, sqZeroPairMap_fst, Category.assoc, sqZeroMap_fst,
-        ← Category.assoc, Functor.map_comp_apply, ξ₀.2, hx]⟩
+        ← Category.assoc, Functor.map_comp_apply, ξ₀.property, hx]⟩
   have hξ' : fibreProdFibMap F x' ξ' = (Tan.map f hJ hx w, Tan.map f hJ hx w') := by
     refine Prod.ext (Subtype.ext ?_) (Subtype.ext ?_)
-    · change F.map (fibreProd.fst _ _) (F.map (sqZeroPairMap f hJ) ξ₀.1) =
-        F.map (sqZeroMap f hJ) w.1
+    · change F.map (fibreProd.fst _ _) (F.map (sqZeroPairMap f hJ) ξ₀.val) =
+        F.map (sqZeroMap f hJ) w.val
       rw [← Functor.map_comp_apply, sqZeroPairMap_fst, Functor.map_comp_apply]
-      exact congrArg (fun p => F.map (sqZeroMap f hJ) p.1.1) hξ₀
-    · change F.map (fibreProd.snd _ _) (F.map (sqZeroPairMap f hJ) ξ₀.1) =
-        F.map (sqZeroMap f hJ) w'.1
+      exact congrArg (fun p => F.map (sqZeroMap f hJ) p.1.val) hξ₀
+    · change F.map (fibreProd.snd _ _) (F.map (sqZeroPairMap f hJ) ξ₀.val) =
+        F.map (sqZeroMap f hJ) w'.val
       rw [← Functor.map_comp_apply, sqZeroPairMap_snd, Functor.map_comp_apply]
-      exact congrArg (fun p => F.map (sqZeroMap f hJ) p.2.1) hξ₀
+      exact congrArg (fun p => F.map (sqZeroMap f hJ) p.2.val) hξ₀
   have hx' : c.α.app (quot P' J') (ρ₀ ≫ (quotMap f hJ).hom) = x' := by rw [← c.map_α, h, hx]
   rw [Tan.add_eq w w' ξ₀ hξ₀ (Tan.injective_fibreProdFibMap c h),
     Tan.add_eq _ _ ξ' hξ' (Tan.injective_fibreProdFibMap c hx')]
   apply Subtype.ext
-  change F.map (sqZeroMap f hJ) (F.map (sqZeroAdd P J) ξ₀.1) =
-    F.map (sqZeroAdd P' J') (F.map (sqZeroPairMap f hJ) ξ₀.1)
+  change F.map (sqZeroMap f hJ) (F.map (sqZeroAdd P J) ξ₀.val) =
+    F.map (sqZeroAdd P' J') (F.map (sqZeroPairMap f hJ) ξ₀.val)
   rw [← Functor.map_comp_apply, sqZeroAdd_sqZeroMap, Functor.map_comp_apply]
 
 /-- The map of tangents between chart points, as an `R`-linear map. -/
@@ -772,7 +774,8 @@ lemma Tan.map_map {P'' : BoundedAlg R κ} {J'' : Ideal P''.obj} (f' : P' ⟶ P''
       Tan.map (f ≫ f') (fun j hj => hJ' (hJ hj))
         (by rw [← hx', ← hx, ← Functor.map_comp_apply, quotMap_comp]) w := by
   apply Subtype.ext
-  change F.map (sqZeroMap f' hJ') (F.map (sqZeroMap f hJ) w.1) = F.map (sqZeroMap (f ≫ f') _) w.1
+  change F.map (sqZeroMap f' hJ') (F.map (sqZeroMap f hJ) w.val) = F.map (sqZeroMap
+      (f ≫ f') _) w.val
   rw [← Functor.map_comp_apply, sqZeroMap_comp]
 
 omit [Fact (ℵ₀ < κ)] in
@@ -796,7 +799,7 @@ lemma sqZeroMap_id : sqZeroMap (𝟙 P) (le_comap_id J) = 𝟙 (sqZero P J) := b
 lemma Tan.map_id {x : F.obj (quot P J)} (hx : F.map (quotMap (𝟙 P) (le_comap_id J)) x = x)
     (w : Tan F P J x) : Tan.map (𝟙 P) (le_comap_id J) hx w = w := by
   apply Subtype.ext
-  change F.map (sqZeroMap (𝟙 P) _) w.1 = w.1
+  change F.map (sqZeroMap (𝟙 P) _) w.val = w.val
   rw [sqZeroMap_id, Functor.map_id_apply]
 
 end Functoriality

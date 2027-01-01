@@ -238,11 +238,11 @@ theorem isFractionRing_quotient_of_localization [IsArtinianRing T] (P : Ideal C)
     exact Ideal.Quotient.eq_zero_iff_mem.mpr (hq ▸ hx)
   refine (isLocalization_iff _ _).mpr ⟨fun y ↦ ?_, fun z ↦ ?_, fun {x y} h ↦ ⟨1, by rw [hinj h]⟩⟩
   · obtain ⟨w, hw⟩ := hfield.mul_inv_cancel
-      ((map_ne_zero_iff _ hinj).mpr (mem_nonZeroDivisors_iff_ne_zero.mp y.2))
+      ((map_ne_zero_iff _ hinj).mpr (mem_nonZeroDivisors_iff_ne_zero.mp y.property))
     exact IsUnit.of_mul_eq_one _ hw
   · obtain ⟨t, rfl⟩ := Ideal.Quotient.mk_surjective (I := q) z
     obtain ⟨⟨r, s⟩, hrs⟩ := IsLocalization.surj (Algebra.algebraMapSubmonoid C O⁰) t
-    have hsp : (s : C) ∉ P := fun hs ↦ Set.disjoint_left.mp hdisj s.2 hs
+    have hsp : (s : C) ∉ P := fun hs ↦ Set.disjoint_left.mp hdisj s.property hs
     refine ⟨⟨Ideal.Quotient.mk _ r, ⟨Ideal.Quotient.mk _ (s : C),
       mem_nonZeroDivisors_of_ne_zero fun hs ↦ hsp (Ideal.Quotient.eq_zero_iff_mem.mp hs)⟩⟩, ?_⟩
     rw [hcomm, hcomm, ← map_mul]

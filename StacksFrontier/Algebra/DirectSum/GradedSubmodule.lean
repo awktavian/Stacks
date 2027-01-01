@@ -61,7 +61,7 @@ theorem coe_decompose_apply_map {M N : Type w} [AddCommGroup M] [Module R M]
     | zero => simp
     | of j y =>
         rw [DirectSum.decompose_symm_of,
-          show f (y : M) = ((⟨f y, hf j y y.2⟩ : 𝒩 j) : N) from rfl, DirectSum.decompose_coe,
+          show f (y : M) = ((⟨f y, hf j y y.property⟩ : 𝒩 j) : N) from rfl, DirectSum.decompose_coe,
           DirectSum.of_apply, DirectSum.of_apply]
         by_cases h : j = i
         · subst h; simp
@@ -127,7 +127,7 @@ theorem inducedGrading_iSupIndep {ℳ : ι → Submodule R M} (h : iSupIndep ℳ
     exact iSup_congr fun j => iSup_congr fun _ => map_subtype_inducedGrading ℳ p j
   rw [Submodule.disjoint_def]
   intro x hxi hxsup
-  have h1 : (x : M) ∈ ℳ i ⊓ p := ⟨hxi, x.2⟩
+  have h1 : (x : M) ∈ ℳ i ⊓ p := ⟨hxi, x.property⟩
   have h2 : (x : M) ∈ ⨆ j, ⨆ (_ : j ≠ i), (ℳ j ⊓ p) := by
     rw [← hmapsup]; exact ⟨x, hxsup, rfl⟩
   exact Subtype.ext (Submodule.disjoint_def.mp hmono (x : M) h1 h2)
@@ -140,7 +140,7 @@ theorem inducedGrading_iSup_eq_top [DecidableEq ι] {ℳ : ι → Submodule R M}
   classical
   rw [eq_top_iff]
   intro y _
-  have hmem : ∀ i, ((DirectSum.decompose ℳ (y.val : M)) i : M) ∈ p := fun i => hp i y.val y.2
+  have hmem : ∀ i, ((DirectSum.decompose ℳ (y.val : M)) i : M) ∈ p := fun i => hp i y.val y.property
   have hy : y = ∑ i ∈ DFinsupp.support (DirectSum.decompose ℳ (y.val : M)),
       (⟨((DirectSum.decompose ℳ (y.val : M)) i : M), hmem i⟩ : p) := by
     apply Subtype.ext
@@ -148,7 +148,7 @@ theorem inducedGrading_iSup_eq_top [DecidableEq ι] {ℳ : ι → Submodule R M}
     simpa using (DirectSum.sum_support_decompose ℳ (y.val : M)).symm
   rw [hy]
   refine Submodule.sum_mem _ fun i _ => Submodule.mem_iSup_of_mem i ?_
-  exact ((DirectSum.decompose ℳ (y.val : M)) i).2
+  exact ((DirectSum.decompose ℳ (y.val : M)) i).property
 
 /-- A submodule that is the supremum of a family is spanned by the pieces that family induces. -/
 theorem inducedGrading_iSup_eq_top_of_eq_iSup (ℳ : ι → Submodule R M) {p : Submodule R M}

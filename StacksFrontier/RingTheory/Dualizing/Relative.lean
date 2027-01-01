@@ -65,7 +65,7 @@ lemma includeLeftRingHom_flat (R A : Type u) [CommRing R] [CommRing A]
     [Algebra R A] [Module.Flat R A] :
     (Algebra.TensorProduct.includeLeftRingHom : A →+* A ⊗[R] A).Flat := by
   let f : A →+* A ⊗[R] A := Algebra.TensorProduct.includeLeftRingHom
-  show f.Flat
+  change f.Flat
   rw [RingHom.Flat, show f.toAlgebra = (inferInstance : Algebra A (A ⊗[R] A)) from
     Algebra.algebra_ext _ _ fun _ => rfl]
   infer_instance
@@ -180,7 +180,7 @@ theorem isRelativeDualizingComplex_iff (R A : Type u) [CommRing R] [CommRing A]
             (Algebra.TensorProduct.lmul' R : A ⊗[R] A →ₐ[R] A).toRingHom).obj
               ((diagonalDerivedExtension R A).obj K) ≅
             (DerivedCategory.singleFunctor (ModuleCat.{u} A) 0).obj (ModuleCat.of A A))) :=
-  ⟨fun h => ⟨h.1, h.2⟩, fun h => ⟨h.1, h.2⟩⟩
+  ⟨fun h => ⟨h.relativelyPerfect, h.diagonalDerivedHom⟩, fun h => ⟨h.1, h.2⟩⟩
 
 end
 

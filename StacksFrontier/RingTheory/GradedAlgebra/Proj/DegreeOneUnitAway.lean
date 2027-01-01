@@ -202,13 +202,14 @@ theorem span_chartUnit_zpow_eq_top (hc : c ∈ 𝒜 (m + 1)) (hb : b ∈ 𝒜 m)
   induction y using Localization.induction_on with
   | H y =>
     obtain ⟨x, s⟩ := y
-    obtain ⟨k, hk⟩ := s.2
+    obtain ⟨k, hk⟩ := s.property
     have hs : s = genPow (c * b) k := Subtype.ext hk.symm
     subst hs
     rw [← DirectSum.sum_support_decompose 𝒜 x]
     rw [Localization.mk_sum]
     refine Submodule.sum_mem _ fun e _ => ?_
-    obtain ⟨z, heq⟩ := exists_mk_eq_chartUnit_zpow_mul hc hb rfl (DirectSum.decompose 𝒜 x e).2 k
+    obtain ⟨z, heq⟩ := exists_mk_eq_chartUnit_zpow_mul hc hb rfl (DirectSum.decompose 𝒜 x
+        e).property k
     rw [heq]
     have hcomm : ((chartUnit (rfl : c * b = c * b) ^ ((e : ℤ) - k * (2 * m + 1)) :
         (Localization.Away (c * b))ˣ) : Localization.Away (c * b)) * z.val =
@@ -503,14 +504,14 @@ theorem span_degreeZero_eq_top (hc : c ∈ 𝒜 (m + 1)) (hb : b ∈ 𝒜 m) (hc
   intro y _
   induction y using LocalizedModule.induction_on with
   | h x s =>
-    obtain ⟨k, hk⟩ := s.2
+    obtain ⟨k, hk⟩ := s.property
     have hs : s = genPow (c * b) k := Subtype.ext hk.symm
     subst hs
     rw [← DirectSum.sum_support_decompose 𝓜 x]
     rw [mk_sum_same]
     refine Submodule.sum_mem _ fun e _ => ?_
     obtain ⟨z, hz, heq⟩ := exists_mk_eq_chartUnit_zpow_smul (𝓜 := 𝓜) hc hb rfl
-      (DirectSum.decompose 𝓜 x e).2 k
+      (DirectSum.decompose 𝓜 x e).property k
     rw [heq]
     exact Submodule.smul_mem _ _ (Submodule.subset_span hz)
 
@@ -547,7 +548,7 @@ theorem eq_zero_of_sum_chartUnit_zpow_smul_eq_zero (hc : c ∈ 𝒜 (m + 1)) (hb
   subst hcb
   classical
   have hg := mul_mem hc hb rfl
-  choose n x hx hzx using fun j => exists_eq_mk_of_mem hg (z j).2
+  choose n x hx hzx using fun j => exists_eq_mk_of_mem hg (z j).property
   obtain ⟨N, hjN⟩ := exists_nat_add_nonneg s
   set a : ℤ → ℕ := fun j => (j + N).toNat with hadef
   have ha : ∀ j ∈ s, (a j : ℤ) = j + N := fun j hj => Int.toNat_of_nonneg (hjN j hj)
@@ -696,13 +697,13 @@ theorem eq_smul_decompose_of_eq_smul {i : ℕ} {a : A} (ha : a ∈ 𝒜 i) {e : 
     | zero => simp
     | homogeneous y =>
         rename_i j
-        have hay : a • (y : M) ∈ 𝓜 ((i : ℤ) + j) := smul_mem_of_eq 𝓜 ha y.2 rfl
+        have hay : a • (y : M) ∈ 𝓜 ((i : ℤ) + j) := smul_mem_of_eq 𝓜 ha y.property rfl
         by_cases hn : e = (i : ℤ) + j
         · subst hn
           rw [DirectSum.decompose_of_mem_same 𝓜 hay,
-            show (i : ℤ) + j - (i : ℤ) = j by ring, DirectSum.decompose_of_mem_same 𝓜 y.2]
+            show (i : ℤ) + j - (i : ℤ) = j by ring, DirectSum.decompose_of_mem_same 𝓜 y.property]
         · rw [DirectSum.decompose_of_mem_ne 𝓜 hay (Ne.symm hn),
-            DirectSum.decompose_of_mem_ne 𝓜 y.2 (by omega), smul_zero]
+            DirectSum.decompose_of_mem_ne 𝓜 y.property (by omega), smul_zero]
     | add y y' hy hy' =>
         rw [smul_add, DirectSum.decompose_add, DirectSum.add_apply, AddMemClass.coe_add, hy, hy',
           DirectSum.decompose_add, DirectSum.add_apply, AddMemClass.coe_add, smul_add]
@@ -747,7 +748,7 @@ theorem map_mkQ_eq_zero_iff (hc : c ∈ 𝒜 (m + 1)) (hb : b ∈ 𝒜 m) (hcb :
     have hdec := eq_smul_decompose_of_eq_smul (𝓜 := 𝓜) (SetLike.pow_mem_graded k hf) hxp hy.symm
     set y' := (DirectSum.decompose 𝓜 y ((n + p : ℕ) • ((2 * m + 1 : ℕ) : ℤ) - (k • 1 : ℕ)) : M)
     have hy'mem : y' ∈ 𝓜 ((n + p) • ((2 * m + 1 : ℕ) : ℤ) - k) := by
-      convert (DirectSum.decompose 𝓜 y ((n + p : ℕ) • ((2 * m + 1 : ℕ) : ℤ) - (k • 1 : ℕ))).2
+      convert (DirectSum.decompose 𝓜 y ((n + p : ℕ) • ((2 * m + 1 : ℕ) : ℤ) - (k • 1 : ℕ))).property
         using 2
       simp
     obtain ⟨hmem, heq⟩ := mk_pow_smul_eq_chartRatio_pow_smul (𝓜 := 𝓜) hc hb rfl hf k (n + p) hy'mem

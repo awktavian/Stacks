@@ -259,7 +259,7 @@ public theorem evenVariableToCoeff_mem_grade (n : ℕ) {i : ℤ} (hi : -(n : ℤ
     evenVariableToCoeff 𝒜 dA f h0 i y ∈ EvenVariableAlgebra.grade 𝒜 2 n := by
   subst hi
   rw [evenVariableToCoeff_natCast]
-  exact ((evenVariableXIso 𝒜 dA f h0 n).hom y).2
+  exact ((evenVariableXIso 𝒜 dA f h0 n).hom y).property
 
 /-- **A homogeneous element of `A⟨T⟩` of degree `n` is the underlying polynomial of a term of
 the complex in degree `-n`**, and of exactly one such term. -/
@@ -564,7 +564,7 @@ public def evenVariableMonomialRep (i q : ℕ) :
     (LinearMap.codRestrict _
       ((EvenVariableAlgebra.monomialLinearMap (R := P) i).comp
         (coefficientCycles 𝒜 dA h0 q).subtype)
-      fun ξ => monomial_mem_grade_two 𝒜 i q ξ.2.1)
+      fun ξ => monomial_mem_grade_two 𝒜 i q ξ.property.1)
 
 /-- The underlying polynomial of the representative of `ξ` is `ξ T⁽ⁱ⁾`. -/
 @[simp]
@@ -584,7 +584,7 @@ public theorem monomialRep_mem_pageCycles (i q : ℕ) (ξ : ↥(coefficientCycle
   rw [mem_pageCycles_iff, evenVariableToCoeff_monomialRep]
   refine ⟨EvenVariableAlgebra.monomial_mem_coeffFiltration P le_rfl _, ?_⟩
   have h := evenPolynomialDifferential_monomial_sub_mem 𝒜 dA f P i (ξ : A)
-  rwa [ξ.2.2, EvenVariableAlgebra.monomial_zero, sub_zero] at h
+  rwa [ξ.property.2, EvenVariableAlgebra.monomial_zero, sub_zero] at h
 
 /-- **The class on the first page of the representative `ξ T⁽ⁱ⁾` of a degree-`q` cycle `ξ` of
 `A`**, in the bidegree with filtration index `i` and total degree `2 i + q`, that is in the
@@ -626,10 +626,10 @@ public theorem surjective_evenVariablePageOneRep (i q : ℕ) :
   obtain ⟨x, rfl⟩ := (evenVariableFiltrationData 𝒜 dA f h0).surjective 1 le_rfl (i : ℤ)
     ((2 * i + q : ℕ) : ℤ) y
   obtain ⟨hfilt, hdfilt⟩ :=
-    (mem_pageCycles_iff 𝒜 dA f h0 1 (i : ℤ) ((2 * i + q : ℕ) : ℤ) x.1).1 x.2
-  set b := evenVariableToCoeff 𝒜 dA f h0 (-((2 * i + q : ℕ) : ℤ)) x.1 with hbdef
+    (mem_pageCycles_iff 𝒜 dA f h0 1 (i : ℤ) ((2 * i + q : ℕ) : ℤ) x.val).1 x.property
+  set b := evenVariableToCoeff 𝒜 dA f h0 (-((2 * i + q : ℕ) : ℤ)) x.val with hbdef
   have hgrade : b ∈ EvenVariableAlgebra.grade 𝒜 2 (2 * i + q) :=
-    evenVariableToCoeff_mem_grade 𝒜 dA f h0 (2 * i + q) rfl x.1
+    evenVariableToCoeff_mem_grade 𝒜 dA f h0 (2 * i + q) rfl x.val
   have hgradeξ : b.coeff i ∈ 𝒜 q := coeff_mem_of_mem_grade_two 𝒜 i q _ rfl hgrade
   have hcycleξ : dA (b.coeff i) = 0 := by
     have h1 := hdfilt i (by omega)
@@ -639,7 +639,7 @@ public theorem surjective_evenVariablePageOneRep (i q : ℕ) :
   refine ⟨⟨b.coeff i, hξ⟩, ?_⟩
   have hdmon := evenPolynomialDifferential_monomial_sub_mem 𝒜 dA f P i (b.coeff i)
   rw [hcycleξ, EvenVariableAlgebra.monomial_zero, sub_zero] at hdmon
-  have hmem : evenVariableMonomialRep 𝒜 dA f h0 i q ⟨b.coeff i, hξ⟩ - x.1 ∈
+  have hmem : evenVariableMonomialRep 𝒜 dA f h0 i q ⟨b.coeff i, hξ⟩ - x.val ∈
       (evenVariableFiltration 𝒜 dA f h0).pageRelations 1 (i : ℤ) ((2 * i + q : ℕ) : ℤ) := by
     refine Submodule.mem_sup_left ?_
     rw [mem_pageCycles_iff, map_sub, evenVariableToCoeff_monomialRep]
@@ -791,10 +791,10 @@ omit [IsDifferentialGradedAlgebra (EvenVariableAlgebra.grade 𝒜 2)
 public theorem signRingHom_mul_mem_coefficientCycles (hf_grade : f ∈ 𝒜 1) (hf_cycle : dA f = 0)
     (q : ℕ) (ξ : ↥(coefficientCycles 𝒜 dA h0 q)) :
     signRingHom 𝒜 1 (ξ : A) * f ∈ coefficientCycles 𝒜 dA h0 (q + 1) := by
-  rw [signRingHom_mul_eq_smul 𝒜 f q ξ.2.1]
-  refine ⟨Submodule.smul_mem _ _ (SetLike.mul_mem_graded ξ.2.1 hf_grade), ?_⟩
-  rw [map_smul, IsDifferentialGradedAlgebra.leibniz (𝒜 := 𝒜) (d := dA) ξ.2.1 hf_grade,
-    ξ.2.2, hf_cycle]
+  rw [signRingHom_mul_eq_smul 𝒜 f q ξ.property.1]
+  refine ⟨Submodule.smul_mem _ _ (SetLike.mul_mem_graded ξ.property.1 hf_grade), ?_⟩
+  rw [map_smul, IsDifferentialGradedAlgebra.leibniz (𝒜 := 𝒜) (d := dA) ξ.property.1 hf_grade,
+    ξ.property.2, hf_cycle]
   simp
 
 /-- **The first differential of the spectral sequence is multiplication by `f`, with the Koszul
@@ -823,7 +823,7 @@ public theorem evenVariablePageOneRep_d (hf_grade : f ∈ 𝒜 1) (hf_cycle : dA
         (show (-((2 * i + (q + 1) : ℕ) : ℤ)) = -((2 * (i + 1) + q : ℕ) : ℤ) + 1
           by push_cast; ring),
       evenVariableToCoeff_monomialRep, evenVariableToCoeff_monomialRep,
-      evenPolynomialDifferential_monomial, ξ.2.2]
+      evenPolynomialDifferential_monomial, ξ.property.2]
     simp
   have key := evenVariableFiltrationData_differential 𝒜 dA f h0 1 le_rfl
     ((i + 1 : ℕ) : ℤ) ((2 * (i + 1) + q : ℕ) : ℤ) (i : ℤ) ((2 * i + (q + 1) : ℕ) : ℤ)
@@ -912,7 +912,7 @@ public theorem evenVariableSpectralSequence_degree_two (hf_grade : f ∈ 𝒜 1)
   refine ⟨fun i q => ⟨evenVariablePageOneEquiv 𝒜 dA f h0 i q, fun ξ => ?_⟩,
     filtrationBidegree_evenVariable,
     fun i q ξ => ⟨evenVariablePageOneRep_d 𝒜 dA f h0 hf_grade hf_cycle i q ξ,
-      signRingHom_mul_eq_smul 𝒜 f q ξ.2.1⟩,
+      signRingHom_mul_eq_smul 𝒜 f q ξ.property.1⟩,
     evenVariableFiltrationData_converges 𝒜 dA f h0,
     TorFiltrationData.abutsTo_homology (evenVariableFiltrationData 𝒜 dA f h0)
       (evenVariableFiltrationData_converges 𝒜 dA f h0),

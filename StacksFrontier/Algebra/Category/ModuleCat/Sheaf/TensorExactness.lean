@@ -120,16 +120,6 @@ namespace Stacks
 
 variable {C : Type u} [Category.{v} C]
 
-/-- A morphism such that precomposition with it is bijective on morphisms into every object
-is an isomorphism. -/
-lemma isIso_of_bijective_precomp {D : Type*} [Category D] {X Y : D} (u : X ⟶ Y)
-    (h : ∀ Z : D, Function.Bijective (fun (ψ : Y ⟶ Z) ↦ u ≫ ψ)) : IsIso u := by
-  obtain ⟨v, hv⟩ := (h X).2 (𝟙 X)
-  refine ⟨v, hv, (h Y).1 ?_⟩
-  change u ≫ v ≫ u = u ≫ 𝟙 Y
-  rw [← Category.assoc, show u ≫ v = 𝟙 X from hv, Category.id_comp, Category.comp_id]
-
-
 variable {O : Cᵒᵖ ⥤ CommRingCat.{w}}
 
 /-- The restriction map on the objectwise tensor product of two presheaves of modules. -/
@@ -412,7 +402,7 @@ private lemma isIso_sheafification_map_of_bijective_precomp {J : GrothendieckTop
       (φ : Q ⟶ ((_root_.SheafOfModules.forget R ⋙ PresheafOfModules.restrictScalars α₀).obj F)) ↦
         u ≫ φ)) :
     IsIso ((PresheafOfModules.sheafification (R := R) α₀).map u) := by
-  apply isIso_of_bijective_precomp
+  apply isIso_of_coyoneda_map_bijective
   intro F
   exact bijective_of_equiv_comp _ _ _ _
     ((PresheafOfModules.sheafificationAdjunction (R := R) α₀).homEquiv_naturality_left u) (h F)
@@ -620,8 +610,8 @@ theorem sheafTensorRight_shortExact_of_flat_factor
   have : PreservesFiniteColimits
       ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, v, w, z, z} O).flip.obj G) := hflat.2
   let : ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, v, w, z, z} O).flip.obj G).Additive :=
-    (additiveFunctor_iff _).1 (rightExactFunctor_le_additiveFunctor _ _ _
-      ((rightExactFunctor_iff _).2 hflat.2))
+    (additiveFunctor_iff _).1 (preservesFiniteColimits_le_additiveFunctor _ _ _
+      ((ObjectProperty.preservesFiniteColimits_iff _).2 hflat.2))
   exact ⟨(S.map ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, v, w, z, z} O).flip.obj G)).zero,
     hS.map_of_exact ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, v, w, z, z} O).flip.obj G)⟩
 

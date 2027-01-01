@@ -99,8 +99,8 @@ instance countableHomInto_isTriangulatedClosed₂ :
     have := h₁ n
     have := h₃ n
     let φ : (T.obj₂ ⟶ M⟦n⟧) → (T.obj₁ ⟶ M⟦n⟧) := fun f => T.mor₁ ≫ f
-    let s : Set.range φ → (T.obj₂ ⟶ M⟦n⟧) := fun x => x.2.choose
-    have hs : ∀ x, φ (s x) = x.1 := fun x => x.2.choose_spec
+    let s : Set.range φ → (T.obj₂ ⟶ M⟦n⟧) := fun x => x.property.choose
+    have hs : ∀ x, φ (s x) = x.val := fun x => x.property.choose_spec
     refine Function.Surjective.countable
       (f := fun p : Set.range φ × (T.obj₃ ⟶ M⟦n⟧) => s p.1 + T.mor₂ ≫ p.2) ?_
     intro f

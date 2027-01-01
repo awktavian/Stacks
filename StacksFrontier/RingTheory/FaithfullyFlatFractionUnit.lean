@@ -78,7 +78,7 @@ theorem exists_isUnit_eq_algebraMap_of_isUnit_of_faithfullyFlat
     ∃ a : A, IsUnit a ∧ c = algebraMap A K a := by
   obtain ⟨⟨x, b⟩, hxb⟩ := IsLocalization.surj (M := A⁰) (S := K) c
   -- The image of the nonzerodivisor `b` is a nonzerodivisor of `D`, by flatness.
-  have hbD : algebraMap A D (b : A) ∈ D⁰ := mem_nonZeroDivisors_algebraMap_of_flat b.2
+  have hbD : algebraMap A D (b : A) ∈ D⁰ := mem_nonZeroDivisors_algebraMap_of_flat b.property
   -- Reading the presentation `c · b = x` of `c` in `K'` gives `d · b = x` in `D`.
   have key : algebraMap A D (b : A) * d = algebraMap A D x := by
     refine IsFractionRing.injective D K' ?_
@@ -112,7 +112,7 @@ private theorem exists_ringHom_fractionRing_of_flat {K : Type*} (R D : Type*) [C
   have hu : ∀ y : R⁰,
       IsUnit (((algebraMap D (FractionRing D)).comp (algebraMap R D)) (y : R)) := fun y ↦
     IsLocalization.map_units (M := D⁰) (FractionRing D)
-      ⟨algebraMap R D (y : R), mem_nonZeroDivisors_algebraMap_of_flat y.2⟩
+      ⟨algebraMap R D (y : R), mem_nonZeroDivisors_algebraMap_of_flat y.property⟩
   exact ⟨IsLocalization.lift (M := R⁰) hu, fun a ↦ IsLocalization.lift_eq (M := R⁰) hu a⟩
 
 /-- **A total fraction which becomes a unit over an intermediate ring of a flat local algebra

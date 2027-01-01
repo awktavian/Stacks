@@ -69,7 +69,7 @@ theorem exists_isSeparableSolution_of_isNagataRing_of_eppTheorem
     [IsFractionRing A K] [IsFractionRing B L]
     [Algebra.EssFiniteType A B]
     (hNagata : IsNagataRing A ∨ IsNagataRing B)
-    (hsep : Algebra.IsSeparableExtension K L)
+    (hsep : Algebra.IsTranscendentalSeparable K L)
     (hEpp : Stacks.EliminateRamification.EppTheorem.{uA, uB, uK, uL})
     (hEppLocal : Stacks.EliminateRamification.EppTheorem.{uK, max uL uK, uK, max uL uK}) :
     ∃ (K₁ : Type uK) (_ : Field K₁) (_ : Algebra K K₁) (_ : Algebra A K₁)
@@ -97,7 +97,7 @@ theorem exists_isSeparableSolution_of_essFiniteType_of_eppTheorem_monomorphic
     [IsFractionRing A K] [IsFractionRing B L]
     [Algebra.EssFiniteType A B]
     (hNagata : IsNagataRing A ∨ IsNagataRing B)
-    (hsep : Algebra.IsSeparableExtension K L)
+    (hsep : Algebra.IsTranscendentalSeparable K L)
     (hMono : Stacks.EliminateRamification.EppTheorem.{max uA uB uK uL, max uA uB uK uL, max uA uB uK
       uL,
       max uA uB uK uL})
@@ -128,7 +128,7 @@ theorem exists_isSeparableSolution_of_essFiniteType
     [IsFractionRing A K] [IsFractionRing B L]
     [Algebra.EssFiniteType A B]
     (hNagata : IsNagataRing A ∨ IsNagataRing B)
-    (hsep : Algebra.IsSeparableExtension K L) :
+    (hsep : Algebra.IsTranscendentalSeparable K L) :
     ∃ (K₁ : Type uK) (_ : Field K₁) (_ : Algebra K K₁) (_ : Algebra A K₁)
       (_ : IsScalarTower A K K₁) (_ : Module.Finite K K₁),
       ∃ D₁ : IntegralClosureBaseChange.{uA, uB, uK, uL, uK,
@@ -159,7 +159,7 @@ theorem exists_isSeparableSolution_of_isEssentiallyOfFiniteType
     [IsFractionRing A K] [IsFractionRing B L]
     (hft : IsEssentiallyOfFiniteType A B (algebraMap A B))
     (hnagata : IsNagataRing A ∨ IsNagataRing B)
-    (hsep : Algebra.IsSeparableExtension K L)
+    (hsep : Algebra.IsTranscendentalSeparable K L)
     (hsolution :
       ∃ (K₂ : Type uE) (_ : Field K₂) (_ : Algebra K K₂) (_ : Algebra A K₂)
       (_ : IsScalarTower A K K₂) (_ : Module.Finite K K₂),

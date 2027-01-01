@@ -113,7 +113,7 @@ theorem dualPieceRestrict_injective (M : DifferentialGradedModule A) (n : ℤ) :
   by_cases hm : m = -n
   · have hy' : y ∈ M.grading (-n) := hm ▸ hy
     simpa only [dualPieceRestrict_apply] using DFunLike.congr_fun h ⟨y, hy'⟩
-  · rw [l.2 m hm y hy, l'.2 m hm y hy]
+  · rw [l.property m hm y hy, l'.property m hm y hy]
 
 /-- Extension of a character of `M^{-n}` to a character of `M`, by zero on the other graded
 pieces. -/
@@ -146,7 +146,7 @@ theorem dualPieceRestrict_surjective (M : DifferentialGradedModule A) (n : ℤ) 
   change extendChar M n μ (x : M.M) = μ x
   rw [extendChar_apply,
     show ((DirectSum.decompose M.grading (x : M.M)) (-n)) = x from
-      Subtype.ext (DirectSum.decompose_of_mem_same M.grading x.2)]
+      Subtype.ext (DirectSum.decompose_of_mem_same M.grading x.property)]
 
 /-- **The degree-`n` part of `M^∨` is the character module of `M^{-n}`**, for `M` a right
 differential graded module. This is the mirror image of
@@ -160,7 +160,7 @@ def dualPieceEquiv (M : DifferentialGradedModule A) (n : ℤ) :
 
 /-- A point of the graded dual `M^∨`, read as a character of `M`. -/
 def dualChar {M : DifferentialGradedModule A} (x : (dual M).M) : CharacterModule M.M :=
-  (show ↥(dualSub M) from x).1
+  (show ↥(dualSub M) from x).val
 
 /-- A point of the dual is determined by the character underlying it. -/
 theorem dualChar_injective {M : DifferentialGradedModule A} :
@@ -169,7 +169,7 @@ theorem dualChar_injective {M : DifferentialGradedModule A} :
 
 /-- The character underlying a point of the dual is a sum of homogeneous characters. -/
 theorem dualChar_mem {M : DifferentialGradedModule A} (x : (dual M).M) :
-    dualChar x ∈ dualCarrier M := (show ↥(dualSub M) from x).2
+    dualChar x ∈ dualCarrier M := (show ↥(dualSub M) from x).property
 
 /-- The character underlying the zero point of the dual is the zero character. -/
 @[simp] theorem dualChar_zero {M : DifferentialGradedModule A} :

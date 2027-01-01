@@ -121,7 +121,7 @@ theorem closedSection_obj (Q : DifferentialGradedModule.{t, a, m} A) (i : ℤ) (
 /-- Restriction of a closed section is restriction of the underlying section. -/
 theorem closedSection_map_val (Q : DifferentialGradedModule.{t, a, m} A) (i : ℤ) {U V : Cᵒᵖ}
     (r : U ⟶ V) (x : (closedSection Q i).obj U) :
-    ((closedSection Q i).map r x).1 = (Q.complex.X i).val.map r x.1 :=
+    ((closedSection Q i).map r x).val = (Q.complex.X i).val.map r x.val :=
   rfl
 
 /-- The sheaf of closed degree-`i` local sections is a sheaf. -/
@@ -153,7 +153,7 @@ noncomputable abbrev closedSectionι (Q : DifferentialGradedModule.{t, a, m} A) 
 /-- The inclusion of the closed sections sends a closed section to its underlying section. -/
 @[simp]
 theorem closedSectionι_app (Q : DifferentialGradedModule.{t, a, m} A) (i : ℤ) (U : Cᵒᵖ)
-    (x : (closedSection Q i).obj U) : (closedSectionι Q i).hom.app U x = x.1 :=
+    (x : (closedSection Q i).obj U) : (closedSectionι Q i).hom.app U x = x.val :=
   rfl
 
 /-- **The sheaf of closed degree-`i` sections is functorial in the module**: a morphism of right
@@ -162,22 +162,22 @@ closed section. -/
 noncomputable def closedSectionMap {Q Q' : DifferentialGradedModule.{t, a, m} A} (k : Q ⟶ Q')
     (i : ℤ) : closedSectionSheaf Q i ⟶ closedSectionSheaf Q' i :=
   ⟨{ app U := ↾fun x =>
-        ⟨(k.toHomologicalComplex.f i).val.app U x.1, by
-          refine (homSections_congr (k.toHomologicalComplex.comm i (i + 1)) U x.1).trans ?_
+        ⟨(k.toHomologicalComplex.f i).val.app U x.val, by
+          refine (homSections_congr (k.toHomologicalComplex.comm i (i + 1)) U x.val).trans ?_
           exact Eq.trans
-            (congrArg (fun z => (k.toHomologicalComplex.f (i + 1)).val.app U z) x.2)
+            (congrArg (fun z => (k.toHomologicalComplex.f (i + 1)).val.app U z) x.property)
             (map_zero ((k.toHomologicalComplex.f (i + 1)).val.app U).hom)⟩
      naturality {U V} r := by
        ext x
        exact Subtype.ext
-         (PresheafOfModules.naturality_apply (k.toHomologicalComplex.f i).val r x.1) }⟩
+         (PresheafOfModules.naturality_apply (k.toHomologicalComplex.f i).val r x.val) }⟩
 
 /-- The underlying section of the image of a closed section under `closedSectionMap k i` is the
 image of its underlying section under the degree-`i` component of `k`. -/
 @[simp]
 theorem closedSectionMap_app {Q Q' : DifferentialGradedModule.{t, a, m} A} (k : Q ⟶ Q') (i : ℤ)
     (U : Cᵒᵖ) (x : (closedSection Q i).obj U) :
-    ((closedSectionMap k i).hom.app U x).1 = (k.toHomologicalComplex.f i).val.app U x.1 :=
+    ((closedSectionMap k i).hom.app U x).val = (k.toHomologicalComplex.f i).val.app U x.val :=
   rfl
 
 /-- **The functoriality of the closed sections is compatible with the two inclusions.** -/

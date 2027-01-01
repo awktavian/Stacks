@@ -118,8 +118,8 @@ theorem isIso_cokernel_map_of_eqToHom {M M' N N' P P' Q Q' : C}
     (hpc : pc₀ = eqToHom e₁ ≫ pc ≫ eqToHom g₁.symm)
     (hpt : pt₀ = eqToHom e₀ ≫ pt ≫ eqToHom g₀.symm)
     (w₀ : dK₀ ≫ pt₀ = pc₀ ≫ dL₀) (w : dK ≫ pt = pc ≫ dL)
-    (h : IsIso (cokernel.map dK dL pc pt w)) :
-    IsIso (cokernel.map dK₀ dL₀ pc₀ pt₀ w₀) := by
+    (h : IsIso (cokernel.map dK dL pc pt w.symm)) :
+    IsIso (cokernel.map dK₀ dL₀ pc₀ pt₀ w₀.symm) := by
   subst e₁ e₀ g₁ g₀
   simp only [eqToHom_refl, Category.id_comp, Category.comp_id] at hdK hdL hpc hpt
   subst hdK hdL hpc hpt
@@ -233,14 +233,14 @@ two differentials into a degree is an isomorphism, then so is the map of opcycle
 degree: the opcycles are the cokernel of the differential, compatibly with the morphism of
 complexes. -/
 theorem isIso_opcyclesMap_of_isIso_cokernelMap (φ : K ⟶ L) (i j : ι) (hi : c.prev j = i)
-    (h : IsIso (cokernel.map (K.d i j) (L.d i j) (φ.f i) (φ.f j) (φ.comm i j).symm)) :
+    (h : IsIso (cokernel.map (K.d i j) (L.d i j) (φ.f i) (φ.f j) (φ.comm i j))) :
     IsIso (opcyclesMap φ j) := by
   have := isIso_descOpcycles_pOpcycles K i j hi
   have := isIso_descOpcycles_pOpcycles L i j hi
   have hsq : opcyclesMap φ j ≫
         L.descOpcycles (cokernel.π (L.d i j)) i hi (cokernel.condition (L.d i j)) =
       K.descOpcycles (cokernel.π (K.d i j)) i hi (cokernel.condition (K.d i j)) ≫
-        cokernel.map (K.d i j) (L.d i j) (φ.f i) (φ.f j) (φ.comm i j).symm := by
+        cokernel.map (K.d i j) (L.d i j) (φ.f i) (φ.f j) (φ.comm i j) := by
     rw [← cancel_epi (K.pOpcycles j)]
     simp
   have : IsIso (opcyclesMap φ j ≫
@@ -389,7 +389,7 @@ theorem quasiIso_of_isZero_X_of_isIso_kernel_cokernel (φ : K ⟶ L)
     (hker : IsIso (kernel.map (K.d (-1) 0) (L.d (-1) 0) (φ.f (-1)) (φ.f 0)
       (φ.comm (-1) 0).symm))
     (hcoker : IsIso (cokernel.map (K.d (-1) 0) (L.d (-1) 0) (φ.f (-1)) (φ.f 0)
-      (φ.comm (-1) 0).symm)) :
+      (φ.comm (-1) 0))) :
     QuasiIso φ := by
   exact quasiIso_of_isZero_X_of_isIso_cyclesMap_opcyclesMap φ hK hL
     (HomologicalComplex.isIso_cyclesMap_of_isIso_kernelMap φ (-1) 0 (by simp [CochainComplex.next])

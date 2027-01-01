@@ -102,13 +102,13 @@ lemma Module.Flat.rTensor_subtype_injective_of_inf_eq_bot {R : Type*} [CommRing 
     ext
     change (a : R) • ((x : ↥J) : R) = 0
     have : (a : R) • ((x : ↥J) : R) ∈ I₁ ⊓ I₂ :=
-      ⟨Ideal.mul_mem_left _ _ x.2, Ideal.mul_mem_right _ _ a.2⟩
+      ⟨Ideal.mul_mem_left _ _ x.property, Ideal.mul_mem_right _ _ a.property⟩
     simpa [hcap] using this
   let f₂ : ↥P →ₗ[R] (R ⧸ I₂) := (Algebra.linearMap R (R ⧸ I₂)).comp (J.subtype.comp P.subtype)
   have hf₂inj : Function.Injective f₂ := by
     rw [injective_iff_map_eq_zero]
     intro x hx
-    have : ((x : ↥J) : R) ∈ I₁ ⊓ I₂ := ⟨x.2, Ideal.Quotient.eq_zero_iff_mem.mp hx⟩
+    have : ((x : ↥J) : R) ∈ I₁ ⊓ I₂ := ⟨x.property, Ideal.Quotient.eq_zero_iff_mem.mp hx⟩
     rw [hcap] at this
     exact Subtype.ext (Subtype.ext this)
   let ψ : ↥J →ₗ[R] (R ⧸ I₁) := (Algebra.linearMap R (R ⧸ I₁)).comp J.subtype
@@ -123,7 +123,7 @@ lemma Module.Flat.rTensor_subtype_injective_of_inf_eq_bot {R : Type*} [CommRing 
     change (a : R) • (P.mkQ y) = 0
     rw [← map_smul, Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero]
     change ((a : R) • (y : R)) ∈ I₁
-    exact Ideal.mul_mem_right _ _ a.2
+    exact Ideal.mul_mem_right _ _ a.property
   refine (injective_iff_map_eq_zero _).2 fun ξ hξ => ?_
   have hstepa : LinearMap.rTensor M P.mkQ ξ = 0 := by
     apply Module.Flat.rTensor_injective_of_isTorsionBySet I₁ h₁ hann1 νmap

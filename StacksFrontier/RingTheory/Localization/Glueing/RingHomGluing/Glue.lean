@@ -121,13 +121,13 @@ theorem isIPowerTorsion_ker_gluePsi (hm : Pairwise fun i j ↦ m i ≠ m j)
       (LinearMap.ker (gluePsi.{u, v, w} m x (T := T)).hom)
       ((⨅ j, m j).map (algebraMap A (∀ i, Localization.AtPrime (m i)))) := by
   intro z
-  have hz : gluedLinearMap m T (glueRid.{u, v, w} m z.1) = 0 :=
-    (gluePsi_apply.{u, v, w} m x z.1).symm.trans (LinearMap.mem_ker.1 z.2)
-  obtain ⟨n, hn, hz'⟩ := isIPowerTorsion_ker m ev hm hev hker ⟨glueRid.{u, v, w} m z.1, hz⟩
+  have hz : gluedLinearMap m T (glueRid.{u, v, w} m z.val) = 0 :=
+    (gluePsi_apply.{u, v, w} m x z.val).symm.trans (LinearMap.mem_ker.1 z.property)
+  obtain ⟨n, hn, hz'⟩ := isIPowerTorsion_ker m ev hm hev hker ⟨glueRid.{u, v, w} m z.val, hz⟩
   refine ⟨n, hn, fun a ha ↦ ?_⟩
-  have h1 : a • glueRid.{u, v, w} m z.1 = 0 := congrArg Subtype.val (hz' a ha)
-  have key : a • z.1 = 0 := (glueRid.{u, v, w} m).injective
-    ((map_smul (glueRid.{u, v, w} m) a z.1).trans (h1.trans (map_zero _).symm))
+  have h1 : a • glueRid.{u, v, w} m z.val = 0 := congrArg Subtype.val (hz' a ha)
+  have key : a • z.val = 0 := (glueRid.{u, v, w} m).injective
+    ((map_smul (glueRid.{u, v, w} m) a z.val).trans (h1.trans (map_zero _).symm))
   exact Subtype.ext key
 
 /-- The cokernel of the structure map is `I A'`-power torsion. -/
@@ -192,7 +192,7 @@ theorem exists_baseChange_equiv_glueTarget (hx : Ideal.span (Set.range x) = ⨅ 
     ∃ e : TensorProduct A (∀ i, Localization.AtPrime (m i))
         (glueSections.{u, v, w} m x hψ) ≃ₗ[∀ i, Localization.AtPrime (m i)] T,
       ∀ (s : ∀ i, Localization.AtPrime (m i)) (y : glueSections.{u, v, w} m x hψ),
-        e (s ⊗ₜ[A] y) = s • (y.1.1 : T) := by
+        e (s ⊗ₜ[A] y) = s • (y.val.1 : T) := by
   have hflat : Module.Flat A (∀ i, Localization.AtPrime (m i)) :=
     flat_pi_localizationAtPrime m
   have hq : Function.Bijective (Ideal.quotientMap

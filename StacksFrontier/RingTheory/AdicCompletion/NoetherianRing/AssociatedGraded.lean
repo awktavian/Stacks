@@ -281,7 +281,7 @@ lemma mulA_lof (S : Type*) [CommRing S] (J : Ideal S) (t : ℕ) (a : Fin t → S
 lemma grShift_grMk (S : Type*) [CommRing S] (J : Ideal S) (n m : ℕ) (b : S) (hb : b ∈ J ^ n)
     (z : (J ^ m : Ideal S)) :
     grShift S J n b hb m (grMk S J m z) = grMk S J (m + n) ⟨b * z, by
-      rw [pow_add, mul_comm (J ^ m) (J ^ n)]; exact Ideal.mul_mem_mul hb z.2⟩ := by
+      rw [pow_add, mul_comm (J ^ m) (J ^ n)]; exact Ideal.mul_mem_mul hb z.property⟩ := by
   unfold grShift grMk grMulMap; rfl
 
 /-- The degree-`+1` shift maps for two elements `b, c ∈ J^1` commute on each piece:
@@ -348,7 +348,7 @@ lemma mulA'_commute (S : Type*) [CommRing S] (J : Ideal S) (t : ℕ) (a : Fin t 
     (ha : J = Ideal.span (Set.range a)) (i j : Fin t) :
     Commute (mulA' S J t a ha i) (mulA' S J t a ha j) := by
   refine LinearMap.ext fun x => ?_
-  simpa only [Module.End.mul_apply, mulA'_apply, LinearMap.comp_apply] using
+  simpa only [mul_apply_eq_comp, mulA'_apply, LinearMap.comp_apply] using
     LinearMap.ext_iff.mp (mulA_comp_comm S J t a ha i j) x
 
 /-- The pairwise-commuting condition for `fun i => (mulA' i)^(μ i)` over `Fin t`. -/

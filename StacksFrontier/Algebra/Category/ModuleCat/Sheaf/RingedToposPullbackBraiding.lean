@@ -40,7 +40,7 @@ and `Stacks.SheafOfModules.TensorSheafification.structureSheaf A hA` of a sheaf 
 underlying presheaf. The second pair agrees only at default transparency, so the reductions are
 `congrArg`/`Eq.trans` chains rather than `rw`.
 
-`X : RingedTopos.{v, u, w}` and `Y : RingedTopos.{v', u', w'}` have independent sites and
+`X : RingedSite.{u, v, w}` and `Y : RingedSite.{u', v', w'}` have independent sites and
 coefficient universes. Under the local instances
 `Stacks.SheafOfModules.Strict.monoidalUnderlyingRingSheaf` and
 `Stacks.SheafOfModules.Strict.braidedUnderlyingRingSheaf`, the monoidal product is the tensor
@@ -116,7 +116,7 @@ section Coherence
 
 open Stacks.SheafOfModules Stacks.PresheafOfModules.ChangeOfRings
 
-variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
+variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w'}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w'})]
@@ -143,6 +143,7 @@ theorem canonicalPairing_braiding (F G : _root_.SheafOfModules.{w'} (Tensor.ring
             (pairingApp_swap (canonicalPairing (Tensor.ringSheaf Y.O).property G F)
               U a b).symm)))
 
+omit [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}] in
 /-- **The canonical pairing of two inverse images is compatible with the symmetry constraint of
 Tag 01CA.** This is `canonicalPairing_braiding` after `f⁻¹`. -/
 theorem invImageCanonicalPairing_braiding
@@ -181,10 +182,10 @@ theorem step123_pullbackMap_braiding_comparison_comp
     (N : _root_.SheafOfModules.{w} (Tensor.ringSheaf X.O))
     (v : f.pullbackModules.obj (G ⊗ F) ⟶ N) :
     (pullbackTensorStep3 f F G N (pullbackTensorStep2 f F G N
-        (pullbackTensorStep1 f F G N (f.pullbackModules.map (β_ F G).hom ≫ v)))).1 =
+        (pullbackTensorStep1 f F G N (f.pullbackModules.map (β_ F G).hom ≫ v)))).val =
       prod.lift prod.snd prod.fst ≫
         (pullbackTensorStep3 f G F N (pullbackTensorStep2 f G F N
-          (pullbackTensorStep1 f G F N v))).1 := by
+          (pullbackTensorStep1 f G F N v))).val := by
   have hnat : (structureAdjunction f).unit.app
           ((inverseImageModules f.toToposHom (Tensor.ringSheaf Y.O)).obj (F ⊗ G)) ≫
         (_root_.SheafOfModules.restrictScalars f.fSharpInverseImage).map
@@ -220,8 +221,8 @@ private lemma step123_comparison_comp
     (N : _root_.SheafOfModules.{w} (Tensor.ringSheaf X.O))
     (k : f.pullbackModules.obj F ⊗ f.pullbackModules.obj G ⟶ N) :
     (pullbackTensorStep3 f F G N (pullbackTensorStep2 f F G N
-        (pullbackTensorStep1 f F G N (pullbackTensorComparison f F G ≫ k)))).1 =
-      (invChainPairing f F G N k).1 :=
+        (pullbackTensorStep1 f F G N (pullbackTensorComparison f F G ≫ k)))).val =
+      (invChainPairing f F G N k).val :=
   congrArg Subtype.val
     ((congrArg (pullbackTensorStep3 f F G N)
         ((congrArg (pullbackTensorStep2 f F G N)
@@ -238,9 +239,9 @@ private lemma eq_of_step123_eq
     (N : _root_.SheafOfModules.{w} (Tensor.ringSheaf X.O))
     {u u' : f.pullbackModules.obj (F ⊗ G) ⟶ N}
     (h : (pullbackTensorStep3 f F G N (pullbackTensorStep2 f F G N
-          (pullbackTensorStep1 f F G N u))).1 =
+          (pullbackTensorStep1 f F G N u))).val =
         (pullbackTensorStep3 f F G N (pullbackTensorStep2 f F G N
-          (pullbackTensorStep1 f F G N u'))).1) :
+          (pullbackTensorStep1 f F G N u'))).val) :
     u = u' :=
   (pullbackTensorStep1 f F G N).injective
     ((pullbackTensorStep2 f F G N).injective
@@ -253,13 +254,13 @@ to.** Both sides carry a pair `(a, b)` of local sections to the exchanged local 
 theorem residual_braiding (F G : _root_.SheafOfModules.{w'} (Tensor.ringSheaf Y.O)) :
     prod.lift prod.snd prod.fst ≫
         (invChainPairing f G F
-          (f.pullbackModules.obj G ⊗ f.pullbackModules.obj F) (𝟙 _)).1 =
+          (f.pullbackModules.obj G ⊗ f.pullbackModules.obj F) (𝟙 _)).val =
       (invChainPairing f F G (f.pullbackModules.obj G ⊗ f.pullbackModules.obj F)
-        (β_ (f.pullbackModules.obj F) (f.pullbackModules.obj G)).hom).1 := by
+        (β_ (f.pullbackModules.obj F) (f.pullbackModules.obj G)).hom).val := by
   refine pairing_ext (inverseImageRingSheaf f.toToposHom (Tensor.ringSheaf Y.O))
     fun U a b ↦ ?_
   refine Eq.trans (pairingApp_swap (invChainPairing f G F
-    (f.pullbackModules.obj G ⊗ f.pullbackModules.obj F) (𝟙 _)).1 U a b) ?_
+    (f.pullbackModules.obj G ⊗ f.pullbackModules.obj F) (𝟙 _)).val U a b) ?_
   refine Eq.trans (pairingApp_invChainPairing f G F
     (f.pullbackModules.obj G ⊗ f.pullbackModules.obj F) (𝟙 _) U b a) ?_
   refine Eq.trans (idHomValApp
@@ -287,7 +288,7 @@ theorem braiding (F G : _root_.SheafOfModules.{w'} (Tensor.ringSheaf Y.O)) :
           (f.pullbackModules.obj G ⊗ f.pullbackModules.obj F)
           (pullbackTensorStep2 f G F (f.pullbackModules.obj G ⊗ f.pullbackModules.obj F)
             (pullbackTensorStep1 f G F
-              (f.pullbackModules.obj G ⊗ f.pullbackModules.obj F) y))).1)
+              (f.pullbackModules.obj G ⊗ f.pullbackModules.obj F) y))).val)
         (Category.comp_id (pullbackTensorComparison f G F)).symm).trans
       (step123_comparison_comp f G F
         (f.pullbackModules.obj G ⊗ f.pullbackModules.obj F) (𝟙 _)))) ?_

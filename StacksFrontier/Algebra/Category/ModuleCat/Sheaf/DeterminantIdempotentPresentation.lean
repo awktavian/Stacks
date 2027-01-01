@@ -171,9 +171,9 @@ theorem exists_isFinite_presentation_determinant_of_idempotents {ι : Type w} [F
   refine Stacks.SheafOfModules.exists_isFinite_presentation_sigma_of_isZero_of_retract_free
     (G := fun n : ℕ => (B.exteriorAnnihilator n).toSheafOfModules) (fun n : ℕ => n ∈ s) hz
     (T := ULift.{w} {n : ℕ // n ∈ s}) (Equiv.ulift.{w} (α := {n : ℕ // n ∈ s}))
-    (fun t => (Set.powersetCard ι (Equiv.ulift.{w} t).1))
-    fun t => retract_exteriorAnnihilator_free B (f (Equiv.ulift.{w} t).1)
-      (Equiv.ulift.{w} t).1 B' ρ (hmem _) (hself _)
+    (fun t => (Set.powersetCard ι (Equiv.ulift.{w} t).val))
+    fun t => retract_exteriorAnnihilator_free B (f (Equiv.ulift.{w} t).val)
+      (Equiv.ulift.{w} t).val B' ρ (hmem _) (hself _)
 
 /-- **The determinant of `F` restricted to `U` has a finite presentation**, given a package `B` for
 `F|_U` on the slice site, `F|_U` as a retract of a finite free sheaf of modules, and scalars as in

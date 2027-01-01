@@ -105,7 +105,7 @@ def degreeZeroComponentForgetLinearEquiv (M : DifferentialGradedModule (degreeZe
       intro B N s y
       rw [show MulOpposite.op (algebraMap R B.A s) = algebraMap R B.Aᵐᵒᵖ s from rfl,
         IsScalarTower.algebraMap_smul B.Aᵐᵒᵖ s y]
-    exact key (degreeZero R R) M r x.1)
+    exact key (degreeZero R R) M r x.val)
 
 /-- **Over the base ring the two underlying complexes agree.** The complex of homogeneous
 components of a differential graded module over `R` placed in degree zero is its underlying

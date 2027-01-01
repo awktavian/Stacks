@@ -367,23 +367,23 @@ public def transportCotangentEquiv :
       simp only [LinearMap.coe_comp, Function.comp_apply, LinearMap.id_coe, id_eq,
         Algebra.Extension.Cotangent.map_mk]
       exact congrArg Algebra.Extension.Cotangent.mk (Subtype.ext
-        ((completedPolynomialEquiv ha hb P.variableCount).apply_symm_apply z.1)))
+        ((completedPolynomialEquiv ha hb P.variableCount).apply_symm_apply z.val)))
     (by
       refine LinearMap.ext fun y ↦ ?_
       obtain ⟨z, rfl⟩ := Algebra.Extension.Cotangent.mk_surjective y
       simp only [LinearMap.coe_comp, Function.comp_apply, LinearMap.id_coe, id_eq,
         Algebra.Extension.Cotangent.map_mk]
       exact congrArg Algebra.Extension.Cotangent.mk (Subtype.ext
-        ((completedPolynomialEquiv ha hb P.variableCount).symm_apply_apply z.1)))
+        ((completedPolynomialEquiv ha hb P.variableCount).symm_apply_apply z.val)))
 
 /-- The cotangent isomorphism sends the class of `z` to the class of its image under the
 comparison isomorphism. -/
 @[simp]
 public theorem transportCotangentEquiv_mk (z : (transport pI pJ P ha hb).extension.ker)
-    (hz : completedPolynomialEquiv ha hb P.variableCount z.1 ∈ P.extension.ker) :
+    (hz : completedPolynomialEquiv ha hb P.variableCount z.val ∈ P.extension.ker) :
     transportCotangentEquiv pI pJ P ha hb (Algebra.Extension.Cotangent.mk z) =
       Algebra.Extension.Cotangent.mk
-        ⟨completedPolynomialEquiv ha hb P.variableCount z.1, hz⟩ :=
+        ⟨completedPolynomialEquiv ha hb P.variableCount z.val, hz⟩ :=
   Algebra.Extension.Cotangent.map_mk (transportExtensionHom pI pJ P ha hb) z
 
 end
@@ -438,7 +438,7 @@ public theorem transport_differential (y : (transport pI pJ P ha hb).extension.C
       (transport pI pJ P ha hb)).differential_mk]
   funext i
   exact (congrArg (fun w ↦ P.toAlgHom w)
-      (completedPolynomialEquiv_partialDeriv pI pJ P ha hb i z.1).symm).trans
+      (completedPolynomialEquiv_partialDeriv pI pJ P ha hb i z.val).symm).trans
     (transport_toAlgHom_apply pI pJ P ha hb _).symm
 
 /-- **Stacks Project, Remark 0GBX.** The completed naive cotangent complexes attached to a

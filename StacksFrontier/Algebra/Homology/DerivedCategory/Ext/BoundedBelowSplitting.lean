@@ -87,7 +87,7 @@ theorem exists_hom_singleFunctor_isIso_homologyMap
   let K := (TStructure.t.truncLE i).obj M
   obtain ⟨e⟩ := nonempty_iso_biproduct_singleFunctor_obj_homology_of_forall_ext_two_eq_zero
     K b i h
-  let X := fun k : Finset.Icc b i => (singleFunctor C k.1).obj ((homologyFunctor C k.1).obj K)
+  let X := fun k : Finset.Icc b i => (singleFunctor C k.val).obj ((homologyFunctor C k.val).obj K)
   let j : Finset.Icc b i := ⟨i, Finset.mem_Icc.mpr ⟨hbi, le_rfl⟩⟩
   refine ⟨biproduct.ι X j ≫ e.inv ≫ (TStructure.t.truncLEι i).app M, ?_⟩
   have h₁ : IsIso ((homologyFunctor C i).map (biproduct.ι X j)) :=

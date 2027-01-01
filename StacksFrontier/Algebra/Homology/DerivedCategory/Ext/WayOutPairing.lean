@@ -107,10 +107,10 @@ theorem exists_extend_zmodPow {p m : ℕ} [Fact p.Prime] {E : Type*} [AddCommGro
         rw [← ZMod.natCast_zmod_val c, Nat.cast_smul_eq_nsmul]
         exact H.nsmul_mem hx _ }
   let φ' : Hs →ₗ[ZMod (p ^ m)] ZMod (p ^ m) := (φ.comp (AddMonoidHom.mk' (fun x : Hs =>
-    (⟨x.1, x.2⟩ : H)) (fun _ _ => rfl))).toZModLinearMap (p ^ m)
+    (⟨x.val, x.property⟩ : H)) (fun _ _ => rfl))).toZModLinearMap (p ^ m)
   obtain ⟨ψ, hψ⟩ := Module.Baer.extension_property Stacks.ZModPrimePower.baer_self Hs.subtype
     Hs.injective_subtype φ'
-  exact ⟨ψ.toAddMonoidHom, fun x => LinearMap.congr_fun hψ (⟨x.1, x.2⟩ : Hs)⟩
+  exact ⟨ψ.toAddMonoidHom, fun x => LinearMap.congr_fun hψ (⟨x.val, x.property⟩ : Hs)⟩
 
 section Iso
 

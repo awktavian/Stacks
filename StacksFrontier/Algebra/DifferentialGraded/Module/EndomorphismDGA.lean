@@ -109,7 +109,7 @@ theorem endomorphismAlgebraHom_d (n : ℤ) (a : (endomorphismDGA B Q).grading n)
 theorem endomorphismAlgebraHom_mul (m n k : ℤ) (h : m + n = k)
     (a : (endomorphismDGA B Q).grading m) (b : (endomorphismDGA B Q).grading n) :
     ∃ c : (endomorphismDGA B Q).grading k,
-      c.1 = a.1 * b.1 ∧
+      c.val = a.val * b.val ∧
         endomorphismAlgebraHom B Q k c =
           homogeneousMapComp B h (endomorphismAlgebraHom B Q m a)
             (endomorphismAlgebraHom B Q n b) :=
@@ -118,7 +118,7 @@ theorem endomorphismAlgebraHom_mul (m n k : ℤ) (h : m + n = k)
 /-- **The unit of `End(Q)` is the identity of `Q`.** -/
 theorem endomorphismAlgebraHom_one :
     ∃ e : (endomorphismDGA B Q).grading 0,
-      e.1 = 1 ∧ endomorphismAlgebraHom B Q 0 e = homogeneousMapId B Q :=
+      e.val = 1 ∧ endomorphismAlgebraHom B Q 0 e = homogeneousMapId B Q :=
   (endomorphismRepresentation B Q).algebra_one
 
 /-- The functor of differential graded categories `Hom(Q, -)`, from the right differential graded
@@ -148,7 +148,7 @@ theorem endomorphismHomModuleHom_action (N : DifferentialGradedModule.{u, v, w} 
     (m n k : ℤ) (h : m + n = k) (a : ((endomorphismHomDGFunctor B Q).obj N).grading m)
     (b : (endomorphismDGA B Q).grading n) :
     ∃ c : ((endomorphismHomDGFunctor B Q).obj N).grading k,
-      c.1 = MulOpposite.op b.1 • a.1 ∧
+      c.val = MulOpposite.op b.val • a.val ∧
         endomorphismHomModuleHom B Q N k c =
           homogeneousMapComp B h (endomorphismHomModuleHom B Q N m a)
             (endomorphismAlgebraHom B Q n b) :=
@@ -161,7 +161,7 @@ category, followed by the functor of Tag 09LE. -/
 def endomorphismHomFunctor :
     DifferentialGradedModule.{u, v, w} B ⥤
       DifferentialGradedModule.{u, w, w} (endomorphismDGA B Q) :=
-  (dgCategoryCompEquivalence.{u, v, w} B).1.inverse ⋙
+  (dgCategoryCompEquivalence.{u, v, w} B).val.inverse ⋙
     (endomorphismRepresentation B Q).complexesFunctor
 
 /-- The induced functor on homotopy classes, `Hom(Q, -) : K(B, d) ⥤ K(End(Q), d)`: the comparison

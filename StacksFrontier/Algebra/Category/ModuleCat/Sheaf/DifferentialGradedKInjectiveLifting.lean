@@ -612,26 +612,27 @@ theorem exists_acyclic_monomorphisms_isKInjective_gradedInjective_iff
   refine ⟨ULift.{max u v w + 1} T ⊕
       {N : DifferentialGradedModule.{u, v, max u v w} A //
         N.complex.Acyclic ∧ ¬ IsZero N.complex},
-    Sum.elim (fun s => Mt s.down) (fun s => s.1),
-    Sum.elim (fun s => Mt' s.down) (fun s => cone (𝟙 s.1)),
+    Sum.elim (fun s => Mt s.down) (fun s => s.val),
+    Sum.elim (fun s => Mt' s.down) (fun s => cone (𝟙 s.val)),
     fun r => match r with
       | Sum.inl s => jt s.down
-      | Sum.inr s => (conePackage (𝟙 s.1)).inclusion,
+      | Sum.inr s => (conePackage (𝟙 s.val)).inclusion,
     ?_, ?_, ?_, ?_⟩
   · rintro (s | s)
-    exacts [hjt s.down, mono_cone_inclusion (𝟙 s.1)]
+    exacts [hjt s.down, mono_cone_inclusion (𝟙 s.val)]
   · rintro (s | s)
-    exacts [hMt s.down, s.2.1]
+    exacts [hMt s.down, s.property.1]
   · rintro (s | s)
-    exacts [hMt' s.down, (acyclic_cone_iff_quasiIso _ (𝟙 s.1)).2
-      (show QuasiIso (𝟙 (s.1).complex) from inferInstance)]
+    exacts [hMt' s.down, (acyclic_cone_iff_quasiIso _ (𝟙 s.val)).2
+      (show QuasiIso (𝟙 (s.val).complex) from inferInstance)]
   · intro I
     constructor
     · rintro ⟨hK, hG⟩ (s | s) f
       · have := hjt s.down
         exact exists_extension_of_acyclic_of_mono hK hG (jt s.down) (hMt s.down) f
-      · have := mono_cone_inclusion (𝟙 s.1)
-        exact exists_extension_of_acyclic_of_mono hK hG (conePackage (𝟙 s.1)).inclusion s.2.1 f
+      · have := mono_cone_inclusion (𝟙 s.val)
+        exact exists_extension_of_acyclic_of_mono hK hG (conePackage (𝟙 s.val)).inclusion
+            s.property.1 f
     · intro hall
       refine ⟨?_, (hT I).mpr fun s f => hall (Sum.inl ⟨s⟩) f⟩
       intro N hN

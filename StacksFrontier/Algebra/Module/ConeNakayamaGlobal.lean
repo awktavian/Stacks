@@ -113,7 +113,8 @@ theorem exists_lift_of_surjZero (m : Ideal R) [m.IsPrime]
   rw [IsLocalizedModule.mk'_eq_mk'_iff] at hcw'
   obtain ⟨s₂, hs₂⟩ := hcw'
   simp only [one_smul, Submonoid.smul_def] at hs₂ hs₁
-  refine ⟨((s₁ * s₂ * s : m.primeCompl) : R), (s₁ * s₂ * s).2, ((s₁ * s₂ : m.primeCompl) : R) • x,
+  refine ⟨((s₁ * s₂ * s : m.primeCompl) : R), (s₁ * s₂ * s).property,
+      ((s₁ * s₂ : m.primeCompl) : R) • x,
     ?_, ?_⟩
   · rw [map_smul, Submonoid.coe_mul, mul_comm, mul_smul, hs₁, smul_zero]
   · rw [map_smul, Submonoid.coe_mul, mul_smul, ← hs₂, Submonoid.coe_mul, ← mul_smul, ← mul_smul,
@@ -185,7 +186,7 @@ theorem ker_d₀_eq_bot [IsDomain R] [Module.Flat R C₀] [Module.Flat R C₁]
   rw [IsLocalizedModule.mk'_eq_zero'] at h0
   obtain ⟨s, hs⟩ := h0
   have hs0 : (s : R) ∈ nonZeroDivisors R :=
-    mem_nonZeroDivisors_of_ne_zero fun h => s.2 (h ▸ m.zero_mem)
+    mem_nonZeroDivisors_of_ne_zero fun h => s.property (h ▸ m.zero_mem)
   exact (Module.Flat.isSMulRegular_of_nonZeroDivisors hs0).right_eq_zero_of_smul hs
 
 end Stacks.ConeNakayama

@@ -79,34 +79,34 @@ theorem homPresentationShiftIso_naturality (h : P ⟶ P') (k : ℤ) :
       (homPresentationShiftIso A B N L P k).hom ≫
         (homModuleFunctor A B N L).map ((shiftFunctor B k).map h) := by
   refine Hom.ext_of_grading fun n f => ?_
-  set f' : (homModulePresentation A B N L P).module.grading (n + k) := ⟨f.1, f.property⟩ with hf'
+  set f' : (homModulePresentation A B N L P).module.grading (n + k) := ⟨f.val, f.property⟩ with hf'
   set Wh := (homModuleFunctor A B N L).map h with hWh
   set Wsh := (homModuleFunctor A B N L).map ((shiftFunctor B k).map h) with hWsh
   set φ := (homPresentationShiftIso A B N L P k).hom with hφ
   set φ' := (homPresentationShiftIso A B N L P' k).hom with hφ'
-  have hmemL : φ'.toFun (Wh.toFun f.1) ∈
+  have hmemL : φ'.toFun (Wh.toFun f.val) ∈
       (homModulePresentation A B N L (shift P' k)).module.grading n :=
-    φ'.map_grading n _ (Wh.map_grading (n + k) f.1 f'.property)
-  have hmemR : Wsh.toFun (φ.toFun f.1) ∈
+    φ'.map_grading n _ (Wh.map_grading (n + k) f.val f'.property)
+  have hmemR : Wsh.toFun (φ.toFun f.val) ∈
       (homModulePresentation A B N L (shift P' k)).module.grading n :=
-    Wsh.map_grading n _ (φ.map_grading n f.1 f.property)
-  have key : (⟨φ'.toFun (Wh.toFun f.1), hmemL⟩ :
+    Wsh.map_grading n _ (φ.map_grading n f.val f.property)
+  have key : (⟨φ'.toFun (Wh.toFun f.val), hmemL⟩ :
         (homModulePresentation A B N L (shift P' k)).module.grading n) =
-      ⟨Wsh.toFun (φ.toFun f.1), hmemR⟩ := by
+      ⟨Wsh.toFun (φ.toFun f.val), hmemR⟩ := by
     apply ((homModulePresentation A B N L (shift P' k)).homogeneousEquiv n).injective
     refine homogeneousMap_ext fun p x => ?_
     have hL : (((homModulePresentation A B N L (shift P' k)).homogeneousEquiv n
-          ⟨φ'.toFun (Wh.toFun f.1), hmemL⟩).1 x : P'.M) =
-        h.toFun (((((homModulePresentation A B N L P).homogeneousEquiv (n + k) f').1 x) :
+          ⟨φ'.toFun (Wh.toFun f.val), hmemL⟩).val x : P'.M) =
+        h.toFun (((((homModulePresentation A B N L P).homogeneousEquiv (n + k) f').val x) :
           P.M)) := by
       refine (homPresentationShiftIso_apply A B N L P' k n p (Wh.gradedMap (n + k) f') x).trans ?_
       exact homModuleFunctor_map_homogeneousEquiv_apply A B N L h (n + k) f' x
     have hR : (((homModulePresentation A B N L (shift P' k)).homogeneousEquiv n
-          ⟨Wsh.toFun (φ.toFun f.1), hmemR⟩).1 x : P'.M) =
-        h.toFun (((((homModulePresentation A B N L P).homogeneousEquiv (n + k) f').1 x) :
+          ⟨Wsh.toFun (φ.toFun f.val), hmemR⟩).val x : P'.M) =
+        h.toFun (((((homModulePresentation A B N L P).homogeneousEquiv (n + k) f').val x) :
           P.M)) := by
       refine (homModuleFunctor_map_homogeneousEquiv_apply A B N L ((shiftFunctor B k).map h) n
-        ⟨φ.toFun f.1, φ.map_grading n f.1 f.property⟩ x).trans ?_
+        ⟨φ.toFun f.val, φ.map_grading n f.val f.property⟩ x).trans ?_
       exact congrArg h.toFun (homPresentationShiftIso_apply A B N L P k n p f' x)
     exact hL.trans hR.symm
   exact congrArg Subtype.val key

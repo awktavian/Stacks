@@ -416,7 +416,7 @@ theorem algebraMap_glueReduction (σ : Setup J f B₀)
       ((Ideal.span (Set.range (genB J f B₀))).map (algebraMap B₀ (C ⧸ J.map (algebraMap A C))))
       (algebraMap B₀ (C ⧸ J.map (algebraMap A C))) Ideal.le_comap_map)) (x : glueRing C σ) :
     algebraMap B₀ (C ⧸ J.map (algebraMap A C)) (glueReduction σ hflat hq x) =
-      Ideal.Quotient.mk (J.map (algebraMap A C)) x.1.1 :=
+      Ideal.Quotient.mk (J.map (algebraMap A C)) x.val.1 :=
   (exists_reduction C σ hflat hq x).choose_spec.1
 
 /-- The image in `B₀[1/g_i]` of the reduction of `x` is the reduction of its `i`-th component. -/
@@ -427,7 +427,7 @@ theorem algebraMap_locB_glueReduction (σ : Setup J f B₀)
       (algebraMap B₀ (C ⧸ J.map (algebraMap A C))) Ideal.le_comap_map)) (x : glueRing C σ)
     (i : Fin r) :
     algebraMap B₀ (locB J f B₀ {i}) (glueReduction σ hflat hq x) =
-      liftEπ σ {i} (Finset.singleton_nonempty i) (x.1.2 i) :=
+      liftEπ σ {i} (Finset.singleton_nonempty i) (x.val.2 i) :=
   (exists_reduction C σ hflat hq x).choose_spec.2 i
 
 /-- The two maps `B₀ ⊗[A] J → (C ⧸ JC)[1/g_i] ⊗[A] J`, through `B₀[1/g_i] ⊗[A] J` and through
@@ -489,38 +489,39 @@ theorem ker_glueReduction (σ : Setup J f B₀)
     injective_pushOf J σ.sq_eq_bot _ _ _
   -- every element of `B₀ ⊗[A] J` is the `J`-part of an element of `J · glueRing`
   have hgen : ∀ m : modJ J B₀, ∃ X ∈ J.map (algebraMap A (glueRing C σ)),
-      X.1.1 = pushC₀ C σ (muJ C m) ∧ ∀ i, X.1.2 i = pushE σ {i} (hne1 i) (modelL J f B₀ {i} m) := by
+      X.val.1 = pushC₀ C σ (muJ C m) ∧ ∀ i, X.val.2 i = pushE σ {i} (hne1 i) (modelL J f B₀
+          {i} m) := by
     intro m
     induction m using TensorProduct.inductionOn with
     | tmul b j =>
       obtain ⟨Y, hY⟩ := exists_lift_to_glueRing C σ hflat hq hEtC b
       refine ⟨algebraMap A (glueRing C σ) j * Y,
-        Ideal.mul_mem_right _ _ (Ideal.mem_map_of_mem _ j.2), ?_, fun i ↦ ?_⟩
-      · change algebraMap A C j * Y.1.1 = _
+        Ideal.mul_mem_right _ _ (Ideal.mem_map_of_mem _ j.property), ?_, fun i ↦ ?_⟩
+      · change algebraMap A C j * Y.val.1 = _
         rw [muJ, TensorProduct.AlgebraTensorModule.rTensor_tmul, Algebra.linearMap_apply, ← hY,
           algebraMap_glueReduction]
         exact (pushOf_tmul J σ.sq_eq_bot (Ideal.Quotient.mkₐ A (J.map (algebraMap A C)))
-          (Ideal.Quotient.mkₐ_surjective A _) (by rw [Ideal.Quotient.mkₐ_ker]) Y.1.1 j).symm
-      · change algebraMap A (liftE σ {i} (hne1 i)) j * Y.1.2 i = _
+          (Ideal.Quotient.mkₐ_surjective A _) (by rw [Ideal.Quotient.mkₐ_ker]) Y.val.1 j).symm
+      · change algebraMap A (liftE σ {i} (hne1 i)) j * Y.val.2 i = _
         rw [modelL, TensorProduct.AlgebraTensorModule.rTensor_tmul, Algebra.linearMap_apply, ← hY,
           algebraMap_locB_glueReduction, pushE, pushOf_tmul]
     | add m m' hm hm' =>
       obtain ⟨X, hX, hX₁, hX₂⟩ := hm
       obtain ⟨X', hX', hX'₁, hX'₂⟩ := hm'
       refine ⟨X + X', Submodule.add_mem _ hX hX', ?_, fun i ↦ ?_⟩
-      · change X.1.1 + X'.1.1 = _
+      · change X.val.1 + X'.val.1 = _
         rw [hX₁, hX'₁, map_add, map_add]
-      · change X.1.2 i + X'.1.2 i = _
+      · change X.val.2 i + X'.val.2 i = _
         rw [hX₂, hX'₂, map_add, map_add]
   apply le_antisymm
   · intro x hx
     replace hx : glueReduction σ hflat hq x = 0 := hx
     -- the components lie in the `J`-parts
-    have h₀ : x.1.1 ∈ LinearMap.range (pushC₀ C σ) := by
+    have h₀ : x.val.1 ∈ LinearMap.range (pushC₀ C σ) := by
       refine mem_range_pushOf_iff.2 ?_
-      change Ideal.Quotient.mk _ x.1.1 = 0
+      change Ideal.Quotient.mk _ x.val.1 = 0
       rw [← algebraMap_glueReduction C σ hflat hq x, hx, map_zero]
-    have hi : ∀ i, x.1.2 i ∈ LinearMap.range (pushE σ {i} (hne1 i)) := fun i ↦ by
+    have hi : ∀ i, x.val.2 i ∈ LinearMap.range (pushE σ {i} (hne1 i)) := fun i ↦ by
       refine mem_range_pushOf_iff.2 ?_
       change liftEπ σ {i} (hne1 i) _ = 0
       rw [← algebraMap_locB_glueReduction C σ hflat hq x, hx, map_zero]
@@ -530,11 +531,11 @@ theorem ker_glueReduction (σ : Setup J f B₀)
     obtain ⟨m, hm₀, hm⟩ := exists_modelL_eq C hflat hq w₀ w
       (fun i ↦ hinjC {i} (hne1 i) <| by
         rw [lSJ_apply, modelκ_apply, pushC_algebraMap, pushC_psi C σ {i} (hne1 i), hw, hw₀]
-        exact (x.2.1 i).symm)
+        exact (x.property.1 i).symm)
       (fun i j _ ↦ injective_pushE σ {i, j} (hne2 i j) <| by
         rw [modelRes_apply, modelRes_apply, pushE_restrict σ (hne1 i) (hne2 i j),
           pushE_restrict σ (hne1 j) (hne2 i j), hw, hw]
-        exact x.2.2 i j)
+        exact x.property.2 i j)
     obtain ⟨X, hX, hX₁, hX₂⟩ := hgen m
     rwa [show x = X from Subtype.ext <| Prod.ext (by rw [hX₁, hm₀, hw₀])
       (funext fun i ↦ by rw [hX₂, hm, hw])]

@@ -186,24 +186,24 @@ private theorem exists_algHom_localizationAway (M : Submonoid B) [IsLocalization
       MvPolynomial.algHom_ext fun i => by simpa using hκ₁ i
     exact fun p => AlgHom.congr_fun h p
   let : Algebra (Localization.Away (b : B)) S := κ₁.toRingHom.toAlgebra
-  obtain ⟨_, _⟩ := isScalarTower_isLocalization_away M b.2 hκ₁base
+  obtain ⟨_, _⟩ := isScalarTower_isLocalization_away M b.property hκ₁base
   obtain ⟨s, hs⟩ := hfg
   have hkill : ∀ p : {z // z ∈ s}, ∃ v : B, v ∈ M ∧
-      algebraMap B (Localization.Away (b : B)) v * MvPolynomial.aeval (R := R) y p.1 = 0 := by
+      algebraMap B (Localization.Away (b : B)) v * MvPolynomial.aeval (R := R) y p.val = 0 := by
     intro p
-    have hp : f p.1 = 0 := RingHom.mem_ker.mp (hs ▸ Ideal.subset_span p.2)
+    have hp : f p.val = 0 := RingHom.mem_ker.mp (hs ▸ Ideal.subset_span p.property)
     obtain ⟨c, hc⟩ := (IsLocalization.eq_iff_exists
       (M.map (algebraMap B (Localization.Away (b : B)))) S).mp
-      (show algebraMap (Localization.Away (b : B)) S (MvPolynomial.aeval (R := R) y p.1) =
+      (show algebraMap (Localization.Away (b : B)) S (MvPolynomial.aeval (R := R) y p.val) =
           algebraMap (Localization.Away (b : B)) S 0 by
-        change κ₁ (MvPolynomial.aeval (R := R) y p.1) = κ₁ 0
+        change κ₁ (MvPolynomial.aeval (R := R) y p.val) = κ₁ 0
         rw [hψ₁, hp, map_zero, map_zero])
-    obtain ⟨v, hvM, hv⟩ := c.2
+    obtain ⟨v, hvM, hv⟩ := c.property
     exact ⟨v, hvM, by rw [hv]; simpa using hc⟩
   choose v hvM hv using hkill
   refine ⟨(b : B) * ∏ p : {z // z ∈ s}, v p, ?_⟩
   have hgM : (b : B) * ∏ p : {z // z ∈ s}, v p ∈ M :=
-    M.mul_mem b.2 (Submonoid.prod_mem M fun p _ => hvM p)
+    M.mul_mem b.property (Submonoid.prod_mem M fun p _ => hvM p)
   have hu1 : IsUnit ((IsScalarTower.toAlgHom R B
       (Localization.Away ((b : B) * ∏ p : {z // z ∈ s}, v p))) (b : B)) :=
     IsLocalization.Away.isUnit_of_dvd ((b : B) * ∏ p : {z // z ∈ s}, v p)

@@ -227,7 +227,7 @@ private theorem exists_isSetStageLift
         map_add' := fun a b => Subtype.ext (map_add ι a b) }
     have hbij : Function.Bijective coeffHom :=
       ⟨fun a b hab => hC.coefficient_injective (congrArg Subtype.val hab), fun x =>
-        let ⟨a, ha⟩ := hsurj x.1 x.2; ⟨a, Subtype.ext ha⟩⟩
+        let ⟨a, ha⟩ := hsurj x.val x.property; ⟨a, Subtype.ext ha⟩⟩
     let coeffEquiv := RingEquiv.ofBijective coeffHom hbij
     have hval : ∀ (a : A) (hx : ι a ∈ finiteVariableStage δ ι T (∅ : Finset J)),
         (f.comp coeffEquiv.symm.toRingHom) ⟨ι a, hx⟩ = f a := fun a _ =>
@@ -235,7 +235,7 @@ private theorem exists_isSetStageLift
     have hpre : ∀ x : finiteVariableStage δ ι T (∅ : Finset J), ι (coeffEquiv.symm x) = (x : C) :=
       by
       intro x
-      obtain ⟨a, ha⟩ := hsurj x.1 x.2
+      obtain ⟨a, ha⟩ := hsurj x.val x.property
       rw [show x = coeffEquiv a from Subtype.ext ha.symm, coeffEquiv.symm_apply_apply]
       exact rfl
     refine ⟨f.comp coeffEquiv.symm.toRingHom, fun a => hval a _,
@@ -275,7 +275,7 @@ private theorem exists_isSetStageLift
         | add b b' _ _ ihb ihb' => simpa using Submodule.add_mem _ ihb ihb'
       have hmem : δ.dpow n (b : C) ∈ finiteVariableStage δ ι T S₀ := by
         rw [← hδ n b hb]
-        exact (δS.dpow n b).2
+        exact (δS.dpow n b).property
       rw [← hg.2.2.2.2 n b hbC hmem]
       exact congrArg g (Subtype.ext (hδ n b hb).symm)
     let := cS
@@ -445,13 +445,13 @@ public theorem IsSetVariableExtension.existsUnique_ringHom
       (y : finiteVariableStage δ ι T U), (x : C) = (y : C) → gS S x = gS U y := by
     intro S U x y hxy
     have hxu : (x : C) ∈ finiteVariableStage δ ι T (S ∪ U) :=
-      finiteVariableStage_le_of_subset δ ι T Finset.subset_union_left x.2
+      finiteVariableStage_le_of_subset δ ι T Finset.subset_union_left x.property
     have hyu : (y : C) ∈ finiteVariableStage δ ι T (S ∪ U) :=
-      finiteVariableStage_le_of_subset δ ι T Finset.subset_union_right y.2
+      finiteVariableStage_le_of_subset δ ι T Finset.subset_union_right y.property
     rw [isSetStageLift_agree hC Dᵢ ε f t Finset.subset_union_left (hgS S) (hgS (S ∪ U))
-        (x : C) x.2 hxu,
+        (x : C) x.property hxu,
       isSetStageLift_agree hC Dᵢ ε f t Finset.subset_union_right (hgS U) (hgS (S ∪ U))
-        (y : C) y.2 hyu]
+        (y : C) y.property hyu]
     exact congrArg (gS (S ∪ U)) (Subtype.ext hxy)
   obtain ⟨G, hG, hGuniq⟩ :=
     finiteVariableStages_directedColimit Cᵢ δ ι T hC.finite_support gS hcompat

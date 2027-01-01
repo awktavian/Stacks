@@ -83,17 +83,17 @@ private theorem completion_of_eq_zero_iff {R : Type*} [CommRing R]
 /-- Injectivity of `g` restricted to a submodule `p`, in terms of elements of `p`. -/
 private theorem injective_restrict_iff {R : Type*} [CommRing R] {M : Type*} [AddCommGroup M]
     [Module R M] {N : Type*} [AddCommGroup N] [Module R N] {p : Submodule R M} (g : M →ₗ[R] N) :
-    Function.Injective (fun x : p => g x.1) ↔ ∀ x ∈ p, g x = 0 → x = 0 := by
+    Function.Injective (fun x : p => g x.val) ↔ ∀ x ∈ p, g x = 0 → x = 0 := by
   constructor
   · intro h x hx hgx
     exact congrArg Subtype.val (h (a₁ := ⟨x, hx⟩) (a₂ := 0) (by simpa using hgx))
   · intro h x y hxy
     exact Subtype.ext (sub_eq_zero.1
-      (h _ (p.sub_mem x.2 y.2) (by rw [map_sub, sub_eq_zero]; exact hxy)))
+      (h _ (p.sub_mem x.property y.property) (by rw [map_sub, sub_eq_zero]; exact hxy)))
 
 private theorem torsionBy_completion_injective_iff {R : Type*} [CommRing R]
     {M : Type*} [AddCommGroup M] [Module R M] (I : Ideal R) (f : R) :
-    Function.Injective (fun x : Submodule.torsionBy R M f => AdicCompletion.of I M x.1) ↔
+    Function.Injective (fun x : Submodule.torsionBy R M f => AdicCompletion.of I M x.val) ↔
       Submodule.torsionBy R M f ⊓ (⨅ n : ℕ, I ^ (n + 1) • ⊤) = ⊥ := by
   have key (x : M) : AdicCompletion.of I M x = 0 ↔
       x ∈ ⨅ n : ℕ, I ^ (n + 1) • (⊤ : Submodule R M) := by
@@ -119,13 +119,13 @@ private theorem powerTorsion_completion_injective_of_torsionBy_injective
     {R : Type*} [CommRing R] {M : Type*} [AddCommGroup M] [Module R M]
     (I : Ideal R) (f : R)
     (h : Function.Injective
-      (fun x : Submodule.torsionBy R M f => AdicCompletion.of I M x.1)) :
+      (fun x : Submodule.torsionBy R M f => AdicCompletion.of I M x.val)) :
     Function.Injective
-      (fun x : modulePowerTorsion M f => AdicCompletion.of I M x.1) := by
+      (fun x : modulePowerTorsion M f => AdicCompletion.of I M x.val) := by
   rw [injective_restrict_iff] at h ⊢
   intro x hx hz
   obtain ⟨a, ha⟩ := (Submodule.mem_torsion'_iff (Submonoid.powers f) _).mp hx
-  obtain ⟨n, hn⟩ := (Submonoid.mem_powers_iff a.1 f).mp a.2
+  obtain ⟨n, hn⟩ := (Submonoid.mem_powers_iff a.val f).mp a.property
   change (a : R) • x = 0 at ha
   exact eq_zero_of_pow_smul_eq_zero_of_torsionBy_injective f (AdicCompletion.of I M) h n x
     (by simpa [hn] using ha) hz
@@ -134,15 +134,15 @@ private theorem tensorProductPowerTorsionMap_injective_of_torsionBy_completion_i
     {R : Type*} [CommRing R] {M : Type*} [AddCommGroup M] [Module R M]
     (f : R)
     (h : Function.Injective (fun x : Submodule.torsionBy R M f =>
-      AdicCompletion.of (Ideal.span {f}) M x.1)) :
+      AdicCompletion.of (Ideal.span {f}) M x.val)) :
     Function.Injective
       (tensorProductPowerTorsionMap
         (S := AdicCompletion (Ideal.span {f}) R) M f) := by
   intro x y hxy
   apply powerTorsion_completion_injective_of_torsionBy_injective (Ideal.span {f}) f h
   have hbase :
-      (x.1 ⊗ₜ[R] (1 : AdicCompletion (Ideal.span {f}) R)) =
-        y.1 ⊗ₜ[R] (1 : AdicCompletion (Ideal.span {f}) R) := by
+      (x.val ⊗ₜ[R] (1 : AdicCompletion (Ideal.span {f}) R)) =
+        y.val ⊗ₜ[R] (1 : AdicCompletion (Ideal.span {f}) R) := by
     simpa only [← tensorProductPowerTorsionMap_apply] using congrArg Subtype.val hxy
   have hcomp := congrArg
     (fun z : TensorProduct R M (AdicCompletion (Ideal.span {f}) R) =>
@@ -162,12 +162,12 @@ private theorem completion_criteria :
                 (S := AdicCompletion (Ideal.span {f}) R) M f)) ∧
           (Function.Injective
               (fun x : Submodule.torsionBy R M f ↦
-                AdicCompletion.of (Ideal.span {f}) M x.1) ↔
+                AdicCompletion.of (Ideal.span {f}) M x.val) ↔
             Submodule.torsionBy R M f ⊓
                 (⨅ n : ℕ, (Ideal.span {f}) ^ (n + 1) • ⊤) = ⊥) ∧
           (Function.Injective
               (fun x : Submodule.torsionBy R M f ↦
-                AdicCompletion.of (Ideal.span {f}) M x.1) →
+                AdicCompletion.of (Ideal.span {f}) M x.val) →
             IsGlueable M f)) := by
   intro R _ M _ _ f hR
   have key : IsGlueable M f ↔ Function.Injective
@@ -358,7 +358,7 @@ private theorem torsion_eq_top_iff_isZero_tensor {A : Type u} [CommRing A]
   · intro h x
     have hx : x ∈ modulePowerTorsion T a := by rw [h]; simp
     obtain ⟨r, hr⟩ := (Submodule.mem_torsion'_iff _ _).mp hx
-    exact ⟨r.1, r.2, hr⟩
+    exact ⟨r.val, r.property, hr⟩
   · intro h
     ext x
     simp only [Submodule.mem_top, iff_true]
@@ -648,12 +648,12 @@ public theorem glueable_criteria :
                 (S := AdicCompletion (Ideal.span {f}) R) M f)) ∧
           (Function.Injective
               (fun x : Submodule.torsionBy R M f ↦
-                AdicCompletion.of (Ideal.span {f}) M x.1) ↔
+                AdicCompletion.of (Ideal.span {f}) M x.val) ↔
             Submodule.torsionBy R M f ⊓
                 (⨅ n : ℕ, (Ideal.span {f}) ^ (n + 1) • ⊤) = ⊥) ∧
           (Function.Injective
               (fun x : Submodule.torsionBy R M f ↦
-                AdicCompletion.of (Ideal.span {f}) M x.1) →
+                AdicCompletion.of (Ideal.span {f}) M x.val) →
             IsGlueable M f))) ∧
     (∀ (R : Type u) (S : Type v) [CommRing R] [CommRing S] [Algebra R S]
       (M : Type w) [AddCommGroup M] [Module R M] (f : R),

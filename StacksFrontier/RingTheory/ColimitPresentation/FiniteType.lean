@@ -155,7 +155,7 @@ inclusions between its members. -/
 private def diagramOfMonotone : Λ ⥤ CommRingCat.{u} where
   obj i := CommRingCat.of ↥(A i)
   map {i j} h := CommRingCat.ofHom
-    { toFun := fun x => ⟨x.1, hmono h.le x.2⟩
+    { toFun := fun x => ⟨x.val, hmono h.le x.property⟩
       map_one' := rfl
       map_mul' := fun _ _ => rfl
       map_zero' := rfl
@@ -187,8 +187,8 @@ private noncomputable def isColimitCoconeOfMonotone [Nonempty Λ] [IsDirected Λ
   obtain ⟨g, hg, huniq⟩ := exists_unique_ringHom_of_covering A hmono hcov f hs
   refine ⟨CommRingCat.ofHom g, fun j => ?_, fun l hl => ?_⟩
   · ext x
-    change g x.1 = (s.ι.app j).hom x
-    exact (hg j x.1 x.2).trans (hfapp j x)
+    change g x.val = (s.ι.app j).hom x
+    exact (hg j x.val x.property).trans (hfapp j x)
   · refine CommRingCat.hom_ext (huniq l.hom fun i x hx => ?_)
     simp only [hfapp]
     exact ConcreteCategory.congr_hom (hl i) ⟨x, hx⟩
@@ -302,7 +302,7 @@ private lemma isDirected_prod_finset (R S : Type u) :
     IsDirected (Finset R × Finset S) (· ≤ ·) := by
   classical
   refine ⟨fun p q => ⟨(p.1 ∪ q.1, p.2 ∪ q.2), ⟨?_, ?_⟩, ⟨?_, ?_⟩⟩⟩ <;>
-    simp [Finset.subset_union_left, Finset.subset_union_right]
+    simp
 
 /-- **A ring map is a directed colimit of finite type ring maps between `ℤ`-algebras of finite
 type** (Stacks 00QY). -/

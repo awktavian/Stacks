@@ -77,8 +77,8 @@ universe w w' w'' v u v' u' v'' u''
 
 section Step3
 
-variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
-  {Z : RingedTopos.{v'', u'', w''}}
+variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w'}}
+  {Z : RingedSite.{u'', v'', w''}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
   [Z.J.HasSheafCompose (forget₂ CommRingCat.{w''} RingCat.{w''})]
@@ -123,7 +123,7 @@ theorem pullbackTensorStep3_comp
           ((Stacks.Sheaves.RingedToposModules.pushforwardModules
             (ψ.comp φ).toModulesHom).obj N) //
       IsBilinearPairing (Stacks.SheafOfModules.Tensor.ringSheaf Z.O) p }) :
-    (pullbackTensorStep3 (ψ.comp φ).toModulesHom F G N p).1 =
+    (pullbackTensorStep3 (ψ.comp φ).toModulesHom F G N p).val =
       (PreservesLimitPair.iso φ.toToposHom.inverseImage
             (ψ.toToposHom.inverseImage.obj
               (moduleSheaf (Stacks.SheafOfModules.Tensor.ringSheaf Z.O) F))
@@ -145,7 +145,7 @@ theorem pullbackTensorStep3_comp
                 (φ.toToposHom.pushforward.obj
                   (moduleSheaf (inverseImageRingSheaf (ψ.toToposHom.comp φ.toToposHom)
                     (Stacks.SheafOfModules.Tensor.ringSheaf Z.O))
-                    (step3CompValues φ ψ N)))).symm p.1) :=
+                    (step3CompValues φ ψ N)))).symm p.val) :=
   inverseImageBilinearEquiv_symm_comp φ.toToposHom ψ.toToposHom
     (Stacks.SheafOfModules.Tensor.ringSheaf Z.O) F G (step3CompValues φ ψ N) p
 

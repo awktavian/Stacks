@@ -182,7 +182,7 @@ theorem derivedExtensionScalars_isRelativelyPerfect
       (algebraMap R' (A ⊗[R] R'))
       ((IsScalarTower.algebraMap_eq R A (A ⊗[R] R')).symm.trans
         (IsScalarTower.algebraMap_eq R R' (A ⊗[R] R')))
-      Tg.functor Th.functor Tg.comparison Th.comparison).2.1
+      Tg.functor Th.functor Tg.comparison Th.comparison).2.val
     have : IsIso cmp := derivedBaseChangeComparison_isIso_of_torIndependent.{u, u, u, u, u,
         u + 1, u + 1, u + 1, u + 1} (R := R) (A := A) (R' := R') (A' := A ⊗[R] R')
       torIndependent_of_flat Tg.functor Th.functor Tg.comparison Th.comparison

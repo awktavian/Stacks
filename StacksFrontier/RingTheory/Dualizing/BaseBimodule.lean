@@ -49,9 +49,11 @@ into a differential graded `(R, A)`-bimodule.
 
 ## Implementation notes
 
-The left action is not written out by hand. By Tag 0FQ3, left differential graded actions of `A`
-on a complex `M` correspond to homomorphisms of differential graded algebras from `A` into the
-endomorphism algebra of `M` (`DifferentialGradedAlgebra.leftActionEquivHom`), and
+The left action is not written out by hand. Left differential graded actions of `A` on a complex
+`M`, recorded as cochains, correspond to homomorphisms of differential graded algebras from `A`
+into the endomorphism algebra of `M` (`DifferentialGradedAlgebra.leftActionEquivHom`, the
+cochain-level form of Tag 0FQ3, whose module statement is
+`DifferentialGraded.LeftModule.toEndomorphismHom_spec_surjective_eq_iff`), and
 `Dualizing.baseHom` already provides such a homomorphism out of `Dualizing.baseAlgebra R` for
 *every* differential graded algebra, the endomorphism algebra included. So the action is obtained
 by transporting `Dualizing.baseHom` through that correspondence, and the only thing left to prove
@@ -100,23 +102,24 @@ private theorem ofHom_id_v_coe (B : DifferentialGradedAlgebra.{u, u} R)
 
 /-- **The canonical left action of the base ring in degree zero on an arbitrary complex of
 `R`-modules.** A scalar acts by scalar multiplication; the action is obtained by transporting
-`Dualizing.baseHom` into the endomorphism algebra through the correspondence of Tag 0FQ3. -/
+`Dualizing.baseHom` into the endomorphism algebra through `leftActionEquivHom`, the cochain-level
+form of Tag 0FQ3. -/
 def baseLeftAction (M : CochainComplex (ModuleCat.{u} R) ℤ) :
     (baseAlgebra R).LeftAction M :=
-  (DifferentialGradedAlgebra.leftActionEquivHom (baseAlgebra R) M).1.symm
+  (DifferentialGradedAlgebra.leftActionEquivHom (baseAlgebra R) M).val.symm
     (baseHom (endomorphismDGA M).algebra)
 
 /-- In degree zero the scalar action is the scalar multiple of the identity cochain. -/
 theorem baseLeftAction_action_zero (M : CochainComplex (ModuleCat.{u} R) ℤ)
     (a : (baseAlgebra R).grading 0) :
     (baseLeftAction M).action 0 a = (a : R) • Cochain.ofHom (𝟙 M) := by
-  have hhom : (DifferentialGradedAlgebra.leftActionEquivHom (baseAlgebra R) M).1
+  have hhom : (DifferentialGradedAlgebra.leftActionEquivHom (baseAlgebra R) M).val
       (baseLeftAction M) = baseHom (endomorphismDGA M).algebra :=
-    (DifferentialGradedAlgebra.leftActionEquivHom (baseAlgebra R) M).1.apply_symm_apply _
-  rw [← (DifferentialGradedAlgebra.leftActionEquivHom (baseAlgebra R) M).2
+    (DifferentialGradedAlgebra.leftActionEquivHom (baseAlgebra R) M).val.apply_symm_apply _
+  rw [← (DifferentialGradedAlgebra.leftActionEquivHom (baseAlgebra R) M).property
     (baseLeftAction M) 0 a]
   generalize_proofs p1 p2 p3 p4
-  have hv : ((DifferentialGradedAlgebra.leftActionEquivHom (baseAlgebra R) M).1
+  have hv : ((DifferentialGradedAlgebra.leftActionEquivHom (baseAlgebra R) M).val
       (baseLeftAction M)).toAlgebraHom (a : R) =
       (a : R) • (1 : (endomorphismDGA M).algebra.A) := by
     rw [congrArg (fun ψ => DifferentialGradedAlgebra.Hom.toAlgebraHom ψ (a : R)) hhom]
@@ -218,7 +221,7 @@ theorem baseBimodule_leftAction_v_coe (B : DifferentialGradedAlgebra.{u, u} R)
     (M : DifferentialGradedModule B) {n : ℤ} (a : (baseAlgebra R).grading n)
     (p q : ℤ) (h : p + n = q) (x : (baseBimodule B M).rightModule.grading p) :
     ((show (baseBimodule B M).rightModule.grading q from
-        ((baseBimodule B M).leftAction.1.action n a).v p q h x) :
+        ((baseBimodule B M).leftAction.val.action n a).v p q h x) :
       (baseBimodule B M).rightModule.M) =
       (a : R) • ((x : (baseBimodule B M).rightModule.grading p) :
         (baseBimodule B M).rightModule.M) :=
@@ -273,7 +276,7 @@ room for it to be anything else. -/
 theorem bimodule_eq_baseBimodule (B : DifferentialGradedAlgebra.{u, u} R)
     (N : Bimodule (baseAlgebra R) B) : N = baseBimodule B N.rightModule := by
   obtain ⟨M, L⟩ := N
-  exact congrArg (Bimodule.mk M) (Subtype.ext (baseLeftAction_unique M.toCochainComplex L.1))
+  exact congrArg (Bimodule.mk M) (Subtype.ext (baseLeftAction_unique M.toCochainComplex L.val))
 
 /-- **The derived tensor product with a bimodule over the base ring depends only on its right
 module.** An immediate consequence of `Dualizing.bimodule_eq_baseBimodule`. -/

@@ -93,7 +93,7 @@ theorem locMap_mk (φ : A →+* B) (S : Submonoid A) (T : Submonoid B) (h : S �
     (s : S) :
     locMap φ S T h (LocalizedModule.mk a s) =
       LocalizedModule.mk (φ a) ⟨φ s, h s.property⟩ := by
-  show IsLocalization.map (Localization T) φ h (Localization.mk a s) =
+  change IsLocalization.map (Localization T) φ h (Localization.mk a s) =
     Localization.mk (φ a) ⟨φ s, h s.property⟩
   simpa only [Localization.mk_eq_mk'] using
     IsLocalization.map_mk' (S := Localization S) (Q := Localization T) h a s
@@ -132,7 +132,7 @@ theorem locHom_ext (φ : A →+* B) (S : Submonoid A) {M : Type*} [AddCommGroup 
     apply hi s
     dsimp only
     rw [← l.map_smulₛₗ, ← k.map_smulₛₗ, LocalizedModule.smul'_mk]
-    show l (LocalizedModule.mk (s • m) s) = k (LocalizedModule.mk (s • m) s)
+    change l (LocalizedModule.mk (s • m) s) = k (LocalizedModule.mk (s • m) s)
     rw [LocalizedModule.mk_cancel]
     exact h m
 
@@ -155,25 +155,25 @@ localizations. -/
 def termMap (φ : A →+* B) (f : Fin r → A) (g : Fin r → B) (h : ∀ i, φ (f i) = g i) (p : ℕ) :
     Cech.cechTerm f A p →ₛₗ[φ] Cech.cechTerm g B p where
   __ := DirectSum.map fun (s : {s : Finset (Fin r) // s.card = p}) =>
-    (locMap φ _ _ (cechSub_le_comap φ f g h s.1)).toAddMonoidHom
+    (locMap φ _ _ (cechSub_le_comap φ f g h s.val)).toAddMonoidHom
   map_smul' a x := by
     ext s
-    exact (locMap φ _ _ (cechSub_le_comap φ f g h s.1)).map_smulₛₗ a (x s)
+    exact (locMap φ _ _ (cechSub_le_comap φ f g h s.val)).map_smulₛₗ a (x s)
 
 /-- The component of the comparison at the index set `s` is the comparison of the localizations
 `A_{f_s} → B_{g_s}` applied to the component at `s`. -/
 @[simp]
 theorem termMap_apply (φ : A →+* B) (f : Fin r → A) (g : Fin r → B) (h : ∀ i, φ (f i) = g i)
     (p : ℕ) (x : Cech.cechTerm f A p) (s : {s : Finset (Fin r) // s.card = p}) :
-    termMap φ f g h p x s = locMap φ _ _ (cechSub_le_comap φ f g h s.1) (x s) :=
+    termMap φ f g h p x s = locMap φ _ _ (cechSub_le_comap φ f g h s.val) (x s) :=
   rfl
 
 /-- The comparison sends the summand indexed by `s` into the summand indexed by `s`, by the
 comparison of the localizations at `s`. -/
 theorem termMap_lof (φ : A →+* B) (f : Fin r → A) (g : Fin r → B) (h : ∀ i, φ (f i) = g i)
-    (p : ℕ) (s : {s : Finset (Fin r) // s.card = p}) (x : Cech.cechMod f A s.1) :
+    (p : ℕ) (s : {s : Finset (Fin r) // s.card = p}) (x : Cech.cechMod f A s.val) :
     termMap φ f g h p (DirectSum.lof A _ _ s x) =
-      DirectSum.lof B _ _ s (locMap φ _ _ (cechSub_le_comap φ f g h s.1) x) :=
+      DirectSum.lof B _ _ s (locMap φ _ _ (cechSub_le_comap φ f g h s.val) x) :=
   DirectSum.map_of _ _ _
 
 /-- **The comparison depends on `φ` only through its value.** -/
@@ -187,7 +187,7 @@ theorem termMap_congr {φ ψ : A →+* B} (e : φ = ψ) (f : Fin r → A) (g : F
 theorem termMap_id (f : Fin r → A) (h : ∀ i, (RingHom.id A) (f i) = f i) (p : ℕ)
     (x : Cech.cechTerm f A p) : termMap (RingHom.id A) f f h p x = x := by
   ext s
-  exact locMap_id _ (cechSub_le_comap (RingHom.id A) f f h s.1) (x s)
+  exact locMap_id _ (cechSub_le_comap (RingHom.id A) f f h s.val) (x s)
 
 /-- **The comparisons compose.** -/
 theorem termMap_comp {D : Type w} [CommRing D] (φ : A →+* B) (ψ : B →+* D) (f : Fin r → A)
@@ -195,8 +195,8 @@ theorem termMap_comp {D : Type w} [CommRing D] (φ : A →+* B) (ψ : B →+* D)
     (h : ∀ i, (ψ.comp φ) (f i) = k i) (p : ℕ) (x : Cech.cechTerm f A p) :
     termMap ψ g k hψ p (termMap φ f g hφ p x) = termMap (ψ.comp φ) f k h p x := by
   ext s
-  exact locMap_comp φ ψ _ _ _ (cechSub_le_comap φ f g hφ s.1)
-    (cechSub_le_comap ψ g k hψ s.1) (cechSub_le_comap (ψ.comp φ) f k h s.1) (x s)
+  exact locMap_comp φ ψ _ _ _ (cechSub_le_comap φ f g hφ s.val)
+    (cechSub_le_comap ψ g k hψ s.val) (cechSub_le_comap (ψ.comp φ) f k h s.val) (x s)
 
 /-- **The comparison commutes with the transition maps of the Čech complex.** Both sides are
 semilinear maps out of `A_{f_s}`, the images of `f_s` act invertibly on `B_{g_t}` for `s ⊆ t`,
@@ -211,7 +211,7 @@ theorem locMap_cechι (φ : A →+* B) (f : Fin r → A) (g : Fin r → B) (h : 
     · exact ((Module.End.isUnit_iff _).mp (Cech.isUnit_algebraMap g B hst
         (LocalizedModule.mkLinearMap (Cech.cechSub g t) B)
         ⟨φ d, cechSub_le_comap φ f g h s d.property⟩)).injective
-    · show locMap φ _ _ (cechSub_le_comap φ f g h t)
+    · change locMap φ _ _ (cechSub_le_comap φ f g h t)
           (Cech.cechι f A hst (LocalizedModule.mk a 1)) =
         Cech.cechι g B hst (locMap φ _ _ (cechSub_le_comap φ f g h s) (LocalizedModule.mk a 1))
       rw [← LocalizedModule.mkLinearMap_apply, Cech.cechι_mk]
@@ -230,7 +230,7 @@ theorem termMap_cechD (φ : A →+* B) (f : Fin r → A) (g : Fin r → B) (h : 
     induction y using DirectSum.induction_on with
     | zero => simp
     | of s y =>
-      show termMap φ f g h (p + 1) (Cech.cechD f A p (DirectSum.lof A _ _ s y)) =
+      change termMap φ f g h (p + 1) (Cech.cechD f A p (DirectSum.lof A _ _ s y)) =
         Cech.cechD g B p (termMap φ f g h p (DirectSum.lof A _ _ s y))
       simp only [Cech.cechD_lof, termMap_lof, map_sum, map_zsmul]
       refine Finset.sum_congr rfl fun i _ => ?_
@@ -261,16 +261,16 @@ theorem cechTermZeroEquiv_termMap (φ : A →+* B) (f : Fin r → A) (g : Fin r 
       have hd : d = 1 := by
         refine Subtype.ext ?_
         obtain ⟨n, hn⟩ := d.property
-        simpa only [Finset.card_eq_zero.mp (default : ExtendedAlternatingCech.Idx r 0).2,
+        simpa only [Finset.card_eq_zero.mp (default : ExtendedAlternatingCech.Idx r 0).property,
           Finset.prod_empty, one_pow, Submonoid.coe_one] using hn.symm
       subst d
-      show Stacks.LocalCohomology.cechTermZeroEquiv g (ModuleCat.of B B)
+      change Stacks.LocalCohomology.cechTermZeroEquiv g (ModuleCat.of B B)
           (termMap φ f g h 0 (DirectSum.lof A (ExtendedAlternatingCech.Idx r 0)
-            (fun s => Cech.cechMod f A s.1) default
+            (fun s => Cech.cechMod f A s.val) default
             (LocalizedModule.mkLinearMap (Cech.cechSub f _) A a))) =
         φ (Stacks.LocalCohomology.cechTermZeroEquiv f (ModuleCat.of A A)
           (DirectSum.lof A (ExtendedAlternatingCech.Idx r 0)
-            (fun s => Cech.cechMod f A s.1) default
+            (fun s => Cech.cechMod f A s.val) default
             (LocalizedModule.mkLinearMap (Cech.cechSub f _) A a)))
       rw [termMap_lof, locMap_mkLinearMap, Stacks.LocalCohomology.cechTermZeroEquiv_lof,
         Stacks.LocalCohomology.cechTermZeroEquiv_lof]
@@ -303,12 +303,12 @@ theorem termMap_cechTermRestrict (p : ℕ) (x : Cech.cechTerm g A p) :
     termMap φ f f' hf p (Cech.cechTermRestrict f A g e he p x) =
       Cech.cechTermRestrict f' B g' e he' p (termMap φ g g' hg p x) := by
   refine DirectSum.ext_component B fun S => ?_
-  show locMap φ _ _ (cechSub_le_comap φ f f' hf S.1)
-      (Cech.reindexLoc f A g e he S.1 (x (Cech.reindexIdx e S))) =
-    Cech.reindexLoc f' B g' e he' S.1
-      (locMap φ _ _ (cechSub_le_comap φ g g' hg (S.1.map e.toEmbedding))
+  change locMap φ _ _ (cechSub_le_comap φ f f' hf S.val)
+      (Cech.reindexLoc f A g e he S.val (x (Cech.reindexIdx e S))) =
+    Cech.reindexLoc f' B g' e he' S.val
+      (locMap φ _ _ (cechSub_le_comap φ g g' hg (S.val.map e.toEmbedding))
         (x (Cech.reindexIdx e S)))
-  exact locMap_reindexLoc φ f g f' g' e hf hg he he' S.1 (x (Cech.reindexIdx e S))
+  exact locMap_reindexLoc φ f g f' g' e hf hg he he' S.val (x (Cech.reindexIdx e S))
 
 end Restrict
 

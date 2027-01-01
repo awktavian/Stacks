@@ -75,7 +75,6 @@ theorem isCompactlyGenerated_derivedCategory_diagrams
     (hS : (ObjectProperty.ofObj S).IsSeparating) :
     Pretriangulated.IsCompactlyGenerated.{u} (DerivedCategory (Cᵒᵖ ⥤ D)) := by
   classical
-  let : HasCoproducts.{u} D := fun J ↦ inferInstance
   have hproj : ∀ p : C × ι, Projective (Presheaf.freeYoneda p.1 (S p.2)) := fun p ↦
     Stacks.CategoryHomology.freeYonedaProjective p.1 (S p.2)
   have hsep : (ObjectProperty.ofObj

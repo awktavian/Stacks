@@ -259,7 +259,7 @@ theorem ofResidueField_injective : Function.Injective (ofResidueField Q) := by
   have hs0 : residueMap Q ((c : MvPolynomial ι R₀) * (s : MvPolynomial ι R₀)) ≠ 0 := by
     intro h
     rw [← RingHom.mem_ker, ker_residueMap] at h
-    exact (Q.primeCompl.mul_mem c.2 s.2) (Ideal.map_le_iff_le_comap.2 le_rfl h)
+    exact (Q.primeCompl.mul_mem c.property s.property) (Ideal.map_le_iff_le_comap.2 le_rfl h)
   have hta : residueMap Q a = 0 := (mul_eq_zero.1 hprod).resolve_left hs0
   have hdne :
     MvPolynomial.C (algebraMap R₀ (Ideal.under R₀ Q).ResidueField d) ≠
@@ -278,12 +278,12 @@ theorem isLocalization :
     RingHom.algebraMap_toAlgebra _
   refine ⟨fun y ↦ ?_, fun z ↦ ?_, fun {x y} h ↦ ?_⟩
   · rw [hmap]
-    exact IsLocalRing.notMem_maximalIdeal.1 y.2
+    exact IsLocalRing.notMem_maximalIdeal.1 y.property
   · obtain ⟨z, rfl⟩ := Ideal.Quotient.mk_surjective z
     obtain ⟨⟨a, s⟩, rfl⟩ := IsLocalization.mk'_surjective Q.primeCompl z
     refine ⟨⟨residueMap Q a, ⟨residueMap Q (s : MvPolynomial ι R₀), ?_⟩⟩, ?_⟩
     · rw [Ideal.mem_primeCompl_iff, basePrime, Ideal.mem_comap, ofResidueField_residueMap]
-      exact IsLocalRing.notMem_maximalIdeal.2 (isUnit_mk_of_notMem Q s.2)
+      exact IsLocalRing.notMem_maximalIdeal.2 (isUnit_mk_of_notMem Q s.property)
     · have key :
         Ideal.Quotient.mk (Ideal.map (algebraMap R₀ (Localization.AtPrime Q)) (Ideal.under R₀ Q))
               (IsLocalization.mk' (Localization.AtPrime Q) a s) *

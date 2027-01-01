@@ -680,9 +680,6 @@ lemma hdbarP_sq_fun (n : ℤ) :
   rw [← Category.assoc, hdbarP_fun K a hK n]
   rw [comm_fun K a hK n]
 
-set_option maxHeartbeats 1600000 in
--- this proof's elaboration needs more than the default heartbeat budget
-set_option synthInstance.maxHeartbeats 800000 in
 -- Works around the isDefEq-transparency change: `rw`/`rfl` steps on morphisms whose
 -- (co)domains are only defeq to the unfolded objects now fail to match.
 set_option backward.isDefEq.respectTransparency false in

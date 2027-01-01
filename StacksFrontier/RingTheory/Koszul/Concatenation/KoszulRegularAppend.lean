@@ -18,11 +18,6 @@ public import StacksFrontier.RingTheory.Koszul.Augmentation
 
 @[expose] public section
 
--- The comparison maps below are assembled from `ModuleCat` quotients, `total` complexes and
--- `extend`/`restriction` wrappers, and the `rw`/`erw`/`change` steps that identify their
--- components unfold those wrappers through reducible-transparency defeq.
-set_option backward.isDefEq.respectTransparency false
-
 /-!
 # Concatenating Koszul-regular sequences
 
@@ -533,8 +528,8 @@ private theorem koszul_regularOn_of_baseChange_regular {A S : Type*}
     (by simp) (by simp),
     CategoryTheory.ShortComplex.moduleCat_exact_iff_range_eq_ker] at hex
   dsimp only [HomologicalComplex.sc', HomologicalComplex.shortComplexFunctor'] at hex ⊢
-  simp only [Koszul.seqComplex_d, ModuleCat.hom_ofHom] at hex
-  simp only [Koszul.seqComplexTensor_d, ModuleCat.hom_ofHom]
+  simp only [Koszul.seqComplex_d] at hex
+  simp only [Koszul.seqComplexTensor_d]
   change LinearMap.range
       (Koszul.d (Koszul.seqDual (fun j => algebraMap A S (f j))) (k + 1)) =
     LinearMap.ker (Koszul.d (Koszul.seqDual (fun j => algebraMap A S (f j))) k) at hex

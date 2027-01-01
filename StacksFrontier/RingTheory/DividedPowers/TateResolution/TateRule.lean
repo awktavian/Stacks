@@ -54,7 +54,7 @@ combination. -/
 private theorem exists_fin_family_of_fg {M : Type z} [AddCommGroup M] [Module P M]
     (N : Submodule P M) (hN : N.FG) :
     ∃ (m : ℕ) (g : ℕ → M), (∀ i : ℕ, g i ∈ N) ∧
-      ∀ y ∈ N, ∃ c : ℕ → P, y = ∑ i : Fin m, c i.1 • g i.1 := by
+      ∀ y ∈ N, ∃ c : ℕ → P, y = ∑ i : Fin m, c i.val • g i.val := by
   classical
   obtain ⟨m, v, hv⟩ := Submodule.fg_iff_exists_fin_generating_family.mp hN
   refine ⟨m, fun i => if h : i < m then v ⟨i, h⟩ else 0, ?_, ?_⟩
@@ -90,9 +90,9 @@ public def GoodData (T : IndexedPresentation.{u, max u v, v} R (MvPolynomial σ 
   (∀ i : ℕ, T.chosenDifferential b hb (g i) = 0) ∧
   (k = 0 → ∀ i : ℕ, ∃ p : MvPolynomial σ R, φ p = 0 ∧ g i = T.coefficient p) ∧
   (k = 0 → ∀ p : MvPolynomial σ R, φ p = 0 → ∃ c : ℕ → MvPolynomial σ R,
-    T.coefficient p = ∑ i : Fin m, T.coefficient (c i.1) * g i.1) ∧
+    T.coefficient p = ∑ i : Fin m, T.coefficient (c i.val) * g i.val) ∧
   (0 < k → ∀ y : T.A, y ∈ T.grade k → T.chosenDifferential b hb y = 0 →
-    ∃ c : ℕ → MvPolynomial σ R, y = ∑ i : Fin m, T.coefficient (c i.1) * g i.1)
+    ∃ c : ℕ → MvPolynomial σ R, y = ∑ i : Fin m, T.coefficient (c i.val) * g i.val)
 
 /-- The rule's choice: a number of variables and their boundaries, meeting `GoodData` whenever
 anything does, and adjoining nothing when nothing does. -/

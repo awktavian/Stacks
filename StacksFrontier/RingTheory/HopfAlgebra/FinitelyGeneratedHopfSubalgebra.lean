@@ -114,7 +114,7 @@ noncomputable def comulOfMem : B →ₗ[k] B ⊗[k] B :=
   (LinearEquiv.ofInjective (Algebra.TensorProduct.map B.val B.val).toLinearMap
       B.injective_tensorProductMap_val).symm.toLinearMap ∘ₗ
     (comul (R := k) ∘ₗ B.val.toLinearMap).codRestrict _ fun b => by
-      obtain ⟨y, hy⟩ := hΔ b b.2
+      obtain ⟨y, hy⟩ := hΔ b b.property
       exact ⟨y, hy⟩
 
 /-- The comultiplication of `B` is that of `A` along the inclusion `B ⊗ B → A ⊗ A`. -/
@@ -216,7 +216,7 @@ noncomputable def hopfAlgebraOfComulMem : HopfAlgebra k B :=
       rw [map_comulOfMem, map_mul, map_comulOfMem, map_comulOfMem]
       simp)
   { antipode :=
-      { toFun := fun b => ⟨HopfAlgebra.antipode k (b : A), hS b b.2⟩
+      { toFun := fun b => ⟨HopfAlgebra.antipode k (b : A), hS b b.property⟩
         map_add' := fun a b => Subtype.ext (map_add _ _ _)
         map_smul' := fun r a => Subtype.ext (map_smul _ _ _) }
     mul_antipode_rTensor_comul := by
@@ -266,10 +266,10 @@ theorem comul_mem_range_of_subcoalgebra {B : Subalgebra k A} {D : Submodule k A}
     comul (R := k) d ∈ (Algebra.TensorProduct.map B.val B.val).range ∧
       comul (R := k) (antipode k d) ∈ (Algebra.TensorProduct.map B.val B.val).range := by
   let ι : D →ₗ[k] B :=
-    { toFun := fun d => ⟨d, (hDB d d.2).1⟩, map_add' := fun _ _ => rfl,
+    { toFun := fun d => ⟨d, (hDB d d.property).1⟩, map_add' := fun _ _ => rfl,
       map_smul' := fun _ _ => rfl }
   let ιS : D →ₗ[k] B :=
-    { toFun := fun d => ⟨antipode k (d : A), (hDB d d.2).2⟩
+    { toFun := fun d => ⟨antipode k (d : A), (hDB d d.property).2⟩
       map_add' := fun _ _ => Subtype.ext (map_add _ _ _)
       map_smul' := fun _ _ => Subtype.ext (map_smul _ _ _) }
   let J := Algebra.TensorProduct.map B.val B.val

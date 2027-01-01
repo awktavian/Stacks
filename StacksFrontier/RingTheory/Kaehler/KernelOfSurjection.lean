@@ -58,7 +58,6 @@ private lemma smul_D_mem_kerSpan {s : S} (hs : algebraMap S S' s = 0) (a : S) :
   exact sub_mem h₁ (Submodule.smul_mem _ _ h₂)
 
 variable [Algebra R R'] [Algebra R S'] [IsScalarTower R S S'] [IsScalarTower R R' S']
-  [SMulCommClass R' S S']
 
 /-- In a commutative square of rings
 ```

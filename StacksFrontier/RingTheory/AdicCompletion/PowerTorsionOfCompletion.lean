@@ -42,7 +42,7 @@ theorem exists_algebraMap_eq_of_pow_smul_eq_zero {m : ℕ} {x : AdicCompletion I
   let K := LinearMap.ker φ
   have hex : Function.Exact K.subtype φ := LinearMap.exact_subtype_ker_map φ
   have hex' := Module.Flat.rTensor_exact (AdicCompletion I A) hex
-  have hgx : ∀ g : s, (g : A) • x = 0 := fun g => hx g (hs ▸ Ideal.subset_span g.2)
+  have hgx : ∀ g : s, (g : A) • x = 0 := fun g => hx g (hs ▸ Ideal.subset_span g.property)
   have hφ1 : φ 1 = ∑ g : s, (g : A) • Pi.single g (1 : A) := by
     ext g'
     simp [φ, Finset.sum_apply, Pi.single_apply]
@@ -53,7 +53,7 @@ theorem exists_algebraMap_eq_of_pow_smul_eq_zero {m : ℕ} {x : AdicCompletion I
   obtain ⟨y, hy⟩ := (hex' ((1 : A) ⊗ₜ x)).mp hzero
   -- `K` is power torsion, so the unit `K ⟶ K ⊗ Â` is onto
   have hK : IsIPowerTorsion A K I := fun k => ⟨m + 1, Nat.succ_pos m, fun a ha => by
-    have hk : ∀ g : s, (g : A) * k = 0 := fun g => congrFun (LinearMap.mem_ker.mp k.2) g
+    have hk : ∀ g : s, (g : A) * k = 0 := fun g => congrFun (LinearMap.mem_ker.mp k.property) g
     have hIm : I ^ (m + 1) ≤ I ^ m := Ideal.pow_le_pow_right (Nat.le_succ m)
     have hmem : ∀ b ∈ I ^ m, b * (k : A) = 0 := by
       intro b hb
@@ -67,7 +67,7 @@ theorem exists_algebraMap_eq_of_pow_smul_eq_zero {m : ℕ} {x : AdicCompletion I
       (AdicCompletion.quotientMap_bijective I I.fg_of_isNoetherianRing)) K hK
   obtain ⟨k, rfl⟩ := hbij.2 y
   refine ⟨k, fun a ha => ?_, ?_⟩
-  · have hk : ∀ g : s, (g : A) * k = 0 := fun g => congrFun (LinearMap.mem_ker.mp k.2) g
+  · have hk : ∀ g : s, (g : A) * k = 0 := fun g => congrFun (LinearMap.mem_ker.mp k.property) g
     rw [← hs] at ha
     refine Submodule.span_induction (fun g hg => hk ⟨g, hg⟩) (zero_mul _)
       (fun b c _ _ hb hc => by rw [add_mul, hb, hc]; simp)

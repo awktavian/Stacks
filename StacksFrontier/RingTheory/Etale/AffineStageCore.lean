@@ -103,8 +103,9 @@ theorem tBar_factor {I J : Ideal C} (hIJ : I ≤ J) (hI : I.map t = I.map s)
 def eqStageMap {I J : Ideal C} (hIJ : I ≤ J) (hI : I.map t = I.map s)
     (hJ : J.map t = J.map s) : eqStage s t I hI →+* eqStage s t J hJ :=
   ((Ideal.Quotient.factor hIJ).comp (eqStage s t I hI).subtype).codRestrict _ fun x => by
-    change sBar s J (Ideal.Quotient.factor hIJ x.1) = tBar s t J hJ (Ideal.Quotient.factor hIJ x.1)
-    rw [sBar_factor, tBar_factor s t hIJ hI hJ, x.2]
+    change sBar s J (Ideal.Quotient.factor hIJ x.val) = tBar s t J hJ (Ideal.Quotient.factor
+        hIJ x.val)
+    rw [sBar_factor, tBar_factor s t hIJ hI hJ, x.property]
 
 /-- The transition map of equalizers is the quotient map on underlying elements. -/
 @[simp] theorem coe_eqStageMap {I J : Ideal C} (hIJ : I ≤ J) (hI : I.map t = I.map s)
@@ -317,7 +318,7 @@ include hK in
 theorem exists_colimMap_eq (a : A) :
     ∃ (i : ι) (y : eqStage s t (K i) (hinv i)), colimMap s t K hinv A hst hbij i y = a := by
   obtain ⟨i, y, hy⟩ := exists_eqStage_of_mem_eqStage_iSup s t K hK hinv
-    (algebraMap A _ a) (colimEquiv s t K hinv A hst hbij a).2
+    (algebraMap A _ a) (colimEquiv s t K hinv A hst hbij a).property
   refine ⟨i, y, FaithfulSMul.algebraMap_injective A (C ⧸ ⨆ i, K i) ?_⟩
   rw [algebraMap_colimMap, hy]
 
@@ -592,7 +593,7 @@ theorem sBar_factor_eq_tBar_factor {I J : Ideal C} (hIJ : I ≤ J) (hI : I.map t
     (hJ : J.map t = J.map s) (a : eqStage s t I hI) :
     sBar s J (Ideal.Quotient.factor hIJ (a : C ⧸ I)) =
       tBar s t J hJ (Ideal.Quotient.factor hIJ (a : C ⧸ I)) := by
-  rw [sBar_factor, tBar_factor s t hIJ hI hJ, a.2]
+  rw [sBar_factor, tBar_factor s t hIJ hI hJ, a.property]
 
 /-! ### The ring core of Stacks 07SQ -/
 
@@ -731,14 +732,14 @@ theorem exists_stage_data (hfp : @Algebra.FinitePresentation C E _ _ s.toAlgebra
   -- the stages above `k₀`
   have : Nonempty {k : ι // k₀ ≤ k} := ⟨⟨k₀, le_rfl⟩⟩
   have : IsDirected {k : ι // k₀ ≤ k} (· ≤ ·) := ⟨fun a b => by
-    obtain ⟨c, hac, hbc⟩ := directed_of (· ≤ ·) a.1 b.1
-    exact ⟨⟨c, a.2.trans hac⟩, hac, hbc⟩⟩
-  let I : {k : ι // k₀ ≤ k} → Ideal (C ⧸ K k₀) := fun k => (K k.1).map (Ideal.Quotient.mk (K k₀))
+    obtain ⟨c, hac, hbc⟩ := directed_of (· ≤ ·) a.val b.val
+    exact ⟨⟨c, a.property.trans hac⟩, hac, hbc⟩⟩
+  let I : {k : ι // k₀ ≤ k} → Ideal (C ⧸ K k₀) := fun k => (K k.val).map (Ideal.Quotient.mk (K k₀))
   have hI : Monotone I := fun a b hab => Ideal.map_mono (hK hab)
-  have hsupK : (⨆ k : {k : ι // k₀ ≤ k}, K k.1) = ⨆ i, K i :=
-    le_antisymm (iSup_le fun k => le_iSup K k.1) (iSup_le fun i => by
+  have hsupK : (⨆ k : {k : ι // k₀ ≤ k}, K k.val) = ⨆ i, K i :=
+    le_antisymm (iSup_le fun k => le_iSup K k.val) (iSup_le fun i => by
       obtain ⟨c, hic, hkc⟩ := directed_of (· ≤ ·) i k₀
-      exact (hK hic).trans (le_iSup (fun k : {k : ι // k₀ ≤ k} => K k.1) ⟨c, hkc⟩))
+      exact (hK hic).trans (le_iSup (fun k : {k : ι // k₀ ≤ k} => K k.val) ⟨c, hkc⟩))
   have hsupI : (⨆ k, I k) = (⨆ i, K i).map (Ideal.Quotient.mk (K k₀)) := by
     rw [← hsupK, Ideal.map_iSup]
   -- bijectivity modulo the union, from the effective quotient over `A`
@@ -803,11 +804,12 @@ theorem exists_stage_data (hfp : @Algebra.FinitePresentation C E _ _ s.toAlgebra
       (sBar s _) (tBar s t _ (map_iSup_inv s t K hinv)) hst θ' hΞ hbij
   obtain ⟨k, hk⟩ := Algebra.FinitePresentation.exists_bijective_quotientMap_of_bijective_iSup
     φ I hI hbijInf
-  obtain ⟨hck, hiffk⟩ := key (K k.1) (hK k.2) (hinv k.1) (I k) rfl
-  refine ⟨m, k.1, hi₀m, hmk₀.trans k.2, _, inferInstance, inferInstance,
-    (Ideal.Quotient.factor (hK k.2)).comp (algebraMap (eqStage s t (K m) (hinv m)) (C ⧸ K k₀)),
-    (Ideal.Quotient.factor (hK k.2)).comp h₀, het, hsurj, fun a => ?_, ?_, hck, hiffk.1 hk⟩
-  · change Ideal.Quotient.factor (hK k.2) (Ideal.Quotient.factor (hK hmk₀) (a : C ⧸ K m)) = _
+  obtain ⟨hck, hiffk⟩ := key (K k.val) (hK k.property) (hinv k.val) (I k) rfl
+  refine ⟨m, k.val, hi₀m, hmk₀.trans k.property, _, inferInstance, inferInstance,
+    (Ideal.Quotient.factor (hK k.property)).comp
+        (algebraMap (eqStage s t (K m) (hinv m)) (C ⧸ K k₀)),
+    (Ideal.Quotient.factor (hK k.property)).comp h₀, het, hsurj, fun a => ?_, ?_, hck, hiffk.1 hk⟩
+  · change Ideal.Quotient.factor (hK k.property) (Ideal.Quotient.factor (hK hmk₀) (a : C ⧸ K m)) = _
     exact Ideal.Quotient.factor_comp_apply _ _ _
   · ext a
     simp only [RingHom.comp_apply, hh₀]
