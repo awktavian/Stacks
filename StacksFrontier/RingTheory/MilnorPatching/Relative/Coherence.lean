@@ -29,21 +29,6 @@ open ModuleGlueing
 set_option backward.isDefEq.respectTransparency false
 set_option maxRecDepth 3000
 
-/-- Transport the tensor law through an equality of gluing isomorphisms. -/
-private lemma extensionIso_one_tmul_of_eq
-    {R : Type uR} {S : Type uS} {T : Type uT} {U : Type uU}
-    [CommRing R] [CommRing S] [CommRing T] [CommRing U]
-    (f : R →+* S) (g : R →+* T) (h : S →+* U) (i : T →+* U)
-    (comm : h.comp f = i.comp g)
-    (M : ModuleCat.{max w uS uT uU} R) (m : M)
-    (e : (ModuleCat.extendScalars h).obj ((ModuleCat.extendScalars f).obj M) ≅
-      (ModuleCat.extendScalars i).obj ((ModuleCat.extendScalars g).obj M))
-    (he : e = ((extensionOfScalarsToPullback f g h i comm).obj M).iso) :
-    e.hom ((1 : U) ⊗ₜ[S,h] ((1 : S) ⊗ₜ[R,f] m)) =
-      (1 : U) ⊗ₜ[T,i] ((1 : T) ⊗ₜ[R,g] m) := by
-  subst e
-  exact extension_iso_one_tmul f g h i comm M m
-
 variable {A : Type uA} {A' : Type uA'} {B : Type uB} {D' : Type uD'}
     [CommRing A] [CommRing A'] [CommRing B] [CommRing D']
 variable {toBase : B →+* A} {surjection : A' →+* A} {I : Ideal A'}
@@ -53,8 +38,7 @@ namespace RelativeModuleFibreProductSituation
 variable {base : RingFibreProduct.Situation toBase surjection I}
     (s : RelativeModuleFibreProductSituation (D' := D') base)
 
-set_option maxHeartbeats 8000000 in
--- unifying the gluing isomorphism with `extensionIso_one_tmul_of_eq` and the closing `rfl` is slow
+set_option maxHeartbeats 1000000 in
 /-- The gluing isomorphism of scalar extension preserves tensors of `1`. -/
 public theorem extensionOfScalarsToTensorProductPullback_iso_one_tmul
     (L : ModuleCat.{max v uA uA' uB uD'} D') (l : L) :
@@ -67,18 +51,8 @@ public theorem extensionOfScalarsToTensorProductPullback_iso_one_tmul
         ({ surjection with commutes' := fun r => r.property.symm } : A' →ₐ[base.fibreProduct]
           A)).obj L).iso.hom
       ((1 : s.C) ⊗ₜ[s.D,s.DtoC] ((1 : s.D) ⊗ₜ[D',s.toD] l)) =
-      (1 : s.C) ⊗ₜ[s.C',s.C'toC] ((1 : s.C') ⊗ₜ[D',s.toC'] l) := by
-  let : Algebra base.fibreProduct D' := s.toD'.toAlgebra
-  let : Algebra base.fibreProduct B := (toB (base := base)).toAlgebra
-  let : Algebra base.fibreProduct A' := (toA' (base := base)).toAlgebra
-  let : Algebra base.fibreProduct A := (toA (base := base)).toAlgebra
-  exact extensionIso_one_tmul_of_eq.{_, _, _, _, v}
-      s.toD s.toC' s.DtoC s.C'toC s.relativeSquare_comm L l
-      ((extensionOfScalarsToTensorProductPullback.{_, _, _, _, _, v} (D' := D')
-        ({ toBase with commutes' := fun _ => rfl } : B →ₐ[base.fibreProduct] A)
-        ({ surjection with commutes' := fun r => r.property.symm } : A' →ₐ[base.fibreProduct]
-          A)).obj L).iso
-      rfl
+      (1 : s.C) ⊗ₜ[s.C',s.C'toC] ((1 : s.C') ⊗ₜ[D',s.toC'] l) :=
+  extension_iso_one_tmul.{_, _, _, _, v} s.toD s.toC' s.DtoC s.C'toC s.relativeSquare_comm L l
 
 set_option maxHeartbeats 1000000 in
 -- was section-wide; the statement elaborates tensor base change over `base.fibreProduct`
