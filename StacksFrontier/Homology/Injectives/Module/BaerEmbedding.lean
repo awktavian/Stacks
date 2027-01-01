@@ -5,6 +5,7 @@ public import Mathlib.Algebra.Category.ModuleCat.EnoughInjectives
 public import Mathlib.Algebra.Category.ModuleCat.Subobject
 public import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.Colim
 public import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.ColimCoyoneda
+public import Mathlib.CategoryTheory.Comma.LocallySmall
 public import Mathlib.CategoryTheory.Limits.FunctorCategory.EpiMono
 public import Mathlib.CategoryTheory.SmallObject.TransfiniteIteration
 public import Mathlib.CategoryTheory.Subobject.HasCardinalLT
@@ -291,7 +292,6 @@ private theorem baerIterate_factor_through_stage
       (F.map (homOfLE (show S.obj (eOrder i) ≤ ⊤ from le_top))).app M := by
     show E.map (cBase.ι.app (eOrder i)) = _
     dsimp [E, cBase]
-    rfl
   refine ⟨i, g, ?_⟩
   rw [← hι]
   exact hg

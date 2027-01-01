@@ -213,7 +213,7 @@ theorem exists_freeFlatModule_lift (G X Y : SheafOfModules.{u} (underlyingRingSh
     exact hx
   refine ⟨Sigma.desc fun p => (key p).choose, Sigma.hom_ext _ _ fun p => ?_⟩
   exact (Category.assoc _ _ _).symm.trans
-    ((congrArg (· ≫ q) (Sigma.ι_desc _ _)).trans (key p).choose_spec)
+    ((congrArg (· ≫ q) (Sigma.ι_comp_desc _ _)).trans (key p).choose_spec)
 
 /-- For every sheaf `F` of `O`-modules the standard module `J(F) = Fr(F^∨)^∨` is an injective
 `O`-module. -/

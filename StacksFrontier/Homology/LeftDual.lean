@@ -838,7 +838,7 @@ private theorem ι_dualEvaluation
     (i j : ℤ) (h : i + j = 0) :
     ιTensorObj (signedDual M) M i j 0 h ≫ dualEvaluation M hM =
       @ExactPairing.evaluation _ _ _ _ _ (dualPairing M hM j i (by omega)) :=
-  Sigma.ι_desc _ _
+  Sigma.ι_comp_desc _ _
 
 /-- `ιTensorObj_d` with the successor degrees supplied as equalities. -/
 private theorem ιTensorObj_d_at (M N : CochainComplex (ModuleCat R) ℤ)
