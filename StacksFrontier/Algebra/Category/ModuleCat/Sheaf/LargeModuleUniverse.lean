@@ -27,7 +27,10 @@ higher-degree comparison of Stacks 0DWR, whose statement places a sheaf of modul
 `Spec A \ V(I)` in a module universe `v` independent of the universe `u` of the ring: the
 `p`-th right derived functor of its sections cannot be written down at all.
 
-This file removes the first half of that obstruction and locates the second half exactly.
+This file removes the first half of that obstruction and locates the second half exactly. The
+second half is removed in
+`StacksFrontier/Algebra/Category/ModuleCat/Sheaf/LargeModuleUniverseSeparator.lean`, by the instance
+`Stacks.LargeModuleUniverse.hasSeparator_sheafOfModules`.
 
 ## Main results
 
@@ -153,9 +156,11 @@ theorem ab5OfSize : AB5OfSize.{max u v, max u v} (SheafOfModules.{max u v} R) :=
     ab5OfSize_presheaf R
   ⟨fun K _ _ ↦ (PresheafOfModules.sheafificationAdjunction (𝟙 R.obj)).hasExactColimitsOfShape K⟩
 
-/-- **A separator is the only thing still missing.** With one, sheaves of modules on a space in
-`Type u` with module universe `max u v` are Grothendieck abelian relative to `max u v`: the
-other three axioms are the two results above and Mathlib's `CategoryTheory.locallySmall_self`. -/
+/-- **A separator is the only further input.** It is supplied by the instance
+`Stacks.LargeModuleUniverse.hasSeparator_sheafOfModules` downstream of this file. With one, sheaves
+of modules on a space in `Type u` with module universe `max u v` are Grothendieck abelian relative
+to `max u v`: the other three axioms are the two results above and Mathlib's
+`CategoryTheory.locallySmall_self`. -/
 theorem isGrothendieckAbelian_of_hasSeparator
     (h : HasSeparator (SheafOfModules.{max u v} R)) :
     IsGrothendieckAbelian.{max u v} (SheafOfModules.{max u v} R) where
