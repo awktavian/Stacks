@@ -309,37 +309,18 @@ and 02O4, and Stacks 09YC serves as well). The other two conditions of Stacks 08
 here for this property, and so is the local Noetherianity of X"]
 theorem isCoherent_rightDerived_modulePushforward_of_isProper (f : X ⟶ Y)
     (hf : IsProper B S hS f.hom)
-    (hY : HasEtaleLocalProperty B S hS Y.obj (fun V : Scheme.{u} ↦ IsLocallyNoetherian V))
-    (F : Modules.{u, u} B S hS X.obj X.property) (hF : IsCoherent B S hS X.obj X.property F)
-    (hqc : QuasicoherentHigherDirectImages B S hS f)
-    (hdev : CoherentDevissage B S hS X (HasCoherentHigherDirectImages B S hS f))
-    (hint : CoherentDevissageIntegralWitness B S hS X (HasCoherentHigherDirectImages B S hS f))
+    (hY : HasEtaleLocalProperty B S hS Y.1 (fun V : Scheme.{u} ↦ IsLocallyNoetherian V))
+    (F : Modules.{u, u} B S hS X.1 X.2) (hF : IsCoherent B S hS X.1 X.2 F)
+    (h0720 : QuasicoherentHigherDirectImages B S hS f)
+    (h08AN : CoherentDevissage B S hS X (HasCoherentHigherDirectImages B S hS f))
+    (hwitness :
+      CoherentDevissageIntegralWitness B S hS X (HasCoherentHigherDirectImages B S hS f))
     (i : ℕ) :
-    have := hasInjectiveResolutions_modules B S hS X.obj X.property
-    IsCoherent B S hS Y.obj Y.property (((modulePushforward B S hS f).rightDerived i).obj F) :=
-  hdev (isLocallyNoetherian_of_isLocallyOfFiniteType B S hS X.property Y.property f.hom hf.2.1.1 hY)
-    (hasCoherentHigherDirectImages_twoOutOfThree B S hS f hY hqc)
-    (hasCoherentHigherDirectImages_finiteSum B S hS f hY hqc) hint F hF i
-
-/-- **Stacks 08AR.**  Let `f : X ⟶ Y` be a proper morphism of algebraic spaces over `S` with `Y`
-locally Noetherian, and let `𝓕` be a coherent `𝒪_X`-module.  Then `R^i f_*𝓕` is a coherent
-`𝒪_Y`-module for every `i ≥ 0`.
-
-This is `AlgebraicGeometry.Space.isCoherent_higherDirectImage_of_isProper`: `R^i f_*𝓕` is
-quasi-coherent by Stacks 0720, so by Stacks 07UB it suffices that its sections over every affine
-étale chart `V` of `Y` are finite; by Stacks 03LX and the degeneration of the Leray spectral
-sequence over the affine `V` they are the cohomology of `𝓕` restricted to the proper base change
-`X_V ⟶ V`, which is finite by the dévissage of Stacks 08AN with the witness from Chow's
-lemma, `AlgebraicGeometry.Space.hasFiniteCohomologyOver_of_isProper`. -/
-@[stacks 08AR]
-theorem isCoherent_rightDerived_modulePushforward_of_isProper (f : X ⟶ Y)
-    (hf : IsProper B S hS f.hom)
-    (hY : HasEtaleLocalProperty B S hS Y.obj (fun V : Scheme.{u} ↦ IsLocallyNoetherian V))
-    (F : Modules.{u, u} B S hS X.obj X.property) (hF : IsCoherent B S hS X.obj X.property
-        F) (i : ℕ) :
-    have := hasInjectiveResolutions_modules B S hS X.obj X.property
-    IsCoherent B S hS Y.obj Y.property (((modulePushforward B S hS f).rightDerived i).obj F) :=
-  isCoherent_higherDirectImage_of_isProper B S hS f hf hY F hF i
+    have := hasInjectiveResolutions_modules B S hS X.1 X.2
+    IsCoherent B S hS Y.1 Y.2 (((modulePushforward B S hS f).rightDerived i).obj F) :=
+  h08AN (isLocallyNoetherian_of_isLocallyOfFiniteType B S hS X.2 Y.2 f.hom hf.2.1.1 hY)
+    (hasCoherentHigherDirectImages_twoOutOfThree B S hS f hY h0720)
+    (hasCoherentHigherDirectImages_finiteSum B S hS f hY h0720) hwitness F hF i
 
 end AlgebraicGeometry.Space
 

@@ -53,7 +53,10 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-namespace SeparatedDerivedExistenceSystem
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+  Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+
+namespace DerivedExistenceSystem
 
 variable (D : DerivedExistenceSystem.{u})
 
@@ -126,18 +129,6 @@ theorem exists_isPseudoCoherent_of_isIso
   exact ⟨_, ψ, hK, hψ⟩
 
 end Coherator
-
-end SeparatedDerivedExistenceSystem
-
-namespace DerivedExistenceSystem
-
-variable (D : DerivedExistenceSystem.{u})
-
-/-- **Pseudo-coherence on `X`**, in the sense of Stacks 08FT, in Situation 0DIK. -/
-abbrev IsPseudoCoherentOnLimit (K : D.limitDerivedCategory) : Prop :=
-  letI : HasDerivedCategory.{u + 1} (D.toposModules D.X.left) := HasDerivedCategory.standard _
-  RingedSite.IsPseudoCoherent.{u + 1, u, u, u, u + 1}
-    ((smallEtaleRingedTopos D.B (limitBase D.system) D.containsLimitBase D.X.left)) K
 
 end DerivedExistenceSystem
 

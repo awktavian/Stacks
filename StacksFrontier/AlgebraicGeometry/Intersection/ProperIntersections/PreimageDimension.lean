@@ -614,11 +614,9 @@ field whose conormal sheaf is finite locally free of rank `c`, and let `Z ⊆ Y`
 subvariety. Then every irreducible component `W` of the scheme-theoretic inverse image
 `f⁻¹(Z) = X ×_Y Z` satisfies `dim Z ≤ dim W + c`, that is, has dimension at least `dim Z - c`.
 
-This is the first of the two bounds of Tag 0AZN. The source assumes `f` a regular immersion of
-codimension `c`; the statement needs no regularity, only that the conormal sheaf is locally free
-of rank `c`, which a regular immersion of codimension `c` satisfies. The tag is registered on
-the statement of both bounds,
-`AlgebraicGeometry.topologicalKrullDim_component_pullback_lower_bounds`. -/
+This is the first of the two bounds of Tag 0AZN, under the hypotheses the source gives that
+bound. The tag is registered on the statement of both bounds,
+`AlgebraicGeometry.topologicalKrullDim_component_pullback_bounds`. -/
 theorem topologicalKrullDim_le_component_pullback_add_of_isRegularImmersion
     (k : Type u) [Field k] {X Y : Scheme.{u}} (sX : X ⟶ Spec (.of k)) (sY : Y ⟶ Spec (.of k))
     [IsVariety k sX] [IsVariety k sY] (f : X ⟶ Y) [IsImmersion f] (c : ℕ)
@@ -746,7 +744,7 @@ bound. The tag is registered on the statement of both bounds,
 theorem exists_add_relativeDimension_le_topologicalKrullDim_component_pullback
     (k : Type u) [Field k] {X Y : Scheme.{u}} (sX : X ⟶ Spec (.of k)) (sY : Y ⟶ Spec (.of k))
     [IsVariety k sX] [IsVariety k sY] (f : X ⟶ Y) (r : ℤ)
-    (hlci : IsLocalCompleteIntersectionMorphismOfRelativeDimension f r)
+    (hlci : IsLocalCompleteIntersectionOfRelativeDimension f r)
     (I : Y.IdealSheafData) [IsIntegral I.subscheme]
     (W : Set (pullback f I.subschemeι : Scheme.{u}))
     (hW : W ∈ irreducibleComponents (pullback f I.subschemeι : Scheme.{u})) :
@@ -819,22 +817,6 @@ theorem exists_add_relativeDimension_le_topologicalKrullDim_component_pullback
   have hnat : d + Fintype.card J ≤ m + c := by exact_mod_cast key
   omega
 
-/-- The bound of Tag 0AZN, part (2), for a morphism satisfying the condition
-`AlgebraicGeometry.IsLocalCompleteIntersectionOfRelativeDimension`. That condition is
-unsatisfiable for `r ≥ 1` (see its docstring), so this is not the source's part (2), which is
-`IsLocalCompleteIntersectionMorphismOfRelativeDimension.exists_add_le_topologicalKrullDim`; it is
-deduced from it. -/
-theorem exists_add_relativeDimension_le_topologicalKrullDim_component_pullback
-    (k : Type u) [Field k] {X Y : Scheme.{u}} (sX : X ⟶ Spec (.of k)) (sY : Y ⟶ Spec (.of k))
-    [IsVariety k sX] [IsVariety k sY] (f : X ⟶ Y) (r : ℤ)
-    (hlci : IsLocalCompleteIntersectionOfRelativeDimension f r)
-    (I : Y.IdealSheafData) [IsIntegral I.subscheme]
-    (W : Set (pullback f I.subschemeι : Scheme.{u}))
-    (hW : W ∈ irreducibleComponents (pullback f I.subschemeι : Scheme.{u})) :
-    ∃ d m : ℕ, topologicalKrullDim I.subscheme = (d : WithBot ℕ∞) ∧
-      topologicalKrullDim W = (m : WithBot ℕ∞) ∧ (d : ℤ) + r ≤ (m : ℤ) := by
-  exact hlci.of_relativeDimension.exists_add_le_topologicalKrullDim k sX sY f r I W hW
-
 /-! ### The whole of Stacks 0AZN -/
 
 /-- **Stacks Project, Tag 0AZN.** Let `f : X ⟶ Y` be a morphism of varieties over a field, let
@@ -866,33 +848,7 @@ an integer and may be negative, so the two dimensions are produced as the natura
 are — both are transcendence degrees of residue fields over the base field — and `d + r ≤ m` is \
 an inequality in `ℤ`. The two bounds are \
 `AlgebraicGeometry.topologicalKrullDim_le_component_pullback_add_of_isRegularImmersion` and \
-`AlgebraicGeometry.IsLocalCompleteIntersectionMorphismOfRelativeDimension.\
-exists_add_le_topologicalKrullDim`. The relative-dimension condition here replaces \
-`AlgebraicGeometry.IsLocalCompleteIntersectionOfRelativeDimension`, which imposes its rank \
-condition also over the empty open and is therefore unsatisfiable for `r ≥ 1`."]
-theorem topologicalKrullDim_component_pullback_lower_bounds
-    (k : Type u) [Field k] {X Y : Scheme.{u}} (sX : X ⟶ Spec (.of k)) (sY : Y ⟶ Spec (.of k))
-    [IsVariety k sX] [IsVariety k sY] (f : X ⟶ Y)
-    (I : Y.IdealSheafData) [IsIntegral I.subscheme]
-    (W : Set (pullback f I.subschemeι : Scheme.{u}))
-    (hW : W ∈ irreducibleComponents (pullback f I.subschemeι : Scheme.{u})) :
-    (∀ [IsImmersion f], Stacks.AlgebraicGeometry.RegularIdealSheaf.IsRegularImmersion f →
-        ∀ (c : ℕ) [SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u}
-          (Stacks.Conormal.conormalSheaf f) c],
-          topologicalKrullDim I.subscheme ≤ topologicalKrullDim W + (c : WithBot ℕ∞)) ∧
-      (∀ r : ℤ, IsLocalCompleteIntersectionMorphismOfRelativeDimension f r →
-        ∃ d m : ℕ, topologicalKrullDim I.subscheme = (d : WithBot ℕ∞) ∧
-          topologicalKrullDim W = (m : WithBot ℕ∞) ∧ (d : ℤ) + r ≤ (m : ℤ)) := by
-  refine ⟨fun _ c => ?_, fun r hlci => ?_⟩
-  · exact topologicalKrullDim_le_component_pullback_add_of_isRegularImmersion k sX sY f c I W hW
-  · exact hlci.exists_add_le_topologicalKrullDim k sX sY f r I W hW
-
-/-- The two bounds of Tag 0AZN in one statement, with part (2) stated for the condition
-`AlgebraicGeometry.IsLocalCompleteIntersectionOfRelativeDimension`. That condition is
-unsatisfiable for every `r ≥ 1` (see its docstring), so the second clause is not the source's
-part (2) and this is not the statement of Tag 0AZN, which is
-`AlgebraicGeometry.topologicalKrullDim_component_pullback_lower_bounds`; the first clause is the
-source's part (1). -/
+`AlgebraicGeometry.exists_add_relativeDimension_le_topologicalKrullDim_component_pullback`."]
 theorem topologicalKrullDim_component_pullback_bounds
     (k : Type u) [Field k] {X Y : Scheme.{u}} (sX : X ⟶ Spec (.of k)) (sY : Y ⟶ Spec (.of k))
     [IsVariety k sX] [IsVariety k sY] (f : X ⟶ Y)

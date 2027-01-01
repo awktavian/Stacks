@@ -42,9 +42,6 @@ characteristic zero is separable, and every extension of a perfect field is form
 * `Algebra.isTranscendentalSeparable_of_charZero_and_tfae`: six characterizations of separability of
   a field extension are equivalent, and in characteristic zero every field extension is separable.
 * `Algebra.formallySmooth_of_perfectField`: every extension of a perfect field is formally smooth.
-* `Algebra.FormallySmooth.of_charZero_and_iff_isTranscendentalSeparable_of_charP`: every extension
-  of a field of characteristic zero is formally smooth, and in characteristic `p > 0` a field
-  extension is formally smooth if and only if it is separable.
 
 ## References
 
@@ -289,10 +286,16 @@ end
 @[expose] public section
 
 /-- A field extension `K/k` is formally smooth over `k` if and only if it is separable over `k` in
-the sense of `Algebra.IsTranscendentalSeparable`. -/
-@[ega "0 19.6.1", ega "0 21.5.1" "more general", ega "0 19.0.2"]
-public theorem Algebra.FormallySmooth.iff_isTranscendentalSeparable (k K : Type*) [Field k]
-    [Field K] [Algebra k K] : Algebra.FormallySmooth k K ↔ Algebra.IsTranscendentalSeparable k K :=
+the sense of `Algebra.IsSeparableExtension`. -/
+@[stacks 0321 "Separability is `Algebra.IsSeparableExtension`, Definition 030O (2), which does not
+presuppose algebraicity and so is not `Algebra.IsSeparable`; formal smoothness is
+`Algebra.FormallySmooth`, Definition 00TI. The characteristic split is dropped: both implications
+hold in every characteristic (the source's proof is `combine Lemmas 031Y and 0320`, neither of
+which mentions the characteristic), so part (2) is this equivalence and part (1) is it together
+with the characteristic-zero case of Lemma 030Z. See the module docstring.", ega "0 19.6.1", ega
+  "0 21.5.1" "more general", ega "0 19.0.2"]
+public theorem Algebra.FormallySmooth.iff_isSeparableExtension (k K : Type*) [Field k] [Field K]
+    [Algebra k K] : Algebra.FormallySmooth k K ↔ Algebra.IsSeparableExtension k K :=
   Stacks.FormallySmooth.SeparableIff.solution k K
 
 end
@@ -530,44 +533,5 @@ public theorem Algebra.formallySmooth_of_perfectField (k K : Type*) [Field k] [F
   refine ⟨fun L _ => ⟨?_⟩⟩
   obtain ⟨t, ht, hs⟩ := exists_isTranscendenceBasis_and_isSeparable_of_perfectField k L
   exact ⟨t, ht, hs⟩
-
-end
-
-@[expose] public section
-
-namespace Stacks.FormallySmooth.CharacterizeSeparable
-
-/-- Let `k` be a field and `K/k` a field extension. If the characteristic of `k` is zero, then `K`
-is formally smooth over `k`. If the characteristic of `k` is `p > 0`, then `K` is formally smooth
-over `k` if and only if `K` is separable over `k`. -/
-public theorem solution (k K : Type*) [Field k] [Field K] [Algebra k K] :
-    (CharZero k → Algebra.FormallySmooth k K) ∧
-      ∀ p : ℕ, 0 < p → CharP k p →
-        (Algebra.FormallySmooth k K ↔ Algebra.IsTranscendentalSeparable k K) :=
-  ⟨fun _ => Algebra.formallySmooth_of_perfectField k K,
-    fun _ _ _ => Algebra.FormallySmooth.iff_isTranscendentalSeparable k K⟩
-
-end Stacks.FormallySmooth.CharacterizeSeparable
-
-end
-
-@[expose] public section
-
-/-- Let `k` be a field and `K/k` a field extension. If the characteristic of `k` is zero, then `K`
-is formally smooth over `k`. If the characteristic of `k` is `p > 0`, then `K` is formally smooth
-over `k` if and only if `K` is separable over `k`. -/
-@[stacks 0321 "Separability is `Algebra.IsTranscendentalSeparable`, Definition 030O (2), which does
-not presuppose algebraicity and so is not `Algebra.IsSeparable`; formal smoothness is
-`Algebra.FormallySmooth`, Definition 00TI. A characteristic `p > 0` is `CharP k p` with `0 < p`.
-Part (1) uses Mathlib's instance `PerfectField.ofCharZero` (a field of characteristic zero is
-perfect, Lemma 030Z) and `Algebra.formallySmooth_of_perfectField`. Part (2) is
-`Algebra.FormallySmooth.iff_isTranscendentalSeparable`, which combines Lemmas 031Y and 0320 as the
-source's proof does and holds in every characteristic. See the module docstring."]
-public theorem Algebra.FormallySmooth.of_charZero_and_iff_isTranscendentalSeparable_of_charP
-    (k K : Type*) [Field k] [Field K] [Algebra k K] :
-    (CharZero k → Algebra.FormallySmooth k K) ∧
-      ∀ p : ℕ, 0 < p → CharP k p →
-        (Algebra.FormallySmooth k K ↔ Algebra.IsTranscendentalSeparable k K) :=
-  Stacks.FormallySmooth.CharacterizeSeparable.solution k K
 
 end

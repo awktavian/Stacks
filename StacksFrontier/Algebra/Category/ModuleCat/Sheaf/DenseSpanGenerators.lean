@@ -158,32 +158,29 @@ theorem isDClosed_dClosure (A : Gens c K) : IsDClosed (dClosure A) := by
 by `ν` when the family is. -/
 theorem mk_dClosure_le (A : Gens c K) {ν : Cardinal.{t}} (hν : ℵ₀ ≤ ν) (hA : #A ≤ ν)
     (hι : #ι ≤ ν) : #(dClosure A) ≤ ν := by
-  let D : A × ULift.{t} ℤ → GenType c K := fun p =>
-    ⟨p.2.down, p.1.val.2.1, (K.d p.1.val.1 p.2.down).val.app _ p.1.val.2.2⟩
-  let Z : ULift.{t} ℤ × ι → GenType c K := fun p => ⟨p.1.down, p.2, 0⟩
-  have hsub : dClosure A ⊆ A ∪ Set.range D ∪ Set.range Z := by
+  have h1 : #({g : GenType c K | ∃ (m : ℤ) (s : (K.X m).val.obj (op (c g.2.1))),
+      ⟨m, g.2.1, s⟩ ∈ A ∧ g.2.2 = (K.d m g.1).val.app _ s} : Set (GenType c K)) ≤ ν := by
+    let F : A × ULift.{t} ℤ → GenType c K := fun p =>
+      ⟨p.2.down, p.1.1.2.1, (K.d p.1.1.1 p.2.down).val.app _ p.1.1.2.2⟩
+    refine mk_le_of_subset_range (F := F) ?_ (mk_prod_le_of_le hν hA (mk_uLift_int_le hν))
+    rintro ⟨n, i, x⟩ ⟨m, s, hs, hx⟩
+    change x = (K.d m n).val.app _ s at hx
+    exact ⟨(⟨⟨m, i, s⟩, hs⟩, ⟨n⟩), by simp only [F]; rw [hx]⟩
+  have h2 : #({g : GenType c K | g.2.2 = 0} : Set (GenType c K)) ≤ ν := by
+    let F : ULift.{t} ℤ × ι → GenType c K := fun p => ⟨p.1.down, p.2, 0⟩
+    refine mk_le_of_subset_range (F := F) ?_ (mk_prod_le_of_le hν (mk_uLift_int_le hν) hι)
     rintro ⟨n, i, x⟩ hx
-    obtain (hA | ⟨m, s, hs, rfl⟩) | rfl := mk_mem_dClosure_iff.1 hx
-    · exact Or.inl (Or.inl hA)
-    · exact Or.inl (Or.inr ⟨(⟨⟨m, i, s⟩, hs⟩, ⟨n⟩), rfl⟩)
-    · exact Or.inr ⟨(⟨n⟩, i), rfl⟩
-  refine (Cardinal.mk_le_mk_of_subset hsub).trans ((Cardinal.mk_union_le _ _).trans
-    (Cardinal.add_le_of_le hν ((Cardinal.mk_union_le _ _).trans
-      (Cardinal.add_le_of_le hν hA ?_)) ?_))
-  · exact Cardinal.mk_range_le.trans (mk_prod_le_of_le hν hA (mk_uLift_int_le hν))
-  · exact Cardinal.mk_range_le.trans (mk_prod_le_of_le hν (mk_uLift_int_le hν) hι)
+    change x = 0 at hx
+    subst hx
+    exact ⟨(⟨n⟩, i), rfl⟩
+  refine (Cardinal.mk_union_le _ _).trans (Cardinal.add_le_of_le hν ?_ h2)
+  exact (Cardinal.mk_union_le _ _).trans (Cardinal.add_le_of_le hν hA h1)
 
-/-- A section of the span, over an object of the family, which is a boundary in `K`. -/
-structure BoundaryIndex (A : Gens c K) where
-  /-- The degree of the primitive. -/
-  deg : ℤ
-  /-- The index of the object of the family. -/
-  idx : ι
-  /-- The section of the span, in degree `deg + 1`. -/
-  sec : (span A (deg + 1)).obj (op (c idx))
-  /-- The section is a boundary. -/
-  exists_d_eq : ∃ t : (K.X deg).val.obj (op (c idx)),
-    (K.d deg (deg + 1)).val.app (op (c idx)) t = sec.val
+/-- The sections of the span, over an object of the family, which are boundaries in `K`. -/
+abbrev BoundaryIndex (A : Gens c K) :=
+  {p : Σ n : ℤ, Σ i : ι, (span A (n + 1)).obj (op (c i)) //
+    ∃ t : (K.X p.1).val.obj (op (c p.2.1)),
+      (K.d p.1 (p.1 + 1)).val.app (op (c p.2.1)) t = p.2.2.1}
 
 /-- **A chosen primitive of every section of the span, over an object of the family, which is a
 boundary in `K`.** -/

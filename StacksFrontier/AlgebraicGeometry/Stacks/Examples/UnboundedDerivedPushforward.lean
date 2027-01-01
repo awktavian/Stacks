@@ -6,21 +6,21 @@ public import StacksCore.Tactic.StacksAttribute
 public import StacksFrontier.AlgebraicGeometry.Duality.ProductOfStructureSheavesNotQuasiCoherent
 
 /-!
-# The base of the counterexample of Stacks 07DD on the scheme `Spec k[x]`
+# Unbounded derived pushforward need not preserve quasi-coherent cohomology
 
-The discussion of **Stacks 07DC**, which proves **Stacks 07DD**, ends with the observation that a
-countable product of copies of `𝒪_S`, `S = Spec k[x]`, is not quasi-coherent. This file records
-that observation for modules on the scheme `S` (the Zariski site), together with the fact that
-quasi-coherent modules on `Spec k[x]` are therefore not closed under countable products.
+**Stacks 07DD** asserts that a quasi-compact, quasi-separated morphism `f : 𝒳 ⟶ 𝒴` of algebraic
+stacks need *not* induce a functor `Rf_* : D_QCoh(𝒪_𝒳) ⟶ D_QCoh(𝒪_𝒴)`.  Its proof is the one
+line "see discussion above", and the mathematics lives in the discussion of **Stacks 07DC**:
+take `k` of characteristic `p > 0`, `S = Spec k[x]`, `G = ℤ/pℤ` acting trivially,
+`𝒳 = [S/G]` and `f : 𝒳 ⟶ S`.  The covering `S ⟶ 𝒳` has affine fibre products `S × G^n`, so
+`Rf_*𝒪_𝒳` is computed by the group-cohomology complex of `G` with coefficients `k[x]`, giving
+`Rf_*𝒪_𝒳 = ⊕_{n ≥ 0} 𝒪_S[-n]`.  For `E = ⊕_{m ≥ 0} 𝒪_𝒳[m]`, which equals `∏_{m ≥ 0} 𝒪_𝒳[m]`
+by **Stacks 08IY** and **Stacks 08IZ**, one gets `Rf_*E = ∏_{m ≥ 0} ⊕_{n ≥ 0} 𝒪_S[m - n]`, whose
+degree-zero cohomology sheaf is a countable product of copies of `𝒪_S` — and *that* sheaf is not
+quasi-coherent, so `Rf_*E` does not lie in `D_QCoh(𝒪_S)`.
 
-**Stacks 07DD** itself — a quasi-compact quasi-separated morphism of algebraic stacks need not
-send `D_{LQCoh^fbc}` into `D_{LQCoh^fbc}` under `Rf_*` — is proved, with the source's own
-counterexample at `p = 2`, as
-`not_forall_derivedPushforward_mem_derivedLocallyQuasicoherentFlatBaseChange` (in this namespace)
-in
-`StacksFrontier/AlgebraicGeometry/Stacks/Examples/UnboundedDerivedPushforwardCounterexample.lean`.
-The big-site form of the obstruction used there is
-`AlgebraicGeometry.Stack.not_mem_locallyQuasicoherentFlatBaseChange_of_iso_pi`.
+What this file proves is the last step, over the source's own base `S = Spec k[x]`, together
+with the obstruction it rests on.
 
 ## Main results
 
@@ -167,16 +167,29 @@ public theorem not_forall_isQuasicoherent_pi (k : Type u) [CommRing k] [Nontrivi
   refine not_isQuasicoherent_piStructureSheaf_polynomial k (hclosed _ fun _ => ?_)
   exact (isQuasicoherent_iff_isIso_fromTildeΓ _).mpr inferInstance
 
-/-- A module on `Spec k[x]` isomorphic to the countable product `∏_{m ≥ 0} 𝒪_{Spec k[x]}` is
-not quasi-coherent: non-quasi-coherence of the product
-(`not_isQuasicoherent_piStructureSheaf_polynomial`) transported along the isomorphism `hH`.
+/-! ### Stacks 07DD -/
 
-This is the last step of the discussion of **Stacks 07DC**, where the module is the
-degree-zero cohomology sheaf of `Rf_*E`.  **Stacks 07DD** itself is proved, with no such
-hypothesis, as `not_forall_derivedPushforward_mem_derivedLocallyQuasicoherentFlatBaseChange`
-in
-`StacksFrontier/AlgebraicGeometry/Stacks/Examples/UnboundedDerivedPushforwardCounterexample.lean`.
--/
+/-- **Stacks 07DD**, in the form this development reaches.  The discussion of **Stacks 07DC**
+exhibits a quasi-compact and quasi-separated `f : 𝒳 = [Spec k[x] / (ℤ/pℤ)] ⟶ S = Spec k[x]` and
+an object `E = ⊕_{m ≥ 0} 𝒪_𝒳[m]` of `D_QCoh(𝒪_𝒳)` whose derived pushforward
+`Rf_*E = ∏_{m ≥ 0} ⊕_{n ≥ 0} 𝒪_S[m - n]` has, in degree zero, a countable product of copies of
+`𝒪_S`.  Here that identification is the hypothesis `hH`, and the conclusion is the source's:
+the sheaf so obtained is not quasi-coherent, hence `Rf_*E` is not an object of `D_QCoh(𝒪_S)` and
+`Rf_*` does not restrict to a functor `D_QCoh(𝒪_𝒳) ⟶ D_QCoh(𝒪_S)`.
+
+The hypothesis is satisfiable: the product exists, so `H` may be taken to be it with `hH` the
+identity.  Its content — the quotient stack, the morphism, and the computation of the
+pushforward — is what this repository does not have; see this file's module documentation for
+the step-by-step comparison. -/
+@[stacks 07DD "the last step of the discussion of Tag 07DC, over its own base S = Spec k[x]: a \
+module identified with the countable product of copies of O_S, which is what that discussion \
+produces as the degree-zero cohomology sheaf of Rf_*E, is not quasi-coherent, so Rf_*E does \
+not lie in D_QCoh(O_S). Carried as the hypothesis hH is exactly that identification, and with \
+it the quotient stack [Spec k[x]/(Z/pZ)], the quasi-compactness and quasi-separatedness of its \
+structure morphism, the computation Rf_*O_X = sum of O_S[-n] and the identification of E with \
+a product; none of those is established here. Quasi-coherence is that of a module on the \
+scheme S, the sense of the source's `not even locally quasi-coherent`, and not the local \
+quasi-coherence of Tag 06WJ on the big fppf site"]
 public theorem not_isQuasicoherent_of_iso_piStructureSheaf {k : Type u} [CommRing k]
     [Nontrivial k] (H : (Spec (CommRingCat.of (Polynomial k))).Modules)
     (hH : H ≅ ∏ᶜ (fun _ : ℕ => SheafOfModules.unit

@@ -259,9 +259,7 @@ theorem nontrivial_chartStalkTensorEtaleLocalRing_iff
 
 /-- **The left-hand side of Stacks 05VP is nonzero exactly when the chart point lies in the
 support of the chart restriction.**  This is the whole of the proof of Stacks 07TY except for
-the comparison asserted by Stacks 05VP itself
-(`AlgebraicGeometry.Space.isIso_chartStalkTensorComparison`): with that comparison, the right-hand
-side is the
+the comparison asserted by Stacks 05VP itself: with that comparison, the right-hand side is the
 geometric stalk, whose nonvanishing is membership in the support of Stacks 04KA by
 `AlgebraicGeometry.Space.mem_supportOfSheaf_iff_nontrivial_geometricModuleStalk`. -/
 theorem nontrivial_chartStalkTensorEtaleLocalRing_iff_mem_supp
@@ -324,10 +322,8 @@ theorem chartPoint_ofChartGeometricPoint
 
 /-! ### Stacks 07TY -/
 
-/-- **The support of a chart restriction is the inverse image of the support, given the
-comparison of Stacks 05VP.** Let `X` be an algebraic space over `S`, let `F` be an `𝒪_X`-module
-satisfying the comparison isomorphism of Stacks 05VP and let `φ : U ⟶ X` be an étale morphism from a
-scheme, that is, an object of the small étale site of
+/-- **Stacks 07TY.** Let `X` be an algebraic space over `S`, let `F` be an `𝒪_X`-module and let
+`φ : U ⟶ X` be an étale morphism from a scheme, that is, an object of the small étale site of
 `X`.  Then the support of `φ^* F` as a module on the *scheme* `U` is the inverse image under
 `|φ|` of the support of `F` on `X`:
 `Supp(φ^* F) = |φ|^{-1}(Supp(F))`.
@@ -344,9 +340,9 @@ point, Stacks 05VN, gives the other
 (`AlgebraicGeometry.Space.exists_geometricPoint_lift_of_isEtale`). -/
 @[stacks 07TY "the support equality, given the comparison isomorphism of Stacks 05VP"]
 theorem supp_restrictToChart_eq_preimage_supportOfSheaf
-    (F : Modules.{u, u} B S hS X.obj X.property)
-    (hcomp : ∀ (x : GeometricPoint B S hS X.obj) (V : SmallEtaleNeighborhood x),
-      Nonempty (chartStalkTensorEtaleLocalRing.{u, u} B S hS X.obj X.property V F ≅
+    (F : Modules.{u, u} B S hS X.1 X.2)
+    (h05VP : ∀ (x : GeometricPoint B S hS X.1) (V : SmallEtaleNeighborhood x),
+      Nonempty (chartStalkTensorEtaleLocalRing.{u, u} B S hS X.1 X.2 V F ≅
         geometricModuleStalk B S hS X x F)) :
     SheafOfModules.supp (restrictToChart B S hS X.property F U) =
       (fun u => pointsMap B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj U))

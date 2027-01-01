@@ -58,26 +58,21 @@ universe in which the standard resolution and its sheaves of differentials live.
 
 The Atiyah triangle is formed exactly as in the ring case
 `StacksFrontier/Cotangent/AtiyahClass.lean`, which carries Tags 09DD and 09DE: an exact functor of
-triangulated categories applied to the triangle of a short exact sequence. The declarations of the
-section `Triangle` are stated for an arbitrary abelian category `M`, an arbitrary exact functor
-`G : D(M) ⟶ D(B)`, an arbitrary short exact sequence `hS` in `M` and arbitrary identifications
-`e₁`, `e₃` of the outer terms of the resulting triangle; they are the formal part of the
-construction and make no claim about the standard resolution.
+triangulated categories applied to the triangle of a short exact sequence. Five inputs of the
+source are carried as explicit parameters, the library not yet having them.
 
-The construction of Tags 09DH and 09DI at the standard resolution itself is in
-`StacksFrontier/Cotangent/SheavesOfRings/AtiyahTriangle.lean` and
-`StacksFrontier/Cotangent/SheavesOfRings/AtiyahClassDefinite.lean`: the functor `Lπ_!` of Tag 09D3
-is
-`CategoryTheory.Sheaf.resolutionLowerShriek`, the short exact sequence of simplicial
-`P_•`-modules is `CategoryTheory.Sheaf.simplicialPrincipalPartsShortComplex_shortExact`, the
-identifications of the outer terms are `CategoryTheory.Sheaf.atiyahTriangleFirstTermIso` and
-`CategoryTheory.Sheaf.atiyahTriangleThirdTermIso`, the distinguished triangle of Tag 09DH is
-`CategoryTheory.Sheaf.sheafAtiyahTriangle_distinguished`. The last section feeds these into
-`atiyahClassOfIso` to give the Atiyah class `CategoryTheory.Sheaf.atiyahClass` of Tag 09DI. That
-section is stated, like those files, for a small site whose sheaves of rings and modules take
-values in the universe of its objects, with cocontinuity of `π : Δ × C ⥤ C` (found by instance
-search) and the covering-pullback clause `Stacks.Sites.PreservesCoveringPullbacks` for `π`, which
-transcribes axiom (3) of a site, [Stacks, Tag 00VH].
+* `M` is the category of simplicial `P_•`-modules of Tag 09D1, which is `resolutionModules` once
+  that category is known to be abelian; it is kept as a parameter because the abelian structure
+  of a category of simplicial modules is not in the library.
+* `G` is the exact functor `Lπ_! : D(P_•) ⟶ D(B)` of Tag 09D3. Its construction is
+  `Stacks.SimplicialModules.augmentedLowerShriek`, which is itself conditional on Tag 09CY.
+* `hS` is the short exact sequence of simplicial `P_•`-modules whose degree `n` part is the
+  sequence of Tag 09DG proved above; assembling the degreewise sequences into a simplicial one
+  uses the functoriality of Tag 09CX.
+* `e₁` and `e₃` are the source's identifications `Lπ_!(Ω_{P_•/A} ⊗_{P_•} F) = L_{B/A} ⊗_B^L F`
+  of Tag 08PU and `Lπ_!(F) = F` of Tag 08QE. These are the same two hypotheses, in the same
+  shape and with the same names, that the ring-case
+  `CommAlgCat.polynomialAtiyahTriangle_distinguished_of_iso` of Tag 09DD carries.
 
 ## References
 
@@ -254,67 +249,6 @@ theorem atiyahClass_mem_distinguished
   atiyahTriangle_distinguished_of_iso J G hS L N e₁ e₃
 
 end Triangle
-
-end Resolution
-
-/-! ### The Atiyah class -/
-
-section AtiyahClass
-
-open Stacks.SimplicialModules (projection projectionTopology)
-open Stacks.DerivedTensor.RingedSite (derivedTensorProductFunctor)
-
-attribute [local instance] HasDerivedCategory.standard
-attribute [local instance] Stacks.hasSheafCompose_forget₂_commRingCat
-
-variable {C : Type u} [SmallCategory C] (J : GrothendieckTopology C)
-  [(projection C).IsCocontinuous (projectionTopology C J) J]
-  [Stacks.Sites.PreservesCoveringPullbacks (projectionTopology C J) (projection C)]
-  {A B : Sheaf J CommRingCat.{u}} (f : A ⟶ B)
-
-/-- **[Stacks, Tag 09DI], Definition 92.19.1: the Atiyah class of a sheaf of modules.** For a
-homomorphism `f : 𝒜 ⟶ ℬ` of sheaves of commutative rings on a site and a sheaf of `ℬ`-modules `ℱ`,
-the *Atiyah class* of `ℱ` is the morphism
-
-`ℱ ⟶ (L_{ℬ/𝒜} ⊗^𝐋_ℬ ℱ)[1]`
-
-of `D(ℬ)`, the last arrow of the triangle (92.19.0.2) of [Stacks, Tag 09DH]. It is
-`atiyahClassOfIso` at the library's constructions: the functor `Lπ_!` of Tag 09D3
-(`CategoryTheory.Sheaf.resolutionLowerShriek`), the short exact sequence of first principal parts
-of the standard resolution as simplicial `P_•`-modules
-(`CategoryTheory.Sheaf.simplicialPrincipalPartsShortComplex_shortExact`, Tag 09DG), and the
-identifications of the outer terms with `L_{ℬ/𝒜} ⊗^𝐋_ℬ ℱ` and `ℱ`
-(`CategoryTheory.Sheaf.atiyahTriangleFirstTermIso` and
-`CategoryTheory.Sheaf.atiyahTriangleThirdTermIso`). -/
-@[stacks 09DI "the Atiyah class `ℱ ⟶ (L_{ℬ/𝒜} ⊗^𝐋_ℬ ℱ)[1]` of a sheaf of `ℬ`-modules, the last \
-arrow of the triangle of Tag 09DH, for any homomorphism of sheaves of commutative rings on a site"]
-def atiyahClass (F : SheafOfModules.{u} (targetRing J (B := B))) :
-    DerivedCategory.Q.obj
-        ((HomologicalComplex.single (SheafOfModules.{u} (targetRing J (B := B)))
-          (ComplexShape.up ℤ) 0).obj F) ⟶
-      (((derivedTensorProductFunctor B).obj
-          (DerivedCategory.Q.obj (cotangentComplex.{u, u, u} J f))).obj
-        (DerivedCategory.Q.obj
-          ((HomologicalComplex.single (Stacks.DerivedTensor.RingedSite.Modules B)
-            (ComplexShape.up ℤ) 0).obj F)))⟦(1 : ℤ)⟧ :=
-  atiyahClassOfIso.{u, u, u} J (resolutionLowerShriek J f)
-    (simplicialPrincipalPartsShortComplex_shortExact J f F) _ _
-    (atiyahTriangleFirstTermIso J f F) (atiyahTriangleThirdTermIso J f F)
-
-/-- The Atiyah class is the morphism `CategoryTheory.Sheaf.sheafAtiyahClass`. -/
-theorem atiyahClass_eq_sheafAtiyahClass (F : SheafOfModules.{u} (targetRing J (B := B))) :
-    atiyahClass J f F = sheafAtiyahClass J f F :=
-  rfl
-
-/-- **The Atiyah class is the last arrow of the distinguished triangle of [Stacks, Tag 09DH]**,
-`L_{ℬ/𝒜} ⊗^𝐋_ℬ ℱ ⟶ Lπ_!(P¹_{𝒫/π^{-1}𝒜}(ℱ)) ⟶ ℱ ⟶ (L_{ℬ/𝒜} ⊗^𝐋_ℬ ℱ)[1]`. -/
-theorem atiyahClass_mem_distinguished (F : SheafOfModules.{u} (targetRing J (B := B))) :
-    Triangle.mk ((atiyahTriangleFirstTermIso J f F).inv ≫ (resolutionAtiyahTriangle J f F).mor₁)
-        ((resolutionAtiyahTriangle J f F).mor₂ ≫ (atiyahTriangleThirdTermIso J f F).hom)
-        (atiyahClass J f F) ∈ distinguishedTriangles :=
-  sheafAtiyahClass_mem_distinguished J f F
-
-end AtiyahClass
 
 end CategoryTheory.Sheaf
 

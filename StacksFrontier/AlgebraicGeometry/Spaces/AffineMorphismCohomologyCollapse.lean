@@ -173,9 +173,12 @@ available in this repository. -/
 @[stacks 0D2U "Leray collapse of the source's one-line proof; carries two unproved
 hypotheses, `h03DW` (073H's own) and `h072Z` (072Z via 0731(3)) -- see the notes"]
 def cohomologyCollapseIsoOfIsAffineHom (f : X ⟶ Y) (hf : IsAffineHom B S hS f.hom)
-    (F : Modules.{u, u} B S hS X.obj X.property) (hF : F.IsQuasicoherentOnSite) (i : ℕ) :
-    have := hasInjectiveResolutions_modules B S hS X.obj X.property
-    have := enoughInjectives_modules B S hS Y.obj Y.property
+    (F : Modules.{u, u} B S hS X.1 X.2)
+    (h03DW : ∀ n, 0 < n → ChartwiseIsZeroHigherDirectImage B S hS f
+      (relativelyRepresentable_of_isAffineHom B S hS f hf) F n)
+    (h072Z : AcyclicPushforwardOfInjective B S hS f) (i : ℕ) :
+    have := hasInjectiveResolutions_modules B S hS X.1 X.2
+    have := enoughInjectives_modules B S hS Y.1 Y.2
     (((modulePushforward B S hS f ⋙ globalSectionsFunctor.{u + 1, u, u, u}
           ((Stacks.SheafOfModules.Tensor.ringSheaf
             (smallEtaleRingedSite B S hS Y.obj Y.property).O))).rightDerived i).obj F ≅

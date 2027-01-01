@@ -135,32 +135,7 @@ theorem isIso_etaleSectionsBaseChangeMap
     IsIso (D.etaleSectionsBaseChangeMap j D.coherator D.coheratorAdjunction n) :=
   isIso_etaleSectionsBaseChangeMap_of_isIso D.coherator D.coheratorAdjunction hj hUqc hUqs n
     (D.isIso_stageSections_map_tensor_coheratorLimitPullbackMap D.coherator
-      D.coheratorAdjunction hpc n)
-
-end SeparatedDerivedExistenceSystem
-
-namespace DerivedExistenceSystem
-
-/-- In Situation 0DIK let `K = DQ_X(R lim Kₙ)` be the object of [Stacks, Tag 0DIL]
-(`AlgebraicGeometry.Space.SeparatedDerivedExistenceSystem.quasicoherentLimit` of
-`D.toSeparated`, for the coherator `DQ_X`
-right adjoint to `D_QCoh(𝒪_X) ⥤ D(𝒪_X)`). For every étale `j : U ⟶ X` with `U`
-quasi-compact and quasi-separated and every `n`, the canonical map
-`RΓ(U, K) ⊗^L_A Aₙ ⟶ RΓ(Uₙ, Kₙ)` in `D(Aₙ)`, with `Uₙ = U ×_X Xₙ` (the base change map of `RΓ`
-along `Spec Aₙ ⟶ Spec A`, then `RΓ(Uₙ, -)` of `τₙ|_{Uₙ}`, with `τₙ : Lpₙ^*K ⟶ Kₙ` adjoint to the
-projection), is an isomorphism. -/
-@[stacks 0DIP "in Situation 0DIK with K = DQ_X(R lim K_n) as in 0DIL: for every étale U → X with \
-  U qcqs and every n, the canonical map RΓ(U, K) ⊗^L_A A_n → RΓ(U_n, K_n) is an isomorphism in \
-  D(A_n), U_n = U ×_X X_n; the full statement, with 0CRW and 0DIM proved in the library"]
-theorem isIso_etaleSectionsBaseChangeMap (D : DerivedExistenceSystem.{u})
-    {U : AlgebraicSpaces D.B (limitBase D.system) D.containsLimitBase} (j : U ⟶ D.X.left)
-    (hj : IsEtale D.B (limitBase D.system) D.containsLimitBase j.hom)
-    (hUqc : IsQuasiCompactSpace D.B (limitBase D.system) D.containsLimitBase U.obj)
-    (hUqs : IsAbsolutelyQuasiSeparated D.B (limitBase D.system) D.containsLimitBase
-      D.B.contains_terminal U.obj) (n : ℕ) :
-    IsIso (D.toSeparated.etaleSectionsBaseChangeMap j D.toSeparated.coherator
-      D.toSeparated.coheratorAdjunction n) :=
-  D.toSeparated.isIso_etaleSectionsBaseChangeMap j D.stageSectionsPseudoCoherent hj hUqc hUqs n
+      D.coheratorAdjunction n)
 
 end DerivedExistenceSystem
 

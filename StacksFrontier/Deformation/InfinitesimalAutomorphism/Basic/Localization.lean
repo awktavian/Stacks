@@ -103,25 +103,25 @@ private lemma canonicalRetraction_objectsOverFunctor_left
     (i : x₀.val ⟶ xε.val) (hi : p.IsHomLift g i)
     {y₀ : (objectsOverFunctor p x₀.val).Fiber
       (residueFieldObject Λ k)}
-    {yε : (objectsOverFunctor p x₀.val).Fiber Aε}
-    (j : y₀.val ⟶ yε.val)
-    (hj : (objectsOverFunctor p x₀.val).IsHomLift g j)
-    (h₀ : y₀.val.left = x₀.val) (hε : yε.val.left = xε.val)
-    (h₀hom : y₀.val.hom = eqToHom h₀)
-    (hεhom : yε.val.hom = eqToHom hε ≫
-      (canonicalRetraction hp g e hpair.split i hi).val)
+    {yε : (objectsOverFunctor p x₀.1).Fiber Aε}
+    (j : y₀.1 ⟶ yε.1)
+    (hj : (objectsOverFunctor p x₀.1).IsHomLift g j)
+    (h₀ : y₀.1.left = x₀.1) (hε : yε.1.left = xε.1)
+    (h₀hom : y₀.1.hom = eqToHom h₀)
+    (hεhom : yε.1.hom = eqToHom hε ≫
+      (canonicalRetraction hp.cofibered g e hpair.split i hi).1)
     (hjleft : j.left ≫ eqToHom hε = eqToHom h₀ ≫ i) :
-    (canonicalRetraction (isPredeformationCategory_objectsOverFunctor p hp x₀).cofibered
-      g e hpair.split j hj).val.left =
-      eqToHom hε ≫ (canonicalRetraction hp g e hpair.split i hi).val ≫
+    (canonicalRetraction (isPredeformationCategory_objectsOverFunctor p hp.cofibered x₀).cofibered
+      g e hpair.split j hj).1.left =
+      eqToHom hε ≫ (canonicalRetraction hp.cofibered g e hpair.split i hi).1 ≫
         eqToHom h₀.symm := by
-  let hpq := isPredeformationCategory_objectsOverFunctor p hp x₀
-  let r := (canonicalRetraction hp g e hpair.split i hi).val
-  let rQ := (canonicalRetraction hpq.cofibered g e hpair.split j hj).val
-  let he : yε.val.left ⟶ xε.val := eqToHom hε
-  let h0i : x₀.val ⟶ y₀.val.left := eqToHom h₀.symm
-  let t : yε.val.left ⟶ y₀.val.left := he ≫ r ≫ h0i
-  let tQ : yε.val ⟶ y₀.val := Over.homMk t (by
+  let hpq := isPredeformationCategory_objectsOverFunctor p hp.cofibered x₀
+  let r := (canonicalRetraction hp.cofibered g e hpair.split i hi).1
+  let rQ := (canonicalRetraction hpq.cofibered g e hpair.split j hj).1
+  let he : yε.1.left ⟶ xε.1 := eqToHom hε
+  let h0i : x₀.1 ⟶ y₀.1.left := eqToHom h₀.symm
+  let t : yε.1.left ⟶ y₀.1.left := he ≫ r ≫ h0i
+  let tQ : yε.1 ⟶ y₀.1 := Over.homMk t (by
     dsimp [t, he, h0i]
     rw [h₀hom, hεhom]
     simp [r, Category.assoc])
@@ -155,20 +155,20 @@ private lemma mem_infinitesimalAutomorphisms_objectsOverFunctor_iff
     (i : x₀.val ⟶ xε.val) (hi : p.IsHomLift g i)
     {y₀ : (objectsOverFunctor p x₀.val).Fiber
       (residueFieldObject Λ k)}
-    {yε : (objectsOverFunctor p x₀.val).Fiber Aε}
-    (j : y₀.val ⟶ yε.val)
-    (hj : (objectsOverFunctor p x₀.val).IsHomLift g j)
-    (h₀ : y₀.val.left = x₀.val) (hε : yε.val.left = xε.val)
-    (h₀hom : y₀.val.hom = eqToHom h₀)
-    (hεhom : yε.val.hom = eqToHom hε ≫
-      (canonicalRetraction hp g e hpair.split i hi).val)
+    {yε : (objectsOverFunctor p x₀.1).Fiber Aε}
+    (j : y₀.1 ⟶ yε.1)
+    (hj : (objectsOverFunctor p x₀.1).IsHomLift g j)
+    (h₀ : y₀.1.left = x₀.1) (hε : yε.1.left = xε.1)
+    (h₀hom : y₀.1.hom = eqToHom h₀)
+    (hεhom : yε.1.hom = eqToHom hε ≫
+      (canonicalRetraction hp.cofibered g e hpair.split i hi).1)
     (hjleft : j.left ≫ eqToHom hε = eqToHom h₀ ≫ i)
     (a : Aut yε) :
     a ∈ infinitesimalAutomorphisms
         (isPredeformationCategory_objectsOverFunctor p hp.cofibered x₀).cofibered g e hpair j hj ↔
       (eqToHom hε.symm ≫ a.asIso.hom.val.left ≫ eqToHom hε) ≫
-          (canonicalRetraction hp g e hpair.split i hi).val =
-        (canonicalRetraction hp g e hpair.split i hi).val := by
+          (canonicalRetraction hp.cofibered g e hpair.split i hi).1 =
+        (canonicalRetraction hp.cofibered g e hpair.split i hi).1 := by
   rw [mem_infinitesimalAutomorphisms_iff, ← eqToHom_conj_comp_eq_iff hε h₀,
     ← canonicalRetraction_objectsOverFunctor_left hp g e hpair i hi j hj h₀ hε h₀hom hεhom hjleft]
   constructor
@@ -190,11 +190,11 @@ private lemma exists_conjAut_objectsOverFiberForget_mapAut_eq
     (g : residueFieldObject Λ k ⟶ Aε)
     (e : Aε ⟶ residueFieldObject Λ k)
     (hpair : IsCanonicalDualNumberPair g e)
-    (i : x₀.val ⟶ xε.val) (hi : p.IsHomLift g i)
-    {yε : (objectsOverFunctor p x₀.val).Fiber Aε} (hε : yε.val.left = xε.val)
-    (hεhom : yε.val.hom = eqToHom hε ≫
-      (canonicalRetraction hp g e hpair.split i hi).val)
-    (a : Aut xε) (ha : a ∈ infinitesimalAutomorphisms hp g e hpair i hi) :
+    (i : x₀.1 ⟶ xε.1) (hi : p.IsHomLift g i)
+    {yε : (objectsOverFunctor p x₀.1).Fiber Aε} (hε : yε.1.left = xε.1)
+    (hεhom : yε.1.hom = eqToHom hε ≫
+      (canonicalRetraction hp.cofibered g e hpair.split i hi).1)
+    (a : Aut xε) (ha : a ∈ infinitesimalAutomorphisms hp.cofibered g e hpair i hi) :
     ∃ b : Aut yε,
       (eqToIso (show (objectsOverFiberForget p x₀.val Aε).obj yε = xε from Subtype.ext hε)).conjAut
         ((objectsOverFiberForget p x₀.val Aε).mapAut yε b) = a := by
@@ -235,13 +235,13 @@ public theorem infinitesimalAutomorphismGroup_objectsOverFunctor
     (i : x₀.val ⟶ xε.val) (hi : p.IsHomLift g i)
     {y₀ : (objectsOverFunctor p x₀.val).Fiber
       (residueFieldObject Λ k)}
-    {yε : (objectsOverFunctor p x₀.val).Fiber Aε}
-    (j : y₀.val ⟶ yε.val)
-    (hj : (objectsOverFunctor p x₀.val).IsHomLift g j)
-    (h₀ : y₀.val.left = x₀.val) (hε : yε.val.left = xε.val)
-    (h₀hom : y₀.val.hom = eqToHom h₀)
-    (hεhom : yε.val.hom = eqToHom hε ≫
-      (canonicalRetraction hp g e hpair.split i hi).val)
+    {yε : (objectsOverFunctor p x₀.1).Fiber Aε}
+    (j : y₀.1 ⟶ yε.1)
+    (hj : (objectsOverFunctor p x₀.1).IsHomLift g j)
+    (h₀ : y₀.1.left = x₀.1) (hε : yε.1.left = xε.1)
+    (h₀hom : y₀.1.hom = eqToHom h₀)
+    (hεhom : yε.1.hom = eqToHom hε ≫
+      (canonicalRetraction hp.cofibered g e hpair.split i hi).1)
     (hjleft : j.left ≫ eqToHom hε = eqToHom h₀ ≫ i) :
     ∃! E :
       infinitesimalAutomorphismGroup
@@ -249,8 +249,8 @@ public theorem infinitesimalAutomorphismGroup_objectsOverFunctor
         g e hpair j hj ≃* infinitesimalAutomorphismGroup hp g e hpair i hi,
       ∀ a, (E a).val.asIso.hom.val =
         eqToHom hε.symm ≫ a.val.asIso.hom.val.left ≫ eqToHom hε := by
-  let hpq := isPredeformationCategory_objectsOverFunctor p hp x₀
-  let G := objectsOverFiberForget p x₀.val Aε
+  let hpq := isPredeformationCategory_objectsOverFunctor p hp.cofibered x₀
+  let G := objectsOverFiberForget p x₀.1 Aε
   have hx : G.obj yε = xε := Subtype.ext hε
   let φ : Aut yε →* Aut xε := (eqToIso hx).conjAut.toMonoidHom.comp (G.mapAut yε)
   have hφ (a : Aut yε) :
@@ -281,40 +281,6 @@ public theorem infinitesimalAutomorphismGroup_objectsOverFunctor
   exact ⟨E, hEval, fun E' hE' => MulEquiv.ext fun a => Subtype.ext <| Aut.ext <| Iso.ext <|
     Functor.Fiber.hom_ext <| (hE' a).trans (hEval a).symm⟩
 
-/-- The special case of
-`existsUnique_infinitesimalAutomorphismGroup_objectsOverFunctor_mulEquiv` (Tag 06JS) in which
-`p` is itself a predeformation category, so that the right-hand side is its infinitesimal
-automorphism group `infinitesimalAutomorphismGroup hp`. Only `hp.cofibered` is used; the
-general statement assumes just that `p` is cofibred in groupoids. -/
-public theorem infinitesimalAutomorphismGroup_objectsOverFunctor
-    {Λ : Type u} {k : Type w} [CommRing Λ] [Field k] [Algebra Λ k]
-    {F : Type u₁} [Category.{v₁} F]
-    {p : F ⥤ ArtinianLocalAlgCat.{u, max v w, w} Λ k}
-    (hp : IsPredeformationCategory p)
-    {Aε : ArtinianLocalAlgCat.{u, max v w, w} Λ k}
-    {x₀ : p.Fiber (residueFieldObject Λ k)} {xε : p.Fiber Aε}
-    (g : residueFieldObject Λ k ⟶ Aε)
-    (e : Aε ⟶ residueFieldObject Λ k)
-    (hpair : IsCanonicalDualNumberPair g e)
-    (i : x₀.val ⟶ xε.val) (hi : p.IsHomLift g i)
-    {y₀ : (objectsOverFunctor p x₀.val).Fiber
-      (residueFieldObject Λ k)}
-    {yε : (objectsOverFunctor p x₀.val).Fiber Aε}
-    (j : y₀.val ⟶ yε.val)
-    (hj : (objectsOverFunctor p x₀.val).IsHomLift g j)
-    (h₀ : y₀.val.left = x₀.val) (hε : yε.val.left = xε.val)
-    (h₀hom : y₀.val.hom = eqToHom h₀)
-    (hεhom : yε.val.hom = eqToHom hε ≫
-      (canonicalRetraction hp.cofibered g e hpair.split i hi).val)
-    (hjleft : j.left ≫ eqToHom hε = eqToHom h₀ ≫ i) :
-    ∃! E :
-      infinitesimalAutomorphismGroup
-        (isPredeformationCategory_objectsOverFunctor p hp.cofibered x₀)
-        g e hpair j hj ≃* infinitesimalAutomorphismGroup hp g e hpair i hi,
-      ∀ a, (E a).val.asIso.hom.val =
-        eqToHom hε.symm ≫ a.val.asIso.hom.val.left ≫ eqToHom hε :=
-  existsUnique_infinitesimalAutomorphismGroup_objectsOverFunctor_mulEquiv hp.cofibered g e hpair
-    i hi j hj h₀ hε h₀hom hεhom hjleft
 end
 
 end Deformation

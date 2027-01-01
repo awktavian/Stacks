@@ -295,9 +295,10 @@ theorem relativeProjChartAlgebra_piece
       (b : (A.piece j).val.obj W), HEq ((A.mul i j).app W a b) ((A.mul j i).app W b a))
     (hneg : ∀ (n : ℤ), n < 0 → ∀ (W : (SmallEtale B S hS X.obj)ᵒᵖ)
       (y : (A.piece n).val.obj W), y = 0)
-    (hA : ∀ n : ℤ, (A.piece n).IsQuasicoherentOnSite) (n : ℤ) :
-    (relativeProjChartAlgebra A V hcomm hneg hA).piece n =
-      restrictToChartScheme B S hS X.obj X.property (A.piece n) V :=
+    (hqc : ∀ n : ℤ, (restrictToChartScheme B S hS X.1 X.2 (A.piece n) V).IsQuasicoherent)
+    (n : ℤ) :
+    (relativeProjChartAlgebra A V hcomm hneg hqc).piece n =
+      restrictToChartScheme B S hS X.1 X.2 (A.piece n) V :=
   rfl
 
 end ChartRestriction

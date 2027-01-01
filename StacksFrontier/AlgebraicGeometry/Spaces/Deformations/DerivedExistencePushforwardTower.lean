@@ -383,30 +383,6 @@ theorem isZero_homology_towerObj (n : ℕ) (q : ℤ)
     ((Functor.mapDerivedCategoryHomologyIso (D.toposPushforward
       (spaceProjection D.system D.B D.containsLimitBase D.containsBaseAt D.X n)) q).app (D.K n))
 
-end SeparatedDerivedExistenceSystem
-
-attribute [local instance]
-  AlgebraicGeometry.Space.SeparatedDerivedExistenceSystem.additive_toposPushforward_spaceProjection
-
-attribute [local instance]
-  SeparatedDerivedExistenceSystem.preservesFiniteColimits_toposPushforward_spaceProjection
-
-attribute [local instance]
-  SeparatedDerivedExistenceSystem.preservesFiniteLimits_toposPushforward_spaceProjection
-
-namespace DerivedExistenceSystem
-
-variable (D : DerivedExistenceSystem.{u})
-
-/-- The modules on the small étale ringed topos of an algebraic space, in Situation 0DIK. -/
-abbrev toposModules (Y : AlgebraicSpaces D.B (limitBase D.system) D.containsLimitBase) :=
-  SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf
-    (smallEtaleRingedTopos D.B (limitBase D.system) D.containsLimitBase Y).O)
-
-/-- `D(𝒪_X)` at the standard model, in Situation 0DIK. -/
-abbrev limitDerivedCategory :=
-  @DerivedCategory (D.toposModules D.X.left) _ _ (HasDerivedCategory.standard _)
-
 end DerivedExistenceSystem
 
 end AlgebraicGeometry.Space

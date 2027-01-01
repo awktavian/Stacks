@@ -336,8 +336,8 @@ public theorem etaleGraphOpen_le_finiteSupportOpen
 
 section GraphSection
 
-variable (F : Sheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property)
-  AddCommGrpCat.{w})
+variable (F : Sheaf (SmallEtale.topology B U.obj.left.1 U.obj.left.property)
+  AddCommGrpCat.{u + 1})
 
 /-- A section of `F` over `W`, read on the open image of the graph of `W → U` through the
 identification of `W` with that image. It is supported on the graph because the graph is all
@@ -542,10 +542,10 @@ end GraphSection
 /-- A morphism of abelian sheaves carries the section supported on the graph of `W → U`
 determined by a section of the source to the one determined by its image. -/
 public theorem etaleGraphSection_naturality
-    {F G : Sheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property)
-      AddCommGrpCat.{w}} (φ : F ⟶ G)
-    (W : SmallEtale B U.obj.left.obj U.obj.left.property) (s : F.obj.obj (op W)) :
-    supportedSectionsSheafMap B U.obj.left.obj U.obj.left.property φ
+    {F G : Sheaf (SmallEtale.topology B U.obj.left.1 U.obj.left.property)
+      AddCommGrpCat.{u + 1}} (φ : F ⟶ G)
+    (W : SmallEtale B U.obj.left.1 U.obj.left.property) (s : F.obj.obj (op W)) :
+    supportedSectionsSheafMap B U.obj.left.1 U.obj.left.property φ
         (baseChange B U.obj.hom ((smallEtalePostcompose B X hX U).obj W))
         (etaleGraphFiniteSupport B X hX U W).val
         (finiteSupport_isLocallyClosed B U.obj.hom _ (etaleGraphFiniteSupport B X hX U W))

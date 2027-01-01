@@ -132,45 +132,6 @@ theorem exists_spaceCohomologyVanishesAbove_quasicoherentLimit :
   (D.derivedLimit_isBoundedAbove.2.2.1 D.coherator D.coheratorAdjunction D.derivedLimit
     D.isDerivedLimit_derivedLimit).2
 
-end SeparatedDerivedExistenceSystem
-
-attribute [local instance]
-  AlgebraicGeometry.Space.SeparatedDerivedExistenceSystem.isLeftAdjoint_spaceQuasicoherentι
-
-namespace DerivedExistenceSystem
-
-variable (D : DerivedExistenceSystem.{u})
-
-/-- In Situation 0DIK the inclusion `D_QCoh(𝒪_X) ⥤ D(𝒪_X)` has a right adjoint `DQ_X` and the
-tower `(Rjₙ,* Kₙ)` has a derived limit `L = R lim_{D(𝒪_X)} Kₙ`. For every coherator `DQ_X` and
-every such `L`, `K = DQ_X(L)` is a derived limit of the tower in `D_QCoh(𝒪_X)` whose cohomology
-sheaves vanish above some degree. Every derived limit of the tower in `D_QCoh(𝒪_X)` lies in
-`D⁻_QCoh(𝒪_X)`. -/
-@[stacks 0DIL "K = R lim_{D_QCoh} K_n = DQ_X(R lim_{D(O_X)} K_n) lies in D^-_QCoh(O_X), for every \
-  choice of coherator and of derived limits"]
-theorem derivedLimit_isBoundedAbove :
-    (spaceQuasicoherentProp D.B (limitBase D.system) D.containsLimitBase D.X.left).ι.IsLeftAdjoint ∧
-    (∃ L, IsDerivedLimit D.toSeparated.spaceTower L) ∧
-    (∀ (DQ : spaceDerivedCategory D.B (limitBase D.system) D.containsLimitBase D.X.left ⥤
-        (spaceQuasicoherentProp D.B (limitBase D.system) D.containsLimitBase
-          D.X.left).FullSubcategory)
-      (_ : (spaceQuasicoherentProp D.B (limitBase D.system) D.containsLimitBase D.X.left).ι ⊣ DQ)
-      (L : spaceDerivedCategory D.B (limitBase D.system) D.containsLimitBase D.X.left),
-      IsDerivedLimit D.toSeparated.spaceTower L →
-        (∃ _ : HasProduct fun n : ℕ => D.toSeparated.quasicoherentTower.obj ⟨n⟩,
-          IsDerivedLimit D.toSeparated.quasicoherentTower (DQ.obj L)) ∧
-        ∃ c : ℤ, SpaceCohomologyVanishesAbove D.B (limitBase D.system) D.containsLimitBase
-          D.X.left c ((spaceQuasicoherentProp D.B (limitBase D.system) D.containsLimitBase
-            D.X.left).ι.obj (DQ.obj L))) ∧
-    ∀ (_ : HasProduct fun n : ℕ => D.toSeparated.quasicoherentTower.obj ⟨n⟩)
-      (K : (spaceQuasicoherentProp D.B (limitBase D.system) D.containsLimitBase
-        D.X.left).FullSubcategory),
-      IsDerivedLimit D.toSeparated.quasicoherentTower K →
-        ∃ c : ℤ, SpaceCohomologyVanishesAbove D.B (limitBase D.system) D.containsLimitBase
-          D.X.left c ((spaceQuasicoherentProp D.B (limitBase D.system) D.containsLimitBase
-            D.X.left).ι.obj K) :=
-  D.toSeparated.derivedLimit_isBoundedAbove
-
 end DerivedExistenceSystem
 
 end AlgebraicGeometry.Space

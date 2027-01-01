@@ -244,8 +244,7 @@ inclusion of `P` and once to its composite with `pr_X`, transports the vanishing
 `F` supported on `|f^{-1}D|` to that chart. -/
 @[stacks 0867 "part (2), with no assumed inputs"]
 theorem strictTransformSheaf_preimage_sumClosedSubspaces
-    (Z D : ClosedSubspaces B S hS 𝔅.obj)
-    (_hD : IsEffectiveCartierDivisor B S hS 𝔅 D)
+    (Z D : ClosedSubspaces B S hS 𝔅.1)
     {b : B' ⟶ 𝔅} (hb : IsBlowupAlong B S hS Z b) (f : X ⟶ 𝔅)
     (F : Modules.{u, u} B S hS X.obj X.property)
     (hF : HasNoSectionsSupportedIn B S hS X

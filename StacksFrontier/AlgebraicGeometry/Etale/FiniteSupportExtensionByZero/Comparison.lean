@@ -263,8 +263,8 @@ end BaseChange
 
 section Comparison
 
-variable (F : Sheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property)
-  AddCommGrpCat.{max (u + 1) w})
+variable (F : Sheaf (SmallEtale.topology B U.obj.left.1 U.obj.left.property)
+  AddCommGrpCat.{u + 1})
 
 /-! The finite-support direct image is characterised rather than constructed, so the colimit
 `colim_Z H_Z(F)` and its value over an étale test object are two spellings of one group, and
@@ -302,9 +302,9 @@ public def graphSectionToFiniteSupport
 
 /-- The graph generators are natural in the abelian sheaf. -/
 public theorem graphSectionToFiniteSupport_naturality
-    {F G : Sheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property)
-      AddCommGrpCat.{max (u + 1) w}} (φ : F ⟶ G)
-    (W : SmallEtale B U.obj.left.obj U.obj.left.property) :
+    {F G : Sheaf (SmallEtale.topology B U.obj.left.1 U.obj.left.property)
+      AddCommGrpCat.{u + 1}} (φ : F ⟶ G)
+    (W : SmallEtale B U.obj.left.1 U.obj.left.property) :
     graphSectionToFiniteSupport B X hX U F W ≫
         colim.map (finiteSupportDiagramMap B U.obj.hom φ
           ((smallEtalePostcompose B X hX U).obj W)) =
@@ -390,13 +390,6 @@ public theorem graphSectionToFiniteSupport_restrict
       ((smallEtalePostcompose B X hX U).map g)
       (etaleGraphFiniteSupport B X hX U W)).support_eq.trans
         (etaleGraphFiniteSupport_baseChange B X hX U g).symm))
-
-end Comparison
-
-section Preunit
-
-variable (F : Sheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property)
-  AddCommGrpCat.{u + 1})
 
 /-- The graph generators, assembled into a morphism from `F` to the restriction along `U ⟶ X`
 of the finite-support direct image of `F`. This is the datum the universal property of the

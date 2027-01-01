@@ -195,9 +195,8 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 10000] HasDerivedCategory.standard smallEtaleRingedSite_hasSheafify
-  smallEtaleRingedSite_wEqualsLocallyBijective smallEtaleRingedSite_hasSheafify_over
-  smallEtaleRingedSite_wEqualsLocallyBijective_over
+
+attribute [local instance 10000] HasDerivedCategory.standard
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (hX : IsAlgebraicSpace B S hS X)
@@ -414,23 +413,36 @@ theorem approximationByPerfectComplexes_of_affine
       p ∉ supportOfSheaf B S hS X
           ((SheafOfModules.toSheaf
               ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X hX).O))).obj
-            ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X hX) i).obj E.obj)) ⊆ T) ∧
-      ∃ V : Fin r → {G : Subfunctor X // IsOpenSubspace B S hS G},
-        (∀ k, IsAffineSpace B S hS (V k).val.toFunctor) ∧
-        ⋃ k, Set.range (pointsMap B S hS (V k).val.toFunctor (V k).val.ι) = Tᶜ) :
-    ApproximationHolds B S hS X hX T E m := by
-  obtain ⟨r, hpc, hsupp, V, hV, hcover⟩ := h
-  exact approximationHolds_of_isAffineSpace B S hS X hX hXa T E m r hpc hsupp V hV hcover
-
-/-- **The "in particular" of Stacks 08HM**: approximation by perfect complexes (Stacks 08HJ)
-holds on an algebraic space representable by an affine scheme.
-
-This is `AlgebraicGeometry.Space.approximationByPerfectComplexes_of_isAffineSpace`. -/
-@[stacks 08HM "second assertion: approximation by perfect complexes holds on an algebraic space
-representable by an affine scheme"]
-theorem approximationByPerfectComplexes_of_affine (hXa : IsAffineSpace B S hS X) :
-    ApproximationByPerfectComplexes.{u, u} B S hS X hX :=
-  approximationByPerfectComplexes_of_isAffineSpace B S hS X hX hXa
+                (eps.obj G₀)) ↔
+        IsZero (TopCat.Presheaf.stalk (X := Spec R) G₀.val.presheaf (ρ p)))
+    (hpres : letI : TopologicalSpace (points B S hS X) := pointTopology B S hS X
+      ∀ (T : Set (points B S hS X)) (hT : IsClosed T),
+        IsQuasiCompact B S hS
+            ((openSubspacesOrderIso B S hS X hX).symm ⟨Tᶜ, hT.isOpen_compl⟩).1.ι →
+          ∃ (r : ℕ) (g : Fin r → R), T = ρ ⁻¹' PrimeSpectrum.zeroLocus (Set.range g))
+    (E₀ : QuasicoherentDerivedCategory.{u, u} B S hS X hX →
+      DerivedCategory.{u + 1} (Spec R).Modules)
+    (hE₀ : ∀ E : QuasicoherentDerivedCategory.{u, u} B S hS X hX,
+      eps.mapDerivedCategory.obj (E₀ E) ≅ E.obj)
+    (hqc₀ : ∀ (E : QuasicoherentDerivedCategory.{u, u} B S hS X hX) (i : ℤ),
+      ((DerivedCategory.homologyFunctor (Spec R).Modules i).obj (E₀ E)).IsQuasicoherent)
+    (hpcDescend : ∀ (E : QuasicoherentDerivedCategory.{u, u} B S hS X hX) (m : ℤ),
+      (smallEtaleRingedSite B S hS X hX).IsPseudoCoherentFrom E.obj m →
+        RingedSpace.IsPseudoCoherentFrom (X := (Spec R).toRingedSpace) (E₀ E) m)
+    (hperfAscend : ∀ P₀ : DerivedCategory.{u + 1} (Spec R).Modules,
+      Stacks.Cohomology.PerfectComplexes.IsPerfect (X := (Spec R).toRingedSpace) P₀ →
+        (smallEtaleRingedSite B S hS X hX).IsPerfect (eps.mapDerivedCategory.obj P₀)) :
+    ApproximationByPerfectComplexes.{u, u} B S hS X hX := by
+  intro T hT hTc
+  obtain ⟨r, g, hTg⟩ := hpres T hT hTc
+  refine ⟨(r : ℤ), fun E m hpcE hsuppE => ?_⟩
+  rw [hTg]
+  refine approximationHolds_of_affineCover B S hS X hX R g eps ρ hρ hstalk E m (E₀ E) (hE₀ E)
+    (hqc₀ E)
+    (isPseudoCoherentFrom_mono B S hS X hX hpcE (by omega : m - (r : ℤ) ≤ m))
+    (fun h => hpcDescend E m h) hperfAscend fun i hi => ?_
+  rw [← hTg]
+  exact hsuppE i (by omega)
 
 end AlgebraicGeometry.Space
 

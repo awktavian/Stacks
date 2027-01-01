@@ -228,8 +228,8 @@ theorem relativeProjChartSituation_base :
 `𝒜`.**  This holds by definition, and it is the whole point of the tie: every statement about the
 chart situation is a statement about `𝒜`. -/
 theorem relativeProjChartSituation_algebra_piece (n : ℤ) :
-    (relativeProjChartSituation s V).algebra.piece n =
-      restrictToChartScheme s.site s.base s.containsBase s.space.obj s.space.property
+    (relativeProjChartSituation s V hqc).algebra.piece n =
+      restrictToChartScheme s.site s.base s.containsBase s.space.1 s.space.2
         (s.algebra.piece n) V :=
   rfl
 
@@ -243,8 +243,8 @@ def relativeProjChartSheafAlgebra : SheafGradedAlgebra (chartScheme V) :=
 /-- The homogeneous pieces of the chart sheaf graded algebra are the module restrictions of the
 pieces of `𝒜`. -/
 theorem relativeProjChartSheafAlgebra_piece (n : ℤ) :
-    (relativeProjChartSheafAlgebra s V).piece n =
-      restrictToChartScheme s.site s.base s.containsBase s.space.obj s.space.property
+    (relativeProjChartSheafAlgebra s V hqc).piece n =
+      restrictToChartScheme s.site s.base s.containsBase s.space.1 s.space.2
         (s.algebra.piece n) V :=
   rfl
 
@@ -274,7 +274,11 @@ of an algebraic space is not in this library. -/
 structure RelativeProjSituationChart {P : (BigFppfOver s.site s.base s.containsBase)ᵒᵖ ⥤ Type u}
     (π : P ⟶ s.space.obj) where
   /-- The étale chart of `X`, as an object of its small étale site. -/
-  chart : SmallEtale s.site s.base s.containsBase s.space.obj
+  chart : SmallEtale s.site s.base s.containsBase s.space.1
+  /-- The module restrictions of the homogeneous pieces of `𝒜` to the chart are quasi-coherent. -/
+  isQuasicoherentRestriction (n : ℤ) :
+    (restrictToChartScheme s.site s.base s.containsBase s.space.1 s.space.2
+      (s.algebra.piece n) chart).IsQuasicoherent
   /-- The chart presentation of Stacks 084B, for the situation carried by `𝒜|_V` and for no
   other. -/
   toChart : RelativeProjChart s.site s.base s.containsBase π
@@ -381,7 +385,9 @@ open Stacks.AlgebraicGeometry.RelativeProj (relativeProj)
 open Stacks.AlgebraicGeometry.RelativeProjGradedIdeal
 
 variable (s : RelativeProjSituation.{u, u})
-    (V : SmallEtale s.site s.base s.containsBase s.space.obj)
+    (V : SmallEtale s.site s.base s.containsBase s.space.1)
+    (hqc : ∀ n : ℤ, (restrictToChartScheme s.site s.base s.containsBase s.space.1 s.space.2
+      (s.algebra.piece n) V).IsQuasicoherent)
 
 /-- **Stacks 085M on an affine étale chart.**
 

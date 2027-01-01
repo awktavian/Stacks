@@ -37,13 +37,13 @@ pushforward along `φ`, is a bijection when `F` sends a terminal object to a ter
 theorem bijective_sectionsRestriction {t : C} (ht : IsTerminal t) (hFt : IsTerminal (F.obj t))
     (M : PresheafOfModules.{u} R) :
     Function.Bijective (fun s : M.sections =>
-      (((pushforward.{v} φ).obj M).sectionsMk (fun X => s.val (op (F.obj X.unop)))
+      (((pushforward.{u} φ).obj M).sectionsMk (fun X => s.1 (op (F.obj X.unop)))
         (fun X Y f => by
-          change M.map (F.map f.unop).op (s.val _) = s.val _
-          exact sections_property s _) : ((pushforward.{v} φ).obj M).sections)) := by
+          change M.map (F.map f.unop).op (s.1 _) = s.1 _
+          exact sections_property s _) : ((pushforward.{u} φ).obj M).sections)) := by
   refine ⟨fun s s' hss' => ?_, fun σ => ?_⟩
-  · have h0 : s.val (op (F.obj t)) = s'.val (op (F.obj t)) :=
-      congrArg (fun σ : ((pushforward.{v} φ).obj M).sections => σ.val (op t)) hss'
+  · have h0 : s.1 (op (F.obj t)) = s'.1 (op (F.obj t)) :=
+      congrArg (fun σ : ((pushforward.{u} φ).obj M).sections => σ.1 (op t)) hss'
     refine sections_ext _ _ fun Y => ?_
     rw [← sections_property s (hFt.from Y.unop).op, ← sections_property s' (hFt.from Y.unop).op,
       h0]
