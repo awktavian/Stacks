@@ -58,9 +58,10 @@ constructs the map `R̲^∧ ⟶ (R/I)̲` whose cokernel sequence it is. The iden
 `R̲^∧/I R̲^∧ = (R/I)̲`, together with the equality `I · R̲^∧ = I̲^∧` of subsheaves of `R̲^∧` it
 rests on, is proved in
 `StacksFrontier.Algebra.Category.ModuleCat.Sheaf.ConstantSheafCompletionIdealAction`; the
-remaining identification of Tag 093M, `R̲^∧/I̲ · R̲^∧ = (R/I)̲`, is not proved anywhere, for the
-reason recorded in the implementation notes of that file. The two
-identifications `R̲/I R̲ = R̲/I̲ = (R/I)̲` that do not involve `R̲^∧` are in
+remaining identification of Tag 093M, `R̲^∧/I̲ · R̲^∧ = (R/I)̲`, is
+`Stacks.ConstantSheaf.completedConstantSheaf_quotientByConstantIdealSmul` of
+`StacksFrontier.Algebra.Category.ModuleCat.Sheaf.ConstantSheafCompletionConstantIdealAction`. The
+two identifications `R̲/I R̲ = R̲/I̲ = (R/I)̲` that do not involve `R̲^∧` are in
 `StacksFrontier.Algebra.Category.ModuleCat.Sheaf.ConstantSheafQuotient`.
 
 The hypotheses on the site beyond `HasWeakSheafify J (ModuleCat R)` are those of Tags 093J,

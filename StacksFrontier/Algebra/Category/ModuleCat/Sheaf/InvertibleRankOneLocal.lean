@@ -120,11 +120,12 @@ sheaf computed in `RingCat`, whereas `ringStalk` computes it in `CommRingCat`, a
 comparison of those two filtered colimits is not yet a declaration either. So no converse
 statement is proved here and nothing carries a second `@[stacks 0B8M]` attribute.
 
-**What is not proved at all.** The parenthetical remark of Tag 0B8M, that the converse fails for
-a general ringed space, is not addressed. Its witness is a one-point space whose ring of
-sections has nontrivial Picard group, and the pinned Mathlib proves no ring's Picard group to be
-nontrivial: it has `CommRing.Pic`, `ClassGroup.equivPic` and the triviality results, but no
-computed example.
+**What is proved elsewhere.** The parenthetical remark of Tag 0B8M, that the converse fails for
+a general ringed space, is
+`Stacks.RingedSpace.exists_isInvertible_not_isFiniteLocallyFreeOfRank_one` of
+`StacksFrontier/AlgebraicGeometry/InvertibleCounterexample/Clause3.lean`. Its witness is a
+one-point space whose ring of sections is `ℤ[√-5]`, with the non-principal invertible ideal
+`(2, 1 + √-5)`.
 
 ## References
 
