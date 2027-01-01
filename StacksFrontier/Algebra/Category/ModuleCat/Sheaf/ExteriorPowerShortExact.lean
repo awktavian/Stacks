@@ -69,15 +69,19 @@ sheaf of modules of constant rank `r` is proved in
 `SheafOfModules.TensorExteriorSymmetricAlgebras.determinantIsoExteriorPower`. The comparison
 below can therefore be read as a map `det(E') ⊗ det(E'') ⟶ det(E)` in the constant-rank case.
 
-**What is not covered.** One clause of Tag 0B38 is not proved, and the attribute descriptions
-say so: `E'` is assumed finite locally free of *constant* rank `r'` and the second degree is
+**What is not covered in this file.** One clause of Tag 0B38 is not proved here, and the attribute
+descriptions say so: `E'` is assumed finite locally free of *constant* rank `r'` and the second
+degree is
 written `r'' = k + 1`, whereas the source assumes only that the three sheaves are finite locally
 free. The general case is not performed here. It does **not** need the clopen rank decomposition
 of Tag 0B37: the constant rank of `E'` is used only through
 `Stacks.SheafOfModules.TopWedge.mul_extHom_generator_eq_zero`, and
 `StacksFrontier.Algebra.Category.ModuleCat.Sheaf.ExteriorAnnihilatorShortExact` isolates that use
 as a hypothesis and discharges it, with no rank hypothesis, for the determinant summands of
-Tag 0FJN; what remains of the general case is recorded there. That the comparison constructed
+Tag 0FJN. The general case, with no constant-rank hypothesis, is completed in
+`StacksFrontier.Algebra.Category.ModuleCat.Sheaf.ExteriorAnnihilatorShortExactIso`, as
+`Stacks.SheafOfModules.TopWedge.determinantTensorDeterminantIsoOfFiniteLocallyFree`.
+That the comparison constructed
 here is an **isomorphism** is proved in
 `StacksFrontier.Algebra.Category.ModuleCat.Sheaf.ExteriorPowerShortExactIso`, as
 `Stacks.SheafOfModules.TopWedge.isIso_detComparison`.

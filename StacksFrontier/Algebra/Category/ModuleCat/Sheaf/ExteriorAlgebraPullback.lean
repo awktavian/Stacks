@@ -68,14 +68,16 @@ adjoint transposes are the comparison morphisms `f^*(A.piece n) ⟶ B.piece n`.
 
 ## Implementation notes
 
-The comparison is a morphism, not yet an isomorphism, and that is the state of the
-mathematics rather than a choice. Invertibility is proved in the source by producing a map
+The comparison is built here as a morphism only. That it is an isomorphism in every degree is
+`Stacks.PullbackExteriorAlgebra.isIso_pullbackComparison`, proved downstream in
+`StacksFrontier.Algebra.Category.ModuleCat.Sheaf.ExteriorAlgebraPullbackIso`.
+Invertibility is proved in the source by producing a map
 back out of the universal property of `⋀(f^*F)`, and that requires `f^*(⋀ F)` to carry a
 graded algebra structure, i.e. a multiplication `f^*(A.piece i) × f^*(A.piece j) ⟶
 f^*(A.piece (i + j))`. The pullback functor available here, `modulePullback`, is defined
 abstractly as `(modulePushforward f).leftAdjoint`: it has no description of its sections, so
 such a multiplication can only come from pullback commuting with tensor products, Stacks
-01CD, which is not yet available. `isIso_pullbackComparisonSigma` and
+01CD, which this file does not import. `isIso_pullbackComparisonSigma` and
 `isIso_pullbackComparison_of_isZero` are stated so that supplying invertibility degreewise is
 all that remains.
 

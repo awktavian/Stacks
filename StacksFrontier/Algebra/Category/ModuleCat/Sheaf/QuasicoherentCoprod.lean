@@ -78,11 +78,15 @@ quasi-coherent, and its proof opens by warning that an infinite direct sum of qu
 modules need *not* be quasi-coherent: the opens on which the summands are presented may intersect
 in no neighbourhood of a point.  What rescues the lemma is the fact, established inside the proof
 of Tag 01CK, that a single open neighbourhood presents `Tⁿ(F)`, `⋀ⁿ(F)` and `Symⁿ(F)`
-simultaneously for every `n`.  That uniformity is the content of Tag 01CL and is not proved here;
-the results below are only the formal step that it feeds, so the hypothesis of
-`SheafOfModules.isQuasicoherent_coprod` is precisely what is still owed.
+simultaneously for every `n`.  That uniformity is the content of Tag 01CL and is not proved in this
+file; the results below are only the formal step that it feeds.  It is proved on ringed spaces in
+`StacksFrontier.Algebra.Category.ModuleCat.Sheaf.QuasicoherentAlgebras`, by
+`Stacks.SheafOfModules.nonempty_presentation_symmetricPower_over` and
+`Stacks.SheafOfModules.nonempty_presentation_exteriorPower_over`, and for the tensor algebra in
+`StacksFrontier.Algebra.Category.ModuleCat.Sheaf.TensorPowerPresentation`.
+Those files carry the tag.
 
-**What that hypothesis would be assembled from.** A presentation of `F.over (X i)` yields, by Tag
+**What that hypothesis is assembled from.** A presentation of `F.over (X i)` yields, by Tag
 01CJ, an exact sequence `M₂ ⊗ Symᵏ(M₁) ⟶ Sym^{k+1}(M₁) ⟶ Sym^{k+1}(F.over (X i)) ⟶ 0` over the
 *same* `X i` for every `k`, and that is the uniformity: Tag 01CJ is proved on this branch in both
 the symmetric and the exterior case, by
@@ -92,10 +96,10 @@ the symmetric and the exterior case, by
 `SheafOfModules.ExtPresentation.exteriorPresentation_exact`.  Turning such a sequence into a
 `SheafOfModules.Presentation` needs its first two terms to be free sheaves of modules, i.e. the
 sheaf-level identification of `Symᵏ (free γ)` with a free sheaf of modules on the degree-`k`
-monomials.  That identification is the one input still missing:
-`StacksFrontier.Algebra.Category.ModuleCat.Sheaf.FreePowerFree` has its sectionwise half, for
-*finite* `γ` only, and records the naturality in the object of the site as owed.  Quasi-coherence
-needs it for an arbitrary `γ`, since the index types of a presentation are unrestricted.
+monomials, for an arbitrary `γ`, since the index types of a presentation are unrestricted.
+That identification is `Stacks.SheafOfModules.symmetricPowerFreeIsoAnyIndex` and
+`Stacks.SheafOfModules.exteriorPowerFreeIsoAnyIndex`, in
+`StacksFrontier.Algebra.Category.ModuleCat.Sheaf.FreePowerArbitraryIndex`.
 
 ## References
 
