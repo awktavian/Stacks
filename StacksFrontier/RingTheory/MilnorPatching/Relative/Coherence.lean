@@ -28,33 +28,35 @@ open ModuleGlueing
 
 set_option backward.isDefEq.respectTransparency false
 set_option maxRecDepth 3000
-
-/-- Transport the tensor law through an equality of gluing isomorphisms. -/
-private lemma extensionIso_one_tmul_of_eq
-    {R : Type uR} {S : Type uS} {T : Type uT} {U : Type uU}
-    [CommRing R] [CommRing S] [CommRing T] [CommRing U]
-    (f : R →+* S) (g : R →+* T) (h : S →+* U) (i : T →+* U)
-    (comm : h.comp f = i.comp g)
-    (M : ModuleCat.{max w uS uT uU} R) (m : M)
-    (e : (ModuleCat.extendScalars h).obj ((ModuleCat.extendScalars f).obj M) ≅
-      (ModuleCat.extendScalars i).obj ((ModuleCat.extendScalars g).obj M))
-    (he : e = ((extensionOfScalarsToPullback f g h i comm).obj M).iso) :
-    e.hom ((1 : U) ⊗ₜ[S,h] ((1 : S) ⊗ₜ[R,f] m)) =
-      (1 : U) ⊗ₜ[T,i] ((1 : T) ⊗ₜ[R,g] m) := by
-  subst e
-  exact extension_iso_one_tmul f g h i comm M m
+set_option profiler true
 
 variable {A : Type uA} {A' : Type uA'} {B : Type uB} {D' : Type uD'}
     [CommRing A] [CommRing A'] [CommRing B] [CommRing D']
 variable {toBase : B →+* A} {surjection : A' →+* A} {I : Ideal A'}
+
+private lemma extensionOfScalarsToTensorProductPullback_iso_one_tmul_general
+    {B' : Type uR} {B : Type uB} {A' : Type uA'} {A : Type uA} {D' : Type uD'}
+    [CommRing B'] [CommRing B] [CommRing A'] [CommRing A]
+    [CommRing D'] [Algebra B' B] [Algebra B' A'] [Algebra B' A] [Algebra B' D']
+    (BtoA : B →ₐ[B'] A) (A'toA : A' →ₐ[B'] A)
+    (L : ModuleCat.{max v uD' uB uA' uA} D') (l : L) :
+    ((extensionOfScalarsToTensorProductPullback.{uR, uB, uA', uA, uD', v} BtoA A'toA).obj
+        L).iso.hom
+      ((1 : TensorProduct B' D' A) ⊗ₜ[TensorProduct B' D' B,
+          (Algebra.TensorProduct.map (AlgHom.id B' D') BtoA).toRingHom]
+        ((1 : TensorProduct B' D' B) ⊗ₜ[D',
+          (Algebra.TensorProduct.includeLeftRingHom (R := B') (A := D') (B := B))] l)) =
+      (1 : TensorProduct B' D' A) ⊗ₜ[TensorProduct B' D' A',
+          (Algebra.TensorProduct.map (AlgHom.id B' D') A'toA).toRingHom]
+        ((1 : TensorProduct B' D' A') ⊗ₜ[D',
+          (Algebra.TensorProduct.includeLeftRingHom (R := B') (A := D') (B := A'))] l) :=
+  extension_iso_one_tmul.{_, _, _, _, v} _ _ _ _ _ L l
 
 namespace RelativeModuleFibreProductSituation
 
 variable {base : RingFibreProduct.Situation toBase surjection I}
     (s : RelativeModuleFibreProductSituation (D' := D') base)
 
-set_option maxHeartbeats 8000000 in
--- unifying the gluing isomorphism with `extensionIso_one_tmul_of_eq` and the closing `rfl` is slow
 /-- The gluing isomorphism of scalar extension preserves tensors of `1`. -/
 public theorem extensionOfScalarsToTensorProductPullback_iso_one_tmul
     (L : ModuleCat.{max v uA uA' uB uD'} D') (l : L) :
@@ -72,16 +74,11 @@ public theorem extensionOfScalarsToTensorProductPullback_iso_one_tmul
   let : Algebra base.fibreProduct B := (toB (base := base)).toAlgebra
   let : Algebra base.fibreProduct A' := (toA' (base := base)).toAlgebra
   let : Algebra base.fibreProduct A := (toA (base := base)).toAlgebra
-  exact extensionIso_one_tmul_of_eq.{_, _, _, _, v}
-      s.toD s.toC' s.DtoC s.C'toC s.relativeSquare_comm L l
-      ((extensionOfScalarsToTensorProductPullback.{_, _, _, _, _, v} (D' := D')
-        ({ toBase with commutes' := fun _ => rfl } : B →ₐ[base.fibreProduct] A)
-        ({ surjection with commutes' := fun r => r.property.symm } : A' →ₐ[base.fibreProduct]
-          A)).obj L).iso
-      rfl
+  exact extensionOfScalarsToTensorProductPullback_iso_one_tmul_general.{_, _, _, _, _, v}
+    ({ toBase with commutes' := fun _ => rfl } : B →ₐ[base.fibreProduct] A)
+    ({ surjection with commutes' := fun r => r.property.symm } : A' →ₐ[base.fibreProduct] A)
+    L l
 
-set_option maxHeartbeats 1000000 in
--- was section-wide; the statement elaborates tensor base change over `base.fibreProduct`
 /-- The component base-change maps respect the gluing isomorphisms. -/
 public theorem restrictionSquare_coherence
     (L : ModuleCat.{max v uA uA' uB uD'} D') :
@@ -142,11 +139,31 @@ public theorem restrictionSquare_coherence
     s.A'toC' surjection s.C'toC s.AtoC s.C'toC_A'toC' (sndPushout s) LA
     ((s.toC' 1) ⊗ₜ[D',s.toC'] l)
   simp only [map_one] at hf hg ha hb
-  change b (i (a ((1 : A) ⊗ₜ[B,toBase] (f ((1 : B) ⊗ₜ[base.fibreProduct,toB] l))))) =
+  change b (i (a ((ModuleCat.extendScalars toBase).map f
+      ((1 : A) ⊗ₜ[B,toBase] ((1 : B) ⊗ₜ[base.fibreProduct,toB] l))))) =
     (ModuleCat.extendScalars surjection).map g
       (j ((1 : A) ⊗ₜ[B,toBase] ((1 : B) ⊗ₜ[base.fibreProduct,toB] l)))
-  rw [hf, ha, hi, hj, ModuleCat.ExtendScalars.map_tmul, hg]
-  exact hb
+  have h1 : (ModuleCat.extendScalars toBase).map f
+      ((1 : A) ⊗ₜ[B,toBase] ((1 : B) ⊗ₜ[base.fibreProduct,toB] l)) =
+      (1 : A) ⊗ₜ[B,toBase] ((1 : s.D) ⊗ₜ[D',s.toD] l) := by
+    rw [ModuleCat.ExtendScalars.map_tmul, hf]
+  have h2 : a ((ModuleCat.extendScalars toBase).map f
+      ((1 : A) ⊗ₜ[B,toBase] ((1 : B) ⊗ₜ[base.fibreProduct,toB] l))) =
+      (1 : s.C) ⊗ₜ[s.D,s.DtoC] ((1 : s.D) ⊗ₜ[D',s.toD] l) :=
+    (congrArg a h1).trans ha
+  have h3 : i (a ((ModuleCat.extendScalars toBase).map f
+      ((1 : A) ⊗ₜ[B,toBase] ((1 : B) ⊗ₜ[base.fibreProduct,toB] l)))) =
+      (1 : s.C) ⊗ₜ[s.C',s.C'toC] ((1 : s.C') ⊗ₜ[D',s.toC'] l) :=
+    (congrArg i h2).trans hi
+  have h4 : b (i (a ((ModuleCat.extendScalars toBase).map f
+      ((1 : A) ⊗ₜ[B,toBase] ((1 : B) ⊗ₜ[base.fibreProduct,toB] l))))) =
+      (1 : A) ⊗ₜ[A',surjection] ((1 : s.C') ⊗ₜ[D',s.toC'] l) :=
+    (congrArg b h3).trans hb
+  have hr : (ModuleCat.extendScalars surjection).map g
+      (j ((1 : A) ⊗ₜ[B,toBase] ((1 : B) ⊗ₜ[base.fibreProduct,toB] l))) =
+      (1 : A) ⊗ₜ[A',surjection] ((1 : s.C') ⊗ₜ[D',s.toC'] l) := by
+    rw [hj, ModuleCat.ExtendScalars.map_tmul, hg]
+  exact h4.trans hr.symm
 
 set_option maxHeartbeats 1000000 in
 -- was section-wide; the statement elaborates tensor base change over `base.fibreProduct`
